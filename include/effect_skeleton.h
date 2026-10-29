@@ -28,6 +28,16 @@ enum EffectZone {
 /* a2 "count": every matching card. */
 #define EFFECT_COUNT_ALL 0xFF
 
+/* Opt-in human target picking ("pick": true in the manifest). OR-ed into a1 of SK_DESTROY,
+ * SK_RETURN_TO_HAND, SK_BANISH (field zones) and SK_STAGE (perm / temp). Every read of a1 as
+ * zone or mode must mask with EFFECT_STEP_A1_MASK first. See effect_skeleton_pick.c.
+ */
+#define EFFECT_STEP_PICK    0x80
+#define EFFECT_STEP_A1_MASK 0x7F
+
+/* Most candidates one pick can offer: both duelists, 5 monster + 5 backrow zones each. */
+#define EFFECT_SKEL_PICK_MAX (MAX_ZONES_IN_ROW * 4)
+
 enum EffectFilterKind {
   EFFECT_FILTER_KIND_ANY = 0,
   EFFECT_FILTER_KIND_MONSTER,
@@ -76,5 +86,12 @@ u8 EffectFilter_MatchCard(u8 filterIndex, u16 cardId, const struct DuelCard *zon
 enum DuelActionResult EffectSkeleton_RunStep(const struct EffectScriptStep *step,
                                              const struct EffectRunCtx *run);
 u8 EffectSkeleton_IsSkeletonOp(u8 op);
+
+/* effect_skeleton_pick.c: human picks one zone from candidates (count >= 1, <= EFFECT_SKEL_PICK_MAX)
+ * with the duel cursor. origin (may be NULL) sets the scroll start and the cursor's return spot
+ * (the first candidate's fixed cell when origin is off-board). Returns the chosen zone, or NULL
+ * when the player cancels. Blocks until the pick is finished. */
+struct DuelCard *EffectSkeleton_PlayerPickZone(struct DuelCard **candidates, u8 count,
+                                               struct DuelCard *origin);
 
 #endif /* GUARD_EFFECT_SKELETON_H */

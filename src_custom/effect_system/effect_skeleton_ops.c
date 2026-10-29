@@ -21,6 +21,10 @@
  * Targeting for a count below EFFECT_COUNT_ALL: monsters by final ATK (highest first, lowest
  * column on ties), then spell/trap by lowest column; FIELD lists monsters, then spell/trap.
  * Gods are skipped by destroy / return / banish. A count applies to each duelist of `who`.
+ *
+ * "pick" (EFFECT_STEP_PICK in a1): when a human controller acts on their own turn, one zone is
+ * chosen with the duel cursor from every candidate of `who` (see effect_skeleton_pick.c). The AI
+ * and AI simulation (gHideEffectText) keep the automatic choice above.
  */
 
 #define SK_MAX_PICKS (MAX_ZONES_IN_ROW * 2)
@@ -583,6 +587,109 @@ static enum DuelActionResult StageSelf(const struct EffectScriptStep *step,
   return DUEL_ACTION_OK;
 }
 
+/* ---- opt-in player pick ("pick": true) --------------------------------------------- */
+
+/* Only a human controller, on the human's own turn, outside AI simulation. */
+static u8 ShouldAskPlayer(const struct EffectScriptStep *step, const struct EffectRunCtx *run)
+{
+  if (!(step->a1 & EFFECT_STEP_PICK))
+    return FALSE;
+  if (FixedOf(run->controller) != DUEL_PLAYER)
+    return FALSE;
+  if (WhoseTurn() != DUEL_PLAYER)
+    return FALSE;
+  return !gHideEffectText;
+}
+
+/* Matching zones for one pick, duelist by duelist in who order, in the automatic path's order. */
+static u8 CollectPickCandidates(u8 who, u8 zoneKind, u8 filter, u8 flags,
+                                const struct EffectRunCtx *run, struct DuelCard **out)
+{
+  struct SkPick picks[SK_MAX_PICKS];
+  u8 n = 0;
+  u8 i;
+  u8 j;
+  u8 m;
+
+  for (i = 0; i < WhoCount(who); i++) {
+    m = BuildPicks(WhoDuelistAt(who, i, run->controller), zoneKind, picks);
+    for (j = 0; j < m && n < EFFECT_SKEL_PICK_MAX; j++) {
+      if (SlotMatches(picks[j].zone->id, picks[j].zone, filter, run, flags))
+        out[n++] = picks[j].zone;
+    }
+  }
+  return n;
+}
+
+/* Turn duelist (of who) whose field rows hold zone; falls back to the controller. */
+static u8 OwnerOfZone(const struct DuelCard *zone, u8 who, u8 controller)
+{
+  u8 i;
+  u8 col;
+  u8 duelist;
+
+  for (i = 0; i < WhoCount(who); i++) {
+    duelist = WhoDuelistAt(who, i, controller);
+    for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
+      if (gTurnZones[MonsterRowOf(duelist)][col] == zone
+          || gTurnZones[BackrowOf(duelist)][col] == zone)
+        return duelist;
+    }
+  }
+  return controller;
+}
+
+/* Destroy / return / banish the one field zone the player picks from the candidates of who. */
+static enum DuelActionResult PickFieldAndActOne(u8 act, u8 zoneKind,
+                                                const struct EffectScriptStep *step,
+                                                const struct EffectRunCtx *run)
+{
+  struct DuelCard *candidates[EFFECT_SKEL_PICK_MAX];
+  struct DuelCard *zone;
+  enum DuelActionResult result;
+  u8 n;
+
+  if (step->a0 > EFFECT_WHO_BOTH)
+    return DUEL_ACTION_INVALID;
+
+  n = CollectPickCandidates(step->a0, zoneKind, step->filter, SK_FLAG_SKIP_GODS, run, candidates);
+  if (n == 0)
+    return DUEL_ACTION_NO_TARGET;
+
+  zone = EffectSkeleton_PlayerPickZone(candidates, n, run->source);
+  if (zone == NULL)
+    return IsDuelOver() == TRUE ? DUEL_ACTION_DUEL_OVER : DUEL_ACTION_NO_TARGET;
+
+  result = ActOnFieldZone(act, OwnerOfZone(zone, step->a0, run->controller), zone);
+  if (result == DUEL_ACTION_DUEL_OVER || IsDuelOver() == TRUE)
+    return DUEL_ACTION_DUEL_OVER;
+  return result;
+}
+
+/* Turns one face-up monster of who, picked by the player, into the stage target. */
+static enum DuelActionResult PickStageOne(const struct EffectScriptStep *step,
+                                          const struct EffectRunCtx *run)
+{
+  struct DuelCard *candidates[EFFECT_SKEL_PICK_MAX];
+  struct DuelCard *zone;
+  u8 n;
+
+  if (step->a0 > EFFECT_WHO_BOTH)
+    return DUEL_ACTION_INVALID;
+
+  n = CollectPickCandidates(step->a0, EFFECT_ZONE_MONSTERS, step->filter, SK_FLAG_FACE_UP,
+                            run, candidates);
+  if (n == 0)
+    return DUEL_ACTION_NO_TARGET;
+
+  zone = EffectSkeleton_PlayerPickZone(candidates, n, run->source);
+  if (zone == NULL)
+    return IsDuelOver() == TRUE ? DUEL_ACTION_DUEL_OVER : DUEL_ACTION_NO_TARGET;
+
+  ApplyStages(zone, (u8)(step->a1 == 1), step->s0);
+  return DUEL_ACTION_OK;
+}
+
 /* Matching cards a duelist has in zoneKind (no ATK sort needed for counting). */
 static u16 CountZonesFor(u8 turnDuelist, u8 zoneKind, u8 filter, const struct EffectRunCtx *run)
 {
@@ -693,10 +800,19 @@ u8 EffectSkeleton_IsSkeletonOp(u8 op)
 enum DuelActionResult EffectSkeleton_RunStep(const struct EffectScriptStep *step,
                                              const struct EffectRunCtx *run)
 {
+  struct EffectScriptStep plain;
+  u8 askPlayer;
+
   if (step == NULL || run == NULL)
     return DUEL_ACTION_INVALID;
   if (!IsValidTurnDuelist(run->controller))
     return DUEL_ACTION_INVALID;
+
+  /* a1 may carry EFFECT_STEP_PICK; the ops below read the bare zone / mode from the copy. */
+  askPlayer = ShouldAskPlayer(step, run);
+  plain = *step;
+  plain.a1 &= EFFECT_STEP_A1_MASK;
+  step = &plain;
 
   switch (step->op) {
   case EFFECT_SCRIPT_SK_DRAW:
@@ -708,10 +824,16 @@ enum DuelActionResult EffectSkeleton_RunStep(const struct EffectScriptStep *step
   case EFFECT_SCRIPT_SK_DISCARD:
     return ForEachWho(step, run, DiscardFor);
   case EFFECT_SCRIPT_SK_DESTROY:
+    if (askPlayer && step->a1 <= EFFECT_ZONE_FIELD)
+      return PickFieldAndActOne(SK_ACT_DESTROY, step->a1, step, run);
     return ForEachWho(step, run, DestroyFor);
   case EFFECT_SCRIPT_SK_RETURN_TO_HAND:
+    if (askPlayer)
+      return PickFieldAndActOne(SK_ACT_RETURN_TO_HAND, EFFECT_ZONE_MONSTERS, step, run);
     return ForEachWho(step, run, ReturnFor);
   case EFFECT_SCRIPT_SK_BANISH:
+    if (askPlayer && step->a1 != EFFECT_ZONE_GRAVEYARD && step->a1 <= EFFECT_ZONE_FIELD)
+      return PickFieldAndActOne(SK_ACT_BANISH, step->a1, step, run);
     return ForEachWho(step, run, BanishFor);
   case EFFECT_SCRIPT_SK_SEARCH:
     return SearchFromDeck(step, run);
@@ -727,6 +849,8 @@ enum DuelActionResult EffectSkeleton_RunStep(const struct EffectScriptStep *step
         return DUEL_ACTION_NO_TARGET;
       return StageSelf(step, run);
     }
+    if (askPlayer)
+      return PickStageOne(step, run);
     return ForEachWho(step, run, StageFor);
   case EFFECT_SCRIPT_SK_STAGE_PER_COUNT:
     return StagePerCount(step, run);

@@ -16,7 +16,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 GENERATOR = ROOT / "tools" / "generate_effect_scripts.py"
 SKELETON_C = ROOT / "src_custom" / "effect_system" / "effect_skeleton_ops.c"
+SKELETON_PICK_C = ROOT / "src_custom" / "effect_system" / "effect_skeleton_pick.c"
 SKELETON_H = ROOT / "include" / "effect_skeleton.h"
+EWRAM_S = ROOT / "asm" / "ram_map_ewram.s"
 EFFECT_SCRIPTS_H = ROOT / "include" / "effect_scripts.h"
 TABLE_INC = ROOT / "src_custom" / "generated" / "effect_scripts_table.inc"
 
@@ -90,6 +92,93 @@ class TestEffectSkeletonOps(unittest.TestCase):
             "EFFECT_COUNT_ALL 0xFF",
         ):
             self.assertIn(symbol, header)
+
+    def test_pick_helper_is_the_only_skeleton_file_with_fixed_rows(self):
+        text = SKELETON_PICK_C.read_text(encoding="utf-8")
+        self.assertIn("gFixedZones", text)
+        self.assertNotIn("APPEND_DATA", text)
+        self.assertNotIn("PLAYER_MONSTER_ROW", text)
+        self.assertNotIn("OPPONENT_MONSTER_ROW", text)
+
+    def test_pick_helper_keeps_pick_state_in_ewram_not_static_ram(self):
+        text = SKELETON_PICK_C.read_text(encoding="utf-8")
+        for symbol in (
+            "gEffectSkelPickChosen",
+            "gEffectSkelPickCandidates",
+            "gEffectSkelPickCount",
+            "gEffectSkelPickCancelled",
+        ):
+            self.assertRegex(text, rf"extern [^;]*\b{symbol}\b", msg=symbol)
+        for line in text.splitlines():
+            self.assertFalse(
+                re.match(r"^static\s+(?!.*\()", line),
+                msg=f"file-scope static RAM in effect_skeleton_pick.c: {line}",
+            )
+
+    def test_pick_symbols_are_allocated_in_ewram_map(self):
+        text = EWRAM_S.read_text(encoding="utf-8")
+        self.assertRegex(text, r"_kernel_malloc_ewram gEffectSkelPickChosen, 4\b")
+        self.assertRegex(text, r"_kernel_malloc_ewram_array gEffectSkelPickCandidates, 0x50\b")
+        self.assertRegex(text, r"_kernel_malloc_ewram gEffectSkelPickCount, 1\b")
+        self.assertRegex(text, r"_kernel_malloc_ewram gEffectSkelPickCancelled, 1\b")
+        header = SKELETON_H.read_text(encoding="utf-8")
+        self.assertIn("#define EFFECT_SKEL_PICK_MAX (MAX_ZONES_IN_ROW * 4)", header)
+
+    def test_pick_bit_constants_are_public(self):
+        header = SKELETON_H.read_text(encoding="utf-8")
+        self.assertRegex(header, r"#define EFFECT_STEP_PICK\s+0x80\b")
+        self.assertRegex(header, r"#define EFFECT_STEP_A1_MASK\s+0x7F\b")
+
+    def test_ops_mask_pick_bit_before_reading_zone_or_mode(self):
+        text = SKELETON_C.read_text(encoding="utf-8")
+        self.assertIn("plain.a1 &= EFFECT_STEP_A1_MASK;", text)
+        self.assertIn("if (!(step->a1 & EFFECT_STEP_PICK))", text)
+
+    def test_generator_renders_pick_bit_on_allowed_ops(self):
+        cases = {
+            "destroy": ({"op": "SK_DESTROY", "who": "OPP", "zone": "MONSTERS", "count": 1,
+                         "pick": True},
+                        r"EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_OPP, \(EFFECT_ZONE_MONSTERS \| EFFECT_STEP_PICK\), 1, 0, 0 \}"),
+            "return": ({"op": "SK_RETURN_TO_HAND", "who": "BOTH", "count": 1, "pick": True},
+                       r"EFFECT_SCRIPT_SK_RETURN_TO_HAND, EFFECT_WHO_BOTH, \(EFFECT_ZONE_MONSTERS \| EFFECT_STEP_PICK\), 1, 0, 0 \}"),
+            "banish": ({"op": "SK_BANISH", "who": "SELF", "zone": "FIELD", "count": 1, "pick": True},
+                       r"EFFECT_SCRIPT_SK_BANISH, EFFECT_WHO_SELF, \(EFFECT_ZONE_FIELD \| EFFECT_STEP_PICK\), 1, 0, 0 \}"),
+            "stage_temp": ({"op": "SK_STAGE", "who": "SELF", "mode": "TEMP", "count": 1, "amount": 1,
+                            "pick": True},
+                           r"EFFECT_SCRIPT_SK_STAGE, EFFECT_WHO_SELF, \(1 \| EFFECT_STEP_PICK\), 1, 1, 0 \}"),
+        }
+        for name, (step, pattern) in cases.items():
+            script = {"cardId": "DARK_MAGICIAN", "kind": "SPELL", "steps": [step]}
+            text = GEN.render_scripts_table([script], "test", card_ids={"DARK_MAGICIAN": 0x23})
+            self.assertRegex(text, pattern, msg=name)
+
+    def test_generator_leaves_non_pick_rows_unchanged(self):
+        step = {"op": "SK_DESTROY", "who": "OPP", "zone": "MONSTERS", "count": 1, "pick": False}
+        script = {"cardId": "DARK_MAGICIAN", "kind": "SPELL", "steps": [step]}
+        text = GEN.render_scripts_table([script], "test", card_ids={"DARK_MAGICIAN": 0x23})
+        self.assertNotIn("EFFECT_STEP_PICK", text)
+        self.assertRegex(text, r"EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_OPP, EFFECT_ZONE_MONSTERS, 1, 0, 0 \}")
+
+    def test_generator_rejects_bad_pick_steps(self):
+        bad = [
+            {"op": "SK_DRAW", "who": "SELF", "count": 1, "pick": True},
+            {"op": "SK_SEARCH", "count": 1, "pick": True},
+            {"op": "SK_SPECIAL_SUMMON", "from": "HAND", "count": 1, "pick": True},
+            {"op": "SK_STAGE_PER_COUNT", "who": "SELF", "zone": "GRAVEYARD", "amount": 1,
+             "pick": True},
+            {"op": "SK_BANISH", "who": "SELF", "zone": "GRAVEYARD", "count": 1, "pick": True},
+            {"op": "SK_DESTROY", "who": "OPP", "zone": "MONSTERS", "count": "ALL", "pick": True},
+            {"op": "SK_DESTROY", "who": "OPP", "zone": "MONSTERS", "count": 2, "pick": True},
+            {"op": "SK_RETURN_TO_HAND", "who": "OPP", "count": "ALL", "pick": True},
+            {"op": "SK_STAGE", "who": "OPP", "mode": "PERM", "count": 2, "amount": 1, "pick": True},
+            {"op": "SK_STAGE", "mode": "SELF_PERM", "amount": -1, "pick": True},
+            {"op": "SK_DESTROY", "who": "OPP", "zone": "MONSTERS", "count": 1, "pick": "yes"},
+        ]
+        for step in bad:
+            script = {"cardId": "DARK_MAGICIAN", "kind": "SPELL", "steps": [step]}
+            with self.assertRaises(SystemExit, msg=repr(step)) as ctx:
+                GEN.render_scripts_table([script], "test", card_ids={"DARK_MAGICIAN": 0x23})
+            self.assertIn("DARK_MAGICIAN", str(ctx.exception))
 
     def test_generator_rejects_unknown_skeleton_key(self):
         script = {

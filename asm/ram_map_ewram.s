@@ -719,3 +719,12 @@ _kernel_malloc_ewram_array gEffectOptUsedIds, 96
 _kernel_malloc_ewram gEffectOptUsedCount, 1
 @ ON_CARD_ACTIVATE negate latch (1 byte)
 _kernel_malloc_ewram gEffectActivationNegated, 1
+@ Skeleton ops opt-in player pick ("pick": true; src_custom/effect_system/effect_skeleton_pick.c).
+@ Chosen zone pointer, written by the PickZone resolver and read after the input loop (4 bytes).
+_kernel_malloc_ewram gEffectSkelPickChosen, 4
+@ Candidate zone pointers for the current pick: EFFECT_SKEL_PICK_MAX(20) * 4 = 80 bytes.
+_kernel_malloc_ewram_array gEffectSkelPickCandidates, 0x50
+@ Number of valid entries in gEffectSkelPickCandidates (1 byte).
+_kernel_malloc_ewram gEffectSkelPickCount, 1
+@ Set by the PickZone canceller (B button); 1 byte.
+_kernel_malloc_ewram gEffectSkelPickCancelled, 1

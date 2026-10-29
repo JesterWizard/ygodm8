@@ -147,6 +147,9 @@ ZONE_ENUM = {
 
 STAGE_MODE = {"PERM": 0, "TEMP": 1, "SELF_PERM": 2, "SELF_TEMP": 3}
 
+# "pick": true ops. a1 gets EFFECT_STEP_PICK (0x80) OR-ed in; the runtime masks it off.
+PICK_OPS = frozenset({"SK_DESTROY", "SK_RETURN_TO_HAND", "SK_BANISH", "SK_STAGE"})
+
 FILTER_KIND_ENUM = {
     "ANY": "EFFECT_FILTER_KIND_ANY",
     "MONSTER": "EFFECT_FILTER_KIND_MONSTER",
@@ -169,18 +172,20 @@ SKELETON_SPECS = {
     "SK_CHANGE_LP": {"keys": {"who", "amount"}, "required": {"who", "amount"}, "filter": False},
     "SK_MILL": {"keys": {"who", "count"}, "required": {"who", "count"}, "filter": False},
     "SK_DISCARD": {"keys": {"who", "count"}, "required": {"who", "count"}, "filter": False},
-    "SK_DESTROY": {"keys": {"who", "zone", "count", "filter"}, "required": {"who", "zone", "count"},
+    "SK_DESTROY": {"keys": {"who", "zone", "count", "filter", "pick"},
+                   "required": {"who", "zone", "count"},
                    "zones": {"MONSTERS", "SPELL_TRAP", "FIELD"}, "filter": True},
-    "SK_RETURN_TO_HAND": {"keys": {"who", "count", "filter"}, "required": {"who", "count"},
+    "SK_RETURN_TO_HAND": {"keys": {"who", "count", "filter", "pick"}, "required": {"who", "count"},
                           "filter": True},
-    "SK_BANISH": {"keys": {"who", "zone", "count", "filter"}, "required": {"who", "zone", "count"},
+    "SK_BANISH": {"keys": {"who", "zone", "count", "filter", "pick"},
+                  "required": {"who", "zone", "count"},
                   "zones": {"MONSTERS", "SPELL_TRAP", "FIELD", "GRAVEYARD"}, "filter": True},
     "SK_SEARCH": {"keys": {"count", "filter"}, "required": {"count"}, "filter": True},
     "SK_ADD_FROM_GY": {"keys": {"count", "filter"}, "required": {"count"}, "filter": True},
     "SK_SPECIAL_SUMMON": {"keys": {"from", "count", "filter"}, "required": {"from", "count"},
                           "from": {"HAND", "DECK", "GRAVEYARD"}, "filter": True},
     # Self modes (2, 3) target the owning card only: who/count are not allowed there.
-    "SK_STAGE": {"keys": {"who", "mode", "count", "amount", "filter"},
+    "SK_STAGE": {"keys": {"who", "mode", "count", "amount", "filter", "pick"},
                  "required": {"mode", "amount"}, "filter": True},
     "SK_STAGE_PER_COUNT": {"keys": {"who", "zone", "amount", "filter"},
                            "required": {"who", "zone", "amount"},
@@ -337,11 +342,31 @@ def _legacy_step_args(step: dict) -> tuple[str, str, str, str]:
     return a0_s, a1_s, a2_s, str(s0)
 
 
+def _pick_a1(op: str, step: dict, a1: str, where: str) -> str:
+    """a1 for a "pick": true step: the zone / mode with EFFECT_STEP_PICK OR-ed in.
+
+    Picks take exactly one target, so count must be 1; the zone must be a field zone (no
+    GRAVEYARD); SK_STAGE takes perm / temp only (self modes target the owning card).
+    """
+    count = step.get("count")
+    if type(count) is not int or count != 1:
+        raise SystemExit(f"{where}: pick needs count 1")
+    if op == "SK_BANISH" and step["zone"] == "GRAVEYARD":
+        raise SystemExit(f"{where}: pick is not allowed for zone GRAVEYARD")
+    if op == "SK_STAGE" and STAGE_MODE[step["mode"]] >= 2:
+        raise SystemExit(f"{where}: pick is not allowed for mode {step['mode']}")
+    if op == "SK_RETURN_TO_HAND":
+        a1 = ZONE_ENUM["MONSTERS"]
+    return f"({a1} | EFFECT_STEP_PICK)"
+
+
 def _skeleton_args(step: dict, card_id: str, filters: FilterTable) -> tuple[str, str, str, str, str]:
     """(a0, a1, a2, s0, filter index) for an SK_ step; enforces the per-op key table."""
     op = step["op"]
     where = f"scripts ({card_id}) {op}"
     spec = SKELETON_SPECS[op]
+    if "pick" in step and op not in PICK_OPS:
+        raise SystemExit(f"{where}: pick is not used by this op")
     unknown = set(step) - {"op"} - spec["keys"]
     if unknown:
         raise SystemExit(f"{where}: unknown keys {sorted(unknown)}")
@@ -382,6 +407,12 @@ def _skeleton_args(step: dict, card_id: str, filters: FilterTable) -> tuple[str,
         raise SystemExit(f"{where}: amount must be non-zero")
     if op == "SK_STAGE" and step["amount"] == 0:
         raise SystemExit(f"{where}: amount must be non-zero")
+
+    if "pick" in step:
+        if not isinstance(step["pick"], bool):
+            raise SystemExit(f"{where}: pick must be true or false")
+        if step["pick"]:
+            a1 = _pick_a1(op, step, a1, where)
 
     filter_index = "0"
     if "filter" in step:
@@ -888,6 +919,7 @@ SKELETON_SAMPLE_SCRIPT = {
         {"op": "SK_DISCARD", "who": "OPP", "count": 1},
         {"op": "SK_DESTROY", "who": "OPP", "zone": "MONSTERS", "count": 1,
          "filter": {"card_kind": "MONSTER", "face_up_only": True, "atk_min": 1500}},
+        {"op": "SK_BANISH", "who": "OPP", "zone": "FIELD", "count": 1, "pick": True},
         {"op": "SK_RETURN_TO_HAND", "who": "OPP", "count": "ALL",
          "filter": {"card_kind": "MONSTER", "type": "DRAGON", "level_max": 4}},
         {"op": "SK_BANISH", "who": "SELF", "zone": "GRAVEYARD", "count": 1,
