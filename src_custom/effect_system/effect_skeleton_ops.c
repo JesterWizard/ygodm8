@@ -1,0 +1,804 @@
+#include "global.h"
+#include "common-chax.h"
+#include "constants/card_ids.h"
+#include "card.h"
+#include "duel.h"
+#include "duel_helpers.h"
+#include "duel_status.h"
+#include "effect_scripts.h"
+#include "effect_skeleton.h"
+#include "expanded_card_hand.h"
+#include "el_shaddoll_anoyatyllis.h"
+#include "expanded_graveyard.h"
+#include "god_card.h"
+#include "spell_effects.h"
+
+/* Skeleton step ops (EFFECT_SCRIPT_SK_*). Every target is found relative to the controller of
+ * the owning card: run->controller is turn-relative, so rows are read through the
+ * ACTIVE_* / INACTIVE_* TurnRow values and hands through gTurnHands. Fixed rows are never used
+ * here; the only fixed duelist is the one GraveyardExpand_* asks for (FixedOf).
+ *
+ * Targeting for a count below EFFECT_COUNT_ALL: monsters by final ATK (highest first, lowest
+ * column on ties), then spell/trap by lowest column; FIELD lists monsters, then spell/trap.
+ * Gods are skipped by destroy / return / banish. A count applies to each duelist of `who`.
+ */
+
+#define SK_MAX_PICKS (MAX_ZONES_IN_ROW * 2)
+#define SK_LIMIT_ALL 0xFFFF
+
+#define SK_FLAG_FACE_UP 0x01
+#define SK_FLAG_SKIP_GODS 0x02
+/* Special Summon candidates: monsters that Duel_CardCannotBeSpecialSummoned allows. */
+#define SK_FLAG_SUMMONABLE 0x04
+
+enum SkZoneAct {
+  SK_ACT_DESTROY = 0,
+  SK_ACT_RETURN_TO_HAND,
+  SK_ACT_BANISH
+};
+
+struct SkPick {
+  struct DuelCard *zone;
+  u16 atk;
+};
+
+typedef enum DuelActionResult (*SkDuelistFn)(u8 duelist, const struct EffectScriptStep *step,
+                                             const struct EffectRunCtx *run);
+
+/* ---- duelist helpers ---------------------------------------------------------------- */
+
+static u8 FixedOf(u8 turnDuelist)
+{
+  if (gTurnDuelistBattleState[turnDuelist] == &gDuel.duelistbattleState[DUEL_PLAYER])
+    return DUEL_PLAYER;
+  return DUEL_OPPONENT;
+}
+
+static u8 OtherDuelist(u8 turnDuelist)
+{
+  return turnDuelist == ACTIVE_DUELIST ? INACTIVE_DUELIST : ACTIVE_DUELIST;
+}
+
+static u8 IsValidTurnDuelist(u8 turnDuelist)
+{
+  return turnDuelist == ACTIVE_DUELIST || turnDuelist == INACTIVE_DUELIST;
+}
+
+static u8 MonsterRowOf(u8 turnDuelist)
+{
+  return turnDuelist == ACTIVE_DUELIST ? ACTIVE_DUELIST_MONSTER_ROW : INACTIVE_DUELIST_MONSTER_ROW;
+}
+
+static u8 BackrowOf(u8 turnDuelist)
+{
+  return turnDuelist == ACTIVE_DUELIST ? ACTIVE_DUELIST_BACKROW : INACTIVE_DUELIST_BACKROW;
+}
+
+static u8 WhoCount(u8 who)
+{
+  return who == EFFECT_WHO_BOTH ? 2 : 1;
+}
+
+/* who SELF = controller, OPP = other duelist, BOTH = controller (index 0), then other. */
+static u8 WhoDuelistAt(u8 who, u8 index, u8 controller)
+{
+  if (who == EFFECT_WHO_SELF)
+    return controller;
+  if (who == EFFECT_WHO_OPP)
+    return OtherDuelist(controller);
+  return index == 0 ? controller : OtherDuelist(controller);
+}
+
+/* Maps a2 to a limit. EFFECT_COUNT_ALL is unlimited; 0 is invalid. */
+static u8 CountLimit(u8 count, u16 *limit)
+{
+  if (count == EFFECT_COUNT_ALL) {
+    *limit = SK_LIMIT_ALL;
+    return TRUE;
+  }
+  if (count == 0)
+    return FALSE;
+  *limit = count;
+  return TRUE;
+}
+
+/* ---- matching ----------------------------------------------------------------------- */
+
+/* One card slot (zone may be NULL for deck / graveyard entries) against a filter. */
+static u8 SlotMatches(u16 cardId, const struct DuelCard *zone, u8 filter,
+                      const struct EffectRunCtx *run, u8 flags)
+{
+  if (cardId == CARD_NONE)
+    return FALSE;
+  if ((flags & SK_FLAG_FACE_UP) && (zone == NULL || !zone->isFaceUp))
+    return FALSE;
+  if ((flags & SK_FLAG_SKIP_GODS) && IsGodCard(cardId))
+    return FALSE;
+  if (flags & SK_FLAG_SUMMONABLE) {
+    if (GetTypeGroup(cardId) != TYPE_GROUP_MONSTER)
+      return FALSE;
+    if (Duel_CardCannotBeSpecialSummoned(cardId))
+      return FALSE;
+  }
+  return EffectFilter_MatchCard(filter, cardId, zone, run);
+}
+
+/* ---- field zone targeting ----------------------------------------------------------- */
+
+static void SortMonsterPicks(struct SkPick *picks, u8 n)
+{
+  u8 i;
+  u8 j;
+
+  /* Insertion sort: ATK descending; equal ATK keeps column order (lowest column first). */
+  for (i = 1; i < n; i++) {
+    struct SkPick key = picks[i];
+
+    j = i;
+    while (j > 0 && picks[j - 1].atk < key.atk) {
+      picks[j] = picks[j - 1];
+      j--;
+    }
+    picks[j] = key;
+  }
+}
+
+/* Non-empty zones of one duelist for zoneKind (MONSTERS / SPELL_TRAP / FIELD), in target order. */
+static u8 BuildPicks(u8 turnDuelist, u8 zoneKind, struct SkPick *picks)
+{
+  u8 n = 0;
+  u8 col;
+  struct DuelCard *zone;
+
+  if (zoneKind == EFFECT_ZONE_MONSTERS || zoneKind == EFFECT_ZONE_FIELD) {
+    for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
+      zone = gTurnZones[MonsterRowOf(turnDuelist)][col];
+      if (zone->id == CARD_NONE)
+        continue;
+      picks[n].zone = zone;
+      picks[n].atk = Duel_GetZoneFinalAtk(zone);
+      n++;
+    }
+    SortMonsterPicks(picks, n);
+  }
+
+  if (zoneKind == EFFECT_ZONE_SPELL_TRAP || zoneKind == EFFECT_ZONE_FIELD) {
+    for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
+      zone = gTurnZones[BackrowOf(turnDuelist)][col];
+      if (zone->id == CARD_NONE)
+        continue;
+      picks[n].zone = zone;
+      picks[n].atk = 0;
+      n++;
+    }
+  }
+
+  return n;
+}
+
+static enum DuelActionResult ActOnFieldZone(u8 act, u8 turnDuelist, struct DuelCard *zone)
+{
+  switch (act) {
+  case SK_ACT_DESTROY:
+    return Duel_DestroyZone(zone, turnDuelist, TRUE);
+  case SK_ACT_RETURN_TO_HAND:
+    return Duel_ReturnMonsterZoneToOwnerHand(zone, TRUE);
+  default:
+    return Duel_BanishZone(zone, TRUE);
+  }
+}
+
+static enum DuelActionResult FinishPicks(u16 done, enum DuelActionResult lastErr)
+{
+  if (done > 0)
+    return DUEL_ACTION_OK;
+  if (lastErr == DUEL_ACTION_NO_ZONE)
+    return DUEL_ACTION_NO_ZONE;
+  return DUEL_ACTION_NO_TARGET;
+}
+
+/* Destroy / return / banish up to `count` matching field zones of one duelist. */
+static enum DuelActionResult PickFieldAndAct(u8 turnDuelist, u8 zoneKind, u8 act,
+                                             const struct EffectScriptStep *step,
+                                             const struct EffectRunCtx *run)
+{
+  struct SkPick picks[SK_MAX_PICKS];
+  struct DuelCard *zone;
+  enum DuelActionResult result;
+  enum DuelActionResult lastErr = DUEL_ACTION_NO_TARGET;
+  u16 limit;
+  u16 done = 0;
+  u8 n;
+  u8 i;
+
+  if (!CountLimit(step->a2, &limit))
+    return DUEL_ACTION_INVALID;
+
+  n = BuildPicks(turnDuelist, zoneKind, picks);
+  for (i = 0; i < n && done < limit; i++) {
+    zone = picks[i].zone;
+    if (!SlotMatches(zone->id, zone, step->filter, run, SK_FLAG_SKIP_GODS))
+      continue;
+
+    result = ActOnFieldZone(act, turnDuelist, zone);
+    if (result == DUEL_ACTION_DUEL_OVER)
+      return result;
+    if (result == DUEL_ACTION_OK)
+      done++;
+    else
+      lastErr = result;
+
+    if (IsDuelOver() == TRUE)
+      return DUEL_ACTION_DUEL_OVER;
+  }
+
+  return FinishPicks(done, lastErr);
+}
+
+/* ---- graveyard (turn duelist) ------------------------------------------------------- */
+
+/* Top-most graveyard entry (highest index) that matches, or -1. */
+static s16 FindGraveyardIndex(u8 fixedDuelist, u8 filter, const struct EffectRunCtx *run, u8 flags)
+{
+  u8 count = GraveyardExpand_GetCount(fixedDuelist);
+  u8 i;
+
+  for (i = count; i > 0; i--) {
+    if (SlotMatches(GraveyardExpand_GetCardAt(fixedDuelist, i - 1), NULL, filter, run, flags))
+      return (s16)(i - 1);
+  }
+  return -1;
+}
+
+static enum DuelActionResult BanishGraveyardFor(u8 turnDuelist, const struct EffectScriptStep *step,
+                                                const struct EffectRunCtx *run)
+{
+  u8 fixedDuelist = FixedOf(turnDuelist);
+  u16 limit;
+  u16 done = 0;
+  u8 count;
+  u8 i;
+
+  if (!CountLimit(step->a2, &limit))
+    return DUEL_ACTION_INVALID;
+  if (Necrovalley_BlocksGraveyardMove())
+    return DUEL_ACTION_BLOCKED;
+
+  count = GraveyardExpand_GetCount(fixedDuelist);
+  /* Scan from the top: banishing index i leaves the entries below it in place. */
+  for (i = count; i > 0 && done < limit; i--) {
+    u16 cardId = GraveyardExpand_GetCardAt(fixedDuelist, i - 1);
+
+    if (!SlotMatches(cardId, NULL, step->filter, run, SK_FLAG_SKIP_GODS))
+      continue;
+    if (Duel_BanishGraveyardAtTurn(turnDuelist, i - 1) != CARD_NONE)
+      done++;
+  }
+
+  if (IsDuelOver() == TRUE)
+    return DUEL_ACTION_DUEL_OVER;
+  return FinishPicks(done, DUEL_ACTION_NO_TARGET);
+}
+
+/* ---- deck / hand (turn duelist) ----------------------------------------------------- */
+
+/* First deck entry from the top (cardsDrawn) that matches, as an index into cards[], or -1. */
+static s16 FindDeckIndex(u8 turnDuelist, u8 filter, const struct EffectRunCtx *run, u8 flags)
+{
+  u8 fixedDuelist = FixedOf(turnDuelist);
+  u8 size = NumCardsInDeck(fixedDuelist);
+  u8 i;
+
+  for (i = gDuelDecks[fixedDuelist].cardsDrawn; i < size; i++) {
+    if (SlotMatches(gDuelDecks[fixedDuelist].cards[i], NULL, filter, run, flags))
+      return (s16)i;
+  }
+  return -1;
+}
+
+/* First hand slot (column) that matches, or -1. */
+static s8 FindHandZone(u8 turnDuelist, u8 filter, const struct EffectRunCtx *run, u8 flags)
+{
+  u8 col;
+  struct DuelCard *zone;
+
+  for (col = 0; col < ExpandedHand_MaxSlots(); col++) {
+    zone = ExpandedHand_ZoneAtHandRow(gTurnHands[turnDuelist], col);
+    if (zone != NULL && SlotMatches(zone->id, zone, filter, run, flags))
+      return (s8)col;
+  }
+  return -1;
+}
+
+static enum DuelActionResult SearchFromDeck(const struct EffectScriptStep *step,
+                                            const struct EffectRunCtx *run)
+{
+  u8 controller = run->controller;
+  u8 fixedDuelist = FixedOf(controller);
+  enum DuelActionResult result;
+  enum DuelActionResult lastErr = DUEL_ACTION_NO_TARGET;
+  u16 limit;
+  u16 done = 0;
+  s16 index;
+
+  if (!CountLimit(step->a2, &limit))
+    return DUEL_ACTION_INVALID;
+
+  while (done < limit) {
+    index = FindDeckIndex(controller, step->filter, run, 0);
+    if (index < 0)
+      break;
+
+    result = Duel_AddDeckCardToHand(controller, gDuelDecks[fixedDuelist].cards[index], TRUE);
+    if (result == DUEL_ACTION_DUEL_OVER)
+      return result;
+    if (result != DUEL_ACTION_OK) {
+      lastErr = result;
+      break;
+    }
+    done++;
+  }
+
+  if (IsDuelOver() == TRUE)
+    return DUEL_ACTION_DUEL_OVER;
+  return FinishPicks(done, lastErr);
+}
+
+static enum DuelActionResult AddFromGraveyard(const struct EffectScriptStep *step,
+                                              const struct EffectRunCtx *run)
+{
+  u8 controller = run->controller;
+  u8 fixedDuelist = FixedOf(controller);
+  enum DuelActionResult result;
+  enum DuelActionResult lastErr = DUEL_ACTION_NO_TARGET;
+  u16 limit;
+  u16 done = 0;
+  u16 cardId;
+  s16 index;
+
+  if (!CountLimit(step->a2, &limit))
+    return DUEL_ACTION_INVALID;
+  if (Necrovalley_BlocksGraveyardMove())
+    return DUEL_ACTION_BLOCKED;
+
+  while (done < limit) {
+    index = FindGraveyardIndex(fixedDuelist, step->filter, run, 0);
+    if (index < 0)
+      break;
+
+    /* Check for a hand slot before removing, so a full hand never pushes the card back. */
+    if (FirstEmptyZoneInRow(gTurnHands[controller]) < 0) {
+      lastErr = DUEL_ACTION_NO_ZONE;
+      break;
+    }
+
+    cardId = GraveyardExpand_RemoveAtTurn(controller, (u8)index);
+    if (cardId == CARD_NONE)
+      break;
+
+    result = Duel_AddCardIdToHand(controller, cardId, TRUE);
+    if (result != DUEL_ACTION_OK) {
+      GraveyardExpand_PushTurn(controller, cardId);
+      lastErr = result;
+      break;
+    }
+    done++;
+  }
+
+  return FinishPicks(done, lastErr);
+}
+
+static enum DuelActionResult SpecialSummonFrom(const struct EffectScriptStep *step,
+                                               const struct EffectRunCtx *run)
+{
+  u8 controller = run->controller;
+  u8 fixedDuelist = FixedOf(controller);
+  u8 from = step->a1;
+  struct DuelSummonOpts opts;
+  enum DuelActionResult result;
+  enum DuelActionResult lastErr = DUEL_ACTION_NO_TARGET;
+  u16 limit;
+  u16 done = 0;
+  u16 cardId;
+  s16 index;
+
+  if (from != EFFECT_ZONE_HAND && from != EFFECT_ZONE_DECK && from != EFFECT_ZONE_GRAVEYARD)
+    return DUEL_ACTION_INVALID;
+  if (!CountLimit(step->a2, &limit))
+    return DUEL_ACTION_INVALID;
+
+  /* Same gates as Duel_SpecialSummonFromHand / FromDeck / FromGrave, checked before any removal. */
+  if (from == EFFECT_ZONE_HAND && ElShaddollAnoyatyllis_BlocksHandOrGySpecialSummon())
+    return DUEL_ACTION_BLOCKED;
+  if (from == EFFECT_ZONE_GRAVEYARD
+      && (ElShaddollAnoyatyllis_BlocksHandOrGySpecialSummon()
+          || Necrovalley_BlocksGraveyardMove()
+          || GravekeepersInscription_BlocksSpecialSummonFromGraveyard()))
+    return DUEL_ACTION_BLOCKED;
+
+  opts = Duel_DefaultSpecialSummonOpts(TRUE);
+  while (done < limit) {
+    if (FirstEmptyZoneInRow(gTurnZones[MonsterRowOf(controller)]) < 0) {
+      lastErr = DUEL_ACTION_NO_ZONE;
+      break;
+    }
+
+    if (from == EFFECT_ZONE_HAND) {
+      index = FindHandZone(controller, step->filter, run, SK_FLAG_SUMMONABLE);
+      if (index < 0)
+        break;
+      result = Duel_SpecialSummonFromHandZone(controller, (s8)index, opts);
+    } else if (from == EFFECT_ZONE_DECK) {
+      index = FindDeckIndex(controller, step->filter, run, SK_FLAG_SUMMONABLE);
+      if (index < 0)
+        break;
+      result = Duel_SpecialSummonFromDeck(controller, gDuelDecks[fixedDuelist].cards[index], opts);
+    } else {
+      index = FindGraveyardIndex(fixedDuelist, step->filter, run, SK_FLAG_SUMMONABLE);
+      if (index < 0)
+        break;
+      cardId = GraveyardExpand_RemoveAtTurn(controller, (u8)index);
+      if (cardId == CARD_NONE)
+        break;
+      result = Duel_SpecialSummonMonsterId(controller, cardId, opts);
+      if (result != DUEL_ACTION_OK)
+        GraveyardExpand_PushTurn(controller, cardId);
+    }
+
+    if (result == DUEL_ACTION_DUEL_OVER)
+      return result;
+    if (result != DUEL_ACTION_OK) {
+      lastErr = result;
+      break;
+    }
+    done++;
+  }
+
+  if (IsDuelOver() == TRUE)
+    return DUEL_ACTION_DUEL_OVER;
+  return FinishPicks(done, lastErr);
+}
+
+/* ---- draw / LP / mill / discard (per duelist of who) -------------------------------- */
+
+static enum DuelActionResult DrawFor(u8 duelist, const struct EffectScriptStep *step,
+                                     const struct EffectRunCtx *run)
+{
+  (void)run;
+  if (step->a2 == EFFECT_COUNT_ALL || step->a2 == 0)
+    return DUEL_ACTION_INVALID;
+  return Duel_DrawCards(duelist, step->a2, TRUE);
+}
+
+static enum DuelActionResult ChangeLpFor(u8 duelist, const struct EffectScriptStep *step,
+                                         const struct EffectRunCtx *run)
+{
+  (void)run;
+  return Duel_ChangeLp(duelist, step->s0, TRUE);
+}
+
+static enum DuelActionResult MillFor(u8 duelist, const struct EffectScriptStep *step,
+                                     const struct EffectRunCtx *run)
+{
+  (void)run;
+  if (step->a2 == EFFECT_COUNT_ALL || step->a2 == 0)
+    return DUEL_ACTION_INVALID;
+  return Duel_MillTopDeckCards(duelist, step->a2, TRUE);
+}
+
+static enum DuelActionResult DiscardFor(u8 duelist, const struct EffectScriptStep *step,
+                                        const struct EffectRunCtx *run)
+{
+  (void)run;
+  if (step->a2 == EFFECT_COUNT_ALL || step->a2 == 0)
+    return DUEL_ACTION_INVALID;
+  return Duel_DiscardRandomFromHand(duelist, step->a2, TRUE);
+}
+
+/* ---- destroy / return / banish (per duelist of who) --------------------------------- */
+
+static enum DuelActionResult DestroyFor(u8 duelist, const struct EffectScriptStep *step,
+                                        const struct EffectRunCtx *run)
+{
+  if (step->a1 > EFFECT_ZONE_FIELD)
+    return DUEL_ACTION_INVALID;
+  return PickFieldAndAct(duelist, step->a1, SK_ACT_DESTROY, step, run);
+}
+
+static enum DuelActionResult ReturnFor(u8 duelist, const struct EffectScriptStep *step,
+                                       const struct EffectRunCtx *run)
+{
+  return PickFieldAndAct(duelist, EFFECT_ZONE_MONSTERS, SK_ACT_RETURN_TO_HAND, step, run);
+}
+
+static enum DuelActionResult BanishFor(u8 duelist, const struct EffectScriptStep *step,
+                                       const struct EffectRunCtx *run)
+{
+  if (step->a1 == EFFECT_ZONE_GRAVEYARD)
+    return BanishGraveyardFor(duelist, step, run);
+  if (step->a1 > EFFECT_ZONE_FIELD)
+    return DUEL_ACTION_INVALID;
+  return PickFieldAndAct(duelist, step->a1, SK_ACT_BANISH, step, run);
+}
+
+/* ---- stages ------------------------------------------------------------------------- */
+
+static void ApplyStages(struct DuelCard *zone, u8 temp, s32 delta)
+{
+  for (; delta > 0; delta--) {
+    if (temp)
+      IncrementTempStage(zone);
+    else
+      IncrementPermStage(zone);
+  }
+  for (; delta < 0; delta++) {
+    if (temp)
+      DecrementTempStage(zone);
+    else
+      DecrementPermStage(zone);
+  }
+}
+
+/* a1 = 0 perm / 1 temp on each face-up monster of the duelist, up to count. */
+static enum DuelActionResult StageFor(u8 duelist, const struct EffectScriptStep *step,
+                                      const struct EffectRunCtx *run)
+{
+  struct SkPick picks[SK_MAX_PICKS];
+  struct DuelCard *zone;
+  u16 limit;
+  u16 done = 0;
+  u8 temp = (u8)(step->a1 == 1);
+  u8 n;
+  u8 i;
+
+  if (!CountLimit(step->a2, &limit))
+    return DUEL_ACTION_INVALID;
+
+  n = BuildPicks(duelist, EFFECT_ZONE_MONSTERS, picks);
+  for (i = 0; i < n && done < limit; i++) {
+    zone = picks[i].zone;
+    if (!SlotMatches(zone->id, zone, step->filter, run, SK_FLAG_FACE_UP))
+      continue;
+    ApplyStages(zone, temp, step->s0);
+    done++;
+  }
+
+  return FinishPicks(done, DUEL_ACTION_NO_TARGET);
+}
+
+/* a1 = 2 perm / 3 temp on the owning card only. */
+static enum DuelActionResult StageSelf(const struct EffectScriptStep *step,
+                                       const struct EffectRunCtx *run)
+{
+  struct DuelCard *zone = run->source;
+
+  if (zone == NULL)
+    return DUEL_ACTION_NO_TARGET;
+  if (GetTypeGroup(zone->id) != TYPE_GROUP_MONSTER)
+    return DUEL_ACTION_NO_TARGET;
+  if (!SlotMatches(zone->id, zone, step->filter, run, SK_FLAG_FACE_UP))
+    return DUEL_ACTION_NO_TARGET;
+
+  ApplyStages(zone, (u8)(step->a1 == 3), step->s0);
+  return DUEL_ACTION_OK;
+}
+
+/* Matching cards a duelist has in zoneKind (no ATK sort needed for counting). */
+static u16 CountZonesFor(u8 turnDuelist, u8 zoneKind, u8 filter, const struct EffectRunCtx *run)
+{
+  u16 count = 0;
+  u8 fixedDuelist;
+  u8 n;
+  u8 i;
+  u8 col;
+  struct DuelCard *zone;
+
+  if (zoneKind == EFFECT_ZONE_HAND) {
+    for (col = 0; col < ExpandedHand_MaxSlots(); col++) {
+      zone = ExpandedHand_ZoneAtHandRow(gTurnHands[turnDuelist], col);
+      if (zone != NULL && SlotMatches(zone->id, zone, filter, run, 0))
+        count++;
+    }
+    return count;
+  }
+
+  if (zoneKind == EFFECT_ZONE_GRAVEYARD) {
+    fixedDuelist = FixedOf(turnDuelist);
+    n = GraveyardExpand_GetCount(fixedDuelist);
+    for (i = 0; i < n; i++) {
+      if (SlotMatches(GraveyardExpand_GetCardAt(fixedDuelist, i), NULL, filter, run, 0))
+        count++;
+    }
+    return count;
+  }
+
+  if (zoneKind == EFFECT_ZONE_MONSTERS || zoneKind == EFFECT_ZONE_FIELD) {
+    for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
+      zone = gTurnZones[MonsterRowOf(turnDuelist)][col];
+      if (SlotMatches(zone->id, zone, filter, run, 0))
+        count++;
+    }
+  }
+  if (zoneKind == EFFECT_ZONE_SPELL_TRAP || zoneKind == EFFECT_ZONE_FIELD) {
+    for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
+      zone = gTurnZones[BackrowOf(turnDuelist)][col];
+      if (SlotMatches(zone->id, zone, filter, run, 0))
+        count++;
+    }
+  }
+  return count;
+}
+
+/* ---- dispatch ----------------------------------------------------------------------- */
+
+/* Runs fn for each duelist of step->a0 (who). DUEL_OVER stops at once; OK wins over failures. */
+static enum DuelActionResult ForEachWho(const struct EffectScriptStep *step,
+                                        const struct EffectRunCtx *run, SkDuelistFn fn)
+{
+  enum DuelActionResult result;
+  enum DuelActionResult lastErr = DUEL_ACTION_NO_TARGET;
+  u8 who = step->a0;
+  u8 anyOk = FALSE;
+  u8 n;
+  u8 i;
+
+  if (who > EFFECT_WHO_BOTH)
+    return DUEL_ACTION_INVALID;
+
+  n = WhoCount(who);
+  for (i = 0; i < n; i++) {
+    result = fn(WhoDuelistAt(who, i, run->controller), step, run);
+    if (result == DUEL_ACTION_DUEL_OVER)
+      return result;
+    if (result == DUEL_ACTION_OK)
+      anyOk = TRUE;
+    else
+      lastErr = result;
+  }
+
+  return anyOk ? DUEL_ACTION_OK : lastErr;
+}
+
+static enum DuelActionResult StagePerCount(const struct EffectScriptStep *step,
+                                           const struct EffectRunCtx *run)
+{
+  struct DuelCard *source = run->source;
+  u16 total = 0;
+  u8 n;
+  u8 i;
+
+  if (step->a0 > EFFECT_WHO_BOTH)
+    return DUEL_ACTION_INVALID;
+  if (step->a1 == EFFECT_ZONE_DECK || step->a1 > EFFECT_ZONE_GRAVEYARD)
+    return DUEL_ACTION_INVALID;
+  if (source == NULL || source->id == CARD_NONE)
+    return DUEL_ACTION_NO_TARGET;
+
+  n = WhoCount(step->a0);
+  for (i = 0; i < n; i++) {
+    total += CountZonesFor(WhoDuelistAt(step->a0, i, run->controller), step->a1, step->filter, run);
+  }
+  if (total == 0)
+    return DUEL_ACTION_NO_TARGET;
+
+  ApplyStages(source, TRUE, (s32)total * (s32)step->s0);
+  return DUEL_ACTION_OK;
+}
+
+u8 EffectSkeleton_IsSkeletonOp(u8 op)
+{
+  return op >= EFFECT_SCRIPT_SK_DRAW && op <= EFFECT_SCRIPT_SK_STAGE_PER_COUNT;
+}
+
+enum DuelActionResult EffectSkeleton_RunStep(const struct EffectScriptStep *step,
+                                             const struct EffectRunCtx *run)
+{
+  if (step == NULL || run == NULL)
+    return DUEL_ACTION_INVALID;
+  if (!IsValidTurnDuelist(run->controller))
+    return DUEL_ACTION_INVALID;
+
+  switch (step->op) {
+  case EFFECT_SCRIPT_SK_DRAW:
+    return ForEachWho(step, run, DrawFor);
+  case EFFECT_SCRIPT_SK_CHANGE_LP:
+    return ForEachWho(step, run, ChangeLpFor);
+  case EFFECT_SCRIPT_SK_MILL:
+    return ForEachWho(step, run, MillFor);
+  case EFFECT_SCRIPT_SK_DISCARD:
+    return ForEachWho(step, run, DiscardFor);
+  case EFFECT_SCRIPT_SK_DESTROY:
+    return ForEachWho(step, run, DestroyFor);
+  case EFFECT_SCRIPT_SK_RETURN_TO_HAND:
+    return ForEachWho(step, run, ReturnFor);
+  case EFFECT_SCRIPT_SK_BANISH:
+    return ForEachWho(step, run, BanishFor);
+  case EFFECT_SCRIPT_SK_SEARCH:
+    return SearchFromDeck(step, run);
+  case EFFECT_SCRIPT_SK_ADD_FROM_GY:
+    return AddFromGraveyard(step, run);
+  case EFFECT_SCRIPT_SK_SPECIAL_SUMMON:
+    return SpecialSummonFrom(step, run);
+  case EFFECT_SCRIPT_SK_STAGE:
+    if (step->a1 > 3)
+      return DUEL_ACTION_INVALID;
+    if (step->a1 >= 2) {
+      if (run->source == NULL)
+        return DUEL_ACTION_NO_TARGET;
+      return StageSelf(step, run);
+    }
+    return ForEachWho(step, run, StageFor);
+  case EFFECT_SCRIPT_SK_STAGE_PER_COUNT:
+    return StagePerCount(step, run);
+  default:
+    return DUEL_ACTION_INVALID;
+  }
+}
+
+/* ---- filter matching ---------------------------------------------------------------- */
+
+u8 EffectFilter_MatchCard(u8 filterIndex, u16 cardId, const struct DuelCard *zone,
+                          const struct EffectRunCtx *run)
+{
+  const struct EffectFilter *filter = EffectFilter_Get(filterIndex);
+  u8 group;
+  u8 needInfo;
+
+  if (filter == NULL || cardId == CARD_NONE)
+    return FALSE;
+  if (filter->cardId != CARD_NONE && filter->cardId != cardId)
+    return FALSE;
+  if ((filter->flags & EFFECT_FILTER_FACE_UP_ONLY) && (zone == NULL || !zone->isFaceUp))
+    return FALSE;
+  if ((filter->flags & EFFECT_FILTER_EXCLUDE_SELF) && zone != NULL && run != NULL
+      && run->source != NULL && zone == run->source)
+    return FALSE;
+
+  group = (u8)GetTypeGroup(cardId);
+  switch (filter->cardKind) {
+  case EFFECT_FILTER_KIND_ANY:
+    break;
+  case EFFECT_FILTER_KIND_MONSTER:
+    if (group != TYPE_GROUP_MONSTER)
+      return FALSE;
+    break;
+  case EFFECT_FILTER_KIND_SPELL:
+    if (group != TYPE_GROUP_SPELL)
+      return FALSE;
+    break;
+  case EFFECT_FILTER_KIND_TRAP:
+    if (group != TYPE_GROUP_TRAP)
+      return FALSE;
+    break;
+  case EFFECT_FILTER_KIND_SPELL_OR_TRAP:
+    if (group != TYPE_GROUP_SPELL && group != TYPE_GROUP_TRAP)
+      return FALSE;
+    break;
+  default:
+    return FALSE;
+  }
+
+  needInfo = (filter->flags & (EFFECT_FILTER_HAS_TYPE | EFFECT_FILTER_HAS_ATTRIBUTE)) != 0
+      || filter->levelMin != 0 || filter->levelMax != 0xFF
+      || filter->atkMin != 0 || filter->atkMax != 0xFFFF
+      || filter->defMin != 0 || filter->defMax != 0xFFFF;
+  if (needInfo) {
+    /* Base card data: the "no min / no max" sentinels make these range checks total. */
+    SetCardInfo(cardId);
+    if ((filter->flags & EFFECT_FILTER_HAS_TYPE) && gCardInfo.type != filter->type)
+      return FALSE;
+    if ((filter->flags & EFFECT_FILTER_HAS_ATTRIBUTE) && gCardInfo.attribute != filter->attribute)
+      return FALSE;
+    if (gCardInfo.level < filter->levelMin || gCardInfo.level > filter->levelMax)
+      return FALSE;
+    if (gCardInfo.atk < filter->atkMin || gCardInfo.atk > filter->atkMax)
+      return FALSE;
+    if (gCardInfo.def < filter->defMin || gCardInfo.def > filter->defMax)
+      return FALSE;
+  }
+
+  if (filter->nameContains != NULL && !Duel_CardNameContains(cardId, filter->nameContains))
+    return FALSE;
+
+  return TRUE;
+}

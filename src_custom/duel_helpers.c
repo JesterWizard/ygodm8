@@ -2925,13 +2925,41 @@ void Duel_ShuffleDeckFromDrawn(u8 duelist)
   }
 }
 
+/* Places cardId face-down in the first empty hand slot of duelist (no deck/GY side effects). */
+enum DuelActionResult Duel_AddCardIdToHand(u8 duelist, u16 cardId, u8 updateGfx)
+{
+  s8 handZone;
+  struct DuelCard *handSlot;
+
+  if (cardId == CARD_NONE)
+    return DUEL_ACTION_INVALID;
+
+  handZone = FirstEmptyZoneInRow(gTurnHands[duelist]);
+  if (handZone < 0)
+    return DUEL_ACTION_NO_ZONE;
+
+  handSlot = SixCardHand_ZoneAtHandRow(gTurnHands[duelist], (u8)handZone);
+  handSlot->id = cardId;
+  handSlot->isFaceUp = FALSE;
+  handSlot->isLocked = FALSE;
+  handSlot->isDefending = FALSE;
+  handSlot->unkTwo = 0;
+  handSlot->unkThree = 0;
+  handSlot->unk4 = 0;
+  handSlot->willChangeSides = FALSE;
+  ResetPermStage(handSlot);
+  ResetTempStage(handSlot);
+
+  MaybeUpdateGfx(updateGfx);
+  return DUEL_ACTION_OK;
+}
+
 enum DuelActionResult Duel_AddDeckCardToHand(u8 duelist, u16 cardId, u8 updateGfx)
 {
   u8 fixedDuelist = TurnDuelistToFixed(duelist);
   s16 deckIndex;
   s8 handZone;
   u16 foundId;
-  struct DuelCard *handSlot;
   enum DuelActionResult result;
 
   if (cardId == CARD_NONE)
@@ -2952,20 +2980,9 @@ enum DuelActionResult Duel_AddDeckCardToHand(u8 duelist, u16 cardId, u8 updateGf
 
   Duel_ShuffleDeckFromDrawn(duelist);
 
-  handSlot = SixCardHand_ZoneAtHandRow(gTurnHands[duelist], (u8)handZone);
-  handSlot->id = foundId;
-  handSlot->isFaceUp = FALSE;
-  handSlot->isLocked = FALSE;
-  handSlot->isDefending = FALSE;
-  handSlot->unkTwo = 0;
-  handSlot->unkThree = 0;
-  handSlot->unk4 = 0;
-  handSlot->willChangeSides = FALSE;
-  ResetPermStage(handSlot);
-  ResetTempStage(handSlot);
-
-  MaybeUpdateGfx(updateGfx);
-  return DUEL_ACTION_OK;
+  /* Removing from the deck and shuffling it leave the hand untouched, so the slot found
+   * above is still the first empty one. */
+  return Duel_AddCardIdToHand(duelist, foundId, updateGfx);
 }
 
 enum DuelActionResult Duel_SpecialSummonFromHand(u8 duelist, u16 cardId, HandCardPredicate pred,

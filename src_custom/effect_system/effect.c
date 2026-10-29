@@ -5,6 +5,7 @@
 #include "duel.h"
 #include "effect.h"
 #include "effect_scripts.h"
+#include "effect_skeleton.h"
 #include "alluring_mirror_split.h"
 #include "amazoness_call.h"
 #include "amazoness_village.h"
@@ -86,9 +87,75 @@ u8 EffectCond_ScriptGate(struct EffectCtx *ctx)
   return TRUE;
 }
 
+/* Turn row of a gActiveEffect scan: the active duelist's rows and hand/graveyard own by ACTIVE. */
+static u8 ActiveEffectRowController(u8 turnRow)
+{
+  switch (turnRow) {
+  case ACTIVE_DUELIST_MONSTER_ROW:
+  case ACTIVE_DUELIST_BACKROW:
+  case ACTIVE_DUELIST_HAND:
+  case 6: /* gActiveEffect: active duelist graveyard */
+    return ACTIVE_DUELIST;
+  default:
+    return INACTIVE_DUELIST;
+  }
+}
+
+/* Duelist (turn-relative) who controls the card that owns ctx, and its zone when known.
+ * Traps resolve on the opponent's turn, so their controller is INACTIVE. */
+static u8 ResolveController(struct EffectCtx *ctx, struct DuelCard **outZone)
+{
+  u8 controller = ACTIVE_DUELIST;
+  struct DuelCard *zone = NULL;
+
+  switch (ctx->kind) {
+  case EFFECT_KIND_SPELL:
+    controller = ACTIVE_DUELIST;
+    zone = gTurnZones[gSpellEffectData.row1][gSpellEffectData.col1];
+    break;
+  case EFFECT_KIND_TRAP:
+    controller = INACTIVE_DUELIST;
+    zone = NULL;
+    break;
+  case EFFECT_KIND_ACTIVATED:
+    controller = ACTIVE_DUELIST;
+    zone = gFixedZones[gMonEffect.row][gMonEffect.zone];
+    break;
+  case EFFECT_KIND_PERMANENT:
+  case EFFECT_KIND_TURN:
+    controller = ActiveEffectRowController(gActiveEffect.turnRow);
+    if (gActiveEffect.turnRow <= ACTIVE_DUELIST_HAND && gActiveEffect.col < MAX_ZONES_IN_ROW)
+      zone = gTurnZones[gActiveEffect.turnRow][gActiveEffect.col];
+    else if (gActiveEffect.turnRow == 5 && gActiveEffect.col < MAX_ZONES_IN_ROW)
+      zone = gTurnHands[INACTIVE_DUELIST][gActiveEffect.col];
+    break;
+  default:
+    break;
+  }
+
+  /* Event rows carry the zone that raised the event: its field row decides the controller. */
+  if (ctx->zone != NULL) {
+    u8 row;
+    u8 col;
+
+    for (row = INACTIVE_DUELIST_BACKROW; row <= ACTIVE_DUELIST_BACKROW; row++) {
+      for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
+        if (gTurnZones[row][col] == ctx->zone)
+          controller = ActiveEffectRowController(row);
+      }
+    }
+    zone = ctx->zone;
+  }
+
+  *outZone = zone;
+  return controller;
+}
+
 enum DuelActionResult EffectOp_RunScript(struct EffectCtx *ctx)
 {
   const struct EffectScript *script;
+  struct DuelCard *zone = NULL;
+  struct EffectRunCtx run;
 
   if (ctx == NULL)
     return DUEL_ACTION_INVALID;
@@ -97,7 +164,10 @@ enum DuelActionResult EffectOp_RunScript(struct EffectCtx *ctx)
   if (script == NULL)
     return DUEL_ACTION_INVALID;
 
-  if (!EffectScript_Run(script))
+  run.controller = ResolveController(ctx, &zone);
+  run.cardId = script->cardId;
+  run.source = zone;
+  if (!EffectScript_RunAs(script, &run))
     return DUEL_ACTION_INVALID;
 
   return IsDuelOver() == TRUE ? DUEL_ACTION_DUEL_OVER : DUEL_ACTION_OK;

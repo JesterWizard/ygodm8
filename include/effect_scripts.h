@@ -63,7 +63,31 @@ enum EffectScriptStepOp {
   /* Mill own deck until remaining size matches opponent (That Grass). */
   EFFECT_SCRIPT_MILL_DECK_DIFFERENCE_TO_OPP,
   /* Thunder Crash: trap gate, wipe active monsters, burn s0 LP per destroyed. */
-  EFFECT_SCRIPT_DESTROY_ACTIVE_MONSTERS_BURN_PER_THROUGH_TRAPS
+  EFFECT_SCRIPT_DESTROY_ACTIVE_MONSTERS_BURN_PER_THROUGH_TRAPS,
+  /* Skeleton ops (effect_skeleton.h): a0 = EffectWho, targets relative to run->controller.
+   * SK_DRAW: a2 = count. SK_CHANGE_LP: s0 = delta. SK_MILL / SK_DISCARD: a2 = count. */
+  EFFECT_SCRIPT_SK_DRAW,
+  EFFECT_SCRIPT_SK_CHANGE_LP,
+  EFFECT_SCRIPT_SK_MILL,
+  EFFECT_SCRIPT_SK_DISCARD,
+  /* a1 = EffectZone (MONSTERS / SPELL_TRAP / FIELD), a2 = count or EFFECT_COUNT_ALL. */
+  EFFECT_SCRIPT_SK_DESTROY,
+  /* MONSTERS only; a2 = count or EFFECT_COUNT_ALL. */
+  EFFECT_SCRIPT_SK_RETURN_TO_HAND,
+  /* a1 = EffectZone (MONSTERS / SPELL_TRAP / FIELD / GRAVEYARD), a2 = count or ALL. */
+  EFFECT_SCRIPT_SK_BANISH,
+  /* Controller's deck to hand; a2 = count. */
+  EFFECT_SCRIPT_SK_SEARCH,
+  /* Controller's graveyard to hand; a2 = count. */
+  EFFECT_SCRIPT_SK_ADD_FROM_GY,
+  /* a1 = EffectZone (HAND / DECK / GRAVEYARD) the card comes from; a2 = count. Controller side. */
+  EFFECT_SCRIPT_SK_SPECIAL_SUMMON,
+  /* a0 = who, a1 = 0 perm / 1 temp / 2 this card perm / 3 this card temp,
+   * a2 = count or ALL, s0 = stages (+/-). */
+  EFFECT_SCRIPT_SK_STAGE,
+  /* a0 = who to count, a1 = EffectZone to count (MONSTERS..GRAVEYARD),
+   * s0 = temp stages gained by this card per matching card counted. */
+  EFFECT_SCRIPT_SK_STAGE_PER_COUNT
 };
 
 /* card.h enum ordinals remapped by card_enums.h for FISH/REPTILE — use for wipes. */
@@ -86,6 +110,7 @@ struct EffectScriptStep {
   u8 a1; /* count / updateGfx high uses */
   u8 a2; /* updateGfx */
   s16 s0; /* LP delta */
+  u8 filter; /* index into sEffectFilters; 0 = match anything (skeleton ops only) */
 };
 
 struct EffectScriptMeta {
@@ -109,6 +134,9 @@ const struct EffectScript *EffectScript_FindAny(u16 cardId);
 /* Row at sEffectScripts[index], or NULL if index is out of range. */
 const struct EffectScript *EffectScript_GetByIndex(u16 index);
 u8 EffectScript_Run(const struct EffectScript *script);
+/* Same as EffectScript_Run, with targets resolved relative to run->controller. */
+struct EffectRunCtx;
+u8 EffectScript_RunAs(const struct EffectScript *script, const struct EffectRunCtx *run);
 
 /* Phase 5: category for AI/UI. Script table first; else sparse legacy map. */
 u8 EffectMeta_GetCategory(u16 cardId);

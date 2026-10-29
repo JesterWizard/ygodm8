@@ -64,7 +64,23 @@ OP_ENUM = {
     "ACTIVATE_CONTINUOUS_ZONE": "EFFECT_SCRIPT_ACTIVATE_CONTINUOUS_ZONE",
     "MILL_DECK_DIFFERENCE_TO_OPP": "EFFECT_SCRIPT_MILL_DECK_DIFFERENCE_TO_OPP",
     "DESTROY_ACTIVE_MONSTERS_BURN_PER_THROUGH_TRAPS": "EFFECT_SCRIPT_DESTROY_ACTIVE_MONSTERS_BURN_PER_THROUGH_TRAPS",
+    # Skeleton ops (include/effect_skeleton.h): controller-relative, optional filter.
+    "SK_DRAW": "EFFECT_SCRIPT_SK_DRAW",
+    "SK_CHANGE_LP": "EFFECT_SCRIPT_SK_CHANGE_LP",
+    "SK_MILL": "EFFECT_SCRIPT_SK_MILL",
+    "SK_DISCARD": "EFFECT_SCRIPT_SK_DISCARD",
+    "SK_DESTROY": "EFFECT_SCRIPT_SK_DESTROY",
+    "SK_RETURN_TO_HAND": "EFFECT_SCRIPT_SK_RETURN_TO_HAND",
+    "SK_BANISH": "EFFECT_SCRIPT_SK_BANISH",
+    "SK_SEARCH": "EFFECT_SCRIPT_SK_SEARCH",
+    "SK_ADD_FROM_GY": "EFFECT_SCRIPT_SK_ADD_FROM_GY",
+    "SK_SPECIAL_SUMMON": "EFFECT_SCRIPT_SK_SPECIAL_SUMMON",
+    "SK_STAGE": "EFFECT_SCRIPT_SK_STAGE",
+    "SK_STAGE_PER_COUNT": "EFFECT_SCRIPT_SK_STAGE_PER_COUNT",
 }
+
+# Legacy ops take only these step keys; skeleton ops take the keys in SKELETON_SPECS.
+LEGACY_STEP_KEYS = frozenset({"op", "a0", "a1", "a2", "s0"})
 
 KIND_ENUM = {
     "SPELL": "EFFECT_KIND_SPELL",
@@ -118,7 +134,199 @@ def bool_c(v: bool | int | None) -> str:
     return "FALSE"
 
 
-def step_args(step: dict) -> tuple[str, str, str, str]:
+WHO_ENUM = {"SELF": "EFFECT_WHO_SELF", "OPP": "EFFECT_WHO_OPP", "BOTH": "EFFECT_WHO_BOTH"}
+
+ZONE_ENUM = {
+    "MONSTERS": "EFFECT_ZONE_MONSTERS",
+    "SPELL_TRAP": "EFFECT_ZONE_SPELL_TRAP",
+    "FIELD": "EFFECT_ZONE_FIELD",
+    "HAND": "EFFECT_ZONE_HAND",
+    "DECK": "EFFECT_ZONE_DECK",
+    "GRAVEYARD": "EFFECT_ZONE_GRAVEYARD",
+}
+
+STAGE_MODE = {"PERM": 0, "TEMP": 1, "SELF_PERM": 2, "SELF_TEMP": 3}
+
+FILTER_KIND_ENUM = {
+    "ANY": "EFFECT_FILTER_KIND_ANY",
+    "MONSTER": "EFFECT_FILTER_KIND_MONSTER",
+    "SPELL": "EFFECT_FILTER_KIND_SPELL",
+    "TRAP": "EFFECT_FILTER_KIND_TRAP",
+    "SPELL_OR_TRAP": "EFFECT_FILTER_KIND_SPELL_OR_TRAP",
+}
+
+COUNT_ALL = "EFFECT_COUNT_ALL"
+FILTER_KEYS = frozenset({
+    "card_kind", "type", "attribute", "level_min", "level_max", "atk_min", "atk_max",
+    "def_min", "def_max", "card_id", "name_contains", "face_up_only", "exclude_self",
+})
+FILTER_EMPTY_KEY = ("EFFECT_FILTER_KIND_ANY", "0", "0", "0", "0", "0xFF", "0", "0xFFFF",
+                    "0", "0xFFFF", "CARD_NONE", "NULL")
+
+# Per skeleton op: allowed step keys (beyond op), required keys, whether a filter is allowed.
+SKELETON_SPECS = {
+    "SK_DRAW": {"keys": {"who", "count"}, "required": {"who", "count"}, "filter": False},
+    "SK_CHANGE_LP": {"keys": {"who", "amount"}, "required": {"who", "amount"}, "filter": False},
+    "SK_MILL": {"keys": {"who", "count"}, "required": {"who", "count"}, "filter": False},
+    "SK_DISCARD": {"keys": {"who", "count"}, "required": {"who", "count"}, "filter": False},
+    "SK_DESTROY": {"keys": {"who", "zone", "count", "filter"}, "required": {"who", "zone", "count"},
+                   "zones": {"MONSTERS", "SPELL_TRAP", "FIELD"}, "filter": True},
+    "SK_RETURN_TO_HAND": {"keys": {"who", "count", "filter"}, "required": {"who", "count"},
+                          "filter": True},
+    "SK_BANISH": {"keys": {"who", "zone", "count", "filter"}, "required": {"who", "zone", "count"},
+                  "zones": {"MONSTERS", "SPELL_TRAP", "FIELD", "GRAVEYARD"}, "filter": True},
+    "SK_SEARCH": {"keys": {"count", "filter"}, "required": {"count"}, "filter": True},
+    "SK_ADD_FROM_GY": {"keys": {"count", "filter"}, "required": {"count"}, "filter": True},
+    "SK_SPECIAL_SUMMON": {"keys": {"from", "count", "filter"}, "required": {"from", "count"},
+                          "from": {"HAND", "DECK", "GRAVEYARD"}, "filter": True},
+    # Self modes (2, 3) target the owning card only: who/count are not allowed there.
+    "SK_STAGE": {"keys": {"who", "mode", "count", "amount", "filter"},
+                 "required": {"mode", "amount"}, "filter": True},
+    "SK_STAGE_PER_COUNT": {"keys": {"who", "zone", "amount", "filter"},
+                           "required": {"who", "zone", "amount"},
+                           "zones": {"MONSTERS", "SPELL_TRAP", "FIELD", "HAND", "GRAVEYARD"},
+                           "filter": True},
+}
+
+
+def _load_name_set(path: Path, enum_name: str) -> frozenset[str]:
+    return frozenset(name for name, _ in _enum_items(path, enum_name))
+
+
+TYPE_NAMES = None  # filled lazily from include/card.h (enum CardType)
+ATTRIBUTE_NAMES = None  # filled lazily from include/card.h (enum CardAttribute)
+CARD_H = ROOT / "include" / "card.h"
+
+
+def _type_name(value: str, where: str) -> str:
+    global TYPE_NAMES
+    if TYPE_NAMES is None:
+        TYPE_NAMES = _load_name_set(CARD_H, "CardType")
+    if not value.isupper() or f"TYPE_{value}" not in TYPE_NAMES:
+        raise SystemExit(f"{where}: unknown card type {value!r}")
+    return f"TYPE_{value}"
+
+
+def _attribute_name(value: str, where: str) -> str:
+    global ATTRIBUTE_NAMES
+    if ATTRIBUTE_NAMES is None:
+        ATTRIBUTE_NAMES = _load_name_set(CARD_H, "CardAttribute")
+    if not value.isupper() or f"ATTRIBUTE_{value}" not in ATTRIBUTE_NAMES:
+        raise SystemExit(f"{where}: unknown attribute {value!r}")
+    return f"ATTRIBUTE_{value}"
+
+
+def _enum_value(table: dict, value, field: str, where: str) -> str:
+    if not isinstance(value, str) or value not in table:
+        raise SystemExit(f"{where}: {field} {value!r} is not one of {sorted(table)}")
+    return table[value]
+
+
+def _int_in(value, lo: int, hi: int, field: str, where: str) -> int:
+    if isinstance(value, bool) or not isinstance(value, int) or not lo <= value <= hi:
+        raise SystemExit(f"{where}: {field} must be an integer in {lo}..{hi}, got {value!r}")
+    return value
+
+
+def _count_value(value, where: str) -> str:
+    if value == "ALL":
+        return COUNT_ALL
+    return str(_int_in(value, 1, 254, "count", where))
+
+
+def _max_c(value: int, unbounded: int, sentinel: str) -> str:
+    return sentinel if value == unbounded else str(value)
+
+
+def _c_string(value: str, where: str) -> str:
+    if not all(32 <= ord(ch) < 127 for ch in value):
+        raise SystemExit(f"{where}: name_contains must be printable ASCII, got {value!r}")
+    escaped = value.replace("\\", "\\\\").replace('"', '\\"')
+    return f'"{escaped}"'
+
+
+class FilterTable:
+    """Deduplicated sEffectFilters rows; index 0 is the empty (match anything) filter."""
+
+    def __init__(self, card_ids: dict[str, int]):
+        self.card_ids = card_ids
+        self.keys: list[tuple[str, ...]] = [FILTER_EMPTY_KEY]
+        self.names: dict[int, str] = {}  # index -> C string literal
+
+    def index_for(self, spec: dict, card_id: str) -> int:
+        where = f"scripts ({card_id}) filter"
+        if not isinstance(spec, dict):
+            raise SystemExit(f"{where}: must be an object")
+        unknown = set(spec) - FILTER_KEYS
+        if unknown:
+            raise SystemExit(f"{where}: unknown keys {sorted(unknown)}")
+
+        kind = _enum_value(FILTER_KIND_ENUM, spec.get("card_kind", "ANY"), "card_kind", where)
+        flags: list[str] = []
+        type_c = "0"
+        if "type" in spec:
+            type_c = _type_name(spec["type"], where)
+            flags.append("EFFECT_FILTER_HAS_TYPE")
+        attr_c = "0"
+        if "attribute" in spec:
+            attr_c = _attribute_name(spec["attribute"], where)
+            flags.append("EFFECT_FILTER_HAS_ATTRIBUTE")
+        if spec.get("face_up_only", False) is True:
+            flags.insert(0, "EFFECT_FILTER_FACE_UP_ONLY")
+        if spec.get("exclude_self", False) is True:
+            flags.insert(0, "EFFECT_FILTER_EXCLUDE_SELF")
+        flag_c = " | ".join(flags) if flags else "0"
+
+        # Max fields print as the sentinel spelling (0xFF / 0xFFFF) when unbounded, so that
+        # an explicit "no bound" dedups to the empty filter at index 0.
+        lmin = str(_int_in(spec.get("level_min", 0), 0, 255, "level_min", where))
+        lmax = _max_c(_int_in(spec.get("level_max", 255), 0, 255, "level_max", where), 255, "0xFF")
+        amin = str(_int_in(spec.get("atk_min", 0), 0, 65535, "atk_min", where))
+        amax = _max_c(_int_in(spec.get("atk_max", 65535), 0, 65535, "atk_max", where), 65535, "0xFFFF")
+        dmin = str(_int_in(spec.get("def_min", 0), 0, 65535, "def_min", where))
+        dmax = _max_c(_int_in(spec.get("def_max", 65535), 0, 65535, "def_max", where), 65535, "0xFFFF")
+
+        cid_c = "CARD_NONE"
+        if "card_id" in spec:
+            name = spec["card_id"]
+            if name not in self.card_ids:
+                raise SystemExit(f"{where}: unknown card_id {name!r}")
+            cid_c = name
+
+        name_c = "NULL"
+        if "name_contains" in spec:
+            name_c = _c_string(spec["name_contains"], where)
+
+        key = (kind, flag_c, type_c, attr_c, lmin, lmax, amin, amax, dmin, dmax, cid_c, name_c)
+        if key in self.keys:
+            return self.keys.index(key)
+        self.keys.append(key)
+        index = len(self.keys) - 1
+        if name_c != "NULL":
+            self.names[index] = name_c
+        return index
+
+    def render(self) -> list[str]:
+        lines: list[str] = []
+        for index in sorted(self.names):
+            lines.append(f"static const char sEffectFilterName{index}[] = {self.names[index]};")
+        if self.names:
+            lines.append("")
+        lines.append(
+            f"static const struct EffectFilter sEffectFilters[{len(self.keys)}] "
+            "__attribute__((section(\".text\"))) = {"
+        )
+        for index, key in enumerate(self.keys):
+            fields = list(key)
+            if fields[-1] != "NULL":
+                fields[-1] = f"sEffectFilterName{index}"
+            lines.append("  { " + ", ".join(fields) + f" }}, /* {index} */")
+        lines.append("};")
+        lines.append("")
+        return lines
+
+
+def _legacy_step_args(step: dict) -> tuple[str, str, str, str]:
     a0 = step.get("a0", 0)
     a1 = step.get("a1", 0)
     a2 = step.get("a2", 0)
@@ -129,17 +337,80 @@ def step_args(step: dict) -> tuple[str, str, str, str]:
     return a0_s, a1_s, a2_s, str(s0)
 
 
-def emit_steps(card_id: str, steps: list[dict]) -> str:
+def _skeleton_args(step: dict, card_id: str, filters: FilterTable) -> tuple[str, str, str, str, str]:
+    """(a0, a1, a2, s0, filter index) for an SK_ step; enforces the per-op key table."""
+    op = step["op"]
+    where = f"scripts ({card_id}) {op}"
+    spec = SKELETON_SPECS[op]
+    unknown = set(step) - {"op"} - spec["keys"]
+    if unknown:
+        raise SystemExit(f"{where}: unknown keys {sorted(unknown)}")
+    missing = spec["required"] - set(step)
+    if missing:
+        raise SystemExit(f"{where}: missing keys {sorted(missing)}")
+
+    a0 = a1 = a2 = s0 = "0"
+    if "who" in step:
+        a0 = _enum_value(WHO_ENUM, step["who"], "who", where)
+    if "zone" in step:
+        zone = step["zone"]
+        if zone not in spec.get("zones", set()):
+            raise SystemExit(f"{where}: zone {zone!r} not allowed (use {sorted(spec.get('zones', []))})")
+        a1 = ZONE_ENUM[zone]
+    if "from" in step:
+        if step["from"] not in spec["from"]:
+            raise SystemExit(f"{where}: from {step['from']!r} not allowed")
+        a1 = ZONE_ENUM[step["from"]]
+    if "count" in step:
+        if op in ("SK_DRAW", "SK_MILL", "SK_DISCARD") and step["count"] == "ALL":
+            raise SystemExit(f"{where}: count ALL is not valid for this op")
+        a2 = _count_value(step["count"], where)
+    if "amount" in step:
+        s0 = str(_int_in(step["amount"], -32768, 32767, "amount", where))
+    if op == "SK_STAGE":
+        mode = step["mode"]
+        if mode not in STAGE_MODE:
+            raise SystemExit(f"{where}: mode {mode!r} is not one of {sorted(STAGE_MODE)}")
+        a1 = str(STAGE_MODE[mode])
+        if STAGE_MODE[mode] >= 2:
+            if "who" in step or "count" in step:
+                raise SystemExit(f"{where}: who/count are not used with mode {mode}")
+        else:
+            if "who" not in step or "count" not in step:
+                raise SystemExit(f"{where}: mode {mode} needs who and count")
+    if op == "SK_CHANGE_LP" and step["amount"] == 0:
+        raise SystemExit(f"{where}: amount must be non-zero")
+    if op == "SK_STAGE" and step["amount"] == 0:
+        raise SystemExit(f"{where}: amount must be non-zero")
+
+    filter_index = "0"
+    if "filter" in step:
+        if not spec["filter"]:
+            raise SystemExit(f"{where}: filter is not used by this op")
+        filter_index = str(filters.index_for(step["filter"], card_id))
+    return a0, a1, a2, s0, filter_index
+
+
+def emit_steps(card_id: str, steps: list[dict], filters: FilterTable) -> str:
     lines = [
         f"static const struct EffectScriptStep s{card_id}Steps[] "
         f"__attribute__((section(\".text\"))) = {{"
     ]
     for step in steps:
-        op = step["op"]
+        if not isinstance(step, dict):
+            raise SystemExit(f"scripts ({card_id}): step must be an object")
+        op = step.get("op")
         if op not in OP_ENUM:
             raise SystemExit(f"unknown op {op!r} for {card_id}")
-        a0, a1, a2, s0 = step_args(step)
-        lines.append(f"  {{ {OP_ENUM[op]}, {a0}, {a1}, {a2}, {s0} }},")
+        if op in SKELETON_SPECS:
+            a0, a1, a2, s0, filt = _skeleton_args(step, card_id, filters)
+        else:
+            unknown = set(step) - LEGACY_STEP_KEYS
+            if unknown:
+                raise SystemExit(f"scripts ({card_id}) {op}: unknown keys {sorted(unknown)}")
+            a0, a1, a2, s0 = _legacy_step_args(step)
+            filt = "0"
+        lines.append(f"  {{ {OP_ENUM[op]}, {a0}, {a1}, {a2}, {s0}, {filt} }},")
     lines.append("};")
     lines.append("")
     return "\n".join(lines)
@@ -532,12 +803,9 @@ def _wrap_numbers(values: list[int], per_line: int = 12) -> list[str]:
     return lines
 
 
-def generate(manifest_path: Path, out_path: Path, registry_path: Path) -> None:
-    data = json.loads(manifest_path.read_text(encoding="utf-8"))
-    scripts = data.get("scripts", [])
-    if not scripts:
-        raise SystemExit("manifest has no scripts")
-
+def render_scripts_table(scripts: list[dict], source_label: str,
+                         card_ids: Optional[dict[str, int]] = None) -> str:
+    """Text of src_custom/generated/effect_scripts_table.inc for the given script rows."""
     decls: list[str] = []
     seen_cb: set[str] = set()
     for s in scripts:
@@ -550,17 +818,22 @@ def generate(manifest_path: Path, out_path: Path, registry_path: Path) -> None:
             decls.append(f"void {af}(void);")
             seen_cb.add(af)
 
+    filters = FilterTable(card_ids if card_ids is not None else load_card_ids())
+    step_blocks = [emit_steps(s["cardId"], s["steps"], filters) for s in scripts]
+
     parts: list[str] = [
         "/* AUTO-GENERATED by tools/generate_effect_scripts.py — do not edit. */",
-        f"/* Source: {manifest_path.relative_to(ROOT)} */",
+        f"/* Source: {source_label} */",
         "",
     ]
     if decls:
         parts.extend(decls)
         parts.append("")
 
-    for s in scripts:
-        parts.append(emit_steps(s["cardId"], s["steps"]))
+    # Filters (and their name strings) come before the step arrays that reference them.
+    parts.extend(filters.render())
+
+    parts.extend(step_blocks)
 
     parts.append(
         "static const struct EffectScript sEffectScripts[] "
@@ -583,9 +856,18 @@ def generate(manifest_path: Path, out_path: Path, registry_path: Path) -> None:
         parts.append("  },")
     parts.append("};")
     parts.append("")
+    return "\n".join(parts)
 
+
+def generate(manifest_path: Path, out_path: Path, registry_path: Path) -> None:
+    data = json.loads(manifest_path.read_text(encoding="utf-8"))
+    scripts = data.get("scripts", [])
+    if not scripts:
+        raise SystemExit("manifest has no scripts")
+
+    table_text = render_scripts_table(scripts, str(manifest_path.relative_to(ROOT)))
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    out_path.write_text("\n".join(parts), encoding="utf-8")
+    out_path.write_text(table_text, encoding="utf-8")
     print(f"wrote {out_path.relative_to(ROOT)} ({len(scripts)} scripts)")
 
     reg_text = render_registry(manifest_path)
@@ -595,12 +877,62 @@ def generate(manifest_path: Path, out_path: Path, registry_path: Path) -> None:
     print(f"wrote {registry_path.relative_to(ROOT)} ({n_rows} effects)")
 
 
+# Every SK_ op, with a filter on each op that takes one. Rendered in memory only.
+SKELETON_SAMPLE_SCRIPT = {
+    "cardId": "SKELETON_SAMPLE",
+    "kind": "SPELL",
+    "steps": [
+        {"op": "SK_DRAW", "who": "SELF", "count": 1},
+        {"op": "SK_CHANGE_LP", "who": "OPP", "amount": -500},
+        {"op": "SK_MILL", "who": "BOTH", "count": 2},
+        {"op": "SK_DISCARD", "who": "OPP", "count": 1},
+        {"op": "SK_DESTROY", "who": "OPP", "zone": "MONSTERS", "count": 1,
+         "filter": {"card_kind": "MONSTER", "face_up_only": True, "atk_min": 1500}},
+        {"op": "SK_RETURN_TO_HAND", "who": "OPP", "count": "ALL",
+         "filter": {"card_kind": "MONSTER", "type": "DRAGON", "level_max": 4}},
+        {"op": "SK_BANISH", "who": "SELF", "zone": "GRAVEYARD", "count": 1,
+         "filter": {"name_contains": "Dragon", "exclude_self": True}},
+        {"op": "SK_SEARCH", "count": 1,
+         "filter": {"card_kind": "SPELL_OR_TRAP", "card_id": "DARK_MAGICIAN"}},
+        {"op": "SK_ADD_FROM_GY", "count": 1,
+         "filter": {"card_kind": "MONSTER", "attribute": "LIGHT", "def_max": 2000}},
+        {"op": "SK_SPECIAL_SUMMON", "from": "HAND", "count": 1,
+         "filter": {"card_kind": "MONSTER", "level_min": 5}},
+        {"op": "SK_STAGE", "who": "SELF", "mode": "TEMP", "count": "ALL", "amount": 1,
+         "filter": {"card_kind": "MONSTER", "face_up_only": True}},
+        {"op": "SK_STAGE", "mode": "SELF_PERM", "amount": -1},
+        {"op": "SK_STAGE_PER_COUNT", "who": "SELF", "zone": "GRAVEYARD", "amount": 1,
+         "filter": {"card_kind": "MONSTER"}},
+    ],
+}
+
+
+def check_skeleton_sample() -> int:
+    """Render an in-memory script that uses every SK_ op and a filter; write nothing."""
+    text = render_scripts_table([SKELETON_SAMPLE_SCRIPT], "in-memory skeleton sample")
+    missing = [c for c in OP_ENUM.values() if c.startswith("EFFECT_SCRIPT_SK_")
+               and c not in text]
+    if missing:
+        raise SystemExit(f"skeleton sample did not render: {missing}")
+    for name in SKELETON_SPECS:
+        if OP_ENUM[name] not in text:
+            raise SystemExit(f"skeleton sample missing op {name}")
+    if "sEffectFilters[" not in text or "sEffectFilterName" not in text:
+        raise SystemExit("skeleton sample did not emit the filter table")
+    print(f"skeleton sample ok ({len(SKELETON_SAMPLE_SCRIPT['steps'])} steps)")
+    return 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--manifest", type=Path, default=MANIFEST)
     ap.add_argument("--out", type=Path, default=OUT)
     ap.add_argument("--registry-out", type=Path, default=OUT_REGISTRY)
+    ap.add_argument("--check-skeleton-sample", action="store_true",
+                    help="render an in-memory SK_ sample and exit; writes no files")
     args = ap.parse_args()
+    if args.check_skeleton_sample:
+        return check_skeleton_sample()
     generate(args.manifest, args.out, args.registry_out)
     return 0
 
