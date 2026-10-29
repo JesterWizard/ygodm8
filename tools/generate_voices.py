@@ -22,6 +22,7 @@ VOICE_INPUT_HEADERS = (
     ROOT / "include/ai.h",
     ROOT / "include/overworld.h",
     ROOT / "include/constants/card_ids.h",
+    ROOT / "include/constants/custom_card_removed_stubs.h",
 )
 DUELIST_TABLE_OFF = 0xE00B30
 
@@ -144,6 +145,23 @@ def load_card_ids():
         if match:
             constants[match.group(1)] = int(match.group(2), 0)
     return constants
+
+
+def load_removed_card_stubs():
+    """Names trimmed out of card_ids.h by the custom-card keep list.
+
+    They live in custom_card_removed_stubs.h as `#define NAME (0xE000 + N)`.
+    Missing file means no stubs.
+    """
+    path = ROOT / "include/constants/custom_card_removed_stubs.h"
+    if not path.is_file():
+        return set()
+    names = set()
+    for line in path.read_text().splitlines():
+        match = re.match(r"#define\s+(\w+)\s+\(\s*0x[0-9A-Fa-f]+\s*\+\s*\d+\s*\)", line)
+        if match:
+            names.add(match.group(1))
+    return names
 
 
 def load_opponent_ids():
@@ -1370,7 +1388,15 @@ def main():
     manifest = json.loads(args.manifest.read_text())
     ai_ids = load_ai_duelist_ids()
     opponent_ids = load_opponent_ids()
-    card_ids = load_card_ids()
+    real_card_ids = load_card_ids()
+    removed_card_stubs = load_removed_card_stubs()
+    # Stubs trimmed by the keep list resolve to the 0xFFFF "no card" sentinel,
+    # so clips referencing them are accepted but never trigger.
+    card_ids = dict(real_card_ids)
+    for name in removed_card_stubs:
+        if name not in card_ids:
+            card_ids[name] = 0xFFFF
+    noted_removed_cards = set()
 
     sample_rate = manifest.get("sample_rate", M4A_WAVE_SAMPLE_RATE)
     song_id_base = manifest["song_id_base"]
@@ -1387,6 +1413,13 @@ def main():
     for entry in clips:
         trigger = entry["trigger"]
         validate_clip(entry, ai_ids, opponent_ids, card_ids, sample_rate, manifest)
+
+        if trigger == "attack_card":
+            raw_refs = entry["card_id"]
+            for ref in raw_refs if isinstance(raw_refs, list) else [raw_refs]:
+                if ref in removed_card_stubs and ref not in real_card_ids and ref not in noted_removed_cards:
+                    noted_removed_cards.add(ref)
+                    print(f"note: voice clip card {ref} removed by keep list; clip will never trigger")
 
         wav_path = ASSETS / entry["wav"]
         gain_db = entry.get("gain_db", 0.0)
