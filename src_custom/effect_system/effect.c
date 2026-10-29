@@ -35,11 +35,16 @@
 #include "linked_revive_trap.h"
 #include "shining_sarcophagus.h"
 
-/* Generated ACTIVATE Effects mirroring EffectScript table. */
+/* Build-time Effect registry (tools/generate_effect_scripts.py):
+ *   sEffectRegistry[]     every struct Effect row, sorted by cardId
+ *   sEffectEventRows[]    TRIGGER/CONTINUOUS row indices, grouped by event
+ *   sEffectEventStart[]   prefix offsets into sEffectEventRows
+ *   EFFECT_REGISTRY_KIND_MASK, EFFECT_REGISTRY_COUNT
+ * The rows live in ROM as const data; no runtime index is built. */
 #include "../generated/effect_registry.inc"
 
-/* Hand-authored continuous / trigger Effects (battle, field, …). */
-static enum DuelActionResult Op_DamageCalcAtkBoosts(struct EffectCtx *ctx)
+/* Hand-authored operations referenced by "effects" rows in the manifest. */
+enum DuelActionResult EffectOp_DamageCalcAtkBoosts(struct EffectCtx *ctx)
 {
   (void)ctx;
   ApplyElementalHeroInfernoBattleAtkBoost();
@@ -49,399 +54,20 @@ static enum DuelActionResult Op_DamageCalcAtkBoosts(struct EffectCtx *ctx)
   return DUEL_ACTION_OK;
 }
 
-static enum DuelActionResult Op_ClearAmazonessCallMultiAttack(struct EffectCtx *ctx)
+enum DuelActionResult EffectOp_ClearAmazonessCallMultiAttack(struct EffectCtx *ctx)
 {
   (void)ctx;
   ClearAmazonessCallMultiAttackState();
   return DUEL_ACTION_OK;
 }
 
-static const struct Effect sEffectsExtra[] __attribute__((section(".text"))) = {
-  {
-      CARD_NONE,
-      EFFECT_KIND_SPELL,
-      EFFECT_TYPE_CONTINUOUS,
-      EFFECT_EVENT_ON_DAMAGE_CALC,
-      EFFECT_META_NONE,
-      EFFECT_FLAG_NONE,
-      NULL,
-      NULL,
-      NULL,
-      Op_DamageCalcAtkBoosts,
-  },
-  {
-      ALLURING_MIRROR_SPLIT,
-      EFFECT_KIND_SPELL,
-      EFFECT_TYPE_TRIGGER,
-      EFFECT_EVENT_ON_BATTLE_DESTROY,
-      EFFECT_META_NONE,
-      EFFECT_FLAG_OPT,
-      Cond_AlluringMirrorSplitBattleDestroy,
-      NULL,
-      NULL,
-      Op_AlluringMirrorSplitBattleDestroy,
-  },
-  {
-      ALLURING_MIRROR_SPLIT,
-      EFFECT_KIND_SPELL,
-      EFFECT_TYPE_TRIGGER,
-      EFFECT_EVENT_ON_DESTROY,
-      EFFECT_META_NONE,
-      EFFECT_FLAG_OPT,
-      Cond_AlluringMirrorSplitFloat,
-      NULL,
-      NULL,
-      Op_AlluringMirrorSplitFloat,
-  },
-  {
-      ALL_OUT_ATTACKS,
-      EFFECT_KIND_TRAP,
-      EFFECT_TYPE_TRIGGER,
-      EFFECT_EVENT_ON_SUMMON,
-      EFFECT_META_NONE,
-      EFFECT_FLAG_NONE,
-      Cond_AllOutAttacksOnSummon,
-      NULL,
-      NULL,
-      Op_AllOutAttacksOnSummon,
-  },
-  {
-      MORPHTRONIC_MONITRON,
-      EFFECT_KIND_TRAP,
-      EFFECT_TYPE_TRIGGER,
-      EFFECT_EVENT_ON_SUMMON,
-      EFFECT_META_NONE,
-      EFFECT_FLAG_NONE,
-      Cond_MorphtronicMonitronOnSummon,
-      NULL,
-      NULL,
-      Op_MorphtronicMonitronOnSummon,
-  },
-  {
-      AMAZONESS_VILLAGE,
-      EFFECT_KIND_SPELL,
-      EFFECT_TYPE_TRIGGER,
-      EFFECT_EVENT_ON_BATTLE_DESTROY,
-      EFFECT_META_NONE,
-      EFFECT_FLAG_OPT,
-      Cond_AmazonessVillageDestroySs,
-      NULL,
-      NULL,
-      Op_AmazonessVillageDestroySs,
-  },
-  {
-      AMAZONESS_VILLAGE,
-      EFFECT_KIND_SPELL,
-      EFFECT_TYPE_TRIGGER,
-      EFFECT_EVENT_ON_DESTROY,
-      EFFECT_META_NONE,
-      EFFECT_FLAG_OPT,
-      Cond_AmazonessVillageDestroySs,
-      NULL,
-      NULL,
-      Op_AmazonessVillageDestroySs,
-  },
-  {
-      ANCIENT_GEAR_CASTLE,
-      EFFECT_KIND_SPELL,
-      EFFECT_TYPE_TRIGGER,
-      EFFECT_EVENT_ON_SUMMON,
-      EFFECT_META_NONE,
-      EFFECT_FLAG_NONE,
-      Cond_AncientGearCastleOnSummon,
-      NULL,
-      NULL,
-      Op_AncientGearCastleOnSummon,
-  },
-  {
-      GEARTOWN,
-      EFFECT_KIND_SPELL,
-      EFFECT_TYPE_TRIGGER,
-      EFFECT_EVENT_ON_DESTROY,
-      EFFECT_META_NONE,
-      EFFECT_FLAG_NONE,
-      Cond_GeartownOnDestroy,
-      NULL,
-      NULL,
-      Op_GeartownOnDestroy,
-  },
-  {
-      MORPHTRONIC_MAP,
-      EFFECT_KIND_SPELL,
-      EFFECT_TYPE_TRIGGER,
-      EFFECT_EVENT_ON_DESTROY,
-      EFFECT_META_NONE,
-      EFFECT_FLAG_NONE,
-      Cond_MorphtronicMapOnDestroy,
-      NULL,
-      NULL,
-      Op_MorphtronicMapOnDestroy,
-  },
-  {
-      ANCIENT_GEAR_TANK,
-      EFFECT_KIND_SPELL,
-      EFFECT_TYPE_TRIGGER,
-      EFFECT_EVENT_ON_DESTROY,
-      EFFECT_META_NONE,
-      EFFECT_FLAG_NONE,
-      Cond_AncientGearTankOnDestroy,
-      NULL,
-      NULL,
-      Op_AncientGearTankOnDestroy,
-  },
-  {
-      ARCANE_BARRIER,
-      EFFECT_KIND_SPELL,
-      EFFECT_TYPE_TRIGGER,
-      EFFECT_EVENT_ON_DESTROY,
-      EFFECT_META_NONE,
-      EFFECT_FLAG_NONE,
-      Cond_ArcaneBarrierOnDestroy,
-      NULL,
-      NULL,
-      Op_ArcaneBarrierOnDestroy,
-  },
-  {
-      AROMA_GARDEN,
-      EFFECT_KIND_SPELL,
-      EFFECT_TYPE_TRIGGER,
-      EFFECT_EVENT_ON_DESTROY,
-      EFFECT_META_NONE,
-      EFFECT_FLAG_NONE,
-      Cond_AromaGardenOnDestroy,
-      NULL,
-      NULL,
-      Op_AromaGardenOnDestroy,
-  },
-  {
-      AROMA_GARDEN,
-      EFFECT_KIND_SPELL,
-      EFFECT_TYPE_TRIGGER,
-      EFFECT_EVENT_ON_BATTLE_DESTROY,
-      EFFECT_META_NONE,
-      EFFECT_FLAG_NONE,
-      Cond_AromaGardenOnDestroy,
-      NULL,
-      NULL,
-      Op_AromaGardenOnDestroy,
-  },
-  {
-      BACKFIRE,
-      EFFECT_KIND_TRAP,
-      EFFECT_TYPE_TRIGGER,
-      EFFECT_EVENT_ON_DESTROY,
-      EFFECT_META_NONE,
-      EFFECT_FLAG_NONE,
-      Cond_BackfireOnDestroy,
-      NULL,
-      NULL,
-      Op_BackfireOnDestroy,
-  },
-  {
-      BACKFIRE,
-      EFFECT_KIND_TRAP,
-      EFFECT_TYPE_TRIGGER,
-      EFFECT_EVENT_ON_BATTLE_DESTROY,
-      EFFECT_META_NONE,
-      EFFECT_FLAG_NONE,
-      Cond_BackfireOnDestroy,
-      NULL,
-      NULL,
-      Op_BackfireOnDestroy,
-  },
-  {
-      SOUL_LEVY,
-      EFFECT_KIND_TRAP,
-      EFFECT_TYPE_TRIGGER,
-      EFFECT_EVENT_ON_SUMMON,
-      EFFECT_META_NONE,
-      EFFECT_FLAG_NONE,
-      Cond_SoulLevyOnSummon,
-      NULL,
-      NULL,
-      Op_SoulLevyOnSummon,
-  },
-  {
-      THUMBS_DOWN,
-      EFFECT_KIND_TRAP,
-      EFFECT_TYPE_TRIGGER,
-      EFFECT_EVENT_ON_DESTROY,
-      EFFECT_META_NONE,
-      EFFECT_FLAG_NONE,
-      Cond_ThumbsDownOnDestroy,
-      NULL,
-      NULL,
-      Op_ThumbsDownOnDestroy,
-  },
-  {
-      THUMBS_DOWN,
-      EFFECT_KIND_TRAP,
-      EFFECT_TYPE_TRIGGER,
-      EFFECT_EVENT_ON_BATTLE_DESTROY,
-      EFFECT_META_NONE,
-      EFFECT_FLAG_NONE,
-      Cond_ThumbsDownOnDestroy,
-      NULL,
-      NULL,
-      Op_ThumbsDownOnDestroy,
-  },
-  {
-      CLOCK_TOWER_PRISON,
-      EFFECT_KIND_SPELL,
-      EFFECT_TYPE_TRIGGER,
-      EFFECT_EVENT_ON_TURN_STANDBY,
-      EFFECT_META_NONE,
-      EFFECT_FLAG_NONE,
-      Cond_ClockTowerPrisonOnOppStandby,
-      NULL,
-      NULL,
-      Op_ClockTowerPrisonOnOppStandby,
-  },
-  {
-      CLOCK_TOWER_PRISON,
-      EFFECT_KIND_SPELL,
-      EFFECT_TYPE_TRIGGER,
-      EFFECT_EVENT_ON_DESTROY,
-      EFFECT_META_NONE,
-      EFFECT_FLAG_NONE,
-      Cond_ClockTowerPrisonOnDestroy,
-      NULL,
-      NULL,
-      Op_ClockTowerPrisonOnDestroy,
-  },
-  {
-      DARK_CITY_AT_MIDNIGHT,
-      EFFECT_KIND_SPELL,
-      EFFECT_TYPE_TRIGGER,
-      EFFECT_EVENT_ON_SUMMON,
-      EFFECT_META_NONE,
-      EFFECT_FLAG_NONE,
-      Cond_DarkCityOnSummon,
-      NULL,
-      NULL,
-      Op_DarkCityOnSummon,
-  },
-  {
-      DARK_MAGICAL_CIRCLE,
-      EFFECT_KIND_SPELL,
-      EFFECT_TYPE_TRIGGER,
-      EFFECT_EVENT_ON_SUMMON,
-      EFFECT_META_NONE,
-      EFFECT_FLAG_NONE,
-      Cond_DarkMagicalCircleOnDarkMagicianSummon,
-      NULL,
-      NULL,
-      Op_DarkMagicalCircleOnDarkMagicianSummon,
-  },
-  {
-      DARK_MAGICIAN_CIRCLE,
-      EFFECT_KIND_SPELL,
-      EFFECT_TYPE_TRIGGER,
-      EFFECT_EVENT_ON_SUMMON,
-      EFFECT_META_NONE,
-      EFFECT_FLAG_NONE,
-      Cond_DarkMagicianCircleOnDarkMagicianSummon,
-      NULL,
-      NULL,
-      Op_DarkMagicianCircleOnDarkMagicianSummon,
-  },
-  {
-      DARK_CITY_AT_MIDNIGHT,
-      EFFECT_KIND_SPELL,
-      EFFECT_TYPE_TRIGGER,
-      EFFECT_EVENT_ON_DESTROY,
-      EFFECT_META_NONE,
-      EFFECT_FLAG_NONE,
-      Cond_DarkCityOnDestroy,
-      NULL,
-      NULL,
-      Op_DarkCityOnDestroy,
-  },
-  {
-      HARPIES_HUNTING_GROUND,
-      EFFECT_KIND_SPELL,
-      EFFECT_TYPE_TRIGGER,
-      EFFECT_EVENT_ON_SUMMON,
-      EFFECT_META_NONE,
-      EFFECT_FLAG_NONE,
-      Cond_HarpiesHuntingGroundOnHarpieSummon,
-      NULL,
-      NULL,
-      Op_HarpiesHuntingGroundOnHarpieSummon,
-  },
-  {
-      PANDEMONIUM,
-      EFFECT_KIND_SPELL,
-      EFFECT_TYPE_TRIGGER,
-      EFFECT_EVENT_ON_DESTROY,
-      EFFECT_META_NONE,
-      EFFECT_FLAG_NONE,
-      Cond_PandemoniumOnArchfiendDestroy,
-      NULL,
-      NULL,
-      Op_PandemoniumOnArchfiendDestroy,
-  },
-  {
-      COLOSSEUM_CAGE_OF_THE_GLADIATOR_BEASTS,
-      EFFECT_KIND_SPELL,
-      EFFECT_TYPE_TRIGGER,
-      EFFECT_EVENT_ON_SUMMON,
-      EFFECT_META_NONE,
-      EFFECT_FLAG_NONE,
-      Cond_ColosseumCageOnDeckSpecialSummon,
-      NULL,
-      NULL,
-      Op_ColosseumCageOnDeckSpecialSummon,
-  },
-  {
-      CELESTIAL_SWORD_EATOS,
-      EFFECT_KIND_SPELL,
-      EFFECT_TYPE_TRIGGER,
-      EFFECT_EVENT_ON_LEAVE_FIELD,
-      EFFECT_META_NONE,
-      EFFECT_FLAG_NONE,
-      Cond_CelestialSwordEatosOnLeave,
-      NULL,
-      NULL,
-      Op_CelestialSwordEatosOnLeave,
-  },
-  {
-      CARD_NONE,
-      EFFECT_KIND_TRAP,
-      EFFECT_TYPE_TRIGGER,
-      EFFECT_EVENT_ON_LEAVE_FIELD,
-      EFFECT_META_NONE,
-      EFFECT_FLAG_NONE,
-      Cond_LinkedReviveTrapOnLeave,
-      NULL,
-      NULL,
-      Op_LinkedReviveTrapOnLeave,
-  },
-  {
-      SHINING_SARCOPHAGUS,
-      EFFECT_KIND_SPELL,
-      EFFECT_TYPE_TRIGGER,
-      EFFECT_EVENT_ON_SUMMON,
-      EFFECT_META_NONE,
-      EFFECT_FLAG_NONE,
-      Cond_ShiningSarcophagusOnSummon,
-      NULL,
-      NULL,
-      Op_ShiningSarcophagusOnSummon,
-  },
-  {
-      CARD_NONE,
-      EFFECT_KIND_SPELL,
-      EFFECT_TYPE_CONTINUOUS,
-      EFFECT_EVENT_ON_TURN_STANDBY,
-      EFFECT_META_NONE,
-      EFFECT_FLAG_NONE,
-      NULL,
-      NULL,
-      NULL,
-      Op_ClearAmazonessCallMultiAttack,
-  },
-};
+/* Script for the row: direct index when the generator attached one, else cardId+kind search. */
+static const struct EffectScript *ScriptForCtx(struct EffectCtx *ctx)
+{
+  if (ctx->effect != NULL && ctx->effect->scriptIndex != EFFECT_SCRIPT_INDEX_NONE)
+    return EffectScript_GetByIndex(ctx->effect->scriptIndex);
+  return EffectScript_Find(ctx->cardId, ctx->kind);
+}
 
 u8 EffectCond_ScriptGate(struct EffectCtx *ctx)
 {
@@ -450,7 +76,7 @@ u8 EffectCond_ScriptGate(struct EffectCtx *ctx)
   if (ctx == NULL || ctx->cardId == CARD_NONE)
     return FALSE;
 
-  script = EffectScript_Find(ctx->cardId, ctx->kind);
+  script = ScriptForCtx(ctx);
   if (script == NULL)
     return FALSE;
 
@@ -467,7 +93,7 @@ enum DuelActionResult EffectOp_RunScript(struct EffectCtx *ctx)
   if (ctx == NULL)
     return DUEL_ACTION_INVALID;
 
-  script = EffectScript_Find(ctx->cardId, ctx->kind);
+  script = ScriptForCtx(ctx);
   if (script == NULL)
     return DUEL_ACTION_INVALID;
 
@@ -522,6 +148,7 @@ static void InitCtxActivate(struct EffectCtx *ctx, u16 cardId, u8 kind, const st
   ctx->code = e->code;
   ctx->event = NULL;
   ctx->zone = NULL;
+  ctx->effect = e;
 }
 
 static void InitCtxEvent(struct EffectCtx *ctx, const struct Effect *e, const struct EffectEvent *ev)
@@ -532,149 +159,25 @@ static void InitCtxEvent(struct EffectCtx *ctx, const struct Effect *e, const st
   ctx->code = e->code;
   ctx->event = ev;
   ctx->zone = ev != NULL ? ev->zone : NULL;
+  ctx->effect = e;
 }
 
-/* Hot-path indexes (built once).
- * - cardId sorted: Try/Query/Has/Category → O(log n + matches)
- * - event lists: DispatchEvent → O(subscribers for that event)
- * Kind presence kept so empty PERMANENT/TURN kinds stay O(1). */
-#define EFFECT_KIND_COUNT 5
-#define EFFECT_REGISTRY_TOTAL \
-  (ARRAY_COUNT(sEffectsFromScripts) + ARRAY_COUNT(sEffectsExtra))
-
-struct EffectCardIndexEntry {
-  u16 cardId;
-  const struct Effect *effect;
-};
-
-static u8 sKindPresent[EFFECT_KIND_COUNT] APPEND_DATA = {0};
-static struct EffectCardIndexEntry sCardIndex[EFFECT_REGISTRY_TOTAL] APPEND_DATA = {{0}};
-static u16 sCardIndexCount APPEND_DATA = {0};
-static const struct Effect *sEventFlat[EFFECT_REGISTRY_TOTAL] APPEND_DATA = {0};
-static u8 sEventStart[EFFECT_EVENT_COUNT] APPEND_DATA = {0};
-static u8 sEventCount[EFFECT_EVENT_COUNT] APPEND_DATA = {0};
-static u8 sIndexesReady APPEND_DATA = {0};
-
-static void SortCardIndex(void)
-{
-  u16 i;
-
-  /* Insertion sort — registry is tiny (~80). */
-  for (i = 1; i < sCardIndexCount; i++) {
-    struct EffectCardIndexEntry key = sCardIndex[i];
-    s16 j = (s16)i - 1;
-
-    while (j >= 0 && sCardIndex[j].cardId > key.cardId) {
-      sCardIndex[j + 1] = sCardIndex[j];
-      j--;
-    }
-    sCardIndex[j + 1] = key;
-  }
-}
-
-static void EnsureIndexes(void)
-{
-  u16 i;
-  u16 n;
-  u8 eventTotals[EFFECT_EVENT_COUNT];
-  u8 eventWrite[EFFECT_EVENT_COUNT];
-
-  if (sIndexesReady)
-    return;
-
-  for (i = 0; i < EFFECT_KIND_COUNT; i++)
-    sKindPresent[i] = FALSE;
-  for (i = 0; i < EFFECT_EVENT_COUNT; i++) {
-    eventTotals[i] = 0;
-    sEventCount[i] = 0;
-    sEventStart[i] = 0;
-  }
-
-  n = 0;
-  for (i = 0; i < ARRAY_COUNT(sEffectsFromScripts); i++) {
-    const struct Effect *e = &sEffectsFromScripts[i];
-
-    if (e->kind < EFFECT_KIND_COUNT)
-      sKindPresent[e->kind] = TRUE;
-    if (n < EFFECT_REGISTRY_TOTAL) {
-      sCardIndex[n].cardId = e->cardId;
-      sCardIndex[n].effect = e;
-      n++;
-    }
-    if ((e->type == EFFECT_TYPE_TRIGGER || e->type == EFFECT_TYPE_CONTINUOUS)
-        && e->code < EFFECT_EVENT_COUNT)
-      eventTotals[e->code]++;
-  }
-  for (i = 0; i < ARRAY_COUNT(sEffectsExtra); i++) {
-    const struct Effect *e = &sEffectsExtra[i];
-
-    if (e->kind < EFFECT_KIND_COUNT)
-      sKindPresent[e->kind] = TRUE;
-    if (n < EFFECT_REGISTRY_TOTAL) {
-      sCardIndex[n].cardId = e->cardId;
-      sCardIndex[n].effect = e;
-      n++;
-    }
-    if ((e->type == EFFECT_TYPE_TRIGGER || e->type == EFFECT_TYPE_CONTINUOUS)
-        && e->code < EFFECT_EVENT_COUNT)
-      eventTotals[e->code]++;
-  }
-  sCardIndexCount = n;
-  SortCardIndex();
-
-  n = 0;
-  for (i = 0; i < EFFECT_EVENT_COUNT; i++) {
-    sEventStart[i] = (u8)n;
-    sEventCount[i] = eventTotals[i];
-    eventWrite[i] = 0;
-    n = (u16)(n + eventTotals[i]);
-  }
-
-  for (i = 0; i < ARRAY_COUNT(sEffectsFromScripts); i++) {
-    const struct Effect *e = &sEffectsFromScripts[i];
-    u8 code;
-
-    if (e->type != EFFECT_TYPE_TRIGGER && e->type != EFFECT_TYPE_CONTINUOUS)
-      continue;
-    if (e->code >= EFFECT_EVENT_COUNT)
-      continue;
-    code = e->code;
-    sEventFlat[sEventStart[code] + eventWrite[code]] = e;
-    eventWrite[code]++;
-  }
-  for (i = 0; i < ARRAY_COUNT(sEffectsExtra); i++) {
-    const struct Effect *e = &sEffectsExtra[i];
-    u8 code;
-
-    if (e->type != EFFECT_TYPE_TRIGGER && e->type != EFFECT_TYPE_CONTINUOUS)
-      continue;
-    if (e->code >= EFFECT_EVENT_COUNT)
-      continue;
-    code = e->code;
-    sEventFlat[sEventStart[code] + eventWrite[code]] = e;
-    eventWrite[code]++;
-  }
-
-  sIndexesReady = TRUE;
-}
-
+/* Lookups run on the build-time tables above: no RAM index, no lazy init. */
 static u8 KindHasEffects(u8 kind)
 {
-  EnsureIndexes();
-  return kind < EFFECT_KIND_COUNT && sKindPresent[kind];
+  return kind < 8 && (EFFECT_REGISTRY_KIND_MASK & (1u << kind)) != 0;
 }
 
-/* First index with cardId >= needle, or sCardIndexCount. */
+/* First index with cardId >= needle (sEffectRegistry is sorted by cardId at build time). */
 static u16 CardIndexLowerBound(u16 cardId)
 {
   u16 lo = 0;
-  u16 hi = sCardIndexCount;
+  u16 hi = EFFECT_REGISTRY_COUNT;
 
-  EnsureIndexes();
   while (lo < hi) {
     u16 mid = (u16)((lo + hi) / 2);
 
-    if (sCardIndex[mid].cardId < cardId)
+    if (sEffectRegistry[mid].cardId < cardId)
       lo = (u16)(mid + 1);
     else
       hi = mid;
@@ -690,7 +193,7 @@ u8 Effect_HasCard(u16 cardId)
     return FALSE;
 
   i = CardIndexLowerBound(cardId);
-  return i < sCardIndexCount && sCardIndex[i].cardId == cardId;
+  return i < EFFECT_REGISTRY_COUNT && sEffectRegistry[i].cardId == cardId;
 }
 
 u8 Effect_TryActivate(u16 cardId, u8 kind)
@@ -705,8 +208,8 @@ u8 Effect_TryActivate(u16 cardId, u8 kind)
     return EFFECT_DISPATCH_LEGACY;
 
   for (i = CardIndexLowerBound(cardId);
-       i < sCardIndexCount && sCardIndex[i].cardId == cardId; i++) {
-    const struct Effect *e = sCardIndex[i].effect;
+       i < EFFECT_REGISTRY_COUNT && sEffectRegistry[i].cardId == cardId; i++) {
+    const struct Effect *e = &sEffectRegistry[i];
     enum DuelActionResult result;
 
     if (e->kind != kind)
@@ -736,8 +239,8 @@ u8 Effect_QueryShouldActivate(u16 cardId, u8 kind)
     return EFFECT_SHOULD_LEGACY;
 
   for (i = CardIndexLowerBound(cardId);
-       i < sCardIndexCount && sCardIndex[i].cardId == cardId; i++) {
-    const struct Effect *e = sCardIndex[i].effect;
+       i < EFFECT_REGISTRY_COUNT && sEffectRegistry[i].cardId == cardId; i++) {
+    const struct Effect *e = &sEffectRegistry[i];
 
     if (e->kind != kind)
       continue;
@@ -755,19 +258,14 @@ u8 Effect_QueryShouldActivate(u16 cardId, u8 kind)
 
 void Effect_DispatchEvent(const struct EffectEvent *ev)
 {
-  u8 i;
-  u8 n;
-  u8 start;
+  u16 i;
   struct EffectCtx ctx;
 
   if (ev == NULL || ev->type >= EFFECT_EVENT_COUNT)
     return;
 
-  EnsureIndexes();
-  start = sEventStart[ev->type];
-  n = sEventCount[ev->type];
-  for (i = 0; i < n; i++) {
-    const struct Effect *e = sEventFlat[start + i];
+  for (i = sEffectEventStart[ev->type]; i < sEffectEventStart[ev->type + 1]; i++) {
+    const struct Effect *e = &sEffectRegistry[sEffectEventRows[i]];
 
     InitCtxEvent(&ctx, e, ev);
     EffectRunPipeline(e, &ctx);
@@ -782,8 +280,8 @@ u8 Effect_GetCategory(u16 cardId)
     return EFFECT_META_NONE;
 
   i = CardIndexLowerBound(cardId);
-  if (i < sCardIndexCount && sCardIndex[i].cardId == cardId)
-    return sCardIndex[i].effect->category;
+  if (i < EFFECT_REGISTRY_COUNT && sEffectRegistry[i].cardId == cardId)
+    return sEffectRegistry[i].category;
 
   return EFFECT_META_NONE;
 }

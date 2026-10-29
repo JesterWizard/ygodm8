@@ -53,15 +53,13 @@ class TestEffectPhase4(unittest.TestCase):
         ):
             self.assertIn(name, hdr)
         reg = read("src_custom/generated/effect_registry.inc")
-        self.assertIn("sEffectsFromScripts", reg)
+        self.assertIn("sEffectRegistry", reg)
         self.assertIn("EffectOp_RunScript", reg)
         self.assertIn("ONE_DAY_OF_PEACE", reg)
         effect_c = read("src_custom/effect_system/effect.c")
         self.assertIn("Op_DamageCalcAtkBoosts", effect_c)
-        self.assertIn("EnsureIndexes", effect_c)
         self.assertIn("CardIndexLowerBound", effect_c)
-        self.assertIn("sEventFlat", effect_c)
-        self.assertIn("sCardIndex", effect_c)
+        self.assertNotIn("APPEND_DATA", effect_c)
         # Activate path must use the cardId index, not a full registry walk.
         try_fn = effect_c.split("u8 Effect_TryActivate", 1)[1].split(
             "u8 Effect_QueryShouldActivate", 1
@@ -71,7 +69,7 @@ class TestEffectPhase4(unittest.TestCase):
         dispatch_fn = effect_c.split("void Effect_DispatchEvent", 1)[1].split(
             "u8 Effect_GetCategory", 1
         )[0]
-        self.assertIn("sEventFlat", dispatch_fn)
+        self.assertIn("sEffectEventStart", dispatch_fn)
         self.assertNotIn("ARRAY_COUNT(sEffectsFromScripts)", dispatch_fn)
         events = read("src_custom/effect_system/effect_events.c")
         self.assertIn("Effect_DispatchEvent", events)

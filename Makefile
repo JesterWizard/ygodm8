@@ -368,7 +368,7 @@ $(SPELL_EFFECT_DISPATCH_GENERATED): $(SPELL_EFFECT_DISPATCH_STAMP)
 	@test -f $@
 	@test -f $@
 
-$(EFFECT_SCRIPT_OUTPUTS): $(EFFECT_SCRIPTS_MANIFEST) $(EFFECT_SCRIPTS_GENERATOR) | tools-rules
+$(EFFECT_SCRIPT_OUTPUTS): $(EFFECT_SCRIPTS_MANIFEST) $(EFFECT_SCRIPTS_GENERATOR) include/constants/card_ids.h include/constants/custom_card_removed_stubs.h include/effect_events.h include/effect_system.h | tools-rules
 	@echo "EFFECT  script + Effect registry tables"
 	python3 $(EFFECT_SCRIPTS_GENERATOR)
 

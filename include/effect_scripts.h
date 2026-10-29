@@ -106,6 +106,8 @@ struct EffectScript {
 
 const struct EffectScript *EffectScript_Find(u16 cardId, u8 kind);
 const struct EffectScript *EffectScript_FindAny(u16 cardId);
+/* Row at sEffectScripts[index], or NULL if index is out of range. */
+const struct EffectScript *EffectScript_GetByIndex(u16 index);
 u8 EffectScript_Run(const struct EffectScript *script);
 
 /* Phase 5: category for AI/UI. Script table first; else sparse legacy map. */

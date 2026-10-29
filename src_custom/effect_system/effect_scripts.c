@@ -43,6 +43,13 @@ const struct EffectScript *EffectScript_FindAny(u16 cardId)
   return NULL;
 }
 
+const struct EffectScript *EffectScript_GetByIndex(u16 index)
+{
+  if (index < ARRAY_COUNT(sEffectScripts))
+    return &sEffectScripts[index];
+  return NULL;
+}
+
 u8 EffectMeta_HasConvertedScript(u16 cardId)
 {
   return Effect_HasCard(cardId) || EffectScript_FindAny(cardId) != NULL;

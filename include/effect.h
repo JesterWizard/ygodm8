@@ -26,6 +26,8 @@ enum EffectFlag {
   EFFECT_FLAG_OPT = 1 << 0, /* EffectOpt gate + mark on successful op */
 };
 
+struct Effect;
+
 struct EffectCtx {
   u16 cardId;
   u8 kind;
@@ -33,11 +35,15 @@ struct EffectCtx {
   u8 code;
   const struct EffectEvent *event; /* NULL on ACTIVATE */
   struct DuelCard *zone;
+  const struct Effect *effect; /* row being run */
 };
 
 /* Distinct from EffectCondFn / EffectOpFn in effect_conditions.h / effect_ops.h. */
 typedef u8 (*EffectCheckFn)(struct EffectCtx *ctx);
 typedef enum DuelActionResult (*EffectResolveFn)(struct EffectCtx *ctx);
+
+/* scriptIndex value meaning "no EffectScript table row; use EffectScript_Find". */
+#define EFFECT_SCRIPT_INDEX_NONE 0xFFFF
 
 struct Effect {
   u16 cardId;
@@ -50,6 +56,7 @@ struct Effect {
   EffectCheckFn cost;
   EffectCheckFn target;
   EffectResolveFn operation;
+  u16 scriptIndex; /* index into sEffectScripts, or EFFECT_SCRIPT_INDEX_NONE */
 };
 
 /* Shared helpers for script-backed activate effects. */
