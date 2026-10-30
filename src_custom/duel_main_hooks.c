@@ -16,7 +16,6 @@
 #include "six_card_hand.h"
 #include "royal_decree.h"
 #include "ojama_trio.h"
-#include "robbin_goblin.h"
 #include "call_of_the_haunted.h"
 #include "robbin_zombie.h"
 #include "secret_barrel.h"
@@ -341,7 +340,6 @@ static bool8 RunDuelTurnLoop(void) {
     if (!IsRoyalDecreeActiveOnField()) {
     TryActivateJarOfGreedOnOpponentTurnStart();
     TryActivateOjamaTrioOnOpponentTurnStart();
-    TryActivateRobbinGoblinOnOpponentTurnStart();
     TryActivateRobbinZombieOnOpponentTurnStart();
     TryActivateCallOfTheHauntedOnOpponentTurnStart();
     TryActivateSecretBarrelOnOpponentTurnStart();

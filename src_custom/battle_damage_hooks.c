@@ -12,7 +12,6 @@
 #include "the_unhappy_maiden.h"
 #include "mad_sword_beast.h"
 #include "dark_driceratops.h"
-#include "robbin_goblin.h"
 #include "robbin_zombie.h"
 #include "yata_garasu.h"
 #include "fenrir.h"
@@ -256,6 +255,43 @@ static void ApplyAmazonessSwordsWomanBattleDamageRedirect(void) {
 
   sActionData.playerLifePoints = gDuelLifePoints[DUEL_PLAYER];
   sActionData.opponentLifePoints = gDuelLifePoints[DUEL_OPPONENT];
+}
+
+/* ON_BATTLE_DAMAGE for one duelist that lost LP in this battle, with the final loss (after the damage blocks). The dealer
+ * is the other side's monster. DIRECT when the damaged side had no monster. Skipped when the loss ends the duel (as
+ * Duel_ChangeLp does for effect damage). */
+static void EmitBattleDamageFor(u8 damagedDuelist)
+{
+  s32 loss;
+  u8 flags = 0;
+  struct DuelCard *dealer;
+
+  if (damagedDuelist == DUEL_PLAYER) {
+    loss = (s32)gUnk2023EA0.unk0[0].initialLifePoints - (s32)gDuelLifePoints[DUEL_PLAYER];
+    dealer = gFixedZones[sActionData.opponentMonsterRow][sActionData.unk16];
+    if (sActionData.playerCardId == CARD_NONE)
+      flags |= EFFECT_EVENT_BATTLE_DIRECT;
+  } else {
+    loss = (s32)gUnk2023EA0.unk0[1].initialLifePoints - (s32)gDuelLifePoints[DUEL_OPPONENT];
+    dealer = gFixedZones[sActionData.playerMonsterRow][sActionData.unkA];
+    if (sActionData.opponentCardId == CARD_NONE)
+      flags |= EFFECT_EVENT_BATTLE_DIRECT;
+  }
+
+  if (loss <= 0 || gDuelLifePoints[damagedDuelist] == 0)
+    return;
+  if (dealer == NULL || dealer->id == CARD_NONE)
+    EffectEvent_EmitBattleDamage(damagedDuelist, loss, CARD_NONE, NULL, flags);
+  else
+    EffectEvent_EmitBattleDamage(damagedDuelist, loss, dealer->id, dealer, flags);
+}
+
+/* ON_BATTLE_DESTROYS for the monster that survived a battle which destroyed the other one. */
+static void EmitBattleDestroysFor(u8 winnerDuelist, struct DuelCard *winner)
+{
+  if (winner == NULL || winner->id == CARD_NONE)
+    return;
+  EffectEvent_EmitBattleDestroys(winnerDuelist, winner->id, winner);
 }
 
 LYN_REPLACE_CHECK(CheckGraveyardAndLoserFlags);
@@ -536,6 +572,8 @@ void CheckGraveyardAndLoserFlags__Replacement(void) {
       EffectEvent_EmitSimple(EFFECT_EVENT_ON_BATTLE_DESTROY, zone->id, zone);
       EffectEvent_EmitSimple(EFFECT_EVENT_ON_LEAVE_FIELD, zone->id, zone);
       ClearZoneAndSendMonToGraveyard2(zone, 0);
+      if ((sActionData.flags & 2) == 0)
+        EmitBattleDestroysFor(DUEL_OPPONENT, gFixedZones[sActionData.opponentMonsterRow][sActionData.unk16]);
       TryOrichalcosShunorosSsAfterNormalMonsterBd(DUEL_PLAYER, destroyedId);
       fieldChanged = TRUE;
     }
@@ -558,6 +596,8 @@ void CheckGraveyardAndLoserFlags__Replacement(void) {
       EffectEvent_EmitSimple(EFFECT_EVENT_ON_BATTLE_DESTROY, zone->id, zone);
       EffectEvent_EmitSimple(EFFECT_EVENT_ON_LEAVE_FIELD, zone->id, zone);
       ClearZoneAndSendMonToGraveyard2(zone, 1);
+      if ((sActionData.flags & 1) == 0)
+        EmitBattleDestroysFor(DUEL_PLAYER, gFixedZones[sActionData.playerMonsterRow][sActionData.unkA]);
       TryOrichalcosShunorosSsAfterNormalMonsterBd(DUEL_OPPONENT, destroyedId);
       fieldChanged = TRUE;
     }
@@ -565,6 +605,13 @@ void CheckGraveyardAndLoserFlags__Replacement(void) {
 
   if (fieldChanged)
     EffectEvent_EmitSimple(EFFECT_EVENT_ON_FIELD_CHANGE, CARD_NONE, NULL);
+  }
+
+  /* ON_BATTLE_DAMAGE: once per side that lost LP, after the field is settled and before any duel end (see
+   * EmitBattleDamageFor). The AI simulation does not emit it. */
+  if (!gHideEffectText) {
+    EmitBattleDamageFor(DUEL_PLAYER);
+    EmitBattleDamageFor(DUEL_OPPONENT);
   }
 
   MarkVampireBabyBattleDestruction(
@@ -575,7 +622,6 @@ void CheckGraveyardAndLoserFlags__Replacement(void) {
     DeclareLoser(1);
 
   ApplyTheUnhappyMaidenBattleEffect();
-  ApplyRobbinGoblinBattleEffect();
   ApplyReaperOnTheNightmareDirectDamageEffect();
   ApplyGuardianAngelJoanBattleEffect();
   ApplyLightBarrierBattleEffect();

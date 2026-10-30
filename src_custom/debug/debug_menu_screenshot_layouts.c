@@ -298,3 +298,51 @@ const struct TimedDuelLayout sScreenshotLayout_SilentSwordsmanLv7 APPEND_RODATA 
   2,
   CARD_NONE,
 };
+
+/* Blue-Eyes White Dragon (ATK 3000) is ready to attack. The opponent has Kuriboh (ATK 300) in column 0 and Attack Guidance Armor Set in its backrow. Input: A on Blue-Eyes, Attack, then A on the opponent's Kuriboh. The Armor flips face-up ("Attack Guidance Armor was activated.") and destroys Blue-Eyes, which ends the attack: no battle, no damage. Expect Blue-Eyes gone and the Armor in the graveyard. */
+const struct TimedDuelLayout sScreenshotLayout_AttackGuidanceArmor APPEND_RODATA = {
+  {
+    { TD_SET(ATTACK_GUIDANCE_ARMOR), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(KURIBOH), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(BLUE_EYES_WHITE_DRAGON), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+};
+
+/* Gravekeeper's Guard (ATK 1000) attacks an empty opposing field, so the attack is direct. The player has Robbin' Goblin Set in its backrow; the opponent holds one card (Kuriboh). Input: A on Gravekeeper's Guard, Attack. Robbin' Goblin flips face-up ("Robbin' Goblin was activated.") and stays; the opponent discards Kuriboh (1 random card) and its LP reads 7000. */
+const struct TimedDuelLayout sScreenshotLayout_RobbinGoblin APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(GRAVEKEEPERS_GUARD), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_SET(ROBBIN_GOBLIN), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { KURIBOH, CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+};

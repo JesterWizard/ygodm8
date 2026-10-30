@@ -126,6 +126,28 @@ static u8 TurnDuelistOfFixed(u8 fixedDuelist)
   return INACTIVE_DUELIST;
 }
 
+/* Backrow zone (either duelist's): the zone a trap resolves from. */
+static u8 IsBackrowZone(const struct DuelCard *zone)
+{
+  u8 row;
+
+  if (!FieldRowOfZone(zone, &row))
+    return FALSE;
+  return row == INACTIVE_DUELIST_BACKROW || row == ACTIVE_DUELIST_BACKROW;
+}
+
+/* The attacker a battle-damage event names (TRAP_ON_DIRECT_DAMAGE_TAKEN): its dealing monster. Other events keep the
+ * attack window's origin (gTrapEffectData), which the ATTACKER steps read when attackerFromEvent is FALSE. */
+static void SetRunAttackerFromEvent(struct EffectRunCtx *run, const struct EffectCtx *ctx)
+{
+  run->attacker = NULL;
+  run->attackerFromEvent = FALSE;
+  if (ctx->event != NULL && ctx->event->type == EFFECT_EVENT_ON_BATTLE_DAMAGE) {
+    run->attacker = ctx->event->zone;
+    run->attackerFromEvent = TRUE;
+  }
+}
+
 /* Duelist (turn-relative) who controls the card that owns ctx, and its zone when known.
  * Traps resolve on the opponent's turn, so their controller is INACTIVE. */
 static u8 ResolveController(struct EffectCtx *ctx, struct DuelCard **outZone)
@@ -194,6 +216,7 @@ u8 Effect_ScriptRunFor(struct EffectCtx *ctx, const struct EffectScript **outScr
   run->controller = ResolveController(ctx, &zone);
   run->cardId = script->cardId;
   run->source = zone;
+  SetRunAttackerFromEvent(run, ctx);
   *outScript = script;
   return TRUE;
 }
@@ -215,12 +238,19 @@ enum DuelActionResult EffectOp_RunScript(struct EffectCtx *ctx)
   run.controller = ResolveController(ctx, &zone);
   run.cardId = script->cardId;
   run.source = zone;
+  SetRunAttackerFromEvent(&run, ctx);
 
-  /* A continuous skeleton Trap (stays_on_field) is turned face-up when it activates, then stays on the field.
-   * Only the trap's own activation row gets here (the gate and OPT have passed), so a refused trap stays Set. */
-  if (ctx->kind == EFFECT_KIND_TRAP && ctx->effect != NULL && (ctx->effect->flags & EFFECT_FLAG_STAYS_ON_FIELD)
-      && zone != NULL && !EffectZone_IsFaceUpForEffects(zone))
-    Duel_ActivateContinuousZone(zone);
+  /* A skeleton Trap that resolves from its backrow is turned face-up first, so the player sees it. A stays_on_field
+   * trap then stays face-up (Duel_ActivateContinuousZone); any other is flipped here and sent to the graveyard by
+   * the SK_DESTROY_SELF the generator adds. Only the trap's own activation row gets here (the gate and OPT have
+   * passed), so a refused trap stays Set. */
+  if (ctx->kind == EFFECT_KIND_TRAP && ctx->effect != NULL && zone != NULL && IsBackrowZone(zone)
+      && !EffectZone_IsFaceUpForEffects(zone)) {
+    if (ctx->effect->flags & EFFECT_FLAG_STAYS_ON_FIELD)
+      Duel_ActivateContinuousZone(zone);
+    else
+      FlipCardFaceUp(zone);
+  }
 
   if (!EffectScript_RunAsCancellable(script, &run, &cancelled))
     return DUEL_ACTION_INVALID;

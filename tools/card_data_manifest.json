@@ -14674,10 +14674,10 @@
       "password": [9, 4, 1, 8, 9, 2, 8, 2],
       "description": {
         "symbol": "gDescription_RobbinGoblin",
-        "pages": "Each time a monster you control inflicts Battle Damage to your opponent, your opponent discards 1 random card."
+        "pages": "When a monster you control inflicts battle damage to your opponent: Your opponent discards 1 random card."
       },
       "effect_texts": {
-        "popup_1": "When you deal direct battle damage, your opponent discards 1 random card."
+        "popup_1": "When a monster you control inflicts battle damage to your opponent: Your opponent discards 1 random card."
       }
     },
     {
@@ -20855,10 +20855,10 @@
       "password": [0, 3, 1, 0, 3, 0, 6, 7],
       "description": {
         "symbol": "gDescription_AttackGuidanceArmor",
-        "pages": "When a monster declares an attack: Activate 1 of these effects; Destroy the attacking monster. Target 1 monster on either field, except the attacking monster; change the attack target to it and perform damage calculation. You can only activate 1 Attack Guidance Armor per turn."
+        "pages": "When a monster declares an attack: destroy that attacking monster."
       },
       "effect_texts": {
-        "popup_1": "When a monster declares an attack: Activate 1 of these effects; Destroy the attacking monster. Target 1 monster on either field, except the attacking monster; change the attack target to it and perform damage calculation. You can only activate 1 Attack Guidance Armor per turn."
+        "popup_1": "When a monster declares an attack: destroy that attacking monster."
       }
     },
     {
@@ -25302,10 +25302,10 @@
       "password": [0, 3, 2, 8, 0, 7, 4, 7],
       "description": {
         "symbol": "gDescription_SixthSense",
-        "pages": "Declare 2 numbers from 1 to 6, then your opponent rolls a six-sided die, and if the result is one of the numbers you declared, you draw that many cards. Otherwise, send a number of cards from the top of your Deck to the Graveyard equal to the result."
+        "pages": "When this card is activated: Draw 1 card."
       },
       "effect_texts": {
-        "popup_1": "Declare 2 numbers from 1 to 6, then your opponent rolls a six-sided die, and if the result is one of the numbers you declared, you draw that many cards, Otherwise, send a number of cards from the top of your Deck to the Graveyard equal to the result."
+        "popup_1": "When this card is activated: Draw 1 card."
       }
     },
     {

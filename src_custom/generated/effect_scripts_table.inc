@@ -561,6 +561,26 @@ static const struct EffectScriptStep sGRANADORASteps[] __attribute__((section(".
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
+static const struct EffectScriptStep sSIXTH_SENSESteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_DRAW, EFFECT_WHO_SELF, 0, 1, 0, 0 },
+  { EFFECT_SCRIPT_SK_DESTROY_SELF, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sATTACK_GUIDANCE_ARMORSteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_STEP_ATTACKER, 0, 1, 0, 0 },
+  { EFFECT_SCRIPT_SK_DESTROY_SELF, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sROBBIN_GOBLINSteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_DISCARD, EFFECT_WHO_OPP, 0, 1, 0, 0 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
 static const struct EffectScript sEffectScripts[] __attribute__((section(".text"))) = {
   {
     ONE_DAY_OF_PEACE,
@@ -1296,6 +1316,33 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     EFFECT_KIND_PERMANENT,
     ARRAY_COUNT(sGRANADORASteps),
     sGRANADORASteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+  },
+  {
+    SIXTH_SENSE,
+    EFFECT_KIND_TRAP,
+    ARRAY_COUNT(sSIXTH_SENSESteps),
+    sSIXTH_SENSESteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+  },
+  {
+    ATTACK_GUIDANCE_ARMOR,
+    EFFECT_KIND_TRAP,
+    ARRAY_COUNT(sATTACK_GUIDANCE_ARMORSteps),
+    sATTACK_GUIDANCE_ARMORSteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+  },
+  {
+    ROBBIN_GOBLIN,
+    EFFECT_KIND_TRAP,
+    ARRAY_COUNT(sROBBIN_GOBLINSteps),
+    sROBBIN_GOBLINSteps,
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,

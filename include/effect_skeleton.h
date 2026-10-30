@@ -40,8 +40,8 @@ enum EffectZone {
 #define EFFECT_STEP_FACE_DOWN 0x40
 #define EFFECT_STEP_A0_MASK   0x3F
 
-/* a0 bit of a field step that acts on the attacker of the attack window ("target": "ATTACKER", TRAP_ON_ATTACK
- * entries only): the zone is gTrapEffectData's origin monster, not a who. Checked before who is read, so a
+/* a0 bit of a field step that acts on the attacker ("target": "ATTACKER", TRAP_ON_ATTACK and TRAP_ON_DIRECT_DAMAGE_TAKEN
+ * entries only): the zone is gTrapEffectData's origin monster (or the event's dealing monster), not a who. Checked before who is read, so a
  * step carrying it never reaches the who-based code. Set by the generator. */
 #define EFFECT_STEP_ATTACKER 0x20
 
@@ -82,6 +82,10 @@ struct EffectRunCtx {
   u8 controller;            /* turn-relative duelist: ACTIVE_DUELIST / INACTIVE_DUELIST */
   u16 cardId;               /* card that owns the effect */
   struct DuelCard *source;  /* zone of the owning card, may be NULL */
+  /* "target": "ATTACKER" reads the attacker from the attack window (gTrapEffectData) unless attackerFromEvent is TRUE.
+   * Then the monster is attacker (the event's dealing monster, TRAP_ON_DIRECT_DAMAGE_TAKEN), which may be NULL. */
+  struct DuelCard *attacker;
+  u8 attackerFromEvent;
 };
 
 struct EffectScriptStep;
@@ -161,6 +165,14 @@ u8 EffectCond_SkelStandby(struct EffectCtx *ctx);
 u8 EffectCond_SkelEndPhase(struct EffectCtx *ctx);
 u8 EffectCond_SkelOppActivate(struct EffectCtx *ctx);
 u8 EffectCond_SkelPermanent(struct EffectCtx *ctx);
+/* Trap events (TRAP_ON_*): the trap is a copy of the owner in the backrow of the duelist the event names, Set or
+ * stays_on_field (face-up, as TRAP_ON_MY_STANDBY needs). Counts only, no side effects. */
+u8 EffectCond_SkelTrapOppTurnStart(struct EffectCtx *ctx);
+u8 EffectCond_SkelTrapMyStandby(struct EffectCtx *ctx);
+u8 EffectCond_SkelTrapOppSpell(struct EffectCtx *ctx);
+u8 EffectCond_SkelTrapBattleDamageDealt(struct EffectCtx *ctx);
+u8 EffectCond_SkelTrapDirectDamageTaken(struct EffectCtx *ctx);
+u8 EffectCond_SkelTrapDamageTaken(struct EffectCtx *ctx);
 
 /* effect_skeleton_pick.c: human picks one zone from candidates (count >= 1, <= EFFECT_SKEL_PICK_MAX)
  * with the duel cursor. origin (may be NULL) sets the scroll start and the cursor's return spot

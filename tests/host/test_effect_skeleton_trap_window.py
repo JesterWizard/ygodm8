@@ -154,10 +154,10 @@ class TestTargetAttacker(unittest.TestCase):
         with self.assertRaises(SystemExit) as ctx:
             GEN.expand_scripts([{"cardId": "NEGATE_ATTACK", "kind": "TRAP", "trigger": "ACTIVATE",
                                  "steps": [step]}])
-        self.assertIn("only valid in a TRAP_ON_ATTACK entry", str(ctx.exception))
+        self.assertIn("only valid in a TRAP_ON_ATTACK or TRAP_ON_DIRECT_DAMAGE_TAKEN entry", str(ctx.exception))
         with self.assertRaises(SystemExit) as ctx:
             GEN.render_scripts_table([{"cardId": "NEGATE_ATTACK", "kind": "TRAP", "steps": [step]}], "t")
-        self.assertIn("only valid in a TRAP_ON_ATTACK entry", str(ctx.exception))
+        self.assertIn("only valid in a TRAP_ON_ATTACK or TRAP_ON_DIRECT_DAMAGE_TAKEN entry", str(ctx.exception))
 
     def test_target_is_refused_on_ops_that_do_not_take_it(self):
         with self.assertRaises(SystemExit) as ctx:
@@ -178,7 +178,7 @@ class TestTargetAttacker(unittest.TestCase):
 
     def test_runtime_resolves_the_attacker_from_the_origin_and_gates_on_it(self):
         text = _read(SKELETON_OPS_C)
-        self.assertIn("static struct DuelCard *AttackerZone(void)", text)
+        self.assertIn("static struct DuelCard *AttackerZone(const struct EffectRunCtx *run)", text)
         self.assertIn("gTrapEffectData.originRow", text)
         self.assertIn("gTrapEffectData.originCardId", text)
         self.assertIn("if (plain.a0 & EFFECT_STEP_ATTACKER)\n    return AttackerStepHasTarget(&plain, run);", text)
@@ -287,12 +287,14 @@ class TestAttackWindowWiring(unittest.TestCase):
 
 
 class TestManifestUnchanged(unittest.TestCase):
+    """S1a added no real card. S1b converts ATTACK_GUIDANCE_ARMOR, the only TRAP_ON_ATTACK entry; SK_NEGATE_ATTACK stays unused."""
+
     def test_no_real_card_uses_the_new_forms(self):
         text = _read(MANIFEST)
-        for needle in ("TRAP_ON_ATTACK", "SK_NEGATE_ATTACK", '"target": "ATTACKER"'):
-            self.assertNotIn(needle, text)
+        self.assertNotIn("SK_NEGATE_ATTACK", text)
         data = json.loads(text)
-        self.assertFalse(any(s.get("trigger") == "TRAP_ON_ATTACK" for s in data.get("scripts", [])))
+        attack = [s["cardId"] for s in data.get("scripts", []) if s.get("trigger") == "TRAP_ON_ATTACK"]
+        self.assertEqual(attack, ["ATTACK_GUIDANCE_ARMOR"])
 
 
 if __name__ == "__main__":

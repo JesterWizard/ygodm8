@@ -434,8 +434,6 @@ unsigned IsTrapTriggered__Replacement(void) {
   /* TODO: wire APPROPRIATE in trap dispatcher */
 /* ATTACK_AND_RECEIVE trap effect */
   /* TODO: wire ATTACK_AND_RECEIVE in trap dispatcher */
-/* ATTACK_GUIDANCE_ARMOR trap effect */
-  /* TODO: wire ATTACK_GUIDANCE_ARMOR in trap dispatcher */
 /* ATTACK_REFLECTOR_UNIT trap effect */
   /* TODO: wire ATTACK_REFLECTOR_UNIT in trap dispatcher */
 /* BACKFIRE trap effect */
@@ -468,8 +466,6 @@ unsigned IsTrapTriggered__Replacement(void) {
   /* TODO: wire PROPHECY in trap dispatcher */
 /* RAIGEKI_BREAK trap effect */
   /* TODO: wire RAIGEKI_BREAK in trap dispatcher */
-/* SIXTH_SENSE trap effect */
-  /* TODO: wire SIXTH_SENSE in trap dispatcher */
 /* SOLEMN_JUDGMENT trap effect */
   /* TODO: wire SOLEMN_JUDGMENT in trap dispatcher */
 /* SPARK_BLASTER trap effect */

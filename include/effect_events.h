@@ -21,6 +21,13 @@ enum EffectEventId {
   EFFECT_EVENT_ON_LP_LOSS,
   /* Spell/trap/monster effect about to resolve (lightweight chain surface). */
   EFFECT_EVENT_ON_CARD_ACTIVATE,
+  /* Battle damage was dealt (CheckGraveyardAndLoserFlags, battle_damage_hooks.c), once per duelist who lost LP:
+   * controller = the damaged duelist (fixed); param = the damage (clamped u16); cardId / zone = the monster that
+   * dealt it. flags: EFFECT_EVENT_BATTLE_DIRECT when the damaged side had no monster. Not emitted in the AI sim. */
+  EFFECT_EVENT_ON_BATTLE_DAMAGE,
+  /* A battle destroyed a monster and the other side's monster survived: controller = the battle winner's duelist
+   * (fixed); cardId / zone = the winner. Not emitted when both monsters were destroyed. */
+  EFFECT_EVENT_ON_BATTLE_DESTROYS,
   EFFECT_EVENT_COUNT
 };
 
@@ -28,6 +35,9 @@ enum EffectEventId {
 #define EFFECT_EVENT_ACTIVATE_SPELL 0x01
 #define EFFECT_EVENT_ACTIVATE_TRAP 0x02
 #define EFFECT_EVENT_ACTIVATE_MONSTER 0x04
+
+/* EFFECT_EVENT_ON_BATTLE_DAMAGE flags: the damaged duelist had no monster (the damage was direct). */
+#define EFFECT_EVENT_BATTLE_DIRECT 0x01
 
 #define EFFECT_EVENT_MAX_SUBSCRIBERS 32
 #define EFFECT_OPT_MAX_CARDS 48
@@ -50,6 +60,9 @@ void EffectEvent_Emit(const struct EffectEvent *ev);
 void EffectEvent_EmitSimple(u8 eventId, u16 cardId, struct DuelCard *zone);
 void EffectEvent_EmitLpChange(u8 controller, s32 delta);
 void EffectEvent_EmitCardActivate(u16 cardId, struct DuelCard *zone, u8 activateFlags);
+/* Battle events (battle_damage_hooks.c). damage is the final LP loss (clamped to u16). */
+void EffectEvent_EmitBattleDamage(u8 damagedDuelist, s32 damage, u16 cardId, struct DuelCard *zone, u8 flags);
+void EffectEvent_EmitBattleDestroys(u8 winnerDuelist, u16 cardId, struct DuelCard *zone);
 
 /* Lazy-init: subscribe field-continuous checks to ON_FIELD_CHANGE. */
 void EffectEvent_EnsureInit(void);

@@ -364,5 +364,7 @@ u8 EffectScript_Run(const struct EffectScript *script)
   run.controller = ACTIVE_DUELIST;
   run.cardId = script != NULL ? script->cardId : CARD_NONE;
   run.source = NULL;
+  run.attacker = NULL;
+  run.attackerFromEvent = FALSE;
   return EffectScript_RunAs(script, &run);
 }

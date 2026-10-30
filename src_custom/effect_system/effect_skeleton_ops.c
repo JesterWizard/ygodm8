@@ -1024,17 +1024,24 @@ static enum DuelActionResult RemoveCountersSelf(const struct EffectScriptStep *s
   return DUEL_ACTION_OK;
 }
 
-/* ---- "target": "ATTACKER" (TRAP_ON_ATTACK entries) -------------------------------------- */
+/* ---- "target": "ATTACKER" (TRAP_ON_ATTACK and TRAP_ON_DIRECT_DAMAGE_TAKEN entries) ------------ */
 
 /* The monster that declared the attack, from the attack window's origin (gTrapEffectData, set by the attack call
  * sites before IsTrapTriggered). The origin row is turn-relative: the attacker is on the active duelist's monster
- * row. NULL when the origin is not that monster any more (the card id is checked too). */
-static struct DuelCard *AttackerZone(void)
+ * row. NULL when the origin is not that monster any more (the card id is checked too). A battle-damage trigger
+ * (run->attackerFromEvent) names its monster itself, so the window origin is not read then. */
+static struct DuelCard *AttackerZone(const struct EffectRunCtx *run)
 {
   u8 row = gTrapEffectData.originRow;
   u8 col = gTrapEffectData.originCol;
   struct DuelCard *zone;
 
+  if (run != NULL && run->attackerFromEvent) {
+    zone = run->attacker;
+    if (zone == NULL || zone->id == CARD_NONE)
+      return NULL;
+    return zone;
+  }
   if (row != ACTIVE_DUELIST_MONSTER_ROW || col >= MAX_ZONES_IN_ROW)
     return NULL;
   zone = gTurnZones[row][col];
@@ -1047,7 +1054,7 @@ static struct DuelCard *AttackerZone(void)
  * destroy / return / banish ops, as they are for field steps). Counts only. */
 static u8 AttackerStepHasTarget(const struct EffectScriptStep *step, const struct EffectRunCtx *run)
 {
-  struct DuelCard *zone = AttackerZone();
+  struct DuelCard *zone = AttackerZone(run);
 
   if (zone == NULL)
     return FALSE;
@@ -1067,7 +1074,7 @@ static u8 AttackerStepHasTarget(const struct EffectScriptStep *step, const struc
  * Destroy, return and banish go through the same act as the field steps, owned by the active duelist (the attacker). */
 static enum DuelActionResult AttackerStep(const struct EffectScriptStep *step, const struct EffectRunCtx *run)
 {
-  struct DuelCard *zone = AttackerZone();
+  struct DuelCard *zone = AttackerZone(run);
   enum DuelActionResult result;
 
   if (zone == NULL)

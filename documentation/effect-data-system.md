@@ -205,9 +205,36 @@ In a trigger entry, any other key is rejected. Each skeleton step may carry only
 | `ON_STANDBY` | Any (kind per manifest) | Turn boundary (`EffectEvent_OnTurnBoundary`, from `TryActivatingTurnEffects`). Fires for the duelist whose turn starts | `EffectCond_SkelStandby`: a face-up-for-effects copy on that duelist's side, and not negated by Imperial Order. One run per copy (see [per-copy rows](#per-copy-turn-rows)) | 1 `TRIGGER ON_TURN_STANDBY` with `EFFECT_FLAG_PER_COPY` | only with `opt` |
 | `ON_END_PHASE` | Any (kind per manifest) | Same turn-boundary event. Fires for the duelist whose turn just ended | `EffectCond_SkelEndPhase`: as `ON_STANDBY`, on the other side. One run per copy | 1 `TRIGGER ON_TURN_STANDBY` with `EFFECT_FLAG_PER_COPY` | only with `opt` |
 | `ON_OPP_ACTIVATE` | Any (kind per manifest) | `EFFECT_EVENT_ON_CARD_ACTIVATE`, emitted only in `ActivateSpellEffect` (`spell_effect_hooks.c`) | `EffectCond_SkelOppActivate`: owner face-up for effects on the side that did not activate | 1 `TRIGGER ON_CARD_ACTIVATE` | always |
+| `TRAP_ON_ATTACK` | Trap only | An opponent's monster declares an attack (the attack window, `TrapWindow_IsTriggered`) | `EffectCond_SkeletonGate`, as ACTIVATE (targets are checked) | 1 `ACTIVATE` with `EFFECT_FLAG_WINDOW_ATTACK` | only with `opt` |
+| `TRAP_ON_OPP_TURN_START` | Trap only | The turn boundary (`EffectEvent_OnTurnBoundary`) starts the opponent's turn | `EffectCond_SkelTrapOppTurnStart`: a copy of the owner in its controller's backrow (see [Trap events](#trap-events)) | 1 `TRIGGER ON_TURN_STANDBY`, per copy | no |
+| `TRAP_ON_MY_STANDBY` | Trap only, `stays_on_field` required | The turn boundary starts the trap's controller's turn | `EffectCond_SkelTrapMyStandby`: a face-up copy only | 1 `TRIGGER ON_TURN_STANDBY`, per copy | no |
+| `TRAP_ON_OPP_SPELL` | Trap only | The opponent activates a Spell (`EFFECT_EVENT_ON_CARD_ACTIVATE`, `EFFECT_EVENT_ACTIVATE_SPELL`). `SK_NEGATE` is allowed | `EffectCond_SkelTrapOppSpell` | 1 `TRIGGER ON_CARD_ACTIVATE`, per copy | no |
+| `TRAP_ON_BATTLE_DAMAGE_DEALT` | Trap only | A monster of the trap's controller inflicts battle damage (`EFFECT_EVENT_ON_BATTLE_DAMAGE`) | `EffectCond_SkelTrapBattleDamageDealt` | 1 `TRIGGER ON_BATTLE_DAMAGE`, per copy | no |
+| `TRAP_ON_DIRECT_DAMAGE_TAKEN` | Trap only | An opponent's monster inflicts battle damage on the trap's controller with no monster defending (the `DIRECT` flag). `target: ATTACKER` names that monster | `EffectCond_SkelTrapDirectDamageTaken` | 1 `TRIGGER ON_BATTLE_DAMAGE`, per copy | no |
+| `TRAP_ON_DAMAGE_TAKEN` | Trap only | The trap's controller loses LP to effect damage (`ON_LP_LOSS`) or battle damage (`ON_BATTLE_DAMAGE`) | `EffectCond_SkelTrapDamageTaken` | 2 rows: `TRIGGER ON_LP_LOSS` and `TRIGGER ON_BATTLE_DAMAGE`, per copy | no |
 | `RULE` | Monster only (Spell and Trap cards are refused) | Never fires. The passive flags are read at the check sites in [RULE flags](#rule-flags) | None | None. One row in `sEffectRuleRows` | n/a |
 
 Only ACTIVATE and IGNITION run the target gate. Trigger guards never refuse for lack of targets. The op then returns `NO_TARGET` and the effect does nothing.
+
+#### Trap events
+
+The `TRAP_ON_*` triggers (all Trap cards; the generator refuses any other card colour) run a trap that sits in its controller's backrow when the event happens for that controller. The guards only count, so they are safe in the AI simulation.
+
+- **Which copies fire.** A Set copy fires, and so does a face-up copy when the trap `stays_on_field`. `TRAP_ON_MY_STANDBY` fires only face-up copies.
+- **Resolve.** `EffectOp_RunScript` turns a backrow trap face-up before its steps. A `stays_on_field` trap then stays face-up (`Duel_ActivateContinuousZone`). Any other trap is flipped (`FlipCardFaceUp`) and goes to the graveyard through the generated `SK_DESTROY_SELF`.
+- **Copies.** Each trap event row is `EFFECT_FLAG_PER_COPY`. A non-continuous copy leaves the field when it resolves, so its guard returns the first Set copy and the next run finds the next one. A continuous copy stays, so its guard counts by `copyIndex`.
+- **Blocked traps.** A copy that `Duel_IsCardActivationBlocked` refuses (Royal Decree and the other trap locks) does not fire.
+- **Turn-start order.** These rows run from `EffectEvent_OnTurnBoundary` (`turn_effect_hooks.c`, about line 425). That is before the legacy turn-start traps, `ContinuousTraps_TryActivateOnOpponentTurnStart` (about line 472), so a registry trap fires first.
+- **`target: "ATTACKER"`** is accepted on `TRAP_ON_ATTACK` (the attack window's origin) and on `TRAP_ON_DIRECT_DAMAGE_TAKEN` (the dealing monster in the event). The other trap events refuse it.
+
+Battle events (emitted from `CheckGraveyardAndLoserFlags__Replacement`, `battle_damage_hooks.c`):
+
+| Event | Emitted | Payload |
+|-------|---------|---------|
+| `EFFECT_EVENT_ON_BATTLE_DAMAGE` | Once per duelist that lost LP in the battle, after the destruction block. Not in the AI simulation. Not when the loss ends the duel | `controller` = the damaged duelist (fixed); `param` = the final loss; `cardId` / `zone` = the other side's monster (the dealer); `EFFECT_EVENT_BATTLE_DIRECT` when the damaged side had no monster |
+| `EFFECT_EVENT_ON_BATTLE_DESTROYS` | When a battle destroyed one monster and the other survived, in the destroy block for the destroyed monster. Not when both were destroyed | `controller` = the winner's duelist (fixed); `cardId` / `zone` = the winner |
+
+`EFFECT_EVENT_ON_LP_GAIN` and `EFFECT_EVENT_ON_LP_LOSS` carry a fixed `controller`. `Duel_ChangeLp` passes a turn-relative duelist, and `EffectEvent_EmitLpChange` converts it.
 
 #### Per-copy turn rows
 
@@ -229,7 +256,7 @@ When the registry handles an IGNITION, `ActivateMonsterEffectBody` (`monster_eff
 | Filter table row | Each distinct `filter` | Deduplicated into `sEffectFilters[]`. Index 0 matches any non-empty card |
 | `sEffectRuleRows` row | `RULE` entry | One row per card: the card and its `EFFECT_RULE_*` mask. No step array, no `EffectScript` row, no registry row |
 
-`SK_NEGATE` is accepted only in an `ON_OPP_ACTIVATE` entry. `stays_on_field` is accepted only with `ACTIVATE`.
+`SK_NEGATE` is accepted only in an `ON_OPP_ACTIVATE` or `TRAP_ON_OPP_SPELL` entry. `stays_on_field` is accepted with `ACTIVATE`, `TRAP_ON_ATTACK` and the `TRAP_ON_*` trap events (`TRAP_ON_MY_STANDBY` requires it).
 
 ### Two effects on one card
 
@@ -348,7 +375,9 @@ Limitations, as the code stands:
 | `SK_REMOVE_COUNTER` | `count` (1..254, `ALL` refused), `stages` (0..127) | Removes `count` Spell Counters from the owning card and takes back `stages` perm stages per counter removed. `NO_TARGET`, and nothing removed, if it holds fewer than `count` | Gate: refused in the Effect menu with fewer than `count` counters |
 | `SK_BIND` | `who`, `filter`, `pick`, `rules` (`CANNOT_ATTACK`, `CANNOT_CHANGE_POSITION`; non-empty, no repeats), `destroy_self_when_target_leaves` | Binds one monster of `who` to the owning card. Only in an ACTIVATE SPELL entry with `stays_on_field: true` | Pick with the cursor, else the first match ([Target binding](#target-binding)) |
 | `SK_DESTROY_SELF` | none | Destroy the resolved spell or trap (`run->source`). Added by the generator | n/a |
-| `SK_NEGATE` | none | Request negation of the activation in progress (`EffectEvent_RequestActivationNegate`). `ON_OPP_ACTIVATE` only | n/a |
+| `SK_NEGATE` | none | Request negation of the activation in progress (`EffectEvent_RequestActivationNegate`). `ON_OPP_ACTIVATE` and `TRAP_ON_OPP_SPELL` only | n/a |
+
+`"target": "ATTACKER"` (a key on the step, not a `who`) makes `SK_DESTROY`, `SK_RETURN_TO_HAND`, `SK_BANISH` and `SK_STAGE` act on the monster that declared the attack (`TRAP_ON_ATTACK`) or dealt the battle damage (`TRAP_ON_DIRECT_DAMAGE_TAKEN`). Those ops take no other zone key.
 
 Counting: `count` is an integer or `ALL` (`EFFECT_COUNT_ALL`). `ALL` is rejected by the generator for `SK_DRAW`, `SK_MILL`, `SK_DISCARD` and the two counter ops.
 
@@ -403,7 +432,7 @@ An ACTIVATE SPELL entry with `"stays_on_field": true` does not destroy itself af
 Its callers:
 
 - Skeleton ops: the face-up flag of `SlotMatches` (stage targets, `StageSelf`, and the `face_up_only` filter), and the binder check in `BindChosenZone`. The binding's own active check, `SlotIsActive` in `effect_bind.c`, uses it too.
-- Trigger guards (`effect_skeleton_triggers.c`): `ON_SUMMON`, `ON_STANDBY`, `ON_END_PHASE`, `ON_OPP_ACTIVATE`, `PERMANENT`, and the copy loop `FaceUpZoneOnRow`.
+- Trigger guards (`effect_skeleton_triggers.c`): `ON_SUMMON`, `ON_STANDBY`, `ON_END_PHASE`, `ON_OPP_ACTIVATE`, `PERMANENT`, and the copy loop `FaceUpZoneOnRow`. The trap events use their own copy finder (`TrapEventCopy`), which reads the turn rows too.
 - `Effect_ZoneHasRule` (so `NO_TRAPS_ON_YOUR_TURN`, the zone rules and `EXTRA_ATTACK` see the same face-up test).
 - `duel_activated_backrow.c` (the continuous-spell check above).
 
@@ -512,7 +541,7 @@ At runtime, the player's own turn with the cursor open lets the player choose on
 - [x] Phase 3+ bus: `ON_LP_GAIN` / `ON_LP_LOSS` / `ON_CARD_ACTIVATE` + activation-negate latch (Aroma LP pilots)
 - [x] Registry built at compile time (`effect_registry.inc`); the runtime index in APPEND_DATA (ROM) is gone
 - [x] Skeleton step ops (`SK_*`) with controller-relative targets and filters
-- [x] Skeleton triggers (ACTIVATE, IGNITION, PERMANENT, ON_SUMMON, ON_DESTROYED, ON_BATTLE_DESTROYED, ON_STANDBY, ON_END_PHASE, ON_OPP_ACTIVATE) and registry-driven menu gates
+- [x] Skeleton triggers (ACTIVATE, IGNITION, PERMANENT, ON_SUMMON, ON_DESTROYED, ON_BATTLE_DESTROYED, ON_STANDBY, ON_END_PHASE, ON_OPP_ACTIVATE, TRAP_ON_ATTACK and the TRAP_ON_* trap events) and registry-driven menu gates
 - [x] Human cursor pick for field ops (`"pick": true`)
 - [x] Six pilot conversions: Blue-Eyes Alternative White Dragon, Doom Virus Dragon, Vision HERO Increase, Reptilianne Gardna, Stardust Dragon, Gravekeeper's Chief
 - [ ] Migrate remaining LynJump/custom effects onto `struct Effect` rows (escape hatch = custom op)
@@ -540,6 +569,8 @@ At runtime, the player's own turn with the cursor open lets the player choose on
 
 ## Limitations & Bugs
 
+- **Trap LP triggers count LP paid as a cost.** `TRAP_ON_DAMAGE_TAKEN` listens to `ON_LP_LOSS`, and cost payments such as Solemn Judgment's half-LP (`Duel_ChangeLp`) emit it too. Battle damage does not. A cost-payment exclusion is not built.
+- **`TRAP_ON_DIRECT_DAMAGE_TAKEN` and `TRAP_ON_BATTLE_DAMAGE_DEALT` do not fire in the AI simulation.** `ON_BATTLE_DAMAGE` is skipped under `gHideEffectText`, as the old Robbin Goblin hook was.
 - Activate/query/has/category use a **cardId-sorted index** (binary search over const rows); event dispatch uses **per-event lists**. Both are generated at build time. The old runtime index (`EnsureIndexes`, `sCardIndex`, `sEventFlat`) lived in `APPEND_DATA`, which is linked into ROM, so its writes were dropped and every lookup read zeros. Empty `EFFECT_KIND_*` still early-out via the generated kind mask.
 - **Stat overlay performance:** `ApplyFieldZoneStatsToCardInfo` may call dozens of `Apply*` helpers per monster. New continuous ATK/DEF overlays **must** use `Duel_FindBackrowCard*` / `Duel_IsBackrowCardOnField` (face-up) so they hit `Duel_BeginFaceUpBackrowCache`, and must check field presence **before** `Duel_CardNameContains` / `SetCardInfo`. Do not hand-loop both backrows inside an overlay. Rule: `.cursor/rules/stat-overlay-perf.mdc`.
 - Continuous/trigger ceilings in PARTIAL_EFFECTS shrink as Phase 3+ surfaces land; Extra Deck / full chain remain deferred.

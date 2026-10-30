@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `1212` effects
+- `1208` effects
 
 ## Tally
 
@@ -125,8 +125,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `trap_effects` | `Embodiment of Apophis` | `src_custom/trap_effects/embodiment_of_apophis.c` |
 | `trap_effects` | `Jar of Greed` | `src_custom/trap_effects/jar_of_greed.c` |
 | `trap_effects` | `Time Seal` | `src_custom/trap_effects/time_seal.c` |
-| `trap_effects` | `Robbin' Goblin` | `src_custom/trap_effects/robbin_goblin.c` |
-| `battle_effects` | `Robbin' Goblin` | `src_custom/trap_effects/robbin_goblin.c` |
 | `trap_effects` | `Robbin' Zombie` | `src_custom/trap_effects/robbin_zombie.c` |
 | `battle_effects` | `Robbin' Zombie` | `src_custom/trap_effects/robbin_zombie.c` |
 | `trap_effects` | `Secret Barrel` | `src_custom/trap_effects/secret_barrel.c` |
@@ -279,7 +277,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `trap_effects` | `Appropriate` | `src_custom/trap_effects/appropriate.c` |
 | `activated_effects` | `Apprentice Illusion Magician` | `src_custom/activated_effects/apprentice_illusion_magician.c` |
 | `trap_effects` | `Attack And Receive` | `src_custom/trap_effects/attack_and_receive.c` |
-| `trap_effects` | `Attack Guidance Armor` | `src_custom/trap_effects/attack_guidance_armor.c` |
 | `trap_effects` | `Attack Reflector Unit` | `src_custom/trap_effects/attack_reflector_unit.c` |
 | `trap_effects` | `Backfire` | `src_custom/trap_effects/backfire.c` |
 | `spell_effects` | `Backup Squad` | `src_custom/spell_effects/backup_squad.c` |
@@ -454,7 +451,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `spell_effects` | `Second Coin Toss` | `src_custom/spell_effects/second_coin_toss.c` |
 | `spell_effects` | `Secret Village Of The Spellcasters` | `src_custom/spell_effects/secret_village_of_the_spellcasters.c` |
 | `spell_effects` | `Share The Pain` | `src_custom/spell_effects/share_the_pain.c` |
-| `trap_effects` | `Sixth Sense` | `src_custom/trap_effects/sixth_sense.c` |
 | `activated_effects` | `Skilled Dark Magician` | `src_custom/activated_effects/skilled_dark_magician.c` |
 | `activated_effects` | `Skilled White Magician` | `src_custom/activated_effects/skilled_white_magician.c` |
 | `trap_effects` | `Solemn Judgment` | `src_custom/trap_effects/solemn_judgment.c` |

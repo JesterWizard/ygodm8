@@ -238,12 +238,27 @@ void EffectEvent_EmitSimple(u8 eventId, u16 cardId, struct DuelCard *zone)
   EffectEvent_Emit(&ev);
 }
 
-void EffectEvent_EmitLpChange(u8 controller, s32 delta)
+/* Fixed duelist (DUEL_PLAYER / DUEL_OPPONENT) for a turn-relative one (ACTIVE_DUELIST / INACTIVE_DUELIST). */
+static u8 FixedDuelistOfTurnDuelist(u8 turnDuelist)
+{
+  return ((turnDuelist == ACTIVE_DUELIST) == (WhoseTurn() == DUEL_PLAYER)) ? DUEL_PLAYER : DUEL_OPPONENT;
+}
+
+static u16 ClampEventParam(s32 value)
+{
+  if (value < 0)
+    return 0;
+  if (value > 0xFFFF)
+    return 0xFFFF;
+  return (u16)value;
+}
+
+void EffectEvent_EmitLpChange(u8 turnDuelist, s32 delta)
 {
   struct EffectEvent ev;
   u32 mag;
 
-  if (delta == 0 || controller > DUEL_OPPONENT)
+  if (delta == 0 || turnDuelist > INACTIVE_DUELIST)
     return;
 
   if (delta < 0)
@@ -257,7 +272,8 @@ void EffectEvent_EmitLpChange(u8 controller, s32 delta)
   ev.cardId = CARD_NONE;
   ev.fixedRow = 0xFF;
   ev.col = 0xFF;
-  ev.controller = controller;
+  /* Duel_ChangeLp passes a turn-relative duelist; the event carries the fixed one (as every other event does). */
+  ev.controller = FixedDuelistOfTurnDuelist(turnDuelist);
   ev.flags = 0;
   ev.param = (u16)mag;
   ev.zone = NULL;
@@ -290,6 +306,53 @@ void EffectEvent_EmitCardActivate(u16 cardId, struct DuelCard *zone, u8 activate
       ev.controller = GetDuelistForZone(zone);
   }
 
+  EffectEvent_Emit(&ev);
+}
+
+/* ON_BATTLE_DAMAGE: the damaged duelist is fixed; the dealing monster is the other side's (its card id and zone may be
+ * CARD_NONE / NULL when the caller has none). */
+void EffectEvent_EmitBattleDamage(u8 damagedDuelist, s32 damage, u16 cardId, struct DuelCard *zone, u8 flags)
+{
+  struct EffectEvent ev;
+  u8 fixedRow;
+  u8 col;
+
+  ev.type = EFFECT_EVENT_ON_BATTLE_DAMAGE;
+  ev.cardId = cardId;
+  ev.fixedRow = 0xFF;
+  ev.col = 0xFF;
+  ev.controller = damagedDuelist;
+  ev.flags = flags;
+  ev.param = ClampEventParam(damage);
+  ev.zone = zone;
+
+  if (zone != NULL && Duel_FindFixedZone(zone, &fixedRow, &col)) {
+    ev.fixedRow = fixedRow;
+    ev.col = col;
+  }
+  EffectEvent_Emit(&ev);
+}
+
+/* ON_BATTLE_DESTROYS: controller is the winner's duelist (fixed); cardId / zone are the winning monster. */
+void EffectEvent_EmitBattleDestroys(u8 winnerDuelist, u16 cardId, struct DuelCard *zone)
+{
+  struct EffectEvent ev;
+  u8 fixedRow;
+  u8 col;
+
+  ev.type = EFFECT_EVENT_ON_BATTLE_DESTROYS;
+  ev.cardId = cardId;
+  ev.fixedRow = 0xFF;
+  ev.col = 0xFF;
+  ev.controller = winnerDuelist;
+  ev.flags = 0;
+  ev.param = 0;
+  ev.zone = zone;
+
+  if (zone != NULL && Duel_FindFixedZone(zone, &fixedRow, &col)) {
+    ev.fixedRow = fixedRow;
+    ev.col = col;
+  }
   EffectEvent_Emit(&ev);
 }
 

@@ -158,6 +158,139 @@ u8 EffectCond_SkelPermanent(struct EffectCtx *ctx)
   return TRUE;
 }
 
+/* ---- trap events (TRAP_ON_*) ---------------------------------------------------------------
+ * A trap event entry fires for its controller when the event happens, if the trap is in the controller's backrow and
+ * is Set, or is face-up because it stays_on_field. A Set trap that fires is turned face-up by EffectOp_RunScript and,
+ * unless it stays, goes to the graveyard (SK_DESTROY_SELF). A trap that Royal Decree or another lock blocks does not
+ * fire (Duel_IsCardActivationBlocked). Guards never refuse for lack of targets. */
+
+static u8 OtherFixedDuelist(u8 fixedDuelist)
+{
+  return fixedDuelist == DUEL_PLAYER ? DUEL_OPPONENT : DUEL_PLAYER;
+}
+
+/* Turn row of a duelist's backrow (the trap guards read the turn rows, as the other guards do). */
+static u8 BackrowTurnRowOf(u8 fixedDuelist)
+{
+  if (gTurnDuelistBattleState[ACTIVE_DUELIST] == &gDuel.duelistbattleState[fixedDuelist])
+    return ACTIVE_DUELIST_BACKROW;
+  return INACTIVE_DUELIST_BACKROW;
+}
+
+/* The copy of the owner (a trap) in one duelist's backrow that the event may resolve, or NULL.
+ * faceUpOnly: a face-up copy only (TRAP_ON_MY_STANDBY). Otherwise:
+ *  - a stays_on_field owner: the copyIndex-th copy on the row, Set or face-up. Its copies stay on the field, so
+ *    copyIndex is stable across the per-copy loop (RunPerCopyRow).
+ *  - any other owner: the first Set copy, whatever copyIndex is. Each such copy leaves the field when it resolves, so
+ *    the next Set copy is then the first one. */
+static struct DuelCard *TrapEventCopy(u16 owner, u8 fixedDuelist, u8 copyIndex, u8 faceUpOnly)
+{
+  u8 row;
+  u8 stays;
+  u8 skip = copyIndex;
+  u8 col;
+
+  if (owner == CARD_NONE || fixedDuelist > DUEL_OPPONENT || Duel_IsCardActivationBlocked(owner))
+    return NULL;
+
+  row = BackrowTurnRowOf(fixedDuelist);
+  stays = Effect_CardStaysOnField(owner);
+  for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
+    struct DuelCard *zone = gTurnZones[row][col];
+
+    if (zone == NULL || zone->id != owner)
+      continue;
+    if (faceUpOnly) {
+      if (!EffectZone_IsFaceUpForEffects(zone))
+        continue;
+    } else if (!stays) {
+      if (!EffectZone_IsFaceUpForEffects(zone))
+        return zone;
+      continue;
+    }
+    if (skip == 0)
+      return zone;
+    skip--;
+  }
+  return NULL;
+}
+
+/* Sets ctx->zone to the trap copy on fixedDuelist's backrow and TRUE, or FALSE. */
+static u8 TrapEventFor(struct EffectCtx *ctx, u8 fixedDuelist, u8 faceUpOnly)
+{
+  struct DuelCard *zone;
+
+  if (ctx->effect == NULL || fixedDuelist > DUEL_OPPONENT)
+    return FALSE;
+  zone = TrapEventCopy(ctx->effect->cardId, fixedDuelist, ctx->copyIndex, faceUpOnly);
+  if (zone == NULL)
+    return FALSE;
+  ctx->zone = zone;
+  return TRUE;
+}
+
+/* TRAP_ON_OPP_TURN_START: ON_TURN_STANDBY, and the event's duelist (the one whose turn starts) is not the trap's. */
+u8 EffectCond_SkelTrapOppTurnStart(struct EffectCtx *ctx)
+{
+  const struct EffectEvent *ev = ctx->event;
+
+  if (ev == NULL || ev->controller > DUEL_OPPONENT)
+    return FALSE;
+  return TrapEventFor(ctx, OtherFixedDuelist(ev->controller), FALSE);
+}
+
+/* TRAP_ON_MY_STANDBY: ON_TURN_STANDBY, and the trap's controller is the duelist whose turn starts. Face-up only. */
+u8 EffectCond_SkelTrapMyStandby(struct EffectCtx *ctx)
+{
+  const struct EffectEvent *ev = ctx->event;
+
+  if (ev == NULL || ev->controller > DUEL_OPPONENT)
+    return FALSE;
+  return TrapEventFor(ctx, ev->controller, TRUE);
+}
+
+/* TRAP_ON_OPP_SPELL: ON_CARD_ACTIVATE for a Spell; the activating duelist is the opponent of the trap's controller. */
+u8 EffectCond_SkelTrapOppSpell(struct EffectCtx *ctx)
+{
+  const struct EffectEvent *ev = ctx->event;
+
+  if (ev == NULL || !(ev->flags & EFFECT_EVENT_ACTIVATE_SPELL) || ev->controller > DUEL_OPPONENT)
+    return FALSE;
+  return TrapEventFor(ctx, OtherFixedDuelist(ev->controller), FALSE);
+}
+
+/* TRAP_ON_BATTLE_DAMAGE_DEALT: ON_BATTLE_DAMAGE; the damaged duelist is the opponent of the trap's controller, so the
+ * dealing monster is the controller's. */
+u8 EffectCond_SkelTrapBattleDamageDealt(struct EffectCtx *ctx)
+{
+  const struct EffectEvent *ev = ctx->event;
+
+  if (ev == NULL || ev->controller > DUEL_OPPONENT)
+    return FALSE;
+  return TrapEventFor(ctx, OtherFixedDuelist(ev->controller), FALSE);
+}
+
+/* TRAP_ON_DIRECT_DAMAGE_TAKEN: ON_BATTLE_DAMAGE with the DIRECT flag; the damaged duelist is the trap's controller. */
+u8 EffectCond_SkelTrapDirectDamageTaken(struct EffectCtx *ctx)
+{
+  const struct EffectEvent *ev = ctx->event;
+
+  if (ev == NULL || !(ev->flags & EFFECT_EVENT_BATTLE_DIRECT) || ev->controller > DUEL_OPPONENT)
+    return FALSE;
+  return TrapEventFor(ctx, ev->controller, FALSE);
+}
+
+/* TRAP_ON_DAMAGE_TAKEN: ON_LP_LOSS (effect damage) or ON_BATTLE_DAMAGE (battle damage, which writes LP directly). The
+ * damaged duelist (the event's controller, fixed) is the trap's controller. */
+u8 EffectCond_SkelTrapDamageTaken(struct EffectCtx *ctx)
+{
+  const struct EffectEvent *ev = ctx->event;
+
+  if (ev == NULL || ev->controller > DUEL_OPPONENT)
+    return FALSE;
+  return TrapEventFor(ctx, ev->controller, FALSE);
+}
+
 /* ACTIVATE / IGNITION: the script gate passes and every targeting step can find a target. */
 u8 EffectCond_SkeletonGate(struct EffectCtx *ctx)
 {

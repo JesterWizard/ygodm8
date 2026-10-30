@@ -47,7 +47,6 @@ void TryActivateJustDesertsOnOpponentTurnStart(void);
 void TryActivateLevelLimitAreaAOnOpponentTurnStart(void);
 void TryActivateOjamaTrioOnOpponentTurnStart(void);
 void TryActivateRecklessGreedOnOpponentTurnStart(void);
-void TryActivateRobbinGoblinOnOpponentTurnStart(void);
 void TryActivateRobbinZombieOnOpponentTurnStart(void);
 void TryActivateSecretBarrelOnOpponentTurnStart(void);
 void TryActivateSelfDestructButtonOnOpponentTurnStart(void);
@@ -103,7 +102,6 @@ void ContinuousTraps_TryActivateOnOpponentTurnStart(void)
   TryActivateLevelLimitAreaAOnOpponentTurnStart();
   TryActivateOjamaTrioOnOpponentTurnStart();
   TryActivateRecklessGreedOnOpponentTurnStart();
-  TryActivateRobbinGoblinOnOpponentTurnStart();
   TryActivateRobbinZombieOnOpponentTurnStart();
   TryActivateSecretBarrelOnOpponentTurnStart();
   TryActivateSelfDestructButtonOnOpponentTurnStart();

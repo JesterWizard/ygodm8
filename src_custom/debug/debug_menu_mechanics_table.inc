@@ -26,3 +26,7 @@
                            sShot_Title_BlackLusterSoldier, NULL, NULL, CARD_NONE)
   MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_SilentSwordsmanLv7, DUELIST_TRISTAN_092,
                            sShot_Title_SilentSwordsmanLv7, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_AttackGuidanceArmor, DUELIST_TRISTAN_092,
+                           sShot_Title_AttackGuidanceArmor, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_RobbinGoblin, DUELIST_TRISTAN_092,
+                           sShot_Title_RobbinGoblin, NULL, NULL, CARD_NONE)

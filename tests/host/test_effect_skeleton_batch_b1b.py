@@ -390,8 +390,11 @@ class B1bLayoutTests(unittest.TestCase):
         names = re.findall(r"MECHANICS_TUTORIAL_ENTRY\((\w+),", self.table)
         self.assertEqual(names[12], "sScreenshotLayout_BlackLusterSoldier")
         self.assertEqual(names[13], "sScreenshotLayout_SilentSwordsmanLv7")
-        self.assertEqual(len(names), 14)
-        for key in ("BlackLusterSoldier", "SilentSwordsmanLv7"):
+        # S1b added the Attack Guidance Armor and Robbin' Goblin boards at indices 14 and 15 (--layout 15 and 16).
+        self.assertEqual(names[14], "sScreenshotLayout_AttackGuidanceArmor")
+        self.assertEqual(names[15], "sScreenshotLayout_RobbinGoblin")
+        self.assertEqual(len(names), 16)
+        for key in ("BlackLusterSoldier", "SilentSwordsmanLv7", "AttackGuidanceArmor", "RobbinGoblin"):
             m = re.search(rf"MECHANICS_TUTORIAL_ENTRY\(sScreenshotLayout_{key},[^)]*\)", self.table)
             self.assertIsNotNone(m, msg=key)
             self.assertTrue(m.group(0).endswith("NULL, NULL, CARD_NONE)"), msg=key)
