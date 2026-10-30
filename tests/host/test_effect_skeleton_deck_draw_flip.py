@@ -208,7 +208,8 @@ class AttackerFlipSiteTests(unittest.TestCase):
 
     def _check_human(self, header, zone):
         body = _function_body(self.hooks, header)
-        want = f"attackerWasSet = gFixedZones[gDuelCursor.{zone}Y][gDuelCursor.{zone}X]->isDefending"
+        # The Set state is snapshotted when the monster menu opens (the Attack preview clears isDefending before this runs).
+        want = "attackerWasSet = gMonsterMenuWasSet;"
         flip = (f"gFixedZones[gDuelCursor.{zone}Y][gDuelCursor.{zone}X]->isDefending = 0;")
         emit = (f"EffectEvent_EmitFlipped(gFixedZones[gDuelCursor.{zone}Y][gDuelCursor.{zone}X], attackerWasSet);")
         for needle in (want, flip, emit):
@@ -250,6 +251,29 @@ class AttackerFlipSiteTests(unittest.TestCase):
         for text in (self.hooks, self.ai):
             self.assertNotIn("attackerWasSet = attacker->isFaceUp", text)
             self.assertNotIn("attackerWasSet = 1;", text)
+
+
+class MenuSetSnapshotTests(unittest.TestCase):
+    """The monster action menu's Attack preview clears isDefending before the attack hooks run. The Set state is therefore
+    snapshotted when the menu opens (gMonsterMenuWasSet, before the preview), and both human attack hooks read the snapshot.
+    Without it a face-down Tornado Bird that attacks from the menu never emits ON_FLIP."""
+
+    def test_snapshot_is_taken_before_the_attack_preview(self):
+        text = next(SRC_CUSTOM.rglob("monster_action_menu_hooks.c")).read_text(encoding="utf-8")
+        body = _function_body(text, "unsigned HandlePlayerMonsterAction__Replacement(void)")
+        snap = body.index("gMonsterMenuWasSet = menuZone->isDefending && !menuZone->isFaceUp;")
+        preview = body.index("isDefending = 0;\n      sub_80574A8(gDuelCursor.currentX, gDuelCursor.currentY);")
+        self.assertLess(snap, preview)
+        self.assertEqual(body.count("gMonsterMenuWasSet = "), 1)
+
+    def test_snapshot_symbol_is_in_the_ram_map(self):
+        self.assertEqual(RAM_MAP.read_text(encoding="utf-8").count("_kernel_malloc_ewram gMonsterMenuWasSet, 1"), 1)
+
+    def test_attack_hooks_read_the_snapshot(self):
+        hooks = next(SRC_CUSTOM.rglob("code_8043EF4_hooks.c")).read_text(encoding="utf-8")
+        self.assertEqual(hooks.count("attackerWasSet = gMonsterMenuWasSet;"), 2)
+        self.assertNotIn("attackerWasSet = gFixedZones[gDuelCursor.destY][gDuelCursor.destX]->isDefending", hooks)
+        self.assertNotIn("attackerWasSet = gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]->isDefending", hooks)
 
 
 class RemovedWiringTests(unittest.TestCase):

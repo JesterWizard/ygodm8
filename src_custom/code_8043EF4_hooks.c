@@ -214,6 +214,7 @@ unsigned IsTrapTriggered(void);
 void ActivateTrapEffect(u16 lp);
 
 extern struct DuelCard gSelectedCard;
+extern u8 gMonsterMenuWasSet;
 
 void DisplayCardInfoBar(void);
 void HandlePlayerBackrowAction(void);
@@ -1809,8 +1810,7 @@ void sub_8044570__Replacement(void)
         return;
       }
       PlayMusic(SFX_SELECT);
-      attackerWasSet = gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]->isDefending
-          && !gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]->isFaceUp;
+      attackerWasSet = gMonsterMenuWasSet;
       gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]->isDefending = 0;
       gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]->isFaceUp = 1;
       Duel_NotifyMonsterZoneChanged(gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]);
@@ -2012,8 +2012,7 @@ void TryAttackWithMonster__Replacement(void)
       }
       PlayMusic(SFX_SELECT);
       RefreshPendingSasukeBattleTarget();
-      attackerWasSet = gFixedZones[gDuelCursor.destY][gDuelCursor.destX]->isDefending
-          && !gFixedZones[gDuelCursor.destY][gDuelCursor.destX]->isFaceUp;
+      attackerWasSet = gMonsterMenuWasSet;
       gFixedZones[gDuelCursor.destY][gDuelCursor.destX]->isDefending = 0;
       gFixedZones[gDuelCursor.destY][gDuelCursor.destX]->isFaceUp = 1;
       Duel_NotifyMonsterZoneChanged(gFixedZones[gDuelCursor.destY][gDuelCursor.destX]);

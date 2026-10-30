@@ -28,6 +28,7 @@ extern u16 g80F30E0[];
 extern u8 g8DF811C[];
 extern u16 gRepeatedOrNewButtons;
 extern u16 gNewButtons;
+extern u8 gMonsterMenuWasSet;
 
 void PlayMusic(int);
 void WaitForVBlank(void);
@@ -267,6 +268,10 @@ unsigned HandlePlayerMonsterAction__Replacement(void)
   enum MonsterAction cursorState = MONSTER_ACTION_ATTACK;
   u8 showSynchro = SynchroOptionVisible();
   u8 showXyz = XyzOptionVisible();
+  struct DuelCard *menuZone = gTurnZones[gDuelCursor.currentY][gDuelCursor.currentX];
+
+  /* Snapshot before the Attack/Defend preview below clears isDefending; the attack hooks read this for ON_FLIP. */
+  gMonsterMenuWasSet = menuZone->isDefending && !menuZone->isFaceUp;
 
   MonsterActionMenu_InitGfx(0, showSynchro, showXyz);
   while (1) {
