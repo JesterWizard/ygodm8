@@ -76,7 +76,7 @@ Fall back to a hand-written effect when the card needs a step the vocabulary lac
 - counters on a spell or trap zone (Spell Counters work on monster zones only), or a counter placed by an "each time a Spell is activated" trigger
 - Fusion, Ritual, Synchro or Xyz procedures (these stay summon procedures, not effects)
 - damage-step-only modifiers, copying names or effects, choose-one menus
-- costs other than LP, until-end-of-turn effects, and delayed effects other than the End Phase destroy
+- costs other than discard (`SK_DISCARD` pick), tribute (`SK_TRIBUTE`), send-self-to-GY (`SK_SEND_SELF_TO_GY`) and half LP, until-end-of-turn effects, and delayed effects other than the End Phase destroy
 - a RULE flag outside the eight listed in step 2, or one that needs a condition. A lock on a chosen monster is `SK_BIND`, not a flag, and only its two rules are wired
 - a condition beyond "the targets exist"
 

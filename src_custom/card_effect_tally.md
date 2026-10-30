@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `1196` effects
+- `1194` effects
 
 ## Tally
 
@@ -433,7 +433,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `spell_effects` | `Photon Generator Unit` | `src_custom/spell_effects/photon_generator_unit.c` |
 | `spell_effects` | `Poison Of The Old Man` | `src_custom/spell_effects/poison_of_the_old_man.c` |
 | `trap_effects` | `Prophecy` | `src_custom/trap_effects/prophecy.c` |
-| `trap_effects` | `Raigeki Break` | `src_custom/trap_effects/raigeki_break.c` |
 | `activated_effects` | `Protector Of The Sanctuary` | `src_custom/activated_effects/protector_of_the_sanctuary.c` |
 | `activated_effects` | `Quintet Magician` | `src_custom/activated_effects/quintet_magician.c` |
 | `spell_effects` | `Royal Magical Library` | `src_custom/spell_effects/royal_magical_library.c` |
@@ -444,7 +443,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `spell_effects` | `Share The Pain` | `src_custom/spell_effects/share_the_pain.c` |
 | `activated_effects` | `Skilled Dark Magician` | `src_custom/activated_effects/skilled_dark_magician.c` |
 | `activated_effects` | `Skilled White Magician` | `src_custom/activated_effects/skilled_white_magician.c` |
-| `trap_effects` | `Solemn Judgment` | `src_custom/trap_effects/solemn_judgment.c` |
 | `trap_effects` | `Spark Blaster` | `src_custom/trap_effects/spark_blaster.c` |
 | `spell_effects` | `Skyscraper 2 Hero City` | `src_custom/spell_effects/skyscraper_2_hero_city.c` |
 | `spell_effects` | `The A Forces` | `src_custom/spell_effects/the_a_forces.c` |

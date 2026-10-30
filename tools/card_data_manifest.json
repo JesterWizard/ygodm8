@@ -24919,7 +24919,7 @@
         "pages": "Discard 1 card, then target 1 card on the field; destroy it."
       },
       "effect_texts": {
-        "popup_1": "Discard 1 card then target 1 card on the field; destroy it."
+        "popup_1": "Discard 1 card, then target 1 card on the field; destroy it."
       }
     },
     {
@@ -25369,10 +25369,10 @@
       "password": [4, 1, 4, 2, 0, 0, 2, 7],
       "description": {
         "symbol": "gDescription_SolemnJudgment",
-        "pages": "When a monster(s) would be Summoned, OR a Spell/Trap Card is activated: Pay half your LP; negate the Summon or activation, and if you do, destroy that card."
+        "pages": "When a Spell Card is activated: Pay half your LP; negate the activation and destroy that card."
       },
       "effect_texts": {
-        "popup_1": "When a monster(s) would be Summoned, OR a Spell/Trap Card is activated: Pay half your LP; negate the Summon or activation, and if you do, destroy that card."
+        "popup_1": "When a Spell Card is activated: Pay half your LP; negate the activation and destroy that card."
       }
     },
     {

@@ -456,10 +456,6 @@ unsigned IsTrapTriggered__Replacement(void) {
   /* TODO: wire NUMINOUS_HEALER in trap dispatcher */
 /* PROPHECY trap effect */
   /* TODO: wire PROPHECY in trap dispatcher */
-/* RAIGEKI_BREAK trap effect */
-  /* TODO: wire RAIGEKI_BREAK in trap dispatcher */
-/* SOLEMN_JUDGMENT trap effect */
-  /* TODO: wire SOLEMN_JUDGMENT in trap dispatcher */
 /* SPARK_BLASTER trap effect */
   /* TODO: wire SPARK_BLASTER in trap dispatcher */
 /* TORNADO_WALL trap effect */

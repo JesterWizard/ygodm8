@@ -165,7 +165,7 @@ class TestTrapEventSpecs(unittest.TestCase):
                                 capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, msg=result.stdout + result.stderr)
         self.assertIn("trap event rejections ok (10 cases)", result.stdout)
-        self.assertIn("trigger samples ok (21 triggers", result.stdout)
+        self.assertIn("trigger samples ok (23 triggers", result.stdout)
 
 
 class TestPilotManifest(unittest.TestCase):

@@ -110,6 +110,15 @@ enum EffectScriptStepOp {
    * The attack is cancelled by its caller when the attack window opens (effect_trap_window.h), so the op itself
    * does nothing. Kept before SK_NEGATE so SK_NEGATE stays the last op (the skeleton range check). */
   EFFECT_SCRIPT_SK_NEGATE_ATTACK,
+  /* Cost: tribute one monster the controller controls (a0 = EFFECT_WHO_SELF, a1 = EFFECT_STEP_PICK or 0, a2 = 1,
+   * filter). Sent to the graveyard, not destroyed. The gate needs a matching monster. */
+  EFFECT_SCRIPT_SK_TRIBUTE,
+  /* No args. Sends the owning card (run->source) from the field to its controller's graveyard, without the destroy
+   * events (ON_DESTROY). The gate needs the owning card on the field. */
+  EFFECT_SCRIPT_SK_SEND_SELF_TO_GY,
+  /* Gate only; does nothing at resolve. a0 = who (EFFECT_WHO_SELF / OPP), a1 = EFFECT_REQ_* (effect_skeleton.h),
+   * s0 = the value (a card id for EFFECT_REQ_CARD_ON_FIELD). One C step per condition; the gate AND-s them. */
+  EFFECT_SCRIPT_SK_REQUIRE,
   /* No args. EffectEvent_RequestActivationNegate(). Only in ON_OPP_ACTIVATE trigger entries. */
   EFFECT_SCRIPT_SK_NEGATE
 };

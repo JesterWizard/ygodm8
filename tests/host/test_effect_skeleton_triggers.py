@@ -75,7 +75,7 @@ class TestSkeletonSampleCheck(unittest.TestCase):
         )
         self.assertEqual(result.returncode, 0, msg=result.stdout + result.stderr)
         self.assertIn("skeleton sample ok", result.stdout)
-        self.assertIn("trigger samples ok (21 triggers", result.stdout)
+        self.assertIn("trigger samples ok (23 triggers", result.stdout)
 
     def test_every_trigger_has_a_sample(self):
         triggers = {s["trigger"] for s in GEN.SKELETON_TRIGGER_SAMPLES}

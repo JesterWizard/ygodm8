@@ -376,7 +376,7 @@ class TestCancelledPick(unittest.TestCase):
 
     def test_cursor_cancel_reports_cancelled_for_field_and_stage_picks(self):
         text = _read(SKELETON_OPS_C)
-        self.assertEqual(text.count(": DUEL_ACTION_CANCELLED;"), 2)
+        self.assertEqual(text.count(": DUEL_ACTION_CANCELLED;"), 3)
 
     def test_runner_stops_only_activated_scripts_and_skips_after_steps(self):
         body = _function_text(ROOT / "src_custom" / "effect_system" / "effect_scripts.c",

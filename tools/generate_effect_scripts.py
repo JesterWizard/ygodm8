@@ -92,6 +92,9 @@ OP_ENUM = {
     "SK_BIND": "EFFECT_SCRIPT_SK_BIND",
     "SK_DESTROY_SELF": "EFFECT_SCRIPT_SK_DESTROY_SELF",
     "SK_NEGATE_ATTACK": "EFFECT_SCRIPT_SK_NEGATE_ATTACK",
+    "SK_TRIBUTE": "EFFECT_SCRIPT_SK_TRIBUTE",
+    "SK_SEND_SELF_TO_GY": "EFFECT_SCRIPT_SK_SEND_SELF_TO_GY",
+    "SK_REQUIRE": "EFFECT_SCRIPT_SK_REQUIRE",
     "SK_NEGATE": "EFFECT_SCRIPT_SK_NEGATE",
 }
 
@@ -171,7 +174,27 @@ BIND_RULE_NAMES = ("CANNOT_ATTACK", "CANNOT_CHANGE_POSITION")
 COUNTER_OPS = frozenset({"SK_ADD_COUNTER", "SK_REMOVE_COUNTER"})
 
 # "pick": true ops. a1 gets EFFECT_STEP_PICK (0x80) OR-ed in; the runtime masks it off.
-PICK_OPS = frozenset({"SK_DESTROY", "SK_RETURN_TO_HAND", "SK_BANISH", "SK_STAGE"})
+# SK_DISCARD (who SELF) picks from the hand row; SK_TRIBUTE picks one of the controller's monsters.
+PICK_OPS = frozenset({"SK_DESTROY", "SK_RETURN_TO_HAND", "SK_BANISH", "SK_STAGE", "SK_DISCARD", "SK_TRIBUTE"})
+
+# SK_CHANGE_LP "amount": "HALF" (who SELF only): the duelist loses half the LP they have, rounded down.
+# Encoded as a1 = EFFECT_LP_HALF with s0 = 0 (see effect_skeleton.h).
+LP_HALF_AMOUNT = "HALF"
+LP_HALF_C = "EFFECT_LP_HALF"
+
+# SK_REQUIRE (gate only, effect_skeleton.h). Each JSON key is one condition and becomes one C step
+# (a0 = who, a1 = EFFECT_REQ_*, s0 = value). The JSON step's keys are AND-ed by the gate.
+# key -> (EFFECT_REQ_* enum, fixed who or None (the step's "who" is used), min, max)
+REQUIRE_CONDITIONS = {
+    "lp_min": ("EFFECT_REQ_LP_MIN", "SELF", 0, 32767),
+    "lp_max": ("EFFECT_REQ_LP_MAX", "SELF", 0, 32767),
+    "opp_lp_min": ("EFFECT_REQ_LP_MIN", "OPP", 0, 32767),
+    "hand_min": ("EFFECT_REQ_HAND_MIN", None, 0, 255),
+    "hand_max": ("EFFECT_REQ_HAND_MAX", None, 0, 255),
+    "gy_min": ("EFFECT_REQ_GY_MIN", None, 0, 255),
+    "card_on_field": ("EFFECT_REQ_CARD_ON_FIELD", None, None, None),
+}
+REQUIRE_WHO_KEYS = frozenset({"hand_min", "hand_max", "gy_min", "card_on_field"})
 
 FILTER_KIND_ENUM = {
     "ANY": "EFFECT_FILTER_KIND_ANY",
@@ -205,9 +228,11 @@ def _type_mask(values, where: str) -> str:
 # Per skeleton op: allowed step keys (beyond op), required keys, whether a filter is allowed.
 SKELETON_SPECS = {
     "SK_DRAW": {"keys": {"who", "count"}, "required": {"who", "count"}, "filter": False},
+    # amount is an integer, or "HALF" (who SELF only; see LP_HALF_AMOUNT).
     "SK_CHANGE_LP": {"keys": {"who", "amount"}, "required": {"who", "amount"}, "filter": False},
     "SK_MILL": {"keys": {"who", "count"}, "required": {"who", "count"}, "filter": False},
-    "SK_DISCARD": {"keys": {"who", "count"}, "required": {"who", "count"}, "filter": False},
+    # pick (who SELF only): the human picks the card from the hand row; the AI discards by the rule in effect_skeleton_ops.c.
+    "SK_DISCARD": {"keys": {"who", "count", "pick"}, "required": {"who", "count"}, "filter": False},
     "SK_DESTROY": {"keys": {"who", "zone", "count", "filter", "pick"},
                    "required": {"who", "zone", "count"},
                    "zones": {"MONSTERS", "SPELL_TRAP", "FIELD"}, "filter": True},
@@ -243,6 +268,13 @@ SKELETON_SPECS = {
     # No arguments. Only in a TRAP_ON_ATTACK trigger entry: it marks the trap as the one that negates the
     # declared attack (see emit_steps and effect_skeleton_ops.c).
     "SK_NEGATE_ATTACK": {"keys": set(), "required": set(), "filter": False},
+    # Cost: tribute one monster the controller controls (a0 = 0, a1 = EFFECT_STEP_PICK or 0, a2 = 1, filter).
+    # Matches gods never; pick: the cursor, else the lowest final ATK match. See effect_skeleton_ops.c.
+    "SK_TRIBUTE": {"keys": {"filter", "pick"}, "required": set(), "filter": True},
+    # Cost: send the owning card (run->source) from the field to its owner's GY. No args (it is not a destroy).
+    "SK_SEND_SELF_TO_GY": {"keys": set(), "required": set(), "filter": False},
+    # Gate only (no effect at resolve). Keys are the REQUIRE_CONDITIONS names plus "who" (see _require_entries).
+    "SK_REQUIRE": {"keys": set(REQUIRE_CONDITIONS) | {"who"}, "required": set(), "filter": False},
 }
 
 # "target": "ATTACKER" (TRAP_ON_ATTACK and TRAP_ON_DIRECT_DAMAGE_TAKEN entries only): the monster that declared the
@@ -353,6 +385,9 @@ TRAP_EVENT_TRIGGERS = frozenset({"TRAP_ON_OPP_TURN_START", "TRAP_ON_MY_STANDBY",
 # monster (TRAP_ON_DIRECT_DAMAGE_TAKEN). SK_NEGATE is for an activation: an opponent's Spell (ON_OPP_ACTIVATE, TRAP_ON_OPP_SPELL).
 ATTACKER_TRIGGERS = frozenset({"TRAP_ON_ATTACK", "TRAP_ON_DIRECT_DAMAGE_TAKEN"})
 SK_NEGATE_TRIGGERS = frozenset({"ON_OPP_ACTIVATE", "TRAP_ON_OPP_SPELL"})
+# Triggers whose guard runs EffectCond_SkeletonGate (the activation gate). SK_REQUIRE is a gate, so only these may use it:
+# anywhere else it would never be checked.
+REQUIRE_TRIGGERS = frozenset({"ACTIVATE", "IGNITION", "TRAP_ON_ATTACK"}) | TRAP_EVENT_TRIGGERS
 
 # Trigger rows that carry a trap-window flag. The window check (Effect_TrapAttackWindowShouldActivate) reads
 # only rows with the flag, and only inside the attack window (gTrapWindowKind, effect_trap_window.h).
@@ -564,7 +599,7 @@ def _pick_a1(op: str, step: dict, a1: str, where: str) -> str:
     Picks take exactly one target, so count must be 1; the zone must be a field zone (no
     GRAVEYARD); SK_STAGE takes perm / temp only (self modes target the owning card).
     """
-    count = step.get("count")
+    count = step.get("count", 1 if op == "SK_TRIBUTE" else None)
     if type(count) is not int or count != 1:
         raise SystemExit(f"{where}: pick needs count 1")
     if op == "SK_BANISH" and step["zone"] == "GRAVEYARD":
@@ -707,12 +742,71 @@ def _check_target_for_trigger(step: dict, trigger: Optional[str], where: str) ->
         raise SystemExit(f"{where}: a step with target EVENT is only valid in an ON_OPP_SUMMON entry")
 
 
+def _require_entries(step: dict, card_id: str, filters: FilterTable,
+                     trigger: Optional[str]) -> list[tuple[str, str, str]]:
+    """SK_REQUIRE: one (a0, a1, s0) per condition key, in REQUIRE_CONDITIONS order. The gate checks every step
+    before any step runs, so the keys are AND-ed and their position in the entry does not change the result.
+    A step has room for one condition, so each key becomes its own C step. Gate only: no resolve effect."""
+    where = f"scripts ({card_id}) SK_REQUIRE"
+    if trigger not in REQUIRE_TRIGGERS:
+        raise SystemExit(f"{where}: SK_REQUIRE is a gate; it needs trigger ACTIVATE, IGNITION, TRAP_ON_ATTACK "
+                         f"or a TRAP_ON_* event (the other triggers never check the gate)")
+    unknown = set(step) - {"op"} - SKELETON_SPECS["SK_REQUIRE"]["keys"]
+    if unknown:
+        raise SystemExit(f"{where}: unknown keys {sorted(unknown)}")
+    conditions = [key for key in REQUIRE_CONDITIONS if key in step]
+    if not conditions:
+        raise SystemExit(f"{where}: needs at least one condition key {sorted(REQUIRE_CONDITIONS)}")
+    who_keys = [key for key in conditions if key in REQUIRE_WHO_KEYS]
+    if who_keys and "who" not in step:
+        raise SystemExit(f"{where}: missing keys ['who'] (needed by {who_keys})")
+    if "who" in step and not who_keys:
+        raise SystemExit(f"{where}: who is not used without one of {sorted(REQUIRE_WHO_KEYS)}")
+    if "who" in step and step["who"] not in ("SELF", "OPP"):
+        raise SystemExit(f"{where}: who must be SELF or OPP (BOTH is not a single count), got {step['who']!r}")
+
+    entries: list[tuple[str, str, str]] = []
+    for key in conditions:
+        req, fixed_who, lo, hi = REQUIRE_CONDITIONS[key]
+        who = fixed_who if fixed_who is not None else step["who"]
+        if key == "card_on_field":
+            name = step[key]
+            if not isinstance(name, str) or name not in filters.card_ids:
+                raise SystemExit(f"{where}: card_on_field {name!r} is not a card id")
+            value = str(filters.card_ids[name])
+        else:
+            value = str(_int_in(step[key], lo, hi, key, where))
+        entries.append((WHO_ENUM[who], req, value))
+    return entries
+
+
+def _tribute_args(step: dict, card_id: str, filters: FilterTable) -> tuple[str, str, str, str, str]:
+    """SK_TRIBUTE: a0 = SELF (the controller's monsters), a1 = EFFECT_STEP_PICK or 0, a2 = 1 (one monster), filter."""
+    where = f"scripts ({card_id}) SK_TRIBUTE"
+    spec = SKELETON_SPECS["SK_TRIBUTE"]
+    unknown = set(step) - {"op"} - spec["keys"]
+    if unknown:
+        raise SystemExit(f"{where}: unknown keys {sorted(unknown)}")
+    a1 = "0"
+    if "pick" in step:
+        if not isinstance(step["pick"], bool):
+            raise SystemExit(f"{where}: pick must be true or false")
+        if step["pick"]:
+            a1 = "EFFECT_STEP_PICK"
+    filter_index = "0"
+    if "filter" in step:
+        filter_index = str(filters.index_for(step["filter"], card_id))
+    return "EFFECT_WHO_SELF", a1, "1", "0", filter_index
+
+
 def _skeleton_args(step: dict, card_id: str, filters: FilterTable,
                    trigger: Optional[str] = None) -> tuple[str, str, str, str, str]:
     """(a0, a1, a2, s0, filter index) for an SK_ step; enforces the per-op key table."""
     op = step["op"]
     if op == "SK_BIND":
         return _bind_args(step, card_id, filters)
+    if op == "SK_TRIBUTE":
+        return _tribute_args(step, card_id, filters)
     if "target" in step:
         return _target_args(step, card_id, filters)
     where = f"scripts ({card_id}) {op}"
@@ -743,7 +837,12 @@ def _skeleton_args(step: dict, card_id: str, filters: FilterTable,
             raise SystemExit(f"{where}: count ALL is not valid for this op")
         a2 = _count_value(step["count"], where)
     if "amount" in step:
-        s0 = str(_int_in(step["amount"], -32768, 32767, "amount", where))
+        if step["amount"] == LP_HALF_AMOUNT:
+            if op != "SK_CHANGE_LP" or step.get("who") != "SELF":
+                raise SystemExit(f"{where}: amount HALF needs who SELF and SK_CHANGE_LP")
+            a1 = LP_HALF_C
+        else:
+            s0 = str(_int_in(step["amount"], -32768, 32767, "amount", where))
     if op == "SK_STAGE":
         mode = step["mode"]
         if mode not in STAGE_MODE:
@@ -780,6 +879,8 @@ def _skeleton_args(step: dict, card_id: str, filters: FilterTable,
         if not isinstance(step["pick"], bool):
             raise SystemExit(f"{where}: pick must be true or false")
         if step["pick"]:
+            if op == "SK_DISCARD" and step.get("who") != "SELF":
+                raise SystemExit(f"{where}: pick needs who SELF (the controller's hand)")
             a1 = _pick_a1(op, step, a1, where)
 
     filter_index = "0"
@@ -830,6 +931,10 @@ def emit_steps(card_id: str, symbol: str, steps: list[dict], filters: FilterTabl
         if op == "SK_NEGATE_ATTACK" and trigger != "TRAP_ON_ATTACK":
             raise SystemExit(f"scripts ({card_id}): SK_NEGATE_ATTACK is only valid in a TRAP_ON_ATTACK entry")
         _check_target_for_trigger(step, trigger, f"scripts ({card_id}) {op}")
+        if op == "SK_REQUIRE":
+            for a0, a1, s0 in _require_entries(step, card_id, filters, trigger):
+                lines.append(f"  {{ {OP_ENUM[op]}, {a0}, {a1}, 0, {s0}, 0 }},")
+            continue
         if op in SKELETON_SPECS:
             a0, a1, a2, s0, filt = _skeleton_args(step, card_id, filters, trigger)
         else:
@@ -1629,6 +1734,11 @@ SKELETON_SAMPLE_SCRIPT = {
          "filter": {"card_kind": "MONSTER", "level_min": 1, "level_max": 1}},
         {"op": "SK_ADD_COUNTER", "count": 1, "max": 1, "stages": 1},
         {"op": "SK_REMOVE_COUNTER", "count": 2, "stages": 1},
+        {"op": "SK_DISCARD", "who": "SELF", "count": 1, "pick": True},
+        {"op": "SK_CHANGE_LP", "who": "SELF", "amount": "HALF"},
+        {"op": "SK_TRIBUTE", "filter": {"card_kind": "MONSTER", "face_up_only": True}, "pick": True},
+        {"op": "SK_TRIBUTE"},
+        {"op": "SK_SEND_SELF_TO_GY"},
         {"op": "SK_DESTROY_SELF"},
     ],
 }
@@ -1681,6 +1791,14 @@ SKELETON_TRIGGER_SAMPLES = [
                 "filter": {"card_kind": "MONSTER", "atk_max": 1400, "face_up_only": True}}]},
     {"cardId": "CURSE_OF_DARKNESS", "kind": "TRAP", "trigger": "TRAP_ON_ANY_SPELL", "stays_on_field": True,
      "steps": [{"op": "SK_CHANGE_LP", "who": "EVENT_CONTROLLER", "amount": -1000}]},
+    {"cardId": "MYSTICAL_SPACE_TYPHOON", "kind": "SPELL", "trigger": "ACTIVATE",
+     "steps": [{"op": "SK_REQUIRE", "who": "SELF", "hand_min": 1, "gy_min": 1, "card_on_field": "DARK_MAGICIAN",
+                "lp_min": 1000, "opp_lp_min": 500, "hand_max": 6},
+               {"op": "SK_DISCARD", "who": "SELF", "count": 1, "pick": True},
+               {"op": "SK_CHANGE_LP", "who": "SELF", "amount": "HALF"}]},
+    {"cardId": "ARMED_DRAGON_LV5", "trigger": "IGNITION",
+     "steps": [{"op": "SK_TRIBUTE", "filter": {"card_kind": "MONSTER"}, "pick": True},
+               {"op": "SK_SEND_SELF_TO_GY"}]},
 ]
 
 # Trap window (TRAP_ON_ATTACK): a continuous attack-window trap that stages the attacker, rendered on its own.
@@ -1894,6 +2012,67 @@ INCLUDE_FACE_DOWN_REJECTS = [
 ]
 
 
+# Cost ops (SK_DISCARD pick, SK_CHANGE_LP HALF, SK_TRIBUTE, SK_SEND_SELF_TO_GY) and SK_REQUIRE: rejected shapes.
+_SPELL_ACTIVATE = {"cardId": "MONSTER_REBORN", "kind": "SPELL", "trigger": "ACTIVATE"}
+COST_REJECTS = [
+    ({**_SPELL_ACTIVATE, "steps": [{"op": "SK_DISCARD", "who": "OPP", "count": 1, "pick": True}]},
+     "pick needs who SELF"),
+    ({**_SPELL_ACTIVATE, "steps": [{"op": "SK_DISCARD", "who": "SELF", "count": 2, "pick": True}]},
+     "pick needs count 1"),
+    ({**_SPELL_ACTIVATE, "steps": [{"op": "SK_DISCARD", "who": "SELF", "count": "ALL"}]},
+     "count ALL is not valid for this op"),
+    ({**_SPELL_ACTIVATE, "steps": [{"op": "SK_DISCARD", "who": "SELF", "count": 1, "pick": "yes"}]},
+     "pick must be true or false"),
+    ({**_SPELL_ACTIVATE, "steps": [{"op": "SK_CHANGE_LP", "who": "OPP", "amount": "HALF"}]},
+     "amount HALF needs who SELF"),
+    ({**_SPELL_ACTIVATE, "steps": [{"op": "SK_CHANGE_LP", "amount": "HALF"}]},
+     "missing keys ['who']"),
+    ({**_SPELL_ACTIVATE, "steps": [{"op": "SK_CHANGE_LP", "who": "SELF", "amount": "ALL"}]},
+     "amount must be an integer"),
+    ({**_SPELL_ACTIVATE, "steps": [{"op": "SK_DRAW", "who": "SELF", "count": 1, "amount": "HALF"}]},
+     "unknown keys ['amount']"),
+    ({**_SPELL_ACTIVATE, "steps": [{"op": "SK_TRIBUTE", "who": "SELF"}]}, "unknown keys ['who']"),
+    ({**_SPELL_ACTIVATE, "steps": [{"op": "SK_TRIBUTE", "count": 1}]}, "unknown keys ['count']"),
+    ({**_SPELL_ACTIVATE, "steps": [{"op": "SK_TRIBUTE", "pick": 1}]}, "pick must be true or false"),
+    ({**_SPELL_ACTIVATE, "steps": [{"op": "SK_TRIBUTE", "filter": {"card_kind": "NOPE"}}]},
+     "card_kind"),
+    ({**_SPELL_ACTIVATE, "steps": [{"op": "SK_SEND_SELF_TO_GY", "pick": True}]},
+     "pick is not used by this op"),
+    ({**_SPELL_ACTIVATE, "steps": [{"op": "SK_SEND_SELF_TO_GY", "count": 1}]}, "unknown keys ['count']"),
+    ({"cardId": "MONSTER_REBORN", "kind": "SPELL", "steps": [{"op": "SK_REQUIRE", "lp_min": 1000}]},
+     "SK_REQUIRE is a gate; it needs trigger ACTIVATE, IGNITION"),
+    ({"cardId": "SUMMONED_SKULL", "trigger": "ON_SUMMON",
+      "steps": [{"op": "SK_REQUIRE", "lp_min": 1000}]},
+     "SK_REQUIRE is a gate; it needs trigger ACTIVATE, IGNITION"),
+    ({**_SPELL_ACTIVATE, "steps": [{"op": "SK_REQUIRE"}]}, "needs at least one condition key"),
+    ({**_SPELL_ACTIVATE, "steps": [{"op": "SK_REQUIRE", "who": "SELF", "lp_min": 1000}]},
+     "who is not used without one of"),
+    ({**_SPELL_ACTIVATE, "steps": [{"op": "SK_REQUIRE", "hand_min": 1}]}, "missing keys ['who']"),
+    ({**_SPELL_ACTIVATE, "steps": [{"op": "SK_REQUIRE", "who": "BOTH", "hand_min": 1}]},
+     "who must be SELF or OPP"),
+    ({**_SPELL_ACTIVATE, "steps": [{"op": "SK_REQUIRE", "who": "SELF", "card_on_field": "NOT_A_CARD"}]},
+     "card_on_field 'NOT_A_CARD' is not a card id"),
+    ({**_SPELL_ACTIVATE, "steps": [{"op": "SK_REQUIRE", "lp_min": 40000}]},
+     "lp_min must be an integer in 0..32767"),
+    ({**_SPELL_ACTIVATE, "steps": [{"op": "SK_REQUIRE", "hand_max": 256, "who": "OPP"}]},
+     "hand_max must be an integer in 0..255"),
+    ({**_SPELL_ACTIVATE, "steps": [{"op": "SK_REQUIRE", "lp_min": 1000, "foo": 1}]}, "unknown keys ['foo']"),
+]
+
+
+def check_cost_rejections() -> None:
+    """Every rejected cost / SK_REQUIRE shape must raise with its fragment; the valid shapes are in the samples."""
+    for entry, fragment in COST_REJECTS:
+        try:
+            render_scripts_table([dict(entry)], "in-memory cost rejection")
+        except SystemExit as exc:
+            if fragment not in str(exc):
+                raise SystemExit(f"cost rejection {entry['steps']}: message {exc} lacks {fragment!r}")
+            continue
+        raise SystemExit(f"cost rejection {entry['steps']} was accepted; it must be rejected")
+    print(f"cost rejections ok ({len(COST_REJECTS)} cases)")
+
+
 def check_include_face_down_rejections() -> None:
     """include_face_down is valid only on SK_STAGE PERM / TEMP without pick; other shapes raise."""
     for step, fragment in INCLUDE_FACE_DOWN_REJECTS:
@@ -2007,10 +2186,11 @@ def check_monster_event_rows() -> None:
             raise SystemExit(f"{trig}: want one row with {code}, got {[r.code for r in got]}")
         if ("EFFECT_FLAG_PER_COPY" in got[0].flags) != per_copy:
             raise SystemExit(f"{trig}: PER_COPY flag should be {per_copy}; flags are {got[0].flags}")
-    event_text = render_scripts_table([SKELETON_TRIGGER_SAMPLES[-2]], "in-memory EVENT sample")
+    by_card = {s["cardId"]: s for s in SKELETON_TRIGGER_SAMPLES}
+    event_text = render_scripts_table([by_card["KING_TIGER_WANGHU"]], "in-memory EVENT sample")
     if "EFFECT_STEP_EVENT" not in event_text:
         raise SystemExit("target EVENT did not render")
-    who_text = render_scripts_table([SKELETON_TRIGGER_SAMPLES[-1]], "in-memory EVENT_CONTROLLER sample")
+    who_text = render_scripts_table([by_card["CURSE_OF_DARKNESS"]], "in-memory EVENT_CONTROLLER sample")
     if "EFFECT_WHO_EVENT_CONTROLLER" not in who_text:
         raise SystemExit("who EVENT_CONTROLLER did not render")
     types_text = render_scripts_table([{"cardId": "KURIBOH", "trigger": "ON_ANY_SPELL", "steps": [
@@ -2044,8 +2224,8 @@ def check_skeleton_sample() -> int:
     print(f"skeleton sample ok ({len(SKELETON_SAMPLE_SCRIPT['steps'])} steps)")
 
     triggers = [s["trigger"] for s in SKELETON_TRIGGER_SAMPLES]
-    if sorted(triggers) != sorted(TRIGGER_SPECS):
-        raise SystemExit(f"trigger samples cover {sorted(triggers)}, not every trigger")
+    if set(triggers) != set(TRIGGER_SPECS):
+        raise SystemExit(f"trigger samples cover {sorted(set(triggers))}, not every trigger")
     rows, _ = build_registry_rows({"scripts": SKELETON_TRIGGER_SAMPLES, "effects": []})
     for index, sample in enumerate(SKELETON_TRIGGER_SAMPLES):
         spec = TRIGGER_SPECS[sample["trigger"]]
@@ -2059,6 +2239,7 @@ def check_skeleton_sample() -> int:
 
     check_delayed_destroy_rejections()
     check_include_face_down_rejections()
+    check_cost_rejections()
     check_counter_rejections()
     check_bind_rejections()
     check_trap_window_rejections()

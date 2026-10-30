@@ -54,6 +54,23 @@ enum EffectZone {
 /* Most candidates one pick can offer: both duelists, 5 monster + 5 backrow zones each. */
 #define EFFECT_SKEL_PICK_MAX (MAX_ZONES_IN_ROW * 4)
 
+/* a1 of SK_CHANGE_LP ("amount": "HALF", who SELF only, a cost): the duelist loses half the LP it has, rounded
+ * down. s0 is unused with this a1. */
+#define EFFECT_LP_HALF 1
+
+/* a1 of SK_REQUIRE (gate only; the generator emits one step per condition, see _require_entries). a0 is the
+ * duelist (SELF / OPP), s0 the value. LP_MIN / LP_MAX: that duelist's LP. HAND_MIN / HAND_MAX: cards in its hand.
+ * GY_MIN: cards in its graveyard. CARD_ON_FIELD: a face-up copy of card id s0 in its monster or backrow.
+ * The gate fails when any condition of the entry fails. */
+enum EffectRequireKind {
+  EFFECT_REQ_LP_MIN = 0,
+  EFFECT_REQ_LP_MAX,
+  EFFECT_REQ_HAND_MIN,
+  EFFECT_REQ_HAND_MAX,
+  EFFECT_REQ_GY_MIN,
+  EFFECT_REQ_CARD_ON_FIELD
+};
+
 enum EffectFilterKind {
   EFFECT_FILTER_KIND_ANY = 0,
   EFFECT_FILTER_KIND_MONSTER,
@@ -201,5 +218,9 @@ u8 EffectCond_SkelTrapAnySpell(struct EffectCtx *ctx);
  * when the player cancels. Blocks until the pick is finished. */
 struct DuelCard *EffectSkeleton_PlayerPickZone(struct DuelCard **candidates, u8 count,
                                                struct DuelCard *origin);
+/* The same for the human's hand row (PLAYER_HAND, fixed row 4): the cursor starts on the first candidate and
+ * returns the chosen hand zone, or NULL when cancelled. Candidates are DUEL_PLAYER hand zones
+ * (ExpandedHand_GetPlayerHandZone). Blocks until the pick is finished. */
+struct DuelCard *EffectSkeleton_PlayerPickHandCard(struct DuelCard **candidates, u8 count);
 
 #endif /* GUARD_EFFECT_SKELETON_H */

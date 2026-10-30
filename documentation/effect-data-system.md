@@ -373,9 +373,12 @@ Limitations, as the code stands:
 | Op | JSON keys | Behaviour | Target order |
 |----|-----------|-----------|--------------|
 | `SK_DRAW` | `who`, `count` | Draw `count` for each duelist of `who`. `count` cannot be `ALL` | Per duelist |
-| `SK_CHANGE_LP` | `who` (`SELF`, `OPP`, `BOTH`, or `EVENT_CONTROLLER` in ON_ANY_SPELL / TRAP_ON_ANY_SPELL), `amount` | Change LP by `amount` (non-zero, −32768..32767). `EVENT_CONTROLLER` is the event's duelist ([Event payload](#event-payload-for-steps)) | Per duelist |
+| `SK_CHANGE_LP` | `who` (`SELF`, `OPP`, `BOTH`, or `EVENT_CONTROLLER` in ON_ANY_SPELL / TRAP_ON_ANY_SPELL), `amount` | Change LP by `amount` (non-zero, −32768..32767). `EVENT_CONTROLLER` is the event's duelist ([Event payload](#event-payload-for-steps)). `"amount": "HALF"` (who `SELF` only, a cost): lose half the current LP, rounded down (`EFFECT_LP_HALF`) | Per duelist |
 | `SK_MILL` | `who`, `count` | Mill `count` from the top of the deck. `count` cannot be `ALL` | Per duelist |
-| `SK_DISCARD` | `who`, `count` | Discard `count` at random from hand. `count` cannot be `ALL` | Per duelist |
+| `SK_DISCARD` | `who`, `count`, `pick` | Discard `count` at random from hand. `count` cannot be `ALL`. `"pick": true` (who `SELF`, count 1): the human chooses the card from the hand row (a cost; a cancel on an IGNITION aborts). Otherwise the automatic choice in [Pick rules](#pick-rules) | Per duelist (pick: the controller) |
+| `SK_TRIBUTE` | `filter`, `pick` | Send one monster the controller controls to its GY (a cost; not a destroy). Gods are skipped. `pick`: the cursor, else the lowest final ATK match (ties: lowest column) | n/a (one monster) |
+| `SK_SEND_SELF_TO_GY` | none | Send the owning card (`run->source`) from the field to its controller's GY, with no ON_DESTROY (the send helper of `ClearZoneAndSendMonToGraveyard`). Gate: the owning card is on the field | n/a |
+| `SK_REQUIRE` | `who` (`SELF` / `OPP`; needed by the keys marked †), `lp_min`, `lp_max`, `opp_lp_min`, `hand_min`†, `hand_max`†, `gy_min`†, `card_on_field`† (a card constant) | Gate only, nothing at resolve. `lp_min` / `lp_max` read the controller's LP, `opp_lp_min` the opponent's. The other keys count that duelist's hand, graveyard, or face-up copies on its field. Each key is one C step; the gate AND-s them. Only in ACTIVATE, IGNITION, TRAP_ON_ATTACK and TRAP_ON_* entries | n/a |
 | `SK_DESTROY` | `who`, `zone` (`MONSTERS`, `SPELL_TRAP`, `FIELD`), `count`, `filter`, `pick` | Destroy up to `count` matching zones per duelist. Gods are skipped | Monsters by final ATK, highest first (lower column on ties). Then spell/trap by lowest column. `FIELD` lists monsters, then spell/trap |
 | `SK_RETURN_TO_HAND` | `who`, `count`, `filter`, `pick` | Return up to `count` matching monsters to hand. Gods are skipped | Same as monster order above |
 | `SK_BANISH` | `who`, `zone` (`MONSTERS`, `SPELL_TRAP`, `FIELD`, `GRAVEYARD`), `count`, `filter`, `pick` | Banish up to `count` matching cards. Gods are skipped. `GRAVEYARD` is blocked by Necrovalley (stops the script) | Field: as `SK_DESTROY`. GY: newest entry first |
@@ -482,7 +485,12 @@ Filters AND their keys together. Omitted keys do not restrict.
 
 ### Pick rules
 
-`"pick": true` is accepted only on `SK_DESTROY`, `SK_RETURN_TO_HAND`, `SK_BANISH` (zone `MONSTERS`, `SPELL_TRAP` or `FIELD`), `SK_STAGE` (`PERM` or `TEMP`) and `SK_BIND`. The generator requires `count: 1` on the first three and `SK_STAGE`; `SK_BIND` has no `count`.
+`"pick": true` is accepted only on `SK_DESTROY`, `SK_RETURN_TO_HAND`, `SK_BANISH` (zone `MONSTERS`, `SPELL_TRAP` or `FIELD`), `SK_STAGE` (`PERM` or `TEMP`), `SK_BIND`, `SK_DISCARD` (who `SELF`) and `SK_TRIBUTE`. The generator requires `count: 1` on the first three, `SK_STAGE` and `SK_DISCARD`; `SK_BIND` has no `count`, and `SK_TRIBUTE` takes one monster and has no `count` key.
+
+- **Hand row (`SK_DISCARD`):** the human's hand is fixed row `PLAYER_HAND` (4). The cursor starts on the first hand card, and the candidates are the controller's hand cards, read through `ExpandedHand_GetPlayerHandZone`. `EffectSkeleton_PlayerPickHandCard` (`effect_skeleton_pick.c`) puts the cursor on that row itself, because `Duel_EnterPickZoneTargeting` scans only the four field rows. A cancel (B) returns `DUEL_ACTION_CANCELLED`.
+- **Automatic discard (`SK_DISCARD`):** the first non-monster in hand by column. With only monsters, the monster of lowest base ATK (card data), the lowest column on a tie. The same automatic choice runs where the cursor does not open.
+- **Automatic tribute (`SK_TRIBUTE`):** the controller's monster of lowest final ATK that matches the filter (ties: lowest column). Gods are skipped.
+- **Costs and the cursor:** a cost pick follows the same cursor rule as the other picks. `ShouldAskPlayer` requires the human's own turn, so a Trap whose entry runs on the opponent's turn (`TRAP_ON_OPP_TURN_START`) takes the automatic choice for its costs too.
 
 - **When the cursor opens:** the controller is the human player, it is the player's turn (`WhoseTurn() == DUEL_PLAYER`) and the AI simulation is not running (`gHideEffectText` is off). All three must hold.
 - **Who gets the automatic choice:** the AI, the opponent's turn (including the player's own trap or trigger responses on the AI's turn), and the AI simulation. The automatic version takes **one** target, whatever `count` says (the generator requires `count: 1` on a pick step anyway). `AutoPickZone` (`effect_skeleton_ops.c`) looks at the two sides in turn and returns the first match:
@@ -500,7 +508,7 @@ Pick state is kept in EWRAM through the RAM map. A nested pick saves and restore
 
 ### Activate gate
 
-ACTIVATE and IGNITION use `EffectCond_SkeletonGate`. It runs `canActivate` first. Then it checks every step before `END`. Any targeting step with no target refuses the whole activation. The check counts targets only and never opens the cursor. The steps it counts are `SK_DESTROY`, `SK_RETURN_TO_HAND`, `SK_BANISH` (with its zone), `SK_SEARCH`, `SK_ADD_FROM_GY`, `SK_SPECIAL_SUMMON`, `SK_DISCARD`, `SK_BIND` (monsters of `who`, face-down and gods included) and `SK_REMOVE_COUNTER` (the owning card needs `count` counters). Every other step always passes, including `SK_STAGE`, `SK_ADD_COUNTER` and `SK_DESTROY_AT_END_PHASE`.
+ACTIVATE and IGNITION use `EffectCond_SkeletonGate`. It runs `canActivate` first. Then it checks every step before `END`. Any targeting step with no target refuses the whole activation. The check counts targets only and never opens the cursor. The steps it counts are `SK_DESTROY`, `SK_RETURN_TO_HAND`, `SK_BANISH` (with its zone), `SK_SEARCH`, `SK_ADD_FROM_GY`, `SK_SPECIAL_SUMMON`, `SK_DISCARD` (a `pick` one needs the hand to hold `count` cards), `SK_TRIBUTE` (a monster of the controller), `SK_SEND_SELF_TO_GY` (the owning card on the field), `SK_REQUIRE` (each condition), `SK_BIND` (monsters of `who`, face-down and gods included) and `SK_REMOVE_COUNTER` (the owning card needs `count` counters). Every other step always passes, including `SK_STAGE`, `SK_ADD_COUNTER`, `SK_CHANGE_LP` and `SK_DESTROY_AT_END_PHASE`. So a cost step is placed first in its entry, and an activation whose cost cannot be paid is refused before anything runs.
 
 Player spells are checked in `code_8043EF4_hooks.c` (`Effect_HasCardKind` / `Effect_QueryShouldActivate`, around line 1413). A refused spell plays `SFX_FORBIDDEN` and the activation is cancelled. Player monsters are checked in `CanActivateMonsterEffect` (`monster_effect_hooks.c`, around line 1039).
 
@@ -559,11 +567,12 @@ At runtime, the player's own turn with the cursor open lets the player choose on
 - [x] Skeleton triggers (ACTIVATE, IGNITION, PERMANENT, ON_SUMMON, ON_DESTROYED, ON_BATTLE_DESTROYED, ON_STANDBY, ON_END_PHASE, ON_OPP_ACTIVATE, TRAP_ON_ATTACK and the TRAP_ON_* trap events) and registry-driven menu gates
 - [x] Human cursor pick for field ops (`"pick": true`)
 - [x] Six pilot conversions: Blue-Eyes Alternative White Dragon, Doom Virus Dragon, Vision HERO Increase, Reptilianne Gardna, Stardust Dragon, Gravekeeper's Chief
+- [x] Costs and conditions (S3): discard as a cost (`SK_DISCARD` pick), tribute (`SK_TRIBUTE`), send the owning card to the GY (`SK_SEND_SELF_TO_GY`), pay half LP (`SK_CHANGE_LP` HALF), and the gate-only `SK_REQUIRE`. Pilots: Raigeki Break, Solemn Judgment (Armed Dragon LV5 stays in C)
 - [ ] Migrate remaining LynJump/custom effects onto `struct Effect` rows (escape hatch = custom op)
 - [ ] Next ≥10: coin/draw/discard composites (Cup of Ace, Graceful Charity, Card Destruction) or OPT/battle surfaces
 - [ ] Full TCG-style chain / Speed (still non-goal for early phases; activate latch is lightweight only)
 - [ ] Extra Deck model (Xyz / Link / Synchro) — deferred engine surface
-- [ ] Costs other than LP (tribute, discard or banish as a cost)
+- [ ] Costs other than LP, discard, tribute and send-self (banish as a cost)
 - [ ] Deck and GY pick menus (`SK_SEARCH`, `SK_ADD_FROM_GY`, `SK_SPECIAL_SUMMON` take the first match today)
 - [x] RULE flags: passive monster flags (see [RULE flags](#rule-flags))
 - [x] Two skeleton entries per card (see [Two effects on one card](#two-effects-on-one-card))
@@ -576,7 +585,7 @@ At runtime, the player's own turn with the cursor open lets the player choose on
 - [ ] `ON_SPELL_ACTIVATED` trigger for counter cards like Royal Magical Library (place a counter each time a Spell Card is activated). `ON_OPP_ACTIVATE` fires only for the side that did not activate, so it cannot serve both sides
 - [ ] Skill Drain for skeleton ops: Skill Drain is consulted only by the monster Effect command (`ActivateMonsterEffect__Replacement`, `monster_effect_hooks.c`), so skeleton triggers and steps are not negated by it
 - [ ] Cancel for spells: a cancelled pick on an ACTIVATE (spell or trap) entry must abort the entry like an IGNITION does (see Limitations)
-- [ ] Conditions beyond target counts (an "if you control X" gate step)
+- [x] Conditions beyond target counts (`SK_REQUIRE`: LP, hand and graveyard counts, a face-up card on the field)
 - [ ] Delayed and until-end-of-turn effects (only the End Phase destroy exists)
 - [ ] Extra Deck summon action
 - [ ] Trap-window templates (a trap ACTIVATE entry opens its own window)
@@ -600,7 +609,7 @@ At runtime, the player's own turn with the cursor open lets the player choose on
 
 **Skeleton effects** (see [Skeleton effects](#skeleton-effects)):
 
-- **Cancelled picks on ACTIVATE entries still count as an activation.** Only an IGNITION aborts on a cancelled pick ([Pick rules](#pick-rules)). For a spell or trap ACTIVATE entry, `EffectScript_RunAsCancellable` turns the cancelled step into `NO_TARGET`. The later steps run, `SK_DESTROY_SELF` still destroys the spell, and `EffectRunPipeline` marks OPT, because `EffectOp_RunScript` returns `DUEL_ACTION_OK` unless the duel ended. Only `BLOCKED` stops the loop, and that is still reported as OK. Not fixed for ACTIVATE (`effect_scripts.c` ~317–345, `effect.c` ~201–221 and ~236–258).
+- **Cancelled picks on ACTIVATE entries still count as an activation.** Only an IGNITION aborts on a cancelled pick ([Pick rules](#pick-rules)). For a spell or trap ACTIVATE entry, `EffectScript_RunAsCancellable` turns the cancelled step into `NO_TARGET`. The later steps run, `SK_DESTROY_SELF` still destroys the spell, and `EffectRunPipeline` marks OPT, because `EffectOp_RunScript` returns `DUEL_ACTION_OK` unless the duel ended. Only `BLOCKED` stops the loop, and that is still reported as OK. Not fixed for ACTIVATE (`effect_scripts.c` ~317–345, `effect.c` ~201–221 and ~236–258). This includes a cost pick (`SK_DISCARD` or `SK_TRIBUTE` with the cursor): the later steps still run. An abort is not made, because a backrow Trap is turned face-up before its steps (`EffectOp_RunScript`), so an abort would leave it face-up and not sent to the GY.
 - **`SEARCH`, `ADD_FROM_GY` and `SPECIAL_SUMMON` pick the first match automatically.** Deck matches come from the top, GY matches newest first, hand matches from the lowest column. There is no deck or GY menu (`effect_skeleton_ops.c` `FindDeckIndex`, `FindGraveyardIndex`).
 - **The activate gate reads the board before any step runs.** A later step's target can be used up by an earlier step, and the gate does not model that. Trigger guards never check targets (`effect_skeleton_triggers.c`).
 - **`ON_OPP_ACTIVATE` only sees activations that pass through `ActivateSpellEffect`.** That is spells, plus the two traps that call it (Dust Tornado, Ring of Destruction). `EffectEvent_EmitCardActivate` is called only at `spell_effect_hooks.c:233`. Ordinary trap activations do not emit.

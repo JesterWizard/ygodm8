@@ -900,6 +900,18 @@
      "steps": [
        {"op": "SK_DESTROY", "target": "EVENT",
         "filter": {"card_kind": "MONSTER", "atk_max": 1400, "face_up_only": true}}
+     ]},
+    {"cardId": "RAIGEKI_BREAK", "kind": "TRAP", "trigger": "TRAP_ON_OPP_TURN_START",
+     "comment": "Designer decision (S3 pilot): when this card is activated, discard 1 card, then destroy 1 card on the field (either side). Activation is moved to the start of the opponent's turn, as Rope of Life and the other turn-start Traps are. The pick flags are read on the controller's own turn only (effect_skeleton_ops.c ShouldAskPlayer), so on this trigger both picks take the automatic choice. The card popup text is the suggested text.",
+     "steps": [
+       {"op": "SK_DISCARD", "who": "SELF", "count": 1, "pick": true},
+       {"op": "SK_DESTROY", "who": "BOTH", "zone": "FIELD", "count": 1, "pick": true}
+     ]},
+    {"cardId": "SOLEMN_JUDGMENT", "kind": "TRAP", "trigger": "TRAP_ON_OPP_SPELL",
+     "comment": "Designer decision (S3 pilot): when a Spell Card is activated, pay half your LP (a cost, rounded down); negate the activation, and that card is destroyed. Only Spells are seen (a Trap or Monster activation does not reach this trap), and the Summon negation is dropped. The card popup text is the suggested text.",
+     "steps": [
+       {"op": "SK_CHANGE_LP", "who": "SELF", "amount": "HALF"},
+       {"op": "SK_NEGATE"}
      ]}
   ],
   "effects": [
