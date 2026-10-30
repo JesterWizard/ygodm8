@@ -591,6 +591,55 @@
         { "op": "DESTROY_ACTIVE_MONSTERS_BURN_PER_THROUGH_TRAPS", "s0": 300 },
         { "op": "END" }
       ]
+    },
+    {
+      "cardId": "BLUE_EYES_ALTERNATIVE_WHITE_DRAGON",
+      "trigger": "IGNITION",
+      "steps": [
+        { "op": "SK_DESTROY", "who": "OPP", "zone": "MONSTERS", "count": 1, "pick": true,
+          "filter": { "face_up_only": true } }
+      ]
+    },
+    {
+      "cardId": "DOOM_VIRUS_DRAGON",
+      "trigger": "ON_SUMMON",
+      "steps": [
+        { "op": "SK_DESTROY", "who": "OPP", "zone": "MONSTERS", "count": "ALL",
+          "filter": { "card_kind": "MONSTER", "atk_min": 1500 } }
+      ]
+    },
+    {
+      "cardId": "VISION_HERO_INCREASE",
+      "trigger": "IGNITION",
+      "steps": [
+        { "op": "SK_SPECIAL_SUMMON", "from": "DECK", "count": 1,
+          "filter": { "card_kind": "MONSTER", "name_contains": "Vision HERO", "level_max": 4 } }
+      ]
+    },
+    {
+      "cardId": "REPTILIANNE_GARDNA",
+      "trigger": "ON_DESTROYED",
+      "steps": [
+        { "op": "SK_SEARCH", "count": 1,
+          "filter": { "card_kind": "MONSTER", "name_contains": "Reptilianne" } }
+      ]
+    },
+    {
+      "cardId": "STARDUST_DRAGON",
+      "trigger": "ON_OPP_ACTIVATE",
+      "steps": [
+        { "op": "SK_NEGATE" },
+        { "op": "SK_DESTROY", "who": "SELF", "zone": "MONSTERS", "count": 1,
+          "filter": { "card_id": "STARDUST_DRAGON", "face_up_only": true } }
+      ]
+    },
+    {
+      "cardId": "GRAVEKEEPERS_CHIEF",
+      "trigger": "ON_SUMMON",
+      "steps": [
+        { "op": "SK_SPECIAL_SUMMON", "from": "GRAVEYARD", "count": 1,
+          "filter": { "card_kind": "MONSTER", "name_contains": "Gravekeeper" } }
+      ]
     }
   ],
   "effects": [

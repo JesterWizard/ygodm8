@@ -367,7 +367,10 @@ class FilterTable:
     def render(self) -> list[str]:
         lines: list[str] = []
         for index in sorted(self.names):
-            lines.append(f"static const char sEffectFilterName{index}[] = {self.names[index]};")
+            # .text like every other table: ldscript.ld discards .rodata, so a name in .rodata
+            # leaves sEffectFilters pointing at a discarded section (link error).
+            lines.append(f"static const char sEffectFilterName{index}[] "
+                         f"__attribute__((section(\".text\"))) = {self.names[index]};")
         if self.names:
             lines.append("")
         lines.append(

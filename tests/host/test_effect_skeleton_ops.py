@@ -76,7 +76,8 @@ class TestEffectSkeletonOps(unittest.TestCase):
 
     def test_legacy_step_rows_gained_only_filter_column(self):
         text = TABLE_INC.read_text(encoding="utf-8")
-        rows = re.findall(r"^  \{ EFFECT_SCRIPT_[A-Z_]+, .*\},$", text, re.M)
+        # Legacy ops only: SK_ rows carry a real filter index (filter 0 means "any card").
+        rows = re.findall(r"^  \{ EFFECT_SCRIPT_(?!SK_)[A-Z_]+, .*\},$", text, re.M)
         self.assertGreater(len(rows), 0)
         for row in rows:
             self.assertRegex(row, r", 0 \},$", msg=row)

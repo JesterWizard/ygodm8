@@ -13843,10 +13843,11 @@
       "password": [3, 8, 5, 1, 7, 7, 5, 4],
       "description": {
         "symbol": "gDescription_BlueEyesAlternativeWhiteDragon",
-        "pages": "Cannot be Normal Summoned/Set. Must first be Special Summoned (from your hand) by revealing Blue-Eyes White Dragon in your hand. You can only Special Summon Blue-Eyes Alternative White Dragon once per turn this way. This card's name becomes Blue-Eyes White Dragon while it is on the field or in the Graveyard. Once per turn: You can target 1 monster your opponent controls; destroy it. This card cannot attack the turn this effect is activated."
+        "pages": "Cannot be Normal Summoned/Set. Must first be Special Summoned (from your hand) by revealing Blue-Eyes White Dragon in your hand. You can only Special Summon Blue-Eyes Alternative White Dragon once per turn this way. This card's name becomes Blue-Eyes White Dragon while it is on the field or in the Graveyard. Once per turn: You can destroy 1 face-up monster your opponent controls. This card cannot attack the turn you use this effect."
       },
       "effect_texts": {
-        "popup_1": "This card will be special summoned by revealing Blue-Eyes White Dragon in the player's hand."
+        "popup_1": "Once per turn: You can destroy 1 face-up monster your opponent controls. This card cannot attack the turn you use this effect.",
+        "popup_2": "This card will be special summoned by revealing Blue-Eyes White Dragon in the player's hand."
       },
       "big_art": "src_custom/assets/cards/80x80/blue_eyes_alternative_white_dragon.huff",
       "big_palette": "src_custom/assets/cards/80x80/blue_eyes_alternative_white_dragon.gbapal",
@@ -22935,10 +22936,10 @@
       "password": [2, 2, 8, 0, 4, 6, 4, 4],
       "description": {
         "symbol": "gDescription_DoomVirusDragon",
-        "pages": "Must be Special Summoned with The Fang of Critias, using Crush Card Virus. If this card is Special Summoned: Look at your opponent's hand, all monsters they control, and all cards they draw until the end of their 3rd turn after this effect's activation, and destroy all those monsters with 1500 or more ATK."
+        "pages": "Must be Special Summoned with The Fang of Critias, using Crush Card Virus. When this card is Summoned: Destroy all monsters your opponent controls with 1500 or more ATK."
       },
       "effect_texts": {
-        "popup_1": "If this card is Special Summoned: Look at your opponent's hand, all monsters they control, and all cards they draw until the end of their 3rd turn after this effect's activation, and destroy all those monsters with 1500 or more ATK."
+        "popup_1": "When this card is Summoned: Destroy all monsters your opponent controls with 1500 or more ATK."
       }
     },
     {
@@ -26314,12 +26315,10 @@
       "password": [2, 2, 8, 6, 5, 4, 9, 2],
       "description": {
         "symbol": "gDescription_VisionHeroIncrease",
-        "pages": "If you take battle or effect damage while this card is in your GY: You can place this card from your GY in your Spell & Trap Zone as a face-up Continuous Trap. During the Main Phase, if this card is treated as a Continuous Trap: You can Tribute 1 HERO monster; Special Summon this card. If this card is Special Summoned from the Spell & Trap Zone: You can Special Summon 1 Level 4 or lower Vision HERO monster from your Deck. You can only use each effect of Vision HERO Increase once per turn."
+        "pages": "Once per turn: You can Special Summon 1 Level 4 or lower \"Vision HERO\" monster from your Deck."
       },
       "effect_texts": {
-        "popup_1": "If you take battle or effect damage while this card is in your GY: You can place this card from your GY in your Spell & Trap Zone as a face-up Continuous Trap.",
-        "popup_2": "During the Main Phase, if this card is treated as a Continuous Trap: You can Tribute 1 HERO monster; Special Summon this card.",
-        "popup_3": "If this card is Special Summoned from the Spell & Trap Zone: You can Special Summon 1 Level 4 or lower Vision HERO monster from your Deck. You can only use each effect of Vision HERO Increase once per turn."
+        "popup_1": "Once per turn: You can Special Summon 1 Level 4 or lower \"Vision HERO\" monster from your Deck."
       }
     },
     {
@@ -30101,10 +30100,10 @@
       "password": [4, 3, 0, 0, 2, 8, 6, 4],
       "description": {
         "symbol": "gDescription_ReptilianneGardna",
-        "pages": "When this card you control is destroyed and sent to the Graveyard, add 1 Reptilianne monster from your Deck to your hand."
+        "pages": "When this card is destroyed: Add 1 \"Reptilianne\" monster from your Deck to your hand."
       },
       "effect_texts": {
-        "popup_1": "If destroyed: add 1 Reptilianne from Deck to hand."
+        "popup_1": "When this card is destroyed: Add 1 \"Reptilianne\" monster from your Deck to your hand."
       }
     },
     {
@@ -30776,11 +30775,10 @@
       "password": [4, 4, 5, 0, 8, 0, 9, 4],
       "description": {
         "symbol": "gDescription_StardustDragon",
-        "pages": "1 Tuner + 1+ non-Tuner monsters When a card or effect is activated that would destroy a card(s) on the field (Quick Effect): You can Tribute this card; negate the activation, and if you do, destroy it. During the End Phase, if this effect was activated this turn (and was not negated): You can Special Summon this card from your GY."
+        "pages": "1 Tuner + 1+ non-Tuner monsters Once per turn, when your opponent activates a Spell or Trap Card: Negate the activation and destroy it, then destroy this card."
       },
       "effect_texts": {
-        "popup_1": "When a card or effect is activated that would destroy a card(s) on the field (Quick Effect): You can Tribute this card; negate the activation, and if you do, destroy it.",
-        "popup_2": "During the End Phase, if this effect was activated this turn (and was not negated): You can Special Summon this card from your GY."
+        "popup_1": "Once per turn, when your opponent activates a Spell or Trap Card: Negate the activation and destroy it, then destroy this card."
       }
     },
     {
@@ -40261,11 +40259,10 @@
       "password": [6, 2, 4, 7, 3, 9, 8, 3],
       "description": {
         "symbol": "gDescription_GravekeepersChief",
-        "pages": "You can only control 1 face-up Gravekeeper's Chief. Your GY is unaffected by Necrovalley. When this card is Tribute Summoned: You can target 1 Gravekeeper's monster in your GY; Special Summon that target."
+        "pages": "When this card is Summoned: Special Summon 1 \"Gravekeeper's\" monster from your Graveyard."
       },
       "effect_texts": {
-        "popup_1": "You can only control 1 face-up Gravekeeper's Chief. Your GY is unaffected by Necrovalley.",
-        "popup_2": "When this card is Tribute Summoned: You can target 1 Gravekeeper's monster in your GY; Special Summon that target."
+        "popup_1": "When this card is Summoned: Special Summon 1 \"Gravekeeper's\" monster from your Graveyard."
       }
     },
     {

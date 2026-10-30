@@ -11,8 +11,18 @@ u8 CanActivateChaosGreed(void);
 u8 CanActivateDARK_MAGIC_ATTACK(void);
 u8 CanActivateTHAT_GRASS_LOOKS_GREENER(void);
 
-static const struct EffectFilter sEffectFilters[1] __attribute__((section(".text"))) = {
+static const char sEffectFilterName3[] __attribute__((section(".text"))) = "Vision HERO";
+static const char sEffectFilterName4[] __attribute__((section(".text"))) = "Reptilianne";
+static const char sEffectFilterName6[] __attribute__((section(".text"))) = "Gravekeeper";
+
+static const struct EffectFilter sEffectFilters[7] __attribute__((section(".text"))) = {
   { EFFECT_FILTER_KIND_ANY, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, NULL }, /* 0 */
+  { EFFECT_FILTER_KIND_ANY, EFFECT_FILTER_FACE_UP_ONLY, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, NULL }, /* 1 */
+  { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 0xFF, 1500, 0xFFFF, 0, 0xFFFF, CARD_NONE, NULL }, /* 2 */
+  { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 4, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, sEffectFilterName3 }, /* 3 */
+  { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, sEffectFilterName4 }, /* 4 */
+  { EFFECT_FILTER_KIND_ANY, EFFECT_FILTER_FACE_UP_ONLY, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, STARDUST_DRAGON, NULL }, /* 5 */
+  { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, sEffectFilterName6 }, /* 6 */
 };
 
 static const struct EffectScriptStep sONE_DAY_OF_PEACESteps[] __attribute__((section(".text"))) = {
@@ -366,6 +376,43 @@ static const struct EffectScriptStep sTHAT_GRASS_LOOKS_GREENERSteps[] __attribut
 
 static const struct EffectScriptStep sTHUNDER_CRASHSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_DESTROY_ACTIVE_MONSTERS_BURN_PER_THROUGH_TRAPS, 0, 0, 0, 300, 0 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sBLUE_EYES_ALTERNATIVE_WHITE_DRAGONSteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_OPP, (EFFECT_ZONE_MONSTERS | EFFECT_STEP_PICK), 1, 0, 1 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sDOOM_VIRUS_DRAGONSteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_OPP, EFFECT_ZONE_MONSTERS, EFFECT_COUNT_ALL, 0, 2 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sVISION_HERO_INCREASESteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, 0, EFFECT_ZONE_DECK, 1, 0, 3 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sREPTILIANNE_GARDNASteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_SEARCH, 0, 0, 1, 0, 4 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sSTARDUST_DRAGONSteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_NEGATE, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_SELF, EFFECT_ZONE_MONSTERS, 1, 0, 5 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sGRAVEKEEPERS_CHIEFSteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, 0, EFFECT_ZONE_GRAVEYARD, 1, 0, 6 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
@@ -862,6 +909,60 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     ARRAY_COUNT(sTHUNDER_CRASHSteps),
     sTHUNDER_CRASHSteps,
     { EFFECT_META_BURN, 0, 0 },
+    NULL,
+    NULL,
+  },
+  {
+    BLUE_EYES_ALTERNATIVE_WHITE_DRAGON,
+    EFFECT_KIND_ACTIVATED,
+    ARRAY_COUNT(sBLUE_EYES_ALTERNATIVE_WHITE_DRAGONSteps),
+    sBLUE_EYES_ALTERNATIVE_WHITE_DRAGONSteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+  },
+  {
+    DOOM_VIRUS_DRAGON,
+    EFFECT_KIND_PERMANENT,
+    ARRAY_COUNT(sDOOM_VIRUS_DRAGONSteps),
+    sDOOM_VIRUS_DRAGONSteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+  },
+  {
+    VISION_HERO_INCREASE,
+    EFFECT_KIND_ACTIVATED,
+    ARRAY_COUNT(sVISION_HERO_INCREASESteps),
+    sVISION_HERO_INCREASESteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+  },
+  {
+    REPTILIANNE_GARDNA,
+    EFFECT_KIND_PERMANENT,
+    ARRAY_COUNT(sREPTILIANNE_GARDNASteps),
+    sREPTILIANNE_GARDNASteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+  },
+  {
+    STARDUST_DRAGON,
+    EFFECT_KIND_PERMANENT,
+    ARRAY_COUNT(sSTARDUST_DRAGONSteps),
+    sSTARDUST_DRAGONSteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+  },
+  {
+    GRAVEKEEPERS_CHIEF,
+    EFFECT_KIND_PERMANENT,
+    ARRAY_COUNT(sGRAVEKEEPERS_CHIEFSteps),
+    sGRAVEKEEPERS_CHIEFSteps,
+    { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
   },

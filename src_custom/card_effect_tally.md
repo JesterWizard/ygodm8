@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `1218` effects
+- `1235` effects
 
 ## Tally
 
@@ -505,7 +505,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Vision Hero Adoration` | `src_custom/activated_effects/vision_hero_adoration.c` |
 | `activated_effects` | `Vision Hero Faris` | `src_custom/activated_effects/vision_hero_faris.c` |
 | `activated_effects` | `Vision Hero Gravito` | `src_custom/activated_effects/vision_hero_gravito.c` |
-| `activated_effects` | `Vision Hero Increase` | `src_custom/activated_effects/vision_hero_increase.c` |
 | `spell_effects` | `Alluring Mirror Split` | `src_custom/spell_effects/alluring_mirror_split.c` |
 | `trap_effects` | `Ambush Fangs` | `src_custom/trap_effects/ambush_fangs.c` |
 | `activated_effects` | `Arcanite Magician` | `src_custom/activated_effects/arcanite_magician.c` |
@@ -657,7 +656,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Reeshaddoll Wendikuruhu` | `src_custom/activated_effects/reeshaddoll_wendikuruhu.c` |
 | `spell_effects` | `Reptilanne Rage` | `src_custom/spell_effects/reptilanne_rage.c` |
 | `activated_effects` | `Reptilianne Echidna` | `src_custom/activated_effects/reptilianne_echidna.c` |
-| `permanent_effects` | `Reptilianne Gardna` | `src_custom/permanent_effects/reptilianne_gardna.c` |
 | `battle_effects` | `Reptilianne Gorgon` | `src_custom/battle_effects/reptilianne_gorgon.c` |
 | `permanent_effects` | `Reptilianne Hydra` | `src_custom/permanent_effects/reptilianne_hydra.c` |
 | `activated_effects` | `Reptilianne Lamia` | `src_custom/activated_effects/reptilianne_lamia.c` |
@@ -687,7 +685,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `spell_effects` | `Snake Rain` | `src_custom/spell_effects/snake_rain.c` |
 | `trap_effects` | `Snake Whistle` | `src_custom/trap_effects/snake_whistle.c` |
 | `spell_effects` | `Soul Servant` | `src_custom/spell_effects/soul_servant.c` |
-| `activated_effects` | `Stardust Dragon` | `src_custom/activated_effects/stardust_dragon.c` |
 | `spell_effects` | `Supreme Kings Castle` | `src_custom/spell_effects/supreme_kings_castle.c` |
 | `spell_effects` | `That Grass Looks Greener` | `src_custom/spell_effects/that_grass_looks_greener.c` |
 | `permanent_effects` | `The Dark Magicians` | `src_custom/permanent_effects/the_dark_magicians.c` |
@@ -1105,7 +1102,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Gamecial The Sea Turtle Kaiju` | `src_custom/activated_effects/gamecial_the_sea_turtle_kaiju.c` |
 | `activated_effects` | `Gravekeepers Ambusher` | `src_custom/activated_effects/gravekeepers_ambusher.c` |
 | `activated_effects` | `Gravekeepers Cannonholder` | `src_custom/activated_effects/gravekeepers_cannonholder.c` |
-| `activated_effects` | `Gravekeepers Chief` | `src_custom/activated_effects/gravekeepers_chief.c` |
 | `activated_effects` | `Gravekeepers Commandant` | `src_custom/activated_effects/gravekeepers_commandant.c` |
 | `activated_effects` | `Gravekeepers Curse` | `src_custom/activated_effects/gravekeepers_curse.c` |
 | `activated_effects` | `Gravekeepers Descendant` | `src_custom/activated_effects/gravekeepers_descendant.c` |

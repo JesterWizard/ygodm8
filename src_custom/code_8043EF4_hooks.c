@@ -28,6 +28,8 @@
 #include "arcana_force_coin.h"
 #include "gladiator_beast_battled.h"
 #include "spell_activation_gates.h"
+#include "effect.h"
+#include "effect_system.h"
 #include "six_card_hand.h"
 #include "duel_attack_restrictions.h"
 #include "duel_activated_backrow.h"
@@ -1406,6 +1408,16 @@ void HandlePlayerBackrowAction__Replacement(void) {
 
   if (TryRejectSpellActivationGate(id))
     return;
+
+  /* Registry spells (skeleton ACTIVATE rows): refuse when the targeting steps have no target. */
+  if (Effect_HasCardKind(id, EFFECT_KIND_SPELL)
+      && Effect_QueryShouldActivate(id, EFFECT_KIND_SPELL) == EFFECT_SHOULD_NO) {
+    PlayMusic(SFX_FORBIDDEN);
+    gDuelCursor.state = 0;
+    DisplayCardInfoBar();
+    sub_8041E70(gDuelCursor.destY, gDuelCursor.currentY);
+    return;
+  }
 
   if (AntiSpellFragrance_BlocksSpellActivation(zone)) {
     PlayMusic(SFX_FORBIDDEN);

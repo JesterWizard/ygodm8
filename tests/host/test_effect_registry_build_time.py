@@ -63,7 +63,8 @@ class TestEffectRegistryBuildTime(unittest.TestCase):
     def test_registry_card_ids_are_sorted(self):
         ids = GEN.load_card_ids()
         tokens = _registry_card_tokens(self.registry_text)
-        self.assertEqual(len(tokens), len(self.manifest["scripts"]) + len(self.manifest["effects"]))
+        # One token per registry row: a trigger entry can emit several rows (e.g. ON_DESTROYED).
+        self.assertEqual(len(tokens), len(GEN.build_registry_rows(self.manifest)[0]))
         values = [ids[t] for t in tokens]  # KeyError here means an unresolved cardId
         self.assertEqual(values, sorted(values))  # non-decreasing sort by numeric cardId
 
@@ -84,13 +85,13 @@ class TestEffectRegistryBuildTime(unittest.TestCase):
 
     def test_manifest_effects_array_has_32_rows(self):
         self.assertEqual(len(self.manifest["effects"]), 32)
-        self.assertEqual(len(self.manifest["scripts"]), 55)
+        self.assertEqual(len(self.manifest["scripts"]), 61)
 
     def test_registry_count_macro_matches_rows(self):
         m = re.search(r"#define EFFECT_REGISTRY_COUNT (\d+)", self.registry_text)
         self.assertIsNotNone(m)
         self.assertEqual(int(m.group(1)), len(_registry_card_tokens(self.registry_text)))
-        self.assertEqual(int(m.group(1)), 87)
+        self.assertEqual(int(m.group(1)), 94)
 
     def test_committed_registry_matches_generator(self):
         self.assertEqual(self.committed_text, self.registry_text)

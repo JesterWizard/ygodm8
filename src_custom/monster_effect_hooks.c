@@ -271,8 +271,6 @@ unsigned char CanActivateVISION_HERO_FARIS(void);
 void ActivateVISION_HERO_FARISEffect(void);
 unsigned char CanActivateVISION_HERO_GRAVITO(void);
 void ActivateVISION_HERO_GRAVITOEffect(void);
-unsigned char CanActivateVISION_HERO_INCREASE(void);
-void ActivateVISION_HERO_INCREASEEffect(void);
 unsigned char CanActivateARCANITE_MAGICIAN(void);
 void ActivateARCANITE_MAGICIANEffect(void);
 unsigned char CanActivateARMORY_ARM(void);
@@ -425,8 +423,6 @@ unsigned char CanActivateSHADDOLL_HOUND(void);
 void ActivateSHADDOLL_HOUNDEffect(void);
 unsigned char CanActivateSHADDOLL_SQUAMATA(void);
 void ActivateSHADDOLL_SQUAMATAEffect(void);
-unsigned char CanActivateSTARDUST_DRAGON(void);
-void ActivateSTARDUST_DRAGONEffect(void);
 unsigned char CanActivateTIMEAUS_THE_UNITED_DRAGON(void);
 void ActivateTIMEAUS_THE_UNITED_DRAGONEffect(void);
 unsigned char CanActivateTOHUSHADDOLL_GRYSTA(void);
@@ -901,8 +897,6 @@ unsigned char CanActivateGRAVEKEEPERS_AMBUSHER(void);
 void ActivateGRAVEKEEPERS_AMBUSHEREffect(void);
 unsigned char CanActivateGRAVEKEEPERS_CANNONHOLDER(void);
 void ActivateGRAVEKEEPERS_CANNONHOLDEREffect(void);
-unsigned char CanActivateGRAVEKEEPERS_CHIEF(void);
-void ActivateGRAVEKEEPERS_CHIEFEffect(void);
 unsigned char CanActivateGRAVEKEEPERS_COMMANDANT(void);
 void ActivateGRAVEKEEPERS_COMMANDANTEffect(void);
 unsigned char CanActivateGRAVEKEEPERS_CURSE(void);
@@ -1196,8 +1190,6 @@ unsigned char CanActivateMonsterEffect(void) {
     canActivate = CanActivateDESTINY_HERO_DREADNOUGHT_SERVANT();
   else if (gMonEffect.id == KEEPER_OF_DRAGON_MAGIC)
     canActivate = CanActivateKEEPER_OF_DRAGON_MAGIC();
-  else if (gMonEffect.id == VISION_HERO_INCREASE)
-    canActivate = CanActivateVISION_HERO_INCREASE();
   else if (gMonEffect.id == ANCIENT_FAIRY_DRAGON)
     canActivate = CanActivateANCIENT_FAIRY_DRAGON();
   else if (gMonEffect.id == AMAZONESS_AUGUSTA)
@@ -2520,10 +2512,6 @@ FAILED:
     ActivateVISION_HERO_GRAVITOEffect();
     return;
   }
-  if (gMonEffect.id == VISION_HERO_INCREASE) {
-    ActivateVISION_HERO_INCREASEEffect();
-    return;
-  }
   if (gMonEffect.id == ARCANITE_MAGICIAN) {
     ActivateARCANITE_MAGICIANEffect();
     return;
@@ -2826,10 +2814,6 @@ FAILED:
   }
   if (gMonEffect.id == SHADDOLL_SQUAMATA) {
     ActivateSHADDOLL_SQUAMATAEffect();
-    return;
-  }
-  if (gMonEffect.id == STARDUST_DRAGON) {
-    ActivateSTARDUST_DRAGONEffect();
     return;
   }
   if (gMonEffect.id == TIMEAUS_THE_UNITED_DRAGON) {
@@ -3781,10 +3765,6 @@ FAILED:
   }
   if (gMonEffect.id == GRAVEKEEPERS_CANNONHOLDER) {
     ActivateGRAVEKEEPERS_CANNONHOLDEREffect();
-    return;
-  }
-  if (gMonEffect.id == GRAVEKEEPERS_CHIEF) {
-    ActivateGRAVEKEEPERS_CHIEFEffect();
     return;
   }
   if (gMonEffect.id == GRAVEKEEPERS_COMMANDANT) {
