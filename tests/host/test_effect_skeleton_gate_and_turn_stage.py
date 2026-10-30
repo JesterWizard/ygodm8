@@ -418,8 +418,8 @@ class TestPilotLegacyRemoved(unittest.TestCase):
 class TestScreenshotLayouts(unittest.TestCase):
     def test_two_layouts_are_the_last_two_table_entries(self):
         names = re.findall(r"MECHANICS_TUTORIAL_ENTRY\((\w+),", _read(MECH_TABLE))
-        self.assertEqual(names[-4:], ["sScreenshotLayout_MirrorWall", "sScreenshotLayout_PaladinOfWhiteDragon", "sScreenshotLayout_WhiteHornedDragon", "sScreenshotLayout_WildNaturesRelease"])  # S6a; S6b; S7a
-        self.assertEqual(len(names), 33)  # S7b: Wild Nature's Release (--layout 33) is the last entry. S7a: White-Horned Dragon (--layout 32). --layout 22 and --layout 23 (S4a); --layout 24 and 25 (S4b); --layout 26 (B4); 27 (S5a); 28 (S5b); 29 and 30 (S6a)
+        self.assertEqual(names[-4:], ["sScreenshotLayout_PaladinOfWhiteDragon", "sScreenshotLayout_WhiteHornedDragon", "sScreenshotLayout_WildNaturesRelease", "sScreenshotLayout_TornadoBird"])  # S6a; S6b; S7a
+        self.assertEqual(len(names), 34)  # S8 appends Tornado Bird (--layout 34). S7b: Wild Nature's Release (--layout 33) is the last entry. S7a: White-Horned Dragon (--layout 32). --layout 22 and --layout 23 (S4a); --layout 24 and 25 (S4b); --layout 26 (B4); 27 (S5a); 28 (S5b); 29 and 30 (S6a)
 
     def test_titles_and_declarations(self):
         scripts = _read(MECH_SCRIPTS)

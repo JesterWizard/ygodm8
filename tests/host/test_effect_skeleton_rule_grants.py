@@ -363,7 +363,7 @@ class TestCardText(unittest.TestCase):
 class TestScreenshotLayouts(unittest.TestCase):
     def test_gravity_bind_is_layout_29_and_mirror_wall_is_layout_30(self):
         names = re.findall(r"MECHANICS_TUTORIAL_ENTRY\((\w+),", _read(MECH_TABLE))
-        self.assertEqual(len(names), 33)  # S7b appends Wild Nature's Release (--layout 33); S7a appends White-Horned Dragon (--layout 32); S6b appends Paladin (--layout 31)
+        self.assertEqual(len(names), 34)  # S8 appends Tornado Bird (--layout 34). S7b appends Wild Nature's Release (--layout 33); S7a appends White-Horned Dragon (--layout 32); S6b appends Paladin (--layout 31)
         self.assertEqual(names[30], "sScreenshotLayout_PaladinOfWhiteDragon")
         self.assertEqual(names[28], "sScreenshotLayout_GravityBind")
         self.assertEqual(names[29], "sScreenshotLayout_MirrorWall")

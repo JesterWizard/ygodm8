@@ -246,12 +246,12 @@ class RingLayoutTests(unittest.TestCase):
         self.assertIn('static const u8 sShot_Title_RingOfDestruction[] APPEND_RODATA = "Ring of Destruction";',
                       _read(MECH_SCRIPTS))
         names = re.findall(r"MECHANICS_TUTORIAL_ENTRY\((\w+),", _read(MECH_TABLE))
-        self.assertEqual(len(names), 33)  # S7b: Wild Nature's Release is --layout 33. S7a: White-Horned Dragon is --layout 32; --layout 27 (Ring, S5a); --layout 28 is Limiter Removal (S5b); 29 and 30 are S6a; 31 is S6b
+        self.assertEqual(len(names), 34)  # S8 appends Tornado Bird (--layout 34). S7b: Wild Nature's Release is --layout 33. S7a: White-Horned Dragon is --layout 32; --layout 27 (Ring, S5a); --layout 28 is Limiter Removal (S5b); 29 and 30 are S6a; 31 is S6b
         self.assertEqual(names[26], "sScreenshotLayout_RingOfDestruction")
-        self.assertEqual(names[-3], "sScreenshotLayout_PaladinOfWhiteDragon")  # S7b adds Wild Nature's Release after White-Horned
-        self.assertEqual(names[-2], "sScreenshotLayout_WhiteHornedDragon")
-        self.assertEqual(names[-4], "sScreenshotLayout_MirrorWall")
-        self.assertEqual(names[-6], "sScreenshotLayout_LimiterRemoval")  # S7a adds White-Horned Dragon after Paladin
+        self.assertEqual(names[-4], "sScreenshotLayout_PaladinOfWhiteDragon")  # S7b adds Wild Nature's Release after White-Horned; S8 adds Tornado Bird last
+        self.assertEqual(names[-3], "sScreenshotLayout_WhiteHornedDragon")
+        self.assertEqual(names[-5], "sScreenshotLayout_MirrorWall")
+        self.assertEqual(names[-7], "sScreenshotLayout_LimiterRemoval")  # S7a adds White-Horned Dragon after Paladin
 
     def test_layout_board_and_life_points(self):
         text = _read(LAYOUTS_C)

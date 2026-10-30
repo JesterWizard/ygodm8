@@ -830,3 +830,33 @@ const struct TimedDuelLayout sScreenshotLayout_WildNaturesRelease APPEND_RODATA 
   2,
   CARD_NONE,
 };
+
+/* Tornado Bird is Set face-down in Defense Position in the player's monster row (board row 2, col 0). Its ON_FLIP trigger
+ * returns 2 Spell or Trap cards on the field to their owners' hands. The player's backrow (board row 3, col 0) has Morale
+ * Boost face-up (a Continuous Spell that does nothing without an Equip Spell). The opponent's backrow (board row 0, col 0)
+ * has Solar Ray Set (a Trap that does nothing with no LIGHT monster on its side). The opponent's monster row is empty, so
+ * the attack is direct. Both hands are empty. turnNumber 2. Inputs: UP UP to Tornado Bird, A, then A on Attack. Expect the
+ * flip, then the ON_FLIP pick cursors (one card each; the opponent side first for the AI, then the human picks), A, A; both
+ * backrow cards return to their owners' hands; the direct attack then continues for 1100 damage (opponent LP 6900). */
+const struct TimedDuelLayout sScreenshotLayout_TornadoBird APPEND_RODATA = {
+  {
+    { TD_SET(SOLAR_RAY), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_SET_DEF(TORNADO_BIRD), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_FACEUP(MORALE_BOOST), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+};

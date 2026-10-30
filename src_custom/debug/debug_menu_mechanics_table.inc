@@ -64,3 +64,5 @@
                            sShot_Title_WhiteHornedDragon, NULL, NULL, CARD_NONE)
   MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_WildNaturesRelease, DUELIST_TRISTAN_092,
                            sShot_Title_WildNaturesRelease, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_TornadoBird, DUELIST_TRISTAN_092,
+                           sShot_Title_TornadoBird, NULL, NULL, CARD_NONE)

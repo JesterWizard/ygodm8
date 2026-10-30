@@ -408,7 +408,7 @@ class B2LayoutTests(unittest.TestCase):
         names = re.findall(r"MECHANICS_TUTORIAL_ENTRY\((\w+),", self.table)
         self.assertEqual(names[16], "sScreenshotLayout_DesCounterblow")
         self.assertEqual(names[17], "sScreenshotLayout_DamagePolarizer")
-        self.assertEqual(len(names), 33)  # S7b appends Wild Nature's Release (--layout 33). S7a appends White-Horned Dragon (--layout 32). S6b appends Paladin of White Dragon (--layout 31). S6a appends Gravity Bind (--layout 29) and Mirror Wall (--layout 30). S5b appends Limiter Removal (--layout 28). S5a appends Ring of Destruction (--layout 27). B3a appends Dark Dust Spirit (--layout 20); B3b Royal Magical Library (--layout 21); S4a two more; S4b two more; B4 one more
+        self.assertEqual(len(names), 34)  # S8 appends Tornado Bird (--layout 34). S7b appends Wild Nature's Release (--layout 33). S7a appends White-Horned Dragon (--layout 32). S6b appends Paladin of White Dragon (--layout 31). S6a appends Gravity Bind (--layout 29) and Mirror Wall (--layout 30). S5b appends Limiter Removal (--layout 28). S5a appends Ring of Destruction (--layout 27). B3a appends Dark Dust Spirit (--layout 20); B3b Royal Magical Library (--layout 21); S4a two more; S4b two more; B4 one more
         for key in LAYOUT_SYMBOLS:
             m = re.search(rf"MECHANICS_TUTORIAL_ENTRY\(sScreenshotLayout_{key},[^)]*\)", self.table)
             self.assertIsNotNone(m, msg=key)

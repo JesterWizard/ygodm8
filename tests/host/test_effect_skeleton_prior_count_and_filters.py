@@ -200,7 +200,7 @@ class ScreenshotLayoutTests(unittest.TestCase):
         self.assertIn('static const u8 sShot_Title_WhiteHornedDragon[] APPEND_RODATA = "White-Horned Dragon";',
                       _read(MECH_SCRIPTS))
         names = re.findall(r"MECHANICS_TUTORIAL_ENTRY\((\w+),", _read(MECH_TABLE))
-        self.assertEqual(len(names), 33)  # S7b appends Wild Nature's Release (--layout 33)
+        self.assertEqual(len(names), 34)  # S8 appends Tornado Bird (--layout 34). S7b appends Wild Nature's Release (--layout 33)
         self.assertEqual(names[31], "sScreenshotLayout_WhiteHornedDragon")  # --layout 32
         self.assertEqual(names[32], "sScreenshotLayout_WildNaturesRelease")  # --layout 33
 

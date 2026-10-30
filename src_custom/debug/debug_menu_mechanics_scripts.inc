@@ -103,3 +103,4 @@ static const u8 sShot_Title_MirrorWall[] APPEND_RODATA = "Mirror Wall";
 static const u8 sShot_Title_PaladinOfWhiteDragon[] APPEND_RODATA = "Paladin of White Dragon";
 static const u8 sShot_Title_WhiteHornedDragon[] APPEND_RODATA = "White-Horned Dragon";
 static const u8 sShot_Title_WildNaturesRelease[] APPEND_RODATA = "Wild Nature's Release";
+static const u8 sShot_Title_TornadoBird[] APPEND_RODATA = "Tornado Bird";
