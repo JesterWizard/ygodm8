@@ -16,7 +16,6 @@
 #include "blast_held_by_a_tribute.h"
 #include "mirror_force.h"
 #include "a_hero_emerges.h"
-#include "triangle_ecstasy_spark.h"
 #include "ancient_gear_cannon.h"
 #include "mirage_dragon.h"
 #include "cyber_slash_harpie_lady.h"
@@ -170,8 +169,7 @@ void ActivateTrapEffect__Replacement(u16 lp)
     return;
   }
 
-  if (TriangleEcstasySpark_BlocksOppTrap()
-      || AncientGearCannon_BlocksOppTrap()
+  if (AncientGearCannon_BlocksOppTrap()
       || MirageDragon_BlocksInactiveTrapInBattlePhase()) {
     if (!gHideEffectText)
       PlayMusic(SFX_FORBIDDEN);

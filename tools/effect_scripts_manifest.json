@@ -1107,7 +1107,12 @@
          "filter": {"card_kind": "MONSTER", "attribute": "AQUA"}},
         {"op": "SK_TOKEN", "who": "SELF", "count": 1, "token": "MOON_TOKEN", "position": "ATTACK"}
       ]
-    }
+    },
+    {"cardId": "MAZERA_DEVILLE", "trigger": "ON_SUMMON", "comment": "B4: when summoned while Pandemonium is face-up on its controller's side, the opponent discards 3 random cards. The Effect-menu discard and mill are not printed and are dropped. The summon procedure stays in C.", "steps": [{"op": "SK_REQUIRE", "who": "SELF", "card_on_field": "PANDEMONIUM"}, {"op": "SK_DISCARD", "who": "OPP", "count": 3}]},
+    {"cardId": "HORUS_THE_BLACK_FLAME_DRAGON_LV6", "trigger": "ON_BATTLE_DESTROYS", "comment": "B4: after this card destroys a monster by battle, send it to the GY and Special Summon Horus LV8 from the Deck. Moved from the End Phase; the hand source and the Spell immunity are dropped.", "steps": [{"op": "SK_SEND_SELF_TO_GY"}, {"op": "SK_SPECIAL_SUMMON", "from": "DECK", "count": 1, "filter": {"card_kind": "MONSTER", "card_id": "HORUS_THE_BLACK_FLAME_DRAGON_LV8"}}]},
+    {"cardId": "SILENT_MAGICIAN_LV4", "trigger": "ON_ANY_SPELL", "show_text": false, "comment": "B4: each Spell activation (either duelist) places 1 Spell Counter, max 5. The 500 ATK per counter is not in the new text and is dropped.", "steps": [{"op": "SK_ADD_COUNTER", "count": 1, "max": 5}]},
+    {"cardId": "SILENT_MAGICIAN_LV4", "trigger": "ON_STANDBY", "comment": "B4: Standby Phase with 5 counters: remove them, send this card to the GY and Special Summon Silent Magician LV8 from the Deck. SK_REMOVE_COUNTER's gate holds the row back with fewer than 5 counters. Mandatory; the hand source is dropped.", "steps": [{"op": "SK_REMOVE_COUNTER", "count": 5}, {"op": "SK_SEND_SELF_TO_GY"}, {"op": "SK_SPECIAL_SUMMON", "from": "DECK", "count": 1, "filter": {"card_kind": "MONSTER", "card_id": "SILENT_MAGICIAN_LV8"}}]},
+    {"cardId": "TRIANGLE_ECSTASY_SPARK", "kind": "SPELL", "trigger": "ACTIVATE", "comment": "B4: all face-up Harpie Lady Sisters on both sides gain 1 stage (500) of ATK and DEF until the End Phase (mode TURN). The Trap lock is dropped.", "steps": [{"op": "SK_STAGE", "who": "BOTH", "mode": "TURN", "count": "ALL", "amount": 1, "filter": {"card_kind": "MONSTER", "name_contains": "Harpie Lady Sisters"}}]}
   ],
   "effects": [
     {"cardId": "CARD_NONE", "kind": "SPELL", "type": "CONTINUOUS", "code": "ON_DAMAGE_CALC",

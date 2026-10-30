@@ -139,8 +139,6 @@ unsigned char ShouldActivateDESTINY_HERO_DREADMASTER(void);
 void ActivateDESTINY_HERO_DREADMASTER(void);
 unsigned char ShouldActivateHORUS_THE_BLACK_FLAME_DRAGON_LV4(void);
 void ActivateHORUS_THE_BLACK_FLAME_DRAGON_LV4(void);
-unsigned char ShouldActivateHORUS_THE_BLACK_FLAME_DRAGON_LV6(void);
-void ActivateHORUS_THE_BLACK_FLAME_DRAGON_LV6(void);
 unsigned char ShouldActivateLIGHT_AND_DARKNESS_DRAGON(void);
 void ActivateLIGHT_AND_DARKNESS_DRAGON(void);
 unsigned char ShouldActivateTHUNDER_DRAGON_COLOSSUS(void);
@@ -553,11 +551,6 @@ static const PermanentEffectOverride sPermanentEffectOverrides[] __attribute__((
     .cardId = HORUS_THE_BLACK_FLAME_DRAGON_LV4,
     .shouldActivate = ShouldActivateHORUS_THE_BLACK_FLAME_DRAGON_LV4,
     .activate = ActivateHORUS_THE_BLACK_FLAME_DRAGON_LV4,
-  },
-  {
-    .cardId = HORUS_THE_BLACK_FLAME_DRAGON_LV6,
-    .shouldActivate = ShouldActivateHORUS_THE_BLACK_FLAME_DRAGON_LV6,
-    .activate = ActivateHORUS_THE_BLACK_FLAME_DRAGON_LV6,
   },
   {
     .cardId = LIGHT_AND_DARKNESS_DRAGON,

@@ -605,3 +605,33 @@ const struct TimedDuelLayout sScreenshotLayout_OjamaTrio APPEND_RODATA = {
   2,
   CARD_NONE,
 };
+
+/* Horus the Black Flame Dragon LV6 is face-up in attack position in the player's monster row (col 0). The opponent has one
+ * Baby Dragon (Normal, ATK 1200) in attack position (col 0). The player's Deck top is set by playerDeckTop: Horus LV8 on top.
+ * Input: wait 300 for the board. UP, UP to the monster row, A on Horus, A to attack, then A on the Baby Dragon.
+ * Expect the Baby Dragon destroyed by battle (the opponent takes 1100 damage: 8000 -> 6900), then Horus LV6 sent from the
+ * player's monster row to the Graveyard (ON_BATTLE_DESTROYS), and Horus LV8 Special Summoned from the Deck into col 0. The
+ * player stays at 8000 LP. The Deck top is then empty of Horus LV8. */
+const struct TimedDuelLayout sScreenshotLayout_HorusTheBlackFlameDragonLv6 APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(BABY_DRAGON), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(HORUS_THE_BLACK_FLAME_DRAGON_LV6), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+  { HORUS_THE_BLACK_FLAME_DRAGON_LV8, CARD_NONE, CARD_NONE },
+};

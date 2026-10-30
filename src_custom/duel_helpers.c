@@ -108,7 +108,6 @@
 #include "felis_lightsworn_archer.h"
 #include "weiss_lightsworn_archfiend.h"
 #include "garoth_lightsworn_warrior.h"
-#include "silent_magician_lv4.h"
 #include "silent_magician_lv8.h"
 #include "aromaseraphy_sweet_marjoram.h"
 #include "uria_lord_of_searing_flames.h"
@@ -165,7 +164,6 @@ u8 MajuGarzett_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 TheTyrantNeptune_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 AmazonessPetLiger_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 AmazonessBabyTiger_ApplyDynamicZoneStats(struct DuelCard *zone);
-u8 SilentMagicianLv4_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 AncientSacredWyvern_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 AtlanteanAttackSquad_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 BootUpSoldierDreadDynamo_ApplyDynamicZoneStats(struct DuelCard *zone);
@@ -1797,7 +1795,6 @@ static const struct DuelDynamicZoneStat sDynamicZoneStats[] __attribute__((secti
   { ELEMENTAL_HERO_AIR_NEOS, ElementalHeroAirNeos_ApplyDynamicZoneStats },
   { ELEMENTAL_HERO_BRAVE_NEOS, ElementalHeroBraveNeos_ApplyDynamicZoneStats },
   { CYBER_DRAGON_INFINITY, CyberDragonInfinity_ApplyDynamicZoneStats },
-  { SILENT_MAGICIAN_LV4, SilentMagicianLv4_ApplyDynamicZoneStats },
   { GANDORA_X_THE_DRAGON_OF_DESTRUCTION, GandoraX_ApplyDynamicZoneStats },
   { GANDORA_X_THE_DRAGON_OF_DEMOLITION, GandoraX_ApplyDynamicZoneStats },
 };
@@ -3306,7 +3303,6 @@ void Duel_EndSpellEffectResolve(void)
     sSpellEffectResolveDepth--;
 
   if (sSpellEffectResolveDepth == 0) {
-    SilentMagicianLv4_NoteSpellResolved();
     TryIncrementSpellCountersOnSpellResolve();
   }
 }

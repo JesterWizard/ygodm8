@@ -218,8 +218,6 @@ unsigned char CanActivateMARSHMALLON(void);
 void ActivateMARSHMALLONEffect(void);
 unsigned char CanActivateMASTER_PEACE_THE_TRUE_DRACOSLAYING_KING(void);
 void ActivateMASTER_PEACE_THE_TRUE_DRACOSLAYING_KINGEffect(void);
-unsigned char CanActivateMAZERA_DEVILLE(void);
-void ActivateMAZERA_DEVILLEEffect(void);
 unsigned char CanActivateMIRROR_FORCE_DRAGON(void);
 void ActivateMIRROR_FORCE_DRAGONEffect(void);
 unsigned char CanActivateMOLTEN_ZOMBIE(void);
@@ -756,8 +754,6 @@ unsigned char CanActivateROAD_SYNCHRON(void);
 void ActivateROAD_SYNCHRONEffect(void);
 unsigned char CanActivateROAD_WARRIOR(void);
 void ActivateROAD_WARRIOREffect(void);
-unsigned char CanActivateSILENT_MAGICIAN_LV4(void);
-void ActivateSILENT_MAGICIAN_LV4Effect(void);
 unsigned char CanActivateSILENT_MAGICIAN_LV8(void);
 void ActivateSILENT_MAGICIAN_LV8Effect(void);
 unsigned char CanActivateSIMORGH_BIRD_OF_ANCESTRY(void);
@@ -1997,10 +1993,6 @@ static void ActivateMonsterEffectBody(struct DuelCard *zone)
   }
   if (gMonEffect.id == MASTER_PEACE_THE_TRUE_DRACOSLAYING_KING) {
     ActivateMASTER_PEACE_THE_TRUE_DRACOSLAYING_KINGEffect();
-    return;
-  }
-  if (gMonEffect.id == MAZERA_DEVILLE) {
-    ActivateMAZERA_DEVILLEEffect();
     return;
   }
   if (gMonEffect.id == MIRROR_FORCE_DRAGON) {
@@ -3417,10 +3409,6 @@ FAILED:
   }
   if (gMonEffect.id == ROAD_WARRIOR) {
     ActivateROAD_WARRIOREffect();
-    return;
-  }
-  if (gMonEffect.id == SILENT_MAGICIAN_LV4) {
-    ActivateSILENT_MAGICIAN_LV4Effect();
     return;
   }
   if (gMonEffect.id == SILENT_MAGICIAN_LV8) {

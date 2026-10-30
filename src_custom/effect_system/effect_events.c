@@ -30,7 +30,6 @@
 #include "spell_gear.h"
 #include "supreme_kings_castle.h"
 #include "tornado_wall.h"
-#include "triangle_ecstasy_spark.h"
 #include "destined_rivals.h"
 #include "meteorain.h"
 #include "harpies_feather_storm.h"
@@ -423,7 +422,6 @@ void EffectEvent_OnTurnBoundary(void)
   SecondCoinToss_ClearOnTurnBoundary();
   SpellGear_OnTurnBoundary();
   SupremeKingsCastle_ClearOnTurnBoundary();
-  TriangleEcstasySpark_ClearOnTurnBoundary();
   ParallelWorldFusion_ClearOnTurnBoundary();
   FusionDeployment_ClearOnTurnBoundary();
   FusionDestiny_ClearDarkHeroSpecialSummonLock();

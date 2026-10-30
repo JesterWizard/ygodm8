@@ -182,9 +182,10 @@ class TestRealManifestUnchanged(unittest.TestCase):
         dupes = {i for i in ids if ids.count(i) > 1}
         # Batch B3b adds Burning Land (ON_STANDBY + ON_END_PHASE), Mask of the Accursed (bind + Standby),
         # Royal Magical Library and the two Skilled Magicians (counter + IGNITION).
+        # Batch B4 adds Silent Magician LV4 (ON_ANY_SPELL counter plus ON_STANDBY evolve).
         self.assertEqual(dupes, {"BREAKER_THE_MAGICAL_WARRIOR", "NIGHTMARE_WHEEL", "NEEDLE_WALL",
                                  "BURNING_LAND", "MASK_OF_THE_ACCURSED", "ROYAL_MAGICAL_LIBRARY",
-                                 "SKILLED_DARK_MAGICIAN", "SKILLED_WHITE_MAGICIAN"})
+                                 "SKILLED_DARK_MAGICIAN", "SKILLED_WHITE_MAGICIAN", "SILENT_MAGICIAN_LV4"})
 
 
 if __name__ == "__main__":

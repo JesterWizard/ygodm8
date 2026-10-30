@@ -28,7 +28,6 @@
 #include "garonith_lightsworn_dragon.h"
 #include "raiden_hand_of_the_lightsworn.h"
 #include "michael_the_arch_lightsworn.h"
-#include "silent_magician_lv4.h"
 #include "cannot_attack_this_turn.h"
 #include "morphtronic_magnen_bar.h"
 #include "destiny_hero_doom_lord.h"
@@ -456,7 +455,6 @@ void TryActivatingTurnEffects__Replacement(void) {
   TryApplySilentSwordsmanStandby();
   TryApplySilentSwordsmanZeroStandby();
   TryApplyAzureEyesSilverDragonStandby();
-  TryApplySilentMagicianLv4Standby();
   TryApplyDestinyHeroCaptainTenaciousStandby();
   TryApplyDestinyHeroDoomLordStandbyReturn();
   TryBottomlessShiftingSandTurnStart();

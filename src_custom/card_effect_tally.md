@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `1170` effects
+- `1167` effects
 
 ## Tally
 
@@ -365,7 +365,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Herald Of Creation` | `src_custom/activated_effects/herald_of_creation.c` |
 | `activated_effects` | `Holactie The Creator Of Light` | `src_custom/activated_effects/holactie_the_creator_of_light.c` |
 | `permanent_effects` | `Horus The Black Flame Dragon Lv4` | `src_custom/permanent_effects/horus_the_black_flame_dragon_lv4.c` |
-| `permanent_effects` | `Horus The Black Flame Dragon Lv6` | `src_custom/permanent_effects/horus_the_black_flame_dragon_lv6.c` |
 | `activated_effects` | `Legendary Knight Critias` | `src_custom/activated_effects/legendary_knight_critias.c` |
 | `activated_effects` | `Legendary Knight Hermos` | `src_custom/activated_effects/legendary_knight_hermos.c` |
 | `activated_effects` | `Legendary Knight Timaeus` | `src_custom/activated_effects/legendary_knight_timaeus.c` |
@@ -646,7 +645,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Timeaus The United Dragon` | `src_custom/activated_effects/timeaus_the_united_dragon.c` |
 | `activated_effects` | `Tohushaddoll Grysta` | `src_custom/activated_effects/tohushaddoll_grysta.c` |
 | `trap_effects` | `Trap Trick` | `src_custom/trap_effects/trap_trick.c` |
-| `spell_effects` | `Triangle Ecstasy Spark` | `src_custom/spell_effects/triangle_ecstasy_spark.c` |
 | `spell_effects` | `Ultra Polymerization` | `src_custom/spell_effects/ultra_polymerization.c` |
 | `permanent_effects` | `Vennominaga The Deity Of Poisonous Snakes` | `src_custom/permanent_effects/vennominaga_the_deity_of_poisonous_snakes.c` |
 | `permanent_effects` | `Vennominon The King Of Poisonous Snakes` | `src_custom/permanent_effects/vennominon_the_king_of_poisonous_snakes.c` |
@@ -965,7 +963,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Road Synchron` | `src_custom/activated_effects/road_synchron.c` |
 | `activated_effects` | `Road Warrior` | `src_custom/activated_effects/road_warrior.c` |
 | `trap_effects` | `Scrap Iron Scarecrow` | `src_custom/trap_effects/scrap_iron_scarecrow.c` |
-| `activated_effects` | `Silent Magician Lv4` | `src_custom/activated_effects/silent_magician_lv4.c` |
 | `activated_effects` | `Silent Magician Lv8` | `src_custom/activated_effects/silent_magician_lv8.c` |
 | `activated_effects` | `Simorgh Bird Of Ancestry` | `src_custom/activated_effects/simorgh_bird_of_ancestry.c` |
 | `spell_effects` | `Spell Chronicle` | `src_custom/spell_effects/spell_chronicle.c` |

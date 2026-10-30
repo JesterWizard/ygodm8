@@ -23634,11 +23634,10 @@
       "password": [1, 1, 2, 2, 4, 1, 0, 3],
       "description": {
         "symbol": "gDescription_HorusTheBlackFlameDragonLv6",
-        "pages": "This card is unaffected by Spell effects. During the End Phase, if this card destroyed a monster by battle this turn: You can send this face-up card to the Graveyard; Special Summon 1 Horus the Black Flame Dragon LV8 from your hand or Deck."
+        "pages": "When this card destroys a monster by battle: send it to the GY; Special Summon 1 Horus LV8 from your Deck."
       },
       "effect_texts": {
-        "popup_1": "This card is unaffected by Spell effects.",
-        "popup_2": "During the End Phase, if this card destroyed a monster by battle this turn: You can send this face-up card to the Graveyard; Special Summon 1 Horus the Black Flame Dragon LV8 from your hand or Deck."
+        "popup_1": "When this card destroys a monster by battle: send it to the GY; Special Summon 1 Horus LV8 from your Deck."
       }
     },
     {
@@ -24311,11 +24310,10 @@
       "password": [0, 6, 1, 3, 3, 8, 9, 4],
       "description": {
         "symbol": "gDescription_MazeraDeville",
-        "pages": "This card cannot be Normal Summoned or Set. This card cannot be Special Summoned except by Tributing 1 face-up Warrior of Zera on your side of the field while Pandemonium is on the field. If Pandemonium is on your side of the field when you Special Summon this card, your opponent discards 3 random cards from their hand. If Pandemonium is not on your side of the field, this effect is not applied."
+        "pages": "This card cannot be Normal Summoned or Set. This card cannot be Special Summoned except by Tributing 1 face-up Warrior of Zera on your side of the field while Pandemonium is on the field. When this card is Summoned while Pandemonium is face-up on your side: your opponent discards 3 random cards."
       },
       "effect_texts": {
-        "popup_1": "If Pandemonium is on your side of the field when you Special Summon this card, your opponent discards 3 random cards from their hand.",
-        "popup_2": "If Pandemonium is not on your side of the field, this effect is not applied."
+        "popup_1": "When this card is Summoned while Pandemonium is face-up on your side: your opponent discards 3 random cards."
       }
     },
     {
@@ -31039,10 +31037,10 @@
       "password": [1, 2, 1, 8, 1, 3, 7, 6],
       "description": {
         "symbol": "gDescription_TriangleEcstasySpark",
-        "pages": "Until the end of this turn, the ATK of all Harpie Lady Sisters currently on the field becomes 2700, your opponent cannot activate any Trap Cards, also negate all your opponent's Trap effects on the field."
+        "pages": "All face-up Harpie Lady Sisters on the field gain 500 ATK and DEF until the End Phase."
       },
       "effect_texts": {
-        "popup_1": "Sisters 2700 ATK; negate opponent Trap effects."
+        "popup_1": "All face-up Harpie Lady Sisters on the field gain 500 ATK and DEF until the End Phase."
       }
     },
     {
@@ -38287,12 +38285,10 @@
       "password": [7, 3, 6, 6, 5, 1, 4, 6],
       "description": {
         "symbol": "gDescription_SilentMagicianLv4",
-        "pages": "Each time your opponent draws a card(s), place 1 Spell Counter on this card (max. 5). This card gains 500 ATK for each Spell Counter on it. During the Standby Phase of your next turn after the 5th Spell Counter is placed on this card: You can send this face-up card with 5 Spell Counters on it to the Graveyard; Special Summon 1 Silent Magician LV8 from your hand or Deck."
+        "pages": "Each time a Spell Card is activated, place 1 Spell Counter on this card (max 5). During your Standby Phase, with 5 counters: send it to the GY; Special Summon 1 Silent Magician LV8 from your Deck."
       },
       "effect_texts": {
-        "popup_1": "Each time your opponent draws a card(s), place 1 Spell Counter on this card (max. 5).",
-        "popup_2": "This card gains 500 ATK for each Spell Counter on it.",
-        "popup_3": "During the Standby Phase of your next turn after the 5th Spell Counter is placed on this card: You can send this face-up card with 5 Spell Counters on it to the Graveyard; Special Summon 1 Silent Magician LV8 from your hand or Deck."
+        "popup_1": "Each time a Spell Card is activated, place 1 Spell Counter on this card (max 5). During your Standby Phase, with 5 counters: send it to the GY; Special Summon 1 Silent Magician LV8 from your Deck."
       }
     },
     {

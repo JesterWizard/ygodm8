@@ -253,7 +253,7 @@ class TestPerCopyTurnRows(unittest.TestCase):
         # Swordsman Standby pilots (ON_STANDBY).
         self.assertEqual(sorted(s["cardId"] for s in turn),
                          ["BURNING_LAND", "BURNING_LAND", "MASK_OF_THE_ACCURSED", "NIGHTMARE_WHEEL",
-                          "SILENT_SWORDSMAN_LV3", "SILENT_SWORDSMAN_LV5"])
+                          "SILENT_MAGICIAN_LV4", "SILENT_SWORDSMAN_LV3", "SILENT_SWORDSMAN_LV5"])
         standby = [r for r in _registry_rows(CARD) if "EFFECT_EVENT_ON_TURN_STANDBY" in r]
         self.assertEqual(len(standby), 1)
         self.assertIn("EFFECT_FLAG_PER_COPY", standby[0])
@@ -329,7 +329,7 @@ class TestLegacyWiringRemoved(unittest.TestCase):
     def test_tally_row_and_total_updated(self):
         tally = _read(TALLY_MD)
         self.assertNotIn("nightmare_wheel.c", tally)
-        self.assertIn("- `1170` effects", tally)  # B3b removed nine tally rows (1187 - 9); S4a removed four (1178 - 4); S4b removed four (1174 - 4)
+        self.assertIn("- `1167` effects", tally)  # B3b removed nine tally rows (1187 - 9); S4a removed four (1178 - 4); S4b removed four (1174 - 4)
 
     def test_pre_activation_branch_and_cursor_cases_are_gone(self):
         text = _read(CODE_8043_C)

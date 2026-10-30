@@ -881,9 +881,6 @@
     case TRADE_IN:
       EffectTRADE_IN();
       return;
-    case TRIANGLE_ECSTASY_SPARK:
-      EffectTRIANGLE_ECSTASY_SPARK();
-      return;
     case TRIBUTE_DOLL:
       EffectTRIBUTE_DOLL();
       return;

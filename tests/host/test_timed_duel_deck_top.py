@@ -117,16 +117,17 @@ class TestLayouts(unittest.TestCase):
         self.assertNotIn("playerDeckTop", _layout_initializer("TheinenTheGreatSphinx"))
         self.assertNotIn("{ KURIBOH", _layout_initializer("TheinenTheGreatSphinx"))
 
-    def test_only_the_silent_layout_sets_a_deck_top(self):
+    def test_only_the_silent_and_horus_layouts_set_a_deck_top(self):
+        # B4 adds the Horus LV6 layout (playerDeckTop = Horus LV8).
         text = _read(LAYOUTS_C)
-        self.assertEqual(len(re.findall(r"CARD_NONE,\n  \{ [A-Z_0-9, ]+ \},", text)), 1)
+        self.assertEqual(len(re.findall(r"CARD_NONE,\n  \{ [A-Z_0-9, ]+ \},", text)), 2)
 
     def test_every_layout_still_ends_with_its_reward_card(self):
         for name in re.findall(r"const struct TimedDuelLayout sScreenshotLayout_(\w+) APPEND_RODATA", _read(LAYOUTS_C)):
             self.assertIn("CARD_NONE,", _layout_initializer(name), msg=name)
 
     def test_mechanics_table_still_has_23_entries(self):
-        self.assertEqual(_read(MECH_TABLE).count("MECHANICS_TUTORIAL_ENTRY("), 25)  # S4b appends Ryu-Kishin Clown and Ojama Trio
+        self.assertEqual(_read(MECH_TABLE).count("MECHANICS_TUTORIAL_ENTRY("), 26)  # S4b appends Ryu-Kishin Clown and Ojama Trio; B4 Horus LV6
 
     def test_theinen_layout_comment_names_three_tributes_and_the_vanilla_opponent(self):
         text = _read(LAYOUTS_C)

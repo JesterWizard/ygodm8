@@ -18,7 +18,6 @@ typedef struct {
 
 static const HorusEvolveEntry sHorusEvolve[] APPEND_RODATA = {
   { HORUS_THE_BLACK_FLAME_DRAGON_LV4, HORUS_THE_BLACK_FLAME_DRAGON_LV6 },
-  { HORUS_THE_BLACK_FLAME_DRAGON_LV6, HORUS_THE_BLACK_FLAME_DRAGON_LV8 },
 };
 
 struct HorusBdActionData {
@@ -78,7 +77,6 @@ static u8 CanSpecialSummonHorus(u8 turnDuelist, u8 monsterRow, u16 cardId)
 
 static const u8 sHorusPendingBits[][2] APPEND_RODATA = {
   { 1, 2 }, /* LV4 destroyed opp: player / opponent */
-  { 4, 8 }, /* LV6 destroyed opp: player / opponent */
 };
 
 static void MarkHorusPendingIfDestroyedOpponent(u16 cardId, u8 entryIndex)
@@ -92,7 +90,6 @@ static void MarkHorusPendingIfDestroyedOpponent(u16 cardId, u8 entryIndex)
 void ApplyHorusBattleDestroyPending(void)
 {
   MarkHorusPendingIfDestroyedOpponent(HORUS_THE_BLACK_FLAME_DRAGON_LV4, 0);
-  MarkHorusPendingIfDestroyedOpponent(HORUS_THE_BLACK_FLAME_DRAGON_LV6, 1);
 }
 
 void TryApplyHorusEndPhase(void)

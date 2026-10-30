@@ -28,7 +28,6 @@
 #include "neo_space.h"
 #include "necrovalley_temple.h"
 #include "the_a_forces.h"
-#include "triangle_ecstasy_spark.h"
 #include "unstable_evolution.h"
 #include "weapon_change.h"
 #include "wetlands.h"
@@ -691,7 +690,6 @@ void ApplyFieldZoneStatsToCardInfo(struct DuelCard *zone)
   ApplyMoltingEscapeAtkBonusToCardInfo(zone);
   ApplyNecrovalleyTempleOppStatPenaltyToCardInfo(zone);
   ApplyTheAForcesAtkBoostToCardInfo(zone);
-  ApplyTriangleEcstasySparkAtkToCardInfo(zone);
   ApplyWetlandsAtkBoostToCardInfo(zone);
   ApplySpinedGillmanAtkBoostToCardInfo(zone);
   ApplyMorphtronicRadionStatBoostToCardInfo(zone);

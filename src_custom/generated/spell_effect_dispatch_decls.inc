@@ -293,7 +293,6 @@ extern void EffectThunderCrash(void);
 extern void EffectToll(void);
 extern void EffectTOON_WORLD(void);
 extern void EffectTRADE_IN(void);
-extern void EffectTRIANGLE_ECSTASY_SPARK(void);
 extern void EffectTRIBUTE_DOLL(void);
 extern void EffectTwinSwordsOfFlashingLightTryce(void);
 extern void EffectTWISTER(void);

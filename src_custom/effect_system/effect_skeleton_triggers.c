@@ -7,11 +7,15 @@
 #include "effect_scripts.h"
 #include "effect_skeleton.h"
 #include "imperial_order.h"
+#include "world_suppression.h"
 
 /* Trigger guards for trigger entries in tools/effect_scripts_manifest.json (generator templates).
  * Every guard is an EffectCheckFn. Rows are turn-relative (gTurnZones[ACTIVE_* / INACTIVE_*]).
  * The owner is ctx->effect->cardId. A guard that finds the owner sets ctx->zone so that
  * ResolveController (effect.c) picks the owner's duelist, and EffectOp_RunScript uses that zone.
+ * A Spell row (kind SPELL) does not run while Imperial Order negates Spells, and a Field Spell row does not run while
+ * World Suppression negates Field Spells (the same two helpers the legacy code uses). ACTIVATE rows are not here: the
+ * activation itself is refused (Duel_IsCardActivationBlocked). Trap rows are not negated by either card.
  */
 
 /* Face-up zone holding cardId on one turn row, or NULL. *skip counts the matches to pass first: 0 returns the first
@@ -80,6 +84,8 @@ u8 EffectCond_SkelSelfEvent(struct EffectCtx *ctx)
 
   if (owner == CARD_NONE || ctx->event == NULL)
     return FALSE;
+  if (IsImperialOrderNegatingSpell(owner) || IsWorldSuppressionNegatingFieldSpell(owner))
+    return FALSE;
   if (ctx->event->cardId != owner)
     return FALSE;
   if (ctx->event->zone == NULL || ctx->event->zone->id != owner)
@@ -93,6 +99,9 @@ u8 EffectCond_SkelSelfSummoned(struct EffectCtx *ctx)
 {
   if (ctx->effect == NULL || ctx->effect->cardId == CARD_NONE || ctx->event == NULL)
     return FALSE;
+  if (IsImperialOrderNegatingSpell(ctx->effect->cardId)
+      || IsWorldSuppressionNegatingFieldSpell(ctx->effect->cardId))
+    return FALSE;
   if (ctx->event->cardId != ctx->effect->cardId)
     return FALSE;
   if (ctx->event->zone == NULL || ctx->event->zone->id != ctx->effect->cardId)
@@ -103,13 +112,15 @@ u8 EffectCond_SkelSelfSummoned(struct EffectCtx *ctx)
 }
 
 /* ON_TURN_STANDBY after WhoseTurn switched: the owner must belong to the duelist whose turn starts. An
- * Imperial Order on the field negates a Spell's effects, so its turn trigger does not run either. */
+ * Imperial Order on the field negates a Spell's effects, so its turn trigger does not run either, and a Field Spell's
+ * does not run while World Suppression negates Field Spells. */
 u8 EffectCond_SkelStandby(struct EffectCtx *ctx)
 {
   struct DuelCard *zone = FaceUpOwnerOnSide(ctx->effect->cardId, ACTIVE_DUELIST_MONSTER_ROW,
                                             ACTIVE_DUELIST_BACKROW, ctx->copyIndex);
 
-  if (zone == NULL || IsImperialOrderNegatingSpell(ctx->effect->cardId))
+  if (zone == NULL || IsImperialOrderNegatingSpell(ctx->effect->cardId)
+      || IsWorldSuppressionNegatingFieldSpell(ctx->effect->cardId))
     return FALSE;
   ctx->zone = zone;
   return SkelTargetGate(ctx);
@@ -121,7 +132,8 @@ u8 EffectCond_SkelEndPhase(struct EffectCtx *ctx)
   struct DuelCard *zone = FaceUpOwnerOnSide(ctx->effect->cardId, INACTIVE_DUELIST_MONSTER_ROW,
                                             INACTIVE_DUELIST_BACKROW, ctx->copyIndex);
 
-  if (zone == NULL || IsImperialOrderNegatingSpell(ctx->effect->cardId))
+  if (zone == NULL || IsImperialOrderNegatingSpell(ctx->effect->cardId)
+      || IsWorldSuppressionNegatingFieldSpell(ctx->effect->cardId))
     return FALSE;
   ctx->zone = zone;
   return SkelTargetGate(ctx);
@@ -138,6 +150,9 @@ u8 EffectCond_SkelOppActivate(struct EffectCtx *ctx)
   if (ev == NULL)
     return FALSE;
   if (!(ev->flags & (EFFECT_EVENT_ACTIVATE_SPELL | EFFECT_EVENT_ACTIVATE_TRAP)))
+    return FALSE;
+  if (IsImperialOrderNegatingSpell(ctx->effect->cardId)
+      || IsWorldSuppressionNegatingFieldSpell(ctx->effect->cardId))
     return FALSE;
 
   /* Activator: the duelist whose field row holds the activating card (assume the turn duelist). */
@@ -171,12 +186,17 @@ u8 EffectCond_SkelPermanent(struct EffectCtx *ctx)
   zone = gTurnZones[row][col];
   if (zone == NULL || zone->id != ctx->effect->cardId || !EffectZone_IsFaceUpForEffects(zone))
     return FALSE;
+  if (IsImperialOrderNegatingSpell(ctx->effect->cardId)
+      || IsWorldSuppressionNegatingFieldSpell(ctx->effect->cardId))
+    return FALSE;
 
   ctx->zone = zone;
   return TRUE;
 }
 
 /* ---- monster events ----------------------------------------------------------------------
+ * The owner is a monster (the generator refuses a Spell or Trap for these triggers), so Imperial Order and World
+ * Suppression never negate them and their guards do not check either.
  * ON_ANY_SPELL, ON_BATTLE_DESTROYS, ON_BATTLE_DAMAGE and ON_OPP_SUMMON. The owner is a monster that must be face-up on the
  * field. The guards only count, so they are safe in the AI simulation. They never refuse for lack of targets (the steps
  * return NO_TARGET, as for the other triggers). */
