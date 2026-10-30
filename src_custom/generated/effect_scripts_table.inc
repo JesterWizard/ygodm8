@@ -14,8 +14,10 @@ u8 CanActivateTHAT_GRASS_LOOKS_GREENER(void);
 static const char sEffectFilterName3[] __attribute__((section(".text"))) = "Vision HERO";
 static const char sEffectFilterName4[] __attribute__((section(".text"))) = "Reptilianne";
 static const char sEffectFilterName6[] __attribute__((section(".text"))) = "Gravekeeper";
+static const char sEffectFilterName8[] __attribute__((section(".text"))) = "Gravekeeper";
+static const char sEffectFilterName9[] __attribute__((section(".text"))) = "Gravekeeper";
 
-static const struct EffectFilter sEffectFilters[7] __attribute__((section(".text"))) = {
+static const struct EffectFilter sEffectFilters[13] __attribute__((section(".text"))) = {
   { EFFECT_FILTER_KIND_ANY, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, NULL }, /* 0 */
   { EFFECT_FILTER_KIND_ANY, EFFECT_FILTER_FACE_UP_ONLY, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, NULL }, /* 1 */
   { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 0xFF, 1500, 0xFFFF, 0, 0xFFFF, CARD_NONE, NULL }, /* 2 */
@@ -23,6 +25,12 @@ static const struct EffectFilter sEffectFilters[7] __attribute__((section(".text
   { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, sEffectFilterName4 }, /* 4 */
   { EFFECT_FILTER_KIND_ANY, EFFECT_FILTER_FACE_UP_ONLY, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, STARDUST_DRAGON, NULL }, /* 5 */
   { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, sEffectFilterName6 }, /* 6 */
+  { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, GREEN_GADGET, NULL }, /* 7 */
+  { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 0xFF, 0, 1500, 0, 0xFFFF, CARD_NONE, sEffectFilterName8 }, /* 8 */
+  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_EXCLUDE_SELF, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, sEffectFilterName9 }, /* 9 */
+  { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, NULL }, /* 10 */
+  { EFFECT_FILTER_KIND_ANY, EFFECT_FILTER_FACE_UP_ONLY, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, THE_CREATOR_INCARNATE, NULL }, /* 11 */
+  { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, THE_CREATOR, NULL }, /* 12 */
 };
 
 static const struct EffectScriptStep sONE_DAY_OF_PEACESteps[] __attribute__((section(".text"))) = {
@@ -413,6 +421,45 @@ static const struct EffectScriptStep sSTARDUST_DRAGONSteps[] __attribute__((sect
 static const struct EffectScriptStep sGRAVEKEEPERS_CHIEFSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, 0, EFFECT_ZONE_GRAVEYARD, 1, 0, 6 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sYELLOW_GADGETSteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_SEARCH, 0, 0, 1, 0, 7 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sGRAVEKEEPERS_GUARDSteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_RETURN_TO_HAND, EFFECT_WHO_OPP, (EFFECT_ZONE_MONSTERS | EFFECT_STEP_PICK), 1, 0, 0 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sGRAVEKEEPERS_SPYSteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, 0, EFFECT_ZONE_DECK, 1, 0, 8 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sGRAVEKEEPERS_CANNONHOLDERSteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_SELF, (EFFECT_ZONE_MONSTERS | EFFECT_STEP_PICK), 1, 0, 9 },
+  { EFFECT_SCRIPT_SK_CHANGE_LP, EFFECT_WHO_OPP, 0, 0, -700, 0 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sTHE_CREATORSteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_DISCARD, EFFECT_WHO_SELF, 0, 1, 0, 0 },
+  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, 0, EFFECT_ZONE_GRAVEYARD, 1, 0, 10 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sTHE_CREATOR_INCARNATESteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_SELF, EFFECT_ZONE_MONSTERS, 1, 0, 11 },
+  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, 0, EFFECT_ZONE_HAND, 1, 0, 12 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
@@ -962,6 +1009,60 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     EFFECT_KIND_PERMANENT,
     ARRAY_COUNT(sGRAVEKEEPERS_CHIEFSteps),
     sGRAVEKEEPERS_CHIEFSteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+  },
+  {
+    YELLOW_GADGET,
+    EFFECT_KIND_PERMANENT,
+    ARRAY_COUNT(sYELLOW_GADGETSteps),
+    sYELLOW_GADGETSteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+  },
+  {
+    GRAVEKEEPERS_GUARD,
+    EFFECT_KIND_ACTIVATED,
+    ARRAY_COUNT(sGRAVEKEEPERS_GUARDSteps),
+    sGRAVEKEEPERS_GUARDSteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+  },
+  {
+    GRAVEKEEPERS_SPY,
+    EFFECT_KIND_ACTIVATED,
+    ARRAY_COUNT(sGRAVEKEEPERS_SPYSteps),
+    sGRAVEKEEPERS_SPYSteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+  },
+  {
+    GRAVEKEEPERS_CANNONHOLDER,
+    EFFECT_KIND_ACTIVATED,
+    ARRAY_COUNT(sGRAVEKEEPERS_CANNONHOLDERSteps),
+    sGRAVEKEEPERS_CANNONHOLDERSteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+  },
+  {
+    THE_CREATOR,
+    EFFECT_KIND_ACTIVATED,
+    ARRAY_COUNT(sTHE_CREATORSteps),
+    sTHE_CREATORSteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+  },
+  {
+    THE_CREATOR_INCARNATE,
+    EFFECT_KIND_ACTIVATED,
+    ARRAY_COUNT(sTHE_CREATOR_INCARNATESteps),
+    sTHE_CREATOR_INCARNATESteps,
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,

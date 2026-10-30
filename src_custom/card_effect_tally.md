@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `1235` effects
+- `1230` effects
 
 ## Tally
 
@@ -478,8 +478,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `The Agent Of Judgment Saturn` | `src_custom/activated_effects/the_agent_of_judgment_saturn.c` |
 | `activated_effects` | `The Agent Of Wisdom Mercury` | `src_custom/activated_effects/the_agent_of_wisdom_mercury.c` |
 | `spell_effects` | `The Claw Of Hermos` | `src_custom/spell_effects/the_claw_of_hermos.c` |
-| `activated_effects` | `The Creator` | `src_custom/activated_effects/the_creator.c` |
-| `activated_effects` | `The Creator Incarnate` | `src_custom/activated_effects/the_creator_incarnate.c` |
 | `spell_effects` | `The Eye Of Timaeus` | `src_custom/spell_effects/the_eye_of_timaeus.c` |
 | `spell_effects` | `The Fang Of Critias` | `src_custom/spell_effects/the_fang_of_critias.c` |
 | `spell_effects` | `The Law Of The Normal` | `src_custom/spell_effects/the_law_of_the_normal.c` |
@@ -1101,11 +1099,9 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Fusilier Dragon The Dual Mode Beast` | `src_custom/activated_effects/fusilier_dragon_the_dual_mode_beast.c` |
 | `activated_effects` | `Gamecial The Sea Turtle Kaiju` | `src_custom/activated_effects/gamecial_the_sea_turtle_kaiju.c` |
 | `activated_effects` | `Gravekeepers Ambusher` | `src_custom/activated_effects/gravekeepers_ambusher.c` |
-| `activated_effects` | `Gravekeepers Cannonholder` | `src_custom/activated_effects/gravekeepers_cannonholder.c` |
 | `activated_effects` | `Gravekeepers Commandant` | `src_custom/activated_effects/gravekeepers_commandant.c` |
 | `activated_effects` | `Gravekeepers Curse` | `src_custom/activated_effects/gravekeepers_curse.c` |
 | `activated_effects` | `Gravekeepers Descendant` | `src_custom/activated_effects/gravekeepers_descendant.c` |
-| `activated_effects` | `Gravekeepers Guard` | `src_custom/activated_effects/gravekeepers_guard.c` |
 | `activated_effects` | `Gravekeepers Headman` | `src_custom/activated_effects/gravekeepers_headman.c` |
 | `activated_effects` | `Gravekeepers Heratic` | `src_custom/activated_effects/gravekeepers_heratic.c` |
 | `spell_effects` | `Gravekeepers Inscription` | `src_custom/spell_effects/gravekeepers_inscription.c` |
@@ -1116,7 +1112,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Gravekeepers Shaman` | `src_custom/activated_effects/gravekeepers_shaman.c` |
 | `activated_effects` | `Gravekeepers Spear Soldier` | `src_custom/activated_effects/gravekeepers_spear_soldier.c` |
 | `activated_effects` | `Gravekeepers Spiritualist` | `src_custom/activated_effects/gravekeepers_spiritualist.c` |
-| `activated_effects` | `Gravekeepers Spy` | `src_custom/activated_effects/gravekeepers_spy.c` |
 | `spell_effects` | `Gravekeepers Stele` | `src_custom/spell_effects/gravekeepers_stele.c` |
 | `activated_effects` | `Gravekeepers Supernaturalist` | `src_custom/activated_effects/gravekeepers_supernaturalist.c` |
 | `trap_effects` | `Gravekeepers Trap` | `src_custom/trap_effects/gravekeepers_trap.c` |

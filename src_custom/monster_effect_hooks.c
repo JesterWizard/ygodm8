@@ -241,10 +241,6 @@ unsigned char CanActivateTHE_AGENT_OF_JUDGMENT_SATURN(void);
 void ActivateTHE_AGENT_OF_JUDGMENT_SATURNEffect(void);
 unsigned char CanActivateTHE_AGENT_OF_WISDOM_MERCURY(void);
 void ActivateTHE_AGENT_OF_WISDOM_MERCURYEffect(void);
-unsigned char CanActivateTHE_CREATOR(void);
-void ActivateTHE_CREATOREffect(void);
-unsigned char CanActivateTHE_CREATOR_INCARNATE(void);
-void ActivateTHE_CREATOR_INCARNATEEffect(void);
 unsigned char CanActivateTHE_LEGENDARY_EXODIA_INCARNATE(void);
 void ActivateTHE_LEGENDARY_EXODIA_INCARNATEEffect(void);
 unsigned char CanActivateTHEINEN_THE_GREAT_SPHINX(void);
@@ -895,16 +891,12 @@ unsigned char CanActivateGORZ_THE_EMISSARY_OF_DARKNESS(void);
 void ActivateGORZ_THE_EMISSARY_OF_DARKNESSEffect(void);
 unsigned char CanActivateGRAVEKEEPERS_AMBUSHER(void);
 void ActivateGRAVEKEEPERS_AMBUSHEREffect(void);
-unsigned char CanActivateGRAVEKEEPERS_CANNONHOLDER(void);
-void ActivateGRAVEKEEPERS_CANNONHOLDEREffect(void);
 unsigned char CanActivateGRAVEKEEPERS_COMMANDANT(void);
 void ActivateGRAVEKEEPERS_COMMANDANTEffect(void);
 unsigned char CanActivateGRAVEKEEPERS_CURSE(void);
 void ActivateGRAVEKEEPERS_CURSEEffect(void);
 unsigned char CanActivateGRAVEKEEPERS_DESCENDANT(void);
 void ActivateGRAVEKEEPERS_DESCENDANTEffect(void);
-unsigned char CanActivateGRAVEKEEPERS_GUARD(void);
-void ActivateGRAVEKEEPERS_GUARDEffect(void);
 unsigned char CanActivateGRAVEKEEPERS_HEADMAN(void);
 void ActivateGRAVEKEEPERS_HEADMANEffect(void);
 unsigned char CanActivateGRAVEKEEPERS_HERATIC(void);
@@ -923,8 +915,6 @@ unsigned char CanActivateGRAVEKEEPERS_SPEAR_SOLDIER(void);
 void ActivateGRAVEKEEPERS_SPEAR_SOLDIEREffect(void);
 unsigned char CanActivateGRAVEKEEPERS_SPIRITUALIST(void);
 void ActivateGRAVEKEEPERS_SPIRITUALISTEffect(void);
-unsigned char CanActivateGRAVEKEEPERS_SPY(void);
-void ActivateGRAVEKEEPERS_SPYEffect(void);
 unsigned char CanActivateGRAVEKEEPERS_SUPERNATURALIST(void);
 void ActivateGRAVEKEEPERS_SUPERNATURALISTEffect(void);
 unsigned char CanActivateGRAVEKEEPERS_VASSAL(void);
@@ -2452,14 +2442,6 @@ FAILED:
     ActivateTHE_AGENT_OF_WISDOM_MERCURYEffect();
     return;
   }
-  if (gMonEffect.id == THE_CREATOR) {
-    ActivateTHE_CREATOREffect();
-    return;
-  }
-  if (gMonEffect.id == THE_CREATOR_INCARNATE) {
-    ActivateTHE_CREATOR_INCARNATEEffect();
-    return;
-  }
   if (gMonEffect.id == THE_LEGENDARY_EXODIA_INCARNATE) {
     ActivateTHE_LEGENDARY_EXODIA_INCARNATEEffect();
     return;
@@ -3763,10 +3745,6 @@ FAILED:
     ActivateGRAVEKEEPERS_AMBUSHEREffect();
     return;
   }
-  if (gMonEffect.id == GRAVEKEEPERS_CANNONHOLDER) {
-    ActivateGRAVEKEEPERS_CANNONHOLDEREffect();
-    return;
-  }
   if (gMonEffect.id == GRAVEKEEPERS_COMMANDANT) {
     ActivateGRAVEKEEPERS_COMMANDANTEffect();
     return;
@@ -3777,10 +3755,6 @@ FAILED:
   }
   if (gMonEffect.id == GRAVEKEEPERS_DESCENDANT) {
     ActivateGRAVEKEEPERS_DESCENDANTEffect();
-    return;
-  }
-  if (gMonEffect.id == GRAVEKEEPERS_GUARD) {
-    ActivateGRAVEKEEPERS_GUARDEffect();
     return;
   }
   if (gMonEffect.id == GRAVEKEEPERS_HEADMAN) {
@@ -3817,10 +3791,6 @@ FAILED:
   }
   if (gMonEffect.id == GRAVEKEEPERS_SPIRITUALIST) {
     ActivateGRAVEKEEPERS_SPIRITUALISTEffect();
-    return;
-  }
-  if (gMonEffect.id == GRAVEKEEPERS_SPY) {
-    ActivateGRAVEKEEPERS_SPYEffect();
     return;
   }
   if (gMonEffect.id == GRAVEKEEPERS_SUPERNATURALIST) {

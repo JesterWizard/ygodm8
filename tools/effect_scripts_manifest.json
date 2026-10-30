@@ -640,6 +640,57 @@
         { "op": "SK_SPECIAL_SUMMON", "from": "GRAVEYARD", "count": 1,
           "filter": { "card_kind": "MONSTER", "name_contains": "Gravekeeper" } }
       ]
+    },
+    {
+      "cardId": "YELLOW_GADGET",
+      "trigger": "ON_SUMMON",
+      "steps": [
+        { "op": "SK_SEARCH", "count": 1,
+          "filter": { "card_kind": "MONSTER", "card_id": "GREEN_GADGET" } }
+      ]
+    },
+    {
+      "cardId": "GRAVEKEEPERS_GUARD",
+      "trigger": "IGNITION",
+      "steps": [
+        { "op": "SK_RETURN_TO_HAND", "who": "OPP", "count": 1, "pick": true }
+      ]
+    },
+    {
+      "cardId": "GRAVEKEEPERS_SPY",
+      "trigger": "IGNITION",
+      "steps": [
+        { "op": "SK_SPECIAL_SUMMON", "from": "DECK", "count": 1,
+          "filter": { "card_kind": "MONSTER", "name_contains": "Gravekeeper", "atk_max": 1500 } }
+      ]
+    },
+    {
+      "cardId": "GRAVEKEEPERS_CANNONHOLDER",
+      "trigger": "IGNITION",
+      "steps": [
+        { "op": "SK_DESTROY", "who": "SELF", "zone": "MONSTERS", "count": 1, "pick": true,
+          "filter": { "card_kind": "MONSTER", "name_contains": "Gravekeeper", "exclude_self": true } },
+        { "op": "SK_CHANGE_LP", "who": "OPP", "amount": -700 }
+      ]
+    },
+    {
+      "cardId": "THE_CREATOR",
+      "trigger": "IGNITION",
+      "steps": [
+        { "op": "SK_DISCARD", "who": "SELF", "count": 1 },
+        { "op": "SK_SPECIAL_SUMMON", "from": "GRAVEYARD", "count": 1,
+          "filter": { "card_kind": "MONSTER" } }
+      ]
+    },
+    {
+      "cardId": "THE_CREATOR_INCARNATE",
+      "trigger": "IGNITION",
+      "steps": [
+        { "op": "SK_DESTROY", "who": "SELF", "zone": "MONSTERS", "count": 1,
+          "filter": { "card_id": "THE_CREATOR_INCARNATE", "face_up_only": true } },
+        { "op": "SK_SPECIAL_SUMMON", "from": "HAND", "count": 1,
+          "filter": { "card_kind": "MONSTER", "card_id": "THE_CREATOR" } }
+      ]
     }
   ],
   "effects": [

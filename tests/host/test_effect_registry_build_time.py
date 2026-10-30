@@ -85,13 +85,15 @@ class TestEffectRegistryBuildTime(unittest.TestCase):
 
     def test_manifest_effects_array_has_32_rows(self):
         self.assertEqual(len(self.manifest["effects"]), 32)
-        self.assertEqual(len(self.manifest["scripts"]), 61)
+        table_text = (ROOT / "src_custom" / "generated" / "effect_scripts_table.inc").read_text(encoding="utf-8")
+        generated_scripts = re.findall(r"^    ARRAY_COUNT\(s\w+Steps\),$", table_text, re.M)
+        self.assertEqual(len(generated_scripts), len(self.manifest["scripts"]))
 
     def test_registry_count_macro_matches_rows(self):
         m = re.search(r"#define EFFECT_REGISTRY_COUNT (\d+)", self.registry_text)
         self.assertIsNotNone(m)
         self.assertEqual(int(m.group(1)), len(_registry_card_tokens(self.registry_text)))
-        self.assertEqual(int(m.group(1)), 94)
+        self.assertEqual(int(m.group(1)), len(GEN.build_registry_rows(self.manifest)[0]))
 
     def test_committed_registry_matches_generator(self):
         self.assertEqual(self.committed_text, self.registry_text)

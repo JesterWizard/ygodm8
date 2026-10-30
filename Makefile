@@ -329,7 +329,7 @@ $(CARD_80_FROM_512_STAMP): $(BATCH_80X80) $(CUSTOM_CARD_512_PNGS)
 # Manifest is a dep so pre-existing 80x80 PNGs bind when a card entry is added.
 # --skip-art rewrites art tables from build/ artifacts only; without this, new
 # manifest cards whose PNGs were already on disk get [id] = 0 pointers.
-$(CARD_ART_STAMP): $(CARD_ART_GENERATOR) $(CARD_DATA_MANIFEST) $(CARD_80_FROM_512_STAMP) $(CUSTOM_CARD_80_PNGS) $(CUSTOM_CARD_24_PNGS) src_custom/assets/cards/mini.pal
+$(CARD_ART_STAMP): $(CARD_ART_GENERATOR) $(CARD_DATA_MANIFEST) $(CARD_80_FROM_512_STAMP) $(CUSTOM_CARD_80_PNGS) $(CUSTOM_CARD_24_PNGS) src_custom/assets/cards/mini.pal $(CUSTOM_CARD_KEEP_JSON)
 	@mkdir -p $(dir $@)
 	python3 $(CARD_ART_GENERATOR) --art-only
 	touch $@
