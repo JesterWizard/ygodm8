@@ -485,13 +485,14 @@ const struct TimedDuelLayout sScreenshotLayout_RoyalMagicalLibrary APPEND_RODATA
   CARD_NONE,
 };
 
-/* Silent Swordsman LV5 is face-up in the player's monster row (col 0), nothing else on the board. Layouts cannot set
- * the Deck, so Silent Swordsman LV7 must be in the player's Deck for the Standby summon to run (the entry is refused
- * when the Deck has none, and then only the Standby passes). The screenshot starts on the player's turn with no
- * Standby to see, so pass one AI turn first.
- * Input: wait 300 for the board. B to open the menu, Turn end. Wait for the AI turn to finish (no input). At the
- * player's Standby Phase the text pops up, LV5 goes to the GY, and LV7 is Special Summoned from the Deck into col 0.
- * Expect the LV7 face-up in the player's row and LV5 in the player's GY. */
+/* Silent Swordsman LV5 is face-up in the player's monster row (col 0), nothing else on the board. The player's Deck top
+ * is set by playerDeckTop: KURIBOH on top, then SILENT_SWORDSMAN_LV7 (index 1), so the LV7 summon has a card to take.
+ * Duel start: the player's Draw Phase is skipped in a layout (MechanicsTutorial_ShouldSkipDrawPhase), so KURIBOH stays on
+ * top; the draw in RunDuelTurnLoop runs before the turn-start Standby in this engine, so a draw would take KURIBOH first.
+ * The Standby runs at the start of the player's first turn (PlayerTurnMain -> TryActivatingTurnEffects), with no input:
+ * LV5 goes to the GY and LV7 is Special Summoned from the Deck into col 0 before any input is taken. The screenshot is
+ * therefore the board after that summon. (Code-derived; not checked on the emulator.)
+ * Expect LV7 face-up in the player's row, LV5 in the player's GY, KURIBOH still in the Deck, and 8000 LP for both. */
 const struct TimedDuelLayout sScreenshotLayout_SilentSwordsmanLv5 APPEND_RODATA = {
   {
     { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
@@ -513,18 +514,21 @@ const struct TimedDuelLayout sScreenshotLayout_SilentSwordsmanLv5 APPEND_RODATA 
   0,
   2,
   CARD_NONE,
+  { KURIBOH, SILENT_SWORDSMAN_LV7, CARD_NONE },
 };
 
-/* Theinen the Great Sphinx (Level 10) is in the player's hand. Two face-up monsters on the player's row (cols 0 and 1)
- * are the two tributes its Normal Summon needs. The opponent has one face-up 3500 ATK monster (Berserk Dragon, col 0).
- * Input: wait 300 for the board. A on Theinen in hand, then Summon. Pick the two tributes (A on each, col 0 then col 1),
+/* Theinen the Great Sphinx (Level 10) is in the player's hand. Three face-up vanilla monsters on the player's row (cols
+ * 0, 1, 2) are the three tributes its Normal Summon needs in this build (two were refused: "A single tribute is
+ * required"). KURIBOH, BABY_DRAGON and KAIBAMAN are the tributes; KAIBAMAN's effect only runs when it is Summoned. The
+ * opponent has one face-up Blue-Eyes White Dragon (3000 ATK, col 0): a vanilla monster with no duel-start popup.
+ * Input: wait 300 for the board. A on Theinen in hand, then Summon. Pick the three tributes (A on each, cols 0, 1, 2),
  * then confirm. The summon runs its trigger: 500 LP is paid and the card gains 3000 ATK and DEF.
- * Expect Theinen face-up at 6500 ATK / 6000 DEF, the player at 7500 LP, and the two tributes in the player's GY. */
+ * Expect Theinen face-up at 6500 ATK / 6000 DEF, the player at 7500 LP, and the three tributes in the player's GY. */
 const struct TimedDuelLayout sScreenshotLayout_TheinenTheGreatSphinx APPEND_RODATA = {
   {
     { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
-    { TD_ATK(BERSERK_DRAGON), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
-    { TD_ATK(KURIBOH), TD_ATK(KAIBAMAN), TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(BLUE_EYES_WHITE_DRAGON), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(KURIBOH), TD_ATK(KAIBAMAN), TD_ATK(BABY_DRAGON), TD_EMPTY, TD_EMPTY },
     { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
   },
   {

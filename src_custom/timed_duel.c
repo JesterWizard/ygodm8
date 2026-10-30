@@ -149,6 +149,27 @@ static void TimedDuel_ApplyGraveyardStacks(const struct TimedDuelLayout *layout)
   }
 }
 
+void TimedDuel_ApplyPlayerDeckTop(const struct TimedDuelLayout *layout) {
+  struct DuelDeck *deck;
+  u8 size;
+  u8 i;
+
+  if (layout == NULL)
+    return;
+  deck = &gDuelDecks[DUEL_PLAYER];
+  size = (u8)NumCardsInDeck(DUEL_PLAYER);
+  for (i = 0; i < TIMED_DUEL_DECK_TOP_SLOTS; i++) {
+    u16 cardId = layout->playerDeckTop[i];
+    u8 index = (u8)(deck->cardsDrawn + i);
+
+    /* Overwrite only cards the Deck already holds: its card list is read up to the first CARD_NONE, so a write past the
+     * end would leave a gap and cut the Deck short. */
+    if (cardId == CARD_NONE || index >= size)
+      continue;
+    deck->cards[index] = cardId;
+  }
+}
+
 void TimedDuel_ApplySetupIfActive(void) {
   const struct TimedDuelEntry *entry;
   const struct TimedDuelLayout *layout;
@@ -174,6 +195,7 @@ void TimedDuel_ApplySetupIfActive(void) {
   }
 
   TimedDuel_ApplyGraveyardStacks(layout);
+  TimedDuel_ApplyPlayerDeckTop(layout);
   TimedDuel_ApplyLifePointsIfActive();
 }
 

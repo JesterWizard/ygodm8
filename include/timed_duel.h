@@ -9,6 +9,7 @@
 #define TIMED_DUEL_COMPLETION_BYTES 16
 #define TIMED_DUEL_BOARD_ROWS 4
 #define TIMED_DUEL_GRAVEYARD_SLOTS 40
+#define TIMED_DUEL_DECK_TOP_SLOTS 3
 
 struct TimedDuelCardSlot {
   u16 cardId;
@@ -27,6 +28,10 @@ struct TimedDuelLayout {
   u16 timerSeconds; /* countdown budget; used when turnNumber == 0; 0 = default 60s */
   u16 turnNumber;   /* 0 = timer mode; else turn-limit mode (HUD shows remaining turns) */
   u16 rewardCardId;
+  /* Cards put on top of the player's Deck when the layout is applied (index 0 = top card). CARD_NONE (the zero that
+   * a positional initializer leaves) writes nothing. Overwrites the cards of the Deck it lands on; the Deck size is
+   * unchanged. Last member, so existing initializers stay valid. */
+  u16 playerDeckTop[TIMED_DUEL_DECK_TOP_SLOTS];
 };
 
 struct TimedDuelEntry {
@@ -51,6 +56,9 @@ u8 TimedDuel_IsCompleted(u8 index);
 void TimedDuel_MarkCompleted(u8 index);
 
 void TimedDuel_ApplySetupIfActive(void);
+/* Puts layout->playerDeckTop on top of the player's Deck (gDuelDecks), after the decks are built. Shared with the
+ * mechanics tutorial layouts (mechanics_tutorial.c). */
+void TimedDuel_ApplyPlayerDeckTop(const struct TimedDuelLayout *layout);
 void TimedDuel_ApplyLifePointsIfActive(void);
 u8 TimedDuel_ShouldSkipDrawPhase(u8 turnDuelist);
 void TimedDuel_OnPlayerTurnEnded(void);

@@ -165,6 +165,7 @@ void MechanicsTutorial_ApplySetupIfActive(void) {
   }
 
   MechanicsTutorial_ApplyGraveyardStacks(layout);
+  TimedDuel_ApplyPlayerDeckTop(layout);
   MechanicsTutorial_ApplyLifePointsIfActive();
 }
 

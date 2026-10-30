@@ -430,13 +430,14 @@ class TestScreenshotLayouts(unittest.TestCase):
             self.assertIn(f"extern const struct TimedDuelLayout sScreenshotLayout_{name};", header)
             self.assertIn(f"const struct TimedDuelLayout sScreenshotLayout_{name} APPEND_RODATA", layouts)
 
-    def test_theinen_layout_has_the_hand_card_two_tributes_and_a_3500_opponent(self):
+    def test_theinen_layout_has_the_hand_card_three_tributes_and_a_vanilla_opponent(self):
         layouts = _read(LAYOUTS_C)
         body = layouts[layouts.index("sScreenshotLayout_TheinenTheGreatSphinx APPEND_RODATA"):]
         body = body[:body.index("};")]
         self.assertIn("TD_FACEUP(THEINEN_THE_GREAT_SPHINX)", body)
-        self.assertIn("TD_ATK(KURIBOH), TD_ATK(KAIBAMAN)", body)
-        self.assertIn("TD_ATK(BERSERK_DRAGON)", body)
+        self.assertIn("TD_ATK(KURIBOH), TD_ATK(KAIBAMAN), TD_ATK(BABY_DRAGON)", body)
+        self.assertIn("TD_ATK(BLUE_EYES_WHITE_DRAGON)", body)
+        self.assertNotIn("BERSERK_DRAGON", body)
 
 
 if __name__ == "__main__":
