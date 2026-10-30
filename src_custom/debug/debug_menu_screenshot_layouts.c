@@ -284,11 +284,11 @@ const struct TimedDuelLayout sScreenshotLayout_SilentSwordsmanLv7 APPEND_RODATA 
     { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
   },
   {
-    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_FACEUP(POT_OF_GREED), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
     { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
   },
   {
-    { POT_OF_GREED, CARD_NONE },
+    { CARD_NONE },
     { CARD_NONE },
   },
   8000,
@@ -333,11 +333,11 @@ const struct TimedDuelLayout sScreenshotLayout_RobbinGoblin APPEND_RODATA = {
   },
   {
     { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
-    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_FACEUP(KURIBOH), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
   },
   {
     { CARD_NONE },
-    { KURIBOH, CARD_NONE },
+    { CARD_NONE },
   },
   8000,
   8000,

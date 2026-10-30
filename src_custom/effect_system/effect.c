@@ -148,6 +148,23 @@ static void SetRunAttackerFromEvent(struct EffectRunCtx *run, const struct Effec
   }
 }
 
+/* The event's payload for "target": "EVENT" and who EVENT_CONTROLLER (effect_skeleton.h). The duelist is turn-relative, or
+ * 0xFF when the event names none (an event with no fixed controller). No event: NULL, CARD_NONE and 0xFF. */
+static void SetRunEvent(struct EffectRunCtx *run, const struct EffectCtx *ctx)
+{
+  const struct EffectEvent *ev = ctx->event;
+
+  run->eventZone = NULL;
+  run->eventCardId = CARD_NONE;
+  run->eventDuelist = 0xFF;
+  if (ev == NULL)
+    return;
+  run->eventZone = ev->zone;
+  run->eventCardId = ev->cardId;
+  if (ev->controller <= DUEL_OPPONENT)
+    run->eventDuelist = TurnDuelistOfFixed(ev->controller);
+}
+
 /* Duelist (turn-relative) who controls the card that owns ctx, and its zone when known.
  * Traps resolve on the opponent's turn, so their controller is INACTIVE. */
 static u8 ResolveController(struct EffectCtx *ctx, struct DuelCard **outZone)
@@ -217,6 +234,7 @@ u8 Effect_ScriptRunFor(struct EffectCtx *ctx, const struct EffectScript **outScr
   run->cardId = script->cardId;
   run->source = zone;
   SetRunAttackerFromEvent(run, ctx);
+  SetRunEvent(run, ctx);
   *outScript = script;
   return TRUE;
 }
@@ -239,6 +257,7 @@ enum DuelActionResult EffectOp_RunScript(struct EffectCtx *ctx)
   run.cardId = script->cardId;
   run.source = zone;
   SetRunAttackerFromEvent(&run, ctx);
+  SetRunEvent(&run, ctx);
 
   /* A skeleton Trap that resolves from its backrow is turned face-up first, so the player sees it. A stays_on_field
    * trap then stays face-up (Duel_ActivateContinuousZone); any other is flipped here and sent to the graveyard by

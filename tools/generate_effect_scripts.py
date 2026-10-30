@@ -183,11 +183,24 @@ FILTER_KIND_ENUM = {
 
 COUNT_ALL = "EFFECT_COUNT_ALL"
 FILTER_KEYS = frozenset({
-    "card_kind", "type", "attribute", "level_min", "level_max", "atk_min", "atk_max",
+    "card_kind", "type", "types", "attribute", "level_min", "level_max", "atk_min", "atk_max",
     "def_min", "def_max", "card_id", "name_contains", "face_up_only", "exclude_self",
 })
 FILTER_EMPTY_KEY = ("EFFECT_FILTER_KIND_ANY", "0", "0", "0", "0", "0xFF", "0", "0xFFFF",
-                    "0", "0xFFFF", "CARD_NONE", "NULL")
+                    "0", "0xFFFF", "CARD_NONE", "0", "NULL")
+
+
+def _type_mask(values, where: str) -> str:
+    """"types": a non-empty list of card types, OR-ed into one bit mask (bit = TYPE_* value)."""
+    if not isinstance(values, list) or not values:
+        raise SystemExit(f"{where}: types must be a non-empty list of card types")
+    names: list[str] = []
+    for value in values:
+        name = _type_name(value, where)
+        if name in names:
+            raise SystemExit(f"{where}: types repeats {value!r}")
+        names.append(name)
+    return "(" + " | ".join(f"(1u << {n})" for n in names) + ")"
 
 # Per skeleton op: allowed step keys (beyond op), required keys, whether a filter is allowed.
 SKELETON_SPECS = {
@@ -242,6 +255,22 @@ ATTACKER_OPS = {
     "SK_STAGE": frozenset({"mode", "amount"}),  # SK_STAGE also needs mode and amount
 }
 
+# "target": "EVENT" (ON_OPP_SUMMON entries only): the monster the event names (the summoned monster, EFFECT_EVENT_ON_SUMMON).
+# Only these ops take it. The step has no who, zone, count or pick key; a filter is matched against the event monster.
+EVENT_TARGET = "EVENT"
+EVENT_OPS = {
+    "SK_DESTROY": frozenset({"filter"}),
+    "SK_RETURN_TO_HAND": frozenset({"filter"}),
+    "SK_BANISH": frozenset({"filter"}),
+    "SK_STAGE": frozenset({"mode", "amount", "filter"}),  # SK_STAGE also needs mode and amount
+}
+EVENT_TRIGGERS = frozenset({"ON_OPP_SUMMON"})
+# who "EVENT_CONTROLLER": the duelist the event names (its activator). SK_CHANGE_LP only, in a trigger whose event
+# carries the activating duelist (EFFECT_EVENT_ON_CARD_ACTIVATE).
+EVENT_WHO = "EVENT_CONTROLLER"
+EVENT_WHO_ENUM = "EFFECT_WHO_EVENT_CONTROLLER"
+EVENT_CONTROLLER_TRIGGERS = frozenset({"ON_ANY_SPELL", "TRAP_ON_ANY_SPELL"})
+
 
 # ---------------------------------------------------------------------------
 # Trigger entries ("trigger" on a script entry). Without "trigger" an entry is a plain
@@ -277,6 +306,17 @@ TRIGGER_SPECS = {
                                 "EffectCond_SkelEndPhase", False),
     "ON_OPP_ACTIVATE": TriggerSpec("MANIFEST", None, (("TRIGGER", "ON_CARD_ACTIVATE"),),
                                    "EffectCond_SkelOppActivate", True),
+    # Monster event triggers (MONSTER_EVENT_TRIGGERS): the card must be a monster, and face-up on the field. ON_ANY_SPELL
+    # and ON_OPP_SUMMON are per copy (every face-up copy fires). ON_BATTLE_DESTROYS is the winner's battle; ON_BATTLE_DAMAGE
+    # is the damage this card deals (the dealing monster is the event's zone).
+    "ON_ANY_SPELL": TriggerSpec("MANIFEST", None, (("TRIGGER", "ON_CARD_ACTIVATE"),),
+                                "EffectCond_SkelAnySpell", False),
+    "ON_BATTLE_DESTROYS": TriggerSpec("MANIFEST", None, (("TRIGGER", "ON_BATTLE_DESTROYS"),),
+                                      "EffectCond_SkelBattleDestroys", False),
+    "ON_BATTLE_DAMAGE": TriggerSpec("MANIFEST", None, (("TRIGGER", "ON_BATTLE_DAMAGE"),),
+                                    "EffectCond_SkelBattleDamage", False),
+    "ON_OPP_SUMMON": TriggerSpec("MANIFEST", None, (("TRIGGER", "ON_SUMMON"),),
+                                 "EffectCond_SkelOppSummon", False),
     # A Trap that an opponent's monster's attack declaration opens (the attack window in
     # IsTrapTriggered, trap_effect_hooks.c). One ACTIVATE row of kind TRAP, flagged EFFECT_FLAG_WINDOW_ATTACK.
     "TRAP_ON_ATTACK": TriggerSpec("TRAP", None, (("ACTIVATE", "ACTIVATE"),),
@@ -296,13 +336,19 @@ TRIGGER_SPECS = {
     "TRAP_ON_DAMAGE_TAKEN": TriggerSpec("TRAP", None,
                                         (("TRIGGER", "ON_LP_LOSS"), ("TRIGGER", "ON_BATTLE_DAMAGE")),
                                         "EffectCond_SkelTrapDamageTaken", False),
+    # Any Spell activation by either duelist (the copies on both backrows; stays_on_field, so every copy counts).
+    "TRAP_ON_ANY_SPELL": TriggerSpec("TRAP", None, (("TRIGGER", "ON_CARD_ACTIVATE"),),
+                                     "EffectCond_SkelTrapAnySpell", False),
 }
+
+# Monster event triggers: the card must be a monster (not a Spell or Trap card).
+MONSTER_EVENT_TRIGGERS = frozenset({"ON_ANY_SPELL", "ON_BATTLE_DESTROYS", "ON_BATTLE_DAMAGE", "ON_OPP_SUMMON"})
 
 # The trap event triggers (every TRAP_ON_* except TRAP_ON_ATTACK, which is the attack window). TRAP_ON_MY_STANDBY fires
 # only while the trap is face-up, so it needs stays_on_field.
 TRAP_EVENT_TRIGGERS = frozenset({"TRAP_ON_OPP_TURN_START", "TRAP_ON_MY_STANDBY", "TRAP_ON_OPP_SPELL",
                                  "TRAP_ON_BATTLE_DAMAGE_DEALT", "TRAP_ON_DIRECT_DAMAGE_TAKEN",
-                                 "TRAP_ON_DAMAGE_TAKEN"})
+                                 "TRAP_ON_DAMAGE_TAKEN", "TRAP_ON_ANY_SPELL"})
 # "target": "ATTACKER" is read from the attack window (TRAP_ON_ATTACK) or from the battle-damage event that names the
 # monster (TRAP_ON_DIRECT_DAMAGE_TAKEN). SK_NEGATE is for an activation: an opponent's Spell (ON_OPP_ACTIVATE, TRAP_ON_OPP_SPELL).
 ATTACKER_TRIGGERS = frozenset({"TRAP_ON_ATTACK", "TRAP_ON_DIRECT_DAMAGE_TAKEN"})
@@ -317,7 +363,7 @@ STAYS_ON_FIELD_TRIGGERS = frozenset({"ACTIVATE", "TRAP_ON_ATTACK"}) | TRAP_EVENT
 
 # Turn triggers that run once per face-up copy on a side (the Nightmare Wheel loop). The rows get
 # EFFECT_FLAG_PER_COPY; the engine's per-copy loop (effect.c RunPerCopyRow) reads it.
-PER_COPY_TRIGGERS = frozenset({"ON_STANDBY", "ON_END_PHASE"}) | TRAP_EVENT_TRIGGERS
+PER_COPY_TRIGGERS = frozenset({"ON_STANDBY", "ON_END_PHASE", "ON_ANY_SPELL", "ON_OPP_SUMMON"}) | TRAP_EVENT_TRIGGERS
 
 # Triggers whose "opt" key may be false. IGNITION is once per turn by default; a card whose own cost
 # limits it (Breaker: one counter) sets "opt": false and the row has no EFFECT_FLAG_OPT. Other triggers
@@ -354,15 +400,23 @@ def _load_name_set(path: Path, enum_name: str) -> frozenset[str]:
 TYPE_NAMES = None  # filled lazily from include/card.h (enum CardType)
 ATTRIBUTE_NAMES = None  # filled lazily from include/card.h (enum CardAttribute)
 CARD_H = ROOT / "include" / "card.h"
+CARD_ENUMS_H = ROOT / "include" / "constants" / "card_enums.h"
 
 
 def _type_name(value: str, where: str) -> str:
     global TYPE_NAMES
     if TYPE_NAMES is None:
-        TYPE_NAMES = _load_name_set(CARD_H, "CardType")
-    if not value.isupper() or f"TYPE_{value}" not in TYPE_NAMES:
+        # card.h's enum, plus the card_enums.h macros (TYPE_SEA_SERPENT is only there; the card data uses both headers).
+        TYPE_NAMES = _load_name_set(CARD_H, "CardType") | _load_define_names(CARD_ENUMS_H, "TYPE_")
+    if not isinstance(value, str) or not value.isupper() or f"TYPE_{value}" not in TYPE_NAMES:
         raise SystemExit(f"{where}: unknown card type {value!r}")
     return f"TYPE_{value}"
+
+
+def _load_define_names(path: Path, prefix: str) -> frozenset[str]:
+    """Names of the object-like #defines in path that start with prefix (e.g. TYPE_FISH 12)."""
+    text = path.read_text(encoding="utf-8")
+    return frozenset(m.group(1) for m in re.finditer(r"^\s*#define\s+(" + prefix + r"\w+)\s+\d+", text, re.M))
 
 
 def _attribute_name(value: str, where: str) -> str:
@@ -425,6 +479,12 @@ class FilterTable:
         if "type" in spec:
             type_c = _type_name(spec["type"], where)
             flags.append("EFFECT_FILTER_HAS_TYPE")
+        mask_c = "0"
+        if "types" in spec:
+            if "type" in spec:
+                raise SystemExit(f"{where}: type and types are exclusive; use one of them")
+            mask_c = _type_mask(spec["types"], where)
+            flags.append("EFFECT_FILTER_HAS_TYPES")
         attr_c = "0"
         if "attribute" in spec:
             attr_c = _attribute_name(spec["attribute"], where)
@@ -455,7 +515,7 @@ class FilterTable:
         if "name_contains" in spec:
             name_c = _c_string(spec["name_contains"], where)
 
-        key = (kind, flag_c, type_c, attr_c, lmin, lmax, amin, amax, dmin, dmax, cid_c, name_c)
+        key = (kind, flag_c, type_c, attr_c, lmin, lmax, amin, amax, dmin, dmax, cid_c, mask_c, name_c)
         if key in self.keys:
             return self.keys.index(key)
         self.keys.append(key)
@@ -584,13 +644,77 @@ def _attacker_args(step: dict, card_id: str) -> tuple[str, str, str, str, str]:
     return "EFFECT_STEP_ATTACKER", a1, "1", s0, "0"
 
 
-def _skeleton_args(step: dict, card_id: str, filters: FilterTable) -> tuple[str, str, str, str, str]:
+def _event_args(step: dict, card_id: str, filters: FilterTable) -> tuple[str, str, str, str, str]:
+    """"target": "EVENT" step (ON_OPP_SUMMON entries only): the monster the event names. a0 = EFFECT_STEP_EVENT (the zone
+    is the event's monster, not a who); SK_STAGE: a1 = 0 perm / 1 temp, s0 = amount. A filter is matched against it."""
+    op = step["op"]
+    where = f"scripts ({card_id}) {op}"
+    if op not in EVENT_OPS:
+        raise SystemExit(f"{where}: target is not used by this op; use it on {sorted(EVENT_OPS)}")
+    unknown = set(step) - {"op", "target"} - EVENT_OPS[op]
+    if unknown:
+        raise SystemExit(f"{where}: unknown keys {sorted(unknown)} (with target {EVENT_TARGET} only "
+                         f"{sorted(EVENT_OPS[op])} are allowed)")
+    missing = ({"mode", "amount"} & EVENT_OPS[op]) - set(step)
+    if missing:
+        raise SystemExit(f"{where}: missing keys {sorted(missing)}")
+
+    a1 = "0"
+    s0 = "0"
+    if op == "SK_STAGE":
+        mode = step["mode"]
+        if mode not in STAGE_MODE or STAGE_MODE[mode] >= 2:
+            raise SystemExit(f"{where}: with target {EVENT_TARGET} mode must be PERM or TEMP")
+        a1 = str(STAGE_MODE[mode])
+        if step["amount"] == 0:
+            raise SystemExit(f"{where}: amount must be non-zero")
+        s0 = str(_int_in(step["amount"], -32768, 32767, "amount", where))
+    filter_index = "0"
+    if "filter" in step:
+        filter_index = str(filters.index_for(step["filter"], card_id))
+    return "EFFECT_STEP_EVENT", a1, "1", s0, filter_index
+
+
+def _target_args(step: dict, card_id: str, filters: FilterTable) -> tuple[str, str, str, str, str]:
+    """A step with "target": ATTACKER (_attacker_args) or EVENT (_event_args). Any other target is refused."""
+    target = step["target"]
+    if target == ATTACKER_TARGET:
+        return _attacker_args(step, card_id)
+    if target == EVENT_TARGET:
+        return _event_args(step, card_id, filters)
+    raise SystemExit(f"scripts ({card_id}) {step['op']}: target {target!r} is not one of "
+                     f"['{ATTACKER_TARGET}', '{EVENT_TARGET}']")
+
+
+def _who_value(who, op: str, trigger: Optional[str], where: str) -> str:
+    """a0 for a who key. EVENT_CONTROLLER is SK_CHANGE_LP in a trigger whose event names the activating duelist."""
+    if who == EVENT_WHO:
+        if op != "SK_CHANGE_LP" or trigger not in EVENT_CONTROLLER_TRIGGERS:
+            raise SystemExit(f"{where}: who {EVENT_WHO} is only for SK_CHANGE_LP in an ON_ANY_SPELL or "
+                             f"TRAP_ON_ANY_SPELL entry")
+        return EVENT_WHO_ENUM
+    return _enum_value(WHO_ENUM, who, "who", where)
+
+
+def _check_target_for_trigger(step: dict, trigger: Optional[str], where: str) -> None:
+    """A step's "target" must be one the trigger supplies: ATTACKER (attack window / direct damage) or EVENT (summon).
+    Other values are refused by _target_args."""
+    target = step.get("target")
+    if target == ATTACKER_TARGET and trigger not in ATTACKER_TRIGGERS:
+        raise SystemExit(f"{where}: a step with target ATTACKER is only valid in a TRAP_ON_ATTACK or "
+                         f"TRAP_ON_DIRECT_DAMAGE_TAKEN entry")
+    if target == EVENT_TARGET and trigger not in EVENT_TRIGGERS:
+        raise SystemExit(f"{where}: a step with target EVENT is only valid in an ON_OPP_SUMMON entry")
+
+
+def _skeleton_args(step: dict, card_id: str, filters: FilterTable,
+                   trigger: Optional[str] = None) -> tuple[str, str, str, str, str]:
     """(a0, a1, a2, s0, filter index) for an SK_ step; enforces the per-op key table."""
     op = step["op"]
     if op == "SK_BIND":
         return _bind_args(step, card_id, filters)
     if "target" in step:
-        return _attacker_args(step, card_id)
+        return _target_args(step, card_id, filters)
     where = f"scripts ({card_id}) {op}"
     spec = SKELETON_SPECS[op]
     if "pick" in step and op not in PICK_OPS:
@@ -604,7 +728,7 @@ def _skeleton_args(step: dict, card_id: str, filters: FilterTable) -> tuple[str,
 
     a0 = a1 = a2 = s0 = "0"
     if "who" in step:
-        a0 = _enum_value(WHO_ENUM, step["who"], "who", where)
+        a0 = _who_value(step["who"], op, trigger, where)
     if "zone" in step:
         zone = step["zone"]
         if zone not in spec.get("zones", set()):
@@ -705,11 +829,9 @@ def emit_steps(card_id: str, symbol: str, steps: list[dict], filters: FilterTabl
                              f"TRAP_ON_OPP_SPELL entry")
         if op == "SK_NEGATE_ATTACK" and trigger != "TRAP_ON_ATTACK":
             raise SystemExit(f"scripts ({card_id}): SK_NEGATE_ATTACK is only valid in a TRAP_ON_ATTACK entry")
-        if "target" in step and trigger not in ATTACKER_TRIGGERS:
-            raise SystemExit(f"scripts ({card_id}) {op}: target {ATTACKER_TARGET} is only valid in a "
-                             f"TRAP_ON_ATTACK or TRAP_ON_DIRECT_DAMAGE_TAKEN entry")
+        _check_target_for_trigger(step, trigger, f"scripts ({card_id}) {op}")
         if op in SKELETON_SPECS:
-            a0, a1, a2, s0, filt = _skeleton_args(step, card_id, filters)
+            a0, a1, a2, s0, filt = _skeleton_args(step, card_id, filters, trigger)
         else:
             unknown = set(step) - LEGACY_STEP_KEYS
             if unknown:
@@ -900,6 +1022,11 @@ def _expand_trigger_entry(s: dict, where: str) -> dict:
         if kind not in MANIFEST_TRIGGER_KINDS:
             raise SystemExit(f"{where}: trigger {trigger} takes kind "
                              f"{sorted(MANIFEST_TRIGGER_KINDS)}, got {kind!r}")
+        if trigger in MONSTER_EVENT_TRIGGERS:
+            color = _card_color(s["cardId"], where)
+            if color in NON_MONSTER_COLORS or color == "":
+                shown = color or "card without a color"
+                raise SystemExit(f"{where}: trigger {trigger} is for monsters; {s['cardId']} is a {shown}")
 
     steps = s.get("steps", [])
     if not isinstance(steps, list) or not all(isinstance(st, dict) for st in steps):
@@ -909,9 +1036,8 @@ def _expand_trigger_entry(s: dict, where: str) -> dict:
         raise SystemExit(f"{where}: END is appended by the generator; remove it")
     if "SK_NEGATE_ATTACK" in ops and trigger != "TRAP_ON_ATTACK":
         raise SystemExit(f"{where}: SK_NEGATE_ATTACK is only valid in a TRAP_ON_ATTACK entry")
-    if any(st.get("target") is not None for st in steps) and trigger not in ATTACKER_TRIGGERS:
-        raise SystemExit(f"{where}: a step with target ATTACKER is only valid in a TRAP_ON_ATTACK or "
-                         f"TRAP_ON_DIRECT_DAMAGE_TAKEN entry")
+    for st in steps:
+        _check_target_for_trigger(st, trigger, where)
     if "SK_BIND" in ops:
         if trigger != "ACTIVATE" or not s.get("stays_on_field", False):
             raise SystemExit(f"{where}: SK_BIND needs trigger ACTIVATE with stays_on_field true "
@@ -1544,6 +1670,17 @@ SKELETON_TRIGGER_SAMPLES = [
      "steps": [{"op": "SK_NEGATE"}]},
     {"cardId": "NEGATE_ATTACK", "kind": "TRAP", "trigger": "TRAP_ON_ATTACK",
      "steps": [{"op": "SK_DESTROY", "target": "ATTACKER"}, {"op": "SK_NEGATE_ATTACK"}]},
+    {"cardId": "KURIBOH", "trigger": "ON_ANY_SPELL",
+     "steps": [{"op": "SK_CHANGE_LP", "who": "SELF", "amount": -500}]},
+    {"cardId": "GRAVEKEEPERS_GUARD", "trigger": "ON_BATTLE_DESTROYS",
+     "steps": [{"op": "SK_DRAW", "who": "SELF", "count": 1}]},
+    {"cardId": "EXODIA_THE_FORBIDDEN_ONE", "trigger": "ON_BATTLE_DAMAGE",
+     "steps": [{"op": "SK_DISCARD", "who": "OPP", "count": 1}]},
+    {"cardId": "KING_TIGER_WANGHU", "trigger": "ON_OPP_SUMMON",
+     "steps": [{"op": "SK_DESTROY", "target": "EVENT",
+                "filter": {"card_kind": "MONSTER", "atk_max": 1400, "face_up_only": True}}]},
+    {"cardId": "CURSE_OF_DARKNESS", "kind": "TRAP", "trigger": "TRAP_ON_ANY_SPELL", "stays_on_field": True,
+     "steps": [{"op": "SK_CHANGE_LP", "who": "EVENT_CONTROLLER", "amount": -1000}]},
 ]
 
 # Trap window (TRAP_ON_ATTACK): a continuous attack-window trap that stages the attacker, rendered on its own.
@@ -1572,7 +1709,7 @@ TRAP_WINDOW_REJECTS = [
       "steps": [{"op": "SK_DRAW", "target": "ATTACKER", "who": "SELF", "count": 1}]},
      "target is not used by this op"),
     ({"cardId": "NEGATE_ATTACK", "kind": "TRAP", "trigger": "TRAP_ON_ATTACK",
-      "steps": [{"op": "SK_DESTROY", "target": "DEFENDER"}]}, "is not one of ['ATTACKER']"),
+      "steps": [{"op": "SK_DESTROY", "target": "DEFENDER"}]}, "is not one of ['ATTACKER', 'EVENT']"),
     ({"cardId": "NEGATE_ATTACK", "kind": "TRAP", "trigger": "TRAP_ON_ATTACK",
       "steps": [{"op": "SK_DESTROY", "target": "ATTACKER", "who": "OPP"}]}, "unknown keys ['who']"),
     ({"cardId": "NEGATE_ATTACK", "kind": "TRAP", "trigger": "TRAP_ON_ATTACK",
@@ -1771,6 +1908,121 @@ def check_include_face_down_rejections() -> None:
     print(f"include_face_down rejections ok ({len(INCLUDE_FACE_DOWN_REJECTS)} cases)")
 
 
+# Monster event triggers (ON_ANY_SPELL, ON_BATTLE_DESTROYS, ON_BATTLE_DAMAGE, ON_OPP_SUMMON) and the EVENT / EVENT_CONTROLLER /
+# types additions: rejected shapes, with a fragment of the SystemExit message. Each entry is rendered alone.
+MONSTER_EVENT_REJECTS = [
+    ({"cardId": "MONSTER_REBORN", "trigger": "ON_ANY_SPELL", "steps": [{"op": "SK_DRAW", "who": "SELF", "count": 1}]},
+     "trigger ON_ANY_SPELL is for monsters; MONSTER_REBORN is a SPELL_CARD"),
+    ({"cardId": "SIXTH_SENSE", "kind": "TRAP", "trigger": "ON_BATTLE_DAMAGE",
+      "steps": [{"op": "SK_DRAW", "who": "SELF", "count": 1}]},
+     "trigger ON_BATTLE_DAMAGE is for monsters; SIXTH_SENSE is a TRAP_CARD"),
+    ({"cardId": "BLUE_EYES_WHITE_DRAGON", "trigger": "ON_BATTLE_DESTROYS",
+      "steps": [{"op": "SK_DESTROY", "target": "EVENT"}]},
+     "a step with target EVENT is only valid in an ON_OPP_SUMMON entry"),
+    ({"cardId": "BLUE_EYES_WHITE_DRAGON", "trigger": "ON_BATTLE_DAMAGE",
+      "steps": [{"op": "SK_DESTROY", "target": "EVENT"}]},
+     "a step with target EVENT is only valid in an ON_OPP_SUMMON entry"),
+    ({"cardId": "KURIBOH", "trigger": "ON_OPP_SUMMON",
+      "steps": [{"op": "SK_CHANGE_LP", "target": "EVENT", "amount": -500}]},
+     "target is not used by this op"),
+    ({"cardId": "KURIBOH", "trigger": "ON_OPP_SUMMON", "steps": [{"op": "SK_DESTROY", "target": "EVENT", "count": 1}]},
+     "unknown keys ['count']"),
+    ({"cardId": "KURIBOH", "trigger": "ON_OPP_SUMMON", "steps": [{"op": "SK_DESTROY", "target": "EVENT", "pick": True}]},
+     "unknown keys ['pick']"),
+    ({"cardId": "KURIBOH", "trigger": "ON_OPP_SUMMON",
+      "steps": [{"op": "SK_STAGE", "target": "EVENT", "mode": "SELF_PERM", "amount": 1}]},
+     "with target EVENT mode must be PERM or TEMP"),
+    ({"cardId": "KURIBOH", "trigger": "ON_OPP_SUMMON", "steps": [{"op": "SK_STAGE", "target": "EVENT", "mode": "TEMP"}]},
+     "missing keys ['amount']"),
+    ({"cardId": "KURIBOH", "trigger": "ON_OPP_SUMMON",
+      "steps": [{"op": "SK_STAGE", "target": "EVENT", "mode": "TEMP", "amount": 0}]},
+     "amount must be non-zero"),
+    ({"cardId": "KURIBOH", "trigger": "ON_OPP_SUMMON", "steps": [{"op": "SK_DESTROY", "target": "DEFENDER"}]},
+     "is not one of ['ATTACKER', 'EVENT']"),
+    ({"cardId": "KURIBOH", "trigger": "ON_OPP_SUMMON", "steps": [{"op": "SK_DESTROY", "target": "ATTACKER"}]},
+     "a step with target ATTACKER is only valid in a TRAP_ON_ATTACK or TRAP_ON_DIRECT_DAMAGE_TAKEN entry"),
+    ({"cardId": "KURIBOH", "trigger": "ON_OPP_SUMMON",
+      "steps": [{"op": "SK_DRAW", "who": "EVENT_CONTROLLER", "count": 1}]},
+     "who EVENT_CONTROLLER is only for SK_CHANGE_LP"),
+    ({"cardId": "KURIBOH", "trigger": "ON_OPP_SUMMON",
+      "steps": [{"op": "SK_CHANGE_LP", "who": "EVENT_CONTROLLER", "amount": -500}]},
+     "who EVENT_CONTROLLER is only for SK_CHANGE_LP in an ON_ANY_SPELL or TRAP_ON_ANY_SPELL entry"),
+    ({"cardId": "NIGHTMARE_WHEEL", "kind": "SPELL", "trigger": "ACTIVATE", "stays_on_field": True,
+      "steps": [{"op": "SK_BIND", "who": "EVENT_CONTROLLER", "rules": ["CANNOT_ATTACK"]}]},
+     "who 'EVENT_CONTROLLER' is not one of"),
+    ({"cardId": "KURIBOH", "trigger": "ON_ANY_SPELL",
+      "steps": [{"op": "SK_DESTROY", "who": "OPP", "zone": "MONSTERS", "count": 1,
+                 "filter": {"types": ["FISH"], "type": "FISH"}}]},
+     "type and types are exclusive"),
+    ({"cardId": "KURIBOH", "trigger": "ON_ANY_SPELL",
+      "steps": [{"op": "SK_BANISH", "who": "SELF", "zone": "MONSTERS", "count": 1, "filter": {"types": []}}]},
+     "types must be a non-empty list"),
+    ({"cardId": "KURIBOH", "trigger": "ON_ANY_SPELL",
+      "steps": [{"op": "SK_BANISH", "who": "SELF", "zone": "MONSTERS", "count": 1, "filter": {"types": "AQUA"}}]},
+     "types must be a non-empty list"),
+    ({"cardId": "KURIBOH", "trigger": "ON_ANY_SPELL",
+      "steps": [{"op": "SK_BANISH", "who": "SELF", "zone": "MONSTERS", "count": 1, "filter": {"types": ["DRAGONX"]}}]},
+     "unknown card type 'DRAGONX'"),
+    ({"cardId": "KURIBOH", "trigger": "ON_ANY_SPELL",
+      "steps": [{"op": "SK_BANISH", "who": "SELF", "zone": "MONSTERS", "count": 1, "filter": {"types": ["FISH", "FISH"]}}]},
+     "types repeats 'FISH'"),
+]
+
+
+def check_monster_event_rejections() -> None:
+    """Every rejected monster-event / EVENT / types shape must raise with its fragment."""
+    for entry, fragment in MONSTER_EVENT_REJECTS:
+        try:
+            render_scripts_table([entry], "in-memory monster event rejection")
+        except SystemExit as exc:
+            if fragment not in str(exc):
+                raise SystemExit(f"monster event {entry}: message {exc} lacks {fragment!r}")
+            continue
+        raise SystemExit(f"monster event {entry} was accepted; it must be rejected")
+    print(f"monster event rejections ok ({len(MONSTER_EVENT_REJECTS)} cases)")
+
+
+# The new triggers' registry rows: the event code, and PER_COPY where the design says so (ON_ANY_SPELL, ON_OPP_SUMMON and
+# the trap copy on any Spell fire for every face-up or Set copy; the battle triggers name one zone).
+MONSTER_EVENT_ROW_WANT = {
+    "ON_ANY_SPELL": ("EFFECT_EVENT_ON_CARD_ACTIVATE", True),
+    "ON_BATTLE_DESTROYS": ("EFFECT_EVENT_ON_BATTLE_DESTROYS", False),
+    "ON_BATTLE_DAMAGE": ("EFFECT_EVENT_ON_BATTLE_DAMAGE", False),
+    "ON_OPP_SUMMON": ("EFFECT_EVENT_ON_SUMMON", True),
+    "TRAP_ON_ANY_SPELL": ("EFFECT_EVENT_ON_CARD_ACTIVATE", True),
+}
+
+
+def check_monster_event_rows() -> None:
+    """Each new trigger's sample renders one row with its event code and per-copy flag; EVENT, EVENT_CONTROLLER and the
+    types mask render."""
+    rows, _ = build_registry_rows({"scripts": SKELETON_TRIGGER_SAMPLES, "effects": []})
+    for index, sample in enumerate(SKELETON_TRIGGER_SAMPLES):
+        trig = sample["trigger"]
+        if trig not in MONSTER_EVENT_ROW_WANT:
+            continue
+        code, per_copy = MONSTER_EVENT_ROW_WANT[trig]
+        got = [r for r in rows if r.script_index == index]
+        if len(got) != 1 or got[0].code != code:
+            raise SystemExit(f"{trig}: want one row with {code}, got {[r.code for r in got]}")
+        if ("EFFECT_FLAG_PER_COPY" in got[0].flags) != per_copy:
+            raise SystemExit(f"{trig}: PER_COPY flag should be {per_copy}; flags are {got[0].flags}")
+    event_text = render_scripts_table([SKELETON_TRIGGER_SAMPLES[-2]], "in-memory EVENT sample")
+    if "EFFECT_STEP_EVENT" not in event_text:
+        raise SystemExit("target EVENT did not render")
+    who_text = render_scripts_table([SKELETON_TRIGGER_SAMPLES[-1]], "in-memory EVENT_CONTROLLER sample")
+    if "EFFECT_WHO_EVENT_CONTROLLER" not in who_text:
+        raise SystemExit("who EVENT_CONTROLLER did not render")
+    types_text = render_scripts_table([{"cardId": "KURIBOH", "trigger": "ON_ANY_SPELL", "steps": [
+        {"op": "SK_BANISH", "who": "SELF", "zone": "MONSTERS", "count": 1,
+         "filter": {"card_kind": "MONSTER", "level_max": 4, "types": ["FISH", "SEA_SERPENT", "AQUA"]}}]}],
+        "in-memory types sample")
+    if "(1u << TYPE_FISH) | (1u << TYPE_SEA_SERPENT) | (1u << TYPE_AQUA)" not in types_text \
+            or "EFFECT_FILTER_HAS_TYPES" not in types_text:
+        raise SystemExit("types filter did not render its mask")
+    print(f"monster event rows ok ({len(MONSTER_EVENT_ROW_WANT)} triggers)")
+
+
 def check_skeleton_sample() -> int:
     """Render in-memory scripts that use every SK_ op and every trigger; write nothing."""
     text = render_scripts_table([SKELETON_SAMPLE_SCRIPT], "in-memory skeleton sample")
@@ -1811,6 +2063,8 @@ def check_skeleton_sample() -> int:
     check_bind_rejections()
     check_trap_window_rejections()
     check_trap_event_rejections()
+    check_monster_event_rejections()
+    check_monster_event_rows()
     check_two_effect_card()
     check_rule_entries()
     return 0

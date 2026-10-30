@@ -15515,10 +15515,10 @@
       "password": [7, 5, 8, 2, 0, 6, 7, 2],
       "description": {
         "symbol": "gDescription_CurseOfDarkness",
-        "pages": "Each time a Spell Card is activated, immediately after it resolves, the player that activated it takes 1000 damage."
+        "pages": "Each time a Spell Card is activated, the player who activated it takes 1000 damage immediately after it resolves."
       },
       "effect_texts": {
-        "popup_1": "Each spell activation deals 1000 damage."
+        "popup_1": "Each time a Spell Card is activated, the player who activated it takes 1000 damage immediately after it resolves."
       }
     },
     {
@@ -23857,10 +23857,10 @@
       "password": [8, 3, 9, 8, 6, 5, 7, 8],
       "description": {
         "symbol": "gDescription_KingTigerWanghu",
-        "pages": "When a monster(s) with 1400 or less ATK is Normal Summoned or Special Summoned: Destroy those monsters with 1400 or less ATK. This card must be face-up on the field to activate and to resolve this effect."
+        "pages": "When a monster with 1400 or less ATK is Normal or Special Summoned: Destroy it, if this card is face-up."
       },
       "effect_texts": {
-        "popup_1": "When a monster with 1400 or less ATK is Summoned: Destroy it.",
+        "popup_1": "When a monster with 1400 or less ATK is Normal or Special Summoned: Destroy it, if this card is face-up.",
         "popup_2": "Must be face-up."
       }
     },

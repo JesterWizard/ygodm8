@@ -111,7 +111,8 @@ B2 = {
         "new_text": NEW_FORGOTTEN_TEMPLE,
         "entries": [{"trigger": "TRAP_ON_OPP_TURN_START", "stays": False,
                      "steps": [{"op": "SK_BANISH", "who": "SELF", "zone": "MONSTERS", "count": 1, "pick": True,
-                                "filter": {"card_kind": "MONSTER", "level_max": 4, "type": "AQUA"}}]}],
+                                "filter": {"card_kind": "MONSTER", "level_max": 4,
+                                           "types": ["FISH", "SEA_SERPENT", "AQUA"]}}]}],
         "rows": [("EFFECT_EVENT_ON_TURN_STANDBY", PER_COPY, "EffectCond_SkelTrapOppTurnStart")],
     },
 }
@@ -230,9 +231,10 @@ class B2ManifestTests(unittest.TestCase):
         triggers = [e["trigger"] for e in self._entries("NEEDLE_WALL")]
         self.assertEqual(triggers, ["TRAP_ON_OPP_TURN_START", "TRAP_ON_MY_STANDBY"])
 
-    def test_forgotten_temple_filter_is_aqua_only(self):
+    def test_forgotten_temple_filter_is_fish_sea_serpent_aqua(self):
         step = self._entries("FORGOTTEN_TEMPLE_OF_THE_DEEP")[0]["steps"][0]
-        self.assertEqual(step["filter"]["type"], "AQUA")
+        self.assertEqual(step["filter"]["types"], ["FISH", "SEA_SERPENT", "AQUA"])
+        self.assertNotIn("type", step["filter"])
         self.assertEqual(step["filter"]["level_max"], 4)
 
 

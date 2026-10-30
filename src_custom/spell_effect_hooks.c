@@ -4,7 +4,6 @@
 #include "constants/card_ids.h"
 #include "constants/spell_effects.h"
 #include "cost_down.h"
-#include "curse_of_darkness.h"
 #include "custom_field_spell.h"
 #include "soul_taker.h"
 #include "spell_effects.h"
@@ -195,10 +194,6 @@ static void ActivateSpellEffect__Body(void)
     if (!TryResolveSpellActivationThroughTraps(gSpellEffectData.id))
       return;
   }
-
-  TryApplyCurseOfDarknessSpellDamage();
-  if (IsDuelOver() == TRUE)
-    return;
 
   if (IsWorldSuppressionNegatingFieldSpell(gSpellEffectData.id)) {
     struct DuelCard *zone = gTurnZones[gSpellEffectData.row1][gSpellEffectData.col1];

@@ -168,7 +168,7 @@ class TestTargetAttacker(unittest.TestCase):
     def test_unknown_target_value_is_refused(self):
         with self.assertRaises(SystemExit) as ctx:
             GEN.render_scripts_table([_trap_entry(steps=[{"op": "SK_DESTROY", "target": "DEFENDER"}])], "t")
-        self.assertIn("is not one of ['ATTACKER']", str(ctx.exception))
+        self.assertIn("is not one of ['ATTACKER', 'EVENT']", str(ctx.exception))
 
     def test_stage_attacker_needs_perm_or_temp(self):
         with self.assertRaises(SystemExit) as ctx:

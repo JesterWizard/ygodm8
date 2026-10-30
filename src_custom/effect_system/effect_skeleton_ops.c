@@ -1104,6 +1104,93 @@ static enum DuelActionResult AttackerStep(const struct EffectScriptStep *step, c
   }
 }
 
+/* ---- "target": "EVENT" (ON_OPP_SUMMON entries) -------------------------------------- */
+
+/* The monster the event names (run->eventZone), while it still holds the card the event named. NULL otherwise, so a
+ * second copy of the trigger finds nothing once the first has destroyed or moved the monster. */
+static struct DuelCard *EventZone(const struct EffectRunCtx *run)
+{
+  struct DuelCard *zone;
+
+  if (run == NULL || run->eventZone == NULL)
+    return NULL;
+  zone = run->eventZone;
+  if (zone->id == CARD_NONE || zone->id != run->eventCardId)
+    return NULL;
+  return zone;
+}
+
+/* Gate and run share this: the event monster matches the step's filter (and, for destroy / return / banish, is not a god). */
+static u8 EventStepMatches(const struct EffectScriptStep *step, const struct EffectRunCtx *run, u8 flags)
+{
+  struct DuelCard *zone = EventZone(run);
+
+  if (zone == NULL)
+    return FALSE;
+  return SlotMatches(zone->id, zone, step->filter, run, flags);
+}
+
+static u8 EventStepHasTarget(const struct EffectScriptStep *step, const struct EffectRunCtx *run)
+{
+  switch (step->op) {
+  case EFFECT_SCRIPT_SK_DESTROY:
+  case EFFECT_SCRIPT_SK_RETURN_TO_HAND:
+  case EFFECT_SCRIPT_SK_BANISH:
+    return EventStepMatches(step, run, SK_FLAG_SKIP_GODS);
+  case EFFECT_SCRIPT_SK_STAGE:
+    return EventStepMatches(step, run, 0);
+  default:
+    return FALSE;
+  }
+}
+
+/* Runs an EVENT step (a0 has EFFECT_STEP_EVENT). The acting duelist is the event's (the summoner, for ON_OPP_SUMMON), so
+ * destroy sends the monster to that duelist's graveyard, as the attacker path does for its owner. */
+static enum DuelActionResult EventStep(const struct EffectScriptStep *step, const struct EffectRunCtx *run)
+{
+  struct DuelCard *zone = EventZone(run);
+  enum DuelActionResult result;
+
+  if (!IsValidTurnDuelist(run->eventDuelist))
+    return DUEL_ACTION_INVALID;
+  if (zone == NULL)
+    return DUEL_ACTION_NO_TARGET;
+
+  switch (step->op) {
+  case EFFECT_SCRIPT_SK_DESTROY:
+  case EFFECT_SCRIPT_SK_RETURN_TO_HAND:
+  case EFFECT_SCRIPT_SK_BANISH:
+    if (!EventStepMatches(step, run, SK_FLAG_SKIP_GODS))
+      return DUEL_ACTION_NO_TARGET;
+    if (step->op == EFFECT_SCRIPT_SK_DESTROY)
+      result = ActOnFieldZone(SK_ACT_DESTROY, run->eventDuelist, zone);
+    else if (step->op == EFFECT_SCRIPT_SK_RETURN_TO_HAND)
+      result = ActOnFieldZone(SK_ACT_RETURN_TO_HAND, run->eventDuelist, zone);
+    else
+      result = ActOnFieldZone(SK_ACT_BANISH, run->eventDuelist, zone);
+    if (result == DUEL_ACTION_DUEL_OVER || IsDuelOver() == TRUE)
+      return DUEL_ACTION_DUEL_OVER;
+    return result;
+  case EFFECT_SCRIPT_SK_STAGE:
+    if (!EventStepMatches(step, run, 0))
+      return DUEL_ACTION_NO_TARGET;
+    ApplyStages(zone, (u8)(step->a1 == 1), step->s0);
+    Duel_RefreshMonsterStatOverlays();
+    return DUEL_ACTION_OK;
+  default:
+    return DUEL_ACTION_INVALID;
+  }
+}
+
+/* who EVENT_CONTROLLER (SK_CHANGE_LP): the duelist the event names. */
+static enum DuelActionResult ChangeLpEventController(const struct EffectScriptStep *step,
+                                                     const struct EffectRunCtx *run)
+{
+  if (!IsValidTurnDuelist(run->eventDuelist))
+    return DUEL_ACTION_NO_TARGET;
+  return ChangeLpFor(run->eventDuelist, step, run);
+}
+
 /* ---- target check (EffectCond_SkeletonGate) ---------------------------------------- */
 
 /* Matches in zoneKind over the duelists of who (the same walk the op makes). */
@@ -1136,6 +1223,8 @@ u8 EffectSkeleton_StepHasTarget(const struct EffectScriptStep *step,
 
   if (plain.a0 & EFFECT_STEP_ATTACKER)
     return AttackerStepHasTarget(&plain, run);
+  if (plain.a0 & EFFECT_STEP_EVENT)
+    return EventStepHasTarget(&plain, run);
 
   switch (plain.op) {
   case EFFECT_SCRIPT_SK_DESTROY:
@@ -1254,11 +1343,15 @@ enum DuelActionResult EffectSkeleton_RunStep(const struct EffectScriptStep *step
 
   if (step->a0 & EFFECT_STEP_ATTACKER)
     return AttackerStep(step, run);
+  if (step->a0 & EFFECT_STEP_EVENT)
+    return EventStep(step, run);
 
   switch (step->op) {
   case EFFECT_SCRIPT_SK_DRAW:
     return ForEachWho(step, run, DrawFor);
   case EFFECT_SCRIPT_SK_CHANGE_LP:
+    if (step->a0 == EFFECT_WHO_EVENT_CONTROLLER)
+      return ChangeLpEventController(step, run);
     return ForEachWho(step, run, ChangeLpFor);
   case EFFECT_SCRIPT_SK_MILL:
     return ForEachWho(step, run, MillFor);
@@ -1350,7 +1443,7 @@ u8 EffectFilter_MatchCard(u8 filterIndex, u16 cardId, const struct DuelCard *zon
     return FALSE;
   }
 
-  needInfo = (filter->flags & (EFFECT_FILTER_HAS_TYPE | EFFECT_FILTER_HAS_ATTRIBUTE)) != 0
+  needInfo = (filter->flags & (EFFECT_FILTER_HAS_TYPE | EFFECT_FILTER_HAS_TYPES | EFFECT_FILTER_HAS_ATTRIBUTE)) != 0
       || filter->levelMin != 0 || filter->levelMax != 0xFF
       || filter->atkMin != 0 || filter->atkMax != 0xFFFF
       || filter->defMin != 0 || filter->defMax != 0xFFFF;
@@ -1358,6 +1451,8 @@ u8 EffectFilter_MatchCard(u8 filterIndex, u16 cardId, const struct DuelCard *zon
     /* Base card data: the "no min / no max" sentinels make these range checks total. */
     SetCardInfo(cardId);
     if ((filter->flags & EFFECT_FILTER_HAS_TYPE) && gCardInfo.type != filter->type)
+      return FALSE;
+    if ((filter->flags & EFFECT_FILTER_HAS_TYPES) && (filter->typeMask & (1u << gCardInfo.type)) == 0)
       return FALSE;
     if ((filter->flags & EFFECT_FILTER_HAS_ATTRIBUTE) && gCardInfo.attribute != filter->attribute)
       return FALSE;

@@ -25,7 +25,6 @@
 #include "skull_invitation.h"
 #include "self_destruct_button.h"
 #include "blasting_the_ruins.h"
-#include "curse_of_darkness.h"
 #include "solar_ray.h"
 #include "level_limit_area_a.h"
 #include "angels_tear.h"
@@ -348,7 +347,6 @@ static bool8 RunDuelTurnLoop(void) {
     TryActivateSkullInvitationOnOpponentTurnStart();
     TryActivateSelfDestructButtonOnOpponentTurnStart();
     TryActivateBlastingTheRuinsOnOpponentTurnStart();
-    TryActivateCurseOfDarknessOnOpponentTurnStart();
     TryActivateSolarRayOnOpponentTurnStart();
     TryActivateLevelLimitAreaAOnOpponentTurnStart();
     TryActivateAngelsTearOnOpponentTurnStart();

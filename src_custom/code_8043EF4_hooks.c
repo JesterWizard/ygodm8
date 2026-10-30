@@ -181,7 +181,6 @@
 #include "harpie_lady_phoenix_formation.h"
 #include "harpies_feather_storm.h"
 #include "gravity_bind.h"
-#include "curse_of_darkness.h"
 #include "coffin_seller.h"
 #include "dark_room_of_nightmare.h"
 #include "nightmare_horse.h"

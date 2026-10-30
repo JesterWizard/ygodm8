@@ -12,7 +12,9 @@
 enum EffectWho {
   EFFECT_WHO_SELF = 0,
   EFFECT_WHO_OPP = 1,
-  EFFECT_WHO_BOTH = 2 /* controller, then opponent */
+  EFFECT_WHO_BOTH = 2, /* controller, then opponent */
+  /* SK_CHANGE_LP only: the duelist the event names (its activator). See EffectRunCtx.eventDuelist. */
+  EFFECT_WHO_EVENT_CONTROLLER = 3
 };
 
 /* a1 of zone-taking SK ops (and a1 of SK_SPECIAL_SUMMON as "from"). */
@@ -45,6 +47,10 @@ enum EffectZone {
  * step carrying it never reaches the who-based code. Set by the generator. */
 #define EFFECT_STEP_ATTACKER 0x20
 
+/* a0 bit of a field step that acts on the event's monster ("target": "EVENT", ON_OPP_SUMMON entries only): the zone is
+ * the monster the event names (EffectRunCtx.eventZone), not a who. Checked before who is read, as ATTACKER is. */
+#define EFFECT_STEP_EVENT 0x10
+
 /* Most candidates one pick can offer: both duelists, 5 monster + 5 backrow zones each. */
 #define EFFECT_SKEL_PICK_MAX (MAX_ZONES_IN_ROW * 4)
 
@@ -60,6 +66,7 @@ enum EffectFilterKind {
 #define EFFECT_FILTER_EXCLUDE_SELF  0x02
 #define EFFECT_FILTER_HAS_TYPE      0x04
 #define EFFECT_FILTER_HAS_ATTRIBUTE 0x08
+#define EFFECT_FILTER_HAS_TYPES     0x10 /* "types": typeMask holds the allowed types (OR), not one type */
 
 /* One row of sEffectFilters (generated). Index 0 always matches any non-empty card. */
 struct EffectFilter {
@@ -74,6 +81,7 @@ struct EffectFilter {
   u16 defMin;    /* base DEF; 0 = no min */
   u16 defMax;    /* 0xFFFF = no max */
   u16 cardId;    /* CARD_NONE = any */
+  u32 typeMask;  /* HAS_TYPES: bit (1 << TYPE_*) for each allowed type; 0 otherwise */
   const char *nameContains; /* NULL = any; matched with Duel_CardNameContains */
 };
 
@@ -86,6 +94,12 @@ struct EffectRunCtx {
    * Then the monster is attacker (the event's dealing monster, TRAP_ON_DIRECT_DAMAGE_TAKEN), which may be NULL. */
   struct DuelCard *attacker;
   u8 attackerFromEvent;
+  /* The event that started the run (EFFECT_EVENT_* payload), for "target": "EVENT" and who EVENT_CONTROLLER. eventZone is the
+   * event's zone and eventCardId its card; the step checks the zone still holds that card. eventDuelist is turn-relative
+   * (the event's fixed controller), or 0xFF when the event names no duelist. All NULL / CARD_NONE / 0xFF with no event. */
+  struct DuelCard *eventZone;
+  u16 eventCardId;
+  u8 eventDuelist;
 };
 
 struct EffectScriptStep;
@@ -165,6 +179,12 @@ u8 EffectCond_SkelStandby(struct EffectCtx *ctx);
 u8 EffectCond_SkelEndPhase(struct EffectCtx *ctx);
 u8 EffectCond_SkelOppActivate(struct EffectCtx *ctx);
 u8 EffectCond_SkelPermanent(struct EffectCtx *ctx);
+/* Monster event triggers (monsters only; a face-up copy on the field): any Spell activation (per copy), the battle this card
+ * won, the battle damage this card dealt, and the opponent's summon (per copy, ON_OPP_SUMMON). Counts only. */
+u8 EffectCond_SkelAnySpell(struct EffectCtx *ctx);
+u8 EffectCond_SkelBattleDestroys(struct EffectCtx *ctx);
+u8 EffectCond_SkelBattleDamage(struct EffectCtx *ctx);
+u8 EffectCond_SkelOppSummon(struct EffectCtx *ctx);
 /* Trap events (TRAP_ON_*): the trap is a copy of the owner in the backrow of the duelist the event names, Set or
  * stays_on_field (face-up, as TRAP_ON_MY_STANDBY needs). Counts only, no side effects. */
 u8 EffectCond_SkelTrapOppTurnStart(struct EffectCtx *ctx);
@@ -173,6 +193,7 @@ u8 EffectCond_SkelTrapOppSpell(struct EffectCtx *ctx);
 u8 EffectCond_SkelTrapBattleDamageDealt(struct EffectCtx *ctx);
 u8 EffectCond_SkelTrapDirectDamageTaken(struct EffectCtx *ctx);
 u8 EffectCond_SkelTrapDamageTaken(struct EffectCtx *ctx);
+u8 EffectCond_SkelTrapAnySpell(struct EffectCtx *ctx);
 
 /* effect_skeleton_pick.c: human picks one zone from candidates (count >= 1, <= EFFECT_SKEL_PICK_MAX)
  * with the duel cursor. origin (may be NULL) sets the scroll start and the cursor's return spot

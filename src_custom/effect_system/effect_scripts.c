@@ -366,5 +366,8 @@ u8 EffectScript_Run(const struct EffectScript *script)
   run.source = NULL;
   run.attacker = NULL;
   run.attackerFromEvent = FALSE;
+  run.eventZone = NULL;
+  run.eventCardId = CARD_NONE;
+  run.eventDuelist = 0xFF;
   return EffectScript_RunAs(script, &run);
 }

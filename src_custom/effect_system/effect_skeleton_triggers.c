@@ -158,16 +158,113 @@ u8 EffectCond_SkelPermanent(struct EffectCtx *ctx)
   return TRUE;
 }
 
-/* ---- trap events (TRAP_ON_*) ---------------------------------------------------------------
- * A trap event entry fires for its controller when the event happens, if the trap is in the controller's backrow and
- * is Set, or is face-up because it stays_on_field. A Set trap that fires is turned face-up by EffectOp_RunScript and,
- * unless it stays, goes to the graveyard (SK_DESTROY_SELF). A trap that Royal Decree or another lock blocks does not
- * fire (Duel_IsCardActivationBlocked). Guards never refuse for lack of targets. */
+/* ---- monster events ----------------------------------------------------------------------
+ * ON_ANY_SPELL, ON_BATTLE_DESTROYS, ON_BATTLE_DAMAGE and ON_OPP_SUMMON. The owner is a monster that must be face-up on the
+ * field. The guards only count, so they are safe in the AI simulation. They never refuse for lack of targets (the steps
+ * return NO_TARGET, as for the other triggers). */
 
 static u8 OtherFixedDuelist(u8 fixedDuelist)
 {
   return fixedDuelist == DUEL_PLAYER ? DUEL_OPPONENT : DUEL_PLAYER;
 }
+
+/* Turn-relative monster row of a fixed duelist. */
+static u8 MonsterRowOfFixed(u8 fixedDuelist)
+{
+  if (gTurnDuelistBattleState[ACTIVE_DUELIST] == &gDuel.duelistbattleState[fixedDuelist])
+    return ACTIVE_DUELIST_MONSTER_ROW;
+  return INACTIVE_DUELIST_MONSTER_ROW;
+}
+
+/* The copyIndex-th face-up copy of cardId on either monster row (the active duelist's row first). */
+static struct DuelCard *FaceUpMonsterCopyAnySide(u16 cardId, u8 copyIndex)
+{
+  u8 skip = copyIndex;
+  struct DuelCard *zone = FaceUpZoneOnRow(cardId, ACTIVE_DUELIST_MONSTER_ROW, &skip);
+
+  if (zone == NULL)
+    zone = FaceUpZoneOnRow(cardId, INACTIVE_DUELIST_MONSTER_ROW, &skip);
+  return zone;
+}
+
+/* ON_ANY_SPELL: a Spell activation by either duelist (EFFECT_EVENT_ACTIVATE_SPELL). Every face-up copy fires (per copy). */
+u8 EffectCond_SkelAnySpell(struct EffectCtx *ctx)
+{
+  const struct EffectEvent *ev = ctx->event;
+  struct DuelCard *zone;
+
+  if (ev == NULL || ctx->effect == NULL || !(ev->flags & EFFECT_EVENT_ACTIVATE_SPELL))
+    return FALSE;
+  zone = FaceUpMonsterCopyAnySide(ctx->effect->cardId, ctx->copyIndex);
+  if (zone == NULL)
+    return FALSE;
+  ctx->zone = zone;
+  return TRUE;
+}
+
+/* ON_BATTLE_DESTROYS: the event names this card as the battle winner (ev->zone is its zone, ev->cardId its id). */
+u8 EffectCond_SkelBattleDestroys(struct EffectCtx *ctx)
+{
+  const struct EffectEvent *ev = ctx->event;
+  u16 owner = ctx->effect != NULL ? ctx->effect->cardId : CARD_NONE;
+
+  if (ev == NULL || ev->type != EFFECT_EVENT_ON_BATTLE_DESTROYS || owner == CARD_NONE)
+    return FALSE;
+  if (ev->cardId != owner || ev->zone == NULL || ev->zone->id != owner)
+    return FALSE;
+  if (!EffectZone_IsFaceUpForEffects(ev->zone))
+    return FALSE;
+  ctx->zone = ev->zone;
+  return TRUE;
+}
+
+/* ON_BATTLE_DAMAGE: the event names this card as the dealer (ev->zone is its zone). The damaged duelist is then the
+ * opponent, which the event carries. */
+u8 EffectCond_SkelBattleDamage(struct EffectCtx *ctx)
+{
+  const struct EffectEvent *ev = ctx->event;
+  u16 owner = ctx->effect != NULL ? ctx->effect->cardId : CARD_NONE;
+
+  if (ev == NULL || ev->type != EFFECT_EVENT_ON_BATTLE_DAMAGE || owner == CARD_NONE)
+    return FALSE;
+  if (ev->cardId != owner || ev->zone == NULL || ev->zone->id != owner)
+    return FALSE;
+  if (!EffectZone_IsFaceUpForEffects(ev->zone))
+    return FALSE;
+  ctx->zone = ev->zone;
+  return TRUE;
+}
+
+/* ON_OPP_SUMMON: EFFECT_EVENT_ON_SUMMON for a face-up monster whose controller is not the owner's. The owner is a face-up
+ * copy on the other side (the copyIndex-th, per copy). The summoned monster must still hold the card the event named. */
+u8 EffectCond_SkelOppSummon(struct EffectCtx *ctx)
+{
+  const struct EffectEvent *ev = ctx->event;
+  u16 owner = ctx->effect != NULL ? ctx->effect->cardId : CARD_NONE;
+  struct DuelCard *zone;
+  u8 skip;
+
+  if (ev == NULL || ev->type != EFFECT_EVENT_ON_SUMMON || owner == CARD_NONE || ev->controller > DUEL_OPPONENT)
+    return FALSE;
+  if (ev->cardId == CARD_NONE || ev->zone == NULL || ev->zone->id != ev->cardId)
+    return FALSE;
+  if (!EffectZone_IsFaceUpForEffects(ev->zone))
+    return FALSE;
+
+  skip = ctx->copyIndex;
+  zone = FaceUpZoneOnRow(owner, MonsterRowOfFixed(OtherFixedDuelist(ev->controller)), &skip);
+  if (zone == NULL)
+    return FALSE;
+  ctx->zone = zone;
+  return TRUE;
+}
+
+/* ---- trap events (TRAP_ON_*) ---------------------------------------------------------------
+ * A trap event entry fires for its controller when the event happens, if the trap is in the controller's backrow and
+ * is Set, or is face-up because it stays_on_field. A Set trap that fires is turned face-up by EffectOp_RunScript and,
+ * unless it stays, goes to the graveyard (SK_DESTROY_SELF). A trap that Royal Decree or another lock blocks does not
+ * fire (Duel_IsCardActivationBlocked). Unlike the monster guards, a trap event also runs the skeleton gate: a copy whose
+ * steps have no target does not fire, so it is not used up (a flip-only entry has no steps and passes). */
 
 /* Turn row of a duelist's backrow (the trap guards read the turn rows, as the other guards do). */
 static u8 BackrowTurnRowOf(u8 fixedDuelist)
@@ -177,24 +274,11 @@ static u8 BackrowTurnRowOf(u8 fixedDuelist)
   return INACTIVE_DUELIST_BACKROW;
 }
 
-/* The copy of the owner (a trap) in one duelist's backrow that the event may resolve, or NULL.
- * faceUpOnly: a face-up copy only (TRAP_ON_MY_STANDBY). Otherwise:
- *  - a stays_on_field owner: the copyIndex-th copy on the row, Set or face-up. Its copies stay on the field, so
- *    copyIndex is stable across the per-copy loop (RunPerCopyRow).
- *  - any other owner: the first Set copy, whatever copyIndex is. Each such copy leaves the field when it resolves, so
- *    the next Set copy is then the first one. */
-static struct DuelCard *TrapEventCopy(u16 owner, u8 fixedDuelist, u8 copyIndex, u8 faceUpOnly)
+/* One backrow row's copy of owner, by the rules below. skip counts the matches to pass (see TrapEventCopy). */
+static struct DuelCard *TrapCopyOnRow(u16 owner, u8 row, u8 stays, u8 faceUpOnly, u8 *skip)
 {
-  u8 row;
-  u8 stays;
-  u8 skip = copyIndex;
   u8 col;
 
-  if (owner == CARD_NONE || fixedDuelist > DUEL_OPPONENT || Duel_IsCardActivationBlocked(owner))
-    return NULL;
-
-  row = BackrowTurnRowOf(fixedDuelist);
-  stays = Effect_CardStaysOnField(owner);
   for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
     struct DuelCard *zone = gTurnZones[row][col];
 
@@ -208,14 +292,46 @@ static struct DuelCard *TrapEventCopy(u16 owner, u8 fixedDuelist, u8 copyIndex, 
         return zone;
       continue;
     }
-    if (skip == 0)
+    if (*skip == 0)
       return zone;
-    skip--;
+    (*skip)--;
   }
   return NULL;
 }
 
-/* Sets ctx->zone to the trap copy on fixedDuelist's backrow and TRUE, or FALSE. */
+/* The copy of the owner (a trap) in one duelist's backrow that the event may resolve, or NULL.
+ * faceUpOnly: a face-up copy only (TRAP_ON_MY_STANDBY). Otherwise:
+ *  - a stays_on_field owner: the copyIndex-th copy on the row, Set or face-up. Its copies stay on the field, so
+ *    copyIndex is stable across the per-copy loop (RunPerCopyRow).
+ *  - any other owner: the first Set copy, whatever copyIndex is. Each such copy leaves the field when it resolves, so
+ *    the next Set copy is then the first one. */
+static struct DuelCard *TrapEventCopy(u16 owner, u8 fixedDuelist, u8 copyIndex, u8 faceUpOnly)
+{
+  u8 skip = copyIndex;
+
+  if (owner == CARD_NONE || fixedDuelist > DUEL_OPPONENT || Duel_IsCardActivationBlocked(owner))
+    return NULL;
+  return TrapCopyOnRow(owner, BackrowTurnRowOf(fixedDuelist), Effect_CardStaysOnField(owner), faceUpOnly, &skip);
+}
+
+/* TRAP_ON_ANY_SPELL: the copyIndex-th copy on either backrow (the active duelist's first), by the same rules. */
+static struct DuelCard *TrapEventCopyAnySide(u16 owner, u8 copyIndex)
+{
+  u8 skip = copyIndex;
+  u8 stays;
+  struct DuelCard *zone;
+
+  if (owner == CARD_NONE || Duel_IsCardActivationBlocked(owner))
+    return NULL;
+  stays = Effect_CardStaysOnField(owner);
+  zone = TrapCopyOnRow(owner, ACTIVE_DUELIST_BACKROW, stays, FALSE, &skip);
+  if (zone == NULL)
+    zone = TrapCopyOnRow(owner, INACTIVE_DUELIST_BACKROW, stays, FALSE, &skip);
+  return zone;
+}
+
+/* Sets ctx->zone to the trap copy on fixedDuelist's backrow and TRUE when the copy's steps have a target (the
+ * skeleton gate, as ACTIVATE rows; a trap with no legal target is not used up). Otherwise FALSE. */
 static u8 TrapEventFor(struct EffectCtx *ctx, u8 fixedDuelist, u8 faceUpOnly)
 {
   struct DuelCard *zone;
@@ -226,7 +342,22 @@ static u8 TrapEventFor(struct EffectCtx *ctx, u8 fixedDuelist, u8 faceUpOnly)
   if (zone == NULL)
     return FALSE;
   ctx->zone = zone;
-  return TRUE;
+  return EffectCond_SkeletonGate(ctx);
+}
+
+/* TRAP_ON_ANY_SPELL: ON_CARD_ACTIVATE for a Spell, by either duelist. The copy is on either backrow. */
+u8 EffectCond_SkelTrapAnySpell(struct EffectCtx *ctx)
+{
+  const struct EffectEvent *ev = ctx->event;
+  struct DuelCard *zone;
+
+  if (ev == NULL || ctx->effect == NULL || !(ev->flags & EFFECT_EVENT_ACTIVATE_SPELL))
+    return FALSE;
+  zone = TrapEventCopyAnySide(ctx->effect->cardId, ctx->copyIndex);
+  if (zone == NULL)
+    return FALSE;
+  ctx->zone = zone;
+  return EffectCond_SkeletonGate(ctx);
 }
 
 /* TRAP_ON_OPP_TURN_START: ON_TURN_STANDBY, and the event's duelist (the one whose turn starts) is not the trap's. */

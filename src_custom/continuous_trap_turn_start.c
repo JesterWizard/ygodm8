@@ -37,7 +37,6 @@ void TryActivateTOUR_OF_DOOMOnOpponentTurnStart(void);
 void TryActivateAngelsTearOnOpponentTurnStart(void);
 void TryActivateBlastingTheRuinsOnOpponentTurnStart(void);
 void TryActivateCallOfTheHauntedOnOpponentTurnStart(void);
-void TryActivateCurseOfDarknessOnOpponentTurnStart(void);
 void TryActivateGiftOfTheMysticalElfOnOpponentTurnStart(void);
 void TryActivateJarOfGreedOnOpponentTurnStart(void);
 void TryActivateJustDesertsOnOpponentTurnStart(void);
@@ -88,7 +87,6 @@ void ContinuousTraps_TryActivateOnOpponentTurnStart(void)
   TryActivateAngelsTearOnOpponentTurnStart();
   TryActivateBlastingTheRuinsOnOpponentTurnStart();
   TryActivateCallOfTheHauntedOnOpponentTurnStart();
-  TryActivateCurseOfDarknessOnOpponentTurnStart();
   TryActivateGiftOfTheMysticalElfOnOpponentTurnStart();
   TryActivateJarOfGreedOnOpponentTurnStart();
   TryActivateJustDesertsOnOpponentTurnStart();
