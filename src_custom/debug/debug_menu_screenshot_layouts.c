@@ -31,7 +31,7 @@ const struct TimedDuelLayout sScreenshotLayout_Smoke APPEND_RODATA = {
   8000,
   FIELD_NONE,
   0,
-  0,
+  2,
   CARD_NONE,
 };
 
@@ -55,7 +55,7 @@ const struct TimedDuelLayout sScreenshotLayout_ShiningDragon APPEND_RODATA = {
   8000,
   FIELD_NONE,
   0,
-  0,
+  2,
   CARD_NONE,
 };
 
@@ -79,7 +79,7 @@ const struct TimedDuelLayout sScreenshotLayout_SpearDragon APPEND_RODATA = {
   8000,
   FIELD_NONE,
   0,
-  0,
+  2,
   CARD_NONE,
 };
 
@@ -103,7 +103,7 @@ const struct TimedDuelLayout sScreenshotLayout_KaiserGlider APPEND_RODATA = {
   8000,
   FIELD_NONE,
   0,
-  0,
+  2,
   CARD_NONE,
 };
 
@@ -127,7 +127,7 @@ const struct TimedDuelLayout sScreenshotLayout_Mefist APPEND_RODATA = {
   8000,
   FIELD_NONE,
   0,
-  0,
+  2,
   CARD_NONE,
 };
 
@@ -151,7 +151,7 @@ const struct TimedDuelLayout sScreenshotLayout_Airknight APPEND_RODATA = {
   8000,
   FIELD_NONE,
   0,
-  0,
+  2,
   CARD_NONE,
 };
 
@@ -175,7 +175,7 @@ const struct TimedDuelLayout sScreenshotLayout_Mataza APPEND_RODATA = {
   8000,
   FIELD_NONE,
   0,
-  0,
+  2,
   CARD_NONE,
 };
 
@@ -199,7 +199,7 @@ const struct TimedDuelLayout sScreenshotLayout_GoblinKing APPEND_RODATA = {
   8000,
   FIELD_NONE,
   0,
-  0,
+  2,
   CARD_NONE,
 };
 
@@ -223,7 +223,7 @@ const struct TimedDuelLayout sScreenshotLayout_Granadora APPEND_RODATA = {
   8000,
   FIELD_NONE,
   0,
-  0,
+  2,
   CARD_NONE,
 };
 
@@ -247,6 +247,6 @@ const struct TimedDuelLayout sScreenshotLayout_GyakuGirePanda APPEND_RODATA = {
   8000,
   FIELD_NONE,
   0,
-  0,
+  2,
   CARD_NONE,
 };

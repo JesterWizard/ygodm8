@@ -728,3 +728,6 @@ _kernel_malloc_ewram gEffectSkelPickCancelled, 1
 @ Skeleton SK_BIND target bindings: [backrow slot][column], slot 0 = PLAYER_BACKROW, 1 = OPPONENT_BACKROW.
 @ Each slot is struct EffectBinding (effect_bind.c): 10 bytes, 2 * MAX_ZONES_IN_ROW(5) = 10 slots = 100 bytes.
 _kernel_malloc_ewram_array gEffectBindings, 0x64
+@ Set when Duel_EnterPickZoneTargetingFromRow runs; cleared before each PickZone resolver (1 byte).
+@ Tells a resolver that re-entered targeting apart from one that only recorded a choice.
+_kernel_malloc_ewram gPickZoneReentered, 1

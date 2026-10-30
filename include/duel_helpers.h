@@ -267,6 +267,8 @@ struct PickZoneState {
 };
 
 extern struct PickZoneState gPickZoneState;
+// Set when targeting is (re-)entered; see Duel_HandlePickZoneA.
+extern u8 gPickZoneReentered;
 
 // Register targeting callbacks.
 void Duel_SetupPickZone(PickZoneValidator validator,

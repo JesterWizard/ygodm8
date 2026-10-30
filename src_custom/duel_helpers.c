@@ -3537,6 +3537,7 @@ void Duel_EnterPickZoneTargetingFromRow(u8 fromFixedRow)
 
   PlayMusic(SFX_SELECT);
   gDuelCursor.state = DUEL_CURSOR_PICK_ZONE;
+  gPickZoneReentered = TRUE;
   gDuelCursor.currentY = targetRow;
   gDuelCursor.currentX = targetCol;
   DisplayCardInfoBar();
@@ -3556,10 +3557,13 @@ void Duel_HandlePickZoneA(void)
     return;
   }
 
+  gPickZoneReentered = FALSE;
   gPickZoneState.resolver(targetRow, targetCol);
 
-  /* If resolver re-entered targeting (multi-pick like Mobius), skip cleanup */
-  if (gDuelCursor.state == DUEL_CURSOR_PICK_ZONE)
+  /* If resolver re-entered targeting (multi-pick like Mobius), skip cleanup. The cursor state alone
+   * is not enough: a resolver that only records its choice (skeleton pick) leaves it at PICK too,
+   * and skipping cleanup then leaves the blocking input loop spinning forever. */
+  if (gDuelCursor.state == DUEL_CURSOR_PICK_ZONE && gPickZoneReentered)
     return;
 
   gDuelCursor.state = 0;
