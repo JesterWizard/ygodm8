@@ -20,15 +20,15 @@ The keep list rule and the per-card era calls are in [custom-card-keep-list.md](
 | Verdict | Cards |
 |---|---:|
 | Already one effect | 200 |
-| Split | 78 |
+| Split | 77 |
 | Needs an effect | 31 |
 | One effect today — swap suggested | 24 |
 | No effect | 12 |
-| Two effects | 2 |
+| Two effects | 3 |
 | **Total** | **347** |
 
-Suggested one-effect versions that the v1 skeleton vocabulary can express as written: **77 / 347**.
-Buildable today with implemented triggers and steps only: **48 / 347**.
+Suggested one-effect versions that the v1 skeleton vocabulary can express as written: **81 / 347**.
+Buildable today with implemented triggers and steps only: **64 / 347**.
 Cards outside these counts need a vocabulary addition (named in each entry's *missing* line) or a bespoke escape hatch.
 
 ## Engine-wide findings
@@ -44,6 +44,11 @@ in an emulator.
 | **Effect registry index lived in ROM** (confirmed) | `effect.c` built its card/event index at runtime into `APPEND_DATA` statics. `.append_data` is linked at `0x09800000` (ROM), so writes were dropped and every lookup read zeros. `Effect_TryActivate`, `Effect_QueryShouldActivate` and `Effect_DispatchEvent` never found anything: all 55 JSON scripts and all 32 hand-authored event rows were dead. Cards with no legacy fallback (Upstart Goblin) did nothing; Skyscraper's damage-step boost, Amazoness Village, Aroma Garden, Dark Magical Circle, Harpies' Hunting Ground and Ancient Gear Castle event effects never ran. | Index is now generated at build time as const data (`tools/generate_effect_scripts.py` → `effect_registry.inc`). |
 | Card art not regenerated after a keep-list change (confirmed) | The art stamp did not depend on `tools/custom_card_keep_list.json`, so the pre-GX switch left `card_art_generated.inc` without art for the newly kept cards. | `Makefile` art stamp now depends on the keep list. |
 | Voice generator rejected trimmed cards (confirmed) | `make` failed on `GRANADORA`; the committed voice table also held stale pre-trim card ids that pointed at unrelated cards (Marik / Strings / Serenity attack lines). | Removed-stub cards resolve to the never-matching `0xFFFF`. |
+| Attack-position monsters failed the skeleton face-up test (confirmed) | An attack-position Normal Summon keeps `isFaceUp` 0 until the End Phase, so skeleton `ON_SUMMON` entries did nothing for it: Yellow Gadget, Gravekeeper's Chief and Doom Virus Dragon after an attack-position Normal Summon. | Skeleton face-up checks use `EffectZone_IsFaceUpForEffects` (fixed monster zone, not a Set). Commit 398a0a1. |
+| Automatic pick without the cursor took one target per side (confirmed) | With `who: BOTH`, a destroy, return or stage step chosen by the AI (or on the opponent's turn) took one monster from each side, so one entry hit two cards. | A pick takes exactly one target: the opponent's side first for harmful steps, the controller's side first for a positive stage boost. Commit 398a0a1. |
+| Cancelled IGNITION pick still ran the effect (confirmed) | Cancelling the cursor on an IGNITION let the later steps run, and the once-per-turn and usage marks were set. | A cancelled IGNITION pick aborts with `DUEL_ACTION_CANCELLED`, then `EFFECT_DISPATCH_CANCELLED`: no later steps, no marks, no lock. Commit 398a0a1. |
+| Standby and End Phase effects ran once per card, not per face-up copy (confirmed) | The legacy Nightmare Wheel loop dealt its Standby damage once per face-up copy. A skeleton Standby row ran once, so a port would have lost that damage. | `EFFECT_FLAG_PER_COPY` rows run once per face-up copy (`RunPerCopyRow`, `effect.c`). Commit b329d62. |
+| Old Nightmare Wheel AI never bound a target (confirmed) | `ai_spell_hooks.c` set the spell's target to the Wheel's own cell, which the target check refuses. The AI's Wheel never bound a monster, so its Standby damage (which needs a bound target) never ran either. | Nightmare Wheel is a skeleton entry; `SK_BIND`'s automatic pick chooses the target for the AI too. Commit b329d62. |
 
 ### Open — systemic
 
@@ -58,6 +63,8 @@ in an emulator.
 | **Continuous traps go to the GY.** `Duel_ActivateContinuousTrapPreamble` flips the trap and then destroys it, so Eternal Soul and Amazoness Onslaught act once. | Likely | `duel_helpers.c` ~3454 |
 | **One-shot temp-stage boosts vanish.** Effects that add a temp stage once (Deep-Eyes, Evil HERO Dark Gaia, Arcana Force I) are wiped by `ResetTempStagesForAllCards` on the next permanent scan. | Likely | `permanent_effect_hooks.c` ~1386 |
 | **Missing Fusion recipes.** `gFusionRecipes` has no rows for El Shaddoll Construct, El Shaddoll Winda, Evil HERO Dark Gaia, Evil HERO Darkest Knight, Dark Magician of Destruction, so they cannot be Fusion Summoned and their post-fusion hooks never run. | Confirmed | `fusion_recipes.c` |
+| **Skeleton ops ignore Skill Drain.** Skill Drain is consulted only when a monster's Effect command runs (`ActivateMonsterEffect__Replacement`, `monster_effect_hooks.c` ~2105). Skeleton trigger rows (Standby, End Phase, on summon, permanent) and skeleton steps never ask it. | Confirmed (grep) | `monster_effect_hooks.c` ~2105, `effect_skeleton_triggers.c` |
+| **The dispatch stamp does not notice deleted spell effect files.** `SPELL_EFFECT_SOURCES` is a parse-time `$(wildcard)`, so a deleted `spell_effects/*.c` is no longer a prerequisite, and `spell_effect_dispatch_cases.inc` keeps its case until the generator runs again. | Confirmed (Makefile) | `Makefile` ~163, ~363 |
 
 ### Open — per card (no logic reachable in-game, first-round cards still kept)
 
@@ -105,15 +112,16 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
 - **Summon procedure:** Printed: cannot be Normal Summoned/Set; Special Summon from hand by Tributing 2 Level 6+ Spellcaster-Type monsters. NOT enforced in code: no custom procedure found, and the card is not in CardRequiresSpecialSummonOnly (code_8043EF4_hooks.c:396).
 - **In-game now (1):**
   1. [Continuous (rule)] While this card is face-up in the turn player's own monster row, no Trap Card can be activated by either player. The trap activation is blocked outright (not negated), and nothing is destroyed. — *Face-up Sorcerer in gTurnZones[ACTIVE_DUELIST_MONSTER_ROW], i.e. only while its controller is the turn player. No cost.*
+  - Note: Converted on this branch to skeleton entries (tools/effect_scripts_manifest.json): a RULE entry, NO_TRAPS_ON_YOUR_TURN: no Trap can be activated while this card is face-up in its controller's monster row during that duelist's turn; the bespoke code was removed.
 - **Differs from print:**
   - Printed 'either player's turn' is not what the code does: the lock is checked only against the turn player's monster row, so it works only during the Sorcerer controller's own turn.
   - Printed 'negate the activation, and if you do, destroy it' is not implemented: the code prevents the trap from being activated, so there is no negation and no destruction.
   - Special Summon restriction (Tribute 2 Level 6+ Spellcasters, cannot be Normal Summoned) is not enforced by any custom code found.
 - **Suggestion:** The in-game Trap lock: while this card is face-up during its controller's turn, no Trap Card can be activated.
   - New text: “While this card is face-up, Trap Cards cannot be activated during your turn.”
-  - Skeleton: **RULE** flags: `OPP_CANNOT_ACTIVATE_TRAPS` — missing: RULE flag OPP_CANNOT_ACTIVATE_TRAPS (Duel_IsCardActivationBlocked has no activator argument)
-  - Why: The designer keeps the in-game Trap lock (no negation or destruction). It is a passive restriction, so it is a RULE flag, and that flag is not built yet.
-  - Notes: Verdict is KEEP because current_effect_count is 1 and the designer kept the in-game lock. The lock needs a RULE flag for cannot-activate-Traps, which is not built (Duel_IsCardActivationBlocked has no activator argument). Summon procedure (Tribute 2 Level 6+ Spellcasters, cannot be Normal Summoned/Set) is printed but not enforced in code; kept as a procedure, not an effect. Designer decision 2026-10-30: keep the in-game Trap lock.
+  - Skeleton: **RULE** flags: `NO_TRAPS_ON_YOUR_TURN` — v1
+  - Why: The designer keeps the in-game Trap lock (no negation or destruction). It is a passive restriction, so it is a RULE flag: NO_TRAPS_ON_YOUR_TURN, built on this branch.
+  - Notes: Verdict is KEEP because current_effect_count is 1 and the designer kept the in-game lock. The lock is the RULE flag NO_TRAPS_ON_YOUR_TURN: while a face-up copy stands in the turn duelist's monster row, Duel_IsCardActivationBlocked and Duel_IsAnyTrapActivationBlocked refuse every Trap. Summon procedure (Tribute 2 Level 6+ Spellcasters, cannot be Normal Summoned/Set) is printed but not enforced in code; kept as a procedure, not an effect. Designer decision 2026-10-30: keep the in-game Trap lock.
 
 ### 802 — Deck Destruction Virus
 
@@ -1696,13 +1704,14 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
 - **In-game now (2):**
   1. [Activate] Spell destroys itself, then every monster with Level 1 on BOTH fields gains 4 stages (+2000 ATK and +2000 DEF). Face-up and face-down monsters both qualify. — *Checks the monster's base Level (SetCardInfo level == 1) for any monster card. No Normal-type or token filter, and no face-up check. Boosted monsters are recorded by slot for the End Phase.*
   2. [End Phase] During the End Phase, every monster boosted by Triangle Power is destroyed (both sides, the recorded slots). — *Runs from the end-of-turn pipeline. Clears the recorded masks after destroying.*
+  - Note: Converted on this branch to skeleton entries (tools/effect_scripts_manifest.json): ACTIVATE: +4 perm stages to every Level 1 monster on the field, face-down ones too, then those monsters are destroyed at the End Phase (SK_DESTROY_AT_END_PHASE); the bespoke code was removed.
 - **Differs from print:**
   - Description says only 'your side' and only Normal Monsters (not tokens) that are face-up. Code boosts AND destroys Level 1 monsters on BOTH sides, of any type, face-up or face-down.
 - **Suggestion:** Both: the +4 stage boost to Level 1 monsters and its End Phase destruction drawback.
-  - New text: “All Level 1 monsters on the field gain 4 stages (+2000 ATK/DEF). During the End Phase, destroy them.”
-  - Skeleton: **ACTIVATE** → `STAGE(who=BOTH, stages=4, target=ALL, {card_kind=MONSTER, level_min=1, level_max=1})` — missing: a delayed effect: destroy the boosted monsters at the End Phase (the spell has left the field)
-  - Why: The boost is buildable today. The End Phase destruction is a delayed effect (the spell has left the field) and is not built.
-  - Notes: Without the drawback this would be a free +2000 ATK and DEF for every Level 1 monster on both sides. Scope conflict: the printed text says 'All Level 1 monsters'; the description and research say 'Level 1 Normal Monsters on your side'; the code boosts both sides, any type, face-up or face-down. The new text follows the printed text. 4 stages is exact (no rounding). Designer decision 2026-10-30: keep the drawback.
+  - New text: “All Level 1 monsters gain 4 stages. They will be destroyed during the End Phase.”
+  - Skeleton: **ACTIVATE** → `STAGE(who=BOTH, mode=PERM, count=ALL, amount=4, include_face_down=True, {card_kind=MONSTER, level_min=1, level_max=1})` → `DESTROY_AT_END_PHASE(who=BOTH, {card_kind=MONSTER, level_min=1, level_max=1})` — v1
+  - Why: Both parts are built on this branch in one ACTIVATE entry: the boost (SK_STAGE with include_face_down) and the End Phase destruction (SK_DESTROY_AT_END_PHASE).
+  - Notes: Without the drawback this would be a free +2000 ATK and DEF for every Level 1 monster on both sides. Scope conflict: the printed text says 'All Level 1 monsters'; the description and research say 'Level 1 Normal Monsters on your side'; the entry boosts both sides, any type, face-up or face-down (include_face_down). The new text follows the printed text. 4 stages is exact (no rounding). Designer decision 2026-10-30: keep the drawback.
 
 ### 906 — Twin Swords of Flashing Light - Tryce
 
@@ -2546,22 +2555,23 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
 
 ### 960 — Breaker the Magical Warrior
 
-`BREAKER_THE_MAGICAL_WARRIOR` · Effect Monster · **Split (3 → 1)**
+`BREAKER_THE_MAGICAL_WARRIOR` · Effect Monster · **Two effects (designer call)**
 
 - **In-game now (3):**
   1. [On summon] When placed on the field in a non-Defense position (any summon that puts it in a monster zone face-up or in Attack Position), it gets 1 Spell Counter if it has none. — *Only one counter (max 1). Skill Drain can negate the placement counter. Set (Defense) placement gets no counter.*
   2. [Continuous (stats)] Each Spell Counter (zone permStage) on it adds ATK through the generic stage rule. The code applies +500 ATK per counter, not the printed +300. — *Continuous while the counter is on the zone.*
   3. [Effect menu] Remove 1 Spell Counter from this card to destroy 1 Spell or Trap card in either backrow (player picks the target with the cursor; the AI picks its first valid target). — *Cost: remove the Spell Counter. Requires a counter on this card and a valid target in either backrow. Not once-per-turn: the counter is the limit (usage MULTIPLE_PER_TURN).*
+  - Note: Converted on this branch to skeleton entries (tools/effect_scripts_manifest.json): ON_SUMMON places 1 Spell Counter (max 1, +1 perm stage); IGNITION (no once-per-turn limit): destroy 1 Spell/Trap (player picks), then remove 1 counter and its stage; the bespoke code was removed.
 - **Differs from print:**
   - Counter is added on any non-Defense placement, including Special Summons, not only Normal Summons (duel_helpers.c:531 calls the hook for all monster placement; IsBreakerNormalSummonPlacement in permanent_effects/breaker_the_magical_warrior.c:13-17 only excludes Defense).
   - ATK bonus is +500 per counter, not +300. The generic stage multiplier (stage*500 in Duel_StageModifiedStat and GetStageModifiedStat_Hook) applies, and no Breaker-specific 300 value exists in src_custom.
   - Target set is OPPONENT_BACKROW and PLAYER_BACKROW only (activated_effects/breaker_the_magical_warrior.c:27). The field-spell zone is not a valid target.
-- **Suggestion:** Remove 1 Spell Counter from this card: destroy 1 Spell or Trap on the field.
-  - New text: “Remove 1 Spell Counter from this card; destroy 1 Spell/Trap on the field.”
-  - Skeleton: **IGNITION** → `REMOVE_COUNTER (cost, not in v1)(who=SELF, counter=SPELL_COUNTER, count=1)` → `DESTROY(who=BOTH, zone=SPELL_TRAP, count=1, pick=True, {card_kind=SPELL_OR_TRAP})` — missing: Spell Counters (v1 has no counters): both the removal cost and the source of the counter. The source is the ON_SUMMON placement that is dropped below, so as one effect this card has no counter source. See notes for the buildable alternative.
-  - Dropped: ON_SUMMON: place 1 Spell Counter (max 1) on it when placed in a non-Defense position.; Continuous: gains ATK per Spell Counter (printed +300 per counter; the engine applies +500 via the stage rule).
-  - Why: The signature is the Spell/Trap destruction. The counter is the cost, so this is the effect kept. The counter-ATK and the placement are riders that depend on the counter.
-  - Notes: Buildable alternative if counters are not planned for v1: swap the trigger to ON_SUMMON with a DESTROY step (who BOTH, zone SPELL_TRAP, pick true). That is expressible in v1, but it changes the card from once-per-counter to once-per-summon. Current code: the target set is backrow only (no field-spell zone), and the placement fires on any non-Defense placement, not only Normal Summons.
+- **Suggestion:** Spell Counter on summon (+1 stage) and remove it to destroy 1 Spell/Trap.
+  - New text: “Remove 1 Spell Counter from this card and destroy 1 Spell/Trap Card on the field.”
+  - Skeleton: **ON_SUMMON** → `ADD_COUNTER(count=1, max=1, stages=1)` ; **IGNITION** (no once-per-turn) → `DESTROY(who=BOTH, zone=SPELL_TRAP, count=1, pick=True)` → `REMOVE_COUNTER(count=1, stages=1)` — v1
+  - Dropped: Printed +300 ATK per counter: the engine gives +1 perm stage (+500 ATK/DEF) per counter instead.
+  - Why: Both effects are kept. The counter (placed on summon, one perm stage) is the cost of the destruction. Spell Counters are built on this branch (SK_ADD_COUNTER / SK_REMOVE_COUNTER).
+  - Notes: The counter is placed by an ON_SUMMON entry, which fires for every summon mode (Special Summons too). The manifest comment says Normal Summon; the code does not enforce it. The destroy zone is SPELL_TRAP, the backrow only (no field-spell zone). The IGNITION has no once-per-turn limit (opt false, and no effect usage): its counters are its limit. Converted on this branch (designer decision 2026-10-30: add Spell Counters).
 
 ### 961 — Des Kangaroo
 
@@ -3003,16 +3013,17 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
   2. [Continuous (rule)] While the Wheel is face-up with a live target, that monster cannot declare an attack and cannot change battle position. — *Lasts while the Wheel is face-up and its target is still in place; Imperial Order negates.*
   3. [Other] When the targeted monster leaves its zone (any clear of that zone), the Wheel is destroyed and sent to its owner's graveyard. — *Triggered from ClearZone; only when the cleared zone is the Wheel's target column.*
   4. [Turn start] At the Standby Phase of the Wheel controller's turn, if the Wheel is still on the field with a live target, 500 damage is dealt to the opponent. — *Wheel must sit in the active duelist's Spell/Trap Zone; no Imperial Order negation. No flag limits it; it fires once per Wheel per standby.*
+  - Note: Converted on this branch to skeleton entries (tools/effect_scripts_manifest.json): ACTIVATE (continuous): bind 1 opponent monster (player picks) so it cannot attack or change position, and destroy this card when it leaves; ON_STANDBY (once per face-up copy): 500 damage to the opponent; the bespoke code was removed.
 - **Differs from print:**
   - Once per turn is not enforced by a flag. It holds only because the standby hook runs once per standby. Two Wheels in the same backrow would each deal 500 (loop at nightmare_wheel.c:297-312).
   - EffectNightmareWheel is not wrapped in Duel_TryResolveSpellThroughTraps (unlike Dust Tornado, Diffusion Wave-Motion, Big Bang Shot), so a trap response to the activation was not found in the code.
   - The AI target choice was not traced. The AI and the human both go through BeginNightmareWheelTargeting, which starts the cursor on the first valid opponent monster.
   - Executor Makyura lists NIGHTMARE_WHEEL in TrapHasImmediateSpellEffectHandler (permanent_effects/executor_makyura.c:114). Its path for copying the Wheel was not traced.
-- **Suggestion:** Both effects: the target lock and the Standby damage.
-  - New text: “Target 1 monster your opponent controls: it cannot attack or change its position. During your Standby Phase: inflict 500 damage to your opponent.”
-  - Skeleton: **ON_STANDBY** → `CHANGE_LP(who=OPP, amount=-500)` — missing: a target-bound rule (lock the chosen monster while this card is face-up) and a leave-field trigger
-  - Why: The designer keeps both effects: the target lock and the Standby damage. The Standby damage is buildable today (ON_STANDBY and CHANGE_LP). The lock needs a target-bound rule and a leave-field trigger, which are not built.
-  - Notes: The lock needs a targeted lock step and a leave-field trigger for its 'target leaves the field' clause, neither in v1. This is a continuous spell, so DESTROY_SELF must NOT be auto-added for it. Research: once per turn is only implied by the standby hook (turn_effect_hooks.c:446). Research: the in-game damage hook is already ON_STANDBY-shaped. Designer decision 2026-10-30: the card needs both effects.
+- **Suggestion:** Both effects: the target lock (the Wheel is destroyed when the target leaves) and the Standby damage.
+  - New text: “Target 1 monster your opponent controls: it cannot attack or change its position. When it leaves the field, destroy this card. During your Standby Phase: inflict 500 damage to your opponent.”
+  - Skeleton: **ACTIVATE** (stays on field) → `BIND(who=OPP, pick=True, rules=['CANNOT_ATTACK', 'CANNOT_CHANGE_POSITION'], destroy_self_when_target_leaves=True)` ; **ON_STANDBY** → `CHANGE_LP(who=OPP, amount=-500)` — v1
+  - Why: Both effects are built on this branch as two entries: the bind (SK_BIND, with destroy_self_when_target_leaves) and the Standby damage (ON_STANDBY, SK_CHANGE_LP).
+  - Notes: The continuous spell has stays_on_field, so no SK_DESTROY_SELF is added. The bind's destroy_self_when_target_leaves destroys it when the target leaves (Effect_OnZoneLeave). The Standby entry runs once per face-up copy. Research: once per turn is only implied by the standby hook (turn_effect_hooks.c:446). Research: the in-game damage hook is already ON_STANDBY-shaped. Designer decision 2026-10-30: the card needs both effects.
 
 ### 990 — Mirror Wall
 
@@ -4970,6 +4981,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
 
 - **In-game now:** nothing (no reachable effect code).
   - Note: Converted on this branch to a skeleton entry (tools/effect_scripts_manifest.json): ON_SUMMON: add 1 "Green Gadget" from the Deck to the hand. It had no effect code before; the bespoke code was removed.
+  - Note: Its ON_SUMMON now also fires on attack-position Normal Summons (face-up-for-effects fix, 398a0a1).
 - **Differs from print:**
   - No logic found. The Normal/Special Summon trigger that adds 1 Green Gadget from Deck to hand is not implemented; no source file references YELLOW_GADGET or 'green gadget'.
 - **Suggestion:** When this card is Normal or Special Summoned: add 1 Green Gadget from your Deck to your hand.
@@ -5313,6 +5325,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
 - **In-game now (1):**
   1. [Effect menu] Written behaviour (currently unreachable in-game, see not_implemented): from the field, Special Summon 1 Gravekeeper monster from your GY face-up in Attack Position. With the expanded GY on you pick from a menu (AI: highest ATK); with it off only the top GY card is considered. — *Free monster zone; Archlord Kristya not locking Special Summons; a Gravekeeper monster in GY that is not Special-Summon blocked; in the non-expanded path Necrovalley on the field blocks the summon (duel_helpers.c:3063-3064).*
   - Note: Converted on this branch to a skeleton entry (tools/effect_scripts_manifest.json): ON_SUMMON: Special Summon 1 monster whose name contains "Gravekeeper" from your Graveyard (most recent first); its old bespoke code was removed.
+  - Note: Its ON_SUMMON now also fires on attack-position Normal Summons (face-up-for-effects fix, 398a0a1).
 - **Differs from print:**
   - The printed Tribute Summon trigger does not exist. The only route to the code is the Effect option, and that route fails for this card: monster_effect_hooks.c:2216 admits face-up monsters only from a fixed list, which does not include GRAVEKEEPERS_CHIEF (grep-verified), and any other face-up monster takes 'else goto FAILED' (monster_effect_hooks.c:2395-2396). As far as static reading shows, the Chief has no working effect in-game.
   - 'Only 1 face-up Gravekeeper's Chief' is not enforced anywhere.

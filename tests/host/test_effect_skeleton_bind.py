@@ -54,6 +54,7 @@ DISPATCH_GEN = ROOT / "tools" / "generate_spell_effect_dispatch.py"
 CARD = "NIGHTMARE_WHEEL"
 DESIGNER_POPUP = (
     "Target 1 monster your opponent controls: it cannot attack or change its position. "
+    "When it leaves the field, destroy this card. "
     "During your Standby Phase: inflict 500 damage to your opponent."
 )
 REMOVED_FILES = (

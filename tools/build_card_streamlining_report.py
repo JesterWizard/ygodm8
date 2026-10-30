@@ -61,50 +61,84 @@ def fmt_filter(f):
 
 
 def fmt_step(st):
+    """One step as `ACTION(args)`. Accepts the report's own {"action": ...} steps and the manifest's
+    {"op": "SK_..."} steps (the SK_ prefix is dropped)."""
     st = dict(st)
-    act = str(st.pop("action", "?"))
+    if "action" in st:
+        act = str(st.pop("action"))
+    else:
+        act = str(st.pop("op", "?"))
+        act = act[3:] if act.startswith("SK_") else act
     filt = fmt_filter(st.pop("filter", None))
     st.pop("note", None)
+    st.pop("cardId", None)
     args = [f"{k}={v}" for k, v in st.items() if v not in (None, "")]
     if filt:
         args.append(filt)
     return f"`{act}({', '.join(args)})`"
 
 
-def fmt_skeleton(g):
+def skeleton_entries(g):
+    """The skeleton as a list of entries: {"entries": [...]} holds two (a card with two effects), a
+    bare entry is one. Empty when the card has no skeleton."""
     sk = g.get("skeleton")
     if not sk:
-        return "—"
-    trig = sk.get("trigger") or "?"
-    steps = sk.get("steps") or []
-    flags = sk.get("rule_flags") or []
+        return []
+    if "entries" in sk:
+        return [e for e in sk["entries"] if isinstance(e, dict)]
+    return [sk]
+
+
+def fmt_entry(e):
+    trig = e.get("trigger") or "?"
     out = f"**{trig}**"
+    if e.get("stays_on_field"):
+        out += " (stays on field)"
+    if e.get("opt") is False:
+        out += " (no once-per-turn)"
+    steps = e.get("steps") or []
     if steps:
         out += " → " + " → ".join(fmt_step(s) for s in steps)
+    flags = e.get("rules") or e.get("rule_flags") or []
     if flags:
         out += " flags: " + ", ".join(f"`{x}`" for x in flags)
     return out
 
 
+def fmt_skeleton(g):
+    entries = skeleton_entries(g)
+    if not entries:
+        return "—"
+    return " ; ".join(fmt_entry(e) for e in entries)
+
+
 BUILDABLE_TRIGGERS = {
     "ACTIVATE", "IGNITION", "PERMANENT", "ON_SUMMON", "ON_DESTROYED", "ON_BATTLE_DESTROYED",
-    "ON_STANDBY", "ON_END_PHASE", "ON_OPP_ACTIVATE",
+    "ON_STANDBY", "ON_END_PHASE", "ON_OPP_ACTIVATE", "RULE",
 }
 BUILDABLE_STEPS = {
     "DRAW", "CHANGE_LP", "MILL", "DISCARD", "DESTROY", "RETURN_TO_HAND", "BANISH", "SEARCH",
-    "ADD_FROM_GY", "SPECIAL_SUMMON", "STAGE", "STAGE_PER_COUNT", "NEGATE",
+    "ADD_FROM_GY", "SPECIAL_SUMMON", "STAGE", "STAGE_PER_COUNT", "NEGATE", "BIND", "ADD_COUNTER",
+    "REMOVE_COUNTER", "DESTROY_AT_END_PHASE",
 }
 
 
-def buildable_today(g):
-    """True when the entry is expressible in v1 with no missing piece and its skeleton uses
-    only implemented triggers and steps (see BUILDABLE_*)."""
-    if not g.get("expressible_in_v1") or g.get("missing"):
+# RULE flags the engine checks today (the RULE_FLAG_NAMES of tools/generate_effect_scripts.py).
+BUILDABLE_RULE_FLAGS = {
+    "PIERCING", "CANNOT_ATTACK", "EXTRA_ATTACK", "DIRECT_ATTACK", "CANNOT_BE_DESTROYED_BY_BATTLE",
+    "CANNOT_CHANGE_POSITION", "UNTARGETABLE_BY_SPELLS", "NO_TRAPS_ON_YOUR_TURN",
+}
+
+
+def entry_buildable(e):
+    """One entry: an implemented trigger, and either a RULE entry whose flags are all implemented, or
+    steps that are all implemented."""
+    if e.get("trigger") not in BUILDABLE_TRIGGERS:
         return False
-    sk = g.get("skeleton") or {}
-    if sk.get("trigger") not in BUILDABLE_TRIGGERS:
-        return False
-    steps = sk.get("steps") or []
+    if e.get("trigger") == "RULE":
+        flags = e.get("rules") or e.get("rule_flags") or []
+        return bool(flags) and all(f in BUILDABLE_RULE_FLAGS for f in flags)
+    steps = e.get("steps") or []
     if not steps:
         return False
     for st in steps:
@@ -120,6 +154,17 @@ def buildable_today(g):
         if act not in BUILDABLE_STEPS:
             return False
     return True
+
+
+def buildable_today(g):
+    """True when the entry is expressible in v1 with no missing piece and every skeleton entry
+    (one, or two under {"entries": [...]}) is buildable (see entry_buildable and BUILDABLE_*)."""
+    if not g.get("expressible_in_v1") or g.get("missing"):
+        return False
+    entries = skeleton_entries(g)
+    if not entries:
+        return False
+    return all(entry_buildable(e) for e in entries)
 
 
 def esc(s):

@@ -6,10 +6,12 @@
   "Has both a JSON script and a legacy body. Before the registry fix the legacy body ran; now the script runs (same behaviour)."
  ],
  "GRAVEKEEPERS_CHIEF": [
-  "Converted on this branch to a skeleton entry (tools/effect_scripts_manifest.json): ON_SUMMON: Special Summon 1 monster whose name contains \"Gravekeeper\" from your Graveyard (most recent first); its old bespoke code was removed."
+  "Converted on this branch to a skeleton entry (tools/effect_scripts_manifest.json): ON_SUMMON: Special Summon 1 monster whose name contains \"Gravekeeper\" from your Graveyard (most recent first); its old bespoke code was removed.",
+  "Its ON_SUMMON now also fires on attack-position Normal Summons (face-up-for-effects fix, 398a0a1)."
  ],
  "YELLOW_GADGET": [
-  "Converted on this branch to a skeleton entry (tools/effect_scripts_manifest.json): ON_SUMMON: add 1 \"Green Gadget\" from the Deck to the hand. It had no effect code before; the bespoke code was removed."
+  "Converted on this branch to a skeleton entry (tools/effect_scripts_manifest.json): ON_SUMMON: add 1 \"Green Gadget\" from the Deck to the hand. It had no effect code before; the bespoke code was removed.",
+  "Its ON_SUMMON now also fires on attack-position Normal Summons (face-up-for-effects fix, 398a0a1)."
  ],
  "GRAVEKEEPERS_GUARD": [
   "Converted on this branch to a skeleton entry (tools/effect_scripts_manifest.json): IGNITION (once per turn): return 1 opponent monster to the hand (player picks). Its old bespoke ignition was refused by the player Effect menu; the bespoke code was removed."
@@ -68,5 +70,20 @@
  "SERVANT_OF_CATABOLISM": [
   "Converted on this branch to a skeleton RULE entry (tools/effect_scripts_manifest.json): DIRECT_ATTACK; the per-card list entry / bespoke file was removed.",
   "The AI can now attack directly with it too; before, only the player's attack path knew the rule."
+ ],
+ "DOOM_VIRUS_DRAGON": [
+  "Its ON_SUMMON now also fires on attack-position Normal Summons (face-up-for-effects fix, 398a0a1)."
+ ],
+ "SORCERER_OF_DARK_MAGIC": [
+  "Converted on this branch to skeleton entries (tools/effect_scripts_manifest.json): a RULE entry, NO_TRAPS_ON_YOUR_TURN: no Trap can be activated while this card is face-up in its controller's monster row during that duelist's turn; the bespoke code was removed."
+ ],
+ "TRIANGLE_POWER": [
+  "Converted on this branch to skeleton entries (tools/effect_scripts_manifest.json): ACTIVATE: +4 perm stages to every Level 1 monster on the field, face-down ones too, then those monsters are destroyed at the End Phase (SK_DESTROY_AT_END_PHASE); the bespoke code was removed."
+ ],
+ "BREAKER_THE_MAGICAL_WARRIOR": [
+  "Converted on this branch to skeleton entries (tools/effect_scripts_manifest.json): ON_SUMMON places 1 Spell Counter (max 1, +1 perm stage); IGNITION (no once-per-turn limit): destroy 1 Spell/Trap (player picks), then remove 1 counter and its stage; the bespoke code was removed."
+ ],
+ "NIGHTMARE_WHEEL": [
+  "Converted on this branch to skeleton entries (tools/effect_scripts_manifest.json): ACTIVATE (continuous): bind 1 opponent monster (player picks) so it cannot attack or change position, and destroy this card when it leaves; ON_STANDBY (once per face-up copy): 500 damage to the opponent; the bespoke code was removed."
  ]
 }

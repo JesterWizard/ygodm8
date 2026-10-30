@@ -8,18 +8,18 @@
   "keep": "The in-game Trap lock: while this card is face-up during its controller's turn, no Trap Card can be activated.",
   "new_text": "While this card is face-up, Trap Cards cannot be activated during your turn.",
   "skeleton": {
+   "cardId": "SORCERER_OF_DARK_MAGIC",
    "trigger": "RULE",
-   "steps": [],
-   "rule_flags": [
-    "OPP_CANNOT_ACTIVATE_TRAPS"
+   "rules": [
+    "NO_TRAPS_ON_YOUR_TURN"
    ]
   },
-  "expressible_in_v1": false,
-  "missing": "RULE flag OPP_CANNOT_ACTIVATE_TRAPS (Duel_IsCardActivationBlocked has no activator argument)",
+  "expressible_in_v1": true,
+  "missing": null,
   "dropped": [],
   "spin_off": null,
-  "rationale": "The designer keeps the in-game Trap lock (no negation or destruction). It is a passive restriction, so it is a RULE flag, and that flag is not built yet.",
-  "notes": "Verdict is KEEP because current_effect_count is 1 and the designer kept the in-game lock. The lock needs a RULE flag for cannot-activate-Traps, which is not built (Duel_IsCardActivationBlocked has no activator argument). Summon procedure (Tribute 2 Level 6+ Spellcasters, cannot be Normal Summoned/Set) is printed but not enforced in code; kept as a procedure, not an effect. Designer decision 2026-10-30: keep the in-game Trap lock."
+  "rationale": "The designer keeps the in-game Trap lock (no negation or destruction). It is a passive restriction, so it is a RULE flag: NO_TRAPS_ON_YOUR_TURN, built on this branch.",
+  "notes": "Verdict is KEEP because current_effect_count is 1 and the designer kept the in-game lock. The lock is the RULE flag NO_TRAPS_ON_YOUR_TURN: while a face-up copy stands in the turn duelist's monster row, Duel_IsCardActivationBlocked and Duel_IsAnyTrapActivationBlocked refuse every Trap. Summon procedure (Tribute 2 Level 6+ Spellcasters, cannot be Normal Summoned/Set) is printed but not enforced in code; kept as a procedure, not an effect. Designer decision 2026-10-30: keep the in-game Trap lock."
  },
  {
   "id": 802,
@@ -2950,30 +2950,43 @@
   "current_effect_count": 2,
   "verdict": "TWO_EFFECTS",
   "keep": "Both: the +4 stage boost to Level 1 monsters and its End Phase destruction drawback.",
-  "new_text": "All Level 1 monsters on the field gain 4 stages (+2000 ATK/DEF). During the End Phase, destroy them.",
+  "new_text": "All Level 1 monsters gain 4 stages. They will be destroyed during the End Phase.",
   "skeleton": {
+   "cardId": "TRIANGLE_POWER",
+   "kind": "SPELL",
    "trigger": "ACTIVATE",
+   "comment": "Designer decision: all Level 1 monsters on the field, face-up or face-down, gain 4 perm stages and are destroyed at the End Phase.",
    "steps": [
     {
-     "action": "STAGE",
+     "op": "SK_STAGE",
      "who": "BOTH",
+     "mode": "PERM",
+     "count": "ALL",
+     "amount": 4,
      "filter": {
       "card_kind": "MONSTER",
       "level_min": 1,
       "level_max": 1
      },
-     "stages": 4,
-     "target": "ALL"
+     "include_face_down": true
+    },
+    {
+     "op": "SK_DESTROY_AT_END_PHASE",
+     "who": "BOTH",
+     "filter": {
+      "card_kind": "MONSTER",
+      "level_min": 1,
+      "level_max": 1
+     }
     }
-   ],
-   "rule_flags": []
+   ]
   },
-  "expressible_in_v1": false,
-  "missing": "a delayed effect: destroy the boosted monsters at the End Phase (the spell has left the field)",
+  "expressible_in_v1": true,
+  "missing": null,
   "dropped": [],
   "spin_off": null,
-  "rationale": "The boost is buildable today. The End Phase destruction is a delayed effect (the spell has left the field) and is not built.",
-  "notes": "Without the drawback this would be a free +2000 ATK and DEF for every Level 1 monster on both sides. Scope conflict: the printed text says 'All Level 1 monsters'; the description and research say 'Level 1 Normal Monsters on your side'; the code boosts both sides, any type, face-up or face-down. The new text follows the printed text. 4 stages is exact (no rounding). Designer decision 2026-10-30: keep the drawback."
+  "rationale": "Both parts are built on this branch in one ACTIVATE entry: the boost (SK_STAGE with include_face_down) and the End Phase destruction (SK_DESTROY_AT_END_PHASE).",
+  "notes": "Without the drawback this would be a free +2000 ATK and DEF for every Level 1 monster on both sides. Scope conflict: the printed text says 'All Level 1 monsters'; the description and research say 'Level 1 Normal Monsters on your side'; the entry boosts both sides, any type, face-up or face-down (include_face_down). The new text follows the printed text. 4 stages is exact (no rounding). Designer decision 2026-10-30: keep the drawback."
  },
  {
   "id": 906,
@@ -4528,40 +4541,55 @@
   "const": "BREAKER_THE_MAGICAL_WARRIOR",
   "name": "Breaker the Magical Warrior",
   "current_effect_count": 3,
-  "verdict": "SPLIT",
-  "keep": "Remove 1 Spell Counter from this card: destroy 1 Spell or Trap on the field.",
-  "new_text": "Remove 1 Spell Counter from this card; destroy 1 Spell/Trap on the field.",
+  "verdict": "TWO_EFFECTS",
+  "keep": "Spell Counter on summon (+1 stage) and remove it to destroy 1 Spell/Trap.",
+  "new_text": "Remove 1 Spell Counter from this card and destroy 1 Spell/Trap Card on the field.",
   "skeleton": {
-   "trigger": "IGNITION",
-   "steps": [
+   "entries": [
     {
-     "action": "REMOVE_COUNTER (cost, not in v1)",
-     "who": "SELF",
-     "counter": "SPELL_COUNTER",
-     "count": 1
+     "cardId": "BREAKER_THE_MAGICAL_WARRIOR",
+     "trigger": "ON_SUMMON",
+     "show_text": false,
+     "comment": "Designer decision: when Normal Summoned, place 1 Spell Counter (max 1). Each counter is +1 perm stage.",
+     "steps": [
+      {
+       "op": "SK_ADD_COUNTER",
+       "count": 1,
+       "max": 1,
+       "stages": 1
+      }
+     ]
     },
     {
-     "action": "DESTROY",
-     "who": "BOTH",
-     "zone": "SPELL_TRAP",
-     "filter": {
-      "card_kind": "SPELL_OR_TRAP"
-     },
-     "count": 1,
-     "pick": true
+     "cardId": "BREAKER_THE_MAGICAL_WARRIOR",
+     "trigger": "IGNITION",
+     "opt": false,
+     "comment": "Designer decision: destroy 1 Spell/Trap on the field, then remove 1 Spell Counter (and its stage). The player picks the target; the AI picks. A cancelled pick costs nothing. No once-per-turn limit: the counter is the limit.",
+     "steps": [
+      {
+       "op": "SK_DESTROY",
+       "who": "BOTH",
+       "zone": "SPELL_TRAP",
+       "count": 1,
+       "pick": true
+      },
+      {
+       "op": "SK_REMOVE_COUNTER",
+       "count": 1,
+       "stages": 1
+      }
+     ]
     }
-   ],
-   "rule_flags": []
+   ]
   },
-  "expressible_in_v1": false,
-  "missing": "Spell Counters (v1 has no counters): both the removal cost and the source of the counter. The source is the ON_SUMMON placement that is dropped below, so as one effect this card has no counter source. See notes for the buildable alternative.",
+  "expressible_in_v1": true,
+  "missing": null,
   "dropped": [
-   "ON_SUMMON: place 1 Spell Counter (max 1) on it when placed in a non-Defense position.",
-   "Continuous: gains ATK per Spell Counter (printed +300 per counter; the engine applies +500 via the stage rule)."
+   "Printed +300 ATK per counter: the engine gives +1 perm stage (+500 ATK/DEF) per counter instead."
   ],
   "spin_off": null,
-  "rationale": "The signature is the Spell/Trap destruction. The counter is the cost, so this is the effect kept. The counter-ATK and the placement are riders that depend on the counter.",
-  "notes": "Buildable alternative if counters are not planned for v1: swap the trigger to ON_SUMMON with a DESTROY step (who BOTH, zone SPELL_TRAP, pick true). That is expressible in v1, but it changes the card from once-per-counter to once-per-summon. Current code: the target set is backrow only (no field-spell zone), and the placement fires on any non-Defense placement, not only Normal Summons."
+  "rationale": "Both effects are kept. The counter (placed on summon, one perm stage) is the cost of the destruction. Spell Counters are built on this branch (SK_ADD_COUNTER / SK_REMOVE_COUNTER).",
+  "notes": "The counter is placed by an ON_SUMMON entry, which fires for every summon mode (Special Summons too). The manifest comment says Normal Summon; the code does not enforce it. The destroy zone is SPELL_TRAP, the backrow only (no field-spell zone). The IGNITION has no once-per-turn limit (opt false, and no effect usage): its counters are its limit. Converted on this branch (designer decision 2026-10-30: add Spell Counters)."
  },
  {
   "id": 961,
@@ -5396,25 +5424,50 @@
   "name": "Nightmare Wheel",
   "current_effect_count": 4,
   "verdict": "TWO_EFFECTS",
-  "keep": "Both effects: the target lock and the Standby damage.",
-  "new_text": "Target 1 monster your opponent controls: it cannot attack or change its position. During your Standby Phase: inflict 500 damage to your opponent.",
+  "keep": "Both effects: the target lock (the Wheel is destroyed when the target leaves) and the Standby damage.",
+  "new_text": "Target 1 monster your opponent controls: it cannot attack or change its position. When it leaves the field, destroy this card. During your Standby Phase: inflict 500 damage to your opponent.",
   "skeleton": {
-   "trigger": "ON_STANDBY",
-   "steps": [
+   "entries": [
     {
-     "action": "CHANGE_LP",
-     "who": "OPP",
-     "amount": -500
+     "cardId": "NIGHTMARE_WHEEL",
+     "kind": "SPELL",
+     "trigger": "ACTIVATE",
+     "stays_on_field": true,
+     "comment": "Designer decision: target 1 monster your opponent controls; it cannot attack or change its position while this card is face-up. The binding ends (and this card is destroyed) when the target leaves the zone. Standby damage is the ON_STANDBY entry.",
+     "steps": [
+      {
+       "op": "SK_BIND",
+       "who": "OPP",
+       "pick": true,
+       "rules": [
+        "CANNOT_ATTACK",
+        "CANNOT_CHANGE_POSITION"
+       ],
+       "destroy_self_when_target_leaves": true
+      }
+     ]
+    },
+    {
+     "cardId": "NIGHTMARE_WHEEL",
+     "kind": "SPELL",
+     "trigger": "ON_STANDBY",
+     "comment": "Designer decision: during your Standby Phase, inflict 500 damage to your opponent (once per Wheel that is still face-up).",
+     "steps": [
+      {
+       "op": "SK_CHANGE_LP",
+       "who": "OPP",
+       "amount": -500
+      }
+     ]
     }
-   ],
-   "rule_flags": []
+   ]
   },
-  "expressible_in_v1": false,
-  "missing": "a target-bound rule (lock the chosen monster while this card is face-up) and a leave-field trigger",
+  "expressible_in_v1": true,
+  "missing": null,
   "dropped": [],
   "spin_off": null,
-  "rationale": "The designer keeps both effects: the target lock and the Standby damage. The Standby damage is buildable today (ON_STANDBY and CHANGE_LP). The lock needs a target-bound rule and a leave-field trigger, which are not built.",
-  "notes": "The lock needs a targeted lock step and a leave-field trigger for its 'target leaves the field' clause, neither in v1. This is a continuous spell, so DESTROY_SELF must NOT be auto-added for it. Research: once per turn is only implied by the standby hook (turn_effect_hooks.c:446). Research: the in-game damage hook is already ON_STANDBY-shaped. Designer decision 2026-10-30: the card needs both effects."
+  "rationale": "Both effects are built on this branch as two entries: the bind (SK_BIND, with destroy_self_when_target_leaves) and the Standby damage (ON_STANDBY, SK_CHANGE_LP).",
+  "notes": "The continuous spell has stays_on_field, so no SK_DESTROY_SELF is added. The bind's destroy_self_when_target_leaves destroys it when the target leaves (Effect_OnZoneLeave). The Standby entry runs once per face-up copy. Research: once per turn is only implied by the standby hook (turn_effect_hooks.c:446). Research: the in-game damage hook is already ON_STANDBY-shaped. Designer decision 2026-10-30: the card needs both effects."
  },
  {
   "id": 990,

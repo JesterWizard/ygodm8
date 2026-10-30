@@ -12,9 +12,10 @@ Full reference: [documentation/effect-data-system.md](../../../documentation/eff
 ## When To Use
 
 - The card is a new effect, or an existing one is dead, stubbed or partial.
-- The text is one trigger plus ordered steps: draw, LP, mill, discard, destroy, return to hand, banish, search, add from GY, special summon, stage (perm / temp), or negate on an opponent's activation.
+- The text is one trigger plus ordered steps: draw, LP, mill, discard, destroy, return to hand, banish, search, add from GY, special summon, stage (perm / temp, face-down monsters too with `include_face_down`), or negate on an opponent's activation.
+- The text adds one of the built blocks: Spell Counters on a monster (`SK_ADD_COUNTER` / `SK_REMOVE_COUNTER`), a destroy at the End Phase of what the card boosted (`SK_DESTROY_AT_END_PHASE`), or a monster bound to a continuous spell that cannot attack or change its position (`SK_BIND`). Their keys are in [Skeleton ops](../../../documentation/effect-data-system.md#skeleton-ops).
 - The card is a monster, spell or trap whose effect fits a trigger in the table below.
-- The card has a passive flag (cannot attack, piercing, direct attack, and so on). Use a `RULE` entry; see step 2.
+- The card has a passive flag (cannot attack, piercing, direct attack, cannot activate Traps, and so on). Use a `RULE` entry; see step 2.
 
 A card has one effect. It may have a second entry only when it needs both, e.g. a restriction plus an effect (see [Two effects on one card](../../../documentation/effect-data-system.md#two-effects-on-one-card)). The generator allows at most two entries per card.
 
@@ -24,7 +25,7 @@ If the text does not fit, see "When NOT To Use".
 
 1. **Pick the trigger.** Use the trigger table in `effect-data-system.md`. It sets the card kinds, when the effect fires, the guard and the OPT behaviour. Only ACTIVATE and IGNITION refuse on missing targets. An IGNITION that resolves also goes through `MarkMonsterEffectUsed` (`monster_effect_usage.c`): once-per-turn usage and `lock_after_activation` (the monster is locked for the turn) apply after it runs.
 2. **Write one entry** in the `"scripts"` array of `tools/effect_scripts_manifest.json`. The pilot entries at the end of that array are working examples. Use only the keys the trigger accepts (`trigger`, `kind`, `steps`, `opt`, `show_text`, `stays_on_field`, `meta`, `canActivate`, `afterSteps`, `comment`). Do not write `SHOW_TEXT`, `SK_DESTROY_SELF` or `END` yourself; the generator adds them.
-   - **Passive flag:** write a `RULE` entry with no steps. The flags are `PIERCING`, `CANNOT_ATTACK`, `EXTRA_ATTACK`, `DIRECT_ATTACK`, `CANNOT_BE_DESTROYED_BY_BATTLE`, `CANNOT_CHANGE_POSITION` and `UNTARGETABLE_BY_SPELLS`. Monsters only. Example (Servant of Catabolism):
+   - **Passive flag:** write a `RULE` entry with no steps. The flags are `PIERCING`, `CANNOT_ATTACK`, `EXTRA_ATTACK`, `DIRECT_ATTACK`, `CANNOT_BE_DESTROYED_BY_BATTLE`, `CANNOT_CHANGE_POSITION`, `UNTARGETABLE_BY_SPELLS` and `NO_TRAPS_ON_YOUR_TURN` (Sorcerer of Dark Magic's Trap lock). Monsters only. Example (Servant of Catabolism):
 
      ```json
      { "cardId": "SERVANT_OF_CATABOLISM", "trigger": "RULE", "rules": ["DIRECT_ATTACK"] }
@@ -32,6 +33,10 @@ If the text does not fit, see "When NOT To Use".
 
      The flag table and its limits are in [RULE flags](../../../documentation/effect-data-system.md#rule-flags).
    - **Two effects:** a second entry for the same card is allowed only as described above. Give its steps their own array (the generator names them `s<CARD>Steps` and `s<CARD>_2Steps`). Two IGNITION or ACTIVATE entries, or two entries with the same trigger, are refused.
+   - **Once per turn:** an IGNITION is once per turn unless it says `"opt": false` (Breaker's counter is its only limit). ON_STANDBY and ON_END_PHASE rows run once per face-up copy on their own; do not write a loop for copies.
+   - **Bind:** `SK_BIND` needs an ACTIVATE entry with `"kind": "SPELL"` and `"stays_on_field": true`. The generator refuses it otherwise. Its `rules` take only `CANNOT_ATTACK` and `CANNOT_CHANGE_POSITION`.
+   - **Counters and delayed destroy:** `SK_ADD_COUNTER` / `SK_REMOVE_COUNTER` act on the owning monster only (`count`, `max`, `stages`). `SK_DESTROY_AT_END_PHASE` takes `who` and `filter` and nothing else. Keys and limits are in [Skeleton ops](../../../documentation/effect-data-system.md#skeleton-ops).
+   - **Face-up checks:** a skeleton guard or filter that asks "is this face-up?" must use `EffectZone_IsFaceUpForEffects` (`effect_zone_state.c`), not `isFaceUp`. An attack-position summon keeps `isFaceUp` 0 until the End Phase. The legacy `effect_conditions.c` does not use the helper.
 3. **Check the filter names.**
    - `card_id` must be a constant in `include/constants/card_ids.h`. The generator rejects unknown names.
    - `name_contains` is a printable-ASCII substring of the card name, matched at runtime with `Duel_CardNameContains`. Check it against the real names of the cards it should match. Do not guess.
@@ -51,6 +56,11 @@ Remove each of these that the card had. Leaving one behind can run the old code 
 - **Monster branches:** the card's `CanActivate*` and `Activate*` branches in `src_custom/monster_effect_hooks.c` (`CanActivateMonsterEffect` and `ActivateMonsterEffectBody`).
 - **ID allow-lists:** the card's ID in the hand-written lists in `MonsterActionMenu__Replacement` and `CanActivateMonsterEffect`. A registry row does not need them.
 - **Event subscriptions:** any `EffectEvent_Subscribe` call for the card's trigger (for example in a `*_EnsureInit` function). The registry row now handles the event, so a leftover subscription can run the effect a second time.
+- **Cursor states:** the card's `DUEL_CURSOR_<CARD>_TARGET` define (`include/<card>.h`), its `case` labels in `code_8043EF4_hooks.c` (the A-button and B-button handlers), and its Begin / Try / Cancel functions. A skeleton pick runs on `DUEL_CURSOR_PICK_ZONE` through `effect_skeleton_pick.c`, so none of these is needed.
+- **Activated-backrow list:** the card's `IsActivated<Card>Zone` check in `duel_activated_backrow.c`. A `stays_on_field` ACTIVATE entry is covered by `Effect_CardStaysOnField` (through `Duel_ZoneIsNonSelectableActivatedBackrow`), so the card needs no entry there.
+- **GetSpellType lists:** the card's ID in the `NORMAL` list of `GetSpellType__Replacement` (`card_hooks.c`). `stays_on_field` returns NORMAL on its own. Other spells on the list still need it.
+- **AI remain-on-field list:** the card's ID in `SpellShouldRemainOnFieldAfterActivation` (`ai_spell_hooks.c`). `stays_on_field` covers it.
+- **Spell dispatch generator stems:** the card's `spell_effects/` or `trap_effects/` file, and any stem of it in the lists at the top of `tools/generate_spell_effect_dispatch.py`. After you delete a spell effect file, run `make` and check that `src_custom/generated/spell_effect_dispatch_cases.inc` no longer has its case. The dispatch stamp does not notice a deleted file (`SPELL_EFFECT_SOURCES` is a parse-time wildcard), so if the case is still there, run `python3 tools/generate_spell_effect_dispatch.py` and check the diff.
 - **Spell trap-response list:** the card's entry in `SpellHandlesOwnTrapResponse` (`src_custom/spell_effect_hooks.c`), if present.
 - **Bespoke files:** the card's file under `src_custom/activated_effects/`, `permanent_effects/`, `spell_effects/` or `trap_effects/`, and its prototypes and includes.
 - **Passive lists:** the card's ID in `sPiercerIds` (`src_custom/battle_effects/simple_piercers.c`), and any per-card direct-attack check such as `CanNightmareHorseAttackDirectly` (`code_8043EF4_hooks.c`) or `CanMucusYolkAttackDirectly` (`ai_attack_hooks.c`). A RULE entry replaces them. Remove the card's `card_passives/` file too.
@@ -62,11 +72,12 @@ Check each place with `grep -rn "<CARD_CONST>" src_custom include`.
 
 Fall back to a hand-written effect when the card needs a step the vocabulary lacks. Examples in the current code:
 
-- coin flips, dice, counters, equip spells, field-spell terrain changes
+- coin flips, dice, equip spells, field-spell terrain changes
+- counters on a spell or trap zone (Spell Counters work on monster zones only), or a counter placed by an "each time a Spell is activated" trigger
 - Fusion, Ritual, Synchro or Xyz procedures (these stay summon procedures, not effects)
 - damage-step-only modifiers, copying names or effects, choose-one menus
-- costs other than LP, delayed or until-end-of-turn effects
-- a RULE flag outside the seven listed in step 2, or one that needs a condition or a target (for example a lock on a chosen monster)
+- costs other than LP, until-end-of-turn effects, and delayed effects other than the End Phase destroy
+- a RULE flag outside the eight listed in step 2, or one that needs a condition. A lock on a chosen monster is `SK_BIND`, not a flag, and only its two rules are wired
 - a condition beyond "the targets exist"
 
 **Escape hatch:** keep the card in the same manifest but write hand-authored functions. An `"effects"` row names a `condition`, `cost`, `target` and `operation` in C (`Cond_*`, `Op_*`, `EffectOp_*`). A script entry can name `canActivate` and `afterSteps` functions. Either way there is still no LynJump per card. The C functions go in the card's hook file under `src_custom/*_effects/`.
