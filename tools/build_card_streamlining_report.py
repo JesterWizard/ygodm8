@@ -39,6 +39,8 @@ def verdict(r, g):
     v = g["verdict"]
     if v == "NO_EFFECT":
         return "No effect (stat card)"
+    if v == "TWO_EFFECTS":
+        return "Two effects (designer call)"
     if n == 0:
         return "Needs an effect (none works today)"
     if n == 1:
@@ -156,7 +158,7 @@ def build(out_path):
     P("")
     P(f"Every custom card past ID 800 that is in the default ROM build (the pre-GX keep list: {len(ids)} cards,")
     P("`CUSTOM_CARD_KEEP_LIST=1`), with what its effects do **in-game today** (read from the C code, not")
-    P("the printed text) and a suggestion to cut it down to **one effect** that the effect skeleton system")
+    P("the printed text) and a suggestion to cut it down to **one effect** (two where the card needs both) that the effect skeleton system")
     P("([`effect-data-system.md`](effect-data-system.md)) can build without per-card C.")
     P("The keep list rule and the per-card era calls are in [custom-card-keep-list.md](custom-card-keep-list.md).")
     P("")
@@ -192,6 +194,7 @@ def build(out_path):
     P("- **Differs from print** — printed text the code does not do, or does differently.")
     P("- **Suggestion** — the one effect to keep, its new card text, and the skeleton it maps to")
     P("  (trigger → steps). *v1* means the current vocabulary can express it; otherwise *missing* says what is needed.")
+    P("- **Two effects** — the designer chose to keep both; the skeleton allows at most two entries per card.")
     P("- **Dropped** — effects removed by the split; **Spin-off** — a dropped effect worth giving to another card.")
     P("- Numbers: the engine moves ATK/DEF in **stages of 500**, so odd values are rounded (noted per card).")
     P("")

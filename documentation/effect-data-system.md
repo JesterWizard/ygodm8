@@ -123,6 +123,8 @@ Do not delete `ponytail:` until the surface exists. Do not clone summon/destroy/
 | Smarter AI today | [`smarter-ai.md`](smarter-ai.md) / `src_custom/ai_decision/` | Action categories, not effect semantics |
 | Planned system root | `src_custom/effect_system/` | Dispatch, ops, conditions, selectors, events, metadata |
 | **Effect CCTO (uniform)** | [`effect.h`](../include/effect.h) / [`effect.c`](../src_custom/effect_system/effect.c) | YGOPRO-shaped type+code+cond/cost/target/op; activate + events |
+| Passive RULE table | `sEffectRuleRows` in [`effect_registry.inc`](../src_custom/generated/effect_registry.inc) | One row per RULE card: cardId and `EFFECT_RULE_*` mask, sorted by cardId |
+| RULE queries | `Effect_CardRules`, `Effect_CardHasRule`, `Effect_ZoneHasRule` in [`effect.c`](../src_custom/effect_system/effect.c) | Binary search over the RULE table; the zone form is FALSE for face-down cards |
 | Generated Effect rows | [`effect_registry.inc`](../src_custom/generated/effect_registry.inc) | Every registry row: script ACTIVATE rows, skeleton trigger rows and the manifest `effects` array. Sorted by cardId, with a per-event index and kind mask, all generated at build time |
 | Skeleton ops | [`effect_skeleton.h`](../include/effect_skeleton.h) / [`effect_skeleton_ops.c`](../src_custom/effect_system/effect_skeleton_ops.c) | `EFFECT_SCRIPT_SK_*` step ops, controller-relative targets, filter matching |
 | Skeleton triggers | [`effect_skeleton_triggers.c`](../src_custom/effect_system/effect_skeleton_triggers.c) | `EffectCond_Skel*` guards and the activate target gate |
@@ -172,7 +174,7 @@ Entries without `"trigger"` stay plain ACTIVATE script rows (`EffectCond_ScriptG
 | Key | Used by | Meaning |
 |-----|---------|---------|
 | `cardId` | all | Card constant (`include/constants/card_ids.h`) |
-| `trigger` | skeleton | One of the triggers below |
+| `trigger` | skeleton | One of the triggers below, or `RULE` for passive flags ([RULE flags](#rule-flags)) |
 | `kind` | ACTIVATE, monster triggers | ACTIVATE needs `SPELL` or `TRAP`. Monster triggers take `SPELL`, `TRAP`, `PERMANENT` or `TURN` (default `PERMANENT`). IGNITION and PERMANENT force their kind |
 | `steps` | all | Ordered list of `{ "op": "SK_...", ... }` objects. The generator adds the rest (see below) |
 | `opt` | any trigger | `true` adds `EFFECT_FLAG_OPT` to every row (IGNITION and ON_OPP_ACTIVATE always have it) |
@@ -181,6 +183,7 @@ Entries without `"trigger"` stay plain ACTIVATE script rows (`EffectCond_ScriptG
 | `meta` | all | `NONE`, `DRAW`, `DESTROY`, `BURN`, `SEARCH` or `HEAL`. Feeds `Effect_GetCategory` for AI |
 | `canActivate`, `afterSteps` | optional | Names of hand-written C functions. The generator only references them |
 | `comment` | optional | Free text |
+| `rules` | `RULE` only | List of passive flag names ([RULE flags](#rule-flags)) |
 
 In a trigger entry, any other key is rejected. Each skeleton step may carry only its op's keys (table below).
 
@@ -197,6 +200,7 @@ In a trigger entry, any other key is rejected. Each skeleton step may carry only
 | `ON_STANDBY` | Any (kind per manifest) | Turn boundary (`EffectEvent_OnTurnBoundary`, from `TryActivatingTurnEffects`). Fires for the duelist whose turn starts | `EffectCond_SkelStandby`: owner face-up on that duelist's side | 1 `TRIGGER ON_TURN_STANDBY` | only with `opt` |
 | `ON_END_PHASE` | Any (kind per manifest) | Same turn-boundary event. Fires for the duelist whose turn just ended | `EffectCond_SkelEndPhase`: owner face-up on the other side | 1 `TRIGGER ON_TURN_STANDBY` | only with `opt` |
 | `ON_OPP_ACTIVATE` | Any (kind per manifest) | `EFFECT_EVENT_ON_CARD_ACTIVATE`, emitted only in `ActivateSpellEffect` (`spell_effect_hooks.c`) | `EffectCond_SkelOppActivate`: owner face-up on the side that did not activate | 1 `TRIGGER ON_CARD_ACTIVATE` | always |
+| `RULE` | Monster only (Spell and Trap cards are refused) | Never fires. The passive flags are read at the check sites in [RULE flags](#rule-flags) | None | None. One row in `sEffectRuleRows` | n/a |
 
 Only ACTIVATE and IGNITION run the target gate. Trigger guards never refuse for lack of targets. The op then returns `NO_TARGET` and the effect does nothing.
 
@@ -209,11 +213,100 @@ When the registry handles an IGNITION, `ActivateMonsterEffectBody` (`monster_eff
 | `SHOW_TEXT` (first step) | Every trigger except PERMANENT, unless `show_text: false` | Calls `Duel_ShowEffectText(cardId)`. Writing `SHOW_TEXT` as the first step is rejected while it is on |
 | `SK_DESTROY_SELF` (after your steps) | `ACTIVATE` entries without `stays_on_field` | Destroys the spell or trap that resolved (`run->source`). Writing it by hand is rejected |
 | `END` (last) | Every entry | Writing `END` by hand is rejected |
-| `EFFECT_FLAG_OPT` | `opt: true`, IGNITION, ON_OPP_ACTIVATE | Keyed by card ID (see Limitations) |
+| `EFFECT_FLAG_OPT` | `opt: true`, IGNITION, ON_OPP_ACTIVATE | Keyed per script entry, so a card's two entries have separate marks ([Two effects on one card](#two-effects-on-one-card)) |
 | `EffectCond_*` and `EffectOp_RunScript` | Every trigger row | The `condition` and `operation` symbols of the row |
 | Filter table row | Each distinct `filter` | Deduplicated into `sEffectFilters[]`. Index 0 matches any non-empty card |
+| `sEffectRuleRows` row | `RULE` entry | One row per card: the card and its `EFFECT_RULE_*` mask. No step array, no `EffectScript` row, no registry row |
 
 `SK_NEGATE` is accepted only in an `ON_OPP_ACTIVATE` entry. `stays_on_field` is accepted only with `ACTIVATE`.
+
+### Two effects on one card
+
+A card may carry **two** skeleton entries (`MAX_TRIGGER_ENTRIES_PER_CARD` in [`generate_effect_scripts.py`](../tools/generate_effect_scripts.py)). Use the second only when the card's text needs both things, such as a restriction plus an effect. A card with one effect keeps one entry. A `RULE` entry counts as one of the two.
+
+Each entry has its own step array and its own registry row(s). The first entry's array is `s<CARD>Steps` and the second's is `s<CARD>_2Steps` (`steps_symbol` and `steps_symbols`). If a generated name would clash with another card's array, for example card `FOO_2` against the second entry of `FOO`, the generator stops and asks you to rename one card ID.
+
+The generator's `check_card_entries` refuses these combinations. Each message starts with `scripts (<CARD>):`.
+
+| Case | Message (fragment) |
+|------|--------------------|
+| Three trigger entries (a `RULE` entry counts) | `3 trigger entries; a card may have at most 2` |
+| Two `IGNITION` or `ACTIVATE` entries | `two player-activated entries (IGNITION and IGNITION); the Effect menu would run both` |
+| The same trigger twice | `two entries with trigger ON_SUMMON; each trigger may appear once per card` |
+| `ON_DESTROYED` with `ON_BATTLE_DESTROYED` | `ON_DESTROYED already covers battle destruction; use one of them` |
+| A plain entry and a trigger entry with the same `kind` | `both have kind SPELL; their kinds must differ` (after `a plain entry and a ACTIVATE entry`) |
+| Two `RULE` entries | `two RULE entries; list all of the card's flags in one` |
+
+Once-per-turn is per entry. `EffectOptKey` in [`effect.c`](../src_custom/effect_system/effect.c) keys a generated row by its script index, so an `opt` entry's mark does not block the card's other entry. Copies of the same card still share the marks of one entry. The marks are cleared at each turn boundary, as described in [Limitations](#limitations--bugs).
+
+Worked example. A card with an Effect-menu draw and a passive flag. The shape is shown with `DARK_MAGICIAN` for illustration; it is not in the manifest:
+
+```json
+{
+  "cardId": "DARK_MAGICIAN",
+  "trigger": "IGNITION",
+  "steps": [ { "op": "SK_DRAW", "who": "SELF", "count": 1 } ]
+},
+{
+  "cardId": "DARK_MAGICIAN",
+  "trigger": "RULE",
+  "rules": ["CANNOT_BE_DESTROYED_BY_BATTLE"]
+}
+```
+
+The generator makes one step array, `sDARK_MAGICIANSteps`, for the IGNITION. The RULE entry adds no array. The IGNITION gives one `EFFECT_KIND_ACTIVATED` row with `EFFECT_FLAG_OPT`, and `sEffectRuleRows` gets `{ DARK_MAGICIAN, EFFECT_RULE_CANNOT_BE_DESTROYED_BY_BATTLE }`. The host test `tests/host/test_effect_skeleton_two_effects.py` covers an IGNITION with a PERMANENT entry on one card.
+
+### RULE flags
+
+A `"trigger": "RULE"` entry gives a **monster** passive flags. It has no steps, no step array and no registry row. The generator writes one row per card into `sEffectRuleRows` in [`effect_registry.inc`](../src_custom/generated/effect_registry.inc), sorted by card value, with `EFFECT_RULE_ROW_COUNT`. The flags are the `EFFECT_RULE_*` bits declared in [`effect.h`](../include/effect.h).
+
+Authoring format:
+
+```json
+{ "cardId": "SERVANT_OF_CATABOLISM", "trigger": "RULE", "rules": ["DIRECT_ATTACK"] }
+```
+
+The pilots are Gravekeeper's Spear Soldier (`PIERCING`) and Servant of Catabolism (`DIRECT_ATTACK`) in `tools/effect_scripts_manifest.json`.
+
+The generator enforces:
+
+- `rules` is a non-empty list of flag names with no repeats. An unknown name is refused: `unknown rule 'X'; use one of [...]`.
+- Only `cardId`, `trigger`, `rules` and `comment` are allowed. `steps`, `opt`, `show_text`, `stays_on_field`, `kind`, `meta`, `canActivate` and `afterSteps` are refused: `a RULE entry may not have 'steps'; it carries passive flags only`.
+- Monsters only. A card whose color in `tools/card_data_manifest.json` is `SPELL_CARD` or `TRAP_CARD` is refused, and so is a card missing from that file.
+- One RULE entry per card. List all of the card's flags in its one `rules` array.
+- `check_rule_enum` requires `include/effect.h` to declare `EFFECT_RULE_<name>` for each name and no others. A new flag therefore needs the header, the `RULE_FLAG_NAMES` tuple in the generator and its check site, in one change.
+
+Flags, where each is checked, and what it does:
+
+| Flag | Checked in (file, function) | What it does | Scope |
+|------|-----------------------------|--------------|-------|
+| `PIERCING` | `IsPiercingAttacker` in `src_custom/battle_effects/simple_piercers.c`, called from `ApplySimplePiercersBattleEffect` | The excess of ATK over DEF is battle damage to the opponent, and only when the defender goes to the Graveyard | Card-wide |
+| `CANNOT_ATTACK` | `Duel_CanMonsterDeclareAttackWithCachedRestrictions` in `src_custom/duel_attack_restrictions.c` | Attack declaration is refused. The player's check (`Duel_CanMonsterDeclareAttack`) and the AI's attack check (`src_custom/ai_decision/ai_decision_core.c`) both reach it | Face-up |
+| `EXTRA_ATTACK` | `TryUnlockUnk4MarkedExtraAttack` in `src_custom/card_passives/extra_attack_unk4.c` | After an attack, the monster is unlocked for one more attack. See the limitations below | Face-up |
+| `DIRECT_ATTACK` | `sub_8044570__Replacement` in `src_custom/code_8043EF4_hooks.c` (player) and `AiAttackDirect` in `src_custom/ai_attack_hooks.c` (AI) | A direct attack is offered even when the opponent has monsters. It is OR-ed with the empty-row test | Face-up. Two sites |
+| `CANNOT_BE_DESTROYED_BY_BATTLE` | `CanMonsterBeDestroyedByBattle` in `src_custom/duel_helpers.c` | The battle-destroy check returns FALSE, so `Duel_ApplyBattleDestroyProtection` clears the destroy flag | Card-wide |
+| `CANNOT_CHANGE_POSITION` | `Duel_ZoneCannotChangeBattlePosition` in `src_custom/duel_helpers.c`, read in `MonsterActionMenu__Replacement` (`src_custom/monster_effect_hooks.c`) | The position-change command of the monster menu is refused | Face-up |
+| `UNTARGETABLE_BY_SPELLS` | `Duel_SpellMayTargetMonsterZone` in `src_custom/duel_helpers.c` | The function returns FALSE, so a spell or trap that asks it cannot pick the monster | Face-up |
+
+The query functions, all in [`effect.c`](../src_custom/effect_system/effect.c):
+
+| Function | Scope |
+|----------|-------|
+| `Effect_CardRules(cardId)` | The mask of a card, 0 if it has none. Binary search over `sEffectRuleRows` |
+| `Effect_CardHasRule(cardId, rule)` | Card-wide. A face-down copy still counts |
+| `Effect_ZoneHasRule(zone, rule)` | FALSE for NULL, empty and face-down zones |
+
+`PIERCING` and `CANNOT_BE_DESTROYED_BY_BATTLE` take a card ID and use `Effect_CardHasRule`. The other five take a zone and use `Effect_ZoneHasRule`, so a face-down monster has none of them.
+
+Limitations, as the code stands:
+
+- **Unconditional and self-only.** A flag applies to the card that carries it, always. There is no condition (field, level, attribute, board) and no target. A rule that locks a chosen monster needs a target-bound rule, which does not exist yet (see TODO).
+- **Only the listed sites read a flag.** A new path that does not call the query ignores the flag. `DIRECT_ATTACK` is read in two places, so both have to change if the rule changes.
+- **`UNTARGETABLE_BY_SPELLS`** covers only the spells and traps that call `Duel_SpellMayTargetMonsterZone`: 53 effect files in `src_custom/spell_effects/` and `src_custom/trap_effects/`, and one check in `code_8043EF4_hooks.c`. Vanilla spell code and the AI's spell target choice (`src_custom/ai_spell_targets.c`, `src_custom/ai_decision/`) do not call it.
+- **`CANNOT_CHANGE_POSITION`** is read only by the position command in `MonsterActionMenu__Replacement`. No AI code calls `Duel_ZoneCannotChangeBattlePosition`.
+- **`CANNOT_BE_DESTROYED_BY_BATTLE`** is a battle check. Destruction by an effect (`Duel_DestroyZone`) does not read it. The Meteorain and Dragon's Rage traps also call the battle predicate.
+- **Not negated.** Skill Drain (`TryActivateSkillDrainAndNegateCardId`) and Imperial Order act on activations, and no RULE check site calls either of them. A monster keeps its RULE flags under both.
+- **`EXTRA_ATTACK` shares a bit with once-per-turn effects.** The unlock uses the card's `effectUsedThisTurn` bit as its mark. It is skipped when that bit is already set, so a once-per-turn effect used earlier in the same turn blocks the second attack. The unlock sets the bit too, so for a card whose usage is `EFFECT_USAGE_ONCE_PER_TURN` its effect reads as used for the rest of the turn (`CanUseMonsterEffect` and `MarkMonsterEffectUsed` in `src_custom/monster_effect_usage.c`). The bit is cleared for the duelist whose turn starts (`UnlockCardsInRow__Replacement` in `src_custom/code_803F02C_hooks.c`, called after `SwitchTurn` in `src/duel/duel_main.c`). The Dark Door blocks the unlock.
 
 ### Skeleton ops
 
@@ -346,7 +439,12 @@ At runtime, the player's own turn with the cursor open lets the player choose on
 - [ ] Extra Deck model (Xyz / Link / Synchro) — deferred engine surface
 - [ ] Costs other than LP (tribute, discard or banish as a cost)
 - [ ] Deck and GY pick menus (`SK_SEARCH`, `SK_ADD_FROM_GY`, `SK_SPECIAL_SUMMON` take the first match today)
-- [ ] RULE flags (cannot attack, cannot be destroyed, piercing, direct attack, extra attack)
+- [x] RULE flags: passive monster flags (see [RULE flags](#rule-flags))
+- [x] Two skeleton entries per card (see [Two effects on one card](#two-effects-on-one-card))
+- [ ] `OPP_CANNOT_ACTIVATE_TRAPS` RULE flag: needs the activator in `Duel_IsCardActivationBlocked` (Sorcerer of Dark Magic)
+- [ ] `CANNOT_BE_DESTROYED_BY_EFFECT` RULE flag: needs a check in `Duel_DestroyZone` and `ShouldBlockEffectOnZone` (`card_passive_hooks.c`)
+- [ ] Target-bound rules: lock a chosen monster while this card is face-up (Nightmare Wheel)
+- [ ] Delayed effects: destroy the monsters a card boosted at the End Phase, after the card has left the field (Triangle Power)
 - [ ] Conditions beyond target counts (an "if you control X" gate step)
 - [ ] Delayed and until-end-of-turn effects
 - [ ] Extra Deck summon action
@@ -381,5 +479,6 @@ At runtime, the player's own turn with the cursor open lets the player choose on
 - **The player spell gate runs before the spell's zone is set.** The gate in `code_8043EF4_hooks.c` (~1413) runs before `gSpellEffectData.row1/col1` are written (~1484–1486). At gate time `ResolveController` and `run->source` read the previous spell's data. `exclude_self` and other source-based checks are therefore unreliable for SPELL entries there. Found in T4.
 - **`exclude_self` and `face_up_only` on deck and GY entries.** Both compare against the zone pointer, and deck or GY entries have no zone. `exclude_self` never excludes them. `face_up_only` rejects them all (`EffectFilter_MatchCard`, `SlotMatches`).
 - **Spells in the vanilla spell-effect table range never reach the registry.** `spell_effect_hooks.c` (~249–253) returns before `EffectDispatch_TryActivate` (~255) when `spellEffect` is between `SPELL_EFFECT_FOREST` and `SPELL_EFFECT_YAMI`. None of the six pilots is affected, because all are monsters.
-- **OPT is keyed by card ID, cleared at every turn boundary, and holds 48 cards.** `EffectOpt_IsUsed` and `EffectOpt_MarkUsed` use the card ID, so copies of a card share one OPT. `EffectEvent_OnTurnBoundary` clears the table on every turn change, for both duelists. After 48 distinct cards in one turn, `EffectOpt_MarkUsed` silently drops new marks (`effect_events.c`, `EFFECT_OPT_MAX_CARDS` in `include/effect_events.h`).
+- **OPT is keyed per script entry, cleared at every turn boundary, and holds 48 marks.** `EffectOptKey` (`effect.c`) keys a generated row by its script index, so each entry of a card has its own mark. Hand-written rows keep the card ID. Copies of a card still share their entry's mark. `EffectEvent_OnTurnBoundary` clears the table on every turn change, for both duelists. After 48 distinct keys in one turn, `EffectOpt_MarkUsed` silently drops new marks (`effect_events.c`, `EFFECT_OPT_MAX_CARDS` in `include/effect_events.h`).
+- **RULE flags are fixed per card.** No flag has a condition or a target, and only the listed check sites read them. See [RULE flags](#rule-flags) for each flag's scope.
 - **Legacy monsters still use hand-written ID lists.** Registry rows bypass them, but monsters without a registry row still depend on the lists in `MonsterActionMenu__Replacement` (`monster_effect_hooks.c`, ~2337).

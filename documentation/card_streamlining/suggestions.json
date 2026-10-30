@@ -5,23 +5,21 @@
   "name": "Sorcerer of Dark Magic",
   "current_effect_count": 1,
   "verdict": "KEEP",
-  "keep": "Printed trap-hate effect: when a Trap Card is activated, negate it and destroy it (replaces the in-game Trap-activation lock, see notes).",
-  "new_text": "When a Trap Card is activated: negate it and destroy it.",
+  "keep": "The in-game Trap lock: while this card is face-up during its controller's turn, no Trap Card can be activated.",
+  "new_text": "While this card is face-up, Trap Cards cannot be activated during your turn.",
   "skeleton": {
-   "trigger": "ON_OPP_ACTIVATE",
-   "steps": [
-    {
-     "action": "NEGATE"
-    }
-   ],
-   "rule_flags": []
+   "trigger": "RULE",
+   "steps": [],
+   "rule_flags": [
+    "OPP_CANNOT_ACTIVATE_TRAPS"
+   ]
   },
   "expressible_in_v1": false,
-  "missing": "ON_OPP_ACTIVATE only fires for Spell activations (emitted only in ActivateSpellEffect). Needs a Trap-activation event so NEGATE can answer Trap activations.",
+  "missing": "RULE flag OPP_CANNOT_ACTIVATE_TRAPS (Duel_IsCardActivationBlocked has no activator argument)",
   "dropped": [],
   "spin_off": null,
-  "rationale": "Trap negation is the card's printed identity. The in-game lock blocks Trap activations only on the Sorcerer owner's turn and never negates or destroys, so it is not the printed effect.",
-  "notes": "Verdict is KEEP because current_effect_count is 1, but the effect changes from the lock to the printed negate. If the designer prefers the working lock, it is also not in v1 (no RULE flag for cannot-activate-Traps). Summon procedure (Tribute 2 Level 6+ Spellcasters, cannot be Normal Summoned/Set) is printed but not enforced in code; kept as a procedure, not an effect."
+  "rationale": "The designer keeps the in-game Trap lock (no negation or destruction). It is a passive restriction, so it is a RULE flag, and that flag is not built yet.",
+  "notes": "Verdict is KEEP because current_effect_count is 1 and the designer kept the in-game lock. The lock needs a RULE flag for cannot-activate-Traps, which is not built (Duel_IsCardActivationBlocked has no activator argument). Summon procedure (Tribute 2 Level 6+ Spellcasters, cannot be Normal Summoned/Set) is printed but not enforced in code; kept as a procedure, not an effect. Designer decision 2026-10-30: keep the in-game Trap lock."
  },
  {
   "id": 802,
@@ -65,7 +63,7 @@
    ]
   },
   "expressible_in_v1": false,
-  "missing": "A RULE flag restricting attack targets (opponent's monsters cannot select face-up SPELLCASTER-type monsters, except this card). The RULE trigger is also not implemented yet.",
+  "missing": "A RULE flag restricting attack targets (opponent's monsters cannot select face-up SPELLCASTER-type monsters, except this card). The RULE trigger now exists (effect-data-system.md#rule-flags).",
   "dropped": [],
   "spin_off": null,
   "rationale": "The printed text is the card's only effect. Card has no code today (stats and popup text only).",
@@ -211,7 +209,7 @@
    ]
   },
   "expressible_in_v1": false,
-  "missing": "A RULE-level LP cost on hand-to-field placement (summon, Set, copy-activation) for both players. No such flag or hook in v1, and the RULE trigger is not implemented yet.",
+  "missing": "A RULE-level LP cost on hand-to-field placement (summon, Set, copy-activation) for both players. No such flag or hook in v1, and the RULE trigger now exists (effect-data-system.md#rule-flags).",
   "dropped": [],
   "spin_off": null,
   "rationale": "The tax is the single continuous effect and the card's signature; it works in-game today for the turn player.",
@@ -233,7 +231,7 @@
    ]
   },
   "expressible_in_v1": false,
-  "missing": "A RULE flag CANNOT_ACTIVATE_SPELLS (not in the v1 flag list). The RULE trigger is also not implemented yet.",
+  "missing": "A RULE flag CANNOT_ACTIVATE_SPELLS (not in the v1 flag list). The RULE trigger now exists (effect-data-system.md#rule-flags).",
   "dropped": [
    "Destroy every Spell Card in the opposing Spell/Trap row on each permanent-effect pass (in-game effect 2; printed 'negate all Spell effects on the field')."
   ],
@@ -647,7 +645,7 @@
    ]
   },
   "expressible_in_v1": false,
-  "missing": "The condition: battle immunity only against an opposing monster with ATK 1900 or more. The v1 flag CANNOT_BE_DESTROYED_BY_BATTLE is unconditional. The RULE trigger is also not implemented yet.",
+  "missing": "The condition: battle immunity only against an opposing monster with ATK 1900 or more. The v1 flag CANNOT_BE_DESTROYED_BY_BATTLE is unconditional. The RULE trigger now exists (effect-data-system.md#rule-flags).",
   "dropped": [],
   "spin_off": null,
   "rationale": "The printed text is the effect and it works in-game today.",
@@ -915,7 +913,7 @@
   ],
   "spin_off": null,
   "rationale": "Piercing is the card's signature and maps exactly to the v1 RULE flag PIERCING (damage equals ATK minus DEF).",
-  "notes": "Dropping the drawback makes the card stronger; the designer should decide. Research: in-game effect 2 is broader than printed (it also switches when attacked and survives). RULE trigger is not implemented yet (engine TODO list), so expressible_in_v1 is true by vocabulary but not buildable today."
+  "notes": "Dropping the drawback makes the card stronger; the designer should decide. Research: in-game effect 2 is broader than printed (it also switches when attacked and survives). RULE trigger now exists (effect-data-system.md#rule-flags), so expressible_in_v1 is true by vocabulary."
  },
  {
   "id": 833,
@@ -1202,7 +1200,7 @@
   "dropped": [],
   "spin_off": null,
   "rationale": "This is the only effect and the PIERCING rule flag covers it directly.",
-  "notes": "The RULE trigger is not implemented yet (IMPLEMENTED NOW list), so this builds only after RULE lands. Today it is bespoke C in src_custom/battle_effects/mad_sword_beast.c and matches the printed text."
+  "notes": "The RULE trigger now exists (effect-data-system.md#rule-flags). Today it is bespoke C in src_custom/battle_effects/mad_sword_beast.c and matches the printed text."
  },
  {
   "id": 843,
@@ -1324,7 +1322,7 @@
   "dropped": [],
   "spin_off": null,
   "rationale": "A single extra-attack rule, which is what the EXTRA_ATTACK flag is for.",
-  "notes": "The RULE trigger is not implemented yet. Today it is bespoke C (card_passives/hayabusa_knight.c) with a once-per-turn flag. The Dark Door blocks the second attack (see The Dark Door), so the two cards need an explicit precedence rule."
+  "notes": "The RULE trigger now exists (effect-data-system.md#rule-flags). Today it is bespoke C (card_passives/hayabusa_knight.c) with a once-per-turn flag. The Dark Door blocks the second attack (see The Dark Door), so the two cards need an explicit precedence rule."
  },
  {
   "id": 848,
@@ -2217,7 +2215,7 @@
   "dropped": [],
   "spin_off": null,
   "rationale": "Only effect. A passive rule flag is exactly what the printed text describes.",
-  "notes": "RULE is listed as not implemented yet in the IMPLEMENTED NOW section. Judged against the v1 vocabulary as instructed. The general direct-attack rule also allows attacks when the opponent has no monsters."
+  "notes": "The RULE trigger now exists (effect-data-system.md#rule-flags). Judged against the v1 vocabulary as instructed. The general direct-attack rule also allows attacks when the opponent has no monsters."
  },
  {
   "id": 879,
@@ -2395,7 +2393,7 @@
   ],
   "spin_off": "Random discard on battle damage, for a future Fiend once a battle-damage trigger exists.",
   "rationale": "Piercing is a RULE flag, expressible in v1, and already works. The discard needs a battle-damage trigger that v1 lacks.",
-  "notes": "Research: the piercing LP loss is ATK minus DEF on the destroyed Defense Position monster, which is what PIERCING does. It applies only to attacks on defending monsters, not direct attacks. The RULE trigger is not implemented yet (IMPLEMENTED NOW)."
+  "notes": "Research: the piercing LP loss is ATK minus DEF on the destroyed Defense Position monster, which is what PIERCING does. It applies only to attacks on defending monsters, not direct attacks. The RULE trigger now exists (effect-data-system.md#rule-flags)."
  },
  {
   "id": 886,
@@ -2701,7 +2699,7 @@
   "dropped": [],
   "spin_off": null,
   "rationale": "Only effect. The direct attack is the card's identity and is a RULE flag once the Umi condition exists.",
-  "notes": "Research: the check is only that the field is Umi (gDuel.field == FIELD_UMI). The RULE trigger is not implemented yet (IMPLEMENTED NOW)."
+  "notes": "Research: the check is only that the field is Umi (gDuel.field == FIELD_UMI). The RULE trigger now exists (effect-data-system.md#rule-flags)."
  },
  {
   "id": 896,
@@ -2884,7 +2882,7 @@
   "dropped": [],
   "spin_off": null,
   "rationale": "Only effect. PIERCING is a RULE flag and is expressible in v1.",
-  "notes": "Research: the piercing LP loss is ATK minus DEF, only on this card's own attacks. The RULE trigger is not implemented yet (IMPLEMENTED NOW)."
+  "notes": "Research: the piercing LP loss is ATK minus DEF, only on this card's own attacks. The RULE trigger now exists (effect-data-system.md#rule-flags)."
  },
  {
   "id": 903,
@@ -2950,9 +2948,9 @@
   "const": "TRIANGLE_POWER",
   "name": "Triangle Power",
   "current_effect_count": 2,
-  "verdict": "SPLIT",
-  "keep": "All Level 1 monsters gain 4 stages (+2000 ATK and DEF).",
-  "new_text": "All Level 1 monsters on the field gain 4 stages (+2000 ATK and DEF).",
+  "verdict": "TWO_EFFECTS",
+  "keep": "Both: the +4 stage boost to Level 1 monsters and its End Phase destruction drawback.",
+  "new_text": "All Level 1 monsters on the field gain 4 stages (+2000 ATK/DEF). During the End Phase, destroy them.",
   "skeleton": {
    "trigger": "ACTIVATE",
    "steps": [
@@ -2970,14 +2968,12 @@
    ],
    "rule_flags": []
   },
-  "expressible_in_v1": true,
-  "missing": null,
-  "dropped": [
-   "ON_END_PHASE: destroy every monster this card boosted (the drawback). Needs a tracked delayed destroy of specific monsters, which is not a card-own trigger and is not in v1."
-  ],
+  "expressible_in_v1": false,
+  "missing": "a delayed effect: destroy the boosted monsters at the End Phase (the spell has left the field)",
+  "dropped": [],
   "spin_off": null,
-  "rationale": "The boost is the expressible half of the one printed sentence. The End Phase destruction needs tracking of boosted monsters.",
-  "notes": "DESIGNER DECISION: without the drawback this is a free +2000 ATK and DEF for every Level 1 monster on both sides, which is much stronger. If the drawback must stay, set expressible_in_v1 to false. Scope conflict: the printed text says 'All Level 1 monsters'; the description and research say 'Level 1 Normal Monsters on your side'; the code boosts both sides, any type, face-up or face-down. The new text follows the printed text. 4 stages is exact (no rounding)."
+  "rationale": "The boost is buildable today. The End Phase destruction is a delayed effect (the spell has left the field) and is not built.",
+  "notes": "Without the drawback this would be a free +2000 ATK and DEF for every Level 1 monster on both sides. Scope conflict: the printed text says 'All Level 1 monsters'; the description and research say 'Level 1 Normal Monsters on your side'; the code boosts both sides, any type, face-up or face-down. The new text follows the printed text. 4 stages is exact (no rounding). Designer decision 2026-10-30: keep the drawback."
  },
  {
   "id": 906,
@@ -3266,7 +3262,7 @@
   ],
   "spin_off": null,
   "rationale": "The draw-count boost is the only working effect, so KEEP applies to it. The printed battle protection is not implemented.",
-  "notes": "Biggest call in this batch: the working effect is not printed. The printed signature (attribute-filtered battle immunity) needs a RULE with an attribute filter, which is not in v1. If the designer prefers the printed effect, this card becomes ADD_EFFECT. The printed Fusion requirement (5 Dragons) is a summon procedure and is not enforced; it is not an effect here. Card data is EFFECT_CARD, not Fusion."
+  "notes": "Biggest call in this batch: the working effect is not printed. The printed signature (attribute-filtered battle immunity) needs a RULE with an attribute filter, which is not in v1. If the designer prefers the printed effect, this card becomes ADD_EFFECT. The printed Fusion requirement (5 Dragons) is a summon procedure and is not enforced; it is not an effect here. Card data is EFFECT_CARD, not Fusion. Designer decision 2026-10-30: keep the draw-count ATK boost."
  },
  {
   "id": 916,
@@ -3381,7 +3377,7 @@
   ],
   "spin_off": null,
   "rationale": "Extra attack is the printed effect and maps directly to the EXTRA_ATTACK rule flag. Control immunity is a second effect with no v1 equivalent.",
-  "notes": "RULE: IMPLEMENTED NOW says RULE is not implemented yet, while extra.md lists it as implemented. Verify before building. In-game the extra attack uses the shared once-per-turn flag and is blocked while The Dark Door is on the field. EXTRA_ATTACK is assumed to mean one extra attack per turn."
+  "notes": "RULE: the trigger now exists (effect-data-system.md#rule-flags); the IMPLEMENTED NOW note is out of date. Verify before building. In-game the extra attack uses the shared once-per-turn flag and is blocked while The Dark Door is on the field. EXTRA_ATTACK is assumed to mean one extra attack per turn."
  },
  {
   "id": 920,
@@ -3831,7 +3827,7 @@
   ],
   "spin_off": null,
   "rationale": "The position lock is the only working effect, so it is kept.",
-  "notes": "In-game the lock is enforced in InitMonsterZone, the menu switch is blocked, and the permanent scan re-checks it. RULE status: verify (IMPLEMENTED NOW says not implemented; extra.md lists it)."
+  "notes": "In-game the lock is enforced in InitMonsterZone, the menu switch is blocked, and the permanent scan re-checks it. RULE status: the trigger now exists (effect-data-system.md#rule-flags); verify the flag in game (the IMPLEMENTED NOW note is out of date)."
  },
  {
   "id": 937,
@@ -4049,7 +4045,7 @@
   ],
   "spin_off": "The direct-attack discard is already on Reaper on the Nightmare (921); no new card needed.",
   "rationale": "Battle immunity is an expressible rule flag that works in-game, so it fits the one-effect rule. The discard is assigned to 921.",
-  "notes": "RULE status: verify (IMPLEMENTED NOW says not implemented; extra.md lists it). In-game battle-damage detection is any LP loss in the battle action, so it cannot separate a direct attack from other LP loss. The targeted self-destroy is a grep-based conclusion (medium confidence)."
+  "notes": "RULE status: the trigger now exists (effect-data-system.md#rule-flags); verify the flag in game (the IMPLEMENTED NOW note is out of date). In-game battle-damage detection is any LP loss in the battle action, so it cannot separate a direct attack from other LP loss. The targeted self-destroy is a grep-based conclusion (medium confidence)."
  },
  {
   "id": 945,
@@ -4101,7 +4097,7 @@
    "rule_flags": []
   },
   "expressible_in_v1": false,
-  "missing": "Conditional RULE: v1 rule flags have no condition, so 'only while Umi is face-up' cannot be expressed. UNTARGETABLE is unconditional and blocks all targeting, not only Spell targeting. The RULE trigger itself is not implemented yet.",
+  "missing": "Conditional RULE: v1 rule flags have no condition, so 'only while Umi is face-up' cannot be expressed. UNTARGETABLE is unconditional and blocks all targeting, not only Spell targeting. The RULE trigger itself now exists (effect-data-system.md#rule-flags).",
   "dropped": [],
   "spin_off": null,
   "rationale": "The only effect and the card's whole identity. It already works in-game through a bespoke passive.",
@@ -4278,7 +4274,7 @@
   "dropped": [],
   "spin_off": null,
   "rationale": "The only effect, and it is exactly a DIRECT_ATTACK rule flag, so it fits v1 as written.",
-  "notes": "The RULE trigger is NOT implemented yet (see IMPLEMENTED NOW), so this card cannot be built until RULE lands. It works in-game today through card_passives/servant_of_catabolism.c. The research found that the AI direct-attack path does not call the passive. Forced attacks and Chimeratech Overdragon still block it, and Gravekeeper's Servant and Toll costs still apply."
+  "notes": "The RULE entry exists (`DIRECT_ATTACK` in tools/effect_scripts_manifest.json). Before this branch the AI direct-attack path did not call the passive; it does now. Forced attacks and Chimeratech Overdragon still block it, and Gravekeeper's Servant and Toll costs still apply. Converted on this branch to a RULE entry."
  },
  {
   "id": 953,
@@ -4610,7 +4606,7 @@
    "rule_flags": []
   },
   "expressible_in_v1": false,
-  "missing": "A conditional RULE: DIRECT_ATTACK is only granted when the opponent's whole board is face-up 1600+ ATK monsters. v1 rule flags have no condition, and the RULE trigger is not implemented yet.",
+  "missing": "A conditional RULE: DIRECT_ATTACK is only granted when the opponent's whole board is face-up 1600+ ATK monsters. v1 rule flags have no condition, and the RULE trigger now exists (effect-data-system.md#rule-flags).",
   "dropped": [],
   "spin_off": null,
   "rationale": "The only effect and the card's whole identity. It already works in-game as a passive.",
@@ -4821,7 +4817,7 @@
    "rule_flags": []
   },
   "expressible_in_v1": false,
-  "missing": "A conditional battle-destruction immunity: CANNOT_BE_DESTROYED_BY_BATTLE is unconditional, and this needs 'only when ATKs are equal'. The RULE trigger is not implemented yet.",
+  "missing": "A conditional battle-destruction immunity: CANNOT_BE_DESTROYED_BY_BATTLE is unconditional, and this needs 'only when ATKs are equal'. The RULE trigger now exists (effect-data-system.md#rule-flags).",
   "dropped": [],
   "spin_off": null,
   "rationale": "The only effect, and the card's identity. It works in-game as a continuous Spell.",
@@ -5399,9 +5395,9 @@
   "const": "NIGHTMARE_WHEEL",
   "name": "Nightmare Wheel",
   "current_effect_count": 4,
-  "verdict": "SPLIT",
-  "keep": "ON_STANDBY: during your Standby Phase, while this card is face-up, inflict 500 damage to your opponent.",
-  "new_text": "During your Standby Phase, while this card is face-up: Inflict 500 damage to your opponent.",
+  "verdict": "TWO_EFFECTS",
+  "keep": "Both effects: the target lock and the Standby damage.",
+  "new_text": "Target 1 monster your opponent controls: it cannot attack or change its position. During your Standby Phase: inflict 500 damage to your opponent.",
   "skeleton": {
    "trigger": "ON_STANDBY",
    "steps": [
@@ -5413,16 +5409,12 @@
    ],
    "rule_flags": []
   },
-  "expressible_in_v1": true,
-  "missing": null,
-  "dropped": [
-   "Effect 1: activation by targeting 1 opponent monster (the targeting belongs to the lock).",
-   "Effect 2: the target cannot attack or change battle position (CONTINUOUS_RULE; RULE flags are for THIS card only, so no v1 form).",
-   "Effect 3: destroy this card when the target leaves its zone (leave-field trigger, not in v1)."
-  ],
-  "spin_off": "A new Trap or Spell: target 1 monster your opponent controls; it cannot attack or change battle position while this card is face-up (needs a targeted lock step).",
-  "rationale": "Standby damage is the only piece buildable from ON_STANDBY and CHANGE_LP. The monster lock is the more iconic effect and the main alternative; see notes.",
-  "notes": "Alternative if the lock is the signature: it needs a targeted lock step and a leave-field trigger, neither in v1. The 'that monster must stay on the field' clause is dropped from new_text along with the lock. This is a continuous spell, so DESTROY_SELF must NOT be auto-added for it. Research: once per turn is only implied by the standby hook (turn_effect_hooks.c:446). Research: the in-game damage hook is already ON_STANDBY-shaped."
+  "expressible_in_v1": false,
+  "missing": "a target-bound rule (lock the chosen monster while this card is face-up) and a leave-field trigger",
+  "dropped": [],
+  "spin_off": null,
+  "rationale": "The designer keeps both effects: the target lock and the Standby damage. The Standby damage is buildable today (ON_STANDBY and CHANGE_LP). The lock needs a target-bound rule and a leave-field trigger, which are not built.",
+  "notes": "The lock needs a targeted lock step and a leave-field trigger for its 'target leaves the field' clause, neither in v1. This is a continuous spell, so DESTROY_SELF must NOT be auto-added for it. Research: once per turn is only implied by the standby hook (turn_effect_hooks.c:446). Research: the in-game damage hook is already ON_STANDBY-shaped. Designer decision 2026-10-30: the card needs both effects."
  },
  {
   "id": 990,
@@ -6756,7 +6748,7 @@
   "dropped": [],
   "spin_off": null,
   "rationale": "The single passive effect is the card's identity and already applies to Spell targeting in game.",
-  "notes": "Research: the immunity lives only in the Spell-targeting helper (duel_helpers.c:3350-3365); the permanent-effect row (permanent_effects/cannonball_spear_shellfish.c) is an empty stub. Non-targeting Spell effects such as mass destruction were not verified. RULE trigger is not implemented yet."
+  "notes": "Research: the immunity lives only in the Spell-targeting helper (duel_helpers.c:3350-3365); the permanent-effect row (permanent_effects/cannonball_spear_shellfish.c) is an empty stub. Non-targeting Spell effects such as mass destruction were not verified. RULE trigger now exists (effect-data-system.md#rule-flags)."
  },
  {
   "id": 1031,
@@ -8407,7 +8399,7 @@
    ]
   },
   "expressible_in_v1": false,
-  "missing": "No rule flag for 'opponent cannot draw' (the v1 flag list covers only this card's own destruction, targeting, attack and movement). Also the RULE trigger is not implemented yet.",
+  "missing": "No rule flag for 'opponent cannot draw' (the v1 flag list covers only this card's own destruction, targeting, attack and movement). Also The RULE trigger now exists (effect-data-system.md#rule-flags).",
   "dropped": [],
   "spin_off": null,
   "rationale": "Single printed effect that works today while face-up.",
@@ -9166,7 +9158,7 @@
    ]
   },
   "expressible_in_v1": false,
-  "missing": "Conditional attack restriction (CANNOT_ATTACK is unconditional, and RULE is not implemented yet).",
+  "missing": "Conditional attack restriction (CANNOT_ATTACK is unconditional, and the RULE trigger now exists (effect-data-system.md#rule-flags)).",
   "dropped": [
    "Negate the effects of Effect Monsters it destroys (needs a 'destroys by battle' trigger, not in v1)"
   ],
@@ -9367,7 +9359,7 @@
    ]
   },
   "expressible_in_v1": false,
-  "missing": "A RULE flag for a Special Summon restriction by attribute (none in the v1 flag list). RULE is also not implemented yet.",
+  "missing": "A RULE flag for a Special Summon restriction by attribute (none in the v1 flag list). The RULE trigger now exists (effect-data-system.md#rule-flags).",
   "dropped": [],
   "spin_off": null,
   "rationale": "The passive lock is the whole effect, and it works in-game today.",
@@ -9502,7 +9494,7 @@
    "rule_flags": []
   },
   "expressible_in_v1": false,
-  "missing": "No RULE flag for 'opponent cannot activate Trap Cards', and no phase condition in v1. Needs a new flag (e.g. OPP_CANNOT_ACTIVATE_TRAPS_IN_BATTLE_PHASE) plus the RULE trigger, which is not built yet.",
+  "missing": "No RULE flag for 'opponent cannot activate Trap Cards', and no phase condition in v1. Needs a new flag (e.g. OPP_CANNOT_ACTIVATE_TRAPS_IN_BATTLE_PHASE) plus the RULE trigger, which now exists (effect-data-system.md#rule-flags).",
   "dropped": [],
   "spin_off": null,
   "rationale": "It is the only effect, and the Battle Phase Trap lock is what the card is known for.",
@@ -9573,7 +9565,7 @@
   "dropped": [],
   "spin_off": null,
   "rationale": "It is the only effect, and it is the reason the card is a real endpoint of the LV4 evolve.",
-  "notes": "The two rule flags are broader than the print: they stop all effects and also the controller's own effects, not only the opponent's Spells. The RULE trigger is not built yet. The summon restriction (cannot be Normal Summoned or Set) is a procedure, not an effect, and is not enforced in code (see summon_procedure in the research). Kept out of new_text."
+  "notes": "The two rule flags are broader than the print: they stop all effects and also the controller's own effects, not only the opponent's Spells. The RULE trigger now exists (effect-data-system.md#rule-flags). The summon restriction (cannot be Normal Summoned or Set) is a procedure, not an effect, and is not enforced in code (see summon_procedure in the research). Kept out of new_text."
  },
  {
   "id": 1120,
@@ -10064,7 +10056,7 @@
   "dropped": [],
   "spin_off": null,
   "rationale": "Piercing is the only effect and is already a rule-flag shape in v1.",
-  "notes": "PIERCING is unconditional in v1, while the print is limited to Defense Position monsters. Current code applies piercing only when the defender is destroyed (simple_piercers.c:126), which is the usual result. The RULE trigger is not built yet. Works today through a shared list (simple_piercers.c:37-50)."
+  "notes": "PIERCING is unconditional in v1, while the print is limited to Defense Position monsters. Current code applies piercing only when the defender is destroyed (simple_piercers.c:126), which is the usual result. The RULE entry exists (`PIERCING` in tools/effect_scripts_manifest.json). Converted on this branch to a RULE entry."
  },
  {
   "id": 1135,

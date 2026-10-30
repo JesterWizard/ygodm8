@@ -61,5 +61,12 @@
  ],
  "TORNADO_BIRD": [
   "Not converted: its printed effect returns Spell/Trap Cards, and the skeleton RETURN_TO_HAND step only handles monsters."
+ ],
+ "GRAVEKEEPERS_SPEAR_SOLDIER": [
+  "Converted on this branch to a skeleton RULE entry (tools/effect_scripts_manifest.json): PIERCING; the per-card list entry / bespoke file was removed."
+ ],
+ "SERVANT_OF_CATABOLISM": [
+  "Converted on this branch to a skeleton RULE entry (tools/effect_scripts_manifest.json): DIRECT_ATTACK; the per-card list entry / bespoke file was removed.",
+  "The AI can now attack directly with it too; before, only the player's attack path knew the rule."
  ]
 }

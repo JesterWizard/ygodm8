@@ -2,7 +2,7 @@
 
 Every custom card past ID 800 that is in the default ROM build (the pre-GX keep list: 347 cards,
 `CUSTOM_CARD_KEEP_LIST=1`), with what its effects do **in-game today** (read from the C code, not
-the printed text) and a suggestion to cut it down to **one effect** that the effect skeleton system
+the printed text) and a suggestion to cut it down to **one effect** (two where the card needs both) that the effect skeleton system
 ([`effect-data-system.md`](effect-data-system.md)) can build without per-card C.
 The keep list rule and the per-card era calls are in [custom-card-keep-list.md](custom-card-keep-list.md).
 
@@ -20,14 +20,15 @@ The keep list rule and the per-card era calls are in [custom-card-keep-list.md](
 | Verdict | Cards |
 |---|---:|
 | Already one effect | 200 |
-| Split | 80 |
+| Split | 78 |
 | Needs an effect | 31 |
 | One effect today — swap suggested | 24 |
 | No effect | 12 |
+| Two effects | 2 |
 | **Total** | **347** |
 
-Suggested one-effect versions that the v1 skeleton vocabulary can express as written: **79 / 347**.
-Buildable today with implemented triggers and steps only: **50 / 347**.
+Suggested one-effect versions that the v1 skeleton vocabulary can express as written: **77 / 347**.
+Buildable today with implemented triggers and steps only: **48 / 347**.
 Cards outside these counts need a vocabulary addition (named in each entry's *missing* line) or a bespoke escape hatch.
 
 ## Engine-wide findings
@@ -50,7 +51,7 @@ in an emulator.
 |---|---|---|
 | **237 non-const `APPEND_DATA` variables in 141 files.** Same ROM problem as the registry: any that are written at runtime silently keep their initial value (e.g. Coffin Seller leave mask, Light Spiral re-entry guard, Exchange of the Spirit used flag, Harpies' Feather Storm init flag, Tour of Doom pending block, `sEffectEventsInited`). | Confirmed (placement); per-variable impact not audited | `grep -rn APPEND_DATA src_custom` (non-const) |
 | **Special Summon flag overload (`zone->unk4`).** Every Special Summon sets `unk4 = 2`. `TryUnlockUnk4MarkedExtraAttack` unlocks a second attack for any attacker with `unk4 >= 2`, so a Special Summoned monster likely gets one extra attack. The same value makes `unk4 == 0` on-summon gates never fire for Special Summoned copies (Dark Magician of Destruction, Deep-Eyes, Dragon Spirit of White, El Shaddoll Construct, Reptilianne Hydra, Harpie Perfumer, Junk Warrior popup). `unk4` is also reused for Venom counters, Arcana coin state and a cannot-attack mark. | Likely, high impact | `duel_helpers.c` InitMonsterZone, `card_passives/extra_attack_unk4.c` |
-| **Once-per-turn for monster effects.** Custom monsters default to `EFFECT_USAGE_NONE`, so `CanUseMonsterEffect` never limits them; the only limit is `lock_after_activation` (`isLocked`), which also stops the monster attacking. `effectUsedThisTurn` is never cleared at a turn boundary, so `EFFECT_USAGE_ONCE_PER_TURN` acts as once per placement. | Confirmed (code) | `monster_effect_usage.c` |
+| **Once-per-turn for monster effects.** The generator takes `effect_usage` from the manifest. When it is absent, a monster with no effect gets `EFFECT_USAGE_NONE` and any other card gets `EFFECT_USAGE_ONCE_PER_TURN` (`effect_usage_for_item` in `tools/add_card_art.py`; the generated table has 101 ONCE_PER_TURN entries). `CanUseMonsterEffect` never limits NONE cards. The other limit is `lock_after_activation` (`isLocked`, on by default in the generator), which also stops the monster attacking. `effectUsedThisTurn` is cleared on placement (`InitMonsterZone`) and for the starting duelist's rows at the start of that duelist's turn (`UnlockCardsInRow__Replacement`, `src_custom/code_803F02C_hooks.c` ~992, called after `SwitchTurn`), so `EFFECT_USAGE_ONCE_PER_TURN` is once per turn. | Confirmed (code) | `monster_effect_usage.c` |
 | **Effect-menu ID whitelists.** Whether the *Effect* command works is decided by two hand-maintained ID lists and an if/else `CanActivate` chain in `MonsterActionMenu__Replacement` / `CanActivateMonsterEffect`. Face-up monsters not on the list cannot use their effect (only flip-activation from face-down works), and cards with `monsterEffect = 0` that are not listed never run their effect at all (Vision HERO Faris / Gravito / Increase, Blue-Eyes Solid Dragon, Brionac). Several `CanActivate*` gates are never called. | Confirmed | `monster_effect_hooks.c` ~1023, ~2201, ~2339 |
 | **Fixed-side hard-codes.** Effects that either duelist can own test fixed rows (`OPPONENT_BACKROW`, `PLAYER_MONSTER_ROW`) instead of the controller's opponent, so they misbehave when the AI controls the card. Confirmed for Amazoness Archer (1200 damage hits the AI itself on its own turn); likely for D-HERO Celestial, D-HERO Blade Master, Zaborg, Caius, Mobius. | Mixed | per-card files |
 | **Field spells that leave the field.** Activating The Sanctuary in the Sky or A Legendary Ocean sends the card to the GY (only Skyscraper and Divine Sanctuary stay), but the Agents, Celestial Knightlord Parshath, The Sacred Waters in the Sky and Tornado Wall test for the card in the backrow — so their *while Sanctuary/Umi is on the field* clauses only work while it sits there **set face-down**. | Confirmed | `field_spell_effect_hooks.c:192-200` |
@@ -91,6 +92,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
 - **Differs from print** — printed text the code does not do, or does differently.
 - **Suggestion** — the one effect to keep, its new card text, and the skeleton it maps to
   (trigger → steps). *v1* means the current vocabulary can express it; otherwise *missing* says what is needed.
+- **Two effects** — the designer chose to keep both; the skeleton allows at most two entries per card.
 - **Dropped** — effects removed by the split; **Spin-off** — a dropped effect worth giving to another card.
 - Numbers: the engine moves ATK/DEF in **stages of 500**, so odd values are rounded (noted per card).
 
@@ -107,11 +109,11 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
   - Printed 'either player's turn' is not what the code does: the lock is checked only against the turn player's monster row, so it works only during the Sorcerer controller's own turn.
   - Printed 'negate the activation, and if you do, destroy it' is not implemented: the code prevents the trap from being activated, so there is no negation and no destruction.
   - Special Summon restriction (Tribute 2 Level 6+ Spellcasters, cannot be Normal Summoned) is not enforced by any custom code found.
-- **Suggestion:** Printed trap-hate effect: when a Trap Card is activated, negate it and destroy it (replaces the in-game Trap-activation lock, see notes).
-  - New text: “When a Trap Card is activated: negate it and destroy it.”
-  - Skeleton: **ON_OPP_ACTIVATE** → `NEGATE()` — missing: ON_OPP_ACTIVATE only fires for Spell activations (emitted only in ActivateSpellEffect). Needs a Trap-activation event so NEGATE can answer Trap activations.
-  - Why: Trap negation is the card's printed identity. The in-game lock blocks Trap activations only on the Sorcerer owner's turn and never negates or destroys, so it is not the printed effect.
-  - Notes: Verdict is KEEP because current_effect_count is 1, but the effect changes from the lock to the printed negate. If the designer prefers the working lock, it is also not in v1 (no RULE flag for cannot-activate-Traps). Summon procedure (Tribute 2 Level 6+ Spellcasters, cannot be Normal Summoned/Set) is printed but not enforced in code; kept as a procedure, not an effect.
+- **Suggestion:** The in-game Trap lock: while this card is face-up during its controller's turn, no Trap Card can be activated.
+  - New text: “While this card is face-up, Trap Cards cannot be activated during your turn.”
+  - Skeleton: **RULE** flags: `OPP_CANNOT_ACTIVATE_TRAPS` — missing: RULE flag OPP_CANNOT_ACTIVATE_TRAPS (Duel_IsCardActivationBlocked has no activator argument)
+  - Why: The designer keeps the in-game Trap lock (no negation or destruction). It is a passive restriction, so it is a RULE flag, and that flag is not built yet.
+  - Notes: Verdict is KEEP because current_effect_count is 1 and the designer kept the in-game lock. The lock needs a RULE flag for cannot-activate-Traps, which is not built (Duel_IsCardActivationBlocked has no activator argument). Summon procedure (Tribute 2 Level 6+ Spellcasters, cannot be Normal Summoned/Set) is printed but not enforced in code; kept as a procedure, not an effect. Designer decision 2026-10-30: keep the in-game Trap lock.
 
 ### 802 — Deck Destruction Virus
 
@@ -139,7 +141,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
   - No code references MAGICIANS_VALKYRIA. No attack-target restriction for face-up Spellcaster-Type monsters was found; Spellcaster checks in src_custom belong to other cards (for example trap_effects/dark_renewal.c and spell_effects/arcane_barrier.c).
 - **Suggestion:** Added: the printed attack restriction, opponent's monsters cannot attack your face-up Spellcaster-Type monsters except this card.
   - New text: “Your opponent's monsters cannot attack your face-up Spellcaster-Type monsters, except this card.”
-  - Skeleton: **RULE** flags: `(missing) ATTACK_TARGET_LOCK_SPELLCASTER_EXCEPT_SELF` — missing: A RULE flag restricting attack targets (opponent's monsters cannot select face-up SPELLCASTER-type monsters, except this card). The RULE trigger is also not implemented yet.
+  - Skeleton: **RULE** flags: `(missing) ATTACK_TARGET_LOCK_SPELLCASTER_EXCEPT_SELF` — missing: A RULE flag restricting attack targets (opponent's monsters cannot select face-up SPELLCASTER-type monsters, except this card). The RULE trigger now exists (effect-data-system.md#rule-flags).
   - Why: The printed text is the card's only effect. Card has no code today (stats and popup text only).
   - Notes: Fallback if the designer wants it buildable now (not the printed effect): PERMANENT with SK_STAGE mode PERM, amount 1, who SELF, count ALL, filter type SPELLCASTER and face_up_only. The card exists only in card_ids.h, custom_card_keep_list.json and card_data_manifest.json.
 
@@ -224,7 +226,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
   - Chain Energy is a Normal-type spell in the engine (spell_type NORMAL, card_hooks.c:483) so it can be re-activated while face-up; that is not a printed-text difference.
 - **Suggestion:** Each player pays 500 LP to Normal Summon, Special Summon, Set or activate each card from their hand.
   - New text: “Each player must pay 500 LP to Normal Summon, Special Summon, Set or activate each card from their hand.”
-  - Skeleton: **RULE** flags: `(missing) PAY_500_LP_TO_PLAY_FROM_HAND_BOTH_PLAYERS` — missing: A RULE-level LP cost on hand-to-field placement (summon, Set, copy-activation) for both players. No such flag or hook in v1, and the RULE trigger is not implemented yet.
+  - Skeleton: **RULE** flags: `(missing) PAY_500_LP_TO_PLAY_FROM_HAND_BOTH_PLAYERS` — missing: A RULE-level LP cost on hand-to-field placement (summon, Set, copy-activation) for both players. No such flag or hook in v1, and the RULE trigger now exists (effect-data-system.md#rule-flags).
   - Why: The tax is the single continuous effect and the card's signature; it works in-game today for the turn player.
   - Notes: Research: only the turn player is charged, and only on summon placement and hand-copy paths. Face-up spells re-activated are not charged. Continuous Spell, so no DESTROY_SELF would apply to it.
 
@@ -240,7 +242,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
   - ShouldActivateSpellCanceller does not check isFaceUp, so a face-down Canceller in a monster zone also fires its destroy effect and flips face-up (verify).
 - **Suggestion:** While this card is face-up in a monster zone, no Spell Cards can be activated by either player (the activation lock).
   - New text: “While this card is face-up on the field, no Spell Cards can be activated by either player.”
-  - Skeleton: **RULE** flags: `(missing) CANNOT_ACTIVATE_SPELLS_BOTH_PLAYERS` — missing: A RULE flag CANNOT_ACTIVATE_SPELLS (not in the v1 flag list). The RULE trigger is also not implemented yet.
+  - Skeleton: **RULE** flags: `(missing) CANNOT_ACTIVATE_SPELLS_BOTH_PLAYERS` — missing: A RULE flag CANNOT_ACTIVATE_SPELLS (not in the v1 flag list). The RULE trigger now exists (effect-data-system.md#rule-flags).
   - Dropped: Destroy every Spell Card in the opposing Spell/Trap row on each permanent-effect pass (in-game effect 2; printed 'negate all Spell effects on the field').
   - Spin-off: A Monster with PERMANENT and SK_DESTROY who OPP, zone SPELL_TRAP, filter card_kind SPELL, count ALL. This is expressible now and covers the destroy part.
   - Why: The activation lock is the first printed sentence and the name's meaning, so it is the signature. The destroy part is the expressible half and is offered as a spin-off.
@@ -459,7 +461,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
   1. [Continuous (rule)] In battle resolution, if the opposing monster has 1900 or more ATK (the ATK in the battle action), this card is not destroyed by that battle. Works whether Celtic Guardian attacks or is attacked. — *Opponent ATK >= 1900 in the battle action at damage resolution. No cost.*
 - **Suggestion:** Cannot be destroyed by battle with a monster that has 1900 or more ATK.
   - New text: “Cannot be destroyed by battle with a monster that has 1900 or more ATK.”
-  - Skeleton: **RULE** flags: `CANNOT_BE_DESTROYED_BY_BATTLE (missing condition: only vs opposing ATK >= 1900)` — missing: The condition: battle immunity only against an opposing monster with ATK 1900 or more. The v1 flag CANNOT_BE_DESTROYED_BY_BATTLE is unconditional. The RULE trigger is also not implemented yet.
+  - Skeleton: **RULE** flags: `CANNOT_BE_DESTROYED_BY_BATTLE (missing condition: only vs opposing ATK >= 1900)` — missing: The condition: battle immunity only against an opposing monster with ATK 1900 or more. The v1 flag CANNOT_BE_DESTROYED_BY_BATTLE is unconditional. The RULE trigger now exists (effect-data-system.md#rule-flags).
   - Why: The printed text is the effect and it works in-game today.
   - Notes: Do not use the plain CANNOT_BE_DESTROYED_BY_BATTLE flag as an approximation: it would make the card immune to every battle.
 
@@ -605,7 +607,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
   - Skeleton: **RULE** flags: `PIERCING` — v1
   - Dropped: Self-switch: if this card attacks and survives, it is changed to Defense Position at the end of the Damage Step (printed drawback, in-game effect 2).
   - Why: Piercing is the card's signature and maps exactly to the v1 RULE flag PIERCING (damage equals ATK minus DEF).
-  - Notes: Dropping the drawback makes the card stronger; the designer should decide. Research: in-game effect 2 is broader than printed (it also switches when attacked and survives). RULE trigger is not implemented yet (engine TODO list), so expressible_in_v1 is true by vocabulary but not buildable today.
+  - Notes: Dropping the drawback makes the card stronger; the designer should decide. Research: in-game effect 2 is broader than printed (it also switches when attacked and survives). RULE trigger now exists (effect-data-system.md#rule-flags), so expressible_in_v1 is true by vocabulary.
 
 ### 833 — Sage's Stone
 
@@ -758,7 +760,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
   - New text: “If this card attacks a Defense Position monster, inflict piercing battle damage.”
   - Skeleton: **RULE** flags: `PIERCING` — v1
   - Why: This is the only effect and the PIERCING rule flag covers it directly.
-  - Notes: The RULE trigger is not implemented yet (IMPLEMENTED NOW list), so this builds only after RULE lands. Today it is bespoke C in src_custom/battle_effects/mad_sword_beast.c and matches the printed text.
+  - Notes: The RULE trigger now exists (effect-data-system.md#rule-flags). Today it is bespoke C in src_custom/battle_effects/mad_sword_beast.c and matches the printed text.
 
 ### 843 — Ojama Trio
 
@@ -831,7 +833,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
   - New text: “This card can attack twice during each Battle Phase.”
   - Skeleton: **RULE** flags: `EXTRA_ATTACK` — v1
   - Why: A single extra-attack rule, which is what the EXTRA_ATTACK flag is for.
-  - Notes: The RULE trigger is not implemented yet. Today it is bespoke C (card_passives/hayabusa_knight.c) with a once-per-turn flag. The Dark Door blocks the second attack (see The Dark Door), so the two cards need an explicit precedence rule.
+  - Notes: The RULE trigger now exists (effect-data-system.md#rule-flags). Today it is bespoke C (card_passives/hayabusa_knight.c) with a once-per-turn flag. The Dark Door blocks the second attack (see The Dark Door), so the two cards need an explicit precedence rule.
 
 ### 848 — Magic Cylinder
 
@@ -1294,7 +1296,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
   - New text: “This card can attack your opponent's Life Points directly, even if they control monsters.”
   - Skeleton: **RULE** flags: `DIRECT_ATTACK` — v1
   - Why: Only effect. A passive rule flag is exactly what the printed text describes.
-  - Notes: RULE is listed as not implemented yet in the IMPLEMENTED NOW section. Judged against the v1 vocabulary as instructed. The general direct-attack rule also allows attacks when the opponent has no monsters.
+  - Notes: The RULE trigger now exists (effect-data-system.md#rule-flags). Judged against the v1 vocabulary as instructed. The general direct-attack rule also allows attacks when the opponent has no monsters.
 
 ### 879 — Vampire Baby
 
@@ -1402,7 +1404,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
   - Dropped: Battle-damage effect: if this card inflicts battle damage, the damaged player discards 1 random card. Needs a battle-damage trigger (not in v1); the random DISCARD step itself exists.
   - Spin-off: Random discard on battle damage, for a future Fiend once a battle-damage trigger exists.
   - Why: Piercing is a RULE flag, expressible in v1, and already works. The discard needs a battle-damage trigger that v1 lacks.
-  - Notes: Research: the piercing LP loss is ATK minus DEF on the destroyed Defense Position monster, which is what PIERCING does. It applies only to attacks on defending monsters, not direct attacks. The RULE trigger is not implemented yet (IMPLEMENTED NOW).
+  - Notes: Research: the piercing LP loss is ATK minus DEF on the destroyed Defense Position monster, which is what PIERCING does. It applies only to attacks on defending monsters, not direct attacks. The RULE trigger now exists (effect-data-system.md#rule-flags).
 
 ### 886 — Guardian Angel Joan
 
@@ -1551,7 +1553,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
   - New text: “While Umi is face-up on the field, this card can attack your opponent's Life Points directly.”
   - Skeleton: **RULE** flags: `DIRECT_ATTACK` — missing: RULE flags are unconditional in v1. Needs the RULE trigger to apply only while the field spell Umi is active.
   - Why: Only effect. The direct attack is the card's identity and is a RULE flag once the Umi condition exists.
-  - Notes: Research: the check is only that the field is Umi (gDuel.field == FIELD_UMI). The RULE trigger is not implemented yet (IMPLEMENTED NOW).
+  - Notes: Research: the check is only that the field is Umi (gDuel.field == FIELD_UMI). The RULE trigger now exists (effect-data-system.md#rule-flags).
 
 ### 896 — Black Tyranno
 
@@ -1654,7 +1656,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
   - New text: “If this card attacks a Defense Position monster, inflict piercing battle damage.”
   - Skeleton: **RULE** flags: `PIERCING` — v1
   - Why: Only effect. PIERCING is a RULE flag and is expressible in v1.
-  - Notes: Research: the piercing LP loss is ATK minus DEF, only on this card's own attacks. The RULE trigger is not implemented yet (IMPLEMENTED NOW).
+  - Notes: Research: the piercing LP loss is ATK minus DEF, only on this card's own attacks. The RULE trigger now exists (effect-data-system.md#rule-flags).
 
 ### 903 — Graceful Charity
 
@@ -1689,19 +1691,18 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
 
 ### 905 — Triangle Power
 
-`TRIANGLE_POWER` · Normal Spell · **Split (2 → 1)**
+`TRIANGLE_POWER` · Normal Spell · **Two effects (designer call)**
 
 - **In-game now (2):**
   1. [Activate] Spell destroys itself, then every monster with Level 1 on BOTH fields gains 4 stages (+2000 ATK and +2000 DEF). Face-up and face-down monsters both qualify. — *Checks the monster's base Level (SetCardInfo level == 1) for any monster card. No Normal-type or token filter, and no face-up check. Boosted monsters are recorded by slot for the End Phase.*
   2. [End Phase] During the End Phase, every monster boosted by Triangle Power is destroyed (both sides, the recorded slots). — *Runs from the end-of-turn pipeline. Clears the recorded masks after destroying.*
 - **Differs from print:**
   - Description says only 'your side' and only Normal Monsters (not tokens) that are face-up. Code boosts AND destroys Level 1 monsters on BOTH sides, of any type, face-up or face-down.
-- **Suggestion:** All Level 1 monsters gain 4 stages (+2000 ATK and DEF).
-  - New text: “All Level 1 monsters on the field gain 4 stages (+2000 ATK and DEF).”
-  - Skeleton: **ACTIVATE** → `STAGE(who=BOTH, stages=4, target=ALL, {card_kind=MONSTER, level_min=1, level_max=1})` — v1
-  - Dropped: ON_END_PHASE: destroy every monster this card boosted (the drawback). Needs a tracked delayed destroy of specific monsters, which is not a card-own trigger and is not in v1.
-  - Why: The boost is the expressible half of the one printed sentence. The End Phase destruction needs tracking of boosted monsters.
-  - Notes: DESIGNER DECISION: without the drawback this is a free +2000 ATK and DEF for every Level 1 monster on both sides, which is much stronger. If the drawback must stay, set expressible_in_v1 to false. Scope conflict: the printed text says 'All Level 1 monsters'; the description and research say 'Level 1 Normal Monsters on your side'; the code boosts both sides, any type, face-up or face-down. The new text follows the printed text. 4 stages is exact (no rounding).
+- **Suggestion:** Both: the +4 stage boost to Level 1 monsters and its End Phase destruction drawback.
+  - New text: “All Level 1 monsters on the field gain 4 stages (+2000 ATK/DEF). During the End Phase, destroy them.”
+  - Skeleton: **ACTIVATE** → `STAGE(who=BOTH, stages=4, target=ALL, {card_kind=MONSTER, level_min=1, level_max=1})` — missing: a delayed effect: destroy the boosted monsters at the End Phase (the spell has left the field)
+  - Why: The boost is buildable today. The End Phase destruction is a delayed effect (the spell has left the field) and is not built.
+  - Notes: Without the drawback this would be a free +2000 ATK and DEF for every Level 1 monster on both sides. Scope conflict: the printed text says 'All Level 1 monsters'; the description and research say 'Level 1 Normal Monsters on your side'; the code boosts both sides, any type, face-up or face-down. The new text follows the printed text. 4 stages is exact (no rounding). Designer decision 2026-10-30: keep the drawback.
 
 ### 906 — Twin Swords of Flashing Light - Tryce
 
@@ -1855,7 +1856,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
   - Skeleton: **PERMANENT** → `STAGE(who=SELF, target=THIS card, stages=+1 per 3 cards drawn this duel (rounded down))` — missing: Stage count from cards drawn this duel. STAGE_PER_COUNT only counts cards in FIELD, HAND or GRAVEYARD, and there is no divisor.
   - Dropped: Cannot be destroyed by battle by DARK, EARTH, WATER, FIRE or WIND monsters (printed, not implemented)
   - Why: The draw-count boost is the only working effect, so KEEP applies to it. The printed battle protection is not implemented.
-  - Notes: Biggest call in this batch: the working effect is not printed. The printed signature (attribute-filtered battle immunity) needs a RULE with an attribute filter, which is not in v1. If the designer prefers the printed effect, this card becomes ADD_EFFECT. The printed Fusion requirement (5 Dragons) is a summon procedure and is not enforced; it is not an effect here. Card data is EFFECT_CARD, not Fusion.
+  - Notes: Biggest call in this batch: the working effect is not printed. The printed signature (attribute-filtered battle immunity) needs a RULE with an attribute filter, which is not in v1. If the designer prefers the printed effect, this card becomes ADD_EFFECT. The printed Fusion requirement (5 Dragons) is a summon procedure and is not enforced; it is not an effect here. Card data is EFFECT_CARD, not Fusion. Designer decision 2026-10-30: keep the draw-count ATK boost.
 
 ### 916 — Royal Decree
 
@@ -1922,7 +1923,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
   - Skeleton: **RULE** flags: `EXTRA_ATTACK` — v1
   - Dropped: Control of this face-up card cannot switch (control-switch immunity, works in-game by card ID)
   - Why: Extra attack is the printed effect and maps directly to the EXTRA_ATTACK rule flag. Control immunity is a second effect with no v1 equivalent.
-  - Notes: RULE: IMPLEMENTED NOW says RULE is not implemented yet, while extra.md lists it as implemented. Verify before building. In-game the extra attack uses the shared once-per-turn flag and is blocked while The Dark Door is on the field. EXTRA_ATTACK is assumed to mean one extra attack per turn.
+  - Notes: RULE: the trigger now exists (effect-data-system.md#rule-flags); the IMPLEMENTED NOW note is out of date. Verify before building. In-game the extra attack uses the shared once-per-turn flag and is blocked while The Dark Door is on the field. EXTRA_ATTACK is assumed to mean one extra attack per turn.
 
 ### 920 — Double Coston
 
@@ -2185,7 +2186,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
   - Skeleton: **RULE** flags: `CANNOT_BE_IN_DEFENSE_POSITION (not in v1)` — missing: No Defense Position lock flag in the v1 rule flag list.
   - Dropped: If in face-up Defense Position, destroy this card (printed, not implemented); This card must attack if able (printed, not enforced)
   - Why: The position lock is the only working effect, so it is kept.
-  - Notes: In-game the lock is enforced in InitMonsterZone, the menu switch is blocked, and the permanent scan re-checks it. RULE status: verify (IMPLEMENTED NOW says not implemented; extra.md lists it).
+  - Notes: In-game the lock is enforced in InitMonsterZone, the menu switch is blocked, and the permanent scan re-checks it. RULE status: the trigger now exists (effect-data-system.md#rule-flags); verify the flag in game (the IMPLEMENTED NOW note is out of date).
 
 ### 937 — Chaos Greed
 
@@ -2310,7 +2311,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
   - Dropped: When its direct attack inflicts battle damage: the opponent discards 1 card at random (works in-game; kept on Reaper on the Nightmare, 921); After resolving a card effect that targets it while face-up, destroy this card (not implemented)
   - Spin-off: The direct-attack discard is already on Reaper on the Nightmare (921); no new card needed.
   - Why: Battle immunity is an expressible rule flag that works in-game, so it fits the one-effect rule. The discard is assigned to 921.
-  - Notes: RULE status: verify (IMPLEMENTED NOW says not implemented; extra.md lists it). In-game battle-damage detection is any LP loss in the battle action, so it cannot separate a direct attack from other LP loss. The targeted self-destroy is a grep-based conclusion (medium confidence).
+  - Notes: RULE status: the trigger now exists (effect-data-system.md#rule-flags); verify the flag in game (the IMPLEMENTED NOW note is out of date). In-game battle-damage detection is any LP loss in the battle action, so it cannot separate a direct attack from other LP loss. The targeted self-destroy is a grep-based conclusion (medium confidence).
 
 ### 945 — Thunder Crash
 
@@ -2337,7 +2338,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
   - Checks gDuel.field == FIELD_UMI, not for a face-up Umi card. Equivalent if only the Umi field spell sets that field value.
 - **Suggestion:** Immune to Spell Cards while Umi is face-up on the field.
   - New text: “While Umi is face-up on the field, this card is unaffected by any Spell Cards.”
-  - Skeleton: **RULE** — missing: Conditional RULE: v1 rule flags have no condition, so 'only while Umi is face-up' cannot be expressed. UNTARGETABLE is unconditional and blocks all targeting, not only Spell targeting. The RULE trigger itself is not implemented yet.
+  - Skeleton: **RULE** — missing: Conditional RULE: v1 rule flags have no condition, so 'only while Umi is face-up' cannot be expressed. UNTARGETABLE is unconditional and blocks all targeting, not only Spell targeting. The RULE trigger itself now exists (effect-data-system.md#rule-flags).
   - Why: The only effect and the card's whole identity. It already works in-game through a bespoke passive.
   - Notes: The code only covers targeting Spells (Duel_SpellMayTargetMonsterZone). Non-targeting Spell effects were not traced, so the printed 'unaffected' may be broader than what the code does. The Umi check is gDuel.field == FIELD_UMI.
 
@@ -2423,13 +2424,15 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
 
 - **In-game now (1):**
   1. [Continuous (rule)] Can declare a direct attack, whatever the opponent's monsters are. — *Any Servant of Catabolism passes the direct-attack gate. The other direct-attack blockers (forced attacks, Chimeratech Overdragon) still apply.*
+  - Note: Converted on this branch to a skeleton RULE entry (tools/effect_scripts_manifest.json): DIRECT_ATTACK; the per-card list entry / bespoke file was removed.
+  - Note: The AI can now attack directly with it too; before, only the player's attack path knew the rule.
 - **Differs from print:**
   - CanServantOfCatabolismAttackDirectly is only called from the player's attack-targeting path (code_8043EF4_hooks.c:1810). No AI direct-attack path was found calling it, so the AI may not use this passive.
 - **Suggestion:** This monster may attack the opponent's Life Points directly.
   - New text: “This monster may attack your opponent's Life Points directly.”
   - Skeleton: **RULE** flags: `DIRECT_ATTACK` — v1
   - Why: The only effect, and it is exactly a DIRECT_ATTACK rule flag, so it fits v1 as written.
-  - Notes: The RULE trigger is NOT implemented yet (see IMPLEMENTED NOW), so this card cannot be built until RULE lands. It works in-game today through card_passives/servant_of_catabolism.c. The research found that the AI direct-attack path does not call the passive. Forced attacks and Chimeratech Overdragon still block it, and Gravekeeper's Servant and Toll costs still apply.
+  - Notes: The RULE entry exists (`DIRECT_ATTACK` in tools/effect_scripts_manifest.json). Before this branch the AI direct-attack path did not call the passive; it does now. Forced attacks and Chimeratech Overdragon still block it, and Gravekeeper's Servant and Toll costs still apply. Converted on this branch to a RULE entry.
 
 ### 953 — Man-Thro-Thro
 
@@ -2584,7 +2587,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
   - The check only looks at the five backrow columns (drillago.c:17-21). The separate field-spell zone is not checked, so an opponent Field Spell may not block the direct attack.
 - **Suggestion:** This monster can attack directly if the opponent controls only face-up monsters with 1600 or more ATK.
   - New text: “If the only cards your opponent controls are face-up monsters with 1600 or more ATK, this card can attack your opponent directly.”
-  - Skeleton: **RULE** — missing: A conditional RULE: DIRECT_ATTACK is only granted when the opponent's whole board is face-up 1600+ ATK monsters. v1 rule flags have no condition, and the RULE trigger is not implemented yet.
+  - Skeleton: **RULE** — missing: A conditional RULE: DIRECT_ATTACK is only granted when the opponent's whole board is face-up 1600+ ATK monsters. v1 rule flags have no condition, and the RULE trigger now exists (effect-data-system.md#rule-flags).
   - Why: The only effect and the card's whole identity. It already works in-game as a passive.
   - Notes: The check looks only at the five backrow columns (drillago.c:17-21), not the field-spell zone. Confidence is medium. The AI attack path (ai_attack_hooks.c:252) also offers the direct attack.
 
@@ -2685,7 +2688,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
   - Activating the card only places it as a continuous zone (EffectKishidoSpirit, kishido_spirit.c:30-36); no other activation effect.
 - **Suggestion:** Monsters you control cannot be destroyed in battle if the monsters' ATK are equal.
   - New text: “Monsters you control cannot be destroyed in battle if the monsters' ATK are equal.”
-  - Skeleton: **RULE** — missing: A conditional battle-destruction immunity: CANNOT_BE_DESTROYED_BY_BATTLE is unconditional, and this needs 'only when ATKs are equal'. The RULE trigger is not implemented yet.
+  - Skeleton: **RULE** — missing: A conditional battle-destruction immunity: CANNOT_BE_DESTROYED_BY_BATTLE is unconditional, and this needs 'only when ATKs are equal'. The RULE trigger now exists (effect-data-system.md#rule-flags).
   - Why: The only effect, and the card's identity. It works in-game as a continuous Spell.
   - Notes: Matches the printed text. Protects only its own controller's monsters (the code comment at duel_helpers.c:2039 notes that the TCG 'neither destroyed' rule is not used). Two zero-ATK monsters do not count as equal. Applied through Duel_ApplyBattleDestroyProtection (duel_helpers.c:2052).
 
@@ -2993,7 +2996,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
 
 ### 989 — Nightmare Wheel
 
-`NIGHTMARE_WHEEL` · Continuous Spell · **Split (4 → 1)**
+`NIGHTMARE_WHEEL` · Continuous Spell · **Two effects (designer call)**
 
 - **In-game now (4):**
   1. [Activate] Activated by choosing 1 monster the opponent controls; the cursor starts on the first opponent monster and only monster zones are accepted. The Wheel stays face-up with that monster's column stored as its target. — *Needs at least one opponent monster on the field (CanActivateNightmareWheel); Imperial Order negates the restriction. The resolve is not wrapped in the spell-through-traps path.*
@@ -3005,13 +3008,11 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
   - EffectNightmareWheel is not wrapped in Duel_TryResolveSpellThroughTraps (unlike Dust Tornado, Diffusion Wave-Motion, Big Bang Shot), so a trap response to the activation was not found in the code.
   - The AI target choice was not traced. The AI and the human both go through BeginNightmareWheelTargeting, which starts the cursor on the first valid opponent monster.
   - Executor Makyura lists NIGHTMARE_WHEEL in TrapHasImmediateSpellEffectHandler (permanent_effects/executor_makyura.c:114). Its path for copying the Wheel was not traced.
-- **Suggestion:** ON_STANDBY: during your Standby Phase, while this card is face-up, inflict 500 damage to your opponent.
-  - New text: “During your Standby Phase, while this card is face-up: Inflict 500 damage to your opponent.”
-  - Skeleton: **ON_STANDBY** → `CHANGE_LP(who=OPP, amount=-500)` — v1
-  - Dropped: Effect 1: activation by targeting 1 opponent monster (the targeting belongs to the lock).; Effect 2: the target cannot attack or change battle position (CONTINUOUS_RULE; RULE flags are for THIS card only, so no v1 form).; Effect 3: destroy this card when the target leaves its zone (leave-field trigger, not in v1).
-  - Spin-off: A new Trap or Spell: target 1 monster your opponent controls; it cannot attack or change battle position while this card is face-up (needs a targeted lock step).
-  - Why: Standby damage is the only piece buildable from ON_STANDBY and CHANGE_LP. The monster lock is the more iconic effect and the main alternative; see notes.
-  - Notes: Alternative if the lock is the signature: it needs a targeted lock step and a leave-field trigger, neither in v1. The 'that monster must stay on the field' clause is dropped from new_text along with the lock. This is a continuous spell, so DESTROY_SELF must NOT be auto-added for it. Research: once per turn is only implied by the standby hook (turn_effect_hooks.c:446). Research: the in-game damage hook is already ON_STANDBY-shaped.
+- **Suggestion:** Both effects: the target lock and the Standby damage.
+  - New text: “Target 1 monster your opponent controls: it cannot attack or change its position. During your Standby Phase: inflict 500 damage to your opponent.”
+  - Skeleton: **ON_STANDBY** → `CHANGE_LP(who=OPP, amount=-500)` — missing: a target-bound rule (lock the chosen monster while this card is face-up) and a leave-field trigger
+  - Why: The designer keeps both effects: the target lock and the Standby damage. The Standby damage is buildable today (ON_STANDBY and CHANGE_LP). The lock needs a target-bound rule and a leave-field trigger, which are not built.
+  - Notes: The lock needs a targeted lock step and a leave-field trigger for its 'target leaves the field' clause, neither in v1. This is a continuous spell, so DESTROY_SELF must NOT be auto-added for it. Research: once per turn is only implied by the standby hook (turn_effect_hooks.c:446). Research: the in-game damage hook is already ON_STANDBY-shaped. Designer decision 2026-10-30: the card needs both effects.
 
 ### 990 — Mirror Wall
 
@@ -3673,7 +3674,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
   - New text: “While Umi is face-up on the field, this card is unaffected by any Spell Cards.”
   - Skeleton: **RULE** — missing: A conditional rule (only while the Umi Field Spell is active): the UNTARGETABLE flag is unconditional; there is no flag for 'unaffected by Spell Cards' (non-targeting effects included); and the field-spell state is not in v1.
   - Why: The single passive effect is the card's identity and already applies to Spell targeting in game.
-  - Notes: Research: the immunity lives only in the Spell-targeting helper (duel_helpers.c:3350-3365); the permanent-effect row (permanent_effects/cannonball_spear_shellfish.c) is an empty stub. Non-targeting Spell effects such as mass destruction were not verified. RULE trigger is not implemented yet.
+  - Notes: Research: the immunity lives only in the Spell-targeting helper (duel_helpers.c:3350-3365); the permanent-effect row (permanent_effects/cannonball_spear_shellfish.c) is an empty stub. Non-targeting Spell effects such as mass destruction were not verified. RULE trigger now exists (effect-data-system.md#rule-flags).
 
 ### 1031 — Cold Wave
 
@@ -4500,7 +4501,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
   - No effect menu entry: CanActivatePROTECTOR_OF_THE_SANCTUARY always returns FALSE (protector_of_the_sanctuary.c:34-41).
 - **Suggestion:** Your opponent cannot draw cards except during Draw Phases.
   - New text: “Your opponent cannot draw cards except during Draw Phases.”
-  - Skeleton: **RULE** flags: `NOT_V1_OPP_CANNOT_DRAW_EXCEPT_DRAW_PHASE` — missing: No rule flag for 'opponent cannot draw' (the v1 flag list covers only this card's own destruction, targeting, attack and movement). Also the RULE trigger is not implemented yet.
+  - Skeleton: **RULE** flags: `NOT_V1_OPP_CANNOT_DRAW_EXCEPT_DRAW_PHASE` — missing: No rule flag for 'opponent cannot draw' (the v1 flag list covers only this card's own destruction, targeting, attack and movement). Also The RULE trigger now exists (effect-data-system.md#rule-flags).
   - Why: Single printed effect that works today while face-up.
   - Notes: Research: only Duel_DrawCards is blocked (duel_helpers.c:698). Duel_DrawCardsUntilHandSize (used by Mirage of Nightmare) was not checked for the same block. Face-down copies do not block.
 
@@ -4918,7 +4919,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
   - The negation of the effects of Effect Monsters it destroys is not implemented. The only dispatch is src_custom/monster_effect_hooks.c:2499-2500, which calls the stub ActivateULTIMATE_OBEDIENT_FIENDEffect (ultimate_obedient_fiend.c:16-19), which only shows the effect text.
 - **Suggestion:** This card can only attack if it is the only card you control on your side of the field and you have no cards in your hand.
   - New text: “This card can only attack if it is the only card you control on your side of the field and you have no cards in your hand.”
-  - Skeleton: **RULE** flags: `CANNOT_ATTACK (conditional; not in v1)` — missing: Conditional attack restriction (CANNOT_ATTACK is unconditional, and RULE is not implemented yet).
+  - Skeleton: **RULE** flags: `CANNOT_ATTACK (conditional; not in v1)` — missing: Conditional attack restriction (CANNOT_ATTACK is unconditional, and the RULE trigger now exists (effect-data-system.md#rule-flags)).
   - Dropped: Negate the effects of Effect Monsters it destroys (needs a 'destroys by battle' trigger, not in v1)
   - Why: The attack restriction is the card's identity; the negation needs a trigger v1 lacks.
   - Notes: The stub returns FALSE with the comment 'Printed remainder omitted by this ruleset' (ultimate_obedient_fiend.c:7-14). The omission may be deliberate, so confirm with the designer before building the attack restriction.
@@ -5019,7 +5020,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
   1. [Continuous (rule)] While a face-up Barrier Statue of the Stormwinds is on the field (either side), no monster can be Special Summoned unless it is a WIND monster. Applies to both players. — *Checked in PlaceMonsterFromId for every Special Summon mode (not Normal Summon). No cost.*
 - **Suggestion:** While this card is face-up, no monsters can be Special Summoned except WIND monsters.
   - New text: “While this card is face-up on the field, only WIND monsters can be Special Summoned.”
-  - Skeleton: **RULE** flags: `SPECIAL_SUMMON_ONLY_ATTRIBUTE_WIND (new flag, not in v1)` — missing: A RULE flag for a Special Summon restriction by attribute (none in the v1 flag list). RULE is also not implemented yet.
+  - Skeleton: **RULE** flags: `SPECIAL_SUMMON_ONLY_ATTRIBUTE_WIND (new flag, not in v1)` — missing: A RULE flag for a Special Summon restriction by attribute (none in the v1 flag list). The RULE trigger now exists (effect-data-system.md#rule-flags).
   - Why: The passive lock is the whole effect, and it works in-game today.
   - Notes: Works today: card_passives/barrier_statue_wind_lock.c:7-34, checked in PlaceMonsterFromId (duel_helpers.c:494-496). BarrierStatueWindLock_SelfCheck is not called from anywhere. The Silent Magician LV4 interaction is inferred from call order only.
 
@@ -5090,7 +5091,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
   - The chain-trigger check in src_custom/trap_effect_hooks.c:67 calls MirageDragon_BlocksActiveTrapInBattlePhase (mirage_dragon.c:31-37), which tests the non-turn duelist's row. In the responder loop (trap_effect_hooks.c:388, over the INACTIVE backrow) this blocks the Mirage controller's own trap triggers. This looks inverted compared with trap_effects_hooks.c:175, which uses the BlocksInactive variant.
 - **Suggestion:** While a face-up Mirage Dragon is on the field, Trap Cards cannot be activated during the Battle Phase.
   - New text: “While this card is face-up on the field, your opponent cannot activate Trap Cards during the Battle Phase.”
-  - Skeleton: **RULE** — missing: No RULE flag for 'opponent cannot activate Trap Cards', and no phase condition in v1. Needs a new flag (e.g. OPP_CANNOT_ACTIVATE_TRAPS_IN_BATTLE_PHASE) plus the RULE trigger, which is not built yet.
+  - Skeleton: **RULE** — missing: No RULE flag for 'opponent cannot activate Trap Cards', and no phase condition in v1. Needs a new flag (e.g. OPP_CANNOT_ACTIVATE_TRAPS_IN_BATTLE_PHASE) plus the RULE trigger, which now exists (effect-data-system.md#rule-flags).
   - Why: It is the only effect, and the Battle Phase Trap lock is what the card is known for.
   - Notes: Current code is two-sided: duel_helpers.c:3419-3420 ORs both checks with no owner test, so the controller's own Traps are also blocked, and trap_effect_hooks.c:67 looks inverted. The rebuild must make the lock opponent-only, as printed.
 
@@ -5129,7 +5130,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
   - New text: “While face-up on the field, this card is unaffected by your opponent's Spell effects.”
   - Skeleton: **RULE** flags: `UNTARGETABLE`, `CANNOT_BE_DESTROYED_BY_EFFECT` — v1
   - Why: It is the only effect, and it is the reason the card is a real endpoint of the LV4 evolve.
-  - Notes: The two rule flags are broader than the print: they stop all effects and also the controller's own effects, not only the opponent's Spells. The RULE trigger is not built yet. The summon restriction (cannot be Normal Summoned or Set) is a procedure, not an effect, and is not enforced in code (see summon_procedure in the research). Kept out of new_text.
+  - Notes: The two rule flags are broader than the print: they stop all effects and also the controller's own effects, not only the opponent's Spells. The RULE trigger now exists (effect-data-system.md#rule-flags). The summon restriction (cannot be Normal Summoned or Set) is a procedure, not an effect, and is not enforced in code (see summon_procedure in the research). Kept out of new_text.
 
 ### 1120 — Warrior of Atlantis
 
@@ -5362,6 +5363,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
 
 - **In-game now (1):**
   1. [Continuous (rule)] Piercing: when this card attacks and the defending monster is destroyed (sent to the GY), the excess of this card's ATK over the defender's DEF is also inflicted to the defending player as battle damage. — *Only when the attacked monster goes to the GY (flag check in ApplySimplePiercersBattleEffect) and ATK > DEF; no cost.*
+  - Note: Converted on this branch to a skeleton RULE entry (tools/effect_scripts_manifest.json): PIERCING; the per-card list entry / bespoke file was removed.
 - **Differs from print:**
   - The per-card activated-effect file is a stub (gravekeepers_spear_soldier.c:6-18 returns FALSE; the Activate body shows text only). The only real behaviour is the shared piercer list.
   - Piercing applies only through the GY flag (simple_piercers.c:126), so an attack on a Defense monster that is not destroyed does not pierce. This is usually equivalent, but it differs from the printed wording where the defender is protected.
@@ -5369,7 +5371,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
   - New text: “If this card attacks a Defense Position monster, inflict piercing Battle Damage to your opponent.”
   - Skeleton: **RULE** flags: `PIERCING` — v1
   - Why: Piercing is the only effect and is already a rule-flag shape in v1.
-  - Notes: PIERCING is unconditional in v1, while the print is limited to Defense Position monsters. Current code applies piercing only when the defender is destroyed (simple_piercers.c:126), which is the usual result. The RULE trigger is not built yet. Works today through a shared list (simple_piercers.c:37-50).
+  - Notes: PIERCING is unconditional in v1, while the print is limited to Defense Position monsters. Current code applies piercing only when the defender is destroyed (simple_piercers.c:126), which is the usual result. The RULE entry exists (`PIERCING` in tools/effect_scripts_manifest.json). Converted on this branch to a RULE entry.
 
 ### 1135 — Gravekeeper's Spy
 
