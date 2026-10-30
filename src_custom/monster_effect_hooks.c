@@ -27,7 +27,6 @@
 #include "spell_effects.h"
 #include "sasuke_samurai_2.h"
 #include "man_thro_tro.h"
-#include "breaker_the_magical_warrior.h"
 #include "jowls_of_dark_demise.h"
 #include "invader_of_the_throne.h"
 #include "possessed_dark_soul.h"
@@ -1297,9 +1296,6 @@ unsigned char CanActivateMonsterEffect(void) {
       case MONSTER_EFFECT_MAN_THRO_TRO:
         canActivate = CanActivateManThroTro();
         break;
-      case MONSTER_EFFECT_BREAKER_THE_MAGICAL_WARRIOR:
-        canActivate = CanActivateBreakerTheMagicalWarrior();
-        break;
       case MONSTER_EFFECT_JOWLS_OF_DARK_DEMISE:
         canActivate = CanActivateJowlsOfDarkDemise();
         break;
@@ -1458,12 +1454,18 @@ unsigned char TryActivateSkillDrainAndNegate(void);
 
 static void ActivateMonsterEffectBody(struct DuelCard *zone)
 {
+  u8 dispatch;
+
   ResetCardEffectTextData();
   SetCardEffectTextType(2);
   SetCardInfo(gMonEffect.id);
 
-  if (EffectDispatch_TryActivate(gMonEffect.id, EFFECT_KIND_ACTIVATED)
-      == EFFECT_DISPATCH_HANDLED) {
+  dispatch = EffectDispatch_TryActivate(gMonEffect.id, EFFECT_KIND_ACTIVATED);
+  if (dispatch == EFFECT_DISPATCH_CANCELLED) {
+    /* The player cancelled the skeleton target pick: nothing activated, so no usage mark and no lock. */
+    return;
+  }
+  if (dispatch == EFFECT_DISPATCH_HANDLED) {
     MarkMonsterEffectUsed(zone);
     return;
   }
@@ -1593,11 +1595,6 @@ static void ActivateMonsterEffectBody(struct DuelCard *zone)
 
   if (gCardInfo.monsterEffect == MONSTER_EFFECT_MAN_THRO_TRO) {
     ActivateManThroTroEffect();
-    return;
-  }
-
-  if (gCardInfo.monsterEffect == MONSTER_EFFECT_BREAKER_THE_MAGICAL_WARRIOR) {
-    ActivateBreakerTheMagicalWarriorEffect();
     return;
   }
 
@@ -2185,7 +2182,6 @@ void MonsterActionMenu__Replacement(void) {
         zone->isDefending = 0;
       if (!isFaceUp || zone->id == CANNON_SOLDIER || zone->id == MAN_THRO_TRO
           || zone->id == POSSESSED_DARK_SOUL
-          || zone->id == BREAKER_THE_MAGICAL_WARRIOR
           || zone->id == THE_AGENT_OF_CREATION_VENUS
           || zone->id == AMAZONESS_ARCHER
           || zone->id == HARPIES_PET_BABY_DRAGON
@@ -2353,7 +2349,6 @@ FAILED:
             TryActivateDarkDustSpiritOnMonsterPlacement(zone);
           if (gDuelCursor.state == DUEL_CURSOR_CANNON_SOLDIER_TARGET
               || gDuelCursor.state == DUEL_CURSOR_MAN_THRO_TRO_TARGET
-              || gDuelCursor.state == DUEL_CURSOR_BREAKER_THE_MAGICAL_WARRIOR_TARGET
               || gDuelCursor.state == DUEL_CURSOR_JOWLS_OF_DARK_DEMISE_TARGET
               || gDuelCursor.state == DUEL_CURSOR_INVADER_OF_THE_THRONE_TARGET
               || gDuelCursor.state == DUEL_CURSOR_HARPIES_PET_BABY_DRAGON_TARGET

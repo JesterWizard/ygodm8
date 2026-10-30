@@ -92,6 +92,12 @@ enum EffectScriptStepOp {
    * in gEffectDelayedDestroyIds; EffectSkeleton_RunDelayedDestroys destroys the ones still holding
    * that card at the end phase. Never blocks an activation. */
   EFFECT_SCRIPT_SK_DESTROY_AT_END_PHASE,
+  /* Owning card (run->source) only. a2 = count, a1 = max counters (0 = no max, 1..127), s0 = perm stages
+   * per counter actually added. Never blocks. Counters live in effect_counters.c (effect_skeleton.h). */
+  EFFECT_SCRIPT_SK_ADD_COUNTER,
+  /* Owning card (run->source) only. a2 = count (the gate needs at least that many), s0 = perm stages
+   * removed per counter removed. */
+  EFFECT_SCRIPT_SK_REMOVE_COUNTER,
   /* No args. Destroy the spell / trap that resolved (run->source) via Duel_DestroyZone.
    * Appended by the generator to ACTIVATE SPELL / TRAP trigger entries (not stays_on_field). */
   EFFECT_SCRIPT_SK_DESTROY_SELF,
@@ -146,6 +152,9 @@ u8 EffectScript_Run(const struct EffectScript *script);
 /* Same as EffectScript_Run, with targets resolved relative to run->controller. */
 struct EffectRunCtx;
 u8 EffectScript_RunAs(const struct EffectScript *script, const struct EffectRunCtx *run);
+/* As EffectScript_RunAs. *outCancelled (may be NULL) is TRUE when an ACTIVATED script stopped on a cancelled pick. */
+u8 EffectScript_RunAsCancellable(const struct EffectScript *script, const struct EffectRunCtx *run,
+                                 u8 *outCancelled);
 
 /* Phase 5: category for AI/UI. Script table first; else sparse legacy map. */
 u8 EffectMeta_GetCategory(u16 cardId);

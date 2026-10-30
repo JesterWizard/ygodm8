@@ -16891,7 +16891,7 @@
       "attribute": "ATTRIBUTE_SHADOW",
       "type": "TYPE_SPELLCASTER",
       "color": "EFFECT_CARD",
-      "monsterEffect": "MONSTER_EFFECT_BREAKER_THE_MAGICAL_WARRIOR",
+      "monsterEffect": 0,
       "spellEffect": 2,
       "trapEffect": 0,
       "cost": 207,
@@ -16903,8 +16903,7 @@
       "effect_texts": {
         "popup_1": "Remove 1 Spell Counter from this card and destroy 1 Spell/Trap Card on the field."
       },
-      "lock_after_activation": false,
-      "effect_usage": "multiple_per_turn"
+      "lock_after_activation": false
     },
     {
       "card_const": "DES_KANGAROO",

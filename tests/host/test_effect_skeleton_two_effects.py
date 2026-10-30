@@ -172,10 +172,12 @@ class TestRealManifestUnchanged(unittest.TestCase):
     def test_registry_renders_byte_identical(self):
         self.assertEqual(GEN.render_registry(MANIFEST), REGISTRY_INC.read_text(encoding="utf-8"))
 
-    def test_no_real_card_has_two_entries_yet(self):
+    def test_only_breaker_has_two_entries(self):
+        # Breaker the Magical Warrior: ON_SUMMON (counter) plus IGNITION (remove counter, destroy).
         data = json.loads(MANIFEST.read_text(encoding="utf-8"))
         ids = [s["cardId"] for s in data["scripts"]]
-        self.assertEqual(len(ids), len(set(ids)))
+        dupes = {i for i in ids if ids.count(i) > 1}
+        self.assertEqual(dupes, {"BREAKER_THE_MAGICAL_WARRIOR"})
 
 
 if __name__ == "__main__":

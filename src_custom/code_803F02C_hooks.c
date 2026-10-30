@@ -457,6 +457,7 @@ void InitBoard__Replacement(void) {
   ResetRecklessGreedSkipDraw();
   ResetThousandEnergyState();
   EffectSkeleton_ResetDelayedDestroys();
+  EffectCounters_ResetAll();
   ResetLimiterRemovalState();
   ResetUltimateOfferingTurnState();
   CourtOfJustice_ResetTurnState();

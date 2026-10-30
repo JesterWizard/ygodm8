@@ -21,7 +21,7 @@ static struct DuelCard *FaceUpZoneOnRow(u16 cardId, u8 turnRow)
 
   for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
     zone = gTurnZones[turnRow][col];
-    if (zone != NULL && zone->id == cardId && zone->isFaceUp)
+    if (zone != NULL && zone->id == cardId && EffectZone_IsFaceUpForEffects(zone))
       return zone;
   }
   return NULL;
@@ -74,7 +74,7 @@ u8 EffectCond_SkelSelfSummoned(struct EffectCtx *ctx)
 {
   if (!EffectCond_SkelSelfEvent(ctx))
     return FALSE;
-  return ctx->event->zone->isFaceUp ? TRUE : FALSE;
+  return EffectZone_IsFaceUpForEffects(ctx->event->zone) ? TRUE : FALSE;
 }
 
 /* ON_TURN_STANDBY after WhoseTurn switched: the owner must belong to the duelist whose turn starts. */
@@ -143,7 +143,7 @@ u8 EffectCond_SkelPermanent(struct EffectCtx *ctx)
     return FALSE;
 
   zone = gTurnZones[row][col];
-  if (zone == NULL || zone->id != ctx->effect->cardId || !zone->isFaceUp)
+  if (zone == NULL || zone->id != ctx->effect->cardId || !EffectZone_IsFaceUpForEffects(zone))
     return FALSE;
 
   ctx->zone = zone;

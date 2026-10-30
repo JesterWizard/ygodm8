@@ -87,6 +87,8 @@ OP_ENUM = {
     "SK_STAGE": "EFFECT_SCRIPT_SK_STAGE",
     "SK_STAGE_PER_COUNT": "EFFECT_SCRIPT_SK_STAGE_PER_COUNT",
     "SK_DESTROY_AT_END_PHASE": "EFFECT_SCRIPT_SK_DESTROY_AT_END_PHASE",
+    "SK_ADD_COUNTER": "EFFECT_SCRIPT_SK_ADD_COUNTER",
+    "SK_REMOVE_COUNTER": "EFFECT_SCRIPT_SK_REMOVE_COUNTER",
     "SK_DESTROY_SELF": "EFFECT_SCRIPT_SK_DESTROY_SELF",
     "SK_NEGATE": "EFFECT_SCRIPT_SK_NEGATE",
 }
@@ -159,6 +161,9 @@ ZONE_ENUM = {
 
 STAGE_MODE = {"PERM": 0, "TEMP": 1, "SELF_PERM": 2, "SELF_TEMP": 3}
 
+# Spell Counter ops: act on the owning card only (no who, no filter).
+COUNTER_OPS = frozenset({"SK_ADD_COUNTER", "SK_REMOVE_COUNTER"})
+
 # "pick": true ops. a1 gets EFFECT_STEP_PICK (0x80) OR-ed in; the runtime masks it off.
 PICK_OPS = frozenset({"SK_DESTROY", "SK_RETURN_TO_HAND", "SK_BANISH", "SK_STAGE"})
 
@@ -206,6 +211,10 @@ SKELETON_SPECS = {
     # Monster zones only (no zone key), no count, no pick: records matching zones of who for the end
     # phase (EffectSkeleton_RunDelayedDestroys). Never blocks an activation.
     "SK_DESTROY_AT_END_PHASE": {"keys": {"who", "filter"}, "required": {"who"}, "filter": True},
+    # Spell Counters on the owning card (monster zones only). count 1..254 (ALL is refused), max 0..127
+    # (0 = no max), stages 0..127 (perm stages per counter). See effect_counters.c.
+    "SK_ADD_COUNTER": {"keys": {"count", "max", "stages"}, "required": {"count"}, "filter": False},
+    "SK_REMOVE_COUNTER": {"keys": {"count", "stages"}, "required": {"count"}, "filter": False},
     # No arguments. SK_NEGATE is only legal in an ON_OPP_ACTIVATE trigger entry (see emit_steps).
     "SK_DESTROY_SELF": {"keys": set(), "required": set(), "filter": False},
     "SK_NEGATE": {"keys": set(), "required": set(), "filter": False},
@@ -247,6 +256,11 @@ TRIGGER_SPECS = {
     "ON_OPP_ACTIVATE": TriggerSpec("MANIFEST", None, (("TRIGGER", "ON_CARD_ACTIVATE"),),
                                    "EffectCond_SkelOppActivate", True),
 }
+
+# Triggers whose "opt" key may be false. IGNITION is once per turn by default; a card whose own cost
+# limits it (Breaker: one counter) sets "opt": false and the row has no EFFECT_FLAG_OPT. Other triggers
+# keep their forced OPT.
+OPT_OVERRIDABLE_TRIGGERS = frozenset({"IGNITION"})
 
 # Keys only a trigger entry may use.
 TRIGGER_ONLY_KEYS = frozenset({"trigger", "opt", "show_text", "stays_on_field"})
@@ -467,7 +481,7 @@ def _skeleton_args(step: dict, card_id: str, filters: FilterTable) -> tuple[str,
             raise SystemExit(f"{where}: from {step['from']!r} not allowed")
         a1 = ZONE_ENUM[step["from"]]
     if "count" in step:
-        if op in ("SK_DRAW", "SK_MILL", "SK_DISCARD") and step["count"] == "ALL":
+        if op in ("SK_DRAW", "SK_MILL", "SK_DISCARD", "SK_ADD_COUNTER", "SK_REMOVE_COUNTER") and step["count"] == "ALL":
             raise SystemExit(f"{where}: count ALL is not valid for this op")
         a2 = _count_value(step["count"], where)
     if "amount" in step:
@@ -483,6 +497,11 @@ def _skeleton_args(step: dict, card_id: str, filters: FilterTable) -> tuple[str,
         else:
             if "who" not in step or "count" not in step:
                 raise SystemExit(f"{where}: mode {mode} needs who and count")
+    if op in COUNTER_OPS:
+        if "max" in step:
+            a1 = str(_int_in(step["max"], 0, 127, "max", where))
+        if "stages" in step:
+            s0 = str(_int_in(step["stages"], 0, 127, "stages", where))
     if op == "SK_CHANGE_LP" and step["amount"] == 0:
         raise SystemExit(f"{where}: amount must be non-zero")
     if op == "SK_STAGE" and step["amount"] == 0:
@@ -756,7 +775,8 @@ def _expand_trigger_entry(s: dict, where: str) -> dict:
         "canActivate": s.get("canActivate"),
         "afterSteps": s.get("afterSteps"),
         "_trigger": trigger,
-        "_opt": bool(s.get("opt", False)) or spec.opt,
+        "_opt": (bool(s.get("opt", spec.opt)) if trigger in OPT_OVERRIDABLE_TRIGGERS
+                 else bool(s.get("opt", False)) or spec.opt),
     }
 
 
@@ -1310,6 +1330,8 @@ SKELETON_SAMPLE_SCRIPT = {
          "filter": {"card_kind": "MONSTER"}, "include_face_down": True},
         {"op": "SK_DESTROY_AT_END_PHASE", "who": "BOTH",
          "filter": {"card_kind": "MONSTER", "level_min": 1, "level_max": 1}},
+        {"op": "SK_ADD_COUNTER", "count": 1, "max": 1, "stages": 1},
+        {"op": "SK_REMOVE_COUNTER", "count": 2, "stages": 1},
         {"op": "SK_DESTROY_SELF"},
     ],
 }
@@ -1362,6 +1384,40 @@ def check_delayed_destroy_rejections() -> None:
             continue
         raise SystemExit(f"SK_DESTROY_AT_END_PHASE {step} was accepted; it must be rejected")
     print(f"delayed destroy rejections ok ({len(DELAYED_DESTROY_REJECTS)} cases)")
+
+
+# SK_ADD_COUNTER / SK_REMOVE_COUNTER rejection cases: (step, fragment of the SystemExit message).
+COUNTER_REJECTS = [
+    ({"op": "SK_ADD_COUNTER", "count": "ALL"}, "count ALL is not valid for this op"),
+    ({"op": "SK_REMOVE_COUNTER", "count": "ALL"}, "count ALL is not valid for this op"),
+    ({"op": "SK_ADD_COUNTER", "count": 0}, "count must be an integer in 1..254"),
+    ({"op": "SK_REMOVE_COUNTER", "count": 0}, "count must be an integer in 1..254"),
+    ({"op": "SK_ADD_COUNTER"}, "missing keys ['count']"),
+    ({"op": "SK_REMOVE_COUNTER", "stages": 1}, "missing keys ['count']"),
+    ({"op": "SK_ADD_COUNTER", "count": 1, "max": 128}, "max must be an integer in 0..127"),
+    ({"op": "SK_ADD_COUNTER", "count": 1, "max": -1}, "max must be an integer in 0..127"),
+    ({"op": "SK_ADD_COUNTER", "count": 1, "stages": 128}, "stages must be an integer in 0..127"),
+    ({"op": "SK_REMOVE_COUNTER", "count": 1, "stages": -1}, "stages must be an integer in 0..127"),
+    ({"op": "SK_ADD_COUNTER", "count": 1, "who": "SELF"}, "unknown keys ['who']"),
+    ({"op": "SK_REMOVE_COUNTER", "count": 1, "max": 1}, "unknown keys ['max']"),
+    ({"op": "SK_REMOVE_COUNTER", "count": 1, "filter": {"card_kind": "MONSTER"}},
+     "unknown keys ['filter']"),
+    ({"op": "SK_ADD_COUNTER", "count": 1, "pick": True}, "pick is not used by this op"),
+]
+
+
+def check_counter_rejections() -> None:
+    """Every rejected SK_ADD_COUNTER / SK_REMOVE_COUNTER shape must raise; the sample above renders."""
+    for step, fragment in COUNTER_REJECTS:
+        entry = {"cardId": "SKELETON_SAMPLE", "kind": "SPELL", "steps": [step]}
+        try:
+            render_scripts_table([entry], "in-memory counter rejection")
+        except SystemExit as exc:
+            if fragment not in str(exc):
+                raise SystemExit(f"counter op {step}: message {exc} lacks {fragment!r}")
+            continue
+        raise SystemExit(f"counter op {step} was accepted; it must be rejected")
+    print(f"counter rejections ok ({len(COUNTER_REJECTS)} cases)")
 
 
 # SK_STAGE include_face_down rejection cases: (step, fragment of the SystemExit message).
@@ -1423,6 +1479,7 @@ def check_skeleton_sample() -> int:
 
     check_delayed_destroy_rejections()
     check_include_face_down_rejections()
+    check_counter_rejections()
     check_two_effect_card()
     check_rule_entries()
     return 0

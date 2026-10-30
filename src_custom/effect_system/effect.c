@@ -203,6 +203,7 @@ enum DuelActionResult EffectOp_RunScript(struct EffectCtx *ctx)
   const struct EffectScript *script;
   struct DuelCard *zone = NULL;
   struct EffectRunCtx run;
+  u8 cancelled = FALSE;
 
   if (ctx == NULL)
     return DUEL_ACTION_INVALID;
@@ -214,8 +215,10 @@ enum DuelActionResult EffectOp_RunScript(struct EffectCtx *ctx)
   run.controller = ResolveController(ctx, &zone);
   run.cardId = script->cardId;
   run.source = zone;
-  if (!EffectScript_RunAs(script, &run))
+  if (!EffectScript_RunAsCancellable(script, &run, &cancelled))
     return DUEL_ACTION_INVALID;
+  if (cancelled)
+    return DUEL_ACTION_CANCELLED;
 
   return IsDuelOver() == TRUE ? DUEL_ACTION_DUEL_OVER : DUEL_ACTION_OK;
 }
@@ -338,6 +341,7 @@ u8 Effect_TryActivate(u16 cardId, u8 kind)
 {
   u16 i;
   u8 found = FALSE;
+  u8 cancelled = FALSE;
   struct EffectCtx ctx;
 
   if (cardId == CARD_NONE)
@@ -358,11 +362,15 @@ u8 Effect_TryActivate(u16 cardId, u8 kind)
     found = TRUE;
     InitCtxActivate(&ctx, cardId, kind, e);
     result = EffectRunPipeline(e, &ctx);
+    if (result == DUEL_ACTION_CANCELLED)
+      cancelled = TRUE;
     if (result == DUEL_ACTION_BLOCKED && !gHideEffectText)
       PlayMusic(SFX_FORBIDDEN);
   }
 
-  return found ? EFFECT_DISPATCH_HANDLED : EFFECT_DISPATCH_LEGACY;
+  if (!found)
+    return EFFECT_DISPATCH_LEGACY;
+  return cancelled ? EFFECT_DISPATCH_CANCELLED : EFFECT_DISPATCH_HANDLED;
 }
 
 u8 Effect_QueryShouldActivate(u16 cardId, u8 kind)
@@ -454,7 +462,7 @@ u8 Effect_CardHasRule(u16 cardId, u16 rule)
 
 u8 Effect_ZoneHasRule(const struct DuelCard *zone, u16 rule)
 {
-  if (zone == NULL || zone->id == CARD_NONE || !zone->isFaceUp)
+  if (!EffectZone_IsFaceUpForEffects(zone))
     return FALSE;
 
   return Effect_CardHasRule(zone->id, rule);

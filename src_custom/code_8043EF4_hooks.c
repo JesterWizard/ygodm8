@@ -49,7 +49,6 @@
 #include "blast_held_by_a_tribute.h"
 #include "vengeful_bog_spirit.h"
 #include "kaiser_colosseum.h"
-#include "breaker_the_magical_warrior.h"
 #include "jowls_of_dark_demise.h"
 #include "invader_of_the_throne.h"
 #include "harpies_pet_baby_dragon.h"
@@ -159,6 +158,7 @@
 #include "big_evolution_pill.h"
 #include "chain_summoning.h"
 #include "effect_events.h"
+#include "effect_skeleton.h"
 #include "amazoness_archer.h"
 #include "sasuke_samurai.h"
 #include "block_attack.h"
@@ -255,7 +255,6 @@ void TryActivateRyuKishinClownOnMonsterPlacement(struct DuelCard *zone);
 void TryIofielOnMonsterPlacement(struct DuelCard *zone);
 void TryAthenaOnMonsterPlacement(struct DuelCard *zone);
 void TryActivateDarkDustSpiritOnMonsterPlacement(struct DuelCard *zone);
-void TryBreakerTheMagicalWarriorOnMonsterPlacement(struct DuelCard *zone);
 void TryEnforceBerserkGorillaOnMonsterPlacement(struct DuelCard *zone);
 void TryLevelLimitAreaAOnMonsterPlacement(struct DuelCard *zone);
 signed char FirstEmptyZoneInRow(struct DuelCard **zonePtr);
@@ -1706,10 +1705,11 @@ void sub_80449D8__Replacement(void)
     if (sourceZone != NULL)
       ClearZone(sourceZone);
     CopySelectedCardToZone(gFixedZones[placedRow][placedCol]);
+    /* Hand placement copies the card without InitMonsterZone: a new monster starts with no Spell Counters. */
+    EffectCounters_ResetZone(gFixedZones[placedRow][placedCol]);
     if (placedRow == PLAYER_MONSTER_ROW || placedRow == OPPONENT_MONSTER_ROW) {
       TryEnforceBerserkGorillaOnMonsterPlacement(gFixedZones[placedRow][placedCol]);
       TryActivateGranadoraOnMonsterPlacement(gFixedZones[placedRow][placedCol]);
-      TryBreakerTheMagicalWarriorOnMonsterPlacement(gFixedZones[placedRow][placedCol]);
       TryRivalryOfWarlordsOnMonsterPlacement(gFixedZones[placedRow][placedCol]);
       TryLevelLimitAreaBOnMonsterPlacement(gFixedZones[placedRow][placedCol]);
       TryLevelLimitAreaAOnMonsterPlacement(gFixedZones[placedRow][placedCol]);
@@ -2261,9 +2261,6 @@ void HandleAButtonAction__Replacement(void)
     case DUEL_CURSOR_MAN_THRO_TRO_TARGET:
       TrySelectManThroTroTarget();
       break;
-    case DUEL_CURSOR_BREAKER_THE_MAGICAL_WARRIOR_TARGET:
-      TrySelectBreakerTheMagicalWarriorTarget();
-      break;
     case DUEL_CURSOR_JOWLS_OF_DARK_DEMISE_TARGET:
       TrySelectJowlsOfDarkDemiseTarget();
       break;
@@ -2407,9 +2404,6 @@ void HandleBButtonAction__Replacement(void)
     case DUEL_CURSOR_AMAZONESS_ARCHER_TRIBUTE2:
       PlayMusic(SFX_FORBIDDEN);
       WaitForVBlank();
-      break;
-    case DUEL_CURSOR_BREAKER_THE_MAGICAL_WARRIOR_TARGET:
-      CancelBreakerTheMagicalWarriorTargeting();
       break;
     case DUEL_CURSOR_JOWLS_OF_DARK_DEMISE_TARGET:
       CancelJowlsOfDarkDemiseTargeting();

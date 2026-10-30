@@ -245,8 +245,11 @@ class TestIntegrationPoints(unittest.TestCase):
 
     def test_menu_activation_marks_lock_after_handled_effect(self):
         text = MONSTER_HOOKS_C.read_text(encoding="utf-8")
-        match = re.search(r"EffectDispatch_TryActivate\(gMonEffect\.id, EFFECT_KIND_ACTIVATED\)\s*"
-                          r"== EFFECT_DISPATCH_HANDLED\) \{\s*MarkMonsterEffectUsed\(zone\);\s*return;",
+        # A cancelled pick returns before the mark (TestCancelledPick in test_effect_skeleton_counters.py).
+        text = re.sub(r"/\*.*?\*/", "", text, flags=re.S)
+        match = re.search(r"dispatch = EffectDispatch_TryActivate\(gMonEffect\.id, EFFECT_KIND_ACTIVATED\);\s*"
+                          r"if \(dispatch == EFFECT_DISPATCH_CANCELLED\) \{\s*return;\s*\}\s*"
+                          r"if \(dispatch == EFFECT_DISPATCH_HANDLED\) \{\s*MarkMonsterEffectUsed\(zone\);\s*return;",
                           text)
         self.assertIsNotNone(match)
 

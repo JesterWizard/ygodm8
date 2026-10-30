@@ -329,6 +329,8 @@ _kernel_malloc_ewram gLimiterRemovalDestroyMask, 1
 _kernel_malloc_ewram gLimiterRemovalFixedMonsterRow, 1
 @ Skeleton SK_DESTROY_AT_END_PHASE: u16[2][MAX_ZONES_IN_ROW] card ids (0 = empty), row 0 = player monster row.
 _kernel_malloc_ewram_array gEffectDelayedDestroyIds, 0x14
+@ Skeleton Spell Counters (SK_ADD_COUNTER / SK_REMOVE_COUNTER): u8[2][MAX_ZONES_IN_ROW], row 0 = player monster row.
+_kernel_malloc_ewram_array gEffectZoneCounters, 0xA
 @ ponytail: pad keeps EWRAM layout stable; Heated Heart stats come from dynamic equip link.
 _kernel_malloc_ewram gHeatedHeartPad, 2
 

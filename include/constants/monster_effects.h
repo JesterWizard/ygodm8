@@ -223,8 +223,6 @@ extern unsigned char CanActivateSasukeSamurai2(void);
 extern void ActivateSasukeSamurai2Effect(void);
 extern unsigned char CanActivateManThroTro(void);
 extern void ActivateManThroTroEffect(void);
-extern unsigned char CanActivateBreakerTheMagicalWarrior(void);
-extern void ActivateBreakerTheMagicalWarriorEffect(void);
 extern void ActivateDiceJarEffect(void);
 extern unsigned char CanActivateJowlsOfDarkDemise(void);
 extern void ActivateJowlsOfDarkDemiseEffect(void);

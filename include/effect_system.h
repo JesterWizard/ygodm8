@@ -18,6 +18,8 @@ enum EffectDispatchKind {
 /* TryActivate: TRUE = data system ran the effect; caller must return. */
 #define EFFECT_DISPATCH_LEGACY 0
 #define EFFECT_DISPATCH_HANDLED 1
+/* An activated (IGNITION) effect whose skeleton target pick was cancelled: nothing activated, nothing marked. */
+#define EFFECT_DISPATCH_CANCELLED 2
 
 /* QueryShouldActivate: LEGACY = fall through to old shouldActivate path. */
 #define EFFECT_SHOULD_LEGACY 0

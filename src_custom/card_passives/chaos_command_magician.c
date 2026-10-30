@@ -6,7 +6,6 @@
 #include "yubel.h"
 #include "blowback_dragon.h"
 #include "black_luster_soldier_envoy_of_the_beginning.h"
-#include "breaker_the_magical_warrior.h"
 #include "caius_the_shadow_monarch.h"
 #include "dark_magician_knight.h"
 #include "harpies_pet_baby_dragon.h"
@@ -53,7 +52,6 @@ static u16 GetMonsterEffectTargetingOriginId(void)
 static u8 IsMonsterEffectTargetingCursorState(u8 state)
 {
   switch (state) {
-    case DUEL_CURSOR_BREAKER_THE_MAGICAL_WARRIOR_TARGET:
     case DUEL_CURSOR_JOWLS_OF_DARK_DEMISE_TARGET:
     case DUEL_CURSOR_INVADER_OF_THE_THRONE_TARGET:
     case DUEL_CURSOR_DARK_MAGICIAN_KNIGHT_TARGET:

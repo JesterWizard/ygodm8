@@ -299,12 +299,16 @@ static enum DuelActionResult RunStep(const struct EffectScript *script,
   }
 }
 
-u8 EffectScript_RunAs(const struct EffectScript *script, const struct EffectRunCtx *run)
+u8 EffectScript_RunAsCancellable(const struct EffectScript *script, const struct EffectRunCtx *run,
+                                 u8 *outCancelled)
 {
   u8 i;
   enum DuelActionResult result;
   u8 blocked = FALSE;
+  u8 cancelled = FALSE;
 
+  if (outCancelled != NULL)
+    *outCancelled = FALSE;
   if (script == NULL || script->steps == NULL || run == NULL)
     return FALSE;
 
@@ -319,6 +323,15 @@ u8 EffectScript_RunAs(const struct EffectScript *script, const struct EffectRunC
       break;
 
     result = RunStep(script, &script->steps[i], run);
+    if (result == DUEL_ACTION_CANCELLED) {
+      /* A cancelled pick on an activated (IGNITION) effect stops it: the rest does not run, nothing is
+       * marked and afterSteps is skipped. Every other kind keeps the old path (the step counts as no target). */
+      if (script->kind == EFFECT_KIND_ACTIVATED) {
+        cancelled = TRUE;
+        break;
+      }
+      result = DUEL_ACTION_NO_TARGET;
+    }
     if (result == DUEL_ACTION_BLOCKED) {
       blocked = TRUE;
       break;
@@ -327,10 +340,21 @@ u8 EffectScript_RunAs(const struct EffectScript *script, const struct EffectRunC
       break;
   }
 
+  if (cancelled) {
+    if (outCancelled != NULL)
+      *outCancelled = TRUE;
+    return TRUE;
+  }
+
   if (!blocked && script->afterSteps != NULL && IsDuelOver() != TRUE)
     script->afterSteps();
 
   return TRUE;
+}
+
+u8 EffectScript_RunAs(const struct EffectScript *script, const struct EffectRunCtx *run)
+{
+  return EffectScript_RunAsCancellable(script, run, NULL);
 }
 
 u8 EffectScript_Run(const struct EffectScript *script)

@@ -710,6 +710,17 @@
         "filter": {"card_kind": "MONSTER", "level_min": 1, "level_max": 1}, "include_face_down": true},
        {"op": "SK_DESTROY_AT_END_PHASE", "who": "BOTH",
         "filter": {"card_kind": "MONSTER", "level_min": 1, "level_max": 1}}
+     ]},
+    {"cardId": "BREAKER_THE_MAGICAL_WARRIOR", "trigger": "ON_SUMMON", "show_text": false,
+     "comment": "Designer decision: when Normal Summoned, place 1 Spell Counter (max 1). Each counter is +1 perm stage.",
+     "steps": [
+       {"op": "SK_ADD_COUNTER", "count": 1, "max": 1, "stages": 1}
+     ]},
+    {"cardId": "BREAKER_THE_MAGICAL_WARRIOR", "trigger": "IGNITION", "opt": false,
+     "comment": "Designer decision: destroy 1 Spell/Trap on the field, then remove 1 Spell Counter (and its stage). The player picks the target; the AI picks. A cancelled pick costs nothing. No once-per-turn limit: the counter is the limit.",
+     "steps": [
+       {"op": "SK_DESTROY", "who": "BOTH", "zone": "SPELL_TRAP", "count": 1, "pick": true},
+       {"op": "SK_REMOVE_COUNTER", "count": 1, "stages": 1}
      ]}
   ],
   "effects": [

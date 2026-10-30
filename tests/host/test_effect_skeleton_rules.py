@@ -239,7 +239,8 @@ class TestEffectC(unittest.TestCase):
         self.assertIn("u8 Effect_ZoneHasRule(const struct DuelCard *zone, u16 rule) {", self.text)
 
     def test_zone_query_requires_a_face_up_card(self):
-        self.assertIn("if (zone == NULL || zone->id == CARD_NONE || !zone->isFaceUp) return FALSE;", self.text)
+        # Face-up for effects is the shared helper (attack-position monsters count; see test_effect_skeleton_counters.py).
+        self.assertIn("if (!EffectZone_IsFaceUpForEffects(zone)) return FALSE;", self.text)
 
     def test_lookup_is_a_binary_search_over_the_rule_table(self):
         self.assertIn("u16 hi = EFFECT_RULE_ROW_COUNT;", self.text)

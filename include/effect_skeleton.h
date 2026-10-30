@@ -106,6 +106,26 @@ void EffectSkeleton_RunDelayedDestroys(void);
 /* Clears every slot (duel start). */
 void EffectSkeleton_ResetDelayedDestroys(void);
 
+/* Face-up for effects (effect_zone_state.c): TRUE for a face-up card, and for a card in a fixed monster
+ * zone in attack position. An attack-position summon keeps isFaceUp 0 until the End Phase flip, so
+ * isFaceUp alone is wrong for it. A Set (isDefending) and an empty or NULL zone are FALSE. */
+u8 EffectZone_IsFaceUpForEffects(const struct DuelCard *zone);
+
+/* Spell Counters (SK_ADD_COUNTER / SK_REMOVE_COUNTER), effect_counters.c. Monster zones only: index 0 =
+ * PLAYER_MONSTER_ROW, 1 = OPPONENT_MONSTER_ROW, column = fixed column. Allocated in asm/ram_map_ewram.s.
+ * A zone that is not a fixed monster zone (or is empty) has 0 counters. */
+extern u8 gEffectZoneCounters[2][MAX_ZONES_IN_ROW];
+u8 EffectCounters_Get(const struct DuelCard *zone);
+/* Adds n counters, capped at max (0 = no cap, otherwise the cap is 1..127). Does nothing on a zone
+ * that is not a fixed monster zone. The op counts the difference with EffectCounters_Get to size the stages. */
+void EffectCounters_Add(struct DuelCard *zone, u8 n, u8 max);
+/* Removes n counters. FALSE, and nothing removed, if the zone holds fewer than n. */
+u8 EffectCounters_Remove(struct DuelCard *zone, u8 n);
+/* Clears one zone's counters. Called wherever a monster is placed on a zone (summons, hand placement). */
+void EffectCounters_ResetZone(const struct DuelCard *zone);
+/* Clears every zone's counters (duel start). */
+void EffectCounters_ResetAll(void);
+
 /* TRUE if the step can run with at least one target (non-targeting ops always TRUE). Counts only;
  * never picks a zone or opens a cursor. Used by EffectCond_SkeletonGate before a targeting effect. */
 u8 EffectSkeleton_StepHasTarget(const struct EffectScriptStep *step,

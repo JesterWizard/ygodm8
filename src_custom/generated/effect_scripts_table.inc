@@ -472,6 +472,18 @@ static const struct EffectScriptStep sTRIANGLE_POWERSteps[] __attribute__((secti
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
+static const struct EffectScriptStep sBREAKER_THE_MAGICAL_WARRIORSteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SK_ADD_COUNTER, 0, 1, 1, 1, 0 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sBREAKER_THE_MAGICAL_WARRIOR_2Steps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_BOTH, (EFFECT_ZONE_SPELL_TRAP | EFFECT_STEP_PICK), 1, 0, 0 },
+  { EFFECT_SCRIPT_SK_REMOVE_COUNTER, 0, 0, 1, 1, 0 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
 static const struct EffectScript sEffectScripts[] __attribute__((section(".text"))) = {
   {
     ONE_DAY_OF_PEACE,
@@ -1081,6 +1093,24 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     EFFECT_KIND_SPELL,
     ARRAY_COUNT(sTRIANGLE_POWERSteps),
     sTRIANGLE_POWERSteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+  },
+  {
+    BREAKER_THE_MAGICAL_WARRIOR,
+    EFFECT_KIND_PERMANENT,
+    ARRAY_COUNT(sBREAKER_THE_MAGICAL_WARRIORSteps),
+    sBREAKER_THE_MAGICAL_WARRIORSteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+  },
+  {
+    BREAKER_THE_MAGICAL_WARRIOR,
+    EFFECT_KIND_ACTIVATED,
+    ARRAY_COUNT(sBREAKER_THE_MAGICAL_WARRIOR_2Steps),
+    sBREAKER_THE_MAGICAL_WARRIOR_2Steps,
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,

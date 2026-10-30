@@ -12,6 +12,9 @@ enum DuelActionResult {
   DUEL_ACTION_NO_ZONE,
   DUEL_ACTION_BLOCKED,
   DUEL_ACTION_INVALID,
+  /* The player cancelled a skeleton target pick. Only an ACTIVATED (IGNITION) script stops on it;
+   * EffectOp_RunScript reports it, and nothing is activated or marked. */
+  DUEL_ACTION_CANCELLED,
 };
 
 enum DuelSummonMode {

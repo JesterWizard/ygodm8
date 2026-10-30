@@ -115,7 +115,7 @@ static u8 SlotMatches(u16 cardId, const struct DuelCard *zone, u8 filter,
 {
   if (cardId == CARD_NONE)
     return FALSE;
-  if ((flags & SK_FLAG_FACE_UP) && (zone == NULL || !zone->isFaceUp))
+  if ((flags & SK_FLAG_FACE_UP) && !EffectZone_IsFaceUpForEffects(zone))
     return FALSE;
   if ((flags & SK_FLAG_SKIP_GODS) && IsGodCard(cardId))
     return FALSE;
@@ -653,6 +653,97 @@ static u8 OwnerOfZone(const struct DuelCard *zone, u8 who, u8 controller)
   return controller;
 }
 
+/* ---- pick steps without the cursor (AI, opponent's turn, AI simulation) ------------------ */
+
+static enum DuelActionResult PickFieldAndActOne(u8 act, u8 zoneKind,
+                                                const struct EffectScriptStep *step,
+                                                const struct EffectRunCtx *run);
+
+static u8 WhoIncludesDuelist(u8 who, u8 duelist, u8 controller)
+{
+  if (who == EFFECT_WHO_SELF)
+    return duelist == controller;
+  if (who == EFFECT_WHO_OPP)
+    return duelist != controller;
+  return TRUE;
+}
+
+/* A pick step takes exactly one target. Without ownSideFirst the opponent of the controller is tried first,
+ * then the controller (destroy, return, banish). With ownSideFirst the controller is tried first (a positive
+ * stage boost). Each side is in the automatic order of BuildPicks (monsters by final ATK, spell / trap by
+ * lowest column). who limits the sides. NULL when nothing matches. */
+static struct DuelCard *AutoPickZone(u8 who, u8 zoneKind, u8 filter, u8 flags, u8 ownSideFirst,
+                                     const struct EffectRunCtx *run)
+{
+  struct SkPick picks[SK_MAX_PICKS];
+  u8 pass;
+  u8 duelist;
+  u8 m;
+  u8 j;
+
+  for (pass = 0; pass < 2; pass++) {
+    if (ownSideFirst)
+      duelist = pass == 0 ? run->controller : OtherDuelist(run->controller);
+    else
+      duelist = pass == 0 ? OtherDuelist(run->controller) : run->controller;
+    if (!WhoIncludesDuelist(who, duelist, run->controller))
+      continue;
+    m = BuildPicks(duelist, zoneKind, picks);
+    for (j = 0; j < m; j++) {
+      if (SlotMatches(picks[j].zone->id, picks[j].zone, filter, run, flags))
+        return picks[j].zone;
+    }
+  }
+  return NULL;
+}
+
+static enum DuelActionResult AutoPickFieldAndAct(u8 act, u8 zoneKind,
+                                                 const struct EffectScriptStep *step,
+                                                 const struct EffectRunCtx *run)
+{
+  struct DuelCard *zone;
+  enum DuelActionResult result;
+
+  if (step->a0 > EFFECT_WHO_BOTH)
+    return DUEL_ACTION_INVALID;
+
+  zone = AutoPickZone(step->a0, zoneKind, step->filter, SK_FLAG_SKIP_GODS, FALSE, run);
+  if (zone == NULL)
+    return DUEL_ACTION_NO_TARGET;
+
+  result = ActOnFieldZone(act, OwnerOfZone(zone, step->a0, run->controller), zone);
+  if (result == DUEL_ACTION_DUEL_OVER || IsDuelOver() == TRUE)
+    return DUEL_ACTION_DUEL_OVER;
+  return result;
+}
+
+static enum DuelActionResult AutoPickStage(const struct EffectScriptStep *step,
+                                           const struct EffectRunCtx *run)
+{
+  struct DuelCard *zone;
+
+  if (step->a0 > EFFECT_WHO_BOTH)
+    return DUEL_ACTION_INVALID;
+
+  /* A positive boost goes to the controller's own monsters first; a negative one hits the opponent's first. */
+  zone = AutoPickZone(step->a0, EFFECT_ZONE_MONSTERS, step->filter, SK_FLAG_FACE_UP, step->s0 > 0, run);
+  if (zone == NULL)
+    return DUEL_ACTION_NO_TARGET;
+
+  ApplyStages(zone, (u8)(step->a1 == 1), step->s0);
+  return DUEL_ACTION_OK;
+}
+
+/* A field pick step: the cursor when the human is asked, else one automatic target. */
+static enum DuelActionResult PickOneField(u8 act, u8 zoneKind, u8 askPlayer,
+                                          const struct EffectScriptStep *step,
+                                          const struct EffectRunCtx *run)
+{
+  if (askPlayer)
+    return PickFieldAndActOne(act, zoneKind, step, run);
+  return AutoPickFieldAndAct(act, zoneKind, step, run);
+}
+
 /* Destroy / return / banish the one field zone the player picks from the candidates of who. */
 static enum DuelActionResult PickFieldAndActOne(u8 act, u8 zoneKind,
                                                 const struct EffectScriptStep *step,
@@ -672,7 +763,7 @@ static enum DuelActionResult PickFieldAndActOne(u8 act, u8 zoneKind,
 
   zone = EffectSkeleton_PlayerPickZone(candidates, n, run->source);
   if (zone == NULL)
-    return IsDuelOver() == TRUE ? DUEL_ACTION_DUEL_OVER : DUEL_ACTION_NO_TARGET;
+    return IsDuelOver() == TRUE ? DUEL_ACTION_DUEL_OVER : DUEL_ACTION_CANCELLED;
 
   result = ActOnFieldZone(act, OwnerOfZone(zone, step->a0, run->controller), zone);
   if (result == DUEL_ACTION_DUEL_OVER || IsDuelOver() == TRUE)
@@ -698,7 +789,7 @@ static enum DuelActionResult PickStageOne(const struct EffectScriptStep *step,
 
   zone = EffectSkeleton_PlayerPickZone(candidates, n, run->source);
   if (zone == NULL)
-    return IsDuelOver() == TRUE ? DUEL_ACTION_DUEL_OVER : DUEL_ACTION_NO_TARGET;
+    return IsDuelOver() == TRUE ? DUEL_ACTION_DUEL_OVER : DUEL_ACTION_CANCELLED;
 
   ApplyStages(zone, (u8)(step->a1 == 1), step->s0);
   return DUEL_ACTION_OK;
@@ -828,7 +919,7 @@ static enum DuelActionResult StagePerCount(const struct EffectScriptStep *step,
  * Duel_RefreshMonsterStatOverlays is the same call the spell effects make; it returns early during
  * the AI batch simulation (gAiSimInBatch), so an AI-turn stage is safe. */
 static enum DuelActionResult StageOp(struct EffectScriptStep *step, const struct EffectRunCtx *run,
-                                     u8 askPlayer)
+                                     u8 askPlayer, u8 wantsPick)
 {
   u8 faceDown = (step->a0 & EFFECT_STEP_FACE_DOWN) != 0;
   enum DuelActionResult result;
@@ -843,6 +934,8 @@ static enum DuelActionResult StageOp(struct EffectScriptStep *step, const struct
     result = StageSelf(step, run);
   } else if (askPlayer) {
     result = PickStageOne(step, run);
+  } else if (wantsPick) {
+    result = AutoPickStage(step, run);
   } else {
     result = ForEachWho(step, run, faceDown ? StageAnyFor : StageFor);
   }
@@ -861,6 +954,47 @@ static enum DuelActionResult RecordDelayedDestroyFor(u8 duelist,
                                                      const struct EffectRunCtx *run)
 {
   return EffectSkeleton_RecordDelayedDestroy(FixedOf(duelist), step->filter, run);
+}
+
+/* ---- Spell Counters (SK_ADD_COUNTER / SK_REMOVE_COUNTER) ---------------------------- */
+
+/* Acts on the owning card only. Adding gives one perm stage per counter actually added (a max can
+ * cap it); removing gives back the stages of each counter removed. Both refresh the stat overlays
+ * once, as SK_STAGE does. */
+static enum DuelActionResult AddCountersSelf(const struct EffectScriptStep *step,
+                                             const struct EffectRunCtx *run)
+{
+  struct DuelCard *zone = run->source;
+  u8 before;
+  u8 added;
+
+  if (zone == NULL || zone->id == CARD_NONE)
+    return DUEL_ACTION_NO_TARGET;
+
+  before = EffectCounters_Get(zone);
+  EffectCounters_Add(zone, step->a2, step->a1);
+  added = (u8)(EffectCounters_Get(zone) - before);
+  if (added == 0)
+    return DUEL_ACTION_NO_TARGET;
+
+  ApplyStages(zone, FALSE, (s32)added * (s32)step->s0);
+  Duel_RefreshMonsterStatOverlays();
+  return DUEL_ACTION_OK;
+}
+
+static enum DuelActionResult RemoveCountersSelf(const struct EffectScriptStep *step,
+                                                const struct EffectRunCtx *run)
+{
+  struct DuelCard *zone = run->source;
+
+  if (zone == NULL || zone->id == CARD_NONE)
+    return DUEL_ACTION_NO_TARGET;
+  if (!EffectCounters_Remove(zone, step->a2))
+    return DUEL_ACTION_NO_TARGET;
+
+  ApplyStages(zone, FALSE, -((s32)step->a2 * (s32)step->s0));
+  Duel_RefreshMonsterStatOverlays();
+  return DUEL_ACTION_OK;
 }
 
 /* ---- target check (EffectCond_SkeletonGate) ---------------------------------------- */
@@ -929,6 +1063,9 @@ u8 EffectSkeleton_StepHasTarget(const struct EffectScriptStep *step,
     if (plain.a0 > EFFECT_WHO_BOTH)
       return FALSE;
     return CountTargetsForWho(&plain, run, EFFECT_ZONE_HAND, 0) > 0;
+  case EFFECT_SCRIPT_SK_REMOVE_COUNTER:
+    /* Needs count counters on the owning card, so the Effect menu refuses it with none. */
+    return run->source != NULL && EffectCounters_Get(run->source) >= plain.a2;
   default:
     return TRUE;
   }
@@ -961,13 +1098,16 @@ enum DuelActionResult EffectSkeleton_RunStep(const struct EffectScriptStep *step
 {
   struct EffectScriptStep plain;
   u8 askPlayer;
+  u8 wantsPick;
 
   if (step == NULL || run == NULL)
     return DUEL_ACTION_INVALID;
   if (!IsValidTurnDuelist(run->controller))
     return DUEL_ACTION_INVALID;
 
-  /* a1 may carry EFFECT_STEP_PICK; the ops below read the bare zone / mode from the copy. */
+  /* a1 may carry EFFECT_STEP_PICK; the ops below read the bare zone / mode from the copy. A pick step
+   * takes exactly one target: the cursor when the human is asked, else PickOneField's automatic choice. */
+  wantsPick = (step->a1 & EFFECT_STEP_PICK) != 0;
   askPlayer = ShouldAskPlayer(step, run);
   plain = *step;
   plain.a1 &= EFFECT_STEP_A1_MASK;
@@ -983,16 +1123,16 @@ enum DuelActionResult EffectSkeleton_RunStep(const struct EffectScriptStep *step
   case EFFECT_SCRIPT_SK_DISCARD:
     return ForEachWho(step, run, DiscardFor);
   case EFFECT_SCRIPT_SK_DESTROY:
-    if (askPlayer && step->a1 <= EFFECT_ZONE_FIELD)
-      return PickFieldAndActOne(SK_ACT_DESTROY, step->a1, step, run);
+    if (wantsPick && step->a1 <= EFFECT_ZONE_FIELD)
+      return PickOneField(SK_ACT_DESTROY, step->a1, askPlayer, step, run);
     return ForEachWho(step, run, DestroyFor);
   case EFFECT_SCRIPT_SK_RETURN_TO_HAND:
-    if (askPlayer)
-      return PickFieldAndActOne(SK_ACT_RETURN_TO_HAND, EFFECT_ZONE_MONSTERS, step, run);
+    if (wantsPick)
+      return PickOneField(SK_ACT_RETURN_TO_HAND, EFFECT_ZONE_MONSTERS, askPlayer, step, run);
     return ForEachWho(step, run, ReturnFor);
   case EFFECT_SCRIPT_SK_BANISH:
-    if (askPlayer && step->a1 != EFFECT_ZONE_GRAVEYARD && step->a1 <= EFFECT_ZONE_FIELD)
-      return PickFieldAndActOne(SK_ACT_BANISH, step->a1, step, run);
+    if (wantsPick && step->a1 != EFFECT_ZONE_GRAVEYARD && step->a1 <= EFFECT_ZONE_FIELD)
+      return PickOneField(SK_ACT_BANISH, step->a1, askPlayer, step, run);
     return ForEachWho(step, run, BanishFor);
   case EFFECT_SCRIPT_SK_SEARCH:
     return SearchFromDeck(step, run);
@@ -1001,11 +1141,15 @@ enum DuelActionResult EffectSkeleton_RunStep(const struct EffectScriptStep *step
   case EFFECT_SCRIPT_SK_SPECIAL_SUMMON:
     return SpecialSummonFrom(step, run);
   case EFFECT_SCRIPT_SK_STAGE:
-    return StageOp(&plain, run, askPlayer);
+    return StageOp(&plain, run, askPlayer, wantsPick);
   case EFFECT_SCRIPT_SK_STAGE_PER_COUNT:
     return StagePerCount(step, run);
   case EFFECT_SCRIPT_SK_DESTROY_AT_END_PHASE:
     return ForEachWho(step, run, RecordDelayedDestroyFor);
+  case EFFECT_SCRIPT_SK_ADD_COUNTER:
+    return AddCountersSelf(step, run);
+  case EFFECT_SCRIPT_SK_REMOVE_COUNTER:
+    return RemoveCountersSelf(step, run);
   case EFFECT_SCRIPT_SK_DESTROY_SELF:
     return DestroySelfZone(run);
   case EFFECT_SCRIPT_SK_NEGATE:
@@ -1029,7 +1173,7 @@ u8 EffectFilter_MatchCard(u8 filterIndex, u16 cardId, const struct DuelCard *zon
     return FALSE;
   if (filter->cardId != CARD_NONE && filter->cardId != cardId)
     return FALSE;
-  if ((filter->flags & EFFECT_FILTER_FACE_UP_ONLY) && (zone == NULL || !zone->isFaceUp))
+  if ((filter->flags & EFFECT_FILTER_FACE_UP_ONLY) && !EffectZone_IsFaceUpForEffects(zone))
     return FALSE;
   if ((filter->flags & EFFECT_FILTER_EXCLUDE_SELF) && zone != NULL && run != NULL
       && run->source != NULL && zone == run->source)
