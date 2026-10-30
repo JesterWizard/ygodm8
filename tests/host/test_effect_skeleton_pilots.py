@@ -154,20 +154,28 @@ class SkeletonPilotManifestTests(unittest.TestCase):
 
     def test_pilot_filters_name_only_kept_cards(self):
         # Every name_contains filter must match at least one kept card (include/constants/card_ids.h).
+        kept_consts = self._kept_card_consts()
         kept_names = self._kept_card_names()
         for entry in self.manifest["scripts"]:
             for step in entry.get("steps", []):
                 name = step.get("filter", {}).get("name_contains")
                 if name is None or entry["cardId"] not in PILOTS:
                     continue
+                # A trimmed pilot (not in card_ids.h) has no in-game effect, so it needs no kept target.
+                if entry["cardId"] not in kept_consts:
+                    continue
                 self.assertTrue(any(name in n for n in kept_names), msg=f"{entry['cardId']}: {name}")
 
-    def _kept_card_names(self) -> list[str]:
+    def _kept_card_consts(self) -> set[str]:
         card_ids = set()
         for line in (ROOT / "include" / "constants" / "card_ids.h").read_text(encoding="utf-8").splitlines():
             m = re.match(r"\s*#define\s+(\w+)\s+0x", line)
             if m:
                 card_ids.add(m.group(1))
+        return card_ids
+
+    def _kept_card_names(self) -> list[str]:
+        card_ids = self._kept_card_consts()
         data = json.loads(CARD_MANIFEST.read_text(encoding="utf-8"))["cards"]
         return [c["card_name"] for c in data if c["card_const"] in card_ids]
 
