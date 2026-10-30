@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `1230` effects
+- `1229` effects
 
 ## Tally
 
@@ -1110,7 +1110,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Gravekeepers Priestess` | `src_custom/activated_effects/gravekeepers_priestess.c` |
 | `activated_effects` | `Gravekeepers Recruiter` | `src_custom/activated_effects/gravekeepers_recruiter.c` |
 | `activated_effects` | `Gravekeepers Shaman` | `src_custom/activated_effects/gravekeepers_shaman.c` |
-| `activated_effects` | `Gravekeepers Spear Soldier` | `src_custom/activated_effects/gravekeepers_spear_soldier.c` |
 | `activated_effects` | `Gravekeepers Spiritualist` | `src_custom/activated_effects/gravekeepers_spiritualist.c` |
 | `spell_effects` | `Gravekeepers Stele` | `src_custom/spell_effects/gravekeepers_stele.c` |
 | `activated_effects` | `Gravekeepers Supernaturalist` | `src_custom/activated_effects/gravekeepers_supernaturalist.c` |

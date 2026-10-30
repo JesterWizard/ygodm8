@@ -1378,3 +1378,10 @@ static const u16 sEffectEventStart[EFFECT_EVENT_COUNT + 1] __attribute__((sectio
 };
 
 #define EFFECT_REGISTRY_KIND_MASK 0x0Fu
+
+/* RULE entries: one row per card, sorted by cardId; rules are EFFECT_RULE_* bits. */
+static const struct EffectRuleRow sEffectRuleRows[] __attribute__((section(".text"))) = {
+  { SERVANT_OF_CATABOLISM, EFFECT_RULE_DIRECT_ATTACK },
+  { GRAVEKEEPERS_SPEAR_SOLDIER, EFFECT_RULE_PIERCING },
+};
+#define EFFECT_RULE_ROW_COUNT 2

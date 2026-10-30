@@ -7,6 +7,7 @@
 #include "constants/card_ids.h"
 #include "debug_ruleset.h"
 #include "duel.h"
+#include "effect.h"
 #include "fairy_box.h"
 #include "mirror_wall.h"
 #include "cyber_barrier_dragon.h"
@@ -228,7 +229,8 @@ static void AiAttackDirect(struct DuelCard *attacker) {
       && !CanSpellStrikerAttackDirectly(attacker->id)
       && !CanMucusYolkAttackDirectly(attacker->id)
       && !ElementalHeroGlowNeos_CanAttackDirectly(attacker)
-      && !HarpiesPetPhantasmalDragon_CanAttackDirectly(attacker))
+      && !HarpiesPetPhantasmalDragon_CanAttackDirectly(attacker)
+      && !Effect_ZoneHasRule(attacker, EFFECT_RULE_DIRECT_ATTACK))
     return;
 
   if (!AiPayAttackTollIfNeeded())

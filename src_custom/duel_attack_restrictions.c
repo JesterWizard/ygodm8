@@ -3,6 +3,7 @@
 #include "constants/card_ids.h"
 #include "duel_attack_restrictions.h"
 #include "duel_helpers.h"
+#include "effect.h"
 #include "gravity_bind.h"
 #include "level_limit_area_b.h"
 #include "vengeful_bog_spirit.h"
@@ -87,6 +88,9 @@ u8 Duel_CanMonsterDeclareAttackWithCachedRestrictions(const struct DuelCard *zon
     return FALSE;
 
   if (!MaskOfTheAccursed_CanMonsterDeclareAttack(zone))
+    return FALSE;
+
+  if (Effect_ZoneHasRule(zone, EFFECT_RULE_CANNOT_ATTACK))
     return FALSE;
 
   if (gDuelAttackRestrictionsActive == 0)

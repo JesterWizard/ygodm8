@@ -19,6 +19,7 @@
 #include "gladiator_beasts_medusa_shield.h"
 #include "d_force.h"
 #include "duel_status.h"
+#include "effect.h"
 #include "effect_events.h"
 #include "god_card.h"
 #include "mask_of_restrict.h"
@@ -1987,6 +1988,8 @@ u8 CanMonsterBeDestroyedByBattle(u16 cardId, u8 duelist, u16 battleAtk, u16 oppo
 
   if (cardId == CARD_NONE)
     return FALSE;
+  if (Effect_CardHasRule(cardId, EFFECT_RULE_CANNOT_BE_DESTROYED_BY_BATTLE))
+    return FALSE;
 
   if (cardId == REAPER_ON_THE_NIGHTMARE || cardId == SPIRIT_REAPER
       || cardId == ELEMENTAL_HERO_PHOENIX_ENFORCER
@@ -3364,6 +3367,8 @@ u8 Duel_ZoneIsImmuneToSpellEffects(struct DuelCard *zone)
 
 u8 Duel_SpellMayTargetMonsterZone(struct DuelCard *zone)
 {
+  if (Effect_ZoneHasRule(zone, EFFECT_RULE_UNTARGETABLE_BY_SPELLS))
+    return FALSE;
   return !Duel_ZoneIsImmuneToSpellEffects(zone)
       && !ForbiddenDress_IsTargetImmune(zone)
       && !AmazonessScouts_IsTargetImmune(zone)
@@ -3427,7 +3432,8 @@ u8 Duel_IsCardActivationBlocked(u16 cardId)
 
 u8 Duel_ZoneCannotChangeBattlePosition(const struct DuelCard *zone)
 {
-  return zone != NULL && (zone->unk4 & 1);
+  return (zone != NULL && (zone->unk4 & 1))
+      || Effect_ZoneHasRule(zone, EFFECT_RULE_CANNOT_CHANGE_POSITION);
 }
 
 // --- PickZone targeting ----------------------------------------------------

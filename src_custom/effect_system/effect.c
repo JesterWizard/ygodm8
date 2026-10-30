@@ -423,3 +423,39 @@ u8 Effect_GetCategory(u16 cardId)
 
   return EFFECT_META_NONE;
 }
+
+/* RULE table (sEffectRuleRows, sorted by cardId at build time): binary search as CardIndexLowerBound. */
+u16 Effect_CardRules(u16 cardId)
+{
+  u16 lo = 0;
+  u16 hi = EFFECT_RULE_ROW_COUNT;
+
+  if (cardId == CARD_NONE)
+    return 0;
+
+  while (lo < hi) {
+    u16 mid = (u16)((lo + hi) / 2);
+
+    if (sEffectRuleRows[mid].cardId < cardId)
+      lo = (u16)(mid + 1);
+    else
+      hi = mid;
+  }
+  if (lo < EFFECT_RULE_ROW_COUNT && sEffectRuleRows[lo].cardId == cardId)
+    return sEffectRuleRows[lo].rules;
+
+  return 0;
+}
+
+u8 Effect_CardHasRule(u16 cardId, u16 rule)
+{
+  return (Effect_CardRules(cardId) & rule) != 0;
+}
+
+u8 Effect_ZoneHasRule(const struct DuelCard *zone, u16 rule)
+{
+  if (zone == NULL || zone->id == CARD_NONE || !zone->isFaceUp)
+    return FALSE;
+
+  return Effect_CardHasRule(zone->id, rule);
+}

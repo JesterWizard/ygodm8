@@ -13,6 +13,9 @@ A script entry with "trigger" is a skeleton entry: the generator adds SHOW_TEXT 
 END and emits the registry row(s) for that trigger (TRIGGER_SPECS). Entries without "trigger" are
 plain ACTIVATE script rows, as before.
 
+A "RULE" entry gives a monster passive EFFECT_RULE_* flags. It has no steps and no script or registry
+row. It fills sEffectRuleRows in effect_registry.inc, and it counts as one of the card's entries.
+
 The registry index is computed here, at build time, so the runtime keeps no index
 state in RAM or in the ROM-resident .append_data section.
 """
@@ -35,6 +38,8 @@ CARD_IDS_H = ROOT / "include" / "constants" / "card_ids.h"
 CARD_STUBS_H = ROOT / "include" / "constants" / "custom_card_removed_stubs.h"
 EFFECT_EVENTS_H = ROOT / "include" / "effect_events.h"
 EFFECT_SYSTEM_H = ROOT / "include" / "effect_system.h"
+EFFECT_H = ROOT / "include" / "effect.h"
+CARD_DATA_MANIFEST = ROOT / "tools" / "card_data_manifest.json"
 
 OP_ENUM = {
     "END": "EFFECT_SCRIPT_END",
@@ -245,6 +250,21 @@ TRIGGER_ENTRY_KEYS = TRIGGER_ONLY_KEYS | frozenset({"cardId", "kind", "meta", "s
                                                     "canActivate", "afterSteps", "comment"})
 # Monster / continuous trigger kinds allowed from the manifest (ACTIVATED is IGNITION only).
 MANIFEST_TRIGGER_KINDS = frozenset({"SPELL", "TRAP", "PERMANENT", "TURN"})
+
+# RULE entries: passive restriction / permission flags of a monster. No steps, no script, no registry
+# row. The names are EFFECT_RULE_<name> in include/effect.h (check_rule_enum). One RULE entry per card.
+RULE_TRIGGER = "RULE"
+RULE_FLAG_NAMES = ("PIERCING", "CANNOT_ATTACK", "EXTRA_ATTACK", "DIRECT_ATTACK",
+                   "CANNOT_BE_DESTROYED_BY_BATTLE", "CANNOT_CHANGE_POSITION",
+                   "UNTARGETABLE_BY_SPELLS")
+RULE_ENUM = {name: f"EFFECT_RULE_{name}" for name in RULE_FLAG_NAMES}
+RULE_ENTRY_KEYS = frozenset({"cardId", "trigger", "rules", "comment"})
+# Keys a RULE entry may not carry: it is not a script, so these have no meaning on it.
+RULE_FORBIDDEN_KEYS = ("steps", "opt", "show_text", "stays_on_field", "kind", "meta",
+                       "canActivate", "afterSteps")
+RULE_ONLY_KEYS = frozenset({"rules"})
+# Card colors in tools/card_data_manifest.json that cannot take RULE flags.
+NON_MONSTER_COLORS = frozenset({"SPELL_CARD", "TRAP_CARD"})
 
 
 def _load_name_set(path: Path, enum_name: str) -> frozenset[str]:
@@ -673,7 +693,8 @@ def _expand_trigger_entry(s: dict, where: str) -> dict:
 
     trigger = s["trigger"]
     if trigger not in TRIGGER_SPECS:
-        raise SystemExit(f"{where}: trigger {trigger!r} is not one of {sorted(TRIGGER_SPECS)}")
+        raise SystemExit(f"{where}: trigger {trigger!r} is not one of "
+                         f"{sorted(TRIGGER_SPECS) + [RULE_TRIGGER]}")
     spec = TRIGGER_SPECS[trigger]
 
     for key in ("opt", "show_text", "stays_on_field"):
@@ -724,23 +745,92 @@ def _expand_trigger_entry(s: dict, where: str) -> dict:
     }
 
 
-def expand_scripts(scripts: list[dict]) -> list[dict]:
-    """Script entries as rendered: trigger entries expanded, plain entries passed through.
+_CARD_COLORS: Optional[dict[str, str]] = None
 
-    Never mutates its input, so the same manifest can be expanded for the table and the registry.
-    """
+
+def _card_color(card: str, where: str) -> str:
+    """The "color" of card in tools/card_data_manifest.json (read once)."""
+    global _CARD_COLORS
+    if _CARD_COLORS is None:
+        data = json.loads(CARD_DATA_MANIFEST.read_text(encoding="utf-8"))
+        _CARD_COLORS = {c["card_const"]: c.get("color", "") for c in data.get("cards", [])
+                        if "card_const" in c}
+    if card not in _CARD_COLORS:
+        raise SystemExit(f"{where}: {card} is not in tools/card_data_manifest.json, "
+                         f"so it cannot be checked as a monster")
+    return _CARD_COLORS[card]
+
+
+def check_rule_enum(path: Path = EFFECT_H) -> None:
+    """include/effect.h must declare EFFECT_RULE_<name> for every RULE name, and no other."""
+    names = {name for name, _ in _enum_items(path, "EffectRule")}
+    want = set(RULE_ENUM.values())
+    if names != want:
+        raise SystemExit(f"{path.relative_to(ROOT)}: enum EffectRule is {sorted(names)}, "
+                         f"want {sorted(want)}")
+
+
+def _expand_rule_entry(s: dict, where: str) -> dict:
+    """Normalised RULE entry: rules in RULE_FLAG_NAMES order. Monsters only."""
+    for key in RULE_FORBIDDEN_KEYS:
+        if key in s:
+            raise SystemExit(f"{where}: a RULE entry may not have {key!r}; it carries passive flags only")
+    unknown = set(s) - RULE_ENTRY_KEYS
+    if unknown:
+        raise SystemExit(f"{where}: unknown keys {sorted(unknown)}")
+    card = s.get("cardId")
+    if not isinstance(card, str):
+        raise SystemExit(f"{where}: cardId must be a string")
+    rules = s.get("rules")
+    if not isinstance(rules, list) or not rules:
+        raise SystemExit(f"{where}: rules must be a non-empty list of {list(RULE_FLAG_NAMES)}")
+    for name in rules:
+        if not isinstance(name, str) or name not in RULE_ENUM:
+            raise SystemExit(f"{where}: unknown rule {name!r}; use one of {list(RULE_FLAG_NAMES)}")
+    if len(set(rules)) != len(rules):
+        raise SystemExit(f"{where}: rules repeats a flag: {rules}")
+    color = _card_color(card, where)
+    if color in NON_MONSTER_COLORS:
+        raise SystemExit(f"{where}: {card} is a {color} card; RULE entries are for monsters only")
+    return {
+        "cardId": card,
+        "kind": None,
+        "meta": "NONE",
+        "steps": [],
+        "canActivate": None,
+        "afterSteps": None,
+        "_trigger": RULE_TRIGGER,
+        "_opt": False,
+        "_rules": tuple(n for n in RULE_FLAG_NAMES if n in rules),
+    }
+
+
+def _expand_all(scripts: list[dict]) -> list[dict]:
+    """Every script entry normalised, RULE entries included. Runs the per-card checks."""
     out: list[dict] = []
     for idx, s in enumerate(scripts):
         where = f"scripts[{idx}] ({s.get('cardId')})"
         if "trigger" not in s:
-            stray = sorted(TRIGGER_ONLY_KEYS & set(s))
+            stray = sorted((TRIGGER_ONLY_KEYS | RULE_ONLY_KEYS) & set(s))
             if stray:
                 raise SystemExit(f"{where}: {stray} needs a trigger")
             out.append({**s, "_trigger": None, "_opt": False})
+        elif s["trigger"] == RULE_TRIGGER:
+            out.append(_expand_rule_entry(s, where))
         else:
             out.append(_expand_trigger_entry(s, where))
     check_card_entries(out)
     return out
+
+
+def expand_scripts(scripts: list[dict]) -> list[dict]:
+    """Script entries as rendered: trigger entries expanded, plain entries passed through.
+
+    RULE entries are not scripts. They count toward the card's entries (check_card_entries) but get
+    no step array and no registry row. Never mutates its input, so the same manifest can be expanded
+    for the table and the registry.
+    """
+    return [s for s in _expand_all(scripts) if s["_trigger"] != RULE_TRIGGER]
 
 
 # Triggers the player starts from the Effect menu or by playing the card. Two of these on one card
@@ -770,6 +860,8 @@ def check_card_entries(expanded: list[dict]) -> None:
                              f"IGNITION or ACTIVATE per card")
 
         names = [s["_trigger"] for s in triggered]
+        if names.count(RULE_TRIGGER) > 1:
+            raise SystemExit(f"scripts ({card}): two RULE entries; list all of the card's flags in one")
         for name in names:
             if names.count(name) > 1:
                 raise SystemExit(f"scripts ({card}): two entries with trigger {name}; "
@@ -780,6 +872,8 @@ def check_card_entries(expanded: list[dict]) -> None:
 
         for p in plain:
             for t in triggered:
+                if t["_trigger"] == RULE_TRIGGER:
+                    continue  # a RULE entry has no kind
                 if p.get("kind") == t["kind"]:
                     raise SystemExit(f"scripts ({card}): a plain entry and a {t['_trigger']} entry "
                                      f"both have kind {t['kind']}; their kinds must differ")
@@ -953,6 +1047,36 @@ def check_roles(rows: list[Row]) -> None:
         raise SystemExit(f"symbol used as both condition and operation: {sorted(clash)}")
 
 
+def _rule_entries(scripts: list[dict], card_ids: dict[str, int]) -> list[tuple[int, str, tuple[str, ...]]]:
+    """(card value, card macro, rule names) for each RULE entry, sorted by card value."""
+    entries = []
+    for s in _expand_all(scripts):
+        if s["_trigger"] == RULE_TRIGGER:
+            card = s["cardId"]
+            entries.append((_card_value(card, card_ids, f"scripts ({card}) RULE"), card, s["_rules"]))
+    return sorted(entries, key=lambda e: e[0])
+
+
+def render_rule_table(scripts: list[dict], card_ids: dict[str, int]) -> list[str]:
+    """Lines for sEffectRuleRows and EFFECT_RULE_ROW_COUNT: one row per card, sorted by cardId."""
+    check_rule_enum()
+    entries = _rule_entries(scripts, card_ids)
+    lines = [
+        "/* RULE entries: one row per card, sorted by cardId; rules are EFFECT_RULE_* bits. */",
+        "static const struct EffectRuleRow sEffectRuleRows[] "
+        "__attribute__((section(\".text\"))) = {",
+    ]
+    if not entries:
+        lines.append("  { CARD_NONE, 0 }, /* placeholder: the manifest has no RULE entries */")
+    for _, card, rules in entries:
+        mask = " | ".join(RULE_ENUM[name] for name in rules)
+        lines.append(f"  {{ {card}, {mask} }},")
+    lines.append("};")
+    lines.append(f"#define EFFECT_RULE_ROW_COUNT {len(entries)}")
+    lines.append("")
+    return lines
+
+
 def render_registry(manifest_path: Path = MANIFEST) -> str:
     """Text of src_custom/generated/effect_registry.inc for the given manifest."""
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
@@ -1049,6 +1173,9 @@ def render_registry(manifest_path: Path = MANIFEST) -> str:
         mask |= 1 << r.kind_value
     parts.append(f"#define EFFECT_REGISTRY_KIND_MASK 0x{mask:02X}u")
     parts.append("")
+
+    # Passive RULE flags, one row per card (not Effect rows: they have no script and no event).
+    parts.extend(render_rule_table(manifest.get("scripts", []), load_card_ids()))
     return "\n".join(parts)
 
 
@@ -1225,6 +1352,7 @@ def check_skeleton_sample() -> int:
           f"{sum(len(TRIGGER_SPECS[t].rows) for t in triggers)} registry rows)")
 
     check_two_effect_card()
+    check_rule_entries()
     return 0
 
 
@@ -1291,6 +1419,95 @@ def check_two_effect_card() -> None:
             continue
         raise SystemExit(f"{label}: was not rejected")
     print(f"two-effect card ok (2 rows, {len(TWO_EFFECT_REJECTIONS)} rejections)")
+
+
+# RULE entries in memory: a monster with two flags, and a monster with a RULE plus an IGNITION.
+RULE_SAMPLES = [
+    {"cardId": "BLUE_EYES_WHITE_DRAGON", "trigger": "RULE", "rules": ["DIRECT_ATTACK", "PIERCING"]},
+    {"cardId": "DARK_MAGICIAN", "trigger": "RULE", "rules": ["CANNOT_ATTACK"]},
+    {"cardId": "DARK_MAGICIAN", "trigger": "IGNITION",
+     "steps": [{"op": "SK_DRAW", "who": "SELF", "count": 1}]},
+]
+
+# Each must be rejected by the generator with a message containing the fragment.
+RULE_REJECTIONS = [
+    ("RULE with steps",
+     [{"cardId": "SUMMONED_SKULL", "trigger": "RULE", "rules": ["PIERCING"],
+       "steps": [{"op": "SK_DRAW", "who": "SELF", "count": 1}]}],
+     "may not have 'steps'"),
+    ("RULE with opt",
+     [{"cardId": "SUMMONED_SKULL", "trigger": "RULE", "rules": ["PIERCING"], "opt": True}],
+     "may not have 'opt'"),
+    ("unknown flag",
+     [{"cardId": "SUMMONED_SKULL", "trigger": "RULE", "rules": ["INVINCIBLE"]}],
+     "unknown rule 'INVINCIBLE'"),
+    ("repeated flag",
+     [{"cardId": "SUMMONED_SKULL", "trigger": "RULE", "rules": ["PIERCING", "PIERCING"]}],
+     "repeats a flag"),
+    ("empty rules",
+     [{"cardId": "SUMMONED_SKULL", "trigger": "RULE", "rules": []}],
+     "rules must be a non-empty list"),
+    ("spell card",
+     [{"cardId": "MONSTER_REBORN", "trigger": "RULE", "rules": ["PIERCING"]}],
+     "RULE entries are for monsters only"),
+    ("two RULE entries on one card",
+     [{"cardId": "SUMMONED_SKULL", "trigger": "RULE", "rules": ["PIERCING"]},
+      {"cardId": "SUMMONED_SKULL", "trigger": "RULE", "rules": ["DIRECT_ATTACK"]}],
+     "two RULE entries"),
+    ("RULE counts toward the two-entry limit",
+     [{"cardId": "SUMMONED_SKULL", "trigger": "RULE", "rules": ["PIERCING"]},
+      {"cardId": "SUMMONED_SKULL", "trigger": "IGNITION",
+       "steps": [{"op": "SK_DRAW", "who": "SELF", "count": 1}]},
+      {"cardId": "SUMMONED_SKULL", "trigger": "ON_SUMMON",
+       "steps": [{"op": "SK_DRAW", "who": "SELF", "count": 1}]}],
+     "at most 2"),
+    ("RULE keys on a plain entry",
+     [{"cardId": "SUMMONED_SKULL", "kind": "SPELL", "rules": ["PIERCING"],
+       "steps": [{"op": "SK_DRAW", "who": "SELF", "count": 1}, {"op": "END"}]}],
+     "needs a trigger"),
+]
+
+
+def check_rule_entries() -> None:
+    """RULE rows render sorted with the right masks; the bad cases raise SystemExit."""
+    card_ids = load_card_ids()
+    text = "\n".join(render_rule_table(RULE_SAMPLES, card_ids))
+    for want in ("  { BLUE_EYES_WHITE_DRAGON, EFFECT_RULE_PIERCING | EFFECT_RULE_DIRECT_ATTACK },",
+                 "  { DARK_MAGICIAN, EFFECT_RULE_CANNOT_ATTACK },",
+                 "#define EFFECT_RULE_ROW_COUNT 2"):
+        if want not in text:
+            raise SystemExit(f"rule table did not render {want!r}")
+    values = [value for value, _, _ in _rule_entries(RULE_SAMPLES, card_ids)]
+    if len(values) != 2 or values != sorted(values):
+        raise SystemExit("rule table is not sorted by cardId")
+    lines = [line for line in text.splitlines() if line.startswith("  { ") and "EFFECT_RULE_" in line]
+    if [card_ids[line.split()[1].rstrip(",")] for line in lines] != values:
+        raise SystemExit("rule table rows do not follow the sorted card order")
+
+    # A RULE entry is not a script: DARK_MAGICIAN's IGNITION is its only step array, and the rule
+    # rows add no registry row.
+    scripts_text = render_scripts_table(RULE_SAMPLES, "in-memory rule sample")
+    if "sDARK_MAGICIANSteps[]" not in scripts_text or "sBLUE_EYES_WHITE_DRAGONSteps" in scripts_text:
+        raise SystemExit("RULE entry rendered a step array")
+    rows, _ = build_registry_rows({"scripts": RULE_SAMPLES, "effects": []})
+    if len(rows) != 1 or rows[0].card != "DARK_MAGICIAN" or rows[0].kind != "EFFECT_KIND_ACTIVATED":
+        raise SystemExit("RULE entry added a registry row")
+
+    empty = "\n".join(render_rule_table([], card_ids))
+    if "{ CARD_NONE, 0 }" not in empty or "#define EFFECT_RULE_ROW_COUNT 0" not in empty:
+        raise SystemExit("empty rule table has no valid placeholder form")
+
+    for label, entries, fragment in RULE_REJECTIONS:
+        try:
+            render_scripts_table(entries, label)
+            build_registry_rows({"scripts": entries, "effects": []})
+            render_rule_table(entries, card_ids)
+        except SystemExit as exc:
+            if fragment not in str(exc):
+                raise SystemExit(f"{label}: rejected with {str(exc)!r}, want {fragment!r}")
+            continue
+        raise SystemExit(f"{label}: was not rejected")
+    print(f"rule entries ok ({len(RULE_SAMPLES)} entries, {len(RULE_REJECTIONS)} rejections)")
 
 
 def main() -> int:

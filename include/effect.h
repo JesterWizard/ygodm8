@@ -26,6 +26,23 @@ enum EffectFlag {
   EFFECT_FLAG_OPT = 1 << 0, /* EffectOpt gate + mark on successful op */
 };
 
+/* Passive rule flags of a monster (manifest "trigger": "RULE" entries). Bits of EffectRuleRow.rules. */
+enum EffectRule {
+  EFFECT_RULE_PIERCING = 1 << 0,                    /* battle damage passes to the opponent */
+  EFFECT_RULE_CANNOT_ATTACK = 1 << 1,               /* cannot declare an attack */
+  EFFECT_RULE_EXTRA_ATTACK = 1 << 2,                /* may attack a second time */
+  EFFECT_RULE_DIRECT_ATTACK = 1 << 3,               /* may attack directly */
+  EFFECT_RULE_CANNOT_BE_DESTROYED_BY_BATTLE = 1 << 4,
+  EFFECT_RULE_CANNOT_CHANGE_POSITION = 1 << 5,
+  EFFECT_RULE_UNTARGETABLE_BY_SPELLS = 1 << 6,
+};
+
+/* One row of sEffectRuleRows (generated): a card and the EFFECT_RULE_* bits it has. */
+struct EffectRuleRow {
+  u16 cardId;
+  u16 rules;
+};
+
 struct Effect;
 
 struct EffectCtx {
@@ -87,5 +104,14 @@ void Effect_DispatchEvent(const struct EffectEvent *ev);
 
 /* Category from first registered Effect for card, else legacy script/meta. */
 u8 Effect_GetCategory(u16 cardId);
+
+/* RULE table: EFFECT_RULE_* bits of cardId (0 if it has none). */
+u16 Effect_CardRules(u16 cardId);
+
+/* True if cardId has the rule. Card-wide: a face-down card still counts. */
+u8 Effect_CardHasRule(u16 cardId, u16 rule);
+
+/* True if zone holds a face-up card with the rule. NULL, empty and face-down zones are FALSE. */
+u8 Effect_ZoneHasRule(const struct DuelCard *zone, u16 rule);
 
 #endif /* GUARD_EFFECT_H */

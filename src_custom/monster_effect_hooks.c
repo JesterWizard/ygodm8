@@ -911,8 +911,6 @@ unsigned char CanActivateGRAVEKEEPERS_RECRUITER(void);
 void ActivateGRAVEKEEPERS_RECRUITEREffect(void);
 unsigned char CanActivateGRAVEKEEPERS_SHAMAN(void);
 void ActivateGRAVEKEEPERS_SHAMANEffect(void);
-unsigned char CanActivateGRAVEKEEPERS_SPEAR_SOLDIER(void);
-void ActivateGRAVEKEEPERS_SPEAR_SOLDIEREffect(void);
 unsigned char CanActivateGRAVEKEEPERS_SPIRITUALIST(void);
 void ActivateGRAVEKEEPERS_SPIRITUALISTEffect(void);
 unsigned char CanActivateGRAVEKEEPERS_SUPERNATURALIST(void);
@@ -3783,10 +3781,6 @@ FAILED:
   }
   if (gMonEffect.id == GRAVEKEEPERS_SHAMAN) {
     ActivateGRAVEKEEPERS_SHAMANEffect();
-    return;
-  }
-  if (gMonEffect.id == GRAVEKEEPERS_SPEAR_SOLDIER) {
-    ActivateGRAVEKEEPERS_SPEAR_SOLDIEREffect();
     return;
   }
   if (gMonEffect.id == GRAVEKEEPERS_SPIRITUALIST) {

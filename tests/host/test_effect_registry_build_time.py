@@ -87,7 +87,9 @@ class TestEffectRegistryBuildTime(unittest.TestCase):
         self.assertEqual(len(self.manifest["effects"]), 32)
         table_text = (ROOT / "src_custom" / "generated" / "effect_scripts_table.inc").read_text(encoding="utf-8")
         generated_scripts = re.findall(r"^    ARRAY_COUNT\(s\w+Steps\),$", table_text, re.M)
-        self.assertEqual(len(generated_scripts), len(self.manifest["scripts"]))
+        # A RULE entry is passive flags only: it gets no step array.
+        scripts = [s for s in self.manifest["scripts"] if s.get("trigger") != "RULE"]
+        self.assertEqual(len(generated_scripts), len(scripts))
 
     def test_registry_count_macro_matches_rows(self):
         m = re.search(r"#define EFFECT_REGISTRY_COUNT (\d+)", self.registry_text)
