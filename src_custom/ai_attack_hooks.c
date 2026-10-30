@@ -185,10 +185,8 @@ static u8 AiTryActivateTrapOnAttack(struct DuelCard *attacker, struct DuelCard *
 
 static void AiTrySetAttackPosition(struct DuelCard *zone)
 {
-  if (LevelLimitAreaB_CannotUseAttackPosition(zone->id)) {
-    LevelLimitAreaB_EnforceOnZone(zone);
+  if (LevelLimitAreaB_CannotUseAttackPosition(zone->id))
     return;
-  }
 
   zone->isDefending = FALSE;
   zone->isFaceUp = TRUE;

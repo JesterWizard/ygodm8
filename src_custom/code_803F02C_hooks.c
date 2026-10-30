@@ -61,7 +61,6 @@
 #include "expanded_graveyard.h"
 #include "xyz_duel.h"
 #include "removed_from_play.h"
-#include "ojama_trio.h"
 #include "cost_down.h"
 #include "custom_field_spell.h"
 #include "graveyard_effects.h"
@@ -682,8 +681,7 @@ void LockMonsterCardsInRow__Replacement(unsigned char turnRow) {
   for (i = 0; i < MAX_ZONES_IN_ROW; i++) {
     if (gTurnZones[turnRow][i]->id != CARD_NONE
         && (GetTypeGroup(gTurnZones[turnRow][i]->id) == TYPE_GROUP_MONSTER
-            || EmbodimentOfApophisZoneIsMonsterForm(gTurnZones[turnRow][i])
-            || OjamaTrioZoneIsMonsterForm(gTurnZones[turnRow][i])))
+            || EmbodimentOfApophisZoneIsMonsterForm(gTurnZones[turnRow][i])))
       gTurnZones[turnRow][i]->isLocked = TRUE;
   }
 
@@ -895,7 +893,6 @@ void CopyCard__Replacement(struct DuelCard *dst, struct DuelCard *src)
   if (dst->id != CARD_NONE && GetTypeGroup(dst->id) == TYPE_GROUP_MONSTER) {
     Duel_NotifyMonsterZoneChanged(dst);
     TryEnforceBerserkGorillaOnMonsterPlacement(dst);
-    TryLevelLimitAreaBOnMonsterPlacement(dst);
     TryLevelLimitAreaAOnMonsterPlacement(dst);
     if (markVengefulBogOnHandSummon)
       TryVengefulBogSpiritOnMonsterPlacement(dst);
@@ -998,12 +995,6 @@ void UnlockCardsInRow__Replacement(unsigned char turnRow)
       continue;
 
     zone->effectUsedThisTurn = FALSE;
-
-    if (OjamaTrioZoneIsMonsterForm(zone)) {
-      zone->isLocked = TRUE;
-      zone->isDefending = TRUE;
-      continue;
-    }
 
     zone->isLocked = FALSE;
   }

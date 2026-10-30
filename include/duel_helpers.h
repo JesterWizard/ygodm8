@@ -157,7 +157,6 @@ void Duel_EnforceSingleMonsterTypeOnBothMonsterRows(u8 updateGfx);
 void Duel_NotifyFixedMonsterRowChanged(u8 fixedRow);
 void Duel_NotifyMonsterZoneChanged(struct DuelCard *zone);
 void Duel_CheckRivalryOfWarlordsAfterFieldChange(void);
-void Duel_CheckLevelLimitAreaBAfterFieldChange(void);
 void Duel_CheckLevelLimitAreaAAfterFieldChange(void);
 void Duel_CheckRingOfDestructionAfterFieldChange(void);
 u8 Duel_IsMonsterZoneTarget(u16 cardId);
@@ -302,5 +301,9 @@ void Sorl_MarkActivatedThisTurn(void);
 void Sorl_TryDecrementAfterTurnEnd(void);
 
 u8 Duel_ZoneCannotChangeBattlePosition(const struct DuelCard *zone);
+/* Sets a monster's battle position (defending TRUE = Defense Position), marks it face-up and notifies the field.
+ * The caller checks the zone (a monster, face-up for effects). Used by the skeleton position op and the
+ * monster menu's effects, so the graphics and the field events are the same. */
+void Duel_SetMonsterBattlePosition(struct DuelCard *zone, u8 defending);
 
 #endif // GUARD_DUEL_HELPERS_H

@@ -268,7 +268,8 @@ class TestOverlayRefresh(unittest.TestCase):
         self.assertIn("if (result == DUEL_ACTION_OK)", body)
         # StageOp (SK_STAGE), AddCountersSelf and RemoveCountersSelf (SK_ADD_COUNTER / SK_REMOVE_COUNTER), and
         # AttackerStep (SK_STAGE with target ATTACKER) and EventStep (SK_STAGE with target EVENT), effect_skeleton_ops.c.
-        self.assertEqual(text.count("Duel_RefreshMonsterStatOverlays();"), 5)
+        # S4b adds ChangePositionOp (SK_CHANGE_POSITION), which refreshes once after a change.
+        self.assertEqual(text.count("Duel_RefreshMonsterStatOverlays();"), 6)
 
     def test_every_stage_mode_goes_through_the_op(self):
         text = _read(SKELETON_OPS_C)

@@ -9,6 +9,8 @@
 #include "effect_scripts.h"
 #include "effect_skeleton.h"
 #include "expanded_card_hand.h"
+#include "archlord_kristya.h"
+#include "ai_sim.h"
 #include "el_shaddoll_anoyatyllis.h"
 #include "expanded_graveyard.h"
 #include "god_card.h"
@@ -53,6 +55,10 @@ struct SkPick {
 
 typedef enum DuelActionResult (*SkDuelistFn)(u8 duelist, const struct EffectScriptStep *step,
                                              const struct EffectRunCtx *run);
+
+static u16 CountZonesFor(u8 turnDuelist, u8 zoneKind, u8 filter, const struct EffectRunCtx *run, u8 flags);
+static enum DuelActionResult ForEachWho(const struct EffectScriptStep *step, const struct EffectRunCtx *run,
+                                        SkDuelistFn fn);
 
 /* ---- duelist helpers ---------------------------------------------------------------- */
 
@@ -538,9 +544,11 @@ static enum DuelActionResult MillFor(u8 duelist, const struct EffectScriptStep *
 static enum DuelActionResult DiscardFor(u8 duelist, const struct EffectScriptStep *step,
                                         const struct EffectRunCtx *run)
 {
-  (void)run;
   if (step->a2 == EFFECT_COUNT_ALL || step->a2 == 0)
     return DUEL_ACTION_INVALID;
+  /* exact (a cost): all or nothing, so a short hand is no discard at all. */
+  if (step->s0 == EFFECT_STEP_EXACT && CountZonesFor(duelist, EFFECT_ZONE_HAND, 0, run, 0) < step->a2)
+    return DUEL_ACTION_NO_TARGET;
   return Duel_DiscardRandomFromHand(duelist, step->a2, TRUE);
 }
 
@@ -704,10 +712,14 @@ static enum DuelActionResult ReturnFor(u8 duelist, const struct EffectScriptStep
 static enum DuelActionResult BanishFor(u8 duelist, const struct EffectScriptStep *step,
                                        const struct EffectRunCtx *run)
 {
+  if (step->a1 != EFFECT_ZONE_GRAVEYARD && step->a1 > EFFECT_ZONE_FIELD)
+    return DUEL_ACTION_INVALID;
+  /* exact (a cost): all or nothing, so a short zone banishes none of them. */
+  if (step->s0 == EFFECT_STEP_EXACT
+      && CountZonesFor(duelist, step->a1, step->filter, run, SK_FLAG_SKIP_GODS) < step->a2)
+    return DUEL_ACTION_NO_TARGET;
   if (step->a1 == EFFECT_ZONE_GRAVEYARD)
     return BanishGraveyardFor(duelist, step, run);
-  if (step->a1 > EFFECT_ZONE_FIELD)
-    return DUEL_ACTION_INVALID;
   return PickFieldAndAct(duelist, step->a1, SK_ACT_BANISH, step, run);
 }
 
@@ -1090,6 +1102,211 @@ static u16 CountDeckFor(u8 turnDuelist, u8 filter, const struct EffectRunCtx *ru
       count++;
   }
   return count;
+}
+
+/* ---- battle position (SK_CHANGE_POSITION) ------------------------------------------------ */
+
+/* A field monster the position op may change: face-up for effects, not a god, matching the filter, and not already
+ * in the asked position (ATTACK / DEFENSE). TOGGLE takes every match. step is RunStep's copy (a1 bare). */
+static u8 PositionTargetMatches(const struct DuelCard *zone, const struct EffectScriptStep *step,
+                                const struct EffectRunCtx *run)
+{
+  if (GetTypeGroup(zone->id) != TYPE_GROUP_MONSTER)
+    return FALSE;
+  if (!SlotMatches(zone->id, zone, step->filter, run, SK_FLAG_FACE_UP | SK_FLAG_SKIP_GODS))
+    return FALSE;
+
+  if (step->a1 == EFFECT_POS_TOGGLE)
+    return TRUE;
+  if (step->a1 == EFFECT_POS_DEFENSE)
+    return !zone->isDefending;
+  return zone->isDefending ? TRUE : FALSE;
+}
+
+/* Sets one monster to the step's position (TOGGLE flips it) through the shared helper, Duel_SetMonsterBattlePosition. */
+static void SetTargetPosition(struct DuelCard *zone, u8 position)
+{
+  if (position == EFFECT_POS_TOGGLE)
+    Duel_SetMonsterBattlePosition(zone, !zone->isDefending);
+  else
+    Duel_SetMonsterBattlePosition(zone, position == EFFECT_POS_DEFENSE);
+}
+
+/* Matches over the duelists of who (the op's walk), for the gate. */
+static u16 CountPositionTargetsForWho(const struct EffectScriptStep *step, const struct EffectRunCtx *run)
+{
+  struct SkPick picks[SK_MAX_PICKS];
+  u16 total = 0;
+  u8 i;
+  u8 j;
+  u8 m;
+
+  for (i = 0; i < WhoCount(step->a0); i++) {
+    m = BuildPicks(WhoDuelistAt(step->a0, i, run->controller), EFFECT_ZONE_MONSTERS, picks);
+    for (j = 0; j < m; j++) {
+      if (PositionTargetMatches(picks[j].zone, step, run))
+        total++;
+    }
+  }
+  return total;
+}
+
+/* The cursor's candidates for a pick: the matches over who, duelist by duelist (CollectPickCandidates' order). */
+static u8 CollectPositionCandidates(const struct EffectScriptStep *step, const struct EffectRunCtx *run,
+                                    struct DuelCard **out)
+{
+  struct SkPick picks[SK_MAX_PICKS];
+  u8 n = 0;
+  u8 i;
+  u8 j;
+  u8 m;
+
+  for (i = 0; i < WhoCount(step->a0); i++) {
+    m = BuildPicks(WhoDuelistAt(step->a0, i, run->controller), EFFECT_ZONE_MONSTERS, picks);
+    for (j = 0; j < m && n < EFFECT_SKEL_PICK_MAX; j++) {
+      if (PositionTargetMatches(picks[j].zone, step, run))
+        out[n++] = picks[j].zone;
+    }
+  }
+  return n;
+}
+
+/* The automatic choice of a pick step (AI, AI simulation): the opponent's monsters first, then the controller's, each
+ * by final ATK (AutoPickZone's default order). NULL when nothing matches. */
+static struct DuelCard *AutoPositionZone(const struct EffectScriptStep *step, const struct EffectRunCtx *run)
+{
+  struct SkPick picks[SK_MAX_PICKS];
+  u8 pass;
+  u8 duelist;
+  u8 m;
+  u8 j;
+
+  for (pass = 0; pass < 2; pass++) {
+    duelist = pass == 0 ? OtherDuelist(run->controller) : run->controller;
+    if (!WhoIncludesDuelist(step->a0, duelist, run->controller))
+      continue;
+    m = BuildPicks(duelist, EFFECT_ZONE_MONSTERS, picks);
+    for (j = 0; j < m; j++) {
+      if (PositionTargetMatches(picks[j].zone, step, run))
+        return picks[j].zone;
+    }
+  }
+  return NULL;
+}
+
+/* One duelist of who, without a pick: the first count matches by ATK (highest first). */
+static enum DuelActionResult ChangePositionFor(u8 duelist, const struct EffectScriptStep *step,
+                                               const struct EffectRunCtx *run)
+{
+  struct SkPick picks[SK_MAX_PICKS];
+  u16 limit;
+  u16 done = 0;
+  u8 n;
+  u8 i;
+
+  if (!CountLimit(step->a2, &limit))
+    return DUEL_ACTION_INVALID;
+
+  n = BuildPicks(duelist, EFFECT_ZONE_MONSTERS, picks);
+  for (i = 0; i < n && done < limit; i++) {
+    if (!PositionTargetMatches(picks[i].zone, step, run))
+      continue;
+    SetTargetPosition(picks[i].zone, step->a1);
+    done++;
+  }
+  return FinishPicks(done, DUEL_ACTION_NO_TARGET);
+}
+
+/* SK_CHANGE_POSITION. Changes what matches (refreshing the field once when something changed), or, with a pick, one
+ * monster the cursor chooses (or the automatic choice). A step with nothing to change returns NO_TARGET and shows nothing. */
+static enum DuelActionResult ChangePositionOp(const struct EffectScriptStep *step, const struct EffectRunCtx *run,
+                                              u8 askPlayer, u8 wantsPick)
+{
+  struct DuelCard *candidates[EFFECT_SKEL_PICK_MAX];
+  struct DuelCard *zone;
+  enum DuelActionResult result;
+  u8 n;
+
+  if (step->a0 > EFFECT_WHO_BOTH)
+    return DUEL_ACTION_INVALID;
+
+  if (!wantsPick) {
+    result = ForEachWho(step, run, ChangePositionFor);
+  } else if (!askPlayer) {
+    zone = AutoPositionZone(step, run);
+    if (zone == NULL)
+      return DUEL_ACTION_NO_TARGET;
+    SetTargetPosition(zone, step->a1);
+    result = DUEL_ACTION_OK;
+  } else {
+    n = CollectPositionCandidates(step, run, candidates);
+    if (n == 0)
+      return DUEL_ACTION_NO_TARGET;
+    zone = EffectSkeleton_PlayerPickZone(candidates, n, run->source);
+    if (zone == NULL)
+      return IsDuelOver() == TRUE ? DUEL_ACTION_DUEL_OVER : DUEL_ACTION_CANCELLED;
+    SetTargetPosition(zone, step->a1);
+    result = DUEL_ACTION_OK;
+  }
+
+  /* The simulation has no screen: the gfx update (a VBlank wait) is skipped there, as the permanent scan skips it. */
+  if (result == DUEL_ACTION_OK) {
+    Duel_RefreshMonsterStatOverlays();
+    if (!gAiSimInBatch)
+      UpdateDuelGfxExceptField();
+  }
+  return result;
+}
+
+/* ---- tokens (SK_TOKEN) ------------------------------------------------------------------- */
+
+/* Summons up to a2 copies of the token (s0) to turn duelist's monster row in a1's position. Stops when the row has no
+ * zone left. Locked, like the token summons of Scapegoat and Lekunga (lockMonster). Gfx is refreshed once. */
+static enum DuelActionResult SummonTokensFor(u8 duelist, const struct EffectScriptStep *step)
+{
+  struct DuelSummonOpts opts = Duel_DefaultSpecialSummonOpts(FALSE);
+  enum DuelActionResult result = DUEL_ACTION_NO_ZONE;
+  u16 tokenId = (u16)step->s0;
+  u8 done = 0;
+  u8 i;
+
+  opts.mode = step->a1 == EFFECT_POS_DEFENSE ? DUEL_SUMMON_SPECIAL_FACE_UP_DEF : DUEL_SUMMON_SPECIAL_FACE_UP_ATK;
+  opts.lockMonster = TRUE;
+  opts.markSpecialSummon = FALSE;
+
+  for (i = 0; i < step->a2; i++) {
+    result = Duel_SpecialSummonMonsterId(duelist, tokenId, opts);
+    if (result == DUEL_ACTION_DUEL_OVER)
+      return result;
+    if (result != DUEL_ACTION_OK)
+      break;
+    done++;
+  }
+
+  if (done == 0)
+    return result;
+  if (!gAiSimInBatch)
+    UpdateDuelGfxExceptField();
+  if (IsDuelOver() == TRUE)
+    return DUEL_ACTION_DUEL_OVER;
+  return DUEL_ACTION_OK;
+}
+
+/* SK_TOKEN gate: the token is not barred by Archlord Kristya, and who's monster row has a zone (a zone the step before
+ * freed counts for the controller's row, monsterZoneFreed). */
+static u8 TokenStepHasTarget(const struct EffectScriptStep *step, const struct EffectRunCtx *run, u8 monsterZoneFreed)
+{
+  u8 duelist;
+
+  if (step->a0 > EFFECT_WHO_OPP)
+    return FALSE;
+  if (ArchlordKristya_BlocksSpecialSummon((u16)step->s0))
+    return FALSE;
+
+  duelist = WhoDuelistAt(step->a0, 0, run->controller);
+  if (monsterZoneFreed && step->a0 == EFFECT_WHO_SELF)
+    return TRUE;
+  return FirstEmptyZoneInRow(gTurnZones[MonsterRowOf(duelist)]) >= 0;
 }
 
 /* ---- dispatch ----------------------------------------------------------------------- */
@@ -1499,6 +1716,8 @@ u8 EffectSkeleton_StepHasTargetAfter(const struct EffectScriptStep *step, const 
     if (zone != EFFECT_ZONE_MONSTERS && zone != EFFECT_ZONE_SPELL_TRAP
         && zone != EFFECT_ZONE_FIELD && zone != EFFECT_ZONE_GRAVEYARD)
       return FALSE;
+    if (plain.s0 == EFFECT_STEP_EXACT)
+      return CountTargetsForWho(&plain, run, zone, SK_FLAG_SKIP_GODS) >= plain.a2;
     return CountTargetsForWho(&plain, run, zone, SK_FLAG_SKIP_GODS) > 0;
   case EFFECT_SCRIPT_SK_SEARCH:
     return CountDeckFor(controller, plain.filter, run, 0) > 0;
@@ -1521,6 +1740,8 @@ u8 EffectSkeleton_StepHasTargetAfter(const struct EffectScriptStep *step, const 
           && CountZonesFor(controller, EFFECT_ZONE_HAND, 0, run, 0) >= plain.a2;
     if (plain.a0 > EFFECT_WHO_BOTH)
       return FALSE;
+    if (plain.s0 == EFFECT_STEP_EXACT)
+      return CountTargetsForWho(&plain, run, EFFECT_ZONE_HAND, 0) >= plain.a2;
     return CountTargetsForWho(&plain, run, EFFECT_ZONE_HAND, 0) > 0;
   case EFFECT_SCRIPT_SK_TRIBUTE:
     return CountTargetsForWho(&plain, run, EFFECT_ZONE_MONSTERS, SK_FLAG_SKIP_GODS) > 0;
@@ -1535,6 +1756,12 @@ u8 EffectSkeleton_StepHasTargetAfter(const struct EffectScriptStep *step, const 
   case EFFECT_SCRIPT_SK_REMOVE_COUNTER:
     /* Needs count counters on the owning card, so the Effect menu refuses it with none. */
     return run->source != NULL && EffectCounters_Get(run->source) >= plain.a2;
+  case EFFECT_SCRIPT_SK_CHANGE_POSITION:
+    if (plain.a0 > EFFECT_WHO_BOTH)
+      return FALSE;
+    return CountPositionTargetsForWho(&plain, run) > 0;
+  case EFFECT_SCRIPT_SK_TOKEN:
+    return TokenStepHasTarget(&plain, run, monsterZoneFreed);
   default:
     return TRUE;
   }
@@ -1688,6 +1915,12 @@ enum DuelActionResult EffectSkeleton_RunStep(const struct EffectScriptStep *step
   case EFFECT_SCRIPT_SK_REQUIRE:
     /* Gate only: EffectSkeleton_StepHasTarget checks it before any step runs. */
     return DUEL_ACTION_OK;
+  case EFFECT_SCRIPT_SK_CHANGE_POSITION:
+    return ChangePositionOp(step, run, askPlayer, wantsPick);
+  case EFFECT_SCRIPT_SK_TOKEN:
+    if (step->a0 > EFFECT_WHO_OPP)
+      return DUEL_ACTION_INVALID;
+    return SummonTokensFor(WhoDuelistAt(step->a0, 0, run->controller), step);
   case EFFECT_SCRIPT_SK_NEGATE:
     EffectEvent_RequestActivationNegate();
     return DUEL_ACTION_OK;

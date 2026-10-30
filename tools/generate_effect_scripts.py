@@ -95,6 +95,8 @@ OP_ENUM = {
     "SK_TRIBUTE": "EFFECT_SCRIPT_SK_TRIBUTE",
     "SK_SEND_SELF_TO_GY": "EFFECT_SCRIPT_SK_SEND_SELF_TO_GY",
     "SK_REQUIRE": "EFFECT_SCRIPT_SK_REQUIRE",
+    "SK_CHANGE_POSITION": "EFFECT_SCRIPT_SK_CHANGE_POSITION",
+    "SK_TOKEN": "EFFECT_SCRIPT_SK_TOKEN",
     "SK_NEGATE": "EFFECT_SCRIPT_SK_NEGATE",
 }
 
@@ -183,7 +185,18 @@ COUNTER_OPS = frozenset({"SK_ADD_COUNTER", "SK_REMOVE_COUNTER"})
 
 # "pick": true ops. a1 gets EFFECT_STEP_PICK (0x80) OR-ed in; the runtime masks it off.
 # SK_DISCARD (who SELF) picks from the hand row; SK_TRIBUTE picks one of the controller's monsters.
-PICK_OPS = frozenset({"SK_DESTROY", "SK_RETURN_TO_HAND", "SK_BANISH", "SK_STAGE", "SK_DISCARD", "SK_TRIBUTE"})
+PICK_OPS = frozenset({"SK_DESTROY", "SK_RETURN_TO_HAND", "SK_BANISH", "SK_STAGE", "SK_DISCARD", "SK_TRIBUTE",
+                      "SK_CHANGE_POSITION"})
+
+# SK_CHANGE_POSITION "position" (a1, EFFECT_POS_* in effect_skeleton.h). Face-up field monsters only; a monster already
+# in the asked position is not a target (ATTACK / DEFENSE). TOGGLE flips each one, so it is refused in PERMANENT entries.
+POSITION_ENUM = {"ATTACK": "EFFECT_POS_ATTACK", "DEFENSE": "EFFECT_POS_DEFENSE", "TOGGLE": "EFFECT_POS_TOGGLE"}
+# SK_TOKEN "position" (a1): the two positions a token can be summoned in. count 1..TOKEN_COUNT_MAX.
+TOKEN_POSITION_ENUM = {"ATTACK": "EFFECT_POS_ATTACK", "DEFENSE": "EFFECT_POS_DEFENSE"}
+TOKEN_COUNT_MAX = 5
+# "exact": true (cost steps, numeric count, who SELF): the step needs at least count matches, else it does nothing
+# (s0 = EFFECT_STEP_EXACT). Only these ops take it.
+EXACT_OPS = frozenset({"SK_BANISH", "SK_DISCARD"})
 
 # SK_CHANGE_LP "amount": "HALF" (who SELF only): the duelist loses half the LP they have, rounded down.
 # Encoded as a1 = EFFECT_LP_HALF with s0 = 0 (see effect_skeleton.h).
@@ -240,13 +253,14 @@ SKELETON_SPECS = {
     "SK_CHANGE_LP": {"keys": {"who", "amount"}, "required": {"who", "amount"}, "filter": False},
     "SK_MILL": {"keys": {"who", "count"}, "required": {"who", "count"}, "filter": False},
     # pick (who SELF only): the human picks the card from the hand row; the AI discards by the rule in effect_skeleton_ops.c.
-    "SK_DISCARD": {"keys": {"who", "count", "pick"}, "required": {"who", "count"}, "filter": False},
+    # exact (who SELF, numeric count): see EXACT_OPS.
+    "SK_DISCARD": {"keys": {"who", "count", "pick", "exact"}, "required": {"who", "count"}, "filter": False},
     "SK_DESTROY": {"keys": {"who", "zone", "count", "filter", "pick"},
                    "required": {"who", "zone", "count"},
                    "zones": {"MONSTERS", "SPELL_TRAP", "FIELD"}, "filter": True},
     "SK_RETURN_TO_HAND": {"keys": {"who", "count", "filter", "pick"}, "required": {"who", "count"},
                           "filter": True},
-    "SK_BANISH": {"keys": {"who", "zone", "count", "filter", "pick"},
+    "SK_BANISH": {"keys": {"who", "zone", "count", "filter", "pick", "exact"},
                   "required": {"who", "zone", "count"},
                   "zones": {"MONSTERS", "SPELL_TRAP", "FIELD", "GRAVEYARD"}, "filter": True},
     "SK_SEARCH": {"keys": {"count", "filter"}, "required": {"count"}, "filter": True},
@@ -283,6 +297,12 @@ SKELETON_SPECS = {
     "SK_SEND_SELF_TO_GY": {"keys": set(), "required": set(), "filter": False},
     # Gate only (no effect at resolve). Keys are the REQUIRE_CONDITIONS names plus "who" (see _require_entries).
     "SK_REQUIRE": {"keys": set(REQUIRE_CONDITIONS) | {"who"}, "required": set(), "filter": False},
+    # Field monsters of who, face-up only (gods skipped). position ATTACK / DEFENSE / TOGGLE; count N or ALL; pick (count 1).
+    "SK_CHANGE_POSITION": {"keys": {"who", "count", "position", "filter", "pick"},
+                           "required": {"who", "count", "position"}, "filter": True},
+    # Summons count tokens (card token) to who's monster row, in position. Not in PERMANENT entries (see _token_args).
+    "SK_TOKEN": {"keys": {"who", "count", "token", "position"}, "required": {"who", "count", "token", "position"},
+                 "filter": False},
 }
 
 # "target": "ATTACKER" (TRAP_ON_ATTACK and TRAP_ON_DIRECT_DAMAGE_TAKEN entries only): the monster that declared the
@@ -817,6 +837,35 @@ def _tribute_args(step: dict, card_id: str, filters: FilterTable) -> tuple[str, 
     return "EFFECT_WHO_SELF", a1, "1", "0", filter_index
 
 
+def _token_args(step: dict, card_id: str, filters: FilterTable, trigger: Optional[str]) -> tuple[str, str, str, str, str]:
+    """SK_TOKEN: a0 = who (SELF / OPP), a1 = EFFECT_POS_*, a2 = count, s0 = the token's card id, no filter.
+
+    A token id above 0x7FFF (the removed-card stubs, 0xE000 + n) is cast to s16; the runtime reads it back as u16."""
+    where = f"scripts ({card_id}) SK_TOKEN"
+    spec = SKELETON_SPECS["SK_TOKEN"]
+    unknown = set(step) - {"op"} - spec["keys"]
+    if unknown:
+        raise SystemExit(f"{where}: unknown keys {sorted(unknown)}")
+    missing = spec["required"] - set(step)
+    if missing:
+        raise SystemExit(f"{where}: missing keys {sorted(missing)}")
+    if trigger == "PERMANENT":
+        raise SystemExit(f"{where}: SK_TOKEN is not allowed in a PERMANENT entry (it would summon on every scan)")
+    if step["who"] not in ("SELF", "OPP"):
+        raise SystemExit(f"{where}: who must be SELF or OPP (one duelist's monster row), got {step['who']!r}")
+    count = step["count"]
+    if type(count) is not int or not 1 <= count <= TOKEN_COUNT_MAX:
+        raise SystemExit(f"{where}: count must be an integer in 1..{TOKEN_COUNT_MAX}, got {count!r}")
+    if step["position"] not in TOKEN_POSITION_ENUM:
+        raise SystemExit(f"{where}: position must be ATTACK or DEFENSE, got {step['position']!r}")
+    token = step["token"]
+    if not isinstance(token, str) or token not in filters.card_ids:
+        raise SystemExit(f"{where}: token {token!r} is not a card id")
+    value = filters.card_ids[token]
+    s0 = str(value) if value <= 0x7FFF else f"(s16){value}"
+    return WHO_ENUM[step["who"]], TOKEN_POSITION_ENUM[step["position"]], str(count), s0, "0"
+
+
 def _skeleton_args(step: dict, card_id: str, filters: FilterTable,
                    trigger: Optional[str] = None) -> tuple[str, str, str, str, str]:
     """(a0, a1, a2, s0, filter index) for an SK_ step; enforces the per-op key table."""
@@ -825,6 +874,8 @@ def _skeleton_args(step: dict, card_id: str, filters: FilterTable,
         return _bind_args(step, card_id, filters)
     if op == "SK_TRIBUTE":
         return _tribute_args(step, card_id, filters)
+    if op == "SK_TOKEN":
+        return _token_args(step, card_id, filters, trigger)
     if "target" in step:
         return _target_args(step, card_id, filters)
     where = f"scripts ({card_id}) {op}"
@@ -839,6 +890,13 @@ def _skeleton_args(step: dict, card_id: str, filters: FilterTable,
         raise SystemExit(f"{where}: missing keys {sorted(missing)}")
 
     a0 = a1 = a2 = s0 = "0"
+    if op == "SK_CHANGE_POSITION":
+        if step["position"] not in POSITION_ENUM:
+            raise SystemExit(f"{where}: position {step['position']!r} is not one of {sorted(POSITION_ENUM)}")
+        if step["position"] == "TOGGLE" and trigger == "PERMANENT":
+            raise SystemExit(f"{where}: position TOGGLE is not allowed in a PERMANENT entry (it flips a monster on "
+                             f"every scan); use ATTACK or DEFENSE")
+        a1 = POSITION_ENUM[step["position"]]
     if "who" in step:
         a0 = _who_value(step["who"], op, trigger, where)
     if "zone" in step:
@@ -881,6 +939,16 @@ def _skeleton_args(step: dict, card_id: str, filters: FilterTable,
         raise SystemExit(f"{where}: amount must be non-zero")
     if op == "SK_STAGE" and step["amount"] == 0:
         raise SystemExit(f"{where}: amount must be non-zero")
+
+    if "exact" in step:
+        if not isinstance(step["exact"], bool):
+            raise SystemExit(f"{where}: exact must be true or false")
+        if step["exact"]:
+            if type(step.get("count")) is not int:
+                raise SystemExit(f"{where}: exact needs a numeric count (not ALL)")
+            if step.get("who") != "SELF":
+                raise SystemExit(f"{where}: exact needs who SELF (a cost paid by the controller)")
+            s0 = "EFFECT_STEP_EXACT"
 
     if "include_face_down" in step:
         flag = step["include_face_down"]
@@ -1766,6 +1834,13 @@ SKELETON_SAMPLE_SCRIPT = {
         {"op": "SK_TRIBUTE", "filter": {"card_kind": "MONSTER", "face_up_only": True}, "pick": True},
         {"op": "SK_TRIBUTE"},
         {"op": "SK_SEND_SELF_TO_GY"},
+        {"op": "SK_CHANGE_POSITION", "who": "BOTH", "count": 1, "position": "TOGGLE", "pick": True,
+         "filter": {"card_kind": "MONSTER", "face_up_only": True}},
+        {"op": "SK_CHANGE_POSITION", "who": "OPP", "count": "ALL", "position": "ATTACK"},
+        {"op": "SK_TOKEN", "who": "SELF", "count": 2, "token": "MOON_TOKEN", "position": "DEFENSE"},
+        {"op": "SK_BANISH", "who": "SELF", "zone": "GRAVEYARD", "count": 2, "exact": True,
+         "filter": {"card_kind": "MONSTER", "attribute": "AQUA"}},
+        {"op": "SK_DISCARD", "who": "SELF", "count": 1, "exact": True},
         {"op": "SK_DESTROY_SELF"},
     ],
 }
@@ -1826,6 +1901,9 @@ SKELETON_TRIGGER_SAMPLES = [
     {"cardId": "ARMED_DRAGON_LV5", "trigger": "IGNITION",
      "steps": [{"op": "SK_TRIBUTE", "filter": {"card_kind": "MONSTER"}, "pick": True},
                {"op": "SK_SEND_SELF_TO_GY"}]},
+    {"cardId": "LEVEL_LIMIT_AREA_B", "kind": "SPELL", "trigger": "PERMANENT",
+     "steps": [{"op": "SK_CHANGE_POSITION", "who": "BOTH", "count": "ALL", "position": "DEFENSE",
+                "filter": {"card_kind": "MONSTER", "level_min": 4}}]},
 ]
 
 # Trap window (TRAP_ON_ATTACK): a continuous attack-window trap that stages the attacker, rendered on its own.
@@ -2085,6 +2163,65 @@ COST_REJECTS = [
      "hand_max must be an integer in 0..255"),
     ({**_SPELL_ACTIVATE, "steps": [{"op": "SK_REQUIRE", "lp_min": 1000, "foo": 1}]}, "unknown keys ['foo']"),
 ]
+
+
+# SK_CHANGE_POSITION, SK_TOKEN and "exact": rejected shapes.
+_TOKEN_STEP = {"op": "SK_TOKEN", "who": "SELF", "count": 1, "token": "MOON_TOKEN", "position": "DEFENSE"}
+POSITION_TOKEN_REJECTS = [
+    ({"cardId": "RYU_KISHIN_CLOWN", "trigger": "ON_SUMMON",
+      "steps": [{"op": "SK_CHANGE_POSITION", "who": "BOTH", "count": 1}]},
+     "missing keys ['position']"),
+    ({"cardId": "RYU_KISHIN_CLOWN", "trigger": "ON_SUMMON",
+      "steps": [{"op": "SK_CHANGE_POSITION", "who": "BOTH", "count": 1, "position": "SIDEWAYS"}]},
+     "position 'SIDEWAYS' is not one of"),
+    ({"cardId": "RYU_KISHIN_CLOWN", "trigger": "ON_SUMMON",
+      "steps": [{"op": "SK_CHANGE_POSITION", "who": "BOTH", "count": 2, "position": "TOGGLE", "pick": True}]},
+     "pick needs count 1"),
+    ({"cardId": "LEVEL_LIMIT_AREA_B", "kind": "SPELL", "trigger": "PERMANENT",
+      "steps": [{"op": "SK_CHANGE_POSITION", "who": "BOTH", "count": "ALL", "position": "TOGGLE"}]},
+     "TOGGLE is not allowed in a PERMANENT entry"),
+    ({"cardId": "RYU_KISHIN_CLOWN", "trigger": "ON_SUMMON",
+      "steps": [{"op": "SK_CHANGE_POSITION", "who": "BOTH", "count": 1, "position": "ATTACK", "zone": "MONSTERS"}]},
+     "unknown keys ['zone']"),
+    ({"cardId": "RYU_KISHIN_CLOWN", "trigger": "ON_SUMMON",
+      "steps": [{"op": "SK_CHANGE_POSITION", "who": "BOTH", "count": 1, "position": "ATTACK", "pick": "yes"}]},
+     "pick must be true or false"),
+    ({"cardId": "OJAMA_TRIO", "trigger": "TRAP_ON_OPP_TURN_START",
+      "steps": [{**_TOKEN_STEP, "who": "BOTH"}]}, "who must be SELF or OPP"),
+    ({"cardId": "OJAMA_TRIO", "trigger": "TRAP_ON_OPP_TURN_START",
+      "steps": [{**_TOKEN_STEP, "count": 6}]}, "count must be an integer in 1..5"),
+    ({"cardId": "OJAMA_TRIO", "trigger": "TRAP_ON_OPP_TURN_START",
+      "steps": [{**_TOKEN_STEP, "count": "ALL"}]}, "count must be an integer in 1..5"),
+    ({"cardId": "OJAMA_TRIO", "trigger": "TRAP_ON_OPP_TURN_START",
+      "steps": [{**_TOKEN_STEP, "position": "TOGGLE"}]}, "position must be ATTACK or DEFENSE"),
+    ({"cardId": "OJAMA_TRIO", "trigger": "TRAP_ON_OPP_TURN_START",
+      "steps": [{**_TOKEN_STEP, "token": "NOT_A_CARD"}]}, "token 'NOT_A_CARD' is not a card id"),
+    ({"cardId": "OJAMA_TRIO", "trigger": "TRAP_ON_OPP_TURN_START",
+      "steps": [{**_TOKEN_STEP, "filter": {"card_kind": "MONSTER"}}]}, "unknown keys ['filter']"),
+    ({"cardId": "LEVEL_LIMIT_AREA_B", "kind": "SPELL", "trigger": "PERMANENT",
+      "steps": [_TOKEN_STEP]}, "SK_TOKEN is not allowed in a PERMANENT entry"),
+    ({**_SPELL_ACTIVATE, "steps": [{"op": "SK_DRAW", "who": "SELF", "count": 1, "exact": True}]},
+     "unknown keys ['exact']"),
+    ({**_SPELL_ACTIVATE, "steps": [{"op": "SK_BANISH", "who": "SELF", "zone": "GRAVEYARD", "count": "ALL",
+                                    "exact": True}]}, "exact needs a numeric count"),
+    ({**_SPELL_ACTIVATE, "steps": [{"op": "SK_BANISH", "who": "OPP", "zone": "GRAVEYARD", "count": 1,
+                                    "exact": True}]}, "exact needs who SELF"),
+    ({**_SPELL_ACTIVATE, "steps": [{"op": "SK_DISCARD", "who": "SELF", "count": 1, "exact": "yes"}]},
+     "exact must be true or false"),
+]
+
+
+def check_position_token_rejections() -> None:
+    """Every rejected SK_CHANGE_POSITION / SK_TOKEN / exact shape must raise with its fragment."""
+    for entry, fragment in POSITION_TOKEN_REJECTS:
+        try:
+            render_scripts_table([dict(entry)], "in-memory position/token rejection")
+        except SystemExit as exc:
+            if fragment not in str(exc):
+                raise SystemExit(f"rejection {entry['steps']}: message {exc} lacks {fragment!r}")
+            continue
+        raise SystemExit(f"rejection {entry['steps']} was accepted; it must be rejected")
+    print(f"position/token rejections ok ({len(POSITION_TOKEN_REJECTS)} cases)")
 
 
 def check_cost_rejections() -> None:
@@ -2358,6 +2495,7 @@ def check_skeleton_sample() -> int:
     check_include_face_down_rejections()
     check_turn_stage_and_gate_rules()
     check_cost_rejections()
+    check_position_token_rejections()
     check_counter_rejections()
     check_bind_rejections()
     check_trap_window_rejections()

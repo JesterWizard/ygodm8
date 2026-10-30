@@ -46,7 +46,6 @@
 #include "harpies_pet_phantasmal_dragon.h"
 #include "light_of_destruction.h"
 #include "light_spiral.h"
-#include "ryu_kishin_clown.h"
 #include "kaiser_colosseum.h"
 #include "six_card_hand.h"
 #include "elemental_hero_tempest.h"
@@ -411,7 +410,6 @@ static void InitMonsterZone(struct DuelCard *zone, struct DuelSummonOpts opts)
   else
     zone->unk4 = 0;
 
-  LevelLimitAreaB_EnforceOnSummon(zone);
 }
 
 static u8 SummonModeIsSpecial(enum DuelSummonMode mode)
@@ -536,8 +534,7 @@ static enum DuelActionResult PlaceMonsterFromId(u8 turnDuelist, u16 monsterId, s
     if (_summonAnim == TRUE)
       FinishSummonAnimation();
   }
-  /* ponytail: on-summon text after field draw (Blazeman/Stratos popup, Ryu-Kishin). */
-  TryActivateRyuKishinClownOnMonsterPlacement(summonZone);
+  /* ponytail: on-summon text after field draw (Blazeman/Stratos popup). */
   TryElementalHeroBlazemanOnMonsterPlacement(summonZone);
   TryTheWickedDreadrootEffectTextOnMonsterPlacement(summonZone);
   TryIofielOnMonsterPlacement(summonZone);
@@ -2327,14 +2324,16 @@ void Duel_NotifyMonsterZoneChanged(struct DuelCard *zone)
   Duel_NotifyFixedMonsterRowChanged(fixedRow);
 }
 
+void Duel_SetMonsterBattlePosition(struct DuelCard *zone, u8 defending)
+{
+  zone->isDefending = defending ? TRUE : FALSE;
+  zone->isFaceUp = TRUE;
+  Duel_NotifyMonsterZoneChanged(zone);
+}
+
 void Duel_CheckRivalryOfWarlordsAfterFieldChange(void)
 {
   RivalryOfWarlords_CheckAfterFieldChange();
-}
-
-void Duel_CheckLevelLimitAreaBAfterFieldChange(void)
-{
-  LevelLimitAreaB_CheckAfterFieldChange();
 }
 
 void Duel_CheckLevelLimitAreaAAfterFieldChange(void)

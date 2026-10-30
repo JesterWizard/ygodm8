@@ -546,3 +546,62 @@ const struct TimedDuelLayout sScreenshotLayout_TheinenTheGreatSphinx APPEND_RODA
   2,
   CARD_NONE,
 };
+
+/* Ryu-Kishin Clown (Level 2, no tribute) is in the player's hand (hand col 0). The opponent has one face-up monster in
+ * Attack Position: Blue-Eyes White Dragon (3000 ATK, col 0), a vanilla monster with no duel-start popup. The player's row is
+ * empty, so the Clown is the only monster the player can pick for its summon trigger, and the opponent's dragon is the target.
+ * Input: wait 300 for the board. A on Ryu-Kishin Clown in hand, then Normal Summon from the menu. The Clown's On-Summon
+ * opens the pick cursor, which lists the face-up monsters on both sides. Move the cursor to the opponent's dragon (opponent
+ * row, col 0) and press A.
+ * Expect the Clown face-up in the player's monster row (col 0) and the opponent's Blue-Eyes White Dragon turned to Defense
+ * Position (its card sideways), still face-up at 3000 ATK. The Clown is not turned. */
+const struct TimedDuelLayout sScreenshotLayout_RyuKishinClown APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(BLUE_EYES_WHITE_DRAGON), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_FACEUP(RYU_KISHIN_CLOWN), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+};
+
+/* Ojama Trio is Set in the player's backrow (col 0). Both monster rows are empty, so the Trio's three tokens have room on the
+ * opponent's side. Input: wait 300 for the board. B opens the menu; choose Turn End. The AI's turn starts: the Trio's
+ * trap text appears at the start of the opponent's turn. Press A through the trap text.
+ * Expect three Ojama tokens (Moon Token stand-ins, Defense Position, locked) on the opponent's monster row, cols 0, 1, 2, and
+ * the Trio gone from the player's backrow (it resolved). */
+const struct TimedDuelLayout sScreenshotLayout_OjamaTrio APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_SET(OJAMA_TRIO), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+};

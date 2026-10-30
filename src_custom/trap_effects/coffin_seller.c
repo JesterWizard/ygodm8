@@ -5,7 +5,6 @@
 #include "coffin_seller.h"
 #include "dynamic_equip.h"
 #include "embodiment_of_apophis.h"
-#include "ojama_trio.h"
 #include "skull_invitation.h"
 #include "imperial_order.h"
 
@@ -22,8 +21,7 @@ static u8 ZoneWasMonster(const struct DuelCard *zone)
     return FALSE;
 
   return GetTypeGroup(zone->id) == TYPE_GROUP_MONSTER
-      || EmbodimentOfApophisZoneIsMonsterForm(zone)
-      || OjamaTrioZoneIsMonsterForm(zone);
+      || EmbodimentOfApophisZoneIsMonsterForm(zone);
 }
 
 static u8 LeaveAlreadyTriggered(const struct DuelCard *zone)

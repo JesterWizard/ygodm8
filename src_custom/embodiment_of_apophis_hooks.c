@@ -8,7 +8,6 @@
 #include "duel_helpers.h"
 #include "embodiment_of_apophis.h"
 #include "sasuke_samurai_2.h"
-#include "ojama_trio.h"
 #include "the_supremacy_sun.h"
 #include "the_wicked_eraser.h"
 #include "duel.h"
@@ -443,9 +442,6 @@ static void SendApophisZoneToGraveyardIfNeeded(struct DuelCard *zone, u8 turn)
   if (zone == NULL || zone->id == CARD_NONE)
     return;
 
-  if (OjamaTrioZoneIsMonsterForm(zone))
-    return;
-
   if (Duel_CardIsMonster(zone->id) || EmbodimentOfApophisZoneOnMonsterRow(zone))
     MarkGraveyardSendFromField();
   GraveyardExpand_PushFixed(turn, zone->id);
@@ -497,13 +493,10 @@ void ClearZoneAndSendMonToGraveyard2__Replacement(struct DuelCard *zone, u8 turn
 {
   u16 cardId = zone->id;
 
-  ApplyOjamaTrioDestructionDamage(zone);
   MarkTheSupremacySunDestroyedFromField(zone);
-  SendOjamaTrioZoneToGraveyardIfNeeded(zone, turn);
   SendApophisZoneToGraveyardIfNeeded(zone, turn);
   if (cardId != CARD_NONE
-      && (Duel_CardIsMonster(cardId) || EmbodimentOfApophisZoneOnMonsterRow(zone)
-          || OjamaTrioZoneIsMonsterForm(zone)))
+      && (Duel_CardIsMonster(cardId) || EmbodimentOfApophisZoneOnMonsterRow(zone)))
     NoteGraveyardMonsterSend(zone);
   TryArmExecutorMakyuraOnGraveyardSendFixed(turn, cardId);
   XyzOverlays_OnMonsterZoneCleared(zone, turn);

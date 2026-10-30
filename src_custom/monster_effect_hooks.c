@@ -30,7 +30,6 @@
 #include "jowls_of_dark_demise.h"
 #include "invader_of_the_throne.h"
 #include "possessed_dark_soul.h"
-#include "ryu_kishin_clown.h"
 #include "levia_dragon_daedalus.h"
 #include "spirit_caller.h"
 #include "amazoness_archer.h"
@@ -203,8 +202,6 @@ unsigned char CanActivateLEGENDARY_KNIGHT_HERMOS(void);
 void ActivateLEGENDARY_KNIGHT_HERMOSEffect(void);
 unsigned char CanActivateLEGENDARY_KNIGHT_TIMAEUS(void);
 void ActivateLEGENDARY_KNIGHT_TIMAEUSEffect(void);
-unsigned char CanActivateLEKUNGA(void);
-void ActivateLEKUNGAEffect(void);
 unsigned char CanActivateLORD_OF_THE_RED(void);
 void ActivateLORD_OF_THE_REDEffect(void);
 unsigned char CanActivateMA_AT(void);
@@ -1291,9 +1288,6 @@ unsigned char CanActivateMonsterEffect(void) {
       case MONSTER_EFFECT_SPIRIT_CALLER:
         canActivate = CanActivateSpiritCaller();
         break;
-      case MONSTER_EFFECT_RYU_KISHIN_CLOWN:
-        canActivate = CanActivateRyuKishinClown();
-        break;
       case MONSTER_EFFECT_LEVIA_DRAGON_DAEDALUS:
         canActivate = CanActivateLeviaDragonDaedalus();
         break;
@@ -1597,11 +1591,6 @@ static void ActivateMonsterEffectBody(struct DuelCard *zone)
 
   if (gCardInfo.monsterEffect == MONSTER_EFFECT_SPIRIT_CALLER) {
     ActivateSpiritCallerEffect();
-    return;
-  }
-
-  if (gCardInfo.monsterEffect == MONSTER_EFFECT_RYU_KISHIN_CLOWN) {
-    ActivateRyuKishinClownEffect();
     return;
   }
 
@@ -1978,10 +1967,6 @@ static void ActivateMonsterEffectBody(struct DuelCard *zone)
     ActivateLEGENDARY_KNIGHT_TIMAEUSEffect();
     return;
   }
-  if (gMonEffect.id == LEKUNGA) {
-    ActivateLEKUNGAEffect();
-    return;
-  }
   if (gMonEffect.id == LORD_OF_THE_RED) {
     ActivateLORD_OF_THE_REDEffect();
     return;
@@ -2301,12 +2286,9 @@ FAILED:
             TryTheWickedDreadrootEffectTextOnMonsterPlacement(zone);
             /* ponytail: Blazeman is NS/SS only — not Flip Summon. */
           }
-          if (gCardInfo.monsterEffect != MONSTER_EFFECT_RYU_KISHIN_CLOWN)
-            ActivateMonsterEffect();
+          ActivateMonsterEffect();
           if (gTurnDuelistBattleState[ACTIVE_DUELIST]->summoningBlocked)
             LockMonsterCardsInRow(4);
-          if (gCardInfo.monsterEffect == MONSTER_EFFECT_RYU_KISHIN_CLOWN)
-            TryActivateRyuKishinClownOnMonsterPlacement(zone);
           if (gDuelCursor.state == DUEL_CURSOR_CANNON_SOLDIER_TARGET
               || gDuelCursor.state == DUEL_CURSOR_MAN_THRO_TRO_TARGET
               || gDuelCursor.state == DUEL_CURSOR_JOWLS_OF_DARK_DEMISE_TARGET
@@ -2319,7 +2301,6 @@ FAILED:
               || gDuelCursor.state == DUEL_CURSOR_ELEMENTAL_HERO_GAIA_TARGET
               || gDuelCursor.state == DUEL_CURSOR_ELEMENTAL_HERO_PLASMA_VICE_TARGET
               || gDuelCursor.state == DUEL_CURSOR_THE_GRAND_JUPITER_ABSORB_TARGET
-              || gDuelCursor.state == DUEL_CURSOR_RYU_KISHIN_CLOWN_TARGET
               || gDuelCursor.state == DUEL_CURSOR_AMAZONESS_ARCHER_TRIBUTE1
               || gDuelCursor.state == DUEL_CURSOR_AMAZONESS_ARCHER_TRIBUTE2
               || gDuelCursor.state == DUEL_CURSOR_ATHENA_COST_TARGET

@@ -15,7 +15,6 @@
 #include "jar_of_greed.h"
 #include "six_card_hand.h"
 #include "royal_decree.h"
-#include "ojama_trio.h"
 #include "call_of_the_haunted.h"
 #include "secret_barrel.h"
 #include "just_deserts.h"
@@ -337,7 +336,6 @@ static bool8 RunDuelTurnLoop(void) {
     Duel_RefreshAttackRestrictions();
     if (!IsRoyalDecreeActiveOnField()) {
     TryActivateJarOfGreedOnOpponentTurnStart();
-    TryActivateOjamaTrioOnOpponentTurnStart();
     TryActivateCallOfTheHauntedOnOpponentTurnStart();
     TryActivateSecretBarrelOnOpponentTurnStart();
     TryActivateJustDesertsOnOpponentTurnStart();

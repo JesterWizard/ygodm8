@@ -1051,6 +1051,63 @@
        {"op": "SK_STAGE", "who": "SELF", "mode": "TURN", "count": "ALL", "amount": 2,
         "filter": {"card_kind": "MONSTER", "level_min": 2, "level_max": 2}}
      ]}
+    ,
+    {
+      "cardId": "RYU_KISHIN_CLOWN",
+      "trigger": "ON_SUMMON",
+      "comment": "Pilot S4b: when this card is Summoned, the player (or the AI) changes the battle position of 1 face-up monster on the field. TOGGLE flips it. The Effect-menu toggle is dropped (the printed text has only the summon trigger).",
+      "steps": [
+        {"op": "SK_CHANGE_POSITION", "who": "BOTH", "count": 1, "position": "TOGGLE", "pick": true,
+         "filter": {"card_kind": "MONSTER", "face_up_only": true}}
+      ]
+    },
+    {
+      "cardId": "BATTLE_MANIA",
+      "trigger": "TRAP_ON_OPP_TURN_START",
+      "comment": "Pilot S4b: at the start of the opponent's turn, their face-up monsters change to Attack Position. Activation is moved to the turn start, as the other turn-start Traps are; the must-attack and no-position-change riders are dropped (not in the new text).",
+      "steps": [
+        {"op": "SK_CHANGE_POSITION", "who": "OPP", "count": "ALL", "position": "ATTACK",
+         "filter": {"card_kind": "MONSTER", "face_up_only": true}}
+      ]
+    },
+    {
+      "cardId": "LEVEL_LIMIT_AREA_B",
+      "kind": "SPELL",
+      "trigger": "PERMANENT",
+      "comment": "Pilot S4b: while this card is face-up, face-up Level 4+ monsters are in Defense Position. Re-applied each scan. Activation and the Level 4+ attack ban stay in C (level_limit_area_b.c).",
+      "steps": [
+        {"op": "SK_CHANGE_POSITION", "who": "BOTH", "count": "ALL", "position": "DEFENSE",
+         "filter": {"card_kind": "MONSTER", "level_min": 4}}
+      ]
+    },
+    {
+      "cardId": "OJAMA_TRIO",
+      "trigger": "TRAP_ON_OPP_TURN_START",
+      "comment": "Pilot S4b: at the start of the opponent's turn, Special Summon 3 Ojama Tokens to their field in Defense Position. No Ojama Token card exists, so the stand-in MOON_TOKEN is used (as Scapegoat and Lekunga do). The 300-damage rider and the Tribute lock are dropped.",
+      "steps": [
+        {"op": "SK_TOKEN", "who": "OPP", "count": 3, "token": "MOON_TOKEN", "position": "DEFENSE"}
+      ]
+    },
+    {
+      "cardId": "STRAY_LAMBS",
+      "kind": "SPELL",
+      "trigger": "ACTIVATE",
+      "comment": "Pilot S4b: Special Summon 2 Lamb Tokens in Defense Position. No Lamb Token card exists, so the stand-in MOON_TOKEN is used. The no-Normal-Summon rider is dropped (not in the new text).",
+      "steps": [
+        {"op": "SK_TOKEN", "who": "SELF", "count": 2, "token": "MOON_TOKEN", "position": "DEFENSE"}
+      ]
+    },
+    {
+      "cardId": "LEKUNGA",
+      "trigger": "IGNITION",
+      "opt": false,
+      "comment": "Pilot S4b: banish 2 WATER monsters from your GY (all or nothing, exact); Special Summon 1 Lekunga Token in Attack Position. The token is the stand-in MOON_TOKEN, as before. No once-per-turn limit (the printed text has none).",
+      "steps": [
+        {"op": "SK_BANISH", "who": "SELF", "zone": "GRAVEYARD", "count": 2, "exact": true,
+         "filter": {"card_kind": "MONSTER", "attribute": "AQUA"}},
+        {"op": "SK_TOKEN", "who": "SELF", "count": 1, "token": "MOON_TOKEN", "position": "ATTACK"}
+      ]
+    }
   ],
   "effects": [
     {"cardId": "CARD_NONE", "kind": "SPELL", "type": "CONTINUOUS", "code": "ON_DAMAGE_CALC",

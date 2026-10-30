@@ -44,3 +44,7 @@
                            sShot_Title_SilentSwordsmanLv5, NULL, NULL, CARD_NONE)
   MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_TheinenTheGreatSphinx, DUELIST_TRISTAN_092,
                            sShot_Title_TheinenTheGreatSphinx, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_RyuKishinClown, DUELIST_TRISTAN_092,
+                           sShot_Title_RyuKishinClown, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_OjamaTrio, DUELIST_TRISTAN_092,
+                           sShot_Title_OjamaTrio, NULL, NULL, CARD_NONE)

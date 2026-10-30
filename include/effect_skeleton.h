@@ -51,6 +51,17 @@ enum EffectZone {
  * the monster the event names (EffectRunCtx.eventZone), not a who. Checked before who is read, as ATTACKER is. */
 #define EFFECT_STEP_EVENT 0x10
 
+/* a1 of SK_CHANGE_POSITION and SK_TOKEN: the battle position. TOGGLE (SK_CHANGE_POSITION only) flips each monster. */
+enum EffectPosition {
+  EFFECT_POS_ATTACK = 0,
+  EFFECT_POS_DEFENSE = 1,
+  EFFECT_POS_TOGGLE = 2
+};
+
+/* s0 of SK_BANISH (zone GRAVEYARD or field) and SK_DISCARD, with "exact": true (a cost, who SELF): the step does nothing
+ * unless at least a2 matching cards exist. Without it the step takes what matches, up to a2. */
+#define EFFECT_STEP_EXACT 1
+
 /* a1 of SK_STAGE: the stage mode. PERM / TEMP change stages on up to count monsters of who (the TEMP ones are wiped by
  * the permanent scan). SELF_PERM / SELF_TEMP change the owning card (who and count are not used). TURN / SELF_TURN are
  * TEMP stages that the permanent scan re-applies until the End Phase (effect_turn_stages.c): TURN is the monsters of

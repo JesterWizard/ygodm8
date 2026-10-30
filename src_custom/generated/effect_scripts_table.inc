@@ -19,7 +19,7 @@ static const char sEffectFilterName9[] __attribute__((section(".text"))) = "Grav
 static const char sEffectFilterName19[] __attribute__((section(".text"))) = "Amazoness";
 static const char sEffectFilterName22[] __attribute__((section(".text"))) = "Amazoness";
 
-static const struct EffectFilter sEffectFilters[31] __attribute__((section(".text"))) = {
+static const struct EffectFilter sEffectFilters[33] __attribute__((section(".text"))) = {
   { EFFECT_FILTER_KIND_ANY, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, NULL }, /* 0 */
   { EFFECT_FILTER_KIND_ANY, EFFECT_FILTER_FACE_UP_ONLY, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, NULL }, /* 1 */
   { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 0xFF, 1500, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, NULL }, /* 2 */
@@ -51,6 +51,8 @@ static const struct EffectFilter sEffectFilters[31] __attribute__((section(".tex
   { EFFECT_FILTER_KIND_ANY, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, SILENT_SWORDSMAN_LV5, 0, NULL }, /* 28 */
   { EFFECT_FILTER_KIND_ANY, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, SILENT_SWORDSMAN_LV7, 0, NULL }, /* 29 */
   { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 2, 2, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, NULL }, /* 30 */
+  { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 4, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, NULL }, /* 31 */
+  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_HAS_ATTRIBUTE, 0, ATTRIBUTE_AQUA, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, NULL }, /* 32 */
 };
 
 static const struct EffectScriptStep sONE_DAY_OF_PEACESteps[] __attribute__((section(".text"))) = {
@@ -843,6 +845,45 @@ static const struct EffectScriptStep sTHOUSAND_ENERGYSteps[] __attribute__((sect
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_SK_STAGE, EFFECT_WHO_SELF, 4, EFFECT_COUNT_ALL, 2, 30 },
   { EFFECT_SCRIPT_SK_DESTROY_SELF, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sRYU_KISHIN_CLOWNSteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_CHANGE_POSITION, EFFECT_WHO_BOTH, (EFFECT_POS_TOGGLE | EFFECT_STEP_PICK), 1, 0, 18 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sBATTLE_MANIASteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_CHANGE_POSITION, EFFECT_WHO_OPP, EFFECT_POS_ATTACK, EFFECT_COUNT_ALL, 0, 18 },
+  { EFFECT_SCRIPT_SK_DESTROY_SELF, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sLEVEL_LIMIT_AREA_BSteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SK_CHANGE_POSITION, EFFECT_WHO_BOTH, EFFECT_POS_DEFENSE, EFFECT_COUNT_ALL, 0, 31 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sOJAMA_TRIOSteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_TOKEN, EFFECT_WHO_OPP, EFFECT_POS_DEFENSE, 3, (s16)57968, 0 },
+  { EFFECT_SCRIPT_SK_DESTROY_SELF, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sSTRAY_LAMBSSteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_TOKEN, EFFECT_WHO_SELF, EFFECT_POS_DEFENSE, 2, (s16)57968, 0 },
+  { EFFECT_SCRIPT_SK_DESTROY_SELF, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sLEKUNGASteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_BANISH, EFFECT_WHO_SELF, EFFECT_ZONE_GRAVEYARD, 2, EFFECT_STEP_EXACT, 32 },
+  { EFFECT_SCRIPT_SK_TOKEN, EFFECT_WHO_SELF, EFFECT_POS_ATTACK, 1, (s16)57968, 0 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
@@ -1950,6 +1991,60 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     EFFECT_KIND_SPELL,
     ARRAY_COUNT(sTHOUSAND_ENERGYSteps),
     sTHOUSAND_ENERGYSteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+  },
+  {
+    RYU_KISHIN_CLOWN,
+    EFFECT_KIND_PERMANENT,
+    ARRAY_COUNT(sRYU_KISHIN_CLOWNSteps),
+    sRYU_KISHIN_CLOWNSteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+  },
+  {
+    BATTLE_MANIA,
+    EFFECT_KIND_TRAP,
+    ARRAY_COUNT(sBATTLE_MANIASteps),
+    sBATTLE_MANIASteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+  },
+  {
+    LEVEL_LIMIT_AREA_B,
+    EFFECT_KIND_PERMANENT,
+    ARRAY_COUNT(sLEVEL_LIMIT_AREA_BSteps),
+    sLEVEL_LIMIT_AREA_BSteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+  },
+  {
+    OJAMA_TRIO,
+    EFFECT_KIND_TRAP,
+    ARRAY_COUNT(sOJAMA_TRIOSteps),
+    sOJAMA_TRIOSteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+  },
+  {
+    STRAY_LAMBS,
+    EFFECT_KIND_SPELL,
+    ARRAY_COUNT(sSTRAY_LAMBSSteps),
+    sSTRAY_LAMBSSteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+  },
+  {
+    LEKUNGA,
+    EFFECT_KIND_ACTIVATED,
+    ARRAY_COUNT(sLEKUNGASteps),
+    sLEKUNGASteps,
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,

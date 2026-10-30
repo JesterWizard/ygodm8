@@ -344,7 +344,7 @@ class B3bTallyTests(unittest.TestCase):
 class B3bLayoutTests(unittest.TestCase):
     def test_royal_magical_library_layout_is_the_twenty_first_entry(self):
         table = _read(MECH_TABLE)
-        self.assertEqual(table.count("MECHANICS_TUTORIAL_ENTRY("), 23)  # S4a appends two entries after it
+        self.assertEqual(table.count("MECHANICS_TUTORIAL_ENTRY("), 25)  # S4a appends two entries after it; S4b two more
         names = re.findall(r"MECHANICS_TUTORIAL_ENTRY\((\w+),", table)
         self.assertEqual(names[20], "sScreenshotLayout_RoyalMagicalLibrary")
         self.assertIn("sShot_Title_RoyalMagicalLibrary, NULL, NULL, CARD_NONE)", table)

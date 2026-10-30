@@ -14250,10 +14250,10 @@
       "password": [2, 3, 1, 7, 1, 7, 0, 4],
       "description": {
         "symbol": "gDescription_OjamaTrio",
-        "pages": "Special Summon 3 Ojama Tokens (Beast-Type/LIGHT/Level 2/ATK 0/DEF 1000) to your opponent's field in Defense Position. They cannot be Tributed for a Tribute Summon, and each time 1 is destroyed, its controller takes 300 damage."
+        "pages": "At the start of your opponent's turn: Special Summon 3 Ojama Tokens to their field in Defense Position."
       },
       "effect_texts": {
-        "popup_1": "Up to 3 Ojama tokens will be summoned to the opponent's field in defense position."
+        "popup_1": "At the start of your opponent's turn: Special Summon 3 Ojama Tokens to their field in Defense Position."
       },
       "big_art": "src_custom/assets/cards/80x80/ojama_trio.huff",
       "big_palette": "src_custom/assets/cards/80x80/ojama_trio.gbapal",
@@ -16763,10 +16763,10 @@
       "password": [0, 3, 1, 3, 6, 4, 2, 6],
       "description": {
         "symbol": "gDescription_LevelLimitAreaB",
-        "pages": "Change all face-up Level 4 or higher monsters to Defense Position."
+        "pages": "While this card is face-up, all face-up Level 4 or higher monsters are changed to Defense Position."
       },
       "effect_texts": {
-        "popup_1": "Change all face-up Level 4 or higher monsters to Defense Position."
+        "popup_1": "While this card is face-up, all face-up Level 4 or higher monsters are changed to Defense Position."
       }
     },
     {
@@ -17447,17 +17447,17 @@
       "attribute": "ATTRIBUTE_SHADOW",
       "type": "TYPE_FIEND",
       "color": "EFFECT_CARD",
-      "monsterEffect": "MONSTER_EFFECT_RYU_KISHIN_CLOWN",
+      "monsterEffect": 0,
       "spellEffect": 2,
       "trapEffect": 0,
       "cost": 53,
       "password": [4, 2, 6, 4, 7, 5, 3, 9],
       "description": {
         "symbol": "gDescription_RyuKishinClown",
-        "pages": "When this card is Summoned (including Flip Summon and Special Summon), select 1 face-up monster on the field and change its battle position."
+        "pages": "When this card is Summoned: Change the battle position of 1 face-up monster on the field."
       },
       "effect_texts": {
-        "popup_1": "When Summoned, select one face-up monster on the field and change its battle position."
+        "popup_1": "When this card is Summoned: Change the battle position of 1 face-up monster on the field."
       }
     },
     {
@@ -23949,10 +23949,10 @@
       "password": [6, 2, 5, 4, 3, 3, 9, 3],
       "description": {
         "symbol": "gDescription_Lekunga",
-        "pages": "You can banish 2 WATER monsters from your Graveyard; Special Summon 1 Lekunga Token (Plant-Type/WATER/Level 2/ATK 700/DEF 700) in Attack Position."
+        "pages": "Banish 2 WATER monsters from your GY: Special Summon 1 Lekunga Token."
       },
       "effect_texts": {
-        "popup_1": "You can banish 2 WATER monsters from your Graveyard; Special Summon 1 Lekunga Token (Plant-Type/WATER/Level 2/ATK 700/DEF 700) in Attack Position."
+        "popup_1": "Banish 2 WATER monsters from your GY: Special Summon 1 Lekunga Token."
       }
     },
     {
@@ -25521,10 +25521,10 @@
       "password": [6, 0, 7, 6, 4, 5, 8, 1],
       "description": {
         "symbol": "gDescription_StrayLambs",
-        "pages": "Special Summon 2 Lamb Tokens (Beast/EARTH/Level 1/ATK 0/DEF 0) in Defense Position. You cannot Summon other monsters the turn you activate this card (but you can Set)."
+        "pages": "Special Summon 2 Lamb Tokens in Defense Position."
       },
       "effect_texts": {
-        "popup_1": "Special Summon 2 Lamb Tokens. Cannot Summon other monsters this turn."
+        "popup_1": "Special Summon 2 Lamb Tokens in Defense Position."
       }
     },
     {
@@ -36056,10 +36056,10 @@
       "password": [3, 1, 2, 4, 5, 7, 8, 0],
       "description": {
         "symbol": "gDescription_BattleMania",
-        "pages": "Activate only during your opponent's Standby Phase. All face-up monsters your opponent controls are changed to Attack Position, and cannot change their battle positions this turn. All monsters your opponent currently controls must attack this turn, if able."
+        "pages": "At the start of your opponent's turn: Their face-up monsters change to Attack Position."
       },
       "effect_texts": {
-        "popup_1": "Activate only during your opponent's Standby Phase. All face-up monsters your opponent controls are changed to Attack Position, and cannot change their battle positions this turn. All monsters your opponent currently controls must attack this turn, if able."
+        "popup_1": "At the start of your opponent's turn: Their face-up monsters change to Attack Position."
       }
     },
     {

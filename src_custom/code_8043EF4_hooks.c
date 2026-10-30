@@ -102,10 +102,8 @@
 #include "zaborg_the_thunder_monarch.h"
 #include "caius_the_shadow_monarch.h"
 #include "mobius_the_frost_monarch.h"
-#include "ryu_kishin_clown.h"
 #include "embodiment_of_apophis.h"
 #include "precious_cards_from_beyond.h"
-#include "ojama_trio.h"
 #include "hayabusa_knight.h"
 #include "mermaid_knight.h"
 #include "twin_swords_of_flashing_light_tryce.h"
@@ -241,7 +239,6 @@ unsigned char GetFirstNonEmptyMonZoneId(struct DuelCard *zone[]);
 void ClearZone(struct DuelCard *zone);
 void CopySelectedCardToZone(struct DuelCard *zone);
 void sub_80449D8(void);
-void TryActivateRyuKishinClownOnMonsterPlacement(struct DuelCard *zone);
 void TryIofielOnMonsterPlacement(struct DuelCard *zone);
 void TryAthenaOnMonsterPlacement(struct DuelCard *zone);
 void TryEnforceBerserkGorillaOnMonsterPlacement(struct DuelCard *zone);
@@ -1683,7 +1680,6 @@ void sub_80449D8__Replacement(void)
     if (placedRow == PLAYER_MONSTER_ROW || placedRow == OPPONENT_MONSTER_ROW) {
       TryEnforceBerserkGorillaOnMonsterPlacement(gFixedZones[placedRow][placedCol]);
       TryRivalryOfWarlordsOnMonsterPlacement(gFixedZones[placedRow][placedCol]);
-      TryLevelLimitAreaBOnMonsterPlacement(gFixedZones[placedRow][placedCol]);
       TryLevelLimitAreaAOnMonsterPlacement(gFixedZones[placedRow][placedCol]);
       TryRingOfDestructionOnMonsterPlacement(gFixedZones[placedRow][placedCol]);
       TryAmazonessBabyTigerOnAmazonessPlacement(gFixedZones[placedRow][placedCol]);
@@ -1726,7 +1722,6 @@ void sub_80449D8__Replacement(void)
         gFixedZones[placedRow][placedCol], placedRow, placedCol);
     FinishTheWickedAvatarTributeSummon(
         gFixedZones[placedRow][placedCol], placedRow, placedCol);
-    TryActivateRyuKishinClownOnMonsterPlacement(gFixedZones[placedRow][placedCol]);
     TryElementalHeroBlazemanOnMonsterPlacement(gFixedZones[placedRow][placedCol]);
     TryTheWickedDreadrootEffectTextOnMonsterPlacement(gFixedZones[placedRow][placedCol]);
     TryIofielOnMonsterPlacement(gFixedZones[placedRow][placedCol]);
@@ -1744,10 +1739,8 @@ void sub_80449D8__Replacement(void)
                            gFixedZones[placedRow][placedCol]->id,
                            gFixedZones[placedRow][placedCol]);
   }
-  if (gDuelCursor.state != DUEL_CURSOR_RYU_KISHIN_CLOWN_TARGET) {
-    gDuelCursor.state = 0;
-    ResetCursorDestToCurrentPos();
-  }
+  gDuelCursor.state = 0;
+  ResetCursorDestToCurrentPos();
 }
 
 LYN_REPLACE_CHECK(sub_8044570);
@@ -2233,9 +2226,6 @@ void HandleAButtonAction__Replacement(void)
     case DUEL_CURSOR_MOBIUS_THE_FROST_MONARCH_TARGET:
       TrySelectMobiusTheFrostMonarchTarget();
       break;
-    case DUEL_CURSOR_RYU_KISHIN_CLOWN_TARGET:
-      TrySelectRyuKishinClownTarget();
-      break;
     case DUEL_CURSOR_BLOCK_ATTACK_TARGET:
       TrySelectBlockAttackTarget();
       break;
@@ -2367,9 +2357,6 @@ void HandleBButtonAction__Replacement(void)
       break;
     case DUEL_CURSOR_MOBIUS_THE_FROST_MONARCH_TARGET:
       CancelMobiusTheFrostMonarchTargeting();
-      break;
-    case DUEL_CURSOR_RYU_KISHIN_CLOWN_TARGET:
-      CancelRyuKishinClownTargeting();
       break;
     case DUEL_CURSOR_BLOCK_ATTACK_TARGET:
       CancelBlockAttackTargeting();

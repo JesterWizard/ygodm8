@@ -2621,7 +2621,7 @@
     .level = 2,
     .type = TYPE_FIEND,
     .color = EFFECT_CARD,
-    .monsterEffect = 127,
+    .monsterEffect = 0,
     .spellEffect = 2,
     .trapEffect = 0,
     .password = {4, 2, 6, 4, 7, 5, 3, 9},

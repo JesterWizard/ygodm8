@@ -102,7 +102,6 @@ static void EffectEvent_OnFieldChangeHandler(const struct EffectEvent *ev)
 {
   (void)ev;
 
-  Duel_CheckLevelLimitAreaBAfterFieldChange();
   Duel_CheckLevelLimitAreaAAfterFieldChange();
   HiddenTemplesOfNecrovalley_CheckAfterFieldChange();
   TryMaintainZeradiasHeraldOfHeaven();

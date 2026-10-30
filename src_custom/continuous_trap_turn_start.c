@@ -41,7 +41,6 @@ void TryActivateGiftOfTheMysticalElfOnOpponentTurnStart(void);
 void TryActivateJarOfGreedOnOpponentTurnStart(void);
 void TryActivateJustDesertsOnOpponentTurnStart(void);
 void TryActivateLevelLimitAreaAOnOpponentTurnStart(void);
-void TryActivateOjamaTrioOnOpponentTurnStart(void);
 void TryActivateRecklessGreedOnOpponentTurnStart(void);
 void TryActivateSecretBarrelOnOpponentTurnStart(void);
 void TryActivateSelfDestructButtonOnOpponentTurnStart(void);
@@ -91,7 +90,6 @@ void ContinuousTraps_TryActivateOnOpponentTurnStart(void)
   TryActivateJarOfGreedOnOpponentTurnStart();
   TryActivateJustDesertsOnOpponentTurnStart();
   TryActivateLevelLimitAreaAOnOpponentTurnStart();
-  TryActivateOjamaTrioOnOpponentTurnStart();
   TryActivateRecklessGreedOnOpponentTurnStart();
   TryActivateSecretBarrelOnOpponentTurnStart();
   TryActivateSelfDestructButtonOnOpponentTurnStart();

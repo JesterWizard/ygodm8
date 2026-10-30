@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `1174` effects
+- `1170` effects
 
 ## Tally
 
@@ -21,7 +21,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Harpies Pet Baby Dragon` | `src_custom/activated_effects/harpies_pet_baby_dragon.c` |
 | `card_passives` | `Chaos Command Magician` | `src_custom/card_passives/chaos_command_magician.c` |
 | `activated_effects` | `Levia Dragon Daedalus` | `src_custom/activated_effects/levia_dragon_daedalus.c` |
-| `activated_effects` | `Ryu-Kishin Clown` | `src_custom/activated_effects/ryu_kishin_clown.c` |
 | `spell_effects` | `Sparks` | `src_custom/spell_effects/sparks.c` |
 | `spell_effects` | `Hinotama` | `src_custom/spell_effects/hinotama.c` |
 | `spell_effects` | `Final Flame` | `src_custom/spell_effects/final_flame.c` |
@@ -128,7 +127,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `trap_effects` | `World Suppression` | `src_custom/trap_effects/world_suppression.c` |
 | `trap_effects` | `Gift Of The Mystical Elf` | `src_custom/trap_effects/gift_of_the_mystical_elf.c` |
 | `trap_effects` | `Reckless Greed` | `src_custom/trap_effects/reckless_greed.c` |
-| `trap_effects` | `Ojama Trio` | `src_custom/trap_effects/ojama_trio.c` |
 | `trap_effects` | `Skull Invitation` | `src_custom/trap_effects/skull_invitation.c` |
 | `trap_effects` | `Self-Destruct Button` | `src_custom/trap_effects/self_destruct_button.c` |
 | `trap_effects` | `Blasting The Ruins` | `src_custom/trap_effects/blasting_the_ruins.c` |
@@ -371,7 +369,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Legendary Knight Critias` | `src_custom/activated_effects/legendary_knight_critias.c` |
 | `activated_effects` | `Legendary Knight Hermos` | `src_custom/activated_effects/legendary_knight_hermos.c` |
 | `activated_effects` | `Legendary Knight Timaeus` | `src_custom/activated_effects/legendary_knight_timaeus.c` |
-| `activated_effects` | `Lekunga` | `src_custom/activated_effects/lekunga.c` |
 | `permanent_effects` | `Light And Darkness Dragon` | `src_custom/permanent_effects/light_and_darkness_dragon.c` |
 | `activated_effects` | `Lord Of The Red` | `src_custom/activated_effects/lord_of_the_red.c` |
 | `activated_effects` | `Ma At` | `src_custom/activated_effects/ma_at.c` |
@@ -871,7 +868,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Armityle The Chaos Phantasm` | `src_custom/activated_effects/armityle_the_chaos_phantasm.c` |
 | `activated_effects` | `Babycerasaurus` | `src_custom/activated_effects/babycerasaurus.c` |
 | `activated_effects` | `Barrier Statue Of The Stormwinds` | `src_custom/activated_effects/barrier_statue_of_the_stormwinds.c` |
-| `trap_effects` | `Battle Mania` | `src_custom/trap_effects/battle_mania.c` |
 | `spell_effects` | `Big Evolution Pill` | `src_custom/spell_effects/big_evolution_pill.c` |
 | `activated_effects` | `Black Winged Dragon` | `src_custom/activated_effects/black_winged_dragon.c` |
 | `activated_effects` | `Beast Machine King Barbaros Ur` | `src_custom/activated_effects/beast_machine_king_barbaros_ur.c` |

@@ -4,7 +4,6 @@
 #include "duel_helpers.h"
 #include "man_thro_tro.h"
 #include "monster_effect_usage.h"
-#include "ojama_trio.h"
 
 void DisplayCardInfoBar(void);
 void sub_8041E70(u8, u8);
@@ -16,10 +15,6 @@ void CheckWinConditionExodia(void);
 static u8 IsManThroTroTributeMonster(const struct DuelCard *zone)
 {
   if (zone == NULL || zone->id == CARD_NONE)
-    return FALSE;
-
-  /* Ojama Trio monster form is the only token-like field unit today */
-  if (OjamaTrioZoneIsMonsterForm(zone))
     return FALSE;
 
   SetCardInfo(zone->id);

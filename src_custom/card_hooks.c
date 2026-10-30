@@ -20,7 +20,6 @@
 #include "custom_field_spell.h"
 #include "embodiment_of_apophis.h"
 #include "elemental_hero_neos_alius.h"
-#include "ojama_trio.h"
 #include "riryoku.h"
 #include "power_bond.h"
 #include "h_heated_heart.h"
@@ -553,9 +552,6 @@ u8 ZoneShowsCombatStats(const struct DuelCard *zone)
   if (EmbodimentOfApophisZoneIsMonsterForm(zone))
     return TRUE;
 
-  if (OjamaTrioZoneIsMonsterForm(zone))
-    return TRUE;
-
   return FALSE;
 }
 
@@ -606,7 +602,6 @@ void ApplyFieldZoneStatsToCardInfo(struct DuelCard *zone)
   SetCardInfo__Replacement(zone->id);
   ElementalHeroNeosAlius_ApplyCardInfoOverrides(zone);
   ApplyEmbodimentOfApophisCardInfoOverridesForStatMod(&statMod);
-  ApplyOjamaTrioCardInfoOverridesForStatMod(&statMod);
 
   if (Duel_TryApplyDynamicZoneStats(zone)) {
     /* Dynamic ATK/DEF writers skip stage; Hourglass / equip stages still apply. */
@@ -779,7 +774,6 @@ void SetFinalStat__Replacement(struct StatMod *ptr) {
   if (cursorZone != NULL && cursorZone->id == ptr->card)
     ElementalHeroNeosAlius_ApplyCardInfoOverrides(cursorZone);
   ApplyEmbodimentOfApophisCardInfoOverridesForStatMod(ptr);
-  ApplyOjamaTrioCardInfoOverridesForStatMod(ptr);
 
   if (ptr->card == COPYCAT && gComputingCopycatStats == FALSE)
     ApplyCopycatStatsToCardInfo(ptr);
@@ -793,8 +787,7 @@ void SetFinalStat__Replacement(struct StatMod *ptr) {
   } else if (GetTypeGroup(ptr->card) == TYPE_GROUP_MONSTER
            || (gSetFinalStatZone != NULL
                && gSetFinalStatZone->id == ptr->card
-               && (EmbodimentOfApophisZoneIsMonsterForm(gSetFinalStatZone)
-                   || OjamaTrioZoneIsMonsterForm(gSetFinalStatZone)))) {
+               && EmbodimentOfApophisZoneIsMonsterForm(gSetFinalStatZone))) {
     s8 stage = ptr->stage;
 
     if (gSetFinalStatZone != NULL && gSetFinalStatZone->id == ptr->card)

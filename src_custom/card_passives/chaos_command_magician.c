@@ -11,7 +11,6 @@
 #include "invader_of_the_throne.h"
 #include "jowls_of_dark_demise.h"
 #include "mobius_the_frost_monarch.h"
-#include "ryu_kishin_clown.h"
 #include "zaborg_the_thunder_monarch.h"
 #include "elemental_hero_gaia.h"
 #include "elemental_hero_plasma_vice.h"
@@ -56,7 +55,6 @@ static u8 IsMonsterEffectTargetingCursorState(u8 state)
     case DUEL_CURSOR_ZABORG_THE_THUNDER_MONARCH_TARGET:
     case DUEL_CURSOR_CAIUS_THE_SHADOW_MONARCH_TARGET:
     case DUEL_CURSOR_MOBIUS_THE_FROST_MONARCH_TARGET:
-    case DUEL_CURSOR_RYU_KISHIN_CLOWN_TARGET:
     case DUEL_CURSOR_HARPIES_PET_BABY_DRAGON_TARGET:
     case DUEL_CURSOR_BLOWBACK_DRAGON_TARGET:
     case DUEL_CURSOR_TERRA_FIRMA_TARGET:
