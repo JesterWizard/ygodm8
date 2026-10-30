@@ -36,11 +36,11 @@ Machine-readable list: [`tools/custom_card_keep_list.json`](../tools/custom_card
 | Metric | Count |
 |--------|------:|
 | Custom trunk total | 1287 |
-| **Keep** (`era` = `PRE_GX`) | 346 |
-| **Trimmed** (`GX_OR_LATER` or `NO_TCG`) | 941 |
-| Unsure entries (default call applied, see below) | 57 |
+| **Keep** (`era` = `PRE_GX`) | 347 |
+| **Trimmed** (`GX_OR_LATER` or `NO_TCG`) | 940 |
+| Unsure entries (default call applied, see below) | 58 |
 
-Build result with the keep list on (default): `NUM_TOTAL_CARDS` = `0x047B` (1147 = IDs `0x0000`–`0x0320` + 346 kept custom cards at `0x0321`–`0x047A`), `NUM_CUSTOM_TRUNK_CARDS` = 346.
+Build result with the keep list on (default): `NUM_TOTAL_CARDS` = `0x047C` (1148 = IDs `0x0000`–`0x0320` + 347 kept custom cards at `0x0321`–`0x047B`), `NUM_CUSTOM_TRUNK_CARDS` = 347.
 
 ### Policy
 
@@ -61,7 +61,7 @@ To build the full manifest instead (about 2,088 cards): `make CUSTOM_CARD_KEEP_L
 
 ### Unsure entries
 
-These 57 cards were classified from memory of TCG release history and carry `"unsure": true`. The `era` value in the file is the default call, and it is what the keep list uses today. Change the `era` value in `era_classification.json` to overrule it.
+These 58 cards were classified from memory of TCG release history and carry `"unsure": true`. The `era` value in the file is the default call, and it is what the keep list uses today. Change the `era` value in `era_classification.json` to overrule it.
 
 | Index | Const | Name | Default call |
 |------:|-------|------|--------------|
@@ -105,6 +105,7 @@ These 57 cards were classified from memory of TCG release history and carry `"un
 | 1357 | `THE_CREATOR_INCARNATE` | The Creator Incarnate | keep (`PRE_GX`) |
 | 1364 | `THESTALOS_THE_FIRESTORM_MONARCH` | Thestalos the Firestorm Monarch | keep (`PRE_GX`) |
 | 1372 | `TRAP_DUSTSHOOT` | Trap Dustshoot | keep (`PRE_GX`) |
+| 1389 | `WHITE_DRAGON_RITUAL` | White Dragon Ritual | keep (`PRE_GX`), paired with Paladin Of White Dragon (its Ritual Spell) |
 | 1392 | `YELLOW_GADGET` | Yellow Gadget | keep (`PRE_GX`) |
 | 1587 | `TRIANGLE_ECSTASY_SPARK` | Triangle Ecstasy Spark | keep (`PRE_GX`) |
 | 1811 | `BIG_EVOLUTION_PILL` | Big Evolution Pill | trim (`GX_OR_LATER`) |
@@ -275,31 +276,31 @@ Type comes from the manifest `color` field: `SPELL_CARD` is Spell, `TRAP_CARD` i
 - `0x044F` `TORNADO_BIRD` — Tornado Bird
 - `0x0451` `ULTIMATE_OBEDIENT_FIEND` — Ultimate Obedient Fiend
 - `0x0452` `WATAPON` — Watapon
-- `0x0454` `YELLOW_GADGET` — Yellow Gadget
-- `0x0457` `BARRIER_STATUE_OF_THE_STORMWINDS` — Barrier Statue of the Stormwinds
-- `0x045A` `FLAME_RULER` — Flame Ruler
-- `0x045C` `MIRAGE_DRAGON` — Mirage Dragon
-- `0x045D` `SILENT_MAGICIAN_LV4` — Silent Magician LV4
-- `0x045E` `SILENT_MAGICIAN_LV8` — Silent Magician LV8
-- `0x045F` `WARRIOR_OF_ATLANTIS` — Warrior of Atlantis
-- `0x0461` `A_CAT_OF_ILL_OMEN` — A Cat of Ill Omen
-- `0x0464` `AN_OWL_OF_LUCK` — An Owl of Luck
-- `0x0465` `CHARM_OF_SHABTI` — Charm of Shabti
-- `0x0466` `BAZOO_THE_SOUL_EATER` — Bazoo the Soul-Eater
-- `0x0469` `GRAVEKEEPERS_CANNONHOLDER` — Gravekeeper's Cannonholder
-- `0x046A` `GRAVEKEEPERS_CHIEF` — Gravekeeper's Chief
-- `0x046B` `GRAVEKEEPERS_CURSE` — Gravekeeper's Curse
-- `0x046C` `GRAVEKEEPERS_GUARD` — Gravekeeper's Guard
-- `0x046D` `GRAVEKEEPERS_SPEAR_SOLDIER` — Gravekeeper's Spear Soldier
-- `0x046E` `GRAVEKEEPERS_SPY` — Gravekeeper's Spy
-- `0x046F` `GRAVEKEEPERS_VASSAL` — Gravekeeper's Vassal
-- `0x0471` `GRAVEKEEPERS_WATCHER` — Gravekeeper's Watcher
-- `0x0476` `SILENT_SWORDSMAN_LV3` — Silent Swordsman LV3
-- `0x0477` `SILENT_SWORDSMAN_LV5` — Silent Swordsman LV5
-- `0x0478` `SILENT_SWORDSMAN_LV7` — Silent Swordsman LV7
-- `0x047A` `WHITE_HORNED_DRAGON` — White-Horned Dragon
+- `0x0455` `YELLOW_GADGET` — Yellow Gadget
+- `0x0458` `BARRIER_STATUE_OF_THE_STORMWINDS` — Barrier Statue of the Stormwinds
+- `0x045B` `FLAME_RULER` — Flame Ruler
+- `0x045D` `MIRAGE_DRAGON` — Mirage Dragon
+- `0x045E` `SILENT_MAGICIAN_LV4` — Silent Magician LV4
+- `0x045F` `SILENT_MAGICIAN_LV8` — Silent Magician LV8
+- `0x0460` `WARRIOR_OF_ATLANTIS` — Warrior of Atlantis
+- `0x0462` `A_CAT_OF_ILL_OMEN` — A Cat of Ill Omen
+- `0x0465` `AN_OWL_OF_LUCK` — An Owl of Luck
+- `0x0466` `CHARM_OF_SHABTI` — Charm of Shabti
+- `0x0467` `BAZOO_THE_SOUL_EATER` — Bazoo the Soul-Eater
+- `0x046A` `GRAVEKEEPERS_CANNONHOLDER` — Gravekeeper's Cannonholder
+- `0x046B` `GRAVEKEEPERS_CHIEF` — Gravekeeper's Chief
+- `0x046C` `GRAVEKEEPERS_CURSE` — Gravekeeper's Curse
+- `0x046D` `GRAVEKEEPERS_GUARD` — Gravekeeper's Guard
+- `0x046E` `GRAVEKEEPERS_SPEAR_SOLDIER` — Gravekeeper's Spear Soldier
+- `0x046F` `GRAVEKEEPERS_SPY` — Gravekeeper's Spy
+- `0x0470` `GRAVEKEEPERS_VASSAL` — Gravekeeper's Vassal
+- `0x0472` `GRAVEKEEPERS_WATCHER` — Gravekeeper's Watcher
+- `0x0477` `SILENT_SWORDSMAN_LV3` — Silent Swordsman LV3
+- `0x0478` `SILENT_SWORDSMAN_LV5` — Silent Swordsman LV5
+- `0x0479` `SILENT_SWORDSMAN_LV7` — Silent Swordsman LV7
+- `0x047B` `WHITE_HORNED_DRAGON` — White-Horned Dragon
 
-### Spell (112)
+### Spell (113)
 
 - `0x0326` `CARD_OF_SANCTITY` — Card Of Sanctity
 - `0x0327` `SHIELD_AND_SWORD` — Shield And Sword
@@ -402,17 +403,18 @@ Type comes from the manifest `color` field: `SPELL_CARD` is Spell, `TRAP_CARD` i
 - `0x0446` `STRAY_LAMBS` — Stray Lambs
 - `0x044A` `THE_SHALLOW_GRAVE` — The Shallow Grave
 - `0x044E` `TOON_WORLD` — Toon World
-- `0x0453` `WILD_NATURES_RELEASE` — Wild Nature's Release
-- `0x0455` `DARK_MAGIC_ATTACK` — Dark Magic Attack
-- `0x0456` `TRIANGLE_ECSTASY_SPARK` — Triangle Ecstasy Spark
-- `0x0460` `WEAPON_CHANGE` — Weapon Change
-- `0x0462` `AMAZONESS_FIGHTING_SPIRIT` — Amazoness Fighting Spirit
-- `0x0463` `AMAZONESS_SPELLCASTER` — Amazoness Spellcaster
-- `0x0470` `INFERNO_FIRE_BLAST` — Inferno Fire Blast
-- `0x0472` `REASONING` — Reasoning
-- `0x0474` `ROYAL_TRIBUTE` — Royal Tribute
-- `0x0475` `SALVAGE` — Salvage
-- `0x0479` `TWISTER` — Twister
+- `0x0453` `WHITE_DRAGON_RITUAL` — White Dragon Ritual
+- `0x0454` `WILD_NATURES_RELEASE` — Wild Nature's Release
+- `0x0456` `DARK_MAGIC_ATTACK` — Dark Magic Attack
+- `0x0457` `TRIANGLE_ECSTASY_SPARK` — Triangle Ecstasy Spark
+- `0x0461` `WEAPON_CHANGE` — Weapon Change
+- `0x0463` `AMAZONESS_FIGHTING_SPIRIT` — Amazoness Fighting Spirit
+- `0x0464` `AMAZONESS_SPELLCASTER` — Amazoness Spellcaster
+- `0x0471` `INFERNO_FIRE_BLAST` — Inferno Fire Blast
+- `0x0473` `REASONING` — Reasoning
+- `0x0475` `ROYAL_TRIBUTE` — Royal Tribute
+- `0x0476` `SALVAGE` — Salvage
+- `0x047A` `TWISTER` — Twister
 
 ### Trap (67)
 
@@ -477,12 +479,12 @@ Type comes from the manifest `color` field: `SPELL_CARD` is Spell, `TRAP_CARD` i
 - `0x0447` `STRONGHOLD_THE_MOVING_FORTRESS` — Stronghold the Moving Fortress
 - `0x044D` `TORNADO_WALL` — Tornado Wall
 - `0x0450` `TRAP_DUSTSHOOT` — Trap Dustshoot
-- `0x0458` `BATTLE_MANIA` — Battle Mania
-- `0x0459` `EXCHANGE_OF_THE_SPIRIT` — Exchange of the Spirit
-- `0x045B` `MAGICIANS_CIRCLE` — Magician's Circle
-- `0x0467` `DRAMATIC_RESCUE` — Dramatic Rescue
-- `0x0468` `FORGOTTEN_TEMPLE_OF_THE_DEEP` — Forgotten Temple of the Deep
-- `0x0473` `RITE_OF_SPIRIT` — Rite of Spirit
+- `0x0459` `BATTLE_MANIA` — Battle Mania
+- `0x045A` `EXCHANGE_OF_THE_SPIRIT` — Exchange of the Spirit
+- `0x045C` `MAGICIANS_CIRCLE` — Magician's Circle
+- `0x0468` `DRAMATIC_RESCUE` — Dramatic Rescue
+- `0x0469` `FORGOTTEN_TEMPLE_OF_THE_DEEP` — Forgotten Temple of the Deep
+- `0x0474` `RITE_OF_SPIRIT` — Rite of Spirit
 
 ---
 
@@ -505,7 +507,7 @@ Type comes from the manifest `color` field: `SPELL_CARD` is Spell, `TRAP_CARD` i
 ## TODO
 
 - [ ] Add a generator that builds `tools/custom_card_keep_list.json` from `era_classification.json`, so the regenerate step is one command.
-- [ ] Review the 57 unsure entries against a card database before the next release of the list.
+- [ ] Review the 58 unsure entries against a card database before the next release of the list.
 - [ ] Wire the kept pre-GX cards that have no effect code. A rough check by file name finds 32 kept cards with neither a dedicated `src_custom` effect file nor an `effect_scripts_manifest.json` entry. Shared hooks may cover some of them, so the count is approximate.
 - [ ] Decide whether trimmed cards' effect files should drop out of the build. `write_custom_card_keep_excludes_mk` exists but nothing calls it.
 

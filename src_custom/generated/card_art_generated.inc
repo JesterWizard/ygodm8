@@ -452,6 +452,7 @@ static const unsigned char sSolemnJudgmentMiniArt[] __attribute__((section(".app
 
 
 
+
 static const unsigned char sDarkMagicAttackBigArt[] __attribute__((section(".append_assets"))) = INCBIN_U8("build/cards/80x80/dark_magic_attack.huff");
 static const unsigned short sDarkMagicAttackBigPalette[] __attribute__((section(".append_assets"))) = INCBIN_U16("build/cards/80x80/dark_magic_attack.gbapal");
 static const unsigned char sDarkMagicAttackMiniArt[] __attribute__((section(".append_assets"))) = INCBIN_U8("build/cards/24x24/dark_magic_attack.lz");
@@ -808,8 +809,8 @@ const unsigned char *gCardArts_Hook[] APPEND_RODATA = {
   [0x0452] = 0,
   [0x0453] = 0,
   [0x0454] = 0,
-  [0x0455] = sDarkMagicAttackBigArt,
-  [0x0456] = 0,
+  [0x0455] = 0,
+  [0x0456] = sDarkMagicAttackBigArt,
   [0x0457] = 0,
   [0x0458] = 0,
   [0x0459] = 0,
@@ -829,8 +830,8 @@ const unsigned char *gCardArts_Hook[] APPEND_RODATA = {
   [0x0467] = 0,
   [0x0468] = 0,
   [0x0469] = 0,
-  [0x046A] = sGravekeepersChiefBigArt,
-  [0x046B] = 0,
+  [0x046A] = 0,
+  [0x046B] = sGravekeepersChiefBigArt,
   [0x046C] = 0,
   [0x046D] = 0,
   [0x046E] = 0,
@@ -846,6 +847,7 @@ const unsigned char *gCardArts_Hook[] APPEND_RODATA = {
   [0x0478] = 0,
   [0x0479] = 0,
   [0x047A] = 0,
+  [0x047B] = 0,
 };
 
 const unsigned short *gCardArtPalettes_Hook[] APPEND_RODATA = {
@@ -1160,8 +1162,8 @@ const unsigned short *gCardArtPalettes_Hook[] APPEND_RODATA = {
   [0x0452] = 0,
   [0x0453] = 0,
   [0x0454] = 0,
-  [0x0455] = sDarkMagicAttackBigPalette,
-  [0x0456] = 0,
+  [0x0455] = 0,
+  [0x0456] = sDarkMagicAttackBigPalette,
   [0x0457] = 0,
   [0x0458] = 0,
   [0x0459] = 0,
@@ -1181,8 +1183,8 @@ const unsigned short *gCardArtPalettes_Hook[] APPEND_RODATA = {
   [0x0467] = 0,
   [0x0468] = 0,
   [0x0469] = 0,
-  [0x046A] = sGravekeepersChiefBigPalette,
-  [0x046B] = 0,
+  [0x046A] = 0,
+  [0x046B] = sGravekeepersChiefBigPalette,
   [0x046C] = 0,
   [0x046D] = 0,
   [0x046E] = 0,
@@ -1198,6 +1200,7 @@ const unsigned short *gCardArtPalettes_Hook[] APPEND_RODATA = {
   [0x0478] = 0,
   [0x0479] = 0,
   [0x047A] = 0,
+  [0x047B] = 0,
 };
 
 const u8 gCardArtUsesExtendedPalette_Hook[] APPEND_RODATA = {
@@ -1550,6 +1553,7 @@ const u8 gCardArtUsesExtendedPalette_Hook[] APPEND_RODATA = {
   [0x0478] = 0,
   [0x0479] = 0,
   [0x047A] = 0,
+  [0x047B] = 0,
 };
 
 const unsigned char *gMiniCardArts_Hook[] APPEND_RODATA = {
@@ -1864,8 +1868,8 @@ const unsigned char *gMiniCardArts_Hook[] APPEND_RODATA = {
   [0x0452] = 0,
   [0x0453] = 0,
   [0x0454] = 0,
-  [0x0455] = sDarkMagicAttackMiniArt,
-  [0x0456] = 0,
+  [0x0455] = 0,
+  [0x0456] = sDarkMagicAttackMiniArt,
   [0x0457] = 0,
   [0x0458] = 0,
   [0x0459] = 0,
@@ -1885,8 +1889,8 @@ const unsigned char *gMiniCardArts_Hook[] APPEND_RODATA = {
   [0x0467] = 0,
   [0x0468] = 0,
   [0x0469] = 0,
-  [0x046A] = sGravekeepersChiefMiniArt,
-  [0x046B] = 0,
+  [0x046A] = 0,
+  [0x046B] = sGravekeepersChiefMiniArt,
   [0x046C] = 0,
   [0x046D] = 0,
   [0x046E] = 0,
@@ -1902,4 +1906,5 @@ const unsigned char *gMiniCardArts_Hook[] APPEND_RODATA = {
   [0x0478] = 0,
   [0x0479] = 0,
   [0x047A] = 0,
+  [0x047B] = 0,
 };

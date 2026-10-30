@@ -1,6 +1,6 @@
 #include "global.h"
 
-#define NUM_CUSTOM_NAME_SORT_CARDS 346
+#define NUM_CUSTOM_NAME_SORT_CARDS 347
 
 static const u8 sAmazonChainMasterSortName[] APPEND_RODATA = "Amazoness Chain Master";
 static const u8 sAmazonFighterSortName[] APPEND_RODATA = "Amazoness Fighter";
@@ -311,6 +311,7 @@ static const u8 sTornadoBirdSortName[] APPEND_RODATA = "Tornado Bird";
 static const u8 sTrapDustshootSortName[] APPEND_RODATA = "Trap Dustshoot";
 static const u8 sUltimateObedientFiendSortName[] APPEND_RODATA = "Ultimate Obedient Fiend";
 static const u8 sWataponSortName[] APPEND_RODATA = "Watapon";
+static const u8 sWhiteDragonRitualSortName[] APPEND_RODATA = "White Dragon Ritual";
 static const u8 sWildNaturesReleaseSortName[] APPEND_RODATA = "Wild Nature's Release";
 static const u8 sYellowGadgetSortName[] APPEND_RODATA = "Yellow Gadget";
 static const u8 sDarkMagicAttackSortName[] APPEND_RODATA = "Dark Magic Attack";
@@ -353,16 +354,16 @@ static const u8 sTwisterSortName[] APPEND_RODATA = "Twister";
 static const u8 sWhiteHornedDragonSortName[] APPEND_RODATA = "White-Horned Dragon";
 
 static const u16 sCustomCardsByName[NUM_CUSTOM_NAME_SORT_CARDS] APPEND_RODATA = {
-  0x0461, // A Cat of Ill Omen
+  0x0462, // A Cat of Ill Omen
   0x03F4, // A Legendary Ocean
   0x039C, // Absorbing Kid from the Sky
   0x037E, // Airknight Parshath
   0x03E7, // Amazoness Archer
-  0x0462, // Amazoness Fighting Spirit
-  0x0463, // Amazoness Spellcaster
+  0x0463, // Amazoness Fighting Spirit
+  0x0464, // Amazoness Spellcaster
   0x03BC, // Amazoness Tiger
   0x037F, // Amphibious Bugroth MK-3
-  0x0464, // An Owl of Luck
+  0x0465, // An Owl of Luck
   0x033B, // Ancient Rules
   0x03FC, // Andro Sphinx
   0x03FD, // Appropriate
@@ -373,10 +374,10 @@ static const u16 sCustomCardsByName[NUM_CUSTOM_NAME_SORT_CARDS] APPEND_RODATA = 
   0x0402, // Attack and Receive
   0x03FE, // Attack Guidance Armor
   0x03F3, // Autonomous Action Unit
-  0x0457, // Barrier Statue of the Stormwinds
+  0x0458, // Barrier Statue of the Stormwinds
   0x039F, // Battle Footballer
-  0x0458, // Battle Mania
-  0x0466, // Bazoo the Soul-Eater
+  0x0459, // Battle Mania
+  0x0467, // Bazoo the Soul-Eater
   0x03A8, // Berserk Gorilla
   0x03E4, // Big Bang Shot
   0x0403, // Birdface
@@ -405,7 +406,7 @@ static const u16 sCustomCardsByName[NUM_CUSTOM_NAME_SORT_CARDS] APPEND_RODATA = 
   0x03EE, // Chaos Command Magician
   0x03F6, // Chaos Emperor Dragon - Envoy of the End
   0x03A9, // Chaos Greed
-  0x0465, // Charm of Shabti
+  0x0466, // Charm of Shabti
   0x0383, // Coffin Seller
   0x0407, // Cold Wave
   0x03BF, // Confiscation
@@ -421,7 +422,7 @@ static const u16 sCustomCardsByName[NUM_CUSTOM_NAME_SORT_CARDS] APPEND_RODATA = 
   0x040A, // Dark Blade the Dragon Knight
   0x0386, // Dark Driceratops
   0x03DA, // Dark Dust Spirit
-  0x0455, // Dark Magic Attack
+  0x0456, // Dark Magic Attack
   0x0343, // Dark Magic Curtain
   0x03F5, // Dark Magician of Chaos
   0x0385, // Dark Room Of Nightmare
@@ -445,7 +446,7 @@ static const u16 sCustomCardsByName[NUM_CUSTOM_NAME_SORT_CARDS] APPEND_RODATA = 
   0x0336, // Double Summon
   0x0411, // Dragon's Rage
   0x0353, // Draining Shield
-  0x0467, // Dramatic Rescue
+  0x0468, // Dramatic Rescue
   0x03C2, // Drillago
   0x03A2, // Drop Off
   0x03E0, // Dust Tornado
@@ -453,16 +454,16 @@ static const u16 sCustomCardsByName[NUM_CUSTOM_NAME_SORT_CARDS] APPEND_RODATA = 
   0x03E1, // Ectoplasmer
   0x0413, // Emergency Provisions
   0x032A, // Exchange
-  0x0459, // Exchange of the Spirit
+  0x045A, // Exchange of the Spirit
   0x0339, // Fairy Box
   0x033E, // Familiar Knight
   0x0414, // Fatal Abacus
   0x03AD, // Fenrir
   0x039B, // Final Countdown
   0x03D2, // Fire Princess
-  0x045A, // Flame Ruler
+  0x045B, // Flame Ruler
   0x0415, // Forced Requisition
-  0x0468, // Forgotten Temple of the Deep
+  0x0469, // Forgotten Temple of the Deep
   0x0416, // Fusion Gate
   0x03F8, // Fusion Sage
   0x03DB, // Ghost Knight of Jackal
@@ -474,15 +475,15 @@ static const u16 sCustomCardsByName[NUM_CUSTOM_NAME_SORT_CARDS] APPEND_RODATA = 
   0x03A7, // Graceful Dice
   0x03A4, // Granadora
   0x0417, // Granmarg the Rock Monarch
-  0x0469, // Gravekeeper's Cannonholder
-  0x046A, // Gravekeeper's Chief
-  0x046B, // Gravekeeper's Curse
-  0x046C, // Gravekeeper's Guard
+  0x046A, // Gravekeeper's Cannonholder
+  0x046B, // Gravekeeper's Chief
+  0x046C, // Gravekeeper's Curse
+  0x046D, // Gravekeeper's Guard
   0x03C5, // Gravekeeper's Servant
-  0x046D, // Gravekeeper's Spear Soldier
-  0x046E, // Gravekeeper's Spy
-  0x046F, // Gravekeeper's Vassal
-  0x0471, // Gravekeeper's Watcher
+  0x046E, // Gravekeeper's Spear Soldier
+  0x046F, // Gravekeeper's Spy
+  0x0470, // Gravekeeper's Vassal
+  0x0472, // Gravekeeper's Watcher
   0x037B, // Gravity Bind
   0x0388, // Great Maju Garzett
   0x0418, // Green Gadget
@@ -500,7 +501,7 @@ static const u16 sCustomCardsByName[NUM_CUSTOM_NAME_SORT_CARDS] APPEND_RODATA = 
   0x041B, // Horus the Black Flame Dragon LV8
   0x03A5, // Hyper Hammerhead
   0x0392, // Imperial Order
-  0x0470, // Inferno Fire Blast
+  0x0471, // Inferno Fire Blast
   0x041A, // Insect Imitation
   0x03D3, // Invader of the Throne
   0x0349, // Jar of Greed
@@ -532,7 +533,7 @@ static const u16 sCustomCardsByName[NUM_CUSTOM_NAME_SORT_CARDS] APPEND_RODATA = 
   0x03AE, // Magical Merchant
   0x0425, // Magical Scientist
   0x0426, // Magical Stone Excavation
-  0x045B, // Magician's Circle
+  0x045C, // Magician's Circle
   0x0323, // Magician's Valkyria
   0x03DF, // Maju Garzett
   0x03B9, // Man-Thro-Thro
@@ -549,7 +550,7 @@ static const u16 sCustomCardsByName[NUM_CUSTOM_NAME_SORT_CARDS] APPEND_RODATA = 
   0x0374, // Mermaid Knight
   0x042C, // Metamorphosis
   0x0354, // Meteor of Destruction
-  0x045C, // Mirage Dragon
+  0x045D, // Mirage Dragon
   0x042D, // Mirage of Nightmare
   0x03ED, // Mirror Force
   0x03DE, // Mirror Wall
@@ -588,13 +589,13 @@ static const u16 sCustomCardsByName[NUM_CUSTOM_NAME_SORT_CARDS] APPEND_RODATA = 
   0x0335, // Rare Metal Dragon
   0x03AF, // Raregold Armor
   0x0395, // Reaper on the Nightmare
-  0x0472, // Reasoning
+  0x0473, // Reasoning
   0x037D, // Reckless Greed
   0x043A, // Red Gadget
   0x035B, // Reload
   0x03B5, // Ring of Destruction
   0x033F, // Riryoku
-  0x0473, // Rite of Spirit
+  0x0474, // Rite of Spirit
   0x03B4, // Rivalry of Warlords
   0x035E, // Robbin' Goblin
   0x035F, // Robbin' Zombie
@@ -602,10 +603,10 @@ static const u16 sCustomCardsByName[NUM_CUSTOM_NAME_SORT_CARDS] APPEND_RODATA = 
   0x0394, // Royal Decree
   0x03CB, // Royal Knight
   0x043C, // Royal Magical Library
-  0x0474, // Royal Tribute
+  0x0475, // Royal Tribute
   0x03D9, // Ryu-Kishin Clown
   0x0341, // Sage's Stone
-  0x0475, // Salvage
+  0x0476, // Salvage
   0x0372, // Sasuke Samurai
   0x03B6, // Sasuke Samurai #2
   0x03B7, // Sasuke Samurai #3
@@ -617,11 +618,11 @@ static const u16 sCustomCardsByName[NUM_CUSTOM_NAME_SORT_CARDS] APPEND_RODATA = 
   0x03B3, // Seven Tools of the Bandit
   0x043E, // Share the Pain
   0x0327, // Shield And Sword
-  0x045D, // Silent Magician LV4
-  0x045E, // Silent Magician LV8
-  0x0476, // Silent Swordsman LV3
-  0x0477, // Silent Swordsman LV5
-  0x0478, // Silent Swordsman LV7
+  0x045E, // Silent Magician LV4
+  0x045F, // Silent Magician LV8
+  0x0477, // Silent Swordsman LV3
+  0x0478, // Silent Swordsman LV5
+  0x0479, // Silent Swordsman LV7
   0x043F, // Sixth Sense
   0x0347, // Skill Drain
   0x0440, // Skilled Dark Magician
@@ -673,11 +674,11 @@ static const u16 sCustomCardsByName[NUM_CUSTOM_NAME_SORT_CARDS] APPEND_RODATA = 
   0x044D, // Tornado Wall
   0x03B2, // Torpedo Fish
   0x0450, // Trap Dustshoot
-  0x0456, // Triangle Ecstasy Spark
+  0x0457, // Triangle Ecstasy Spark
   0x0389, // Triangle Power
   0x03FB, // Tribute Doll
   0x038A, // Twin Swords of Flashing Light - Tryce
-  0x0479, // Twister
+  0x047A, // Twister
   0x039A, // Tyrant Dragon
   0x0451, // Ultimate Obedient Fiend
   0x032E, // Ultimate Offering
@@ -686,18 +687,19 @@ static const u16 sCustomCardsByName[NUM_CUSTOM_NAME_SORT_CARDS] APPEND_RODATA = 
   0x036F, // Vampire Baby
   0x03D6, // Vengeful Bog Spirit
   0x03D7, // Wall of Revealing Light
-  0x045F, // Warrior of Atlantis
+  0x0460, // Warrior of Atlantis
   0x0367, // Warrior of Zera
   0x0452, // Watapon
   0x0330, // Wave Motion Cannon
-  0x0460, // Weapon Change
+  0x0461, // Weapon Change
   0x0366, // Weather Report
+  0x0453, // White Dragon Ritual
   0x0364, // White Magician Pikeru
-  0x047A, // White-Horned Dragon
-  0x0453, // Wild Nature's Release
+  0x047B, // White-Horned Dragon
+  0x0454, // Wild Nature's Release
   0x03D8, // World Suppression
   0x0358, // Yata-Garasu
-  0x0454, // Yellow Gadget
+  0x0455, // Yellow Gadget
   0x03D0, // Zaborg the Thunder Monarch
 };
 
@@ -1041,13 +1043,14 @@ static const u16 sCustomCardNameSortOrder[NUM_CUSTOM_NAME_SORT_CARDS] APPEND_ROD
   337, // Wave Motion Cannon
   338, // Weapon Change
   339, // Weather Report
-  340, // White Magician Pikeru
-  341, // White-Horned Dragon
-  342, // Wild Nature's Release
-  343, // World Suppression
-  344, // Yata-Garasu
-  345, // Yellow Gadget
-  346, // Zaborg the Thunder Monarch
+  340, // White Dragon Ritual
+  341, // White Magician Pikeru
+  342, // White-Horned Dragon
+  343, // Wild Nature's Release
+  344, // World Suppression
+  345, // Yata-Garasu
+  346, // Yellow Gadget
+  347, // Zaborg the Thunder Monarch
 };
 
 static u8 *GetSortCardName(u16 cardId) {
@@ -1670,84 +1673,86 @@ static u8 *GetSortCardName(u16 cardId) {
   if (cardId == 0x0452)
     return (u8 *)sWataponSortName;
   if (cardId == 0x0453)
-    return (u8 *)sWildNaturesReleaseSortName;
+    return (u8 *)sWhiteDragonRitualSortName;
   if (cardId == 0x0454)
-    return (u8 *)sYellowGadgetSortName;
+    return (u8 *)sWildNaturesReleaseSortName;
   if (cardId == 0x0455)
-    return (u8 *)sDarkMagicAttackSortName;
+    return (u8 *)sYellowGadgetSortName;
   if (cardId == 0x0456)
-    return (u8 *)sTriangleEcstasySparkSortName;
+    return (u8 *)sDarkMagicAttackSortName;
   if (cardId == 0x0457)
-    return (u8 *)sBarrierStatueOfTheStormwindsSortName;
+    return (u8 *)sTriangleEcstasySparkSortName;
   if (cardId == 0x0458)
-    return (u8 *)sBattleManiaSortName;
+    return (u8 *)sBarrierStatueOfTheStormwindsSortName;
   if (cardId == 0x0459)
-    return (u8 *)sExchangeOfTheSpiritSortName;
+    return (u8 *)sBattleManiaSortName;
   if (cardId == 0x045A)
-    return (u8 *)sFlameRulerSortName;
+    return (u8 *)sExchangeOfTheSpiritSortName;
   if (cardId == 0x045B)
-    return (u8 *)sMagiciansCircleSortName;
+    return (u8 *)sFlameRulerSortName;
   if (cardId == 0x045C)
-    return (u8 *)sMirageDragonSortName;
+    return (u8 *)sMagiciansCircleSortName;
   if (cardId == 0x045D)
-    return (u8 *)sSilentMagicianLv4SortName;
+    return (u8 *)sMirageDragonSortName;
   if (cardId == 0x045E)
-    return (u8 *)sSilentMagicianLv8SortName;
+    return (u8 *)sSilentMagicianLv4SortName;
   if (cardId == 0x045F)
-    return (u8 *)sWarriorOfAtlantisSortName;
+    return (u8 *)sSilentMagicianLv8SortName;
   if (cardId == 0x0460)
-    return (u8 *)sWeaponChangeSortName;
+    return (u8 *)sWarriorOfAtlantisSortName;
   if (cardId == 0x0461)
-    return (u8 *)sACatOfIllOmenSortName;
+    return (u8 *)sWeaponChangeSortName;
   if (cardId == 0x0462)
-    return (u8 *)sAmazonessFightingSpiritSortName;
+    return (u8 *)sACatOfIllOmenSortName;
   if (cardId == 0x0463)
-    return (u8 *)sAmazonessSpellcasterSortName;
+    return (u8 *)sAmazonessFightingSpiritSortName;
   if (cardId == 0x0464)
-    return (u8 *)sAnOwlOfLuckSortName;
+    return (u8 *)sAmazonessSpellcasterSortName;
   if (cardId == 0x0465)
-    return (u8 *)sCharmOfShabtiSortName;
+    return (u8 *)sAnOwlOfLuckSortName;
   if (cardId == 0x0466)
-    return (u8 *)sBazooTheSoulEaterSortName;
+    return (u8 *)sCharmOfShabtiSortName;
   if (cardId == 0x0467)
-    return (u8 *)sDramaticRescueSortName;
+    return (u8 *)sBazooTheSoulEaterSortName;
   if (cardId == 0x0468)
-    return (u8 *)sForgottenTempleOfTheDeepSortName;
+    return (u8 *)sDramaticRescueSortName;
   if (cardId == 0x0469)
-    return (u8 *)sGravekeepersCannonholderSortName;
+    return (u8 *)sForgottenTempleOfTheDeepSortName;
   if (cardId == 0x046A)
-    return (u8 *)sGravekeepersChiefSortName;
+    return (u8 *)sGravekeepersCannonholderSortName;
   if (cardId == 0x046B)
-    return (u8 *)sGravekeepersCurseSortName;
+    return (u8 *)sGravekeepersChiefSortName;
   if (cardId == 0x046C)
-    return (u8 *)sGravekeepersGuardSortName;
+    return (u8 *)sGravekeepersCurseSortName;
   if (cardId == 0x046D)
-    return (u8 *)sGravekeepersSpearSoldierSortName;
+    return (u8 *)sGravekeepersGuardSortName;
   if (cardId == 0x046E)
-    return (u8 *)sGravekeepersSpySortName;
+    return (u8 *)sGravekeepersSpearSoldierSortName;
   if (cardId == 0x046F)
-    return (u8 *)sGravekeepersVassalSortName;
+    return (u8 *)sGravekeepersSpySortName;
   if (cardId == 0x0470)
-    return (u8 *)sInfernoFireBlastSortName;
+    return (u8 *)sGravekeepersVassalSortName;
   if (cardId == 0x0471)
-    return (u8 *)sGravekeepersWatcherSortName;
+    return (u8 *)sInfernoFireBlastSortName;
   if (cardId == 0x0472)
-    return (u8 *)sReasoningSortName;
+    return (u8 *)sGravekeepersWatcherSortName;
   if (cardId == 0x0473)
-    return (u8 *)sRiteOfSpiritSortName;
+    return (u8 *)sReasoningSortName;
   if (cardId == 0x0474)
-    return (u8 *)sRoyalTributeSortName;
+    return (u8 *)sRiteOfSpiritSortName;
   if (cardId == 0x0475)
-    return (u8 *)sSalvageSortName;
+    return (u8 *)sRoyalTributeSortName;
   if (cardId == 0x0476)
-    return (u8 *)sSilentSwordsmanLv3SortName;
+    return (u8 *)sSalvageSortName;
   if (cardId == 0x0477)
-    return (u8 *)sSilentSwordsmanLv5SortName;
+    return (u8 *)sSilentSwordsmanLv3SortName;
   if (cardId == 0x0478)
-    return (u8 *)sSilentSwordsmanLv7SortName;
+    return (u8 *)sSilentSwordsmanLv5SortName;
   if (cardId == 0x0479)
-    return (u8 *)sTwisterSortName;
+    return (u8 *)sSilentSwordsmanLv7SortName;
   if (cardId == 0x047A)
+    return (u8 *)sTwisterSortName;
+  if (cardId == 0x047B)
     return (u8 *)sWhiteHornedDragonSortName;
 
   return gCardNames[cardId];

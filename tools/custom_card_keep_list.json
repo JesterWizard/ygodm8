@@ -310,6 +310,7 @@
     "TRAP_DUSTSHOOT",
     "ULTIMATE_OBEDIENT_FIEND",
     "WATAPON",
+    "WHITE_DRAGON_RITUAL",
     "WILD_NATURES_RELEASE",
     "YELLOW_GADGET",
     "DARK_MAGIC_ATTACK",
@@ -659,6 +660,7 @@
       "TRAP_DUSTSHOOT",
       "ULTIMATE_OBEDIENT_FIEND",
       "WATAPON",
+      "WHITE_DRAGON_RITUAL",
       "WILD_NATURES_RELEASE",
       "YELLOW_GADGET",
       "DARK_MAGIC_ATTACK",
@@ -703,7 +705,7 @@
   },
   "counts": {
     "custom_total": 1287,
-    "keep": 346,
-    "trimmed": 941
+    "keep": 347,
+    "trimmed": 940
   }
 }

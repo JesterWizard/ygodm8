@@ -4119,8 +4119,9 @@
   "index": 1389,
   "const": "WHITE_DRAGON_RITUAL",
   "name": "White Dragon Ritual",
-  "era": "GX_OR_LATER",
-  "unsure": false
+  "era": "PRE_GX",
+  "unsure": true,
+  "note": "kept to pair with Paladin of White Dragon (its Ritual Spell)"
  },
  {
   "index": 1390,

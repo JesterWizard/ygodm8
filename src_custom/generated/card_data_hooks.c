@@ -15,7 +15,7 @@
 #define PENDULUM_CARD 11
 #define LINK_CARD 12
 
-const u8 gCardLockAfterActivation_Hook[1147] APPEND_RODATA = {
+const u8 gCardLockAfterActivation_Hook[1148] APPEND_RODATA = {
   [0x0000] = 1,
   [0x0001] = 1,
   [0x0002] = 1,
@@ -1163,9 +1163,10 @@ const u8 gCardLockAfterActivation_Hook[1147] APPEND_RODATA = {
   [0x0478] = 1,
   [0x0479] = 1,
   [0x047A] = 1,
+  [0x047B] = 1,
 };
 
-const u8 gCardEffectUsage_Hook[1147] APPEND_RODATA = {
+const u8 gCardEffectUsage_Hook[1148] APPEND_RODATA = {
   [0x0000] = EFFECT_USAGE_ONCE_PER_TURN,
   [0x0001] = EFFECT_USAGE_NONE,
   [0x0002] = EFFECT_USAGE_NONE,
@@ -2313,9 +2314,10 @@ const u8 gCardEffectUsage_Hook[1147] APPEND_RODATA = {
   [0x0478] = EFFECT_USAGE_NONE,
   [0x0479] = EFFECT_USAGE_NONE,
   [0x047A] = EFFECT_USAGE_NONE,
+  [0x047B] = EFFECT_USAGE_NONE,
 };
 
-const u8 gCardSelectableOnce_Hook[1147] APPEND_RODATA = {
+const u8 gCardSelectableOnce_Hook[1148] APPEND_RODATA = {
   [0x0000] = 0,
   [0x0001] = 0,
   [0x0002] = 0,
@@ -3463,9 +3465,10 @@ const u8 gCardSelectableOnce_Hook[1147] APPEND_RODATA = {
   [0x0478] = 0,
   [0x0479] = 0,
   [0x047A] = 0,
+  [0x047B] = 0,
 };
 
-const u8 gCardIsTuner_Hook[1147] APPEND_RODATA = {
+const u8 gCardIsTuner_Hook[1148] APPEND_RODATA = {
   [0x0000] = 0,
   [0x0001] = 0,
   [0x0002] = 0,
@@ -4613,9 +4616,10 @@ const u8 gCardIsTuner_Hook[1147] APPEND_RODATA = {
   [0x0478] = 0,
   [0x0479] = 0,
   [0x047A] = 0,
+  [0x047B] = 0,
 };
 
-const u8 gCardXyzMaterialCount_Hook[1147] APPEND_RODATA = {
+const u8 gCardXyzMaterialCount_Hook[1148] APPEND_RODATA = {
   [0x0000] = 0,
   [0x0001] = 0,
   [0x0002] = 0,
@@ -5763,9 +5767,10 @@ const u8 gCardXyzMaterialCount_Hook[1147] APPEND_RODATA = {
   [0x0478] = 0,
   [0x0479] = 0,
   [0x047A] = 0,
+  [0x047B] = 0,
 };
 
-const CardData gCardData_NEW[1147] APPEND_RODATA = {
+const CardData gCardData_NEW[1148] APPEND_RODATA = {
   [CARD_NONE] = {
     .atk = 0xFFFF,
     .def = 0xFFFF,
@@ -20526,10 +20531,24 @@ const CardData gCardData_NEW[1147] APPEND_RODATA = {
     .monsterEffect = 0,
     .spellEffect = 2,
     .trapEffect = 0,
+    .password = {0, 9, 7, 8, 6, 4, 9, 2},
+    .description = gDescription_WhiteDragonRitual,
+  },
+  [0x0454] = {
+    .atk = 65535,
+    .def = 65535,
+    .cost = 15,
+    .attribute = 0,
+    .level = 0,
+    .type = TYPE_SPELL,
+    .color = SPELL_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
     .password = {6, 1, 1, 6, 6, 9, 8, 8},
     .description = gDescription_WildNaturesRelease,
   },
-  [0x0454] = {
+  [0x0455] = {
     .atk = 1200,
     .def = 1200,
     .cost = 121,
@@ -20543,7 +20562,7 @@ const CardData gCardData_NEW[1147] APPEND_RODATA = {
     .password = {1, 3, 8, 3, 9, 1, 2, 0},
     .description = gDescription_YellowGadget,
   },
-  [0x0455] = {
+  [0x0456] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -20557,7 +20576,7 @@ const CardData gCardData_NEW[1147] APPEND_RODATA = {
     .password = {0, 2, 3, 1, 4, 2, 3, 8},
     .description = gDescription_DarkMagicAttack,
   },
-  [0x0456] = {
+  [0x0457] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -20571,7 +20590,7 @@ const CardData gCardData_NEW[1147] APPEND_RODATA = {
     .password = {1, 2, 1, 8, 1, 3, 7, 6},
     .description = gDescription_TriangleEcstasySpark,
   },
-  [0x0457] = {
+  [0x0458] = {
     .atk = 1000,
     .def = 1000,
     .cost = 150,
@@ -20585,7 +20604,7 @@ const CardData gCardData_NEW[1147] APPEND_RODATA = {
     .password = {7, 3, 3, 5, 6, 5, 0, 3},
     .description = gDescription_BarrierStatueOfTheStormwinds,
   },
-  [0x0458] = {
+  [0x0459] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -20599,7 +20618,7 @@ const CardData gCardData_NEW[1147] APPEND_RODATA = {
     .password = {3, 1, 2, 4, 5, 7, 8, 0},
     .description = gDescription_BattleMania,
   },
-  [0x0459] = {
+  [0x045A] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -20613,7 +20632,7 @@ const CardData gCardData_NEW[1147] APPEND_RODATA = {
     .password = {1, 7, 4, 8, 4, 4, 9, 9},
     .description = gDescription_ExchangeOfTheSpirit,
   },
-  [0x045A] = {
+  [0x045B] = {
     .atk = 1500,
     .def = 1600,
     .cost = 207,
@@ -20627,7 +20646,7 @@ const CardData gCardData_NEW[1147] APPEND_RODATA = {
     .password = {4, 1, 0, 8, 9, 1, 2, 8},
     .description = gDescription_FlameRuler,
   },
-  [0x045B] = {
+  [0x045C] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -20641,7 +20660,7 @@ const CardData gCardData_NEW[1147] APPEND_RODATA = {
     .password = {0, 0, 0, 5, 0, 7, 5, 5},
     .description = gDescription_MagiciansCircle,
   },
-  [0x045C] = {
+  [0x045D] = {
     .atk = 1600,
     .def = 600,
     .cost = 289,
@@ -20655,7 +20674,7 @@ const CardData gCardData_NEW[1147] APPEND_RODATA = {
     .password = {1, 5, 9, 6, 0, 6, 4, 1},
     .description = gDescription_MirageDragon,
   },
-  [0x045D] = {
+  [0x045E] = {
     .atk = 1000,
     .def = 1000,
     .cost = 150,
@@ -20669,7 +20688,7 @@ const CardData gCardData_NEW[1147] APPEND_RODATA = {
     .password = {7, 3, 6, 6, 5, 1, 4, 6},
     .description = gDescription_SilentMagicianLv4,
   },
-  [0x045E] = {
+  [0x045F] = {
     .atk = 3500,
     .def = 1000,
     .cost = 58,
@@ -20683,7 +20702,7 @@ const CardData gCardData_NEW[1147] APPEND_RODATA = {
     .password = {7, 2, 4, 4, 3, 5, 6, 8},
     .description = gDescription_SilentMagicianLv8,
   },
-  [0x045F] = {
+  [0x0460] = {
     .atk = 1900,
     .def = 1200,
     .cost = 260,
@@ -20697,7 +20716,7 @@ const CardData gCardData_NEW[1147] APPEND_RODATA = {
     .password = {4, 3, 7, 9, 7, 9, 0, 6},
     .description = gDescription_WarriorOfAtlantis,
   },
-  [0x0460] = {
+  [0x0461] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -20711,7 +20730,7 @@ const CardData gCardData_NEW[1147] APPEND_RODATA = {
     .password = {1, 0, 0, 3, 5, 7, 1, 7},
     .description = gDescription_WeaponChange,
   },
-  [0x0461] = {
+  [0x0462] = {
     .atk = 500,
     .def = 300,
     .cost = 29,
@@ -20725,7 +20744,7 @@ const CardData gCardData_NEW[1147] APPEND_RODATA = {
     .password = {2, 4, 1, 4, 0, 0, 5, 9},
     .description = gDescription_ACatOfIllOmen,
   },
-  [0x0462] = {
+  [0x0463] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -20739,7 +20758,7 @@ const CardData gCardData_NEW[1147] APPEND_RODATA = {
     .password = {3, 6, 1, 0, 0, 1, 5, 4},
     .description = gDescription_AmazonessFightingSpirit,
   },
-  [0x0463] = {
+  [0x0464] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -20753,7 +20772,7 @@ const CardData gCardData_NEW[1147] APPEND_RODATA = {
     .password = {8, 1, 3, 2, 5, 9, 0, 3},
     .description = gDescription_AmazonessSpellcaster,
   },
-  [0x0464] = {
+  [0x0465] = {
     .atk = 300,
     .def = 500,
     .cost = 183,
@@ -20767,7 +20786,7 @@ const CardData gCardData_NEW[1147] APPEND_RODATA = {
     .password = {2, 3, 9, 2, 7, 5, 6, 7},
     .description = gDescription_AnOwlOfLuck,
   },
-  [0x0465] = {
+  [0x0466] = {
     .atk = 100,
     .def = 100,
     .cost = 75,
@@ -20781,7 +20800,7 @@ const CardData gCardData_NEW[1147] APPEND_RODATA = {
     .password = {5, 0, 4, 1, 2, 1, 6, 6},
     .description = gDescription_CharmOfShabti,
   },
-  [0x0466] = {
+  [0x0467] = {
     .atk = 1600,
     .def = 900,
     .cost = 207,
@@ -20795,7 +20814,7 @@ const CardData gCardData_NEW[1147] APPEND_RODATA = {
     .password = {4, 0, 1, 3, 3, 5, 1, 1},
     .description = gDescription_BazooTheSoulEater,
   },
-  [0x0467] = {
+  [0x0468] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -20809,7 +20828,7 @@ const CardData gCardData_NEW[1147] APPEND_RODATA = {
     .password = {8, 0, 1, 9, 3, 3, 5, 5},
     .description = gDescription_DramaticRescue,
   },
-  [0x0468] = {
+  [0x0469] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -20823,7 +20842,7 @@ const CardData gCardData_NEW[1147] APPEND_RODATA = {
     .password = {4, 3, 8, 8, 9, 6, 3, 3},
     .description = gDescription_ForgottenTempleOfTheDeep,
   },
-  [0x0469] = {
+  [0x046A] = {
     .atk = 1400,
     .def = 1200,
     .cost = 161,
@@ -20837,7 +20856,7 @@ const CardData gCardData_NEW[1147] APPEND_RODATA = {
     .password = {9, 9, 8, 7, 7, 6, 9, 8},
     .description = gDescription_GravekeepersCannonholder,
   },
-  [0x046A] = {
+  [0x046B] = {
     .atk = 1900,
     .def = 1200,
     .cost = 500,
@@ -20851,7 +20870,7 @@ const CardData gCardData_NEW[1147] APPEND_RODATA = {
     .password = {6, 2, 4, 7, 3, 9, 8, 3},
     .description = gDescription_GravekeepersChief,
   },
-  [0x046B] = {
+  [0x046C] = {
     .atk = 800,
     .def = 800,
     .cost = 65,
@@ -20865,7 +20884,7 @@ const CardData gCardData_NEW[1147] APPEND_RODATA = {
     .password = {5, 0, 7, 1, 2, 7, 2, 8},
     .description = gDescription_GravekeepersCurse,
   },
-  [0x046C] = {
+  [0x046D] = {
     .atk = 1000,
     .def = 1900,
     .cost = 319,
@@ -20879,7 +20898,7 @@ const CardData gCardData_NEW[1147] APPEND_RODATA = {
     .password = {3, 7, 1, 0, 1, 8, 3, 2},
     .description = gDescription_GravekeepersGuard,
   },
-  [0x046D] = {
+  [0x046E] = {
     .atk = 1500,
     .def = 1000,
     .cost = 150,
@@ -20893,7 +20912,7 @@ const CardData gCardData_NEW[1147] APPEND_RODATA = {
     .password = {6, 3, 6, 9, 5, 5, 3, 1},
     .description = gDescription_GravekeepersSpearSoldier,
   },
-  [0x046E] = {
+  [0x046F] = {
     .atk = 1200,
     .def = 2000,
     .cost = 289,
@@ -20907,7 +20926,7 @@ const CardData gCardData_NEW[1147] APPEND_RODATA = {
     .password = {2, 4, 3, 1, 7, 0, 2, 9},
     .description = gDescription_GravekeepersSpy,
   },
-  [0x046F] = {
+  [0x0470] = {
     .atk = 700,
     .def = 500,
     .cost = 87,
@@ -20921,7 +20940,7 @@ const CardData gCardData_NEW[1147] APPEND_RODATA = {
     .password = {9, 9, 6, 9, 0, 1, 4, 0},
     .description = gDescription_GravekeepersVassal,
   },
-  [0x0470] = {
+  [0x0471] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -20935,7 +20954,7 @@ const CardData gCardData_NEW[1147] APPEND_RODATA = {
     .password = {5, 2, 6, 8, 4, 5, 0, 8},
     .description = gDescription_InfernoFireBlast,
   },
-  [0x0471] = {
+  [0x0472] = {
     .atk = 1000,
     .def = 1000,
     .cost = 150,
@@ -20949,7 +20968,7 @@ const CardData gCardData_NEW[1147] APPEND_RODATA = {
     .password = {2, 6, 0, 8, 4, 2, 8, 5},
     .description = gDescription_GravekeepersWatcher,
   },
-  [0x0472] = {
+  [0x0473] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -20963,7 +20982,7 @@ const CardData gCardData_NEW[1147] APPEND_RODATA = {
     .password = {5, 8, 5, 7, 7, 0, 3, 6},
     .description = gDescription_Reasoning,
   },
-  [0x0473] = {
+  [0x0474] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -20977,7 +20996,7 @@ const CardData gCardData_NEW[1147] APPEND_RODATA = {
     .password = {3, 0, 4, 5, 0, 5, 3, 1},
     .description = gDescription_RiteOfSpirit,
   },
-  [0x0474] = {
+  [0x0475] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -20991,7 +21010,7 @@ const CardData gCardData_NEW[1147] APPEND_RODATA = {
     .password = {7, 2, 4, 0, 5, 9, 6, 7},
     .description = gDescription_RoyalTribute,
   },
-  [0x0475] = {
+  [0x0476] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -21005,7 +21024,7 @@ const CardData gCardData_NEW[1147] APPEND_RODATA = {
     .password = {9, 6, 9, 4, 7, 6, 4, 8},
     .description = gDescription_Salvage,
   },
-  [0x0476] = {
+  [0x0477] = {
     .atk = 1000,
     .def = 1000,
     .cost = 87,
@@ -21019,7 +21038,7 @@ const CardData gCardData_NEW[1147] APPEND_RODATA = {
     .password = {0, 1, 9, 9, 5, 9, 8, 5},
     .description = gDescription_SilentSwordsmanLv3,
   },
-  [0x0477] = {
+  [0x0478] = {
     .atk = 2300,
     .def = 1000,
     .cost = 400,
@@ -21033,7 +21052,7 @@ const CardData gCardData_NEW[1147] APPEND_RODATA = {
     .password = {7, 4, 3, 8, 8, 7, 9, 8},
     .description = gDescription_SilentSwordsmanLv5,
   },
-  [0x0478] = {
+  [0x0479] = {
     .atk = 2800,
     .def = 1000,
     .cost = 150,
@@ -21047,7 +21066,7 @@ const CardData gCardData_NEW[1147] APPEND_RODATA = {
     .password = {3, 7, 2, 6, 7, 0, 4, 1},
     .description = gDescription_SilentSwordsmanLv7,
   },
-  [0x0479] = {
+  [0x047A] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -21061,7 +21080,7 @@ const CardData gCardData_NEW[1147] APPEND_RODATA = {
     .password = {4, 5, 9, 3, 9, 8, 4, 1},
     .description = gDescription_Twister,
   },
-  [0x047A] = {
+  [0x047B] = {
     .atk = 2200,
     .def = 1400,
     .cost = 400,
