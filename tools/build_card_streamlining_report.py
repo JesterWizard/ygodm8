@@ -84,6 +84,42 @@ def fmt_skeleton(g):
     return out
 
 
+BUILDABLE_TRIGGERS = {
+    "ACTIVATE", "IGNITION", "PERMANENT", "ON_SUMMON", "ON_DESTROYED", "ON_BATTLE_DESTROYED",
+    "ON_STANDBY", "ON_END_PHASE", "ON_OPP_ACTIVATE",
+}
+BUILDABLE_STEPS = {
+    "DRAW", "CHANGE_LP", "MILL", "DISCARD", "DESTROY", "RETURN_TO_HAND", "BANISH", "SEARCH",
+    "ADD_FROM_GY", "SPECIAL_SUMMON", "STAGE", "STAGE_PER_COUNT", "NEGATE",
+}
+
+
+def buildable_today(g):
+    """True when the entry is expressible in v1 with no missing piece and its skeleton uses
+    only implemented triggers and steps (see BUILDABLE_*)."""
+    if not g.get("expressible_in_v1") or g.get("missing"):
+        return False
+    sk = g.get("skeleton") or {}
+    if sk.get("trigger") not in BUILDABLE_TRIGGERS:
+        return False
+    steps = sk.get("steps") or []
+    if not steps:
+        return False
+    for st in steps:
+        if not isinstance(st, dict):
+            return False
+        if "action" in st:
+            act = st["action"]
+        elif "op" in st:
+            act = str(st["op"])
+            act = act[3:] if act.startswith("SK_") else act
+        else:
+            return False
+        if act not in BUILDABLE_STEPS:
+            return False
+    return True
+
+
 def esc(s):
     return (s or "").replace("|", "\\|").replace("\n", " ").strip()
 
@@ -118,10 +154,11 @@ def build(out_path):
 
     P("# Custom Card Streamlining (IDs 801+)")
     P("")
-    P("Every custom card past ID 800 that is in the default ROM build (the 206-card keep list,")
+    P(f"Every custom card past ID 800 that is in the default ROM build (the pre-GX keep list: {len(ids)} cards,")
     P("`CUSTOM_CARD_KEEP_LIST=1`), with what its effects do **in-game today** (read from the C code, not")
     P("the printed text) and a suggestion to cut it down to **one effect** that the effect skeleton system")
     P("([`effect-data-system.md`](effect-data-system.md)) can build without per-card C.")
+    P("The keep list rule and the per-card era calls are in [custom-card-keep-list.md](custom-card-keep-list.md).")
     P("")
     P("---")
     P("")
@@ -142,7 +179,9 @@ def build(out_path):
     P("")
     expr = sum(1 for i in ids if G[i].get("expressible_in_v1"))
     P(f"Suggested one-effect versions that the v1 skeleton vocabulary can express as written: **{expr} / {len(ids)}**.")
-    P("The rest need a vocabulary addition (named in each entry's *missing* line) or a bespoke escape hatch.")
+    buildable = sum(1 for i in ids if buildable_today(G[i]))
+    P(f"Buildable today with implemented triggers and steps only: **{buildable} / {len(ids)}**.")
+    P("Cards outside these counts need a vocabulary addition (named in each entry's *missing* line) or a bespoke escape hatch.")
     P("")
     P(FINDINGS_TEXT)
     P("")

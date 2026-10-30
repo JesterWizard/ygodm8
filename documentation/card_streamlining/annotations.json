@@ -1,47 +1,65 @@
 {
-  "SKYSCRAPER": [
-    "Its damage-step +1000 ATK boost is applied only through the effect registry (EffectOp_DamageCalcAtkBoosts). Before the registry fix in this branch that path never ran, so the boost did not apply in-game; it runs now."
-  ],
-  "AMAZONESS_VILLAGE": [
-    "The Special Summon on Amazoness destruction is a registry row (ON_DESTROY / ON_BATTLE_DESTROY). Before the registry fix in this branch it never ran; it runs now."
-  ],
-  "ANCIENT_GEAR_CASTLE": [
-    "The on-summon counter and its scripted activation are registry rows. Before the registry fix in this branch they never ran; they run now."
-  ],
-  "AROMA_GARDEN": [
-    "The LP gain when destroyed is a registry row. Before the registry fix in this branch it never ran; it runs now."
-  ],
-  "DARK_MAGICAL_CIRCLE": [
-    "The banish when Dark Magician is summoned is a registry row (ON_SUMMON). Before the registry fix in this branch it never ran; it runs now."
-  ],
-  "HARPIES_HUNTING_GROUND": [
-    "The destroy when a Harpie is summoned is a registry row (ON_SUMMON). Before the registry fix in this branch it never ran; it runs now."
-  ],
-  "UPSTART_GOBLIN": [
-    "Implemented only as a JSON script. Before the registry fix in this branch the script never ran (no legacy fallback), so the card did nothing; it works now."
-  ],
-  "DARK_MAGIC_ATTACK": [
-    "Has both a JSON script and a legacy body. Before the registry fix the legacy body ran; now the script runs (same behaviour)."
-  ],
-  "AMAZONESS_CALL": [
-    "Its multi-attack state is also cleared by a registry row at turn start; before the registry fix only the legacy clear ran."
-  ],
-  "BLUE_EYES_ALTERNATIVE_WHITE_DRAGON": [
-    "Converted on this branch to a skeleton entry (tools/effect_scripts_manifest.json): IGNITION, once per turn: destroy 1 face-up monster your opponent controls (the player picks it with the cursor on their own turn); using it locks the monster for the turn (lock_after_activation), so it cannot attack; its old bespoke code was removed."
-  ],
-  "DOOM_VIRUS_DRAGON": [
-    "Converted on this branch to a skeleton entry (tools/effect_scripts_manifest.json): ON_SUMMON: destroy every monster your opponent controls with base ATK 1500 or more; its old bespoke code was removed."
-  ],
-  "VISION_HERO_INCREASE": [
-    "Converted on this branch to a skeleton entry (tools/effect_scripts_manifest.json): IGNITION, once per turn: Special Summon 1 monster of Level 4 or lower whose name contains \"Vision HERO\" from your Deck (first match); its old bespoke code was removed."
-  ],
-  "REPTILIANNE_GARDNA": [
-    "Converted on this branch to a skeleton entry (tools/effect_scripts_manifest.json): ON_DESTROYED: add 1 monster whose name contains \"Reptilianne\" from your Deck to your hand (first match); its old bespoke code was removed."
-  ],
-  "STARDUST_DRAGON": [
-    "Converted on this branch to a skeleton entry (tools/effect_scripts_manifest.json): ON_OPP_ACTIVATE, once per turn: negate the opponent's activation, then destroy itself; its old bespoke code was removed."
-  ],
-  "GRAVEKEEPERS_CHIEF": [
-    "Converted on this branch to a skeleton entry (tools/effect_scripts_manifest.json): ON_SUMMON: Special Summon 1 monster whose name contains \"Gravekeeper\" from your Graveyard (most recent first); its old bespoke code was removed."
-  ]
+ "UPSTART_GOBLIN": [
+  "Implemented only as a JSON script. Before the registry fix in this branch the script never ran (no legacy fallback), so the card did nothing; it works now."
+ ],
+ "DARK_MAGIC_ATTACK": [
+  "Has both a JSON script and a legacy body. Before the registry fix the legacy body ran; now the script runs (same behaviour)."
+ ],
+ "GRAVEKEEPERS_CHIEF": [
+  "Converted on this branch to a skeleton entry (tools/effect_scripts_manifest.json): ON_SUMMON: Special Summon 1 monster whose name contains \"Gravekeeper\" from your Graveyard (most recent first); its old bespoke code was removed."
+ ],
+ "YELLOW_GADGET": [
+  "Converted on this branch to a skeleton entry (tools/effect_scripts_manifest.json): ON_SUMMON: add 1 \"Green Gadget\" from the Deck to the hand. It had no effect code before; the bespoke code was removed."
+ ],
+ "GRAVEKEEPERS_GUARD": [
+  "Converted on this branch to a skeleton entry (tools/effect_scripts_manifest.json): IGNITION (once per turn): return 1 opponent monster to the hand (player picks). Its old bespoke ignition was refused by the player Effect menu; the bespoke code was removed."
+ ],
+ "GRAVEKEEPERS_SPY": [
+  "Converted on this branch to a skeleton entry (tools/effect_scripts_manifest.json): IGNITION (once per turn): Special Summon 1 \"Gravekeeper's\" monster with 1500 or less ATK from the Deck. Its old bespoke ignition was refused by the player Effect menu; the bespoke code was removed."
+ ],
+ "GRAVEKEEPERS_CANNONHOLDER": [
+  "Converted on this branch to a skeleton entry (tools/effect_scripts_manifest.json): IGNITION (once per turn): destroy 1 other \"Gravekeeper's\" monster you control (player picks), then 700 damage to the opponent. Its old bespoke ignition was refused by the player Effect menu; the bespoke code was removed."
+ ],
+ "THE_CREATOR": [
+  "Converted on this branch to a skeleton entry (tools/effect_scripts_manifest.json): IGNITION (once per turn): discard 1 random card, then Special Summon 1 monster from the Graveyard (newest first). Its old bespoke ignition was refused by the player Effect menu; the bespoke code was removed."
+ ],
+ "THE_CREATOR_INCARNATE": [
+  "Converted on this branch to a skeleton entry (tools/effect_scripts_manifest.json): IGNITION (once per turn): destroy this card, then Special Summon 1 \"The Creator\" from the hand. Its old bespoke ignition was refused by the player Effect menu; the bespoke code was removed."
+ ],
+ "JUST_DESERTS": [
+  "The trap goes to the Graveyard on activation (continuous-trap preamble), but its damage still resolves once."
+ ],
+ "GIFT_OF_THE_MYSTICAL_ELF": [
+  "The trap goes to the Graveyard on activation (continuous-trap preamble), but its LP gain still resolves once."
+ ],
+ "BLASTING_THE_RUINS": [
+  "The trap goes to the Graveyard on activation (continuous-trap preamble), but its damage still resolves once."
+ ],
+ "MAN_THRO_TRO": [
+  "Confirmed bug: on the AI's turn the 800 damage targets ACTIVE_DUELIST, which is the AI itself (man_thro_tro.c:58)."
+ ],
+ "SASUKE_SAMURAI_2": [
+  "Confirmed bug: Duel_ChangeLp(WhoseTurn(), ...) passes a fixed player index to a turn-relative call, so on the AI's turn the human pays the 800 LP (sasuke_samurai_2.c:43)."
+ ],
+ "MAGICAL_HATS": [
+  "Confirmed: the effect body is never dispatched (TODO at trap_effect_hooks.c:431)."
+ ],
+ "BATTLE_MANIA": [
+  "Confirmed: the effect body is never dispatched (TODO at trap_effect_hooks.c:554)."
+ ],
+ "NEGATIVE_ENERGY": [
+  "Note: the code checks attributes SHADOW or FIEND; in this engine those two stand for DARK, so it matches the printed \"DARK monsters\"."
+ ],
+ "PALADIN_OF_WHITE_DRAGON": [
+  "Its Ritual Spell (White Dragon Ritual) is kept with it, but neither card has ritual-summon code, so it cannot be summoned yet."
+ ],
+ "WHITE_DRAGON_RITUAL": [
+  "Kept on this branch to pair with Paladin of White Dragon; no ritual-summon code exists for the pair."
+ ],
+ "KING_DRAGUN": [
+  "No Fusion recipe and no effect code: it cannot be summoned. Not converted for that reason."
+ ],
+ "TORNADO_BIRD": [
+  "Not converted: its printed effect returns Spell/Trap Cards, and the skeleton RETURN_TO_HAND step only handles monsters."
+ ]
 }

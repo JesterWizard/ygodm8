@@ -1,6 +1,6 @@
 ## Engine-wide findings
 
-Found while reading the 206 cards' code. **Confirmed** = checked in the code by the orchestrator;
+Found while reading the custom cards' code (206 in the first round, the 300 pre-GX additions in the second). **Confirmed** = checked in the code by the orchestrator;
 **Likely** = consistent code reading by the research pass, not reproduced in-game. Nothing here was run
 in an emulator.
 
@@ -9,6 +9,7 @@ in an emulator.
 | Finding | Effect | Fix |
 |---|---|---|
 | **Effect registry index lived in ROM** (confirmed) | `effect.c` built its card/event index at runtime into `APPEND_DATA` statics. `.append_data` is linked at `0x09800000` (ROM), so writes were dropped and every lookup read zeros. `Effect_TryActivate`, `Effect_QueryShouldActivate` and `Effect_DispatchEvent` never found anything: all 55 JSON scripts and all 32 hand-authored event rows were dead. Cards with no legacy fallback (Upstart Goblin) did nothing; Skyscraper's damage-step boost, Amazoness Village, Aroma Garden, Dark Magical Circle, Harpies' Hunting Ground and Ancient Gear Castle event effects never ran. | Index is now generated at build time as const data (`tools/generate_effect_scripts.py` → `effect_registry.inc`). |
+| Card art not regenerated after a keep-list change (confirmed) | The art stamp did not depend on `tools/custom_card_keep_list.json`, so the pre-GX switch left `card_art_generated.inc` without art for the newly kept cards. | `Makefile` art stamp now depends on the keep list. |
 | Voice generator rejected trimmed cards (confirmed) | `make` failed on `GRANADORA`; the committed voice table also held stale pre-trim card ids that pointed at unrelated cards (Marik / Strings / Serenity attack lines). | Removed-stub cards resolve to the never-matching `0xFFFF`. |
 
 ### Open — systemic
@@ -25,15 +26,27 @@ in an emulator.
 | **One-shot temp-stage boosts vanish.** Effects that add a temp stage once (Deep-Eyes, Evil HERO Dark Gaia, Arcana Force I) are wiped by `ResetTempStagesForAllCards` on the next permanent scan. | Likely | `permanent_effect_hooks.c` ~1386 |
 | **Missing Fusion recipes.** `gFusionRecipes` has no rows for El Shaddoll Construct, El Shaddoll Winda, Evil HERO Dark Gaia, Evil HERO Darkest Knight, Dark Magician of Destruction, so they cannot be Fusion Summoned and their post-fusion hooks never run. | Confirmed | `fusion_recipes.c` |
 
-### Open — per card (no logic reachable in-game)
+### Open — per card (no logic reachable in-game, first-round cards still kept)
 
-Update on this branch: the six pilot cards now work through skeleton entries in `tools/effect_scripts_manifest.json` (no per-card C): Blue-Eyes Alternative White Dragon, Doom Virus Dragon, Vision HERO Increase, Reptilianne Gardna, Stardust Dragon and Gravekeeper's Chief. Items marked *now working* are no longer unreachable.
+The first round also listed cards that the pre-GX keep list has since trimmed; only the kept ones remain here.
+Gravekeeper's Chief works through its skeleton entry (converted in the first round).
 
-Imperial Tombs of Necrovalley, Infinite Impermanence, Solemn Judgment, Venom Burn, Lightsworn Aegis,
-Lightsworn Judgment (trap bodies exist, never dispatched — `trapEffect = 0`); Maxx "C", Stardust Dragon *(now working: skeleton entry)*,
-Reptilianne Gardna *(now working: skeleton entry)*, Gravekeeper's Spiritualist (stubs); Super Polymerization (no body); Lightsworn Barrier
-(called with a NULL defender, returns immediately); Judgment Dragon, Doom Virus Dragon *(now working: skeleton entry)* (no own effect before);
-Scapegoat (token id is a removed card); Red-Eyes Black Dragon Sword, Rocket Hermos Cannon, Reaper Scythe,
-Red Gadget (their partner cards are trimmed by the keep list); Gladiator Beast Attorix (name copy writes a
-card id into a 1-bit field); Seal of Orichalcos (+500 applies to **both** sides — controller check commented
-out as a debug leftover, `code_803F02C_hooks.c` ~938).
+Solemn Judgment (trap body exists, never dispatched — `trapEffect = 0`); Scapegoat and Lekunga (their token is `MOON_TOKEN`, which the keep list trims, so they summon a removed-stub id);
+Seal of Orichalcos (+500 applies to **both** sides — controller check commented out as a debug leftover,
+`code_803F02C_hooks.c` ~938).
+
+### Open — found in the pre-GX round (300 newly kept cards)
+
+Found while reading the 300 cards added back by the pre-GX keep list. Same labels as above.
+
+| Finding | Status | Where |
+|---|---|---|
+| **Effect-menu gate also blocks newly kept ignitions.** The player's *Effect* command refuses a face-up monster that is not on the hand-written list and has no registry row. Bespoke ignitions that only the AI can reach today: Bazoo the Soul-Eater, Silent Swordsman LV3 / LV5, White-Horned Dragon, Lekunga, Granmarg, Green Gadget (its ignition; the on-summon search works), Royal Magical Library, Skilled Dark / White Magician, Theinen, Thestalos (ignition), Tornado Bird. Gravekeeper's Guard, Spy, Cannonholder, The Creator and The Creator Incarnate were moved to skeleton entries on this branch, which fixes them. | Confirmed (gate code); per-card reach not run | `monster_effect_hooks.c` ~2198, ~2337 |
+| **Unwired traps.** Effect bodies exist but nothing dispatches them (`trapEffect = 0`, TODO in `trap_effect_hooks.c`): Magical Hats, Raigeki Break, Battle Mania, Exchange of the Spirit, Magician's Circle, Attack Guidance Armor, Attack and Receive, Damage Polarizer, Dramatic Rescue, Rite of Spirit, Sixth Sense, Trap Dustshoot. A skeleton ACTIVATE entry cannot fix these alone: a trap still needs a vanilla trap window. | Confirmed (Magical Hats, Battle Mania); rest by research | `trap_effect_hooks.c` ~405-616 |
+| **Continuous traps go to the GY (wider than above).** The preamble destroys the trap before the effect runs. One-shot effects still resolve once (Just Deserts, Gift of the Mystical Elf, Blasting the Ruins, Time Seal). Lasting effects are lost: Appropriate, Des Counterblow, Dragon's Rage, Doppelganger, Tornado Wall, Forgotten Temple of the Deep, Needle Wall. | Confirmed (code) | `duel_helpers.c` ~3471 |
+| **Who-side inversions.** Man-Thro-Tro: on the AI's turn the AI takes its own 800 damage (`man_thro_tro.c:58`). Sasuke Samurai #2: `Duel_ChangeLp(WhoseTurn(), ...)` passes a fixed index to a turn-relative call, so on the AI's turn the human pays the 800 LP (`sasuke_samurai_2.c:43`). | Confirmed | per-card files |
+| **Top-of-GY revivals.** Spirit Caller, Ghost Knight of Jackal, Book of Life and Autonomous Action Unit take the top card of the Graveyard instead of a chosen card. | Likely | per-card files, `expanded_graveyard.c` |
+| **Hard-coded RAM address.** `gShieldAndSwordActive` is `*(u8 *)0x02022EBC` in three files instead of a RAM-map symbol. | Confirmed | `spell_effects/shield_and_sword.c:6`, `card_hooks.c:173`, `turn_effect_hooks.c:105` |
+| **Paladin of White Dragon cannot be Ritual Summoned.** White Dragon Ritual was added back to the keep list to pair with it, but neither card has ritual-summon code. | Confirmed (grep) | none |
+| **King Dragun has no Fusion recipe** and no effect code, so it cannot be summoned. | Confirmed (grep) | `fusion_recipes.c` |
+| Smaller per-card mismatches worth a look: Skull Invitation also charges 300 LP for hand cards returned to the Deck; Mirage of Nightmare's once-per-turn flag is never cleared (draws once per duel); Morale Boost pays every Morale Boost's controller for any equip; Ground Collapse's zone lock has no caller; Theinen's +7 stage boost is wiped by the permanent scan it triggers; Robbin' Goblin lets the victim pick the discard on the human's turn. | Likely | see each card's research entry |
