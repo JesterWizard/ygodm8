@@ -3,6 +3,7 @@
 #include "constants/opening_screens.h"
 #include "duel.h"
 #include "duel_main.h"
+#include "mechanics_tutorial.h"
 #include "overworld.h"
 
 typedef void (*VoidFunc)(void);
@@ -252,7 +253,10 @@ APPEND_TEXT void CopyrightScreensMain__Replacement(void) {
     gDuelData.opponent = gRuntimeConfig.skip_to_duel_opponent_id;
 
     REG_DISPCNT = 0;
-    DuelMain();
+    if (gRuntimeConfig.skip_to_duel_layout != 0)
+      MechanicsTutorial_RunAtIndex(gRuntimeConfig.skip_to_duel_layout - 1);
+    else
+      DuelMain();
 
     /* DuelMain returns after the duel ends. Enter the overworld — this never
        returns, so AgbMain's subsequent TitleScreenMain / OverworldMain calls

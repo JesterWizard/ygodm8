@@ -69,3 +69,7 @@ static const struct MechanicsTutorialLine sElem_Outro[] APPEND_RODATA = {
   MT_LINE(PORTRAIT_YUGI, sElem_O5),
   MT_END,
 };
+
+/* ---------- Screenshot layouts (tools/emu_shot; intro/outro NULL = no textbox) ---------- */
+
+static const u8 sShot_Title_Smoke[] APPEND_RODATA = "Screenshot smoke";

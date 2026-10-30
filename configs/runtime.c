@@ -6,6 +6,9 @@
 #include "constants/spell_effects.h"
 #include "overworld.h"
 
+/* Must fit the EWRAM mirror allocated in asm/ram_map_ewram.s (gRuntimeConfigEwram, 0x60 bytes). */
+typedef char runtime_config_fits_ewram[(sizeof(RuntimeConfig) <= 0x60) ? 1 : -1];
+
 const RuntimeConfig gRuntimeConfigRom __attribute__((section(".runtime_config"))) = {
     .restore_life_points_after_duel = TRUE,
     .cap_life_points_after_duel = FALSE,
@@ -89,4 +92,5 @@ const RuntimeConfig gRuntimeConfigRom __attribute__((section(".runtime_config"))
     .show_duel_voice_portraits = TRUE,
     .duel_voice_bgm_volume_percent = 70,
     .enable_shop_card_pack_view = TRUE,
+    .skip_to_duel_layout = 0,
 };
