@@ -86,9 +86,6 @@
     case ATTACK_PHEROMONES:
       EffectATTACK_PHEROMONES();
       return;
-    case AUTONOMOUS_ACTION_UNIT:
-      EffectAutonomousActionUnit();
-      return;
     case A_HERO_LIVES:
       EffectA_HERO_LIVES();
       return;
@@ -100,9 +97,6 @@
       return;
     case BERSERKER_SOUL:
       EffectBERSERKER_SOUL();
-      return;
-    case BIG_BANG_SHOT:
-      EffectBigBangShot();
       return;
     case BIG_EVOLUTION_PILL:
       EffectBIG_EVOLUTION_PILL();
@@ -121,9 +115,6 @@
       return;
     case BOOK_OF_TAIYOU:
       EffectBookOfTaiyou();
-      return;
-    case BOTTOMLESS_SHIFTING_SAND:
-      EffectBottomlessShiftingSand();
       return;
     case BUBBLE_BLASTER:
       EffectBUBBLE_BLASTER();
@@ -440,9 +431,6 @@
     case GROUND_COLLAPSE:
       EffectGROUND_COLLAPSE();
       return;
-    case GUARDIAN_TREASURE:
-      EffectGuardianTreasure();
-      return;
     case HARPIES_FEATHER_REST:
       EffectHARPIES_FEATHER_REST();
       return;
@@ -539,9 +527,6 @@
     case LIGHT_FORCE:
       EffectLIGHT_FORCE();
       return;
-    case LIMITER_REMOVAL:
-      EffectLimiterRemoval();
-      return;
     case MAGE_POWER:
       EffectMagePower();
       return;
@@ -562,9 +547,6 @@
       return;
     case MASK_OF_DISPEL:
       EffectMASK_OF_DISPEL();
-      return;
-    case MASK_OF_THE_ACCURSED:
-      EffectMASK_OF_THE_ACCURSED();
       return;
     case MAUSOLEUM_OF_THE_EMPEROR:
       EffectMAUSOLEUM_OF_THE_EMPEROR();
@@ -710,9 +692,6 @@
     case PRECIOUS_CARDS_FROM_BEYOND:
       EffectPreciousCardsFromBeyond();
       return;
-    case PREMATURE_BURIAL:
-      EffectPrematureBurial();
-      return;
     case PSEUDO_SPACE:
       EffectPSEUDO_SPACE();
       return;
@@ -721,9 +700,6 @@
       return;
     case RAIN_OF_MERCY:
       EffectRainOfMercy();
-      return;
-    case RAREGOLD_ARMOR:
-      EffectRaregoldArmor();
       return;
     case REALM_OF_LIGHT:
       EffectREALM_OF_LIGHT();
@@ -745,9 +721,6 @@
       return;
     case RETURN_OF_THE_DRAGON_LORDS:
       EffectRETURN_OF_THE_DRAGON_LORDS();
-      return;
-    case RING_OF_DESTRUCTION:
-      EffectRingOfDestruction();
       return;
     case RIRYOKU:
       EffectRiryoku();
@@ -793,9 +766,6 @@
       return;
     case SILVERS_CRY:
       EffectSILVERS_CRY();
-      return;
-    case SKULL_INVITATION:
-      EffectSkullInvitation();
       return;
     case SKYSCRAPER_2_HERO_CITY:
       EffectSKYSCRAPER_2_HERO_CITY();
@@ -878,9 +848,6 @@
     case THE_SHALLOW_GRAVE:
       EffectTHE_SHALLOW_GRAVE();
       return;
-    case THOUSAND_ENERGY:
-      EffectThousandEnergy();
-      return;
     case THOUSAND_KNIVES:
       EffectThousandKnives();
       return;
@@ -896,14 +863,8 @@
     case TRADE_IN:
       EffectTRADE_IN();
       return;
-    case TRIANGLE_ECSTASY_SPARK:
-      EffectTRIANGLE_ECSTASY_SPARK();
-      return;
     case TRIBUTE_DOLL:
       EffectTRIBUTE_DOLL();
-      return;
-    case TWIN_SWORDS_OF_FLASHING_LIGHT_TRYCE:
-      EffectTwinSwordsOfFlashingLightTryce();
       return;
     case TWISTER:
       EffectTWISTER();

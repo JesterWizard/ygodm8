@@ -183,9 +183,10 @@ class TestSkBindValidation(unittest.TestCase):
     def test_only_zone_checked_rules_can_be_bound(self):
         entry = {"cardId": "NIGHTMARE_WHEEL", "kind": "SPELL", "trigger": "ACTIVATE",
                  "stays_on_field": True,
-                 "steps": [{"op": "SK_BIND", "who": "OPP", "rules": ["PIERCING"]}]}
+                 "steps": [{"op": "SK_BIND", "who": "OPP", "rules": ["NO_TRAPS"]}]}
         with self.assertRaises(SystemExit) as ctx:
             GEN.render_scripts_table([entry], "test")
+        # S6a: every zone flag can be bound; the global locks (NO_TRAPS, NO_SPELLS) are per-card, so they are refused.
         self.assertIn("is not wired to bindings", str(ctx.exception))
 
 
@@ -249,7 +250,12 @@ class TestPerCopyTurnRows(unittest.TestCase):
     def test_every_manifest_turn_entry_has_the_flag(self):
         data = json.loads(_read(MANIFEST))
         turn = [s for s in data["scripts"] if s.get("trigger") in ("ON_STANDBY", "ON_END_PHASE")]
-        self.assertEqual([s["cardId"] for s in turn], ["NIGHTMARE_WHEEL"])
+        # B3b adds the Standby rows of Burning Land (two) and Mask of the Accursed (one). S4a adds the two Silent
+        # Swordsman Standby pilots (ON_STANDBY).
+        # S7b adds Mirage of Nightmare (ON_END_PHASE, the opponent's Standby draw).
+        self.assertEqual(sorted(s["cardId"] for s in turn),
+                         ["BURNING_LAND", "BURNING_LAND", "MASK_OF_THE_ACCURSED", "MIRAGE_OF_NIGHTMARE", "NIGHTMARE_WHEEL",
+                          "SILENT_MAGICIAN_LV4", "SILENT_SWORDSMAN_LV3", "SILENT_SWORDSMAN_LV5"])
         standby = [r for r in _registry_rows(CARD) if "EFFECT_EVENT_ON_TURN_STANDBY" in r]
         self.assertEqual(len(standby), 1)
         self.assertIn("EFFECT_FLAG_PER_COPY", standby[0])
@@ -325,7 +331,7 @@ class TestLegacyWiringRemoved(unittest.TestCase):
     def test_tally_row_and_total_updated(self):
         tally = _read(TALLY_MD)
         self.assertNotIn("nightmare_wheel.c", tally)
-        self.assertIn("- `1224` effects", tally)
+        self.assertIn("- `1141` effects", tally)  # S7b removes three rows (1144 - 3)  # S7a removes six rows (1150 - 6)  # S6a removed four tally rows (1159 - 4); B3b removed nine tally rows (1187 - 9); S4a removed four (1178 - 4); S4b removed four (1174 - 4); S5a four (1167 - 4)
 
     def test_pre_activation_branch_and_cursor_cases_are_gone(self):
         text = _read(CODE_8043_C)
@@ -407,7 +413,7 @@ class TestWiringAtCallSites(unittest.TestCase):
 
 class TestSkeletonOpSource(unittest.TestCase):
     def test_bind_step_target_check_exists(self):
-        body = _function_body(_read(OPS_C), "u8 EffectSkeleton_StepHasTarget(")
+        body = _function_body(_read(OPS_C), "u8 EffectSkeleton_StepHasTargetAfter(")
         self.assertIn("case EFFECT_SCRIPT_SK_BIND:", body)
 
     def test_bind_routes_through_the_pick_and_auto_pick_machinery(self):

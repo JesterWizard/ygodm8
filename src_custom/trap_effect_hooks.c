@@ -15,9 +15,12 @@
 #include "blast_held_by_a_tribute.h"
 #include "mirror_force.h"
 #include "a_hero_emerges.h"
-#include "big_bang_shot.h"
 #include "double_tool_c_and_d.h"
 #include "riryoku.h"
+#include "effect.h"
+#include "effect_skeleton.h"
+#include "effect_trap_window.h"
+#include "ancient_gear_cannon.h"
 
 static u8 OriginMonsterCanBeHarmfullyTargeted(void) {
   if (GetTypeGroup(gTrapEffectData.originCardId) != TYPE_GROUP_MONSTER)
@@ -61,6 +64,51 @@ extern s16 gUnk_8E11738[];
 extern s16 gUnk_8E11744[];
 extern s16 gUnk_8E11788[];
 
+/* Trap window for the skeleton trap registry (trapEffect TRAP_NONE): the attack window offers a face-up-or-set
+ * trap whose TRAP_ON_ATTACK row passes its gate. A trap that stays face-up (continuous) has already been
+ * activated, so it does not open again. Only the zone at trapZoneCol is read, and nothing is changed. */
+static u8 TrapOnAttackRegistryOpen(u16 id)
+{
+  struct DuelCard *zone = gTurnZones[INACTIVE_DUELIST_BACKROW][gTrapEffectData.trapZoneCol];
+
+  if (gTrapWindowKind != TRAP_WINDOW_ATTACK)
+    return FALSE;
+  if (zone == NULL || zone->id != id)
+    return FALSE;
+  if (EffectZone_IsFaceUpForEffects(zone) && Effect_CardStaysOnField(id))
+    return FALSE;
+  return Effect_TrapAttackWindowShouldActivate(id);
+}
+
+bool32 TrapWindow_IsTriggered(u8 window)
+{
+  bool32 triggered;
+
+  gTrapWindowKind = window;
+  triggered = IsTrapTriggered();
+  gTrapWindowKind = TRAP_WINDOW_NONE;
+  return triggered;
+}
+
+void TrapWindow_RunAttackPassThrough(void)
+{
+  u8 col;
+
+  if (!SasukeSamurai2_AreInactiveBackrowTrapsBlocked() && !MirageDragon_BlocksActiveTrapInBattlePhase()
+      && !AncientGearCannon_BlocksOppTrap()) {
+    for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
+      struct DuelCard *zone = gTurnZones[INACTIVE_DUELIST_BACKROW][col];
+
+      if (zone == NULL || zone->id == CARD_NONE || Duel_IsCardActivationBlocked(zone->id))
+        continue;
+      gTrapEffectData.trapZoneCol = col;
+      Effect_RunTrapAttackPassThrough(zone->id);
+    }
+  }
+
+  RefreshPendingBattleActionStatsFromZones();
+}
+
 static bool8 CheckTrapActivationConditions__Hook(u16 id) {
   unsigned char ret;
 
@@ -73,7 +121,7 @@ static bool8 CheckTrapActivationConditions__Hook(u16 id) {
   SetCardInfo(id);
   switch (gCardInfo.trapEffect) {
     case TRAP_NONE:
-      ret = FALSE;
+      ret = TrapOnAttackRegistryOpen(id);
       break;
     case TRAP_WIDESPREAD_RUIN:
       ret = OriginMonsterCanBeHarmfullyTargeted();
@@ -89,7 +137,6 @@ static bool8 CheckTrapActivationConditions__Hook(u16 id) {
         gStatMod.stage = GetFinalStage(zone);
         gSetFinalStatZone = NULL;
         SetFinalStat(&gStatMod);
-        ApplyBigBangShotAtkBonusToCardInfo(zone);
         ret = gCardInfo.atk <= 500;
       }
       if (ret)
@@ -104,7 +151,6 @@ static bool8 CheckTrapActivationConditions__Hook(u16 id) {
         gStatMod.stage = GetFinalStage(zone);
         gSetFinalStatZone = NULL;
         SetFinalStat(&gStatMod);
-        ApplyBigBangShotAtkBonusToCardInfo(zone);
         ret = gCardInfo.atk <= 1000;
       }
       if (ret)
@@ -119,7 +165,6 @@ static bool8 CheckTrapActivationConditions__Hook(u16 id) {
         gStatMod.stage = GetFinalStage(zone);
         gSetFinalStatZone = NULL;
         SetFinalStat(&gStatMod);
-        ApplyBigBangShotAtkBonusToCardInfo(zone);
         ret = gCardInfo.atk <= 1500;
       }
       if (ret)
@@ -134,7 +179,6 @@ static bool8 CheckTrapActivationConditions__Hook(u16 id) {
         gStatMod.stage = GetFinalStage(zone);
         gSetFinalStatZone = NULL;
         SetFinalStat(&gStatMod);
-        ApplyBigBangShotAtkBonusToCardInfo(zone);
         ret = gCardInfo.atk <= 2000;
       }
       if (ret)
@@ -149,7 +193,6 @@ static bool8 CheckTrapActivationConditions__Hook(u16 id) {
         gStatMod.stage = GetFinalStage(zone);
         gSetFinalStatZone = NULL;
         SetFinalStat(&gStatMod);
-        ApplyBigBangShotAtkBonusToCardInfo(zone);
         ret = gCardInfo.atk <= 3000;
       }
       if (ret)
@@ -403,10 +446,6 @@ unsigned IsTrapTriggered__Replacement(void) {
   /* TODO: wire ANTI_SPELL_FRAGRANCE in trap dispatcher */
 /* APPROPRIATE trap effect */
   /* TODO: wire APPROPRIATE in trap dispatcher */
-/* ATTACK_AND_RECEIVE trap effect */
-  /* TODO: wire ATTACK_AND_RECEIVE in trap dispatcher */
-/* ATTACK_GUIDANCE_ARMOR trap effect */
-  /* TODO: wire ATTACK_GUIDANCE_ARMOR in trap dispatcher */
 /* ATTACK_REFLECTOR_UNIT trap effect */
   /* TODO: wire ATTACK_REFLECTOR_UNIT in trap dispatcher */
 /* BACKFIRE trap effect */
@@ -417,10 +456,6 @@ unsigned IsTrapTriggered__Replacement(void) {
   /* TODO: wire D_TACTICS in trap dispatcher */
 /* D_TIME trap effect */
   /* TODO: wire D_TIME in trap dispatcher */
-/* DAMAGE_POLARIZER trap effect */
-  /* TODO: wire DAMAGE_POLARIZER in trap dispatcher */
-/* DES_COUNTERBLOW trap effect */
-  /* TODO: wire DES_COUNTERBLOW in trap dispatcher */
 /* DOPPELGANGER trap effect */
   /* TODO: wire DOPPELGANGER in trap dispatcher */
 /* DRAGON_S_RAGE trap effect */
@@ -431,24 +466,14 @@ unsigned IsTrapTriggered__Replacement(void) {
   /* TODO: wire MAGICAL_HATS in trap dispatcher */
 /* METEORAIN trap effect */
   /* TODO: wire METEORAIN in trap dispatcher */
-/* NEEDLE_WALL trap effect */
-  /* TODO: wire NEEDLE_WALL in trap dispatcher */
 /* NUMINOUS_HEALER trap effect */
   /* TODO: wire NUMINOUS_HEALER in trap dispatcher */
 /* PROPHECY trap effect */
   /* TODO: wire PROPHECY in trap dispatcher */
-/* RAIGEKI_BREAK trap effect */
-  /* TODO: wire RAIGEKI_BREAK in trap dispatcher */
-/* SIXTH_SENSE trap effect */
-  /* TODO: wire SIXTH_SENSE in trap dispatcher */
-/* SOLEMN_JUDGMENT trap effect */
-  /* TODO: wire SOLEMN_JUDGMENT in trap dispatcher */
 /* SPARK_BLASTER trap effect */
   /* TODO: wire SPARK_BLASTER in trap dispatcher */
 /* TORNADO_WALL trap effect */
   /* TODO: wire TORNADO_WALL in trap dispatcher */
-/* TRAP_DUSTSHOOT trap effect */
-  /* TODO: wire TRAP_DUSTSHOOT in trap dispatcher */
 /* TYRANT_WING trap effect */
   /* TODO: wire TYRANT_WING in trap dispatcher */
 /* AMBUSH_FANGS trap effect */
@@ -550,8 +575,6 @@ unsigned IsTrapTriggered__Replacement(void) {
   /* TODO: wire ALL_OUT_ATTACKS in trap dispatcher */
 /* ANCIENT_GEAR_DUEL trap effect */
   /* TODO: wire ANCIENT_GEAR_DUEL in trap dispatcher */
-/* BATTLE_MANIA trap effect */
-  /* TODO: wire BATTLE_MANIA in trap dispatcher */
 /* CROSS_DIMENSONAL_DUEL trap effect */
   /* TODO: wire CROSS_DIMENSONAL_DUEL in trap dispatcher */
 /* DAMAGE_EQUALS_REPTILE trap effect */
@@ -568,8 +591,6 @@ unsigned IsTrapTriggered__Replacement(void) {
   /* TODO: wire MACRO_COSMOS in trap dispatcher */
 /* MAGICAL_ARM_SHIELD trap effect */
   /* TODO: wire MAGICAL_ARM_SHIELD in trap dispatcher */
-/* MAGICIANS_CIRCLE trap effect */
-  /* TODO: wire MAGICIANS_CIRCLE in trap dispatcher */
 /* MORPHTRONIC_BIND trap effect */
   /* TODO: wire MORPHTRONIC_BIND in trap dispatcher */
 /* MORPHTRONIC_FORCEFIELD trap effect */
@@ -596,10 +617,6 @@ unsigned IsTrapTriggered__Replacement(void) {
   /* TODO: wire AMAZONESS_SHAMANISM in trap dispatcher */
 /* AMAZONESS_WILLPOWER trap effect */
   /* TODO: wire AMAZONESS_WILLPOWER in trap dispatcher */
-/* DRAMATIC_RESCUE trap effect */
-  /* TODO: wire DRAMATIC_RESCUE in trap dispatcher */
-/* FORGOTTEN_TEMPLE_OF_THE_DEEP trap effect */
-  /* TODO: wire FORGOTTEN_TEMPLE_OF_THE_DEEP in trap dispatcher */
 /* GRAVEKEEPERS_TRAP trap effect */
   /* TODO: wire GRAVEKEEPERS_TRAP in trap dispatcher */
 /* HALF_COUNTER trap effect */
@@ -612,7 +629,5 @@ unsigned IsTrapTriggered__Replacement(void) {
   /* TODO: wire NECROVALLEY_TEMPLE in trap dispatcher */
 /* QUEENS_PAWN trap effect */
   /* TODO: wire QUEENS_PAWN in trap dispatcher */
-/* RITE_OF_SPIRIT trap effect */
-  /* TODO: wire RITE_OF_SPIRIT in trap dispatcher */
 /* SOUL_LEVY trap effect */
   /* TODO: wire SOUL_LEVY in trap dispatcher */

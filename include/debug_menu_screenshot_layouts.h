@@ -1,0 +1,39 @@
+#ifndef GUARD_DEBUG_MENU_SCREENSHOT_LAYOUTS_H
+#define GUARD_DEBUG_MENU_SCREENSHOT_LAYOUTS_H
+
+#include "timed_duel.h"
+
+extern const struct TimedDuelLayout sScreenshotLayout_Smoke;
+extern const struct TimedDuelLayout sScreenshotLayout_ShiningDragon;
+extern const struct TimedDuelLayout sScreenshotLayout_SpearDragon;
+extern const struct TimedDuelLayout sScreenshotLayout_KaiserGlider;
+extern const struct TimedDuelLayout sScreenshotLayout_Mefist;
+extern const struct TimedDuelLayout sScreenshotLayout_Airknight;
+extern const struct TimedDuelLayout sScreenshotLayout_Mataza;
+extern const struct TimedDuelLayout sScreenshotLayout_GoblinKing;
+extern const struct TimedDuelLayout sScreenshotLayout_Granadora;
+extern const struct TimedDuelLayout sScreenshotLayout_GyakuGirePanda;
+extern const struct TimedDuelLayout sScreenshotLayout_BlackLusterSoldier;
+extern const struct TimedDuelLayout sScreenshotLayout_SilentSwordsmanLv7;
+extern const struct TimedDuelLayout sScreenshotLayout_AttackGuidanceArmor;
+extern const struct TimedDuelLayout sScreenshotLayout_RobbinGoblin;
+extern const struct TimedDuelLayout sScreenshotLayout_DesCounterblow;
+extern const struct TimedDuelLayout sScreenshotLayout_DamagePolarizer;
+extern const struct TimedDuelLayout sScreenshotLayout_RaigekiBreak;
+extern const struct TimedDuelLayout sScreenshotLayout_DarkDustSpirit;
+extern const struct TimedDuelLayout sScreenshotLayout_RoyalMagicalLibrary;
+extern const struct TimedDuelLayout sScreenshotLayout_SilentSwordsmanLv5;
+extern const struct TimedDuelLayout sScreenshotLayout_TheinenTheGreatSphinx;
+extern const struct TimedDuelLayout sScreenshotLayout_RyuKishinClown;
+extern const struct TimedDuelLayout sScreenshotLayout_OjamaTrio;
+extern const struct TimedDuelLayout sScreenshotLayout_HorusTheBlackFlameDragonLv6;
+extern const struct TimedDuelLayout sScreenshotLayout_RingOfDestruction;
+extern const struct TimedDuelLayout sScreenshotLayout_LimiterRemoval;
+extern const struct TimedDuelLayout sScreenshotLayout_GravityBind;
+extern const struct TimedDuelLayout sScreenshotLayout_MirrorWall;
+extern const struct TimedDuelLayout sScreenshotLayout_PaladinOfWhiteDragon;
+extern const struct TimedDuelLayout sScreenshotLayout_WhiteHornedDragon;
+extern const struct TimedDuelLayout sScreenshotLayout_WildNaturesRelease;
+extern const struct TimedDuelLayout sScreenshotLayout_TornadoBird;
+
+#endif // GUARD_DEBUG_MENU_SCREENSHOT_LAYOUTS_H

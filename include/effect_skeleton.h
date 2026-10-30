@@ -12,10 +12,30 @@
 enum EffectWho {
   EFFECT_WHO_SELF = 0,
   EFFECT_WHO_OPP = 1,
-  EFFECT_WHO_BOTH = 2 /* controller, then opponent */
+  EFFECT_WHO_BOTH = 2, /* controller, then opponent */
+  /* SK_CHANGE_LP only: the duelist the event names (its activator). See EffectRunCtx.eventDuelist. */
+  EFFECT_WHO_EVENT_CONTROLLER = 3,
+  /* SK_CHANGE_LP only: the owner of the card the event names (ON_SENT_TO_GY). It is the event's duelist, the same
+   * EffectRunCtx.eventDuelist that EVENT_CONTROLLER reads, kept apart so the manifest names what it means. */
+  EFFECT_WHO_EVENT_OWNER = 4
 };
 
-/* a1 of zone-taking SK ops (and a1 of SK_SPECIAL_SUMMON as "from"). */
+/* a1 of SK_ATK_SCALE: DOUBLE adds the monster's current final ATK; HALF adds minus half of it (rounded down). ZERO (the ATTACKER
+ * form only) takes the whole ATK away for this battle: EffectAtkScale_EndBattle undoes it after damage. */
+enum EffectAtkFactor {
+  EFFECT_ATK_DOUBLE = 0,
+  EFFECT_ATK_HALF = 1,
+  EFFECT_ATK_ZERO = 2,
+  /* Adds the monster's current final DEF to its ATK (not the ATTACKER form). */
+  EFFECT_ATK_ADD_DEF = 3
+};
+
+/* s0 of SK_ATK_SCALE ("destroy_at_end_phase": true): the monsters the step changed are destroyed at the End Phase. The step
+ * records the exact zones it changed (EffectSkeleton_RecordDelayedDestroyZone), not a filter. */
+#define EFFECT_ATK_DESTROY_AT_END_PHASE 1
+
+/* a1 of zone-taking SK ops (and a1 of SK_SPECIAL_SUMMON as "from"). SK_SPECIAL_SUMMON takes a0 = to_who (the duelist whose
+ * field gets the monster) and s0 = from_who (whose Deck / GY / hand it comes from), each EFFECT_WHO_SELF or EFFECT_WHO_OPP. */
 enum EffectZone {
   EFFECT_ZONE_MONSTERS = 0,
   EFFECT_ZONE_SPELL_TRAP,
@@ -40,8 +60,76 @@ enum EffectZone {
 #define EFFECT_STEP_FACE_DOWN 0x40
 #define EFFECT_STEP_A0_MASK   0x3F
 
+/* a0 bit of a field step that acts on the attacker ("target": "ATTACKER", TRAP_ON_ATTACK and TRAP_ON_DIRECT_DAMAGE_TAKEN
+ * entries only): the zone is gTrapEffectData's origin monster (or the event's dealing monster), not a who. Checked before who is read, so a
+ * step carrying it never reaches the who-based code. Set by the generator. */
+#define EFFECT_STEP_ATTACKER 0x20
+
+/* a0 bit of a field step that acts on the event's monster ("target": "EVENT", ON_OPP_SUMMON entries only): the zone is
+ * the monster the event names (EffectRunCtx.eventZone), not a who. Checked before who is read, as ATTACKER is. */
+#define EFFECT_STEP_EVENT 0x10
+
+/* a1 of SK_CHANGE_POSITION and SK_TOKEN: the battle position. TOGGLE (SK_CHANGE_POSITION only) flips each monster. */
+enum EffectPosition {
+  EFFECT_POS_ATTACK = 0,
+  EFFECT_POS_DEFENSE = 1,
+  EFFECT_POS_TOGGLE = 2
+};
+
+/* s0 of SK_BANISH (zone GRAVEYARD or field) and SK_DISCARD, with "exact": true (a cost, who SELF): the step does nothing
+ * unless at least a2 matching cards exist. Without it the step takes what matches, up to a2. */
+#define EFFECT_STEP_EXACT 1
+
+/* a1 of SK_STAGE: the stage mode. PERM / TEMP change stages on up to count monsters of who (the TEMP ones are wiped by
+ * the permanent scan). SELF_PERM / SELF_TEMP change the owning card (who and count are not used). TURN / SELF_TURN are
+ * TEMP stages that the permanent scan re-applies until the End Phase (effect_turn_stages.c): TURN is the monsters of
+ * who, SELF_TURN the owning card. */
+enum EffectStageMode {
+  EFFECT_STAGE_PERM = 0,
+  EFFECT_STAGE_TEMP = 1,
+  EFFECT_STAGE_SELF_PERM = 2,
+  EFFECT_STAGE_SELF_TEMP = 3,
+  EFFECT_STAGE_TURN = 4,
+  EFFECT_STAGE_SELF_TURN = 5
+};
+
+/* s0 of SK_STAGE with "amount": "PER_PRIOR_COUNT": the stage amount is the number of cards the run's latest card-acting step
+ * moved (EffectPriorCount.count). 0 is the sentinel: the generator refuses an amount of 0, so no real amount is 0. A zero
+ * prior count is NO_TARGET. */
+#define EFFECT_STAGE_PRIOR_COUNT 0
+
 /* Most candidates one pick can offer: both duelists, 5 monster + 5 backrow zones each. */
 #define EFFECT_SKEL_PICK_MAX (MAX_ZONES_IN_ROW * 4)
+
+/* a1 of SK_CHANGE_LP ("amount": "HALF", who SELF only, a cost): the duelist loses half the LP it has, rounded
+ * down. s0 is unused with this a1. */
+#define EFFECT_LP_HALF 1
+
+/* a1 of SK_CHANGE_LP ("amount": {"from": "LAST_CARD", ...}): amount = s0 (sign, -1 or 1) * stat * mul / div, read when the
+ * step runs from EffectRunCtx.last (see EffectLastCard). a2 = the stat (low bits, EFFECT_LAST_*) | EFFECT_LAST_MUL_100 |
+ * EFFECT_LAST_DIV_2. No last card, or a non-monster last card, gives 0 and the step does nothing (NO_TARGET). */
+#define EFFECT_LP_LAST_CARD 2
+enum EffectLastStat {
+  EFFECT_LAST_ATK = 0,
+  EFFECT_LAST_DEF = 1,
+  EFFECT_LAST_LEVEL = 2
+};
+#define EFFECT_LAST_STAT_MASK 0x03
+#define EFFECT_LAST_MUL_100   0x10
+#define EFFECT_LAST_DIV_2     0x20
+
+/* a1 of SK_REQUIRE (gate only; the generator emits one step per condition, see _require_entries). a0 is the
+ * duelist (SELF / OPP), s0 the value. LP_MIN / LP_MAX: that duelist's LP. HAND_MIN / HAND_MAX: cards in its hand.
+ * GY_MIN: cards in its graveyard. CARD_ON_FIELD: a face-up copy of card id s0 in its monster or backrow.
+ * The gate fails when any condition of the entry fails. */
+enum EffectRequireKind {
+  EFFECT_REQ_LP_MIN = 0,
+  EFFECT_REQ_LP_MAX,
+  EFFECT_REQ_HAND_MIN,
+  EFFECT_REQ_HAND_MAX,
+  EFFECT_REQ_GY_MIN,
+  EFFECT_REQ_CARD_ON_FIELD
+};
 
 enum EffectFilterKind {
   EFFECT_FILTER_KIND_ANY = 0,
@@ -55,13 +143,28 @@ enum EffectFilterKind {
 #define EFFECT_FILTER_EXCLUDE_SELF  0x02
 #define EFFECT_FILTER_HAS_TYPE      0x04
 #define EFFECT_FILTER_HAS_ATTRIBUTE 0x08
+#define EFFECT_FILTER_HAS_TYPES     0x10 /* "types": typeMask holds the allowed types (OR), not one type */
+/* "atk_max_lp": a field monster whose current (final) ATK is at or below the LP of its controller. Needs a zone. */
+#define EFFECT_FILTER_ATK_MAX_LP    0x20
+/* "face_down_only": not face-up for effects (a Set monster). "defense_only": in Defense Position (isDefending). Used by the attack
+ * triggers, whose event filter matches the attack target. */
+#define EFFECT_FILTER_FACE_DOWN_ONLY 0x40
+#define EFFECT_FILTER_DEFENSE_ONLY   0x80
+/* "color": the card's color (gCardInfo.color, the card data color) equals the filter's color. */
+#define EFFECT_FILTER_HAS_COLOR      0x100
+/* "special_summoned": a fixed monster cell whose monster was Special Summoned (effect_special_summon.c). Needs a zone. */
+#define EFFECT_FILTER_SPECIAL_SUMMONED 0x200
+/* "highest_atk": SK_DESTROY (zone MONSTERS) takes only the monsters of the filter with the highest final ATK among all of
+ * who, ties included. The filter's own match ignores it; the op reads it (effect_skeleton_ops.c, DestroyHighestAtk). */
+#define EFFECT_FILTER_HIGHEST_ATK    0x400
 
 /* One row of sEffectFilters (generated). Index 0 always matches any non-empty card. */
 struct EffectFilter {
   u8 cardKind;   /* EFFECT_FILTER_KIND_* */
-  u8 flags;      /* EFFECT_FILTER_* */
+  u16 flags;     /* EFFECT_FILTER_* */
   u8 type;       /* TYPE_* when HAS_TYPE */
   u8 attribute;  /* ATTRIBUTE_* when HAS_ATTRIBUTE */
+  u8 color;      /* *_CARD (card_enums.h) when HAS_COLOR */
   u8 levelMin;   /* 0 = no min */
   u8 levelMax;   /* 0xFF = no max */
   u16 atkMin;    /* base ATK from card data; 0 = no min */
@@ -69,7 +172,31 @@ struct EffectFilter {
   u16 defMin;    /* base DEF; 0 = no min */
   u16 defMax;    /* 0xFFFF = no max */
   u16 cardId;    /* CARD_NONE = any */
+  u32 typeMask;  /* HAS_TYPES: bit (1 << TYPE_*) for each allowed type; 0 otherwise */
   const char *nameContains; /* NULL = any; matched with Duel_CardNameContains */
+};
+
+/* LAST CARD of one script run: the card the latest step of the run that acted on a card (destroyed, discarded, banished or
+ * returned; not a tribute) acted on. Its base stats (card data) are read when it is recorded, before the card moves. An
+ * ON_BATTLE_DESTROYS run starts with the battle loser. stepRecorded is TRUE once the current step recorded its first card,
+ * so a step that acts on several cards keeps the first; EffectSkeleton_RunStep clears it at the start of every step. */
+struct EffectLastCard {
+  u16 cardId;      /* CARD_NONE = no last card */
+  u8 owner;        /* fixed duelist that owned the card (DUEL_PLAYER / DUEL_OPPONENT); 0xFF with no card */
+  u8 isMonster;    /* TRUE for a monster card */
+  u16 atk;         /* base ATK */
+  u16 def;         /* base DEF */
+  u8 level;        /* base Level */
+  u8 stepRecorded; /* TRUE once the current step has recorded its first card */
+};
+
+/* PRIOR COUNT of one script run: how many cards the run's latest card-acting step (destroy, banish, discard, return, send to
+ * the GY, tribute) actually moved. The op that moves a card adds one to stepMoved; EffectSkeleton_RunStep clears stepMoved at
+ * the start of every step and copies it to count after a card-acting step (0 when it moved none). A step that is not
+ * card-acting leaves count as it was. Owned by the run, as EffectLastCard is (NULL in a context that only counts). */
+struct EffectPriorCount {
+  u16 count;     /* cards moved by the latest card-acting step of the run */
+  u16 stepMoved; /* cards moved so far by the current step */
 };
 
 /* Run context for one script execution (stack only — no RAM globals). */
@@ -77,7 +204,30 @@ struct EffectRunCtx {
   u8 controller;            /* turn-relative duelist: ACTIVE_DUELIST / INACTIVE_DUELIST */
   u16 cardId;               /* card that owns the effect */
   struct DuelCard *source;  /* zone of the owning card, may be NULL */
+  /* "target": "ATTACKER" reads the attacker from the attack window (gTrapEffectData) unless attackerFromEvent is TRUE.
+   * Then the monster is attacker (the event's dealing monster, TRAP_ON_DIRECT_DAMAGE_TAKEN), which may be NULL. */
+  struct DuelCard *attacker;
+  u8 attackerFromEvent;
+  /* The event that started the run (EFFECT_EVENT_* payload), for "target": "EVENT" and who EVENT_CONTROLLER. eventZone is the
+   * event's zone and eventCardId its card; the step checks the zone still holds that card. eventDuelist is turn-relative
+   * (the event's fixed controller), or 0xFF when the event names no duelist. All NULL / CARD_NONE / 0xFF with no event. */
+  struct DuelCard *eventZone;
+  u16 eventCardId;
+  u8 eventDuelist;
+  /* LAST CARD storage, owned by the run (EffectOp_RunScript / EffectScript_RunAs keep it on the stack). NULL in a context
+   * that only counts (the target gate): no step records there. The pointee is written by the steps, so the struct stays
+   * const for them. */
+  struct EffectLastCard *last;
+  /* PRIOR COUNT storage, owned by the run like last. NULL in a context that only counts (the target gate). */
+  struct EffectPriorCount *prior;
 };
+
+/* Clears last to "no card". */
+void EffectLastCard_Clear(struct EffectLastCard *last);
+/* Sets last to cardId, owned by fixedOwner, with its base stats read from card data. CARD_NONE clears it. */
+void EffectLastCard_Set(struct EffectLastCard *last, u16 cardId, u8 fixedOwner);
+/* Clears prior to 0 and 0. */
+void EffectPriorCount_Clear(struct EffectPriorCount *prior);
 
 struct EffectScriptStep;
 
@@ -87,6 +237,11 @@ const struct EffectFilter *EffectFilter_Get(u8 index);
 /* TRUE when cardId (in zone, may be NULL for deck/graveyard entries) matches filter index. */
 u8 EffectFilter_MatchCard(u8 filterIndex, u16 cardId, const struct DuelCard *zone,
                           const struct EffectRunCtx *run);
+
+/* TRUE when a face-up grant row (sEffectGrantRows, generated) gives zone the rule: its Spell or Trap is face-up on the
+ * field and not negated, zone is a face-up monster of the grant's who, and the grant's filter matches it. Zone-aware
+ * only: a backrow or face-down zone is FALSE. Called by Effect_ZoneHasRule (effect_scripts.c). */
+u8 EffectGrant_ZoneHasRule(const struct DuelCard *zone, u16 rule);
 
 enum DuelActionResult EffectSkeleton_RunStep(const struct EffectScriptStep *step,
                                              const struct EffectRunCtx *run);
@@ -105,6 +260,9 @@ enum DuelActionResult EffectSkeleton_RecordDelayedDestroy(u8 fixedDuelist, u8 fi
 void EffectSkeleton_RunDelayedDestroys(void);
 /* Clears every slot (duel start). */
 void EffectSkeleton_ResetDelayedDestroys(void);
+/* Records one fixed monster zone (SK_ATK_SCALE destroy_at_end_phase): its card id, to be destroyed at the End Phase if the
+ * zone still holds it. FALSE for a zone that is not a fixed monster cell or is empty. Never blocks. */
+u8 EffectSkeleton_RecordDelayedDestroyZone(const struct DuelCard *zone);
 
 /* Target-bound rules (SK_BIND, src_custom/effect_system/effect_bind.c). A binding is made by a continuous
  * spell (the binder) on a face-up backrow zone, to one monster of either side (any face). Its rule bits are
@@ -112,6 +270,9 @@ void EffectSkeleton_ResetDelayedDestroys(void);
  * binder's card id face-up, the target zone still holds the target's card id, and the binder is not negated
  * by Imperial Order. Storage: gEffectBindings in EWRAM, one slot per backrow column (asm/ram_map_ewram.s). */
 #define EFFECT_BIND_DESTROY_SELF 0x01 /* SK_BIND a2: destroy the binder when the target leaves the field */
+/* SK_BIND a2 ("until": "END_OF_TURN"): the binding lasts until the turn boundary, whether or not the binder is still on the
+ * field (a Trap that resolves and goes to the Graveyard keeps its binding). Cleared by EffectBind_OnTurnBoundary. */
+#define EFFECT_BIND_UNTIL_END_OF_TURN 0x02
 
 /* Records a binding from binder (a backrow zone) to target (a fixed monster zone). FALSE if either zone is not
  * a fixed zone of the right kind, or binder is not in a backrow. Does not flip the binder. */
@@ -120,6 +281,8 @@ u8 EffectBind_Record(struct DuelCard *binder, struct DuelCard *target, u16 rules
 u8 EffectBind_ZoneHasRule(const struct DuelCard *zone, u16 rule);
 /* Clears every binding (duel start). */
 void EffectBind_ResetAll(void);
+/* Turn boundary: clears the EFFECT_BIND_UNTIL_END_OF_TURN bindings. */
+void EffectBind_OnTurnBoundary(void);
 
 /* Face-up for effects (effect_zone_state.c): TRUE for a face-up card, and for a card in a fixed monster
  * zone in attack position. An attack-position summon keeps isFaceUp 0 until the End Phase flip, so
@@ -136,6 +299,36 @@ u8 EffectCounters_Get(const struct DuelCard *zone);
 void EffectCounters_Add(struct DuelCard *zone, u8 n, u8 max);
 /* Removes n counters. FALSE, and nothing removed, if the zone holds fewer than n. */
 u8 EffectCounters_Remove(struct DuelCard *zone, u8 n);
+/* TURN stages (SK_STAGE mode TURN / SELF_TURN), effect_turn_stages.c. A boost that lasts until the End Phase: a
+ * table of { card id, signed stage amount } per fixed monster cell (index 0 = PLAYER_MONSTER_ROW, 1 =
+ * OPPONENT_MONSTER_ROW, column = fixed column), in EWRAM (asm/ram_map_ewram.s). The permanent scan re-applies each
+ * entry as a TEMP stage (EffectTurnStages_Reapply) while the cell still holds that card face-up. Nothing is recorded
+ * or dropped during the AI batch simulation, which restores the board but not this table. */
+extern u16 gEffectTurnStageIds[2][MAX_ZONES_IN_ROW];
+extern s8 gEffectTurnStageAmounts[2][MAX_ZONES_IN_ROW];
+/* Adds delta stages (signed) to the entry of zone's cell. The entry holds the card that the cell holds; a different
+ * card id in the cell starts a new entry. Zero net stages clear the entry. Does not change tempStage. */
+void EffectTurnStages_Add(const struct DuelCard *zone, s32 delta);
+/* Re-applies every entry as a TEMP stage (after ResetTempStagesForAllCards). An entry whose cell no longer holds
+ * its card face-up is dropped (outside the AI simulation). */
+void EffectTurnStages_Reapply(void);
+/* Clears the entry of a cell that is leaving the field (ClearZone). */
+void EffectTurnStages_OnZoneLeave(const struct DuelCard *zone);
+/* Clears every entry (turn boundary, duel start). */
+void EffectTurnStages_ResetAll(void);
+
+/* Special Summon marks (effect_special_summon.c): one flag per fixed monster cell, TRUE while the monster in it was Special
+ * Summoned (any special mode, tokens included). Set where a monster is placed (InitMonsterZone, the hand placement, the
+ * copy of a control switch); cleared when the cell is cleared (ClearZone) and at duel start (InitBoard). Allocated in
+ * asm/ram_map_ewram.s as gEffectSpecialSummoned[2][MAX_ZONES_IN_ROW]. Only a fixed monster cell holds a mark. */
+extern u8 gEffectSpecialSummoned[2][MAX_ZONES_IN_ROW];
+/* TRUE if the zone is a fixed monster cell whose monster was Special Summoned. FALSE for NULL and for any other zone. */
+u8 EffectSpecialSummon_Get(const struct DuelCard *zone);
+/* Sets the mark of a fixed monster cell (special TRUE / FALSE). Does nothing for any other zone. */
+void EffectSpecialSummon_Set(const struct DuelCard *zone, u8 special);
+/* Clears every mark (duel start). */
+void EffectSpecialSummon_ResetAll(void);
+
 /* Clears one zone's counters. Called wherever a monster is placed on a zone (summons, hand placement). */
 void EffectCounters_ResetZone(const struct DuelCard *zone);
 /* Clears every zone's counters (duel start). */
@@ -145,6 +338,14 @@ void EffectCounters_ResetAll(void);
  * never picks a zone or opens a cursor. Used by EffectCond_SkeletonGate before a targeting effect. */
 u8 EffectSkeleton_StepHasTarget(const struct EffectScriptStep *step,
                                 const struct EffectRunCtx *run);
+/* As above, for a step that runs after the earlier steps of its entry. monsterZoneFreed: an earlier step of the
+ * same entry sent a monster of the controller's row to the GY (EffectSkeleton_StepFreesMonsterZone), so an
+ * SK_SPECIAL_SUMMON into a full monster row still has a zone. */
+u8 EffectSkeleton_StepHasTargetAfter(const struct EffectScriptStep *step, const struct EffectRunCtx *run,
+                                     u8 monsterZoneFreed);
+/* TRUE if the step (SK_SEND_SELF_TO_GY) would free a monster zone of the controller: the owning card is on the field
+ * in that row. FALSE for every other step. Counts only. */
+u8 EffectSkeleton_StepFreesMonsterZone(const struct EffectScriptStep *step, const struct EffectRunCtx *run);
 
 /* Trigger guards (effect_skeleton_triggers.c): EffectCheckFn for the registry rows generated from
  * "trigger" entries in tools/effect_scripts_manifest.json. */
@@ -156,6 +357,30 @@ u8 EffectCond_SkelStandby(struct EffectCtx *ctx);
 u8 EffectCond_SkelEndPhase(struct EffectCtx *ctx);
 u8 EffectCond_SkelOppActivate(struct EffectCtx *ctx);
 u8 EffectCond_SkelPermanent(struct EffectCtx *ctx);
+/* Monster event triggers (monsters only; a face-up copy on the field): any Spell activation (per copy), the battle this card
+ * won, the battle damage this card dealt, and the opponent's summon (per copy, ON_OPP_SUMMON). Counts only. */
+u8 EffectCond_SkelAnySpell(struct EffectCtx *ctx);
+u8 EffectCond_SkelBattleDestroys(struct EffectCtx *ctx);
+u8 EffectCond_SkelBattleDamage(struct EffectCtx *ctx);
+u8 EffectCond_SkelOppSummon(struct EffectCtx *ctx);
+/* Attack triggers (monsters). ON_ATTACK_DECLARED: this card is the attack origin, the event's target matches the row's
+ * event_filter (none for a direct attack, which then never matches), then the target gate. ON_ATTACKED: this card is the
+ * event's defender, and the event's timing (before the battle or after damage) is the row's. */
+u8 EffectCond_SkelAttackDeclared(struct EffectCtx *ctx);
+u8 EffectCond_SkelAttacked(struct EffectCtx *ctx);
+/* ON_FLIP (monsters): the event names this card (a Set turned face-up), then the target gate. */
+u8 EffectCond_SkelSelfFlipped(struct EffectCtx *ctx);
+/* The monster that declared the attack (the attack window's origin), while it is still on its cell. NULL otherwise. */
+struct DuelCard *EffectSkeleton_AttackOriginZone(void);
+/* Trap events (TRAP_ON_*): the trap is a copy of the owner in the backrow of the duelist the event names, Set or
+ * stays_on_field (face-up, as TRAP_ON_MY_STANDBY needs). Counts only, no side effects. */
+u8 EffectCond_SkelTrapOppTurnStart(struct EffectCtx *ctx);
+u8 EffectCond_SkelTrapMyStandby(struct EffectCtx *ctx);
+u8 EffectCond_SkelTrapOppSpell(struct EffectCtx *ctx);
+u8 EffectCond_SkelTrapBattleDamageDealt(struct EffectCtx *ctx);
+u8 EffectCond_SkelTrapDirectDamageTaken(struct EffectCtx *ctx);
+u8 EffectCond_SkelTrapDamageTaken(struct EffectCtx *ctx);
+u8 EffectCond_SkelTrapAnySpell(struct EffectCtx *ctx);
 
 /* effect_skeleton_pick.c: human picks one zone from candidates (count >= 1, <= EFFECT_SKEL_PICK_MAX)
  * with the duel cursor. origin (may be NULL) sets the scroll start and the cursor's return spot
@@ -163,5 +388,9 @@ u8 EffectCond_SkelPermanent(struct EffectCtx *ctx);
  * when the player cancels. Blocks until the pick is finished. */
 struct DuelCard *EffectSkeleton_PlayerPickZone(struct DuelCard **candidates, u8 count,
                                                struct DuelCard *origin);
+/* The same for the human's hand row (PLAYER_HAND, fixed row 4): the cursor starts on the first candidate and
+ * returns the chosen hand zone, or NULL when cancelled. Candidates are DUEL_PLAYER hand zones
+ * (ExpandedHand_GetPlayerHandZone). Blocks until the pick is finished. */
+struct DuelCard *EffectSkeleton_PlayerPickHandCard(struct DuelCard **candidates, u8 count);
 
 #endif /* GUARD_EFFECT_SKELETON_H */

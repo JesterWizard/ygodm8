@@ -512,6 +512,7 @@ $(eval $(call custom_object_dep,debug/debug_menu_match_setter,$(MATCH_SETTER_GEN
 $(eval $(call custom_object_dep,debug/debug_menu_scene,$(DEBUG_MENU_SCENE_TABLE)))
 $(eval $(call custom_object_dep,timed_duel,src_custom/debug/debug_menu_timed_duel_table.inc include/debug_menu_timed_duel_layouts.h))
 $(eval $(call custom_object_dep,mechanics_tutorial,src_custom/debug/debug_menu_mechanics_table.inc src_custom/debug/debug_menu_mechanics_scripts.inc include/debug_menu_mechanics_layouts.h))
+$(eval $(call custom_object_dep,mechanics_tutorial,include/debug_menu_screenshot_layouts.h))
 $(eval $(call custom_object_dep,spell_effect_hooks,$(SPELL_EFFECT_DISPATCH_STAMP)))
 $(eval $(call custom_object_dep,code_8043EF4_hooks,$(SPELL_EFFECT_DISPATCH_STAMP)))
 $(eval $(call custom_object_dep,generated/spell_activation_gates,$(SPELL_EFFECT_DISPATCH_STAMP)))
@@ -690,7 +691,11 @@ clean: clean-build clean-tools clean-graphics clean-custom-maps
 compare: all
 	sha1sum -c $(BUILD_NAME).sha1
 
-.PHONY: test update-goldens test-host test-cards test-cards-build test-cards-link add-card card-cost
+# Headless libmgba screenshot runner (not part of `all`; needs libmgba-dev).
+emu-shot:
+	$(MAKE) -C tools/emu_shot
+
+.PHONY: test update-goldens test-host test-cards test-cards-build test-cards-link add-card card-cost emu-shot
 
 test-cards: tools-rules
 	python3 tools/card_art_progress.py

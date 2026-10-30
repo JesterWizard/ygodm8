@@ -3,19 +3,13 @@
 #include "delayed_effects.h"
 #include "cost_down.h"
 #include "riryoku.h"
-#include "thousand_energy.h"
 #include "effect_skeleton.h"
-#include "limiter_removal.h"
 #include "imperial_order.h"
 #include "royal_decree.h"
-#include "burning_land.h"
 #include "dark_snake_syndrome.h"
 #include "duel_helpers.h"
 #include "sasuke_samurai_2.h"
-#include "bottomless_shifting_sand.h"
 #include "continuous_trap_turn_start.h"
-#include "dark_dust_spirit.h"
-#include "needle_wall.h"
 #include "tour_of_doom.h"
 #include "venom_swamp.h"
 #include "glorious_illusion.h"
@@ -32,18 +26,15 @@
 #include "garonith_lightsworn_dragon.h"
 #include "raiden_hand_of_the_lightsworn.h"
 #include "michael_the_arch_lightsworn.h"
-#include "silent_magician_lv4.h"
 #include "cannot_attack_this_turn.h"
 #include "morphtronic_magnen_bar.h"
 #include "destiny_hero_doom_lord.h"
-#include "bazoo_the_soul_eater.h"
 #include "helios_duo_megistus.h"
 #include "helios_trice_megistus.h"
 #include "aroma_jar.h"
 #include "contact_fusion_end_phase.h"
 #include "destiny_hero_double_dude.h"
 #include "weapon_change.h"
-#include "mirror_wall.h"
 #include "cyber_barrier_dragon.h"
 #include "ectoplasmer.h"
 #include "future_fusion.h"
@@ -121,12 +112,6 @@ void ResetExecutorMakyuraTurnState(void);
 void AgeUltimateOfferingSetFlags(void);
 unsigned char ShouldActivateUltimateOfferingTurnEffect(void);
 void ActivateUltimateOfferingTurnEffect(void);
-void AgeFairyBoxSetFlags(void);
-unsigned char ShouldActivateFairyBoxUpkeep(void);
-void ActivateFairyBoxUpkeep(void);
-void AgeMirrorWallSetFlags(void);
-unsigned char ShouldActivateMirrorWallUpkeep(void);
-void ActivateMirrorWallUpkeep(void);
 void AgeWaveMotionCannonTurns(void);
 void AgeFinalCountdownTurns(void);
 unsigned char ShouldActivateBowganianTurnEffect(void);
@@ -162,8 +147,6 @@ void sub_80408BC(void);
 void sub_802ADA4(void);
 void ResetTempStagesForAllCards(void);
 void DestroyKarateManAtEndOfTurn(void);
-void DestroyThousandEnergyMonstersAtEndOfTurn(void);
-void DestroyLimiterRemovalMonstersAtEndOfTurn(void);
 
 static void DestroyInstantFusionMonstersAtEndPhase(void)
 {
@@ -237,8 +220,6 @@ static const TurnEffectOverride sTurnEffectOverrides[] __attribute__((section(".
   { THE_UNHAPPY_MAIDEN, MatchGraveyardRows, NeverActivateTurnEffect, NULL },
   { DECK_DESTRUCTION_VIRUS, MatchDeckDestructionVirusRow, NULL, ActivateDeckDestructionVirusEffect },
   { ULTIMATE_OFFERING, MatchActiveDuelistBackrow, ShouldActivateUltimateOfferingTurnEffect, ActivateUltimateOfferingTurnEffect },
-  { FAIRY_BOX, MatchActiveDuelistBackrow, ShouldActivateFairyBoxUpkeep, ActivateFairyBoxUpkeep },
-  { MIRROR_WALL, MatchActiveDuelistBackrow, ShouldActivateMirrorWallUpkeep, ActivateMirrorWallUpkeep },
   { IMPERIAL_ORDER, MatchActiveDuelistBackrow, ShouldActivateImperialOrderUpkeep, ActivateImperialOrderUpkeep },
   { BOWGANIAN, MatchActiveDuelistMonsterRow, ShouldActivateBowganianTurnEffect, ActivateBowganianTurnEffect },
   { CURE_MERMAID, MatchActiveDuelistMonsterRow, ShouldActivateCureMermaidTurnEffect, ActivateCureMermaidTurnEffect },
@@ -246,7 +227,6 @@ static const TurnEffectOverride sTurnEffectOverrides[] __attribute__((section(".
   { EBON_MAGICIAN_CURRAN, MatchActiveDuelistMonsterRow, ShouldActivateEbonMagicianCurranTurnEffect, ActivateEbonMagicianCurranTurnEffect },
   { DANCING_FAIRY, MatchActiveDuelistMonsterRow, ShouldActivateDancingFairyTurnEffect, ActivateDancingFairyTurnEffect },
   { SPIRIT_OF_THE_BREEZE, MatchActiveDuelistMonsterRow, ShouldActivateSpiritOfTheBreezeTurnEffect, ActivateSpiritOfTheBreezeTurnEffect },
-  { DARK_DUST_SPIRIT, MatchActiveDuelistMonsterRow, ShouldActivateDarkDustSpiritTurnEffect, ActivateDarkDustSpiritTurnEffect },
   { DARKLORD_MARIE, MatchActiveDuelistGraveyard, NULL, ActivateDarklordMarieTurnEffect },
   { DESTINY_HERO_FEAR_MONGER, MatchActiveDuelistGraveyard, ShouldActivateDestinyHeroFearMongerTurnEffect, ActivateDestinyHeroFearMongerTurnEffect },
   { DESTINY_HERO_DOUBLE_DUDE, MatchActiveDuelistGraveyard, ShouldActivateDestinyHeroDoubleDudeTurnEffect, ActivateDestinyHeroDoubleDudeTurnEffect },
@@ -433,17 +413,11 @@ void TryActivatingTurnEffects__Replacement(void) {
   CourtOfJustice_ResetTurnState();
   ResetExecutorMakyuraTurnState();
   AgeUltimateOfferingSetFlags();
-  AgeFairyBoxSetFlags();
-  AgeMirrorWallSetFlags();
   ClearCyberBarrierDragonTurnState();
-  AgeBottomlessShiftingSandSetFlags();
   AgeWaveMotionCannonTurns();
   AgeFinalCountdownTurns();
-  TryApplyBurningLandStandbyDamage();
   TryApplyDarkSnakeSyndromeStandbyDamage();
   TryApplyMaskOfDispelStandbyDamage();
-  TryApplyMaskOfTheAccursedStandbyDamage();
-  TryApplyMirageOfNightmareStandby();
   TryApplyFutureFusionStandby();
   TryApplyMorphtronicEngineStandby();
   standbyFixedDuelist = WhoseTurn();
@@ -456,7 +430,6 @@ void TryActivatingTurnEffects__Replacement(void) {
   TryApplyCyberneticZoneStandby();
   TryApplyDifferentDimensionCapsuleStandby();
   TryApplyWeaponChangeStandby();
-  TryApplyNeedleWallStandby();
   TryApplyTourOfDoomStandby();
   TryApplyDestinyHeroDefenderStandbyDraw();
   TryApplyDestinyHeroDrawhandStandby();
@@ -465,10 +438,8 @@ void TryActivatingTurnEffects__Replacement(void) {
   TryApplySilentSwordsmanStandby();
   TryApplySilentSwordsmanZeroStandby();
   TryApplyAzureEyesSilverDragonStandby();
-  TryApplySilentMagicianLv4Standby();
   TryApplyDestinyHeroCaptainTenaciousStandby();
   TryApplyDestinyHeroDoomLordStandbyReturn();
-  TryBottomlessShiftingSandTurnStart();
   ContinuousTraps_TryActivateOnOpponentTurnStart();
   if (IsDuelOver() == 1)
     return;
@@ -478,9 +449,7 @@ void TryActivatingTurnEffects__Replacement(void) {
   }
   DestroyKarateManAtEndOfTurn();
   ClearTheBigSaturnAtkBoostAtEndOfTurn();
-  DestroyThousandEnergyMonstersAtEndOfTurn();
   EffectSkeleton_RunDelayedDestroys();
-  DestroyLimiterRemovalMonstersAtEndOfTurn();
   SasukeSamurai2_ClearInactiveBackrowTrapBlock();
   if (IsDuelOver() == 1)
     return;
@@ -639,7 +608,6 @@ void TryActivatingTurnEffects__Replacement(void) {
   TryApplyHarpiesPetPhantasmalDragonEndPhase();
   if (IsDuelOver() == 1)
     return;
-  BazooTheSoulEater_ClearAtkBoostOnEndPhase();
   ResetTempStagesForAllCards();
   AromaGarden_ReapplyTempBoostAfterReset();
   AromaGarden_OnEndPhase();

@@ -24,8 +24,8 @@ EFFECT_FN_RE = re.compile(
 )
 GATE_FN_RE = re.compile(r"^u8 (CanActivate\w+)\(void\)", re.MULTILINE)
 
-# ponytail: only GUARDIAN_TREASURE omits forbidden SFX today; extend when another card needs it
-GATES_WITHOUT_FORBIDDEN_SFX = frozenset({"GUARDIAN_TREASURE"})
+# Cards whose legacy activation gate omits the forbidden SFX. Empty: GUARDIAN_TREASURE is a skeleton entry now.
+GATES_WITHOUT_FORBIDDEN_SFX = frozenset()
 
 # Cards with CanActivate(void) but a custom pre-activation path in code_8043EF4_hooks.c
 SKIP_ACTIVATION_GATE_STEMS = frozenset({
@@ -37,15 +37,12 @@ SKIP_STEMS = frozenset({"dynamic_equip"})
 
 # Trap hook files also reached from ActivateSpellEffect__Body (not all trap_effects/*.c)
 TRAP_SPELL_DISPATCH_STEMS = frozenset({
-    "bottomless_shifting_sand",
     "coffin_seller",
     "dust_tornado",
     "harpie_lady_elegance",
     "harpies_feather_storm",
     "hysteric_party",
     "level_limit_area_a",
-    "ring_of_destruction",
-    "skull_invitation",
 })
 
 # LynJump replacements on vanilla Effect* — routed via spellEffect enum, not card-id switch

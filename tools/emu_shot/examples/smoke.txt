@@ -1,0 +1,6 @@
+# Smoke test for the SHOT_SMOKE layout: run with `--layout 3`
+# (3 = mechanics table entry 2, the last one in debug_menu_mechanics_table.inc).
+wait 600
+shot duel_start
+press A
+shot after_press_a

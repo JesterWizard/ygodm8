@@ -24,8 +24,8 @@ If the text does not fit, see "When NOT To Use".
 ## Steps
 
 1. **Pick the trigger.** Use the trigger table in `effect-data-system.md`. It sets the card kinds, when the effect fires, the guard and the OPT behaviour. Only ACTIVATE and IGNITION refuse on missing targets. An IGNITION that resolves also goes through `MarkMonsterEffectUsed` (`monster_effect_usage.c`): once-per-turn usage and `lock_after_activation` (the monster is locked for the turn) apply after it runs.
-2. **Write one entry** in the `"scripts"` array of `tools/effect_scripts_manifest.json`. The pilot entries at the end of that array are working examples. Use only the keys the trigger accepts (`trigger`, `kind`, `steps`, `opt`, `show_text`, `stays_on_field`, `meta`, `canActivate`, `afterSteps`, `comment`). Do not write `SHOW_TEXT`, `SK_DESTROY_SELF` or `END` yourself; the generator adds them.
-   - **Passive flag:** write a `RULE` entry with no steps. The flags are `PIERCING`, `CANNOT_ATTACK`, `EXTRA_ATTACK`, `DIRECT_ATTACK`, `CANNOT_BE_DESTROYED_BY_BATTLE`, `CANNOT_CHANGE_POSITION`, `UNTARGETABLE_BY_SPELLS` and `NO_TRAPS_ON_YOUR_TURN` (Sorcerer of Dark Magic's Trap lock). Monsters only. Example (Servant of Catabolism):
+2. **Write one entry** in the `"scripts"` array of `tools/effect_scripts_manifest.json`. The pilot entries at the end of that array are working examples. Use only the keys the trigger accepts (`trigger`, `kind`, `steps`, `opt`, `show_text`, `stays_on_field`, `fires_without_target`, `meta`, `canActivate`, `afterSteps`, `comment`). Do not write `SHOW_TEXT`, `SK_DESTROY_SELF` or `END` yourself; the generator adds them.
+   - **Passive flag:** write a `RULE` entry with no steps. The monster flags are `PIERCING`, `CANNOT_ATTACK`, `EXTRA_ATTACK`, `DIRECT_ATTACK`, `CANNOT_BE_DESTROYED_BY_BATTLE`, `CANNOT_CHANGE_POSITION`, `UNTARGETABLE_BY_SPELLS`, `NO_TRAPS_ON_YOUR_TURN` (Sorcerer of Dark Magic's Trap lock), `ATTACK_ONLY_IF_ALONE` and `EXTRA_ATTACK_MONSTERS_ONLY`. `NO_TRAPS` and `NO_SPELLS` are activation locks for any card kind. A Spell or Trap with `"grant": {"who", "filter"}` gives its monster flags to the matching face-up monsters (Gravity Bind, Dragon's Rage). Example (Servant of Catabolism):
 
      ```json
      { "cardId": "SERVANT_OF_CATABOLISM", "trigger": "RULE", "rules": ["DIRECT_ATTACK"] }
@@ -34,8 +34,10 @@ If the text does not fit, see "When NOT To Use".
      The flag table and its limits are in [RULE flags](../../../documentation/effect-data-system.md#rule-flags).
    - **Two effects:** a second entry for the same card is allowed only as described above. Give its steps their own array (the generator names them `s<CARD>Steps` and `s<CARD>_2Steps`). Two IGNITION or ACTIVATE entries, or two entries with the same trigger, are refused.
    - **Once per turn:** an IGNITION is once per turn unless it says `"opt": false` (Breaker's counter is its only limit). ON_STANDBY and ON_END_PHASE rows run once per face-up copy on their own; do not write a loop for copies.
-   - **Bind:** `SK_BIND` needs an ACTIVATE entry with `"kind": "SPELL"` and `"stays_on_field": true`. The generator refuses it otherwise. Its `rules` take only `CANNOT_ATTACK` and `CANNOT_CHANGE_POSITION`.
-   - **Counters and delayed destroy:** `SK_ADD_COUNTER` / `SK_REMOVE_COUNTER` act on the owning monster only (`count`, `max`, `stages`). `SK_DESTROY_AT_END_PHASE` takes `who` and `filter` and nothing else. Keys and limits are in [Skeleton ops](../../../documentation/effect-data-system.md#skeleton-ops).
+   - **Bind:** `SK_BIND` needs an ACTIVATE entry with `"kind": "SPELL"` and `"stays_on_field": true`. The generator refuses it otherwise. Its `rules` take any monster zone flag (not `NO_TRAPS` or `NO_SPELLS`).
+   - **Gated triggers:** ON_SUMMON, ON_STANDBY, ON_END_PHASE, ON_BATTLE_DESTROYS, ON_BATTLE_DAMAGE, ON_ANY_SPELL, ON_OPP_SUMMON, ON_OPP_ACTIVATE, ON_DESTROYED and ON_BATTLE_DESTROYED run the target gate, so a row fires only when its steps have a target. Add `"fires_without_target": true` only when the row must fire with no target (the list is in [Target gate](../../../documentation/effect-data-system.md#target-gate)).
+- **Turn stages:** `SK_STAGE` mode `TURN` (monsters of `who`) or `SELF_TURN` (the owning card) lasts until the End Phase ([Turn stages](../../../documentation/effect-data-system.md#turn-stages-until-the-end-phase)).
+- **Counters and delayed destroy:** `SK_ADD_COUNTER` / `SK_REMOVE_COUNTER` act on the owning monster only (`count`, `max`, `stages`). `SK_DESTROY_AT_END_PHASE` takes `who` and `filter` and nothing else. Keys and limits are in [Skeleton ops](../../../documentation/effect-data-system.md#skeleton-ops).
    - **Face-up checks:** a skeleton guard or filter that asks "is this face-up?" must use `EffectZone_IsFaceUpForEffects` (`effect_zone_state.c`), not `isFaceUp`. An attack-position summon keeps `isFaceUp` 0 until the End Phase. The legacy `effect_conditions.c` does not use the helper.
 3. **Check the filter names.**
    - `card_id` must be a constant in `include/constants/card_ids.h`. The generator rejects unknown names.
@@ -76,8 +78,8 @@ Fall back to a hand-written effect when the card needs a step the vocabulary lac
 - counters on a spell or trap zone (Spell Counters work on monster zones only), or a counter placed by an "each time a Spell is activated" trigger
 - Fusion, Ritual, Synchro or Xyz procedures (these stay summon procedures, not effects)
 - damage-step-only modifiers, copying names or effects, choose-one menus
-- costs other than LP, until-end-of-turn effects, and delayed effects other than the End Phase destroy
-- a RULE flag outside the eight listed in step 2, or one that needs a condition. A lock on a chosen monster is `SK_BIND`, not a flag, and only its two rules are wired
+- costs other than discard (`SK_DISCARD` pick), tribute (`SK_TRIBUTE`), send-self-to-GY (`SK_SEND_SELF_TO_GY`) and half LP, until-end-of-turn effects, and delayed effects other than the End Phase destroy
+- a RULE flag outside the list in step 2, or one that needs a condition other than the ones the flags already have. A lock on a chosen monster is `SK_BIND`, not a flag, and only its two rules are wired
 - a condition beyond "the targets exist"
 
 **Escape hatch:** keep the card in the same manifest but write hand-authored functions. An `"effects"` row names a `condition`, `cost`, `target` and `operation` in C (`Cond_*`, `Op_*`, `EffectOp_*`). A script entry can name `canActivate` and `afterSteps` functions. Either way there is still no LynJump per card. The C functions go in the card's hook file under `src_custom/*_effects/`.

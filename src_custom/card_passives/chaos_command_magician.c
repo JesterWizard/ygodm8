@@ -5,15 +5,12 @@
 #include "duel_helpers.h"
 #include "yubel.h"
 #include "blowback_dragon.h"
-#include "black_luster_soldier_envoy_of_the_beginning.h"
 #include "caius_the_shadow_monarch.h"
 #include "dark_magician_knight.h"
 #include "harpies_pet_baby_dragon.h"
 #include "invader_of_the_throne.h"
 #include "jowls_of_dark_demise.h"
-#include "kaiser_glider.h"
 #include "mobius_the_frost_monarch.h"
-#include "ryu_kishin_clown.h"
 #include "zaborg_the_thunder_monarch.h"
 #include "elemental_hero_gaia.h"
 #include "elemental_hero_plasma_vice.h"
@@ -58,11 +55,8 @@ static u8 IsMonsterEffectTargetingCursorState(u8 state)
     case DUEL_CURSOR_ZABORG_THE_THUNDER_MONARCH_TARGET:
     case DUEL_CURSOR_CAIUS_THE_SHADOW_MONARCH_TARGET:
     case DUEL_CURSOR_MOBIUS_THE_FROST_MONARCH_TARGET:
-    case DUEL_CURSOR_RYU_KISHIN_CLOWN_TARGET:
-    case DUEL_CURSOR_KAISER_GLIDER_TARGET:
     case DUEL_CURSOR_HARPIES_PET_BABY_DRAGON_TARGET:
     case DUEL_CURSOR_BLOWBACK_DRAGON_TARGET:
-    case DUEL_CURSOR_BLACK_LUSTER_SOLDIER_ENVOY_TARGET:
     case DUEL_CURSOR_TERRA_FIRMA_TARGET:
     case DUEL_CURSOR_ELEMENTAL_HERO_WILD_WINGMAN_TARGET:
     case DUEL_CURSOR_ELEMENTAL_HERO_GAIA_TARGET:

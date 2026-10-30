@@ -75,7 +75,7 @@ class TestSkeletonSampleCheck(unittest.TestCase):
         )
         self.assertEqual(result.returncode, 0, msg=result.stdout + result.stderr)
         self.assertIn("skeleton sample ok", result.stdout)
-        self.assertIn("trigger samples ok (9 triggers", result.stdout)
+        self.assertIn("trigger samples ok (28 triggers", result.stdout)  # S4b adds a PERMANENT sample; S7b adds ON_FLIP
 
     def test_every_trigger_has_a_sample(self):
         triggers = {s["trigger"] for s in GEN.SKELETON_TRIGGER_SAMPLES}
@@ -232,7 +232,7 @@ class TestSkeletonOpsMapped(unittest.TestCase):
 
     def test_new_ops_are_recognised_as_skeleton_ops_in_c(self):
         text = (ROOT / "src_custom" / "effect_system" / "effect_skeleton_ops.c").read_text(encoding="utf-8")
-        self.assertIn("op <= EFFECT_SCRIPT_SK_NEGATE", text)
+        self.assertIn("op <= EFFECT_SCRIPT_SK_ATK_SCALE", text)
         self.assertIn("EFFECT_SCRIPT_SK_DESTROY_SELF:", text)
         self.assertIn("EFFECT_SCRIPT_SK_NEGATE:", text)
 

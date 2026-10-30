@@ -2,3 +2,67 @@
                            sBoss_Title, sBoss_Intro, sBoss_Outro, YUBEL)
   MECHANICS_TUTORIAL_ENTRY(sMechanicsLayout_02, DUELIST_TRISTAN_092,
                            sElem_Title, sElem_Intro, sElem_Outro, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_Smoke, DUELIST_TRISTAN_092,
+                           sShot_Title_Smoke, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_ShiningDragon, DUELIST_TRISTAN_092,
+                           sShot_Title_ShiningDragon, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_SpearDragon, DUELIST_TRISTAN_092,
+                           sShot_Title_SpearDragon, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_KaiserGlider, DUELIST_TRISTAN_092,
+                           sShot_Title_KaiserGlider, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_Mefist, DUELIST_TRISTAN_092,
+                           sShot_Title_Mefist, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_Airknight, DUELIST_TRISTAN_092,
+                           sShot_Title_Airknight, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_Mataza, DUELIST_TRISTAN_092,
+                           sShot_Title_Mataza, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_GoblinKing, DUELIST_TRISTAN_092,
+                           sShot_Title_GoblinKing, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_Granadora, DUELIST_TRISTAN_092,
+                           sShot_Title_Granadora, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_GyakuGirePanda, DUELIST_TRISTAN_092,
+                           sShot_Title_GyakuGirePanda, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_BlackLusterSoldier, DUELIST_TRISTAN_092,
+                           sShot_Title_BlackLusterSoldier, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_SilentSwordsmanLv7, DUELIST_TRISTAN_092,
+                           sShot_Title_SilentSwordsmanLv7, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_AttackGuidanceArmor, DUELIST_TRISTAN_092,
+                           sShot_Title_AttackGuidanceArmor, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_RobbinGoblin, DUELIST_TRISTAN_092,
+                           sShot_Title_RobbinGoblin, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_DesCounterblow, DUELIST_TRISTAN_092,
+                           sShot_Title_DesCounterblow, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_DamagePolarizer, DUELIST_TRISTAN_092,
+                           sShot_Title_DamagePolarizer, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_RaigekiBreak, DUELIST_TRISTAN_092,
+                           sShot_Title_RaigekiBreak, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_DarkDustSpirit, DUELIST_TRISTAN_092,
+                           sShot_Title_DarkDustSpirit, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_RoyalMagicalLibrary, DUELIST_TRISTAN_092,
+                           sShot_Title_RoyalMagicalLibrary, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_SilentSwordsmanLv5, DUELIST_TRISTAN_092,
+                           sShot_Title_SilentSwordsmanLv5, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_TheinenTheGreatSphinx, DUELIST_TRISTAN_092,
+                           sShot_Title_TheinenTheGreatSphinx, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_RyuKishinClown, DUELIST_TRISTAN_092,
+                           sShot_Title_RyuKishinClown, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_OjamaTrio, DUELIST_TRISTAN_092,
+                           sShot_Title_OjamaTrio, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_HorusTheBlackFlameDragonLv6, DUELIST_TRISTAN_092,
+                           sShot_Title_HorusTheBlackFlameDragonLv6, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_RingOfDestruction, DUELIST_TRISTAN_092,
+                           sShot_Title_RingOfDestruction, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_LimiterRemoval, DUELIST_TRISTAN_092,
+                           sShot_Title_LimiterRemoval, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_GravityBind, DUELIST_TRISTAN_092,
+                           sShot_Title_GravityBind, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_MirrorWall, DUELIST_TRISTAN_092,
+                           sShot_Title_MirrorWall, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PaladinOfWhiteDragon, DUELIST_TRISTAN_092,
+                           sShot_Title_PaladinOfWhiteDragon, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_WhiteHornedDragon, DUELIST_TRISTAN_092,
+                           sShot_Title_WhiteHornedDragon, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_WildNaturesRelease, DUELIST_TRISTAN_092,
+                           sShot_Title_WildNaturesRelease, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_TornadoBird, DUELIST_TRISTAN_092,
+                           sShot_Title_TornadoBird, NULL, NULL, CARD_NONE)

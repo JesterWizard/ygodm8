@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `1224` effects
+- `1141` effects
 
 ## Tally
 
@@ -19,13 +19,8 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `The Winged Dragon Of Ra Sphere Mode` | `src_custom/activated_effects/the_winged_dragon_of_ra_sphere_mode.c` |
 | `permanent_effects` | `The Winged Dragon Of Ra Sphere Mode` | `src_custom/activated_effects/the_winged_dragon_of_ra_sphere_mode.c` |
 | `activated_effects` | `Harpies Pet Baby Dragon` | `src_custom/activated_effects/harpies_pet_baby_dragon.c` |
-| `battle_effects` | `Dark Magician Of Chaos` | `src_custom/battle_effects/dark_magician_of_chaos.c` |
 | `card_passives` | `Chaos Command Magician` | `src_custom/card_passives/chaos_command_magician.c` |
-| `permanent_effects` | `Dark Magician Of Chaos` | `src_custom/permanent_effects/dark_magician_of_chaos.c` |
-| `spell_effects` | `Big Bang Shot` | `src_custom/spell_effects/big_bang_shot.c` |
 | `activated_effects` | `Levia Dragon Daedalus` | `src_custom/activated_effects/levia_dragon_daedalus.c` |
-| `activated_effects` | `Dark Dust Spirit` | `src_custom/activated_effects/dark_dust_spirit.c` |
-| `activated_effects` | `Ryu-Kishin Clown` | `src_custom/activated_effects/ryu_kishin_clown.c` |
 | `spell_effects` | `Sparks` | `src_custom/spell_effects/sparks.c` |
 | `spell_effects` | `Hinotama` | `src_custom/spell_effects/hinotama.c` |
 | `spell_effects` | `Final Flame` | `src_custom/spell_effects/final_flame.c` |
@@ -39,9 +34,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `spell_effects` | `Exchange` | `src_custom/spell_effects/exchange.c` |
 | `spell_effects` | `Soul Exchange` | `src_custom/spell_effects/soul_exchange.c` |
 | `spell_effects` | `Mage Power` | `src_custom/spell_effects/mage_power.c` |
-| `spell_effects` | `Raregold Armor` | `src_custom/spell_effects/raregold_armor.c` |
 | `spell_effects` | `United We Stand` | `src_custom/spell_effects/united_we_stand.c` |
-| `spell_effects` | `Twin Swords of Flashing Light - Tryce` | `src_custom/spell_effects/twin_swords_of_flashing_light_tryce.c` |
 | `spell_effects` | `Mystical Space Typhoon` | `src_custom/spell_effects/mystical_space_typhoon.c` |
 | `spell_effects` | `Double Summon` | `src_custom/spell_effects/double_summon.c` |
 | `spell_effects` | `Cost Down` | `src_custom/spell_effects/cost_down.c` |
@@ -57,13 +50,11 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `spell_effects` | `Rain of Mercy` | `src_custom/spell_effects/rain_of_mercy.c` |
 | `spell_effects` | `Upstart Goblin` | `src_custom/spell_effects/upstart_goblin.c` |
 | `spell_effects` | `Reload` | `src_custom/spell_effects/reload.c` |
-| `spell_effects` | `Thousand Energy` | `src_custom/spell_effects/thousand_energy.c` |
 | `spell_effects` | `Negative Energy` | `src_custom/spell_effects/negative_energy.c` |
 | `spell_effects` | `The Dark Door` | `src_custom/spell_effects/the_dark_door.c` |
 | `spell_effects` | `Kaiser Colosseum` | `src_custom/spell_effects/kaiser_colosseum.c` |
 | `spell_effects` | `Level Limit Area B` | `src_custom/spell_effects/level_limit_area_b.c` |
 | `spell_effects` | `The Forceful Sentry` | `src_custom/spell_effects/the_forceful_sentry.c` |
-| `spell_effects` | `Limiter Removal` | `src_custom/spell_effects/limiter_removal.c` |
 | `spell_effects` | `Card Destruction` | `src_custom/spell_effects/card_destruction.c` |
 | `spell_effects` | `Dark Room Of Nightmare` | `src_custom/spell_effects/dark_room_of_nightmare.c` |
 | `spell_effects` | `Graceful Charity` | `src_custom/spell_effects/graceful_charity.c` |
@@ -93,7 +84,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Goddess Of Whim` | `src_custom/activated_effects/goddess_of_whim.c` |
 | `activated_effects` | `Giant Germ` | `src_custom/activated_effects/giant_germ.c` |
 | `activated_effects` | `Nimble Momonga` | `src_custom/activated_effects/nimble_momonga.c` |
-| `permanent_effects` | `Amazoness Tiger` | `src_custom/permanent_effects/amazoness_tiger.c` |
 | `permanent_effects` | `Burning Algae` | `src_custom/permanent_effects/burning_algae.c` |
 | `activated_effects` | `Mask Of Darkness` | `src_custom/activated_effects/mask_of_darkness.c` |
 | `activated_effects` | `Princess Of Tsurugi` | `src_custom/activated_effects/princess_of_tsurugi.c` |
@@ -110,14 +100,10 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `trap_effects` | `Mask of Restrict` | `src_custom/trap_effects/mask_of_restrict.c` |
 | `trap_effects` | `Ultimate Offering` | `src_custom/trap_effects/ultimate_offering.c` |
 | `turn_effects` | `Ultimate Offering` | `src_custom/trap_effects/ultimate_offering.c` |
-| `trap_effects` | `Fairy Box` | `src_custom/trap_effects/fairy_box.c` |
-| `trap_effects` | `Mirror Wall` | `src_custom/trap_effects/mirror_wall.c` |
 | `trap_effects` | `Dust Tornado` | `src_custom/trap_effects/dust_tornado.c` |
-| `turn_effects` | `Mirror Wall` | `src_custom/trap_effects/mirror_wall.c` |
 | `trap_effects` | `Magic Jammer` | `src_custom/trap_effects/magic_jammer.c` |
 | `trap_effects` | `Seven Tools of the Bandit` | `src_custom/trap_effects/seven_tools_of_the_bandit.c` |
 | `trap_effects` | `Rivalry of Warlords` | `src_custom/trap_effects/rivalry_of_warlords.c` |
-| `trap_effects` | `Ring of Destruction` | `src_custom/trap_effects/ring_of_destruction.c` |
 | `trap_effects` | `Magic Cylinder` | `src_custom/trap_effects/magic_cylinder.c` |
 | `trap_effects` | `Draining Shield` | `src_custom/trap_effects/draining_shield.c` |
 | `trap_effects` | `Negate Attack` | `src_custom/trap_effects/negate_attack.c` |
@@ -125,10 +111,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `trap_effects` | `Embodiment of Apophis` | `src_custom/trap_effects/embodiment_of_apophis.c` |
 | `trap_effects` | `Jar of Greed` | `src_custom/trap_effects/jar_of_greed.c` |
 | `trap_effects` | `Time Seal` | `src_custom/trap_effects/time_seal.c` |
-| `trap_effects` | `Robbin' Goblin` | `src_custom/trap_effects/robbin_goblin.c` |
-| `battle_effects` | `Robbin' Goblin` | `src_custom/trap_effects/robbin_goblin.c` |
-| `trap_effects` | `Robbin' Zombie` | `src_custom/trap_effects/robbin_zombie.c` |
-| `battle_effects` | `Robbin' Zombie` | `src_custom/trap_effects/robbin_zombie.c` |
 | `trap_effects` | `Secret Barrel` | `src_custom/trap_effects/secret_barrel.c` |
 | `trap_effects` | `Just Deserts` | `src_custom/trap_effects/just_deserts.c` |
 | `trap_effects` | `Gravity Bind` | `src_custom/trap_effects/gravity_bind.c` |
@@ -138,21 +120,14 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `trap_effects` | `World Suppression` | `src_custom/trap_effects/world_suppression.c` |
 | `trap_effects` | `Gift Of The Mystical Elf` | `src_custom/trap_effects/gift_of_the_mystical_elf.c` |
 | `trap_effects` | `Reckless Greed` | `src_custom/trap_effects/reckless_greed.c` |
-| `trap_effects` | `Ojama Trio` | `src_custom/trap_effects/ojama_trio.c` |
-| `trap_effects` | `Skull Invitation` | `src_custom/trap_effects/skull_invitation.c` |
 | `trap_effects` | `Self-Destruct Button` | `src_custom/trap_effects/self_destruct_button.c` |
 | `trap_effects` | `Blasting The Ruins` | `src_custom/trap_effects/blasting_the_ruins.c` |
-| `trap_effects` | `Curse Of Darkness` | `src_custom/trap_effects/curse_of_darkness.c` |
 | `trap_effects` | `Solar Ray` | `src_custom/trap_effects/solar_ray.c` |
 | `trap_effects` | `Solemn Wishes` | `src_custom/trap_effects/solemn_wishes.c` |
 | `trap_effects` | `Coffin Seller` | `src_custom/trap_effects/coffin_seller.c` |
-| `spell_effects` | `Curse Of Darkness` | `src_custom/trap_effects/curse_of_darkness.c` |
-| `turn_effects` | `Fairy Box` | `src_custom/trap_effects/fairy_box.c` |
 | `turn_effects` | `Imperial Order` | `src_custom/trap_effects/imperial_order.c` |
 | `trap_effects` | `Imperial Order` | `src_custom/trap_effects/imperial_order.c` |
 | `trap_effects` | `Royal Decree` | `src_custom/trap_effects/royal_decree.c` |
-| `trap_effects` | `Bottomless Shifting Sand` | `src_custom/trap_effects/bottomless_shifting_sand.c` |
-| `turn_effects` | `Bottomless Shifting Sand` | `src_custom/trap_effects/bottomless_shifting_sand.c` |
 | `field_spell_effects` | `Divine Sanctuary` | `src_custom/field_spell_effects/divine_sanctuary.c` |
 | `trap_effects` | `Angel's Tear` | `src_custom/trap_effects/angels_tear.c` |
 | `trap_effects` | `Blast Held by a Tribute` | `src_custom/trap_effects/blast_held_by_a_tribute.c` |
@@ -169,23 +144,17 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `battle_effects` | `Shinato King of A Higher Plane` | `src_custom/battle_effects/shinato_king_of_a_higher_plane.c` |
 | `battle_effects` | `Obnoxious Celtic Guardian` | `src_custom/battle_effects/obnoxious_celtic_guardian.c` |
 | `battle_effects` | `The Unhappy Maiden` | `src_custom/battle_effects/the_unhappy_maiden.c` |
-| `battle_effects` | `Spear Dragon` | `src_custom/battle_effects/spear_dragon.c` |
 | `battle_effects` | `Mad Sword Beast` | `src_custom/battle_effects/mad_sword_beast.c` |
 | `battle_effects` | `Dark Driceratops` | `src_custom/battle_effects/dark_driceratops.c` |
 | `battle_effects` | `Yata Garasu` | `src_custom/battle_effects/yata_garasu.c` |
 | `battle_effects` | `Fenrir` | `src_custom/battle_effects/fenrir.c` |
-| `battle_effects` | `Kaiser Glider` | `src_custom/battle_effects/kaiser_glider.c` |
 | `battle_effects` | `Piranha Army` | `src_custom/battle_effects/piranha_army.c` |
 | `card_passives` | `Hayabusa Knight` | `src_custom/card_passives/hayabusa_knight.c` |
-| `card_passives` | `Mataza the Zapper` | `src_custom/card_passives/mataza_the_zapper.c` |
 | `card_passives` | `Mermaid Knight` | `src_custom/card_passives/mermaid_knight.c` |
-| `card_passives` | `Twin Swords of Flashing Light - Tryce` | `src_custom/card_passives/twin_swords_of_flashing_light_tryce.c` |
 | `card_passives` | `Blue-Eyes Chaos Max Dragon` | `src_custom/card_passives/blue_eyes_chaos_max_dragon.c` |
-| `card_passives` | `Blue-Eyes Shining Dragon` | `src_custom/card_passives/blue_eyes_chaos_max_dragon.c` |
 | `card_passives` | `Tyrant Dragon` | `src_custom/card_passives/tyrant_dragon.c` |
 | `permanent_effects` | `Blue-Eyes Shining Dragon` | `src_custom/permanent_effects/blue_eyes_shining_dragon.c` |
 | `permanent_effects` | `Blue-Eyes Alternative White Dragon` | `src_custom/permanent_effects/blue_eyes_alternative_white_dragon.c` |
-| `permanent_effects` | `Spell Canceller` | `src_custom/permanent_effects/spell_canceller.c` |
 | `permanent_effects` | `Yamata Dragon` | `src_custom/permanent_effects/yamata_dragon.c` |
 | `activated_effects` | `Monster Tamer` | `src_custom/activated_effects/monster_tamer.c` |
 | `activated_effects` | `Sangan` | `src_custom/activated_effects/graveyard_draw_on_destroy.c` |
@@ -196,7 +165,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `permanent_effects` | `Caius the Shadow Monarch` | `src_custom/permanent_effects/caius_the_shadow_monarch.c` |
 | `permanent_effects` | `Zaborg the Thunder Monarch` | `src_custom/permanent_effects/zaborg_the_thunder_monarch.c` |
 | `permanent_effects` | `Marauding Captain` | `src_custom/permanent_effects/marauding_captain.c` |
-| `permanent_effects` | `Kaiser Glider` | `src_custom/permanent_effects/kaiser_glider.c` |
 | `permanent_effects` | `Moister Creature` | `src_custom/permanent_effects/moister_creature.c` |
 | `permanent_effects` | `Great Maju Garzett` | `src_custom/permanent_effects/great_maju_garzett.c` |
 | `permanent_effects` | `Maju Garzett` | `src_custom/permanent_effects/maju_garzett.c` |
@@ -206,14 +174,11 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `permanent_effects` | `The Thing in the Crater` | `src_custom/permanent_effects/the_thing_in_the_crater.c` |
 | `permanent_effects` | `Des Feral Imp` | `src_custom/permanent_effects/des_feral_imp.c` |
 | `permanent_effects` | `Arsenal Bug` | `src_custom/permanent_effects/arsenal_bug.c` |
-| `permanent_effects` | `Granadora` | `src_custom/permanent_effects/granadora.c` |
 | `permanent_effects` | `Berserk Gorilla` | `src_custom/permanent_effects/berserk_gorilla.c` |
 | `permanent_effects` | `Mobius the Frost Monarch` | `src_custom/permanent_effects/mobius_the_frost_monarch.c` |
 | `permanent_effects` | `Theban Nightmare` | `src_custom/permanent_effects/theban_nightmare.c` |
 | `permanent_effects` | `Elemental HERO Shining Flare Wingman` | `src_custom/permanent_effects/elemental_hero_shining_flare_wingman.c` |
 | `permanent_effects` | `Elemental HERO Shining Phoenix Enforcer` | `src_custom/permanent_effects/elemental_hero_shining_phoenix_enforcer.c` |
-| `permanent_effects` | `Goblin King` | `src_custom/permanent_effects/goblin_king.c` |
-| `permanent_effects` | `Gyaku-Gire Panda` | `src_custom/permanent_effects/gyaku_gire_panda.c` |
 | `permanent_effects` | `Gilasaurus` | `src_custom/permanent_effects/gilasaurus.c` |
 | `permanent_effects` | `Fenrir` | `src_custom/permanent_effects/fenrir.c` |
 | `permanent_effects` | `Maryokutai` | `src_custom/permanent_effects/maryokutai.c` |
@@ -227,23 +192,19 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `battle_effects` | `Elemental HERO Flame Wingman` | `src_custom/battle_effects/elemental_hero_flame_wingman.c` |
 | `battle_effects` | `Elemental HERO Steam Healer` | `src_custom/battle_effects/elemental_hero_steam_healer.c` |
 | `battle_effects` | `Lesser Fiend` | `src_custom/battle_effects/lesser_fiend.c` |
-| `battle_effects` | `Airknight Parshath` | `src_custom/battle_effects/airknight_parshath.c` |
 | `battle_effects` | `Needle Burrower / KA-2 Des Scissors` | `src_custom/battle_effects/needle_burrower.c` |
 | `battle_effects` | `Hyper Hammerhead` | `src_custom/battle_effects/hyper_hammerhead.c` |
-| `battle_effects` | `Gyaku-Gire Panda` | `src_custom/battle_effects/gyaku_gire_panda.c` |
 | `battle_effects` | `Absorbing Kid from the Sky` | `src_custom/battle_effects/absorbing_kid_from_the_sky.c` |
 | `activated_effects` | `Weather Report` | `src_custom/activated_effects/weather_report.c` |
 | `activated_effects` | `The Agent Of Creation - Venus` | `src_custom/activated_effects/the_agent_of_creation_venus.c` |
 | `activated_effects` | `Stealth Bird` | `src_custom/activated_effects/stealth_bird.c` |
 | `activated_effects` | `Sasuke Samurai #2` | `src_custom/activated_effects/sasuke_samurai_2.c` |
 | `activated_effects` | `Magical Merchant` | `src_custom/activated_effects/magical_merchant.c` |
-| `battle_effects` | `Spirit Reaper` | `src_custom/battle_effects/spirit_reaper.c` |
 | `trap_effects` | `Mirror Force` | `src_custom/trap_effects/mirror_force.c` |
 | `trap_effects` | `Level Limit Area A` | `src_custom/trap_effects/level_limit_area_a.c` |
 | `activated_effects` | `Blowback Dragon` | `src_custom/activated_effects/blowback_dragon.c` |
 | `spell_effects` | `Book Of Life` | `src_custom/spell_effects/book_of_life.c` |
 | `spell_effects` | `Diffusion Wave Motion` | `src_custom/spell_effects/diffusion_wave_motion.c` |
-| `spell_effects` | `Autonomous Action Unit` | `src_custom/spell_effects/autonomous_action_unit.c` |
 | `activated_effects` | `Elemental Hero Rampart Blaster` | `src_custom/activated_effects/elemental_hero_rampart_blaster.c` |
 | `spell_effects` | `Dedication Through Light And Darkness` | `src_custom/spell_effects/dedication_through_light_and_darkness.c` |
 | `activated_effects` | `Elemental HERO Tempest` | `src_custom/activated_effects/elemental_hero_tempest.c` |
@@ -273,7 +234,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `permanent_effects` | `The Despair Uranus` | `src_custom/permanent_effects/the_despair_uranus.c` |
 | `turn_effects` | `The Supremacy Sun` | `src_custom/turn_effects/the_supremacy_sun.c` |
 | `spell_effects` | `Court Of Justice` | `src_custom/spell_effects/court_of_justice.c` |
-| `spell_effects` | `Premature Burial` | `src_custom/spell_effects/premature_burial.c` |
 | `permanent_effects` | `The Wicked Avatar` | `src_custom/permanent_effects/the_wicked_avatar.c` |
 | `spell_effects` | `Tribute Doll` | `src_custom/spell_effects/tribute_doll.c` |
 | `spell_effects` | `Trade In` | `src_custom/spell_effects/trade_in.c` |
@@ -289,8 +249,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `trap_effects` | `Anti Spell Fragrance` | `src_custom/trap_effects/anti_spell_fragrance.c` |
 | `trap_effects` | `Appropriate` | `src_custom/trap_effects/appropriate.c` |
 | `activated_effects` | `Apprentice Illusion Magician` | `src_custom/activated_effects/apprentice_illusion_magician.c` |
-| `trap_effects` | `Attack And Receive` | `src_custom/trap_effects/attack_and_receive.c` |
-| `trap_effects` | `Attack Guidance Armor` | `src_custom/trap_effects/attack_guidance_armor.c` |
 | `trap_effects` | `Attack Reflector Unit` | `src_custom/trap_effects/attack_reflector_unit.c` |
 | `trap_effects` | `Backfire` | `src_custom/trap_effects/backfire.c` |
 | `spell_effects` | `Backup Squad` | `src_custom/spell_effects/backup_squad.c` |
@@ -299,7 +257,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Armed Dragon Lv5` | `src_custom/activated_effects/armed_dragon_lv5.c` |
 | `activated_effects` | `Armed Dragon Lv7` | `src_custom/activated_effects/armed_dragon_lv7.c` |
 | `activated_effects` | `Armed Dragon Lv10` | `src_custom/activated_effects/armed_dragon_lv10.c` |
-| `trap_effects` | `Attack And Receive` | `src_custom/trap_effects/attack_and_receive.c` |
 | `trap_effects` | `Backfire` | `src_custom/trap_effects/backfire.c` |
 | `spell_effects` | `Berserker Soul` | `src_custom/spell_effects/berserker_soul.c` |
 | `spell_effects` | `Bubble Blaster` | `src_custom/spell_effects/bubble_blaster.c` |
@@ -328,7 +285,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `spell_effects` | `D Force` | `src_custom/spell_effects/d_force.c` |
 | `trap_effects` | `D Tactics` | `src_custom/trap_effects/d_tactics.c` |
 | `trap_effects` | `D Time` | `src_custom/trap_effects/d_time.c` |
-| `trap_effects` | `Damage Polarizer` | `src_custom/trap_effects/damage_polarizer.c` |
 | `activated_effects` | `Dark Blade The Dragon Knight` | `src_custom/activated_effects/dark_blade_the_dragon_knight.c` |
 | `spell_effects` | `Dark City At Midnight` | `src_custom/spell_effects/dark_city_at_midnight.c` |
 | `activated_effects` | `Dark Grepher` | `src_custom/activated_effects/dark_grepher.c` |
@@ -338,7 +294,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Darkness Neosphere` | `src_custom/activated_effects/darkness_neosphere.c` |
 | `activated_effects` | `Dark Magician The Dragon Knight` | `src_custom/activated_effects/dark_magician_the_dragon_knight.c` |
 | `activated_effects` | `Decoy Dragon` | `src_custom/activated_effects/decoy_dragon.c` |
-| `trap_effects` | `Des Counterblow` | `src_custom/trap_effects/des_counterblow.c` |
 | `permanent_effects` | `Despair From The Dark` | `src_custom/permanent_effects/despair_from_the_dark.c` |
 | `spell_effects` | `Destiny Draw` | `src_custom/spell_effects/destiny_draw.c` |
 | `activated_effects` | `Destiny End Dragoon` | `src_custom/activated_effects/destiny_end_dragoon.c` |
@@ -395,13 +350,10 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Guardian Eatos` | `src_custom/activated_effects/guardian_eatos.c` |
 | `activated_effects` | `Herald Of Creation` | `src_custom/activated_effects/herald_of_creation.c` |
 | `activated_effects` | `Holactie The Creator Of Light` | `src_custom/activated_effects/holactie_the_creator_of_light.c` |
-| `activated_effects` | `Horus The Black Flame Dragon Lv8` | `src_custom/activated_effects/horus_the_black_flame_dragon_lv8.c` |
 | `permanent_effects` | `Horus The Black Flame Dragon Lv4` | `src_custom/permanent_effects/horus_the_black_flame_dragon_lv4.c` |
-| `permanent_effects` | `Horus The Black Flame Dragon Lv6` | `src_custom/permanent_effects/horus_the_black_flame_dragon_lv6.c` |
 | `activated_effects` | `Legendary Knight Critias` | `src_custom/activated_effects/legendary_knight_critias.c` |
 | `activated_effects` | `Legendary Knight Hermos` | `src_custom/activated_effects/legendary_knight_hermos.c` |
 | `activated_effects` | `Legendary Knight Timaeus` | `src_custom/activated_effects/legendary_knight_timaeus.c` |
-| `activated_effects` | `Lekunga` | `src_custom/activated_effects/lekunga.c` |
 | `permanent_effects` | `Light And Darkness Dragon` | `src_custom/permanent_effects/light_and_darkness_dragon.c` |
 | `activated_effects` | `Lord Of The Red` | `src_custom/activated_effects/lord_of_the_red.c` |
 | `activated_effects` | `Ma At` | `src_custom/activated_effects/ma_at.c` |
@@ -411,23 +363,16 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Magical Scientist` | `src_custom/activated_effects/magical_scientist.c` |
 | `spell_effects` | `Magical Stone Excavation` | `src_custom/spell_effects/magical_stone_excavation.c` |
 | `activated_effects` | `Majestic Mech Goryu` | `src_custom/activated_effects/majestic_mech_goryu.c` |
-| `activated_effects` | `Manju Of The Ten Thousand Hands` | `src_custom/activated_effects/manju_of_the_ten_thousand_hands.c` |
 | `activated_effects` | `Man Thro Tro` | `src_custom/activated_effects/man_thro_tro.c` |
-| `activated_effects` | `Marshmallon` | `src_custom/activated_effects/marshmallon.c` |
 | `spell_effects` | `Mask Of Dispel` | `src_custom/spell_effects/mask_of_dispel.c` |
-| `spell_effects` | `Mask Of The Accursed` | `src_custom/spell_effects/mask_of_the_accursed.c` |
 | `spell_effects` | `Mausoleum Of The Emperor` | `src_custom/spell_effects/mausoleum_of_the_emperor.c` |
 | `activated_effects` | `Master Peace The True Dracoslaying King` | `src_custom/activated_effects/master_peace_the_true_dracoslaying_king.c` |
 | `activated_effects` | `Magical Scientist` | `src_custom/activated_effects/magical_scientist.c` |
 | `spell_effects` | `Magical Stone Excavation` | `src_custom/spell_effects/magical_stone_excavation.c` |
 | `activated_effects` | `Majestic Mech Goryu` | `src_custom/activated_effects/majestic_mech_goryu.c` |
-| `activated_effects` | `Manju Of The Ten Thousand Hands` | `src_custom/activated_effects/manju_of_the_ten_thousand_hands.c` |
-| `activated_effects` | `Marshmallon` | `src_custom/activated_effects/marshmallon.c` |
 | `spell_effects` | `Mask Of Dispel` | `src_custom/spell_effects/mask_of_dispel.c` |
 | `activated_effects` | `Master Peace The True Dracoslaying King` | `src_custom/activated_effects/master_peace_the_true_dracoslaying_king.c` |
-| `spell_effects` | `Mask Of The Accursed` | `src_custom/spell_effects/mask_of_the_accursed.c` |
 | `spell_effects` | `Mausoleum Of The Emperor` | `src_custom/spell_effects/mausoleum_of_the_emperor.c` |
-| `spell_effects` | `Mask Of The Accursed` | `src_custom/spell_effects/mask_of_the_accursed.c` |
 | `spell_effects` | `Mausoleum Of The Emperor` | `src_custom/spell_effects/mausoleum_of_the_emperor.c` |
 | `activated_effects` | `Mazera Deville` | `src_custom/activated_effects/mazera_deville.c` |
 | `spell_effects` | `Metamorphosis` | `src_custom/spell_effects/metamorphosis.c` |
@@ -442,7 +387,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Mucus Yolk` | `src_custom/activated_effects/mucus_yolk.c` |
 | `spell_effects` | `Mystik Wok` | `src_custom/spell_effects/mystik_wok.c` |
 | `spell_effects` | `Necrovalley` | `src_custom/spell_effects/necrovalley.c` |
-| `trap_effects` | `Needle Wall` | `src_custom/trap_effects/needle_wall.c` |
 | `activated_effects` | `Neo Blue Eyes Ultimate Dragon` | `src_custom/activated_effects/neo_blue_eyes_ultimate_dragon.c` |
 | `activated_effects` | `Neos Wiseman` | `src_custom/activated_effects/neos_wiseman.c` |
 | `activated_effects` | `Nibiru The Primal Being` | `src_custom/activated_effects/nibiru_the_primal_being.c` |
@@ -456,19 +400,12 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `spell_effects` | `Photon Generator Unit` | `src_custom/spell_effects/photon_generator_unit.c` |
 | `spell_effects` | `Poison Of The Old Man` | `src_custom/spell_effects/poison_of_the_old_man.c` |
 | `trap_effects` | `Prophecy` | `src_custom/trap_effects/prophecy.c` |
-| `trap_effects` | `Raigeki Break` | `src_custom/trap_effects/raigeki_break.c` |
 | `activated_effects` | `Protector Of The Sanctuary` | `src_custom/activated_effects/protector_of_the_sanctuary.c` |
 | `activated_effects` | `Quintet Magician` | `src_custom/activated_effects/quintet_magician.c` |
-| `spell_effects` | `Royal Magical Library` | `src_custom/spell_effects/royal_magical_library.c` |
-| `activated_effects` | `Royal Magical Library` | `src_custom/activated_effects/royal_magical_library.c` |
 | `spell_effects` | `Scapegoat` | `src_custom/spell_effects/scapegoat.c` |
 | `spell_effects` | `Second Coin Toss` | `src_custom/spell_effects/second_coin_toss.c` |
 | `spell_effects` | `Secret Village Of The Spellcasters` | `src_custom/spell_effects/secret_village_of_the_spellcasters.c` |
 | `spell_effects` | `Share The Pain` | `src_custom/spell_effects/share_the_pain.c` |
-| `trap_effects` | `Sixth Sense` | `src_custom/trap_effects/sixth_sense.c` |
-| `activated_effects` | `Skilled Dark Magician` | `src_custom/activated_effects/skilled_dark_magician.c` |
-| `activated_effects` | `Skilled White Magician` | `src_custom/activated_effects/skilled_white_magician.c` |
-| `trap_effects` | `Solemn Judgment` | `src_custom/trap_effects/solemn_judgment.c` |
 | `trap_effects` | `Spark Blaster` | `src_custom/trap_effects/spark_blaster.c` |
 | `spell_effects` | `Skyscraper 2 Hero City` | `src_custom/spell_effects/skyscraper_2_hero_city.c` |
 | `spell_effects` | `The A Forces` | `src_custom/spell_effects/the_a_forces.c` |
@@ -480,23 +417,17 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `spell_effects` | `The Law Of The Normal` | `src_custom/spell_effects/the_law_of_the_normal.c` |
 | `activated_effects` | `The Legendary Exodia Incarnate` | `src_custom/activated_effects/the_legendary_exodia_incarnate.c` |
 | `spell_effects` | `The Shallow Grave` | `src_custom/spell_effects/the_shallow_grave.c` |
-| `activated_effects` | `Theinen The Great Sphinx` | `src_custom/activated_effects/theinen_the_great_sphinx.c` |
-| `activated_effects` | `Thestalos The Firestorm Monarch` | `src_custom/activated_effects/thestalos_the_firestorm_monarch.c` |
 | `permanent_effects` | `Thunder Dragon Colossus` | `src_custom/permanent_effects/thunder_dragon_colossus.c` |
 | `activated_effects` | `Thunder Dragon Titan` | `src_custom/activated_effects/thunder_dragon_titan.c` |
 | `activated_effects` | `Timaeus The Knight Of Destiny` | `src_custom/activated_effects/timaeus_the_knight_of_destiny.c` |
 | `activated_effects` | `Time Magic Hammer` | `src_custom/activated_effects/time_magic_hammer.c` |
-| `activated_effects` | `Tornado Bird` | `src_custom/activated_effects/tornado_bird.c` |
 | `trap_effects` | `Tornado Wall` | `src_custom/trap_effects/tornado_wall.c` |
 | `spell_effects` | `Toon World` | `src_custom/spell_effects/toon_world.c` |
 | `spell_effects` | `Toon World` | `src_custom/spell_effects/toon_world.c` |
-| `activated_effects` | `Tornado Bird` | `src_custom/activated_effects/tornado_bird.c` |
 | `spell_effects` | `Vision Fusion` | `src_custom/spell_effects/vision_fusion.c` |
-| `trap_effects` | `Trap Dustshoot` | `src_custom/trap_effects/trap_dustshoot.c` |
 | `trap_effects` | `Tyrant Wing` | `src_custom/trap_effects/tyrant_wing.c` |
 | `activated_effects` | `Tyrant Burst Dragon` | `src_custom/activated_effects/tyrant_burst_dragon.c` |
 | `activated_effects` | `Ultimate Conductor Tyranno` | `src_custom/activated_effects/ultimate_conductor_tyranno.c` |
-| `activated_effects` | `Ultimate Obedient Fiend` | `src_custom/activated_effects/ultimate_obedient_fiend.c` |
 | `activated_effects` | `Vision Hero Adoration` | `src_custom/activated_effects/vision_hero_adoration.c` |
 | `activated_effects` | `Vision Hero Faris` | `src_custom/activated_effects/vision_hero_faris.c` |
 | `activated_effects` | `Vision Hero Gravito` | `src_custom/activated_effects/vision_hero_gravito.c` |
@@ -691,7 +622,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Timeaus The United Dragon` | `src_custom/activated_effects/timeaus_the_united_dragon.c` |
 | `activated_effects` | `Tohushaddoll Grysta` | `src_custom/activated_effects/tohushaddoll_grysta.c` |
 | `trap_effects` | `Trap Trick` | `src_custom/trap_effects/trap_trick.c` |
-| `spell_effects` | `Triangle Ecstasy Spark` | `src_custom/spell_effects/triangle_ecstasy_spark.c` |
 | `spell_effects` | `Ultra Polymerization` | `src_custom/spell_effects/ultra_polymerization.c` |
 | `permanent_effects` | `Vennominaga The Deity Of Poisonous Snakes` | `src_custom/permanent_effects/vennominaga_the_deity_of_poisonous_snakes.c` |
 | `permanent_effects` | `Vennominon The King Of Poisonous Snakes` | `src_custom/permanent_effects/vennominon_the_king_of_poisonous_snakes.c` |
@@ -913,7 +843,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Armityle The Chaos Phantasm` | `src_custom/activated_effects/armityle_the_chaos_phantasm.c` |
 | `activated_effects` | `Babycerasaurus` | `src_custom/activated_effects/babycerasaurus.c` |
 | `activated_effects` | `Barrier Statue Of The Stormwinds` | `src_custom/activated_effects/barrier_statue_of_the_stormwinds.c` |
-| `trap_effects` | `Battle Mania` | `src_custom/trap_effects/battle_mania.c` |
 | `spell_effects` | `Big Evolution Pill` | `src_custom/spell_effects/big_evolution_pill.c` |
 | `activated_effects` | `Black Winged Dragon` | `src_custom/activated_effects/black_winged_dragon.c` |
 | `activated_effects` | `Beast Machine King Barbaros Ur` | `src_custom/activated_effects/beast_machine_king_barbaros_ur.c` |
@@ -966,7 +895,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `trap_effects` | `Macro Cosmos` | `src_custom/trap_effects/macro_cosmos.c` |
 | `trap_effects` | `Magical Arm Shield` | `src_custom/trap_effects/magical_arm_shield.c` |
 | `activated_effects` | `Magical Marionette` | `src_custom/activated_effects/magical_marionette.c` |
-| `trap_effects` | `Magicians Circle` | `src_custom/trap_effects/magicians_circle.c` |
 | `activated_effects` | `Magna Drago` | `src_custom/activated_effects/magna_drago.c` |
 | `activated_effects` | `Mirage Dragon` | `src_custom/activated_effects/mirage_dragon.c` |
 | `activated_effects` | `Montage Dragon` | `src_custom/activated_effects/montage_dragon.c` |
@@ -1011,7 +939,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Road Synchron` | `src_custom/activated_effects/road_synchron.c` |
 | `activated_effects` | `Road Warrior` | `src_custom/activated_effects/road_warrior.c` |
 | `trap_effects` | `Scrap Iron Scarecrow` | `src_custom/trap_effects/scrap_iron_scarecrow.c` |
-| `activated_effects` | `Silent Magician Lv4` | `src_custom/activated_effects/silent_magician_lv4.c` |
 | `activated_effects` | `Silent Magician Lv8` | `src_custom/activated_effects/silent_magician_lv8.c` |
 | `activated_effects` | `Simorgh Bird Of Ancestry` | `src_custom/activated_effects/simorgh_bird_of_ancestry.c` |
 | `spell_effects` | `Spell Chronicle` | `src_custom/spell_effects/spell_chronicle.c` |
@@ -1075,14 +1002,11 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Celestial Knightlord Parshath` | `src_custom/activated_effects/celestial_knightlord_parshath.c` |
 | `activated_effects` | `Chainsaw Insect` | `src_custom/activated_effects/chainsaw_insect.c` |
 | `activated_effects` | `Charm Of Shabti` | `src_custom/activated_effects/charm_of_shabti.c` |
-| `activated_effects` | `Bazoo The Soul Eater` | `src_custom/activated_effects/bazoo_the_soul_eater.c` |
 | `activated_effects` | `Ash Blossom And Joyous Spring` | `src_custom/activated_effects/ash_blossom_and_joyous_spring.c` |
 | `spell_effects` | `Double Cyclone` | `src_custom/spell_effects/double_cyclone.c` |
 | `spell_effects` | `Forbidden Chalice` | `src_custom/spell_effects/forbidden_chalice.c` |
 | `spell_effects` | `Forbidden Dress` | `src_custom/spell_effects/forbidden_dress.c` |
 | `spell_effects` | `Forbidden Lance` | `src_custom/spell_effects/forbidden_lance.c` |
-| `trap_effects` | `Dramatic Rescue` | `src_custom/trap_effects/dramatic_rescue.c` |
-| `trap_effects` | `Forgotten Temple Of The Deep` | `src_custom/trap_effects/forgotten_temple_of_the_deep.c` |
 | `activated_effects` | `Clear Vice Dragon` | `src_custom/activated_effects/clear_vice_dragon.c` |
 | `activated_effects` | `Cybernetic Magician` | `src_custom/activated_effects/cybernetic_magician.c` |
 | `activated_effects` | `Darklord Desire` | `src_custom/activated_effects/darklord_desire.c` |
@@ -1152,7 +1076,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Maxx C` | `src_custom/activated_effects/maxx_c.c` |
 | `spell_effects` | `Obliterate Blaze` | `src_custom/spell_effects/obliterate_blaze.c` |
 | `trap_effects` | `Queens Pawn` | `src_custom/trap_effects/queens_pawn.c` |
-| `trap_effects` | `Rite Of Spirit` | `src_custom/trap_effects/rite_of_spirit.c` |
 | `trap_effects` | `Soul Levy` | `src_custom/trap_effects/soul_levy.c` |
 | `spell_effects` | `Royal Tribute` | `src_custom/spell_effects/royal_tribute.c` |
 | `spell_effects` | `Salvage` | `src_custom/spell_effects/salvage.c` |
@@ -1160,9 +1083,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `spell_effects` | `Shining Sarcophagus` | `src_custom/spell_effects/shining_sarcophagus.c` |
 | `spell_effects` | `Surface` | `src_custom/spell_effects/surface.c` |
 | `activated_effects` | `Silent Swordsman` | `src_custom/activated_effects/silent_swordsman.c` |
-| `activated_effects` | `Silent Swordsman Lv3` | `src_custom/activated_effects/silent_swordsman_lv3.c` |
-| `activated_effects` | `Silent Swordsman Lv5` | `src_custom/activated_effects/silent_swordsman_lv5.c` |
-| `activated_effects` | `Silent Swordsman Lv7` | `src_custom/activated_effects/silent_swordsman_lv7.c` |
 | `activated_effects` | `Silent Swordsman Zero` | `src_custom/activated_effects/silent_swordsman_zero.c` |
 | `activated_effects` | `Soul Absorbing Bone Tower` | `src_custom/activated_effects/soul_absorbing_bone_tower.c` |
 | `activated_effects` | `Spined Gillman` | `src_custom/activated_effects/spined_gillman.c` |
@@ -1183,7 +1103,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Tualatin` | `src_custom/activated_effects/tualatin.c` |
 | `activated_effects` | `Victoria` | `src_custom/activated_effects/victoria.c` |
 | `activated_effects` | `Warm Worm` | `src_custom/activated_effects/warm_worm.c` |
-| `activated_effects` | `White Horned Dragon` | `src_custom/activated_effects/white_horned_dragon.c` |
 | `activated_effects` | `Zeradias Herald Of Heaven` | `src_custom/activated_effects/zeradias_herald_of_heaven.c` |
 | `activated_effects` | `The Agent Of Mysteru Earth` | `src_custom/activated_effects/the_agent_of_mysteru_earth.c` |
 |	`turn_effects`	|	`Bowganian`	|	`src_custom/turn_effects/bowganian.c`	|
@@ -1192,11 +1111,9 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 |	`turn_effects`	|	`Dancing Fairy`	|	`src_custom/turn_effects/dancing_fairy.c`	|
 |	`turn_effects`	|	`Spirit of the Breeze`	|	`src_custom/turn_effects/spirit_of_the_breeze.c`	|
 | `turn_effects` | `Darklord Marie` | `src_custom/turn_effects/darklord_marie.c` |
-| `card_passives` | `Reaper on the Nightmare` | `src_custom/card_passives/reaper_on_the_nightmare.c` |
 | `card_passives` | `Torpedo Fish` | `src_custom/card_passives/torpedo_fish.c` |
 | `card_passives` | `Drillago` | `src_custom/card_passives/drillago.c` |
 | `card_passives` | `Thunder Nyan Nyan` | `src_custom/card_passives/thunder_nyan_nyan.c` |
-| `battle_effects` | `Reaper on the Nightmare` | `src_custom/battle_effects/reaper_on_the_nightmare.c` |
 | `battle_effects` | `D.D. Warrior` | `src_custom/battle_effects/d_d_warrior.c` |
 | `battle_effects` | `Des Kangaroo` | `src_custom/battle_effects/des_kangaroo.c` |
 | `battle_effects` | `Ghost Knight of Jackal` | `src_custom/battle_effects/ghost_knight_of_jackal.c` |
@@ -1211,7 +1128,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 || `battle_effects` | `Elemental HERO Bladedge` | `src_custom/battle_effects/elemental_hero_bladedge.c` |
 || `activated_effects` | `Elemental HERO Bubbleman` | `src_custom/activated_effects/elemental_hero_bubbleman.c` |
 || `card_passives` | `Elemental HERO Wildheart` | `src_custom/card_passives/tyrant_dragon.c` |
-|| `permanent_effects` | `Harpie Lady 1` | `src_custom/permanent_effects/harpie_lady_1.c` |
 || `battle_effects` | `Harpie Lady 2` | `src_custom/battle_effects/harpie_lady_2.c` |
 || `battle_effects` | `Harpie Lady 3` | `src_custom/battle_effects/harpie_lady_3.c` |
 || `battle_effects` | `The Unstoppable Exodia Incarnate` | `src_custom/battle_effects/the_unstoppable_exodia_incarnate.c` |

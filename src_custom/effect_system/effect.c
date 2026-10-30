@@ -126,6 +126,45 @@ static u8 TurnDuelistOfFixed(u8 fixedDuelist)
   return INACTIVE_DUELIST;
 }
 
+/* Backrow zone (either duelist's): the zone a trap resolves from. */
+static u8 IsBackrowZone(const struct DuelCard *zone)
+{
+  u8 row;
+
+  if (!FieldRowOfZone(zone, &row))
+    return FALSE;
+  return row == INACTIVE_DUELIST_BACKROW || row == ACTIVE_DUELIST_BACKROW;
+}
+
+/* The attacker a battle-damage event names (TRAP_ON_DIRECT_DAMAGE_TAKEN): its dealing monster. Other events keep the
+ * attack window's origin (gTrapEffectData), which the ATTACKER steps read when attackerFromEvent is FALSE. */
+static void SetRunAttackerFromEvent(struct EffectRunCtx *run, const struct EffectCtx *ctx)
+{
+  run->attacker = NULL;
+  run->attackerFromEvent = FALSE;
+  if (ctx->event != NULL && ctx->event->type == EFFECT_EVENT_ON_BATTLE_DAMAGE) {
+    run->attacker = ctx->event->zone;
+    run->attackerFromEvent = TRUE;
+  }
+}
+
+/* The event's payload for "target": "EVENT" and who EVENT_CONTROLLER (effect_skeleton.h). The duelist is turn-relative, or
+ * 0xFF when the event names none (an event with no fixed controller). No event: NULL, CARD_NONE and 0xFF. */
+static void SetRunEvent(struct EffectRunCtx *run, const struct EffectCtx *ctx)
+{
+  const struct EffectEvent *ev = ctx->event;
+
+  run->eventZone = NULL;
+  run->eventCardId = CARD_NONE;
+  run->eventDuelist = 0xFF;
+  if (ev == NULL)
+    return;
+  run->eventZone = ev->zone;
+  run->eventCardId = ev->cardId;
+  if (ev->controller <= DUEL_OPPONENT)
+    run->eventDuelist = TurnDuelistOfFixed(ev->controller);
+}
+
 /* Duelist (turn-relative) who controls the card that owns ctx, and its zone when known.
  * Traps resolve on the opponent's turn, so their controller is INACTIVE. */
 static u8 ResolveController(struct EffectCtx *ctx, struct DuelCard **outZone)
@@ -178,6 +217,20 @@ static u8 ResolveController(struct EffectCtx *ctx, struct DuelCard **outZone)
   return controller;
 }
 
+/* LAST CARD at the start of a run: an ON_BATTLE_DESTROYS run starts with the battle loser (the event's param, owned by
+ * the event's fixed duelist, the loser's side). Other runs start with no last card. A run with no storage (last NULL, the
+ * target gate) keeps none. */
+static void SetRunLastCard(struct EffectRunCtx *run, const struct EffectCtx *ctx)
+{
+  const struct EffectEvent *ev = ctx->event;
+
+  if (run->last == NULL)
+    return;
+  EffectLastCard_Clear(run->last);
+  if (ev != NULL && ev->type == EFFECT_EVENT_ON_BATTLE_DESTROYS && ev->param != CARD_NONE)
+    EffectLastCard_Set(run->last, ev->param, ev->flags);
+}
+
 u8 Effect_ScriptRunFor(struct EffectCtx *ctx, const struct EffectScript **outScript,
                        struct EffectRunCtx *run)
 {
@@ -194,6 +247,10 @@ u8 Effect_ScriptRunFor(struct EffectCtx *ctx, const struct EffectScript **outScr
   run->controller = ResolveController(ctx, &zone);
   run->cardId = script->cardId;
   run->source = zone;
+  run->last = NULL;
+  run->prior = NULL;
+  SetRunAttackerFromEvent(run, ctx);
+  SetRunEvent(run, ctx);
   *outScript = script;
   return TRUE;
 }
@@ -203,6 +260,8 @@ enum DuelActionResult EffectOp_RunScript(struct EffectCtx *ctx)
   const struct EffectScript *script;
   struct DuelCard *zone = NULL;
   struct EffectRunCtx run;
+  struct EffectLastCard last;
+  struct EffectPriorCount prior;
   u8 cancelled = FALSE;
 
   if (ctx == NULL)
@@ -215,6 +274,25 @@ enum DuelActionResult EffectOp_RunScript(struct EffectCtx *ctx)
   run.controller = ResolveController(ctx, &zone);
   run.cardId = script->cardId;
   run.source = zone;
+  run.last = &last;
+  EffectPriorCount_Clear(&prior);
+  run.prior = &prior;
+  SetRunAttackerFromEvent(&run, ctx);
+  SetRunEvent(&run, ctx);
+  SetRunLastCard(&run, ctx);
+
+  /* A skeleton Trap that resolves from its backrow is turned face-up first, so the player sees it. A stays_on_field
+   * trap then stays face-up (Duel_ActivateContinuousZone); any other is flipped here and sent to the graveyard by
+   * the SK_DESTROY_SELF the generator adds. Only the trap's own activation row gets here (the gate and OPT have
+   * passed), so a refused trap stays Set. */
+  if (ctx->kind == EFFECT_KIND_TRAP && ctx->effect != NULL && zone != NULL && IsBackrowZone(zone)
+      && !EffectZone_IsFaceUpForEffects(zone)) {
+    if (ctx->effect->flags & EFFECT_FLAG_STAYS_ON_FIELD)
+      Duel_ActivateContinuousZone(zone);
+    else
+      FlipCardFaceUp(zone);
+  }
+
   if (!EffectScript_RunAsCancellable(script, &run, &cancelled))
     return DUEL_ACTION_INVALID;
   if (cancelled)
@@ -514,6 +592,57 @@ u8 Effect_CardStaysOnField(u16 cardId)
   return FALSE;
 }
 
+u8 Effect_TrapAttackWindowShouldActivate(u16 cardId)
+{
+  u16 i;
+  struct EffectCtx ctx;
+
+  if (cardId == CARD_NONE)
+    return FALSE;
+
+  for (i = CardIndexLowerBound(cardId);
+       i < EFFECT_REGISTRY_COUNT && sEffectRegistry[i].cardId == cardId; i++) {
+    const struct Effect *e = &sEffectRegistry[i];
+
+    if (e->kind != EFFECT_KIND_TRAP || e->type != EFFECT_TYPE_ACTIVATE)
+      continue;
+    if (!(e->flags & EFFECT_FLAG_WINDOW_ATTACK) || !(e->flags & EFFECT_FLAG_NEGATES_ATTACK))
+      continue;
+
+    InitCtxActivate(&ctx, cardId, EFFECT_KIND_TRAP, e);
+    if (EffectPassesCondition(e, &ctx))
+      return TRUE;
+  }
+
+  return FALSE;
+}
+
+u8 Effect_RunTrapAttackPassThrough(u16 cardId)
+{
+  u16 i;
+  u8 ran = FALSE;
+  struct EffectCtx ctx;
+
+  if (cardId == CARD_NONE)
+    return FALSE;
+
+  for (i = CardIndexLowerBound(cardId);
+       i < EFFECT_REGISTRY_COUNT && sEffectRegistry[i].cardId == cardId; i++) {
+    const struct Effect *e = &sEffectRegistry[i];
+
+    if (e->kind != EFFECT_KIND_TRAP || e->type != EFFECT_TYPE_ACTIVATE)
+      continue;
+    if (!(e->flags & EFFECT_FLAG_WINDOW_ATTACK) || (e->flags & EFFECT_FLAG_NEGATES_ATTACK))
+      continue;
+
+    InitCtxActivate(&ctx, cardId, EFFECT_KIND_TRAP, e);
+    if (EffectRunPipeline(e, &ctx) == DUEL_ACTION_OK)
+      ran = TRUE;
+  }
+
+  return ran;
+}
+
 u8 Effect_ZoneHasRule(const struct DuelCard *zone, u16 rule)
 {
   if (EffectBind_ZoneHasRule(zone, rule))
@@ -522,7 +651,31 @@ u8 Effect_ZoneHasRule(const struct DuelCard *zone, u16 rule)
   if (!EffectZone_IsFaceUpForEffects(zone))
     return FALSE;
 
-  return Effect_CardHasRule(zone->id, rule);
+  if (Effect_CardHasRule(zone->id, rule))
+    return TRUE;
+
+  /* A face-up Spell or Trap grant (sEffectGrantRows) gives the monster its rules. Walks the grant rows only. */
+  return EffectGrant_ZoneHasRule(zone, rule);
+}
+
+u8 Effect_GlobalRuleLocks(u16 rule, u16 exceptCardId)
+{
+  u8 row;
+  u8 col;
+
+  for (row = OPPONENT_BACKROW; row <= PLAYER_BACKROW; row++) {
+    for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
+      const struct DuelCard *zone = gFixedZones[row][col];
+
+      if (zone == NULL || zone->id == CARD_NONE || zone->id == exceptCardId)
+        continue;
+      if (!EffectZone_IsFaceUpForEffects(zone))
+        continue;
+      if (Effect_CardHasRule(zone->id, rule))
+        return TRUE;
+    }
+  }
+  return FALSE;
 }
 
 u8 Effect_RowHasRule(u8 turnRow, u16 rule)

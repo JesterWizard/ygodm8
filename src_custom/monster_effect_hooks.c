@@ -1,4 +1,5 @@
 #include "global.h"
+#include "effect_events.h"
 #include "common-chax.h"
 #include "forbidden_chalice.h"
 #include "harpies_feather_storm.h"
@@ -30,8 +31,6 @@
 #include "jowls_of_dark_demise.h"
 #include "invader_of_the_throne.h"
 #include "possessed_dark_soul.h"
-#include "ryu_kishin_clown.h"
-#include "dark_dust_spirit.h"
 #include "levia_dragon_daedalus.h"
 #include "spirit_caller.h"
 #include "amazoness_archer.h"
@@ -60,7 +59,6 @@
 #include "elemental_hero_blazeman.h"
 #include "chiron_the_mage.h"
 #include "chaos_emperor_dragon_envoy_of_the_end.h"
-#include "black_luster_soldier_envoy_of_the_beginning.h"
 #include "lyrilusc_independent_nightingale.h"
 #include "the_big_saturn.h"
 #include "the_wicked_eraser.h"
@@ -93,12 +91,6 @@ unsigned char CanActivatePROTECTOR_OF_THE_SANCTUARY(void);
 void ActivatePROTECTOR_OF_THE_SANCTUARYEffect(void);
 unsigned char CanActivateQUINTET_MAGICIAN(void);
 void ActivateQUINTET_MAGICIANEffect(void);
-unsigned char CanActivateROYAL_MAGICAL_LIBRARY(void);
-void ActivateROYAL_MAGICAL_LIBRARYEffect(void);
-unsigned char CanActivateSKILLED_DARK_MAGICIAN(void);
-void ActivateSKILLED_DARK_MAGICIANEffect(void);
-unsigned char CanActivateSKILLED_WHITE_MAGICIAN(void);
-void ActivateSKILLED_WHITE_MAGICIANEffect(void);
 void sub_8044570(void);
 void UpdateDuelGfxExceptField(void);
 void CheckWinConditionExodia(void);
@@ -211,8 +203,6 @@ unsigned char CanActivateLEGENDARY_KNIGHT_HERMOS(void);
 void ActivateLEGENDARY_KNIGHT_HERMOSEffect(void);
 unsigned char CanActivateLEGENDARY_KNIGHT_TIMAEUS(void);
 void ActivateLEGENDARY_KNIGHT_TIMAEUSEffect(void);
-unsigned char CanActivateLEKUNGA(void);
-void ActivateLEKUNGAEffect(void);
 unsigned char CanActivateLORD_OF_THE_RED(void);
 void ActivateLORD_OF_THE_REDEffect(void);
 unsigned char CanActivateMA_AT(void);
@@ -223,14 +213,8 @@ unsigned char CanActivateMAGICAL_SCIENTIST(void);
 void ActivateMAGICAL_SCIENTISTEffect(void);
 unsigned char CanActivateMAJESTIC_MECH_GORYU(void);
 void ActivateMAJESTIC_MECH_GORYUEffect(void);
-unsigned char CanActivateMANJU_OF_THE_TEN_THOUSAND_HANDS(void);
-void ActivateMANJU_OF_THE_TEN_THOUSAND_HANDSEffect(void);
-unsigned char CanActivateMARSHMALLON(void);
-void ActivateMARSHMALLONEffect(void);
 unsigned char CanActivateMASTER_PEACE_THE_TRUE_DRACOSLAYING_KING(void);
 void ActivateMASTER_PEACE_THE_TRUE_DRACOSLAYING_KINGEffect(void);
-unsigned char CanActivateMAZERA_DEVILLE(void);
-void ActivateMAZERA_DEVILLEEffect(void);
 unsigned char CanActivateMIRROR_FORCE_DRAGON(void);
 void ActivateMIRROR_FORCE_DRAGONEffect(void);
 unsigned char CanActivateMOLTEN_ZOMBIE(void);
@@ -241,24 +225,16 @@ unsigned char CanActivateTHE_AGENT_OF_WISDOM_MERCURY(void);
 void ActivateTHE_AGENT_OF_WISDOM_MERCURYEffect(void);
 unsigned char CanActivateTHE_LEGENDARY_EXODIA_INCARNATE(void);
 void ActivateTHE_LEGENDARY_EXODIA_INCARNATEEffect(void);
-unsigned char CanActivateTHEINEN_THE_GREAT_SPHINX(void);
-void ActivateTHEINEN_THE_GREAT_SPHINXEffect(void);
-unsigned char CanActivateTHESTALOS_THE_FIRESTORM_MONARCH(void);
-void ActivateTHESTALOS_THE_FIRESTORM_MONARCHEffect(void);
 unsigned char CanActivateTHUNDER_DRAGON_TITAN(void);
 void ActivateTHUNDER_DRAGON_TITANEffect(void);
 unsigned char CanActivateTIMAEUS_THE_KNIGHT_OF_DESTINY(void);
 void ActivateTIMAEUS_THE_KNIGHT_OF_DESTINYEffect(void);
 unsigned char CanActivateTIME_MAGIC_HAMMER(void);
 void ActivateTIME_MAGIC_HAMMEREffect(void);
-unsigned char CanActivateTORNADO_BIRD(void);
-void ActivateTORNADO_BIRDEffect(void);
 unsigned char CanActivateTYRANT_BURST_DRAGON(void);
 void ActivateTYRANT_BURST_DRAGONEffect(void);
 unsigned char CanActivateULTIMATE_CONDUCTOR_TYRANNO(void);
 void ActivateULTIMATE_CONDUCTOR_TYRANNOEffect(void);
-unsigned char CanActivateULTIMATE_OBEDIENT_FIEND(void);
-void ActivateULTIMATE_OBEDIENT_FIENDEffect(void);
 unsigned char CanActivateVISION_HERO_ADORATION(void);
 void ActivateVISION_HERO_ADORATIONEffect(void);
 unsigned char CanActivateVISION_HERO_FARIS(void);
@@ -769,8 +745,6 @@ unsigned char CanActivateROAD_SYNCHRON(void);
 void ActivateROAD_SYNCHRONEffect(void);
 unsigned char CanActivateROAD_WARRIOR(void);
 void ActivateROAD_WARRIOREffect(void);
-unsigned char CanActivateSILENT_MAGICIAN_LV4(void);
-void ActivateSILENT_MAGICIAN_LV4Effect(void);
 unsigned char CanActivateSILENT_MAGICIAN_LV8(void);
 void ActivateSILENT_MAGICIAN_LV8Effect(void);
 unsigned char CanActivateSIMORGH_BIRD_OF_ANCESTRY(void);
@@ -853,8 +827,6 @@ unsigned char CanActivateCHAINSAW_INSECT(void);
 void ActivateCHAINSAW_INSECTEffect(void);
 unsigned char CanActivateCHARM_OF_SHABTI(void);
 void ActivateCHARM_OF_SHABTIEffect(void);
-unsigned char CanActivateBAZOO_THE_SOUL_EATER(void);
-void ActivateBAZOO_THE_SOUL_EATEREffect(void);
 unsigned char CanActivateASH_BLOSSOM_AND_JOYOUS_SPRING(void);
 void ActivateASH_BLOSSOM_AND_JOYOUS_SPRINGEffect(void);
 unsigned char CanActivateCLEAR_VICE_DRAGON(void);
@@ -955,12 +927,6 @@ unsigned char CanActivateMAXX_C(void);
 void ActivateMAXX_CEffect(void);
 unsigned char CanActivateSILENT_SWORDSMAN(void);
 void ActivateSILENT_SWORDSMANEffect(void);
-unsigned char CanActivateSILENT_SWORDSMAN_LV3(void);
-void ActivateSILENT_SWORDSMAN_LV3Effect(void);
-unsigned char CanActivateSILENT_SWORDSMAN_LV5(void);
-void ActivateSILENT_SWORDSMAN_LV5Effect(void);
-unsigned char CanActivateSILENT_SWORDSMAN_LV7(void);
-void ActivateSILENT_SWORDSMAN_LV7Effect(void);
 unsigned char CanActivateSILENT_SWORDSMAN_ZERO(void);
 void ActivateSILENT_SWORDSMAN_ZEROEffect(void);
 unsigned char CanActivateSOUL_ABSORBING_BONE_TOWER(void);
@@ -995,8 +961,6 @@ unsigned char CanActivateVICTORIA(void);
 void ActivateVICTORIAEffect(void);
 unsigned char CanActivateWARM_WORM(void);
 void ActivateWARM_WORMEffect(void);
-unsigned char CanActivateWHITE_HORNED_DRAGON(void);
-void ActivateWHITE_HORNED_DRAGONEffect(void);
 unsigned char CanActivateZERADIAS_HERALD_OF_HEAVEN(void);
 void ActivateZERADIAS_HERALD_OF_HEAVENEffect(void);
 unsigned char CanActivateTHE_AGENT_OF_MYSTERU_EARTH(void);
@@ -1307,12 +1271,6 @@ unsigned char CanActivateMonsterEffect(void) {
       case MONSTER_EFFECT_SPIRIT_CALLER:
         canActivate = CanActivateSpiritCaller();
         break;
-      case MONSTER_EFFECT_RYU_KISHIN_CLOWN:
-        canActivate = CanActivateRyuKishinClown();
-        break;
-      case MONSTER_EFFECT_DARK_DUST_SPIRIT:
-        canActivate = CanActivateDarkDustSpirit();
-        break;
       case MONSTER_EFFECT_LEVIA_DRAGON_DAEDALUS:
         canActivate = CanActivateLeviaDragonDaedalus();
         break;
@@ -1381,9 +1339,6 @@ unsigned char CanActivateMonsterEffect(void) {
         break;
       case MONSTER_EFFECT_CHAOS_EMPEROR_DRAGON_ENVOY_OF_THE_END:
         canActivate = CanActivateChaosEmperorDragonEnvoyOfTheEnd();
-        break;
-      case MONSTER_EFFECT_BLACK_LUSTER_SOLDIER_ENVOY_OF_THE_BEGINNING:
-        canActivate = CanActivateBlackLusterSoldierEnvoyOfTheBeginning();
         break;
       case MONSTER_EFFECT_THE_WINGED_DRAGON_OF_RA_SPHERE_MODE:
         canActivate = CanActivateTheWingedDragonOfRaSphereMode();
@@ -1622,16 +1577,6 @@ static void ActivateMonsterEffectBody(struct DuelCard *zone)
     return;
   }
 
-  if (gCardInfo.monsterEffect == MONSTER_EFFECT_RYU_KISHIN_CLOWN) {
-    ActivateRyuKishinClownEffect();
-    return;
-  }
-
-  if (gCardInfo.monsterEffect == MONSTER_EFFECT_DARK_DUST_SPIRIT) {
-    ActivateDarkDustSpiritEffect();
-    return;
-  }
-
   if (gCardInfo.monsterEffect == MONSTER_EFFECT_LEVIA_DRAGON_DAEDALUS) {
     ActivateLeviaDragonDaedalusEffect();
     return;
@@ -1739,11 +1684,6 @@ static void ActivateMonsterEffectBody(struct DuelCard *zone)
 
   if (gCardInfo.monsterEffect == MONSTER_EFFECT_CHAOS_EMPEROR_DRAGON_ENVOY_OF_THE_END) {
     ActivateChaosEmperorDragonEnvoyOfTheEndEffect();
-    return;
-  }
-
-  if (gCardInfo.monsterEffect == MONSTER_EFFECT_BLACK_LUSTER_SOLDIER_ENVOY_OF_THE_BEGINNING) {
-    ActivateBlackLusterSoldierEnvoyOfTheBeginningEffect();
     return;
   }
 
@@ -2010,10 +1950,6 @@ static void ActivateMonsterEffectBody(struct DuelCard *zone)
     ActivateLEGENDARY_KNIGHT_TIMAEUSEffect();
     return;
   }
-  if (gMonEffect.id == LEKUNGA) {
-    ActivateLEKUNGAEffect();
-    return;
-  }
   if (gMonEffect.id == LORD_OF_THE_RED) {
     ActivateLORD_OF_THE_REDEffect();
     return;
@@ -2034,20 +1970,8 @@ static void ActivateMonsterEffectBody(struct DuelCard *zone)
     ActivateMAJESTIC_MECH_GORYUEffect();
     return;
   }
-  if (gMonEffect.id == MANJU_OF_THE_TEN_THOUSAND_HANDS) {
-    ActivateMANJU_OF_THE_TEN_THOUSAND_HANDSEffect();
-    return;
-  }
-  if (gMonEffect.id == MARSHMALLON) {
-    ActivateMARSHMALLONEffect();
-    return;
-  }
   if (gMonEffect.id == MASTER_PEACE_THE_TRUE_DRACOSLAYING_KING) {
     ActivateMASTER_PEACE_THE_TRUE_DRACOSLAYING_KINGEffect();
-    return;
-  }
-  if (gMonEffect.id == MAZERA_DEVILLE) {
-    ActivateMAZERA_DEVILLEEffect();
     return;
   }
   if (gMonEffect.id == MIRROR_FORCE_DRAGON) {
@@ -2198,7 +2122,6 @@ void MonsterActionMenu__Replacement(void) {
           || zone->id == ELEMENTAL_HERO_ICE_EDGE
           || zone->id == ELEMENTAL_HERO_BLAZEMAN
           || zone->id == CHAOS_EMPEROR_DRAGON_ENVOY_OF_THE_END
-          || zone->id == BLACK_LUSTER_SOLDIER_ENVOY_OF_THE_BEGINNING
           || zone->id == THE_WINGED_DRAGON_OF_RA_SPHERE_MODE
           || zone->id == LYRILUSC_INDEPENDENT_NIGHTINGALE
           || zone->id == THE_GRAND_JUPITER
@@ -2322,6 +2245,8 @@ FAILED:
         }
         else {
           if (!isFaceUp) {
+            u8 wasSet = zone->isDefending != 0;
+
             zone->isDefending = 0;
             zone->isFaceUp = 1;
             TryAromaJarOnFaceUp(zone);
@@ -2332,17 +2257,12 @@ FAILED:
             TryElementalHeroAbsoluteZeroOnMonsterPlacement(zone);
             UpdateDuelGfxExceptField();
             TryTheWickedDreadrootEffectTextOnMonsterPlacement(zone);
+            EffectEvent_EmitFlipped(zone, wasSet);
             /* ponytail: Blazeman is NS/SS only — not Flip Summon. */
           }
-          if (gCardInfo.monsterEffect != MONSTER_EFFECT_RYU_KISHIN_CLOWN
-              && gCardInfo.monsterEffect != MONSTER_EFFECT_DARK_DUST_SPIRIT)
-            ActivateMonsterEffect();
+          ActivateMonsterEffect();
           if (gTurnDuelistBattleState[ACTIVE_DUELIST]->summoningBlocked)
             LockMonsterCardsInRow(4);
-          if (gCardInfo.monsterEffect == MONSTER_EFFECT_RYU_KISHIN_CLOWN)
-            TryActivateRyuKishinClownOnMonsterPlacement(zone);
-          if (gCardInfo.monsterEffect == MONSTER_EFFECT_DARK_DUST_SPIRIT)
-            TryActivateDarkDustSpiritOnMonsterPlacement(zone);
           if (gDuelCursor.state == DUEL_CURSOR_CANNON_SOLDIER_TARGET
               || gDuelCursor.state == DUEL_CURSOR_MAN_THRO_TRO_TARGET
               || gDuelCursor.state == DUEL_CURSOR_JOWLS_OF_DARK_DEMISE_TARGET
@@ -2350,13 +2270,11 @@ FAILED:
               || gDuelCursor.state == DUEL_CURSOR_HARPIES_PET_BABY_DRAGON_TARGET
               || gDuelCursor.state == DUEL_CURSOR_BLOWBACK_DRAGON_TARGET
               || gDuelCursor.state == DUEL_CURSOR_CYBER_LASER_DRAGON_TARGET
-              || gDuelCursor.state == DUEL_CURSOR_BLACK_LUSTER_SOLDIER_ENVOY_TARGET
               || gDuelCursor.state == DUEL_CURSOR_TERRA_FIRMA_TARGET
               || gDuelCursor.state == DUEL_CURSOR_ELEMENTAL_HERO_WILD_WINGMAN_TARGET
               || gDuelCursor.state == DUEL_CURSOR_ELEMENTAL_HERO_GAIA_TARGET
               || gDuelCursor.state == DUEL_CURSOR_ELEMENTAL_HERO_PLASMA_VICE_TARGET
               || gDuelCursor.state == DUEL_CURSOR_THE_GRAND_JUPITER_ABSORB_TARGET
-              || gDuelCursor.state == DUEL_CURSOR_RYU_KISHIN_CLOWN_TARGET
               || gDuelCursor.state == DUEL_CURSOR_AMAZONESS_ARCHER_TRIBUTE1
               || gDuelCursor.state == DUEL_CURSOR_AMAZONESS_ARCHER_TRIBUTE2
               || gDuelCursor.state == DUEL_CURSOR_ATHENA_COST_TARGET
@@ -2409,18 +2327,6 @@ FAILED:
       CheckWinConditionExodia();
       break;
   }
-  if (gMonEffect.id == ROYAL_MAGICAL_LIBRARY) {
-    ActivateROYAL_MAGICAL_LIBRARYEffect();
-    return;
-  }
-  if (gMonEffect.id == SKILLED_DARK_MAGICIAN) {
-    ActivateSKILLED_DARK_MAGICIANEffect();
-    return;
-  }
-  if (gMonEffect.id == SKILLED_WHITE_MAGICIAN) {
-    ActivateSKILLED_WHITE_MAGICIANEffect();
-    return;
-  }
   if (gMonEffect.id == THE_AGENT_OF_JUDGMENT_SATURN) {
     ActivateTHE_AGENT_OF_JUDGMENT_SATURNEffect();
     return;
@@ -2431,14 +2337,6 @@ FAILED:
   }
   if (gMonEffect.id == THE_LEGENDARY_EXODIA_INCARNATE) {
     ActivateTHE_LEGENDARY_EXODIA_INCARNATEEffect();
-    return;
-  }
-  if (gMonEffect.id == THEINEN_THE_GREAT_SPHINX) {
-    ActivateTHEINEN_THE_GREAT_SPHINXEffect();
-    return;
-  }
-  if (gMonEffect.id == THESTALOS_THE_FIRESTORM_MONARCH) {
-    ActivateTHESTALOS_THE_FIRESTORM_MONARCHEffect();
     return;
   }
   if (gMonEffect.id == THUNDER_DRAGON_TITAN) {
@@ -2453,20 +2351,12 @@ FAILED:
     ActivateTIME_MAGIC_HAMMEREffect();
     return;
   }
-  if (gMonEffect.id == TORNADO_BIRD) {
-    ActivateTORNADO_BIRDEffect();
-    return;
-  }
   if (gMonEffect.id == TYRANT_BURST_DRAGON) {
     ActivateTYRANT_BURST_DRAGONEffect();
     return;
   }
   if (gMonEffect.id == ULTIMATE_CONDUCTOR_TYRANNO) {
     ActivateULTIMATE_CONDUCTOR_TYRANNOEffect();
-    return;
-  }
-  if (gMonEffect.id == ULTIMATE_OBEDIENT_FIEND) {
-    ActivateULTIMATE_OBEDIENT_FIENDEffect();
     return;
   }
   if (gMonEffect.id == VISION_HERO_ADORATION) {
@@ -3491,10 +3381,6 @@ FAILED:
     ActivateROAD_WARRIOREffect();
     return;
   }
-  if (gMonEffect.id == SILENT_MAGICIAN_LV4) {
-    ActivateSILENT_MAGICIAN_LV4Effect();
-    return;
-  }
   if (gMonEffect.id == SILENT_MAGICIAN_LV8) {
     ActivateSILENT_MAGICIAN_LV8Effect();
     return;
@@ -3657,10 +3543,6 @@ FAILED:
   }
   if (gMonEffect.id == CHARM_OF_SHABTI) {
     ActivateCHARM_OF_SHABTIEffect();
-    return;
-  }
-  if (gMonEffect.id == BAZOO_THE_SOUL_EATER) {
-    ActivateBAZOO_THE_SOUL_EATEREffect();
     return;
   }
   if (gMonEffect.id == ASH_BLOSSOM_AND_JOYOUS_SPRING) {
@@ -3864,18 +3746,6 @@ FAILED:
     ActivateSILENT_SWORDSMANEffect();
     return;
   }
-  if (gMonEffect.id == SILENT_SWORDSMAN_LV3) {
-    ActivateSILENT_SWORDSMAN_LV3Effect();
-    return;
-  }
-  if (gMonEffect.id == SILENT_SWORDSMAN_LV5) {
-    ActivateSILENT_SWORDSMAN_LV5Effect();
-    return;
-  }
-  if (gMonEffect.id == SILENT_SWORDSMAN_LV7) {
-    ActivateSILENT_SWORDSMAN_LV7Effect();
-    return;
-  }
   if (gMonEffect.id == SILENT_SWORDSMAN_ZERO) {
     ActivateSILENT_SWORDSMAN_ZEROEffect();
     return;
@@ -3942,10 +3812,6 @@ FAILED:
   }
   if (gMonEffect.id == WARM_WORM) {
     ActivateWARM_WORMEffect();
-    return;
-  }
-  if (gMonEffect.id == WHITE_HORNED_DRAGON) {
-    ActivateWHITE_HORNED_DRAGONEffect();
     return;
   }
   if (gMonEffect.id == ZERADIAS_HERALD_OF_HEAVEN) {

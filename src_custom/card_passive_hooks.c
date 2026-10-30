@@ -11,7 +11,6 @@
 #include "executor_makyura.h"
 #include "elemental_hero_absolute_zero.h"
 #include "elemental_hero_core.h"
-#include "ojama_trio.h"
 #include "the_despair_uranus.h"
 #include "archlord_kristya.h"
 #include "the_wicked_eraser.h"
@@ -87,8 +86,6 @@ void ClearZoneAndSendMonToGraveyard__Replacement(struct DuelCard *zone, u8 turn)
   if (ShouldBlockEffectOnZone(zone))
     return;
 
-  ApplyOjamaTrioDestructionDamage(zone);
-
   if (ArchlordKristya_TrySendFaceUpFieldToDeckTop(zone, turn)) {
     XyzOverlays_OnMonsterZoneCleared(zone, turn);
     ClearZone(zone);
@@ -100,8 +97,7 @@ void ClearZoneAndSendMonToGraveyard__Replacement(struct DuelCard *zone, u8 turn)
 
     if (Duel_CardIsMonster(zone->id)
         || EmbodimentOfApophisZoneIsMonsterForm(zone)
-        || EmbodimentOfApophisZoneOnMonsterRow(zone)
-        || OjamaTrioZoneIsMonsterForm(zone))
+        || EmbodimentOfApophisZoneOnMonsterRow(zone))
       NoteGraveyardMonsterSend(zone);
     owner = GetDuelistForZone(zone);
     if (owner <= DUEL_OPPONENT && zone->id == HYSTERIC_SIGN)

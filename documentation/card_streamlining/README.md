@@ -15,6 +15,7 @@ every kept card was researched and given a one-effect suggestion, and card effec
   - [Skeleton effect system](#skeleton-effect-system)
   - [Cards moved onto skeleton entries](#cards-moved-onto-skeleton-entries)
   - [Designer decisions](#designer-decisions)
+  - [Implementation pass (2026-10-30)](#implementation-pass-2026-10-30)
 - [How the work was checked](#how-the-work-was-checked)
 - [Code Locations](#code-locations)
 - [TODO](#todo)
@@ -106,7 +107,16 @@ A card effect is one manifest entry in `tools/effect_scripts_manifest.json` `"sc
 | Face-up rule | `EffectZone_IsFaceUpForEffects`: attack-position summons keep `isFaceUp = 0` until the End Phase flip, so they count as face-up for effects |
 | State | Spell Counters, delayed destroys and target bindings live in EWRAM through the RAM map |
 
+The table above is the first round. The implementation pass added the triggers, steps, targets and RULE flags listed in
+[Implementation pass (2026-10-30)](#implementation-pass-2026-10-30).
+
 ### Cards moved onto skeleton entries
+
+**105 of the 347 kept cards** have a skeleton entry (manifest cardIds that are in the keep list). The manifest has 110
+cardIds; the other 5 are trimmed from the build. **92** of the 105 were added in the implementation pass, in the batches
+below. The first-round conversions are in the first table.
+
+First round:
 
 | Card | Entries | Before |
 |---|---|---|
@@ -122,8 +132,32 @@ A card effect is one manifest entry in `tools/effect_scripts_manifest.json` `"sc
 | Breaker the Magical Warrior | ON_SUMMON add 1 Spell Counter (+1 stage); IGNITION destroy 1 Spell/Trap then remove the counter | Bespoke counter-as-stage code |
 | Nightmare Wheel | ACTIVATE (stays on field) BIND the target (cannot attack / change position; Wheel destroyed when it leaves); ON_STANDBY 500 damage | Bespoke continuous spell |
 
-Vision HERO Increase, Reptilianne Gardna and Stardust Dragon were also converted in the first round and are now
-trimmed by the pre-GX keep list.
+Vision HERO Increase, Reptilianne Gardna, Stardust Dragon, Blue-Eyes Alternative White Dragon and Doom Virus Dragon were
+also converted in the first round and are now trimmed by the pre-GX keep list (they stay in the manifest only).
+
+Implementation-pass batches (one row per commit that added skeleton cards; the other commits of the pass add no cards):
+
+| Commit | Change | New skeleton cards |
+|---|---|---|
+| `f9f10d3` | Batch B1a: one-effect suggestions (9) | Airknight Parshath, Blue-Eyes Shining Dragon, Goblin King, Granadora, Gyaku-Gire Panda, Kaiser Glider, Mataza the Zapper, Mefist the Infernal General, Spear Dragon |
+| `6b86ae6` | Batch B1b (7 new, 2 changed) | Black Luster Soldier - Envoy of the Beginning, Emergency Provisions, King Dragun, Red Gadget, Silent Swordsman LV7, Spell Absorption, Spirit Reaper. The Creator Incarnate and Gravekeeper's Cannonholder had their entries changed (no once-per-turn), not added |
+| `746884c` | Trap windows and trap events (3) | Attack Guidance Armor, Robbin' Goblin, Sixth Sense |
+| `0761463` | Batch B2: traps on trap events (9) | Attack and Receive, Damage Polarizer, Des Counterblow, Dramatic Rescue, Forgotten Temple of the Deep, Needle Wall, Rite of Spirit, Robbin' Zombie, Rope of Life |
+| `f801a6f` | Monster events and EVENT targets (2) | Curse of Darkness, King Tiger Wanghu |
+| `c44e0c5` | Costs and conditions, S3 (2) | Raigeki Break, Solemn Judgment |
+| `36c88b7` | Batch B3a (8) | Amazoness Tiger, Dark Dust Spirit, Dark Magician of Chaos, Guardian Treasure, Harpie Lady 1, Horus the Black Flame Dragon LV8, Necrovalley, Reaper on the Nightmare |
+| `92576cb` | Batch B3b (7) | Big Bang Shot, Burning Land, Mask of the Accursed, Premature Burial, Royal Magical Library, Skilled Dark Magician, Skilled White Magician |
+| `d23bcfd` | Triggered-row gate and turn stages (4) | Silent Swordsman LV3, Silent Swordsman LV5, Theinen the Great Sphinx, Thousand Energy |
+| `d62cbfd` | Position changes and tokens (6) | Battle Mania, Lekunga, Level Limit - Area B, Ojama Trio, Ryu-Kishin Clown, Stray Lambs |
+| `67b46d4` | Batch B4 (4) | Horus the Black Flame Dragon LV6, Mazera DeVille, Silent Magician LV4, Triangle Ecstasy Spark |
+| `291e2e3` | Last Card amounts and cross-duelist Special Summons (5) | Autonomous Action Unit, Magician's Circle, Ring of Destruction, Sphinx Teleia, Thestalos the Firestorm Monarch |
+| `6ef9bd6` | Sent-to-GY trap trigger and ATK doubling / halving (4) | Fatal Abacus, Limiter Removal, Mirror Wall, Skull Invitation |
+| `315a926` | Rule grants and global locks (7) | Dragon's Rage, Gravity Bind, Royal Decree, Spell Canceller, Twin Swords of Flashing Light - Tryce, Tyrant Dragon, Ultimate Obedient Fiend |
+| `3256041` | Attack-target rules, attack triggers, coin toss (6) | Fairy Box, Magician's Valkyria, Marshmallon, Paladin of White Dragon, Raregold Armor, Staunch Defender |
+| `452472b` | Prior-count stages and new filters (5) | Bazoo the Soul-Eater, Bottomless Shifting Sand, Jowgen the Spiritualist, Manju of the Ten Thousand Hands, White-Horned Dragon |
+| `6102e65` | Return to Deck, draw to hand size, ADD_DEF, ON_FLIP (4) | Mirage of Nightmare, Tornado Bird, Trap Dustshoot, Wild Nature's Release |
+
+Total: 92 new cards in 17 commits.
 
 ### Designer decisions
 
@@ -136,6 +170,74 @@ trimmed by the pre-GX keep list.
 | Breaker the Magical Warrior | Add Spell Counters |
 | Policy | One effect per card; two only when the card needs both (e.g. a restriction plus an effect) |
 
+### Implementation pass (2026-10-30)
+
+**Asked:** apply the behaviour-change suggestions (one effect per card) as skeleton entries, build the common scaffolding
+those cards need, and take emulator screenshots of the notable cards.
+
+| Result | Count |
+|---|---:|
+| Cards moved onto skeleton entries in the pass (17 commits, see the batch table) | 92 |
+| Skeleton cards in the build (manifest cardIds in the keep list) | 105 |
+| Target cards not converted (22 one-off mechanics, 10 missing building blocks) | 32 |
+| Screenshot layouts (`--layout 3` to `--layout 34`); screenshots saved for 28 of them | 32 |
+
+Converted cards lost their bespoke C files and the effects the suggestion dropped, with exceptions listed under Limitations (Burning Land keeps its C activation). Card text is the suggested text.
+
+**Building blocks added** (all documented in [`../effect-data-system.md`](../effect-data-system.md#skeleton-effects)):
+
+| Area | Added |
+|---|---|
+| Triggers | Trap: `TRAP_ON_ATTACK`, `TRAP_ON_OPP_TURN_START`, `TRAP_ON_MY_STANDBY`, `TRAP_ON_OPP_SPELL`, `TRAP_ON_BATTLE_DAMAGE_DEALT`, `TRAP_ON_DIRECT_DAMAGE_TAKEN`, `TRAP_ON_DAMAGE_TAKEN`, `TRAP_ON_ANY_SPELL`, `TRAP_ON_CARD_SENT_TO_GY`. Monster: `ON_ANY_SPELL`, `ON_BATTLE_DESTROYS`, `ON_BATTLE_DAMAGE`, `ON_OPP_SUMMON`, `ON_ATTACK_DECLARED`, `ON_ATTACKED` (`timing` `AFTER_DAMAGE`), `ON_FLIP` |
+| Steps | `SK_DISCARD` (pick), `SK_SEND_SELF_TO_GY`, `SK_TRIBUTE`, `SK_REQUIRE` (LP, hand, GY, card on the field, opponent's hand minimum), `SK_CHANGE_POSITION`, `SK_TOKEN`, `SK_COIN`, `SK_ATK_SCALE` (DOUBLE, HALF, ZERO, ADD_DEF; `destroy_at_end_phase`), `SK_NEGATE_ATTACK`, `SK_RETURN_TO_DECK` (to hand), `SK_DRAW` `to_hand_size`, `SK_RETURN_TO_HAND` zone `SPELL_TRAP`, `SK_BIND` (any zone, a rule, `until: END_OF_TURN`), `SK_STAGE` `TURN` / `SELF_TURN` / `PER_PRIOR_COUNT`, `SK_SPECIAL_SUMMON` `from_who` / `to_who`, `SK_CHANGE_LP` `HALF` and last-card amounts, `"exact"` costs |
+| Targets and filters | `ATTACKER` and `EVENT` targets, `event_filter`, `special_summoned`, `color`, `highest_atk`, `atk_max_lp`, `face_down_only`, `defense_only`, type filters, `who` `EVENT_CONTROLLER` / `EVENT_OWNER` |
+| RULE flags | Grants from face-up Spells and Traps (and monsters); global `NO_TRAPS` and `NO_SPELLS`; `CANNOT_BE_ATTACKED`, `MUST_BE_ATTACKED`, `ATTACK_ONLY_IF_ALONE`, `EXTRA_ATTACK_MONSTERS_ONLY` |
+| Engine | Triggered rows run the target gate (`fires_without_target` keeps the old popup on rows that have none); the human picks for their own effects on either turn; skeleton Spell rows stop under Imperial Order and World Suppression; an attack trap without `SK_NEGATE_ATTACK` runs in a pass-through window and the attack goes on; ATK scale has its own store (`effect_atk_scale.c`); Special Summon marks (`effect_special_summon.c`); turn stages (`effect_turn_stages.c`); bindings for any zone rule (`effect_bind.c`) |
+
+**Fixed on the way:** the `gEffectEventHandlers` EWRAM reservation was undersized (960 bytes reserved, 1536 used) and is now
+0x800. Set monsters that attack from the monster menu now fire `ON_FLIP` (`gMonsterMenuWasSet` snapshot, `2030ad9`).
+
+**Not converted** (32 target cards). "Current C" is the status the notes record for the code that stays. A card marked
+"not recorded" has C that the pass notes do not classify. The statuses are the pass notes' own, not a rerun.
+
+| Card | Reason | Current C |
+|---|---|---|
+| Ultimate Offering | One-off: an extra summon from a trap's repeat use; the LP is charged on later placements | Partly works |
+| Wave Motion Cannon | One-off: a turn counter on a Spell zone, a second activation from the field, LP per count | Works |
+| Pyramid of Light | One-off: destroys God monsters (`SK_DESTROY` skips them by design) | Works |
+| Soul Exchange | One-off: Tribute an opponent's monster this turn | Partly works (window cleared early) |
+| Mask of Restrict | One-off: global tribute ban | Partly works (summons only) |
+| Seal of Orichalcos | Missing: `FIELD_SPELL_HOST` | Works |
+| Skill Drain | One-off: global monster-effect negation with an LP cost | Works (skeleton ignores it) |
+| Imperial Order | One-off: global Spell negation | Works |
+| Final Countdown | One-off: duel win after 20 turns | Works |
+| Wall of Revealing Light | One-off: ATK threshold lock paid with half LP | Works |
+| Harpie Lady 2 | Missing: `NEGATE_MONSTER_EFFECT` | Not recorded |
+| Harpie Lady 3 | One-off: any-battle trigger and a timed attack lock | Partly works (lock covers one turn) |
+| The Sanctuary in the Sky | One-off: field-wide battle-damage rule on a field spell | Broken (card goes to the GY) |
+| A Legendary Ocean | Missing: `FIELD_SPELL_HOST` | Works |
+| Appropriate | Missing: `TRIG_ON_DRAW` | Not recorded |
+| Armed Dragon LV5 | One-off: send a monster from hand, destroy by ATK | Works |
+| Different Dimension Capsule | One-off: face-down banish from the Deck with a Deck menu | Works (return dropped; designer to confirm) |
+| Doppelganger | Missing: `LP_FROM_EVENT_AMOUNT` | Not recorded |
+| Forced Requisition | Missing: `TRIG_ON_DISCARD` | Broken (no C today) |
+| Fusion Gate | One-off: Fusion procedure from a field spell | Works (turn-player limit not enforced) |
+| Ground Collapse | Missing: `ZONE_LOCK` | Works |
+| Last Turn | One-off: keep-one board and hand wipe | Broken (no C today) |
+| Magical Hats | One-off: Spell and Trap as 0 ATK monsters | Broken (dead code) |
+| Mask of Dispel | Missing: `BIND_BACKROW_TARGET` | Not recorded |
+| Morale Boost | One-off: equip event with equip context | Partly works (LP goes to the Morale Boost's controller, not the equipper) |
+| Ojama King | Missing: `ZONE_LOCK` | Not recorded |
+| Stronghold the Moving Fortress | One-off: trap-as-monster card kind | Broken (no C today) |
+| Tornado Wall | One-off: player-wide battle-damage prevention with a terrain condition | Probably broken (not run) |
+| Watapon | One-off: hand trigger on a search | Broken (no C today) |
+| Exchange of the Spirit | One-off: Deck and Graveyard swap | Broken (not reachable) |
+| Gravekeeper's Vassal | One-off: battle damage treated as effect damage | Broken (stub returns FALSE) |
+| Gravekeeper's Watcher | Missing: `TRIG_FROM_HAND` | Not recorded |
+
+Current C: 12 works, 5 partly works, 9 broken, 6 not recorded. The per-card annotations are in
+[`annotations.json`](annotations.json).
+
 ---
 
 ## How the work was checked
@@ -144,9 +246,15 @@ The work was split into small tasks done by Haiku workers; each task's report wa
 (rebuild, host tests, diff review, code spot checks) before it was accepted, and committed separately.
 
 - `make`: OK on every accepted task.
-- `make test-host`: the same 16 failures and 1 error that existed before the branch, and no new ones (632 tests).
-  `make test` stops at the same step.
-- Nothing was run in an emulator: in-game behaviour is from code reading and host tests.
+- `make test-host`: the same 16 failures and 1 error that existed before the branch, and no new ones (1,217 tests in the
+  last run for this pass). `make test` was not run in this pass.
+- Emulator: screenshots were taken with `tools/emu_shot.py` (libmgba, headless) for 28 of the 32 screenshot layouts
+  (`--layout 3` to `--layout 34`). Mefist, Airknight Parshath, Granadora and Gyaku-Gire Panda (layouts 7, 8, 11, 12) have
+  no saved screenshot. See [`../screenshot-harness.md`](../screenshot-harness.md) for the layout table and the input tips.
+  Every other converted card is checked by code reading and host tests only.
+- **Full-rebuild rule:** the Makefile has no header dependency tracking. After a header change, run `make clean-build`
+  and then `make` before trusting a build or a screenshot. A stale object once broke Mirror Wall; the emulator re-run caught it.
+- The screenshot runner is built with `make emu-shot` (not part of `make all`).
 
 | Round | Tasks | Result |
 |---|---|---|
@@ -154,6 +262,7 @@ The work was split into small tasks done by Haiku workers; each task's report wa
 | 2 — pre-GX keep list, research of 300 cards, 6 conversions | T6-T9 + 25 read-only batches | All approved; T6, T8, T9 revised |
 | 3 — two effects, RULE flags, decisions | T10-T12 | All approved; T10, T12 revised |
 | 4 — new blocks, 4 conversions | T13-T17 | All approved; T14-T17 revised |
+| 5 — implementation pass (screenshots, building blocks, batches B1-B4 and S-steps) | Commits in [Implementation pass](#implementation-pass-2026-10-30) | Outcome of each task: see the 2026-10-30 session log |
 
 Caught in review (selection):
 
@@ -167,6 +276,11 @@ Caught in review (selection):
 - An earlier finding was wrong: `effectUsedThisTurn` *is* cleared at the start of the owner's turn. Corrected.
 - Research batches occasionally misread the code (e.g. Negative Energy's attribute check); claims were spot-checked
   and corrected before they entered the data.
+- Implementation pass: a stale object file broke Mirror Wall after a header change; an emulator re-run caught it (hence the
+  full-rebuild rule).
+- Set attackers chosen from the monster menu did not fire `ON_FLIP`, because the Attack preview clears `isDefending` first.
+  Fixed in `2030ad9`.
+- The `gEffectEventHandlers` EWRAM reservation was undersized (960 bytes reserved, 1536 used) before S5b. It is now 0x800.
 
 ---
 
@@ -181,6 +295,12 @@ Caught in review (selection):
 | Triggers | `src_custom/effect_system/effect_skeleton_triggers.c` | Trigger guards, per-copy owner lookup |
 | Cursor pick | `src_custom/effect_system/effect_skeleton_pick.c` | Human target pick |
 | Counters / delayed destroy / binding | `src_custom/effect_system/effect_counters.c`, `effect_skeleton_delayed.c`, `effect_bind.c` | EWRAM-backed state |
+| Binding (changed in the pass) | `src_custom/effect_system/effect_bind.c` | Binds any zone rule; `until: END_OF_TURN` |
+| Turn stages | `src_custom/effect_system/effect_turn_stages.c` | `SK_STAGE` `TURN` / `SELF_TURN`: stages until the End Phase |
+| ATK scale | `src_custom/effect_system/effect_atk_scale.c`, `include/effect_atk_scale.h` | `SK_ATK_SCALE` (DOUBLE, HALF, ZERO, ADD_DEF): own store, apart from Riryoku |
+| Special Summon marks | `src_custom/effect_system/effect_special_summon.c` | Per-cell flag for the `special_summoned` filter |
+| Screenshot harness | `tools/emu_shot.py`, `tools/emu_shot/` (`emu_shot.c`, `Makefile`) | Headless libmgba runner and PPM-to-PNG wrapper; see [`../screenshot-harness.md`](../screenshot-harness.md) |
+| Screenshot layouts | `src_custom/debug/debug_menu_screenshot_layouts.c`, `include/debug_menu_screenshot_layouts.h`, `src_custom/debug/debug_menu_mechanics_table.inc` | The screenshot boards, `--layout 3` to `--layout 34` |
 | Face-up rule | `EffectZone_IsFaceUpForEffects` in `src_custom/effect_system/effect_zone_state.c` | Face-up or attack-position monster |
 | Keep list | `tools/custom_card_keep_list.json`, `tools/card_manifest.py` | Build-time trim |
 | Streamlining report | `tools/build_card_streamlining_report.py` | Writes `documentation/custom-card-streamlining.md` |
@@ -192,23 +312,55 @@ Caught in review (selection):
 
 - [ ] Designer review of the 347 suggestions; convert approved cards (start with the 64 buildable today).
 - [ ] Verify the 58 unsure era calls against a card database.
-- [ ] Breaker-style counter cards that gain counters from Spell activations (Royal Magical Library, Skilled
-  Magicians, Silent Magician LV4) need an ON_SPELL_ACTIVATED trigger.
-- [ ] RULE CANNOT_BE_DESTROYED_BY_EFFECT; counters on Spell/Trap zones; Skill Drain for skeleton effects; cancel for
-  spell activations; deck/GY pick menus; costs other than LP and counters.
+- [ ] RULE `CANNOT_BE_DESTROYED_BY_EFFECT`; counters on Spell and Trap zones; Skill Drain for skeleton effects; cancel for
+  spell activations; deck and GY pick menus; banish as a cost.
 - [ ] Fix the open engine findings in [`findings.md`](findings.md) (unwired traps, continuous traps sent to the GY,
-  Effect-menu gate for remaining bespoke ignitions, who-side inversions, missing ritual/fusion recipes).
-- [ ] Run the converted cards in an emulator.
-
----
+  Effect-menu gate for remaining bespoke ignitions, who-side inversions, missing ritual and fusion recipes).
+- [ ] Screenshot Mefist, Airknight Parshath, Granadora and Gyaku-Gire Panda (layouts 7, 8, 11, 12), which have no saved
+  screenshot. Run the other converted cards in the emulator too; see [`../screenshot-harness.md`](../screenshot-harness.md).
+- [ ] Add header dependency tracking to the Makefile (the stale-object problem below). Until then, use the full-rebuild rule.
+- [ ] Building blocks for the 10 missing-block cards: `FIELD_SPELL_HOST` (Seal of Orichalcos, A Legendary Ocean),
+  `NEGATE_MONSTER_EFFECT` (Harpie Lady 2), `TRIG_ON_DRAW` (Appropriate), `TRIG_ON_DISCARD` (Forced Requisition),
+  `LP_FROM_EVENT_AMOUNT` (Doppelganger), `ZONE_LOCK` (Ground Collapse, Ojama King), `BIND_BACKROW_TARGET` (Mask of Dispel),
+  `TRIG_FROM_HAND` (Gravekeeper's Watcher).
+- [ ] Give King Dragun a summon route (see the limitations).
+- [ ] Add the Ojama, Lamb and Lekunga token cards; tokens use the `MOON_TOKEN` stand-in today.
+- [ ] Move Necrovalley's Graveyard lock into its popup text (the lock stays in C).
+- [ ] Keep the parentheses in card texts: the font drops them ("(max 3)" shows as "max 3 ." in Royal Magical Library's popup).
 
 ## Limitations & Bugs
 
-- In-game behaviour was not run; every claim is from code reading and host tests.
-- Skeleton effects ignore Skill Drain; a cancelled pick on a Spell/Trap still resolves the rest of the script.
+- Screenshots were saved for 28 of the 32 layouts. Every other claim is from code reading and host tests.
+- Skeleton effects ignore Skill Drain. A cancelled pick on a Spell or Trap still resolves the rest of the script, and the
+  activation still counts (OPT is marked).
+- The AI simulation runs skeleton triggers. The battle-damage, sent-to-GY and attack-trigger events are not emitted in it
+  (`gHideEffectText`).
 - Bindings and counters follow the zone, not the card, if a monster moves without leaving the field (e.g. control swaps).
-- Breaker gets its counter on any summon, not only a Normal Summon; Nightmare Wheel's Standby damage now resolves before
-  the other Standby-damage cards.
-- `make test-host` still has 16 failures and 1 error that predate this branch.
+- Breaker gets its counter on any summon, not only a Normal Summon: `ON_SUMMON` fires for every summon mode.
+- Nightmare Wheel's Standby damage resolves before the other Standby-damage cards.
+- Curse of Darkness deals its damage at activation; its text says after the Spell resolves.
+- `TRAP_ON_DAMAGE_TAKEN` also counts LP paid as a cost (Solemn Judgment's payment emits `ON_LP_LOSS`).
+- Silent Swordsman LV7 and Horus LV8 negate forcedly, and once per turn.
+- Emergency Provisions: `exclude_self` is unreliable at the Spell gate, and a cancelled pick still gains LP.
+- Skull Invitation: each copy deals its damage separately, a Set copy flips on the first send, and a card that leaves for the
+  Deck or is banished also counts (legacy detection).
+- Limiter Removal doubles face-up Machines only.
+- Tokens use the `MOON_TOKEN` stand-in; there are no Ojama, Lamb or Lekunga token cards.
+- Tyrant Dragon lost its Trap immunity. Dragon's Rage pierces always. Granted battle protection applies only in battle
+  resolution; the AI checks are still card-wide.
+- `EXTRA_ATTACK_MONSTERS_ONLY` is checked when the second attack is unlocked, not at declaration.
+- Special Summon marks are lost when a monster changes control through the vanilla `CopyCard`.
+- Staunch Defender's bind applies from the next attack declaration. Its pick is not checked on a screenshot. Fairy Box shows
+  its popup even on tails.
+- Magician's Circle needs a valid Spellcaster in BOTH Decks to fire. It does not check that the attacker is a Spellcaster.
+- Burning Land keeps its C activation. Big Bang Shot, Premature Burial, Autonomous Action Unit, Twin Swords of Flashing Light
+  and Raregold Armor are no longer dynamic equips, so there is no equip link.
+- Necrovalley's Graveyard lock stays in C, and its popup text omits it.
+- On the opponent's turn the hand is not drawn, so a discard pick there shows the chosen card only in the info bar.
+- King Dragun is unsummonable: it has no Fusion recipe and no summon route.
+- Special Summon, Graveyard and Deck picks take the first match automatically, with no menu (see the effect-data doc).
+- Makefile has no header dependency tracking. After a header change, use the full-rebuild rule (`make clean-build`, then
+  `make`).
+- `make test-host` still has 16 failures and 1 error that predate this branch. The pass added none.
 - The full list of per-card mismatches and engine findings is in [`findings.md`](findings.md) and in each card's
   entry in [`../custom-card-streamlining.md`](../custom-card-streamlining.md). Report gaps against those files.

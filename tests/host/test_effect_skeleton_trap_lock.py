@@ -72,7 +72,10 @@ class TestFlagEnumAndGenerator(unittest.TestCase):
         self.assertRegex(text, r"EFFECT_RULE_NO_TRAPS_ON_YOUR_TURN = 1 << 7,")
 
     def test_generator_names_the_flag_last(self):
-        self.assertEqual(GEN.RULE_FLAG_NAMES[-1], FLAG)
+        # S6a added NO_TRAPS and NO_SPELLS after the zone flags, so the last name is now NO_SPELLS. S6b adds
+        # CANNOT_BE_ATTACKED and MUST_BE_ATTACKED after the zone flags (before the globals), so FLAG is 7th from the end.
+        self.assertEqual(GEN.RULE_FLAG_NAMES[-1], "NO_SPELLS")
+        self.assertEqual(GEN.RULE_FLAG_NAMES[-7], FLAG)
         self.assertEqual(GEN.RULE_ENUM[FLAG], "EFFECT_RULE_NO_TRAPS_ON_YOUR_TURN")
 
     def test_enum_check_passes(self):
@@ -89,13 +92,14 @@ class TestFlagEnumAndGenerator(unittest.TestCase):
         bad = {"cardId": "MONSTER_REBORN", "trigger": "RULE", "rules": [FLAG]}
         with self.assertRaises(SystemExit) as ctx:
             GEN.render_rule_table([bad], IDS)
-        self.assertIn("RULE entries are for monsters only", str(ctx.exception))
+        # S6a: a Spell may carry NO_TRAPS / NO_SPELLS or a grant; a monster-only flag without a grant is refused.
+        self.assertIn("without a grant its RULE flags are NO_TRAPS or NO_SPELLS", str(ctx.exception))
 
     def test_trap_card_is_rejected(self):
         bad = {"cardId": "MIRROR_WALL", "trigger": "RULE", "rules": [FLAG]}
         with self.assertRaises(SystemExit) as ctx:
             GEN.render_rule_table([bad], IDS)
-        self.assertIn("RULE entries are for monsters only", str(ctx.exception))
+        self.assertIn("without a grant its RULE flags are NO_TRAPS or NO_SPELLS", str(ctx.exception))
 
     def test_steps_on_the_flag_entry_are_rejected(self):
         bad = dict(ENTRY, steps=[{"op": "SK_DRAW", "who": "SELF", "count": 1}])
@@ -127,7 +131,7 @@ class TestManifestAndGeneratedTable(unittest.TestCase):
     def test_generated_rule_table_has_the_row(self):
         text = _read(REGISTRY_INC)
         self.assertIn(f"  {{ {CARD}, EFFECT_RULE_{FLAG} }},", text)
-        self.assertIn("#define EFFECT_RULE_ROW_COUNT 3", text)
+        self.assertIn("#define EFFECT_RULE_ROW_COUNT 14", text)
 
     def test_generated_registry_has_no_row_for_the_sorcerer(self):
         text = _read(REGISTRY_INC)

@@ -87,13 +87,13 @@ def _render(steps: list[dict]) -> str:
 
 
 class TestEnumAndSpecs(unittest.TestCase):
-    def test_ops_are_declared_before_destroy_self_and_negate_stays_last(self):
+    def test_ops_are_declared_before_destroy_self_and_atk_scale_stays_last(self):
         names = re.findall(r"\bEFFECT_SCRIPT_SK_[A-Z_]+\b", _read(EFFECT_SCRIPTS_H))
         for op in ("EFFECT_SCRIPT_SK_ADD_COUNTER", "EFFECT_SCRIPT_SK_REMOVE_COUNTER"):
             self.assertIn(op, names)
             self.assertLess(names.index("EFFECT_SCRIPT_SK_DESTROY_AT_END_PHASE"), names.index(op))
             self.assertLess(names.index(op), names.index("EFFECT_SCRIPT_SK_DESTROY_SELF"))
-        self.assertEqual(names[-1], "EFFECT_SCRIPT_SK_NEGATE")
+        self.assertEqual(names[-3:], ["EFFECT_SCRIPT_SK_ATK_SCALE", "EFFECT_SCRIPT_SK_COIN", "EFFECT_SCRIPT_SK_RETURN_TO_DECK"])  # S6b appends SK_COIN after SK_ATK_SCALE; S7b appends SK_RETURN_TO_DECK
 
     def test_op_map_and_specs(self):
         self.assertEqual(GEN.OP_ENUM["SK_ADD_COUNTER"], "EFFECT_SCRIPT_SK_ADD_COUNTER")
@@ -110,7 +110,7 @@ class TestEnumAndSpecs(unittest.TestCase):
 
     def test_header_and_ops_dispatch_the_new_ops(self):
         ops = _read(SKELETON_OPS_C)
-        self.assertIn("op <= EFFECT_SCRIPT_SK_NEGATE", ops)
+        self.assertIn("op <= EFFECT_SCRIPT_SK_ATK_SCALE", ops)
         self.assertIn("case EFFECT_SCRIPT_SK_ADD_COUNTER:", ops)
         self.assertIn("case EFFECT_SCRIPT_SK_REMOVE_COUNTER:", ops)
         self.assertIn("case EFFECT_SCRIPT_SK_REMOVE_COUNTER:\n    /* Needs count counters", ops)
@@ -315,19 +315,26 @@ class TestFaceUpForEffects(unittest.TestCase):
 
 
 class TestAutoPickWithoutCursor(unittest.TestCase):
-    """A pick step takes exactly one target when no cursor is shown (AI, opponent's turn, simulation)."""
+    """A pick step takes exactly one target when no cursor is shown (AI, AI simulation)."""
+
+    def test_should_ask_player_does_not_depend_on_the_turn(self):
+        body = _function_body(_read(SKELETON_OPS_C), "static u8 ShouldAskPlayer(")
+        self.assertIn("if (!(step->a1 & EFFECT_STEP_PICK))", body)
+        self.assertIn("if (FixedOf(run->controller) != DUEL_PLAYER)", body)
+        self.assertIn("return !gHideEffectText;", body)
+        self.assertNotIn("WhoseTurn()", body)
 
     def test_pick_steps_route_through_one_target_helpers(self):
         text = _read(SKELETON_OPS_C)
-        run = _function_body(text, "enum DuelActionResult EffectSkeleton_RunStep(")
+        run = _function_body(text, "static enum DuelActionResult RunStepBody(const struct EffectScriptStep *step, const struct EffectRunCtx *run)\n{")
         self.assertIn("wantsPick = (step->a1 & EFFECT_STEP_PICK) != 0;", run)
         self.assertIn("return PickOneField(SK_ACT_DESTROY, step->a1, askPlayer, step, run);", run)
-        self.assertIn("return PickOneField(SK_ACT_RETURN_TO_HAND, EFFECT_ZONE_MONSTERS, askPlayer, step, run);", run)
+        self.assertIn("return PickOneField(SK_ACT_RETURN_TO_HAND, step->a1, askPlayer, step, run);", run)  # S7b: the zone is a1
         self.assertIn("return PickOneField(SK_ACT_BANISH, step->a1, askPlayer, step, run);", run)
         self.assertIn("return StageOp(&plain, run, askPlayer, wantsPick);", run)
 
     def test_non_pick_steps_keep_one_per_side(self):
-        run = _function_body(_read(SKELETON_OPS_C), "enum DuelActionResult EffectSkeleton_RunStep(")
+        run = _function_body(_read(SKELETON_OPS_C), "static enum DuelActionResult RunStepBody(const struct EffectScriptStep *step, const struct EffectRunCtx *run)\n{")
         self.assertIn("return ForEachWho(step, run, DestroyFor);", run)
         self.assertIn("return ForEachWho(step, run, ReturnFor);", run)
         self.assertIn("return ForEachWho(step, run, BanishFor);", run)
@@ -354,7 +361,7 @@ class TestAutoPickWithoutCursor(unittest.TestCase):
     def test_stage_pick_without_cursor_stages_one_monster(self):
         stage = _function_body(_read(SKELETON_OPS_C), "static enum DuelActionResult AutoPickStage(")
         self.assertIn("AutoPickZone(step->a0, EFFECT_ZONE_MONSTERS, step->filter, SK_FLAG_FACE_UP, step->s0 > 0, run);", stage)
-        self.assertIn("ApplyStages(zone, (u8)(step->a1 == 1), step->s0);", stage)
+        self.assertIn("ApplyStages(zone, step->a1, step->s0);", stage)
 
     def test_stage_boost_without_cursor_prefers_the_own_side(self):
         text = _read(SKELETON_OPS_C)
@@ -376,7 +383,8 @@ class TestCancelledPick(unittest.TestCase):
 
     def test_cursor_cancel_reports_cancelled_for_field_and_stage_picks(self):
         text = _read(SKELETON_OPS_C)
-        self.assertEqual(text.count(": DUEL_ACTION_CANCELLED;"), 2)
+        # S4b: ChangePositionOp (SK_CHANGE_POSITION pick) is the fourth cancellable pick.
+        self.assertEqual(text.count(": DUEL_ACTION_CANCELLED;"), 5)  # S7b: AtkScalePickOne is the fifth
 
     def test_runner_stops_only_activated_scripts_and_skips_after_steps(self):
         body = _function_text(ROOT / "src_custom" / "effect_system" / "effect_scripts.c",
@@ -445,13 +453,13 @@ class TestCounterOps(unittest.TestCase):
     def test_add_op_stages_only_counters_actually_added(self):
         body = _function_body(_read(SKELETON_OPS_C), "static enum DuelActionResult AddCountersSelf(")
         self.assertIn("added = (u8)(EffectCounters_Get(zone) - before);", body)
-        self.assertIn("ApplyStages(zone, FALSE, (s32)added * (s32)step->s0);", body)
+        self.assertIn("ApplyStages(zone, EFFECT_STAGE_PERM, (s32)added * (s32)step->s0);", body)
         self.assertIn("Duel_RefreshMonsterStatOverlays();", body)
 
     def test_remove_op_gives_back_stages_per_counter_and_refreshes(self):
         body = _function_body(_read(SKELETON_OPS_C), "static enum DuelActionResult RemoveCountersSelf(")
         self.assertIn("EffectCounters_Remove(zone, step->a2)", body)
-        self.assertIn("ApplyStages(zone, FALSE, -((s32)step->a2 * (s32)step->s0));", body)
+        self.assertIn("ApplyStages(zone, EFFECT_STAGE_PERM, -((s32)step->a2 * (s32)step->s0));", body)
         self.assertIn("Duel_RefreshMonsterStatOverlays();", body)
 
     def test_gate_needs_count_counters_on_the_owning_card(self):

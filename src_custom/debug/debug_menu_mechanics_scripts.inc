@@ -69,3 +69,38 @@ static const struct MechanicsTutorialLine sElem_Outro[] APPEND_RODATA = {
   MT_LINE(PORTRAIT_YUGI, sElem_O5),
   MT_END,
 };
+
+/* ---------- Screenshot layouts (tools/emu_shot; intro/outro NULL = no textbox) ---------- */
+
+static const u8 sShot_Title_Smoke[] APPEND_RODATA = "Screenshot smoke";
+static const u8 sShot_Title_ShiningDragon[] APPEND_RODATA = "Shining Dragon";
+static const u8 sShot_Title_SpearDragon[] APPEND_RODATA = "Spear Dragon";
+static const u8 sShot_Title_KaiserGlider[] APPEND_RODATA = "Kaiser Glider";
+static const u8 sShot_Title_Mefist[] APPEND_RODATA = "Mefist";
+static const u8 sShot_Title_Airknight[] APPEND_RODATA = "Airknight";
+static const u8 sShot_Title_Mataza[] APPEND_RODATA = "Mataza";
+static const u8 sShot_Title_GoblinKing[] APPEND_RODATA = "Goblin King";
+static const u8 sShot_Title_Granadora[] APPEND_RODATA = "Granadora";
+static const u8 sShot_Title_GyakuGirePanda[] APPEND_RODATA = "Gyaku-Gire";
+static const u8 sShot_Title_BlackLusterSoldier[] APPEND_RODATA = "Black Luster Soldier";
+static const u8 sShot_Title_SilentSwordsmanLv7[] APPEND_RODATA = "Silent Swordsman LV7";
+static const u8 sShot_Title_AttackGuidanceArmor[] APPEND_RODATA = "Attack Guidance Armor";
+static const u8 sShot_Title_RobbinGoblin[] APPEND_RODATA = "Robbin' Goblin";
+static const u8 sShot_Title_DesCounterblow[] APPEND_RODATA = "Des Counterblow";
+static const u8 sShot_Title_DamagePolarizer[] APPEND_RODATA = "Damage Polarizer";
+static const u8 sShot_Title_RaigekiBreak[] APPEND_RODATA = "Raigeki Break";
+static const u8 sShot_Title_DarkDustSpirit[] APPEND_RODATA = "Dark Dust Spirit";
+static const u8 sShot_Title_RoyalMagicalLibrary[] APPEND_RODATA = "Royal Magical Library";
+static const u8 sShot_Title_SilentSwordsmanLv5[] APPEND_RODATA = "Silent Swordsman LV5";
+static const u8 sShot_Title_TheinenTheGreatSphinx[] APPEND_RODATA = "Theinen the Great Sphinx";
+static const u8 sShot_Title_RyuKishinClown[] APPEND_RODATA = "Ryu-Kishin Clown";
+static const u8 sShot_Title_OjamaTrio[] APPEND_RODATA = "Ojama Trio";
+static const u8 sShot_Title_HorusTheBlackFlameDragonLv6[] APPEND_RODATA = "Horus the Black Flame Dragon LV6";
+static const u8 sShot_Title_RingOfDestruction[] APPEND_RODATA = "Ring of Destruction";
+static const u8 sShot_Title_LimiterRemoval[] APPEND_RODATA = "Limiter Removal";
+static const u8 sShot_Title_GravityBind[] APPEND_RODATA = "Gravity Bind";
+static const u8 sShot_Title_MirrorWall[] APPEND_RODATA = "Mirror Wall";
+static const u8 sShot_Title_PaladinOfWhiteDragon[] APPEND_RODATA = "Paladin of White Dragon";
+static const u8 sShot_Title_WhiteHornedDragon[] APPEND_RODATA = "White-Horned Dragon";
+static const u8 sShot_Title_WildNaturesRelease[] APPEND_RODATA = "Wild Nature's Release";
+static const u8 sShot_Title_TornadoBird[] APPEND_RODATA = "Tornado Bird";

@@ -11,11 +11,14 @@
 #include "dark_fusion.h"
 #include "constants/card_ids.h"
 #include "duel.h"
+#include "card.h"
+#include "effect_atk_scale.h"
 #include "duel_helpers.h"
 #include "dynamic_equip.h"
 #include "en_engage_neo_space.h"
 #include "effect_events.h"
 #include "effect.h"
+#include "effect_skeleton.h"
 #include "amazoness_empress.h"
 #include "evil_assault.h"
 #include "forbidden_chalice.h"
@@ -29,7 +32,6 @@
 #include "spell_gear.h"
 #include "supreme_kings_castle.h"
 #include "tornado_wall.h"
-#include "triangle_ecstasy_spark.h"
 #include "destined_rivals.h"
 #include "meteorain.h"
 #include "harpies_feather_storm.h"
@@ -101,9 +103,7 @@ static void EffectEvent_OnFieldChangeHandler(const struct EffectEvent *ev)
 {
   (void)ev;
 
-  Duel_CheckLevelLimitAreaBAfterFieldChange();
   Duel_CheckLevelLimitAreaAAfterFieldChange();
-  Duel_CheckAmazonessTigerAfterFieldChange();
   HiddenTemplesOfNecrovalley_CheckAfterFieldChange();
   TryMaintainZeradiasHeraldOfHeaven();
 
@@ -112,7 +112,6 @@ static void EffectEvent_OnFieldChangeHandler(const struct EffectEvent *ev)
     return;
 
   Duel_CheckRivalryOfWarlordsAfterFieldChange();
-  Duel_CheckRingOfDestructionAfterFieldChange();
   TornadoWall_CheckAfterFieldChange();
 }
 
@@ -238,12 +237,27 @@ void EffectEvent_EmitSimple(u8 eventId, u16 cardId, struct DuelCard *zone)
   EffectEvent_Emit(&ev);
 }
 
-void EffectEvent_EmitLpChange(u8 controller, s32 delta)
+/* Fixed duelist (DUEL_PLAYER / DUEL_OPPONENT) for a turn-relative one (ACTIVE_DUELIST / INACTIVE_DUELIST). */
+static u8 FixedDuelistOfTurnDuelist(u8 turnDuelist)
+{
+  return ((turnDuelist == ACTIVE_DUELIST) == (WhoseTurn() == DUEL_PLAYER)) ? DUEL_PLAYER : DUEL_OPPONENT;
+}
+
+static u16 ClampEventParam(s32 value)
+{
+  if (value < 0)
+    return 0;
+  if (value > 0xFFFF)
+    return 0xFFFF;
+  return (u16)value;
+}
+
+void EffectEvent_EmitLpChange(u8 turnDuelist, s32 delta)
 {
   struct EffectEvent ev;
   u32 mag;
 
-  if (delta == 0 || controller > DUEL_OPPONENT)
+  if (delta == 0 || turnDuelist > INACTIVE_DUELIST)
     return;
 
   if (delta < 0)
@@ -257,11 +271,72 @@ void EffectEvent_EmitLpChange(u8 controller, s32 delta)
   ev.cardId = CARD_NONE;
   ev.fixedRow = 0xFF;
   ev.col = 0xFF;
-  ev.controller = controller;
+  /* Duel_ChangeLp passes a turn-relative duelist; the event carries the fixed one (as every other event does). */
+  ev.controller = FixedDuelistOfTurnDuelist(turnDuelist);
   ev.flags = 0;
   ev.param = (u16)mag;
   ev.zone = NULL;
   EffectEvent_Emit(&ev);
+}
+
+/* ON_ATTACK_DECLARED / ON_ATTACKED (see effect_events.h). The event names the defender; the attacker is the attack origin. */
+static void EmitAttackedEvent(struct DuelCard *defender, u8 flags)
+{
+  struct EffectEvent ev;
+  u8 fixedRow;
+  u8 col;
+
+  if (defender == NULL || defender->id == CARD_NONE || !Duel_FindFixedMonsterZone(defender, &fixedRow, &col))
+    return;
+
+  ev.type = EFFECT_EVENT_ON_ATTACKED;
+  ev.cardId = defender->id;
+  ev.fixedRow = fixedRow;
+  ev.col = col;
+  ev.controller = Duel_FixedDuelistForMonsterRow(fixedRow);
+  ev.flags = flags;
+  ev.param = 0;
+  ev.zone = defender;
+  EffectEvent_Emit(&ev);
+}
+
+void EffectEvent_EmitAttackDeclared(struct DuelCard *defender)
+{
+  struct EffectEvent ev;
+  u8 fixedRow = 0xFF;
+  u8 col = 0xFF;
+
+  if (gHideEffectText)
+    return;
+
+  ev.type = EFFECT_EVENT_ON_ATTACK_DECLARED;
+  ev.cardId = CARD_NONE;
+  ev.zone = NULL;
+  /* A direct attack names no monster: the attacked duelist is the one the attacker's turn does not belong to. */
+  ev.controller = WhoseTurn() == DUEL_PLAYER ? DUEL_OPPONENT : DUEL_PLAYER;
+  ev.flags = 0;
+  ev.param = 0;
+  if (defender != NULL && defender->id != CARD_NONE && Duel_FindFixedMonsterZone(defender, &fixedRow, &col)) {
+    ev.cardId = defender->id;
+    ev.zone = defender;
+    ev.controller = Duel_FixedDuelistForMonsterRow(fixedRow);
+  }
+  ev.fixedRow = fixedRow;
+  ev.col = col;
+  EffectEvent_Emit(&ev);
+
+  if (defender == NULL)
+    return;
+  /* A trigger that destroyed the defender leaves the battle with nothing to fight. */
+  VoidPendingBattleIfOpponentCardGone();
+  EmitAttackedEvent(defender, 0);
+}
+
+void EffectEvent_AttackResolved(struct DuelCard *defender)
+{
+  if (!gHideEffectText && defender != NULL)
+    EmitAttackedEvent(defender, EFFECT_EVENT_ATTACK_AFTER_DAMAGE);
+  EffectAtkScale_EndBattle();
 }
 
 void EffectEvent_EmitCardActivate(u16 cardId, struct DuelCard *zone, u8 activateFlags)
@@ -291,6 +366,144 @@ void EffectEvent_EmitCardActivate(u16 cardId, struct DuelCard *zone, u8 activate
   }
 
   EffectEvent_Emit(&ev);
+}
+
+/* ON_BATTLE_DAMAGE: the damaged duelist is fixed; the dealing monster is the other side's (its card id and zone may be
+ * CARD_NONE / NULL when the caller has none). */
+void EffectEvent_EmitBattleDamage(u8 damagedDuelist, s32 damage, u16 cardId, struct DuelCard *zone, u8 flags)
+{
+  struct EffectEvent ev;
+  u8 fixedRow;
+  u8 col;
+
+  ev.type = EFFECT_EVENT_ON_BATTLE_DAMAGE;
+  ev.cardId = cardId;
+  ev.fixedRow = 0xFF;
+  ev.col = 0xFF;
+  ev.controller = damagedDuelist;
+  ev.flags = flags;
+  ev.param = ClampEventParam(damage);
+  ev.zone = zone;
+
+  if (zone != NULL && Duel_FindFixedZone(zone, &fixedRow, &col)) {
+    ev.fixedRow = fixedRow;
+    ev.col = col;
+  }
+  EffectEvent_Emit(&ev);
+}
+
+/* ON_BATTLE_DESTROYS: controller is the winner's duelist (fixed); cardId / zone are the winning monster. */
+void EffectEvent_EmitBattleDestroys(u8 winnerDuelist, u16 cardId, struct DuelCard *zone, u16 loserCardId,
+                                   u8 loserDuelist)
+{
+  struct EffectEvent ev;
+  u8 fixedRow;
+  u8 col;
+
+  ev.type = EFFECT_EVENT_ON_BATTLE_DESTROYS;
+  ev.cardId = cardId;
+  ev.fixedRow = 0xFF;
+  ev.col = 0xFF;
+  ev.controller = winnerDuelist;
+  /* flags: the loser's fixed duelist, param: the loser's card id (the LAST CARD of the run, see SetRunLastCard). */
+  ev.flags = loserDuelist;
+  ev.param = loserCardId;
+  ev.zone = zone;
+
+  if (zone != NULL && Duel_FindFixedZone(zone, &fixedRow, &col)) {
+    ev.fixedRow = fixedRow;
+    ev.col = col;
+  }
+  EffectEvent_Emit(&ev);
+}
+
+/* ON_SENT_TO_GY. The detection is the one the legacy Skull Invitation hook used (ClearZone of a field zone): a copy that
+ * goes to or from a hand slot is not a send (EffectEvent_ShouldSuppressSentToGyOnCopy sets gSuppressSentToGyEvent in
+ * CopyCard), and the AI simulation (gHideEffectText) reports nothing. The flag is read and cleared on every ClearZone, as
+ * it always was. */
+extern u8 gSuppressSentToGyEvent;
+
+u8 EffectEvent_ShouldSuppressSentToGyOnCopy(const struct DuelCard *dst, const struct DuelCard *src)
+{
+  if (GetDuelistForZone(src) == 0xFF)
+    return FALSE;
+  /* Copying TO a hand slot (draw / return-to-hand): the ClearZone on the source zone is a copy to a field zone. */
+  if (Duel_ZoneIsHandSlot(dst))
+    return TRUE;
+  /* Copying FROM a hand slot (play a card from hand): the ClearZone on the source hand slot is the placement cleanup. */
+  if (Duel_ZoneIsHandSlot(src))
+    return TRUE;
+  return FALSE;
+}
+
+void EffectEvent_EmitSentToGraveyard(struct DuelCard *zone)
+{
+  struct EffectEvent ev;
+  u8 suppress = gSuppressSentToGyEvent;
+  u8 fixedDuelist;
+  u8 fixedRow;
+  u8 col;
+
+  gSuppressSentToGyEvent = FALSE;
+
+  if (suppress || gHideEffectText)
+    return;
+  if (zone == NULL || zone->id == CARD_NONE)
+    return;
+  fixedDuelist = GetDuelistForZone(zone);
+  if (fixedDuelist == 0xFF)
+    return;
+
+  ev.type = EFFECT_EVENT_ON_SENT_TO_GY;
+  ev.cardId = zone->id;
+  ev.fixedRow = 0xFF;
+  ev.col = 0xFF;
+  ev.controller = fixedDuelist;
+  ev.flags = 0;
+  ev.param = 0;
+  ev.zone = zone;
+
+  if (Duel_FindFixedZone(zone, &fixedRow, &col)) {
+    ev.fixedRow = fixedRow;
+    ev.col = col;
+  }
+  EffectEvent_Emit(&ev);
+}
+
+/* ON_FLIP: the zone is a monster that was a Set before this flip (wasSet, read by the caller before isFaceUp is set). The
+ * event's controller is the monster's duelist. Nothing is emitted for an attack-position monster whose isFaceUp was only 0
+ * until the End Phase, or in the AI simulation. */
+void EffectEvent_EmitFlipped(struct DuelCard *zone, u8 wasSet)
+{
+  struct EffectEvent ev;
+  u8 fixedRow;
+  u8 col;
+
+  if (!wasSet || gHideEffectText)
+    return;
+  if (zone == NULL || zone->id == CARD_NONE || !Duel_FindFixedMonsterZone(zone, &fixedRow, &col))
+    return;
+
+  ev.type = EFFECT_EVENT_ON_FLIP;
+  ev.cardId = zone->id;
+  ev.fixedRow = fixedRow;
+  ev.col = col;
+  ev.controller = Duel_FixedDuelistForMonsterRow(fixedRow);
+  ev.flags = 0;
+  ev.param = 0;
+  ev.zone = zone;
+  EffectEvent_Emit(&ev);
+}
+
+void EffectEvent_FlipFaceUp(struct DuelCard *zone)
+{
+  u8 wasSet;
+
+  if (zone == NULL)
+    return;
+  wasSet = zone->isDefending != 0 && zone->isFaceUp == 0;
+  zone->isFaceUp = TRUE;
+  EffectEvent_EmitFlipped(zone, wasSet);
 }
 
 void EffectEvent_RequestActivationNegate(void)
@@ -343,6 +556,8 @@ void EffectEvent_OnTurnBoundary(void)
   struct EffectEvent ev;
 
   EffectOpt_ClearAll();
+  EffectTurnStages_ResetAll();
+  EffectBind_OnTurnBoundary();
   AncientGearAdvance_OnTurnBoundary();
   AncientGearDrill_OnTurnBoundary();
   AncientGearFactory_OnTurnBoundary();
@@ -360,7 +575,6 @@ void EffectEvent_OnTurnBoundary(void)
   SecondCoinToss_ClearOnTurnBoundary();
   SpellGear_OnTurnBoundary();
   SupremeKingsCastle_ClearOnTurnBoundary();
-  TriangleEcstasySpark_ClearOnTurnBoundary();
   ParallelWorldFusion_ClearOnTurnBoundary();
   FusionDeployment_ClearOnTurnBoundary();
   FusionDestiny_ClearDarkHeroSpecialSummonLock();

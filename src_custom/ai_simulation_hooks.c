@@ -4,7 +4,6 @@
 #include "coffin_seller.h"
 #include "call_of_the_haunted.h"
 #include "configs/runtime.h"
-#include "dark_magician_of_chaos.h"
 #include "debug_ruleset.h"
 #include "duel.h"
 #include "expanded_graveyard.h"
@@ -142,5 +141,4 @@ void sub_800EE94__Replacement(void)
   gTheWickedAvatarLockTurnsRemaining = gAiSimSavedTheWickedAvatarLockTurnsRemaining;
   gCyberBarrierDragonUsedMask = gAiSimSavedCyberBarrierDragonUsedMask;
   ClearCoffinSellerPending();
-  ClearDarkMagicianOfChaosPending();
 }

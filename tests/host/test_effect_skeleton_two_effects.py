@@ -176,10 +176,17 @@ class TestRealManifestUnchanged(unittest.TestCase):
     def test_only_breaker_and_nightmare_wheel_have_two_entries(self):
         # Breaker the Magical Warrior: ON_SUMMON (counter) plus IGNITION (remove counter, destroy).
         # Nightmare Wheel: ACTIVATE (bind a monster) plus ON_STANDBY (500 damage).
+        # Batch B2 adds Needle Wall: TRAP_ON_OPP_TURN_START (flip face-up) plus TRAP_ON_MY_STANDBY (destroy).
         data = json.loads(MANIFEST.read_text(encoding="utf-8"))
         ids = [s["cardId"] for s in data["scripts"]]
         dupes = {i for i in ids if ids.count(i) > 1}
-        self.assertEqual(dupes, {"BREAKER_THE_MAGICAL_WARRIOR", "NIGHTMARE_WHEEL"})
+        # Batch B3b adds Burning Land (ON_STANDBY + ON_END_PHASE), Mask of the Accursed (bind + Standby),
+        # Royal Magical Library and the two Skilled Magicians (counter + IGNITION).
+        # Batch B4 adds Silent Magician LV4 (ON_ANY_SPELL counter plus ON_STANDBY evolve).
+        self.assertEqual(dupes, {"BREAKER_THE_MAGICAL_WARRIOR", "NIGHTMARE_WHEEL", "NEEDLE_WALL", "BOTTOMLESS_SHIFTING_SAND",
+                                 "BURNING_LAND", "MASK_OF_THE_ACCURSED", "ROYAL_MAGICAL_LIBRARY",
+                                 "SKILLED_DARK_MAGICIAN", "SKILLED_WHITE_MAGICIAN", "SILENT_MAGICIAN_LV4",
+                                 "MARSHMALLON"})  # S6b: ON_ATTACKED plus its battle-indestructible RULE
 
 
 if __name__ == "__main__":

@@ -8,21 +8,6 @@ void ActivateTrapEffect(u16 lp);
 
 #define TRAP_NONE 0
 
-u8 IsRoyalDecreeActiveOnField(void)
-{
-  return Duel_IsBackrowCardOnField(ROYAL_DECREE, TRUE);
-}
-
-u8 IsRoyalDecreeNegatingTrap(u16 cardId)
-{
-  if (cardId >= NUM_TOTAL_CARDS)
-    return FALSE;
-
-  return IsRoyalDecreeActiveOnField()
-      && GetTypeGroup(cardId) == TYPE_GROUP_TRAP
-      && cardId != ROYAL_DECREE;
-}
-
 static void ActivateRoyalDecreeAt(u8 col, u16 originCardId)
 {
   gTrapEffectData.originCardId = originCardId;

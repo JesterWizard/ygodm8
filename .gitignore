@@ -25,3 +25,4 @@ build/
 *.tilemap.bin
 *.tilemap.c
 .env
+tools/emu_shot/emu_shot

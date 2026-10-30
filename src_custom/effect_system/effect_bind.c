@@ -7,8 +7,9 @@
 #include "effect_skeleton.h"
 #include "imperial_order.h"
 
-/* Target-bound rules (SK_BIND). A binder is a continuous spell on a backrow zone; it binds one monster
- * (the target) and the target gets the binder's rule bits through Effect_ZoneHasRule. Slots are indexed by
+/* Target-bound rules (SK_BIND). A binder is a continuous spell on a backrow zone, or a TRAP_ON_ATTACK trap row whose
+ * bind is EFFECT_BIND_UNTIL_END_OF_TURN (it lasts after the trap leaves, until the turn boundary clears it). A binder
+ * binds one monster (the target) and the target gets the binder's rule bits through Effect_ZoneHasRule. Slots are indexed by
  * the binder's fixed backrow (0 = PLAYER_BACKROW, 1 = OPPONENT_BACKROW) and its column. Nothing is stored
  * for the target's zone itself: a binding is found from the target's fixed coordinates, so it works for a
  * face-down monster as well. Allocated in asm/ram_map_ewram.s (gEffectBindings).
@@ -59,7 +60,8 @@ static const struct DuelCard *BinderZoneOfSlot(u8 slotRow, u8 col)
   return gFixedZones[fixedRow][col];
 }
 
-/* A binding is active while binder and target are both still in their recorded zones. */
+/* A binding is active while binder and target are both still in their recorded zones. An END_OF_TURN binding needs only
+ * the target (its binder may have resolved and gone), until the turn boundary clears it. */
 static u8 SlotIsActive(u8 slotRow, u8 col)
 {
   const struct EffectBinding *slot = &gEffectBindings[slotRow][col];
@@ -69,13 +71,15 @@ static u8 SlotIsActive(u8 slotRow, u8 col)
   if (slot->binderId == CARD_NONE || slot->targetRow == BIND_NO_ROW)
     return FALSE;
 
-  binder = BinderZoneOfSlot(slotRow, col);
-  if (binder == NULL || binder->id != slot->binderId)
-    return FALSE;
-  if (!EffectZone_IsFaceUpForEffects(binder))
-    return FALSE;
-  if (IsImperialOrderNegatingSpell(slot->binderId))
-    return FALSE;
+  if (!(slot->flags & EFFECT_BIND_UNTIL_END_OF_TURN)) {
+    binder = BinderZoneOfSlot(slotRow, col);
+    if (binder == NULL || binder->id != slot->binderId)
+      return FALSE;
+    if (!EffectZone_IsFaceUpForEffects(binder))
+      return FALSE;
+    if (IsImperialOrderNegatingSpell(slot->binderId))
+      return FALSE;
+  }
 
   target = gFixedZones[slot->targetRow][slot->targetCol];
   return target != NULL && target->id == slot->targetId && target->id != CARD_NONE;
@@ -143,10 +147,11 @@ void Effect_OnZoneLeave(struct DuelCard *zone)
   if (zone == NULL || zone->id == CARD_NONE)
     return;
 
-  /* The binder itself leaves: its binding ends. */
+  /* The binder itself leaves: its binding ends (an END_OF_TURN binding lasts to the turn boundary). */
   if (Duel_FindFixedZone(zone, &fixedRow, &fixedCol) && IsBackrowFixedRow(fixedRow)) {
     slotRow = BinderSlotRow(fixedRow);
-    if (gEffectBindings[slotRow][fixedCol].binderId == zone->id)
+    if (gEffectBindings[slotRow][fixedCol].binderId == zone->id
+        && !(gEffectBindings[slotRow][fixedCol].flags & EFFECT_BIND_UNTIL_END_OF_TURN))
       ClearSlot(slotRow, fixedCol);
   }
 
@@ -177,6 +182,20 @@ void Effect_OnZoneLeave(struct DuelCard *zone)
       /* Like the other per-card leave hooks, the binder is not destroyed while the AI simulation runs. */
       if (destroyBinder && !gHideEffectText && binder != NULL && binder->id == binderId)
         Duel_DestroyZone(binder, binderOwner, TRUE);
+    }
+  }
+}
+
+/* Turn boundary: the END_OF_TURN bindings end. */
+void EffectBind_OnTurnBoundary(void)
+{
+  u8 slotRow;
+  u8 col;
+
+  for (slotRow = 0; slotRow < BIND_BACKROWS; slotRow++) {
+    for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
+      if (gEffectBindings[slotRow][col].flags & EFFECT_BIND_UNTIL_END_OF_TURN)
+        ClearSlot(slotRow, col);
     }
   }
 }

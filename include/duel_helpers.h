@@ -127,12 +127,16 @@ u8 Duel_CanBeAttackedUnlessControllerHasOther(struct DuelCard *zone, u16 cardId,
                                               MonsterZonePredicate otherPred);
 u8 Duel_CanAttackMonsterZone(struct DuelCard *zone);
 struct DuelCard *Duel_GetForcedAttackTarget(u8 defenderDuelist);
+/* MUST_BE_ATTACKED: the monster of defenderDuelist that the opponent must attack (NULL if none). */
+struct DuelCard *Duel_GetMustBeAttackedTarget(u8 defenderDuelist);
 u8 Duel_MonsterMayBeAttacked(struct DuelCard *zone);
 u8 Duel_ForcedAttackBlocksDirect(u8 defenderDuelist);
 u8 Duel_CanSelectAttackTarget(const struct DuelCard *attacker,
                               const struct DuelCard *defender);
 
 u8 CanMonsterBeDestroyedByBattle(u16 cardId, u8 duelist, u16 battleAtk, u16 opponentBattleAtk);
+/* As CanMonsterBeDestroyedByBattle, and FALSE for a zone that a grant or binding gives CANNOT_BE_DESTROYED_BY_BATTLE. */
+u8 CanZoneBeDestroyedByBattle(const struct DuelCard *zone, u16 cardId, u8 duelist, u16 battleAtk, u16 opponentBattleAtk);
 void Duel_ApplyBattleDestroyProtection(void);
 void Duel_RemapMutualDestroyBattleAnim(u8 playerDestroy, u8 opponentDestroy);
 
@@ -141,6 +145,7 @@ enum DuelActionResult Duel_ActivateContinuousTrapPreamble(struct DuelCard *zone,
 void Duel_TryActivateBackrowTrapOnTurnStart(u16 trapId,
                                             void (*activateBody)(struct DuelCard *));
 u16 Duel_GetZoneFinalAtk(struct DuelCard *zone);
+u16 Duel_GetZoneFinalDef(struct DuelCard *zone);
 u8 Duel_FixedMonsterRowForDuelist(u8 fixedDuelist);
 u8 Duel_FixedDuelistForMonsterRow(u8 fixedRow);
 u8 Duel_TurnMonsterRowForDuelist(u8 turnDuelist);
@@ -157,10 +162,7 @@ void Duel_EnforceSingleMonsterTypeOnBothMonsterRows(u8 updateGfx);
 void Duel_NotifyFixedMonsterRowChanged(u8 fixedRow);
 void Duel_NotifyMonsterZoneChanged(struct DuelCard *zone);
 void Duel_CheckRivalryOfWarlordsAfterFieldChange(void);
-void Duel_CheckLevelLimitAreaBAfterFieldChange(void);
 void Duel_CheckLevelLimitAreaAAfterFieldChange(void);
-void Duel_CheckAmazonessTigerAfterFieldChange(void);
-void Duel_CheckRingOfDestructionAfterFieldChange(void);
 u8 Duel_IsMonsterZoneTarget(u16 cardId);
 u8 Duel_CardIsMonster(u16 cardId);
 struct DuelCard *Duel_FindFixedZoneById(u8 fixedRow, u16 cardId, u8 requireFaceUp);
@@ -193,8 +195,6 @@ enum DuelActionResult Duel_TryResolveDestroyActiveMonstersBurnPerThroughTraps(u1
 enum DuelActionResult Duel_MillDeckDifferenceToMatchOpponent(u8 updateGfx);
 void Duel_ShowTrapResponseText(u16 trapId, u16 originCardId);
 
-void Duel_ResetDestroyMaskState(u8 *destroyMask, u8 *fixedMonsterRow);
-void Duel_DestroyMaskedMonstersFromState(u8 *destroyMask, u8 *fixedMonsterRow);
 void Duel_ResolveEquipStatBoost(struct DuelCard *target, struct DuelCard *spellZone,
                                 u16 spellId, u8 stages);
 
@@ -219,8 +219,14 @@ enum DuelActionResult Duel_SpecialSummonFromHand(u8 duelist, u16 cardId, HandCar
                                                  struct DuelSummonOpts opts);
 enum DuelActionResult Duel_SpecialSummonFromHandZone(u8 duelist, s8 handZone,
                                                      struct DuelSummonOpts opts);
+/* As above, with the hand (or Deck) of handDuelist and the field of summonDuelist (turn-relative). The same
+ * duelist for both is the plain call. */
+enum DuelActionResult Duel_SpecialSummonFromHandZoneFor(u8 handDuelist, u8 summonDuelist, s8 handZone,
+                                                        struct DuelSummonOpts opts);
 enum DuelActionResult Duel_SpecialSummonFromGrave(u8 duelist, u16 cardId, struct DuelSummonOpts opts);
 enum DuelActionResult Duel_SpecialSummonFromDeck(u8 duelist, u16 cardId, struct DuelSummonOpts opts);
+enum DuelActionResult Duel_SpecialSummonFromDeckFor(u8 deckDuelist, u8 summonDuelist, u16 cardId,
+                                                    struct DuelSummonOpts opts);
 enum DuelActionResult Duel_SpecialSummonMonsterId(u8 duelist, u16 monsterId,
                                                   struct DuelSummonOpts opts);
 
@@ -267,6 +273,8 @@ struct PickZoneState {
 };
 
 extern struct PickZoneState gPickZoneState;
+// Set when targeting is (re-)entered; see Duel_HandlePickZoneA.
+extern u8 gPickZoneReentered;
 
 // Register targeting callbacks.
 void Duel_SetupPickZone(PickZoneValidator validator,
@@ -301,5 +309,9 @@ void Sorl_MarkActivatedThisTurn(void);
 void Sorl_TryDecrementAfterTurnEnd(void);
 
 u8 Duel_ZoneCannotChangeBattlePosition(const struct DuelCard *zone);
+/* Sets a monster's battle position (defending TRUE = Defense Position), marks it face-up and notifies the field.
+ * The caller checks the zone (a monster, face-up for effects). Used by the skeleton position op and the
+ * monster menu's effects, so the graphics and the field events are the same. */
+void Duel_SetMonsterBattlePosition(struct DuelCard *zone, u8 defending);
 
 #endif // GUARD_DUEL_HELPERS_H

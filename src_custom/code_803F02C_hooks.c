@@ -8,10 +8,8 @@
 #include "duel_helpers.h"
 #include "gladiator_beast_battled.h"
 #include "the_dark_door.h"
-#include "ring_of_destruction.h"
 #include "level_limit_area_b.h"
 #include "level_limit_area_a.h"
-#include "amazoness_tiger.h"
 #include "amazoness_baby_tiger.h"
 #include "blast_held_by_a_tribute.h"
 #include "vengeful_bog_spirit.h"
@@ -28,10 +26,8 @@
 #include "valhalla_hall_of_the_fallen.h"
 #include "spell_gear.h"
 #include "duel_attack_restrictions.h"
-#include "thousand_energy.h"
 #include "effect.h"
 #include "effect_skeleton.h"
-#include "limiter_removal.h"
 #include "yata_garasu.h"
 #include "fenrir.h"
 #include "yowie.h"
@@ -58,13 +54,11 @@
 #include "instant_contact.h"
 #include "instant_fusion.h"
 #include "dynamic_equip.h"
-#include "big_bang_shot.h"
 #include "embodiment_of_apophis.h"
 #include "ai_sim.h"
 #include "expanded_graveyard.h"
 #include "xyz_duel.h"
 #include "removed_from_play.h"
-#include "ojama_trio.h"
 #include "cost_down.h"
 #include "custom_field_spell.h"
 #include "graveyard_effects.h"
@@ -77,7 +71,6 @@
 #include "amazoness_spy.h"
 #include "amazoness_trainee.h"
 #include "amazoness_sage.h"
-#include "mefist_the_infernal_general.h"
 #include "guardian_angel_joan.h"
 #include "royal_knight.h"
 #include "elemental_hero_steam_healer.h"
@@ -93,7 +86,6 @@
 #include "elemental_hero_necroshade.h"
 #include "elemental_hero_neos_alius.h"
 #include "lesser_fiend.h"
-#include "dark_magician_of_chaos.h"
 #include "needle_burrower.h"
 #include "hyper_hammerhead.h"
 #include "neo_spacian_grand_mole.h"
@@ -106,10 +98,9 @@
 #include "reptilianne_scylla.h"
 #include "des_kangaroo.h"
 #include "absorbing_kid_from_the_sky.h"
-#include "airknight_parshath.h"
 #include "sasuke_samurai_3.h"
 #include "riryoku.h"
-#include "mirror_wall.h"
+#include "effect_atk_scale.h"
 #include "cyber_barrier_dragon.h"
 #include "elemental_hero_great_tornado.h"
 #include "the_wicked_dreadroot.h"
@@ -124,11 +115,9 @@
 #include "elemental_hero_blazeman.h"
 #include "elemental_hero_the_shining.h"
 #include "monster_effect_usage.h"
-#include "skull_invitation.h"
+#include "effect_events.h"
 #include "coffin_seller.h"
 #include "future_fusion.h"
-#include "reaper_on_the_nightmare.h"
-#include "spirit_reaper.h"
 #include "dark_room_of_nightmare.h"
 #include "doppelganger.h"
 #include "fire_princess.h"
@@ -196,7 +185,7 @@ void Sorl_TryDecrementAfterTurnEnd(void) {
     DecrementSorlTurns(INACTIVE_DUELIST);
 }
 
-extern u8 gSuppressSkullInvitationDamage;
+extern u8 gSuppressSentToGyEvent;
 
 #define FLAG_LOSER_PLAYER 4
 #define FLAG_LOSER_OPPONENT 16
@@ -455,11 +444,12 @@ void InitBoard__Replacement(void) {
   ResetYowieSkipDraw();
   ResetTimeSealSkipDraw();
   ResetRecklessGreedSkipDraw();
-  ResetThousandEnergyState();
   EffectSkeleton_ResetDelayedDestroys();
   EffectCounters_ResetAll();
+  EffectSpecialSummon_ResetAll();
+  EffectTurnStages_ResetAll();
   EffectBind_ResetAll();
-  ResetLimiterRemovalState();
+  EffectAtkScale_ResetAll();
   ResetUltimateOfferingTurnState();
   CourtOfJustice_ResetTurnState();
   ResetExecutorMakyuraTurnState();
@@ -469,7 +459,6 @@ void InitBoard__Replacement(void) {
   WorldSuppression_ClearNegation();
   ResetDynamicEquips();
   ResetTheGrandJupiterEquipState();
-  BigBangShot_ResetAllBoosts();
   ResetApophisLinks();
   ClearCostDown();
   ResetCustomFieldSpellState();
@@ -505,9 +494,6 @@ void InitBoard__Replacement(void) {
   ClearAmazonessSpyPending();
   ClearAmazonessTraineePending();
   ClearAmazonessSagePending();
-  ClearMefistDiscardPending();
-  ClearReaperDiscardPending();
-  ClearSpiritReaperDiscardPending();
   ClearGuardianAngelJoanPending();
   ClearRoyalKnightPending();
   ClearElementalHeroSteamHealerPending();
@@ -533,8 +519,6 @@ void InitBoard__Replacement(void) {
   JenisLightswornMender_ClearTurnState();
   ClearChimeratechOverdragonState();
   ClearLesserFiendPending();
-  ClearDarkMagicianOfChaosPending();
-  ClearAirknightParshathDrawPending();
   ClearSasukeSamurai3DrawPending();
   ClearNeedleBurrowerPending();
   ClearHyperHammerheadPending();
@@ -576,9 +560,7 @@ void PlayerTurnMain__Replacement(void) {
       return;
     DestroyKarateManAtEndOfTurn();
     ClearTheBigSaturnAtkBoostAtEndOfTurn();
-    DestroyThousandEnergyMonstersAtEndOfTurn();
     EffectSkeleton_RunDelayedDestroys();
-    DestroyLimiterRemovalMonstersAtEndOfTurn();
     ResolveDelayedDuelEffectsAtTurnEnd(DUEL_PLAYER);
     UpdateDuelGfxExceptField();
     return;
@@ -684,9 +666,7 @@ void PlayerTurnMain__Replacement(void) {
 
   DestroyKarateManAtEndOfTurn();
   ClearTheBigSaturnAtkBoostAtEndOfTurn();
-  DestroyThousandEnergyMonstersAtEndOfTurn();
   EffectSkeleton_RunDelayedDestroys();
-  DestroyLimiterRemovalMonstersAtEndOfTurn();
   ResolveDelayedDuelEffectsAtTurnEnd(DUEL_PLAYER);
   UpdateDuelGfxExceptField();
 }
@@ -698,8 +678,7 @@ void LockMonsterCardsInRow__Replacement(unsigned char turnRow) {
   for (i = 0; i < MAX_ZONES_IN_ROW; i++) {
     if (gTurnZones[turnRow][i]->id != CARD_NONE
         && (GetTypeGroup(gTurnZones[turnRow][i]->id) == TYPE_GROUP_MONSTER
-            || EmbodimentOfApophisZoneIsMonsterForm(gTurnZones[turnRow][i])
-            || OjamaTrioZoneIsMonsterForm(gTurnZones[turnRow][i])))
+            || EmbodimentOfApophisZoneIsMonsterForm(gTurnZones[turnRow][i])))
       gTurnZones[turnRow][i]->isLocked = TRUE;
   }
 
@@ -790,9 +769,11 @@ void DecrementSorlTurns__Replacement(unsigned char currPlayer) {
 
 LYN_REPLACE_CHECK(ClearZone);
 void ClearZone__Replacement(struct DuelCard *zone) {
-  TryApplySkullInvitationOnFieldLeave(zone);
+  EffectEvent_EmitSentToGraveyard(zone);
   TryApplyCoffinSellerOnFieldLeave(zone);
   Effect_OnZoneLeave(zone);
+  EffectTurnStages_OnZoneLeave(zone);
+  EffectSpecialSummon_Set(zone, FALSE);
   MaskOfDispel_OnTargetLeave(zone);
   TryApplyFutureFusionOnMonsterLeave(zone);
   FutureFusion_OnZoneCleared(zone);
@@ -801,7 +782,7 @@ void ClearZone__Replacement(struct DuelCard *zone) {
   OnEmbodimentOfApophisZoneAboutToClear(zone);
   ClearRiryokuAtkDeltaForZone(zone);
   PowerBond_ClearAtkBonusForZone(zone);
-  MirrorWall_OnZoneCleared(zone);
+  EffectAtkScale_OnZoneCleared(zone);
   ElementalHeroGreatTornado_OnZoneCleared(zone);
   TheWickedDreadroot_OnZoneCleared(zone);
   TheWickedEraser_OnZoneCleared(zone);
@@ -885,8 +866,8 @@ void CopyCard__Replacement(struct DuelCard *dst, struct DuelCard *src)
       return;
   }
 
-  if (ShouldSuppressSkullInvitationDamageOnCopy(dst, src))
-    gSuppressSkullInvitationDamage = TRUE;
+  if (EffectEvent_ShouldSuppressSentToGyOnCopy(dst, src))
+    gSuppressSentToGyEvent = TRUE;
 
   dst->id = src->id;
   SetPermStage(dst, PermStage(src));
@@ -910,12 +891,9 @@ void CopyCard__Replacement(struct DuelCard *dst, struct DuelCard *src)
   if (dst->id != CARD_NONE && GetTypeGroup(dst->id) == TYPE_GROUP_MONSTER) {
     Duel_NotifyMonsterZoneChanged(dst);
     TryEnforceBerserkGorillaOnMonsterPlacement(dst);
-    TryLevelLimitAreaBOnMonsterPlacement(dst);
     TryLevelLimitAreaAOnMonsterPlacement(dst);
     if (markVengefulBogOnHandSummon)
       TryVengefulBogSpiritOnMonsterPlacement(dst);
-    TryRingOfDestructionOnMonsterPlacement(dst);
-    TryAmazonessTigerOnMonsterPlacement(dst);
     TryAmazonessBabyTigerOnAmazonessPlacement(dst);
     TryElementalHeroGreatTornadoOnMonsterPlacement(dst);
     TryTheWickedDreadrootOnMonsterPlacement(dst);
@@ -1014,12 +992,6 @@ void UnlockCardsInRow__Replacement(unsigned char turnRow)
       continue;
 
     zone->effectUsedThisTurn = FALSE;
-
-    if (OjamaTrioZoneIsMonsterForm(zone)) {
-      zone->isLocked = TRUE;
-      zone->isDefending = TRUE;
-      continue;
-    }
 
     zone->isLocked = FALSE;
   }

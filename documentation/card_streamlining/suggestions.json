@@ -6563,7 +6563,7 @@
   ],
   "spin_off": "The redirect-attack option could become its own trap once an attack-target change step exists.",
   "rationale": "Destroying the attacker is the simplest of the two printed options and is a single trigger plus one step.",
-  "notes": "The body (trap_effects/attack_guidance_armor.c:9) is unreachable: trapEffect is TRAP_NONE in the card data and trap_effect_hooks.c:408-409 is a TODO, so this card has no working effect today (extra rule: ADD_EFFECT)."
+  "notes": "The body (attack_guidance_armor.c [removed]) is unreachable: trapEffect is TRAP_NONE in the card data and trap_effect_hooks.c:408-409 is a TODO, so this card has no working effect today (extra rule: ADD_EFFECT)."
  },
  {
   "id": 1023,
@@ -6691,7 +6691,7 @@
   ],
   "spin_off": null,
   "rationale": "The 700 damage in response to taking LP damage is the signature; the Graveyard scaling is a rider with a variable amount.",
-  "notes": "Research: the body (trap_effects/attack_and_receive.c:41) would deal 700 plus 300 per copy to the turn player, but it is never called (trap_effect_hooks.c:406-407 is a TODO) and trapEffect is TRAP_NONE, so the card has no working effect today. The damage target is the turn player, which matches 'your opponent' only when the trap owner is the non-turn player."
+  "notes": "Research: the body (attack_and_receive.c [removed]) would deal 700 plus 300 per copy to the turn player, but it is never called (trap_effect_hooks.c:406-407 is a TODO) and trapEffect is TRAP_NONE, so the card has no working effect today. The damage target is the turn player, which matches 'your opponent' only when the trap owner is the non-turn player."
  },
  {
   "id": 1027,
@@ -6885,7 +6885,7 @@
   ],
   "spin_off": null,
   "rationale": "Negate-and-draw is the signature; the damage restriction is the only part the skeleton cannot check, so it is simplified away.",
-  "notes": "Simplification: the printed card only negates damage-inflicting effects. If the designer wants that restriction, this becomes expressible_in_v1 false. The body (trap_effects/damage_polarizer.c:9) only draws and destroys and is never called (trap_effect_hooks.c:420-421 is a TODO), and trapEffect is TRAP_NONE, so the trap needs trap-dispatch wiring as well."
+  "notes": "Simplification: the printed card only negates damage-inflicting effects. If the designer wants that restriction, this becomes expressible_in_v1 false. The body (damage_polarizer.c [removed]) only draws and destroys and is never called (trap_effect_hooks.c:420-421 is a TODO), and trapEffect is TRAP_NONE, so the trap needs trap-dispatch wiring as well."
  },
  {
   "id": 1034,
@@ -8490,7 +8490,7 @@
   "dropped": [],
   "spin_off": null,
   "rationale": "Single printed effect; the destroy-one-card is the identity. The effect is dead code today (no dispatch), so there is no working effect to keep.",
-  "notes": "Research: EffectRAIGEKI_BREAK (src_custom/trap_effects/raigeki_break.c:84) has no dispatch; trap_effect_hooks.c:440-441 says TODO. Card kind is Normal Trap."
+  "notes": "Research: EffectRAIGEKI_BREAK (raigeki_break.c [removed]) has no dispatch; trap_effect_hooks.c:440-441 says TODO. Card kind is Normal Trap."
  },
  {
   "id": 1082,
@@ -8779,7 +8779,7 @@
   ],
   "spin_off": null,
   "rationale": "The activation negate is the part of Solemn Judgment that fits ON_OPP_ACTIVATE and NEGATE. Today the card does nothing, so the simplest working version is the activation half.",
-  "notes": "The card does nothing today: EffectSOLEMN_JUDGMENT (trap_effects/solemn_judgment.c) is never dispatched (trap_effect_hooks.c:444-445 TODO). 'Counter Trap' is inferred from the printed text. NEGATE already destroys the activated card, so no separate DESTROY step is needed."
+  "notes": "The card does nothing today: EffectSOLEMN_JUDGMENT (solemn_judgment.c [removed]) is never dispatched (trap_effect_hooks.c:444-445 TODO). 'Counter Trap' is inferred from the printed text. NEGATE already destroys the activated card, so no separate DESTROY step is needed."
  },
  {
   "id": 1091,

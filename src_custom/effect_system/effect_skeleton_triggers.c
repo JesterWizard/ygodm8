@@ -7,11 +7,15 @@
 #include "effect_scripts.h"
 #include "effect_skeleton.h"
 #include "imperial_order.h"
+#include "world_suppression.h"
 
 /* Trigger guards for trigger entries in tools/effect_scripts_manifest.json (generator templates).
  * Every guard is an EffectCheckFn. Rows are turn-relative (gTurnZones[ACTIVE_* / INACTIVE_*]).
  * The owner is ctx->effect->cardId. A guard that finds the owner sets ctx->zone so that
  * ResolveController (effect.c) picks the owner's duelist, and EffectOp_RunScript uses that zone.
+ * A Spell row (kind SPELL) does not run while Imperial Order negates Spells, and a Field Spell row does not run while
+ * World Suppression negates Field Spells (the same two helpers the legacy code uses). ACTIVATE rows are not here: the
+ * activation itself is refused (Duel_IsCardActivationBlocked). Trap rows are not negated by either card.
  */
 
 /* Face-up zone holding cardId on one turn row, or NULL. *skip counts the matches to pass first: 0 returns the first
@@ -61,40 +65,65 @@ static u8 FieldRowOfZone(const struct DuelCard *zone, u8 *outRow)
   return FALSE;
 }
 
-/* Trigger on the owner's own event: the event card is the owner, sitting in its zone. */
+/* The target gate of a trigger guard. The monster and Standby triggers (ON_SUMMON, ON_STANDBY, ON_END_PHASE,
+ * ON_BATTLE_DESTROYS, ON_BATTLE_DAMAGE, ON_ANY_SPELL, ON_OPP_SUMMON, ON_OPP_ACTIVATE, ON_DESTROYED, ON_BATTLE_DESTROYED)
+ * run EffectCond_SkeletonGate on the context the guard has built, so a row fires only when its steps have a target.
+ * A row with EFFECT_FLAG_FIRES_WITHOUT_TARGET (manifest "fires_without_target") skips the gate and runs as it did before
+ * the gate: its steps return NO_TARGET. Counts only. */
+static u8 SkelTargetGate(struct EffectCtx *ctx)
+{
+  if (ctx->effect != NULL && (ctx->effect->flags & EFFECT_FLAG_FIRES_WITHOUT_TARGET))
+    return TRUE;
+  return EffectCond_SkeletonGate(ctx);
+}
+
+/* Trigger on the owner's own event: the event card is the owner, sitting in its zone (ON_DESTROYED, ON_BATTLE_DESTROYED). */
 u8 EffectCond_SkelSelfEvent(struct EffectCtx *ctx)
 {
   u16 owner = ctx->effect->cardId;
 
   if (owner == CARD_NONE || ctx->event == NULL)
     return FALSE;
+  if (IsImperialOrderNegatingSpell(owner) || IsWorldSuppressionNegatingFieldSpell(owner))
+    return FALSE;
   if (ctx->event->cardId != owner)
     return FALSE;
   if (ctx->event->zone == NULL || ctx->event->zone->id != owner)
     return FALSE;
-  return TRUE;
+  return SkelTargetGate(ctx);
 }
 
 /* ON_SUMMON: as SelfEvent, and the summoned card must be face-up. A face-down Set does not fire its
  * summon effect (the summon emit sites also run for Sets). */
 u8 EffectCond_SkelSelfSummoned(struct EffectCtx *ctx)
 {
-  if (!EffectCond_SkelSelfEvent(ctx))
+  if (ctx->effect == NULL || ctx->effect->cardId == CARD_NONE || ctx->event == NULL)
     return FALSE;
-  return EffectZone_IsFaceUpForEffects(ctx->event->zone) ? TRUE : FALSE;
+  if (IsImperialOrderNegatingSpell(ctx->effect->cardId)
+      || IsWorldSuppressionNegatingFieldSpell(ctx->effect->cardId))
+    return FALSE;
+  if (ctx->event->cardId != ctx->effect->cardId)
+    return FALSE;
+  if (ctx->event->zone == NULL || ctx->event->zone->id != ctx->effect->cardId)
+    return FALSE;
+  if (!EffectZone_IsFaceUpForEffects(ctx->event->zone))
+    return FALSE;
+  return SkelTargetGate(ctx);
 }
 
 /* ON_TURN_STANDBY after WhoseTurn switched: the owner must belong to the duelist whose turn starts. An
- * Imperial Order on the field negates a Spell's effects, so its turn trigger does not run either. */
+ * Imperial Order on the field negates a Spell's effects, so its turn trigger does not run either, and a Field Spell's
+ * does not run while World Suppression negates Field Spells. */
 u8 EffectCond_SkelStandby(struct EffectCtx *ctx)
 {
   struct DuelCard *zone = FaceUpOwnerOnSide(ctx->effect->cardId, ACTIVE_DUELIST_MONSTER_ROW,
                                             ACTIVE_DUELIST_BACKROW, ctx->copyIndex);
 
-  if (zone == NULL || IsImperialOrderNegatingSpell(ctx->effect->cardId))
+  if (zone == NULL || IsImperialOrderNegatingSpell(ctx->effect->cardId)
+      || IsWorldSuppressionNegatingFieldSpell(ctx->effect->cardId))
     return FALSE;
   ctx->zone = zone;
-  return TRUE;
+  return SkelTargetGate(ctx);
 }
 
 /* ON_TURN_STANDBY: the owner must belong to the duelist whose turn just ended (and not be negated, as above). */
@@ -103,10 +132,11 @@ u8 EffectCond_SkelEndPhase(struct EffectCtx *ctx)
   struct DuelCard *zone = FaceUpOwnerOnSide(ctx->effect->cardId, INACTIVE_DUELIST_MONSTER_ROW,
                                             INACTIVE_DUELIST_BACKROW, ctx->copyIndex);
 
-  if (zone == NULL || IsImperialOrderNegatingSpell(ctx->effect->cardId))
+  if (zone == NULL || IsImperialOrderNegatingSpell(ctx->effect->cardId)
+      || IsWorldSuppressionNegatingFieldSpell(ctx->effect->cardId))
     return FALSE;
   ctx->zone = zone;
-  return TRUE;
+  return SkelTargetGate(ctx);
 }
 
 /* ON_CARD_ACTIVATE (spell / trap): the owner must be face-up on the duelist who did not activate. */
@@ -120,6 +150,9 @@ u8 EffectCond_SkelOppActivate(struct EffectCtx *ctx)
   if (ev == NULL)
     return FALSE;
   if (!(ev->flags & (EFFECT_EVENT_ACTIVATE_SPELL | EFFECT_EVENT_ACTIVATE_TRAP)))
+    return FALSE;
+  if (IsImperialOrderNegatingSpell(ctx->effect->cardId)
+      || IsWorldSuppressionNegatingFieldSpell(ctx->effect->cardId))
     return FALSE;
 
   /* Activator: the duelist whose field row holds the activating card (assume the turn duelist). */
@@ -136,7 +169,7 @@ u8 EffectCond_SkelOppActivate(struct EffectCtx *ctx)
   if (zone == NULL)
     return FALSE;
   ctx->zone = zone;
-  return TRUE;
+  return SkelTargetGate(ctx);
 }
 
 /* PERMANENT (permanent scan): the scanned zone must be the owner, face-up, on a field row. */
@@ -153,9 +186,372 @@ u8 EffectCond_SkelPermanent(struct EffectCtx *ctx)
   zone = gTurnZones[row][col];
   if (zone == NULL || zone->id != ctx->effect->cardId || !EffectZone_IsFaceUpForEffects(zone))
     return FALSE;
+  if (IsImperialOrderNegatingSpell(ctx->effect->cardId)
+      || IsWorldSuppressionNegatingFieldSpell(ctx->effect->cardId))
+    return FALSE;
 
   ctx->zone = zone;
   return TRUE;
+}
+
+/* ---- monster events ----------------------------------------------------------------------
+ * The owner is a monster (the generator refuses a Spell or Trap for these triggers), so Imperial Order and World
+ * Suppression never negate them and their guards do not check either.
+ * ON_ANY_SPELL, ON_BATTLE_DESTROYS, ON_BATTLE_DAMAGE and ON_OPP_SUMMON. The owner is a monster that must be face-up on the
+ * field. The guards only count, so they are safe in the AI simulation. They never refuse for lack of targets (the steps
+ * return NO_TARGET, as for the other triggers). */
+
+static u8 OtherFixedDuelist(u8 fixedDuelist)
+{
+  return fixedDuelist == DUEL_PLAYER ? DUEL_OPPONENT : DUEL_PLAYER;
+}
+
+/* Turn-relative monster row of a fixed duelist. */
+static u8 MonsterRowOfFixed(u8 fixedDuelist)
+{
+  if (gTurnDuelistBattleState[ACTIVE_DUELIST] == &gDuel.duelistbattleState[fixedDuelist])
+    return ACTIVE_DUELIST_MONSTER_ROW;
+  return INACTIVE_DUELIST_MONSTER_ROW;
+}
+
+/* The copyIndex-th face-up copy of cardId on either monster row (the active duelist's row first). */
+static struct DuelCard *FaceUpMonsterCopyAnySide(u16 cardId, u8 copyIndex)
+{
+  u8 skip = copyIndex;
+  struct DuelCard *zone = FaceUpZoneOnRow(cardId, ACTIVE_DUELIST_MONSTER_ROW, &skip);
+
+  if (zone == NULL)
+    zone = FaceUpZoneOnRow(cardId, INACTIVE_DUELIST_MONSTER_ROW, &skip);
+  return zone;
+}
+
+/* ON_ANY_SPELL: a Spell activation by either duelist (EFFECT_EVENT_ACTIVATE_SPELL). Every face-up copy fires (per copy). */
+u8 EffectCond_SkelAnySpell(struct EffectCtx *ctx)
+{
+  const struct EffectEvent *ev = ctx->event;
+  struct DuelCard *zone;
+
+  if (ev == NULL || ctx->effect == NULL || !(ev->flags & EFFECT_EVENT_ACTIVATE_SPELL))
+    return FALSE;
+  zone = FaceUpMonsterCopyAnySide(ctx->effect->cardId, ctx->copyIndex);
+  if (zone == NULL)
+    return FALSE;
+  ctx->zone = zone;
+  return SkelTargetGate(ctx);
+}
+
+/* ON_BATTLE_DESTROYS: the event names this card as the battle winner (ev->zone is its zone, ev->cardId its id). */
+u8 EffectCond_SkelBattleDestroys(struct EffectCtx *ctx)
+{
+  const struct EffectEvent *ev = ctx->event;
+  u16 owner = ctx->effect != NULL ? ctx->effect->cardId : CARD_NONE;
+
+  if (ev == NULL || ev->type != EFFECT_EVENT_ON_BATTLE_DESTROYS || owner == CARD_NONE)
+    return FALSE;
+  if (ev->cardId != owner || ev->zone == NULL || ev->zone->id != owner)
+    return FALSE;
+  if (!EffectZone_IsFaceUpForEffects(ev->zone))
+    return FALSE;
+  ctx->zone = ev->zone;
+  return SkelTargetGate(ctx);
+}
+
+/* ON_BATTLE_DAMAGE: the event names this card as the dealer (ev->zone is its zone). The damaged duelist is then the
+ * opponent, which the event carries. */
+u8 EffectCond_SkelBattleDamage(struct EffectCtx *ctx)
+{
+  const struct EffectEvent *ev = ctx->event;
+  u16 owner = ctx->effect != NULL ? ctx->effect->cardId : CARD_NONE;
+
+  if (ev == NULL || ev->type != EFFECT_EVENT_ON_BATTLE_DAMAGE || owner == CARD_NONE)
+    return FALSE;
+  if (ev->cardId != owner || ev->zone == NULL || ev->zone->id != owner)
+    return FALSE;
+  if (!EffectZone_IsFaceUpForEffects(ev->zone))
+    return FALSE;
+  ctx->zone = ev->zone;
+  return SkelTargetGate(ctx);
+}
+
+/* ON_FLIP: the event names this card (a Set turned face-up, EffectEvent_EmitFlipped), and it is face-up for effects now. Then
+ * the target gate, as the other monster triggers. ctx->zone is the monster. */
+u8 EffectCond_SkelSelfFlipped(struct EffectCtx *ctx)
+{
+  const struct EffectEvent *ev = ctx->event;
+  u16 owner = ctx->effect != NULL ? ctx->effect->cardId : CARD_NONE;
+
+  if (ev == NULL || ev->type != EFFECT_EVENT_ON_FLIP || owner == CARD_NONE)
+    return FALSE;
+  if (ev->cardId != owner || ev->zone == NULL || ev->zone->id != owner)
+    return FALSE;
+  if (!EffectZone_IsFaceUpForEffects(ev->zone))
+    return FALSE;
+  ctx->zone = ev->zone;
+  return SkelTargetGate(ctx);
+}
+
+/* ON_ATTACK_DECLARED: this card is the attack origin (EffectSkeleton_AttackOriginZone), face-up for effects. The event's
+ * target must match the row's event_filter (a filter index; 0 = no filter). A direct attack has no target, so a row with a
+ * filter never fires on it. Then the target gate. ctx->zone is the attacker. */
+u8 EffectCond_SkelAttackDeclared(struct EffectCtx *ctx)
+{
+  const struct EffectEvent *ev = ctx->event;
+  const struct EffectScript *script;
+  struct DuelCard *zone;
+  u16 owner = ctx->effect != NULL ? ctx->effect->cardId : CARD_NONE;
+
+  if (ev == NULL || ev->type != EFFECT_EVENT_ON_ATTACK_DECLARED || owner == CARD_NONE)
+    return FALSE;
+  zone = EffectSkeleton_AttackOriginZone();
+  if (zone == NULL || zone->id != owner || !EffectZone_IsFaceUpForEffects(zone))
+    return FALSE;
+  script = EffectScript_GetByIndex(ctx->effect->scriptIndex);
+  if (script != NULL && script->eventFilter != 0
+      && !EffectFilter_MatchCard(script->eventFilter, ev->cardId, ev->zone, NULL))
+    return FALSE;
+  ctx->zone = zone;
+  return SkelTargetGate(ctx);
+}
+
+/* ON_ATTACKED: the event's defender is this card, face-up for effects. The event's timing flag (EFFECT_EVENT_ATTACK_AFTER_DAMAGE)
+ * must match the row's (EFFECT_FLAG_ATTACK_AFTER_DAMAGE), so a row runs once per attack at its own timing. Then the target gate. */
+u8 EffectCond_SkelAttacked(struct EffectCtx *ctx)
+{
+  const struct EffectEvent *ev = ctx->event;
+  u16 owner = ctx->effect != NULL ? ctx->effect->cardId : CARD_NONE;
+  u8 rowAfter;
+  u8 eventAfter;
+
+  if (ev == NULL || ev->type != EFFECT_EVENT_ON_ATTACKED || owner == CARD_NONE)
+    return FALSE;
+  rowAfter = (ctx->effect->flags & EFFECT_FLAG_ATTACK_AFTER_DAMAGE) != 0;
+  eventAfter = (ev->flags & EFFECT_EVENT_ATTACK_AFTER_DAMAGE) != 0;
+  if (rowAfter != eventAfter)
+    return FALSE;
+  if (ev->cardId != owner || ev->zone == NULL || ev->zone->id != owner)
+    return FALSE;
+  if (!EffectZone_IsFaceUpForEffects(ev->zone))
+    return FALSE;
+  ctx->zone = ev->zone;
+  return SkelTargetGate(ctx);
+}
+
+/* ON_OPP_SUMMON: EFFECT_EVENT_ON_SUMMON for a face-up monster whose controller is not the owner's. The owner is a face-up
+ * copy on the other side (the copyIndex-th, per copy). The summoned monster must still hold the card the event named. */
+u8 EffectCond_SkelOppSummon(struct EffectCtx *ctx)
+{
+  const struct EffectEvent *ev = ctx->event;
+  u16 owner = ctx->effect != NULL ? ctx->effect->cardId : CARD_NONE;
+  struct DuelCard *zone;
+  u8 skip;
+
+  if (ev == NULL || ev->type != EFFECT_EVENT_ON_SUMMON || owner == CARD_NONE || ev->controller > DUEL_OPPONENT)
+    return FALSE;
+  if (ev->cardId == CARD_NONE || ev->zone == NULL || ev->zone->id != ev->cardId)
+    return FALSE;
+  if (!EffectZone_IsFaceUpForEffects(ev->zone))
+    return FALSE;
+
+  skip = ctx->copyIndex;
+  zone = FaceUpZoneOnRow(owner, MonsterRowOfFixed(OtherFixedDuelist(ev->controller)), &skip);
+  if (zone == NULL)
+    return FALSE;
+  ctx->zone = zone;
+  return SkelTargetGate(ctx);
+}
+
+/* ---- trap events (TRAP_ON_*) ---------------------------------------------------------------
+ * A trap event entry fires for its controller when the event happens, if the trap is in the controller's backrow and
+ * is Set, or is face-up because it stays_on_field. A Set trap that fires is turned face-up by EffectOp_RunScript and,
+ * unless it stays, goes to the graveyard (SK_DESTROY_SELF). A trap that Royal Decree or another lock blocks does not
+ * fire (Duel_IsCardActivationBlocked). Unlike the monster guards, a trap event also runs the skeleton gate: a copy whose
+ * steps have no target does not fire, so it is not used up (a flip-only entry has no steps and passes). */
+
+/* Turn row of a duelist's backrow (the trap guards read the turn rows, as the other guards do). */
+static u8 BackrowTurnRowOf(u8 fixedDuelist)
+{
+  if (gTurnDuelistBattleState[ACTIVE_DUELIST] == &gDuel.duelistbattleState[fixedDuelist])
+    return ACTIVE_DUELIST_BACKROW;
+  return INACTIVE_DUELIST_BACKROW;
+}
+
+/* One backrow row's copy of owner, by the rules below. skip counts the matches to pass (see TrapEventCopy). exclude (may be
+ * NULL) is a zone that is never a copy: a trap does not react to its own leaving (ON_SENT_TO_GY). */
+static struct DuelCard *TrapCopyOnRow(u16 owner, u8 row, u8 stays, u8 faceUpOnly, u8 *skip,
+                                      const struct DuelCard *exclude)
+{
+  u8 col;
+
+  for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
+    struct DuelCard *zone = gTurnZones[row][col];
+
+    if (zone == NULL || zone->id != owner || zone == exclude)
+      continue;
+    if (faceUpOnly) {
+      if (!EffectZone_IsFaceUpForEffects(zone))
+        continue;
+    } else if (!stays) {
+      if (!EffectZone_IsFaceUpForEffects(zone))
+        return zone;
+      continue;
+    }
+    if (*skip == 0)
+      return zone;
+    (*skip)--;
+  }
+  return NULL;
+}
+
+/* The copy of the owner (a trap) in one duelist's backrow that the event may resolve, or NULL.
+ * faceUpOnly: a face-up copy only (TRAP_ON_MY_STANDBY). Otherwise:
+ *  - a stays_on_field owner: the copyIndex-th copy on the row, Set or face-up. Its copies stay on the field, so
+ *    copyIndex is stable across the per-copy loop (RunPerCopyRow).
+ *  - any other owner: the first Set copy, whatever copyIndex is. Each such copy leaves the field when it resolves, so
+ *    the next Set copy is then the first one. */
+static struct DuelCard *TrapEventCopy(u16 owner, u8 fixedDuelist, u8 copyIndex, u8 faceUpOnly)
+{
+  u8 skip = copyIndex;
+
+  if (owner == CARD_NONE || fixedDuelist > DUEL_OPPONENT || Duel_IsCardActivationBlocked(owner))
+    return NULL;
+  return TrapCopyOnRow(owner, BackrowTurnRowOf(fixedDuelist), Effect_CardStaysOnField(owner), faceUpOnly, &skip, NULL);
+}
+
+/* The copyIndex-th copy on either backrow (the active duelist's first), by the same rules, never exclude. */
+static struct DuelCard *TrapEventCopyAnySideExcept(u16 owner, u8 copyIndex, const struct DuelCard *exclude)
+{
+  u8 skip = copyIndex;
+  u8 stays;
+  struct DuelCard *zone;
+
+  if (owner == CARD_NONE || Duel_IsCardActivationBlocked(owner))
+    return NULL;
+  stays = Effect_CardStaysOnField(owner);
+  zone = TrapCopyOnRow(owner, ACTIVE_DUELIST_BACKROW, stays, FALSE, &skip, exclude);
+  if (zone == NULL)
+    zone = TrapCopyOnRow(owner, INACTIVE_DUELIST_BACKROW, stays, FALSE, &skip, exclude);
+  return zone;
+}
+
+/* TRAP_ON_ANY_SPELL: the copyIndex-th copy on either backrow (the active duelist's first), by the same rules. */
+static struct DuelCard *TrapEventCopyAnySide(u16 owner, u8 copyIndex)
+{
+  return TrapEventCopyAnySideExcept(owner, copyIndex, NULL);
+}
+
+/* Sets ctx->zone to the trap copy on fixedDuelist's backrow and TRUE when the copy's steps have a target (the
+ * skeleton gate, as ACTIVATE rows; a trap with no legal target is not used up). Otherwise FALSE. */
+static u8 TrapEventFor(struct EffectCtx *ctx, u8 fixedDuelist, u8 faceUpOnly)
+{
+  struct DuelCard *zone;
+
+  if (ctx->effect == NULL || fixedDuelist > DUEL_OPPONENT)
+    return FALSE;
+  zone = TrapEventCopy(ctx->effect->cardId, fixedDuelist, ctx->copyIndex, faceUpOnly);
+  if (zone == NULL)
+    return FALSE;
+  ctx->zone = zone;
+  return EffectCond_SkeletonGate(ctx);
+}
+
+/* TRAP_ON_ANY_SPELL: ON_CARD_ACTIVATE for a Spell, by either duelist. The copy is on either backrow. */
+u8 EffectCond_SkelTrapAnySpell(struct EffectCtx *ctx)
+{
+  const struct EffectEvent *ev = ctx->event;
+  struct DuelCard *zone;
+
+  if (ev == NULL || ctx->effect == NULL || !(ev->flags & EFFECT_EVENT_ACTIVATE_SPELL))
+    return FALSE;
+  zone = TrapEventCopyAnySide(ctx->effect->cardId, ctx->copyIndex);
+  if (zone == NULL)
+    return FALSE;
+  ctx->zone = zone;
+  return EffectCond_SkeletonGate(ctx);
+}
+
+/* TRAP_ON_CARD_SENT_TO_GY: EFFECT_EVENT_ON_SENT_TO_GY. The copy may be on either backrow (as Skull Invitation was). The
+ * sent card must match the row's event_filter (the script's eventFilter, 0 = any). A copy never reacts to its own
+ * leaving: the zone the event names is not a copy. Then the skeleton gate, as the other trap events. */
+u8 EffectCond_SkelTrapCardSentToGy(struct EffectCtx *ctx)
+{
+  const struct EffectEvent *ev = ctx->event;
+  const struct EffectScript *script;
+  struct DuelCard *zone;
+
+  if (ev == NULL || ctx->effect == NULL || ev->type != EFFECT_EVENT_ON_SENT_TO_GY)
+    return FALSE;
+  if (ev->controller > DUEL_OPPONENT || ev->cardId == CARD_NONE)
+    return FALSE;
+  script = EffectScript_GetByIndex(ctx->effect->scriptIndex);
+  if (script == NULL || !EffectFilter_MatchCard(script->eventFilter, ev->cardId, ev->zone, NULL))
+    return FALSE;
+  zone = TrapEventCopyAnySideExcept(ctx->effect->cardId, ctx->copyIndex, ev->zone);
+  if (zone == NULL)
+    return FALSE;
+  ctx->zone = zone;
+  return EffectCond_SkeletonGate(ctx);
+}
+
+/* TRAP_ON_OPP_TURN_START: ON_TURN_STANDBY, and the event's duelist (the one whose turn starts) is not the trap's. */
+u8 EffectCond_SkelTrapOppTurnStart(struct EffectCtx *ctx)
+{
+  const struct EffectEvent *ev = ctx->event;
+
+  if (ev == NULL || ev->controller > DUEL_OPPONENT)
+    return FALSE;
+  return TrapEventFor(ctx, OtherFixedDuelist(ev->controller), FALSE);
+}
+
+/* TRAP_ON_MY_STANDBY: ON_TURN_STANDBY, and the trap's controller is the duelist whose turn starts. Face-up only. */
+u8 EffectCond_SkelTrapMyStandby(struct EffectCtx *ctx)
+{
+  const struct EffectEvent *ev = ctx->event;
+
+  if (ev == NULL || ev->controller > DUEL_OPPONENT)
+    return FALSE;
+  return TrapEventFor(ctx, ev->controller, TRUE);
+}
+
+/* TRAP_ON_OPP_SPELL: ON_CARD_ACTIVATE for a Spell; the activating duelist is the opponent of the trap's controller. */
+u8 EffectCond_SkelTrapOppSpell(struct EffectCtx *ctx)
+{
+  const struct EffectEvent *ev = ctx->event;
+
+  if (ev == NULL || !(ev->flags & EFFECT_EVENT_ACTIVATE_SPELL) || ev->controller > DUEL_OPPONENT)
+    return FALSE;
+  return TrapEventFor(ctx, OtherFixedDuelist(ev->controller), FALSE);
+}
+
+/* TRAP_ON_BATTLE_DAMAGE_DEALT: ON_BATTLE_DAMAGE; the damaged duelist is the opponent of the trap's controller, so the
+ * dealing monster is the controller's. */
+u8 EffectCond_SkelTrapBattleDamageDealt(struct EffectCtx *ctx)
+{
+  const struct EffectEvent *ev = ctx->event;
+
+  if (ev == NULL || ev->controller > DUEL_OPPONENT)
+    return FALSE;
+  return TrapEventFor(ctx, OtherFixedDuelist(ev->controller), FALSE);
+}
+
+/* TRAP_ON_DIRECT_DAMAGE_TAKEN: ON_BATTLE_DAMAGE with the DIRECT flag; the damaged duelist is the trap's controller. */
+u8 EffectCond_SkelTrapDirectDamageTaken(struct EffectCtx *ctx)
+{
+  const struct EffectEvent *ev = ctx->event;
+
+  if (ev == NULL || !(ev->flags & EFFECT_EVENT_BATTLE_DIRECT) || ev->controller > DUEL_OPPONENT)
+    return FALSE;
+  return TrapEventFor(ctx, ev->controller, FALSE);
+}
+
+/* TRAP_ON_DAMAGE_TAKEN: ON_LP_LOSS (effect damage) or ON_BATTLE_DAMAGE (battle damage, which writes LP directly). The
+ * damaged duelist (the event's controller, fixed) is the trap's controller. */
+u8 EffectCond_SkelTrapDamageTaken(struct EffectCtx *ctx)
+{
+  const struct EffectEvent *ev = ctx->event;
+
+  if (ev == NULL || ev->controller > DUEL_OPPONENT)
+    return FALSE;
+  return TrapEventFor(ctx, ev->controller, FALSE);
 }
 
 /* ACTIVATE / IGNITION: the script gate passes and every targeting step can find a target. */
@@ -163,6 +559,7 @@ u8 EffectCond_SkeletonGate(struct EffectCtx *ctx)
 {
   const struct EffectScript *script;
   struct EffectRunCtx run;
+  u8 monsterZoneFreed = FALSE;
   u8 i;
 
   if (!EffectCond_ScriptGate(ctx))
@@ -170,11 +567,15 @@ u8 EffectCond_SkeletonGate(struct EffectCtx *ctx)
   if (!Effect_ScriptRunFor(ctx, &script, &run))
     return FALSE;
 
+  /* Each step is checked against the board as the earlier steps leave it: a monster the entry sends to the GY
+   * (SK_SEND_SELF_TO_GY) frees its zone for a later SK_SPECIAL_SUMMON. */
   for (i = 0; i < script->stepCount; i++) {
     if (script->steps[i].op == EFFECT_SCRIPT_END)
       break;
-    if (!EffectSkeleton_StepHasTarget(&script->steps[i], &run))
+    if (!EffectSkeleton_StepHasTargetAfter(&script->steps[i], &run, monsterZoneFreed))
       return FALSE;
+    if (EffectSkeleton_StepFreesMonsterZone(&script->steps[i], &run))
+      monsterZoneFreed = TRUE;
   }
   return TRUE;
 }

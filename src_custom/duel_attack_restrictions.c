@@ -4,7 +4,7 @@
 #include "duel_attack_restrictions.h"
 #include "duel_helpers.h"
 #include "effect.h"
-#include "gravity_bind.h"
+#include "expanded_card_hand.h"
 #include "level_limit_area_b.h"
 #include "vengeful_bog_spirit.h"
 #include "wall_of_revealing_light.h"
@@ -40,9 +40,6 @@ void Duel_RefreshAttackRestrictions(void)
   if (gTurnDuelistBattleState[ACTIVE_DUELIST]->sorlTurns)
     flags |= DUEL_ATTACK_RESTRICT_SORL;
 
-  if (Duel_IsBackrowCardOnField(GRAVITY_BIND, TRUE))
-    flags |= DUEL_ATTACK_RESTRICT_GRAVITY_BIND;
-
   if (IsLevelLimitAreaBActiveOnField())
     flags |= DUEL_ATTACK_RESTRICT_LEVEL_LIMIT_AREA_B;
 
@@ -58,6 +55,31 @@ void Duel_RefreshAttackRestrictions(void)
 }
 
 u8 SphereMode_CanDeclareAttack(const struct DuelCard *zone);
+
+/* ATTACK_ONLY_IF_ALONE: TRUE when the zone's controller has no other card on its side of the field (the zone's own
+ * monster row and backrow are the only cards) and an empty hand. */
+static u8 ControllerHasOnlyThisMonsterAndEmptyHand(const struct DuelCard *zone)
+{
+  u8 fixedRow;
+  u8 col;
+  u8 duelist;
+  u8 backrow;
+  u8 i;
+
+  if (!Duel_FindFixedMonsterZone((struct DuelCard *)zone, &fixedRow, &col))
+    return FALSE;
+  if (Duel_CountMonstersOnFixedRow(fixedRow) != 1)
+    return FALSE;
+
+  duelist = Duel_FixedDuelistForMonsterRow(fixedRow);
+  backrow = duelist == DUEL_PLAYER ? PLAYER_BACKROW : OPPONENT_BACKROW;
+  for (i = 0; i < MAX_ZONES_IN_ROW; i++) {
+    if (gFixedZones[backrow][i] != NULL && gFixedZones[backrow][i]->id != CARD_NONE)
+      return FALSE;
+  }
+
+  return ExpandedHand_Count(duelist) == 0;
+}
 
 u8 Duel_CanMonsterDeclareAttackWithCachedRestrictions(const struct DuelCard *zone)
 {
@@ -86,20 +108,17 @@ u8 Duel_CanMonsterDeclareAttackWithCachedRestrictions(const struct DuelCard *zon
   if (!MorphtronicMagnenBar_CanDeclareAttack(zone))
     return FALSE;
 
-  if (!MaskOfTheAccursed_CanMonsterDeclareAttack(zone))
+  if (Effect_ZoneHasRule(zone, EFFECT_RULE_CANNOT_ATTACK))
     return FALSE;
 
-  if (Effect_ZoneHasRule(zone, EFFECT_RULE_CANNOT_ATTACK))
+  if (Effect_ZoneHasRule(zone, EFFECT_RULE_ATTACK_ONLY_IF_ALONE)
+      && !ControllerHasOnlyThisMonsterAndEmptyHand(zone))
     return FALSE;
 
   if (gDuelAttackRestrictionsActive == 0)
     return TRUE;
 
   if (gDuelAttackRestrictionsActive & DUEL_ATTACK_RESTRICT_SORL)
-    return FALSE;
-
-  if ((gDuelAttackRestrictionsActive & DUEL_ATTACK_RESTRICT_GRAVITY_BIND)
-      && !GravityBind_CanMonsterAttack(zone->id))
     return FALSE;
 
   if ((gDuelAttackRestrictionsActive & DUEL_ATTACK_RESTRICT_LEVEL_LIMIT_AREA_B)

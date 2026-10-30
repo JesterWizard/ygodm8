@@ -1,4 +1,5 @@
 #include "global.h"
+#include "effect.h"
 #include "common-chax.h"
 #include "configs/runtime.h"
 #include "constants/card_ids.h"
@@ -11,23 +12,18 @@
 #include "duel_main.h"
 #include "expanded_graveyard.h"
 #include "duel_status.h"
-#include "guardian_treasure.h"
+#include "drop_off.h"
 #include "jar_of_greed.h"
 #include "six_card_hand.h"
 #include "royal_decree.h"
-#include "ojama_trio.h"
-#include "robbin_goblin.h"
 #include "call_of_the_haunted.h"
-#include "robbin_zombie.h"
 #include "secret_barrel.h"
 #include "just_deserts.h"
 #include "gift_of_the_mystical_elf.h"
 #include "time_seal.h"
 #include "reckless_greed.h"
-#include "skull_invitation.h"
 #include "self_destruct_button.h"
 #include "blasting_the_ruins.h"
-#include "curse_of_darkness.h"
 #include "solar_ray.h"
 #include "level_limit_area_a.h"
 #include "angels_tear.h"
@@ -338,21 +334,16 @@ static bool8 RunDuelTurnLoop(void) {
     UpdateDuelZonePtrs(turn);
   EffectEvent_EmitSimple(EFFECT_EVENT_ON_FIELD_CHANGE, CARD_NONE, NULL);
     Duel_RefreshAttackRestrictions();
-    if (!IsRoyalDecreeActiveOnField()) {
+    if (!Effect_GlobalRuleLocks(EFFECT_RULE_NO_TRAPS, CARD_NONE)) {
     TryActivateJarOfGreedOnOpponentTurnStart();
-    TryActivateOjamaTrioOnOpponentTurnStart();
-    TryActivateRobbinGoblinOnOpponentTurnStart();
-    TryActivateRobbinZombieOnOpponentTurnStart();
     TryActivateCallOfTheHauntedOnOpponentTurnStart();
     TryActivateSecretBarrelOnOpponentTurnStart();
     TryActivateJustDesertsOnOpponentTurnStart();
     TryActivateGiftOfTheMysticalElfOnOpponentTurnStart();
     TryActivateTimeSealOnOpponentTurnStart();
     TryActivateRecklessGreedOnOpponentTurnStart();
-    TryActivateSkullInvitationOnOpponentTurnStart();
     TryActivateSelfDestructButtonOnOpponentTurnStart();
     TryActivateBlastingTheRuinsOnOpponentTurnStart();
-    TryActivateCurseOfDarknessOnOpponentTurnStart();
     TryActivateSolarRayOnOpponentTurnStart();
     TryActivateLevelLimitAreaAOnOpponentTurnStart();
     TryActivateAngelsTearOnOpponentTurnStart();
@@ -385,7 +376,10 @@ static bool8 RunDuelTurnLoop(void) {
       /* D - Force: neither player draws while Plasma is controlled. */
     } else if (SixCardHand_HasDrawRoom(turn)
                || NumEmptyZonesInRow(gTurnZones[ACTIVE_DUELIST_HAND]) > 0) {
-      PerformGuardianTreasureDrawPhaseDraws(turn);
+      BeginDrawPhaseNormalDraws();
+      if (SixCardHand_HasDrawRoom(turn))
+        TryDrawingCard(turn);
+      EndDrawPhaseNormalDraws();
       if (IsDuelOver() == TRUE)
         return TRUE;
       PlayMusic(SFX_DRAW_CARD);

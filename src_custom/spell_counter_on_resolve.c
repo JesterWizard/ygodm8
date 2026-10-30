@@ -4,8 +4,6 @@
 #include "duel_helpers.h"
 #include "spell_counter_on_resolve.h"
 
-#define SPELL_COUNTER_CAP_STANDARD 3
-
 static void IncrementCounterOnZone(struct DuelCard *zone, u8 cap)
 {
   if (zone == NULL || zone->id == CARD_NONE || !zone->isFaceUp)
@@ -32,10 +30,7 @@ void TryIncrementSpellCountersOnSpellResolve(void)
         continue;
 
       cardId = zone->id;
-      if (cardId == ROYAL_MAGICAL_LIBRARY || cardId == SKILLED_DARK_MAGICIAN
-          || cardId == SKILLED_WHITE_MAGICIAN)
-        IncrementCounterOnZone(zone, SPELL_COUNTER_CAP_STANDARD);
-      else if (cardId == MAGICAL_MARIONETTE)
+      if (cardId == MAGICAL_MARIONETTE)
         IncrementCounterOnZone(zone, 126);
     }
   }

@@ -106,8 +106,36 @@ enum EffectScriptStepOp {
   /* No args. Destroy the spell / trap that resolved (run->source) via Duel_DestroyZone.
    * Appended by the generator to ACTIVATE SPELL / TRAP trigger entries (not stays_on_field). */
   EFFECT_SCRIPT_SK_DESTROY_SELF,
+  /* No args. Marks the Trap as the one that negates the declared attack. Only in TRAP_ON_ATTACK trigger entries.
+   * The attack is cancelled by its caller when the attack window opens (effect_trap_window.h), so the op itself
+   * does nothing. Kept before SK_NEGATE so SK_NEGATE stays the last op (the skeleton range check). */
+  EFFECT_SCRIPT_SK_NEGATE_ATTACK,
+  /* Cost: tribute one monster the controller controls (a0 = EFFECT_WHO_SELF, a1 = EFFECT_STEP_PICK or 0, a2 = 1,
+   * filter). Sent to the graveyard, not destroyed. The gate needs a matching monster. */
+  EFFECT_SCRIPT_SK_TRIBUTE,
+  /* No args. Sends the owning card (run->source) from the field to its controller's graveyard, without the destroy
+   * events (ON_DESTROY). The gate needs the owning card on the field. */
+  EFFECT_SCRIPT_SK_SEND_SELF_TO_GY,
+  /* Gate only; does nothing at resolve. a0 = who (EFFECT_WHO_SELF / OPP), a1 = EFFECT_REQ_* (effect_skeleton.h),
+   * s0 = the value (a card id for EFFECT_REQ_CARD_ON_FIELD). One C step per condition; the gate AND-s them. */
+  EFFECT_SCRIPT_SK_REQUIRE,
+  /* Changes the battle position of face-up field monsters of who (a0), up to a2 per duelist (EFFECT_COUNT_ALL = every
+   * one). a1 = EFFECT_POS_* (effect_skeleton.h); a1 | EFFECT_STEP_PICK lets the human pick one with the cursor. Gods are
+   * skipped; a monster already in the asked position is not a target. Allowed in PERMANENT entries (TOGGLE is not). */
+  EFFECT_SCRIPT_SK_CHANGE_POSITION,
+  /* Summons a2 (1..5) copies of the token card s0 to the monster row of who (a0 = SELF or OPP) in the position a1
+   * (EFFECT_POS_ATTACK / DEFENSE). Stops when the row runs out of zones. Not allowed in PERMANENT entries. */
+  EFFECT_SCRIPT_SK_TOKEN,
   /* No args. EffectEvent_RequestActivationNegate(). Only in ON_OPP_ACTIVATE trigger entries. */
-  EFFECT_SCRIPT_SK_NEGATE
+  EFFECT_SCRIPT_SK_NEGATE,
+  /* Doubles or halves the final ATK of face-up monsters (a1 = EFFECT_ATK_*, a2 = count). ATTACKER form: the attacker, once per
+   * source (effect_atk_scale.c). Lasts while the monster stays (ATTACKER: while the source stays too). */
+  EFFECT_SCRIPT_SK_ATK_SCALE,
+  /* Coin toss (no args): the next step runs on heads only. Tails skips it (effect_scripts.c, EffectScript_RunAsCancellable). */
+  EFFECT_SCRIPT_SK_COIN,
+  /* Puts cards from a duelist's hand on top of that duelist's Deck, then shuffles it (a0 = who, a2 = count, filter; zone HAND
+   * only). Automatic choice, the first matching card by column. effect_skeleton_ops.c. */
+  EFFECT_SCRIPT_SK_RETURN_TO_DECK
 };
 
 /* card.h enum ordinals remapped by card_enums.h for FISH/REPTILE — use for wipes. */
@@ -147,6 +175,8 @@ struct EffectScript {
   struct EffectScriptMeta meta;
   u8 (*canActivate)(void);
   void (*afterSteps)(void);
+  /* Trigger rows with "event_filter" (TRAP_ON_CARD_SENT_TO_GY): the filter index that the event's card must match. 0 = any. */
+  u8 eventFilter;
 };
 
 const struct EffectScript *EffectScript_Find(u16 cardId, u8 kind);

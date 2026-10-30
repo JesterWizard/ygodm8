@@ -11,6 +11,7 @@
 #include "effect_scripts.h"
 #include "effect_selectors.h"
 #include "effect_skeleton.h"
+#include "imperial_order.h"
 #include "effect_system.h"
 #include "effect.h"
 #include "spirit_of_the_pot_of_greed.h"
@@ -306,6 +307,7 @@ u8 EffectScript_RunAsCancellable(const struct EffectScript *script, const struct
   enum DuelActionResult result;
   u8 blocked = FALSE;
   u8 cancelled = FALSE;
+  u8 coinTails = FALSE;
 
   if (outCancelled != NULL)
     *outCancelled = FALSE;
@@ -321,6 +323,15 @@ u8 EffectScript_RunAsCancellable(const struct EffectScript *script, const struct
   for (i = 0; i < script->stepCount; i++) {
     if (script->steps[i].op == EFFECT_SCRIPT_END)
       break;
+    if (script->steps[i].op == EFFECT_SCRIPT_SK_COIN) {
+      /* Tails (50%, the game's RNG) skips the next step; heads runs it. The generator requires a step after it. */
+      coinTails = RandRangeU8(0, 1) != 0;
+      continue;
+    }
+    if (coinTails) {
+      coinTails = FALSE;
+      continue;
+    }
 
     result = RunStep(script, &script->steps[i], run);
     if (result == DUEL_ACTION_CANCELLED) {
@@ -360,9 +371,118 @@ u8 EffectScript_RunAs(const struct EffectScript *script, const struct EffectRunC
 u8 EffectScript_Run(const struct EffectScript *script)
 {
   struct EffectRunCtx run;
+  struct EffectLastCard last;
+  struct EffectPriorCount prior;
 
   run.controller = ACTIVE_DUELIST;
   run.cardId = script != NULL ? script->cardId : CARD_NONE;
   run.source = NULL;
+  run.attacker = NULL;
+  run.attackerFromEvent = FALSE;
+  run.eventZone = NULL;
+  run.eventCardId = CARD_NONE;
+  run.eventDuelist = 0xFF;
+  EffectLastCard_Clear(&last);
+  run.last = &last;
+  EffectPriorCount_Clear(&prior);
+  run.prior = &prior;
   return EffectScript_RunAs(script, &run);
+}
+
+/* A grant's source (a Spell or Trap of cardId) is in play when a face-up copy stands in fixedRow, and an Imperial Order
+ * does not negate it (Imperial Order negates Spells only). */
+static u8 GrantSourceIsInPlay(u16 cardId, u8 fixedRow)
+{
+  u8 col;
+
+  if (GetTypeGroup(cardId) == TYPE_GROUP_SPELL && IsImperialOrderNegatingSpell(cardId))
+    return FALSE;
+
+  for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
+    const struct DuelCard *source = gFixedZones[fixedRow][col];
+
+    if (source != NULL && source->id == cardId && EffectZone_IsFaceUpForEffects(source))
+      return TRUE;
+  }
+  return FALSE;
+}
+
+static u8 GrantWhoCoversDuelist(u8 who, u8 sourceDuelist, u8 zoneDuelist)
+{
+  if (who == EFFECT_WHO_BOTH)
+    return TRUE;
+  if (who == EFFECT_WHO_SELF)
+    return sourceDuelist == zoneDuelist;
+  return sourceDuelist != zoneDuelist;
+}
+
+/* A monster source (a grant on a monster card): a face-up copy of grant->cardId on a monster row that the who covers. Each
+ * copy is a source, so a copy with "exclude_self" in its filter does not grant to itself, and the other copies still do. */
+static u8 MonsterGrantCovers(const struct EffectGrantRow *grant, const struct DuelCard *zone, u8 zoneDuelist)
+{
+  const struct EffectFilter *filter = EffectFilter_Get(grant->filter);
+  u8 excludeSelf = (filter != NULL && (filter->flags & EFFECT_FILTER_EXCLUDE_SELF)) != 0;
+  u8 side;
+  u8 col;
+
+  for (side = 0; side < 2; side++) {
+    u8 row = side == 0 ? PLAYER_MONSTER_ROW : OPPONENT_MONSTER_ROW;
+    u8 sourceDuelist = Duel_FixedDuelistForMonsterRow(row);
+
+    if (!GrantWhoCoversDuelist(grant->who, sourceDuelist, zoneDuelist))
+      continue;
+    for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
+      const struct DuelCard *source = gFixedZones[row][col];
+
+      if (source == NULL || source->id != grant->cardId || !EffectZone_IsFaceUpForEffects(source))
+        continue;
+      if (excludeSelf && source == zone)
+        continue;
+      if (EffectFilter_MatchCard(grant->filter, zone->id, zone, NULL))
+        return TRUE;
+    }
+  }
+  return FALSE;
+}
+
+u8 EffectGrant_ZoneHasRule(const struct DuelCard *zone, u16 rule)
+{
+  u8 monsterRow;
+  u8 monsterCol;
+  u8 zoneDuelist;
+  u16 i;
+
+  if (zone == NULL || zone->id == CARD_NONE || !EffectZone_IsFaceUpForEffects(zone))
+    return FALSE;
+  if (!Duel_FindFixedMonsterZone((struct DuelCard *)zone, &monsterRow, &monsterCol))
+    return FALSE;
+  zoneDuelist = Duel_FixedDuelistForMonsterRow(monsterRow);
+
+  for (i = 0; i < EFFECT_GRANT_ROW_COUNT; i++) {
+    const struct EffectGrantRow *grant = &sEffectGrantRows[i];
+    u8 side;
+    u8 sourceRow;
+    u8 sourceDuelist;
+
+    if ((grant->rules & rule) == 0)
+      continue;
+    if (GetTypeGroup(grant->cardId) == TYPE_GROUP_MONSTER) {
+      if (MonsterGrantCovers(grant, zone, zoneDuelist))
+        return TRUE;
+      continue;
+    }
+
+    /* The source's controller: the backrow of OPPONENT_BACKROW is the opponent's, PLAYER_BACKROW the player's. */
+    for (side = 0; side < 2; side++) {
+      sourceRow = side == 0 ? OPPONENT_BACKROW : PLAYER_BACKROW;
+      sourceDuelist = side == 0 ? DUEL_OPPONENT : DUEL_PLAYER;
+      if (!GrantWhoCoversDuelist(grant->who, sourceDuelist, zoneDuelist))
+        continue;
+      if (!GrantSourceIsInPlay(grant->cardId, sourceRow))
+        continue;
+      if (EffectFilter_MatchCard(grant->filter, zone->id, zone, NULL))
+        return TRUE;
+    }
+  }
+  return FALSE;
 }

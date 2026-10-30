@@ -21,6 +21,27 @@ enum EffectEventId {
   EFFECT_EVENT_ON_LP_LOSS,
   /* Spell/trap/monster effect about to resolve (lightweight chain surface). */
   EFFECT_EVENT_ON_CARD_ACTIVATE,
+  /* Battle damage was dealt (CheckGraveyardAndLoserFlags, battle_damage_hooks.c), once per duelist who lost LP:
+   * controller = the damaged duelist (fixed); param = the damage (clamped u16); cardId / zone = the monster that
+   * dealt it. flags: EFFECT_EVENT_BATTLE_DIRECT when the damaged side had no monster. Not emitted in the AI sim. */
+  EFFECT_EVENT_ON_BATTLE_DAMAGE,
+  /* A battle destroyed a monster and the other side's monster survived: controller = the battle winner's duelist
+   * (fixed); cardId / zone = the winner. Not emitted when both monsters were destroyed. */
+  EFFECT_EVENT_ON_BATTLE_DESTROYS,
+  /* A card left a field zone for the Graveyard (ClearZone, effect_events.c): controller = the card's owner (fixed); cardId /
+   * zone = the card (its zone still holds it when the event is emitted); fixedRow / col = its field zone. Not emitted for a
+   * copy to or from a hand slot, nor in the AI simulation. */
+  EFFECT_EVENT_ON_SENT_TO_GY,
+  /* An attack was declared (the attack flow, after the attack window): cardId / zone / fixedRow / col = the attack target
+   * (the defender; cardId CARD_NONE and zone NULL for a direct attack); controller = the defender's duelist (fixed). The
+   * attacker is the attack window's origin (gTrapEffectData). Not emitted in the AI simulation. */
+  EFFECT_EVENT_ON_ATTACK_DECLARED,
+  /* A monster was attacked: cardId / zone / fixedRow / col = the defender (this monster); controller = its duelist (fixed).
+   * Emitted twice per attack: before the battle (flags 0) and after it (flags EFFECT_EVENT_ATTACK_AFTER_DAMAGE). */
+  EFFECT_EVENT_ON_ATTACKED,
+  /* A face-down (Set) monster was turned face-up: cardId / zone / fixedRow / col = the monster; controller = its duelist (fixed).
+   * Emitted once per flip, after the flip (EffectEvent_EmitFlipped). Not in the AI simulation. */
+  EFFECT_EVENT_ON_FLIP,
   EFFECT_EVENT_COUNT
 };
 
@@ -28,6 +49,11 @@ enum EffectEventId {
 #define EFFECT_EVENT_ACTIVATE_SPELL 0x01
 #define EFFECT_EVENT_ACTIVATE_TRAP 0x02
 #define EFFECT_EVENT_ACTIVATE_MONSTER 0x04
+
+/* EFFECT_EVENT_ON_BATTLE_DAMAGE flags: the damaged duelist had no monster (the damage was direct). */
+#define EFFECT_EVENT_BATTLE_DIRECT 0x01
+/* EFFECT_EVENT_ON_ATTACKED flags: the event is emitted after the battle (damage calculation done). */
+#define EFFECT_EVENT_ATTACK_AFTER_DAMAGE 0x02
 
 #define EFFECT_EVENT_MAX_SUBSCRIBERS 32
 #define EFFECT_OPT_MAX_CARDS 48
@@ -50,6 +76,32 @@ void EffectEvent_Emit(const struct EffectEvent *ev);
 void EffectEvent_EmitSimple(u8 eventId, u16 cardId, struct DuelCard *zone);
 void EffectEvent_EmitLpChange(u8 controller, s32 delta);
 void EffectEvent_EmitCardActivate(u16 cardId, struct DuelCard *zone, u8 activateFlags);
+/* Battle events (battle_damage_hooks.c). damage is the final LP loss (clamped to u16). */
+void EffectEvent_EmitBattleDamage(u8 damagedDuelist, s32 damage, u16 cardId, struct DuelCard *zone, u8 flags);
+/* ON_BATTLE_DESTROYS: the winner (fixed duelist winnerDuelist, card cardId in zone) and the loser (card loserCardId, owned by
+ * the fixed duelist loserDuelist; the loser is cleared before the event is emitted). */
+void EffectEvent_EmitBattleDestroys(u8 winnerDuelist, u16 cardId, struct DuelCard *zone, u16 loserCardId,
+                                    u8 loserDuelist);
+/* ON_SENT_TO_GY, from ClearZone (before the zone is cleared). Only the field zones of a duelist are reported. */
+void EffectEvent_EmitSentToGraveyard(struct DuelCard *zone);
+/* Attack flow (the four attack call sites, see documentation/effect-data-system.md "Attack triggers"). defender is NULL for a
+ * direct attack. The attacker is the attack window's origin (gTrapEffectData), set before these are called. Nothing is
+ * emitted in the AI simulation (gHideEffectText).
+ * EffectEvent_EmitAttackDeclared: ON_ATTACK_DECLARED, then, for a monster target that still stands, ON_ATTACKED before the
+ * battle. If the trigger destroyed the defender, the pending battle is voided (no battle damage).
+ * EffectEvent_AttackResolved: after the battle (CheckGraveyardAndLoserFlags): ON_ATTACKED after damage for a monster target,
+ * then the battle-only ATK changes end (EffectAtkScale_EndBattle). */
+void EffectEvent_EmitAttackDeclared(struct DuelCard *defender);
+void EffectEvent_AttackResolved(struct DuelCard *defender);
+/* ON_FLIP, after a flip. wasSet is TRUE when the monster was a Set (face-down) before it was turned face-up, so the caller
+ * computes it before it sets isFaceUp (zone->isDefending && !zone->isFaceUp). Nothing is emitted when wasSet is FALSE, or in the
+ * AI simulation (gHideEffectText). */
+void EffectEvent_EmitFlipped(struct DuelCard *zone, u8 wasSet);
+/* Sets zone face-up in a battle or trap flow (a Set defender is turned over), then EffectEvent_EmitFlipped for it. The callers'
+ * other face-up work runs after this, as it did with the plain isFaceUp assignment. */
+void EffectEvent_FlipFaceUp(struct DuelCard *zone);
+/* TRUE when a ClearZone of dst must not report a send (the copy goes to or from a hand slot). Set by CopyCard. */
+u8 EffectEvent_ShouldSuppressSentToGyOnCopy(const struct DuelCard *dst, const struct DuelCard *src);
 
 /* Lazy-init: subscribe field-continuous checks to ON_FIELD_CHANGE. */
 void EffectEvent_EnsureInit(void);

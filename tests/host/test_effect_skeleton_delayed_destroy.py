@@ -98,7 +98,7 @@ class TestGeneratorOp(unittest.TestCase):
         self.assertLess(names.index("EFFECT_SCRIPT_SK_DESTROY_AT_END_PHASE"),
                         names.index("EFFECT_SCRIPT_SK_DESTROY_SELF"))
         # EffectSkeleton_IsSkeletonOp is a range check from SK_DRAW to SK_NEGATE; the new op must sit in it.
-        self.assertEqual(names[-1], "EFFECT_SCRIPT_SK_NEGATE")
+        self.assertEqual(names[-3:], ["EFFECT_SCRIPT_SK_ATK_SCALE", "EFFECT_SCRIPT_SK_COIN", "EFFECT_SCRIPT_SK_RETURN_TO_DECK"])  # S6b: SK_COIN after SK_ATK_SCALE; S7b: SK_RETURN_TO_DECK after it
 
     def test_row_renders_with_who_and_no_zone_count_or_pick(self):
         script = {"cardId": "DARK_MAGICIAN", "kind": "SPELL",
@@ -193,7 +193,7 @@ class TestTriangleManifestEntry(unittest.TestCase):
     def test_stage_perm_path_is_four_applications_on_every_row(self):
         """SK_STAGE PERM with count ALL: ApplyStages(zone, FALSE, 4) calls IncrementPermStage 4 times."""
         ops = (ROOT / "src_custom" / "effect_system" / "effect_skeleton_ops.c").read_text(encoding="utf-8")
-        self.assertRegex(ops, r"static void ApplyStages\(struct DuelCard \*zone, u8 temp, s32 delta\)")
+        self.assertRegex(ops, r"static void ApplyStages\(struct DuelCard \*zone, u8 mode, s32 delta\)")
         self.assertRegex(ops, r"IncrementPermStage\(zone\);")
         # The count limit for ALL is unbounded; both duelists come from who = BOTH.
         self.assertRegex(ops, r"#define SK_LIMIT_ALL 0xFFFF")
@@ -238,7 +238,7 @@ class TestIncludeFaceDown(unittest.TestCase):
     def test_mode_and_pick_checks_reject_the_flag(self):
         cases = [
             (self._stage(mode="SELF_PERM", who=None, count=None, include_face_down=True),
-             "include_face_down is only for mode PERM or TEMP"),
+             "include_face_down is only for mode PERM, TEMP or TURN"),
             (self._stage(count=1, pick=True, include_face_down=True),
              "include_face_down cannot be used with pick"),
             (self._stage(include_face_down="yes"), "include_face_down must be true or false"),
@@ -266,8 +266,12 @@ class TestOverlayRefresh(unittest.TestCase):
         body = text[start:text.index("\n}\n", start)]
         self.assertEqual(body.count("Duel_RefreshMonsterStatOverlays();"), 1)
         self.assertIn("if (result == DUEL_ACTION_OK)", body)
-        # StageOp (SK_STAGE) plus AddCountersSelf and RemoveCountersSelf (SK_ADD_COUNTER / SK_REMOVE_COUNTER).
-        self.assertEqual(text.count("Duel_RefreshMonsterStatOverlays();"), 3)
+        # StageOp (SK_STAGE), AddCountersSelf and RemoveCountersSelf (SK_ADD_COUNTER / SK_REMOVE_COUNTER), and
+        # AttackerStep (SK_STAGE with target ATTACKER) and EventStep (SK_STAGE with target EVENT), effect_skeleton_ops.c.
+        # S4b adds ChangePositionOp (SK_CHANGE_POSITION), which refreshes once after a change.
+        # S5b adds AtkScaleOp and AtkScaleAttacker (effect_skeleton_ops.c), each refreshing once after a change.
+        # S7b adds AtkScalePickOne (SK_ATK_SCALE with pick), which refreshes once after a change.
+        self.assertEqual(text.count("Duel_RefreshMonsterStatOverlays();"), 9)
 
     def test_every_stage_mode_goes_through_the_op(self):
         text = _read(SKELETON_OPS_C)

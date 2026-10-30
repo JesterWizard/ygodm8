@@ -113,6 +113,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
 - **In-game now (1):**
   1. [Continuous (rule)] While this card is face-up in the turn player's own monster row, no Trap Card can be activated by either player. The trap activation is blocked outright (not negated), and nothing is destroyed. — *Face-up Sorcerer in gTurnZones[ACTIVE_DUELIST_MONSTER_ROW], i.e. only while its controller is the turn player. No cost.*
   - Note: Converted on this branch to skeleton entries (tools/effect_scripts_manifest.json): a RULE entry, NO_TRAPS_ON_YOUR_TURN: no Trap can be activated while this card is face-up in its controller's monster row during that duelist's turn; the bespoke code was removed.
+  - Note: Implemented as a skeleton entry (RULE).
 - **Differs from print:**
   - Printed 'either player's turn' is not what the code does: the lock is checked only against the turn player's monster row, so it works only during the Sorcerer controller's own turn.
   - Printed 'negate the activation, and if you do, destroy it' is not implemented: the code prevents the trap from being activated, so there is no negation and no destruction.
@@ -145,6 +146,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
 `MAGICIANS_VALKYRIA` · Effect Monster · **Needs an effect (none works today)**
 
 - **In-game now:** nothing (no reachable effect code).
+  - Note: Implemented as a skeleton entry (RULE).
 - **Differs from print:**
   - No code references MAGICIANS_VALKYRIA. No attack-target restriction for face-up Spellcaster-Type monsters was found; Spellcaster checks in src_custom belong to other cards (for example trap_effects/dark_renewal.c and spell_effects/arcane_barrier.c).
 - **Suggestion:** Added: the printed attack restriction, opponent's monsters cannot attack your face-up Spellcaster-Type monsters except this card.
@@ -161,6 +163,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
 - **In-game now (2):**
   1. [Continuous (stats)] Gains +500 ATK and +500 DEF for each Dragon-type card the controller has in its monster zones and in hand; the Shining itself counts while on the field. Recomputed on every permanent-effect scan (temp stages are reset first). — *Shining is in a monster zone (face-up). Counts Dragons in the controller's monster row and hand, not the GY.*
   2. [Continuous (rule)] Cannot be targeted by harmful card effects (either side) while on the monster row. The code blocks the effect outright; there is no Quick Effect prompt and no negate choice.
+  - Note: Implemented as a skeleton entry (PERMANENT).
 - **Differs from print:**
   - ATK bonus counts Dragons on the controller's field plus hand (the Shining itself included while on field), not Dragons in the GY, and the value is +500 per Dragon, not +300 (stage * 500 in src/card.c:634).
   - Targeting protection is automatic. There is no Quick Effect and no option to negate a targeting effect.
@@ -181,6 +184,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
 - **Summon procedure:** Printed: Ritual Summon with White Dragon Ritual. No custom ritual row found; the ritual component table is vanilla ROM data (data/data5.s:373, gRitualComponents). White Dragon Ritual is kept with it (added back on this branch), but neither card has ritual-summon code, so the Ritual Summon is unavailable.
 - **In-game now:** nothing (no reachable effect code).
   - Note: Its Ritual Spell (White Dragon Ritual) is kept with it, but neither card has ritual-summon code, so it cannot be summoned yet.
+  - Note: Implemented as a skeleton entry (ON_ATTACK_DECLARED).
 - **Differs from print:**
   - Attack-trigger 'destroy the attacked face-down Defense Position monster' is not implemented: no code references PALADIN_OF_WHITE_DRAGON.
   - Tribute-to-Special-Summon-Blue-Eyes-White-Dragon with the attack lock is not implemented.
@@ -245,6 +249,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
 - **In-game now (2):**
   1. [Continuous (rule)] While a face-up Spell Canceller is in either duelist's monster row, no Spell Card or Ritual Spell can be activated by either player (activation is blocked). — *Face-up Spell Canceller in INACTIVE_DUELIST_MONSTER_ROW or ACTIVE_DUELIST_MONSTER_ROW. No cost.*
   2. [Continuous (rule)] On each permanent-effect pass, the first Spell Canceller in a monster row flips face-up and destroys every Spell Card in the opposing duelist's Spell/Trap row (the other player's spells). Spells in the Canceller controller's own backrow are not destroyed. — *Only if at least one Spell Card is in the opposing backrow. Only the first Canceller in that row triggers.*
+  - Note: Implemented as a skeleton entry (RULE).
 - **Differs from print:**
   - Printed 'negate all Spell effects on the field' is implemented only as destruction of opposing-side Spell cards; the controller's own Spell cards are kept.
   - ShouldActivateSpellCanceller does not check isFaceUp, so a face-down Canceller in a monster zone also fires its destroy effect and flips face-up (verify).
@@ -323,6 +328,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
 - **In-game now (2):**
   1. [Turn start] A face-down Ultimate Offering flips face-up automatically at the start of its controller's turn (turn-effect sweep). A card set this turn is skipped (unk4 flag), and no player choice is involved. — *Trap is face-down in the controller's backrow and its just-set flag has aged to 0.*
   2. [Continuous (rule)] While face-up, after the controller's first monster placement of the turn (free), the controller may pay 500 LP to Normal Summon/Set one more monster from hand. Once per turn, after which the hand is locked again. *(once per turn)* — *Costs 500 LP (Duel_ChangeLp). Requires face-up Ultimate Offering on the active duelist's backrow, the extra-summon flag not yet used, and LP >= 500.*
+  - Note: Not converted in the implementation pass: one-off mechanic: an extra Normal Summon or Set from a trap's repeat use, with the 500 LP charged on each later placement; current C behaviour kept (partly works: the LP is charged on the later placements, not only for the extra summon).
 - **Differs from print:**
   - The 'opponent's Battle Phase' use is not implemented. The effect only checks the active duelist's backrow, so it cannot be used on the opponent's turn at all.
   - There is no phase check. The extra summon is available on any monster placement by the active duelist, using the normal summon flow.
@@ -358,6 +364,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
   1. [Activate] Activation places the card face-up as a continuous card and locks it (charged), and resets its counter to 0. No damage on activation. — *Normal spell-menu activation (the code does not check the phase itself).*
   2. [Turn start] At the start of each of its controller's turns, the counter (permStage) goes up by 1. This runs in the turn-effect sweep, and the card only ages on its owner's turn. — *Card is face-up and charged (isLocked).*
   3. [Activate] Selecting the charged card again deals 1000 x counter damage to the opponent (LP can reach 0) and sends the card to its controller's GY. Damage is passed as the trapLp argument to the trap-response window. — *Card is face-up and charged. The counter is the number of owner turn starts since activation.*
+  - Note: Not converted in the implementation pass: one-off mechanic: a turn counter on a Spell zone, a second activation from the field, and LP per counted Standby Phase; current C behaviour kept (works).
 - **Differs from print:**
   - The 'During your Main Phase' condition is not checked in the card code. It relies on the spell menu.
   - The 'Standby Phase' count is actually the owner's turn start, which is the same count used by the sweep. Equivalent in practice, but not a literal Standby Phase.
@@ -390,6 +397,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
 - **In-game now (2):**
   1. [Activate] On activation, destroys every God monster on both monster rows, then stays on the field as an activated continuous zone. — *None.*
   2. [Continuous (rule)] While face-up and activated, God monsters cannot be placed from hand (blocked at the hand-placement path), and any God monster on either field is destroyed on each permanent-effect pass. — *Pyramid face-up and zone isLocked (activated); not negated by Imperial Order.*
+  - Note: Not converted in the implementation pass: one-off mechanic: the only card that destroys God monsters (SK_DESTROY skips them by design); current C behaviour kept (works).
 - **Differs from print:**
   - Leave-field clause (destroy Andro Sphinx and Sphinx Teleia on your side and remove them from play) is not implemented; no Pyramid code references them.
   - God-summon block was checked only in the hand-placement path (code_8043EF4_hooks.c:1629); other summon paths were not traced.
@@ -407,6 +415,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
 - **In-game now (2):**
   1. [Activate] The card is destroyed (sent to GY) on resolution. If at least one unlocked opponent monster exists, a one-shot 'opponent tribute' flag is set (no targeting). — *Needs an unlocked monster on the opponent's monster row. If none exists, the flag is not set.*
   2. [Other] While the flag is set, the player can select an unlocked opponent monster on the cursor and tribute it. That monster goes to the opponent's GY, grants one tribute credit toward the next Tribute Summon, and clears the flag. Own monsters cannot be tributed while the flag is set. — *Flag set and target unlocked. Only one opponent monster per activation.*
+  - Note: Not converted in the implementation pass: one-off mechanic: a this-turn window to Tribute an opponent's monster; current C behaviour kept (partly works: ResetNumTributes clears the window early, so the this-turn scope is unreliable).
 - **Differs from print:**
   - 'Target 1 monster' is not a targeting step. Any unlocked opponent monster can be chosen at tribute time, and it need not be the first one picked.
   - 'You must Tribute that target' is only enforced by blocking own tribute and by consuming the flag after the first opponent tribute.
@@ -480,6 +489,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
 - **In-game now (2):**
   1. [Continuous (rule)] While it is face-up, any tribute-requiring summon by either player is blocked (the monster cannot be Normal Summoned or Set using tributes). The code returns a block value (4) for any tribute summon while a face-up Mask of Restrict exists. — *Mask of Restrict is face-up in either backrow. Only applies when the summon requires at least one tribute after paying tributes from credits.*
   2. [Other] A face-down Mask of Restrict is flipped face-up when the AI attempts a tribute summon, and that AI attempt is blocked. The flip is the only code path for a face-down Mask of Restrict, except Executor Makyura. — *Mask of Restrict is face-down (a set zone). AI tribute summon action only.*
+  - Note: Not converted in the implementation pass: one-off mechanic: a global tribute ban while face-up; current C behaviour kept (partly works: blocks tribute summons only, not effect tributes; a face-down Mask does not block the human).
 - **Differs from print:**
   - 'Neither player can Tribute cards' is narrowed to tribute-requiring summons. Effect-driven tributes (Soul Exchange's opponent tribute, Chaos Form's tribute) are not blocked.
   - A face-down Mask of Restrict does not block the human player's tribute summon in code (only a face-up one does, code_8043EF4_hooks.c:1103). No human flip path for a face-down Mask was found, except through Executor Makyura.
@@ -497,6 +507,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
 - **In-game now (2):**
   1. [Damage calculation] When a monster attacks the player who controls this card, if it is in that player's backrow, it is flipped face-up if face-down, then a 50% random roll (no player call) sets the attacker's ATK to 0 for this battle. — *Not on the turn it was Set (unk4 'just set' flag, cleared at turn start). Triggers on attack actions 1, 2, 4, 5 and 6 in the pending battle action. No LP cost on the coin toss.*
   2. [Turn start] At the start of its controller's turn (turn-effect scan, active duelist's backrow), if face-up: pays 500 LP if able; otherwise destroys this card. — *500 LP from the turn player. If LP is below 500, the card is destroyed instead.*
+  - Note: Implemented as a skeleton entry (TRAP_ON_ATTACK).
 - **Differs from print:**
   - Printed 'toss a coin and call it' is a flat RandRangeU8(0,1) roll with no call; the chance is 50% for both players.
   - The ATK reduction is applied to the pending attack's ATK, so it lasts for that battle only, as printed.
@@ -556,6 +567,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
 - **In-game now (2):**
   1. [Activate] Activation sets the custom Seal of Orichalcos field (game field and gActiveCustomFieldSpellId / controller). No other activation effect runs.
   2. [Continuous (stats)] While the Seal field is active, every monster on the field gains +1 stage, which is +500 ATK and +500 DEF. The code applies this to BOTH players' monsters, not only the controller's. — *Seal field active (gActiveCustomFieldSpellId). Controller check is commented out.*
+  - Note: Not converted in the implementation pass: missing building block FIELD_SPELL_HOST (a PERMANENT host row for the active custom field spell); current C behaviour kept (works).
 - **Differs from print:**
   - The ATK boost applies to every monster on the field (both sides) rather than 'all monsters you control'. The guarded controller-only check is commented out (code_803F02C_hooks.c:943-951, marked 'ponytail' debug).
   - 'Once per turn, cannot be destroyed by card effects' is not implemented.
@@ -607,6 +619,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
 - **In-game now (2):**
   1. [Continuous (rule)] Piercing: when this card attacks a Defense Position monster (battle action 2) and its battle ATK is greater than that monster's DEF, the defender is destroyed, and the difference (ATK minus DEF) is dealt to the opponent as damage. The mirrored case (opponent's Spear Dragon attacks a DEF monster, action 5) also applies. — *No cost. Only applies when the defender is actually destroyed (defender-GY flag). Damage is applied after the battle in the battle-damage hook.*
   2. [Other] After this card's battle, if it survives, it is set to Defense Position (isDefending and isFaceUp set to TRUE). — *Applied at the end of the battle; happens whenever Spear Dragon is in a monster battle and survives (see differences).*
+  - Note: Implemented as a skeleton entry (RULE).
 - **Differs from print:**
   - Effect 2 is broader than the printed text: SwitchSpearDragonToDefensePosition (spear_dragon.c:102-116) only checks which side's card ID is Spear Dragon and that it survived. It does not check that Spear Dragon was the attacker, so a Spear Dragon that is attacked and survives is also switched to Defense Position.
   - Piercing is limited to battle actions 2 and 5 (attack into a Defense-Position defender). Attack-Position defenders get no piercing, which matches the text.
@@ -712,6 +725,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
 - **In-game now (2):**
   1. [Responds to activation] When a monster's ignition effect is activated, if a Skill Drain is in either backrow (face-up or face-down), the effect is negated. A face-down Skill Drain is flipped face-up and its controller pays 1000 LP. A face-up one negates for free. — *Pays 1000 LP only when flipping from face-down. The payer is the Skill Drain controller. There is no LP-sufficiency check before the payment.*
   2. [Continuous (rule)] While Skill Drain is face-up, the continuous and passive effects of face-up monsters on both monster rows do not apply (the permanent effect check returns FALSE for monster rows 1-2). Several individual monster cards also check IsSkillDrainActiveOnField themselves. — *Skill Drain face-up in either backrow.*
+  - Note: Not converted in the implementation pass: one-off mechanic: a global monster-effect negation with an LP cost; current C behaviour kept (works; skeleton triggers and steps ignore it, and the LP cost has no gate).
 - **Differs from print:**
   - Negation of triggered and on-summon effects is not general. Only ignition effects (ActivateMonsterEffect path) and passive effects (permanent check) are blocked in shared code. Other monsters must check IsSkillDrainActiveOnField one by one (16 callers found). Not every monster is covered.
   - 'Pay 1000 LP to activate' is paid only when flipping a face-down card. There is no check that the payer has 1000 LP, so the payment can take LP to 0 or below the floor. Unverified in Duel_ChangeLp.
@@ -730,6 +744,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
 - **In-game now (2):**
   1. [Activate] The activator discards the first 4 occupied hand slots (the player does not choose which), then places Guardian Treasure face-up on the field as a continuous spell, then draws 2 cards. — *Gate: at least 4 cards in hand (CanActivateGuardianTreasure, guardian_treasure.c:67-70; enforced via spell_activation_gates.c:197 in the player's backrow action, code_8043EF4_hooks.c:1409). Draws stop at the six-card hand limit.*
   2. [Continuous (rule)] While face-up in the controller's Spell/Trap row, the controller's Draw Phase draws 2 cards instead of 1. — *Only the controller's own Draw Phase; blocked by Imperial Order negation (guardian_treasure.c:55).*
+  - Note: Implemented as a skeleton entry (ACTIVATE).
 - **Differs from print:**
   - Printed text lets the player choose the 4 cards to discard. The code discards the first 4 occupied hand slots automatically (guardian_treasure.c:15-29).
   - Discarded cards go to the Graveyard via GraveyardExpand_PushTurn (guardian_treasure.c:22).
@@ -778,6 +793,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
   1. [Turn start] At the start of the opponent's turn, a face-down Ojama Trio in its controller's backrow is destroyed and up to 3 Ojama tokens (ATK 0, DEF 1000, Beast, Normal color) are Special Summoned to the turn player's (opponent's) field in Defense Position. — *Only if the turn player has at least 1 empty monster zone; the summon stops at the first failure, so it is capped at 3 and by free zones. No cost.*
   2. [When destroyed] Each Ojama token sent from the field to the Graveyard (destruction) deals 300 damage to its controller. — *Applied in the zone-clear path before the card goes to the Graveyard.*
   3. [Continuous (rule)] Tokens are forced into Defense Position and locked each turn, and are not treated as unlocked monsters, which the description says prevents them being Tributed. — *Applied in the turn-row unlock step (code_803F02C_hooks.c:1016-1019). Lock state is checked by ZoneHasUnlockedMonsterCard (duel_util_hooks.c:242-249).*
+  - Note: Implemented as a skeleton entry (TRAP_ON_OPP_TURN_START).
 - **Differs from print:**
   - Token Level 2 and LIGHT attribute from the description are not set in the code. ojama_trio.c:67-70 sets only ATK, DEF, type (Beast) and color (Normal); level and attribute are not overridden here.
   - 'Cannot be Tributed' is enforced only through the locked flag and ZoneHasUnlockedMonsterCard. I did not confirm that the player's Tribute picker uses that check.
@@ -1060,6 +1076,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
 - **In-game now (2):**
   1. [Turn start] A face-down Robbin' Goblin turns face-up automatically at the start of the opponent's turn and stays on the field as a continuous trap. — *Automatic. Only face-down copies in the owner's backrow.*
   2. [Other] When a monster controlled by the Goblin's owner inflicts battle damage to the opponent (battle action ids 2/4 for the player, 5/6 for the opponent, with LP actually lost), the damaged duelist discards 1 card from hand. — *Goblin must be face-up in the owner's backrow. The damaged duelist must have at least one card in hand. Skipped while gHideEffectText is set (AI simulation).*
+  - Note: Implemented as a skeleton entry (TRAP_ON_BATTLE_DAMAGE_DEALT).
 - **Differs from print:**
   - The discard is random only when the damaged duelist's turn is not the human's turn. When the human is the turn player, Duel_DiscardFromHand (duel_helpers.c:1052-1058) opens a hand-pick prompt (SelectHandCardMatchingPredicate), so the card is chosen, not random.
   - Scope: the popup says direct battle damage, the description says any battle damage. The code fires on any LP-losing battle action with ids 2/4/5/6. Only 4/6 were confirmed as direct attacks (piranha_army.c:66,73); 2/5 meaning not verified.
@@ -1076,6 +1093,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
 - **In-game now (2):**
   1. [Turn start] A face-down Robbin' Zombie turns face-up automatically at the start of the opponent's turn and stays on the field as a continuous trap. — *Automatic. Only face-down copies in the owner's backrow.*
   2. [Other] When a monster controlled by the Zombie's owner inflicts battle damage to the opponent (same battle-action test as Robbin' Goblin), the damaged duelist sends the top card of their Deck to the graveyard. — *Zombie must be face-up in the owner's backrow. Does nothing if the damaged duelist's deck is exhausted or while gHideEffectText is set.*
+  - Note: Implemented as a skeleton entry (TRAP_ON_BATTLE_DAMAGE_DEALT).
 - **Differs from print:**
   - The description's monster clauses are not implemented anywhere in src_custom: Pyramid of Light 500 LP Special Summon, no attack on the turn it is summoned, no Special Summon from the graveyard, and half-DEF damage when it destroys a Defense Position monster.
   - Scope: fires on any LP-losing battle damage (same ids as Robbin' Goblin), not only direct damage as the popup says.
@@ -1111,6 +1129,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
 - **In-game now (2):**
   1. [Continuous (rule)] Battle with a monster of equal ATK does not destroy Kaiser Glider. When the two battle ATKs match, the Glider's battle-to-graveyard flag is cleared, in either direction. — *Compares the ATK values stored in the battle action (playerCardAtkOrLifePointsMod vs opponentCardAtkOrLifePointsMod) for battle action ids 1, 2, 3 and 5.*
   2. [When destroyed] When Kaiser Glider is sent from the field to its owner's graveyard, its controller may return 1 monster on the field to its owner's hand. The player picks with the cursor; the AI picks the highest-ATK opposing monster, falling back to any monster. — *Only if it came from the field (not from hand) and is the top card of that graveyard. Deferred until battle resolves if it was destroyed in battle. Needs a monster on the field whose owner has an empty hand slot.*
+  - Note: Implemented as a skeleton entry (ON_DESTROYED).
 - **Differs from print:**
   - 'Destroyed' is implemented as any send from the field to the graveyard (NoteGraveyardMonsterSend, graveyard_draw_on_destroy.c:38-46). Tribute or effect sends also trigger it.
 - **Suggestion:** When this card is destroyed and sent to the GY, return 1 monster on the field to its owner's hand.
@@ -1225,6 +1244,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
 - **In-game now (2):**
   1. [Activate] Gives every Level 2-or-lower monster on your monster row +2 permanent stages (1 stage is about 500 ATK per the aqua_jet.c comment) and marks those zones for destruction. Thousand Energy goes to the graveyard. — *Qualifies by Level only (<= 2). No Normal-type, face-up or Token filter.*
   2. [End Phase] At the End Phase, the marked monsters still in those zones are destroyed.
+  - Note: Implemented as a skeleton entry (ACTIVATE).
 - **Differs from print:**
   - 'Normal Monsters (except Tokens)' is not enforced. Any monster with Level 2 or lower qualifies, including Effect monsters, Tokens and Level 0-1 monsters (thousand_energy.c:15-25).
   - '+1000 ATK and DEF' is coded as 2 permanent stages. The 500-per-stage conversion comes from the aqua_jet.c:9 comment; the DEF change was not verified.
@@ -1284,6 +1304,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
   1. [Other] While face-up, every card cleared from a field zone makes that card's owner take 300 LP, once per card (two cards leaving = two 300 hits). Copies that go to or from a hand slot are exempt. — *Skull Invitation must be face-up on either side's backrow; skipped when gHideEffectText (AI simulation) or when a copy is hand-to-field or field-to-hand.*
   2. [Activate] Activated from the backrow (manual activation or Executor Makyura from hand) it becomes a face-up continuous zone and shows its text. — *Dispatched through the spell effect table; Executor Makyura may activate it from hand.*
   3. [Turn start] A face-down Skull Invitation in the trap owner's backrow flips face-up automatically at the start of the opponent's turn. — *Only face-down copies in the trap owner's backrow (gTurnZones[INACTIVE_DUELIST_BACKROW]); no player choice.*
+  - Note: Implemented as a skeleton entry (TRAP_ON_CARD_SENT_TO_GY).
 - **Differs from print:**
   - Printed text says 'leaves the field'; the code fires on any ClearZone of a zone that GetDuelistForZone maps to a duelist, and that mapping includes hand slots (duel fixed rows run up to PLAYER_HAND). So a hand card cleared to the GY or Deck (e.g. The Forceful Sentry's ReturnHandCardToDeck, spell_effects/the_forceful_sentry.c:48, or Mefist's random discard) appears to also cost 300 LP. Only copy paths are suppressed. Not verified in-game.
   - Damage is dealt per ClearZone call, so a mass send deals 300 per card.
@@ -1403,6 +1424,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
 - **In-game now (2):**
   1. [Continuous (rule)] When Mefist attacks a Defense Position monster (battle action 2 or 5) and destroys it with ATK greater than DEF, the defender's controller takes (ATK minus DEF) LP damage after the battle. — *No damage if ATK <= DEF; applied only when the defender goes to the GY (FLAG_GRAVEYARD_*).*
   2. [Other] If Mefist inflicts any battle damage on the opponent (including piercing or direct), the damaged player discards 1 random card from hand to the GY. Nothing happens if that hand is empty. — *Damage must be positive (LP drop vs initial LP); applied via ClearZoneAndSendMonToGraveyard.*
+  - Note: Implemented as a skeleton entry (RULE).
 - **Differs from print:**
   - Piercing is applied only through battle action ids 2 and 5 (attacks on defending monsters). Not applied to direct attacks.
   - The discard is random and triggers for the damaged player whether it is the player or the AI, but only when the hand is not empty.
@@ -1452,6 +1474,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
 - **In-game now (2):**
   1. [Activate] Sends the spell to the graveyard, then doubles the current ATK of every face-up Machine-type monster the activator controls at that moment (adds each monster's final ATK as an ATK delta). The affected monsters are marked for destruction. — *No cost. Only monsters on the activator's own monster row at activation time, and only if their final ATK is > 0. Monsters summoned later are not affected.*
   2. [End Phase] The Machine monsters marked by effect 1 are destroyed during the end-of-turn cleanup. — *Mask-based (gLimiterRemovalDestroyMask). Only the zones marked when the spell resolved are destroyed.*
+  - Note: Implemented as a skeleton entry (ACTIVATE).
 - **Differs from print:**
   - None found. ATK doubling and end-of-turn destruction match the printed text. The doubling is done as an additive ATK delta (Riryoku mechanism), not as a dedicated 'until end of turn' flag.
 - **Suggestion:** Double the ATK of all face-up Machine monsters you control; they are destroyed at the end of this turn.
@@ -1496,6 +1519,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
 - **In-game now (2):**
   1. [Other] A face-down Gravity Bind in the trap owner's backrow flips face-up in response to a level 4+ monster of the turn player declaring an attack. — *Triggered only by a monster whose level is 4 or higher (gCardInfo.level) declaring an attack; a face-up copy does not flip again.*
   2. [Continuous (rule)] While any face-up Gravity Bind is on either side's backrow, monsters of level 4 or higher cannot declare attacks (both players' monsters). — *Restriction flag DUEL_ATTACK_RESTRICT_GRAVITY_BIND is set when a face-up Gravity Bind is on the field.*
+  - Note: Implemented as a skeleton entry (RULE).
 - **Differs from print:**
   - Printed and code match on the level 4+ attack ban (both sides). The attack being blocked after the flip is inferred from the restriction check, not seen in a game run.
 - **Suggestion:** Level 4 or higher monsters cannot attack while this card is face-up.
@@ -1541,6 +1565,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
 - **In-game now (2):**
   1. [Continuous (rule)] When Airknight attacks a Defense Position monster (battle action 2 or 5) and destroys it with ATK greater than DEF, the defender's controller takes (ATK minus DEF) LP damage after the battle. — *No damage if ATK <= DEF; applied only when the defender goes to the GY.*
   2. [Other] After Airknight deals battle damage to the opponent, its controller draws 1 card (only if the hand has an empty slot; the Duel's draw helper is used). — *Attacker is the one who dealt battle damage (player checked first). Not during AI simulation (gHideEffectText). If that duelist's summoning is blocked and it is the active duelist, the hand monster-card lock is applied.*
+  - Note: Implemented as a skeleton entry (RULE).
 - **Differs from print:**
   - If the hand is full the draw is skipped (no deferred draw).
 - **Suggestion:** If this card attacks a Defense Position monster, it inflicts piercing battle damage.
@@ -1600,6 +1625,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
 - **In-game now (2):**
   1. [Other] While any face-up Curse of Darkness is on either side's backrow, each Spell Card activation makes the turn player (ACTIVE_DUELIST) take 1000 LP damage, applied before the spell's own effect runs. — *Skipped when gHideEffectText is set or the duel is over; Maryokutai and other early-return counters skip it.*
   2. [Turn start] At the start of the opponent's turn, every face-down Curse of Darkness in the trap owner's backrow flips face-up (no damage on the flip itself). — *Only face-down copies in the trap owner's backrow.*
+  - Note: Implemented as a skeleton entry (TRAP_ON_ANY_SPELL).
 - **Differs from print:**
   - Printed: 'immediately after it resolves' and damage to 'the player that activated it'. Code: damage is applied at spell_effect_hooks.c:199, before the effect dispatch at lines 251-261, and goes to ACTIVE_DUELIST (turn player), which may differ from the activator (e.g. a quick Spell activated by the non-turn player). Not verified in-game.
 - **Suggestion:** Each time a Spell Card is activated, the player who activated it takes 1000 damage after it resolves.
@@ -1705,6 +1731,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
   1. [Activate] Spell destroys itself, then every monster with Level 1 on BOTH fields gains 4 stages (+2000 ATK and +2000 DEF). Face-up and face-down monsters both qualify. — *Checks the monster's base Level (SetCardInfo level == 1) for any monster card. No Normal-type or token filter, and no face-up check. Boosted monsters are recorded by slot for the End Phase.*
   2. [End Phase] During the End Phase, every monster boosted by Triangle Power is destroyed (both sides, the recorded slots). — *Runs from the end-of-turn pipeline. Clears the recorded masks after destroying.*
   - Note: Converted on this branch to skeleton entries (tools/effect_scripts_manifest.json): ACTIVATE: +4 perm stages to every Level 1 monster on the field, face-down ones too, then those monsters are destroyed at the End Phase (SK_DESTROY_AT_END_PHASE); the bespoke code was removed.
+  - Note: Implemented as a skeleton entry (ACTIVATE).
 - **Differs from print:**
   - Description says only 'your side' and only Normal Monsters (not tokens) that are face-up. Code boosts AND destroys Level 1 monsters on BOTH sides, of any type, face-up or face-down.
 - **Suggestion:** Both: the +4 stage boost to Level 1 monsters and its End Phase destruction drawback.
@@ -1720,6 +1747,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
 - **In-game now (2):**
   1. [Activate] Equip spell: the target monster loses 1 stage (-500 ATK and -500 DEF, since the stage formula affects both stats). The -1 stage is restored when this equip link is discarded (spell or target leaves the field). — *Target must be a monster card (Duel_IsMonsterZoneTarget); the spell body has no side check. No hand card is discarded.*
   2. [Continuous (rule)] The equipped monster can attack a second time in the same turn. After its first attack its attack lock is cleared once per turn. No extra attack while The Dark Door is on the field. *(once per turn)* — *Checked after each attack; needs DynamicEquipTargetsMonsterWithSpell(attacker, TRYCE). Uses the shared effectUsedThisTurn flag on the monster.*
+  - Note: Implemented as a skeleton entry (ACTIVATE).
 - **Differs from print:**
   - Printed cost 'Send 1 card from your hand to the Graveyard' is NOT implemented. Neither the spell body nor the dynamic-equip code discards a hand card.
   - Printed text says the monster loses 500 ATK. The code lowers ATK and DEF by 500 each (one stage).
@@ -1838,6 +1866,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
   1. [Responds to activation] When the opponent activates a Spell while a face-down Imperial Order is in the trap owner's backrow, the Imperial Order flips face-up (continuous) and the triggering Spell's activation is blocked. — *Only for Spell-type origins, and only if the origin is not protected from negation. Face-down only.*
   2. [Continuous (rule)] While face-up in either backrow, no Spell card can be activated by either player, and ongoing spell effects are stopped where they check it (for example, Final Countdown does not age or win). — *Checked via IsImperialOrderNegatingSpell (imperial_order.c:49-56), which requires a face-up Imperial Order on either side and a Spell-type card.*
   3. [Turn start] At the Standby Phase of the Imperial Order controller's own turn, the controller must pay 700 LP. If they cannot, the card is destroyed and a message is shown. — *Mandatory: 700 LP paid from the active duelist's LP (not optional). Requires the face-up Imperial Order to be in the active duelist's backrow.*
+  - Note: Not converted in the implementation pass: one-off mechanic: a global Spell negation, read by many sites including the skeleton guards; current C behaviour kept (works).
 - **Differs from print:**
   - Negation is broader than 'negate effects': activation of any Spell is blocked for both players while face-up (duel_helpers.c:3368-3398), not only the effects of Spells already on the field.
   - Once per turn is structural: the upkeep runs once per Standby Phase through the turn-effect table. There is no explicit once-per-turn flag, so once_per_turn is recorded as false.
@@ -1874,6 +1903,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
 - **In-game now (2):**
   1. [Responds to activation] When the opponent activates a Trap (or a Trap responds to an activation), a face-down Royal Decree in the relevant backrow flips face-up and the activation is blocked. — *Face-down only. The flip checks the trap owner's backrow (TryActivateRoyalDecreeOnTrapChain) or the responding player's backrow (TryActivateRoyalDecreeOnRespondingTrap).*
   2. [Continuous (rule)] While face-up in either backrow, no Trap card other than Royal Decree can be activated by either player. Mirror Wall and Wall of Revealing Light also check it for their own effects. — *IsRoyalDecreeNegatingTrap (royal_decree.c:16-24) is used by Duel_IsCardActivationBlocked for Trap-type cards (duel_helpers.c:3396).*
+  - Note: Implemented as a skeleton entry (RULE).
 - **Differs from print:**
   - Printed description says 'Select 1 face-up Trap Card on the field and destroy it'. This is NOT implemented: EffectRoyalDecree (royal_decree.c:34-47) only flips the card and shows text. Nothing is destroyed or selected.
   - Turn-start gating: duel_main_hooks.c:341 skips the opponent-turn-start list while Royal Decree is face-up, but the ungated ContinuousTraps path (turn_effect_hooks.c:475) still reaches Call of the Haunted and Reckless Greed. Not run-verified.
@@ -1895,6 +1925,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
   1. [Continuous (rule)] Can attack the opponent's LP directly even when the opponent controls monsters. — *Checked in the attack-target validity check (code_8043EF4_hooks.c:1816).*
   2. [Continuous (rule)] Cannot be destroyed as a result of battle. — *CanMonsterBeDestroyedByBattle returns FALSE for this card.*
   3. [Other] When this card deals direct LP damage, the damaged duelist discards 1 random card from hand (sent to the GY). No discard if the damage is 0 or the hand is empty. — *Fires on direct attack damage (action ids 4/6 where this card is the attacker). Resolves after the battle, or immediately when no battle animation runs.*
+  - Note: Implemented as a skeleton entry (ON_BATTLE_DAMAGE).
 - **Differs from print:**
   - Destroy this card when targeted by the effect of a Spell, Trap or Effect Monster: NOT implemented. No code found outside the battle, passive and duel_helpers files.
 - **Suggestion:** When this card's attack deals direct damage to the opponent's LP, the opponent discards 1 card at random.
@@ -1925,6 +1956,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
 - **In-game now (2):**
   1. [Continuous (rule)] After its first attack in a turn, it can attack a second time (one extra attack per turn). No extra attack while The Dark Door is on the field. *(once per turn)* — *Checked after each attack via the Hayabusa/Mataza unlock. Uses the shared effectUsedThisTurn flag.*
   2. [Continuous (rule)] Its control cannot be switched: the control-switch effects (Creature Swap, Bottomless Shifting Sand, and the control-switch loop in duel_util_hooks) skip it. — *Immunity is by card ID only (IsImmuneToControlSwitch). Does not check face-up.*
+  - Note: Implemented as a skeleton entry (RULE).
 - **Differs from print:**
   - Printed 'face-up' condition for control immunity is not checked; the code is an unconditional card-ID check.
 - **Suggestion:** This card can make a second attack during each Battle Phase.
@@ -1971,6 +2003,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
 - **In-game now (2):**
   1. [Continuous (rule)] After its first attack, if the opponent controls a monster, it can attack a second time (once per turn). No extra attack while The Dark Door is on the field. *(once per turn)* — *Checked after each attack. The opponent must control a monster at that moment.*
   2. [Continuous (rule)] Trap effects that would target it on the field do not apply to it. It is immune to trap effects (Blue-Eyes Tyrant Dragon, Elemental HERO Wildheart and Lyrilusc share this). — *The trap dispatcher's OriginMonsterCanBeHarmfullyTargeted returns FALSE, so the harmful trap effect does nothing.*
+  - Note: Implemented as a skeleton entry (RULE).
 - **Differs from print:**
   - Negate the targeting Trap and destroy that Trap: NOT implemented. The code blocks the trap's effect on it, but no code destroys the Trap.
   - Cannot be Special Summoned from the GY unless you Tribute 1 Dragon: NOT enforced (not in CardRequiresSpecialSummonOnly, src_custom/code_8043EF4_hooks.c:396).
@@ -1989,6 +2022,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
 - **In-game now (2):**
   1. [Activate] The activator pays 2000 LP and the card is placed face-up and locked as a continuous spell. Its turn counter is reset to 0. — *Activator must have >= 2000 LP (checked on activation). The LP cost is skipped while Spell Economics is face-up for the activator.*
   2. [Turn start] At each turn boundary, the counter of each face-up, locked Final Countdown is incremented. When a counter reaches 20, the card's owner wins (the opponent is declared the loser). — *Counter is skipped while Imperial Order is negating Spells. Ticks on both duelists' turn boundaries, starting from the next boundary after activation.*
+  - Note: Not converted in the implementation pass: one-off mechanic: a duel-win outcome after 20 turns, counted over both players' turns; current C behaviour kept (works).
 - **Differs from print:**
   - None found in the win condition. Timing check from the code: the counter starts at 0 on activation and increments once per turn boundary. It reaches 20 at the start of the 21st turn, i.e., after 20 full turns, which matches the printed wording. Worth confirming in play.
 - **Suggestion:** Pay 2000 LP. After 20 turns have passed (this turn counts as the 1st), you win the Duel.
@@ -2032,6 +2066,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
 - **In-game now (2):**
   1. [Activate] On activation, destroys every other Field Spell on either side (including vanilla terrain Field Spells and Seal of Orichalcos), resets the field to Arena, and keeps Burning Land face-up as a continuous card. — *No cost or condition beyond activation. Destruction is by Duel_DestroyZone for each matching card.*
   2. [Turn start] At each turn-start standby, while Burning Land is face-up on the field, the turn player takes 500 LP damage. — *Not negated by Imperial Order or World Suppression (IsBurningLandActiveOnField). Burning Land must be face-up in a backrow zone.*
+  - Note: Implemented as a skeleton entry (ON_STANDBY, ON_END_PHASE).
 - **Differs from print:**
   - card_hooks.c:479-507 (GetSpellType__Replacement) classifies Burning Land as SPELL_TYPE_NORMAL, with a comment that it can be re-activated while face-up. The re-activation path was not traced, so the printed one-shot activation may not be the only way it runs.
 - **Suggestion:** During each Standby Phase, the turn player takes 500 damage.
@@ -2106,6 +2141,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
 - **In-game now (2):**
   1. [Continuous (stats)] ATK and DEF are each set to 500 x the number of Fiend-Type monsters on the whole field (both sides), counting this card itself. Alone it is 500/500; with one other Fiend it is 1000/1000.
   2. [Continuous (rule)] Cannot be attacked while its controller has another Fiend-Type monster in the same monster row. — *Any other Fiend in the controller's monster row blocks attacks on this card; face-down Fiends count too (no face-up test).*
+  - Note: Implemented as a skeleton entry (PERMANENT).
 - **Differs from print:**
   - Stat formula differs from the description: the code counts this card itself and multiplies by 500. This matches the popup, not the description ('excluding this card x 1000').
   - Face-down Fiend monsters count toward both the stat and the attack block (no face-up check).
@@ -2123,6 +2159,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
 - **In-game now (2):**
   1. [On summon] When placed on a monster zone, its controller gains 1000 LP and the card is flipped face-up. Guarded so it fires once per placement. — *Placement hook (TryActivateGranadoraOnMonsterPlacement) runs on every placement; guard is zone->unk4 != 1 (set to 1 after the heal); ClearZone resets unk4 to 0.*
   2. [When destroyed] If it is destroyed on the field and sent to the GY, its owner takes 2000 LP damage, and the card is then removed from the GY. — *Only when the card was sent from the field (gGraveyardSendWasFromField). Granadora must be the top card of the owner's GY on the scan.*
+  - Note: Implemented as a skeleton entry (ON_DESTROYED).
 - **Differs from print:**
   - Set vs Summon is not distinguished at placement: sub_80449D8 (code_8043EF4_hooks.c:1606) runs the Granadora hook for any placement, and ActivateGranadoraSummon calls FlipCardFaceUp. Per the code, a face-down Granadora placed by Set would be flipped up and gain 1000 LP. Not verified in-game.
   - There is no separate Flip Summon trigger; a Flip Summon heal would only happen if the card is placed again.
@@ -2155,6 +2192,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
 - **In-game now (2):**
   1. [Continuous (stats)] ATK = 800 + 500 for each monster on the opponent's monster row, recomputed on each scan. DEF stays at 1600.
   2. [Continuous (rule)] Piercing: when it battles a monster and its ATK is higher than that monster's DEF and the monster is destroyed, the difference is dealt directly to the opponent's LP (or to the player's LP when the opponent attacks with it). — *Battle action id 2 (own attack) or 5 (opponent attack); attackerAtk > defender DEF; the defender must be flagged as sent to the GY.*
+  - Note: Implemented as a skeleton entry (RULE).
 - **Differs from print:**
   - Piercing applies only when the defender is destroyed, and the code does not check that the defender is in Defense Position. It subtracts the defender's DEF field (gyaku_gire_panda.c:80-86 and 92-99). By the code, an Attack Position defender that is destroyed would also take the difference. Not verified in-game.
   - Piercing LP is subtracted directly from gDuelLifePoints, bypassing Duel_ChangeLp (no LP-change event).
@@ -2294,6 +2332,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
 - **In-game now (2):**
   1. [Activate] Equips to a target monster (no stat changes; 0 stages). The equip link is registered and the Armor stays on the field as a continuous card. — *Target must pass Duel_IsMonsterZoneTarget; the activation can be responded to through traps (Duel_TryResolveSpellThroughTraps). Negated by Imperial Order via IsActiveDynamicEquipSpellZone.*
   2. [Continuous (rule)] While the equipped monster is on the field and the Armor's controller is the defender, the opponent's attacks may only target the equipped monster, and direct attacks are blocked. — *Equip link active and the spell zone face-up and locked; the defender must be the spell's controller; the equipped monster must still be a monster.*
+  - Note: Implemented as a skeleton entry (ACTIVATE).
 - **Differs from print:**
   - The effect accepts any monster-zone target (Duel_IsMonsterZoneTarget). Restriction to the Armor controller's own monsters was not found in the effect code; the targeting UI was not traced.
   - When the equipped monster leaves, the link is discarded and the spell zone is cleared (dynamic_equip.c:134-145, 573-578). Where the Armor goes (GY) was not verified.
@@ -2311,6 +2350,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
 - **In-game now (2):**
   1. [Continuous (rule)] Cannot be destroyed by battle.
   2. [Other] When this card's battle damage reduces an opponent's LP, the damaged player discards 1 random card from their hand. — *Battle action where the Reaper is the attacker (ids 1, 2, 4 for the player; 5, 6 for the opponent); the damaged duelist must have a card in hand. Detected by LP drop during the battle.*
+  - Note: Implemented as a skeleton entry (RULE).
 - **Differs from print:**
   - The printed 'after resolving a card effect that targets this face-up card, destroy this card' is NOT implemented. SPIRIT_REAPER appears in code only in the battle-immunity list, the battle-damage discard, and self-check code.
   - Battle-damage detection is any LP loss in the battle action, so it cannot tell a direct attack from other LP loss in the same action (for example, piercing).
@@ -2387,6 +2427,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
 - **In-game now (2):**
   1. [Other] Automatic trigger: after a monster is placed during the opponent's turn (WhoseTurn()==DUEL_OPPONENT), if a face-down Ring is on the field and some opponent monster has original ATK <= the opponent's LP, the Ring activates by itself and destroys the highest-ATK eligible monster. The Ring's controller then takes that ATK as damage and the opponent takes the same amount. — *Ring must be face-down; Royal Decree must not be active; target must not be immune to spell effects; the damage pair is applied only if the target was destroyed and both players survive.*
   2. [Activate] Manual activation during the opponent's turn: the owner picks the target with the cursor (starts on the highest-ATK eligible monster) and the Ring resolves the same way as the automatic path. — *Requires WhoseTurn()==DUEL_OPPONENT and an eligible target (CanActivateRingOfDestruction). Reached through the backrow action handler (code_8043EF4_hooks.c:1353-1367) and the Executor Makyura trap-from-zone path (executor_makyura.c:176-185).*
+  - Note: Implemented as a skeleton entry (TRAP_ON_OPP_TURN_START).
 - **Differs from print:**
   - Automatic path chooses the highest-ATK eligible monster with no player choice; the printed text implies the owner targets. The owner only chooses when activating manually.
   - Automatic trigger fires on any monster placement during the opponent's turn, not on a specific summon event.
@@ -2435,6 +2476,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
   1. [Continuous (rule)] Can declare a direct attack, whatever the opponent's monsters are. — *Any Servant of Catabolism passes the direct-attack gate. The other direct-attack blockers (forced attacks, Chimeratech Overdragon) still apply.*
   - Note: Converted on this branch to a skeleton RULE entry (tools/effect_scripts_manifest.json): DIRECT_ATTACK; the per-card list entry / bespoke file was removed.
   - Note: The AI can now attack directly with it too; before, only the player's attack path knew the rule.
+  - Note: Implemented as a skeleton entry (RULE).
 - **Differs from print:**
   - CanServantOfCatabolismAttackDirectly is only called from the player's attack-targeting path (code_8043EF4_hooks.c:1810). No AI direct-attack path was found calling it, so the AI may not use this passive.
 - **Suggestion:** This monster may attack the opponent's Life Points directly.
@@ -2465,6 +2507,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
 - **In-game now (2):**
   1. [Continuous (rule)] While face-up, every face-up Level 4+ monster on both sides is forced into Defense Position. Monsters placed while it is active and are Level 4+ go to Defense Position too. — *Level from SetCardInfo (monsters only). Not active while Imperial Order negates Spells. Re-enforced after every field change and on monster placement.*
   2. [Continuous (rule)] Level 4+ monsters cannot declare attacks, and cannot be changed into Attack Position while this is face-up. — *Applies to both sides' Level 4+ monsters while the Spell is face-up and not negated.*
+  - Note: Implemented as a skeleton entry (PERMANENT).
 - **Differs from print:**
   - Printed text only says 'change to Defense Position'. The code also bans attacks by Level 4+ monsters (level_limit_area_b.c:50-51) and bars moving them into Attack Position (level_limit_area_b.c:31, monster_effect_hooks.c:2399, ai_attack_hooks.c:188). These extra restrictions are not in the printed text.
 - **Suggestion:** Continuous Spell: all face-up Level 4 or higher monsters on both sides are changed to Defense Position.
@@ -2500,6 +2543,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
   1. [Continuous (stats)] ATK = 1100 + 400 x the number of Amazoness-named monsters on its side of the field (the Tiger counts itself, and face-down Amazonesses also count), so it is 1500 ATK alone. DEF stays 1500. Result is clamped by Duel_ClampStat.
   2. [Continuous (rule)] While a face-up Amazoness Tiger is on a side, the opposing player cannot attack any face-up Amazoness monster on that side other than the Tiger itself. — *Checks the Tiger on the same fixed monster row as the target; only face-up targets are protected.*
   3. [Continuous (rule)] Only one face-up Amazoness Tiger per side. When a Tiger is placed face-up, any other face-up Tiger on that side is destroyed (the newly placed one stays). On later field changes, the first face-up Tiger found (lowest column) stays and any other face-up Tiger on that side is destroyed. — *Uniqueness counts only face-up Tigers (IsTigerUniquenessActive). Destroyed cards go to their controller's GY. Shows effect text type 2 on the placement path.*
+  - Note: Implemented as a skeleton entry (PERMANENT).
 - **Differs from print:**
   - Popup says 'the duplicate will be destroyed'. Code destroys the EXISTING face-up Tiger on the side and keeps the newly placed one, so the duplicate that dies is the older one. Only the field-change path keeps the lowest-column Tiger.
   - Uniqueness is per side (you control), not global; a set (face-down) Tiger does not count for uniqueness but still counts for the ATK bonus of Amazonesses.
@@ -2562,10 +2606,11 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
   2. [Continuous (stats)] Each Spell Counter (zone permStage) on it adds ATK through the generic stage rule. The code applies +500 ATK per counter, not the printed +300. — *Continuous while the counter is on the zone.*
   3. [Effect menu] Remove 1 Spell Counter from this card to destroy 1 Spell or Trap card in either backrow (player picks the target with the cursor; the AI picks its first valid target). — *Cost: remove the Spell Counter. Requires a counter on this card and a valid target in either backrow. Not once-per-turn: the counter is the limit (usage MULTIPLE_PER_TURN).*
   - Note: Converted on this branch to skeleton entries (tools/effect_scripts_manifest.json): ON_SUMMON places 1 Spell Counter (max 1, +1 perm stage); IGNITION (no once-per-turn limit): destroy 1 Spell/Trap (player picks), then remove 1 counter and its stage; the bespoke code was removed.
+  - Note: Implemented as a skeleton entry (ON_SUMMON, IGNITION).
 - **Differs from print:**
-  - Counter is added on any non-Defense placement, including Special Summons, not only Normal Summons (duel_helpers.c:531 calls the hook for all monster placement; IsBreakerNormalSummonPlacement in permanent_effects/breaker_the_magical_warrior.c:13-17 only excludes Defense).
+  - Counter is added on any non-Defense placement, including Special Summons, not only Normal Summons (duel_helpers.c:531 calls the hook for all monster placement; IsBreakerNormalSummonPlacement in breaker_the_magical_warrior.c [removed] only excludes Defense).
   - ATK bonus is +500 per counter, not +300. The generic stage multiplier (stage*500 in Duel_StageModifiedStat and GetStageModifiedStat_Hook) applies, and no Breaker-specific 300 value exists in src_custom.
-  - Target set is OPPONENT_BACKROW and PLAYER_BACKROW only (activated_effects/breaker_the_magical_warrior.c:27). The field-spell zone is not a valid target.
+  - Target set is OPPONENT_BACKROW and PLAYER_BACKROW only (breaker_the_magical_warrior.c [removed]). The field-spell zone is not a valid target.
 - **Suggestion:** Spell Counter on summon (+1 stage) and remove it to destroy 1 Spell/Trap.
   - New text: “Remove 1 Spell Counter from this card and destroy 1 Spell/Trap Card on the field.”
   - Skeleton: **ON_SUMMON** → `ADD_COUNTER(count=1, max=1, stages=1)` ; **IGNITION** (no once-per-turn) → `DESTROY(who=BOTH, zone=SPELL_TRAP, count=1, pick=True)` → `REMOVE_COUNTER(count=1, stages=1)` — v1
@@ -2818,6 +2863,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
 - **In-game now (2):**
   1. [Turn start] At the start of its controller's turn (right after the opponent's End Phase), destroys every face-up monster on the field tied for the highest final ATK, on both sides. God cards and control-immune monsters are excluded. — *The trap must be face-up on its controller's backrow (it is activated as continuous if set). It does not fire on the turn it was set, because the just-set flag is aged at the turn boundary.*
   2. [Turn start] In the same turn-start step, if its controller has 3 or fewer cards in hand, the trap destroys itself. — *Hand count is checked after the monster destruction (bottomless_shifting_sand.c:140).*
+  - Note: Implemented as a skeleton entry (TRAP_ON_OPP_TURN_START, TRAP_ON_MY_STANDBY).
 - **Differs from print:**
   - Printed timing is 'end of your opponent's turn'. The code runs in the turn-start hook (turn_effect_hooks.c:474) on the controller's backrow, so it fires right after the opponent's End Phase. In practice this matches.
   - Description says 4 or less cards in hand; popup and code say 3 or less (bottomless_shifting_sand.c:10, 140).
@@ -2913,6 +2959,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
 - **In-game now (2):**
   1. [Other] Set trap activated when an opponent's monster declares an attack. Its controller pays half of their current LP (rounded down) and the trap becomes a face-up continuous trap. — *Cost is LP / 2 (integer division) paid from the trap controller's LP (wall_of_revealing_light.c:111 and 115). No amount choice exists in the code.*
   2. [Continuous (rule)] While face-up, monsters controlled by the opponent of this trap's controller cannot attack if their final ATK is less than or equal to the amount paid. — *Threshold is stored in gWallOfRevealingLightAttackThreshold and cleared only at duel init (code_803F02C_hooks.c:466 inside InitBoard__Replacement).*
+  - Note: Not converted in the implementation pass: one-off mechanic: a per-activation ATK threshold lock paid with half LP; current C behaviour kept (works; half LP is fixed, no multiple-of-1000 choice).
 - **Differs from print:**
   - Description says you may pay any multiple of 1000 LP. The code always pays exactly half of current LP (floor), with no choice. The popup ('pay half') matches the code, not the description.
   - The restriction is only on the Wall controller's opponent's monsters, which matches the text.
@@ -2944,6 +2991,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
 - **In-game now (2):**
   1. [On summon] When this card is summoned, its controller selects 1 face-up or Attack Position monster on either side and toggles its battle position (ATK to DEF or DEF to ATK). The toggled monster is also set face-up. The AI prefers the highest-ATK opponent monster in Attack Position. — *Fires once per placement: the Clown's zone flag unk4 is set after use (ryu_kishin_clown.c:77-80). Skill Drain can negate it (ryu_kishin_clown.c:216-218).*
   2. [Effect menu] Effect-menu activation with the same battle-position toggle, once per turn. *(once per turn)* — *Requires the Clown to be face-up or in Attack Position, and its unk4 flag must not be set (ryu_kishin_clown.c:174-188). The Effect-menu route is therefore blocked after the summon trigger has used the flag until the Clown leaves the field.*
+  - Note: Implemented as a skeleton entry (ON_SUMMON).
 - **Differs from print:**
   - Printed text describes only the on-summon trigger. The Effect-menu activation (effect 2) is an extra route the printed text does not describe.
   - Toggling also sets the target face-up (ToggleMonsterBattlePosition, ryu_kishin_clown.c:72), so a face-down target is flipped up.
@@ -2964,6 +3012,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
   1. [On summon] When Normal Summoned (or placed face-up or in Attack Position by a summon), destroys every other face-up monster on the field on both sides, excluding God cards. Then it is marked to return to hand at End Phase. — *Only when placed face-up or in Attack Position, not when set. Not triggered while the End Phase mark is pending. Skill Drain can negate it (dark_dust_spirit.c:146-148).*
   2. [On flip] Effect-menu activation while the card is face-down (its flip effect): it flips face-up, destroys all other face-up monsters, then is marked to return to hand at End Phase. *(once per turn)* — *Only while face-down (dark_dust_spirit.c:195). Once per turn via the generic CanUseMonsterEffect gate (monster_effect_hooks.c:1023).*
   3. [End Phase] During the End Phase of the turn it was Normal Summoned or flipped, returns it to its owner's hand if the owner's hand has a free slot. — *Requires the End Phase mark (unk4 == 1). If the hand is full, the return waits for a later End Phase with room.*
+  - Note: Implemented as a skeleton entry (ON_SUMMON).
 - **Differs from print:**
   - Destroy excludes God cards (IsGodCard, dark_dust_spirit.c:60-61). This is not in the printed text.
   - 'Flipped face-up' is implemented as the Effect-menu flip route (effect 2), not as a flip trigger.
@@ -3014,6 +3063,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
   3. [Other] When the targeted monster leaves its zone (any clear of that zone), the Wheel is destroyed and sent to its owner's graveyard. — *Triggered from ClearZone; only when the cleared zone is the Wheel's target column.*
   4. [Turn start] At the Standby Phase of the Wheel controller's turn, if the Wheel is still on the field with a live target, 500 damage is dealt to the opponent. — *Wheel must sit in the active duelist's Spell/Trap Zone; no Imperial Order negation. No flag limits it; it fires once per Wheel per standby.*
   - Note: Converted on this branch to skeleton entries (tools/effect_scripts_manifest.json): ACTIVATE (continuous): bind 1 opponent monster (player picks) so it cannot attack or change position, and destroy this card when it leaves; ON_STANDBY (once per face-up copy): 500 damage to the opponent; the bespoke code was removed.
+  - Note: Implemented as a skeleton entry (ACTIVATE, ON_STANDBY).
 - **Differs from print:**
   - Once per turn is not enforced by a flag. It holds only because the standby hook runs once per standby. Two Wheels in the same backrow would each deal 500 (loop at nightmare_wheel.c:297-312).
   - EffectNightmareWheel is not wrapped in Duel_TryResolveSpellThroughTraps (unlike Dust Tornado, Diffusion Wave-Motion, Big Bang Shot), so a trap response to the activation was not found in the code.
@@ -3032,6 +3082,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
 - **In-game now (2):**
   1. [Continuous (stats)] An opponent monster that attacks while Mirror Wall is face-up has its ATK halved (rounded down). The halving is marked per monster zone, applied in the battle, and reapplied to the stat display while the Wall stays face-up. The mark clears when the monster's zone is cleared or when the Wall leaves. — *The Wall must be in the defending (non-turn) duelist's backrow, face-up, and not just set (a Wall set this turn is ignored until the aging pass). Royal Decree negates it. Only monster attack actions (ids 1, 2, 4, 5, 6) apply.*
   2. [Turn start] At the Standby Phase of the Wall's controller, the controller pays 2000 LP if able. If the controller has less than 2000 LP, the Wall is destroyed and the halved marks are cleared. — *Only the active duelist's backrow is checked; the Wall must be face-up. Paying can take LP to 0.*
+  - Note: Implemented as a skeleton entry (TRAP_ON_ATTACK).
 - **Differs from print:**
   - Code-only detail (not in printed text): a Wall set during a turn is ignored until the aging pass in TryActivatingTurnEffects (turn_effect_hooks.c:439). A trap set this turn therefore does nothing until its next turn-start pass.
   - No other printed-vs-code difference found.
@@ -3125,6 +3176,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
   2. [Continuous (stats)] The equipped monster gets +400 ATK (BIG_BANG_SHOT_ATK_BONUS) while its slot is recorded. — *Applied on the stat path for the target's zone; only when the slot's column matches.*
   3. [Continuous (rule)] Piercing: when the equipped monster attacks a Defense Position monster and its ATK is higher than that monster's DEF, the difference (ATK minus DEF) is dealt to the opponent. LP floors at 0. — *Code path runs for battle action id 2 (player attacker) and id 5 (opponent attacker). Treating those ids as the 'attack a Defense Position monster' case is an inference from the ATK-vs-DEF check.*
   4. [When destroyed] When this card leaves the field, the equipped monster is banished (leave-field trigger, not a destruction). — *Handled in the dynamic-equip leave hook; the spell zone must still be linked.*
+  - Note: Implemented as a skeleton entry (ACTIVATE).
 - **Differs from print:**
   - The per-side slot table has 3 entries. A 4th Big Bang Shot overwrites slot 0 (big_bang_shot.c:76-78). The earlier monster's +400 bonus is then lost while its link stays active. The printed text has no limit.
   - When the equipped monster leaves the field, the link is discarded through dynamic_equip.c's target-zone path. Whether the Big Bang Shot card then stays face-up or is sent to the graveyard was not traced.
@@ -3187,6 +3239,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
 - **In-game now (2):**
   1. [Continuous (stats)] All WIND monsters on the field (both sides) gain +300 ATK while a Harpie Lady 1 is face-up in a monster zone. Multiple copies do not stack. — *Only monsters get the bonus (type below spell). The Harpie Lady 1 must be in monster row 1 or 2 and pass the check IsCardFaceUp(hl1) \|\| hl1->isDefending == FALSE.*
   2. [Continuous (rule)] Name alias: the card counts as 'Harpie Lady' for the Harpie-name spell and trap effects. — *Implemented as id lists in each Harpie-name effect, not as a general name check.*
+  - Note: Implemented as a skeleton entry (PERMANENT).
 - **Differs from print:**
   - Name alias is per-file id lists; any Harpie-name card or effect missing from those lists would not match. Not audited beyond the listed files.
 - **Suggestion:** While face-up in a monster zone: all WIND monsters on the field (both sides) gain 1 stage (500 ATK).
@@ -3202,6 +3255,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
 - **In-game now (2):**
   1. [Battle destruction] When this card destroys a monster by battle (either player's Harpie Lady 2), that monster's graveyard permanent effects are marked for negation; the next graveyard-zone permanent-effect scan for that monster is suppressed. — *Monster-vs-monster battle (action id 1, 2 or 5) where the Harpie Lady 2 is the destroyer; the battle-destroy flag must be set.*
   2. [Continuous (rule)] Name alias: the card counts as 'Harpie Lady' for the Harpie-name spell and trap effects. — *Implemented as id lists in each Harpie-name effect.*
+  - Note: Not converted in the implementation pass: missing building block NEGATE_MONSTER_EFFECT (no negate-effects op, and ON_BATTLE_DESTROYS names the winner only); current C behaviour kept (status not recorded in the notes; C in src_custom/permanent_effect_hooks.c).
 - **Differs from print:**
   - Printed says 'Flip monsters'. The code does not check for a Flip monster; it negates any monster destroyed by this Harpie Lady 2 in battle.
   - The only consumer is the graveyard permanent-effect scan (permanent_effect_hooks.c:1162, turnRow 6/7). Flip or field effects of the destroyed monster are not checked by this path, so 'negate Flip effects' is likely not what happens in practice.
@@ -3219,6 +3273,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
 - **In-game now (2):**
   1. [Other] In a monster-vs-monster battle involving this card, the opposing monster that battled it (in the column it occupied) gets an attack-lock counter of 2. While the counter is above 0, that monster cannot declare an attack. — *Battle action id 1, 2 or 5. The lock is stored per monster-zone column, not per card, so a different monster moving into that column inherits it.*
   2. [Continuous (rule)] Name alias: the card counts as 'Harpie Lady' for the Harpie-name spell and trap effects. — *Implemented as id lists in each Harpie-name effect.*
+  - Note: Not converted in the implementation pass: one-off mechanic: an any-battle trigger with a timed attack lock over the opponent's next 2 turns; current C behaviour kept (partly works: the lock covers only the next turn and is stored per column).
 - **Differs from print:**
   - Duration: printed 'next 2 turns' of the opponent. The counter is set to 2 during the battle turn and decremented on every turn change (duel_attack_restrictions.c:31-37). The first change leaves 1 (locked during the opponent's next turn) and the second leaves 0, so the lock appears to cover only the opponent's next turn.
   - HarpieLady3_RefreshAttackRestrictions (harpie_lady_3.c:82) has no callers. The real decrement is in duel_attack_restrictions.c.
@@ -3250,6 +3305,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
 - **In-game now (2):**
   1. [Activate] Activating it switches the duel terrain to the custom Sanctuary field (CUSTOM_FIELD_SPELL_SANCTUARY_IN_THE_SKY, field FIELD_CUSTOM_SANCTUARY_IN_THE_SKY). The card itself is sent to the Graveyard during activation (it is not in the list of custom field spells that remain on the field), while the terrain stays active through gActiveCustomFieldSpellId. — *Card must be found in a field-spell zone (GetFieldSpellZone); spell resolves through TryActivateCustomFieldSpell.*
   2. [Continuous (rule)] While the Sanctuary terrain is active, in any monster-vs-monster battle the controller of a Fairy-type monster takes no battle damage: their LP is reset to the value from before the battle damage. This applies to both players, and the other side's battle damage is unchanged. — *Requires gActiveCustomFieldSpellId == CUSTOM_FIELD_SPELL_SANCTUARY_IN_THE_SKY and battle action id 1, 2, 5 or 6; Fairy check is gCardInfo.type == TYPE_FAIRY on each side's battling card.*
+  - Note: Not converted in the implementation pass: one-off mechanic: a field-wide battle-damage rule on a custom field spell; current C behaviour kept (broken: the card goes to the GY on activation, while the backrow checks expect it on the field).
 - **Differs from print:**
   - Printed text has only the battle-damage clause; the terrain switch in effect 1 is extra in-game behaviour from the custom field-spell system.
   - Card placement after activation: RunFieldSpellActivation clears the activating card to the GY because Sanctuary is not in CustomFieldSpellRemainsOnField. Several other cards test Duel_IsBackrowCardOnField(THE_SANCTUARY_IN_THE_SKY), e.g. celestial_knightlord_parshath.c:88 and :138, the_agent_of_mysteru_earth.c:40, the_agent_of_entropy_uranus.c:137, the_agent_of_judgment_saturn.c:44, protector_of_the_agents_moon.c:55, the_agent_of_life_neptune.c:28. By code reading those checks look false after a normal activation, so their 'Sanctuary on field' conditions may never be met. Worst case: zeradias_herald_of_heaven.c:14-27 destroys Zeradias whenever no face-up Sanctuary is in the backrow, so it would self-destroy under this reading. Verify in-game.
@@ -3360,6 +3416,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
 - **In-game now (2):**
   1. [Activate] Pay 1500 LP, take the top card of the opponent's graveyard, and if it is a monster, Special Summon it to your field face-up in Attack Position and equip it to this card. — *Your monster zone needs a free slot; the opponent's graveyard top card must be a monster; you need 1500 LP; Archlord Kristya lock blocks it. LP is paid after the activation text, then the card is taken from the top of the graveyard.*
   2. [When destroyed] When this card leaves the field, the equipped monster is destroyed. — *Dynamic-equip leave hook, destroy branch for Autonomous Action Unit.*
+  - Note: Implemented as a skeleton entry (ACTIVATE).
 - **Differs from print:**
   - Printed says 'target 1 monster in your opponent's Graveyard'. The code only uses the top card (last card placed there). Other monsters in the graveyard cannot be chosen.
   - Spell Economics does not waive this card's 1500 LP.
@@ -3378,6 +3435,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
   1. [Activate] Switches the duel terrain to FIELD_UMI through the custom field-spell system (CUSTOM_FIELD_SPELL_A_LEGENDARY_OCEAN). The card goes to the GY on activation; the Ocean state is kept in gActiveCustomFieldSpellId until another field spell replaces it. While active, vanilla Umi's own stat modifiers are switched off (only the WATER bonus applies). — *Same as other field spells: requires a field-spell zone holding the card.*
   2. [Continuous (stats)] WATER monsters on the field (both players) get +200 ATK and +200 DEF, applied per field zone. Cap at 0xFFFE; 0xFFFF (unknown) stats are left alone. — *Card colour must be NORMAL, EFFECT, FUSION or RITUAL (Synchro, Xyz and Link are not included); attribute must be ATTRIBUTE_WATER; no effect when runtime config disable_element_system is set.*
   3. [Continuous (stats)] WATER monsters (same colour set) have their Level reduced by 1 (not below 1) for tribute-requirement calculation, the info-bar level display, and Elemental HERO Necroshade's level. It is not a real level change for other checks. — *Only applies when the Ocean terrain is active and the monster is WATER.*
+  - Note: Not converted in the implementation pass: missing building block FIELD_SPELL_HOST (no field row for a PERMANENT guard); current C behaviour kept (works).
 - **Differs from print:**
   - 'This card's name is always treated as Umi': no name substitution was found in custom code.
   - The Level reduction is limited to the tribute-count calculation, the info-bar display and Necroshade. GetLegendaryOceanAdjustedLevel has no other callers, so Synchro/Xyz material level checks and Ritual level checks are unaffected.
@@ -3397,6 +3455,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
 - **In-game now (2):**
   1. [Other] Permanent-effect scan on either monster row: if the card's owner has a Spell in their GY and a free hand slot, the owner adds 1 Spell from the GY to hand. On the player's own turn for the player's own card, a deck-menu picker lets the player choose; otherwise the code auto-picks the last Spell in the GY (highest index). *(once per turn)* — *Requires zone->unk4 == 0 (set to 1 after activation). Requires a Spell in the owner's GY and a free hand zone. No End Phase or 'summoned this turn' gate.*
   2. [Battle destruction] When this card destroys a monster by battle (monster-vs-monster battle, action ids 1, 2 or 5), the opposing monster that was sent to the GY by that battle is marked and then banished after damage calculation (Duel_BanishZone). Player-side DMoC is checked first, then opponent-side DMoC. — *Destroyed monster's zone must still hold a monster when resolved; the battle must be a monster-vs-monster battle with the GY flag set for the opposing side.*
+  - Note: Implemented as a skeleton entry (ON_SUMMON).
 - **Differs from print:**
   - 'If this face-up card would leave the field, banish it instead' is not implemented; no replacement effect for this card was found.
   - End Phase and 'summoned this turn' timing is not implemented. The permanent-effect scan runs on any board scan (TryActivatingPermanentEffects), so the GY-recovery can fire at other times.
@@ -3439,6 +3498,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
 - **In-game now (2):**
   1. [Effect menu] Once per turn, from the Effect menu: target 1 monster on either field (not God Cards; own monsters are allowed) and banish it. This card then cannot attack that turn. The player picks the target with the cursor; the AI picks the highest-ATK monster on either side (first found on a tie, scanning the opponent's row first). *(once per turn)* — *Card must be on the turn duelist's own monster row; CanUseMonsterEffect must allow it; at least one non-God monster must be on either field. The attack lock comes from MarkMonsterEffectUsed (lock_after_activation data flag, monster_effect_usage.c:49-50).*
   2. [Battle destruction] When this card, as the attacker, destroys an opponent's monster by battle, its attack lock is cleared so it can attack once more this turn. The grant only happens if the once-per-turn effect has not been used this turn, and granting it sets the used flag, so the banish effect is then unavailable that turn. Not granted while The Dark Door is on the field. — *Battle action id 2 with this card as the player's battler and the opponent's card in the GY, or action id 5 with this card as the opponent's battler and the player's card in the GY. Requires effectUsedThisTurn == FALSE and no The Dark Door on field.*
+  - Note: Implemented as a skeleton entry (IGNITION).
 - **Differs from print:**
   - Cancelling the target prompt still uses the once-per-turn and locks the attack, because ActivateMonsterEffectBody marks the effect used (monster_effect_hooks.c:1492) before the target is chosen. Nothing is banished in that case.
   - The second-attack grant is blocked once the banish effect has been used this turn; printed text has no such condition.
@@ -3472,6 +3532,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
 - **In-game now (2):**
   1. [Activate] Pay 800 LP, choose 1 monster in your graveyard, Special Summon it face-up in Attack Position and equip it to this card. You choose from a menu on your turn when the expanded graveyard is enabled; the AI takes the first eligible monster by index (the oldest one). — *You need at least 800 LP (PREMATURE_BURIAL_LP_COST); a free monster zone; a monster in your graveyard; Archlord Kristya lock blocks it. Without the expanded graveyard only the top card is eligible.*
   2. [When destroyed] When this card leaves the field, the equipped monster is destroyed. — *Dynamic-equip leave hook, destroy branch for Premature Burial.*
+  - Note: Implemented as a skeleton entry (ACTIVATE).
 - **Differs from print:**
   - None beyond the AI pick rule (lowest index = oldest monster, not the top card).
 - **Suggestion:** ACTIVATE: pay 800 LP; Special Summon 1 monster from your Graveyard face-up in Attack Position, equipped to this card.
@@ -3535,6 +3596,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
 
 - **In-game now (1):**
   1. [Turn start] The only in-game effect that actually runs: at the start of the turn of the Appropriate owner's opponent, a face-down Appropriate is flipped face-up and immediately sent to the Graveyard. The draw-2 effect never gets a chance to apply. — *Only a face-down Appropriate in the non-turn player's Spell/Trap row is affected (duel_helpers.c:3492-3499).*
+  - Note: Not converted in the implementation pass: missing building block TRIG_ON_DRAW (there is no draw event); current C behaviour kept (status not recorded in the notes; C in src_custom/trap_effects/appropriate.c).
 - **Differs from print:**
   - The draw-2 effect (TryApplyAppropriateOnDraw, trap_effects/appropriate.c:19-41; hooked at duel_util_hooks.c:360 and :387) is unreachable: it requires a face-up Appropriate (appropriate.c:34, Duel_FindBackrowCard(..., TRUE)), and the card is already destroyed at turn start.
   - 'Activate only when opponent draws outside Draw Phase' is not implemented. Activation happens at the opponent's turn start instead.
@@ -3551,8 +3613,9 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
 `ATTACK_GUIDANCE_ARMOR` · Trap (subtype unknown) · **Needs an effect (none works today)**
 
 - **In-game now:** nothing (no reachable effect code).
+  - Note: Implemented as a skeleton entry (TRAP_ON_ATTACK).
 - **Differs from print:**
-  - Body exists (trap_effects/attack_guidance_armor.c:9, EffectATTACK_GUIDANCE_ARMOR: destroys the attacker and itself) but nothing calls it. trap_effect_hooks.c:408-409 is a TODO 'wire ... in trap dispatcher'.
+  - Body exists (attack_guidance_armor.c [removed], EffectATTACK_GUIDANCE_ARMOR: destroys the attacker and itself) but nothing calls it. trap_effect_hooks.c:408-409 is a TODO 'wire ... in trap dispatcher'.
   - Card data trapEffect is 0 (TRAP_NONE) in tools/card_data_manifest.json, and CheckTrapActivationConditions__Hook returns FALSE for TRAP_NONE (trap_effect_hooks.c:75-77), so IsTrapTriggered never offers this trap. In-game it cannot be triggered.
   - The redirect-attack option and the once-per-turn limit are not implemented.
 - **Suggestion:** When a monster declares an attack: destroy that attacking monster (one option of the printed choice).
@@ -3561,7 +3624,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
   - Dropped: Target 1 monster on either field (except the attacker) and change the attack target to it, then perform damage calculation (second option of the choose-one menu); Only 1 per turn (trap limit not in v1)
   - Spin-off: The redirect-attack option could become its own trap once an attack-target change step exists.
   - Why: Destroying the attacker is the simplest of the two printed options and is a single trigger plus one step.
-  - Notes: The body (trap_effects/attack_guidance_armor.c:9) is unreachable: trapEffect is TRAP_NONE in the card data and trap_effect_hooks.c:408-409 is a TODO, so this card has no working effect today (extra rule: ADD_EFFECT).
+  - Notes: The body (attack_guidance_armor.c [removed]) is unreachable: trapEffect is TRAP_NONE in the card data and trap_effect_hooks.c:408-409 is a TODO, so this card has no working effect today (extra rule: ADD_EFFECT).
 
 ### 1023 — Armed Dragon LV3
 
@@ -3585,6 +3648,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
 - **In-game now (2):**
   1. [Effect menu] Sends 1 monster from your hand to the GY (you pick; AI sends the highest-ATK one), then destroys the lowest-ATK face-up, non-God monster the opponent controls whose base ATK is less than or equal to the sent monster's base ATK. The target is auto-chosen, not picked by the player. — *Face-up LV5 on the monster row; at least one monster in hand; CanUseMonsterEffect passes (usage table entry for 0x400 is EFFECT_USAGE_NONE).*
   2. [End Phase] If this LV5 destroyed a monster by battle this turn (flag set by the battle hook), then in the End Phase it sends itself to the GY and Special Summons Armed Dragon LV7 from hand (else from Deck) with no prompt. — *LV5 still face-up on your monster row; LV7 in hand or Deck; a free monster zone; not blocked by Archlord Kristya.*
+  - Note: Not converted in the implementation pass: one-off mechanic: send 1 monster from hand to the GY to destroy a monster with ATK at or below its ATK; current C behaviour kept (works; the target is chosen automatically).
 - **Differs from print:**
   - Target selection differs: the code auto-selects the lowest-ATK eligible monster rather than letting the player target one (printed 'target 1 monster').
   - The End Phase 'You can' is mandatory in code.
@@ -3619,15 +3683,16 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
 `ATTACK_AND_RECEIVE` · Trap (subtype unknown) · **Needs an effect (none works today)**
 
 - **In-game now:** nothing (no reachable effect code).
+  - Note: Implemented as a skeleton entry (TRAP_ON_DAMAGE_TAKEN).
 - **Differs from print:**
-  - Body (trap_effects/attack_and_receive.c:41, EffectATTACK_AND_RECEIVE) would deal 700 + 300 per copy in your GY to the turn player and destroy itself, but nothing calls it. trap_effect_hooks.c:406-407 is a TODO.
+  - Body (attack_and_receive.c [removed], EffectATTACK_AND_RECEIVE) would deal 700 + 300 per copy in your GY to the turn player and destroy itself, but nothing calls it. trap_effect_hooks.c:406-407 is a TODO.
   - trapEffect is 0 (TRAP_NONE), so IsTrapTriggered never offers this trap (trap_effect_hooks.c:75-77). The 'when you take damage' trigger is not wired anywhere.
 - **Suggestion:** Only when you take damage to your Life Points: inflict 700 damage to your opponent's LP.
   - New text: “Only when you take damage to your Life Points: inflict 700 damage to your opponent's Life Points.”
   - Skeleton: **ON_DAMAGE_TAKEN_TO_LP** → `CHANGE_LP(who=OPP, amount=-700)` — missing: A trigger for this card's controller taking damage to LP (not in v1).
   - Dropped: Plus 300 damage for each Attack and Receive card in your Graveyard (a variable amount; CHANGE_LP takes a fixed number)
   - Why: The 700 damage in response to taking LP damage is the signature; the Graveyard scaling is a rider with a variable amount.
-  - Notes: Research: the body (trap_effects/attack_and_receive.c:41) would deal 700 plus 300 per copy to the turn player, but it is never called (trap_effect_hooks.c:406-407 is a TODO) and trapEffect is TRAP_NONE, so the card has no working effect today. The damage target is the turn player, which matches 'your opponent' only when the trap owner is the non-turn player.
+  - Notes: Research: the body (attack_and_receive.c [removed]) would deal 700 plus 300 per copy to the turn player, but it is never called (trap_effect_hooks.c:406-407 is a TODO) and trapEffect is TRAP_NONE, so the card has no working effect today. The damage target is the turn player, which matches 'your opponent' only when the trap owner is the non-turn player.
 
 ### 1027 — Birdface
 
@@ -3721,15 +3786,16 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
 `DAMAGE_POLARIZER` · Trap (subtype unknown) · **Needs an effect (none works today)**
 
 - **In-game now:** nothing (no reachable effect code).
+  - Note: Implemented as a skeleton entry (TRAP_ON_OPP_SPELL).
 - **Differs from print:**
-  - Body (trap_effects/damage_polarizer.c:9, EffectDAMAGE_POLARIZER) only draws 1 card each and destroys itself. It does not negate anything, and nothing calls it (trap_effect_hooks.c:420-421 is a TODO).
+  - Body (damage_polarizer.c [removed], EffectDAMAGE_POLARIZER) only draws 1 card each and destroys itself. It does not negate anything, and nothing calls it (trap_effect_hooks.c:420-421 is a TODO).
   - trapEffect is 0 (TRAP_NONE), so IsTrapTriggered never offers this trap (trap_effect_hooks.c:75-77).
 - **Suggestion:** When your opponent activates a Spell Card: negate that activation and destroy it; each player draws 1 card. (Simplified: the damage-only restriction is dropped.)
   - New text: “When your opponent activates a Spell Card: Negate that activation and destroy it. Each player draws 1 card.”
   - Skeleton: **ON_OPP_ACTIVATE** → `NEGATE()` → `DRAW(who=BOTH, count=1)` — v1
   - Dropped: The printed restriction to effects that inflict damage (the skeleton has no activation-category filter); Negating monster or Trap activations (ON_OPP_ACTIVATE only sees Spell activations)
   - Why: Negate-and-draw is the signature; the damage restriction is the only part the skeleton cannot check, so it is simplified away.
-  - Notes: Simplification: the printed card only negates damage-inflicting effects. If the designer wants that restriction, this becomes expressible_in_v1 false. The body (trap_effects/damage_polarizer.c:9) only draws and destroys and is never called (trap_effect_hooks.c:420-421 is a TODO), and trapEffect is TRAP_NONE, so the trap needs trap-dispatch wiring as well.
+  - Notes: Simplification: the printed card only negates damage-inflicting effects. If the designer wants that restriction, this becomes expressible_in_v1 false. The body (damage_polarizer.c [removed]) only draws and destroys and is never called (trap_effect_hooks.c:420-421 is a TODO), and trapEffect is TRAP_NONE, so the trap needs trap-dispatch wiring as well.
 
 ### 1034 — Dark Blade the Dragon Knight
 
@@ -3753,8 +3819,9 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
 
 - **In-game now (1):**
   1. [Turn start] The only in-game effect that runs: at the start of the turn of the Des Counterblow owner's opponent, a face-down Des Counterblow is flipped face-up and immediately sent to the Graveyard. The direct-attack destruction never happens. — *Only a face-down Des Counterblow in the non-turn player's Spell/Trap row is affected.*
+  - Note: Implemented as a skeleton entry (TRAP_ON_DIRECT_DAMAGE_TAKEN).
 - **Differs from print:**
-  - Direct-attack destruction (trap_effects/des_counterblow.c:40, TryApplyDesCounterblowAfterDirectDamage, hooked at battle_damage_hooks.c:505 and :521) is unreachable. It requires a face-up Des Counterblow (des_counterblow.c:47), but the card is destroyed at turn start before any direct attack.
+  - Direct-attack destruction (des_counterblow.c [removed], TryApplyDesCounterblowAfterDirectDamage, hooked at battle_damage_hooks.c:505 and :521) is unreachable. It requires a face-up Des Counterblow (des_counterblow.c:47), but the card is destroyed at turn start before any direct attack.
   - The turn-start destruction is not the printed behaviour.
 - **Suggestion:** When a monster inflicts battle damage to your Life Points by attacking directly: destroy that monster.
   - New text: “When a monster inflicts Battle Damage to your Life Points by attacking directly: destroy that monster.”
@@ -3770,6 +3837,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
 - **In-game now (2):**
   1. [Activate] Pick any 1 card from your Deck (you pick from the remaining cards; AI takes the top remaining card), remove it from play face-down, shuffle the Deck, and keep this card face-up in the field with the removed card remembered. — *Deck has at least one card; RemovedFromPlay enabled.*
   2. [Turn start] At each of your Standby Phases, the activated card's counter ticks. On the 2nd one after activation, this card is destroyed and the remembered card is added to your hand (if a hand slot is free). — *Only the owner's Standby ticks the counter (TryApplyDifferentDimensionCapsuleStandby iterates ACTIVE_DUELIST_BACKROW). Counter must reach 2.*
+  - Note: Not converted in the implementation pass: one-off mechanic: a face-down banish from the Deck with a Deck menu, and the return is dropped; current C behaviour kept (works; the designer is to confirm that the card is lost for good).
 - **Differs from print:**
   - If the hand is full, the banished card is not added and stays removed (AddBanishedCardToHand returns FALSE before RemoveBanishedMatching).
   - The AI takes the top remaining Deck card (deckIndexMap[0]) instead of choosing.
@@ -3852,6 +3920,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
 
 - **In-game now (1):**
   1. [Turn start] At the start of the opponent's turn, a face-down Dragon's Rage is flipped face-up and immediately sent to the Graveyard (flavour text only). It never stays on the field, so its piercing effect never turns on. — *Only a face-down Dragon's Rage in the trap owner's Spell/Trap row when the other player's turn starts (ContinuousTraps_TryActivateOnOpponentTurnStart).*
+  - Note: Implemented as a skeleton entry (RULE).
 - **Differs from print:**
   - Printed piercing damage is coded in ApplyDragonsRagePiercingBattleEffect (dragon_s_rage.c:91-130, called at battle_damage_hooks.c:444) but AttackerIsDragonWithRage (dragon_s_rage.c:49-61) needs a face-up Dragon's Rage in the backrow. That never exists (see effect 1), so piercing never applies.
   - Continuous text is not honoured: Duel_ActivateContinuousTrapPreamble (duel_helpers.c:3471-3481) flips the trap and then calls Duel_DestroyZone on the same zone, so it goes to the GY at once. Same pattern as the other continuous traps.
@@ -3870,6 +3939,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
 
 - **In-game now (1):**
   1. [Turn start] At the start of the opponent's turn, a face-down Doppelganger is flipped face-up and immediately sent to the Graveyard (flavour text only). It never stays on the field to reflect damage. — *Only a face-down Doppelganger in the trap owner's Spell/Trap row when the other player's turn starts.*
+  - Note: Not converted in the implementation pass: missing building block LP_FROM_EVENT_AMOUNT (TRAP_ON_DAMAGE_TAKEN exists but also counts LP costs, and the event amount is not used as the LP change); current C behaviour kept (status not recorded in the notes; C in src_custom/trap_effects/doppelganger.c).
 - **Differs from print:**
   - Reflect effect is coded in TryApplyDoppelgangerAfterEffectDamage (doppelganger.c:18-35), called from code_803F02C_hooks.c:980 and :984 for LP-loss action ids 8 and 9. It needs a face-up Doppelganger in the damaged player's backrow, which never exists (see effect 1), so it never fires.
   - If it were reached, the code does not check the damage source is an opponent's monster effect. It relies on action ids 8/9 being the effect-damage path (not verified).
@@ -3886,6 +3956,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
 `EMERGENCY_PROVISIONS` · Spell (subtype unknown) · **Needs an effect (none works today)**
 
 - **In-game now:** nothing (no reachable effect code).
+  - Note: Implemented as a skeleton entry (ACTIVATE).
 - **Differs from print:**
   - No logic found. Constant 0x0413 appears only in include/constants/card_ids.h, include/constants/card_effect_texts.h and generated text/trunk tables. No spell dispatch case (src_custom/generated/spell_effect_dispatch_cases.inc) and no activation gate (spell_activation_gates.c).
   - The printed effect (send any number of your other Spell/Traps to GY, gain 1000 LP each) is not implemented.
@@ -3901,6 +3972,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
 `FATAL_ABACUS` · Trap (subtype unknown) · **Needs an effect (none works today)**
 
 - **In-game now:** nothing (no reachable effect code).
+  - Note: Implemented as a skeleton entry (TRAP_ON_CARD_SENT_TO_GY).
 - **Differs from print:**
   - No logic found. Constant 0x0414 appears only in card_ids.h, card_effect_texts.h and generated trunk/text tables; no trap or GY hook references it.
   - The printed effect (500 damage per monster sent from field to GY) is not implemented.
@@ -3915,6 +3987,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
 `FORCED_REQUISITION` · Trap (subtype unknown) · **Needs an effect (none works today)**
 
 - **In-game now:** nothing (no reachable effect code).
+  - Note: Not converted in the implementation pass: missing building block TRIG_ON_DISCARD (a discard event with a count); current C behaviour kept (broken: no C today).
 - **Differs from print:**
   - No logic found. Constant 0x0415 appears only in card_ids.h, card_effect_texts.h and generated trunk/text tables; no hook references it.
   - Printed effect (mirror your discards onto the opponent) is not implemented.
@@ -3931,6 +4004,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
 - **In-game now (2):**
   1. [Activate] Activating destroys every other Field Spell on either side (including vanilla terrain Field Spells), then Fusion Gate stays face-up and locked as the field. If a Fusion Summon is possible at that moment, the Fusion pick opens immediately. — *No precondition is checked before the card resolves; with no legal Fusion it simply stays on the field. Goes through Duel_TryResolveSpellThroughTraps.*
   2. [Effect menu] While Fusion Gate is face-up, re-activating it Fusion Summons 1 Fusion Monster from the Extra Deck by banishing its materials from hand and/or field. The player picks the recipe on their turn; the AI picks the best one. Needs an empty monster zone in your row. — *Needs an empty active monster zone and at least 2 hand/field material sources. A feasible recipe's result must be in the active deck's Extra Deck (ExtraDeckAllowsFeasible; the check is skipped when enable_extra_deck is off). Materials are banished (Duel_BanishZone). Chimeratech Overdragon uses its own material selection.*
+  - Note: Not converted in the implementation pass: one-off mechanic: a Fusion procedure from a face-up field spell; current C behaviour kept (works; the turn-player limit is not enforced).
 - **Differs from print:**
   - Printed text does not mention destroying other Field Spells on activation; the code does (fusion_gate.c:57-80).
   - 'Turn player' is not enforced in ResolveFusionGateIgnition (fusion_gate.c:208-257): on the opponent's turn the AI picks for itself. Whether the engine menu limits re-activation to the turn player's Main Phase was not traced.
@@ -3979,6 +4053,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
 
 - **In-game now (1):**
   1. [Activate] On activation you pick 2 empty Main Monster Zones on either side (you pick on your turn; the AI takes the first two empty zones). The Spell stays face-up and locked, recording the two zones. The zone restriction itself is not enforced (see not_implemented). — *Needs 2 empty Main Monster Zones at activation (CanActivateGROUND_COLLAPSE). Cancelling during the pick sends the Spell to the GY. The second pick cannot repeat the first.*
+  - Note: Not converted in the implementation pass: missing building block ZONE_LOCK (the zone-lock op is shared with Ojama King); current C behaviour kept (works).
 - **Differs from print:**
   - Zone lock is NOT enforced: GroundCollapse_IsMainMonsterZoneLocked (ground_collapse.c:62-80) has zero callers in src/ and src_custom/, so summons and placements into the selected zones are not blocked. Its header (include/ground_collapse.h:8) says it must be wired into every placement, and that was not done. Printed 'Neither player can use the selected zones' therefore does not happen.
   - The selected zones are stored in the Spell's unk4/permStage fields (ground_collapse.c:90-91); other code reading those fields was not checked.
@@ -4009,8 +4084,9 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
 - **Summon procedure:** Printed: cannot be Normal Summoned/Set; only Special Summoned by Horus LV6. The code's only Special Summon route is the LV6 End Phase evolution (horus_end_phase.c). No code enforces the Normal Summon/Set ban or the 'no other Special Summon' rule.
 - **In-game now (1):**
   1. [Continuous (rule)] While face-up on a monster zone, this card is unaffected by Spell effects. The printed LV8 text does not say this; the code copies LV6's immunity onto LV8. — *Only while the card is in a monster row (IsImmuneToSpellEffectsOnField, torpedo_fish.c:19-21).*
+  - Note: Implemented as a skeleton entry (ON_OPP_ACTIVATE).
 - **Differs from print:**
-  - Printed Spell negation (negate a Spell activation on either turn and destroy it) is NOT implemented. src_custom/activated_effects/horus_the_black_flame_dragon_lv8.c:7-15 returns FALSE, its comment says it needs a chain hook, and that file is not referenced from the menu. Nothing negates Spells for this card.
+  - Printed Spell negation (negate a Spell activation on either turn and destroy it) is NOT implemented. horus_the_black_flame_dragon_lv8.c [removed] returns FALSE, its comment says it needs a chain hook, and that file is not referenced from the menu. Nothing negates Spells for this card.
   - The Cannot-Normal-Summon/Set ban and the 'only by LV6 / no other Special Summon' rules are not enforced anywhere (grep for HORUS_THE_BLACK_FLAME_DRAGON_LV8 finds only its own files and text tables).
   - Spell immunity is coded but not printed on LV8 (effect 1).
 - **Suggestion:** While face-up, when a Spell Card is activated: you can negate it and destroy it.
@@ -4045,9 +4121,10 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
 - **In-game now (2):**
   1. [Continuous (rule)] Unaffected by Spell effects while face-up on a monster zone; Spell effects that target or affect it are skipped. — *Only while in a monster row (IsImmuneToSpellEffectsOnField, torpedo_fish.c:19-21).*
   2. [End Phase] End Phase: if this LV6 destroyed an opponent's monster by battle (pending flag) and is still face-up in the turn player's monster row, and a Horus LV8 is in hand or Deck and a monster zone is free, this card is removed and LV8 is Special Summoned face-up in Attack Position, from hand first, otherwise from Deck. — *Same mechanics as LV4's evolution (pending flag from battle damage; free-zone check before removal).*
+  - Note: Implemented as a skeleton entry (ON_BATTLE_DESTROYS).
 - **Differs from print:**
   - Same deviations as LV4: this card is removed with the vanilla ClearZone (horus_end_phase.c:142), not sent to the GY; the pending flag is not limited to 'this turn'; and the free-zone check happens before removal.
-  - The LV6 permanent hook (permanent_effects/horus_the_black_flame_dragon_lv6.c:14-16) is empty; the evolution lives in horus_end_phase.c.
+  - The LV6 permanent hook (horus_the_black_flame_dragon_lv6.c [removed]) is empty; the evolution lives in horus_end_phase.c.
 - **Suggestion:** End Phase: if this card destroyed a monster by battle this turn, send it to the GY and Special Summon 1 Horus LV8 from hand or Deck.
   - New text: “End Phase: If this card destroyed a monster by battle this turn, send it to the GY; Special Summon 1 Horus LV8 from hand or Deck.”
   - Skeleton: **ON_END_PHASE** → `NOT_V1_CONDITION(condition=this card destroyed a monster by battle this turn)` → `NOT_V1_SEND_SELF_TO_GY(who=SELF)` → `SPECIAL_SUMMON(from=HAND, count=1, {card_id=HORUS_THE_BLACK_FLAME_DRAGON_LV8})` → `SPECIAL_SUMMON(from=DECK, count=1, {card_id=HORUS_THE_BLACK_FLAME_DRAGON_LV8})` — missing: Same as LV4: no condition support for 'destroyed a monster by battle this turn', no cost-to-GY, and no 'hand otherwise Deck' fallback for first-match summons.
@@ -4061,6 +4138,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
 `JOWGEN_THE_SPIRITUALIST` · Effect Monster · **Needs an effect (none works today)**
 
 - **In-game now:** nothing (no reachable effect code).
+  - Note: Implemented as a skeleton entry (IGNITION).
 - **Differs from print:**
   - No logic found. Constant 0x041E appears only in card_ids.h, card_effect_texts.h and generated trunk/text tables; the monster has monsterEffect 0 and no activate or summon hook references it.
   - None of the printed effects (discard, destroy all Special Summoned monsters, Special Summon lock) are implemented.
@@ -4078,6 +4156,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
 - **Summon procedure:** Fusion Summon, printed material: Lord of D. + Divine Dragon Ragnarok. No King Dragun recipe exists in src_custom/fusion_recipes.c, and no card-specific Fusion code was found, so the fusion path is not implemented.
 - **In-game now:** nothing (no reachable effect code).
   - Note: No Fusion recipe and no effect code: it cannot be summoned. Not converted for that reason.
+  - Note: Implemented as a skeleton entry (IGNITION).
 - **Differs from print:**
   - No logic found: constant 0x041F is referenced only in card_ids.h, card_effect_texts.h and generated trunk/text tables.
   - Printed 'opponent cannot target Dragon monsters with card effects' is not implemented.
@@ -4095,6 +4174,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
 `LAST_TURN` · Trap (subtype unknown) · **Needs an effect (none works today)**
 
 - **In-game now:** nothing (no reachable effect code).
+  - Note: Not converted in the implementation pass: one-off mechanic: a keep-one board and hand wipe on the opponent's turn; current C behaviour kept (broken: no C today, only the constant).
 - **Differs from print:**
   - No logic found: constant 0x0420 is referenced only in card_ids.h, card_effect_texts.h and generated trunk/text tables; no trap dispatch or turn hook references it.
   - Everything printed (LP <= 1000 activation gate, mass GY send, forced opponent Special Summon and attack, win/draw check) is not implemented.
@@ -4110,6 +4190,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
 `KING_TIGER_WANGHU` · Effect Monster · **Needs an effect (none works today)**
 
 - **In-game now:** nothing (no reachable effect code).
+  - Note: Implemented as a skeleton entry (ON_OPP_SUMMON).
 - **Differs from print:**
   - No logic found: constant 0x0421 is referenced only in card_ids.h, card_effect_texts.h and generated trunk/text tables; monsterEffect is 0 and no summon hook references it.
   - Printed effect (destroy monsters with 1400 or less ATK when they are summoned while this card is face-up) is not implemented.
@@ -4124,6 +4205,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
 `LEKUNGA` · Effect Monster · **Needs an effect (none works today)**
 
 - **In-game now:** nothing (no reachable effect code).
+  - Note: Implemented as a skeleton entry (IGNITION).
 - **Differs from print:**
   - Coded ignition exists (lekunga.c:95-120, dispatched at monster_effect_hooks.c:2029-2030), but it is NOT reachable from the field. The face-up effect gate in MonsterActionMenu__Replacement (monster_effect_hooks.c:2198) only enters the effect path for cards in its explicit id list or with an ACTIVATED registry kind (never true: effect_scripts_manifest.json has only SPELL and TRAP kinds). LEKUNGA is in neither, so face-up Lekunga falls to FAILED (SFX_FORBIDDEN). Its CanActivateLEKUNGA (lekunga.c:75) is never called.
   - Token is the wrong card: LEKUNGA_TOKEN_ID is MOON_TOKEN (lekunga.c:13; include/constants/custom_card_removed_stubs.h:631). The card data for MOON_TOKEN is Moon Token, Fairy/LIGHT, Level 1, ATK 0 / DEF 0 (tools/card_data_manifest.json). Printed Lekunga Token is Plant/WATER/Level 2/ATK 700/DEF 700. Not implemented as printed.
@@ -4159,6 +4241,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
 
 - **In-game now:** nothing (no reachable effect code).
   - Note: Confirmed: the effect body is never dispatched (TODO at trap_effect_hooks.c:431).
+  - Note: Not converted in the implementation pass: one-off mechanic: Spell and Trap cards Special Summoned as 0 ATK monsters and destroyed at the end of the Battle Phase; current C behaviour kept (broken: dead code, nothing dispatches it).
 - **Differs from print:**
   - No in-game path reaches the bespoke function: EffectMAGICAL_HATS (src_custom/trap_effects/magical_hats.c:18) is not in src_custom/generated/spell_effect_dispatch_cases.inc or any other dispatch, and has no caller in src/, src_custom/ or include/. trap_effect_hooks.c:430-431 still reads 'TODO: wire MAGICAL_HATS in trap dispatcher'. The card's trapEffect is 0 (TRAP_NONE), so IsTrapTriggered (trap_effect_hooks.c:354) never selects it. Expected in-game result: the trap does nothing (not verified by playing).
   - If the function were ever reached it would not let the player choose: it takes the first 2 Spell/Trap cards in the trap controller's deck order, and the first monster it finds in the trap controller's monster row (column 0 upward).
@@ -4210,6 +4293,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
 - **In-game now (2):**
   1. [On summon] When placed by a non-Special summon (Normal Summon, Tribute Summon, or a Normal Set if that path uses the same placement hook), it automatically adds the first Ritual Monster in the Deck (deck order) to hand, or the first Ritual Spell if none is found. No prompt and no player choice. — *Needs a free hand slot and a matching card in the Deck; no cost.*
   2. [Effect menu] Effect-menu activation runs the same Deck search (first Ritual Monster, else first Ritual Spell) and adds it to hand. On success the card is locked, which is the per-turn guard. *(once per turn)* — *Own Deck has a Ritual Monster or Ritual Spell and a free hand slot (checked in ActivateMANJU path; its CanActivate function is never called, so menu gating is not verified). No cost.*
+  - Note: Implemented as a skeleton entry (ON_SUMMON).
 - **Differs from print:**
   - Flip Summon trigger is not implemented: TryOnSummonPlacementHooks is only called from placement paths with Normal/Special modes, and no flip-summon path calls it (call sites duel_helpers.c:559, code_8043EF4_hooks.c:465 and 1755).
   - No choice: printed text lets you pick a Ritual Monster or Ritual Spell; code always takes the first Ritual Monster in Deck order, falling back to the first Ritual Spell.
@@ -4230,6 +4314,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
 - **In-game now (2):**
   1. [Continuous (rule)] Cannot be destroyed by battle, whether it attacks or is attacked. Implemented by card ID in CanMonsterBeDestroyedByBattle, which returns FALSE for MARSHMALLON.
   2. [Damage calculation] When a player attacks a Marshmallon that is in Defense Position or face-down (battle action id 2 or 5), 1000 LP is taken by the Marshmallon's controller (the defender), applied after damage calculation. Attacks into an ATK-position Marshmallon (id 1) do nothing. — *Marshmallon must be the defending monster (isDefending TRUE, which covers Defense Position and face-down). No cost.*
+  - Note: Implemented as a skeleton entry (ON_ATTACKED, RULE).
 - **Differs from print:**
   - Wrong player takes damage: BurnOpponent (marshmallon.c:35-45) reduces DUEL_OPPONENT when the player attacks an opponent Marshmallon (id 2), and BurnPlayer (marshmallon.c:47-57) reduces DUEL_PLAYER when the opponent attacks a player Marshmallon (id 5). So the defending Marshmallon's controller takes the 1000; printed text says the attacking player.
   - Face-down requirement is not checked: isDefending is also TRUE for face-up Defense Position monsters, so a face-up Defense Position Marshmallon also triggers the burn.
@@ -4249,6 +4334,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
   1. [Activate] On activation you pick 1 face-up Spell in a Spell/Trap zone (either side; not this card). AI picks the first valid one. The Mask is set face-up as a continuous Spell and remembers the target. — *Valid target: a face-up Spell in a backrow zone (IsValidMaskOfDispelTarget, mask_of_dispel.c:16-35). Cancelling the target choice destroys this card.*
   2. [Turn start] At the Standby Phase of the Mask controller's turn, the controller of the remembered Spell takes 500 damage (if the Mask is still active and the target is still a Spell). — *Mask must be face-up and locked (activated). Target must still be a Spell in a backrow zone.*
   3. [Other] When the remembered Spell leaves the field (any ClearZone), this Mask is destroyed and sent to the GY. — *Hooked from ClearZone (code_803F02C_hooks.c:794). Triggers only on the target leaving.*
+  - Note: Not converted in the implementation pass: missing building block BIND_BACKROW_TARGET (SK_BIND binds monsters only, and needs a rule); current C behaviour kept (status not recorded in the notes; C in src_custom/spell_effects/mask_of_dispel.c).
 - **Differs from print:**
   - Cancelling the target selection destroys the Mask with no effect (CancelMaskOfDispelTargeting, mask_of_dispel.c:164).
 - **Suggestion:** Select 1 face-up Spell; its controller takes 500 damage during each of your Standby Phases.
@@ -4266,6 +4352,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
   1. [Activate] Equips this Spell to 1 monster (the target chosen on activation) and registers it as a dynamic equip. — *Target must be a monster zone (Duel_IsMonsterZoneTarget).*
   2. [Continuous (rule)] The equipped monster cannot declare an attack while this Mask is face-up and not negated by Imperial Order. — *Checked per attack declaration against the Mask linked to that monster.*
   3. [Turn start] At the Standby Phase of the Mask controller's turn, the controller of the equipped monster takes 500 damage (only while the Mask is face-up, not negated, and still linked to a monster). — *Mask controller must be the turn player. Not Imperial Order-negated.*
+  - Note: Implemented as a skeleton entry (ACTIVATE, ON_STANDBY).
 - **Differs from print:**
   - Printed 'once per turn' is not a flag. The damage is applied once per standby of the Mask controller, which is naturally once per turn; no separate limit exists.
 - **Suggestion:** During your Standby Phase: inflict 500 damage to the controller of the equipped monster.
@@ -4283,6 +4370,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
 - **In-game now (2):**
   1. [On summon] When Mazera is Special Summoned (any special-summon mode) while Pandemonium is on the field, the opponent of the summoning player discards 3 random cards (or their whole hand if fewer). — *Pandemonium is checked on either side, face-up or face-down (PandemoniumOnField, mazera_deville.c:23-25). Opponent must have at least 1 card in hand.*
   2. [Effect menu] (Not in the printed text.) Discards 1 random card from the opponent's hand, then mills the top 3 cards of your Deck. — *Mazera must be face-up on your field (CanActivateMAZERA_DEVILLE, mazera_deville.c:88). Opponent must have a card in hand. The code calls CanUseMonsterEffect, but see not_implemented.*
+  - Note: Implemented as a skeleton entry (ON_SUMMON).
 - **Differs from print:**
   - Printed 'if Pandemonium is on your side' is not checked: the code accepts Pandemonium on either side, and face-down copies count too (Duel_IsBackrowCardOnField with requireFaceUp FALSE; Duel_FindBackrowCardOnField searches both sides, duel_helpers.c:2460-2473).
   - The ignition effect (discard 1 + mill 3) is not in the printed text.
@@ -4318,6 +4406,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
   1. [Activate] Sets the card face-up as a continuous Spell and resets its saved draw count and used flag. — *None.*
   2. [Turn start] At the opponent's Standby Phase, the Mirage controller draws until they have 4 cards in hand, and saves how many they drew. *(once per turn)* — *Mirage must be face-up and locked. Does nothing if hand is already 4+. The 'used' flag (effectUsedThisTurn) is set only when at least 1 card was drawn.*
   3. [Turn start] At the Mirage controller's own Standby Phase, if a draw was saved, randomly discards that many cards (or the whole hand if fewer), then clears the saved count. — *Only runs when a saved draw count exists.*
+  - Note: Implemented as a skeleton entry (ON_END_PHASE).
 - **Differs from print:**
   - Probable bug: the once-per-turn flag (effectUsedThisTurn, set at mirage_of_nightmare.c:45, checked at :25) is cleared only when the card is re-activated (:101). I found no per-turn reset for it. As written, after the first successful opponent-Standby draw this Mirage does not draw again (until re-set). Printed text says once per turn, every turn.
 - **Suggestion:** Once per turn, during the opponent's Standby Phase: draw cards until you have 4 cards in your hand.
@@ -4378,6 +4467,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
   1. [Activate] Sets the card face-up as a continuous Spell (no target). — *None.*
   2. [Other] Whenever ANY Equip Spell is equipped (by either player), each face-up Morale Boost on the field gives +1000 LP to its own controller. — *Fires from the dynamic-equip link creation for any equip (dynamic_equip.c:263).*
   3. [Other] Whenever an Equip Spell leaves the field, each face-up Morale Boost on the field makes its own controller take 1000 damage. — *Fires from both dynamic-equip removal paths (dynamic_equip.c:139 and :559).*
+  - Note: Not converted in the implementation pass: one-off mechanic: an equip event with the equip context, and LP to the Equip Spell's controller; current C behaviour kept (partly works: LP goes to each Morale Boost's controller, not to the equipper).
 - **Differs from print:**
   - DIFFERS: printed text gives the LP to the controller of the Equip Spell. The code gives it to the controller of each Morale Boost, because the hook takes no equip information (MoraleBoost_OnEquipSpellEquipped(void), morale_boost.c:37). An opponent equipping an Equip Spell therefore gives YOU +1000 if you control a Morale Boost.
   - DIFFERS (same cause): the 1000 damage goes to the Morale Boost controller whenever any Equip Spell leaves the field, not to the controller of that Equip Spell.
@@ -4415,6 +4505,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
   2. [Continuous (stats)] While it is face-up on the field, every Gravekeeper monster on the field (either side; name contains 'Gravekeeper') gets +500 ATK and +500 DEF in the stat calculation.
   3. [Continuous (rule)] Cards in the Graveyard cannot be banished. Duel_BanishGraveyardAtFixed returns CARD_NONE while Necrovalley is face-up.
   4. [Continuous (rule)] Special Summons from the Graveyard are blocked (Duel_SpecialSummonFromGrave returns DUEL_ACTION_BLOCKED). This is the only graveyard-move check, and it blocks rather than negates.
+  - Note: Implemented as a skeleton entry (PERMANENT).
 - **Differs from print:**
   - No negation of Type/Attribute changes in the Graveyard: no code exists for that clause.
   - The 'negate any card effect that would move a card in the Graveyard' clause is only partly covered. Only the Special Summon-from-GY helper and the banish helper check Necrovalley. Other graveyard removals call GraveyardExpand_RemoveAtFixed directly (for example spell_effects/o_oversoul.c:149, spell_effects/surface.c:164, spell_effects/ancient_gear_workshop.c:187), which do not check it.
@@ -4434,6 +4525,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
 
 - **In-game now (1):**
   1. [Turn start] When the opponent's turn starts, a face-down Needle Wall in its controller's backrow is flipped, shows its text, and is sent to the GY. It then rolls a d6 (6 re-rolls, up to 8 rolls total): result 1-5 destroys the monster in the matching column of the turn player's (opponent's) Monster Zone (column = 5 - roll, so 1 is column 4 and 5 is column 0). Result 6 after 8 rolls does nothing. — *Needs the trap face-down in the controller's backrow at the start of the opponent's turn (TryActivateNEEDLE_WALLOnOpponentTurnStart). Not limited to once per turn by any flag; it is a one-shot because of the trap preamble.*
+  - Note: Implemented as a skeleton entry (TRAP_ON_OPP_TURN_START, TRAP_ON_MY_STANDBY).
 - **Differs from print:**
   - DIFFERS: printed text says it works during YOUR Standby Phase. The code fires at the start of the OPPONENT's turn, and the card is sent to the GY right after the flip (Duel_ActivateContinuousTrapPreamble calls Duel_DestroyZone, duel_helpers.c:3471-3485). It therefore never stays on the field for a later standby.
   - Latent bug (not reachable in practice): TryApplyNeedleWallStandby (needle_wall.c:43) would roll for a face-up Needle Wall at its controller's standby, but NeedleWallRollDestroy picks the row from WhoseTurn() (needle_wall.c:12), i.e. the controller's OWN monster row. Because the card is always sent to the GY on flip, this path does not run.
@@ -4452,6 +4544,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
 - **Summon procedure:** Fusion Summon: Ojama Green + Ojama Yellow + Ojama Black (per the printed text). The recipe table was not located in the C source I read.
 - **In-game now (1):**
   1. [Effect menu] Locks up to 3 of your opponent's empty Monster Zones. The code picks them automatically (the first 3 empty zones by column); you do not select them. Each locked zone gets isLocked = TRUE, and the King records a bitmask of them. — *Ojama King must be face-up on your field. Needs at least one empty opponent Monster Zone at activation. The code calls CanUseMonsterEffect, but see not_implemented.*
+  - Note: Not converted in the implementation pass: missing building block ZONE_LOCK (up to 3 opponent Monster Zones locked, the same op as Ground Collapse); current C behaviour kept (status not recorded in the notes; C in src_custom/activated_effects/ojama_king.c).
 - **Differs from print:**
   - No player selection: printed text says 'select up to 3'. The code locks the first up to 3 EMPTY opponent zones (ojama_king.c:58-66).
   - Locked zones are still accepted by the summon zone finder: FirstEmptyZoneInRow__Replacement (duel_util_hooks.c:429-441) ignores isLocked. The code's own comment says so (ojama_king.c:54-56). Some other validators do check isLocked (duel_util_hooks.c:245-250).
@@ -4521,8 +4614,9 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
 `RAIGEKI_BREAK` · Normal Trap · **Needs an effect (none works today)**
 
 - **In-game now:** nothing (no reachable effect code).
+  - Note: Implemented as a skeleton entry (TRAP_ON_OPP_TURN_START).
 - **Differs from print:**
-  - No in-game path reaches the bespoke function: EffectRAIGEKI_BREAK (src_custom/trap_effects/raigeki_break.c:84) is absent from src_custom/generated/spell_effect_dispatch_cases.inc and every other dispatch, and has no caller in src/, src_custom/ or include/. trap_effect_hooks.c:440-441 reads 'TODO: wire RAIGEKI_BREAK in trap dispatcher'. The card's trapEffect is 0 (TRAP_NONE), so IsTrapTriggered never selects it. Expected in-game result: no effect (not verified by playing).
+  - No in-game path reaches the bespoke function: EffectRAIGEKI_BREAK (raigeki_break.c [removed]) is absent from src_custom/generated/spell_effect_dispatch_cases.inc and every other dispatch, and has no caller in src/, src_custom/ or include/. trap_effect_hooks.c:440-441 reads 'TODO: wire RAIGEKI_BREAK in trap dispatcher'. The card's trapEffect is 0 (TRAP_NONE), so IsTrapTriggered never selects it. Expected in-game result: no effect (not verified by playing).
   - If the function were reached: discard 1 card from the trap controller's hand (the player picks when the player is the turn duelist, raigeki_break.c:97, otherwise random, :99), then pick any card in fixed rows 0-3 (own trap included, not excluded, IsRaigekiBreakFieldTarget at :32), destroy it with the graveyard owner hard-coded to DUEL_PLAYER (raigeki_break.c:75), and destroy the trap (:79).
   - If reached, cancelling the target pick leaves the trap on the field after the discard (CancelRaigekiBreakTargeting, raigeki_break.c:43).
   - If reached, the discard choice is made by the opposing side when the AI controls the trap (the player picks from the AI's hand, raigeki_break.c:97), which looks inverted from the card's rules. Dead code, so low priority.
@@ -4530,13 +4624,14 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
   - New text: “Discard 1 card, then target 1 card on the field; destroy it.”
   - Skeleton: **ACTIVATE** → `NOT_V1_DISCARD_COST(who=SELF, count=1, pick=True)` → `DESTROY(who=BOTH, zone=FIELD, count=1, pick=True)` — missing: Discard as a cost (v1 costs are LP only), and the player's own choice of discard (v1 DISCARD is random).
   - Why: Single printed effect; the destroy-one-card is the identity. The effect is dead code today (no dispatch), so there is no working effect to keep.
-  - Notes: Research: EffectRAIGEKI_BREAK (src_custom/trap_effects/raigeki_break.c:84) has no dispatch; trap_effect_hooks.c:440-441 says TODO. Card kind is Normal Trap.
+  - Notes: Research: EffectRAIGEKI_BREAK (raigeki_break.c [removed]) has no dispatch; trap_effect_hooks.c:440-441 says TODO. Card kind is Normal Trap.
 
 ### 1082 — Red Gadget
 
 `RED_GADGET` · Effect Monster · **Needs an effect (none works today)**
 
 - **In-game now:** nothing (no reachable effect code).
+  - Note: Implemented as a skeleton entry (ON_SUMMON).
 - **Differs from print:**
   - No code implements Red Gadget's own effect. Its only reference, green_gadget.c:31-45 (DeckHasRedGadget), is the search performed by Green Gadget (TryGreenGadgetOnMonsterPlacement, green_gadget.c:63-96), not by Red Gadget.
   - The target of Red Gadget's effect, Yellow Gadget, is a removed stub (YELLOW_GADGET = 0xE000+497, custom_card_removed_stubs.h:503) absent from the keep list, so there is no card to add even if the effect were wired.
@@ -4552,6 +4647,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
 `ROPE_OF_LIFE` · Trap (subtype unknown) · **Needs an effect (none works today)**
 
 - **In-game now:** nothing (no reachable effect code).
+  - Note: Implemented as a skeleton entry (TRAP_ON_OPP_TURN_START).
 - **Differs from print:**
   - No logic found: source_refs is empty and no src_custom/src/include file references ROPE_OF_LIFE (0x043B, include/constants/card_ids.h:1087) beyond the generated text tables.
   - The whole printed effect is absent: the hand-discard cost, the battle-destroyed monster target, the Special Summon and the +800 ATK.
@@ -4569,6 +4665,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
 - **In-game now (2):**
   1. [Other] Places 1 Spell Counter on this face-up monster each time any Spell finishes resolving (both players' Spells); cap 3. — *Only while this card is face-up in a monster zone; the counter is added when the spell-resolve depth returns to 0.*
   2. [Effect menu] Removes 3 Spell Counters from this card, then the activating player draws 1 card. — *Needs at least 3 counters (royal_magical_library.c:27); the 3 counters are removed in the activate body (royal_magical_library.c:42).*
+  - Note: Implemented as a skeleton entry (ON_ANY_SPELL, IGNITION).
 - **Differs from print:**
   - Player Effect-menu route fails for this ID: the activation list in monster_effect_hooks.c:2198-2325 does not contain it, so the else at :2393-2394 runs goto FAILED (SFX_FORBIDDEN). Per code reading only a direct AI call to ActivateMonsterEffect (ai.c:5692-5703) reaches the body. The ignition is effectively unreachable for the player, confidence medium.
   - CanActivateROYAL_MAGICAL_LIBRARY (royal_magical_library.c:11) is never called by any dispatcher; the only callers are declarations.
@@ -4620,6 +4717,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
 
 - **In-game now (1):**
   1. [Activate] Rolls a 1-6 die with the game RNG. On a 2 or a 5 the trap owner draws that many cards; on any other roll the trap owner sends that many cards from the top of their Deck to the GY. Then the trap is destroyed. — *Intended as a trap response, but the trigger is unreachable (see not_implemented).*
+  - Note: Implemented as a skeleton entry (TRAP_ON_OPP_TURN_START).
 - **Differs from print:**
   - Not reachable: trapEffect is 0 (TRAP_NONE), so CheckTrapActivationConditions__Hook returns FALSE (trap_effect_hooks.c:74, 346-349) and IsTrapTriggered (trap_effect_hooks.c:388) never queues it. There is no EFFECT_KIND_TRAP manifest row, and the 'TODO: wire SIXTH_SENSE' at trap_effect_hooks.c:442-443 is an empty placeholder.
   - The declared numbers are hard-coded to 2 and 5 (sixth_sense.c:37-38); the player never declares numbers.
@@ -4638,6 +4736,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
 - **In-game now (2):**
   1. [Other] Places 1 Spell Counter on this face-up monster each time any Spell finishes resolving; cap 3. — *Only while face-up in a monster zone.*
   2. [Effect menu] Tributes this card (needs 3 Spell Counters) and Special Summons 1 Dark Magician, taking it from hand first, then Deck, then GY. — *Needs 3 counters (skilled_dark_magician.c:85) and a Dark Magician in hand, Deck or GY (HasDarkMagicianSource, :40-54); blocked by Archlord Kristya's lock (:88-89). Cost: 3 counters and the card itself.*
+  - Note: Implemented as a skeleton entry (ON_ANY_SPELL, IGNITION).
 - **Differs from print:**
   - Player Effect-menu route fails for this ID: the activation list in monster_effect_hooks.c:2198-2325 does not contain it, so the else at :2393-2394 runs goto FAILED (SFX_FORBIDDEN). Per code reading only a direct AI call to ActivateMonsterEffect (ai.c:5692-5703) reaches the body. The ignition is effectively unreachable for the player, confidence medium.
   - The Tribute is ClearZone(self) (skilled_dark_magician.c:107), which silently removes the card. It is not sent to the GY, and no GY or leave-field event fires (ClearZone, src/duel/code_803F02C.c:934-945). The printed Tribute sends it to the GY.
@@ -4656,6 +4755,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
 - **In-game now (2):**
   1. [Other] Places 1 Spell Counter on this face-up monster each time any Spell finishes resolving; cap 3. — *Only while face-up in a monster zone.*
   2. [Effect menu] Tributes this card (needs 3 Spell Counters) and Special Summons 1 Buster Blader, taking it from hand first, then Deck, then GY. — *Needs 3 counters (skilled_white_magician.c:85) and a Buster Blader in hand, Deck or GY (HasBusterBladerSource, :40-54); blocked by Archlord Kristya's lock (:88-89). Cost: 3 counters and the card itself.*
+  - Note: Implemented as a skeleton entry (ON_ANY_SPELL, IGNITION).
 - **Differs from print:**
   - Player Effect-menu route fails for this ID: the activation list in monster_effect_hooks.c:2198-2325 does not contain it, so the else at :2393-2394 runs goto FAILED (SFX_FORBIDDEN). Per code reading only a direct AI call to ActivateMonsterEffect (ai.c:5692-5703) reaches the body. The ignition is effectively unreachable for the player, confidence medium.
   - The Tribute is ClearZone(self) (skilled_white_magician.c:107), which removes the card without sending it to the GY (same as Skilled Dark Magician).
@@ -4672,8 +4772,9 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
 `SOLEMN_JUDGMENT` · Counter Trap · **Needs an effect (none works today)**
 
 - **In-game now:** nothing (no reachable effect code).
+  - Note: Implemented as a skeleton entry (TRAP_ON_OPP_SPELL).
 - **Differs from print:**
-  - The body exists but is never called: EffectSOLEMN_JUDGMENT (trap_effects/solemn_judgment.c:9-35) would pay half LP, destroy the origin card and destroy itself, but trap_effect_hooks.c:444-445 only has the comment 'TODO: wire SOLEMN_JUDGMENT in trap dispatcher'.
+  - The body exists but is never called: EffectSOLEMN_JUDGMENT (solemn_judgment.c [removed]) would pay half LP, destroy the origin card and destroy itself, but trap_effect_hooks.c:444-445 only has the comment 'TODO: wire SOLEMN_JUDGMENT in trap dispatcher'.
   - Not in any dispatch list: not in tools/generate_spell_effect_dispatch.py TRAP_SPELL_DISPATCH_STEMS, not in src_custom/generated/spell_effect_dispatch_cases.inc, not in src_custom/effect_system or tools/effect_scripts_manifest.json.
   - Trap window falls through to EffectTrapNone (empty body, src/duel/trap_effects.c:509-510) because the card's trapEffect value is 0 (TRAP_NONE). In-game, the trap does not negate, pay LP, or destroy anything.
   - Summon negation (the 'Summoned' clause) has no code path; only the TODO comment exists.
@@ -4682,13 +4783,14 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
   - Skeleton: **ON_OPP_ACTIVATE** → `CHANGE_LP(who=SELF, amount=HALF_CURRENT_LP)` → `NEGATE()` — missing: CHANGE_LP takes a fixed amount, not half of current LP. Negating summons has no trigger in v1. ON_OPP_ACTIVATE is once per turn in the vocabulary, but Solemn Judgment is not limited. The 'if you do' gate between the payment and the negate has no condition step.
   - Dropped: Negate summons ('When a monster(s) would be Summoned'): no trigger in v1; the code has only a TODO (trap_effect_hooks.c:444-445)
   - Why: The activation negate is the part of Solemn Judgment that fits ON_OPP_ACTIVATE and NEGATE. Today the card does nothing, so the simplest working version is the activation half.
-  - Notes: The card does nothing today: EffectSOLEMN_JUDGMENT (trap_effects/solemn_judgment.c) is never dispatched (trap_effect_hooks.c:444-445 TODO). 'Counter Trap' is inferred from the printed text. NEGATE already destroys the activated card, so no separate DESTROY step is needed.
+  - Notes: The card does nothing today: EffectSOLEMN_JUDGMENT (solemn_judgment.c [removed]) is never dispatched (trap_effect_hooks.c:444-445 TODO). 'Counter Trap' is inferred from the printed text. NEGATE already destroys the activated card, so no separate DESTROY step is needed.
 
 ### 1091 — Spell Absorption
 
 `SPELL_ABSORPTION` · Spell (subtype unknown) · **Needs an effect (none works today)**
 
 - **In-game now:** nothing (no reachable effect code).
+  - Note: Implemented as a skeleton entry (ACTIVATE).
 - **Differs from print:**
   - No logic found: source_refs is empty and SPELL_ABSORPTION (0x0443, include/constants/card_ids.h:1095) is not referenced in src_custom or src outside generated tables.
   - Nothing grants 500 LP per Spell activation, so the whole effect is absent.
@@ -4705,6 +4807,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
 
 - **Summon procedure:** Can be Special Summoned for 500 LP while Pyramid of Light is on the field (printed; no code found). Cannot be Special Summoned from the Graveyard (printed; not enforced, see not_implemented).
 - **In-game now:** nothing (no reachable effect code).
+  - Note: Implemented as a skeleton entry (ON_BATTLE_DESTROYS).
 - **Differs from print:**
   - No logic found: source_refs is empty and SPHINX_TELEIA (0x0444) is not referenced in src_custom or src outside generated tables.
   - The 500 LP Pyramid of Light Special Summon is not implemented. pyramid_of_light.c and andro_sphinx.c do not mention Teleia.
@@ -4722,6 +4825,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
 `STAUNCH_DEFENDER` · Trap (subtype unknown) · **Needs an effect (none works today)**
 
 - **In-game now:** nothing (no reachable effect code).
+  - Note: Implemented as a skeleton entry (TRAP_ON_ATTACK).
 - **Differs from print:**
   - No logic found: source_refs is empty and STAUNCH_DEFENDER (0x0445) is not referenced in src_custom or src outside generated tables.
   - The forced-attack / only-target restriction is absent.
@@ -4736,6 +4840,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
 `STRAY_LAMBS` · Spell (subtype unknown) · **Needs an effect (none works today)**
 
 - **In-game now:** nothing (no reachable effect code).
+  - Note: Implemented as a skeleton entry (ACTIVATE).
 - **Differs from print:**
   - No logic found: source_refs is empty and STRAY_LAMBS (0x0446) is not referenced in src_custom or src outside generated tables.
   - No Lamb token ID exists in src_custom, so the 2 tokens are not created and the 'cannot Summon other monsters this turn' restriction is not applied.
@@ -4752,6 +4857,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
 
 - **Summon procedure:** Special Summon this card in Defense Position as an Effect Monster (Machine/EARTH/Level 4/ATK 0/DEF 2000) (printed; no code found).
 - **In-game now:** nothing (no reachable effect code).
+  - Note: Not converted in the implementation pass: one-off mechanic: a trap-as-monster card kind, which must be settled first; current C behaviour kept (broken: no C today).
 - **Differs from print:**
   - No logic found: source_refs is empty and STRONGHOLD_THE_MOVING_FORTRESS (0x0447) is not referenced in src_custom or src outside generated tables.
   - The Special Summon as a monster and the +3000 ATK while controlling Green, Red and Yellow Gadget are not implemented.
@@ -4770,6 +4876,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
 - **In-game now (1):**
   1. [Effect menu] Discards 1 card from hand, then Special Summons 1 monster from your GY. On your own turn with an expanded GY you pick the monster from a menu; otherwise the highest-ATK monster in the GY is taken (or the single legacy GY top). — *Needs a card in hand (the_creator.c:178), an empty monster zone (:181) and a monster in your GY (:185).*
   - Note: Converted on this branch to a skeleton entry (tools/effect_scripts_manifest.json): IGNITION (once per turn): discard 1 random card, then Special Summon 1 monster from the Graveyard (newest first). Its old bespoke ignition was refused by the player Effect menu; the bespoke code was removed.
+  - Note: Implemented as a skeleton entry (IGNITION).
 - **Differs from print:**
   - Player Effect-menu route fails for this ID: the activation list in monster_effect_hooks.c:2198-2325 does not contain it, so the else at :2393-2394 runs goto FAILED (SFX_FORBIDDEN). Per code reading only a direct AI call to ActivateMonsterEffect (ai.c:5692-5703) reaches the body. The ignition is effectively unreachable for the player, confidence medium.
   - Once-per-turn is not enforced: usage is EFFECT_USAGE_NONE for this ID (generated/card_data_hooks.c:2253). MarkMonsterEffectUsed (the_creator.c:218) sets no per-turn flag.
@@ -4788,6 +4895,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
 - **In-game now (1):**
   1. [Effect menu] Removes this card from the field (not to the GY), then Special Summons 1 The Creator from your hand. — *Needs The Creator in hand (HandHasTheCreator, the_creator_incarnate.c:11-22) and a free monster zone counting this card's own zone (:35-39). Archlord Kristya lock blocks it (:35).*
   - Note: Converted on this branch to a skeleton entry (tools/effect_scripts_manifest.json): IGNITION (once per turn): destroy this card, then Special Summon 1 "The Creator" from the hand. Its old bespoke ignition was refused by the player Effect menu; the bespoke code was removed.
+  - Note: Implemented as a skeleton entry (IGNITION).
 - **Differs from print:**
   - Player Effect-menu route fails for this ID: the activation list in monster_effect_hooks.c:2198-2325 does not contain it, so the else at :2393-2394 runs goto FAILED (SFX_FORBIDDEN). Per code reading only a direct AI call to ActivateMonsterEffect (ai.c:5692-5703) reaches the body. The ignition is effectively unreachable for the player, confidence medium.
   - The Tribute is ClearZone(self) (the_creator_incarnate.c:52), which removes the card without sending it to the GY and without leave-field events (ClearZone, src/duel/code_803F02C.c:934-945).
@@ -4820,6 +4928,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
 - **Summon procedure:** Cannot be Normal Summoned or Set; can only be Special Summoned by paying 500 LP when Andro Sphinx and Sphinx Teleia on your side are destroyed at the same time (printed; no restriction found in code).
 - **In-game now (1):**
   1. [Effect menu] Pays 500 LP to add 7 ATK stages to this card (500 ATK per stage, so +3500 ATK) until the stat reset. — *Needs at least 500 LP (theinen_the_great_sphinx.c:25, :57). Once-per-turn is only a code comment (:39-40), not enforced.*
+  - Note: Implemented as a skeleton entry (ON_SUMMON).
 - **Differs from print:**
   - Trigger differs: the printed trigger is 'when Special Summoned' (ON_SUMMON). The code has only a manual Effect-menu ignition; no Special Summon hook exists for this ID.
   - Amount differs: the code adds THEINEN_ATK_STAGES=7 (theinen_the_great_sphinx.c:13, :66), and a stage is 500 ATK (GetStageModifiedStat, src/card.c:632-643). That is +3500 ATK, not the printed +3000. The comments say '~3000'.
@@ -4840,6 +4949,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
 - **In-game now (2):**
   1. [On summon] When Tribute Summoned, discards 1 random card from the opponent's hand; if it was a monster, the opponent takes its base Level x 100 damage. — *Only for the pending Tribute Summon of this card (GetPendingTributeSummonCardId) with its unk4 flag still 0 (thestalos_the_firestorm_monarch.c:62-81). The flag is set to 1 after use (:91), so it fires once per summon. Opponent needs at least 1 card in hand (:80).*
   2. [Effect menu] Not printed. From the Effect menu: discards 1 random card from the opponent's hand and burns for the monster's Level x 100, same as the Tribute trigger. — *Needs at least 1 card in the opponent's hand (thestalos_the_firestorm_monarch.c:115). Its comment calls the once-per-turn gate a 'thin stand-in' (:110-111), but nothing enforces it.*
+  - Note: Implemented as a skeleton entry (ON_SUMMON).
 - **Differs from print:**
   - Effect 2 (the ignition) is not on the printed card. The player's Effect-menu route fails for this ID (monster_effect_hooks.c:2198-2394), so only an AI direct call can run it (ai.c:5692-5703).
   - The ignition's once-per-turn is not enforced: usage is EFFECT_USAGE_NONE (generated/card_data_hooks.c:2269), and MarkMonsterEffectUsed (thestalos_the_firestorm_monarch.c:128) sets no use flag.
@@ -4859,6 +4969,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
   1. [Turn start] At the start of the opponent's turn, a face-down Tornado Wall flips face-up and locks if Umi (or A Legendary Ocean) is on the field. Without Umi it stays face-down and plays the forbidden sound. — *Needs Umi or A Legendary Ocean on the field (FieldHasUmi, tornado_wall.c:8-17). The trigger is the turn-start continuous-trap hook for face-down cards in the non-moving duelist's backrow (duel_helpers.c:3492-3499).*
   2. [Continuous (rule)] While this card is face-up and Umi is on the field, its controller takes no battle damage from attacks: the damage is reverted to the pre-battle LP. — *Needs a face-up Tornado Wall in the damaged duelist's backrow plus FieldHasUmi.*
   3. [Other] Destroys any face-up Tornado Wall in either backrow when no Umi (or A Legendary Ocean) is on the field, checked after a field change. — *Skipped during AI simulation (effect_events.c:113-116 returns early when gHideEffectText is set).*
+  - Note: Not converted in the implementation pass: one-off mechanic: player-wide prevention of battle damage from attacking monsters, with a terrain condition; current C behaviour kept (probably broken: Duel_ActivateContinuousTrapPreamble destroys the zone on activation; not runtime-verified).
 - **Differs from print:**
   - Probable bug: ActivateTORNADO_WALLZone calls Duel_ActivateContinuousTrapPreamble (tornado_wall.c:27). That helper flips the zone face-up and then calls Duel_DestroyZone on the same zone (duel_helpers.c:3471-3484), which sends it to the GY at once. If so, effects 2 and 3 never apply. The same helper is used by Humid Winds, Soul Levy, Amazoness Hall, Gladiator Naumachia and Amazoness Hot Spring. Not runtime-verified; this is the top item to check.
   - A Legendary Ocean also counts as Umi (tornado_wall.c:10-16), while the printed text says only Umi.
@@ -4892,6 +5003,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
 - **In-game now (1):**
   1. [Effect menu] Returns up to 2 Spell/Trap cards on the field to their owners' hands. Targets are picked automatically: opponent's backrow first, then yours, left to right, face-up or face-down. — *Needs at least 1 Spell/Trap on either backrow (CanActivate, tornado_bird.c:71-99). No once-per-turn in code (usage NONE for this ID).*
   - Note: Not converted: its printed effect returns Spell/Trap Cards, and the skeleton RETURN_TO_HAND step only handles monsters.
+  - Note: Implemented as a skeleton entry (ON_FLIP).
 - **Differs from print:**
   - Trigger differs: the printed trigger is FLIP (ON_FLIP). The code only has a manual Effect-menu ignition. The flip route goes through the same menu gate (monster_effect_hooks.c:2198-2394), which fails for this ID.
   - No player choice: the bounced cards are the first two Spell/Trap zones in fixed order (ActivateTORNADO_BIRDEffect, tornado_bird.c:113-124), so the opponent's backrow is hit first.
@@ -4910,6 +5022,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
 
 - **In-game now (1):**
   1. [Activate] If the activating player has 4 or more cards in hand, the first Monster Card in their hand (by hand slot) goes back into their Deck, which is then shuffled. The trap is destroyed either way. — *Activating player needs 4+ cards in hand (trap_dustshoot.c:42-46); otherwise only the trap is destroyed.*
+  - Note: Implemented as a skeleton entry (TRAP_ON_OPP_TURN_START).
 - **Differs from print:**
   - Not reachable: trapEffect is 0 (TRAP_NONE), so CheckTrapActivationConditions__Hook returns FALSE (trap_effect_hooks.c:74, 346-349). There is no EFFECT_KIND_TRAP manifest row, and 'TODO: wire TRAP_DUSTSHOOT' (trap_effect_hooks.c:450-451) is an empty placeholder.
   - No selection: the printed 'select 1 Monster Card' is replaced by the first Monster Card in hand by slot order (trap_dustshoot.c:48-54).
@@ -4925,8 +5038,9 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
 `ULTIMATE_OBEDIENT_FIEND` · Effect Monster · **Needs an effect (none works today)**
 
 - **In-game now:** nothing (no reachable effect code).
+  - Note: Implemented as a skeleton entry (RULE).
 - **Differs from print:**
-  - No logic. The attack restriction (can only attack if it is your only card on your side and you have no cards in hand) is not implemented: src_custom/activated_effects/ultimate_obedient_fiend.c:7-14 returns FALSE with the comment 'Printed remainder omitted by this ruleset'.
+  - No logic. The attack restriction (can only attack if it is your only card on your side and you have no cards in hand) is not implemented: ultimate_obedient_fiend.c [removed] returns FALSE with the comment 'Printed remainder omitted by this ruleset'.
   - The negation of the effects of Effect Monsters it destroys is not implemented. The only dispatch is src_custom/monster_effect_hooks.c:2499-2500, which calls the stub ActivateULTIMATE_OBEDIENT_FIENDEffect (ultimate_obedient_fiend.c:16-19), which only shows the effect text.
 - **Suggestion:** This card can only attack if it is the only card you control on your side of the field and you have no cards in your hand.
   - New text: “This card can only attack if it is the only card you control on your side of the field and you have no cards in your hand.”
@@ -4940,6 +5054,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
 `WATAPON` · Effect Monster · **Needs an effect (none works today)**
 
 - **In-game now:** nothing (no reachable effect code).
+  - Note: Not converted in the implementation pass: one-off mechanic: a hand-zone trigger when the card is added to the hand by a search; current C behaviour kept (broken: no C today).
 - **Differs from print:**
   - No logic found. No src_custom source file references WATAPON or 'watapon' (grep -rni). The printed 'added from Deck to hand by a card effect: you can Special Summon this card' is not implemented.
 - **Suggestion:** If this card is added from your Deck to your hand by a card effect: you can Special Summon this card.
@@ -4967,6 +5082,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
 `WILD_NATURES_RELEASE` · Spell (subtype unknown) · **Needs an effect (none works today)**
 
 - **In-game now:** nothing (no reachable effect code).
+  - Note: Implemented as a skeleton entry (ACTIVATE).
 - **Differs from print:**
   - No logic found. No src_custom source file references WILD_NATURES_RELEASE or 'wild nature' (grep -rni). The targeted ATK-equals-DEF boost and End Phase destruction are not implemented.
 - **Suggestion:** Target 1 face-up Beast or Beast-Warrior you control: it gains ATK equal to its DEF; destroy it during the End Phase.
@@ -4982,6 +5098,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
 - **In-game now:** nothing (no reachable effect code).
   - Note: Converted on this branch to a skeleton entry (tools/effect_scripts_manifest.json): ON_SUMMON: add 1 "Green Gadget" from the Deck to the hand. It had no effect code before; the bespoke code was removed.
   - Note: Its ON_SUMMON now also fires on attack-position Normal Summons (face-up-for-effects fix, 398a0a1).
+  - Note: Implemented as a skeleton entry (ON_SUMMON).
 - **Differs from print:**
   - No logic found. The Normal/Special Summon trigger that adds 1 Green Gadget from Deck to hand is not implemented; no source file references YELLOW_GADGET or 'green gadget'.
 - **Suggestion:** When this card is Normal or Special Summoned: add 1 Green Gadget from your Deck to your hand.
@@ -5013,6 +5130,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
 - **In-game now (2):**
   1. [Activate] Every Harpie Lady Sisters on the field (both sides) has ATK 2700 until the next turn boundary (start of the next turn). The boost is recorded per board cell at resolution, not per card, so a Sister that later enters one of those cells also reads 2700. — *Normal Spell resolved through Duel_TryResolveSpellThroughTraps (can be negated by a trap chain). The spell destroys itself on resolution.*
   2. [Continuous (rule)] Until the next turn boundary, when the non-turn duelist's trap resolves its effect is skipped (forbidden sound, no effect). The activation itself is not blocked. — *Flag set when the spell resolves; cleared at the turn boundary.*
+  - Note: Implemented as a skeleton entry (ACTIVATE).
 - **Differs from print:**
   - Printed 'your opponent cannot activate any Trap Cards' is not enforced. Duel_IsCardActivationBlocked (src_custom/duel_helpers.c:3385-3425) has no check for this flag, so the opponent can still activate a trap; only its effect is skipped on resolution (trap_effects_hooks.c:173).
   - The ATK rule is per board cell, not per card (triangle_ecstasy_spark.c:30-51, 53-65). Sisters that arrive in a marked cell during the turn also get 2700, which the printed 'currently on the field' wording does not.
@@ -5042,8 +5160,9 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
 
 - **In-game now:** nothing (no reachable effect code).
   - Note: Confirmed: the effect body is never dispatched (TODO at trap_effect_hooks.c:554).
+  - Note: Implemented as a skeleton entry (TRAP_ON_OPP_TURN_START).
 - **Differs from print:**
-  - Not reachable in game. EffectBATTLE_MANIA (src_custom/trap_effects/battle_mania.c:9-29) is never called: ActivateTrapEffectVanillaBody's switch (src_custom/trap_effects_hooks.c:83-146) has no case for it, Effect_TryActivate finds no registry row and returns EFFECT_DISPATCH_LEGACY (effect.c:357-359), and src_custom/trap_effect_hooks.c:553-554 is only a 'TODO: wire BATTLE_MANIA in trap dispatcher' comment.
+  - Not reachable in game. EffectBATTLE_MANIA (battle_mania.c [removed]) is never called: ActivateTrapEffectVanillaBody's switch (src_custom/trap_effects_hooks.c:83-146) has no case for it, Effect_TryActivate finds no registry row and returns EFFECT_DISPATCH_LEGACY (effect.c:357-359), and src_custom/trap_effect_hooks.c:553-554 is only a 'TODO: wire BATTLE_MANIA in trap dispatcher' comment.
   - Intended code, if it were wired: flips every monster of the turn player's row face-up (including face-down ones, which goes beyond the printed 'face-up monsters'), sets them to Attack Position, sets the cannot-change-position bit (unk4 \|= 1), and destroys the trap. It does not check for the opponent's Standby Phase. No separate must-attack enforcement was found.
 - **Suggestion:** Activate only in the opponent's Standby Phase: their face-up monsters go to Attack Position and must attack this turn.
   - New text: “Activate only during your opponent's Standby Phase: Their face-up monsters change to Attack Position and must attack this turn.”
@@ -5056,6 +5175,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
 `EXCHANGE_OF_THE_SPIRIT` · Normal Trap · **Needs an effect (none works today)**
 
 - **In-game now:** nothing (no reachable effect code).
+  - Note: Not converted in the implementation pass: one-off mechanic: a Deck and Graveyard swap; current C behaviour kept (broken: not reachable, nothing dispatches it).
 - **Differs from print:**
   - Not reachable in game. EffectEXCHANGE_OF_THE_SPIRIT (src_custom/trap_effects/exchange_of_the_spirit.c:69-89) is not dispatched: trap_effect_hooks.c:559-560 is only a TODO, there is no case in trap_effects_hooks.c:83-146, and there is no CCTO row.
   - Intended code, if wired: needs both GYs at 15+ cards (GraveyardExpand count; falls back to 0/1 when expanded GY is off), charges 1000 LP to the trap owner, swaps each Deck and GY, and uses a static flag (sExchangeOfTheSpiritUsed) for the one-per-duel limit. SwapDeckAndGraveyard (exchange_of_the_spirit.c:23-67) returns without swapping when GraveyardExpand is disabled, while the LP and the one-per-duel flag are still spent.
@@ -5083,8 +5203,9 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
 `MAGICIANS_CIRCLE` · Normal Trap · **Needs an effect (none works today)**
 
 - **In-game now:** nothing (no reachable effect code).
+  - Note: Implemented as a skeleton entry (TRAP_ON_ATTACK).
 - **Differs from print:**
-  - Not reachable in game. EffectMAGICIANS_CIRCLE (src_custom/trap_effects/magicians_circle.c:47-71) is not dispatched: trap_effect_hooks.c:571-572 is only a TODO comment, and it is not in the trap switch or a CCTO row.
+  - Not reachable in game. EffectMAGICIANS_CIRCLE (magicians_circle.c [removed]) is not dispatched: trap_effect_hooks.c:571-572 is only a TODO comment, and it is not in the trap switch or a CCTO row.
   - Intended code, if wired: each duelist Special Summons 1 Spellcaster with 2000 or less ATK from their Deck in Attack Position (skipped while Archlord Kristya's lock is active), then destroys the trap. The file does not check that the trigger is an attack declaration by a Spellcaster, so the trigger condition would have to come from the not-yet-written dispatch.
 - **Suggestion:** When a Spellcaster monster declares an attack: each player Special Summons 1 Spellcaster with 2000 or less ATK from their Deck.
   - New text: “When a Spellcaster monster declares an attack: Each player Special Summons 1 Spellcaster with 2000 or less ATK from their Deck.”
@@ -5116,6 +5237,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
   2. [Other] Each time a Spell effect finishes resolving (either duelist), place 1 Spell Counter on each face-up Silent Magician LV4 on the field, up to 126 in code (printed max 5). — *Fires from Duel_EndSpellEffectResolve when the outermost spell resolution ends (depth 0). Not limited to the opponent's card draws.*
   3. [Turn start] In your Standby Phase, if this face-up card has exactly 5 Spell Counters and Silent Magician LV8 is in your hand or Deck with an empty monster zone, the card is sent to the GY and LV8 is Special Summoned from hand, else from Deck. This happens automatically with no choice. — *Only the turn player's own LV4 (ACTIVE_DUELIST_MONSTER_ROW). Exact equality with 5 is checked.*
   4. [Effect menu] From the Effect menu, at any Spell Counter count: send this card to the GY and Special Summon LV8 from hand (else Deck), provided LV8 is in hand or Deck and a monster zone is empty. — *Cost: send self to GY (ClearZone). No counter requirement is checked. Once-per-turn is not enforced (see notes).*
+  - Note: Implemented as a skeleton entry (ON_ANY_SPELL, ON_STANDBY).
 - **Differs from print:**
   - Counters come from ANY Spell resolution (both duelists), not from the opponent's card draws as printed (duel_helpers.c:3318-3325).
   - The counter cap is 126 in code (silent_magician_lv4.c:70), not 5. Because the Standby check is exact equality with 5 (silent_magician_lv4.c:107), a 6th counter before the Standby Phase cancels the evolve.
@@ -5253,6 +5375,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
 
 - **In-game now (1):**
   1. [Effect menu] Banishes up to 3 monsters from the activating duelist's Graveyard (scanning from the top, default expanded-graveyard mode) and this card gains +300 ATK per monster banished, stored as a count that is added to its base 1600 ATK and cleared at End Phase. — *Needs at least 1 monster in your Graveyard; no LP or other cost.*
+  - Note: Implemented as a skeleton entry (IGNITION).
 - **Differs from print:**
   - Once per turn is not enforced: the effect-usage table has EFFECT_USAGE_NONE for this card (src_custom/generated/card_data_hooks.c:1168 table, card_data_manifest has no effect_usage and monsterEffect=0), so CanUseMonsterEffect always returns TRUE (src_custom/monster_effect_usage.c:16-31) and MarkMonsterEffectUsed does nothing (monster_effect_usage.c:33-51). Repeat activations are possible while GY monsters remain.
   - ATK-boost clear timing: the clear runs from the end-phase block of TryActivatingTurnEffects__Replacement (src_custom/turn_effect_hooks.c:645), not explicitly at the end of the opponent's turn. The exact turn on which the boost ends was not fully traced.
@@ -5270,6 +5393,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
 
 - **In-game now (1):**
   1. [Activate] [NOT REACHABLE IN GAME] Code body would return the targeted Amazoness monster to its owner's hand, Special Summon 1 other monster from the hand (trap controller's side), then destroy this trap. Nothing calls the body, so in game this trap does nothing. — *Intended trigger (a card activation that targets an Amazoness) is not implemented; no check exists.*
+  - Note: Implemented as a skeleton entry (TRAP_ON_OPP_TURN_START).
 - **Differs from print:**
   - Not wired to any dispatcher: src_custom/trap_effect_hooks.c:600 'TODO: wire DRAMATIC_RESCUE in trap dispatcher'; trapEffect=0 (card_data_hooks.c), so the switch in CheckTrapActivationConditions__Hook (trap_effect_hooks.c:74-77) hits TRAP_NONE and returns FALSE; no case in src_custom/generated/spell_effect_dispatch_cases.inc; only the definition references EffectDRAMATIC_RESCUE (also present in ygodm8.map, not called).
   - The 'activated card targets an Amazoness' trigger condition is not implemented anywhere.
@@ -5288,6 +5412,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
 
 - **In-game now (1):**
   1. [Turn start] When the opponent's turn starts while this trap is set face-down, it is flipped up and then sent to the Graveyard by the continuous-trap preamble; it banishes the first Level 1-4 Fish, Sea Serpent or Aqua monster its controller controls (left-to-right scan, face-up or face-down), with no player choice. — *Trap must still be face-down in the backrow at turn start; target must be the trap controller's own monster; no LP or other cost.*
+  - Note: Implemented as a skeleton entry (TRAP_ON_OPP_TURN_START).
 - **Differs from print:**
   - Name change to Umi is not implemented; no code path reads this (only field-art code mentions Umi).
   - The End Phase Special Summon of banished monsters is not implemented: the banish is not tracked and nothing is summoned back.
@@ -5308,6 +5433,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
 - **In-game now (1):**
   1. [Effect menu] Destroys (sends to the GY) 1 other Gravekeeper monster you control, chosen with the cursor (AI takes the first valid one), then inflicts 700 damage to the opponent. — *Needs another Gravekeeper monster in your own monster row (name contains 'Gravekeeper'; face-down is allowed); the 'Tribute' is a destroy performed during resolution, not a cost paid before activation.*
   - Note: Converted on this branch to a skeleton entry (tools/effect_scripts_manifest.json): IGNITION (once per turn): destroy 1 other "Gravekeeper's" monster you control (player picks), then 700 damage to the opponent. Its old bespoke ignition was refused by the player Effect menu; the bespoke code was removed.
+  - Note: Implemented as a skeleton entry (IGNITION).
 - **Differs from print:**
   - The 700 damage is applied even when the destroy is blocked: ResolveTarget (gravekeepers_cannonholder.c:59-62) returns only on DUEL_ACTION_DUEL_OVER, so a protected target (DUEL_ACTION_BLOCKED) still leads to the damage.
   - It is not a real Tribute: the chosen monster is destroyed in the resolve step rather than paid as a cost, and no Tribute-related checks run.
@@ -5326,6 +5452,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
   1. [Effect menu] Written behaviour (currently unreachable in-game, see not_implemented): from the field, Special Summon 1 Gravekeeper monster from your GY face-up in Attack Position. With the expanded GY on you pick from a menu (AI: highest ATK); with it off only the top GY card is considered. — *Free monster zone; Archlord Kristya not locking Special Summons; a Gravekeeper monster in GY that is not Special-Summon blocked; in the non-expanded path Necrovalley on the field blocks the summon (duel_helpers.c:3063-3064).*
   - Note: Converted on this branch to a skeleton entry (tools/effect_scripts_manifest.json): ON_SUMMON: Special Summon 1 monster whose name contains "Gravekeeper" from your Graveyard (most recent first); its old bespoke code was removed.
   - Note: Its ON_SUMMON now also fires on attack-position Normal Summons (face-up-for-effects fix, 398a0a1).
+  - Note: Implemented as a skeleton entry (ON_SUMMON).
 - **Differs from print:**
   - The printed Tribute Summon trigger does not exist. The only route to the code is the Effect option, and that route fails for this card: monster_effect_hooks.c:2216 admits face-up monsters only from a fixed list, which does not include GRAVEKEEPERS_CHIEF (grep-verified), and any other face-up monster takes 'else goto FAILED' (monster_effect_hooks.c:2395-2396). As far as static reading shows, the Chief has no working effect in-game.
   - 'Only 1 face-up Gravekeeper's Chief' is not enforced anywhere.
@@ -5360,6 +5487,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
 - **In-game now (1):**
   1. [Effect menu] Returns 1 monster the opponent controls (any face-up or face-down monster, chosen with the cursor; AI takes the first one) to its owner's hand. — *Needs at least one opponent monster; no cost.*
   - Note: Converted on this branch to a skeleton entry (tools/effect_scripts_manifest.json): IGNITION (once per turn): return 1 opponent monster to the hand (player picks). Its old bespoke ignition was refused by the player Effect menu; the bespoke code was removed.
+  - Note: Implemented as a skeleton entry (IGNITION).
 - **Differs from print:**
   - The printed FLIP trigger is not implemented: no flip hook exists for this card. The code is an Effect-menu ignition, so the effect is not automatic on flip.
   - Player Effect-menu gate (src_custom/monster_effect_hooks.c:2198-2394) fails for this card (monsterEffect=0, no registry row, not on the allow-list), so a human player's Effect menu appears unable to use it, and a face-down Guard cannot be flipped that way either. Only the AI helper (src/duel/ai.c:5692) reaches it. Verify in game.
@@ -5377,6 +5505,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
 - **In-game now (1):**
   1. [Continuous (rule)] Piercing: when this card attacks and the defending monster is destroyed (sent to the GY), the excess of this card's ATK over the defender's DEF is also inflicted to the defending player as battle damage. — *Only when the attacked monster goes to the GY (flag check in ApplySimplePiercersBattleEffect) and ATK > DEF; no cost.*
   - Note: Converted on this branch to a skeleton RULE entry (tools/effect_scripts_manifest.json): PIERCING; the per-card list entry / bespoke file was removed.
+  - Note: Implemented as a skeleton entry (RULE).
 - **Differs from print:**
   - The per-card activated-effect file is a stub (gravekeepers_spear_soldier.c:6-18 returns FALSE; the Activate body shows text only). The only real behaviour is the shared piercer list.
   - Piercing applies only through the GY flag (simple_piercers.c:126), so an attack on a Defense monster that is not destroyed does not pierce. This is usually equivalent, but it differs from the printed wording where the defender is protected.
@@ -5393,6 +5522,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
 - **In-game now (1):**
   1. [Effect menu] Special Summons 1 Gravekeeper monster with 1500 or less base ATK from your Deck (first match in deck order from the top of the remaining cards), face-up in Defense Position. — *Needs a free monster zone in your row, Archlord Kristya not locking summons, and a matching deck card that is not blocked from Special Summon; no cost.*
   - Note: Converted on this branch to a skeleton entry (tools/effect_scripts_manifest.json): IGNITION (once per turn): Special Summon 1 "Gravekeeper's" monster with 1500 or less ATK from the Deck. Its old bespoke ignition was refused by the player Effect menu; the bespoke code was removed.
+  - Note: Implemented as a skeleton entry (IGNITION).
 - **Differs from print:**
   - The printed FLIP trigger is not implemented: this is an Effect-menu ignition with no flip hook.
   - Search is automatic: the first matching card in the deck is taken (no player choice), and the ATK check uses the base card ATK (gravekeepers_spy.c:28).
@@ -5409,6 +5539,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
 `GRAVEKEEPERS_VASSAL` · Effect Monster · **Needs an effect (none works today)**
 
 - **In-game now:** nothing (no reachable effect code).
+  - Note: Not converted in the implementation pass: one-off mechanic: battle damage treated as effect damage, and no damage class reads it; current C behaviour kept (broken: the C is a stub that returns FALSE).
 - **Differs from print:**
   - No logic: CanActivateGRAVEKEEPERS_VASSAL returns FALSE (gravekeepers_vassal.c:7-14) and the Activate body only shows text (gravekeepers_vassal.c:16-19). The code comment says 'The damage-class conversion is not represented by the current damage model.'
   - No other file or hook references GRAVEKEEPERS_VASSAL (grep across src_custom, include, src). The printed battle-damage-as-effect-damage clause is not implemented.
@@ -5439,6 +5570,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
 
 - **In-game now (1):**
   1. [Other] From your hand, selecting this card on the hand menu sends it to the Graveyard and shows its text. It does not negate or destroy any opponent activation. — *Only via the hand-card selection path (code_8043EF4_hooks.c:722-724, handler at code_8043EF4_hooks.c:511); the card must be in an active-duelist hand slot.*
+  - Note: Not converted in the implementation pass: missing building block TRIG_FROM_HAND (ON_OPP_ACTIVATE needs the owner face-up on the field); current C behaviour kept (status not recorded in the notes; C in src_custom/activated_effects/gravekeepers_watcher.c).
 - **Differs from print:**
   - No negation of the opponent's Spell/Trap or monster-effect activation: no ON_CARD_ACTIVATE hook exists (gravekeepers_watcher.c:47 comment: 'negate activation + destroy activated card not wired').
   - No response window on the opponent's turn: the only path is the active duelist's own hand selection.
@@ -5472,6 +5604,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
 
 - **In-game now (1):**
   1. [Activate] [NOT REACHABLE IN GAME] Code body would Special Summon the first Gravekeeper monster found in the trap controller's Graveyard (face-up), or just destroy the trap if no monster zone is free, then destroy this trap. — *Body requires a free monster zone and no Archlord Kristya lock; the trap is not wired so no activation check runs.*
+  - Note: Implemented as a skeleton entry (TRAP_ON_OPP_TURN_START).
 - **Differs from print:**
   - Not wired: src_custom/trap_effect_hooks.c:616 'TODO: wire RITE_OF_SPIRIT in trap dispatcher'; trapEffect=0 so CheckTrapActivationConditions__Hook returns FALSE for it (trap_effect_hooks.c:74-77); no case in spell_effect_dispatch_cases.inc; EffectRITE_OF_SPIRIT has no caller. In game the card does nothing.
   - Necrovalley immunity is not implemented: the body has no check for it.
@@ -5519,6 +5652,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
 - **In-game now (2):**
   1. [Effect menu] Sends this card from the field to the Graveyard and Special Summons 1 Silent Swordsman LV5 from your hand (or else from your Deck). — *Needs a free monster zone in your row, Archlord Kristya not locking summons, and LV5 in hand or Deck; no LP cost. No Standby Phase check and no 'not the turn it was summoned' check.*
   2. [Continuous (rule)] While on the monster row, this card cannot be targeted by the opponent's harmful targeted effects (a target immunity shared with Blue-Eyes Chaos MAX Dragon); this is immunity, not a Spell-only negation.
+  - Note: Implemented as a skeleton entry (ON_STANDBY).
 - **Differs from print:**
   - The printed 'negate your opponent's Spell effects that target this card' is not implemented as a negation; the target immunity (effect 2) is broader (all harmful targeted effects, not only Spells) and does not negate anything.
   - No Standby Phase timing: the ignition can be used any time it appears in the Effect menu (silent_swordsman_lv3.c:70-73 comment says the standby/summon-turn gate needs hooks).
@@ -5538,6 +5672,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
 - **In-game now (2):**
   1. [Continuous (rule)] While in a monster zone, this card is unaffected by Spell effects (all Spell effects, not only the opponent's).
   2. [Effect menu] Sends this card from the field to the Graveyard and Special Summons 1 Silent Swordsman LV7 from your hand (or else your Deck). — *Needs a free monster zone in your row, Archlord Kristya not locking summons, and LV7 in hand or Deck; no LP cost. No direct-attack or Standby condition is checked.*
+  - Note: Implemented as a skeleton entry (ON_STANDBY).
 - **Differs from print:**
   - The printed Standby Phase trigger after a direct attack is not implemented. The ignition in code has no battle-damage or Standby check (silent_swordsman_lv5.c:59-75), so it can be used at any time.
   - The Spell immunity covers all Spell effects, not only the opponent's (torpedo_fish.c:23 list).
@@ -5556,6 +5691,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
 - **Summon procedure:** Cannot be Normal Summoned/Set; must be Special Summoned by Silent Swordsman LV5 (the LV5 ignition performs the Special Summon). No general summon-restriction hook was found that enforces the Normal Summon/Set ban or the 'cannot be Special Summoned by other ways' clause.
 - **In-game now (1):**
   1. [Continuous (rule)] While in a monster zone, this card is unaffected by Spell effects. This is not printed on LV7; it comes from the shared Torpedo Fish list.
+  - Note: Implemented as a skeleton entry (ON_OPP_ACTIVATE).
 - **Differs from print:**
   - 'Negate all Spell effects on the field' is not implemented: silent_swordsman_lv7.c:6-13 returns FALSE from CanActivate and the Activate body only shows text.
   - The Normal Summon/Set ban and the 'cannot be Special Summoned by other ways' clause are not enforced by any restriction hook found; the only summon path is the LV5 ignition.
@@ -5589,6 +5725,7 @@ Found while reading the 300 cards added back by the pre-GX keep list. Same label
 - **In-game now (2):**
   1. [On summon] When placed on the field by a summon, banishes up to 5 Spell cards from the opponent's Graveyard (scanning from the top, no player choice) and gives this card +1 temporary ATK stage per card banished. — *Needs at least 1 Spell in the opponent's Graveyard; no cost.*
   2. [Effect menu] Same banish-and-stage effect from the Effect menu: banishes up to 5 Spell cards from the opponent's Graveyard and gives this card +1 temporary ATK stage per card banished. — *Needs at least 1 Spell in the opponent's Graveyard; the usage gate is always TRUE (no once-per-turn enforced).*
+  - Note: Implemented as a skeleton entry (ON_SUMMON).
 - **Differs from print:**
   - The printed +300 ATK per banished card is not implemented: the code adds +1 temporary ATK stage per card (white_horned_dragon.c:101-102 and 128-129). The ATK value of one stage was not verified; the code comment says '~500 ATK each, not exact +300'.
   - No targeting: the code banishes automatically from the top of the opponent's Graveyard instead of letting the player choose up to 5 targets.

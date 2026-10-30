@@ -37,6 +37,28 @@ enum DuelActionResult EffectSkeleton_RecordDelayedDestroy(u8 fixedDuelist, u8 fi
   return recorded > 0 ? DUEL_ACTION_OK : DUEL_ACTION_NO_TARGET;
 }
 
+/* Records one fixed monster cell (SK_ATK_SCALE destroy_at_end_phase): the card it holds now. The zone is found in the fixed rows, so
+ * the record is the exact cell the step changed. */
+u8 EffectSkeleton_RecordDelayedDestroyZone(const struct DuelCard *zone)
+{
+  u8 slot;
+  u8 row;
+  u8 col;
+
+  if (zone == NULL || zone->id == CARD_NONE)
+    return FALSE;
+  for (slot = 0; slot < DELAYED_DESTROY_ROWS; slot++) {
+    row = slot == 0 ? PLAYER_MONSTER_ROW : OPPONENT_MONSTER_ROW;
+    for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
+      if (gFixedZones[row][col] != zone)
+        continue;
+      gEffectDelayedDestroyIds[slot][col] = zone->id;
+      return TRUE;
+    }
+  }
+  return FALSE;
+}
+
 void EffectSkeleton_ResetDelayedDestroys(void)
 {
   u8 slot;

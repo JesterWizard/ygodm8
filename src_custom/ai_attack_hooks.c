@@ -1,4 +1,5 @@
 #include "global.h"
+#include "effect_events.h"
 #include "ancient_gear_attack_lock.h"
 #include "common-chax.h"
 #include "aroma_jar.h"
@@ -8,8 +9,7 @@
 #include "debug_ruleset.h"
 #include "duel.h"
 #include "effect.h"
-#include "fairy_box.h"
-#include "mirror_wall.h"
+#include "effect_trap_window.h"
 #include "cyber_barrier_dragon.h"
 #include "morphtronic_boomboxen.h"
 #include "elemental_hero_core.h"
@@ -21,12 +21,9 @@
 #include "embodiment_of_apophis.h"
 #include "hayabusa_knight.h"
 #include "mermaid_knight.h"
-#include "twin_swords_of_flashing_light_tryce.h"
-#include "tyrant_dragon.h"
 #include "cyber_twin_dragon.h"
 #include "the_tripper_mercury.h"
 #include "chimeratech_overdragon.h"
-#include "black_luster_soldier_envoy_of_the_beginning.h"
 #include "elemental_hero_wildedge.h"
 #include "amazoness_call.h"
 #include "d_burst.h"
@@ -67,7 +64,6 @@
 #include "spell_effects.h"
 #include "d_d_warrior.h"
 #include "lesser_fiend.h"
-#include "dark_magician_of_chaos.h"
 #include "sasuke_samurai_2.h"
 
 struct AI_Command {
@@ -145,6 +141,8 @@ static u8 AiPayAttackTollIfNeeded(void)
 
 static u8 AiTryActivateTrapOnAttack(struct DuelCard *attacker, struct DuelCard *defender)
 {
+  u8 attackerWasSet;
+
   if (attacker->id == CARD_NONE)
     return FALSE;
 
@@ -163,14 +161,15 @@ static u8 AiTryActivateTrapOnAttack(struct DuelCard *attacker, struct DuelCard *
       || AncientGear_AttackerBlocksOppSpellTrap(attacker))
     return FALSE;
 
-  if (IsTrapTriggered() != TRUE)
+  if (TrapWindow_IsTriggered(TRAP_WINDOW_ATTACK) != TRUE)
     return FALSE;
 
   /* ponytail: trap stops the attack; locking here leaves the monster stuck after CoTH */
+  attackerWasSet = attacker->isDefending && !attacker->isFaceUp;
   attacker->isDefending = FALSE;
   attacker->isFaceUp = TRUE;
   if (defender != NULL)
-    defender->isFaceUp = TRUE;
+    EffectEvent_FlipFaceUp(defender);
     TryAromaJarOnFaceUp(defender);
     TryActivateFlipDeckSearchOnFaceUp(defender);
 
@@ -178,6 +177,8 @@ static u8 AiTryActivateTrapOnAttack(struct DuelCard *attacker, struct DuelCard *
     CallOfTheHauntedRequestAiResimulate();
 
   ActivateTrapEffect(0);
+  /* ON_FLIP for a Set attacker that the trap stopped: after the trap has resolved, so the attack is already over. */
+  EffectEvent_EmitFlipped(attacker, attackerWasSet);
   /* ponytail: non-CoTH traps (Magic Cylinder, Negate Attack) must keep the lock */
   if (gTrapEffectData.trapCardId == TRAP_CALL_OF_THE_HAUNTED)
     CallOfTheHauntedUnlockAiAttackerAfterTrap();
@@ -186,10 +187,8 @@ static u8 AiTryActivateTrapOnAttack(struct DuelCard *attacker, struct DuelCard *
 
 static void AiTrySetAttackPosition(struct DuelCard *zone)
 {
-  if (LevelLimitAreaB_CannotUseAttackPosition(zone->id)) {
-    LevelLimitAreaB_EnforceOnZone(zone);
+  if (LevelLimitAreaB_CannotUseAttackPosition(zone->id))
     return;
-  }
 
   zone->isDefending = FALSE;
   zone->isFaceUp = TRUE;
@@ -198,6 +197,7 @@ static void AiTrySetAttackPosition(struct DuelCard *zone)
 
 static void AiAttackDirect(struct DuelCard *attacker) {
   u8 fixedRow = WhoseTurn() == DUEL_PLAYER ? PLAYER_MONSTER_ROW : OPPONENT_MONSTER_ROW;
+  u8 attackerWasSet;
 
   if (!DebugRuleset_AllowDirectAttacks())
     return;
@@ -239,8 +239,10 @@ static void AiAttackDirect(struct DuelCard *attacker) {
   if (AiTryActivateTrapOnAttack(attacker, NULL))
     return;
 
+  attackerWasSet = attacker->isDefending && !attacker->isFaceUp;
   AiPrepareAttacker(attacker);
   AiSetAttackOriginFromZone(attacker);
+  EffectEvent_EmitFlipped(attacker, attackerWasSet);
   TryActivateEmbodimentOfApophisOnAttack();
   MarkMonsterDeclaredAttackThisTurn(attacker);
   GladiatorBeast_MarkBattlePhaseActive();
@@ -256,8 +258,8 @@ static void AiAttackDirect(struct DuelCard *attacker) {
   TryShowElementalHeroMarinerDirectAttackText(attacker->id);
   TryShowElementalHeroKnospeDirectAttackText(attacker->id);
   PerformDirectAttackOrRedirectToEmbodimentOfApophis(AiFixedColForZone(attacker, fixedRow));
-  TryApplyFairyBoxToPendingAction();
-  TryApplyMirrorWallToPendingAction();
+  TrapWindow_RunAttackPassThrough();
+  EffectEvent_EmitAttackDeclared(NULL);
   TryApplyElementalHeroCoreAtkDouble();
   TryApplyCatsEarTribeToPendingAction();
   TryApplySpiritRyuToPendingAction();
@@ -265,16 +267,14 @@ static void AiAttackDirect(struct DuelCard *attacker) {
   DebugRuleset_MarkAttackUsed();
   TheDarkDoor_MarkAttackUsed();
   CheckGraveyardAndLoserFlags();
+  EffectEvent_AttackResolved(NULL);
   ResolveDDWarriorBattleEffect();
   ResolveLesserFiendBattleEffect();
   TryUnlockHayabusaKnightForSecondAttack(attacker);
   TryUnlockMermaidKnightForSecondAttack(attacker);
-  TryUnlockTryceEquipForSecondAttack(attacker);
-  TryUnlockTyrantDragonForSecondAttack(attacker);
   TryUnlockCyberTwinDragonForSecondAttack(attacker);
   TryUnlockTheTripperMercuryForSecondAttack(attacker);
   TryUnlockChimeratechOverdragonForNextAttack(attacker);
-  TryUnlockBlackLusterSoldierEnvoyForSecondAttack(attacker);
   TryUnlockElementalHeroWildedgeForNextAttack(attacker, NULL);
   TryUnlockAmazonessCallForNextAttack(attacker, NULL);
   TryUnlockDForcePlasmaForSecondAttack(attacker);
@@ -298,6 +298,7 @@ static void AiAttackDirect(struct DuelCard *attacker) {
 static void AiAttackMonster(struct DuelCard *attacker, struct DuelCard *defender) {
   u8 playerCol;
   u8 opponentCol;
+  u8 attackerWasSet;
 
   if (!DebugRuleset_CanAttackThisTurn() || !TheDarkDoor_CanAttackThisTurn()
       || HarpieLadyPhoenixFormation_CannotConductBattlePhase()
@@ -316,9 +317,11 @@ static void AiAttackMonster(struct DuelCard *attacker, struct DuelCard *defender
   if (AiTryActivateTrapOnAttack(attacker, defender))
     return;
 
+  attackerWasSet = attacker->isDefending && !attacker->isFaceUp;
   AiPrepareAttacker(attacker);
   RefreshPendingSasukeBattleTarget();
   AiSetAttackOriginFromZone(attacker);
+  EffectEvent_EmitFlipped(attacker, attackerWasSet);
   TryActivateEmbodimentOfApophisOnAttack();
   MarkMonsterDeclaredAttackThisTurn(attacker);
   GladiatorBeast_MarkBattlePhaseActive();
@@ -338,29 +341,27 @@ static void AiAttackMonster(struct DuelCard *attacker, struct DuelCard *defender
   }
 
   SetAttackAction(playerCol, opponentCol);
-  TryApplyFairyBoxToPendingAction();
-  TryApplyMirrorWallToPendingAction();
+  TrapWindow_RunAttackPassThrough();
+  EffectEvent_EmitAttackDeclared(defender);
   TryApplyElementalHeroCoreAtkDouble();
   TryApplyCatsEarTribeToPendingAction();
   TryApplySpiritRyuToPendingAction();
   RunMonsterBattleAction();
   if (defender->id != CARD_NONE)
-    defender->isFaceUp = TRUE;
+    EffectEvent_FlipFaceUp(defender);
     TryAromaJarOnFaceUp(defender);
     TryActivateFlipDeckSearchOnFaceUp(defender);
   DebugRuleset_MarkAttackUsed();
   TheDarkDoor_MarkAttackUsed();
   CheckGraveyardAndLoserFlags();
+  EffectEvent_AttackResolved(defender);
   ResolveDDWarriorBattleEffect();
   ResolveLesserFiendBattleEffect();
   TryUnlockHayabusaKnightForSecondAttack(attacker);
   TryUnlockMermaidKnightForSecondAttack(attacker);
-  TryUnlockTryceEquipForSecondAttack(attacker);
-  TryUnlockTyrantDragonForSecondAttack(attacker);
   TryUnlockCyberTwinDragonForSecondAttack(attacker);
   TryUnlockTheTripperMercuryForSecondAttack(attacker);
   TryUnlockChimeratechOverdragonForNextAttack(attacker);
-  TryUnlockBlackLusterSoldierEnvoyForSecondAttack(attacker);
   TryUnlockElementalHeroWildedgeForNextAttack(attacker, defender);
   TryUnlockAmazonessCallForNextAttack(attacker, defender);
   TryUnlockDForcePlasmaForSecondAttack(attacker);

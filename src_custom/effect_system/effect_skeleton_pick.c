@@ -3,6 +3,10 @@
 #include "duel.h"
 #include "duel_helpers.h"
 #include "effect_skeleton.h"
+#include "expanded_card_hand.h"
+
+void DisplayCardInfoBar(void);
+void sub_8041E70(u8, u8);
 
 /* PickZone glue for skeleton ops with "pick": true. The PickZone API speaks fixed coordinates
  * (gFixedZones rows 0-3), so this is the only skeleton file that uses them. Callers in
@@ -114,6 +118,85 @@ struct DuelCard *EffectSkeleton_PlayerPickZone(struct DuelCard **candidates, u8 
   Duel_RunPickZoneInputLoop();
   /* Callers that block on the loop must not leave their callbacks registered: an end-of-turn
    * pass would otherwise re-enter targeting with a stale validator. */
+  Duel_ClearPickZone();
+
+  chosen = gEffectSkelPickCancelled ? NULL : gEffectSkelPickChosen;
+
+  gEffectSkelPickCount = 0;
+  gEffectSkelPickChosen = savedChosen;
+  gEffectSkelPickCancelled = savedCancelled;
+  return chosen;
+}
+
+/* ---- hand row (SK_DISCARD "pick") ----------------------------------------------------------
+ * The human's hand is fixed row PLAYER_HAND (4), columns 0..ExpandedHand_MaxSlots()-1 (the extra slots are
+ * outside gFixedZones, so the hand is read through ExpandedHand_GetPlayerHandZone). The same EWRAM pick state
+ * is used. Duel_EnterPickZoneTargeting only scans the four field rows, so the cursor is put on the hand row here.
+ */
+
+static u8 IsPickHandTarget(u8 fixedRow, u8 fixedCol)
+{
+  if (fixedRow != PLAYER_HAND)
+    return FALSE;
+
+  return IsCandidate(ExpandedHand_GetPlayerHandZone(fixedCol));
+}
+
+static void ResolvePickHandTarget(u8 fixedRow, u8 fixedCol)
+{
+  if (!IsPickHandTarget(fixedRow, fixedCol))
+    return;
+
+  gEffectSkelPickChosen = ExpandedHand_GetPlayerHandZone(fixedCol);
+}
+
+static u8 AiPickNoHandTarget(u8 *outRow, u8 *outCol)
+{
+  (void)outRow;
+  (void)outCol;
+  return FALSE; /* the AI never opens this pick; it takes the automatic discard */
+}
+
+struct DuelCard *EffectSkeleton_PlayerPickHandCard(struct DuelCard **candidates, u8 count)
+{
+  struct DuelCard *savedChosen = gEffectSkelPickChosen;
+  struct DuelCard *chosen;
+  u8 savedCancelled = gEffectSkelPickCancelled;
+  u8 origRow = gDuelCursor.currentY;
+  u8 origCol = gDuelCursor.currentX;
+  u8 startCol = 0;
+  u8 col;
+  u8 i;
+
+  if (candidates == NULL || count == 0 || count > EFFECT_SKEL_PICK_MAX)
+    return NULL;
+
+  for (i = 0; i < count; i++)
+    gEffectSkelPickCandidates[i] = candidates[i];
+  gEffectSkelPickCount = count;
+  gEffectSkelPickChosen = NULL;
+  gEffectSkelPickCancelled = FALSE;
+
+  for (col = 0; col < ExpandedHand_MaxSlots(); col++) {
+    if (ExpandedHand_GetPlayerHandZone(col) == candidates[0]) {
+      startCol = col;
+      break;
+    }
+  }
+
+  /* The return spot is the cursor as it was (a finished or cancelled pick restores destY / destX). */
+  gDuelCursor.destY = origRow;
+  gDuelCursor.destX = origCol;
+  gDuelCursor.currentY = PLAYER_HAND;
+  gDuelCursor.currentX = startCol;
+  gDuelCursor.state = DUEL_CURSOR_PICK_ZONE;
+  gPickZoneReentered = TRUE;
+  DisplayCardInfoBar();
+  sub_8041E70(origRow, PLAYER_HAND);
+
+  Duel_SetupPickZone(IsPickHandTarget, ResolvePickHandTarget, CancelPickFieldTarget,
+                     AiPickNoHandTarget);
+  Duel_RunPickZoneInputLoop();
   Duel_ClearPickZone();
 
   chosen = gEffectSkelPickCancelled ? NULL : gEffectSkelPickChosen;

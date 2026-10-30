@@ -8,7 +8,7 @@ Usage:
 
 Limitations (complex cards detected + skipped):
   Creature Swap, Diffusion Wave Motion, Cannon Soldier, Man-Thro-Tro,
-  Fire Reaper, Ring of Destruction, Book of Moon, Book of Taiyou,
+  Fire Reaper, Book of Moon, Book of Taiyou,
   Ryu Kishin Clown, Kaiser Glider, Breaker the Magical Warrior,
   Jowls of Dark Demise, Invader of the Throne, Dark Magician Knight,
   Monarchs (Zaborg/Caius/Mobius), Nightmare Wheel, Dust Tornado,
@@ -24,7 +24,7 @@ REPO_ROOT = os.path.normpath(os.path.join(os.path.dirname(__file__), ".."))
 
 COMPLEX = {
     "creature_swap", "diffusion_wave_motion", "cannon_soldier",
-    "man_thro_tro", "fire_reaper", "ring_of_destruction",
+    "man_thro_tro", "fire_reaper",
     "book_of_moon", "book_of_taiyou", "ryu_kishin_clown",
     "kaiser_glider", "breaker_the_magical_warrior",
     "jowls_of_dark_demise", "invader_of_the_throne",

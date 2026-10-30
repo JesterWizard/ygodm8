@@ -2,7 +2,6 @@
 #include "common-chax.h"
 #include "constants/card_ids.h"
 #include "duel_helpers.h"
-#include "harpie_lady_1.h"
 #include "configs/runtime.h"
 
 static const char sHarpieArchetypeName[] APPEND_RODATA = "Harpie";
@@ -63,7 +62,6 @@ u8 HarpiesPetBabyDragon_ApplyDynamicZoneStats(struct DuelCard *zone)
   SetCardInfo(zone->id);
   gCardInfo.atk = Duel_ClampStat((u32)gCardInfo.atk * 2);
   gCardInfo.def = Duel_ClampStat((u32)gCardInfo.def * 2);
-  ApplyHarpieLady1WindAtkBoost(zone);
   return TRUE;
 }
 

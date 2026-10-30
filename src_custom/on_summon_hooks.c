@@ -7,9 +7,7 @@ void TryArcanaForceXiiTheHangmanOnMonsterPlacement(struct DuelCard *zone);
 void TryArcanaForceXixTheSunOnMonsterPlacement(struct DuelCard *zone);
 void TryArcanaForceXvTheFiendOnMonsterPlacement(struct DuelCard *zone);
 void TryBeastKingBarbarosOnTributeSummonDestroy(struct DuelCard *zone);
-void TryManjuOfTheTenThousandHandsOnNormalSummon(struct DuelCard *zone, enum DuelSummonMode mode);
 void TryTheAgentOfMysteruEarthOnNormalSummon(struct DuelCard *zone, enum DuelSummonMode mode);
-void TryWhiteHornedDragonOnMonsterPlacement(struct DuelCard *zone);
 void TryGreenGadgetOnMonsterPlacement(struct DuelCard *zone);
 void TryDestinyHeroDrilldarkOnMonsterPlacement(struct DuelCard *zone);
 void TryHeroKidOnMonsterPlacement(struct DuelCard *zone);
@@ -49,8 +47,6 @@ void TryEvilHeroNeosLordOnMonsterPlacement(struct DuelCard *zone, enum DuelSummo
 void TryRykoTwilightswornFighterOnNormalSummon(struct DuelCard *zone, enum DuelSummonMode mode);
 void TrySoulAbsorbingBoneTowerOnOtherZombieSummon(struct DuelCard *zone,
                                                   enum DuelSummonMode mode);
-/* BATCH50 — ui.Choice / OnSummon deferred clears. */
-void TryMazeraDevilleOnMonsterPlacement(struct DuelCard *zone, enum DuelSummonMode mode);
 /* BATCH53 — OnSummon residuals. */
 void TryGladiatorBeastSagittariiOnMonsterPlacement(struct DuelCard *zone,
                                                    enum DuelSummonMode mode);
@@ -68,9 +64,7 @@ void TryOnSummonPlacementHooks(struct DuelCard *zone, enum DuelSummonMode mode)
   TryArcanaForceXiiTheHangmanOnMonsterPlacement(zone);
   TryArcanaForceXixTheSunOnMonsterPlacement(zone);
   TryArcanaForceXvTheFiendOnMonsterPlacement(zone);
-  TryManjuOfTheTenThousandHandsOnNormalSummon(zone, mode);
   TryTheAgentOfMysteruEarthOnNormalSummon(zone, mode);
-  TryWhiteHornedDragonOnMonsterPlacement(zone);
   TryGreenGadgetOnMonsterPlacement(zone);
   TryDestinyHeroDrilldarkOnMonsterPlacement(zone);
   TryHeroKidOnMonsterPlacement(zone);
@@ -107,8 +101,6 @@ void TryOnSummonPlacementHooks(struct DuelCard *zone, enum DuelSummonMode mode)
   TryEvilHeroNeosLordOnMonsterPlacement(zone, mode);
   TryRykoTwilightswornFighterOnNormalSummon(zone, mode);
   TrySoulAbsorbingBoneTowerOnOtherZombieSummon(zone, mode);
-  /* BATCH50 */
-  TryMazeraDevilleOnMonsterPlacement(zone, mode);
   /* BATCH53 */
   TryGladiatorBeastSagittariiOnMonsterPlacement(zone, mode);
   TryArcanaForceIiiTheEmpressOnOppNormalSummon(zone, mode);

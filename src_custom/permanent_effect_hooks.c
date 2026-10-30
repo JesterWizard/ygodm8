@@ -13,7 +13,6 @@
 #include "zaborg_the_thunder_monarch.h"
 #include "caius_the_shadow_monarch.h"
 #include "mobius_the_frost_monarch.h"
-#include "kaiser_glider.h"
 #include "elemental_hero_core.h"
 #include "moister_creature.h"
 #include "great_maju_garzett.h"
@@ -25,6 +24,7 @@
 #include "the_wicked_avatar.h"
 #include "imperial_order.h"
 #include "effect.h"
+#include "effect_skeleton.h"
 #include "effect_system.h"
 #include "arsenal_bug.h"
 #include "berserk_gorilla.h"
@@ -34,8 +34,6 @@
 #include "constants/card_ids.h"
 #include "effect_events.h"
 #include "duel_attack_restrictions.h"
-#include "ring_of_destruction.h"
-#include "dark_dust_spirit.h"
 #include "amulet_dragon.h"
 #include "harpie_lady_2.h"
 #include "ai_sim.h"
@@ -70,10 +68,6 @@ unsigned char ShouldActivateMukaMuka(void);
 void ActivateMukaMuka(void);
 unsigned char ShouldActivateCeremonialBell(void);
 void ActivateCeremonialBell(void);
-unsigned char ShouldActivateBlueEyesShiningDragon(void);
-void ActivateBlueEyesShiningDragon(void);
-unsigned char ShouldActivateSpellCanceller(void);
-void ActivateSpellCanceller(void);
 unsigned char ShouldActivateYamataDragon(void);
 void ActivateYamataDragon(void);
 unsigned char ShouldActivateMaraudingCaptain(void);
@@ -92,12 +86,8 @@ unsigned char ShouldActivateGrenMajuDaEiza(void);
 void ActivateGrenMajuDaEiza(void);
 unsigned char ShouldActivateDesFeralImp(void);
 void ActivateDesFeralImp(void);
-unsigned char ShouldActivateDARK_MAGICIAN_OF_CHAOS(void);
-void ActivateDARK_MAGICIAN_OF_CHAOS(void);
 unsigned char ShouldActivateArsenalBug(void);
 void ActivateArsenalBug(void);
-unsigned char ShouldActivateGranadora(void);
-void ActivateGranadora(void);
 unsigned char ShouldActivateTheBigSaturn(void);
 void ActivateTheBigSaturn(void);
 unsigned char ShouldActivateBurningAlgae(void);
@@ -107,8 +97,6 @@ unsigned char ShouldActivateMobiusTheFrostMonarch(void);
 void ActivateMobiusTheFrostMonarch(void);
 unsigned char ShouldActivateCelestiaLightswornAngelTribute(void);
 void ActivateCelestiaLightswornAngelTribute(void);
-unsigned char ShouldActivateThestalosTheFirestormMonarchTribute(void);
-void ActivateThestalosTheFirestormMonarchTribute(void);
 unsigned char ShouldActivateGranmargTheRockMonarchTribute(void);
 void ActivateGranmargTheRockMonarchTribute(void);
 void ActivateBerserkGorilla(void);
@@ -146,8 +134,6 @@ unsigned char ShouldActivateDESTINY_HERO_DREADMASTER(void);
 void ActivateDESTINY_HERO_DREADMASTER(void);
 unsigned char ShouldActivateHORUS_THE_BLACK_FLAME_DRAGON_LV4(void);
 void ActivateHORUS_THE_BLACK_FLAME_DRAGON_LV4(void);
-unsigned char ShouldActivateHORUS_THE_BLACK_FLAME_DRAGON_LV6(void);
-void ActivateHORUS_THE_BLACK_FLAME_DRAGON_LV6(void);
 unsigned char ShouldActivateLIGHT_AND_DARKNESS_DRAGON(void);
 void ActivateLIGHT_AND_DARKNESS_DRAGON(void);
 unsigned char ShouldActivateTHUNDER_DRAGON_COLOSSUS(void);
@@ -322,16 +308,6 @@ static const PermanentEffectOverride sPermanentEffectOverrides[] __attribute__((
     .activate = ActivateCeremonialBell,
   },
   {
-    .cardId = BLUE_EYES_SHINING_DRAGON,
-    .shouldActivate = ShouldActivateBlueEyesShiningDragon,
-    .activate = ActivateBlueEyesShiningDragon,
-  },
-  {
-    .cardId = SPELL_CANCELLER,
-    .shouldActivate = ShouldActivateSpellCanceller,
-    .activate = ActivateSpellCanceller,
-  },
-  {
     .cardId = YAMATA_DRAGON,
     .shouldActivate = ShouldActivateYamataDragon,
     .activate = ActivateYamataDragon,
@@ -372,19 +348,9 @@ static const PermanentEffectOverride sPermanentEffectOverrides[] __attribute__((
     .activate = ActivateCaiusTheShadowMonarch,
   },
   {
-    .cardId = DARK_DUST_SPIRIT,
-    .shouldActivate = ShouldActivateDarkDustSpiritSummon,
-    .activate = ActivateDarkDustSpiritSummon,
-  },
-  {
     .cardId = MARAUDING_CAPTAIN,
     .shouldActivate = ShouldActivateMaraudingCaptain,
     .activate = ActivateMaraudingCaptain,
-  },
-  {
-    .cardId = KAISER_GLIDER,
-    .shouldActivate = ShouldActivateKaiserGlider,
-    .activate = ActivateKaiserGlider,
   },
   {
     .cardId = ELEMENTAL_HERO_CORE,
@@ -457,11 +423,6 @@ static const PermanentEffectOverride sPermanentEffectOverrides[] __attribute__((
     .activate = ActivateArsenalBug,
   },
   {
-    .cardId = GRANADORA,
-    .shouldActivate = ShouldActivateGranadora,
-    .activate = ActivateGranadora,
-  },
-  {
     .cardId = BURNING_ALGAE,
     .shouldActivate = ShouldActivateBurningAlgae,
     .activate = ActivateBurningAlgae,
@@ -482,19 +443,9 @@ static const PermanentEffectOverride sPermanentEffectOverrides[] __attribute__((
     .activate = ActivateCelestiaLightswornAngelTribute,
   },
   {
-    .cardId = THESTALOS_THE_FIRESTORM_MONARCH,
-    .shouldActivate = ShouldActivateThestalosTheFirestormMonarchTribute,
-    .activate = ActivateThestalosTheFirestormMonarchTribute,
-  },
-  {
     .cardId = GRANMARG_THE_ROCK_MONARCH,
     .shouldActivate = ShouldActivateGranmargTheRockMonarchTribute,
     .activate = ActivateGranmargTheRockMonarchTribute,
-  },
-  {
-    .cardId = DARK_MAGICIAN_OF_CHAOS,
-    .shouldActivate = ShouldActivateDARK_MAGICIAN_OF_CHAOS,
-    .activate = ActivateDARK_MAGICIAN_OF_CHAOS,
   },
   {
     .cardId = ELEMENTAL_HERO_CAPTAIN_GOLD,
@@ -585,11 +536,6 @@ static const PermanentEffectOverride sPermanentEffectOverrides[] __attribute__((
     .cardId = HORUS_THE_BLACK_FLAME_DRAGON_LV4,
     .shouldActivate = ShouldActivateHORUS_THE_BLACK_FLAME_DRAGON_LV4,
     .activate = ActivateHORUS_THE_BLACK_FLAME_DRAGON_LV4,
-  },
-  {
-    .cardId = HORUS_THE_BLACK_FLAME_DRAGON_LV6,
-    .shouldActivate = ShouldActivateHORUS_THE_BLACK_FLAME_DRAGON_LV6,
-    .activate = ActivateHORUS_THE_BLACK_FLAME_DRAGON_LV6,
   },
   {
     .cardId = LIGHT_AND_DARKNESS_DRAGON,
@@ -1321,6 +1267,7 @@ static void TryActivatingPermanentEffectsPostBoardScan(u8 aiSim)
     if (!aiSim)
       UpdateDuelGfxExceptField();
     ResetTempStagesForAllCards();
+    EffectTurnStages_Reapply();
     CheckBoardForPermanentEffects__Hook(FALSE);
   }
 
@@ -1358,6 +1305,7 @@ void TryActivatingPermanentEffects__Replacement(void) {
       RecalculateAllDynamicEquips();
     gActiveEffect.turn = WhoseTurn();
     ResetTempStagesForFieldCards();
+    EffectTurnStages_Reapply();
     needsRescan = AiSimFieldNeedsPermanentRescan();
     if (needsRescan)
       CheckBoardForPermanentEffects__Hook(FALSE);
@@ -1382,6 +1330,7 @@ void TryActivatingPermanentEffects__Replacement(void) {
     sub_802ADA4();
   }
   ResetTempStagesForAllCards();
+  EffectTurnStages_Reapply();
   if (showScanner)
     UpdateDuelGfxExceptField();
 

@@ -1,4 +1,6 @@
 #include "global.h"
+#include "effect_trap_window.h"
+#include "effect_events.h"
 #include "ancient_gear_attack_lock.h"
 #include "common-chax.h"
 #include "board_placement.h"
@@ -15,8 +17,6 @@
 #include "pyramid_of_light.h"
 #include "mask_of_restrict.h"
 #include "soul_exchange.h"
-#include "fairy_box.h"
-#include "mirror_wall.h"
 #include "cyber_barrier_dragon.h"
 #include "neo_spacian_glow_moss.h"
 #include "red_dragon_archfiend.h"
@@ -36,11 +36,9 @@
 #include "sasuke_samurai_2.h"
 #include "rivalry_of_warlords.h"
 #include "level_limit_area_b.h"
-#include "ring_of_destruction.h"
 #include "dust_tornado.h"
 #include "ectoplasmer.h"
 #include "yubel.h"
-#include "amazoness_tiger.h"
 #include "amazoness_baby_tiger.h"
 #include "elemental_hero_great_tornado.h"
 #include "summon_animations.h"
@@ -68,7 +66,6 @@
 #include "amazoness_sage.h"
 #include "aroma_jar.h"
 #include "flip_deck_search.h"
-#include "mefist_the_infernal_general.h"
 #include "guardian_angel_joan.h"
 #include "royal_knight.h"
 #include "elemental_hero_steam_healer.h"
@@ -82,7 +79,6 @@
 #include "the_suppression_pluto.h"
 #include "elemental_hero_flame_wingman.h"
 #include "lesser_fiend.h"
-#include "dark_magician_of_chaos.h"
 #include "needle_burrower.h"
 #include "hyper_hammerhead.h"
 #include "neo_spacian_grand_mole.h"
@@ -98,21 +94,16 @@
 #include "amazoness_heirloom.h"
 #include "d_d_warrior.h"
 #include "absorbing_kid_from_the_sky.h"
-#include "airknight_parshath.h"
 #include "sasuke_samurai_3.h"
 #include "debug_ruleset.h"
 #include "dark_magician_knight.h"
 #include "zaborg_the_thunder_monarch.h"
 #include "caius_the_shadow_monarch.h"
 #include "mobius_the_frost_monarch.h"
-#include "ryu_kishin_clown.h"
 #include "embodiment_of_apophis.h"
 #include "precious_cards_from_beyond.h"
-#include "ojama_trio.h"
 #include "hayabusa_knight.h"
 #include "mermaid_knight.h"
-#include "twin_swords_of_flashing_light_tryce.h"
-#include "tyrant_dragon.h"
 #include "cyber_twin_dragon.h"
 #include "the_tripper_mercury.h"
 #include "the_wicked_dreadroot.h"
@@ -173,19 +164,15 @@
 #include "book_of_taiyou.h"
 #include "de_fusion.h"
 #include "diffusion_wave_motion.h"
-#include "ring_of_destruction.h"
 #include "toll.h"
 #include "call_of_the_haunted.h"
-#include "skull_invitation.h"
 #include "self_destruct_button.h"
 #include "the_dark_door.h"
 #include "harpie_lady_phoenix_formation.h"
 #include "harpies_feather_storm.h"
 #include "gravity_bind.h"
-#include "curse_of_darkness.h"
 #include "coffin_seller.h"
 #include "dark_room_of_nightmare.h"
-#include "kaiser_glider.h"
 #include "nightmare_horse.h"
 #include "amphibious_bugroth_mk_3.h"
 #include "black_tyranno.h"
@@ -194,8 +181,6 @@
 #include "elemental_hero_mariner.h"
 #include "elemental_hero_knospe.h"
 #include "elemental_hero_ice_edge.h"
-#include "reaper_on_the_nightmare.h"
-#include "spirit_reaper.h"
 #include "great_maju_garzett.h"
 #include "maju_garzett.h"
 #include "the_tyrant_neptune.h"
@@ -225,13 +210,11 @@ u8 CanUseCourtOfJusticeHandIgnition(void);
 void TryEnableValhallaHallOfTheFallenIgnitionAfterPlacement(void);
 u8 IsActivatedUltimateOfferingZone(const struct DuelCard *zone);
 void MarkUltimateOfferingJustSet(struct DuelCard *zone);
-void MarkFairyBoxJustSet(struct DuelCard *zone);
-void MarkMirrorWallJustSet(struct DuelCard *zone);
-void MarkBottomlessShiftingSandJustSet(struct DuelCard *zone);
 unsigned IsTrapTriggered(void);
 void ActivateTrapEffect(u16 lp);
 
 extern struct DuelCard gSelectedCard;
+extern u8 gMonsterMenuWasSet;
 
 void DisplayCardInfoBar(void);
 void HandlePlayerBackrowAction(void);
@@ -248,11 +231,8 @@ unsigned char GetFirstNonEmptyMonZoneId(struct DuelCard *zone[]);
 void ClearZone(struct DuelCard *zone);
 void CopySelectedCardToZone(struct DuelCard *zone);
 void sub_80449D8(void);
-void TryActivateGranadoraOnMonsterPlacement(struct DuelCard *zone);
-void TryActivateRyuKishinClownOnMonsterPlacement(struct DuelCard *zone);
 void TryIofielOnMonsterPlacement(struct DuelCard *zone);
 void TryAthenaOnMonsterPlacement(struct DuelCard *zone);
-void TryActivateDarkDustSpiritOnMonsterPlacement(struct DuelCard *zone);
 void TryEnforceBerserkGorillaOnMonsterPlacement(struct DuelCard *zone);
 void TryLevelLimitAreaAOnMonsterPlacement(struct DuelCard *zone);
 signed char FirstEmptyZoneInRow(struct DuelCard **zonePtr);
@@ -1346,22 +1326,6 @@ void HandlePlayerBackrowAction__Replacement(void) {
     return;
   }
 
-  if (IsRingOfDestructionCard(id)) {
-    if (!CanActivateRingOfDestruction()
-        || !FieldHasRingOfDestructionTarget(gDuelCursor.currentY, gDuelCursor.currentX)) {
-      PlayMusic(SFX_FORBIDDEN);
-      gDuelCursor.state = 0;
-      DisplayCardInfoBar();
-      sub_8041E70(gDuelCursor.destY, gDuelCursor.currentY);
-      return;
-    }
-
-    BeginRingOfDestructionTargeting(gDuelCursor.currentY, gDuelCursor.currentX);
-    DisplayCardInfoBar();
-    sub_8041E70(gDuelCursor.destY, gDuelCursor.currentY);
-    return;
-  }
-
   if (IsDustTornadoCard(id)) {
     if (!FieldHasDustTornadoTarget(gDuelCursor.currentY, gDuelCursor.currentX)) {
       PlayMusic(SFX_FORBIDDEN);
@@ -1678,25 +1642,25 @@ void sub_80449D8__Replacement(void)
   {
     struct DuelCard *sourceZone;
     bool32 _summonAnim = TryPlaySummonAnimation(gSelectedCard.id);
+    u8 carriedSpecialSummon;
 
     if (gDuelCursor.destY == PLAYER_HAND)
       sourceZone = SixCardHand_GetPlayerHandZone(gDuelCursor.destX);
     else
       sourceZone = gFixedZones[gDuelCursor.destY][gDuelCursor.destX];
 
+    /* A monster moved between fixed cells keeps its Special Summon mark (read before the source cell is cleared). */
+    carriedSpecialSummon = EffectSpecialSummon_Get(sourceZone);
     if (sourceZone != NULL)
       ClearZone(sourceZone);
     CopySelectedCardToZone(gFixedZones[placedRow][placedCol]);
+    EffectSpecialSummon_Set(gFixedZones[placedRow][placedCol], carriedSpecialSummon);
     /* Hand placement copies the card without InitMonsterZone: a new monster starts with no Spell Counters. */
     EffectCounters_ResetZone(gFixedZones[placedRow][placedCol]);
     if (placedRow == PLAYER_MONSTER_ROW || placedRow == OPPONENT_MONSTER_ROW) {
       TryEnforceBerserkGorillaOnMonsterPlacement(gFixedZones[placedRow][placedCol]);
-      TryActivateGranadoraOnMonsterPlacement(gFixedZones[placedRow][placedCol]);
       TryRivalryOfWarlordsOnMonsterPlacement(gFixedZones[placedRow][placedCol]);
-      TryLevelLimitAreaBOnMonsterPlacement(gFixedZones[placedRow][placedCol]);
       TryLevelLimitAreaAOnMonsterPlacement(gFixedZones[placedRow][placedCol]);
-      TryRingOfDestructionOnMonsterPlacement(gFixedZones[placedRow][placedCol]);
-      TryAmazonessTigerOnMonsterPlacement(gFixedZones[placedRow][placedCol]);
       TryAmazonessBabyTigerOnAmazonessPlacement(gFixedZones[placedRow][placedCol]);
       TryMarkBuiltInExtraAttackOnPlacement(gFixedZones[placedRow][placedCol]);
       TryBlastHeldByATributeOnMonsterPlacement(gFixedZones[placedRow][placedCol]);
@@ -1721,9 +1685,6 @@ void sub_80449D8__Replacement(void)
     if (placedRow == PLAYER_MONSTER_ROW || placedRow == OPPONENT_MONSTER_ROW)
       CourtOfJustice_FinishHandPlacement(gFixedZones[placedRow][placedCol]);
     MarkUltimateOfferingJustSet(gFixedZones[placedRow][placedCol]);
-    MarkFairyBoxJustSet(gFixedZones[placedRow][placedCol]);
-    MarkMirrorWallJustSet(gFixedZones[placedRow][placedCol]);
-    MarkBottomlessShiftingSandJustSet(gFixedZones[placedRow][placedCol]);
     TryEnableUltimateOfferingExtraSummonAfterPlacement();
     TryEnableCourtOfJusticeIgnitionAfterPlacement();
     TryEnableValhallaHallOfTheFallenIgnitionAfterPlacement();
@@ -1737,8 +1698,6 @@ void sub_80449D8__Replacement(void)
         gFixedZones[placedRow][placedCol], placedRow, placedCol);
     FinishTheWickedAvatarTributeSummon(
         gFixedZones[placedRow][placedCol], placedRow, placedCol);
-    TryActivateRyuKishinClownOnMonsterPlacement(gFixedZones[placedRow][placedCol]);
-    TryActivateDarkDustSpiritOnMonsterPlacement(gFixedZones[placedRow][placedCol]);
     TryElementalHeroBlazemanOnMonsterPlacement(gFixedZones[placedRow][placedCol]);
     TryTheWickedDreadrootEffectTextOnMonsterPlacement(gFixedZones[placedRow][placedCol]);
     TryIofielOnMonsterPlacement(gFixedZones[placedRow][placedCol]);
@@ -1756,16 +1715,15 @@ void sub_80449D8__Replacement(void)
                            gFixedZones[placedRow][placedCol]->id,
                            gFixedZones[placedRow][placedCol]);
   }
-  if (gDuelCursor.state != DUEL_CURSOR_RYU_KISHIN_CLOWN_TARGET) {
-    gDuelCursor.state = 0;
-    ResetCursorDestToCurrentPos();
-  }
+  gDuelCursor.state = 0;
+  ResetCursorDestToCurrentPos();
 }
 
 LYN_REPLACE_CHECK(sub_8044570);
 void sub_8044570__Replacement(void)
 {
   unsigned char turn = WhoseTurn();
+  u8 attackerWasSet = FALSE;
 
   if (GetDuelistStatus(turn) == DUELIST_STATUS_CANNOT_ATTACK) {
     PlayMusic(SFX_FORBIDDEN);
@@ -1793,8 +1751,6 @@ void sub_8044570__Replacement(void)
       || CanAmphibiousBugrothMk3AttackDirectly(
           gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]->id)
       || CanBlackTyrannoAttackDirectly(
-          gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]->id)
-      || CanReaperOnTheNightmareAttackDirectly(
           gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]->id)
       || CanDrillagoAttackDirectly(
           gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]->id)
@@ -1847,17 +1803,20 @@ void sub_8044570__Replacement(void)
     if (SasukeSamurai2_AreInactiveBackrowTrapsBlocked()
         || AncientGear_AttackerBlocksOppSpellTrap(
                gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX])
-        || IsTrapTriggered() != 1) {
+        || TrapWindow_IsTriggered(TRAP_WINDOW_ATTACK) != 1) {
       if (!TryPayAttackFieldCosts()) {
         PlayMusic(SFX_FORBIDDEN);
         gDuelCursor.state = 0;
         return;
       }
       PlayMusic(SFX_SELECT);
+      attackerWasSet = gMonsterMenuWasSet;
       gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]->isDefending = 0;
       gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]->isFaceUp = 1;
       Duel_NotifyMonsterZoneChanged(gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]);
       gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]->isLocked = 1;
+      /* ON_FLIP for a Set attacker (after it is face-up attack position; attack-position summons are not flips). */
+      EffectEvent_EmitFlipped(gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX], attackerWasSet);
       MarkMonsterDeclaredAttackThisTurn(
           gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]);
       GladiatorBeast_MarkBattlePhaseActive();
@@ -1882,8 +1841,8 @@ void sub_8044570__Replacement(void)
       TryShowElementalHeroKnospeDirectAttackText(
           gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]->id);
       PerformDirectAttackOrRedirectToEmbodimentOfApophis(gDuelCursor.currentX);
-      TryApplyFairyBoxToPendingAction();
-      TryApplyMirrorWallToPendingAction();
+      TrapWindow_RunAttackPassThrough();
+      EffectEvent_EmitAttackDeclared(NULL);
       TryApplyElementalHeroCoreAtkDouble();
       TryApplyElementalHeroCoreAtkDouble();
       TryApplyCatsEarTribeToPendingAction();
@@ -1892,21 +1851,16 @@ void sub_8044570__Replacement(void)
       DebugRuleset_MarkAttackUsed();
       TheDarkDoor_MarkAttackUsed();
       CheckGraveyardAndLoserFlags();
+      EffectEvent_AttackResolved(NULL);
       TryUnlockHayabusaKnightForSecondAttack(
           gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]);
       TryUnlockMermaidKnightForSecondAttack(
-          gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]);
-      TryUnlockTryceEquipForSecondAttack(
-          gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]);
-      TryUnlockTyrantDragonForSecondAttack(
           gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]);
       TryUnlockCyberTwinDragonForSecondAttack(
           gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]);
       TryUnlockTheTripperMercuryForSecondAttack(
           gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]);
       TryUnlockChimeratechOverdragonForNextAttack(
-          gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]);
-      TryUnlockBlackLusterSoldierEnvoyForSecondAttack(
           gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]);
       TryUnlockElementalHeroWildedgeForNextAttack(
           gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX], NULL);
@@ -1947,16 +1901,11 @@ void sub_8044570__Replacement(void)
       ResolveAmazonessSpyBattleEffect();
       ResolveAmazonessTraineeBattleEffect();
       ResolveAmazonessSageBattleEffect();
-      ResolveMefistTheInfernalGeneralDiscardBattleEffect();
-      ResolveReaperOnTheNightmareDirectDamageEffect();
-      ResolveSpiritReaperDiscardBattleEffect();
       ResolveGuardianAngelJoanBattleEffect();
       ResolveRoyalKnightBattleEffect();
       ResolveElementalHeroSteamHealerBattleEffect();
       ResolveElementalHeroFlameWingmanBattleEffect();
       ResolveLesserFiendBattleEffect();
-      ResolveDarkMagicianOfChaosBattleEffect();
-      ResolveAirknightParshathDrawBattleEffect();
       ResolveSasukeSamurai3BattleEffect();
       ResolveNeedleBurrowerBattleEffect();
       ResolveHyperHammerheadBattleEffect();
@@ -2015,6 +1964,8 @@ void sub_8044570__Replacement(void)
 LYN_REPLACE_CHECK(TryAttackWithMonster);
 void TryAttackWithMonster__Replacement(void)
 {
+  u8 attackerWasSet = FALSE;
+
   if (gDuelCursor.currentY != 1) {
     PlayMusic(SFX_FORBIDDEN);
     WaitForVBlank();
@@ -2053,7 +2004,7 @@ void TryAttackWithMonster__Replacement(void)
     if (SasukeSamurai2_AreInactiveBackrowTrapsBlocked()
         || AncientGear_AttackerBlocksOppSpellTrap(
                gFixedZones[gDuelCursor.destY][gDuelCursor.destX])
-        || IsTrapTriggered() != 1) {
+        || TrapWindow_IsTriggered(TRAP_WINDOW_ATTACK) != 1) {
       if (!TryPayAttackFieldCosts()) {
         PlayMusic(SFX_FORBIDDEN);
         WaitForVBlank();
@@ -2061,10 +2012,13 @@ void TryAttackWithMonster__Replacement(void)
       }
       PlayMusic(SFX_SELECT);
       RefreshPendingSasukeBattleTarget();
+      attackerWasSet = gMonsterMenuWasSet;
       gFixedZones[gDuelCursor.destY][gDuelCursor.destX]->isDefending = 0;
       gFixedZones[gDuelCursor.destY][gDuelCursor.destX]->isFaceUp = 1;
       Duel_NotifyMonsterZoneChanged(gFixedZones[gDuelCursor.destY][gDuelCursor.destX]);
       gFixedZones[gDuelCursor.destY][gDuelCursor.destX]->isLocked = 1;
+      /* ON_FLIP for a Set attacker (dest is the attacker here; after it is face-up attack position). */
+      EffectEvent_EmitFlipped(gFixedZones[gDuelCursor.destY][gDuelCursor.destX], attackerWasSet);
       MarkMonsterDeclaredAttackThisTurn(
           gFixedZones[gDuelCursor.destY][gDuelCursor.destX]);
       GladiatorBeast_MarkBattlePhaseActive();
@@ -2083,14 +2037,14 @@ void TryAttackWithMonster__Replacement(void)
           gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]);
       Flavian_OnAttackDeclare();
       SetAttackAction(gDuelCursor.destX, gDuelCursor.currentX);
-      TryApplyFairyBoxToPendingAction();
-      TryApplyMirrorWallToPendingAction();
+      TrapWindow_RunAttackPassThrough();
+      EffectEvent_EmitAttackDeclared(gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]);
       TryApplyElementalHeroCoreAtkDouble();
       TryApplyCatsEarTribeToPendingAction();
       TryApplySpiritRyuToPendingAction();
       RunMonsterBattleAction();
       if (gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]->id != CARD_NONE) {
-        gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]->isFaceUp = 1;
+        EffectEvent_FlipFaceUp(gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]);
         TryAromaJarOnFaceUp(gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]);
         TryActivateFlipDeckSearchOnFaceUp(gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]);
         Duel_NotifyMonsterZoneChanged(gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]);
@@ -2098,21 +2052,16 @@ void TryAttackWithMonster__Replacement(void)
       DebugRuleset_MarkAttackUsed();
       TheDarkDoor_MarkAttackUsed();
       CheckGraveyardAndLoserFlags();
+      EffectEvent_AttackResolved(gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]);
       TryUnlockHayabusaKnightForSecondAttack(
           gFixedZones[gDuelCursor.destY][gDuelCursor.destX]);
       TryUnlockMermaidKnightForSecondAttack(
-          gFixedZones[gDuelCursor.destY][gDuelCursor.destX]);
-      TryUnlockTryceEquipForSecondAttack(
-          gFixedZones[gDuelCursor.destY][gDuelCursor.destX]);
-      TryUnlockTyrantDragonForSecondAttack(
           gFixedZones[gDuelCursor.destY][gDuelCursor.destX]);
       TryUnlockCyberTwinDragonForSecondAttack(
           gFixedZones[gDuelCursor.destY][gDuelCursor.destX]);
       TryUnlockTheTripperMercuryForSecondAttack(
           gFixedZones[gDuelCursor.destY][gDuelCursor.destX]);
       TryUnlockChimeratechOverdragonForNextAttack(
-          gFixedZones[gDuelCursor.destY][gDuelCursor.destX]);
-      TryUnlockBlackLusterSoldierEnvoyForSecondAttack(
           gFixedZones[gDuelCursor.destY][gDuelCursor.destX]);
       TryUnlockElementalHeroWildedgeForNextAttack(
           gFixedZones[gDuelCursor.destY][gDuelCursor.destX],
@@ -2156,16 +2105,11 @@ void TryAttackWithMonster__Replacement(void)
       ResolveAmazonessSpyBattleEffect();
       ResolveAmazonessTraineeBattleEffect();
       ResolveAmazonessSageBattleEffect();
-      ResolveMefistTheInfernalGeneralDiscardBattleEffect();
-      ResolveReaperOnTheNightmareDirectDamageEffect();
-      ResolveSpiritReaperDiscardBattleEffect();
       ResolveGuardianAngelJoanBattleEffect();
       ResolveRoyalKnightBattleEffect();
       ResolveElementalHeroSteamHealerBattleEffect();
       ResolveElementalHeroFlameWingmanBattleEffect();
       ResolveLesserFiendBattleEffect();
-      ResolveDarkMagicianOfChaosBattleEffect();
-      ResolveAirknightParshathDrawBattleEffect();
       ResolveSasukeSamurai3BattleEffect();
       ResolveNeedleBurrowerBattleEffect();
       ResolveHyperHammerheadBattleEffect();
@@ -2261,9 +2205,6 @@ void HandleAButtonAction__Replacement(void)
     case DUEL_CURSOR_MOBIUS_THE_FROST_MONARCH_TARGET:
       TrySelectMobiusTheFrostMonarchTarget();
       break;
-    case DUEL_CURSOR_RYU_KISHIN_CLOWN_TARGET:
-      TrySelectRyuKishinClownTarget();
-      break;
     case DUEL_CURSOR_BLOCK_ATTACK_TARGET:
       TrySelectBlockAttackTarget();
       break;
@@ -2294,17 +2235,11 @@ void HandleAButtonAction__Replacement(void)
     case DUEL_CURSOR_DIFFUSION_WAVE_MOTION_TARGET:
       TrySelectDiffusionWaveMotionTarget();
       break;
-    case DUEL_CURSOR_RING_OF_DESTRUCTION_TARGET:
-      TrySelectRingOfDestructionTarget();
-      break;
     case DUEL_CURSOR_DUST_TORNADO_TARGET:
       TrySelectDustTornadoTarget();
       break;
     case DUEL_CURSOR_ECTOPLASMER_TARGET:
       TrySelectEctoplasmerTarget();
-      break;
-    case DUEL_CURSOR_KAISER_GLIDER_TARGET:
-      TrySelectKaiserGliderTarget();
       break;
     case DUEL_CURSOR_AMAZONESS_ARCHER_TRIBUTE1:
     case DUEL_CURSOR_AMAZONESS_ARCHER_TRIBUTE2:
@@ -2324,9 +2259,6 @@ void HandleAButtonAction__Replacement(void)
       break;
     case DUEL_CURSOR_CYBER_LASER_DRAGON_TARGET:
       TrySelectCyberLaserDragonTarget();
-      break;
-    case DUEL_CURSOR_BLACK_LUSTER_SOLDIER_ENVOY_TARGET:
-      TrySelectBlackLusterSoldierEnvoyTarget();
       break;
     case DUEL_CURSOR_TERRA_FIRMA_TARGET:
       TrySelectElementalHeroTerraFirmaTarget();
@@ -2402,9 +2334,6 @@ void HandleBButtonAction__Replacement(void)
     case DUEL_CURSOR_MOBIUS_THE_FROST_MONARCH_TARGET:
       CancelMobiusTheFrostMonarchTargeting();
       break;
-    case DUEL_CURSOR_RYU_KISHIN_CLOWN_TARGET:
-      CancelRyuKishinClownTargeting();
-      break;
     case DUEL_CURSOR_BLOCK_ATTACK_TARGET:
       CancelBlockAttackTargeting();
       break;
@@ -2435,14 +2364,8 @@ void HandleBButtonAction__Replacement(void)
     case DUEL_CURSOR_DIFFUSION_WAVE_MOTION_TARGET:
       CancelDiffusionWaveMotionTargeting();
       break;
-    case DUEL_CURSOR_RING_OF_DESTRUCTION_TARGET:
-      CancelRingOfDestructionTargeting();
-      break;
     case DUEL_CURSOR_DUST_TORNADO_TARGET:
       CancelDustTornadoTargeting();
-      break;
-    case DUEL_CURSOR_KAISER_GLIDER_TARGET:
-      CancelKaiserGliderTargeting();
       break;
     case DUEL_CURSOR_HARPIES_PET_BABY_DRAGON_TARGET:
       CancelHarpiesPetBabyDragonTargeting();
@@ -2458,9 +2381,6 @@ void HandleBButtonAction__Replacement(void)
       break;
     case DUEL_CURSOR_CYBER_LASER_DRAGON_TARGET:
       CancelCyberLaserDragonTargeting();
-      break;
-    case DUEL_CURSOR_BLACK_LUSTER_SOLDIER_ENVOY_TARGET:
-      CancelBlackLusterSoldierEnvoyTargeting();
       break;
     case DUEL_CURSOR_TERRA_FIRMA_TARGET:
       CancelElementalHeroTerraFirmaTargeting();

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "comment": "Phase 4b source of truth for EffectScript C tables. Regenerate: python3 tools/generate_effect_scripts.py. A script entry with \"trigger\" is a skeleton entry: trigger one of ACTIVATE (SPELL/TRAP kind; SHOW_TEXT + SK_DESTROY_SELF unless stays_on_field), IGNITION (OPT), PERMANENT, ON_SUMMON, ON_DESTROYED, ON_BATTLE_DESTROYED, ON_STANDBY, ON_END_PHASE, ON_OPP_ACTIVATE (OPT; SK_NEGATE allowed only here). Optional: opt (EFFECT_FLAG_OPT), show_text (false skips SHOW_TEXT). Monster triggers take kind SPELL/TRAP/PERMANENT (default PERMANENT). END is appended by the generator. Entries without trigger keep the plain ACTIVATE row. Trigger RULE (monsters only): \"rules\" is a list of passive flags (PIERCING, CANNOT_ATTACK, EXTRA_ATTACK, DIRECT_ATTACK, CANNOT_BE_DESTROYED_BY_BATTLE, CANNOT_CHANGE_POSITION, UNTARGETABLE_BY_SPELLS, NO_TRAPS_ON_YOUR_TURN); no steps, no script row, one per card, and it counts as one of the card's entries.",
+  "comment": "Phase 4b source of truth for EffectScript C tables. Regenerate: python3 tools/generate_effect_scripts.py. A script entry with \"trigger\" is a skeleton entry: trigger one of ACTIVATE (SPELL/TRAP kind; SHOW_TEXT + SK_DESTROY_SELF unless stays_on_field), IGNITION (OPT), PERMANENT, ON_SUMMON, ON_DESTROYED, ON_BATTLE_DESTROYED, ON_STANDBY, ON_END_PHASE, ON_OPP_ACTIVATE (OPT; SK_NEGATE allowed in this and TRAP_ON_OPP_SPELL), TRAP_ON_ATTACK (Trap, attack window), TRAP_ON_OPP_TURN_START, TRAP_ON_MY_STANDBY (stays_on_field), TRAP_ON_OPP_SPELL, TRAP_ON_BATTLE_DAMAGE_DEALT, TRAP_ON_DIRECT_DAMAGE_TAKEN, TRAP_ON_DAMAGE_TAKEN, TRAP_ON_ANY_SPELL (Trap triggers; a Set copy resolves and goes to the GY unless stays_on_field; a trap event fires only if its steps have a target). Monster triggers (monsters only): ON_ANY_SPELL, ON_BATTLE_DESTROYS, ON_BATTLE_DAMAGE, ON_OPP_SUMMON (per copy where it says so), ON_FLIP (a Set monster turned face-up). \"target\": \"EVENT\" (ON_OPP_SUMMON) acts on the summoned monster; \"who\": \"EVENT_CONTROLLER\" (SK_CHANGE_LP in ON_ANY_SPELL / TRAP_ON_ANY_SPELL) is the activator. A filter key \"types\" is an OR of type names. Optional: opt (EFFECT_FLAG_OPT), show_text (false skips SHOW_TEXT). Monster triggers take kind SPELL/TRAP/PERMANENT (default PERMANENT). END is appended by the generator. Entries without trigger keep the plain ACTIVATE row. Trigger RULE: \"rules\" is a list of passive flags (monster flags PIERCING, CANNOT_ATTACK, EXTRA_ATTACK, DIRECT_ATTACK, CANNOT_BE_DESTROYED_BY_BATTLE, CANNOT_CHANGE_POSITION, UNTARGETABLE_BY_SPELLS, NO_TRAPS_ON_YOUR_TURN, ATTACK_ONLY_IF_ALONE, EXTRA_ATTACK_MONSTERS_ONLY; global locks NO_TRAPS and NO_SPELLS for any card). A Spell or Trap may take \"grant\": {\"who\", \"filter\" with card_kind MONSTER} to give its monster flags to the matching face-up monsters. No steps, no script row, one per card, and it counts as one of the card's entries.",
   "scripts": [
     {
       "cardId": "ONE_DAY_OF_PEACE",
@@ -602,7 +602,7 @@
     },
     {
       "cardId": "DOOM_VIRUS_DRAGON",
-      "trigger": "ON_SUMMON",
+      "trigger": "ON_SUMMON", "fires_without_target": true,
       "steps": [
         { "op": "SK_DESTROY", "who": "OPP", "zone": "MONSTERS", "count": "ALL",
           "filter": { "card_kind": "MONSTER", "atk_min": 1500 } }
@@ -618,7 +618,7 @@
     },
     {
       "cardId": "REPTILIANNE_GARDNA",
-      "trigger": "ON_DESTROYED",
+      "trigger": "ON_DESTROYED", "fires_without_target": true,
       "steps": [
         { "op": "SK_SEARCH", "count": 1,
           "filter": { "card_kind": "MONSTER", "name_contains": "Reptilianne" } }
@@ -635,7 +635,7 @@
     },
     {
       "cardId": "GRAVEKEEPERS_CHIEF",
-      "trigger": "ON_SUMMON",
+      "trigger": "ON_SUMMON", "fires_without_target": true,
       "steps": [
         { "op": "SK_SPECIAL_SUMMON", "from": "GRAVEYARD", "count": 1,
           "filter": { "card_kind": "MONSTER", "name_contains": "Gravekeeper" } }
@@ -643,7 +643,7 @@
     },
     {
       "cardId": "YELLOW_GADGET",
-      "trigger": "ON_SUMMON",
+      "trigger": "ON_SUMMON", "fires_without_target": true,
       "steps": [
         { "op": "SK_SEARCH", "count": 1,
           "filter": { "card_kind": "MONSTER", "card_id": "GREEN_GADGET" } }
@@ -667,6 +667,7 @@
     {
       "cardId": "GRAVEKEEPERS_CANNONHOLDER",
       "trigger": "IGNITION",
+      "opt": false,
       "steps": [
         { "op": "SK_DESTROY", "who": "SELF", "zone": "MONSTERS", "count": 1, "pick": true,
           "filter": { "card_kind": "MONSTER", "name_contains": "Gravekeeper", "exclude_self": true } },
@@ -685,11 +686,65 @@
     {
       "cardId": "THE_CREATOR_INCARNATE",
       "trigger": "IGNITION",
+      "opt": false,
       "steps": [
         { "op": "SK_DESTROY", "who": "SELF", "zone": "MONSTERS", "count": 1,
           "filter": { "card_id": "THE_CREATOR_INCARNATE", "face_up_only": true } },
         { "op": "SK_SPECIAL_SUMMON", "from": "HAND", "count": 1,
           "filter": { "card_kind": "MONSTER", "card_id": "THE_CREATOR" } }
+      ]
+    },
+    {
+      "cardId": "SPIRIT_REAPER",
+      "trigger": "RULE",
+      "rules": ["CANNOT_BE_DESTROYED_BY_BATTLE"]
+    },
+    {
+      "cardId": "BLACK_LUSTER_SOLDIER_ENVOY_OF_THE_BEGINNING",
+      "trigger": "IGNITION",
+      "steps": [
+        { "op": "SK_BANISH", "who": "BOTH", "zone": "FIELD", "count": 1, "pick": true,
+          "filter": { "card_kind": "MONSTER" } }
+      ]
+    },
+    {
+      "cardId": "EMERGENCY_PROVISIONS",
+      "trigger": "ACTIVATE",
+      "kind": "SPELL",
+      "steps": [
+        { "op": "SK_DESTROY", "who": "SELF", "zone": "SPELL_TRAP", "count": 1, "pick": true,
+          "filter": { "card_kind": "SPELL_OR_TRAP", "face_up_only": true, "exclude_self": true } },
+        { "op": "SK_CHANGE_LP", "who": "SELF", "amount": 1000 }
+      ]
+    },
+    {
+      "cardId": "KING_DRAGUN",
+      "trigger": "IGNITION",
+      "steps": [
+        { "op": "SK_SPECIAL_SUMMON", "from": "HAND", "count": 1,
+          "filter": { "card_kind": "MONSTER", "type": "DRAGON" } }
+      ]
+    },
+    {
+      "cardId": "RED_GADGET",
+      "trigger": "ON_SUMMON", "fires_without_target": true,
+      "steps": [
+        { "op": "SK_SEARCH", "count": 1, "filter": { "card_id": "YELLOW_GADGET" } }
+      ]
+    },
+    {
+      "cardId": "SPELL_ABSORPTION",
+      "trigger": "ACTIVATE",
+      "kind": "SPELL",
+      "steps": [
+        { "op": "SK_CHANGE_LP", "who": "SELF", "amount": 500 }
+      ]
+    },
+    {
+      "cardId": "SILENT_SWORDSMAN_LV7",
+      "trigger": "ON_OPP_ACTIVATE",
+      "steps": [
+        { "op": "SK_NEGATE" }
       ]
     },
     {
@@ -732,7 +787,406 @@
      "comment": "Designer decision: during your Standby Phase, inflict 500 damage to your opponent (once per Wheel that is still face-up).",
      "steps": [
        {"op": "SK_CHANGE_LP", "who": "OPP", "amount": -500}
+     ]},
+    {"cardId": "BLUE_EYES_SHINING_DRAGON", "trigger": "PERMANENT",
+     "comment": "Designer decision: while face-up, gains 1 stage (500 ATK and DEF) for each Dragon monster in your Graveyard. The summon procedure (legacy file) and the targeting immunity are not in this entry.",
+     "steps": [
+       {"op": "SK_STAGE_PER_COUNT", "who": "SELF", "zone": "GRAVEYARD", "amount": 1,
+        "filter": {"card_kind": "MONSTER", "type": "DRAGON"}}
+     ]},
+    {"cardId": "SPEAR_DRAGON", "trigger": "RULE", "rules": ["PIERCING"],
+     "comment": "Designer decision: Piercing only. The printed self-switch to Defense Position after attacking is dropped."},
+    {"cardId": "KAISER_GLIDER", "trigger": "ON_DESTROYED", "fires_without_target": true,
+     "comment": "Designer decision: when destroyed and sent to the GY, return 1 monster on the field to its owner's hand (the player picks with the cursor). The equal-ATK battle protection is dropped.",
+     "steps": [
+       {"op": "SK_RETURN_TO_HAND", "who": "BOTH", "count": 1, "pick": true,
+        "filter": {"card_kind": "MONSTER"}}
+     ]},
+    {"cardId": "MEFIST_THE_INFERNAL_GENERAL", "trigger": "RULE", "rules": ["PIERCING"],
+     "comment": "Designer decision: Piercing only. The random discard on battle damage is dropped (needs a battle-damage trigger)."},
+    {"cardId": "AIRKNIGHT_PARSHATH", "trigger": "RULE", "rules": ["PIERCING"],
+     "comment": "Designer decision: Piercing only. The draw on battle damage is dropped (needs a battle-damage trigger)."},
+    {"cardId": "MATAZA_THE_ZAPPER", "trigger": "RULE", "rules": ["EXTRA_ATTACK"],
+     "comment": "Designer decision: one extra attack per turn. The control-switch immunity is dropped."},
+    {"cardId": "GOBLIN_KING", "trigger": "PERMANENT",
+     "comment": "Designer decision: ATK and DEF are each 500 x the number of Fiend-Type monsters on the field, this card included. The cannot-be-attacked rule is dropped. Base ATK and DEF in card data are 0.",
+     "steps": [
+       {"op": "SK_STAGE_PER_COUNT", "who": "BOTH", "zone": "FIELD", "amount": 1,
+        "filter": {"card_kind": "MONSTER", "type": "FIEND"}}
+     ]},
+    {"cardId": "GRANADORA", "trigger": "ON_DESTROYED",
+     "comment": "Designer decision: when destroyed and sent to the GY, its owner takes 2000 damage. The Summon gain of 1000 LP is dropped.",
+     "steps": [
+       {"op": "SK_CHANGE_LP", "who": "SELF", "amount": -2000}
+     ]},
+    {"cardId": "GYAKU_GIRE_PANDA", "trigger": "RULE", "rules": ["PIERCING"],
+     "comment": "Designer decision: Piercing only. The +500 ATK per opponent monster is dropped, so base ATK 800 stays."},
+    {"cardId": "SIXTH_SENSE", "kind": "TRAP", "trigger": "TRAP_ON_OPP_TURN_START",
+     "comment": "Designer decision (S1b pilot): when this card is activated, draw 1 card. The dice declaration of the old text is dropped. The card popup text is not changed by this entry.",
+     "steps": [
+       {"op": "SK_DRAW", "who": "SELF", "count": 1}
+     ]},
+    {"cardId": "ATTACK_GUIDANCE_ARMOR", "kind": "TRAP", "trigger": "TRAP_ON_ATTACK",
+     "comment": "Designer decision (S1b pilot): when a monster declares an attack, destroy that attacking monster. The attack-target change of the old text is dropped. The card popup text is not changed by this entry. S5b: SK_NEGATE_ATTACK added, so the window cancels the attack (the attacker is destroyed).",
+     "steps": [
+       {"op": "SK_DESTROY", "target": "ATTACKER"},
+       {"op": "SK_NEGATE_ATTACK"}
+     ]},
+    {"cardId": "ROBBIN_GOBLIN", "kind": "TRAP", "trigger": "TRAP_ON_BATTLE_DAMAGE_DEALT", "stays_on_field": true,
+     "comment": "Designer decision (S1b pilot): when a monster you control inflicts battle damage to your opponent, your opponent discards 1 random card. Stays face-up. The card popup text is not changed by this entry.",
+     "steps": [
+       {"op": "SK_DISCARD", "who": "OPP", "count": 1}
+     ]},
+    {"cardId": "ROBBIN_ZOMBIE", "kind": "TRAP", "trigger": "TRAP_ON_BATTLE_DAMAGE_DEALT", "stays_on_field": true,
+     "comment": "Designer decision (B2): when a monster you control inflicts battle damage to your opponent, your opponent sends the top card of their Deck to the GY. Stays face-up. The Pyramid of Light summon and the half-DEF damage are dropped.",
+     "steps": [
+       {"op": "SK_MILL", "who": "OPP", "count": 1}
+     ]},
+    {"cardId": "DES_COUNTERBLOW", "kind": "TRAP", "trigger": "TRAP_ON_DIRECT_DAMAGE_TAKEN", "stays_on_field": true,
+     "comment": "Designer decision (B2): when a monster inflicts battle damage to your Life Points by attacking directly, destroy that monster. Stays face-up (Continuous Trap in the card dossier).",
+     "steps": [
+       {"op": "SK_DESTROY", "target": "ATTACKER"}
+     ]},
+    {"cardId": "DAMAGE_POLARIZER", "kind": "TRAP", "trigger": "TRAP_ON_OPP_SPELL",
+     "comment": "Designer decision (B2): when your opponent activates a Spell Card, negate that activation and destroy it; each player draws 1 card. The damage-only restriction and the Monster / Trap activations are dropped.",
+     "steps": [
+       {"op": "SK_NEGATE"},
+       {"op": "SK_DRAW", "who": "BOTH", "count": 1}
+     ]},
+    {"cardId": "ATTACK_AND_RECEIVE", "kind": "TRAP", "trigger": "TRAP_ON_DAMAGE_TAKEN",
+     "comment": "Designer decision (B2): when you take damage to your Life Points, inflict 700 damage to your opponent's Life Points. The +300 per Attack and Receive in the GY is dropped (CHANGE_LP takes a fixed amount).",
+     "steps": [
+       {"op": "SK_CHANGE_LP", "who": "OPP", "amount": -700}
+     ]},
+    {"cardId": "NEEDLE_WALL", "kind": "TRAP", "trigger": "TRAP_ON_OPP_TURN_START", "stays_on_field": true,
+     "comment": "Designer decision (B2): the opponent's turn start flips this trap face-up, so it can act in your Standby Phase. The d6 column roll is dropped.",
+     "steps": []},
+    {"cardId": "NEEDLE_WALL", "kind": "TRAP", "trigger": "TRAP_ON_MY_STANDBY", "stays_on_field": true,
+     "comment": "Designer decision (B2): during your Standby Phase, destroy 1 face-up monster your opponent controls. You pick on your own turn; the AI and the opponent's turn take the automatic choice (not a random column).",
+     "steps": [
+       {"op": "SK_DESTROY", "who": "OPP", "zone": "MONSTERS", "count": 1, "pick": true,
+        "filter": {"card_kind": "MONSTER", "face_up_only": true}}
+     ]},
+    {"cardId": "ROPE_OF_LIFE", "kind": "TRAP", "trigger": "TRAP_ON_OPP_TURN_START",
+     "comment": "Designer decision (B2): when this card is activated, Special Summon 1 monster from your Graveyard. Activation is moved to the start of the opponent's turn; the battle trigger, the hand cost and the +800 ATK are dropped.",
+     "steps": [
+       {"op": "SK_SPECIAL_SUMMON", "from": "GRAVEYARD", "count": 1, "filter": {"card_kind": "MONSTER"}}
+     ]},
+    {"cardId": "RITE_OF_SPIRIT", "kind": "TRAP", "trigger": "TRAP_ON_OPP_TURN_START",
+     "comment": "Designer decision (B2): Special Summon 1 Gravekeeper's monster from your Graveyard. Activation is moved to the start of the opponent's turn; the Necrovalley immunity is dropped.",
+     "steps": [
+       {"op": "SK_SPECIAL_SUMMON", "from": "GRAVEYARD", "count": 1,
+        "filter": {"card_kind": "MONSTER", "name_contains": "Gravekeeper"}}
+     ]},
+    {"cardId": "DRAMATIC_RESCUE", "kind": "TRAP", "trigger": "TRAP_ON_OPP_TURN_START",
+     "comment": "Designer decision (B2): return 1 face-up Amazoness monster you control to your hand; then Special Summon 1 monster from your hand. Activation is moved to the start of the opponent's turn; the 'targets an Amazoness' activation condition is dropped.",
+     "steps": [
+       {"op": "SK_RETURN_TO_HAND", "who": "SELF", "count": 1, "pick": true,
+        "filter": {"card_kind": "MONSTER", "name_contains": "Amazoness", "face_up_only": true}},
+       {"op": "SK_SPECIAL_SUMMON", "from": "HAND", "count": 1, "filter": {"card_kind": "MONSTER"}}
+     ]},
+    {"cardId": "FORGOTTEN_TEMPLE_OF_THE_DEEP", "kind": "TRAP", "trigger": "TRAP_ON_OPP_TURN_START",
+     "comment": "Designer decision (B2): banish 1 Level 4 or lower Fish, Sea Serpent or Aqua monster you control (the filter takes those three types). The Umi name change, the once-per-turn ignition and the End Phase Special Summon are dropped.",
+     "steps": [
+       {"op": "SK_BANISH", "who": "SELF", "zone": "MONSTERS", "count": 1, "pick": true,
+        "filter": {"card_kind": "MONSTER", "level_max": 4, "types": ["FISH", "SEA_SERPENT", "AQUA"]}}
+     ]},
+    {"cardId": "CURSE_OF_DARKNESS", "kind": "TRAP", "trigger": "TRAP_ON_ANY_SPELL", "stays_on_field": true,
+     "comment": "Designer decision (S2 pilot): each time a Spell Card is activated (either player), the player who activated it takes 1000 damage. The damage fires at activation, before the Spell resolves (the event's point), not after it. Stays face-up. The card popup text is changed to the suggestion's new text.",
+     "steps": [
+       {"op": "SK_CHANGE_LP", "who": "EVENT_CONTROLLER", "amount": -1000}
+     ]},
+    {"cardId": "KING_TIGER_WANGHU", "trigger": "ON_OPP_SUMMON", "fires_without_target": true,
+     "comment": "Designer decision (S2 pilot): when the opponent Normal or Special Summons a face-up monster with 1400 or less ATK, destroy it (while this card is face-up). Summon procedures: none.",
+     "steps": [
+       {"op": "SK_DESTROY", "target": "EVENT",
+        "filter": {"card_kind": "MONSTER", "atk_max": 1400, "face_up_only": true}}
+     ]},
+    {"cardId": "RAIGEKI_BREAK", "kind": "TRAP", "trigger": "TRAP_ON_OPP_TURN_START",
+     "comment": "Designer decision (S3 pilot): when this card is activated, discard 1 card, then destroy 1 card on the field (either side). Activation is moved to the start of the opponent's turn, as Rope of Life and the other turn-start Traps are. The pick flags are read whenever the controller is the human, on either turn (effect_skeleton_ops.c ShouldAskPlayer), so on this trigger the human picks the discard and the field target with the cursor, and the AI takes the automatic choice. The card popup text is the suggested text.",
+     "steps": [
+       {"op": "SK_DISCARD", "who": "SELF", "count": 1, "pick": true},
+       {"op": "SK_DESTROY", "who": "BOTH", "zone": "FIELD", "count": 1, "pick": true}
+     ]},
+    {"cardId": "SOLEMN_JUDGMENT", "kind": "TRAP", "trigger": "TRAP_ON_OPP_SPELL",
+     "comment": "Designer decision (S3 pilot): when a Spell Card is activated, pay half your LP (a cost, rounded down); negate the activation, and that card is destroyed. Only Spells are seen (a Trap or Monster activation does not reach this trap), and the Summon negation is dropped. The card popup text is the suggested text.",
+     "steps": [
+       {"op": "SK_CHANGE_LP", "who": "SELF", "amount": "HALF"},
+       {"op": "SK_NEGATE"}
+     ]},
+    {"cardId": "GUARDIAN_TREASURE", "kind": "SPELL", "trigger": "ACTIVATE",
+     "comment": "B3a: one-shot spell (the Draw Phase bonus is dropped). SK_REQUIRE hand_min 4 is the cost gate; the discard is random.",
+     "steps": [
+       {"op": "SK_REQUIRE", "who": "SELF", "hand_min": 4},
+       {"op": "SK_DISCARD", "who": "SELF", "count": 4},
+       {"op": "SK_DRAW", "who": "SELF", "count": 2}
+     ]},
+    {"cardId": "REAPER_ON_THE_NIGHTMARE", "trigger": "ON_BATTLE_DAMAGE", "fires_without_target": true,
+     "comment": "B3a: fires on any battle damage this card inflicts (the direct-attack condition is dropped).",
+     "steps": [
+       {"op": "SK_DISCARD", "who": "OPP", "count": 1}
+     ]},
+    {"cardId": "AMAZONESS_TIGER", "trigger": "PERMANENT",
+     "comment": "B3a: +1 stage (500 ATK and DEF) per Amazoness monster you control, counting itself. Uniqueness and the attack lock are dropped.",
+     "steps": [
+       {"op": "SK_STAGE_PER_COUNT", "who": "SELF", "zone": "MONSTERS", "amount": 1,
+        "filter": {"card_kind": "MONSTER", "name_contains": "Amazoness"}}
+     ]},
+    {"cardId": "DARK_DUST_SPIRIT", "trigger": "ON_SUMMON", "fires_without_target": true,
+     "comment": "B3a: every summon mode; the flip route and the End Phase return are dropped. Gods are skipped by SK_DESTROY.",
+     "steps": [
+       {"op": "SK_DESTROY", "who": "BOTH", "zone": "MONSTERS", "count": "ALL",
+        "filter": {"card_kind": "MONSTER", "face_up_only": true, "exclude_self": true}}
+     ]},
+    {"cardId": "HARPIE_LADY_1", "trigger": "PERMANENT",
+     "comment": "B3a: recomputed each permanent scan (TEMP stages). Each face-up copy applies once, so copies stack; designer to confirm.",
+     "steps": [
+       {"op": "SK_STAGE", "who": "BOTH", "mode": "TEMP", "count": "ALL", "amount": 1,
+        "filter": {"card_kind": "MONSTER", "attribute": "WIND"}}
+     ]},
+    {"cardId": "NECROVALLEY", "trigger": "PERMANENT",
+     "comment": "B3a: aura of the face-up Field Spell (TEMP stages, recomputed each scan). Activation stays in C; the old C stat bonus is removed.",
+     "steps": [
+       {"op": "SK_STAGE", "who": "BOTH", "mode": "TEMP", "count": "ALL", "amount": 1,
+        "filter": {"card_kind": "MONSTER", "name_contains": "Gravekeeper"}}
+     ]},
+    {"cardId": "HORUS_THE_BLACK_FLAME_DRAGON_LV8", "trigger": "ON_OPP_ACTIVATE",
+     "comment": "B3a: once per turn (forced), mandatory. Opponent's Spells only.",
+     "steps": [
+       {"op": "SK_NEGATE"}
+     ]},
+    {"cardId": "DARK_MAGICIAN_OF_CHAOS", "trigger": "ON_SUMMON", "fires_without_target": true, "opt": true,
+     "comment": "B3a: designer decision: On-Summon instead of End Phase. The battle banish and the permanent-scan add are dropped.",
+     "steps": [
+       {"op": "SK_ADD_FROM_GY", "count": 1, "filter": {"card_kind": "SPELL"}}
+     ]},
+    {"cardId": "BURNING_LAND", "kind": "SPELL", "trigger": "ON_STANDBY",
+     "comment": "B3b: the controller's own Standby Phase: the controller takes 500 (per face-up copy). The activation and its field-spell destroy stay in C (spell_effects/burning_land.c).",
+     "steps": [
+       {"op": "SK_CHANGE_LP", "who": "SELF", "amount": -500}
+     ]},
+    {"cardId": "BURNING_LAND", "kind": "SPELL", "trigger": "ON_END_PHASE",
+     "comment": "B3b: fires at the turn boundary into the opponent's turn (the copy sits on the side whose turn just ended), so the opponent takes 500 at their own Standby Phase. Per face-up copy.",
+     "steps": [
+       {"op": "SK_CHANGE_LP", "who": "OPP", "amount": -500}
+     ]},
+    {"cardId": "BIG_BANG_SHOT", "kind": "SPELL", "trigger": "ACTIVATE",
+     "comment": "B3b: normal Spell. Designer decision: choose 1 face-up monster you control; it gains 1 perm stage (500 ATK and DEF) for good. The spell goes to the GY after resolving. Piercing and banish are dropped.",
+     "steps": [
+       {"op": "SK_STAGE", "who": "SELF", "mode": "PERM", "count": 1, "amount": 1, "pick": true}
+     ]},
+    {"cardId": "PREMATURE_BURIAL", "kind": "SPELL", "trigger": "ACTIVATE",
+     "comment": "B3b: pay 800 LP, then Special Summon the most recent monster in your GY. No equip link (the summon is not destroyed when this card leaves) and no GY choice (newest GY match is taken). Goes to the GY after resolving.",
+     "steps": [
+       {"op": "SK_REQUIRE", "lp_min": 800},
+       {"op": "SK_CHANGE_LP", "who": "SELF", "amount": -800},
+       {"op": "SK_SPECIAL_SUMMON", "from": "GRAVEYARD", "count": 1, "filter": {"card_kind": "MONSTER"}}
+     ]},
+    {"cardId": "MASK_OF_THE_ACCURSED", "kind": "SPELL", "trigger": "ACTIVATE", "stays_on_field": true,
+     "comment": "B3b: Nightmare Wheel shape. Bind 1 monster your opponent controls: it cannot attack. The bind ends and this card is destroyed when the target leaves. The Standby damage is the ON_STANDBY entry.",
+     "steps": [
+       {"op": "SK_BIND", "who": "OPP", "pick": true, "rules": ["CANNOT_ATTACK"], "destroy_self_when_target_leaves": true}
+     ]},
+    {"cardId": "MASK_OF_THE_ACCURSED", "kind": "SPELL", "trigger": "ON_STANDBY",
+     "comment": "B3b: during your Standby Phase, inflict 500 damage to your opponent (per face-up copy).",
+     "steps": [
+       {"op": "SK_CHANGE_LP", "who": "OPP", "amount": -500}
+     ]},
+    {"cardId": "ROYAL_MAGICAL_LIBRARY", "trigger": "ON_ANY_SPELL", "show_text": false,
+     "comment": "B3b: each time a Spell is activated (either player), place 1 Spell Counter at activation, max 3. Replaces the on-resolve counter in spell_counter_on_resolve.c.",
+     "steps": [
+       {"op": "SK_ADD_COUNTER", "count": 1, "max": 3}
+     ]},
+    {"cardId": "ROYAL_MAGICAL_LIBRARY", "trigger": "IGNITION", "opt": false,
+     "comment": "B3b: remove 3 Spell Counters: draw 1 card. No once-per-turn limit (the counters are the limit).",
+     "steps": [
+       {"op": "SK_REMOVE_COUNTER", "count": 3},
+       {"op": "SK_DRAW", "who": "SELF", "count": 1}
+     ]},
+    {"cardId": "SKILLED_DARK_MAGICIAN", "trigger": "ON_ANY_SPELL", "show_text": false,
+     "comment": "B3b: each time a Spell is activated (either player), place 1 Spell Counter at activation, max 3.",
+     "steps": [
+       {"op": "SK_ADD_COUNTER", "count": 1, "max": 3}
+     ]},
+    {"cardId": "SKILLED_DARK_MAGICIAN", "trigger": "IGNITION",
+     "comment": "B3b: remove 3 Spell Counters, send this card to the GY, then Special Summon 1 Dark Magician from your Deck (Deck only; hand and GY dropped).",
+     "steps": [
+       {"op": "SK_REMOVE_COUNTER", "count": 3},
+       {"op": "SK_SEND_SELF_TO_GY"},
+       {"op": "SK_SPECIAL_SUMMON", "from": "DECK", "count": 1, "filter": {"card_kind": "MONSTER", "card_id": "DARK_MAGICIAN"}}
+     ]},
+    {"cardId": "SKILLED_WHITE_MAGICIAN", "trigger": "ON_ANY_SPELL", "show_text": false,
+     "comment": "B3b: each time a Spell is activated (either player), place 1 Spell Counter at activation, max 3.",
+     "steps": [
+       {"op": "SK_ADD_COUNTER", "count": 1, "max": 3}
+     ]},
+    {"cardId": "SKILLED_WHITE_MAGICIAN", "trigger": "IGNITION",
+     "comment": "B3b: remove 3 Spell Counters, send this card to the GY, then Special Summon 1 Buster Blader from your Deck (Deck only; hand and GY dropped).",
+     "steps": [
+       {"op": "SK_REMOVE_COUNTER", "count": 3},
+       {"op": "SK_SEND_SELF_TO_GY"},
+       {"op": "SK_SPECIAL_SUMMON", "from": "DECK", "count": 1, "filter": {"card_kind": "MONSTER", "card_id": "BUSTER_BLADER"}}
+     ]},
+    {"cardId": "SILENT_SWORDSMAN_LV3", "trigger": "ON_STANDBY",
+     "comment": "Pilot S4a: During your Standby Phase: send this face-up card to the GY; Special Summon 1 Silent Swordsman LV5 from your Deck. The send runs first, so its zone is free for the summon.",
+     "steps": [
+       {"op": "SK_SEND_SELF_TO_GY"},
+       {"op": "SK_SPECIAL_SUMMON", "from": "DECK", "count": 1, "filter": {"card_id": "SILENT_SWORDSMAN_LV5"}}
+     ]},
+    {"cardId": "SILENT_SWORDSMAN_LV5", "trigger": "ON_STANDBY",
+     "comment": "Pilot S4a: During your Standby Phase: send this face-up card to the GY; Special Summon 1 Silent Swordsman LV7 from your Deck. Any Standby (the printed direct-attack condition is not in the vocabulary).",
+     "steps": [
+       {"op": "SK_SEND_SELF_TO_GY"},
+       {"op": "SK_SPECIAL_SUMMON", "from": "DECK", "count": 1, "filter": {"card_id": "SILENT_SWORDSMAN_LV7"}}
+     ]},
+    {"cardId": "THEINEN_THE_GREAT_SPHINX", "trigger": "ON_SUMMON",
+     "comment": "Pilot S4a: When this card is Summoned: pay 500 LP; it gains 3000 ATK and DEF until the End Phase (6 stages of 500). The gate needs 500 LP before the cost is paid.",
+     "steps": [
+       {"op": "SK_REQUIRE", "lp_min": 500},
+       {"op": "SK_CHANGE_LP", "who": "SELF", "amount": -500},
+       {"op": "SK_STAGE", "mode": "SELF_TURN", "amount": 6}
+     ]},
+    {"cardId": "THOUSAND_ENERGY", "kind": "SPELL", "trigger": "ACTIVATE",
+     "comment": "Pilot S4a: All face-up Level 2 monsters you control gain 1000 ATK and DEF until the End Phase (2 stages of 500). The Normal-monster and no-token limits are not in this entry (no filter key), and the printed End Phase destroy is dropped by the suggestion.",
+     "steps": [
+       {"op": "SK_STAGE", "who": "SELF", "mode": "TURN", "count": "ALL", "amount": 2,
+        "filter": {"card_kind": "MONSTER", "level_min": 2, "level_max": 2}}
      ]}
+    ,
+    {
+      "cardId": "RYU_KISHIN_CLOWN",
+      "trigger": "ON_SUMMON",
+      "comment": "Pilot S4b: when this card is Summoned, the player (or the AI) changes the battle position of 1 face-up monster on the field. TOGGLE flips it. The Effect-menu toggle is dropped (the printed text has only the summon trigger).",
+      "steps": [
+        {"op": "SK_CHANGE_POSITION", "who": "BOTH", "count": 1, "position": "TOGGLE", "pick": true,
+         "filter": {"card_kind": "MONSTER", "face_up_only": true}}
+      ]
+    },
+    {
+      "cardId": "BATTLE_MANIA",
+      "trigger": "TRAP_ON_OPP_TURN_START",
+      "comment": "Pilot S4b: at the start of the opponent's turn, their face-up monsters change to Attack Position. Activation is moved to the turn start, as the other turn-start Traps are; the must-attack and no-position-change riders are dropped (not in the new text).",
+      "steps": [
+        {"op": "SK_CHANGE_POSITION", "who": "OPP", "count": "ALL", "position": "ATTACK",
+         "filter": {"card_kind": "MONSTER", "face_up_only": true}}
+      ]
+    },
+    {
+      "cardId": "LEVEL_LIMIT_AREA_B",
+      "kind": "SPELL",
+      "trigger": "PERMANENT",
+      "comment": "Pilot S4b: while this card is face-up, face-up Level 4+ monsters are in Defense Position. Re-applied each scan. Activation and the Level 4+ attack ban stay in C (level_limit_area_b.c).",
+      "steps": [
+        {"op": "SK_CHANGE_POSITION", "who": "BOTH", "count": "ALL", "position": "DEFENSE",
+         "filter": {"card_kind": "MONSTER", "level_min": 4}}
+      ]
+    },
+    {
+      "cardId": "OJAMA_TRIO",
+      "trigger": "TRAP_ON_OPP_TURN_START",
+      "comment": "Pilot S4b: at the start of the opponent's turn, Special Summon 3 Ojama Tokens to their field in Defense Position. No Ojama Token card exists, so the stand-in MOON_TOKEN is used (as Scapegoat and Lekunga do). The 300-damage rider and the Tribute lock are dropped.",
+      "steps": [
+        {"op": "SK_TOKEN", "who": "OPP", "count": 3, "token": "MOON_TOKEN", "position": "DEFENSE"}
+      ]
+    },
+    {
+      "cardId": "STRAY_LAMBS",
+      "kind": "SPELL",
+      "trigger": "ACTIVATE",
+      "comment": "Pilot S4b: Special Summon 2 Lamb Tokens in Defense Position. No Lamb Token card exists, so the stand-in MOON_TOKEN is used. The no-Normal-Summon rider is dropped (not in the new text).",
+      "steps": [
+        {"op": "SK_TOKEN", "who": "SELF", "count": 2, "token": "MOON_TOKEN", "position": "DEFENSE"}
+      ]
+    },
+    {
+      "cardId": "LEKUNGA",
+      "trigger": "IGNITION",
+      "opt": false,
+      "comment": "Pilot S4b: banish 2 WATER monsters from your GY (all or nothing, exact); Special Summon 1 Lekunga Token in Attack Position. The token is the stand-in MOON_TOKEN, as before. No once-per-turn limit (the printed text has none).",
+      "steps": [
+        {"op": "SK_BANISH", "who": "SELF", "zone": "GRAVEYARD", "count": 2, "exact": true,
+         "filter": {"card_kind": "MONSTER", "attribute": "AQUA"}},
+        {"op": "SK_TOKEN", "who": "SELF", "count": 1, "token": "MOON_TOKEN", "position": "ATTACK"}
+      ]
+    },
+    {"cardId": "MAZERA_DEVILLE", "trigger": "ON_SUMMON", "comment": "B4: when summoned while Pandemonium is face-up on its controller's side, the opponent discards 3 random cards. The Effect-menu discard and mill are not printed and are dropped. The summon procedure stays in C.", "steps": [{"op": "SK_REQUIRE", "who": "SELF", "card_on_field": "PANDEMONIUM"}, {"op": "SK_DISCARD", "who": "OPP", "count": 3}]},
+    {"cardId": "HORUS_THE_BLACK_FLAME_DRAGON_LV6", "trigger": "ON_BATTLE_DESTROYS", "comment": "B4: after this card destroys a monster by battle, send it to the GY and Special Summon Horus LV8 from the Deck. Moved from the End Phase; the hand source and the Spell immunity are dropped.", "steps": [{"op": "SK_SEND_SELF_TO_GY"}, {"op": "SK_SPECIAL_SUMMON", "from": "DECK", "count": 1, "filter": {"card_kind": "MONSTER", "card_id": "HORUS_THE_BLACK_FLAME_DRAGON_LV8"}}]},
+    {"cardId": "SILENT_MAGICIAN_LV4", "trigger": "ON_ANY_SPELL", "show_text": false, "comment": "B4: each Spell activation (either duelist) places 1 Spell Counter, max 5. The 500 ATK per counter is not in the new text and is dropped.", "steps": [{"op": "SK_ADD_COUNTER", "count": 1, "max": 5}]},
+    {"cardId": "SILENT_MAGICIAN_LV4", "trigger": "ON_STANDBY", "comment": "B4: Standby Phase with 5 counters: remove them, send this card to the GY and Special Summon Silent Magician LV8 from the Deck. SK_REMOVE_COUNTER's gate holds the row back with fewer than 5 counters. Mandatory; the hand source is dropped.", "steps": [{"op": "SK_REMOVE_COUNTER", "count": 5}, {"op": "SK_SEND_SELF_TO_GY"}, {"op": "SK_SPECIAL_SUMMON", "from": "DECK", "count": 1, "filter": {"card_kind": "MONSTER", "card_id": "SILENT_MAGICIAN_LV8"}}]},
+    {"cardId": "TRIANGLE_ECSTASY_SPARK", "kind": "SPELL", "trigger": "ACTIVATE", "comment": "B4: all face-up Harpie Lady Sisters on both sides gain 1 stage (500) of ATK and DEF until the End Phase (mode TURN). The Trap lock is dropped.", "steps": [{"op": "SK_STAGE", "who": "BOTH", "mode": "TURN", "count": "ALL", "amount": 1, "filter": {"card_kind": "MONSTER", "name_contains": "Harpie Lady Sisters"}}]},
+    {"cardId": "RING_OF_DESTRUCTION", "kind": "TRAP", "trigger": "TRAP_ON_OPP_TURN_START", "comment": "S5a: at the start of the opponent's turn, destroy 1 face-up monster they control with ATK at or below their LP (the cursor, else the automatic choice); both players take its original ATK. The Makyura hand play and the placement trigger are dropped.", "steps": [{"op": "SK_DESTROY", "who": "OPP", "zone": "MONSTERS", "count": 1, "pick": true, "filter": {"card_kind": "MONSTER", "face_up_only": true, "atk_max_lp": true}}, {"op": "SK_CHANGE_LP", "who": "BOTH", "amount": {"from": "LAST_CARD", "stat": "ATK", "sign": -1}}]},
+    {"cardId": "SPHINX_TELEIA", "trigger": "ON_BATTLE_DESTROYS", "comment": "S5a: after this card destroys a monster by battle, the opponent takes half that monster's DEF. The entry has no Defense Position check (no position key), so any monster this card destroys counts.", "steps": [{"op": "SK_CHANGE_LP", "who": "OPP", "amount": {"from": "LAST_CARD", "stat": "DEF", "sign": -1, "div": 2}}]},
+    {"cardId": "THESTALOS_THE_FIRESTORM_MONARCH", "trigger": "ON_SUMMON", "comment": "S5a: when this card is summoned (the trigger fires for every Summon mode), the opponent discards 1 random card; if it was a monster, the opponent takes its Level x 100. The Tribute trigger and the Effect-menu ignition are dropped.", "steps": [{"op": "SK_DISCARD", "who": "OPP", "count": 1}, {"op": "SK_CHANGE_LP", "who": "OPP", "amount": {"from": "LAST_CARD", "stat": "LEVEL", "sign": -1, "mul": 100}}]},
+    {"cardId": "AUTONOMOUS_ACTION_UNIT", "kind": "SPELL", "trigger": "ACTIVATE", "comment": "S5a: pay 1500 LP, then Special Summon the most recent monster in the opponent's Graveyard to your field. A normal Spell now: the equip link and the destroy-on-leave rider are dropped. Goes to the Graveyard after resolving.", "steps": [{"op": "SK_REQUIRE", "lp_min": 1500}, {"op": "SK_CHANGE_LP", "who": "SELF", "amount": -1500}, {"op": "SK_SPECIAL_SUMMON", "from": "GRAVEYARD", "from_who": "OPP", "count": 1, "filter": {"card_kind": "MONSTER"}}]},
+    {"cardId": "MAGICIANS_CIRCLE", "kind": "TRAP", "trigger": "TRAP_ON_ATTACK", "comment": "S5a: when an opponent's monster declares an attack, each player Special Summons 1 Spellcaster of 2000 or less ATK from their Deck. Two steps, one per player. The activation gate needs a target for every step, so the trap stays unused unless both players can summon.", "steps": [{"op": "SK_SPECIAL_SUMMON", "from": "DECK", "count": 1, "filter": {"card_kind": "MONSTER", "type": "SPELLCASTER", "atk_max": 2000}}, {"op": "SK_SPECIAL_SUMMON", "from": "DECK", "from_who": "OPP", "to_who": "OPP", "count": 1, "filter": {"card_kind": "MONSTER", "type": "SPELLCASTER", "atk_max": 2000}}]},
+    {"cardId": "SKULL_INVITATION", "kind": "TRAP", "trigger": "TRAP_ON_CARD_SENT_TO_GY", "stays_on_field": true, "comment": "S5b: each time a card is sent from the field to the Graveyard, its owner takes 300 damage. Per copy: two face-up copies each deal it. Either side's backrow; a copy does not react to its own leaving.", "steps": [{"op": "SK_CHANGE_LP", "who": "EVENT_OWNER", "amount": -300}]},
+    {"cardId": "FATAL_ABACUS", "kind": "TRAP", "trigger": "TRAP_ON_CARD_SENT_TO_GY", "stays_on_field": true, "event_filter": {"card_kind": "MONSTER"}, "comment": "S5b: each time a monster is sent from the field to the Graveyard, its owner takes 500 damage. event_filter MONSTER: a Spell or Trap sent does nothing.", "steps": [{"op": "SK_CHANGE_LP", "who": "EVENT_OWNER", "amount": -500}]},
+    {"cardId": "MIRROR_WALL", "kind": "TRAP", "trigger": "TRAP_ON_ATTACK", "stays_on_field": true, "comment": "S5b: while face-up, each monster the opponent controls that declares an attack has its ATK halved. No SK_NEGATE_ATTACK: the attack goes on with the halved ATK. Once per attacker while this card stays (effect_atk_scale.c). Its Standby upkeep (2000 LP or destroy) is dropped (suggestions.json effect 2).", "steps": [{"op": "SK_ATK_SCALE", "target": "ATTACKER", "factor": "HALF"}]},
+    {"cardId": "LIMITER_REMOVAL", "kind": "SPELL", "trigger": "ACTIVATE", "comment": "S5b: double the ATK of all face-up Machine monsters you control; destroy those monsters in the End Phase (the record is taken now, face-up Machines only).", "steps": [{"op": "SK_ATK_SCALE", "who": "SELF", "count": "ALL", "factor": "DOUBLE", "filter": {"card_kind": "MONSTER", "type": "MACHINE", "face_up_only": true}}, {"op": "SK_DESTROY_AT_END_PHASE", "who": "SELF", "filter": {"card_kind": "MONSTER", "type": "MACHINE", "face_up_only": true}}]},
+    {"cardId": "GRAVITY_BIND", "trigger": "RULE", "rules": ["CANNOT_ATTACK"], "grant": {"who": "BOTH", "filter": {"card_kind": "MONSTER", "level_min": 4}}, "comment": "S6a: while this trap is face-up, Level 4 or higher monsters (both sides) cannot attack. The trap activation (flip in response to a Level 4+ attack) stays in C (trap_effects/gravity_bind.c)."},
+    {"cardId": "DRAGON_S_RAGE", "trigger": "RULE", "rules": ["PIERCING"], "grant": {"who": "SELF", "filter": {"card_kind": "MONSTER", "type": "DRAGON"}}, "comment": "S6a: while this trap is face-up, Dragon monsters you control have PIERCING. The turn-start flip stays in C; its destroy is dropped (suggestions.json)."},
+    {"cardId": "ROYAL_DECREE", "trigger": "RULE", "rules": ["NO_TRAPS"], "comment": "S6a: global lock. While this trap is face-up, no other Trap can be activated by either player. The chain activation stays in C (trap_effects/royal_decree.c)."},
+    {"cardId": "SPELL_CANCELLER", "trigger": "RULE", "rules": ["NO_SPELLS"], "comment": "S6a: global lock. While this monster is face-up, no Spell Card can be activated by either player. The Spell destroy is dropped (suggestions.json)."},
+    {"cardId": "TWIN_SWORDS_OF_FLASHING_LIGHT_TRYCE", "kind": "SPELL", "trigger": "ACTIVATE", "stays_on_field": true, "comment": "S6a: equip (Spell stays face-up) to 1 monster you control: it has EXTRA_ATTACK. The bind ends and this card is destroyed when the target leaves. The -1 stage drawback is dropped (suggestions.json).", "steps": [{"op": "SK_BIND", "who": "SELF", "pick": true, "rules": ["EXTRA_ATTACK"], "destroy_self_when_target_leaves": true}]},
+    {"cardId": "ULTIMATE_OBEDIENT_FIEND", "trigger": "RULE", "rules": ["ATTACK_ONLY_IF_ALONE"], "comment": "S6a: this monster can attack only if it is the only card its controller has on the field and that controller has no cards in hand."},
+    {"cardId": "TYRANT_DRAGON", "trigger": "RULE", "rules": ["EXTRA_ATTACK_MONSTERS_ONLY"], "comment": "S6a: after its first attack, if the opponent controls a monster, it can attack once more (the second attack needs a monster target)."},
+    {"cardId": "MAGICIANS_VALKYRIA", "trigger": "RULE", "rules": ["CANNOT_BE_ATTACKED"], "grant": {"who": "SELF", "filter": {"card_kind": "MONSTER", "type": "SPELLCASTER", "exclude_self": true}}, "comment": "S6b: a monster grant. Your other face-up Spellcaster monsters cannot be chosen as attack targets (CANNOT_BE_ATTACKED). This card itself is not covered (exclude_self)."},
+    {"cardId": "RAREGOLD_ARMOR", "kind": "SPELL", "trigger": "ACTIVATE", "stays_on_field": true, "comment": "S6b: equip (Spell stays face-up) to 1 monster you control: your opponent can only attack that monster (MUST_BE_ATTACKED, no direct attacks). The bind ends and this card is destroyed when the target leaves. The dynamic equip (src_custom/spell_effects/dynamic_equip.c) no longer handles it.", "steps": [{"op": "SK_BIND", "who": "SELF", "pick": true, "rules": ["MUST_BE_ATTACKED"], "destroy_self_when_target_leaves": true}]},
+    {"cardId": "STAUNCH_DEFENDER", "kind": "TRAP", "trigger": "TRAP_ON_ATTACK", "comment": "S6b: when an opponent's monster declares an attack: select 1 face-up monster you control; from the next attack declaration until the End Phase, the opponent can only attack it (MUST_BE_ATTACKED, END_OF_TURN). It does not cancel the attack in progress. Pass-through row (no SK_NEGATE_ATTACK).", "steps": [{"op": "SK_BIND", "who": "SELF", "pick": true, "filter": {"card_kind": "MONSTER", "face_up_only": true}, "rules": ["MUST_BE_ATTACKED"], "until": "END_OF_TURN"}]},
+    {"cardId": "PALADIN_OF_WHITE_DRAGON", "trigger": "ON_ATTACK_DECLARED", "event_filter": {"card_kind": "MONSTER", "face_down_only": true, "defense_only": true}, "comment": "S6b: when this card attacks a face-down Defense Position monster, destroy that monster before damage calculation (the attacked monster is the EVENT; the battle is voided, see EffectEvent_EmitAttackDeclared).", "steps": [{"op": "SK_DESTROY", "target": "EVENT"}]},
+    {"cardId": "MARSHMALLON", "trigger": "ON_ATTACKED", "timing": "AFTER_DAMAGE", "comment": "S6b: when this card is attacked, after damage calculation the attacking player takes 1000 damage (who OPP = the attacker's controller). The face-down condition is dropped (suggestions.json).", "steps": [{"op": "SK_CHANGE_LP", "who": "OPP", "amount": -1000}]},
+    {"cardId": "MARSHMALLON", "trigger": "RULE", "rules": ["CANNOT_BE_DESTROYED_BY_BATTLE"], "comment": "S6b: battle-indestructible (was the CanMonsterBeDestroyedByBattle id list in duel_helpers.c)."},
+    {"cardId": "FAIRY_BOX", "kind": "TRAP", "trigger": "TRAP_ON_ATTACK", "stays_on_field": true, "comment": "S6b: when an opponent's monster declares an attack: toss a coin (SK_COIN); on heads its ATK becomes 0 for this battle (ZERO, undone by EffectAtkScale_EndBattle). Pass-through row. The turn-start 500 LP upkeep is dropped (suggestions.json).", "steps": [{"op": "SK_COIN"}, {"op": "SK_ATK_SCALE", "target": "ATTACKER", "factor": "ZERO"}]},
+    {"cardId": "BAZOO_THE_SOUL_EATER", "trigger": "IGNITION",
+     "comment": "Printed once per turn (IGNITION is once per turn). Banish up to 3 monsters from the GY (newest first), then gain a stage per monster until the End Phase.",
+     "steps": [
+       {"op": "SK_BANISH", "who": "SELF", "zone": "GRAVEYARD", "count": 3, "filter": {"card_kind": "MONSTER"}},
+       {"op": "SK_STAGE", "mode": "SELF_TURN", "amount": "PER_PRIOR_COUNT"}]},
+    {"cardId": "WHITE_HORNED_DRAGON", "trigger": "ON_SUMMON",
+     "comment": "On Normal or Special Summon: banish up to 5 Spells from the opponent's GY; gain a permanent stage per card banished. Gate: no Spell in the opponent's GY means no trigger.",
+     "steps": [
+       {"op": "SK_BANISH", "who": "OPP", "zone": "GRAVEYARD", "count": 5, "filter": {"card_kind": "SPELL"}},
+       {"op": "SK_STAGE", "mode": "SELF_PERM", "amount": "PER_PRIOR_COUNT"}]},
+    {"cardId": "JOWGEN_THE_SPIRITUALIST", "trigger": "IGNITION", "opt": false,
+     "comment": "The printed effect has no once-per-turn clause, so opt is false. The cost is the random discard.",
+     "steps": [
+       {"op": "SK_DISCARD", "who": "SELF", "count": 1},
+       {"op": "SK_DESTROY", "who": "BOTH", "zone": "MONSTERS", "count": "ALL",
+        "filter": {"card_kind": "MONSTER", "special_summoned": true}}]},
+    {"cardId": "MANJU_OF_THE_TEN_THOUSAND_HANDS", "trigger": "ON_SUMMON",
+     "comment": "When summoned: add 1 Ritual Monster from the Deck to the hand (the first in Deck order; no prompt).",
+     "steps": [
+       {"op": "SK_SEARCH", "count": 1, "filter": {"card_kind": "MONSTER", "color": "RITUAL"}}]},
+    {"cardId": "BOTTOMLESS_SHIFTING_SAND", "kind": "TRAP", "trigger": "TRAP_ON_OPP_TURN_START", "stays_on_field": true,
+     "comment": "The opponent's turn start flips this trap face-up, so it can act in your Standby Phase (as NEEDLE_WALL does).",
+     "steps": []},
+    {"cardId": "BOTTOMLESS_SHIFTING_SAND", "kind": "TRAP", "trigger": "TRAP_ON_MY_STANDBY", "stays_on_field": true,
+     "comment": "At the start of your turn: destroy the face-up monster(s) with the highest ATK on the field (every tie). The hand-size self-destruct is dropped.",
+     "steps": [
+       {"op": "SK_DESTROY", "who": "BOTH", "zone": "MONSTERS", "count": "ALL",
+        "filter": {"card_kind": "MONSTER", "face_up_only": true, "highest_atk": true}}]},
+    {"cardId": "TRAP_DUSTSHOOT", "kind": "TRAP", "trigger": "TRAP_ON_OPP_TURN_START",
+     "comment": "Turn-start trap: at the start of the opponent's turn, if they have 4 or more cards in hand, return 1 Monster Card from their hand to their Deck. The printed card text and suggestions.json describe an activation instead.",
+     "steps": [
+       {"op": "SK_REQUIRE", "opp_hand_min": 4},
+       {"op": "SK_RETURN_TO_DECK", "who": "OPP", "zone": "HAND", "count": 1, "filter": {"card_kind": "MONSTER"}}]},
+    {"cardId": "MIRAGE_OF_NIGHTMARE", "kind": "SPELL", "trigger": "ON_END_PHASE", "opt": true,
+     "comment": "Once per turn, during the opponent's Standby Phase (the boundary into their turn, for the copy of the duelist whose turn ends): draw until you have 4 cards in hand. The activation is the Spell's C (spell_effects/mirage_of_nightmare.c). The discard drawback is dropped (suggestions.json).",
+     "steps": [
+       {"op": "SK_REQUIRE", "who": "SELF", "hand_max": 3},
+       {"op": "SK_DRAW", "who": "SELF", "to_hand_size": 4}]},
+    {"cardId": "WILD_NATURES_RELEASE", "kind": "SPELL", "trigger": "ACTIVATE",
+     "comment": "Target 1 face-up Beast or Beast-Warrior you control: it gains ATK equal to its DEF; it is destroyed in the End Phase.",
+     "steps": [
+       {"op": "SK_ATK_SCALE", "who": "SELF", "count": 1, "factor": "ADD_DEF", "pick": true, "destroy_at_end_phase": true,
+        "filter": {"card_kind": "MONSTER", "types": ["BEAST", "BEAST_WARRIOR"], "face_up_only": true}}]},
+    {"cardId": "TORNADO_BIRD", "trigger": "ON_FLIP",
+     "comment": "FLIP: return 2 Spell or Trap Cards on the field to their owners' hands. Two picks of one card each (a pick takes exactly one target); with fewer than two on the field the second pick finds none.",
+     "steps": [
+       {"op": "SK_RETURN_TO_HAND", "who": "BOTH", "zone": "SPELL_TRAP", "count": 1, "pick": true,
+        "filter": {"card_kind": "SPELL_OR_TRAP"}},
+       {"op": "SK_RETURN_TO_HAND", "who": "BOTH", "zone": "SPELL_TRAP", "count": 1, "pick": true,
+        "filter": {"card_kind": "SPELL_OR_TRAP"}}]}
   ],
   "effects": [
     {"cardId": "CARD_NONE", "kind": "SPELL", "type": "CONTINUOUS", "code": "ON_DAMAGE_CALC",

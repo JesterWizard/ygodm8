@@ -4,7 +4,6 @@
 #include "constants/card_ids.h"
 #include "constants/spell_effects.h"
 #include "cost_down.h"
-#include "curse_of_darkness.h"
 #include "custom_field_spell.h"
 #include "soul_taker.h"
 #include "spell_effects.h"
@@ -20,7 +19,6 @@
 #include "secret_village_of_the_spellcasters.h"
 #include "world_suppression.h"
 #include "kishido_spirit.h"
-#include "ring_of_destruction.h"
 #include "dust_tornado.h"
 #include "spell_economics.h"
 #include "monster_reborn.h"
@@ -75,8 +73,6 @@ static u8 SpellHandlesOwnTrapResponse(u16 spellId, u8 spellEffect)
     case BOOK_OF_TAIYOU:
     case DE_FUSION:
     case DIFFUSION_WAVE_MOTION:
-    case AUTONOMOUS_ACTION_UNIT:
-    case PREMATURE_BURIAL:
     case SOUL_TAKER:
     case CREATURE_SWAP:
     case THUNDER_CRASH:
@@ -195,10 +191,6 @@ static void ActivateSpellEffect__Body(void)
     if (!TryResolveSpellActivationThroughTraps(gSpellEffectData.id))
       return;
   }
-
-  TryApplyCurseOfDarknessSpellDamage();
-  if (IsDuelOver() == TRUE)
-    return;
 
   if (IsWorldSuppressionNegatingFieldSpell(gSpellEffectData.id)) {
     struct DuelCard *zone = gTurnZones[gSpellEffectData.row1][gSpellEffectData.col1];

@@ -73,9 +73,7 @@ static u8 SpellShouldRemainOnFieldAfterActivation(u16 cardId)
 {
   if (Effect_CardStaysOnField(cardId))
     return TRUE;
-  return cardId == SWORDS_OF_REVEALING_LIGHT
-      || cardId == AUTONOMOUS_ACTION_UNIT
-      || cardId == PREMATURE_BURIAL;
+  return cardId == SWORDS_OF_REVEALING_LIGHT;
 }
 
 static void AiActivateNormalSpellFromBackrow(u8 lockMonstersAfterActivation, u8 clearZoneAfterActivation)

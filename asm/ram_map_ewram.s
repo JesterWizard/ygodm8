@@ -84,8 +84,6 @@ _kernel_malloc_ewram_array gPowerBondAtkBonus, 0x28
 @ Power Bond End Phase burn pending for the turn player (2 bytes).
 _kernel_malloc_ewram gPowerBondEndPhaseBurn, 2
 
-@ Mirror Wall permanent ATK-halve flags keyed by gDuel.board cell index (20 cells x 1 byte).
-_kernel_malloc_ewram_array gMirrorWallHalvedMask, 0x14
 _kernel_malloc_ewram gCyberBarrierDragonUsedMask, 4
 
 @ Gaia fusion effect: permanent target ATK delta keyed by board cell (20 cells x 2 bytes).
@@ -94,9 +92,6 @@ _kernel_malloc_ewram_array gElementalHeroGaiaTargetAtkDelta, 0x28
 _kernel_malloc_ewram gElementalHeroGaiaBoostCellIndex, 2
 @ ATK Gaia gained from its fusion effect while still on field.
 _kernel_malloc_ewram gElementalHeroGaiaBoostAmount, 2
-
-@ Big Bang Shot equip markers: 3 slots per duelist (target fixed col+1, 0=inactive).
-_kernel_malloc_ewram_array gBigBangShotTargetCol, 6
 
 @ Zone used by the most recent GetFinalStage call before SetFinalStat.
 _kernel_malloc_ewram gSetFinalStatZone, 4
@@ -292,7 +287,7 @@ _kernel_malloc_ewram gTimeSealSkipDrawDuelist, 1
 _kernel_malloc_ewram gRecklessGreedSkipDrawDuelist, 1
 @ Remaining draw phases to skip for Reckless Greed (0 when inactive).
 _kernel_malloc_ewram gRecklessGreedSkipDrawRemaining, 1
-@ Nonzero while PerformGuardianTreasureDrawPhaseDraws is drawing (Drop Off gate).
+@ Nonzero while the draw-phase normal draw is running (Drop Off gate).
 _kernel_malloc_ewram gDrawPhaseNormalDrawActive, 1
 @ DUEL_PLAYER/DUEL_OPPONENT whose next draw phase is skipped by Fenrir, else 0xFF.
 _kernel_malloc_ewram gFenrirSkipDrawDuelist, 1
@@ -321,16 +316,22 @@ _kernel_malloc_ewram gVideoPlayerFrameIndex, 2
 
 @ -- End-of-turn field spell destruction ---------------------------------------
 
-@ Thousand Energy: fixed monster row + column bitmask for end-of-turn destruction.
-_kernel_malloc_ewram gThousandEnergyDestroyMask, 1
-_kernel_malloc_ewram gThousandEnergyFixedMonsterRow, 1
-@ Limiter Removal: same shape as Thousand Energy.
-_kernel_malloc_ewram gLimiterRemovalDestroyMask, 1
-_kernel_malloc_ewram gLimiterRemovalFixedMonsterRow, 1
 @ Skeleton SK_DESTROY_AT_END_PHASE: u16[2][MAX_ZONES_IN_ROW] card ids (0 = empty), row 0 = player monster row.
 _kernel_malloc_ewram_array gEffectDelayedDestroyIds, 0x14
 @ Skeleton Spell Counters (SK_ADD_COUNTER / SK_REMOVE_COUNTER): u8[2][MAX_ZONES_IN_ROW], row 0 = player monster row.
 _kernel_malloc_ewram_array gEffectZoneCounters, 0xA
+@ Skeleton TURN stages (SK_STAGE mode TURN / SELF_TURN, effect_turn_stages.c): card id per fixed monster cell,
+@ u16[2][MAX_ZONES_IN_ROW] (0 = CARD_NONE, empty), row 0 = player monster row.
+_kernel_malloc_ewram_array gEffectTurnStageIds, 0x14
+@ Signed stage amount per cell (paired with gEffectTurnStageIds): s8[2][MAX_ZONES_IN_ROW].
+_kernel_malloc_ewram_array gEffectTurnStageAmounts, 0xA
+@ Skeleton ATK scale (SK_ATK_SCALE, effect_atk_scale.c): s16[2][MAX_ZONES_IN_ROW] ATK change per fixed monster cell.
+_kernel_malloc_ewram_array gEffectAtkScaleDelta, 0x14
+@ Attack trap that halved the cell's monster (u16[2][MAX_ZONES_IN_ROW], CARD_NONE = none) and the change it made (s16).
+_kernel_malloc_ewram_array gEffectAtkTrapIds, 0x14
+_kernel_malloc_ewram_array gEffectAtkTrapAmounts, 0x14
+@ 1 = the cell's attack-trap change is battle-only (ATTACKER ZERO): EffectAtkScale_EndBattle undoes it (u8[2][MAX_ZONES_IN_ROW]).
+_kernel_malloc_ewram_array gEffectAtkBattleOnly, 0xA
 @ ponytail: pad keeps EWRAM layout stable; Heated Heart stats come from dynamic equip link.
 _kernel_malloc_ewram gHeatedHeartPad, 2
 
@@ -353,8 +354,8 @@ _kernel_malloc_ewram gDeferGraveyardDrawBattleResolve, 1
 _kernel_malloc_ewram gPendingGraveyardDrawFixedDuelist, 1
 @ TRUE when the most recent graveyard sentinel write came from a field zone, not hand.
 _kernel_malloc_ewram gGraveyardSendWasFromField, 1
-@ TRUE when the next field ClearZone came from a return-to-hand copy, not destruction.
-_kernel_malloc_ewram gSuppressSkullInvitationDamage, 1
+@ TRUE when the next field ClearZone came from a return-to-hand copy, not destruction (no ON_SENT_TO_GY event; effect_events.c).
+_kernel_malloc_ewram gSuppressSentToGyEvent, 1
 _kernel_malloc_ewram gFamiliarKnightBattleDestroyPending, 1
 _kernel_malloc_ewram gElementalHeroFlashBattleDestroyPending, 1
 
@@ -399,12 +400,6 @@ _kernel_malloc_ewram gAmazonessTraineePendingAttackerCol, 1
 @ Amazoness Sage end-of-Damage-Step fixed row/col, else 0xFF row.
 _kernel_malloc_ewram gAmazonessSagePendingRow, 1
 _kernel_malloc_ewram gAmazonessSagePendingCol, 1
-@ DUEL_PLAYER/DUEL_OPPONENT hand discard pending for Mefist, else 0xFF.
-_kernel_malloc_ewram gPendingMefistDiscardDuelist, 1
-@ DUEL_PLAYER/DUEL_OPPONENT hand discard pending for Reaper on the Nightmare, else 0xFF.
-_kernel_malloc_ewram gPendingReaperDiscardDuelist, 1
-@ DUEL_PLAYER/DUEL_OPPONENT hand discard pending for Spirit Reaper, else 0xFF.
-_kernel_malloc_ewram gPendingSpiritReaperDiscardDuelist, 1
 @ DUEL_PLAYER/DUEL_OPPONENT LP gain pending for Guardian Angel Joan, else 0xFF.
 _kernel_malloc_ewram gPendingGuardianAngelJoanDuelist, 1
 @ Original ATK of the monster Joan destroyed in battle.
@@ -476,10 +471,6 @@ _kernel_malloc_ewram_array gNeosAliusAwakenedBoard, 0x14
 @ TRUE when Lesser Fiend destroyed an opponent's monster by battle and banish is pending.
 _kernel_malloc_ewram gPendingLesserFiendBanishRow, 1
 _kernel_malloc_ewram gPendingLesserFiendBanishCol, 1
-_kernel_malloc_ewram gPendingDarkMagicianOfChaosBanishRow, 1
-_kernel_malloc_ewram gPendingDarkMagicianOfChaosBanishCol, 1
-@ DUEL_PLAYER/DUEL_OPPONENT draw pending for Airknight Parshath, else 0xFF.
-_kernel_malloc_ewram gPendingAirknightParshathDrawDuelist, 1
 @ DUEL_PLAYER/DUEL_OPPONENT draw-until-7 pending for Sasuke Samurai #3, else 0xFF.
 _kernel_malloc_ewram gPendingSasukeSamurai3DrawDuelist, 1
 @ DUEL_PLAYER/DUEL_OPPONENT controller for a pending Needle Burrower battle hit, else 0xFF.
@@ -631,8 +622,6 @@ _kernel_malloc_ewram_array gFutureFusionMaterialCount, 0xA
 
 @ -- Misc duel UI state ----------------------------------------------------------
 
-@ Ring of Destruction: opponent monster row changed this action; fire after permanent scan.
-_kernel_malloc_ewram gRingOfDestructionPending, 1
 @ Debug menu: saved BG0CNT to restore overworld BG0 on exit (no flash storage needed).
 _kernel_malloc_ewram gSavedDebugMenuBg0Cnt, 2
 @ Card ID whose GY effect is negated by Harpie Lady 2, else CARD_NONE.
@@ -712,9 +701,9 @@ _kernel_malloc_ewram gBuyShopPackView, 1
 _kernel_malloc_ewram_array gBuyShopPackStock, 16
 
 @ Effect data system Phase 3+: event subscribers + generic OPT card ids.
-@ Handlers: EFFECT_EVENT_COUNT(10) * EFFECT_EVENT_MAX_SUBSCRIBERS(24) * 4 = 960
-_kernel_malloc_ewram_array gEffectEventHandlers, 960
-_kernel_malloc_ewram_array gEffectEventHandlerCounts, 10
+@ Handlers: EFFECT_EVENT_COUNT(16) * EFFECT_EVENT_MAX_SUBSCRIBERS(32) * 4 = 2048
+_kernel_malloc_ewram_array gEffectEventHandlers, 0x800
+_kernel_malloc_ewram_array gEffectEventHandlerCounts, 16
 @ OPT: EFFECT_OPT_MAX_CARDS(48) * u16 = 96
 _kernel_malloc_ewram_array gEffectOptUsedIds, 96
 _kernel_malloc_ewram gEffectOptUsedCount, 1
@@ -729,6 +718,17 @@ _kernel_malloc_ewram_array gEffectSkelPickCandidates, 0x50
 _kernel_malloc_ewram gEffectSkelPickCount, 1
 @ Set by the PickZone canceller (B button); 1 byte.
 _kernel_malloc_ewram gEffectSkelPickCancelled, 1
+@ Monster action menu (monster_action_menu_hooks.c): TRUE when the menu's monster was a Set (isDefending && !isFaceUp)
+@ before the Attack/Defend preview cleared isDefending. The attack hooks (code_8043EF4_hooks.c) read it for ON_FLIP (1 byte).
+_kernel_malloc_ewram gMonsterMenuWasSet, 1
 @ Skeleton SK_BIND target bindings: [backrow slot][column], slot 0 = PLAYER_BACKROW, 1 = OPPONENT_BACKROW.
 @ Each slot is struct EffectBinding (effect_bind.c): 10 bytes, 2 * MAX_ZONES_IN_ROW(5) = 10 slots = 100 bytes.
 _kernel_malloc_ewram_array gEffectBindings, 0x64
+@ Set when Duel_EnterPickZoneTargetingFromRow runs; cleared before each PickZone resolver (1 byte).
+@ Tells a resolver that re-entered targeting apart from one that only recorded a choice.
+_kernel_malloc_ewram gPickZoneReentered, 1
+@ Trap window being checked by IsTrapTriggered (TRAP_WINDOW_* in include/effect_trap_window.h); 1 byte, 0 = none.
+_kernel_malloc_ewram gTrapWindowKind, 1
+@ Skeleton Special Summon marks (effect_special_summon.c): u8[2][MAX_ZONES_IN_ROW], row 0 = player monster row. 1 = the
+@ monster in the fixed cell was Special Summoned (filter "special_summoned", Jowgen).
+_kernel_malloc_ewram_array gEffectSpecialSummoned, 0xA

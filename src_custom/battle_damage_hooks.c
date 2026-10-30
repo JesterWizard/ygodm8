@@ -10,30 +10,21 @@
 #include "giant_rat.h"
 #include "graveyard_effects.h"
 #include "the_unhappy_maiden.h"
-#include "spear_dragon.h"
 #include "mad_sword_beast.h"
 #include "dark_driceratops.h"
-#include "robbin_goblin.h"
-#include "robbin_zombie.h"
 #include "yata_garasu.h"
 #include "fenrir.h"
-#include "kaiser_glider.h"
 #include "piranha_army.h"
 #include "vampire_baby.h"
 #include "ghost_knight_of_jackal.h"
-#include "mefist_the_infernal_general.h"
 #include "guardian_angel_joan.h"
 #include "light_barrier.h"
 #include "royal_knight.h"
 #include "elemental_hero_steam_healer.h"
 #include "elemental_hero_flame_wingman.h"
 #include "lesser_fiend.h"
-#include "dark_magician_of_chaos.h"
-#include "airknight_parshath.h"
 #include "needle_burrower.h"
 #include "absorbing_kid_from_the_sky.h"
-#include "reaper_on_the_nightmare.h"
-#include "spirit_reaper.h"
 #include "hyper_hammerhead.h"
 #include "neo_spacian_grand_mole.h"
 #include "lightning_warrior.h"
@@ -43,11 +34,9 @@
 #include "don_zaloog.h"
 #include "red_dragon_archfiend.h"
 #include "reptilianne_scylla.h"
-#include "gyaku_gire_panda.h"
 #include "sasuke_samurai_3.h"
 #include "d_d_warrior.h"
 #include "des_kangaroo.h"
-#include "des_counterblow.h"
 #include "continuous_destruction_punch.h"
 #include "arcana_force_0_the_fool.h"
 #include "arcana_force_vii_the_chariot.h"
@@ -74,7 +63,6 @@
 #include "horus_end_phase.h"
 #include "reptilianne_naga.h"
 #include "destiny_hero_dusktopia.h"
-#include "marshmallon.h"
 #include "aromage_marjoram.h"
 #include "aromage_jasmine.h"
 #include "aromaseraphy_jasmine.h"
@@ -118,7 +106,6 @@
 #include "clock_tower_prison.h"
 #include "tornado_wall.h"
 #include "arcana_force_xiv_temperance.h"
-#include "big_bang_shot.h"
 #include "h_heated_heart.h"
 #include "cyber_end_dragon.h"
 #include "elemental_hero_bladedge.h"
@@ -183,7 +170,6 @@ extern struct StoneUnk2023E80 sActionData;
 
 void ApplyShinatoKingOfAHigherPlaneBattleEffect(void);
 void ApplyObnoxiousCelticGuardianBattleProtection(void);
-void ApplyKaiserGliderBattleProtection(void);
 
 static void ApplySanctuaryInTheSkyBattleDamageProtection(void)
 {
@@ -265,6 +251,44 @@ static void ApplyAmazonessSwordsWomanBattleDamageRedirect(void) {
   sActionData.opponentLifePoints = gDuelLifePoints[DUEL_OPPONENT];
 }
 
+/* ON_BATTLE_DAMAGE for one duelist that lost LP in this battle, with the final loss (after the damage blocks). The dealer
+ * is the other side's monster. DIRECT when the damaged side had no monster. Skipped when the loss ends the duel (as
+ * Duel_ChangeLp does for effect damage). */
+static void EmitBattleDamageFor(u8 damagedDuelist)
+{
+  s32 loss;
+  u8 flags = 0;
+  struct DuelCard *dealer;
+
+  if (damagedDuelist == DUEL_PLAYER) {
+    loss = (s32)gUnk2023EA0.unk0[0].initialLifePoints - (s32)gDuelLifePoints[DUEL_PLAYER];
+    dealer = gFixedZones[sActionData.opponentMonsterRow][sActionData.unk16];
+    if (sActionData.playerCardId == CARD_NONE)
+      flags |= EFFECT_EVENT_BATTLE_DIRECT;
+  } else {
+    loss = (s32)gUnk2023EA0.unk0[1].initialLifePoints - (s32)gDuelLifePoints[DUEL_OPPONENT];
+    dealer = gFixedZones[sActionData.playerMonsterRow][sActionData.unkA];
+    if (sActionData.opponentCardId == CARD_NONE)
+      flags |= EFFECT_EVENT_BATTLE_DIRECT;
+  }
+
+  if (loss <= 0 || gDuelLifePoints[damagedDuelist] == 0)
+    return;
+  if (dealer == NULL || dealer->id == CARD_NONE)
+    EffectEvent_EmitBattleDamage(damagedDuelist, loss, CARD_NONE, NULL, flags);
+  else
+    EffectEvent_EmitBattleDamage(damagedDuelist, loss, dealer->id, dealer, flags);
+}
+
+/* ON_BATTLE_DESTROYS for the monster that survived a battle which destroyed the other one. The loser's card id and
+ * fixed duelist go in the event (the loser is cleared from the field before the event, so the id is read first). */
+static void EmitBattleDestroysFor(u8 winnerDuelist, struct DuelCard *winner, u16 loserCardId, u8 loserDuelist)
+{
+  if (winner == NULL || winner->id == CARD_NONE)
+    return;
+  EffectEvent_EmitBattleDestroys(winnerDuelist, winner->id, winner, loserCardId, loserDuelist);
+}
+
 LYN_REPLACE_CHECK(CheckGraveyardAndLoserFlags);
 void CheckGraveyardAndLoserFlags__Replacement(void) {
   u16 damage;
@@ -312,7 +336,6 @@ void CheckGraveyardAndLoserFlags__Replacement(void) {
   ApplyElShaddollConstructBattleEffect();
   ApplyShinatoKingOfAHigherPlaneBattleEffect();
   ApplyObnoxiousCelticGuardianBattleProtection();
-  ApplyKaiserGliderBattleProtection();
   ApplyAmazonessHeirloomBattleProtection();
   ApplyBubbleBlasterBattleProtection();
   Duel_ApplyBattleDestroyProtection();
@@ -428,25 +451,18 @@ void CheckGraveyardAndLoserFlags__Replacement(void) {
   opponentGraveyardDestroy = (sActionData.flags & FLAG_GRAVEYARD_OPPONENT) != 0;
   ApplyPiranhaArmyDoubleDirectDamage();
   ApplyBlueEyesChaosMaxDragonDoublePiercingDamage();
-  ApplySpearDragonBattleEffect();
   ApplyAmazonessEmpressPiercingBattleEffect();
   ApplyAncientGearGolemPiercingBattleEffect();
   ApplyMadSwordBeastBattleEffect();
   ApplyDarkDriceratopsBattleEffect();
   ApplySimplePiercersBattleEffect();
-  ApplyMefistTheInfernalGeneralPiercingBattleEffect();
-  ApplyAirknightParshathPiercingBattleEffect();
   ApplyCyberEndDragonPiercingBattleEffect();
   ApplyElementalHeroBladedgePiercingBattleEffect();
   ApplyElementalHeroPlasmaVicePiercingBattleEffect();
-  ApplyBigBangShotPiercingBattleEffect();
   ApplyHHeatedHeartPiercingBattleEffect();
-  ApplyDragonsRagePiercingBattleEffect();
   ApplyMeteorainPiercingBattleEffect();
-  ApplyGyakuGirePandaBattleEffect();
   ApplyDDWarriorBattleEffect();
   ApplyLesserFiendBattleEffect();
-  ApplyDarkMagicianOfChaosBattleEffect();
   ApplyDesKangarooBattleEffect();
   ApplyContinuousDestructionPunchBattleEffect();
   ApplyAmazonessHeirloomBattleEffect();
@@ -454,7 +470,6 @@ void CheckGraveyardAndLoserFlags__Replacement(void) {
   ApplyDoubleToolCAndDBattleEffect();
   ApplyAttackPheromonesBattleEffect();
   ApplyAmazonessTraineeBattleEffect();
-  ApplyMarshmallonBattleEffect();
   ApplyTurboRocketBattleEffect();
   ApplyEvilHeroInfernoWingBattleEffect();
   ApplyChainsawInsectBattleEffect();
@@ -502,7 +517,6 @@ void CheckGraveyardAndLoserFlags__Replacement(void) {
         ApplyBackupSquadAfterDamage(playerDmg, DUEL_PLAYER);
         if (sActionData.playerCardId == CARD_NONE) {
           BerserkerSoul_OnDirectDamage(playerDmg);
-          TryApplyDesCounterblowAfterDirectDamage(DUEL_PLAYER);
         }
       }
     }
@@ -518,7 +532,6 @@ void CheckGraveyardAndLoserFlags__Replacement(void) {
         ApplyBackupSquadAfterDamage(opponentDmg, DUEL_OPPONENT);
         if (sActionData.opponentCardId == CARD_NONE) {
           BerserkerSoul_OnDirectDamage(opponentDmg);
-          TryApplyDesCounterblowAfterDirectDamage(DUEL_OPPONENT);
         }
       }
     }
@@ -534,9 +547,7 @@ void CheckGraveyardAndLoserFlags__Replacement(void) {
     u16 destroyedId = CARD_NONE;
 
     /* ponytail: expanded graveyard keeps every push; skip if zone already cleared. */
-    if (zone != NULL && zone->id != CARD_NONE
-        && !DarkMagicianOfChaosBattleZoneIsPendingBanish(sActionData.playerMonsterRow,
-                                                         sActionData.unkA)) {
+    if (zone != NULL && zone->id != CARD_NONE) {
       destroyedId = zone->id;
       if (CardDefersGraveyardEffectUntilBattleFinish(zone->id))
         gDeferGraveyardDrawBattleResolve = TRUE;
@@ -548,6 +559,9 @@ void CheckGraveyardAndLoserFlags__Replacement(void) {
       EffectEvent_EmitSimple(EFFECT_EVENT_ON_BATTLE_DESTROY, zone->id, zone);
       EffectEvent_EmitSimple(EFFECT_EVENT_ON_LEAVE_FIELD, zone->id, zone);
       ClearZoneAndSendMonToGraveyard2(zone, 0);
+      if ((sActionData.flags & 2) == 0)
+        EmitBattleDestroysFor(DUEL_OPPONENT, gFixedZones[sActionData.opponentMonsterRow][sActionData.unk16],
+                              destroyedId, DUEL_PLAYER);
       TryOrichalcosShunorosSsAfterNormalMonsterBd(DUEL_PLAYER, destroyedId);
       fieldChanged = TRUE;
     }
@@ -556,9 +570,7 @@ void CheckGraveyardAndLoserFlags__Replacement(void) {
     struct DuelCard *zone = gFixedZones[sActionData.opponentMonsterRow][sActionData.unk16];
     u16 destroyedId = CARD_NONE;
 
-    if (zone != NULL && zone->id != CARD_NONE
-        && !DarkMagicianOfChaosBattleZoneIsPendingBanish(sActionData.opponentMonsterRow,
-                                                         sActionData.unk16)) {
+    if (zone != NULL && zone->id != CARD_NONE) {
       destroyedId = zone->id;
       if (CardDefersGraveyardEffectUntilBattleFinish(zone->id))
         gDeferGraveyardDrawBattleResolve = TRUE;
@@ -570,6 +582,9 @@ void CheckGraveyardAndLoserFlags__Replacement(void) {
       EffectEvent_EmitSimple(EFFECT_EVENT_ON_BATTLE_DESTROY, zone->id, zone);
       EffectEvent_EmitSimple(EFFECT_EVENT_ON_LEAVE_FIELD, zone->id, zone);
       ClearZoneAndSendMonToGraveyard2(zone, 1);
+      if ((sActionData.flags & 1) == 0)
+        EmitBattleDestroysFor(DUEL_PLAYER, gFixedZones[sActionData.playerMonsterRow][sActionData.unkA],
+                              destroyedId, DUEL_OPPONENT);
       TryOrichalcosShunorosSsAfterNormalMonsterBd(DUEL_OPPONENT, destroyedId);
       fieldChanged = TRUE;
     }
@@ -577,6 +592,13 @@ void CheckGraveyardAndLoserFlags__Replacement(void) {
 
   if (fieldChanged)
     EffectEvent_EmitSimple(EFFECT_EVENT_ON_FIELD_CHANGE, CARD_NONE, NULL);
+  }
+
+  /* ON_BATTLE_DAMAGE: once per side that lost LP, after the field is settled and before any duel end (see
+   * EmitBattleDamageFor). The AI simulation does not emit it. */
+  if (!gHideEffectText) {
+    EmitBattleDamageFor(DUEL_PLAYER);
+    EmitBattleDamageFor(DUEL_OPPONENT);
   }
 
   MarkVampireBabyBattleDestruction(
@@ -587,10 +609,6 @@ void CheckGraveyardAndLoserFlags__Replacement(void) {
     DeclareLoser(1);
 
   ApplyTheUnhappyMaidenBattleEffect();
-  ApplyRobbinGoblinBattleEffect();
-  ApplyReaperOnTheNightmareDirectDamageEffect();
-  ApplySpiritReaperDiscardBattleEffect();
-  ApplyMefistTheInfernalGeneralDiscardBattleEffect();
   ApplyGuardianAngelJoanBattleEffect();
   ApplyLightBarrierBattleEffect();
   ApplyRoyalKnightBattleEffect();
@@ -608,10 +626,8 @@ void CheckGraveyardAndLoserFlags__Replacement(void) {
   ApplyAmazonessSageBattleEffect();
   ApplyAncientGearEngineerBattleEffect();
   ApplyCyberPhoenixBattleDestroyDraw();
-  ApplyAirknightParshathDrawBattleEffect();
   ApplyNeedleBurrowerBattleEffect();
   ApplyAbsorbingKidFromTheSkyBattleEffect();
-  ApplyRobbinZombieBattleEffect();
   ApplyYataGarasuBattleEffect();
   ApplyFenrirBattleEffect();
   ApplyHyperHammerheadBattleEffect();

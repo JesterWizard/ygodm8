@@ -1,4 +1,5 @@
 #include "global.h"
+#include "effect_events.h"
 #include "ancient_gear_attack_lock.h"
 #include "common-chax.h"
 #include "aroma_jar.h"
@@ -8,8 +9,7 @@
 #include "duel_helpers.h"
 #include "draining_shield.h"
 #include "embodiment_of_apophis.h"
-#include "fairy_box.h"
-#include "mirror_wall.h"
+#include "effect_trap_window.h"
 #include "cyber_barrier_dragon.h"
 #include "elemental_hero_core.h"
 #include "elemental_hero_ice_edge.h"
@@ -19,16 +19,13 @@
 #include "graveyard_effects.h"
 #include "hayabusa_knight.h"
 #include "mermaid_knight.h"
-#include "twin_swords_of_flashing_light_tryce.h"
 #include "tyrant_wing.h"
 #include "arcana_force_ex_the_dark_ruler.h"
 #include "destiny_hero_double_dude.h"
 #include "extra_attack_unk4.h"
-#include "tyrant_dragon.h"
 #include "cyber_twin_dragon.h"
 #include "the_tripper_mercury.h"
 #include "chimeratech_overdragon.h"
-#include "black_luster_soldier_envoy_of_the_beginning.h"
 #include "elemental_hero_wildedge.h"
 #include "amazoness_call.h"
 #include "d_burst.h"
@@ -66,16 +63,11 @@ void ResolveArcanaForceViiChariotBattleEffect(void);
 void ResolveAmazonessSpyBattleEffect(void);
 void ResolveAmazonessTraineeBattleEffect(void);
 void ResolveAmazonessSageBattleEffect(void);
-void ResolveMefistTheInfernalGeneralDiscardBattleEffect(void);
-void ResolveReaperOnTheNightmareDirectDamageEffect(void);
-void ResolveSpiritReaperDiscardBattleEffect(void);
 void ResolveGuardianAngelJoanBattleEffect(void);
 void ResolveRoyalKnightBattleEffect(void);
 void ResolveElementalHeroSteamHealerBattleEffect(void);
 void ResolveElementalHeroFlameWingmanBattleEffect(void);
 void ResolveLesserFiendBattleEffect(void);
-void ResolveDarkMagicianOfChaosBattleEffect(void);
-void ResolveAirknightParshathDrawBattleEffect(void);
 void ResolveSasukeSamurai3BattleEffect(void);
 void ResolveNeedleBurrowerBattleEffect(void);
 void ResolveHyperHammerheadBattleEffect(void);
@@ -193,7 +185,7 @@ void TryResumeInterruptedAttackAfterDrainingShield(void)
     if (defender->id == CARD_NONE)
       return;
 
-    defender->isFaceUp = TRUE;
+    EffectEvent_FlipFaceUp(defender);
     TryAromaJarOnFaceUp(defender);
     TryActivateFlipDeckSearchOnFaceUp(defender);
     defenderFixedCol = FixedColForTurnZone(sAttackResume.defenderRow, sAttackResume.defenderCol);
@@ -204,8 +196,7 @@ void TryResumeInterruptedAttackAfterDrainingShield(void)
       SetAttackAction(attackerFixedCol, defenderFixedCol);
   }
 
-  TryApplyFairyBoxToPendingAction();
-  TryApplyMirrorWallToPendingAction();
+  TrapWindow_RunAttackPassThrough();
   TryApplyElementalHeroCoreAtkDouble();
   TryApplyCatsEarTribeToPendingAction();
   TryApplySpiritRyuToPendingAction();
@@ -215,12 +206,9 @@ void TryResumeInterruptedAttackAfterDrainingShield(void)
   CheckGraveyardAndLoserFlags();
   TryUnlockHayabusaKnightForSecondAttack(attacker);
   TryUnlockMermaidKnightForSecondAttack(attacker);
-  TryUnlockTryceEquipForSecondAttack(attacker);
-  TryUnlockTyrantDragonForSecondAttack(attacker);
   TryUnlockCyberTwinDragonForSecondAttack(attacker);
   TryUnlockTheTripperMercuryForSecondAttack(attacker);
   TryUnlockChimeratechOverdragonForNextAttack(attacker);
-  TryUnlockBlackLusterSoldierEnvoyForSecondAttack(attacker);
   TryUnlockElementalHeroWildedgeForNextAttack(
       attacker,
       sAttackResume.isDirect ? NULL
@@ -254,16 +242,11 @@ void TryResumeInterruptedAttackAfterDrainingShield(void)
   ResolveAmazonessSpyBattleEffect();
   ResolveAmazonessTraineeBattleEffect();
   ResolveAmazonessSageBattleEffect();
-  ResolveMefistTheInfernalGeneralDiscardBattleEffect();
-  ResolveReaperOnTheNightmareDirectDamageEffect();
-  ResolveSpiritReaperDiscardBattleEffect();
   ResolveGuardianAngelJoanBattleEffect();
   ResolveRoyalKnightBattleEffect();
   ResolveElementalHeroSteamHealerBattleEffect();
   ResolveElementalHeroFlameWingmanBattleEffect();
   ResolveLesserFiendBattleEffect();
-  ResolveDarkMagicianOfChaosBattleEffect();
-  ResolveAirknightParshathDrawBattleEffect();
   ResolveSasukeSamurai3BattleEffect();
   ResolveNeedleBurrowerBattleEffect();
   ResolveHyperHammerheadBattleEffect();

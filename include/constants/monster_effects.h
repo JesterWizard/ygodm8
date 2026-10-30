@@ -232,8 +232,6 @@ extern unsigned char CanActivateInvaderOfTheThrone(void);
 extern void ActivateInvaderOfTheThroneEffect(void);
 extern unsigned char CanActivateSpiritCaller(void);
 extern void ActivateSpiritCallerEffect(void);
-extern unsigned char CanActivateRyuKishinClown(void);
-extern void ActivateRyuKishinClownEffect(void);
 extern unsigned char CanActivateLeviaDragonDaedalus(void);
 extern void ActivateLeviaDragonDaedalusEffect(void);
 extern unsigned char CanActivateBLOWBACK_DRAGON(void);

@@ -111,6 +111,8 @@ u8 ZoneShowsCombatStats (const struct DuelCard *zone);
 void ApplyFieldZoneStatsToCardInfo (struct DuelCard *zone);
 void ApplyCardInfoBarLevelOverrides(u16 cardId);
 void RefreshPendingBattleActionStatsFromZones (void);
+/* Clears the pending battle when its opponent monster is no longer the card the action names (a trigger destroyed it). */
+void VoidPendingBattleIfOpponentCardGone (void);
 void SetCardInfo (unsigned short);
 void SetCardInfoWithWarning (unsigned short*);
 u32 GetCardCostForDuelistCheck(u16 cardId);

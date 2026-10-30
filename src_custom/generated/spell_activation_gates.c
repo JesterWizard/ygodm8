@@ -26,7 +26,6 @@ extern u8 CanActivateANCIENT_GEAR_TANK(void);
 extern u8 CanActivateAncientLeaf(void);
 extern u8 CanActivateANTE(void);
 extern u8 CanActivateAQUA_JET(void);
-extern u8 CanActivateAutonomousActionUnit(void);
 extern u8 CanActivateA_HERO_LIVES(void);
 extern u8 CanActivateA_WINGBEAT_OF_GIANT_DRAGON(void);
 extern u8 CanActivateBERSERKER_SOUL(void);
@@ -77,7 +76,6 @@ extern u8 CanActivateGLADIATOR_BEASTS_BATTLE_MANICA(void);
 extern u8 CanActivateGLADIATOR_BEAST_BATTLE_HALBERD(void);
 extern u8 CanActivateGRAND_CONVERGENCE(void);
 extern u8 CanActivateGROUND_COLLAPSE(void);
-extern u8 CanActivateGuardianTreasure(void);
 extern u8 CanActivateHARPIE_LADY_PHOENIX_FORMATION(void);
 extern u8 CanActivateILLUSION_MAGIC(void);
 extern u8 CanActivateINFERNO_FIRE_BLAST(void);
@@ -109,7 +107,6 @@ extern u8 CanActivateOIL(void);
 extern u8 CanActivateOVER_DESTINY(void);
 extern u8 CanActivatePAINFUL_CHOICE(void);
 extern u8 CanActivatePHOTON_GENERATOR_UNIT(void);
-extern u8 CanActivatePrematureBurial(void);
 extern u8 CanActivateREASONING(void);
 extern u8 CanActivateREPTILANNE_RAGE(void);
 extern u8 CanActivateREPTILIANNE_POISON(void);
@@ -143,7 +140,6 @@ static const struct SpellActivationGateEntry sSpellActivationGates[] __attribute
   { ANCIENT_LEAF, CanActivateAncientLeaf, TRUE },
   { ANTE, CanActivateANTE, TRUE },
   { AQUA_JET, CanActivateAQUA_JET, TRUE },
-  { AUTONOMOUS_ACTION_UNIT, CanActivateAutonomousActionUnit, TRUE },
   { A_HERO_LIVES, CanActivateA_HERO_LIVES, TRUE },
   { A_WINGBEAT_OF_GIANT_DRAGON, CanActivateA_WINGBEAT_OF_GIANT_DRAGON, TRUE },
   { BERSERKER_SOUL, CanActivateBERSERKER_SOUL, TRUE },
@@ -194,7 +190,6 @@ static const struct SpellActivationGateEntry sSpellActivationGates[] __attribute
   { GLADIATOR_BEAST_BATTLE_HALBERD, CanActivateGLADIATOR_BEAST_BATTLE_HALBERD, TRUE },
   { GRAND_CONVERGENCE, CanActivateGRAND_CONVERGENCE, TRUE },
   { GROUND_COLLAPSE, CanActivateGROUND_COLLAPSE, TRUE },
-  { GUARDIAN_TREASURE, CanActivateGuardianTreasure, FALSE },
   { HARPIE_LADY_PHOENIX_FORMATION, CanActivateHARPIE_LADY_PHOENIX_FORMATION, TRUE },
   { ILLUSION_MAGIC, CanActivateILLUSION_MAGIC, TRUE },
   { INFERNO_FIRE_BLAST, CanActivateINFERNO_FIRE_BLAST, TRUE },
@@ -226,7 +221,6 @@ static const struct SpellActivationGateEntry sSpellActivationGates[] __attribute
   { OVER_DESTINY, CanActivateOVER_DESTINY, TRUE },
   { PAINFUL_CHOICE, CanActivatePAINFUL_CHOICE, TRUE },
   { PHOTON_GENERATOR_UNIT, CanActivatePHOTON_GENERATOR_UNIT, TRUE },
-  { PREMATURE_BURIAL, CanActivatePrematureBurial, TRUE },
   { REASONING, CanActivateREASONING, TRUE },
   { REPTILANNE_RAGE, CanActivateREPTILANNE_RAGE, TRUE },
   { REPTILIANNE_POISON, CanActivateREPTILIANNE_POISON, TRUE },

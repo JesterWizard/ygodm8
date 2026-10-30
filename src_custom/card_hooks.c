@@ -20,17 +20,14 @@
 #include "custom_field_spell.h"
 #include "embodiment_of_apophis.h"
 #include "elemental_hero_neos_alius.h"
-#include "ojama_trio.h"
 #include "riryoku.h"
 #include "power_bond.h"
-#include "big_bang_shot.h"
 #include "h_heated_heart.h"
 #include "lemuria_the_forgotten_city.h"
-#include "mirror_wall.h"
+#include "effect_atk_scale.h"
 #include "neo_space.h"
 #include "necrovalley_temple.h"
 #include "the_a_forces.h"
-#include "triangle_ecstasy_spark.h"
 #include "unstable_evolution.h"
 #include "weapon_change.h"
 #include "wetlands.h"
@@ -49,7 +46,6 @@
 #include "junk_warrior.h"
 #include "black_winged_dragon.h"
 #include "elemental_hero_gaia.h"
-#include "harpie_lady_1.h"
 #include "harpie_channeler.h"
 #include "harpies_hunting_ground.h"
 #include "effect.h"
@@ -483,7 +479,7 @@ int GetSpellType__Replacement(u16 cardId) {
   if (Effect_CardStaysOnField(cardId) || cardId == JAM_BREEDING_MACHINE || cardId == CHAIN_ENERGY || cardId == TOLL
       || cardId == THE_DARK_DOOR || cardId == DARK_ROOM_OF_NIGHTMARE
       || cardId == WAVE_MOTION_CANNON || cardId == PYRAMID_OF_LIGHT
-      || cardId == SWORDS_OF_REVEALING_LIGHT || cardId == GUARDIAN_TREASURE
+      || cardId == SWORDS_OF_REVEALING_LIGHT
       || cardId == PRECIOUS_CARDS_FROM_BEYOND || cardId == FINAL_COUNTDOWN
       || cardId == BURNING_LAND || cardId == LEVEL_LIMIT_AREA_B
       || cardId == VENGEFUL_BOG_SPIRIT
@@ -492,7 +488,6 @@ int GetSpellType__Replacement(u16 cardId) {
       || cardId == DARK_SNAKE_SYNDROME || cardId == GRAVEKEEPERS_SERVANT
       || cardId == E_EMERGENCY_CALL || cardId == FUTURE_FUSION
       || cardId == VALHALLA_HALL_OF_THE_FALLEN || cardId == COURT_OF_JUSTICE
-      || cardId == AUTONOMOUS_ACTION_UNIT || cardId == PREMATURE_BURIAL
       || cardId == ARCANE_BARRIER || cardId == AROMA_GARDEN
       || cardId == CALL_OF_THE_MUMMY || cardId == CHICKEN_GAME
       || cardId == DRAGON_RAVINE
@@ -508,8 +503,7 @@ int GetSpellType__Replacement(u16 cardId) {
 
   /* Dynamic equip spells (RegisterDynamicEquip + IsActiveDynamicEquipSpellZone). */
   if (cardId == MAGE_POWER || cardId == UNITED_WE_STAND
-      || cardId == TWIN_SWORDS_OF_FLASHING_LIGHT_TRYCE || cardId == RAREGOLD_ARMOR
-      || cardId == BIG_BANG_SHOT || cardId == H_HEATED_HEART
+      || cardId == H_HEATED_HEART
       || cardId == AMAZONESS_HEIRLOOM
       || cardId == ANCIENT_GEAR_FIST || cardId == ANCIENT_GEAR_TANK
       || cardId == BUBBLE_BLASTER || cardId == CELESTIAL_SWORD_EATOS
@@ -553,9 +547,6 @@ u8 ZoneShowsCombatStats(const struct DuelCard *zone)
     return TRUE;
 
   if (EmbodimentOfApophisZoneIsMonsterForm(zone))
-    return TRUE;
-
-  if (OjamaTrioZoneIsMonsterForm(zone))
     return TRUE;
 
   return FALSE;
@@ -608,7 +599,6 @@ void ApplyFieldZoneStatsToCardInfo(struct DuelCard *zone)
   SetCardInfo__Replacement(zone->id);
   ElementalHeroNeosAlius_ApplyCardInfoOverrides(zone);
   ApplyEmbodimentOfApophisCardInfoOverridesForStatMod(&statMod);
-  ApplyOjamaTrioCardInfoOverridesForStatMod(&statMod);
 
   if (Duel_TryApplyDynamicZoneStats(zone)) {
     /* Dynamic ATK/DEF writers skip stage; Hourglass / equip stages still apply. */
@@ -660,13 +650,12 @@ void ApplyFieldZoneStatsToCardInfo(struct DuelCard *zone)
   }
 
   ApplyRiryokuAtkDeltaToCardInfo(zone);
+  ApplyEffectAtkScaleToCardInfo(zone);
   ApplyLightEndDragonDefStagesToCardInfo(zone);
   ApplyPowerBondAtkBonusToCardInfo(zone);
-  ApplyBigBangShotAtkBonusToCardInfo(zone);
   ApplyHeatedHeartAtkBonusToCardInfo(zone);
   ApplyAncientGearTankAtkBonusToCardInfo(zone);
   ApplyBubbleBlasterAtkBonusToCardInfo(zone);
-  ApplyMirrorWallAtkHalving(zone);
   ApplyGreatTornadoStatHalving(zone);
   ApplyTheWickedDreadrootStatHalving(zone);
   ApplyElementalHeroSunriseAtkBoost(zone);
@@ -675,7 +664,6 @@ void ApplyFieldZoneStatsToCardInfo(struct DuelCard *zone)
   ApplyZerielFairyAtkBoost(zone);
   ApplyShatielFairyStatBoost(zone);
   ApplyElementalHeroGaiaStatMod(zone);
-  ApplyHarpieLady1WindAtkBoost(zone);
   ApplyLegendaryOceanFieldStatBoostForZone(zone);
   ApplyLemuriaFieldStatBoostForZone(zone);
   ApplyAmazonessVillageFieldStatBoostForZone(zone);
@@ -698,10 +686,8 @@ void ApplyFieldZoneStatsToCardInfo(struct DuelCard *zone)
   ApplyMorphtronicEngineAtkBonusToCardInfo(zone);
   ApplyMorphtronicMapAtkBonusToCardInfo(zone);
   ApplyMoltingEscapeAtkBonusToCardInfo(zone);
-  Necrovalley_ApplyGravekeeperStatBonusToCardInfo(zone);
   ApplyNecrovalleyTempleOppStatPenaltyToCardInfo(zone);
   ApplyTheAForcesAtkBoostToCardInfo(zone);
-  ApplyTriangleEcstasySparkAtkToCardInfo(zone);
   ApplyWetlandsAtkBoostToCardInfo(zone);
   ApplySpinedGillmanAtkBoostToCardInfo(zone);
   ApplyMorphtronicRadionStatBoostToCardInfo(zone);
@@ -734,6 +720,20 @@ static void RefreshActionCardStatsFromZone(struct DuelCard *zone, u16 *atk,
   *atk = gCardInfo.atk;
   *def = gCardInfo.def;
   *attribute = gCardInfo.attribute;
+}
+
+/* A trigger that destroyed the attacked monster (ON_ATTACK_DECLARED) leaves no battle: the pending action is cleared (id 0),
+ * so the damage step runs nothing. Only a monster attack names an opponent card; the zone is checked by its recorded cell. */
+void VoidPendingBattleIfOpponentCardGone(void)
+{
+  struct DuelCard *zone;
+
+  if (!IsPendingMonsterAttackAction(sActionData.id) || sActionData.opponentCardId == CARD_NONE)
+    return;
+  zone = gFixedZones[sActionData.opponentMonsterRow][sActionData.unk16];
+  if (zone != NULL && zone->id == sActionData.opponentCardId)
+    return;
+  sActionData.id = 0;
 }
 
 void RefreshPendingBattleActionStatsFromZones(void)
@@ -784,7 +784,6 @@ void SetFinalStat__Replacement(struct StatMod *ptr) {
   if (cursorZone != NULL && cursorZone->id == ptr->card)
     ElementalHeroNeosAlius_ApplyCardInfoOverrides(cursorZone);
   ApplyEmbodimentOfApophisCardInfoOverridesForStatMod(ptr);
-  ApplyOjamaTrioCardInfoOverridesForStatMod(ptr);
 
   if (ptr->card == COPYCAT && gComputingCopycatStats == FALSE)
     ApplyCopycatStatsToCardInfo(ptr);
@@ -798,8 +797,7 @@ void SetFinalStat__Replacement(struct StatMod *ptr) {
   } else if (GetTypeGroup(ptr->card) == TYPE_GROUP_MONSTER
            || (gSetFinalStatZone != NULL
                && gSetFinalStatZone->id == ptr->card
-               && (EmbodimentOfApophisZoneIsMonsterForm(gSetFinalStatZone)
-                   || OjamaTrioZoneIsMonsterForm(gSetFinalStatZone)))) {
+               && EmbodimentOfApophisZoneIsMonsterForm(gSetFinalStatZone))) {
     s8 stage = ptr->stage;
 
     if (gSetFinalStatZone != NULL && gSetFinalStatZone->id == ptr->card)
@@ -829,13 +827,12 @@ void SetFinalStat__Replacement(struct StatMod *ptr) {
       && CardUsesMonsterCombatStats(ptr->card)) {
     Duel_BeginFaceUpBackrowCache();
     ApplyRiryokuAtkDeltaToCardInfo(gSetFinalStatZone);
+    ApplyEffectAtkScaleToCardInfo(gSetFinalStatZone);
     ApplyLightEndDragonDefStagesToCardInfo(gSetFinalStatZone);
     ApplyPowerBondAtkBonusToCardInfo(gSetFinalStatZone);
-    ApplyBigBangShotAtkBonusToCardInfo(gSetFinalStatZone);
     ApplyHeatedHeartAtkBonusToCardInfo(gSetFinalStatZone);
     ApplyAncientGearTankAtkBonusToCardInfo(gSetFinalStatZone);
     ApplyBubbleBlasterAtkBonusToCardInfo(gSetFinalStatZone);
-    ApplyMirrorWallAtkHalving(gSetFinalStatZone);
     ApplyGreatTornadoStatHalving(gSetFinalStatZone);
     ApplyTheWickedDreadrootStatHalving(gSetFinalStatZone);
     ApplyElementalHeroSunriseAtkBoost(gSetFinalStatZone);
@@ -867,7 +864,6 @@ void SetFinalStat__Replacement(struct StatMod *ptr) {
     ApplyMorphtronicEngineAtkBonusToCardInfo(gSetFinalStatZone);
     ApplyMorphtronicMapAtkBonusToCardInfo(gSetFinalStatZone);
     ApplyMoltingEscapeAtkBonusToCardInfo(gSetFinalStatZone);
-    Necrovalley_ApplyGravekeeperStatBonusToCardInfo(gSetFinalStatZone);
     ApplyNecrovalleyTempleOppStatPenaltyToCardInfo(gSetFinalStatZone);
     ApplyNeoSpaceAtkBoostForZone(gSetFinalStatZone);
     ApplySpinedGillmanAtkBoostToCardInfo(gSetFinalStatZone);

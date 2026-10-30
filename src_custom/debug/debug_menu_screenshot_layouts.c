@@ -1,0 +1,862 @@
+#include "global.h"
+#include "configs/runtime.h"
+#include "timed_duel.h"
+#include "constants/card_ids.h"
+#include "constants/duel_fields.h"
+#include "debug_menu_timed_duel_macros.h"
+
+/* Screenshot boards for tools/emu_shot (see documentation/screenshot-harness.md).
+ * Board rows: opponent backrow, opponent monsters, player monsters, player backrow
+ * (see MechanicsTutorial layouts and FixedRow in include/duel.h).
+ * hands[0] = player, hands[1] = opponent. Layout index = position in the mechanics table + 1 for skip_to_duel_layout. */
+
+/* SHOT_SMOKE: player GRAVEKEEPERS_GUARD (ATK) vs opponent KURIBOH (ATK), empty hands, 8000 LP each. */
+
+const struct TimedDuelLayout sScreenshotLayout_Smoke APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(KURIBOH), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(GRAVEKEEPERS_GUARD), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+};
+
+/* Blue-Eyes Shining Dragon: face-up on the player's row. Two Dragons (BEWD, Red-Eyes) and one non-Dragon (Kaibaman) in the player's GY. Stage overlay should read 4000/3500 with no input. */
+const struct TimedDuelLayout sScreenshotLayout_ShiningDragon APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(BLUE_EYES_SHINING_DRAGON), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { BLUE_EYES_WHITE_DRAGON, KAIBAMAN, RED_EYES_B_DRAGON, CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+};
+
+/* Spear Dragon attacks a Defense Position Kuriboh (DEF 200). Piercing: 1900 - 200 = 1700 to the opponent. Input: press A on Spear Dragon, Attack, then A on the opponent's Kuriboh. */
+const struct TimedDuelLayout sScreenshotLayout_SpearDragon APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_DEF(KURIBOH), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(SPEAR_DRAGON), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+};
+
+/* Kaiser Glider (ATK 2400) attacks Blue-Eyes White Dragon (ATK 3000) and is destroyed. The on-destroy target cursor then opens over both sides (Kuriboh is a legal target). Input: A on Kaiser Glider, Attack, A on the opponent's Blue-Eyes; then move the cursor and A to return a monster. */
+const struct TimedDuelLayout sScreenshotLayout_KaiserGlider APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(BLUE_EYES_WHITE_DRAGON), TD_ATK(KURIBOH), TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(KAISER_GLIDER), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+};
+
+/* Mefist (ATK 1800) attacks a Defense Position Kuriboh (DEF 200). Piercing: 1600 to the opponent. Input: A on Mefist, Attack, then A on the opponent's Kuriboh. Opponent LP should read 6400. */
+const struct TimedDuelLayout sScreenshotLayout_Mefist APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_DEF(KURIBOH), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(MEFIST_THE_INFERNAL_GENERAL), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+};
+
+/* Airknight Parshath (ATK 1900) attacks a Defense Position Kuriboh (DEF 200). Piercing: 1700 to the opponent. Input: A on Airknight, Attack, then A on the opponent's Kuriboh. Opponent LP should read 6300. */
+const struct TimedDuelLayout sScreenshotLayout_Airknight APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_DEF(KURIBOH), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(AIRKNIGHT_PARSHATH), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+};
+
+/* Mataza (ATK 1300) and a face-up Kuriboh (ATK 300). First attack destroys Kuriboh (1000 battle damage). The second attack is a direct attack on the empty row. Input: A on Mataza, Attack, A on Kuriboh; then A on Mataza, Attack (no target: direct). Opponent LP should end at 5700. */
+const struct TimedDuelLayout sScreenshotLayout_Mataza APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(KURIBOH), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(MATAZA_THE_ZAPPER), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+};
+
+/* Goblin King on the player's row with one opposing Fiend (Kuriboh). Two Fiends on the field, so the stat overlay should read 1000/1000 with no input. */
+const struct TimedDuelLayout sScreenshotLayout_GoblinKing APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(KURIBOH), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(GOBLIN_KING), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+};
+
+/* Opponent's face-up Granadora (ATK 1900) is attacked by Blue-Eyes White Dragon (ATK 3000). It is destroyed; its owner (the opponent) takes 2000 damage on top of the 1100 battle damage. Input: A on Blue-Eyes White Dragon, Attack, A on the opponent's Granadora. */
+const struct TimedDuelLayout sScreenshotLayout_Granadora APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(GRANADORA), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(BLUE_EYES_WHITE_DRAGON), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+};
+
+/* Gyaku-Gire Panda (ATK 800) attacks a Defense Position Kuriboh (DEF 200). Piercing: 600 to the opponent. Input: A on Gyaku-Gire Panda, Attack, then A on the opponent's Kuriboh. Opponent LP should read 7400. */
+const struct TimedDuelLayout sScreenshotLayout_GyakuGirePanda APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_DEF(KURIBOH), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(GYAKU_GIRE_PANDA), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+};
+
+/* Black Luster Soldier - Envoy of the Beginning (ATK 3000) on the player's row. Opponent: Blue-Eyes White Dragon (column 0) and Kuriboh (column 1). Effect: target 1 monster on the field and banish it; this card cannot attack that turn. Input: A on Black Luster Soldier, Effect, then A on the opponent's Blue-Eyes (the cursor opens on the opponent's row). Expect: Blue-Eyes banished, Kuriboh left on the field. */
+const struct TimedDuelLayout sScreenshotLayout_BlackLusterSoldier APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(BLUE_EYES_WHITE_DRAGON), TD_ATK(KURIBOH), TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(BLACK_LUSTER_SOLDIER_ENVOY_OF_THE_BEGINNING), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+};
+
+/* Silent Swordsman LV7 (ATK 2800) on the opponent's row. The player holds Pot of Greed. Input: A on Pot of Greed in hand, then activate it. LV7 negates it and destroys it, so the player does not draw 2. */
+const struct TimedDuelLayout sScreenshotLayout_SilentSwordsmanLv7 APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(SILENT_SWORDSMAN_LV7), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_FACEUP(POT_OF_GREED), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+};
+
+/* Blue-Eyes White Dragon (ATK 3000) is ready to attack. The opponent has Kuriboh (ATK 300) in column 0 and Attack Guidance Armor Set in its backrow. Input: A on Blue-Eyes, Attack, then A on the opponent's Kuriboh. The Armor flips face-up ("Attack Guidance Armor was activated.") and destroys Blue-Eyes, which ends the attack: no battle, no damage. Expect Blue-Eyes gone and the Armor in the graveyard. */
+const struct TimedDuelLayout sScreenshotLayout_AttackGuidanceArmor APPEND_RODATA = {
+  {
+    { TD_SET(ATTACK_GUIDANCE_ARMOR), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(KURIBOH), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(BLUE_EYES_WHITE_DRAGON), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+};
+
+/* Gravekeeper's Guard (ATK 1000) attacks an empty opposing field, so the attack is direct. The player has Robbin' Goblin Set in its backrow; the opponent holds one card (Kuriboh). Input: A on Gravekeeper's Guard, Attack. Robbin' Goblin flips face-up ("Robbin' Goblin was activated.") and stays; the opponent discards Kuriboh (1 random card) and its LP reads 7000. */
+const struct TimedDuelLayout sScreenshotLayout_RobbinGoblin APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(GRAVEKEEPERS_GUARD), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_SET(ROBBIN_GOBLIN), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_FACEUP(KURIBOH), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+};
+
+/* Des Counterblow is Set in the opponent's backrow (the trap reacts to the player's attack). The player's Gravekeeper's Guard (ATK 1000) attacks the empty opposing field, so the attack is direct. Input: A on Gravekeeper's Guard, Attack. The opponent takes the 1000 battle damage (LP 7000), then Des Counterblow flips face-up, stays face-up, and destroys the Guard. Expect the Guard in the player's Graveyard and Des Counterblow still face-up in the opponent's backrow. */
+const struct TimedDuelLayout sScreenshotLayout_DesCounterblow APPEND_RODATA = {
+  {
+    { TD_SET(DES_COUNTERBLOW), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(GRAVEKEEPERS_GUARD), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+};
+
+/* Damage Polarizer is Set in the opponent's backrow (the trap reacts to the player's Spell). The player holds Pot of Greed. Input: A on Pot of Greed in hand, then activate it. Damage Polarizer flips face-up, negates the activation and destroys Pot of Greed; each player draws 1 card, so the player draws 1 instead of 2. Expect Pot of Greed in the player's Graveyard and Damage Polarizer in the opponent's Graveyard. */
+const struct TimedDuelLayout sScreenshotLayout_DamagePolarizer APPEND_RODATA = {
+  {
+    { TD_SET(DAMAGE_POLARIZER), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_FACEUP(POT_OF_GREED), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+};
+
+/* Raigeki Break is Set in the player's backrow (col 0) and flips face-up at the start of the opponent's turn. The player
+ * controls Gravekeeper's Guard (col 0). The opponent controls Blue-Eyes White Dragon (col 0) and Dark Magician (col 1), both in
+ * Attack Position. The player holds Pot of Greed (col 0), Kuriboh (col 1) and Kaibaman (col 2). Input: wait 900, A (start
+ * banner), B then DOWN then A (Turn end). On the AI's turn press A four times to clear the banner and the activation text, then RIGHT
+ * to Kuriboh and A to discard it (the automatic choice would be Pot of Greed). The field cursor then opens on Dark Magician;
+ * RIGHT moves it to Blue-Eyes and LEFT back, and A destroys Dark Magician (the automatic choice would be Blue-Eyes).
+ * Expect Kuriboh and Raigeki Break in the player's Graveyard, Dark Magician gone from the opponent's monster row. */
+const struct TimedDuelLayout sScreenshotLayout_RaigekiBreak APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(BLUE_EYES_WHITE_DRAGON), TD_ATK(DARK_MAGICIAN), TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(GRAVEKEEPERS_GUARD), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_SET(RAIGEKI_BREAK), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_FACEUP(POT_OF_GREED), TD_FACEUP(KURIBOH), TD_FACEUP(KAIBAMAN), TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+};
+
+/* Dark Dust Spirit is in the player's hand (hand col 0). The player's monster row has Gravekeeper's Guard (col 0, the tribute)
+ * and Kuriboh (col 1). The opponent's monster row has Blue-Eyes White Dragon (col 0) and Dark Magician (col 1), both in Attack
+ * Position. Input: wait 300 for the board, A on Dark Dust Spirit in hand, then pick the summon in the menu (Normal / Tribute
+ * Summon). The tribute cursor opens: it starts on Gravekeeper's Guard (col 0); press A to tribute it. Dark Dust Spirit is then
+ * Summoned, and its On-Summon destroys the other face-up monsters (the opponent's two and Kuriboh).
+ * Expect Dark Dust Spirit face-up in the player's monster row (col 0), both opponent monsters and Kuriboh in their Graveyards,
+ * and Gravekeeper's Guard in the player's Graveyard (the tribute). Dark Dust Spirit itself is not destroyed. */
+const struct TimedDuelLayout sScreenshotLayout_DarkDustSpirit APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(BLUE_EYES_WHITE_DRAGON), TD_ATK(DARK_MAGICIAN), TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(GRAVEKEEPERS_GUARD), TD_ATK(KURIBOH), TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_FACEUP(DARK_DUST_SPIRIT), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+};
+
+/* Royal Magical Library is face-up in the player's monster row (col 0). The player holds three Normal Spells that need no
+ * target: Pot of Greed, Mooyan Curry and Ookazi. The opponent has one monster (Blue-Eyes White Dragon, col 0).
+ * Input: wait 300 for the board. Then, for each spell in turn: A on the spell in hand, then activate it from the menu. Each
+ * activation places 1 Spell Counter on the Library (3 in total). Then A on Royal Magical Library, RIGHT, DOWN, A to use its
+ * Effect (remove 3 Spell Counters, draw 1 card).
+ * Expect 3 Spell Counters removed from the Library, 1 card drawn (on top of Pot of Greed's 2), the three spells in the
+ * player's Graveyard, and the opponent at 7200 LP (Ookazi). The Library stays face-up. */
+const struct TimedDuelLayout sScreenshotLayout_RoyalMagicalLibrary APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(BLUE_EYES_WHITE_DRAGON), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(ROYAL_MAGICAL_LIBRARY), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_FACEUP(POT_OF_GREED), TD_FACEUP(MOOYAN_CURRY), TD_FACEUP(OOKAZI), TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+};
+
+/* Silent Swordsman LV5 is face-up in the player's monster row (col 0), nothing else on the board. The player's Deck top
+ * is set by playerDeckTop: KURIBOH on top, then SILENT_SWORDSMAN_LV7 (index 1), so the LV7 summon has a card to take.
+ * Duel start: the player's Draw Phase is skipped in a layout (MechanicsTutorial_ShouldSkipDrawPhase), so KURIBOH stays on
+ * top; the draw in RunDuelTurnLoop runs before the turn-start Standby in this engine, so a draw would take KURIBOH first.
+ * The Standby runs at the start of the player's first turn (PlayerTurnMain -> TryActivatingTurnEffects), with no input:
+ * LV5 goes to the GY and LV7 is Special Summoned from the Deck into col 0 before any input is taken. The screenshot is
+ * therefore the board after that summon. (Code-derived; not checked on the emulator.)
+ * Expect LV7 face-up in the player's row, LV5 in the player's GY, KURIBOH still in the Deck, and 8000 LP for both. */
+const struct TimedDuelLayout sScreenshotLayout_SilentSwordsmanLv5 APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(SILENT_SWORDSMAN_LV5), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+  { KURIBOH, SILENT_SWORDSMAN_LV7, CARD_NONE },
+};
+
+/* Theinen the Great Sphinx (Level 10) is in the player's hand. Three face-up vanilla monsters on the player's row (cols
+ * 0, 1, 2) are the three tributes its Normal Summon needs in this build (two were refused: "A single tribute is
+ * required"). KURIBOH, BABY_DRAGON and KAIBAMAN are the tributes; KAIBAMAN's effect only runs when it is Summoned. The
+ * opponent has one face-up Blue-Eyes White Dragon (3000 ATK, col 0): a vanilla monster with no duel-start popup.
+ * Input: wait 300 for the board. A on Theinen in hand, then Summon. Pick the three tributes (A on each, cols 0, 1, 2),
+ * then confirm. The summon runs its trigger: 500 LP is paid and the card gains 3000 ATK and DEF.
+ * Expect Theinen face-up at 6500 ATK / 6000 DEF, the player at 7500 LP, and the three tributes in the player's GY. */
+const struct TimedDuelLayout sScreenshotLayout_TheinenTheGreatSphinx APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(BLUE_EYES_WHITE_DRAGON), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(KURIBOH), TD_ATK(KAIBAMAN), TD_ATK(BABY_DRAGON), TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_FACEUP(THEINEN_THE_GREAT_SPHINX), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+};
+
+/* Ryu-Kishin Clown (Level 2, no tribute) is in the player's hand (hand col 0). The opponent has one face-up monster in
+ * Attack Position: Blue-Eyes White Dragon (3000 ATK, col 0), a vanilla monster with no duel-start popup. The player's row is
+ * empty, so the Clown is the only monster the player can pick for its summon trigger, and the opponent's dragon is the target.
+ * Input: wait 300 for the board. A on Ryu-Kishin Clown in hand, then Normal Summon from the menu. The Clown's On-Summon
+ * opens the pick cursor, which lists the face-up monsters on both sides. Move the cursor to the opponent's dragon (opponent
+ * row, col 0) and press A.
+ * Expect the Clown face-up in the player's monster row (col 0) and the opponent's Blue-Eyes White Dragon turned to Defense
+ * Position (its card sideways), still face-up at 3000 ATK. The Clown is not turned. */
+const struct TimedDuelLayout sScreenshotLayout_RyuKishinClown APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(BLUE_EYES_WHITE_DRAGON), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_FACEUP(RYU_KISHIN_CLOWN), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+};
+
+/* Ojama Trio is Set in the player's backrow (col 0). Both monster rows are empty, so the Trio's three tokens have room on the
+ * opponent's side. Input: wait 300 for the board. B opens the menu; choose Turn End. The AI's turn starts: the Trio's
+ * trap text appears at the start of the opponent's turn. Press A through the trap text.
+ * Expect three Ojama tokens (Moon Token stand-ins, Defense Position, locked) on the opponent's monster row, cols 0, 1, 2, and
+ * the Trio gone from the player's backrow (it resolved). */
+const struct TimedDuelLayout sScreenshotLayout_OjamaTrio APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_SET(OJAMA_TRIO), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+};
+
+/* Horus the Black Flame Dragon LV6 is face-up in attack position in the player's monster row (col 0). The opponent has one
+ * Baby Dragon (Normal, ATK 1200) in attack position (col 0). The player's Deck top is set by playerDeckTop: Horus LV8 on top.
+ * Input: wait 300 for the board. UP, UP to the monster row, A on Horus, A to attack, then A on the Baby Dragon.
+ * Expect the Baby Dragon destroyed by battle (the opponent takes 1100 damage: 8000 -> 6900), then Horus LV6 sent from the
+ * player's monster row to the Graveyard (ON_BATTLE_DESTROYS), and Horus LV8 Special Summoned from the Deck into col 0. The
+ * player stays at 8000 LP. The Deck top is then empty of Horus LV8. */
+const struct TimedDuelLayout sScreenshotLayout_HorusTheBlackFlameDragonLv6 APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(BABY_DRAGON), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(HORUS_THE_BLACK_FLAME_DRAGON_LV6), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+  { HORUS_THE_BLACK_FLAME_DRAGON_LV8, CARD_NONE, CARD_NONE },
+};
+
+/* Ring of Destruction is Set in the player's backrow. The opponent's Blue-Eyes White Dragon (ATK 3000) is in column 0 of its
+ * monster row; both players are at 8000 LP, so its ATK is at or below the opponent's LP and it is the only candidate. The
+ * Ring triggers at the start of the opponent's turn, so the layout starts on the player's turn (turnNumber 2) with no popup.
+ * Input: B, DOWN, A (Turn end), then A through the AI's turn start; the pick cursor opens on the opponent's monster, then A.
+ * Expect Blue-Eyes White Dragon destroyed, the Ring in the player's Graveyard, and both players at 5000 LP (each takes the
+ * destroyed monster's original ATK, 3000). */
+const struct TimedDuelLayout sScreenshotLayout_RingOfDestruction APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(BLUE_EYES_WHITE_DRAGON), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_SET(RING_OF_DESTRUCTION), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+};
+
+/* Limiter Removal is in the player's hand (hand col 0). The player has two face-up Normal Machine monsters in Attack Position:
+ * Cyber Falcon (1400 ATK, col 0) and Mechanical Spider (400 ATK, col 1). The opponent has one vanilla monster, Blue-Eyes White
+ * Dragon (3000 ATK, col 0), with no duel-start popup. Input: wait 300 for the board, A on Limiter Removal in hand, then activate
+ * it from the menu. Expect both Machines at double ATK (Cyber Falcon 2800, Mechanical Spider 800), Limiter Removal in the
+ * player's Graveyard, and both Machines still on the field until the End Phase (they are destroyed then). */
+const struct TimedDuelLayout sScreenshotLayout_LimiterRemoval APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(BLUE_EYES_WHITE_DRAGON), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(CYBER_FALCON), TD_ATK(MECHANICAL_SPIDER), TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_FACEUP(LIMITER_REMOVAL), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+};
+
+/* Gravity Bind is face-up in the player's backrow (board row 3, col 0), so its RULE grant (sEffectGrantRows) is active from
+ * the start. The player has Blue-Eyes White Dragon (Level 8, 3000 ATK, col 0) in the monster row; the opponent has Kuriboh
+ * (Level 1, 300 ATK, col 0). turnNumber 2: the player's turn, so attacks are allowed. Input: select Blue-Eyes White Dragon,
+ * then try to attack Kuriboh (or the opponent's side) with it. Expect the attack to be refused (the cursor does not go to
+ * the battle, no damage). Kuriboh is Level 1, so the grant does not reach it. */
+const struct TimedDuelLayout sScreenshotLayout_GravityBind APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(KURIBOH), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(BLUE_EYES_WHITE_DRAGON), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_FACEUP(GRAVITY_BIND), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+};
+
+/* Mirror Wall is Set in the player's backrow (board row 3, col 0). The player has Baby Dragon (1200 ATK, col 0) in the
+ * monster row; the opponent has Blue-Eyes White Dragon (3000 ATK, col 0). turnNumber 2. Input: B, DOWN, A (Turn end), then
+ * wait through the AI's turn. The AI attacks Baby Dragon with Blue-Eyes. Mirror Wall halves the attacker's ATK when the attack
+ * is declared, so Blue-Eyes attacks at 1500 (it stays halved while Mirror Wall stays face-up). Expect Baby Dragon (1200 ATK)
+ * destroyed, the player at 7700 LP (1500 - 1200 = 300 battle damage), the opponent at 8000 LP, and Mirror Wall still face-up. */
+const struct TimedDuelLayout sScreenshotLayout_MirrorWall APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(BLUE_EYES_WHITE_DRAGON), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(BABY_DRAGON), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_SET(MIRROR_WALL), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+};
+
+/* Paladin of White Dragon (Level 4, face-up in attack position) is in the player's monster row (board row 2, col 0). The
+ * opponent's Baby Dragon is face-down in Defense Position (board row 1, col 0). turnNumber 2. Inputs: UP UP, A, A (attack),
+ * A on the target. Expect the face-down Baby Dragon destroyed before damage calculation (its trigger), no battle damage (both
+ * LP at 8000), and Paladin still face-up on the player's side. */
+const struct TimedDuelLayout sScreenshotLayout_PaladinOfWhiteDragon APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_SET_DEF(BABY_DRAGON), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(PALADIN_OF_WHITE_DRAGON), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+};
+
+/* White-Horned Dragon (Level 6) is in the player's hand: it needs 1 tribute. Baby Dragon is face-up in the player's monster row
+ * (board row 2, col 0) for that. The opponent's Kuriboh is face-up in its monster row (board row 1, col 0). The opponent's
+ * Graveyard holds 3 Spells (graveyard[1]: Pot of Greed, Dark Hole, Mooyan Curry). turnNumber 2. Inputs: Baby Dragon's menu (A,
+ * RIGHT = Tribute, A), then A on White-Horned Dragon in the hand to summon it. Expect the ON_SUMMON row to banish the 3 Spells
+ * from the opponent's Graveyard and give White-Horned Dragon +1500 ATK and DEF (2200 / 1400 -> 3700 / 2900). */
+const struct TimedDuelLayout sScreenshotLayout_WhiteHornedDragon APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(KURIBOH), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(BABY_DRAGON), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_FACEUP(WHITE_HORNED_DRAGON), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { POT_OF_GREED, DARK_HOLE, MOOYAN_CURRY },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+};
+
+/* Wild Nature's Release (Spell) is in the player's hand. Prevent Rat (Beast, Normal, Level 4: ATK 500 / DEF 2000) is face-up in
+ * attack position in the player's monster row (board row 2, col 0). The opponent's Kuriboh is face-up in its monster row (board
+ * row 1, col 0). turnNumber 2. Inputs: A on Wild Nature's Release in the hand, activate it, then A on Prevent Rat. Expect Prevent
+ * Rat to show ATK 2500 (500 + DEF 2000) until the End Phase, when it is destroyed. */
+const struct TimedDuelLayout sScreenshotLayout_WildNaturesRelease APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(KURIBOH), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(PREVENT_RAT), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_FACEUP(WILD_NATURES_RELEASE), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+};
+
+/* Tornado Bird is Set face-down in Defense Position in the player's monster row (board row 2, col 0). Its ON_FLIP trigger
+ * returns 2 Spell or Trap cards on the field to their owners' hands. The player's backrow (board row 3, col 0) has Morale
+ * Boost face-up (a Continuous Spell that does nothing without an Equip Spell). The opponent's backrow (board row 0, col 0)
+ * has Solar Ray Set (a Trap that does nothing with no LIGHT monster on its side). The opponent's monster row is empty, so
+ * the attack is direct. Both hands are empty. turnNumber 2. Inputs: UP UP to Tornado Bird, A, then A on Attack. Expect the
+ * flip, then the ON_FLIP pick cursors (one card each; the opponent side first for the AI, then the human picks), A, A; both
+ * backrow cards return to their owners' hands; the direct attack then continues for 1100 damage (opponent LP 6900). */
+const struct TimedDuelLayout sScreenshotLayout_TornadoBird APPEND_RODATA = {
+  {
+    { TD_SET(SOLAR_RAY), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_SET_DEF(TORNADO_BIRD), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_FACEUP(MORALE_BOOST), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+};

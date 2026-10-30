@@ -23,7 +23,6 @@ static const u8 sTextboxClearSpaces[] APPEND_RODATA =
 #include "amazoness_spy.h"
 #include "amazoness_trainee.h"
 #include "amazoness_sage.h"
-#include "mefist_the_infernal_general.h"
 #include "guardian_angel_joan.h"
 #include "royal_knight.h"
 #include "elemental_hero_steam_healer.h"
@@ -32,7 +31,6 @@ static const u8 sTextboxClearSpaces[] APPEND_RODATA =
 #include "elemental_hero_ice_edge.h"
 #include "elemental_hero_sunrise.h"
 #include "lesser_fiend.h"
-#include "dark_magician_of_chaos.h"
 #include "needle_burrower.h"
 #include "hyper_hammerhead.h"
 #include "des_kangaroo.h"
@@ -40,11 +38,8 @@ static const u8 sTextboxClearSpaces[] APPEND_RODATA =
 #include "amazoness_heirloom.h"
 #include "d_d_warrior.h"
 #include "absorbing_kid_from_the_sky.h"
-#include "airknight_parshath.h"
 #include "sasuke_samurai_3.h"
 #include "coffin_seller.h"
-#include "reaper_on_the_nightmare.h"
-#include "spirit_reaper.h"
 #include "yubel.h"
 #include "dark_room_of_nightmare.h"
 #include "hamon_lord_of_striking_thunder.h"
@@ -365,16 +360,11 @@ void sub_8040EF0__Replacement(void) {
   ResolveAmazonessSpyBattleEffect();
   ResolveAmazonessTraineeBattleEffect();
   ResolveAmazonessSageBattleEffect();
-  ResolveMefistTheInfernalGeneralDiscardBattleEffect();
-  ResolveReaperOnTheNightmareDirectDamageEffect();
-  ResolveSpiritReaperDiscardBattleEffect();
   ResolveGuardianAngelJoanBattleEffect();
   ResolveRoyalKnightBattleEffect();
   ResolveElementalHeroSteamHealerBattleEffect();
   ResolveElementalHeroFlameWingmanBattleEffect();
   ResolveLesserFiendBattleEffect();
-  ResolveDarkMagicianOfChaosBattleEffect();
-  ResolveAirknightParshathDrawBattleEffect();
   ResolveSasukeSamurai3BattleEffect();
   ResolveNeedleBurrowerBattleEffect();
   ResolveHyperHammerheadBattleEffect();

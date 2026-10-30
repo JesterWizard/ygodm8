@@ -2,6 +2,7 @@
 #include "configs/runtime.h"
 #include "mechanics_tutorial.h"
 #include "debug_menu_mechanics_layouts.h"
+#include "debug_menu_screenshot_layouts.h"
 #include "constants/card_ids.h"
 #include "constants/duel_fields.h"
 #include "duel.h"
@@ -164,6 +165,7 @@ void MechanicsTutorial_ApplySetupIfActive(void) {
   }
 
   MechanicsTutorial_ApplyGraveyardStacks(layout);
+  TimedDuel_ApplyPlayerDeckTop(layout);
   MechanicsTutorial_ApplyLifePointsIfActive();
 }
 
