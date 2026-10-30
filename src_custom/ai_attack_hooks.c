@@ -35,7 +35,6 @@
 #include "aroma_gardening.h"
 #include "flavian_colosseum_of_the_gladiator_beasts.h"
 #include "lightsworn_barrier.h"
-#include "sasuke_samurai.h"
 #include "toll.h"
 #include "the_dark_door.h"
 #include "harpie_lady_phoenix_formation.h"
@@ -62,7 +61,6 @@
 #include "gladiator_beast_battled.h"
 #include "spell_effects.h"
 #include "d_d_warrior.h"
-#include "lesser_fiend.h"
 #include "sasuke_samurai_2.h"
 
 struct AI_Command {
@@ -268,7 +266,6 @@ static void AiAttackDirect(struct DuelCard *attacker) {
   CheckGraveyardAndLoserFlags();
   EffectEvent_AttackResolved(NULL);
   ResolveDDWarriorBattleEffect();
-  ResolveLesserFiendBattleEffect();
   TryUnlockMermaidKnightForSecondAttack(attacker);
   TryUnlockCyberTwinDragonForSecondAttack(attacker);
   TryUnlockTheTripperMercuryForSecondAttack(attacker);
@@ -317,7 +314,6 @@ static void AiAttackMonster(struct DuelCard *attacker, struct DuelCard *defender
 
   attackerWasSet = attacker->isDefending && !attacker->isFaceUp;
   AiPrepareAttacker(attacker);
-  RefreshPendingSasukeBattleTarget();
   AiSetAttackOriginFromZone(attacker);
   EffectEvent_EmitFlipped(attacker, attackerWasSet);
   TryActivateEmbodimentOfApophisOnAttack();
@@ -344,7 +340,7 @@ static void AiAttackMonster(struct DuelCard *attacker, struct DuelCard *defender
   TryApplyElementalHeroCoreAtkDouble();
   TryApplyCatsEarTribeToPendingAction();
   TryApplySpiritRyuToPendingAction();
-  RunMonsterBattleAction();
+  HandleAtkAndLifePointsAction();
   if (defender->id != CARD_NONE)
     EffectEvent_FlipFaceUp(defender);
     TryAromaJarOnFaceUp(defender);
@@ -354,7 +350,6 @@ static void AiAttackMonster(struct DuelCard *attacker, struct DuelCard *defender
   CheckGraveyardAndLoserFlags();
   EffectEvent_AttackResolved(defender);
   ResolveDDWarriorBattleEffect();
-  ResolveLesserFiendBattleEffect();
   TryUnlockMermaidKnightForSecondAttack(attacker);
   TryUnlockCyberTwinDragonForSecondAttack(attacker);
   TryUnlockTheTripperMercuryForSecondAttack(attacker);

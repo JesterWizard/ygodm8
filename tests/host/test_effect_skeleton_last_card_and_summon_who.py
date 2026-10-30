@@ -234,7 +234,7 @@ class CardTextTests(unittest.TestCase):
 
     def test_tally_rows_and_total(self):
         tally = _read(TALLY_MD)
-        self.assertIn("- `1137` effects", tally)  # S7a removes six rows (1150 - 6)  # S6a removes four rows (1159 - 4); S5b removes four rows (1163 - 4)
+        self.assertIn("- `1129` effects", tally)  # S7a removes six rows (1150 - 6)  # S6a removes four rows (1159 - 4); S5b removes four rows (1163 - 4)  # C2 removes eight rows (1137 - 8)
         for name in ("ring_of_destruction.c", "autonomous_action_unit.c", "thestalos_the_firestorm_monarch.c",
                      "magicians_circle.c"):
             self.assertNotIn(name, tally)

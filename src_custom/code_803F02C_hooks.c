@@ -63,7 +63,6 @@
 #include "custom_field_spell.h"
 #include "graveyard_effects.h"
 #include "elemental_hero_flash.h"
-#include "familiar_knight.h"
 #include "vampire_baby.h"
 #include "ghost_knight_of_jackal.h"
 #include "goyo_guardian.h"
@@ -71,7 +70,6 @@
 #include "amazoness_spy.h"
 #include "amazoness_trainee.h"
 #include "amazoness_sage.h"
-#include "guardian_angel_joan.h"
 #include "elemental_hero_steam_healer.h"
 #include "elemental_hero_flame_wingman.h"
 #include "elemental_hero_core.h"
@@ -84,7 +82,6 @@
 #include "amazoness_heirloom.h"
 #include "elemental_hero_necroshade.h"
 #include "elemental_hero_neos_alius.h"
-#include "lesser_fiend.h"
 #include "needle_burrower.h"
 #include "hyper_hammerhead.h"
 #include "neo_spacian_grand_mole.h"
@@ -92,12 +89,9 @@
 #include "neo_spacian_glow_moss.h"
 #include "neo_spacian_twinkle_moss.h"
 #include "reptilianne_gorgon.h"
-#include "don_zaloog.h"
 #include "red_dragon_archfiend.h"
 #include "reptilianne_scylla.h"
 #include "des_kangaroo.h"
-#include "absorbing_kid_from_the_sky.h"
-#include "sasuke_samurai_3.h"
 #include "riryoku.h"
 #include "effect_atk_scale.h"
 #include "cyber_barrier_dragon.h"
@@ -120,7 +114,6 @@
 #include "dark_room_of_nightmare.h"
 #include "doppelganger.h"
 #include "fire_princess.h"
-#include "sasuke_samurai.h"
 
 void DecrementSorlTurns(unsigned char);
 
@@ -484,7 +477,6 @@ void InitBoard__Replacement(void) {
   gDeferGraveyardDrawBattleResolve = FALSE;
   gPendingGraveyardDrawFixedDuelist = PENDING_GRAVEYARD_DRAW_NONE;
   gGraveyardSendWasFromField = FALSE;
-  ClearFamiliarKnightBattleDestroyPending();
   ClearElementalHeroFlashBattleDestroyPending();
   ClearVampireBabyPending();
   ClearGhostKnightOfJackalPending();
@@ -493,7 +485,6 @@ void InitBoard__Replacement(void) {
   ClearAmazonessSpyPending();
   ClearAmazonessTraineePending();
   ClearAmazonessSagePending();
-  ClearGuardianAngelJoanPending();
   ClearElementalHeroSteamHealerPending();
   ClearElementalHeroFlameWingmanPending();
   GladiatorBeast_ClearBattlePhaseActive();
@@ -516,8 +507,6 @@ void InitBoard__Replacement(void) {
   ClearElementalHeroWildedgeState();
   JenisLightswornMender_ClearTurnState();
   ClearChimeratechOverdragonState();
-  ClearLesserFiendPending();
-  ClearSasukeSamurai3DrawPending();
   ClearNeedleBurrowerPending();
   ClearHyperHammerheadPending();
   ClearNeoSpacianGrandMolePending();
@@ -525,14 +514,12 @@ void InitBoard__Replacement(void) {
   gPendingNeoSpacianGlowMossDraw = FALSE;
   gPendingNeoSpacianTwinkleMossDraw = FALSE;
   gPendingReptilianneGorgonZeroAtk = FALSE;
-  ClearDonZaloogPending();
   ClearRedDragonArchfiendPending();
   ClearReptilianneScyllaPending();
   ClearDesKangarooPending();
   ClearContinuousDestructionPunchPending();
   ClearAmazonessHeirloomPending();
   ClearAmazonessCallMultiAttackState();
-  ClearAbsorbingKidFromTheSkyPending();
   ClearCoffinSellerPending();
   Yubel_ClearBattlePending();
   ClearDarkRoomPending();
@@ -579,29 +566,21 @@ void PlayerTurnMain__Replacement(void) {
     switch (ProcessInput__Replacement()) {
       case 1:
         MoveCursorUp();
-        if (gDuelCursor.state == 4)
-          RefreshPendingSasukeBattleTarget();
         DisplayCardInfoBar();
         sub_8041E70(y, gDuelCursor.currentY);
         break;
       case 2:
         MoveCursorDown();
-        if (gDuelCursor.state == 4)
-          RefreshPendingSasukeBattleTarget();
         DisplayCardInfoBar();
         sub_8041E70(y, gDuelCursor.currentY);
         break;
       case 3:
         MoveCursorLeft();
-        if (gDuelCursor.state == 4)
-          RefreshPendingSasukeBattleTarget();
         DisplayCardInfoBar();
         sub_8041E70(y, gDuelCursor.currentY);
         break;
       case 4:
         MoveCursorRight();
-        if (gDuelCursor.state == 4)
-          RefreshPendingSasukeBattleTarget();
         DisplayCardInfoBar();
         sub_8041E70(y, gDuelCursor.currentY);
         break;

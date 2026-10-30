@@ -34,7 +34,6 @@
 #include "vampire_baby.h"
 #include "ghost_knight_of_jackal.h"
 #include "goyo_guardian.h"
-#include "sasuke_samurai.h"
 #include "toll.h"
 #include "the_dark_door.h"
 #include "hamon_lord_of_striking_thunder.h"
@@ -64,18 +63,14 @@ void ResolveArcanaForceViiChariotBattleEffect(void);
 void ResolveAmazonessSpyBattleEffect(void);
 void ResolveAmazonessTraineeBattleEffect(void);
 void ResolveAmazonessSageBattleEffect(void);
-void ResolveGuardianAngelJoanBattleEffect(void);
 void ResolveElementalHeroSteamHealerBattleEffect(void);
 void ResolveElementalHeroFlameWingmanBattleEffect(void);
-void ResolveLesserFiendBattleEffect(void);
-void ResolveSasukeSamurai3BattleEffect(void);
 void ResolveNeedleBurrowerBattleEffect(void);
 void ResolveHyperHammerheadBattleEffect(void);
 void ResolveDDWarriorBattleEffect(void);
 void ResolveDesKangarooBattleEffect(void);
 void ResolveContinuousDestructionPunchBattleEffect(void);
 void ResolveAmazonessHeirloomBattleEffect(void);
-void ResolveAbsorbingKidFromTheSkyBattleEffect(void);
 void ResolveCoffinSellerBattleEffect(void);
 void ResolveYubelAttackedReflectEffect(void);
 void FinishGraveyardDrawBattleResolve(void);
@@ -324,7 +319,6 @@ void TryResumeInterruptedAttackAfterCallOfTheHaunted(void)
   u8 defenderTurnCol;
   u8 attackerFixedCol;
   u8 isDirect;
-  u8 useMonsterBattle;
   struct DuelCard *attacker;
   struct DuelCard *defender;
 
@@ -355,7 +349,6 @@ void TryResumeInterruptedAttackAfterCallOfTheHaunted(void)
   }
 
   isDirect = sAttackResume.isDirect;
-  useMonsterBattle = FALSE;
 
   if (ShouldRedirectToRevivedMonster(&defenderTurnCol)) {
     defender = gTurnZones[INACTIVE_DUELIST_MONSTER_ROW][defenderTurnCol];
@@ -372,7 +365,6 @@ void TryResumeInterruptedAttackAfterCallOfTheHaunted(void)
     }
 
     SetAttackAction(playerCol, opponentCol);
-    useMonsterBattle = TRUE;
   } else if (isDirect) {
     attackerFixedCol = (WhoseTurn() == DUEL_PLAYER)
         ? FixedColForZone(attacker, PLAYER_MONSTER_ROW)
@@ -396,7 +388,6 @@ void TryResumeInterruptedAttackAfterCallOfTheHaunted(void)
     }
 
     SetAttackAction(playerCol, opponentCol);
-    useMonsterBattle = TRUE;
   }
 
   sAttackResume.valid = FALSE;
@@ -406,12 +397,7 @@ void TryResumeInterruptedAttackAfterCallOfTheHaunted(void)
   TryApplyElementalHeroCoreAtkDouble();
   TryApplyCatsEarTribeToPendingAction();
   TryApplySpiritRyuToPendingAction();
-  if (useMonsterBattle) {
-    RefreshPendingSasukeBattleTarget();
-    RunMonsterBattleAction();
-  } else {
-    HandleAtkAndLifePointsAction();
-  }
+  HandleAtkAndLifePointsAction();
   DebugRuleset_MarkAttackUsed();
   TheDarkDoor_MarkAttackUsed();
   CheckGraveyardAndLoserFlags();
@@ -452,18 +438,14 @@ void TryResumeInterruptedAttackAfterCallOfTheHaunted(void)
   ResolveAmazonessSpyBattleEffect();
   ResolveAmazonessTraineeBattleEffect();
   ResolveAmazonessSageBattleEffect();
-  ResolveGuardianAngelJoanBattleEffect();
   ResolveElementalHeroSteamHealerBattleEffect();
   ResolveElementalHeroFlameWingmanBattleEffect();
-  ResolveLesserFiendBattleEffect();
-  ResolveSasukeSamurai3BattleEffect();
   ResolveNeedleBurrowerBattleEffect();
   ResolveHyperHammerheadBattleEffect();
   ResolveDDWarriorBattleEffect();
   ResolveDesKangarooBattleEffect();
   ResolveContinuousDestructionPunchBattleEffect();
   ResolveAmazonessHeirloomBattleEffect();
-  ResolveAbsorbingKidFromTheSkyBattleEffect();
   ResolveCoffinSellerBattleEffect();
   sub_8022080();
   FinishGraveyardDrawBattleResolve();

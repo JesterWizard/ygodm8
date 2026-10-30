@@ -13943,7 +13943,7 @@
       "password": [4, 2, 2, 0, 7, 2, 0, 7],
       "description": {
         "symbol": "gDescription_FamiliarKnight",
-        "pages": "When this card is destroyed by battle and sent to the Graveyard: Each player can Special Summon 1 Level 4 monster from their hand."
+        "pages": "When this card is destroyed by battle: each player can Special Summon 1 Level 4 or lower monster from hand."
       },
       "effect_texts": {
         "popup_1": "Summon a level 4 or lower monster from hand."
@@ -15118,10 +15118,10 @@
       "password": [5, 8, 0, 3, 3, 4, 3, 4],
       "description": {
         "symbol": "gDescription_SasukeSamurai",
-        "pages": "At the start of the Damage Step, if this card attacks a face-down Defense Position monster: Destroy that face-down monster."
+        "pages": "If this card attacks a face-down Defense Position monster: Destroy that monster."
       },
       "effect_texts": {
-        "popup_1": "At the start of the Damage Step, if this card attacks a face-down Defense Position monster: Destroy that face-down monster."
+        "popup_1": "If this card attacks a face-down Defense Position monster: Destroy that monster."
       }
     },
     {
@@ -15206,7 +15206,7 @@
       "password": [1, 6, 0, 2, 3, 9, 2, 0],
       "description": {
         "symbol": "gDescription_GuardianAngelJoan",
-        "pages": "When this card destroys a monster by battle and sends it to the Graveyard: Gain Life Points equal to the original ATK of that destroyed monster in the Graveyard."
+        "pages": "When this card destroys a monster by battle and sends it to the Graveyard: Gain LP equal to that monster's original ATK."
       },
       "effect_texts": {
         "popup_1": "Increase your Life Points by the original ATK of the destroyed monster."
@@ -16087,7 +16087,7 @@
       "password": [4, 9, 7, 7, 1, 6, 0, 8],
       "description": {
         "symbol": "gDescription_AbsorbingKidFromTheSky",
-        "pages": "When this card destroys a monster and sends it to the Graveyard as a result of battle, increase your Life Points by the Level of the destroyed monster x 300 points."
+        "pages": "When this card destroys a monster by battle: Gain 300 LP for each Level of the destroyed monster."
       },
       "effect_texts": {
         "popup_1": "Increase your Life Points by the destroyed monster's Level x 300."
@@ -16687,10 +16687,10 @@
       "password": [7, 7, 3, 7, 9, 4, 8, 1],
       "description": {
         "symbol": "gDescription_SasukeSamurai3",
-        "pages": "When this card inflicts Battle Damage to your opponent's Life Points, your opponent draws cards until his/her hand has 7 cards."
+        "pages": "When this card inflicts battle damage to your opponent's Life Points, your opponent draws cards until they have 7 cards in hand."
       },
       "effect_texts": {
-        "popup_1": "When this card inflicts Battle Damage to your opponent's Life Points, your opponent draws cards until his/her hand has 7 cards."
+        "popup_1": "When this card inflicts battle damage to your opponent's Life Points, your opponent draws cards until they have 7 cards in hand."
       }
     },
     {
@@ -17200,7 +17200,7 @@
       "password": [1, 6, 4, 7, 5, 4, 7, 2],
       "description": {
         "symbol": "gDescription_LesserFiend",
-        "pages": "(This card is always treated as an Archfiend card.) Banish any monster destroyed by battle with this card."
+        "pages": "Banish any monster destroyed by battle with this card."
       },
       "effect_texts": {
         "popup_1": "Banish any monster destroyed by battle with this card."
@@ -21758,10 +21758,10 @@
       "password": [8, 6, 8, 0, 5, 8, 5, 5],
       "description": {
         "symbol": "gDescription_DarkBladeTheDragonKnight",
-        "pages": "Dark Blade + Pitch-Dark Dragon Each time this card inflicts Battle Damage to your opponent, you can select up to 3 Monster Cards from your opponent's Graveyard and remove them from play."
+        "pages": "Dark Blade + Pitch-Dark Dragon Each time this card inflicts Battle Damage to your opponent, you can banish up to 3 Monster Cards from your opponent's GY."
       },
       "effect_texts": {
-        "popup_1": "Each time this card inflicts Battle Damage to your opponent, you can select up to 3 Monster Cards from your opponent's Graveyard and remove them from play."
+        "popup_1": "Each time this card inflicts Battle Damage to your opponent, you can banish up to 3 Monster Cards from your opponent's GY."
       }
     },
     {
@@ -22815,10 +22815,10 @@
       "password": [7, 6, 9, 2, 2, 0, 2, 9],
       "description": {
         "symbol": "gDescription_DonZaloog",
-        "pages": "When this card inflicts battle damage to your opponent: You can activate 1 of these effects; Discard 1 random card from their hand. Send the top 2 cards of their Deck to the GY."
+        "pages": "When this card inflicts battle damage to your opponent: they discard 1 random card from their hand."
       },
       "effect_texts": {
-        "popup_1": "Battle damage to opponent: discard 1 random card or send top 2 Deck cards to GY."
+        "popup_1": "When this card inflicts battle damage to your opponent: they discard 1 random card from their hand."
       }
     },
     {

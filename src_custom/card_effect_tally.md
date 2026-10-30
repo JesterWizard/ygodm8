@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `1137` effects
+- `1129` effects
 
 ## Tally
 
@@ -158,7 +158,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Sangan` | `src_custom/activated_effects/graveyard_draw_on_destroy.c` |
 | `activated_effects` | `Witch of The Black Forest` | `src_custom/activated_effects/graveyard_draw_on_destroy.c` |
 | `permanent_effects` | `Slifer The Sky Dragon` | `src_custom/permanent_effects/slifer_the_sky_dragon.c` |
-| `permanent_effects` | `Familiar Knight` | `src_custom/permanent_effects/familiar_knight.c` |
 | `permanent_effects` | `Dark Magician Knight` | `src_custom/permanent_effects/dark_magician_knight.c` |
 | `permanent_effects` | `Caius the Shadow Monarch` | `src_custom/permanent_effects/caius_the_shadow_monarch.c` |
 | `permanent_effects` | `Zaborg the Thunder Monarch` | `src_custom/permanent_effects/zaborg_the_thunder_monarch.c` |
@@ -183,15 +182,10 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `permanent_effects` | `Spirit of the Pot of Greed` | `src_custom/permanent_effects/spirit_of_the_pot_of_greed.c` |
 | `permanent_effects` | `Fire Princess` | `src_custom/permanent_effects/fire_princess.c` |
 | `battle_effects` | `Vampire Baby` | `src_custom/battle_effects/vampire_baby.c` |
-| `battle_effects` | `Sasuke Samurai #3` | `src_custom/battle_effects/sasuke_samurai_3.c` |
-| `battle_effects` | `Sasuke Samurai` | `src_custom/battle_effects/sasuke_samurai.c` |
-| `battle_effects` | `Guardian Angel Joan` | `src_custom/battle_effects/guardian_angel_joan.c` |
 | `battle_effects` | `Elemental HERO Flame Wingman` | `src_custom/battle_effects/elemental_hero_flame_wingman.c` |
 | `battle_effects` | `Elemental HERO Steam Healer` | `src_custom/battle_effects/elemental_hero_steam_healer.c` |
-| `battle_effects` | `Lesser Fiend` | `src_custom/battle_effects/lesser_fiend.c` |
 | `battle_effects` | `Needle Burrower / KA-2 Des Scissors` | `src_custom/battle_effects/needle_burrower.c` |
 | `battle_effects` | `Hyper Hammerhead` | `src_custom/battle_effects/hyper_hammerhead.c` |
-| `battle_effects` | `Absorbing Kid from the Sky` | `src_custom/battle_effects/absorbing_kid_from_the_sky.c` |
 | `activated_effects` | `Weather Report` | `src_custom/activated_effects/weather_report.c` |
 | `activated_effects` | `The Agent Of Creation - Venus` | `src_custom/activated_effects/the_agent_of_creation_venus.c` |
 | `activated_effects` | `Stealth Bird` | `src_custom/activated_effects/stealth_bird.c` |
@@ -281,7 +275,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `spell_effects` | `D Force` | `src_custom/spell_effects/d_force.c` |
 | `trap_effects` | `D Tactics` | `src_custom/trap_effects/d_tactics.c` |
 | `trap_effects` | `D Time` | `src_custom/trap_effects/d_time.c` |
-| `activated_effects` | `Dark Blade The Dragon Knight` | `src_custom/activated_effects/dark_blade_the_dragon_knight.c` |
 | `spell_effects` | `Dark City At Midnight` | `src_custom/spell_effects/dark_city_at_midnight.c` |
 | `activated_effects` | `Dark Grepher` | `src_custom/activated_effects/dark_grepher.c` |
 | `activated_effects` | `Dark Magician Girl The Dragon Knight` | `src_custom/activated_effects/dark_magician_girl_the_dragon_knight.c` |
@@ -321,7 +314,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `battle_effects` | `D D Warrior` | `src_custom/battle_effects/d_d_warrior.c` |
 | `activated_effects` | `Divine Serpent Geh` | `src_custom/activated_effects/divine_serpent_geh.c` |
 | `spell_effects` | `Dimension Fusion` | `src_custom/spell_effects/dimension_fusion.c` |
-| `battle_effects` | `Don Zaloog` | `src_custom/battle_effects/don_zaloog.c` |
 | `spell_effects` | `Doctor D` | `src_custom/spell_effects/doctor_d.c` |
 | `trap_effects` | `Doppelganger` | `src_custom/trap_effects/doppelganger.c` |
 | `spell_effects` | `Double Spell` | `src_custom/spell_effects/double_spell.c` |

@@ -5,7 +5,6 @@
 #include "graveyard_effects.h"
 #include "yubel.h"
 #include "elemental_hero_flash.h"
-#include "familiar_knight.h"
 #include "giant_rat.h"
 #include "the_thing_in_the_crater.h"
 #include "pyramid_of_light.h"
@@ -321,11 +320,6 @@ static const PermanentEffectOverride sPermanentEffectOverrides[] __attribute__((
     .cardId = WITCH_OF_THE_BLACK_FOREST,
     .shouldActivate = ShouldActivateGraveyardDrawOnDestroy,
     .activate = ActivateGraveyardDrawOnDestroy,
-  },
-  {
-    .cardId = FAMILIAR_KNIGHT,
-    .shouldActivate = ShouldActivateFamiliarKnight,
-    .activate = ActivateFamiliarKnight,
   },
   {
     .cardId = ELEMENTAL_HERO_FLASH,

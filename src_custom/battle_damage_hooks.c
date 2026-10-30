@@ -6,7 +6,6 @@
 #include "effect_events.h"
 #include "card.h"
 #include "elemental_hero_flash.h"
-#include "familiar_knight.h"
 #include "giant_rat.h"
 #include "graveyard_effects.h"
 #include "the_unhappy_maiden.h"
@@ -16,23 +15,18 @@
 #include "piranha_army.h"
 #include "vampire_baby.h"
 #include "ghost_knight_of_jackal.h"
-#include "guardian_angel_joan.h"
 #include "light_barrier.h"
 #include "elemental_hero_steam_healer.h"
 #include "elemental_hero_flame_wingman.h"
-#include "lesser_fiend.h"
 #include "needle_burrower.h"
-#include "absorbing_kid_from_the_sky.h"
 #include "hyper_hammerhead.h"
 #include "neo_spacian_grand_mole.h"
 #include "lightning_warrior.h"
 #include "neo_spacian_glow_moss.h"
 #include "neo_spacian_twinkle_moss.h"
 #include "reptilianne_gorgon.h"
-#include "don_zaloog.h"
 #include "red_dragon_archfiend.h"
 #include "reptilianne_scylla.h"
-#include "sasuke_samurai_3.h"
 #include "d_d_warrior.h"
 #include "des_kangaroo.h"
 #include "continuous_destruction_punch.h"
@@ -73,7 +67,6 @@
 #include "chainsaw_insect.h"
 #include "x_saber_airbellum.h"
 #include "magna_drago.h"
-#include "dark_blade_the_dragon_knight.h"
 #include "darkblaze_dragon.h"
 #include "mucus_yolk.h"
 #include "spell_striker.h"
@@ -459,7 +452,6 @@ void CheckGraveyardAndLoserFlags__Replacement(void) {
   ApplyHHeatedHeartPiercingBattleEffect();
   ApplyMeteorainPiercingBattleEffect();
   ApplyDDWarriorBattleEffect();
-  ApplyLesserFiendBattleEffect();
   ApplyDesKangarooBattleEffect();
   ApplyContinuousDestructionPunchBattleEffect();
   ApplyAmazonessHeirloomBattleEffect();
@@ -472,7 +464,6 @@ void CheckGraveyardAndLoserFlags__Replacement(void) {
   ApplyChainsawInsectBattleEffect();
   ApplyXSaberAirbellumBattleEffect();
   ApplyMagnaDragoBattleEffect();
-  ApplyDarkBladeTheDragonKnightBattleEffect();
   ApplyMucusYolkBattleEffect();
   ApplyNeosWisemanBattleEffect();
   ApplyDarkblazeDragonBattleEffect();
@@ -548,7 +539,6 @@ void CheckGraveyardAndLoserFlags__Replacement(void) {
       destroyedId = zone->id;
       if (CardDefersGraveyardEffectUntilBattleFinish(zone->id))
         gDeferGraveyardDrawBattleResolve = TRUE;
-      MarkFamiliarKnightBattleDestruction(zone->id);
       MarkElementalHeroFlashBattleDestruction(zone->id);
       MarkGiantRatBattleDestruction(DUEL_PLAYER, zone->id);
       MarkElementalHeroCoreDestroyedFromField(zone);
@@ -571,7 +561,6 @@ void CheckGraveyardAndLoserFlags__Replacement(void) {
       destroyedId = zone->id;
       if (CardDefersGraveyardEffectUntilBattleFinish(zone->id))
         gDeferGraveyardDrawBattleResolve = TRUE;
-      MarkFamiliarKnightBattleDestruction(zone->id);
       MarkElementalHeroFlashBattleDestruction(zone->id);
       MarkGiantRatBattleDestruction(DUEL_OPPONENT, zone->id);
       MarkElementalHeroCoreDestroyedFromField(zone);
@@ -606,7 +595,6 @@ void CheckGraveyardAndLoserFlags__Replacement(void) {
     DeclareLoser(1);
 
   ApplyTheUnhappyMaidenBattleEffect();
-  ApplyGuardianAngelJoanBattleEffect();
   ApplyLightBarrierBattleEffect();
   ApplyElementalHeroSteamHealerBattleEffect();
   ApplyElementalHeroFlameWingmanBattleEffect();
@@ -623,7 +611,6 @@ void CheckGraveyardAndLoserFlags__Replacement(void) {
   ApplyAncientGearEngineerBattleEffect();
   ApplyCyberPhoenixBattleDestroyDraw();
   ApplyNeedleBurrowerBattleEffect();
-  ApplyAbsorbingKidFromTheSkyBattleEffect();
   ApplyYataGarasuBattleEffect();
   ApplyFenrirBattleEffect();
   ApplyHyperHammerheadBattleEffect();
@@ -632,12 +619,10 @@ void CheckGraveyardAndLoserFlags__Replacement(void) {
   ApplyNeoSpacianGlowMossBattleEffect();
   ApplyNeoSpacianTwinkleMossBattleEffect();
   ApplyReptilianneGorgonBattleEffect();
-  ApplyDonZaloogBattleEffect();
   ApplyAncientSacredWyvernBattleDestroySs();
   ApplyVennominonBattleDestroySs();
   ApplyRedDragonArchfiendBattleEffect();
   ApplyReptilianneScyllaBattleEffect();
-  ApplySasukeSamurai3BattleEffect();
   ApplyHarpieLady2FlipNegation();
   ApplyHarpieLady3AttackLock();
   ApplyHamonLordOfStrikingThunderBattleEffect();

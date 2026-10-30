@@ -66,7 +66,6 @@
 #include "amazoness_sage.h"
 #include "aroma_jar.h"
 #include "flip_deck_search.h"
-#include "guardian_angel_joan.h"
 #include "elemental_hero_steam_healer.h"
 #include "elemental_hero_core.h"
 #include "destiny_hero_celestial.h"
@@ -77,7 +76,6 @@
 #include "elemental_hero_stratos.h"
 #include "the_suppression_pluto.h"
 #include "elemental_hero_flame_wingman.h"
-#include "lesser_fiend.h"
 #include "needle_burrower.h"
 #include "hyper_hammerhead.h"
 #include "neo_spacian_grand_mole.h"
@@ -85,15 +83,12 @@
 #include "neo_spacian_glow_moss.h"
 #include "neo_spacian_twinkle_moss.h"
 #include "reptilianne_gorgon.h"
-#include "don_zaloog.h"
 #include "red_dragon_archfiend.h"
 #include "reptilianne_scylla.h"
 #include "des_kangaroo.h"
 #include "continuous_destruction_punch.h"
 #include "amazoness_heirloom.h"
 #include "d_d_warrior.h"
-#include "absorbing_kid_from_the_sky.h"
-#include "sasuke_samurai_3.h"
 #include "debug_ruleset.h"
 #include "dark_magician_knight.h"
 #include "zaborg_the_thunder_monarch.h"
@@ -148,7 +143,6 @@
 #include "effect_events.h"
 #include "effect_skeleton.h"
 #include "amazoness_archer.h"
-#include "sasuke_samurai.h"
 #include "block_attack.h"
 #include "soul_taker.h"
 #include "creature_swap.h"
@@ -1894,11 +1888,8 @@ void sub_8044570__Replacement(void)
       ResolveAmazonessSpyBattleEffect();
       ResolveAmazonessTraineeBattleEffect();
       ResolveAmazonessSageBattleEffect();
-      ResolveGuardianAngelJoanBattleEffect();
       ResolveElementalHeroSteamHealerBattleEffect();
       ResolveElementalHeroFlameWingmanBattleEffect();
-      ResolveLesserFiendBattleEffect();
-      ResolveSasukeSamurai3BattleEffect();
       ResolveNeedleBurrowerBattleEffect();
       ResolveHyperHammerheadBattleEffect();
       ResolveNeoSpacianGrandMoleBattleEffect();
@@ -1906,14 +1897,12 @@ void sub_8044570__Replacement(void)
       ResolveNeoSpacianGlowMossBattleEffect();
       ResolveNeoSpacianTwinkleMossBattleEffect();
       ResolveReptilianneGorgonBattleEffect();
-      ResolveDonZaloogBattleEffect();
       ResolveRedDragonArchfiendBattleEffect();
       ResolveReptilianneScyllaBattleEffect();
       ResolveDDWarriorBattleEffect();
       ResolveDesKangarooBattleEffect();
       ResolveContinuousDestructionPunchBattleEffect();
       ResolveAmazonessHeirloomBattleEffect();
-      ResolveAbsorbingKidFromTheSkyBattleEffect();
       ResolveCoffinSellerBattleEffect();
       sub_8022080();
       FinishGraveyardDrawBattleResolve();
@@ -1946,7 +1935,6 @@ void sub_8044570__Replacement(void)
     ResetCursorDestToCurrentPos();
     gDuelCursor.currentX = GetLastNonEmptyMonZoneId(&gFixedZones[1][4]);
     gDuelCursor.currentY = 1;
-    RefreshPendingSasukeBattleTarget();
     DisplayCardInfoBar();
     sub_8041E70(gDuelCursor.destY, gDuelCursor.currentY);
     UpdateDuelGfxExceptField();
@@ -2003,7 +1991,6 @@ void TryAttackWithMonster__Replacement(void)
         return;
       }
       PlayMusic(SFX_SELECT);
-      RefreshPendingSasukeBattleTarget();
       attackerWasSet = gMonsterMenuWasSet;
       gFixedZones[gDuelCursor.destY][gDuelCursor.destX]->isDefending = 0;
       gFixedZones[gDuelCursor.destY][gDuelCursor.destX]->isFaceUp = 1;
@@ -2034,7 +2021,7 @@ void TryAttackWithMonster__Replacement(void)
       TryApplyElementalHeroCoreAtkDouble();
       TryApplyCatsEarTribeToPendingAction();
       TryApplySpiritRyuToPendingAction();
-      RunMonsterBattleAction();
+      HandleAtkAndLifePointsAction();
       if (gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]->id != CARD_NONE) {
         EffectEvent_FlipFaceUp(gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]);
         TryAromaJarOnFaceUp(gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]);
@@ -2095,11 +2082,8 @@ void TryAttackWithMonster__Replacement(void)
       ResolveAmazonessSpyBattleEffect();
       ResolveAmazonessTraineeBattleEffect();
       ResolveAmazonessSageBattleEffect();
-      ResolveGuardianAngelJoanBattleEffect();
       ResolveElementalHeroSteamHealerBattleEffect();
       ResolveElementalHeroFlameWingmanBattleEffect();
-      ResolveLesserFiendBattleEffect();
-      ResolveSasukeSamurai3BattleEffect();
       ResolveNeedleBurrowerBattleEffect();
       ResolveHyperHammerheadBattleEffect();
       ResolveNeoSpacianGrandMoleBattleEffect();
@@ -2107,14 +2091,12 @@ void TryAttackWithMonster__Replacement(void)
       ResolveNeoSpacianGlowMossBattleEffect();
       ResolveNeoSpacianTwinkleMossBattleEffect();
       ResolveReptilianneGorgonBattleEffect();
-      ResolveDonZaloogBattleEffect();
       ResolveRedDragonArchfiendBattleEffect();
       ResolveReptilianneScyllaBattleEffect();
       ResolveDDWarriorBattleEffect();
       ResolveDesKangarooBattleEffect();
       ResolveContinuousDestructionPunchBattleEffect();
       ResolveAmazonessHeirloomBattleEffect();
-      ResolveAbsorbingKidFromTheSkyBattleEffect();
       ResolveCoffinSellerBattleEffect();
       sub_8022080();
       FinishGraveyardDrawBattleResolve();

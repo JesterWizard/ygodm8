@@ -356,7 +356,6 @@ _kernel_malloc_ewram gPendingGraveyardDrawFixedDuelist, 1
 _kernel_malloc_ewram gGraveyardSendWasFromField, 1
 @ TRUE when the next field ClearZone came from a return-to-hand copy, not destruction (no ON_SENT_TO_GY event; effect_events.c).
 _kernel_malloc_ewram gSuppressSentToGyEvent, 1
-_kernel_malloc_ewram gFamiliarKnightBattleDestroyPending, 1
 _kernel_malloc_ewram gElementalHeroFlashBattleDestroyPending, 1
 
 @ -- Battle destruction triggers (per-card pending state) ------------------------
@@ -400,12 +399,6 @@ _kernel_malloc_ewram gAmazonessTraineePendingAttackerCol, 1
 @ Amazoness Sage end-of-Damage-Step fixed row/col, else 0xFF row.
 _kernel_malloc_ewram gAmazonessSagePendingRow, 1
 _kernel_malloc_ewram gAmazonessSagePendingCol, 1
-@ DUEL_PLAYER/DUEL_OPPONENT LP gain pending for Guardian Angel Joan, else 0xFF.
-_kernel_malloc_ewram gPendingGuardianAngelJoanDuelist, 1
-@ Original ATK of the monster Joan destroyed in battle.
-@ ponytail: pad keeps gPendingGuardianAngelJoanDestroyedAtk on an even EWRAM address.
-_kernel_malloc_ewram gPendingGuardianAngelJoanDestroyedAtk_Align, 1
-_kernel_malloc_ewram gPendingGuardianAngelJoanDestroyedAtk, 2
 @ DUEL_PLAYER/DUEL_OPPONENT LP gain pending for Elemental HERO Steam Healer, else 0xFF.
 _kernel_malloc_ewram gPendingElementalHeroSteamHealerDuelist, 1
 @ Original ATK of the monster Steam Healer destroyed in battle.
@@ -462,11 +455,6 @@ _kernel_malloc_ewram gElementalHeroSunriseDestroyRow, 1
 _kernel_malloc_ewram gElementalHeroSunriseDestroyCol, 1
 @ Per-board-cell Gemini awakened state for Elemental HERO Neos Alius (4 rows x 5 cols).
 _kernel_malloc_ewram_array gNeosAliusAwakenedBoard, 0x14
-@ TRUE when Lesser Fiend destroyed an opponent's monster by battle and banish is pending.
-_kernel_malloc_ewram gPendingLesserFiendBanishRow, 1
-_kernel_malloc_ewram gPendingLesserFiendBanishCol, 1
-@ DUEL_PLAYER/DUEL_OPPONENT draw-until-7 pending for Sasuke Samurai #3, else 0xFF.
-_kernel_malloc_ewram gPendingSasukeSamurai3DrawDuelist, 1
 @ DUEL_PLAYER/DUEL_OPPONENT controller for a pending Needle Burrower battle hit, else 0xFF.
 _kernel_malloc_ewram gPendingNeedleBurrowerController, 1
 @ Level of the monster Needle Burrower destroyed in battle (damage = level * 500 at resolve).
@@ -513,8 +501,6 @@ _kernel_malloc_ewram gPendingNeoSpacianGlowMossDraw, 1
 _kernel_malloc_ewram gPendingNeoSpacianTwinkleMossDraw, 1
 @ TRUE while Reptilianne Gorgon post-battle ATK zero is pending.
 _kernel_malloc_ewram gPendingReptilianneGorgonZeroAtk, 1
-@ DUEL_PLAYER/DUEL_OPPONENT discard/mill target for Don Zaloog, else 0xFF.
-_kernel_malloc_ewram gPendingDonZaloogTargetDuelist, 1
 @ Opponent fixed monster row for pending Red Dragon Archfiend board wipe, else 0xFF.
 _kernel_malloc_ewram gPendingRedDragonArchfiendFixedRow, 1
 @ Bitmask of fixed monster cols that declared an attack this turn (per fixed row 0..3).
@@ -548,10 +534,6 @@ _kernel_malloc_ewram gAmazonessCallMultiAttackAnchorCol, 1
 _kernel_malloc_ewram gAmazonessCallMultiAttackedMask, 1
 @ Amazoness Secret Arts GY: Extra Deck Amazoness material once this turn.
 _kernel_malloc_ewram gAmazonessSecretArtsExtraMaterial, 1
-@ DUEL_PLAYER/DUEL_OPPONENT LP gain pending for Absorbing Kid from the Sky, else 0xFF.
-_kernel_malloc_ewram gPendingAbsorbingKidFromTheSkyDuelist, 1
-@ Level of the monster Absorbing Kid destroyed in battle (heal = level * 300 at resolve).
-_kernel_malloc_ewram gPendingAbsorbingKidFromTheSkyLevel, 1
 @ Pending Coffin Seller 300LP hits deferred until battle UI closes.
 _kernel_malloc_ewram gPendingCoffinSellerDamageToPlayer, 1
 _kernel_malloc_ewram gPendingCoffinSellerDamageToOpponent, 1
