@@ -50,6 +50,15 @@ CPPFLAGS := -I tools/agbcc/include -I tools/agbcc -iquote . -iquote include -Wno
 CFLAGS   := -mthumb-interwork -Wimplicit -Werror -O2 -fhex-asm -fshort-enums -fprologue-bugfix
 ASFLAGS  := -mcpu=arm7tdmi -I asm
 
+# Header dependency tracking (.d next to each .o, included at the end of this
+# file). agbcc can't write dependency files, so the cpp pass does; GNU as writes
+# them for .include/.incbin but has no -MP, so AS_DEP_PHONY appends an empty
+# rule per prerequisite (a deleted header then forces a rebuild instead of
+# "No rule to make target").
+CPP_DEPFLAGS = -MMD -MP -MF $(@:.o=.d) -MT $@
+AS_DEPFLAGS  = --MD $(@:.o=.dt)
+AS_DEP_PHONY = { cat $(@:.o=.dt); tr '\\\n' '  ' < $(@:.o=.dt) | sed 's/^[^:]*://' | tr -s ' ' '\n' | sed -e '/^$$/d' -e 's/$$/:/'; } > $(@:.o=.d) && rm -f $(@:.o=.dt)
+
 
 C_SUBDIR = src
 C_SUBDIR_CUSTOM = src_custom
@@ -445,7 +454,7 @@ $(FIELD_SPELL_GFX_GENERATED): $(FIELD_SPELL_GFX_STAMP)
 define compile_c_object_rule
 $1/%.o: $2/%.c $(CARD_IDS_GENERATED) configs/runtime.h | $(CARD_IDS_STAMP) tools/preproc/preproc
 	@echo "CC      $$<"
-	$(CPP) $(CPPFLAGS) $$< -o $1/$$*.i
+	$(CPP) $(CPPFLAGS) $$(CPP_DEPFLAGS) $$< -o $1/$$*.i
 	@$(PREPROC) $1/$$*.i charmap.txt | $(CC1) $(CFLAGS) -o $1/$$*.s
 	@echo ".text\\n\\t.align\\t2, 0\\n" >> $1/$$*.s
 	@echo "AS      $$@"
@@ -462,7 +471,7 @@ $(eval $(call compile_c_object_rule,$(CONFIGS_BUILDDIR),$(CONFIGS_SUBDIR)))
 
 $(C_BUILDDIR)/duel/trap_effects.o: src/duel/trap_effects.c $(CARD_IDS_GENERATED) | $(CARD_IDS_STAMP) tools/preproc/preproc
 	@echo "CC      $<"
-	$(CPP) $(CPPFLAGS) $< -o $(C_BUILDDIR)/duel/trap_effects.i
+	$(CPP) $(CPPFLAGS) $(CPP_DEPFLAGS) $< -o $(C_BUILDDIR)/duel/trap_effects.i
 	@$(PREPROC) $(C_BUILDDIR)/duel/trap_effects.i charmap.txt | $(CC1) $(CFLAGS) -o $(C_BUILDDIR)/duel/trap_effects.s
 	@echo ".text\\n\\t.align\\t2, 0\\n" >> $(C_BUILDDIR)/duel/trap_effects.s
 	@echo "AS      $@"
@@ -627,13 +636,14 @@ $(CARD_PACK_GENERATED): $(CARD_PACK_STAMP)
 # Build rule for the Meteo ARM stub
 $(METE0_ASM_OBJ): $(METE0_ASM_SRC)
 	@echo "AS      $<"
-	$(AS) $(ASFLAGS) $< -o $@
+	$(AS) $(ASFLAGS) $(AS_DEPFLAGS) $< -o $@
+	@$(AS_DEP_PHONY)
 
 # video_player.c — passes -DMETE0_VIDEO_ENABLED for compile-time toggle.
 # Overrides the pattern rule to inject the flag.
 $(C_BUILDDIR_CUSTOM)/video_player.o: src_custom/video_player.c $(METE0_GENERATED) $(CARD_IDS_GENERATED) | $(CARD_IDS_STAMP) tools/preproc/preproc
 	@echo "CC      $<"
-	$(CPP) $(CPPFLAGS) -DMETE0_VIDEO_ENABLED=$(METE0_VIDEO) $< -o $(C_BUILDDIR_CUSTOM)/video_player.i
+	$(CPP) $(CPPFLAGS) $(CPP_DEPFLAGS) -DMETE0_VIDEO_ENABLED=$(METE0_VIDEO) $< -o $(C_BUILDDIR_CUSTOM)/video_player.i
 	@$(PREPROC) $(C_BUILDDIR_CUSTOM)/video_player.i charmap.txt | $(CC1) $(CFLAGS) -o $(C_BUILDDIR_CUSTOM)/video_player.s
 	@echo ".text\n\t.align\t2, 0\n" >> $(C_BUILDDIR_CUSTOM)/video_player.s
 	@echo "AS      $@"
@@ -649,11 +659,13 @@ $(ASM_BUILDDIR)/m4a_hq_mixer.o: $(ASM_SUBDIR)/m4a_hq_mixer_config.inc
 
 $(ASM_BUILDDIR)/%.o: $(ASM_SUBDIR)/%.s
 	@echo "AS      $<"
-	$(AS) $(ASFLAGS) $< -o $@
+	$(AS) $(ASFLAGS) $(AS_DEPFLAGS) $< -o $@
+	@$(AS_DEP_PHONY)
 
 $(DATA_ASM_BUILDDIR)/%.o: $(DATA_ASM_SUBDIR)/%.s
 	@echo "AS      $<"
-	$(AS) $(ASFLAGS) $< -o $@
+	$(AS) $(ASFLAGS) $(AS_DEPFLAGS) $< -o $@
+	@$(AS_DEP_PHONY)
 
 $(C_BUILDDIR_CUSTOM)/generated/voice_assets_generated.o: $(VOICE_ASSETS_S) $(VOICE_STAMP)
 	@echo "AS      $<"
@@ -753,3 +765,7 @@ update-goldens:
 	UPDATE_GOLDENS=1 PYTHONPATH=$(CURDIR) python3 -m unittest discover -s tests/host -v
 
 .PHONY: all clean clean-build clean-quick clean-cache clean-tools clean-graphics clean-custom-maps graphics-rules tools-rules validate-lynjump memory-report compare event-extract event-catalog event-compile event-export-c event-test event-validate test test-host test-cards test-cards-build add-card card-cost update-goldens
+
+# Dependency files written by the compile/assemble rules (see CPP_DEPFLAGS).
+# Included last so their targets never become the default goal.
+-include $(wildcard $(ALL_OBJS:.o=.d))
