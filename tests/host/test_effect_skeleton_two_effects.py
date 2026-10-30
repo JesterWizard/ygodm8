@@ -1,0 +1,186 @@
+"""Two skeleton entries on one card: distinct step arrays, one registry row per effect, per-effect OPT.
+
+A card may carry up to two "scripts" entries with a "trigger" (for example an IGNITION plus a
+PERMANENT). The first entry keeps s<CARD>Steps, the second is s<CARD>_2Steps. The OPT mark is keyed
+by script entry, not by card id. No real card has two entries yet, so the committed generated
+files must still match the manifest byte for byte.
+"""
+
+from __future__ import annotations
+
+import importlib.util
+import json
+import re
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+GENERATOR = ROOT / "tools" / "generate_effect_scripts.py"
+MANIFEST = ROOT / "tools" / "effect_scripts_manifest.json"
+TABLE_INC = ROOT / "src_custom" / "generated" / "effect_scripts_table.inc"
+REGISTRY_INC = ROOT / "src_custom" / "generated" / "effect_registry.inc"
+EFFECT_C = ROOT / "src_custom" / "effect_system" / "effect.c"
+
+
+def _load_generator():
+    spec = importlib.util.spec_from_file_location("generate_effect_scripts", GENERATOR)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+GEN = _load_generator()
+
+CARD = "BLUE_EYES_WHITE_DRAGON"
+
+
+def _draw(who="SELF"):
+    return [{"op": "SK_DRAW", "who": who, "count": 1}]
+
+
+def _pair():
+    """An IGNITION plus a PERMANENT on one card."""
+    return [
+        {"cardId": CARD, "trigger": "IGNITION", "steps": _draw()},
+        {"cardId": CARD, "trigger": "PERMANENT", "steps": _draw("OPP")},
+    ]
+
+
+def _two_effect_rows():
+    rows, _ = GEN.build_registry_rows({"scripts": _pair(), "effects": []})
+    return [r for r in rows if r.card == CARD]
+
+
+class TestTwoEntryRendering(unittest.TestCase):
+    def test_second_entry_gets_its_own_step_array(self):
+        text = GEN.render_scripts_table(_pair(), "test pair")
+        self.assertIn(f"static const struct EffectScriptStep s{CARD}Steps[]", text)
+        self.assertIn(f"static const struct EffectScriptStep s{CARD}_2Steps[]", text)
+        self.assertIn(f"    ARRAY_COUNT(s{CARD}Steps),", text)
+        self.assertIn(f"    ARRAY_COUNT(s{CARD}_2Steps),", text)
+        self.assertIn(f"    s{CARD}_2Steps,", text)
+
+    def test_two_entries_give_two_registry_rows_on_distinct_scripts(self):
+        rows = _two_effect_rows()
+        self.assertEqual(len(rows), 2)
+        self.assertEqual(sorted(r.script_index for r in rows), [0, 1])
+        self.assertEqual(sorted(r.kind for r in rows),
+                         ["EFFECT_KIND_ACTIVATED", "EFFECT_KIND_PERMANENT"])
+
+    def test_steps_symbol_numbering(self):
+        self.assertEqual(GEN.steps_symbol("ABC", 0), "sABCSteps")
+        self.assertEqual(GEN.steps_symbol("ABC", 1), "sABC_2Steps")
+        self.assertEqual(GEN.steps_symbol("ABC", 2), "sABC_3Steps")
+
+    def test_symbols_are_numbered_per_card_in_manifest_order(self):
+        scripts = [
+            {"cardId": "ZZ", "trigger": "IGNITION", "steps": _draw()},
+            {"cardId": "YY", "trigger": "ON_SUMMON", "kind": "SPELL", "steps": _draw()},
+            {"cardId": "ZZ", "trigger": "PERMANENT", "steps": _draw()},
+        ]
+        self.assertEqual(GEN.steps_symbols(scripts), ["sZZSteps", "sYYSteps", "sZZ_2Steps"])
+
+    def test_symbol_clash_between_card_ids_is_rejected(self):
+        # Card "ZZ" with two entries names its second array sZZ_2Steps, which card "ZZ_2" already uses.
+        scripts = [
+            {"cardId": "ZZ_2", "trigger": "ON_SUMMON", "kind": "SPELL", "steps": _draw()},
+            {"cardId": "ZZ", "trigger": "IGNITION", "steps": _draw()},
+            {"cardId": "ZZ", "trigger": "PERMANENT", "steps": _draw()},
+        ]
+        with self.assertRaises(SystemExit) as ctx:
+            GEN.render_scripts_table(scripts, "clash")
+        self.assertIn("step array sZZ_2Steps", str(ctx.exception))
+
+    def test_plain_entry_and_trigger_with_different_kinds_render(self):
+        plain = {"cardId": CARD, "kind": "SPELL",
+                 "steps": [{"op": "SK_DRAW", "who": "SELF", "count": 1}, {"op": "END"}]}
+        trig = {"cardId": CARD, "trigger": "PERMANENT", "steps": _draw()}
+        text = GEN.render_scripts_table([plain, trig], "plain plus trigger")
+        self.assertIn(f"s{CARD}_2Steps[]", text)
+
+
+class TestTwoEntryRejections(unittest.TestCase):
+    def assertRejects(self, scripts, fragment):
+        with self.assertRaises(SystemExit) as ctx:
+            GEN.render_scripts_table(scripts, "test two effects")
+            GEN.build_registry_rows({"scripts": scripts, "effects": []})
+        self.assertIn(fragment, str(ctx.exception))
+        self.assertIn(CARD, str(ctx.exception))
+
+    def test_more_than_two_trigger_entries(self):
+        scripts = _pair() + [{"cardId": CARD, "trigger": "ON_SUMMON", "steps": _draw()}]
+        self.assertRejects(scripts, "at most 2")
+
+    def test_two_ignitions_are_rejected(self):
+        scripts = [{"cardId": CARD, "trigger": "IGNITION", "steps": _draw()},
+                   {"cardId": CARD, "trigger": "IGNITION", "steps": _draw("OPP")}]
+        self.assertRejects(scripts, "two player-activated entries (IGNITION and IGNITION)")
+
+    def test_two_activates_are_rejected(self):
+        scripts = [{"cardId": CARD, "trigger": "ACTIVATE", "kind": "SPELL", "steps": _draw()},
+                   {"cardId": CARD, "trigger": "ACTIVATE", "kind": "SPELL", "steps": _draw("OPP")}]
+        self.assertRejects(scripts, "two player-activated entries (ACTIVATE and ACTIVATE)")
+
+    def test_exact_duplicate_trigger_is_rejected(self):
+        scripts = [{"cardId": CARD, "trigger": "ON_SUMMON", "steps": _draw()},
+                   {"cardId": CARD, "trigger": "ON_SUMMON", "steps": _draw("OPP")}]
+        self.assertRejects(scripts, "two entries with trigger ON_SUMMON")
+
+    def test_on_destroyed_with_on_battle_destroyed_is_rejected(self):
+        scripts = [{"cardId": CARD, "trigger": "ON_DESTROYED", "kind": "SPELL", "steps": _draw()},
+                   {"cardId": CARD, "trigger": "ON_BATTLE_DESTROYED", "kind": "SPELL", "steps": _draw("OPP")}]
+        self.assertRejects(scripts, "ON_DESTROYED already covers battle destruction")
+
+    def test_plain_and_trigger_with_the_same_kind_is_rejected(self):
+        plain = {"cardId": CARD, "kind": "SPELL",
+                 "steps": [{"op": "SK_DRAW", "who": "SELF", "count": 1}, {"op": "END"}]}
+        trig = {"cardId": CARD, "trigger": "ACTIVATE", "kind": "SPELL", "steps": _draw()}
+        self.assertRejects([plain, trig], "their kinds must differ")
+
+    def test_two_different_triggers_on_one_card_are_allowed(self):
+        scripts = [{"cardId": CARD, "trigger": "ON_STANDBY", "kind": "SPELL", "steps": _draw()},
+                   {"cardId": CARD, "trigger": "ON_END_PHASE", "kind": "SPELL", "steps": _draw()}]
+        rows, _ = GEN.build_registry_rows({"scripts": scripts, "effects": []})
+        self.assertEqual(len([r for r in rows if r.card == CARD]), 2)
+
+
+class TestOptKeyedPerEffect(unittest.TestCase):
+    def setUp(self):
+        self.text = EFFECT_C.read_text(encoding="utf-8")
+
+    def test_helper_keys_script_rows_by_entry_index(self):
+        self.assertIn("static u16 EffectOptKey(const struct Effect *e)", self.text)
+        self.assertIn("(e->scriptIndex != EFFECT_SCRIPT_INDEX_NONE) ? (u16)(0x8000 | e->scriptIndex) : e->cardId",
+                      self.text)
+
+    def test_both_opt_places_use_the_helper(self):
+        self.assertIn("EffectOpt_IsUsed(EffectOptKey(e))", self.text)
+        self.assertIn("EffectOpt_MarkUsed(EffectOptKey(e))", self.text)
+
+    def test_no_card_id_opt_call_left_in_the_pipeline(self):
+        self.assertNotIn("EffectOpt_IsUsed(e->cardId)", self.text)
+        self.assertNotIn("EffectOpt_MarkUsed(e->cardId)", self.text)
+        # 2 in the single-row pipeline, 2 in RunPerCopyRow (per-copy turn rows: OPT checked once before the loop, marked once after).
+        self.assertEqual(len(re.findall(r"EffectOpt_(?:IsUsed|MarkUsed)\(EffectOptKey\(e\)\)", self.text)), 4)
+
+
+class TestRealManifestUnchanged(unittest.TestCase):
+    def test_table_renders_byte_identical(self):
+        data = json.loads(MANIFEST.read_text(encoding="utf-8"))
+        text = GEN.render_scripts_table(data["scripts"], str(MANIFEST.relative_to(ROOT)))
+        self.assertEqual(text, TABLE_INC.read_text(encoding="utf-8"))
+
+    def test_registry_renders_byte_identical(self):
+        self.assertEqual(GEN.render_registry(MANIFEST), REGISTRY_INC.read_text(encoding="utf-8"))
+
+    def test_only_breaker_and_nightmare_wheel_have_two_entries(self):
+        # Breaker the Magical Warrior: ON_SUMMON (counter) plus IGNITION (remove counter, destroy).
+        # Nightmare Wheel: ACTIVATE (bind a monster) plus ON_STANDBY (500 damage).
+        data = json.loads(MANIFEST.read_text(encoding="utf-8"))
+        ids = [s["cardId"] for s in data["scripts"]]
+        dupes = {i for i in ids if ids.count(i) > 1}
+        self.assertEqual(dupes, {"BREAKER_THE_MAGICAL_WARRIOR", "NIGHTMARE_WHEEL"})
+
+
+if __name__ == "__main__":
+    unittest.main()

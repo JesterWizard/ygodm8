@@ -3,11 +3,11 @@
 #include "constants/card_ids.h"
 #include "duel_attack_restrictions.h"
 #include "duel_helpers.h"
+#include "effect.h"
 #include "gravity_bind.h"
 #include "level_limit_area_b.h"
 #include "vengeful_bog_spirit.h"
 #include "wall_of_revealing_light.h"
-#include "nightmare_wheel.h"
 #include "harpie_lady_3.h"
 #include "morphtronic_bind.h"
 #include "cannot_attack_this_turn.h"
@@ -89,6 +89,9 @@ u8 Duel_CanMonsterDeclareAttackWithCachedRestrictions(const struct DuelCard *zon
   if (!MaskOfTheAccursed_CanMonsterDeclareAttack(zone))
     return FALSE;
 
+  if (Effect_ZoneHasRule(zone, EFFECT_RULE_CANNOT_ATTACK))
+    return FALSE;
+
   if (gDuelAttackRestrictionsActive == 0)
     return TRUE;
 
@@ -109,9 +112,6 @@ u8 Duel_CanMonsterDeclareAttackWithCachedRestrictions(const struct DuelCard *zon
 
   if ((gDuelAttackRestrictionsActive & DUEL_ATTACK_RESTRICT_WALL_OF_REVEALING_LIGHT)
       && !WallOfRevealingLight_CanMonsterAttack(zone))
-    return FALSE;
-
-  if (!NightmareWheel_CanMonsterDeclareAttack(zone))
     return FALSE;
 
   if (MorphtronicBind_BlocksAttack(zone))

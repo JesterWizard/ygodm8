@@ -24,6 +24,7 @@
 #include "the_wicked_eraser.h"
 #include "the_wicked_avatar.h"
 #include "imperial_order.h"
+#include "effect.h"
 #include "effect_system.h"
 #include "arsenal_bug.h"
 #include "berserk_gorilla.h"
@@ -216,8 +217,6 @@ unsigned char ShouldActivateMAGICIANS_ROD(void);
 void ActivateMAGICIANS_ROD(void);
 unsigned char ShouldActivateOSHALEON(void);
 void ActivateOSHALEON(void);
-unsigned char ShouldActivateREPTILIANNE_GARDNA(void);
-void ActivateREPTILIANNE_GARDNA(void);
 unsigned char ShouldActivateREPTILIANNE_HYDRA(void);
 void ActivateREPTILIANNE_HYDRA(void);
 unsigned char ShouldActivateREPTILIANNE_NAGA(void);
@@ -763,11 +762,6 @@ static const PermanentEffectOverride sPermanentEffectOverrides[] __attribute__((
     .activate = ActivateOSHALEON,
   },
   {
-    .cardId = REPTILIANNE_GARDNA,
-    .shouldActivate = ShouldActivateREPTILIANNE_GARDNA,
-    .activate = ActivateREPTILIANNE_GARDNA,
-  },
-  {
     .cardId = REPTILIANNE_HYDRA,
     .shouldActivate = ShouldActivateREPTILIANNE_HYDRA,
     .activate = ActivateREPTILIANNE_HYDRA,
@@ -1054,6 +1048,10 @@ static u8 CardHasPermanentEffectSource(u16 cardId)
 
   override = GetPermanentEffectOverride(cardId);
   if (override != NULL)
+    return TRUE;
+
+  /* Registry (skeleton) permanent rows: the AI-sim rescan must see them too. */
+  if (Effect_HasCardKind(cardId, EFFECT_KIND_PERMANENT))
     return TRUE;
 
   SetCardInfo(cardId);

@@ -24,7 +24,32 @@ enum EffectType {
 enum EffectFlag {
   EFFECT_FLAG_NONE = 0,
   EFFECT_FLAG_OPT = 1 << 0, /* EffectOpt gate + mark on successful op */
+  EFFECT_FLAG_STAYS_ON_FIELD = 1 << 1, /* ACTIVATE SPELL that stays face-up after activation (stays_on_field) */
+  EFFECT_FLAG_PER_COPY = 1 << 2, /* ON_STANDBY / ON_END_PHASE rows: run once per face-up copy on the side (copyIndex) */
 };
+
+/* Most copies a per-copy row visits: both backrows and both monster rows of one side (5 + 5 zones). */
+#define EFFECT_PER_COPY_MAX (2 * MAX_ZONES_IN_ROW)
+
+/* Passive rule flags of a monster (manifest "trigger": "RULE" entries). Bits of EffectRuleRow.rules. */
+enum EffectRule {
+  EFFECT_RULE_PIERCING = 1 << 0,                    /* battle damage passes to the opponent */
+  EFFECT_RULE_CANNOT_ATTACK = 1 << 1,               /* cannot declare an attack */
+  EFFECT_RULE_EXTRA_ATTACK = 1 << 2,                /* may attack a second time */
+  EFFECT_RULE_DIRECT_ATTACK = 1 << 3,               /* may attack directly */
+  EFFECT_RULE_CANNOT_BE_DESTROYED_BY_BATTLE = 1 << 4,
+  EFFECT_RULE_CANNOT_CHANGE_POSITION = 1 << 5,
+  EFFECT_RULE_UNTARGETABLE_BY_SPELLS = 1 << 6,
+  EFFECT_RULE_NO_TRAPS_ON_YOUR_TURN = 1 << 7,       /* while face-up in its controller's monster row, no Trap may be activated */
+};
+
+/* One row of sEffectRuleRows (generated): a card and the EFFECT_RULE_* bits it has. */
+struct EffectRuleRow {
+  u16 cardId;
+  u16 rules;
+};
+
+struct Effect;
 
 struct EffectCtx {
   u16 cardId;
@@ -33,11 +58,16 @@ struct EffectCtx {
   u8 code;
   const struct EffectEvent *event; /* NULL on ACTIVATE */
   struct DuelCard *zone;
+  const struct Effect *effect; /* row being run */
+  u8 copyIndex; /* EFFECT_FLAG_PER_COPY rows: 0-based face-up copy being checked; 0 otherwise */
 };
 
 /* Distinct from EffectCondFn / EffectOpFn in effect_conditions.h / effect_ops.h. */
 typedef u8 (*EffectCheckFn)(struct EffectCtx *ctx);
 typedef enum DuelActionResult (*EffectResolveFn)(struct EffectCtx *ctx);
+
+/* scriptIndex value meaning "no EffectScript table row; use EffectScript_Find". */
+#define EFFECT_SCRIPT_INDEX_NONE 0xFFFF
 
 struct Effect {
   u16 cardId;
@@ -50,6 +80,7 @@ struct Effect {
   EffectCheckFn cost;
   EffectCheckFn target;
   EffectResolveFn operation;
+  u16 scriptIndex; /* index into sEffectScripts, or EFFECT_SCRIPT_INDEX_NONE */
 };
 
 /* Shared helpers for script-backed activate effects. */
@@ -58,6 +89,16 @@ enum DuelActionResult EffectOp_RunScript(struct EffectCtx *ctx);
 
 /* True if card has any registered Effect (converted). */
 u8 Effect_HasCard(u16 cardId);
+
+/* True if any registered Effect row for cardId has this EFFECT_KIND_* (any type / code). */
+u8 Effect_HasCardKind(u16 cardId, u8 kind);
+
+/* Script row and run context (controller, source zone) that EffectOp_RunScript would use for ctx.
+ * Lets a condition count targets before the operation runs. Returns FALSE if no script row. */
+struct EffectScript;
+struct EffectRunCtx;
+u8 Effect_ScriptRunFor(struct EffectCtx *ctx, const struct EffectScript **outScript,
+                       struct EffectRunCtx *run);
 
 /* Activate: run ACTIVATE effects for cardId+kind (cond→cost→target→op). */
 u8 Effect_TryActivate(u16 cardId, u8 kind);
@@ -70,5 +111,26 @@ void Effect_DispatchEvent(const struct EffectEvent *ev);
 
 /* Category from first registered Effect for card, else legacy script/meta. */
 u8 Effect_GetCategory(u16 cardId);
+
+/* RULE table: EFFECT_RULE_* bits of cardId (0 if it has none). */
+u16 Effect_CardRules(u16 cardId);
+
+/* True if cardId has the rule. Card-wide: a face-down card still counts. */
+u8 Effect_CardHasRule(u16 cardId, u16 rule);
+
+/* True if zone holds a face-up card with the rule, or an active target binding (SK_BIND, effect_bind.c) gives
+ * the zone the rule. NULL, empty and face-down zones are FALSE, except for a bound target (a binding holds a
+ * face-down monster too). */
+u8 Effect_ZoneHasRule(const struct DuelCard *zone, u16 rule);
+
+/* True if cardId has a registry row with EFFECT_FLAG_STAYS_ON_FIELD (a continuous skeleton spell). */
+u8 Effect_CardStaysOnField(u16 cardId);
+
+/* Zone is leaving the field (called from ClearZone): clears the target bindings it ends and destroys the
+ * binders that have EFFECT_BIND_DESTROY_SELF (effect_bind.c). Call before the zone is cleared. */
+void Effect_OnZoneLeave(struct DuelCard *zone);
+
+/* True if any of the 5 monster zones gTurnZones[turnRow][0..4] holds a face-up card with the rule. */
+u8 Effect_RowHasRule(u8 turnRow, u16 rule);
 
 #endif /* GUARD_EFFECT_H */

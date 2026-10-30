@@ -10,14 +10,22 @@
 #include "effect_ops.h"
 #include "effect_scripts.h"
 #include "effect_selectors.h"
+#include "effect_skeleton.h"
 #include "effect_system.h"
 #include "effect.h"
 #include "spirit_of_the_pot_of_greed.h"
 #include "card.h"
 #include "constants/spell_effects.h"
 
-/* Step arrays + sEffectScripts[] from Phase 4b JSON manifest. */
+/* Filter table, step arrays + sEffectScripts[] from the JSON manifest. */
 #include "../generated/effect_scripts_table.inc"
+
+const struct EffectFilter *EffectFilter_Get(u8 index)
+{
+  if (index < ARRAY_COUNT(sEffectFilters))
+    return &sEffectFilters[index];
+  return NULL;
+}
 
 const struct EffectScript *EffectScript_Find(u16 cardId, u8 kind)
 {
@@ -40,6 +48,13 @@ const struct EffectScript *EffectScript_FindAny(u16 cardId)
       return &sEffectScripts[i];
   }
 
+  return NULL;
+}
+
+const struct EffectScript *EffectScript_GetByIndex(u16 index)
+{
+  if (index < ARRAY_COUNT(sEffectScripts))
+    return &sEffectScripts[index];
   return NULL;
 }
 
@@ -110,13 +125,17 @@ u8 EffectMeta_GetCategory(u16 cardId)
 }
 
 static enum DuelActionResult RunStep(const struct EffectScript *script,
-                                     const struct EffectScriptStep *step)
+                                     const struct EffectScriptStep *step,
+                                     const struct EffectRunCtx *run)
 {
   struct DuelCard *spellZone;
   struct DuelCard *target;
   u8 fixedRow;
   u8 col;
   enum DuelActionResult result;
+
+  if (EffectSkeleton_IsSkeletonOp(step->op))
+    return EffectSkeleton_RunStep(step, run);
 
   switch (step->op) {
   case EFFECT_SCRIPT_END:
@@ -280,13 +299,17 @@ static enum DuelActionResult RunStep(const struct EffectScript *script,
   }
 }
 
-u8 EffectScript_Run(const struct EffectScript *script)
+u8 EffectScript_RunAsCancellable(const struct EffectScript *script, const struct EffectRunCtx *run,
+                                 u8 *outCancelled)
 {
   u8 i;
   enum DuelActionResult result;
   u8 blocked = FALSE;
+  u8 cancelled = FALSE;
 
-  if (script == NULL || script->steps == NULL)
+  if (outCancelled != NULL)
+    *outCancelled = FALSE;
+  if (script == NULL || script->steps == NULL || run == NULL)
     return FALSE;
 
   if (script->canActivate != NULL && !script->canActivate()) {
@@ -299,7 +322,16 @@ u8 EffectScript_Run(const struct EffectScript *script)
     if (script->steps[i].op == EFFECT_SCRIPT_END)
       break;
 
-    result = RunStep(script, &script->steps[i]);
+    result = RunStep(script, &script->steps[i], run);
+    if (result == DUEL_ACTION_CANCELLED) {
+      /* A cancelled pick on an activated (IGNITION) effect stops it: the rest does not run, nothing is
+       * marked and afterSteps is skipped. Every other kind keeps the old path (the step counts as no target). */
+      if (script->kind == EFFECT_KIND_ACTIVATED) {
+        cancelled = TRUE;
+        break;
+      }
+      result = DUEL_ACTION_NO_TARGET;
+    }
     if (result == DUEL_ACTION_BLOCKED) {
       blocked = TRUE;
       break;
@@ -308,8 +340,29 @@ u8 EffectScript_Run(const struct EffectScript *script)
       break;
   }
 
+  if (cancelled) {
+    if (outCancelled != NULL)
+      *outCancelled = TRUE;
+    return TRUE;
+  }
+
   if (!blocked && script->afterSteps != NULL && IsDuelOver() != TRUE)
     script->afterSteps();
 
   return TRUE;
+}
+
+u8 EffectScript_RunAs(const struct EffectScript *script, const struct EffectRunCtx *run)
+{
+  return EffectScript_RunAsCancellable(script, run, NULL);
+}
+
+u8 EffectScript_Run(const struct EffectScript *script)
+{
+  struct EffectRunCtx run;
+
+  run.controller = ACTIVE_DUELIST;
+  run.cardId = script != NULL ? script->cardId : CARD_NONE;
+  run.source = NULL;
+  return EffectScript_RunAs(script, &run);
 }

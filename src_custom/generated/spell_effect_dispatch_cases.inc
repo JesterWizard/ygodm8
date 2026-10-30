@@ -653,9 +653,6 @@
     case NEX:
       EffectNEX();
       return;
-    case NIGHTMARE_WHEEL:
-      EffectNightmareWheel();
-      return;
     case OBLITERATE_BLAZE:
       EffectOBLITERATE_BLAZE();
       return;
@@ -901,9 +898,6 @@
       return;
     case TRIANGLE_ECSTASY_SPARK:
       EffectTRIANGLE_ECSTASY_SPARK();
-      return;
-    case TRIANGLE_POWER:
-      EffectTrianglePower();
       return;
     case TRIBUTE_DOLL:
       EffectTRIBUTE_DOLL();

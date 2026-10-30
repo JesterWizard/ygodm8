@@ -35,6 +35,7 @@ This repository keeps custom work outside the vanilla source tree. These are com
 | `documentation/expanded-graveyard.md` | 40-card graveyard stacks, B-menu viewer, EWRAM layout, and AI sim save/restore. |
 | `documentation/debug-menu.md` | Developer debug menu (music, portrait, sprite viewers) on overworld **B**. |
 | `documentation/tdd-framework.md` | Test-driven development harness: host tests, goldens, `make test`, and manual ROM smoke checks. |
+| `documentation/custom-card-streamlining.md` | Per-card report for IDs 801+: what each effect does today and a one-effect suggestion. Built by `tools/build_card_streamlining_report.py` from `documentation/card_streamlining/`. |
 
 ## Notes
 

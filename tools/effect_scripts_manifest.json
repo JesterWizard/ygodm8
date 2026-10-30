@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "comment": "Phase 4b source of truth for EffectScript C tables. Regenerate: python3 tools/generate_effect_scripts.py",
+  "comment": "Phase 4b source of truth for EffectScript C tables. Regenerate: python3 tools/generate_effect_scripts.py. A script entry with \"trigger\" is a skeleton entry: trigger one of ACTIVATE (SPELL/TRAP kind; SHOW_TEXT + SK_DESTROY_SELF unless stays_on_field), IGNITION (OPT), PERMANENT, ON_SUMMON, ON_DESTROYED, ON_BATTLE_DESTROYED, ON_STANDBY, ON_END_PHASE, ON_OPP_ACTIVATE (OPT; SK_NEGATE allowed only here). Optional: opt (EFFECT_FLAG_OPT), show_text (false skips SHOW_TEXT). Monster triggers take kind SPELL/TRAP/PERMANENT (default PERMANENT). END is appended by the generator. Entries without trigger keep the plain ACTIVATE row. Trigger RULE (monsters only): \"rules\" is a list of passive flags (PIERCING, CANNOT_ATTACK, EXTRA_ATTACK, DIRECT_ATTACK, CANNOT_BE_DESTROYED_BY_BATTLE, CANNOT_CHANGE_POSITION, UNTARGETABLE_BY_SPELLS, NO_TRAPS_ON_YOUR_TURN); no steps, no script row, one per card, and it counts as one of the card's entries.",
   "scripts": [
     {
       "cardId": "ONE_DAY_OF_PEACE",
@@ -591,6 +591,245 @@
         { "op": "DESTROY_ACTIVE_MONSTERS_BURN_PER_THROUGH_TRAPS", "s0": 300 },
         { "op": "END" }
       ]
-    }
+    },
+    {
+      "cardId": "BLUE_EYES_ALTERNATIVE_WHITE_DRAGON",
+      "trigger": "IGNITION",
+      "steps": [
+        { "op": "SK_DESTROY", "who": "OPP", "zone": "MONSTERS", "count": 1, "pick": true,
+          "filter": { "face_up_only": true } }
+      ]
+    },
+    {
+      "cardId": "DOOM_VIRUS_DRAGON",
+      "trigger": "ON_SUMMON",
+      "steps": [
+        { "op": "SK_DESTROY", "who": "OPP", "zone": "MONSTERS", "count": "ALL",
+          "filter": { "card_kind": "MONSTER", "atk_min": 1500 } }
+      ]
+    },
+    {
+      "cardId": "VISION_HERO_INCREASE",
+      "trigger": "IGNITION",
+      "steps": [
+        { "op": "SK_SPECIAL_SUMMON", "from": "DECK", "count": 1,
+          "filter": { "card_kind": "MONSTER", "name_contains": "Vision HERO", "level_max": 4 } }
+      ]
+    },
+    {
+      "cardId": "REPTILIANNE_GARDNA",
+      "trigger": "ON_DESTROYED",
+      "steps": [
+        { "op": "SK_SEARCH", "count": 1,
+          "filter": { "card_kind": "MONSTER", "name_contains": "Reptilianne" } }
+      ]
+    },
+    {
+      "cardId": "STARDUST_DRAGON",
+      "trigger": "ON_OPP_ACTIVATE",
+      "steps": [
+        { "op": "SK_NEGATE" },
+        { "op": "SK_DESTROY", "who": "SELF", "zone": "MONSTERS", "count": 1,
+          "filter": { "card_id": "STARDUST_DRAGON", "face_up_only": true } }
+      ]
+    },
+    {
+      "cardId": "GRAVEKEEPERS_CHIEF",
+      "trigger": "ON_SUMMON",
+      "steps": [
+        { "op": "SK_SPECIAL_SUMMON", "from": "GRAVEYARD", "count": 1,
+          "filter": { "card_kind": "MONSTER", "name_contains": "Gravekeeper" } }
+      ]
+    },
+    {
+      "cardId": "YELLOW_GADGET",
+      "trigger": "ON_SUMMON",
+      "steps": [
+        { "op": "SK_SEARCH", "count": 1,
+          "filter": { "card_kind": "MONSTER", "card_id": "GREEN_GADGET" } }
+      ]
+    },
+    {
+      "cardId": "GRAVEKEEPERS_GUARD",
+      "trigger": "IGNITION",
+      "steps": [
+        { "op": "SK_RETURN_TO_HAND", "who": "OPP", "count": 1, "pick": true }
+      ]
+    },
+    {
+      "cardId": "GRAVEKEEPERS_SPY",
+      "trigger": "IGNITION",
+      "steps": [
+        { "op": "SK_SPECIAL_SUMMON", "from": "DECK", "count": 1,
+          "filter": { "card_kind": "MONSTER", "name_contains": "Gravekeeper", "atk_max": 1500 } }
+      ]
+    },
+    {
+      "cardId": "GRAVEKEEPERS_CANNONHOLDER",
+      "trigger": "IGNITION",
+      "steps": [
+        { "op": "SK_DESTROY", "who": "SELF", "zone": "MONSTERS", "count": 1, "pick": true,
+          "filter": { "card_kind": "MONSTER", "name_contains": "Gravekeeper", "exclude_self": true } },
+        { "op": "SK_CHANGE_LP", "who": "OPP", "amount": -700 }
+      ]
+    },
+    {
+      "cardId": "THE_CREATOR",
+      "trigger": "IGNITION",
+      "steps": [
+        { "op": "SK_DISCARD", "who": "SELF", "count": 1 },
+        { "op": "SK_SPECIAL_SUMMON", "from": "GRAVEYARD", "count": 1,
+          "filter": { "card_kind": "MONSTER" } }
+      ]
+    },
+    {
+      "cardId": "THE_CREATOR_INCARNATE",
+      "trigger": "IGNITION",
+      "steps": [
+        { "op": "SK_DESTROY", "who": "SELF", "zone": "MONSTERS", "count": 1,
+          "filter": { "card_id": "THE_CREATOR_INCARNATE", "face_up_only": true } },
+        { "op": "SK_SPECIAL_SUMMON", "from": "HAND", "count": 1,
+          "filter": { "card_kind": "MONSTER", "card_id": "THE_CREATOR" } }
+      ]
+    },
+    {
+      "cardId": "GRAVEKEEPERS_SPEAR_SOLDIER",
+      "trigger": "RULE",
+      "rules": ["PIERCING"]
+    },
+    {
+      "cardId": "SERVANT_OF_CATABOLISM",
+      "trigger": "RULE",
+      "rules": ["DIRECT_ATTACK"]
+    },
+    {"cardId": "SORCERER_OF_DARK_MAGIC", "trigger": "RULE", "rules": ["NO_TRAPS_ON_YOUR_TURN"]},
+    {"cardId": "TRIANGLE_POWER", "kind": "SPELL", "trigger": "ACTIVATE",
+     "comment": "Designer decision: all Level 1 monsters on the field, face-up or face-down, gain 4 perm stages and are destroyed at the End Phase.",
+     "steps": [
+       {"op": "SK_STAGE", "who": "BOTH", "mode": "PERM", "count": "ALL", "amount": 4,
+        "filter": {"card_kind": "MONSTER", "level_min": 1, "level_max": 1}, "include_face_down": true},
+       {"op": "SK_DESTROY_AT_END_PHASE", "who": "BOTH",
+        "filter": {"card_kind": "MONSTER", "level_min": 1, "level_max": 1}}
+     ]},
+    {"cardId": "BREAKER_THE_MAGICAL_WARRIOR", "trigger": "ON_SUMMON", "show_text": false,
+     "comment": "Designer decision: when Normal Summoned, place 1 Spell Counter (max 1). Each counter is +1 perm stage.",
+     "steps": [
+       {"op": "SK_ADD_COUNTER", "count": 1, "max": 1, "stages": 1}
+     ]},
+    {"cardId": "BREAKER_THE_MAGICAL_WARRIOR", "trigger": "IGNITION", "opt": false,
+     "comment": "Designer decision: destroy 1 Spell/Trap on the field, then remove 1 Spell Counter (and its stage). The player picks the target; the AI picks. A cancelled pick costs nothing. No once-per-turn limit: the counter is the limit.",
+     "steps": [
+       {"op": "SK_DESTROY", "who": "BOTH", "zone": "SPELL_TRAP", "count": 1, "pick": true},
+       {"op": "SK_REMOVE_COUNTER", "count": 1, "stages": 1}
+     ]},
+    {"cardId": "NIGHTMARE_WHEEL", "kind": "SPELL", "trigger": "ACTIVATE", "stays_on_field": true,
+     "comment": "Designer decision: target 1 monster your opponent controls; it cannot attack or change its position while this card is face-up. The binding ends (and this card is destroyed) when the target leaves the zone. Standby damage is the ON_STANDBY entry.",
+     "steps": [
+       {"op": "SK_BIND", "who": "OPP", "pick": true, "rules": ["CANNOT_ATTACK", "CANNOT_CHANGE_POSITION"],
+        "destroy_self_when_target_leaves": true}
+     ]},
+    {"cardId": "NIGHTMARE_WHEEL", "kind": "SPELL", "trigger": "ON_STANDBY",
+     "comment": "Designer decision: during your Standby Phase, inflict 500 damage to your opponent (once per Wheel that is still face-up).",
+     "steps": [
+       {"op": "SK_CHANGE_LP", "who": "OPP", "amount": -500}
+     ]}
+  ],
+  "effects": [
+    {"cardId": "CARD_NONE", "kind": "SPELL", "type": "CONTINUOUS", "code": "ON_DAMAGE_CALC",
+     "meta": "NONE", "flags": [], "condition": null,
+     "cost": null, "target": null, "operation": "EffectOp_DamageCalcAtkBoosts"},
+    {"cardId": "ALLURING_MIRROR_SPLIT", "kind": "SPELL", "type": "TRIGGER", "code": "ON_BATTLE_DESTROY",
+     "meta": "NONE", "flags": ["OPT"], "condition": "Cond_AlluringMirrorSplitBattleDestroy",
+     "cost": null, "target": null, "operation": "Op_AlluringMirrorSplitBattleDestroy"},
+    {"cardId": "ALLURING_MIRROR_SPLIT", "kind": "SPELL", "type": "TRIGGER", "code": "ON_DESTROY",
+     "meta": "NONE", "flags": ["OPT"], "condition": "Cond_AlluringMirrorSplitFloat",
+     "cost": null, "target": null, "operation": "Op_AlluringMirrorSplitFloat"},
+    {"cardId": "ALL_OUT_ATTACKS", "kind": "TRAP", "type": "TRIGGER", "code": "ON_SUMMON",
+     "meta": "NONE", "flags": [], "condition": "Cond_AllOutAttacksOnSummon",
+     "cost": null, "target": null, "operation": "Op_AllOutAttacksOnSummon"},
+    {"cardId": "MORPHTRONIC_MONITRON", "kind": "TRAP", "type": "TRIGGER", "code": "ON_SUMMON",
+     "meta": "NONE", "flags": [], "condition": "Cond_MorphtronicMonitronOnSummon",
+     "cost": null, "target": null, "operation": "Op_MorphtronicMonitronOnSummon"},
+    {"cardId": "AMAZONESS_VILLAGE", "kind": "SPELL", "type": "TRIGGER", "code": "ON_BATTLE_DESTROY",
+     "meta": "NONE", "flags": ["OPT"], "condition": "Cond_AmazonessVillageDestroySs",
+     "cost": null, "target": null, "operation": "Op_AmazonessVillageDestroySs"},
+    {"cardId": "AMAZONESS_VILLAGE", "kind": "SPELL", "type": "TRIGGER", "code": "ON_DESTROY",
+     "meta": "NONE", "flags": ["OPT"], "condition": "Cond_AmazonessVillageDestroySs",
+     "cost": null, "target": null, "operation": "Op_AmazonessVillageDestroySs"},
+    {"cardId": "ANCIENT_GEAR_CASTLE", "kind": "SPELL", "type": "TRIGGER", "code": "ON_SUMMON",
+     "meta": "NONE", "flags": [], "condition": "Cond_AncientGearCastleOnSummon",
+     "cost": null, "target": null, "operation": "Op_AncientGearCastleOnSummon"},
+    {"cardId": "GEARTOWN", "kind": "SPELL", "type": "TRIGGER", "code": "ON_DESTROY",
+     "meta": "NONE", "flags": [], "condition": "Cond_GeartownOnDestroy",
+     "cost": null, "target": null, "operation": "Op_GeartownOnDestroy"},
+    {"cardId": "MORPHTRONIC_MAP", "kind": "SPELL", "type": "TRIGGER", "code": "ON_DESTROY",
+     "meta": "NONE", "flags": [], "condition": "Cond_MorphtronicMapOnDestroy",
+     "cost": null, "target": null, "operation": "Op_MorphtronicMapOnDestroy"},
+    {"cardId": "ANCIENT_GEAR_TANK", "kind": "SPELL", "type": "TRIGGER", "code": "ON_DESTROY",
+     "meta": "NONE", "flags": [], "condition": "Cond_AncientGearTankOnDestroy",
+     "cost": null, "target": null, "operation": "Op_AncientGearTankOnDestroy"},
+    {"cardId": "ARCANE_BARRIER", "kind": "SPELL", "type": "TRIGGER", "code": "ON_DESTROY",
+     "meta": "NONE", "flags": [], "condition": "Cond_ArcaneBarrierOnDestroy",
+     "cost": null, "target": null, "operation": "Op_ArcaneBarrierOnDestroy"},
+    {"cardId": "AROMA_GARDEN", "kind": "SPELL", "type": "TRIGGER", "code": "ON_DESTROY",
+     "meta": "NONE", "flags": [], "condition": "Cond_AromaGardenOnDestroy",
+     "cost": null, "target": null, "operation": "Op_AromaGardenOnDestroy"},
+    {"cardId": "AROMA_GARDEN", "kind": "SPELL", "type": "TRIGGER", "code": "ON_BATTLE_DESTROY",
+     "meta": "NONE", "flags": [], "condition": "Cond_AromaGardenOnDestroy",
+     "cost": null, "target": null, "operation": "Op_AromaGardenOnDestroy"},
+    {"cardId": "BACKFIRE", "kind": "TRAP", "type": "TRIGGER", "code": "ON_DESTROY",
+     "meta": "NONE", "flags": [], "condition": "Cond_BackfireOnDestroy",
+     "cost": null, "target": null, "operation": "Op_BackfireOnDestroy"},
+    {"cardId": "BACKFIRE", "kind": "TRAP", "type": "TRIGGER", "code": "ON_BATTLE_DESTROY",
+     "meta": "NONE", "flags": [], "condition": "Cond_BackfireOnDestroy",
+     "cost": null, "target": null, "operation": "Op_BackfireOnDestroy"},
+    {"cardId": "SOUL_LEVY", "kind": "TRAP", "type": "TRIGGER", "code": "ON_SUMMON",
+     "meta": "NONE", "flags": [], "condition": "Cond_SoulLevyOnSummon",
+     "cost": null, "target": null, "operation": "Op_SoulLevyOnSummon"},
+    {"cardId": "THUMBS_DOWN", "kind": "TRAP", "type": "TRIGGER", "code": "ON_DESTROY",
+     "meta": "NONE", "flags": [], "condition": "Cond_ThumbsDownOnDestroy",
+     "cost": null, "target": null, "operation": "Op_ThumbsDownOnDestroy"},
+    {"cardId": "THUMBS_DOWN", "kind": "TRAP", "type": "TRIGGER", "code": "ON_BATTLE_DESTROY",
+     "meta": "NONE", "flags": [], "condition": "Cond_ThumbsDownOnDestroy",
+     "cost": null, "target": null, "operation": "Op_ThumbsDownOnDestroy"},
+    {"cardId": "CLOCK_TOWER_PRISON", "kind": "SPELL", "type": "TRIGGER", "code": "ON_TURN_STANDBY",
+     "meta": "NONE", "flags": [], "condition": "Cond_ClockTowerPrisonOnOppStandby",
+     "cost": null, "target": null, "operation": "Op_ClockTowerPrisonOnOppStandby"},
+    {"cardId": "CLOCK_TOWER_PRISON", "kind": "SPELL", "type": "TRIGGER", "code": "ON_DESTROY",
+     "meta": "NONE", "flags": [], "condition": "Cond_ClockTowerPrisonOnDestroy",
+     "cost": null, "target": null, "operation": "Op_ClockTowerPrisonOnDestroy"},
+    {"cardId": "DARK_CITY_AT_MIDNIGHT", "kind": "SPELL", "type": "TRIGGER", "code": "ON_SUMMON",
+     "meta": "NONE", "flags": [], "condition": "Cond_DarkCityOnSummon",
+     "cost": null, "target": null, "operation": "Op_DarkCityOnSummon"},
+    {"cardId": "DARK_MAGICAL_CIRCLE", "kind": "SPELL", "type": "TRIGGER", "code": "ON_SUMMON",
+     "meta": "NONE", "flags": [], "condition": "Cond_DarkMagicalCircleOnDarkMagicianSummon",
+     "cost": null, "target": null, "operation": "Op_DarkMagicalCircleOnDarkMagicianSummon"},
+    {"cardId": "DARK_MAGICIAN_CIRCLE", "kind": "SPELL", "type": "TRIGGER", "code": "ON_SUMMON",
+     "meta": "NONE", "flags": [], "condition": "Cond_DarkMagicianCircleOnDarkMagicianSummon",
+     "cost": null, "target": null, "operation": "Op_DarkMagicianCircleOnDarkMagicianSummon"},
+    {"cardId": "DARK_CITY_AT_MIDNIGHT", "kind": "SPELL", "type": "TRIGGER", "code": "ON_DESTROY",
+     "meta": "NONE", "flags": [], "condition": "Cond_DarkCityOnDestroy",
+     "cost": null, "target": null, "operation": "Op_DarkCityOnDestroy"},
+    {"cardId": "HARPIES_HUNTING_GROUND", "kind": "SPELL", "type": "TRIGGER", "code": "ON_SUMMON",
+     "meta": "NONE", "flags": [], "condition": "Cond_HarpiesHuntingGroundOnHarpieSummon",
+     "cost": null, "target": null, "operation": "Op_HarpiesHuntingGroundOnHarpieSummon"},
+    {"cardId": "PANDEMONIUM", "kind": "SPELL", "type": "TRIGGER", "code": "ON_DESTROY",
+     "meta": "NONE", "flags": [], "condition": "Cond_PandemoniumOnArchfiendDestroy",
+     "cost": null, "target": null, "operation": "Op_PandemoniumOnArchfiendDestroy"},
+    {"cardId": "COLOSSEUM_CAGE_OF_THE_GLADIATOR_BEASTS", "kind": "SPELL", "type": "TRIGGER", "code": "ON_SUMMON",
+     "meta": "NONE", "flags": [], "condition": "Cond_ColosseumCageOnDeckSpecialSummon",
+     "cost": null, "target": null, "operation": "Op_ColosseumCageOnDeckSpecialSummon"},
+    {"cardId": "CELESTIAL_SWORD_EATOS", "kind": "SPELL", "type": "TRIGGER", "code": "ON_LEAVE_FIELD",
+     "meta": "NONE", "flags": [], "condition": "Cond_CelestialSwordEatosOnLeave",
+     "cost": null, "target": null, "operation": "Op_CelestialSwordEatosOnLeave"},
+    {"cardId": "CARD_NONE", "kind": "TRAP", "type": "TRIGGER", "code": "ON_LEAVE_FIELD",
+     "meta": "NONE", "flags": [], "condition": "Cond_LinkedReviveTrapOnLeave",
+     "cost": null, "target": null, "operation": "Op_LinkedReviveTrapOnLeave"},
+    {"cardId": "SHINING_SARCOPHAGUS", "kind": "SPELL", "type": "TRIGGER", "code": "ON_SUMMON",
+     "meta": "NONE", "flags": [], "condition": "Cond_ShiningSarcophagusOnSummon",
+     "cost": null, "target": null, "operation": "Op_ShiningSarcophagusOnSummon"},
+    {"cardId": "CARD_NONE", "kind": "SPELL", "type": "CONTINUOUS", "code": "ON_TURN_STANDBY",
+     "meta": "NONE", "flags": [], "condition": null,
+     "cost": null, "target": null, "operation": "EffectOp_ClearAmazonessCallMultiAttack"}
   ]
 }

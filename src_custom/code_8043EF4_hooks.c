@@ -28,6 +28,8 @@
 #include "arcana_force_coin.h"
 #include "gladiator_beast_battled.h"
 #include "spell_activation_gates.h"
+#include "effect.h"
+#include "effect_system.h"
 #include "six_card_hand.h"
 #include "duel_attack_restrictions.h"
 #include "duel_activated_backrow.h"
@@ -35,7 +37,6 @@
 #include "rivalry_of_warlords.h"
 #include "level_limit_area_b.h"
 #include "ring_of_destruction.h"
-#include "nightmare_wheel.h"
 #include "dust_tornado.h"
 #include "ectoplasmer.h"
 #include "yubel.h"
@@ -47,7 +48,6 @@
 #include "blast_held_by_a_tribute.h"
 #include "vengeful_bog_spirit.h"
 #include "kaiser_colosseum.h"
-#include "breaker_the_magical_warrior.h"
 #include "jowls_of_dark_demise.h"
 #include "invader_of_the_throne.h"
 #include "harpies_pet_baby_dragon.h"
@@ -157,6 +157,7 @@
 #include "big_evolution_pill.h"
 #include "chain_summoning.h"
 #include "effect_events.h"
+#include "effect_skeleton.h"
 #include "amazoness_archer.h"
 #include "sasuke_samurai.h"
 #include "block_attack.h"
@@ -173,7 +174,6 @@
 #include "de_fusion.h"
 #include "diffusion_wave_motion.h"
 #include "ring_of_destruction.h"
-#include "nightmare_wheel.h"
 #include "toll.h"
 #include "call_of_the_haunted.h"
 #include "skull_invitation.h"
@@ -187,7 +187,6 @@
 #include "dark_room_of_nightmare.h"
 #include "kaiser_glider.h"
 #include "nightmare_horse.h"
-#include "servant_of_catabolism.h"
 #include "amphibious_bugroth_mk_3.h"
 #include "black_tyranno.h"
 #include "drillago.h"
@@ -254,7 +253,6 @@ void TryActivateRyuKishinClownOnMonsterPlacement(struct DuelCard *zone);
 void TryIofielOnMonsterPlacement(struct DuelCard *zone);
 void TryAthenaOnMonsterPlacement(struct DuelCard *zone);
 void TryActivateDarkDustSpiritOnMonsterPlacement(struct DuelCard *zone);
-void TryBreakerTheMagicalWarriorOnMonsterPlacement(struct DuelCard *zone);
 void TryEnforceBerserkGorillaOnMonsterPlacement(struct DuelCard *zone);
 void TryLevelLimitAreaAOnMonsterPlacement(struct DuelCard *zone);
 signed char FirstEmptyZoneInRow(struct DuelCard **zonePtr);
@@ -1364,22 +1362,6 @@ void HandlePlayerBackrowAction__Replacement(void) {
     return;
   }
 
-  if (IsNightmareWheelCard(id)) {
-    if (!CanActivateNightmareWheel()
-        || !FieldHasNightmareWheelTarget(gDuelCursor.currentY, gDuelCursor.currentX)) {
-      PlayMusic(SFX_FORBIDDEN);
-      gDuelCursor.state = 0;
-      DisplayCardInfoBar();
-      sub_8041E70(gDuelCursor.destY, gDuelCursor.currentY);
-      return;
-    }
-
-    BeginNightmareWheelTargeting(gDuelCursor.currentY, gDuelCursor.currentX);
-    DisplayCardInfoBar();
-    sub_8041E70(gDuelCursor.destY, gDuelCursor.currentY);
-    return;
-  }
-
   if (IsDustTornadoCard(id)) {
     if (!FieldHasDustTornadoTarget(gDuelCursor.currentY, gDuelCursor.currentX)) {
       PlayMusic(SFX_FORBIDDEN);
@@ -1406,6 +1388,16 @@ void HandlePlayerBackrowAction__Replacement(void) {
 
   if (TryRejectSpellActivationGate(id))
     return;
+
+  /* Registry spells (skeleton ACTIVATE rows): refuse when the targeting steps have no target. */
+  if (Effect_HasCardKind(id, EFFECT_KIND_SPELL)
+      && Effect_QueryShouldActivate(id, EFFECT_KIND_SPELL) == EFFECT_SHOULD_NO) {
+    PlayMusic(SFX_FORBIDDEN);
+    gDuelCursor.state = 0;
+    DisplayCardInfoBar();
+    sub_8041E70(gDuelCursor.destY, gDuelCursor.currentY);
+    return;
+  }
 
   if (AntiSpellFragrance_BlocksSpellActivation(zone)) {
     PlayMusic(SFX_FORBIDDEN);
@@ -1695,10 +1687,11 @@ void sub_80449D8__Replacement(void)
     if (sourceZone != NULL)
       ClearZone(sourceZone);
     CopySelectedCardToZone(gFixedZones[placedRow][placedCol]);
+    /* Hand placement copies the card without InitMonsterZone: a new monster starts with no Spell Counters. */
+    EffectCounters_ResetZone(gFixedZones[placedRow][placedCol]);
     if (placedRow == PLAYER_MONSTER_ROW || placedRow == OPPONENT_MONSTER_ROW) {
       TryEnforceBerserkGorillaOnMonsterPlacement(gFixedZones[placedRow][placedCol]);
       TryActivateGranadoraOnMonsterPlacement(gFixedZones[placedRow][placedCol]);
-      TryBreakerTheMagicalWarriorOnMonsterPlacement(gFixedZones[placedRow][placedCol]);
       TryRivalryOfWarlordsOnMonsterPlacement(gFixedZones[placedRow][placedCol]);
       TryLevelLimitAreaBOnMonsterPlacement(gFixedZones[placedRow][placedCol]);
       TryLevelLimitAreaAOnMonsterPlacement(gFixedZones[placedRow][placedCol]);
@@ -1795,8 +1788,8 @@ void sub_8044570__Replacement(void)
   } else if ((NumEmptyZonesInRow(gTurnZones[1]) == MAX_ZONES_IN_ROW
       || CanNightmareHorseAttackDirectly(
           gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]->id)
-      || CanServantOfCatabolismAttackDirectly(
-          gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]->id)
+      || Effect_ZoneHasRule(
+          gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX], EFFECT_RULE_DIRECT_ATTACK)
       || CanAmphibiousBugrothMk3AttackDirectly(
           gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]->id)
       || CanBlackTyrannoAttackDirectly(
@@ -2250,9 +2243,6 @@ void HandleAButtonAction__Replacement(void)
     case DUEL_CURSOR_MAN_THRO_TRO_TARGET:
       TrySelectManThroTroTarget();
       break;
-    case DUEL_CURSOR_BREAKER_THE_MAGICAL_WARRIOR_TARGET:
-      TrySelectBreakerTheMagicalWarriorTarget();
-      break;
     case DUEL_CURSOR_JOWLS_OF_DARK_DEMISE_TARGET:
       TrySelectJowlsOfDarkDemiseTarget();
       break;
@@ -2306,9 +2296,6 @@ void HandleAButtonAction__Replacement(void)
       break;
     case DUEL_CURSOR_RING_OF_DESTRUCTION_TARGET:
       TrySelectRingOfDestructionTarget();
-      break;
-    case DUEL_CURSOR_NIGHTMARE_WHEEL_TARGET:
-      TrySelectNightmareWheelTarget();
       break;
     case DUEL_CURSOR_DUST_TORNADO_TARGET:
       TrySelectDustTornadoTarget();
@@ -2397,9 +2384,6 @@ void HandleBButtonAction__Replacement(void)
       PlayMusic(SFX_FORBIDDEN);
       WaitForVBlank();
       break;
-    case DUEL_CURSOR_BREAKER_THE_MAGICAL_WARRIOR_TARGET:
-      CancelBreakerTheMagicalWarriorTargeting();
-      break;
     case DUEL_CURSOR_JOWLS_OF_DARK_DEMISE_TARGET:
       CancelJowlsOfDarkDemiseTargeting();
       break;
@@ -2453,9 +2437,6 @@ void HandleBButtonAction__Replacement(void)
       break;
     case DUEL_CURSOR_RING_OF_DESTRUCTION_TARGET:
       CancelRingOfDestructionTargeting();
-      break;
-    case DUEL_CURSOR_NIGHTMARE_WHEEL_TARGET:
-      CancelNightmareWheelTargeting();
       break;
     case DUEL_CURSOR_DUST_TORNADO_TARGET:
       CancelDustTornadoTargeting();

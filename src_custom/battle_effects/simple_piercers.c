@@ -3,6 +3,7 @@
 #include "constants/card_enums.h"
 #include "constants/card_ids.h"
 #include "duel_helpers.h"
+#include "effect.h"
 #include "simple_piercers.h"
 
 #define FLAG_GRAVEYARD_PLAYER 1
@@ -36,7 +37,6 @@ extern struct SimplePiercerActionData sActionData;
 
 static const u16 sPiercerIds[] APPEND_RODATA = {
   ENRAGED_BATTLE_OX,
-  GRAVEKEEPERS_SPEAR_SOLDIER,
   DESTINY_HERO_DRILLDARK,
   EVIL_HERO_MALICIOUS_EDGE,
   EVIL_HERO_INFERNO_WING,
@@ -81,6 +81,8 @@ static u8 ControllerHasBergamotLpHigher(u8 controller)
 
 static u8 IsPiercingAttacker(u16 cardId, u8 controller)
 {
+  if (Effect_CardHasRule(cardId, EFFECT_RULE_PIERCING))
+    return TRUE;
   if (IsListedPiercer(cardId))
     return TRUE;
   if (Duel_CardHasMonsterType(cardId, TYPE_PLANT)

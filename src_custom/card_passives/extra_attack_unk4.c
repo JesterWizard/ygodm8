@@ -1,5 +1,6 @@
 #include "global.h"
 #include "constants/card_ids.h"
+#include "effect.h"
 #include "extra_attack_unk4.h"
 #include "helios_trice_megistus.h"
 #include "morphtronic_boomboxen.h"
@@ -7,7 +8,7 @@
 
 void TryUnlockUnk4MarkedExtraAttack(struct DuelCard *attacker)
 {
-  if (attacker == NULL || attacker->unk4 < 2)
+  if (attacker == NULL || (attacker->unk4 < 2 && !Effect_ZoneHasRule(attacker, EFFECT_RULE_EXTRA_ATTACK)))
     return;
   if (IsTheDarkDoorActiveOnField())
     return;

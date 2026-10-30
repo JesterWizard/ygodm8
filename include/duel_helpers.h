@@ -12,6 +12,9 @@ enum DuelActionResult {
   DUEL_ACTION_NO_ZONE,
   DUEL_ACTION_BLOCKED,
   DUEL_ACTION_INVALID,
+  /* The player cancelled a skeleton target pick. Only an ACTIVATED (IGNITION) script stops on it;
+   * EffectOp_RunScript reports it, and nothing is activated or marked. */
+  DUEL_ACTION_CANCELLED,
 };
 
 enum DuelSummonMode {
@@ -209,6 +212,8 @@ s16 Duel_FindDeckCardIndex(u8 duelist, u16 cardId);
 enum DuelActionResult Duel_RemoveDeckCardAt(u8 duelist, u8 index, u8 updateGfx);
 void Duel_ShuffleDeckFromDrawn(u8 duelist);
 enum DuelActionResult Duel_AddDeckCardToHand(u8 duelist, u16 cardId, u8 updateGfx);
+/* Face-down card into the first empty hand slot (no deck or graveyard change). */
+enum DuelActionResult Duel_AddCardIdToHand(u8 duelist, u16 cardId, u8 updateGfx);
 
 enum DuelActionResult Duel_SpecialSummonFromHand(u8 duelist, u16 cardId, HandCardPredicate pred,
                                                  struct DuelSummonOpts opts);

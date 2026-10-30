@@ -29,7 +29,8 @@
 #include "spell_gear.h"
 #include "duel_attack_restrictions.h"
 #include "thousand_energy.h"
-#include "triangle_power.h"
+#include "effect.h"
+#include "effect_skeleton.h"
 #include "limiter_removal.h"
 #include "yata_garasu.h"
 #include "fenrir.h"
@@ -125,7 +126,6 @@
 #include "monster_effect_usage.h"
 #include "skull_invitation.h"
 #include "coffin_seller.h"
-#include "nightmare_wheel.h"
 #include "future_fusion.h"
 #include "reaper_on_the_nightmare.h"
 #include "spirit_reaper.h"
@@ -456,7 +456,9 @@ void InitBoard__Replacement(void) {
   ResetTimeSealSkipDraw();
   ResetRecklessGreedSkipDraw();
   ResetThousandEnergyState();
-  ResetTrianglePowerState();
+  EffectSkeleton_ResetDelayedDestroys();
+  EffectCounters_ResetAll();
+  EffectBind_ResetAll();
   ResetLimiterRemovalState();
   ResetUltimateOfferingTurnState();
   CourtOfJustice_ResetTurnState();
@@ -575,7 +577,7 @@ void PlayerTurnMain__Replacement(void) {
     DestroyKarateManAtEndOfTurn();
     ClearTheBigSaturnAtkBoostAtEndOfTurn();
     DestroyThousandEnergyMonstersAtEndOfTurn();
-    DestroyTrianglePowerMonstersAtEndOfTurn();
+    EffectSkeleton_RunDelayedDestroys();
     DestroyLimiterRemovalMonstersAtEndOfTurn();
     ResolveDelayedDuelEffectsAtTurnEnd(DUEL_PLAYER);
     UpdateDuelGfxExceptField();
@@ -683,7 +685,7 @@ void PlayerTurnMain__Replacement(void) {
   DestroyKarateManAtEndOfTurn();
   ClearTheBigSaturnAtkBoostAtEndOfTurn();
   DestroyThousandEnergyMonstersAtEndOfTurn();
-  DestroyTrianglePowerMonstersAtEndOfTurn();
+  EffectSkeleton_RunDelayedDestroys();
   DestroyLimiterRemovalMonstersAtEndOfTurn();
   ResolveDelayedDuelEffectsAtTurnEnd(DUEL_PLAYER);
   UpdateDuelGfxExceptField();
@@ -790,7 +792,7 @@ LYN_REPLACE_CHECK(ClearZone);
 void ClearZone__Replacement(struct DuelCard *zone) {
   TryApplySkullInvitationOnFieldLeave(zone);
   TryApplyCoffinSellerOnFieldLeave(zone);
-  TryApplyNightmareWheelOnTargetLeave(zone);
+  Effect_OnZoneLeave(zone);
   MaskOfDispel_OnTargetLeave(zone);
   TryApplyFutureFusionOnMonsterLeave(zone);
   FutureFusion_OnZoneCleared(zone);

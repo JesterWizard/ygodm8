@@ -1,0 +1,167 @@
+#ifndef GUARD_EFFECT_SKELETON_H
+#define GUARD_EFFECT_SKELETON_H
+
+#include "global.h"
+#include "duel_helpers.h"
+
+/* Skeleton step ops (EFFECT_SCRIPT_SK_*): targets are relative to the controller of the
+ * card that owns the effect, never to fixed rows. See src_custom/effect_system/effect_skeleton_ops.c.
+ */
+
+/* a0 of SK ops: which duelist(s), relative to the controller. */
+enum EffectWho {
+  EFFECT_WHO_SELF = 0,
+  EFFECT_WHO_OPP = 1,
+  EFFECT_WHO_BOTH = 2 /* controller, then opponent */
+};
+
+/* a1 of zone-taking SK ops (and a1 of SK_SPECIAL_SUMMON as "from"). */
+enum EffectZone {
+  EFFECT_ZONE_MONSTERS = 0,
+  EFFECT_ZONE_SPELL_TRAP,
+  EFFECT_ZONE_FIELD, /* both rows */
+  EFFECT_ZONE_HAND,
+  EFFECT_ZONE_DECK,
+  EFFECT_ZONE_GRAVEYARD
+};
+
+/* a2 "count": every matching card. */
+#define EFFECT_COUNT_ALL 0xFF
+
+/* Opt-in human target picking ("pick": true in the manifest). OR-ed into a1 of SK_DESTROY,
+ * SK_RETURN_TO_HAND, SK_BANISH (field zones) and SK_STAGE (perm / temp). Every read of a1 as
+ * zone or mode must mask with EFFECT_STEP_A1_MASK first. See effect_skeleton_pick.c.
+ */
+#define EFFECT_STEP_PICK    0x80
+#define EFFECT_STEP_A1_MASK 0x7F
+
+/* a0 bit of SK_STAGE (PERM / TEMP only, no pick): also take face-down monsters. Set by the generator
+ * from "include_face_down": true; the runtime clears it (EFFECT_STEP_A0_MASK) before reading who. */
+#define EFFECT_STEP_FACE_DOWN 0x40
+#define EFFECT_STEP_A0_MASK   0x3F
+
+/* Most candidates one pick can offer: both duelists, 5 monster + 5 backrow zones each. */
+#define EFFECT_SKEL_PICK_MAX (MAX_ZONES_IN_ROW * 4)
+
+enum EffectFilterKind {
+  EFFECT_FILTER_KIND_ANY = 0,
+  EFFECT_FILTER_KIND_MONSTER,
+  EFFECT_FILTER_KIND_SPELL,
+  EFFECT_FILTER_KIND_TRAP,
+  EFFECT_FILTER_KIND_SPELL_OR_TRAP
+};
+
+#define EFFECT_FILTER_FACE_UP_ONLY  0x01
+#define EFFECT_FILTER_EXCLUDE_SELF  0x02
+#define EFFECT_FILTER_HAS_TYPE      0x04
+#define EFFECT_FILTER_HAS_ATTRIBUTE 0x08
+
+/* One row of sEffectFilters (generated). Index 0 always matches any non-empty card. */
+struct EffectFilter {
+  u8 cardKind;   /* EFFECT_FILTER_KIND_* */
+  u8 flags;      /* EFFECT_FILTER_* */
+  u8 type;       /* TYPE_* when HAS_TYPE */
+  u8 attribute;  /* ATTRIBUTE_* when HAS_ATTRIBUTE */
+  u8 levelMin;   /* 0 = no min */
+  u8 levelMax;   /* 0xFF = no max */
+  u16 atkMin;    /* base ATK from card data; 0 = no min */
+  u16 atkMax;    /* 0xFFFF = no max */
+  u16 defMin;    /* base DEF; 0 = no min */
+  u16 defMax;    /* 0xFFFF = no max */
+  u16 cardId;    /* CARD_NONE = any */
+  const char *nameContains; /* NULL = any; matched with Duel_CardNameContains */
+};
+
+/* Run context for one script execution (stack only — no RAM globals). */
+struct EffectRunCtx {
+  u8 controller;            /* turn-relative duelist: ACTIVE_DUELIST / INACTIVE_DUELIST */
+  u16 cardId;               /* card that owns the effect */
+  struct DuelCard *source;  /* zone of the owning card, may be NULL */
+};
+
+struct EffectScriptStep;
+
+/* Const row of sEffectFilters, or NULL when out of range (effect_scripts.c). */
+const struct EffectFilter *EffectFilter_Get(u8 index);
+
+/* TRUE when cardId (in zone, may be NULL for deck/graveyard entries) matches filter index. */
+u8 EffectFilter_MatchCard(u8 filterIndex, u16 cardId, const struct DuelCard *zone,
+                          const struct EffectRunCtx *run);
+
+enum DuelActionResult EffectSkeleton_RunStep(const struct EffectScriptStep *step,
+                                             const struct EffectRunCtx *run);
+u8 EffectSkeleton_IsSkeletonOp(u8 op);
+
+/* Delayed destroy (SK_DESTROY_AT_END_PHASE), effect_skeleton_delayed.c. Index 0 = PLAYER_MONSTER_ROW,
+ * 1 = OPPONENT_MONSTER_ROW, column = fixed column; CARD_NONE = empty slot. Allocated in
+ * asm/ram_map_ewram.s. */
+extern u16 gEffectDelayedDestroyIds[2][MAX_ZONES_IN_ROW];
+/* Records the zones of one fixed duelist (DUEL_PLAYER / DUEL_OPPONENT) that match filter. Returns
+ * DUEL_ACTION_OK if any zone was recorded, else DUEL_ACTION_NO_TARGET. Never blocks. */
+enum DuelActionResult EffectSkeleton_RecordDelayedDestroy(u8 fixedDuelist, u8 filter,
+                                                          const struct EffectRunCtx *run);
+/* Destroys each recorded zone that still holds the recorded card, then clears every slot. Called at
+ * the end phase (turn_effect_hooks.c and code_803F02C_hooks.c, the end-phase destroy call sites). */
+void EffectSkeleton_RunDelayedDestroys(void);
+/* Clears every slot (duel start). */
+void EffectSkeleton_ResetDelayedDestroys(void);
+
+/* Target-bound rules (SK_BIND, src_custom/effect_system/effect_bind.c). A binding is made by a continuous
+ * spell (the binder) on a face-up backrow zone, to one monster of either side (any face). Its rule bits are
+ * read by Effect_ZoneHasRule for the target's zone. A binding is active while the binder zone still holds the
+ * binder's card id face-up, the target zone still holds the target's card id, and the binder is not negated
+ * by Imperial Order. Storage: gEffectBindings in EWRAM, one slot per backrow column (asm/ram_map_ewram.s). */
+#define EFFECT_BIND_DESTROY_SELF 0x01 /* SK_BIND a2: destroy the binder when the target leaves the field */
+
+/* Records a binding from binder (a backrow zone) to target (a fixed monster zone). FALSE if either zone is not
+ * a fixed zone of the right kind, or binder is not in a backrow. Does not flip the binder. */
+u8 EffectBind_Record(struct DuelCard *binder, struct DuelCard *target, u16 rules, u8 flags);
+/* TRUE if an active binding gives zone the EFFECT_RULE_* bit. Face-down zones count (a bound target). */
+u8 EffectBind_ZoneHasRule(const struct DuelCard *zone, u16 rule);
+/* Clears every binding (duel start). */
+void EffectBind_ResetAll(void);
+
+/* Face-up for effects (effect_zone_state.c): TRUE for a face-up card, and for a card in a fixed monster
+ * zone in attack position. An attack-position summon keeps isFaceUp 0 until the End Phase flip, so
+ * isFaceUp alone is wrong for it. A Set (isDefending) and an empty or NULL zone are FALSE. */
+u8 EffectZone_IsFaceUpForEffects(const struct DuelCard *zone);
+
+/* Spell Counters (SK_ADD_COUNTER / SK_REMOVE_COUNTER), effect_counters.c. Monster zones only: index 0 =
+ * PLAYER_MONSTER_ROW, 1 = OPPONENT_MONSTER_ROW, column = fixed column. Allocated in asm/ram_map_ewram.s.
+ * A zone that is not a fixed monster zone (or is empty) has 0 counters. */
+extern u8 gEffectZoneCounters[2][MAX_ZONES_IN_ROW];
+u8 EffectCounters_Get(const struct DuelCard *zone);
+/* Adds n counters, capped at max (0 = no cap, otherwise the cap is 1..127). Does nothing on a zone
+ * that is not a fixed monster zone. The op counts the difference with EffectCounters_Get to size the stages. */
+void EffectCounters_Add(struct DuelCard *zone, u8 n, u8 max);
+/* Removes n counters. FALSE, and nothing removed, if the zone holds fewer than n. */
+u8 EffectCounters_Remove(struct DuelCard *zone, u8 n);
+/* Clears one zone's counters. Called wherever a monster is placed on a zone (summons, hand placement). */
+void EffectCounters_ResetZone(const struct DuelCard *zone);
+/* Clears every zone's counters (duel start). */
+void EffectCounters_ResetAll(void);
+
+/* TRUE if the step can run with at least one target (non-targeting ops always TRUE). Counts only;
+ * never picks a zone or opens a cursor. Used by EffectCond_SkeletonGate before a targeting effect. */
+u8 EffectSkeleton_StepHasTarget(const struct EffectScriptStep *step,
+                                const struct EffectRunCtx *run);
+
+/* Trigger guards (effect_skeleton_triggers.c): EffectCheckFn for the registry rows generated from
+ * "trigger" entries in tools/effect_scripts_manifest.json. */
+struct EffectCtx;
+u8 EffectCond_SkeletonGate(struct EffectCtx *ctx);
+u8 EffectCond_SkelSelfEvent(struct EffectCtx *ctx);
+u8 EffectCond_SkelSelfSummoned(struct EffectCtx *ctx);
+u8 EffectCond_SkelStandby(struct EffectCtx *ctx);
+u8 EffectCond_SkelEndPhase(struct EffectCtx *ctx);
+u8 EffectCond_SkelOppActivate(struct EffectCtx *ctx);
+u8 EffectCond_SkelPermanent(struct EffectCtx *ctx);
+
+/* effect_skeleton_pick.c: human picks one zone from candidates (count >= 1, <= EFFECT_SKEL_PICK_MAX)
+ * with the duel cursor. origin (may be NULL) sets the scroll start and the cursor's return spot
+ * (the first candidate's fixed cell when origin is off-board). Returns the chosen zone, or NULL
+ * when the player cancels. Blocks until the pick is finished. */
+struct DuelCard *EffectSkeleton_PlayerPickZone(struct DuelCard **candidates, u8 count,
+                                               struct DuelCard *origin);
+
+#endif /* GUARD_EFFECT_SKELETON_H */

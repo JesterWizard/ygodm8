@@ -25,7 +25,8 @@
 #include "vengeful_bog_spirit.h"
 #include "kaiser_colosseum.h"
 #include "wall_of_revealing_light.h"
-#include "nightmare_wheel.h"
+#include "effect.h"
+#include "effect_skeleton.h"
 #include "burning_land.h"
 #include "future_fusion.h"
 #include "divine_sanctuary.h"
@@ -87,7 +88,8 @@ u8 Duel_ZoneIsNonSelectableActivatedBackrow(const struct DuelCard *zone)
     return TRUE;
   if (IsActivatedWallOfRevealingLightZone(zone))
     return TRUE;
-  if (IsActivatedNightmareWheelZone(zone))
+  /* Continuous skeleton spells (stays_on_field): face-up means activated, so it cannot be picked again. */
+  if (Effect_CardStaysOnField(zone->id) && EffectZone_IsFaceUpForEffects(zone))
     return TRUE;
   if (IsActivatedKishidoSpiritZone(zone))
     return TRUE;

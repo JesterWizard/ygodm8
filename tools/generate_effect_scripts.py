@@ -1,24 +1,45 @@
 #!/usr/bin/env python3
-"""Phase 4b: JSON effect-script manifest → C table include.
+"""Phase 4b: JSON effect-script manifest → C tables + build-time Effect registry.
 
 Source: tools/effect_scripts_manifest.json
-Output: src_custom/generated/effect_scripts_table.inc
+Output: src_custom/generated/effect_scripts_table.inc   (EffectScript rows + step arrays)
+        src_custom/generated/effect_registry.inc        (struct Effect rows, sorted by cardId,
+                                                         event index, kind mask)
 
-Hand-authored canActivate / afterSteps symbols stay in C; the generator only
-emits step arrays + the EffectScript table rows.
+Hand-authored canActivate / afterSteps / condition / operation symbols stay in C; the
+generator only emits step arrays, EffectScript rows and Effect rows (plus prototypes).
+
+A script entry with "trigger" is a skeleton entry: the generator adds SHOW_TEXT / SK_DESTROY_SELF /
+END and emits the registry row(s) for that trigger (TRIGGER_SPECS). Entries without "trigger" are
+plain ACTIVATE script rows, as before.
+
+A "RULE" entry gives a monster passive EFFECT_RULE_* flags. It has no steps and no script or registry
+row. It fills sEffectRuleRows in effect_registry.inc, and it counts as one of the card's entries.
+
+The registry index is computed here, at build time, so the runtime keeps no index
+state in RAM or in the ROM-resident .append_data section.
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
+from typing import NamedTuple, Optional
 
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / "tools" / "effect_scripts_manifest.json"
 OUT = ROOT / "src_custom" / "generated" / "effect_scripts_table.inc"
 OUT_REGISTRY = ROOT / "src_custom" / "generated" / "effect_registry.inc"
+
+CARD_IDS_H = ROOT / "include" / "constants" / "card_ids.h"
+CARD_STUBS_H = ROOT / "include" / "constants" / "custom_card_removed_stubs.h"
+EFFECT_EVENTS_H = ROOT / "include" / "effect_events.h"
+EFFECT_SYSTEM_H = ROOT / "include" / "effect_system.h"
+EFFECT_H = ROOT / "include" / "effect.h"
+CARD_DATA_MANIFEST = ROOT / "tools" / "card_data_manifest.json"
 
 OP_ENUM = {
     "END": "EFFECT_SCRIPT_END",
@@ -52,7 +73,29 @@ OP_ENUM = {
     "ACTIVATE_CONTINUOUS_ZONE": "EFFECT_SCRIPT_ACTIVATE_CONTINUOUS_ZONE",
     "MILL_DECK_DIFFERENCE_TO_OPP": "EFFECT_SCRIPT_MILL_DECK_DIFFERENCE_TO_OPP",
     "DESTROY_ACTIVE_MONSTERS_BURN_PER_THROUGH_TRAPS": "EFFECT_SCRIPT_DESTROY_ACTIVE_MONSTERS_BURN_PER_THROUGH_TRAPS",
+    # Skeleton ops (include/effect_skeleton.h): controller-relative, optional filter.
+    "SK_DRAW": "EFFECT_SCRIPT_SK_DRAW",
+    "SK_CHANGE_LP": "EFFECT_SCRIPT_SK_CHANGE_LP",
+    "SK_MILL": "EFFECT_SCRIPT_SK_MILL",
+    "SK_DISCARD": "EFFECT_SCRIPT_SK_DISCARD",
+    "SK_DESTROY": "EFFECT_SCRIPT_SK_DESTROY",
+    "SK_RETURN_TO_HAND": "EFFECT_SCRIPT_SK_RETURN_TO_HAND",
+    "SK_BANISH": "EFFECT_SCRIPT_SK_BANISH",
+    "SK_SEARCH": "EFFECT_SCRIPT_SK_SEARCH",
+    "SK_ADD_FROM_GY": "EFFECT_SCRIPT_SK_ADD_FROM_GY",
+    "SK_SPECIAL_SUMMON": "EFFECT_SCRIPT_SK_SPECIAL_SUMMON",
+    "SK_STAGE": "EFFECT_SCRIPT_SK_STAGE",
+    "SK_STAGE_PER_COUNT": "EFFECT_SCRIPT_SK_STAGE_PER_COUNT",
+    "SK_DESTROY_AT_END_PHASE": "EFFECT_SCRIPT_SK_DESTROY_AT_END_PHASE",
+    "SK_ADD_COUNTER": "EFFECT_SCRIPT_SK_ADD_COUNTER",
+    "SK_REMOVE_COUNTER": "EFFECT_SCRIPT_SK_REMOVE_COUNTER",
+    "SK_BIND": "EFFECT_SCRIPT_SK_BIND",
+    "SK_DESTROY_SELF": "EFFECT_SCRIPT_SK_DESTROY_SELF",
+    "SK_NEGATE": "EFFECT_SCRIPT_SK_NEGATE",
 }
+
+# Legacy ops take only these step keys; skeleton ops take the keys in SKELETON_SPECS.
+LEGACY_STEP_KEYS = frozenset({"op", "a0", "a1", "a2", "s0"})
 
 KIND_ENUM = {
     "SPELL": "EFFECT_KIND_SPELL",
@@ -71,6 +114,34 @@ META_ENUM = {
     "HEAL": "EFFECT_META_HEAL",
 }
 
+# Effect rows: "type" key → C enum name (EFFECT_TYPE_* in include/effect.h).
+TYPE_ENUM = {
+    "ACTIVATE": "EFFECT_TYPE_ACTIVATE",
+    "TRIGGER": "EFFECT_TYPE_TRIGGER",
+    "CONTINUOUS": "EFFECT_TYPE_CONTINUOUS",
+}
+
+# Effect rows: "flags" entries → C enum name (EFFECT_FLAG_* in include/effect.h).
+FLAG_ENUM = {
+    "OPT": "EFFECT_FLAG_OPT",
+}
+
+# Activate code: "ACTIVATE" in the manifest → EFFECT_CODE_ACTIVATE (include/effect.h).
+ACTIVATE_CODE_KEY = "ACTIVATE"
+ACTIVATE_CODE_C = "EFFECT_CODE_ACTIVATE"
+
+# Shared helpers declared in include/effect.h; never re-prototyped in the registry.
+SHARED_REGISTRY_SYMBOLS = frozenset({"EffectCond_ScriptGate", "EffectOp_RunScript"})
+
+_C_COMMENT_RE = re.compile(r"/\*.*?\*/|//[^\n]*", re.S)
+_IDENT_RE = re.compile(r"[A-Za-z_][A-Za-z0-9_]*\Z")
+_HEX_DEFINE_RE = re.compile(
+    r"^\s*#define\s+([A-Za-z_]\w*)\s+0x([0-9A-Fa-f]+)\s*(?:/[*/].*)?$"
+)
+_STUB_DEFINE_RE = re.compile(
+    r"^\s*#define\s+([A-Za-z_]\w*)\s+\(\s*0xE000\s*\+\s*(\d+)\s*\)\s*(?:/[*/].*)?$"
+)
+
 
 def bool_c(v: bool | int | None) -> str:
     if v is True or v == 1:
@@ -78,7 +149,295 @@ def bool_c(v: bool | int | None) -> str:
     return "FALSE"
 
 
-def step_args(step: dict) -> tuple[str, str, str, str]:
+WHO_ENUM = {"SELF": "EFFECT_WHO_SELF", "OPP": "EFFECT_WHO_OPP", "BOTH": "EFFECT_WHO_BOTH"}
+
+ZONE_ENUM = {
+    "MONSTERS": "EFFECT_ZONE_MONSTERS",
+    "SPELL_TRAP": "EFFECT_ZONE_SPELL_TRAP",
+    "FIELD": "EFFECT_ZONE_FIELD",
+    "HAND": "EFFECT_ZONE_HAND",
+    "DECK": "EFFECT_ZONE_DECK",
+    "GRAVEYARD": "EFFECT_ZONE_GRAVEYARD",
+}
+
+STAGE_MODE = {"PERM": 0, "TEMP": 1, "SELF_PERM": 2, "SELF_TEMP": 3}
+
+# SK_BIND rules: the zone-checked flags a binding reaches (Effect_ZoneHasRule). Card-wide flags (PIERCING,
+# CANNOT_BE_DESTROYED_BY_BATTLE) and the rest are refused here, so a bind cannot silently do nothing.
+BIND_RULE_NAMES = ("CANNOT_ATTACK", "CANNOT_CHANGE_POSITION")
+
+# Spell Counter ops: act on the owning card only (no who, no filter).
+COUNTER_OPS = frozenset({"SK_ADD_COUNTER", "SK_REMOVE_COUNTER"})
+
+# "pick": true ops. a1 gets EFFECT_STEP_PICK (0x80) OR-ed in; the runtime masks it off.
+PICK_OPS = frozenset({"SK_DESTROY", "SK_RETURN_TO_HAND", "SK_BANISH", "SK_STAGE"})
+
+FILTER_KIND_ENUM = {
+    "ANY": "EFFECT_FILTER_KIND_ANY",
+    "MONSTER": "EFFECT_FILTER_KIND_MONSTER",
+    "SPELL": "EFFECT_FILTER_KIND_SPELL",
+    "TRAP": "EFFECT_FILTER_KIND_TRAP",
+    "SPELL_OR_TRAP": "EFFECT_FILTER_KIND_SPELL_OR_TRAP",
+}
+
+COUNT_ALL = "EFFECT_COUNT_ALL"
+FILTER_KEYS = frozenset({
+    "card_kind", "type", "attribute", "level_min", "level_max", "atk_min", "atk_max",
+    "def_min", "def_max", "card_id", "name_contains", "face_up_only", "exclude_self",
+})
+FILTER_EMPTY_KEY = ("EFFECT_FILTER_KIND_ANY", "0", "0", "0", "0", "0xFF", "0", "0xFFFF",
+                    "0", "0xFFFF", "CARD_NONE", "NULL")
+
+# Per skeleton op: allowed step keys (beyond op), required keys, whether a filter is allowed.
+SKELETON_SPECS = {
+    "SK_DRAW": {"keys": {"who", "count"}, "required": {"who", "count"}, "filter": False},
+    "SK_CHANGE_LP": {"keys": {"who", "amount"}, "required": {"who", "amount"}, "filter": False},
+    "SK_MILL": {"keys": {"who", "count"}, "required": {"who", "count"}, "filter": False},
+    "SK_DISCARD": {"keys": {"who", "count"}, "required": {"who", "count"}, "filter": False},
+    "SK_DESTROY": {"keys": {"who", "zone", "count", "filter", "pick"},
+                   "required": {"who", "zone", "count"},
+                   "zones": {"MONSTERS", "SPELL_TRAP", "FIELD"}, "filter": True},
+    "SK_RETURN_TO_HAND": {"keys": {"who", "count", "filter", "pick"}, "required": {"who", "count"},
+                          "filter": True},
+    "SK_BANISH": {"keys": {"who", "zone", "count", "filter", "pick"},
+                  "required": {"who", "zone", "count"},
+                  "zones": {"MONSTERS", "SPELL_TRAP", "FIELD", "GRAVEYARD"}, "filter": True},
+    "SK_SEARCH": {"keys": {"count", "filter"}, "required": {"count"}, "filter": True},
+    "SK_ADD_FROM_GY": {"keys": {"count", "filter"}, "required": {"count"}, "filter": True},
+    "SK_SPECIAL_SUMMON": {"keys": {"from", "count", "filter"}, "required": {"from", "count"},
+                          "from": {"HAND", "DECK", "GRAVEYARD"}, "filter": True},
+    # Self modes (2, 3) target the owning card only: who/count are not allowed there.
+    "SK_STAGE": {"keys": {"who", "mode", "count", "amount", "filter", "pick", "include_face_down"},
+                 "required": {"mode", "amount"}, "filter": True},
+    "SK_STAGE_PER_COUNT": {"keys": {"who", "zone", "amount", "filter"},
+                           "required": {"who", "zone", "amount"},
+                           "zones": {"MONSTERS", "SPELL_TRAP", "FIELD", "HAND", "GRAVEYARD"},
+                           "filter": True},
+    # Monster zones only (no zone key), no count, no pick: records matching zones of who for the end
+    # phase (EffectSkeleton_RunDelayedDestroys). Never blocks an activation.
+    "SK_DESTROY_AT_END_PHASE": {"keys": {"who", "filter"}, "required": {"who"}, "filter": True},
+    # Spell Counters on the owning card (monster zones only). count 1..254 (ALL is refused), max 0..127
+    # (0 = no max), stages 0..127 (perm stages per counter). See effect_counters.c.
+    "SK_ADD_COUNTER": {"keys": {"count", "max", "stages"}, "required": {"count"}, "filter": False},
+    "SK_REMOVE_COUNTER": {"keys": {"count", "stages"}, "required": {"count"}, "filter": False},
+    # Target-bound rules (see _bind_args): the keys are checked there, not by the generic key table.
+    "SK_BIND": {"keys": {"who", "filter", "pick", "rules", "destroy_self_when_target_leaves"},
+                "required": {"who", "rules"}, "filter": True},
+    # No arguments. SK_NEGATE is only legal in an ON_OPP_ACTIVATE trigger entry (see emit_steps).
+    "SK_DESTROY_SELF": {"keys": set(), "required": set(), "filter": False},
+    "SK_NEGATE": {"keys": set(), "required": set(), "filter": False},
+}
+
+
+# ---------------------------------------------------------------------------
+# Trigger entries ("trigger" on a script entry). Without "trigger" an entry is a plain
+# ACTIVATE script row (EffectCond_ScriptGate), exactly as before.
+# ---------------------------------------------------------------------------
+
+class TriggerSpec(NamedTuple):
+    kind_rule: str  # "CARD": manifest kind must be SPELL / TRAP; "FORCED": forced_kind;
+    #                 "MANIFEST": manifest kind, default PERMANENT
+    forced_kind: Optional[str]  # KIND_ENUM key when kind_rule == "FORCED"
+    rows: tuple[tuple[str, str], ...]  # (type key, code key) per registry row
+    condition: str  # EffectCond_* guard (effect_skeleton.h)
+    opt: bool  # EFFECT_FLAG_OPT is always set on this trigger's rows
+
+
+TRIGGER_SPECS = {
+    "ACTIVATE": TriggerSpec("CARD", None, (("ACTIVATE", "ACTIVATE"),),
+                            "EffectCond_SkeletonGate", False),
+    "IGNITION": TriggerSpec("FORCED", "ACTIVATED", (("ACTIVATE", "ACTIVATE"),),
+                            "EffectCond_SkeletonGate", True),
+    "PERMANENT": TriggerSpec("FORCED", "PERMANENT", (("ACTIVATE", "ACTIVATE"),),
+                             "EffectCond_SkelPermanent", False),
+    "ON_SUMMON": TriggerSpec("MANIFEST", None, (("TRIGGER", "ON_SUMMON"),),
+                             "EffectCond_SkelSelfSummoned", False),
+    "ON_DESTROYED": TriggerSpec("MANIFEST", None,
+                                (("TRIGGER", "ON_DESTROY"), ("TRIGGER", "ON_BATTLE_DESTROY")),
+                                "EffectCond_SkelSelfEvent", False),
+    "ON_BATTLE_DESTROYED": TriggerSpec("MANIFEST", None, (("TRIGGER", "ON_BATTLE_DESTROY"),),
+                                       "EffectCond_SkelSelfEvent", False),
+    "ON_STANDBY": TriggerSpec("MANIFEST", None, (("TRIGGER", "ON_TURN_STANDBY"),),
+                              "EffectCond_SkelStandby", False),
+    "ON_END_PHASE": TriggerSpec("MANIFEST", None, (("TRIGGER", "ON_TURN_STANDBY"),),
+                                "EffectCond_SkelEndPhase", False),
+    "ON_OPP_ACTIVATE": TriggerSpec("MANIFEST", None, (("TRIGGER", "ON_CARD_ACTIVATE"),),
+                                   "EffectCond_SkelOppActivate", True),
+}
+
+# Turn triggers that run once per face-up copy on a side (the Nightmare Wheel loop). The rows get
+# EFFECT_FLAG_PER_COPY; the engine's per-copy loop (effect.c RunPerCopyRow) reads it.
+PER_COPY_TRIGGERS = frozenset({"ON_STANDBY", "ON_END_PHASE"})
+
+# Triggers whose "opt" key may be false. IGNITION is once per turn by default; a card whose own cost
+# limits it (Breaker: one counter) sets "opt": false and the row has no EFFECT_FLAG_OPT. Other triggers
+# keep their forced OPT.
+OPT_OVERRIDABLE_TRIGGERS = frozenset({"IGNITION"})
+
+# Keys only a trigger entry may use.
+TRIGGER_ONLY_KEYS = frozenset({"trigger", "opt", "show_text", "stays_on_field"})
+TRIGGER_ENTRY_KEYS = TRIGGER_ONLY_KEYS | frozenset({"cardId", "kind", "meta", "steps",
+                                                    "canActivate", "afterSteps", "comment"})
+# Monster / continuous trigger kinds allowed from the manifest (ACTIVATED is IGNITION only).
+MANIFEST_TRIGGER_KINDS = frozenset({"SPELL", "TRAP", "PERMANENT", "TURN"})
+
+# RULE entries: passive restriction / permission flags of a monster. No steps, no script, no registry
+# row. The names are EFFECT_RULE_<name> in include/effect.h (check_rule_enum). One RULE entry per card.
+RULE_TRIGGER = "RULE"
+RULE_FLAG_NAMES = ("PIERCING", "CANNOT_ATTACK", "EXTRA_ATTACK", "DIRECT_ATTACK",
+                   "CANNOT_BE_DESTROYED_BY_BATTLE", "CANNOT_CHANGE_POSITION",
+                   "UNTARGETABLE_BY_SPELLS", "NO_TRAPS_ON_YOUR_TURN")
+RULE_ENUM = {name: f"EFFECT_RULE_{name}" for name in RULE_FLAG_NAMES}
+RULE_ENTRY_KEYS = frozenset({"cardId", "trigger", "rules", "comment"})
+# Keys a RULE entry may not carry: it is not a script, so these have no meaning on it.
+RULE_FORBIDDEN_KEYS = ("steps", "opt", "show_text", "stays_on_field", "kind", "meta",
+                       "canActivate", "afterSteps")
+RULE_ONLY_KEYS = frozenset({"rules"})
+# Card colors in tools/card_data_manifest.json that cannot take RULE flags.
+NON_MONSTER_COLORS = frozenset({"SPELL_CARD", "TRAP_CARD"})
+
+
+def _load_name_set(path: Path, enum_name: str) -> frozenset[str]:
+    return frozenset(name for name, _ in _enum_items(path, enum_name))
+
+
+TYPE_NAMES = None  # filled lazily from include/card.h (enum CardType)
+ATTRIBUTE_NAMES = None  # filled lazily from include/card.h (enum CardAttribute)
+CARD_H = ROOT / "include" / "card.h"
+
+
+def _type_name(value: str, where: str) -> str:
+    global TYPE_NAMES
+    if TYPE_NAMES is None:
+        TYPE_NAMES = _load_name_set(CARD_H, "CardType")
+    if not value.isupper() or f"TYPE_{value}" not in TYPE_NAMES:
+        raise SystemExit(f"{where}: unknown card type {value!r}")
+    return f"TYPE_{value}"
+
+
+def _attribute_name(value: str, where: str) -> str:
+    global ATTRIBUTE_NAMES
+    if ATTRIBUTE_NAMES is None:
+        ATTRIBUTE_NAMES = _load_name_set(CARD_H, "CardAttribute")
+    if not value.isupper() or f"ATTRIBUTE_{value}" not in ATTRIBUTE_NAMES:
+        raise SystemExit(f"{where}: unknown attribute {value!r}")
+    return f"ATTRIBUTE_{value}"
+
+
+def _enum_value(table: dict, value, field: str, where: str) -> str:
+    if not isinstance(value, str) or value not in table:
+        raise SystemExit(f"{where}: {field} {value!r} is not one of {sorted(table)}")
+    return table[value]
+
+
+def _int_in(value, lo: int, hi: int, field: str, where: str) -> int:
+    if isinstance(value, bool) or not isinstance(value, int) or not lo <= value <= hi:
+        raise SystemExit(f"{where}: {field} must be an integer in {lo}..{hi}, got {value!r}")
+    return value
+
+
+def _count_value(value, where: str) -> str:
+    if value == "ALL":
+        return COUNT_ALL
+    return str(_int_in(value, 1, 254, "count", where))
+
+
+def _max_c(value: int, unbounded: int, sentinel: str) -> str:
+    return sentinel if value == unbounded else str(value)
+
+
+def _c_string(value: str, where: str) -> str:
+    if not all(32 <= ord(ch) < 127 for ch in value):
+        raise SystemExit(f"{where}: name_contains must be printable ASCII, got {value!r}")
+    escaped = value.replace("\\", "\\\\").replace('"', '\\"')
+    return f'"{escaped}"'
+
+
+class FilterTable:
+    """Deduplicated sEffectFilters rows; index 0 is the empty (match anything) filter."""
+
+    def __init__(self, card_ids: dict[str, int]):
+        self.card_ids = card_ids
+        self.keys: list[tuple[str, ...]] = [FILTER_EMPTY_KEY]
+        self.names: dict[int, str] = {}  # index -> C string literal
+
+    def index_for(self, spec: dict, card_id: str) -> int:
+        where = f"scripts ({card_id}) filter"
+        if not isinstance(spec, dict):
+            raise SystemExit(f"{where}: must be an object")
+        unknown = set(spec) - FILTER_KEYS
+        if unknown:
+            raise SystemExit(f"{where}: unknown keys {sorted(unknown)}")
+
+        kind = _enum_value(FILTER_KIND_ENUM, spec.get("card_kind", "ANY"), "card_kind", where)
+        flags: list[str] = []
+        type_c = "0"
+        if "type" in spec:
+            type_c = _type_name(spec["type"], where)
+            flags.append("EFFECT_FILTER_HAS_TYPE")
+        attr_c = "0"
+        if "attribute" in spec:
+            attr_c = _attribute_name(spec["attribute"], where)
+            flags.append("EFFECT_FILTER_HAS_ATTRIBUTE")
+        if spec.get("face_up_only", False) is True:
+            flags.insert(0, "EFFECT_FILTER_FACE_UP_ONLY")
+        if spec.get("exclude_self", False) is True:
+            flags.insert(0, "EFFECT_FILTER_EXCLUDE_SELF")
+        flag_c = " | ".join(flags) if flags else "0"
+
+        # Max fields print as the sentinel spelling (0xFF / 0xFFFF) when unbounded, so that
+        # an explicit "no bound" dedups to the empty filter at index 0.
+        lmin = str(_int_in(spec.get("level_min", 0), 0, 255, "level_min", where))
+        lmax = _max_c(_int_in(spec.get("level_max", 255), 0, 255, "level_max", where), 255, "0xFF")
+        amin = str(_int_in(spec.get("atk_min", 0), 0, 65535, "atk_min", where))
+        amax = _max_c(_int_in(spec.get("atk_max", 65535), 0, 65535, "atk_max", where), 65535, "0xFFFF")
+        dmin = str(_int_in(spec.get("def_min", 0), 0, 65535, "def_min", where))
+        dmax = _max_c(_int_in(spec.get("def_max", 65535), 0, 65535, "def_max", where), 65535, "0xFFFF")
+
+        cid_c = "CARD_NONE"
+        if "card_id" in spec:
+            name = spec["card_id"]
+            if name not in self.card_ids:
+                raise SystemExit(f"{where}: unknown card_id {name!r}")
+            cid_c = name
+
+        name_c = "NULL"
+        if "name_contains" in spec:
+            name_c = _c_string(spec["name_contains"], where)
+
+        key = (kind, flag_c, type_c, attr_c, lmin, lmax, amin, amax, dmin, dmax, cid_c, name_c)
+        if key in self.keys:
+            return self.keys.index(key)
+        self.keys.append(key)
+        index = len(self.keys) - 1
+        if name_c != "NULL":
+            self.names[index] = name_c
+        return index
+
+    def render(self) -> list[str]:
+        lines: list[str] = []
+        for index in sorted(self.names):
+            # .text like every other table: ldscript.ld discards .rodata, so a name in .rodata
+            # leaves sEffectFilters pointing at a discarded section (link error).
+            lines.append(f"static const char sEffectFilterName{index}[] "
+                         f"__attribute__((section(\".text\"))) = {self.names[index]};")
+        if self.names:
+            lines.append("")
+        lines.append(
+            f"static const struct EffectFilter sEffectFilters[{len(self.keys)}] "
+            "__attribute__((section(\".text\"))) = {"
+        )
+        for index, key in enumerate(self.keys):
+            fields = list(key)
+            if fields[-1] != "NULL":
+                fields[-1] = f"sEffectFilterName{index}"
+            lines.append("  { " + ", ".join(fields) + f" }}, /* {index} */")
+        lines.append("};")
+        lines.append("")
+        return lines
+
+
+def _legacy_step_args(step: dict) -> tuple[str, str, str, str]:
     a0 = step.get("a0", 0)
     a1 = step.get("a1", 0)
     a2 = step.get("a2", 0)
@@ -89,28 +448,848 @@ def step_args(step: dict) -> tuple[str, str, str, str]:
     return a0_s, a1_s, a2_s, str(s0)
 
 
-def emit_steps(card_id: str, steps: list[dict]) -> str:
+def _pick_a1(op: str, step: dict, a1: str, where: str) -> str:
+    """a1 for a "pick": true step: the zone / mode with EFFECT_STEP_PICK OR-ed in.
+
+    Picks take exactly one target, so count must be 1; the zone must be a field zone (no
+    GRAVEYARD); SK_STAGE takes perm / temp only (self modes target the owning card).
+    """
+    count = step.get("count")
+    if type(count) is not int or count != 1:
+        raise SystemExit(f"{where}: pick needs count 1")
+    if op == "SK_BANISH" and step["zone"] == "GRAVEYARD":
+        raise SystemExit(f"{where}: pick is not allowed for zone GRAVEYARD")
+    if op == "SK_STAGE" and STAGE_MODE[step["mode"]] >= 2:
+        raise SystemExit(f"{where}: pick is not allowed for mode {step['mode']}")
+    if op == "SK_RETURN_TO_HAND":
+        a1 = ZONE_ENUM["MONSTERS"]
+    return f"({a1} | EFFECT_STEP_PICK)"
+
+
+def _bind_args(step: dict, card_id: str, filters: FilterTable) -> tuple[str, str, str, str, str]:
+    """SK_BIND: a0 = who, a1 = EFFECT_STEP_PICK or 0, a2 = EFFECT_BIND_DESTROY_SELF or 0, s0 = rule mask."""
+    where = f"scripts ({card_id}) SK_BIND"
+    unknown = set(step) - {"op"} - SKELETON_SPECS["SK_BIND"]["keys"]
+    if unknown:
+        raise SystemExit(f"{where}: unknown keys {sorted(unknown)}")
+    missing = SKELETON_SPECS["SK_BIND"]["required"] - set(step)
+    if missing:
+        raise SystemExit(f"{where}: missing keys {sorted(missing)}")
+    a0 = _enum_value(WHO_ENUM, step["who"], "who", where)
+
+    pick = step.get("pick", False)
+    if not isinstance(pick, bool):
+        raise SystemExit(f"{where}: pick must be true or false")
+    a1 = "EFFECT_STEP_PICK" if pick else "0"
+
+    destroy = step.get("destroy_self_when_target_leaves", False)
+    if not isinstance(destroy, bool):
+        raise SystemExit(f"{where}: destroy_self_when_target_leaves must be true or false")
+    a2 = "EFFECT_BIND_DESTROY_SELF" if destroy else "0"
+
+    rules = step["rules"]
+    if not isinstance(rules, list) or not rules:
+        raise SystemExit(f"{where}: rules must be a non-empty list of {list(BIND_RULE_NAMES)}")
+    for name in rules:
+        if name not in BIND_RULE_NAMES:
+            raise SystemExit(f"{where}: bind rule {name!r} is not wired to bindings; "
+                             f"use one of {list(BIND_RULE_NAMES)}")
+    if len(set(rules)) != len(rules):
+        raise SystemExit(f"{where}: rules has a repeat")
+    s0 = "(" + " | ".join(RULE_ENUM[n] for n in BIND_RULE_NAMES if n in rules) + ")"
+
+    filter_index = "0"
+    if "filter" in step:
+        filter_index = str(filters.index_for(step["filter"], card_id))
+    return a0, a1, a2, s0, filter_index
+
+
+def _skeleton_args(step: dict, card_id: str, filters: FilterTable) -> tuple[str, str, str, str, str]:
+    """(a0, a1, a2, s0, filter index) for an SK_ step; enforces the per-op key table."""
+    op = step["op"]
+    if op == "SK_BIND":
+        return _bind_args(step, card_id, filters)
+    where = f"scripts ({card_id}) {op}"
+    spec = SKELETON_SPECS[op]
+    if "pick" in step and op not in PICK_OPS:
+        raise SystemExit(f"{where}: pick is not used by this op")
+    unknown = set(step) - {"op"} - spec["keys"]
+    if unknown:
+        raise SystemExit(f"{where}: unknown keys {sorted(unknown)}")
+    missing = spec["required"] - set(step)
+    if missing:
+        raise SystemExit(f"{where}: missing keys {sorted(missing)}")
+
+    a0 = a1 = a2 = s0 = "0"
+    if "who" in step:
+        a0 = _enum_value(WHO_ENUM, step["who"], "who", where)
+    if "zone" in step:
+        zone = step["zone"]
+        if zone not in spec.get("zones", set()):
+            raise SystemExit(f"{where}: zone {zone!r} not allowed (use {sorted(spec.get('zones', []))})")
+        a1 = ZONE_ENUM[zone]
+    if "from" in step:
+        if step["from"] not in spec["from"]:
+            raise SystemExit(f"{where}: from {step['from']!r} not allowed")
+        a1 = ZONE_ENUM[step["from"]]
+    if "count" in step:
+        if op in ("SK_DRAW", "SK_MILL", "SK_DISCARD", "SK_ADD_COUNTER", "SK_REMOVE_COUNTER") and step["count"] == "ALL":
+            raise SystemExit(f"{where}: count ALL is not valid for this op")
+        a2 = _count_value(step["count"], where)
+    if "amount" in step:
+        s0 = str(_int_in(step["amount"], -32768, 32767, "amount", where))
+    if op == "SK_STAGE":
+        mode = step["mode"]
+        if mode not in STAGE_MODE:
+            raise SystemExit(f"{where}: mode {mode!r} is not one of {sorted(STAGE_MODE)}")
+        a1 = str(STAGE_MODE[mode])
+        if STAGE_MODE[mode] >= 2:
+            if "who" in step or "count" in step:
+                raise SystemExit(f"{where}: who/count are not used with mode {mode}")
+        else:
+            if "who" not in step or "count" not in step:
+                raise SystemExit(f"{where}: mode {mode} needs who and count")
+    if op in COUNTER_OPS:
+        if "max" in step:
+            a1 = str(_int_in(step["max"], 0, 127, "max", where))
+        if "stages" in step:
+            s0 = str(_int_in(step["stages"], 0, 127, "stages", where))
+    if op == "SK_CHANGE_LP" and step["amount"] == 0:
+        raise SystemExit(f"{where}: amount must be non-zero")
+    if op == "SK_STAGE" and step["amount"] == 0:
+        raise SystemExit(f"{where}: amount must be non-zero")
+
+    if "include_face_down" in step:
+        flag = step["include_face_down"]
+        if not isinstance(flag, bool):
+            raise SystemExit(f"{where}: include_face_down must be true or false")
+        if flag:
+            if step.get("mode") not in ("PERM", "TEMP"):
+                raise SystemExit(f"{where}: include_face_down is only for mode PERM or TEMP")
+            if step.get("pick") is True:
+                raise SystemExit(f"{where}: include_face_down cannot be used with pick")
+            a0 = f"({a0} | EFFECT_STEP_FACE_DOWN)"
+
+    if "pick" in step:
+        if not isinstance(step["pick"], bool):
+            raise SystemExit(f"{where}: pick must be true or false")
+        if step["pick"]:
+            a1 = _pick_a1(op, step, a1, where)
+
+    filter_index = "0"
+    if "filter" in step:
+        if not spec["filter"]:
+            raise SystemExit(f"{where}: filter is not used by this op")
+        filter_index = str(filters.index_for(step["filter"], card_id))
+    return a0, a1, a2, s0, filter_index
+
+
+def steps_symbol(card_id: str, ordinal: int) -> str:
+    """C name of a step array: a card's first entry is s<CARD>Steps, its second s<CARD>_2Steps, and so on."""
+    return f"s{card_id}Steps" if ordinal == 0 else f"s{card_id}_{ordinal + 1}Steps"
+
+
+def steps_symbols(scripts: list[dict]) -> list[str]:
+    """Step array name for each script entry, numbered per card in manifest order."""
+    seen: dict[str, int] = {}
+    names: list[str] = []
+    owner: dict[str, str] = {}
+    for s in scripts:
+        card = s["cardId"]
+        name = steps_symbol(card, seen.get(card, 0))
+        seen[card] = seen.get(card, 0) + 1
+        if name in owner:
+            raise SystemExit(f"scripts ({card}): step array {name} is also used by card {owner[name]}; "
+                             f"rename one of the card ids")
+        owner[name] = card
+        names.append(name)
+    return names
+
+
+def emit_steps(card_id: str, symbol: str, steps: list[dict], filters: FilterTable,
+               trigger: Optional[str] = None) -> str:
     lines = [
-        f"static const struct EffectScriptStep s{card_id}Steps[] "
+        f"static const struct EffectScriptStep {symbol}[] "
         f"__attribute__((section(\".text\"))) = {{"
     ]
     for step in steps:
-        op = step["op"]
+        if not isinstance(step, dict):
+            raise SystemExit(f"scripts ({card_id}): step must be an object")
+        op = step.get("op")
         if op not in OP_ENUM:
             raise SystemExit(f"unknown op {op!r} for {card_id}")
-        a0, a1, a2, s0 = step_args(step)
-        lines.append(f"  {{ {OP_ENUM[op]}, {a0}, {a1}, {a2}, {s0} }},")
+        if op == "SK_NEGATE" and trigger != "ON_OPP_ACTIVATE":
+            raise SystemExit(f"scripts ({card_id}): SK_NEGATE is only valid in an ON_OPP_ACTIVATE entry")
+        if op in SKELETON_SPECS:
+            a0, a1, a2, s0, filt = _skeleton_args(step, card_id, filters)
+        else:
+            unknown = set(step) - LEGACY_STEP_KEYS
+            if unknown:
+                raise SystemExit(f"scripts ({card_id}) {op}: unknown keys {sorted(unknown)}")
+            a0, a1, a2, s0 = _legacy_step_args(step)
+            filt = "0"
+        lines.append(f"  {{ {OP_ENUM[op]}, {a0}, {a1}, {a2}, {s0}, {filt} }},")
     lines.append("};")
     lines.append("")
     return "\n".join(lines)
 
 
-def generate(manifest_path: Path, out_path: Path, registry_path: Path) -> None:
-    data = json.loads(manifest_path.read_text(encoding="utf-8"))
-    scripts = data.get("scripts", [])
+# ---------------------------------------------------------------------------
+# Build-time parsing of C headers (card ids, event order, dispatch kinds).
+# ---------------------------------------------------------------------------
+
+
+def _strip_c_comments(text: str) -> str:
+    return _C_COMMENT_RE.sub(" ", text)
+
+
+def _enum_items(path: Path, enum_name: str) -> list[tuple[str, Optional[str]]]:
+    """(name, explicit value text or None) for each enumerator, in source order."""
+    text = _strip_c_comments(path.read_text(encoding="utf-8"))
+    m = re.search(r"\benum\s+" + re.escape(enum_name) + r"\s*\{(.*?)\}\s*;", text, re.S)
+    if m is None:
+        raise SystemExit(f"{path.relative_to(ROOT)}: enum {enum_name} not found")
+    items: list[tuple[str, Optional[str]]] = []
+    for raw in m.group(1).split(","):
+        item = raw.strip()
+        if not item:
+            continue
+        name, eq, value = item.partition("=")
+        items.append((name.strip(), value.strip() if eq else None))
+    return items
+
+
+def load_card_ids(
+    card_ids_h: Path = CARD_IDS_H, stubs_h: Path = CARD_STUBS_H
+) -> dict[str, int]:
+    """Map every card id macro name to its numeric value.
+
+    card_ids.h:                  #define NAME 0xHEX
+    custom_card_removed_stubs.h: #define NAME (0xE000 + N)
+    """
+    ids: dict[str, int] = {}
+
+    def add(name: str, value: int, origin: Path) -> None:
+        if name in ids and ids[name] != value:
+            raise SystemExit(
+                f"{origin.relative_to(ROOT)}: card id {name} redefined "
+                f"({ids[name]:#x} vs {value:#x})"
+            )
+        ids[name] = value
+
+    for line in card_ids_h.read_text(encoding="utf-8").splitlines():
+        m = _HEX_DEFINE_RE.match(line)
+        if m:
+            add(m.group(1), int(m.group(2), 16), card_ids_h)
+    for line in stubs_h.read_text(encoding="utf-8").splitlines():
+        m = _STUB_DEFINE_RE.match(line)
+        if m:
+            add(m.group(1), 0xE000 + int(m.group(2)), stubs_h)
+
+    if ids.get("CARD_NONE") != 0:
+        raise SystemExit(f"{card_ids_h.relative_to(ROOT)}: CARD_NONE must be 0")
+    return ids
+
+
+def load_event_order(path: Path = EFFECT_EVENTS_H) -> list[str]:
+    """Event enumerators in enum order, without EFFECT_EVENT_COUNT."""
+    names: list[str] = []
+    for name, value in _enum_items(path, "EffectEventId"):
+        if not re.fullmatch(r"EFFECT_EVENT_[A-Z0-9_]+", name):
+            raise SystemExit(f"{path.relative_to(ROOT)}: unexpected enumerator {name!r}")
+        if name == "EFFECT_EVENT_COUNT":
+            continue
+        if value is not None and int(value, 0) != len(names):
+            raise SystemExit(
+                f"{path.relative_to(ROOT)}: {name} = {value} breaks positional event order"
+            )
+        names.append(name)
+    if not names:
+        raise SystemExit(f"{path.relative_to(ROOT)}: no event enumerators found")
+    return names
+
+
+def load_kind_values(path: Path = EFFECT_SYSTEM_H) -> dict[str, int]:
+    """EFFECT_KIND_* name (without prefix) → value."""
+    kinds: dict[str, int] = {}
+    for pos, (name, value) in enumerate(_enum_items(path, "EffectDispatchKind")):
+        if not name.startswith("EFFECT_KIND_"):
+            raise SystemExit(f"{path.relative_to(ROOT)}: unexpected enumerator {name!r}")
+        kinds[name[len("EFFECT_KIND_"):]] = int(value, 0) if value is not None else pos
+    if not kinds:
+        raise SystemExit(f"{path.relative_to(ROOT)}: no EFFECT_KIND_* enumerators found")
+    return kinds
+
+
+# ---------------------------------------------------------------------------
+# Registry rows.
+# ---------------------------------------------------------------------------
+
+
+class Row(NamedTuple):
+    card: str  # C macro name, e.g. ONE_DAY_OF_PEACE
+    card_value: int
+    kind: str  # C enum name
+    kind_value: int
+    type_name: str  # C enum name
+    is_event: bool  # TRIGGER / CONTINUOUS
+    event_index: Optional[int]  # index into event order when is_event
+    code: str  # C expression: EFFECT_CODE_ACTIVATE or EFFECT_EVENT_*
+    category: str
+    flags: str
+    condition: str
+    cost: str
+    target: str
+    operation: str
+    script_index: Optional[int]  # index into sEffectScripts, None → NONE
+
+
+def _card_value(card: str, card_ids: dict[str, int], where: str) -> int:
+    if card not in card_ids:
+        raise SystemExit(
+            f"{where}: unknown cardId {card!r} (not in include/constants/card_ids.h "
+            f"or include/constants/custom_card_removed_stubs.h)"
+        )
+    return card_ids[card]
+
+
+def _kind_c(kind: str, kind_values: dict[str, int], where: str) -> tuple[str, int]:
+    if kind not in KIND_ENUM:
+        raise SystemExit(f"{where}: unknown kind {kind!r}")
+    c_name = KIND_ENUM[kind]
+    key = c_name[len("EFFECT_KIND_"):]
+    if key not in kind_values:
+        raise SystemExit(f"{where}: {c_name} is not defined in include/effect_system.h")
+    return c_name, kind_values[key]
+
+
+def _symbol(value: Optional[str], where: str, field: str) -> str:
+    if value is None:
+        return "NULL"
+    if not _IDENT_RE.match(value):
+        raise SystemExit(f"{where}: {field} {value!r} is not a C identifier")
+    return value
+
+
+def _expand_trigger_entry(s: dict, where: str) -> dict:
+    """Normalised copy of a trigger entry: effective kind, SHOW_TEXT / SK_DESTROY_SELF / END added."""
+    unknown = set(s) - TRIGGER_ENTRY_KEYS
+    if unknown:
+        raise SystemExit(f"{where}: unknown keys {sorted(unknown)}")
+
+    trigger = s["trigger"]
+    if trigger not in TRIGGER_SPECS:
+        raise SystemExit(f"{where}: trigger {trigger!r} is not one of "
+                         f"{sorted(TRIGGER_SPECS) + [RULE_TRIGGER]}")
+    spec = TRIGGER_SPECS[trigger]
+
+    for key in ("opt", "show_text", "stays_on_field"):
+        if key in s and not isinstance(s[key], bool):
+            raise SystemExit(f"{where}: {key} must be true or false")
+    if "stays_on_field" in s and trigger != "ACTIVATE":
+        raise SystemExit(f"{where}: stays_on_field is only for trigger ACTIVATE")
+
+    if spec.kind_rule == "CARD":
+        if s.get("kind") not in ("SPELL", "TRAP"):
+            raise SystemExit(f"{where}: trigger ACTIVATE needs kind SPELL or TRAP")
+        kind = s["kind"]
+    elif spec.kind_rule == "FORCED":
+        kind = spec.forced_kind  # a manifest kind is ignored for IGNITION / PERMANENT
+    else:
+        kind = s.get("kind", "PERMANENT")
+        if kind not in MANIFEST_TRIGGER_KINDS:
+            raise SystemExit(f"{where}: trigger {trigger} takes kind "
+                             f"{sorted(MANIFEST_TRIGGER_KINDS)}, got {kind!r}")
+
+    steps = s.get("steps", [])
+    if not isinstance(steps, list) or not all(isinstance(st, dict) for st in steps):
+        raise SystemExit(f"{where}: steps must be a list of objects")
+    ops = [st.get("op") for st in steps]
+    if "END" in ops:
+        raise SystemExit(f"{where}: END is appended by the generator; remove it")
+    if "SK_BIND" in ops:
+        if trigger != "ACTIVATE" or not s.get("stays_on_field", False):
+            raise SystemExit(f"{where}: SK_BIND needs trigger ACTIVATE with stays_on_field true "
+                             f"(the binder stays face-up)")
+        if s.get("kind") != "SPELL":
+            raise SystemExit(f"{where}: SK_BIND needs kind SPELL")
+
+    auto_show = s.get("show_text", True) and trigger != "PERMANENT"
+    auto_destroy = trigger == "ACTIVATE" and not s.get("stays_on_field", False)
+    if auto_show and ops[:1] == ["SHOW_TEXT"]:
+        raise SystemExit(f"{where}: SHOW_TEXT is prepended by the generator; remove it "
+                         f"or set show_text false")
+    if auto_destroy and "SK_DESTROY_SELF" in ops:
+        raise SystemExit(f"{where}: SK_DESTROY_SELF is appended by the generator; "
+                         f"use stays_on_field for a continuous card")
+
+    prefix = [{"op": "SHOW_TEXT"}] if auto_show else []
+    suffix = ([{"op": "SK_DESTROY_SELF"}] if auto_destroy else []) + [{"op": "END"}]
+    return {
+        "cardId": s["cardId"],
+        "kind": kind,
+        "meta": s.get("meta", "NONE"),
+        "steps": prefix + steps + suffix,
+        "canActivate": s.get("canActivate"),
+        "afterSteps": s.get("afterSteps"),
+        "_trigger": trigger,
+        "_stays": bool(s.get("stays_on_field", False)),
+        "_opt": (bool(s.get("opt", spec.opt)) if trigger in OPT_OVERRIDABLE_TRIGGERS
+                 else bool(s.get("opt", False)) or spec.opt),
+    }
+
+
+_CARD_COLORS: Optional[dict[str, str]] = None
+
+
+def _card_color(card: str, where: str) -> str:
+    """The "color" of card in tools/card_data_manifest.json (read once)."""
+    global _CARD_COLORS
+    if _CARD_COLORS is None:
+        data = json.loads(CARD_DATA_MANIFEST.read_text(encoding="utf-8"))
+        _CARD_COLORS = {c["card_const"]: c.get("color", "") for c in data.get("cards", [])
+                        if "card_const" in c}
+    if card not in _CARD_COLORS:
+        raise SystemExit(f"{where}: {card} is not in tools/card_data_manifest.json, "
+                         f"so it cannot be checked as a monster")
+    return _CARD_COLORS[card]
+
+
+def check_rule_enum(path: Path = EFFECT_H) -> None:
+    """include/effect.h must declare EFFECT_RULE_<name> for every RULE name, and no other."""
+    names = {name for name, _ in _enum_items(path, "EffectRule")}
+    want = set(RULE_ENUM.values())
+    if names != want:
+        raise SystemExit(f"{path.relative_to(ROOT)}: enum EffectRule is {sorted(names)}, "
+                         f"want {sorted(want)}")
+
+
+def _expand_rule_entry(s: dict, where: str) -> dict:
+    """Normalised RULE entry: rules in RULE_FLAG_NAMES order. Monsters only."""
+    for key in RULE_FORBIDDEN_KEYS:
+        if key in s:
+            raise SystemExit(f"{where}: a RULE entry may not have {key!r}; it carries passive flags only")
+    unknown = set(s) - RULE_ENTRY_KEYS
+    if unknown:
+        raise SystemExit(f"{where}: unknown keys {sorted(unknown)}")
+    card = s.get("cardId")
+    if not isinstance(card, str):
+        raise SystemExit(f"{where}: cardId must be a string")
+    rules = s.get("rules")
+    if not isinstance(rules, list) or not rules:
+        raise SystemExit(f"{where}: rules must be a non-empty list of {list(RULE_FLAG_NAMES)}")
+    for name in rules:
+        if not isinstance(name, str) or name not in RULE_ENUM:
+            raise SystemExit(f"{where}: unknown rule {name!r}; use one of {list(RULE_FLAG_NAMES)}")
+    if len(set(rules)) != len(rules):
+        raise SystemExit(f"{where}: rules repeats a flag: {rules}")
+    color = _card_color(card, where)
+    if color in NON_MONSTER_COLORS:
+        raise SystemExit(f"{where}: {card} is a {color} card; RULE entries are for monsters only")
+    return {
+        "cardId": card,
+        "kind": None,
+        "meta": "NONE",
+        "steps": [],
+        "canActivate": None,
+        "afterSteps": None,
+        "_trigger": RULE_TRIGGER,
+        "_opt": False,
+        "_rules": tuple(n for n in RULE_FLAG_NAMES if n in rules),
+    }
+
+
+def _expand_all(scripts: list[dict]) -> list[dict]:
+    """Every script entry normalised, RULE entries included. Runs the per-card checks."""
+    out: list[dict] = []
+    for idx, s in enumerate(scripts):
+        where = f"scripts[{idx}] ({s.get('cardId')})"
+        if "trigger" not in s:
+            stray = sorted((TRIGGER_ONLY_KEYS | RULE_ONLY_KEYS) & set(s))
+            if stray:
+                raise SystemExit(f"{where}: {stray} needs a trigger")
+            out.append({**s, "_trigger": None, "_opt": False})
+        elif s["trigger"] == RULE_TRIGGER:
+            out.append(_expand_rule_entry(s, where))
+        else:
+            out.append(_expand_trigger_entry(s, where))
+    check_card_entries(out)
+    return out
+
+
+def expand_scripts(scripts: list[dict]) -> list[dict]:
+    """Script entries as rendered: trigger entries expanded, plain entries passed through.
+
+    RULE entries are not scripts. They count toward the card's entries (check_card_entries) but get
+    no step array and no registry row. Never mutates its input, so the same manifest can be expanded
+    for the table and the registry.
+    """
+    return [s for s in _expand_all(scripts) if s["_trigger"] != RULE_TRIGGER]
+
+
+# Triggers the player starts from the Effect menu or by playing the card. Two of these on one card
+# would both run from the menu, so a card keeps at most one.
+PLAYER_ACTIVATED_TRIGGERS = frozenset({"ACTIVATE", "IGNITION"})
+MAX_TRIGGER_ENTRIES_PER_CARD = 2
+
+
+def check_card_entries(expanded: list[dict]) -> None:
+    """Rules for several script entries of one card (one per effect). Raises SystemExit."""
+    by_card: dict[str, list[dict]] = {}
+    for s in expanded:
+        by_card.setdefault(s["cardId"], []).append(s)
+
+    for card, entries in by_card.items():
+        triggered = [s for s in entries if s["_trigger"] is not None]
+        plain = [s for s in entries if s["_trigger"] is None]
+
+        if len(triggered) > MAX_TRIGGER_ENTRIES_PER_CARD:
+            raise SystemExit(f"scripts ({card}): {len(triggered)} trigger entries; "
+                             f"a card may have at most {MAX_TRIGGER_ENTRIES_PER_CARD}")
+
+        player = [s["_trigger"] for s in triggered if s["_trigger"] in PLAYER_ACTIVATED_TRIGGERS]
+        if len(player) == 2:
+            raise SystemExit(f"scripts ({card}): two player-activated entries ({player[0]} and "
+                             f"{player[1]}); the Effect menu would run both. Keep at most one "
+                             f"IGNITION or ACTIVATE per card")
+
+        names = [s["_trigger"] for s in triggered]
+        if names.count(RULE_TRIGGER) > 1:
+            raise SystemExit(f"scripts ({card}): two RULE entries; list all of the card's flags in one")
+        for name in names:
+            if names.count(name) > 1:
+                raise SystemExit(f"scripts ({card}): two entries with trigger {name}; "
+                                 f"each trigger may appear once per card")
+        if "ON_DESTROYED" in names and "ON_BATTLE_DESTROYED" in names:
+            raise SystemExit(f"scripts ({card}): ON_DESTROYED already covers battle destruction; "
+                             f"use one of them")
+
+        for p in plain:
+            for t in triggered:
+                if t["_trigger"] == RULE_TRIGGER:
+                    continue  # a RULE entry has no kind
+                if p.get("kind") == t["kind"]:
+                    raise SystemExit(f"scripts ({card}): a plain entry and a {t['_trigger']} entry "
+                                     f"both have kind {t['kind']}; their kinds must differ")
+
+
+def _script_rows(
+    scripts: list[dict], card_ids: dict[str, int], kind_values: dict[str, int],
+    event_codes: dict[str, int],
+) -> list[Row]:
+    """Registry rows for expanded script entries (one plain ACTIVATE row, or one row per trigger row)."""
+    rows: list[Row] = []
+    for idx, s in enumerate(scripts):
+        card = s["cardId"]
+        where = f"scripts[{idx}] ({card})"
+        kind_c, kind_val = _kind_c(s["kind"], kind_values, where)
+        meta = s.get("meta", "NONE")
+        if meta not in META_ENUM:
+            raise SystemExit(f"{where}: unknown meta {meta!r}")
+        trigger = s.get("_trigger")
+
+        if trigger is None:
+            tuples = [("ACTIVATE", ACTIVATE_CODE_KEY, "EffectCond_ScriptGate", "EFFECT_FLAG_NONE")]
+        else:
+            spec = TRIGGER_SPECS[trigger]
+            flag_list = ["EFFECT_FLAG_OPT"] if s["_opt"] else []
+            if s.get("_stays"):
+                flag_list.append("EFFECT_FLAG_STAYS_ON_FIELD")
+            if trigger in PER_COPY_TRIGGERS:
+                flag_list.append("EFFECT_FLAG_PER_COPY")
+            flags = " | ".join(flag_list) or "EFFECT_FLAG_NONE"
+            tuples = [(type_key, code_key, spec.condition, flags) for type_key, code_key in spec.rows]
+
+        for type_key, code_key, condition, flags in tuples:
+            if type_key == "ACTIVATE":
+                type_c = TYPE_ENUM["ACTIVATE"]
+                code_c = ACTIVATE_CODE_C
+                is_event = False
+                event_index = None
+            else:
+                if code_key not in event_codes:
+                    raise SystemExit(f"{where}: unknown event code {code_key!r}")
+                type_c = TYPE_ENUM[type_key]
+                code_c = "EFFECT_EVENT_" + code_key
+                is_event = True
+                event_index = event_codes[code_key]
+            rows.append(
+                Row(
+                    card=card,
+                    card_value=_card_value(card, card_ids, where),
+                    kind=kind_c,
+                    kind_value=kind_val,
+                    type_name=type_c,
+                    is_event=is_event,
+                    event_index=event_index,
+                    code=code_c,
+                    category=META_ENUM[meta],
+                    flags=flags,
+                    condition=condition,
+                    cost="NULL",
+                    target="NULL",
+                    operation="EffectOp_RunScript",
+                    script_index=idx,
+                )
+            )
+    return rows
+
+
+def event_code_indices(event_order: list[str]) -> dict[str, int]:
+    """Manifest event code (no EFFECT_EVENT_ prefix) → index in enum order."""
+    prefix = "EFFECT_EVENT_"
+    return {name[len(prefix):]: i for i, name in enumerate(event_order)}
+
+
+def _effect_rows(
+    effects: list[dict],
+    card_ids: dict[str, int],
+    kind_values: dict[str, int],
+    event_order: list[str],
+) -> list[Row]:
+    event_codes = event_code_indices(event_order)
+    rows: list[Row] = []
+    for idx, e in enumerate(effects):
+        card = e.get("cardId", "<missing>")
+        where = f"effects[{idx}] ({card})"
+        for key in ("kind", "type", "code", "operation"):
+            if not e.get(key):
+                raise SystemExit(f"{where}: missing required field {key!r}")
+
+        kind_c, kind_val = _kind_c(e["kind"], kind_values, where)
+
+        type_key = e["type"]
+        if type_key not in TYPE_ENUM:
+            raise SystemExit(f"{where}: unknown type {type_key!r}")
+
+        code_key = e["code"]
+        if type_key == "ACTIVATE":
+            if code_key != ACTIVATE_CODE_KEY:
+                raise SystemExit(f"{where}: type ACTIVATE requires code ACTIVATE, got {code_key!r}")
+            code_c = ACTIVATE_CODE_C
+            event_index = None
+            is_event = False
+        else:
+            if code_key not in event_codes:
+                raise SystemExit(
+                    f"{where}: type {type_key} requires an event code "
+                    f"(EFFECT_EVENT_ name without prefix), got {code_key!r}"
+                )
+            code_c = "EFFECT_EVENT_" + code_key
+            event_index = event_codes[code_key]
+            is_event = True
+
+        meta = e.get("meta", "NONE")
+        if meta not in META_ENUM:
+            raise SystemExit(f"{where}: unknown meta {meta!r}")
+
+        flag_keys = e.get("flags", [])
+        if not isinstance(flag_keys, list):
+            raise SystemExit(f"{where}: flags must be a list")
+        for fk in flag_keys:
+            if fk not in FLAG_ENUM:
+                raise SystemExit(f"{where}: unknown flag {fk!r}")
+        flags = " | ".join(FLAG_ENUM[fk] for fk in flag_keys) or "EFFECT_FLAG_NONE"
+
+        rows.append(
+            Row(
+                card=card,
+                card_value=_card_value(card, card_ids, where),
+                kind=kind_c,
+                kind_value=kind_val,
+                type_name=TYPE_ENUM[type_key],
+                is_event=is_event,
+                event_index=event_index,
+                code=code_c,
+                category=META_ENUM[meta],
+                flags=flags,
+                condition=_symbol(e.get("condition"), where, "condition"),
+                cost=_symbol(e.get("cost"), where, "cost"),
+                target=_symbol(e.get("target"), where, "target"),
+                operation=_symbol(e["operation"], where, "operation"),
+                script_index=None,
+            )
+        )
+    return rows
+
+
+def build_registry_rows(manifest: dict) -> tuple[list[Row], list[str]]:
+    """Sorted (by cardId, stable) registry rows plus the event order used."""
+    card_ids = load_card_ids()
+    event_order = load_event_order()
+    kind_values = load_kind_values()
+
+    scripts = manifest.get("scripts", [])
+    effects = manifest.get("effects", [])
     if not scripts:
         raise SystemExit("manifest has no scripts")
 
+    rows = _script_rows(expand_scripts(scripts), card_ids, kind_values,
+                        event_code_indices(event_order))
+    rows += _effect_rows(effects, card_ids, kind_values, event_order)
+    check_roles(rows)
+    return sorted(rows, key=lambda r: r.card_value), event_order
+
+
+def check_roles(rows: list[Row]) -> None:
+    """A symbol may be a condition/cost/target or an operation, never both."""
+    check_sym: set[str] = set()
+    op_sym: set[str] = set()
+    for r in rows:
+        for sym in (r.condition, r.cost, r.target):
+            if sym != "NULL" and sym not in SHARED_REGISTRY_SYMBOLS:
+                check_sym.add(sym)
+        if r.operation not in SHARED_REGISTRY_SYMBOLS:
+            op_sym.add(r.operation)
+    clash = check_sym & op_sym
+    if clash:
+        raise SystemExit(f"symbol used as both condition and operation: {sorted(clash)}")
+
+
+def _rule_entries(scripts: list[dict], card_ids: dict[str, int]) -> list[tuple[int, str, tuple[str, ...]]]:
+    """(card value, card macro, rule names) for each RULE entry, sorted by card value."""
+    entries = []
+    for s in _expand_all(scripts):
+        if s["_trigger"] == RULE_TRIGGER:
+            card = s["cardId"]
+            entries.append((_card_value(card, card_ids, f"scripts ({card}) RULE"), card, s["_rules"]))
+    return sorted(entries, key=lambda e: e[0])
+
+
+def render_rule_table(scripts: list[dict], card_ids: dict[str, int]) -> list[str]:
+    """Lines for sEffectRuleRows and EFFECT_RULE_ROW_COUNT: one row per card, sorted by cardId."""
+    check_rule_enum()
+    entries = _rule_entries(scripts, card_ids)
+    lines = [
+        "/* RULE entries: one row per card, sorted by cardId; rules are EFFECT_RULE_* bits. */",
+        "static const struct EffectRuleRow sEffectRuleRows[] "
+        "__attribute__((section(\".text\"))) = {",
+    ]
+    if not entries:
+        lines.append("  { CARD_NONE, 0 }, /* placeholder: the manifest has no RULE entries */")
+    for _, card, rules in entries:
+        mask = " | ".join(RULE_ENUM[name] for name in rules)
+        lines.append(f"  {{ {card}, {mask} }},")
+    lines.append("};")
+    lines.append(f"#define EFFECT_RULE_ROW_COUNT {len(entries)}")
+    lines.append("")
+    return lines
+
+
+def render_registry(manifest_path: Path = MANIFEST) -> str:
+    """Text of src_custom/generated/effect_registry.inc for the given manifest."""
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    rows, event_order = build_registry_rows(manifest)
+    try:
+        src = manifest_path.relative_to(ROOT)
+    except ValueError:
+        src = manifest_path
+
+    parts: list[str] = [
+        "/* AUTO-GENERATED by tools/generate_effect_scripts.py — do not edit. */",
+        f"/* Source: {src} (+ card ids, EffectEventId, EffectDispatchKind headers) */",
+        "/* Build-time Effect registry: rows sorted by cardId; scriptIndex → sEffectScripts. */",
+        "",
+    ]
+
+    # Prototypes: conditions / costs / targets, then operations.
+    cond_syms: list[str] = []
+    op_syms: list[str] = []
+    for r in rows:
+        for sym in (r.condition, r.cost, r.target):
+            if sym != "NULL" and sym not in SHARED_REGISTRY_SYMBOLS and sym not in cond_syms:
+                cond_syms.append(sym)
+        if r.operation not in SHARED_REGISTRY_SYMBOLS and r.operation not in op_syms:
+            op_syms.append(r.operation)
+    for sym in cond_syms:
+        parts.append(f"u8 {sym}(struct EffectCtx *ctx);")
+    for sym in op_syms:
+        parts.append(f"enum DuelActionResult {sym}(struct EffectCtx *ctx);")
+    if cond_syms or op_syms:
+        parts.append("")
+
+    parts.append(f"#define EFFECT_REGISTRY_COUNT {len(rows)}")
+    parts.append("")
+    parts.append(
+        "static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] "
+        "__attribute__((section(\".text\"))) = {"
+    )
+    for i, r in enumerate(rows):
+        script = (
+            "EFFECT_SCRIPT_INDEX_NONE" if r.script_index is None else str(r.script_index)
+        )
+        parts.append("  {")
+        parts.append(f"    {r.card},")
+        parts.append(f"    {r.kind},")
+        parts.append(f"    {r.type_name},")
+        parts.append(f"    {r.code},")
+        parts.append(f"    {r.category},")
+        parts.append(f"    {r.flags},")
+        parts.append(f"    {r.condition},")
+        parts.append(f"    {r.cost},")
+        parts.append(f"    {r.target},")
+        parts.append(f"    {r.operation},")
+        parts.append(f"    {script},")
+        parts.append(f"  }}, /* row {i} */")
+    parts.append("};")
+    parts.append("")
+
+    # Event index: TRIGGER/CONTINUOUS rows grouped by event enum order.
+    event_rows: list[int] = []
+    counts = [0] * len(event_order)
+    for k in range(len(event_order)):
+        for i, r in enumerate(rows):
+            if r.is_event and r.event_index == k:
+                event_rows.append(i)
+                counts[k] += 1
+    if not event_rows:
+        event_rows_body = ["  0,"]
+    else:
+        event_rows_body = _wrap_numbers(event_rows)
+    parts.append(
+        "static const u16 sEffectEventRows[] __attribute__((section(\".text\"))) = {"
+    )
+    parts.extend(event_rows_body)
+    parts.append("};")
+    parts.append("")
+
+    starts: list[int] = []
+    running = 0
+    for k in range(len(event_order)):
+        starts.append(running)
+        running += counts[k]
+    starts.append(running)
+    parts.append(
+        "static const u16 sEffectEventStart[EFFECT_EVENT_COUNT + 1] "
+        "__attribute__((section(\".text\"))) = {"
+    )
+    parts.extend(_wrap_numbers(starts))
+    parts.append("};")
+    parts.append("")
+
+    mask = 0
+    for r in rows:
+        mask |= 1 << r.kind_value
+    parts.append(f"#define EFFECT_REGISTRY_KIND_MASK 0x{mask:02X}u")
+    parts.append("")
+
+    # Passive RULE flags, one row per card (not Effect rows: they have no script and no event).
+    parts.extend(render_rule_table(manifest.get("scripts", []), load_card_ids()))
+    return "\n".join(parts)
+
+
+def _wrap_numbers(values: list[int], per_line: int = 12) -> list[str]:
+    lines = []
+    for i in range(0, len(values), per_line):
+        chunk = values[i:i + per_line]
+        lines.append("  " + ", ".join(str(v) for v in chunk) + ",")
+    return lines
+
+
+def render_scripts_table(scripts: list[dict], source_label: str,
+                         card_ids: Optional[dict[str, int]] = None) -> str:
+    """Text of src_custom/generated/effect_scripts_table.inc for the given script rows."""
+    scripts = expand_scripts(scripts)
     decls: list[str] = []
     seen_cb: set[str] = set()
     for s in scripts:
@@ -123,23 +1302,30 @@ def generate(manifest_path: Path, out_path: Path, registry_path: Path) -> None:
             decls.append(f"void {af}(void);")
             seen_cb.add(af)
 
+    filters = FilterTable(card_ids if card_ids is not None else load_card_ids())
+    symbols = steps_symbols(scripts)
+    step_blocks = [emit_steps(s["cardId"], sym, s["steps"], filters, s["_trigger"])
+                   for s, sym in zip(scripts, symbols)]
+
     parts: list[str] = [
         "/* AUTO-GENERATED by tools/generate_effect_scripts.py — do not edit. */",
-        f"/* Source: {manifest_path.relative_to(ROOT)} */",
+        f"/* Source: {source_label} */",
         "",
     ]
     if decls:
         parts.extend(decls)
         parts.append("")
 
-    for s in scripts:
-        parts.append(emit_steps(s["cardId"], s["steps"]))
+    # Filters (and their name strings) come before the step arrays that reference them.
+    parts.extend(filters.render())
+
+    parts.extend(step_blocks)
 
     parts.append(
         "static const struct EffectScript sEffectScripts[] "
         "__attribute__((section(\".text\"))) = {"
     )
-    for s in scripts:
+    for s, sym in zip(scripts, symbols):
         card = s["cardId"]
         kind = KIND_ENUM[s["kind"]]
         meta = META_ENUM[s.get("meta", "NONE")]
@@ -148,49 +1334,450 @@ def generate(manifest_path: Path, out_path: Path, registry_path: Path) -> None:
         parts.append("  {")
         parts.append(f"    {card},")
         parts.append(f"    {kind},")
-        parts.append(f"    ARRAY_COUNT(s{card}Steps),")
-        parts.append(f"    s{card}Steps,")
+        parts.append(f"    ARRAY_COUNT({sym}),")
+        parts.append(f"    {sym},")
         parts.append(f"    {{ {meta}, 0, 0 }},")
         parts.append(f"    {can},")
         parts.append(f"    {after},")
         parts.append("  },")
     parts.append("};")
     parts.append("")
+    return "\n".join(parts)
 
+
+def generate(manifest_path: Path, out_path: Path, registry_path: Path) -> None:
+    data = json.loads(manifest_path.read_text(encoding="utf-8"))
+    scripts = data.get("scripts", [])
+    if not scripts:
+        raise SystemExit("manifest has no scripts")
+
+    table_text = render_scripts_table(scripts, str(manifest_path.relative_to(ROOT)))
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    out_path.write_text("\n".join(parts), encoding="utf-8")
+    out_path.write_text(table_text, encoding="utf-8")
     print(f"wrote {out_path.relative_to(ROOT)} ({len(scripts)} scripts)")
 
-    # YGOPRO-shaped Effect registry: one ACTIVATE Effect per script.
-    reg: list[str] = [
-        "/* AUTO-GENERATED by tools/generate_effect_scripts.py — do not edit. */",
-        f"/* Source: {manifest_path.relative_to(ROOT)} */",
-        "/* ACTIVATE Effects; operation = EffectOp_RunScript (step tables). */",
-        "",
-        "static const struct Effect sEffectsFromScripts[] "
-        "__attribute__((section(\".text\"))) = {",
-    ]
-    for s in scripts:
-        card = s["cardId"]
-        kind = KIND_ENUM[s["kind"]]
-        meta = META_ENUM[s.get("meta", "NONE")]
-        reg.append("  {")
-        reg.append(f"    {card},")
-        reg.append(f"    {kind},")
-        reg.append("    EFFECT_TYPE_ACTIVATE,")
-        reg.append("    EFFECT_CODE_ACTIVATE,")
-        reg.append(f"    {meta},")
-        reg.append("    EFFECT_FLAG_NONE,")
-        reg.append("    EffectCond_ScriptGate,")
-        reg.append("    NULL,")
-        reg.append("    NULL,")
-        reg.append("    EffectOp_RunScript,")
-        reg.append("  },")
-    reg.append("};")
-    reg.append("")
+    reg_text = render_registry(manifest_path)
     registry_path.parent.mkdir(parents=True, exist_ok=True)
-    registry_path.write_text("\n".join(reg), encoding="utf-8")
-    print(f"wrote {registry_path.relative_to(ROOT)} ({len(scripts)} effects)")
+    registry_path.write_text(reg_text, encoding="utf-8")
+    n_rows = reg_text.count("  }, /* row ")
+    print(f"wrote {registry_path.relative_to(ROOT)} ({n_rows} effects)")
+
+
+# Every SK_ op, with a filter on each op that takes one. Rendered in memory only.
+SKELETON_SAMPLE_SCRIPT = {
+    "cardId": "SKELETON_SAMPLE",
+    "kind": "SPELL",
+    "steps": [
+        {"op": "SK_DRAW", "who": "SELF", "count": 1},
+        {"op": "SK_CHANGE_LP", "who": "OPP", "amount": -500},
+        {"op": "SK_MILL", "who": "BOTH", "count": 2},
+        {"op": "SK_DISCARD", "who": "OPP", "count": 1},
+        {"op": "SK_DESTROY", "who": "OPP", "zone": "MONSTERS", "count": 1,
+         "filter": {"card_kind": "MONSTER", "face_up_only": True, "atk_min": 1500}},
+        {"op": "SK_BANISH", "who": "OPP", "zone": "FIELD", "count": 1, "pick": True},
+        {"op": "SK_RETURN_TO_HAND", "who": "OPP", "count": "ALL",
+         "filter": {"card_kind": "MONSTER", "type": "DRAGON", "level_max": 4}},
+        {"op": "SK_BANISH", "who": "SELF", "zone": "GRAVEYARD", "count": 1,
+         "filter": {"name_contains": "Dragon", "exclude_self": True}},
+        {"op": "SK_SEARCH", "count": 1,
+         "filter": {"card_kind": "SPELL_OR_TRAP", "card_id": "DARK_MAGICIAN"}},
+        {"op": "SK_ADD_FROM_GY", "count": 1,
+         "filter": {"card_kind": "MONSTER", "attribute": "LIGHT", "def_max": 2000}},
+        {"op": "SK_SPECIAL_SUMMON", "from": "HAND", "count": 1,
+         "filter": {"card_kind": "MONSTER", "level_min": 5}},
+        {"op": "SK_STAGE", "who": "SELF", "mode": "TEMP", "count": "ALL", "amount": 1,
+         "filter": {"card_kind": "MONSTER", "face_up_only": True}},
+        {"op": "SK_STAGE", "mode": "SELF_PERM", "amount": -1},
+        {"op": "SK_STAGE_PER_COUNT", "who": "SELF", "zone": "GRAVEYARD", "amount": 1,
+         "filter": {"card_kind": "MONSTER"}},
+        {"op": "SK_STAGE", "who": "SELF", "mode": "PERM", "count": 1, "amount": 1,
+         "filter": {"card_kind": "MONSTER"}, "include_face_down": True},
+        {"op": "SK_DESTROY_AT_END_PHASE", "who": "BOTH",
+         "filter": {"card_kind": "MONSTER", "level_min": 1, "level_max": 1}},
+        {"op": "SK_ADD_COUNTER", "count": 1, "max": 1, "stages": 1},
+        {"op": "SK_REMOVE_COUNTER", "count": 2, "stages": 1},
+        {"op": "SK_DESTROY_SELF"},
+    ],
+}
+
+
+# One in-memory trigger entry per trigger (card ids are real; nothing is written to disk).
+SKELETON_TRIGGER_SAMPLES = [
+    {"cardId": "MONSTER_REBORN", "kind": "SPELL", "trigger": "ACTIVATE", "meta": "DRAW",
+     "steps": [{"op": "SK_DRAW", "who": "SELF", "count": 1}]},
+    {"cardId": "BLUE_EYES_WHITE_DRAGON", "trigger": "IGNITION",
+     "steps": [{"op": "SK_DESTROY", "who": "OPP", "zone": "MONSTERS", "count": 1,
+                "filter": {"card_kind": "MONSTER", "face_up_only": True}}]},
+    {"cardId": "DARK_MAGICIAN", "trigger": "PERMANENT",
+     "steps": [{"op": "SK_STAGE", "who": "SELF", "mode": "TEMP", "count": "ALL", "amount": 1,
+                "filter": {"card_kind": "MONSTER", "face_up_only": True}}]},
+    {"cardId": "SUMMONED_SKULL", "trigger": "ON_SUMMON",
+     "steps": [{"op": "SK_CHANGE_LP", "who": "OPP", "amount": -500}]},
+    {"cardId": "MAGIC_CYLINDER", "trigger": "ON_DESTROYED",
+     "steps": [{"op": "SK_MILL", "who": "BOTH", "count": 2}]},
+    {"cardId": "DARK_HOLE", "trigger": "ON_BATTLE_DESTROYED",
+     "steps": [{"op": "SK_ADD_FROM_GY", "count": 1, "filter": {"card_kind": "MONSTER"}}]},
+    {"cardId": "POT_OF_GREED", "kind": "SPELL", "trigger": "ON_STANDBY",
+     "steps": [{"op": "SK_SEARCH", "count": 1, "filter": {"card_kind": "SPELL_OR_TRAP"}}]},
+    {"cardId": "MIRROR_FORCE", "kind": "TRAP", "trigger": "ON_END_PHASE",
+     "steps": [{"op": "SK_DISCARD", "who": "OPP", "count": 1}]},
+    {"cardId": "SOLEMN_JUDGMENT", "kind": "TRAP", "trigger": "ON_OPP_ACTIVATE",
+     "steps": [{"op": "SK_NEGATE"}]},
+]
+
+
+# SK_DESTROY_AT_END_PHASE rejection cases: (step, fragment of the SystemExit message).
+DELAYED_DESTROY_REJECTS = [
+    ({"op": "SK_DESTROY_AT_END_PHASE", "who": "BOTH", "count": 1}, "unknown keys ['count']"),
+    ({"op": "SK_DESTROY_AT_END_PHASE", "who": "BOTH", "zone": "MONSTERS"}, "unknown keys ['zone']"),
+    ({"op": "SK_DESTROY_AT_END_PHASE", "who": "BOTH", "pick": True}, "pick is not used by this op"),
+    ({"op": "SK_DESTROY_AT_END_PHASE", "filter": {"card_kind": "MONSTER"}}, "missing keys ['who']"),
+    ({"op": "SK_DESTROY_AT_END_PHASE", "who": "NOBODY"}, "who 'NOBODY' is not one of"),
+]
+
+
+def check_delayed_destroy_rejections() -> None:
+    """Every rejected SK_DESTROY_AT_END_PHASE shape must raise; the valid sample is rendered above."""
+    for step, fragment in DELAYED_DESTROY_REJECTS:
+        entry = {"cardId": "SKELETON_SAMPLE", "kind": "SPELL", "steps": [step]}
+        try:
+            render_scripts_table([entry], "in-memory delayed destroy rejection")
+        except SystemExit as exc:
+            if fragment not in str(exc):
+                raise SystemExit(f"SK_DESTROY_AT_END_PHASE {step}: message {exc} lacks {fragment!r}")
+            continue
+        raise SystemExit(f"SK_DESTROY_AT_END_PHASE {step} was accepted; it must be rejected")
+    print(f"delayed destroy rejections ok ({len(DELAYED_DESTROY_REJECTS)} cases)")
+
+
+# SK_ADD_COUNTER / SK_REMOVE_COUNTER rejection cases: (step, fragment of the SystemExit message).
+COUNTER_REJECTS = [
+    ({"op": "SK_ADD_COUNTER", "count": "ALL"}, "count ALL is not valid for this op"),
+    ({"op": "SK_REMOVE_COUNTER", "count": "ALL"}, "count ALL is not valid for this op"),
+    ({"op": "SK_ADD_COUNTER", "count": 0}, "count must be an integer in 1..254"),
+    ({"op": "SK_REMOVE_COUNTER", "count": 0}, "count must be an integer in 1..254"),
+    ({"op": "SK_ADD_COUNTER"}, "missing keys ['count']"),
+    ({"op": "SK_REMOVE_COUNTER", "stages": 1}, "missing keys ['count']"),
+    ({"op": "SK_ADD_COUNTER", "count": 1, "max": 128}, "max must be an integer in 0..127"),
+    ({"op": "SK_ADD_COUNTER", "count": 1, "max": -1}, "max must be an integer in 0..127"),
+    ({"op": "SK_ADD_COUNTER", "count": 1, "stages": 128}, "stages must be an integer in 0..127"),
+    ({"op": "SK_REMOVE_COUNTER", "count": 1, "stages": -1}, "stages must be an integer in 0..127"),
+    ({"op": "SK_ADD_COUNTER", "count": 1, "who": "SELF"}, "unknown keys ['who']"),
+    ({"op": "SK_REMOVE_COUNTER", "count": 1, "max": 1}, "unknown keys ['max']"),
+    ({"op": "SK_REMOVE_COUNTER", "count": 1, "filter": {"card_kind": "MONSTER"}},
+     "unknown keys ['filter']"),
+    ({"op": "SK_ADD_COUNTER", "count": 1, "pick": True}, "pick is not used by this op"),
+]
+
+
+def check_counter_rejections() -> None:
+    """Every rejected SK_ADD_COUNTER / SK_REMOVE_COUNTER shape must raise; the sample above renders."""
+    for step, fragment in COUNTER_REJECTS:
+        entry = {"cardId": "SKELETON_SAMPLE", "kind": "SPELL", "steps": [step]}
+        try:
+            render_scripts_table([entry], "in-memory counter rejection")
+        except SystemExit as exc:
+            if fragment not in str(exc):
+                raise SystemExit(f"counter op {step}: message {exc} lacks {fragment!r}")
+            continue
+        raise SystemExit(f"counter op {step} was accepted; it must be rejected")
+    print(f"counter rejections ok ({len(COUNTER_REJECTS)} cases)")
+
+
+# SK_STAGE include_face_down rejection cases: (step, fragment of the SystemExit message).
+INCLUDE_FACE_DOWN_REJECTS = [
+    ({"op": "SK_STAGE", "mode": "SELF_PERM", "amount": 1, "include_face_down": True},
+     "include_face_down is only for mode PERM or TEMP"),
+    ({"op": "SK_STAGE", "who": "BOTH", "mode": "PERM", "count": 1, "amount": 1, "pick": True,
+      "include_face_down": True}, "include_face_down cannot be used with pick"),
+    ({"op": "SK_STAGE", "who": "BOTH", "mode": "PERM", "count": 1, "amount": 1,
+      "include_face_down": "yes"}, "include_face_down must be true or false"),
+    ({"op": "SK_DRAW", "who": "SELF", "count": 1, "include_face_down": True},
+     "unknown keys ['include_face_down']"),
+]
+
+
+def check_include_face_down_rejections() -> None:
+    """include_face_down is valid only on SK_STAGE PERM / TEMP without pick; other shapes raise."""
+    for step, fragment in INCLUDE_FACE_DOWN_REJECTS:
+        entry = {"cardId": "SKELETON_SAMPLE", "kind": "SPELL", "steps": [step]}
+        try:
+            render_scripts_table([entry], "in-memory include_face_down rejection")
+        except SystemExit as exc:
+            if fragment not in str(exc):
+                raise SystemExit(f"include_face_down {step}: message {exc} lacks {fragment!r}")
+            continue
+        raise SystemExit(f"include_face_down {step} was accepted; it must be rejected")
+    print(f"include_face_down rejections ok ({len(INCLUDE_FACE_DOWN_REJECTS)} cases)")
+
+
+def check_skeleton_sample() -> int:
+    """Render in-memory scripts that use every SK_ op and every trigger; write nothing."""
+    text = render_scripts_table([SKELETON_SAMPLE_SCRIPT], "in-memory skeleton sample")
+    # SK_NEGATE is only legal in an ON_OPP_ACTIVATE entry, so it is rendered by the trigger samples.
+    text += render_scripts_table(SKELETON_TRIGGER_SAMPLES, "in-memory trigger samples")
+    # SK_BIND is only legal in a stays_on_field ACTIVATE entry, so it has its own sample.
+    text += render_scripts_table([BIND_TRIGGER_SAMPLE], "in-memory bind sample")
+    missing = [c for c in OP_ENUM.values() if c.startswith("EFFECT_SCRIPT_SK_")
+               and c not in text]
+    if missing:
+        raise SystemExit(f"skeleton sample did not render: {missing}")
+    for name in SKELETON_SPECS:
+        if OP_ENUM[name] not in text:
+            raise SystemExit(f"skeleton sample missing op {name}")
+    if "sEffectFilters[" not in text or "sEffectFilterName" not in text:
+        raise SystemExit("skeleton sample did not emit the filter table")
+    print(f"skeleton sample ok ({len(SKELETON_SAMPLE_SCRIPT['steps'])} steps)")
+
+    triggers = [s["trigger"] for s in SKELETON_TRIGGER_SAMPLES]
+    if sorted(triggers) != sorted(TRIGGER_SPECS):
+        raise SystemExit(f"trigger samples cover {sorted(triggers)}, not every trigger")
+    rows, _ = build_registry_rows({"scripts": SKELETON_TRIGGER_SAMPLES, "effects": []})
+    for index, sample in enumerate(SKELETON_TRIGGER_SAMPLES):
+        spec = TRIGGER_SPECS[sample["trigger"]]
+        got = [r for r in rows if r.script_index == index]
+        if len(got) != len(spec.rows):
+            raise SystemExit(f"{sample['trigger']}: {len(got)} registry rows, want {len(spec.rows)}")
+        if any(r.condition != spec.condition for r in got):
+            raise SystemExit(f"{sample['trigger']}: wrong condition on registry row")
+    print(f"trigger samples ok ({len(SKELETON_TRIGGER_SAMPLES)} triggers, "
+          f"{sum(len(TRIGGER_SPECS[t].rows) for t in triggers)} registry rows)")
+
+    check_delayed_destroy_rejections()
+    check_include_face_down_rejections()
+    check_counter_rejections()
+    check_bind_rejections()
+    check_two_effect_card()
+    check_rule_entries()
+    return 0
+
+
+# SK_BIND: a continuous spell (ACTIVATE, stays_on_field) binds one monster. Rendered by check_skeleton_sample.
+BIND_TRIGGER_SAMPLE = {
+    "cardId": "NIGHTMARE_WHEEL", "kind": "SPELL", "trigger": "ACTIVATE", "stays_on_field": True,
+    "steps": [{"op": "SK_BIND", "who": "OPP", "pick": True,
+               "rules": ["CANNOT_ATTACK", "CANNOT_CHANGE_POSITION"],
+               "destroy_self_when_target_leaves": True}],
+}
+
+# SK_BIND rejection cases: (entry, fragment of the SystemExit message).
+_BIND_STEP = {"op": "SK_BIND", "who": "OPP", "rules": ["CANNOT_ATTACK"]}
+
+
+def _bind_entry(step: dict, **over) -> dict:
+    entry = {"cardId": "NIGHTMARE_WHEEL", "kind": "SPELL", "trigger": "ACTIVATE",
+             "stays_on_field": True, "steps": [step]}
+    entry.update(over)
+    return entry
+
+
+BIND_REJECTS = [
+    (_bind_entry({"op": "SK_BIND", "who": "OPP"}), "missing keys ['rules']"),
+    (_bind_entry({"op": "SK_BIND", "who": "OPP", "rules": []}), "rules must be a non-empty list"),
+    (_bind_entry({"op": "SK_BIND", "who": "OPP", "rules": ["CANNOT_ATTACK", "CANNOT_ATTACK"]}),
+     "rules has a repeat"),
+    (_bind_entry({"op": "SK_BIND", "who": "OPP", "rules": ["PIERCING"]}),
+     "bind rule 'PIERCING' is not wired to bindings"),
+    (_bind_entry({"op": "SK_BIND", "who": "OPP", "rules": ["CANNOT_BE_DESTROYED_BY_BATTLE"]}),
+     "is not wired to bindings"),
+    (_bind_entry({"op": "SK_BIND", "who": "OPP", "rules": ["CANNOT_ATTACK"], "count": 1}),
+     "unknown keys ['count']"),
+    (_bind_entry({"op": "SK_BIND", "who": "OPP", "rules": ["CANNOT_ATTACK"], "zone": "MONSTERS"}),
+     "unknown keys ['zone']"),
+    (_bind_entry({"op": "SK_BIND", "rules": ["CANNOT_ATTACK"]}), "missing keys ['who']"),
+    (_bind_entry({"op": "SK_BIND", "who": "NOBODY", "rules": ["CANNOT_ATTACK"]}),
+     "who 'NOBODY' is not one of"),
+    (_bind_entry({"op": "SK_BIND", "who": "OPP", "rules": ["CANNOT_ATTACK"], "pick": "yes"}),
+     "pick must be true or false"),
+    (_bind_entry({"op": "SK_BIND", "who": "OPP", "rules": ["CANNOT_ATTACK"],
+                  "destroy_self_when_target_leaves": 1}),
+     "destroy_self_when_target_leaves must be true or false"),
+    (_bind_entry(dict(_BIND_STEP), stays_on_field=False),
+     "SK_BIND needs trigger ACTIVATE with stays_on_field true"),
+    (_bind_entry(dict(_BIND_STEP), trigger="ON_STANDBY", kind="SPELL", stays_on_field=None),
+     "SK_BIND needs trigger ACTIVATE"),
+    (_bind_entry(dict(_BIND_STEP), kind="TRAP"), "SK_BIND needs kind SPELL"),
+]
+
+
+def check_bind_rejections() -> None:
+    """Every rejected SK_BIND shape must raise with its fragment; the valid sample must register its stays flag."""
+    for entry, fragment in BIND_REJECTS:
+        clean = {k: v for k, v in entry.items() if v is not None}
+        try:
+            render_scripts_table([clean], "in-memory bind rejection")
+        except SystemExit as exc:
+            if fragment not in str(exc):
+                raise SystemExit(f"SK_BIND {clean}: message {exc} lacks {fragment!r}")
+            continue
+        raise SystemExit(f"SK_BIND {clean} was accepted; it must be rejected")
+    rows, _ = build_registry_rows({"scripts": [BIND_TRIGGER_SAMPLE], "effects": []})
+    if len(rows) != 1 or "EFFECT_FLAG_STAYS_ON_FIELD" not in rows[0].flags:
+        raise SystemExit(f"SK_BIND sample registry row lacks EFFECT_FLAG_STAYS_ON_FIELD: {rows}")
+    print(f"SK_BIND rejections ok ({len(BIND_REJECTS)} cases)")
+
+
+# Two effects on one card: the first entry keeps s<CARD>Steps, the second gets s<CARD>_2Steps.
+TWO_EFFECT_SAMPLE = [
+    {"cardId": "BLUE_EYES_WHITE_DRAGON", "trigger": "IGNITION",
+     "steps": [{"op": "SK_DRAW", "who": "SELF", "count": 1}]},
+    {"cardId": "BLUE_EYES_WHITE_DRAGON", "trigger": "PERMANENT",
+     "steps": [{"op": "SK_CHANGE_LP", "who": "OPP", "amount": -500}]},
+]
+
+# Each must be rejected by the generator with a message containing the fragment.
+TWO_EFFECT_REJECTIONS = [
+    ("three trigger entries",
+     [dict(TWO_EFFECT_SAMPLE[0]), dict(TWO_EFFECT_SAMPLE[1]),
+      {"cardId": "BLUE_EYES_WHITE_DRAGON", "trigger": "ON_SUMMON",
+       "steps": [{"op": "SK_DRAW", "who": "SELF", "count": 1}]}],
+     "at most 2"),
+    ("two IGNITIONs",
+     [dict(TWO_EFFECT_SAMPLE[0]), dict(TWO_EFFECT_SAMPLE[0])],
+     "two player-activated entries"),
+    ("same trigger twice",
+     [{"cardId": "BLUE_EYES_WHITE_DRAGON", "trigger": "ON_SUMMON",
+       "steps": [{"op": "SK_DRAW", "who": "SELF", "count": 1}]},
+      {"cardId": "BLUE_EYES_WHITE_DRAGON", "trigger": "ON_SUMMON",
+       "steps": [{"op": "SK_DRAW", "who": "OPP", "count": 1}]}],
+     "two entries with trigger ON_SUMMON"),
+    ("ON_DESTROYED and ON_BATTLE_DESTROYED",
+     [{"cardId": "BLUE_EYES_WHITE_DRAGON", "trigger": "ON_DESTROYED", "kind": "SPELL",
+       "steps": [{"op": "SK_DRAW", "who": "SELF", "count": 1}]},
+      {"cardId": "BLUE_EYES_WHITE_DRAGON", "trigger": "ON_BATTLE_DESTROYED", "kind": "SPELL",
+       "steps": [{"op": "SK_DRAW", "who": "OPP", "count": 1}]}],
+     "ON_DESTROYED already covers battle destruction"),
+    ("plain entry and trigger with the same kind",
+     [{"cardId": "BLUE_EYES_WHITE_DRAGON", "kind": "SPELL",
+       "steps": [{"op": "SK_DRAW", "who": "SELF", "count": 1}, {"op": "END"}]},
+      {"cardId": "BLUE_EYES_WHITE_DRAGON", "kind": "SPELL", "trigger": "ACTIVATE",
+       "steps": [{"op": "SK_DRAW", "who": "SELF", "count": 1}]}],
+     "their kinds must differ"),
+]
+
+
+def check_two_effect_card() -> None:
+    """Two entries on one card render two arrays and two rows; the bad cases raise SystemExit."""
+    text = render_scripts_table(TWO_EFFECT_SAMPLE, "in-memory two-effect sample")
+    for sym in ("sBLUE_EYES_WHITE_DRAGONSteps[]", "sBLUE_EYES_WHITE_DRAGON_2Steps[]",
+                "ARRAY_COUNT(sBLUE_EYES_WHITE_DRAGON_2Steps)"):
+        if sym not in text:
+            raise SystemExit(f"two-effect sample did not render {sym}")
+    rows, _ = build_registry_rows({"scripts": TWO_EFFECT_SAMPLE, "effects": []})
+    mine = [r for r in rows if r.card == "BLUE_EYES_WHITE_DRAGON"]
+    if sorted(r.script_index for r in mine) != [0, 1]:
+        raise SystemExit("two-effect sample: registry rows do not point at both scripts")
+    if sorted(r.kind for r in mine) != ["EFFECT_KIND_ACTIVATED", "EFFECT_KIND_PERMANENT"]:
+        raise SystemExit("two-effect sample: wrong kinds on the registry rows")
+
+    for label, entries, fragment in TWO_EFFECT_REJECTIONS:
+        try:
+            render_scripts_table(entries, label)
+            build_registry_rows({"scripts": entries, "effects": []})
+        except SystemExit as exc:
+            if fragment not in str(exc):
+                raise SystemExit(f"{label}: rejected with {str(exc)!r}, want {fragment!r}")
+            continue
+        raise SystemExit(f"{label}: was not rejected")
+    print(f"two-effect card ok (2 rows, {len(TWO_EFFECT_REJECTIONS)} rejections)")
+
+
+# RULE entries in memory: a monster with two flags, a monster with a RULE plus an IGNITION, and the
+# Sorcerer of Dark Magic Trap lock (NO_TRAPS_ON_YOUR_TURN).
+RULE_SAMPLES = [
+    {"cardId": "BLUE_EYES_WHITE_DRAGON", "trigger": "RULE", "rules": ["DIRECT_ATTACK", "PIERCING"]},
+    {"cardId": "DARK_MAGICIAN", "trigger": "RULE", "rules": ["CANNOT_ATTACK"]},
+    {"cardId": "SORCERER_OF_DARK_MAGIC", "trigger": "RULE", "rules": ["NO_TRAPS_ON_YOUR_TURN"]},
+    {"cardId": "DARK_MAGICIAN", "trigger": "IGNITION",
+     "steps": [{"op": "SK_DRAW", "who": "SELF", "count": 1}]},
+]
+
+# Each must be rejected by the generator with a message containing the fragment.
+RULE_REJECTIONS = [
+    ("RULE with steps",
+     [{"cardId": "SUMMONED_SKULL", "trigger": "RULE", "rules": ["PIERCING"],
+       "steps": [{"op": "SK_DRAW", "who": "SELF", "count": 1}]}],
+     "may not have 'steps'"),
+    ("RULE with opt",
+     [{"cardId": "SUMMONED_SKULL", "trigger": "RULE", "rules": ["PIERCING"], "opt": True}],
+     "may not have 'opt'"),
+    ("unknown flag",
+     [{"cardId": "SUMMONED_SKULL", "trigger": "RULE", "rules": ["INVINCIBLE"]}],
+     "unknown rule 'INVINCIBLE'"),
+    ("repeated flag",
+     [{"cardId": "SUMMONED_SKULL", "trigger": "RULE", "rules": ["PIERCING", "PIERCING"]}],
+     "repeats a flag"),
+    ("empty rules",
+     [{"cardId": "SUMMONED_SKULL", "trigger": "RULE", "rules": []}],
+     "rules must be a non-empty list"),
+    ("spell card",
+     [{"cardId": "MONSTER_REBORN", "trigger": "RULE", "rules": ["PIERCING"]}],
+     "RULE entries are for monsters only"),
+    ("two RULE entries on one card",
+     [{"cardId": "SUMMONED_SKULL", "trigger": "RULE", "rules": ["PIERCING"]},
+      {"cardId": "SUMMONED_SKULL", "trigger": "RULE", "rules": ["DIRECT_ATTACK"]}],
+     "two RULE entries"),
+    ("RULE counts toward the two-entry limit",
+     [{"cardId": "SUMMONED_SKULL", "trigger": "RULE", "rules": ["PIERCING"]},
+      {"cardId": "SUMMONED_SKULL", "trigger": "IGNITION",
+       "steps": [{"op": "SK_DRAW", "who": "SELF", "count": 1}]},
+      {"cardId": "SUMMONED_SKULL", "trigger": "ON_SUMMON",
+       "steps": [{"op": "SK_DRAW", "who": "SELF", "count": 1}]}],
+     "at most 2"),
+    ("NO_TRAPS_ON_YOUR_TURN on a spell card",
+     [{"cardId": "MONSTER_REBORN", "trigger": "RULE", "rules": ["NO_TRAPS_ON_YOUR_TURN"]}],
+     "RULE entries are for monsters only"),
+    ("NO_TRAPS_ON_YOUR_TURN in lower case",
+     [{"cardId": "SORCERER_OF_DARK_MAGIC", "trigger": "RULE", "rules": ["no_traps_on_your_turn"]}],
+     "unknown rule 'no_traps_on_your_turn'"),
+    ("RULE keys on a plain entry",
+     [{"cardId": "SUMMONED_SKULL", "kind": "SPELL", "rules": ["PIERCING"],
+       "steps": [{"op": "SK_DRAW", "who": "SELF", "count": 1}, {"op": "END"}]}],
+     "needs a trigger"),
+]
+
+
+def check_rule_entries() -> None:
+    """RULE rows render sorted with the right masks; the bad cases raise SystemExit."""
+    card_ids = load_card_ids()
+    text = "\n".join(render_rule_table(RULE_SAMPLES, card_ids))
+    for want in ("  { BLUE_EYES_WHITE_DRAGON, EFFECT_RULE_PIERCING | EFFECT_RULE_DIRECT_ATTACK },",
+                 "  { DARK_MAGICIAN, EFFECT_RULE_CANNOT_ATTACK },",
+                 "  { SORCERER_OF_DARK_MAGIC, EFFECT_RULE_NO_TRAPS_ON_YOUR_TURN },",
+                 "#define EFFECT_RULE_ROW_COUNT 3"):
+        if want not in text:
+            raise SystemExit(f"rule table did not render {want!r}")
+    values = [value for value, _, _ in _rule_entries(RULE_SAMPLES, card_ids)]
+    if len(values) != 3 or values != sorted(values):
+        raise SystemExit("rule table is not sorted by cardId")
+    lines = [line for line in text.splitlines() if line.startswith("  { ") and "EFFECT_RULE_" in line]
+    if [card_ids[line.split()[1].rstrip(",")] for line in lines] != values:
+        raise SystemExit("rule table rows do not follow the sorted card order")
+
+    # A RULE entry is not a script: DARK_MAGICIAN's IGNITION is its only step array, and the rule
+    # rows add no registry row.
+    scripts_text = render_scripts_table(RULE_SAMPLES, "in-memory rule sample")
+    if "sDARK_MAGICIANSteps[]" not in scripts_text or "sBLUE_EYES_WHITE_DRAGONSteps" in scripts_text:
+        raise SystemExit("RULE entry rendered a step array")
+    rows, _ = build_registry_rows({"scripts": RULE_SAMPLES, "effects": []})
+    if len(rows) != 1 or rows[0].card != "DARK_MAGICIAN" or rows[0].kind != "EFFECT_KIND_ACTIVATED":
+        raise SystemExit("RULE entry added a registry row")
+
+    empty = "\n".join(render_rule_table([], card_ids))
+    if "{ CARD_NONE, 0 }" not in empty or "#define EFFECT_RULE_ROW_COUNT 0" not in empty:
+        raise SystemExit("empty rule table has no valid placeholder form")
+
+    for label, entries, fragment in RULE_REJECTIONS:
+        try:
+            render_scripts_table(entries, label)
+            build_registry_rows({"scripts": entries, "effects": []})
+            render_rule_table(entries, card_ids)
+        except SystemExit as exc:
+            if fragment not in str(exc):
+                raise SystemExit(f"{label}: rejected with {str(exc)!r}, want {fragment!r}")
+            continue
+        raise SystemExit(f"{label}: was not rejected")
+    print(f"rule entries ok ({len(RULE_SAMPLES)} entries, {len(RULE_REJECTIONS)} rejections)")
 
 
 def main() -> int:
@@ -198,7 +1785,11 @@ def main() -> int:
     ap.add_argument("--manifest", type=Path, default=MANIFEST)
     ap.add_argument("--out", type=Path, default=OUT)
     ap.add_argument("--registry-out", type=Path, default=OUT_REGISTRY)
+    ap.add_argument("--check-skeleton-sample", action="store_true",
+                    help="render an in-memory SK_ sample and exit; writes no files")
     args = ap.parse_args()
+    if args.check_skeleton_sample:
+        return check_skeleton_sample()
     generate(args.manifest, args.out, args.registry_out)
     return 0
 

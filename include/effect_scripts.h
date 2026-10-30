@@ -63,7 +63,51 @@ enum EffectScriptStepOp {
   /* Mill own deck until remaining size matches opponent (That Grass). */
   EFFECT_SCRIPT_MILL_DECK_DIFFERENCE_TO_OPP,
   /* Thunder Crash: trap gate, wipe active monsters, burn s0 LP per destroyed. */
-  EFFECT_SCRIPT_DESTROY_ACTIVE_MONSTERS_BURN_PER_THROUGH_TRAPS
+  EFFECT_SCRIPT_DESTROY_ACTIVE_MONSTERS_BURN_PER_THROUGH_TRAPS,
+  /* Skeleton ops (effect_skeleton.h): a0 = EffectWho, targets relative to run->controller.
+   * SK_DRAW: a2 = count. SK_CHANGE_LP: s0 = delta. SK_MILL / SK_DISCARD: a2 = count. */
+  EFFECT_SCRIPT_SK_DRAW,
+  EFFECT_SCRIPT_SK_CHANGE_LP,
+  EFFECT_SCRIPT_SK_MILL,
+  EFFECT_SCRIPT_SK_DISCARD,
+  /* a1 = EffectZone (MONSTERS / SPELL_TRAP / FIELD), a2 = count or EFFECT_COUNT_ALL. */
+  EFFECT_SCRIPT_SK_DESTROY,
+  /* MONSTERS only; a2 = count or EFFECT_COUNT_ALL. */
+  EFFECT_SCRIPT_SK_RETURN_TO_HAND,
+  /* a1 = EffectZone (MONSTERS / SPELL_TRAP / FIELD / GRAVEYARD), a2 = count or ALL. */
+  EFFECT_SCRIPT_SK_BANISH,
+  /* Controller's deck to hand; a2 = count. */
+  EFFECT_SCRIPT_SK_SEARCH,
+  /* Controller's graveyard to hand; a2 = count. */
+  EFFECT_SCRIPT_SK_ADD_FROM_GY,
+  /* a1 = EffectZone (HAND / DECK / GRAVEYARD) the card comes from; a2 = count. Controller side. */
+  EFFECT_SCRIPT_SK_SPECIAL_SUMMON,
+  /* a0 = who, a1 = 0 perm / 1 temp / 2 this card perm / 3 this card temp,
+   * a2 = count or ALL, s0 = stages (+/-). */
+  EFFECT_SCRIPT_SK_STAGE,
+  /* a0 = who to count, a1 = EffectZone to count (MONSTERS..GRAVEYARD),
+   * s0 = temp stages gained by this card per matching card counted. */
+  EFFECT_SCRIPT_SK_STAGE_PER_COUNT,
+  /* a0 = who. Records each monster zone of who that matches the filter (fixed row, column, card id)
+   * in gEffectDelayedDestroyIds; EffectSkeleton_RunDelayedDestroys destroys the ones still holding
+   * that card at the end phase. Never blocks an activation. */
+  EFFECT_SCRIPT_SK_DESTROY_AT_END_PHASE,
+  /* Owning card (run->source) only. a2 = count, a1 = max counters (0 = no max, 1..127), s0 = perm stages
+   * per counter actually added. Never blocks. Counters live in effect_counters.c (effect_skeleton.h). */
+  EFFECT_SCRIPT_SK_ADD_COUNTER,
+  /* Owning card (run->source) only. a2 = count (the gate needs at least that many), s0 = perm stages
+   * removed per counter removed. */
+  EFFECT_SCRIPT_SK_REMOVE_COUNTER,
+  /* Target-bound rule (SK_BIND): a0 = who, a1 = EFFECT_STEP_PICK (the human picks, else automatic), a2 =
+   * EFFECT_BIND_DESTROY_SELF or 0, s0 = EFFECT_RULE_* mask, filter. Binds one monster to the owning spell (run->source).
+   * With no binding (cancelled or no target) the owning spell is destroyed. Only in an ACTIVATE SPELL entry with
+   * stays_on_field. Records via EffectBind_Record (effect_bind.c). */
+  EFFECT_SCRIPT_SK_BIND,
+  /* No args. Destroy the spell / trap that resolved (run->source) via Duel_DestroyZone.
+   * Appended by the generator to ACTIVATE SPELL / TRAP trigger entries (not stays_on_field). */
+  EFFECT_SCRIPT_SK_DESTROY_SELF,
+  /* No args. EffectEvent_RequestActivationNegate(). Only in ON_OPP_ACTIVATE trigger entries. */
+  EFFECT_SCRIPT_SK_NEGATE
 };
 
 /* card.h enum ordinals remapped by card_enums.h for FISH/REPTILE — use for wipes. */
@@ -86,6 +130,7 @@ struct EffectScriptStep {
   u8 a1; /* count / updateGfx high uses */
   u8 a2; /* updateGfx */
   s16 s0; /* LP delta */
+  u8 filter; /* index into sEffectFilters; 0 = match anything (skeleton ops only) */
 };
 
 struct EffectScriptMeta {
@@ -106,7 +151,15 @@ struct EffectScript {
 
 const struct EffectScript *EffectScript_Find(u16 cardId, u8 kind);
 const struct EffectScript *EffectScript_FindAny(u16 cardId);
+/* Row at sEffectScripts[index], or NULL if index is out of range. */
+const struct EffectScript *EffectScript_GetByIndex(u16 index);
 u8 EffectScript_Run(const struct EffectScript *script);
+/* Same as EffectScript_Run, with targets resolved relative to run->controller. */
+struct EffectRunCtx;
+u8 EffectScript_RunAs(const struct EffectScript *script, const struct EffectRunCtx *run);
+/* As EffectScript_RunAs. *outCancelled (may be NULL) is TRUE when an ACTIVATED script stopped on a cancelled pick. */
+u8 EffectScript_RunAsCancellable(const struct EffectScript *script, const struct EffectRunCtx *run,
+                                 u8 *outCancelled);
 
 /* Phase 5: category for AI/UI. Script table first; else sparse legacy map. */
 u8 EffectMeta_GetCategory(u16 cardId);

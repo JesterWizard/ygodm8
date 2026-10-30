@@ -4,7 +4,7 @@
 #include "cost_down.h"
 #include "riryoku.h"
 #include "thousand_energy.h"
-#include "triangle_power.h"
+#include "effect_skeleton.h"
 #include "limiter_removal.h"
 #include "imperial_order.h"
 #include "royal_decree.h"
@@ -43,7 +43,6 @@
 #include "contact_fusion_end_phase.h"
 #include "destiny_hero_double_dude.h"
 #include "weapon_change.h"
-#include "nightmare_wheel.h"
 #include "mirror_wall.h"
 #include "cyber_barrier_dragon.h"
 #include "ectoplasmer.h"
@@ -164,7 +163,6 @@ void sub_802ADA4(void);
 void ResetTempStagesForAllCards(void);
 void DestroyKarateManAtEndOfTurn(void);
 void DestroyThousandEnergyMonstersAtEndOfTurn(void);
-void DestroyTrianglePowerMonstersAtEndOfTurn(void);
 void DestroyLimiterRemovalMonstersAtEndOfTurn(void);
 
 static void DestroyInstantFusionMonstersAtEndPhase(void)
@@ -443,7 +441,6 @@ void TryActivatingTurnEffects__Replacement(void) {
   AgeFinalCountdownTurns();
   TryApplyBurningLandStandbyDamage();
   TryApplyDarkSnakeSyndromeStandbyDamage();
-  TryApplyNightmareWheelStandbyDamage();
   TryApplyMaskOfDispelStandbyDamage();
   TryApplyMaskOfTheAccursedStandbyDamage();
   TryApplyMirageOfNightmareStandby();
@@ -482,7 +479,7 @@ void TryActivatingTurnEffects__Replacement(void) {
   DestroyKarateManAtEndOfTurn();
   ClearTheBigSaturnAtkBoostAtEndOfTurn();
   DestroyThousandEnergyMonstersAtEndOfTurn();
-  DestroyTrianglePowerMonstersAtEndOfTurn();
+  EffectSkeleton_RunDelayedDestroys();
   DestroyLimiterRemovalMonstersAtEndOfTurn();
   SasukeSamurai2_ClearInactiveBackrowTrapBlock();
   if (IsDuelOver() == 1)

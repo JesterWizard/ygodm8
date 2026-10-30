@@ -19,6 +19,7 @@
 #include "gladiator_beasts_medusa_shield.h"
 #include "d_force.h"
 #include "duel_status.h"
+#include "effect.h"
 #include "effect_events.h"
 #include "god_card.h"
 #include "mask_of_restrict.h"
@@ -35,7 +36,7 @@
 #include "amazoness_call.h"
 #include "gladiator_beasts_valor.h"
 #include "blast_held_by_a_tribute.h"
-#include "breaker_the_magical_warrior.h"
+#include "effect_skeleton.h"
 #include "vengeful_bog_spirit.h"
 #include "tribute.h"
 #include "imperial_order.h"
@@ -139,7 +140,6 @@
 #include "victoria.h"
 
 extern unsigned char IsSpellCancellerSpellLockActive(void);
-extern unsigned char IsSorcererOfDarkMagicTrapLockActive(void);
 
 extern void UpdateDuelGfxExceptField(void);
 extern void UnlockCardsInRow(unsigned char turnRow);
@@ -370,6 +370,7 @@ static void InitMonsterZone(struct DuelCard *zone, struct DuelSummonOpts opts)
 
   ResetPermStage(zone);
   ResetTempStage(zone);
+  EffectCounters_ResetZone(zone);
   zone->unkTwo = 0;
   zone->unkThree = 0;
   zone->willChangeSides = 0;
@@ -528,7 +529,6 @@ static enum DuelActionResult PlaceMonsterFromId(u8 turnDuelist, u16 monsterId, s
         Duel_FixedMonsterRowForDuelist(TurnDuelistToFixed(turnDuelist)),
         (u8)monsterZone);
     TryBlastHeldByATributeOnMonsterPlacement(summonZone);
-    TryBreakerTheMagicalWarriorOnMonsterPlacement(summonZone);
     TryVengefulBogSpiritOnMonsterPlacement(summonZone);
     TryElementalHeroGreatTornadoOnMonsterPlacement(summonZone);
     TryTheWickedDreadrootOnMonsterPlacement(summonZone);
@@ -1987,6 +1987,8 @@ u8 CanMonsterBeDestroyedByBattle(u16 cardId, u8 duelist, u16 battleAtk, u16 oppo
 
   if (cardId == CARD_NONE)
     return FALSE;
+  if (Effect_CardHasRule(cardId, EFFECT_RULE_CANNOT_BE_DESTROYED_BY_BATTLE))
+    return FALSE;
 
   if (cardId == REAPER_ON_THE_NIGHTMARE || cardId == SPIRIT_REAPER
       || cardId == ELEMENTAL_HERO_PHOENIX_ENFORCER
@@ -2925,13 +2927,41 @@ void Duel_ShuffleDeckFromDrawn(u8 duelist)
   }
 }
 
+/* Places cardId face-down in the first empty hand slot of duelist (no deck/GY side effects). */
+enum DuelActionResult Duel_AddCardIdToHand(u8 duelist, u16 cardId, u8 updateGfx)
+{
+  s8 handZone;
+  struct DuelCard *handSlot;
+
+  if (cardId == CARD_NONE)
+    return DUEL_ACTION_INVALID;
+
+  handZone = FirstEmptyZoneInRow(gTurnHands[duelist]);
+  if (handZone < 0)
+    return DUEL_ACTION_NO_ZONE;
+
+  handSlot = SixCardHand_ZoneAtHandRow(gTurnHands[duelist], (u8)handZone);
+  handSlot->id = cardId;
+  handSlot->isFaceUp = FALSE;
+  handSlot->isLocked = FALSE;
+  handSlot->isDefending = FALSE;
+  handSlot->unkTwo = 0;
+  handSlot->unkThree = 0;
+  handSlot->unk4 = 0;
+  handSlot->willChangeSides = FALSE;
+  ResetPermStage(handSlot);
+  ResetTempStage(handSlot);
+
+  MaybeUpdateGfx(updateGfx);
+  return DUEL_ACTION_OK;
+}
+
 enum DuelActionResult Duel_AddDeckCardToHand(u8 duelist, u16 cardId, u8 updateGfx)
 {
   u8 fixedDuelist = TurnDuelistToFixed(duelist);
   s16 deckIndex;
   s8 handZone;
   u16 foundId;
-  struct DuelCard *handSlot;
   enum DuelActionResult result;
 
   if (cardId == CARD_NONE)
@@ -2952,20 +2982,9 @@ enum DuelActionResult Duel_AddDeckCardToHand(u8 duelist, u16 cardId, u8 updateGf
 
   Duel_ShuffleDeckFromDrawn(duelist);
 
-  handSlot = SixCardHand_ZoneAtHandRow(gTurnHands[duelist], (u8)handZone);
-  handSlot->id = foundId;
-  handSlot->isFaceUp = FALSE;
-  handSlot->isLocked = FALSE;
-  handSlot->isDefending = FALSE;
-  handSlot->unkTwo = 0;
-  handSlot->unkThree = 0;
-  handSlot->unk4 = 0;
-  handSlot->willChangeSides = FALSE;
-  ResetPermStage(handSlot);
-  ResetTempStage(handSlot);
-
-  MaybeUpdateGfx(updateGfx);
-  return DUEL_ACTION_OK;
+  /* Removing from the deck and shuffling it leave the hand untouched, so the slot found
+   * above is still the first empty one. */
+  return Duel_AddCardIdToHand(duelist, foundId, updateGfx);
 }
 
 enum DuelActionResult Duel_SpecialSummonFromHand(u8 duelist, u16 cardId, HandCardPredicate pred,
@@ -3347,6 +3366,8 @@ u8 Duel_ZoneIsImmuneToSpellEffects(struct DuelCard *zone)
 
 u8 Duel_SpellMayTargetMonsterZone(struct DuelCard *zone)
 {
+  if (Effect_ZoneHasRule(zone, EFFECT_RULE_UNTARGETABLE_BY_SPELLS))
+    return FALSE;
   return !Duel_ZoneIsImmuneToSpellEffects(zone)
       && !ForbiddenDress_IsTargetImmune(zone)
       && !AmazonessScouts_IsTargetImmune(zone)
@@ -3360,7 +3381,7 @@ u8 Duel_IsAnyTrapActivationBlocked(void)
 {
   if (IsRoyalDecreeActiveOnField())
     return TRUE;
-  if (IsSorcererOfDarkMagicTrapLockActive())
+  if (Effect_RowHasRule(ACTIVE_DUELIST_MONSTER_ROW, EFFECT_RULE_NO_TRAPS_ON_YOUR_TURN))
     return TRUE;
   return FALSE;
 }
@@ -3395,7 +3416,7 @@ u8 Duel_IsCardActivationBlocked(u16 cardId)
       return TRUE;
     if (IsRoyalDecreeNegatingTrap(cardId))
       return TRUE;
-    if (IsSorcererOfDarkMagicTrapLockActive())
+    if (Effect_RowHasRule(ACTIVE_DUELIST_MONSTER_ROW, EFFECT_RULE_NO_TRAPS_ON_YOUR_TURN))
       return TRUE;
     if (AncientGearCannon_BlocksOppTrap())
       return TRUE;
@@ -3410,7 +3431,8 @@ u8 Duel_IsCardActivationBlocked(u16 cardId)
 
 u8 Duel_ZoneCannotChangeBattlePosition(const struct DuelCard *zone)
 {
-  return zone != NULL && (zone->unk4 & 1);
+  return (zone != NULL && (zone->unk4 & 1))
+      || Effect_ZoneHasRule(zone, EFFECT_RULE_CANNOT_CHANGE_POSITION);
 }
 
 // --- PickZone targeting ----------------------------------------------------

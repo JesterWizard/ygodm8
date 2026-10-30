@@ -327,9 +327,10 @@ _kernel_malloc_ewram gThousandEnergyFixedMonsterRow, 1
 @ Limiter Removal: same shape as Thousand Energy.
 _kernel_malloc_ewram gLimiterRemovalDestroyMask, 1
 _kernel_malloc_ewram gLimiterRemovalFixedMonsterRow, 1
-@ Triangle Power: column bitmasks for both monster rows, destroyed at end phase.
-_kernel_malloc_ewram gTrianglePowerDestroyMaskPlayer, 1
-_kernel_malloc_ewram gTrianglePowerDestroyMaskOpponent, 1
+@ Skeleton SK_DESTROY_AT_END_PHASE: u16[2][MAX_ZONES_IN_ROW] card ids (0 = empty), row 0 = player monster row.
+_kernel_malloc_ewram_array gEffectDelayedDestroyIds, 0x14
+@ Skeleton Spell Counters (SK_ADD_COUNTER / SK_REMOVE_COUNTER): u8[2][MAX_ZONES_IN_ROW], row 0 = player monster row.
+_kernel_malloc_ewram_array gEffectZoneCounters, 0xA
 @ ponytail: pad keeps EWRAM layout stable; Heated Heart stats come from dynamic equip link.
 _kernel_malloc_ewram gHeatedHeartPad, 2
 
@@ -719,3 +720,15 @@ _kernel_malloc_ewram_array gEffectOptUsedIds, 96
 _kernel_malloc_ewram gEffectOptUsedCount, 1
 @ ON_CARD_ACTIVATE negate latch (1 byte)
 _kernel_malloc_ewram gEffectActivationNegated, 1
+@ Skeleton ops opt-in player pick ("pick": true; src_custom/effect_system/effect_skeleton_pick.c).
+@ Chosen zone pointer, written by the PickZone resolver and read after the input loop (4 bytes).
+_kernel_malloc_ewram gEffectSkelPickChosen, 4
+@ Candidate zone pointers for the current pick: EFFECT_SKEL_PICK_MAX(20) * 4 = 80 bytes.
+_kernel_malloc_ewram_array gEffectSkelPickCandidates, 0x50
+@ Number of valid entries in gEffectSkelPickCandidates (1 byte).
+_kernel_malloc_ewram gEffectSkelPickCount, 1
+@ Set by the PickZone canceller (B button); 1 byte.
+_kernel_malloc_ewram gEffectSkelPickCancelled, 1
+@ Skeleton SK_BIND target bindings: [backrow slot][column], slot 0 = PLAYER_BACKROW, 1 = OPPONENT_BACKROW.
+@ Each slot is struct EffectBinding (effect_bind.c): 10 bytes, 2 * MAX_ZONES_IN_ROW(5) = 10 slots = 100 bytes.
+_kernel_malloc_ewram_array gEffectBindings, 0x64

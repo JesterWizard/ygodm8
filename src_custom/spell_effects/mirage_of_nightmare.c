@@ -65,7 +65,7 @@ static void ResolveMirageControllerStandbyDiscard(struct DuelCard *spellZone, u8
   spellZone->unk4 = 0;
 }
 
-/* Wire from turn_effect_hooks Standby (clone TryApplyNightmareWheelStandbyDamage). */
+/* Wire from turn_effect_hooks Standby (the ON_STANDBY skeleton entry of Nightmare Wheel is the model). */
 void TryApplyMirageOfNightmareStandby(void)
 {
   u8 i;
