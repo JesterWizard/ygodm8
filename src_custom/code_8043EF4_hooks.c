@@ -67,7 +67,6 @@
 #include "aroma_jar.h"
 #include "flip_deck_search.h"
 #include "guardian_angel_joan.h"
-#include "royal_knight.h"
 #include "elemental_hero_steam_healer.h"
 #include "elemental_hero_core.h"
 #include "destiny_hero_celestial.h"
@@ -102,7 +101,6 @@
 #include "mobius_the_frost_monarch.h"
 #include "embodiment_of_apophis.h"
 #include "precious_cards_from_beyond.h"
-#include "hayabusa_knight.h"
 #include "mermaid_knight.h"
 #include "cyber_twin_dragon.h"
 #include "the_tripper_mercury.h"
@@ -173,7 +171,6 @@
 #include "gravity_bind.h"
 #include "coffin_seller.h"
 #include "dark_room_of_nightmare.h"
-#include "nightmare_horse.h"
 #include "amphibious_bugroth_mk_3.h"
 #include "black_tyranno.h"
 #include "drillago.h"
@@ -1744,8 +1741,6 @@ void sub_8044570__Replacement(void)
     gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]->isLocked = 1;
     UpdateDuelGfxExceptField();
   } else if ((NumEmptyZonesInRow(gTurnZones[1]) == MAX_ZONES_IN_ROW
-      || CanNightmareHorseAttackDirectly(
-          gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]->id)
       || Effect_ZoneHasRule(
           gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX], EFFECT_RULE_DIRECT_ATTACK)
       || CanAmphibiousBugrothMk3AttackDirectly(
@@ -1852,8 +1847,6 @@ void sub_8044570__Replacement(void)
       TheDarkDoor_MarkAttackUsed();
       CheckGraveyardAndLoserFlags();
       EffectEvent_AttackResolved(NULL);
-      TryUnlockHayabusaKnightForSecondAttack(
-          gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]);
       TryUnlockMermaidKnightForSecondAttack(
           gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]);
       TryUnlockCyberTwinDragonForSecondAttack(
@@ -1902,7 +1895,6 @@ void sub_8044570__Replacement(void)
       ResolveAmazonessTraineeBattleEffect();
       ResolveAmazonessSageBattleEffect();
       ResolveGuardianAngelJoanBattleEffect();
-      ResolveRoyalKnightBattleEffect();
       ResolveElementalHeroSteamHealerBattleEffect();
       ResolveElementalHeroFlameWingmanBattleEffect();
       ResolveLesserFiendBattleEffect();
@@ -2053,8 +2045,6 @@ void TryAttackWithMonster__Replacement(void)
       TheDarkDoor_MarkAttackUsed();
       CheckGraveyardAndLoserFlags();
       EffectEvent_AttackResolved(gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]);
-      TryUnlockHayabusaKnightForSecondAttack(
-          gFixedZones[gDuelCursor.destY][gDuelCursor.destX]);
       TryUnlockMermaidKnightForSecondAttack(
           gFixedZones[gDuelCursor.destY][gDuelCursor.destX]);
       TryUnlockCyberTwinDragonForSecondAttack(
@@ -2106,7 +2096,6 @@ void TryAttackWithMonster__Replacement(void)
       ResolveAmazonessTraineeBattleEffect();
       ResolveAmazonessSageBattleEffect();
       ResolveGuardianAngelJoanBattleEffect();
-      ResolveRoyalKnightBattleEffect();
       ResolveElementalHeroSteamHealerBattleEffect();
       ResolveElementalHeroFlameWingmanBattleEffect();
       ResolveLesserFiendBattleEffect();

@@ -114,12 +114,6 @@ unsigned char ShouldActivateUltimateOfferingTurnEffect(void);
 void ActivateUltimateOfferingTurnEffect(void);
 void AgeWaveMotionCannonTurns(void);
 void AgeFinalCountdownTurns(void);
-unsigned char ShouldActivateBowganianTurnEffect(void);
-void ActivateBowganianTurnEffect(void);
-unsigned char ShouldActivateCureMermaidTurnEffect(void);
-void ActivateCureMermaidTurnEffect(void);
-unsigned char ShouldActivateSolarFlareDragonTurnEffect(void);
-void ActivateSolarFlareDragonTurnEffect(void);
 unsigned char ShouldActivateEbonMagicianCurranTurnEffect(void);
 void ActivateEbonMagicianCurranTurnEffect(void);
 unsigned char ShouldActivateDancingFairyTurnEffect(void);
@@ -221,9 +215,6 @@ static const TurnEffectOverride sTurnEffectOverrides[] __attribute__((section(".
   { DECK_DESTRUCTION_VIRUS, MatchDeckDestructionVirusRow, NULL, ActivateDeckDestructionVirusEffect },
   { ULTIMATE_OFFERING, MatchActiveDuelistBackrow, ShouldActivateUltimateOfferingTurnEffect, ActivateUltimateOfferingTurnEffect },
   { IMPERIAL_ORDER, MatchActiveDuelistBackrow, ShouldActivateImperialOrderUpkeep, ActivateImperialOrderUpkeep },
-  { BOWGANIAN, MatchActiveDuelistMonsterRow, ShouldActivateBowganianTurnEffect, ActivateBowganianTurnEffect },
-  { CURE_MERMAID, MatchActiveDuelistMonsterRow, ShouldActivateCureMermaidTurnEffect, ActivateCureMermaidTurnEffect },
-  { SOLAR_FLARE_DRAGON, MatchActiveDuelistMonsterRow, ShouldActivateSolarFlareDragonTurnEffect, ActivateSolarFlareDragonTurnEffect },
   { EBON_MAGICIAN_CURRAN, MatchActiveDuelistMonsterRow, ShouldActivateEbonMagicianCurranTurnEffect, ActivateEbonMagicianCurranTurnEffect },
   { DANCING_FAIRY, MatchActiveDuelistMonsterRow, ShouldActivateDancingFairyTurnEffect, ActivateDancingFairyTurnEffect },
   { SPIRIT_OF_THE_BREEZE, MatchActiveDuelistMonsterRow, ShouldActivateSpiritOfTheBreezeTurnEffect, ActivateSpiritOfTheBreezeTurnEffect },

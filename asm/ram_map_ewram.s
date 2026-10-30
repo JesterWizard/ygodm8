@@ -406,12 +406,6 @@ _kernel_malloc_ewram gPendingGuardianAngelJoanDuelist, 1
 @ ponytail: pad keeps gPendingGuardianAngelJoanDestroyedAtk on an even EWRAM address.
 _kernel_malloc_ewram gPendingGuardianAngelJoanDestroyedAtk_Align, 1
 _kernel_malloc_ewram gPendingGuardianAngelJoanDestroyedAtk, 2
-@ DUEL_PLAYER/DUEL_OPPONENT LP gain pending for Royal Knight, else 0xFF.
-_kernel_malloc_ewram gPendingRoyalKnightDuelist, 1
-@ Original DEF of the monster Royal Knight destroyed in battle.
-@ ponytail: pad keeps gPendingRoyalKnightDestroyedDef on an even EWRAM address.
-_kernel_malloc_ewram gPendingRoyalKnightDestroyedDef_Align, 1
-_kernel_malloc_ewram gPendingRoyalKnightDestroyedDef, 2
 @ DUEL_PLAYER/DUEL_OPPONENT LP gain pending for Elemental HERO Steam Healer, else 0xFF.
 _kernel_malloc_ewram gPendingElementalHeroSteamHealerDuelist, 1
 @ Original ATK of the monster Steam Healer destroyed in battle.

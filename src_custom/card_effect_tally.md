@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `1141` effects
+- `1137` effects
 
 ## Tally
 
@@ -145,11 +145,9 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `battle_effects` | `Obnoxious Celtic Guardian` | `src_custom/battle_effects/obnoxious_celtic_guardian.c` |
 | `battle_effects` | `The Unhappy Maiden` | `src_custom/battle_effects/the_unhappy_maiden.c` |
 | `battle_effects` | `Mad Sword Beast` | `src_custom/battle_effects/mad_sword_beast.c` |
-| `battle_effects` | `Dark Driceratops` | `src_custom/battle_effects/dark_driceratops.c` |
 | `battle_effects` | `Yata Garasu` | `src_custom/battle_effects/yata_garasu.c` |
 | `battle_effects` | `Fenrir` | `src_custom/battle_effects/fenrir.c` |
 | `battle_effects` | `Piranha Army` | `src_custom/battle_effects/piranha_army.c` |
-| `card_passives` | `Hayabusa Knight` | `src_custom/card_passives/hayabusa_knight.c` |
 | `card_passives` | `Mermaid Knight` | `src_custom/card_passives/mermaid_knight.c` |
 | `card_passives` | `Blue-Eyes Chaos Max Dragon` | `src_custom/card_passives/blue_eyes_chaos_max_dragon.c` |
 | `card_passives` | `Tyrant Dragon` | `src_custom/card_passives/tyrant_dragon.c` |
@@ -188,7 +186,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `battle_effects` | `Sasuke Samurai #3` | `src_custom/battle_effects/sasuke_samurai_3.c` |
 | `battle_effects` | `Sasuke Samurai` | `src_custom/battle_effects/sasuke_samurai.c` |
 | `battle_effects` | `Guardian Angel Joan` | `src_custom/battle_effects/guardian_angel_joan.c` |
-| `battle_effects` | `Royal Knight` | `src_custom/battle_effects/royal_knight.c` |
 | `battle_effects` | `Elemental HERO Flame Wingman` | `src_custom/battle_effects/elemental_hero_flame_wingman.c` |
 | `battle_effects` | `Elemental HERO Steam Healer` | `src_custom/battle_effects/elemental_hero_steam_healer.c` |
 | `battle_effects` | `Lesser Fiend` | `src_custom/battle_effects/lesser_fiend.c` |
@@ -265,7 +262,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `spell_effects` | `Celestial Sword Eatos` | `src_custom/spell_effects/celestial_sword_eatos.c` |
 | `spell_effects` | `Chaos Form` | `src_custom/spell_effects/chaos_form.c` |
 | `trap_effects` | `Break The Destiny` | `src_custom/trap_effects/break_the_destiny.c` |
-| `activated_effects` | `Birdface` | `src_custom/activated_effects/birdface.c` |
 | `permanent_effects` | `Cannonball Spear Shellfish` | `src_custom/permanent_effects/cannonball_spear_shellfish.c` |
 | `activated_effects` | `Blue Eyes Alternative Ultimate Dragon` | `src_custom/activated_effects/blue_eyes_alternative_ultimate_dragon.c` |
 | `spell_effects` | `Chicken Game` | `src_custom/spell_effects/chicken_game.c` |
@@ -1105,8 +1101,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Warm Worm` | `src_custom/activated_effects/warm_worm.c` |
 | `activated_effects` | `Zeradias Herald Of Heaven` | `src_custom/activated_effects/zeradias_herald_of_heaven.c` |
 | `activated_effects` | `The Agent Of Mysteru Earth` | `src_custom/activated_effects/the_agent_of_mysteru_earth.c` |
-|	`turn_effects`	|	`Bowganian`	|	`src_custom/turn_effects/bowganian.c`	|
-|	`turn_effects`	|	`Solar Flare Dragon`	|	`src_custom/turn_effects/solar_flare_dragon.c`	|
 |	`turn_effects`	|	`Ebon Magician Curran`	|	`src_custom/turn_effects/ebon_magician_curran.c`	|
 |	`turn_effects`	|	`Dancing Fairy`	|	`src_custom/turn_effects/dancing_fairy.c`	|
 |	`turn_effects`	|	`Spirit of the Breeze`	|	`src_custom/turn_effects/spirit_of_the_breeze.c`	|

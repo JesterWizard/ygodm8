@@ -267,8 +267,6 @@ extern unsigned char CanActivateURIA_LORD_OF_SEARING_FLAMES(void);
 extern void ActivateURIA_LORD_OF_SEARING_FLAMESEffect(void);
 extern unsigned char CanActivateRAVIEL_LORD_OF_PHANTASMS(void);
 extern void ActivateRAVIEL_LORD_OF_PHANTASMSEffect(void);
-extern unsigned char CanActivateBIRDFACE(void);
-extern void ActivateBIRDFACEEffect(void);
 extern unsigned char CanActivateBLUE_EYES_ALTERNATIVE_ULTIMATE_DRAGON(void);
 extern void ActivateBLUE_EYES_ALTERNATIVE_ULTIMATE_DRAGONEffect(void);
 extern unsigned char CanActivateCHIMERATECH_FORTRESS_DRAGON(void);

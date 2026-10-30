@@ -72,7 +72,6 @@
 #include "amazoness_trainee.h"
 #include "amazoness_sage.h"
 #include "guardian_angel_joan.h"
-#include "royal_knight.h"
 #include "elemental_hero_steam_healer.h"
 #include "elemental_hero_flame_wingman.h"
 #include "elemental_hero_core.h"
@@ -495,7 +494,6 @@ void InitBoard__Replacement(void) {
   ClearAmazonessTraineePending();
   ClearAmazonessSagePending();
   ClearGuardianAngelJoanPending();
-  ClearRoyalKnightPending();
   ClearElementalHeroSteamHealerPending();
   ClearElementalHeroFlameWingmanPending();
   GladiatorBeast_ClearBattlePhaseActive();

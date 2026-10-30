@@ -17,7 +17,6 @@
 #include "cats_ear_tribe.h"
 #include "spirit_ryu.h"
 #include "graveyard_effects.h"
-#include "hayabusa_knight.h"
 #include "mermaid_knight.h"
 #include "tyrant_wing.h"
 #include "arcana_force_ex_the_dark_ruler.h"
@@ -64,7 +63,6 @@ void ResolveAmazonessSpyBattleEffect(void);
 void ResolveAmazonessTraineeBattleEffect(void);
 void ResolveAmazonessSageBattleEffect(void);
 void ResolveGuardianAngelJoanBattleEffect(void);
-void ResolveRoyalKnightBattleEffect(void);
 void ResolveElementalHeroSteamHealerBattleEffect(void);
 void ResolveElementalHeroFlameWingmanBattleEffect(void);
 void ResolveLesserFiendBattleEffect(void);
@@ -204,7 +202,6 @@ void TryResumeInterruptedAttackAfterDrainingShield(void)
   DebugRuleset_MarkAttackUsed();
   TheDarkDoor_MarkAttackUsed();
   CheckGraveyardAndLoserFlags();
-  TryUnlockHayabusaKnightForSecondAttack(attacker);
   TryUnlockMermaidKnightForSecondAttack(attacker);
   TryUnlockCyberTwinDragonForSecondAttack(attacker);
   TryUnlockTheTripperMercuryForSecondAttack(attacker);
@@ -243,7 +240,6 @@ void TryResumeInterruptedAttackAfterDrainingShield(void)
   ResolveAmazonessTraineeBattleEffect();
   ResolveAmazonessSageBattleEffect();
   ResolveGuardianAngelJoanBattleEffect();
-  ResolveRoyalKnightBattleEffect();
   ResolveElementalHeroSteamHealerBattleEffect();
   ResolveElementalHeroFlameWingmanBattleEffect();
   ResolveLesserFiendBattleEffect();

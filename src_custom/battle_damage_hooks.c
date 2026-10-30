@@ -11,7 +11,6 @@
 #include "graveyard_effects.h"
 #include "the_unhappy_maiden.h"
 #include "mad_sword_beast.h"
-#include "dark_driceratops.h"
 #include "yata_garasu.h"
 #include "fenrir.h"
 #include "piranha_army.h"
@@ -19,7 +18,6 @@
 #include "ghost_knight_of_jackal.h"
 #include "guardian_angel_joan.h"
 #include "light_barrier.h"
-#include "royal_knight.h"
 #include "elemental_hero_steam_healer.h"
 #include "elemental_hero_flame_wingman.h"
 #include "lesser_fiend.h"
@@ -454,7 +452,6 @@ void CheckGraveyardAndLoserFlags__Replacement(void) {
   ApplyAmazonessEmpressPiercingBattleEffect();
   ApplyAncientGearGolemPiercingBattleEffect();
   ApplyMadSwordBeastBattleEffect();
-  ApplyDarkDriceratopsBattleEffect();
   ApplySimplePiercersBattleEffect();
   ApplyCyberEndDragonPiercingBattleEffect();
   ApplyElementalHeroBladedgePiercingBattleEffect();
@@ -611,7 +608,6 @@ void CheckGraveyardAndLoserFlags__Replacement(void) {
   ApplyTheUnhappyMaidenBattleEffect();
   ApplyGuardianAngelJoanBattleEffect();
   ApplyLightBarrierBattleEffect();
-  ApplyRoyalKnightBattleEffect();
   ApplyElementalHeroSteamHealerBattleEffect();
   ApplyElementalHeroFlameWingmanBattleEffect();
   ApplyElementalHeroKnospeBattleEffect();

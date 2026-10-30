@@ -1186,7 +1186,15 @@
        {"op": "SK_RETURN_TO_HAND", "who": "BOTH", "zone": "SPELL_TRAP", "count": 1, "pick": true,
         "filter": {"card_kind": "SPELL_OR_TRAP"}},
        {"op": "SK_RETURN_TO_HAND", "who": "BOTH", "zone": "SPELL_TRAP", "count": 1, "pick": true,
-        "filter": {"card_kind": "SPELL_OR_TRAP"}}]}
+        "filter": {"card_kind": "SPELL_OR_TRAP"}}]},
+    {"cardId": "BOWGANIAN", "trigger": "ON_STANDBY", "comment": "During each of your Standby Phases: inflict 600 damage to your opponent.", "steps": [{"op": "SK_CHANGE_LP", "who": "OPP", "amount": -600}]},
+    {"cardId": "CURE_MERMAID", "trigger": "ON_STANDBY", "comment": "During each of your Standby Phases, while this card is face-up: gain 800 LP.", "steps": [{"op": "SK_CHANGE_LP", "who": "SELF", "amount": 800}]},
+    {"cardId": "SOLAR_FLARE_DRAGON", "comment": "Approved: During each of your End Phases: Inflict 500 damage to your opponent.", "trigger": "ON_END_PHASE", "steps": [{"op": "SK_CHANGE_LP", "who": "OPP", "amount": -500}]},
+    {"cardId": "DARK_DRICERATOPS", "trigger": "RULE", "rules": ["PIERCING"], "comment": "If this card attacks a Defense Position monster, inflict piercing battle damage. (PIERCING; the piercing check runs on the Defense Position attack actions, per research.)"},
+    {"cardId": "HAYABUSA_KNIGHT", "trigger": "RULE", "rules": ["EXTRA_ATTACK"], "comment": "This card can attack twice during each Battle Phase."},
+    {"cardId": "NIGHTMARE_HORSE", "trigger": "RULE", "rules": ["DIRECT_ATTACK"], "comment": "This card can attack your opponent's Life Points directly, even if they control monsters."},
+    {"cardId": "BIRDFACE", "trigger": "ON_BATTLE_DESTROYED", "comment": "When this card is destroyed by battle and sent to the GY: Add 1 Harpie Lady from your Deck to your hand.", "steps": [{"op": "SK_SEARCH", "count": 1, "filter": {"card_id": "HARPIE_LADY"}}]},
+    {"cardId": "ROYAL_KNIGHT", "comment": "Approved: gain LP equal to the DEF of the destroyed monster (ON_BATTLE_DESTROYS; LAST_CARD uses base DEF from card data).", "trigger": "ON_BATTLE_DESTROYS", "steps": [{"op": "SK_CHANGE_LP", "who": "SELF", "amount": {"from": "LAST_CARD", "stat": "DEF", "sign": 1}}]}
   ],
   "effects": [
     {"cardId": "CARD_NONE", "kind": "SPELL", "type": "CONTINUOUS", "code": "ON_DAMAGE_CALC",

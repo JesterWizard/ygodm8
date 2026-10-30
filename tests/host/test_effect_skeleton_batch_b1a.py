@@ -310,7 +310,8 @@ class B1aLegacyRemovalTests(unittest.TestCase):
         self.assertNotIn("MATAZA_THE_ZAPPER", text)
 
     def test_hayabusa_second_attack_no_longer_names_mataza(self):
-        self.assertNotIn("MATAZA_THE_ZAPPER", _read(ROOT / "src_custom" / "card_passives" / "hayabusa_knight.c"))
+        self.assertFalse((ROOT / "src_custom" / "card_passives" / "hayabusa_knight.c").exists())
+        self.assertFalse((ROOT / "include" / "hayabusa_knight.h").exists())
 
     def test_mefist_and_airknight_pending_ram_symbols_are_gone(self):
         text = _read(RAM_MAP_S)

@@ -42,7 +42,6 @@
 #include "ancient_gear_cannon.h"
 #include "el_shaddoll_wendigo.h"
 #include "ancient_gear_frame.h"
-#include "birdface.h"
 #include "babycerasaurus.h"
 #include "charm_of_shabti.h"
 #include "colossal_fighter.h"
@@ -129,7 +128,6 @@ void EffectEvent_EnsureInit(void)
   DestinyHeroDoubleDude_EnsureInit();
   EvilHeroDarkestKnight_EnsureInit();
   AncientGearFrame_EnsureInit();
-  Birdface_EnsureInit();
   TroopDragon_EnsureInit();
   ColossalFighter_EnsureInit();
   MorphtronicCameran_EnsureInit();

@@ -19,7 +19,6 @@
 #include "cats_ear_tribe.h"
 #include "spirit_ryu.h"
 #include "embodiment_of_apophis.h"
-#include "hayabusa_knight.h"
 #include "mermaid_knight.h"
 #include "cyber_twin_dragon.h"
 #include "the_tripper_mercury.h"
@@ -270,7 +269,6 @@ static void AiAttackDirect(struct DuelCard *attacker) {
   EffectEvent_AttackResolved(NULL);
   ResolveDDWarriorBattleEffect();
   ResolveLesserFiendBattleEffect();
-  TryUnlockHayabusaKnightForSecondAttack(attacker);
   TryUnlockMermaidKnightForSecondAttack(attacker);
   TryUnlockCyberTwinDragonForSecondAttack(attacker);
   TryUnlockTheTripperMercuryForSecondAttack(attacker);
@@ -357,7 +355,6 @@ static void AiAttackMonster(struct DuelCard *attacker, struct DuelCard *defender
   EffectEvent_AttackResolved(defender);
   ResolveDDWarriorBattleEffect();
   ResolveLesserFiendBattleEffect();
-  TryUnlockHayabusaKnightForSecondAttack(attacker);
   TryUnlockMermaidKnightForSecondAttack(attacker);
   TryUnlockCyberTwinDragonForSecondAttack(attacker);
   TryUnlockTheTripperMercuryForSecondAttack(attacker);
