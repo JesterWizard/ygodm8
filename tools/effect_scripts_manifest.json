@@ -958,6 +958,73 @@
      "comment": "B3a: designer decision: On-Summon instead of End Phase. The battle banish and the permanent-scan add are dropped.",
      "steps": [
        {"op": "SK_ADD_FROM_GY", "count": 1, "filter": {"card_kind": "SPELL"}}
+     ]},
+    {"cardId": "BURNING_LAND", "kind": "SPELL", "trigger": "ON_STANDBY",
+     "comment": "B3b: the controller's own Standby Phase: the controller takes 500 (per face-up copy). The activation and its field-spell destroy stay in C (spell_effects/burning_land.c).",
+     "steps": [
+       {"op": "SK_CHANGE_LP", "who": "SELF", "amount": -500}
+     ]},
+    {"cardId": "BURNING_LAND", "kind": "SPELL", "trigger": "ON_END_PHASE",
+     "comment": "B3b: fires at the turn boundary into the opponent's turn (the copy sits on the side whose turn just ended), so the opponent takes 500 at their own Standby Phase. Per face-up copy.",
+     "steps": [
+       {"op": "SK_CHANGE_LP", "who": "OPP", "amount": -500}
+     ]},
+    {"cardId": "BIG_BANG_SHOT", "kind": "SPELL", "trigger": "ACTIVATE",
+     "comment": "B3b: normal Spell. Designer decision: choose 1 face-up monster you control; it gains 1 perm stage (500 ATK and DEF) for good. The spell goes to the GY after resolving. Piercing and banish are dropped.",
+     "steps": [
+       {"op": "SK_STAGE", "who": "SELF", "mode": "PERM", "count": 1, "amount": 1, "pick": true}
+     ]},
+    {"cardId": "PREMATURE_BURIAL", "kind": "SPELL", "trigger": "ACTIVATE",
+     "comment": "B3b: pay 800 LP, then Special Summon the most recent monster in your GY. No equip link (the summon is not destroyed when this card leaves) and no GY choice (newest GY match is taken). Goes to the GY after resolving.",
+     "steps": [
+       {"op": "SK_REQUIRE", "lp_min": 800},
+       {"op": "SK_CHANGE_LP", "who": "SELF", "amount": -800},
+       {"op": "SK_SPECIAL_SUMMON", "from": "GRAVEYARD", "count": 1, "filter": {"card_kind": "MONSTER"}}
+     ]},
+    {"cardId": "MASK_OF_THE_ACCURSED", "kind": "SPELL", "trigger": "ACTIVATE", "stays_on_field": true,
+     "comment": "B3b: Nightmare Wheel shape. Bind 1 monster your opponent controls: it cannot attack. The bind ends and this card is destroyed when the target leaves. The Standby damage is the ON_STANDBY entry.",
+     "steps": [
+       {"op": "SK_BIND", "who": "OPP", "pick": true, "rules": ["CANNOT_ATTACK"], "destroy_self_when_target_leaves": true}
+     ]},
+    {"cardId": "MASK_OF_THE_ACCURSED", "kind": "SPELL", "trigger": "ON_STANDBY",
+     "comment": "B3b: during your Standby Phase, inflict 500 damage to your opponent (per face-up copy).",
+     "steps": [
+       {"op": "SK_CHANGE_LP", "who": "OPP", "amount": -500}
+     ]},
+    {"cardId": "ROYAL_MAGICAL_LIBRARY", "trigger": "ON_ANY_SPELL", "show_text": false,
+     "comment": "B3b: each time a Spell is activated (either player), place 1 Spell Counter at activation, max 3. Replaces the on-resolve counter in spell_counter_on_resolve.c.",
+     "steps": [
+       {"op": "SK_ADD_COUNTER", "count": 1, "max": 3}
+     ]},
+    {"cardId": "ROYAL_MAGICAL_LIBRARY", "trigger": "IGNITION", "opt": false,
+     "comment": "B3b: remove 3 Spell Counters: draw 1 card. No once-per-turn limit (the counters are the limit).",
+     "steps": [
+       {"op": "SK_REMOVE_COUNTER", "count": 3},
+       {"op": "SK_DRAW", "who": "SELF", "count": 1}
+     ]},
+    {"cardId": "SKILLED_DARK_MAGICIAN", "trigger": "ON_ANY_SPELL", "show_text": false,
+     "comment": "B3b: each time a Spell is activated (either player), place 1 Spell Counter at activation, max 3.",
+     "steps": [
+       {"op": "SK_ADD_COUNTER", "count": 1, "max": 3}
+     ]},
+    {"cardId": "SKILLED_DARK_MAGICIAN", "trigger": "IGNITION",
+     "comment": "B3b: remove 3 Spell Counters, send this card to the GY, then Special Summon 1 Dark Magician from your Deck (Deck only; hand and GY dropped).",
+     "steps": [
+       {"op": "SK_REMOVE_COUNTER", "count": 3},
+       {"op": "SK_SEND_SELF_TO_GY"},
+       {"op": "SK_SPECIAL_SUMMON", "from": "DECK", "count": 1, "filter": {"card_kind": "MONSTER", "card_id": "DARK_MAGICIAN"}}
+     ]},
+    {"cardId": "SKILLED_WHITE_MAGICIAN", "trigger": "ON_ANY_SPELL", "show_text": false,
+     "comment": "B3b: each time a Spell is activated (either player), place 1 Spell Counter at activation, max 3.",
+     "steps": [
+       {"op": "SK_ADD_COUNTER", "count": 1, "max": 3}
+     ]},
+    {"cardId": "SKILLED_WHITE_MAGICIAN", "trigger": "IGNITION",
+     "comment": "B3b: remove 3 Spell Counters, send this card to the GY, then Special Summon 1 Buster Blader from your Deck (Deck only; hand and GY dropped).",
+     "steps": [
+       {"op": "SK_REMOVE_COUNTER", "count": 3},
+       {"op": "SK_SEND_SELF_TO_GY"},
+       {"op": "SK_SPECIAL_SUMMON", "from": "DECK", "count": 1, "filter": {"card_kind": "MONSTER", "card_id": "BUSTER_BLADER"}}
      ]}
   ],
   "effects": [

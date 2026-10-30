@@ -19,7 +19,7 @@ static const char sEffectFilterName9[] __attribute__((section(".text"))) = "Grav
 static const char sEffectFilterName19[] __attribute__((section(".text"))) = "Amazoness";
 static const char sEffectFilterName22[] __attribute__((section(".text"))) = "Amazoness";
 
-static const struct EffectFilter sEffectFilters[26] __attribute__((section(".text"))) = {
+static const struct EffectFilter sEffectFilters[28] __attribute__((section(".text"))) = {
   { EFFECT_FILTER_KIND_ANY, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, NULL }, /* 0 */
   { EFFECT_FILTER_KIND_ANY, EFFECT_FILTER_FACE_UP_ONLY, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, NULL }, /* 1 */
   { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 0xFF, 1500, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, NULL }, /* 2 */
@@ -46,6 +46,8 @@ static const struct EffectFilter sEffectFilters[26] __attribute__((section(".tex
   { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_EXCLUDE_SELF | EFFECT_FILTER_FACE_UP_ONLY, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, NULL }, /* 23 */
   { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_HAS_ATTRIBUTE, 0, ATTRIBUTE_WIND, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, NULL }, /* 24 */
   { EFFECT_FILTER_KIND_SPELL, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, NULL }, /* 25 */
+  { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, DARK_MAGICIAN, 0, NULL }, /* 26 */
+  { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, BUSTER_BLADER, 0, NULL }, /* 27 */
 };
 
 static const struct EffectScriptStep sONE_DAY_OF_PEACESteps[] __attribute__((section(".text"))) = {
@@ -731,6 +733,84 @@ static const struct EffectScriptStep sHORUS_THE_BLACK_FLAME_DRAGON_LV8Steps[] __
 static const struct EffectScriptStep sDARK_MAGICIAN_OF_CHAOSSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_SK_ADD_FROM_GY, 0, 0, 1, 0, 25 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sBURNING_LANDSteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_CHANGE_LP, EFFECT_WHO_SELF, 0, 0, -500, 0 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sBURNING_LAND_2Steps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_CHANGE_LP, EFFECT_WHO_OPP, 0, 0, -500, 0 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sBIG_BANG_SHOTSteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_STAGE, EFFECT_WHO_SELF, (0 | EFFECT_STEP_PICK), 1, 1, 0 },
+  { EFFECT_SCRIPT_SK_DESTROY_SELF, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sPREMATURE_BURIALSteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_REQUIRE, EFFECT_WHO_SELF, EFFECT_REQ_LP_MIN, 0, 800, 0 },
+  { EFFECT_SCRIPT_SK_CHANGE_LP, EFFECT_WHO_SELF, 0, 0, -800, 0 },
+  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, 0, EFFECT_ZONE_GRAVEYARD, 1, 0, 10 },
+  { EFFECT_SCRIPT_SK_DESTROY_SELF, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sMASK_OF_THE_ACCURSEDSteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_BIND, EFFECT_WHO_OPP, EFFECT_STEP_PICK, EFFECT_BIND_DESTROY_SELF, (EFFECT_RULE_CANNOT_ATTACK), 0 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sMASK_OF_THE_ACCURSED_2Steps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_CHANGE_LP, EFFECT_WHO_OPP, 0, 0, -500, 0 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sROYAL_MAGICAL_LIBRARYSteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SK_ADD_COUNTER, 0, 3, 1, 0, 0 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sROYAL_MAGICAL_LIBRARY_2Steps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_REMOVE_COUNTER, 0, 0, 3, 0, 0 },
+  { EFFECT_SCRIPT_SK_DRAW, EFFECT_WHO_SELF, 0, 1, 0, 0 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sSKILLED_DARK_MAGICIANSteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SK_ADD_COUNTER, 0, 3, 1, 0, 0 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sSKILLED_DARK_MAGICIAN_2Steps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_REMOVE_COUNTER, 0, 0, 3, 0, 0 },
+  { EFFECT_SCRIPT_SK_SEND_SELF_TO_GY, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, 0, EFFECT_ZONE_DECK, 1, 0, 26 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sSKILLED_WHITE_MAGICIANSteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SK_ADD_COUNTER, 0, 3, 1, 0, 0 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sSKILLED_WHITE_MAGICIAN_2Steps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_REMOVE_COUNTER, 0, 0, 3, 0, 0 },
+  { EFFECT_SCRIPT_SK_SEND_SELF_TO_GY, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, 0, EFFECT_ZONE_DECK, 1, 0, 27 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
@@ -1694,6 +1774,114 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     EFFECT_KIND_PERMANENT,
     ARRAY_COUNT(sDARK_MAGICIAN_OF_CHAOSSteps),
     sDARK_MAGICIAN_OF_CHAOSSteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+  },
+  {
+    BURNING_LAND,
+    EFFECT_KIND_SPELL,
+    ARRAY_COUNT(sBURNING_LANDSteps),
+    sBURNING_LANDSteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+  },
+  {
+    BURNING_LAND,
+    EFFECT_KIND_SPELL,
+    ARRAY_COUNT(sBURNING_LAND_2Steps),
+    sBURNING_LAND_2Steps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+  },
+  {
+    BIG_BANG_SHOT,
+    EFFECT_KIND_SPELL,
+    ARRAY_COUNT(sBIG_BANG_SHOTSteps),
+    sBIG_BANG_SHOTSteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+  },
+  {
+    PREMATURE_BURIAL,
+    EFFECT_KIND_SPELL,
+    ARRAY_COUNT(sPREMATURE_BURIALSteps),
+    sPREMATURE_BURIALSteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+  },
+  {
+    MASK_OF_THE_ACCURSED,
+    EFFECT_KIND_SPELL,
+    ARRAY_COUNT(sMASK_OF_THE_ACCURSEDSteps),
+    sMASK_OF_THE_ACCURSEDSteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+  },
+  {
+    MASK_OF_THE_ACCURSED,
+    EFFECT_KIND_SPELL,
+    ARRAY_COUNT(sMASK_OF_THE_ACCURSED_2Steps),
+    sMASK_OF_THE_ACCURSED_2Steps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+  },
+  {
+    ROYAL_MAGICAL_LIBRARY,
+    EFFECT_KIND_PERMANENT,
+    ARRAY_COUNT(sROYAL_MAGICAL_LIBRARYSteps),
+    sROYAL_MAGICAL_LIBRARYSteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+  },
+  {
+    ROYAL_MAGICAL_LIBRARY,
+    EFFECT_KIND_ACTIVATED,
+    ARRAY_COUNT(sROYAL_MAGICAL_LIBRARY_2Steps),
+    sROYAL_MAGICAL_LIBRARY_2Steps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+  },
+  {
+    SKILLED_DARK_MAGICIAN,
+    EFFECT_KIND_PERMANENT,
+    ARRAY_COUNT(sSKILLED_DARK_MAGICIANSteps),
+    sSKILLED_DARK_MAGICIANSteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+  },
+  {
+    SKILLED_DARK_MAGICIAN,
+    EFFECT_KIND_ACTIVATED,
+    ARRAY_COUNT(sSKILLED_DARK_MAGICIAN_2Steps),
+    sSKILLED_DARK_MAGICIAN_2Steps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+  },
+  {
+    SKILLED_WHITE_MAGICIAN,
+    EFFECT_KIND_PERMANENT,
+    ARRAY_COUNT(sSKILLED_WHITE_MAGICIANSteps),
+    sSKILLED_WHITE_MAGICIANSteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+  },
+  {
+    SKILLED_WHITE_MAGICIAN,
+    EFFECT_KIND_ACTIVATED,
+    ARRAY_COUNT(sSKILLED_WHITE_MAGICIAN_2Steps),
+    sSKILLED_WHITE_MAGICIAN_2Steps,
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,

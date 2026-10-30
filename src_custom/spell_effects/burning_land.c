@@ -5,11 +5,7 @@
 #include "constants/spell_effects.h"
 #include "custom_field_spell.h"
 #include "duel_helpers.h"
-#include "imperial_order.h"
-#include "world_suppression.h"
 #include "spell_effects.h"
-
-#define BURNING_LAND_STANDBY_DAMAGE 500
 
 void SetDuelFieldGfx(u8 field);
 
@@ -79,38 +75,6 @@ static void DestroyOtherFieldSpellsOnBoard(struct DuelCard *activatingZone)
 u8 IsActivatedBurningLandZone(const struct DuelCard *zone)
 {
   return zone != NULL && zone->id == BURNING_LAND && zone->isFaceUp == TRUE;
-}
-
-u8 IsBurningLandActiveOnField(void)
-{
-  u8 row;
-  u8 i;
-
-  if (IsImperialOrderNegatingSpell(BURNING_LAND))
-    return FALSE;
-
-  if (IsWorldSuppressionNegatingFieldSpell(BURNING_LAND))
-    return FALSE;
-
-  for (row = OPPONENT_BACKROW; row <= PLAYER_BACKROW; row++) {
-    for (i = 0; i < MAX_ZONES_IN_ROW; i++) {
-      if (IsActivatedBurningLandZone(gFixedZones[row][i]))
-        return TRUE;
-    }
-  }
-
-  return FALSE;
-}
-
-void TryApplyBurningLandStandbyDamage(void)
-{
-  if (!IsBurningLandActiveOnField() || IsDuelOver() == TRUE)
-    return;
-
-  Duel_ShowEffectText(BURNING_LAND);
-
-  if (Duel_ChangeLp(ACTIVE_DUELIST, -BURNING_LAND_STANDBY_DAMAGE, TRUE) == DUEL_ACTION_DUEL_OVER)
-    return;
 }
 
 APPEND_TEXT void EffectBurningLand(void)

@@ -95,9 +95,6 @@ _kernel_malloc_ewram gElementalHeroGaiaBoostCellIndex, 2
 @ ATK Gaia gained from its fusion effect while still on field.
 _kernel_malloc_ewram gElementalHeroGaiaBoostAmount, 2
 
-@ Big Bang Shot equip markers: 3 slots per duelist (target fixed col+1, 0=inactive).
-_kernel_malloc_ewram_array gBigBangShotTargetCol, 6
-
 @ Zone used by the most recent GetFinalStage call before SetFinalStat.
 _kernel_malloc_ewram gSetFinalStatZone, 4
 

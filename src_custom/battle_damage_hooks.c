@@ -107,7 +107,6 @@
 #include "clock_tower_prison.h"
 #include "tornado_wall.h"
 #include "arcana_force_xiv_temperance.h"
-#include "big_bang_shot.h"
 #include "h_heated_heart.h"
 #include "cyber_end_dragon.h"
 #include "elemental_hero_bladedge.h"
@@ -460,7 +459,6 @@ void CheckGraveyardAndLoserFlags__Replacement(void) {
   ApplyCyberEndDragonPiercingBattleEffect();
   ApplyElementalHeroBladedgePiercingBattleEffect();
   ApplyElementalHeroPlasmaVicePiercingBattleEffect();
-  ApplyBigBangShotPiercingBattleEffect();
   ApplyHHeatedHeartPiercingBattleEffect();
   ApplyDragonsRagePiercingBattleEffect();
   ApplyMeteorainPiercingBattleEffect();

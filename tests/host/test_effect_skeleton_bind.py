@@ -249,7 +249,9 @@ class TestPerCopyTurnRows(unittest.TestCase):
     def test_every_manifest_turn_entry_has_the_flag(self):
         data = json.loads(_read(MANIFEST))
         turn = [s for s in data["scripts"] if s.get("trigger") in ("ON_STANDBY", "ON_END_PHASE")]
-        self.assertEqual([s["cardId"] for s in turn], ["NIGHTMARE_WHEEL"])
+        # B3b adds the Standby rows of Burning Land (two) and Mask of the Accursed (one).
+        self.assertEqual(sorted(s["cardId"] for s in turn),
+                         ["BURNING_LAND", "BURNING_LAND", "MASK_OF_THE_ACCURSED", "NIGHTMARE_WHEEL"])
         standby = [r for r in _registry_rows(CARD) if "EFFECT_EVENT_ON_TURN_STANDBY" in r]
         self.assertEqual(len(standby), 1)
         self.assertIn("EFFECT_FLAG_PER_COPY", standby[0])
@@ -325,7 +327,7 @@ class TestLegacyWiringRemoved(unittest.TestCase):
     def test_tally_row_and_total_updated(self):
         tally = _read(TALLY_MD)
         self.assertNotIn("nightmare_wheel.c", tally)
-        self.assertIn("- `1187` effects", tally)
+        self.assertIn("- `1178` effects", tally)  # B3b removed nine tally rows (1187 - 9)
 
     def test_pre_activation_branch_and_cursor_cases_are_gone(self):
         text = _read(CODE_8043_C)

@@ -23,7 +23,6 @@
 #include "ojama_trio.h"
 #include "riryoku.h"
 #include "power_bond.h"
-#include "big_bang_shot.h"
 #include "h_heated_heart.h"
 #include "lemuria_the_forgotten_city.h"
 #include "mirror_wall.h"
@@ -491,7 +490,7 @@ int GetSpellType__Replacement(u16 cardId) {
       || cardId == DARK_SNAKE_SYNDROME || cardId == GRAVEKEEPERS_SERVANT
       || cardId == E_EMERGENCY_CALL || cardId == FUTURE_FUSION
       || cardId == VALHALLA_HALL_OF_THE_FALLEN || cardId == COURT_OF_JUSTICE
-      || cardId == AUTONOMOUS_ACTION_UNIT || cardId == PREMATURE_BURIAL
+      || cardId == AUTONOMOUS_ACTION_UNIT
       || cardId == ARCANE_BARRIER || cardId == AROMA_GARDEN
       || cardId == CALL_OF_THE_MUMMY || cardId == CHICKEN_GAME
       || cardId == DRAGON_RAVINE
@@ -508,7 +507,7 @@ int GetSpellType__Replacement(u16 cardId) {
   /* Dynamic equip spells (RegisterDynamicEquip + IsActiveDynamicEquipSpellZone). */
   if (cardId == MAGE_POWER || cardId == UNITED_WE_STAND
       || cardId == TWIN_SWORDS_OF_FLASHING_LIGHT_TRYCE || cardId == RAREGOLD_ARMOR
-      || cardId == BIG_BANG_SHOT || cardId == H_HEATED_HEART
+      || cardId == H_HEATED_HEART
       || cardId == AMAZONESS_HEIRLOOM
       || cardId == ANCIENT_GEAR_FIST || cardId == ANCIENT_GEAR_TANK
       || cardId == BUBBLE_BLASTER || cardId == CELESTIAL_SWORD_EATOS
@@ -661,7 +660,6 @@ void ApplyFieldZoneStatsToCardInfo(struct DuelCard *zone)
   ApplyRiryokuAtkDeltaToCardInfo(zone);
   ApplyLightEndDragonDefStagesToCardInfo(zone);
   ApplyPowerBondAtkBonusToCardInfo(zone);
-  ApplyBigBangShotAtkBonusToCardInfo(zone);
   ApplyHeatedHeartAtkBonusToCardInfo(zone);
   ApplyAncientGearTankAtkBonusToCardInfo(zone);
   ApplyBubbleBlasterAtkBonusToCardInfo(zone);
@@ -828,7 +826,6 @@ void SetFinalStat__Replacement(struct StatMod *ptr) {
     ApplyRiryokuAtkDeltaToCardInfo(gSetFinalStatZone);
     ApplyLightEndDragonDefStagesToCardInfo(gSetFinalStatZone);
     ApplyPowerBondAtkBonusToCardInfo(gSetFinalStatZone);
-    ApplyBigBangShotAtkBonusToCardInfo(gSetFinalStatZone);
     ApplyHeatedHeartAtkBonusToCardInfo(gSetFinalStatZone);
     ApplyAncientGearTankAtkBonusToCardInfo(gSetFinalStatZone);
     ApplyBubbleBlasterAtkBonusToCardInfo(gSetFinalStatZone);

@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `1187` effects
+- `1178` effects
 
 ## Tally
 
@@ -20,7 +20,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `permanent_effects` | `The Winged Dragon Of Ra Sphere Mode` | `src_custom/activated_effects/the_winged_dragon_of_ra_sphere_mode.c` |
 | `activated_effects` | `Harpies Pet Baby Dragon` | `src_custom/activated_effects/harpies_pet_baby_dragon.c` |
 | `card_passives` | `Chaos Command Magician` | `src_custom/card_passives/chaos_command_magician.c` |
-| `spell_effects` | `Big Bang Shot` | `src_custom/spell_effects/big_bang_shot.c` |
 | `activated_effects` | `Levia Dragon Daedalus` | `src_custom/activated_effects/levia_dragon_daedalus.c` |
 | `activated_effects` | `Ryu-Kishin Clown` | `src_custom/activated_effects/ryu_kishin_clown.c` |
 | `spell_effects` | `Sparks` | `src_custom/spell_effects/sparks.c` |
@@ -252,7 +251,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `permanent_effects` | `The Despair Uranus` | `src_custom/permanent_effects/the_despair_uranus.c` |
 | `turn_effects` | `The Supremacy Sun` | `src_custom/turn_effects/the_supremacy_sun.c` |
 | `spell_effects` | `Court Of Justice` | `src_custom/spell_effects/court_of_justice.c` |
-| `spell_effects` | `Premature Burial` | `src_custom/spell_effects/premature_burial.c` |
 | `permanent_effects` | `The Wicked Avatar` | `src_custom/permanent_effects/the_wicked_avatar.c` |
 | `spell_effects` | `Tribute Doll` | `src_custom/spell_effects/tribute_doll.c` |
 | `spell_effects` | `Trade In` | `src_custom/spell_effects/trade_in.c` |
@@ -388,7 +386,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Man Thro Tro` | `src_custom/activated_effects/man_thro_tro.c` |
 | `activated_effects` | `Marshmallon` | `src_custom/activated_effects/marshmallon.c` |
 | `spell_effects` | `Mask Of Dispel` | `src_custom/spell_effects/mask_of_dispel.c` |
-| `spell_effects` | `Mask Of The Accursed` | `src_custom/spell_effects/mask_of_the_accursed.c` |
 | `spell_effects` | `Mausoleum Of The Emperor` | `src_custom/spell_effects/mausoleum_of_the_emperor.c` |
 | `activated_effects` | `Master Peace The True Dracoslaying King` | `src_custom/activated_effects/master_peace_the_true_dracoslaying_king.c` |
 | `activated_effects` | `Magical Scientist` | `src_custom/activated_effects/magical_scientist.c` |
@@ -398,9 +395,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Marshmallon` | `src_custom/activated_effects/marshmallon.c` |
 | `spell_effects` | `Mask Of Dispel` | `src_custom/spell_effects/mask_of_dispel.c` |
 | `activated_effects` | `Master Peace The True Dracoslaying King` | `src_custom/activated_effects/master_peace_the_true_dracoslaying_king.c` |
-| `spell_effects` | `Mask Of The Accursed` | `src_custom/spell_effects/mask_of_the_accursed.c` |
 | `spell_effects` | `Mausoleum Of The Emperor` | `src_custom/spell_effects/mausoleum_of_the_emperor.c` |
-| `spell_effects` | `Mask Of The Accursed` | `src_custom/spell_effects/mask_of_the_accursed.c` |
 | `spell_effects` | `Mausoleum Of The Emperor` | `src_custom/spell_effects/mausoleum_of_the_emperor.c` |
 | `activated_effects` | `Mazera Deville` | `src_custom/activated_effects/mazera_deville.c` |
 | `spell_effects` | `Metamorphosis` | `src_custom/spell_effects/metamorphosis.c` |
@@ -430,14 +425,10 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `trap_effects` | `Prophecy` | `src_custom/trap_effects/prophecy.c` |
 | `activated_effects` | `Protector Of The Sanctuary` | `src_custom/activated_effects/protector_of_the_sanctuary.c` |
 | `activated_effects` | `Quintet Magician` | `src_custom/activated_effects/quintet_magician.c` |
-| `spell_effects` | `Royal Magical Library` | `src_custom/spell_effects/royal_magical_library.c` |
-| `activated_effects` | `Royal Magical Library` | `src_custom/activated_effects/royal_magical_library.c` |
 | `spell_effects` | `Scapegoat` | `src_custom/spell_effects/scapegoat.c` |
 | `spell_effects` | `Second Coin Toss` | `src_custom/spell_effects/second_coin_toss.c` |
 | `spell_effects` | `Secret Village Of The Spellcasters` | `src_custom/spell_effects/secret_village_of_the_spellcasters.c` |
 | `spell_effects` | `Share The Pain` | `src_custom/spell_effects/share_the_pain.c` |
-| `activated_effects` | `Skilled Dark Magician` | `src_custom/activated_effects/skilled_dark_magician.c` |
-| `activated_effects` | `Skilled White Magician` | `src_custom/activated_effects/skilled_white_magician.c` |
 | `trap_effects` | `Spark Blaster` | `src_custom/trap_effects/spark_blaster.c` |
 | `spell_effects` | `Skyscraper 2 Hero City` | `src_custom/spell_effects/skyscraper_2_hero_city.c` |
 | `spell_effects` | `The A Forces` | `src_custom/spell_effects/the_a_forces.c` |

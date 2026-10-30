@@ -8,7 +8,6 @@
 #include "limiter_removal.h"
 #include "imperial_order.h"
 #include "royal_decree.h"
-#include "burning_land.h"
 #include "dark_snake_syndrome.h"
 #include "duel_helpers.h"
 #include "sasuke_samurai_2.h"
@@ -436,10 +435,8 @@ void TryActivatingTurnEffects__Replacement(void) {
   AgeBottomlessShiftingSandSetFlags();
   AgeWaveMotionCannonTurns();
   AgeFinalCountdownTurns();
-  TryApplyBurningLandStandbyDamage();
   TryApplyDarkSnakeSyndromeStandbyDamage();
   TryApplyMaskOfDispelStandbyDamage();
-  TryApplyMaskOfTheAccursedStandbyDamage();
   TryApplyMirageOfNightmareStandby();
   TryApplyFutureFusionStandby();
   TryApplyMorphtronicEngineStandby();

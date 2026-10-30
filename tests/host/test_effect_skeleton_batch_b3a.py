@@ -308,7 +308,7 @@ class B3aTallyTests(unittest.TestCase):
 class B3aLayoutTests(unittest.TestCase):
     def test_dark_dust_spirit_layout_is_the_twentieth_entry(self):
         table = _read(MECH_TABLE)
-        self.assertEqual(table.count("MECHANICS_TUTORIAL_ENTRY("), 20)
+        self.assertEqual(table.count("MECHANICS_TUTORIAL_ENTRY("), 21)  # B3b appends Royal Magical Library after it
         self.assertIn("MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_DarkDustSpirit", table)
         self.assertIn("sShot_Title_DarkDustSpirit", _read(MECH_SCRIPTS))
         self.assertIn("extern const struct TimedDuelLayout sScreenshotLayout_DarkDustSpirit;", _read(LAYOUTS_H))

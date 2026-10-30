@@ -15,7 +15,6 @@
 #include "blast_held_by_a_tribute.h"
 #include "mirror_force.h"
 #include "a_hero_emerges.h"
-#include "big_bang_shot.h"
 #include "double_tool_c_and_d.h"
 #include "riryoku.h"
 #include "effect.h"
@@ -118,7 +117,6 @@ static bool8 CheckTrapActivationConditions__Hook(u16 id) {
         gStatMod.stage = GetFinalStage(zone);
         gSetFinalStatZone = NULL;
         SetFinalStat(&gStatMod);
-        ApplyBigBangShotAtkBonusToCardInfo(zone);
         ret = gCardInfo.atk <= 500;
       }
       if (ret)
@@ -133,7 +131,6 @@ static bool8 CheckTrapActivationConditions__Hook(u16 id) {
         gStatMod.stage = GetFinalStage(zone);
         gSetFinalStatZone = NULL;
         SetFinalStat(&gStatMod);
-        ApplyBigBangShotAtkBonusToCardInfo(zone);
         ret = gCardInfo.atk <= 1000;
       }
       if (ret)
@@ -148,7 +145,6 @@ static bool8 CheckTrapActivationConditions__Hook(u16 id) {
         gStatMod.stage = GetFinalStage(zone);
         gSetFinalStatZone = NULL;
         SetFinalStat(&gStatMod);
-        ApplyBigBangShotAtkBonusToCardInfo(zone);
         ret = gCardInfo.atk <= 1500;
       }
       if (ret)
@@ -163,7 +159,6 @@ static bool8 CheckTrapActivationConditions__Hook(u16 id) {
         gStatMod.stage = GetFinalStage(zone);
         gSetFinalStatZone = NULL;
         SetFinalStat(&gStatMod);
-        ApplyBigBangShotAtkBonusToCardInfo(zone);
         ret = gCardInfo.atk <= 2000;
       }
       if (ret)
@@ -178,7 +173,6 @@ static bool8 CheckTrapActivationConditions__Hook(u16 id) {
         gStatMod.stage = GetFinalStage(zone);
         gSetFinalStatZone = NULL;
         SetFinalStat(&gStatMod);
-        ApplyBigBangShotAtkBonusToCardInfo(zone);
         ret = gCardInfo.atk <= 3000;
       }
       if (ret)

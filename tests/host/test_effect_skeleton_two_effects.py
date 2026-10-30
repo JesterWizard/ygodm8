@@ -180,7 +180,11 @@ class TestRealManifestUnchanged(unittest.TestCase):
         data = json.loads(MANIFEST.read_text(encoding="utf-8"))
         ids = [s["cardId"] for s in data["scripts"]]
         dupes = {i for i in ids if ids.count(i) > 1}
-        self.assertEqual(dupes, {"BREAKER_THE_MAGICAL_WARRIOR", "NIGHTMARE_WHEEL", "NEEDLE_WALL"})
+        # Batch B3b adds Burning Land (ON_STANDBY + ON_END_PHASE), Mask of the Accursed (bind + Standby),
+        # Royal Magical Library and the two Skilled Magicians (counter + IGNITION).
+        self.assertEqual(dupes, {"BREAKER_THE_MAGICAL_WARRIOR", "NIGHTMARE_WHEEL", "NEEDLE_WALL",
+                                 "BURNING_LAND", "MASK_OF_THE_ACCURSED", "ROYAL_MAGICAL_LIBRARY",
+                                 "SKILLED_DARK_MAGICIAN", "SKILLED_WHITE_MAGICIAN"})
 
 
 if __name__ == "__main__":

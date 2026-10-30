@@ -101,9 +101,6 @@
     case BERSERKER_SOUL:
       EffectBERSERKER_SOUL();
       return;
-    case BIG_BANG_SHOT:
-      EffectBigBangShot();
-      return;
     case BIG_EVOLUTION_PILL:
       EffectBIG_EVOLUTION_PILL();
       return;
@@ -560,9 +557,6 @@
     case MASK_OF_DISPEL:
       EffectMASK_OF_DISPEL();
       return;
-    case MASK_OF_THE_ACCURSED:
-      EffectMASK_OF_THE_ACCURSED();
-      return;
     case MAUSOLEUM_OF_THE_EMPEROR:
       EffectMAUSOLEUM_OF_THE_EMPEROR();
       return;
@@ -706,9 +700,6 @@
       return;
     case PRECIOUS_CARDS_FROM_BEYOND:
       EffectPreciousCardsFromBeyond();
-      return;
-    case PREMATURE_BURIAL:
-      EffectPrematureBurial();
       return;
     case PSEUDO_SPACE:
       EffectPSEUDO_SPACE();

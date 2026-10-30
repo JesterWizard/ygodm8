@@ -75,7 +75,6 @@ static u8 SpellHandlesOwnTrapResponse(u16 spellId, u8 spellEffect)
     case DE_FUSION:
     case DIFFUSION_WAVE_MOTION:
     case AUTONOMOUS_ACTION_UNIT:
-    case PREMATURE_BURIAL:
     case SOUL_TAKER:
     case CREATURE_SWAP:
     case THUNDER_CRASH:

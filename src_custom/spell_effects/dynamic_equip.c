@@ -1,6 +1,5 @@
 #include "global.h"
 #include "common-chax.h"
-#include "big_bang_shot.h"
 #include "celestial_sword_eatos.h"
 #include "constants/card_ids.h"
 #include "dynamic_equip.h"
@@ -180,11 +179,6 @@ void RemoveDynamicEquipStages(struct DynamicEquipLink *link)
   u8 stages;
   u8 restoreByIncrement;
 
-  if (link->spellId == BIG_BANG_SHOT) {
-    BigBangShot_ClearEquipBonus(link);
-    return;
-  }
-
   targetZone = GetZoneFromFixedCoords(link->targetFixedRow, link->targetFixedCol);
 
   if (targetZone == NULL || link->appliedStages == 0)
@@ -326,9 +320,9 @@ static u8 RecalculateDynamicEquip(struct DynamicEquipLink *link)
   if (!link->active)
     return FALSE;
 
-  if (link->spellId == BIG_BANG_SHOT || link->spellId == RAREGOLD_ARMOR
+  if (link->spellId == RAREGOLD_ARMOR
       || link->spellId == H_HEATED_HEART || link->spellId == AUTONOMOUS_ACTION_UNIT
-      || link->spellId == PREMATURE_BURIAL || link->spellId == UNSTABLE_EVOLUTION)
+      || link->spellId == UNSTABLE_EVOLUTION)
     return FALSE;
 
   spellZone = GetZoneFromFixedCoords(link->spellFixedRow, link->spellFixedCol);
@@ -408,7 +402,7 @@ s8 GetDynamicEquipStageDelta(const struct DuelCard *zone)
     if (!link->active)
       continue;
 
-    if (link->spellId == BIG_BANG_SHOT || link->spellId == RAREGOLD_ARMOR
+    if (link->spellId == RAREGOLD_ARMOR
         || link->spellId == H_HEATED_HEART || link->spellId == UNSTABLE_EVOLUTION)
       continue;
 
@@ -452,11 +446,9 @@ u8 IsActiveDynamicEquipSpellZone(const struct DuelCard *zone)
     case UNITED_WE_STAND:
     case TWIN_SWORDS_OF_FLASHING_LIGHT_TRYCE:
     case RAREGOLD_ARMOR:
-    case BIG_BANG_SHOT:
     case H_HEATED_HEART:
     case AMAZONESS_HEIRLOOM:
     case AUTONOMOUS_ACTION_UNIT:
-    case PREMATURE_BURIAL:
     case ANCIENT_GEAR_FIST:
     case ANCIENT_GEAR_TANK:
     case BUBBLE_BLASTER:
@@ -538,15 +530,13 @@ void OnDynamicEquipZoneAboutToClear(struct DuelCard *zone)
 
   link = FindDynamicEquipForSpellZone(zone);
   if (link != NULL) {
-    u8 banishEquippedMonster = link->spellId == BIG_BANG_SHOT;
     u8 destroyEquippedMonster = link->spellId == AUTONOMOUS_ACTION_UNIT
-        || link->spellId == PREMATURE_BURIAL
         || link->spellId == MORPHTRONIC_REPAIR_UNIT;
     u8 reptilanneRageGy = link->spellId == REPTILANNE_RAGE;
     u8 controllerFixed = 0xFF;
     struct DuelCard *targetZone = NULL;
 
-    if (banishEquippedMonster || destroyEquippedMonster)
+    if (destroyEquippedMonster)
       targetZone = GetZoneFromFixedCoords(link->targetFixedRow, link->targetFixedCol);
 
     if (reptilanneRageGy) {
@@ -563,9 +553,7 @@ void OnDynamicEquipZoneAboutToClear(struct DuelCard *zone)
     if (reptilanneRageGy)
       ReptilanneRage_OnEquipSentFromField(controllerFixed);
 
-    if (banishEquippedMonster && targetZone != NULL && targetZone->id != CARD_NONE)
-      Duel_BanishZone(targetZone, FALSE);
-    else if (destroyEquippedMonster && targetZone != NULL && targetZone->id != CARD_NONE)
+    if (destroyEquippedMonster && targetZone != NULL && targetZone->id != CARD_NONE)
       Duel_DestroyZone(targetZone, ACTIVE_DUELIST, FALSE);
     return;
   }
@@ -576,6 +564,4 @@ void OnDynamicEquipZoneAboutToClear(struct DuelCard *zone)
     DiscardDynamicEquipLink(link);
     return;
   }
-
-  BigBangShot_OnTargetZoneLeaving(zone);
 }

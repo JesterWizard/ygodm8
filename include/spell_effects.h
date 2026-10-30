@@ -106,8 +106,6 @@ extern u8 MoltingEscape_PreventsBattleDestruction(const struct DuelCard *target)
 extern void MoltingEscape_ApplyBattleProtection(struct DuelCard *target);
 extern void MaskOfDispel_OnTargetLeave(struct DuelCard *zone);
 extern void TryApplyMaskOfDispelStandbyDamage(void);
-extern u8 MaskOfTheAccursed_CanMonsterDeclareAttack(const struct DuelCard *zone);
-extern void TryApplyMaskOfTheAccursedStandbyDamage(void);
 extern u8 MorphtronicRepairUnit_PreventsBattlePositionChange(const struct DuelCard *zone);
 extern void MorphtronicRustyEngine_InflictDestroyBurn(const struct DuelCard *target);
 extern u8 MysticMine_IsActiveOnField(void);

@@ -86,9 +86,6 @@ u8 Duel_CanMonsterDeclareAttackWithCachedRestrictions(const struct DuelCard *zon
   if (!MorphtronicMagnenBar_CanDeclareAttack(zone))
     return FALSE;
 
-  if (!MaskOfTheAccursed_CanMonsterDeclareAttack(zone))
-    return FALSE;
-
   if (Effect_ZoneHasRule(zone, EFFECT_RULE_CANNOT_ATTACK))
     return FALSE;
 

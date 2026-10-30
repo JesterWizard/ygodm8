@@ -57,7 +57,6 @@
 #include "instant_contact.h"
 #include "instant_fusion.h"
 #include "dynamic_equip.h"
-#include "big_bang_shot.h"
 #include "embodiment_of_apophis.h"
 #include "ai_sim.h"
 #include "expanded_graveyard.h"
@@ -463,7 +462,6 @@ void InitBoard__Replacement(void) {
   WorldSuppression_ClearNegation();
   ResetDynamicEquips();
   ResetTheGrandJupiterEquipState();
-  BigBangShot_ResetAllBoosts();
   ResetApophisLinks();
   ClearCostDown();
   ResetCustomFieldSpellState();

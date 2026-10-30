@@ -454,3 +454,33 @@ const struct TimedDuelLayout sScreenshotLayout_DarkDustSpirit APPEND_RODATA = {
   2,
   CARD_NONE,
 };
+
+/* Royal Magical Library is face-up in the player's monster row (col 0). The player holds three Normal Spells that need no
+ * target: Pot of Greed, Mooyan Curry and Ookazi. The opponent has one monster (Blue-Eyes White Dragon, col 0).
+ * Input: wait 300 for the board. Then, for each spell in turn: A on the spell in hand, then activate it from the menu. Each
+ * activation places 1 Spell Counter on the Library (3 in total). Then A on Royal Magical Library, RIGHT, DOWN, A to use its
+ * Effect (remove 3 Spell Counters, draw 1 card).
+ * Expect 3 Spell Counters removed from the Library, 1 card drawn (on top of Pot of Greed's 2), the three spells in the
+ * player's Graveyard, and the opponent at 7200 LP (Ookazi). The Library stays face-up. */
+const struct TimedDuelLayout sScreenshotLayout_RoyalMagicalLibrary APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(BLUE_EYES_WHITE_DRAGON), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(ROYAL_MAGICAL_LIBRARY), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_FACEUP(POT_OF_GREED), TD_FACEUP(MOOYAN_CURRY), TD_FACEUP(OOKAZI), TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+};
