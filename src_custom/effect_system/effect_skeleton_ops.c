@@ -5,6 +5,7 @@
 #include "duel.h"
 #include "duel_helpers.h"
 #include "duel_status.h"
+#include "effect_events.h"
 #include "effect_scripts.h"
 #include "effect_skeleton.h"
 #include "expanded_card_hand.h"
@@ -690,8 +691,9 @@ static enum DuelActionResult PickStageOne(const struct EffectScriptStep *step,
   return DUEL_ACTION_OK;
 }
 
-/* Matching cards a duelist has in zoneKind (no ATK sort needed for counting). */
-static u16 CountZonesFor(u8 turnDuelist, u8 zoneKind, u8 filter, const struct EffectRunCtx *run)
+/* Matching cards a duelist has in zoneKind (no ATK sort needed for counting). flags as SlotMatches. */
+static u16 CountZonesFor(u8 turnDuelist, u8 zoneKind, u8 filter, const struct EffectRunCtx *run,
+                         u8 flags)
 {
   u16 count = 0;
   u8 fixedDuelist;
@@ -703,7 +705,7 @@ static u16 CountZonesFor(u8 turnDuelist, u8 zoneKind, u8 filter, const struct Ef
   if (zoneKind == EFFECT_ZONE_HAND) {
     for (col = 0; col < ExpandedHand_MaxSlots(); col++) {
       zone = ExpandedHand_ZoneAtHandRow(gTurnHands[turnDuelist], col);
-      if (zone != NULL && SlotMatches(zone->id, zone, filter, run, 0))
+      if (zone != NULL && SlotMatches(zone->id, zone, filter, run, flags))
         count++;
     }
     return count;
@@ -713,7 +715,7 @@ static u16 CountZonesFor(u8 turnDuelist, u8 zoneKind, u8 filter, const struct Ef
     fixedDuelist = FixedOf(turnDuelist);
     n = GraveyardExpand_GetCount(fixedDuelist);
     for (i = 0; i < n; i++) {
-      if (SlotMatches(GraveyardExpand_GetCardAt(fixedDuelist, i), NULL, filter, run, 0))
+      if (SlotMatches(GraveyardExpand_GetCardAt(fixedDuelist, i), NULL, filter, run, flags))
         count++;
     }
     return count;
@@ -722,16 +724,31 @@ static u16 CountZonesFor(u8 turnDuelist, u8 zoneKind, u8 filter, const struct Ef
   if (zoneKind == EFFECT_ZONE_MONSTERS || zoneKind == EFFECT_ZONE_FIELD) {
     for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
       zone = gTurnZones[MonsterRowOf(turnDuelist)][col];
-      if (SlotMatches(zone->id, zone, filter, run, 0))
+      if (SlotMatches(zone->id, zone, filter, run, flags))
         count++;
     }
   }
   if (zoneKind == EFFECT_ZONE_SPELL_TRAP || zoneKind == EFFECT_ZONE_FIELD) {
     for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
       zone = gTurnZones[BackrowOf(turnDuelist)][col];
-      if (SlotMatches(zone->id, zone, filter, run, 0))
+      if (SlotMatches(zone->id, zone, filter, run, flags))
         count++;
     }
+  }
+  return count;
+}
+
+/* Matching cards in a duelist's deck (FindDeckIndex's scan, counted). */
+static u16 CountDeckFor(u8 turnDuelist, u8 filter, const struct EffectRunCtx *run, u8 flags)
+{
+  u8 fixedDuelist = FixedOf(turnDuelist);
+  u8 size = NumCardsInDeck(fixedDuelist);
+  u16 count = 0;
+  u8 i;
+
+  for (i = gDuelDecks[fixedDuelist].cardsDrawn; i < size; i++) {
+    if (SlotMatches(gDuelDecks[fixedDuelist].cards[i], NULL, filter, run, flags))
+      count++;
   }
   return count;
 }
@@ -783,7 +800,8 @@ static enum DuelActionResult StagePerCount(const struct EffectScriptStep *step,
 
   n = WhoCount(step->a0);
   for (i = 0; i < n; i++) {
-    total += CountZonesFor(WhoDuelistAt(step->a0, i, run->controller), step->a1, step->filter, run);
+    total += CountZonesFor(WhoDuelistAt(step->a0, i, run->controller), step->a1, step->filter, run,
+                           0);
   }
   if (total == 0)
     return DUEL_ACTION_NO_TARGET;
@@ -792,9 +810,97 @@ static enum DuelActionResult StagePerCount(const struct EffectScriptStep *step,
   return DUEL_ACTION_OK;
 }
 
+/* ---- target check (EffectCond_SkeletonGate) ---------------------------------------- */
+
+/* Matches in zoneKind over the duelists of who (the same walk the op makes). */
+static u16 CountTargetsForWho(const struct EffectScriptStep *step, const struct EffectRunCtx *run,
+                              u8 zoneKind, u8 flags)
+{
+  u16 total = 0;
+  u8 n = WhoCount(step->a0);
+  u8 i;
+
+  for (i = 0; i < n; i++)
+    total += CountZonesFor(WhoDuelistAt(step->a0, i, run->controller), zoneKind, step->filter, run,
+                           flags);
+  return total;
+}
+
+u8 EffectSkeleton_StepHasTarget(const struct EffectScriptStep *step,
+                                const struct EffectRunCtx *run)
+{
+  struct EffectScriptStep plain;
+  u8 controller;
+  u8 zone;
+
+  if (step == NULL || run == NULL || !IsValidTurnDuelist(run->controller))
+    return FALSE;
+
+  plain = *step;
+  plain.a1 &= EFFECT_STEP_A1_MASK;
+  controller = run->controller;
+
+  switch (plain.op) {
+  case EFFECT_SCRIPT_SK_DESTROY:
+    if (plain.a0 > EFFECT_WHO_BOTH || plain.a1 > EFFECT_ZONE_FIELD)
+      return FALSE;
+    return CountTargetsForWho(&plain, run, plain.a1, SK_FLAG_SKIP_GODS) > 0;
+  case EFFECT_SCRIPT_SK_RETURN_TO_HAND:
+    if (plain.a0 > EFFECT_WHO_BOTH)
+      return FALSE;
+    return CountTargetsForWho(&plain, run, EFFECT_ZONE_MONSTERS, SK_FLAG_SKIP_GODS) > 0;
+  case EFFECT_SCRIPT_SK_BANISH:
+    if (plain.a0 > EFFECT_WHO_BOTH)
+      return FALSE;
+    zone = plain.a1;
+    if (zone != EFFECT_ZONE_MONSTERS && zone != EFFECT_ZONE_SPELL_TRAP
+        && zone != EFFECT_ZONE_FIELD && zone != EFFECT_ZONE_GRAVEYARD)
+      return FALSE;
+    return CountTargetsForWho(&plain, run, zone, SK_FLAG_SKIP_GODS) > 0;
+  case EFFECT_SCRIPT_SK_SEARCH:
+    return CountDeckFor(controller, plain.filter, run, 0) > 0;
+  case EFFECT_SCRIPT_SK_ADD_FROM_GY:
+    return CountZonesFor(controller, EFFECT_ZONE_GRAVEYARD, plain.filter, run, 0) > 0;
+  case EFFECT_SCRIPT_SK_SPECIAL_SUMMON:
+    if (FirstEmptyZoneInRow(gTurnZones[MonsterRowOf(controller)]) < 0)
+      return FALSE;
+    if (plain.a1 == EFFECT_ZONE_HAND)
+      return CountZonesFor(controller, EFFECT_ZONE_HAND, plain.filter, run, SK_FLAG_SUMMONABLE) > 0;
+    if (plain.a1 == EFFECT_ZONE_DECK)
+      return CountDeckFor(controller, plain.filter, run, SK_FLAG_SUMMONABLE) > 0;
+    if (plain.a1 == EFFECT_ZONE_GRAVEYARD)
+      return CountZonesFor(controller, EFFECT_ZONE_GRAVEYARD, plain.filter, run,
+                           SK_FLAG_SUMMONABLE) > 0;
+    return FALSE;
+  case EFFECT_SCRIPT_SK_DISCARD:
+    if (plain.a0 > EFFECT_WHO_BOTH)
+      return FALSE;
+    return CountTargetsForWho(&plain, run, EFFECT_ZONE_HAND, 0) > 0;
+  default:
+    return TRUE;
+  }
+}
+
+/* ---- trigger-entry ops -------------------------------------------------------------- */
+
+/* Destroys the spell / trap that resolved. A missing or protected source does not fail the
+ * effect (the rest of its script already ran); only a duel end is passed on. */
+static enum DuelActionResult DestroySelfZone(const struct EffectRunCtx *run)
+{
+  enum DuelActionResult result;
+
+  if (run->source == NULL || run->source->id == CARD_NONE)
+    return DUEL_ACTION_OK;
+
+  result = Duel_DestroyZone(run->source, run->controller, TRUE);
+  if (result == DUEL_ACTION_DUEL_OVER)
+    return result;
+  return DUEL_ACTION_OK;
+}
+
 u8 EffectSkeleton_IsSkeletonOp(u8 op)
 {
-  return op >= EFFECT_SCRIPT_SK_DRAW && op <= EFFECT_SCRIPT_SK_STAGE_PER_COUNT;
+  return op >= EFFECT_SCRIPT_SK_DRAW && op <= EFFECT_SCRIPT_SK_NEGATE;
 }
 
 enum DuelActionResult EffectSkeleton_RunStep(const struct EffectScriptStep *step,
@@ -854,6 +960,11 @@ enum DuelActionResult EffectSkeleton_RunStep(const struct EffectScriptStep *step
     return ForEachWho(step, run, StageFor);
   case EFFECT_SCRIPT_SK_STAGE_PER_COUNT:
     return StagePerCount(step, run);
+  case EFFECT_SCRIPT_SK_DESTROY_SELF:
+    return DestroySelfZone(run);
+  case EFFECT_SCRIPT_SK_NEGATE:
+    EffectEvent_RequestActivationNegate();
+    return DUEL_ACTION_OK;
   default:
     return DUEL_ACTION_INVALID;
   }

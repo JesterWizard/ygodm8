@@ -101,12 +101,38 @@ static u8 ActiveEffectRowController(u8 turnRow)
   }
 }
 
+/* Field row (turn row 0..3) holding zone, in the monster / backrow of either duelist. */
+static u8 FieldRowOfZone(const struct DuelCard *zone, u8 *outRow)
+{
+  u8 row;
+  u8 col;
+
+  for (row = INACTIVE_DUELIST_BACKROW; row <= ACTIVE_DUELIST_BACKROW; row++) {
+    for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
+      if (gTurnZones[row][col] == zone) {
+        *outRow = row;
+        return TRUE;
+      }
+    }
+  }
+  return FALSE;
+}
+
+/* Turn-relative duelist for an absolute duelist (DUEL_PLAYER / DUEL_OPPONENT, as ev->controller). */
+static u8 TurnDuelistOfFixed(u8 fixedDuelist)
+{
+  if (gTurnDuelistBattleState[ACTIVE_DUELIST] == &gDuel.duelistbattleState[fixedDuelist])
+    return ACTIVE_DUELIST;
+  return INACTIVE_DUELIST;
+}
+
 /* Duelist (turn-relative) who controls the card that owns ctx, and its zone when known.
  * Traps resolve on the opponent's turn, so their controller is INACTIVE. */
 static u8 ResolveController(struct EffectCtx *ctx, struct DuelCard **outZone)
 {
   u8 controller = ACTIVE_DUELIST;
   struct DuelCard *zone = NULL;
+  u8 row;
 
   switch (ctx->kind) {
   case EFFECT_KIND_SPELL:
@@ -114,8 +140,10 @@ static u8 ResolveController(struct EffectCtx *ctx, struct DuelCard **outZone)
     zone = gTurnZones[gSpellEffectData.row1][gSpellEffectData.col1];
     break;
   case EFFECT_KIND_TRAP:
+    /* The trap being resolved sits in the inactive duelist's backrow (see trap_effects_hooks.c). */
     controller = INACTIVE_DUELIST;
-    zone = NULL;
+    if (gTrapEffectData.trapZoneCol < MAX_ZONES_IN_ROW)
+      zone = gTurnZones[INACTIVE_DUELIST_BACKROW][gTrapEffectData.trapZoneCol];
     break;
   case EFFECT_KIND_ACTIVATED:
     controller = ACTIVE_DUELIST;
@@ -133,22 +161,41 @@ static u8 ResolveController(struct EffectCtx *ctx, struct DuelCard **outZone)
     break;
   }
 
-  /* Event rows carry the zone that raised the event: its field row decides the controller. */
+  /* Zone carried by the context wins: an event's zone or a trigger guard's owner zone. Its field
+   * row decides the duelist. Off the field (e.g. a graveyard zone) the event's absolute controller
+   * is used instead, so event rows never fall back to the gActiveEffect turn row. */
   if (ctx->zone != NULL) {
-    u8 row;
-    u8 col;
-
-    for (row = INACTIVE_DUELIST_BACKROW; row <= ACTIVE_DUELIST_BACKROW; row++) {
-      for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
-        if (gTurnZones[row][col] == ctx->zone)
-          controller = ActiveEffectRowController(row);
-      }
-    }
     zone = ctx->zone;
+    if (FieldRowOfZone(zone, &row))
+      controller = ActiveEffectRowController(row);
+    else if (ctx->event != NULL && ctx->event->controller <= DUEL_OPPONENT)
+      controller = TurnDuelistOfFixed(ctx->event->controller);
+  } else if (ctx->event != NULL && ctx->event->controller <= DUEL_OPPONENT) {
+    controller = TurnDuelistOfFixed(ctx->event->controller);
   }
 
   *outZone = zone;
   return controller;
+}
+
+u8 Effect_ScriptRunFor(struct EffectCtx *ctx, const struct EffectScript **outScript,
+                       struct EffectRunCtx *run)
+{
+  const struct EffectScript *script;
+  struct DuelCard *zone = NULL;
+
+  if (ctx == NULL || outScript == NULL || run == NULL)
+    return FALSE;
+
+  script = ScriptForCtx(ctx);
+  if (script == NULL)
+    return FALSE;
+
+  run->controller = ResolveController(ctx, &zone);
+  run->cardId = script->cardId;
+  run->source = zone;
+  *outScript = script;
+  return TRUE;
 }
 
 enum DuelActionResult EffectOp_RunScript(struct EffectCtx *ctx)
@@ -264,6 +311,21 @@ u8 Effect_HasCard(u16 cardId)
 
   i = CardIndexLowerBound(cardId);
   return i < EFFECT_REGISTRY_COUNT && sEffectRegistry[i].cardId == cardId;
+}
+
+u8 Effect_HasCardKind(u16 cardId, u8 kind)
+{
+  u16 i;
+
+  if (cardId == CARD_NONE || !KindHasEffects(kind))
+    return FALSE;
+
+  for (i = CardIndexLowerBound(cardId);
+       i < EFFECT_REGISTRY_COUNT && sEffectRegistry[i].cardId == cardId; i++) {
+    if (sEffectRegistry[i].kind == kind)
+      return TRUE;
+  }
+  return FALSE;
 }
 
 u8 Effect_TryActivate(u16 cardId, u8 kind)

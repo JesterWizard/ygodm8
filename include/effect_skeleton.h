@@ -87,6 +87,22 @@ enum DuelActionResult EffectSkeleton_RunStep(const struct EffectScriptStep *step
                                              const struct EffectRunCtx *run);
 u8 EffectSkeleton_IsSkeletonOp(u8 op);
 
+/* TRUE if the step can run with at least one target (non-targeting ops always TRUE). Counts only;
+ * never picks a zone or opens a cursor. Used by EffectCond_SkeletonGate before a targeting effect. */
+u8 EffectSkeleton_StepHasTarget(const struct EffectScriptStep *step,
+                                const struct EffectRunCtx *run);
+
+/* Trigger guards (effect_skeleton_triggers.c): EffectCheckFn for the registry rows generated from
+ * "trigger" entries in tools/effect_scripts_manifest.json. */
+struct EffectCtx;
+u8 EffectCond_SkeletonGate(struct EffectCtx *ctx);
+u8 EffectCond_SkelSelfEvent(struct EffectCtx *ctx);
+u8 EffectCond_SkelSelfSummoned(struct EffectCtx *ctx);
+u8 EffectCond_SkelStandby(struct EffectCtx *ctx);
+u8 EffectCond_SkelEndPhase(struct EffectCtx *ctx);
+u8 EffectCond_SkelOppActivate(struct EffectCtx *ctx);
+u8 EffectCond_SkelPermanent(struct EffectCtx *ctx);
+
 /* effect_skeleton_pick.c: human picks one zone from candidates (count >= 1, <= EFFECT_SKEL_PICK_MAX)
  * with the duel cursor. origin (may be NULL) sets the scroll start and the cursor's return spot
  * (the first candidate's fixed cell when origin is off-board). Returns the chosen zone, or NULL

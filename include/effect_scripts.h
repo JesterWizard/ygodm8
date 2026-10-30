@@ -87,7 +87,12 @@ enum EffectScriptStepOp {
   EFFECT_SCRIPT_SK_STAGE,
   /* a0 = who to count, a1 = EffectZone to count (MONSTERS..GRAVEYARD),
    * s0 = temp stages gained by this card per matching card counted. */
-  EFFECT_SCRIPT_SK_STAGE_PER_COUNT
+  EFFECT_SCRIPT_SK_STAGE_PER_COUNT,
+  /* No args. Destroy the spell / trap that resolved (run->source) via Duel_DestroyZone.
+   * Appended by the generator to ACTIVATE SPELL / TRAP trigger entries (not stays_on_field). */
+  EFFECT_SCRIPT_SK_DESTROY_SELF,
+  /* No args. EffectEvent_RequestActivationNegate(). Only in ON_OPP_ACTIVATE trigger entries. */
+  EFFECT_SCRIPT_SK_NEGATE
 };
 
 /* card.h enum ordinals remapped by card_enums.h for FISH/REPTILE — use for wipes. */

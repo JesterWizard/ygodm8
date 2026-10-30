@@ -66,6 +66,16 @@ enum DuelActionResult EffectOp_RunScript(struct EffectCtx *ctx);
 /* True if card has any registered Effect (converted). */
 u8 Effect_HasCard(u16 cardId);
 
+/* True if any registered Effect row for cardId has this EFFECT_KIND_* (any type / code). */
+u8 Effect_HasCardKind(u16 cardId, u8 kind);
+
+/* Script row and run context (controller, source zone) that EffectOp_RunScript would use for ctx.
+ * Lets a condition count targets before the operation runs. Returns FALSE if no script row. */
+struct EffectScript;
+struct EffectRunCtx;
+u8 Effect_ScriptRunFor(struct EffectCtx *ctx, const struct EffectScript **outScript,
+                       struct EffectRunCtx *run);
+
 /* Activate: run ACTIVATE effects for cardId+kind (cond→cost→target→op). */
 u8 Effect_TryActivate(u16 cardId, u8 kind);
 

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "comment": "Phase 4b source of truth for EffectScript C tables. Regenerate: python3 tools/generate_effect_scripts.py",
+  "comment": "Phase 4b source of truth for EffectScript C tables. Regenerate: python3 tools/generate_effect_scripts.py. A script entry with \"trigger\" is a skeleton entry: trigger one of ACTIVATE (SPELL/TRAP kind; SHOW_TEXT + SK_DESTROY_SELF unless stays_on_field), IGNITION (OPT), PERMANENT, ON_SUMMON, ON_DESTROYED, ON_BATTLE_DESTROYED, ON_STANDBY, ON_END_PHASE, ON_OPP_ACTIVATE (OPT; SK_NEGATE allowed only here). Optional: opt (EFFECT_FLAG_OPT), show_text (false skips SHOW_TEXT). Monster triggers take kind SPELL/TRAP/PERMANENT (default PERMANENT). END is appended by the generator. Entries without trigger keep the plain ACTIVATE row.",
   "scripts": [
     {
       "cardId": "ONE_DAY_OF_PEACE",

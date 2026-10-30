@@ -24,6 +24,7 @@
 #include "the_wicked_eraser.h"
 #include "the_wicked_avatar.h"
 #include "imperial_order.h"
+#include "effect.h"
 #include "effect_system.h"
 #include "arsenal_bug.h"
 #include "berserk_gorilla.h"
@@ -1054,6 +1055,10 @@ static u8 CardHasPermanentEffectSource(u16 cardId)
 
   override = GetPermanentEffectOverride(cardId);
   if (override != NULL)
+    return TRUE;
+
+  /* Registry (skeleton) permanent rows: the AI-sim rescan must see them too. */
+  if (Effect_HasCardKind(cardId, EFFECT_KIND_PERMANENT))
     return TRUE;
 
   SetCardInfo(cardId);

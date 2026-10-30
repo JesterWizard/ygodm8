@@ -18,6 +18,7 @@
 #include "big_evolution_pill.h"
 #include "summon_animations.h"
 #include "constants/card_ids.h"
+#include "effect_events.h"
 #include "tribute.h"
 
 struct AI_Command {
@@ -138,6 +139,33 @@ static void AiTempoMaybeDelayBeforeAction(void)
     WaitForVBlank();
 }
 
+/* The AI summon actions (sub_800E11C and friends in src/duel/ai.c) copy the hand card into the
+ * monster zone directly and never emit EFFECT_EVENT_ON_SUMMON. Emit it once for the placed card.
+ * The AI's target zone (zone2) is checked first so a second copy of the same card is not picked. */
+static void EmitAiSummonOnSummon(u16 cardId)
+{
+  u8 row = sAI_Command.zone2Position >> 4;
+  u8 col = sAI_Command.zone2Position & 0xF;
+  struct DuelCard *zone = NULL;
+  u8 i;
+
+  if (cardId == CARD_NONE)
+    return;
+
+  if (row == ACTIVE_DUELIST_MONSTER_ROW && col < MAX_ZONES_IN_ROW
+      && gTurnZones[row][col] != NULL && gTurnZones[row][col]->id == cardId)
+    zone = gTurnZones[row][col];
+
+  for (i = 0; zone == NULL && i < MAX_ZONES_IN_ROW; i++) {
+    if (gTurnZones[ACTIVE_DUELIST_MONSTER_ROW][i] != NULL
+        && gTurnZones[ACTIVE_DUELIST_MONSTER_ROW][i]->id == cardId)
+      zone = gTurnZones[ACTIVE_DUELIST_MONSTER_ROW][i];
+  }
+
+  if (zone != NULL)
+    EffectEvent_EmitSimple(EFFECT_EVENT_ON_SUMMON, cardId, zone);
+}
+
 LYN_REPLACE_CHECK(sub_800E0D4);
 void sub_800E0D4__Replacement(void)
 {
@@ -153,14 +181,20 @@ void sub_800E0D4__Replacement(void)
   sub_803FD14();
   {
     bool32 _summonAnim = FALSE;
+    u16 aiSummonCardId = CARD_NONE;
     if (IsAiSummonAction(sAI_Command.action)) {
       u8 handRow = sAI_Command.zone1Position >> 4;
       u8 handCol = sAI_Command.zone1Position & 0xF;
-      _summonAnim = TryPlaySummonAnimation(gTurnZones[handRow][handCol]->id);
+      /* Recorded before the vanilla call moves the hand card out of its zone. */
+      aiSummonCardId = gTurnZones[handRow][handCol]->id;
+      _summonAnim = TryPlaySummonAnimation(aiSummonCardId);
     }
     g8DFF600[sAI_Command.action]();
     if (_summonAnim == TRUE)
       FinishSummonAnimation();
+    /* Ritual summons go through the spell path (ActivateSpellEffect), not these copies. */
+    if (sAI_Command.action != AI_ACTION_ACTIVATE_RITUAL_SPELL)
+      EmitAiSummonOnSummon(aiSummonCardId);
   }
   if (IsAiTributeSummonAction(sAI_Command.action)) {
     BlastHeldByATribute_MarkTributeSummonedMonster(GetPendingTributeSummonCardId());
