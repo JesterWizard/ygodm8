@@ -220,10 +220,16 @@ enum DuelActionResult EffectOp_RunScript(struct EffectCtx *ctx)
   return IsDuelOver() == TRUE ? DUEL_ACTION_DUEL_OVER : DUEL_ACTION_OK;
 }
 
+/* One OPT mark per script entry (rows from one entry share scriptIndex); hand-written rows keep the card id. */
+static u16 EffectOptKey(const struct Effect *e)
+{
+  return (e->scriptIndex != EFFECT_SCRIPT_INDEX_NONE) ? (u16)(0x8000 | e->scriptIndex) : e->cardId;
+}
+
 static u8 EffectPassesCondition(const struct Effect *e, struct EffectCtx *ctx)
 {
   if (e->flags & EFFECT_FLAG_OPT) {
-    if (EffectOpt_IsUsed(e->cardId))
+    if (EffectOpt_IsUsed(EffectOptKey(e)))
       return FALSE;
   }
 
@@ -252,7 +258,7 @@ static enum DuelActionResult EffectRunPipeline(const struct Effect *e, struct Ef
   result = e->operation(ctx);
 
   if ((e->flags & EFFECT_FLAG_OPT) && result == DUEL_ACTION_OK)
-    EffectOpt_MarkUsed(e->cardId);
+    EffectOpt_MarkUsed(EffectOptKey(e));
 
   return result;
 }
