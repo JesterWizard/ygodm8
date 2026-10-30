@@ -1,4 +1,5 @@
 #include "global.h"
+#include "effect_trap_window.h"
 #include "common-chax.h"
 #include "card_passives.h"
 #include "constants/card_ids.h"
@@ -2822,7 +2823,7 @@ enum DuelActionResult Duel_TryResolveSpellThroughTrapsEx(u16 spellId, u16 trapLp
     return DUEL_ACTION_OK;
   }
 
-  if (IsTrapTriggered() != TRUE || gHideEffectText) {
+  if (TrapWindow_IsTriggered(TRAP_WINDOW_SPELL) != TRUE || gHideEffectText) {
     if (resolveBody != NULL)
       resolveBody();
     return DUEL_ACTION_OK;

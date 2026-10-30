@@ -26,6 +26,7 @@ enum EffectFlag {
   EFFECT_FLAG_OPT = 1 << 0, /* EffectOpt gate + mark on successful op */
   EFFECT_FLAG_STAYS_ON_FIELD = 1 << 1, /* ACTIVATE SPELL that stays face-up after activation (stays_on_field) */
   EFFECT_FLAG_PER_COPY = 1 << 2, /* ON_STANDBY / ON_END_PHASE rows: run once per face-up copy on the side (copyIndex) */
+  EFFECT_FLAG_WINDOW_ATTACK = 1 << 3, /* TRAP_ON_ATTACK rows (trap, ACTIVATE): offered only in the attack window (effect_trap_window.h) */
 };
 
 /* Most copies a per-copy row visits: both backrows and both monster rows of one side (5 + 5 zones). */
@@ -123,8 +124,12 @@ u8 Effect_CardHasRule(u16 cardId, u16 rule);
  * face-down monster too). */
 u8 Effect_ZoneHasRule(const struct DuelCard *zone, u16 rule);
 
-/* True if cardId has a registry row with EFFECT_FLAG_STAYS_ON_FIELD (a continuous skeleton spell). */
+/* True if cardId has a registry row with EFFECT_FLAG_STAYS_ON_FIELD (a continuous skeleton spell or trap). */
 u8 Effect_CardStaysOnField(u16 cardId);
+
+/* Attack window (IsTrapTriggered, gTrapWindowKind == TRAP_WINDOW_ATTACK): TRUE if cardId has a trap ACTIVATE row
+ * with EFFECT_FLAG_WINDOW_ATTACK whose OPT mark and gate pass. Counts only, no side effects. */
+u8 Effect_TrapAttackWindowShouldActivate(u16 cardId);
 
 /* Zone is leaving the field (called from ClearZone): clears the target bindings it ends and destroys the
  * binders that have EFFECT_BIND_DESTROY_SELF (effect_bind.c). Call before the zone is cleared. */

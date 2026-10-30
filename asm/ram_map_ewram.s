@@ -729,3 +729,5 @@ _kernel_malloc_ewram_array gEffectBindings, 0x64
 @ Set when Duel_EnterPickZoneTargetingFromRow runs; cleared before each PickZone resolver (1 byte).
 @ Tells a resolver that re-entered targeting apart from one that only recorded a choice.
 _kernel_malloc_ewram gPickZoneReentered, 1
+@ Trap window being checked by IsTrapTriggered (TRAP_WINDOW_* in include/effect_trap_window.h); 1 byte, 0 = none.
+_kernel_malloc_ewram gTrapWindowKind, 1

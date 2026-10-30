@@ -1,4 +1,5 @@
 #include "global.h"
+#include "effect_trap_window.h"
 #include "ancient_gear_attack_lock.h"
 #include "common-chax.h"
 #include "aroma_jar.h"
@@ -162,7 +163,7 @@ static u8 AiTryActivateTrapOnAttack(struct DuelCard *attacker, struct DuelCard *
       || AncientGear_AttackerBlocksOppSpellTrap(attacker))
     return FALSE;
 
-  if (IsTrapTriggered() != TRUE)
+  if (TrapWindow_IsTriggered(TRAP_WINDOW_ATTACK) != TRUE)
     return FALSE;
 
   /* ponytail: trap stops the attack; locking here leaves the monster stuck after CoTH */

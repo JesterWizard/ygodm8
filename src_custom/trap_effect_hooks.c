@@ -18,6 +18,9 @@
 #include "big_bang_shot.h"
 #include "double_tool_c_and_d.h"
 #include "riryoku.h"
+#include "effect.h"
+#include "effect_skeleton.h"
+#include "effect_trap_window.h"
 
 static u8 OriginMonsterCanBeHarmfullyTargeted(void) {
   if (GetTypeGroup(gTrapEffectData.originCardId) != TYPE_GROUP_MONSTER)
@@ -61,6 +64,32 @@ extern s16 gUnk_8E11738[];
 extern s16 gUnk_8E11744[];
 extern s16 gUnk_8E11788[];
 
+/* Trap window for the skeleton trap registry (trapEffect TRAP_NONE): the attack window offers a face-up-or-set
+ * trap whose TRAP_ON_ATTACK row passes its gate. A trap that stays face-up (continuous) has already been
+ * activated, so it does not open again. Only the zone at trapZoneCol is read, and nothing is changed. */
+static u8 TrapOnAttackRegistryOpen(u16 id)
+{
+  struct DuelCard *zone = gTurnZones[INACTIVE_DUELIST_BACKROW][gTrapEffectData.trapZoneCol];
+
+  if (gTrapWindowKind != TRAP_WINDOW_ATTACK)
+    return FALSE;
+  if (zone == NULL || zone->id != id)
+    return FALSE;
+  if (EffectZone_IsFaceUpForEffects(zone) && Effect_CardStaysOnField(id))
+    return FALSE;
+  return Effect_TrapAttackWindowShouldActivate(id);
+}
+
+bool32 TrapWindow_IsTriggered(u8 window)
+{
+  bool32 triggered;
+
+  gTrapWindowKind = window;
+  triggered = IsTrapTriggered();
+  gTrapWindowKind = TRAP_WINDOW_NONE;
+  return triggered;
+}
+
 static bool8 CheckTrapActivationConditions__Hook(u16 id) {
   unsigned char ret;
 
@@ -73,7 +102,7 @@ static bool8 CheckTrapActivationConditions__Hook(u16 id) {
   SetCardInfo(id);
   switch (gCardInfo.trapEffect) {
     case TRAP_NONE:
-      ret = FALSE;
+      ret = TrapOnAttackRegistryOpen(id);
       break;
     case TRAP_WIDESPREAD_RUIN:
       ret = OriginMonsterCanBeHarmfullyTargeted();

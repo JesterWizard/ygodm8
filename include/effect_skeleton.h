@@ -40,6 +40,11 @@ enum EffectZone {
 #define EFFECT_STEP_FACE_DOWN 0x40
 #define EFFECT_STEP_A0_MASK   0x3F
 
+/* a0 bit of a field step that acts on the attacker of the attack window ("target": "ATTACKER", TRAP_ON_ATTACK
+ * entries only): the zone is gTrapEffectData's origin monster, not a who. Checked before who is read, so a
+ * step carrying it never reaches the who-based code. Set by the generator. */
+#define EFFECT_STEP_ATTACKER 0x20
+
 /* Most candidates one pick can offer: both duelists, 5 monster + 5 backrow zones each. */
 #define EFFECT_SKEL_PICK_MAX (MAX_ZONES_IN_ROW * 4)
 

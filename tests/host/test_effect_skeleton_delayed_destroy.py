@@ -266,8 +266,9 @@ class TestOverlayRefresh(unittest.TestCase):
         body = text[start:text.index("\n}\n", start)]
         self.assertEqual(body.count("Duel_RefreshMonsterStatOverlays();"), 1)
         self.assertIn("if (result == DUEL_ACTION_OK)", body)
-        # StageOp (SK_STAGE) plus AddCountersSelf and RemoveCountersSelf (SK_ADD_COUNTER / SK_REMOVE_COUNTER).
-        self.assertEqual(text.count("Duel_RefreshMonsterStatOverlays();"), 3)
+        # StageOp (SK_STAGE), AddCountersSelf and RemoveCountersSelf (SK_ADD_COUNTER / SK_REMOVE_COUNTER), and
+        # AttackerStep (SK_STAGE with target ATTACKER, effect_skeleton_ops.c).
+        self.assertEqual(text.count("Duel_RefreshMonsterStatOverlays();"), 4)
 
     def test_every_stage_mode_goes_through_the_op(self):
         text = _read(SKELETON_OPS_C)

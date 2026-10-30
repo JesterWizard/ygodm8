@@ -1024,6 +1024,79 @@ static enum DuelActionResult RemoveCountersSelf(const struct EffectScriptStep *s
   return DUEL_ACTION_OK;
 }
 
+/* ---- "target": "ATTACKER" (TRAP_ON_ATTACK entries) -------------------------------------- */
+
+/* The monster that declared the attack, from the attack window's origin (gTrapEffectData, set by the attack call
+ * sites before IsTrapTriggered). The origin row is turn-relative: the attacker is on the active duelist's monster
+ * row. NULL when the origin is not that monster any more (the card id is checked too). */
+static struct DuelCard *AttackerZone(void)
+{
+  u8 row = gTrapEffectData.originRow;
+  u8 col = gTrapEffectData.originCol;
+  struct DuelCard *zone;
+
+  if (row != ACTIVE_DUELIST_MONSTER_ROW || col >= MAX_ZONES_IN_ROW)
+    return NULL;
+  zone = gTurnZones[row][col];
+  if (zone == NULL || zone->id == CARD_NONE || zone->id != gTrapEffectData.originCardId)
+    return NULL;
+  return zone;
+}
+
+/* Gate for an attacker step: the attacker zone must hold a card the step can act on (gods are skipped by the
+ * destroy / return / banish ops, as they are for field steps). Counts only. */
+static u8 AttackerStepHasTarget(const struct EffectScriptStep *step, const struct EffectRunCtx *run)
+{
+  struct DuelCard *zone = AttackerZone();
+
+  if (zone == NULL)
+    return FALSE;
+  switch (step->op) {
+  case EFFECT_SCRIPT_SK_DESTROY:
+  case EFFECT_SCRIPT_SK_RETURN_TO_HAND:
+  case EFFECT_SCRIPT_SK_BANISH:
+    return SlotMatches(zone->id, zone, 0, run, SK_FLAG_SKIP_GODS);
+  case EFFECT_SCRIPT_SK_STAGE:
+    return TRUE;
+  default:
+    return FALSE;
+  }
+}
+
+/* Runs an attacker step (a0 has EFFECT_STEP_ATTACKER). The attacker is one monster, so there is no count and no pick.
+ * Destroy, return and banish go through the same act as the field steps, owned by the active duelist (the attacker). */
+static enum DuelActionResult AttackerStep(const struct EffectScriptStep *step, const struct EffectRunCtx *run)
+{
+  struct DuelCard *zone = AttackerZone();
+  enum DuelActionResult result;
+
+  if (zone == NULL)
+    return DUEL_ACTION_NO_TARGET;
+
+  switch (step->op) {
+  case EFFECT_SCRIPT_SK_DESTROY:
+  case EFFECT_SCRIPT_SK_RETURN_TO_HAND:
+  case EFFECT_SCRIPT_SK_BANISH:
+    if (!SlotMatches(zone->id, zone, 0, run, SK_FLAG_SKIP_GODS))
+      return DUEL_ACTION_NO_TARGET;
+    if (step->op == EFFECT_SCRIPT_SK_DESTROY)
+      result = ActOnFieldZone(SK_ACT_DESTROY, ACTIVE_DUELIST, zone);
+    else if (step->op == EFFECT_SCRIPT_SK_RETURN_TO_HAND)
+      result = ActOnFieldZone(SK_ACT_RETURN_TO_HAND, ACTIVE_DUELIST, zone);
+    else
+      result = ActOnFieldZone(SK_ACT_BANISH, ACTIVE_DUELIST, zone);
+    if (result == DUEL_ACTION_DUEL_OVER || IsDuelOver() == TRUE)
+      return DUEL_ACTION_DUEL_OVER;
+    return result;
+  case EFFECT_SCRIPT_SK_STAGE:
+    ApplyStages(zone, (u8)(step->a1 == 1), step->s0);
+    Duel_RefreshMonsterStatOverlays();
+    return DUEL_ACTION_OK;
+  default:
+    return DUEL_ACTION_INVALID;
+  }
+}
+
 /* ---- target check (EffectCond_SkeletonGate) ---------------------------------------- */
 
 /* Matches in zoneKind over the duelists of who (the same walk the op makes). */
@@ -1053,6 +1126,9 @@ u8 EffectSkeleton_StepHasTarget(const struct EffectScriptStep *step,
   plain = *step;
   plain.a1 &= EFFECT_STEP_A1_MASK;
   controller = run->controller;
+
+  if (plain.a0 & EFFECT_STEP_ATTACKER)
+    return AttackerStepHasTarget(&plain, run);
 
   switch (plain.op) {
   case EFFECT_SCRIPT_SK_DESTROY:
@@ -1169,6 +1245,9 @@ enum DuelActionResult EffectSkeleton_RunStep(const struct EffectScriptStep *step
   plain.a1 &= EFFECT_STEP_A1_MASK;
   step = &plain;
 
+  if (step->a0 & EFFECT_STEP_ATTACKER)
+    return AttackerStep(step, run);
+
   switch (step->op) {
   case EFFECT_SCRIPT_SK_DRAW:
     return ForEachWho(step, run, DrawFor);
@@ -1210,6 +1289,9 @@ enum DuelActionResult EffectSkeleton_RunStep(const struct EffectScriptStep *step
     return RemoveCountersSelf(step, run);
   case EFFECT_SCRIPT_SK_DESTROY_SELF:
     return DestroySelfZone(run);
+  case EFFECT_SCRIPT_SK_NEGATE_ATTACK:
+    /* Nothing to do: the attack was cancelled when its window opened (IsTrapTriggered TRUE). See effect_trap_window.h. */
+    return DUEL_ACTION_OK;
   case EFFECT_SCRIPT_SK_NEGATE:
     EffectEvent_RequestActivationNegate();
     return DUEL_ACTION_OK;

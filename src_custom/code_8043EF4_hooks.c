@@ -1,4 +1,5 @@
 #include "global.h"
+#include "effect_trap_window.h"
 #include "ancient_gear_attack_lock.h"
 #include "common-chax.h"
 #include "board_placement.h"
@@ -1841,7 +1842,7 @@ void sub_8044570__Replacement(void)
     if (SasukeSamurai2_AreInactiveBackrowTrapsBlocked()
         || AncientGear_AttackerBlocksOppSpellTrap(
                gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX])
-        || IsTrapTriggered() != 1) {
+        || TrapWindow_IsTriggered(TRAP_WINDOW_ATTACK) != 1) {
       if (!TryPayAttackFieldCosts()) {
         PlayMusic(SFX_FORBIDDEN);
         gDuelCursor.state = 0;
@@ -2042,7 +2043,7 @@ void TryAttackWithMonster__Replacement(void)
     if (SasukeSamurai2_AreInactiveBackrowTrapsBlocked()
         || AncientGear_AttackerBlocksOppSpellTrap(
                gFixedZones[gDuelCursor.destY][gDuelCursor.destX])
-        || IsTrapTriggered() != 1) {
+        || TrapWindow_IsTriggered(TRAP_WINDOW_ATTACK) != 1) {
       if (!TryPayAttackFieldCosts()) {
         PlayMusic(SFX_FORBIDDEN);
         WaitForVBlank();

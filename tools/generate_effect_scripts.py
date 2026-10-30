@@ -91,6 +91,7 @@ OP_ENUM = {
     "SK_REMOVE_COUNTER": "EFFECT_SCRIPT_SK_REMOVE_COUNTER",
     "SK_BIND": "EFFECT_SCRIPT_SK_BIND",
     "SK_DESTROY_SELF": "EFFECT_SCRIPT_SK_DESTROY_SELF",
+    "SK_NEGATE_ATTACK": "EFFECT_SCRIPT_SK_NEGATE_ATTACK",
     "SK_NEGATE": "EFFECT_SCRIPT_SK_NEGATE",
 }
 
@@ -226,6 +227,19 @@ SKELETON_SPECS = {
     # No arguments. SK_NEGATE is only legal in an ON_OPP_ACTIVATE trigger entry (see emit_steps).
     "SK_DESTROY_SELF": {"keys": set(), "required": set(), "filter": False},
     "SK_NEGATE": {"keys": set(), "required": set(), "filter": False},
+    # No arguments. Only in a TRAP_ON_ATTACK trigger entry: it marks the trap as the one that negates the
+    # declared attack (see emit_steps and effect_skeleton_ops.c).
+    "SK_NEGATE_ATTACK": {"keys": set(), "required": set(), "filter": False},
+}
+
+# "target": "ATTACKER" (TRAP_ON_ATTACK entries only): the monster that declared the attack, read from
+# gTrapEffectData.origin*. Only these ops take it; the step then has no who, zone, pick or filter key.
+ATTACKER_TARGET = "ATTACKER"
+ATTACKER_OPS = {
+    "SK_DESTROY": frozenset(),
+    "SK_RETURN_TO_HAND": frozenset(),
+    "SK_BANISH": frozenset(),
+    "SK_STAGE": frozenset({"mode", "amount"}),  # SK_STAGE also needs mode and amount
 }
 
 
@@ -235,8 +249,8 @@ SKELETON_SPECS = {
 # ---------------------------------------------------------------------------
 
 class TriggerSpec(NamedTuple):
-    kind_rule: str  # "CARD": manifest kind must be SPELL / TRAP; "FORCED": forced_kind;
-    #                 "MANIFEST": manifest kind, default PERMANENT
+    kind_rule: str  # "CARD": manifest kind must be SPELL / TRAP; "TRAP": kind is TRAP (absent or TRAP only);
+    #                 "FORCED": forced_kind; "MANIFEST": manifest kind, default PERMANENT
     forced_kind: Optional[str]  # KIND_ENUM key when kind_rule == "FORCED"
     rows: tuple[tuple[str, str], ...]  # (type key, code key) per registry row
     condition: str  # EffectCond_* guard (effect_skeleton.h)
@@ -263,7 +277,18 @@ TRIGGER_SPECS = {
                                 "EffectCond_SkelEndPhase", False),
     "ON_OPP_ACTIVATE": TriggerSpec("MANIFEST", None, (("TRIGGER", "ON_CARD_ACTIVATE"),),
                                    "EffectCond_SkelOppActivate", True),
+    # A Trap that an opponent's monster's attack declaration opens (the attack window in
+    # IsTrapTriggered, trap_effect_hooks.c). One ACTIVATE row of kind TRAP, flagged EFFECT_FLAG_WINDOW_ATTACK.
+    "TRAP_ON_ATTACK": TriggerSpec("TRAP", None, (("ACTIVATE", "ACTIVATE"),),
+                                  "EffectCond_SkeletonGate", False),
 }
+
+# Trigger rows that carry a trap-window flag. The window check (Effect_TrapAttackWindowShouldActivate) reads
+# only rows with the flag, and only inside the attack window (gTrapWindowKind, effect_trap_window.h).
+WINDOW_FLAG_TRIGGERS = {"TRAP_ON_ATTACK": "EFFECT_FLAG_WINDOW_ATTACK"}
+
+# Triggers that take "stays_on_field": true (the trap or spell stays face-up after it resolves).
+STAYS_ON_FIELD_TRIGGERS = frozenset({"ACTIVATE", "TRAP_ON_ATTACK"})
 
 # Turn triggers that run once per face-up copy on a side (the Nightmare Wheel loop). The rows get
 # EFFECT_FLAG_PER_COPY; the engine's per-copy loop (effect.c RunPerCopyRow) reads it.
@@ -504,11 +529,43 @@ def _bind_args(step: dict, card_id: str, filters: FilterTable) -> tuple[str, str
     return a0, a1, a2, s0, filter_index
 
 
+def _attacker_args(step: dict, card_id: str) -> tuple[str, str, str, str, str]:
+    """"target": "ATTACKER" step (TRAP_ON_ATTACK entries only). a0 = EFFECT_STEP_ATTACKER (the zone is the
+    attacker, not a who); SK_STAGE: a1 = 0 perm / 1 temp, s0 = amount. The others need no more args."""
+    op = step["op"]
+    where = f"scripts ({card_id}) {op}"
+    if op not in ATTACKER_OPS:
+        raise SystemExit(f"{where}: target is not used by this op; use it on {sorted(ATTACKER_OPS)}")
+    if step["target"] != ATTACKER_TARGET:
+        raise SystemExit(f"{where}: target {step['target']!r} is not one of ['{ATTACKER_TARGET}']")
+    unknown = set(step) - {"op", "target"} - ATTACKER_OPS[op]
+    if unknown:
+        raise SystemExit(f"{where}: unknown keys {sorted(unknown)} (with target {ATTACKER_TARGET} only "
+                         f"{sorted(ATTACKER_OPS[op])} are allowed)")
+    missing = ATTACKER_OPS[op] - set(step)
+    if missing:
+        raise SystemExit(f"{where}: missing keys {sorted(missing)}")
+
+    a1 = "0"
+    s0 = "0"
+    if op == "SK_STAGE":
+        mode = step["mode"]
+        if mode not in STAGE_MODE or STAGE_MODE[mode] >= 2:
+            raise SystemExit(f"{where}: with target {ATTACKER_TARGET} mode must be PERM or TEMP")
+        a1 = str(STAGE_MODE[mode])
+        if step["amount"] == 0:
+            raise SystemExit(f"{where}: amount must be non-zero")
+        s0 = str(_int_in(step["amount"], -32768, 32767, "amount", where))
+    return "EFFECT_STEP_ATTACKER", a1, "1", s0, "0"
+
+
 def _skeleton_args(step: dict, card_id: str, filters: FilterTable) -> tuple[str, str, str, str, str]:
     """(a0, a1, a2, s0, filter index) for an SK_ step; enforces the per-op key table."""
     op = step["op"]
     if op == "SK_BIND":
         return _bind_args(step, card_id, filters)
+    if "target" in step:
+        return _attacker_args(step, card_id)
     where = f"scripts ({card_id}) {op}"
     spec = SKELETON_SPECS[op]
     if "pick" in step and op not in PICK_OPS:
@@ -620,6 +677,11 @@ def emit_steps(card_id: str, symbol: str, steps: list[dict], filters: FilterTabl
             raise SystemExit(f"unknown op {op!r} for {card_id}")
         if op == "SK_NEGATE" and trigger != "ON_OPP_ACTIVATE":
             raise SystemExit(f"scripts ({card_id}): SK_NEGATE is only valid in an ON_OPP_ACTIVATE entry")
+        if op == "SK_NEGATE_ATTACK" and trigger != "TRAP_ON_ATTACK":
+            raise SystemExit(f"scripts ({card_id}): SK_NEGATE_ATTACK is only valid in a TRAP_ON_ATTACK entry")
+        if "target" in step and trigger != "TRAP_ON_ATTACK":
+            raise SystemExit(f"scripts ({card_id}) {op}: target {ATTACKER_TARGET} is only valid in a "
+                             f"TRAP_ON_ATTACK entry")
         if op in SKELETON_SPECS:
             a0, a1, a2, s0, filt = _skeleton_args(step, card_id, filters)
         else:
@@ -786,13 +848,21 @@ def _expand_trigger_entry(s: dict, where: str) -> dict:
     for key in ("opt", "show_text", "stays_on_field"):
         if key in s and not isinstance(s[key], bool):
             raise SystemExit(f"{where}: {key} must be true or false")
-    if "stays_on_field" in s and trigger != "ACTIVATE":
-        raise SystemExit(f"{where}: stays_on_field is only for trigger ACTIVATE")
+    if "stays_on_field" in s and trigger not in STAYS_ON_FIELD_TRIGGERS:
+        raise SystemExit(f"{where}: stays_on_field is only for trigger ACTIVATE or TRAP_ON_ATTACK")
 
     if spec.kind_rule == "CARD":
         if s.get("kind") not in ("SPELL", "TRAP"):
             raise SystemExit(f"{where}: trigger ACTIVATE needs kind SPELL or TRAP")
         kind = s["kind"]
+    elif spec.kind_rule == "TRAP":
+        if s.get("kind", "TRAP") != "TRAP":
+            raise SystemExit(f"{where}: trigger {trigger} is for Trap cards; kind must be TRAP")
+        kind = "TRAP"
+        color = _card_color(s["cardId"], where)
+        if color != "TRAP_CARD":
+            shown = color or "card without a color"
+            raise SystemExit(f"{where}: trigger {trigger} is for Trap cards; {s['cardId']} is a {shown}")
     elif spec.kind_rule == "FORCED":
         kind = spec.forced_kind  # a manifest kind is ignored for IGNITION / PERMANENT
     else:
@@ -807,6 +877,10 @@ def _expand_trigger_entry(s: dict, where: str) -> dict:
     ops = [st.get("op") for st in steps]
     if "END" in ops:
         raise SystemExit(f"{where}: END is appended by the generator; remove it")
+    if "SK_NEGATE_ATTACK" in ops and trigger != "TRAP_ON_ATTACK":
+        raise SystemExit(f"{where}: SK_NEGATE_ATTACK is only valid in a TRAP_ON_ATTACK entry")
+    if any(st.get("target") is not None for st in steps) and trigger != "TRAP_ON_ATTACK":
+        raise SystemExit(f"{where}: a step with target ATTACKER is only valid in a TRAP_ON_ATTACK entry")
     if "SK_BIND" in ops:
         if trigger != "ACTIVATE" or not s.get("stays_on_field", False):
             raise SystemExit(f"{where}: SK_BIND needs trigger ACTIVATE with stays_on_field true "
@@ -815,7 +889,7 @@ def _expand_trigger_entry(s: dict, where: str) -> dict:
             raise SystemExit(f"{where}: SK_BIND needs kind SPELL")
 
     auto_show = s.get("show_text", True) and trigger != "PERMANENT"
-    auto_destroy = trigger == "ACTIVATE" and not s.get("stays_on_field", False)
+    auto_destroy = trigger in STAYS_ON_FIELD_TRIGGERS and not s.get("stays_on_field", False)
     if auto_show and ops[:1] == ["SHOW_TEXT"]:
         raise SystemExit(f"{where}: SHOW_TEXT is prepended by the generator; remove it "
                          f"or set show_text false")
@@ -995,6 +1069,8 @@ def _script_rows(
             flag_list = ["EFFECT_FLAG_OPT"] if s["_opt"] else []
             if s.get("_stays"):
                 flag_list.append("EFFECT_FLAG_STAYS_ON_FIELD")
+            if trigger in WINDOW_FLAG_TRIGGERS:
+                flag_list.append(WINDOW_FLAG_TRIGGERS[trigger])
             if trigger in PER_COPY_TRIGGERS:
                 flag_list.append("EFFECT_FLAG_PER_COPY")
             flags = " | ".join(flag_list) or "EFFECT_FLAG_NONE"
@@ -1423,7 +1499,79 @@ SKELETON_TRIGGER_SAMPLES = [
      "steps": [{"op": "SK_DISCARD", "who": "OPP", "count": 1}]},
     {"cardId": "SOLEMN_JUDGMENT", "kind": "TRAP", "trigger": "ON_OPP_ACTIVATE",
      "steps": [{"op": "SK_NEGATE"}]},
+    {"cardId": "NEGATE_ATTACK", "kind": "TRAP", "trigger": "TRAP_ON_ATTACK",
+     "steps": [{"op": "SK_DESTROY", "target": "ATTACKER"}, {"op": "SK_NEGATE_ATTACK"}]},
 ]
+
+# Trap window (TRAP_ON_ATTACK): a continuous attack-window trap that stages the attacker, rendered on its own.
+TRAP_WINDOW_SAMPLE = {
+    "cardId": "NEGATE_ATTACK", "kind": "TRAP", "trigger": "TRAP_ON_ATTACK", "stays_on_field": True,
+    "steps": [{"op": "SK_STAGE", "target": "ATTACKER", "mode": "TEMP", "amount": -1},
+              {"op": "SK_NEGATE_ATTACK"}],
+}
+
+# TRAP_ON_ATTACK / target ATTACKER / SK_NEGATE_ATTACK rejections: (entry, fragment of the SystemExit message).
+TRAP_WINDOW_REJECTS = [
+    ({"cardId": "BLUE_EYES_WHITE_DRAGON", "trigger": "TRAP_ON_ATTACK",
+      "steps": [{"op": "SK_NEGATE_ATTACK"}]}, "is for Trap cards; BLUE_EYES_WHITE_DRAGON is a NORMAL_CARD"),
+    ({"cardId": "MONSTER_REBORN", "trigger": "TRAP_ON_ATTACK",
+      "steps": [{"op": "SK_NEGATE_ATTACK"}]}, "is for Trap cards; MONSTER_REBORN is a SPELL_CARD"),
+    ({"cardId": "NEGATE_ATTACK", "kind": "SPELL", "trigger": "TRAP_ON_ATTACK",
+      "steps": [{"op": "SK_NEGATE_ATTACK"}]}, "kind must be TRAP"),
+    ({"cardId": "NEGATE_ATTACK", "kind": "TRAP", "trigger": "ACTIVATE",
+      "steps": [{"op": "SK_NEGATE_ATTACK"}]}, "SK_NEGATE_ATTACK is only valid in a TRAP_ON_ATTACK entry"),
+    ({"cardId": "NEGATE_ATTACK", "kind": "TRAP", "steps": [{"op": "SK_NEGATE_ATTACK"}]},
+     "SK_NEGATE_ATTACK is only valid in a TRAP_ON_ATTACK entry"),
+    ({"cardId": "NEGATE_ATTACK", "kind": "TRAP", "trigger": "ACTIVATE",
+      "steps": [{"op": "SK_DESTROY", "target": "ATTACKER"}]},
+     "a step with target ATTACKER is only valid in a TRAP_ON_ATTACK entry"),
+    ({"cardId": "NEGATE_ATTACK", "kind": "TRAP", "trigger": "TRAP_ON_ATTACK",
+      "steps": [{"op": "SK_DRAW", "target": "ATTACKER", "who": "SELF", "count": 1}]},
+     "target is not used by this op"),
+    ({"cardId": "NEGATE_ATTACK", "kind": "TRAP", "trigger": "TRAP_ON_ATTACK",
+      "steps": [{"op": "SK_DESTROY", "target": "DEFENDER"}]}, "is not one of ['ATTACKER']"),
+    ({"cardId": "NEGATE_ATTACK", "kind": "TRAP", "trigger": "TRAP_ON_ATTACK",
+      "steps": [{"op": "SK_DESTROY", "target": "ATTACKER", "who": "OPP"}]}, "unknown keys ['who']"),
+    ({"cardId": "NEGATE_ATTACK", "kind": "TRAP", "trigger": "TRAP_ON_ATTACK",
+      "steps": [{"op": "SK_BANISH", "target": "ATTACKER", "zone": "MONSTERS", "count": 1}]},
+     "unknown keys ['count', 'zone']"),
+    ({"cardId": "NEGATE_ATTACK", "kind": "TRAP", "trigger": "TRAP_ON_ATTACK",
+      "steps": [{"op": "SK_RETURN_TO_HAND", "target": "ATTACKER", "pick": True}]},
+     "unknown keys ['pick']"),
+    ({"cardId": "NEGATE_ATTACK", "kind": "TRAP", "trigger": "TRAP_ON_ATTACK",
+      "steps": [{"op": "SK_STAGE", "target": "ATTACKER", "mode": "SELF_PERM", "amount": 1}]},
+     "with target ATTACKER mode must be PERM or TEMP"),
+    ({"cardId": "NEGATE_ATTACK", "kind": "TRAP", "trigger": "TRAP_ON_ATTACK",
+      "steps": [{"op": "SK_STAGE", "target": "ATTACKER", "mode": "TEMP"}]}, "missing keys ['amount']"),
+    ({"cardId": "NEGATE_ATTACK", "kind": "TRAP", "trigger": "TRAP_ON_ATTACK",
+      "steps": [{"op": "SK_STAGE", "target": "ATTACKER", "mode": "TEMP", "amount": 0}]},
+     "amount must be non-zero"),
+    ({"cardId": "NEGATE_ATTACK", "kind": "TRAP", "trigger": "TRAP_ON_ATTACK", "stays_on_field": True,
+      "steps": [{"op": "SK_BIND", "who": "OPP", "rules": ["CANNOT_ATTACK"]}]},
+     "SK_BIND needs trigger ACTIVATE"),
+    ({"cardId": "NEGATE_ATTACK", "kind": "TRAP", "trigger": "ON_SUMMON", "stays_on_field": True,
+      "steps": [{"op": "SK_NEGATE_ATTACK"}]},
+     "stays_on_field is only for trigger ACTIVATE or TRAP_ON_ATTACK"),
+]
+
+
+def check_trap_window_rejections() -> None:
+    """TRAP_ON_ATTACK, target ATTACKER and SK_NEGATE_ATTACK: every rejected shape raises with its fragment.
+
+    The sample entries must register the window flag (and the stays flag when they have it)."""
+    for entry, fragment in TRAP_WINDOW_REJECTS:
+        try:
+            render_scripts_table([entry], "in-memory trap window rejection")
+        except SystemExit as exc:
+            if fragment not in str(exc):
+                raise SystemExit(f"trap window {entry}: message {exc} lacks {fragment!r}")
+            continue
+        raise SystemExit(f"trap window {entry} was accepted; it must be rejected")
+    rows, _ = build_registry_rows({"scripts": [TRAP_WINDOW_SAMPLE], "effects": []})
+    if len(rows) != 1 or "EFFECT_FLAG_WINDOW_ATTACK" not in rows[0].flags \
+            or "EFFECT_FLAG_STAYS_ON_FIELD" not in rows[0].flags or rows[0].kind != "EFFECT_KIND_TRAP":
+        raise SystemExit(f"trap window sample registry row lacks its flags or kind: {rows}")
+    print(f"trap window rejections ok ({len(TRAP_WINDOW_REJECTS)} cases)")
 
 
 # SK_DESTROY_AT_END_PHASE rejection cases: (step, fragment of the SystemExit message).
@@ -1518,6 +1666,8 @@ def check_skeleton_sample() -> int:
     text += render_scripts_table(SKELETON_TRIGGER_SAMPLES, "in-memory trigger samples")
     # SK_BIND is only legal in a stays_on_field ACTIVATE entry, so it has its own sample.
     text += render_scripts_table([BIND_TRIGGER_SAMPLE], "in-memory bind sample")
+    # Trap window: a continuous TRAP_ON_ATTACK trap with a target ATTACKER step (its own render).
+    text += render_scripts_table([TRAP_WINDOW_SAMPLE], "in-memory trap window sample")
     missing = [c for c in OP_ENUM.values() if c.startswith("EFFECT_SCRIPT_SK_")
                and c not in text]
     if missing:
@@ -1547,6 +1697,7 @@ def check_skeleton_sample() -> int:
     check_include_face_down_rejections()
     check_counter_rejections()
     check_bind_rejections()
+    check_trap_window_rejections()
     check_two_effect_card()
     check_rule_entries()
     return 0

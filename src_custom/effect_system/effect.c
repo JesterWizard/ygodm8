@@ -215,6 +215,13 @@ enum DuelActionResult EffectOp_RunScript(struct EffectCtx *ctx)
   run.controller = ResolveController(ctx, &zone);
   run.cardId = script->cardId;
   run.source = zone;
+
+  /* A continuous skeleton Trap (stays_on_field) is turned face-up when it activates, then stays on the field.
+   * Only the trap's own activation row gets here (the gate and OPT have passed), so a refused trap stays Set. */
+  if (ctx->kind == EFFECT_KIND_TRAP && ctx->effect != NULL && (ctx->effect->flags & EFFECT_FLAG_STAYS_ON_FIELD)
+      && zone != NULL && !EffectZone_IsFaceUpForEffects(zone))
+    Duel_ActivateContinuousZone(zone);
+
   if (!EffectScript_RunAsCancellable(script, &run, &cancelled))
     return DUEL_ACTION_INVALID;
   if (cancelled)
@@ -511,6 +518,31 @@ u8 Effect_CardStaysOnField(u16 cardId)
     if (sEffectRegistry[i].flags & EFFECT_FLAG_STAYS_ON_FIELD)
       return TRUE;
   }
+  return FALSE;
+}
+
+u8 Effect_TrapAttackWindowShouldActivate(u16 cardId)
+{
+  u16 i;
+  struct EffectCtx ctx;
+
+  if (cardId == CARD_NONE)
+    return FALSE;
+
+  for (i = CardIndexLowerBound(cardId);
+       i < EFFECT_REGISTRY_COUNT && sEffectRegistry[i].cardId == cardId; i++) {
+    const struct Effect *e = &sEffectRegistry[i];
+
+    if (e->kind != EFFECT_KIND_TRAP || e->type != EFFECT_TYPE_ACTIVATE)
+      continue;
+    if (!(e->flags & EFFECT_FLAG_WINDOW_ATTACK))
+      continue;
+
+    InitCtxActivate(&ctx, cardId, EFFECT_KIND_TRAP, e);
+    if (EffectPassesCondition(e, &ctx))
+      return TRUE;
+  }
+
   return FALSE;
 }
 

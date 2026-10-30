@@ -106,6 +106,10 @@ enum EffectScriptStepOp {
   /* No args. Destroy the spell / trap that resolved (run->source) via Duel_DestroyZone.
    * Appended by the generator to ACTIVATE SPELL / TRAP trigger entries (not stays_on_field). */
   EFFECT_SCRIPT_SK_DESTROY_SELF,
+  /* No args. Marks the Trap as the one that negates the declared attack. Only in TRAP_ON_ATTACK trigger entries.
+   * The attack is cancelled by its caller when the attack window opens (effect_trap_window.h), so the op itself
+   * does nothing. Kept before SK_NEGATE so SK_NEGATE stays the last op (the skeleton range check). */
+  EFFECT_SCRIPT_SK_NEGATE_ATTACK,
   /* No args. EffectEvent_RequestActivationNegate(). Only in ON_OPP_ACTIVATE trigger entries. */
   EFFECT_SCRIPT_SK_NEGATE
 };
