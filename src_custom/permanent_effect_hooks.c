@@ -13,7 +13,6 @@
 #include "zaborg_the_thunder_monarch.h"
 #include "caius_the_shadow_monarch.h"
 #include "mobius_the_frost_monarch.h"
-#include "kaiser_glider.h"
 #include "elemental_hero_core.h"
 #include "moister_creature.h"
 #include "great_maju_garzett.h"
@@ -70,8 +69,6 @@ unsigned char ShouldActivateMukaMuka(void);
 void ActivateMukaMuka(void);
 unsigned char ShouldActivateCeremonialBell(void);
 void ActivateCeremonialBell(void);
-unsigned char ShouldActivateBlueEyesShiningDragon(void);
-void ActivateBlueEyesShiningDragon(void);
 unsigned char ShouldActivateSpellCanceller(void);
 void ActivateSpellCanceller(void);
 unsigned char ShouldActivateYamataDragon(void);
@@ -96,8 +93,6 @@ unsigned char ShouldActivateDARK_MAGICIAN_OF_CHAOS(void);
 void ActivateDARK_MAGICIAN_OF_CHAOS(void);
 unsigned char ShouldActivateArsenalBug(void);
 void ActivateArsenalBug(void);
-unsigned char ShouldActivateGranadora(void);
-void ActivateGranadora(void);
 unsigned char ShouldActivateTheBigSaturn(void);
 void ActivateTheBigSaturn(void);
 unsigned char ShouldActivateBurningAlgae(void);
@@ -322,11 +317,6 @@ static const PermanentEffectOverride sPermanentEffectOverrides[] __attribute__((
     .activate = ActivateCeremonialBell,
   },
   {
-    .cardId = BLUE_EYES_SHINING_DRAGON,
-    .shouldActivate = ShouldActivateBlueEyesShiningDragon,
-    .activate = ActivateBlueEyesShiningDragon,
-  },
-  {
     .cardId = SPELL_CANCELLER,
     .shouldActivate = ShouldActivateSpellCanceller,
     .activate = ActivateSpellCanceller,
@@ -380,11 +370,6 @@ static const PermanentEffectOverride sPermanentEffectOverrides[] __attribute__((
     .cardId = MARAUDING_CAPTAIN,
     .shouldActivate = ShouldActivateMaraudingCaptain,
     .activate = ActivateMaraudingCaptain,
-  },
-  {
-    .cardId = KAISER_GLIDER,
-    .shouldActivate = ShouldActivateKaiserGlider,
-    .activate = ActivateKaiserGlider,
   },
   {
     .cardId = ELEMENTAL_HERO_CORE,
@@ -455,11 +440,6 @@ static const PermanentEffectOverride sPermanentEffectOverrides[] __attribute__((
     .cardId = ARSENAL_BUG,
     .shouldActivate = ShouldActivateArsenalBug,
     .activate = ActivateArsenalBug,
-  },
-  {
-    .cardId = GRANADORA,
-    .shouldActivate = ShouldActivateGranadora,
-    .activate = ActivateGranadora,
   },
   {
     .cardId = BURNING_ALGAE,

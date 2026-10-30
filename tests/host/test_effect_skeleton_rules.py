@@ -99,7 +99,7 @@ class TestRuleTableRendering(unittest.TestCase):
         self.assertIn("  { SERVANT_OF_CATABOLISM, EFFECT_RULE_DIRECT_ATTACK },", text)
         self.assertIn("  { GRAVEKEEPERS_SPEAR_SOLDIER, EFFECT_RULE_PIERCING },", text)
         self.assertIn("  { SORCERER_OF_DARK_MAGIC, EFFECT_RULE_NO_TRAPS_ON_YOUR_TURN },", text)
-        self.assertIn("#define EFFECT_RULE_ROW_COUNT 3", text)
+        self.assertIn("#define EFFECT_RULE_ROW_COUNT 8", text)
 
     def test_rule_rows_never_become_registry_rows(self):
         rows, _ = GEN.build_registry_rows({"scripts": [_rule("BLUE_EYES_WHITE_DRAGON", "PIERCING")],

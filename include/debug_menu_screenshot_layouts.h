@@ -4,5 +4,14 @@
 #include "timed_duel.h"
 
 extern const struct TimedDuelLayout sScreenshotLayout_Smoke;
+extern const struct TimedDuelLayout sScreenshotLayout_ShiningDragon;
+extern const struct TimedDuelLayout sScreenshotLayout_SpearDragon;
+extern const struct TimedDuelLayout sScreenshotLayout_KaiserGlider;
+extern const struct TimedDuelLayout sScreenshotLayout_Mefist;
+extern const struct TimedDuelLayout sScreenshotLayout_Airknight;
+extern const struct TimedDuelLayout sScreenshotLayout_Mataza;
+extern const struct TimedDuelLayout sScreenshotLayout_GoblinKing;
+extern const struct TimedDuelLayout sScreenshotLayout_Granadora;
+extern const struct TimedDuelLayout sScreenshotLayout_GyakuGirePanda;
 
 #endif // GUARD_DEBUG_MENU_SCREENSHOT_LAYOUTS_H

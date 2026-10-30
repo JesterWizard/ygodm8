@@ -2,50 +2,9 @@
 #include "common-chax.h"
 #include "duel_helpers.h"
 
-extern const u8 gActivationDescription_BlueEyesShiningDragon_Popup1[];
-
-static u8 CardIsDragon(u16 cardId) {
-  if (cardId == CARD_NONE)
-    return FALSE;
-
-  SetCardInfo(cardId);
-  return gCardInfo.type == TYPE_DRAGON;
-}
-
-static u8 DuelistForMonsterTurnRow(u8 turnRow) {
-  if (turnRow == ACTIVE_DUELIST_MONSTER_ROW)
-    return ACTIVE_DUELIST;
-  if (turnRow == INACTIVE_DUELIST_MONSTER_ROW)
-    return INACTIVE_DUELIST;
-  return ACTIVE_DUELIST;
-}
-
-static u8 CountDragonsForDuelist(u8 duelist) {
-  u8 i;
-  u8 count = 0;
-  u8 monsterRow = duelist == ACTIVE_DUELIST
-      ? ACTIVE_DUELIST_MONSTER_ROW
-      : INACTIVE_DUELIST_MONSTER_ROW;
-
-  for (i = 0; i < MAX_ZONES_IN_ROW; i++) {
-    if (CardIsDragon(gTurnZones[monsterRow][i]->id))
-      count++;
-  }
-
-  for (i = 0; i < MAX_ZONES_IN_ROW; i++) {
-    if (CardIsDragon(gTurnHands[duelist][i]->id))
-      count++;
-  }
-
-  return count;
-}
-
-static void ApplyDragonStageBoost(struct DuelCard *zone, u8 duelist) {
-  u8 stages = CountDragonsForDuelist(duelist);
-
-  while (stages--)
-    IncrementTempStage(zone);
-}
+/* Only the summon procedure lives here. The stat stage (per Dragon in the GY) is the
+ * PERMANENT skeleton entry in tools/effect_scripts_manifest.json. */
+extern const u8 gActivationDescription_BlueEyesShiningDragon_Popup2[];
 
 static void ShowBlueEyesShiningDragonActivationText(void) {
   u8 hideEffectText = gHideEffectText;
@@ -54,7 +13,7 @@ static void ShowBlueEyesShiningDragonActivationText(void) {
   ResetCardEffectTextData();
   gCardEffectTextData.cardId = BLUE_EYES_SHINING_DRAGON;
   PlayMusic(SFX_SPELL_ACTIVATION_START);
-  sub_8041C94((u8 *)gActivationDescription_BlueEyesShiningDragon_Popup1, BLUE_EYES_SHINING_DRAGON, 0, 0, 0);
+  sub_8041C94((u8 *)gActivationDescription_BlueEyesShiningDragon_Popup2, BLUE_EYES_SHINING_DRAGON, 0, 0, 0);
   SetCardInfo(BLUE_EYES_SHINING_DRAGON);
   PlayMusic(SFX_SPELL_ACTIVATION_END);
   gHideEffectText = hideEffectText;
@@ -78,24 +37,6 @@ static void InitLockedSpecialSummonZone(struct DuelCard *zone, struct DuelSummon
   zone->isDefending = FALSE;
   zone->isLocked = opts.lockMonster;
   zone->unk4 = opts.markSpecialSummon ? 2 : 0;
-}
-
-unsigned char ShouldActivateBlueEyesShiningDragon(void) {
-  if (gActiveEffect.turnRow != INACTIVE_DUELIST_MONSTER_ROW
-      && gActiveEffect.turnRow != ACTIVE_DUELIST_MONSTER_ROW)
-    return FALSE;
-
-  return gActiveEffect.cardId == BLUE_EYES_SHINING_DRAGON;
-}
-
-void ActivateBlueEyesShiningDragon(void) {
-  struct DuelCard *zone = gTurnZones[gActiveEffect.turnRow][gActiveEffect.col];
-  u8 duelist = DuelistForMonsterTurnRow(gActiveEffect.turnRow);
-
-  ResetCardEffectTextData();
-  SetCardEffectTextType(8);
-  FlipCardFaceUp(zone);
-  ApplyDragonStageBoost(zone, duelist);
 }
 
 static u8 TryAutoSummonBlueEyesShiningDragonForDuelist(u8 duelist) {

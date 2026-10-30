@@ -399,8 +399,6 @@ _kernel_malloc_ewram gAmazonessTraineePendingAttackerCol, 1
 @ Amazoness Sage end-of-Damage-Step fixed row/col, else 0xFF row.
 _kernel_malloc_ewram gAmazonessSagePendingRow, 1
 _kernel_malloc_ewram gAmazonessSagePendingCol, 1
-@ DUEL_PLAYER/DUEL_OPPONENT hand discard pending for Mefist, else 0xFF.
-_kernel_malloc_ewram gPendingMefistDiscardDuelist, 1
 @ DUEL_PLAYER/DUEL_OPPONENT hand discard pending for Reaper on the Nightmare, else 0xFF.
 _kernel_malloc_ewram gPendingReaperDiscardDuelist, 1
 @ DUEL_PLAYER/DUEL_OPPONENT hand discard pending for Spirit Reaper, else 0xFF.
@@ -478,8 +476,6 @@ _kernel_malloc_ewram gPendingLesserFiendBanishRow, 1
 _kernel_malloc_ewram gPendingLesserFiendBanishCol, 1
 _kernel_malloc_ewram gPendingDarkMagicianOfChaosBanishRow, 1
 _kernel_malloc_ewram gPendingDarkMagicianOfChaosBanishCol, 1
-@ DUEL_PLAYER/DUEL_OPPONENT draw pending for Airknight Parshath, else 0xFF.
-_kernel_malloc_ewram gPendingAirknightParshathDrawDuelist, 1
 @ DUEL_PLAYER/DUEL_OPPONENT draw-until-7 pending for Sasuke Samurai #3, else 0xFF.
 _kernel_malloc_ewram gPendingSasukeSamurai3DrawDuelist, 1
 @ DUEL_PLAYER/DUEL_OPPONENT controller for a pending Needle Burrower battle hit, else 0xFF.

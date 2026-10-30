@@ -4,3 +4,21 @@
                            sElem_Title, sElem_Intro, sElem_Outro, CARD_NONE)
   MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_Smoke, DUELIST_TRISTAN_092,
                            sShot_Title_Smoke, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_ShiningDragon, DUELIST_TRISTAN_092,
+                           sShot_Title_ShiningDragon, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_SpearDragon, DUELIST_TRISTAN_092,
+                           sShot_Title_SpearDragon, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_KaiserGlider, DUELIST_TRISTAN_092,
+                           sShot_Title_KaiserGlider, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_Mefist, DUELIST_TRISTAN_092,
+                           sShot_Title_Mefist, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_Airknight, DUELIST_TRISTAN_092,
+                           sShot_Title_Airknight, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_Mataza, DUELIST_TRISTAN_092,
+                           sShot_Title_Mataza, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_GoblinKing, DUELIST_TRISTAN_092,
+                           sShot_Title_GoblinKing, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_Granadora, DUELIST_TRISTAN_092,
+                           sShot_Title_Granadora, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_GyakuGirePanda, DUELIST_TRISTAN_092,
+                           sShot_Title_GyakuGirePanda, NULL, NULL, CARD_NONE)

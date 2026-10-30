@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `1224` effects
+- `1214` effects
 
 ## Tally
 
@@ -169,19 +169,15 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `battle_effects` | `Shinato King of A Higher Plane` | `src_custom/battle_effects/shinato_king_of_a_higher_plane.c` |
 | `battle_effects` | `Obnoxious Celtic Guardian` | `src_custom/battle_effects/obnoxious_celtic_guardian.c` |
 | `battle_effects` | `The Unhappy Maiden` | `src_custom/battle_effects/the_unhappy_maiden.c` |
-| `battle_effects` | `Spear Dragon` | `src_custom/battle_effects/spear_dragon.c` |
 | `battle_effects` | `Mad Sword Beast` | `src_custom/battle_effects/mad_sword_beast.c` |
 | `battle_effects` | `Dark Driceratops` | `src_custom/battle_effects/dark_driceratops.c` |
 | `battle_effects` | `Yata Garasu` | `src_custom/battle_effects/yata_garasu.c` |
 | `battle_effects` | `Fenrir` | `src_custom/battle_effects/fenrir.c` |
-| `battle_effects` | `Kaiser Glider` | `src_custom/battle_effects/kaiser_glider.c` |
 | `battle_effects` | `Piranha Army` | `src_custom/battle_effects/piranha_army.c` |
 | `card_passives` | `Hayabusa Knight` | `src_custom/card_passives/hayabusa_knight.c` |
-| `card_passives` | `Mataza the Zapper` | `src_custom/card_passives/mataza_the_zapper.c` |
 | `card_passives` | `Mermaid Knight` | `src_custom/card_passives/mermaid_knight.c` |
 | `card_passives` | `Twin Swords of Flashing Light - Tryce` | `src_custom/card_passives/twin_swords_of_flashing_light_tryce.c` |
 | `card_passives` | `Blue-Eyes Chaos Max Dragon` | `src_custom/card_passives/blue_eyes_chaos_max_dragon.c` |
-| `card_passives` | `Blue-Eyes Shining Dragon` | `src_custom/card_passives/blue_eyes_chaos_max_dragon.c` |
 | `card_passives` | `Tyrant Dragon` | `src_custom/card_passives/tyrant_dragon.c` |
 | `permanent_effects` | `Blue-Eyes Shining Dragon` | `src_custom/permanent_effects/blue_eyes_shining_dragon.c` |
 | `permanent_effects` | `Blue-Eyes Alternative White Dragon` | `src_custom/permanent_effects/blue_eyes_alternative_white_dragon.c` |
@@ -196,7 +192,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `permanent_effects` | `Caius the Shadow Monarch` | `src_custom/permanent_effects/caius_the_shadow_monarch.c` |
 | `permanent_effects` | `Zaborg the Thunder Monarch` | `src_custom/permanent_effects/zaborg_the_thunder_monarch.c` |
 | `permanent_effects` | `Marauding Captain` | `src_custom/permanent_effects/marauding_captain.c` |
-| `permanent_effects` | `Kaiser Glider` | `src_custom/permanent_effects/kaiser_glider.c` |
 | `permanent_effects` | `Moister Creature` | `src_custom/permanent_effects/moister_creature.c` |
 | `permanent_effects` | `Great Maju Garzett` | `src_custom/permanent_effects/great_maju_garzett.c` |
 | `permanent_effects` | `Maju Garzett` | `src_custom/permanent_effects/maju_garzett.c` |
@@ -206,14 +201,11 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `permanent_effects` | `The Thing in the Crater` | `src_custom/permanent_effects/the_thing_in_the_crater.c` |
 | `permanent_effects` | `Des Feral Imp` | `src_custom/permanent_effects/des_feral_imp.c` |
 | `permanent_effects` | `Arsenal Bug` | `src_custom/permanent_effects/arsenal_bug.c` |
-| `permanent_effects` | `Granadora` | `src_custom/permanent_effects/granadora.c` |
 | `permanent_effects` | `Berserk Gorilla` | `src_custom/permanent_effects/berserk_gorilla.c` |
 | `permanent_effects` | `Mobius the Frost Monarch` | `src_custom/permanent_effects/mobius_the_frost_monarch.c` |
 | `permanent_effects` | `Theban Nightmare` | `src_custom/permanent_effects/theban_nightmare.c` |
 | `permanent_effects` | `Elemental HERO Shining Flare Wingman` | `src_custom/permanent_effects/elemental_hero_shining_flare_wingman.c` |
 | `permanent_effects` | `Elemental HERO Shining Phoenix Enforcer` | `src_custom/permanent_effects/elemental_hero_shining_phoenix_enforcer.c` |
-| `permanent_effects` | `Goblin King` | `src_custom/permanent_effects/goblin_king.c` |
-| `permanent_effects` | `Gyaku-Gire Panda` | `src_custom/permanent_effects/gyaku_gire_panda.c` |
 | `permanent_effects` | `Gilasaurus` | `src_custom/permanent_effects/gilasaurus.c` |
 | `permanent_effects` | `Fenrir` | `src_custom/permanent_effects/fenrir.c` |
 | `permanent_effects` | `Maryokutai` | `src_custom/permanent_effects/maryokutai.c` |
@@ -227,10 +219,8 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `battle_effects` | `Elemental HERO Flame Wingman` | `src_custom/battle_effects/elemental_hero_flame_wingman.c` |
 | `battle_effects` | `Elemental HERO Steam Healer` | `src_custom/battle_effects/elemental_hero_steam_healer.c` |
 | `battle_effects` | `Lesser Fiend` | `src_custom/battle_effects/lesser_fiend.c` |
-| `battle_effects` | `Airknight Parshath` | `src_custom/battle_effects/airknight_parshath.c` |
 | `battle_effects` | `Needle Burrower / KA-2 Des Scissors` | `src_custom/battle_effects/needle_burrower.c` |
 | `battle_effects` | `Hyper Hammerhead` | `src_custom/battle_effects/hyper_hammerhead.c` |
-| `battle_effects` | `Gyaku-Gire Panda` | `src_custom/battle_effects/gyaku_gire_panda.c` |
 | `battle_effects` | `Absorbing Kid from the Sky` | `src_custom/battle_effects/absorbing_kid_from_the_sky.c` |
 | `activated_effects` | `Weather Report` | `src_custom/activated_effects/weather_report.c` |
 | `activated_effects` | `The Agent Of Creation - Venus` | `src_custom/activated_effects/the_agent_of_creation_venus.c` |

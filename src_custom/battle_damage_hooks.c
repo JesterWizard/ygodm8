@@ -10,18 +10,15 @@
 #include "giant_rat.h"
 #include "graveyard_effects.h"
 #include "the_unhappy_maiden.h"
-#include "spear_dragon.h"
 #include "mad_sword_beast.h"
 #include "dark_driceratops.h"
 #include "robbin_goblin.h"
 #include "robbin_zombie.h"
 #include "yata_garasu.h"
 #include "fenrir.h"
-#include "kaiser_glider.h"
 #include "piranha_army.h"
 #include "vampire_baby.h"
 #include "ghost_knight_of_jackal.h"
-#include "mefist_the_infernal_general.h"
 #include "guardian_angel_joan.h"
 #include "light_barrier.h"
 #include "royal_knight.h"
@@ -29,7 +26,6 @@
 #include "elemental_hero_flame_wingman.h"
 #include "lesser_fiend.h"
 #include "dark_magician_of_chaos.h"
-#include "airknight_parshath.h"
 #include "needle_burrower.h"
 #include "absorbing_kid_from_the_sky.h"
 #include "reaper_on_the_nightmare.h"
@@ -43,7 +39,6 @@
 #include "don_zaloog.h"
 #include "red_dragon_archfiend.h"
 #include "reptilianne_scylla.h"
-#include "gyaku_gire_panda.h"
 #include "sasuke_samurai_3.h"
 #include "d_d_warrior.h"
 #include "des_kangaroo.h"
@@ -183,7 +178,6 @@ extern struct StoneUnk2023E80 sActionData;
 
 void ApplyShinatoKingOfAHigherPlaneBattleEffect(void);
 void ApplyObnoxiousCelticGuardianBattleProtection(void);
-void ApplyKaiserGliderBattleProtection(void);
 
 static void ApplySanctuaryInTheSkyBattleDamageProtection(void)
 {
@@ -312,7 +306,6 @@ void CheckGraveyardAndLoserFlags__Replacement(void) {
   ApplyElShaddollConstructBattleEffect();
   ApplyShinatoKingOfAHigherPlaneBattleEffect();
   ApplyObnoxiousCelticGuardianBattleProtection();
-  ApplyKaiserGliderBattleProtection();
   ApplyAmazonessHeirloomBattleProtection();
   ApplyBubbleBlasterBattleProtection();
   Duel_ApplyBattleDestroyProtection();
@@ -428,14 +421,11 @@ void CheckGraveyardAndLoserFlags__Replacement(void) {
   opponentGraveyardDestroy = (sActionData.flags & FLAG_GRAVEYARD_OPPONENT) != 0;
   ApplyPiranhaArmyDoubleDirectDamage();
   ApplyBlueEyesChaosMaxDragonDoublePiercingDamage();
-  ApplySpearDragonBattleEffect();
   ApplyAmazonessEmpressPiercingBattleEffect();
   ApplyAncientGearGolemPiercingBattleEffect();
   ApplyMadSwordBeastBattleEffect();
   ApplyDarkDriceratopsBattleEffect();
   ApplySimplePiercersBattleEffect();
-  ApplyMefistTheInfernalGeneralPiercingBattleEffect();
-  ApplyAirknightParshathPiercingBattleEffect();
   ApplyCyberEndDragonPiercingBattleEffect();
   ApplyElementalHeroBladedgePiercingBattleEffect();
   ApplyElementalHeroPlasmaVicePiercingBattleEffect();
@@ -443,7 +433,6 @@ void CheckGraveyardAndLoserFlags__Replacement(void) {
   ApplyHHeatedHeartPiercingBattleEffect();
   ApplyDragonsRagePiercingBattleEffect();
   ApplyMeteorainPiercingBattleEffect();
-  ApplyGyakuGirePandaBattleEffect();
   ApplyDDWarriorBattleEffect();
   ApplyLesserFiendBattleEffect();
   ApplyDarkMagicianOfChaosBattleEffect();
@@ -590,7 +579,6 @@ void CheckGraveyardAndLoserFlags__Replacement(void) {
   ApplyRobbinGoblinBattleEffect();
   ApplyReaperOnTheNightmareDirectDamageEffect();
   ApplySpiritReaperDiscardBattleEffect();
-  ApplyMefistTheInfernalGeneralDiscardBattleEffect();
   ApplyGuardianAngelJoanBattleEffect();
   ApplyLightBarrierBattleEffect();
   ApplyRoyalKnightBattleEffect();
@@ -608,7 +596,6 @@ void CheckGraveyardAndLoserFlags__Replacement(void) {
   ApplyAmazonessSageBattleEffect();
   ApplyAncientGearEngineerBattleEffect();
   ApplyCyberPhoenixBattleDestroyDraw();
-  ApplyAirknightParshathDrawBattleEffect();
   ApplyNeedleBurrowerBattleEffect();
   ApplyAbsorbingKidFromTheSkyBattleEffect();
   ApplyRobbinZombieBattleEffect();

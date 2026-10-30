@@ -17,7 +17,7 @@ static const char sEffectFilterName6[] __attribute__((section(".text"))) = "Grav
 static const char sEffectFilterName8[] __attribute__((section(".text"))) = "Gravekeeper";
 static const char sEffectFilterName9[] __attribute__((section(".text"))) = "Gravekeeper";
 
-static const struct EffectFilter sEffectFilters[14] __attribute__((section(".text"))) = {
+static const struct EffectFilter sEffectFilters[16] __attribute__((section(".text"))) = {
   { EFFECT_FILTER_KIND_ANY, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, NULL }, /* 0 */
   { EFFECT_FILTER_KIND_ANY, EFFECT_FILTER_FACE_UP_ONLY, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, NULL }, /* 1 */
   { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 0xFF, 1500, 0xFFFF, 0, 0xFFFF, CARD_NONE, NULL }, /* 2 */
@@ -32,6 +32,8 @@ static const struct EffectFilter sEffectFilters[14] __attribute__((section(".tex
   { EFFECT_FILTER_KIND_ANY, EFFECT_FILTER_FACE_UP_ONLY, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, THE_CREATOR_INCARNATE, NULL }, /* 11 */
   { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, THE_CREATOR, NULL }, /* 12 */
   { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 1, 1, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, NULL }, /* 13 */
+  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_HAS_TYPE, TYPE_DRAGON, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, NULL }, /* 14 */
+  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_HAS_TYPE, TYPE_FIEND, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, NULL }, /* 15 */
 };
 
 static const struct EffectScriptStep sONE_DAY_OF_PEACESteps[] __attribute__((section(".text"))) = {
@@ -493,6 +495,28 @@ static const struct EffectScriptStep sNIGHTMARE_WHEELSteps[] __attribute__((sect
 static const struct EffectScriptStep sNIGHTMARE_WHEEL_2Steps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_SK_CHANGE_LP, EFFECT_WHO_OPP, 0, 0, -500, 0 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sBLUE_EYES_SHINING_DRAGONSteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SK_STAGE_PER_COUNT, EFFECT_WHO_SELF, EFFECT_ZONE_GRAVEYARD, 0, 1, 14 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sKAISER_GLIDERSteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_RETURN_TO_HAND, EFFECT_WHO_BOTH, (EFFECT_ZONE_MONSTERS | EFFECT_STEP_PICK), 1, 0, 10 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sGOBLIN_KINGSteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SK_STAGE_PER_COUNT, EFFECT_WHO_BOTH, EFFECT_ZONE_FIELD, 0, 1, 15 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sGRANADORASteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_CHANGE_LP, EFFECT_WHO_SELF, 0, 0, -2000, 0 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
@@ -1141,6 +1165,42 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     EFFECT_KIND_SPELL,
     ARRAY_COUNT(sNIGHTMARE_WHEEL_2Steps),
     sNIGHTMARE_WHEEL_2Steps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+  },
+  {
+    BLUE_EYES_SHINING_DRAGON,
+    EFFECT_KIND_PERMANENT,
+    ARRAY_COUNT(sBLUE_EYES_SHINING_DRAGONSteps),
+    sBLUE_EYES_SHINING_DRAGONSteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+  },
+  {
+    KAISER_GLIDER,
+    EFFECT_KIND_PERMANENT,
+    ARRAY_COUNT(sKAISER_GLIDERSteps),
+    sKAISER_GLIDERSteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+  },
+  {
+    GOBLIN_KING,
+    EFFECT_KIND_PERMANENT,
+    ARRAY_COUNT(sGOBLIN_KINGSteps),
+    sGOBLIN_KINGSteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+  },
+  {
+    GRANADORA,
+    EFFECT_KIND_PERMANENT,
+    ARRAY_COUNT(sGRANADORASteps),
+    sGRANADORASteps,
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,

@@ -77,7 +77,6 @@
 #include "amazoness_spy.h"
 #include "amazoness_trainee.h"
 #include "amazoness_sage.h"
-#include "mefist_the_infernal_general.h"
 #include "guardian_angel_joan.h"
 #include "royal_knight.h"
 #include "elemental_hero_steam_healer.h"
@@ -106,7 +105,6 @@
 #include "reptilianne_scylla.h"
 #include "des_kangaroo.h"
 #include "absorbing_kid_from_the_sky.h"
-#include "airknight_parshath.h"
 #include "sasuke_samurai_3.h"
 #include "riryoku.h"
 #include "mirror_wall.h"
@@ -505,7 +503,6 @@ void InitBoard__Replacement(void) {
   ClearAmazonessSpyPending();
   ClearAmazonessTraineePending();
   ClearAmazonessSagePending();
-  ClearMefistDiscardPending();
   ClearReaperDiscardPending();
   ClearSpiritReaperDiscardPending();
   ClearGuardianAngelJoanPending();
@@ -534,7 +531,6 @@ void InitBoard__Replacement(void) {
   ClearChimeratechOverdragonState();
   ClearLesserFiendPending();
   ClearDarkMagicianOfChaosPending();
-  ClearAirknightParshathDrawPending();
   ClearSasukeSamurai3DrawPending();
   ClearNeedleBurrowerPending();
   ClearHyperHammerheadPending();

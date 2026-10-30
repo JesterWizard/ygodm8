@@ -732,7 +732,40 @@
      "comment": "Designer decision: during your Standby Phase, inflict 500 damage to your opponent (once per Wheel that is still face-up).",
      "steps": [
        {"op": "SK_CHANGE_LP", "who": "OPP", "amount": -500}
-     ]}
+     ]},
+    {"cardId": "BLUE_EYES_SHINING_DRAGON", "trigger": "PERMANENT",
+     "comment": "Designer decision: while face-up, gains 1 stage (500 ATK and DEF) for each Dragon monster in your Graveyard. The summon procedure (legacy file) and the targeting immunity are not in this entry.",
+     "steps": [
+       {"op": "SK_STAGE_PER_COUNT", "who": "SELF", "zone": "GRAVEYARD", "amount": 1,
+        "filter": {"card_kind": "MONSTER", "type": "DRAGON"}}
+     ]},
+    {"cardId": "SPEAR_DRAGON", "trigger": "RULE", "rules": ["PIERCING"],
+     "comment": "Designer decision: Piercing only. The printed self-switch to Defense Position after attacking is dropped."},
+    {"cardId": "KAISER_GLIDER", "trigger": "ON_DESTROYED",
+     "comment": "Designer decision: when destroyed and sent to the GY, return 1 monster on the field to its owner's hand (the player picks with the cursor). The equal-ATK battle protection is dropped.",
+     "steps": [
+       {"op": "SK_RETURN_TO_HAND", "who": "BOTH", "count": 1, "pick": true,
+        "filter": {"card_kind": "MONSTER"}}
+     ]},
+    {"cardId": "MEFIST_THE_INFERNAL_GENERAL", "trigger": "RULE", "rules": ["PIERCING"],
+     "comment": "Designer decision: Piercing only. The random discard on battle damage is dropped (needs a battle-damage trigger)."},
+    {"cardId": "AIRKNIGHT_PARSHATH", "trigger": "RULE", "rules": ["PIERCING"],
+     "comment": "Designer decision: Piercing only. The draw on battle damage is dropped (needs a battle-damage trigger)."},
+    {"cardId": "MATAZA_THE_ZAPPER", "trigger": "RULE", "rules": ["EXTRA_ATTACK"],
+     "comment": "Designer decision: one extra attack per turn. The control-switch immunity is dropped."},
+    {"cardId": "GOBLIN_KING", "trigger": "PERMANENT",
+     "comment": "Designer decision: ATK and DEF are each 500 x the number of Fiend-Type monsters on the field, this card included. The cannot-be-attacked rule is dropped. Base ATK and DEF in card data are 0.",
+     "steps": [
+       {"op": "SK_STAGE_PER_COUNT", "who": "BOTH", "zone": "FIELD", "amount": 1,
+        "filter": {"card_kind": "MONSTER", "type": "FIEND"}}
+     ]},
+    {"cardId": "GRANADORA", "trigger": "ON_DESTROYED",
+     "comment": "Designer decision: when destroyed and sent to the GY, its owner takes 2000 damage. The Summon gain of 1000 LP is dropped.",
+     "steps": [
+       {"op": "SK_CHANGE_LP", "who": "SELF", "amount": -2000}
+     ]},
+    {"cardId": "GYAKU_GIRE_PANDA", "trigger": "RULE", "rules": ["PIERCING"],
+     "comment": "Designer decision: Piercing only. The +500 ATK per opponent monster is dropped, so base ATK 800 stays."}
   ],
   "effects": [
     {"cardId": "CARD_NONE", "kind": "SPELL", "type": "CONTINUOUS", "code": "ON_DAMAGE_CALC",

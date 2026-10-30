@@ -34,3 +34,219 @@ const struct TimedDuelLayout sScreenshotLayout_Smoke APPEND_RODATA = {
   0,
   CARD_NONE,
 };
+
+/* Blue-Eyes Shining Dragon: face-up on the player's row. Two Dragons (BEWD, Red-Eyes) and one non-Dragon (Kaibaman) in the player's GY. Stage overlay should read 4000/3500 with no input. */
+const struct TimedDuelLayout sScreenshotLayout_ShiningDragon APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(BLUE_EYES_SHINING_DRAGON), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { BLUE_EYES_WHITE_DRAGON, KAIBAMAN, RED_EYES_B_DRAGON, CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  0,
+  CARD_NONE,
+};
+
+/* Spear Dragon attacks a Defense Position Kuriboh (DEF 200). Piercing: 1900 - 200 = 1700 to the opponent. Input: press A on Spear Dragon, Attack, then A on the opponent's Kuriboh. */
+const struct TimedDuelLayout sScreenshotLayout_SpearDragon APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_DEF(KURIBOH), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(SPEAR_DRAGON), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  0,
+  CARD_NONE,
+};
+
+/* Kaiser Glider (ATK 2400) attacks Blue-Eyes White Dragon (ATK 3000) and is destroyed. The on-destroy target cursor then opens over both sides (Kuriboh is a legal target). Input: A on Kaiser Glider, Attack, A on the opponent's Blue-Eyes; then move the cursor and A to return a monster. */
+const struct TimedDuelLayout sScreenshotLayout_KaiserGlider APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(BLUE_EYES_WHITE_DRAGON), TD_ATK(KURIBOH), TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(KAISER_GLIDER), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  0,
+  CARD_NONE,
+};
+
+/* Mefist (ATK 1800) attacks a Defense Position Kuriboh (DEF 200). Piercing: 1600 to the opponent. Input: A on Mefist, Attack, then A on the opponent's Kuriboh. Opponent LP should read 6400. */
+const struct TimedDuelLayout sScreenshotLayout_Mefist APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_DEF(KURIBOH), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(MEFIST_THE_INFERNAL_GENERAL), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  0,
+  CARD_NONE,
+};
+
+/* Airknight Parshath (ATK 1900) attacks a Defense Position Kuriboh (DEF 200). Piercing: 1700 to the opponent. Input: A on Airknight, Attack, then A on the opponent's Kuriboh. Opponent LP should read 6300. */
+const struct TimedDuelLayout sScreenshotLayout_Airknight APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_DEF(KURIBOH), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(AIRKNIGHT_PARSHATH), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  0,
+  CARD_NONE,
+};
+
+/* Mataza (ATK 1300) and a face-up Kuriboh (ATK 300). First attack destroys Kuriboh (1000 battle damage). The second attack is a direct attack on the empty row. Input: A on Mataza, Attack, A on Kuriboh; then A on Mataza, Attack (no target: direct). Opponent LP should end at 5700. */
+const struct TimedDuelLayout sScreenshotLayout_Mataza APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(KURIBOH), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(MATAZA_THE_ZAPPER), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  0,
+  CARD_NONE,
+};
+
+/* Goblin King on the player's row with one opposing Fiend (Kuriboh). Two Fiends on the field, so the stat overlay should read 1000/1000 with no input. */
+const struct TimedDuelLayout sScreenshotLayout_GoblinKing APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(KURIBOH), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(GOBLIN_KING), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  0,
+  CARD_NONE,
+};
+
+/* Opponent's face-up Granadora (ATK 1900) is attacked by Blue-Eyes White Dragon (ATK 3000). It is destroyed; its owner (the opponent) takes 2000 damage on top of the 1100 battle damage. Input: A on Blue-Eyes White Dragon, Attack, A on the opponent's Granadora. */
+const struct TimedDuelLayout sScreenshotLayout_Granadora APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(GRANADORA), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(BLUE_EYES_WHITE_DRAGON), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  0,
+  CARD_NONE,
+};
+
+/* Gyaku-Gire Panda (ATK 800) attacks a Defense Position Kuriboh (DEF 200). Piercing: 600 to the opponent. Input: A on Gyaku-Gire Panda, Attack, then A on the opponent's Kuriboh. Opponent LP should read 7400. */
+const struct TimedDuelLayout sScreenshotLayout_GyakuGirePanda APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_DEF(KURIBOH), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(GYAKU_GIRE_PANDA), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  0,
+  CARD_NONE,
+};

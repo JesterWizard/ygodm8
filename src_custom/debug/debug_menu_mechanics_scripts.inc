@@ -73,3 +73,12 @@ static const struct MechanicsTutorialLine sElem_Outro[] APPEND_RODATA = {
 /* ---------- Screenshot layouts (tools/emu_shot; intro/outro NULL = no textbox) ---------- */
 
 static const u8 sShot_Title_Smoke[] APPEND_RODATA = "Screenshot smoke";
+static const u8 sShot_Title_ShiningDragon[] APPEND_RODATA = "Shining Dragon";
+static const u8 sShot_Title_SpearDragon[] APPEND_RODATA = "Spear Dragon";
+static const u8 sShot_Title_KaiserGlider[] APPEND_RODATA = "Kaiser Glider";
+static const u8 sShot_Title_Mefist[] APPEND_RODATA = "Mefist";
+static const u8 sShot_Title_Airknight[] APPEND_RODATA = "Airknight";
+static const u8 sShot_Title_Mataza[] APPEND_RODATA = "Mataza";
+static const u8 sShot_Title_GoblinKing[] APPEND_RODATA = "Goblin King";
+static const u8 sShot_Title_Granadora[] APPEND_RODATA = "Granadora";
+static const u8 sShot_Title_GyakuGirePanda[] APPEND_RODATA = "Gyaku-Gire";

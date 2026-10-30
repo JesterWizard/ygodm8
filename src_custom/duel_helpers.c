@@ -161,8 +161,6 @@ u8 ElementalHeroElectrum_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 ElementalHeroShiningFlareWingman_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 ElementalHeroEscuridao_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 ElementalHeroHeat_ApplyDynamicZoneStats(struct DuelCard *zone);
-u8 GoblinKing_ApplyDynamicZoneStats(struct DuelCard *zone);
-u8 GyakuGirePanda_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 SeraphimBlaster_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 GreatMajuGarzett_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 MajuGarzett_ApplyDynamicZoneStats(struct DuelCard *zone);
@@ -1752,8 +1750,6 @@ static const struct DuelDynamicZoneStat sDynamicZoneStats[] __attribute__((secti
   { GREAT_MAJU_GARZETT, GreatMajuGarzett_ApplyDynamicZoneStats },
   { MAJU_GARZETT, MajuGarzett_ApplyDynamicZoneStats },
   { THE_TYRANT_NEPTUNE, TheTyrantNeptune_ApplyDynamicZoneStats },
-  { GOBLIN_KING, GoblinKing_ApplyDynamicZoneStats },
-  { GYAKU_GIRE_PANDA, GyakuGirePanda_ApplyDynamicZoneStats },
   { SERAPHIM_BLASTER, SeraphimBlaster_ApplyDynamicZoneStats },
   { AMAZONESS_TIGER, AmazonessTiger_ApplyDynamicZoneStats },
   { AMAZONESS_BABY_TIGER, AmazonessBabyTiger_ApplyDynamicZoneStats },
@@ -1814,7 +1810,6 @@ static const struct DuelDynamicZoneStat sDynamicZoneStats[] __attribute__((secti
 };
 
 static const struct DuelAttackGate sAttackGates[] __attribute__((section(".text"))) = {
-  { GOBLIN_KING, Duel_IsFiendZone },
   { REPTILIANNE_SERVANT, ReptilianneServant_HasOtherFaceUpMonster },
 };
 
@@ -3712,8 +3707,6 @@ void DuelHelpers_SelfCheck(void)
   if (CanMonsterBeDestroyedByBattle(MARSHMALLON, DUEL_PLAYER, 2000, 2000) != FALSE)
     __builtin_trap();
   if (CanMonsterBeDestroyedByBattle(TURBO_ROCKET, DUEL_PLAYER, 2000, 2000) != FALSE)
-    __builtin_trap();
-  if (CanMonsterBeDestroyedByBattle(KAISER_GLIDER, DUEL_PLAYER, 1500, 1500) != TRUE)
     __builtin_trap();
 
   FusionDuel_SelfCheck();

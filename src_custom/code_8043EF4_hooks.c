@@ -68,7 +68,6 @@
 #include "amazoness_sage.h"
 #include "aroma_jar.h"
 #include "flip_deck_search.h"
-#include "mefist_the_infernal_general.h"
 #include "guardian_angel_joan.h"
 #include "royal_knight.h"
 #include "elemental_hero_steam_healer.h"
@@ -98,7 +97,6 @@
 #include "amazoness_heirloom.h"
 #include "d_d_warrior.h"
 #include "absorbing_kid_from_the_sky.h"
-#include "airknight_parshath.h"
 #include "sasuke_samurai_3.h"
 #include "debug_ruleset.h"
 #include "dark_magician_knight.h"
@@ -185,7 +183,6 @@
 #include "curse_of_darkness.h"
 #include "coffin_seller.h"
 #include "dark_room_of_nightmare.h"
-#include "kaiser_glider.h"
 #include "nightmare_horse.h"
 #include "amphibious_bugroth_mk_3.h"
 #include "black_tyranno.h"
@@ -248,7 +245,6 @@ unsigned char GetFirstNonEmptyMonZoneId(struct DuelCard *zone[]);
 void ClearZone(struct DuelCard *zone);
 void CopySelectedCardToZone(struct DuelCard *zone);
 void sub_80449D8(void);
-void TryActivateGranadoraOnMonsterPlacement(struct DuelCard *zone);
 void TryActivateRyuKishinClownOnMonsterPlacement(struct DuelCard *zone);
 void TryIofielOnMonsterPlacement(struct DuelCard *zone);
 void TryAthenaOnMonsterPlacement(struct DuelCard *zone);
@@ -1691,7 +1687,6 @@ void sub_80449D8__Replacement(void)
     EffectCounters_ResetZone(gFixedZones[placedRow][placedCol]);
     if (placedRow == PLAYER_MONSTER_ROW || placedRow == OPPONENT_MONSTER_ROW) {
       TryEnforceBerserkGorillaOnMonsterPlacement(gFixedZones[placedRow][placedCol]);
-      TryActivateGranadoraOnMonsterPlacement(gFixedZones[placedRow][placedCol]);
       TryRivalryOfWarlordsOnMonsterPlacement(gFixedZones[placedRow][placedCol]);
       TryLevelLimitAreaBOnMonsterPlacement(gFixedZones[placedRow][placedCol]);
       TryLevelLimitAreaAOnMonsterPlacement(gFixedZones[placedRow][placedCol]);
@@ -1947,7 +1942,6 @@ void sub_8044570__Replacement(void)
       ResolveAmazonessSpyBattleEffect();
       ResolveAmazonessTraineeBattleEffect();
       ResolveAmazonessSageBattleEffect();
-      ResolveMefistTheInfernalGeneralDiscardBattleEffect();
       ResolveReaperOnTheNightmareDirectDamageEffect();
       ResolveSpiritReaperDiscardBattleEffect();
       ResolveGuardianAngelJoanBattleEffect();
@@ -1956,7 +1950,6 @@ void sub_8044570__Replacement(void)
       ResolveElementalHeroFlameWingmanBattleEffect();
       ResolveLesserFiendBattleEffect();
       ResolveDarkMagicianOfChaosBattleEffect();
-      ResolveAirknightParshathDrawBattleEffect();
       ResolveSasukeSamurai3BattleEffect();
       ResolveNeedleBurrowerBattleEffect();
       ResolveHyperHammerheadBattleEffect();
@@ -2156,7 +2149,6 @@ void TryAttackWithMonster__Replacement(void)
       ResolveAmazonessSpyBattleEffect();
       ResolveAmazonessTraineeBattleEffect();
       ResolveAmazonessSageBattleEffect();
-      ResolveMefistTheInfernalGeneralDiscardBattleEffect();
       ResolveReaperOnTheNightmareDirectDamageEffect();
       ResolveSpiritReaperDiscardBattleEffect();
       ResolveGuardianAngelJoanBattleEffect();
@@ -2165,7 +2157,6 @@ void TryAttackWithMonster__Replacement(void)
       ResolveElementalHeroFlameWingmanBattleEffect();
       ResolveLesserFiendBattleEffect();
       ResolveDarkMagicianOfChaosBattleEffect();
-      ResolveAirknightParshathDrawBattleEffect();
       ResolveSasukeSamurai3BattleEffect();
       ResolveNeedleBurrowerBattleEffect();
       ResolveHyperHammerheadBattleEffect();
@@ -2303,9 +2294,6 @@ void HandleAButtonAction__Replacement(void)
     case DUEL_CURSOR_ECTOPLASMER_TARGET:
       TrySelectEctoplasmerTarget();
       break;
-    case DUEL_CURSOR_KAISER_GLIDER_TARGET:
-      TrySelectKaiserGliderTarget();
-      break;
     case DUEL_CURSOR_AMAZONESS_ARCHER_TRIBUTE1:
     case DUEL_CURSOR_AMAZONESS_ARCHER_TRIBUTE2:
       TrySelectAmazonessArcherTarget();
@@ -2440,9 +2428,6 @@ void HandleBButtonAction__Replacement(void)
       break;
     case DUEL_CURSOR_DUST_TORNADO_TARGET:
       CancelDustTornadoTargeting();
-      break;
-    case DUEL_CURSOR_KAISER_GLIDER_TARGET:
-      CancelKaiserGliderTargeting();
       break;
     case DUEL_CURSOR_HARPIES_PET_BABY_DRAGON_TARGET:
       CancelHarpiesPetBabyDragonTargeting();
