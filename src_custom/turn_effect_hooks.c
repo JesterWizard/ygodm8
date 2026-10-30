@@ -9,7 +9,6 @@
 #include "dark_snake_syndrome.h"
 #include "duel_helpers.h"
 #include "sasuke_samurai_2.h"
-#include "bottomless_shifting_sand.h"
 #include "continuous_trap_turn_start.h"
 #include "tour_of_doom.h"
 #include "venom_swamp.h"
@@ -30,7 +29,6 @@
 #include "cannot_attack_this_turn.h"
 #include "morphtronic_magnen_bar.h"
 #include "destiny_hero_doom_lord.h"
-#include "bazoo_the_soul_eater.h"
 #include "helios_duo_megistus.h"
 #include "helios_trice_megistus.h"
 #include "aroma_jar.h"
@@ -416,7 +414,6 @@ void TryActivatingTurnEffects__Replacement(void) {
   ResetExecutorMakyuraTurnState();
   AgeUltimateOfferingSetFlags();
   ClearCyberBarrierDragonTurnState();
-  AgeBottomlessShiftingSandSetFlags();
   AgeWaveMotionCannonTurns();
   AgeFinalCountdownTurns();
   TryApplyDarkSnakeSyndromeStandbyDamage();
@@ -444,7 +441,6 @@ void TryActivatingTurnEffects__Replacement(void) {
   TryApplyAzureEyesSilverDragonStandby();
   TryApplyDestinyHeroCaptainTenaciousStandby();
   TryApplyDestinyHeroDoomLordStandbyReturn();
-  TryBottomlessShiftingSandTurnStart();
   ContinuousTraps_TryActivateOnOpponentTurnStart();
   if (IsDuelOver() == 1)
     return;
@@ -613,7 +609,6 @@ void TryActivatingTurnEffects__Replacement(void) {
   TryApplyHarpiesPetPhantasmalDragonEndPhase();
   if (IsDuelOver() == 1)
     return;
-  BazooTheSoulEater_ClearAtkBoostOnEndPhase();
   ResetTempStagesForAllCards();
   AromaGarden_ReapplyTempBoostAfterReset();
   AromaGarden_OnEndPhase();

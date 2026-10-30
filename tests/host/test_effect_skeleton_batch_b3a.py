@@ -312,7 +312,7 @@ class B3aTallyTests(unittest.TestCase):
 class B3aLayoutTests(unittest.TestCase):
     def test_dark_dust_spirit_layout_is_the_twentieth_entry(self):
         table = _read(MECH_TABLE)
-        self.assertEqual(table.count("MECHANICS_TUTORIAL_ENTRY("), 31)  # S6b appends Paladin (--layout 31). S5b appends Limiter Removal. S5a appends Ring of Destruction. B3b appends Royal Magical Library; S4a appends two more; S4b two more; B4 Horus LV6
+        self.assertEqual(table.count("MECHANICS_TUTORIAL_ENTRY("), 32)  # S7a appends White-Horned Dragon (--layout 32). S6b appends Paladin (--layout 31). S5b appends Limiter Removal. S5a appends Ring of Destruction. B3b appends Royal Magical Library; S4a appends two more; S4b two more; B4 Horus LV6
         self.assertIn("MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_DarkDustSpirit", table)
         self.assertIn("sShot_Title_DarkDustSpirit", _read(MECH_SCRIPTS))
         self.assertIn("extern const struct TimedDuelLayout sScreenshotLayout_DarkDustSpirit;", _read(LAYOUTS_H))

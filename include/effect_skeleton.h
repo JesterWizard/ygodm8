@@ -87,6 +87,11 @@ enum EffectStageMode {
   EFFECT_STAGE_SELF_TURN = 5
 };
 
+/* s0 of SK_STAGE with "amount": "PER_PRIOR_COUNT": the stage amount is the number of cards the run's latest card-acting step
+ * moved (EffectPriorCount.count). 0 is the sentinel: the generator refuses an amount of 0, so no real amount is 0. A zero
+ * prior count is NO_TARGET. */
+#define EFFECT_STAGE_PRIOR_COUNT 0
+
 /* Most candidates one pick can offer: both duelists, 5 monster + 5 backrow zones each. */
 #define EFFECT_SKEL_PICK_MAX (MAX_ZONES_IN_ROW * 4)
 
@@ -139,13 +144,21 @@ enum EffectFilterKind {
  * triggers, whose event filter matches the attack target. */
 #define EFFECT_FILTER_FACE_DOWN_ONLY 0x40
 #define EFFECT_FILTER_DEFENSE_ONLY   0x80
+/* "color": the card's color (gCardInfo.color, the card data color) equals the filter's color. */
+#define EFFECT_FILTER_HAS_COLOR      0x100
+/* "special_summoned": a fixed monster cell whose monster was Special Summoned (effect_special_summon.c). Needs a zone. */
+#define EFFECT_FILTER_SPECIAL_SUMMONED 0x200
+/* "highest_atk": SK_DESTROY (zone MONSTERS) takes only the monsters of the filter with the highest final ATK among all of
+ * who, ties included. The filter's own match ignores it; the op reads it (effect_skeleton_ops.c, DestroyHighestAtk). */
+#define EFFECT_FILTER_HIGHEST_ATK    0x400
 
 /* One row of sEffectFilters (generated). Index 0 always matches any non-empty card. */
 struct EffectFilter {
   u8 cardKind;   /* EFFECT_FILTER_KIND_* */
-  u8 flags;      /* EFFECT_FILTER_* */
+  u16 flags;     /* EFFECT_FILTER_* */
   u8 type;       /* TYPE_* when HAS_TYPE */
   u8 attribute;  /* ATTRIBUTE_* when HAS_ATTRIBUTE */
+  u8 color;      /* *_CARD (card_enums.h) when HAS_COLOR */
   u8 levelMin;   /* 0 = no min */
   u8 levelMax;   /* 0xFF = no max */
   u16 atkMin;    /* base ATK from card data; 0 = no min */
@@ -171,6 +184,15 @@ struct EffectLastCard {
   u8 stepRecorded; /* TRUE once the current step has recorded its first card */
 };
 
+/* PRIOR COUNT of one script run: how many cards the run's latest card-acting step (destroy, banish, discard, return, send to
+ * the GY, tribute) actually moved. The op that moves a card adds one to stepMoved; EffectSkeleton_RunStep clears stepMoved at
+ * the start of every step and copies it to count after a card-acting step (0 when it moved none). A step that is not
+ * card-acting leaves count as it was. Owned by the run, as EffectLastCard is (NULL in a context that only counts). */
+struct EffectPriorCount {
+  u16 count;     /* cards moved by the latest card-acting step of the run */
+  u16 stepMoved; /* cards moved so far by the current step */
+};
+
 /* Run context for one script execution (stack only — no RAM globals). */
 struct EffectRunCtx {
   u8 controller;            /* turn-relative duelist: ACTIVE_DUELIST / INACTIVE_DUELIST */
@@ -190,12 +212,16 @@ struct EffectRunCtx {
    * that only counts (the target gate): no step records there. The pointee is written by the steps, so the struct stays
    * const for them. */
   struct EffectLastCard *last;
+  /* PRIOR COUNT storage, owned by the run like last. NULL in a context that only counts (the target gate). */
+  struct EffectPriorCount *prior;
 };
 
 /* Clears last to "no card". */
 void EffectLastCard_Clear(struct EffectLastCard *last);
 /* Sets last to cardId, owned by fixedOwner, with its base stats read from card data. CARD_NONE clears it. */
 void EffectLastCard_Set(struct EffectLastCard *last, u16 cardId, u8 fixedOwner);
+/* Clears prior to 0 and 0. */
+void EffectPriorCount_Clear(struct EffectPriorCount *prior);
 
 struct EffectScriptStep;
 
@@ -281,6 +307,18 @@ void EffectTurnStages_Reapply(void);
 void EffectTurnStages_OnZoneLeave(const struct DuelCard *zone);
 /* Clears every entry (turn boundary, duel start). */
 void EffectTurnStages_ResetAll(void);
+
+/* Special Summon marks (effect_special_summon.c): one flag per fixed monster cell, TRUE while the monster in it was Special
+ * Summoned (any special mode, tokens included). Set where a monster is placed (InitMonsterZone, the hand placement, the
+ * copy of a control switch); cleared when the cell is cleared (ClearZone) and at duel start (InitBoard). Allocated in
+ * asm/ram_map_ewram.s as gEffectSpecialSummoned[2][MAX_ZONES_IN_ROW]. Only a fixed monster cell holds a mark. */
+extern u8 gEffectSpecialSummoned[2][MAX_ZONES_IN_ROW];
+/* TRUE if the zone is a fixed monster cell whose monster was Special Summoned. FALSE for NULL and for any other zone. */
+u8 EffectSpecialSummon_Get(const struct DuelCard *zone);
+/* Sets the mark of a fixed monster cell (special TRUE / FALSE). Does nothing for any other zone. */
+void EffectSpecialSummon_Set(const struct DuelCard *zone, u8 special);
+/* Clears every mark (duel start). */
+void EffectSpecialSummon_ResetAll(void);
 
 /* Clears one zone's counters. Called wherever a monster is placed on a zone (summons, hand placement). */
 void EffectCounters_ResetZone(const struct DuelCard *zone);

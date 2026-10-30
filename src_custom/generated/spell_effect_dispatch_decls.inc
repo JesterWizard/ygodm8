@@ -38,7 +38,6 @@ extern void EffectBOND_BETWEEN_TEACHER_AND_STUDENT(void);
 extern void EffectBookOfLife(void);
 extern void EffectBookOfMoon(void);
 extern void EffectBookOfTaiyou(void);
-extern void EffectBottomlessShiftingSand(void);
 extern void EffectBUBBLE_BLASTER(void);
 extern void EffectBURDEN_OF_THE_MIGHTY(void);
 extern void EffectBurningLand(void);

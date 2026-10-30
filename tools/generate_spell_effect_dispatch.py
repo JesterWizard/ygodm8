@@ -37,7 +37,6 @@ SKIP_STEMS = frozenset({"dynamic_equip"})
 
 # Trap hook files also reached from ActivateSpellEffect__Body (not all trap_effects/*.c)
 TRAP_SPELL_DISPATCH_STEMS = frozenset({
-    "bottomless_shifting_sand",
     "coffin_seller",
     "dust_tornado",
     "harpie_lady_elegance",

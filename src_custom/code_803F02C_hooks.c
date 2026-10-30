@@ -446,6 +446,7 @@ void InitBoard__Replacement(void) {
   ResetRecklessGreedSkipDraw();
   EffectSkeleton_ResetDelayedDestroys();
   EffectCounters_ResetAll();
+  EffectSpecialSummon_ResetAll();
   EffectTurnStages_ResetAll();
   EffectBind_ResetAll();
   EffectAtkScale_ResetAll();
@@ -772,6 +773,7 @@ void ClearZone__Replacement(struct DuelCard *zone) {
   TryApplyCoffinSellerOnFieldLeave(zone);
   Effect_OnZoneLeave(zone);
   EffectTurnStages_OnZoneLeave(zone);
+  EffectSpecialSummon_Set(zone, FALSE);
   MaskOfDispel_OnTargetLeave(zone);
   TryApplyFutureFusionOnMonsterLeave(zone);
   FutureFusion_OnZoneCleared(zone);

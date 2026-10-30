@@ -213,7 +213,6 @@ u8 NeoSpacianFlareScarab_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 OrichalcosShunoros_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 ShireLightswornSpirit_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 GaronithLightswornDragon_ApplyDynamicZoneStats(struct DuelCard *zone);
-u8 BazooTheSoulEater_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 ElementalHeroTheShining_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 ElementalHeroFlareNeos_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 EvilDragonAnanta_ApplyDynamicZoneStats(struct DuelCard *zone);
@@ -404,6 +403,10 @@ static void InitMonsterZone(struct DuelCard *zone, struct DuelSummonOpts opts)
     zone->unk4 = 2;
   else
     zone->unk4 = 0;
+
+  /* "special_summoned" filter mark (effect_special_summon.c): every special mode, tokens included. */
+  EffectSpecialSummon_Set(zone,
+      mode == DUEL_SUMMON_SPECIAL_FACE_UP_ATK || mode == DUEL_SUMMON_SPECIAL_FACE_UP_DEF);
 
 }
 
@@ -1782,7 +1785,6 @@ static const struct DuelDynamicZoneStat sDynamicZoneStats[] __attribute__((secti
   { ORICHALCOS_SHUNOROS, OrichalcosShunoros_ApplyDynamicZoneStats },
   { SHIRE_LIGHTSWORN_SPIRIT, ShireLightswornSpirit_ApplyDynamicZoneStats },
   { GARONITH_LIGHTSWORN_DRAGON, GaronithLightswornDragon_ApplyDynamicZoneStats },
-  { BAZOO_THE_SOUL_EATER, BazooTheSoulEater_ApplyDynamicZoneStats },
   { EVIL_HERO_DARK_GAIA, EvilHeroDarkGaia_ApplyDynamicZoneStats },
   { ELEMENTAL_HERO_THE_SHINING, ElementalHeroTheShining_ApplyDynamicZoneStats },
   { ELEMENTAL_HERO_FLARE_NEOS, ElementalHeroFlareNeos_ApplyDynamicZoneStats },

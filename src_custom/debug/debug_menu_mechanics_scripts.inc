@@ -101,3 +101,4 @@ static const u8 sShot_Title_LimiterRemoval[] APPEND_RODATA = "Limiter Removal";
 static const u8 sShot_Title_GravityBind[] APPEND_RODATA = "Gravity Bind";
 static const u8 sShot_Title_MirrorWall[] APPEND_RODATA = "Mirror Wall";
 static const u8 sShot_Title_PaladinOfWhiteDragon[] APPEND_RODATA = "Paladin of White Dragon";
+static const u8 sShot_Title_WhiteHornedDragon[] APPEND_RODATA = "White-Horned Dragon";

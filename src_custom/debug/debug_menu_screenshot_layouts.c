@@ -775,3 +775,31 @@ const struct TimedDuelLayout sScreenshotLayout_PaladinOfWhiteDragon APPEND_RODAT
   2,
   CARD_NONE,
 };
+
+/* White-Horned Dragon (Level 6) is in the player's hand: it needs 1 tribute. Baby Dragon is face-up in the player's monster row
+ * (board row 2, col 0) for that. The opponent's Kuriboh is face-up in its monster row (board row 1, col 0). The opponent's
+ * Graveyard holds 3 Spells (graveyard[1]: Pot of Greed, Dark Hole, Mooyan Curry). turnNumber 2. Inputs: Baby Dragon's menu (A,
+ * RIGHT = Tribute, A), then A on White-Horned Dragon in the hand to summon it. Expect the ON_SUMMON row to banish the 3 Spells
+ * from the opponent's Graveyard and give White-Horned Dragon +1500 ATK and DEF (2200 / 1400 -> 3700 / 2900). */
+const struct TimedDuelLayout sScreenshotLayout_WhiteHornedDragon APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(KURIBOH), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(BABY_DRAGON), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_FACEUP(WHITE_HORNED_DRAGON), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { POT_OF_GREED, DARK_HOLE, MOOYAN_CURRY },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+};

@@ -210,7 +210,6 @@ u8 CanUseCourtOfJusticeHandIgnition(void);
 void TryEnableValhallaHallOfTheFallenIgnitionAfterPlacement(void);
 u8 IsActivatedUltimateOfferingZone(const struct DuelCard *zone);
 void MarkUltimateOfferingJustSet(struct DuelCard *zone);
-void MarkBottomlessShiftingSandJustSet(struct DuelCard *zone);
 unsigned IsTrapTriggered(void);
 void ActivateTrapEffect(u16 lp);
 
@@ -1642,15 +1641,19 @@ void sub_80449D8__Replacement(void)
   {
     struct DuelCard *sourceZone;
     bool32 _summonAnim = TryPlaySummonAnimation(gSelectedCard.id);
+    u8 carriedSpecialSummon;
 
     if (gDuelCursor.destY == PLAYER_HAND)
       sourceZone = SixCardHand_GetPlayerHandZone(gDuelCursor.destX);
     else
       sourceZone = gFixedZones[gDuelCursor.destY][gDuelCursor.destX];
 
+    /* A monster moved between fixed cells keeps its Special Summon mark (read before the source cell is cleared). */
+    carriedSpecialSummon = EffectSpecialSummon_Get(sourceZone);
     if (sourceZone != NULL)
       ClearZone(sourceZone);
     CopySelectedCardToZone(gFixedZones[placedRow][placedCol]);
+    EffectSpecialSummon_Set(gFixedZones[placedRow][placedCol], carriedSpecialSummon);
     /* Hand placement copies the card without InitMonsterZone: a new monster starts with no Spell Counters. */
     EffectCounters_ResetZone(gFixedZones[placedRow][placedCol]);
     if (placedRow == PLAYER_MONSTER_ROW || placedRow == OPPONENT_MONSTER_ROW) {
@@ -1681,7 +1684,6 @@ void sub_80449D8__Replacement(void)
     if (placedRow == PLAYER_MONSTER_ROW || placedRow == OPPONENT_MONSTER_ROW)
       CourtOfJustice_FinishHandPlacement(gFixedZones[placedRow][placedCol]);
     MarkUltimateOfferingJustSet(gFixedZones[placedRow][placedCol]);
-    MarkBottomlessShiftingSandJustSet(gFixedZones[placedRow][placedCol]);
     TryEnableUltimateOfferingExtraSummonAfterPlacement();
     TryEnableCourtOfJusticeIgnitionAfterPlacement();
     TryEnableValhallaHallOfTheFallenIgnitionAfterPlacement();

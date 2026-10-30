@@ -238,9 +238,11 @@ COUNT_ALL = "EFFECT_COUNT_ALL"
 FILTER_KEYS = frozenset({
     "card_kind", "type", "types", "attribute", "level_min", "level_max", "atk_min", "atk_max",
     "def_min", "def_max", "card_id", "name_contains", "face_up_only", "exclude_self", "atk_max_lp",
-    "face_down_only", "defense_only",
+    "face_down_only", "defense_only", "color", "special_summoned", "highest_atk",
 })
-FILTER_EMPTY_KEY = ("EFFECT_FILTER_KIND_ANY", "0", "0", "0", "0", "0xFF", "0", "0xFFFF",
+# "color" (filter): the card data color, as the *_CARD constants of card_enums.h.
+FILTER_COLOR = {"RITUAL": "RITUAL_CARD", "FUSION": "FUSION_CARD", "NORMAL": "NORMAL_CARD", "EFFECT": "EFFECT_CARD"}
+FILTER_EMPTY_KEY = ("EFFECT_FILTER_KIND_ANY", "0", "0", "0", "0", "0", "0xFF", "0", "0xFFFF",
                     "0", "0xFFFF", "CARD_NONE", "0", "NULL")
 
 
@@ -622,6 +624,24 @@ class FilterTable:
         if "attribute" in spec:
             attr_c = _attribute_name(spec["attribute"], where)
             flags.append("EFFECT_FILTER_HAS_ATTRIBUTE")
+        color_c = "0"
+        if "color" in spec:
+            if spec["color"] not in FILTER_COLOR:
+                raise SystemExit(f"{where}: color {spec['color']!r} is not one of {sorted(FILTER_COLOR)}")
+            color_c = FILTER_COLOR[spec["color"]]
+            flags.append("EFFECT_FILTER_HAS_COLOR")
+        if "special_summoned" in spec:
+            if not isinstance(spec["special_summoned"], bool):
+                raise SystemExit(f"{where}: special_summoned must be true or false")
+            if spec["special_summoned"]:
+                flags.insert(0, "EFFECT_FILTER_SPECIAL_SUMMONED")
+        if "highest_atk" in spec:
+            if not isinstance(spec["highest_atk"], bool):
+                raise SystemExit(f"{where}: highest_atk must be true or false")
+            if spec["highest_atk"]:
+                if kind != "EFFECT_FILTER_KIND_MONSTER":
+                    raise SystemExit(f"{where}: highest_atk needs card_kind MONSTER")
+                flags.insert(0, "EFFECT_FILTER_HIGHEST_ATK")
         if spec.get("face_up_only", False) is True:
             flags.insert(0, "EFFECT_FILTER_FACE_UP_ONLY")
         if spec.get("exclude_self", False) is True:
@@ -657,7 +677,7 @@ class FilterTable:
         if "name_contains" in spec:
             name_c = _c_string(spec["name_contains"], where)
 
-        key = (kind, flag_c, type_c, attr_c, lmin, lmax, amin, amax, dmin, dmax, cid_c, mask_c, name_c)
+        key = (kind, flag_c, type_c, attr_c, color_c, lmin, lmax, amin, amax, dmin, dmax, cid_c, mask_c, name_c)
         if key in self.keys:
             return self.keys.index(key)
         self.keys.append(key)
@@ -761,6 +781,22 @@ def _bind_args(step: dict, card_id: str, filters: FilterTable) -> tuple[str, str
     return a0, a1, a2, s0, filter_index
 
 
+# SK_STAGE "amount": "PER_PRIOR_COUNT" stages once per card the run's latest card-acting step moved (EffectPriorCount in
+# effect_skeleton.h). It is the sentinel 0 in s0, and never the first step of an entry.
+PRIOR_COUNT_AMOUNT = "PER_PRIOR_COUNT"
+PRIOR_COUNT_C = "EFFECT_STAGE_PRIOR_COUNT"
+
+
+def _stage_amount_s0(step: dict, where: str) -> str:
+    """s0 of SK_STAGE from "amount": a non-zero integer, or PER_PRIOR_COUNT (the sentinel)."""
+    amount = step["amount"]
+    if amount == PRIOR_COUNT_AMOUNT:
+        return PRIOR_COUNT_C
+    if amount == 0:
+        raise SystemExit(f"{where}: amount must be non-zero")
+    return str(_int_in(amount, -32768, 32767, "amount", where))
+
+
 def _attacker_args(step: dict, card_id: str) -> tuple[str, str, str, str, str]:
     """"target": "ATTACKER" step (TRAP_ON_ATTACK entries only). a0 = EFFECT_STEP_ATTACKER (the zone is the
     attacker, not a who); SK_STAGE: a1 = 0 perm / 1 temp, s0 = amount. The others need no more args."""
@@ -785,9 +821,7 @@ def _attacker_args(step: dict, card_id: str) -> tuple[str, str, str, str, str]:
         if mode not in MONSTER_STAGE_MODES:
             raise SystemExit(f"{where}: with target {ATTACKER_TARGET} mode must be PERM, TEMP or TURN")
         a1 = str(STAGE_MODE[mode])
-        if step["amount"] == 0:
-            raise SystemExit(f"{where}: amount must be non-zero")
-        s0 = str(_int_in(step["amount"], -32768, 32767, "amount", where))
+        s0 = _stage_amount_s0(step, where)
     if op == "SK_ATK_SCALE":
         a1 = _atk_factor(step, where)
     return "EFFECT_STEP_ATTACKER", a1, "1", s0, "0"
@@ -822,9 +856,7 @@ def _event_args(step: dict, card_id: str, filters: FilterTable) -> tuple[str, st
         if mode not in MONSTER_STAGE_MODES:
             raise SystemExit(f"{where}: with target {EVENT_TARGET} mode must be PERM, TEMP or TURN")
         a1 = str(STAGE_MODE[mode])
-        if step["amount"] == 0:
-            raise SystemExit(f"{where}: amount must be non-zero")
-        s0 = str(_int_in(step["amount"], -32768, 32767, "amount", where))
+        s0 = _stage_amount_s0(step, where)
     filter_index = "0"
     if "filter" in step:
         filter_index = str(filters.index_for(step["filter"], card_id))
@@ -1051,6 +1083,10 @@ def _skeleton_args(step: dict, card_id: str, filters: FilterTable,
             if op != "SK_CHANGE_LP" or step.get("who") != "SELF":
                 raise SystemExit(f"{where}: amount HALF needs who SELF and SK_CHANGE_LP")
             a1 = LP_HALF_C
+        elif step["amount"] == PRIOR_COUNT_AMOUNT:
+            if op != "SK_STAGE":
+                raise SystemExit(f"{where}: amount PER_PRIOR_COUNT is only for SK_STAGE")
+            s0 = PRIOR_COUNT_C
         else:
             s0 = str(_int_in(step["amount"], -32768, 32767, "amount", where))
     if op == "SK_STAGE":
@@ -1155,6 +1191,8 @@ def emit_steps(card_id: str, symbol: str, steps: list[dict], filters: FilterTabl
         if op == "SK_NEGATE_ATTACK" and trigger != "TRAP_ON_ATTACK":
             raise SystemExit(f"scripts ({card_id}): SK_NEGATE_ATTACK is only valid in a TRAP_ON_ATTACK entry")
         _check_target_for_trigger(step, trigger, f"scripts ({card_id}) {op}")
+        if isinstance(step.get("filter"), dict) and step["filter"].get("highest_atk") is True:
+            _check_highest_atk_step(step, card_id)
         if op == "SK_REQUIRE":
             for a0, a1, s0 in _require_entries(step, card_id, filters, trigger):
                 lines.append(f"  {{ {OP_ENUM[op]}, {a0}, {a1}, 0, {s0}, 0 }},")
@@ -1310,6 +1348,22 @@ def _symbol(value: Optional[str], where: str, field: str) -> str:
     return value
 
 
+def _check_prior_count_position(steps: list, where: str) -> None:
+    """An SK_STAGE with "amount": "PER_PRIOR_COUNT" needs a step before it (the card-acting step it counts)."""
+    if steps and isinstance(steps[0], dict) and steps[0].get("amount") == PRIOR_COUNT_AMOUNT:
+        raise SystemExit(f"{where}: amount PER_PRIOR_COUNT is not allowed on the first step; put a card-acting step "
+                         f"(destroy, banish, discard, return or send) before it")
+
+
+def _check_highest_atk_step(step: dict, card_id: str) -> None:
+    """A filter with highest_atk: SK_DESTROY on zone MONSTERS, no pick, no target (it reads all of who's monsters)."""
+    where = f"scripts ({card_id}) {step.get('op')}"
+    if step.get("op") != "SK_DESTROY" or step.get("zone") != "MONSTERS":
+        raise SystemExit(f"{where}: highest_atk is only for SK_DESTROY with zone MONSTERS")
+    if step.get("pick") is True or "target" in step:
+        raise SystemExit(f"{where}: highest_atk takes no pick and no target")
+
+
 def _expand_trigger_entry(s: dict, where: str) -> dict:
     """Normalised copy of a trigger entry: effective kind, SHOW_TEXT / SK_DESTROY_SELF / END added."""
     unknown = set(s) - TRIGGER_ENTRY_KEYS
@@ -1370,6 +1424,7 @@ def _expand_trigger_entry(s: dict, where: str) -> dict:
     steps = s.get("steps", [])
     if not isinstance(steps, list) or not all(isinstance(st, dict) for st in steps):
         raise SystemExit(f"{where}: steps must be a list of objects")
+    _check_prior_count_position(steps, where)
     ops = [st.get("op") for st in steps]
     if "END" in ops:
         raise SystemExit(f"{where}: END is appended by the generator; remove it")
@@ -1553,6 +1608,7 @@ def _expand_all(scripts: list[dict]) -> list[dict]:
             stray = sorted((TRIGGER_ONLY_KEYS | RULE_ONLY_KEYS) & set(s))
             if stray:
                 raise SystemExit(f"{where}: {stray} needs a trigger")
+            _check_prior_count_position(s.get("steps", []), where)
             out.append({**s, "_trigger": None, "_opt": False})
         elif s["trigger"] == RULE_TRIGGER:
             out.append(_expand_rule_entry(s, where))
@@ -2848,6 +2904,7 @@ def check_skeleton_sample() -> int:
     check_rule_entries()
     check_grant_entries()
     check_last_card_and_summon_who()
+    check_prior_count_and_filters()
     return 0
 
 
@@ -3229,6 +3286,85 @@ def check_last_card_and_summon_who() -> None:
             continue
         raise SystemExit(f"LAST_CARD rejection {entry['steps']} was accepted; it must be rejected")
     print(f"LAST_CARD and summon-who ok ({len(LAST_CARD_SAMPLES)} samples, {len(LAST_CARD_REJECTS)} rejections)")
+
+
+# PER_PRIOR_COUNT on SK_STAGE, and the filter keys special_summoned / color / highest_atk. Accepted shapes (the pilots'
+# shapes) and rejections, each with a fragment of the message.
+PRIOR_SAMPLES = [
+    {"cardId": "BAZOO_THE_SOUL_EATER", "trigger": "IGNITION", "steps": [
+        {"op": "SK_BANISH", "who": "SELF", "zone": "GRAVEYARD", "count": 3, "filter": {"card_kind": "MONSTER"}},
+        {"op": "SK_STAGE", "mode": "SELF_TURN", "amount": PRIOR_COUNT_AMOUNT}]},
+    {"cardId": "WHITE_HORNED_DRAGON", "trigger": "ON_SUMMON", "steps": [
+        {"op": "SK_BANISH", "who": "OPP", "zone": "GRAVEYARD", "count": 5, "filter": {"card_kind": "SPELL"}},
+        {"op": "SK_STAGE", "mode": "SELF_PERM", "amount": PRIOR_COUNT_AMOUNT}]},
+    {"cardId": "KURIBOH", "trigger": "ON_SUMMON", "steps": [
+        {"op": "SK_DISCARD", "who": "SELF", "count": 1},
+        {"op": "SK_STAGE", "who": "SELF", "mode": "TEMP", "count": 1, "amount": PRIOR_COUNT_AMOUNT}]},
+    {"cardId": "JOWGEN_THE_SPIRITUALIST", "trigger": "IGNITION", "opt": False, "steps": [
+        {"op": "SK_DISCARD", "who": "SELF", "count": 1},
+        {"op": "SK_DESTROY", "who": "BOTH", "zone": "MONSTERS", "count": "ALL",
+         "filter": {"card_kind": "MONSTER", "special_summoned": True}}]},
+    {"cardId": "MANJU_OF_THE_TEN_THOUSAND_HANDS", "trigger": "ON_SUMMON", "steps": [
+        {"op": "SK_SEARCH", "count": 1, "filter": {"card_kind": "MONSTER", "color": "RITUAL"}}]},
+    {"cardId": "BOTTOMLESS_SHIFTING_SAND", "kind": "TRAP", "trigger": "TRAP_ON_MY_STANDBY", "stays_on_field": True,
+     "steps": [{"op": "SK_DESTROY", "who": "BOTH", "zone": "MONSTERS", "count": "ALL",
+                "filter": {"card_kind": "MONSTER", "face_up_only": True, "highest_atk": True}}]},
+]
+_PRIOR_TRAP = {"cardId": "NEGATE_ATTACK", "kind": "TRAP", "trigger": "TRAP_ON_ATTACK"}
+_PRIOR_DESTROY = {"op": "SK_DESTROY", "who": "OPP", "zone": "MONSTERS", "count": 1}
+PRIOR_REJECTS = [
+    ({"cardId": "BAZOO_THE_SOUL_EATER", "trigger": "IGNITION", "steps": [
+        {"op": "SK_STAGE", "mode": "SELF_TURN", "amount": PRIOR_COUNT_AMOUNT}]},
+     "not allowed on the first step"),
+    ({**_PRIOR_TRAP, "steps": [_PRIOR_DESTROY, {"op": "SK_CHANGE_LP", "who": "OPP", "amount": PRIOR_COUNT_AMOUNT}]},
+     "amount PER_PRIOR_COUNT is only for SK_STAGE"),
+    ({"cardId": "WHITE_HORNED_DRAGON", "trigger": "ON_SUMMON", "steps": [
+        {"op": "SK_BANISH", "who": "OPP", "zone": "GRAVEYARD", "count": 5, "filter": {"card_kind": "SPELL"}},
+        {"op": "SK_STAGE", "mode": "SELF_PERM", "amount": "PER_BANISHED"}]},
+     "amount must be an integer"),
+    ({"cardId": "MANJU_OF_THE_TEN_THOUSAND_HANDS", "trigger": "ON_SUMMON", "steps": [
+        {"op": "SK_SEARCH", "count": 1, "filter": {"card_kind": "MONSTER", "color": "RITUAL_CARD"}}]},
+     "color 'RITUAL_CARD' is not one of"),
+    ({"cardId": "JOWGEN_THE_SPIRITUALIST", "trigger": "IGNITION", "opt": False, "steps": [
+        {"op": "SK_DESTROY", "who": "BOTH", "zone": "MONSTERS", "count": "ALL",
+         "filter": {"card_kind": "ANY", "special_summoned": "yes"}}]},
+     "special_summoned must be true or false"),
+    ({"cardId": "BOTTOMLESS_SHIFTING_SAND", "kind": "TRAP", "trigger": "TRAP_ON_MY_STANDBY", "stays_on_field": True,
+      "steps": [{"op": "SK_DESTROY", "who": "BOTH", "zone": "MONSTERS", "count": "ALL",
+                 "filter": {"card_kind": "ANY", "highest_atk": True}}]},
+     "highest_atk needs card_kind MONSTER"),
+    ({"cardId": "BOTTOMLESS_SHIFTING_SAND", "kind": "TRAP", "trigger": "TRAP_ON_MY_STANDBY", "stays_on_field": True,
+      "steps": [{"op": "SK_DESTROY", "who": "BOTH", "zone": "FIELD", "count": "ALL",
+                 "filter": {"card_kind": "MONSTER", "highest_atk": True}}]},
+     "highest_atk is only for SK_DESTROY with zone MONSTERS"),
+    ({"cardId": "BOTTOMLESS_SHIFTING_SAND", "kind": "TRAP", "trigger": "TRAP_ON_MY_STANDBY", "stays_on_field": True,
+      "steps": [{"op": "SK_DESTROY", "who": "OPP", "zone": "MONSTERS", "count": 1, "pick": True,
+                 "filter": {"card_kind": "MONSTER", "highest_atk": True}}]},
+     "highest_atk takes no pick and no target"),
+    ({"cardId": "BOTTOMLESS_SHIFTING_SAND", "kind": "TRAP", "trigger": "TRAP_ON_MY_STANDBY", "stays_on_field": True,
+      "steps": [{"op": "SK_DESTROY", "who": "OPP", "zone": "MONSTERS", "count": 1,
+                 "filter": {"card_kind": "MONSTER", "highest_atk": "yes"}}]},
+     "highest_atk must be true or false"),
+]
+
+
+def check_prior_count_and_filters() -> None:
+    """PER_PRIOR_COUNT on SK_STAGE and the special_summoned / color / highest_atk filter keys: the samples render with the
+    right C words, and the rejected shapes raise."""
+    text = render_scripts_table(PRIOR_SAMPLES, "in-memory PER_PRIOR_COUNT and filter-key samples")
+    for fragment in ("EFFECT_STAGE_PRIOR_COUNT", "EFFECT_FILTER_SPECIAL_SUMMONED", "EFFECT_FILTER_HAS_COLOR",
+                     "RITUAL_CARD", "EFFECT_FILTER_HIGHEST_ATK"):
+        if fragment not in text:
+            raise SystemExit(f"PER_PRIOR_COUNT sample lacks {fragment!r}")
+    for entry, fragment in PRIOR_REJECTS:
+        try:
+            render_scripts_table([dict(entry)], "in-memory PER_PRIOR_COUNT rejection")
+        except SystemExit as exc:
+            if fragment not in str(exc):
+                raise SystemExit(f"PER_PRIOR_COUNT rejection {entry['steps']}: message {exc} lacks {fragment!r}")
+            continue
+        raise SystemExit(f"PER_PRIOR_COUNT rejection {entry['steps']} was accepted; it must be rejected")
+    print(f"PER_PRIOR_COUNT and filter keys ok ({len(PRIOR_SAMPLES)} samples, {len(PRIOR_REJECTS)} rejections)")
 
 
 def main() -> int:

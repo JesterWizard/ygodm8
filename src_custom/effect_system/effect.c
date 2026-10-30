@@ -248,6 +248,7 @@ u8 Effect_ScriptRunFor(struct EffectCtx *ctx, const struct EffectScript **outScr
   run->cardId = script->cardId;
   run->source = zone;
   run->last = NULL;
+  run->prior = NULL;
   SetRunAttackerFromEvent(run, ctx);
   SetRunEvent(run, ctx);
   *outScript = script;
@@ -260,6 +261,7 @@ enum DuelActionResult EffectOp_RunScript(struct EffectCtx *ctx)
   struct DuelCard *zone = NULL;
   struct EffectRunCtx run;
   struct EffectLastCard last;
+  struct EffectPriorCount prior;
   u8 cancelled = FALSE;
 
   if (ctx == NULL)
@@ -273,6 +275,8 @@ enum DuelActionResult EffectOp_RunScript(struct EffectCtx *ctx)
   run.cardId = script->cardId;
   run.source = zone;
   run.last = &last;
+  EffectPriorCount_Clear(&prior);
+  run.prior = &prior;
   SetRunAttackerFromEvent(&run, ctx);
   SetRunEvent(&run, ctx);
   SetRunLastCard(&run, ctx);

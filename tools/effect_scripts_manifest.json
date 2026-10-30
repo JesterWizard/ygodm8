@@ -1136,7 +1136,35 @@
     {"cardId": "PALADIN_OF_WHITE_DRAGON", "trigger": "ON_ATTACK_DECLARED", "event_filter": {"card_kind": "MONSTER", "face_down_only": true, "defense_only": true}, "comment": "S6b: when this card attacks a face-down Defense Position monster, destroy that monster before damage calculation (the attacked monster is the EVENT; the battle is voided, see EffectEvent_EmitAttackDeclared).", "steps": [{"op": "SK_DESTROY", "target": "EVENT"}]},
     {"cardId": "MARSHMALLON", "trigger": "ON_ATTACKED", "timing": "AFTER_DAMAGE", "comment": "S6b: when this card is attacked, after damage calculation the attacking player takes 1000 damage (who OPP = the attacker's controller). The face-down condition is dropped (suggestions.json).", "steps": [{"op": "SK_CHANGE_LP", "who": "OPP", "amount": -1000}]},
     {"cardId": "MARSHMALLON", "trigger": "RULE", "rules": ["CANNOT_BE_DESTROYED_BY_BATTLE"], "comment": "S6b: battle-indestructible (was the CanMonsterBeDestroyedByBattle id list in duel_helpers.c)."},
-    {"cardId": "FAIRY_BOX", "kind": "TRAP", "trigger": "TRAP_ON_ATTACK", "stays_on_field": true, "comment": "S6b: when an opponent's monster declares an attack: toss a coin (SK_COIN); on heads its ATK becomes 0 for this battle (ZERO, undone by EffectAtkScale_EndBattle). Pass-through row. The turn-start 500 LP upkeep is dropped (suggestions.json).", "steps": [{"op": "SK_COIN"}, {"op": "SK_ATK_SCALE", "target": "ATTACKER", "factor": "ZERO"}]}
+    {"cardId": "FAIRY_BOX", "kind": "TRAP", "trigger": "TRAP_ON_ATTACK", "stays_on_field": true, "comment": "S6b: when an opponent's monster declares an attack: toss a coin (SK_COIN); on heads its ATK becomes 0 for this battle (ZERO, undone by EffectAtkScale_EndBattle). Pass-through row. The turn-start 500 LP upkeep is dropped (suggestions.json).", "steps": [{"op": "SK_COIN"}, {"op": "SK_ATK_SCALE", "target": "ATTACKER", "factor": "ZERO"}]},
+    {"cardId": "BAZOO_THE_SOUL_EATER", "trigger": "IGNITION",
+     "comment": "Printed once per turn (IGNITION is once per turn). Banish up to 3 monsters from the GY (newest first), then gain a stage per monster until the End Phase.",
+     "steps": [
+       {"op": "SK_BANISH", "who": "SELF", "zone": "GRAVEYARD", "count": 3, "filter": {"card_kind": "MONSTER"}},
+       {"op": "SK_STAGE", "mode": "SELF_TURN", "amount": "PER_PRIOR_COUNT"}]},
+    {"cardId": "WHITE_HORNED_DRAGON", "trigger": "ON_SUMMON",
+     "comment": "On Normal or Special Summon: banish up to 5 Spells from the opponent's GY; gain a permanent stage per card banished. Gate: no Spell in the opponent's GY means no trigger.",
+     "steps": [
+       {"op": "SK_BANISH", "who": "OPP", "zone": "GRAVEYARD", "count": 5, "filter": {"card_kind": "SPELL"}},
+       {"op": "SK_STAGE", "mode": "SELF_PERM", "amount": "PER_PRIOR_COUNT"}]},
+    {"cardId": "JOWGEN_THE_SPIRITUALIST", "trigger": "IGNITION", "opt": false,
+     "comment": "The printed effect has no once-per-turn clause, so opt is false. The cost is the random discard.",
+     "steps": [
+       {"op": "SK_DISCARD", "who": "SELF", "count": 1},
+       {"op": "SK_DESTROY", "who": "BOTH", "zone": "MONSTERS", "count": "ALL",
+        "filter": {"card_kind": "MONSTER", "special_summoned": true}}]},
+    {"cardId": "MANJU_OF_THE_TEN_THOUSAND_HANDS", "trigger": "ON_SUMMON",
+     "comment": "When summoned: add 1 Ritual Monster from the Deck to the hand (the first in Deck order; no prompt).",
+     "steps": [
+       {"op": "SK_SEARCH", "count": 1, "filter": {"card_kind": "MONSTER", "color": "RITUAL"}}]},
+    {"cardId": "BOTTOMLESS_SHIFTING_SAND", "kind": "TRAP", "trigger": "TRAP_ON_OPP_TURN_START", "stays_on_field": true,
+     "comment": "The opponent's turn start flips this trap face-up, so it can act in your Standby Phase (as NEEDLE_WALL does).",
+     "steps": []},
+    {"cardId": "BOTTOMLESS_SHIFTING_SAND", "kind": "TRAP", "trigger": "TRAP_ON_MY_STANDBY", "stays_on_field": true,
+     "comment": "At the start of your turn: destroy the face-up monster(s) with the highest ATK on the field (every tie). The hand-size self-destruct is dropped.",
+     "steps": [
+       {"op": "SK_DESTROY", "who": "BOTH", "zone": "MONSTERS", "count": "ALL",
+        "filter": {"card_kind": "MONSTER", "face_up_only": true, "highest_atk": true}}]}
   ],
   "effects": [
     {"cardId": "CARD_NONE", "kind": "SPELL", "type": "CONTINUOUS", "code": "ON_DAMAGE_CALC",

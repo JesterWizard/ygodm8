@@ -344,7 +344,7 @@ class TestLegacyRemoved(unittest.TestCase):
 
     def test_tally_total_is_1150(self):
         # S6b removes five rows (Raregold Armor, Fairy Box x2, Marshmallon x2) from 1155.
-        self.assertIn("- `1150` effects", _read(TALLY_MD))
+        self.assertIn("- `1144` effects", _read(TALLY_MD))
 
 
 class TestCardText(unittest.TestCase):
@@ -363,7 +363,7 @@ class TestCardText(unittest.TestCase):
 class TestScreenshotLayouts(unittest.TestCase):
     def test_gravity_bind_is_layout_29_and_mirror_wall_is_layout_30(self):
         names = re.findall(r"MECHANICS_TUTORIAL_ENTRY\((\w+),", _read(MECH_TABLE))
-        self.assertEqual(len(names), 31)  # S6b appends Paladin of White Dragon (--layout 31)
+        self.assertEqual(len(names), 32)  # S7a appends White-Horned Dragon (--layout 32); S6b appends Paladin (--layout 31)
         self.assertEqual(names[30], "sScreenshotLayout_PaladinOfWhiteDragon")
         self.assertEqual(names[28], "sScreenshotLayout_GravityBind")
         self.assertEqual(names[29], "sScreenshotLayout_MirrorWall")

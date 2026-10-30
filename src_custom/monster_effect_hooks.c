@@ -212,8 +212,6 @@ unsigned char CanActivateMAGICAL_SCIENTIST(void);
 void ActivateMAGICAL_SCIENTISTEffect(void);
 unsigned char CanActivateMAJESTIC_MECH_GORYU(void);
 void ActivateMAJESTIC_MECH_GORYUEffect(void);
-unsigned char CanActivateMANJU_OF_THE_TEN_THOUSAND_HANDS(void);
-void ActivateMANJU_OF_THE_TEN_THOUSAND_HANDSEffect(void);
 unsigned char CanActivateMASTER_PEACE_THE_TRUE_DRACOSLAYING_KING(void);
 void ActivateMASTER_PEACE_THE_TRUE_DRACOSLAYING_KINGEffect(void);
 unsigned char CanActivateMIRROR_FORCE_DRAGON(void);
@@ -830,8 +828,6 @@ unsigned char CanActivateCHAINSAW_INSECT(void);
 void ActivateCHAINSAW_INSECTEffect(void);
 unsigned char CanActivateCHARM_OF_SHABTI(void);
 void ActivateCHARM_OF_SHABTIEffect(void);
-unsigned char CanActivateBAZOO_THE_SOUL_EATER(void);
-void ActivateBAZOO_THE_SOUL_EATEREffect(void);
 unsigned char CanActivateASH_BLOSSOM_AND_JOYOUS_SPRING(void);
 void ActivateASH_BLOSSOM_AND_JOYOUS_SPRINGEffect(void);
 unsigned char CanActivateCLEAR_VICE_DRAGON(void);
@@ -966,8 +962,6 @@ unsigned char CanActivateVICTORIA(void);
 void ActivateVICTORIAEffect(void);
 unsigned char CanActivateWARM_WORM(void);
 void ActivateWARM_WORMEffect(void);
-unsigned char CanActivateWHITE_HORNED_DRAGON(void);
-void ActivateWHITE_HORNED_DRAGONEffect(void);
 unsigned char CanActivateZERADIAS_HERALD_OF_HEAVEN(void);
 void ActivateZERADIAS_HERALD_OF_HEAVENEffect(void);
 unsigned char CanActivateTHE_AGENT_OF_MYSTERU_EARTH(void);
@@ -1975,10 +1969,6 @@ static void ActivateMonsterEffectBody(struct DuelCard *zone)
   }
   if (gMonEffect.id == MAJESTIC_MECH_GORYU) {
     ActivateMAJESTIC_MECH_GORYUEffect();
-    return;
-  }
-  if (gMonEffect.id == MANJU_OF_THE_TEN_THOUSAND_HANDS) {
-    ActivateMANJU_OF_THE_TEN_THOUSAND_HANDSEffect();
     return;
   }
   if (gMonEffect.id == MASTER_PEACE_THE_TRUE_DRACOSLAYING_KING) {
@@ -3557,10 +3547,6 @@ FAILED:
     ActivateCHARM_OF_SHABTIEffect();
     return;
   }
-  if (gMonEffect.id == BAZOO_THE_SOUL_EATER) {
-    ActivateBAZOO_THE_SOUL_EATEREffect();
-    return;
-  }
   if (gMonEffect.id == ASH_BLOSSOM_AND_JOYOUS_SPRING) {
     ActivateASH_BLOSSOM_AND_JOYOUS_SPRINGEffect();
     return;
@@ -3828,10 +3814,6 @@ FAILED:
   }
   if (gMonEffect.id == WARM_WORM) {
     ActivateWARM_WORMEffect();
-    return;
-  }
-  if (gMonEffect.id == WHITE_HORNED_DRAGON) {
-    ActivateWHITE_HORNED_DRAGONEffect();
     return;
   }
   if (gMonEffect.id == ZERADIAS_HERALD_OF_HEAVEN) {

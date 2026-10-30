@@ -326,7 +326,7 @@ class TestAutoPickWithoutCursor(unittest.TestCase):
 
     def test_pick_steps_route_through_one_target_helpers(self):
         text = _read(SKELETON_OPS_C)
-        run = _function_body(text, "enum DuelActionResult EffectSkeleton_RunStep(")
+        run = _function_body(text, "static enum DuelActionResult RunStepBody(const struct EffectScriptStep *step, const struct EffectRunCtx *run)\n{")
         self.assertIn("wantsPick = (step->a1 & EFFECT_STEP_PICK) != 0;", run)
         self.assertIn("return PickOneField(SK_ACT_DESTROY, step->a1, askPlayer, step, run);", run)
         self.assertIn("return PickOneField(SK_ACT_RETURN_TO_HAND, EFFECT_ZONE_MONSTERS, askPlayer, step, run);", run)
@@ -334,7 +334,7 @@ class TestAutoPickWithoutCursor(unittest.TestCase):
         self.assertIn("return StageOp(&plain, run, askPlayer, wantsPick);", run)
 
     def test_non_pick_steps_keep_one_per_side(self):
-        run = _function_body(_read(SKELETON_OPS_C), "enum DuelActionResult EffectSkeleton_RunStep(")
+        run = _function_body(_read(SKELETON_OPS_C), "static enum DuelActionResult RunStepBody(const struct EffectScriptStep *step, const struct EffectRunCtx *run)\n{")
         self.assertIn("return ForEachWho(step, run, DestroyFor);", run)
         self.assertIn("return ForEachWho(step, run, ReturnFor);", run)
         self.assertIn("return ForEachWho(step, run, BanishFor);", run)

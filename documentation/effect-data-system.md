@@ -457,7 +457,7 @@ Limitations, as the code stands:
 | `SK_SEARCH` | `count`, `filter` | Add up to `count` matching cards from the controller's deck to hand | Deck from the top. Automatic, no menu |
 | `SK_ADD_FROM_GY` | `count`, `filter` | Add up to `count` matching cards from the controller's GY to hand. Blocked by Necrovalley. Needs a free hand slot | GY newest entry first. Automatic, no menu |
 | `SK_SPECIAL_SUMMON` | `from` (`HAND`, `DECK`, `GRAVEYARD`), `from_who` (`SELF` default, `OPP`), `to_who` (`SELF` default, `OPP`), `count`, `filter` | Special Summon up to `count` summonable monsters from `from_who`'s hand, Deck or GY to `to_who`'s monster row. Blocked by El Shaddoll Anoyatyllis (hand, GY) and Necrovalley / Gravekeeper's Inscription (GY). The gate checks the `from_who` pile and the `to_who` row's empty zones | Hand: lowest column. Deck: from the top. GY: newest first. Automatic, no menu |
-| `SK_STAGE` | `who`, `mode` (`PERM`, `TEMP`, `SELF_PERM`, `SELF_TEMP`, `TURN`, `SELF_TURN`), `count`, `amount`, `filter`, `pick`, `include_face_down` | `PERM`/`TEMP`/`TURN`: change stages on up to `count` monsters per duelist. Face-up for effects only, unless `include_face_down: true` (then face-down monsters too; not with `pick`, and not on `SELF_*` modes). `SELF_*`: change stages on the owning card only (`who` and `count` are not used). `TURN` / `SELF_TURN` are stages that last until the End Phase ([Turn stages](#turn-stages-until-the-end-phase)). `amount` non-zero. Refreshes the stat overlays once after a change | Monsters by final ATK. With `pick`: [Pick rules](#pick-rules) |
+| `SK_STAGE` | `who`, `mode` (`PERM`, `TEMP`, `SELF_PERM`, `SELF_TEMP`, `TURN`, `SELF_TURN`), `count`, `amount`, `filter`, `pick`, `include_face_down` | `PERM`/`TEMP`/`TURN`: change stages on up to `count` monsters per duelist. Face-up for effects only, unless `include_face_down: true` (then face-down monsters too; not with `pick`, and not on `SELF_*` modes). `SELF_*`: change stages on the owning card only (`who` and `count` are not used). `TURN` / `SELF_TURN` are stages that last until the End Phase ([Turn stages](#turn-stages-until-the-end-phase)). `amount` non-zero, or `"PER_PRIOR_COUNT"` (the stages are the cards the run's latest card-acting step moved, see [PRIOR COUNT](#prior-count); never the first step). Refreshes the stat overlays once after a change | Monsters by final ATK. With `pick`: [Pick rules](#pick-rules) |
 | `SK_STAGE_PER_COUNT` | `who`, `zone` (`MONSTERS`, `SPELL_TRAP`, `FIELD`, `HAND`, `GRAVEYARD`), `amount`, `filter` | Give the owning card temp stages: `amount` × number of matching cards in `zone` (counted for `who`) | n/a (counting only) |
 | `SK_DESTROY_AT_END_PHASE` | `who`, `filter` | Records the monsters of `who` that match `filter` for a destroy at the End Phase. Monster zones only; no `count`, `zone` or `pick`. Never refuses the activation | n/a (records) |
 | `SK_ADD_COUNTER` | `count` (1..254, `ALL` refused), `max` (0..127, 0 = no cap), `stages` (0..127) | Adds `count` Spell Counters to the owning card, up to `max`. Gives `stages` perm stages per counter actually added. Monster zones only | n/a (owner only) |
@@ -561,6 +561,23 @@ Filters AND their keys together. Omitted keys do not restrict.
 | `face_up_only` | Zone must be face-up. Entries with no zone (deck, GY) never match |
 | `exclude_self` | Not the owning card. Compares zone pointers, so it has no effect on deck or GY entries |
 | `atk_max_lp` | `true`: a field monster whose current (final) ATK is at or below the LP of its controller. Needs a zone, so a Deck or GY entry never matches |
+| `color` | `RITUAL`, `FUSION`, `NORMAL` or `EFFECT`: the card data color (`*_CARD` in `card_enums.h`) |
+| `special_summoned` | `true`: a field monster whose monster was Special Summoned ([Special Summon marks](#special-summon-marks)). Needs a zone |
+| `highest_atk` | `true` (card_kind MONSTER, `SK_DESTROY` on zone `MONSTERS`, no `pick`, no `target`): only the monsters with the highest final ATK among all of `who` are destroyed, ties included ([Highest ATK](#highest-atk)) |
+
+#### PRIOR COUNT
+
+`EffectRunCtx.prior` (an `EffectPriorCount`, [`effect_skeleton.h`](../include/effect_skeleton.h)) holds how many cards the run's latest card-acting step moved: destroy, banish, discard, return, send to the GY, and tribute (a cost). Each card the op actually moves adds one to `stepMoved`, and `EffectSkeleton_RunStep` clears `stepMoved` at the start of every step and copies it to `count` after a card-acting step, so a step that moves none sets it to 0. A step that is not card-acting leaves `count` as it was. A gate context keeps no storage (`prior` NULL).
+
+`SK_STAGE` with `"amount": "PER_PRIOR_COUNT"` stages each monster or the owning card that many times. The stored s0 is the sentinel `EFFECT_STAGE_PRIOR_COUNT` (0; the generator refuses an amount of 0). A zero count is `NO_TARGET`, and the run goes on. The generator refuses it as the first step of an entry, and on any op but `SK_STAGE`. Pilots: Bazoo the Soul-Eater (banish, then SELF_TURN stages) and White-Horned Dragon (banish, then SELF_PERM stages).
+
+#### Highest ATK
+
+`"highest_atk": true` on a filter of `SK_DESTROY` (zone `MONSTERS`) is read by `DestroyHighestAtk` (`effect_skeleton_ops.c`). It takes the highest final ATK over the monsters that match the rest of the filter across every duelist of `who`, reads it once before any destroy, and then destroys only the matches at that ATK, ties included. `count` applies per duelist. Pilot: Bottomless Shifting Sand (`TRAP_ON_MY_STANDBY`, `count` ALL, both sides).
+
+#### Special Summon marks
+
+`gEffectSpecialSummoned[2][5]` (EWRAM, `asm/ram_map_ewram.s`) keeps one flag per fixed monster cell: TRUE while the monster in it was Special Summoned. It is set in `InitMonsterZone` (`duel_helpers.c`) for every special mode, tokens included, and carried by the hand placement in `code_8043EF4_hooks.c` when the monster moves between cells. It is cleared in `ClearZone__Replacement` (`code_803F02C_hooks.c`) and in `InitBoard__Replacement`. `effect_special_summon.c` holds the accessors. A monster moved by a vanilla `CopyCard` (a control switch, a swap) does not carry it. Pilot: Jowgen the Spiritualist (`special_summoned`).
 
 ### Controller
 

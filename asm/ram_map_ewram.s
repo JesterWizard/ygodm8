@@ -726,3 +726,6 @@ _kernel_malloc_ewram_array gEffectBindings, 0x64
 _kernel_malloc_ewram gPickZoneReentered, 1
 @ Trap window being checked by IsTrapTriggered (TRAP_WINDOW_* in include/effect_trap_window.h); 1 byte, 0 = none.
 _kernel_malloc_ewram gTrapWindowKind, 1
+@ Skeleton Special Summon marks (effect_special_summon.c): u8[2][MAX_ZONES_IN_ROW], row 0 = player monster row. 1 = the
+@ monster in the fixed cell was Special Summoned (filter "special_summoned", Jowgen).
+_kernel_malloc_ewram_array gEffectSpecialSummoned, 0xA

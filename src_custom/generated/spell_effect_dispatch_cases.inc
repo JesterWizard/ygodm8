@@ -116,9 +116,6 @@
     case BOOK_OF_TAIYOU:
       EffectBookOfTaiyou();
       return;
-    case BOTTOMLESS_SHIFTING_SAND:
-      EffectBottomlessShiftingSand();
-      return;
     case BUBBLE_BLASTER:
       EffectBUBBLE_BLASTER();
       return;

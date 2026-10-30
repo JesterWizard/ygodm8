@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `1150` effects
+- `1144` effects
 
 ## Tally
 
@@ -128,8 +128,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `turn_effects` | `Imperial Order` | `src_custom/trap_effects/imperial_order.c` |
 | `trap_effects` | `Imperial Order` | `src_custom/trap_effects/imperial_order.c` |
 | `trap_effects` | `Royal Decree` | `src_custom/trap_effects/royal_decree.c` |
-| `trap_effects` | `Bottomless Shifting Sand` | `src_custom/trap_effects/bottomless_shifting_sand.c` |
-| `turn_effects` | `Bottomless Shifting Sand` | `src_custom/trap_effects/bottomless_shifting_sand.c` |
 | `field_spell_effects` | `Divine Sanctuary` | `src_custom/field_spell_effects/divine_sanctuary.c` |
 | `trap_effects` | `Angel's Tear` | `src_custom/trap_effects/angels_tear.c` |
 | `trap_effects` | `Blast Held by a Tribute` | `src_custom/trap_effects/blast_held_by_a_tribute.c` |
@@ -365,7 +363,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Magical Scientist` | `src_custom/activated_effects/magical_scientist.c` |
 | `spell_effects` | `Magical Stone Excavation` | `src_custom/spell_effects/magical_stone_excavation.c` |
 | `activated_effects` | `Majestic Mech Goryu` | `src_custom/activated_effects/majestic_mech_goryu.c` |
-| `activated_effects` | `Manju Of The Ten Thousand Hands` | `src_custom/activated_effects/manju_of_the_ten_thousand_hands.c` |
 | `activated_effects` | `Man Thro Tro` | `src_custom/activated_effects/man_thro_tro.c` |
 | `spell_effects` | `Mask Of Dispel` | `src_custom/spell_effects/mask_of_dispel.c` |
 | `spell_effects` | `Mausoleum Of The Emperor` | `src_custom/spell_effects/mausoleum_of_the_emperor.c` |
@@ -373,7 +370,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Magical Scientist` | `src_custom/activated_effects/magical_scientist.c` |
 | `spell_effects` | `Magical Stone Excavation` | `src_custom/spell_effects/magical_stone_excavation.c` |
 | `activated_effects` | `Majestic Mech Goryu` | `src_custom/activated_effects/majestic_mech_goryu.c` |
-| `activated_effects` | `Manju Of The Ten Thousand Hands` | `src_custom/activated_effects/manju_of_the_ten_thousand_hands.c` |
 | `spell_effects` | `Mask Of Dispel` | `src_custom/spell_effects/mask_of_dispel.c` |
 | `activated_effects` | `Master Peace The True Dracoslaying King` | `src_custom/activated_effects/master_peace_the_true_dracoslaying_king.c` |
 | `spell_effects` | `Mausoleum Of The Emperor` | `src_custom/spell_effects/mausoleum_of_the_emperor.c` |
@@ -1009,7 +1005,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Celestial Knightlord Parshath` | `src_custom/activated_effects/celestial_knightlord_parshath.c` |
 | `activated_effects` | `Chainsaw Insect` | `src_custom/activated_effects/chainsaw_insect.c` |
 | `activated_effects` | `Charm Of Shabti` | `src_custom/activated_effects/charm_of_shabti.c` |
-| `activated_effects` | `Bazoo The Soul Eater` | `src_custom/activated_effects/bazoo_the_soul_eater.c` |
 | `activated_effects` | `Ash Blossom And Joyous Spring` | `src_custom/activated_effects/ash_blossom_and_joyous_spring.c` |
 | `spell_effects` | `Double Cyclone` | `src_custom/spell_effects/double_cyclone.c` |
 | `spell_effects` | `Forbidden Chalice` | `src_custom/spell_effects/forbidden_chalice.c` |
@@ -1111,7 +1106,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Tualatin` | `src_custom/activated_effects/tualatin.c` |
 | `activated_effects` | `Victoria` | `src_custom/activated_effects/victoria.c` |
 | `activated_effects` | `Warm Worm` | `src_custom/activated_effects/warm_worm.c` |
-| `activated_effects` | `White Horned Dragon` | `src_custom/activated_effects/white_horned_dragon.c` |
 | `activated_effects` | `Zeradias Herald Of Heaven` | `src_custom/activated_effects/zeradias_herald_of_heaven.c` |
 | `activated_effects` | `The Agent Of Mysteru Earth` | `src_custom/activated_effects/the_agent_of_mysteru_earth.c` |
 |	`turn_effects`	|	`Bowganian`	|	`src_custom/turn_effects/bowganian.c`	|
