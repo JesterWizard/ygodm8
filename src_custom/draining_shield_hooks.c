@@ -28,7 +28,6 @@
 #include "cyber_twin_dragon.h"
 #include "the_tripper_mercury.h"
 #include "chimeratech_overdragon.h"
-#include "black_luster_soldier_envoy_of_the_beginning.h"
 #include "elemental_hero_wildedge.h"
 #include "amazoness_call.h"
 #include "d_burst.h"
@@ -67,7 +66,6 @@ void ResolveAmazonessSpyBattleEffect(void);
 void ResolveAmazonessTraineeBattleEffect(void);
 void ResolveAmazonessSageBattleEffect(void);
 void ResolveReaperOnTheNightmareDirectDamageEffect(void);
-void ResolveSpiritReaperDiscardBattleEffect(void);
 void ResolveGuardianAngelJoanBattleEffect(void);
 void ResolveRoyalKnightBattleEffect(void);
 void ResolveElementalHeroSteamHealerBattleEffect(void);
@@ -218,7 +216,6 @@ void TryResumeInterruptedAttackAfterDrainingShield(void)
   TryUnlockCyberTwinDragonForSecondAttack(attacker);
   TryUnlockTheTripperMercuryForSecondAttack(attacker);
   TryUnlockChimeratechOverdragonForNextAttack(attacker);
-  TryUnlockBlackLusterSoldierEnvoyForSecondAttack(attacker);
   TryUnlockElementalHeroWildedgeForNextAttack(
       attacker,
       sAttackResume.isDirect ? NULL
@@ -253,7 +250,6 @@ void TryResumeInterruptedAttackAfterDrainingShield(void)
   ResolveAmazonessTraineeBattleEffect();
   ResolveAmazonessSageBattleEffect();
   ResolveReaperOnTheNightmareDirectDamageEffect();
-  ResolveSpiritReaperDiscardBattleEffect();
   ResolveGuardianAngelJoanBattleEffect();
   ResolveRoyalKnightBattleEffect();
   ResolveElementalHeroSteamHealerBattleEffect();

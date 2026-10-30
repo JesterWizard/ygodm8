@@ -29,7 +29,6 @@
 #include "needle_burrower.h"
 #include "absorbing_kid_from_the_sky.h"
 #include "reaper_on_the_nightmare.h"
-#include "spirit_reaper.h"
 #include "hyper_hammerhead.h"
 #include "neo_spacian_grand_mole.h"
 #include "lightning_warrior.h"
@@ -578,7 +577,6 @@ void CheckGraveyardAndLoserFlags__Replacement(void) {
   ApplyTheUnhappyMaidenBattleEffect();
   ApplyRobbinGoblinBattleEffect();
   ApplyReaperOnTheNightmareDirectDamageEffect();
-  ApplySpiritReaperDiscardBattleEffect();
   ApplyGuardianAngelJoanBattleEffect();
   ApplyLightBarrierBattleEffect();
   ApplyRoyalKnightBattleEffect();

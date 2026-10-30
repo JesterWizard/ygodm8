@@ -57,7 +57,7 @@ ROUND2 = {
         "trigger": "IGNITION",
         "ops": ["SK_DESTROY", "SK_CHANGE_LP"],
         "rows": [ACTIVATE_ROW],
-        "popup_1": "Once per turn: You can destroy 1 other \"Gravekeeper's\" monster you control, then inflict 700 damage to your opponent.",
+        "popup_1": "You can Tribute 1 other Gravekeeper's monster you control; inflict 700 damage to your opponent.",
     },
     "THE_CREATOR": {
         "trigger": "IGNITION",
@@ -69,7 +69,7 @@ ROUND2 = {
         "trigger": "IGNITION",
         "ops": ["SK_DESTROY", "SK_SPECIAL_SUMMON"],
         "rows": [ACTIVATE_ROW],
-        "popup_1": "Once per turn: You can destroy this card, then Special Summon 1 \"The Creator\" from your hand.",
+        "popup_1": "Tribute this card: Special Summon 1 The Creator from your hand.",
     },
 }
 

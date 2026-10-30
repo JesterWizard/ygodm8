@@ -402,9 +402,10 @@ class B1aLayoutTests(unittest.TestCase):
             self.assertEqual(self.table.count(entry), 1, msg=key)
 
     def test_table_has_the_smoke_layout_then_the_nine_new_ones_in_order(self):
+        # Batch B1b appends two more layouts (BlackLusterSoldier, SilentSwordsmanLv7) after these nine.
         names = re.findall(r"MECHANICS_TUTORIAL_ENTRY\((\w+),", self.table)
         self.assertEqual(names[2], "sScreenshotLayout_Smoke")
-        self.assertEqual(names[3:], [f"sScreenshotLayout_{k}" for k in LAYOUT_SYMBOLS])
+        self.assertEqual(names[3:3 + len(LAYOUT_SYMBOLS)], [f"sScreenshotLayout_{k}" for k in LAYOUT_SYMBOLS])
 
 
 if __name__ == "__main__":

@@ -401,8 +401,6 @@ _kernel_malloc_ewram gAmazonessSagePendingRow, 1
 _kernel_malloc_ewram gAmazonessSagePendingCol, 1
 @ DUEL_PLAYER/DUEL_OPPONENT hand discard pending for Reaper on the Nightmare, else 0xFF.
 _kernel_malloc_ewram gPendingReaperDiscardDuelist, 1
-@ DUEL_PLAYER/DUEL_OPPONENT hand discard pending for Spirit Reaper, else 0xFF.
-_kernel_malloc_ewram gPendingSpiritReaperDiscardDuelist, 1
 @ DUEL_PLAYER/DUEL_OPPONENT LP gain pending for Guardian Angel Joan, else 0xFF.
 _kernel_malloc_ewram gPendingGuardianAngelJoanDuelist, 1
 @ Original ATK of the monster Joan destroyed in battle.

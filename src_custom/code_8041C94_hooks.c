@@ -42,7 +42,6 @@ static const u8 sTextboxClearSpaces[] APPEND_RODATA =
 #include "sasuke_samurai_3.h"
 #include "coffin_seller.h"
 #include "reaper_on_the_nightmare.h"
-#include "spirit_reaper.h"
 #include "yubel.h"
 #include "dark_room_of_nightmare.h"
 #include "hamon_lord_of_striking_thunder.h"
@@ -364,7 +363,6 @@ void sub_8040EF0__Replacement(void) {
   ResolveAmazonessTraineeBattleEffect();
   ResolveAmazonessSageBattleEffect();
   ResolveReaperOnTheNightmareDirectDamageEffect();
-  ResolveSpiritReaperDiscardBattleEffect();
   ResolveGuardianAngelJoanBattleEffect();
   ResolveRoyalKnightBattleEffect();
   ResolveElementalHeroSteamHealerBattleEffect();

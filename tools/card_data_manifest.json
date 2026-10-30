@@ -16536,10 +16536,10 @@
       "password": [2, 3, 2, 0, 5, 9, 7, 9],
       "description": {
         "symbol": "gDescription_SpiritReaper",
-        "pages": "Cannot be destroyed by battle. After resolving a card effect that targets this face-up card, destroy this card. When this card inflicts battle damage to your opponent by a direct attack: Discard 1 random card from their hand."
+        "pages": "This card cannot be destroyed by battle."
       },
       "effect_texts": {
-        "popup_1": "Discard 1 random card from your opponent's hand."
+        "popup_1": "This card cannot be destroyed by battle."
       }
     },
     {
@@ -18846,17 +18846,17 @@
       "attribute": "ATTRIBUTE_LIGHT",
       "type": "TYPE_WARRIOR",
       "color": "EFFECT_CARD",
-      "monsterEffect": "MONSTER_EFFECT_BLACK_LUSTER_SOLDIER_ENVOY_OF_THE_BEGINNING",
+      "monsterEffect": 0,
       "spellEffect": 2,
       "trapEffect": 0,
       "cost": 95,
       "password": [7, 2, 9, 8, 9, 4, 3, 9],
       "description": {
         "symbol": "gDescription_BlackLusterSoldierEnvoyOfTheBeginning",
-        "pages": "Cannot be Normal Summoned/Set. Must first be Special Summoned (from your hand) by banishing 1 LIGHT and 1 DARK monster from your GY. Once per turn, you can activate 1 of these effects. Target 1 monster on the field; banish it. This card cannot attack the turn this effect is activated. If this attacking card destroys an opponent's monster by battle: It can make a second attack in a row."
+        "pages": "Cannot be Normal Summoned/Set. Must first be Special Summoned (from your hand) by banishing 1 LIGHT and 1 DARK monster from your GY. Once per turn: Target 1 monster on the field and banish it. This card cannot attack this turn."
       },
       "effect_texts": {
-        "popup_1": "Target 1 monster on the field; banish it. This card cannot attack the turn this effect is activated."
+        "popup_1": "Once per turn: Target 1 monster on the field and banish it. This card cannot attack this turn."
       },
       "lock_after_activation": true,
       "effect_usage": "once_per_turn"
@@ -23025,10 +23025,10 @@
       "password": [5, 3, 0, 4, 6, 4, 0, 8],
       "description": {
         "symbol": "gDescription_EmergencyProvisions",
-        "pages": "Send any number of other Spell/Trap Cards you control to the Graveyard; gain 1000 LP for each card sent to the Graveyard this way."
+        "pages": "Send 1 other Spell or Trap Card you control to the GY; gain 1000 LP."
       },
       "effect_texts": {
-        "popup_1": "Send any number of other Spell/Trap Cards you control to the Graveyard; gain 1000 LP for each card sent to the Graveyard this way."
+        "popup_1": "Send 1 other Spell or Trap Card you control to the GY; gain 1000 LP."
       }
     },
     {
@@ -23701,7 +23701,7 @@
       "password": [1, 3, 7, 5, 6, 2, 9, 3],
       "description": {
         "symbol": "gDescription_KingDragun",
-        "pages": "Lord of D. + Divine Dragon Ragnarok Your opponent cannot target Dragon monsters with card effects. Once per turn: You can Special Summon 1 Dragon monster from your hand."
+        "pages": "Lord of D. + Divine Dragon Ragnarok Once per turn: You can Special Summon 1 Dragon monster from your hand."
       },
       "effect_texts": {
         "popup_1": "Once per turn: You can Special Summon 1 Dragon monster from your hand."
@@ -25438,10 +25438,10 @@
       "password": [5, 1, 4, 8, 1, 9, 2, 7],
       "description": {
         "symbol": "gDescription_SpellAbsorption",
-        "pages": "Each time a Spell Card is activated, gain 500 LP immediately after it resolves."
+        "pages": "When this card is activated: Gain 500 LP."
       },
       "effect_texts": {
-        "popup_1": "Each time a Spell Card is activated, gain 500 LP."
+        "popup_1": "When this card is activated: Gain 500 LP."
       }
     },
     {
@@ -25770,10 +25770,10 @@
       "password": [9, 7, 0, 9, 3, 0, 3, 7],
       "description": {
         "symbol": "gDescription_TheCreatorIncarnate",
-        "pages": "Once per turn: You can destroy this card, then Special Summon 1 \"The Creator\" from your hand."
+        "pages": "Tribute this card: Special Summon 1 The Creator from your hand."
       },
       "effect_texts": {
-        "popup_1": "Once per turn: You can destroy this card, then Special Summon 1 \"The Creator\" from your hand."
+        "popup_1": "Tribute this card: Special Summon 1 The Creator from your hand."
       }
     },
     {
@@ -40235,10 +40235,10 @@
       "password": [9, 9, 8, 7, 7, 6, 9, 8],
       "description": {
         "symbol": "gDescription_GravekeepersCannonholder",
-        "pages": "Once per turn: You can destroy 1 other \"Gravekeeper's\" monster you control, then inflict 700 damage to your opponent."
+        "pages": "You can Tribute 1 other Gravekeeper's monster you control; inflict 700 damage to your opponent."
       },
       "effect_texts": {
-        "popup_1": "Once per turn: You can destroy 1 other \"Gravekeeper's\" monster you control, then inflict 700 damage to your opponent."
+        "popup_1": "You can Tribute 1 other Gravekeeper's monster you control; inflict 700 damage to your opponent."
       }
     },
     {
@@ -41840,10 +41840,10 @@
       "password": [3, 7, 2, 6, 7, 0, 4, 1],
       "description": {
         "symbol": "gDescription_SilentSwordsmanLv7",
-        "pages": "Cannot be Normal Summoned/Set. Must be Special Summoned by Silent Swordsman LV5, and cannot be Special Summoned by other ways. Negate all Spell effects on the field."
+        "pages": "Cannot be Normal Summoned/Set. Must be Special Summoned by Silent Swordsman LV5, and cannot be Special Summoned by other ways. When your opponent activates a Spell: Negate it and destroy it."
       },
       "effect_texts": {
-        "popup_1": "Negate all Spell effects on the field."
+        "popup_1": "When your opponent activates a Spell: Negate it and destroy it."
       }
     },
     {

@@ -17,7 +17,7 @@ static const char sEffectFilterName6[] __attribute__((section(".text"))) = "Grav
 static const char sEffectFilterName8[] __attribute__((section(".text"))) = "Gravekeeper";
 static const char sEffectFilterName9[] __attribute__((section(".text"))) = "Gravekeeper";
 
-static const struct EffectFilter sEffectFilters[16] __attribute__((section(".text"))) = {
+static const struct EffectFilter sEffectFilters[18] __attribute__((section(".text"))) = {
   { EFFECT_FILTER_KIND_ANY, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, NULL }, /* 0 */
   { EFFECT_FILTER_KIND_ANY, EFFECT_FILTER_FACE_UP_ONLY, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, NULL }, /* 1 */
   { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 0xFF, 1500, 0xFFFF, 0, 0xFFFF, CARD_NONE, NULL }, /* 2 */
@@ -31,9 +31,11 @@ static const struct EffectFilter sEffectFilters[16] __attribute__((section(".tex
   { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, NULL }, /* 10 */
   { EFFECT_FILTER_KIND_ANY, EFFECT_FILTER_FACE_UP_ONLY, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, THE_CREATOR_INCARNATE, NULL }, /* 11 */
   { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, THE_CREATOR, NULL }, /* 12 */
-  { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 1, 1, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, NULL }, /* 13 */
+  { EFFECT_FILTER_KIND_SPELL_OR_TRAP, EFFECT_FILTER_EXCLUDE_SELF | EFFECT_FILTER_FACE_UP_ONLY, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, NULL }, /* 13 */
   { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_HAS_TYPE, TYPE_DRAGON, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, NULL }, /* 14 */
-  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_HAS_TYPE, TYPE_FIEND, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, NULL }, /* 15 */
+  { EFFECT_FILTER_KIND_ANY, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, YELLOW_GADGET, NULL }, /* 15 */
+  { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 1, 1, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, NULL }, /* 16 */
+  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_HAS_TYPE, TYPE_FIEND, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, NULL }, /* 17 */
 };
 
 static const struct EffectScriptStep sONE_DAY_OF_PEACESteps[] __attribute__((section(".text"))) = {
@@ -466,10 +468,49 @@ static const struct EffectScriptStep sTHE_CREATOR_INCARNATESteps[] __attribute__
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
+static const struct EffectScriptStep sBLACK_LUSTER_SOLDIER_ENVOY_OF_THE_BEGINNINGSteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_BANISH, EFFECT_WHO_BOTH, (EFFECT_ZONE_FIELD | EFFECT_STEP_PICK), 1, 0, 10 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sEMERGENCY_PROVISIONSSteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_SELF, (EFFECT_ZONE_SPELL_TRAP | EFFECT_STEP_PICK), 1, 0, 13 },
+  { EFFECT_SCRIPT_SK_CHANGE_LP, EFFECT_WHO_SELF, 0, 0, 1000, 0 },
+  { EFFECT_SCRIPT_SK_DESTROY_SELF, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sKING_DRAGUNSteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, 0, EFFECT_ZONE_HAND, 1, 0, 14 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sRED_GADGETSteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_SEARCH, 0, 0, 1, 0, 15 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sSPELL_ABSORPTIONSteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_CHANGE_LP, EFFECT_WHO_SELF, 0, 0, 500, 0 },
+  { EFFECT_SCRIPT_SK_DESTROY_SELF, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sSILENT_SWORDSMAN_LV7Steps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_NEGATE, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
 static const struct EffectScriptStep sTRIANGLE_POWERSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_STAGE, (EFFECT_WHO_BOTH | EFFECT_STEP_FACE_DOWN), 0, EFFECT_COUNT_ALL, 4, 13 },
-  { EFFECT_SCRIPT_SK_DESTROY_AT_END_PHASE, EFFECT_WHO_BOTH, 0, 0, 0, 13 },
+  { EFFECT_SCRIPT_SK_STAGE, (EFFECT_WHO_BOTH | EFFECT_STEP_FACE_DOWN), 0, EFFECT_COUNT_ALL, 4, 16 },
+  { EFFECT_SCRIPT_SK_DESTROY_AT_END_PHASE, EFFECT_WHO_BOTH, 0, 0, 0, 16 },
   { EFFECT_SCRIPT_SK_DESTROY_SELF, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
@@ -510,7 +551,7 @@ static const struct EffectScriptStep sKAISER_GLIDERSteps[] __attribute__((sectio
 };
 
 static const struct EffectScriptStep sGOBLIN_KINGSteps[] __attribute__((section(".text"))) = {
-  { EFFECT_SCRIPT_SK_STAGE_PER_COUNT, EFFECT_WHO_BOTH, EFFECT_ZONE_FIELD, 0, 1, 15 },
+  { EFFECT_SCRIPT_SK_STAGE_PER_COUNT, EFFECT_WHO_BOTH, EFFECT_ZONE_FIELD, 0, 1, 17 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
@@ -1120,6 +1161,60 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     EFFECT_KIND_ACTIVATED,
     ARRAY_COUNT(sTHE_CREATOR_INCARNATESteps),
     sTHE_CREATOR_INCARNATESteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+  },
+  {
+    BLACK_LUSTER_SOLDIER_ENVOY_OF_THE_BEGINNING,
+    EFFECT_KIND_ACTIVATED,
+    ARRAY_COUNT(sBLACK_LUSTER_SOLDIER_ENVOY_OF_THE_BEGINNINGSteps),
+    sBLACK_LUSTER_SOLDIER_ENVOY_OF_THE_BEGINNINGSteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+  },
+  {
+    EMERGENCY_PROVISIONS,
+    EFFECT_KIND_SPELL,
+    ARRAY_COUNT(sEMERGENCY_PROVISIONSSteps),
+    sEMERGENCY_PROVISIONSSteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+  },
+  {
+    KING_DRAGUN,
+    EFFECT_KIND_ACTIVATED,
+    ARRAY_COUNT(sKING_DRAGUNSteps),
+    sKING_DRAGUNSteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+  },
+  {
+    RED_GADGET,
+    EFFECT_KIND_PERMANENT,
+    ARRAY_COUNT(sRED_GADGETSteps),
+    sRED_GADGETSteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+  },
+  {
+    SPELL_ABSORPTION,
+    EFFECT_KIND_SPELL,
+    ARRAY_COUNT(sSPELL_ABSORPTIONSteps),
+    sSPELL_ABSORPTIONSteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+  },
+  {
+    SILENT_SWORDSMAN_LV7,
+    EFFECT_KIND_PERMANENT,
+    ARRAY_COUNT(sSILENT_SWORDSMAN_LV7Steps),
+    sSILENT_SWORDSMAN_LV7Steps,
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,

@@ -20,8 +20,7 @@ u8 IsImmuneToSpellEffectsOnField(u16 cardId, u8 turnRow)
       || cardId == HORUS_THE_BLACK_FLAME_DRAGON_LV8)
     return TRUE;
 
-  if (cardId == SILENT_MAGICIAN_LV8 || cardId == SILENT_SWORDSMAN_LV5
-      || cardId == SILENT_SWORDSMAN_LV7)
+  if (cardId == SILENT_MAGICIAN_LV8 || cardId == SILENT_SWORDSMAN_LV5)
     return TRUE;
 
   if (cardId == GLADIATOR_BEAST_ALEXANDER)

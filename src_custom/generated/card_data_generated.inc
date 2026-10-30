@@ -3041,7 +3041,7 @@
     .level = 8,
     .type = TYPE_WARRIOR,
     .color = EFFECT_CARD,
-    .monsterEffect = 138,
+    .monsterEffect = 0,
     .spellEffect = 2,
     .trapEffect = 0,
     .password = {7, 2, 9, 8, 9, 4, 3, 9},

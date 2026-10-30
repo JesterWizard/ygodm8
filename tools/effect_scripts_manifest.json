@@ -667,6 +667,7 @@
     {
       "cardId": "GRAVEKEEPERS_CANNONHOLDER",
       "trigger": "IGNITION",
+      "opt": false,
       "steps": [
         { "op": "SK_DESTROY", "who": "SELF", "zone": "MONSTERS", "count": 1, "pick": true,
           "filter": { "card_kind": "MONSTER", "name_contains": "Gravekeeper", "exclude_self": true } },
@@ -685,11 +686,65 @@
     {
       "cardId": "THE_CREATOR_INCARNATE",
       "trigger": "IGNITION",
+      "opt": false,
       "steps": [
         { "op": "SK_DESTROY", "who": "SELF", "zone": "MONSTERS", "count": 1,
           "filter": { "card_id": "THE_CREATOR_INCARNATE", "face_up_only": true } },
         { "op": "SK_SPECIAL_SUMMON", "from": "HAND", "count": 1,
           "filter": { "card_kind": "MONSTER", "card_id": "THE_CREATOR" } }
+      ]
+    },
+    {
+      "cardId": "SPIRIT_REAPER",
+      "trigger": "RULE",
+      "rules": ["CANNOT_BE_DESTROYED_BY_BATTLE"]
+    },
+    {
+      "cardId": "BLACK_LUSTER_SOLDIER_ENVOY_OF_THE_BEGINNING",
+      "trigger": "IGNITION",
+      "steps": [
+        { "op": "SK_BANISH", "who": "BOTH", "zone": "FIELD", "count": 1, "pick": true,
+          "filter": { "card_kind": "MONSTER" } }
+      ]
+    },
+    {
+      "cardId": "EMERGENCY_PROVISIONS",
+      "trigger": "ACTIVATE",
+      "kind": "SPELL",
+      "steps": [
+        { "op": "SK_DESTROY", "who": "SELF", "zone": "SPELL_TRAP", "count": 1, "pick": true,
+          "filter": { "card_kind": "SPELL_OR_TRAP", "face_up_only": true, "exclude_self": true } },
+        { "op": "SK_CHANGE_LP", "who": "SELF", "amount": 1000 }
+      ]
+    },
+    {
+      "cardId": "KING_DRAGUN",
+      "trigger": "IGNITION",
+      "steps": [
+        { "op": "SK_SPECIAL_SUMMON", "from": "HAND", "count": 1,
+          "filter": { "card_kind": "MONSTER", "type": "DRAGON" } }
+      ]
+    },
+    {
+      "cardId": "RED_GADGET",
+      "trigger": "ON_SUMMON",
+      "steps": [
+        { "op": "SK_SEARCH", "count": 1, "filter": { "card_id": "YELLOW_GADGET" } }
+      ]
+    },
+    {
+      "cardId": "SPELL_ABSORPTION",
+      "trigger": "ACTIVATE",
+      "kind": "SPELL",
+      "steps": [
+        { "op": "SK_CHANGE_LP", "who": "SELF", "amount": 500 }
+      ]
+    },
+    {
+      "cardId": "SILENT_SWORDSMAN_LV7",
+      "trigger": "ON_OPP_ACTIVATE",
+      "steps": [
+        { "op": "SK_NEGATE" }
       ]
     },
     {

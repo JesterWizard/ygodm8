@@ -1985,7 +1985,7 @@ u8 CanMonsterBeDestroyedByBattle(u16 cardId, u8 duelist, u16 battleAtk, u16 oppo
   if (Effect_CardHasRule(cardId, EFFECT_RULE_CANNOT_BE_DESTROYED_BY_BATTLE))
     return FALSE;
 
-  if (cardId == REAPER_ON_THE_NIGHTMARE || cardId == SPIRIT_REAPER
+  if (cardId == REAPER_ON_THE_NIGHTMARE
       || cardId == ELEMENTAL_HERO_PHOENIX_ENFORCER
       || cardId == ELEMENTAL_HERO_SHINING_PHOENIX_ENFORCER
       || cardId == YUBEL || cardId == YUBEL_TERROR_INCARNATE

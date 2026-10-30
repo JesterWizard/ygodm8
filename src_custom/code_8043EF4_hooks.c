@@ -192,7 +192,6 @@
 #include "elemental_hero_knospe.h"
 #include "elemental_hero_ice_edge.h"
 #include "reaper_on_the_nightmare.h"
-#include "spirit_reaper.h"
 #include "great_maju_garzett.h"
 #include "maju_garzett.h"
 #include "the_tyrant_neptune.h"
@@ -1901,8 +1900,6 @@ void sub_8044570__Replacement(void)
           gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]);
       TryUnlockChimeratechOverdragonForNextAttack(
           gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]);
-      TryUnlockBlackLusterSoldierEnvoyForSecondAttack(
-          gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]);
       TryUnlockElementalHeroWildedgeForNextAttack(
           gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX], NULL);
       TryUnlockAmazonessCallForNextAttack(
@@ -1943,7 +1940,6 @@ void sub_8044570__Replacement(void)
       ResolveAmazonessTraineeBattleEffect();
       ResolveAmazonessSageBattleEffect();
       ResolveReaperOnTheNightmareDirectDamageEffect();
-      ResolveSpiritReaperDiscardBattleEffect();
       ResolveGuardianAngelJoanBattleEffect();
       ResolveRoyalKnightBattleEffect();
       ResolveElementalHeroSteamHealerBattleEffect();
@@ -2105,8 +2101,6 @@ void TryAttackWithMonster__Replacement(void)
           gFixedZones[gDuelCursor.destY][gDuelCursor.destX]);
       TryUnlockChimeratechOverdragonForNextAttack(
           gFixedZones[gDuelCursor.destY][gDuelCursor.destX]);
-      TryUnlockBlackLusterSoldierEnvoyForSecondAttack(
-          gFixedZones[gDuelCursor.destY][gDuelCursor.destX]);
       TryUnlockElementalHeroWildedgeForNextAttack(
           gFixedZones[gDuelCursor.destY][gDuelCursor.destX],
           gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]);
@@ -2150,7 +2144,6 @@ void TryAttackWithMonster__Replacement(void)
       ResolveAmazonessTraineeBattleEffect();
       ResolveAmazonessSageBattleEffect();
       ResolveReaperOnTheNightmareDirectDamageEffect();
-      ResolveSpiritReaperDiscardBattleEffect();
       ResolveGuardianAngelJoanBattleEffect();
       ResolveRoyalKnightBattleEffect();
       ResolveElementalHeroSteamHealerBattleEffect();
@@ -2313,9 +2306,6 @@ void HandleAButtonAction__Replacement(void)
     case DUEL_CURSOR_CYBER_LASER_DRAGON_TARGET:
       TrySelectCyberLaserDragonTarget();
       break;
-    case DUEL_CURSOR_BLACK_LUSTER_SOLDIER_ENVOY_TARGET:
-      TrySelectBlackLusterSoldierEnvoyTarget();
-      break;
     case DUEL_CURSOR_TERRA_FIRMA_TARGET:
       TrySelectElementalHeroTerraFirmaTarget();
       break;
@@ -2443,9 +2433,6 @@ void HandleBButtonAction__Replacement(void)
       break;
     case DUEL_CURSOR_CYBER_LASER_DRAGON_TARGET:
       CancelCyberLaserDragonTargeting();
-      break;
-    case DUEL_CURSOR_BLACK_LUSTER_SOLDIER_ENVOY_TARGET:
-      CancelBlackLusterSoldierEnvoyTargeting();
       break;
     case DUEL_CURSOR_TERRA_FIRMA_TARGET:
       CancelElementalHeroTerraFirmaTargeting();

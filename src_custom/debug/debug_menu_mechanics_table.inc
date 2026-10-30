@@ -22,3 +22,7 @@
                            sShot_Title_Granadora, NULL, NULL, CARD_NONE)
   MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_GyakuGirePanda, DUELIST_TRISTAN_092,
                            sShot_Title_GyakuGirePanda, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_BlackLusterSoldier, DUELIST_TRISTAN_092,
+                           sShot_Title_BlackLusterSoldier, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_SilentSwordsmanLv7, DUELIST_TRISTAN_092,
+                           sShot_Title_SilentSwordsmanLv7, NULL, NULL, CARD_NONE)

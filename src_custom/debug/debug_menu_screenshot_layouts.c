@@ -250,3 +250,51 @@ const struct TimedDuelLayout sScreenshotLayout_GyakuGirePanda APPEND_RODATA = {
   2,
   CARD_NONE,
 };
+
+/* Black Luster Soldier - Envoy of the Beginning (ATK 3000) on the player's row. Opponent: Blue-Eyes White Dragon (column 0) and Kuriboh (column 1). Effect: target 1 monster on the field and banish it; this card cannot attack that turn. Input: A on Black Luster Soldier, Effect, then A on the opponent's Blue-Eyes (the cursor opens on the opponent's row). Expect: Blue-Eyes banished, Kuriboh left on the field. */
+const struct TimedDuelLayout sScreenshotLayout_BlackLusterSoldier APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(BLUE_EYES_WHITE_DRAGON), TD_ATK(KURIBOH), TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(BLACK_LUSTER_SOLDIER_ENVOY_OF_THE_BEGINNING), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+};
+
+/* Silent Swordsman LV7 (ATK 2800) on the opponent's row. The player holds Pot of Greed. Input: A on Pot of Greed in hand, then activate it. LV7 negates it and destroys it, so the player does not draw 2. */
+const struct TimedDuelLayout sScreenshotLayout_SilentSwordsmanLv7 APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(SILENT_SWORDSMAN_LV7), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { POT_OF_GREED, CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+};

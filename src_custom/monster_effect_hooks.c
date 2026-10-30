@@ -60,7 +60,6 @@
 #include "elemental_hero_blazeman.h"
 #include "chiron_the_mage.h"
 #include "chaos_emperor_dragon_envoy_of_the_end.h"
-#include "black_luster_soldier_envoy_of_the_beginning.h"
 #include "lyrilusc_independent_nightingale.h"
 #include "the_big_saturn.h"
 #include "the_wicked_eraser.h"
@@ -959,8 +958,6 @@ unsigned char CanActivateSILENT_SWORDSMAN_LV3(void);
 void ActivateSILENT_SWORDSMAN_LV3Effect(void);
 unsigned char CanActivateSILENT_SWORDSMAN_LV5(void);
 void ActivateSILENT_SWORDSMAN_LV5Effect(void);
-unsigned char CanActivateSILENT_SWORDSMAN_LV7(void);
-void ActivateSILENT_SWORDSMAN_LV7Effect(void);
 unsigned char CanActivateSILENT_SWORDSMAN_ZERO(void);
 void ActivateSILENT_SWORDSMAN_ZEROEffect(void);
 unsigned char CanActivateSOUL_ABSORBING_BONE_TOWER(void);
@@ -1382,9 +1379,6 @@ unsigned char CanActivateMonsterEffect(void) {
       case MONSTER_EFFECT_CHAOS_EMPEROR_DRAGON_ENVOY_OF_THE_END:
         canActivate = CanActivateChaosEmperorDragonEnvoyOfTheEnd();
         break;
-      case MONSTER_EFFECT_BLACK_LUSTER_SOLDIER_ENVOY_OF_THE_BEGINNING:
-        canActivate = CanActivateBlackLusterSoldierEnvoyOfTheBeginning();
-        break;
       case MONSTER_EFFECT_THE_WINGED_DRAGON_OF_RA_SPHERE_MODE:
         canActivate = CanActivateTheWingedDragonOfRaSphereMode();
         break;
@@ -1739,11 +1733,6 @@ static void ActivateMonsterEffectBody(struct DuelCard *zone)
 
   if (gCardInfo.monsterEffect == MONSTER_EFFECT_CHAOS_EMPEROR_DRAGON_ENVOY_OF_THE_END) {
     ActivateChaosEmperorDragonEnvoyOfTheEndEffect();
-    return;
-  }
-
-  if (gCardInfo.monsterEffect == MONSTER_EFFECT_BLACK_LUSTER_SOLDIER_ENVOY_OF_THE_BEGINNING) {
-    ActivateBlackLusterSoldierEnvoyOfTheBeginningEffect();
     return;
   }
 
@@ -2198,7 +2187,6 @@ void MonsterActionMenu__Replacement(void) {
           || zone->id == ELEMENTAL_HERO_ICE_EDGE
           || zone->id == ELEMENTAL_HERO_BLAZEMAN
           || zone->id == CHAOS_EMPEROR_DRAGON_ENVOY_OF_THE_END
-          || zone->id == BLACK_LUSTER_SOLDIER_ENVOY_OF_THE_BEGINNING
           || zone->id == THE_WINGED_DRAGON_OF_RA_SPHERE_MODE
           || zone->id == LYRILUSC_INDEPENDENT_NIGHTINGALE
           || zone->id == THE_GRAND_JUPITER
@@ -2350,7 +2338,6 @@ FAILED:
               || gDuelCursor.state == DUEL_CURSOR_HARPIES_PET_BABY_DRAGON_TARGET
               || gDuelCursor.state == DUEL_CURSOR_BLOWBACK_DRAGON_TARGET
               || gDuelCursor.state == DUEL_CURSOR_CYBER_LASER_DRAGON_TARGET
-              || gDuelCursor.state == DUEL_CURSOR_BLACK_LUSTER_SOLDIER_ENVOY_TARGET
               || gDuelCursor.state == DUEL_CURSOR_TERRA_FIRMA_TARGET
               || gDuelCursor.state == DUEL_CURSOR_ELEMENTAL_HERO_WILD_WINGMAN_TARGET
               || gDuelCursor.state == DUEL_CURSOR_ELEMENTAL_HERO_GAIA_TARGET
@@ -3870,10 +3857,6 @@ FAILED:
   }
   if (gMonEffect.id == SILENT_SWORDSMAN_LV5) {
     ActivateSILENT_SWORDSMAN_LV5Effect();
-    return;
-  }
-  if (gMonEffect.id == SILENT_SWORDSMAN_LV7) {
-    ActivateSILENT_SWORDSMAN_LV7Effect();
     return;
   }
   if (gMonEffect.id == SILENT_SWORDSMAN_ZERO) {

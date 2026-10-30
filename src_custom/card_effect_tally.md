@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `1214` effects
+- `1212` effects
 
 ## Tally
 
@@ -227,7 +227,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Stealth Bird` | `src_custom/activated_effects/stealth_bird.c` |
 | `activated_effects` | `Sasuke Samurai #2` | `src_custom/activated_effects/sasuke_samurai_2.c` |
 | `activated_effects` | `Magical Merchant` | `src_custom/activated_effects/magical_merchant.c` |
-| `battle_effects` | `Spirit Reaper` | `src_custom/battle_effects/spirit_reaper.c` |
 | `trap_effects` | `Mirror Force` | `src_custom/trap_effects/mirror_force.c` |
 | `trap_effects` | `Level Limit Area A` | `src_custom/trap_effects/level_limit_area_a.c` |
 | `activated_effects` | `Blowback Dragon` | `src_custom/activated_effects/blowback_dragon.c` |
@@ -1152,7 +1151,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Silent Swordsman` | `src_custom/activated_effects/silent_swordsman.c` |
 | `activated_effects` | `Silent Swordsman Lv3` | `src_custom/activated_effects/silent_swordsman_lv3.c` |
 | `activated_effects` | `Silent Swordsman Lv5` | `src_custom/activated_effects/silent_swordsman_lv5.c` |
-| `activated_effects` | `Silent Swordsman Lv7` | `src_custom/activated_effects/silent_swordsman_lv7.c` |
 | `activated_effects` | `Silent Swordsman Zero` | `src_custom/activated_effects/silent_swordsman_zero.c` |
 | `activated_effects` | `Soul Absorbing Bone Tower` | `src_custom/activated_effects/soul_absorbing_bone_tower.c` |
 | `activated_effects` | `Spined Gillman` | `src_custom/activated_effects/spined_gillman.c` |

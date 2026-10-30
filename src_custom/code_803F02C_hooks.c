@@ -126,7 +126,6 @@
 #include "coffin_seller.h"
 #include "future_fusion.h"
 #include "reaper_on_the_nightmare.h"
-#include "spirit_reaper.h"
 #include "dark_room_of_nightmare.h"
 #include "doppelganger.h"
 #include "fire_princess.h"
@@ -504,7 +503,6 @@ void InitBoard__Replacement(void) {
   ClearAmazonessTraineePending();
   ClearAmazonessSagePending();
   ClearReaperDiscardPending();
-  ClearSpiritReaperDiscardPending();
   ClearGuardianAngelJoanPending();
   ClearRoyalKnightPending();
   ClearElementalHeroSteamHealerPending();
