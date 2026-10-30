@@ -620,8 +620,6 @@ _kernel_malloc_ewram_array gFutureFusionMaterialCount, 0xA
 
 @ -- Misc duel UI state ----------------------------------------------------------
 
-@ Ring of Destruction: opponent monster row changed this action; fire after permanent scan.
-_kernel_malloc_ewram gRingOfDestructionPending, 1
 @ Debug menu: saved BG0CNT to restore overworld BG0 on exit (no flash storage needed).
 _kernel_malloc_ewram gSavedDebugMenuBg0Cnt, 2
 @ Card ID whose GY effect is negated by Harpie Lady 2, else CARD_NONE.

@@ -62,7 +62,10 @@ void EffectEvent_EmitLpChange(u8 controller, s32 delta);
 void EffectEvent_EmitCardActivate(u16 cardId, struct DuelCard *zone, u8 activateFlags);
 /* Battle events (battle_damage_hooks.c). damage is the final LP loss (clamped to u16). */
 void EffectEvent_EmitBattleDamage(u8 damagedDuelist, s32 damage, u16 cardId, struct DuelCard *zone, u8 flags);
-void EffectEvent_EmitBattleDestroys(u8 winnerDuelist, u16 cardId, struct DuelCard *zone);
+/* ON_BATTLE_DESTROYS: the winner (fixed duelist winnerDuelist, card cardId in zone) and the loser (card loserCardId, owned by
+ * the fixed duelist loserDuelist; the loser is cleared before the event is emitted). */
+void EffectEvent_EmitBattleDestroys(u8 winnerDuelist, u16 cardId, struct DuelCard *zone, u16 loserCardId,
+                                    u8 loserDuelist);
 
 /* Lazy-init: subscribe field-continuous checks to ON_FIELD_CHANGE. */
 void EffectEvent_EnsureInit(void);

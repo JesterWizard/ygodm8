@@ -321,7 +321,7 @@ static u8 RecalculateDynamicEquip(struct DynamicEquipLink *link)
     return FALSE;
 
   if (link->spellId == RAREGOLD_ARMOR
-      || link->spellId == H_HEATED_HEART || link->spellId == AUTONOMOUS_ACTION_UNIT
+      || link->spellId == H_HEATED_HEART
       || link->spellId == UNSTABLE_EVOLUTION)
     return FALSE;
 
@@ -448,7 +448,6 @@ u8 IsActiveDynamicEquipSpellZone(const struct DuelCard *zone)
     case RAREGOLD_ARMOR:
     case H_HEATED_HEART:
     case AMAZONESS_HEIRLOOM:
-    case AUTONOMOUS_ACTION_UNIT:
     case ANCIENT_GEAR_FIST:
     case ANCIENT_GEAR_TANK:
     case BUBBLE_BLASTER:
@@ -530,8 +529,7 @@ void OnDynamicEquipZoneAboutToClear(struct DuelCard *zone)
 
   link = FindDynamicEquipForSpellZone(zone);
   if (link != NULL) {
-    u8 destroyEquippedMonster = link->spellId == AUTONOMOUS_ACTION_UNIT
-        || link->spellId == MORPHTRONIC_REPAIR_UNIT;
+    u8 destroyEquippedMonster = link->spellId == MORPHTRONIC_REPAIR_UNIT;
     u8 reptilanneRageGy = link->spellId == REPTILANNE_RAGE;
     u8 controllerFixed = 0xFF;
     struct DuelCard *targetZone = NULL;

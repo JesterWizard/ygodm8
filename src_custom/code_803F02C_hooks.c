@@ -8,7 +8,6 @@
 #include "duel_helpers.h"
 #include "gladiator_beast_battled.h"
 #include "the_dark_door.h"
-#include "ring_of_destruction.h"
 #include "level_limit_area_b.h"
 #include "level_limit_area_a.h"
 #include "amazoness_baby_tiger.h"
@@ -896,7 +895,6 @@ void CopyCard__Replacement(struct DuelCard *dst, struct DuelCard *src)
     TryLevelLimitAreaAOnMonsterPlacement(dst);
     if (markVengefulBogOnHandSummon)
       TryVengefulBogSpiritOnMonsterPlacement(dst);
-    TryRingOfDestructionOnMonsterPlacement(dst);
     TryAmazonessBabyTigerOnAmazonessPlacement(dst);
     TryElementalHeroGreatTornadoOnMonsterPlacement(dst);
     TryTheWickedDreadrootOnMonsterPlacement(dst);

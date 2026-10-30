@@ -228,8 +228,6 @@ unsigned char CanActivateTHE_AGENT_OF_WISDOM_MERCURY(void);
 void ActivateTHE_AGENT_OF_WISDOM_MERCURYEffect(void);
 unsigned char CanActivateTHE_LEGENDARY_EXODIA_INCARNATE(void);
 void ActivateTHE_LEGENDARY_EXODIA_INCARNATEEffect(void);
-unsigned char CanActivateTHESTALOS_THE_FIRESTORM_MONARCH(void);
-void ActivateTHESTALOS_THE_FIRESTORM_MONARCHEffect(void);
 unsigned char CanActivateTHUNDER_DRAGON_TITAN(void);
 void ActivateTHUNDER_DRAGON_TITANEffect(void);
 unsigned char CanActivateTIMAEUS_THE_KNIGHT_OF_DESTINY(void);
@@ -2355,10 +2353,6 @@ FAILED:
   }
   if (gMonEffect.id == THE_LEGENDARY_EXODIA_INCARNATE) {
     ActivateTHE_LEGENDARY_EXODIA_INCARNATEEffect();
-    return;
-  }
-  if (gMonEffect.id == THESTALOS_THE_FIRESTORM_MONARCH) {
-    ActivateTHESTALOS_THE_FIRESTORM_MONARCHEffect();
     return;
   }
   if (gMonEffect.id == THUNDER_DRAGON_TITAN) {

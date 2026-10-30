@@ -17,7 +17,8 @@ enum EffectWho {
   EFFECT_WHO_EVENT_CONTROLLER = 3
 };
 
-/* a1 of zone-taking SK ops (and a1 of SK_SPECIAL_SUMMON as "from"). */
+/* a1 of zone-taking SK ops (and a1 of SK_SPECIAL_SUMMON as "from"). SK_SPECIAL_SUMMON takes a0 = to_who (the duelist whose
+ * field gets the monster) and s0 = from_who (whose Deck / GY / hand it comes from), each EFFECT_WHO_SELF or EFFECT_WHO_OPP. */
 enum EffectZone {
   EFFECT_ZONE_MONSTERS = 0,
   EFFECT_ZONE_SPELL_TRAP,
@@ -82,6 +83,19 @@ enum EffectStageMode {
  * down. s0 is unused with this a1. */
 #define EFFECT_LP_HALF 1
 
+/* a1 of SK_CHANGE_LP ("amount": {"from": "LAST_CARD", ...}): amount = s0 (sign, -1 or 1) * stat * mul / div, read when the
+ * step runs from EffectRunCtx.last (see EffectLastCard). a2 = the stat (low bits, EFFECT_LAST_*) | EFFECT_LAST_MUL_100 |
+ * EFFECT_LAST_DIV_2. No last card, or a non-monster last card, gives 0 and the step does nothing (NO_TARGET). */
+#define EFFECT_LP_LAST_CARD 2
+enum EffectLastStat {
+  EFFECT_LAST_ATK = 0,
+  EFFECT_LAST_DEF = 1,
+  EFFECT_LAST_LEVEL = 2
+};
+#define EFFECT_LAST_STAT_MASK 0x03
+#define EFFECT_LAST_MUL_100   0x10
+#define EFFECT_LAST_DIV_2     0x20
+
 /* a1 of SK_REQUIRE (gate only; the generator emits one step per condition, see _require_entries). a0 is the
  * duelist (SELF / OPP), s0 the value. LP_MIN / LP_MAX: that duelist's LP. HAND_MIN / HAND_MAX: cards in its hand.
  * GY_MIN: cards in its graveyard. CARD_ON_FIELD: a face-up copy of card id s0 in its monster or backrow.
@@ -108,6 +122,8 @@ enum EffectFilterKind {
 #define EFFECT_FILTER_HAS_TYPE      0x04
 #define EFFECT_FILTER_HAS_ATTRIBUTE 0x08
 #define EFFECT_FILTER_HAS_TYPES     0x10 /* "types": typeMask holds the allowed types (OR), not one type */
+/* "atk_max_lp": a field monster whose current (final) ATK is at or below the LP of its controller. Needs a zone. */
+#define EFFECT_FILTER_ATK_MAX_LP    0x20
 
 /* One row of sEffectFilters (generated). Index 0 always matches any non-empty card. */
 struct EffectFilter {
@@ -126,6 +142,20 @@ struct EffectFilter {
   const char *nameContains; /* NULL = any; matched with Duel_CardNameContains */
 };
 
+/* LAST CARD of one script run: the card the latest step of the run that acted on a card (destroyed, discarded, banished or
+ * returned; not a tribute) acted on. Its base stats (card data) are read when it is recorded, before the card moves. An
+ * ON_BATTLE_DESTROYS run starts with the battle loser. stepRecorded is TRUE once the current step recorded its first card,
+ * so a step that acts on several cards keeps the first; EffectSkeleton_RunStep clears it at the start of every step. */
+struct EffectLastCard {
+  u16 cardId;      /* CARD_NONE = no last card */
+  u8 owner;        /* fixed duelist that owned the card (DUEL_PLAYER / DUEL_OPPONENT); 0xFF with no card */
+  u8 isMonster;    /* TRUE for a monster card */
+  u16 atk;         /* base ATK */
+  u16 def;         /* base DEF */
+  u8 level;        /* base Level */
+  u8 stepRecorded; /* TRUE once the current step has recorded its first card */
+};
+
 /* Run context for one script execution (stack only — no RAM globals). */
 struct EffectRunCtx {
   u8 controller;            /* turn-relative duelist: ACTIVE_DUELIST / INACTIVE_DUELIST */
@@ -141,7 +171,16 @@ struct EffectRunCtx {
   struct DuelCard *eventZone;
   u16 eventCardId;
   u8 eventDuelist;
+  /* LAST CARD storage, owned by the run (EffectOp_RunScript / EffectScript_RunAs keep it on the stack). NULL in a context
+   * that only counts (the target gate): no step records there. The pointee is written by the steps, so the struct stays
+   * const for them. */
+  struct EffectLastCard *last;
 };
+
+/* Clears last to "no card". */
+void EffectLastCard_Clear(struct EffectLastCard *last);
+/* Sets last to cardId, owned by fixedOwner, with its base stats read from card data. CARD_NONE clears it. */
+void EffectLastCard_Set(struct EffectLastCard *last, u16 cardId, u8 fixedOwner);
 
 struct EffectScriptStep;
 

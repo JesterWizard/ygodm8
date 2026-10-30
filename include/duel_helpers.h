@@ -158,7 +158,6 @@ void Duel_NotifyFixedMonsterRowChanged(u8 fixedRow);
 void Duel_NotifyMonsterZoneChanged(struct DuelCard *zone);
 void Duel_CheckRivalryOfWarlordsAfterFieldChange(void);
 void Duel_CheckLevelLimitAreaAAfterFieldChange(void);
-void Duel_CheckRingOfDestructionAfterFieldChange(void);
 u8 Duel_IsMonsterZoneTarget(u16 cardId);
 u8 Duel_CardIsMonster(u16 cardId);
 struct DuelCard *Duel_FindFixedZoneById(u8 fixedRow, u16 cardId, u8 requireFaceUp);
@@ -217,8 +216,14 @@ enum DuelActionResult Duel_SpecialSummonFromHand(u8 duelist, u16 cardId, HandCar
                                                  struct DuelSummonOpts opts);
 enum DuelActionResult Duel_SpecialSummonFromHandZone(u8 duelist, s8 handZone,
                                                      struct DuelSummonOpts opts);
+/* As above, with the hand (or Deck) of handDuelist and the field of summonDuelist (turn-relative). The same
+ * duelist for both is the plain call. */
+enum DuelActionResult Duel_SpecialSummonFromHandZoneFor(u8 handDuelist, u8 summonDuelist, s8 handZone,
+                                                        struct DuelSummonOpts opts);
 enum DuelActionResult Duel_SpecialSummonFromGrave(u8 duelist, u16 cardId, struct DuelSummonOpts opts);
 enum DuelActionResult Duel_SpecialSummonFromDeck(u8 duelist, u16 cardId, struct DuelSummonOpts opts);
+enum DuelActionResult Duel_SpecialSummonFromDeckFor(u8 deckDuelist, u8 summonDuelist, u16 cardId,
+                                                    struct DuelSummonOpts opts);
 enum DuelActionResult Duel_SpecialSummonMonsterId(u8 duelist, u16 monsterId,
                                                   struct DuelSummonOpts opts);
 

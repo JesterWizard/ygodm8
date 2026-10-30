@@ -96,3 +96,4 @@ static const u8 sShot_Title_TheinenTheGreatSphinx[] APPEND_RODATA = "Theinen the
 static const u8 sShot_Title_RyuKishinClown[] APPEND_RODATA = "Ryu-Kishin Clown";
 static const u8 sShot_Title_OjamaTrio[] APPEND_RODATA = "Ojama Trio";
 static const u8 sShot_Title_HorusTheBlackFlameDragonLv6[] APPEND_RODATA = "Horus the Black Flame Dragon LV6";
+static const u8 sShot_Title_RingOfDestruction[] APPEND_RODATA = "Ring of Destruction";

@@ -110,7 +110,6 @@ static void EffectEvent_OnFieldChangeHandler(const struct EffectEvent *ev)
     return;
 
   Duel_CheckRivalryOfWarlordsAfterFieldChange();
-  Duel_CheckRingOfDestructionAfterFieldChange();
   TornadoWall_CheckAfterFieldChange();
 }
 
@@ -332,7 +331,8 @@ void EffectEvent_EmitBattleDamage(u8 damagedDuelist, s32 damage, u16 cardId, str
 }
 
 /* ON_BATTLE_DESTROYS: controller is the winner's duelist (fixed); cardId / zone are the winning monster. */
-void EffectEvent_EmitBattleDestroys(u8 winnerDuelist, u16 cardId, struct DuelCard *zone)
+void EffectEvent_EmitBattleDestroys(u8 winnerDuelist, u16 cardId, struct DuelCard *zone, u16 loserCardId,
+                                   u8 loserDuelist)
 {
   struct EffectEvent ev;
   u8 fixedRow;
@@ -343,8 +343,9 @@ void EffectEvent_EmitBattleDestroys(u8 winnerDuelist, u16 cardId, struct DuelCar
   ev.fixedRow = 0xFF;
   ev.col = 0xFF;
   ev.controller = winnerDuelist;
-  ev.flags = 0;
-  ev.param = 0;
+  /* flags: the loser's fixed duelist, param: the loser's card id (the LAST CARD of the run, see SetRunLastCard). */
+  ev.flags = loserDuelist;
+  ev.param = loserCardId;
   ev.zone = zone;
 
   if (zone != NULL && Duel_FindFixedZone(zone, &fixedRow, &col)) {

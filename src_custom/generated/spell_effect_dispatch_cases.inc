@@ -86,9 +86,6 @@
     case ATTACK_PHEROMONES:
       EffectATTACK_PHEROMONES();
       return;
-    case AUTONOMOUS_ACTION_UNIT:
-      EffectAutonomousActionUnit();
-      return;
     case A_HERO_LIVES:
       EffectA_HERO_LIVES();
       return;
@@ -733,9 +730,6 @@
       return;
     case RETURN_OF_THE_DRAGON_LORDS:
       EffectRETURN_OF_THE_DRAGON_LORDS();
-      return;
-    case RING_OF_DESTRUCTION:
-      EffectRingOfDestruction();
       return;
     case RIRYOKU:
       EffectRiryoku();

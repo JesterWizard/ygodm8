@@ -158,7 +158,7 @@ class TestTargetEvent(unittest.TestCase):
         self.assertIn("if (step->a0 & EFFECT_STEP_EVENT)", ops)
         self.assertIn("if (plain.a0 & EFFECT_STEP_EVENT)", ops)
         self.assertIn("zone->id != run->eventCardId", ops)
-        self.assertIn("ActOnFieldZone(SK_ACT_DESTROY, run->eventDuelist, zone)", ops)
+        self.assertIn("ActOnFieldZoneNoting(SK_ACT_DESTROY, run->eventDuelist, zone, run)", ops)
         skeleton = _read(EFFECT_SKELETON_H)
         self.assertIn("#define EFFECT_STEP_EVENT 0x10", skeleton)
         self.assertIn("struct DuelCard *eventZone;", skeleton)
@@ -284,8 +284,9 @@ class TestPilots(unittest.TestCase):
                                                "filter": {"card_kind": "MONSTER", "atk_max": 1400,
                                                           "face_up_only": True}}])
 
-    def test_sphinx_teleia_stays_unconverted(self):
-        self.assertEqual(_manifest_scripts("SPHINX_TELEIA"), [])
+    def test_sphinx_teleia_is_a_battle_destroys_entry(self):
+        entries = _manifest_scripts("SPHINX_TELEIA")  # S5a converts it: ON_BATTLE_DESTROYS, half the destroyed monster's DEF
+        self.assertEqual([e["trigger"] for e in entries], ["ON_BATTLE_DESTROYS"])
         suggestion = next(s for s in json.loads(_read(SUGGESTIONS)) if s.get("const") == "SPHINX_TELEIA")
         self.assertEqual(suggestion["verdict"], "ADD_EFFECT")
 

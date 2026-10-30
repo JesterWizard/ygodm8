@@ -26,7 +26,6 @@ extern u8 CanActivateANCIENT_GEAR_TANK(void);
 extern u8 CanActivateAncientLeaf(void);
 extern u8 CanActivateANTE(void);
 extern u8 CanActivateAQUA_JET(void);
-extern u8 CanActivateAutonomousActionUnit(void);
 extern u8 CanActivateA_HERO_LIVES(void);
 extern u8 CanActivateA_WINGBEAT_OF_GIANT_DRAGON(void);
 extern u8 CanActivateBERSERKER_SOUL(void);
@@ -141,7 +140,6 @@ static const struct SpellActivationGateEntry sSpellActivationGates[] __attribute
   { ANCIENT_LEAF, CanActivateAncientLeaf, TRUE },
   { ANTE, CanActivateANTE, TRUE },
   { AQUA_JET, CanActivateAQUA_JET, TRUE },
-  { AUTONOMOUS_ACTION_UNIT, CanActivateAutonomousActionUnit, TRUE },
   { A_HERO_LIVES, CanActivateA_HERO_LIVES, TRUE },
   { A_WINGBEAT_OF_GIANT_DRAGON, CanActivateA_WINGBEAT_OF_GIANT_DRAGON, TRUE },
   { BERSERKER_SOUL, CanActivateBERSERKER_SOUL, TRUE },

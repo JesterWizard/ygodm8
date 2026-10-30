@@ -44,7 +44,6 @@ TRAP_SPELL_DISPATCH_STEMS = frozenset({
     "harpies_feather_storm",
     "hysteric_party",
     "level_limit_area_a",
-    "ring_of_destruction",
     "skull_invitation",
 })
 

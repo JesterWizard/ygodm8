@@ -19,7 +19,6 @@
 #include "secret_village_of_the_spellcasters.h"
 #include "world_suppression.h"
 #include "kishido_spirit.h"
-#include "ring_of_destruction.h"
 #include "dust_tornado.h"
 #include "spell_economics.h"
 #include "monster_reborn.h"
@@ -74,7 +73,6 @@ static u8 SpellHandlesOwnTrapResponse(u16 spellId, u8 spellEffect)
     case BOOK_OF_TAIYOU:
     case DE_FUSION:
     case DIFFUSION_WAVE_MOTION:
-    case AUTONOMOUS_ACTION_UNIT:
     case SOUL_TAKER:
     case CREATURE_SWAP:
     case THUNDER_CRASH:

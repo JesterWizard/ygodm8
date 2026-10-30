@@ -408,7 +408,7 @@ class B2LayoutTests(unittest.TestCase):
         names = re.findall(r"MECHANICS_TUTORIAL_ENTRY\((\w+),", self.table)
         self.assertEqual(names[16], "sScreenshotLayout_DesCounterblow")
         self.assertEqual(names[17], "sScreenshotLayout_DamagePolarizer")
-        self.assertEqual(len(names), 26)  # B3a appends Dark Dust Spirit (--layout 20); B3b Royal Magical Library (--layout 21); S4a two more; S4b two more; B4 one more
+        self.assertEqual(len(names), 27)  # S5a appends Ring of Destruction (--layout 27). B3a appends Dark Dust Spirit (--layout 20); B3b Royal Magical Library (--layout 21); S4a two more; S4b two more; B4 one more
         for key in LAYOUT_SYMBOLS:
             m = re.search(rf"MECHANICS_TUTORIAL_ENTRY\(sScreenshotLayout_{key},[^)]*\)", self.table)
             self.assertIsNotNone(m, msg=key)

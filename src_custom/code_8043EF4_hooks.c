@@ -37,7 +37,6 @@
 #include "sasuke_samurai_2.h"
 #include "rivalry_of_warlords.h"
 #include "level_limit_area_b.h"
-#include "ring_of_destruction.h"
 #include "dust_tornado.h"
 #include "ectoplasmer.h"
 #include "yubel.h"
@@ -168,7 +167,6 @@
 #include "book_of_taiyou.h"
 #include "de_fusion.h"
 #include "diffusion_wave_motion.h"
-#include "ring_of_destruction.h"
 #include "toll.h"
 #include "call_of_the_haunted.h"
 #include "skull_invitation.h"
@@ -1334,22 +1332,6 @@ void HandlePlayerBackrowAction__Replacement(void) {
     return;
   }
 
-  if (IsRingOfDestructionCard(id)) {
-    if (!CanActivateRingOfDestruction()
-        || !FieldHasRingOfDestructionTarget(gDuelCursor.currentY, gDuelCursor.currentX)) {
-      PlayMusic(SFX_FORBIDDEN);
-      gDuelCursor.state = 0;
-      DisplayCardInfoBar();
-      sub_8041E70(gDuelCursor.destY, gDuelCursor.currentY);
-      return;
-    }
-
-    BeginRingOfDestructionTargeting(gDuelCursor.currentY, gDuelCursor.currentX);
-    DisplayCardInfoBar();
-    sub_8041E70(gDuelCursor.destY, gDuelCursor.currentY);
-    return;
-  }
-
   if (IsDustTornadoCard(id)) {
     if (!FieldHasDustTornadoTarget(gDuelCursor.currentY, gDuelCursor.currentX)) {
       PlayMusic(SFX_FORBIDDEN);
@@ -1681,7 +1663,6 @@ void sub_80449D8__Replacement(void)
       TryEnforceBerserkGorillaOnMonsterPlacement(gFixedZones[placedRow][placedCol]);
       TryRivalryOfWarlordsOnMonsterPlacement(gFixedZones[placedRow][placedCol]);
       TryLevelLimitAreaAOnMonsterPlacement(gFixedZones[placedRow][placedCol]);
-      TryRingOfDestructionOnMonsterPlacement(gFixedZones[placedRow][placedCol]);
       TryAmazonessBabyTigerOnAmazonessPlacement(gFixedZones[placedRow][placedCol]);
       TryMarkBuiltInExtraAttackOnPlacement(gFixedZones[placedRow][placedCol]);
       TryBlastHeldByATributeOnMonsterPlacement(gFixedZones[placedRow][placedCol]);
@@ -2256,9 +2237,6 @@ void HandleAButtonAction__Replacement(void)
     case DUEL_CURSOR_DIFFUSION_WAVE_MOTION_TARGET:
       TrySelectDiffusionWaveMotionTarget();
       break;
-    case DUEL_CURSOR_RING_OF_DESTRUCTION_TARGET:
-      TrySelectRingOfDestructionTarget();
-      break;
     case DUEL_CURSOR_DUST_TORNADO_TARGET:
       TrySelectDustTornadoTarget();
       break;
@@ -2387,9 +2365,6 @@ void HandleBButtonAction__Replacement(void)
       break;
     case DUEL_CURSOR_DIFFUSION_WAVE_MOTION_TARGET:
       CancelDiffusionWaveMotionTargeting();
-      break;
-    case DUEL_CURSOR_RING_OF_DESTRUCTION_TARGET:
-      CancelRingOfDestructionTargeting();
       break;
     case DUEL_CURSOR_DUST_TORNADO_TARGET:
       CancelDustTornadoTargeting();

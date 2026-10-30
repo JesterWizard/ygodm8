@@ -121,7 +121,7 @@ class TestTargetGateWiring(unittest.TestCase):
     def test_special_summon_gate_accepts_a_freed_zone(self):
         ops = _read(OPS_C)
         body = _function_body(ops, "u8 EffectSkeleton_StepHasTargetAfter(")
-        self.assertIn("if (!monsterZoneFreed && FirstEmptyZoneInRow(", body)
+        self.assertIn("if (!(monsterZoneFreed && summonTurn == controller)", body)  # S5a: the freed row is the controller's own
         self.assertIn("EffectSkeleton_StepHasTarget(const struct EffectScriptStep *step, const struct EffectRunCtx *run)",
                       ops)
 
@@ -417,8 +417,8 @@ class TestPilotLegacyRemoved(unittest.TestCase):
 class TestScreenshotLayouts(unittest.TestCase):
     def test_two_layouts_are_the_last_two_table_entries(self):
         names = re.findall(r"MECHANICS_TUTORIAL_ENTRY\((\w+),", _read(MECH_TABLE))
-        self.assertEqual(names[-2:], ["sScreenshotLayout_OjamaTrio", "sScreenshotLayout_HorusTheBlackFlameDragonLv6"])  # B4 appends Horus LV6
-        self.assertEqual(len(names), 26)  # --layout 22 and --layout 23 (S4a); --layout 24 and 25 (S4b); --layout 26 (B4)
+        self.assertEqual(names[-2:], ["sScreenshotLayout_HorusTheBlackFlameDragonLv6", "sScreenshotLayout_RingOfDestruction"])  # S5a appends Ring
+        self.assertEqual(len(names), 27)  # --layout 22 and --layout 23 (S4a); --layout 24 and 25 (S4b); --layout 26 (B4); 27 (S5a)
 
     def test_titles_and_declarations(self):
         scripts = _read(MECH_SCRIPTS)

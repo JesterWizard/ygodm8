@@ -246,7 +246,7 @@ class TestBattleEvents(unittest.TestCase):
         header = _read(EFFECT_EVENTS_H)
         source = _read(EFFECT_EVENTS_C)
         self.assertIn("void EffectEvent_EmitBattleDamage(u8 damagedDuelist, s32 damage, u16 cardId,", header)
-        self.assertIn("void EffectEvent_EmitBattleDestroys(u8 winnerDuelist, u16 cardId, struct DuelCard *zone);",
+        self.assertIn("void EffectEvent_EmitBattleDestroys(u8 winnerDuelist, u16 cardId, struct DuelCard *zone, u16 loserCardId,",
                       header)
         self.assertIn("void EffectEvent_EmitBattleDamage(u8 damagedDuelist, s32 damage, u16 cardId, struct DuelCard *zone, u8 flags)",
                       source)
@@ -274,7 +274,7 @@ class TestBattleEvents(unittest.TestCase):
         text = _read(BATTLE_HOOKS_C)
         self.assertIn("if ((sActionData.flags & 2) == 0)\n        EmitBattleDestroysFor(DUEL_OPPONENT,", text)
         self.assertIn("if ((sActionData.flags & 1) == 0)\n        EmitBattleDestroysFor(DUEL_PLAYER,", text)
-        self.assertIn("EffectEvent_EmitBattleDestroys(winnerDuelist, winner->id, winner);", text)
+        self.assertIn("EffectEvent_EmitBattleDestroys(winnerDuelist, winner->id, winner, loserCardId, loserDuelist);", text)
 
 
 class TestResolvePath(unittest.TestCase):

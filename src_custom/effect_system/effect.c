@@ -217,6 +217,20 @@ static u8 ResolveController(struct EffectCtx *ctx, struct DuelCard **outZone)
   return controller;
 }
 
+/* LAST CARD at the start of a run: an ON_BATTLE_DESTROYS run starts with the battle loser (the event's param, owned by
+ * the event's fixed duelist, the loser's side). Other runs start with no last card. A run with no storage (last NULL, the
+ * target gate) keeps none. */
+static void SetRunLastCard(struct EffectRunCtx *run, const struct EffectCtx *ctx)
+{
+  const struct EffectEvent *ev = ctx->event;
+
+  if (run->last == NULL)
+    return;
+  EffectLastCard_Clear(run->last);
+  if (ev != NULL && ev->type == EFFECT_EVENT_ON_BATTLE_DESTROYS && ev->param != CARD_NONE)
+    EffectLastCard_Set(run->last, ev->param, ev->flags);
+}
+
 u8 Effect_ScriptRunFor(struct EffectCtx *ctx, const struct EffectScript **outScript,
                        struct EffectRunCtx *run)
 {
@@ -233,6 +247,7 @@ u8 Effect_ScriptRunFor(struct EffectCtx *ctx, const struct EffectScript **outScr
   run->controller = ResolveController(ctx, &zone);
   run->cardId = script->cardId;
   run->source = zone;
+  run->last = NULL;
   SetRunAttackerFromEvent(run, ctx);
   SetRunEvent(run, ctx);
   *outScript = script;
@@ -244,6 +259,7 @@ enum DuelActionResult EffectOp_RunScript(struct EffectCtx *ctx)
   const struct EffectScript *script;
   struct DuelCard *zone = NULL;
   struct EffectRunCtx run;
+  struct EffectLastCard last;
   u8 cancelled = FALSE;
 
   if (ctx == NULL)
@@ -256,8 +272,10 @@ enum DuelActionResult EffectOp_RunScript(struct EffectCtx *ctx)
   run.controller = ResolveController(ctx, &zone);
   run.cardId = script->cardId;
   run.source = zone;
+  run.last = &last;
   SetRunAttackerFromEvent(&run, ctx);
   SetRunEvent(&run, ctx);
+  SetRunLastCard(&run, ctx);
 
   /* A skeleton Trap that resolves from its backrow is turned face-up first, so the player sees it. A stays_on_field
    * trap then stays face-up (Duel_ActivateContinuousZone); any other is flipped here and sent to the graveyard by

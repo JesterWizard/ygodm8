@@ -203,6 +203,16 @@ EXACT_OPS = frozenset({"SK_BANISH", "SK_DISCARD"})
 LP_HALF_AMOUNT = "HALF"
 LP_HALF_C = "EFFECT_LP_HALF"
 
+# SK_CHANGE_LP "amount": {"from": "LAST_CARD", "stat": "ATK"|"DEF"|"LEVEL", "sign": -1|1, "div": 1|2, "mul": 1|100}
+# (div and mul default to 1): amount = sign * stat * mul / div, read at resolve time from the card the run's last acting
+# step destroyed / discarded / banished / returned (EffectLastCard, effect_skeleton.h). a1 = EFFECT_LP_LAST_CARD, a2 =
+# the stat (EFFECT_LAST_ATK / DEF / LEVEL) | EFFECT_LAST_MUL_100 | EFFECT_LAST_DIV_2, s0 = sign.
+LP_LAST_CARD_AMOUNT_KEYS = frozenset({"from", "stat", "sign", "div", "mul"})
+LP_LAST_CARD_C = "EFFECT_LP_LAST_CARD"
+LAST_CARD_STAT = {"ATK": "EFFECT_LAST_ATK", "DEF": "EFFECT_LAST_DEF", "LEVEL": "EFFECT_LAST_LEVEL"}
+LAST_CARD_MUL_100 = "EFFECT_LAST_MUL_100"
+LAST_CARD_DIV_2 = "EFFECT_LAST_DIV_2"
+
 # SK_REQUIRE (gate only, effect_skeleton.h). Each JSON key is one condition and becomes one C step
 # (a0 = who, a1 = EFFECT_REQ_*, s0 = value). The JSON step's keys are AND-ed by the gate.
 # key -> (EFFECT_REQ_* enum, fixed who or None (the step's "who" is used), min, max)
@@ -228,7 +238,7 @@ FILTER_KIND_ENUM = {
 COUNT_ALL = "EFFECT_COUNT_ALL"
 FILTER_KEYS = frozenset({
     "card_kind", "type", "types", "attribute", "level_min", "level_max", "atk_min", "atk_max",
-    "def_min", "def_max", "card_id", "name_contains", "face_up_only", "exclude_self",
+    "def_min", "def_max", "card_id", "name_contains", "face_up_only", "exclude_self", "atk_max_lp",
 })
 FILTER_EMPTY_KEY = ("EFFECT_FILTER_KIND_ANY", "0", "0", "0", "0", "0xFF", "0", "0xFFFF",
                     "0", "0xFFFF", "CARD_NONE", "0", "NULL")
@@ -265,7 +275,9 @@ SKELETON_SPECS = {
                   "zones": {"MONSTERS", "SPELL_TRAP", "FIELD", "GRAVEYARD"}, "filter": True},
     "SK_SEARCH": {"keys": {"count", "filter"}, "required": {"count"}, "filter": True},
     "SK_ADD_FROM_GY": {"keys": {"count", "filter"}, "required": {"count"}, "filter": True},
-    "SK_SPECIAL_SUMMON": {"keys": {"from", "count", "filter"}, "required": {"from", "count"},
+    # from_who / to_who (SELF default, OPP): whose Deck / GY / hand the monster comes from, and whose field it goes to
+    # (see _summon_duelist). a0 = to_who, s0 = from_who in effect_skeleton.h.
+    "SK_SPECIAL_SUMMON": {"keys": {"from", "count", "filter", "from_who", "to_who"}, "required": {"from", "count"},
                           "from": {"HAND", "DECK", "GRAVEYARD"}, "filter": True},
     # Self modes (2, 3) target the owning card only: who/count are not allowed there.
     "SK_STAGE": {"keys": {"who", "mode", "count", "amount", "filter", "pick", "include_face_down"},
@@ -565,6 +577,11 @@ class FilterTable:
             flags.insert(0, "EFFECT_FILTER_FACE_UP_ONLY")
         if spec.get("exclude_self", False) is True:
             flags.insert(0, "EFFECT_FILTER_EXCLUDE_SELF")
+        if "atk_max_lp" in spec:
+            if not isinstance(spec["atk_max_lp"], bool):
+                raise SystemExit(f"{where}: atk_max_lp must be true or false")
+            if spec["atk_max_lp"]:
+                flags.insert(0, "EFFECT_FILTER_ATK_MAX_LP")
         flag_c = " | ".join(flags) if flags else "0"
 
         # Max fields print as the sentinel spelling (0xFF / 0xFFFF) when unbounded, so that
@@ -818,6 +835,43 @@ def _require_entries(step: dict, card_id: str, filters: FilterTable,
     return entries
 
 
+def _last_card_amount(amount: dict, where: str) -> tuple[str, str]:
+    """SK_CHANGE_LP "amount" object (LAST_CARD): (a2, s0) for the step. Validates every key and value."""
+    unknown = set(amount) - LP_LAST_CARD_AMOUNT_KEYS
+    if unknown:
+        raise SystemExit(f"{where}: amount keys {sorted(unknown)} are not allowed; use {sorted(LP_LAST_CARD_AMOUNT_KEYS)}")
+    if amount.get("from") != "LAST_CARD":
+        raise SystemExit(f"{where}: amount from must be LAST_CARD, got {amount.get('from')!r}")
+    missing = {"stat", "sign"} - set(amount)
+    if missing:
+        raise SystemExit(f"{where}: amount missing keys {sorted(missing)}")
+    stat = amount["stat"]
+    if stat not in LAST_CARD_STAT:
+        raise SystemExit(f"{where}: amount stat must be one of {sorted(LAST_CARD_STAT)}, got {stat!r}")
+    sign = amount["sign"]
+    if type(sign) is not int or sign not in (-1, 1):
+        raise SystemExit(f"{where}: amount sign must be -1 or 1, got {sign!r}")
+    div = amount.get("div", 1)
+    if type(div) is not int or div not in (1, 2):
+        raise SystemExit(f"{where}: amount div must be 1 or 2, got {div!r}")
+    mul = amount.get("mul", 1)
+    if type(mul) is not int or mul not in (1, 100):
+        raise SystemExit(f"{where}: amount mul must be 1 or 100, got {mul!r}")
+    a2 = [LAST_CARD_STAT[stat]]
+    if mul == 100:
+        a2.append(LAST_CARD_MUL_100)
+    if div == 2:
+        a2.append(LAST_CARD_DIV_2)
+    return " | ".join(a2), str(sign)
+
+
+def _summon_duelist(value, key: str, where: str) -> str:
+    """SK_SPECIAL_SUMMON from_who / to_who: SELF (default) or OPP, relative to the controller."""
+    if value not in ("SELF", "OPP"):
+        raise SystemExit(f"{where}: {key} must be SELF or OPP, got {value!r}")
+    return WHO_ENUM[value]
+
+
 def _tribute_args(step: dict, card_id: str, filters: FilterTable) -> tuple[str, str, str, str, str]:
     """SK_TRIBUTE: a0 = SELF (the controller's monsters), a1 = EFFECT_STEP_PICK or 0, a2 = 1 (one monster), filter."""
     where = f"scripts ({card_id}) SK_TRIBUTE"
@@ -913,7 +967,12 @@ def _skeleton_args(step: dict, card_id: str, filters: FilterTable,
             raise SystemExit(f"{where}: count ALL is not valid for this op")
         a2 = _count_value(step["count"], where)
     if "amount" in step:
-        if step["amount"] == LP_HALF_AMOUNT:
+        if isinstance(step["amount"], dict):
+            if op != "SK_CHANGE_LP":
+                raise SystemExit(f"{where}: an amount object is only for SK_CHANGE_LP")
+            a1 = LP_LAST_CARD_C
+            a2, s0 = _last_card_amount(step["amount"], where)
+        elif step["amount"] == LP_HALF_AMOUNT:
             if op != "SK_CHANGE_LP" or step.get("who") != "SELF":
                 raise SystemExit(f"{where}: amount HALF needs who SELF and SK_CHANGE_LP")
             a1 = LP_HALF_C
@@ -935,6 +994,10 @@ def _skeleton_args(step: dict, card_id: str, filters: FilterTable,
             a1 = str(_int_in(step["max"], 0, 127, "max", where))
         if "stages" in step:
             s0 = str(_int_in(step["stages"], 0, 127, "stages", where))
+    if op == "SK_SPECIAL_SUMMON":
+        # a0 = to_who (the duelist whose field gets the monster), s0 = from_who (whose Deck / GY / hand it comes from).
+        a0 = _summon_duelist(step.get("to_who", "SELF"), "to_who", where)
+        s0 = _summon_duelist(step.get("from_who", "SELF"), "from_who", where)
     if op == "SK_CHANGE_LP" and step["amount"] == 0:
         raise SystemExit(f"{where}: amount must be non-zero")
     if op == "SK_STAGE" and step["amount"] == 0:
@@ -2504,6 +2567,7 @@ def check_skeleton_sample() -> int:
     check_monster_event_rows()
     check_two_effect_card()
     check_rule_entries()
+    check_last_card_and_summon_who()
     return 0
 
 
@@ -2733,6 +2797,98 @@ def check_rule_entries() -> None:
             continue
         raise SystemExit(f"{label}: was not rejected")
     print(f"rule entries ok ({len(RULE_SAMPLES)} entries, {len(RULE_REJECTIONS)} rejections)")
+
+
+# LAST_CARD amounts, SK_SPECIAL_SUMMON from_who / to_who and the atk_max_lp filter key. Accepted shapes (the pilots'
+# entries) and the rejected shapes, each with a fragment of the SystemExit message.
+LAST_CARD_SAMPLES = [
+    {"cardId": "THESTALOS_THE_FIRESTORM_MONARCH", "trigger": "ON_SUMMON",
+     "steps": [{"op": "SK_DISCARD", "who": "OPP", "count": 1},
+               {"op": "SK_CHANGE_LP", "who": "OPP",
+                "amount": {"from": "LAST_CARD", "stat": "LEVEL", "sign": -1, "mul": 100}}]},
+    {"cardId": "SPHINX_TELEIA", "trigger": "ON_BATTLE_DESTROYS",
+     "steps": [{"op": "SK_CHANGE_LP", "who": "OPP",
+                "amount": {"from": "LAST_CARD", "stat": "DEF", "sign": -1, "div": 2}}]},
+    {"cardId": "RING_OF_DESTRUCTION", "kind": "TRAP", "trigger": "TRAP_ON_OPP_TURN_START",
+     "steps": [{"op": "SK_DESTROY", "who": "OPP", "zone": "MONSTERS", "count": 1, "pick": True,
+                "filter": {"card_kind": "MONSTER", "face_up_only": True, "atk_max_lp": True}},
+               {"op": "SK_CHANGE_LP", "who": "BOTH",
+                "amount": {"from": "LAST_CARD", "stat": "ATK", "sign": -1}}]},
+    {"cardId": "MAGICIANS_CIRCLE", "kind": "TRAP", "trigger": "TRAP_ON_ATTACK",
+     "steps": [{"op": "SK_SPECIAL_SUMMON", "from": "DECK", "count": 1,
+                "filter": {"card_kind": "MONSTER", "type": "SPELLCASTER", "atk_max": 2000}},
+               {"op": "SK_SPECIAL_SUMMON", "from": "DECK", "from_who": "OPP", "to_who": "OPP", "count": 1,
+                "filter": {"card_kind": "MONSTER", "type": "SPELLCASTER", "atk_max": 2000}}]},
+    {"cardId": "AUTONOMOUS_ACTION_UNIT", "kind": "SPELL", "trigger": "ACTIVATE",
+     "steps": [{"op": "SK_REQUIRE", "lp_min": 1500},
+               {"op": "SK_CHANGE_LP", "who": "SELF", "amount": -1500},
+               {"op": "SK_SPECIAL_SUMMON", "from": "GRAVEYARD", "from_who": "OPP", "count": 1,
+                "filter": {"card_kind": "MONSTER"}}]},
+]
+
+_LAST_CARD_STEP = {"op": "SK_CHANGE_LP", "who": "OPP"}
+_LAST_CARD_TRAP = {"cardId": "NEGATE_ATTACK", "kind": "TRAP", "trigger": "TRAP_ON_ATTACK"}
+
+LAST_CARD_REJECTS = [
+    ({**_LAST_CARD_TRAP, "steps": [{**_LAST_CARD_STEP, "amount": {"from": "DECK", "stat": "ATK", "sign": -1}}]},
+     "amount from must be LAST_CARD"),
+    ({**_LAST_CARD_TRAP, "steps": [{**_LAST_CARD_STEP, "amount": {"from": "LAST_CARD", "sign": -1}}]},
+     "amount missing keys ['stat']"),
+    ({**_LAST_CARD_TRAP, "steps": [{**_LAST_CARD_STEP, "amount": {"from": "LAST_CARD", "stat": "LV", "sign": -1}}]},
+     "amount stat must be one of"),
+    ({**_LAST_CARD_TRAP, "steps": [{**_LAST_CARD_STEP, "amount": {"from": "LAST_CARD", "stat": "ATK", "sign": 2}}]},
+     "amount sign must be -1 or 1"),
+    ({**_LAST_CARD_TRAP, "steps": [{**_LAST_CARD_STEP, "amount": {"from": "LAST_CARD", "stat": "ATK", "sign": True}}]},
+     "amount sign must be -1 or 1"),
+    ({**_LAST_CARD_TRAP, "steps": [{**_LAST_CARD_STEP, "amount": {"from": "LAST_CARD", "stat": "ATK", "sign": -1,
+                                                                "div": 3}}]},
+     "amount div must be 1 or 2"),
+    ({**_LAST_CARD_TRAP, "steps": [{**_LAST_CARD_STEP, "amount": {"from": "LAST_CARD", "stat": "ATK", "sign": -1,
+                                                                "mul": 10}}]},
+     "amount mul must be 1 or 100"),
+    ({**_LAST_CARD_TRAP, "steps": [{**_LAST_CARD_STEP, "amount": {"from": "LAST_CARD", "stat": "ATK", "sign": -1,
+                                                                "extra": 1}}]},
+     "amount keys ['extra'] are not allowed"),
+    ({"cardId": "NEGATE_ATTACK", "kind": "SPELL", "trigger": "ACTIVATE",
+      "steps": [{"op": "SK_STAGE", "who": "OPP", "mode": "TEMP", "count": 1,
+                 "amount": {"from": "LAST_CARD", "stat": "ATK", "sign": -1}}]},
+     "an amount object is only for SK_CHANGE_LP"),
+    ({**_LAST_CARD_TRAP, "steps": [{"op": "SK_SPECIAL_SUMMON", "from": "DECK", "count": 1, "from_who": "BOTH"}]},
+     "from_who must be SELF or OPP, got 'BOTH'"),
+    ({**_LAST_CARD_TRAP, "steps": [{"op": "SK_SPECIAL_SUMMON", "from": "DECK", "count": 1, "to_who": "EVENT_CONTROLLER"}]},
+     "to_who must be SELF or OPP"),
+    ({**_LAST_CARD_TRAP, "steps": [{"op": "SK_DRAW", "who": "SELF", "count": 1, "to_who": "OPP"}]},
+     "unknown keys ['to_who']"),
+    ({**_LAST_CARD_TRAP, "steps": [{"op": "SK_DESTROY", "who": "OPP", "zone": "MONSTERS", "count": 1,
+                                   "filter": {"atk_max_lp": "yes"}}]},
+     "atk_max_lp must be true or false"),
+]
+
+
+def check_last_card_and_summon_who() -> None:
+    """LAST_CARD amounts, SK_SPECIAL_SUMMON from_who / to_who and atk_max_lp: the pilot shapes render with the
+    expected C arguments, and every rejected shape raises with its fragment."""
+    text = render_scripts_table(LAST_CARD_SAMPLES, "in-memory LAST_CARD and summon-who samples")
+    expected = [
+        "{ EFFECT_SCRIPT_SK_CHANGE_LP, EFFECT_WHO_OPP, EFFECT_LP_LAST_CARD, EFFECT_LAST_LEVEL | EFFECT_LAST_MUL_100, -1, 0 },",
+        "{ EFFECT_SCRIPT_SK_CHANGE_LP, EFFECT_WHO_OPP, EFFECT_LP_LAST_CARD, EFFECT_LAST_DEF | EFFECT_LAST_DIV_2, -1, 0 },",
+        "{ EFFECT_SCRIPT_SK_CHANGE_LP, EFFECT_WHO_BOTH, EFFECT_LP_LAST_CARD, EFFECT_LAST_ATK, -1, 0 },",
+        "{ EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_OPP, EFFECT_ZONE_DECK, 1, EFFECT_WHO_OPP, ",
+        "{ EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_DECK, 1, EFFECT_WHO_SELF, ",
+        "{ EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_GRAVEYARD, 1, EFFECT_WHO_OPP, ",
+    ]
+    for fragment in expected:
+        if fragment not in text:
+            raise SystemExit(f"LAST_CARD sample lacks {fragment!r}")
+    for entry, fragment in LAST_CARD_REJECTS:
+        try:
+            render_scripts_table([dict(entry)], "in-memory LAST_CARD rejection")
+        except SystemExit as exc:
+            if fragment not in str(exc):
+                raise SystemExit(f"LAST_CARD rejection {entry['steps']}: message {exc} lacks {fragment!r}")
+            continue
+        raise SystemExit(f"LAST_CARD rejection {entry['steps']} was accepted; it must be rejected")
+    print(f"LAST_CARD and summon-who ok ({len(LAST_CARD_SAMPLES)} samples, {len(LAST_CARD_REJECTS)} rejections)")
 
 
 def main() -> int:

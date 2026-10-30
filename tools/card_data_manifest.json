@@ -16646,10 +16646,10 @@
       "password": [8, 3, 5, 8, 4, 8, 6, 3],
       "description": {
         "symbol": "gDescription_RingOfDestruction",
-        "pages": "During your opponent's turn: Target 1 face-up monster your opponent controls whose ATK is less than or equal to their LP; destroy that face-up monster, and if you do, take damage equal to its original ATK, then inflict damage to your opponent, equal to the damage you took. You can only activate 1 Ring of Destruction per turn."
+        "pages": "At the start of your opponent's turn: destroy 1 face-up monster they control with ATK at or below their LP; both players take damage equal to its original ATK."
       },
       "effect_texts": {
-        "popup_1": "Destroy 1 opponent monster with ATK at or below their LP."
+        "popup_1": "At the start of your opponent's turn: destroy 1 face-up monster they control with ATK at or below their LP; both players take damage equal to its original ATK."
       }
     },
     {
@@ -18421,10 +18421,10 @@
       "password": [7, 1, 4, 5, 3, 5, 5, 7],
       "description": {
         "symbol": "gDescription_AutonomousActionUnit",
-        "pages": "Pay 1500 Life Points, then target 1 monster in your opponent's Graveyard; Special Summon that target to your side of the field in face-up Attack Position, and equip it with this card. When this card leaves the field, destroy the equipped monster."
+        "pages": "Pay 1500 LP: Special Summon the most recent monster in your opponent's Graveyard to your field in Attack Position."
       },
       "effect_texts": {
-        "popup_1": "Pay 1500 Life Points, then special summon 1 monster from your opponent's Graveyard."
+        "popup_1": "Pay 1500 LP: Special Summon the most recent monster in your opponent's Graveyard to your field in Attack Position."
       }
     },
     {
@@ -25453,10 +25453,10 @@
       "password": [5, 1, 4, 0, 2, 1, 7, 7],
       "description": {
         "symbol": "gDescription_SphinxTeleia",
-        "pages": "You can pay 500 Life Points to Special Summon this card when Pyramid of Light is on the field. This card cannot attack during the turn that it is Normal Summoned or Special Summoned. This card cannot be Special Summoned from the Graveyard. If this card destroys a Defense Position monster as a result of battle, inflict damage to your opponent's Life Points equal to half of the DEF of the destroyed monster."
+        "pages": "You can pay 500 Life Points to Special Summon this card when Pyramid of Light is on the field. When this card destroys a monster by battle: inflict damage to your opponent equal to half its original DEF."
       },
       "effect_texts": {
-        "popup_1": "Pay 500 LP to Special Summon this card if Pyramid of Light is on field."
+        "popup_1": "When this card destroys a monster by battle: inflict damage to your opponent equal to half its original DEF."
       }
     },
     {
@@ -25919,10 +25919,10 @@
       "password": [2, 6, 2, 0, 5, 7, 7, 7],
       "description": {
         "symbol": "gDescription_ThestalosTheFirestormMonarch",
-        "pages": "If this card is Tribute Summoned: Discard 1 random card from your opponent's hand, then, if it was a Monster Card, inflict damage to your opponent equal to its original Level x 100."
+        "pages": "When this card is Summoned: your opponent discards 1 random card; if it was a monster, they take damage equal to its Level x 100."
       },
       "effect_texts": {
-        "popup_1": "If this card is Tribute Summoned: Discard 1 random card from your opponent's hand, then, if it was a Monster Card, inflict damage to your opponent equal to its original Level x 100."
+        "popup_1": "When this card is Summoned: your opponent discards 1 random card; if it was a monster, they take damage equal to its Level x 100."
       }
     },
     {
@@ -37275,10 +37275,10 @@
       "password": [0, 0, 0, 5, 0, 7, 5, 5],
       "description": {
         "symbol": "gDescription_MagiciansCircle",
-        "pages": "When a Spellcaster monster declares an attack: Each player Special Summons 1 Spellcaster monster with 2000 or less ATK from their Deck in Attack Position."
+        "pages": "When an opponent's monster declares an attack: each player Special Summons 1 Spellcaster with 2000 or less ATK from their Deck."
       },
       "effect_texts": {
-        "popup_1": "When a Spellcaster monster declares an attack: Each player Special Summons 1 Spellcaster monster with 2000 or less ATK from their Deck in Attack Position."
+        "popup_1": "When an opponent's monster declares an attack: each player Special Summons 1 Spellcaster with 2000 or less ATK from their Deck."
       }
     },
     {

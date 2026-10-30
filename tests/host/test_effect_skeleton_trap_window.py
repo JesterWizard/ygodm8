@@ -294,7 +294,7 @@ class TestManifestUnchanged(unittest.TestCase):
         self.assertNotIn("SK_NEGATE_ATTACK", text)
         data = json.loads(text)
         attack = [s["cardId"] for s in data.get("scripts", []) if s.get("trigger") == "TRAP_ON_ATTACK"]
-        self.assertEqual(attack, ["ATTACK_GUIDANCE_ARMOR"])
+        self.assertEqual(attack, ["ATTACK_GUIDANCE_ARMOR", "MAGICIANS_CIRCLE"])  # S5a converts Magician's Circle
 
 
 if __name__ == "__main__":

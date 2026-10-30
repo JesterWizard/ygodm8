@@ -10,7 +10,6 @@
 #include "gravity_bind.h"
 #include "imperial_order.h"
 #include "jar_of_greed.h"
-#include "ring_of_destruction.h"
 #include "royal_decree.h"
 #include "world_suppression.h"
 
@@ -109,7 +108,6 @@ static u8 TrapHasImmediateSpellEffectHandler(u16 trapId)
 {
   switch (trapId) {
     case DUST_TORNADO:
-    case RING_OF_DESTRUCTION:
     case JAR_OF_GREED:
     case SKULL_INVITATION:
     case COFFIN_SELLER:
@@ -167,17 +165,6 @@ static u8 BeginMakyuraTrapTargeting(u16 trapId, u8 originFixedRow, u8 originFixe
       return FALSE;
 
     BeginDustTornadoTargeting(originFixedRow, originFixedCol);
-    DisplayCardInfoBar();
-    sub_8041E70(gDuelCursor.destY, gDuelCursor.currentY);
-    return TRUE;
-  }
-
-  if (trapId == RING_OF_DESTRUCTION) {
-    if (!CanActivateRingOfDestruction()
-        || !FieldHasRingOfDestructionTarget(originFixedRow, originFixedCol))
-      return FALSE;
-
-    BeginRingOfDestructionTargeting(originFixedRow, originFixedCol);
     DisplayCardInfoBar();
     sub_8041E70(gDuelCursor.destY, gDuelCursor.currentY);
     return TRUE;

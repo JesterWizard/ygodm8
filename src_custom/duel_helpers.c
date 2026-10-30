@@ -31,7 +31,6 @@
 #include "rivalry_of_warlords.h"
 #include "level_limit_area_b.h"
 #include "level_limit_area_a.h"
-#include "ring_of_destruction.h"
 #include "amazoness_baby_tiger.h"
 #include "amazoness_call.h"
 #include "gladiator_beasts_valor.h"
@@ -2338,11 +2337,6 @@ void Duel_CheckLevelLimitAreaAAfterFieldChange(void)
   LevelLimitAreaA_CheckAfterFieldChange();
 }
 
-void Duel_CheckRingOfDestructionAfterFieldChange(void)
-{
-  RingOfDestruction_CheckAfterFieldChange();
-}
-
 u8 Duel_IsMonsterZoneTarget(u16 cardId)
 {
   return cardId != CARD_NONE && GetTypeGroup(cardId) == TYPE_GROUP_MONSTER;
@@ -3016,7 +3010,14 @@ enum DuelActionResult Duel_SpecialSummonFromHand(u8 duelist, u16 cardId, HandCar
 enum DuelActionResult Duel_SpecialSummonFromHandZone(u8 duelist, s8 handZone,
                                                      struct DuelSummonOpts opts)
 {
-  struct DuelCard **handRow = gTurnHands[duelist];
+  return Duel_SpecialSummonFromHandZoneFor(duelist, duelist, handZone, opts);
+}
+
+/* The hand of handDuelist, the monster row of summonDuelist. */
+enum DuelActionResult Duel_SpecialSummonFromHandZoneFor(u8 handDuelist, u8 summonDuelist, s8 handZone,
+                                                        struct DuelSummonOpts opts)
+{
+  struct DuelCard **handRow = gTurnHands[handDuelist];
   u16 monsterId;
   enum DuelActionResult result;
 
@@ -3027,7 +3028,7 @@ enum DuelActionResult Duel_SpecialSummonFromHandZone(u8 duelist, s8 handZone,
       || handZone >= (IsSixCardHandEnabled() ? MAX_HAND_ZONES_SIX : MAX_ZONES_IN_ROW))
     return DUEL_ACTION_INVALID;
 
-  if (FirstEmptyZoneInRow(gTurnZones[MonsterRowForDuelist(duelist)]) < 0)
+  if (FirstEmptyZoneInRow(gTurnZones[MonsterRowForDuelist(summonDuelist)]) < 0)
     return DUEL_ACTION_NO_ZONE;
 
   if (SixCardHand_ZoneAtHandRow(handRow, handZone)->id == CARD_NONE)
@@ -3040,7 +3041,7 @@ enum DuelActionResult Duel_SpecialSummonFromHandZone(u8 duelist, s8 handZone,
   if (monsterId == ELEMENTAL_HERO_ABSOLUTE_ZERO)
     MarkAbsoluteZeroHandSummonCleanup();
   ClearZone(SixCardHand_ZoneAtHandRow(handRow, handZone));
-  result = PlaceMonsterFromId(duelist, monsterId, opts);
+  result = PlaceMonsterFromId(summonDuelist, monsterId, opts);
 
   if (result == DUEL_ACTION_OK && IsDuelOver() == TRUE)
     return DUEL_ACTION_DUEL_OVER;
@@ -3081,11 +3082,18 @@ enum DuelActionResult Duel_SpecialSummonFromGrave(u8 duelist, u16 cardId, struct
 
 enum DuelActionResult Duel_SpecialSummonFromDeck(u8 duelist, u16 cardId, struct DuelSummonOpts opts)
 {
+  return Duel_SpecialSummonFromDeckFor(duelist, duelist, cardId, opts);
+}
+
+/* The Deck of deckDuelist, the monster row of summonDuelist. */
+enum DuelActionResult Duel_SpecialSummonFromDeckFor(u8 deckDuelist, u8 summonDuelist, u16 cardId,
+                                                    struct DuelSummonOpts opts)
+{
   s16 deckIndex;
   u16 monsterId;
   enum DuelActionResult result;
 
-  ColosseumCage_MarkSpecialSummonFromDeck(TurnDuelistToFixed(duelist));
+  ColosseumCage_MarkSpecialSummonFromDeck(TurnDuelistToFixed(summonDuelist));
 
   if (ArchlordKristya_BlocksSpecialSummon(cardId))
     return DUEL_ACTION_BLOCKED;
@@ -3096,19 +3104,19 @@ enum DuelActionResult Duel_SpecialSummonFromDeck(u8 duelist, u16 cardId, struct 
   if (cardId == CARD_NONE)
     return DUEL_ACTION_INVALID;
 
-  if (FirstEmptyZoneInRow(gTurnZones[MonsterRowForDuelist(duelist)]) < 0)
+  if (FirstEmptyZoneInRow(gTurnZones[MonsterRowForDuelist(summonDuelist)]) < 0)
     return DUEL_ACTION_NO_ZONE;
 
-  deckIndex = Duel_FindDeckCardIndex(duelist, cardId);
+  deckIndex = Duel_FindDeckCardIndex(deckDuelist, cardId);
   if (deckIndex < 0)
     return DUEL_ACTION_NO_TARGET;
 
   monsterId = cardId;
-  result = Duel_RemoveDeckCardAt(duelist, (u8)deckIndex, FALSE);
+  result = Duel_RemoveDeckCardAt(deckDuelist, (u8)deckIndex, FALSE);
   if (result != DUEL_ACTION_OK)
     return result;
 
-  result = PlaceMonsterFromId(duelist, monsterId, opts);
+  result = PlaceMonsterFromId(summonDuelist, monsterId, opts);
 
   if (result == DUEL_ACTION_OK && IsDuelOver() == TRUE)
     return DUEL_ACTION_DUEL_OVER;

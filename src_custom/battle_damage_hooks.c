@@ -281,12 +281,13 @@ static void EmitBattleDamageFor(u8 damagedDuelist)
     EffectEvent_EmitBattleDamage(damagedDuelist, loss, dealer->id, dealer, flags);
 }
 
-/* ON_BATTLE_DESTROYS for the monster that survived a battle which destroyed the other one. */
-static void EmitBattleDestroysFor(u8 winnerDuelist, struct DuelCard *winner)
+/* ON_BATTLE_DESTROYS for the monster that survived a battle which destroyed the other one. The loser's card id and
+ * fixed duelist go in the event (the loser is cleared from the field before the event, so the id is read first). */
+static void EmitBattleDestroysFor(u8 winnerDuelist, struct DuelCard *winner, u16 loserCardId, u8 loserDuelist)
 {
   if (winner == NULL || winner->id == CARD_NONE)
     return;
-  EffectEvent_EmitBattleDestroys(winnerDuelist, winner->id, winner);
+  EffectEvent_EmitBattleDestroys(winnerDuelist, winner->id, winner, loserCardId, loserDuelist);
 }
 
 LYN_REPLACE_CHECK(CheckGraveyardAndLoserFlags);
@@ -562,7 +563,8 @@ void CheckGraveyardAndLoserFlags__Replacement(void) {
       EffectEvent_EmitSimple(EFFECT_EVENT_ON_LEAVE_FIELD, zone->id, zone);
       ClearZoneAndSendMonToGraveyard2(zone, 0);
       if ((sActionData.flags & 2) == 0)
-        EmitBattleDestroysFor(DUEL_OPPONENT, gFixedZones[sActionData.opponentMonsterRow][sActionData.unk16]);
+        EmitBattleDestroysFor(DUEL_OPPONENT, gFixedZones[sActionData.opponentMonsterRow][sActionData.unk16],
+                              destroyedId, DUEL_PLAYER);
       TryOrichalcosShunorosSsAfterNormalMonsterBd(DUEL_PLAYER, destroyedId);
       fieldChanged = TRUE;
     }
@@ -584,7 +586,8 @@ void CheckGraveyardAndLoserFlags__Replacement(void) {
       EffectEvent_EmitSimple(EFFECT_EVENT_ON_LEAVE_FIELD, zone->id, zone);
       ClearZoneAndSendMonToGraveyard2(zone, 1);
       if ((sActionData.flags & 1) == 0)
-        EmitBattleDestroysFor(DUEL_PLAYER, gFixedZones[sActionData.playerMonsterRow][sActionData.unkA]);
+        EmitBattleDestroysFor(DUEL_PLAYER, gFixedZones[sActionData.playerMonsterRow][sActionData.unkA],
+                              destroyedId, DUEL_OPPONENT);
       TryOrichalcosShunorosSsAfterNormalMonsterBd(DUEL_OPPONENT, destroyedId);
       fieldChanged = TRUE;
     }

@@ -34,7 +34,6 @@
 #include "constants/card_ids.h"
 #include "effect_events.h"
 #include "duel_attack_restrictions.h"
-#include "ring_of_destruction.h"
 #include "amulet_dragon.h"
 #include "harpie_lady_2.h"
 #include "ai_sim.h"
@@ -100,8 +99,6 @@ unsigned char ShouldActivateMobiusTheFrostMonarch(void);
 void ActivateMobiusTheFrostMonarch(void);
 unsigned char ShouldActivateCelestiaLightswornAngelTribute(void);
 void ActivateCelestiaLightswornAngelTribute(void);
-unsigned char ShouldActivateThestalosTheFirestormMonarchTribute(void);
-void ActivateThestalosTheFirestormMonarchTribute(void);
 unsigned char ShouldActivateGranmargTheRockMonarchTribute(void);
 void ActivateGranmargTheRockMonarchTribute(void);
 void ActivateBerserkGorilla(void);
@@ -451,11 +448,6 @@ static const PermanentEffectOverride sPermanentEffectOverrides[] __attribute__((
     .cardId = CELESTIA_LIGHTSWORN_ANGEL,
     .shouldActivate = ShouldActivateCelestiaLightswornAngelTribute,
     .activate = ActivateCelestiaLightswornAngelTribute,
-  },
-  {
-    .cardId = THESTALOS_THE_FIRESTORM_MONARCH,
-    .shouldActivate = ShouldActivateThestalosTheFirestormMonarchTribute,
-    .activate = ActivateThestalosTheFirestormMonarchTribute,
   },
   {
     .cardId = GRANMARG_THE_ROCK_MONARCH,

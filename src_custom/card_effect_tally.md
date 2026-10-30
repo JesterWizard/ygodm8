@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `1167` effects
+- `1163` effects
 
 ## Tally
 
@@ -110,7 +110,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `trap_effects` | `Magic Jammer` | `src_custom/trap_effects/magic_jammer.c` |
 | `trap_effects` | `Seven Tools of the Bandit` | `src_custom/trap_effects/seven_tools_of_the_bandit.c` |
 | `trap_effects` | `Rivalry of Warlords` | `src_custom/trap_effects/rivalry_of_warlords.c` |
-| `trap_effects` | `Ring of Destruction` | `src_custom/trap_effects/ring_of_destruction.c` |
 | `trap_effects` | `Magic Cylinder` | `src_custom/trap_effects/magic_cylinder.c` |
 | `trap_effects` | `Draining Shield` | `src_custom/trap_effects/draining_shield.c` |
 | `trap_effects` | `Negate Attack` | `src_custom/trap_effects/negate_attack.c` |
@@ -218,7 +217,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Blowback Dragon` | `src_custom/activated_effects/blowback_dragon.c` |
 | `spell_effects` | `Book Of Life` | `src_custom/spell_effects/book_of_life.c` |
 | `spell_effects` | `Diffusion Wave Motion` | `src_custom/spell_effects/diffusion_wave_motion.c` |
-| `spell_effects` | `Autonomous Action Unit` | `src_custom/spell_effects/autonomous_action_unit.c` |
 | `activated_effects` | `Elemental Hero Rampart Blaster` | `src_custom/activated_effects/elemental_hero_rampart_blaster.c` |
 | `spell_effects` | `Dedication Through Light And Darkness` | `src_custom/spell_effects/dedication_through_light_and_darkness.c` |
 | `activated_effects` | `Elemental HERO Tempest` | `src_custom/activated_effects/elemental_hero_tempest.c` |
@@ -435,7 +433,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `spell_effects` | `The Law Of The Normal` | `src_custom/spell_effects/the_law_of_the_normal.c` |
 | `activated_effects` | `The Legendary Exodia Incarnate` | `src_custom/activated_effects/the_legendary_exodia_incarnate.c` |
 | `spell_effects` | `The Shallow Grave` | `src_custom/spell_effects/the_shallow_grave.c` |
-| `activated_effects` | `Thestalos The Firestorm Monarch` | `src_custom/activated_effects/thestalos_the_firestorm_monarch.c` |
 | `permanent_effects` | `Thunder Dragon Colossus` | `src_custom/permanent_effects/thunder_dragon_colossus.c` |
 | `activated_effects` | `Thunder Dragon Titan` | `src_custom/activated_effects/thunder_dragon_titan.c` |
 | `activated_effects` | `Timaeus The Knight Of Destiny` | `src_custom/activated_effects/timaeus_the_knight_of_destiny.c` |
@@ -918,7 +915,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `trap_effects` | `Macro Cosmos` | `src_custom/trap_effects/macro_cosmos.c` |
 | `trap_effects` | `Magical Arm Shield` | `src_custom/trap_effects/magical_arm_shield.c` |
 | `activated_effects` | `Magical Marionette` | `src_custom/activated_effects/magical_marionette.c` |
-| `trap_effects` | `Magicians Circle` | `src_custom/trap_effects/magicians_circle.c` |
 | `activated_effects` | `Magna Drago` | `src_custom/activated_effects/magna_drago.c` |
 | `activated_effects` | `Mirage Dragon` | `src_custom/activated_effects/mirage_dragon.c` |
 | `activated_effects` | `Montage Dragon` | `src_custom/activated_effects/montage_dragon.c` |

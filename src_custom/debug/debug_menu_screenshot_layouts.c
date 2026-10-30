@@ -635,3 +635,32 @@ const struct TimedDuelLayout sScreenshotLayout_HorusTheBlackFlameDragonLv6 APPEN
   CARD_NONE,
   { HORUS_THE_BLACK_FLAME_DRAGON_LV8, CARD_NONE, CARD_NONE },
 };
+
+/* Ring of Destruction is Set in the player's backrow. The opponent's Blue-Eyes White Dragon (ATK 3000) is in column 0 of its
+ * monster row; both players are at 8000 LP, so its ATK is at or below the opponent's LP and it is the only candidate. The
+ * Ring triggers at the start of the opponent's turn, so the layout starts on the player's turn (turnNumber 2) with no popup.
+ * Input: B, DOWN, A (Turn end), then A through the AI's turn start; the pick cursor opens on the opponent's monster, then A.
+ * Expect Blue-Eyes White Dragon destroyed, the Ring in the player's Graveyard, and both players at 5000 LP (each takes the
+ * destroyed monster's original ATK, 3000). */
+const struct TimedDuelLayout sScreenshotLayout_RingOfDestruction APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(BLUE_EYES_WHITE_DRAGON), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_SET(RING_OF_DESTRUCTION), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+};

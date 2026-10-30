@@ -265,7 +265,7 @@ Battle events (emitted from `CheckGraveyardAndLoserFlags__Replacement`, `battle_
 | Event | Emitted | Payload |
 |-------|---------|---------|
 | `EFFECT_EVENT_ON_BATTLE_DAMAGE` | Once per duelist that lost LP in the battle, after the destruction block. Not in the AI simulation. Not when the loss ends the duel | `controller` = the damaged duelist (fixed); `param` = the final loss; `cardId` / `zone` = the other side's monster (the dealer); `EFFECT_EVENT_BATTLE_DIRECT` when the damaged side had no monster |
-| `EFFECT_EVENT_ON_BATTLE_DESTROYS` | When a battle destroyed one monster and the other survived, in the destroy block for the destroyed monster. Not when both were destroyed | `controller` = the winner's duelist (fixed); `cardId` / `zone` = the winner |
+| `EFFECT_EVENT_ON_BATTLE_DESTROYS` | When a battle destroyed one monster and the other survived, in the destroy block for the destroyed monster. Not when both were destroyed | `controller` = the winner's duelist (fixed); `cardId` / `zone` = the winner; `param` = the loser's card id and `flags` = the loser's fixed duelist (see [LAST CARD](#last-card)) |
 
 `EFFECT_EVENT_ON_LP_GAIN` and `EFFECT_EVENT_ON_LP_LOSS` carry a fixed `controller`. The monster triggers ON_BATTLE_DESTROYS and ON_BATTLE_DAMAGE read the two battle events above (the event's zone is the monster; the guards count only).
 
@@ -275,6 +275,10 @@ Battle events (emitted from `CheckGraveyardAndLoserFlags__Replacement`, `battle_
 
 - **`"target": "EVENT"`** (ON_OPP_SUMMON only) makes `SK_DESTROY`, `SK_RETURN_TO_HAND`, `SK_BANISH` and `SK_STAGE` (PERM / TEMP) act on the summoned monster. The step may carry a `filter` (matched against that monster; `face_up_only` and the ATK range work as on any filter). Destroy sends the monster to the graveyard of `eventDuelist`. The step returns `NO_TARGET` once the zone no longer holds the card the event named, so a second copy of the trigger finds nothing. Only ON_OPP_SUMMON accepts `EVENT`; the other triggers refuse it.
 - **`"who": "EVENT_CONTROLLER"`** on `SK_CHANGE_LP` (ON_ANY_SPELL and TRAP_ON_ANY_SPELL only) changes the LP of the duelist who activated the Spell (`eventDuelist`). The event's controller is the activator, fixed when the event is emitted (`EffectEvent_EmitCardActivate`). `Duel_ChangeLp` passes a turn-relative duelist, and `EffectEvent_EmitLpChange` converts it.
+
+#### LAST CARD
+
+`EffectRunCtx.last` (an `EffectLastCard`, [`effect_skeleton.h`](../include/effect_skeleton.h)) holds the card that the run's latest step to destroy, discard, banish or return a card acted on (its first card; a tribute does not count). Its base ATK, DEF and Level are read from card data when it is recorded. A step that acts on no card leaves it as it was. An ON_BATTLE_DESTROYS run starts with the battle loser: `EffectEvent_EmitBattleDestroys` carries the loser's card id in `param` and its fixed duelist in `flags`. The target gate keeps no storage (`last` is NULL), and only `SK_CHANGE_LP` reads it.
 
 #### Per-copy turn rows
 
@@ -399,7 +403,7 @@ Limitations, as the code stands:
 | Op | JSON keys | Behaviour | Target order |
 |----|-----------|-----------|--------------|
 | `SK_DRAW` | `who`, `count` | Draw `count` for each duelist of `who`. `count` cannot be `ALL` | Per duelist |
-| `SK_CHANGE_LP` | `who` (`SELF`, `OPP`, `BOTH`, or `EVENT_CONTROLLER` in ON_ANY_SPELL / TRAP_ON_ANY_SPELL), `amount` | Change LP by `amount` (non-zero, −32768..32767). `EVENT_CONTROLLER` is the event's duelist ([Event payload](#event-payload-for-steps)). `"amount": "HALF"` (who `SELF` only, a cost): lose half the current LP, rounded down (`EFFECT_LP_HALF`) | Per duelist |
+| `SK_CHANGE_LP` | `who` (`SELF`, `OPP`, `BOTH`, or `EVENT_CONTROLLER` in ON_ANY_SPELL / TRAP_ON_ANY_SPELL), `amount` | Change LP by `amount` (non-zero, −32768..32767). `EVENT_CONTROLLER` is the event's duelist ([Event payload](#event-payload-for-steps)). `"amount": "HALF"` (who `SELF` only, a cost): lose half the current LP, rounded down (`EFFECT_LP_HALF`). `"amount": {"from": "LAST_CARD", "stat": "ATK" \| "DEF" \| "LEVEL", "sign": -1 \| 1, "div": 1 \| 2, "mul": 1 \| 100}` (`div` and `mul` default to 1): sign × stat × mul ÷ div of the run's [LAST CARD](#last-card). No last card, or a non-monster for ATK / DEF / LEVEL, gives 0 and the step returns `NO_TARGET`. Its gate always passes | Per duelist |
 | `SK_MILL` | `who`, `count` | Mill `count` from the top of the deck. `count` cannot be `ALL` | Per duelist |
 | `SK_DISCARD` | `who`, `count`, `pick` | Discard `count` at random from hand. `count` cannot be `ALL`. `"pick": true` (who `SELF`, count 1): the human chooses the card from the hand row (a cost; a cancel on an IGNITION aborts). Otherwise the automatic choice in [Pick rules](#pick-rules) | Per duelist (pick: the controller) |
 | `SK_TRIBUTE` | `filter`, `pick` | Send one monster the controller controls to its GY (a cost; not a destroy). Gods are skipped. `pick`: the cursor, else the lowest final ATK match (ties: lowest column) | n/a (one monster) |
@@ -410,7 +414,7 @@ Limitations, as the code stands:
 | `SK_BANISH` | `who`, `zone` (`MONSTERS`, `SPELL_TRAP`, `FIELD`, `GRAVEYARD`), `count`, `filter`, `pick` | Banish up to `count` matching cards. Gods are skipped. `GRAVEYARD` is blocked by Necrovalley (stops the script) | Field: as `SK_DESTROY`. GY: newest entry first |
 | `SK_SEARCH` | `count`, `filter` | Add up to `count` matching cards from the controller's deck to hand | Deck from the top. Automatic, no menu |
 | `SK_ADD_FROM_GY` | `count`, `filter` | Add up to `count` matching cards from the controller's GY to hand. Blocked by Necrovalley. Needs a free hand slot | GY newest entry first. Automatic, no menu |
-| `SK_SPECIAL_SUMMON` | `from` (`HAND`, `DECK`, `GRAVEYARD`), `count`, `filter` | Special Summon up to `count` monsters the controller owns. Only summonable monsters. Blocked by El Shaddoll Anoyatyllis (hand, GY) and Necrovalley / Gravekeeper's Inscription (GY) | Hand: lowest column. Deck: from the top. GY: newest first. Automatic, no menu |
+| `SK_SPECIAL_SUMMON` | `from` (`HAND`, `DECK`, `GRAVEYARD`), `from_who` (`SELF` default, `OPP`), `to_who` (`SELF` default, `OPP`), `count`, `filter` | Special Summon up to `count` summonable monsters from `from_who`'s hand, Deck or GY to `to_who`'s monster row. Blocked by El Shaddoll Anoyatyllis (hand, GY) and Necrovalley / Gravekeeper's Inscription (GY). The gate checks the `from_who` pile and the `to_who` row's empty zones | Hand: lowest column. Deck: from the top. GY: newest first. Automatic, no menu |
 | `SK_STAGE` | `who`, `mode` (`PERM`, `TEMP`, `SELF_PERM`, `SELF_TEMP`, `TURN`, `SELF_TURN`), `count`, `amount`, `filter`, `pick`, `include_face_down` | `PERM`/`TEMP`/`TURN`: change stages on up to `count` monsters per duelist. Face-up for effects only, unless `include_face_down: true` (then face-down monsters too; not with `pick`, and not on `SELF_*` modes). `SELF_*`: change stages on the owning card only (`who` and `count` are not used). `TURN` / `SELF_TURN` are stages that last until the End Phase ([Turn stages](#turn-stages-until-the-end-phase)). `amount` non-zero. Refreshes the stat overlays once after a change | Monsters by final ATK. With `pick`: [Pick rules](#pick-rules) |
 | `SK_STAGE_PER_COUNT` | `who`, `zone` (`MONSTERS`, `SPELL_TRAP`, `FIELD`, `HAND`, `GRAVEYARD`), `amount`, `filter` | Give the owning card temp stages: `amount` × number of matching cards in `zone` (counted for `who`) | n/a (counting only) |
 | `SK_DESTROY_AT_END_PHASE` | `who`, `filter` | Records the monsters of `who` that match `filter` for a destroy at the End Phase. Monster zones only; no `count`, `zone` or `pick`. Never refuses the activation | n/a (records) |
@@ -512,6 +516,7 @@ Filters AND their keys together. Omitted keys do not restrict.
 | `name_contains` | Printable ASCII substring, matched with `Duel_CardNameContains` |
 | `face_up_only` | Zone must be face-up. Entries with no zone (deck, GY) never match |
 | `exclude_self` | Not the owning card. Compares zone pointers, so it has no effect on deck or GY entries |
+| `atk_max_lp` | `true`: a field monster whose current (final) ATK is at or below the LP of its controller. Needs a zone, so a Deck or GY entry never matches |
 
 ### Controller
 
