@@ -1722,6 +1722,7 @@ LYN_REPLACE_CHECK(sub_8044570);
 void sub_8044570__Replacement(void)
 {
   unsigned char turn = WhoseTurn();
+  u8 attackerWasSet = FALSE;
 
   if (GetDuelistStatus(turn) == DUELIST_STATUS_CANNOT_ATTACK) {
     PlayMusic(SFX_FORBIDDEN);
@@ -1808,10 +1809,14 @@ void sub_8044570__Replacement(void)
         return;
       }
       PlayMusic(SFX_SELECT);
+      attackerWasSet = gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]->isDefending
+          && !gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]->isFaceUp;
       gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]->isDefending = 0;
       gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]->isFaceUp = 1;
       Duel_NotifyMonsterZoneChanged(gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]);
       gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]->isLocked = 1;
+      /* ON_FLIP for a Set attacker (after it is face-up attack position; attack-position summons are not flips). */
+      EffectEvent_EmitFlipped(gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX], attackerWasSet);
       MarkMonsterDeclaredAttackThisTurn(
           gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]);
       GladiatorBeast_MarkBattlePhaseActive();
@@ -1959,6 +1964,8 @@ void sub_8044570__Replacement(void)
 LYN_REPLACE_CHECK(TryAttackWithMonster);
 void TryAttackWithMonster__Replacement(void)
 {
+  u8 attackerWasSet = FALSE;
+
   if (gDuelCursor.currentY != 1) {
     PlayMusic(SFX_FORBIDDEN);
     WaitForVBlank();
@@ -2005,10 +2012,14 @@ void TryAttackWithMonster__Replacement(void)
       }
       PlayMusic(SFX_SELECT);
       RefreshPendingSasukeBattleTarget();
+      attackerWasSet = gFixedZones[gDuelCursor.destY][gDuelCursor.destX]->isDefending
+          && !gFixedZones[gDuelCursor.destY][gDuelCursor.destX]->isFaceUp;
       gFixedZones[gDuelCursor.destY][gDuelCursor.destX]->isDefending = 0;
       gFixedZones[gDuelCursor.destY][gDuelCursor.destX]->isFaceUp = 1;
       Duel_NotifyMonsterZoneChanged(gFixedZones[gDuelCursor.destY][gDuelCursor.destX]);
       gFixedZones[gDuelCursor.destY][gDuelCursor.destX]->isLocked = 1;
+      /* ON_FLIP for a Set attacker (dest is the attacker here; after it is face-up attack position). */
+      EffectEvent_EmitFlipped(gFixedZones[gDuelCursor.destY][gDuelCursor.destX], attackerWasSet);
       MarkMonsterDeclaredAttackThisTurn(
           gFixedZones[gDuelCursor.destY][gDuelCursor.destX]);
       GladiatorBeast_MarkBattlePhaseActive();
@@ -2034,7 +2045,7 @@ void TryAttackWithMonster__Replacement(void)
       TryApplySpiritRyuToPendingAction();
       RunMonsterBattleAction();
       if (gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]->id != CARD_NONE) {
-        gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]->isFaceUp = 1;
+        EffectEvent_FlipFaceUp(gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]);
         TryAromaJarOnFaceUp(gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]);
         TryActivateFlipDeckSearchOnFaceUp(gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]);
         Duel_NotifyMonsterZoneChanged(gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]);

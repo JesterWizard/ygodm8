@@ -70,7 +70,7 @@ class TestGeneratorEncodings(unittest.TestCase):
                                 capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("position/token rejections ok (17 cases)", result.stdout)
-        self.assertIn("trigger samples ok (27 triggers", result.stdout)
+        self.assertIn("trigger samples ok (28 triggers", result.stdout)  # S7b adds ON_FLIP
 
     def test_op_enum_and_c_enum_agree_and_sk_negate_stays_last(self):
         header = _read(EFFECT_SCRIPTS_H)
@@ -202,7 +202,7 @@ class TestLegacyRemoved(unittest.TestCase):
         tally = _read(TALLY_MD)
         for name in ("ryu_kishin_clown.c", "lekunga.c", "battle_mania.c", "ojama_trio.c"):
             self.assertNotIn(name, tally)
-        self.assertIn("- `1144` effects", tally)
+        self.assertIn("- `1141` effects", tally)
 
 
 class TestRuntimeSource(unittest.TestCase):
@@ -248,7 +248,7 @@ class TestScreenshotLayouts(unittest.TestCase):
         self.assertIn("const struct TimedDuelLayout sScreenshotLayout_RyuKishinClown", layouts)
         self.assertIn("const struct TimedDuelLayout sScreenshotLayout_OjamaTrio", layouts)
         table = [line for line in _read(MECHANICS_TABLE).splitlines() if "MECHANICS_TUTORIAL_ENTRY(" in line]
-        self.assertEqual(len(table), 32)  # S7a appends White-Horned Dragon (--layout 32). B4 appends Horus LV6 after Ojama Trio; S5a Ring of Destruction; S5b Limiter Removal
+        self.assertEqual(len(table), 33)  # S7b appends Wild Nature's Release (--layout 33). S7a appends White-Horned Dragon (--layout 32). B4 appends Horus LV6 after Ojama Trio; S5a Ring of Destruction; S5b Limiter Removal
         self.assertIn("sScreenshotLayout_RyuKishinClown", table[23])
         self.assertIn("sScreenshotLayout_OjamaTrio", table[24])
 

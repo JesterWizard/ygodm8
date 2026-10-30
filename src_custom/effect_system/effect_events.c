@@ -470,6 +470,42 @@ void EffectEvent_EmitSentToGraveyard(struct DuelCard *zone)
   EffectEvent_Emit(&ev);
 }
 
+/* ON_FLIP: the zone is a monster that was a Set before this flip (wasSet, read by the caller before isFaceUp is set). The
+ * event's controller is the monster's duelist. Nothing is emitted for an attack-position monster whose isFaceUp was only 0
+ * until the End Phase, or in the AI simulation. */
+void EffectEvent_EmitFlipped(struct DuelCard *zone, u8 wasSet)
+{
+  struct EffectEvent ev;
+  u8 fixedRow;
+  u8 col;
+
+  if (!wasSet || gHideEffectText)
+    return;
+  if (zone == NULL || zone->id == CARD_NONE || !Duel_FindFixedMonsterZone(zone, &fixedRow, &col))
+    return;
+
+  ev.type = EFFECT_EVENT_ON_FLIP;
+  ev.cardId = zone->id;
+  ev.fixedRow = fixedRow;
+  ev.col = col;
+  ev.controller = Duel_FixedDuelistForMonsterRow(fixedRow);
+  ev.flags = 0;
+  ev.param = 0;
+  ev.zone = zone;
+  EffectEvent_Emit(&ev);
+}
+
+void EffectEvent_FlipFaceUp(struct DuelCard *zone)
+{
+  u8 wasSet;
+
+  if (zone == NULL)
+    return;
+  wasSet = zone->isDefending != 0 && zone->isFaceUp == 0;
+  zone->isFaceUp = TRUE;
+  EffectEvent_EmitFlipped(zone, wasSet);
+}
+
 void EffectEvent_RequestActivationNegate(void)
 {
   gEffectActivationNegated = TRUE;

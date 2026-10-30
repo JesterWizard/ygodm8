@@ -145,6 +145,7 @@ enum DuelActionResult Duel_ActivateContinuousTrapPreamble(struct DuelCard *zone,
 void Duel_TryActivateBackrowTrapOnTurnStart(u16 trapId,
                                             void (*activateBody)(struct DuelCard *));
 u16 Duel_GetZoneFinalAtk(struct DuelCard *zone);
+u16 Duel_GetZoneFinalDef(struct DuelCard *zone);
 u8 Duel_FixedMonsterRowForDuelist(u8 fixedDuelist);
 u8 Duel_FixedDuelistForMonsterRow(u8 fixedRow);
 u8 Duel_TurnMonsterRowForDuelist(u8 turnDuelist);

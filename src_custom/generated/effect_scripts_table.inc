@@ -20,7 +20,7 @@ static const char sEffectFilterName20[] __attribute__((section(".text"))) = "Ama
 static const char sEffectFilterName23[] __attribute__((section(".text"))) = "Amazoness";
 static const char sEffectFilterName36[] __attribute__((section(".text"))) = "Harpie Lady Sisters";
 
-static const struct EffectFilter sEffectFilters[44] __attribute__((section(".text"))) = {
+static const struct EffectFilter sEffectFilters[46] __attribute__((section(".text"))) = {
   { EFFECT_FILTER_KIND_ANY, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, NULL }, /* 0 */
   { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, NULL }, /* 1 */
   { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_DEFENSE_ONLY | EFFECT_FILTER_FACE_DOWN_ONLY, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, NULL }, /* 2 */
@@ -64,14 +64,16 @@ static const struct EffectFilter sEffectFilters[44] __attribute__((section(".tex
   { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_SPECIAL_SUMMONED, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, NULL }, /* 40 */
   { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_HAS_COLOR, 0, 0, RITUAL_CARD, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, NULL }, /* 41 */
   { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_FACE_UP_ONLY | EFFECT_FILTER_HIGHEST_ATK, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, NULL }, /* 42 */
-  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_EXCLUDE_SELF | EFFECT_FILTER_HAS_TYPE, TYPE_SPELLCASTER, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, NULL }, /* 43 */
+  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_FACE_UP_ONLY | EFFECT_FILTER_HAS_TYPES, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, ((1u << TYPE_BEAST) | (1u << TYPE_BEAST_WARRIOR)), NULL }, /* 43 */
+  { EFFECT_FILTER_KIND_SPELL_OR_TRAP, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, NULL }, /* 44 */
+  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_EXCLUDE_SELF | EFFECT_FILTER_HAS_TYPE, TYPE_SPELLCASTER, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, NULL }, /* 45 */
 };
 
 /* RULE grants: one row per grant, in manifest order. Read by EffectGrant_ZoneHasRule (effect_scripts.c). */
 static const struct EffectGrantRow sEffectGrantRows[] __attribute__((section(".text"))) = {
   { GRAVITY_BIND, EFFECT_WHO_BOTH, 32, EFFECT_RULE_CANNOT_ATTACK },
   { DRAGON_S_RAGE, EFFECT_WHO_SELF, 15, EFFECT_RULE_PIERCING },
-  { MAGICIANS_VALKYRIA, EFFECT_WHO_SELF, 43, EFFECT_RULE_CANNOT_BE_ATTACKED },
+  { MAGICIANS_VALKYRIA, EFFECT_WHO_SELF, 45, EFFECT_RULE_CANNOT_BE_ATTACKED },
 };
 #define EFFECT_GRANT_ROW_COUNT 3
 
@@ -1079,6 +1081,35 @@ static const struct EffectScriptStep sBOTTOMLESS_SHIFTING_SANDSteps[] __attribut
 static const struct EffectScriptStep sBOTTOMLESS_SHIFTING_SAND_2Steps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_BOTH, EFFECT_ZONE_MONSTERS, EFFECT_COUNT_ALL, 0, 42 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sTRAP_DUSTSHOOTSteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_REQUIRE, EFFECT_WHO_OPP, EFFECT_REQ_HAND_MIN, 0, 4, 0 },
+  { EFFECT_SCRIPT_SK_RETURN_TO_DECK, EFFECT_WHO_OPP, EFFECT_ZONE_HAND, 1, 0, 1 },
+  { EFFECT_SCRIPT_SK_DESTROY_SELF, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sMIRAGE_OF_NIGHTMARESteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_REQUIRE, EFFECT_WHO_SELF, EFFECT_REQ_HAND_MAX, 0, 3, 0 },
+  { EFFECT_SCRIPT_SK_DRAW, EFFECT_WHO_SELF, 0, 0, 4, 0 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sWILD_NATURES_RELEASESteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_ATK_SCALE, EFFECT_WHO_SELF, (EFFECT_ATK_ADD_DEF | EFFECT_STEP_PICK), 1, EFFECT_ATK_DESTROY_AT_END_PHASE, 43 },
+  { EFFECT_SCRIPT_SK_DESTROY_SELF, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sTORNADO_BIRDSteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_RETURN_TO_HAND, EFFECT_WHO_BOTH, (EFFECT_ZONE_SPELL_TRAP | EFFECT_STEP_PICK), 1, 0, 44 },
+  { EFFECT_SCRIPT_SK_RETURN_TO_HAND, EFFECT_WHO_BOTH, (EFFECT_ZONE_SPELL_TRAP | EFFECT_STEP_PICK), 1, 0, 44 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
@@ -2628,6 +2659,46 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     EFFECT_KIND_TRAP,
     ARRAY_COUNT(sBOTTOMLESS_SHIFTING_SAND_2Steps),
     sBOTTOMLESS_SHIFTING_SAND_2Steps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+    0,
+  },
+  {
+    TRAP_DUSTSHOOT,
+    EFFECT_KIND_TRAP,
+    ARRAY_COUNT(sTRAP_DUSTSHOOTSteps),
+    sTRAP_DUSTSHOOTSteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+    0,
+  },
+  {
+    MIRAGE_OF_NIGHTMARE,
+    EFFECT_KIND_SPELL,
+    ARRAY_COUNT(sMIRAGE_OF_NIGHTMARESteps),
+    sMIRAGE_OF_NIGHTMARESteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+    0,
+  },
+  {
+    WILD_NATURES_RELEASE,
+    EFFECT_KIND_SPELL,
+    ARRAY_COUNT(sWILD_NATURES_RELEASESteps),
+    sWILD_NATURES_RELEASESteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+    0,
+  },
+  {
+    TORNADO_BIRD,
+    EFFECT_KIND_PERMANENT,
+    ARRAY_COUNT(sTORNADO_BIRDSteps),
+    sTORNADO_BIRDSteps,
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,

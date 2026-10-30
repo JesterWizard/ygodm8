@@ -273,6 +273,23 @@ u8 EffectCond_SkelBattleDamage(struct EffectCtx *ctx)
   return SkelTargetGate(ctx);
 }
 
+/* ON_FLIP: the event names this card (a Set turned face-up, EffectEvent_EmitFlipped), and it is face-up for effects now. Then
+ * the target gate, as the other monster triggers. ctx->zone is the monster. */
+u8 EffectCond_SkelSelfFlipped(struct EffectCtx *ctx)
+{
+  const struct EffectEvent *ev = ctx->event;
+  u16 owner = ctx->effect != NULL ? ctx->effect->cardId : CARD_NONE;
+
+  if (ev == NULL || ev->type != EFFECT_EVENT_ON_FLIP || owner == CARD_NONE)
+    return FALSE;
+  if (ev->cardId != owner || ev->zone == NULL || ev->zone->id != owner)
+    return FALSE;
+  if (!EffectZone_IsFaceUpForEffects(ev->zone))
+    return FALSE;
+  ctx->zone = ev->zone;
+  return SkelTargetGate(ctx);
+}
+
 /* ON_ATTACK_DECLARED: this card is the attack origin (EffectSkeleton_AttackOriginZone), face-up for effects. The event's
  * target must match the row's event_filter (a filter index; 0 = no filter). A direct attack has no target, so a row with a
  * filter never fires on it. Then the target gate. ctx->zone is the attacker. */

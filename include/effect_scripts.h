@@ -132,7 +132,10 @@ enum EffectScriptStepOp {
    * source (effect_atk_scale.c). Lasts while the monster stays (ATTACKER: while the source stays too). */
   EFFECT_SCRIPT_SK_ATK_SCALE,
   /* Coin toss (no args): the next step runs on heads only. Tails skips it (effect_scripts.c, EffectScript_RunAsCancellable). */
-  EFFECT_SCRIPT_SK_COIN
+  EFFECT_SCRIPT_SK_COIN,
+  /* Puts cards from a duelist's hand on top of that duelist's Deck, then shuffles it (a0 = who, a2 = count, filter; zone HAND
+   * only). Automatic choice, the first matching card by column. effect_skeleton_ops.c. */
+  EFFECT_SCRIPT_SK_RETURN_TO_DECK
 };
 
 /* card.h enum ordinals remapped by card_enums.h for FISH/REPTILE — use for wipes. */

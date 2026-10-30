@@ -194,7 +194,7 @@ class TestNegateAttack(unittest.TestCase):
         self.assertLess(names.index("EFFECT_SCRIPT_SK_DESTROY_SELF"), names.index("EFFECT_SCRIPT_SK_NEGATE_ATTACK"))
         self.assertLess(names.index("EFFECT_SCRIPT_SK_NEGATE_ATTACK"), names.index("EFFECT_SCRIPT_SK_NEGATE"))
         self.assertLess(names.index("EFFECT_SCRIPT_SK_NEGATE"), names.index("EFFECT_SCRIPT_SK_ATK_SCALE"))  # S5b
-        self.assertEqual(names[-2:], ["EFFECT_SCRIPT_SK_ATK_SCALE", "EFFECT_SCRIPT_SK_COIN"])  # S6b appends SK_COIN after SK_ATK_SCALE (values stable)
+        self.assertEqual(names[-3:], ["EFFECT_SCRIPT_SK_ATK_SCALE", "EFFECT_SCRIPT_SK_COIN", "EFFECT_SCRIPT_SK_RETURN_TO_DECK"])  # S6b: SK_COIN after SK_ATK_SCALE; S7b: SK_RETURN_TO_DECK
 
     def test_op_map_and_no_argument_spec(self):
         self.assertEqual(GEN.OP_ENUM["SK_NEGATE_ATTACK"], "EFFECT_SCRIPT_SK_NEGATE_ATTACK")

@@ -101,7 +101,6 @@ extern u8 LevelTuning_CanTarget(const struct DuelCard *zone);
 extern void LevelTuning_ApplyToTarget(struct DuelCard *zone);
 extern void LevelTuning_ApplyLevelToCardInfo(const struct DuelCard *zone);
 extern void LevelTuning_ClearAtTurnBoundary(void);
-extern void TryApplyMirageOfNightmareStandby(void);
 extern u8 MoltingEscape_PreventsBattleDestruction(const struct DuelCard *target);
 extern void MoltingEscape_ApplyBattleProtection(struct DuelCard *target);
 extern void MaskOfDispel_OnTargetLeave(struct DuelCard *zone);

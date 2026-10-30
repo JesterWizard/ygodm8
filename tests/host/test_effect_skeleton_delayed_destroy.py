@@ -98,7 +98,7 @@ class TestGeneratorOp(unittest.TestCase):
         self.assertLess(names.index("EFFECT_SCRIPT_SK_DESTROY_AT_END_PHASE"),
                         names.index("EFFECT_SCRIPT_SK_DESTROY_SELF"))
         # EffectSkeleton_IsSkeletonOp is a range check from SK_DRAW to SK_NEGATE; the new op must sit in it.
-        self.assertEqual(names[-2:], ["EFFECT_SCRIPT_SK_ATK_SCALE", "EFFECT_SCRIPT_SK_COIN"])  # S6b appends SK_COIN after SK_ATK_SCALE (values stable)
+        self.assertEqual(names[-3:], ["EFFECT_SCRIPT_SK_ATK_SCALE", "EFFECT_SCRIPT_SK_COIN", "EFFECT_SCRIPT_SK_RETURN_TO_DECK"])  # S6b: SK_COIN after SK_ATK_SCALE; S7b: SK_RETURN_TO_DECK after it
 
     def test_row_renders_with_who_and_no_zone_count_or_pick(self):
         script = {"cardId": "DARK_MAGICIAN", "kind": "SPELL",
@@ -270,7 +270,8 @@ class TestOverlayRefresh(unittest.TestCase):
         # AttackerStep (SK_STAGE with target ATTACKER) and EventStep (SK_STAGE with target EVENT), effect_skeleton_ops.c.
         # S4b adds ChangePositionOp (SK_CHANGE_POSITION), which refreshes once after a change.
         # S5b adds AtkScaleOp and AtkScaleAttacker (effect_skeleton_ops.c), each refreshing once after a change.
-        self.assertEqual(text.count("Duel_RefreshMonsterStatOverlays();"), 8)
+        # S7b adds AtkScalePickOne (SK_ATK_SCALE with pick), which refreshes once after a change.
+        self.assertEqual(text.count("Duel_RefreshMonsterStatOverlays();"), 9)
 
     def test_every_stage_mode_goes_through_the_op(self):
         text = _read(SKELETON_OPS_C)

@@ -418,7 +418,6 @@ void TryActivatingTurnEffects__Replacement(void) {
   AgeFinalCountdownTurns();
   TryApplyDarkSnakeSyndromeStandbyDamage();
   TryApplyMaskOfDispelStandbyDamage();
-  TryApplyMirageOfNightmareStandby();
   TryApplyFutureFusionStandby();
   TryApplyMorphtronicEngineStandby();
   standbyFixedDuelist = WhoseTurn();

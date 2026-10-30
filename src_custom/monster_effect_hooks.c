@@ -1,4 +1,5 @@
 #include "global.h"
+#include "effect_events.h"
 #include "common-chax.h"
 #include "forbidden_chalice.h"
 #include "harpies_feather_storm.h"
@@ -230,8 +231,6 @@ unsigned char CanActivateTIMAEUS_THE_KNIGHT_OF_DESTINY(void);
 void ActivateTIMAEUS_THE_KNIGHT_OF_DESTINYEffect(void);
 unsigned char CanActivateTIME_MAGIC_HAMMER(void);
 void ActivateTIME_MAGIC_HAMMEREffect(void);
-unsigned char CanActivateTORNADO_BIRD(void);
-void ActivateTORNADO_BIRDEffect(void);
 unsigned char CanActivateTYRANT_BURST_DRAGON(void);
 void ActivateTYRANT_BURST_DRAGONEffect(void);
 unsigned char CanActivateULTIMATE_CONDUCTOR_TYRANNO(void);
@@ -2246,6 +2245,8 @@ FAILED:
         }
         else {
           if (!isFaceUp) {
+            u8 wasSet = zone->isDefending != 0;
+
             zone->isDefending = 0;
             zone->isFaceUp = 1;
             TryAromaJarOnFaceUp(zone);
@@ -2256,6 +2257,7 @@ FAILED:
             TryElementalHeroAbsoluteZeroOnMonsterPlacement(zone);
             UpdateDuelGfxExceptField();
             TryTheWickedDreadrootEffectTextOnMonsterPlacement(zone);
+            EffectEvent_EmitFlipped(zone, wasSet);
             /* ponytail: Blazeman is NS/SS only — not Flip Summon. */
           }
           ActivateMonsterEffect();
@@ -2347,10 +2349,6 @@ FAILED:
   }
   if (gMonEffect.id == TIME_MAGIC_HAMMER) {
     ActivateTIME_MAGIC_HAMMEREffect();
-    return;
-  }
-  if (gMonEffect.id == TORNADO_BIRD) {
-    ActivateTORNADO_BIRDEffect();
     return;
   }
   if (gMonEffect.id == TYRANT_BURST_DRAGON) {

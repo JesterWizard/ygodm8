@@ -1,4 +1,5 @@
 #include "global.h"
+#include "effect_events.h"
 #include "ancient_gear_attack_lock.h"
 #include "common-chax.h"
 #include "aroma_jar.h"
@@ -140,6 +141,8 @@ static u8 AiPayAttackTollIfNeeded(void)
 
 static u8 AiTryActivateTrapOnAttack(struct DuelCard *attacker, struct DuelCard *defender)
 {
+  u8 attackerWasSet;
+
   if (attacker->id == CARD_NONE)
     return FALSE;
 
@@ -162,10 +165,11 @@ static u8 AiTryActivateTrapOnAttack(struct DuelCard *attacker, struct DuelCard *
     return FALSE;
 
   /* ponytail: trap stops the attack; locking here leaves the monster stuck after CoTH */
+  attackerWasSet = attacker->isDefending && !attacker->isFaceUp;
   attacker->isDefending = FALSE;
   attacker->isFaceUp = TRUE;
   if (defender != NULL)
-    defender->isFaceUp = TRUE;
+    EffectEvent_FlipFaceUp(defender);
     TryAromaJarOnFaceUp(defender);
     TryActivateFlipDeckSearchOnFaceUp(defender);
 
@@ -173,6 +177,8 @@ static u8 AiTryActivateTrapOnAttack(struct DuelCard *attacker, struct DuelCard *
     CallOfTheHauntedRequestAiResimulate();
 
   ActivateTrapEffect(0);
+  /* ON_FLIP for a Set attacker that the trap stopped: after the trap has resolved, so the attack is already over. */
+  EffectEvent_EmitFlipped(attacker, attackerWasSet);
   /* ponytail: non-CoTH traps (Magic Cylinder, Negate Attack) must keep the lock */
   if (gTrapEffectData.trapCardId == TRAP_CALL_OF_THE_HAUNTED)
     CallOfTheHauntedUnlockAiAttackerAfterTrap();
@@ -191,6 +197,7 @@ static void AiTrySetAttackPosition(struct DuelCard *zone)
 
 static void AiAttackDirect(struct DuelCard *attacker) {
   u8 fixedRow = WhoseTurn() == DUEL_PLAYER ? PLAYER_MONSTER_ROW : OPPONENT_MONSTER_ROW;
+  u8 attackerWasSet;
 
   if (!DebugRuleset_AllowDirectAttacks())
     return;
@@ -232,8 +239,10 @@ static void AiAttackDirect(struct DuelCard *attacker) {
   if (AiTryActivateTrapOnAttack(attacker, NULL))
     return;
 
+  attackerWasSet = attacker->isDefending && !attacker->isFaceUp;
   AiPrepareAttacker(attacker);
   AiSetAttackOriginFromZone(attacker);
+  EffectEvent_EmitFlipped(attacker, attackerWasSet);
   TryActivateEmbodimentOfApophisOnAttack();
   MarkMonsterDeclaredAttackThisTurn(attacker);
   GladiatorBeast_MarkBattlePhaseActive();
@@ -289,6 +298,7 @@ static void AiAttackDirect(struct DuelCard *attacker) {
 static void AiAttackMonster(struct DuelCard *attacker, struct DuelCard *defender) {
   u8 playerCol;
   u8 opponentCol;
+  u8 attackerWasSet;
 
   if (!DebugRuleset_CanAttackThisTurn() || !TheDarkDoor_CanAttackThisTurn()
       || HarpieLadyPhoenixFormation_CannotConductBattlePhase()
@@ -307,9 +317,11 @@ static void AiAttackMonster(struct DuelCard *attacker, struct DuelCard *defender
   if (AiTryActivateTrapOnAttack(attacker, defender))
     return;
 
+  attackerWasSet = attacker->isDefending && !attacker->isFaceUp;
   AiPrepareAttacker(attacker);
   RefreshPendingSasukeBattleTarget();
   AiSetAttackOriginFromZone(attacker);
+  EffectEvent_EmitFlipped(attacker, attackerWasSet);
   TryActivateEmbodimentOfApophisOnAttack();
   MarkMonsterDeclaredAttackThisTurn(attacker);
   GladiatorBeast_MarkBattlePhaseActive();
@@ -336,7 +348,7 @@ static void AiAttackMonster(struct DuelCard *attacker, struct DuelCard *defender
   TryApplySpiritRyuToPendingAction();
   RunMonsterBattleAction();
   if (defender->id != CARD_NONE)
-    defender->isFaceUp = TRUE;
+    EffectEvent_FlipFaceUp(defender);
     TryAromaJarOnFaceUp(defender);
     TryActivateFlipDeckSearchOnFaceUp(defender);
   DebugRuleset_MarkAttackUsed();

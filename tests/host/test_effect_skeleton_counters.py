@@ -93,7 +93,7 @@ class TestEnumAndSpecs(unittest.TestCase):
             self.assertIn(op, names)
             self.assertLess(names.index("EFFECT_SCRIPT_SK_DESTROY_AT_END_PHASE"), names.index(op))
             self.assertLess(names.index(op), names.index("EFFECT_SCRIPT_SK_DESTROY_SELF"))
-        self.assertEqual(names[-2:], ["EFFECT_SCRIPT_SK_ATK_SCALE", "EFFECT_SCRIPT_SK_COIN"])  # S6b appends SK_COIN after SK_ATK_SCALE (values stable)
+        self.assertEqual(names[-3:], ["EFFECT_SCRIPT_SK_ATK_SCALE", "EFFECT_SCRIPT_SK_COIN", "EFFECT_SCRIPT_SK_RETURN_TO_DECK"])  # S6b appends SK_COIN after SK_ATK_SCALE; S7b appends SK_RETURN_TO_DECK
 
     def test_op_map_and_specs(self):
         self.assertEqual(GEN.OP_ENUM["SK_ADD_COUNTER"], "EFFECT_SCRIPT_SK_ADD_COUNTER")
@@ -329,7 +329,7 @@ class TestAutoPickWithoutCursor(unittest.TestCase):
         run = _function_body(text, "static enum DuelActionResult RunStepBody(const struct EffectScriptStep *step, const struct EffectRunCtx *run)\n{")
         self.assertIn("wantsPick = (step->a1 & EFFECT_STEP_PICK) != 0;", run)
         self.assertIn("return PickOneField(SK_ACT_DESTROY, step->a1, askPlayer, step, run);", run)
-        self.assertIn("return PickOneField(SK_ACT_RETURN_TO_HAND, EFFECT_ZONE_MONSTERS, askPlayer, step, run);", run)
+        self.assertIn("return PickOneField(SK_ACT_RETURN_TO_HAND, step->a1, askPlayer, step, run);", run)  # S7b: the zone is a1
         self.assertIn("return PickOneField(SK_ACT_BANISH, step->a1, askPlayer, step, run);", run)
         self.assertIn("return StageOp(&plain, run, askPlayer, wantsPick);", run)
 
@@ -384,7 +384,7 @@ class TestCancelledPick(unittest.TestCase):
     def test_cursor_cancel_reports_cancelled_for_field_and_stage_picks(self):
         text = _read(SKELETON_OPS_C)
         # S4b: ChangePositionOp (SK_CHANGE_POSITION pick) is the fourth cancellable pick.
-        self.assertEqual(text.count(": DUEL_ACTION_CANCELLED;"), 4)
+        self.assertEqual(text.count(": DUEL_ACTION_CANCELLED;"), 5)  # S7b: AtkScalePickOne is the fifth
 
     def test_runner_stops_only_activated_scripts_and_skips_after_steps(self):
         body = _function_text(ROOT / "src_custom" / "effect_system" / "effect_scripts.c",

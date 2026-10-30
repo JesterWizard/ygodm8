@@ -100,6 +100,7 @@ OP_ENUM = {
     "SK_ATK_SCALE": "EFFECT_SCRIPT_SK_ATK_SCALE",
     "SK_NEGATE": "EFFECT_SCRIPT_SK_NEGATE",
     "SK_COIN": "EFFECT_SCRIPT_SK_COIN",
+    "SK_RETURN_TO_DECK": "EFFECT_SCRIPT_SK_RETURN_TO_DECK",
 }
 
 # Legacy ops take only these step keys; skeleton ops take the keys in SKELETON_SPECS.
@@ -185,7 +186,9 @@ COUNTER_OPS = frozenset({"SK_ADD_COUNTER", "SK_REMOVE_COUNTER"})
 # "pick": true ops. a1 gets EFFECT_STEP_PICK (0x80) OR-ed in; the runtime masks it off.
 # SK_DISCARD (who SELF) picks from the hand row; SK_TRIBUTE picks one of the controller's monsters.
 PICK_OPS = frozenset({"SK_DESTROY", "SK_RETURN_TO_HAND", "SK_BANISH", "SK_STAGE", "SK_DISCARD", "SK_TRIBUTE",
-                      "SK_CHANGE_POSITION"})
+                      "SK_CHANGE_POSITION", "SK_ATK_SCALE"})
+# SK_DRAW "to_hand_size" (s0): the hand size the draw stops at (1..TO_HAND_SIZE_MAX).
+TO_HAND_SIZE_MAX = 20
 
 # SK_CHANGE_POSITION "position" (a1, EFFECT_POS_* in effect_skeleton.h). Face-up field monsters only; a monster already
 # in the asked position is not a target (ATTACK / DEFENSE). TOGGLE flips each one, so it is refused in PERMANENT entries.
@@ -222,6 +225,8 @@ REQUIRE_CONDITIONS = {
     "hand_min": ("EFFECT_REQ_HAND_MIN", None, 0, 255),
     "hand_max": ("EFFECT_REQ_HAND_MAX", None, 0, 255),
     "gy_min": ("EFFECT_REQ_GY_MIN", None, 0, 255),
+    # The opponent's hand, whoever the controller is (fixed OPP, as opp_lp_min is).
+    "opp_hand_min": ("EFFECT_REQ_HAND_MIN", "OPP", 0, 255),
     "card_on_field": ("EFFECT_REQ_CARD_ON_FIELD", None, None, None),
 }
 REQUIRE_WHO_KEYS = frozenset({"hand_min", "hand_max", "gy_min", "card_on_field"})
@@ -260,7 +265,8 @@ def _type_mask(values, where: str) -> str:
 
 # Per skeleton op: allowed step keys (beyond op), required keys, whether a filter is allowed.
 SKELETON_SPECS = {
-    "SK_DRAW": {"keys": {"who", "count"}, "required": {"who", "count"}, "filter": False},
+    # count N, or to_hand_size N (exactly one; the draw stops when the hand holds N cards). See _skeleton_args.
+    "SK_DRAW": {"keys": {"who", "count", "to_hand_size"}, "required": {"who"}, "filter": False},
     # amount is an integer, or "HALF" (who SELF only; see LP_HALF_AMOUNT).
     "SK_CHANGE_LP": {"keys": {"who", "amount"}, "required": {"who", "amount"}, "filter": False},
     "SK_MILL": {"keys": {"who", "count"}, "required": {"who", "count"}, "filter": False},
@@ -270,8 +276,12 @@ SKELETON_SPECS = {
     "SK_DESTROY": {"keys": {"who", "zone", "count", "filter", "pick"},
                    "required": {"who", "zone", "count"},
                    "zones": {"MONSTERS", "SPELL_TRAP", "FIELD"}, "filter": True},
-    "SK_RETURN_TO_HAND": {"keys": {"who", "count", "filter", "pick"}, "required": {"who", "count"},
-                          "filter": True},
+    # zone MONSTERS (the default) or SPELL_TRAP (a face-up or Set card goes to its owner's hand).
+    "SK_RETURN_TO_HAND": {"keys": {"who", "zone", "count", "filter", "pick"}, "required": {"who", "count"},
+                          "zones": {"MONSTERS", "SPELL_TRAP"}, "filter": True},
+    # Hand to Deck (zone HAND only): the cards go to the top of the Deck, which is then shuffled. Automatic choice.
+    "SK_RETURN_TO_DECK": {"keys": {"who", "zone", "count", "filter"}, "required": {"who", "count"},
+                          "zones": {"HAND"}, "filter": True},
     "SK_BANISH": {"keys": {"who", "zone", "count", "filter", "pick", "exact"},
                   "required": {"who", "zone", "count"},
                   "zones": {"MONSTERS", "SPELL_TRAP", "FIELD", "GRAVEYARD"}, "filter": True},
@@ -322,8 +332,10 @@ SKELETON_SPECS = {
                  "filter": False},
     # Doubles or halves the final ATK of face-up monsters of who (count N or ALL, filter). factor DOUBLE / HALF. The ATTACKER
     # form ("target": "ATTACKER", see ATTACKER_OPS) takes factor only.
-    "SK_ATK_SCALE": {"keys": {"who", "count", "filter", "factor"}, "required": {"who", "count", "factor"},
-                     "filter": True},
+    # pick (count 1): the human chooses the monster with the cursor. destroy_at_end_phase: the monsters changed are destroyed in
+    # the End Phase (their exact cells, EffectSkeleton_RecordDelayedDestroyZone). factor ADD_DEF adds the monster's DEF.
+    "SK_ATK_SCALE": {"keys": {"who", "count", "filter", "factor", "pick", "destroy_at_end_phase"},
+                     "required": {"who", "count", "factor"}, "filter": True},
 }
 
 # "target": "ATTACKER" (TRAP_ON_ATTACK and TRAP_ON_DIRECT_DAMAGE_TAKEN entries only): the monster that declared the
@@ -359,7 +371,10 @@ EVENT_OWNER_TRIGGERS = frozenset({"TRAP_ON_CARD_SENT_TO_GY"})
 
 # SK_ATK_SCALE "factor" (a1, EFFECT_ATK_* in effect_skeleton.h). ATTACKER form (target ATTACKER): TRAP_ON_ATTACK only, and
 # the entry must stay on the field (the change ends when the trap leaves).
-ATK_FACTOR_ENUM = {"DOUBLE": "EFFECT_ATK_DOUBLE", "HALF": "EFFECT_ATK_HALF", "ZERO": "EFFECT_ATK_ZERO"}
+ATK_FACTOR_ENUM = {"DOUBLE": "EFFECT_ATK_DOUBLE", "HALF": "EFFECT_ATK_HALF", "ZERO": "EFFECT_ATK_ZERO",
+                   "ADD_DEF": "EFFECT_ATK_ADD_DEF"}
+# ADD_DEF (the monster's final DEF is added to its ATK) is for the monster form only, not the ATTACKER form.
+ATK_ADD_DEF_FACTOR = "ADD_DEF"
 # ZERO (the attacker's ATK becomes 0 for this battle) is only the ATTACKER form (TRAP_ON_ATTACK); see EffectAtkScale_EndBattle.
 ATK_ZERO_TARGET = "ATTACKER"
 ATK_SCALE_ATTACKER_TRIGGERS = frozenset({"TRAP_ON_ATTACK"})
@@ -442,11 +457,15 @@ TRIGGER_SPECS = {
                                       "EffectCond_SkelAttackDeclared", False),
     "ON_ATTACKED": TriggerSpec("MANIFEST", None, (("TRIGGER", "ON_ATTACKED"),),
                                "EffectCond_SkelAttacked", False),
+    # A Set monster turned face-up: a Flip Summon / flip effect, or a flip by battle (EffectEvent_EmitFlipped). Gated like
+    # ON_SUMMON: the row fires when its steps have a target. Monsters only (MONSTER_EVENT_TRIGGERS).
+    "ON_FLIP": TriggerSpec("MANIFEST", None, (("TRIGGER", "ON_FLIP"),),
+                           "EffectCond_SkelSelfFlipped", False),
 }
 
 # Monster event triggers: the card must be a monster (not a Spell or Trap card).
 MONSTER_EVENT_TRIGGERS = frozenset({"ON_ANY_SPELL", "ON_BATTLE_DESTROYS", "ON_BATTLE_DAMAGE", "ON_OPP_SUMMON",
-                                    "ON_ATTACK_DECLARED", "ON_ATTACKED"})
+                                    "ON_ATTACK_DECLARED", "ON_ATTACKED", "ON_FLIP"})
 # "timing" (ON_ATTACKED only): BEFORE (the battle, default) or AFTER_DAMAGE (EFFECT_FLAG_ATTACK_AFTER_DAMAGE).
 ATTACK_TIMINGS = ("BEFORE", "AFTER_DAMAGE")
 
@@ -469,7 +488,7 @@ REQUIRE_TRIGGERS = frozenset({"ACTIVATE", "IGNITION", "TRAP_ON_ATTACK"}) | TRAP_
 # fires only when its steps have a target. A row that must fire with no target (its behaviour before the gate) sets
 # "fires_without_target": true, which gives EFFECT_FLAG_FIRES_WITHOUT_TARGET and skips the gate. PERMANENT and RULE are
 # not here. The gate also lets SK_REQUIRE through on these triggers (REQUIRE_TRIGGERS).
-GATED_TRIGGERS = frozenset({"ON_SUMMON", "ON_STANDBY", "ON_END_PHASE", "ON_BATTLE_DESTROYS", "ON_BATTLE_DAMAGE",
+GATED_TRIGGERS = frozenset({"ON_SUMMON", "ON_FLIP", "ON_STANDBY", "ON_END_PHASE", "ON_BATTLE_DESTROYS", "ON_BATTLE_DAMAGE",
                             "ON_ANY_SPELL", "ON_OPP_SUMMON", "ON_OPP_ACTIVATE", "ON_DESTROYED",
                             "ON_BATTLE_DESTROYED", "ON_ATTACK_DECLARED", "ON_ATTACKED"})
 REQUIRE_TRIGGERS = REQUIRE_TRIGGERS | GATED_TRIGGERS
@@ -733,7 +752,7 @@ def _pick_a1(op: str, step: dict, a1: str, where: str) -> str:
         raise SystemExit(f"{where}: pick needs count 1")
     if op == "SK_BANISH" and step["zone"] == "GRAVEYARD":
         raise SystemExit(f"{where}: pick is not allowed for zone GRAVEYARD")
-    if op == "SK_RETURN_TO_HAND":
+    if op == "SK_RETURN_TO_HAND" and "zone" not in step:
         a1 = ZONE_ENUM["MONSTERS"]
     return f"({a1} | EFFECT_STEP_PICK)"
 
@@ -823,6 +842,8 @@ def _attacker_args(step: dict, card_id: str) -> tuple[str, str, str, str, str]:
         a1 = str(STAGE_MODE[mode])
         s0 = _stage_amount_s0(step, where)
     if op == "SK_ATK_SCALE":
+        if step["factor"] == ATK_ADD_DEF_FACTOR:
+            raise SystemExit(f"{where}: factor {ATK_ADD_DEF_FACTOR} is not used with target {ATTACKER_TARGET}")
         a1 = _atk_factor(step, where)
     return "EFFECT_STEP_ATTACKER", a1, "1", s0, "0"
 
@@ -1069,10 +1090,21 @@ def _skeleton_args(step: dict, card_id: str, filters: FilterTable,
         if step["from"] not in spec["from"]:
             raise SystemExit(f"{where}: from {step['from']!r} not allowed")
         a1 = ZONE_ENUM[step["from"]]
+    if op == "SK_DRAW":
+        if ("count" in step) == ("to_hand_size" in step):
+            raise SystemExit(f"{where}: needs exactly one of count and to_hand_size")
     if "count" in step:
         if op in ("SK_DRAW", "SK_MILL", "SK_DISCARD", "SK_ADD_COUNTER", "SK_REMOVE_COUNTER") and step["count"] == "ALL":
             raise SystemExit(f"{where}: count ALL is not valid for this op")
         a2 = _count_value(step["count"], where)
+    if op == "SK_DRAW" and "to_hand_size" in step:
+        # s0 = the hand size the draw stops at; a2 stays 0 (no count).
+        s0 = str(_int_in(step["to_hand_size"], 1, TO_HAND_SIZE_MAX, "to_hand_size", where))
+    if op == "SK_ATK_SCALE" and "destroy_at_end_phase" in step:
+        if not isinstance(step["destroy_at_end_phase"], bool):
+            raise SystemExit(f"{where}: destroy_at_end_phase must be true or false")
+        if step["destroy_at_end_phase"]:
+            s0 = "EFFECT_ATK_DESTROY_AT_END_PHASE"
     if "amount" in step:
         if isinstance(step["amount"], dict):
             if op != "SK_CHANGE_LP":
@@ -2120,6 +2152,8 @@ SKELETON_SAMPLE_SCRIPT = {
     "kind": "SPELL",
     "steps": [
         {"op": "SK_DRAW", "who": "SELF", "count": 1},
+        {"op": "SK_DRAW", "who": "OPP", "to_hand_size": 4},
+        {"op": "SK_RETURN_TO_DECK", "who": "OPP", "zone": "HAND", "count": 1, "filter": {"card_kind": "MONSTER"}},
         {"op": "SK_CHANGE_LP", "who": "OPP", "amount": -500},
         {"op": "SK_MILL", "who": "BOTH", "count": 2},
         {"op": "SK_DISCARD", "who": "OPP", "count": 1},
@@ -2178,6 +2212,9 @@ SKELETON_TRIGGER_SAMPLES = [
      "steps": [{"op": "SK_DESTROY", "target": "EVENT"}]},
     {"cardId": "MARSHMALLON", "trigger": "ON_ATTACKED", "timing": "AFTER_DAMAGE",
      "steps": [{"op": "SK_CHANGE_LP", "who": "OPP", "amount": -1000}]},
+    {"cardId": "TORNADO_BIRD", "trigger": "ON_FLIP",
+     "steps": [{"op": "SK_RETURN_TO_HAND", "who": "BOTH", "zone": "SPELL_TRAP", "count": 1, "pick": True,
+                "filter": {"card_kind": "SPELL_OR_TRAP"}}]},
     {"cardId": "MONSTER_REBORN", "kind": "SPELL", "trigger": "ACTIVATE", "meta": "DRAW",
      "steps": [{"op": "SK_DRAW", "who": "SELF", "count": 1}]},
     {"cardId": "BLUE_EYES_WHITE_DRAGON", "trigger": "IGNITION",
@@ -2757,6 +2794,7 @@ MONSTER_EVENT_ROW_WANT = {
     "ON_OPP_SUMMON": ("EFFECT_EVENT_ON_SUMMON", True),
     "TRAP_ON_ANY_SPELL": ("EFFECT_EVENT_ON_CARD_ACTIVATE", True),
     "TRAP_ON_CARD_SENT_TO_GY": ("EFFECT_EVENT_ON_SENT_TO_GY", True),
+    "ON_FLIP": ("EFFECT_EVENT_ON_FLIP", False),
 }
 
 
@@ -2767,8 +2805,8 @@ ATK_SCALE_REJECTS = [
     ({"cardId": "LIMITER_REMOVAL", "kind": "SPELL", "trigger": "ACTIVATE",
       "steps": [{"op": "SK_ATK_SCALE", "who": "SELF", "count": 1, "factor": "TRIPLE"}]}, "factor 'TRIPLE' is not one of"),
     ({"cardId": "LIMITER_REMOVAL", "kind": "SPELL", "trigger": "ACTIVATE",
-      "steps": [{"op": "SK_ATK_SCALE", "who": "SELF", "count": 1, "factor": "HALF", "pick": True}]},
-     "pick is not used by this op"),
+      "steps": [{"op": "SK_ATK_SCALE", "who": "SELF", "count": 2, "factor": "HALF", "pick": True}]},
+     "pick needs count 1"),
     ({"cardId": "MIRROR_WALL", "kind": "TRAP", "trigger": "TRAP_ON_ATTACK", "stays_on_field": True,
       "steps": [{"op": "SK_ATK_SCALE", "target": "ATTACKER", "factor": "HALF", "who": "OPP"}]},
      "unknown keys ['who']"),
@@ -2905,6 +2943,7 @@ def check_skeleton_sample() -> int:
     check_grant_entries()
     check_last_card_and_summon_who()
     check_prior_count_and_filters()
+    check_deck_draw_flip()
     return 0
 
 
@@ -3365,6 +3404,84 @@ def check_prior_count_and_filters() -> None:
             continue
         raise SystemExit(f"PER_PRIOR_COUNT rejection {entry['steps']} was accepted; it must be rejected")
     print(f"PER_PRIOR_COUNT and filter keys ok ({len(PRIOR_SAMPLES)} samples, {len(PRIOR_REJECTS)} rejections)")
+
+
+# SK_DRAW "to_hand_size", SK_RETURN_TO_HAND zone SPELL_TRAP, SK_RETURN_TO_DECK, SK_ATK_SCALE (ADD_DEF, pick,
+# destroy_at_end_phase), SK_REQUIRE opp_hand_min and the ON_FLIP trigger: rejection cases (entry, message fragment).
+DECK_DRAW_FLIP_REJECTS = [
+    ({"cardId": "MONSTER_REBORN", "kind": "SPELL", "trigger": "ACTIVATE",
+      "steps": [{"op": "SK_DRAW", "who": "SELF", "count": 1, "to_hand_size": 4}]},
+     "needs exactly one of count and to_hand_size"),
+    ({"cardId": "MONSTER_REBORN", "kind": "SPELL", "trigger": "ACTIVATE",
+      "steps": [{"op": "SK_DRAW", "who": "SELF"}]}, "needs exactly one of count and to_hand_size"),
+    ({"cardId": "MONSTER_REBORN", "kind": "SPELL", "trigger": "ACTIVATE",
+      "steps": [{"op": "SK_DRAW", "who": "SELF", "to_hand_size": 0}]}, "to_hand_size must be an integer in 1..20"),
+    ({"cardId": "MONSTER_REBORN", "kind": "SPELL", "trigger": "ACTIVATE",
+      "steps": [{"op": "SK_RETURN_TO_HAND", "who": "OPP", "zone": "DECK", "count": 1}]}, "zone 'DECK' not allowed"),
+    ({"cardId": "MONSTER_REBORN", "kind": "SPELL", "trigger": "ACTIVATE",
+      "steps": [{"op": "SK_RETURN_TO_DECK", "who": "OPP", "zone": "MONSTERS", "count": 1}]},
+     "zone 'MONSTERS' not allowed"),
+    ({"cardId": "MONSTER_REBORN", "kind": "SPELL", "trigger": "ACTIVATE",
+      "steps": [{"op": "SK_RETURN_TO_DECK", "who": "OPP", "count": 1, "pick": True}]}, "pick is not used by this op"),
+    ({"cardId": "MIRROR_WALL", "kind": "TRAP", "trigger": "TRAP_ON_ATTACK", "stays_on_field": True,
+      "steps": [{"op": "SK_ATK_SCALE", "target": "ATTACKER", "factor": "ADD_DEF"}]},
+     "factor ADD_DEF is not used with target ATTACKER"),
+    ({"cardId": "LIMITER_REMOVAL", "kind": "SPELL", "trigger": "ACTIVATE",
+      "steps": [{"op": "SK_ATK_SCALE", "who": "SELF", "count": 1, "factor": "ADD_DEF", "pick": True,
+                 "destroy_at_end_phase": "yes"}]}, "destroy_at_end_phase must be true or false"),
+    ({"cardId": "LIMITER_REMOVAL", "kind": "SPELL", "trigger": "ACTIVATE",
+      "steps": [{"op": "SK_ATK_SCALE", "who": "SELF", "count": 2, "factor": "ADD_DEF", "pick": True}]},
+     "pick needs count 1"),
+    ({"cardId": "LIMITER_REMOVAL", "kind": "SPELL", "trigger": "ACTIVATE",
+      "steps": [{"op": "SK_ATK_SCALE", "who": "SELF", "count": 1, "factor": "ZERO"}]},
+     "factor ZERO is only for target ATTACKER"),
+    ({"cardId": "SIXTH_SENSE", "kind": "TRAP", "trigger": "ON_FLIP",
+      "steps": [{"op": "SK_DRAW", "who": "SELF", "count": 1}]}, "trigger ON_FLIP is for monsters"),
+    ({"cardId": "MONSTER_REBORN", "kind": "SPELL", "trigger": "ACTIVATE",
+      "steps": [{"op": "SK_REQUIRE", "opp_hand_min": 4, "who": "OPP"}]}, "who is not used without one of"),
+]
+
+# The accepted deck, draw, flip and ATK DEF shapes: rendered by check_deck_draw_flip.
+DECK_DRAW_FLIP_OK = {
+    "cardId": "WILD_NATURES_RELEASE", "kind": "SPELL", "trigger": "ACTIVATE",
+    "steps": [
+        {"op": "SK_ATK_SCALE", "who": "SELF", "count": 1, "factor": "ADD_DEF", "pick": True,
+         "destroy_at_end_phase": True,
+         "filter": {"card_kind": "MONSTER", "types": ["BEAST", "BEAST_WARRIOR"], "face_up_only": True}},
+        {"op": "SK_RETURN_TO_HAND", "who": "BOTH", "zone": "SPELL_TRAP", "count": 1, "pick": True},
+        {"op": "SK_DRAW", "who": "SELF", "to_hand_size": 4},
+    ],
+}
+DECK_DRAW_FLIP_TRAP = {
+    "cardId": "TRAP_DUSTSHOOT", "kind": "TRAP", "trigger": "TRAP_ON_OPP_TURN_START",
+    "steps": [{"op": "SK_REQUIRE", "opp_hand_min": 4},
+              {"op": "SK_RETURN_TO_DECK", "who": "OPP", "zone": "HAND", "count": 1,
+               "filter": {"card_kind": "MONSTER"}}],
+}
+
+
+def check_deck_draw_flip() -> None:
+    """Each rejected shape raises with its fragment; the accepted shapes render their factor, zone and delayed-destroy flags, and
+    the ON_FLIP row carries the event code and the flip guard. Nothing is written."""
+    for entry, fragment in DECK_DRAW_FLIP_REJECTS:
+        try:
+            render_scripts_table([entry], "in-memory deck/draw/flip rejection")
+        except SystemExit as exc:
+            if fragment not in str(exc):
+                raise SystemExit(f"deck/draw/flip {entry}: message {exc} lacks {fragment!r}")
+            continue
+        raise SystemExit(f"deck/draw/flip {entry} was accepted; it must be rejected")
+    text = render_scripts_table([DECK_DRAW_FLIP_OK, DECK_DRAW_FLIP_TRAP], "in-memory deck/draw/flip sample")
+    for want in ("EFFECT_ATK_ADD_DEF", "EFFECT_ATK_DESTROY_AT_END_PHASE", "EFFECT_ZONE_SPELL_TRAP",
+                 "EFFECT_SCRIPT_SK_RETURN_TO_DECK", "EFFECT_SCRIPT_SK_REQUIRE", "EFFECT_REQ_HAND_MIN"):
+        if want not in text:
+            raise SystemExit(f"deck/draw/flip sample did not render {want}")
+    flip = next(s for s in SKELETON_TRIGGER_SAMPLES if s["trigger"] == "ON_FLIP")
+    rows, _ = build_registry_rows({"scripts": [flip], "effects": []})
+    if len(rows) != 1 or rows[0].code != "EFFECT_EVENT_ON_FLIP" or rows[0].condition != "EffectCond_SkelSelfFlipped" \
+            or "EFFECT_FLAG_PER_COPY" in rows[0].flags:
+        raise SystemExit(f"ON_FLIP registry row is wrong: {[(r.code, r.condition, r.flags) for r in rows]}")
+    print(f"deck, draw and flip checks ok ({len(DECK_DRAW_FLIP_REJECTS)} rejections)")
 
 
 def main() -> int:

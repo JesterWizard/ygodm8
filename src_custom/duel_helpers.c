@@ -2150,6 +2150,24 @@ u16 Duel_GetZoneFinalAtk(struct DuelCard *zone)
   return atk;
 }
 
+/* The final DEF of a field zone, read the way Duel_GetZoneFinalAtk reads ATK (SetFinalStat fills gCardInfo). */
+u16 Duel_GetZoneFinalDef(struct DuelCard *zone)
+{
+  u16 def;
+
+  if (zone == NULL || zone->id == CARD_NONE)
+    return 0;
+
+  gStatMod.card = zone->id;
+  gStatMod.field = gDuel.field;
+  gStatMod.stage = GetFinalStage(zone);
+  gSetFinalStatZone = zone;
+  SetFinalStat(&gStatMod);
+  def = gCardInfo.def;
+  gSetFinalStatZone = NULL;
+  return def;
+}
+
 u8 Duel_FixedMonsterRowForDuelist(u8 fixedDuelist)
 {
   return fixedDuelist == DUEL_PLAYER ? PLAYER_MONSTER_ROW : OPPONENT_MONSTER_ROW;

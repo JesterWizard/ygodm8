@@ -173,7 +173,8 @@ static void NotePriorMoved(const struct EffectRunCtx *run)
 static u8 IsCardActingOp(u8 op)
 {
   return op == EFFECT_SCRIPT_SK_DESTROY || op == EFFECT_SCRIPT_SK_RETURN_TO_HAND || op == EFFECT_SCRIPT_SK_BANISH
-      || op == EFFECT_SCRIPT_SK_DISCARD || op == EFFECT_SCRIPT_SK_TRIBUTE || op == EFFECT_SCRIPT_SK_SEND_SELF_TO_GY;
+      || op == EFFECT_SCRIPT_SK_DISCARD || op == EFFECT_SCRIPT_SK_TRIBUTE || op == EFFECT_SCRIPT_SK_SEND_SELF_TO_GY
+      || op == EFFECT_SCRIPT_SK_RETURN_TO_DECK;
 }
 
 /* A step records its first card it acts on (run->last->stepRecorded keeps the later ones out). A step that acts on
@@ -688,10 +689,14 @@ static enum DuelActionResult SpecialSummonFrom(const struct EffectScriptStep *st
 
 /* ---- draw / LP / mill / discard (per duelist of who) -------------------------------- */
 
+/* SK_DRAW: a2 = count cards, or s0 = to_hand_size (a2 0): draw until the hand holds s0 cards (none when it holds that many
+ * or more). Duel_DrawCardsUntilHandSize stops at a full hand, as the draw does. */
 static enum DuelActionResult DrawFor(u8 duelist, const struct EffectScriptStep *step,
                                      const struct EffectRunCtx *run)
 {
   (void)run;
+  if (step->s0 > 0)
+    return Duel_DrawCardsUntilHandSize(duelist, (u8)step->s0, TRUE);
   if (step->a2 == EFFECT_COUNT_ALL || step->a2 == 0)
     return DUEL_ACTION_INVALID;
   return Duel_DrawCards(duelist, step->a2, TRUE);
@@ -980,10 +985,66 @@ static enum DuelActionResult DestroyFor(u8 duelist, const struct EffectScriptSte
   return PickFieldAndAct(duelist, step->a1, SK_ACT_DESTROY, step, run);
 }
 
+/* SK_RETURN_TO_HAND: a1 = the zone, MONSTERS (the default) or SPELL_TRAP. The act is the same copy-to-hand for both
+ * (Duel_ReturnMonsterZoneToOwnerHand takes any field zone). */
 static enum DuelActionResult ReturnFor(u8 duelist, const struct EffectScriptStep *step,
                                        const struct EffectRunCtx *run)
 {
-  return PickFieldAndAct(duelist, EFFECT_ZONE_MONSTERS, SK_ACT_RETURN_TO_HAND, step, run);
+  if (step->a1 > EFFECT_ZONE_SPELL_TRAP)
+    return DUEL_ACTION_INVALID;
+  return PickFieldAndAct(duelist, step->a1, SK_ACT_RETURN_TO_HAND, step, run);
+}
+
+/* Puts a card from turnDuelist's hand on top of its undrawn Deck, then shuffles the undrawn part. The Deck keeps its size: the
+ * card takes the last drawn slot (cardsDrawn - 1), as the Trap Dustshoot return did. With no drawn slot to reuse, the card goes
+ * in front of the undrawn cards. */
+static void PutCardOnTopOfDeck(u8 turnDuelist, u16 cardId)
+{
+  u8 fixedDuelist = FixedOf(turnDuelist);
+  struct DuelDeck *deck = &gDuelDecks[fixedDuelist];
+  u8 size;
+  u8 k;
+
+  if (deck->cardsDrawn > 0) {
+    deck->cardsDrawn--;
+    deck->cards[deck->cardsDrawn] = cardId;
+  } else {
+    size = NumCardsInDeck(fixedDuelist);
+    if (size >= 40)
+      return;
+    for (k = size; k > 0; k--)
+      deck->cards[k] = deck->cards[k - 1];
+    deck->cards[0] = cardId;
+  }
+  Duel_ShuffleDeckFromDrawn(turnDuelist);
+}
+
+/* SK_RETURN_TO_DECK (hand only): up to count matching cards of who's hand go to that duelist's Deck. Automatic choice: the
+ * first matching card by column (no pick, no reveal). Gods are skipped. */
+static enum DuelActionResult ReturnHandToDeckFor(u8 duelist, const struct EffectScriptStep *step,
+                                                 const struct EffectRunCtx *run)
+{
+  struct DuelCard *zone;
+  u16 cardId;
+  u16 limit;
+  u16 done = 0;
+  u8 col;
+
+  if (!CountLimit(step->a2, &limit))
+    return DUEL_ACTION_INVALID;
+
+  for (col = 0; col < ExpandedHand_MaxSlots() && done < limit; col++) {
+    zone = ExpandedHand_ZoneAtHandRow(gTurnHands[duelist], col);
+    if (zone == NULL || !SlotMatches(zone->id, zone, step->filter, run, SK_FLAG_SKIP_GODS))
+      continue;
+    cardId = zone->id;
+    ClearZone(zone);
+    PutCardOnTopOfDeck(duelist, cardId);
+    NotePriorMoved(run);
+    done++;
+  }
+  UpdateDuelGfxExceptField();
+  return FinishPicks(done, DUEL_ACTION_NO_TARGET);
 }
 
 static enum DuelActionResult BanishFor(u8 duelist, const struct EffectScriptStep *step,
@@ -1915,6 +1976,14 @@ static s32 AtkScaleDelta(u8 factor, u16 atk)
   return (s32)atk;
 }
 
+/* The change for one monster (not the ATTACKER form): ADD_DEF adds its final DEF, the others use AtkScaleDelta on its ATK. */
+static s32 AtkScaleChange(u8 factor, struct DuelCard *zone)
+{
+  if (factor == EFFECT_ATK_ADD_DEF)
+    return (s32)Duel_GetZoneFinalDef(zone);
+  return AtkScaleDelta(factor, Duel_GetZoneFinalAtk(zone));
+}
+
 /* A field monster the scale op may change: a monster, face-up for effects, matching the filter. */
 static u8 AtkScaleTargetMatches(const struct DuelCard *zone, const struct EffectScriptStep *step,
                                 const struct EffectRunCtx *run)
@@ -1924,10 +1993,13 @@ static u8 AtkScaleTargetMatches(const struct DuelCard *zone, const struct Effect
   return SlotMatches(zone->id, zone, step->filter, run, SK_FLAG_FACE_UP);
 }
 
-/* Applies the factor to one matching monster and refreshes nothing: the caller refreshes once. */
+/* Applies the factor to one matching monster and refreshes nothing: the caller refreshes once. With destroy_at_end_phase the
+ * monster the step changed is recorded for the End Phase destroy (the exact cell, EffectSkeleton_RecordDelayedDestroyZone). */
 static void ApplyAtkScaleTo(struct DuelCard *zone, const struct EffectScriptStep *step)
 {
-  EffectAtkScale_AddDelta(zone, AtkScaleDelta(step->a1, Duel_GetZoneFinalAtk(zone)));
+  EffectAtkScale_AddDelta(zone, AtkScaleChange(step->a1, zone));
+  if (step->s0 & EFFECT_ATK_DESTROY_AT_END_PHASE)
+    EffectSkeleton_RecordDelayedDestroyZone(zone);
 }
 
 /* Matches over the duelists of who (the op's walk), for the gate. */
@@ -1978,7 +2050,7 @@ static enum DuelActionResult AtkScaleOp(const struct EffectScriptStep *step, con
 
   if (step->a0 > EFFECT_WHO_BOTH)
     return DUEL_ACTION_INVALID;
-  if (step->a1 > EFFECT_ATK_HALF)
+  if (step->a1 == EFFECT_ATK_ZERO || step->a1 > EFFECT_ATK_ADD_DEF)
     return DUEL_ACTION_INVALID;
 
   result = ForEachWho(step, run, AtkScaleFor);
@@ -1988,6 +2060,38 @@ static enum DuelActionResult AtkScaleOp(const struct EffectScriptStep *step, con
       UpdateDuelGfxExceptField();
   }
   return result;
+}
+
+/* SK_ATK_SCALE with "pick" (count 1, who SELF in the manifest): the human chooses one face-up monster of who with the cursor;
+ * the AI takes the first match (the controller's side first, as a positive stage boost does). */
+static enum DuelActionResult AtkScalePickOne(const struct EffectScriptStep *step, const struct EffectRunCtx *run,
+                                             u8 askPlayer)
+{
+  struct DuelCard *candidates[EFFECT_SKEL_PICK_MAX];
+  struct DuelCard *zone;
+  u8 n;
+
+  if (step->a0 > EFFECT_WHO_BOTH || step->a1 == EFFECT_ATK_ZERO || step->a1 > EFFECT_ATK_ADD_DEF)
+    return DUEL_ACTION_INVALID;
+
+  if (askPlayer) {
+    n = CollectPickCandidates(step->a0, EFFECT_ZONE_MONSTERS, step->filter, SK_FLAG_FACE_UP, run, candidates);
+    if (n == 0)
+      return DUEL_ACTION_NO_TARGET;
+    zone = EffectSkeleton_PlayerPickZone(candidates, n, run->source);
+    if (zone == NULL)
+      return IsDuelOver() == TRUE ? DUEL_ACTION_DUEL_OVER : DUEL_ACTION_CANCELLED;
+  } else {
+    zone = AutoPickZone(step->a0, EFFECT_ZONE_MONSTERS, step->filter, SK_FLAG_FACE_UP, TRUE, run);
+    if (zone == NULL)
+      return DUEL_ACTION_NO_TARGET;
+  }
+
+  ApplyAtkScaleTo(zone, step);
+  Duel_RefreshMonsterStatOverlays();
+  if (!gAiSimInBatch)
+    UpdateDuelGfxExceptField();
+  return DUEL_ACTION_OK;
 }
 
 /* The attacker of an ATTACKER scale step, when it is a face-up monster that no attack trap has scaled yet (the trap
@@ -2007,6 +2111,8 @@ static enum DuelActionResult AtkScaleAttacker(const struct EffectScriptStep *ste
 {
   struct DuelCard *zone = AttackerZone(run);
 
+  if (step->a1 == EFFECT_ATK_ADD_DEF)
+    return DUEL_ACTION_INVALID;
   if (!AtkScaleAttackerIsTarget(zone, run))
     return DUEL_ACTION_NO_TARGET;
   if (step->a1 == EFFECT_ATK_ZERO) {
@@ -2111,9 +2217,13 @@ u8 EffectSkeleton_StepHasTargetAfter(const struct EffectScriptStep *step, const 
       return FALSE;
     return CountTargetsForWho(&plain, run, plain.a1, SK_FLAG_SKIP_GODS) > 0;
   case EFFECT_SCRIPT_SK_RETURN_TO_HAND:
+    if (plain.a0 > EFFECT_WHO_BOTH || plain.a1 > EFFECT_ZONE_SPELL_TRAP)
+      return FALSE;
+    return CountTargetsForWho(&plain, run, plain.a1, SK_FLAG_SKIP_GODS) > 0;
+  case EFFECT_SCRIPT_SK_RETURN_TO_DECK:
     if (plain.a0 > EFFECT_WHO_BOTH)
       return FALSE;
-    return CountTargetsForWho(&plain, run, EFFECT_ZONE_MONSTERS, SK_FLAG_SKIP_GODS) > 0;
+    return CountTargetsForWho(&plain, run, EFFECT_ZONE_HAND, SK_FLAG_SKIP_GODS) > 0;
   case EFFECT_SCRIPT_SK_BANISH:
     if (plain.a0 > EFFECT_WHO_BOTH)
       return FALSE;
@@ -2247,7 +2357,8 @@ static enum DuelActionResult BindOneTarget(const struct EffectScriptStep *step,
 
 u8 EffectSkeleton_IsSkeletonOp(u8 op)
 {
-  return op >= EFFECT_SCRIPT_SK_DRAW && op <= EFFECT_SCRIPT_SK_ATK_SCALE;
+  /* SK_COIN (after ATK_SCALE) is run by the script runner, not here; SK_RETURN_TO_DECK was appended after it. */
+  return (op >= EFFECT_SCRIPT_SK_DRAW && op <= EFFECT_SCRIPT_SK_ATK_SCALE) || op == EFFECT_SCRIPT_SK_RETURN_TO_DECK;
 }
 
 /* The step runs (RunStepBody). PRIOR COUNT: the step's moved count is cleared first, and after a card-acting step it becomes
@@ -2320,9 +2431,13 @@ static enum DuelActionResult RunStepBody(const struct EffectScriptStep *step, co
       return DestroyHighestAtk(step, run);
     return ForEachWho(step, run, DestroyFor);
   case EFFECT_SCRIPT_SK_RETURN_TO_HAND:
+    if (step->a1 > EFFECT_ZONE_SPELL_TRAP)
+      return DUEL_ACTION_INVALID;
     if (wantsPick)
-      return PickOneField(SK_ACT_RETURN_TO_HAND, EFFECT_ZONE_MONSTERS, askPlayer, step, run);
+      return PickOneField(SK_ACT_RETURN_TO_HAND, step->a1, askPlayer, step, run);
     return ForEachWho(step, run, ReturnFor);
+  case EFFECT_SCRIPT_SK_RETURN_TO_DECK:
+    return ForEachWho(step, run, ReturnHandToDeckFor);
   case EFFECT_SCRIPT_SK_BANISH:
     if (wantsPick && step->a1 != EFFECT_ZONE_GRAVEYARD && step->a1 <= EFFECT_ZONE_FIELD)
       return PickOneField(SK_ACT_BANISH, step->a1, askPlayer, step, run);
@@ -2348,6 +2463,8 @@ static enum DuelActionResult RunStepBody(const struct EffectScriptStep *step, co
   case EFFECT_SCRIPT_SK_DESTROY_SELF:
     return DestroySelfZone(run);
   case EFFECT_SCRIPT_SK_ATK_SCALE:
+    if (wantsPick)
+      return AtkScalePickOne(step, run, askPlayer);
     return AtkScaleOp(step, run);
   case EFFECT_SCRIPT_SK_NEGATE_ATTACK:
     /* Nothing to do: the attack was cancelled when its window opened (IsTrapTriggered TRUE). See effect_trap_window.h. */

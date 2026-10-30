@@ -24368,10 +24368,10 @@
       "password": [4, 1, 4, 8, 2, 5, 9, 8],
       "description": {
         "symbol": "gDescription_MirageOfNightmare",
-        "pages": "Once per turn, during your opponent's Standby Phase: Draw cards until you have 4 cards in your hand. If you do, during your next Standby Phase after that: Randomly discard the same number of cards you drew (or your entire hand, if you do not have enough cards)."
+        "pages": "Once per turn, during your opponent's Standby Phase: Draw cards until you have 4 cards in your hand."
       },
       "effect_texts": {
-        "popup_1": "Opponent Standby: Draw until 4. Your Standby: Randomly discard equal number (or whole hand)."
+        "popup_1": "Once per turn, during your opponent's Standby Phase: Draw cards until you have 4 cards in your hand."
       }
     },
     {
@@ -26093,10 +26093,10 @@
       "password": [6, 4, 6, 9, 7, 2, 3, 1],
       "description": {
         "symbol": "gDescription_TrapDustshoot",
-        "pages": "Activate only if your opponent has 4 or more cards in their hand. Look at your opponent's hand, select 1 Monster Card in it, and return that card to its owner's Deck."
+        "pages": "At the start of your opponent's turn, if they have 4 or more cards in hand: return 1 Monster Card from their hand to their Deck."
       },
       "effect_texts": {
-        "popup_1": "Activate only if your opponent has 4 or more cards in their hand. Look at your opponent's hand, select 1 Monster Card in it, and return that card to its owner's Deck."
+        "popup_1": "At the start of your opponent's turn, if they have 4 or more cards in hand: return 1 Monster Card from their hand to their Deck."
       }
     },
     {
@@ -26505,10 +26505,10 @@
       "password": [6, 1, 1, 6, 6, 9, 8, 8],
       "description": {
         "symbol": "gDescription_WildNaturesRelease",
-        "pages": "Target 1 Beast or Beast-Warrior-Type monster; it gains ATK equal to its current DEF until the End Phase. During the End Phase, destroy it."
+        "pages": "Target 1 face-up Beast or Beast-Warrior you control: It gains ATK equal to its DEF; destroy it during the End Phase."
       },
       "effect_texts": {
-        "popup_1": "Target 1 Beast/Beast-Warrior; ATK equals DEF until End Phase, Then destroy."
+        "popup_1": "Target 1 face-up Beast or Beast-Warrior you control: It gains ATK equal to its DEF; destroy it during the End Phase."
       }
     },
     {

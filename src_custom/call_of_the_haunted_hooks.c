@@ -1,4 +1,5 @@
 #include "global.h"
+#include "effect_events.h"
 #include "ancient_gear_attack_lock.h"
 #include "common-chax.h"
 #include "aroma_jar.h"
@@ -360,7 +361,7 @@ void TryResumeInterruptedAttackAfterCallOfTheHaunted(void)
 
   if (ShouldRedirectToRevivedMonster(&defenderTurnCol)) {
     defender = gTurnZones[INACTIVE_DUELIST_MONSTER_ROW][defenderTurnCol];
-    defender->isFaceUp = TRUE;
+    EffectEvent_FlipFaceUp(defender);
     TryAromaJarOnFaceUp(defender);
     TryActivateFlipDeckSearchOnFaceUp(defender);
 
@@ -384,7 +385,7 @@ void TryResumeInterruptedAttackAfterCallOfTheHaunted(void)
     if (defender->id == CARD_NONE)
       return;
 
-    defender->isFaceUp = TRUE;
+    EffectEvent_FlipFaceUp(defender);
     TryAromaJarOnFaceUp(defender);
     TryActivateFlipDeckSearchOnFaceUp(defender);
 

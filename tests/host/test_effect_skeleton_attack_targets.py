@@ -347,11 +347,11 @@ class TestAttackSourceChecks(unittest.TestCase):
                         hits.append(f"{rel}: {name}")
         self.assertEqual(hits, [])
 
-    def test_event_handler_reservation_covers_fifteen_events(self):
+    def test_event_handler_reservation_covers_sixteen_events(self):
         ram = _read(RAM_MAP)
-        self.assertIn("_kernel_malloc_ewram_array gEffectEventHandlers, 0x780", ram)
-        self.assertIn("_kernel_malloc_ewram_array gEffectEventHandlerCounts, 15", ram)
-        self.assertIn("EFFECT_EVENT_COUNT(15) * EFFECT_EVENT_MAX_SUBSCRIBERS(32) * 4 = 1920", ram)
+        self.assertIn("_kernel_malloc_ewram_array gEffectEventHandlers, 0x800", ram)  # S7b adds ON_FLIP (16 events)
+        self.assertIn("_kernel_malloc_ewram_array gEffectEventHandlerCounts, 16", ram)
+        self.assertIn("EFFECT_EVENT_COUNT(16) * EFFECT_EVENT_MAX_SUBSCRIBERS(32) * 4 = 2048", ram)
         self.assertIn("gEffectAtkBattleOnly, 0xA", ram)
 
 
@@ -361,7 +361,7 @@ class TestScreenshotLayoutAndTally(unittest.TestCase):
         self.assertIn('static const u8 sShot_Title_PaladinOfWhiteDragon[] APPEND_RODATA = "Paladin of White Dragon";',
                       _read(MECH_SCRIPTS))
         names = re.findall(r"MECHANICS_TUTORIAL_ENTRY\((\w+),", _read(MECH_TABLE))
-        self.assertEqual(len(names), 32)  # S7a appends White-Horned Dragon (--layout 32)
+        self.assertEqual(len(names), 33)  # S7a appends White-Horned Dragon (--layout 32); S7b appends Wild Nature's Release (--layout 33)
         self.assertEqual(names[30], "sScreenshotLayout_PaladinOfWhiteDragon")  # --layout 31
 
     def test_paladin_layout_has_a_face_up_attacker_and_a_face_down_defense_target(self):
@@ -397,7 +397,7 @@ class TestOpValuesAreStable(unittest.TestCase):
     def test_atk_scale_keeps_the_value_it_had_before_s6b(self):
         ops = self._ops()
         self.assertEqual(ops.index("EFFECT_SCRIPT_SK_ATK_SCALE"), 55)  # 55 at HEAD (315a926) and before S6b
-        self.assertEqual(ops[-1], "EFFECT_SCRIPT_SK_COIN")
+        self.assertEqual(ops[-1], "EFFECT_SCRIPT_SK_RETURN_TO_DECK")  # S7b appends SK_RETURN_TO_DECK after SK_COIN
 
     def test_the_generator_maps_names_not_numbers(self):
         self.assertEqual(GEN.OP_ENUM["SK_ATK_SCALE"], "EFFECT_SCRIPT_SK_ATK_SCALE")

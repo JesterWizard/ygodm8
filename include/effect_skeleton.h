@@ -25,8 +25,14 @@ enum EffectWho {
 enum EffectAtkFactor {
   EFFECT_ATK_DOUBLE = 0,
   EFFECT_ATK_HALF = 1,
-  EFFECT_ATK_ZERO = 2
+  EFFECT_ATK_ZERO = 2,
+  /* Adds the monster's current final DEF to its ATK (not the ATTACKER form). */
+  EFFECT_ATK_ADD_DEF = 3
 };
+
+/* s0 of SK_ATK_SCALE ("destroy_at_end_phase": true): the monsters the step changed are destroyed at the End Phase. The step
+ * records the exact zones it changed (EffectSkeleton_RecordDelayedDestroyZone), not a filter. */
+#define EFFECT_ATK_DESTROY_AT_END_PHASE 1
 
 /* a1 of zone-taking SK ops (and a1 of SK_SPECIAL_SUMMON as "from"). SK_SPECIAL_SUMMON takes a0 = to_who (the duelist whose
  * field gets the monster) and s0 = from_who (whose Deck / GY / hand it comes from), each EFFECT_WHO_SELF or EFFECT_WHO_OPP. */
@@ -254,6 +260,9 @@ enum DuelActionResult EffectSkeleton_RecordDelayedDestroy(u8 fixedDuelist, u8 fi
 void EffectSkeleton_RunDelayedDestroys(void);
 /* Clears every slot (duel start). */
 void EffectSkeleton_ResetDelayedDestroys(void);
+/* Records one fixed monster zone (SK_ATK_SCALE destroy_at_end_phase): its card id, to be destroyed at the End Phase if the
+ * zone still holds it. FALSE for a zone that is not a fixed monster cell or is empty. Never blocks. */
+u8 EffectSkeleton_RecordDelayedDestroyZone(const struct DuelCard *zone);
 
 /* Target-bound rules (SK_BIND, src_custom/effect_system/effect_bind.c). A binding is made by a continuous
  * spell (the binder) on a face-up backrow zone, to one monster of either side (any face). Its rule bits are
@@ -359,6 +368,8 @@ u8 EffectCond_SkelOppSummon(struct EffectCtx *ctx);
  * event's defender, and the event's timing (before the battle or after damage) is the row's. */
 u8 EffectCond_SkelAttackDeclared(struct EffectCtx *ctx);
 u8 EffectCond_SkelAttacked(struct EffectCtx *ctx);
+/* ON_FLIP (monsters): the event names this card (a Set turned face-up), then the target gate. */
+u8 EffectCond_SkelSelfFlipped(struct EffectCtx *ctx);
 /* The monster that declared the attack (the attack window's origin), while it is still on its cell. NULL otherwise. */
 struct DuelCard *EffectSkeleton_AttackOriginZone(void);
 /* Trap events (TRAP_ON_*): the trap is a copy of the owner in the backrow of the duelist the event names, Set or

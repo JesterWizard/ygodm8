@@ -224,7 +224,7 @@ class RemovedLegacyTests(unittest.TestCase):
         self.assertIn("sScreenshotLayout_LimiterRemoval", _read(LAYOUTS_H))
         self.assertIn("sScreenshotLayout_LimiterRemoval APPEND_RODATA", _read(LAYOUTS_C))
         entries = [line for line in _read(MECH_TABLE).split("\n") if "MECHANICS_TUTORIAL_ENTRY(" in line]
-        self.assertEqual(len(entries), 32)  # S7a appends White-Horned Dragon (--layout 32). S6a appends Gravity Bind and Mirror Wall after Limiter Removal; S6b appends Paladin
+        self.assertEqual(len(entries), 33)  # S7b appends Wild Nature's Release (--layout 33). S7a appends White-Horned Dragon (--layout 32). S6a appends Gravity Bind and Mirror Wall after Limiter Removal; S6b appends Paladin
         self.assertIn("sScreenshotLayout_LimiterRemoval", entries[27])  # --layout 28
         self.assertIn("sShot_Title_LimiterRemoval", _read(MECH_SCRIPTS))
 

@@ -1,4 +1,5 @@
 #include "global.h"
+#include "effect_events.h"
 #include "ancient_gear_attack_lock.h"
 #include "common-chax.h"
 #include "aroma_jar.h"
@@ -184,7 +185,7 @@ void TryResumeInterruptedAttackAfterDrainingShield(void)
     if (defender->id == CARD_NONE)
       return;
 
-    defender->isFaceUp = TRUE;
+    EffectEvent_FlipFaceUp(defender);
     TryAromaJarOnFaceUp(defender);
     TryActivateFlipDeckSearchOnFaceUp(defender);
     defenderFixedCol = FixedColForTurnZone(sAttackResume.defenderRow, sAttackResume.defenderCol);

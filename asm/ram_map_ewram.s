@@ -701,9 +701,9 @@ _kernel_malloc_ewram gBuyShopPackView, 1
 _kernel_malloc_ewram_array gBuyShopPackStock, 16
 
 @ Effect data system Phase 3+: event subscribers + generic OPT card ids.
-@ Handlers: EFFECT_EVENT_COUNT(15) * EFFECT_EVENT_MAX_SUBSCRIBERS(32) * 4 = 1920
-_kernel_malloc_ewram_array gEffectEventHandlers, 0x780
-_kernel_malloc_ewram_array gEffectEventHandlerCounts, 15
+@ Handlers: EFFECT_EVENT_COUNT(16) * EFFECT_EVENT_MAX_SUBSCRIBERS(32) * 4 = 2048
+_kernel_malloc_ewram_array gEffectEventHandlers, 0x800
+_kernel_malloc_ewram_array gEffectEventHandlerCounts, 16
 @ OPT: EFFECT_OPT_MAX_CARDS(48) * u16 = 96
 _kernel_malloc_ewram_array gEffectOptUsedIds, 96
 _kernel_malloc_ewram gEffectOptUsedCount, 1

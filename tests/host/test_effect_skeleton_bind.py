@@ -252,8 +252,9 @@ class TestPerCopyTurnRows(unittest.TestCase):
         turn = [s for s in data["scripts"] if s.get("trigger") in ("ON_STANDBY", "ON_END_PHASE")]
         # B3b adds the Standby rows of Burning Land (two) and Mask of the Accursed (one). S4a adds the two Silent
         # Swordsman Standby pilots (ON_STANDBY).
+        # S7b adds Mirage of Nightmare (ON_END_PHASE, the opponent's Standby draw).
         self.assertEqual(sorted(s["cardId"] for s in turn),
-                         ["BURNING_LAND", "BURNING_LAND", "MASK_OF_THE_ACCURSED", "NIGHTMARE_WHEEL",
+                         ["BURNING_LAND", "BURNING_LAND", "MASK_OF_THE_ACCURSED", "MIRAGE_OF_NIGHTMARE", "NIGHTMARE_WHEEL",
                           "SILENT_MAGICIAN_LV4", "SILENT_SWORDSMAN_LV3", "SILENT_SWORDSMAN_LV5"])
         standby = [r for r in _registry_rows(CARD) if "EFFECT_EVENT_ON_TURN_STANDBY" in r]
         self.assertEqual(len(standby), 1)
@@ -330,7 +331,7 @@ class TestLegacyWiringRemoved(unittest.TestCase):
     def test_tally_row_and_total_updated(self):
         tally = _read(TALLY_MD)
         self.assertNotIn("nightmare_wheel.c", tally)
-        self.assertIn("- `1144` effects", tally)  # S7a removes six rows (1150 - 6)  # S6a removed four tally rows (1159 - 4); B3b removed nine tally rows (1187 - 9); S4a removed four (1178 - 4); S4b removed four (1174 - 4); S5a four (1167 - 4)
+        self.assertIn("- `1141` effects", tally)  # S7b removes three rows (1144 - 3)  # S7a removes six rows (1150 - 6)  # S6a removed four tally rows (1159 - 4); B3b removed nine tally rows (1187 - 9); S4a removed four (1178 - 4); S4b removed four (1174 - 4); S5a four (1167 - 4)
 
     def test_pre_activation_branch_and_cursor_cases_are_gone(self):
         text = _read(CODE_8043_C)

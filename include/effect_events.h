@@ -39,6 +39,9 @@ enum EffectEventId {
   /* A monster was attacked: cardId / zone / fixedRow / col = the defender (this monster); controller = its duelist (fixed).
    * Emitted twice per attack: before the battle (flags 0) and after it (flags EFFECT_EVENT_ATTACK_AFTER_DAMAGE). */
   EFFECT_EVENT_ON_ATTACKED,
+  /* A face-down (Set) monster was turned face-up: cardId / zone / fixedRow / col = the monster; controller = its duelist (fixed).
+   * Emitted once per flip, after the flip (EffectEvent_EmitFlipped). Not in the AI simulation. */
+  EFFECT_EVENT_ON_FLIP,
   EFFECT_EVENT_COUNT
 };
 
@@ -90,6 +93,13 @@ void EffectEvent_EmitSentToGraveyard(struct DuelCard *zone);
  * then the battle-only ATK changes end (EffectAtkScale_EndBattle). */
 void EffectEvent_EmitAttackDeclared(struct DuelCard *defender);
 void EffectEvent_AttackResolved(struct DuelCard *defender);
+/* ON_FLIP, after a flip. wasSet is TRUE when the monster was a Set (face-down) before it was turned face-up, so the caller
+ * computes it before it sets isFaceUp (zone->isDefending && !zone->isFaceUp). Nothing is emitted when wasSet is FALSE, or in the
+ * AI simulation (gHideEffectText). */
+void EffectEvent_EmitFlipped(struct DuelCard *zone, u8 wasSet);
+/* Sets zone face-up in a battle or trap flow (a Set defender is turned over), then EffectEvent_EmitFlipped for it. The callers'
+ * other face-up work runs after this, as it did with the plain isFaceUp assignment. */
+void EffectEvent_FlipFaceUp(struct DuelCard *zone);
 /* TRUE when a ClearZone of dst must not report a send (the copy goes to or from a hand slot). Set by CopyCard. */
 u8 EffectEvent_ShouldSuppressSentToGyOnCopy(const struct DuelCard *dst, const struct DuelCard *src);
 

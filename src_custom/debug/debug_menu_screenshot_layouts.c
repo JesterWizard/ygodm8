@@ -803,3 +803,30 @@ const struct TimedDuelLayout sScreenshotLayout_WhiteHornedDragon APPEND_RODATA =
   2,
   CARD_NONE,
 };
+
+/* Wild Nature's Release (Spell) is in the player's hand. Prevent Rat (Beast, Normal, Level 4: ATK 500 / DEF 2000) is face-up in
+ * attack position in the player's monster row (board row 2, col 0). The opponent's Kuriboh is face-up in its monster row (board
+ * row 1, col 0). turnNumber 2. Inputs: A on Wild Nature's Release in the hand, activate it, then A on Prevent Rat. Expect Prevent
+ * Rat to show ATK 2500 (500 + DEF 2000) until the End Phase, when it is destroyed. */
+const struct TimedDuelLayout sScreenshotLayout_WildNaturesRelease APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(KURIBOH), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(PREVENT_RAT), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_FACEUP(WILD_NATURES_RELEASE), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+};

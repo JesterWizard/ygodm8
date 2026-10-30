@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `1144` effects
+- `1141` effects
 
 ## Tally
 
@@ -421,13 +421,10 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Thunder Dragon Titan` | `src_custom/activated_effects/thunder_dragon_titan.c` |
 | `activated_effects` | `Timaeus The Knight Of Destiny` | `src_custom/activated_effects/timaeus_the_knight_of_destiny.c` |
 | `activated_effects` | `Time Magic Hammer` | `src_custom/activated_effects/time_magic_hammer.c` |
-| `activated_effects` | `Tornado Bird` | `src_custom/activated_effects/tornado_bird.c` |
 | `trap_effects` | `Tornado Wall` | `src_custom/trap_effects/tornado_wall.c` |
 | `spell_effects` | `Toon World` | `src_custom/spell_effects/toon_world.c` |
 | `spell_effects` | `Toon World` | `src_custom/spell_effects/toon_world.c` |
-| `activated_effects` | `Tornado Bird` | `src_custom/activated_effects/tornado_bird.c` |
 | `spell_effects` | `Vision Fusion` | `src_custom/spell_effects/vision_fusion.c` |
-| `trap_effects` | `Trap Dustshoot` | `src_custom/trap_effects/trap_dustshoot.c` |
 | `trap_effects` | `Tyrant Wing` | `src_custom/trap_effects/tyrant_wing.c` |
 | `activated_effects` | `Tyrant Burst Dragon` | `src_custom/activated_effects/tyrant_burst_dragon.c` |
 | `activated_effects` | `Ultimate Conductor Tyranno` | `src_custom/activated_effects/ultimate_conductor_tyranno.c` |
