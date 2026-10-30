@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `1121` effects
+- `1114` effects
 
 ## Tally
 
@@ -35,14 +35,10 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `spell_effects` | `Soul Exchange` | `src_custom/spell_effects/soul_exchange.c` |
 | `spell_effects` | `Mage Power` | `src_custom/spell_effects/mage_power.c` |
 | `spell_effects` | `United We Stand` | `src_custom/spell_effects/united_we_stand.c` |
-| `spell_effects` | `Mystical Space Typhoon` | `src_custom/spell_effects/mystical_space_typhoon.c` |
 | `spell_effects` | `Double Summon` | `src_custom/spell_effects/double_summon.c` |
 | `spell_effects` | `Cost Down` | `src_custom/spell_effects/cost_down.c` |
-| `spell_effects` | `Ancient Rules` | `src_custom/spell_effects/ancient_rules.c` |
-| `spell_effects` | `Sage's Stone` | `src_custom/spell_effects/sages_stone.c` |
 | `spell_effects` | `Riryoku` | `src_custom/spell_effects/riryoku.c` |
 | `spell_effects` | `Goblin Thief` | `src_custom/spell_effects/goblin_thief.c` |
-| `spell_effects` | `Block Attack` | `src_custom/spell_effects/block_attack.c` |
 | `spell_effects` | `Delinquent Duo` | `src_custom/spell_effects/delinquent_duo.c` |
 | `spell_effects` | `Confiscation` | `src_custom/spell_effects/confiscation.c` |
 | `spell_effects` | `Meteor of Destruction` | `src_custom/spell_effects/meteor_of_destruction.c` |
@@ -61,7 +57,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `spell_effects` | `Thousand Knives` | `src_custom/spell_effects/thousand_knives.c` |
 | `spell_effects` | `Knight's Title` | `src_custom/spell_effects/knights_title.c` |
 | `spell_effects` | `Kishido Spirit` | `src_custom/spell_effects/kishido_spirit.c` |
-| `spell_effects` | `Soul Taker` | `src_custom/spell_effects/soul_taker.c` |
 | `spell_effects` | `Creature Swap` | `src_custom/spell_effects/creature_swap.c` |
 | `spell_effects` | `Precious Cards From Beyond` | `src_custom/spell_effects/precious_cards_from_beyond.c` |
 | `spell_effects` | `Final Countdown` | `src_custom/spell_effects/final_countdown.c` |
@@ -190,7 +185,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `trap_effects` | `Mirror Force` | `src_custom/trap_effects/mirror_force.c` |
 | `trap_effects` | `Level Limit Area A` | `src_custom/trap_effects/level_limit_area_a.c` |
 | `activated_effects` | `Blowback Dragon` | `src_custom/activated_effects/blowback_dragon.c` |
-| `spell_effects` | `Book Of Life` | `src_custom/spell_effects/book_of_life.c` |
 | `spell_effects` | `Diffusion Wave Motion` | `src_custom/spell_effects/diffusion_wave_motion.c` |
 | `activated_effects` | `Elemental Hero Rampart Blaster` | `src_custom/activated_effects/elemental_hero_rampart_blaster.c` |
 | `spell_effects` | `Dedication Through Light And Darkness` | `src_custom/spell_effects/dedication_through_light_and_darkness.c` |
@@ -387,7 +381,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `spell_effects` | `Scapegoat` | `src_custom/spell_effects/scapegoat.c` |
 | `spell_effects` | `Second Coin Toss` | `src_custom/spell_effects/second_coin_toss.c` |
 | `spell_effects` | `Secret Village Of The Spellcasters` | `src_custom/spell_effects/secret_village_of_the_spellcasters.c` |
-| `spell_effects` | `Share The Pain` | `src_custom/spell_effects/share_the_pain.c` |
 | `trap_effects` | `Spark Blaster` | `src_custom/trap_effects/spark_blaster.c` |
 | `spell_effects` | `Skyscraper 2 Hero City` | `src_custom/spell_effects/skyscraper_2_hero_city.c` |
 | `spell_effects` | `The A Forces` | `src_custom/spell_effects/the_a_forces.c` |

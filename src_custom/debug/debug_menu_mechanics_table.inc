@@ -66,3 +66,7 @@
                            sShot_Title_WildNaturesRelease, NULL, NULL, CARD_NONE)
   MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_TornadoBird, DUELIST_TRISTAN_092,
                            sShot_Title_TornadoBird, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_MysticalSpaceTyphoon, DUELIST_TRISTAN_092,
+                           sShot_Title_MysticalSpaceTyphoon, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_Kaibaman, DUELIST_TRISTAN_092,
+                           sShot_Title_Kaibaman, NULL, NULL, CARD_NONE)

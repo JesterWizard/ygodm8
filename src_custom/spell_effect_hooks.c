@@ -5,7 +5,6 @@
 #include "constants/spell_effects.h"
 #include "cost_down.h"
 #include "custom_field_spell.h"
-#include "soul_taker.h"
 #include "spell_effects.h"
 #include "imperial_order.h"
 #include "royal_decree.h"
@@ -58,14 +57,12 @@ static u8 SpellHandlesOwnTrapResponse(u16 spellId, u8 spellEffect)
   switch (spellId) {
     case MAGE_POWER:
     case UNITED_WE_STAND:
-    case MYSTICAL_SPACE_TYPHOON:
     case RIRYOKU:
     case WAVE_MOTION_CANNON:
     case GOBLIN_THIEF:
     case DELINQUENT_DUO:
     case CONFISCATION:
     case METEOR_OF_DESTRUCTION:
-    case BLOCK_ATTACK:
     case BOOK_OF_MOON:
     case H_HEATED_HEART:
     case E_EMERGENCY_CALL:
@@ -73,7 +70,6 @@ static u8 SpellHandlesOwnTrapResponse(u16 spellId, u8 spellEffect)
     case BOOK_OF_TAIYOU:
     case DE_FUSION:
     case DIFFUSION_WAVE_MOTION:
-    case SOUL_TAKER:
     case CREATURE_SWAP:
     case THUNDER_CRASH:
     case RAIN_OF_MERCY:

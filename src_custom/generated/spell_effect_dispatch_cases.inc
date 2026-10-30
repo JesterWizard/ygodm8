@@ -56,9 +56,6 @@
     case ANCIENT_LEAF:
       EffectANCIENT_LEAF();
       return;
-    case ANCIENT_RULES:
-      EffectAncientRules();
-      return;
     case ANTE:
       EffectANTE();
       return;
@@ -101,14 +98,8 @@
     case BIG_EVOLUTION_PILL:
       EffectBIG_EVOLUTION_PILL();
       return;
-    case BLOCK_ATTACK:
-      EffectBlockAttack();
-      return;
     case BOND_BETWEEN_TEACHER_AND_STUDENT:
       EffectBOND_BETWEEN_TEACHER_AND_STUDENT();
-      return;
-    case BOOK_OF_LIFE:
-      EffectBookOfLife();
       return;
     case BOOK_OF_MOON:
       EffectBookOfMoon();
@@ -238,9 +229,6 @@
       return;
     case DARK_MAGIC_ATTACK:
       EffectDARK_MAGIC_ATTACK();
-      return;
-    case DARK_MAGIC_CURTAIN:
-      EffectDarkMagicCurtain();
       return;
     case DARK_MAGIC_INHERITANCE:
       EffectDARK_MAGIC_INHERITANCE();
@@ -605,9 +593,6 @@
     case MORPHTRONIC_RUSTY_ENGINE:
       EffectMORPHTRONIC_RUSTY_ENGINE();
       return;
-    case MYSTICAL_SPACE_TYPHOON:
-      EffectMysticalSpaceTyphoon();
-      return;
     case MYSTIC_MINE:
       EffectMYSTIC_MINE();
       return;
@@ -731,9 +716,6 @@
     case R_RIGHTEOUS_JUSTICE:
       EffectRRighteousJustice();
       return;
-    case SAGES_STONE:
-      EffectSagesStone();
-      return;
     case SALVAGE:
       EffectSALVAGE();
       return;
@@ -754,9 +736,6 @@
       return;
     case SHARD_OF_GREED:
       EffectSHARD_OF_GREED();
-      return;
-    case SHARE_THE_PAIN:
-      EffectSHARE_THE_PAIN();
       return;
     case SHIELD_AND_SWORD:
       EffectShieldAndSword();
@@ -781,9 +760,6 @@
       return;
     case SOUL_SERVANT:
       EffectSOUL_SERVANT();
-      return;
-    case SOUL_TAKER:
-      EffectSoulTaker();
       return;
     case SPELL_CHRONICLE:
       EffectSPELL_CHRONICLE();

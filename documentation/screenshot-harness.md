@@ -123,6 +123,8 @@ comments; they are not checked on every run.
 | 32 | White-Horned Dragon | Tributing Baby Dragon summons White-Horned Dragon; its On-Summon banishes 3 Spells and gives +1500 ATK and DEF |
 | 33 | Wild Nature's Release | Prevent Rat shows ATK 2500 (500 + DEF 2000) until the End Phase |
 | 34 | Tornado Bird | A Set Tornado Bird flips and returns two Spell or Trap cards to their owners' hands, then attacks for 1100 |
+| 35 | Mystical Space Typhoon vs Solemn Judgment | Solemn Judgment negates Mystical Space Typhoon and destroys it in the player's Spell zone; Mirror Wall stays face-up |
+| 36 | Kaibaman | Kaibaman's effect tributes itself and Special Summons Blue-Eyes White Dragon from the hand |
 
 ## Input tips
 

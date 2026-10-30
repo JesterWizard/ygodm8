@@ -31,7 +31,6 @@ extern u8 CanActivateA_WINGBEAT_OF_GIANT_DRAGON(void);
 extern u8 CanActivateBERSERKER_SOUL(void);
 extern u8 CanActivateBIG_EVOLUTION_PILL(void);
 extern u8 CanActivateBOND_BETWEEN_TEACHER_AND_STUDENT(void);
-extern u8 CanActivateBookOfLife(void);
 extern u8 CanActivateBUBBLE_BLASTER(void);
 extern u8 CanActivateCELESTIAL_SWORD_EATOS(void);
 extern u8 CanActivateCHAIN_STRIKE(void);
@@ -112,7 +111,6 @@ extern u8 CanActivateREPTILANNE_RAGE(void);
 extern u8 CanActivateREPTILIANNE_POISON(void);
 extern u8 CanActivateREPTILIANNE_SPAWN(void);
 extern u8 CanActivateROYAL_TRIBUTE(void);
-extern u8 CanActivateSHARE_THE_PAIN(void);
 extern u8 CanActivateSNAKE_RAIN(void);
 extern u8 CanActivateSOLAR_RECHARGE(void);
 extern u8 CanActivateSPELL_GEAR(void);
@@ -145,7 +143,6 @@ static const struct SpellActivationGateEntry sSpellActivationGates[] __attribute
   { BERSERKER_SOUL, CanActivateBERSERKER_SOUL, TRUE },
   { BIG_EVOLUTION_PILL, CanActivateBIG_EVOLUTION_PILL, TRUE },
   { BOND_BETWEEN_TEACHER_AND_STUDENT, CanActivateBOND_BETWEEN_TEACHER_AND_STUDENT, TRUE },
-  { BOOK_OF_LIFE, CanActivateBookOfLife, TRUE },
   { BUBBLE_BLASTER, CanActivateBUBBLE_BLASTER, TRUE },
   { CELESTIAL_SWORD_EATOS, CanActivateCELESTIAL_SWORD_EATOS, TRUE },
   { CHAIN_STRIKE, CanActivateCHAIN_STRIKE, TRUE },
@@ -226,7 +223,6 @@ static const struct SpellActivationGateEntry sSpellActivationGates[] __attribute
   { REPTILIANNE_POISON, CanActivateREPTILIANNE_POISON, TRUE },
   { REPTILIANNE_SPAWN, CanActivateREPTILIANNE_SPAWN, TRUE },
   { ROYAL_TRIBUTE, CanActivateROYAL_TRIBUTE, TRUE },
-  { SHARE_THE_PAIN, CanActivateSHARE_THE_PAIN, TRUE },
   { SNAKE_RAIN, CanActivateSNAKE_RAIN, TRUE },
   { SOLAR_RECHARGE, CanActivateSOLAR_RECHARGE, TRUE },
   { SPELL_GEAR, CanActivateSPELL_GEAR, TRUE },

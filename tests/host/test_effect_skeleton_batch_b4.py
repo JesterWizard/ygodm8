@@ -289,10 +289,11 @@ class TestScreenshotLayout(unittest.TestCase):
         self.assertIn('static const u8 sShot_Title_HorusTheBlackFlameDragonLv6[] APPEND_RODATA = "Horus the Black Flame Dragon LV6";',
                       _read(MECH_SCRIPTS))
         # S7a appends White-Horned Dragon, S7b Wild Nature's Release, S8 Tornado Bird; this test checks the entries before them.
-        entries = re.findall(r"MECHANICS_TUTORIAL_ENTRY\((\w+),", _read(MECH_TABLE))[:-3]
+        entries = re.findall(r"MECHANICS_TUTORIAL_ENTRY\((\w+),", _read(MECH_TABLE))[:-5]
         self.assertEqual(entries[-6], "sScreenshotLayout_HorusTheBlackFlameDragonLv6")  # S5a appended Ring, S5b Limiter Removal (S6a/S6b after)
         self.assertEqual(entries[-5], "sScreenshotLayout_RingOfDestruction")
         self.assertEqual(entries[-4], "sScreenshotLayout_LimiterRemoval")
+        # C4b: [:-5] strips MST and Kaibaman too.
         # S6a appended Gravity Bind (--layout 29) and Mirror Wall (--layout 30)
         self.assertEqual(entries[-3], "sScreenshotLayout_GravityBind")
         self.assertEqual(entries[-2], "sScreenshotLayout_MirrorWall")

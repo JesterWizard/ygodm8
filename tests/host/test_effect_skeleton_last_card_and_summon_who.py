@@ -234,7 +234,7 @@ class CardTextTests(unittest.TestCase):
 
     def test_tally_rows_and_total(self):
         tally = _read(TALLY_MD)
-        self.assertIn("- `1121` effects", tally)  # S7a removes six rows (1150 - 6)  # S6a removes four rows (1159 - 4); S5b removes four rows (1163 - 4)  # C2 removes eight rows (1137 - 8)
+        self.assertIn("- `1114` effects", tally)  # S7a removes six rows (1150 - 6)  # S6a removes four rows (1159 - 4); S5b removes four rows (1163 - 4)  # C2 removes eight rows (1137 - 8)
         for name in ("ring_of_destruction.c", "autonomous_action_unit.c", "thestalos_the_firestorm_monarch.c",
                      "magicians_circle.c"):
             self.assertNotIn(name, tally)
@@ -246,12 +246,12 @@ class RingLayoutTests(unittest.TestCase):
         self.assertIn('static const u8 sShot_Title_RingOfDestruction[] APPEND_RODATA = "Ring of Destruction";',
                       _read(MECH_SCRIPTS))
         names = re.findall(r"MECHANICS_TUTORIAL_ENTRY\((\w+),", _read(MECH_TABLE))
-        self.assertEqual(len(names), 34)  # S8 appends Tornado Bird (--layout 34). S7b: Wild Nature's Release is --layout 33. S7a: White-Horned Dragon is --layout 32; --layout 27 (Ring, S5a); --layout 28 is Limiter Removal (S5b); 29 and 30 are S6a; 31 is S6b
+        self.assertEqual(len(names), 36)  # C4b appends MST (--layout 35) and Kaibaman (--layout 36). S8 appends Tornado Bird (--layout 34). S7b: Wild Nature's Release is --layout 33. S7a: White-Horned Dragon is --layout 32; --layout 27 (Ring, S5a); --layout 28 is Limiter Removal (S5b); 29 and 30 are S6a; 31 is S6b
         self.assertEqual(names[26], "sScreenshotLayout_RingOfDestruction")
-        self.assertEqual(names[-4], "sScreenshotLayout_PaladinOfWhiteDragon")  # S7b adds Wild Nature's Release after White-Horned; S8 adds Tornado Bird last
-        self.assertEqual(names[-3], "sScreenshotLayout_WhiteHornedDragon")
-        self.assertEqual(names[-5], "sScreenshotLayout_MirrorWall")
-        self.assertEqual(names[-7], "sScreenshotLayout_LimiterRemoval")  # S7a adds White-Horned Dragon after Paladin
+        self.assertEqual(names[-6], "sScreenshotLayout_PaladinOfWhiteDragon")  # S7b adds Wild Nature's Release after White-Horned; S8 adds Tornado Bird last
+        self.assertEqual(names[-5], "sScreenshotLayout_WhiteHornedDragon")
+        self.assertEqual(names[-7], "sScreenshotLayout_MirrorWall")
+        self.assertEqual(names[-9], "sScreenshotLayout_LimiterRemoval")  # S7a adds White-Horned Dragon after Paladin
 
     def test_layout_board_and_life_points(self):
         text = _read(LAYOUTS_C)

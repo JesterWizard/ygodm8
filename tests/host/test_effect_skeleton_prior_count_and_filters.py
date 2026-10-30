@@ -188,7 +188,7 @@ class LegacyRemovedTests(unittest.TestCase):
 
     def test_tally_total_and_rows(self):
         tally = _read(TALLY_MD)
-        self.assertIn("- `1121` effects", tally)  # S7b: 1144 - 3 rows (Tornado Bird x2, Trap Dustshoot). 1150 - 6 rows (Bottomless x2, Manju x2, Bazoo, White-Horned)  # C2 removes eight rows (1137 - 8)
+        self.assertIn("- `1114` effects", tally)  # S7b: 1144 - 3 rows (Tornado Bird x2, Trap Dustshoot). 1150 - 6 rows (Bottomless x2, Manju x2, Bazoo, White-Horned)  # C2 removes eight rows (1137 - 8)
         for name in ("bottomless_shifting_sand.c", "manju_of_the_ten_thousand_hands.c", "bazoo_the_soul_eater.c",
                      "white_horned_dragon.c"):
             self.assertNotIn(name, tally)
@@ -200,7 +200,7 @@ class ScreenshotLayoutTests(unittest.TestCase):
         self.assertIn('static const u8 sShot_Title_WhiteHornedDragon[] APPEND_RODATA = "White-Horned Dragon";',
                       _read(MECH_SCRIPTS))
         names = re.findall(r"MECHANICS_TUTORIAL_ENTRY\((\w+),", _read(MECH_TABLE))
-        self.assertEqual(len(names), 34)  # S8 appends Tornado Bird (--layout 34). S7b appends Wild Nature's Release (--layout 33)
+        self.assertEqual(len(names), 36)  # C4b appends MST (--layout 35) and Kaibaman (--layout 36). S8 appends Tornado Bird (--layout 34). S7b appends Wild Nature's Release (--layout 33)
         self.assertEqual(names[31], "sScreenshotLayout_WhiteHornedDragon")  # --layout 32
         self.assertEqual(names[32], "sScreenshotLayout_WildNaturesRelease")  # --layout 33
 

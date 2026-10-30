@@ -860,3 +860,56 @@ const struct TimedDuelLayout sScreenshotLayout_TornadoBird APPEND_RODATA = {
   2,
   CARD_NONE,
 };
+
+/* MYSTICAL_SPACE_TYPHOON: opponent backrow has Solemn Judgment (col 0) and Mirror Wall (col 1, the Spell target). Opponent
+ * monster row: Kuriboh (ATK) in col 0. Player monster row: Baby Dragon (ATK) in col 0. Player backrow empty. Player hand
+ * (hands[0]): Mystical Space Typhoon first. Expect Solemn Judgment to negate the Typhoon and destroy it in the player's
+ * Spell zone, with Mirror Wall still face-up. turnNumber 2. */
+const struct TimedDuelLayout sScreenshotLayout_MysticalSpaceTyphoon APPEND_RODATA = {
+  {
+    { TD_SET(SOLEMN_JUDGMENT), TD_SET(MIRROR_WALL), TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(KURIBOH), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(BABY_DRAGON), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_FACEUP(MYSTICAL_SPACE_TYPHOON), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+};
+
+/* KAIBAMAN: opponent monster row has Kuriboh (ATK) in col 0. Player monster row has Kaibaman (ATK) in col 0. Player hand
+ * (hands[0]): Blue-Eyes White Dragon first. Everything else empty. Expect Kaibaman's effect to send itself to the GY as the
+ * tribute and Special Summon Blue-Eyes White Dragon from the hand. turnNumber 2. */
+const struct TimedDuelLayout sScreenshotLayout_Kaibaman APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(KURIBOH), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(KAIBAMAN), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_FACEUP(BLUE_EYES_WHITE_DRAGON), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+};

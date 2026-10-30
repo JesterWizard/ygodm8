@@ -13666,10 +13666,10 @@
       "password": [0, 5, 3, 5, 8, 6, 6, 1],
       "description": {
         "symbol": "gDescription_MysticalSpaceTyphoon",
-        "pages": "Target 1 Spell/Trap on the field; destroy that target."
+        "pages": "Select 1 Spell or Trap card on the field and destroy it."
       },
       "effect_texts": {
-        "popup_1": "Select one spell or trap card on the field and destroy it."
+        "popup_1": "Select 1 Spell or Trap card on the field and destroy it."
       },
       "big_art": "src_custom/assets/cards/80x80/mystical_space_typhoon.huff",
       "big_palette": "src_custom/assets/cards/80x80/mystical_space_typhoon.gbapal",
@@ -13867,10 +13867,10 @@
       "password": [5, 8, 6, 3, 3, 4, 6, 3],
       "description": {
         "symbol": "gDescription_AncientRules",
-        "pages": "Special Summon 1 Level 5 or higher Normal Monster from your hand."
+        "pages": "When this card is activated: Special Summon 1 Level 5 or higher Normal Monster from your hand."
       },
       "effect_texts": {
-        "popup_1": "Special Summon 1 Level 5 or higher Normal Monster from your hand."
+        "popup_1": "When this card is activated: Special Summon 1 Level 5 or higher Normal Monster from your hand."
       },
       "big_art": "src_custom/assets/cards/80x80/ancient_rules.huff",
       "big_palette": "src_custom/assets/cards/80x80/ancient_rules.gbapal",
@@ -14012,10 +14012,10 @@
       "password": [6, 4, 2, 4, 0, 3, 8, 9],
       "description": {
         "symbol": "gDescription_SagesStone",
-        "pages": "If you control a face-up Dark Magician Girl: Special Summon 1 Dark Magician from your hand or Deck."
+        "pages": "If you control a face-up Dark Magician Girl: Special Summon 1 Dark Magician from your Deck."
       },
       "effect_texts": {
-        "popup_1": "If there is a Dark Magician Girl present on your side of the field, special summon a Dark Magician."
+        "popup_1": "If you control a face-up Dark Magician Girl: Special Summon 1 Dark Magician from your Deck."
       },
       "big_art": "src_custom/assets/cards/80x80/sages_stone.huff",
       "big_palette": "src_custom/assets/cards/80x80/sages_stone.gbapal",
@@ -14059,10 +14059,10 @@
       "password": [7, 5, 1, 4, 9, 6, 2, 8],
       "description": {
         "symbol": "gDescription_DarkMagicCurtain",
-        "pages": "Pay half your LP; Special Summon 1 Dark Magician from your Deck. You cannot Summon other monsters the turn you activate this card (but you can Set)."
+        "pages": "Pay half your LP: Special Summon 1 Dark Magician from your Deck."
       },
       "effect_texts": {
-        "popup_1": "Half your life points will be paid to special summon a Dark Magician to the field."
+        "popup_1": "Pay half your LP: Special Summon 1 Dark Magician from your Deck."
       },
       "big_art": "src_custom/assets/cards/80x80/dark_magic_curtain.huff",
       "big_palette": "src_custom/assets/cards/80x80/dark_magic_curtain.gbapal",
@@ -14383,10 +14383,10 @@
       "password": [0, 7, 8, 8, 2, 1, 4, 0],
       "description": {
         "symbol": "gDescription_BlockAttack",
-        "pages": "Target 1 face-up Attack Position monster your opponent controls; change that target to face-up Defense Position."
+        "pages": "Target 1 face-up Attack Position monster your opponent controls; change it to face-up Defense Position."
       },
       "effect_texts": {
-        "popup_1": "Select one attack position monster on the opponent's field and change it to defense position."
+        "popup_1": "Target 1 face-up Attack Position monster your opponent controls; change it to face-up Defense Position."
       }
     },
     {
@@ -15730,7 +15730,7 @@
       "password": [8, 1, 5, 1, 0, 1, 5, 7],
       "description": {
         "symbol": "gDescription_SoulTaker",
-        "pages": "Target 1 face-up monster your opponent controls; destroy that target, then your opponent gains 1000 LP."
+        "pages": "Destroy 1 monster your opponent controls. Your opponent gains 1000 Life Points."
       },
       "effect_texts": {
         "popup_1": "Destroy 1 monster your opponent controls. Your opponent gains 1000 Life Points."
@@ -18325,10 +18325,10 @@
       "password": [0, 2, 2, 0, 4, 1, 4, 0],
       "description": {
         "symbol": "gDescription_BookOfLife",
-        "pages": "Target 1 Zombie monster in your GY and 1 monster in your opponent's GY; Special Summon the first target, also banish the second target."
+        "pages": "Target 1 Zombie in your GY and 1 monster in your opponent's GY; Special Summon the first, and banish the second."
       },
       "effect_texts": {
-        "popup_1": "Target 1 Zombie monster in your GY and 1 monster in your opponent's GY; Special Summon the first, and banish the second."
+        "popup_1": "Target 1 Zombie in your GY and 1 monster in your opponent's GY; Special Summon the first, and banish the second."
       }
     },
     {
@@ -25267,10 +25267,10 @@
       "password": [5, 6, 8, 3, 0, 7, 4, 9],
       "description": {
         "symbol": "gDescription_ShareThePain",
-        "pages": "Tribute 1 monster; make your opponent Tribute 1 monster (for no effect)."
+        "pages": "When this card is activated: Destroy 1 monster you control, and destroy 1 monster your opponent controls."
       },
       "effect_texts": {
-        "popup_1": "Tribute 1 monster; make your opponent Tribute 1 monster (for no effect)."
+        "popup_1": "When this card is activated: Destroy 1 monster you control, and destroy 1 monster your opponent controls."
       }
     },
     {

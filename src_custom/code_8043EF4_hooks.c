@@ -9,7 +9,6 @@
 #include "summon_tribute.h"
 #include "archlord_kristya.h"
 #include "dynamic_equip.h"
-#include "mystical_space_typhoon.h"
 #include "athena.h"
 #include "cannon_soldier.h"
 #include "man_thro_tro.h"
@@ -143,8 +142,6 @@
 #include "effect_events.h"
 #include "effect_skeleton.h"
 #include "amazoness_archer.h"
-#include "block_attack.h"
-#include "soul_taker.h"
 #include "creature_swap.h"
 #include "negative_energy.h"
 #include "tribute_doll.h"
@@ -1150,21 +1147,6 @@ void HandlePlayerBackrowAction__Replacement(void) {
     return;
   }
 
-  if (IsMysticalSpaceTyphoonCard(id)) {
-    if (!FieldHasMysticalSpaceTyphoonTarget(gDuelCursor.currentY, gDuelCursor.currentX)) {
-      PlayMusic(SFX_FORBIDDEN);
-      gDuelCursor.state = 0;
-      DisplayCardInfoBar();
-      sub_8041E70(gDuelCursor.destY, gDuelCursor.currentY);
-      return;
-    }
-
-    BeginMysticalSpaceTyphoonTargeting(gDuelCursor.currentY, gDuelCursor.currentX);
-    DisplayCardInfoBar();
-    sub_8041E70(gDuelCursor.destY, gDuelCursor.currentY);
-    return;
-  }
-
   if (IsRiryokuCard(id)) {
     if (!FieldHasRiryokuTarget(gDuelCursor.currentY, gDuelCursor.currentX)) {
       PlayMusic(SFX_FORBIDDEN);
@@ -1179,23 +1161,6 @@ void HandlePlayerBackrowAction__Replacement(void) {
     sub_8041E70(gDuelCursor.destY, gDuelCursor.currentY);
     return;
   }
-
-  if (IsBlockAttackCard(id)) {
-    if (!FieldHasBlockAttackTarget(gDuelCursor.currentY, gDuelCursor.currentX)) {
-      PlayMusic(SFX_FORBIDDEN);
-      gDuelCursor.state = 0;
-      DisplayCardInfoBar();
-      sub_8041E70(gDuelCursor.destY, gDuelCursor.currentY);
-      return;
-    }
-
-    BeginBlockAttackTargeting(gDuelCursor.currentY, gDuelCursor.currentX);
-    DisplayCardInfoBar();
-    sub_8041E70(gDuelCursor.destY, gDuelCursor.currentY);
-    return;
-  }
-
-
 
   if (IsCreatureSwapCard(id)) {
     if (!FieldHasCreatureSwapTarget(gDuelCursor.currentY, gDuelCursor.currentX)) {
@@ -1391,21 +1356,6 @@ void HandlePlayerBackrowAction__Replacement(void) {
 
   if (TryActivateExecutorMakyuraTrapFromBackrow(gDuelCursor.currentY, gDuelCursor.currentX)) {
     gDuelCursor.state = 0;
-    DisplayCardInfoBar();
-    sub_8041E70(gDuelCursor.destY, gDuelCursor.currentY);
-    return;
-  }
-
-  if (IsSoulTakerCard(id)) {
-    if (!FieldHasSoulTakerTarget(gDuelCursor.currentY, gDuelCursor.currentX)) {
-      PlayMusic(SFX_FORBIDDEN);
-      gDuelCursor.state = 0;
-      DisplayCardInfoBar();
-      sub_8041E70(gDuelCursor.destY, gDuelCursor.currentY);
-      return;
-    }
-
-    BeginSoulTakerTargeting(gDuelCursor.currentY, gDuelCursor.currentX);
     DisplayCardInfoBar();
     sub_8041E70(gDuelCursor.destY, gDuelCursor.currentY);
     return;
@@ -2140,9 +2090,6 @@ void HandleAButtonAction__Replacement(void)
     case 2:
       TrySelectSpellTarget();
       break;
-    case DUEL_CURSOR_MST_TARGET:
-      TrySelectMysticalSpaceTyphoonTarget();
-      break;
     case DUEL_CURSOR_RIRYOKU_SOURCE:
       TrySelectRiryokuSourceTarget();
       break;
@@ -2175,12 +2122,6 @@ void HandleAButtonAction__Replacement(void)
       break;
     case DUEL_CURSOR_MOBIUS_THE_FROST_MONARCH_TARGET:
       TrySelectMobiusTheFrostMonarchTarget();
-      break;
-    case DUEL_CURSOR_BLOCK_ATTACK_TARGET:
-      TrySelectBlockAttackTarget();
-      break;
-    case DUEL_CURSOR_SOUL_TAKER_TARGET:
-      TrySelectSoulTakerTarget();
       break;
     case DUEL_CURSOR_CREATURE_SWAP_OWN:
       TrySelectCreatureSwapOwnTarget();
@@ -2271,9 +2212,6 @@ void HandleBButtonAction__Replacement(void)
     case 2:
       sub_8044A5C();
       break;
-    case DUEL_CURSOR_MST_TARGET:
-      CancelMysticalSpaceTyphoonTargeting();
-      break;
     case DUEL_CURSOR_RIRYOKU_SOURCE:
     case DUEL_CURSOR_RIRYOKU_RECIPIENT:
       CancelRiryokuTargeting();
@@ -2304,12 +2242,6 @@ void HandleBButtonAction__Replacement(void)
       break;
     case DUEL_CURSOR_MOBIUS_THE_FROST_MONARCH_TARGET:
       CancelMobiusTheFrostMonarchTargeting();
-      break;
-    case DUEL_CURSOR_BLOCK_ATTACK_TARGET:
-      CancelBlockAttackTargeting();
-      break;
-    case DUEL_CURSOR_SOUL_TAKER_TARGET:
-      CancelSoulTakerTargeting();
       break;
     case DUEL_CURSOR_CREATURE_SWAP_OWN:
       CancelCreatureSwapTargeting();
