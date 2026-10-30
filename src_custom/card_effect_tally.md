@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `1129` effects
+- `1121` effects
 
 ## Tally
 
@@ -92,7 +92,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Skull Mark Lady Bug` | `src_custom/activated_effects/skull_mark_lady_bug.c` |
 | `activated_effects` | `Fire Reaper` | `src_custom/activated_effects/fire_reaper.c` |
 | `activated_effects` | `Copycat` | `src_custom/activated_effects/copycat.c` |
-| `activated_effects` | `Kaibaman` | `src_custom/activated_effects/kaibaman.c` |
 | `activated_effects` | `Cannon Soldier` | `src_custom/activated_effects/cannon_soldier.c` |
 | `activated_effects` | `Man-Thro' Tro'` | `src_custom/activated_effects/man_thro_tro.c` |
 | `battle_effects` | `Spirit Ryu` | `src_custom/battle_effects/spirit_ryu.c` |
@@ -161,14 +160,12 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `permanent_effects` | `Dark Magician Knight` | `src_custom/permanent_effects/dark_magician_knight.c` |
 | `permanent_effects` | `Caius the Shadow Monarch` | `src_custom/permanent_effects/caius_the_shadow_monarch.c` |
 | `permanent_effects` | `Zaborg the Thunder Monarch` | `src_custom/permanent_effects/zaborg_the_thunder_monarch.c` |
-| `permanent_effects` | `Marauding Captain` | `src_custom/permanent_effects/marauding_captain.c` |
 | `permanent_effects` | `Moister Creature` | `src_custom/permanent_effects/moister_creature.c` |
 | `permanent_effects` | `Great Maju Garzett` | `src_custom/permanent_effects/great_maju_garzett.c` |
 | `permanent_effects` | `Maju Garzett` | `src_custom/permanent_effects/maju_garzett.c` |
 | `permanent_effects` | `Gren Maju Da Eiza` | `src_custom/permanent_effects/gren_maju_da_eiza.c` |
 | `permanent_effects` | `Peten The Dark Clown` | `src_custom/permanent_effects/peten_the_dark_clown.c` |
 | `permanent_effects` | `Giant Rat` | `src_custom/permanent_effects/giant_rat.c` |
-| `permanent_effects` | `The Thing in the Crater` | `src_custom/permanent_effects/the_thing_in_the_crater.c` |
 | `permanent_effects` | `Des Feral Imp` | `src_custom/permanent_effects/des_feral_imp.c` |
 | `permanent_effects` | `Arsenal Bug` | `src_custom/permanent_effects/arsenal_bug.c` |
 | `permanent_effects` | `Berserk Gorilla` | `src_custom/permanent_effects/berserk_gorilla.c` |
@@ -186,7 +183,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `battle_effects` | `Elemental HERO Steam Healer` | `src_custom/battle_effects/elemental_hero_steam_healer.c` |
 | `battle_effects` | `Needle Burrower / KA-2 Des Scissors` | `src_custom/battle_effects/needle_burrower.c` |
 | `battle_effects` | `Hyper Hammerhead` | `src_custom/battle_effects/hyper_hammerhead.c` |
-| `activated_effects` | `Weather Report` | `src_custom/activated_effects/weather_report.c` |
 | `activated_effects` | `The Agent Of Creation - Venus` | `src_custom/activated_effects/the_agent_of_creation_venus.c` |
 | `activated_effects` | `Stealth Bird` | `src_custom/activated_effects/stealth_bird.c` |
 | `activated_effects` | `Sasuke Samurai #2` | `src_custom/activated_effects/sasuke_samurai_2.c` |
@@ -328,8 +324,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Gate Guardians Combined` | `src_custom/activated_effects/gate_guardians_combined.c` |
 | `activated_effects` | `Goddess Bow` | `src_custom/activated_effects/goddess_bow.c` |
 | `activated_effects` | `Gorz The Emissary Of Darkness` | `src_custom/activated_effects/gorz_the_emissary_of_darkness.c` |
-| `activated_effects` | `Granmarg The Rock Monarch` | `src_custom/activated_effects/granmarg_the_rock_monarch.c` |
-| `activated_effects` | `Green Gadget` | `src_custom/activated_effects/green_gadget.c` |
 | `activated_effects` | `Guardian Dreadscythe` | `src_custom/activated_effects/guardian_dreadscythe.c` |
 | `spell_effects` | `Harpie Lady Phoenix Formation` | `src_custom/spell_effects/harpie_lady_phoenix_formation.c` |
 | `spell_effects` | `Hero Flash` | `src_custom/spell_effects/hero_flash.c` |
@@ -1009,7 +1003,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Gamecial The Sea Turtle Kaiju` | `src_custom/activated_effects/gamecial_the_sea_turtle_kaiju.c` |
 | `activated_effects` | `Gravekeepers Ambusher` | `src_custom/activated_effects/gravekeepers_ambusher.c` |
 | `activated_effects` | `Gravekeepers Commandant` | `src_custom/activated_effects/gravekeepers_commandant.c` |
-| `activated_effects` | `Gravekeepers Curse` | `src_custom/activated_effects/gravekeepers_curse.c` |
 | `activated_effects` | `Gravekeepers Descendant` | `src_custom/activated_effects/gravekeepers_descendant.c` |
 | `activated_effects` | `Gravekeepers Headman` | `src_custom/activated_effects/gravekeepers_headman.c` |
 | `activated_effects` | `Gravekeepers Heratic` | `src_custom/activated_effects/gravekeepers_heratic.c` |
@@ -1108,7 +1101,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Possessed Dark Soul` | `src_custom/activated_effects/possessed_dark_soul.c` |
 | `spell_effects` | `The Flute of Summoning Dragon` | `src_custom/spell_effects/the_flute_of_summoning_dragon.c` |
 | `activated_effects` | `Invader of the Throne` | `src_custom/activated_effects/invader_of_the_throne.c` |
-| `activated_effects` | `Spirit Caller` | `src_custom/activated_effects/spirit_caller.c` |
 | `spell_effects` | `Vengeful Bog Spirit` | `src_custom/spell_effects/vengeful_bog_spirit.c` |
 | `activated_effects` | `Amazoness Archer` | `src_custom/activated_effects/amazoness_archer.c` |
 || `battle_effects` | `Elemental HERO Bladedge` | `src_custom/battle_effects/elemental_hero_bladedge.c` |

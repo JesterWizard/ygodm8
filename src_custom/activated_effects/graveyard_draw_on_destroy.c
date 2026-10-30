@@ -59,7 +59,7 @@ u8 CardDefersGraveyardEffectUntilBattleFinish(u16 cardId)
 {
   return CardTriggersDrawOnFieldDestroy(cardId)
       || cardId == ELEMENTAL_HERO_FLASH || cardId == PETEN_THE_DARK_CLOWN
-      || cardId == GIANT_RAT || cardId == THE_THING_IN_THE_CRATER
+      || cardId == GIANT_RAT
       || cardId == ELEMENTAL_HERO_CORE || cardId == YUBEL
       || cardId == THE_WICKED_ERASER
       || cardId == YUBEL_TERROR_INCARNATE

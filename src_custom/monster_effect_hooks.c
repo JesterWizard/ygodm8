@@ -19,7 +19,6 @@
 #include "great_maju_garzett.h"
 #include "maju_garzett.h"
 #include "the_tyrant_neptune.h"
-#include "weather_report.h"
 #include "berserk_gorilla.h"
 #include "level_limit_area_b.h"
 #include "level_limit_area_a.h"
@@ -32,7 +31,6 @@
 #include "invader_of_the_throne.h"
 #include "possessed_dark_soul.h"
 #include "levia_dragon_daedalus.h"
-#include "spirit_caller.h"
 #include "amazoness_archer.h"
 #include "elemental_hero_bubbleman.h"
 #include "harpies_pet_baby_dragon.h"
@@ -861,8 +859,6 @@ unsigned char CanActivateGRAVEKEEPERS_AMBUSHER(void);
 void ActivateGRAVEKEEPERS_AMBUSHEREffect(void);
 unsigned char CanActivateGRAVEKEEPERS_COMMANDANT(void);
 void ActivateGRAVEKEEPERS_COMMANDANTEffect(void);
-unsigned char CanActivateGRAVEKEEPERS_CURSE(void);
-void ActivateGRAVEKEEPERS_CURSEEffect(void);
 unsigned char CanActivateGRAVEKEEPERS_DESCENDANT(void);
 void ActivateGRAVEKEEPERS_DESCENDANTEffect(void);
 unsigned char CanActivateGRAVEKEEPERS_HEADMAN(void);
@@ -1230,9 +1226,6 @@ unsigned char CanActivateMonsterEffect(void) {
       case MONSTER_EFFECT_KARATE_MAN:
         canActivate = CanActivateKarateMan();
         break;
-      case MONSTER_EFFECT_KAIBAMAN:
-        canActivate = CanActivateKaibaman();
-        break;
       case MONSTER_EFFECT_MONSTER_TAMER:
         canActivate = CanActivateMonsterTamer();
         break;
@@ -1241,9 +1234,6 @@ unsigned char CanActivateMonsterEffect(void) {
         break;
       case MONSTER_EFFECT_DES_KOALA:
         canActivate = CanActivateDesKoala();
-        break;
-      case MONSTER_EFFECT_WEATHER_REPORT:
-        canActivate = CanActivateWeatherReport();
         break;
       case MONSTER_EFFECT_THE_AGENT_OF_CREATION_VENUS:
         canActivate = CanActivateTheAgentOfCreationVenus();
@@ -1265,9 +1255,6 @@ unsigned char CanActivateMonsterEffect(void) {
         break;
       case MONSTER_EFFECT_INVADER_OF_THE_THRONE:
         canActivate = CanActivateInvaderOfTheThrone();
-        break;
-      case MONSTER_EFFECT_SPIRIT_CALLER:
-        canActivate = CanActivateSpiritCaller();
         break;
       case MONSTER_EFFECT_LEVIA_DRAGON_DAEDALUS:
         canActivate = CanActivateLeviaDragonDaedalus();
@@ -1500,11 +1487,6 @@ static void ActivateMonsterEffectBody(struct DuelCard *zone)
     return;
   }
 
-  if (gCardInfo.monsterEffect == MONSTER_EFFECT_KAIBAMAN) {
-    ActivateKaibamanEffect();
-    return;
-  }
-
   if (gCardInfo.monsterEffect == MONSTER_EFFECT_MONSTER_TAMER) {
     ActivateMonsterTamerEffect();
     return;
@@ -1517,11 +1499,6 @@ static void ActivateMonsterEffectBody(struct DuelCard *zone)
 
   if (gCardInfo.monsterEffect == MONSTER_EFFECT_DES_KOALA) {
     ActivateDesKoalaEffect();
-    return;
-  }
-
-  if (gCardInfo.monsterEffect == MONSTER_EFFECT_WEATHER_REPORT) {
-    ActivateWeatherReportEffect();
     return;
   }
 
@@ -1567,11 +1544,6 @@ static void ActivateMonsterEffectBody(struct DuelCard *zone)
 
   if (gCardInfo.monsterEffect == MONSTER_EFFECT_INVADER_OF_THE_THRONE) {
     ActivateInvaderOfTheThroneEffect();
-    return;
-  }
-
-  if (gCardInfo.monsterEffect == MONSTER_EFFECT_SPIRIT_CALLER) {
-    ActivateSpiritCallerEffect();
     return;
   }
 
@@ -3606,10 +3578,6 @@ FAILED:
   }
   if (gMonEffect.id == GRAVEKEEPERS_COMMANDANT) {
     ActivateGRAVEKEEPERS_COMMANDANTEffect();
-    return;
-  }
-  if (gMonEffect.id == GRAVEKEEPERS_CURSE) {
-    ActivateGRAVEKEEPERS_CURSEEffect();
     return;
   }
   if (gMonEffect.id == GRAVEKEEPERS_DESCENDANT) {

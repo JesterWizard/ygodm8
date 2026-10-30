@@ -6,7 +6,6 @@
 #include "yubel.h"
 #include "elemental_hero_flash.h"
 #include "giant_rat.h"
-#include "the_thing_in_the_crater.h"
 #include "pyramid_of_light.h"
 #include "dark_magician_knight.h"
 #include "zaborg_the_thunder_monarch.h"
@@ -69,8 +68,6 @@ unsigned char ShouldActivateCeremonialBell(void);
 void ActivateCeremonialBell(void);
 unsigned char ShouldActivateYamataDragon(void);
 void ActivateYamataDragon(void);
-unsigned char ShouldActivateMaraudingCaptain(void);
-void ActivateMaraudingCaptain(void);
 unsigned char ShouldActivatePetenTheDarkClown(void);
 void ActivatePetenTheDarkClown(void);
 unsigned char ShouldActivateYubelEvolution(void);
@@ -79,8 +76,6 @@ unsigned char ShouldActivateYubelTerrorEvolution(void);
 void ActivateYubelTerrorEvolution(void);
 unsigned char ShouldActivateGiantRat(void);
 void ActivateGiantRat(void);
-unsigned char ShouldActivateTheThingInTheCrater(void);
-void ActivateTheThingInTheCrater(void);
 unsigned char ShouldActivateGrenMajuDaEiza(void);
 void ActivateGrenMajuDaEiza(void);
 unsigned char ShouldActivateDesFeralImp(void);
@@ -96,8 +91,6 @@ unsigned char ShouldActivateMobiusTheFrostMonarch(void);
 void ActivateMobiusTheFrostMonarch(void);
 unsigned char ShouldActivateCelestiaLightswornAngelTribute(void);
 void ActivateCelestiaLightswornAngelTribute(void);
-unsigned char ShouldActivateGranmargTheRockMonarchTribute(void);
-void ActivateGranmargTheRockMonarchTribute(void);
 void ActivateBerserkGorilla(void);
 unsigned char ShouldActivateElementalHeroCaptainGold(void);
 void ActivateElementalHeroCaptainGold(void);
@@ -342,11 +335,6 @@ static const PermanentEffectOverride sPermanentEffectOverrides[] __attribute__((
     .activate = ActivateCaiusTheShadowMonarch,
   },
   {
-    .cardId = MARAUDING_CAPTAIN,
-    .shouldActivate = ShouldActivateMaraudingCaptain,
-    .activate = ActivateMaraudingCaptain,
-  },
-  {
     .cardId = ELEMENTAL_HERO_CORE,
     .shouldActivate = ShouldActivateElementalHeroCore,
     .activate = ActivateElementalHeroCore,
@@ -397,11 +385,6 @@ static const PermanentEffectOverride sPermanentEffectOverrides[] __attribute__((
     .activate = ActivateGiantRat,
   },
   {
-    .cardId = THE_THING_IN_THE_CRATER,
-    .shouldActivate = ShouldActivateTheThingInTheCrater,
-    .activate = ActivateTheThingInTheCrater,
-  },
-  {
     .cardId = GREN_MAJU_DA_EIZA,
     .shouldActivate = ShouldActivateGrenMajuDaEiza,
     .activate = ActivateGrenMajuDaEiza,
@@ -435,11 +418,6 @@ static const PermanentEffectOverride sPermanentEffectOverrides[] __attribute__((
     .cardId = CELESTIA_LIGHTSWORN_ANGEL,
     .shouldActivate = ShouldActivateCelestiaLightswornAngelTribute,
     .activate = ActivateCelestiaLightswornAngelTribute,
-  },
-  {
-    .cardId = GRANMARG_THE_ROCK_MONARCH,
-    .shouldActivate = ShouldActivateGranmargTheRockMonarchTribute,
-    .activate = ActivateGranmargTheRockMonarchTribute,
   },
   {
     .cardId = ELEMENTAL_HERO_CAPTAIN_GOLD,

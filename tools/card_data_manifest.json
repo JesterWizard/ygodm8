@@ -13481,17 +13481,17 @@
       "attribute": "ATTRIBUTE_LIGHT",
       "type": "TYPE_WARRIOR",
       "color": "EFFECT_CARD",
-      "monsterEffect": "MONSTER_EFFECT_KAIBAMAN",
+      "monsterEffect": 0,
       "spellEffect": 2,
       "trapEffect": 0,
       "cost": 183,
       "password": [2, 6, 3, 7, 6, 3, 9, 0],
       "description": {
         "symbol": "gDescription_Kaibaman",
-        "pages": "If this card is Summoned: Target 1 face-up monster your opponent controls; this card's ATK/DEF become equal to that monster's original ATK/DEF."
+        "pages": "You can send this card to the GY; Special Summon 1 Dragon from your hand."
       },
       "effect_texts": {
-        "popup_1": "It will sacrifice itself to summon a dragon from your hand."
+        "popup_1": "You can send this card to the GY; Special Summon 1 Dragon from your hand."
       },
       "big_art": "src_custom/assets/cards/80x80/kaibaman.huff",
       "big_palette": "src_custom/assets/cards/80x80/kaibaman.gbapal",
@@ -14628,10 +14628,10 @@
       "password": [7, 4, 6, 7, 7, 0, 5, 5],
       "description": {
         "symbol": "gDescription_MaraudingCaptain",
-        "pages": "Your opponent cannot target Warrior monsters for attacks, except this one. When this card is Normal Summoned: You can Special Summon 1 Level 4 or lower monster from your hand."
+        "pages": "When this card is Normal Summoned: You can Special Summon 1 Level 4 or lower monster from your hand."
       },
       "effect_texts": {
-        "popup_1": "Summon a level 4 or lower monster from hand."
+        "popup_1": "When this card is Normal Summoned: You can Special Summon 1 Level 4 or lower monster from your hand."
       }
     },
     {
@@ -14841,17 +14841,17 @@
       "attribute": "ATTRIBUTE_WATER",
       "type": "TYPE_AQUA",
       "color": "EFFECT_CARD",
-      "monsterEffect": "MONSTER_EFFECT_WEATHER_REPORT",
+      "monsterEffect": 0,
       "spellEffect": 2,
       "trapEffect": 0,
       "cost": 150,
       "password": [9, 4, 7, 1, 0, 3, 6, 2],
       "description": {
         "symbol": "gDescription_WeatherReport",
-        "pages": "FLIP: Destroys all of your opponent's face-up Swords of Revealing Light on the field. If Swords of Revealing Light is destroyed, you can perform your Battle Phase twice this turn (or your next turn, if activated during your opponent's turn)."
+        "pages": "Monster Effect: Destroy all face-up Swords of Revealing Light your opponent controls."
       },
       "effect_texts": {
-        "popup_1": "Destroy all Swords of Revealing Light on your opponent's side of the field."
+        "popup_1": "Monster Effect: Destroy all face-up Swords of Revealing Light your opponent controls."
       }
     },
     {
@@ -17156,10 +17156,10 @@
       "password": [7, 8, 2, 4, 3, 4, 0, 9],
       "description": {
         "symbol": "gDescription_TheThingInTheCrater",
-        "pages": "When this card is destroyed and sent from the field to the Graveyard, you can Special Summon 1 Pyro-Type Monster from your hand."
+        "pages": "When this card is destroyed and sent from the field to the Graveyard, you can Special Summon 1 Pyro-Type monster from your hand."
       },
       "effect_texts": {
-        "popup_1": "Special Summon 1 Pyro-Type Monster from your hand."
+        "popup_1": "When this card is destroyed and sent from the field to the Graveyard, you can Special Summon 1 Pyro-Type monster from your hand."
       }
     },
     {
@@ -17347,17 +17347,17 @@
       "attribute": "ATTRIBUTE_LIGHT",
       "type": "TYPE_SPELLCASTER",
       "color": "EFFECT_CARD",
-      "monsterEffect": "MONSTER_EFFECT_SPIRIT_CALLER",
+      "monsterEffect": 0,
       "spellEffect": 2,
       "trapEffect": 0,
       "cost": 87,
       "password": [4, 8, 6, 5, 9, 0, 2, 0],
       "description": {
         "symbol": "gDescription_SpiritCaller",
-        "pages": "FLIP: You can Special Summon 1 Level 3 or lower Normal Monster from your Graveyard to your side of the field."
+        "pages": "Once per turn: You can Special Summon 1 Level 3 or lower Normal Monster from your Graveyard to your side of the field."
       },
       "effect_texts": {
-        "popup_1": "Special Summon 1 Level 3 or lower Normal Monster from your Graveyard."
+        "popup_1": "Once per turn: You can Special Summon 1 Level 3 or lower Normal Monster from your Graveyard to your side of the field."
       }
     },
     {
@@ -21164,7 +21164,7 @@
       "attribute": "ATTRIBUTE_WIND",
       "type": "TYPE_WINGED_BEAST",
       "color": "EFFECT_CARD",
-      "monsterEffect": "MONSTER_EFFECT_BIRDFACE",
+      "monsterEffect": 0,
       "spellEffect": 2,
       "trapEffect": 0,
       "cost": 233,
@@ -21751,7 +21751,7 @@
       "attribute": "ATTRIBUTE_SHADOW",
       "type": "TYPE_WARRIOR",
       "color": "FUSION_CARD",
-      "monsterEffect": "MONSTER_EFFECT_DARK_BLADE_THE_DRAGON_KNIGHT",
+      "monsterEffect": 0,
       "spellEffect": 2,
       "trapEffect": 0,
       "cost": 150,
@@ -23336,7 +23336,7 @@
         "pages": "If this card is Tribute Summoned: Target 1 Set card on the field; destroy that target."
       },
       "effect_texts": {
-        "popup_1": "If Tribute Summoned, destroy 1 Set card on the field."
+        "popup_1": "If this card is Tribute Summoned: Target 1 Set card on the field; destroy that target."
       }
     },
     {
@@ -23358,7 +23358,7 @@
         "pages": "When this card is Normal or Special Summoned: You can add 1 Red Gadget from your Deck to your hand."
       },
       "effect_texts": {
-        "popup_1": "When Normal or Special Summoned, add 1 Red Gadget from your Deck to your hand."
+        "popup_1": "When this card is Normal or Special Summoned: You can add 1 Red Gadget from your Deck to your hand."
       }
     },
     {

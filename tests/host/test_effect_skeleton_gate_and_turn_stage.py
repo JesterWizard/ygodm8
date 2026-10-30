@@ -94,7 +94,7 @@ GATED_TRIGGERS = {"ON_SUMMON", "ON_STANDBY", "ON_END_PHASE", "ON_BATTLE_DESTROYS
 # Existing manifest rows that fire with no target (the gate would refuse them; their behaviour before S4a was the popup).
 FIRES_WITHOUT_TARGET = {"DOOM_VIRUS_DRAGON", "REPTILIANNE_GARDNA", "GRAVEKEEPERS_CHIEF", "YELLOW_GADGET", "RED_GADGET",
                         "KAISER_GLIDER", "DARK_MAGICIAN_OF_CHAOS", "DARK_DUST_SPIRIT", "KING_TIGER_WANGHU",
-                        "REAPER_ON_THE_NIGHTMARE", "FAMILIAR_KNIGHT"}
+                        "REAPER_ON_THE_NIGHTMARE", "FAMILIAR_KNIGHT", "GREEN_GADGET"}
 
 
 class TestTargetGateWiring(unittest.TestCase):
@@ -191,7 +191,7 @@ class TestManifestAudit(unittest.TestCase):
         registry = _read(ROOT / "src_custom" / "generated" / "effect_registry.inc")
         for card in FIRES_WITHOUT_TARGET:
             self.assertIn(f"    {card},", registry, msg=card)
-        self.assertEqual(registry.count("EFFECT_FLAG_FIRES_WITHOUT_TARGET"), 13)  # C2 adds FAMILIAR_KNIGHT
+        self.assertEqual(registry.count("EFFECT_FLAG_FIRES_WITHOUT_TARGET"), 14)  # C2 adds FAMILIAR_KNIGHT; C3 adds GREEN_GADGET
 
 
 class TestTurnStageGenerator(unittest.TestCase):
