@@ -1,9 +1,11 @@
 # CARD_STATE — latest session
 
-**Last worked on:** 2026-09-04 — Custom card keep list (build-time)
+**Last worked on:** 2026-10-30 — Effect skeleton system (build-time registry, SK_* ops, triggers, six pilot conversions, streamlining report). See `documentation/session_logs/2026-10-30.md`.
 
-**Outcome:** `make` OK with `CUSTOM_CARD_KEEP_LIST=1` (default). `NUM_TOTAL_CARDS` = 0x3F0 (1008): 800 vanilla + 207 kept custom. `CUSTOM_CARD_START` = `BLUE_EYES_SHINING_DRAGON` (0x321). Full dev build: `make CUSTOM_CARD_KEEP_LIST=0`.
+**Outcome:** `make -j8` OK. `make test-host` has the same 16 failing tests as the recorded baseline. Six dead monster effects (Blue-Eyes Alternative White Dragon, Doom Virus Dragon, Vision HERO Increase, Reptilianne Gardna, Stardust Dragon, Gravekeeper's Chief) now run from manifest skeleton entries. Their bespoke files were removed.
 
-**Open / next:** Wire or remove 51 unwired excluded cards; playtest new-game trunk tops out ~1000.
+**Open / next:** Cancelled picks and blocked steps still count as an activation (`EffectOp_RunScript` returns OK), so the OPT mark and `SK_DESTROY_SELF` still run. Systemic items are listed in the session log (APPEND_DATA audit, unk4 overload, OPT, effect-menu ID lists, fixed-row bugs, field spells leaving the field).
+
+**Previous (2026-09-04):** Custom card keep list (build-time). `make` OK with `CUSTOM_CARD_KEEP_LIST=1` (default). `NUM_TOTAL_CARDS` = 0x3F0 (1008): 800 vanilla + 207 kept custom. Open then: wire or remove 51 unwired excluded cards.
 
 **2026-07-23:** Harpie TCG ceilings — Conductor, Cyber Slash, Phantasmal, Feather Rest, Phoenix. See session log.

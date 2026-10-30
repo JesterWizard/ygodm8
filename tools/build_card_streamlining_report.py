@@ -1,0 +1,214 @@
+#!/usr/bin/env python3
+"""Build documentation/custom-card-streamlining.md from the card streamlining data.
+
+Inputs (repo, relative to the repo root):
+  documentation/card_streamlining/research.json     per-card research (what the code does today)
+  documentation/card_streamlining/suggestions.json  per-card suggested one-effect version
+  documentation/card_streamlining/annotations.json  extra notes per card const (object: const -> [text])
+  documentation/card_streamlining/findings.md       engine-wide and per-card findings (copied into the report)
+
+Output: documentation/custom-card-streamlining.md (default), or --out PATH.
+
+Standard library only:  python3 tools/build_card_streamlining_report.py
+"""
+import argparse
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+DATA_DIR = ROOT / "documentation" / "card_streamlining"
+RESEARCH = DATA_DIR / "research.json"
+SUGGESTIONS = DATA_DIR / "suggestions.json"
+ANNOTATIONS = DATA_DIR / "annotations.json"
+FINDINGS = DATA_DIR / "findings.md"
+DEFAULT_OUT = ROOT / "documentation" / "custom-card-streamlining.md"
+
+TRIG = {
+    "ACTIVATE": "Activate", "IGNITION": "Effect menu", "ON_SUMMON": "On summon",
+    "ON_FLIP": "On flip", "CONTINUOUS_STAT": "Continuous (stats)", "CONTINUOUS_RULE": "Continuous (rule)",
+    "ON_DESTROY": "When destroyed", "ON_BATTLE_DESTROY": "Battle destruction",
+    "ON_DAMAGE_CALC": "Damage calculation", "ON_STANDBY": "Turn start", "ON_END_PHASE": "End Phase",
+    "ON_LP_CHANGE": "LP change", "ON_CARD_ACTIVATE": "Responds to activation", "GY_IGNITION": "From GY",
+    "OTHER": "Other",
+}
+
+
+def verdict(r, g):
+    n = r["effect_count"]
+    v = g["verdict"]
+    if v == "NO_EFFECT":
+        return "No effect (stat card)"
+    if n == 0:
+        return "Needs an effect (none works today)"
+    if n == 1:
+        return "Already one effect" if v in ("KEEP",) else "One effect today — swap suggested" if v == "ADD_EFFECT" else "Already one effect"
+    return f"Split ({n} → 1)"
+
+
+def fmt_filter(f):
+    if not f:
+        return ""
+    parts = []
+    for k, v in f.items():
+        if v is True:
+            parts.append(k)
+        elif v not in (None, False, ""):
+            parts.append(f"{k}={v}")
+    return "{" + ", ".join(parts) + "}" if parts else ""
+
+
+def fmt_step(st):
+    st = dict(st)
+    act = str(st.pop("action", "?"))
+    filt = fmt_filter(st.pop("filter", None))
+    st.pop("note", None)
+    args = [f"{k}={v}" for k, v in st.items() if v not in (None, "")]
+    if filt:
+        args.append(filt)
+    return f"`{act}({', '.join(args)})`"
+
+
+def fmt_skeleton(g):
+    sk = g.get("skeleton")
+    if not sk:
+        return "—"
+    trig = sk.get("trigger") or "?"
+    steps = sk.get("steps") or []
+    flags = sk.get("rule_flags") or []
+    out = f"**{trig}**"
+    if steps:
+        out += " → " + " → ".join(fmt_step(s) for s in steps)
+    if flags:
+        out += " flags: " + ", ".join(f"`{x}`" for x in flags)
+    return out
+
+
+def esc(s):
+    return (s or "").replace("|", "\\|").replace("\n", " ").strip()
+
+
+def load_records(path, what):
+    data = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(data, list):
+        raise SystemExit(f"{path}: {what} must be a JSON array")
+    out = {}
+    for c in data:
+        if c["id"] in out:
+            raise SystemExit(f"{path}: duplicate id {c['id']}")
+        out[c["id"]] = c
+    return out
+
+
+def build(out_path):
+    R = load_records(RESEARCH, "research")
+    G = load_records(SUGGESTIONS, "suggestions")
+    if set(R) != set(G):
+        raise SystemExit("research.json and suggestions.json cover different card ids")
+    EXTRA = json.loads(ANNOTATIONS.read_text(encoding="utf-8")) if ANNOTATIONS.exists() else {}
+    FINDINGS_TEXT = FINDINGS.read_text(encoding="utf-8") if FINDINGS.exists() else ""
+
+    lines = []
+    P = lines.append
+    ids = sorted(R)
+    counts = {}
+    for i in ids:
+        key = verdict(R[i], G[i]).split(" (")[0]
+        counts[key] = counts.get(key, 0) + 1
+
+    P("# Custom Card Streamlining (IDs 801+)")
+    P("")
+    P("Every custom card past ID 800 that is in the default ROM build (the 206-card keep list,")
+    P("`CUSTOM_CARD_KEEP_LIST=1`), with what its effects do **in-game today** (read from the C code, not")
+    P("the printed text) and a suggestion to cut it down to **one effect** that the effect skeleton system")
+    P("([`effect-data-system.md`](effect-data-system.md)) can build without per-card C.")
+    P("")
+    P("---")
+    P("")
+    P("## Index")
+    P("")
+    P("- [Summary](#summary)")
+    P("- [How to read an entry](#how-to-read-an-entry)")
+    P("- [Engine-wide findings](#engine-wide-findings)")
+    P("- [Cards](#cards)")
+    P("")
+    P("## Summary")
+    P("")
+    P("| Verdict | Cards |")
+    P("|---|---:|")
+    for k, v in sorted(counts.items(), key=lambda kv: -kv[1]):
+        P(f"| {k} | {v} |")
+    P(f"| **Total** | **{len(ids)}** |")
+    P("")
+    expr = sum(1 for i in ids if G[i].get("expressible_in_v1"))
+    P(f"Suggested one-effect versions that the v1 skeleton vocabulary can express as written: **{expr} / {len(ids)}**.")
+    P("The rest need a vocabulary addition (named in each entry's *missing* line) or a bespoke escape hatch.")
+    P("")
+    P(FINDINGS_TEXT)
+    P("")
+    P("## How to read an entry")
+    P("")
+    P("- **In-game now** — every distinct effect the code runs today, with its trigger. Summon procedures (Fusion")
+    P("  materials, *cannot be Normal Summoned*) are listed separately and are not counted as effects.")
+    P("- **Differs from print** — printed text the code does not do, or does differently.")
+    P("- **Suggestion** — the one effect to keep, its new card text, and the skeleton it maps to")
+    P("  (trigger → steps). *v1* means the current vocabulary can express it; otherwise *missing* says what is needed.")
+    P("- **Dropped** — effects removed by the split; **Spin-off** — a dropped effect worth giving to another card.")
+    P("- Numbers: the engine moves ATK/DEF in **stages of 500**, so odd values are rounded (noted per card).")
+    P("")
+    P("## Cards")
+    P("")
+    for i in ids:
+        r, g = R[i], G[i]
+        P(f"### {i} — {r['name']}")
+        P("")
+        P(f"`{r['const']}` · {r['card_kind']} · **{verdict(r, g)}**")
+        P("")
+        if r.get("summon_procedure"):
+            P(f"- **Summon procedure:** {esc(r['summon_procedure'])}")
+        effs = r.get("implemented_effects") or []
+        if effs:
+            P(f"- **In-game now ({len(effs)}):**")
+            for e in effs:
+                opt = " *(once per turn)*" if e.get("once_per_turn") else ""
+                cc = f" — *{esc(e['conditions_costs'])}*" if e.get("conditions_costs") else ""
+                P(f"  {e['n']}. [{TRIG.get(e['trigger'], e['trigger'])}] {esc(e['summary'])}{opt}{cc}")
+        else:
+            P("- **In-game now:** nothing (no reachable effect code).")
+        for note in EXTRA.get(r["const"], []):
+            P(f"  - Note: {esc(note)}")
+        diffs = r.get("not_implemented_or_differs") or []
+        if diffs:
+            P("- **Differs from print:**")
+            for d in diffs[:4]:
+                P(f"  - {esc(d)}")
+            if len(diffs) > 4:
+                P(f"  - …and {len(diffs) - 4} more (see research data).")
+        P(f"- **Suggestion:** {esc(g.get('keep'))}")
+        P(f"  - New text: “{esc(g.get('new_text'))}”")
+        P(f"  - Skeleton: {fmt_skeleton(g)} — {'v1' if g.get('expressible_in_v1') else 'missing: ' + esc(g.get('missing'))}")
+        if g.get("dropped"):
+            P("  - Dropped: " + "; ".join(esc(x) for x in g["dropped"]))
+        if g.get("spin_off"):
+            P(f"  - Spin-off: {esc(g['spin_off'])}")
+        if g.get("rationale"):
+            P(f"  - Why: {esc(g['rationale'])}")
+        if g.get("notes"):
+            P(f"  - Notes: {esc(g['notes'])}")
+        P("")
+
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    print("wrote", out_path, len(lines), "lines")
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--out", type=Path, default=DEFAULT_OUT, help="output markdown (default: %(default)s)")
+    args = ap.parse_args()
+    build(args.out)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -86,7 +86,7 @@ Public header: `include/synchro_duel.h`.
 | Menu dispatch | `MonsterActionMenu__Replacement` in `src_custom/monster_effect_hooks.c` | `case 6` → `SynchroDuel_RunPlayerFlow` |
 | LynJump | `src_custom/LynJump.event` | Patches `HandlePlayerMonsterAction` |
 | Extra Deck whitelist | `trunk_hooks.c` / Extra Deck arrays | Same gate as Fusion |
-| Stardust effect stub | `src_custom/activated_effects/stardust_dragon.c` | Negate not implemented |
+| Stardust effect | `tools/effect_scripts_manifest.json` (STARDUST_DRAGON, `ON_OPP_ACTIVATE` entry) | Skeleton entry: negate the activation, then destroy itself. See [`effect-data-system.md`](effect-data-system.md#skeleton-effects) |
 
 ## TODO
 

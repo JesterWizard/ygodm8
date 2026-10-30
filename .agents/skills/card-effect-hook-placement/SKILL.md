@@ -7,6 +7,10 @@ description: "Use when adding or moving a card-specific effect in this repo; pla
 
 Use this skill when creating or moving a card-specific effect.
 
+## First choice: skeleton entry
+
+Before you write a hook file, check whether the effect fits a skeleton entry. A skeleton entry is one manifest script entry with a `trigger` and `SK_*` steps, with no per-card C. Follow [add-card-effect-skeleton](../add-card-effect-skeleton/SKILL.md). Only write a hook file when the effect needs something the skeleton vocabulary cannot express.
+
 ## Core Rule
 
 - Do not put new card-effect bodies in vanilla `src/duel/*.c` files.
