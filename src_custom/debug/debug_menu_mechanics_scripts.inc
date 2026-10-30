@@ -88,3 +88,4 @@ static const u8 sShot_Title_AttackGuidanceArmor[] APPEND_RODATA = "Attack Guidan
 static const u8 sShot_Title_RobbinGoblin[] APPEND_RODATA = "Robbin' Goblin";
 static const u8 sShot_Title_DesCounterblow[] APPEND_RODATA = "Des Counterblow";
 static const u8 sShot_Title_DamagePolarizer[] APPEND_RODATA = "Damage Polarizer";
+static const u8 sShot_Title_RaigekiBreak[] APPEND_RODATA = "Raigeki Break";

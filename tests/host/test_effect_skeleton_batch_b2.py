@@ -404,10 +404,11 @@ class B2LayoutTests(unittest.TestCase):
 
     def test_table_entries_are_index_sixteen_and_seventeen(self):
         # --layout N is the table index + 1: Des Counterblow is --layout 17, Damage Polarizer is --layout 18.
+        # S3b appends Raigeki Break at index 18 (--layout 19); test_effect_skeleton_costs.py checks that entry.
         names = re.findall(r"MECHANICS_TUTORIAL_ENTRY\((\w+),", self.table)
         self.assertEqual(names[16], "sScreenshotLayout_DesCounterblow")
         self.assertEqual(names[17], "sScreenshotLayout_DamagePolarizer")
-        self.assertEqual(len(names), 18)
+        self.assertEqual(len(names), 19)
         for key in LAYOUT_SYMBOLS:
             m = re.search(rf"MECHANICS_TUTORIAL_ENTRY\(sScreenshotLayout_{key},[^)]*\)", self.table)
             self.assertIsNotNone(m, msg=key)

@@ -25,9 +25,9 @@ void UpdateDuelGfxExceptField(void);
  * column on ties), then spell/trap by lowest column; FIELD lists monsters, then spell/trap.
  * Gods are skipped by destroy / return / banish. A count applies to each duelist of `who`.
  *
- * "pick" (EFFECT_STEP_PICK in a1): when a human controller acts on their own turn, one zone is
- * chosen with the duel cursor from every candidate of `who` (see effect_skeleton_pick.c). The AI
- * and AI simulation (gHideEffectText) keep the automatic choice above.
+ * "pick" (EFFECT_STEP_PICK in a1): when the effect's controller is the human, on either turn, one
+ * zone is chosen with the duel cursor from every candidate of `who` (see effect_skeleton_pick.c).
+ * The AI and AI simulation (gHideEffectText) keep the automatic choice above.
  */
 
 #define SK_MAX_PICKS (MAX_ZONES_IN_ROW * 2)
@@ -788,14 +788,14 @@ static enum DuelActionResult StageSelf(const struct EffectScriptStep *step,
 
 /* ---- opt-in player pick ("pick": true) --------------------------------------------- */
 
-/* Only a human controller, on the human's own turn, outside AI simulation. */
+/* Only a human controller, outside AI simulation. The turn does not matter: a Trap the human controls
+ * that resolves on the AI's turn still asks the human. The pick helpers take fixed rows and the
+ * controller's hand, so they read the same zones on either turn. */
 static u8 ShouldAskPlayer(const struct EffectScriptStep *step, const struct EffectRunCtx *run)
 {
   if (!(step->a1 & EFFECT_STEP_PICK))
     return FALSE;
   if (FixedOf(run->controller) != DUEL_PLAYER)
-    return FALSE;
-  if (WhoseTurn() != DUEL_PLAYER)
     return FALSE;
   return !gHideEffectText;
 }
@@ -838,7 +838,7 @@ static u8 OwnerOfZone(const struct DuelCard *zone, u8 who, u8 controller)
   return controller;
 }
 
-/* ---- pick steps without the cursor (AI, opponent's turn, AI simulation) ------------------ */
+/* ---- pick steps without the cursor (AI, AI simulation) ------------------------------------- */
 
 static enum DuelActionResult PickFieldAndActOne(u8 act, u8 zoneKind,
                                                 const struct EffectScriptStep *step,

@@ -204,6 +204,40 @@ class TestRuntimeWiring(unittest.TestCase):
         self.assertIn("return IsDuelOver() == TRUE ? DUEL_ACTION_DUEL_OVER : DUEL_ACTION_CANCELLED;", body)
 
 
+class TestRaigekiBreakLayout(unittest.TestCase):
+    """The S3b screenshot board: Raigeki Break on the AI's turn (tools/emu_shot.py --layout 19)."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.layouts = _read(ROOT / "src_custom" / "debug" / "debug_menu_screenshot_layouts.c")
+        cls.header = _read(ROOT / "include" / "debug_menu_screenshot_layouts.h")
+        cls.scripts = _read(ROOT / "src_custom" / "debug" / "debug_menu_mechanics_scripts.inc")
+        cls.table = _read(ROOT / "src_custom" / "debug" / "debug_menu_mechanics_table.inc")
+
+    def test_layout_is_defined_declared_and_titled_once(self):
+        sym = "sScreenshotLayout_RaigekiBreak"
+        self.assertEqual(self.layouts.count(f"const struct TimedDuelLayout {sym} APPEND_RODATA"), 1)
+        self.assertIn(f"extern const struct TimedDuelLayout {sym};", self.header)
+        self.assertIn('static const u8 sShot_Title_RaigekiBreak[] APPEND_RODATA = "Raigeki Break";', self.scripts)
+
+    def test_board_has_the_trap_the_monsters_and_three_hand_cards(self):
+        m = re.search(r"const struct TimedDuelLayout sScreenshotLayout_RaigekiBreak APPEND_RODATA = \{(.*?)\n\};",
+                      self.layouts, re.S)
+        self.assertIsNotNone(m)
+        body = m.group(1)
+        self.assertIn("{ TD_SET(RAIGEKI_BREAK), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },", body)
+        self.assertIn("{ TD_ATK(GRAVEKEEPERS_GUARD), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },", body)
+        self.assertIn("{ TD_ATK(BLUE_EYES_WHITE_DRAGON), TD_ATK(DARK_MAGICIAN), TD_EMPTY, TD_EMPTY, TD_EMPTY },", body)
+        self.assertIn("{ TD_FACEUP(POT_OF_GREED), TD_FACEUP(KURIBOH), TD_FACEUP(KAIBAMAN), TD_EMPTY, TD_EMPTY },", body)
+        self.assertTrue(body.rstrip().endswith("0,\n  2,\n  CARD_NONE,"))
+
+    def test_table_entry_is_index_eighteen_with_null_text(self):
+        names = re.findall(r"MECHANICS_TUTORIAL_ENTRY\((\w+),", self.table)
+        self.assertEqual(names[18], "sScreenshotLayout_RaigekiBreak")
+        m = re.search(r"MECHANICS_TUTORIAL_ENTRY\(sScreenshotLayout_RaigekiBreak,[^)]*\)", self.table)
+        self.assertTrue(m.group(0).endswith("NULL, NULL, CARD_NONE)"))
+
+
 class TestPilotEntries(unittest.TestCase):
     def test_raigeki_break_is_a_turn_start_trap_discard_then_destroy(self):
         entries = _manifest_scripts("RAIGEKI_BREAK")

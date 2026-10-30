@@ -394,3 +394,33 @@ const struct TimedDuelLayout sScreenshotLayout_DamagePolarizer APPEND_RODATA = {
   2,
   CARD_NONE,
 };
+
+/* Raigeki Break is Set in the player's backrow (col 0) and flips face-up at the start of the opponent's turn. The player
+ * controls Gravekeeper's Guard (col 0). The opponent controls Blue-Eyes White Dragon (col 0) and Dark Magician (col 1), both in
+ * Attack Position. The player holds Pot of Greed (col 0), Kuriboh (col 1) and Kaibaman (col 2). Input: wait 900, A (start
+ * banner), B then DOWN then A (Turn end). On the AI's turn press A four times to clear the banner and the activation text, then RIGHT
+ * to Kuriboh and A to discard it (the automatic choice would be Pot of Greed). The field cursor then opens on Dark Magician;
+ * RIGHT moves it to Blue-Eyes and LEFT back, and A destroys Dark Magician (the automatic choice would be Blue-Eyes).
+ * Expect Kuriboh and Raigeki Break in the player's Graveyard, Dark Magician gone from the opponent's monster row. */
+const struct TimedDuelLayout sScreenshotLayout_RaigekiBreak APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(BLUE_EYES_WHITE_DRAGON), TD_ATK(DARK_MAGICIAN), TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(GRAVEKEEPERS_GUARD), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_SET(RAIGEKI_BREAK), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_FACEUP(POT_OF_GREED), TD_FACEUP(KURIBOH), TD_FACEUP(KAIBAMAN), TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+};

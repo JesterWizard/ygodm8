@@ -315,7 +315,14 @@ class TestFaceUpForEffects(unittest.TestCase):
 
 
 class TestAutoPickWithoutCursor(unittest.TestCase):
-    """A pick step takes exactly one target when no cursor is shown (AI, opponent's turn, simulation)."""
+    """A pick step takes exactly one target when no cursor is shown (AI, AI simulation)."""
+
+    def test_should_ask_player_does_not_depend_on_the_turn(self):
+        body = _function_body(_read(SKELETON_OPS_C), "static u8 ShouldAskPlayer(")
+        self.assertIn("if (!(step->a1 & EFFECT_STEP_PICK))", body)
+        self.assertIn("if (FixedOf(run->controller) != DUEL_PLAYER)", body)
+        self.assertIn("return !gHideEffectText;", body)
+        self.assertNotIn("WhoseTurn()", body)
 
     def test_pick_steps_route_through_one_target_helpers(self):
         text = _read(SKELETON_OPS_C)
