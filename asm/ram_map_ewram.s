@@ -330,6 +330,8 @@ _kernel_malloc_ewram_array gEffectAtkScaleDelta, 0x14
 @ Attack trap that halved the cell's monster (u16[2][MAX_ZONES_IN_ROW], CARD_NONE = none) and the change it made (s16).
 _kernel_malloc_ewram_array gEffectAtkTrapIds, 0x14
 _kernel_malloc_ewram_array gEffectAtkTrapAmounts, 0x14
+@ 1 = the cell's attack-trap change is battle-only (ATTACKER ZERO): EffectAtkScale_EndBattle undoes it (u8[2][MAX_ZONES_IN_ROW]).
+_kernel_malloc_ewram_array gEffectAtkBattleOnly, 0xA
 @ ponytail: pad keeps EWRAM layout stable; Heated Heart stats come from dynamic equip link.
 _kernel_malloc_ewram gHeatedHeartPad, 2
 
@@ -699,9 +701,9 @@ _kernel_malloc_ewram gBuyShopPackView, 1
 _kernel_malloc_ewram_array gBuyShopPackStock, 16
 
 @ Effect data system Phase 3+: event subscribers + generic OPT card ids.
-@ Handlers: EFFECT_EVENT_COUNT(13) * EFFECT_EVENT_MAX_SUBSCRIBERS(32) * 4 = 1664
-_kernel_malloc_ewram_array gEffectEventHandlers, 0x680
-_kernel_malloc_ewram_array gEffectEventHandlerCounts, 13
+@ Handlers: EFFECT_EVENT_COUNT(15) * EFFECT_EVENT_MAX_SUBSCRIBERS(32) * 4 = 1920
+_kernel_malloc_ewram_array gEffectEventHandlers, 0x780
+_kernel_malloc_ewram_array gEffectEventHandlerCounts, 15
 @ OPT: EFFECT_OPT_MAX_CARDS(48) * u16 = 96
 _kernel_malloc_ewram_array gEffectOptUsedIds, 96
 _kernel_malloc_ewram gEffectOptUsedCount, 1

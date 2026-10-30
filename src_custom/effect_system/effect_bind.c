@@ -59,7 +59,8 @@ static const struct DuelCard *BinderZoneOfSlot(u8 slotRow, u8 col)
   return gFixedZones[fixedRow][col];
 }
 
-/* A binding is active while binder and target are both still in their recorded zones. */
+/* A binding is active while binder and target are both still in their recorded zones. An END_OF_TURN binding needs only
+ * the target (its binder may have resolved and gone), until the turn boundary clears it. */
 static u8 SlotIsActive(u8 slotRow, u8 col)
 {
   const struct EffectBinding *slot = &gEffectBindings[slotRow][col];
@@ -69,13 +70,15 @@ static u8 SlotIsActive(u8 slotRow, u8 col)
   if (slot->binderId == CARD_NONE || slot->targetRow == BIND_NO_ROW)
     return FALSE;
 
-  binder = BinderZoneOfSlot(slotRow, col);
-  if (binder == NULL || binder->id != slot->binderId)
-    return FALSE;
-  if (!EffectZone_IsFaceUpForEffects(binder))
-    return FALSE;
-  if (IsImperialOrderNegatingSpell(slot->binderId))
-    return FALSE;
+  if (!(slot->flags & EFFECT_BIND_UNTIL_END_OF_TURN)) {
+    binder = BinderZoneOfSlot(slotRow, col);
+    if (binder == NULL || binder->id != slot->binderId)
+      return FALSE;
+    if (!EffectZone_IsFaceUpForEffects(binder))
+      return FALSE;
+    if (IsImperialOrderNegatingSpell(slot->binderId))
+      return FALSE;
+  }
 
   target = gFixedZones[slot->targetRow][slot->targetCol];
   return target != NULL && target->id == slot->targetId && target->id != CARD_NONE;
@@ -143,10 +146,11 @@ void Effect_OnZoneLeave(struct DuelCard *zone)
   if (zone == NULL || zone->id == CARD_NONE)
     return;
 
-  /* The binder itself leaves: its binding ends. */
+  /* The binder itself leaves: its binding ends (an END_OF_TURN binding lasts to the turn boundary). */
   if (Duel_FindFixedZone(zone, &fixedRow, &fixedCol) && IsBackrowFixedRow(fixedRow)) {
     slotRow = BinderSlotRow(fixedRow);
-    if (gEffectBindings[slotRow][fixedCol].binderId == zone->id)
+    if (gEffectBindings[slotRow][fixedCol].binderId == zone->id
+        && !(gEffectBindings[slotRow][fixedCol].flags & EFFECT_BIND_UNTIL_END_OF_TURN))
       ClearSlot(slotRow, fixedCol);
   }
 
@@ -177,6 +181,20 @@ void Effect_OnZoneLeave(struct DuelCard *zone)
       /* Like the other per-card leave hooks, the binder is not destroyed while the AI simulation runs. */
       if (destroyBinder && !gHideEffectText && binder != NULL && binder->id == binderId)
         Duel_DestroyZone(binder, binderOwner, TRUE);
+    }
+  }
+}
+
+/* Turn boundary: the END_OF_TURN bindings end. */
+void EffectBind_OnTurnBoundary(void)
+{
+  u8 slotRow;
+  u8 col;
+
+  for (slotRow = 0; slotRow < BIND_BACKROWS; slotRow++) {
+    for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
+      if (gEffectBindings[slotRow][col].flags & EFFECT_BIND_UNTIL_END_OF_TURN)
+        ClearSlot(slotRow, col);
     }
   }
 }

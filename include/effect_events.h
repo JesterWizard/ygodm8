@@ -32,6 +32,13 @@ enum EffectEventId {
    * zone = the card (its zone still holds it when the event is emitted); fixedRow / col = its field zone. Not emitted for a
    * copy to or from a hand slot, nor in the AI simulation. */
   EFFECT_EVENT_ON_SENT_TO_GY,
+  /* An attack was declared (the attack flow, after the attack window): cardId / zone / fixedRow / col = the attack target
+   * (the defender; cardId CARD_NONE and zone NULL for a direct attack); controller = the defender's duelist (fixed). The
+   * attacker is the attack window's origin (gTrapEffectData). Not emitted in the AI simulation. */
+  EFFECT_EVENT_ON_ATTACK_DECLARED,
+  /* A monster was attacked: cardId / zone / fixedRow / col = the defender (this monster); controller = its duelist (fixed).
+   * Emitted twice per attack: before the battle (flags 0) and after it (flags EFFECT_EVENT_ATTACK_AFTER_DAMAGE). */
+  EFFECT_EVENT_ON_ATTACKED,
   EFFECT_EVENT_COUNT
 };
 
@@ -42,6 +49,8 @@ enum EffectEventId {
 
 /* EFFECT_EVENT_ON_BATTLE_DAMAGE flags: the damaged duelist had no monster (the damage was direct). */
 #define EFFECT_EVENT_BATTLE_DIRECT 0x01
+/* EFFECT_EVENT_ON_ATTACKED flags: the event is emitted after the battle (damage calculation done). */
+#define EFFECT_EVENT_ATTACK_AFTER_DAMAGE 0x02
 
 #define EFFECT_EVENT_MAX_SUBSCRIBERS 32
 #define EFFECT_OPT_MAX_CARDS 48
@@ -72,6 +81,15 @@ void EffectEvent_EmitBattleDestroys(u8 winnerDuelist, u16 cardId, struct DuelCar
                                     u8 loserDuelist);
 /* ON_SENT_TO_GY, from ClearZone (before the zone is cleared). Only the field zones of a duelist are reported. */
 void EffectEvent_EmitSentToGraveyard(struct DuelCard *zone);
+/* Attack flow (the four attack call sites, see documentation/effect-data-system.md "Attack triggers"). defender is NULL for a
+ * direct attack. The attacker is the attack window's origin (gTrapEffectData), set before these are called. Nothing is
+ * emitted in the AI simulation (gHideEffectText).
+ * EffectEvent_EmitAttackDeclared: ON_ATTACK_DECLARED, then, for a monster target that still stands, ON_ATTACKED before the
+ * battle. If the trigger destroyed the defender, the pending battle is voided (no battle damage).
+ * EffectEvent_AttackResolved: after the battle (CheckGraveyardAndLoserFlags): ON_ATTACKED after damage for a monster target,
+ * then the battle-only ATK changes end (EffectAtkScale_EndBattle). */
+void EffectEvent_EmitAttackDeclared(struct DuelCard *defender);
+void EffectEvent_AttackResolved(struct DuelCard *defender);
 /* TRUE when a ClearZone of dst must not report a send (the copy goes to or from a hand slot). Set by CopyCard. */
 u8 EffectEvent_ShouldSuppressSentToGyOnCopy(const struct DuelCard *dst, const struct DuelCard *src);
 

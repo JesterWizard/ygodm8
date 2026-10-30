@@ -124,7 +124,7 @@ class TestTargetEvent(unittest.TestCase):
                  "steps": [{"op": "SK_DESTROY", "target": "EVENT"}]}
         with self.assertRaises(SystemExit) as ctx:
             GEN.expand_scripts([entry])
-        self.assertIn("a step with target EVENT is only valid in an ON_OPP_SUMMON entry", str(ctx.exception))
+        self.assertIn("a step with target EVENT is only valid in an ON_OPP_SUMMON or ON_ATTACK_DECLARED entry", str(ctx.exception))
 
     def test_event_target_renders_the_event_bit_and_the_filter(self):
         entry = {"cardId": "KING_TIGER_WANGHU", "trigger": "ON_OPP_SUMMON",

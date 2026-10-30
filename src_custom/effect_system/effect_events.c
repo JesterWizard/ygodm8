@@ -11,6 +11,8 @@
 #include "dark_fusion.h"
 #include "constants/card_ids.h"
 #include "duel.h"
+#include "card.h"
+#include "effect_atk_scale.h"
 #include "duel_helpers.h"
 #include "dynamic_equip.h"
 #include "en_engage_neo_space.h"
@@ -277,6 +279,66 @@ void EffectEvent_EmitLpChange(u8 turnDuelist, s32 delta)
   EffectEvent_Emit(&ev);
 }
 
+/* ON_ATTACK_DECLARED / ON_ATTACKED (see effect_events.h). The event names the defender; the attacker is the attack origin. */
+static void EmitAttackedEvent(struct DuelCard *defender, u8 flags)
+{
+  struct EffectEvent ev;
+  u8 fixedRow;
+  u8 col;
+
+  if (defender == NULL || defender->id == CARD_NONE || !Duel_FindFixedMonsterZone(defender, &fixedRow, &col))
+    return;
+
+  ev.type = EFFECT_EVENT_ON_ATTACKED;
+  ev.cardId = defender->id;
+  ev.fixedRow = fixedRow;
+  ev.col = col;
+  ev.controller = Duel_FixedDuelistForMonsterRow(fixedRow);
+  ev.flags = flags;
+  ev.param = 0;
+  ev.zone = defender;
+  EffectEvent_Emit(&ev);
+}
+
+void EffectEvent_EmitAttackDeclared(struct DuelCard *defender)
+{
+  struct EffectEvent ev;
+  u8 fixedRow = 0xFF;
+  u8 col = 0xFF;
+
+  if (gHideEffectText)
+    return;
+
+  ev.type = EFFECT_EVENT_ON_ATTACK_DECLARED;
+  ev.cardId = CARD_NONE;
+  ev.zone = NULL;
+  /* A direct attack names no monster: the attacked duelist is the one the attacker's turn does not belong to. */
+  ev.controller = WhoseTurn() == DUEL_PLAYER ? DUEL_OPPONENT : DUEL_PLAYER;
+  ev.flags = 0;
+  ev.param = 0;
+  if (defender != NULL && defender->id != CARD_NONE && Duel_FindFixedMonsterZone(defender, &fixedRow, &col)) {
+    ev.cardId = defender->id;
+    ev.zone = defender;
+    ev.controller = Duel_FixedDuelistForMonsterRow(fixedRow);
+  }
+  ev.fixedRow = fixedRow;
+  ev.col = col;
+  EffectEvent_Emit(&ev);
+
+  if (defender == NULL)
+    return;
+  /* A trigger that destroyed the defender leaves the battle with nothing to fight. */
+  VoidPendingBattleIfOpponentCardGone();
+  EmitAttackedEvent(defender, 0);
+}
+
+void EffectEvent_AttackResolved(struct DuelCard *defender)
+{
+  if (!gHideEffectText && defender != NULL)
+    EmitAttackedEvent(defender, EFFECT_EVENT_ATTACK_AFTER_DAMAGE);
+  EffectAtkScale_EndBattle();
+}
+
 void EffectEvent_EmitCardActivate(u16 cardId, struct DuelCard *zone, u8 activateFlags)
 {
   struct EffectEvent ev;
@@ -459,6 +521,7 @@ void EffectEvent_OnTurnBoundary(void)
 
   EffectOpt_ClearAll();
   EffectTurnStages_ResetAll();
+  EffectBind_OnTurnBoundary();
   AncientGearAdvance_OnTurnBoundary();
   AncientGearDrill_OnTurnBoundary();
   AncientGearFactory_OnTurnBoundary();

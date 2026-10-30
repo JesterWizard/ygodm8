@@ -13184,10 +13184,10 @@
       "password": [15, 15, 15, 15, 15, 15, 15, 14],
       "description": {
         "symbol": "gDescription_MagiciansValkyria",
-        "pages": "Monsters your opponent controls cannot target face-up Spellcaster-Type monsters for attacks, except this one."
+        "pages": "Your opponent's monsters cannot attack your other face-up Spellcaster monsters."
       },
       "effect_texts": {
-        "popup_1": "Monsters your opponent controls cannot target face-up Spellcaster-Type monsters for attacks, except this one."
+        "popup_1": "Your opponent's monsters cannot attack your other face-up Spellcaster monsters."
       },
       "big_art": "src_custom/assets/cards/80x80/magicians_valkyria.huff",
       "big_palette": "src_custom/assets/cards/80x80/magicians_valkyria.gbapal",
@@ -13235,12 +13235,10 @@
       "password": [15, 15, 15, 15, 15, 15, 15, 14],
       "description": {
         "symbol": "gDescription_PaladinOfWhiteDragon",
-        "pages": "You can Ritual Summon this card with White Dragon Ritual. At the start of the Damage Step, if this card attacks a face-down Defense Position monster: Destroy that face-down monster. You can Tribute this card; Special Summon 1 Blue-Eyes White Dragon from your hand or Deck, but Blue-Eyes White Dragons cannot attack for the rest of this turn."
+        "pages": "You can Ritual Summon this card with White Dragon Ritual. When this card attacks a face-down Defense Position monster: destroy that monster before damage calculation."
       },
       "effect_texts": {
-        "popup_1": "You can Ritual Summon this card with White Dragon Ritual.",
-        "popup_2": "At the start of the Damage Step, if this card attacks a face-down Defense Position monster: Destroy that face-down monster.",
-        "popup_3": "You can Tribute this card; Special Summon 1 Blue-Eyes White Dragon from your hand or Deck, but Blue-Eyes White Dragons cannot attack for the rest of this turn."
+        "popup_1": "When this card attacks a face-down Defense Position monster: destroy that monster before damage calculation."
       },
       "big_art": "src_custom/assets/cards/80x80/paladin_of_white_dragon.huff",
       "big_palette": "src_custom/assets/cards/80x80/paladin_of_white_dragon.gbapal",
@@ -13793,10 +13791,10 @@
       "password": [6, 8, 3, 3, 5, 8, 6, 1],
       "description": {
         "symbol": "gDescription_FairyBox",
-        "pages": "When your opponent's monster declares an attack: Toss a coin and call it. If you call it right, the attacking monster's ATK becomes 0 until the end of the Battle Phase. During each of your Standby Phases, pay 500 Life Points or destroy this card."
+        "pages": "When your opponent's monster declares an attack: toss a coin; on heads its ATK becomes 0 for this battle."
       },
       "effect_texts": {
-        "popup_1": "Due to winning the coinflip, the opponent's attacking monster's ATK will be set to 0."
+        "popup_1": "When your opponent's monster declares an attack: toss a coin; on heads its ATK becomes 0 for this battle."
       },
       "big_art": "src_custom/assets/cards/80x80/fairy_box.huff",
       "big_palette": "src_custom/assets/cards/80x80/fairy_box.gbapal",
@@ -16508,10 +16506,10 @@
       "password": [0, 7, 6, 2, 5, 6, 1, 4],
       "description": {
         "symbol": "gDescription_RaregoldArmor",
-        "pages": "As long as you control the monster equipped with this card, your opponent cannot attack other monsters other than the equipped monster."
+        "pages": "Equip to 1 monster you control: your opponent can only attack that monster."
       },
       "effect_texts": {
-        "popup_1": "Opponents can only attack the equipped monster."
+        "popup_1": "Equip to 1 monster you control: your opponent can only attack that monster."
       }
     },
     {
@@ -24191,11 +24189,11 @@
       "password": [3, 1, 3, 0, 5, 9, 1, 1],
       "description": {
         "symbol": "gDescription_Marshmallon",
-        "pages": "Cannot be destroyed by battle. After damage calculation, if this card was attacked, and was face-down at the start of the Damage Step: The attacking player takes 1000 damage."
+        "pages": "Cannot be destroyed by battle. When this card is attacked: after damage calculation, the attacking player takes 1000 damage."
       },
       "effect_texts": {
-        "popup_1": "Cannot be destroyed by battle.",
-        "popup_2": "After damage calculation, if this card was attacked, and was face-down at the start of the Damage Step: The attacking player takes 1000 damage."
+        "popup_1": "When this card is attacked: after damage calculation, the attacking player takes 1000 damage.",
+        "popup_2": "Cannot be destroyed by battle."
       }
     },
     {
@@ -25491,10 +25489,10 @@
       "password": [9, 2, 8, 5, 4, 3, 9, 2],
       "description": {
         "symbol": "gDescription_StaunchDefender",
-        "pages": "You can only activate this card when your opponent declares an attack. Select 1 face-up monster on your side of the field. During this turn, your opponent can only designate the selected monster as an attack target and your opponent must attack the selected monster with all face-up monsters."
+        "pages": "When your opponent declares an attack: choose 1 face-up monster you control; this turn, they can only attack that monster."
       },
       "effect_texts": {
-        "popup_1": "When opponent declares attack: force them to attack 1 monster."
+        "popup_1": "When your opponent declares an attack: choose 1 face-up monster you control; this turn, they can only attack that monster."
       }
     },
     {

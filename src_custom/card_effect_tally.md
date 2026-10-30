@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `1155` effects
+- `1150` effects
 
 ## Tally
 
@@ -34,7 +34,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `spell_effects` | `Exchange` | `src_custom/spell_effects/exchange.c` |
 | `spell_effects` | `Soul Exchange` | `src_custom/spell_effects/soul_exchange.c` |
 | `spell_effects` | `Mage Power` | `src_custom/spell_effects/mage_power.c` |
-| `spell_effects` | `Raregold Armor` | `src_custom/spell_effects/raregold_armor.c` |
 | `spell_effects` | `United We Stand` | `src_custom/spell_effects/united_we_stand.c` |
 | `spell_effects` | `Mystical Space Typhoon` | `src_custom/spell_effects/mystical_space_typhoon.c` |
 | `spell_effects` | `Double Summon` | `src_custom/spell_effects/double_summon.c` |
@@ -101,7 +100,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `trap_effects` | `Mask of Restrict` | `src_custom/trap_effects/mask_of_restrict.c` |
 | `trap_effects` | `Ultimate Offering` | `src_custom/trap_effects/ultimate_offering.c` |
 | `turn_effects` | `Ultimate Offering` | `src_custom/trap_effects/ultimate_offering.c` |
-| `trap_effects` | `Fairy Box` | `src_custom/trap_effects/fairy_box.c` |
 | `trap_effects` | `Dust Tornado` | `src_custom/trap_effects/dust_tornado.c` |
 | `trap_effects` | `Magic Jammer` | `src_custom/trap_effects/magic_jammer.c` |
 | `trap_effects` | `Seven Tools of the Bandit` | `src_custom/trap_effects/seven_tools_of_the_bandit.c` |
@@ -127,7 +125,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `trap_effects` | `Solar Ray` | `src_custom/trap_effects/solar_ray.c` |
 | `trap_effects` | `Solemn Wishes` | `src_custom/trap_effects/solemn_wishes.c` |
 | `trap_effects` | `Coffin Seller` | `src_custom/trap_effects/coffin_seller.c` |
-| `turn_effects` | `Fairy Box` | `src_custom/trap_effects/fairy_box.c` |
 | `turn_effects` | `Imperial Order` | `src_custom/trap_effects/imperial_order.c` |
 | `trap_effects` | `Imperial Order` | `src_custom/trap_effects/imperial_order.c` |
 | `trap_effects` | `Royal Decree` | `src_custom/trap_effects/royal_decree.c` |
@@ -370,7 +367,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Majestic Mech Goryu` | `src_custom/activated_effects/majestic_mech_goryu.c` |
 | `activated_effects` | `Manju Of The Ten Thousand Hands` | `src_custom/activated_effects/manju_of_the_ten_thousand_hands.c` |
 | `activated_effects` | `Man Thro Tro` | `src_custom/activated_effects/man_thro_tro.c` |
-| `activated_effects` | `Marshmallon` | `src_custom/activated_effects/marshmallon.c` |
 | `spell_effects` | `Mask Of Dispel` | `src_custom/spell_effects/mask_of_dispel.c` |
 | `spell_effects` | `Mausoleum Of The Emperor` | `src_custom/spell_effects/mausoleum_of_the_emperor.c` |
 | `activated_effects` | `Master Peace The True Dracoslaying King` | `src_custom/activated_effects/master_peace_the_true_dracoslaying_king.c` |
@@ -378,7 +374,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `spell_effects` | `Magical Stone Excavation` | `src_custom/spell_effects/magical_stone_excavation.c` |
 | `activated_effects` | `Majestic Mech Goryu` | `src_custom/activated_effects/majestic_mech_goryu.c` |
 | `activated_effects` | `Manju Of The Ten Thousand Hands` | `src_custom/activated_effects/manju_of_the_ten_thousand_hands.c` |
-| `activated_effects` | `Marshmallon` | `src_custom/activated_effects/marshmallon.c` |
 | `spell_effects` | `Mask Of Dispel` | `src_custom/spell_effects/mask_of_dispel.c` |
 | `activated_effects` | `Master Peace The True Dracoslaying King` | `src_custom/activated_effects/master_peace_the_true_dracoslaying_king.c` |
 | `spell_effects` | `Mausoleum Of The Emperor` | `src_custom/spell_effects/mausoleum_of_the_emperor.c` |

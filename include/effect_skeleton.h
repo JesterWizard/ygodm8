@@ -20,10 +20,12 @@ enum EffectWho {
   EFFECT_WHO_EVENT_OWNER = 4
 };
 
-/* a1 of SK_ATK_SCALE: DOUBLE adds the monster's current final ATK; HALF adds minus half of it (rounded down). */
+/* a1 of SK_ATK_SCALE: DOUBLE adds the monster's current final ATK; HALF adds minus half of it (rounded down). ZERO (the ATTACKER
+ * form only) takes the whole ATK away for this battle: EffectAtkScale_EndBattle undoes it after damage. */
 enum EffectAtkFactor {
   EFFECT_ATK_DOUBLE = 0,
-  EFFECT_ATK_HALF = 1
+  EFFECT_ATK_HALF = 1,
+  EFFECT_ATK_ZERO = 2
 };
 
 /* a1 of zone-taking SK ops (and a1 of SK_SPECIAL_SUMMON as "from"). SK_SPECIAL_SUMMON takes a0 = to_who (the duelist whose
@@ -133,6 +135,10 @@ enum EffectFilterKind {
 #define EFFECT_FILTER_HAS_TYPES     0x10 /* "types": typeMask holds the allowed types (OR), not one type */
 /* "atk_max_lp": a field monster whose current (final) ATK is at or below the LP of its controller. Needs a zone. */
 #define EFFECT_FILTER_ATK_MAX_LP    0x20
+/* "face_down_only": not face-up for effects (a Set monster). "defense_only": in Defense Position (isDefending). Used by the attack
+ * triggers, whose event filter matches the attack target. */
+#define EFFECT_FILTER_FACE_DOWN_ONLY 0x40
+#define EFFECT_FILTER_DEFENSE_ONLY   0x80
 
 /* One row of sEffectFilters (generated). Index 0 always matches any non-empty card. */
 struct EffectFilter {
@@ -229,6 +235,9 @@ void EffectSkeleton_ResetDelayedDestroys(void);
  * binder's card id face-up, the target zone still holds the target's card id, and the binder is not negated
  * by Imperial Order. Storage: gEffectBindings in EWRAM, one slot per backrow column (asm/ram_map_ewram.s). */
 #define EFFECT_BIND_DESTROY_SELF 0x01 /* SK_BIND a2: destroy the binder when the target leaves the field */
+/* SK_BIND a2 ("until": "END_OF_TURN"): the binding lasts until the turn boundary, whether or not the binder is still on the
+ * field (a Trap that resolves and goes to the Graveyard keeps its binding). Cleared by EffectBind_OnTurnBoundary. */
+#define EFFECT_BIND_UNTIL_END_OF_TURN 0x02
 
 /* Records a binding from binder (a backrow zone) to target (a fixed monster zone). FALSE if either zone is not
  * a fixed zone of the right kind, or binder is not in a backrow. Does not flip the binder. */
@@ -237,6 +246,8 @@ u8 EffectBind_Record(struct DuelCard *binder, struct DuelCard *target, u16 rules
 u8 EffectBind_ZoneHasRule(const struct DuelCard *zone, u16 rule);
 /* Clears every binding (duel start). */
 void EffectBind_ResetAll(void);
+/* Turn boundary: clears the EFFECT_BIND_UNTIL_END_OF_TURN bindings. */
+void EffectBind_OnTurnBoundary(void);
 
 /* Face-up for effects (effect_zone_state.c): TRUE for a face-up card, and for a card in a fixed monster
  * zone in attack position. An attack-position summon keeps isFaceUp 0 until the End Phase flip, so
@@ -305,6 +316,13 @@ u8 EffectCond_SkelAnySpell(struct EffectCtx *ctx);
 u8 EffectCond_SkelBattleDestroys(struct EffectCtx *ctx);
 u8 EffectCond_SkelBattleDamage(struct EffectCtx *ctx);
 u8 EffectCond_SkelOppSummon(struct EffectCtx *ctx);
+/* Attack triggers (monsters). ON_ATTACK_DECLARED: this card is the attack origin, the event's target matches the row's
+ * event_filter (none for a direct attack, which then never matches), then the target gate. ON_ATTACKED: this card is the
+ * event's defender, and the event's timing (before the battle or after damage) is the row's. */
+u8 EffectCond_SkelAttackDeclared(struct EffectCtx *ctx);
+u8 EffectCond_SkelAttacked(struct EffectCtx *ctx);
+/* The monster that declared the attack (the attack window's origin), while it is still on its cell. NULL otherwise. */
+struct DuelCard *EffectSkeleton_AttackOriginZone(void);
 /* Trap events (TRAP_ON_*): the trap is a copy of the owner in the backrow of the duelist the event names, Set or
  * stays_on_field (face-up, as TRAP_ON_MY_STANDBY needs). Counts only, no side effects. */
 u8 EffectCond_SkelTrapOppTurnStart(struct EffectCtx *ctx);

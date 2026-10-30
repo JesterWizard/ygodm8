@@ -58,3 +58,5 @@
                            sShot_Title_GravityBind, NULL, NULL, CARD_NONE)
   MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_MirrorWall, DUELIST_TRISTAN_092,
                            sShot_Title_MirrorWall, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PaladinOfWhiteDragon, DUELIST_TRISTAN_092,
+                           sShot_Title_PaladinOfWhiteDragon, NULL, NULL, CARD_NONE)

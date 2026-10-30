@@ -9,6 +9,7 @@
 #include "duel_attack_restrictions.h"
 #include "configs/runtime.h"
 #include "duel_helpers.h"
+#include "effect.h"
 #include "harpie_lady_3.h"
 
 extern u16 RandRangeU16(u16 min, u16 max);
@@ -363,6 +364,49 @@ static u8 AiDecision_CanMonsterDeclareAttack(const struct AiDecodedAction *decod
   return Duel_CanMonsterDeclareAttackWithCachedRestrictions(zone);
 }
 
+/* The attacked duelist for the active duelist's attacks. */
+static u8 AiDecision_DefenderDuelist(void)
+{
+  return WhoseTurn() == DUEL_PLAYER ? DUEL_OPPONENT : DUEL_PLAYER;
+}
+
+/* TRUE when the target rules limit the attacks this turn: a MUST_BE_ATTACKED monster stands (no direct attack, one forced
+ * target) or a monster of the defender cannot be attacked (CANNOT_BE_ATTACKED). The AI's target choice is vanilla, so a
+ * refused target must be taken out of the candidates here (AiDecision_AttackTargetRefused). */
+static u8 AiDecision_AttackTargetsRestricted(void)
+{
+  u8 col;
+  u8 defender = AiDecision_DefenderDuelist();
+
+  if (Duel_GetForcedAttackTarget(defender) != NULL)
+    return TRUE;
+  for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
+    struct DuelCard *zone = gTurnZones[INACTIVE_DUELIST_MONSTER_ROW][col];
+
+    if (zone != NULL && zone->id != CARD_NONE && Effect_ZoneHasRule(zone, EFFECT_RULE_CANNOT_BE_ATTACKED))
+      return TRUE;
+  }
+  return FALSE;
+}
+
+/* An attack whose target the rules refuse: a direct attack while Duel_ForcedAttackBlocksDirect holds, or a monster attack
+ * on a monster that Duel_CanAttackMonsterZone or Duel_MonsterMayBeAttacked refuses (the same checks the human and AI attack
+ * code make, so the AI does not pick an attack that would do nothing). */
+static u8 AiDecision_AttackTargetRefused(const struct AiDecodedAction *decoded)
+{
+  struct DuelCard *defender;
+
+  if (IsAiDirectAttackAction(decoded->action))
+    return Duel_ForcedAttackBlocksDirect(AiDecision_DefenderDuelist());
+  if (!IsAiAttackAction(decoded->action) || decoded->zone1Row != INACTIVE_DUELIST_MONSTER_ROW)
+    return FALSE;
+
+  defender = gTurnZones[decoded->zone1Row][decoded->zone1Col];
+  if (defender == NULL || defender->id == CARD_NONE)
+    return FALSE;
+  return !Duel_CanAttackMonsterZone(defender) || !Duel_MonsterMayBeAttacked(defender);
+}
+
 static u8 AiDecision_FieldHasIndestructibleFaceUpTarget(void) {
   u8 col;
 
@@ -411,6 +455,8 @@ static u8 AiDecision_AttackPriorityFixesNeeded(void)
     return TRUE;
   if (AiDecision_FieldHasIndestructibleFaceUpTarget())
     return TRUE;
+  if (AiDecision_AttackTargetsRestricted())
+    return TRUE;
 
   Duel_RefreshAttackRestrictions();
   if (gDuelAttackRestrictionsActive != 0)
@@ -441,7 +487,8 @@ static void AiDecision_ApplyVanillaPriorityFixes(struct AiDecisionContext *ctx) 
 
     if (AiDecision_ShouldDisableAttackAction(&decoded)) {
       if (!globalAttackAllowed ||
-          !AiDecision_CanMonsterDeclareAttack(&decoded))
+          !AiDecision_CanMonsterDeclareAttack(&decoded) ||
+          AiDecision_AttackTargetRefused(&decoded))
         ctx->entries[i].priority = 0;
       continue;
     }

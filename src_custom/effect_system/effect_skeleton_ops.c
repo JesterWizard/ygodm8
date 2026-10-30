@@ -1662,6 +1662,11 @@ static u8 AttackerStepHasTarget(const struct EffectScriptStep *step, const struc
   }
 }
 
+struct DuelCard *EffectSkeleton_AttackOriginZone(void)
+{
+  return AttackerZone(NULL);
+}
+
 /* Runs an attacker step (a0 has EFFECT_STEP_ATTACKER). The attacker is one monster, so there is no count and no pick.
  * Destroy, return and banish go through the same act as the field steps, owned by the active duelist (the attacker). */
 static enum DuelActionResult AttackerStep(const struct EffectScriptStep *step, const struct EffectRunCtx *run)
@@ -1889,7 +1894,12 @@ static enum DuelActionResult AtkScaleAttacker(const struct EffectScriptStep *ste
 
   if (!AtkScaleAttackerIsTarget(zone, run))
     return DUEL_ACTION_NO_TARGET;
-  EffectAtkScale_RecordTrapDelta(zone, run->cardId, AtkScaleDelta(step->a1, Duel_GetZoneFinalAtk(zone)));
+  if (step->a1 == EFFECT_ATK_ZERO) {
+    /* ZERO: the battle only (EffectAtkScale_EndBattle, after damage). */
+    EffectAtkScale_RecordBattleZero(zone, run->cardId);
+  } else {
+    EffectAtkScale_RecordTrapDelta(zone, run->cardId, AtkScaleDelta(step->a1, Duel_GetZoneFinalAtk(zone)));
+  }
   Duel_RefreshMonsterStatOverlays();
   return DUEL_ACTION_OK;
 }

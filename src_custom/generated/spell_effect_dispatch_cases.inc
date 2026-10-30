@@ -704,9 +704,6 @@
     case RAIN_OF_MERCY:
       EffectRainOfMercy();
       return;
-    case RAREGOLD_ARMOR:
-      EffectRaregoldArmor();
-      return;
     case REALM_OF_LIGHT:
       EffectREALM_OF_LIGHT();
       return;

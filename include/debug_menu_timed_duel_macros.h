@@ -8,5 +8,6 @@
 #define TD_DEF(card)              { (card), TRUE, TRUE, 0 }
 #define TD_SET(card)              { (card), FALSE, FALSE, 0 }
 #define TD_FACEUP(card)           { (card), TRUE, FALSE, 0 }
+#define TD_SET_DEF(card)          { (card), FALSE, TRUE, 0 }   /* face-down, in Defense Position */
 
 #endif // GUARD_DEBUG_MENU_TIMED_DUEL_MACROS_H

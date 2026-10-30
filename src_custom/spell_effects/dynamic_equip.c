@@ -317,8 +317,7 @@ static u8 RecalculateDynamicEquip(struct DynamicEquipLink *link)
   if (!link->active)
     return FALSE;
 
-  if (link->spellId == RAREGOLD_ARMOR
-      || link->spellId == H_HEATED_HEART
+  if (link->spellId == H_HEATED_HEART
       || link->spellId == UNSTABLE_EVOLUTION)
     return FALSE;
 
@@ -391,8 +390,7 @@ s8 GetDynamicEquipStageDelta(const struct DuelCard *zone)
     if (!link->active)
       continue;
 
-    if (link->spellId == RAREGOLD_ARMOR
-        || link->spellId == H_HEATED_HEART || link->spellId == UNSTABLE_EVOLUTION)
+    if (link->spellId == H_HEATED_HEART || link->spellId == UNSTABLE_EVOLUTION)
       continue;
 
     if (link->targetFixedRow != row || link->targetFixedCol != col)
@@ -433,7 +431,6 @@ u8 IsActiveDynamicEquipSpellZone(const struct DuelCard *zone)
   switch (zone->id) {
     case MAGE_POWER:
     case UNITED_WE_STAND:
-    case RAREGOLD_ARMOR:
     case H_HEATED_HEART:
     case AMAZONESS_HEIRLOOM:
     case ANCIENT_GEAR_FIST:

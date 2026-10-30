@@ -12,7 +12,6 @@
 #include "mask_of_restrict.h"
 #include "rivalry_of_warlords.h"
 #include "gravity_bind.h"
-#include "fairy_box.h"
 #include "self_destruct_button.h"
 #include "coffin_seller.h"
 #include "final_countdown.h"
@@ -56,8 +55,6 @@ u8 Duel_ZoneIsNonSelectableActivatedBackrow(const struct DuelCard *zone)
   if (IsActivatedRivalryOfWarlordsZone(zone))
     return TRUE;
   if (IsActivatedGravityBindZone(zone))
-    return TRUE;
-  if (IsActivatedFairyBoxZone(zone))
     return TRUE;
   if (IsActivatedSelfDestructButtonZone(zone))
     return TRUE;

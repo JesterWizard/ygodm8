@@ -27,7 +27,8 @@ TALLY_MD = ROOT / "src_custom" / "card_effect_tally.md"
 
 FLAGS = ("PIERCING", "CANNOT_ATTACK", "EXTRA_ATTACK", "DIRECT_ATTACK",
          "CANNOT_BE_DESTROYED_BY_BATTLE", "CANNOT_CHANGE_POSITION", "UNTARGETABLE_BY_SPELLS",
-         "NO_TRAPS_ON_YOUR_TURN", "ATTACK_ONLY_IF_ALONE", "EXTRA_ATTACK_MONSTERS_ONLY", "NO_TRAPS", "NO_SPELLS")
+         "NO_TRAPS_ON_YOUR_TURN", "ATTACK_ONLY_IF_ALONE", "EXTRA_ATTACK_MONSTERS_ONLY", "CANNOT_BE_ATTACKED",
+         "MUST_BE_ATTACKED", "NO_TRAPS", "NO_SPELLS")  # S6b: CANNOT_BE_ATTACKED and MUST_BE_ATTACKED
 
 
 def _load_generator():
@@ -99,7 +100,7 @@ class TestRuleTableRendering(unittest.TestCase):
         self.assertIn("  { SERVANT_OF_CATABOLISM, EFFECT_RULE_DIRECT_ATTACK },", text)
         self.assertIn("  { GRAVEKEEPERS_SPEAR_SOLDIER, EFFECT_RULE_PIERCING },", text)
         self.assertIn("  { SORCERER_OF_DARK_MAGIC, EFFECT_RULE_NO_TRAPS_ON_YOUR_TURN },", text)
-        self.assertIn("#define EFFECT_RULE_ROW_COUNT 13", text)
+        self.assertIn("#define EFFECT_RULE_ROW_COUNT 14", text)
 
     def test_rule_rows_never_become_registry_rows(self):
         rows, _ = GEN.build_registry_rows({"scripts": [_rule("BLUE_EYES_WHITE_DRAGON", "PIERCING")],
@@ -251,6 +252,14 @@ class TestEffectC(unittest.TestCase):
 # Each flag's central site: (file, regex over whitespace-squashed text). A DIRECT_ATTACK flag appears in
 # two lists (player and AI), so it has two sites.
 SITES = {
+    # S6b: the attack-target gate (Duel_CanAttackMonsterZone, read by the human and AI target choice) and the forced
+    # target of a bound MUST_BE_ATTACKED monster (Duel_GetMustBeAttackedTarget).
+    "CANNOT_BE_ATTACKED": [
+        ("src_custom/duel_helpers.c", r"if \(Effect_ZoneHasRule\(zone, EFFECT_RULE_CANNOT_BE_ATTACKED\)\) return FALSE;"),
+    ],
+    "MUST_BE_ATTACKED": [
+        ("src_custom/duel_helpers.c", r"Effect_ZoneHasRule\(zone, EFFECT_RULE_MUST_BE_ATTACKED\)"),
+    ],
     "PIERCING": [
         ("src_custom/battle_effects/simple_piercers.c",
          r"static u8 IsPiercingAttacker\(const struct DuelCard \*zone, u16 cardId, u8 controller\) \{ if \(zone != NULL \? Effect_ZoneHasRule\(zone, EFFECT_RULE_PIERCING\) : Effect_CardHasRule\(cardId, EFFECT_RULE_PIERCING\)\) return TRUE;"),

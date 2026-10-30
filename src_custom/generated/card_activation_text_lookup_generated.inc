@@ -979,8 +979,6 @@ static const u8 *const sCardEffectTextById[NUM_CARD_EFFECT_TEXTS] APPEND_RODATA 
   [CARD_EFFECT_TEXT_BLUE_EYES_SHINING_DRAGON_POPUP_1] = gActivationDescription_BlueEyesShiningDragon_Popup1,
   [CARD_EFFECT_TEXT_BLUE_EYES_SHINING_DRAGON_POPUP_2] = gActivationDescription_BlueEyesShiningDragon_Popup2,
   [CARD_EFFECT_TEXT_PALADIN_OF_WHITE_DRAGON_POPUP_1] = gActivationDescription_PaladinOfWhiteDragon_Popup1,
-  [CARD_EFFECT_TEXT_PALADIN_OF_WHITE_DRAGON_POPUP_2] = gActivationDescription_PaladinOfWhiteDragon_Popup2,
-  [CARD_EFFECT_TEXT_PALADIN_OF_WHITE_DRAGON_POPUP_3] = gActivationDescription_PaladinOfWhiteDragon_Popup3,
   [CARD_EFFECT_TEXT_CARD_OF_DEMISE_POPUP_1] = NULL,
   [CARD_EFFECT_TEXT_CARD_OF_SANCTITY_POPUP_1] = gActivationDescription_CardOfSanctity_Popup1,
   [CARD_EFFECT_TEXT_SHIELD_AND_SWORD_POPUP_1] = gActivationDescription_ShieldAndSword_Popup1,

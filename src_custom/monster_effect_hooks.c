@@ -214,8 +214,6 @@ unsigned char CanActivateMAJESTIC_MECH_GORYU(void);
 void ActivateMAJESTIC_MECH_GORYUEffect(void);
 unsigned char CanActivateMANJU_OF_THE_TEN_THOUSAND_HANDS(void);
 void ActivateMANJU_OF_THE_TEN_THOUSAND_HANDSEffect(void);
-unsigned char CanActivateMARSHMALLON(void);
-void ActivateMARSHMALLONEffect(void);
 unsigned char CanActivateMASTER_PEACE_THE_TRUE_DRACOSLAYING_KING(void);
 void ActivateMASTER_PEACE_THE_TRUE_DRACOSLAYING_KINGEffect(void);
 unsigned char CanActivateMIRROR_FORCE_DRAGON(void);
@@ -1981,10 +1979,6 @@ static void ActivateMonsterEffectBody(struct DuelCard *zone)
   }
   if (gMonEffect.id == MANJU_OF_THE_TEN_THOUSAND_HANDS) {
     ActivateMANJU_OF_THE_TEN_THOUSAND_HANDSEffect();
-    return;
-  }
-  if (gMonEffect.id == MARSHMALLON) {
-    ActivateMARSHMALLONEffect();
     return;
   }
   if (gMonEffect.id == MASTER_PEACE_THE_TRUE_DRACOSLAYING_KING) {

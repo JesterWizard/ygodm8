@@ -273,6 +273,52 @@ u8 EffectCond_SkelBattleDamage(struct EffectCtx *ctx)
   return SkelTargetGate(ctx);
 }
 
+/* ON_ATTACK_DECLARED: this card is the attack origin (EffectSkeleton_AttackOriginZone), face-up for effects. The event's
+ * target must match the row's event_filter (a filter index; 0 = no filter). A direct attack has no target, so a row with a
+ * filter never fires on it. Then the target gate. ctx->zone is the attacker. */
+u8 EffectCond_SkelAttackDeclared(struct EffectCtx *ctx)
+{
+  const struct EffectEvent *ev = ctx->event;
+  const struct EffectScript *script;
+  struct DuelCard *zone;
+  u16 owner = ctx->effect != NULL ? ctx->effect->cardId : CARD_NONE;
+
+  if (ev == NULL || ev->type != EFFECT_EVENT_ON_ATTACK_DECLARED || owner == CARD_NONE)
+    return FALSE;
+  zone = EffectSkeleton_AttackOriginZone();
+  if (zone == NULL || zone->id != owner || !EffectZone_IsFaceUpForEffects(zone))
+    return FALSE;
+  script = EffectScript_GetByIndex(ctx->effect->scriptIndex);
+  if (script != NULL && script->eventFilter != 0
+      && !EffectFilter_MatchCard(script->eventFilter, ev->cardId, ev->zone, NULL))
+    return FALSE;
+  ctx->zone = zone;
+  return SkelTargetGate(ctx);
+}
+
+/* ON_ATTACKED: the event's defender is this card, face-up for effects. The event's timing flag (EFFECT_EVENT_ATTACK_AFTER_DAMAGE)
+ * must match the row's (EFFECT_FLAG_ATTACK_AFTER_DAMAGE), so a row runs once per attack at its own timing. Then the target gate. */
+u8 EffectCond_SkelAttacked(struct EffectCtx *ctx)
+{
+  const struct EffectEvent *ev = ctx->event;
+  u16 owner = ctx->effect != NULL ? ctx->effect->cardId : CARD_NONE;
+  u8 rowAfter;
+  u8 eventAfter;
+
+  if (ev == NULL || ev->type != EFFECT_EVENT_ON_ATTACKED || owner == CARD_NONE)
+    return FALSE;
+  rowAfter = (ctx->effect->flags & EFFECT_FLAG_ATTACK_AFTER_DAMAGE) != 0;
+  eventAfter = (ev->flags & EFFECT_EVENT_ATTACK_AFTER_DAMAGE) != 0;
+  if (rowAfter != eventAfter)
+    return FALSE;
+  if (ev->cardId != owner || ev->zone == NULL || ev->zone->id != owner)
+    return FALSE;
+  if (!EffectZone_IsFaceUpForEffects(ev->zone))
+    return FALSE;
+  ctx->zone = ev->zone;
+  return SkelTargetGate(ctx);
+}
+
 /* ON_OPP_SUMMON: EFFECT_EVENT_ON_SUMMON for a face-up monster whose controller is not the owner's. The owner is a face-up
  * copy on the other side (the copyIndex-th, per copy). The summoned monster must still hold the card the event named. */
 u8 EffectCond_SkelOppSummon(struct EffectCtx *ctx)

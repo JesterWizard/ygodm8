@@ -185,7 +185,8 @@ class TestRealManifestUnchanged(unittest.TestCase):
         # Batch B4 adds Silent Magician LV4 (ON_ANY_SPELL counter plus ON_STANDBY evolve).
         self.assertEqual(dupes, {"BREAKER_THE_MAGICAL_WARRIOR", "NIGHTMARE_WHEEL", "NEEDLE_WALL",
                                  "BURNING_LAND", "MASK_OF_THE_ACCURSED", "ROYAL_MAGICAL_LIBRARY",
-                                 "SKILLED_DARK_MAGICIAN", "SKILLED_WHITE_MAGICIAN", "SILENT_MAGICIAN_LV4"})
+                                 "SKILLED_DARK_MAGICIAN", "SKILLED_WHITE_MAGICIAN", "SILENT_MAGICIAN_LV4",
+                                 "MARSHMALLON"})  # S6b: ON_ATTACKED plus its battle-indestructible RULE
 
 
 if __name__ == "__main__":

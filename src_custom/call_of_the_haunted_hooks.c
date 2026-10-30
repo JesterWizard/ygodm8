@@ -9,7 +9,6 @@
 #include "configs/runtime.h"
 #include "debug_ruleset.h"
 #include "duel_helpers.h"
-#include "fairy_box.h"
 #include "effect_trap_window.h"
 #include "cyber_barrier_dragon.h"
 #include "elemental_hero_core.h"
@@ -404,7 +403,6 @@ void TryResumeInterruptedAttackAfterCallOfTheHaunted(void)
   sAttackResume.valid = FALSE;
   sRevivedMonsterTurnCol = 0xFF;
 
-  TryApplyFairyBoxToPendingAction();
   TrapWindow_RunAttackPassThrough();
   TryApplyElementalHeroCoreAtkDouble();
   TryApplyCatsEarTribeToPendingAction();

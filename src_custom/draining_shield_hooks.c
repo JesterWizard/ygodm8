@@ -8,7 +8,6 @@
 #include "duel_helpers.h"
 #include "draining_shield.h"
 #include "embodiment_of_apophis.h"
-#include "fairy_box.h"
 #include "effect_trap_window.h"
 #include "cyber_barrier_dragon.h"
 #include "elemental_hero_core.h"
@@ -196,7 +195,6 @@ void TryResumeInterruptedAttackAfterDrainingShield(void)
       SetAttackAction(attackerFixedCol, defenderFixedCol);
   }
 
-  TryApplyFairyBoxToPendingAction();
   TrapWindow_RunAttackPassThrough();
   TryApplyElementalHeroCoreAtkDouble();
   TryApplyCatsEarTribeToPendingAction();

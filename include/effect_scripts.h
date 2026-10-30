@@ -130,7 +130,9 @@ enum EffectScriptStepOp {
   EFFECT_SCRIPT_SK_NEGATE,
   /* Doubles or halves the final ATK of face-up monsters (a1 = EFFECT_ATK_*, a2 = count). ATTACKER form: the attacker, once per
    * source (effect_atk_scale.c). Lasts while the monster stays (ATTACKER: while the source stays too). */
-  EFFECT_SCRIPT_SK_ATK_SCALE
+  EFFECT_SCRIPT_SK_ATK_SCALE,
+  /* Coin toss (no args): the next step runs on heads only. Tails skips it (effect_scripts.c, EffectScript_RunAsCancellable). */
+  EFFECT_SCRIPT_SK_COIN
 };
 
 /* card.h enum ordinals remapped by card_enums.h for FISH/REPTILE — use for wipes. */

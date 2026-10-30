@@ -130,7 +130,8 @@ class MiniCardStatOverlayTests(unittest.TestCase):
 
     def test_battle_action_stats_resync_from_field_zones(self):
         card_hooks = CARD_HOOKS.read_text()
-        fairy_box = (ROOT / "src_custom" / "trap_effects" / "fairy_box.c").read_text()
+        # Fairy Box's legacy hook is gone (S6b): the refresh runs in the attack pass-through (trap_effect_hooks.c).
+        fairy_box = (ROOT / "src_custom" / "trap_effect_hooks.c").read_text()
 
         refresh_body = extract_function_body(card_hooks, "RefreshPendingBattleActionStatsFromZones")
         helper_body = extract_function_body(card_hooks, "RefreshActionCardStatsFromZone")

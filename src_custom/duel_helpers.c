@@ -26,7 +26,6 @@
 #include "mask_of_restrict.h"
 #include "mini_card.h"
 #include "summon_tribute.h"
-#include "raregold_armor.h"
 #include "double_tool_c_and_d.h"
 #include "rivalry_of_warlords.h"
 #include "level_limit_area_b.h"
@@ -1808,7 +1807,7 @@ struct DuelForcedAttackRedirect {
 };
 
 static const struct DuelForcedAttackRedirect sForcedAttackRedirects[] __attribute__((section(".text"))) = {
-  { RaregoldArmor_GetForcedAttackTarget },
+  { Duel_GetMustBeAttackedTarget },
   { DoubleTool_GetForcedAttackTarget },
   { ElementalHeroPoisonRose_GetForcedAttackTarget },
   { HamonLordOfStrikingThunder_GetForcedAttackTarget },
@@ -1898,6 +1897,10 @@ u8 Duel_CanAttackMonsterZone(struct DuelCard *zone)
 
   if (zone == NULL || zone->id == CARD_NONE)
     return TRUE;
+  /* CANNOT_BE_ATTACKED (a zone rule: a monster's own, or a grant or binding): never a legal attack target. Read by the human
+   * target choice (TryAttackWithMonster) and the AI's (AiAttackMonster), so both refuse it. */
+  if (Effect_ZoneHasRule(zone, EFFECT_RULE_CANNOT_BE_ATTACKED))
+    return FALSE;
 
   for (i = 0; i < ARRAY_COUNT(sAttackGates); i++) {
     if (sAttackGates[i].cardId != zone->id)
@@ -1912,6 +1915,23 @@ u8 Duel_CanAttackMonsterZone(struct DuelCard *zone)
   }
 
   return TRUE;
+}
+
+/* MUST_BE_ATTACKED (a bound target, SK_BIND): the first monster of defenderDuelist that has the rule (face-down ones too, when
+ * bound). The opponent's attacks must target it (Duel_MonsterMayBeAttacked), and a direct attack is refused
+ * (Duel_ForcedAttackBlocksDirect). */
+struct DuelCard *Duel_GetMustBeAttackedTarget(u8 defenderDuelist)
+{
+  u8 row = Duel_FixedMonsterRowForDuelist(defenderDuelist);
+  u8 col;
+
+  for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
+    struct DuelCard *zone = gFixedZones[row][col];
+
+    if (zone != NULL && zone->id != CARD_NONE && Effect_ZoneHasRule(zone, EFFECT_RULE_MUST_BE_ATTACKED))
+      return zone;
+  }
+  return NULL;
 }
 
 struct DuelCard *Duel_GetForcedAttackTarget(u8 defenderDuelist)
@@ -1976,7 +1996,6 @@ u8 CanMonsterBeDestroyedByBattle(u16 cardId, u8 duelist, u16 battleAtk, u16 oppo
       || cardId == ELEMENTAL_HERO_SHINING_PHOENIX_ENFORCER
       || cardId == YUBEL || cardId == YUBEL_TERROR_INCARNATE
       || cardId == YUBEL_THE_ULTIMATE_NIGHTMARE
-      || cardId == MARSHMALLON
       || cardId == TURBO_ROCKET)
     return FALSE;
 

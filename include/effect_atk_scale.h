@@ -14,6 +14,7 @@
 extern s16 gEffectAtkScaleDelta[2][MAX_ZONES_IN_ROW];
 extern u16 gEffectAtkTrapIds[2][MAX_ZONES_IN_ROW];
 extern s16 gEffectAtkTrapAmounts[2][MAX_ZONES_IN_ROW];
+extern u8 gEffectAtkBattleOnly[2][MAX_ZONES_IN_ROW];
 
 /* Applies the change to the monster on zone (a fixed monster cell; ignored for any other zone). */
 void EffectAtkScale_AddDelta(struct DuelCard *zone, s32 delta);
@@ -25,6 +26,11 @@ void EffectAtkScale_RecordTrapDelta(struct DuelCard *zone, u16 sourceId, s32 del
 void ApplyEffectAtkScaleToCardInfo(const struct DuelCard *zone);
 /* ClearZone: a monster cell that is cleared loses its change; a zone that is a trap undoes what it scaled. */
 void EffectAtkScale_OnZoneCleared(const struct DuelCard *zone);
+/* ATTACKER ZERO (SK_ATK_SCALE factor ZERO, an attack trap): the attacker's ATK becomes 0 for this battle only. Recorded as a
+ * trap change (the trap leaving also undoes it), flagged so EffectAtkScale_EndBattle undoes it after damage. */
+void EffectAtkScale_RecordBattleZero(struct DuelCard *zone, u16 sourceId);
+/* After the battle: undoes every battle-only change (EffectEvent_AttackResolved, every attack flow). */
+void EffectAtkScale_EndBattle(void);
 /* Duel start. */
 void EffectAtkScale_ResetAll(void);
 

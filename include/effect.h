@@ -29,6 +29,7 @@ enum EffectFlag {
   EFFECT_FLAG_WINDOW_ATTACK = 1 << 3, /* TRAP_ON_ATTACK rows (trap, ACTIVATE): offered only in the attack window (effect_trap_window.h) */
   EFFECT_FLAG_FIRES_WITHOUT_TARGET = 1 << 4, /* monster / Standby trigger rows whose guard skips the target gate (fires with no target, as before the gate) */
   EFFECT_FLAG_NEGATES_ATTACK = 1 << 5, /* TRAP_ON_ATTACK rows with SK_NEGATE_ATTACK: the window cancels the attack. Other window rows run after it goes on */
+  EFFECT_FLAG_ATTACK_AFTER_DAMAGE = 1 << 6, /* ON_ATTACKED rows with "timing": "AFTER_DAMAGE": run after the battle, not before it */
 };
 
 /* Most copies a per-copy row visits: both backrows and both monster rows of one side (5 + 5 zones). */
@@ -46,6 +47,8 @@ enum EffectRule {
   EFFECT_RULE_NO_TRAPS_ON_YOUR_TURN = 1 << 7,       /* while face-up in its controller's monster row, no Trap may be activated */
   EFFECT_RULE_ATTACK_ONLY_IF_ALONE = 1 << 8,        /* attacks only when it is its controller's only card on the field and the hand is empty */
   EFFECT_RULE_EXTRA_ATTACK_MONSTERS_ONLY = 1 << 9,  /* EXTRA_ATTACK whose second attack needs an opposing monster (no direct second attack) */
+  EFFECT_RULE_CANNOT_BE_ATTACKED = 1 << 12,         /* not a legal attack target (Effect_ZoneHasRule; read by Duel_CanAttackMonsterZone) */
+  EFFECT_RULE_MUST_BE_ATTACKED = 1 << 13,           /* while face-up, the opponent's attacks must target it (a bound target, Duel_MonsterMayBeAttacked) */
   EFFECT_RULE_NO_TRAPS = 1 << 10,                   /* global lock: while face-up, no OTHER Trap Card can be activated (both players), any card kind */
   EFFECT_RULE_NO_SPELLS = 1 << 11,                  /* global lock: while face-up, Spell Cards cannot be activated (both players), any card kind */
 };

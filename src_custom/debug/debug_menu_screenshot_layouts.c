@@ -748,3 +748,30 @@ const struct TimedDuelLayout sScreenshotLayout_MirrorWall APPEND_RODATA = {
   2,
   CARD_NONE,
 };
+
+/* Paladin of White Dragon (Level 4, face-up in attack position) is in the player's monster row (board row 2, col 0). The
+ * opponent's Baby Dragon is face-down in Defense Position (board row 1, col 0). turnNumber 2. Inputs: UP UP, A, A (attack),
+ * A on the target. Expect the face-down Baby Dragon destroyed before damage calculation (its trigger), no battle damage (both
+ * LP at 8000), and Paladin still face-up on the player's side. */
+const struct TimedDuelLayout sScreenshotLayout_PaladinOfWhiteDragon APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_SET_DEF(BABY_DRAGON), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(PALADIN_OF_WHITE_DRAGON), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+};

@@ -88,7 +88,8 @@ GATED_GUARDS = {
 }
 
 GATED_TRIGGERS = {"ON_SUMMON", "ON_STANDBY", "ON_END_PHASE", "ON_BATTLE_DESTROYS", "ON_BATTLE_DAMAGE", "ON_ANY_SPELL",
-                  "ON_OPP_SUMMON", "ON_OPP_ACTIVATE", "ON_DESTROYED", "ON_BATTLE_DESTROYED"}
+                  "ON_OPP_SUMMON", "ON_OPP_ACTIVATE", "ON_DESTROYED", "ON_BATTLE_DESTROYED",
+                  "ON_ATTACK_DECLARED", "ON_ATTACKED"}  # S6b: the attack triggers are gated too
 
 # Existing manifest rows that fire with no target (the gate would refuse them; their behaviour before S4a was the popup).
 FIRES_WITHOUT_TARGET = {"DOOM_VIRUS_DRAGON", "REPTILIANNE_GARDNA", "GRAVEKEEPERS_CHIEF", "YELLOW_GADGET", "RED_GADGET",
@@ -417,8 +418,8 @@ class TestPilotLegacyRemoved(unittest.TestCase):
 class TestScreenshotLayouts(unittest.TestCase):
     def test_two_layouts_are_the_last_two_table_entries(self):
         names = re.findall(r"MECHANICS_TUTORIAL_ENTRY\((\w+),", _read(MECH_TABLE))
-        self.assertEqual(names[-2:], ["sScreenshotLayout_GravityBind", "sScreenshotLayout_MirrorWall"])  # S6a Gravity Bind, Mirror Wall
-        self.assertEqual(len(names), 30)  # --layout 22 and --layout 23 (S4a); --layout 24 and 25 (S4b); --layout 26 (B4); 27 (S5a); 28 (S5b); 29 and 30 (S6a)
+        self.assertEqual(names[-2:], ["sScreenshotLayout_MirrorWall", "sScreenshotLayout_PaladinOfWhiteDragon"])  # S6a Mirror Wall; S6b Paladin
+        self.assertEqual(len(names), 31)  # --layout 22 and --layout 23 (S4a); --layout 24 and 25 (S4b); --layout 26 (B4); 27 (S5a); 28 (S5b); 29 and 30 (S6a)
 
     def test_titles_and_declarations(self):
         scripts = _read(MECH_SCRIPTS)

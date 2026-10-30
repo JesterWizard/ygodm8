@@ -503,7 +503,6 @@ int GetSpellType__Replacement(u16 cardId) {
 
   /* Dynamic equip spells (RegisterDynamicEquip + IsActiveDynamicEquipSpellZone). */
   if (cardId == MAGE_POWER || cardId == UNITED_WE_STAND
-      || cardId == RAREGOLD_ARMOR
       || cardId == H_HEATED_HEART
       || cardId == AMAZONESS_HEIRLOOM
       || cardId == ANCIENT_GEAR_FIST || cardId == ANCIENT_GEAR_TANK
@@ -721,6 +720,20 @@ static void RefreshActionCardStatsFromZone(struct DuelCard *zone, u16 *atk,
   *atk = gCardInfo.atk;
   *def = gCardInfo.def;
   *attribute = gCardInfo.attribute;
+}
+
+/* A trigger that destroyed the attacked monster (ON_ATTACK_DECLARED) leaves no battle: the pending action is cleared (id 0),
+ * so the damage step runs nothing. Only a monster attack names an opponent card; the zone is checked by its recorded cell. */
+void VoidPendingBattleIfOpponentCardGone(void)
+{
+  struct DuelCard *zone;
+
+  if (!IsPendingMonsterAttackAction(sActionData.id) || sActionData.opponentCardId == CARD_NONE)
+    return;
+  zone = gFixedZones[sActionData.opponentMonsterRow][sActionData.unk16];
+  if (zone != NULL && zone->id == sActionData.opponentCardId)
+    return;
+  sActionData.id = 0;
 }
 
 void RefreshPendingBattleActionStatsFromZones(void)

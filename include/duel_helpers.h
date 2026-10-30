@@ -127,6 +127,8 @@ u8 Duel_CanBeAttackedUnlessControllerHasOther(struct DuelCard *zone, u16 cardId,
                                               MonsterZonePredicate otherPred);
 u8 Duel_CanAttackMonsterZone(struct DuelCard *zone);
 struct DuelCard *Duel_GetForcedAttackTarget(u8 defenderDuelist);
+/* MUST_BE_ATTACKED: the monster of defenderDuelist that the opponent must attack (NULL if none). */
+struct DuelCard *Duel_GetMustBeAttackedTarget(u8 defenderDuelist);
 u8 Duel_MonsterMayBeAttacked(struct DuelCard *zone);
 u8 Duel_ForcedAttackBlocksDirect(u8 defenderDuelist);
 u8 Duel_CanSelectAttackTarget(const struct DuelCard *attacker,

@@ -1,5 +1,6 @@
 #include "global.h"
 #include "effect_trap_window.h"
+#include "effect_events.h"
 #include "ancient_gear_attack_lock.h"
 #include "common-chax.h"
 #include "board_placement.h"
@@ -16,7 +17,6 @@
 #include "pyramid_of_light.h"
 #include "mask_of_restrict.h"
 #include "soul_exchange.h"
-#include "fairy_box.h"
 #include "cyber_barrier_dragon.h"
 #include "neo_spacian_glow_moss.h"
 #include "red_dragon_archfiend.h"
@@ -210,7 +210,6 @@ u8 CanUseCourtOfJusticeHandIgnition(void);
 void TryEnableValhallaHallOfTheFallenIgnitionAfterPlacement(void);
 u8 IsActivatedUltimateOfferingZone(const struct DuelCard *zone);
 void MarkUltimateOfferingJustSet(struct DuelCard *zone);
-void MarkFairyBoxJustSet(struct DuelCard *zone);
 void MarkBottomlessShiftingSandJustSet(struct DuelCard *zone);
 unsigned IsTrapTriggered(void);
 void ActivateTrapEffect(u16 lp);
@@ -1682,7 +1681,6 @@ void sub_80449D8__Replacement(void)
     if (placedRow == PLAYER_MONSTER_ROW || placedRow == OPPONENT_MONSTER_ROW)
       CourtOfJustice_FinishHandPlacement(gFixedZones[placedRow][placedCol]);
     MarkUltimateOfferingJustSet(gFixedZones[placedRow][placedCol]);
-    MarkFairyBoxJustSet(gFixedZones[placedRow][placedCol]);
     MarkBottomlessShiftingSandJustSet(gFixedZones[placedRow][placedCol]);
     TryEnableUltimateOfferingExtraSummonAfterPlacement();
     TryEnableCourtOfJusticeIgnitionAfterPlacement();
@@ -1836,8 +1834,8 @@ void sub_8044570__Replacement(void)
       TryShowElementalHeroKnospeDirectAttackText(
           gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]->id);
       PerformDirectAttackOrRedirectToEmbodimentOfApophis(gDuelCursor.currentX);
-      TryApplyFairyBoxToPendingAction();
       TrapWindow_RunAttackPassThrough();
+      EffectEvent_EmitAttackDeclared(NULL);
       TryApplyElementalHeroCoreAtkDouble();
       TryApplyElementalHeroCoreAtkDouble();
       TryApplyCatsEarTribeToPendingAction();
@@ -1846,6 +1844,7 @@ void sub_8044570__Replacement(void)
       DebugRuleset_MarkAttackUsed();
       TheDarkDoor_MarkAttackUsed();
       CheckGraveyardAndLoserFlags();
+      EffectEvent_AttackResolved(NULL);
       TryUnlockHayabusaKnightForSecondAttack(
           gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]);
       TryUnlockMermaidKnightForSecondAttack(
@@ -2026,8 +2025,8 @@ void TryAttackWithMonster__Replacement(void)
           gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]);
       Flavian_OnAttackDeclare();
       SetAttackAction(gDuelCursor.destX, gDuelCursor.currentX);
-      TryApplyFairyBoxToPendingAction();
       TrapWindow_RunAttackPassThrough();
+      EffectEvent_EmitAttackDeclared(gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]);
       TryApplyElementalHeroCoreAtkDouble();
       TryApplyCatsEarTribeToPendingAction();
       TryApplySpiritRyuToPendingAction();
@@ -2041,6 +2040,7 @@ void TryAttackWithMonster__Replacement(void)
       DebugRuleset_MarkAttackUsed();
       TheDarkDoor_MarkAttackUsed();
       CheckGraveyardAndLoserFlags();
+      EffectEvent_AttackResolved(gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]);
       TryUnlockHayabusaKnightForSecondAttack(
           gFixedZones[gDuelCursor.destY][gDuelCursor.destX]);
       TryUnlockMermaidKnightForSecondAttack(

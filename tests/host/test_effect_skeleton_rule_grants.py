@@ -129,7 +129,7 @@ class TestGeneratedTables(unittest.TestCase):
         self.assertIn("  { GRAVITY_BIND, EFFECT_WHO_BOTH, ", self.scripts)
         self.assertIn("  { DRAGON_S_RAGE, EFFECT_WHO_SELF, ", self.scripts)
         self.assertIn("EFFECT_RULE_CANNOT_ATTACK },", self.scripts)
-        self.assertIn("#define EFFECT_GRANT_ROW_COUNT 2", self.scripts)
+        self.assertIn("#define EFFECT_GRANT_ROW_COUNT 3", self.scripts)  # S6b adds MAGICIANS_VALKYRIA
 
     def test_grant_cards_have_no_self_rule_row(self):
         rules = re.search(r"sEffectRuleRows\[\] .*?= \{(.*?)\};", self.registry, re.S)
@@ -161,10 +161,11 @@ class TestGeneratorRules(unittest.TestCase):
             GEN.render_scripts_table(entries, "test")
         self.assertIn(fragment, str(ctx.exception))
 
-    def test_grant_on_a_monster_is_refused(self):
-        self._rejects([{"cardId": "SUMMONED_SKULL", "trigger": "RULE", "rules": ["PIERCING"],
+    def test_monster_grant_with_a_global_flag_is_refused(self):
+        # S6b: a monster may grant its zone flags (MAGICIANS_VALKYRIA); a global lock (NO_TRAPS) is still refused.
+        self._rejects([{"cardId": "SUMMONED_SKULL", "trigger": "RULE", "rules": ["NO_TRAPS"],
                         "grant": {"who": "SELF", "filter": {"card_kind": "MONSTER"}}}],
-                      "grant is for Spell and Trap cards")
+                      "a monster grant gives")
 
     def test_grant_with_a_global_flag_is_refused(self):
         self._rejects([{"cardId": "MIRROR_WALL", "trigger": "RULE", "rules": ["NO_SPELLS"],
@@ -211,10 +212,11 @@ class TestGeneratorRules(unittest.TestCase):
         index = filters.index_for({"card_kind": "MONSTER", "level_min": 4}, "GRAVITY_BIND")
         self.assertIn(f"  {{ GRAVITY_BIND, EFFECT_WHO_BOTH, {index}, EFFECT_RULE_CANNOT_ATTACK }},", lines)
 
-    def test_only_the_seven_pilots_have_the_new_entries(self):
+    def test_only_the_grant_pilots_have_grant_entries(self):
         data = json.loads(_read(MANIFEST))
         grant_cards = {s["cardId"] for s in data["scripts"] if s.get("grant")}
-        self.assertEqual(grant_cards, {"GRAVITY_BIND", "DRAGON_S_RAGE"})
+        # S6b adds MAGICIANS_VALKYRIA, a monster grant (CANNOT_BE_ATTACKED to its other Spellcasters).
+        self.assertEqual(grant_cards, {"GRAVITY_BIND", "DRAGON_S_RAGE", "MAGICIANS_VALKYRIA"})
 
 
 class TestReaders(unittest.TestCase):
@@ -340,8 +342,9 @@ class TestLegacyRemoved(unittest.TestCase):
         self.assertNotIn("TWIN_SWORDS_OF_FLASHING_LIGHT_TRYCE", _read(DISPATCH_CASES))
         self.assertNotIn("EffectTwinSwordsOfFlashingLightTryce", _read(DISPATCH_CASES))
 
-    def test_tally_total_is_1155(self):
-        self.assertIn("- `1155` effects", _read(TALLY_MD))
+    def test_tally_total_is_1150(self):
+        # S6b removes five rows (Raregold Armor, Fairy Box x2, Marshmallon x2) from 1155.
+        self.assertIn("- `1150` effects", _read(TALLY_MD))
 
 
 class TestCardText(unittest.TestCase):
@@ -360,7 +363,8 @@ class TestCardText(unittest.TestCase):
 class TestScreenshotLayouts(unittest.TestCase):
     def test_gravity_bind_is_layout_29_and_mirror_wall_is_layout_30(self):
         names = re.findall(r"MECHANICS_TUTORIAL_ENTRY\((\w+),", _read(MECH_TABLE))
-        self.assertEqual(len(names), 30)
+        self.assertEqual(len(names), 31)  # S6b appends Paladin of White Dragon (--layout 31)
+        self.assertEqual(names[30], "sScreenshotLayout_PaladinOfWhiteDragon")
         self.assertEqual(names[28], "sScreenshotLayout_GravityBind")
         self.assertEqual(names[29], "sScreenshotLayout_MirrorWall")
         self.assertEqual(names[27], "sScreenshotLayout_LimiterRemoval")

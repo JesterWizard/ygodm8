@@ -8,7 +8,6 @@
 #include "debug_ruleset.h"
 #include "duel.h"
 #include "effect.h"
-#include "fairy_box.h"
 #include "effect_trap_window.h"
 #include "cyber_barrier_dragon.h"
 #include "morphtronic_boomboxen.h"
@@ -250,8 +249,8 @@ static void AiAttackDirect(struct DuelCard *attacker) {
   TryShowElementalHeroMarinerDirectAttackText(attacker->id);
   TryShowElementalHeroKnospeDirectAttackText(attacker->id);
   PerformDirectAttackOrRedirectToEmbodimentOfApophis(AiFixedColForZone(attacker, fixedRow));
-  TryApplyFairyBoxToPendingAction();
   TrapWindow_RunAttackPassThrough();
+  EffectEvent_EmitAttackDeclared(NULL);
   TryApplyElementalHeroCoreAtkDouble();
   TryApplyCatsEarTribeToPendingAction();
   TryApplySpiritRyuToPendingAction();
@@ -259,6 +258,7 @@ static void AiAttackDirect(struct DuelCard *attacker) {
   DebugRuleset_MarkAttackUsed();
   TheDarkDoor_MarkAttackUsed();
   CheckGraveyardAndLoserFlags();
+  EffectEvent_AttackResolved(NULL);
   ResolveDDWarriorBattleEffect();
   ResolveLesserFiendBattleEffect();
   TryUnlockHayabusaKnightForSecondAttack(attacker);
@@ -329,8 +329,8 @@ static void AiAttackMonster(struct DuelCard *attacker, struct DuelCard *defender
   }
 
   SetAttackAction(playerCol, opponentCol);
-  TryApplyFairyBoxToPendingAction();
   TrapWindow_RunAttackPassThrough();
+  EffectEvent_EmitAttackDeclared(defender);
   TryApplyElementalHeroCoreAtkDouble();
   TryApplyCatsEarTribeToPendingAction();
   TryApplySpiritRyuToPendingAction();
@@ -342,6 +342,7 @@ static void AiAttackMonster(struct DuelCard *attacker, struct DuelCard *defender
   DebugRuleset_MarkAttackUsed();
   TheDarkDoor_MarkAttackUsed();
   CheckGraveyardAndLoserFlags();
+  EffectEvent_AttackResolved(defender);
   ResolveDDWarriorBattleEffect();
   ResolveLesserFiendBattleEffect();
   TryUnlockHayabusaKnightForSecondAttack(attacker);

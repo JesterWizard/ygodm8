@@ -165,7 +165,7 @@ class TestTrapEventSpecs(unittest.TestCase):
                                 capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, msg=result.stdout + result.stderr)
         self.assertIn("trap event rejections ok (10 cases)", result.stdout)
-        self.assertIn("trigger samples ok (25 triggers", result.stdout)  # S4b adds a PERMANENT sample
+        self.assertIn("trigger samples ok (27 triggers", result.stdout)  # S4b adds a PERMANENT sample
 
 
 class TestPilotManifest(unittest.TestCase):
@@ -239,7 +239,7 @@ class TestBattleEvents(unittest.TestCase):
         self.assertLess(text.index("EFFECT_EVENT_ON_CARD_ACTIVATE,"), text.index("EFFECT_EVENT_ON_BATTLE_DAMAGE,"))
         names = [n for n, _ in GEN._enum_items(EFFECT_EVENTS_H, "EffectEventId")]
         self.assertEqual(names[-1], "EFFECT_EVENT_COUNT")
-        self.assertEqual(names[-3:-1], ["EFFECT_EVENT_ON_BATTLE_DESTROYS", "EFFECT_EVENT_ON_SENT_TO_GY"])  # S5b adds ON_SENT_TO_GY
+        self.assertEqual(names[-3:-1], ["EFFECT_EVENT_ON_ATTACK_DECLARED", "EFFECT_EVENT_ON_ATTACKED"])  # S6b adds the attack events
         self.assertIn("#define EFFECT_EVENT_BATTLE_DIRECT 0x01", text)
 
     def test_emitters_are_defined_and_declared(self):

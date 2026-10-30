@@ -289,13 +289,14 @@ class TestScreenshotLayout(unittest.TestCase):
         self.assertIn('static const u8 sShot_Title_HorusTheBlackFlameDragonLv6[] APPEND_RODATA = "Horus the Black Flame Dragon LV6";',
                       _read(MECH_SCRIPTS))
         entries = re.findall(r"MECHANICS_TUTORIAL_ENTRY\((\w+),", _read(MECH_TABLE))
-        self.assertEqual(entries[-5], "sScreenshotLayout_HorusTheBlackFlameDragonLv6")  # S5a appended Ring, S5b Limiter Removal
-        self.assertEqual(entries[-4], "sScreenshotLayout_RingOfDestruction")
-        self.assertEqual(entries[-3], "sScreenshotLayout_LimiterRemoval")
+        self.assertEqual(entries[-6], "sScreenshotLayout_HorusTheBlackFlameDragonLv6")  # S5a appended Ring, S5b Limiter Removal (S6a/S6b after)
+        self.assertEqual(entries[-5], "sScreenshotLayout_RingOfDestruction")
+        self.assertEqual(entries[-4], "sScreenshotLayout_LimiterRemoval")
         # S6a appended Gravity Bind (--layout 29) and Mirror Wall (--layout 30)
-        self.assertEqual(entries[-2], "sScreenshotLayout_GravityBind")
-        self.assertEqual(entries[-1], "sScreenshotLayout_MirrorWall")
-        self.assertEqual(len(entries), 30)  # --layout 26 (Horus LV6), --layout 27 (Ring of Destruction, S5a), 28 (Limiter, S5b), 29 and 30 (S6a)
+        self.assertEqual(entries[-3], "sScreenshotLayout_GravityBind")
+        self.assertEqual(entries[-2], "sScreenshotLayout_MirrorWall")
+        self.assertEqual(entries[-1], "sScreenshotLayout_PaladinOfWhiteDragon")  # S6b, --layout 31
+        self.assertEqual(len(entries), 31)  # --layout 26 (Horus LV6), --layout 27 (Ring of Destruction, S5a), 28 (Limiter, S5b), 29 and 30 (S6a), 31 (S6b)
 
 
 class TestGuardsRespectNegation(unittest.TestCase):

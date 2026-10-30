@@ -57,6 +57,7 @@ static void ClearCellRecord(u8 slot, u8 col)
 {
   gEffectAtkTrapIds[slot][col] = CARD_NONE;
   gEffectAtkTrapAmounts[slot][col] = 0;
+  gEffectAtkBattleOnly[slot][col] = 0;
 }
 
 void EffectAtkScale_AddDelta(struct DuelCard *zone, s32 delta)
@@ -92,6 +93,39 @@ void EffectAtkScale_RecordTrapDelta(struct DuelCard *zone, u16 sourceId, s32 del
   AddCellDelta(slot, col, delta);
   gEffectAtkTrapIds[slot][col] = sourceId;
   gEffectAtkTrapAmounts[slot][col] = (s16)delta;
+  gEffectAtkBattleOnly[slot][col] = 0;
+}
+
+void EffectAtkScale_RecordBattleZero(struct DuelCard *zone, u16 sourceId)
+{
+  u8 slot;
+  u8 col;
+  s32 change;
+
+  if (sourceId == CARD_NONE || !MonsterCellOf(zone, &slot, &col))
+    return;
+  change = -(s32)Duel_GetZoneFinalAtk(zone);
+  if (change == 0)
+    return;
+  AddCellDelta(slot, col, change);
+  gEffectAtkTrapIds[slot][col] = sourceId;
+  gEffectAtkTrapAmounts[slot][col] = (s16)change;
+  gEffectAtkBattleOnly[slot][col] = 1;
+}
+
+void EffectAtkScale_EndBattle(void)
+{
+  u8 slot;
+  u8 col;
+
+  for (slot = 0; slot < 2; slot++) {
+    for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
+      if (!gEffectAtkBattleOnly[slot][col])
+        continue;
+      AddCellDelta(slot, col, -(s32)gEffectAtkTrapAmounts[slot][col]);
+      ClearCellRecord(slot, col);
+    }
+  }
 }
 
 void ApplyEffectAtkScaleToCardInfo(const struct DuelCard *zone)

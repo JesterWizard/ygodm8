@@ -63,7 +63,6 @@
 #include "horus_end_phase.h"
 #include "reptilianne_naga.h"
 #include "destiny_hero_dusktopia.h"
-#include "marshmallon.h"
 #include "aromage_marjoram.h"
 #include "aromage_jasmine.h"
 #include "aromaseraphy_jasmine.h"
@@ -471,7 +470,6 @@ void CheckGraveyardAndLoserFlags__Replacement(void) {
   ApplyDoubleToolCAndDBattleEffect();
   ApplyAttackPheromonesBattleEffect();
   ApplyAmazonessTraineeBattleEffect();
-  ApplyMarshmallonBattleEffect();
   ApplyTurboRocketBattleEffect();
   ApplyEvilHeroInfernoWingBattleEffect();
   ApplyChainsawInsectBattleEffect();

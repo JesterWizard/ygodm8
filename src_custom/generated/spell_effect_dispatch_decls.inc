@@ -234,7 +234,6 @@ extern void EffectPreciousCardsFromBeyond(void);
 extern void EffectPSEUDO_SPACE(void);
 extern void EffectPyramidOfLight(void);
 extern void EffectRainOfMercy(void);
-extern void EffectRaregoldArmor(void);
 extern void EffectREALM_OF_LIGHT(void);
 extern void EffectREASONING(void);
 extern void EffectReload(void);
