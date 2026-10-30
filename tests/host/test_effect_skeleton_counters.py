@@ -361,7 +361,7 @@ class TestAutoPickWithoutCursor(unittest.TestCase):
     def test_stage_pick_without_cursor_stages_one_monster(self):
         stage = _function_body(_read(SKELETON_OPS_C), "static enum DuelActionResult AutoPickStage(")
         self.assertIn("AutoPickZone(step->a0, EFFECT_ZONE_MONSTERS, step->filter, SK_FLAG_FACE_UP, step->s0 > 0, run);", stage)
-        self.assertIn("ApplyStages(zone, (u8)(step->a1 == 1), step->s0);", stage)
+        self.assertIn("ApplyStages(zone, step->a1, step->s0);", stage)
 
     def test_stage_boost_without_cursor_prefers_the_own_side(self):
         text = _read(SKELETON_OPS_C)
@@ -452,13 +452,13 @@ class TestCounterOps(unittest.TestCase):
     def test_add_op_stages_only_counters_actually_added(self):
         body = _function_body(_read(SKELETON_OPS_C), "static enum DuelActionResult AddCountersSelf(")
         self.assertIn("added = (u8)(EffectCounters_Get(zone) - before);", body)
-        self.assertIn("ApplyStages(zone, FALSE, (s32)added * (s32)step->s0);", body)
+        self.assertIn("ApplyStages(zone, EFFECT_STAGE_PERM, (s32)added * (s32)step->s0);", body)
         self.assertIn("Duel_RefreshMonsterStatOverlays();", body)
 
     def test_remove_op_gives_back_stages_per_counter_and_refreshes(self):
         body = _function_body(_read(SKELETON_OPS_C), "static enum DuelActionResult RemoveCountersSelf(")
         self.assertIn("EffectCounters_Remove(zone, step->a2)", body)
-        self.assertIn("ApplyStages(zone, FALSE, -((s32)step->a2 * (s32)step->s0));", body)
+        self.assertIn("ApplyStages(zone, EFFECT_STAGE_PERM, -((s32)step->a2 * (s32)step->s0));", body)
         self.assertIn("Duel_RefreshMonsterStatOverlays();", body)
 
     def test_gate_needs_count_counters_on_the_owning_card(self):

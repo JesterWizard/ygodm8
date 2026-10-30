@@ -288,7 +288,6 @@ extern void EffectTHE_LAW_OF_THE_NORMAL(void);
 extern void EffectTHE_MELODY_OF_AWAKENING_DRAGON(void);
 extern void EffectTHE_SACRED_WATERS_IN_THE_SKY(void);
 extern void EffectTHE_SHALLOW_GRAVE(void);
-extern void EffectThousandEnergy(void);
 extern void EffectThousandKnives(void);
 extern void EffectThunderCrash(void);
 extern void EffectToll(void);

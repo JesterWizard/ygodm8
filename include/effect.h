@@ -27,6 +27,7 @@ enum EffectFlag {
   EFFECT_FLAG_STAYS_ON_FIELD = 1 << 1, /* ACTIVATE SPELL that stays face-up after activation (stays_on_field) */
   EFFECT_FLAG_PER_COPY = 1 << 2, /* ON_STANDBY / ON_END_PHASE rows: run once per face-up copy on the side (copyIndex) */
   EFFECT_FLAG_WINDOW_ATTACK = 1 << 3, /* TRAP_ON_ATTACK rows (trap, ACTIVATE): offered only in the attack window (effect_trap_window.h) */
+  EFFECT_FLAG_FIRES_WITHOUT_TARGET = 1 << 4, /* monster / Standby trigger rows whose guard skips the target gate (fires with no target, as before the gate) */
 };
 
 /* Most copies a per-copy row visits: both backrows and both monster rows of one side (5 + 5 zones). */

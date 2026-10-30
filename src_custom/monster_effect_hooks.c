@@ -233,8 +233,6 @@ unsigned char CanActivateTHE_AGENT_OF_WISDOM_MERCURY(void);
 void ActivateTHE_AGENT_OF_WISDOM_MERCURYEffect(void);
 unsigned char CanActivateTHE_LEGENDARY_EXODIA_INCARNATE(void);
 void ActivateTHE_LEGENDARY_EXODIA_INCARNATEEffect(void);
-unsigned char CanActivateTHEINEN_THE_GREAT_SPHINX(void);
-void ActivateTHEINEN_THE_GREAT_SPHINXEffect(void);
 unsigned char CanActivateTHESTALOS_THE_FIRESTORM_MONARCH(void);
 void ActivateTHESTALOS_THE_FIRESTORM_MONARCHEffect(void);
 unsigned char CanActivateTHUNDER_DRAGON_TITAN(void);
@@ -947,10 +945,6 @@ unsigned char CanActivateMAXX_C(void);
 void ActivateMAXX_CEffect(void);
 unsigned char CanActivateSILENT_SWORDSMAN(void);
 void ActivateSILENT_SWORDSMANEffect(void);
-unsigned char CanActivateSILENT_SWORDSMAN_LV3(void);
-void ActivateSILENT_SWORDSMAN_LV3Effect(void);
-unsigned char CanActivateSILENT_SWORDSMAN_LV5(void);
-void ActivateSILENT_SWORDSMAN_LV5Effect(void);
 unsigned char CanActivateSILENT_SWORDSMAN_ZERO(void);
 void ActivateSILENT_SWORDSMAN_ZEROEffect(void);
 unsigned char CanActivateSOUL_ABSORBING_BONE_TOWER(void);
@@ -2390,10 +2384,6 @@ FAILED:
     ActivateTHE_LEGENDARY_EXODIA_INCARNATEEffect();
     return;
   }
-  if (gMonEffect.id == THEINEN_THE_GREAT_SPHINX) {
-    ActivateTHEINEN_THE_GREAT_SPHINXEffect();
-    return;
-  }
   if (gMonEffect.id == THESTALOS_THE_FIRESTORM_MONARCH) {
     ActivateTHESTALOS_THE_FIRESTORM_MONARCHEffect();
     return;
@@ -3819,14 +3809,6 @@ FAILED:
   }
   if (gMonEffect.id == SILENT_SWORDSMAN) {
     ActivateSILENT_SWORDSMANEffect();
-    return;
-  }
-  if (gMonEffect.id == SILENT_SWORDSMAN_LV3) {
-    ActivateSILENT_SWORDSMAN_LV3Effect();
-    return;
-  }
-  if (gMonEffect.id == SILENT_SWORDSMAN_LV5) {
-    ActivateSILENT_SWORDSMAN_LV5Effect();
     return;
   }
   if (gMonEffect.id == SILENT_SWORDSMAN_ZERO) {

@@ -174,7 +174,7 @@ class TestTargetAttacker(unittest.TestCase):
         with self.assertRaises(SystemExit) as ctx:
             GEN.render_scripts_table([_trap_entry(steps=[{"op": "SK_STAGE", "target": "ATTACKER",
                                                           "mode": "SELF_TEMP", "amount": 1}])], "t")
-        self.assertIn("mode must be PERM or TEMP", str(ctx.exception))
+        self.assertIn("mode must be PERM, TEMP or TURN", str(ctx.exception))
 
     def test_runtime_resolves_the_attacker_from_the_origin_and_gates_on_it(self):
         text = _read(SKELETON_OPS_C)

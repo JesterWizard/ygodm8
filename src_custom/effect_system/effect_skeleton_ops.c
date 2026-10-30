@@ -713,8 +713,33 @@ static enum DuelActionResult BanishFor(u8 duelist, const struct EffectScriptStep
 
 /* ---- stages ------------------------------------------------------------------------- */
 
-static void ApplyStages(struct DuelCard *zone, u8 temp, s32 delta)
+/* TRUE for a TEMP-like mode (the permanent scan clears it): TEMP, SELF_TEMP, and the TURN modes, which are TEMP stages
+ * that the scan re-applies (effect_turn_stages.c). */
+static u8 StageModeIsTemp(u8 mode)
 {
+  return mode == EFFECT_STAGE_TEMP || mode == EFFECT_STAGE_SELF_TEMP || mode == EFFECT_STAGE_TURN
+      || mode == EFFECT_STAGE_SELF_TURN;
+}
+
+/* TRUE for the two TURN modes (until the End Phase). */
+static u8 StageModeIsTurn(u8 mode)
+{
+  return mode == EFFECT_STAGE_TURN || mode == EFFECT_STAGE_SELF_TURN;
+}
+
+/* TRUE for the modes that change the owning card only (SELF_PERM, SELF_TEMP, SELF_TURN). */
+static u8 StageModeIsSelf(u8 mode)
+{
+  return mode == EFFECT_STAGE_SELF_PERM || mode == EFFECT_STAGE_SELF_TEMP || mode == EFFECT_STAGE_SELF_TURN;
+}
+
+/* Changes zone's stages by delta in an EFFECT_STAGE_* mode. A TURN mode also records the change in the turn table. */
+static void ApplyStages(struct DuelCard *zone, u8 mode, s32 delta)
+{
+  u8 temp = StageModeIsTemp(mode);
+
+  if (StageModeIsTurn(mode) && delta != 0)
+    EffectTurnStages_Add(zone, delta);
   for (; delta > 0; delta--) {
     if (temp)
       IncrementTempStage(zone);
@@ -738,7 +763,6 @@ static enum DuelActionResult StageDuelist(u8 duelist, const struct EffectScriptS
   struct DuelCard *zone;
   u16 limit;
   u16 done = 0;
-  u8 temp = (u8)(step->a1 == 1);
   u8 n;
   u8 i;
 
@@ -750,7 +774,7 @@ static enum DuelActionResult StageDuelist(u8 duelist, const struct EffectScriptS
     zone = picks[i].zone;
     if (!SlotMatches(zone->id, zone, step->filter, run, flags))
       continue;
-    ApplyStages(zone, temp, step->s0);
+    ApplyStages(zone, step->a1, step->s0);
     done++;
   }
 
@@ -782,7 +806,7 @@ static enum DuelActionResult StageSelf(const struct EffectScriptStep *step,
   if (!SlotMatches(zone->id, zone, step->filter, run, SK_FLAG_FACE_UP))
     return DUEL_ACTION_NO_TARGET;
 
-  ApplyStages(zone, (u8)(step->a1 == 3), step->s0);
+  ApplyStages(zone, step->a1, step->s0);
   return DUEL_ACTION_OK;
 }
 
@@ -940,7 +964,7 @@ static enum DuelActionResult AutoPickStage(const struct EffectScriptStep *step,
   if (zone == NULL)
     return DUEL_ACTION_NO_TARGET;
 
-  ApplyStages(zone, (u8)(step->a1 == 1), step->s0);
+  ApplyStages(zone, step->a1, step->s0);
   return DUEL_ACTION_OK;
 }
 
@@ -1002,7 +1026,7 @@ static enum DuelActionResult PickStageOne(const struct EffectScriptStep *step,
   if (zone == NULL)
     return IsDuelOver() == TRUE ? DUEL_ACTION_DUEL_OVER : DUEL_ACTION_CANCELLED;
 
-  ApplyStages(zone, (u8)(step->a1 == 1), step->s0);
+  ApplyStages(zone, step->a1, step->s0);
   return DUEL_ACTION_OK;
 }
 
@@ -1121,7 +1145,7 @@ static enum DuelActionResult StagePerCount(const struct EffectScriptStep *step,
   if (total == 0)
     return DUEL_ACTION_NO_TARGET;
 
-  ApplyStages(source, TRUE, (s32)total * (s32)step->s0);
+  ApplyStages(source, EFFECT_STAGE_TEMP, (s32)total * (s32)step->s0);
   return DUEL_ACTION_OK;
 }
 
@@ -1136,10 +1160,10 @@ static enum DuelActionResult StageOp(struct EffectScriptStep *step, const struct
   enum DuelActionResult result;
 
   step->a0 &= EFFECT_STEP_A0_MASK;
-  if (step->a1 > 3)
+  if (step->a1 > EFFECT_STAGE_SELF_TURN)
     return DUEL_ACTION_INVALID;
 
-  if (step->a1 >= 2) {
+  if (StageModeIsSelf(step->a1)) {
     if (run->source == NULL)
       return DUEL_ACTION_NO_TARGET;
     result = StageSelf(step, run);
@@ -1188,7 +1212,7 @@ static enum DuelActionResult AddCountersSelf(const struct EffectScriptStep *step
   if (added == 0)
     return DUEL_ACTION_NO_TARGET;
 
-  ApplyStages(zone, FALSE, (s32)added * (s32)step->s0);
+  ApplyStages(zone, EFFECT_STAGE_PERM, (s32)added * (s32)step->s0);
   Duel_RefreshMonsterStatOverlays();
   return DUEL_ACTION_OK;
 }
@@ -1203,7 +1227,7 @@ static enum DuelActionResult RemoveCountersSelf(const struct EffectScriptStep *s
   if (!EffectCounters_Remove(zone, step->a2))
     return DUEL_ACTION_NO_TARGET;
 
-  ApplyStages(zone, FALSE, -((s32)step->a2 * (s32)step->s0));
+  ApplyStages(zone, EFFECT_STAGE_PERM, -((s32)step->a2 * (s32)step->s0));
   Duel_RefreshMonsterStatOverlays();
   return DUEL_ACTION_OK;
 }
@@ -1280,7 +1304,7 @@ static enum DuelActionResult AttackerStep(const struct EffectScriptStep *step, c
       return DUEL_ACTION_DUEL_OVER;
     return result;
   case EFFECT_SCRIPT_SK_STAGE:
-    ApplyStages(zone, (u8)(step->a1 == 1), step->s0);
+    ApplyStages(zone, step->a1, step->s0);
     Duel_RefreshMonsterStatOverlays();
     return DUEL_ACTION_OK;
   default:
@@ -1358,7 +1382,7 @@ static enum DuelActionResult EventStep(const struct EffectScriptStep *step, cons
   case EFFECT_SCRIPT_SK_STAGE:
     if (!EventStepMatches(step, run, 0))
       return DUEL_ACTION_NO_TARGET;
-    ApplyStages(zone, (u8)(step->a1 == 1), step->s0);
+    ApplyStages(zone, step->a1, step->s0);
     Duel_RefreshMonsterStatOverlays();
     return DUEL_ACTION_OK;
   default:
@@ -1438,8 +1462,8 @@ static u8 RequireHolds(const struct EffectScriptStep *step, const struct EffectR
   }
 }
 
-u8 EffectSkeleton_StepHasTarget(const struct EffectScriptStep *step,
-                                const struct EffectRunCtx *run)
+u8 EffectSkeleton_StepHasTargetAfter(const struct EffectScriptStep *step, const struct EffectRunCtx *run,
+                                     u8 monsterZoneFreed)
 {
   struct EffectScriptStep plain;
   u8 controller;
@@ -1481,7 +1505,7 @@ u8 EffectSkeleton_StepHasTarget(const struct EffectScriptStep *step,
   case EFFECT_SCRIPT_SK_ADD_FROM_GY:
     return CountZonesFor(controller, EFFECT_ZONE_GRAVEYARD, plain.filter, run, 0) > 0;
   case EFFECT_SCRIPT_SK_SPECIAL_SUMMON:
-    if (FirstEmptyZoneInRow(gTurnZones[MonsterRowOf(controller)]) < 0)
+    if (!monsterZoneFreed && FirstEmptyZoneInRow(gTurnZones[MonsterRowOf(controller)]) < 0)
       return FALSE;
     if (plain.a1 == EFFECT_ZONE_HAND)
       return CountZonesFor(controller, EFFECT_ZONE_HAND, plain.filter, run, SK_FLAG_SUMMONABLE) > 0;
@@ -1514,6 +1538,27 @@ u8 EffectSkeleton_StepHasTarget(const struct EffectScriptStep *step,
   default:
     return TRUE;
   }
+}
+
+u8 EffectSkeleton_StepHasTarget(const struct EffectScriptStep *step, const struct EffectRunCtx *run)
+{
+  return EffectSkeleton_StepHasTargetAfter(step, run, FALSE);
+}
+
+/* SK_SEND_SELF_TO_GY on a monster of the controller's row: the zone it leaves is free for a later step. */
+u8 EffectSkeleton_StepFreesMonsterZone(const struct EffectScriptStep *step, const struct EffectRunCtx *run)
+{
+  u8 col;
+
+  if (step == NULL || run == NULL || step->op != EFFECT_SCRIPT_SK_SEND_SELF_TO_GY || !IsValidTurnDuelist(run->controller))
+    return FALSE;
+  if (!SourceOnField(run))
+    return FALSE;
+  for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
+    if (gTurnZones[MonsterRowOf(run->controller)][col] == run->source)
+      return TRUE;
+  }
+  return FALSE;
 }
 
 /* ---- trigger-entry ops -------------------------------------------------------------- */

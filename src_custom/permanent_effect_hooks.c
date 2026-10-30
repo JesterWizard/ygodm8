@@ -24,6 +24,7 @@
 #include "the_wicked_avatar.h"
 #include "imperial_order.h"
 #include "effect.h"
+#include "effect_skeleton.h"
 #include "effect_system.h"
 #include "arsenal_bug.h"
 #include "berserk_gorilla.h"
@@ -1288,6 +1289,7 @@ static void TryActivatingPermanentEffectsPostBoardScan(u8 aiSim)
     if (!aiSim)
       UpdateDuelGfxExceptField();
     ResetTempStagesForAllCards();
+    EffectTurnStages_Reapply();
     CheckBoardForPermanentEffects__Hook(FALSE);
   }
 
@@ -1325,6 +1327,7 @@ void TryActivatingPermanentEffects__Replacement(void) {
       RecalculateAllDynamicEquips();
     gActiveEffect.turn = WhoseTurn();
     ResetTempStagesForFieldCards();
+    EffectTurnStages_Reapply();
     needsRescan = AiSimFieldNeedsPermanentRescan();
     if (needsRescan)
       CheckBoardForPermanentEffects__Hook(FALSE);
@@ -1349,6 +1352,7 @@ void TryActivatingPermanentEffects__Replacement(void) {
     sub_802ADA4();
   }
   ResetTempStagesForAllCards();
+  EffectTurnStages_Reapply();
   if (showScanner)
     UpdateDuelGfxExceptField();
 

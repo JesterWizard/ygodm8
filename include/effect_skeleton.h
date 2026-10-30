@@ -51,6 +51,19 @@ enum EffectZone {
  * the monster the event names (EffectRunCtx.eventZone), not a who. Checked before who is read, as ATTACKER is. */
 #define EFFECT_STEP_EVENT 0x10
 
+/* a1 of SK_STAGE: the stage mode. PERM / TEMP change stages on up to count monsters of who (the TEMP ones are wiped by
+ * the permanent scan). SELF_PERM / SELF_TEMP change the owning card (who and count are not used). TURN / SELF_TURN are
+ * TEMP stages that the permanent scan re-applies until the End Phase (effect_turn_stages.c): TURN is the monsters of
+ * who, SELF_TURN the owning card. */
+enum EffectStageMode {
+  EFFECT_STAGE_PERM = 0,
+  EFFECT_STAGE_TEMP = 1,
+  EFFECT_STAGE_SELF_PERM = 2,
+  EFFECT_STAGE_SELF_TEMP = 3,
+  EFFECT_STAGE_TURN = 4,
+  EFFECT_STAGE_SELF_TURN = 5
+};
+
 /* Most candidates one pick can offer: both duelists, 5 monster + 5 backrow zones each. */
 #define EFFECT_SKEL_PICK_MAX (MAX_ZONES_IN_ROW * 4)
 
@@ -176,6 +189,24 @@ u8 EffectCounters_Get(const struct DuelCard *zone);
 void EffectCounters_Add(struct DuelCard *zone, u8 n, u8 max);
 /* Removes n counters. FALSE, and nothing removed, if the zone holds fewer than n. */
 u8 EffectCounters_Remove(struct DuelCard *zone, u8 n);
+/* TURN stages (SK_STAGE mode TURN / SELF_TURN), effect_turn_stages.c. A boost that lasts until the End Phase: a
+ * table of { card id, signed stage amount } per fixed monster cell (index 0 = PLAYER_MONSTER_ROW, 1 =
+ * OPPONENT_MONSTER_ROW, column = fixed column), in EWRAM (asm/ram_map_ewram.s). The permanent scan re-applies each
+ * entry as a TEMP stage (EffectTurnStages_Reapply) while the cell still holds that card face-up. Nothing is recorded
+ * or dropped during the AI batch simulation, which restores the board but not this table. */
+extern u16 gEffectTurnStageIds[2][MAX_ZONES_IN_ROW];
+extern s8 gEffectTurnStageAmounts[2][MAX_ZONES_IN_ROW];
+/* Adds delta stages (signed) to the entry of zone's cell. The entry holds the card that the cell holds; a different
+ * card id in the cell starts a new entry. Zero net stages clear the entry. Does not change tempStage. */
+void EffectTurnStages_Add(const struct DuelCard *zone, s32 delta);
+/* Re-applies every entry as a TEMP stage (after ResetTempStagesForAllCards). An entry whose cell no longer holds
+ * its card face-up is dropped (outside the AI simulation). */
+void EffectTurnStages_Reapply(void);
+/* Clears the entry of a cell that is leaving the field (ClearZone). */
+void EffectTurnStages_OnZoneLeave(const struct DuelCard *zone);
+/* Clears every entry (turn boundary, duel start). */
+void EffectTurnStages_ResetAll(void);
+
 /* Clears one zone's counters. Called wherever a monster is placed on a zone (summons, hand placement). */
 void EffectCounters_ResetZone(const struct DuelCard *zone);
 /* Clears every zone's counters (duel start). */
@@ -185,6 +216,14 @@ void EffectCounters_ResetAll(void);
  * never picks a zone or opens a cursor. Used by EffectCond_SkeletonGate before a targeting effect. */
 u8 EffectSkeleton_StepHasTarget(const struct EffectScriptStep *step,
                                 const struct EffectRunCtx *run);
+/* As above, for a step that runs after the earlier steps of its entry. monsterZoneFreed: an earlier step of the
+ * same entry sent a monster of the controller's row to the GY (EffectSkeleton_StepFreesMonsterZone), so an
+ * SK_SPECIAL_SUMMON into a full monster row still has a zone. */
+u8 EffectSkeleton_StepHasTargetAfter(const struct EffectScriptStep *step, const struct EffectRunCtx *run,
+                                     u8 monsterZoneFreed);
+/* TRUE if the step (SK_SEND_SELF_TO_GY) would free a monster zone of the controller: the owning card is on the field
+ * in that row. FALSE for every other step. Counts only. */
+u8 EffectSkeleton_StepFreesMonsterZone(const struct EffectScriptStep *step, const struct EffectRunCtx *run);
 
 /* Trigger guards (effect_skeleton_triggers.c): EffectCheckFn for the registry rows generated from
  * "trigger" entries in tools/effect_scripts_manifest.json. */

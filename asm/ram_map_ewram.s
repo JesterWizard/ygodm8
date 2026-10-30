@@ -318,16 +318,18 @@ _kernel_malloc_ewram gVideoPlayerFrameIndex, 2
 
 @ -- End-of-turn field spell destruction ---------------------------------------
 
-@ Thousand Energy: fixed monster row + column bitmask for end-of-turn destruction.
-_kernel_malloc_ewram gThousandEnergyDestroyMask, 1
-_kernel_malloc_ewram gThousandEnergyFixedMonsterRow, 1
-@ Limiter Removal: same shape as Thousand Energy.
+@ Limiter Removal: destroy mask and fixed monster row (Duel_ResetDestroyMaskState helpers).
 _kernel_malloc_ewram gLimiterRemovalDestroyMask, 1
 _kernel_malloc_ewram gLimiterRemovalFixedMonsterRow, 1
 @ Skeleton SK_DESTROY_AT_END_PHASE: u16[2][MAX_ZONES_IN_ROW] card ids (0 = empty), row 0 = player monster row.
 _kernel_malloc_ewram_array gEffectDelayedDestroyIds, 0x14
 @ Skeleton Spell Counters (SK_ADD_COUNTER / SK_REMOVE_COUNTER): u8[2][MAX_ZONES_IN_ROW], row 0 = player monster row.
 _kernel_malloc_ewram_array gEffectZoneCounters, 0xA
+@ Skeleton TURN stages (SK_STAGE mode TURN / SELF_TURN, effect_turn_stages.c): card id per fixed monster cell,
+@ u16[2][MAX_ZONES_IN_ROW] (0 = CARD_NONE, empty), row 0 = player monster row.
+_kernel_malloc_ewram_array gEffectTurnStageIds, 0x14
+@ Signed stage amount per cell (paired with gEffectTurnStageIds): s8[2][MAX_ZONES_IN_ROW].
+_kernel_malloc_ewram_array gEffectTurnStageAmounts, 0xA
 @ ponytail: pad keeps EWRAM layout stable; Heated Heart stats come from dynamic equip link.
 _kernel_malloc_ewram gHeatedHeartPad, 2
 

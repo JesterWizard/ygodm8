@@ -140,7 +140,7 @@ class TestTargetEvent(unittest.TestCase):
             ({"op": "SK_DESTROY", "target": "EVENT", "count": 1}, "unknown keys ['count']"),
             ({"op": "SK_DESTROY", "target": "EVENT", "pick": True}, "unknown keys ['pick']"),
             ({"op": "SK_STAGE", "target": "EVENT", "mode": "SELF_PERM", "amount": 1},
-             "with target EVENT mode must be PERM or TEMP"),
+             "with target EVENT mode must be PERM, TEMP or TURN"),
         ):
             entry = {"cardId": "KURIBOH", "trigger": "ON_OPP_SUMMON", "steps": [step]}
             with self.assertRaises(SystemExit, msg=str(step)) as ctx:

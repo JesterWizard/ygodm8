@@ -866,9 +866,6 @@
     case THE_SHALLOW_GRAVE:
       EffectTHE_SHALLOW_GRAVE();
       return;
-    case THOUSAND_ENERGY:
-      EffectThousandEnergy();
-      return;
     case THOUSAND_KNIVES:
       EffectThousandKnives();
       return;

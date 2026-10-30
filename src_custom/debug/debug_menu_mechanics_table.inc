@@ -40,3 +40,7 @@
                            sShot_Title_DarkDustSpirit, NULL, NULL, CARD_NONE)
   MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_RoyalMagicalLibrary, DUELIST_TRISTAN_092,
                            sShot_Title_RoyalMagicalLibrary, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_SilentSwordsmanLv5, DUELIST_TRISTAN_092,
+                           sShot_Title_SilentSwordsmanLv5, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_TheinenTheGreatSphinx, DUELIST_TRISTAN_092,
+                           sShot_Title_TheinenTheGreatSphinx, NULL, NULL, CARD_NONE)

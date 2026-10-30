@@ -3,7 +3,6 @@
 #include "delayed_effects.h"
 #include "cost_down.h"
 #include "riryoku.h"
-#include "thousand_energy.h"
 #include "effect_skeleton.h"
 #include "limiter_removal.h"
 #include "imperial_order.h"
@@ -159,7 +158,6 @@ void sub_80408BC(void);
 void sub_802ADA4(void);
 void ResetTempStagesForAllCards(void);
 void DestroyKarateManAtEndOfTurn(void);
-void DestroyThousandEnergyMonstersAtEndOfTurn(void);
 void DestroyLimiterRemovalMonstersAtEndOfTurn(void);
 
 static void DestroyInstantFusionMonstersAtEndPhase(void)
@@ -471,7 +469,6 @@ void TryActivatingTurnEffects__Replacement(void) {
   }
   DestroyKarateManAtEndOfTurn();
   ClearTheBigSaturnAtkBoostAtEndOfTurn();
-  DestroyThousandEnergyMonstersAtEndOfTurn();
   EffectSkeleton_RunDelayedDestroys();
   DestroyLimiterRemovalMonstersAtEndOfTurn();
   SasukeSamurai2_ClearInactiveBackrowTrapBlock();

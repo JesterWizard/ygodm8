@@ -96,9 +96,6 @@ KEPT_CONSTANT_REFERENCES = {
         "src_custom/code_8043EF4_hooks.c": "summon procedure (cannot be Normal Summoned; hand special summon)",
         "src_custom/activated_effects/black_luster_soldier_envoy_of_the_beginning.c": "summon procedure",
     },
-    "SILENT_SWORDSMAN_LV7": {
-        "src_custom/activated_effects/silent_swordsman_lv5.c": "LV5 special summons LV7 (its own effect)",
-    },
 }
 
 
@@ -258,7 +255,7 @@ class B1bRegistryTests(unittest.TestCase):
             "GRAVEKEEPERS_CANNONHOLDER": "EFFECT_FLAG_NONE",
             "EMERGENCY_PROVISIONS": "EFFECT_FLAG_NONE",
             "SPELL_ABSORPTION": "EFFECT_FLAG_NONE",
-            "RED_GADGET": "EFFECT_FLAG_NONE",
+            "RED_GADGET": "EFFECT_FLAG_FIRES_WITHOUT_TARGET",  # S4a: not OPT; the no-target flag
         }
         for card, flag in expected.items():
             self.assertEqual(self.flags.get(card), [flag], msg=card)
@@ -294,7 +291,8 @@ class B1bRemovedLegacyTests(unittest.TestCase):
 
     def test_torpedo_fish_keeps_the_other_silent_swordsmen(self):
         text = _read(ROOT / "src_custom" / "card_passives" / "torpedo_fish.c")
-        self.assertIn("if (cardId == SILENT_MAGICIAN_LV8 || cardId == SILENT_SWORDSMAN_LV5)", text)
+        self.assertIn("if (cardId == SILENT_MAGICIAN_LV8)", text)
+        self.assertNotIn("SILENT_SWORDSMAN_LV5", text)
 
     def test_second_attack_unlock_calls_are_gone(self):
         for rel in ("src_custom/ai_attack_hooks.c", "src_custom/draining_shield_hooks.c",
@@ -395,7 +393,7 @@ class B1bLayoutTests(unittest.TestCase):
         self.assertEqual(names[15], "sScreenshotLayout_RobbinGoblin")
         # Batch B2 appends Des Counterblow and Damage Polarizer at indices 16 and 17 (--layout 17 and 18).
         # S3b appends Raigeki Break at index 18 (--layout 19).
-        self.assertEqual(len(names), 21)  # B3a appends Dark Dust Spirit (--layout 20); B3b appends Royal Magical Library (--layout 21)
+        self.assertEqual(len(names), 23)  # B3a appends Dark Dust Spirit (--layout 20); B3b appends Royal Magical Library (--layout 21); S4a appends Silent Swordsman LV5 and Theinen (--layout 22 and 23)
         for key in ("BlackLusterSoldier", "SilentSwordsmanLv7", "AttackGuidanceArmor", "RobbinGoblin"):
             m = re.search(rf"MECHANICS_TUTORIAL_ENTRY\(sScreenshotLayout_{key},[^)]*\)", self.table)
             self.assertIsNotNone(m, msg=key)

@@ -27,7 +27,6 @@
 #include "valhalla_hall_of_the_fallen.h"
 #include "spell_gear.h"
 #include "duel_attack_restrictions.h"
-#include "thousand_energy.h"
 #include "effect.h"
 #include "effect_skeleton.h"
 #include "limiter_removal.h"
@@ -448,9 +447,9 @@ void InitBoard__Replacement(void) {
   ResetYowieSkipDraw();
   ResetTimeSealSkipDraw();
   ResetRecklessGreedSkipDraw();
-  ResetThousandEnergyState();
   EffectSkeleton_ResetDelayedDestroys();
   EffectCounters_ResetAll();
+  EffectTurnStages_ResetAll();
   EffectBind_ResetAll();
   ResetLimiterRemovalState();
   ResetUltimateOfferingTurnState();
@@ -563,7 +562,6 @@ void PlayerTurnMain__Replacement(void) {
       return;
     DestroyKarateManAtEndOfTurn();
     ClearTheBigSaturnAtkBoostAtEndOfTurn();
-    DestroyThousandEnergyMonstersAtEndOfTurn();
     EffectSkeleton_RunDelayedDestroys();
     DestroyLimiterRemovalMonstersAtEndOfTurn();
     ResolveDelayedDuelEffectsAtTurnEnd(DUEL_PLAYER);
@@ -671,7 +669,6 @@ void PlayerTurnMain__Replacement(void) {
 
   DestroyKarateManAtEndOfTurn();
   ClearTheBigSaturnAtkBoostAtEndOfTurn();
-  DestroyThousandEnergyMonstersAtEndOfTurn();
   EffectSkeleton_RunDelayedDestroys();
   DestroyLimiterRemovalMonstersAtEndOfTurn();
   ResolveDelayedDuelEffectsAtTurnEnd(DUEL_PLAYER);
@@ -780,6 +777,7 @@ void ClearZone__Replacement(struct DuelCard *zone) {
   TryApplySkullInvitationOnFieldLeave(zone);
   TryApplyCoffinSellerOnFieldLeave(zone);
   Effect_OnZoneLeave(zone);
+  EffectTurnStages_OnZoneLeave(zone);
   MaskOfDispel_OnTargetLeave(zone);
   TryApplyFutureFusionOnMonsterLeave(zone);
   FutureFusion_OnZoneCleared(zone);

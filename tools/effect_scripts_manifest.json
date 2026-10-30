@@ -602,7 +602,7 @@
     },
     {
       "cardId": "DOOM_VIRUS_DRAGON",
-      "trigger": "ON_SUMMON",
+      "trigger": "ON_SUMMON", "fires_without_target": true,
       "steps": [
         { "op": "SK_DESTROY", "who": "OPP", "zone": "MONSTERS", "count": "ALL",
           "filter": { "card_kind": "MONSTER", "atk_min": 1500 } }
@@ -618,7 +618,7 @@
     },
     {
       "cardId": "REPTILIANNE_GARDNA",
-      "trigger": "ON_DESTROYED",
+      "trigger": "ON_DESTROYED", "fires_without_target": true,
       "steps": [
         { "op": "SK_SEARCH", "count": 1,
           "filter": { "card_kind": "MONSTER", "name_contains": "Reptilianne" } }
@@ -635,7 +635,7 @@
     },
     {
       "cardId": "GRAVEKEEPERS_CHIEF",
-      "trigger": "ON_SUMMON",
+      "trigger": "ON_SUMMON", "fires_without_target": true,
       "steps": [
         { "op": "SK_SPECIAL_SUMMON", "from": "GRAVEYARD", "count": 1,
           "filter": { "card_kind": "MONSTER", "name_contains": "Gravekeeper" } }
@@ -643,7 +643,7 @@
     },
     {
       "cardId": "YELLOW_GADGET",
-      "trigger": "ON_SUMMON",
+      "trigger": "ON_SUMMON", "fires_without_target": true,
       "steps": [
         { "op": "SK_SEARCH", "count": 1,
           "filter": { "card_kind": "MONSTER", "card_id": "GREEN_GADGET" } }
@@ -727,7 +727,7 @@
     },
     {
       "cardId": "RED_GADGET",
-      "trigger": "ON_SUMMON",
+      "trigger": "ON_SUMMON", "fires_without_target": true,
       "steps": [
         { "op": "SK_SEARCH", "count": 1, "filter": { "card_id": "YELLOW_GADGET" } }
       ]
@@ -796,7 +796,7 @@
      ]},
     {"cardId": "SPEAR_DRAGON", "trigger": "RULE", "rules": ["PIERCING"],
      "comment": "Designer decision: Piercing only. The printed self-switch to Defense Position after attacking is dropped."},
-    {"cardId": "KAISER_GLIDER", "trigger": "ON_DESTROYED",
+    {"cardId": "KAISER_GLIDER", "trigger": "ON_DESTROYED", "fires_without_target": true,
      "comment": "Designer decision: when destroyed and sent to the GY, return 1 monster on the field to its owner's hand (the player picks with the cursor). The equal-ATK battle protection is dropped.",
      "steps": [
        {"op": "SK_RETURN_TO_HAND", "who": "BOTH", "count": 1, "pick": true,
@@ -895,7 +895,7 @@
      "steps": [
        {"op": "SK_CHANGE_LP", "who": "EVENT_CONTROLLER", "amount": -1000}
      ]},
-    {"cardId": "KING_TIGER_WANGHU", "trigger": "ON_OPP_SUMMON",
+    {"cardId": "KING_TIGER_WANGHU", "trigger": "ON_OPP_SUMMON", "fires_without_target": true,
      "comment": "Designer decision (S2 pilot): when the opponent Normal or Special Summons a face-up monster with 1400 or less ATK, destroy it (while this card is face-up). Summon procedures: none.",
      "steps": [
        {"op": "SK_DESTROY", "target": "EVENT",
@@ -920,7 +920,7 @@
        {"op": "SK_DISCARD", "who": "SELF", "count": 4},
        {"op": "SK_DRAW", "who": "SELF", "count": 2}
      ]},
-    {"cardId": "REAPER_ON_THE_NIGHTMARE", "trigger": "ON_BATTLE_DAMAGE",
+    {"cardId": "REAPER_ON_THE_NIGHTMARE", "trigger": "ON_BATTLE_DAMAGE", "fires_without_target": true,
      "comment": "B3a: fires on any battle damage this card inflicts (the direct-attack condition is dropped).",
      "steps": [
        {"op": "SK_DISCARD", "who": "OPP", "count": 1}
@@ -931,7 +931,7 @@
        {"op": "SK_STAGE_PER_COUNT", "who": "SELF", "zone": "MONSTERS", "amount": 1,
         "filter": {"card_kind": "MONSTER", "name_contains": "Amazoness"}}
      ]},
-    {"cardId": "DARK_DUST_SPIRIT", "trigger": "ON_SUMMON",
+    {"cardId": "DARK_DUST_SPIRIT", "trigger": "ON_SUMMON", "fires_without_target": true,
      "comment": "B3a: every summon mode; the flip route and the End Phase return are dropped. Gods are skipped by SK_DESTROY.",
      "steps": [
        {"op": "SK_DESTROY", "who": "BOTH", "zone": "MONSTERS", "count": "ALL",
@@ -954,7 +954,7 @@
      "steps": [
        {"op": "SK_NEGATE"}
      ]},
-    {"cardId": "DARK_MAGICIAN_OF_CHAOS", "trigger": "ON_SUMMON", "opt": true,
+    {"cardId": "DARK_MAGICIAN_OF_CHAOS", "trigger": "ON_SUMMON", "fires_without_target": true, "opt": true,
      "comment": "B3a: designer decision: On-Summon instead of End Phase. The battle banish and the permanent-scan add are dropped.",
      "steps": [
        {"op": "SK_ADD_FROM_GY", "count": 1, "filter": {"card_kind": "SPELL"}}
@@ -1025,6 +1025,31 @@
        {"op": "SK_REMOVE_COUNTER", "count": 3},
        {"op": "SK_SEND_SELF_TO_GY"},
        {"op": "SK_SPECIAL_SUMMON", "from": "DECK", "count": 1, "filter": {"card_kind": "MONSTER", "card_id": "BUSTER_BLADER"}}
+     ]},
+    {"cardId": "SILENT_SWORDSMAN_LV3", "trigger": "ON_STANDBY",
+     "comment": "Pilot S4a: During your Standby Phase: send this face-up card to the GY; Special Summon 1 Silent Swordsman LV5 from your Deck. The send runs first, so its zone is free for the summon.",
+     "steps": [
+       {"op": "SK_SEND_SELF_TO_GY"},
+       {"op": "SK_SPECIAL_SUMMON", "from": "DECK", "count": 1, "filter": {"card_id": "SILENT_SWORDSMAN_LV5"}}
+     ]},
+    {"cardId": "SILENT_SWORDSMAN_LV5", "trigger": "ON_STANDBY",
+     "comment": "Pilot S4a: During your Standby Phase: send this face-up card to the GY; Special Summon 1 Silent Swordsman LV7 from your Deck. Any Standby (the printed direct-attack condition is not in the vocabulary).",
+     "steps": [
+       {"op": "SK_SEND_SELF_TO_GY"},
+       {"op": "SK_SPECIAL_SUMMON", "from": "DECK", "count": 1, "filter": {"card_id": "SILENT_SWORDSMAN_LV7"}}
+     ]},
+    {"cardId": "THEINEN_THE_GREAT_SPHINX", "trigger": "ON_SUMMON",
+     "comment": "Pilot S4a: When this card is Summoned: pay 500 LP; it gains 3000 ATK and DEF until the End Phase (6 stages of 500). The gate needs 500 LP before the cost is paid.",
+     "steps": [
+       {"op": "SK_REQUIRE", "lp_min": 500},
+       {"op": "SK_CHANGE_LP", "who": "SELF", "amount": -500},
+       {"op": "SK_STAGE", "mode": "SELF_TURN", "amount": 6}
+     ]},
+    {"cardId": "THOUSAND_ENERGY", "kind": "SPELL", "trigger": "ACTIVATE",
+     "comment": "Pilot S4a: All face-up Level 2 monsters you control gain 1000 ATK and DEF until the End Phase (2 stages of 500). The Normal-monster and no-token limits are not in this entry (no filter key), and the printed End Phase destroy is dropped by the suggestion.",
+     "steps": [
+       {"op": "SK_STAGE", "who": "SELF", "mode": "TURN", "count": "ALL", "amount": 2,
+        "filter": {"card_kind": "MONSTER", "level_min": 2, "level_max": 2}}
      ]}
   ],
   "effects": [

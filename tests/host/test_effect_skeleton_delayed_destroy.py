@@ -193,7 +193,7 @@ class TestTriangleManifestEntry(unittest.TestCase):
     def test_stage_perm_path_is_four_applications_on_every_row(self):
         """SK_STAGE PERM with count ALL: ApplyStages(zone, FALSE, 4) calls IncrementPermStage 4 times."""
         ops = (ROOT / "src_custom" / "effect_system" / "effect_skeleton_ops.c").read_text(encoding="utf-8")
-        self.assertRegex(ops, r"static void ApplyStages\(struct DuelCard \*zone, u8 temp, s32 delta\)")
+        self.assertRegex(ops, r"static void ApplyStages\(struct DuelCard \*zone, u8 mode, s32 delta\)")
         self.assertRegex(ops, r"IncrementPermStage\(zone\);")
         # The count limit for ALL is unbounded; both duelists come from who = BOTH.
         self.assertRegex(ops, r"#define SK_LIMIT_ALL 0xFFFF")
@@ -238,7 +238,7 @@ class TestIncludeFaceDown(unittest.TestCase):
     def test_mode_and_pick_checks_reject_the_flag(self):
         cases = [
             (self._stage(mode="SELF_PERM", who=None, count=None, include_face_down=True),
-             "include_face_down is only for mode PERM or TEMP"),
+             "include_face_down is only for mode PERM, TEMP or TURN"),
             (self._stage(count=1, pick=True, include_face_down=True),
              "include_face_down cannot be used with pick"),
             (self._stage(include_face_down="yes"), "include_face_down must be true or false"),

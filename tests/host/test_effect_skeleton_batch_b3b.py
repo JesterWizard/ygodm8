@@ -344,8 +344,10 @@ class B3bTallyTests(unittest.TestCase):
 class B3bLayoutTests(unittest.TestCase):
     def test_royal_magical_library_layout_is_the_twenty_first_entry(self):
         table = _read(MECH_TABLE)
-        self.assertEqual(table.count("MECHANICS_TUTORIAL_ENTRY("), 21)
-        self.assertTrue(table.rstrip().endswith("sShot_Title_RoyalMagicalLibrary, NULL, NULL, CARD_NONE)"))
+        self.assertEqual(table.count("MECHANICS_TUTORIAL_ENTRY("), 23)  # S4a appends two entries after it
+        names = re.findall(r"MECHANICS_TUTORIAL_ENTRY\((\w+),", table)
+        self.assertEqual(names[20], "sScreenshotLayout_RoyalMagicalLibrary")
+        self.assertIn("sShot_Title_RoyalMagicalLibrary, NULL, NULL, CARD_NONE)", table)
         self.assertIn("sShot_Title_RoyalMagicalLibrary", _read(MECH_SCRIPTS))
         self.assertIn("extern const struct TimedDuelLayout sScreenshotLayout_RoyalMagicalLibrary;", _read(LAYOUTS_H))
         layouts = _read(LAYOUTS_C)

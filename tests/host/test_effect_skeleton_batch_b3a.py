@@ -204,12 +204,14 @@ class B3aRegistryTests(unittest.TestCase):
             "GUARDIAN_TREASURE": [["EFFECT_KIND_SPELL", "EFFECT_TYPE_ACTIVATE", "EFFECT_CODE_ACTIVATE",
                                    "EFFECT_META_NONE", "EFFECT_FLAG_NONE", "EffectCond_SkeletonGate"]],
             "REAPER_ON_THE_NIGHTMARE": [["EFFECT_KIND_PERMANENT", "EFFECT_TYPE_TRIGGER",
-                                         "EFFECT_EVENT_ON_BATTLE_DAMAGE", "EFFECT_META_NONE", "EFFECT_FLAG_NONE",
+                                         "EFFECT_EVENT_ON_BATTLE_DAMAGE", "EFFECT_META_NONE",
+                                         "EFFECT_FLAG_FIRES_WITHOUT_TARGET",
                                          "EffectCond_SkelBattleDamage"]],
             "AMAZONESS_TIGER": [["EFFECT_KIND_PERMANENT", "EFFECT_TYPE_ACTIVATE", "EFFECT_CODE_ACTIVATE",
                                  "EFFECT_META_NONE", "EFFECT_FLAG_NONE", "EffectCond_SkelPermanent"]],
             "DARK_DUST_SPIRIT": [["EFFECT_KIND_PERMANENT", "EFFECT_TYPE_TRIGGER", "EFFECT_EVENT_ON_SUMMON",
-                                  "EFFECT_META_NONE", "EFFECT_FLAG_NONE", "EffectCond_SkelSelfSummoned"]],
+                                  "EFFECT_META_NONE", "EFFECT_FLAG_FIRES_WITHOUT_TARGET",
+                                  "EffectCond_SkelSelfSummoned"]],
             "HARPIE_LADY_1": [["EFFECT_KIND_PERMANENT", "EFFECT_TYPE_ACTIVATE", "EFFECT_CODE_ACTIVATE",
                                "EFFECT_META_NONE", "EFFECT_FLAG_NONE", "EffectCond_SkelPermanent"]],
             "NECROVALLEY": [["EFFECT_KIND_PERMANENT", "EFFECT_TYPE_ACTIVATE", "EFFECT_CODE_ACTIVATE",
@@ -218,7 +220,8 @@ class B3aRegistryTests(unittest.TestCase):
                                                   "EFFECT_EVENT_ON_CARD_ACTIVATE", "EFFECT_META_NONE",
                                                   "EFFECT_FLAG_OPT", "EffectCond_SkelOppActivate"]],
             "DARK_MAGICIAN_OF_CHAOS": [["EFFECT_KIND_PERMANENT", "EFFECT_TYPE_TRIGGER", "EFFECT_EVENT_ON_SUMMON",
-                                        "EFFECT_META_NONE", "EFFECT_FLAG_OPT", "EffectCond_SkelSelfSummoned"]],
+                                        "EFFECT_META_NONE", "EFFECT_FLAG_OPT | EFFECT_FLAG_FIRES_WITHOUT_TARGET",
+                                        "EffectCond_SkelSelfSummoned"]],
         }
         for card, rows in want.items():
             got = self._fields(card)
@@ -308,7 +311,7 @@ class B3aTallyTests(unittest.TestCase):
 class B3aLayoutTests(unittest.TestCase):
     def test_dark_dust_spirit_layout_is_the_twentieth_entry(self):
         table = _read(MECH_TABLE)
-        self.assertEqual(table.count("MECHANICS_TUTORIAL_ENTRY("), 21)  # B3b appends Royal Magical Library after it
+        self.assertEqual(table.count("MECHANICS_TUTORIAL_ENTRY("), 23)  # B3b appends Royal Magical Library; S4a appends two more
         self.assertIn("MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_DarkDustSpirit", table)
         self.assertIn("sShot_Title_DarkDustSpirit", _read(MECH_SCRIPTS))
         self.assertIn("extern const struct TimedDuelLayout sScreenshotLayout_DarkDustSpirit;", _read(LAYOUTS_H))

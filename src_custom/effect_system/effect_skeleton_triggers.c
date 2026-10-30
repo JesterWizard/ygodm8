@@ -61,7 +61,19 @@ static u8 FieldRowOfZone(const struct DuelCard *zone, u8 *outRow)
   return FALSE;
 }
 
-/* Trigger on the owner's own event: the event card is the owner, sitting in its zone. */
+/* The target gate of a trigger guard. The monster and Standby triggers (ON_SUMMON, ON_STANDBY, ON_END_PHASE,
+ * ON_BATTLE_DESTROYS, ON_BATTLE_DAMAGE, ON_ANY_SPELL, ON_OPP_SUMMON, ON_OPP_ACTIVATE, ON_DESTROYED, ON_BATTLE_DESTROYED)
+ * run EffectCond_SkeletonGate on the context the guard has built, so a row fires only when its steps have a target.
+ * A row with EFFECT_FLAG_FIRES_WITHOUT_TARGET (manifest "fires_without_target") skips the gate and runs as it did before
+ * the gate: its steps return NO_TARGET. Counts only. */
+static u8 SkelTargetGate(struct EffectCtx *ctx)
+{
+  if (ctx->effect != NULL && (ctx->effect->flags & EFFECT_FLAG_FIRES_WITHOUT_TARGET))
+    return TRUE;
+  return EffectCond_SkeletonGate(ctx);
+}
+
+/* Trigger on the owner's own event: the event card is the owner, sitting in its zone (ON_DESTROYED, ON_BATTLE_DESTROYED). */
 u8 EffectCond_SkelSelfEvent(struct EffectCtx *ctx)
 {
   u16 owner = ctx->effect->cardId;
@@ -72,16 +84,22 @@ u8 EffectCond_SkelSelfEvent(struct EffectCtx *ctx)
     return FALSE;
   if (ctx->event->zone == NULL || ctx->event->zone->id != owner)
     return FALSE;
-  return TRUE;
+  return SkelTargetGate(ctx);
 }
 
 /* ON_SUMMON: as SelfEvent, and the summoned card must be face-up. A face-down Set does not fire its
  * summon effect (the summon emit sites also run for Sets). */
 u8 EffectCond_SkelSelfSummoned(struct EffectCtx *ctx)
 {
-  if (!EffectCond_SkelSelfEvent(ctx))
+  if (ctx->effect == NULL || ctx->effect->cardId == CARD_NONE || ctx->event == NULL)
     return FALSE;
-  return EffectZone_IsFaceUpForEffects(ctx->event->zone) ? TRUE : FALSE;
+  if (ctx->event->cardId != ctx->effect->cardId)
+    return FALSE;
+  if (ctx->event->zone == NULL || ctx->event->zone->id != ctx->effect->cardId)
+    return FALSE;
+  if (!EffectZone_IsFaceUpForEffects(ctx->event->zone))
+    return FALSE;
+  return SkelTargetGate(ctx);
 }
 
 /* ON_TURN_STANDBY after WhoseTurn switched: the owner must belong to the duelist whose turn starts. An
@@ -94,7 +112,7 @@ u8 EffectCond_SkelStandby(struct EffectCtx *ctx)
   if (zone == NULL || IsImperialOrderNegatingSpell(ctx->effect->cardId))
     return FALSE;
   ctx->zone = zone;
-  return TRUE;
+  return SkelTargetGate(ctx);
 }
 
 /* ON_TURN_STANDBY: the owner must belong to the duelist whose turn just ended (and not be negated, as above). */
@@ -106,7 +124,7 @@ u8 EffectCond_SkelEndPhase(struct EffectCtx *ctx)
   if (zone == NULL || IsImperialOrderNegatingSpell(ctx->effect->cardId))
     return FALSE;
   ctx->zone = zone;
-  return TRUE;
+  return SkelTargetGate(ctx);
 }
 
 /* ON_CARD_ACTIVATE (spell / trap): the owner must be face-up on the duelist who did not activate. */
@@ -136,7 +154,7 @@ u8 EffectCond_SkelOppActivate(struct EffectCtx *ctx)
   if (zone == NULL)
     return FALSE;
   ctx->zone = zone;
-  return TRUE;
+  return SkelTargetGate(ctx);
 }
 
 /* PERMANENT (permanent scan): the scanned zone must be the owner, face-up, on a field row. */
@@ -199,7 +217,7 @@ u8 EffectCond_SkelAnySpell(struct EffectCtx *ctx)
   if (zone == NULL)
     return FALSE;
   ctx->zone = zone;
-  return TRUE;
+  return SkelTargetGate(ctx);
 }
 
 /* ON_BATTLE_DESTROYS: the event names this card as the battle winner (ev->zone is its zone, ev->cardId its id). */
@@ -215,7 +233,7 @@ u8 EffectCond_SkelBattleDestroys(struct EffectCtx *ctx)
   if (!EffectZone_IsFaceUpForEffects(ev->zone))
     return FALSE;
   ctx->zone = ev->zone;
-  return TRUE;
+  return SkelTargetGate(ctx);
 }
 
 /* ON_BATTLE_DAMAGE: the event names this card as the dealer (ev->zone is its zone). The damaged duelist is then the
@@ -232,7 +250,7 @@ u8 EffectCond_SkelBattleDamage(struct EffectCtx *ctx)
   if (!EffectZone_IsFaceUpForEffects(ev->zone))
     return FALSE;
   ctx->zone = ev->zone;
-  return TRUE;
+  return SkelTargetGate(ctx);
 }
 
 /* ON_OPP_SUMMON: EFFECT_EVENT_ON_SUMMON for a face-up monster whose controller is not the owner's. The owner is a face-up
@@ -256,7 +274,7 @@ u8 EffectCond_SkelOppSummon(struct EffectCtx *ctx)
   if (zone == NULL)
     return FALSE;
   ctx->zone = zone;
-  return TRUE;
+  return SkelTargetGate(ctx);
 }
 
 /* ---- trap events (TRAP_ON_*) ---------------------------------------------------------------
@@ -427,6 +445,7 @@ u8 EffectCond_SkeletonGate(struct EffectCtx *ctx)
 {
   const struct EffectScript *script;
   struct EffectRunCtx run;
+  u8 monsterZoneFreed = FALSE;
   u8 i;
 
   if (!EffectCond_ScriptGate(ctx))
@@ -434,11 +453,15 @@ u8 EffectCond_SkeletonGate(struct EffectCtx *ctx)
   if (!Effect_ScriptRunFor(ctx, &script, &run))
     return FALSE;
 
+  /* Each step is checked against the board as the earlier steps leave it: a monster the entry sends to the GY
+   * (SK_SEND_SELF_TO_GY) frees its zone for a later SK_SPECIAL_SUMMON. */
   for (i = 0; i < script->stepCount; i++) {
     if (script->steps[i].op == EFFECT_SCRIPT_END)
       break;
-    if (!EffectSkeleton_StepHasTarget(&script->steps[i], &run))
+    if (!EffectSkeleton_StepHasTargetAfter(&script->steps[i], &run, monsterZoneFreed))
       return FALSE;
+    if (EffectSkeleton_StepFreesMonsterZone(&script->steps[i], &run))
+      monsterZoneFreed = TRUE;
   }
   return TRUE;
 }

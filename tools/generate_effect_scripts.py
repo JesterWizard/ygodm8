@@ -164,7 +164,15 @@ ZONE_ENUM = {
     "GRAVEYARD": "EFFECT_ZONE_GRAVEYARD",
 }
 
-STAGE_MODE = {"PERM": 0, "TEMP": 1, "SELF_PERM": 2, "SELF_TEMP": 3}
+# a1 of SK_STAGE (effect_skeleton.h EFFECT_STAGE_*). TURN / SELF_TURN are TEMP stages that the permanent scan
+# re-applies until the End Phase (effect_turn_stages.c). SELF_* modes change the owning card only.
+STAGE_MODE = {"PERM": 0, "TEMP": 1, "SELF_PERM": 2, "SELF_TEMP": 3, "TURN": 4, "SELF_TURN": 5}
+SELF_STAGE_MODES = frozenset({"SELF_PERM", "SELF_TEMP", "SELF_TURN"})
+# Modes of a "target" step (ATTACKER, EVENT) and of a "pick" step: the monsters-of-who modes. TURN is accepted wherever
+# TEMP is.
+MONSTER_STAGE_MODES = frozenset({"PERM", "TEMP", "TURN"})
+# Modes that take include_face_down (monsters of who, not the owning card).
+FACE_DOWN_STAGE_MODES = frozenset({"PERM", "TEMP", "TURN"})
 
 # SK_BIND rules: the zone-checked flags a binding reaches (Effect_ZoneHasRule). Card-wide flags (PIERCING,
 # CANNOT_BE_DESTROYED_BY_BATTLE) and the rest are refused here, so a bind cannot silently do nothing.
@@ -389,6 +397,15 @@ SK_NEGATE_TRIGGERS = frozenset({"ON_OPP_ACTIVATE", "TRAP_ON_OPP_SPELL"})
 # anywhere else it would never be checked.
 REQUIRE_TRIGGERS = frozenset({"ACTIVATE", "IGNITION", "TRAP_ON_ATTACK"}) | TRAP_EVENT_TRIGGERS
 
+# Monster and Standby triggers whose guard runs the target gate (SkelTargetGate in effect_skeleton_triggers.c): the row
+# fires only when its steps have a target. A row that must fire with no target (its behaviour before the gate) sets
+# "fires_without_target": true, which gives EFFECT_FLAG_FIRES_WITHOUT_TARGET and skips the gate. PERMANENT and RULE are
+# not here. The gate also lets SK_REQUIRE through on these triggers (REQUIRE_TRIGGERS).
+GATED_TRIGGERS = frozenset({"ON_SUMMON", "ON_STANDBY", "ON_END_PHASE", "ON_BATTLE_DESTROYS", "ON_BATTLE_DAMAGE",
+                            "ON_ANY_SPELL", "ON_OPP_SUMMON", "ON_OPP_ACTIVATE", "ON_DESTROYED",
+                            "ON_BATTLE_DESTROYED"})
+REQUIRE_TRIGGERS = REQUIRE_TRIGGERS | GATED_TRIGGERS
+
 # Trigger rows that carry a trap-window flag. The window check (Effect_TrapAttackWindowShouldActivate) reads
 # only rows with the flag, and only inside the attack window (gTrapWindowKind, effect_trap_window.h).
 WINDOW_FLAG_TRIGGERS = {"TRAP_ON_ATTACK": "EFFECT_FLAG_WINDOW_ATTACK"}
@@ -406,7 +423,7 @@ PER_COPY_TRIGGERS = frozenset({"ON_STANDBY", "ON_END_PHASE", "ON_ANY_SPELL", "ON
 OPT_OVERRIDABLE_TRIGGERS = frozenset({"IGNITION"})
 
 # Keys only a trigger entry may use.
-TRIGGER_ONLY_KEYS = frozenset({"trigger", "opt", "show_text", "stays_on_field"})
+TRIGGER_ONLY_KEYS = frozenset({"trigger", "opt", "show_text", "stays_on_field", "fires_without_target"})
 TRIGGER_ENTRY_KEYS = TRIGGER_ONLY_KEYS | frozenset({"cardId", "kind", "meta", "steps",
                                                     "canActivate", "afterSteps", "comment"})
 # Monster / continuous trigger kinds allowed from the manifest (ACTIVATED is IGNITION only).
@@ -597,15 +614,15 @@ def _pick_a1(op: str, step: dict, a1: str, where: str) -> str:
     """a1 for a "pick": true step: the zone / mode with EFFECT_STEP_PICK OR-ed in.
 
     Picks take exactly one target, so count must be 1; the zone must be a field zone (no
-    GRAVEYARD); SK_STAGE takes perm / temp only (self modes target the owning card).
+    GRAVEYARD); SK_STAGE takes the monster modes only (PERM, TEMP, TURN; self modes target the owning card).
     """
+    if op == "SK_STAGE" and step["mode"] in SELF_STAGE_MODES:
+        raise SystemExit(f"{where}: pick is not allowed for mode {step['mode']}")
     count = step.get("count", 1 if op == "SK_TRIBUTE" else None)
     if type(count) is not int or count != 1:
         raise SystemExit(f"{where}: pick needs count 1")
     if op == "SK_BANISH" and step["zone"] == "GRAVEYARD":
         raise SystemExit(f"{where}: pick is not allowed for zone GRAVEYARD")
-    if op == "SK_STAGE" and STAGE_MODE[step["mode"]] >= 2:
-        raise SystemExit(f"{where}: pick is not allowed for mode {step['mode']}")
     if op == "SK_RETURN_TO_HAND":
         a1 = ZONE_ENUM["MONSTERS"]
     return f"({a1} | EFFECT_STEP_PICK)"
@@ -670,8 +687,8 @@ def _attacker_args(step: dict, card_id: str) -> tuple[str, str, str, str, str]:
     s0 = "0"
     if op == "SK_STAGE":
         mode = step["mode"]
-        if mode not in STAGE_MODE or STAGE_MODE[mode] >= 2:
-            raise SystemExit(f"{where}: with target {ATTACKER_TARGET} mode must be PERM or TEMP")
+        if mode not in MONSTER_STAGE_MODES:
+            raise SystemExit(f"{where}: with target {ATTACKER_TARGET} mode must be PERM, TEMP or TURN")
         a1 = str(STAGE_MODE[mode])
         if step["amount"] == 0:
             raise SystemExit(f"{where}: amount must be non-zero")
@@ -698,8 +715,8 @@ def _event_args(step: dict, card_id: str, filters: FilterTable) -> tuple[str, st
     s0 = "0"
     if op == "SK_STAGE":
         mode = step["mode"]
-        if mode not in STAGE_MODE or STAGE_MODE[mode] >= 2:
-            raise SystemExit(f"{where}: with target {EVENT_TARGET} mode must be PERM or TEMP")
+        if mode not in MONSTER_STAGE_MODES:
+            raise SystemExit(f"{where}: with target {EVENT_TARGET} mode must be PERM, TEMP or TURN")
         a1 = str(STAGE_MODE[mode])
         if step["amount"] == 0:
             raise SystemExit(f"{where}: amount must be non-zero")
@@ -749,8 +766,9 @@ def _require_entries(step: dict, card_id: str, filters: FilterTable,
     A step has room for one condition, so each key becomes its own C step. Gate only: no resolve effect."""
     where = f"scripts ({card_id}) SK_REQUIRE"
     if trigger not in REQUIRE_TRIGGERS:
-        raise SystemExit(f"{where}: SK_REQUIRE is a gate; it needs trigger ACTIVATE, IGNITION, TRAP_ON_ATTACK "
-                         f"or a TRAP_ON_* event (the other triggers never check the gate)")
+        raise SystemExit(f"{where}: SK_REQUIRE is a gate; it needs trigger ACTIVATE, IGNITION, TRAP_ON_ATTACK, "
+                         f"a TRAP_ON_* event or a gated monster trigger {sorted(GATED_TRIGGERS)} "
+                         f"(the other triggers never check the gate)")
     unknown = set(step) - {"op"} - SKELETON_SPECS["SK_REQUIRE"]["keys"]
     if unknown:
         raise SystemExit(f"{where}: unknown keys {sorted(unknown)}")
@@ -848,7 +866,7 @@ def _skeleton_args(step: dict, card_id: str, filters: FilterTable,
         if mode not in STAGE_MODE:
             raise SystemExit(f"{where}: mode {mode!r} is not one of {sorted(STAGE_MODE)}")
         a1 = str(STAGE_MODE[mode])
-        if STAGE_MODE[mode] >= 2:
+        if mode in SELF_STAGE_MODES:
             if "who" in step or "count" in step:
                 raise SystemExit(f"{where}: who/count are not used with mode {mode}")
         else:
@@ -869,8 +887,8 @@ def _skeleton_args(step: dict, card_id: str, filters: FilterTable,
         if not isinstance(flag, bool):
             raise SystemExit(f"{where}: include_face_down must be true or false")
         if flag:
-            if step.get("mode") not in ("PERM", "TEMP"):
-                raise SystemExit(f"{where}: include_face_down is only for mode PERM or TEMP")
+            if step.get("mode") not in FACE_DOWN_STAGE_MODES:
+                raise SystemExit(f"{where}: include_face_down is only for mode PERM, TEMP or TURN")
             if step.get("pick") is True:
                 raise SystemExit(f"{where}: include_face_down cannot be used with pick")
             a0 = f"({a0} | EFFECT_STEP_FACE_DOWN)"
@@ -1098,9 +1116,12 @@ def _expand_trigger_entry(s: dict, where: str) -> dict:
                          f"{sorted(TRIGGER_SPECS) + [RULE_TRIGGER]}")
     spec = TRIGGER_SPECS[trigger]
 
-    for key in ("opt", "show_text", "stays_on_field"):
+    for key in ("opt", "show_text", "stays_on_field", "fires_without_target"):
         if key in s and not isinstance(s[key], bool):
             raise SystemExit(f"{where}: {key} must be true or false")
+    if "fires_without_target" in s and trigger not in GATED_TRIGGERS:
+        raise SystemExit(f"{where}: fires_without_target is only for the gated triggers {sorted(GATED_TRIGGERS)}; "
+                         f"{trigger} has no target gate to skip")
     if "stays_on_field" in s and trigger not in STAYS_ON_FIELD_TRIGGERS:
         raise SystemExit(f"{where}: stays_on_field is only for trigger ACTIVATE, TRAP_ON_ATTACK or a "
                          f"TRAP_ON_* trap event")
@@ -1170,6 +1191,7 @@ def _expand_trigger_entry(s: dict, where: str) -> dict:
         "afterSteps": s.get("afterSteps"),
         "_trigger": trigger,
         "_stays": bool(s.get("stays_on_field", False)),
+        "_fires": bool(s.get("fires_without_target", False)),
         "_opt": (bool(s.get("opt", spec.opt)) if trigger in OPT_OVERRIDABLE_TRIGGERS
                  else bool(s.get("opt", False)) or spec.opt),
     }
@@ -1331,6 +1353,8 @@ def _script_rows(
             flag_list = ["EFFECT_FLAG_OPT"] if s["_opt"] else []
             if s.get("_stays"):
                 flag_list.append("EFFECT_FLAG_STAYS_ON_FIELD")
+            if s.get("_fires"):
+                flag_list.append("EFFECT_FLAG_FIRES_WITHOUT_TARGET")
             if trigger in WINDOW_FLAG_TRIGGERS:
                 flag_list.append(WINDOW_FLAG_TRIGGERS[trigger])
             if trigger in PER_COPY_TRIGGERS:
@@ -1726,6 +1750,9 @@ SKELETON_SAMPLE_SCRIPT = {
         {"op": "SK_STAGE", "who": "SELF", "mode": "TEMP", "count": "ALL", "amount": 1,
          "filter": {"card_kind": "MONSTER", "face_up_only": True}},
         {"op": "SK_STAGE", "mode": "SELF_PERM", "amount": -1},
+        {"op": "SK_STAGE", "who": "SELF", "mode": "TURN", "count": 1, "amount": 2,
+         "filter": {"card_kind": "MONSTER", "level_max": 2}},
+        {"op": "SK_STAGE", "mode": "SELF_TURN", "amount": 3},
         {"op": "SK_STAGE_PER_COUNT", "who": "SELF", "zone": "GRAVEYARD", "amount": 1,
          "filter": {"card_kind": "MONSTER"}},
         {"op": "SK_STAGE", "who": "SELF", "mode": "PERM", "count": 1, "amount": 1,
@@ -1838,7 +1865,7 @@ TRAP_WINDOW_REJECTS = [
      "unknown keys ['pick']"),
     ({"cardId": "NEGATE_ATTACK", "kind": "TRAP", "trigger": "TRAP_ON_ATTACK",
       "steps": [{"op": "SK_STAGE", "target": "ATTACKER", "mode": "SELF_PERM", "amount": 1}]},
-     "with target ATTACKER mode must be PERM or TEMP"),
+     "with target ATTACKER mode must be PERM, TEMP or TURN"),
     ({"cardId": "NEGATE_ATTACK", "kind": "TRAP", "trigger": "TRAP_ON_ATTACK",
       "steps": [{"op": "SK_STAGE", "target": "ATTACKER", "mode": "TEMP"}]}, "missing keys ['amount']"),
     ({"cardId": "NEGATE_ATTACK", "kind": "TRAP", "trigger": "TRAP_ON_ATTACK",
@@ -2002,7 +2029,7 @@ def check_counter_rejections() -> None:
 # SK_STAGE include_face_down rejection cases: (step, fragment of the SystemExit message).
 INCLUDE_FACE_DOWN_REJECTS = [
     ({"op": "SK_STAGE", "mode": "SELF_PERM", "amount": 1, "include_face_down": True},
-     "include_face_down is only for mode PERM or TEMP"),
+     "include_face_down is only for mode PERM, TEMP or TURN"),
     ({"op": "SK_STAGE", "who": "BOTH", "mode": "PERM", "count": 1, "amount": 1, "pick": True,
       "include_face_down": True}, "include_face_down cannot be used with pick"),
     ({"op": "SK_STAGE", "who": "BOTH", "mode": "PERM", "count": 1, "amount": 1,
@@ -2041,7 +2068,7 @@ COST_REJECTS = [
     ({**_SPELL_ACTIVATE, "steps": [{"op": "SK_SEND_SELF_TO_GY", "count": 1}]}, "unknown keys ['count']"),
     ({"cardId": "MONSTER_REBORN", "kind": "SPELL", "steps": [{"op": "SK_REQUIRE", "lp_min": 1000}]},
      "SK_REQUIRE is a gate; it needs trigger ACTIVATE, IGNITION"),
-    ({"cardId": "SUMMONED_SKULL", "trigger": "ON_SUMMON",
+    ({"cardId": "SUMMONED_SKULL", "trigger": "PERMANENT",
       "steps": [{"op": "SK_REQUIRE", "lp_min": 1000}]},
      "SK_REQUIRE is a gate; it needs trigger ACTIVATE, IGNITION"),
     ({**_SPELL_ACTIVATE, "steps": [{"op": "SK_REQUIRE"}]}, "needs at least one condition key"),
@@ -2073,8 +2100,98 @@ def check_cost_rejections() -> None:
     print(f"cost rejections ok ({len(COST_REJECTS)} cases)")
 
 
+# SK_STAGE TURN / SELF_TURN (until the End Phase) and the gated monster triggers: rejected shapes, each with a fragment
+# of the SystemExit message. Rendered alone, as the other rejection lists are.
+TURN_STAGE_REJECTS = [
+    ({"op": "SK_STAGE", "mode": "SELF_TURN", "who": "SELF", "amount": 1},
+     "who/count are not used with mode SELF_TURN"),
+    ({"op": "SK_STAGE", "mode": "TURN", "amount": 1}, "mode TURN needs who and count"),
+    ({"op": "SK_STAGE", "who": "SELF", "mode": "SELF_TURN", "count": 1, "amount": 1},
+     "who/count are not used with mode SELF_TURN"),
+    ({"op": "SK_STAGE", "mode": "SELF_TURN", "amount": 1, "pick": True},
+     "pick is not allowed for mode SELF_TURN"),
+    ({"op": "SK_STAGE", "mode": "SELF_TURN", "amount": 1, "include_face_down": True},
+     "include_face_down is only for mode PERM, TEMP or TURN"),
+    ({"op": "SK_STAGE", "mode": "TURN", "who": "SELF", "count": 1, "amount": 0},
+     "amount must be non-zero"),
+]
+TURN_TARGET_REJECTS = [
+    ({"cardId": "MIRROR_FORCE", "kind": "TRAP", "trigger": "TRAP_ON_ATTACK",
+      "steps": [{"op": "SK_STAGE", "target": "ATTACKER", "mode": "SELF_TURN", "amount": 1}]},
+     "with target ATTACKER mode must be PERM, TEMP or TURN"),
+    ({"cardId": "KURIBOH", "trigger": "ON_OPP_SUMMON",
+      "steps": [{"op": "SK_STAGE", "target": "EVENT", "mode": "SELF_TURN", "amount": 1}]},
+     "with target EVENT mode must be PERM, TEMP or TURN"),
+]
+# Gated monster triggers and "fires_without_target": a rejected shape renders as an error. Each entry is one card's entry.
+GATED_TRIGGER_REJECTS = [
+    ({"cardId": "MONSTER_REBORN", "kind": "SPELL", "trigger": "ACTIVATE", "fires_without_target": True,
+      "steps": [{"op": "SK_DRAW", "who": "SELF", "count": 1}]},
+     "fires_without_target is only for the gated triggers"),
+    ({"cardId": "SUMMONED_SKULL", "trigger": "ON_SUMMON", "fires_without_target": "yes",
+      "steps": [{"op": "SK_CHANGE_LP", "who": "OPP", "amount": -500}]},
+     "fires_without_target must be true or false"),
+    ({"cardId": "BLUE_EYES_WHITE_DRAGON", "trigger": "IGNITION", "fires_without_target": True,
+      "steps": [{"op": "SK_DRAW", "who": "SELF", "count": 1}]},
+     "fires_without_target is only for the gated triggers"),
+    ({"cardId": "SUMMONED_SKULL", "trigger": "PERMANENT", "fires_without_target": True,
+      "steps": [{"op": "SK_CHANGE_LP", "who": "OPP", "amount": -500}]},
+     "fires_without_target is only for the gated triggers"),
+]
+# Gated triggers accept SK_REQUIRE (a gate), and the gated rows carry the gate condition and the flag when set.
+GATED_REQUIRE_SAMPLES = [
+    {"cardId": "SUMMONED_SKULL", "trigger": "ON_SUMMON",
+     "steps": [{"op": "SK_REQUIRE", "who": "SELF", "hand_min": 1}, {"op": "SK_CHANGE_LP", "who": "OPP", "amount": -500}]},
+    {"cardId": "MAGIC_CYLINDER", "trigger": "ON_DESTROYED",
+     "steps": [{"op": "SK_REQUIRE", "lp_min": 1000}, {"op": "SK_MILL", "who": "BOTH", "count": 2}]},
+    {"cardId": "POT_OF_GREED", "kind": "SPELL", "trigger": "ON_STANDBY", "fires_without_target": True,
+     "steps": [{"op": "SK_SEARCH", "count": 1, "filter": {"card_kind": "SPELL_OR_TRAP"}}]},
+]
+
+
+def check_turn_stage_and_gate_rules() -> None:
+    """SK_STAGE TURN / SELF_TURN: samples render and the rejected shapes raise. Gated triggers: SK_REQUIRE and
+    fires_without_target render, and the flag reaches the registry row."""
+    rejects = [({"cardId": "SKELETON_SAMPLE", "kind": "SPELL", "steps": [step]}, fragment)
+               for step, fragment in TURN_STAGE_REJECTS] + TURN_TARGET_REJECTS
+    for entry, fragment in rejects:
+        try:
+            render_scripts_table([entry], "in-memory TURN rejection")
+        except SystemExit as exc:
+            if fragment not in str(exc):
+                raise SystemExit(f"TURN stage {entry['steps']}: message {exc} lacks {fragment!r}")
+            continue
+        raise SystemExit(f"TURN stage {entry['steps']} was accepted; it must be rejected")
+    for step in ({"op": "SK_STAGE", "mode": "TURN", "who": "SELF", "count": 1, "amount": 2,
+                  "pick": True, "filter": {"card_kind": "MONSTER"}},
+                 {"op": "SK_STAGE", "mode": "TURN", "who": "SELF", "count": 1, "amount": 1,
+                  "include_face_down": True}):
+        render_scripts_table([{"cardId": "SKELETON_SAMPLE", "kind": "SPELL", "steps": [step]}],
+                             "in-memory TURN sample")
+    for entry, fragment in GATED_TRIGGER_REJECTS:
+        try:
+            render_scripts_table([entry], "in-memory gated rejection")
+        except SystemExit as exc:
+            if fragment not in str(exc):
+                raise SystemExit(f"gated trigger {entry['cardId']}: message {exc} lacks {fragment!r}")
+            continue
+        raise SystemExit(f"gated trigger {entry['cardId']} was accepted; it must be rejected")
+    rows, _ = build_registry_rows({"scripts": GATED_REQUIRE_SAMPLES, "effects": []})
+    for index, sample in enumerate(GATED_REQUIRE_SAMPLES):
+        got = [r for r in rows if r.script_index == index]
+        if not got:
+            raise SystemExit(f"gated sample {sample['cardId']}: no registry row")
+        if any(r.condition != TRIGGER_SPECS[sample["trigger"]].condition for r in got):
+            raise SystemExit(f"gated sample {sample['cardId']}: wrong condition")
+        has_flag = "EFFECT_FLAG_FIRES_WITHOUT_TARGET" in got[0].flags
+        if has_flag != bool(sample.get("fires_without_target")):
+            raise SystemExit(f"gated sample {sample['cardId']}: flag {has_flag} does not match its key")
+    print(f"TURN stage and gate rules ok ({len(rejects)} stage rejections, "
+          f"{len(GATED_TRIGGER_REJECTS)} gated rejections)")
+
+
 def check_include_face_down_rejections() -> None:
-    """include_face_down is valid only on SK_STAGE PERM / TEMP without pick; other shapes raise."""
+    """include_face_down is valid only on SK_STAGE PERM / TEMP / TURN without pick; other shapes raise."""
     for step, fragment in INCLUDE_FACE_DOWN_REJECTS:
         entry = {"cardId": "SKELETON_SAMPLE", "kind": "SPELL", "steps": [step]}
         try:
@@ -2110,7 +2227,7 @@ MONSTER_EVENT_REJECTS = [
      "unknown keys ['pick']"),
     ({"cardId": "KURIBOH", "trigger": "ON_OPP_SUMMON",
       "steps": [{"op": "SK_STAGE", "target": "EVENT", "mode": "SELF_PERM", "amount": 1}]},
-     "with target EVENT mode must be PERM or TEMP"),
+     "with target EVENT mode must be PERM, TEMP or TURN"),
     ({"cardId": "KURIBOH", "trigger": "ON_OPP_SUMMON", "steps": [{"op": "SK_STAGE", "target": "EVENT", "mode": "TEMP"}]},
      "missing keys ['amount']"),
     ({"cardId": "KURIBOH", "trigger": "ON_OPP_SUMMON",
@@ -2239,6 +2356,7 @@ def check_skeleton_sample() -> int:
 
     check_delayed_destroy_rejections()
     check_include_face_down_rejections()
+    check_turn_stage_and_gate_rules()
     check_cost_rejections()
     check_counter_rejections()
     check_bind_rejections()

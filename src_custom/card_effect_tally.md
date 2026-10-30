@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `1178` effects
+- `1174` effects
 
 ## Tally
 
@@ -53,7 +53,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `spell_effects` | `Rain of Mercy` | `src_custom/spell_effects/rain_of_mercy.c` |
 | `spell_effects` | `Upstart Goblin` | `src_custom/spell_effects/upstart_goblin.c` |
 | `spell_effects` | `Reload` | `src_custom/spell_effects/reload.c` |
-| `spell_effects` | `Thousand Energy` | `src_custom/spell_effects/thousand_energy.c` |
 | `spell_effects` | `Negative Energy` | `src_custom/spell_effects/negative_energy.c` |
 | `spell_effects` | `The Dark Door` | `src_custom/spell_effects/the_dark_door.c` |
 | `spell_effects` | `Kaiser Colosseum` | `src_custom/spell_effects/kaiser_colosseum.c` |
@@ -440,7 +439,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `spell_effects` | `The Law Of The Normal` | `src_custom/spell_effects/the_law_of_the_normal.c` |
 | `activated_effects` | `The Legendary Exodia Incarnate` | `src_custom/activated_effects/the_legendary_exodia_incarnate.c` |
 | `spell_effects` | `The Shallow Grave` | `src_custom/spell_effects/the_shallow_grave.c` |
-| `activated_effects` | `Theinen The Great Sphinx` | `src_custom/activated_effects/theinen_the_great_sphinx.c` |
 | `activated_effects` | `Thestalos The Firestorm Monarch` | `src_custom/activated_effects/thestalos_the_firestorm_monarch.c` |
 | `permanent_effects` | `Thunder Dragon Colossus` | `src_custom/permanent_effects/thunder_dragon_colossus.c` |
 | `activated_effects` | `Thunder Dragon Titan` | `src_custom/activated_effects/thunder_dragon_titan.c` |
@@ -1117,8 +1115,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `spell_effects` | `Shining Sarcophagus` | `src_custom/spell_effects/shining_sarcophagus.c` |
 | `spell_effects` | `Surface` | `src_custom/spell_effects/surface.c` |
 | `activated_effects` | `Silent Swordsman` | `src_custom/activated_effects/silent_swordsman.c` |
-| `activated_effects` | `Silent Swordsman Lv3` | `src_custom/activated_effects/silent_swordsman_lv3.c` |
-| `activated_effects` | `Silent Swordsman Lv5` | `src_custom/activated_effects/silent_swordsman_lv5.c` |
 | `activated_effects` | `Silent Swordsman Zero` | `src_custom/activated_effects/silent_swordsman_zero.c` |
 | `activated_effects` | `Soul Absorbing Bone Tower` | `src_custom/activated_effects/soul_absorbing_bone_tower.c` |
 | `activated_effects` | `Spined Gillman` | `src_custom/activated_effects/spined_gillman.c` |

@@ -16,6 +16,7 @@
 #include "en_engage_neo_space.h"
 #include "effect_events.h"
 #include "effect.h"
+#include "effect_skeleton.h"
 #include "amazoness_empress.h"
 #include "evil_assault.h"
 #include "forbidden_chalice.h"
@@ -405,6 +406,7 @@ void EffectEvent_OnTurnBoundary(void)
   struct EffectEvent ev;
 
   EffectOpt_ClearAll();
+  EffectTurnStages_ResetAll();
   AncientGearAdvance_OnTurnBoundary();
   AncientGearDrill_OnTurnBoundary();
   AncientGearFactory_OnTurnBoundary();

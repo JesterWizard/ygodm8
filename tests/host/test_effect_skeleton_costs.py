@@ -105,14 +105,15 @@ class TestEncoding(unittest.TestCase):
         self.assertIn("{ EFFECT_SCRIPT_SK_REQUIRE, EFFECT_WHO_SELF, EFFECT_REQ_LP_MAX, 0, 4000, 0 },", lines)
 
     def test_require_is_refused_outside_gate_triggers(self):
-        # Not a gate trigger: SUMMONED_SKULL's ON_SUMMON never checks the gate.
+        # Not a gate trigger: PERMANENT never checks the gate (the monster triggers now do, see S4a).
         with self.assertRaises(SystemExit):
-            GEN.render_scripts_table([{"cardId": "SUMMONED_SKULL", "trigger": "ON_SUMMON",
+            GEN.render_scripts_table([{"cardId": "SUMMONED_SKULL", "trigger": "PERMANENT",
                                        "steps": [{"op": "SK_REQUIRE", "lp_min": 1000}]}], "x")
 
     def test_gate_triggers_are_the_ones_that_run_skeleton_gate(self):
         self.assertEqual(GEN.REQUIRE_TRIGGERS,
-                         frozenset({"ACTIVATE", "IGNITION", "TRAP_ON_ATTACK"}) | GEN.TRAP_EVENT_TRIGGERS)
+                         frozenset({"ACTIVATE", "IGNITION", "TRAP_ON_ATTACK"}) | GEN.TRAP_EVENT_TRIGGERS
+                         | GEN.GATED_TRIGGERS)
 
 
 class TestCostRejections(unittest.TestCase):
