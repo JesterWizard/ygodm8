@@ -912,6 +912,52 @@
      "steps": [
        {"op": "SK_CHANGE_LP", "who": "SELF", "amount": "HALF"},
        {"op": "SK_NEGATE"}
+     ]},
+    {"cardId": "GUARDIAN_TREASURE", "kind": "SPELL", "trigger": "ACTIVATE",
+     "comment": "B3a: one-shot spell (the Draw Phase bonus is dropped). SK_REQUIRE hand_min 4 is the cost gate; the discard is random.",
+     "steps": [
+       {"op": "SK_REQUIRE", "who": "SELF", "hand_min": 4},
+       {"op": "SK_DISCARD", "who": "SELF", "count": 4},
+       {"op": "SK_DRAW", "who": "SELF", "count": 2}
+     ]},
+    {"cardId": "REAPER_ON_THE_NIGHTMARE", "trigger": "ON_BATTLE_DAMAGE",
+     "comment": "B3a: fires on any battle damage this card inflicts (the direct-attack condition is dropped).",
+     "steps": [
+       {"op": "SK_DISCARD", "who": "OPP", "count": 1}
+     ]},
+    {"cardId": "AMAZONESS_TIGER", "trigger": "PERMANENT",
+     "comment": "B3a: +1 stage (500 ATK and DEF) per Amazoness monster you control, counting itself. Uniqueness and the attack lock are dropped.",
+     "steps": [
+       {"op": "SK_STAGE_PER_COUNT", "who": "SELF", "zone": "MONSTERS", "amount": 1,
+        "filter": {"card_kind": "MONSTER", "name_contains": "Amazoness"}}
+     ]},
+    {"cardId": "DARK_DUST_SPIRIT", "trigger": "ON_SUMMON",
+     "comment": "B3a: every summon mode; the flip route and the End Phase return are dropped. Gods are skipped by SK_DESTROY.",
+     "steps": [
+       {"op": "SK_DESTROY", "who": "BOTH", "zone": "MONSTERS", "count": "ALL",
+        "filter": {"card_kind": "MONSTER", "face_up_only": true, "exclude_self": true}}
+     ]},
+    {"cardId": "HARPIE_LADY_1", "trigger": "PERMANENT",
+     "comment": "B3a: recomputed each permanent scan (TEMP stages). Each face-up copy applies once, so copies stack; designer to confirm.",
+     "steps": [
+       {"op": "SK_STAGE", "who": "BOTH", "mode": "TEMP", "count": "ALL", "amount": 1,
+        "filter": {"card_kind": "MONSTER", "attribute": "WIND"}}
+     ]},
+    {"cardId": "NECROVALLEY", "trigger": "PERMANENT",
+     "comment": "B3a: aura of the face-up Field Spell (TEMP stages, recomputed each scan). Activation stays in C; the old C stat bonus is removed.",
+     "steps": [
+       {"op": "SK_STAGE", "who": "BOTH", "mode": "TEMP", "count": "ALL", "amount": 1,
+        "filter": {"card_kind": "MONSTER", "name_contains": "Gravekeeper"}}
+     ]},
+    {"cardId": "HORUS_THE_BLACK_FLAME_DRAGON_LV8", "trigger": "ON_OPP_ACTIVATE",
+     "comment": "B3a: once per turn (forced), mandatory. Opponent's Spells only.",
+     "steps": [
+       {"op": "SK_NEGATE"}
+     ]},
+    {"cardId": "DARK_MAGICIAN_OF_CHAOS", "trigger": "ON_SUMMON", "opt": true,
+     "comment": "B3a: designer decision: On-Summon instead of End Phase. The battle banish and the permanent-scan add are dropped.",
+     "steps": [
+       {"op": "SK_ADD_FROM_GY", "count": 1, "filter": {"card_kind": "SPELL"}}
      ]}
   ],
   "effects": [

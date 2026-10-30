@@ -408,7 +408,7 @@ class B2LayoutTests(unittest.TestCase):
         names = re.findall(r"MECHANICS_TUTORIAL_ENTRY\((\w+),", self.table)
         self.assertEqual(names[16], "sScreenshotLayout_DesCounterblow")
         self.assertEqual(names[17], "sScreenshotLayout_DamagePolarizer")
-        self.assertEqual(len(names), 19)
+        self.assertEqual(len(names), 20)  # B3a appends Dark Dust Spirit (--layout 20)
         for key in LAYOUT_SYMBOLS:
             m = re.search(rf"MECHANICS_TUTORIAL_ENTRY\(sScreenshotLayout_{key},[^)]*\)", self.table)
             self.assertIsNotNone(m, msg=key)

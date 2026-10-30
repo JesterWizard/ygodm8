@@ -31,7 +31,6 @@
 #include "invader_of_the_throne.h"
 #include "possessed_dark_soul.h"
 #include "ryu_kishin_clown.h"
-#include "dark_dust_spirit.h"
 #include "levia_dragon_daedalus.h"
 #include "spirit_caller.h"
 #include "amazoness_archer.h"
@@ -1307,9 +1306,6 @@ unsigned char CanActivateMonsterEffect(void) {
       case MONSTER_EFFECT_RYU_KISHIN_CLOWN:
         canActivate = CanActivateRyuKishinClown();
         break;
-      case MONSTER_EFFECT_DARK_DUST_SPIRIT:
-        canActivate = CanActivateDarkDustSpirit();
-        break;
       case MONSTER_EFFECT_LEVIA_DRAGON_DAEDALUS:
         canActivate = CanActivateLeviaDragonDaedalus();
         break;
@@ -1618,11 +1614,6 @@ static void ActivateMonsterEffectBody(struct DuelCard *zone)
 
   if (gCardInfo.monsterEffect == MONSTER_EFFECT_RYU_KISHIN_CLOWN) {
     ActivateRyuKishinClownEffect();
-    return;
-  }
-
-  if (gCardInfo.monsterEffect == MONSTER_EFFECT_DARK_DUST_SPIRIT) {
-    ActivateDarkDustSpiritEffect();
     return;
   }
 
@@ -2322,15 +2313,12 @@ FAILED:
             TryTheWickedDreadrootEffectTextOnMonsterPlacement(zone);
             /* ponytail: Blazeman is NS/SS only — not Flip Summon. */
           }
-          if (gCardInfo.monsterEffect != MONSTER_EFFECT_RYU_KISHIN_CLOWN
-              && gCardInfo.monsterEffect != MONSTER_EFFECT_DARK_DUST_SPIRIT)
+          if (gCardInfo.monsterEffect != MONSTER_EFFECT_RYU_KISHIN_CLOWN)
             ActivateMonsterEffect();
           if (gTurnDuelistBattleState[ACTIVE_DUELIST]->summoningBlocked)
             LockMonsterCardsInRow(4);
           if (gCardInfo.monsterEffect == MONSTER_EFFECT_RYU_KISHIN_CLOWN)
             TryActivateRyuKishinClownOnMonsterPlacement(zone);
-          if (gCardInfo.monsterEffect == MONSTER_EFFECT_DARK_DUST_SPIRIT)
-            TryActivateDarkDustSpiritOnMonsterPlacement(zone);
           if (gDuelCursor.state == DUEL_CURSOR_CANNON_SOLDIER_TARGET
               || gDuelCursor.state == DUEL_CURSOR_MAN_THRO_TRO_TARGET
               || gDuelCursor.state == DUEL_CURSOR_JOWLS_OF_DARK_DEMISE_TARGET

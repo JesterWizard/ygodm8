@@ -14178,10 +14178,10 @@
       "password": [1, 2, 3, 4, 5, 6, 7, 8],
       "description": {
         "symbol": "gDescription_GuardianTreasure",
-        "pages": "A firm but fair goddess who gives in proportion to her tribute. Discard four cards from hand to draw two cards immediately. While this card is on the field, draw two cards each turn."
+        "pages": "A firm but fair goddess who gives in proportion to her tribute. Discard 4 random cards from your hand, then draw 2 cards."
       },
       "effect_texts": {
-        "popup_1": "Discard 4 cards from the hand to draw 2. While on the field, draw 2 per turn."
+        "popup_1": "Discard 4 random cards from your hand, then draw 2 cards."
       },
       "big_art": "src_custom/assets/cards/80x80/guardian_treasure.huff",
       "big_palette": "src_custom/assets/cards/80x80/guardian_treasure.gbapal",
@@ -15937,10 +15937,10 @@
       "password": [2, 7, 0, 5, 4, 3, 4, 2],
       "description": {
         "symbol": "gDescription_ReaperOnTheNightmare",
-        "pages": "Spirit Reaper + Nightmare Horse This card is not destroyed as a result of battle. Destroy this card when it is targeted by the effect of a Spell, Trap, or Effect Monster. This card can attack your opponent's Life Points directly even if there is a monster on your opponent's side of the field. If this card successfully attacks your opponent's Life Points directly, your opponent discards 1 card randomly from his/her hand."
+        "pages": "Spirit Reaper + Nightmare Horse When this card inflicts battle damage to your opponent: they discard 1 random card."
       },
       "effect_texts": {
-        "popup_1": "Discard one random card from your opponent's hand."
+        "popup_1": "When this card inflicts battle damage to your opponent: they discard 1 random card."
       }
     },
     {
@@ -16807,10 +16807,10 @@
       "password": [1, 0, 9, 7, 9, 7, 2, 3],
       "description": {
         "symbol": "gDescription_AmazonessTiger",
-        "pages": "You can only control 1 Amazoness Tiger. This card gains 400 ATK for each Amazoness monster you control. Your opponent cannot attack any face-up Amazoness monsters, except this one."
+        "pages": "This card gains 500 ATK and DEF for each Amazoness monster you control."
       },
       "effect_texts": {
-        "popup_1": "You can only control one Amazoness Tiger, so the duplicate will be destroyed."
+        "popup_1": "This card gains 500 ATK and DEF for each Amazoness monster you control."
       }
     },
     {
@@ -17469,17 +17469,17 @@
       "attribute": "ATTRIBUTE_EARTH",
       "type": "TYPE_ZOMBIE",
       "color": "EFFECT_CARD",
-      "monsterEffect": "MONSTER_EFFECT_DARK_DUST_SPIRIT",
+      "monsterEffect": 0,
       "spellEffect": 2,
       "trapEffect": 0,
       "cost": 231,
       "password": [8, 9, 1, 1, 1, 3, 9, 8],
       "description": {
         "symbol": "gDescription_DarkDustSpirit",
-        "pages": "Cannot be Special Summoned. During the End Phase of the turn this card is Normal Summoned or flipped face-up: Return it to the hand. When this card is Normal Summoned or flipped face-up: Destroy all other face-up monsters on the field."
+        "pages": "Cannot be Special Summoned. When this card is Summoned: destroy all other face-up monsters on the field."
       },
       "effect_texts": {
-        "popup_1": "When Normal Summoned destroy all other face-up monsters."
+        "popup_1": "When this card is Summoned: destroy all other face-up monsters on the field."
       }
     },
     {
@@ -18064,10 +18064,10 @@
       "password": [9, 1, 9, 3, 2, 3, 5, 0],
       "description": {
         "symbol": "gDescription_HarpieLady1",
-        "pages": "(This card's name is always treated as Harpie Lady.) All WIND monsters gain 300 ATK."
+        "pages": "(Always treated as Harpie Lady.) All face-up WIND monsters on the field gain 500 ATK and DEF."
       },
       "effect_texts": {
-        "popup_1": "(This card's name is always treated as Harpie Lady.) All WIND monsters gain 300 ATK."
+        "popup_1": "(Always treated as Harpie Lady.) All face-up WIND monsters on the field gain 500 ATK and DEF."
       }
     },
     {
@@ -18493,10 +18493,10 @@
       "password": [4, 0, 7, 3, 7, 1, 1, 2],
       "description": {
         "symbol": "gDescription_DarkMagicianOfChaos",
-        "pages": "During the End Phase, if this card was Normal or Special Summoned this turn: You can target 1 Spell in your GY; add it to your hand. You can only use this effect of Dark Magician of Chaos once per turn. If this card destroys an opponent's monster by battle, after damage calculation: Banish that opponent's monster. If this face-up card would leave the field, banish it instead."
+        "pages": "Once per turn, when this card is Summoned: add the most recent Spell in your Graveyard to your hand."
       },
       "effect_texts": {
-        "popup_1": "Add a spell from your graveyard to your hand."
+        "popup_1": "Once per turn, when this card is Summoned: add the most recent Spell in your Graveyard to your hand."
       }
     },
     {
@@ -23589,10 +23589,10 @@
       "password": [4, 8, 2, 2, 9, 8, 0, 8],
       "description": {
         "symbol": "gDescription_HorusTheBlackFlameDragonLv8",
-        "pages": "Cannot be Normal Summoned/Set. Must be Special Summoned by Horus the Black Flame Dragon LV6, and cannot be Special Summoned by other ways. During either player's turn, when a Spell Card is activated: You can negate the activation, and if you do, destroy it. You must control this face-up card to activate and to resolve this effect."
+        "pages": "Cannot be Normal Summoned/Set. Must be Special Summoned by Horus the Black Flame Dragon LV6, and cannot be Special Summoned by other ways. Once per turn, when your opponent activates a Spell Card: negate the activation and destroy it."
       },
       "effect_texts": {
-        "popup_1": "During either player's turn, when a Spell Card is activated: You can negate the activation, and if you do, destroy it. You must control this face-up card to activate and to resolve this effect."
+        "popup_1": "Once per turn, when your opponent activates a Spell Card: negate the activation and destroy it."
       }
     },
     {
@@ -24556,10 +24556,10 @@
       "password": [4, 7, 3, 5, 5, 4, 9, 8],
       "description": {
         "symbol": "gDescription_Necrovalley",
-        "pages": "All Gravekeeper's monsters gain 500 ATK and DEF. Cards in the Graveyard cannot be banished. Negate any card effect that would move a card in the Graveyard to a different place. Negate any card effect that changes Types or Attributes in the Graveyard."
+        "pages": "While this card is face-up, all face-up Gravekeeper monsters on the field gain 500 ATK and DEF. Cards in the Graveyard cannot be banished. Negate any card effect that would move a card in the Graveyard to a different place. Negate any card effect that changes Types or Attributes in the Graveyard."
       },
       "effect_texts": {
-        "popup_1": "All Gravekeeper's monsters gain 500 ATK and DEF. Cards in the Graveyard cannot be banished. Negate any card effect that would move a card in the Graveyard to a different place. Negate any card effect that changes Types or Attributes in the Graveyard."
+        "popup_1": "While this card is face-up, all face-up Gravekeeper monsters on the field gain 500 ATK and DEF."
       }
     },
     {

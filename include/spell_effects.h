@@ -89,7 +89,6 @@ extern void TryClearGravekeepersInscriptionEndPhase(void);
 extern u8 CanActivateMYSTIK_WOK(void);
 extern u8 Necrovalley_IsActive(void);
 extern u8 Necrovalley_IsGravekeeperMonster(u16 cardId);
-extern void Necrovalley_ApplyGravekeeperStatBonusToCardInfo(const struct DuelCard *zone);
 extern u8 Necrovalley_BlocksGraveyardBanish(void);
 extern u8 Necrovalley_BlocksGraveyardMove(void);
 extern u8 NepheShaddollFusion_GetDeclaredAttribute(const struct DuelCard *monster);

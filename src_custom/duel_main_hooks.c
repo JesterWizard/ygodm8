@@ -11,7 +11,7 @@
 #include "duel_main.h"
 #include "expanded_graveyard.h"
 #include "duel_status.h"
-#include "guardian_treasure.h"
+#include "drop_off.h"
 #include "jar_of_greed.h"
 #include "six_card_hand.h"
 #include "royal_decree.h"
@@ -379,7 +379,10 @@ static bool8 RunDuelTurnLoop(void) {
       /* D - Force: neither player draws while Plasma is controlled. */
     } else if (SixCardHand_HasDrawRoom(turn)
                || NumEmptyZonesInRow(gTurnZones[ACTIVE_DUELIST_HAND]) > 0) {
-      PerformGuardianTreasureDrawPhaseDraws(turn);
+      BeginDrawPhaseNormalDraws();
+      if (SixCardHand_HasDrawRoom(turn))
+        TryDrawingCard(turn);
+      EndDrawPhaseNormalDraws();
       if (IsDuelOver() == TRUE)
         return TRUE;
       PlayMusic(SFX_DRAW_CARD);

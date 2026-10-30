@@ -49,7 +49,6 @@
 #include "junk_warrior.h"
 #include "black_winged_dragon.h"
 #include "elemental_hero_gaia.h"
-#include "harpie_lady_1.h"
 #include "harpie_channeler.h"
 #include "harpies_hunting_ground.h"
 #include "effect.h"
@@ -483,7 +482,7 @@ int GetSpellType__Replacement(u16 cardId) {
   if (Effect_CardStaysOnField(cardId) || cardId == JAM_BREEDING_MACHINE || cardId == CHAIN_ENERGY || cardId == TOLL
       || cardId == THE_DARK_DOOR || cardId == DARK_ROOM_OF_NIGHTMARE
       || cardId == WAVE_MOTION_CANNON || cardId == PYRAMID_OF_LIGHT
-      || cardId == SWORDS_OF_REVEALING_LIGHT || cardId == GUARDIAN_TREASURE
+      || cardId == SWORDS_OF_REVEALING_LIGHT
       || cardId == PRECIOUS_CARDS_FROM_BEYOND || cardId == FINAL_COUNTDOWN
       || cardId == BURNING_LAND || cardId == LEVEL_LIMIT_AREA_B
       || cardId == VENGEFUL_BOG_SPIRIT
@@ -675,7 +674,6 @@ void ApplyFieldZoneStatsToCardInfo(struct DuelCard *zone)
   ApplyZerielFairyAtkBoost(zone);
   ApplyShatielFairyStatBoost(zone);
   ApplyElementalHeroGaiaStatMod(zone);
-  ApplyHarpieLady1WindAtkBoost(zone);
   ApplyLegendaryOceanFieldStatBoostForZone(zone);
   ApplyLemuriaFieldStatBoostForZone(zone);
   ApplyAmazonessVillageFieldStatBoostForZone(zone);
@@ -698,7 +696,6 @@ void ApplyFieldZoneStatsToCardInfo(struct DuelCard *zone)
   ApplyMorphtronicEngineAtkBonusToCardInfo(zone);
   ApplyMorphtronicMapAtkBonusToCardInfo(zone);
   ApplyMoltingEscapeAtkBonusToCardInfo(zone);
-  Necrovalley_ApplyGravekeeperStatBonusToCardInfo(zone);
   ApplyNecrovalleyTempleOppStatPenaltyToCardInfo(zone);
   ApplyTheAForcesAtkBoostToCardInfo(zone);
   ApplyTriangleEcstasySparkAtkToCardInfo(zone);
@@ -867,7 +864,6 @@ void SetFinalStat__Replacement(struct StatMod *ptr) {
     ApplyMorphtronicEngineAtkBonusToCardInfo(gSetFinalStatZone);
     ApplyMorphtronicMapAtkBonusToCardInfo(gSetFinalStatZone);
     ApplyMoltingEscapeAtkBonusToCardInfo(gSetFinalStatZone);
-    Necrovalley_ApplyGravekeeperStatBonusToCardInfo(gSetFinalStatZone);
     ApplyNecrovalleyTempleOppStatPenaltyToCardInfo(gSetFinalStatZone);
     ApplyNeoSpaceAtkBoostForZone(gSetFinalStatZone);
     ApplySpinedGillmanAtkBoostToCardInfo(gSetFinalStatZone);

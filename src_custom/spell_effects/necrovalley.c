@@ -7,8 +7,6 @@
 #include "spell_effects.h"
 #include "gravekeepers_priestess.h"
 
-#define NECROVALLEY_GRAVEKEEPER_STAT_BONUS 500
-
 void SetDuelFieldGfx(u8 field);
 
 static const char sGravekeeperArchetypeName[] APPEND_RODATA = "Gravekeeper";
@@ -24,16 +22,6 @@ u8 Necrovalley_IsGravekeeperMonster(u16 cardId)
     return FALSE;
 
   return Duel_CardNameContains(cardId, sGravekeeperArchetypeName);
-}
-
-void Necrovalley_ApplyGravekeeperStatBonusToCardInfo(const struct DuelCard *zone)
-{
-  if (zone == NULL || !Necrovalley_IsActive()
-      || !Necrovalley_IsGravekeeperMonster(zone->id))
-    return;
-
-  gCardInfo.atk = Duel_ClampStat((u32)gCardInfo.atk + NECROVALLEY_GRAVEKEEPER_STAT_BONUS);
-  gCardInfo.def = Duel_ClampStat((u32)gCardInfo.def + NECROVALLEY_GRAVEKEEPER_STAT_BONUS);
 }
 
 u8 Necrovalley_BlocksGraveyardBanish(void)

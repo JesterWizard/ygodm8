@@ -36,3 +36,5 @@
                            sShot_Title_DamagePolarizer, NULL, NULL, CARD_NONE)
   MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_RaigekiBreak, DUELIST_TRISTAN_092,
                            sShot_Title_RaigekiBreak, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_DarkDustSpirit, DUELIST_TRISTAN_092,
+                           sShot_Title_DarkDustSpirit, NULL, NULL, CARD_NONE)

@@ -32,7 +32,6 @@
 #include "level_limit_area_b.h"
 #include "level_limit_area_a.h"
 #include "ring_of_destruction.h"
-#include "amazoness_tiger.h"
 #include "amazoness_baby_tiger.h"
 #include "amazoness_call.h"
 #include "gladiator_beasts_valor.h"
@@ -48,7 +47,6 @@
 #include "light_of_destruction.h"
 #include "light_spiral.h"
 #include "ryu_kishin_clown.h"
-#include "dark_dust_spirit.h"
 #include "kaiser_colosseum.h"
 #include "six_card_hand.h"
 #include "elemental_hero_tempest.h"
@@ -166,7 +164,6 @@ u8 SeraphimBlaster_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 GreatMajuGarzett_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 MajuGarzett_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 TheTyrantNeptune_ApplyDynamicZoneStats(struct DuelCard *zone);
-u8 AmazonessTiger_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 AmazonessPetLiger_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 AmazonessBabyTiger_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 SilentMagicianLv4_ApplyDynamicZoneStats(struct DuelCard *zone);
@@ -539,9 +536,8 @@ static enum DuelActionResult PlaceMonsterFromId(u8 turnDuelist, u16 monsterId, s
     if (_summonAnim == TRUE)
       FinishSummonAnimation();
   }
-  /* ponytail: on-summon text after field draw (Blazeman/Stratos popup, DDS, Ryu-Kishin). */
+  /* ponytail: on-summon text after field draw (Blazeman/Stratos popup, Ryu-Kishin). */
   TryActivateRyuKishinClownOnMonsterPlacement(summonZone);
-  TryActivateDarkDustSpiritOnMonsterPlacement(summonZone);
   TryElementalHeroBlazemanOnMonsterPlacement(summonZone);
   TryTheWickedDreadrootEffectTextOnMonsterPlacement(summonZone);
   TryIofielOnMonsterPlacement(summonZone);
@@ -1752,7 +1748,6 @@ static const struct DuelDynamicZoneStat sDynamicZoneStats[] __attribute__((secti
   { MAJU_GARZETT, MajuGarzett_ApplyDynamicZoneStats },
   { THE_TYRANT_NEPTUNE, TheTyrantNeptune_ApplyDynamicZoneStats },
   { SERAPHIM_BLASTER, SeraphimBlaster_ApplyDynamicZoneStats },
-  { AMAZONESS_TIGER, AmazonessTiger_ApplyDynamicZoneStats },
   { AMAZONESS_BABY_TIGER, AmazonessBabyTiger_ApplyDynamicZoneStats },
   { AMAZONESS_PET_LIGER, AmazonessPetLiger_ApplyDynamicZoneStats },
   { ANCIENT_SACRED_WYVERN, AncientSacredWyvern_ApplyDynamicZoneStats },
@@ -1834,7 +1829,6 @@ static const struct DuelForcedAttackRedirect sForcedAttackRedirects[] __attribut
 typedef u8 (*DuelAttackZoneCheckFn)(struct DuelCard *zone);
 
 static const DuelAttackZoneCheckFn sAttackZoneChecks[] __attribute__((section(".text"))) = {
-  AmazonessTiger_CanAttackMonsterZone,
   AmazonessCall_CanAttackMonsterZone,
   GladiatorBeastsValor_CanAttackMonsterZone,
   HarpiesPetBabyDragon_CanAttackMonsterZone,
@@ -1986,8 +1980,7 @@ u8 CanMonsterBeDestroyedByBattle(u16 cardId, u8 duelist, u16 battleAtk, u16 oppo
   if (Effect_CardHasRule(cardId, EFFECT_RULE_CANNOT_BE_DESTROYED_BY_BATTLE))
     return FALSE;
 
-  if (cardId == REAPER_ON_THE_NIGHTMARE
-      || cardId == ELEMENTAL_HERO_PHOENIX_ENFORCER
+  if (cardId == ELEMENTAL_HERO_PHOENIX_ENFORCER
       || cardId == ELEMENTAL_HERO_SHINING_PHOENIX_ENFORCER
       || cardId == YUBEL || cardId == YUBEL_TERROR_INCARNATE
       || cardId == YUBEL_THE_ULTIMATE_NIGHTMARE
@@ -2347,11 +2340,6 @@ void Duel_CheckLevelLimitAreaBAfterFieldChange(void)
 void Duel_CheckLevelLimitAreaAAfterFieldChange(void)
 {
   LevelLimitAreaA_CheckAfterFieldChange();
-}
-
-void Duel_CheckAmazonessTigerAfterFieldChange(void)
-{
-  AmazonessTiger_EnforceUniquenessOnField();
 }
 
 void Duel_CheckRingOfDestructionAfterFieldChange(void)

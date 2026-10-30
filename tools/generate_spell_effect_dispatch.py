@@ -24,8 +24,8 @@ EFFECT_FN_RE = re.compile(
 )
 GATE_FN_RE = re.compile(r"^u8 (CanActivate\w+)\(void\)", re.MULTILINE)
 
-# ponytail: only GUARDIAN_TREASURE omits forbidden SFX today; extend when another card needs it
-GATES_WITHOUT_FORBIDDEN_SFX = frozenset({"GUARDIAN_TREASURE"})
+# Cards whose legacy activation gate omits the forbidden SFX. Empty: GUARDIAN_TREASURE is a skeleton entry now.
+GATES_WITHOUT_FORBIDDEN_SFX = frozenset()
 
 # Cards with CanActivate(void) but a custom pre-activation path in code_8043EF4_hooks.c
 SKIP_ACTIVATION_GATE_STEMS = frozenset({

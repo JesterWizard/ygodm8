@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `1194` effects
+- `1187` effects
 
 ## Tally
 
@@ -19,12 +19,9 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `The Winged Dragon Of Ra Sphere Mode` | `src_custom/activated_effects/the_winged_dragon_of_ra_sphere_mode.c` |
 | `permanent_effects` | `The Winged Dragon Of Ra Sphere Mode` | `src_custom/activated_effects/the_winged_dragon_of_ra_sphere_mode.c` |
 | `activated_effects` | `Harpies Pet Baby Dragon` | `src_custom/activated_effects/harpies_pet_baby_dragon.c` |
-| `battle_effects` | `Dark Magician Of Chaos` | `src_custom/battle_effects/dark_magician_of_chaos.c` |
 | `card_passives` | `Chaos Command Magician` | `src_custom/card_passives/chaos_command_magician.c` |
-| `permanent_effects` | `Dark Magician Of Chaos` | `src_custom/permanent_effects/dark_magician_of_chaos.c` |
 | `spell_effects` | `Big Bang Shot` | `src_custom/spell_effects/big_bang_shot.c` |
 | `activated_effects` | `Levia Dragon Daedalus` | `src_custom/activated_effects/levia_dragon_daedalus.c` |
-| `activated_effects` | `Dark Dust Spirit` | `src_custom/activated_effects/dark_dust_spirit.c` |
 | `activated_effects` | `Ryu-Kishin Clown` | `src_custom/activated_effects/ryu_kishin_clown.c` |
 | `spell_effects` | `Sparks` | `src_custom/spell_effects/sparks.c` |
 | `spell_effects` | `Hinotama` | `src_custom/spell_effects/hinotama.c` |
@@ -93,7 +90,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Goddess Of Whim` | `src_custom/activated_effects/goddess_of_whim.c` |
 | `activated_effects` | `Giant Germ` | `src_custom/activated_effects/giant_germ.c` |
 | `activated_effects` | `Nimble Momonga` | `src_custom/activated_effects/nimble_momonga.c` |
-| `permanent_effects` | `Amazoness Tiger` | `src_custom/permanent_effects/amazoness_tiger.c` |
 | `permanent_effects` | `Burning Algae` | `src_custom/permanent_effects/burning_algae.c` |
 | `activated_effects` | `Mask Of Darkness` | `src_custom/activated_effects/mask_of_darkness.c` |
 | `activated_effects` | `Princess Of Tsurugi` | `src_custom/activated_effects/princess_of_tsurugi.c` |
@@ -373,7 +369,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Guardian Eatos` | `src_custom/activated_effects/guardian_eatos.c` |
 | `activated_effects` | `Herald Of Creation` | `src_custom/activated_effects/herald_of_creation.c` |
 | `activated_effects` | `Holactie The Creator Of Light` | `src_custom/activated_effects/holactie_the_creator_of_light.c` |
-| `activated_effects` | `Horus The Black Flame Dragon Lv8` | `src_custom/activated_effects/horus_the_black_flame_dragon_lv8.c` |
 | `permanent_effects` | `Horus The Black Flame Dragon Lv4` | `src_custom/permanent_effects/horus_the_black_flame_dragon_lv4.c` |
 | `permanent_effects` | `Horus The Black Flame Dragon Lv6` | `src_custom/permanent_effects/horus_the_black_flame_dragon_lv6.c` |
 | `activated_effects` | `Legendary Knight Critias` | `src_custom/activated_effects/legendary_knight_critias.c` |
@@ -1162,11 +1157,9 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 |	`turn_effects`	|	`Dancing Fairy`	|	`src_custom/turn_effects/dancing_fairy.c`	|
 |	`turn_effects`	|	`Spirit of the Breeze`	|	`src_custom/turn_effects/spirit_of_the_breeze.c`	|
 | `turn_effects` | `Darklord Marie` | `src_custom/turn_effects/darklord_marie.c` |
-| `card_passives` | `Reaper on the Nightmare` | `src_custom/card_passives/reaper_on_the_nightmare.c` |
 | `card_passives` | `Torpedo Fish` | `src_custom/card_passives/torpedo_fish.c` |
 | `card_passives` | `Drillago` | `src_custom/card_passives/drillago.c` |
 | `card_passives` | `Thunder Nyan Nyan` | `src_custom/card_passives/thunder_nyan_nyan.c` |
-| `battle_effects` | `Reaper on the Nightmare` | `src_custom/battle_effects/reaper_on_the_nightmare.c` |
 | `battle_effects` | `D.D. Warrior` | `src_custom/battle_effects/d_d_warrior.c` |
 | `battle_effects` | `Des Kangaroo` | `src_custom/battle_effects/des_kangaroo.c` |
 | `battle_effects` | `Ghost Knight of Jackal` | `src_custom/battle_effects/ghost_knight_of_jackal.c` |
@@ -1181,7 +1174,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 || `battle_effects` | `Elemental HERO Bladedge` | `src_custom/battle_effects/elemental_hero_bladedge.c` |
 || `activated_effects` | `Elemental HERO Bubbleman` | `src_custom/activated_effects/elemental_hero_bubbleman.c` |
 || `card_passives` | `Elemental HERO Wildheart` | `src_custom/card_passives/tyrant_dragon.c` |
-|| `permanent_effects` | `Harpie Lady 1` | `src_custom/permanent_effects/harpie_lady_1.c` |
 || `battle_effects` | `Harpie Lady 2` | `src_custom/battle_effects/harpie_lady_2.c` |
 || `battle_effects` | `Harpie Lady 3` | `src_custom/battle_effects/harpie_lady_3.c` |
 || `battle_effects` | `The Unstoppable Exodia Incarnate` | `src_custom/battle_effects/the_unstoppable_exodia_incarnate.c` |

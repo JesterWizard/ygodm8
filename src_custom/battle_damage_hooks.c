@@ -23,10 +23,8 @@
 #include "elemental_hero_steam_healer.h"
 #include "elemental_hero_flame_wingman.h"
 #include "lesser_fiend.h"
-#include "dark_magician_of_chaos.h"
 #include "needle_burrower.h"
 #include "absorbing_kid_from_the_sky.h"
-#include "reaper_on_the_nightmare.h"
 #include "hyper_hammerhead.h"
 #include "neo_spacian_grand_mole.h"
 #include "lightning_warrior.h"
@@ -468,7 +466,6 @@ void CheckGraveyardAndLoserFlags__Replacement(void) {
   ApplyMeteorainPiercingBattleEffect();
   ApplyDDWarriorBattleEffect();
   ApplyLesserFiendBattleEffect();
-  ApplyDarkMagicianOfChaosBattleEffect();
   ApplyDesKangarooBattleEffect();
   ApplyContinuousDestructionPunchBattleEffect();
   ApplyAmazonessHeirloomBattleEffect();
@@ -554,9 +551,7 @@ void CheckGraveyardAndLoserFlags__Replacement(void) {
     u16 destroyedId = CARD_NONE;
 
     /* ponytail: expanded graveyard keeps every push; skip if zone already cleared. */
-    if (zone != NULL && zone->id != CARD_NONE
-        && !DarkMagicianOfChaosBattleZoneIsPendingBanish(sActionData.playerMonsterRow,
-                                                         sActionData.unkA)) {
+    if (zone != NULL && zone->id != CARD_NONE) {
       destroyedId = zone->id;
       if (CardDefersGraveyardEffectUntilBattleFinish(zone->id))
         gDeferGraveyardDrawBattleResolve = TRUE;
@@ -578,9 +573,7 @@ void CheckGraveyardAndLoserFlags__Replacement(void) {
     struct DuelCard *zone = gFixedZones[sActionData.opponentMonsterRow][sActionData.unk16];
     u16 destroyedId = CARD_NONE;
 
-    if (zone != NULL && zone->id != CARD_NONE
-        && !DarkMagicianOfChaosBattleZoneIsPendingBanish(sActionData.opponentMonsterRow,
-                                                         sActionData.unk16)) {
+    if (zone != NULL && zone->id != CARD_NONE) {
       destroyedId = zone->id;
       if (CardDefersGraveyardEffectUntilBattleFinish(zone->id))
         gDeferGraveyardDrawBattleResolve = TRUE;
@@ -618,7 +611,6 @@ void CheckGraveyardAndLoserFlags__Replacement(void) {
     DeclareLoser(1);
 
   ApplyTheUnhappyMaidenBattleEffect();
-  ApplyReaperOnTheNightmareDirectDamageEffect();
   ApplyGuardianAngelJoanBattleEffect();
   ApplyLightBarrierBattleEffect();
   ApplyRoyalKnightBattleEffect();

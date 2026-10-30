@@ -20,5 +20,6 @@ extern const struct TimedDuelLayout sScreenshotLayout_RobbinGoblin;
 extern const struct TimedDuelLayout sScreenshotLayout_DesCounterblow;
 extern const struct TimedDuelLayout sScreenshotLayout_DamagePolarizer;
 extern const struct TimedDuelLayout sScreenshotLayout_RaigekiBreak;
+extern const struct TimedDuelLayout sScreenshotLayout_DarkDustSpirit;
 
 #endif // GUARD_DEBUG_MENU_SCREENSHOT_LAYOUTS_H

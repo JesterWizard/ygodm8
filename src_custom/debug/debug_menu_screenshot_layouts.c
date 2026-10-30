@@ -424,3 +424,33 @@ const struct TimedDuelLayout sScreenshotLayout_RaigekiBreak APPEND_RODATA = {
   2,
   CARD_NONE,
 };
+
+/* Dark Dust Spirit is in the player's hand (hand col 0). The player's monster row has Gravekeeper's Guard (col 0, the tribute)
+ * and Kuriboh (col 1). The opponent's monster row has Blue-Eyes White Dragon (col 0) and Dark Magician (col 1), both in Attack
+ * Position. Input: wait 300 for the board, A on Dark Dust Spirit in hand, then pick the summon in the menu (Normal / Tribute
+ * Summon). The tribute cursor opens: it starts on Gravekeeper's Guard (col 0); press A to tribute it. Dark Dust Spirit is then
+ * Summoned, and its On-Summon destroys the other face-up monsters (the opponent's two and Kuriboh).
+ * Expect Dark Dust Spirit face-up in the player's monster row (col 0), both opponent monsters and Kuriboh in their Graveyards,
+ * and Gravekeeper's Guard in the player's Graveyard (the tribute). Dark Dust Spirit itself is not destroyed. */
+const struct TimedDuelLayout sScreenshotLayout_DarkDustSpirit APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(BLUE_EYES_WHITE_DRAGON), TD_ATK(DARK_MAGICIAN), TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(GRAVEKEEPERS_GUARD), TD_ATK(KURIBOH), TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_FACEUP(DARK_DUST_SPIRIT), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+};

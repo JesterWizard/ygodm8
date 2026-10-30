@@ -77,7 +77,6 @@ extern u8 CanActivateGLADIATOR_BEASTS_BATTLE_MANICA(void);
 extern u8 CanActivateGLADIATOR_BEAST_BATTLE_HALBERD(void);
 extern u8 CanActivateGRAND_CONVERGENCE(void);
 extern u8 CanActivateGROUND_COLLAPSE(void);
-extern u8 CanActivateGuardianTreasure(void);
 extern u8 CanActivateHARPIE_LADY_PHOENIX_FORMATION(void);
 extern u8 CanActivateILLUSION_MAGIC(void);
 extern u8 CanActivateINFERNO_FIRE_BLAST(void);
@@ -194,7 +193,6 @@ static const struct SpellActivationGateEntry sSpellActivationGates[] __attribute
   { GLADIATOR_BEAST_BATTLE_HALBERD, CanActivateGLADIATOR_BEAST_BATTLE_HALBERD, TRUE },
   { GRAND_CONVERGENCE, CanActivateGRAND_CONVERGENCE, TRUE },
   { GROUND_COLLAPSE, CanActivateGROUND_COLLAPSE, TRUE },
-  { GUARDIAN_TREASURE, CanActivateGuardianTreasure, FALSE },
   { HARPIE_LADY_PHOENIX_FORMATION, CanActivateHARPIE_LADY_PHOENIX_FORMATION, TRUE },
   { ILLUSION_MAGIC, CanActivateILLUSION_MAGIC, TRUE },
   { INFERNO_FIRE_BLAST, CanActivateINFERNO_FIRE_BLAST, TRUE },

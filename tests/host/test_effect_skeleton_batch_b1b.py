@@ -395,7 +395,7 @@ class B1bLayoutTests(unittest.TestCase):
         self.assertEqual(names[15], "sScreenshotLayout_RobbinGoblin")
         # Batch B2 appends Des Counterblow and Damage Polarizer at indices 16 and 17 (--layout 17 and 18).
         # S3b appends Raigeki Break at index 18 (--layout 19).
-        self.assertEqual(len(names), 19)
+        self.assertEqual(len(names), 20)  # B3a appends Dark Dust Spirit (--layout 20)
         for key in ("BlackLusterSoldier", "SilentSwordsmanLv7", "AttackGuidanceArmor", "RobbinGoblin"):
             m = re.search(rf"MECHANICS_TUTORIAL_ENTRY\(sScreenshotLayout_{key},[^)]*\)", self.table)
             self.assertIsNotNone(m, msg=key)

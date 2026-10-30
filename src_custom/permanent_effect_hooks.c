@@ -34,7 +34,6 @@
 #include "effect_events.h"
 #include "duel_attack_restrictions.h"
 #include "ring_of_destruction.h"
-#include "dark_dust_spirit.h"
 #include "amulet_dragon.h"
 #include "harpie_lady_2.h"
 #include "ai_sim.h"
@@ -89,8 +88,6 @@ unsigned char ShouldActivateGrenMajuDaEiza(void);
 void ActivateGrenMajuDaEiza(void);
 unsigned char ShouldActivateDesFeralImp(void);
 void ActivateDesFeralImp(void);
-unsigned char ShouldActivateDARK_MAGICIAN_OF_CHAOS(void);
-void ActivateDARK_MAGICIAN_OF_CHAOS(void);
 unsigned char ShouldActivateArsenalBug(void);
 void ActivateArsenalBug(void);
 unsigned char ShouldActivateTheBigSaturn(void);
@@ -362,11 +359,6 @@ static const PermanentEffectOverride sPermanentEffectOverrides[] __attribute__((
     .activate = ActivateCaiusTheShadowMonarch,
   },
   {
-    .cardId = DARK_DUST_SPIRIT,
-    .shouldActivate = ShouldActivateDarkDustSpiritSummon,
-    .activate = ActivateDarkDustSpiritSummon,
-  },
-  {
     .cardId = MARAUDING_CAPTAIN,
     .shouldActivate = ShouldActivateMaraudingCaptain,
     .activate = ActivateMaraudingCaptain,
@@ -470,11 +462,6 @@ static const PermanentEffectOverride sPermanentEffectOverrides[] __attribute__((
     .cardId = GRANMARG_THE_ROCK_MONARCH,
     .shouldActivate = ShouldActivateGranmargTheRockMonarchTribute,
     .activate = ActivateGranmargTheRockMonarchTribute,
-  },
-  {
-    .cardId = DARK_MAGICIAN_OF_CHAOS,
-    .shouldActivate = ShouldActivateDARK_MAGICIAN_OF_CHAOS,
-    .activate = ActivateDARK_MAGICIAN_OF_CHAOS,
   },
   {
     .cardId = ELEMENTAL_HERO_CAPTAIN_GOLD,

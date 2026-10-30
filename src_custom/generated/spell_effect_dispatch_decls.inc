@@ -146,7 +146,6 @@ extern void EffectGRAVEKEEPERS_INSCRIPTION(void);
 extern void EffectGravekeepersServant(void);
 extern void EffectGRAVEKEEPERS_STELE(void);
 extern void EffectGROUND_COLLAPSE(void);
-extern void EffectGuardianTreasure(void);
 extern void EffectHARPIES_FEATHER_REST(void);
 extern void EffectHARPIES_FEATHER_STORM(void);
 extern void EffectHARPIES_HUNTING_GROUND(void);

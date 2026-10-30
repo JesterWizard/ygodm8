@@ -440,9 +440,6 @@
     case GROUND_COLLAPSE:
       EffectGROUND_COLLAPSE();
       return;
-    case GUARDIAN_TREASURE:
-      EffectGuardianTreasure();
-      return;
     case HARPIES_FEATHER_REST:
       EffectHARPIES_FEATHER_REST();
       return;

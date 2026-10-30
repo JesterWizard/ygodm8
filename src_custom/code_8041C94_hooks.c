@@ -31,7 +31,6 @@ static const u8 sTextboxClearSpaces[] APPEND_RODATA =
 #include "elemental_hero_ice_edge.h"
 #include "elemental_hero_sunrise.h"
 #include "lesser_fiend.h"
-#include "dark_magician_of_chaos.h"
 #include "needle_burrower.h"
 #include "hyper_hammerhead.h"
 #include "des_kangaroo.h"
@@ -41,7 +40,6 @@ static const u8 sTextboxClearSpaces[] APPEND_RODATA =
 #include "absorbing_kid_from_the_sky.h"
 #include "sasuke_samurai_3.h"
 #include "coffin_seller.h"
-#include "reaper_on_the_nightmare.h"
 #include "yubel.h"
 #include "dark_room_of_nightmare.h"
 #include "hamon_lord_of_striking_thunder.h"
@@ -362,13 +360,11 @@ void sub_8040EF0__Replacement(void) {
   ResolveAmazonessSpyBattleEffect();
   ResolveAmazonessTraineeBattleEffect();
   ResolveAmazonessSageBattleEffect();
-  ResolveReaperOnTheNightmareDirectDamageEffect();
   ResolveGuardianAngelJoanBattleEffect();
   ResolveRoyalKnightBattleEffect();
   ResolveElementalHeroSteamHealerBattleEffect();
   ResolveElementalHeroFlameWingmanBattleEffect();
   ResolveLesserFiendBattleEffect();
-  ResolveDarkMagicianOfChaosBattleEffect();
   ResolveSasukeSamurai3BattleEffect();
   ResolveNeedleBurrowerBattleEffect();
   ResolveHyperHammerheadBattleEffect();

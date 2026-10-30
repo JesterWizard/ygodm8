@@ -41,7 +41,6 @@
 #include "dust_tornado.h"
 #include "ectoplasmer.h"
 #include "yubel.h"
-#include "amazoness_tiger.h"
 #include "amazoness_baby_tiger.h"
 #include "elemental_hero_great_tornado.h"
 #include "summon_animations.h"
@@ -82,7 +81,6 @@
 #include "the_suppression_pluto.h"
 #include "elemental_hero_flame_wingman.h"
 #include "lesser_fiend.h"
-#include "dark_magician_of_chaos.h"
 #include "needle_burrower.h"
 #include "hyper_hammerhead.h"
 #include "neo_spacian_grand_mole.h"
@@ -191,7 +189,6 @@
 #include "elemental_hero_mariner.h"
 #include "elemental_hero_knospe.h"
 #include "elemental_hero_ice_edge.h"
-#include "reaper_on_the_nightmare.h"
 #include "great_maju_garzett.h"
 #include "maju_garzett.h"
 #include "the_tyrant_neptune.h"
@@ -247,7 +244,6 @@ void sub_80449D8(void);
 void TryActivateRyuKishinClownOnMonsterPlacement(struct DuelCard *zone);
 void TryIofielOnMonsterPlacement(struct DuelCard *zone);
 void TryAthenaOnMonsterPlacement(struct DuelCard *zone);
-void TryActivateDarkDustSpiritOnMonsterPlacement(struct DuelCard *zone);
 void TryEnforceBerserkGorillaOnMonsterPlacement(struct DuelCard *zone);
 void TryLevelLimitAreaAOnMonsterPlacement(struct DuelCard *zone);
 signed char FirstEmptyZoneInRow(struct DuelCard **zonePtr);
@@ -1690,7 +1686,6 @@ void sub_80449D8__Replacement(void)
       TryLevelLimitAreaBOnMonsterPlacement(gFixedZones[placedRow][placedCol]);
       TryLevelLimitAreaAOnMonsterPlacement(gFixedZones[placedRow][placedCol]);
       TryRingOfDestructionOnMonsterPlacement(gFixedZones[placedRow][placedCol]);
-      TryAmazonessTigerOnMonsterPlacement(gFixedZones[placedRow][placedCol]);
       TryAmazonessBabyTigerOnAmazonessPlacement(gFixedZones[placedRow][placedCol]);
       TryMarkBuiltInExtraAttackOnPlacement(gFixedZones[placedRow][placedCol]);
       TryBlastHeldByATributeOnMonsterPlacement(gFixedZones[placedRow][placedCol]);
@@ -1732,7 +1727,6 @@ void sub_80449D8__Replacement(void)
     FinishTheWickedAvatarTributeSummon(
         gFixedZones[placedRow][placedCol], placedRow, placedCol);
     TryActivateRyuKishinClownOnMonsterPlacement(gFixedZones[placedRow][placedCol]);
-    TryActivateDarkDustSpiritOnMonsterPlacement(gFixedZones[placedRow][placedCol]);
     TryElementalHeroBlazemanOnMonsterPlacement(gFixedZones[placedRow][placedCol]);
     TryTheWickedDreadrootEffectTextOnMonsterPlacement(gFixedZones[placedRow][placedCol]);
     TryIofielOnMonsterPlacement(gFixedZones[placedRow][placedCol]);
@@ -1787,8 +1781,6 @@ void sub_8044570__Replacement(void)
       || CanAmphibiousBugrothMk3AttackDirectly(
           gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]->id)
       || CanBlackTyrannoAttackDirectly(
-          gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]->id)
-      || CanReaperOnTheNightmareAttackDirectly(
           gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]->id)
       || CanDrillagoAttackDirectly(
           gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]->id)
@@ -1939,13 +1931,11 @@ void sub_8044570__Replacement(void)
       ResolveAmazonessSpyBattleEffect();
       ResolveAmazonessTraineeBattleEffect();
       ResolveAmazonessSageBattleEffect();
-      ResolveReaperOnTheNightmareDirectDamageEffect();
       ResolveGuardianAngelJoanBattleEffect();
       ResolveRoyalKnightBattleEffect();
       ResolveElementalHeroSteamHealerBattleEffect();
       ResolveElementalHeroFlameWingmanBattleEffect();
       ResolveLesserFiendBattleEffect();
-      ResolveDarkMagicianOfChaosBattleEffect();
       ResolveSasukeSamurai3BattleEffect();
       ResolveNeedleBurrowerBattleEffect();
       ResolveHyperHammerheadBattleEffect();
@@ -2143,13 +2133,11 @@ void TryAttackWithMonster__Replacement(void)
       ResolveAmazonessSpyBattleEffect();
       ResolveAmazonessTraineeBattleEffect();
       ResolveAmazonessSageBattleEffect();
-      ResolveReaperOnTheNightmareDirectDamageEffect();
       ResolveGuardianAngelJoanBattleEffect();
       ResolveRoyalKnightBattleEffect();
       ResolveElementalHeroSteamHealerBattleEffect();
       ResolveElementalHeroFlameWingmanBattleEffect();
       ResolveLesserFiendBattleEffect();
-      ResolveDarkMagicianOfChaosBattleEffect();
       ResolveSasukeSamurai3BattleEffect();
       ResolveNeedleBurrowerBattleEffect();
       ResolveHyperHammerheadBattleEffect();

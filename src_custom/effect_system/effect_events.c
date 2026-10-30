@@ -103,7 +103,6 @@ static void EffectEvent_OnFieldChangeHandler(const struct EffectEvent *ev)
 
   Duel_CheckLevelLimitAreaBAfterFieldChange();
   Duel_CheckLevelLimitAreaAAfterFieldChange();
-  Duel_CheckAmazonessTigerAfterFieldChange();
   HiddenTemplesOfNecrovalley_CheckAfterFieldChange();
   TryMaintainZeradiasHeraldOfHeaven();
 

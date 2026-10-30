@@ -2635,7 +2635,7 @@
     .level = 6,
     .type = TYPE_ZOMBIE,
     .color = EFFECT_CARD,
-    .monsterEffect = 128,
+    .monsterEffect = 0,
     .spellEffect = 2,
     .trapEffect = 0,
     .password = {8, 9, 1, 1, 1, 3, 9, 8},

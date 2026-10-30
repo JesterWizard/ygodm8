@@ -292,7 +292,7 @@ _kernel_malloc_ewram gTimeSealSkipDrawDuelist, 1
 _kernel_malloc_ewram gRecklessGreedSkipDrawDuelist, 1
 @ Remaining draw phases to skip for Reckless Greed (0 when inactive).
 _kernel_malloc_ewram gRecklessGreedSkipDrawRemaining, 1
-@ Nonzero while PerformGuardianTreasureDrawPhaseDraws is drawing (Drop Off gate).
+@ Nonzero while the draw-phase normal draw is running (Drop Off gate).
 _kernel_malloc_ewram gDrawPhaseNormalDrawActive, 1
 @ DUEL_PLAYER/DUEL_OPPONENT whose next draw phase is skipped by Fenrir, else 0xFF.
 _kernel_malloc_ewram gFenrirSkipDrawDuelist, 1
@@ -399,8 +399,6 @@ _kernel_malloc_ewram gAmazonessTraineePendingAttackerCol, 1
 @ Amazoness Sage end-of-Damage-Step fixed row/col, else 0xFF row.
 _kernel_malloc_ewram gAmazonessSagePendingRow, 1
 _kernel_malloc_ewram gAmazonessSagePendingCol, 1
-@ DUEL_PLAYER/DUEL_OPPONENT hand discard pending for Reaper on the Nightmare, else 0xFF.
-_kernel_malloc_ewram gPendingReaperDiscardDuelist, 1
 @ DUEL_PLAYER/DUEL_OPPONENT LP gain pending for Guardian Angel Joan, else 0xFF.
 _kernel_malloc_ewram gPendingGuardianAngelJoanDuelist, 1
 @ Original ATK of the monster Joan destroyed in battle.
@@ -472,8 +470,6 @@ _kernel_malloc_ewram_array gNeosAliusAwakenedBoard, 0x14
 @ TRUE when Lesser Fiend destroyed an opponent's monster by battle and banish is pending.
 _kernel_malloc_ewram gPendingLesserFiendBanishRow, 1
 _kernel_malloc_ewram gPendingLesserFiendBanishCol, 1
-_kernel_malloc_ewram gPendingDarkMagicianOfChaosBanishRow, 1
-_kernel_malloc_ewram gPendingDarkMagicianOfChaosBanishCol, 1
 @ DUEL_PLAYER/DUEL_OPPONENT draw-until-7 pending for Sasuke Samurai #3, else 0xFF.
 _kernel_malloc_ewram gPendingSasukeSamurai3DrawDuelist, 1
 @ DUEL_PLAYER/DUEL_OPPONENT controller for a pending Needle Burrower battle hit, else 0xFF.
