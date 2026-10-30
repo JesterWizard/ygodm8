@@ -21,7 +21,6 @@
 #include "gift_of_the_mystical_elf.h"
 #include "time_seal.h"
 #include "reckless_greed.h"
-#include "skull_invitation.h"
 #include "self_destruct_button.h"
 #include "blasting_the_ruins.h"
 #include "solar_ray.h"
@@ -342,7 +341,6 @@ static bool8 RunDuelTurnLoop(void) {
     TryActivateGiftOfTheMysticalElfOnOpponentTurnStart();
     TryActivateTimeSealOnOpponentTurnStart();
     TryActivateRecklessGreedOnOpponentTurnStart();
-    TryActivateSkullInvitationOnOpponentTurnStart();
     TryActivateSelfDestructButtonOnOpponentTurnStart();
     TryActivateBlastingTheRuinsOnOpponentTurnStart();
     TryActivateSolarRayOnOpponentTurnStart();

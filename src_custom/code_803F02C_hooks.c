@@ -28,7 +28,6 @@
 #include "duel_attack_restrictions.h"
 #include "effect.h"
 #include "effect_skeleton.h"
-#include "limiter_removal.h"
 #include "yata_garasu.h"
 #include "fenrir.h"
 #include "yowie.h"
@@ -101,7 +100,7 @@
 #include "absorbing_kid_from_the_sky.h"
 #include "sasuke_samurai_3.h"
 #include "riryoku.h"
-#include "mirror_wall.h"
+#include "effect_atk_scale.h"
 #include "cyber_barrier_dragon.h"
 #include "elemental_hero_great_tornado.h"
 #include "the_wicked_dreadroot.h"
@@ -116,7 +115,7 @@
 #include "elemental_hero_blazeman.h"
 #include "elemental_hero_the_shining.h"
 #include "monster_effect_usage.h"
-#include "skull_invitation.h"
+#include "effect_events.h"
 #include "coffin_seller.h"
 #include "future_fusion.h"
 #include "dark_room_of_nightmare.h"
@@ -186,7 +185,7 @@ void Sorl_TryDecrementAfterTurnEnd(void) {
     DecrementSorlTurns(INACTIVE_DUELIST);
 }
 
-extern u8 gSuppressSkullInvitationDamage;
+extern u8 gSuppressSentToGyEvent;
 
 #define FLAG_LOSER_PLAYER 4
 #define FLAG_LOSER_OPPONENT 16
@@ -449,7 +448,7 @@ void InitBoard__Replacement(void) {
   EffectCounters_ResetAll();
   EffectTurnStages_ResetAll();
   EffectBind_ResetAll();
-  ResetLimiterRemovalState();
+  EffectAtkScale_ResetAll();
   ResetUltimateOfferingTurnState();
   CourtOfJustice_ResetTurnState();
   ResetExecutorMakyuraTurnState();
@@ -561,7 +560,6 @@ void PlayerTurnMain__Replacement(void) {
     DestroyKarateManAtEndOfTurn();
     ClearTheBigSaturnAtkBoostAtEndOfTurn();
     EffectSkeleton_RunDelayedDestroys();
-    DestroyLimiterRemovalMonstersAtEndOfTurn();
     ResolveDelayedDuelEffectsAtTurnEnd(DUEL_PLAYER);
     UpdateDuelGfxExceptField();
     return;
@@ -668,7 +666,6 @@ void PlayerTurnMain__Replacement(void) {
   DestroyKarateManAtEndOfTurn();
   ClearTheBigSaturnAtkBoostAtEndOfTurn();
   EffectSkeleton_RunDelayedDestroys();
-  DestroyLimiterRemovalMonstersAtEndOfTurn();
   ResolveDelayedDuelEffectsAtTurnEnd(DUEL_PLAYER);
   UpdateDuelGfxExceptField();
 }
@@ -771,7 +768,7 @@ void DecrementSorlTurns__Replacement(unsigned char currPlayer) {
 
 LYN_REPLACE_CHECK(ClearZone);
 void ClearZone__Replacement(struct DuelCard *zone) {
-  TryApplySkullInvitationOnFieldLeave(zone);
+  EffectEvent_EmitSentToGraveyard(zone);
   TryApplyCoffinSellerOnFieldLeave(zone);
   Effect_OnZoneLeave(zone);
   EffectTurnStages_OnZoneLeave(zone);
@@ -783,7 +780,7 @@ void ClearZone__Replacement(struct DuelCard *zone) {
   OnEmbodimentOfApophisZoneAboutToClear(zone);
   ClearRiryokuAtkDeltaForZone(zone);
   PowerBond_ClearAtkBonusForZone(zone);
-  MirrorWall_OnZoneCleared(zone);
+  EffectAtkScale_OnZoneCleared(zone);
   ElementalHeroGreatTornado_OnZoneCleared(zone);
   TheWickedDreadroot_OnZoneCleared(zone);
   TheWickedEraser_OnZoneCleared(zone);
@@ -867,8 +864,8 @@ void CopyCard__Replacement(struct DuelCard *dst, struct DuelCard *src)
       return;
   }
 
-  if (ShouldSuppressSkullInvitationDamageOnCopy(dst, src))
-    gSuppressSkullInvitationDamage = TRUE;
+  if (EffectEvent_ShouldSuppressSentToGyOnCopy(dst, src))
+    gSuppressSentToGyEvent = TRUE;
 
   dst->id = src->id;
   SetPermStage(dst, PermStage(src));

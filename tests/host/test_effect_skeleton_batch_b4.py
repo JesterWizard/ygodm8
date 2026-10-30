@@ -289,9 +289,10 @@ class TestScreenshotLayout(unittest.TestCase):
         self.assertIn('static const u8 sShot_Title_HorusTheBlackFlameDragonLv6[] APPEND_RODATA = "Horus the Black Flame Dragon LV6";',
                       _read(MECH_SCRIPTS))
         entries = re.findall(r"MECHANICS_TUTORIAL_ENTRY\((\w+),", _read(MECH_TABLE))
-        self.assertEqual(entries[-2], "sScreenshotLayout_HorusTheBlackFlameDragonLv6")  # S5a appended Ring of Destruction after it
-        self.assertEqual(entries[-1], "sScreenshotLayout_RingOfDestruction")
-        self.assertEqual(len(entries), 27)  # --layout 26 (Horus LV6), --layout 27 (Ring of Destruction, S5a)
+        self.assertEqual(entries[-3], "sScreenshotLayout_HorusTheBlackFlameDragonLv6")  # S5a appended Ring, S5b Limiter Removal
+        self.assertEqual(entries[-2], "sScreenshotLayout_RingOfDestruction")
+        self.assertEqual(entries[-1], "sScreenshotLayout_LimiterRemoval")
+        self.assertEqual(len(entries), 28)  # --layout 26 (Horus LV6), --layout 27 (Ring of Destruction, S5a), 28 (Limiter, S5b)
 
 
 class TestGuardsRespectNegation(unittest.TestCase):

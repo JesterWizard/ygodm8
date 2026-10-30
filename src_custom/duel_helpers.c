@@ -3615,25 +3615,6 @@ void Duel_ResolveEquipStatBoost(struct DuelCard *target, struct DuelCard *spellZ
   Duel_ShowEffectText(spellId);
 }
 
-void Duel_ResetDestroyMaskState(u8 *destroyMask, u8 *fixedMonsterRow)
-{
-  *destroyMask = 0;
-  *fixedMonsterRow = 0;
-}
-
-void Duel_DestroyMaskedMonstersFromState(u8 *destroyMask, u8 *fixedMonsterRow)
-{
-  u8 row;
-
-  if (*destroyMask == 0)
-    return;
-
-  row = *fixedMonsterRow;
-  Duel_DestroyMaskedMonstersInFixedRow(row, *destroyMask,
-                                       Duel_FixedDuelistForMonsterRow(row), FALSE);
-  Duel_ResetDestroyMaskState(destroyMask, fixedMonsterRow);
-}
-
 #if defined(DUEL_HELPERS_SELF_CHECK)
 void DuelHelpers_SelfCheck(void)
 {

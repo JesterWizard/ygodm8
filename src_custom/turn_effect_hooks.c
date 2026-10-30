@@ -4,7 +4,6 @@
 #include "cost_down.h"
 #include "riryoku.h"
 #include "effect_skeleton.h"
-#include "limiter_removal.h"
 #include "imperial_order.h"
 #include "royal_decree.h"
 #include "dark_snake_syndrome.h"
@@ -38,7 +37,6 @@
 #include "contact_fusion_end_phase.h"
 #include "destiny_hero_double_dude.h"
 #include "weapon_change.h"
-#include "mirror_wall.h"
 #include "cyber_barrier_dragon.h"
 #include "ectoplasmer.h"
 #include "future_fusion.h"
@@ -119,9 +117,6 @@ void ActivateUltimateOfferingTurnEffect(void);
 void AgeFairyBoxSetFlags(void);
 unsigned char ShouldActivateFairyBoxUpkeep(void);
 void ActivateFairyBoxUpkeep(void);
-void AgeMirrorWallSetFlags(void);
-unsigned char ShouldActivateMirrorWallUpkeep(void);
-void ActivateMirrorWallUpkeep(void);
 void AgeWaveMotionCannonTurns(void);
 void AgeFinalCountdownTurns(void);
 unsigned char ShouldActivateBowganianTurnEffect(void);
@@ -157,7 +152,6 @@ void sub_80408BC(void);
 void sub_802ADA4(void);
 void ResetTempStagesForAllCards(void);
 void DestroyKarateManAtEndOfTurn(void);
-void DestroyLimiterRemovalMonstersAtEndOfTurn(void);
 
 static void DestroyInstantFusionMonstersAtEndPhase(void)
 {
@@ -232,7 +226,6 @@ static const TurnEffectOverride sTurnEffectOverrides[] __attribute__((section(".
   { DECK_DESTRUCTION_VIRUS, MatchDeckDestructionVirusRow, NULL, ActivateDeckDestructionVirusEffect },
   { ULTIMATE_OFFERING, MatchActiveDuelistBackrow, ShouldActivateUltimateOfferingTurnEffect, ActivateUltimateOfferingTurnEffect },
   { FAIRY_BOX, MatchActiveDuelistBackrow, ShouldActivateFairyBoxUpkeep, ActivateFairyBoxUpkeep },
-  { MIRROR_WALL, MatchActiveDuelistBackrow, ShouldActivateMirrorWallUpkeep, ActivateMirrorWallUpkeep },
   { IMPERIAL_ORDER, MatchActiveDuelistBackrow, ShouldActivateImperialOrderUpkeep, ActivateImperialOrderUpkeep },
   { BOWGANIAN, MatchActiveDuelistMonsterRow, ShouldActivateBowganianTurnEffect, ActivateBowganianTurnEffect },
   { CURE_MERMAID, MatchActiveDuelistMonsterRow, ShouldActivateCureMermaidTurnEffect, ActivateCureMermaidTurnEffect },
@@ -427,7 +420,6 @@ void TryActivatingTurnEffects__Replacement(void) {
   ResetExecutorMakyuraTurnState();
   AgeUltimateOfferingSetFlags();
   AgeFairyBoxSetFlags();
-  AgeMirrorWallSetFlags();
   ClearCyberBarrierDragonTurnState();
   AgeBottomlessShiftingSandSetFlags();
   AgeWaveMotionCannonTurns();
@@ -468,7 +460,6 @@ void TryActivatingTurnEffects__Replacement(void) {
   DestroyKarateManAtEndOfTurn();
   ClearTheBigSaturnAtkBoostAtEndOfTurn();
   EffectSkeleton_RunDelayedDestroys();
-  DestroyLimiterRemovalMonstersAtEndOfTurn();
   SasukeSamurai2_ClearInactiveBackrowTrapBlock();
   if (IsDuelOver() == 1)
     return;

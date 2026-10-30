@@ -417,8 +417,8 @@ class TestPilotLegacyRemoved(unittest.TestCase):
 class TestScreenshotLayouts(unittest.TestCase):
     def test_two_layouts_are_the_last_two_table_entries(self):
         names = re.findall(r"MECHANICS_TUTORIAL_ENTRY\((\w+),", _read(MECH_TABLE))
-        self.assertEqual(names[-2:], ["sScreenshotLayout_HorusTheBlackFlameDragonLv6", "sScreenshotLayout_RingOfDestruction"])  # S5a appends Ring
-        self.assertEqual(len(names), 27)  # --layout 22 and --layout 23 (S4a); --layout 24 and 25 (S4b); --layout 26 (B4); 27 (S5a)
+        self.assertEqual(names[-2:], ["sScreenshotLayout_RingOfDestruction", "sScreenshotLayout_LimiterRemoval"])  # S5a Ring, S5b Limiter
+        self.assertEqual(len(names), 28)  # --layout 22 and --layout 23 (S4a); --layout 24 and 25 (S4b); --layout 26 (B4); 27 (S5a)
 
     def test_titles_and_declarations(self):
         scripts = _read(MECH_SCRIPTS)

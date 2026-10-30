@@ -602,7 +602,7 @@ u8 Effect_TrapAttackWindowShouldActivate(u16 cardId)
 
     if (e->kind != EFFECT_KIND_TRAP || e->type != EFFECT_TYPE_ACTIVATE)
       continue;
-    if (!(e->flags & EFFECT_FLAG_WINDOW_ATTACK))
+    if (!(e->flags & EFFECT_FLAG_WINDOW_ATTACK) || !(e->flags & EFFECT_FLAG_NEGATES_ATTACK))
       continue;
 
     InitCtxActivate(&ctx, cardId, EFFECT_KIND_TRAP, e);
@@ -611,6 +611,32 @@ u8 Effect_TrapAttackWindowShouldActivate(u16 cardId)
   }
 
   return FALSE;
+}
+
+u8 Effect_RunTrapAttackPassThrough(u16 cardId)
+{
+  u16 i;
+  u8 ran = FALSE;
+  struct EffectCtx ctx;
+
+  if (cardId == CARD_NONE)
+    return FALSE;
+
+  for (i = CardIndexLowerBound(cardId);
+       i < EFFECT_REGISTRY_COUNT && sEffectRegistry[i].cardId == cardId; i++) {
+    const struct Effect *e = &sEffectRegistry[i];
+
+    if (e->kind != EFFECT_KIND_TRAP || e->type != EFFECT_TYPE_ACTIVATE)
+      continue;
+    if (!(e->flags & EFFECT_FLAG_WINDOW_ATTACK) || (e->flags & EFFECT_FLAG_NEGATES_ATTACK))
+      continue;
+
+    InitCtxActivate(&ctx, cardId, EFFECT_KIND_TRAP, e);
+    if (EffectRunPipeline(e, &ctx) == DUEL_ACTION_OK)
+      ran = TRUE;
+  }
+
+  return ran;
 }
 
 u8 Effect_ZoneHasRule(const struct DuelCard *zone, u16 rule)

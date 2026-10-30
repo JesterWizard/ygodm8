@@ -20,6 +20,7 @@
 #include "effect.h"
 #include "effect_skeleton.h"
 #include "effect_trap_window.h"
+#include "ancient_gear_cannon.h"
 
 static u8 OriginMonsterCanBeHarmfullyTargeted(void) {
   if (GetTypeGroup(gTrapEffectData.originCardId) != TYPE_GROUP_MONSTER)
@@ -87,6 +88,25 @@ bool32 TrapWindow_IsTriggered(u8 window)
   triggered = IsTrapTriggered();
   gTrapWindowKind = TRAP_WINDOW_NONE;
   return triggered;
+}
+
+void TrapWindow_RunAttackPassThrough(void)
+{
+  u8 col;
+
+  if (!SasukeSamurai2_AreInactiveBackrowTrapsBlocked() && !MirageDragon_BlocksActiveTrapInBattlePhase()
+      && !AncientGearCannon_BlocksOppTrap()) {
+    for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
+      struct DuelCard *zone = gTurnZones[INACTIVE_DUELIST_BACKROW][col];
+
+      if (zone == NULL || zone->id == CARD_NONE || Duel_IsCardActivationBlocked(zone->id))
+        continue;
+      gTrapEffectData.trapZoneCol = col;
+      Effect_RunTrapAttackPassThrough(zone->id);
+    }
+  }
+
+  RefreshPendingBattleActionStatsFromZones();
 }
 
 static bool8 CheckTrapActivationConditions__Hook(u16 id) {

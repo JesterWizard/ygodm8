@@ -24,7 +24,7 @@
 #include "power_bond.h"
 #include "h_heated_heart.h"
 #include "lemuria_the_forgotten_city.h"
-#include "mirror_wall.h"
+#include "effect_atk_scale.h"
 #include "neo_space.h"
 #include "necrovalley_temple.h"
 #include "the_a_forces.h"
@@ -651,12 +651,12 @@ void ApplyFieldZoneStatsToCardInfo(struct DuelCard *zone)
   }
 
   ApplyRiryokuAtkDeltaToCardInfo(zone);
+  ApplyEffectAtkScaleToCardInfo(zone);
   ApplyLightEndDragonDefStagesToCardInfo(zone);
   ApplyPowerBondAtkBonusToCardInfo(zone);
   ApplyHeatedHeartAtkBonusToCardInfo(zone);
   ApplyAncientGearTankAtkBonusToCardInfo(zone);
   ApplyBubbleBlasterAtkBonusToCardInfo(zone);
-  ApplyMirrorWallAtkHalving(zone);
   ApplyGreatTornadoStatHalving(zone);
   ApplyTheWickedDreadrootStatHalving(zone);
   ApplyElementalHeroSunriseAtkBoost(zone);
@@ -814,12 +814,12 @@ void SetFinalStat__Replacement(struct StatMod *ptr) {
       && CardUsesMonsterCombatStats(ptr->card)) {
     Duel_BeginFaceUpBackrowCache();
     ApplyRiryokuAtkDeltaToCardInfo(gSetFinalStatZone);
+    ApplyEffectAtkScaleToCardInfo(gSetFinalStatZone);
     ApplyLightEndDragonDefStagesToCardInfo(gSetFinalStatZone);
     ApplyPowerBondAtkBonusToCardInfo(gSetFinalStatZone);
     ApplyHeatedHeartAtkBonusToCardInfo(gSetFinalStatZone);
     ApplyAncientGearTankAtkBonusToCardInfo(gSetFinalStatZone);
     ApplyBubbleBlasterAtkBonusToCardInfo(gSetFinalStatZone);
-    ApplyMirrorWallAtkHalving(gSetFinalStatZone);
     ApplyGreatTornadoStatHalving(gSetFinalStatZone);
     ApplyTheWickedDreadrootStatHalving(gSetFinalStatZone);
     ApplyElementalHeroSunriseAtkBoost(gSetFinalStatZone);

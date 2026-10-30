@@ -109,7 +109,6 @@ static u8 TrapHasImmediateSpellEffectHandler(u16 trapId)
   switch (trapId) {
     case DUST_TORNADO:
     case JAR_OF_GREED:
-    case SKULL_INVITATION:
     case COFFIN_SELLER:
     case BOTTOMLESS_SHIFTING_SAND:
     case LEVEL_LIMIT_AREA_A:

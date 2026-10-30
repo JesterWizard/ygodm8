@@ -5,6 +5,7 @@
 #include "duel.h"
 #include "duel_helpers.h"
 #include "duel_status.h"
+#include "effect_atk_scale.h"
 #include "effect_events.h"
 #include "effect_scripts.h"
 #include "effect_skeleton.h"
@@ -1616,6 +1617,9 @@ static enum DuelActionResult RemoveCountersSelf(const struct EffectScriptStep *s
  * sites before IsTrapTriggered). The origin row is turn-relative: the attacker is on the active duelist's monster
  * row. NULL when the origin is not that monster any more (the card id is checked too). A battle-damage trigger
  * (run->attackerFromEvent) names its monster itself, so the window origin is not read then. */
+static u8 AtkScaleAttackerIsTarget(const struct DuelCard *zone, const struct EffectRunCtx *run);
+static enum DuelActionResult AtkScaleAttacker(const struct EffectScriptStep *step, const struct EffectRunCtx *run);
+
 static struct DuelCard *AttackerZone(const struct EffectRunCtx *run)
 {
   u8 row = gTrapEffectData.originRow;
@@ -1651,6 +1655,8 @@ static u8 AttackerStepHasTarget(const struct EffectScriptStep *step, const struc
     return SlotMatches(zone->id, zone, 0, run, SK_FLAG_SKIP_GODS);
   case EFFECT_SCRIPT_SK_STAGE:
     return TRUE;
+  case EFFECT_SCRIPT_SK_ATK_SCALE:
+    return AtkScaleAttackerIsTarget(zone, run);
   default:
     return FALSE;
   }
@@ -1685,6 +1691,8 @@ static enum DuelActionResult AttackerStep(const struct EffectScriptStep *step, c
     ApplyStages(zone, step->a1, step->s0);
     Duel_RefreshMonsterStatOverlays();
     return DUEL_ACTION_OK;
+  case EFFECT_SCRIPT_SK_ATK_SCALE:
+    return AtkScaleAttacker(step, run);
   default:
     return DUEL_ACTION_INVALID;
   }
@@ -1775,6 +1783,115 @@ static enum DuelActionResult ChangeLpEventController(const struct EffectScriptSt
   if (!IsValidTurnDuelist(run->eventDuelist))
     return DUEL_ACTION_NO_TARGET;
   return ChangeLpFor(run->eventDuelist, step, run);
+}
+
+/* ---- ATK scale (SK_ATK_SCALE) ------------------------------------------------------------ */
+
+/* The change a factor makes to a monster with final ATK atk: DOUBLE adds atk, HALF takes away half of it (rounded down). */
+static s32 AtkScaleDelta(u8 factor, u16 atk)
+{
+  if (factor == EFFECT_ATK_HALF)
+    return -(s32)(atk / 2);
+  return (s32)atk;
+}
+
+/* A field monster the scale op may change: a monster, face-up for effects, matching the filter. */
+static u8 AtkScaleTargetMatches(const struct DuelCard *zone, const struct EffectScriptStep *step,
+                                const struct EffectRunCtx *run)
+{
+  if (GetTypeGroup(zone->id) != TYPE_GROUP_MONSTER)
+    return FALSE;
+  return SlotMatches(zone->id, zone, step->filter, run, SK_FLAG_FACE_UP);
+}
+
+/* Applies the factor to one matching monster and refreshes nothing: the caller refreshes once. */
+static void ApplyAtkScaleTo(struct DuelCard *zone, const struct EffectScriptStep *step)
+{
+  EffectAtkScale_AddDelta(zone, AtkScaleDelta(step->a1, Duel_GetZoneFinalAtk(zone)));
+}
+
+/* Matches over the duelists of who (the op's walk), for the gate. */
+static u16 CountAtkScaleTargetsForWho(const struct EffectScriptStep *step, const struct EffectRunCtx *run)
+{
+  struct SkPick picks[SK_MAX_PICKS];
+  u16 total = 0;
+  u8 i;
+  u8 j;
+  u8 m;
+
+  for (i = 0; i < WhoCount(step->a0); i++) {
+    m = BuildPicks(WhoDuelistAt(step->a0, i, run->controller), EFFECT_ZONE_MONSTERS, picks);
+    for (j = 0; j < m; j++) {
+      if (AtkScaleTargetMatches(picks[j].zone, step, run))
+        total++;
+    }
+  }
+  return total;
+}
+
+static enum DuelActionResult AtkScaleFor(u8 duelist, const struct EffectScriptStep *step,
+                                         const struct EffectRunCtx *run)
+{
+  struct SkPick picks[SK_MAX_PICKS];
+  u16 limit;
+  u16 done = 0;
+  u8 n;
+  u8 i;
+
+  if (!CountLimit(step->a2, &limit))
+    return DUEL_ACTION_INVALID;
+
+  n = BuildPicks(duelist, EFFECT_ZONE_MONSTERS, picks);
+  for (i = 0; i < n && done < limit; i++) {
+    if (!AtkScaleTargetMatches(picks[i].zone, step, run))
+      continue;
+    ApplyAtkScaleTo(picks[i].zone, step);
+    done++;
+  }
+  return FinishPicks(done, DUEL_ACTION_NO_TARGET);
+}
+
+/* SK_ATK_SCALE over who. Changes what matches (refreshing the field once and the gfx unless in the AI simulation). */
+static enum DuelActionResult AtkScaleOp(const struct EffectScriptStep *step, const struct EffectRunCtx *run)
+{
+  enum DuelActionResult result;
+
+  if (step->a0 > EFFECT_WHO_BOTH)
+    return DUEL_ACTION_INVALID;
+  if (step->a1 > EFFECT_ATK_HALF)
+    return DUEL_ACTION_INVALID;
+
+  result = ForEachWho(step, run, AtkScaleFor);
+  if (result == DUEL_ACTION_OK) {
+    Duel_RefreshMonsterStatOverlays();
+    if (!gAiSimInBatch)
+      UpdateDuelGfxExceptField();
+  }
+  return result;
+}
+
+/* The attacker of an ATTACKER scale step, when it is a face-up monster that no attack trap has scaled yet (the trap
+ * source is run->cardId). Counts only. */
+static u8 AtkScaleAttackerIsTarget(const struct DuelCard *zone, const struct EffectRunCtx *run)
+{
+  if (zone == NULL || GetTypeGroup(zone->id) != TYPE_GROUP_MONSTER)
+    return FALSE;
+  if (!EffectZone_IsFaceUpForEffects(zone))
+    return FALSE;
+  return !EffectAtkScale_TrapHasScaled(zone);
+}
+
+/* Halves (or doubles) the attacker once for this trap. A monster that the same kind of trap has scaled is not scaled again
+ * while that trap stays (Mirror Wall's rule: one halving per monster). */
+static enum DuelActionResult AtkScaleAttacker(const struct EffectScriptStep *step, const struct EffectRunCtx *run)
+{
+  struct DuelCard *zone = AttackerZone(run);
+
+  if (!AtkScaleAttackerIsTarget(zone, run))
+    return DUEL_ACTION_NO_TARGET;
+  EffectAtkScale_RecordTrapDelta(zone, run->cardId, AtkScaleDelta(step->a1, Duel_GetZoneFinalAtk(zone)));
+  Duel_RefreshMonsterStatOverlays();
+  return DUEL_ACTION_OK;
 }
 
 /* ---- target check (EffectCond_SkeletonGate) ---------------------------------------- */
@@ -1931,6 +2048,10 @@ u8 EffectSkeleton_StepHasTargetAfter(const struct EffectScriptStep *step, const 
     return CountPositionTargetsForWho(&plain, run) > 0;
   case EFFECT_SCRIPT_SK_TOKEN:
     return TokenStepHasTarget(&plain, run, monsterZoneFreed);
+  case EFFECT_SCRIPT_SK_ATK_SCALE:
+    if (plain.a0 > EFFECT_WHO_BOTH)
+      return FALSE;
+    return CountAtkScaleTargetsForWho(&plain, run) > 0;
   default:
     return TRUE;
   }
@@ -2001,7 +2122,7 @@ static enum DuelActionResult BindOneTarget(const struct EffectScriptStep *step,
 
 u8 EffectSkeleton_IsSkeletonOp(u8 op)
 {
-  return op >= EFFECT_SCRIPT_SK_DRAW && op <= EFFECT_SCRIPT_SK_NEGATE;
+  return op >= EFFECT_SCRIPT_SK_DRAW && op <= EFFECT_SCRIPT_SK_ATK_SCALE;
 }
 
 enum DuelActionResult EffectSkeleton_RunStep(const struct EffectScriptStep *step,
@@ -2035,7 +2156,7 @@ enum DuelActionResult EffectSkeleton_RunStep(const struct EffectScriptStep *step
   case EFFECT_SCRIPT_SK_DRAW:
     return ForEachWho(step, run, DrawFor);
   case EFFECT_SCRIPT_SK_CHANGE_LP:
-    if (step->a0 == EFFECT_WHO_EVENT_CONTROLLER)
+    if (step->a0 == EFFECT_WHO_EVENT_CONTROLLER || step->a0 == EFFECT_WHO_EVENT_OWNER)
       return ChangeLpEventController(step, run);
     return ForEachWho(step, run, ChangeLpFor);
   case EFFECT_SCRIPT_SK_MILL:
@@ -2076,6 +2197,8 @@ enum DuelActionResult EffectSkeleton_RunStep(const struct EffectScriptStep *step
     return RemoveCountersSelf(step, run);
   case EFFECT_SCRIPT_SK_DESTROY_SELF:
     return DestroySelfZone(run);
+  case EFFECT_SCRIPT_SK_ATK_SCALE:
+    return AtkScaleOp(step, run);
   case EFFECT_SCRIPT_SK_NEGATE_ATTACK:
     /* Nothing to do: the attack was cancelled when its window opened (IsTrapTriggered TRUE). See effect_trap_window.h. */
     return DUEL_ACTION_OK;

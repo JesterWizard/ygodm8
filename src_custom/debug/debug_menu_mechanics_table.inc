@@ -52,3 +52,5 @@
                            sShot_Title_HorusTheBlackFlameDragonLv6, NULL, NULL, CARD_NONE)
   MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_RingOfDestruction, DUELIST_TRISTAN_092,
                            sShot_Title_RingOfDestruction, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_LimiterRemoval, DUELIST_TRISTAN_092,
+                           sShot_Title_LimiterRemoval, NULL, NULL, CARD_NONE)

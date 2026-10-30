@@ -5,13 +5,12 @@
 #include "coffin_seller.h"
 #include "dynamic_equip.h"
 #include "embodiment_of_apophis.h"
-#include "skull_invitation.h"
 #include "imperial_order.h"
 
 #define COFFIN_SELLER_DAMAGE 300
 #define COFFIN_SELLER_MONSTER_SLOTS (MAX_ZONES_IN_ROW * 2)
 
-extern u8 gSuppressSkullInvitationDamage;
+extern u8 gSuppressSentToGyEvent;
 
 static u16 sTriggeredLeaveMask APPEND_DATA = 0;
 
@@ -110,11 +109,11 @@ void ResolveCoffinSellerBattleEffect(void)
 
 void TryApplyCoffinSellerOnFieldLeave(struct DuelCard *zone)
 {
-  u8 suppress = gSuppressSkullInvitationDamage;
+  u8 suppress = gSuppressSentToGyEvent;
   u8 owner;
   struct DuelCard *sellerZone;
 
-  gSuppressSkullInvitationDamage = FALSE;
+  gSuppressSentToGyEvent = FALSE;
 
   if (suppress || gHideEffectText)
     return;

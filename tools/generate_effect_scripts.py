@@ -97,6 +97,7 @@ OP_ENUM = {
     "SK_REQUIRE": "EFFECT_SCRIPT_SK_REQUIRE",
     "SK_CHANGE_POSITION": "EFFECT_SCRIPT_SK_CHANGE_POSITION",
     "SK_TOKEN": "EFFECT_SCRIPT_SK_TOKEN",
+    "SK_ATK_SCALE": "EFFECT_SCRIPT_SK_ATK_SCALE",
     "SK_NEGATE": "EFFECT_SCRIPT_SK_NEGATE",
 }
 
@@ -315,6 +316,10 @@ SKELETON_SPECS = {
     # Summons count tokens (card token) to who's monster row, in position. Not in PERMANENT entries (see _token_args).
     "SK_TOKEN": {"keys": {"who", "count", "token", "position"}, "required": {"who", "count", "token", "position"},
                  "filter": False},
+    # Doubles or halves the final ATK of face-up monsters of who (count N or ALL, filter). factor DOUBLE / HALF. The ATTACKER
+    # form ("target": "ATTACKER", see ATTACKER_OPS) takes factor only.
+    "SK_ATK_SCALE": {"keys": {"who", "count", "filter", "factor"}, "required": {"who", "count", "factor"},
+                     "filter": True},
 }
 
 # "target": "ATTACKER" (TRAP_ON_ATTACK and TRAP_ON_DIRECT_DAMAGE_TAKEN entries only): the monster that declared the
@@ -325,6 +330,7 @@ ATTACKER_OPS = {
     "SK_RETURN_TO_HAND": frozenset(),
     "SK_BANISH": frozenset(),
     "SK_STAGE": frozenset({"mode", "amount"}),  # SK_STAGE also needs mode and amount
+    "SK_ATK_SCALE": frozenset({"factor"}),
 }
 
 # "target": "EVENT" (ON_OPP_SUMMON entries only): the monster the event names (the summoned monster, EFFECT_EVENT_ON_SUMMON).
@@ -342,6 +348,15 @@ EVENT_TRIGGERS = frozenset({"ON_OPP_SUMMON"})
 EVENT_WHO = "EVENT_CONTROLLER"
 EVENT_WHO_ENUM = "EFFECT_WHO_EVENT_CONTROLLER"
 EVENT_CONTROLLER_TRIGGERS = frozenset({"ON_ANY_SPELL", "TRAP_ON_ANY_SPELL"})
+# who "EVENT_OWNER": the owner of the card the event names (ON_SENT_TO_GY). SK_CHANGE_LP only, as EVENT_CONTROLLER.
+EVENT_OWNER_WHO = "EVENT_OWNER"
+EVENT_OWNER_ENUM = "EFFECT_WHO_EVENT_OWNER"
+EVENT_OWNER_TRIGGERS = frozenset({"TRAP_ON_CARD_SENT_TO_GY"})
+
+# SK_ATK_SCALE "factor" (a1, EFFECT_ATK_* in effect_skeleton.h). ATTACKER form (target ATTACKER): TRAP_ON_ATTACK only, and
+# the entry must stay on the field (the change ends when the trap leaves).
+ATK_FACTOR_ENUM = {"DOUBLE": "EFFECT_ATK_DOUBLE", "HALF": "EFFECT_ATK_HALF"}
+ATK_SCALE_ATTACKER_TRIGGERS = frozenset({"TRAP_ON_ATTACK"})
 
 
 # ---------------------------------------------------------------------------
@@ -411,6 +426,10 @@ TRIGGER_SPECS = {
     # Any Spell activation by either duelist (the copies on both backrows; stays_on_field, so every copy counts).
     "TRAP_ON_ANY_SPELL": TriggerSpec("TRAP", None, (("TRIGGER", "ON_CARD_ACTIVATE"),),
                                      "EffectCond_SkelTrapAnySpell", False),
+    # A card left a field zone for the Graveyard (EFFECT_EVENT_ON_SENT_TO_GY; effect_events.c). Either backrow; "event_filter"
+    # picks the cards (the row's eventFilter). A copy never reacts to its own leaving.
+    "TRAP_ON_CARD_SENT_TO_GY": TriggerSpec("TRAP", None, (("TRIGGER", "ON_SENT_TO_GY"),),
+                                           "EffectCond_SkelTrapCardSentToGy", False),
 }
 
 # Monster event triggers: the card must be a monster (not a Spell or Trap card).
@@ -420,7 +439,9 @@ MONSTER_EVENT_TRIGGERS = frozenset({"ON_ANY_SPELL", "ON_BATTLE_DESTROYS", "ON_BA
 # only while the trap is face-up, so it needs stays_on_field.
 TRAP_EVENT_TRIGGERS = frozenset({"TRAP_ON_OPP_TURN_START", "TRAP_ON_MY_STANDBY", "TRAP_ON_OPP_SPELL",
                                  "TRAP_ON_BATTLE_DAMAGE_DEALT", "TRAP_ON_DIRECT_DAMAGE_TAKEN",
-                                 "TRAP_ON_DAMAGE_TAKEN", "TRAP_ON_ANY_SPELL"})
+                                 "TRAP_ON_DAMAGE_TAKEN", "TRAP_ON_ANY_SPELL", "TRAP_ON_CARD_SENT_TO_GY"})
+# Trigger rows that take "event_filter": the card the event names must match it (the script's eventFilter).
+EVENT_FILTER_TRIGGERS = frozenset({"TRAP_ON_CARD_SENT_TO_GY"})
 # "target": "ATTACKER" is read from the attack window (TRAP_ON_ATTACK) or from the battle-damage event that names the
 # monster (TRAP_ON_DIRECT_DAMAGE_TAKEN). SK_NEGATE is for an activation: an opponent's Spell (ON_OPP_ACTIVATE, TRAP_ON_OPP_SPELL).
 ATTACKER_TRIGGERS = frozenset({"TRAP_ON_ATTACK", "TRAP_ON_DIRECT_DAMAGE_TAKEN"})
@@ -455,7 +476,8 @@ PER_COPY_TRIGGERS = frozenset({"ON_STANDBY", "ON_END_PHASE", "ON_ANY_SPELL", "ON
 OPT_OVERRIDABLE_TRIGGERS = frozenset({"IGNITION"})
 
 # Keys only a trigger entry may use.
-TRIGGER_ONLY_KEYS = frozenset({"trigger", "opt", "show_text", "stays_on_field", "fires_without_target"})
+TRIGGER_ONLY_KEYS = frozenset({"trigger", "opt", "show_text", "stays_on_field", "fires_without_target",
+                               "event_filter"})
 TRIGGER_ENTRY_KEYS = TRIGGER_ONLY_KEYS | frozenset({"cardId", "kind", "meta", "steps",
                                                     "canActivate", "afterSteps", "comment"})
 # Monster / continuous trigger kinds allowed from the manifest (ACTIVATED is IGNITION only).
@@ -730,7 +752,16 @@ def _attacker_args(step: dict, card_id: str) -> tuple[str, str, str, str, str]:
         if step["amount"] == 0:
             raise SystemExit(f"{where}: amount must be non-zero")
         s0 = str(_int_in(step["amount"], -32768, 32767, "amount", where))
+    if op == "SK_ATK_SCALE":
+        a1 = _atk_factor(step, where)
     return "EFFECT_STEP_ATTACKER", a1, "1", s0, "0"
+
+
+def _atk_factor(step: dict, where: str) -> str:
+    """a1 of SK_ATK_SCALE: the factor (DOUBLE or HALF)."""
+    if step.get("factor") not in ATK_FACTOR_ENUM:
+        raise SystemExit(f"{where}: factor {step.get('factor')!r} is not one of {sorted(ATK_FACTOR_ENUM)}")
+    return ATK_FACTOR_ENUM[step["factor"]]
 
 
 def _event_args(step: dict, card_id: str, filters: FilterTable) -> tuple[str, str, str, str, str]:
@@ -776,12 +807,18 @@ def _target_args(step: dict, card_id: str, filters: FilterTable) -> tuple[str, s
 
 
 def _who_value(who, op: str, trigger: Optional[str], where: str) -> str:
-    """a0 for a who key. EVENT_CONTROLLER is SK_CHANGE_LP in a trigger whose event names the activating duelist."""
+    """a0 for a who key. EVENT_CONTROLLER is SK_CHANGE_LP in a trigger whose event names the activating duelist;
+    EVENT_OWNER is SK_CHANGE_LP in a trigger whose event names the card's owner (ON_SENT_TO_GY)."""
     if who == EVENT_WHO:
         if op != "SK_CHANGE_LP" or trigger not in EVENT_CONTROLLER_TRIGGERS:
             raise SystemExit(f"{where}: who {EVENT_WHO} is only for SK_CHANGE_LP in an ON_ANY_SPELL or "
                              f"TRAP_ON_ANY_SPELL entry")
         return EVENT_WHO_ENUM
+    if who == EVENT_OWNER_WHO:
+        if op != "SK_CHANGE_LP" or trigger not in EVENT_OWNER_TRIGGERS:
+            raise SystemExit(f"{where}: who {EVENT_OWNER_WHO} is only for SK_CHANGE_LP in a TRAP_ON_CARD_SENT_TO_GY "
+                             f"entry")
+        return EVENT_OWNER_ENUM
     return _enum_value(WHO_ENUM, who, "who", where)
 
 
@@ -944,6 +981,8 @@ def _skeleton_args(step: dict, card_id: str, filters: FilterTable,
         raise SystemExit(f"{where}: missing keys {sorted(missing)}")
 
     a0 = a1 = a2 = s0 = "0"
+    if op == "SK_ATK_SCALE":
+        a1 = _atk_factor(step, where)
     if op == "SK_CHANGE_POSITION":
         if step["position"] not in POSITION_ENUM:
             raise SystemExit(f"{where}: position {step['position']!r} is not one of {sorted(POSITION_ENUM)}")
@@ -1259,6 +1298,13 @@ def _expand_trigger_entry(s: dict, where: str) -> dict:
     if trigger == "TRAP_ON_MY_STANDBY" and not s.get("stays_on_field", False):
         raise SystemExit(f"{where}: TRAP_ON_MY_STANDBY needs stays_on_field true (it fires only while the "
                          f"trap is face-up)")
+    if "event_filter" in s:
+        if trigger not in EVENT_FILTER_TRIGGERS:
+            raise SystemExit(f"{where}: event_filter is only for {sorted(EVENT_FILTER_TRIGGERS)}, not {trigger}")
+        ef = s["event_filter"]
+        if not isinstance(ef, dict) or "card_kind" not in ef:
+            raise SystemExit(f"{where}: event_filter must be a filter object with card_kind (MONSTER, SPELL, TRAP or "
+                             f"SPELL_OR_TRAP)")
 
     if spec.kind_rule == "CARD":
         if s.get("kind") not in ("SPELL", "TRAP"):
@@ -1295,6 +1341,13 @@ def _expand_trigger_entry(s: dict, where: str) -> dict:
         raise SystemExit(f"{where}: SK_NEGATE_ATTACK is only valid in a TRAP_ON_ATTACK entry")
     for st in steps:
         _check_target_for_trigger(st, trigger, where)
+        if st.get("op") == "SK_ATK_SCALE" and st.get("target") == ATTACKER_TARGET:
+            if trigger not in ATK_SCALE_ATTACKER_TRIGGERS:
+                raise SystemExit(f"{where}: SK_ATK_SCALE with target {ATTACKER_TARGET} is only valid in a "
+                                 f"TRAP_ON_ATTACK entry")
+            if not s.get("stays_on_field", False):
+                raise SystemExit(f"{where}: SK_ATK_SCALE with target {ATTACKER_TARGET} needs stays_on_field true "
+                                 f"(the change ends when this card leaves the field)")
     if "SK_BIND" in ops:
         if trigger != "ACTIVATE" or not s.get("stays_on_field", False):
             raise SystemExit(f"{where}: SK_BIND needs trigger ACTIVATE with stays_on_field true "
@@ -1321,6 +1374,7 @@ def _expand_trigger_entry(s: dict, where: str) -> dict:
         "canActivate": s.get("canActivate"),
         "afterSteps": s.get("afterSteps"),
         "_trigger": trigger,
+        "_event_filter": s.get("event_filter"),
         "_stays": bool(s.get("stays_on_field", False)),
         "_fires": bool(s.get("fires_without_target", False)),
         "_opt": (bool(s.get("opt", spec.opt)) if trigger in OPT_OVERRIDABLE_TRIGGERS
@@ -1488,6 +1542,8 @@ def _script_rows(
                 flag_list.append("EFFECT_FLAG_FIRES_WITHOUT_TARGET")
             if trigger in WINDOW_FLAG_TRIGGERS:
                 flag_list.append(WINDOW_FLAG_TRIGGERS[trigger])
+            if trigger == "TRAP_ON_ATTACK" and any(st.get("op") == "SK_NEGATE_ATTACK" for st in s["steps"]):
+                flag_list.append("EFFECT_FLAG_NEGATES_ATTACK")
             if trigger in PER_COPY_TRIGGERS:
                 flag_list.append("EFFECT_FLAG_PER_COPY")
             flags = " | ".join(flag_list) or "EFFECT_FLAG_NONE"
@@ -1797,6 +1853,9 @@ def render_scripts_table(scripts: list[dict], source_label: str,
 
     filters = FilterTable(card_ids if card_ids is not None else load_card_ids())
     symbols = steps_symbols(scripts)
+    # EffectScript.eventFilter: the filter index of "event_filter" (0 = none). Indexed before the filter table renders.
+    event_filters = [filters.index_for(s["_event_filter"], s["cardId"]) if s.get("_event_filter") else 0
+                     for s in scripts]
     step_blocks = [emit_steps(s["cardId"], sym, s["steps"], filters, s["_trigger"])
                    for s, sym in zip(scripts, symbols)]
 
@@ -1818,7 +1877,7 @@ def render_scripts_table(scripts: list[dict], source_label: str,
         "static const struct EffectScript sEffectScripts[] "
         "__attribute__((section(\".text\"))) = {"
     )
-    for s, sym in zip(scripts, symbols):
+    for s, sym, event_filter in zip(scripts, symbols, event_filters):
         card = s["cardId"]
         kind = KIND_ENUM[s["kind"]]
         meta = META_ENUM[s.get("meta", "NONE")]
@@ -1832,6 +1891,7 @@ def render_scripts_table(scripts: list[dict], source_label: str,
         parts.append(f"    {{ {meta}, 0, 0 }},")
         parts.append(f"    {can},")
         parts.append(f"    {after},")
+        parts.append(f"    {event_filter},")
         parts.append("  },")
     parts.append("};")
     parts.append("")
@@ -1897,6 +1957,9 @@ SKELETON_SAMPLE_SCRIPT = {
         {"op": "SK_TRIBUTE", "filter": {"card_kind": "MONSTER", "face_up_only": True}, "pick": True},
         {"op": "SK_TRIBUTE"},
         {"op": "SK_SEND_SELF_TO_GY"},
+        {"op": "SK_ATK_SCALE", "who": "SELF", "count": "ALL", "factor": "DOUBLE",
+         "filter": {"card_kind": "MONSTER", "type": "MACHINE", "face_up_only": True}},
+        {"op": "SK_ATK_SCALE", "who": "OPP", "count": 1, "factor": "HALF"},
         {"op": "SK_CHANGE_POSITION", "who": "BOTH", "count": 1, "position": "TOGGLE", "pick": True,
          "filter": {"card_kind": "MONSTER", "face_up_only": True}},
         {"op": "SK_CHANGE_POSITION", "who": "OPP", "count": "ALL", "position": "ATTACK"},
@@ -1956,6 +2019,9 @@ SKELETON_TRIGGER_SAMPLES = [
                 "filter": {"card_kind": "MONSTER", "atk_max": 1400, "face_up_only": True}}]},
     {"cardId": "CURSE_OF_DARKNESS", "kind": "TRAP", "trigger": "TRAP_ON_ANY_SPELL", "stays_on_field": True,
      "steps": [{"op": "SK_CHANGE_LP", "who": "EVENT_CONTROLLER", "amount": -1000}]},
+    {"cardId": "FATAL_ABACUS", "kind": "TRAP", "trigger": "TRAP_ON_CARD_SENT_TO_GY", "stays_on_field": True,
+     "event_filter": {"card_kind": "MONSTER"},
+     "steps": [{"op": "SK_CHANGE_LP", "who": "EVENT_OWNER", "amount": -500}]},
     {"cardId": "MYSTICAL_SPACE_TYPHOON", "kind": "SPELL", "trigger": "ACTIVATE",
      "steps": [{"op": "SK_REQUIRE", "who": "SELF", "hand_min": 1, "gy_min": 1, "card_on_field": "DARK_MAGICIAN",
                 "lp_min": 1000, "opp_lp_min": 500, "hand_max": 6},
@@ -2486,7 +2552,71 @@ MONSTER_EVENT_ROW_WANT = {
     "ON_BATTLE_DAMAGE": ("EFFECT_EVENT_ON_BATTLE_DAMAGE", False),
     "ON_OPP_SUMMON": ("EFFECT_EVENT_ON_SUMMON", True),
     "TRAP_ON_ANY_SPELL": ("EFFECT_EVENT_ON_CARD_ACTIVATE", True),
+    "TRAP_ON_CARD_SENT_TO_GY": ("EFFECT_EVENT_ON_SENT_TO_GY", True),
 }
+
+
+# SK_ATK_SCALE, EVENT_OWNER and event_filter rejection cases: (entry, fragment of the SystemExit message).
+ATK_SCALE_REJECTS = [
+    ({"cardId": "LIMITER_REMOVAL", "kind": "SPELL", "trigger": "ACTIVATE",
+      "steps": [{"op": "SK_ATK_SCALE", "who": "SELF", "count": 1}]}, "missing keys ['factor']"),
+    ({"cardId": "LIMITER_REMOVAL", "kind": "SPELL", "trigger": "ACTIVATE",
+      "steps": [{"op": "SK_ATK_SCALE", "who": "SELF", "count": 1, "factor": "TRIPLE"}]}, "factor 'TRIPLE' is not one of"),
+    ({"cardId": "LIMITER_REMOVAL", "kind": "SPELL", "trigger": "ACTIVATE",
+      "steps": [{"op": "SK_ATK_SCALE", "who": "SELF", "count": 1, "factor": "HALF", "pick": True}]},
+     "pick is not used by this op"),
+    ({"cardId": "MIRROR_WALL", "kind": "TRAP", "trigger": "TRAP_ON_ATTACK", "stays_on_field": True,
+      "steps": [{"op": "SK_ATK_SCALE", "target": "ATTACKER", "factor": "HALF", "who": "OPP"}]},
+     "unknown keys ['who']"),
+    ({"cardId": "MIRROR_WALL", "kind": "TRAP", "trigger": "TRAP_ON_ATTACK",
+      "steps": [{"op": "SK_ATK_SCALE", "target": "ATTACKER", "factor": "HALF"}]}, "needs stays_on_field true"),
+    ({"cardId": "MIRROR_WALL", "kind": "TRAP", "trigger": "TRAP_ON_DIRECT_DAMAGE_TAKEN", "stays_on_field": True,
+      "steps": [{"op": "SK_ATK_SCALE", "target": "ATTACKER", "factor": "HALF"}]}, "is only valid in a TRAP_ON_ATTACK"),
+    ({"cardId": "FATAL_ABACUS", "kind": "TRAP", "trigger": "TRAP_ON_ANY_SPELL", "stays_on_field": True,
+      "event_filter": {"card_kind": "MONSTER"},
+      "steps": [{"op": "SK_CHANGE_LP", "who": "SELF", "amount": -500}]}, "event_filter is only for"),
+    ({"cardId": "FATAL_ABACUS", "kind": "TRAP", "trigger": "TRAP_ON_CARD_SENT_TO_GY", "stays_on_field": True,
+      "event_filter": {"level_min": 1},
+      "steps": [{"op": "SK_CHANGE_LP", "who": "EVENT_OWNER", "amount": -500}]}, "event_filter must be a filter object"),
+    ({"cardId": "FATAL_ABACUS", "kind": "TRAP", "trigger": "TRAP_ON_CARD_SENT_TO_GY", "stays_on_field": True,
+      "steps": [{"op": "SK_CHANGE_LP", "who": "OPP", "amount": -500}, {"op": "SK_DRAW", "who": "EVENT_OWNER", "count": 1}]},
+     "who EVENT_OWNER is only for SK_CHANGE_LP"),
+    ({"cardId": "CURSE_OF_DARKNESS", "kind": "TRAP", "trigger": "TRAP_ON_ANY_SPELL", "stays_on_field": True,
+      "steps": [{"op": "SK_CHANGE_LP", "who": "EVENT_OWNER", "amount": -500}]}, "who EVENT_OWNER is only for SK_CHANGE_LP"),
+]
+
+
+def check_sent_to_gy_and_atk_scale() -> None:
+    """Every rejected SK_ATK_SCALE / event_filter / EVENT_OWNER shape raises with its fragment; the sample rows carry the
+    event code, the per-copy flag, the filter index and the owner's duelist."""
+    for entry, fragment in ATK_SCALE_REJECTS:
+        try:
+            render_scripts_table([entry], "in-memory ATK scale rejection")
+        except SystemExit as exc:
+            if fragment not in str(exc):
+                raise SystemExit(f"ATK scale {entry}: message {exc} lacks {fragment!r}")
+            continue
+        raise SystemExit(f"ATK scale {entry} was accepted; it must be rejected")
+    sample = next(s for s in SKELETON_TRIGGER_SAMPLES if s["trigger"] == "TRAP_ON_CARD_SENT_TO_GY")
+    text = render_scripts_table([sample], "in-memory sent-to-GY sample")
+    if "EFFECT_WHO_EVENT_OWNER" not in text:
+        raise SystemExit("who EVENT_OWNER did not render")
+    rows, _ = build_registry_rows({"scripts": [sample], "effects": []})
+    if len(rows) != 1 or rows[0].code != "EFFECT_EVENT_ON_SENT_TO_GY" or "EFFECT_FLAG_PER_COPY" not in rows[0].flags \
+            or "EFFECT_FLAG_STAYS_ON_FIELD" not in rows[0].flags:
+        raise SystemExit(f"sent-to-GY sample registry row is wrong: {[(r.code, r.flags) for r in rows]}")
+    atk = render_scripts_table([{"cardId": "MIRROR_WALL", "kind": "TRAP", "trigger": "TRAP_ON_ATTACK",
+                                 "stays_on_field": True,
+                                 "steps": [{"op": "SK_ATK_SCALE", "target": "ATTACKER", "factor": "HALF"}]}],
+                                "in-memory ATK scale attacker sample")
+    if "EFFECT_ATK_HALF" not in atk or "EFFECT_STEP_ATTACKER" not in atk:
+        raise SystemExit("SK_ATK_SCALE ATTACKER step did not render its factor")
+    negate_rows, _ = build_registry_rows({"scripts": [TRAP_WINDOW_SAMPLE], "effects": []})
+    plain_rows, _ = build_registry_rows({"scripts": [{"cardId": "MIRROR_WALL", "kind": "TRAP", "trigger": "TRAP_ON_ATTACK",
+                                                      "stays_on_field": True, "steps": []}], "effects": []})
+    if "EFFECT_FLAG_NEGATES_ATTACK" not in negate_rows[0].flags or "EFFECT_FLAG_NEGATES_ATTACK" in plain_rows[0].flags:
+        raise SystemExit("EFFECT_FLAG_NEGATES_ATTACK must follow SK_NEGATE_ATTACK")
+    print(f"ATK scale and sent-to-GY ok ({len(ATK_SCALE_REJECTS)} rejections)")
 
 
 def check_monster_event_rows() -> None:
@@ -2562,6 +2692,7 @@ def check_skeleton_sample() -> int:
     check_counter_rejections()
     check_bind_rejections()
     check_trap_window_rejections()
+    check_sent_to_gy_and_atk_scale()
     check_trap_event_rejections()
     check_monster_event_rejections()
     check_monster_event_rows()

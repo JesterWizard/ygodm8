@@ -664,3 +664,31 @@ const struct TimedDuelLayout sScreenshotLayout_RingOfDestruction APPEND_RODATA =
   2,
   CARD_NONE,
 };
+
+/* Limiter Removal is in the player's hand (hand col 0). The player has two face-up Normal Machine monsters in Attack Position:
+ * Cyber Falcon (1400 ATK, col 0) and Mechanical Spider (400 ATK, col 1). The opponent has one vanilla monster, Blue-Eyes White
+ * Dragon (3000 ATK, col 0), with no duel-start popup. Input: wait 300 for the board, A on Limiter Removal in hand, then activate
+ * it from the menu. Expect both Machines at double ATK (Cyber Falcon 2800, Mechanical Spider 800), Limiter Removal in the
+ * player's Graveyard, and both Machines still on the field until the End Phase (they are destroyed then). */
+const struct TimedDuelLayout sScreenshotLayout_LimiterRemoval APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(BLUE_EYES_WHITE_DRAGON), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(CYBER_FALCON), TD_ATK(MECHANICAL_SPIDER), TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_FACEUP(LIMITER_REMOVAL), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+};

@@ -9,7 +9,7 @@
 #include "draining_shield.h"
 #include "embodiment_of_apophis.h"
 #include "fairy_box.h"
-#include "mirror_wall.h"
+#include "effect_trap_window.h"
 #include "cyber_barrier_dragon.h"
 #include "elemental_hero_core.h"
 #include "elemental_hero_ice_edge.h"
@@ -199,7 +199,7 @@ void TryResumeInterruptedAttackAfterDrainingShield(void)
   }
 
   TryApplyFairyBoxToPendingAction();
-  TryApplyMirrorWallToPendingAction();
+  TrapWindow_RunAttackPassThrough();
   TryApplyElementalHeroCoreAtkDouble();
   TryApplyCatsEarTribeToPendingAction();
   TryApplySpiritRyuToPendingAction();

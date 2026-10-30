@@ -21,4 +21,9 @@ extern u8 gTrapWindowKind;
  * trap_effect_hooks.c. */
 bool32 TrapWindow_IsTriggered(u8 window);
 
+/* Called where an attack goes on after the attack window (the code that sets the pending action). Runs the TRAP_ON_ATTACK
+ * rows that do not negate (no SK_NEGATE_ATTACK), for each face-up or Set trap of the defender that passes its gate, then
+ * re-syncs the battle stats. Such a row never cancels the attack; Mirror Wall halves the attacker here. */
+void TrapWindow_RunAttackPassThrough(void);
+
 #endif /* GUARD_EFFECT_TRAP_WINDOW_H */

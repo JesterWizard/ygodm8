@@ -312,15 +312,17 @@ static u8 BackrowTurnRowOf(u8 fixedDuelist)
   return INACTIVE_DUELIST_BACKROW;
 }
 
-/* One backrow row's copy of owner, by the rules below. skip counts the matches to pass (see TrapEventCopy). */
-static struct DuelCard *TrapCopyOnRow(u16 owner, u8 row, u8 stays, u8 faceUpOnly, u8 *skip)
+/* One backrow row's copy of owner, by the rules below. skip counts the matches to pass (see TrapEventCopy). exclude (may be
+ * NULL) is a zone that is never a copy: a trap does not react to its own leaving (ON_SENT_TO_GY). */
+static struct DuelCard *TrapCopyOnRow(u16 owner, u8 row, u8 stays, u8 faceUpOnly, u8 *skip,
+                                      const struct DuelCard *exclude)
 {
   u8 col;
 
   for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
     struct DuelCard *zone = gTurnZones[row][col];
 
-    if (zone == NULL || zone->id != owner)
+    if (zone == NULL || zone->id != owner || zone == exclude)
       continue;
     if (faceUpOnly) {
       if (!EffectZone_IsFaceUpForEffects(zone))
@@ -349,11 +351,11 @@ static struct DuelCard *TrapEventCopy(u16 owner, u8 fixedDuelist, u8 copyIndex, 
 
   if (owner == CARD_NONE || fixedDuelist > DUEL_OPPONENT || Duel_IsCardActivationBlocked(owner))
     return NULL;
-  return TrapCopyOnRow(owner, BackrowTurnRowOf(fixedDuelist), Effect_CardStaysOnField(owner), faceUpOnly, &skip);
+  return TrapCopyOnRow(owner, BackrowTurnRowOf(fixedDuelist), Effect_CardStaysOnField(owner), faceUpOnly, &skip, NULL);
 }
 
-/* TRAP_ON_ANY_SPELL: the copyIndex-th copy on either backrow (the active duelist's first), by the same rules. */
-static struct DuelCard *TrapEventCopyAnySide(u16 owner, u8 copyIndex)
+/* The copyIndex-th copy on either backrow (the active duelist's first), by the same rules, never exclude. */
+static struct DuelCard *TrapEventCopyAnySideExcept(u16 owner, u8 copyIndex, const struct DuelCard *exclude)
 {
   u8 skip = copyIndex;
   u8 stays;
@@ -362,10 +364,16 @@ static struct DuelCard *TrapEventCopyAnySide(u16 owner, u8 copyIndex)
   if (owner == CARD_NONE || Duel_IsCardActivationBlocked(owner))
     return NULL;
   stays = Effect_CardStaysOnField(owner);
-  zone = TrapCopyOnRow(owner, ACTIVE_DUELIST_BACKROW, stays, FALSE, &skip);
+  zone = TrapCopyOnRow(owner, ACTIVE_DUELIST_BACKROW, stays, FALSE, &skip, exclude);
   if (zone == NULL)
-    zone = TrapCopyOnRow(owner, INACTIVE_DUELIST_BACKROW, stays, FALSE, &skip);
+    zone = TrapCopyOnRow(owner, INACTIVE_DUELIST_BACKROW, stays, FALSE, &skip, exclude);
   return zone;
+}
+
+/* TRAP_ON_ANY_SPELL: the copyIndex-th copy on either backrow (the active duelist's first), by the same rules. */
+static struct DuelCard *TrapEventCopyAnySide(u16 owner, u8 copyIndex)
+{
+  return TrapEventCopyAnySideExcept(owner, copyIndex, NULL);
 }
 
 /* Sets ctx->zone to the trap copy on fixedDuelist's backrow and TRUE when the copy's steps have a target (the
@@ -392,6 +400,29 @@ u8 EffectCond_SkelTrapAnySpell(struct EffectCtx *ctx)
   if (ev == NULL || ctx->effect == NULL || !(ev->flags & EFFECT_EVENT_ACTIVATE_SPELL))
     return FALSE;
   zone = TrapEventCopyAnySide(ctx->effect->cardId, ctx->copyIndex);
+  if (zone == NULL)
+    return FALSE;
+  ctx->zone = zone;
+  return EffectCond_SkeletonGate(ctx);
+}
+
+/* TRAP_ON_CARD_SENT_TO_GY: EFFECT_EVENT_ON_SENT_TO_GY. The copy may be on either backrow (as Skull Invitation was). The
+ * sent card must match the row's event_filter (the script's eventFilter, 0 = any). A copy never reacts to its own
+ * leaving: the zone the event names is not a copy. Then the skeleton gate, as the other trap events. */
+u8 EffectCond_SkelTrapCardSentToGy(struct EffectCtx *ctx)
+{
+  const struct EffectEvent *ev = ctx->event;
+  const struct EffectScript *script;
+  struct DuelCard *zone;
+
+  if (ev == NULL || ctx->effect == NULL || ev->type != EFFECT_EVENT_ON_SENT_TO_GY)
+    return FALSE;
+  if (ev->controller > DUEL_OPPONENT || ev->cardId == CARD_NONE)
+    return FALSE;
+  script = EffectScript_GetByIndex(ctx->effect->scriptIndex);
+  if (script == NULL || !EffectFilter_MatchCard(script->eventFilter, ev->cardId, ev->zone, NULL))
+    return FALSE;
+  zone = TrapEventCopyAnySideExcept(ctx->effect->cardId, ctx->copyIndex, ev->zone);
   if (zone == NULL)
     return FALSE;
   ctx->zone = zone;

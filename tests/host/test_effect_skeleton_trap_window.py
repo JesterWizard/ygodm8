@@ -65,7 +65,7 @@ class TestTrapOnAttackRows(unittest.TestCase):
         self.assertEqual(row.type_name, "EFFECT_TYPE_ACTIVATE")
         self.assertEqual(row.code, "EFFECT_CODE_ACTIVATE")
         self.assertEqual(row.condition, "EffectCond_SkeletonGate")
-        self.assertEqual(row.flags, "EFFECT_FLAG_WINDOW_ATTACK")
+        self.assertEqual(row.flags, "EFFECT_FLAG_WINDOW_ATTACK | EFFECT_FLAG_NEGATES_ATTACK")  # S5b: the default entry negates
 
     def test_window_flag_is_a_new_bit_after_per_copy(self):
         text = _read(EFFECT_H)
@@ -74,7 +74,7 @@ class TestTrapOnAttackRows(unittest.TestCase):
 
     def test_stays_on_field_is_allowed_and_sets_the_stays_flag_without_a_self_destroy(self):
         rows = _rows(_trap_entry(stays_on_field=True))
-        self.assertEqual(rows[0].flags, "EFFECT_FLAG_STAYS_ON_FIELD | EFFECT_FLAG_WINDOW_ATTACK")
+        self.assertEqual(rows[0].flags, "EFFECT_FLAG_STAYS_ON_FIELD | EFFECT_FLAG_WINDOW_ATTACK | EFFECT_FLAG_NEGATES_ATTACK")  # S5b
         expanded = GEN.expand_scripts([_trap_entry(stays_on_field=True)])[0]
         self.assertNotIn("SK_DESTROY_SELF", [s["op"] for s in expanded["steps"]])
 
@@ -193,7 +193,8 @@ class TestNegateAttack(unittest.TestCase):
         names = re.findall(r"\bEFFECT_SCRIPT_SK_[A-Z_]+\b", _read(EFFECT_SCRIPTS_H))
         self.assertLess(names.index("EFFECT_SCRIPT_SK_DESTROY_SELF"), names.index("EFFECT_SCRIPT_SK_NEGATE_ATTACK"))
         self.assertLess(names.index("EFFECT_SCRIPT_SK_NEGATE_ATTACK"), names.index("EFFECT_SCRIPT_SK_NEGATE"))
-        self.assertEqual(names[-1], "EFFECT_SCRIPT_SK_NEGATE")
+        self.assertLess(names.index("EFFECT_SCRIPT_SK_NEGATE"), names.index("EFFECT_SCRIPT_SK_ATK_SCALE"))  # S5b
+        self.assertEqual(names[-1], "EFFECT_SCRIPT_SK_ATK_SCALE")
 
     def test_op_map_and_no_argument_spec(self):
         self.assertEqual(GEN.OP_ENUM["SK_NEGATE_ATTACK"], "EFFECT_SCRIPT_SK_NEGATE_ATTACK")
@@ -224,7 +225,7 @@ class TestNegateAttack(unittest.TestCase):
 
     def test_skeleton_range_still_covers_the_new_op(self):
         text = _read(SKELETON_OPS_C)
-        self.assertIn("op <= EFFECT_SCRIPT_SK_NEGATE", text)
+        self.assertIn("op <= EFFECT_SCRIPT_SK_ATK_SCALE", text)
 
 
 class TestAttackWindowWiring(unittest.TestCase):
@@ -291,10 +292,11 @@ class TestManifestUnchanged(unittest.TestCase):
 
     def test_no_real_card_uses_the_new_forms(self):
         text = _read(MANIFEST)
-        self.assertNotIn("SK_NEGATE_ATTACK", text)
         data = json.loads(text)
+        negate = [s["cardId"] for s in data.get("scripts", []) if any(st.get("op") == "SK_NEGATE_ATTACK" for st in s.get("steps", []))]
+        self.assertEqual(negate, ["ATTACK_GUIDANCE_ARMOR"])  # S5b: only the row that ends the attack negates it
         attack = [s["cardId"] for s in data.get("scripts", []) if s.get("trigger") == "TRAP_ON_ATTACK"]
-        self.assertEqual(attack, ["ATTACK_GUIDANCE_ARMOR", "MAGICIANS_CIRCLE"])  # S5a converts Magician's Circle
+        self.assertEqual(attack, ["ATTACK_GUIDANCE_ARMOR", "MAGICIANS_CIRCLE", "MIRROR_WALL"])  # S5a Magician's Circle, S5b Mirror Wall
 
 
 if __name__ == "__main__":

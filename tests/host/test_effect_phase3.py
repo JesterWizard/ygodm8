@@ -44,7 +44,7 @@ class TestEffectPhase3(unittest.TestCase):
         self.assertIn("gEffectOptUsedIds", ram)
         self.assertIn("gEffectOptUsedCount", ram)
         self.assertIn("gEffectActivationNegated", ram)
-        self.assertIn("960", ram)  # 10 events * 24 subscribers * 4
+        self.assertIn("0x680", ram)  # 13 events * 32 subscribers * 4 (S5b: ON_SENT_TO_GY added; the old 10 * 24 was stale)
 
     def test_emit_sites(self):
         helpers = read("src_custom/duel_helpers.c")

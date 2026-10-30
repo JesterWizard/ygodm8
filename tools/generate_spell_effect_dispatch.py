@@ -44,7 +44,6 @@ TRAP_SPELL_DISPATCH_STEMS = frozenset({
     "harpies_feather_storm",
     "hysteric_party",
     "level_limit_area_a",
-    "skull_invitation",
 })
 
 # LynJump replacements on vanilla Effect* — routed via spellEffect enum, not card-id switch

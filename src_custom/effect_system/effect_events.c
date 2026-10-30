@@ -355,6 +355,59 @@ void EffectEvent_EmitBattleDestroys(u8 winnerDuelist, u16 cardId, struct DuelCar
   EffectEvent_Emit(&ev);
 }
 
+/* ON_SENT_TO_GY. The detection is the one the legacy Skull Invitation hook used (ClearZone of a field zone): a copy that
+ * goes to or from a hand slot is not a send (EffectEvent_ShouldSuppressSentToGyOnCopy sets gSuppressSentToGyEvent in
+ * CopyCard), and the AI simulation (gHideEffectText) reports nothing. The flag is read and cleared on every ClearZone, as
+ * it always was. */
+extern u8 gSuppressSentToGyEvent;
+
+u8 EffectEvent_ShouldSuppressSentToGyOnCopy(const struct DuelCard *dst, const struct DuelCard *src)
+{
+  if (GetDuelistForZone(src) == 0xFF)
+    return FALSE;
+  /* Copying TO a hand slot (draw / return-to-hand): the ClearZone on the source zone is a copy to a field zone. */
+  if (Duel_ZoneIsHandSlot(dst))
+    return TRUE;
+  /* Copying FROM a hand slot (play a card from hand): the ClearZone on the source hand slot is the placement cleanup. */
+  if (Duel_ZoneIsHandSlot(src))
+    return TRUE;
+  return FALSE;
+}
+
+void EffectEvent_EmitSentToGraveyard(struct DuelCard *zone)
+{
+  struct EffectEvent ev;
+  u8 suppress = gSuppressSentToGyEvent;
+  u8 fixedDuelist;
+  u8 fixedRow;
+  u8 col;
+
+  gSuppressSentToGyEvent = FALSE;
+
+  if (suppress || gHideEffectText)
+    return;
+  if (zone == NULL || zone->id == CARD_NONE)
+    return;
+  fixedDuelist = GetDuelistForZone(zone);
+  if (fixedDuelist == 0xFF)
+    return;
+
+  ev.type = EFFECT_EVENT_ON_SENT_TO_GY;
+  ev.cardId = zone->id;
+  ev.fixedRow = 0xFF;
+  ev.col = 0xFF;
+  ev.controller = fixedDuelist;
+  ev.flags = 0;
+  ev.param = 0;
+  ev.zone = zone;
+
+  if (Duel_FindFixedZone(zone, &fixedRow, &col)) {
+    ev.fixedRow = fixedRow;
+    ev.col = col;
+  }
+  EffectEvent_Emit(&ev);
+}
+
 void EffectEvent_RequestActivationNegate(void)
 {
   gEffectActivationNegated = TRUE;

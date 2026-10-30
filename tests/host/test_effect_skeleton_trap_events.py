@@ -165,7 +165,7 @@ class TestTrapEventSpecs(unittest.TestCase):
                                 capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, msg=result.stdout + result.stderr)
         self.assertIn("trap event rejections ok (10 cases)", result.stdout)
-        self.assertIn("trigger samples ok (24 triggers", result.stdout)  # S4b adds a PERMANENT sample
+        self.assertIn("trigger samples ok (25 triggers", result.stdout)  # S4b adds a PERMANENT sample
 
 
 class TestPilotManifest(unittest.TestCase):
@@ -181,7 +181,7 @@ class TestPilotManifest(unittest.TestCase):
         entries = _manifest_scripts("ATTACK_GUIDANCE_ARMOR")
         self.assertEqual(len(entries), 1)
         self.assertEqual(entries[0]["trigger"], "TRAP_ON_ATTACK")
-        self.assertEqual(entries[0]["steps"], [{"op": "SK_DESTROY", "target": "ATTACKER"}])
+        self.assertEqual(entries[0]["steps"], [{"op": "SK_DESTROY", "target": "ATTACKER"}, {"op": "SK_NEGATE_ATTACK"}])  # S5b
         self.assertNotIn("stays_on_field", entries[0])
 
     def test_robbin_goblin_discards_for_the_opponent_and_stays(self):
@@ -239,7 +239,7 @@ class TestBattleEvents(unittest.TestCase):
         self.assertLess(text.index("EFFECT_EVENT_ON_CARD_ACTIVATE,"), text.index("EFFECT_EVENT_ON_BATTLE_DAMAGE,"))
         names = [n for n, _ in GEN._enum_items(EFFECT_EVENTS_H, "EffectEventId")]
         self.assertEqual(names[-1], "EFFECT_EVENT_COUNT")
-        self.assertEqual(names[-3:-1], ["EFFECT_EVENT_ON_BATTLE_DAMAGE", "EFFECT_EVENT_ON_BATTLE_DESTROYS"])
+        self.assertEqual(names[-3:-1], ["EFFECT_EVENT_ON_BATTLE_DESTROYS", "EFFECT_EVENT_ON_SENT_TO_GY"])  # S5b adds ON_SENT_TO_GY
         self.assertIn("#define EFFECT_EVENT_BATTLE_DIRECT 0x01", text)
 
     def test_emitters_are_defined_and_declared(self):

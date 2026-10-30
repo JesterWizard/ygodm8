@@ -127,7 +127,7 @@ class TestLayouts(unittest.TestCase):
             self.assertIn("CARD_NONE,", _layout_initializer(name), msg=name)
 
     def test_mechanics_table_still_has_23_entries(self):
-        self.assertEqual(_read(MECH_TABLE).count("MECHANICS_TUTORIAL_ENTRY("), 27)  # S4b appends Ryu-Kishin Clown and Ojama Trio; B4 Horus LV6; S5a Ring of Destruction
+        self.assertEqual(_read(MECH_TABLE).count("MECHANICS_TUTORIAL_ENTRY("), 28)  # S5b appends Limiter Removal. S4b appends Ryu-Kishin Clown and Ojama Trio; B4 Horus LV6; S5a Ring of Destruction
 
     def test_theinen_layout_comment_names_three_tributes_and_the_vanilla_opponent(self):
         text = _read(LAYOUTS_C)

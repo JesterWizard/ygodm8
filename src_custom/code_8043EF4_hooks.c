@@ -17,7 +17,6 @@
 #include "mask_of_restrict.h"
 #include "soul_exchange.h"
 #include "fairy_box.h"
-#include "mirror_wall.h"
 #include "cyber_barrier_dragon.h"
 #include "neo_spacian_glow_moss.h"
 #include "red_dragon_archfiend.h"
@@ -169,7 +168,6 @@
 #include "diffusion_wave_motion.h"
 #include "toll.h"
 #include "call_of_the_haunted.h"
-#include "skull_invitation.h"
 #include "self_destruct_button.h"
 #include "the_dark_door.h"
 #include "harpie_lady_phoenix_formation.h"
@@ -215,7 +213,6 @@ void TryEnableValhallaHallOfTheFallenIgnitionAfterPlacement(void);
 u8 IsActivatedUltimateOfferingZone(const struct DuelCard *zone);
 void MarkUltimateOfferingJustSet(struct DuelCard *zone);
 void MarkFairyBoxJustSet(struct DuelCard *zone);
-void MarkMirrorWallJustSet(struct DuelCard *zone);
 void MarkBottomlessShiftingSandJustSet(struct DuelCard *zone);
 unsigned IsTrapTriggered(void);
 void ActivateTrapEffect(u16 lp);
@@ -1688,7 +1685,6 @@ void sub_80449D8__Replacement(void)
       CourtOfJustice_FinishHandPlacement(gFixedZones[placedRow][placedCol]);
     MarkUltimateOfferingJustSet(gFixedZones[placedRow][placedCol]);
     MarkFairyBoxJustSet(gFixedZones[placedRow][placedCol]);
-    MarkMirrorWallJustSet(gFixedZones[placedRow][placedCol]);
     MarkBottomlessShiftingSandJustSet(gFixedZones[placedRow][placedCol]);
     TryEnableUltimateOfferingExtraSummonAfterPlacement();
     TryEnableCourtOfJusticeIgnitionAfterPlacement();
@@ -1843,7 +1839,7 @@ void sub_8044570__Replacement(void)
           gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]->id);
       PerformDirectAttackOrRedirectToEmbodimentOfApophis(gDuelCursor.currentX);
       TryApplyFairyBoxToPendingAction();
-      TryApplyMirrorWallToPendingAction();
+      TrapWindow_RunAttackPassThrough();
       TryApplyElementalHeroCoreAtkDouble();
       TryApplyElementalHeroCoreAtkDouble();
       TryApplyCatsEarTribeToPendingAction();
@@ -2037,7 +2033,7 @@ void TryAttackWithMonster__Replacement(void)
       Flavian_OnAttackDeclare();
       SetAttackAction(gDuelCursor.destX, gDuelCursor.currentX);
       TryApplyFairyBoxToPendingAction();
-      TryApplyMirrorWallToPendingAction();
+      TrapWindow_RunAttackPassThrough();
       TryApplyElementalHeroCoreAtkDouble();
       TryApplyCatsEarTribeToPendingAction();
       TryApplySpiritRyuToPendingAction();

@@ -182,7 +182,7 @@ class TestEventController(unittest.TestCase):
 
     def test_runtime_routes_it_to_the_event_duelist(self):
         ops = _read(SKELETON_OPS_C)
-        self.assertIn("if (step->a0 == EFFECT_WHO_EVENT_CONTROLLER)", ops)
+        self.assertIn("if (step->a0 == EFFECT_WHO_EVENT_CONTROLLER || step->a0 == EFFECT_WHO_EVENT_OWNER)", ops)
         self.assertIn("return ChangeLpFor(run->eventDuelist, step, run);", ops)
         effect = _read(EFFECT_C)
         self.assertIn("run->eventDuelist = TurnDuelistOfFixed(ev->controller);", effect)

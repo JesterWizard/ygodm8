@@ -1,5 +1,4 @@
 #include "global.h"
-#include "effect_trap_window.h"
 #include "ancient_gear_attack_lock.h"
 #include "common-chax.h"
 #include "aroma_jar.h"
@@ -10,7 +9,7 @@
 #include "duel.h"
 #include "effect.h"
 #include "fairy_box.h"
-#include "mirror_wall.h"
+#include "effect_trap_window.h"
 #include "cyber_barrier_dragon.h"
 #include "morphtronic_boomboxen.h"
 #include "elemental_hero_core.h"
@@ -254,7 +253,7 @@ static void AiAttackDirect(struct DuelCard *attacker) {
   TryShowElementalHeroKnospeDirectAttackText(attacker->id);
   PerformDirectAttackOrRedirectToEmbodimentOfApophis(AiFixedColForZone(attacker, fixedRow));
   TryApplyFairyBoxToPendingAction();
-  TryApplyMirrorWallToPendingAction();
+  TrapWindow_RunAttackPassThrough();
   TryApplyElementalHeroCoreAtkDouble();
   TryApplyCatsEarTribeToPendingAction();
   TryApplySpiritRyuToPendingAction();
@@ -335,7 +334,7 @@ static void AiAttackMonster(struct DuelCard *attacker, struct DuelCard *defender
 
   SetAttackAction(playerCol, opponentCol);
   TryApplyFairyBoxToPendingAction();
-  TryApplyMirrorWallToPendingAction();
+  TrapWindow_RunAttackPassThrough();
   TryApplyElementalHeroCoreAtkDouble();
   TryApplyCatsEarTribeToPendingAction();
   TryApplySpiritRyuToPendingAction();

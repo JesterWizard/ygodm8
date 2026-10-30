@@ -15010,13 +15010,10 @@
       "password": [9, 8, 1, 2, 6, 7, 5, 9],
       "description": {
         "symbol": "gDescription_SkullInvitation",
-        "pages": "Each time a card(s) is sent to the Graveyard, inflict 300 damage to its owner for each card sent."
+        "pages": "Each time a card is sent from the field to the Graveyard, its owner takes 300 damage."
       },
       "effect_texts": {
-        "popup_1": [
-          "When a card leaves the field and is not returned.",
-          "to the hand, its owner takes 300LP damage."
-        ]
+        "popup_1": "Each time a card is sent from the field to the Graveyard, its owner takes 300 damage."
       }
     },
     {
@@ -15255,13 +15252,10 @@
       "password": [7, 7, 5, 7, 5, 2, 5, 1],
       "description": {
         "symbol": "gDescription_LimiterRemoval",
-        "pages": "Double the ATK of all Machine monsters you currently control, until the end of this turn. During the End Phase of this turn, destroy those monsters."
+        "pages": "Double the ATK of all face-up Machine monsters you control. Destroy them during the End Phase."
       },
       "effect_texts": {
-        "popup_1": [
-          "Double the ATK of all Machine-Type monsters on your side of the field.",
-          "They will then be destroyed at the end of the turn."
-        ]
+        "popup_1": "Double the ATK of all face-up Machine monsters you control. Destroy them during the End Phase."
       },
       "big_art": "src_custom/assets/cards/80x80/limiter_removal.huff",
       "big_palette": "src_custom/assets/cards/80x80/limiter_removal.gbapal",
@@ -17564,10 +17558,10 @@
       "password": [2, 2, 3, 5, 9, 9, 8, 0],
       "description": {
         "symbol": "gDescription_MirrorWall",
-        "pages": "Each of your opponent's monsters that conducted an attack while this card was face-up on the field has its ATK halved as long as this card remains on the field. During each of your Standby Phases, pay 2000 LP or destroy this card."
+        "pages": "While this card is face-up, each monster your opponent controls that declares an attack has its ATK halved."
       },
       "effect_texts": {
-        "popup_1": "Halve the ATK of the opponent's attacking monster."
+        "popup_1": "While this card is face-up, each monster your opponent controls that declares an attack has its ATK halved."
       }
     },
     {
@@ -23072,10 +23066,10 @@
       "password": [7, 7, 9, 1, 0, 0, 4, 5],
       "description": {
         "symbol": "gDescription_FatalAbacus",
-        "pages": "Each time 1 monster is sent from the field to the Graveyard, inflict 500 points of damage per card to the respective card owner's Life Points."
+        "pages": "Each time a monster is sent from the field to the Graveyard, its owner takes 500 damage."
       },
       "effect_texts": {
-        "popup_1": "Each time 1 monster is sent from the field to the Graveyard, inflict 500 points of damage per card to the respective card owner's Life Points."
+        "popup_1": "Each time a monster is sent from the field to the Graveyard, its owner takes 500 damage."
       }
     },
     {

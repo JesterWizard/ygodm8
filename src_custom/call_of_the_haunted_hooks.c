@@ -10,7 +10,7 @@
 #include "debug_ruleset.h"
 #include "duel_helpers.h"
 #include "fairy_box.h"
-#include "mirror_wall.h"
+#include "effect_trap_window.h"
 #include "cyber_barrier_dragon.h"
 #include "elemental_hero_core.h"
 #include "elemental_hero_ice_edge.h"
@@ -407,7 +407,7 @@ void TryResumeInterruptedAttackAfterCallOfTheHaunted(void)
   sRevivedMonsterTurnCol = 0xFF;
 
   TryApplyFairyBoxToPendingAction();
-  TryApplyMirrorWallToPendingAction();
+  TrapWindow_RunAttackPassThrough();
   TryApplyElementalHeroCoreAtkDouble();
   TryApplyCatsEarTribeToPendingAction();
   TryApplySpiritRyuToPendingAction();

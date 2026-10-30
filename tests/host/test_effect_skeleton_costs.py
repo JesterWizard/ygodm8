@@ -141,7 +141,7 @@ class TestCostRejections(unittest.TestCase):
 
     def test_enum_has_the_three_new_ops_before_sk_negate(self):
         header = _read(EFFECT_SCRIPTS_H)
-        self.assertLess(header.index("EFFECT_SCRIPT_SK_REQUIRE"), header.index("EFFECT_SCRIPT_SK_NEGATE\n"))
+        self.assertLess(header.index("EFFECT_SCRIPT_SK_REQUIRE"), header.index("EFFECT_SCRIPT_SK_NEGATE,\n"))
         self.assertLess(header.index("EFFECT_SCRIPT_SK_TRIBUTE"), header.index("EFFECT_SCRIPT_SK_REQUIRE"))
         for name in ("EFFECT_SCRIPT_SK_TRIBUTE", "EFFECT_SCRIPT_SK_SEND_SELF_TO_GY", "EFFECT_SCRIPT_SK_REQUIRE"):
             self.assertIn(name, GEN.OP_ENUM.values())

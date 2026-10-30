@@ -190,8 +190,6 @@ enum DuelActionResult Duel_TryResolveDestroyActiveMonstersBurnPerThroughTraps(u1
 enum DuelActionResult Duel_MillDeckDifferenceToMatchOpponent(u8 updateGfx);
 void Duel_ShowTrapResponseText(u16 trapId, u16 originCardId);
 
-void Duel_ResetDestroyMaskState(u8 *destroyMask, u8 *fixedMonsterRow);
-void Duel_DestroyMaskedMonstersFromState(u8 *destroyMask, u8 *fixedMonsterRow);
 void Duel_ResolveEquipStatBoost(struct DuelCard *target, struct DuelCard *spellZone,
                                 u16 spellId, u8 stages);
 

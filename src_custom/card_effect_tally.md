@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `1163` effects
+- `1159` effects
 
 ## Tally
 
@@ -57,7 +57,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `spell_effects` | `Kaiser Colosseum` | `src_custom/spell_effects/kaiser_colosseum.c` |
 | `spell_effects` | `Level Limit Area B` | `src_custom/spell_effects/level_limit_area_b.c` |
 | `spell_effects` | `The Forceful Sentry` | `src_custom/spell_effects/the_forceful_sentry.c` |
-| `spell_effects` | `Limiter Removal` | `src_custom/spell_effects/limiter_removal.c` |
 | `spell_effects` | `Card Destruction` | `src_custom/spell_effects/card_destruction.c` |
 | `spell_effects` | `Dark Room Of Nightmare` | `src_custom/spell_effects/dark_room_of_nightmare.c` |
 | `spell_effects` | `Graceful Charity` | `src_custom/spell_effects/graceful_charity.c` |
@@ -104,9 +103,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `trap_effects` | `Ultimate Offering` | `src_custom/trap_effects/ultimate_offering.c` |
 | `turn_effects` | `Ultimate Offering` | `src_custom/trap_effects/ultimate_offering.c` |
 | `trap_effects` | `Fairy Box` | `src_custom/trap_effects/fairy_box.c` |
-| `trap_effects` | `Mirror Wall` | `src_custom/trap_effects/mirror_wall.c` |
 | `trap_effects` | `Dust Tornado` | `src_custom/trap_effects/dust_tornado.c` |
-| `turn_effects` | `Mirror Wall` | `src_custom/trap_effects/mirror_wall.c` |
 | `trap_effects` | `Magic Jammer` | `src_custom/trap_effects/magic_jammer.c` |
 | `trap_effects` | `Seven Tools of the Bandit` | `src_custom/trap_effects/seven_tools_of_the_bandit.c` |
 | `trap_effects` | `Rivalry of Warlords` | `src_custom/trap_effects/rivalry_of_warlords.c` |
@@ -126,7 +123,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `trap_effects` | `World Suppression` | `src_custom/trap_effects/world_suppression.c` |
 | `trap_effects` | `Gift Of The Mystical Elf` | `src_custom/trap_effects/gift_of_the_mystical_elf.c` |
 | `trap_effects` | `Reckless Greed` | `src_custom/trap_effects/reckless_greed.c` |
-| `trap_effects` | `Skull Invitation` | `src_custom/trap_effects/skull_invitation.c` |
 | `trap_effects` | `Self-Destruct Button` | `src_custom/trap_effects/self_destruct_button.c` |
 | `trap_effects` | `Blasting The Ruins` | `src_custom/trap_effects/blasting_the_ruins.c` |
 | `trap_effects` | `Solar Ray` | `src_custom/trap_effects/solar_ray.c` |

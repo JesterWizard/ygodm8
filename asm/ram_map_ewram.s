@@ -84,8 +84,6 @@ _kernel_malloc_ewram_array gPowerBondAtkBonus, 0x28
 @ Power Bond End Phase burn pending for the turn player (2 bytes).
 _kernel_malloc_ewram gPowerBondEndPhaseBurn, 2
 
-@ Mirror Wall permanent ATK-halve flags keyed by gDuel.board cell index (20 cells x 1 byte).
-_kernel_malloc_ewram_array gMirrorWallHalvedMask, 0x14
 _kernel_malloc_ewram gCyberBarrierDragonUsedMask, 4
 
 @ Gaia fusion effect: permanent target ATK delta keyed by board cell (20 cells x 2 bytes).
@@ -318,9 +316,6 @@ _kernel_malloc_ewram gVideoPlayerFrameIndex, 2
 
 @ -- End-of-turn field spell destruction ---------------------------------------
 
-@ Limiter Removal: destroy mask and fixed monster row (Duel_ResetDestroyMaskState helpers).
-_kernel_malloc_ewram gLimiterRemovalDestroyMask, 1
-_kernel_malloc_ewram gLimiterRemovalFixedMonsterRow, 1
 @ Skeleton SK_DESTROY_AT_END_PHASE: u16[2][MAX_ZONES_IN_ROW] card ids (0 = empty), row 0 = player monster row.
 _kernel_malloc_ewram_array gEffectDelayedDestroyIds, 0x14
 @ Skeleton Spell Counters (SK_ADD_COUNTER / SK_REMOVE_COUNTER): u8[2][MAX_ZONES_IN_ROW], row 0 = player monster row.
@@ -330,6 +325,11 @@ _kernel_malloc_ewram_array gEffectZoneCounters, 0xA
 _kernel_malloc_ewram_array gEffectTurnStageIds, 0x14
 @ Signed stage amount per cell (paired with gEffectTurnStageIds): s8[2][MAX_ZONES_IN_ROW].
 _kernel_malloc_ewram_array gEffectTurnStageAmounts, 0xA
+@ Skeleton ATK scale (SK_ATK_SCALE, effect_atk_scale.c): s16[2][MAX_ZONES_IN_ROW] ATK change per fixed monster cell.
+_kernel_malloc_ewram_array gEffectAtkScaleDelta, 0x14
+@ Attack trap that halved the cell's monster (u16[2][MAX_ZONES_IN_ROW], CARD_NONE = none) and the change it made (s16).
+_kernel_malloc_ewram_array gEffectAtkTrapIds, 0x14
+_kernel_malloc_ewram_array gEffectAtkTrapAmounts, 0x14
 @ ponytail: pad keeps EWRAM layout stable; Heated Heart stats come from dynamic equip link.
 _kernel_malloc_ewram gHeatedHeartPad, 2
 
@@ -352,8 +352,8 @@ _kernel_malloc_ewram gDeferGraveyardDrawBattleResolve, 1
 _kernel_malloc_ewram gPendingGraveyardDrawFixedDuelist, 1
 @ TRUE when the most recent graveyard sentinel write came from a field zone, not hand.
 _kernel_malloc_ewram gGraveyardSendWasFromField, 1
-@ TRUE when the next field ClearZone came from a return-to-hand copy, not destruction.
-_kernel_malloc_ewram gSuppressSkullInvitationDamage, 1
+@ TRUE when the next field ClearZone came from a return-to-hand copy, not destruction (no ON_SENT_TO_GY event; effect_events.c).
+_kernel_malloc_ewram gSuppressSentToGyEvent, 1
 _kernel_malloc_ewram gFamiliarKnightBattleDestroyPending, 1
 _kernel_malloc_ewram gElementalHeroFlashBattleDestroyPending, 1
 
@@ -699,9 +699,9 @@ _kernel_malloc_ewram gBuyShopPackView, 1
 _kernel_malloc_ewram_array gBuyShopPackStock, 16
 
 @ Effect data system Phase 3+: event subscribers + generic OPT card ids.
-@ Handlers: EFFECT_EVENT_COUNT(10) * EFFECT_EVENT_MAX_SUBSCRIBERS(24) * 4 = 960
-_kernel_malloc_ewram_array gEffectEventHandlers, 960
-_kernel_malloc_ewram_array gEffectEventHandlerCounts, 10
+@ Handlers: EFFECT_EVENT_COUNT(13) * EFFECT_EVENT_MAX_SUBSCRIBERS(32) * 4 = 1664
+_kernel_malloc_ewram_array gEffectEventHandlers, 0x680
+_kernel_malloc_ewram_array gEffectEventHandlerCounts, 13
 @ OPT: EFFECT_OPT_MAX_CARDS(48) * u16 = 96
 _kernel_malloc_ewram_array gEffectOptUsedIds, 96
 _kernel_malloc_ewram gEffectOptUsedCount, 1

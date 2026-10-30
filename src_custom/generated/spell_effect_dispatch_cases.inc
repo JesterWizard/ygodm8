@@ -530,9 +530,6 @@
     case LIGHT_FORCE:
       EffectLIGHT_FORCE();
       return;
-    case LIMITER_REMOVAL:
-      EffectLimiterRemoval();
-      return;
     case MAGE_POWER:
       EffectMagePower();
       return;
@@ -775,9 +772,6 @@
       return;
     case SILVERS_CRY:
       EffectSILVERS_CRY();
-      return;
-    case SKULL_INVITATION:
-      EffectSkullInvitation();
       return;
     case SKYSCRAPER_2_HERO_CITY:
       EffectSKYSCRAPER_2_HERO_CITY();

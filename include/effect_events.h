@@ -28,6 +28,10 @@ enum EffectEventId {
   /* A battle destroyed a monster and the other side's monster survived: controller = the battle winner's duelist
    * (fixed); cardId / zone = the winner. Not emitted when both monsters were destroyed. */
   EFFECT_EVENT_ON_BATTLE_DESTROYS,
+  /* A card left a field zone for the Graveyard (ClearZone, effect_events.c): controller = the card's owner (fixed); cardId /
+   * zone = the card (its zone still holds it when the event is emitted); fixedRow / col = its field zone. Not emitted for a
+   * copy to or from a hand slot, nor in the AI simulation. */
+  EFFECT_EVENT_ON_SENT_TO_GY,
   EFFECT_EVENT_COUNT
 };
 
@@ -66,6 +70,10 @@ void EffectEvent_EmitBattleDamage(u8 damagedDuelist, s32 damage, u16 cardId, str
  * the fixed duelist loserDuelist; the loser is cleared before the event is emitted). */
 void EffectEvent_EmitBattleDestroys(u8 winnerDuelist, u16 cardId, struct DuelCard *zone, u16 loserCardId,
                                     u8 loserDuelist);
+/* ON_SENT_TO_GY, from ClearZone (before the zone is cleared). Only the field zones of a duelist are reported. */
+void EffectEvent_EmitSentToGraveyard(struct DuelCard *zone);
+/* TRUE when a ClearZone of dst must not report a send (the copy goes to or from a hand slot). Set by CopyCard. */
+u8 EffectEvent_ShouldSuppressSentToGyOnCopy(const struct DuelCard *dst, const struct DuelCard *src);
 
 /* Lazy-init: subscribe field-continuous checks to ON_FIELD_CHANGE. */
 void EffectEvent_EnsureInit(void);

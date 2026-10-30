@@ -14,7 +14,16 @@ enum EffectWho {
   EFFECT_WHO_OPP = 1,
   EFFECT_WHO_BOTH = 2, /* controller, then opponent */
   /* SK_CHANGE_LP only: the duelist the event names (its activator). See EffectRunCtx.eventDuelist. */
-  EFFECT_WHO_EVENT_CONTROLLER = 3
+  EFFECT_WHO_EVENT_CONTROLLER = 3,
+  /* SK_CHANGE_LP only: the owner of the card the event names (ON_SENT_TO_GY). It is the event's duelist, the same
+   * EffectRunCtx.eventDuelist that EVENT_CONTROLLER reads, kept apart so the manifest names what it means. */
+  EFFECT_WHO_EVENT_OWNER = 4
+};
+
+/* a1 of SK_ATK_SCALE: DOUBLE adds the monster's current final ATK; HALF adds minus half of it (rounded down). */
+enum EffectAtkFactor {
+  EFFECT_ATK_DOUBLE = 0,
+  EFFECT_ATK_HALF = 1
 };
 
 /* a1 of zone-taking SK ops (and a1 of SK_SPECIAL_SUMMON as "from"). SK_SPECIAL_SUMMON takes a0 = to_who (the duelist whose

@@ -44,7 +44,6 @@ void TryActivateLevelLimitAreaAOnOpponentTurnStart(void);
 void TryActivateRecklessGreedOnOpponentTurnStart(void);
 void TryActivateSecretBarrelOnOpponentTurnStart(void);
 void TryActivateSelfDestructButtonOnOpponentTurnStart(void);
-void TryActivateSkullInvitationOnOpponentTurnStart(void);
 void TryActivateSolarRayOnOpponentTurnStart(void);
 void TryActivateTimeSealOnOpponentTurnStart(void);
 
@@ -93,7 +92,6 @@ void ContinuousTraps_TryActivateOnOpponentTurnStart(void)
   TryActivateRecklessGreedOnOpponentTurnStart();
   TryActivateSecretBarrelOnOpponentTurnStart();
   TryActivateSelfDestructButtonOnOpponentTurnStart();
-  TryActivateSkullInvitationOnOpponentTurnStart();
   TryActivateSolarRayOnOpponentTurnStart();
   TryActivateTimeSealOnOpponentTurnStart();
 }

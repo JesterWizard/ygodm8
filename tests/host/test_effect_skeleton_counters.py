@@ -87,13 +87,13 @@ def _render(steps: list[dict]) -> str:
 
 
 class TestEnumAndSpecs(unittest.TestCase):
-    def test_ops_are_declared_before_destroy_self_and_negate_stays_last(self):
+    def test_ops_are_declared_before_destroy_self_and_atk_scale_stays_last(self):
         names = re.findall(r"\bEFFECT_SCRIPT_SK_[A-Z_]+\b", _read(EFFECT_SCRIPTS_H))
         for op in ("EFFECT_SCRIPT_SK_ADD_COUNTER", "EFFECT_SCRIPT_SK_REMOVE_COUNTER"):
             self.assertIn(op, names)
             self.assertLess(names.index("EFFECT_SCRIPT_SK_DESTROY_AT_END_PHASE"), names.index(op))
             self.assertLess(names.index(op), names.index("EFFECT_SCRIPT_SK_DESTROY_SELF"))
-        self.assertEqual(names[-1], "EFFECT_SCRIPT_SK_NEGATE")
+        self.assertEqual(names[-1], "EFFECT_SCRIPT_SK_ATK_SCALE")  # S5b appends SK_ATK_SCALE after SK_NEGATE
 
     def test_op_map_and_specs(self):
         self.assertEqual(GEN.OP_ENUM["SK_ADD_COUNTER"], "EFFECT_SCRIPT_SK_ADD_COUNTER")
@@ -110,7 +110,7 @@ class TestEnumAndSpecs(unittest.TestCase):
 
     def test_header_and_ops_dispatch_the_new_ops(self):
         ops = _read(SKELETON_OPS_C)
-        self.assertIn("op <= EFFECT_SCRIPT_SK_NEGATE", ops)
+        self.assertIn("op <= EFFECT_SCRIPT_SK_ATK_SCALE", ops)
         self.assertIn("case EFFECT_SCRIPT_SK_ADD_COUNTER:", ops)
         self.assertIn("case EFFECT_SCRIPT_SK_REMOVE_COUNTER:", ops)
         self.assertIn("case EFFECT_SCRIPT_SK_REMOVE_COUNTER:\n    /* Needs count counters", ops)
