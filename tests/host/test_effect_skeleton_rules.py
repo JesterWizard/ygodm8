@@ -26,7 +26,8 @@ EFFECT_C = ROOT / "src_custom" / "effect_system" / "effect.c"
 TALLY_MD = ROOT / "src_custom" / "card_effect_tally.md"
 
 FLAGS = ("PIERCING", "CANNOT_ATTACK", "EXTRA_ATTACK", "DIRECT_ATTACK",
-         "CANNOT_BE_DESTROYED_BY_BATTLE", "CANNOT_CHANGE_POSITION", "UNTARGETABLE_BY_SPELLS")
+         "CANNOT_BE_DESTROYED_BY_BATTLE", "CANNOT_CHANGE_POSITION", "UNTARGETABLE_BY_SPELLS",
+         "NO_TRAPS_ON_YOUR_TURN")
 
 
 def _load_generator():
@@ -97,7 +98,8 @@ class TestRuleTableRendering(unittest.TestCase):
         text = _read(REGISTRY_INC)
         self.assertIn("  { SERVANT_OF_CATABOLISM, EFFECT_RULE_DIRECT_ATTACK },", text)
         self.assertIn("  { GRAVEKEEPERS_SPEAR_SOLDIER, EFFECT_RULE_PIERCING },", text)
-        self.assertIn("#define EFFECT_RULE_ROW_COUNT 2", text)
+        self.assertIn("  { SORCERER_OF_DARK_MAGIC, EFFECT_RULE_NO_TRAPS_ON_YOUR_TURN },", text)
+        self.assertIn("#define EFFECT_RULE_ROW_COUNT 3", text)
 
     def test_rule_rows_never_become_registry_rows(self):
         rows, _ = GEN.build_registry_rows({"scripts": [_rule("BLUE_EYES_WHITE_DRAGON", "PIERCING")],
@@ -211,7 +213,7 @@ class TestEffectHeader(unittest.TestCase):
         self.assertIn("u8 Effect_CardHasRule(u16 cardId, u16 rule);", self.text)
         self.assertIn("u8 Effect_ZoneHasRule(const struct DuelCard *zone, u16 rule);", self.text)
 
-    def test_seven_flags_are_in_the_enum(self):
+    def test_all_flags_are_in_the_enum(self):
         enum = re.search(r"enum EffectRule \{(.*?)\};", self.text, re.S)
         self.assertIsNotNone(enum)
         names = re.findall(r"\b(EFFECT_RULE_[A-Z_]+)\s*=", enum.group(1))
@@ -277,6 +279,10 @@ SITES = {
     "UNTARGETABLE_BY_SPELLS": [
         ("src_custom/duel_helpers.c",
          r"if \(Effect_ZoneHasRule\(zone, EFFECT_RULE_UNTARGETABLE_BY_SPELLS\)\) return FALSE;"),
+    ],
+    "NO_TRAPS_ON_YOUR_TURN": [
+        ("src_custom/duel_helpers.c",
+         r"if \(Effect_RowHasRule\(ACTIVE_DUELIST_MONSTER_ROW, EFFECT_RULE_NO_TRAPS_ON_YOUR_TURN\)\) return TRUE;"),
     ],
 }
 

@@ -1381,7 +1381,8 @@ static const u16 sEffectEventStart[EFFECT_EVENT_COUNT + 1] __attribute__((sectio
 
 /* RULE entries: one row per card, sorted by cardId; rules are EFFECT_RULE_* bits. */
 static const struct EffectRuleRow sEffectRuleRows[] __attribute__((section(".text"))) = {
+  { SORCERER_OF_DARK_MAGIC, EFFECT_RULE_NO_TRAPS_ON_YOUR_TURN },
   { SERVANT_OF_CATABOLISM, EFFECT_RULE_DIRECT_ATTACK },
   { GRAVEKEEPERS_SPEAR_SOLDIER, EFFECT_RULE_PIERCING },
 };
-#define EFFECT_RULE_ROW_COUNT 2
+#define EFFECT_RULE_ROW_COUNT 3

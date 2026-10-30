@@ -35,6 +35,7 @@ enum EffectRule {
   EFFECT_RULE_CANNOT_BE_DESTROYED_BY_BATTLE = 1 << 4,
   EFFECT_RULE_CANNOT_CHANGE_POSITION = 1 << 5,
   EFFECT_RULE_UNTARGETABLE_BY_SPELLS = 1 << 6,
+  EFFECT_RULE_NO_TRAPS_ON_YOUR_TURN = 1 << 7,       /* while face-up in its controller's monster row, no Trap may be activated */
 };
 
 /* One row of sEffectRuleRows (generated): a card and the EFFECT_RULE_* bits it has. */
@@ -113,5 +114,8 @@ u8 Effect_CardHasRule(u16 cardId, u16 rule);
 
 /* True if zone holds a face-up card with the rule. NULL, empty and face-down zones are FALSE. */
 u8 Effect_ZoneHasRule(const struct DuelCard *zone, u16 rule);
+
+/* True if any of the 5 monster zones gTurnZones[turnRow][0..4] holds a face-up card with the rule. */
+u8 Effect_RowHasRule(u8 turnRow, u16 rule);
 
 #endif /* GUARD_EFFECT_H */

@@ -140,7 +140,6 @@
 #include "victoria.h"
 
 extern unsigned char IsSpellCancellerSpellLockActive(void);
-extern unsigned char IsSorcererOfDarkMagicTrapLockActive(void);
 
 extern void UpdateDuelGfxExceptField(void);
 extern void UnlockCardsInRow(unsigned char turnRow);
@@ -3382,7 +3381,7 @@ u8 Duel_IsAnyTrapActivationBlocked(void)
 {
   if (IsRoyalDecreeActiveOnField())
     return TRUE;
-  if (IsSorcererOfDarkMagicTrapLockActive())
+  if (Effect_RowHasRule(ACTIVE_DUELIST_MONSTER_ROW, EFFECT_RULE_NO_TRAPS_ON_YOUR_TURN))
     return TRUE;
   return FALSE;
 }
@@ -3417,7 +3416,7 @@ u8 Duel_IsCardActivationBlocked(u16 cardId)
       return TRUE;
     if (IsRoyalDecreeNegatingTrap(cardId))
       return TRUE;
-    if (IsSorcererOfDarkMagicTrapLockActive())
+    if (Effect_RowHasRule(ACTIVE_DUELIST_MONSTER_ROW, EFFECT_RULE_NO_TRAPS_ON_YOUR_TURN))
       return TRUE;
     if (AncientGearCannon_BlocksOppTrap())
       return TRUE;

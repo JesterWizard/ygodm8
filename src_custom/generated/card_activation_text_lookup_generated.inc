@@ -974,7 +974,6 @@ static const u8 *const sCardEffectTextById[NUM_CARD_EFFECT_TEXTS] APPEND_RODATA 
   [CARD_EFFECT_TEXT_THE_LAST_WARRIOR_FROM_ANOTHER_PLANET_POPUP_1] = gActivationDescription_TheLastWarriorFromAnotherPlanet_Popup1,
   [CARD_EFFECT_TEXT_THE_LAST_WARRIOR_FROM_ANOTHER_PLANET_POPUP_2] = gActivationDescription_TheLastWarriorFromAnotherPlanet_Popup2,
   [CARD_EFFECT_TEXT_SORCERER_OF_DARK_MAGIC_POPUP_1] = gActivationDescription_SorcererOfDarkMagic_Popup1,
-  [CARD_EFFECT_TEXT_SORCERER_OF_DARK_MAGIC_POPUP_2] = gActivationDescription_SorcererOfDarkMagic_Popup2,
   [CARD_EFFECT_TEXT_DECK_DESTRUCTION_VIRUS_POPUP_1] = gActivationDescription_DeckDestructionVirus_Popup1,
   [CARD_EFFECT_TEXT_MAGICIANS_VALKYRIA_POPUP_1] = gActivationDescription_MagiciansValkyria_Popup1,
   [CARD_EFFECT_TEXT_BLUE_EYES_SHINING_DRAGON_POPUP_1] = gActivationDescription_BlueEyesShiningDragon_Popup1,

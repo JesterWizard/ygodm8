@@ -256,7 +256,7 @@ MANIFEST_TRIGGER_KINDS = frozenset({"SPELL", "TRAP", "PERMANENT", "TURN"})
 RULE_TRIGGER = "RULE"
 RULE_FLAG_NAMES = ("PIERCING", "CANNOT_ATTACK", "EXTRA_ATTACK", "DIRECT_ATTACK",
                    "CANNOT_BE_DESTROYED_BY_BATTLE", "CANNOT_CHANGE_POSITION",
-                   "UNTARGETABLE_BY_SPELLS")
+                   "UNTARGETABLE_BY_SPELLS", "NO_TRAPS_ON_YOUR_TURN")
 RULE_ENUM = {name: f"EFFECT_RULE_{name}" for name in RULE_FLAG_NAMES}
 RULE_ENTRY_KEYS = frozenset({"cardId", "trigger", "rules", "comment"})
 # Keys a RULE entry may not carry: it is not a script, so these have no meaning on it.
@@ -1421,10 +1421,12 @@ def check_two_effect_card() -> None:
     print(f"two-effect card ok (2 rows, {len(TWO_EFFECT_REJECTIONS)} rejections)")
 
 
-# RULE entries in memory: a monster with two flags, and a monster with a RULE plus an IGNITION.
+# RULE entries in memory: a monster with two flags, a monster with a RULE plus an IGNITION, and the
+# Sorcerer of Dark Magic Trap lock (NO_TRAPS_ON_YOUR_TURN).
 RULE_SAMPLES = [
     {"cardId": "BLUE_EYES_WHITE_DRAGON", "trigger": "RULE", "rules": ["DIRECT_ATTACK", "PIERCING"]},
     {"cardId": "DARK_MAGICIAN", "trigger": "RULE", "rules": ["CANNOT_ATTACK"]},
+    {"cardId": "SORCERER_OF_DARK_MAGIC", "trigger": "RULE", "rules": ["NO_TRAPS_ON_YOUR_TURN"]},
     {"cardId": "DARK_MAGICIAN", "trigger": "IGNITION",
      "steps": [{"op": "SK_DRAW", "who": "SELF", "count": 1}]},
 ]
@@ -1461,6 +1463,12 @@ RULE_REJECTIONS = [
       {"cardId": "SUMMONED_SKULL", "trigger": "ON_SUMMON",
        "steps": [{"op": "SK_DRAW", "who": "SELF", "count": 1}]}],
      "at most 2"),
+    ("NO_TRAPS_ON_YOUR_TURN on a spell card",
+     [{"cardId": "MONSTER_REBORN", "trigger": "RULE", "rules": ["NO_TRAPS_ON_YOUR_TURN"]}],
+     "RULE entries are for monsters only"),
+    ("NO_TRAPS_ON_YOUR_TURN in lower case",
+     [{"cardId": "SORCERER_OF_DARK_MAGIC", "trigger": "RULE", "rules": ["no_traps_on_your_turn"]}],
+     "unknown rule 'no_traps_on_your_turn'"),
     ("RULE keys on a plain entry",
      [{"cardId": "SUMMONED_SKULL", "kind": "SPELL", "rules": ["PIERCING"],
        "steps": [{"op": "SK_DRAW", "who": "SELF", "count": 1}, {"op": "END"}]}],
@@ -1474,11 +1482,12 @@ def check_rule_entries() -> None:
     text = "\n".join(render_rule_table(RULE_SAMPLES, card_ids))
     for want in ("  { BLUE_EYES_WHITE_DRAGON, EFFECT_RULE_PIERCING | EFFECT_RULE_DIRECT_ATTACK },",
                  "  { DARK_MAGICIAN, EFFECT_RULE_CANNOT_ATTACK },",
-                 "#define EFFECT_RULE_ROW_COUNT 2"):
+                 "  { SORCERER_OF_DARK_MAGIC, EFFECT_RULE_NO_TRAPS_ON_YOUR_TURN },",
+                 "#define EFFECT_RULE_ROW_COUNT 3"):
         if want not in text:
             raise SystemExit(f"rule table did not render {want!r}")
     values = [value for value, _, _ in _rule_entries(RULE_SAMPLES, card_ids)]
-    if len(values) != 2 or values != sorted(values):
+    if len(values) != 3 or values != sorted(values):
         raise SystemExit("rule table is not sorted by cardId")
     lines = [line for line in text.splitlines() if line.startswith("  { ") and "EFFECT_RULE_" in line]
     if [card_ids[line.split()[1].rstrip(",")] for line in lines] != values:

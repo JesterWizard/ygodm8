@@ -139,7 +139,6 @@ typedef struct {
 } CardEffectDispatchOverride;
 
 static const u16 sZeroUnk1ECardIds[] __attribute__((section(".text"))) = {
-  SORCERER_OF_DARK_MAGIC,
   MONSTER_TAMER,
 };
 

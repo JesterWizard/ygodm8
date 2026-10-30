@@ -459,3 +459,15 @@ u8 Effect_ZoneHasRule(const struct DuelCard *zone, u16 rule)
 
   return Effect_CardHasRule(zone->id, rule);
 }
+
+u8 Effect_RowHasRule(u8 turnRow, u16 rule)
+{
+  u8 i;
+
+  for (i = 0; i < MAX_ZONES_IN_ROW; i++) {
+    if (Effect_ZoneHasRule(gTurnZones[turnRow][i], rule))
+      return TRUE;
+  }
+
+  return FALSE;
+}
