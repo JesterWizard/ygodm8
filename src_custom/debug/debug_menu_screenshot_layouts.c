@@ -346,3 +346,51 @@ const struct TimedDuelLayout sScreenshotLayout_RobbinGoblin APPEND_RODATA = {
   2,
   CARD_NONE,
 };
+
+/* Des Counterblow is Set in the opponent's backrow (the trap reacts to the player's attack). The player's Gravekeeper's Guard (ATK 1000) attacks the empty opposing field, so the attack is direct. Input: A on Gravekeeper's Guard, Attack. The opponent takes the 1000 battle damage (LP 7000), then Des Counterblow flips face-up, stays face-up, and destroys the Guard. Expect the Guard in the player's Graveyard and Des Counterblow still face-up in the opponent's backrow. */
+const struct TimedDuelLayout sScreenshotLayout_DesCounterblow APPEND_RODATA = {
+  {
+    { TD_SET(DES_COUNTERBLOW), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(GRAVEKEEPERS_GUARD), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+};
+
+/* Damage Polarizer is Set in the opponent's backrow (the trap reacts to the player's Spell). The player holds Pot of Greed. Input: A on Pot of Greed in hand, then activate it. Damage Polarizer flips face-up, negates the activation and destroys Pot of Greed; each player draws 1 card, so the player draws 1 instead of 2. Expect Pot of Greed in the player's Graveyard and Damage Polarizer in the opponent's Graveyard. */
+const struct TimedDuelLayout sScreenshotLayout_DamagePolarizer APPEND_RODATA = {
+  {
+    { TD_SET(DAMAGE_POLARIZER), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_FACEUP(POT_OF_GREED), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+};

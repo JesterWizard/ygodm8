@@ -835,6 +835,60 @@
      "comment": "Designer decision (S1b pilot): when a monster you control inflicts battle damage to your opponent, your opponent discards 1 random card. Stays face-up. The card popup text is not changed by this entry.",
      "steps": [
        {"op": "SK_DISCARD", "who": "OPP", "count": 1}
+     ]},
+    {"cardId": "ROBBIN_ZOMBIE", "kind": "TRAP", "trigger": "TRAP_ON_BATTLE_DAMAGE_DEALT", "stays_on_field": true,
+     "comment": "Designer decision (B2): when a monster you control inflicts battle damage to your opponent, your opponent sends the top card of their Deck to the GY. Stays face-up. The Pyramid of Light summon and the half-DEF damage are dropped.",
+     "steps": [
+       {"op": "SK_MILL", "who": "OPP", "count": 1}
+     ]},
+    {"cardId": "DES_COUNTERBLOW", "kind": "TRAP", "trigger": "TRAP_ON_DIRECT_DAMAGE_TAKEN", "stays_on_field": true,
+     "comment": "Designer decision (B2): when a monster inflicts battle damage to your Life Points by attacking directly, destroy that monster. Stays face-up (Continuous Trap in the card dossier).",
+     "steps": [
+       {"op": "SK_DESTROY", "target": "ATTACKER"}
+     ]},
+    {"cardId": "DAMAGE_POLARIZER", "kind": "TRAP", "trigger": "TRAP_ON_OPP_SPELL",
+     "comment": "Designer decision (B2): when your opponent activates a Spell Card, negate that activation and destroy it; each player draws 1 card. The damage-only restriction and the Monster / Trap activations are dropped.",
+     "steps": [
+       {"op": "SK_NEGATE"},
+       {"op": "SK_DRAW", "who": "BOTH", "count": 1}
+     ]},
+    {"cardId": "ATTACK_AND_RECEIVE", "kind": "TRAP", "trigger": "TRAP_ON_DAMAGE_TAKEN",
+     "comment": "Designer decision (B2): when you take damage to your Life Points, inflict 700 damage to your opponent's Life Points. The +300 per Attack and Receive in the GY is dropped (CHANGE_LP takes a fixed amount).",
+     "steps": [
+       {"op": "SK_CHANGE_LP", "who": "OPP", "amount": -700}
+     ]},
+    {"cardId": "NEEDLE_WALL", "kind": "TRAP", "trigger": "TRAP_ON_OPP_TURN_START", "stays_on_field": true,
+     "comment": "Designer decision (B2): the opponent's turn start flips this trap face-up, so it can act in your Standby Phase. The d6 column roll is dropped.",
+     "steps": []},
+    {"cardId": "NEEDLE_WALL", "kind": "TRAP", "trigger": "TRAP_ON_MY_STANDBY", "stays_on_field": true,
+     "comment": "Designer decision (B2): during your Standby Phase, destroy 1 face-up monster your opponent controls. You pick on your own turn; the AI and the opponent's turn take the automatic choice (not a random column).",
+     "steps": [
+       {"op": "SK_DESTROY", "who": "OPP", "zone": "MONSTERS", "count": 1, "pick": true,
+        "filter": {"card_kind": "MONSTER", "face_up_only": true}}
+     ]},
+    {"cardId": "ROPE_OF_LIFE", "kind": "TRAP", "trigger": "TRAP_ON_OPP_TURN_START",
+     "comment": "Designer decision (B2): when this card is activated, Special Summon 1 monster from your Graveyard. Activation is moved to the start of the opponent's turn; the battle trigger, the hand cost and the +800 ATK are dropped.",
+     "steps": [
+       {"op": "SK_SPECIAL_SUMMON", "from": "GRAVEYARD", "count": 1, "filter": {"card_kind": "MONSTER"}}
+     ]},
+    {"cardId": "RITE_OF_SPIRIT", "kind": "TRAP", "trigger": "TRAP_ON_OPP_TURN_START",
+     "comment": "Designer decision (B2): Special Summon 1 Gravekeeper's monster from your Graveyard. Activation is moved to the start of the opponent's turn; the Necrovalley immunity is dropped.",
+     "steps": [
+       {"op": "SK_SPECIAL_SUMMON", "from": "GRAVEYARD", "count": 1,
+        "filter": {"card_kind": "MONSTER", "name_contains": "Gravekeeper"}}
+     ]},
+    {"cardId": "DRAMATIC_RESCUE", "kind": "TRAP", "trigger": "TRAP_ON_OPP_TURN_START",
+     "comment": "Designer decision (B2): return 1 face-up Amazoness monster you control to your hand; then Special Summon 1 monster from your hand. Activation is moved to the start of the opponent's turn; the 'targets an Amazoness' activation condition is dropped.",
+     "steps": [
+       {"op": "SK_RETURN_TO_HAND", "who": "SELF", "count": 1, "pick": true,
+        "filter": {"card_kind": "MONSTER", "name_contains": "Amazoness", "face_up_only": true}},
+       {"op": "SK_SPECIAL_SUMMON", "from": "HAND", "count": 1, "filter": {"card_kind": "MONSTER"}}
+     ]},
+    {"cardId": "FORGOTTEN_TEMPLE_OF_THE_DEEP", "kind": "TRAP", "trigger": "TRAP_ON_OPP_TURN_START",
+     "comment": "Designer decision (B2): banish 1 Level 4 or lower monster you control. The filter takes one type, so it is Aqua only (Fish and Sea Serpent are not covered). The Umi name change, the once-per-turn ignition and the End Phase Special Summon are dropped.",
+     "steps": [
+       {"op": "SK_BANISH", "who": "SELF", "zone": "MONSTERS", "count": 1, "pick": true,
+        "filter": {"card_kind": "MONSTER", "level_max": 4, "type": "AQUA"}}
      ]}
   ],
   "effects": [

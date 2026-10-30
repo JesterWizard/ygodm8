@@ -432,8 +432,6 @@ unsigned IsTrapTriggered__Replacement(void) {
   /* TODO: wire ANTI_SPELL_FRAGRANCE in trap dispatcher */
 /* APPROPRIATE trap effect */
   /* TODO: wire APPROPRIATE in trap dispatcher */
-/* ATTACK_AND_RECEIVE trap effect */
-  /* TODO: wire ATTACK_AND_RECEIVE in trap dispatcher */
 /* ATTACK_REFLECTOR_UNIT trap effect */
   /* TODO: wire ATTACK_REFLECTOR_UNIT in trap dispatcher */
 /* BACKFIRE trap effect */
@@ -444,10 +442,6 @@ unsigned IsTrapTriggered__Replacement(void) {
   /* TODO: wire D_TACTICS in trap dispatcher */
 /* D_TIME trap effect */
   /* TODO: wire D_TIME in trap dispatcher */
-/* DAMAGE_POLARIZER trap effect */
-  /* TODO: wire DAMAGE_POLARIZER in trap dispatcher */
-/* DES_COUNTERBLOW trap effect */
-  /* TODO: wire DES_COUNTERBLOW in trap dispatcher */
 /* DOPPELGANGER trap effect */
   /* TODO: wire DOPPELGANGER in trap dispatcher */
 /* DRAGON_S_RAGE trap effect */
@@ -458,8 +452,6 @@ unsigned IsTrapTriggered__Replacement(void) {
   /* TODO: wire MAGICAL_HATS in trap dispatcher */
 /* METEORAIN trap effect */
   /* TODO: wire METEORAIN in trap dispatcher */
-/* NEEDLE_WALL trap effect */
-  /* TODO: wire NEEDLE_WALL in trap dispatcher */
 /* NUMINOUS_HEALER trap effect */
   /* TODO: wire NUMINOUS_HEALER in trap dispatcher */
 /* PROPHECY trap effect */
@@ -621,10 +613,6 @@ unsigned IsTrapTriggered__Replacement(void) {
   /* TODO: wire AMAZONESS_SHAMANISM in trap dispatcher */
 /* AMAZONESS_WILLPOWER trap effect */
   /* TODO: wire AMAZONESS_WILLPOWER in trap dispatcher */
-/* DRAMATIC_RESCUE trap effect */
-  /* TODO: wire DRAMATIC_RESCUE in trap dispatcher */
-/* FORGOTTEN_TEMPLE_OF_THE_DEEP trap effect */
-  /* TODO: wire FORGOTTEN_TEMPLE_OF_THE_DEEP in trap dispatcher */
 /* GRAVEKEEPERS_TRAP trap effect */
   /* TODO: wire GRAVEKEEPERS_TRAP in trap dispatcher */
 /* HALF_COUNTER trap effect */
@@ -637,7 +625,5 @@ unsigned IsTrapTriggered__Replacement(void) {
   /* TODO: wire NECROVALLEY_TEMPLE in trap dispatcher */
 /* QUEENS_PAWN trap effect */
   /* TODO: wire QUEENS_PAWN in trap dispatcher */
-/* RITE_OF_SPIRIT trap effect */
-  /* TODO: wire RITE_OF_SPIRIT in trap dispatcher */
 /* SOUL_LEVY trap effect */
   /* TODO: wire SOUL_LEVY in trap dispatcher */

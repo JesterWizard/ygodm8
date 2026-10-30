@@ -17,5 +17,7 @@ extern const struct TimedDuelLayout sScreenshotLayout_BlackLusterSoldier;
 extern const struct TimedDuelLayout sScreenshotLayout_SilentSwordsmanLv7;
 extern const struct TimedDuelLayout sScreenshotLayout_AttackGuidanceArmor;
 extern const struct TimedDuelLayout sScreenshotLayout_RobbinGoblin;
+extern const struct TimedDuelLayout sScreenshotLayout_DesCounterblow;
+extern const struct TimedDuelLayout sScreenshotLayout_DamagePolarizer;
 
 #endif // GUARD_DEBUG_MENU_SCREENSHOT_LAYOUTS_H

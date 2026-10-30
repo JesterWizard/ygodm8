@@ -15,7 +15,6 @@
 #include "bottomless_shifting_sand.h"
 #include "continuous_trap_turn_start.h"
 #include "dark_dust_spirit.h"
-#include "needle_wall.h"
 #include "tour_of_doom.h"
 #include "venom_swamp.h"
 #include "glorious_illusion.h"
@@ -456,7 +455,6 @@ void TryActivatingTurnEffects__Replacement(void) {
   TryApplyCyberneticZoneStandby();
   TryApplyDifferentDimensionCapsuleStandby();
   TryApplyWeaponChangeStandby();
-  TryApplyNeedleWallStandby();
   TryApplyTourOfDoomStandby();
   TryApplyDestinyHeroDefenderStandbyDraw();
   TryApplyDestinyHeroDrawhandStandby();

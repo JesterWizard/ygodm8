@@ -16,8 +16,9 @@ static const char sEffectFilterName4[] __attribute__((section(".text"))) = "Rept
 static const char sEffectFilterName6[] __attribute__((section(".text"))) = "Gravekeeper";
 static const char sEffectFilterName8[] __attribute__((section(".text"))) = "Gravekeeper";
 static const char sEffectFilterName9[] __attribute__((section(".text"))) = "Gravekeeper";
+static const char sEffectFilterName19[] __attribute__((section(".text"))) = "Amazoness";
 
-static const struct EffectFilter sEffectFilters[18] __attribute__((section(".text"))) = {
+static const struct EffectFilter sEffectFilters[21] __attribute__((section(".text"))) = {
   { EFFECT_FILTER_KIND_ANY, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, NULL }, /* 0 */
   { EFFECT_FILTER_KIND_ANY, EFFECT_FILTER_FACE_UP_ONLY, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, NULL }, /* 1 */
   { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 0xFF, 1500, 0xFFFF, 0, 0xFFFF, CARD_NONE, NULL }, /* 2 */
@@ -36,6 +37,9 @@ static const struct EffectFilter sEffectFilters[18] __attribute__((section(".tex
   { EFFECT_FILTER_KIND_ANY, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, YELLOW_GADGET, NULL }, /* 15 */
   { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 1, 1, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, NULL }, /* 16 */
   { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_HAS_TYPE, TYPE_FIEND, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, NULL }, /* 17 */
+  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_FACE_UP_ONLY, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, NULL }, /* 18 */
+  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_FACE_UP_ONLY, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, sEffectFilterName19 }, /* 19 */
+  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_HAS_TYPE, TYPE_AQUA, 0, 0, 4, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, NULL }, /* 20 */
 };
 
 static const struct EffectScriptStep sONE_DAY_OF_PEACESteps[] __attribute__((section(".text"))) = {
@@ -578,6 +582,73 @@ static const struct EffectScriptStep sATTACK_GUIDANCE_ARMORSteps[] __attribute__
 static const struct EffectScriptStep sROBBIN_GOBLINSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_SK_DISCARD, EFFECT_WHO_OPP, 0, 1, 0, 0 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sROBBIN_ZOMBIESteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_MILL, EFFECT_WHO_OPP, 0, 1, 0, 0 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sDES_COUNTERBLOWSteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_STEP_ATTACKER, 0, 1, 0, 0 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sDAMAGE_POLARIZERSteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_NEGATE, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_DRAW, EFFECT_WHO_BOTH, 0, 1, 0, 0 },
+  { EFFECT_SCRIPT_SK_DESTROY_SELF, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sATTACK_AND_RECEIVESteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_CHANGE_LP, EFFECT_WHO_OPP, 0, 0, -700, 0 },
+  { EFFECT_SCRIPT_SK_DESTROY_SELF, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sNEEDLE_WALLSteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sNEEDLE_WALL_2Steps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_OPP, (EFFECT_ZONE_MONSTERS | EFFECT_STEP_PICK), 1, 0, 18 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sROPE_OF_LIFESteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, 0, EFFECT_ZONE_GRAVEYARD, 1, 0, 10 },
+  { EFFECT_SCRIPT_SK_DESTROY_SELF, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sRITE_OF_SPIRITSteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, 0, EFFECT_ZONE_GRAVEYARD, 1, 0, 6 },
+  { EFFECT_SCRIPT_SK_DESTROY_SELF, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sDRAMATIC_RESCUESteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_RETURN_TO_HAND, EFFECT_WHO_SELF, (EFFECT_ZONE_MONSTERS | EFFECT_STEP_PICK), 1, 0, 19 },
+  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, 0, EFFECT_ZONE_HAND, 1, 0, 10 },
+  { EFFECT_SCRIPT_SK_DESTROY_SELF, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sFORGOTTEN_TEMPLE_OF_THE_DEEPSteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_BANISH, EFFECT_WHO_SELF, (EFFECT_ZONE_MONSTERS | EFFECT_STEP_PICK), 1, 0, 20 },
+  { EFFECT_SCRIPT_SK_DESTROY_SELF, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
@@ -1343,6 +1414,96 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     EFFECT_KIND_TRAP,
     ARRAY_COUNT(sROBBIN_GOBLINSteps),
     sROBBIN_GOBLINSteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+  },
+  {
+    ROBBIN_ZOMBIE,
+    EFFECT_KIND_TRAP,
+    ARRAY_COUNT(sROBBIN_ZOMBIESteps),
+    sROBBIN_ZOMBIESteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+  },
+  {
+    DES_COUNTERBLOW,
+    EFFECT_KIND_TRAP,
+    ARRAY_COUNT(sDES_COUNTERBLOWSteps),
+    sDES_COUNTERBLOWSteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+  },
+  {
+    DAMAGE_POLARIZER,
+    EFFECT_KIND_TRAP,
+    ARRAY_COUNT(sDAMAGE_POLARIZERSteps),
+    sDAMAGE_POLARIZERSteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+  },
+  {
+    ATTACK_AND_RECEIVE,
+    EFFECT_KIND_TRAP,
+    ARRAY_COUNT(sATTACK_AND_RECEIVESteps),
+    sATTACK_AND_RECEIVESteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+  },
+  {
+    NEEDLE_WALL,
+    EFFECT_KIND_TRAP,
+    ARRAY_COUNT(sNEEDLE_WALLSteps),
+    sNEEDLE_WALLSteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+  },
+  {
+    NEEDLE_WALL,
+    EFFECT_KIND_TRAP,
+    ARRAY_COUNT(sNEEDLE_WALL_2Steps),
+    sNEEDLE_WALL_2Steps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+  },
+  {
+    ROPE_OF_LIFE,
+    EFFECT_KIND_TRAP,
+    ARRAY_COUNT(sROPE_OF_LIFESteps),
+    sROPE_OF_LIFESteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+  },
+  {
+    RITE_OF_SPIRIT,
+    EFFECT_KIND_TRAP,
+    ARRAY_COUNT(sRITE_OF_SPIRITSteps),
+    sRITE_OF_SPIRITSteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+  },
+  {
+    DRAMATIC_RESCUE,
+    EFFECT_KIND_TRAP,
+    ARRAY_COUNT(sDRAMATIC_RESCUESteps),
+    sDRAMATIC_RESCUESteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+  },
+  {
+    FORGOTTEN_TEMPLE_OF_THE_DEEP,
+    EFFECT_KIND_TRAP,
+    ARRAY_COUNT(sFORGOTTEN_TEMPLE_OF_THE_DEEPSteps),
+    sFORGOTTEN_TEMPLE_OF_THE_DEEPSteps,
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,

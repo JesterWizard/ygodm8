@@ -12,7 +12,6 @@
 #include "the_unhappy_maiden.h"
 #include "mad_sword_beast.h"
 #include "dark_driceratops.h"
-#include "robbin_zombie.h"
 #include "yata_garasu.h"
 #include "fenrir.h"
 #include "piranha_army.h"
@@ -40,7 +39,6 @@
 #include "sasuke_samurai_3.h"
 #include "d_d_warrior.h"
 #include "des_kangaroo.h"
-#include "des_counterblow.h"
 #include "continuous_destruction_punch.h"
 #include "arcana_force_0_the_fool.h"
 #include "arcana_force_vii_the_chariot.h"
@@ -526,7 +524,6 @@ void CheckGraveyardAndLoserFlags__Replacement(void) {
         ApplyBackupSquadAfterDamage(playerDmg, DUEL_PLAYER);
         if (sActionData.playerCardId == CARD_NONE) {
           BerserkerSoul_OnDirectDamage(playerDmg);
-          TryApplyDesCounterblowAfterDirectDamage(DUEL_PLAYER);
         }
       }
     }
@@ -542,7 +539,6 @@ void CheckGraveyardAndLoserFlags__Replacement(void) {
         ApplyBackupSquadAfterDamage(opponentDmg, DUEL_OPPONENT);
         if (sActionData.opponentCardId == CARD_NONE) {
           BerserkerSoul_OnDirectDamage(opponentDmg);
-          TryApplyDesCounterblowAfterDirectDamage(DUEL_OPPONENT);
         }
       }
     }
@@ -642,7 +638,6 @@ void CheckGraveyardAndLoserFlags__Replacement(void) {
   ApplyCyberPhoenixBattleDestroyDraw();
   ApplyNeedleBurrowerBattleEffect();
   ApplyAbsorbingKidFromTheSkyBattleEffect();
-  ApplyRobbinZombieBattleEffect();
   ApplyYataGarasuBattleEffect();
   ApplyFenrirBattleEffect();
   ApplyHyperHammerheadBattleEffect();

@@ -393,7 +393,8 @@ class B1bLayoutTests(unittest.TestCase):
         # S1b added the Attack Guidance Armor and Robbin' Goblin boards at indices 14 and 15 (--layout 15 and 16).
         self.assertEqual(names[14], "sScreenshotLayout_AttackGuidanceArmor")
         self.assertEqual(names[15], "sScreenshotLayout_RobbinGoblin")
-        self.assertEqual(len(names), 16)
+        # Batch B2 appends Des Counterblow and Damage Polarizer at indices 16 and 17 (--layout 17 and 18).
+        self.assertEqual(len(names), 18)
         for key in ("BlackLusterSoldier", "SilentSwordsmanLv7", "AttackGuidanceArmor", "RobbinGoblin"):
             m = re.search(rf"MECHANICS_TUTORIAL_ENTRY\(sScreenshotLayout_{key},[^)]*\)", self.table)
             self.assertIsNotNone(m, msg=key)

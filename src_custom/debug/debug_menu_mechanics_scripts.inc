@@ -86,3 +86,5 @@ static const u8 sShot_Title_BlackLusterSoldier[] APPEND_RODATA = "Black Luster S
 static const u8 sShot_Title_SilentSwordsmanLv7[] APPEND_RODATA = "Silent Swordsman LV7";
 static const u8 sShot_Title_AttackGuidanceArmor[] APPEND_RODATA = "Attack Guidance Armor";
 static const u8 sShot_Title_RobbinGoblin[] APPEND_RODATA = "Robbin' Goblin";
+static const u8 sShot_Title_DesCounterblow[] APPEND_RODATA = "Des Counterblow";
+static const u8 sShot_Title_DamagePolarizer[] APPEND_RODATA = "Damage Polarizer";

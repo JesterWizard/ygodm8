@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `1208` effects
+- `1198` effects
 
 ## Tally
 
@@ -125,8 +125,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `trap_effects` | `Embodiment of Apophis` | `src_custom/trap_effects/embodiment_of_apophis.c` |
 | `trap_effects` | `Jar of Greed` | `src_custom/trap_effects/jar_of_greed.c` |
 | `trap_effects` | `Time Seal` | `src_custom/trap_effects/time_seal.c` |
-| `trap_effects` | `Robbin' Zombie` | `src_custom/trap_effects/robbin_zombie.c` |
-| `battle_effects` | `Robbin' Zombie` | `src_custom/trap_effects/robbin_zombie.c` |
 | `trap_effects` | `Secret Barrel` | `src_custom/trap_effects/secret_barrel.c` |
 | `trap_effects` | `Just Deserts` | `src_custom/trap_effects/just_deserts.c` |
 | `trap_effects` | `Gravity Bind` | `src_custom/trap_effects/gravity_bind.c` |
@@ -276,7 +274,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `trap_effects` | `Anti Spell Fragrance` | `src_custom/trap_effects/anti_spell_fragrance.c` |
 | `trap_effects` | `Appropriate` | `src_custom/trap_effects/appropriate.c` |
 | `activated_effects` | `Apprentice Illusion Magician` | `src_custom/activated_effects/apprentice_illusion_magician.c` |
-| `trap_effects` | `Attack And Receive` | `src_custom/trap_effects/attack_and_receive.c` |
 | `trap_effects` | `Attack Reflector Unit` | `src_custom/trap_effects/attack_reflector_unit.c` |
 | `trap_effects` | `Backfire` | `src_custom/trap_effects/backfire.c` |
 | `spell_effects` | `Backup Squad` | `src_custom/spell_effects/backup_squad.c` |
@@ -285,7 +282,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Armed Dragon Lv5` | `src_custom/activated_effects/armed_dragon_lv5.c` |
 | `activated_effects` | `Armed Dragon Lv7` | `src_custom/activated_effects/armed_dragon_lv7.c` |
 | `activated_effects` | `Armed Dragon Lv10` | `src_custom/activated_effects/armed_dragon_lv10.c` |
-| `trap_effects` | `Attack And Receive` | `src_custom/trap_effects/attack_and_receive.c` |
 | `trap_effects` | `Backfire` | `src_custom/trap_effects/backfire.c` |
 | `spell_effects` | `Berserker Soul` | `src_custom/spell_effects/berserker_soul.c` |
 | `spell_effects` | `Bubble Blaster` | `src_custom/spell_effects/bubble_blaster.c` |
@@ -314,7 +310,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `spell_effects` | `D Force` | `src_custom/spell_effects/d_force.c` |
 | `trap_effects` | `D Tactics` | `src_custom/trap_effects/d_tactics.c` |
 | `trap_effects` | `D Time` | `src_custom/trap_effects/d_time.c` |
-| `trap_effects` | `Damage Polarizer` | `src_custom/trap_effects/damage_polarizer.c` |
 | `activated_effects` | `Dark Blade The Dragon Knight` | `src_custom/activated_effects/dark_blade_the_dragon_knight.c` |
 | `spell_effects` | `Dark City At Midnight` | `src_custom/spell_effects/dark_city_at_midnight.c` |
 | `activated_effects` | `Dark Grepher` | `src_custom/activated_effects/dark_grepher.c` |
@@ -324,7 +319,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Darkness Neosphere` | `src_custom/activated_effects/darkness_neosphere.c` |
 | `activated_effects` | `Dark Magician The Dragon Knight` | `src_custom/activated_effects/dark_magician_the_dragon_knight.c` |
 | `activated_effects` | `Decoy Dragon` | `src_custom/activated_effects/decoy_dragon.c` |
-| `trap_effects` | `Des Counterblow` | `src_custom/trap_effects/des_counterblow.c` |
 | `permanent_effects` | `Despair From The Dark` | `src_custom/permanent_effects/despair_from_the_dark.c` |
 | `spell_effects` | `Destiny Draw` | `src_custom/spell_effects/destiny_draw.c` |
 | `activated_effects` | `Destiny End Dragoon` | `src_custom/activated_effects/destiny_end_dragoon.c` |
@@ -428,7 +422,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Mucus Yolk` | `src_custom/activated_effects/mucus_yolk.c` |
 | `spell_effects` | `Mystik Wok` | `src_custom/spell_effects/mystik_wok.c` |
 | `spell_effects` | `Necrovalley` | `src_custom/spell_effects/necrovalley.c` |
-| `trap_effects` | `Needle Wall` | `src_custom/trap_effects/needle_wall.c` |
 | `activated_effects` | `Neo Blue Eyes Ultimate Dragon` | `src_custom/activated_effects/neo_blue_eyes_ultimate_dragon.c` |
 | `activated_effects` | `Neos Wiseman` | `src_custom/activated_effects/neos_wiseman.c` |
 | `activated_effects` | `Nibiru The Primal Being` | `src_custom/activated_effects/nibiru_the_primal_being.c` |
@@ -1066,8 +1059,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `spell_effects` | `Forbidden Chalice` | `src_custom/spell_effects/forbidden_chalice.c` |
 | `spell_effects` | `Forbidden Dress` | `src_custom/spell_effects/forbidden_dress.c` |
 | `spell_effects` | `Forbidden Lance` | `src_custom/spell_effects/forbidden_lance.c` |
-| `trap_effects` | `Dramatic Rescue` | `src_custom/trap_effects/dramatic_rescue.c` |
-| `trap_effects` | `Forgotten Temple Of The Deep` | `src_custom/trap_effects/forgotten_temple_of_the_deep.c` |
 | `activated_effects` | `Clear Vice Dragon` | `src_custom/activated_effects/clear_vice_dragon.c` |
 | `activated_effects` | `Cybernetic Magician` | `src_custom/activated_effects/cybernetic_magician.c` |
 | `activated_effects` | `Darklord Desire` | `src_custom/activated_effects/darklord_desire.c` |
@@ -1137,7 +1128,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Maxx C` | `src_custom/activated_effects/maxx_c.c` |
 | `spell_effects` | `Obliterate Blaze` | `src_custom/spell_effects/obliterate_blaze.c` |
 | `trap_effects` | `Queens Pawn` | `src_custom/trap_effects/queens_pawn.c` |
-| `trap_effects` | `Rite Of Spirit` | `src_custom/trap_effects/rite_of_spirit.c` |
 | `trap_effects` | `Soul Levy` | `src_custom/trap_effects/soul_levy.c` |
 | `spell_effects` | `Royal Tribute` | `src_custom/spell_effects/royal_tribute.c` |
 | `spell_effects` | `Salvage` | `src_custom/spell_effects/salvage.c` |

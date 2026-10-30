@@ -17,7 +17,6 @@
 #include "royal_decree.h"
 #include "ojama_trio.h"
 #include "call_of_the_haunted.h"
-#include "robbin_zombie.h"
 #include "secret_barrel.h"
 #include "just_deserts.h"
 #include "gift_of_the_mystical_elf.h"
@@ -340,7 +339,6 @@ static bool8 RunDuelTurnLoop(void) {
     if (!IsRoyalDecreeActiveOnField()) {
     TryActivateJarOfGreedOnOpponentTurnStart();
     TryActivateOjamaTrioOnOpponentTurnStart();
-    TryActivateRobbinZombieOnOpponentTurnStart();
     TryActivateCallOfTheHauntedOnOpponentTurnStart();
     TryActivateSecretBarrelOnOpponentTurnStart();
     TryActivateJustDesertsOnOpponentTurnStart();

@@ -176,10 +176,11 @@ class TestRealManifestUnchanged(unittest.TestCase):
     def test_only_breaker_and_nightmare_wheel_have_two_entries(self):
         # Breaker the Magical Warrior: ON_SUMMON (counter) plus IGNITION (remove counter, destroy).
         # Nightmare Wheel: ACTIVATE (bind a monster) plus ON_STANDBY (500 damage).
+        # Batch B2 adds Needle Wall: TRAP_ON_OPP_TURN_START (flip face-up) plus TRAP_ON_MY_STANDBY (destroy).
         data = json.loads(MANIFEST.read_text(encoding="utf-8"))
         ids = [s["cardId"] for s in data["scripts"]]
         dupes = {i for i in ids if ids.count(i) > 1}
-        self.assertEqual(dupes, {"BREAKER_THE_MAGICAL_WARRIOR", "NIGHTMARE_WHEEL"})
+        self.assertEqual(dupes, {"BREAKER_THE_MAGICAL_WARRIOR", "NIGHTMARE_WHEEL", "NEEDLE_WALL"})
 
 
 if __name__ == "__main__":

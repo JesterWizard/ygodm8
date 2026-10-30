@@ -30,3 +30,7 @@
                            sShot_Title_AttackGuidanceArmor, NULL, NULL, CARD_NONE)
   MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_RobbinGoblin, DUELIST_TRISTAN_092,
                            sShot_Title_RobbinGoblin, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_DesCounterblow, DUELIST_TRISTAN_092,
+                           sShot_Title_DesCounterblow, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_DamagePolarizer, DUELIST_TRISTAN_092,
+                           sShot_Title_DamagePolarizer, NULL, NULL, CARD_NONE)
