@@ -234,7 +234,7 @@ class CardTextTests(unittest.TestCase):
 
     def test_tally_rows_and_total(self):
         tally = _read(TALLY_MD)
-        self.assertIn("- `1159` effects", tally)  # S5b removes four rows (1163 - 4)
+        self.assertIn("- `1155` effects", tally)  # S6a removes four rows (1159 - 4); S5b removes four rows (1163 - 4)
         for name in ("ring_of_destruction.c", "autonomous_action_unit.c", "thestalos_the_firestorm_monarch.c",
                      "magicians_circle.c"):
             self.assertNotIn(name, tally)
@@ -246,9 +246,10 @@ class RingLayoutTests(unittest.TestCase):
         self.assertIn('static const u8 sShot_Title_RingOfDestruction[] APPEND_RODATA = "Ring of Destruction";',
                       _read(MECH_SCRIPTS))
         names = re.findall(r"MECHANICS_TUTORIAL_ENTRY\((\w+),", _read(MECH_TABLE))
-        self.assertEqual(len(names), 28)  # --layout 27 (Ring, S5a); --layout 28 is Limiter Removal (S5b)
+        self.assertEqual(len(names), 30)  # --layout 27 (Ring, S5a); --layout 28 is Limiter Removal (S5b); 29 and 30 are S6a
         self.assertEqual(names[26], "sScreenshotLayout_RingOfDestruction")
-        self.assertEqual(names[-1], "sScreenshotLayout_LimiterRemoval")
+        self.assertEqual(names[-1], "sScreenshotLayout_MirrorWall")
+        self.assertEqual(names[-3], "sScreenshotLayout_LimiterRemoval")
 
     def test_layout_board_and_life_points(self):
         text = _read(LAYOUTS_C)

@@ -104,8 +104,6 @@
 #include "precious_cards_from_beyond.h"
 #include "hayabusa_knight.h"
 #include "mermaid_knight.h"
-#include "twin_swords_of_flashing_light_tryce.h"
-#include "tyrant_dragon.h"
 #include "cyber_twin_dragon.h"
 #include "the_tripper_mercury.h"
 #include "the_wicked_dreadroot.h"
@@ -1852,10 +1850,6 @@ void sub_8044570__Replacement(void)
           gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]);
       TryUnlockMermaidKnightForSecondAttack(
           gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]);
-      TryUnlockTryceEquipForSecondAttack(
-          gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]);
-      TryUnlockTyrantDragonForSecondAttack(
-          gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]);
       TryUnlockCyberTwinDragonForSecondAttack(
           gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]);
       TryUnlockTheTripperMercuryForSecondAttack(
@@ -2050,10 +2044,6 @@ void TryAttackWithMonster__Replacement(void)
       TryUnlockHayabusaKnightForSecondAttack(
           gFixedZones[gDuelCursor.destY][gDuelCursor.destX]);
       TryUnlockMermaidKnightForSecondAttack(
-          gFixedZones[gDuelCursor.destY][gDuelCursor.destX]);
-      TryUnlockTryceEquipForSecondAttack(
-          gFixedZones[gDuelCursor.destY][gDuelCursor.destX]);
-      TryUnlockTyrantDragonForSecondAttack(
           gFixedZones[gDuelCursor.destY][gDuelCursor.destX]);
       TryUnlockCyberTwinDragonForSecondAttack(
           gFixedZones[gDuelCursor.destY][gDuelCursor.destX]);

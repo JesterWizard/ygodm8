@@ -647,7 +647,31 @@ u8 Effect_ZoneHasRule(const struct DuelCard *zone, u16 rule)
   if (!EffectZone_IsFaceUpForEffects(zone))
     return FALSE;
 
-  return Effect_CardHasRule(zone->id, rule);
+  if (Effect_CardHasRule(zone->id, rule))
+    return TRUE;
+
+  /* A face-up Spell or Trap grant (sEffectGrantRows) gives the monster its rules. Walks the grant rows only. */
+  return EffectGrant_ZoneHasRule(zone, rule);
+}
+
+u8 Effect_GlobalRuleLocks(u16 rule, u16 exceptCardId)
+{
+  u8 row;
+  u8 col;
+
+  for (row = OPPONENT_BACKROW; row <= PLAYER_BACKROW; row++) {
+    for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
+      const struct DuelCard *zone = gFixedZones[row][col];
+
+      if (zone == NULL || zone->id == CARD_NONE || zone->id == exceptCardId)
+        continue;
+      if (!EffectZone_IsFaceUpForEffects(zone))
+        continue;
+      if (Effect_CardHasRule(zone->id, rule))
+        return TRUE;
+    }
+  }
+  return FALSE;
 }
 
 u8 Effect_RowHasRule(u8 turnRow, u16 rule)

@@ -62,6 +62,13 @@ static const struct EffectFilter sEffectFilters[39] __attribute__((section(".tex
   { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_FACE_UP_ONLY | EFFECT_FILTER_HAS_TYPE, TYPE_MACHINE, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, NULL }, /* 38 */
 };
 
+/* RULE grants: one row per grant, in manifest order. Read by EffectGrant_ZoneHasRule (effect_scripts.c). */
+static const struct EffectGrantRow sEffectGrantRows[] __attribute__((section(".text"))) = {
+  { GRAVITY_BIND, EFFECT_WHO_BOTH, 31, EFFECT_RULE_CANNOT_ATTACK },
+  { DRAGON_S_RAGE, EFFECT_WHO_SELF, 14, EFFECT_RULE_PIERCING },
+};
+#define EFFECT_GRANT_ROW_COUNT 2
+
 static const struct EffectScriptStep sONE_DAY_OF_PEACESteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_DRAW, ACTIVE_DUELIST, 1, FALSE, 0, 0 },
@@ -990,6 +997,12 @@ static const struct EffectScriptStep sLIMITER_REMOVALSteps[] __attribute__((sect
   { EFFECT_SCRIPT_SK_ATK_SCALE, EFFECT_WHO_SELF, EFFECT_ATK_DOUBLE, EFFECT_COUNT_ALL, 0, 38 },
   { EFFECT_SCRIPT_SK_DESTROY_AT_END_PHASE, EFFECT_WHO_SELF, 0, 0, 0, 38 },
   { EFFECT_SCRIPT_SK_DESTROY_SELF, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sTWIN_SWORDS_OF_FLASHING_LIGHT_TRYCESteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_BIND, EFFECT_WHO_SELF, EFFECT_STEP_PICK, EFFECT_BIND_DESTROY_SELF, (EFFECT_RULE_EXTRA_ATTACK), 0 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
@@ -2419,6 +2432,16 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     EFFECT_KIND_SPELL,
     ARRAY_COUNT(sLIMITER_REMOVALSteps),
     sLIMITER_REMOVALSteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+    0,
+  },
+  {
+    TWIN_SWORDS_OF_FLASHING_LIGHT_TRYCE,
+    EFFECT_KIND_SPELL,
+    ARRAY_COUNT(sTWIN_SWORDS_OF_FLASHING_LIGHT_TRYCESteps),
+    sTWIN_SWORDS_OF_FLASHING_LIGHT_TRYCESteps,
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,

@@ -11,6 +11,7 @@
 #include "effect_scripts.h"
 #include "effect_selectors.h"
 #include "effect_skeleton.h"
+#include "imperial_order.h"
 #include "effect_system.h"
 #include "effect.h"
 #include "spirit_of_the_pot_of_greed.h"
@@ -373,4 +374,68 @@ u8 EffectScript_Run(const struct EffectScript *script)
   EffectLastCard_Clear(&last);
   run.last = &last;
   return EffectScript_RunAs(script, &run);
+}
+
+/* A grant's source (a Spell or Trap of cardId) is in play when a face-up copy stands in fixedRow, and an Imperial Order
+ * does not negate it (Imperial Order negates Spells only). */
+static u8 GrantSourceIsInPlay(u16 cardId, u8 fixedRow)
+{
+  u8 col;
+
+  if (GetTypeGroup(cardId) == TYPE_GROUP_SPELL && IsImperialOrderNegatingSpell(cardId))
+    return FALSE;
+
+  for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
+    const struct DuelCard *source = gFixedZones[fixedRow][col];
+
+    if (source != NULL && source->id == cardId && EffectZone_IsFaceUpForEffects(source))
+      return TRUE;
+  }
+  return FALSE;
+}
+
+static u8 GrantWhoCoversDuelist(u8 who, u8 sourceDuelist, u8 zoneDuelist)
+{
+  if (who == EFFECT_WHO_BOTH)
+    return TRUE;
+  if (who == EFFECT_WHO_SELF)
+    return sourceDuelist == zoneDuelist;
+  return sourceDuelist != zoneDuelist;
+}
+
+u8 EffectGrant_ZoneHasRule(const struct DuelCard *zone, u16 rule)
+{
+  u8 monsterRow;
+  u8 monsterCol;
+  u8 zoneDuelist;
+  u16 i;
+
+  if (zone == NULL || zone->id == CARD_NONE || !EffectZone_IsFaceUpForEffects(zone))
+    return FALSE;
+  if (!Duel_FindFixedMonsterZone((struct DuelCard *)zone, &monsterRow, &monsterCol))
+    return FALSE;
+  zoneDuelist = Duel_FixedDuelistForMonsterRow(monsterRow);
+
+  for (i = 0; i < EFFECT_GRANT_ROW_COUNT; i++) {
+    const struct EffectGrantRow *grant = &sEffectGrantRows[i];
+    u8 side;
+    u8 sourceRow;
+    u8 sourceDuelist;
+
+    if ((grant->rules & rule) == 0)
+      continue;
+
+    /* The source's controller: the backrow of OPPONENT_BACKROW is the opponent's, PLAYER_BACKROW the player's. */
+    for (side = 0; side < 2; side++) {
+      sourceRow = side == 0 ? OPPONENT_BACKROW : PLAYER_BACKROW;
+      sourceDuelist = side == 0 ? DUEL_OPPONENT : DUEL_PLAYER;
+      if (!GrantWhoCoversDuelist(grant->who, sourceDuelist, zoneDuelist))
+        continue;
+      if (!GrantSourceIsInPlay(grant->cardId, sourceRow))
+        continue;
+      if (EffectFilter_MatchCard(grant->filter, zone->id, zone, NULL))
+        return TRUE;
+    }
+  }
+  return FALSE;
 }

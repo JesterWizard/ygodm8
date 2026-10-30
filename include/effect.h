@@ -44,12 +44,25 @@ enum EffectRule {
   EFFECT_RULE_CANNOT_CHANGE_POSITION = 1 << 5,
   EFFECT_RULE_UNTARGETABLE_BY_SPELLS = 1 << 6,
   EFFECT_RULE_NO_TRAPS_ON_YOUR_TURN = 1 << 7,       /* while face-up in its controller's monster row, no Trap may be activated */
+  EFFECT_RULE_ATTACK_ONLY_IF_ALONE = 1 << 8,        /* attacks only when it is its controller's only card on the field and the hand is empty */
+  EFFECT_RULE_EXTRA_ATTACK_MONSTERS_ONLY = 1 << 9,  /* EXTRA_ATTACK whose second attack needs an opposing monster (no direct second attack) */
+  EFFECT_RULE_NO_TRAPS = 1 << 10,                   /* global lock: while face-up, no OTHER Trap Card can be activated (both players), any card kind */
+  EFFECT_RULE_NO_SPELLS = 1 << 11,                  /* global lock: while face-up, Spell Cards cannot be activated (both players), any card kind */
 };
 
 /* One row of sEffectRuleRows (generated): a card and the EFFECT_RULE_* bits it has. */
 struct EffectRuleRow {
   u16 cardId;
   u16 rules;
+};
+
+/* One row of sEffectGrantRows (generated): a face-up Spell or Trap cardId gives rules to the face-up monsters of who
+ * (relative to its controller) that the filter (an index into sEffectFilters) matches. Read by EffectGrant_ZoneHasRule. */
+struct EffectGrantRow {
+  u16 cardId;
+  u8 who;    /* EFFECT_WHO_SELF / OPP / BOTH */
+  u8 filter; /* index into sEffectFilters */
+  u16 rules; /* EFFECT_RULE_* bits granted */
 };
 
 struct Effect;
@@ -122,9 +135,13 @@ u16 Effect_CardRules(u16 cardId);
 u8 Effect_CardHasRule(u16 cardId, u16 rule);
 
 /* True if zone holds a face-up card with the rule, or an active target binding (SK_BIND, effect_bind.c) gives
- * the zone the rule. NULL, empty and face-down zones are FALSE, except for a bound target (a binding holds a
- * face-down monster too). */
+ * the zone the rule, or a face-up grant (a Spell or Trap row with "grant", effect_scripts.c) covers the zone. NULL,
+ * empty and face-down zones are FALSE, except for a bound target (a binding holds a face-down monster too). */
 u8 Effect_ZoneHasRule(const struct DuelCard *zone, u16 rule);
+
+/* TRUE if a face-up card other than exceptCardId has a global lock rule (EFFECT_RULE_NO_TRAPS / NO_SPELLS), on either
+ * side of the field. Pass CARD_NONE for exceptCardId when no card is exempt. */
+u8 Effect_GlobalRuleLocks(u16 rule, u16 exceptCardId);
 
 /* True if cardId has a registry row with EFFECT_FLAG_STAYS_ON_FIELD (a continuous skeleton spell or trap). */
 u8 Effect_CardStaysOnField(u16 cardId);

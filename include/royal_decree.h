@@ -5,8 +5,6 @@
 
 #define TRAP_ROYAL_DECREE 29
 
-u8 IsRoyalDecreeActiveOnField(void);
-u8 IsRoyalDecreeNegatingTrap(u16 cardId);
 void TryActivateRoyalDecreeOnTrapChain(void);
 void TryActivateRoyalDecreeOnRespondingTrap(void);
 void EffectRoyalDecree(void);

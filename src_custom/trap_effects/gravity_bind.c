@@ -25,21 +25,6 @@ u8 IsActivatedGravityBindZone(const struct DuelCard *zone)
   return ZoneIsFaceUpGravityBind(zone);
 }
 
-u8 IsGravityBindActiveOnField(void)
-{
-  u8 row;
-  u8 i;
-
-  for (row = OPPONENT_BACKROW; row <= PLAYER_BACKROW; row++) {
-    for (i = 0; i < MAX_ZONES_IN_ROW; i++) {
-      if (ZoneIsFaceUpGravityBind(gFixedZones[row][i]))
-        return TRUE;
-    }
-  }
-
-  return FALSE;
-}
-
 u8 GravityBind_ShouldActivateTrapOnAttack(const struct DuelCard *trapZone, u16 attackerCardId)
 {
   if (trapZone == NULL || trapZone->id != GRAVITY_BIND || trapZone->isFaceUp)
@@ -49,15 +34,6 @@ u8 GravityBind_ShouldActivateTrapOnAttack(const struct DuelCard *trapZone, u16 a
     return FALSE;
 
   return MonsterLevelIsBlockedByGravityBind(attackerCardId);
-}
-
-u8 GravityBind_CanMonsterAttack(u16 cardId)
-{
-  if (!MonsterLevelIsBlockedByGravityBind(cardId))
-    return TRUE;
-
-  /* Only face-up Gravity Bind blocks declare; face-down may still flip on attack. */
-  return !IsGravityBindActiveOnField();
 }
 
 APPEND_TEXT void EffectGravityBind(void)

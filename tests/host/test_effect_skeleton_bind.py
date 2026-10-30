@@ -183,9 +183,10 @@ class TestSkBindValidation(unittest.TestCase):
     def test_only_zone_checked_rules_can_be_bound(self):
         entry = {"cardId": "NIGHTMARE_WHEEL", "kind": "SPELL", "trigger": "ACTIVATE",
                  "stays_on_field": True,
-                 "steps": [{"op": "SK_BIND", "who": "OPP", "rules": ["PIERCING"]}]}
+                 "steps": [{"op": "SK_BIND", "who": "OPP", "rules": ["NO_TRAPS"]}]}
         with self.assertRaises(SystemExit) as ctx:
             GEN.render_scripts_table([entry], "test")
+        # S6a: every zone flag can be bound; the global locks (NO_TRAPS, NO_SPELLS) are per-card, so they are refused.
         self.assertIn("is not wired to bindings", str(ctx.exception))
 
 
@@ -329,7 +330,7 @@ class TestLegacyWiringRemoved(unittest.TestCase):
     def test_tally_row_and_total_updated(self):
         tally = _read(TALLY_MD)
         self.assertNotIn("nightmare_wheel.c", tally)
-        self.assertIn("- `1159` effects", tally)  # B3b removed nine tally rows (1187 - 9); S4a removed four (1178 - 4); S4b removed four (1174 - 4); S5a four (1167 - 4)
+        self.assertIn("- `1155` effects", tally)  # S6a removed four tally rows (1159 - 4); B3b removed nine tally rows (1187 - 9); S4a removed four (1178 - 4); S4b removed four (1174 - 4); S5a four (1167 - 4)
 
     def test_pre_activation_branch_and_cursor_cases_are_gone(self):
         text = _read(CODE_8043_C)

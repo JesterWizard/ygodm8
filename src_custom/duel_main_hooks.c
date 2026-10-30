@@ -1,4 +1,5 @@
 #include "global.h"
+#include "effect.h"
 #include "common-chax.h"
 #include "configs/runtime.h"
 #include "constants/card_ids.h"
@@ -333,7 +334,7 @@ static bool8 RunDuelTurnLoop(void) {
     UpdateDuelZonePtrs(turn);
   EffectEvent_EmitSimple(EFFECT_EVENT_ON_FIELD_CHANGE, CARD_NONE, NULL);
     Duel_RefreshAttackRestrictions();
-    if (!IsRoyalDecreeActiveOnField()) {
+    if (!Effect_GlobalRuleLocks(EFFECT_RULE_NO_TRAPS, CARD_NONE)) {
     TryActivateJarOfGreedOnOpponentTurnStart();
     TryActivateCallOfTheHauntedOnOpponentTurnStart();
     TryActivateSecretBarrelOnOpponentTurnStart();

@@ -692,3 +692,59 @@ const struct TimedDuelLayout sScreenshotLayout_LimiterRemoval APPEND_RODATA = {
   2,
   CARD_NONE,
 };
+
+/* Gravity Bind is face-up in the player's backrow (board row 3, col 0), so its RULE grant (sEffectGrantRows) is active from
+ * the start. The player has Blue-Eyes White Dragon (Level 8, 3000 ATK, col 0) in the monster row; the opponent has Kuriboh
+ * (Level 1, 300 ATK, col 0). turnNumber 2: the player's turn, so attacks are allowed. Input: select Blue-Eyes White Dragon,
+ * then try to attack Kuriboh (or the opponent's side) with it. Expect the attack to be refused (the cursor does not go to
+ * the battle, no damage). Kuriboh is Level 1, so the grant does not reach it. */
+const struct TimedDuelLayout sScreenshotLayout_GravityBind APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(KURIBOH), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(BLUE_EYES_WHITE_DRAGON), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_FACEUP(GRAVITY_BIND), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+};
+
+/* Mirror Wall is Set in the player's backrow (board row 3, col 0). The player has Baby Dragon (1200 ATK, col 0) in the
+ * monster row; the opponent has Blue-Eyes White Dragon (3000 ATK, col 0). turnNumber 2. Input: B, DOWN, A (Turn end), then
+ * wait through the AI's turn. The AI attacks Baby Dragon with Blue-Eyes. Mirror Wall halves the attacker's ATK when the attack
+ * is declared, so Blue-Eyes attacks at 1500 (it stays halved while Mirror Wall stays face-up). Expect Baby Dragon (1200 ATK)
+ * destroyed, the player at 7700 LP (1500 - 1200 = 300 battle damage), the opponent at 8000 LP, and Mirror Wall still face-up. */
+const struct TimedDuelLayout sScreenshotLayout_MirrorWall APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(BLUE_EYES_WHITE_DRAGON), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(BABY_DRAGON), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_SET(MIRROR_WALL), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+};

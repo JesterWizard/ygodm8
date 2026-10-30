@@ -240,8 +240,6 @@ unsigned char CanActivateTYRANT_BURST_DRAGON(void);
 void ActivateTYRANT_BURST_DRAGONEffect(void);
 unsigned char CanActivateULTIMATE_CONDUCTOR_TYRANNO(void);
 void ActivateULTIMATE_CONDUCTOR_TYRANNOEffect(void);
-unsigned char CanActivateULTIMATE_OBEDIENT_FIEND(void);
-void ActivateULTIMATE_OBEDIENT_FIENDEffect(void);
 unsigned char CanActivateVISION_HERO_ADORATION(void);
 void ActivateVISION_HERO_ADORATIONEffect(void);
 unsigned char CanActivateVISION_HERO_FARIS(void);
@@ -2377,10 +2375,6 @@ FAILED:
   }
   if (gMonEffect.id == ULTIMATE_CONDUCTOR_TYRANNO) {
     ActivateULTIMATE_CONDUCTOR_TYRANNOEffect();
-    return;
-  }
-  if (gMonEffect.id == ULTIMATE_OBEDIENT_FIEND) {
-    ActivateULTIMATE_OBEDIENT_FIENDEffect();
     return;
   }
   if (gMonEffect.id == VISION_HERO_ADORATION) {

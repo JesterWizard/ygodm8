@@ -133,6 +133,8 @@ u8 Duel_CanSelectAttackTarget(const struct DuelCard *attacker,
                               const struct DuelCard *defender);
 
 u8 CanMonsterBeDestroyedByBattle(u16 cardId, u8 duelist, u16 battleAtk, u16 opponentBattleAtk);
+/* As CanMonsterBeDestroyedByBattle, and FALSE for a zone that a grant or binding gives CANNOT_BE_DESTROYED_BY_BATTLE. */
+u8 CanZoneBeDestroyedByBattle(const struct DuelCard *zone, u16 cardId, u8 duelist, u16 battleAtk, u16 opponentBattleAtk);
 void Duel_ApplyBattleDestroyProtection(void);
 void Duel_RemapMutualDestroyBattleAnim(u8 playerDestroy, u8 opponentDestroy);
 

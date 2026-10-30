@@ -98,3 +98,5 @@ static const u8 sShot_Title_OjamaTrio[] APPEND_RODATA = "Ojama Trio";
 static const u8 sShot_Title_HorusTheBlackFlameDragonLv6[] APPEND_RODATA = "Horus the Black Flame Dragon LV6";
 static const u8 sShot_Title_RingOfDestruction[] APPEND_RODATA = "Ring of Destruction";
 static const u8 sShot_Title_LimiterRemoval[] APPEND_RODATA = "Limiter Removal";
+static const u8 sShot_Title_GravityBind[] APPEND_RODATA = "Gravity Bind";
+static const u8 sShot_Title_MirrorWall[] APPEND_RODATA = "Mirror Wall";

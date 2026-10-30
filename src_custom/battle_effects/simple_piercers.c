@@ -79,9 +79,18 @@ static u8 ControllerHasBergamotLpHigher(u8 controller)
   return FALSE;
 }
 
-static u8 IsPiercingAttacker(u16 cardId, u8 controller)
+/* The attacker's zone (fixed monster zone) when it still holds cardId; NULL otherwise. */
+static const struct DuelCard *AttackerZoneForCard(u8 fixedRow, u8 col, u16 cardId)
 {
-  if (Effect_CardHasRule(cardId, EFFECT_RULE_PIERCING))
+  const struct DuelCard *zone = gFixedZones[fixedRow][col];
+
+  return (zone != NULL && zone->id == cardId) ? zone : NULL;
+}
+
+/* PIERCING is read through the zone (Effect_ZoneHasRule), so a grant from a face-up Spell or Trap and a binding count. */
+static u8 IsPiercingAttacker(const struct DuelCard *zone, u16 cardId, u8 controller)
+{
+  if (zone != NULL ? Effect_ZoneHasRule(zone, EFFECT_RULE_PIERCING) : Effect_CardHasRule(cardId, EFFECT_RULE_PIERCING))
     return TRUE;
   if (IsListedPiercer(cardId))
     return TRUE;
@@ -124,7 +133,9 @@ void ApplySimplePiercersBattleEffect(void)
   u16 atk;
   u16 def;
 
-  if (sActionData.id == 2 && IsPiercingAttacker(sActionData.playerCardId, DUEL_PLAYER)
+  if (sActionData.id == 2
+      && IsPiercingAttacker(AttackerZoneForCard(sActionData.playerMonsterRow, sActionData.unkA, sActionData.playerCardId),
+                            sActionData.playerCardId, DUEL_PLAYER)
       && (sActionData.flags & FLAG_GRAVEYARD_OPPONENT)) {
     atk = sActionData.playerCardAtkOrLifePointsMod;
     def = sActionData.opponentCardDefense;
@@ -133,7 +144,9 @@ void ApplySimplePiercersBattleEffect(void)
     return;
   }
 
-  if (sActionData.id == 5 && IsPiercingAttacker(sActionData.opponentCardId, DUEL_OPPONENT)
+  if (sActionData.id == 5
+      && IsPiercingAttacker(AttackerZoneForCard(sActionData.opponentMonsterRow, sActionData.unk16, sActionData.opponentCardId),
+                            sActionData.opponentCardId, DUEL_OPPONENT)
       && (sActionData.flags & FLAG_GRAVEYARD_PLAYER)) {
     atk = sActionData.opponentCardAtkOrLifePointsMod;
     def = sActionData.playerCardDefense;

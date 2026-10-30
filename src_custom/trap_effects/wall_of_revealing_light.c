@@ -1,4 +1,5 @@
 #include "global.h"
+#include "effect.h"
 #include "common-chax.h"
 #include "constants/card_ids.h"
 #include "duel_helpers.h"
@@ -40,7 +41,7 @@ static u8 WallAffectsAttacker(const struct DuelCard *zone, u16 *threshold, u8 *w
 
       if (!ZoneIsFaceUpWallOfRevealingLight(wall))
         continue;
-      if (IsRoyalDecreeNegatingTrap(WALL_OF_REVEALING_LIGHT))
+      if (Effect_GlobalRuleLocks(EFFECT_RULE_NO_TRAPS, WALL_OF_REVEALING_LIGHT))
         continue;
 
       *wallController = WallControllerForBackrowRow(row);

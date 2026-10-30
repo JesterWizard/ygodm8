@@ -872,9 +872,6 @@
     case TRIBUTE_DOLL:
       EffectTRIBUTE_DOLL();
       return;
-    case TWIN_SWORDS_OF_FLASHING_LIGHT_TRYCE:
-      EffectTwinSwordsOfFlashingLightTryce();
-      return;
     case TWISTER:
       EffectTWISTER();
       return;

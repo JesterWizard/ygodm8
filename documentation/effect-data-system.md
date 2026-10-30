@@ -221,7 +221,7 @@ In a trigger entry, any other key is rejected. Each skeleton step may carry only
 | `TRAP_ON_DAMAGE_TAKEN` | Trap only | The trap's controller loses LP to effect damage (`ON_LP_LOSS`) or battle damage (`ON_BATTLE_DAMAGE`) | `EffectCond_SkelTrapDamageTaken` | 2 rows: `TRIGGER ON_LP_LOSS` and `TRIGGER ON_BATTLE_DAMAGE`, per copy | no |
 | `TRAP_ON_ANY_SPELL` | Trap only | A Spell is activated by either duelist (`EFFECT_EVENT_ON_CARD_ACTIVATE`, `EFFECT_EVENT_ACTIVATE_SPELL`). The copy may be on either backrow | `EffectCond_SkelTrapAnySpell`: a copy in either backrow, then the skeleton gate | 1 `TRIGGER ON_CARD_ACTIVATE`, per copy | no |
 | `TRAP_ON_CARD_SENT_TO_GY` | Trap only | A card left a field zone for the Graveyard (`EFFECT_EVENT_ON_SENT_TO_GY`, from `ClearZone`). The copy may be on either backrow; `event_filter` (a filter with `card_kind`) picks the cards | `EffectCond_SkelTrapCardSentToGy`: a copy in either backrow that is not the card sent (a trap does not react to its own leaving), the event filter, then the skeleton gate | 1 `TRIGGER ON_SENT_TO_GY`, per copy | no |
-| `RULE` | Monster only (Spell and Trap cards are refused) | Never fires. The passive flags are read at the check sites in [RULE flags](#rule-flags) | None | None. One row in `sEffectRuleRows` | n/a |
+| `RULE` | Monster (zone flags, NO_TRAPS / NO_SPELLS); Spell or Trap (NO_TRAPS / NO_SPELLS, or a `grant`) | Never fires. The flags are read at the check sites in [RULE flags](#rule-flags) | None | One row in `sEffectRuleRows` (self flags); one in `sEffectGrantRows` (a grant) | n/a |
 
 ACTIVATE, IGNITION and the `TRAP_*` trap event guards (see [Trap events](#trap-events)) run the target gate. So do the monster and Standby triggers listed above, through `SkelTargetGate` (see [Target gate](#target-gate)). PERMANENT and RULE never refuse for lack of targets: their steps return `NO_TARGET` and the effect does nothing.
 
@@ -350,7 +350,7 @@ The generator makes one step array, `sDARK_MAGICIANSteps`, for the IGNITION. The
 
 ### RULE flags
 
-A `"trigger": "RULE"` entry gives a **monster** passive flags. It has no steps, no step array and no registry row. The generator writes one row per card into `sEffectRuleRows` in [`effect_registry.inc`](../src_custom/generated/effect_registry.inc), sorted by card value, with `EFFECT_RULE_ROW_COUNT`. The flags are the `EFFECT_RULE_*` bits declared in [`effect.h`](../include/effect.h).
+A `"trigger": "RULE"` entry gives a **monster** passive flags, or a Spell or Trap gives an activation lock (NO_TRAPS, NO_SPELLS) or a grant of zone flags to matching monsters ([Grants and global locks](#grants-and-global-locks)). It has no steps, no step array and no registry row. The generator writes one row per card into `sEffectRuleRows` in [`effect_registry.inc`](../src_custom/generated/effect_registry.inc), sorted by card value, with `EFFECT_RULE_ROW_COUNT`. The flags are the `EFFECT_RULE_*` bits declared in [`effect.h`](../include/effect.h).
 
 Authoring format:
 
@@ -363,8 +363,8 @@ The pilots are Gravekeeper's Spear Soldier (`PIERCING`) and Servant of Catabolis
 The generator enforces:
 
 - `rules` is a non-empty list of flag names with no repeats. An unknown name is refused: `unknown rule 'X'; use one of [...]`.
-- Only `cardId`, `trigger`, `rules` and `comment` are allowed. `steps`, `opt`, `show_text`, `stays_on_field`, `kind`, `meta`, `canActivate` and `afterSteps` are refused: `a RULE entry may not have 'steps'; it carries passive flags only`.
-- Monsters only. A card whose color in `tools/card_data_manifest.json` is `SPELL_CARD` or `TRAP_CARD` is refused, and so is a card missing from that file.
+- Only `cardId`, `trigger`, `rules`, `grant` and `comment` are allowed. `steps`, `opt`, `show_text`, `stays_on_field`, `kind`, `meta`, `canActivate` and `afterSteps` are refused: `a RULE entry may not have 'steps'; it carries passive flags only`.
+- Colors come from `tools/card_data_manifest.json`; a card missing from that file is refused. A monster takes the zone flags and NO_TRAPS / NO_SPELLS. A Spell or Trap takes NO_TRAPS / NO_SPELLS with no `grant`, or zone flags with a `grant` (`who` SELF / OPP / BOTH, `filter` with `card_kind` MONSTER). A `grant` on a monster is refused.
 - One RULE entry per card. List all of the card's flags in its one `rules` array.
 - `check_rule_enum` requires `include/effect.h` to declare `EFFECT_RULE_<name>` for each name and no others. A new flag therefore needs the header, the `RULE_FLAG_NAMES` tuple in the generator and its check site, in one change.
 
@@ -372,33 +372,49 @@ Flags, where each is checked, and what it does:
 
 | Flag | Checked in (file, function) | What it does | Scope |
 |------|-----------------------------|--------------|-------|
-| `PIERCING` | `IsPiercingAttacker` in `src_custom/battle_effects/simple_piercers.c`, called from `ApplySimplePiercersBattleEffect` | The excess of ATK over DEF is battle damage to the opponent, and only when the defender goes to the Graveyard | Card-wide |
+| `PIERCING` | `IsPiercingAttacker` in `src_custom/battle_effects/simple_piercers.c` (takes the attacker's zone), called from `ApplySimplePiercersBattleEffect` | The excess of ATK over DEF is battle damage to the opponent, and only when the defender goes to the Graveyard | Zone (`Effect_ZoneHasRule`): self, binding or grant
 | `CANNOT_ATTACK` | `Duel_CanMonsterDeclareAttackWithCachedRestrictions` in `src_custom/duel_attack_restrictions.c` | Attack declaration is refused. The player's check (`Duel_CanMonsterDeclareAttack`) and the AI's attack check (`src_custom/ai_decision/ai_decision_core.c`) both reach it | Face-up |
-| `EXTRA_ATTACK` | `TryUnlockUnk4MarkedExtraAttack` in `src_custom/card_passives/extra_attack_unk4.c` | After an attack, the monster is unlocked for one more attack. See the limitations below | Face-up |
+| `EXTRA_ATTACK` | `TryUnlockUnk4MarkedExtraAttack` in `src_custom/card_passives/extra_attack_unk4.c` | After an attack, the monster is unlocked for one more attack. See the limitations below | Face-up; zone |
+| `EXTRA_ATTACK_MONSTERS_ONLY` | `TryUnlockUnk4MarkedExtraAttack` in `src_custom/card_passives/extra_attack_unk4.c` | As `EXTRA_ATTACK`, but the unlock needs the opponent to control a monster (`OpponentControlsMonsterOf`). The second attack therefore has a monster to target, and no direct second attack is unlocked | Face-up; zone |
+| `ATTACK_ONLY_IF_ALONE` | `Duel_CanMonsterDeclareAttackWithCachedRestrictions` in `src_custom/duel_attack_restrictions.c` (`ControllerHasOnlyThisMonsterAndEmptyHand`) | Attack declaration is refused unless the monster is the only card its controller has on the field (one monster, empty backrow) and that controller's hand is empty | Face-up; zone |
 | `DIRECT_ATTACK` | `sub_8044570__Replacement` in `src_custom/code_8043EF4_hooks.c` (player) and `AiAttackDirect` in `src_custom/ai_attack_hooks.c` (AI) | A direct attack is offered even when the opponent has monsters. It is OR-ed with the empty-row test | Face-up. Two sites |
-| `CANNOT_BE_DESTROYED_BY_BATTLE` | `CanMonsterBeDestroyedByBattle` in `src_custom/duel_helpers.c` | The battle-destroy check returns FALSE, so `Duel_ApplyBattleDestroyProtection` clears the destroy flag | Card-wide |
+| `CANNOT_BE_DESTROYED_BY_BATTLE` | `CanMonsterBeDestroyedByBattle` (card-wide, used by the AI and the trap code) and `CanZoneBeDestroyedByBattle` (zone-aware, used by `Duel_ApplyBattleDestroyProtection`), both in `src_custom/duel_helpers.c` | The battle-destroy check returns FALSE, so `Duel_ApplyBattleDestroyProtection` clears the destroy flag | Zone in the battle; card-wide elsewhere |
 | `CANNOT_CHANGE_POSITION` | `Duel_ZoneCannotChangeBattlePosition` in `src_custom/duel_helpers.c`, read in `MonsterActionMenu__Replacement` (`src_custom/monster_effect_hooks.c`) | The position-change command of the monster menu is refused | Face-up |
 | `UNTARGETABLE_BY_SPELLS` | `Duel_SpellMayTargetMonsterZone` in `src_custom/duel_helpers.c` | The function returns FALSE, so a spell or trap that asks it cannot pick the monster | Face-up |
 | `NO_TRAPS_ON_YOUR_TURN` | `Duel_IsAnyTrapActivationBlocked` and the Trap branch of `Duel_IsCardActivationBlocked` in `src_custom/duel_helpers.c`, both through `Effect_RowHasRule(ACTIVE_DUELIST_MONSTER_ROW, ...)` | While a face-up copy with the flag stands in the turn duelist's monster row, no Trap Card can be activated, by either duelist | Row: any of the five monster zones of that row (`Effect_RowHasRule`) |
+| `NO_TRAPS` | `Effect_GlobalRuleLocks` in `src_custom/effect_system/effect.c`, called from `Duel_IsCardActivationBlocked` (Trap branch), `Duel_IsAnyTrapActivationBlocked`, the turn-start trap block in `duel_main_hooks.c`, `drop_off.c` and `wall_of_revealing_light.c` | While a face-up card with the flag stands on the field, no OTHER Trap Card can be activated, by either player. The card does not block itself | Global (any face-up card, either side) |
+| `NO_SPELLS` | `Effect_GlobalRuleLocks` in `src_custom/effect_system/effect.c`, called from `Duel_IsCardActivationBlocked` (Spell and Ritual branch) | While a face-up card with the flag stands on the field, no Spell Card can be activated, by either player. Imperial Order is not involved (it negates Spell effects, not the lock) | Global (any face-up card, either side) |
 
-The query functions, all in [`effect.c`](../src_custom/effect_system/effect.c):
+The query functions, in [`effect.c`](../src_custom/effect_system/effect.c) (`EffectGrant_ZoneHasRule` is in [`effect_scripts.c`](../src_custom/effect_system/effect_scripts.c)):
 
 | Function | Scope |
 |----------|-------|
 | `Effect_CardRules(cardId)` | The mask of a card, 0 if it has none. Binary search over `sEffectRuleRows` |
 | `Effect_CardHasRule(cardId, rule)` | Card-wide. A face-down copy still counts. Does not see bindings |
-| `Effect_ZoneHasRule(zone, rule)` | TRUE if an active binding gives the zone the rule ([Bound rules](#bound-rules)). Otherwise FALSE for NULL, empty and face-down zones, and for zones that are not face-up for effects |
+| `Effect_ZoneHasRule(zone, rule)` | TRUE if an active binding gives the zone the rule ([Bound rules](#bound-rules)), or the zone's own face-up card has the rule, or a face-up grant covers it ([Grants and global locks](#grants-and-global-locks)). Otherwise FALSE for NULL, empty and face-down zones, and for zones that are not face-up for effects |
+| `Effect_GlobalRuleLocks(rule, exceptCardId)` | TRUE if a face-up card other than `exceptCardId` on either side has the rule (`NO_TRAPS`, `NO_SPELLS`) |
 | `Effect_RowHasRule(turnRow, rule)` | TRUE if `Effect_ZoneHasRule` holds for any of the five monster zones of `gTurnZones[turnRow]` |
 
-`PIERCING` and `CANNOT_BE_DESTROYED_BY_BATTLE` take a card ID and use `Effect_CardHasRule`. The other six take a zone and use `Effect_ZoneHasRule` (`NO_TRAPS_ON_YOUR_TURN` through `Effect_RowHasRule`), so a face-down monster has none of them unless it is a bound target.
+Every zone flag is read through `Effect_ZoneHasRule` (`NO_TRAPS_ON_YOUR_TURN` through `Effect_RowHasRule`), so a bound target or a grant reaches it. `CANNOT_BE_DESTROYED_BY_BATTLE` keeps its card-wide `CanMonsterBeDestroyedByBattle` for the AI and the trap code. A face-down monster has no zone flag unless it is a bound target. `PIERCING` reads the attacker's zone in the battle, and only the card-wide `Effect_CardHasRule` when no zone is known.
 
 #### Bound rules
 
-`SK_BIND` (see [Target binding](#target-binding)) gives its target the `CANNOT_ATTACK` and `CANNOT_CHANGE_POSITION` bits in a binding, not on the card. Those bits count in `Effect_ZoneHasRule` only, so the attack check (`Duel_CanMonsterDeclareAttackWithCachedRestrictions`), the position check and the other zone sites see them. `Effect_CardHasRule` does not, so the card-wide sites never do. A bound target that is face-down still has them.
+`SK_BIND` (see [Target binding](#target-binding)) gives its target the zone flags it names (`rules`: any zone flag, not NO_TRAPS or NO_SPELLS) in a binding, not on the card. Those bits count in `Effect_ZoneHasRule` only, so the attack check (`Duel_CanMonsterDeclareAttackWithCachedRestrictions`), the position check, the battle-destroy protection and the piercing check see them. `Effect_CardHasRule` does not, so the card-wide sites never do. A bound target that is face-down still has them.
+
+
+#### Grants and global locks
+
+A Spell or Trap row with `"grant": {"who": ..., "filter": {...}}` (the RULE entry's `rules` are the granted flags) gives those flags to the **face-up monsters** that the filter matches. `who` is relative to the controller of the granting card. The grant is in force while the granting card is face-up on the field, in either backrow, and is not negated (an Imperial Order negates a Spell grant; a Trap grant is not negated). The rows are generated into `sEffectGrantRows` (in `effect_scripts_table.inc`, after the filter table), and `EffectGrant_ZoneHasRule` walks only those rows, so the cost stays small. The grant card has no self row in `sEffectRuleRows`.
+
+A `NO_TRAPS` or `NO_SPELLS` row on a card (any kind) is a global lock. While the card is face-up on the field, no other Trap (or Spell) can be activated by either player. The card does not block itself. The Spell check covers Spell and Ritual cards, as the old Spell Canceller did. Imperial Order does not change it.
+
+`ATTACK_ONLY_IF_ALONE` (a monster flag) is checked at attack declaration: the monster may attack only when it is the only monster of its controller, that side's backrow is empty and the controller's hand is empty. `EXTRA_ATTACK_MONSTERS_ONLY` is an `EXTRA_ATTACK` whose second attack is unlocked only while the opponent controls a monster, so the second attack never goes direct.
+
+Pilots: Gravity Bind (grant, CANNOT_ATTACK, Level 4+ both sides), Dragon's Rage (grant, PIERCING, Dragons you control), Royal Decree (NO_TRAPS), Spell Canceller (NO_SPELLS), Ultimate Obedient Fiend (ATTACK_ONLY_IF_ALONE), Tyrant Dragon (EXTRA_ATTACK_MONSTERS_ONLY), and Twin Swords of Flashing Light - Tryce (an ACTIVATE bind of EXTRA_ATTACK). Gravity Bind's flip in response to a Level 4+ attack and Royal Decree's chain activation stay in C.
 
 Limitations, as the code stands:
 
-- **Self-only, except bound rules.** A flag applies to the card that carries it, always, and has no condition (field, level, attribute, board). `NO_TRAPS_ON_YOUR_TURN` is conditional only through its face-up test. A rule that locks a chosen monster is a binding, not a flag: see [Target binding](#target-binding).
+- **Self-only, except bound rules and grants.** A flag applies to the card that carries it, always, and has no condition (field, level, attribute, board). A grant has a filter and a source, and a binding a target. `NO_TRAPS_ON_YOUR_TURN` is conditional only through its face-up test. A rule that locks a chosen monster is a binding, not a flag: see [Target binding](#target-binding).
 - **Only the listed sites read a flag.** A new path that does not call the query ignores the flag. `DIRECT_ATTACK` is read in two places, so both have to change if the rule changes.
 - **`UNTARGETABLE_BY_SPELLS`** covers only the spells and traps that call `Duel_SpellMayTargetMonsterZone`: 53 effect files in `src_custom/spell_effects/` and `src_custom/trap_effects/`, and one check in `code_8043EF4_hooks.c`. Vanilla spell code and the AI's spell target choice (`src_custom/ai_spell_targets.c`, `src_custom/ai_decision/`) do not call it.
 - **`CANNOT_CHANGE_POSITION`** is read only by the position command in `MonsterActionMenu__Replacement`. No AI code calls `Duel_ZoneCannotChangeBattlePosition`.
@@ -430,7 +446,7 @@ Limitations, as the code stands:
 | `SK_DESTROY_AT_END_PHASE` | `who`, `filter` | Records the monsters of `who` that match `filter` for a destroy at the End Phase. Monster zones only; no `count`, `zone` or `pick`. Never refuses the activation | n/a (records) |
 | `SK_ADD_COUNTER` | `count` (1..254, `ALL` refused), `max` (0..127, 0 = no cap), `stages` (0..127) | Adds `count` Spell Counters to the owning card, up to `max`. Gives `stages` perm stages per counter actually added. Monster zones only | n/a (owner only) |
 | `SK_REMOVE_COUNTER` | `count` (1..254, `ALL` refused), `stages` (0..127) | Removes `count` Spell Counters from the owning card and takes back `stages` perm stages per counter removed. `NO_TARGET`, and nothing removed, if it holds fewer than `count` | Gate: refused in the Effect menu with fewer than `count` counters |
-| `SK_BIND` | `who`, `filter`, `pick`, `rules` (`CANNOT_ATTACK`, `CANNOT_CHANGE_POSITION`; non-empty, no repeats), `destroy_self_when_target_leaves` | Binds one monster of `who` to the owning card. Only in an ACTIVATE SPELL entry with `stays_on_field: true` | Pick with the cursor, else the first match ([Target binding](#target-binding)) |
+| `SK_BIND` | `who`, `filter`, `pick`, `rules` (any zone flag of the [RULE flags](#rule-flags) table; non-empty, no repeats), `destroy_self_when_target_leaves` | Binds one monster of `who` to the owning card. Only in an ACTIVATE SPELL entry with `stays_on_field: true` | Pick with the cursor, else the first match ([Target binding](#target-binding)) |
 | `SK_CHANGE_POSITION` | `who`, `count` (N or `ALL`), `position` (`ATTACK`, `DEFENSE`, `TOGGLE`), `filter`, `pick` | Changes the battle position of face-up field monsters of `who` (gods skipped). A monster already in the asked position is not a target (`TOGGLE` takes all). Sets the monster face-up and notifies the field (`Duel_SetMonsterBattlePosition`). Nothing changed: `NO_TARGET`, no text. `pick` (count 1): the cursor, else the automatic choice (the opponent first). Allowed in `PERMANENT` entries, except `TOGGLE` | Opponent first, then by final ATK (pick: the cursor, else the first match) |
 | `SK_TOKEN` | `who` (`SELF` / `OPP`), `count` (1..5), `token` (a card constant), `position` (`ATTACK` / `DEFENSE`) | Summons `count` copies of the token to `who`'s monster row (locked, as the older token summons were). Stops when the row runs out of zones. Gate: `who` has an empty zone. Not allowed in `PERMANENT` entries (it would summon on every scan) | n/a |
 | `SK_DESTROY_SELF` | none | Destroy the resolved spell or trap (`run->source`). Added by the generator | n/a |
@@ -683,7 +699,7 @@ At runtime, the player's own turn with the cursor open lets the player choose on
 - **`exclude_self` and `face_up_only` on deck and GY entries.** Both compare against the zone pointer, and deck or GY entries have no zone. `exclude_self` never excludes them. `face_up_only` rejects them all (`EffectFilter_MatchCard`, `SlotMatches`).
 - **Spells in the vanilla spell-effect table range never reach the registry.** `spell_effect_hooks.c` (~249–253) returns before `EffectDispatch_TryActivate` (~255) when `spellEffect` is between `SPELL_EFFECT_FOREST` and `SPELL_EFFECT_YAMI`. None of the six pilots is affected, because all are monsters.
 - **OPT is keyed per script entry, cleared at every turn boundary, and holds 48 marks.** `EffectOptKey` (`effect.c`) keys a generated row by its script index, so each entry of a card has its own mark. Hand-written rows keep the card ID. Copies of a card still share their entry's mark. An IGNITION with `"opt": false` has no `EFFECT_FLAG_OPT`, so it never sets a mark and its only limit is what its steps need (Breaker: its counters). `EffectEvent_OnTurnBoundary` clears the table on every turn change, for both duelists. After 48 distinct keys in one turn, `EffectOpt_MarkUsed` silently drops new marks (`effect_events.c`, `EFFECT_OPT_MAX_CARDS` in `include/effect_events.h`).
-- **RULE flags are fixed per card.** No flag has a condition or a target, and only the listed check sites read them. A target-bound rule is the one exception: a binding, not a flag ([Target binding](#target-binding)).
+- **RULE flags are fixed per card.** No flag has a condition or a target, and only the listed check sites read them. A target-bound rule is the exception: a binding, not a flag ([Target binding](#target-binding)). A grant (a Spell or Trap row with `grant`) is the other exception ([Grants and global locks](#grants-and-global-locks))..
 - **Legacy monsters still use hand-written ID lists.** Registry rows bypass them, but monsters without a registry row still depend on the lists in `MonsterActionMenu__Replacement` (`monster_effect_hooks.c`, ~2337).
 
 - **ATK scale is kept apart from Riryoku.** `SK_ATK_SCALE` writes its own store (`gEffectAtkScaleDelta`, `effect_atk_scale.c`) so that a doubled or halved monster keeps the change across the End Phase, as the printed text needs. The Riryoku store is still cleared at the End Phase (`ClearAllRiryokuAtkDeltas`), as before. The AI simulation does not restore either store.

@@ -1,9 +1,9 @@
 #include "global.h"
+#include "effect.h"
 #include "common-chax.h"
 #include "constants/card_ids.h"
 #include "drop_off.h"
 #include "duel_helpers.h"
-#include "royal_decree.h"
 #include "six_card_hand.h"
 
 void BeginDrawPhaseNormalDraws(void)
@@ -38,7 +38,7 @@ void TryApplyDropOffOnDrawPhaseDraw(u8 duelist, u8 handSlot)
   if (duelist != WhoseTurn())
     return;
 
-  if (IsRoyalDecreeActiveOnField())
+  if (Effect_GlobalRuleLocks(EFFECT_RULE_NO_TRAPS, CARD_NONE))
     return;
 
   trapZone = FindFaceDownDropOff();

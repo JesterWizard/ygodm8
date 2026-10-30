@@ -68,8 +68,6 @@ unsigned char ShouldActivateMukaMuka(void);
 void ActivateMukaMuka(void);
 unsigned char ShouldActivateCeremonialBell(void);
 void ActivateCeremonialBell(void);
-unsigned char ShouldActivateSpellCanceller(void);
-void ActivateSpellCanceller(void);
 unsigned char ShouldActivateYamataDragon(void);
 void ActivateYamataDragon(void);
 unsigned char ShouldActivateMaraudingCaptain(void);
@@ -308,11 +306,6 @@ static const PermanentEffectOverride sPermanentEffectOverrides[] __attribute__((
     .cardId = CEREMONIAL_BELL,
     .shouldActivate = ShouldActivateCeremonialBell,
     .activate = ActivateCeremonialBell,
-  },
-  {
-    .cardId = SPELL_CANCELLER,
-    .shouldActivate = ShouldActivateSpellCanceller,
-    .activate = ActivateSpellCanceller,
   },
   {
     .cardId = YAMATA_DRAGON,

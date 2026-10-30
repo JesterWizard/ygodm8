@@ -202,7 +202,7 @@ class TestLegacyRemoved(unittest.TestCase):
         tally = _read(TALLY_MD)
         for name in ("ryu_kishin_clown.c", "lekunga.c", "battle_mania.c", "ojama_trio.c"):
             self.assertNotIn(name, tally)
-        self.assertIn("- `1159` effects", tally)
+        self.assertIn("- `1155` effects", tally)
 
 
 class TestRuntimeSource(unittest.TestCase):
@@ -248,7 +248,7 @@ class TestScreenshotLayouts(unittest.TestCase):
         self.assertIn("const struct TimedDuelLayout sScreenshotLayout_RyuKishinClown", layouts)
         self.assertIn("const struct TimedDuelLayout sScreenshotLayout_OjamaTrio", layouts)
         table = [line for line in _read(MECHANICS_TABLE).splitlines() if "MECHANICS_TUTORIAL_ENTRY(" in line]
-        self.assertEqual(len(table), 28)  # B4 appends Horus LV6 after Ojama Trio; S5a Ring of Destruction; S5b Limiter Removal
+        self.assertEqual(len(table), 30)  # B4 appends Horus LV6 after Ojama Trio; S5a Ring of Destruction; S5b Limiter Removal
         self.assertIn("sScreenshotLayout_RyuKishinClown", table[23])
         self.assertIn("sScreenshotLayout_OjamaTrio", table[24])
 

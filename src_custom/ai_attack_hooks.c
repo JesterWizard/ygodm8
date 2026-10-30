@@ -21,8 +21,6 @@
 #include "embodiment_of_apophis.h"
 #include "hayabusa_knight.h"
 #include "mermaid_knight.h"
-#include "twin_swords_of_flashing_light_tryce.h"
-#include "tyrant_dragon.h"
 #include "cyber_twin_dragon.h"
 #include "the_tripper_mercury.h"
 #include "chimeratech_overdragon.h"
@@ -265,8 +263,6 @@ static void AiAttackDirect(struct DuelCard *attacker) {
   ResolveLesserFiendBattleEffect();
   TryUnlockHayabusaKnightForSecondAttack(attacker);
   TryUnlockMermaidKnightForSecondAttack(attacker);
-  TryUnlockTryceEquipForSecondAttack(attacker);
-  TryUnlockTyrantDragonForSecondAttack(attacker);
   TryUnlockCyberTwinDragonForSecondAttack(attacker);
   TryUnlockTheTripperMercuryForSecondAttack(attacker);
   TryUnlockChimeratechOverdragonForNextAttack(attacker);
@@ -350,8 +346,6 @@ static void AiAttackMonster(struct DuelCard *attacker, struct DuelCard *defender
   ResolveLesserFiendBattleEffect();
   TryUnlockHayabusaKnightForSecondAttack(attacker);
   TryUnlockMermaidKnightForSecondAttack(attacker);
-  TryUnlockTryceEquipForSecondAttack(attacker);
-  TryUnlockTyrantDragonForSecondAttack(attacker);
   TryUnlockCyberTwinDragonForSecondAttack(attacker);
   TryUnlockTheTripperMercuryForSecondAttack(attacker);
   TryUnlockChimeratechOverdragonForNextAttack(attacker);

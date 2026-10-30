@@ -177,9 +177,6 @@ MONSTER_STAGE_MODES = frozenset({"PERM", "TEMP", "TURN"})
 # Modes that take include_face_down (monsters of who, not the owning card).
 FACE_DOWN_STAGE_MODES = frozenset({"PERM", "TEMP", "TURN"})
 
-# SK_BIND rules: the zone-checked flags a binding reaches (Effect_ZoneHasRule). Card-wide flags (PIERCING,
-# CANNOT_BE_DESTROYED_BY_BATTLE) and the rest are refused here, so a bind cannot silently do nothing.
-BIND_RULE_NAMES = ("CANNOT_ATTACK", "CANNOT_CHANGE_POSITION")
 
 # Spell Counter ops: act on the owning card only (no who, no filter).
 COUNTER_OPS = frozenset({"SK_ADD_COUNTER", "SK_REMOVE_COUNTER"})
@@ -486,15 +483,28 @@ MANIFEST_TRIGGER_KINDS = frozenset({"SPELL", "TRAP", "PERMANENT", "TURN"})
 # RULE entries: passive restriction / permission flags of a monster. No steps, no script, no registry
 # row. The names are EFFECT_RULE_<name> in include/effect.h (check_rule_enum). One RULE entry per card.
 RULE_TRIGGER = "RULE"
-RULE_FLAG_NAMES = ("PIERCING", "CANNOT_ATTACK", "EXTRA_ATTACK", "DIRECT_ATTACK",
+# Zone flags: the ones Effect_ZoneHasRule reads on a monster zone. A monster carries them itself; a
+# bound target (SK_BIND) or a grant (a face-up Spell or Trap "grant" row) can carry any of them too.
+ZONE_RULE_NAMES = ("PIERCING", "CANNOT_ATTACK", "EXTRA_ATTACK", "DIRECT_ATTACK",
                    "CANNOT_BE_DESTROYED_BY_BATTLE", "CANNOT_CHANGE_POSITION",
-                   "UNTARGETABLE_BY_SPELLS", "NO_TRAPS_ON_YOUR_TURN")
+                   "UNTARGETABLE_BY_SPELLS", "NO_TRAPS_ON_YOUR_TURN",
+                   "ATTACK_ONLY_IF_ALONE", "EXTRA_ATTACK_MONSTERS_ONLY")
+# Global flags: an activation lock while the card is face-up, for any card kind (no grant, no target).
+GLOBAL_RULE_NAMES = ("NO_TRAPS", "NO_SPELLS")
+RULE_FLAG_NAMES = ZONE_RULE_NAMES + GLOBAL_RULE_NAMES
 RULE_ENUM = {name: f"EFFECT_RULE_{name}" for name in RULE_FLAG_NAMES}
-RULE_ENTRY_KEYS = frozenset({"cardId", "trigger", "rules", "comment"})
+# The flags a "grant" row (a Spell or Trap that gives rules to matching monsters) may carry.
+GRANT_RULE_NAMES = ZONE_RULE_NAMES
+# SK_BIND rules: the zone flags a binding reaches (Effect_ZoneHasRule reads the binding in every zone-aware
+# reader). The global activation locks (NO_TRAPS, NO_SPELLS) are not per monster, so they are refused here.
+BIND_RULE_NAMES = ZONE_RULE_NAMES
+RULE_ENTRY_KEYS = frozenset({"cardId", "trigger", "rules", "comment", "grant"})
+GRANT_KEYS = frozenset({"who", "filter"})
+GRANT_WHO = ("SELF", "OPP", "BOTH")
 # Keys a RULE entry may not carry: it is not a script, so these have no meaning on it.
 RULE_FORBIDDEN_KEYS = ("steps", "opt", "show_text", "stays_on_field", "kind", "meta",
                        "canActivate", "afterSteps")
-RULE_ONLY_KEYS = frozenset({"rules"})
+RULE_ONLY_KEYS = frozenset({"rules", "grant"})
 # Card colors in tools/card_data_manifest.json that cannot take RULE flags.
 NON_MONSTER_COLORS = frozenset({"SPELL_CARD", "TRAP_CARD"})
 
@@ -1427,8 +1437,21 @@ def _expand_rule_entry(s: dict, where: str) -> dict:
     if len(set(rules)) != len(rules):
         raise SystemExit(f"{where}: rules repeats a flag: {rules}")
     color = _card_color(card, where)
+    grant = _grant_shape(s.get("grant"), card, where) if "grant" in s else None
     if color in NON_MONSTER_COLORS:
-        raise SystemExit(f"{where}: {card} is a {color} card; RULE entries are for monsters only")
+        # A Spell or Trap: either an activation lock on itself (NO_TRAPS / NO_SPELLS), or a grant of
+        # monster flags to the matching monsters while it is face-up. Never both.
+        if grant is None:
+            bad = [n for n in rules if n not in GLOBAL_RULE_NAMES]
+            if bad:
+                raise SystemExit(f"{where}: {card} is a {color} card; without a grant its RULE flags are "
+                                 f"NO_TRAPS or NO_SPELLS, not {bad}. Use a grant for monster flags")
+        else:
+            bad = [n for n in rules if n not in GRANT_RULE_NAMES]
+            if bad:
+                raise SystemExit(f"{where}: a grant gives {list(GRANT_RULE_NAMES)}, not {bad}")
+    elif grant is not None:
+        raise SystemExit(f"{where}: grant is for Spell and Trap cards; {card} is a monster")
     return {
         "cardId": card,
         "kind": None,
@@ -1438,8 +1461,30 @@ def _expand_rule_entry(s: dict, where: str) -> dict:
         "afterSteps": None,
         "_trigger": RULE_TRIGGER,
         "_opt": False,
-        "_rules": tuple(n for n in RULE_FLAG_NAMES if n in rules),
+        # Self flags (the card's own sEffectRuleRows bits). A grant card's flags are only in its grant.
+        "_rules": tuple(n for n in RULE_FLAG_NAMES if n in rules) if grant is None else (),
+        "_grant": None if grant is None else {**grant, "rules": tuple(n for n in RULE_FLAG_NAMES if n in rules)},
     }
+
+
+def _grant_shape(grant, card: str, where: str) -> dict:
+    """A validated "grant" object: {"who": SELF|OPP|BOTH, "filter": {...}, "rules": (flags)}. Rules come from the entry."""
+    where = f"{where} grant"
+    if not isinstance(grant, dict):
+        raise SystemExit(f"{where}: must be an object with who and filter")
+    unknown = set(grant) - GRANT_KEYS
+    if unknown:
+        raise SystemExit(f"{where}: unknown keys {sorted(unknown)}")
+    missing = GRANT_KEYS - set(grant)
+    if missing:
+        raise SystemExit(f"{where}: missing keys {sorted(missing)}")
+    if grant["who"] not in GRANT_WHO:
+        raise SystemExit(f"{where}: who must be one of {list(GRANT_WHO)}, got {grant['who']!r}")
+    if not isinstance(grant["filter"], dict):
+        raise SystemExit(f"{where}: filter must be an object")
+    if grant["filter"].get("card_kind") != "MONSTER":
+        raise SystemExit(f"{where}: filter card_kind must be MONSTER (a grant gives monsters rules)")
+    return {"who": grant["who"], "filter": grant["filter"]}
 
 
 def _expand_all(scripts: list[dict]) -> list[dict]:
@@ -1699,10 +1744,43 @@ def _rule_entries(scripts: list[dict], card_ids: dict[str, int]) -> list[tuple[i
     """(card value, card macro, rule names) for each RULE entry, sorted by card value."""
     entries = []
     for s in _expand_all(scripts):
-        if s["_trigger"] == RULE_TRIGGER:
+        if s["_trigger"] == RULE_TRIGGER and s["_rules"]:
             card = s["cardId"]
             entries.append((_card_value(card, card_ids, f"scripts ({card}) RULE"), card, s["_rules"]))
     return sorted(entries, key=lambda e: e[0])
+
+
+def render_grant_table(scripts: list[dict], card_ids: dict[str, int], filters: "FilterTable") -> list[str]:
+    """Lines for sEffectGrantRows and EFFECT_GRANT_ROW_COUNT: one row per grant (in manifest order).
+
+    A grant row is { cardId, who, filter, rules }: while cardId is face-up (a backrow zone, not negated), every
+    face-up monster that who (relative to the card's controller) owns and that filter matches has the rules
+    (EffectGrant_ZoneHasRule, effect_scripts.c). filter is an index into sEffectFilters, so this must run before
+    FilterTable.render(). Walked only by the zone-aware readers, so it is kept small.
+    """
+    rows = []
+    for s in _expand_all(scripts):
+        if s["_trigger"] != RULE_TRIGGER or s["_grant"] is None:
+            continue
+        card = s["cardId"]
+        grant = s["_grant"]
+        where = f"scripts ({card}) grant"
+        value = filters.index_for(grant["filter"], card)
+        mask = " | ".join(RULE_ENUM[n] for n in grant["rules"])
+        rows.append(f"  {{ {card}, {WHO_ENUM[grant['who']]}, {value}, {mask} }},")
+        _card_value(card, card_ids, where)  # the card must be a known constant
+    lines = [
+        "/* RULE grants: one row per grant, in manifest order. Read by EffectGrant_ZoneHasRule (effect_scripts.c). */",
+        "static const struct EffectGrantRow sEffectGrantRows[] "
+        "__attribute__((section(\".text\"))) = {",
+    ]
+    if not rows:
+        lines.append("  { CARD_NONE, 0, 0, 0 }, /* placeholder: the manifest has no grants */")
+    lines.extend(rows)
+    lines.append("};")
+    lines.append(f"#define EFFECT_GRANT_ROW_COUNT {len(rows)}")
+    lines.append("")
+    return lines
 
 
 def render_rule_table(scripts: list[dict], card_ids: dict[str, int]) -> list[str]:
@@ -1838,6 +1916,7 @@ def _wrap_numbers(values: list[int], per_line: int = 12) -> list[str]:
 def render_scripts_table(scripts: list[dict], source_label: str,
                          card_ids: Optional[dict[str, int]] = None) -> str:
     """Text of src_custom/generated/effect_scripts_table.inc for the given script rows."""
+    raw_scripts = scripts  # RULE entries (grant rows) are not in the expanded list
     scripts = expand_scripts(scripts)
     decls: list[str] = []
     seen_cb: set[str] = set()
@@ -1851,13 +1930,16 @@ def render_scripts_table(scripts: list[dict], source_label: str,
             decls.append(f"void {af}(void);")
             seen_cb.add(af)
 
-    filters = FilterTable(card_ids if card_ids is not None else load_card_ids())
+    card_table = card_ids if card_ids is not None else load_card_ids()
+    filters = FilterTable(card_table)
     symbols = steps_symbols(scripts)
     # EffectScript.eventFilter: the filter index of "event_filter" (0 = none). Indexed before the filter table renders.
     event_filters = [filters.index_for(s["_event_filter"], s["cardId"]) if s.get("_event_filter") else 0
                      for s in scripts]
     step_blocks = [emit_steps(s["cardId"], sym, s["steps"], filters, s["_trigger"])
                    for s, sym in zip(scripts, symbols)]
+    # RULE grants index their filters too, so they are rendered before the filter table (a fixed order).
+    grant_lines = render_grant_table(raw_scripts, card_table, filters)
 
     parts: list[str] = [
         "/* AUTO-GENERATED by tools/generate_effect_scripts.py — do not edit. */",
@@ -1870,6 +1952,7 @@ def render_scripts_table(scripts: list[dict], source_label: str,
 
     # Filters (and their name strings) come before the step arrays that reference them.
     parts.extend(filters.render())
+    parts.extend(grant_lines)
 
     parts.extend(step_blocks)
 
@@ -2698,6 +2781,7 @@ def check_skeleton_sample() -> int:
     check_monster_event_rows()
     check_two_effect_card()
     check_rule_entries()
+    check_grant_entries()
     check_last_card_and_summon_who()
     return 0
 
@@ -2726,10 +2810,10 @@ BIND_REJECTS = [
     (_bind_entry({"op": "SK_BIND", "who": "OPP", "rules": []}), "rules must be a non-empty list"),
     (_bind_entry({"op": "SK_BIND", "who": "OPP", "rules": ["CANNOT_ATTACK", "CANNOT_ATTACK"]}),
      "rules has a repeat"),
-    (_bind_entry({"op": "SK_BIND", "who": "OPP", "rules": ["PIERCING"]}),
-     "bind rule 'PIERCING' is not wired to bindings"),
-    (_bind_entry({"op": "SK_BIND", "who": "OPP", "rules": ["CANNOT_BE_DESTROYED_BY_BATTLE"]}),
-     "is not wired to bindings"),
+    (_bind_entry({"op": "SK_BIND", "who": "OPP", "rules": ["NO_TRAPS"]}),
+     "bind rule 'NO_TRAPS' is not wired to bindings"),
+    (_bind_entry({"op": "SK_BIND", "who": "OPP", "rules": ["NO_SPELLS"]}),
+     "bind rule 'NO_SPELLS' is not wired to bindings"),
     (_bind_entry({"op": "SK_BIND", "who": "OPP", "rules": ["CANNOT_ATTACK"], "count": 1}),
      "unknown keys ['count']"),
     (_bind_entry({"op": "SK_BIND", "who": "OPP", "rules": ["CANNOT_ATTACK"], "zone": "MONSTERS"}),
@@ -2860,9 +2944,28 @@ RULE_REJECTIONS = [
     ("empty rules",
      [{"cardId": "SUMMONED_SKULL", "trigger": "RULE", "rules": []}],
      "rules must be a non-empty list"),
-    ("spell card",
+    ("spell card, monster flag, no grant",
      [{"cardId": "MONSTER_REBORN", "trigger": "RULE", "rules": ["PIERCING"]}],
-     "RULE entries are for monsters only"),
+     "without a grant its RULE flags are NO_TRAPS or NO_SPELLS"),
+    ("grant on a monster",
+     [{"cardId": "SUMMONED_SKULL", "trigger": "RULE", "rules": ["PIERCING"],
+       "grant": {"who": "SELF", "filter": {"card_kind": "MONSTER"}}}],
+     "grant is for Spell and Trap cards"),
+    ("grant with a non-monster filter",
+     [{"cardId": "MIRROR_WALL", "trigger": "RULE", "rules": ["PIERCING"],
+       "grant": {"who": "SELF", "filter": {"card_kind": "SPELL"}}}],
+     "filter card_kind must be MONSTER"),
+    ("grant with a global flag",
+     [{"cardId": "MIRROR_WALL", "trigger": "RULE", "rules": ["NO_TRAPS"],
+       "grant": {"who": "SELF", "filter": {"card_kind": "MONSTER"}}}],
+     "a grant gives"),
+    ("grant with a bad who",
+     [{"cardId": "MIRROR_WALL", "trigger": "RULE", "rules": ["PIERCING"],
+       "grant": {"who": "EVENT_CONTROLLER", "filter": {"card_kind": "MONSTER"}}}],
+     "who must be one of"),
+    ("grant on a plain entry",
+     [{"cardId": "MIRROR_WALL", "kind": "TRAP", "grant": {"who": "SELF", "filter": {"card_kind": "MONSTER"}}}],
+     "needs a trigger"),
     ("two RULE entries on one card",
      [{"cardId": "SUMMONED_SKULL", "trigger": "RULE", "rules": ["PIERCING"]},
       {"cardId": "SUMMONED_SKULL", "trigger": "RULE", "rules": ["DIRECT_ATTACK"]}],
@@ -2876,7 +2979,7 @@ RULE_REJECTIONS = [
      "at most 2"),
     ("NO_TRAPS_ON_YOUR_TURN on a spell card",
      [{"cardId": "MONSTER_REBORN", "trigger": "RULE", "rules": ["NO_TRAPS_ON_YOUR_TURN"]}],
-     "RULE entries are for monsters only"),
+     "without a grant its RULE flags are NO_TRAPS or NO_SPELLS"),
     ("NO_TRAPS_ON_YOUR_TURN in lower case",
      [{"cardId": "SORCERER_OF_DARK_MAGIC", "trigger": "RULE", "rules": ["no_traps_on_your_turn"]}],
      "unknown rule 'no_traps_on_your_turn'"),
@@ -2928,6 +3031,47 @@ def check_rule_entries() -> None:
             continue
         raise SystemExit(f"{label}: was not rejected")
     print(f"rule entries ok ({len(RULE_SAMPLES)} entries, {len(RULE_REJECTIONS)} rejections)")
+
+
+# Grants and global locks in memory: a grant trap (monsters of both sides, level 4+), a grant trap for its own
+# controller (Dragon-type), a Trap that locks Traps and a monster that locks Spells.
+GRANT_SAMPLES = [
+    {"cardId": "GRAVITY_BIND", "trigger": "RULE", "rules": ["CANNOT_ATTACK"],
+     "grant": {"who": "BOTH", "filter": {"card_kind": "MONSTER", "level_min": 4}}},
+    {"cardId": "DRAGON_S_RAGE", "trigger": "RULE", "rules": ["PIERCING"],
+     "grant": {"who": "SELF", "filter": {"card_kind": "MONSTER", "type": "DRAGON"}}},
+    {"cardId": "ROYAL_DECREE", "trigger": "RULE", "rules": ["NO_TRAPS"]},
+    {"cardId": "SPELL_CANCELLER", "trigger": "RULE", "rules": ["NO_SPELLS"]},
+    {"cardId": "ULTIMATE_OBEDIENT_FIEND", "trigger": "RULE", "rules": ["ATTACK_ONLY_IF_ALONE"]},
+]
+
+
+def check_grant_entries() -> None:
+    """Grant rows render with their who and filter index; global locks stay in the rule table; no registry row."""
+    card_ids = load_card_ids()
+    scripts_text = render_scripts_table(GRANT_SAMPLES, "in-memory grant sample")
+    grant_lines = [line for line in scripts_text.splitlines() if line.startswith("  { ") and "EFFECT_RULE_" in line]
+    if "  { GRAVITY_BIND, EFFECT_WHO_BOTH, 1, EFFECT_RULE_CANNOT_ATTACK }," not in grant_lines:
+        raise SystemExit(f"grant table did not render GRAVITY_BIND: {grant_lines}")
+    if "  { DRAGON_S_RAGE, EFFECT_WHO_SELF, 2, EFFECT_RULE_PIERCING }," not in grant_lines:
+        raise SystemExit(f"grant table did not render DRAGON_S_RAGE: {grant_lines}")
+    if "#define EFFECT_GRANT_ROW_COUNT 2" not in scripts_text:
+        raise SystemExit("grant table row count is not 2")
+    rule_text = "\n".join(render_rule_table(GRANT_SAMPLES, card_ids))
+    if "GRAVITY_BIND" in rule_text or "DRAGON_S_RAGE" in rule_text:
+        raise SystemExit("a grant card has self rule bits")
+    for want in ("  { ROYAL_DECREE, EFFECT_RULE_NO_TRAPS },", "  { SPELL_CANCELLER, EFFECT_RULE_NO_SPELLS },",
+                 "  { ULTIMATE_OBEDIENT_FIEND, EFFECT_RULE_ATTACK_ONLY_IF_ALONE },",
+                 "#define EFFECT_RULE_ROW_COUNT 3"):
+        if want not in rule_text:
+            raise SystemExit(f"rule table did not render {want!r}")
+    rows, _ = build_registry_rows({"scripts": GRANT_SAMPLES, "effects": []})
+    if rows:
+        raise SystemExit("RULE entries added registry rows")
+    empty = "\n".join(render_grant_table([], card_ids, FilterTable(card_ids)))
+    if "{ CARD_NONE, 0, 0, 0 }" not in empty or "#define EFFECT_GRANT_ROW_COUNT 0" not in empty:
+        raise SystemExit("empty grant table has no valid placeholder form")
+    print(f"grant entries ok ({len(GRANT_SAMPLES)} entries)")
 
 
 # LAST_CARD amounts, SK_SPECIAL_SUMMON from_who / to_who and the atk_max_lp filter key. Accepted shapes (the pilots'

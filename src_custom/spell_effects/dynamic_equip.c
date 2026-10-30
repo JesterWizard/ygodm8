@@ -108,8 +108,6 @@ static u8 CountStagesForSpell(u16 spellId, u8 duelist)
     count = CountDuelistSpellTrapBackrowCards(duelist);
   else if (spellId == UNITED_WE_STAND)
     count = CountDuelistMonsterRowCards(duelist);
-  else if (spellId == TWIN_SWORDS_OF_FLASHING_LIGHT_TRYCE)
-    count = 1;
   else
     return 0;
 
@@ -184,8 +182,7 @@ void RemoveDynamicEquipStages(struct DynamicEquipLink *link)
   if (targetZone == NULL || link->appliedStages == 0)
     return;
 
-  restoreByIncrement = (link->spellId == TWIN_SWORDS_OF_FLASHING_LIGHT_TRYCE)
-      || (link->spellId == UNSTABLE_EVOLUTION && (link->appliedStages & 0x80));
+  restoreByIncrement = (link->spellId == UNSTABLE_EVOLUTION && (link->appliedStages & 0x80));
   stages = link->appliedStages & 0x7F;
 
   while (stages--) {
@@ -349,15 +346,7 @@ static u8 RecalculateDynamicEquip(struct DynamicEquipLink *link)
   if (delta == 0)
     return FALSE;
 
-  if (link->spellId == TWIN_SWORDS_OF_FLASHING_LIGHT_TRYCE) {
-    if (delta > 0) {
-      for (i = 0; i < delta; i++)
-        DecrementPermStage(targetZone);
-    } else {
-      for (i = 0; i < -delta; i++)
-        IncrementPermStage(targetZone);
-    }
-  } else if (delta > 0) {
+  if (delta > 0) {
     for (i = 0; i < delta; i++)
       IncrementPermStage(targetZone);
   } else {
@@ -444,7 +433,6 @@ u8 IsActiveDynamicEquipSpellZone(const struct DuelCard *zone)
   switch (zone->id) {
     case MAGE_POWER:
     case UNITED_WE_STAND:
-    case TWIN_SWORDS_OF_FLASHING_LIGHT_TRYCE:
     case RAREGOLD_ARMOR:
     case H_HEATED_HEART:
     case AMAZONESS_HEIRLOOM:

@@ -224,8 +224,8 @@ class RemovedLegacyTests(unittest.TestCase):
         self.assertIn("sScreenshotLayout_LimiterRemoval", _read(LAYOUTS_H))
         self.assertIn("sScreenshotLayout_LimiterRemoval APPEND_RODATA", _read(LAYOUTS_C))
         entries = [line for line in _read(MECH_TABLE).split("\n") if "MECHANICS_TUTORIAL_ENTRY(" in line]
-        self.assertEqual(len(entries), 28)
-        self.assertIn("sScreenshotLayout_LimiterRemoval", entries[-1])
+        self.assertEqual(len(entries), 30)  # S6a appends Gravity Bind and Mirror Wall after Limiter Removal
+        self.assertIn("sScreenshotLayout_LimiterRemoval", entries[27])  # --layout 28
         self.assertIn("sShot_Title_LimiterRemoval", _read(MECH_SCRIPTS))
 
 

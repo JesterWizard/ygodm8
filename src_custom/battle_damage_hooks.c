@@ -461,7 +461,6 @@ void CheckGraveyardAndLoserFlags__Replacement(void) {
   ApplyElementalHeroBladedgePiercingBattleEffect();
   ApplyElementalHeroPlasmaVicePiercingBattleEffect();
   ApplyHHeatedHeartPiercingBattleEffect();
-  ApplyDragonsRagePiercingBattleEffect();
   ApplyMeteorainPiercingBattleEffect();
   ApplyDDWarriorBattleEffect();
   ApplyLesserFiendBattleEffect();

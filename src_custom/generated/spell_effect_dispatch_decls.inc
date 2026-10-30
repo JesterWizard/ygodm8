@@ -290,7 +290,6 @@ extern void EffectToll(void);
 extern void EffectTOON_WORLD(void);
 extern void EffectTRADE_IN(void);
 extern void EffectTRIBUTE_DOLL(void);
-extern void EffectTwinSwordsOfFlashingLightTryce(void);
 extern void EffectTWISTER(void);
 extern void EffectTWLIGHT_TWIN_DRAGONS(void);
 extern void EffectULTRA_POLYMERIZATION(void);

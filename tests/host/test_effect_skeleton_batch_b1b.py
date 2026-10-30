@@ -262,7 +262,7 @@ class B1bRegistryTests(unittest.TestCase):
 
     def test_rule_row_is_in_the_rule_table_and_the_count_is_nine(self):
         self.assertIn("  { SPIRIT_REAPER, EFFECT_RULE_CANNOT_BE_DESTROYED_BY_BATTLE },", self.text)
-        self.assertIn("#define EFFECT_RULE_ROW_COUNT 9", self.text)
+        self.assertIn("#define EFFECT_RULE_ROW_COUNT 13", self.text)
         self.assertNotIn("SPIRIT_REAPER,\n    EFFECT_KIND", self.text)
 
 
@@ -393,7 +393,7 @@ class B1bLayoutTests(unittest.TestCase):
         self.assertEqual(names[15], "sScreenshotLayout_RobbinGoblin")
         # Batch B2 appends Des Counterblow and Damage Polarizer at indices 16 and 17 (--layout 17 and 18).
         # S3b appends Raigeki Break at index 18 (--layout 19).
-        self.assertEqual(len(names), 28)  # S5b appends Limiter Removal (--layout 28). S5a appends Ring of Destruction (--layout 27). B4 appends Horus LV6 (--layout 26). B3a appends Dark Dust Spirit (--layout 20); B3b appends Royal Magical Library (--layout 21); S4a appends Silent Swordsman LV5 and Theinen (--layout 22 and 23); S4b Ryu-Kishin Clown and Ojama Trio (--layout 24 and 25)
+        self.assertEqual(len(names), 30)  # S6a appends Gravity Bind (--layout 29) and Mirror Wall (--layout 30). S5b appends Limiter Removal (--layout 28). S5a appends Ring of Destruction (--layout 27). B4 appends Horus LV6 (--layout 26). B3a appends Dark Dust Spirit (--layout 20); B3b appends Royal Magical Library (--layout 21); S4a appends Silent Swordsman LV5 and Theinen (--layout 22 and 23); S4b Ryu-Kishin Clown and Ojama Trio (--layout 24 and 25)
         for key in ("BlackLusterSoldier", "SilentSwordsmanLv7", "AttackGuidanceArmor", "RobbinGoblin"):
             m = re.search(rf"MECHANICS_TUTORIAL_ENTRY\(sScreenshotLayout_{key},[^)]*\)", self.table)
             self.assertIsNotNone(m, msg=key)

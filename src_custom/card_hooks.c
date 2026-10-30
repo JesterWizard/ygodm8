@@ -503,7 +503,7 @@ int GetSpellType__Replacement(u16 cardId) {
 
   /* Dynamic equip spells (RegisterDynamicEquip + IsActiveDynamicEquipSpellZone). */
   if (cardId == MAGE_POWER || cardId == UNITED_WE_STAND
-      || cardId == TWIN_SWORDS_OF_FLASHING_LIGHT_TRYCE || cardId == RAREGOLD_ARMOR
+      || cardId == RAREGOLD_ARMOR
       || cardId == H_HEATED_HEART
       || cardId == AMAZONESS_HEIRLOOM
       || cardId == ANCIENT_GEAR_FIST || cardId == ANCIENT_GEAR_TANK

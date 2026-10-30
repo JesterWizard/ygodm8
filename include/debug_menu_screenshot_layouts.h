@@ -29,5 +29,7 @@ extern const struct TimedDuelLayout sScreenshotLayout_OjamaTrio;
 extern const struct TimedDuelLayout sScreenshotLayout_HorusTheBlackFlameDragonLv6;
 extern const struct TimedDuelLayout sScreenshotLayout_RingOfDestruction;
 extern const struct TimedDuelLayout sScreenshotLayout_LimiterRemoval;
+extern const struct TimedDuelLayout sScreenshotLayout_GravityBind;
+extern const struct TimedDuelLayout sScreenshotLayout_MirrorWall;
 
 #endif // GUARD_DEBUG_MENU_SCREENSHOT_LAYOUTS_H

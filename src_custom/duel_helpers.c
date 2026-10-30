@@ -135,7 +135,6 @@
 #include "harpie_lady_elegance_lock.h"
 #include "victoria.h"
 
-extern unsigned char IsSpellCancellerSpellLockActive(void);
 
 extern void UpdateDuelGfxExceptField(void);
 extern void UnlockCardsInRow(unsigned char turnRow);
@@ -1984,6 +1983,15 @@ u8 CanMonsterBeDestroyedByBattle(u16 cardId, u8 duelist, u16 battleAtk, u16 oppo
   return TRUE;
 }
 
+/* Zone-aware form of CanMonsterBeDestroyedByBattle: also honours EFFECT_RULE_CANNOT_BE_DESTROYED_BY_BATTLE granted or
+ * bound to the zone (Effect_ZoneHasRule). Used where the battle knows the zone (Duel_ApplyBattleDestroyProtection). */
+u8 CanZoneBeDestroyedByBattle(const struct DuelCard *zone, u16 cardId, u8 duelist, u16 battleAtk, u16 opponentBattleAtk)
+{
+  if (zone != NULL && zone->id == cardId && Effect_ZoneHasRule(zone, EFFECT_RULE_CANNOT_BE_DESTROYED_BY_BATTLE))
+    return FALSE;
+  return CanMonsterBeDestroyedByBattle(cardId, duelist, battleAtk, opponentBattleAtk);
+}
+
 struct DuelBattleActionData {
   unsigned short playerCardId;
   unsigned short playerCardAtkOrLifePointsMod;
@@ -2045,7 +2053,8 @@ void Duel_ApplyBattleDestroyProtection(void)
       && !KnightOfPentacles_ProtectsBattleZone(sActionData.playerMonsterRow, sActionData.unkA)
       && !Flavian_PreventsBattleDestroy(
           gFixedZones[sActionData.playerMonsterRow][sActionData.unkA])
-      && !CanMonsterBeDestroyedByBattle(
+      && !CanZoneBeDestroyedByBattle(
+          gFixedZones[sActionData.playerMonsterRow][sActionData.unkA],
           sActionData.playerCardId, DUEL_PLAYER,
           sActionData.playerCardAtkOrLifePointsMod,
           sActionData.opponentCardAtkOrLifePointsMod)) {
@@ -2059,7 +2068,8 @@ void Duel_ApplyBattleDestroyProtection(void)
       && !KnightOfPentacles_ProtectsBattleZone(sActionData.opponentMonsterRow, sActionData.unk16)
       && !Flavian_PreventsBattleDestroy(
           gFixedZones[sActionData.opponentMonsterRow][sActionData.unk16])
-      && !CanMonsterBeDestroyedByBattle(
+      && !CanZoneBeDestroyedByBattle(
+          gFixedZones[sActionData.opponentMonsterRow][sActionData.unk16],
           sActionData.opponentCardId, DUEL_OPPONENT,
           sActionData.opponentCardAtkOrLifePointsMod,
           sActionData.playerCardAtkOrLifePointsMod)) {
@@ -3366,7 +3376,7 @@ u8 Duel_SpellMayTargetMonsterZone(struct DuelCard *zone)
 
 u8 Duel_IsAnyTrapActivationBlocked(void)
 {
-  if (IsRoyalDecreeActiveOnField())
+  if (Effect_GlobalRuleLocks(EFFECT_RULE_NO_TRAPS, CARD_NONE))
     return TRUE;
   if (Effect_RowHasRule(ACTIVE_DUELIST_MONSTER_ROW, EFFECT_RULE_NO_TRAPS_ON_YOUR_TURN))
     return TRUE;
@@ -3389,7 +3399,7 @@ u8 Duel_IsCardActivationBlocked(u16 cardId)
       return TRUE;
     if (TheWickedAvatar_IsSpellTrapActivationLocked())
       return TRUE;
-    if (IsSpellCancellerSpellLockActive())
+    if (Effect_GlobalRuleLocks(EFFECT_RULE_NO_SPELLS, cardId))
       return TRUE;
     if (IsImperialOrderNegatingSpell(cardId))
       return TRUE;
@@ -3401,7 +3411,7 @@ u8 Duel_IsCardActivationBlocked(u16 cardId)
       return TRUE;
     if (TheWickedAvatar_IsSpellTrapActivationLocked())
       return TRUE;
-    if (IsRoyalDecreeNegatingTrap(cardId))
+    if (Effect_GlobalRuleLocks(EFFECT_RULE_NO_TRAPS, cardId))
       return TRUE;
     if (Effect_RowHasRule(ACTIVE_DUELIST_MONSTER_ROW, EFFECT_RULE_NO_TRAPS_ON_YOUR_TURN))
       return TRUE;

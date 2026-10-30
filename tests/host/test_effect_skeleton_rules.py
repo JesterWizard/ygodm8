@@ -27,7 +27,7 @@ TALLY_MD = ROOT / "src_custom" / "card_effect_tally.md"
 
 FLAGS = ("PIERCING", "CANNOT_ATTACK", "EXTRA_ATTACK", "DIRECT_ATTACK",
          "CANNOT_BE_DESTROYED_BY_BATTLE", "CANNOT_CHANGE_POSITION", "UNTARGETABLE_BY_SPELLS",
-         "NO_TRAPS_ON_YOUR_TURN")
+         "NO_TRAPS_ON_YOUR_TURN", "ATTACK_ONLY_IF_ALONE", "EXTRA_ATTACK_MONSTERS_ONLY", "NO_TRAPS", "NO_SPELLS")
 
 
 def _load_generator():
@@ -99,7 +99,7 @@ class TestRuleTableRendering(unittest.TestCase):
         self.assertIn("  { SERVANT_OF_CATABOLISM, EFFECT_RULE_DIRECT_ATTACK },", text)
         self.assertIn("  { GRAVEKEEPERS_SPEAR_SOLDIER, EFFECT_RULE_PIERCING },", text)
         self.assertIn("  { SORCERER_OF_DARK_MAGIC, EFFECT_RULE_NO_TRAPS_ON_YOUR_TURN },", text)
-        self.assertIn("#define EFFECT_RULE_ROW_COUNT 9", text)
+        self.assertIn("#define EFFECT_RULE_ROW_COUNT 13", text)
 
     def test_rule_rows_never_become_registry_rows(self):
         rows, _ = GEN.build_registry_rows({"scripts": [_rule("BLUE_EYES_WHITE_DRAGON", "PIERCING")],
@@ -253,7 +253,7 @@ class TestEffectC(unittest.TestCase):
 SITES = {
     "PIERCING": [
         ("src_custom/battle_effects/simple_piercers.c",
-         r"static u8 IsPiercingAttacker\(u16 cardId, u8 controller\) \{ if \(Effect_CardHasRule\(cardId, EFFECT_RULE_PIERCING\)\) return TRUE;"),
+         r"static u8 IsPiercingAttacker\(const struct DuelCard \*zone, u16 cardId, u8 controller\) \{ if \(zone != NULL \? Effect_ZoneHasRule\(zone, EFFECT_RULE_PIERCING\) : Effect_CardHasRule\(cardId, EFFECT_RULE_PIERCING\)\) return TRUE;"),
     ],
     "CANNOT_ATTACK": [
         ("src_custom/duel_attack_restrictions.c",
@@ -261,7 +261,7 @@ SITES = {
     ],
     "EXTRA_ATTACK": [
         ("src_custom/card_passives/extra_attack_unk4.c",
-         r"if \(attacker == NULL \|\| \(attacker->unk4 < 2 && !Effect_ZoneHasRule\(attacker, EFFECT_RULE_EXTRA_ATTACK\)\)\) return;"),
+         r"attacker->unk4 < 2 && !Effect_ZoneHasRule\(attacker, EFFECT_RULE_EXTRA_ATTACK\)\)"),
     ],
     "DIRECT_ATTACK": [
         ("src_custom/code_8043EF4_hooks.c",
@@ -284,6 +284,22 @@ SITES = {
     "NO_TRAPS_ON_YOUR_TURN": [
         ("src_custom/duel_helpers.c",
          r"if \(Effect_RowHasRule\(ACTIVE_DUELIST_MONSTER_ROW, EFFECT_RULE_NO_TRAPS_ON_YOUR_TURN\)\) return TRUE;"),
+    ],
+    "ATTACK_ONLY_IF_ALONE": [
+        ("src_custom/duel_attack_restrictions.c",
+         r"if \(Effect_ZoneHasRule\(zone, EFFECT_RULE_ATTACK_ONLY_IF_ALONE\) &&"),
+    ],
+    "EXTRA_ATTACK_MONSTERS_ONLY": [
+        ("src_custom/card_passives/extra_attack_unk4.c",
+         r"if \(Effect_ZoneHasRule\(attacker, EFFECT_RULE_EXTRA_ATTACK_MONSTERS_ONLY\)\)"),
+    ],
+    "NO_TRAPS": [
+        ("src_custom/duel_helpers.c",
+         r"Effect_GlobalRuleLocks\(EFFECT_RULE_NO_TRAPS, CARD_NONE\)"),
+    ],
+    "NO_SPELLS": [
+        ("src_custom/duel_helpers.c",
+         r"Effect_GlobalRuleLocks\(EFFECT_RULE_NO_SPELLS, cardId\)"),
     ],
 }
 

@@ -200,6 +200,11 @@ const struct EffectFilter *EffectFilter_Get(u8 index);
 u8 EffectFilter_MatchCard(u8 filterIndex, u16 cardId, const struct DuelCard *zone,
                           const struct EffectRunCtx *run);
 
+/* TRUE when a face-up grant row (sEffectGrantRows, generated) gives zone the rule: its Spell or Trap is face-up on the
+ * field and not negated, zone is a face-up monster of the grant's who, and the grant's filter matches it. Zone-aware
+ * only: a backrow or face-down zone is FALSE. Called by Effect_ZoneHasRule (effect_scripts.c). */
+u8 EffectGrant_ZoneHasRule(const struct DuelCard *zone, u16 rule);
+
 enum DuelActionResult EffectSkeleton_RunStep(const struct EffectScriptStep *step,
                                              const struct EffectRunCtx *run);
 u8 EffectSkeleton_IsSkeletonOp(u8 op);

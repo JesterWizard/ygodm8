@@ -13390,10 +13390,10 @@
       "password": [8, 4, 6, 3, 6, 8, 2, 3],
       "description": {
         "symbol": "gDescription_SpellCanceller",
-        "pages": "Spell Cards, and their effects on the field, cannot be activated. Negate all Spell effects on the field."
+        "pages": "While this card is face-up, Spell Cards cannot be activated."
       },
       "effect_texts": {
-        "popup_1": "No spells can activate whilst it is on the field."
+        "popup_1": "While this card is face-up, Spell Cards cannot be activated."
       },
       "big_art": "src_custom/assets/cards/80x80/spell_canceller.huff",
       "big_palette": "src_custom/assets/cards/80x80/spell_canceller.gbapal",
@@ -15324,10 +15324,10 @@
       "password": [8, 5, 7, 7, 1, 0, 0, 1],
       "description": {
         "symbol": "gDescription_GravityBind",
-        "pages": "Level 4 or higher monsters cannot attack."
+        "pages": "While this card is face-up, Level 4 or higher monsters cannot attack."
       },
       "effect_texts": {
-        "popup_1": "Level 4 or higher monsters cannot attack while this trap is face up."
+        "popup_1": "While this card is face-up, Level 4 or higher monsters cannot attack."
       },
       "lock_after_activation": false
     },
@@ -15685,10 +15685,10 @@
       "password": [5, 3, 8, 2, 8, 2, 1, 9],
       "description": {
         "symbol": "gDescription_TwinSwordsOfFlashingLightTryce",
-        "pages": "Send 1 card from your hand to the Graveyard; equip this card to a monster. It loses 500 ATK, but it can make a second attack during each Battle Phase."
+        "pages": "Equip to 1 monster you control: it can attack twice each Battle Phase."
       },
       "effect_texts": {
-        "popup_1": "The equipped monster can attack twice during each battle phase, but its stats are reduced by 1 stage."
+        "popup_1": "Equip to 1 monster you control: it can attack twice each Battle Phase."
       }
     },
     {
@@ -15909,10 +15909,10 @@
       "password": [5, 1, 4, 8, 2, 7, 5, 8],
       "description": {
         "symbol": "gDescription_RoyalDecree",
-        "pages": "Select 1 face-up Trap Card on the field and destroy it."
+        "pages": "While this card is face-up, no other Trap Cards can be activated."
       },
       "effect_texts": {
-        "popup_1": "Negates all trap card effects on the field while active."
+        "popup_1": "While this card is face-up, no other Trap Cards can be activated."
       }
     },
     {
@@ -16041,10 +16041,10 @@
       "password": [9, 4, 5, 6, 8, 6, 0, 1],
       "description": {
         "symbol": "gDescription_TyrantDragon",
-        "pages": "During your Battle Phase, if your opponent controls a monster after this card's first attack, this card can make a second attack. Negate any Trap effects that target this card on the field, and if you do, destroy that Trap. This card cannot be Special Summoned from the GY, unless you Tribute 1 Dragon monster."
+        "pages": "After this card's first attack, if your opponent controls a monster, it can attack once more. This card cannot be Special Summoned from the GY, unless you Tribute 1 Dragon monster."
       },
       "effect_texts": {
-        "popup_1": "During your Battle Phase, if your opponent controls a monster after this card's first attack, this card can make a second attack. Negate any Trap effects that target this card on the field, and if you do, destroy that Trap.",
+        "popup_1": "After this card's first attack, if your opponent controls a monster, it can attack once more.",
         "popup_2": "This card cannot be Special Summoned from the GY, unless you Tribute 1 Dragon monster."
       }
     },
@@ -22861,10 +22861,10 @@
       "password": [5, 4, 1, 7, 8, 0, 5, 0],
       "description": {
         "symbol": "gDescription_DragonSRage",
-        "pages": "Dragon-Type monsters you control inflict piercing Battle Damage when they attack a Defense Position monster."
+        "pages": "While this card is face-up, Dragon monsters you control inflict piercing battle damage."
       },
       "effect_texts": {
-        "popup_1": "Your Dragon monsters inflict piercing battle damage."
+        "popup_1": "While this card is face-up, Dragon monsters you control inflict piercing battle damage."
       }
     },
     {
@@ -26187,10 +26187,10 @@
       "password": [3, 2, 2, 4, 0, 9, 3, 7],
       "description": {
         "symbol": "gDescription_UltimateObedientFiend",
-        "pages": "This card can only attack if this card is the only card on your side of the field and if you also have no cards in your hand. The effects of Effect Monsters that this card destroys are negated."
+        "pages": "This card can only attack if it is the only card you control and you have no cards in your hand."
       },
       "effect_texts": {
-        "popup_1": "This card can only attack if this card is the only card on your side of the field and if you also have no cards in your hand. The effects of Effect Monsters that this card destroys are negated."
+        "popup_1": "This card can only attack if it is the only card you control and you have no cards in your hand."
       }
     },
     {
