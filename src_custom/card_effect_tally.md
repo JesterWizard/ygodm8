@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `1228` effects
+- `1227` effects
 
 ## Tally
 
@@ -59,7 +59,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `spell_effects` | `Reload` | `src_custom/spell_effects/reload.c` |
 | `spell_effects` | `Thousand Energy` | `src_custom/spell_effects/thousand_energy.c` |
 | `spell_effects` | `Negative Energy` | `src_custom/spell_effects/negative_energy.c` |
-| `spell_effects` | `Triangle Power` | `src_custom/spell_effects/triangle_power.c` |
 | `spell_effects` | `The Dark Door` | `src_custom/spell_effects/the_dark_door.c` |
 | `spell_effects` | `Kaiser Colosseum` | `src_custom/spell_effects/kaiser_colosseum.c` |
 | `spell_effects` | `Level Limit Area B` | `src_custom/spell_effects/level_limit_area_b.c` |

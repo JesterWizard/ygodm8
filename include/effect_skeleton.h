@@ -35,6 +35,11 @@ enum EffectZone {
 #define EFFECT_STEP_PICK    0x80
 #define EFFECT_STEP_A1_MASK 0x7F
 
+/* a0 bit of SK_STAGE (PERM / TEMP only, no pick): also take face-down monsters. Set by the generator
+ * from "include_face_down": true; the runtime clears it (EFFECT_STEP_A0_MASK) before reading who. */
+#define EFFECT_STEP_FACE_DOWN 0x40
+#define EFFECT_STEP_A0_MASK   0x3F
+
 /* Most candidates one pick can offer: both duelists, 5 monster + 5 backrow zones each. */
 #define EFFECT_SKEL_PICK_MAX (MAX_ZONES_IN_ROW * 4)
 
@@ -86,6 +91,20 @@ u8 EffectFilter_MatchCard(u8 filterIndex, u16 cardId, const struct DuelCard *zon
 enum DuelActionResult EffectSkeleton_RunStep(const struct EffectScriptStep *step,
                                              const struct EffectRunCtx *run);
 u8 EffectSkeleton_IsSkeletonOp(u8 op);
+
+/* Delayed destroy (SK_DESTROY_AT_END_PHASE), effect_skeleton_delayed.c. Index 0 = PLAYER_MONSTER_ROW,
+ * 1 = OPPONENT_MONSTER_ROW, column = fixed column; CARD_NONE = empty slot. Allocated in
+ * asm/ram_map_ewram.s. */
+extern u16 gEffectDelayedDestroyIds[2][MAX_ZONES_IN_ROW];
+/* Records the zones of one fixed duelist (DUEL_PLAYER / DUEL_OPPONENT) that match filter. Returns
+ * DUEL_ACTION_OK if any zone was recorded, else DUEL_ACTION_NO_TARGET. Never blocks. */
+enum DuelActionResult EffectSkeleton_RecordDelayedDestroy(u8 fixedDuelist, u8 filter,
+                                                          const struct EffectRunCtx *run);
+/* Destroys each recorded zone that still holds the recorded card, then clears every slot. Called at
+ * the end phase (turn_effect_hooks.c and code_803F02C_hooks.c, the end-phase destroy call sites). */
+void EffectSkeleton_RunDelayedDestroys(void);
+/* Clears every slot (duel start). */
+void EffectSkeleton_ResetDelayedDestroys(void);
 
 /* TRUE if the step can run with at least one target (non-targeting ops always TRUE). Counts only;
  * never picks a zone or opens a cursor. Used by EffectCond_SkeletonGate before a targeting effect. */

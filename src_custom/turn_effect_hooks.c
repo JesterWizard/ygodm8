@@ -4,7 +4,7 @@
 #include "cost_down.h"
 #include "riryoku.h"
 #include "thousand_energy.h"
-#include "triangle_power.h"
+#include "effect_skeleton.h"
 #include "limiter_removal.h"
 #include "imperial_order.h"
 #include "royal_decree.h"
@@ -164,7 +164,6 @@ void sub_802ADA4(void);
 void ResetTempStagesForAllCards(void);
 void DestroyKarateManAtEndOfTurn(void);
 void DestroyThousandEnergyMonstersAtEndOfTurn(void);
-void DestroyTrianglePowerMonstersAtEndOfTurn(void);
 void DestroyLimiterRemovalMonstersAtEndOfTurn(void);
 
 static void DestroyInstantFusionMonstersAtEndPhase(void)
@@ -482,7 +481,7 @@ void TryActivatingTurnEffects__Replacement(void) {
   DestroyKarateManAtEndOfTurn();
   ClearTheBigSaturnAtkBoostAtEndOfTurn();
   DestroyThousandEnergyMonstersAtEndOfTurn();
-  DestroyTrianglePowerMonstersAtEndOfTurn();
+  EffectSkeleton_RunDelayedDestroys();
   DestroyLimiterRemovalMonstersAtEndOfTurn();
   SasukeSamurai2_ClearInactiveBackrowTrapBlock();
   if (IsDuelOver() == 1)

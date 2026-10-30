@@ -86,6 +86,7 @@ OP_ENUM = {
     "SK_SPECIAL_SUMMON": "EFFECT_SCRIPT_SK_SPECIAL_SUMMON",
     "SK_STAGE": "EFFECT_SCRIPT_SK_STAGE",
     "SK_STAGE_PER_COUNT": "EFFECT_SCRIPT_SK_STAGE_PER_COUNT",
+    "SK_DESTROY_AT_END_PHASE": "EFFECT_SCRIPT_SK_DESTROY_AT_END_PHASE",
     "SK_DESTROY_SELF": "EFFECT_SCRIPT_SK_DESTROY_SELF",
     "SK_NEGATE": "EFFECT_SCRIPT_SK_NEGATE",
 }
@@ -196,12 +197,15 @@ SKELETON_SPECS = {
     "SK_SPECIAL_SUMMON": {"keys": {"from", "count", "filter"}, "required": {"from", "count"},
                           "from": {"HAND", "DECK", "GRAVEYARD"}, "filter": True},
     # Self modes (2, 3) target the owning card only: who/count are not allowed there.
-    "SK_STAGE": {"keys": {"who", "mode", "count", "amount", "filter", "pick"},
+    "SK_STAGE": {"keys": {"who", "mode", "count", "amount", "filter", "pick", "include_face_down"},
                  "required": {"mode", "amount"}, "filter": True},
     "SK_STAGE_PER_COUNT": {"keys": {"who", "zone", "amount", "filter"},
                            "required": {"who", "zone", "amount"},
                            "zones": {"MONSTERS", "SPELL_TRAP", "FIELD", "HAND", "GRAVEYARD"},
                            "filter": True},
+    # Monster zones only (no zone key), no count, no pick: records matching zones of who for the end
+    # phase (EffectSkeleton_RunDelayedDestroys). Never blocks an activation.
+    "SK_DESTROY_AT_END_PHASE": {"keys": {"who", "filter"}, "required": {"who"}, "filter": True},
     # No arguments. SK_NEGATE is only legal in an ON_OPP_ACTIVATE trigger entry (see emit_steps).
     "SK_DESTROY_SELF": {"keys": set(), "required": set(), "filter": False},
     "SK_NEGATE": {"keys": set(), "required": set(), "filter": False},
@@ -483,6 +487,17 @@ def _skeleton_args(step: dict, card_id: str, filters: FilterTable) -> tuple[str,
         raise SystemExit(f"{where}: amount must be non-zero")
     if op == "SK_STAGE" and step["amount"] == 0:
         raise SystemExit(f"{where}: amount must be non-zero")
+
+    if "include_face_down" in step:
+        flag = step["include_face_down"]
+        if not isinstance(flag, bool):
+            raise SystemExit(f"{where}: include_face_down must be true or false")
+        if flag:
+            if step.get("mode") not in ("PERM", "TEMP"):
+                raise SystemExit(f"{where}: include_face_down is only for mode PERM or TEMP")
+            if step.get("pick") is True:
+                raise SystemExit(f"{where}: include_face_down cannot be used with pick")
+            a0 = f"({a0} | EFFECT_STEP_FACE_DOWN)"
 
     if "pick" in step:
         if not isinstance(step["pick"], bool):
@@ -1291,6 +1306,10 @@ SKELETON_SAMPLE_SCRIPT = {
         {"op": "SK_STAGE", "mode": "SELF_PERM", "amount": -1},
         {"op": "SK_STAGE_PER_COUNT", "who": "SELF", "zone": "GRAVEYARD", "amount": 1,
          "filter": {"card_kind": "MONSTER"}},
+        {"op": "SK_STAGE", "who": "SELF", "mode": "PERM", "count": 1, "amount": 1,
+         "filter": {"card_kind": "MONSTER"}, "include_face_down": True},
+        {"op": "SK_DESTROY_AT_END_PHASE", "who": "BOTH",
+         "filter": {"card_kind": "MONSTER", "level_min": 1, "level_max": 1}},
         {"op": "SK_DESTROY_SELF"},
     ],
 }
@@ -1319,6 +1338,57 @@ SKELETON_TRIGGER_SAMPLES = [
     {"cardId": "SOLEMN_JUDGMENT", "kind": "TRAP", "trigger": "ON_OPP_ACTIVATE",
      "steps": [{"op": "SK_NEGATE"}]},
 ]
+
+
+# SK_DESTROY_AT_END_PHASE rejection cases: (step, fragment of the SystemExit message).
+DELAYED_DESTROY_REJECTS = [
+    ({"op": "SK_DESTROY_AT_END_PHASE", "who": "BOTH", "count": 1}, "unknown keys ['count']"),
+    ({"op": "SK_DESTROY_AT_END_PHASE", "who": "BOTH", "zone": "MONSTERS"}, "unknown keys ['zone']"),
+    ({"op": "SK_DESTROY_AT_END_PHASE", "who": "BOTH", "pick": True}, "pick is not used by this op"),
+    ({"op": "SK_DESTROY_AT_END_PHASE", "filter": {"card_kind": "MONSTER"}}, "missing keys ['who']"),
+    ({"op": "SK_DESTROY_AT_END_PHASE", "who": "NOBODY"}, "who 'NOBODY' is not one of"),
+]
+
+
+def check_delayed_destroy_rejections() -> None:
+    """Every rejected SK_DESTROY_AT_END_PHASE shape must raise; the valid sample is rendered above."""
+    for step, fragment in DELAYED_DESTROY_REJECTS:
+        entry = {"cardId": "SKELETON_SAMPLE", "kind": "SPELL", "steps": [step]}
+        try:
+            render_scripts_table([entry], "in-memory delayed destroy rejection")
+        except SystemExit as exc:
+            if fragment not in str(exc):
+                raise SystemExit(f"SK_DESTROY_AT_END_PHASE {step}: message {exc} lacks {fragment!r}")
+            continue
+        raise SystemExit(f"SK_DESTROY_AT_END_PHASE {step} was accepted; it must be rejected")
+    print(f"delayed destroy rejections ok ({len(DELAYED_DESTROY_REJECTS)} cases)")
+
+
+# SK_STAGE include_face_down rejection cases: (step, fragment of the SystemExit message).
+INCLUDE_FACE_DOWN_REJECTS = [
+    ({"op": "SK_STAGE", "mode": "SELF_PERM", "amount": 1, "include_face_down": True},
+     "include_face_down is only for mode PERM or TEMP"),
+    ({"op": "SK_STAGE", "who": "BOTH", "mode": "PERM", "count": 1, "amount": 1, "pick": True,
+      "include_face_down": True}, "include_face_down cannot be used with pick"),
+    ({"op": "SK_STAGE", "who": "BOTH", "mode": "PERM", "count": 1, "amount": 1,
+      "include_face_down": "yes"}, "include_face_down must be true or false"),
+    ({"op": "SK_DRAW", "who": "SELF", "count": 1, "include_face_down": True},
+     "unknown keys ['include_face_down']"),
+]
+
+
+def check_include_face_down_rejections() -> None:
+    """include_face_down is valid only on SK_STAGE PERM / TEMP without pick; other shapes raise."""
+    for step, fragment in INCLUDE_FACE_DOWN_REJECTS:
+        entry = {"cardId": "SKELETON_SAMPLE", "kind": "SPELL", "steps": [step]}
+        try:
+            render_scripts_table([entry], "in-memory include_face_down rejection")
+        except SystemExit as exc:
+            if fragment not in str(exc):
+                raise SystemExit(f"include_face_down {step}: message {exc} lacks {fragment!r}")
+            continue
+        raise SystemExit(f"include_face_down {step} was accepted; it must be rejected")
+    print(f"include_face_down rejections ok ({len(INCLUDE_FACE_DOWN_REJECTS)} cases)")
 
 
 def check_skeleton_sample() -> int:
@@ -1351,6 +1421,8 @@ def check_skeleton_sample() -> int:
     print(f"trigger samples ok ({len(SKELETON_TRIGGER_SAMPLES)} triggers, "
           f"{sum(len(TRIGGER_SPECS[t].rows) for t in triggers)} registry rows)")
 
+    check_delayed_destroy_rejections()
+    check_include_face_down_rejections()
     check_two_effect_card()
     check_rule_entries()
     return 0

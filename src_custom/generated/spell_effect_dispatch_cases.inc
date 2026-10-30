@@ -902,9 +902,6 @@
     case TRIANGLE_ECSTASY_SPARK:
       EffectTRIANGLE_ECSTASY_SPARK();
       return;
-    case TRIANGLE_POWER:
-      EffectTrianglePower();
-      return;
     case TRIBUTE_DOLL:
       EffectTRIBUTE_DOLL();
       return;

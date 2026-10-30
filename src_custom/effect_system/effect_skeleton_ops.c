@@ -544,9 +544,10 @@ static void ApplyStages(struct DuelCard *zone, u8 temp, s32 delta)
   }
 }
 
-/* a1 = 0 perm / 1 temp on each face-up monster of the duelist, up to count. */
-static enum DuelActionResult StageFor(u8 duelist, const struct EffectScriptStep *step,
-                                      const struct EffectRunCtx *run)
+/* a1 = 0 perm / 1 temp on each monster of the duelist, up to count. flags: SK_FLAG_FACE_UP for the
+ * default; 0 when the step carries EFFECT_STEP_FACE_DOWN (see StageFor / StageAnyFor). */
+static enum DuelActionResult StageDuelist(u8 duelist, const struct EffectScriptStep *step,
+                                          const struct EffectRunCtx *run, u8 flags)
 {
   struct SkPick picks[SK_MAX_PICKS];
   struct DuelCard *zone;
@@ -562,13 +563,25 @@ static enum DuelActionResult StageFor(u8 duelist, const struct EffectScriptStep 
   n = BuildPicks(duelist, EFFECT_ZONE_MONSTERS, picks);
   for (i = 0; i < n && done < limit; i++) {
     zone = picks[i].zone;
-    if (!SlotMatches(zone->id, zone, step->filter, run, SK_FLAG_FACE_UP))
+    if (!SlotMatches(zone->id, zone, step->filter, run, flags))
       continue;
     ApplyStages(zone, temp, step->s0);
     done++;
   }
 
   return FinishPicks(done, DUEL_ACTION_NO_TARGET);
+}
+
+static enum DuelActionResult StageFor(u8 duelist, const struct EffectScriptStep *step,
+                                      const struct EffectRunCtx *run)
+{
+  return StageDuelist(duelist, step, run, SK_FLAG_FACE_UP);
+}
+
+static enum DuelActionResult StageAnyFor(u8 duelist, const struct EffectScriptStep *step,
+                                         const struct EffectRunCtx *run)
+{
+  return StageDuelist(duelist, step, run, 0);
 }
 
 /* a1 = 2 perm / 3 temp on the owning card only. */
@@ -810,6 +823,46 @@ static enum DuelActionResult StagePerCount(const struct EffectScriptStep *step,
   return DUEL_ACTION_OK;
 }
 
+/* SK_STAGE, after the mode is chosen. step is RunStep's copy (a1 bare, a0 may carry
+ * EFFECT_STEP_FACE_DOWN). If any zone changed, the stat overlays are refreshed once.
+ * Duel_RefreshMonsterStatOverlays is the same call the spell effects make; it returns early during
+ * the AI batch simulation (gAiSimInBatch), so an AI-turn stage is safe. */
+static enum DuelActionResult StageOp(struct EffectScriptStep *step, const struct EffectRunCtx *run,
+                                     u8 askPlayer)
+{
+  u8 faceDown = (step->a0 & EFFECT_STEP_FACE_DOWN) != 0;
+  enum DuelActionResult result;
+
+  step->a0 &= EFFECT_STEP_A0_MASK;
+  if (step->a1 > 3)
+    return DUEL_ACTION_INVALID;
+
+  if (step->a1 >= 2) {
+    if (run->source == NULL)
+      return DUEL_ACTION_NO_TARGET;
+    result = StageSelf(step, run);
+  } else if (askPlayer) {
+    result = PickStageOne(step, run);
+  } else {
+    result = ForEachWho(step, run, faceDown ? StageAnyFor : StageFor);
+  }
+
+  if (result == DUEL_ACTION_OK)
+    Duel_RefreshMonsterStatOverlays();
+  return result;
+}
+
+/* ---- delayed destroy (SK_DESTROY_AT_END_PHASE) ------------------------------------- */
+
+/* The storage is by fixed row, so the record and the end-phase destroy live in
+ * effect_skeleton_delayed.c. This wrapper only maps the turn duelist to its fixed side. */
+static enum DuelActionResult RecordDelayedDestroyFor(u8 duelist,
+                                                     const struct EffectScriptStep *step,
+                                                     const struct EffectRunCtx *run)
+{
+  return EffectSkeleton_RecordDelayedDestroy(FixedOf(duelist), step->filter, run);
+}
+
 /* ---- target check (EffectCond_SkeletonGate) ---------------------------------------- */
 
 /* Matches in zoneKind over the duelists of who (the same walk the op makes). */
@@ -948,18 +1001,11 @@ enum DuelActionResult EffectSkeleton_RunStep(const struct EffectScriptStep *step
   case EFFECT_SCRIPT_SK_SPECIAL_SUMMON:
     return SpecialSummonFrom(step, run);
   case EFFECT_SCRIPT_SK_STAGE:
-    if (step->a1 > 3)
-      return DUEL_ACTION_INVALID;
-    if (step->a1 >= 2) {
-      if (run->source == NULL)
-        return DUEL_ACTION_NO_TARGET;
-      return StageSelf(step, run);
-    }
-    if (askPlayer)
-      return PickStageOne(step, run);
-    return ForEachWho(step, run, StageFor);
+    return StageOp(&plain, run, askPlayer);
   case EFFECT_SCRIPT_SK_STAGE_PER_COUNT:
     return StagePerCount(step, run);
+  case EFFECT_SCRIPT_SK_DESTROY_AT_END_PHASE:
+    return ForEachWho(step, run, RecordDelayedDestroyFor);
   case EFFECT_SCRIPT_SK_DESTROY_SELF:
     return DestroySelfZone(run);
   case EFFECT_SCRIPT_SK_NEGATE:

@@ -327,9 +327,8 @@ _kernel_malloc_ewram gThousandEnergyFixedMonsterRow, 1
 @ Limiter Removal: same shape as Thousand Energy.
 _kernel_malloc_ewram gLimiterRemovalDestroyMask, 1
 _kernel_malloc_ewram gLimiterRemovalFixedMonsterRow, 1
-@ Triangle Power: column bitmasks for both monster rows, destroyed at end phase.
-_kernel_malloc_ewram gTrianglePowerDestroyMaskPlayer, 1
-_kernel_malloc_ewram gTrianglePowerDestroyMaskOpponent, 1
+@ Skeleton SK_DESTROY_AT_END_PHASE: u16[2][MAX_ZONES_IN_ROW] card ids (0 = empty), row 0 = player monster row.
+_kernel_malloc_ewram_array gEffectDelayedDestroyIds, 0x14
 @ ponytail: pad keeps EWRAM layout stable; Heated Heart stats come from dynamic equip link.
 _kernel_malloc_ewram gHeatedHeartPad, 2
 

@@ -88,6 +88,10 @@ enum EffectScriptStepOp {
   /* a0 = who to count, a1 = EffectZone to count (MONSTERS..GRAVEYARD),
    * s0 = temp stages gained by this card per matching card counted. */
   EFFECT_SCRIPT_SK_STAGE_PER_COUNT,
+  /* a0 = who. Records each monster zone of who that matches the filter (fixed row, column, card id)
+   * in gEffectDelayedDestroyIds; EffectSkeleton_RunDelayedDestroys destroys the ones still holding
+   * that card at the end phase. Never blocks an activation. */
+  EFFECT_SCRIPT_SK_DESTROY_AT_END_PHASE,
   /* No args. Destroy the spell / trap that resolved (run->source) via Duel_DestroyZone.
    * Appended by the generator to ACTIVATE SPELL / TRAP trigger entries (not stays_on_field). */
   EFFECT_SCRIPT_SK_DESTROY_SELF,

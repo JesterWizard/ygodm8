@@ -1,0 +1,75 @@
+#include "global.h"
+#include "constants/card_ids.h"
+#include "card.h"
+#include "duel.h"
+#include "duel_helpers.h"
+#include "effect_skeleton.h"
+
+/* SK_DESTROY_AT_END_PHASE: monsters recorded when the step resolves and destroyed at the end phase.
+ *
+ * Slots are fixed-row (index 0 = PLAYER_MONSTER_ROW, 1 = OPPONENT_MONSTER_ROW) and hold the card id
+ * that was in each column. The end-phase destroy only acts on a zone that still holds that id. This
+ * file is the one skeleton file that reads gFixedZones; effect_skeleton_ops.c stays controller-relative.
+ */
+
+#define DELAYED_DESTROY_ROWS 2
+
+/* Records the zones of one fixed duelist that match filter. */
+enum DuelActionResult EffectSkeleton_RecordDelayedDestroy(u8 fixedDuelist, u8 filter,
+                                                          const struct EffectRunCtx *run)
+{
+  u8 fixedRow = fixedDuelist == DUEL_PLAYER ? PLAYER_MONSTER_ROW : OPPONENT_MONSTER_ROW;
+  u8 slot = fixedDuelist == DUEL_PLAYER ? 0 : 1;
+  u16 recorded = 0;
+  u8 col;
+
+  for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
+    struct DuelCard *zone = gFixedZones[fixedRow][col];
+
+    if (zone->id == CARD_NONE)
+      continue;
+    if (!EffectFilter_MatchCard(filter, zone->id, zone, run))
+      continue;
+    gEffectDelayedDestroyIds[slot][col] = zone->id;
+    recorded++;
+  }
+
+  return recorded > 0 ? DUEL_ACTION_OK : DUEL_ACTION_NO_TARGET;
+}
+
+void EffectSkeleton_ResetDelayedDestroys(void)
+{
+  u8 slot;
+  u8 col;
+
+  for (slot = 0; slot < DELAYED_DESTROY_ROWS; slot++) {
+    for (col = 0; col < MAX_ZONES_IN_ROW; col++)
+      gEffectDelayedDestroyIds[slot][col] = CARD_NONE;
+  }
+}
+
+/* End phase: destroys each recorded zone that still holds the recorded card (player row first),
+ * then clears every slot. A zone that is empty, or holds another card now, is skipped. */
+void EffectSkeleton_RunDelayedDestroys(void)
+{
+  u8 slot;
+  u8 col;
+
+  for (slot = 0; slot < DELAYED_DESTROY_ROWS; slot++) {
+    u8 fixedDuelist = slot == 0 ? DUEL_PLAYER : DUEL_OPPONENT;
+    u8 fixedRow = slot == 0 ? PLAYER_MONSTER_ROW : OPPONENT_MONSTER_ROW;
+
+    for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
+      u16 cardId = gEffectDelayedDestroyIds[slot][col];
+      struct DuelCard *zone;
+
+      if (cardId == CARD_NONE)
+        continue;
+      zone = gFixedZones[fixedRow][col];
+      if (zone->id == cardId)
+        Duel_DestroyZone(zone, fixedDuelist, FALSE);
+    }
+  }
+
+  EffectSkeleton_ResetDelayedDestroys();
+}

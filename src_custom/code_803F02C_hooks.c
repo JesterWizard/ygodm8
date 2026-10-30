@@ -29,7 +29,7 @@
 #include "spell_gear.h"
 #include "duel_attack_restrictions.h"
 #include "thousand_energy.h"
-#include "triangle_power.h"
+#include "effect_skeleton.h"
 #include "limiter_removal.h"
 #include "yata_garasu.h"
 #include "fenrir.h"
@@ -456,7 +456,7 @@ void InitBoard__Replacement(void) {
   ResetTimeSealSkipDraw();
   ResetRecklessGreedSkipDraw();
   ResetThousandEnergyState();
-  ResetTrianglePowerState();
+  EffectSkeleton_ResetDelayedDestroys();
   ResetLimiterRemovalState();
   ResetUltimateOfferingTurnState();
   CourtOfJustice_ResetTurnState();
@@ -575,7 +575,7 @@ void PlayerTurnMain__Replacement(void) {
     DestroyKarateManAtEndOfTurn();
     ClearTheBigSaturnAtkBoostAtEndOfTurn();
     DestroyThousandEnergyMonstersAtEndOfTurn();
-    DestroyTrianglePowerMonstersAtEndOfTurn();
+    EffectSkeleton_RunDelayedDestroys();
     DestroyLimiterRemovalMonstersAtEndOfTurn();
     ResolveDelayedDuelEffectsAtTurnEnd(DUEL_PLAYER);
     UpdateDuelGfxExceptField();
@@ -683,7 +683,7 @@ void PlayerTurnMain__Replacement(void) {
   DestroyKarateManAtEndOfTurn();
   ClearTheBigSaturnAtkBoostAtEndOfTurn();
   DestroyThousandEnergyMonstersAtEndOfTurn();
-  DestroyTrianglePowerMonstersAtEndOfTurn();
+  EffectSkeleton_RunDelayedDestroys();
   DestroyLimiterRemovalMonstersAtEndOfTurn();
   ResolveDelayedDuelEffectsAtTurnEnd(DUEL_PLAYER);
   UpdateDuelGfxExceptField();

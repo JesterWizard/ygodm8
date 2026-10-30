@@ -702,7 +702,15 @@
       "trigger": "RULE",
       "rules": ["DIRECT_ATTACK"]
     },
-    {"cardId": "SORCERER_OF_DARK_MAGIC", "trigger": "RULE", "rules": ["NO_TRAPS_ON_YOUR_TURN"]}
+    {"cardId": "SORCERER_OF_DARK_MAGIC", "trigger": "RULE", "rules": ["NO_TRAPS_ON_YOUR_TURN"]},
+    {"cardId": "TRIANGLE_POWER", "kind": "SPELL", "trigger": "ACTIVATE",
+     "comment": "Designer decision: all Level 1 monsters on the field, face-up or face-down, gain 4 perm stages and are destroyed at the End Phase.",
+     "steps": [
+       {"op": "SK_STAGE", "who": "BOTH", "mode": "PERM", "count": "ALL", "amount": 4,
+        "filter": {"card_kind": "MONSTER", "level_min": 1, "level_max": 1}, "include_face_down": true},
+       {"op": "SK_DESTROY_AT_END_PHASE", "who": "BOTH",
+        "filter": {"card_kind": "MONSTER", "level_min": 1, "level_max": 1}}
+     ]}
   ],
   "effects": [
     {"cardId": "CARD_NONE", "kind": "SPELL", "type": "CONTINUOUS", "code": "ON_DAMAGE_CALC",
