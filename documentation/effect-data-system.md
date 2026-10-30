@@ -297,7 +297,7 @@ Before S5b every fired attack trap cancelled the attack, so a non-negating row c
 
 `EffectRunCtx` carries the event that started a run: `eventZone` and `eventCardId` (the monster the event names) and `eventDuelist` (its duelist, turn-relative, or `0xFF` for none). Two step forms read it:
 
-- **`"target": "EVENT"`** (ON_OPP_SUMMON only) makes `SK_DESTROY`, `SK_RETURN_TO_HAND`, `SK_BANISH` and `SK_STAGE` (PERM / TEMP) act on the summoned monster. The step may carry a `filter` (matched against that monster; `face_up_only` and the ATK range work as on any filter). Destroy sends the monster to the graveyard of `eventDuelist`. The step returns `NO_TARGET` once the zone no longer holds the card the event named, so a second copy of the trigger finds nothing. Only ON_OPP_SUMMON accepts `EVENT`; the other triggers refuse it.
+- **`"target": "EVENT"`** (ON_OPP_SUMMON and ON_ATTACK_DECLARED) makes `SK_DESTROY`, `SK_RETURN_TO_HAND`, `SK_BANISH` and `SK_STAGE` (PERM / TEMP) act on the monster the event names: the summoned monster, or the defender of the attack. The step may carry a `filter` (matched against that monster; `face_up_only` and the ATK range work as on any filter). Destroy sends the monster to the graveyard of `eventDuelist`. The step returns `NO_TARGET` once the zone no longer holds the card the event named, so a second copy of the trigger finds nothing. Only ON_OPP_SUMMON and ON_ATTACK_DECLARED accept `EVENT`; the other triggers refuse it (`generate_effect_scripts.py`, `EVENT_TRIGGERS`).
 - **`"who": "EVENT_CONTROLLER"`** on `SK_CHANGE_LP` (ON_ANY_SPELL and TRAP_ON_ANY_SPELL only) changes the LP of the duelist who activated the Spell (`eventDuelist`). The event's controller is the activator, fixed when the event is emitted (`EffectEvent_EmitCardActivate`). `Duel_ChangeLp` passes a turn-relative duelist, and `EffectEvent_EmitLpChange` converts it.
 - **`"who": "EVENT_OWNER"`** on `SK_CHANGE_LP` (TRAP_ON_CARD_SENT_TO_GY only) changes the LP of the owner of the card the event names (`EFFECT_WHO_EVENT_OWNER`, the same `eventDuelist` as `EVENT_CONTROLLER`).
 
@@ -488,7 +488,7 @@ Spell Counters are a number kept for each **monster zone**, in EWRAM as `gEffect
 - **Ops.** `SK_ADD_COUNTER` adds `count`, capped at `max` when `max` is not 0. It gives one perm stage per counter it actually added, so a cap can make it give fewer. `SK_REMOVE_COUNTER` removes `count` (or refuses, with none) and takes back `stages` per counter. Both act on the owning card only; they have no `who`, `filter` or `pick`.
 - **Stages per counter.** Breaker the Magical Warrior uses one counter for one perm stage (`stages: 1`). `stages` defaults to 0, so a counter with no `stages` key changes no stage.
 - **Limits.** Monster zones only. A spell or trap zone has no counter storage, so `SK_ADD_COUNTER` on a Spell/Trap does nothing (`NO_TARGET`). Counters belong to the cell, not the card: nothing moves them with a monster, and they stay in the cell until a monster is placed there. A monster that leaves its cell does not take its counters with it.
-- **Not built.** Spell and trap zone counters, and the `ON_SPELL_ACTIVATED` trigger that places them (Royal Magical Library). See the TODO list.
+- **Not built.** Spell and trap zone counters. Royal Magical Library places its counters with `ON_ANY_SPELL` (the monster trigger that fires on a Spell by either duelist), so the `ON_SPELL_ACTIVATED` item of the TODO list is done for monsters. See the TODO list.
 
 ### Delayed destroy
 
@@ -693,7 +693,7 @@ At runtime, the player's own turn with the cursor open lets the player choose on
 - [x] Target-bound rules: lock a chosen monster while the binder is face-up, `SK_BIND` (Nightmare Wheel)
 - [ ] `CANNOT_BE_DESTROYED_BY_EFFECT` RULE flag: needs a check in `Duel_DestroyZone` and `ShouldBlockEffectOnZone` (`card_passive_hooks.c`)
 - [ ] Counters on spell and trap zones (a Spell Counter on a face-up Spell or Trap, for cards like Royal Magical Library). Today `SK_ADD_COUNTER` only works on monster zones
-- [ ] `ON_SPELL_ACTIVATED` trigger for counter cards like Royal Magical Library (place a counter each time a Spell Card is activated). `ON_OPP_ACTIVATE` fires only for the side that did not activate, so it cannot serve both sides
+- [x] `ON_SPELL_ACTIVATED` trigger for counter cards like Royal Magical Library (place a counter each time a Spell Card is activated). `ON_OPP_ACTIVATE` fires only for the side that did not activate, so it cannot serve both sides. Done as `ON_ANY_SPELL` (Royal Magical Library, Skilled Dark and White Magician, Silent Magician LV4); the counters on Spell zones are still open (next item)
 - [ ] Skill Drain for skeleton ops: Skill Drain is consulted only by the monster Effect command (`ActivateMonsterEffect__Replacement`, `monster_effect_hooks.c`), so skeleton triggers and steps are not negated by it
 - [ ] Cancel for spells: a cancelled pick on an ACTIVATE (spell or trap) entry must abort the entry like an IGNITION does (see Limitations)
 - [x] Conditions beyond target counts (`SK_REQUIRE`: LP, hand and graveyard counts, a face-up card on the field)

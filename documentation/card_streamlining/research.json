@@ -14,7 +14,7 @@
     "conditions_costs": "Face-up Sorcerer in gTurnZones[ACTIVE_DUELIST_MONSTER_ROW], i.e. only while its controller is the turn player. No cost.",
     "once_per_turn": false,
     "files": [
-     "src_custom/permanent_effects/sorcerer_of_dark_magic.c:8",
+     "sorcerer_of_dark_magic.c [removed]",
      "src_custom/duel_helpers.c:3385",
      "src_custom/duel_helpers.c:3415",
      "src_custom/duel_helpers.c:3376"
@@ -255,7 +255,7 @@
     "conditions_costs": "Face-up Spell Canceller in INACTIVE_DUELIST_MONSTER_ROW or ACTIVE_DUELIST_MONSTER_ROW. No cost.",
     "once_per_turn": false,
     "files": [
-     "src_custom/permanent_effects/spell_canceller.c:8-19",
+     "spell_canceller.c [removed]",
      "src_custom/duel_helpers.c:3401-3402"
     ]
    },
@@ -266,8 +266,8 @@
     "conditions_costs": "Only if at least one Spell Card is in the opposing backrow. Only the first Canceller in that row triggers.",
     "once_per_turn": false,
     "files": [
-     "src_custom/permanent_effects/spell_canceller.c:40-62",
-     "src_custom/permanent_effects/spell_canceller.c:64-74",
+     "spell_canceller.c [removed]",
+     "spell_canceller.c [removed]",
      "src_custom/permanent_effect_hooks.c:330-332"
     ]
    }
@@ -828,7 +828,7 @@
     "conditions_costs": "Not on the turn it was Set (unk4 'just set' flag, cleared at turn start). Triggers on attack actions 1, 2, 4, 5 and 6 in the pending battle action. No LP cost on the coin toss.",
     "once_per_turn": false,
     "files": [
-     "src_custom/trap_effects/fairy_box.c:147-182",
+     "fairy_box.c [removed]",
      "src_custom/code_8043EF4_hooks.c:1904",
      "src_custom/code_8043EF4_hooks.c:2105",
      "src_custom/ai_attack_hooks.c:257",
@@ -842,8 +842,8 @@
     "conditions_costs": "500 LP from the turn player. If LP is below 500, the card is destroyed instead.",
     "once_per_turn": false,
     "files": [
-     "src_custom/trap_effects/fairy_box.c:72-78",
-     "src_custom/trap_effects/fairy_box.c:119-145",
+     "fairy_box.c [removed]",
+     "fairy_box.c [removed]",
      "src_custom/turn_effect_hooks.c:242"
     ]
    }
@@ -1083,8 +1083,8 @@
     "conditions_costs": "No cost. Only applies when the defender is actually destroyed (defender-GY flag). Damage is applied after the battle in the battle-damage hook.",
     "once_per_turn": false,
     "files": [
-     "src_custom/battle_effects/spear_dragon.c:68",
-     "src_custom/battle_effects/spear_dragon.c:121",
+     "spear_dragon.c [removed]",
+     "spear_dragon.c [removed]",
      "src_custom/battle_damage_hooks.c:431"
     ]
    },
@@ -1095,8 +1095,8 @@
     "conditions_costs": "Applied at the end of the battle; happens whenever Spear Dragon is in a monster battle and survives (see differences).",
     "once_per_turn": false,
     "files": [
-     "src_custom/battle_effects/spear_dragon.c:99",
-     "src_custom/battle_effects/spear_dragon.c:121"
+     "spear_dragon.c [removed]",
+     "spear_dragon.c [removed]"
     ]
    }
   ],
@@ -1334,7 +1334,7 @@
      "src_custom/permanent_effect_hooks.c:1149",
      "src_custom/permanent_effect_hooks.c:1157",
      "src_custom/permanent_effects/fire_princess.c:168",
-     "src_custom/permanent_effects/breaker_the_magical_warrior.c:44"
+     "breaker_the_magical_warrior.c [removed]"
     ]
    }
   ],
@@ -1363,10 +1363,10 @@
     "conditions_costs": "Gate: at least 4 cards in hand (CanActivateGuardianTreasure, guardian_treasure.c:67-70; enforced via spell_activation_gates.c:197 in the player's backrow action, code_8043EF4_hooks.c:1409). Draws stop at the six-card hand limit.",
     "once_per_turn": false,
     "files": [
-     "src_custom/spell_effects/guardian_treasure.c:67",
-     "src_custom/spell_effects/guardian_treasure.c:15",
-     "src_custom/spell_effects/guardian_treasure.c:83",
-     "src_custom/spell_effects/guardian_treasure.c:95",
+     "guardian_treasure.c [removed]",
+     "guardian_treasure.c [removed]",
+     "guardian_treasure.c [removed]",
+     "guardian_treasure.c [removed]",
      "src_custom/generated/spell_activation_gates.c:197"
     ]
    },
@@ -1377,8 +1377,8 @@
     "conditions_costs": "Only the controller's own Draw Phase; blocked by Imperial Order negation (guardian_treasure.c:55).",
     "once_per_turn": false,
     "files": [
-     "src_custom/spell_effects/guardian_treasure.c:51",
-     "src_custom/spell_effects/guardian_treasure.c:72",
+     "guardian_treasure.c [removed]",
+     "guardian_treasure.c [removed]",
      "src_custom/duel_main_hooks.c:388"
     ]
    }
@@ -1471,9 +1471,9 @@
     "conditions_costs": "Only if the turn player has at least 1 empty monster zone; the summon stops at the first failure, so it is capped at 3 and by free zones. No cost.",
     "once_per_turn": false,
     "files": [
-     "src_custom/trap_effects/ojama_trio.c:147",
-     "src_custom/trap_effects/ojama_trio.c:132",
-     "src_custom/trap_effects/ojama_trio.c:116",
+     "ojama_trio.c [removed]",
+     "ojama_trio.c [removed]",
+     "ojama_trio.c [removed]",
      "src_custom/duel_main_hooks.c:343"
     ]
    },
@@ -1484,7 +1484,7 @@
     "conditions_costs": "Applied in the zone-clear path before the card goes to the Graveyard.",
     "once_per_turn": false,
     "files": [
-     "src_custom/trap_effects/ojama_trio.c:73",
+     "ojama_trio.c [removed]",
      "src_custom/card_passive_hooks.c:90"
     ]
    },
@@ -2054,7 +2054,7 @@
     "conditions_costs": "Automatic. Only face-down copies in the owner's backrow.",
     "once_per_turn": false,
     "files": [
-     "src_custom/trap_effects/robbin_goblin.c:99",
+     "robbin_goblin.c [removed]",
      "src_custom/duel_main_hooks.c:344"
     ]
    },
@@ -2065,8 +2065,8 @@
     "conditions_costs": "Goblin must be face-up in the owner's backrow. The damaged duelist must have at least one card in hand. Skipped while gHideEffectText is set (AI simulation).",
     "once_per_turn": false,
     "files": [
-     "src_custom/trap_effects/robbin_goblin.c:63",
-     "src_custom/trap_effects/robbin_goblin.c:46",
+     "robbin_goblin.c [removed]",
+     "robbin_goblin.c [removed]",
      "src_custom/battle_damage_hooks.c:590",
      "src_custom/duel_helpers.c:1040"
     ]
@@ -2096,7 +2096,7 @@
     "conditions_costs": "Automatic. Only face-down copies in the owner's backrow.",
     "once_per_turn": false,
     "files": [
-     "src_custom/trap_effects/robbin_zombie.c:108",
+     "robbin_zombie.c [removed]",
      "src_custom/duel_main_hooks.c:345"
     ]
    },
@@ -2107,8 +2107,8 @@
     "conditions_costs": "Zombie must be face-up in the owner's backrow. Does nothing if the damaged duelist's deck is exhausted or while gHideEffectText is set.",
     "once_per_turn": false,
     "files": [
-     "src_custom/trap_effects/robbin_zombie.c:32",
-     "src_custom/trap_effects/robbin_zombie.c:76",
+     "robbin_zombie.c [removed]",
+     "robbin_zombie.c [removed]",
      "src_custom/battle_damage_hooks.c:614"
     ]
    }
@@ -2171,7 +2171,7 @@
     "conditions_costs": "Compares the ATK values stored in the battle action (playerCardAtkOrLifePointsMod vs opponentCardAtkOrLifePointsMod) for battle action ids 1, 2, 3 and 5.",
     "once_per_turn": false,
     "files": [
-     "src_custom/battle_effects/kaiser_glider.c:33",
+     "kaiser_glider.c [removed]",
      "src_custom/battle_damage_hooks.c:315"
     ]
    },
@@ -2182,10 +2182,10 @@
     "conditions_costs": "Only if it came from the field (not from hand) and is the top card of that graveyard. Deferred until battle resolves if it was destroyed in battle. Needs a monster on the field whose owner has an empty hand slot.",
     "once_per_turn": false,
     "files": [
-     "src_custom/permanent_effects/kaiser_glider.c:137",
-     "src_custom/permanent_effects/kaiser_glider.c:160",
-     "src_custom/permanent_effects/kaiser_glider.c:80",
-     "src_custom/permanent_effects/kaiser_glider.c:208",
+     "kaiser_glider.c [removed]",
+     "kaiser_glider.c [removed]",
+     "kaiser_glider.c [removed]",
+     "kaiser_glider.c [removed]",
      "src_custom/activated_effects/graveyard_draw_on_destroy.c:38",
      "src_custom/activated_effects/graveyard_draw_on_destroy.c:58"
     ]
@@ -2408,9 +2408,9 @@
     "conditions_costs": "Qualifies by Level only (<= 2). No Normal-type, face-up or Token filter.",
     "once_per_turn": false,
     "files": [
-     "src_custom/spell_effects/thousand_energy.c:15",
-     "src_custom/spell_effects/thousand_energy.c:27",
-     "src_custom/spell_effects/thousand_energy.c:45",
+     "thousand_energy.c [removed]",
+     "thousand_energy.c [removed]",
+     "thousand_energy.c [removed]",
      "src_custom/spell_effects/aqua_jet.c:9"
     ]
    },
@@ -2421,7 +2421,7 @@
     "conditions_costs": null,
     "once_per_turn": false,
     "files": [
-     "src_custom/spell_effects/thousand_energy.c:40",
+     "thousand_energy.c [removed]",
      "src_custom/turn_effect_hooks.c:484",
      "src_custom/duel_helpers.c:3628"
     ]
@@ -2528,7 +2528,7 @@
     "conditions_costs": "Skull Invitation must be face-up on either side's backrow; skipped when gHideEffectText (AI simulation) or when a copy is hand-to-field or field-to-hand.",
     "once_per_turn": false,
     "files": [
-     "src_custom/trap_effects/skull_invitation.c:47-77",
+     "skull_invitation.c [removed]",
      "src_custom/code_803F02C_hooks.c:791",
      "src_custom/code_803F02C_hooks.c:886-887"
     ]
@@ -2540,8 +2540,8 @@
     "conditions_costs": "Dispatched through the spell effect table; Executor Makyura may activate it from hand.",
     "once_per_turn": false,
     "files": [
-     "src_custom/trap_effects/skull_invitation.c:79-84",
-     "src_custom/trap_effects/skull_invitation.c:101-104",
+     "skull_invitation.c [removed]",
+     "skull_invitation.c [removed]",
      "src_custom/generated/spell_effect_dispatch_cases.inc:800-801",
      "src_custom/permanent_effects/executor_makyura.c:115"
     ]
@@ -2553,7 +2553,7 @@
     "conditions_costs": "Only face-down copies in the trap owner's backrow (gTurnZones[INACTIVE_DUELIST_BACKROW]); no player choice.",
     "once_per_turn": false,
     "files": [
-     "src_custom/trap_effects/skull_invitation.c:86-99",
+     "skull_invitation.c [removed]",
      "src_custom/continuous_trap_turn_start.c:110",
      "src_custom/duel_main_hooks.c:352"
     ]
@@ -2791,9 +2791,9 @@
     "conditions_costs": "No damage if ATK <= DEF; applied only when the defender goes to the GY (FLAG_GRAVEYARD_*).",
     "once_per_turn": false,
     "files": [
-     "src_custom/battle_effects/mefist_the_infernal_general.c:52-80",
-     "src_custom/battle_effects/mefist_the_infernal_general.c:82-111",
-     "src_custom/battle_effects/mefist_the_infernal_general.c:171-179",
+     "mefist_the_infernal_general.c [removed]",
+     "mefist_the_infernal_general.c [removed]",
+     "mefist_the_infernal_general.c [removed]",
      "src_custom/battle_damage_hooks.c:437"
     ]
    },
@@ -2804,9 +2804,9 @@
     "conditions_costs": "Damage must be positive (LP drop vs initial LP); applied via ClearZoneAndSendMonToGraveyard.",
     "once_per_turn": false,
     "files": [
-     "src_custom/battle_effects/mefist_the_infernal_general.c:157-169",
-     "src_custom/battle_effects/mefist_the_infernal_general.c:181-202",
-     "src_custom/battle_effects/mefist_the_infernal_general.c:204-218",
+     "mefist_the_infernal_general.c [removed]",
+     "mefist_the_infernal_general.c [removed]",
+     "mefist_the_infernal_general.c [removed]",
      "src_custom/battle_damage_hooks.c:593"
     ]
    }
@@ -2901,8 +2901,8 @@
     "conditions_costs": "No cost. Only monsters on the activator's own monster row at activation time, and only if their final ATK is > 0. Monsters summoned later are not affected.",
     "once_per_turn": false,
     "files": [
-     "src_custom/spell_effects/limiter_removal.c:35-64",
-     "src_custom/spell_effects/limiter_removal.c:13-23",
+     "limiter_removal.c [removed]",
+     "limiter_removal.c [removed]",
      "src_custom/spell_effects/riryoku.c:53-61"
     ]
    },
@@ -2913,7 +2913,7 @@
     "conditions_costs": "Mask-based (gLimiterRemovalDestroyMask). Only the zones marked when the spell resolved are destroyed.",
     "once_per_turn": false,
     "files": [
-     "src_custom/spell_effects/limiter_removal.c:30-33",
+     "limiter_removal.c [removed]",
      "src_custom/turn_effect_hooks.c:486",
      "src_custom/code_803F02C_hooks.c:579",
      "src_custom/code_803F02C_hooks.c:687"
@@ -3104,8 +3104,8 @@
     "conditions_costs": "No damage if ATK <= DEF; applied only when the defender goes to the GY.",
     "once_per_turn": false,
     "files": [
-     "src_custom/battle_effects/airknight_parshath.c:52-111",
-     "src_custom/battle_effects/airknight_parshath.c:137-145",
+     "airknight_parshath.c [removed]",
+     "airknight_parshath.c [removed]",
      "src_custom/battle_damage_hooks.c:438"
     ]
    },
@@ -3116,9 +3116,9 @@
     "conditions_costs": "Attacker is the one who dealt battle damage (player checked first). Not during AI simulation (gHideEffectText). If that duelist's summoning is blocked and it is the active duelist, the hand monster-card lock is applied.",
     "once_per_turn": false,
     "files": [
-     "src_custom/battle_effects/airknight_parshath.c:113-121",
-     "src_custom/battle_effects/airknight_parshath.c:147-168",
-     "src_custom/battle_effects/airknight_parshath.c:170-187",
+     "airknight_parshath.c [removed]",
+     "airknight_parshath.c [removed]",
+     "airknight_parshath.c [removed]",
      "src_custom/battle_damage_hooks.c:611"
     ]
    }
@@ -3233,8 +3233,8 @@
     "conditions_costs": "Skipped when gHideEffectText is set or the duel is over; Maryokutai and other early-return counters skip it.",
     "once_per_turn": false,
     "files": [
-     "src_custom/trap_effects/curse_of_darkness.c:9-27",
-     "src_custom/trap_effects/curse_of_darkness.c:29-43",
+     "curse_of_darkness.c [removed]",
+     "curse_of_darkness.c [removed]",
      "src_custom/spell_effect_hooks.c:199"
     ]
    },
@@ -3245,8 +3245,8 @@
     "conditions_costs": "Only face-down copies in the trap owner's backrow.",
     "once_per_turn": false,
     "files": [
-     "src_custom/trap_effects/curse_of_darkness.c:45-49",
-     "src_custom/trap_effects/curse_of_darkness.c:51-63",
+     "curse_of_darkness.c [removed]",
+     "curse_of_darkness.c [removed]",
      "src_custom/continuous_trap_turn_start.c:99"
     ]
    }
@@ -3458,9 +3458,9 @@
     "conditions_costs": "Checks the monster's base Level (SetCardInfo level == 1) for any monster card. No Normal-type or token filter, and no face-up check. Boosted monsters are recorded by slot for the End Phase.",
     "once_per_turn": false,
     "files": [
-     "src_custom/spell_effects/triangle_power.c:53",
-     "src_custom/spell_effects/triangle_power.c:12",
-     "src_custom/spell_effects/triangle_power.c:24"
+     "triangle_power.c [removed]",
+     "triangle_power.c [removed]",
+     "triangle_power.c [removed]"
     ]
    },
    {
@@ -3470,7 +3470,7 @@
     "conditions_costs": "Runs from the end-of-turn pipeline. Clears the recorded masks after destroying.",
     "once_per_turn": false,
     "files": [
-     "src_custom/spell_effects/triangle_power.c:43",
+     "triangle_power.c [removed]",
      "src_custom/turn_effect_hooks.c:485",
      "src_custom/code_803F02C_hooks.c:578",
      "src_custom/code_803F02C_hooks.c:686"
@@ -3500,8 +3500,8 @@
     "conditions_costs": "Target must be a monster card (Duel_IsMonsterZoneTarget); the spell body has no side check. No hand card is discarded.",
     "once_per_turn": false,
     "files": [
-     "src_custom/spell_effects/twin_swords_of_flashing_light_tryce.c:8",
-     "src_custom/spell_effects/twin_swords_of_flashing_light_tryce.c:20",
+     "twin_swords_of_flashing_light_tryce.c [removed]",
+     "twin_swords_of_flashing_light_tryce.c [removed]",
      "src_custom/spell_effects/dynamic_equip.c:134",
      "src_custom/spell_effects/dynamic_equip.c:177"
     ]
@@ -3513,7 +3513,7 @@
     "conditions_costs": "Checked after each attack; needs DynamicEquipTargetsMonsterWithSpell(attacker, TRYCE). Uses the shared effectUsedThisTurn flag on the monster.",
     "once_per_turn": true,
     "files": [
-     "src_custom/card_passives/twin_swords_of_flashing_light_tryce.c:7",
+     "twin_swords_of_flashing_light_tryce.c [removed]",
      "src_custom/code_8043EF4_hooks.c:1918",
      "src_custom/code_8043EF4_hooks.c:2124",
      "src_custom/ai_attack_hooks.c:270"
@@ -3866,8 +3866,8 @@
     "files": [
      "src_custom/trap_effects/royal_decree.c:11-24",
      "src_custom/duel_helpers.c:3396",
-     "src_custom/trap_effects/mirror_wall.c:141",
-     "src_custom/trap_effects/mirror_wall.c:257",
+     "mirror_wall.c [removed]",
+     "mirror_wall.c [removed]",
      "src_custom/trap_effects/wall_of_revealing_light.c:43"
     ]
    }
@@ -3897,7 +3897,7 @@
     "conditions_costs": "Checked in the attack-target validity check (code_8043EF4_hooks.c:1816).",
     "once_per_turn": false,
     "files": [
-     "src_custom/card_passives/reaper_on_the_nightmare.c:5",
+     "reaper_on_the_nightmare.c [removed]",
      "src_custom/code_8043EF4_hooks.c:1816"
     ]
    },
@@ -3919,9 +3919,9 @@
     "conditions_costs": "Fires on direct attack damage (action ids 4/6 where this card is the attacker). Resolves after the battle, or immediately when no battle animation runs.",
     "once_per_turn": false,
     "files": [
-     "src_custom/battle_effects/reaper_on_the_nightmare.c:82",
-     "src_custom/battle_effects/reaper_on_the_nightmare.c:109",
-     "src_custom/battle_effects/reaper_on_the_nightmare.c:73",
+     "reaper_on_the_nightmare.c [removed]",
+     "reaper_on_the_nightmare.c [removed]",
+     "reaper_on_the_nightmare.c [removed]",
      "src_custom/battle_damage_hooks.c:591"
     ]
    }
@@ -3992,7 +3992,7 @@
      "src_custom/card_passives/mataza_the_zapper.c:5",
      "src_custom/duel_util_hooks.c:187",
      "src_custom/spell_effects/creature_swap.c:31",
-     "src_custom/trap_effects/bottomless_shifting_sand.c:20"
+     "bottomless_shifting_sand.c [removed]"
     ]
    }
   ],
@@ -4332,7 +4332,7 @@
      "src_custom/trap_effects/drop_off.c:33",
      "src_custom/duel_util_hooks.c:362",
      "src_custom/duel_util_hooks.c:389",
-     "src_custom/spell_effects/guardian_treasure.c:78"
+     "guardian_treasure.c [removed]"
     ]
    }
   ],
@@ -4360,8 +4360,8 @@
     "conditions_costs": null,
     "once_per_turn": false,
     "files": [
-     "src_custom/permanent_effects/goblin_king.c:6",
-     "src_custom/permanent_effects/goblin_king.c:14",
+     "goblin_king.c [removed]",
+     "goblin_king.c [removed]",
      "src_custom/duel_helpers.c:1664",
      "src_custom/duel_helpers.c:1755",
      "src_custom/duel_helpers.c:1560"
@@ -4405,9 +4405,9 @@
     "conditions_costs": "Placement hook (TryActivateGranadoraOnMonsterPlacement) runs on every placement; guard is zone->unk4 != 1 (set to 1 after the heal); ClearZone resets unk4 to 0.",
     "once_per_turn": false,
     "files": [
-     "src_custom/permanent_effects/granadora.c:53",
-     "src_custom/permanent_effects/granadora.c:83",
-     "src_custom/permanent_effects/granadora.c:115",
+     "granadora.c [removed]",
+     "granadora.c [removed]",
+     "granadora.c [removed]",
      "src_custom/code_8043EF4_hooks.c:1711"
     ]
    },
@@ -4418,8 +4418,8 @@
     "conditions_costs": "Only when the card was sent from the field (gGraveyardSendWasFromField). Granadora must be the top card of the owner's GY on the scan.",
     "once_per_turn": false,
     "files": [
-     "src_custom/permanent_effects/granadora.c:70",
-     "src_custom/permanent_effects/granadora.c:83"
+     "granadora.c [removed]",
+     "granadora.c [removed]"
     ]
    }
   ],
@@ -4479,8 +4479,8 @@
     "conditions_costs": null,
     "once_per_turn": false,
     "files": [
-     "src_custom/permanent_effects/gyaku_gire_panda.c:9",
-     "src_custom/permanent_effects/gyaku_gire_panda.c:17",
+     "gyaku_gire_panda.c [removed]",
+     "gyaku_gire_panda.c [removed]",
      "src_custom/duel_helpers.c:1756"
     ]
    },
@@ -4491,9 +4491,9 @@
     "conditions_costs": "Battle action id 2 (own attack) or 5 (opponent attack); attackerAtk > defender DEF; the defender must be flagged as sent to the GY.",
     "once_per_turn": false,
     "files": [
-     "src_custom/battle_effects/gyaku_gire_panda.c:40",
-     "src_custom/battle_effects/gyaku_gire_panda.c:72",
-     "src_custom/battle_effects/gyaku_gire_panda.c:104",
+     "gyaku_gire_panda.c [removed]",
+     "gyaku_gire_panda.c [removed]",
+     "gyaku_gire_panda.c [removed]",
      "src_custom/battle_damage_hooks.c:446"
     ]
    }
@@ -4771,10 +4771,10 @@
     "conditions_costs": "Target must pass Duel_IsMonsterZoneTarget; the activation can be responded to through traps (Duel_TryResolveSpellThroughTraps). Negated by Imperial Order via IsActiveDynamicEquipSpellZone.",
     "once_per_turn": false,
     "files": [
-     "src_custom/spell_effects/raregold_armor.c:9",
-     "src_custom/spell_effects/raregold_armor.c:16",
-     "src_custom/spell_effects/raregold_armor.c:64",
-     "src_custom/dynamic_equip.c:243"
+     "raregold_armor.c [removed]",
+     "raregold_armor.c [removed]",
+     "raregold_armor.c [removed]",
+     "src_custom/spell_effects/dynamic_equip.c:243"
     ]
    },
    {
@@ -4784,8 +4784,8 @@
     "conditions_costs": "Equip link active and the spell zone face-up and locked; the defender must be the spell's controller; the equipped monster must still be a monster.",
     "once_per_turn": false,
     "files": [
-     "src_custom/spell_effects/raregold_armor.c:25",
-     "src_custom/spell_effects/raregold_armor.c:54",
+     "raregold_armor.c [removed]",
+     "raregold_armor.c [removed]",
      "src_custom/duel_helpers.c:1935",
      "src_custom/duel_helpers.c:1948",
      "src_custom/code_8043EF4_hooks.c:2047"
@@ -4829,9 +4829,9 @@
     "conditions_costs": "Battle action where the Reaper is the attacker (ids 1, 2, 4 for the player; 5, 6 for the opponent); the damaged duelist must have a card in hand. Detected by LP drop during the battle.",
     "once_per_turn": false,
     "files": [
-     "src_custom/battle_effects/spirit_reaper.c:40",
-     "src_custom/battle_effects/spirit_reaper.c:62",
-     "src_custom/battle_effects/spirit_reaper.c:85",
+     "spirit_reaper.c [removed]",
+     "spirit_reaper.c [removed]",
+     "spirit_reaper.c [removed]",
      "src_custom/battle_damage_hooks.c:592"
     ]
    }
@@ -4986,11 +4986,11 @@
     "conditions_costs": "Ring must be face-down; Royal Decree must not be active; target must not be immune to spell effects; the damage pair is applied only if the target was destroyed and both players survive.",
     "once_per_turn": false,
     "files": [
-     "src_custom/trap_effects/ring_of_destruction.c:210",
-     "src_custom/trap_effects/ring_of_destruction.c:235",
-     "src_custom/trap_effects/ring_of_destruction.c:164",
-     "src_custom/trap_effects/ring_of_destruction.c:134",
-     "src_custom/trap_effects/ring_of_destruction.c:60",
+     "ring_of_destruction.c [removed]",
+     "ring_of_destruction.c [removed]",
+     "ring_of_destruction.c [removed]",
+     "ring_of_destruction.c [removed]",
+     "ring_of_destruction.c [removed]",
      "src_custom/duel_helpers.c:2361"
     ]
    },
@@ -5001,9 +5001,9 @@
     "conditions_costs": "Requires WhoseTurn()==DUEL_OPPONENT and an eligible target (CanActivateRingOfDestruction). Reached through the backrow action handler (code_8043EF4_hooks.c:1353-1367) and the Executor Makyura trap-from-zone path (executor_makyura.c:176-185).",
     "once_per_turn": false,
     "files": [
-     "src_custom/trap_effects/ring_of_destruction.c:251",
-     "src_custom/trap_effects/ring_of_destruction.c:271",
-     "src_custom/trap_effects/ring_of_destruction.c:307",
+     "ring_of_destruction.c [removed]",
+     "ring_of_destruction.c [removed]",
+     "ring_of_destruction.c [removed]",
      "src_custom/code_8043EF4_hooks.c:1353",
      "src_custom/permanent_effects/executor_makyura.c:176"
     ]
@@ -5101,7 +5101,7 @@
     "conditions_costs": "Any Servant of Catabolism passes the direct-attack gate. The other direct-attack blockers (forced attacks, Chimeratech Overdragon) still apply.",
     "once_per_turn": false,
     "files": [
-     "src_custom/card_passives/servant_of_catabolism.c:5",
+     "servant_of_catabolism.c [removed]",
      "src_custom/code_8043EF4_hooks.c:1810"
     ]
    }
@@ -5249,8 +5249,8 @@
     "conditions_costs": null,
     "once_per_turn": false,
     "files": [
-     "src_custom/permanent_effects/amazoness_tiger.c:109",
-     "src_custom/permanent_effects/amazoness_tiger.c:17",
+     "amazoness_tiger.c [removed]",
+     "amazoness_tiger.c [removed]",
      "src_custom/duel_helpers.c:1758",
      "src_custom/duel_helpers.c:1310"
     ]
@@ -5262,8 +5262,8 @@
     "conditions_costs": "Checks the Tiger on the same fixed monster row as the target; only face-up targets are protected.",
     "once_per_turn": false,
     "files": [
-     "src_custom/permanent_effects/amazoness_tiger.c:130",
-     "src_custom/permanent_effects/amazoness_tiger.c:36",
+     "amazoness_tiger.c [removed]",
+     "amazoness_tiger.c [removed]",
      "src_custom/duel_helpers.c:1841"
     ]
    },
@@ -5274,9 +5274,9 @@
     "conditions_costs": "Uniqueness counts only face-up Tigers (IsTigerUniquenessActive). Destroyed cards go to their controller's GY. Shows effect text type 2 on the placement path.",
     "once_per_turn": false,
     "files": [
-     "src_custom/permanent_effects/amazoness_tiger.c:80",
-     "src_custom/permanent_effects/amazoness_tiger.c:144",
-     "src_custom/permanent_effects/amazoness_tiger.c:158",
+     "amazoness_tiger.c [removed]",
+     "amazoness_tiger.c [removed]",
+     "amazoness_tiger.c [removed]",
      "src_custom/code_8043EF4_hooks.c:1706",
      "src_custom/code_803F02C_hooks.c:916",
      "src_custom/duel_helpers.c:2354",
@@ -5406,8 +5406,8 @@
     "conditions_costs": "Only one counter (max 1). Skill Drain can negate the placement counter. Set (Defense) placement gets no counter.",
     "once_per_turn": false,
     "files": [
-     "src_custom/permanent_effects/breaker_the_magical_warrior.c:35",
-     "src_custom/permanent_effects/breaker_the_magical_warrior.c:13",
+     "breaker_the_magical_warrior.c [removed]",
+     "breaker_the_magical_warrior.c [removed]",
      "src_custom/duel_helpers.c:531",
      "src_custom/code_8043EF4_hooks.c:1713"
     ]
@@ -5432,21 +5432,21 @@
     "conditions_costs": "Cost: remove the Spell Counter. Requires a counter on this card and a valid target in either backrow. Not once-per-turn: the counter is the limit (usage MULTIPLE_PER_TURN).",
     "once_per_turn": false,
     "files": [
-     "src_custom/activated_effects/breaker_the_magical_warrior.c:106",
-     "src_custom/activated_effects/breaker_the_magical_warrior.c:120",
-     "src_custom/activated_effects/breaker_the_magical_warrior.c:143",
-     "src_custom/activated_effects/breaker_the_magical_warrior.c:180",
-     "src_custom/activated_effects/breaker_the_magical_warrior.c:82",
-     "src_custom/activated_effects/breaker_the_magical_warrior.c:16",
+     "breaker_the_magical_warrior.c [removed]",
+     "breaker_the_magical_warrior.c [removed]",
+     "breaker_the_magical_warrior.c [removed]",
+     "breaker_the_magical_warrior.c [removed]",
+     "breaker_the_magical_warrior.c [removed]",
+     "breaker_the_magical_warrior.c [removed]",
      "src_custom/monster_effect_hooks.c:1312",
      "src_custom/monster_effect_hooks.c:1611"
     ]
    }
   ],
   "not_implemented_or_differs": [
-   "Counter is added on any non-Defense placement, including Special Summons, not only Normal Summons (duel_helpers.c:531 calls the hook for all monster placement; IsBreakerNormalSummonPlacement in permanent_effects/breaker_the_magical_warrior.c:13-17 only excludes Defense).",
+   "Counter is added on any non-Defense placement, including Special Summons, not only Normal Summons (duel_helpers.c:531 calls the hook for all monster placement; IsBreakerNormalSummonPlacement in breaker_the_magical_warrior.c [removed] only excludes Defense).",
    "ATK bonus is +500 per counter, not +300. The generic stage multiplier (stage*500 in Duel_StageModifiedStat and GetStageModifiedStat_Hook) applies, and no Breaker-specific 300 value exists in src_custom.",
-   "Target set is OPPONENT_BACKROW and PLAYER_BACKROW only (activated_effects/breaker_the_magical_warrior.c:27). The field-spell zone is not a valid target."
+   "Target set is OPPONENT_BACKROW and PLAYER_BACKROW only (breaker_the_magical_warrior.c [removed]). The field-spell zone is not a valid target."
   ],
   "implementation_path": "bespoke C file",
   "effect_count": 3,
@@ -5992,11 +5992,11 @@
     "conditions_costs": "The trap must be face-up on its controller's backrow (it is activated as continuous if set). It does not fire on the turn it was set, because the just-set flag is aged at the turn boundary.",
     "once_per_turn": false,
     "files": [
-     "src_custom/trap_effects/bottomless_shifting_sand.c:112-135",
-     "src_custom/trap_effects/bottomless_shifting_sand.c:40-64",
-     "src_custom/trap_effects/bottomless_shifting_sand.c:66-92",
-     "src_custom/trap_effects/bottomless_shifting_sand.c:12-24",
-     "src_custom/trap_effects/bottomless_shifting_sand.c:94-110",
+     "bottomless_shifting_sand.c [removed]",
+     "bottomless_shifting_sand.c [removed]",
+     "bottomless_shifting_sand.c [removed]",
+     "bottomless_shifting_sand.c [removed]",
+     "bottomless_shifting_sand.c [removed]",
      "src_custom/turn_effect_hooks.c:441",
      "src_custom/turn_effect_hooks.c:474"
     ]
@@ -6008,7 +6008,7 @@
     "conditions_costs": "Hand count is checked after the monster destruction (bottomless_shifting_sand.c:140).",
     "once_per_turn": false,
     "files": [
-     "src_custom/trap_effects/bottomless_shifting_sand.c:140-146"
+     "bottomless_shifting_sand.c [removed]"
     ]
    }
   ],
@@ -6288,13 +6288,13 @@
     "conditions_costs": "Fires once per placement: the Clown's zone flag unk4 is set after use (ryu_kishin_clown.c:77-80). Skill Drain can negate it (ryu_kishin_clown.c:216-218).",
     "once_per_turn": false,
     "files": [
-     "src_custom/activated_effects/ryu_kishin_clown.c:18-28",
-     "src_custom/activated_effects/ryu_kishin_clown.c:30-39",
-     "src_custom/activated_effects/ryu_kishin_clown.c:41-59",
-     "src_custom/activated_effects/ryu_kishin_clown.c:67-80",
-     "src_custom/activated_effects/ryu_kishin_clown.c:82-133",
-     "src_custom/activated_effects/ryu_kishin_clown.c:135-172",
-     "src_custom/activated_effects/ryu_kishin_clown.c:205-221",
+     "ryu_kishin_clown.c [removed]",
+     "ryu_kishin_clown.c [removed]",
+     "ryu_kishin_clown.c [removed]",
+     "ryu_kishin_clown.c [removed]",
+     "ryu_kishin_clown.c [removed]",
+     "ryu_kishin_clown.c [removed]",
+     "ryu_kishin_clown.c [removed]",
      "src_custom/duel_helpers.c:544",
      "src_custom/code_8043EF4_hooks.c:1759",
      "src_custom/monster_effect_hooks.c:2363"
@@ -6307,9 +6307,9 @@
     "conditions_costs": "Requires the Clown to be face-up or in Attack Position, and its unk4 flag must not be set (ryu_kishin_clown.c:174-188). The Effect-menu route is therefore blocked after the summon trigger has used the flag until the Clown leaves the field.",
     "once_per_turn": true,
     "files": [
-     "src_custom/activated_effects/ryu_kishin_clown.c:174-188",
-     "src_custom/activated_effects/ryu_kishin_clown.c:223-242",
-     "src_custom/activated_effects/ryu_kishin_clown.c:244-264",
+     "ryu_kishin_clown.c [removed]",
+     "ryu_kishin_clown.c [removed]",
+     "ryu_kishin_clown.c [removed]",
      "src_custom/monster_effect_hooks.c:1327-1329",
      "src_custom/monster_effect_hooks.c:1641-1644"
     ]
@@ -6340,12 +6340,12 @@
     "conditions_costs": "Only when placed face-up or in Attack Position, not when set. Not triggered while the End Phase mark is pending. Skill Drain can negate it (dark_dust_spirit.c:146-148).",
     "once_per_turn": false,
     "files": [
-     "src_custom/activated_effects/dark_dust_spirit.c:20-24",
-     "src_custom/activated_effects/dark_dust_spirit.c:51-68",
-     "src_custom/activated_effects/dark_dust_spirit.c:70-96",
-     "src_custom/activated_effects/dark_dust_spirit.c:98-127",
-     "src_custom/activated_effects/dark_dust_spirit.c:129-154",
-     "src_custom/activated_effects/dark_dust_spirit.c:156-182",
+     "dark_dust_spirit.c [removed]",
+     "dark_dust_spirit.c [removed]",
+     "dark_dust_spirit.c [removed]",
+     "dark_dust_spirit.c [removed]",
+     "dark_dust_spirit.c [removed]",
+     "dark_dust_spirit.c [removed]",
      "src_custom/permanent_effect_hooks.c:375-378",
      "src_custom/duel_helpers.c:545"
     ]
@@ -6357,7 +6357,7 @@
     "conditions_costs": "Only while face-down (dark_dust_spirit.c:195). Once per turn via the generic CanUseMonsterEffect gate (monster_effect_hooks.c:1023).",
     "once_per_turn": true,
     "files": [
-     "src_custom/activated_effects/dark_dust_spirit.c:184-203",
+     "dark_dust_spirit.c [removed]",
      "src_custom/monster_effect_hooks.c:1330-1331",
      "src_custom/monster_effect_hooks.c:1646-1649"
     ]
@@ -6369,7 +6369,7 @@
     "conditions_costs": "Requires the End Phase mark (unk4 == 1). If the hand is full, the return waits for a later End Phase with room.",
     "once_per_turn": false,
     "files": [
-     "src_custom/activated_effects/dark_dust_spirit.c:205-225",
+     "dark_dust_spirit.c [removed]",
      "src_custom/turn_effect_hooks.c:251"
     ]
    }
@@ -6465,9 +6465,9 @@
     "conditions_costs": "Needs at least one opponent monster on the field (CanActivateNightmareWheel); Imperial Order negates the restriction. The resolve is not wrapped in the spell-through-traps path.",
     "once_per_turn": false,
     "files": [
-     "src_custom/spell_effects/nightmare_wheel.c:159 (BeginNightmareWheelTargeting)",
-     "src_custom/spell_effects/nightmare_wheel.c:179 (TrySelectNightmareWheelTarget)",
-     "src_custom/spell_effects/nightmare_wheel.c:315 (EffectNightmareWheel)"
+     "nightmare_wheel.c [removed] (BeginNightmareWheelTargeting)",
+     "nightmare_wheel.c [removed] (TrySelectNightmareWheelTarget)",
+     "nightmare_wheel.c [removed] (EffectNightmareWheel)"
     ]
    },
    {
@@ -6477,8 +6477,8 @@
     "conditions_costs": "Lasts while the Wheel is face-up and its target is still in place; Imperial Order negates.",
     "once_per_turn": false,
     "files": [
-     "src_custom/spell_effects/nightmare_wheel.c:215 (NightmareWheel_CanMonsterDeclareAttack)",
-     "src_custom/spell_effects/nightmare_wheel.c:240 (NightmareWheel_CannotChangeBattlePosition)",
+     "nightmare_wheel.c [removed] (NightmareWheel_CanMonsterDeclareAttack)",
+     "nightmare_wheel.c [removed] (NightmareWheel_CannotChangeBattlePosition)",
      "src_custom/duel_attack_restrictions.c:114",
      "src_custom/monster_effect_hooks.c:2140",
      "src_custom/monster_effect_hooks.c:2402"
@@ -6491,8 +6491,8 @@
     "conditions_costs": "Triggered from ClearZone; only when the cleared zone is the Wheel's target column.",
     "once_per_turn": false,
     "files": [
-     "src_custom/spell_effects/nightmare_wheel.c:265 (TryApplyNightmareWheelOnTargetLeave)",
-     "src_custom/spell_effects/nightmare_wheel.c:113 (DestroyNightmareWheelForLostTarget)",
+     "nightmare_wheel.c [removed] (TryApplyNightmareWheelOnTargetLeave)",
+     "nightmare_wheel.c [removed] (DestroyNightmareWheelForLostTarget)",
      "src_custom/code_803F02C_hooks.c:793"
     ]
    },
@@ -6503,7 +6503,7 @@
     "conditions_costs": "Wheel must sit in the active duelist's Spell/Trap Zone; no Imperial Order negation. No flag limits it; it fires once per Wheel per standby.",
     "once_per_turn": false,
     "files": [
-     "src_custom/spell_effects/nightmare_wheel.c:288 (TryApplyNightmareWheelStandbyDamage)",
+     "nightmare_wheel.c [removed] (TryApplyNightmareWheelStandbyDamage)",
      "src_custom/turn_effect_hooks.c:446"
     ]
    }
@@ -6534,11 +6534,11 @@
     "conditions_costs": "The Wall must be in the defending (non-turn) duelist's backrow, face-up, and not just set (a Wall set this turn is ignored until the aging pass). Royal Decree negates it. Only monster attack actions (ids 1, 2, 4, 5, 6) apply.",
     "once_per_turn": false,
     "files": [
-     "src_custom/trap_effects/mirror_wall.c:241 (TryApplyMirrorWallToPendingAction)",
-     "src_custom/trap_effects/mirror_wall.c:199 (ApplyMirrorWallAtkHalving)",
-     "src_custom/trap_effects/mirror_wall.c:149 (MarkMirrorWallJustSet)",
-     "src_custom/trap_effects/mirror_wall.c:155 (AgeMirrorWallSetFlags)",
-     "src_custom/trap_effects/mirror_wall.c:230 (MirrorWall_OnZoneCleared)",
+     "mirror_wall.c [removed] (TryApplyMirrorWallToPendingAction)",
+     "mirror_wall.c [removed] (ApplyMirrorWallAtkHalving)",
+     "mirror_wall.c [removed] (MarkMirrorWallJustSet)",
+     "mirror_wall.c [removed] (AgeMirrorWallSetFlags)",
+     "mirror_wall.c [removed] (MirrorWall_OnZoneCleared)",
      "src_custom/card_hooks.c:669 (stat display path)",
      "src_custom/code_8043EF4_hooks.c:1905",
      "src_custom/code_8043EF4_hooks.c:2106",
@@ -6552,8 +6552,8 @@
     "conditions_costs": "Only the active duelist's backrow is checked; the Wall must be face-up. Paying can take LP to 0.",
     "once_per_turn": false,
     "files": [
-     "src_custom/trap_effects/mirror_wall.c:170 (ShouldActivateMirrorWallUpkeep)",
-     "src_custom/trap_effects/mirror_wall.c:183 (ActivateMirrorWallUpkeep)",
+     "mirror_wall.c [removed] (ShouldActivateMirrorWallUpkeep)",
+     "mirror_wall.c [removed] (ActivateMirrorWallUpkeep)",
      "src_custom/turn_effect_hooks.c:243"
     ]
    }
@@ -6752,9 +6752,9 @@
     "conditions_costs": "The target must be a monster zone (Duel_IsMonsterZoneTarget). The resolve goes through Duel_TryResolveSpellThroughTraps, so a trap can negate the activation.",
     "once_per_turn": false,
     "files": [
-     "src_custom/spell_effects/big_bang_shot.c:170 (BigBangShot_ResolveBody)",
-     "src_custom/spell_effects/big_bang_shot.c:188 (EffectBigBangShot)",
-     "src_custom/spell_effects/big_bang_shot.c:47 (BigBangShot_ClaimEquipSlot)"
+     "big_bang_shot.c [removed] (BigBangShot_ResolveBody)",
+     "big_bang_shot.c [removed] (EffectBigBangShot)",
+     "big_bang_shot.c [removed] (BigBangShot_ClaimEquipSlot)"
     ]
    },
    {
@@ -6764,11 +6764,11 @@
     "conditions_costs": "Applied on the stat path for the target's zone; only when the slot's column matches.",
     "once_per_turn": false,
     "files": [
-     "src_custom/spell_effects/big_bang_shot.c:140 (ApplyBigBangShotAtkBonusToCardInfo)",
+     "big_bang_shot.c [removed] (ApplyBigBangShotAtkBonusToCardInfo)",
      "src_custom/card_hooks.c:665",
      "src_custom/card_hooks.c:834",
      "src_custom/trap_effect_hooks.c:92",
-     "include/big_bang_shot.h:7"
+     "big_bang_shot.h [removed]"
     ]
    },
    {
@@ -6778,7 +6778,7 @@
     "conditions_costs": "Code path runs for battle action id 2 (player attacker) and id 5 (opponent attacker). Treating those ids as the 'attack a Defense Position monster' case is an inference from the ATK-vs-DEF check.",
     "once_per_turn": false,
     "files": [
-     "src_custom/battle_effects/big_bang_shot.c:80 (ApplyBigBangShotPiercingBattleEffect)",
+     "big_bang_shot.c [removed] (ApplyBigBangShotPiercingBattleEffect)",
      "src_custom/battle_damage_hooks.c:442"
     ]
    },
@@ -6919,7 +6919,7 @@
     "conditions_costs": "Only monsters get the bonus (type below spell). The Harpie Lady 1 must be in monster row 1 or 2 and pass the check IsCardFaceUp(hl1) || hl1->isDefending == FALSE.",
     "once_per_turn": false,
     "files": [
-     "src_custom/permanent_effects/harpie_lady_1.c:9 (ApplyHarpieLady1WindAtkBoost)",
+     "harpie_lady_1.c [removed] (ApplyHarpieLady1WindAtkBoost)",
      "src_custom/card_hooks.c:678",
      "src_custom/permanent_effects/harpies_pet_baby_dragon_stat.c:66"
     ]
@@ -7343,10 +7343,10 @@
     "conditions_costs": "Your monster zone needs a free slot; the opponent's graveyard top card must be a monster; you need 1500 LP; Archlord Kristya lock blocks it. LP is paid after the activation text, then the card is taken from the top of the graveyard.",
     "once_per_turn": false,
     "files": [
-     "src_custom/spell_effects/autonomous_action_unit.c:42 (CanActivateAutonomousActionUnit)",
-     "src_custom/spell_effects/autonomous_action_unit.c:59 (AutonomousActionUnit_ResolveBody)",
-     "src_custom/spell_effects/autonomous_action_unit.c:77 (GetGraveCardAndClearGrave for the opponent)",
-     "src_custom/spell_effects/autonomous_action_unit.c:98 (EffectAutonomousActionUnit)"
+     "autonomous_action_unit.c [removed] (CanActivateAutonomousActionUnit)",
+     "autonomous_action_unit.c [removed] (AutonomousActionUnit_ResolveBody)",
+     "autonomous_action_unit.c [removed] (GetGraveCardAndClearGrave for the opponent)",
+     "autonomous_action_unit.c [removed] (EffectAutonomousActionUnit)"
     ]
    },
    {
@@ -7448,9 +7448,9 @@
     "conditions_costs": "Requires zone->unk4 == 0 (set to 1 after activation). Requires a Spell in the owner's GY and a free hand zone. No End Phase or 'summoned this turn' gate.",
     "once_per_turn": true,
     "files": [
-     "src_custom/permanent_effects/dark_magician_of_chaos.c:58-64",
-     "src_custom/permanent_effects/dark_magician_of_chaos.c:195-221",
-     "src_custom/permanent_effects/dark_magician_of_chaos.c:236-317",
+     "dark_magician_of_chaos.c [removed]",
+     "dark_magician_of_chaos.c [removed]",
+     "dark_magician_of_chaos.c [removed]",
      "src_custom/permanent_effect_hooks.c:496-498",
      "src_custom/permanent_effect_hooks.c:1352-1380"
     ]
@@ -7462,8 +7462,8 @@
     "conditions_costs": "Destroyed monster's zone must still hold a monster when resolved; the battle must be a monster-vs-monster battle with the GY flag set for the opposing side.",
     "once_per_turn": false,
     "files": [
-     "src_custom/battle_effects/dark_magician_of_chaos.c:40-99",
-     "src_custom/battle_effects/dark_magician_of_chaos.c:108-133",
+     "dark_magician_of_chaos.c [removed]",
+     "dark_magician_of_chaos.c [removed]",
      "src_custom/battle_damage_hooks.c:449",
      "src_custom/battle_damage_hooks.c:538-560",
      "src_custom/code_8043EF4_hooks.c:1965",
@@ -7552,7 +7552,7 @@
     "conditions_costs": "Battle action id 2 with this card as the player's battler and the opponent's card in the GY, or action id 5 with this card as the opponent's battler and the player's card in the GY. Requires effectUsedThisTurn == FALSE and no The Dark Door on field.",
     "once_per_turn": false,
     "files": [
-     "src_custom/card_passives/black_luster_soldier_envoy_of_the_beginning.c:33-61",
+     "black_luster_soldier_envoy_of_the_beginning.c [removed]",
      "src_custom/code_8043EF4_hooks.c:1916",
      "src_custom/code_8043EF4_hooks.c:2122",
      "src_custom/ai_attack_hooks.c:275",
@@ -7614,13 +7614,13 @@
     "conditions_costs": "You need at least 800 LP (PREMATURE_BURIAL_LP_COST); a free monster zone; a monster in your graveyard; Archlord Kristya lock blocks it. Without the expanded graveyard only the top card is eligible.",
     "once_per_turn": false,
     "files": [
-     "src_custom/spell_effects/premature_burial.c:128 (CanActivatePrematureBurial)",
-     "src_custom/spell_effects/premature_burial.c:96 (PlayerPickGyIndex)",
-     "src_custom/spell_effects/premature_burial.c:55 (FindFirstEligibleGyIndex)",
-     "src_custom/spell_effects/premature_burial.c:147 (SpecialSummonMonsterFromGraveIndex)",
-     "src_custom/spell_effects/premature_burial.c:170 (PrematureBurial_ResolveBody)",
-     "src_custom/spell_effects/premature_burial.c:225 (EffectPrematureBurial)",
-     "include/premature_burial.h:6"
+     "premature_burial.c [removed] (CanActivatePrematureBurial)",
+     "premature_burial.c [removed] (PlayerPickGyIndex)",
+     "premature_burial.c [removed] (FindFirstEligibleGyIndex)",
+     "premature_burial.c [removed] (SpecialSummonMonsterFromGraveIndex)",
+     "premature_burial.c [removed] (PrematureBurial_ResolveBody)",
+     "premature_burial.c [removed] (EffectPrematureBurial)",
+     "premature_burial.h [removed]"
     ]
    },
    {
@@ -7765,7 +7765,7 @@
   "printed_text": "When a monster declares an attack: activate 1 of these effects; destroy the attacking monster, or target 1 monster on either field (except the attacker), change the attack target to it and perform damage calculation. Only 1 per turn.",
   "implemented_effects": [],
   "not_implemented_or_differs": [
-   "Body exists (trap_effects/attack_guidance_armor.c:9, EffectATTACK_GUIDANCE_ARMOR: destroys the attacker and itself) but nothing calls it. trap_effect_hooks.c:408-409 is a TODO 'wire ... in trap dispatcher'.",
+   "Body exists (attack_guidance_armor.c [removed], EffectATTACK_GUIDANCE_ARMOR: destroys the attacker and itself) but nothing calls it. trap_effect_hooks.c:408-409 is a TODO 'wire ... in trap dispatcher'.",
    "Card data trapEffect is 0 (TRAP_NONE) in tools/card_data_manifest.json, and CheckTrapActivationConditions__Hook returns FALSE for TRAP_NONE (trap_effect_hooks.c:75-77), so IsTrapTriggered never offers this trap. In-game it cannot be triggered.",
    "The redirect-attack option and the once-per-turn limit are not implemented."
   ],
@@ -7888,7 +7888,7 @@
   "printed_text": "Only when you take damage to your Life Points: inflict 700 damage to your opponent's LP, plus 300 for each Attack and Receive card in your Graveyard.",
   "implemented_effects": [],
   "not_implemented_or_differs": [
-   "Body (trap_effects/attack_and_receive.c:41, EffectATTACK_AND_RECEIVE) would deal 700 + 300 per copy in your GY to the turn player and destroy itself, but nothing calls it. trap_effect_hooks.c:406-407 is a TODO.",
+   "Body (attack_and_receive.c [removed], EffectATTACK_AND_RECEIVE) would deal 700 + 300 per copy in your GY to the turn player and destroy itself, but nothing calls it. trap_effect_hooks.c:406-407 is a TODO.",
    "trapEffect is 0 (TRAP_NONE), so IsTrapTriggered never offers this trap (trap_effect_hooks.c:75-77). The 'when you take damage' trigger is not wired anywhere."
   ],
   "implementation_path": "bespoke C file",
@@ -8090,7 +8090,7 @@
   "printed_text": "Activate only when an effect that inflicts damage is activated. Negate its activation and effect, and each player draws 1 card.",
   "implemented_effects": [],
   "not_implemented_or_differs": [
-   "Body (trap_effects/damage_polarizer.c:9, EffectDAMAGE_POLARIZER) only draws 1 card each and destroys itself. It does not negate anything, and nothing calls it (trap_effect_hooks.c:420-421 is a TODO).",
+   "Body (damage_polarizer.c [removed], EffectDAMAGE_POLARIZER) only draws 1 card each and destroys itself. It does not negate anything, and nothing calls it (trap_effect_hooks.c:420-421 is a TODO).",
    "trapEffect is 0 (TRAP_NONE), so IsTrapTriggered never offers this trap (trap_effect_hooks.c:75-77)."
   ],
   "implementation_path": "bespoke C file",
@@ -8145,14 +8145,14 @@
     "files": [
      "src_custom/continuous_trap_turn_start.c:58 (ContinuousTraps_TryActivateOnOpponentTurnStart)",
      "src_custom/turn_effect_hooks.c:475 (turn-start call)",
-     "src_custom/trap_effects/des_counterblow.c:35 (TryActivateDES_COUNTERBLOWOnOpponentTurnStart)",
-     "src_custom/trap_effects/des_counterblow.c:29 (ActivateDES_COUNTERBLOWZone)",
+     "des_counterblow.c [removed] (TryActivateDES_COUNTERBLOWOnOpponentTurnStart)",
+     "des_counterblow.c [removed] (ActivateDES_COUNTERBLOWZone)",
      "src_custom/duel_helpers.c:3471 (Duel_ActivateContinuousTrapPreamble; destroys the zone at :3475)"
     ]
    }
   ],
   "not_implemented_or_differs": [
-   "Direct-attack destruction (trap_effects/des_counterblow.c:40, TryApplyDesCounterblowAfterDirectDamage, hooked at battle_damage_hooks.c:505 and :521) is unreachable. It requires a face-up Des Counterblow (des_counterblow.c:47), but the card is destroyed at turn start before any direct attack.",
+   "Direct-attack destruction (des_counterblow.c [removed], TryApplyDesCounterblowAfterDirectDamage, hooked at battle_damage_hooks.c:505 and :521) is unreachable. It requires a face-up Des Counterblow (des_counterblow.c:47), but the card is destroyed at turn start before any direct attack.",
    "The turn-start destruction is not the printed behaviour."
   ],
   "implementation_path": "bespoke C file",
@@ -8641,7 +8641,7 @@
    }
   ],
   "not_implemented_or_differs": [
-   "Printed Spell negation (negate a Spell activation on either turn and destroy it) is NOT implemented. src_custom/activated_effects/horus_the_black_flame_dragon_lv8.c:7-15 returns FALSE, its comment says it needs a chain hook, and that file is not referenced from the menu. Nothing negates Spells for this card.",
+   "Printed Spell negation (negate a Spell activation on either turn and destroy it) is NOT implemented. horus_the_black_flame_dragon_lv8.c [removed] returns FALSE, its comment says it needs a chain hook, and that file is not referenced from the menu. Nothing negates Spells for this card.",
    "The Cannot-Normal-Summon/Set ban and the 'only by LV6 / no other Special Summon' rules are not enforced anywhere (grep for HORUS_THE_BLACK_FLAME_DRAGON_LV8 finds only its own files and text tables).",
    "Spell immunity is coded but not printed on LV8 (effect 1)."
   ],
@@ -8716,13 +8716,13 @@
      "src_custom/permanent_effects/horus_end_phase.c:92",
      "src_custom/permanent_effects/horus_end_phase.c:61",
      "src_custom/turn_effect_hooks.c:575",
-     "src_custom/permanent_effects/horus_the_black_flame_dragon_lv6.c:6-16"
+     "horus_the_black_flame_dragon_lv6.c [removed]"
     ]
    }
   ],
   "not_implemented_or_differs": [
    "Same deviations as LV4: this card is removed with the vanilla ClearZone (horus_end_phase.c:142), not sent to the GY; the pending flag is not limited to 'this turn'; and the free-zone check happens before removal.",
-   "The LV6 permanent hook (permanent_effects/horus_the_black_flame_dragon_lv6.c:14-16) is empty; the evolution lives in horus_end_phase.c."
+   "The LV6 permanent hook (horus_the_black_flame_dragon_lv6.c [removed]) is empty; the evolution lives in horus_end_phase.c."
   ],
   "implementation_path": "bespoke C file",
   "effect_count": 2,
@@ -8946,7 +8946,7 @@
     "conditions_costs": "Needs a free hand slot and a matching card in the Deck; no cost.",
     "once_per_turn": false,
     "files": [
-     "src_custom/activated_effects/manju_of_the_ten_thousand_hands.c:151-180",
+     "manju_of_the_ten_thousand_hands.c [removed]",
      "src_custom/on_summon_hooks.c:71",
      "src_custom/duel_helpers.c:559"
     ]
@@ -8959,7 +8959,7 @@
     "once_per_turn": true,
     "files": [
      "src_custom/monster_effect_hooks.c:2056-2058",
-     "src_custom/activated_effects/manju_of_the_ten_thousand_hands.c:102-142"
+     "manju_of_the_ten_thousand_hands.c [removed]"
     ]
    }
   ],
@@ -9001,7 +9001,7 @@
     "conditions_costs": "Marshmallon must be the defending monster (isDefending TRUE, which covers Defense Position and face-down). No cost.",
     "once_per_turn": false,
     "files": [
-     "src_custom/activated_effects/marshmallon.c:35-72",
+     "marshmallon.c [removed]",
      "src_custom/battle_damage_hooks.c:457",
      "src/duel/code_803F02C.c:486-504"
     ]
@@ -9084,9 +9084,9 @@
     "conditions_costs": "Target must be a monster zone (Duel_IsMonsterZoneTarget).",
     "once_per_turn": false,
     "files": [
-     "src_custom/spell_effects/mask_of_the_accursed.c:91",
-     "src_custom/spell_effects/mask_of_the_accursed.c:82",
-     "src_custom/spell_effects/mask_of_the_accursed.c:75"
+     "mask_of_the_accursed.c [removed]",
+     "mask_of_the_accursed.c [removed]",
+     "mask_of_the_accursed.c [removed]"
     ]
    },
    {
@@ -9096,7 +9096,7 @@
     "conditions_costs": "Checked per attack declaration against the Mask linked to that monster.",
     "once_per_turn": false,
     "files": [
-     "src_custom/spell_effects/mask_of_the_accursed.c:18",
+     "mask_of_the_accursed.c [removed]",
      "src_custom/duel_attack_restrictions.c:89"
     ]
    },
@@ -9107,7 +9107,7 @@
     "conditions_costs": "Mask controller must be the turn player. Not Imperial Order-negated.",
     "once_per_turn": false,
     "files": [
-     "src_custom/spell_effects/mask_of_the_accursed.c:44",
+     "mask_of_the_accursed.c [removed]",
      "src_custom/turn_effect_hooks.c:448"
     ]
    }
@@ -9506,9 +9506,9 @@
     "conditions_costs": "Needs the trap face-down in the controller's backrow at the start of the opponent's turn (TryActivateNEEDLE_WALLOnOpponentTurnStart). Not limited to once per turn by any flag; it is a one-shot because of the trap preamble.",
     "once_per_turn": false,
     "files": [
-     "src_custom/trap_effects/needle_wall.c:38",
-     "src_custom/trap_effects/needle_wall.c:30",
-     "src_custom/trap_effects/needle_wall.c:10",
+     "needle_wall.c [removed]",
+     "needle_wall.c [removed]",
+     "needle_wall.c [removed]",
      "src_custom/continuous_trap_turn_start.c:88",
      "src_custom/duel_helpers.c:3486",
      "src_custom/duel_helpers.c:3471"
@@ -9676,7 +9676,7 @@
   "printed_text": "Discard 1 card, then target 1 card on the field; destroy it.",
   "implemented_effects": [],
   "not_implemented_or_differs": [
-   "No in-game path reaches the bespoke function: EffectRAIGEKI_BREAK (src_custom/trap_effects/raigeki_break.c:84) is absent from src_custom/generated/spell_effect_dispatch_cases.inc and every other dispatch, and has no caller in src/, src_custom/ or include/. trap_effect_hooks.c:440-441 reads 'TODO: wire RAIGEKI_BREAK in trap dispatcher'. The card's trapEffect is 0 (TRAP_NONE), so IsTrapTriggered never selects it. Expected in-game result: no effect (not verified by playing).",
+   "No in-game path reaches the bespoke function: EffectRAIGEKI_BREAK (raigeki_break.c [removed]) is absent from src_custom/generated/spell_effect_dispatch_cases.inc and every other dispatch, and has no caller in src/, src_custom/ or include/. trap_effect_hooks.c:440-441 reads 'TODO: wire RAIGEKI_BREAK in trap dispatcher'. The card's trapEffect is 0 (TRAP_NONE), so IsTrapTriggered never selects it. Expected in-game result: no effect (not verified by playing).",
    "If the function were reached: discard 1 card from the trap controller's hand (the player picks when the player is the turn duelist, raigeki_break.c:97, otherwise random, :99), then pick any card in fixed rows 0-3 (own trap included, not excluded, IsRaigekiBreakFieldTarget at :32), destroy it with the graveyard owner hard-coded to DUEL_PLAYER (raigeki_break.c:75), and destroy the trap (:79).",
    "If reached, cancelling the target pick leaves the trap on the field after the discard (CancelRaigekiBreakTargeting, raigeki_break.c:43).",
    "If reached, the discard choice is made by the opposing side when the AI controls the trap (the player picks from the AI's hand, raigeki_break.c:97), which looks inverted from the card's rules. Dead code, so low priority."
@@ -9748,8 +9748,8 @@
     "conditions_costs": "Needs at least 3 counters (royal_magical_library.c:27); the 3 counters are removed in the activate body (royal_magical_library.c:42).",
     "once_per_turn": false,
     "files": [
-     "src_custom/activated_effects/royal_magical_library.c:11",
-     "src_custom/activated_effects/royal_magical_library.c:30",
+     "royal_magical_library.c [removed]",
+     "royal_magical_library.c [removed]",
      "src_custom/monster_effect_hooks.c:2435"
     ]
    }
@@ -9845,9 +9845,9 @@
     "conditions_costs": "Intended as a trap response, but the trigger is unreachable (see not_implemented).",
     "once_per_turn": false,
     "files": [
-     "src_custom/trap_effects/sixth_sense.c:34",
-     "src_custom/trap_effects/sixth_sense.c:18",
-     "src_custom/trap_effects/sixth_sense.c:37-38"
+     "sixth_sense.c [removed]",
+     "sixth_sense.c [removed]",
+     "sixth_sense.c [removed]"
     ]
    }
   ],
@@ -9888,8 +9888,8 @@
     "conditions_costs": "Needs 3 counters (skilled_dark_magician.c:85) and a Dark Magician in hand, Deck or GY (HasDarkMagicianSource, :40-54); blocked by Archlord Kristya's lock (:88-89). Cost: 3 counters and the card itself.",
     "once_per_turn": false,
     "files": [
-     "src_custom/activated_effects/skilled_dark_magician.c:69",
-     "src_custom/activated_effects/skilled_dark_magician.c:94",
+     "skilled_dark_magician.c [removed]",
+     "skilled_dark_magician.c [removed]",
      "src_custom/monster_effect_hooks.c:2439"
     ]
    }
@@ -9931,8 +9931,8 @@
     "conditions_costs": "Needs 3 counters (skilled_white_magician.c:85) and a Buster Blader in hand, Deck or GY (HasBusterBladerSource, :40-54); blocked by Archlord Kristya's lock (:88-89). Cost: 3 counters and the card itself.",
     "once_per_turn": false,
     "files": [
-     "src_custom/activated_effects/skilled_white_magician.c:69",
-     "src_custom/activated_effects/skilled_white_magician.c:94",
+     "skilled_white_magician.c [removed]",
+     "skilled_white_magician.c [removed]",
      "src_custom/monster_effect_hooks.c:2443"
     ]
    }
@@ -9956,7 +9956,7 @@
   "printed_text": "When a monster(s) would be Summoned, OR a Spell/Trap Card is activated: Pay half your LP; negate the Summon or activation, and if you do, destroy that card.",
   "implemented_effects": [],
   "not_implemented_or_differs": [
-   "The body exists but is never called: EffectSOLEMN_JUDGMENT (trap_effects/solemn_judgment.c:9-35) would pay half LP, destroy the origin card and destroy itself, but trap_effect_hooks.c:444-445 only has the comment 'TODO: wire SOLEMN_JUDGMENT in trap dispatcher'.",
+   "The body exists but is never called: EffectSOLEMN_JUDGMENT (solemn_judgment.c [removed]) would pay half LP, destroy the origin card and destroy itself, but trap_effect_hooks.c:444-445 only has the comment 'TODO: wire SOLEMN_JUDGMENT in trap dispatcher'.",
    "Not in any dispatch list: not in tools/generate_spell_effect_dispatch.py TRAP_SPELL_DISPATCH_STEMS, not in src_custom/generated/spell_effect_dispatch_cases.inc, not in src_custom/effect_system or tools/effect_scripts_manifest.json.",
    "Trap window falls through to EffectTrapNone (empty body, src/duel/trap_effects.c:509-510) because the card's trapEffect value is 0 (TRAP_NONE). In-game, the trap does not negate, pay LP, or destroy anything.",
    "Summon negation (the 'Summoned' clause) has no code path; only the TODO comment exists."
@@ -10069,9 +10069,9 @@
     "conditions_costs": "Needs a card in hand (the_creator.c:178), an empty monster zone (:181) and a monster in your GY (:185).",
     "once_per_turn": false,
     "files": [
-     "src_custom/activated_effects/the_creator.c:160",
-     "src_custom/activated_effects/the_creator.c:188",
-     "src_custom/activated_effects/the_creator.c:209",
+     "the_creator.c [removed]",
+     "the_creator.c [removed]",
+     "the_creator.c [removed]",
      "src_custom/monster_effect_hooks.c:2455"
     ]
    }
@@ -10102,8 +10102,8 @@
     "conditions_costs": "Needs The Creator in hand (HandHasTheCreator, the_creator_incarnate.c:11-22) and a free monster zone counting this card's own zone (:35-39). Archlord Kristya lock blocks it (:35).",
     "once_per_turn": false,
     "files": [
-     "src_custom/activated_effects/the_creator_incarnate.c:24",
-     "src_custom/activated_effects/the_creator_incarnate.c:42",
+     "the_creator_incarnate.c [removed]",
+     "the_creator_incarnate.c [removed]",
      "src_custom/monster_effect_hooks.c:2459"
     ]
    }
@@ -10165,8 +10165,8 @@
     "conditions_costs": "Needs at least 500 LP (theinen_the_great_sphinx.c:25, :57). Once-per-turn is only a code comment (:39-40), not enforced.",
     "once_per_turn": false,
     "files": [
-     "src_custom/activated_effects/theinen_the_great_sphinx.c:28",
-     "src_custom/activated_effects/theinen_the_great_sphinx.c:47",
+     "theinen_the_great_sphinx.c [removed]",
+     "theinen_the_great_sphinx.c [removed]",
      "src_custom/monster_effect_hooks.c:2467"
     ]
    }
@@ -10199,10 +10199,10 @@
     "conditions_costs": "Only for the pending Tribute Summon of this card (GetPendingTributeSummonCardId) with its unk4 flag still 0 (thestalos_the_firestorm_monarch.c:62-81). The flag is set to 1 after use (:91), so it fires once per summon. Opponent needs at least 1 card in hand (:80).",
     "once_per_turn": false,
     "files": [
-     "src_custom/activated_effects/thestalos_the_firestorm_monarch.c:62",
-     "src_custom/activated_effects/thestalos_the_firestorm_monarch.c:83",
-     "src_custom/activated_effects/thestalos_the_firestorm_monarch.c:28",
-     "src_custom/activated_effects/thestalos_the_firestorm_monarch.c:45",
+     "thestalos_the_firestorm_monarch.c [removed]",
+     "thestalos_the_firestorm_monarch.c [removed]",
+     "thestalos_the_firestorm_monarch.c [removed]",
+     "thestalos_the_firestorm_monarch.c [removed]",
      "src_custom/permanent_effect_hooks.c:485"
     ]
    },
@@ -10213,8 +10213,8 @@
     "conditions_costs": "Needs at least 1 card in the opponent's hand (thestalos_the_firestorm_monarch.c:115). Its comment calls the once-per-turn gate a 'thin stand-in' (:110-111), but nothing enforces it.",
     "once_per_turn": false,
     "files": [
-     "src_custom/activated_effects/thestalos_the_firestorm_monarch.c:99",
-     "src_custom/activated_effects/thestalos_the_firestorm_monarch.c:118",
+     "thestalos_the_firestorm_monarch.c [removed]",
+     "thestalos_the_firestorm_monarch.c [removed]",
      "src_custom/monster_effect_hooks.c:2471"
     ]
    }
@@ -10330,9 +10330,9 @@
     "conditions_costs": "Needs at least 1 Spell/Trap on either backrow (CanActivate, tornado_bird.c:71-99). No once-per-turn in code (usage NONE for this ID).",
     "once_per_turn": false,
     "files": [
-     "src_custom/activated_effects/tornado_bird.c:71",
-     "src_custom/activated_effects/tornado_bird.c:101",
-     "src_custom/activated_effects/tornado_bird.c:40-58",
+     "tornado_bird.c [removed]",
+     "tornado_bird.c [removed]",
+     "tornado_bird.c [removed]",
      "src_custom/monster_effect_hooks.c:2487"
     ]
    }
@@ -10364,9 +10364,9 @@
     "conditions_costs": "Activating player needs 4+ cards in hand (trap_dustshoot.c:42-46); otherwise only the trap is destroyed.",
     "once_per_turn": false,
     "files": [
-     "src_custom/trap_effects/trap_dustshoot.c:33",
-     "src_custom/trap_effects/trap_dustshoot.c:19",
-     "src_custom/trap_effects/trap_dustshoot.c:42-64"
+     "trap_dustshoot.c [removed]",
+     "trap_dustshoot.c [removed]",
+     "trap_dustshoot.c [removed]"
     ]
    }
   ],
@@ -10389,7 +10389,7 @@
   "printed_text": "This card can only attack if this card is the only card on your side of the field and if you also have no cards in your hand. The effects of Effect Monsters that this card destroys are negated.",
   "implemented_effects": [],
   "not_implemented_or_differs": [
-   "No logic. The attack restriction (can only attack if it is your only card on your side and you have no cards in hand) is not implemented: src_custom/activated_effects/ultimate_obedient_fiend.c:7-14 returns FALSE with the comment 'Printed remainder omitted by this ruleset'.",
+   "No logic. The attack restriction (can only attack if it is your only card on your side and you have no cards in hand) is not implemented: ultimate_obedient_fiend.c [removed] returns FALSE with the comment 'Printed remainder omitted by this ruleset'.",
    "The negation of the effects of Effect Monsters it destroys is not implemented. The only dispatch is src_custom/monster_effect_hooks.c:2499-2500, which calls the stub ActivateULTIMATE_OBEDIENT_FIENDEffect (ultimate_obedient_fiend.c:16-19), which only shows the effect text."
   ],
   "implementation_path": "manifest-only text / no logic found (bespoke stub file only)",
@@ -10509,9 +10509,9 @@
     "conditions_costs": "Normal Spell resolved through Duel_TryResolveSpellThroughTraps (can be negated by a trap chain). The spell destroys itself on resolution.",
     "once_per_turn": false,
     "files": [
-     "src_custom/spell_effects/triangle_ecstasy_spark.c:30-51",
-     "src_custom/spell_effects/triangle_ecstasy_spark.c:53-65",
-     "src_custom/spell_effects/triangle_ecstasy_spark.c:67-79",
+     "triangle_ecstasy_spark.c [removed]",
+     "triangle_ecstasy_spark.c [removed]",
+     "triangle_ecstasy_spark.c [removed]",
      "src_custom/card_hooks.c:704",
      "src_custom/effect_system/effect_events.c:363"
     ]
@@ -10523,7 +10523,7 @@
     "conditions_costs": "Flag set when the spell resolves; cleared at the turn boundary.",
     "once_per_turn": false,
     "files": [
-     "src_custom/spell_effects/triangle_ecstasy_spark.c:81-89",
+     "triangle_ecstasy_spark.c [removed]",
      "src_custom/trap_effects_hooks.c:173-174",
      "src_custom/effect_system/effect_events.c:363"
     ]
@@ -10533,7 +10533,7 @@
    "Printed 'your opponent cannot activate any Trap Cards' is not enforced. Duel_IsCardActivationBlocked (src_custom/duel_helpers.c:3385-3425) has no check for this flag, so the opponent can still activate a trap; only its effect is skipped on resolution (trap_effects_hooks.c:173).",
    "The ATK rule is per board cell, not per card (triangle_ecstasy_spark.c:30-51, 53-65). Sisters that arrive in a marked cell during the turn also get 2700, which the printed 'currently on the field' wording does not."
   ],
-  "implementation_path": "bespoke C file (src_custom/spell_effects/triangle_ecstasy_spark.c); shared hooks in card_hooks.c:704 and trap_effects_hooks.c:173",
+  "implementation_path": "bespoke C file (triangle_ecstasy_spark.c [removed]); shared hooks in card_hooks.c:704 and trap_effects_hooks.c:173",
   "effect_count": 2,
   "confidence": "high",
   "notes": "src_custom/permanent_effects/harpie_perfumer.c:25 only lists this card in a name table for Harpie Lady name matching; it implements no part of this card. Spell dispatch is generated in src_custom/generated/spell_effect_dispatch_cases.inc:902."
@@ -10573,10 +10573,10 @@
   "printed_text": "Activate only during your opponent's Standby Phase. All face-up monsters your opponent controls are changed to Attack Position, and cannot change their battle positions this turn. All monsters your opponent currently controls must attack this turn, if able.",
   "implemented_effects": [],
   "not_implemented_or_differs": [
-   "Not reachable in game. EffectBATTLE_MANIA (src_custom/trap_effects/battle_mania.c:9-29) is never called: ActivateTrapEffectVanillaBody's switch (src_custom/trap_effects_hooks.c:83-146) has no case for it, Effect_TryActivate finds no registry row and returns EFFECT_DISPATCH_LEGACY (effect.c:357-359), and src_custom/trap_effect_hooks.c:553-554 is only a 'TODO: wire BATTLE_MANIA in trap dispatcher' comment.",
+   "Not reachable in game. EffectBATTLE_MANIA (battle_mania.c [removed]) is never called: ActivateTrapEffectVanillaBody's switch (src_custom/trap_effects_hooks.c:83-146) has no case for it, Effect_TryActivate finds no registry row and returns EFFECT_DISPATCH_LEGACY (effect.c:357-359), and src_custom/trap_effect_hooks.c:553-554 is only a 'TODO: wire BATTLE_MANIA in trap dispatcher' comment.",
    "Intended code, if it were wired: flips every monster of the turn player's row face-up (including face-down ones, which goes beyond the printed 'face-up monsters'), sets them to Attack Position, sets the cannot-change-position bit (unk4 |= 1), and destroys the trap. It does not check for the opponent's Standby Phase. No separate must-attack enforcement was found."
   ],
-  "implementation_path": "bespoke C file (src_custom/trap_effects/battle_mania.c), not wired into the trap dispatcher",
+  "implementation_path": "bespoke C file (battle_mania.c [removed]), not wired into the trap dispatcher",
   "effect_count": 0,
   "confidence": "high",
   "notes": "In game the card has no working effect. Whether the card is still sent to the GY when activated was not verified."
@@ -10623,10 +10623,10 @@
   "printed_text": "When a Spellcaster monster declares an attack: Each player Special Summons 1 Spellcaster monster with 2000 or less ATK from their Deck in Attack Position.",
   "implemented_effects": [],
   "not_implemented_or_differs": [
-   "Not reachable in game. EffectMAGICIANS_CIRCLE (src_custom/trap_effects/magicians_circle.c:47-71) is not dispatched: trap_effect_hooks.c:571-572 is only a TODO comment, and it is not in the trap switch or a CCTO row.",
+   "Not reachable in game. EffectMAGICIANS_CIRCLE (magicians_circle.c [removed]) is not dispatched: trap_effect_hooks.c:571-572 is only a TODO comment, and it is not in the trap switch or a CCTO row.",
    "Intended code, if wired: each duelist Special Summons 1 Spellcaster with 2000 or less ATK from their Deck in Attack Position (skipped while Archlord Kristya's lock is active), then destroys the trap. The file does not check that the trigger is an attack declaration by a Spellcaster, so the trigger condition would have to come from the not-yet-written dispatch."
   ],
-  "implementation_path": "bespoke C file (src_custom/trap_effects/magicians_circle.c), not wired",
+  "implementation_path": "bespoke C file (magicians_circle.c [removed]), not wired",
   "effect_count": 0,
   "confidence": "high",
   "notes": "In game the card has no working effect."
@@ -10677,7 +10677,7 @@
     "conditions_costs": "Face-up on the field. The per-counter bonus is applied through the zone stat table (duel_helpers.c:1811).",
     "once_per_turn": false,
     "files": [
-     "src_custom/activated_effects/silent_magician_lv4.c:74-85",
+     "silent_magician_lv4.c [removed]",
      "src_custom/duel_helpers.c:1811"
     ]
    },
@@ -10689,8 +10689,8 @@
     "once_per_turn": false,
     "files": [
      "src_custom/duel_helpers.c:3318-3325",
-     "src_custom/activated_effects/silent_magician_lv4.c:65-72",
-     "src_custom/activated_effects/silent_magician_lv4.c:87-101"
+     "silent_magician_lv4.c [removed]",
+     "silent_magician_lv4.c [removed]"
     ]
    },
    {
@@ -10700,7 +10700,7 @@
     "conditions_costs": "Only the turn player's own LV4 (ACTIVE_DUELIST_MONSTER_ROW). Exact equality with 5 is checked.",
     "once_per_turn": false,
     "files": [
-     "src_custom/activated_effects/silent_magician_lv4.c:103-137",
+     "silent_magician_lv4.c [removed]",
      "src_custom/turn_effect_hooks.c:471"
     ]
    },
@@ -10711,7 +10711,7 @@
     "conditions_costs": "Cost: send self to GY (ClearZone). No counter requirement is checked. Once-per-turn is not enforced (see notes).",
     "once_per_turn": false,
     "files": [
-     "src_custom/activated_effects/silent_magician_lv4.c:139-184",
+     "silent_magician_lv4.c [removed]",
      "src_custom/monster_effect_hooks.c:3525-3527"
     ]
    }
@@ -10722,7 +10722,7 @@
    "The Effect-menu ignition (effect 4) exists in code at any counter count. The printed effect allows only the Standby Phase after the 5th counter.",
    "Standby evolve is automatic with no prompt, while the printed text says 'you can'."
   ],
-  "implementation_path": "bespoke C file (src_custom/activated_effects/silent_magician_lv4.c) with hooks in duel_helpers.c, turn_effect_hooks.c and monster_effect_hooks.c",
+  "implementation_path": "bespoke C file (silent_magician_lv4.c [removed]) with hooks in duel_helpers.c, turn_effect_hooks.c and monster_effect_hooks.c",
   "effect_count": 4,
   "confidence": "high",
   "notes": "Once-per-turn is not enforced for the ignition. The card's effect-usage entry is EFFECT_USAGE_NONE (src_custom/generated/card_data_hooks.c:2286), so CanUseMonsterEffect returns TRUE, and MarkMonsterEffectUsed does nothing for that usage. The ignition sends the card to the GY anyway, so it cannot be used twice. The LV8 summon is also subject to the Barrier Statue lock (card 1809)."
@@ -10995,11 +10995,11 @@
     "conditions_costs": "Needs at least 1 monster in your Graveyard; no LP or other cost.",
     "once_per_turn": false,
     "files": [
-     "src_custom/activated_effects/bazoo_the_soul_eater.c:102",
-     "src_custom/activated_effects/bazoo_the_soul_eater.c:116",
-     "src_custom/activated_effects/bazoo_the_soul_eater.c:43",
-     "src_custom/activated_effects/bazoo_the_soul_eater.c:72",
-     "src_custom/activated_effects/bazoo_the_soul_eater.c:87",
+     "bazoo_the_soul_eater.c [removed]",
+     "bazoo_the_soul_eater.c [removed]",
+     "bazoo_the_soul_eater.c [removed]",
+     "bazoo_the_soul_eater.c [removed]",
+     "bazoo_the_soul_eater.c [removed]",
      "src_custom/monster_effect_hooks.c:3693",
      "src_custom/duel_helpers.c:1801"
     ]
@@ -11031,7 +11031,7 @@
     "conditions_costs": "Intended trigger (a card activation that targets an Amazoness) is not implemented; no check exists.",
     "once_per_turn": false,
     "files": [
-     "src_custom/trap_effects/dramatic_rescue.c:31"
+     "dramatic_rescue.c [removed]"
     ]
    }
   ],
@@ -11061,9 +11061,9 @@
     "conditions_costs": "Trap must still be face-down in the backrow at turn start; target must be the trap controller's own monster; no LP or other cost.",
     "once_per_turn": false,
     "files": [
-     "src_custom/trap_effects/forgotten_temple_of_the_deep.c:24",
-     "src_custom/trap_effects/forgotten_temple_of_the_deep.c:10",
-     "src_custom/trap_effects/forgotten_temple_of_the_deep.c:47",
+     "forgotten_temple_of_the_deep.c [removed]",
+     "forgotten_temple_of_the_deep.c [removed]",
+     "forgotten_temple_of_the_deep.c [removed]",
      "src_custom/continuous_trap_turn_start.c:75",
      "src_custom/turn_effect_hooks.c:475",
      "src_custom/duel_helpers.c:3471",
@@ -11098,10 +11098,10 @@
     "conditions_costs": "Needs another Gravekeeper monster in your own monster row (name contains 'Gravekeeper'; face-down is allowed); the 'Tribute' is a destroy performed during resolution, not a cost paid before activation.",
     "once_per_turn": false,
     "files": [
-     "src_custom/activated_effects/gravekeepers_cannonholder.c:94",
-     "src_custom/activated_effects/gravekeepers_cannonholder.c:108",
-     "src_custom/activated_effects/gravekeepers_cannonholder.c:23",
-     "src_custom/activated_effects/gravekeepers_cannonholder.c:51",
+     "gravekeepers_cannonholder.c [removed]",
+     "gravekeepers_cannonholder.c [removed]",
+     "gravekeepers_cannonholder.c [removed]",
+     "gravekeepers_cannonholder.c [removed]",
      "src_custom/monster_effect_hooks.c:3766"
     ]
    }
@@ -11131,11 +11131,11 @@
     "conditions_costs": "Free monster zone; Archlord Kristya not locking Special Summons; a Gravekeeper monster in GY that is not Special-Summon blocked; in the non-expanded path Necrovalley on the field blocks the summon (duel_helpers.c:3063-3064).",
     "once_per_turn": false,
     "files": [
-     "src_custom/activated_effects/gravekeepers_chief.c:150",
-     "src_custom/activated_effects/gravekeepers_chief.c:174",
-     "src_custom/activated_effects/gravekeepers_chief.c:200",
-     "src_custom/activated_effects/gravekeepers_chief.c:116",
-     "src_custom/activated_effects/gravekeepers_chief.c:92",
+     "gravekeepers_chief.c [removed]",
+     "gravekeepers_chief.c [removed]",
+     "gravekeepers_chief.c [removed]",
+     "gravekeepers_chief.c [removed]",
+     "gravekeepers_chief.c [removed]",
      "src_custom/monster_effect_hooks.c:3780"
     ]
    }
@@ -11146,7 +11146,7 @@
    "'Your GY is unaffected by Necrovalley' is only partly implemented: the expanded-GY path (Duel_SpecialSummonMonsterId) is not blocked, but the non-expanded path (Duel_SpecialSummonFromGrave, duel_helpers.c:3063-3064) is blocked.",
    "If the Effect option did work, it has no once-per-turn limit (usage NONE, CanUseMonsterEffect returns TRUE)."
   ],
-  "implementation_path": "bespoke C file (src_custom/activated_effects/gravekeepers_chief.c), dispatched from monster_effect_hooks.c:3780 but not reachable through the Effect option (monster_effect_hooks.c:2216-2396)",
+  "implementation_path": "bespoke C file (gravekeepers_chief.c [removed]), dispatched from monster_effect_hooks.c:3780 but not reachable through the Effect option (monster_effect_hooks.c:2216-2396)",
   "effect_count": 1,
   "confidence": "medium",
   "notes": "Highest-priority in-game check in this batch: confirm whether a face-up Gravekeeper's Chief offers an Effect option at all. Static reading says it does not. The same gate also makes the Headman's Effect option unreachable (see 995)."
@@ -11199,10 +11199,10 @@
     "conditions_costs": "Needs at least one opponent monster; no cost.",
     "once_per_turn": false,
     "files": [
-     "src_custom/activated_effects/gravekeepers_guard.c:74",
-     "src_custom/activated_effects/gravekeepers_guard.c:89",
-     "src_custom/activated_effects/gravekeepers_guard.c:17",
-     "src_custom/activated_effects/gravekeepers_guard.c:40",
+     "gravekeepers_guard.c [removed]",
+     "gravekeepers_guard.c [removed]",
+     "gravekeepers_guard.c [removed]",
+     "gravekeepers_guard.c [removed]",
      "src_custom/monster_effect_hooks.c:3782"
     ]
    }
@@ -11236,7 +11236,7 @@
      "src_custom/battle_effects/simple_piercers.c:120",
      "src_custom/battle_effects/simple_piercers.c:125",
      "src_custom/battle_effects/simple_piercers.c:130",
-     "src_custom/activated_effects/gravekeepers_spear_soldier.c:6"
+     "gravekeepers_spear_soldier.c [removed]"
     ]
    }
   ],
@@ -11264,10 +11264,10 @@
     "conditions_costs": "Needs a free monster zone in your row, Archlord Kristya not locking summons, and a matching deck card that is not blocked from Special Summon; no cost.",
     "once_per_turn": false,
     "files": [
-     "src_custom/activated_effects/gravekeepers_spy.c:47",
-     "src_custom/activated_effects/gravekeepers_spy.c:66",
-     "src_custom/activated_effects/gravekeepers_spy.c:20",
-     "src_custom/activated_effects/gravekeepers_spy.c:31",
+     "gravekeepers_spy.c [removed]",
+     "gravekeepers_spy.c [removed]",
+     "gravekeepers_spy.c [removed]",
+     "gravekeepers_spy.c [removed]",
      "src_custom/monster_effect_hooks.c:3822"
     ]
    }
@@ -11419,9 +11419,9 @@
     "conditions_costs": "Body requires a free monster zone and no Archlord Kristya lock; the trap is not wired so no activation check runs.",
     "once_per_turn": false,
     "files": [
-     "src_custom/trap_effects/rite_of_spirit.c:29",
-     "src_custom/trap_effects/rite_of_spirit.c:13",
-     "src_custom/trap_effects/rite_of_spirit.c:21"
+     "rite_of_spirit.c [removed]",
+     "rite_of_spirit.c [removed]",
+     "rite_of_spirit.c [removed]"
     ]
    }
   ],
@@ -11516,11 +11516,11 @@
     "conditions_costs": "Needs a free monster zone in your row, Archlord Kristya not locking summons, and LV5 in hand or Deck; no LP cost. No Standby Phase check and no 'not the turn it was summoned' check.",
     "once_per_turn": false,
     "files": [
-     "src_custom/activated_effects/silent_swordsman_lv3.c:59",
-     "src_custom/activated_effects/silent_swordsman_lv3.c:78",
-     "src_custom/activated_effects/silent_swordsman_lv3.c:48",
-     "src_custom/activated_effects/silent_swordsman_lv3.c:21",
-     "src_custom/activated_effects/silent_swordsman_lv3.c:33",
+     "silent_swordsman_lv3.c [removed]",
+     "silent_swordsman_lv3.c [removed]",
+     "silent_swordsman_lv3.c [removed]",
+     "silent_swordsman_lv3.c [removed]",
+     "silent_swordsman_lv3.c [removed]",
      "src_custom/monster_effect_hooks.c:3914"
     ]
    },
@@ -11574,11 +11574,11 @@
     "conditions_costs": "Needs a free monster zone in your row, Archlord Kristya not locking summons, and LV7 in hand or Deck; no LP cost. No direct-attack or Standby condition is checked.",
     "once_per_turn": false,
     "files": [
-     "src_custom/activated_effects/silent_swordsman_lv5.c:59",
-     "src_custom/activated_effects/silent_swordsman_lv5.c:77",
-     "src_custom/activated_effects/silent_swordsman_lv5.c:48",
-     "src_custom/activated_effects/silent_swordsman_lv5.c:21",
-     "src_custom/activated_effects/silent_swordsman_lv5.c:33",
+     "silent_swordsman_lv5.c [removed]",
+     "silent_swordsman_lv5.c [removed]",
+     "silent_swordsman_lv5.c [removed]",
+     "silent_swordsman_lv5.c [removed]",
+     "silent_swordsman_lv5.c [removed]",
      "src_custom/monster_effect_hooks.c:3918"
     ]
    }
@@ -11674,10 +11674,10 @@
     "conditions_costs": "Needs at least 1 Spell in the opponent's Graveyard; no cost.",
     "once_per_turn": false,
     "files": [
-     "src_custom/activated_effects/white_horned_dragon.c:109",
-     "src_custom/activated_effects/white_horned_dragon.c:38",
-     "src_custom/activated_effects/white_horned_dragon.c:18",
-     "src_custom/activated_effects/white_horned_dragon.c:13",
+     "white_horned_dragon.c [removed]",
+     "white_horned_dragon.c [removed]",
+     "white_horned_dragon.c [removed]",
+     "white_horned_dragon.c [removed]",
      "src_custom/on_summon_hooks.c:73"
     ]
    },
@@ -11688,8 +11688,8 @@
     "conditions_costs": "Needs at least 1 Spell in the opponent's Graveyard; the usage gate is always TRUE (no once-per-turn enforced).",
     "once_per_turn": false,
     "files": [
-     "src_custom/activated_effects/white_horned_dragon.c:68",
-     "src_custom/activated_effects/white_horned_dragon.c:86",
+     "white_horned_dragon.c [removed]",
+     "white_horned_dragon.c [removed]",
      "src_custom/monster_effect_hooks.c:3994"
     ]
    }

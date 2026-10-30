@@ -7,8 +7,9 @@
 #include "effect_skeleton.h"
 #include "imperial_order.h"
 
-/* Target-bound rules (SK_BIND). A binder is a continuous spell on a backrow zone; it binds one monster
- * (the target) and the target gets the binder's rule bits through Effect_ZoneHasRule. Slots are indexed by
+/* Target-bound rules (SK_BIND). A binder is a continuous spell on a backrow zone, or a TRAP_ON_ATTACK trap row whose
+ * bind is EFFECT_BIND_UNTIL_END_OF_TURN (it lasts after the trap leaves, until the turn boundary clears it). A binder
+ * binds one monster (the target) and the target gets the binder's rule bits through Effect_ZoneHasRule. Slots are indexed by
  * the binder's fixed backrow (0 = PLAYER_BACKROW, 1 = OPPONENT_BACKROW) and its column. Nothing is stored
  * for the target's zone itself: a binding is found from the target's fixed coordinates, so it works for a
  * face-down monster as well. Allocated in asm/ram_map_ewram.s (gEffectBindings).
