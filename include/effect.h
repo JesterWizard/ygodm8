@@ -24,7 +24,12 @@ enum EffectType {
 enum EffectFlag {
   EFFECT_FLAG_NONE = 0,
   EFFECT_FLAG_OPT = 1 << 0, /* EffectOpt gate + mark on successful op */
+  EFFECT_FLAG_STAYS_ON_FIELD = 1 << 1, /* ACTIVATE SPELL that stays face-up after activation (stays_on_field) */
+  EFFECT_FLAG_PER_COPY = 1 << 2, /* ON_STANDBY / ON_END_PHASE rows: run once per face-up copy on the side (copyIndex) */
 };
+
+/* Most copies a per-copy row visits: both backrows and both monster rows of one side (5 + 5 zones). */
+#define EFFECT_PER_COPY_MAX (2 * MAX_ZONES_IN_ROW)
 
 /* Passive rule flags of a monster (manifest "trigger": "RULE" entries). Bits of EffectRuleRow.rules. */
 enum EffectRule {
@@ -54,6 +59,7 @@ struct EffectCtx {
   const struct EffectEvent *event; /* NULL on ACTIVATE */
   struct DuelCard *zone;
   const struct Effect *effect; /* row being run */
+  u8 copyIndex; /* EFFECT_FLAG_PER_COPY rows: 0-based face-up copy being checked; 0 otherwise */
 };
 
 /* Distinct from EffectCondFn / EffectOpFn in effect_conditions.h / effect_ops.h. */
@@ -112,8 +118,17 @@ u16 Effect_CardRules(u16 cardId);
 /* True if cardId has the rule. Card-wide: a face-down card still counts. */
 u8 Effect_CardHasRule(u16 cardId, u16 rule);
 
-/* True if zone holds a face-up card with the rule. NULL, empty and face-down zones are FALSE. */
+/* True if zone holds a face-up card with the rule, or an active target binding (SK_BIND, effect_bind.c) gives
+ * the zone the rule. NULL, empty and face-down zones are FALSE, except for a bound target (a binding holds a
+ * face-down monster too). */
 u8 Effect_ZoneHasRule(const struct DuelCard *zone, u16 rule);
+
+/* True if cardId has a registry row with EFFECT_FLAG_STAYS_ON_FIELD (a continuous skeleton spell). */
+u8 Effect_CardStaysOnField(u16 cardId);
+
+/* Zone is leaving the field (called from ClearZone): clears the target bindings it ends and destroys the
+ * binders that have EFFECT_BIND_DESTROY_SELF (effect_bind.c). Call before the zone is cleared. */
+void Effect_OnZoneLeave(struct DuelCard *zone);
 
 /* True if any of the 5 monster zones gTurnZones[turnRow][0..4] holds a face-up card with the rule. */
 u8 Effect_RowHasRule(u8 turnRow, u16 rule);

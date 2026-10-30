@@ -106,6 +106,21 @@ void EffectSkeleton_RunDelayedDestroys(void);
 /* Clears every slot (duel start). */
 void EffectSkeleton_ResetDelayedDestroys(void);
 
+/* Target-bound rules (SK_BIND, src_custom/effect_system/effect_bind.c). A binding is made by a continuous
+ * spell (the binder) on a face-up backrow zone, to one monster of either side (any face). Its rule bits are
+ * read by Effect_ZoneHasRule for the target's zone. A binding is active while the binder zone still holds the
+ * binder's card id face-up, the target zone still holds the target's card id, and the binder is not negated
+ * by Imperial Order. Storage: gEffectBindings in EWRAM, one slot per backrow column (asm/ram_map_ewram.s). */
+#define EFFECT_BIND_DESTROY_SELF 0x01 /* SK_BIND a2: destroy the binder when the target leaves the field */
+
+/* Records a binding from binder (a backrow zone) to target (a fixed monster zone). FALSE if either zone is not
+ * a fixed zone of the right kind, or binder is not in a backrow. Does not flip the binder. */
+u8 EffectBind_Record(struct DuelCard *binder, struct DuelCard *target, u16 rules, u8 flags);
+/* TRUE if an active binding gives zone the EFFECT_RULE_* bit. Face-down zones count (a bound target). */
+u8 EffectBind_ZoneHasRule(const struct DuelCard *zone, u16 rule);
+/* Clears every binding (duel start). */
+void EffectBind_ResetAll(void);
+
 /* Face-up for effects (effect_zone_state.c): TRUE for a face-up card, and for a card in a fixed monster
  * zone in attack position. An attack-position summon keeps isFaceUp 0 until the End Phase flip, so
  * isFaceUp alone is wrong for it. A Set (isDefending) and an empty or NULL zone are FALSE. */

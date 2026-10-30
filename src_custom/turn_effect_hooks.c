@@ -43,7 +43,6 @@
 #include "contact_fusion_end_phase.h"
 #include "destiny_hero_double_dude.h"
 #include "weapon_change.h"
-#include "nightmare_wheel.h"
 #include "mirror_wall.h"
 #include "cyber_barrier_dragon.h"
 #include "ectoplasmer.h"
@@ -442,7 +441,6 @@ void TryActivatingTurnEffects__Replacement(void) {
   AgeFinalCountdownTurns();
   TryApplyBurningLandStandbyDamage();
   TryApplyDarkSnakeSyndromeStandbyDamage();
-  TryApplyNightmareWheelStandbyDamage();
   TryApplyMaskOfDispelStandbyDamage();
   TryApplyMaskOfTheAccursedStandbyDamage();
   TryApplyMirageOfNightmareStandby();

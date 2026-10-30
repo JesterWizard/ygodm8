@@ -111,7 +111,6 @@ static u8 TrapHasImmediateSpellEffectHandler(u16 trapId)
     case DUST_TORNADO:
     case RING_OF_DESTRUCTION:
     case JAR_OF_GREED:
-    case NIGHTMARE_WHEEL:
     case SKULL_INVITATION:
     case COFFIN_SELLER:
     case BOTTOMLESS_SHIFTING_SAND:

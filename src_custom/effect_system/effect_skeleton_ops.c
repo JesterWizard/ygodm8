@@ -39,7 +39,8 @@
 enum SkZoneAct {
   SK_ACT_DESTROY = 0,
   SK_ACT_RETURN_TO_HAND,
-  SK_ACT_BANISH
+  SK_ACT_BANISH,
+  SK_ACT_BIND /* SK_BIND: records a target binding from run->source (effect_bind.c) */
 };
 
 struct SkPick {
@@ -659,6 +660,27 @@ static enum DuelActionResult PickFieldAndActOne(u8 act, u8 zoneKind,
                                                 const struct EffectScriptStep *step,
                                                 const struct EffectRunCtx *run);
 
+/* Binds the chosen monster to run->source. The binder is a Set spell until now: it turns face-up here
+ * (Duel_ActivateContinuousZone) and stays on the field. Without a recorded binding the step has no target. */
+static enum DuelActionResult BindChosenZone(const struct EffectScriptStep *step,
+                                            const struct EffectRunCtx *run, struct DuelCard *target)
+{
+  if (run->source == NULL || !EffectBind_Record(run->source, target, (u16)step->s0, step->a2))
+    return DUEL_ACTION_NO_TARGET;
+  if (!EffectZone_IsFaceUpForEffects(run->source))
+    Duel_ActivateContinuousZone(run->source);
+  return DUEL_ACTION_OK;
+}
+
+/* The chosen zone gets the act: a field act on its owner (turn duelist), or the binding. */
+static enum DuelActionResult ActOnChosenZone(u8 act, const struct EffectScriptStep *step,
+                                             const struct EffectRunCtx *run, struct DuelCard *zone)
+{
+  if (act == SK_ACT_BIND)
+    return BindChosenZone(step, run, zone);
+  return ActOnFieldZone(act, OwnerOfZone(zone, step->a0, run->controller), zone);
+}
+
 static u8 WhoIncludesDuelist(u8 who, u8 duelist, u8 controller)
 {
   if (who == EFFECT_WHO_SELF)
@@ -707,11 +729,15 @@ static enum DuelActionResult AutoPickFieldAndAct(u8 act, u8 zoneKind,
   if (step->a0 > EFFECT_WHO_BOTH)
     return DUEL_ACTION_INVALID;
 
-  zone = AutoPickZone(step->a0, zoneKind, step->filter, SK_FLAG_SKIP_GODS, FALSE, run);
+  /* SK_BIND may pick any monster, gods included (the legacy Nightmare Wheel target check); the other acts skip gods. */
+  if (act == SK_ACT_BIND)
+    zone = AutoPickZone(step->a0, zoneKind, step->filter, 0, FALSE, run);
+  else
+    zone = AutoPickZone(step->a0, zoneKind, step->filter, SK_FLAG_SKIP_GODS, FALSE, run);
   if (zone == NULL)
     return DUEL_ACTION_NO_TARGET;
 
-  result = ActOnFieldZone(act, OwnerOfZone(zone, step->a0, run->controller), zone);
+  result = ActOnChosenZone(act, step, run, zone);
   if (result == DUEL_ACTION_DUEL_OVER || IsDuelOver() == TRUE)
     return DUEL_ACTION_DUEL_OVER;
   return result;
@@ -757,7 +783,8 @@ static enum DuelActionResult PickFieldAndActOne(u8 act, u8 zoneKind,
   if (step->a0 > EFFECT_WHO_BOTH)
     return DUEL_ACTION_INVALID;
 
-  n = CollectPickCandidates(step->a0, zoneKind, step->filter, SK_FLAG_SKIP_GODS, run, candidates);
+  n = CollectPickCandidates(step->a0, zoneKind, step->filter,
+                            act == SK_ACT_BIND ? 0 : SK_FLAG_SKIP_GODS, run, candidates);
   if (n == 0)
     return DUEL_ACTION_NO_TARGET;
 
@@ -765,7 +792,7 @@ static enum DuelActionResult PickFieldAndActOne(u8 act, u8 zoneKind,
   if (zone == NULL)
     return IsDuelOver() == TRUE ? DUEL_ACTION_DUEL_OVER : DUEL_ACTION_CANCELLED;
 
-  result = ActOnFieldZone(act, OwnerOfZone(zone, step->a0, run->controller), zone);
+  result = ActOnChosenZone(act, step, run, zone);
   if (result == DUEL_ACTION_DUEL_OVER || IsDuelOver() == TRUE)
     return DUEL_ACTION_DUEL_OVER;
   return result;
@@ -1063,6 +1090,10 @@ u8 EffectSkeleton_StepHasTarget(const struct EffectScriptStep *step,
     if (plain.a0 > EFFECT_WHO_BOTH)
       return FALSE;
     return CountTargetsForWho(&plain, run, EFFECT_ZONE_HAND, 0) > 0;
+  case EFFECT_SCRIPT_SK_BIND:
+    if (plain.a0 > EFFECT_WHO_BOTH)
+      return FALSE;
+    return CountTargetsForWho(&plain, run, EFFECT_ZONE_MONSTERS, 0) > 0;
   case EFFECT_SCRIPT_SK_REMOVE_COUNTER:
     /* Needs count counters on the owning card, so the Effect menu refuses it with none. */
     return run->source != NULL && EffectCounters_Get(run->source) >= plain.a2;
@@ -1086,6 +1117,31 @@ static enum DuelActionResult DestroySelfZone(const struct EffectRunCtx *run)
   if (result == DUEL_ACTION_DUEL_OVER)
     return result;
   return DUEL_ACTION_OK;
+}
+
+/* SK_BIND with no binding (cancelled pick, or nothing to pick): the continuous spell has nothing to hold, so
+ * it goes to its owner's graveyard. Duel_DestroyZone takes a turn-relative duelist (the same as DestroySelfZone),
+ * and the owner of the spell is its controller. */
+static enum DuelActionResult DestroyUnboundBinder(const struct EffectRunCtx *run)
+{
+  if (run->source == NULL || run->source->id == CARD_NONE)
+    return DUEL_ACTION_NO_TARGET;
+
+  return Duel_DestroyZone(run->source, run->controller, TRUE);
+}
+
+/* One monster bound (cursor or automatic). Any result but OK ends the binder: a cancel or no target
+ * destroys it, so a face-up binder always has a live binding. */
+static enum DuelActionResult BindOneTarget(const struct EffectScriptStep *step,
+                                           const struct EffectRunCtx *run, u8 askPlayer)
+{
+  enum DuelActionResult result = PickOneField(SK_ACT_BIND, EFFECT_ZONE_MONSTERS, askPlayer, step, run);
+
+  if (result == DUEL_ACTION_OK || result == DUEL_ACTION_DUEL_OVER || result == DUEL_ACTION_INVALID)
+    return result;
+  if (DestroyUnboundBinder(run) == DUEL_ACTION_DUEL_OVER)
+    return DUEL_ACTION_DUEL_OVER;
+  return DUEL_ACTION_NO_TARGET;
 }
 
 u8 EffectSkeleton_IsSkeletonOp(u8 op)
@@ -1146,6 +1202,8 @@ enum DuelActionResult EffectSkeleton_RunStep(const struct EffectScriptStep *step
     return StagePerCount(step, run);
   case EFFECT_SCRIPT_SK_DESTROY_AT_END_PHASE:
     return ForEachWho(step, run, RecordDelayedDestroyFor);
+  case EFFECT_SCRIPT_SK_BIND:
+    return BindOneTarget(step, run, askPlayer);
   case EFFECT_SCRIPT_SK_ADD_COUNTER:
     return AddCountersSelf(step, run);
   case EFFECT_SCRIPT_SK_REMOVE_COUNTER:

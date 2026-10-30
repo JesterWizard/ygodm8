@@ -31,7 +31,6 @@
 #include "invader_of_the_throne.h"
 #include "possessed_dark_soul.h"
 #include "ryu_kishin_clown.h"
-#include "nightmare_wheel.h"
 #include "dark_dust_spirit.h"
 #include "levia_dragon_daedalus.h"
 #include "spirit_caller.h"
@@ -2122,9 +2121,7 @@ void MonsterActionMenu__Replacement(void) {
               gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]->id)) {
         PlayMusic(SFX_FORBIDDEN);
         gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]->isDefending = 0;
-      } else if (NightmareWheel_CannotChangeBattlePosition(
-                     gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX])
-                 || Duel_ZoneCannotChangeBattlePosition(
+      } else if (Duel_ZoneCannotChangeBattlePosition(
                      gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX])
                  || MorphtronicRepairUnit_PreventsBattlePositionChange(
                      gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX])) {
@@ -2173,8 +2170,7 @@ void MonsterActionMenu__Replacement(void) {
       u16 effectCardId = Duel_ZoneEffectCardId(zone);
 
       if (!isFaceUp
-          && (NightmareWheel_CannotChangeBattlePosition(zone)
-              || Duel_ZoneCannotChangeBattlePosition(zone)
+          && (Duel_ZoneCannotChangeBattlePosition(zone)
               || MorphtronicRepairUnit_PreventsBattlePositionChange(zone)))
         goto FAILED;
 
@@ -2382,9 +2378,7 @@ FAILED:
         if (LevelLimitAreaB_CannotUseAttackPosition(
                 gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]->id)) {
           PlayMusic(SFX_FORBIDDEN);
-        } else if (NightmareWheel_CannotChangeBattlePosition(
-                       gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX])
-                   || Duel_ZoneCannotChangeBattlePosition(
+        } else if (Duel_ZoneCannotChangeBattlePosition(
                        gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX])
                    || MorphtronicRepairUnit_PreventsBattlePositionChange(
                        gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX])) {

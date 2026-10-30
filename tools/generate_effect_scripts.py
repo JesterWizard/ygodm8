@@ -89,6 +89,7 @@ OP_ENUM = {
     "SK_DESTROY_AT_END_PHASE": "EFFECT_SCRIPT_SK_DESTROY_AT_END_PHASE",
     "SK_ADD_COUNTER": "EFFECT_SCRIPT_SK_ADD_COUNTER",
     "SK_REMOVE_COUNTER": "EFFECT_SCRIPT_SK_REMOVE_COUNTER",
+    "SK_BIND": "EFFECT_SCRIPT_SK_BIND",
     "SK_DESTROY_SELF": "EFFECT_SCRIPT_SK_DESTROY_SELF",
     "SK_NEGATE": "EFFECT_SCRIPT_SK_NEGATE",
 }
@@ -161,6 +162,10 @@ ZONE_ENUM = {
 
 STAGE_MODE = {"PERM": 0, "TEMP": 1, "SELF_PERM": 2, "SELF_TEMP": 3}
 
+# SK_BIND rules: the zone-checked flags a binding reaches (Effect_ZoneHasRule). Card-wide flags (PIERCING,
+# CANNOT_BE_DESTROYED_BY_BATTLE) and the rest are refused here, so a bind cannot silently do nothing.
+BIND_RULE_NAMES = ("CANNOT_ATTACK", "CANNOT_CHANGE_POSITION")
+
 # Spell Counter ops: act on the owning card only (no who, no filter).
 COUNTER_OPS = frozenset({"SK_ADD_COUNTER", "SK_REMOVE_COUNTER"})
 
@@ -215,6 +220,9 @@ SKELETON_SPECS = {
     # (0 = no max), stages 0..127 (perm stages per counter). See effect_counters.c.
     "SK_ADD_COUNTER": {"keys": {"count", "max", "stages"}, "required": {"count"}, "filter": False},
     "SK_REMOVE_COUNTER": {"keys": {"count", "stages"}, "required": {"count"}, "filter": False},
+    # Target-bound rules (see _bind_args): the keys are checked there, not by the generic key table.
+    "SK_BIND": {"keys": {"who", "filter", "pick", "rules", "destroy_self_when_target_leaves"},
+                "required": {"who", "rules"}, "filter": True},
     # No arguments. SK_NEGATE is only legal in an ON_OPP_ACTIVATE trigger entry (see emit_steps).
     "SK_DESTROY_SELF": {"keys": set(), "required": set(), "filter": False},
     "SK_NEGATE": {"keys": set(), "required": set(), "filter": False},
@@ -256,6 +264,10 @@ TRIGGER_SPECS = {
     "ON_OPP_ACTIVATE": TriggerSpec("MANIFEST", None, (("TRIGGER", "ON_CARD_ACTIVATE"),),
                                    "EffectCond_SkelOppActivate", True),
 }
+
+# Turn triggers that run once per face-up copy on a side (the Nightmare Wheel loop). The rows get
+# EFFECT_FLAG_PER_COPY; the engine's per-copy loop (effect.c RunPerCopyRow) reads it.
+PER_COPY_TRIGGERS = frozenset({"ON_STANDBY", "ON_END_PHASE"})
 
 # Triggers whose "opt" key may be false. IGNITION is once per turn by default; a card whose own cost
 # limits it (Breaker: one counter) sets "opt": false and the row has no EFFECT_FLAG_OPT. Other triggers
@@ -454,9 +466,49 @@ def _pick_a1(op: str, step: dict, a1: str, where: str) -> str:
     return f"({a1} | EFFECT_STEP_PICK)"
 
 
+def _bind_args(step: dict, card_id: str, filters: FilterTable) -> tuple[str, str, str, str, str]:
+    """SK_BIND: a0 = who, a1 = EFFECT_STEP_PICK or 0, a2 = EFFECT_BIND_DESTROY_SELF or 0, s0 = rule mask."""
+    where = f"scripts ({card_id}) SK_BIND"
+    unknown = set(step) - {"op"} - SKELETON_SPECS["SK_BIND"]["keys"]
+    if unknown:
+        raise SystemExit(f"{where}: unknown keys {sorted(unknown)}")
+    missing = SKELETON_SPECS["SK_BIND"]["required"] - set(step)
+    if missing:
+        raise SystemExit(f"{where}: missing keys {sorted(missing)}")
+    a0 = _enum_value(WHO_ENUM, step["who"], "who", where)
+
+    pick = step.get("pick", False)
+    if not isinstance(pick, bool):
+        raise SystemExit(f"{where}: pick must be true or false")
+    a1 = "EFFECT_STEP_PICK" if pick else "0"
+
+    destroy = step.get("destroy_self_when_target_leaves", False)
+    if not isinstance(destroy, bool):
+        raise SystemExit(f"{where}: destroy_self_when_target_leaves must be true or false")
+    a2 = "EFFECT_BIND_DESTROY_SELF" if destroy else "0"
+
+    rules = step["rules"]
+    if not isinstance(rules, list) or not rules:
+        raise SystemExit(f"{where}: rules must be a non-empty list of {list(BIND_RULE_NAMES)}")
+    for name in rules:
+        if name not in BIND_RULE_NAMES:
+            raise SystemExit(f"{where}: bind rule {name!r} is not wired to bindings; "
+                             f"use one of {list(BIND_RULE_NAMES)}")
+    if len(set(rules)) != len(rules):
+        raise SystemExit(f"{where}: rules has a repeat")
+    s0 = "(" + " | ".join(RULE_ENUM[n] for n in BIND_RULE_NAMES if n in rules) + ")"
+
+    filter_index = "0"
+    if "filter" in step:
+        filter_index = str(filters.index_for(step["filter"], card_id))
+    return a0, a1, a2, s0, filter_index
+
+
 def _skeleton_args(step: dict, card_id: str, filters: FilterTable) -> tuple[str, str, str, str, str]:
     """(a0, a1, a2, s0, filter index) for an SK_ step; enforces the per-op key table."""
     op = step["op"]
+    if op == "SK_BIND":
+        return _bind_args(step, card_id, filters)
     where = f"scripts ({card_id}) {op}"
     spec = SKELETON_SPECS[op]
     if "pick" in step and op not in PICK_OPS:
@@ -755,6 +807,12 @@ def _expand_trigger_entry(s: dict, where: str) -> dict:
     ops = [st.get("op") for st in steps]
     if "END" in ops:
         raise SystemExit(f"{where}: END is appended by the generator; remove it")
+    if "SK_BIND" in ops:
+        if trigger != "ACTIVATE" or not s.get("stays_on_field", False):
+            raise SystemExit(f"{where}: SK_BIND needs trigger ACTIVATE with stays_on_field true "
+                             f"(the binder stays face-up)")
+        if s.get("kind") != "SPELL":
+            raise SystemExit(f"{where}: SK_BIND needs kind SPELL")
 
     auto_show = s.get("show_text", True) and trigger != "PERMANENT"
     auto_destroy = trigger == "ACTIVATE" and not s.get("stays_on_field", False)
@@ -775,6 +833,7 @@ def _expand_trigger_entry(s: dict, where: str) -> dict:
         "canActivate": s.get("canActivate"),
         "afterSteps": s.get("afterSteps"),
         "_trigger": trigger,
+        "_stays": bool(s.get("stays_on_field", False)),
         "_opt": (bool(s.get("opt", spec.opt)) if trigger in OPT_OVERRIDABLE_TRIGGERS
                  else bool(s.get("opt", False)) or spec.opt),
     }
@@ -933,7 +992,12 @@ def _script_rows(
             tuples = [("ACTIVATE", ACTIVATE_CODE_KEY, "EffectCond_ScriptGate", "EFFECT_FLAG_NONE")]
         else:
             spec = TRIGGER_SPECS[trigger]
-            flags = "EFFECT_FLAG_OPT" if s["_opt"] else "EFFECT_FLAG_NONE"
+            flag_list = ["EFFECT_FLAG_OPT"] if s["_opt"] else []
+            if s.get("_stays"):
+                flag_list.append("EFFECT_FLAG_STAYS_ON_FIELD")
+            if trigger in PER_COPY_TRIGGERS:
+                flag_list.append("EFFECT_FLAG_PER_COPY")
+            flags = " | ".join(flag_list) or "EFFECT_FLAG_NONE"
             tuples = [(type_key, code_key, spec.condition, flags) for type_key, code_key in spec.rows]
 
         for type_key, code_key, condition, flags in tuples:
@@ -1452,6 +1516,8 @@ def check_skeleton_sample() -> int:
     text = render_scripts_table([SKELETON_SAMPLE_SCRIPT], "in-memory skeleton sample")
     # SK_NEGATE is only legal in an ON_OPP_ACTIVATE entry, so it is rendered by the trigger samples.
     text += render_scripts_table(SKELETON_TRIGGER_SAMPLES, "in-memory trigger samples")
+    # SK_BIND is only legal in a stays_on_field ACTIVATE entry, so it has its own sample.
+    text += render_scripts_table([BIND_TRIGGER_SAMPLE], "in-memory bind sample")
     missing = [c for c in OP_ENUM.values() if c.startswith("EFFECT_SCRIPT_SK_")
                and c not in text]
     if missing:
@@ -1480,9 +1546,75 @@ def check_skeleton_sample() -> int:
     check_delayed_destroy_rejections()
     check_include_face_down_rejections()
     check_counter_rejections()
+    check_bind_rejections()
     check_two_effect_card()
     check_rule_entries()
     return 0
+
+
+# SK_BIND: a continuous spell (ACTIVATE, stays_on_field) binds one monster. Rendered by check_skeleton_sample.
+BIND_TRIGGER_SAMPLE = {
+    "cardId": "NIGHTMARE_WHEEL", "kind": "SPELL", "trigger": "ACTIVATE", "stays_on_field": True,
+    "steps": [{"op": "SK_BIND", "who": "OPP", "pick": True,
+               "rules": ["CANNOT_ATTACK", "CANNOT_CHANGE_POSITION"],
+               "destroy_self_when_target_leaves": True}],
+}
+
+# SK_BIND rejection cases: (entry, fragment of the SystemExit message).
+_BIND_STEP = {"op": "SK_BIND", "who": "OPP", "rules": ["CANNOT_ATTACK"]}
+
+
+def _bind_entry(step: dict, **over) -> dict:
+    entry = {"cardId": "NIGHTMARE_WHEEL", "kind": "SPELL", "trigger": "ACTIVATE",
+             "stays_on_field": True, "steps": [step]}
+    entry.update(over)
+    return entry
+
+
+BIND_REJECTS = [
+    (_bind_entry({"op": "SK_BIND", "who": "OPP"}), "missing keys ['rules']"),
+    (_bind_entry({"op": "SK_BIND", "who": "OPP", "rules": []}), "rules must be a non-empty list"),
+    (_bind_entry({"op": "SK_BIND", "who": "OPP", "rules": ["CANNOT_ATTACK", "CANNOT_ATTACK"]}),
+     "rules has a repeat"),
+    (_bind_entry({"op": "SK_BIND", "who": "OPP", "rules": ["PIERCING"]}),
+     "bind rule 'PIERCING' is not wired to bindings"),
+    (_bind_entry({"op": "SK_BIND", "who": "OPP", "rules": ["CANNOT_BE_DESTROYED_BY_BATTLE"]}),
+     "is not wired to bindings"),
+    (_bind_entry({"op": "SK_BIND", "who": "OPP", "rules": ["CANNOT_ATTACK"], "count": 1}),
+     "unknown keys ['count']"),
+    (_bind_entry({"op": "SK_BIND", "who": "OPP", "rules": ["CANNOT_ATTACK"], "zone": "MONSTERS"}),
+     "unknown keys ['zone']"),
+    (_bind_entry({"op": "SK_BIND", "rules": ["CANNOT_ATTACK"]}), "missing keys ['who']"),
+    (_bind_entry({"op": "SK_BIND", "who": "NOBODY", "rules": ["CANNOT_ATTACK"]}),
+     "who 'NOBODY' is not one of"),
+    (_bind_entry({"op": "SK_BIND", "who": "OPP", "rules": ["CANNOT_ATTACK"], "pick": "yes"}),
+     "pick must be true or false"),
+    (_bind_entry({"op": "SK_BIND", "who": "OPP", "rules": ["CANNOT_ATTACK"],
+                  "destroy_self_when_target_leaves": 1}),
+     "destroy_self_when_target_leaves must be true or false"),
+    (_bind_entry(dict(_BIND_STEP), stays_on_field=False),
+     "SK_BIND needs trigger ACTIVATE with stays_on_field true"),
+    (_bind_entry(dict(_BIND_STEP), trigger="ON_STANDBY", kind="SPELL", stays_on_field=None),
+     "SK_BIND needs trigger ACTIVATE"),
+    (_bind_entry(dict(_BIND_STEP), kind="TRAP"), "SK_BIND needs kind SPELL"),
+]
+
+
+def check_bind_rejections() -> None:
+    """Every rejected SK_BIND shape must raise with its fragment; the valid sample must register its stays flag."""
+    for entry, fragment in BIND_REJECTS:
+        clean = {k: v for k, v in entry.items() if v is not None}
+        try:
+            render_scripts_table([clean], "in-memory bind rejection")
+        except SystemExit as exc:
+            if fragment not in str(exc):
+                raise SystemExit(f"SK_BIND {clean}: message {exc} lacks {fragment!r}")
+            continue
+        raise SystemExit(f"SK_BIND {clean} was accepted; it must be rejected")
+    rows, _ = build_registry_rows({"scripts": [BIND_TRIGGER_SAMPLE], "effects": []})
+    if len(rows) != 1 or "EFFECT_FLAG_STAYS_ON_FIELD" not in rows[0].flags:
+        raise SystemExit(f"SK_BIND sample registry row lacks EFFECT_FLAG_STAYS_ON_FIELD: {rows}")
+    print(f"SK_BIND rejections ok ({len(BIND_REJECTS)} cases)")
 
 
 # Two effects on one card: the first entry keeps s<CARD>Steps, the second gets s<CARD>_2Steps.

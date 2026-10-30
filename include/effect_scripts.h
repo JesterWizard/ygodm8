@@ -98,6 +98,11 @@ enum EffectScriptStepOp {
   /* Owning card (run->source) only. a2 = count (the gate needs at least that many), s0 = perm stages
    * removed per counter removed. */
   EFFECT_SCRIPT_SK_REMOVE_COUNTER,
+  /* Target-bound rule (SK_BIND): a0 = who, a1 = EFFECT_STEP_PICK (the human picks, else automatic), a2 =
+   * EFFECT_BIND_DESTROY_SELF or 0, s0 = EFFECT_RULE_* mask, filter. Binds one monster to the owning spell (run->source).
+   * With no binding (cancelled or no target) the owning spell is destroyed. Only in an ACTIVATE SPELL entry with
+   * stays_on_field. Records via EffectBind_Record (effect_bind.c). */
+  EFFECT_SCRIPT_SK_BIND,
   /* No args. Destroy the spell / trap that resolved (run->source) via Duel_DestroyZone.
    * Appended by the generator to ACTIVATE SPELL / TRAP trigger entries (not stays_on_field). */
   EFFECT_SCRIPT_SK_DESTROY_SELF,

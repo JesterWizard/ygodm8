@@ -37,7 +37,6 @@
 #include "rivalry_of_warlords.h"
 #include "level_limit_area_b.h"
 #include "ring_of_destruction.h"
-#include "nightmare_wheel.h"
 #include "dust_tornado.h"
 #include "ectoplasmer.h"
 #include "yubel.h"
@@ -175,7 +174,6 @@
 #include "de_fusion.h"
 #include "diffusion_wave_motion.h"
 #include "ring_of_destruction.h"
-#include "nightmare_wheel.h"
 #include "toll.h"
 #include "call_of_the_haunted.h"
 #include "skull_invitation.h"
@@ -1364,22 +1362,6 @@ void HandlePlayerBackrowAction__Replacement(void) {
     return;
   }
 
-  if (IsNightmareWheelCard(id)) {
-    if (!CanActivateNightmareWheel()
-        || !FieldHasNightmareWheelTarget(gDuelCursor.currentY, gDuelCursor.currentX)) {
-      PlayMusic(SFX_FORBIDDEN);
-      gDuelCursor.state = 0;
-      DisplayCardInfoBar();
-      sub_8041E70(gDuelCursor.destY, gDuelCursor.currentY);
-      return;
-    }
-
-    BeginNightmareWheelTargeting(gDuelCursor.currentY, gDuelCursor.currentX);
-    DisplayCardInfoBar();
-    sub_8041E70(gDuelCursor.destY, gDuelCursor.currentY);
-    return;
-  }
-
   if (IsDustTornadoCard(id)) {
     if (!FieldHasDustTornadoTarget(gDuelCursor.currentY, gDuelCursor.currentX)) {
       PlayMusic(SFX_FORBIDDEN);
@@ -2315,9 +2297,6 @@ void HandleAButtonAction__Replacement(void)
     case DUEL_CURSOR_RING_OF_DESTRUCTION_TARGET:
       TrySelectRingOfDestructionTarget();
       break;
-    case DUEL_CURSOR_NIGHTMARE_WHEEL_TARGET:
-      TrySelectNightmareWheelTarget();
-      break;
     case DUEL_CURSOR_DUST_TORNADO_TARGET:
       TrySelectDustTornadoTarget();
       break;
@@ -2458,9 +2437,6 @@ void HandleBButtonAction__Replacement(void)
       break;
     case DUEL_CURSOR_RING_OF_DESTRUCTION_TARGET:
       CancelRingOfDestructionTargeting();
-      break;
-    case DUEL_CURSOR_NIGHTMARE_WHEEL_TARGET:
-      CancelNightmareWheelTargeting();
       break;
     case DUEL_CURSOR_DUST_TORNADO_TARGET:
       CancelDustTornadoTargeting();

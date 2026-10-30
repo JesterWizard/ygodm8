@@ -653,9 +653,6 @@
     case NEX:
       EffectNEX();
       return;
-    case NIGHTMARE_WHEEL:
-      EffectNightmareWheel();
-      return;
     case OBLITERATE_BLAZE:
       EffectOBLITERATE_BLAZE();
       return;

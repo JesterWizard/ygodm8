@@ -721,6 +721,17 @@
      "steps": [
        {"op": "SK_DESTROY", "who": "BOTH", "zone": "SPELL_TRAP", "count": 1, "pick": true},
        {"op": "SK_REMOVE_COUNTER", "count": 1, "stages": 1}
+     ]},
+    {"cardId": "NIGHTMARE_WHEEL", "kind": "SPELL", "trigger": "ACTIVATE", "stays_on_field": true,
+     "comment": "Designer decision: target 1 monster your opponent controls; it cannot attack or change its position while this card is face-up. The binding ends (and this card is destroyed) when the target leaves the zone. Standby damage is the ON_STANDBY entry.",
+     "steps": [
+       {"op": "SK_BIND", "who": "OPP", "pick": true, "rules": ["CANNOT_ATTACK", "CANNOT_CHANGE_POSITION"],
+        "destroy_self_when_target_leaves": true}
+     ]},
+    {"cardId": "NIGHTMARE_WHEEL", "kind": "SPELL", "trigger": "ON_STANDBY",
+     "comment": "Designer decision: during your Standby Phase, inflict 500 damage to your opponent (once per Wheel that is still face-up).",
+     "steps": [
+       {"op": "SK_CHANGE_LP", "who": "OPP", "amount": -500}
      ]}
   ],
   "effects": [

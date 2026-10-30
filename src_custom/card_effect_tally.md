@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `1225` effects
+- `1224` effects
 
 ## Tally
 
@@ -133,7 +133,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `trap_effects` | `Just Deserts` | `src_custom/trap_effects/just_deserts.c` |
 | `trap_effects` | `Gravity Bind` | `src_custom/trap_effects/gravity_bind.c` |
 | `trap_effects` | `Wall of Revealing Light` | `src_custom/trap_effects/wall_of_revealing_light.c` |
-| `spell_effects` | `Nightmare Wheel` | `src_custom/spell_effects/nightmare_wheel.c` |
 | `spell_effects` | `Ectoplasmer` | `src_custom/spell_effects/ectoplasmer.c` |
 | `turn_effects` | `Ectoplasmer` | `src_custom/spell_effects/ectoplasmer.c` |
 | `trap_effects` | `World Suppression` | `src_custom/trap_effects/world_suppression.c` |

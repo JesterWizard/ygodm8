@@ -52,6 +52,7 @@
 #include "harpie_lady_1.h"
 #include "harpie_channeler.h"
 #include "harpies_hunting_ground.h"
+#include "effect.h"
 #include "effect_events.h"
 #include "spell_effects.h"
 #include "the_tripper_mercury.h"
@@ -479,7 +480,7 @@ int GetSpellType__Replacement(u16 cardId) {
   SetCardInfo(cardId);
   /* Continuous / face-up OPT re-activate: treat as NORMAL so the spell menu
    * can fire again while the card stays face-up (Valhalla pattern). */
-  if (cardId == JAM_BREEDING_MACHINE || cardId == CHAIN_ENERGY || cardId == TOLL
+  if (Effect_CardStaysOnField(cardId) || cardId == JAM_BREEDING_MACHINE || cardId == CHAIN_ENERGY || cardId == TOLL
       || cardId == THE_DARK_DOOR || cardId == DARK_ROOM_OF_NIGHTMARE
       || cardId == WAVE_MOTION_CANNON || cardId == PYRAMID_OF_LIGHT
       || cardId == SWORDS_OF_REVEALING_LIGHT || cardId == GUARDIAN_TREASURE
@@ -487,7 +488,7 @@ int GetSpellType__Replacement(u16 cardId) {
       || cardId == BURNING_LAND || cardId == LEVEL_LIMIT_AREA_B
       || cardId == VENGEFUL_BOG_SPIRIT
       || cardId == KAISER_COLOSSEUM
-      || cardId == NIGHTMARE_WHEEL || cardId == ECTOPLASMER
+      || cardId == ECTOPLASMER
       || cardId == DARK_SNAKE_SYNDROME || cardId == GRAVEKEEPERS_SERVANT
       || cardId == E_EMERGENCY_CALL || cardId == FUTURE_FUSION
       || cardId == VALHALLA_HALL_OF_THE_FALLEN || cardId == COURT_OF_JUSTICE

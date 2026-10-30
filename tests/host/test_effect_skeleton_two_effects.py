@@ -160,7 +160,8 @@ class TestOptKeyedPerEffect(unittest.TestCase):
     def test_no_card_id_opt_call_left_in_the_pipeline(self):
         self.assertNotIn("EffectOpt_IsUsed(e->cardId)", self.text)
         self.assertNotIn("EffectOpt_MarkUsed(e->cardId)", self.text)
-        self.assertEqual(len(re.findall(r"EffectOpt_(?:IsUsed|MarkUsed)\(EffectOptKey\(e\)\)", self.text)), 2)
+        # 2 in the single-row pipeline, 2 in RunPerCopyRow (per-copy turn rows: OPT checked once before the loop, marked once after).
+        self.assertEqual(len(re.findall(r"EffectOpt_(?:IsUsed|MarkUsed)\(EffectOptKey\(e\)\)", self.text)), 4)
 
 
 class TestRealManifestUnchanged(unittest.TestCase):
@@ -172,12 +173,13 @@ class TestRealManifestUnchanged(unittest.TestCase):
     def test_registry_renders_byte_identical(self):
         self.assertEqual(GEN.render_registry(MANIFEST), REGISTRY_INC.read_text(encoding="utf-8"))
 
-    def test_only_breaker_has_two_entries(self):
+    def test_only_breaker_and_nightmare_wheel_have_two_entries(self):
         # Breaker the Magical Warrior: ON_SUMMON (counter) plus IGNITION (remove counter, destroy).
+        # Nightmare Wheel: ACTIVATE (bind a monster) plus ON_STANDBY (500 damage).
         data = json.loads(MANIFEST.read_text(encoding="utf-8"))
         ids = [s["cardId"] for s in data["scripts"]]
         dupes = {i for i in ids if ids.count(i) > 1}
-        self.assertEqual(dupes, {"BREAKER_THE_MAGICAL_WARRIOR"})
+        self.assertEqual(dupes, {"BREAKER_THE_MAGICAL_WARRIOR", "NIGHTMARE_WHEEL"})
 
 
 if __name__ == "__main__":

@@ -29,7 +29,6 @@ GATES_WITHOUT_FORBIDDEN_SFX = frozenset({"GUARDIAN_TREASURE"})
 
 # Cards with CanActivate(void) but a custom pre-activation path in code_8043EF4_hooks.c
 SKIP_ACTIVATION_GATE_STEMS = frozenset({
-    "nightmare_wheel",
     "tribute_doll",
 })
 

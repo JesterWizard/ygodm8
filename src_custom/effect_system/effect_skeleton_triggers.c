@@ -6,6 +6,7 @@
 #include "effect_events.h"
 #include "effect_scripts.h"
 #include "effect_skeleton.h"
+#include "imperial_order.h"
 
 /* Trigger guards for trigger entries in tools/effect_scripts_manifest.json (generator templates).
  * Every guard is an EffectCheckFn. Rows are turn-relative (gTurnZones[ACTIVE_* / INACTIVE_*]).
@@ -13,27 +14,33 @@
  * ResolveController (effect.c) picks the owner's duelist, and EffectOp_RunScript uses that zone.
  */
 
-/* Face-up zone holding cardId on one turn row, or NULL. */
-static struct DuelCard *FaceUpZoneOnRow(u16 cardId, u8 turnRow)
+/* Face-up zone holding cardId on one turn row, or NULL. *skip counts the matches to pass first: 0 returns the first
+ * match; each match passed decrements it. Per-copy turn rows (EFFECT_FLAG_PER_COPY) pass copyIndex this way. */
+static struct DuelCard *FaceUpZoneOnRow(u16 cardId, u8 turnRow, u8 *skip)
 {
   u8 col;
   struct DuelCard *zone;
 
   for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
     zone = gTurnZones[turnRow][col];
-    if (zone != NULL && zone->id == cardId && EffectZone_IsFaceUpForEffects(zone))
+    if (zone == NULL || zone->id != cardId || !EffectZone_IsFaceUpForEffects(zone))
+      continue;
+    if (*skip == 0)
       return zone;
+    (*skip)--;
   }
   return NULL;
 }
 
-/* Face-up owner on the monster row or the backrow of one side (both rows of that side). */
-static struct DuelCard *FaceUpOwnerOnSide(u16 cardId, u8 monsterRow, u8 backRow)
+/* The copyIndex-th (0-based) face-up owner on one side: the monster row is counted first, then the backrow. Copy 0 is
+ * the zone the single-owner lookup returned before per-copy rows existed. */
+static struct DuelCard *FaceUpOwnerOnSide(u16 cardId, u8 monsterRow, u8 backRow, u8 copyIndex)
 {
-  struct DuelCard *zone = FaceUpZoneOnRow(cardId, monsterRow);
+  u8 skip = copyIndex;
+  struct DuelCard *zone = FaceUpZoneOnRow(cardId, monsterRow, &skip);
 
   if (zone == NULL)
-    zone = FaceUpZoneOnRow(cardId, backRow);
+    zone = FaceUpZoneOnRow(cardId, backRow, &skip);
   return zone;
 }
 
@@ -77,25 +84,26 @@ u8 EffectCond_SkelSelfSummoned(struct EffectCtx *ctx)
   return EffectZone_IsFaceUpForEffects(ctx->event->zone) ? TRUE : FALSE;
 }
 
-/* ON_TURN_STANDBY after WhoseTurn switched: the owner must belong to the duelist whose turn starts. */
+/* ON_TURN_STANDBY after WhoseTurn switched: the owner must belong to the duelist whose turn starts. An
+ * Imperial Order on the field negates a Spell's effects, so its turn trigger does not run either. */
 u8 EffectCond_SkelStandby(struct EffectCtx *ctx)
 {
   struct DuelCard *zone = FaceUpOwnerOnSide(ctx->effect->cardId, ACTIVE_DUELIST_MONSTER_ROW,
-                                            ACTIVE_DUELIST_BACKROW);
+                                            ACTIVE_DUELIST_BACKROW, ctx->copyIndex);
 
-  if (zone == NULL)
+  if (zone == NULL || IsImperialOrderNegatingSpell(ctx->effect->cardId))
     return FALSE;
   ctx->zone = zone;
   return TRUE;
 }
 
-/* ON_TURN_STANDBY: the owner must belong to the duelist whose turn just ended. */
+/* ON_TURN_STANDBY: the owner must belong to the duelist whose turn just ended (and not be negated, as above). */
 u8 EffectCond_SkelEndPhase(struct EffectCtx *ctx)
 {
   struct DuelCard *zone = FaceUpOwnerOnSide(ctx->effect->cardId, INACTIVE_DUELIST_MONSTER_ROW,
-                                            INACTIVE_DUELIST_BACKROW);
+                                            INACTIVE_DUELIST_BACKROW, ctx->copyIndex);
 
-  if (zone == NULL)
+  if (zone == NULL || IsImperialOrderNegatingSpell(ctx->effect->cardId))
     return FALSE;
   ctx->zone = zone;
   return TRUE;
@@ -120,10 +128,10 @@ u8 EffectCond_SkelOppActivate(struct EffectCtx *ctx)
 
   if (activatorIsActive)
     zone = FaceUpOwnerOnSide(ctx->effect->cardId, INACTIVE_DUELIST_MONSTER_ROW,
-                             INACTIVE_DUELIST_BACKROW);
+                             INACTIVE_DUELIST_BACKROW, 0);
   else
     zone = FaceUpOwnerOnSide(ctx->effect->cardId, ACTIVE_DUELIST_MONSTER_ROW,
-                             ACTIVE_DUELIST_BACKROW);
+                             ACTIVE_DUELIST_BACKROW, 0);
 
   if (zone == NULL)
     return FALSE;

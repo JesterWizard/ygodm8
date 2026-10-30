@@ -484,6 +484,18 @@ static const struct EffectScriptStep sBREAKER_THE_MAGICAL_WARRIOR_2Steps[] __att
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
+static const struct EffectScriptStep sNIGHTMARE_WHEELSteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_BIND, EFFECT_WHO_OPP, EFFECT_STEP_PICK, EFFECT_BIND_DESTROY_SELF, (EFFECT_RULE_CANNOT_ATTACK | EFFECT_RULE_CANNOT_CHANGE_POSITION), 0 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sNIGHTMARE_WHEEL_2Steps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_CHANGE_LP, EFFECT_WHO_OPP, 0, 0, -500, 0 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
 static const struct EffectScript sEffectScripts[] __attribute__((section(".text"))) = {
   {
     ONE_DAY_OF_PEACE,
@@ -1111,6 +1123,24 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     EFFECT_KIND_ACTIVATED,
     ARRAY_COUNT(sBREAKER_THE_MAGICAL_WARRIOR_2Steps),
     sBREAKER_THE_MAGICAL_WARRIOR_2Steps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+  },
+  {
+    NIGHTMARE_WHEEL,
+    EFFECT_KIND_SPELL,
+    ARRAY_COUNT(sNIGHTMARE_WHEELSteps),
+    sNIGHTMARE_WHEELSteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+  },
+  {
+    NIGHTMARE_WHEEL,
+    EFFECT_KIND_SPELL,
+    ARRAY_COUNT(sNIGHTMARE_WHEEL_2Steps),
+    sNIGHTMARE_WHEEL_2Steps,
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,

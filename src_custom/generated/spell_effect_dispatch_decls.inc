@@ -217,7 +217,6 @@ extern void EffectNEO_SPACE(void);
 extern void EffectNEPHE_SHADDOLL_FUSION(void);
 extern void EffectNEUTRON_BLAST(void);
 extern void EffectNEX(void);
-extern void EffectNightmareWheel(void);
 extern void EffectOBLITERATE_BLAZE(void);
 extern void EffectOIL(void);
 extern void EffectONE_DAY_OF_PEACE(void);

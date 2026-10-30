@@ -275,6 +275,7 @@ static void InitCtxActivate(struct EffectCtx *ctx, u16 cardId, u8 kind, const st
   ctx->event = NULL;
   ctx->zone = NULL;
   ctx->effect = e;
+  ctx->copyIndex = 0;
 }
 
 static void InitCtxEvent(struct EffectCtx *ctx, const struct Effect *e, const struct EffectEvent *ev)
@@ -286,6 +287,7 @@ static void InitCtxEvent(struct EffectCtx *ctx, const struct Effect *e, const st
   ctx->event = ev;
   ctx->zone = ev != NULL ? ev->zone : NULL;
   ctx->effect = e;
+  ctx->copyIndex = 0;
 }
 
 /* Lookups run on the build-time tables above: no RAM index, no lazy init. */
@@ -402,6 +404,39 @@ u8 Effect_QueryShouldActivate(u16 cardId, u8 kind)
   return found ? EFFECT_SHOULD_YES : EFFECT_SHOULD_LEGACY;
 }
 
+/* A per-copy row (ON_STANDBY / ON_END_PHASE of a card that can be on the field more than once, as the legacy
+ * Nightmare Wheel loop did): copy k is the k-th face-up copy on the side. The condition decides whether copy k
+ * exists, and it is run here explicitly, so an OPT mark or any other result of the body cannot end the loop early.
+ * The loop stops at the first copy whose condition fails. OPT is checked once before the loop and marked once after
+ * it, when at least one copy's operation ran. */
+static void RunPerCopyRow(const struct Effect *e, const struct EffectEvent *ev)
+{
+  struct EffectCtx ctx;
+  u8 copy;
+  u8 ran = FALSE;
+
+  if ((e->flags & EFFECT_FLAG_OPT) && EffectOpt_IsUsed(EffectOptKey(e)))
+    return;
+
+  for (copy = 0; copy < EFFECT_PER_COPY_MAX; copy++) {
+    InitCtxEvent(&ctx, e, ev);
+    ctx.copyIndex = copy;
+    if (e->condition == NULL || !e->condition(&ctx))
+      break;
+    if (e->cost != NULL && !e->cost(&ctx))
+      continue;
+    if (e->target != NULL && !e->target(&ctx))
+      continue;
+    if (e->operation != NULL && e->operation(&ctx) == DUEL_ACTION_OK)
+      ran = TRUE;
+    if (IsDuelOver() == TRUE)
+      break;
+  }
+
+  if (ran && (e->flags & EFFECT_FLAG_OPT))
+    EffectOpt_MarkUsed(EffectOptKey(e));
+}
+
 void Effect_DispatchEvent(const struct EffectEvent *ev)
 {
   u16 i;
@@ -413,6 +448,10 @@ void Effect_DispatchEvent(const struct EffectEvent *ev)
   for (i = sEffectEventStart[ev->type]; i < sEffectEventStart[ev->type + 1]; i++) {
     const struct Effect *e = &sEffectRegistry[sEffectEventRows[i]];
 
+    if (e->flags & EFFECT_FLAG_PER_COPY) {
+      RunPerCopyRow(e, ev);
+      continue;
+    }
     InitCtxEvent(&ctx, e, ev);
     EffectRunPipeline(e, &ctx);
   }
@@ -460,8 +499,26 @@ u8 Effect_CardHasRule(u16 cardId, u16 rule)
   return (Effect_CardRules(cardId) & rule) != 0;
 }
 
+u8 Effect_CardStaysOnField(u16 cardId)
+{
+  u16 i;
+
+  if (cardId == CARD_NONE)
+    return FALSE;
+
+  for (i = CardIndexLowerBound(cardId);
+       i < EFFECT_REGISTRY_COUNT && sEffectRegistry[i].cardId == cardId; i++) {
+    if (sEffectRegistry[i].flags & EFFECT_FLAG_STAYS_ON_FIELD)
+      return TRUE;
+  }
+  return FALSE;
+}
+
 u8 Effect_ZoneHasRule(const struct DuelCard *zone, u16 rule)
 {
+  if (EffectBind_ZoneHasRule(zone, rule))
+    return TRUE;
+
   if (!EffectZone_IsFaceUpForEffects(zone))
     return FALSE;
 

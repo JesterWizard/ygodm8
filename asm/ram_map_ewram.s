@@ -729,3 +729,6 @@ _kernel_malloc_ewram_array gEffectSkelPickCandidates, 0x50
 _kernel_malloc_ewram gEffectSkelPickCount, 1
 @ Set by the PickZone canceller (B button); 1 byte.
 _kernel_malloc_ewram gEffectSkelPickCancelled, 1
+@ Skeleton SK_BIND target bindings: [backrow slot][column], slot 0 = PLAYER_BACKROW, 1 = OPPONENT_BACKROW.
+@ Each slot is struct EffectBinding (effect_bind.c): 10 bytes, 2 * MAX_ZONES_IN_ROW(5) = 10 slots = 100 bytes.
+_kernel_malloc_ewram_array gEffectBindings, 0x64
