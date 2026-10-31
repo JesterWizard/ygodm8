@@ -139,7 +139,11 @@ enum EffectScriptStepOp {
   /* LP change per counted card: a0 = who (SELF / OPP, whose LP changes), a1 = zone (EFFECT_ZONE_*), a2 = count_who (EFFECT_WHO_*,
    * whose cards are counted), s0 = each (signed LP per card), filter. Zero counted is NO_TARGET. Gate: a row fires only with
    * at least one counted card. effect_skeleton_ops.c. Appended last: never insert it before another op. */
-  EFFECT_SCRIPT_SK_CHANGE_LP_PER_COUNT
+  EFFECT_SCRIPT_SK_CHANGE_LP_PER_COUNT,
+  /* Fusion Summon from the materials in a1 (EFFECT_FUSION_FROM_* mask: HAND, FIELD, GRAVEYARD), s0 = EFFECT_FUSION_SEND (sent to
+   * the GY) or EFFECT_FUSION_BANISH, filter on the Fusion result. Only in an ACTIVATE SPELL entry (no stays_on_field).
+   * effect_skeleton_fusion.c. Appended last: never insert it before another op. */
+  EFFECT_SCRIPT_SK_FUSION_SUMMON
 };
 
 /* card.h enum ordinals remapped by card_enums.h for FISH/REPTILE — use for wipes. */

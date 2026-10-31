@@ -5,6 +5,10 @@
 
 #define FUSION_MAX_SOURCES 40
 #define FUSION_GY_INDEX_NONE 0xFF
+/* FusionDuel_CollectSourcesFromZones zone mask (one bit per zone the activator's materials may come from). */
+#define FUSION_SOURCE_ZONE_HAND 0x01
+#define FUSION_SOURCE_ZONE_FIELD 0x02
+#define FUSION_SOURCE_ZONE_GRAVEYARD 0x04
 
 struct FusionMaterialSource {
   struct DuelCard *zone;
@@ -21,6 +25,12 @@ u8 FusionDuel_CollectHandFieldAndGraveyardSources(struct FusionMaterialSource *o
 u8 FusionDuel_CollectFusionSpellSources(struct FusionMaterialSource *out, u8 maxOut);
 u8 FusionDuel_CollectGraveyardElementalHeroSources(struct FusionMaterialSource *out, u8 maxOut);
 u8 FusionDuel_CollectDeckSources(struct FusionMaterialSource *out, u8 maxOut);
+/* The activator's monsters from the zones in zoneMask (FUSION_SOURCE_ZONE_*), in hand, field, graveyard order. */
+u8 FusionDuel_CollectSourcesFromZones(u8 zoneMask, struct FusionMaterialSource *out, u8 maxOut);
+/* Extra Deck gate (Polymerization, Dragon's Mirror, the skeleton Fusion Summon): with enable_extra_deck, keeps only the
+ * recipes whose result is in the active deck's Extra Deck. Compacts indices in place (order kept) and returns the new
+ * count. Without the gate the list is returned unchanged. */
+u8 FusionDuel_FilterIndicesByExtraDeck(u8 *indices, u8 count);
 void FusionDuel_SpecialSummonResult(u16 resultId, u8 materialCount);
 /* materialIds may be NULL when only the count is known (Chimeratech stamp still works). */
 void FusionDuel_SpecialSummonResultWithMaterials(u16 resultId, u8 materialCount,
@@ -54,6 +64,9 @@ void FusionDuel_ExecutePowerBond(const struct FusionRecipe *recipe,
                                  u8 sourceCount, u16 spellCardId, u8 showEffectText);
 s8 FusionDuel_AiPickBestRecipeIndex(const struct FusionMaterialSource *sources,
                                     u8 sourceCount, FusionRecipeFilterFn filter);
+/* As above, over a list of recipe indices the caller has already checked (feasible and filtered). */
+s8 FusionDuel_AiPickBestRecipeIndexFromList(const struct FusionMaterialSource *sources, u8 sourceCount,
+                                            const u8 *indices, u8 count);
 
 #if defined(DUEL_HELPERS_SELF_CHECK)
 void FusionDuel_SelfCheck(void);

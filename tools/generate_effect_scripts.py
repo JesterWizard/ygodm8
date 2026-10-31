@@ -102,6 +102,7 @@ OP_ENUM = {
     "SK_COIN": "EFFECT_SCRIPT_SK_COIN",
     "SK_RETURN_TO_DECK": "EFFECT_SCRIPT_SK_RETURN_TO_DECK",
     "SK_CHANGE_LP_PER_COUNT": "EFFECT_SCRIPT_SK_CHANGE_LP_PER_COUNT",
+    "SK_FUSION_SUMMON": "EFFECT_SCRIPT_SK_FUSION_SUMMON",
 }
 
 # Legacy ops take only these step keys; skeleton ops take the keys in SKELETON_SPECS.
@@ -353,6 +354,10 @@ SKELETON_SPECS = {
     "SK_CHANGE_LP_PER_COUNT": {"keys": {"who", "count_who", "zone", "each", "filter"},
                                "required": {"who", "count_who", "zone", "each"},
                                "zones": {"MONSTERS", "SPELL_TRAP", "FIELD", "HAND", "GRAVEYARD"}, "filter": True},
+    # Fusion Summon by a Spell (ACTIVATE SPELL, no stays_on_field): from = the materials' zones (a list of HAND, FIELD,
+    # GRAVEYARD), materials = SEND (the default, Polymerization) or BANISH (Miracle Fusion), filter on the Fusion result.
+    # Encoded by _fusion_summon_args; see effect_skeleton_fusion.c.
+    "SK_FUSION_SUMMON": {"keys": {"from", "materials", "filter"}, "required": {"from"}, "filter": True},
 }
 
 # SK_CHANGE_LP_PER_COUNT: who (a0) is one duelist; count_who (a2) is a WHO value (BOTH counts both duelists).
@@ -1130,6 +1135,57 @@ def _token_args(step: dict, card_id: str, filters: FilterTable, trigger: Optiona
     return WHO_ENUM[step["who"]], TOKEN_POSITION_ENUM[step["position"]], str(count), s0, "0"
 
 
+# SK_FUSION_SUMMON (effect_skeleton_fusion.c). from: a non-empty list of zones, no repeats; a1 = their EFFECT_FUSION_FROM_* mask,
+# written in FUSION_FROM_ORDER. materials: SEND (default) or BANISH, s0 = EFFECT_FUSION_*. a0 = a2 = 0.
+FUSION_FROM_ORDER = ("HAND", "FIELD", "GRAVEYARD")
+FUSION_FROM_ENUM = {"HAND": "EFFECT_FUSION_FROM_HAND", "FIELD": "EFFECT_FUSION_FROM_FIELD",
+                    "GRAVEYARD": "EFFECT_FUSION_FROM_GRAVEYARD"}
+FUSION_MATERIALS_ENUM = {"SEND": "EFFECT_FUSION_SEND", "BANISH": "EFFECT_FUSION_BANISH"}
+# The filter matches the Fusion result (a monster): card_kind ANY or MONSTER only.
+FUSION_RESULT_KINDS = ("ANY", "MONSTER")
+# Filter flags that need a zone (the result has none, so they could never match). Refused when true.
+FUSION_FILTER_ZONE_KEYS = ("face_up_only", "face_down_only", "exclude_self", "defense_only", "special_summoned",
+                           "highest_atk", "atk_max_lp")
+
+
+def _fusion_summon_args(step: dict, card_id: str, filters: FilterTable) -> tuple[str, str, str, str, str]:
+    """SK_FUSION_SUMMON: (a0, a1, a2, s0, filter index). Refuses any key but from, materials and filter."""
+    where = f"scripts ({card_id}) SK_FUSION_SUMMON"
+    spec = SKELETON_SPECS["SK_FUSION_SUMMON"]
+    unknown = set(step) - {"op"} - spec["keys"]
+    if unknown:
+        raise SystemExit(f"{where}: unknown keys {sorted(unknown)}")
+    missing = spec["required"] - set(step)
+    if missing:
+        raise SystemExit(f"{where}: missing keys {sorted(missing)}")
+    zones = step["from"]
+    if not isinstance(zones, list) or not zones:
+        raise SystemExit(f"{where}: from must be a non-empty list of HAND, FIELD or GRAVEYARD")
+    for zone in zones:
+        if not isinstance(zone, str) or zone not in FUSION_FROM_ENUM:
+            raise SystemExit(f"{where}: from {zone!r} is not one of {list(FUSION_FROM_ORDER)}")
+    if len(set(zones)) != len(zones):
+        raise SystemExit(f"{where}: from repeats a zone")
+    a1 = "(" + " | ".join(FUSION_FROM_ENUM[z] for z in FUSION_FROM_ORDER if z in zones) + ")"
+
+    materials = step.get("materials", "SEND")
+    if not isinstance(materials, str) or materials not in FUSION_MATERIALS_ENUM:
+        raise SystemExit(f"{where}: materials {materials!r} is not one of {sorted(FUSION_MATERIALS_ENUM)}")
+
+    filter_index = "0"
+    if "filter" in step:
+        fspec = step["filter"]
+        if not isinstance(fspec, dict):
+            raise SystemExit(f"{where}: filter must be an object")
+        if fspec.get("card_kind", "ANY") not in FUSION_RESULT_KINDS:
+            raise SystemExit(f"{where}: filter card_kind must be ANY or MONSTER (the Fusion result is a monster)")
+        for key in FUSION_FILTER_ZONE_KEYS:
+            if fspec.get(key) is True:
+                raise SystemExit(f"{where}: filter flag {key} needs a zone; the Fusion result has none")
+        filter_index = str(filters.index_for(fspec, card_id))
+    return "0", a1, "0", FUSION_MATERIALS_ENUM[materials], filter_index
+
+
 def _skeleton_args(step: dict, card_id: str, filters: FilterTable,
                    trigger: Optional[str] = None) -> tuple[str, str, str, str, str]:
     """(a0, a1, a2, s0, filter index) for an SK_ step; enforces the per-op key table."""
@@ -1142,6 +1198,8 @@ def _skeleton_args(step: dict, card_id: str, filters: FilterTable,
         return _token_args(step, card_id, filters, trigger)
     if op == "SK_CHANGE_LP_PER_COUNT":
         return _change_lp_per_count_args(step, card_id, filters)
+    if op == "SK_FUSION_SUMMON":
+        return _fusion_summon_args(step, card_id, filters)
     if "target" in step:
         return _target_args(step, card_id, filters)
     where = f"scripts ({card_id}) {op}"
@@ -1311,6 +1369,8 @@ def emit_steps(card_id: str, symbol: str, steps: list[dict], filters: FilterTabl
                              f"TRAP_ON_OPP_SPELL entry")
         if op == "SK_NEGATE_ATTACK" and trigger != "TRAP_ON_ATTACK":
             raise SystemExit(f"scripts ({card_id}): SK_NEGATE_ATTACK is only valid in a TRAP_ON_ATTACK entry")
+        if op == "SK_FUSION_SUMMON" and trigger != "ACTIVATE":
+            raise SystemExit(f"scripts ({card_id}): SK_FUSION_SUMMON is only valid in an ACTIVATE SPELL entry")
         _check_target_for_trigger(step, trigger, f"scripts ({card_id}) {op}")
         if isinstance(step.get("filter"), dict) and step["filter"].get("highest_atk") is True:
             _check_highest_atk_step(step, card_id)
@@ -1587,6 +1647,11 @@ def _expand_trigger_entry(s: dict, where: str) -> dict:
                              f"(the binder stays face-up), or trigger TRAP_ON_ATTACK with until END_OF_TURN")
         elif s.get("kind") != "SPELL":
             raise SystemExit(f"{where}: SK_BIND needs kind SPELL")
+    if "SK_FUSION_SUMMON" in ops:
+        if trigger != "ACTIVATE" or kind != "SPELL":
+            raise SystemExit(f"{where}: SK_FUSION_SUMMON needs trigger ACTIVATE and kind SPELL")
+        if s.get("stays_on_field", False):
+            raise SystemExit(f"{where}: SK_FUSION_SUMMON needs no stays_on_field (the Spell is used up)")
 
     auto_show = s.get("show_text", True) and trigger != "PERMANENT"
     auto_destroy = trigger in STAYS_ON_FIELD_TRIGGERS and not s.get("stays_on_field", False)
@@ -3090,6 +3155,68 @@ def check_monster_event_rows() -> None:
     print(f"monster event rows ok ({len(MONSTER_EVENT_ROW_WANT)} triggers)")
 
 
+# SK_FUSION_SUMMON: a one-shot Spell (ACTIVATE, kind SPELL) Fusion Summons from the materials' zones. Rendered by
+# check_skeleton_sample (check_fusion_summon). The sample shows the zone order, BANISH with HAND and a filter.
+FUSION_SUMMON_SAMPLE = {
+    "cardId": "DRAGONS_MIRROR", "kind": "SPELL", "trigger": "ACTIVATE",
+    "steps": [{"op": "SK_FUSION_SUMMON", "from": ["GRAVEYARD", "HAND", "FIELD"], "materials": "BANISH",
+               "filter": {"card_kind": "MONSTER", "type": "DRAGON"}}],
+}
+_FUSION_STEP = {"op": "SK_FUSION_SUMMON", "from": ["FIELD", "GRAVEYARD"], "materials": "BANISH",
+                "filter": {"card_kind": "MONSTER", "type": "DRAGON"}}
+
+
+def _fusion_entry(step: dict, **over) -> dict:
+    entry = {"cardId": "DRAGONS_MIRROR", "kind": "SPELL", "trigger": "ACTIVATE", "steps": [step]}
+    entry.update(over)
+    return entry
+
+
+# SK_FUSION_SUMMON rejection cases: (entry, fragment of the SystemExit message).
+FUSION_SUMMON_REJECTS = [
+    (_fusion_entry({"op": "SK_FUSION_SUMMON"}), "missing keys ['from']"),
+    (_fusion_entry({"op": "SK_FUSION_SUMMON", "from": []}), "from must be a non-empty list"),
+    (_fusion_entry({"op": "SK_FUSION_SUMMON", "from": "FIELD"}), "from must be a non-empty list"),
+    (_fusion_entry({"op": "SK_FUSION_SUMMON", "from": ["DECK"]}), "from 'DECK' is not one of"),
+    (_fusion_entry({"op": "SK_FUSION_SUMMON", "from": ["FIELD", "FIELD"]}), "from repeats a zone"),
+    (_fusion_entry({"op": "SK_FUSION_SUMMON", "from": ["FIELD"], "materials": "DESTROY"}),
+     "materials 'DESTROY' is not one of"),
+    (_fusion_entry({"op": "SK_FUSION_SUMMON", "from": ["FIELD"], "who": "SELF"}), "unknown keys ['who']"),
+    (_fusion_entry({"op": "SK_FUSION_SUMMON", "from": ["FIELD"], "count": 1}), "unknown keys ['count']"),
+    (_fusion_entry({"op": "SK_FUSION_SUMMON", "from": ["FIELD"], "pick": True}), "unknown keys ['pick']"),
+    (_fusion_entry({"op": "SK_FUSION_SUMMON", "from": ["FIELD"], "filter": {"card_kind": "SPELL"}}),
+     "filter card_kind must be ANY or MONSTER"),
+    (_fusion_entry({"op": "SK_FUSION_SUMMON", "from": ["FIELD"], "filter": {"face_up_only": True}}),
+     "filter flag face_up_only needs a zone"),
+    (_fusion_entry({"op": "SK_FUSION_SUMMON", "from": ["FIELD"], "filter": {"card_kind": "MONSTER", "bogus": 1}}),
+     "unknown keys ['bogus']"),
+    (_fusion_entry(dict(_FUSION_STEP), trigger="IGNITION", kind=None), "SK_FUSION_SUMMON needs trigger ACTIVATE"),
+    (_fusion_entry(dict(_FUSION_STEP), kind="TRAP"), "SK_FUSION_SUMMON needs trigger ACTIVATE and kind SPELL"),
+    (_fusion_entry(dict(_FUSION_STEP), stays_on_field=True), "SK_FUSION_SUMMON needs no stays_on_field"),
+    ({"cardId": "DRAGONS_MIRROR", "kind": "SPELL", "steps": [dict(_FUSION_STEP)]},
+     "SK_FUSION_SUMMON is only valid in an ACTIVATE SPELL entry"),
+]
+
+
+def check_fusion_summon() -> None:
+    """Every rejected SK_FUSION_SUMMON shape must raise with its fragment; the sample must render its encoded row."""
+    for entry, fragment in FUSION_SUMMON_REJECTS:
+        clean = {k: v for k, v in entry.items() if v is not None}
+        try:
+            render_scripts_table([clean], "in-memory fusion summon rejection")
+        except SystemExit as exc:
+            if fragment not in str(exc):
+                raise SystemExit(f"SK_FUSION_SUMMON {clean}: message {exc} lacks {fragment!r}")
+            continue
+        raise SystemExit(f"SK_FUSION_SUMMON {clean} was accepted; it must be rejected")
+    text = render_scripts_table([FUSION_SUMMON_SAMPLE], "in-memory fusion summon sample")
+    want = ("{ EFFECT_SCRIPT_SK_FUSION_SUMMON, 0, (EFFECT_FUSION_FROM_HAND | EFFECT_FUSION_FROM_FIELD | "
+            "EFFECT_FUSION_FROM_GRAVEYARD), 0, EFFECT_FUSION_BANISH, 1 },")
+    if want not in text:
+        raise SystemExit(f"SK_FUSION_SUMMON sample row missing: {want}")
+    print(f"SK_FUSION_SUMMON rejections ok ({len(FUSION_SUMMON_REJECTS)} cases)")
+
+
 def check_skeleton_sample() -> int:
     """Render in-memory scripts that use every SK_ op and every trigger; write nothing."""
     text = render_scripts_table([SKELETON_SAMPLE_SCRIPT], "in-memory skeleton sample")
@@ -3097,6 +3224,8 @@ def check_skeleton_sample() -> int:
     text += render_scripts_table(SKELETON_TRIGGER_SAMPLES, "in-memory trigger samples")
     # SK_BIND is only legal in a stays_on_field ACTIVATE entry, so it has its own sample.
     text += render_scripts_table([BIND_TRIGGER_SAMPLE], "in-memory bind sample")
+    # SK_FUSION_SUMMON is only legal in an ACTIVATE SPELL entry, so it has its own sample (check_fusion_summon).
+    text += render_scripts_table([FUSION_SUMMON_SAMPLE], "in-memory fusion summon sample")
     # Trap window: a continuous TRAP_ON_ATTACK trap with a target ATTACKER step (its own render).
     text += render_scripts_table([TRAP_WINDOW_SAMPLE], "in-memory trap window sample")
     missing = [c for c in OP_ENUM.values() if c.startswith("EFFECT_SCRIPT_SK_")
@@ -3144,6 +3273,7 @@ def check_skeleton_sample() -> int:
     check_lp_formula()
     check_prior_count_and_filters()
     check_deck_draw_flip()
+    check_fusion_summon()
     return 0
 
 

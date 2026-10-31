@@ -354,6 +354,17 @@ u8 EffectSkeleton_StepHasTargetAfter(const struct EffectScriptStep *step, const 
  * in that row. FALSE for every other step. Counts only. */
 u8 EffectSkeleton_StepFreesMonsterZone(const struct EffectScriptStep *step, const struct EffectRunCtx *run);
 
+/* SK_FUSION_SUMMON (effect_skeleton_fusion.c): a1 = zone mask of the materials (EFFECT_FUSION_FROM_*, a1 & EFFECT_STEP_A1_MASK),
+ * s0 = EFFECT_FUSION_SEND or EFFECT_FUSION_BANISH, filter (on the Fusion result). Only in an ACTIVATE SPELL entry. The gate
+ * counts the feasible recipes (Extra Deck gated for the player) and needs an empty monster zone; it changes nothing. */
+#define EFFECT_FUSION_FROM_HAND 0x01
+#define EFFECT_FUSION_FROM_FIELD 0x02
+#define EFFECT_FUSION_FROM_GRAVEYARD 0x04
+#define EFFECT_FUSION_SEND 0
+#define EFFECT_FUSION_BANISH 1
+u8 EffectSkeleton_FusionSummonHasTarget(const struct EffectScriptStep *step, const struct EffectRunCtx *run);
+enum DuelActionResult EffectSkeleton_FusionSummon(const struct EffectScriptStep *step, const struct EffectRunCtx *run);
+
 /* Trigger guards (effect_skeleton_triggers.c): EffectCheckFn for the registry rows generated from
  * "trigger" entries in tools/effect_scripts_manifest.json. */
 struct EffectCtx;

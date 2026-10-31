@@ -361,7 +361,7 @@ class TestScreenshotLayoutAndTally(unittest.TestCase):
         self.assertIn('static const u8 sShot_Title_PaladinOfWhiteDragon[] APPEND_RODATA = "Paladin of White Dragon";',
                       _read(MECH_SCRIPTS))
         names = re.findall(r"MECHANICS_TUTORIAL_ENTRY\((\w+),", _read(MECH_TABLE))
-        self.assertEqual(len(names), 36)  # C4b appends MST (--layout 35) and Kaibaman (--layout 36). S8 appends Tornado Bird (--layout 34). S7a appends White-Horned Dragon (--layout 32); S7b appends Wild Nature's Release (--layout 33)
+        self.assertEqual(len(names), 37)  # B1 appends Dragon's Mirror (--layout 37). C4b appends MST (--layout 35) and Kaibaman (--layout 36). S8 appends Tornado Bird (--layout 34). S7a appends White-Horned Dragon (--layout 32); S7b appends Wild Nature's Release (--layout 33)
         self.assertEqual(names[30], "sScreenshotLayout_PaladinOfWhiteDragon")  # --layout 31
 
     def test_paladin_layout_has_a_face_up_attacker_and_a_face_down_defense_target(self):
@@ -397,7 +397,8 @@ class TestOpValuesAreStable(unittest.TestCase):
     def test_atk_scale_keeps_the_value_it_had_before_s6b(self):
         ops = self._ops()
         self.assertEqual(ops.index("EFFECT_SCRIPT_SK_ATK_SCALE"), 55)  # 55 at HEAD (315a926) and before S6b
-        self.assertEqual(ops[-2:], ["EFFECT_SCRIPT_SK_RETURN_TO_DECK", "EFFECT_SCRIPT_SK_CHANGE_LP_PER_COUNT"])  # S7b appends SK_RETURN_TO_DECK after SK_COIN; the per-count LP op is appended last
+        self.assertEqual(ops[-3:-1], ["EFFECT_SCRIPT_SK_RETURN_TO_DECK", "EFFECT_SCRIPT_SK_CHANGE_LP_PER_COUNT"])  # S7b appends SK_RETURN_TO_DECK after SK_COIN; the per-count LP op follows it. B1 appends SK_FUSION_SUMMON last
+        self.assertEqual(ops[-1], "EFFECT_SCRIPT_SK_FUSION_SUMMON")  # B1 appends SK_FUSION_SUMMON
 
     def test_the_generator_maps_names_not_numbers(self):
         self.assertEqual(GEN.OP_ENUM["SK_ATK_SCALE"], "EFFECT_SCRIPT_SK_ATK_SCALE")

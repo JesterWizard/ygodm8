@@ -913,3 +913,33 @@ const struct TimedDuelLayout sScreenshotLayout_Kaibaman APPEND_RODATA = {
   2,
   CARD_NONE,
 };
+
+/* DRAGON'S MIRROR: Dragon's Mirror is in the player's hand (hands[0]). Blue-Eyes White Dragon is face-up in the player's monster
+ * row (board row 2, cols 0-1) and one more is in the player's Graveyard (graveyard[0]): the three materials of Blue-Eyes
+ * Ultimate Dragon, split between the field and the GY. The opponent's Kuriboh is face-up in its monster row (board row 1, col 0).
+ * turnNumber 2. Inputs: A on Dragon's Mirror in the hand, activate it, then pick Blue-Eyes Ultimate Dragon from the list. Expect
+ * the two field and one GY Blue-Eyes White Dragon to be banished, Blue-Eyes Ultimate Dragon to be Fusion Summoned to the player's
+ * monster row, and Dragon's Mirror in the GY. The player's Extra Deck must hold Blue-Eyes Ultimate Dragon (the layout does not set
+ * the Extra Deck; with enable_extra_deck and no such card the Spell's gate refuses the activation). */
+const struct TimedDuelLayout sScreenshotLayout_DragonsMirror APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(KURIBOH), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(BLUE_EYES_WHITE_DRAGON), TD_ATK(BLUE_EYES_WHITE_DRAGON), TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_FACEUP(DRAGONS_MIRROR), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { BLUE_EYES_WHITE_DRAGON },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+};

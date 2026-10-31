@@ -2471,6 +2471,13 @@ static const struct EffectScriptStep sANCIENT_GEAR_FRAMESteps[] __attribute__((s
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
+static const struct EffectScriptStep sDRAGONS_MIRRORSteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_FUSION_SUMMON, 0, (EFFECT_FUSION_FROM_FIELD | EFFECT_FUSION_FROM_GRAVEYARD), 0, EFFECT_FUSION_BANISH, 15 },
+  { EFFECT_SCRIPT_SK_DESTROY_SELF, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
 static const struct EffectScript sEffectScripts[] __attribute__((section(".text"))) = {
   {
     ONE_DAY_OF_PEACE,
@@ -6316,6 +6323,17 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     EFFECT_KIND_ACTIVATED,
     ARRAY_COUNT(sANCIENT_GEAR_FRAMESteps),
     sANCIENT_GEAR_FRAMESteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+    0,
+    0,
+  },
+  {
+    DRAGONS_MIRROR,
+    EFFECT_KIND_SPELL,
+    ARRAY_COUNT(sDRAGONS_MIRRORSteps),
+    sDRAGONS_MIRRORSteps,
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,

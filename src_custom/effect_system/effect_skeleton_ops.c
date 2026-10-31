@@ -2345,6 +2345,8 @@ u8 EffectSkeleton_StepHasTargetAfter(const struct EffectScriptStep *step, const 
     if (plain.a1 == EFFECT_ZONE_DECK || plain.a1 > EFFECT_ZONE_GRAVEYARD)
       return FALSE;
     return PerCountTotal(&plain, run) > 0;
+  case EFFECT_SCRIPT_SK_FUSION_SUMMON:
+    return EffectSkeleton_FusionSummonHasTarget(&plain, run);
   default:
     return TRUE;
   }
@@ -2416,7 +2418,9 @@ static enum DuelActionResult BindOneTarget(const struct EffectScriptStep *step,
 u8 EffectSkeleton_IsSkeletonOp(u8 op)
 {
   /* SK_COIN (after ATK_SCALE) is run by the script runner, not here; SK_RETURN_TO_DECK was appended after it, then
-   * SK_CHANGE_LP_PER_COUNT. */
+   * SK_CHANGE_LP_PER_COUNT. SK_FUSION_SUMMON (effect_skeleton_fusion.c) was appended after that. */
+  if (op == EFFECT_SCRIPT_SK_FUSION_SUMMON)
+    return TRUE;
   return (op >= EFFECT_SCRIPT_SK_DRAW && op <= EFFECT_SCRIPT_SK_ATK_SCALE) || op == EFFECT_SCRIPT_SK_RETURN_TO_DECK
       || op == EFFECT_SCRIPT_SK_CHANGE_LP_PER_COUNT;
 }
@@ -2514,6 +2518,8 @@ static enum DuelActionResult RunStepBody(const struct EffectScriptStep *step, co
     return StagePerCount(step, run);
   case EFFECT_SCRIPT_SK_CHANGE_LP_PER_COUNT:
     return ChangeLpPerCount(step, run);
+  case EFFECT_SCRIPT_SK_FUSION_SUMMON:
+    return EffectSkeleton_FusionSummon(step, run);
   case EFFECT_SCRIPT_SK_DESTROY_AT_END_PHASE:
     return ForEachWho(step, run, RecordDelayedDestroyFor);
   case EFFECT_SCRIPT_SK_BIND:

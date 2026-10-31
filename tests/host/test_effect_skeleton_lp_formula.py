@@ -196,8 +196,9 @@ class TestCSourceAndHeaders(unittest.TestCase):
         names = [line.strip().rstrip(",").split("=")[0].strip() for line in enum.splitlines()
                  if line.strip() and not line.strip().startswith("/*") and not line.strip().startswith("*")]
         names = [n for n in names if n.startswith("EFFECT_SCRIPT_")]
-        self.assertEqual(names[-1], "EFFECT_SCRIPT_SK_CHANGE_LP_PER_COUNT")
-        self.assertEqual(names[-2], "EFFECT_SCRIPT_SK_RETURN_TO_DECK")
+        self.assertEqual(names[-1], "EFFECT_SCRIPT_SK_FUSION_SUMMON")  # B1 appends SK_FUSION_SUMMON (last)
+        self.assertEqual(names[-2], "EFFECT_SCRIPT_SK_CHANGE_LP_PER_COUNT")  # B1: the per-count LP op is now second to last
+        self.assertEqual(names[-3], "EFFECT_SCRIPT_SK_RETURN_TO_DECK")  # B1: one op later (SK_FUSION_SUMMON appended)
 
     def test_lp_attacker_constant_is_defined_after_last_card(self):
         text = _read(SKELETON_H)
@@ -257,10 +258,10 @@ class TestLegacyRemoved(unittest.TestCase):
 
     def test_tally_total_and_rows(self):
         tally = _read(TALLY_MD)
-        self.assertIn("- `967` effects", tally)  # A1 removes seven rows (981 - 7)  # G10 removes five rows (1023 - 5)  # G9 removes ten rows (1033 - 10)  # G8 removes six rows (1039 - 6)  # G7 removes eight rows (1047 - 8)  # G6 removes nine rows (1056 - 9)  # G5 removes ten rows (1066 - 10)  # G4 removes eight rows (1074 - 8)  # G2 removes seven rows (1088 - 7)
+        self.assertIn("- `966` effects", tally)  # A1 removes seven rows (981 - 7)  # G10 removes five rows (1023 - 5)  # G9 removes ten rows (1033 - 10)  # G8 removes six rows (1039 - 6)  # G7 removes eight rows (1047 - 8)  # G6 removes nine rows (1056 - 9)  # G5 removes ten rows (1066 - 10)  # G4 removes eight rows (1074 - 8)  # G2 removes seven rows (1088 - 7)
         self.assertNotIn("magic_cylinder.c", tally)
         rows = [line for line in tally.splitlines() if line.startswith("| `")]
-        self.assertEqual(len(rows), 967)  # A1 removes seven rows (981 - 7)  # G10 removes five rows (1023 - 5)  # G9 removes ten rows (1033 - 10)  # G8 removes six rows (1039 - 6)  # G6 removes nine rows (1056 - 9)  # G1 removes six rows (1094 - 6)  # G2 removes seven rows (1088 - 7)
+        self.assertEqual(len(rows), 966)  # A1 removes seven rows (981 - 7)  # G10 removes five rows (1023 - 5)  # G9 removes ten rows (1033 - 10)  # G8 removes six rows (1039 - 6)  # G6 removes nine rows (1056 - 9)  # G1 removes six rows (1094 - 6)  # G2 removes seven rows (1088 - 7)
 
 
 class TestDocs(unittest.TestCase):

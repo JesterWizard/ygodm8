@@ -1634,7 +1634,8 @@
     {"cardId": "SHADDOLL_SQUAMATA", "trigger": "ON_FLIP", "opt": true, "steps": [{"op": "SK_DESTROY", "who": "BOTH", "zone": "MONSTERS", "count": 1, "pick": true}]},
     {"cardId": "FELIS_LIGHTSWORN_ARCHER", "trigger": "IGNITION", "opt": false, "steps": [{"op": "SK_SEND_SELF_TO_GY"}, {"op": "SK_DESTROY", "who": "OPP", "zone": "MONSTERS", "count": 1, "pick": true}, {"op": "SK_MILL", "who": "SELF", "count": 3}]},
     {"cardId": "ANCIENT_GEAR_FRAME", "trigger": "IGNITION", "steps": [{"op": "SK_DISCARD", "who": "SELF", "count": 1, "pick": true}, {"op": "SK_SEARCH", "count": 1, "filter": {"card_id": "ANCIENT_GEAR_GOLEM"}}]},
-    {"cardId": "CHAOS_ANCIENT_GEAR_GIANT", "trigger": "RULE", "rules": ["PIERCING"]}
+    {"cardId": "CHAOS_ANCIENT_GEAR_GIANT", "trigger": "RULE", "rules": ["PIERCING"]},
+    {"cardId": "DRAGONS_MIRROR", "kind": "SPELL", "trigger": "ACTIVATE", "meta": "NONE", "steps": [{"op": "SK_FUSION_SUMMON", "from": ["FIELD", "GRAVEYARD"], "materials": "BANISH", "filter": {"card_kind": "MONSTER", "type": "DRAGON"}}]}
   ],
   "effects": [
     {"cardId": "CARD_NONE", "kind": "SPELL", "type": "CONTINUOUS", "code": "ON_DAMAGE_CALC",

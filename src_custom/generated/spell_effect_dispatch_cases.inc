@@ -245,9 +245,6 @@
     case DOUBLE_TOOL_C_AND_D:
       EffectDOUBLE_TOOL_C_AND_D();
       return;
-    case DRAGONS_MIRROR:
-      EffectDRAGONS_MIRROR();
-      return;
     case DRAGON_RAVINE:
       EffectDRAGON_RAVINE();
       return;

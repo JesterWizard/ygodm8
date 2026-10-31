@@ -81,7 +81,6 @@ extern void EffectDOCTOR_D(void);
 extern void EffectDOUBLE_SPELL(void);
 extern void EffectDoubleSummon(void);
 extern void EffectDOUBLE_TOOL_C_AND_D(void);
-extern void EffectDRAGONS_MIRROR(void);
 extern void EffectDRAGON_RAVINE(void);
 extern void EffectDRAGON_SHRINE(void);
 extern void EffectDustTornado(void);

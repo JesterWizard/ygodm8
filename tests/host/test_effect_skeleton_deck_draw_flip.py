@@ -155,8 +155,9 @@ class EnumAndReservationTests(unittest.TestCase):
         self.assertEqual(atk, ["EFFECT_ATK_DOUBLE", "EFFECT_ATK_HALF", "EFFECT_ATK_ZERO", "EFFECT_ATK_ADD_DEF"])
 
         ops = _enum_names(EFFECT_SCRIPTS_H.read_text(encoding="utf-8"), "EffectScriptStepOp")
-        self.assertEqual(ops[-1], "EFFECT_SCRIPT_SK_CHANGE_LP_PER_COUNT")  # appended after SK_RETURN_TO_DECK
-        self.assertEqual(ops[-3], "EFFECT_SCRIPT_SK_COIN")
+        self.assertEqual(ops[-1], "EFFECT_SCRIPT_SK_FUSION_SUMMON")  # B1 appends SK_FUSION_SUMMON (last)
+        self.assertEqual(ops[-2], "EFFECT_SCRIPT_SK_CHANGE_LP_PER_COUNT")  # appended after SK_RETURN_TO_DECK (B1: now second to last)
+        self.assertEqual(ops[-4], "EFFECT_SCRIPT_SK_COIN")  # B1 appends SK_FUSION_SUMMON: COIN moves one place further from the end
 
     def test_event_handler_reservation_covers_every_event(self):
         ram = RAM_MAP.read_text(encoding="utf-8")
