@@ -242,9 +242,6 @@
     case DOCTOR_D:
       EffectDOCTOR_D();
       return;
-    case DOUBLE_CYCLONE:
-      EffectDOUBLE_CYCLONE();
-      return;
     case DOUBLE_SPELL:
       EffectDOUBLE_SPELL();
       return;
@@ -691,9 +688,6 @@
       return;
     case SHINING_SARCOPHAGUS:
       EffectSHINING_SARCOPHAGUS();
-      return;
-    case SILVERS_CRY:
-      EffectSILVERS_CRY();
       return;
     case SKYSCRAPER_2_HERO_CITY:
       EffectSKYSCRAPER_2_HERO_CITY();

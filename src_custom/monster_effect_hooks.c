@@ -641,14 +641,10 @@ unsigned char CanActivateRAINBOW_DARK_DRAGON(void);
 void ActivateRAINBOW_DARK_DRAGONEffect(void);
 unsigned char CanActivateROAD_SYNCHRON(void);
 void ActivateROAD_SYNCHRONEffect(void);
-unsigned char CanActivateROAD_WARRIOR(void);
-void ActivateROAD_WARRIOREffect(void);
 unsigned char CanActivateSILENT_MAGICIAN_LV8(void);
 void ActivateSILENT_MAGICIAN_LV8Effect(void);
 unsigned char CanActivateSIMORGH_BIRD_OF_ANCESTRY(void);
 void ActivateSIMORGH_BIRD_OF_ANCESTRYEffect(void);
-unsigned char CanActivateSPELL_STRIKER(void);
-void ActivateSPELL_STRIKEREffect(void);
 unsigned char CanActivateT_G_HYPER_LIBRARIAN(void);
 void ActivateT_G_HYPER_LIBRARIANEffect(void);
 unsigned char CanActivateTATSUNOKO(void);
@@ -681,8 +677,6 @@ unsigned char CanActivateAMAZONESS_BABY_TIGER(void);
 void ActivateAMAZONESS_BABY_TIGEREffect(void);
 unsigned char CanActivateAMAZONESS_EMPRESS(void);
 void ActivateAMAZONESS_EMPRESSEffect(void);
-unsigned char CanActivateAMAZONESS_PET_LIGER(void);
-void ActivateAMAZONESS_PET_LIGEREffect(void);
 unsigned char CanActivateAMAZONESS_PET_LIGER_KING(void);
 void ActivateAMAZONESS_PET_LIGER_KINGEffect(void);
 unsigned char CanActivateAMAZONESS_PRINCESS(void);
@@ -723,10 +717,6 @@ unsigned char CanActivateCLEAR_VICE_DRAGON(void);
 void ActivateCLEAR_VICE_DRAGONEffect(void);
 unsigned char CanActivateCYBERNETIC_MAGICIAN(void);
 void ActivateCYBERNETIC_MAGICIANEffect(void);
-unsigned char CanActivateDARKLORD_DESIRE(void);
-void ActivateDARKLORD_DESIREEffect(void);
-unsigned char CanActivateDEEP_SEA_DIVA(void);
-void ActivateDEEP_SEA_DIVAEffect(void);
 unsigned char CanActivateDIVINER_OF_THE_HERALD(void);
 void ActivateDIVINER_OF_THE_HERALDEffect(void);
 unsigned char CanActivateELDER_ENTITY_NORDEN(void);
@@ -751,8 +741,6 @@ unsigned char CanActivateGRAVEKEEPERS_AMBUSHER(void);
 void ActivateGRAVEKEEPERS_AMBUSHEREffect(void);
 unsigned char CanActivateGRAVEKEEPERS_COMMANDANT(void);
 void ActivateGRAVEKEEPERS_COMMANDANTEffect(void);
-unsigned char CanActivateGRAVEKEEPERS_DESCENDANT(void);
-void ActivateGRAVEKEEPERS_DESCENDANTEffect(void);
 unsigned char CanActivateGRAVEKEEPERS_HEADMAN(void);
 void ActivateGRAVEKEEPERS_HEADMANEffect(void);
 unsigned char CanActivateGRAVEKEEPERS_HERATIC(void);
@@ -775,8 +763,6 @@ unsigned char CanActivateHELIOS_DUO_MEGISTUS(void);
 void ActivateHELIOS_DUO_MEGISTUSEffect(void);
 unsigned char CanActivateHELIOS_THE_PRIMORDIAL_SUN(void);
 void ActivateHELIOS_THE_PRIMORDIAL_SUNEffect(void);
-unsigned char CanActivateLADY_OF_D(void);
-void ActivateLADY_OF_DEffect(void);
 unsigned char CanActivateLEVEL_EATER(void);
 void ActivateLEVEL_EATEREffect(void);
 unsigned char CanActivateLIGHTRAY_DAEDALUS(void);
@@ -2915,20 +2901,12 @@ FAILED:
     ActivateROAD_SYNCHRONEffect();
     return;
   }
-  if (gMonEffect.id == ROAD_WARRIOR) {
-    ActivateROAD_WARRIOREffect();
-    return;
-  }
   if (gMonEffect.id == SILENT_MAGICIAN_LV8) {
     ActivateSILENT_MAGICIAN_LV8Effect();
     return;
   }
   if (gMonEffect.id == SIMORGH_BIRD_OF_ANCESTRY) {
     ActivateSIMORGH_BIRD_OF_ANCESTRYEffect();
-    return;
-  }
-  if (gMonEffect.id == SPELL_STRIKER) {
-    ActivateSPELL_STRIKEREffect();
     return;
   }
   if (gMonEffect.id == T_G_HYPER_LIBRARIAN) {
@@ -2993,10 +2971,6 @@ FAILED:
   }
   if (gMonEffect.id == AMAZONESS_EMPRESS) {
     ActivateAMAZONESS_EMPRESSEffect();
-    return;
-  }
-  if (gMonEffect.id == AMAZONESS_PET_LIGER) {
-    ActivateAMAZONESS_PET_LIGEREffect();
     return;
   }
   if (gMonEffect.id == AMAZONESS_PET_LIGER_KING) {
@@ -3079,14 +3053,6 @@ FAILED:
     ActivateCYBERNETIC_MAGICIANEffect();
     return;
   }
-  if (gMonEffect.id == DARKLORD_DESIRE) {
-    ActivateDARKLORD_DESIREEffect();
-    return;
-  }
-  if (gMonEffect.id == DEEP_SEA_DIVA) {
-    ActivateDEEP_SEA_DIVAEffect();
-    return;
-  }
   if (gMonEffect.id == DIVINER_OF_THE_HERALD) {
     ActivateDIVINER_OF_THE_HERALDEffect();
     return;
@@ -3136,10 +3102,6 @@ FAILED:
     ActivateGRAVEKEEPERS_COMMANDANTEffect();
     return;
   }
-  if (gMonEffect.id == GRAVEKEEPERS_DESCENDANT) {
-    ActivateGRAVEKEEPERS_DESCENDANTEffect();
-    return;
-  }
   if (gMonEffect.id == GRAVEKEEPERS_HEADMAN) {
     ActivateGRAVEKEEPERS_HEADMANEffect();
     return;
@@ -3182,10 +3144,6 @@ FAILED:
   }
   if (gMonEffect.id == HELIOS_THE_PRIMORDIAL_SUN) {
     ActivateHELIOS_THE_PRIMORDIAL_SUNEffect();
-    return;
-  }
-  if (gMonEffect.id == LADY_OF_D) {
-    ActivateLADY_OF_DEffect();
     return;
   }
   if (gMonEffect.id == LEVEL_EATER) {

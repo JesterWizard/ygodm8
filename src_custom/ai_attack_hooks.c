@@ -41,7 +41,6 @@
 #include "hero_flash.h"
 #include "morphtronic_boarden.h"
 #include "atlantean_dragoons.h"
-#include "spell_striker.h"
 #include "mucus_yolk.h"
 #include "harpies_pet_phantasmal_dragon.h"
 #include "jowls_of_dark_demise.h"
@@ -209,7 +208,6 @@ static void AiAttackDirect(struct DuelCard *attacker) {
       && !CanInfectedMailMonsterAttackDirectly(attacker)
       && !MorphtronicBoarden_CanMorphtronicAttackDirectly(attacker)
       && !AtlanteanDragoons_CanSeaSerpentAttackDirectly(attacker)
-      && !CanSpellStrikerAttackDirectly(attacker->id)
       && !CanMucusYolkAttackDirectly(attacker->id)
       && !HarpiesPetPhantasmalDragon_CanAttackDirectly(attacker)
       && !Effect_ZoneHasRule(attacker, EFFECT_RULE_DIRECT_ATTACK))

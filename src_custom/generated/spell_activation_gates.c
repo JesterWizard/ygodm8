@@ -47,7 +47,6 @@ extern u8 CanActivateDelinquentDuo(void);
 extern u8 CanActivateDESTINY_DRAW(void);
 extern u8 CanActivateDE_SYNCHRO(void);
 extern u8 CanActivateDIMENSION_FUSION(void);
-extern u8 CanActivateDOUBLE_CYCLONE(void);
 extern u8 CanActivateDOUBLE_SPELL(void);
 extern u8 CanActivateDOUBLE_TOOL_C_AND_D(void);
 extern u8 CanActivateDRAGON_SHRINE(void);
@@ -147,7 +146,6 @@ static const struct SpellActivationGateEntry sSpellActivationGates[] __attribute
   { DESTINY_DRAW, CanActivateDESTINY_DRAW, TRUE },
   { DE_SYNCHRO, CanActivateDE_SYNCHRO, TRUE },
   { DIMENSION_FUSION, CanActivateDIMENSION_FUSION, TRUE },
-  { DOUBLE_CYCLONE, CanActivateDOUBLE_CYCLONE, TRUE },
   { DOUBLE_SPELL, CanActivateDOUBLE_SPELL, TRUE },
   { DOUBLE_TOOL_C_AND_D, CanActivateDOUBLE_TOOL_C_AND_D, TRUE },
   { DRAGON_SHRINE, CanActivateDRAGON_SHRINE, TRUE },

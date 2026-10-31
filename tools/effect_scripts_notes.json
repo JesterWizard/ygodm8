@@ -18,6 +18,12 @@
         "note": "Activate = continuous place; battle ATK via ON_DAMAGE_CALC"
       }
     ],
+    "AMAZONESS_PET_LIGER": [
+      {
+        "entry": "RULE",
+        "note": "Entry gives the restriction only. Dropped: the -800 ATK after-damage effect (no 800 stage), the once-per-battle +500 ATK, and the current IGNITION (-1000 and own lock). Matching Amazoness is by name, as in Duel_IsAmazonessCard."
+      }
+    ],
     "AMAZONESS_TIGER": [
       {
         "entry": "PERMANENT",
@@ -244,6 +250,12 @@
         "note": "Approved: As long as this card is face-up in Defense Position on your side: Gain 1000 LP during each of your Standby Phases. Replaces the legacy turn effect in turn_effects/dancing_fairy.c."
       }
     ],
+    "DARKLORD_DESIRE": [
+      {
+        "entry": "IGNITION",
+        "note": "Two deviations. (1) SK_DESTROY destroys rather than sends to the GY (same path as the C). (2) The stage step is not conditioned on the target: the ATK drop is applied even when the target would not be sent (the printed 'if it does' is not expressible). Once per turn comes from the IGNITION default (opt true)."
+      }
+    ],
     "DARKNESS_NEOSPHERE": [
       {
         "entry": "IGNITION",
@@ -309,6 +321,12 @@
         "note": "Destroy, not tribute: the monster's on-destroy effects fire, and the destroy is a cursor pick (human) or the AI's first match. Main Phase 1 is not enforced. Level is read from card data (base), not the field value. With no other monster the entry is refused."
       }
     ],
+    "DEEP_SEA_DIVA": [
+      {
+        "entry": "ON_SUMMON",
+        "note": "ON_SUMMON fires for any summon mode, so a Special Summon of this card also summons from the Deck (the printed and C text are Normal Summon only). Same deviation as the approved Venus conversion; designer to confirm."
+      }
+    ],
     "DESTINY_HERO_DASHER": [
       {
         "entry": "IGNITION",
@@ -355,6 +373,12 @@
       {
         "entry": "ON_BATTLE_DAMAGE",
         "note": "When this card inflicts battle damage to your opponent: they discard 1 random card from their hand."
+      }
+    ],
+    "DOUBLE_CYCLONE": [
+      {
+        "entry": "ACTIVATE",
+        "note": "none (the cancel-after-commit case is the documented ACTIVATE cancel limitation)."
       }
     ],
     "DRAGON_S_RAGE": [
@@ -541,6 +565,12 @@
         "note": "If this card is Summoned: Inflict 500 damage to your opponent."
       }
     ],
+    "GRAVEKEEPERS_DESCENDANT": [
+      {
+        "entry": "IGNITION",
+        "note": "opt: false, since the printed text has no once-per-turn (the C is usage-table only). The cost is a Tribute (send to GY), where the C destroys the Gravekeeper."
+      }
+    ],
     "GRAVITY_BIND": [
       {
         "entry": "RULE",
@@ -658,6 +688,12 @@
       {
         "entry": "ON_OPP_SUMMON",
         "note": "Designer decision (S2 pilot): when the opponent Normal or Special Summons a face-up monster with 1400 or less ATK, destroy it (while this card is face-up). Summon procedures: none."
+      }
+    ],
+    "LADY_OF_D": [
+      {
+        "entry": "RULE",
+        "note": "Dropped: the destroy replacement (not coded) and the IGNITION discard stand-in (not printed). The grant reads face-up Dragons only, the same as the C's face-up test."
       }
     ],
     "LEGENDARY_FLAME_LORD": [
@@ -1168,6 +1204,12 @@
       {
         "entry": "ACTIVATE",
         "note": "Approved: Special Summon up to 1 Ancient Gear Golem from your hand and up to 1 from your Deck, ignoring its Summoning conditions. Deviation: the printed send-3 cost, the mass destroy and the Normal Summon / Set lock are dropped (the lock restricted the player, not a summon condition of the card). Each summon step takes at most 1; the Golem is chosen by card id, not by name."
+      }
+    ],
+    "SPELL_STRIKER": [
+      {
+        "entry": "RULE",
+        "note": "Entry covers the direct attack only. The clause 'You take no battle damage from attacks involving this card' is dropped (no RULE flag)."
       }
     ],
     "SPHINX_TELEIA": [

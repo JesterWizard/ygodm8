@@ -147,11 +147,11 @@ class TestGeneratedTables(unittest.TestCase):
     def test_valkyria_grant_row_carries_its_filter_and_flag(self):
         match = re.search(r"\{ MAGICIANS_VALKYRIA, EFFECT_WHO_SELF, (\d+), EFFECT_RULE_CANNOT_BE_ATTACKED \},", self.scripts)
         self.assertIsNotNone(match)
-        self.assertIn("#define EFFECT_GRANT_ROW_COUNT 4", self.scripts)
+        self.assertIn("#define EFFECT_GRANT_ROW_COUNT 6", self.scripts)
 
     def test_rule_rows_for_the_new_flags(self):
         self.assertIn("  { MARSHMALLON, EFFECT_RULE_CANNOT_BE_DESTROYED_BY_BATTLE, 0 },", self.registry)
-        self.assertIn("#define EFFECT_RULE_ROW_COUNT 38", self.registry)
+        self.assertIn("#define EFFECT_RULE_ROW_COUNT 39", self.registry)
         self.assertNotIn("MAGICIANS_VALKYRIA, EFFECT_RULE_CANNOT_BE_ATTACKED", self.registry.split("sEffectRuleRows")[1][:400])
 
     def test_attack_events_are_registered_and_marshmallon_is_after_damage(self):

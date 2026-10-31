@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `997` effects
+- `988` effects
 
 ## Tally
 
@@ -524,7 +524,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Shaddoll Hound` | `src_custom/activated_effects/shaddoll_hound.c` |
 | `trap_effects` | `Shaddoll Schism` | `src_custom/trap_effects/shaddoll_schism.c` |
 | `activated_effects` | `Shaddoll Squamata` | `src_custom/activated_effects/shaddoll_squamata.c` |
-| `spell_effects` | `Silvers Cry` | `src_custom/spell_effects/silvers_cry.c` |
 | `trap_effects` | `Snake Deitys Command` | `src_custom/trap_effects/snake_deitys_command.c` |
 | `spell_effects` | `Snake Rain` | `src_custom/spell_effects/snake_rain.c` |
 | `trap_effects` | `Snake Whistle` | `src_custom/trap_effects/snake_whistle.c` |
@@ -813,13 +812,11 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `spell_effects` | `Pseudo Space` | `src_custom/spell_effects/pseudo_space.c` |
 | `activated_effects` | `Rainbow Dark Dragon` | `src_custom/activated_effects/rainbow_dark_dragon.c` |
 | `activated_effects` | `Road Synchron` | `src_custom/activated_effects/road_synchron.c` |
-| `activated_effects` | `Road Warrior` | `src_custom/activated_effects/road_warrior.c` |
 | `trap_effects` | `Scrap Iron Scarecrow` | `src_custom/trap_effects/scrap_iron_scarecrow.c` |
 | `activated_effects` | `Silent Magician Lv8` | `src_custom/activated_effects/silent_magician_lv8.c` |
 | `activated_effects` | `Simorgh Bird Of Ancestry` | `src_custom/activated_effects/simorgh_bird_of_ancestry.c` |
 | `spell_effects` | `Spell Chronicle` | `src_custom/spell_effects/spell_chronicle.c` |
 | `spell_effects` | `Overflowing Treasure` | `src_custom/spell_effects/overflowing_treasure.c` |
-| `activated_effects` | `Spell Striker` | `src_custom/activated_effects/spell_striker.c` |
 | `activated_effects` | `T G Hyper Librarian` | `src_custom/activated_effects/t_g_hyper_librarian.c` |
 | `activated_effects` | `Tatsunoko` | `src_custom/activated_effects/tatsunoko.c` |
 | `activated_effects` | `Time Thief Redoer` | `src_custom/activated_effects/time_thief_redoer.c` |
@@ -841,7 +838,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Amazoness Augusta` | `src_custom/activated_effects/amazoness_augusta.c` |
 | `activated_effects` | `Amazoness Baby Tiger` | `src_custom/activated_effects/amazoness_baby_tiger.c` |
 | `activated_effects` | `Amazoness Empress` | `src_custom/activated_effects/amazoness_empress.c` |
-| `activated_effects` | `Amazoness Pet Liger` | `src_custom/activated_effects/amazoness_pet_liger.c` |
 | `activated_effects` | `Amazoness Pet Liger King` | `src_custom/activated_effects/amazoness_pet_liger_king.c` |
 | `activated_effects` | `Amazoness Princess` | `src_custom/activated_effects/amazoness_princess.c` |
 | `activated_effects` | `Amazoness Queen` | `src_custom/activated_effects/amazoness_queen.c` |
@@ -873,14 +869,11 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Celestial Knightlord Parshath` | `src_custom/activated_effects/celestial_knightlord_parshath.c` |
 | `activated_effects` | `Charm Of Shabti` | `src_custom/activated_effects/charm_of_shabti.c` |
 | `activated_effects` | `Ash Blossom And Joyous Spring` | `src_custom/activated_effects/ash_blossom_and_joyous_spring.c` |
-| `spell_effects` | `Double Cyclone` | `src_custom/spell_effects/double_cyclone.c` |
 | `spell_effects` | `Forbidden Chalice` | `src_custom/spell_effects/forbidden_chalice.c` |
 | `spell_effects` | `Forbidden Dress` | `src_custom/spell_effects/forbidden_dress.c` |
 | `spell_effects` | `Forbidden Lance` | `src_custom/spell_effects/forbidden_lance.c` |
 | `activated_effects` | `Clear Vice Dragon` | `src_custom/activated_effects/clear_vice_dragon.c` |
 | `activated_effects` | `Cybernetic Magician` | `src_custom/activated_effects/cybernetic_magician.c` |
-| `activated_effects` | `Darklord Desire` | `src_custom/activated_effects/darklord_desire.c` |
-| `activated_effects` | `Deep Sea Diva` | `src_custom/activated_effects/deep_sea_diva.c` |
 | `activated_effects` | `Diviner Of The Herald` | `src_custom/activated_effects/diviner_of_the_herald.c` |
 | `activated_effects` | `Elder Entity Norden` | `src_custom/activated_effects/elder_entity_norden.c` |
 | `activated_effects` | `Fog King` | `src_custom/activated_effects/fog_king.c` |
@@ -890,7 +883,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Gamecial The Sea Turtle Kaiju` | `src_custom/activated_effects/gamecial_the_sea_turtle_kaiju.c` |
 | `activated_effects` | `Gravekeepers Ambusher` | `src_custom/activated_effects/gravekeepers_ambusher.c` |
 | `activated_effects` | `Gravekeepers Commandant` | `src_custom/activated_effects/gravekeepers_commandant.c` |
-| `activated_effects` | `Gravekeepers Descendant` | `src_custom/activated_effects/gravekeepers_descendant.c` |
 | `activated_effects` | `Gravekeepers Headman` | `src_custom/activated_effects/gravekeepers_headman.c` |
 | `activated_effects` | `Gravekeepers Heratic` | `src_custom/activated_effects/gravekeepers_heratic.c` |
 | `spell_effects` | `Gravekeepers Inscription` | `src_custom/spell_effects/gravekeepers_inscription.c` |
@@ -915,7 +907,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Helios Duo Megistus` | `src_custom/activated_effects/helios_duo_megistus.c` |
 | `activated_effects` | `Helios The Primordial Sun` | `src_custom/activated_effects/helios_the_primordial_sun.c` |
 | `activated_effects` | `Helios Trice Megistus` | `src_custom/activated_effects/helios_trice_megistus.c` |
-| `activated_effects` | `Lady Of D` | `src_custom/activated_effects/lady_of_d.c` |
 | `activated_effects` | `Level Eater` | `src_custom/activated_effects/level_eater.c` |
 | `activated_effects` | `Lightray Daedalus` | `src_custom/activated_effects/lightray_daedalus.c` |
 | `activated_effects` | `Lightray Gearfried` | `src_custom/activated_effects/lightray_gearfried.c` |

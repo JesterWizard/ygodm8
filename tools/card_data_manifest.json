@@ -30594,7 +30594,7 @@
         "pages": "Target 1 Dragon Normal Monster in your GY; Special Summon that target. You can only activate 1 Silver's Cry per turn."
       },
       "effect_texts": {
-        "popup_1": "Target 1 Dragon Normal in GY; Special Summon it. 1/turn."
+        "popup_1": "Target 1 Dragon Normal Monster in your GY; Special Summon that target. You can only activate 1 Silver's Cry per turn."
       }
     },
     {
@@ -38333,11 +38333,10 @@
       "password": [9, 3, 1, 8, 7, 5, 6, 8],
       "description": {
         "symbol": "gDescription_SpellStriker",
-        "pages": "You can Special Summon this card (from your hand) by banishing 1 Spell Card from your Graveyard. This card can attack directly. You take no battle damage from attacks involving this card."
+        "pages": "You can Special Summon this card (from your hand) by banishing 1 Spell Card from your Graveyard. This card can attack directly."
       },
       "effect_texts": {
-        "popup_1": "You can Special Summon this card (from your hand) by banishing 1 Spell Card from your Graveyard.",
-        "popup_2": "This card can attack directly. You take no battle damage from attacks involving this card."
+        "popup_1": "This card can attack directly."
       }
     },
     {
@@ -38877,11 +38876,10 @@
       "password": [6, 8, 5, 0, 7, 5, 4, 1],
       "description": {
         "symbol": "gDescription_AmazonessPetLiger",
-        "pages": "Amazoness Tiger + 1 Amazoness monster Once per battle, if this card attacks, during damage calculation: You can make this card gain 500 ATK during that damage calculation only. If your Amazoness monster attacked an opponent's monster, after damage calculation: You can target 1 face-up monster your opponent controls; it loses 800 ATK. Monsters your opponent controls cannot attack Amazoness monsters you control, except this one."
+        "pages": "Amazoness Tiger + 1 Amazoness monster Monsters your opponent controls cannot attack Amazoness monsters you control, except this one."
       },
       "effect_texts": {
-        "popup_1": "Once per battle, if this card attacks, during damage calculation: You can make this card gain 500 ATK during that damage calculation only.",
-        "popup_2": "If your Amazoness monster attacked an opponent's monster, after damage calculation: You can target 1 face-up monster your opponent controls; it loses 800 ATK. Monsters your opponent controls cannot attack Amazoness monsters you control, except this one."
+        "popup_1": "Monsters your opponent controls cannot attack Amazoness monsters you control, except this one."
       }
     },
     {
@@ -39884,8 +39882,7 @@
         "pages": "Cannot be Special Summoned. You can Tribute Summon this card by Tributing 1 Fairy-Type monster. Once per turn: You can target 1 monster your opponent controls; this card loses exactly 1000 ATK, and if it does, send that target to the Graveyard."
       },
       "effect_texts": {
-        "popup_1": "You can Tribute Summon this card by Tributing 1 Fairy-Type monster.",
-        "popup_2": "Once per turn: You can target 1 monster your opponent controls; this card loses exactly 1000 ATK, and if it does, send that target to the Graveyard."
+        "popup_1": "Once per turn: You can target 1 monster your opponent controls; this card loses exactly 1000 ATK, and if it does, send that target to the Graveyard."
       }
     },
     {
@@ -40874,11 +40871,10 @@
       "password": [6, 7, 5, 1, 1, 5, 0, 0],
       "description": {
         "symbol": "gDescription_LadyOfD",
-        "pages": "Your opponent cannot target face-up Dragon-Type monsters you control for attacks. If this card on the field would be destroyed by battle or by a card effect, you can send 1 Dragon-Type monster from your hand to the Graveyard instead."
+        "pages": "Your opponent cannot target face-up Dragon-Type monsters you control for attacks."
       },
       "effect_texts": {
-        "popup_1": "Your opponent cannot target face-up Dragon-Type monsters you control for attacks.",
-        "popup_2": "If this card on the field would be destroyed by battle or by a card effect, you can send 1 Dragon-Type monster from your hand to the Graveyard instead."
+        "popup_1": "Your opponent cannot target face-up Dragon-Type monsters you control for attacks."
       }
     },
     {

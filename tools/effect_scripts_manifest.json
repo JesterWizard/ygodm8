@@ -1451,7 +1451,16 @@
     {"cardId": "LONEFIRE_BLOSSOM", "trigger": "IGNITION", "steps": [{"op": "SK_TRIBUTE", "filter": {"card_kind": "MONSTER", "type": "PLANT", "face_up_only": true}, "pick": true}, {"op": "SK_SPECIAL_SUMMON", "from": "DECK", "count": 1, "filter": {"card_kind": "MONSTER", "type": "PLANT"}}]},
     {"cardId": "OSHALEON", "trigger": "ON_BATTLE_DESTROYED", "steps": [{"op": "SK_SEARCH", "count": 1, "filter": {"card_kind": "MONSTER", "type": "REPTILE", "atk_max": 500}}]},
     {"cardId": "REPTILIANNE_NAGA", "trigger": "RULE", "rules": ["CANNOT_BE_DESTROYED_BY_BATTLE"]},
-    {"cardId": "REPTILIANNE_VASKII", "trigger": "IGNITION", "steps": [{"op": "SK_DESTROY", "who": "OPP", "zone": "MONSTERS", "count": 1, "pick": true, "filter": {"card_kind": "MONSTER", "face_up_only": true}}]}
+    {"cardId": "REPTILIANNE_VASKII", "trigger": "IGNITION", "steps": [{"op": "SK_DESTROY", "who": "OPP", "zone": "MONSTERS", "count": 1, "pick": true, "filter": {"card_kind": "MONSTER", "face_up_only": true}}]},
+    {"cardId": "SILVERS_CRY", "kind": "SPELL", "trigger": "ACTIVATE", "opt": true, "steps": [{"op": "SK_SPECIAL_SUMMON", "from": "GRAVEYARD", "count": 1, "filter": {"card_kind": "MONSTER", "type": "DRAGON", "color": "NORMAL"}}]},
+    {"cardId": "ROAD_WARRIOR", "trigger": "IGNITION", "steps": [{"op": "SK_SPECIAL_SUMMON", "from": "DECK", "count": 1, "filter": {"card_kind": "MONSTER", "types": ["WARRIOR", "MACHINE"], "level_max": 2}}]},
+    {"cardId": "SPELL_STRIKER", "trigger": "RULE", "rules": ["DIRECT_ATTACK"]},
+    {"cardId": "AMAZONESS_PET_LIGER", "trigger": "RULE", "rules": ["CANNOT_BE_ATTACKED"], "grant": {"who": "SELF", "filter": {"card_kind": "MONSTER", "name_contains": "Amazoness", "exclude_self": true}}},
+    {"cardId": "DOUBLE_CYCLONE", "kind": "SPELL", "trigger": "ACTIVATE", "steps": [{"op": "SK_DESTROY", "who": "SELF", "zone": "SPELL_TRAP", "count": 1, "pick": true}, {"op": "SK_DESTROY", "who": "OPP", "zone": "SPELL_TRAP", "count": 1, "pick": true}]},
+    {"cardId": "DARKLORD_DESIRE", "trigger": "IGNITION", "steps": [{"op": "SK_STAGE", "mode": "SELF_TEMP", "amount": -2}, {"op": "SK_DESTROY", "who": "OPP", "zone": "MONSTERS", "count": 1, "pick": true}]},
+    {"cardId": "DEEP_SEA_DIVA", "trigger": "ON_SUMMON", "steps": [{"op": "SK_SPECIAL_SUMMON", "from": "DECK", "count": 1, "filter": {"card_kind": "MONSTER", "type": "SEA_SERPENT", "level_max": 3}}]},
+    {"cardId": "GRAVEKEEPERS_DESCENDANT", "trigger": "IGNITION", "opt": false, "steps": [{"op": "SK_TRIBUTE", "filter": {"card_kind": "MONSTER", "name_contains": "Gravekeeper", "face_up_only": true, "exclude_self": true}, "pick": true}, {"op": "SK_DESTROY", "who": "OPP", "zone": "FIELD", "count": 1, "pick": true}]},
+    {"cardId": "LADY_OF_D", "trigger": "RULE", "rules": ["CANNOT_BE_ATTACKED"], "grant": {"who": "SELF", "filter": {"card_kind": "MONSTER", "type": "DRAGON"}}}
   ],
   "effects": [
     {"cardId": "CARD_NONE", "kind": "SPELL", "type": "CONTINUOUS", "code": "ON_DAMAGE_CALC",

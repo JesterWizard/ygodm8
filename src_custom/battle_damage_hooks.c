@@ -59,7 +59,6 @@
 #include "evil_hero_inferno_wing.h"
 #include "magna_drago.h"
 #include "mucus_yolk.h"
-#include "spell_striker.h"
 #include "beast_machine_king_barbaros_ur.h"
 #include "neos_wiseman.h"
 #include "andro_sphinx.h"
@@ -271,7 +270,6 @@ void CheckGraveyardAndLoserFlags__Replacement(void) {
   ApplySanctuaryInTheSkyBattleDamageProtection();
   ApplyAmazonessSwordsWomanBattleDamageRedirect();
   ApplyYubelBattleEffects();
-  ApplySpellStrikerNoSelfBattleDamage();
   ApplyBeastMachineKingBarbarosUrNoOppBattleDamage();
   ApplyAromageMarjoramNoPlantBattleDamage();
   ApplyMorphtronicLantronNoBattleDamage();

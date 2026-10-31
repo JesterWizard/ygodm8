@@ -39,7 +39,6 @@
 #include "imperial_order.h"
 #include "royal_decree.h"
 #include "kishido_spirit.h"
-#include "lady_of_d.h"
 #include "harpies_pet_phantasmal_dragon.h"
 #include "light_of_destruction.h"
 #include "light_spiral.h"
@@ -114,7 +113,6 @@
 #include "on_summon_hooks.h"
 #include "arcana_force_coin.h"
 #include "junk_synchron.h"
-#include "deep_sea_diva.h"
 #include "barrier_statue_wind_lock.h"
 #include "card_name_overrides.h"
 #include "dark_magician_the_dragon_knight.h"
@@ -147,7 +145,6 @@ u8 SeraphimBlaster_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 GreatMajuGarzett_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 MajuGarzett_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 TheTyrantNeptune_ApplyDynamicZoneStats(struct DuelCard *zone);
-u8 AmazonessPetLiger_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 AmazonessBabyTiger_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 AtlanteanAttackSquad_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 BootUpSoldierDreadDynamo_ApplyDynamicZoneStats(struct DuelCard *zone);
@@ -198,7 +195,6 @@ u8 ChimeratechMegafleetDragon_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 AromaseraphySweetMarjoram_CanAttackMonsterZone(struct DuelCard *zone);
 u8 KnightOfPentacles_ProtectsBattleZone(u8 fixedRow, u8 fixedCol);
 u8 KnightOfPentacles_CanAttackMonsterZone(struct DuelCard *zone);
-u8 LadyOfD_CanAttackMonsterZone(struct DuelCard *zone);
 u8 HarpiePerfumer_TreatsNameAsHarpieLady(const struct DuelCard *zone);
 u8 ReptilianneServant_HasOtherFaceUpMonster(struct DuelCard *zone);
 u8 ReptilianneServant_BlocksNormalSummonReptile(u16 cardId);
@@ -510,7 +506,6 @@ static enum DuelActionResult PlaceMonsterFromId(u8 turnDuelist, u16 monsterId, s
   TryBeastKingBarbarosOnMonsterPlacement(summonZone);
   TryMinervaLightswornMaidenOnNormalSummon(summonZone, opts.mode);
   TryJunkSynchronOnNormalSummon(summonZone, opts.mode);
-  TryDeepSeaDivaOnNormalSummon(summonZone, opts.mode);
   TryAmazonessPrincessOnMonsterPlacement(summonZone);
   TryDestinyHeroDeciderOnMonsterPlacement(summonZone);
   TryOnSummonPlacementHooks(summonZone, opts.mode);
@@ -1704,7 +1699,6 @@ static const struct DuelDynamicZoneStat sDynamicZoneStats[] __attribute__((secti
   { THE_TYRANT_NEPTUNE, TheTyrantNeptune_ApplyDynamicZoneStats },
   { SERAPHIM_BLASTER, SeraphimBlaster_ApplyDynamicZoneStats },
   { AMAZONESS_BABY_TIGER, AmazonessBabyTiger_ApplyDynamicZoneStats },
-  { AMAZONESS_PET_LIGER, AmazonessPetLiger_ApplyDynamicZoneStats },
   { ATLANTEAN_ATTACK_SQUAD, AtlanteanAttackSquad_ApplyDynamicZoneStats },
   { BOOT_UP_SOLDIER_DREAD_DYNAMO, BootUpSoldierDreadDynamo_ApplyDynamicZoneStats },
   { COLOSSAL_FIGHTER, ColossalFighter_ApplyDynamicZoneStats },
@@ -1776,7 +1770,6 @@ static const DuelAttackZoneCheckFn sAttackZoneChecks[] __attribute__((section(".
   ElementalHeroPoisonRose_CanAttackMonsterZone,
   SphereMode_CanAttackMonsterZone,
   KnightOfPentacles_CanAttackMonsterZone,
-  LadyOfD_CanAttackMonsterZone,
   HarpiesPetPhantasmalDragon_CanAttackMonsterZone,
   AromaseraphySweetMarjoram_CanAttackMonsterZone,
   EvilHeroMaliciousFiend_CanAttackMonsterZone,

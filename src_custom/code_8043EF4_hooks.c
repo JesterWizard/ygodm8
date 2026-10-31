@@ -67,7 +67,6 @@
 #include "amazoness_princess.h"
 #include "elemental_hero_sunrise.h"
 #include "elemental_hero_blazeman.h"
-#include "deep_sea_diva.h"
 #include "the_suppression_pluto.h"
 #include "hyper_hammerhead.h"
 #include "neo_spacian_grand_mole.h"
@@ -97,7 +96,6 @@
 #include "hero_flash.h"
 #include "morphtronic_boarden.h"
 #include "atlantean_dragoons.h"
-#include "spell_striker.h"
 #include "mucus_yolk.h"
 #include "harpies_pet_phantasmal_dragon.h"
 #include "spell_effects.h"
@@ -403,8 +401,6 @@ static void TryPlaceSelectedCardOnField_Local(void)
         LockMonsterCardsInRow(4);
         RecordPendingSummonTributeCount();
         sub_80449D8();
-        TryDeepSeaDivaOnNormalSummon(
-            gFixedZones[gDuelCursor.destY][gDuelCursor.destX], DUEL_SUMMON_NORMAL_FACE_UP_ATK);
         TryOnSummonPlacementHooks(
             gFixedZones[gDuelCursor.destY][gDuelCursor.destX], DUEL_SUMMON_NORMAL_FACE_UP_ATK);
         TryActivatingPermanentEffects();
@@ -1677,8 +1673,6 @@ void sub_8044570__Replacement(void)
           gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX])
       || AtlanteanDragoons_CanSeaSerpentAttackDirectly(
           gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX])
-      || CanSpellStrikerAttackDirectly(
-          gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]->id)
       || CanMucusYolkAttackDirectly(
           gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]->id)
       || HarpiesPetPhantasmalDragon_CanAttackDirectly(
