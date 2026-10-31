@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `1011` effects
+- `1003` effects
 
 ## Tally
 
@@ -578,7 +578,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `spell_effects` | `Arcana Reading` | `src_custom/spell_effects/arcana_reading.c` |
 | `spell_effects` | `Arcana Spread` | `src_custom/spell_effects/arcana_spread.c` |
 | `activated_effects` | `Armed Neos` | `src_custom/activated_effects/armed_neos.c` |
-| `permanent_effects` | `Aurkus Lightsworn Druid` | `src_custom/permanent_effects/aurkus_lightsworn_druid.c` |
 | `activated_effects` | `Celestia Lightsworn Angel` | `src_custom/activated_effects/celestia_lightsworn_angel.c` |
 | `spell_effects` | `Charge Of The Light Brigade` | `src_custom/spell_effects/charge_of_the_light_brigade.c` |
 | `activated_effects` | `Chrysalis Chicky` | `src_custom/activated_effects/chrysalis_chicky.c` |
@@ -596,7 +595,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Curious The Lightsworn Dominion` | `src_custom/activated_effects/curious_the_lightsworn_dominion.c` |
 | `activated_effects` | `Cyber Slash Harpy Lady` | `src_custom/activated_effects/cyber_slash_harpy_lady.c` |
 | `trap_effects` | `Damage Equals Reptile` | `src_custom/trap_effects/damage_equals_reptile.c` |
-| `activated_effects` | `Ehren Lightsworn Monk` | `src_custom/activated_effects/ehren_lightsworn_monk.c` |
 | `permanent_effects` | `Elemental Hero Air Neos` | `src_custom/permanent_effects/elemental_hero_air_neos.c` |
 | `activated_effects` | `Elemental Hero Aqua Neos` | `src_custom/activated_effects/elemental_hero_aqua_neos.c` |
 | `activated_effects` | `Elemental Hero Brave Neos` | `src_custom/activated_effects/elemental_hero_brave_neos.c` |
@@ -616,7 +614,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `trap_effects` | `Favourite Contact` | `src_custom/trap_effects/favourite_contact.c` |
 | `activated_effects` | `Felis Lightsworn Archer` | `src_custom/activated_effects/felis_lightsworn_archer.c` |
 | `spell_effects` | `Flavian Colosseum Of The Gladiator Beasts` | `src_custom/spell_effects/flavian_colosseum_of_the_gladiator_beasts.c` |
-| `permanent_effects` | `Garonith Lightsworn Dragon` | `src_custom/permanent_effects/garonith_lightsworn_dragon.c` |
 | `permanent_effects` | `Garoth Lightsworn Warrior` | `src_custom/permanent_effects/garoth_lightsworn_warrior.c` |
 | `spell_effects` | `Generation Next` | `src_custom/spell_effects/generation_next.c` |
 | `permanent_effects` | `Gladiator Beast Alexander` | `src_custom/permanent_effects/gladiator_beast_alexander.c` |
@@ -701,7 +698,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `trap_effects` | `Reversal Of Fate` | `src_custom/trap_effects/reversal_of_fate.c` |
 | `activated_effects` | `Rinyan Lightsworn Rogue` | `src_custom/activated_effects/rinyan_lightsworn_rogue.c` |
 | `activated_effects` | `Ryko Twilightsworn Fighter` | `src_custom/activated_effects/ryko_twilightsworn_fighter.c` |
-| `permanent_effects` | `Shire Lightsworn Spirit` | `src_custom/permanent_effects/shire_lightsworn_spirit.c` |
 | `spell_effects` | `Solar Recharge` | `src_custom/spell_effects/solar_recharge.c` |
 | `spell_effects` | `Suit Of Sword X` | `src_custom/spell_effects/suit_of_sword_x.c` |
 | `activated_effects` | `Test Bear` | `src_custom/activated_effects/test_bear.c` |
@@ -716,7 +712,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Weiss Lightsworn Archfiend` | `src_custom/activated_effects/weiss_lightsworn_archfiend.c` |
 | `permanent_effects` | `Wulf Lightsworn Beast` | `src_custom/permanent_effects/wulf_lightsworn_beast.c` |
 | `trap_effects` | `All Out Attacks` | `src_custom/trap_effects/all_out_attacks.c` |
-| `activated_effects` | `Ancient Fairy Dragon` | `src_custom/activated_effects/ancient_fairy_dragon.c` |
 | `activated_effects` | `Ancient Gear` | `src_custom/activated_effects/ancient_gear.c` |
 | `spell_effects` | `Ancient Gear Advance` | `src_custom/spell_effects/ancient_gear_advance.c` |
 | `activated_effects` | `Ancient Gear Beast` | `src_custom/activated_effects/ancient_gear_beast.c` |
@@ -727,7 +722,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `spell_effects` | `Ancient Gear Drill` | `src_custom/spell_effects/ancient_gear_drill.c` |
 | `trap_effects` | `Ancient Gear Duel` | `src_custom/trap_effects/ancient_gear_duel.c` |
 | `activated_effects` | `Ancient Gear Engineer` | `src_custom/activated_effects/ancient_gear_engineer.c` |
-| `spell_effects` | `Ancient Gear Explosive` | `src_custom/spell_effects/ancient_gear_explosive.c` |
 | `spell_effects` | `Ancient Gear Factory` | `src_custom/spell_effects/ancient_gear_factory.c` |
 | `spell_effects` | `Ancient Gear Fist` | `src_custom/spell_effects/ancient_gear_fist.c` |
 | `activated_effects` | `Ancient Gear Frame` | `src_custom/activated_effects/ancient_gear_frame.c` |
@@ -741,10 +735,8 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Ancient Gear Statue` | `src_custom/activated_effects/ancient_gear_statue.c` |
 | `activated_effects` | `Ancient Gear Tanker` | `src_custom/activated_effects/ancient_gear_tanker.c` |
 | `spell_effects` | `Ancient Leaf` | `src_custom/spell_effects/ancient_leaf.c` |
-| `activated_effects` | `Ancient Sacred Wyvern` | `src_custom/activated_effects/ancient_sacred_wyvern.c` |
 | `activated_effects` | `Arcana Knight Joker` | `src_custom/activated_effects/arcana_knight_joker.c` |
 | `spell_effects` | `Arcane Barrier` | `src_custom/spell_effects/arcane_barrier.c` |
-| `activated_effects` | `Armityle The Chaos Phantasm` | `src_custom/activated_effects/armityle_the_chaos_phantasm.c` |
 | `activated_effects` | `Babycerasaurus` | `src_custom/activated_effects/babycerasaurus.c` |
 | `activated_effects` | `Barrier Statue Of The Stormwinds` | `src_custom/activated_effects/barrier_statue_of_the_stormwinds.c` |
 | `spell_effects` | `Big Evolution Pill` | `src_custom/spell_effects/big_evolution_pill.c` |

@@ -31815,10 +31815,10 @@
       "password": [0, 7, 1, 8, 3, 2, 7, 7],
       "description": {
         "symbol": "gDescription_AurkusLightswornDruid",
-        "pages": "Neither player can target Lightsworn monsters (anywhere) with card effects. During each of your End Phases: Send the top 2 cards of your Deck to the Graveyard."
+        "pages": "During each of your End Phases: Send the top 2 cards of your Deck to the Graveyard."
       },
       "effect_texts": {
-        "popup_1": "Protect Lightsworn; mill 2 at End."
+        "popup_1": "During each of your End Phases: Send the top 2 cards of your Deck to the Graveyard."
       }
     },
     {
@@ -31862,7 +31862,7 @@
         "pages": "Send the top 3 cards of your Deck to the Graveyard; add 1 Level 4 or lower Lightsworn monster from your Deck to your hand."
       },
       "effect_texts": {
-        "popup_1": "Mill 3; add Level 4- Lightsworn."
+        "popup_1": "Send the top 3 cards of your Deck to the Graveyard; add 1 Level 4 or lower Lightsworn monster from your Deck to your hand."
       }
     },
     {
@@ -32169,10 +32169,10 @@
       "password": [4, 4, 1, 7, 8, 8, 8, 6],
       "description": {
         "symbol": "gDescription_EhrenLightswornMonk",
-        "pages": "If this card attacks a Defense Position monster, before damage calculation: Shuffle that monster into the Deck. Once per turn, during your End Phase: Send the top 3 cards of your Deck to the Graveyard."
+        "pages": "Once per turn, during your End Phase: Send the top 3 cards of your Deck to the Graveyard."
       },
       "effect_texts": {
-        "popup_1": "Shuffle Def monster; mill 3 at End."
+        "popup_1": "Once per turn, during your End Phase: Send the top 3 cards of your Deck to the Graveyard."
       }
     },
     {
@@ -32688,10 +32688,10 @@
       "password": [2, 1, 7, 8, 5, 1, 4, 4],
       "description": {
         "symbol": "gDescription_GragonithLightswornDragon",
-        "pages": "This card gains 300 ATK and DEF for each Lightsworn monster with a different name in your Graveyard. If this card attacks a Defense Position monster, inflict piercing battle damage to your opponent. During each of your End Phases: Send the top 3 cards of your Deck to the Graveyard."
+        "pages": "If this card attacks a Defense Position monster, inflict piercing battle damage to your opponent."
       },
       "effect_texts": {
-        "popup_1": "ATK per Lightsworn; pierce; mill 3."
+        "popup_1": "If this card attacks a Defense Position monster, inflict piercing battle damage to your opponent."
       }
     },
     {
@@ -34832,10 +34832,10 @@
       "password": [0, 2, 4, 2, 0, 9, 2, 1],
       "description": {
         "symbol": "gDescription_ShireLightswornSpirit",
-        "pages": "This card gains 300 ATK for each Lightsworn monster with a different name in your Graveyard. During each of your End Phases: Send the top 2 cards of your Deck to the Graveyard."
+        "pages": "During each of your End Phases: Send the top 2 cards of your Deck to the Graveyard."
       },
       "effect_texts": {
-        "popup_1": "+300 ATK per GY LS; End mill 2."
+        "popup_1": "During each of your End Phases: Send the top 2 cards of your Deck to the Graveyard."
       }
     },
     {
@@ -35188,12 +35188,10 @@
       "password": [2, 5, 8, 6, 2, 6, 8, 1],
       "description": {
         "symbol": "gDescription_AncientFairyDragon",
-        "pages": "1 Tuner + 1+ non-Tuner monsters During your Main Phase: You can Special Summon 1 Level 4 or lower monster from your hand. You cannot conduct your Battle Phase the turn you activate this effect. During your Main Phase: You can destroy as many cards in the Field Zones as possible (min. 1), and if you do, gain 1000 LP, then you can add 1 Field Spell with a different name than the destroyed card(s), from your Deck to your hand. You can only use each effect of Ancient Fairy Dragon once per turn."
+        "pages": "1 Tuner + 1+ non-Tuner monsters Once per turn, during your Main Phase: You can Special Summon 1 Level 4 or lower monster from your hand."
       },
       "effect_texts": {
-        "popup_1": "During your Main Phase: You can Special Summon 1 Level 4 or lower monster from your hand.",
-        "popup_2": "You cannot conduct your Battle Phase the turn you activate this effect.",
-        "popup_3": "During your Main Phase: You can destroy as many cards in the Field Zones as possible (min. 1), and if you do, gain 1000 LP, then you can add 1 Field Spell with a different name than the destroyed card(s), from your Deck to your hand. You can only use each effect of Ancient Fairy Dragon once per turn."
+        "popup_1": "Once per turn, during your Main Phase: You can Special Summon 1 Level 4 or lower monster from your hand."
       }
     },
     {
@@ -35854,12 +35852,10 @@
       "password": [2, 5, 9, 5, 8, 4, 9, 1],
       "description": {
         "symbol": "gDescription_AncientSacredWyvern",
-        "pages": "1 LIGHT Tuner + 1 or more non-Tuner monsters While your LP is higher than your opponent's, this card gains ATK equal to the difference. While your LP is lower than your opponent's, this card loses ATK equal to the difference. When this card is destroyed by battle and sent to the Graveyard: You can pay 1000 LP; Special Summon this card."
+        "pages": "1 LIGHT Tuner + 1 or more non-Tuner monsters When this card is destroyed by battle and sent to the Graveyard: You can pay 1000 LP; Special Summon this card."
       },
       "effect_texts": {
-        "popup_1": "While your LP is higher than your opponent's, this card gains ATK equal to the difference.",
-        "popup_2": "While your LP is lower than your opponent's, this card loses ATK equal to the difference.",
-        "popup_3": "When this card is destroyed by battle and sent to the Graveyard: You can pay 1000 LP; Special Summon this card."
+        "popup_1": "When this card is destroyed by battle and sent to the Graveyard: You can pay 1000 LP; Special Summon this card."
       }
     },
     {
@@ -35923,11 +35919,10 @@
       "password": [4, 3, 3, 7, 8, 0, 4, 8],
       "description": {
         "symbol": "gDescription_ArmityleTheChaosPhantasm",
-        "pages": "Uria, Lord of Searing Flames + Hamon, Lord of Striking Thunder + Raviel, Lord of Phantasms Must first be Special Summoned (from your Extra Deck) by banishing the above cards you control. (You do not use Polymerization.) Cannot be destroyed by battle. Gains 10,000 ATK during your turn only."
+        "pages": "Uria, Lord of Searing Flames + Hamon, Lord of Striking Thunder + Raviel, Lord of Phantasms Must first be Special Summoned (from your Extra Deck) by banishing the above cards you control. (You do not use Polymerization.) This card cannot be destroyed by battle."
       },
       "effect_texts": {
-        "popup_1": "(You do not use Polymerization.) Cannot be destroyed by battle.",
-        "popup_2": "Gains 10,000 ATK during your turn only."
+        "popup_1": "This card cannot be destroyed by battle."
       }
     },
     {

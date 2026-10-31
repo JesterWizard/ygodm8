@@ -66,7 +66,6 @@
 #include "neos_wiseman.h"
 #include "andro_sphinx.h"
 #include "atlantean_marksman.h"
-#include "ancient_sacred_wyvern.h"
 #include "elemental_hero_brave_neos.h"
 #include "destiny_hero_dreamer.h"
 #include "destiny_hero_dynatag.h"
@@ -584,7 +583,6 @@ void CheckGraveyardAndLoserFlags__Replacement(void) {
   ApplyNeoSpacianGlowMossBattleEffect();
   ApplyNeoSpacianTwinkleMossBattleEffect();
   ApplyReptilianneGorgonBattleEffect();
-  ApplyAncientSacredWyvernBattleDestroySs();
   ApplyVennominonBattleDestroySs();
   ApplyRedDragonArchfiendBattleEffect();
   ApplyReptilianneScyllaBattleEffect();

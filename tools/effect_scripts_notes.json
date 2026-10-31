@@ -30,6 +30,12 @@
         "note": "Approved: While Umi is face-up on the field, this card can attack your opponent's Life Points directly. Replaces the legacy CanAmphibiousBugrothMk3AttackDirectly check."
       }
     ],
+    "ANCIENT_FAIRY_DRAGON": [
+      {
+        "entry": "IGNITION",
+        "note": "The Battle Phase restriction is not expressed. IGNITION has no phase check, so 'During your Main Phase' is not enforced (the C code has none either). The summon is automatic (first match), not a choice."
+      }
+    ],
     "ANCIENT_GEAR_TANK": [
       {
         "entry": "ON_DESTROYED",
@@ -42,10 +48,22 @@
         "note": "Approved: When this card is activated: Special Summon 1 Level 5 or higher Normal Monster from your hand."
       }
     ],
+    "ANCIENT_SACRED_WYVERN": [
+      {
+        "entry": "ON_BATTLE_DESTROYED",
+        "note": "When converted, ApplyAncientSacredWyvernBattleDestroySs (ancient_sacred_wyvern.c:103-114) must be removed so the revive does not run twice. Summons Attack by default (no position stated in print)."
+      }
+    ],
     "ARMED_DRAGON_LV10": [
       {
         "entry": "IGNITION",
         "note": "Suggested: once per turn, send 1 card from your hand to the Graveyard; destroy all face-up monsters your opponent controls."
+      }
+    ],
+    "ARMITYLE_THE_CHAOS_PHANTASM": [
+      {
+        "entry": "RULE",
+        "note": "Only the first printed sentence is expressed. The 'gains 10,000 ATK during your turn only' clause is not (no ATK boost op or flag)."
       }
     ],
     "ATTACK_AND_RECEIVE": [
@@ -58,6 +76,12 @@
       {
         "entry": "TRAP_ON_ATTACK",
         "note": "Designer decision (S1b pilot): when a monster declares an attack, destroy that attacking monster. The attack-target change of the old text is dropped. The card popup text is not changed by this entry. S5b: SK_NEGATE_ATTACK added, so the window cancels the attack (the attacker is destroyed)."
+      }
+    ],
+    "AURKUS_LIGHTSWORN_DRUID": [
+      {
+        "entry": "ON_END_PHASE",
+        "note": "The targeting restriction is not expressed. Two effects were not used because the second cannot be written as a skeleton entry."
       }
     ],
     "AUTONOMOUS_ACTION_UNIT": [
@@ -160,6 +184,12 @@
       {
         "entry": "ON_SUMMON",
         "note": "Suggested: When this card is Tribute Summoned, target and banish 1 card on the field. The DARK 1000 damage rider is dropped (no attribute test on the banished card)."
+      }
+    ],
+    "CHARGE_OF_THE_LIGHT_BRIGADE": [
+      {
+        "entry": "ACTIVATE",
+        "note": "The activation gate checks the Deck before the mill, but the code checks only cards below the 3 milled. If the only match is among the 3 milled cards, the skeleton would activate and then find nothing. The search is automatic (the code offers a menu to the player)."
       }
     ],
     "CLOCK_TOWER_PRISON": [
@@ -363,6 +393,12 @@
         "note": "Approved: During your Standby Phase: Inflict 300 damage to your opponent for each monster they control."
       }
     ],
+    "EHREN_LIGHTSWORN_MONK": [
+      {
+        "entry": "ON_END_PHASE",
+        "note": "The attack shuffle is not in the skeleton. The printed attack effect is the one to revisit."
+      }
+    ],
     "ELEMENTAL_HERO_BLADEDGE": [
       {
         "entry": "RULE",
@@ -449,6 +485,12 @@
     "GADGET_BOX": [
       {
         "note": "Start with 3 Morph Counters in unk4"
+      }
+    ],
+    "GARONITH_LIGHTSWORN_DRAGON": [
+      {
+        "entry": "RULE",
+        "note": "The RULE flag gives piercing on any attack; the printed text only applies it against Defense Position monsters. In battle the damage only occurs against a destroyed Defense monster, so the result is the same, but this was not verified."
       }
     ],
     "GIFT_CARD": [
@@ -988,6 +1030,12 @@
       {
         "entry": "ACTIVATE",
         "note": "approved: When this card is activated: Destroy 1 monster you control, and destroy 1 monster your opponent controls."
+      }
+    ],
+    "SHIRE_LIGHTSWORN_SPIRIT": [
+      {
+        "entry": "ON_END_PHASE",
+        "note": "The distinct-name ATK clause is not expressed. The designer may prefer a different choice."
       }
     ],
     "SILENT_MAGICIAN_LV4": [

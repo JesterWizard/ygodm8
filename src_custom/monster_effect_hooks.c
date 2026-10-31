@@ -398,8 +398,6 @@ unsigned char CanActivateCROSS_KEEPER(void);
 void ActivateCROSS_KEEPEREffect(void);
 unsigned char CanActivateCURIOUS_THE_LIGHTSWORN_DOMINION(void);
 void ActivateCURIOUS_THE_LIGHTSWORN_DOMINIONEffect(void);
-unsigned char CanActivateEHREN_LIGHTSWORN_MONK(void);
-void ActivateEHREN_LIGHTSWORN_MONKEffect(void);
 unsigned char CanActivateELEMENTAL_HERO_AQUA_NEOS(void);
 void ActivateELEMENTAL_HERO_AQUA_NEOSEffect(void);
 unsigned char CanActivateELEMENTAL_HERO_BRAVE_NEOS(void);
@@ -526,8 +524,6 @@ unsigned char CanActivateTEST_TIGER(void);
 void ActivateTEST_TIGEREffect(void);
 unsigned char CanActivateWEISS_LIGHTSWORN_ARCHFIEND(void);
 void ActivateWEISS_LIGHTSWORN_ARCHFIENDEffect(void);
-unsigned char CanActivateANCIENT_FAIRY_DRAGON(void);
-void ActivateANCIENT_FAIRY_DRAGONEffect(void);
 unsigned char CanActivateANCIENT_GEAR(void);
 void ActivateANCIENT_GEAREffect(void);
 unsigned char CanActivateANCIENT_GEAR_BEAST(void);
@@ -558,12 +554,8 @@ unsigned char CanActivateANCIENT_GEAR_STATUE(void);
 void ActivateANCIENT_GEAR_STATUEEffect(void);
 unsigned char CanActivateANCIENT_GEAR_TANKER(void);
 void ActivateANCIENT_GEAR_TANKEREffect(void);
-unsigned char CanActivateANCIENT_SACRED_WYVERN(void);
-void ActivateANCIENT_SACRED_WYVERNEffect(void);
 unsigned char CanActivateARCANA_KNIGHT_JOKER(void);
 void ActivateARCANA_KNIGHT_JOKEREffect(void);
-unsigned char CanActivateARMITYLE_THE_CHAOS_PHANTASM(void);
-void ActivateARMITYLE_THE_CHAOS_PHANTASMEffect(void);
 unsigned char CanActivateBABYCERASAURUS(void);
 void ActivateBABYCERASAURUSEffect(void);
 unsigned char CanActivateBARRIER_STATUE_OF_THE_STORMWINDS(void);
@@ -1023,8 +1015,6 @@ unsigned char CanActivateMonsterEffect(void) {
     canActivate = CanActivateDESTINY_HERO_DREADNOUGHT_SERVANT();
   else if (gMonEffect.id == KEEPER_OF_DRAGON_MAGIC)
     canActivate = CanActivateKEEPER_OF_DRAGON_MAGIC();
-  else if (gMonEffect.id == ANCIENT_FAIRY_DRAGON)
-    canActivate = CanActivateANCIENT_FAIRY_DRAGON();
   else if (gMonEffect.id == AMAZONESS_AUGUSTA)
     canActivate = CanActivateAMAZONESS_AUGUSTA();
   else if (gMonEffect.id == TIME_THIEF_REDOER)
@@ -2456,10 +2446,6 @@ FAILED:
     ActivateCURIOUS_THE_LIGHTSWORN_DOMINIONEffect();
     return;
   }
-  if (gMonEffect.id == EHREN_LIGHTSWORN_MONK) {
-    ActivateEHREN_LIGHTSWORN_MONKEffect();
-    return;
-  }
   if (gMonEffect.id == ELEMENTAL_HERO_AQUA_NEOS) {
     ActivateELEMENTAL_HERO_AQUA_NEOSEffect();
     return;
@@ -2712,10 +2698,6 @@ FAILED:
     ActivateWEISS_LIGHTSWORN_ARCHFIENDEffect();
     return;
   }
-  if (gMonEffect.id == ANCIENT_FAIRY_DRAGON) {
-    ActivateANCIENT_FAIRY_DRAGONEffect();
-    return;
-  }
   if (gMonEffect.id == ANCIENT_GEAR) {
     ActivateANCIENT_GEAREffect();
     return;
@@ -2776,16 +2758,8 @@ FAILED:
     ActivateANCIENT_GEAR_TANKEREffect();
     return;
   }
-  if (gMonEffect.id == ANCIENT_SACRED_WYVERN) {
-    ActivateANCIENT_SACRED_WYVERNEffect();
-    return;
-  }
   if (gMonEffect.id == ARCANA_KNIGHT_JOKER) {
     ActivateARCANA_KNIGHT_JOKEREffect();
-    return;
-  }
-  if (gMonEffect.id == ARMITYLE_THE_CHAOS_PHANTASM) {
-    ActivateARMITYLE_THE_CHAOS_PHANTASMEffect();
     return;
   }
   if (gMonEffect.id == BABYCERASAURUS) {

@@ -14,12 +14,8 @@
 #include "venom_swamp.h"
 #include "glorious_illusion.h"
 #include "tyrant_wing.h"
-#include "aurkus_lightsworn_druid.h"
-#include "ehren_lightsworn_monk.h"
 #include "morphtronic_lantron.h"
-#include "shire_lightsworn_spirit.h"
 #include "jenis_lightsworn_mender.h"
-#include "garonith_lightsworn_dragon.h"
 #include "raiden_hand_of_the_lightsworn.h"
 #include "michael_the_arch_lightsworn.h"
 #include "cannot_attack_this_turn.h"
@@ -437,18 +433,6 @@ void TryActivatingTurnEffects__Replacement(void) {
   if (IsDuelOver() == 1)
     return;
   TryDestroyTyrantWingAtEndPhase();
-  if (IsDuelOver() == 1)
-    return;
-  TryApplyAurkusEndPhase();
-  if (IsDuelOver() == 1)
-    return;
-  TryApplyEhrenEndPhase();
-  if (IsDuelOver() == 1)
-    return;
-  TryApplyShireEndPhase();
-  if (IsDuelOver() == 1)
-    return;
-  TryApplyGaronithEndPhase();
   if (IsDuelOver() == 1)
     return;
   TryApplyRaidenEndPhase();

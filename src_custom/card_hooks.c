@@ -35,7 +35,6 @@
 #include "aromaseraphy_rosemary.h"
 #include "aromaseraphy_sweet_marjoram.h"
 #include "clear_vice_dragon.h"
-#include "ehren_lightsworn_monk.h"
 #include "elemental_hero_great_tornado.h"
 #include "elemental_hero_sunrise.h"
 #include "junk_warrior.h"
@@ -726,8 +725,6 @@ void RefreshPendingBattleActionStatsFromZones(void)
 
   if (!IsPendingMonsterAttackAction(sActionData.id))
     return;
-
-  ApplyEhrenLightswornMonkBeforeDamageCalc();
 
   if (sActionData.id == 2 && sActionData.opponentCardId == CARD_NONE)
     return;

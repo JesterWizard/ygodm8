@@ -212,14 +212,10 @@ unsigned char ShouldActivateARCANA_FORCE_XVIII_THE_MOON(void);
 void ActivateARCANA_FORCE_XVIII_THE_MOON(void);
 unsigned char ShouldActivateARCANA_FORCE_XXI_THE_WORLD(void);
 void ActivateARCANA_FORCE_XXI_THE_WORLD(void);
-unsigned char ShouldActivateAURKUS_LIGHTSWORN_DRUID(void);
-void ActivateAURKUS_LIGHTSWORN_DRUID(void);
 unsigned char ShouldActivateELEMENTAL_HERO_AIR_NEOS(void);
 void ActivateELEMENTAL_HERO_AIR_NEOS(void);
 unsigned char ShouldActivateELEMENTAL_HERO_FLARE_NEOS(void);
 void ActivateELEMENTAL_HERO_FLARE_NEOS(void);
-unsigned char ShouldActivateGARONITH_LIGHTSWORN_DRAGON(void);
-void ActivateGARONITH_LIGHTSWORN_DRAGON(void);
 unsigned char ShouldActivateGAROTH_LIGHTSWORN_WARRIOR(void);
 void ActivateGAROTH_LIGHTSWORN_WARRIOR(void);
 unsigned char ShouldActivateGLADIATOR_BEAST_ALEXANDER(void);
@@ -244,8 +240,6 @@ unsigned char ShouldActivateKNIGHT_OF_PENTACLES(void);
 void ActivateKNIGHT_OF_PENTACLES(void);
 unsigned char ShouldActivateNEO_SPACIAN_FLARE_SCARAB(void);
 void ActivateNEO_SPACIAN_FLARE_SCARAB(void);
-unsigned char ShouldActivateSHIRE_LIGHTSWORN_SPIRIT(void);
-void ActivateSHIRE_LIGHTSWORN_SPIRIT(void);
 unsigned char ShouldActivateWULF_LIGHTSWORN_BEAST(void);
 void ActivateWULF_LIGHTSWORN_BEAST(void);
 static const PermanentEffectOverride sPermanentEffectOverrides[] __attribute__((section(".text"))) = {
@@ -685,11 +679,6 @@ static const PermanentEffectOverride sPermanentEffectOverrides[] __attribute__((
     .activate = ActivateARCANA_FORCE_XXI_THE_WORLD,
   },
   {
-    .cardId = AURKUS_LIGHTSWORN_DRUID,
-    .shouldActivate = ShouldActivateAURKUS_LIGHTSWORN_DRUID,
-    .activate = ActivateAURKUS_LIGHTSWORN_DRUID,
-  },
-  {
     .cardId = ELEMENTAL_HERO_AIR_NEOS,
     .shouldActivate = ShouldActivateELEMENTAL_HERO_AIR_NEOS,
     .activate = ActivateELEMENTAL_HERO_AIR_NEOS,
@@ -698,11 +687,6 @@ static const PermanentEffectOverride sPermanentEffectOverrides[] __attribute__((
     .cardId = ELEMENTAL_HERO_FLARE_NEOS,
     .shouldActivate = ShouldActivateELEMENTAL_HERO_FLARE_NEOS,
     .activate = ActivateELEMENTAL_HERO_FLARE_NEOS,
-  },
-  {
-    .cardId = GARONITH_LIGHTSWORN_DRAGON,
-    .shouldActivate = ShouldActivateGARONITH_LIGHTSWORN_DRAGON,
-    .activate = ActivateGARONITH_LIGHTSWORN_DRAGON,
   },
   {
     .cardId = GAROTH_LIGHTSWORN_WARRIOR,
@@ -763,11 +747,6 @@ static const PermanentEffectOverride sPermanentEffectOverrides[] __attribute__((
     .cardId = NEO_SPACIAN_FLARE_SCARAB,
     .shouldActivate = ShouldActivateNEO_SPACIAN_FLARE_SCARAB,
     .activate = ActivateNEO_SPACIAN_FLARE_SCARAB,
-  },
-  {
-    .cardId = SHIRE_LIGHTSWORN_SPIRIT,
-    .shouldActivate = ShouldActivateSHIRE_LIGHTSWORN_SPIRIT,
-    .activate = ActivateSHIRE_LIGHTSWORN_SPIRIT,
   },
   {
     .cardId = WULF_LIGHTSWORN_BEAST,

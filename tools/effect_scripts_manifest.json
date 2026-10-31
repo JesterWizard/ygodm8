@@ -1433,7 +1433,16 @@
     {"cardId": "MORPHTRONIC_SCANNEN", "trigger": "IGNITION", "while": {"self_position": "ATTACK"}, "steps": [{"op": "SK_SEARCH", "count": 1, "filter": {"card_kind": "SPELL_OR_TRAP", "name_contains": "Morphtronic"}}, {"op": "SK_RETURN_TO_DECK", "who": "SELF", "zone": "HAND", "count": 1}]},
     {"cardId": "MORPHTRONIC_SLINGEN", "trigger": "IGNITION", "while": {"self_position": "ATTACK"}, "steps": [{"op": "SK_TRIBUTE", "filter": {"card_kind": "MONSTER", "name_contains": "Morphtronic", "exclude_self": true}, "pick": true}, {"op": "SK_DESTROY", "who": "BOTH", "zone": "FIELD", "count": 1, "pick": true}]},
     {"cardId": "MORPHTRONIC_STAPLEN", "trigger": "RULE", "rules": ["CANNOT_BE_DESTROYED_BY_BATTLE"], "while": {"self_position": "DEFENSE"}},
-    {"cardId": "NITRO_WARRIOR", "trigger": "ON_BATTLE_DESTROYS", "steps": [{"op": "SK_CHANGE_POSITION", "who": "OPP", "count": 1, "position": "ATTACK", "pick": true, "filter": {"card_kind": "MONSTER", "face_up_only": true}}]}
+    {"cardId": "NITRO_WARRIOR", "trigger": "ON_BATTLE_DESTROYS", "steps": [{"op": "SK_CHANGE_POSITION", "who": "OPP", "count": 1, "position": "ATTACK", "pick": true, "filter": {"card_kind": "MONSTER", "face_up_only": true}}]},
+    {"cardId": "AURKUS_LIGHTSWORN_DRUID", "trigger": "ON_END_PHASE", "steps": [{"op": "SK_MILL", "who": "SELF", "count": 2}]},
+    {"cardId": "CHARGE_OF_THE_LIGHT_BRIGADE", "kind": "SPELL", "trigger": "ACTIVATE", "steps": [{"op": "SK_MILL", "who": "SELF", "count": 3}, {"op": "SK_SEARCH", "count": 1, "filter": {"card_kind": "MONSTER", "level_max": 4, "name_contains": "Lightsworn"}}]},
+    {"cardId": "EHREN_LIGHTSWORN_MONK", "trigger": "ON_END_PHASE", "opt": true, "steps": [{"op": "SK_MILL", "who": "SELF", "count": 3}]},
+    {"cardId": "GARONITH_LIGHTSWORN_DRAGON", "trigger": "RULE", "rules": ["PIERCING"]},
+    {"cardId": "SHIRE_LIGHTSWORN_SPIRIT", "trigger": "ON_END_PHASE", "steps": [{"op": "SK_MILL", "who": "SELF", "count": 2}]},
+    {"cardId": "ANCIENT_FAIRY_DRAGON", "trigger": "IGNITION", "steps": [{"op": "SK_SPECIAL_SUMMON", "from": "HAND", "count": 1, "filter": {"card_kind": "MONSTER", "level_max": 4}}]},
+    {"cardId": "ANCIENT_GEAR_EXPLOSIVE", "kind": "SPELL", "trigger": "ACTIVATE", "steps": [{"op": "SK_DESTROY", "who": "SELF", "zone": "MONSTERS", "count": 1, "pick": true, "filter": {"card_kind": "MONSTER", "name_contains": "Ancient Gear"}}, {"op": "SK_CHANGE_LP", "who": "OPP", "amount": {"from": "LAST_CARD", "stat": "ATK", "sign": -1, "div": 2}}]},
+    {"cardId": "ANCIENT_SACRED_WYVERN", "trigger": "ON_BATTLE_DESTROYED", "steps": [{"op": "SK_REQUIRE", "lp_min": 1000}, {"op": "SK_CHANGE_LP", "who": "SELF", "amount": -1000}, {"op": "SK_SPECIAL_SUMMON", "from": "GRAVEYARD", "count": 1, "filter": {"card_kind": "MONSTER", "card_id": "ANCIENT_SACRED_WYVERN"}}]},
+    {"cardId": "ARMITYLE_THE_CHAOS_PHANTASM", "trigger": "RULE", "rules": ["CANNOT_BE_DESTROYED_BY_BATTLE"]}
   ],
   "effects": [
     {"cardId": "CARD_NONE", "kind": "SPELL", "type": "CONTINUOUS", "code": "ON_DAMAGE_CALC",

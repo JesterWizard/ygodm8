@@ -20,7 +20,6 @@ extern u8 CanActivateACE_OF_SWORD(void);
 extern u8 CanActivateAMAZONESS_HEIRLOOM(void);
 extern u8 CanActivateAMAZONESS_SPELLCASTER(void);
 extern u8 CanActivateANCIENT_GEAR_DRILL(void);
-extern u8 CanActivateANCIENT_GEAR_EXPLOSIVE(void);
 extern u8 CanActivateANCIENT_GEAR_FIST(void);
 extern u8 CanActivateAncientLeaf(void);
 extern u8 CanActivateANTE(void);
@@ -32,7 +31,6 @@ extern u8 CanActivateBUBBLE_BLASTER(void);
 extern u8 CanActivateCELESTIAL_SWORD_EATOS(void);
 extern u8 CanActivateCHAIN_SUMMONING(void);
 extern u8 CanActivateChaosGreed(void);
-extern u8 CanActivateCHARGE_OF_THE_LIGHT_BRIGADE(void);
 extern u8 CanActivateCOCOON_REBIRTH(void);
 extern u8 CanActivateCOLD_WAVE(void);
 extern u8 CanActivateConfiscation(void);
@@ -122,7 +120,6 @@ static const struct SpellActivationGateEntry sSpellActivationGates[] __attribute
   { AMAZONESS_HEIRLOOM, CanActivateAMAZONESS_HEIRLOOM, TRUE },
   { AMAZONESS_SPELLCASTER, CanActivateAMAZONESS_SPELLCASTER, TRUE },
   { ANCIENT_GEAR_DRILL, CanActivateANCIENT_GEAR_DRILL, TRUE },
-  { ANCIENT_GEAR_EXPLOSIVE, CanActivateANCIENT_GEAR_EXPLOSIVE, TRUE },
   { ANCIENT_GEAR_FIST, CanActivateANCIENT_GEAR_FIST, TRUE },
   { ANCIENT_LEAF, CanActivateAncientLeaf, TRUE },
   { ANTE, CanActivateANTE, TRUE },
@@ -134,7 +131,6 @@ static const struct SpellActivationGateEntry sSpellActivationGates[] __attribute
   { CELESTIAL_SWORD_EATOS, CanActivateCELESTIAL_SWORD_EATOS, TRUE },
   { CHAIN_SUMMONING, CanActivateCHAIN_SUMMONING, TRUE },
   { CHAOS_GREED, CanActivateChaosGreed, TRUE },
-  { CHARGE_OF_THE_LIGHT_BRIGADE, CanActivateCHARGE_OF_THE_LIGHT_BRIGADE, TRUE },
   { COCOON_REBIRTH, CanActivateCOCOON_REBIRTH, TRUE },
   { COLD_WAVE, CanActivateCOLD_WAVE, TRUE },
   { CONFISCATION, CanActivateConfiscation, TRUE },

@@ -35,9 +35,6 @@
     case ANCIENT_GEAR_DRILL:
       EffectANCIENT_GEAR_DRILL();
       return;
-    case ANCIENT_GEAR_EXPLOSIVE:
-      EffectANCIENT_GEAR_EXPLOSIVE();
-      return;
     case ANCIENT_GEAR_FACTORY:
       EffectANCIENT_GEAR_FACTORY();
       return;
@@ -130,9 +127,6 @@
       return;
     case CHAOS_GREED:
       EffectChaosGreed();
-      return;
-    case CHARGE_OF_THE_LIGHT_BRIGADE:
-      EffectCHARGE_OF_THE_LIGHT_BRIGADE();
       return;
     case CHICKEN_GAME:
       EffectCHICKEN_GAME();
