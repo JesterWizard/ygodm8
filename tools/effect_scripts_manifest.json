@@ -1636,7 +1636,14 @@
     {"cardId": "ANCIENT_GEAR_FRAME", "trigger": "IGNITION", "steps": [{"op": "SK_DISCARD", "who": "SELF", "count": 1, "pick": true}, {"op": "SK_SEARCH", "count": 1, "filter": {"card_id": "ANCIENT_GEAR_GOLEM"}}]},
     {"cardId": "CHAOS_ANCIENT_GEAR_GIANT", "trigger": "RULE", "rules": ["PIERCING"]},
     {"cardId": "DRAGONS_MIRROR", "kind": "SPELL", "trigger": "ACTIVATE", "meta": "NONE", "steps": [{"op": "SK_FUSION_SUMMON", "from": ["FIELD", "GRAVEYARD"], "materials": "BANISH", "filter": {"card_kind": "MONSTER", "type": "DRAGON"}}]},
-    {"cardId": "GLADIATOR_BEASTS_BATTLE_GLADIUS", "kind": "SPELL", "trigger": "ACTIVATE", "stays_on_field": true, "steps": [{"op": "SK_EQUIP", "filter": {"card_kind": "MONSTER", "name_contains": "Gladiator Beast"}, "amount": 1}]}
+    {"cardId": "GLADIATOR_BEASTS_BATTLE_GLADIUS", "kind": "SPELL", "trigger": "ACTIVATE", "stays_on_field": true, "steps": [{"op": "SK_EQUIP", "filter": {"card_kind": "MONSTER", "name_contains": "Gladiator Beast"}, "amount": 1}]},
+    {"cardId": "MIRACLE_FUSION", "kind": "SPELL", "trigger": "ACTIVATE", "meta": "NONE", "steps": [{"op": "SK_FUSION_SUMMON", "from": ["FIELD", "GRAVEYARD"], "materials": "BANISH", "filter": {"card_kind": "MONSTER", "name_contains": "Elemental HERO"}}]},
+    {"cardId": "OVERLOAD_FUSION", "kind": "SPELL", "trigger": "ACTIVATE", "meta": "NONE", "steps": [{"op": "SK_FUSION_SUMMON", "from": ["FIELD", "GRAVEYARD"], "materials": "BANISH", "filter": {"card_kind": "MONSTER", "attribute": "SHADOW", "type": "MACHINE"}}]},
+    {"cardId": "SHADDOLL_FUSION", "kind": "SPELL", "trigger": "ACTIVATE", "opt": true, "meta": "NONE", "steps": [{"op": "SK_FUSION_SUMMON", "from": ["HAND", "FIELD"], "materials": "SEND", "filter": {"card_kind": "MONSTER", "name_contains": "Shaddoll"}}]},
+    {"cardId": "EL_SHADDOLL_FUSION", "kind": "SPELL", "trigger": "ACTIVATE", "opt": true, "meta": "NONE", "steps": [{"op": "SK_FUSION_SUMMON", "from": ["HAND", "FIELD"], "materials": "SEND", "filter": {"card_kind": "MONSTER", "name_contains": "Shaddoll"}}]},
+    {"cardId": "BUBBLE_BLASTER", "kind": "SPELL", "trigger": "ACTIVATE", "stays_on_field": true, "steps": [{"op": "SK_EQUIP", "filter": {"card_kind": "MONSTER", "card_id": "ELEMENTAL_HERO_BUBBLEMAN"}, "amount": 2}]},
+    {"cardId": "GLADIATOR_BEASTS_BATTLE_MANICA", "kind": "SPELL", "trigger": "ACTIVATE", "stays_on_field": true, "steps": [{"op": "SK_EQUIP", "filter": {"card_kind": "MONSTER", "name_contains": "Gladiator Beast"}, "rules": ["CANNOT_BE_DESTROYED_BY_BATTLE"]}]},
+    {"cardId": "LIGHTSWORN_SABRE", "kind": "SPELL", "trigger": "ACTIVATE", "stays_on_field": true, "steps": [{"op": "SK_EQUIP", "filter": {"card_kind": "MONSTER", "name_contains": "Lightsworn"}, "amount": 1}]}
   ],
   "effects": [
     {"cardId": "CARD_NONE", "kind": "SPELL", "type": "CONTINUOUS", "code": "ON_DAMAGE_CALC",

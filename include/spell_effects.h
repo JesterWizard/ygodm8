@@ -65,10 +65,6 @@ extern void EffectKunaiWithChain(void);
 extern void EffectBrightCastle(void);
 extern void EffectCrushCard(void);
 extern void EffectShadowSpell(void);
-extern u8 GladiatorBeastsBattleManica_PreventsBattleDestruction(
-    const struct DuelCard *zone);
-extern u8 GladiatorBeastsBattleManica_RecyclesWhenTargetReturnsToDeck(
-    const struct DuelCard *zone);
 extern u8 GenerationNext_BlocksCardActivation(u16 cardId);
 extern void GenerationNext_ClearOnTurnBoundary(void);
 extern u8 GladiatorBeastBattleHalberd_IsEquippedTo(const struct DuelCard *zone);
@@ -122,8 +118,6 @@ extern u8 LightForce_BlocksSpecialSummon(u8 fixedDuelist, u16 cardId);
 extern void LightForce_ClearTurnState(void);
 extern void ApplyLightForceFairyStatBoostForZone(struct DuelCard *zone);
 extern u8 CanActivateLIGHTNING_STORM(void);
-extern u8 CanActivateLIGHTSWORN_SABRE(void);
-extern void ApplyLightswornSabreAtkBonusToCardInfo(const struct DuelCard *zone);
 extern u8 LightswornSanctuary_IsFaceUp(const struct DuelCard *zone);
 extern u8 LightswornSanctuary_IsLightswornMonster(u16 cardId);
 extern void MoraleBoost_OnEquipSpellEquipped(void);

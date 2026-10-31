@@ -2718,7 +2718,6 @@ static const u8 *const sCardEffectTextById[NUM_CARD_EFFECT_TEXTS] APPEND_RODATA 
   [CARD_EFFECT_TEXT_SHADDOLL_FALCO_POPUP_2] = gActivationDescription_ShaddollFalco_Popup2,
   [CARD_EFFECT_TEXT_SHADDOLL_FALCO_POPUP_3] = gActivationDescription_ShaddollFalco_Popup3,
   [CARD_EFFECT_TEXT_SHADDOLL_FUSION_POPUP_1] = gActivationDescription_ShaddollFusion_Popup1,
-  [CARD_EFFECT_TEXT_SHADDOLL_FUSION_POPUP_2] = gActivationDescription_ShaddollFusion_Popup2,
   [CARD_EFFECT_TEXT_SHADDOLL_HEDGEHOG_POPUP_1] = gActivationDescription_ShaddollHedgehog_Popup1,
   [CARD_EFFECT_TEXT_SHADDOLL_HOUND_POPUP_1] = gActivationDescription_ShaddollHound_Popup1,
   [CARD_EFFECT_TEXT_SHADDOLL_SCHISM_POPUP_1] = gActivationDescription_ShaddollSchism_Popup1,

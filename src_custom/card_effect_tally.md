@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `965` effects
+- `959` effects
 
 ## Tally
 
@@ -176,7 +176,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `spell_effects` | `R Righteous Justice` | `src_custom/spell_effects/r_righteous_justice.c` |
 | `spell_effects` | `Future Fusion` | `src_custom/spell_effects/future_fusion.c` |
 | `spell_effects` | `Cybernetic Fusion Support` | `src_custom/spell_effects/cybernetic_fusion_support.c` |
-| `spell_effects` | `Overload Fusion` | `src_custom/spell_effects/overload_fusion.c` |
 | `spell_effects` | `Fusion Sage` | `src_custom/spell_effects/fusion_sage.c` |
 | `permanent_effects` | `The Tripper Mercury` | `src_custom/permanent_effects/the_tripper_mercury.c` |
 | `permanent_effects` | `Executor Makyura` | `src_custom/permanent_effects/executor_makyura.c` |
@@ -207,7 +206,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Armed Dragon Lv10` | `src_custom/activated_effects/armed_dragon_lv10.c` |
 | `trap_effects` | `Backfire` | `src_custom/trap_effects/backfire.c` |
 | `spell_effects` | `Berserker Soul` | `src_custom/spell_effects/berserker_soul.c` |
-| `spell_effects` | `Bubble Blaster` | `src_custom/spell_effects/bubble_blaster.c` |
 | `spell_effects` | `Burden Of The Mighty` | `src_custom/spell_effects/burden_of_the_mighty.c` |
 | `spell_effects` | `Call Of The Mummy` | `src_custom/spell_effects/call_of_the_mummy.c` |
 | `spell_effects` | `Celestial Sword Eatos` | `src_custom/spell_effects/celestial_sword_eatos.c` |
@@ -415,7 +413,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `permanent_effects` | `El Shaddoll Anoyatyllis` | `src_custom/permanent_effects/el_shaddoll_anoyatyllis.c` |
 | `permanent_effects` | `El Shaddoll Apkallone` | `src_custom/permanent_effects/el_shaddoll_apkallone.c` |
 | `permanent_effects` | `El Shaddoll Construct` | `src_custom/permanent_effects/el_shaddoll_construct.c` |
-| `spell_effects` | `El Shaddoll Fusion` | `src_custom/spell_effects/el_shaddoll_fusion.c` |
 | `permanent_effects` | `El Shaddoll Grysta` | `src_custom/permanent_effects/el_shaddoll_grysta.c` |
 | `activated_effects` | `El Shaddoll Meshahrail` | `src_custom/activated_effects/el_shaddoll_meshahrail.c` |
 | `permanent_effects` | `El Shaddoll Shekhinaga` | `src_custom/permanent_effects/el_shaddoll_shekhinaga.c` |
@@ -509,7 +506,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `trap_effects` | `Shaddoll Core` | `src_custom/trap_effects/shaddoll_core.c` |
 | `activated_effects` | `Shaddoll Dragon` | `src_custom/activated_effects/shaddoll_dragon.c` |
 | `activated_effects` | `Shaddoll Falco` | `src_custom/activated_effects/shaddoll_falco.c` |
-| `spell_effects` | `Shaddoll Fusion` | `src_custom/spell_effects/shaddoll_fusion.c` |
 | `trap_effects` | `Shaddoll Schism` | `src_custom/trap_effects/shaddoll_schism.c` |
 | `trap_effects` | `Snake Deitys Command` | `src_custom/trap_effects/snake_deitys_command.c` |
 | `spell_effects` | `Snake Rain` | `src_custom/spell_effects/snake_rain.c` |
@@ -626,7 +622,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Gladiator Beast Vespasius` | `src_custom/activated_effects/gladiator_beast_vespasius.c` |
 | `trap_effects` | `Gladiator Beast War Chariot` | `src_custom/trap_effects/gladiator_beast_war_chariot.c` |
 | `spell_effects` | `Gladiator Beasts Battle Archfiend Shield` | `src_custom/spell_effects/gladiator_beasts_battle_archfiend_shield.c` |
-| `spell_effects` | `Gladiator Beasts Battle Manica` | `src_custom/spell_effects/gladiator_beasts_battle_manica.c` |
 | `trap_effects` | `Gladiator Beasts Medusa Shield` | `src_custom/trap_effects/gladiator_beasts_medusa_shield.c` |
 | `trap_effects` | `Gladiator Beasts Valor` | `src_custom/trap_effects/gladiator_beasts_valor.c` |
 | `trap_effects` | `Gladiator Naumachia` | `src_custom/trap_effects/gladiator_naumachia.c` |
@@ -645,7 +640,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `trap_effects` | `Lightsworn Barrier` | `src_custom/trap_effects/lightsworn_barrier.c` |
 | `activated_effects` | `Lightsworn Dragonling` | `src_custom/activated_effects/lightsworn_dragonling.c` |
 | `trap_effects` | `Lightsworn Judgement` | `src_custom/trap_effects/lightsworn_judgement.c` |
-| `spell_effects` | `Lightsworn Sabre` | `src_custom/spell_effects/lightsworn_sabre.c` |
 | `spell_effects` | `Lightsworn Sanctuary` | `src_custom/spell_effects/lightsworn_sanctuary.c` |
 | `activated_effects` | `Lumina Twilightsworn Shaman` | `src_custom/activated_effects/lumina_twilightsworn_shaman.c` |
 | `activated_effects` | `Lyla Twilightsworn Enchantress` | `src_custom/activated_effects/lyla_twilightsworn_enchantress.c` |

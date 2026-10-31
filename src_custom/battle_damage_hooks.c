@@ -75,7 +75,6 @@
 #include "attack_pheromones.h"
 #include "backup_squad.h"
 #include "berserker_soul.h"
-#include "bubble_blaster.h"
 #include "chicken_game.h"
 #include "clock_tower_prison.h"
 #include "tornado_wall.h"
@@ -306,7 +305,6 @@ void CheckGraveyardAndLoserFlags__Replacement(void) {
   ApplyShinatoKingOfAHigherPlaneBattleEffect();
   ApplyObnoxiousCelticGuardianBattleProtection();
   ApplyAmazonessHeirloomBattleProtection();
-  ApplyBubbleBlasterBattleProtection();
   Duel_ApplyBattleDestroyProtection();
   if (sActionData.flags & FLAG_GRAVEYARD_PLAYER) {
     struct DuelCard *zone = gFixedZones[sActionData.playerMonsterRow][sActionData.unkA];
@@ -314,8 +312,6 @@ void CheckGraveyardAndLoserFlags__Replacement(void) {
 
     if (MoltingEscape_PreventsBattleDestruction(zone)) {
       MoltingEscape_ApplyBattleProtection(zone);
-      sActionData.flags &= (u8)~FLAG_GRAVEYARD_PLAYER;
-    } else if (GladiatorBeastsBattleManica_PreventsBattleDestruction(zone)) {
       sActionData.flags &= (u8)~FLAG_GRAVEYARD_PLAYER;
     } else if (SerpentSuppression_PreventsBattleDestruction(zone, attacker)) {
       sActionData.flags &= (u8)~FLAG_GRAVEYARD_PLAYER;
@@ -361,8 +357,6 @@ void CheckGraveyardAndLoserFlags__Replacement(void) {
 
     if (MoltingEscape_PreventsBattleDestruction(zone)) {
       MoltingEscape_ApplyBattleProtection(zone);
-      sActionData.flags &= (u8)~FLAG_GRAVEYARD_OPPONENT;
-    } else if (GladiatorBeastsBattleManica_PreventsBattleDestruction(zone)) {
       sActionData.flags &= (u8)~FLAG_GRAVEYARD_OPPONENT;
     } else if (SerpentSuppression_PreventsBattleDestruction(zone, attacker)) {
       sActionData.flags &= (u8)~FLAG_GRAVEYARD_OPPONENT;

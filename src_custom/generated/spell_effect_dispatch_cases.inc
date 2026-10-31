@@ -92,9 +92,6 @@
     case BOOK_OF_TAIYOU:
       EffectBookOfTaiyou();
       return;
-    case BUBBLE_BLASTER:
-      EffectBUBBLE_BLASTER();
-      return;
     case BURDEN_OF_THE_MIGHTY:
       EffectBURDEN_OF_THE_MIGHTY();
       return;
@@ -260,9 +257,6 @@
     case ELEGANT_EGOTIST:
       EffectELEGANT_EGOTIST();
       return;
-    case EL_SHADDOLL_FUSION:
-      EffectEL_SHADDOLL_FUSION();
-      return;
     case END_OF_THE_WORLD:
       EffectEND_OF_THE_WORLD();
       return;
@@ -334,9 +328,6 @@
       return;
     case GLADIATOR_BEASTS_BATTLE_ARCHFIEND_SHIELD:
       EffectGLADIATOR_BEASTS_BATTLE_ARCHFIEND_SHIELD();
-      return;
-    case GLADIATOR_BEASTS_BATTLE_MANICA:
-      EffectGLADIATOR_BEASTS_BATTLE_MANICA();
       return;
     case GLADIATOR_BEAST_BATTLE_HALBERD:
       EffectGLADIATOR_BEAST_BATTLE_HALBERD();
@@ -446,9 +437,6 @@
     case LIGHTNING_STORM:
       EffectLIGHTNING_STORM();
       return;
-    case LIGHTSWORN_SABRE:
-      EffectLIGHTSWORN_SABRE();
-      return;
     case LIGHTSWORN_SANCTUARY:
       EffectLIGHTSWORN_SANCTUARY();
       return;
@@ -487,9 +475,6 @@
       return;
     case MIRACLE_CONTACT:
       EffectMIRACLE_CONTACT();
-      return;
-    case MIRACLE_FUSION:
-      EffectMiracleFusion();
       return;
     case MIRAGE_OF_NIGHTMARE:
       EffectMIRAGE_OF_NIGHTMARE();
@@ -568,9 +553,6 @@
       return;
     case OVERFLOWING_TREASURE:
       EffectOVERFLOWING_TREASURE();
-      return;
-    case OVERLOAD_FUSION:
-      EffectOverloadFusion();
       return;
     case OVER_DESTINY:
       EffectOVER_DESTINY();
@@ -661,9 +643,6 @@
       return;
     case SECRET_VILLAGE_OF_THE_SPELLCASTERS:
       EffectSECRET_VILLAGE_OF_THE_SPELLCASTERS();
-      return;
-    case SHADDOLL_FUSION:
-      EffectSHADDOLL_FUSION();
       return;
     case SHARD_OF_GREED:
       EffectSHARD_OF_GREED();

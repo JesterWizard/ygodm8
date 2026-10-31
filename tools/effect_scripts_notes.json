@@ -200,6 +200,12 @@
         "note": "Designer decision: destroy 1 Spell/Trap on the field, then remove 1 Spell Counter (and its stage). The player picks the target; the AI picks. A cancelled pick costs nothing. No once-per-turn limit: the counter is the limit."
       }
     ],
+    "BUBBLE_BLASTER": [
+      {
+        "entry": "ACTIVATE",
+        "note": "Designer decision (2026-10-31): the printed 800 ATK is not a stage. It rounds to two 500-ATK stages (nearest 500, so 800 -> 1000), so the Spell gives 1000 ATK and also 1000 DEF (a stage moves DEF too). The card text is changed to match. The printed battle protection (destroy this card instead, and battle damage 0) is not in the approved text and is not built; its legacy hook is removed."
+      }
+    ],
     "BURNING_LAND": [
       {
         "entry": "ON_STANDBY",
@@ -842,6 +848,12 @@
       {
         "entry": "ON_ATTACK_DECLARED",
         "note": "Suggested: when this card attacks a monster, it loses 500 ATK and DEF (permanently), and the attacked monster loses 1500 ATK and DEF until the End Phase."
+      }
+    ],
+    "LIGHTSWORN_SABRE": [
+      {
+        "entry": "ACTIVATE",
+        "note": "Designer decision (2026-10-31): the printed 700 ATK is not a stage. It rounds to one 500-ATK stage (nearest 500, so 700 -> 500), so the Spell gives 500 ATK and also 500 DEF (a stage moves DEF too). The card text is changed to match. The printed send-to-GY recycle clause is not in the approved text and is not built. This also fixes the legacy bug where its stage was lost on equip recalculation."
       }
     ],
     "LIMITER_REMOVAL": [

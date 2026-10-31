@@ -27,7 +27,6 @@ extern u8 CanActivateA_HERO_LIVES(void);
 extern u8 CanActivateBERSERKER_SOUL(void);
 extern u8 CanActivateBIG_EVOLUTION_PILL(void);
 extern u8 CanActivateBOND_BETWEEN_TEACHER_AND_STUDENT(void);
-extern u8 CanActivateBUBBLE_BLASTER(void);
 extern u8 CanActivateCELESTIAL_SWORD_EATOS(void);
 extern u8 CanActivateCHAIN_SUMMONING(void);
 extern u8 CanActivateChaosGreed(void);
@@ -60,7 +59,6 @@ extern u8 CanActivateFORBIDDEN_LANCE(void);
 extern u8 CanActivateFusionSage(void);
 extern u8 CanActivateFutureFusion(void);
 extern u8 CanActivateGLADIATOR_BEASTS_BATTLE_ARCHFIEND_SHIELD(void);
-extern u8 CanActivateGLADIATOR_BEASTS_BATTLE_MANICA(void);
 extern u8 CanActivateGLADIATOR_BEAST_BATTLE_HALBERD(void);
 extern u8 CanActivateGRAND_CONVERGENCE(void);
 extern u8 CanActivateGROUND_COLLAPSE(void);
@@ -71,7 +69,6 @@ extern u8 CanActivateINSECT_IMITATION(void);
 extern u8 CanActivateKnightsTitle(void);
 extern u8 CanActivateLEVEL_TUNING(void);
 extern u8 CanActivateLIGHTNING_STORM(void);
-extern u8 CanActivateLIGHTSWORN_SABRE(void);
 extern u8 CanActivateMAGICAL_DIMENSION(void);
 extern u8 CanActivateMARCH_OF_THE_DARK_BRIGADE(void);
 extern u8 CanActivateMASK_OF_DISPEL(void);
@@ -124,7 +121,6 @@ static const struct SpellActivationGateEntry sSpellActivationGates[] __attribute
   { BERSERKER_SOUL, CanActivateBERSERKER_SOUL, TRUE },
   { BIG_EVOLUTION_PILL, CanActivateBIG_EVOLUTION_PILL, TRUE },
   { BOND_BETWEEN_TEACHER_AND_STUDENT, CanActivateBOND_BETWEEN_TEACHER_AND_STUDENT, TRUE },
-  { BUBBLE_BLASTER, CanActivateBUBBLE_BLASTER, TRUE },
   { CELESTIAL_SWORD_EATOS, CanActivateCELESTIAL_SWORD_EATOS, TRUE },
   { CHAIN_SUMMONING, CanActivateCHAIN_SUMMONING, TRUE },
   { CHAOS_GREED, CanActivateChaosGreed, TRUE },
@@ -157,7 +153,6 @@ static const struct SpellActivationGateEntry sSpellActivationGates[] __attribute
   { FUSION_SAGE, CanActivateFusionSage, TRUE },
   { FUTURE_FUSION, CanActivateFutureFusion, TRUE },
   { GLADIATOR_BEASTS_BATTLE_ARCHFIEND_SHIELD, CanActivateGLADIATOR_BEASTS_BATTLE_ARCHFIEND_SHIELD, TRUE },
-  { GLADIATOR_BEASTS_BATTLE_MANICA, CanActivateGLADIATOR_BEASTS_BATTLE_MANICA, TRUE },
   { GLADIATOR_BEAST_BATTLE_HALBERD, CanActivateGLADIATOR_BEAST_BATTLE_HALBERD, TRUE },
   { GRAND_CONVERGENCE, CanActivateGRAND_CONVERGENCE, TRUE },
   { GROUND_COLLAPSE, CanActivateGROUND_COLLAPSE, TRUE },
@@ -168,7 +163,6 @@ static const struct SpellActivationGateEntry sSpellActivationGates[] __attribute
   { KNIGHTS_TITLE, CanActivateKnightsTitle, TRUE },
   { LEVEL_TUNING, CanActivateLEVEL_TUNING, TRUE },
   { LIGHTNING_STORM, CanActivateLIGHTNING_STORM, TRUE },
-  { LIGHTSWORN_SABRE, CanActivateLIGHTSWORN_SABRE, TRUE },
   { MAGICAL_DIMENSION, CanActivateMAGICAL_DIMENSION, TRUE },
   { MARCH_OF_THE_DARK_BRIGADE, CanActivateMARCH_OF_THE_DARK_BRIGADE, TRUE },
   { MASK_OF_DISPEL, CanActivateMASK_OF_DISPEL, TRUE },

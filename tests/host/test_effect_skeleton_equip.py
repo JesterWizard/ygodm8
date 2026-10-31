@@ -157,7 +157,11 @@ class EquipGeneratedTableTests(unittest.TestCase):
         self.assertIn("static const struct EffectEquipRow sEffectEquipRows[] __attribute__((section(\".text\"))) = {",
                       text)
         self.assertIn(f"  {{ {PILOT}, 1, 0 }},", text)
-        self.assertIn("#define EFFECT_EQUIP_ROW_COUNT 1", text)
+        # B3 appends Bubble Blaster (2 stages), Battle Manica (the battle rule) and Lightsworn Sabre (1 stage).
+        self.assertIn("  { BUBBLE_BLASTER, 2, 0 },", text)
+        self.assertIn("  { GLADIATOR_BEASTS_BATTLE_MANICA, 0, (EFFECT_RULE_CANNOT_BE_DESTROYED_BY_BATTLE) },", text)
+        self.assertIn("  { LIGHTSWORN_SABRE, 1, 0 },", text)
+        self.assertIn("#define EFFECT_EQUIP_ROW_COUNT 4", text)
 
     def test_enum_value_is_appended_last(self):
         text = _read(SCRIPTS_H)
@@ -248,12 +252,12 @@ class GladiusLegacyRemovedTests(unittest.TestCase):
         self.assertNotIn("ApplyGladiatorBeastsBattleGladiusAtkCorrection", _read(SPELL_EFFECTS_H))
         self.assertNotIn("GladiatorBeastsBattleGladius_RecyclesWhenTargetReturnsToDeck", _read(SPELL_EFFECTS_H))
 
-    def test_tally_row_is_removed_and_total_is_965(self):
+    def test_tally_row_is_removed_and_total_is_959(self):
         tally = _read(TALLY_MD)
         self.assertNotIn("gladiator_beasts_battle_gladius.c", tally)
-        self.assertIn("- `965` effects", tally)
+        self.assertIn("- `959` effects", tally)
         rows = [line for line in tally.splitlines() if line.startswith("| `")]
-        self.assertEqual(len(rows), 965)
+        self.assertEqual(len(rows), 959)
 
     def test_card_text_is_the_approved_text(self):
         cards = json.loads(_read(CARD_MANIFEST))["cards"]

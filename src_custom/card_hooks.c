@@ -7,7 +7,6 @@
 #include "a_legendary_ocean.h"
 #include "amazoness_village.h"
 #include "ancient_gear_castle.h"
-#include "bubble_blaster.h"
 #include "burden_of_the_mighty.h"
 #include "colosseum_cage_of_the_gladiator_beasts.h"
 #include "gladiator_beast_battled.h"
@@ -642,7 +641,6 @@ void ApplyFieldZoneStatsToCardInfo(struct DuelCard *zone)
   ApplyEffectAtkScaleToCardInfo(zone);
   ApplyPowerBondAtkBonusToCardInfo(zone);
   ApplyHeatedHeartAtkBonusToCardInfo(zone);
-  ApplyBubbleBlasterAtkBonusToCardInfo(zone);
   ApplyGreatTornadoStatHalving(zone);
   ApplyTheWickedDreadrootStatHalving(zone);
   ApplyElementalHeroSunriseAtkBoost(zone);
@@ -664,7 +662,6 @@ void ApplyFieldZoneStatsToCardInfo(struct DuelCard *zone)
   ApplyTheDespairUranusAtkBoost(zone);
   ApplyGladiatorBeastTagOutStatBoostToCardInfo(zone);
   ApplyHarpiesHuntingGroundStatBonusToCardInfo(zone);
-  ApplyLightswornSabreAtkBonusToCardInfo(zone);
   ApplyCyberneticZoneAtkBonusToCardInfo(zone);
   ApplyUnstableEvolutionAtkToCardInfo(zone);
   ApplyWeaponChangeAtkDefSwapToCardInfo(zone);
@@ -809,7 +806,6 @@ void SetFinalStat__Replacement(struct StatMod *ptr) {
     ApplyEffectAtkScaleToCardInfo(gSetFinalStatZone);
     ApplyPowerBondAtkBonusToCardInfo(gSetFinalStatZone);
     ApplyHeatedHeartAtkBonusToCardInfo(gSetFinalStatZone);
-    ApplyBubbleBlasterAtkBonusToCardInfo(gSetFinalStatZone);
     ApplyGreatTornadoStatHalving(gSetFinalStatZone);
     ApplyTheWickedDreadrootStatHalving(gSetFinalStatZone);
     ApplyElementalHeroSunriseAtkBoost(gSetFinalStatZone);
@@ -831,7 +827,6 @@ void SetFinalStat__Replacement(struct StatMod *ptr) {
     ApplyTheDespairUranusAtkBoost(gSetFinalStatZone);
     ApplyGladiatorBeastTagOutStatBoostToCardInfo(gSetFinalStatZone);
     ApplyHarpiesHuntingGroundStatBonusToCardInfo(gSetFinalStatZone);
-    ApplyLightswornSabreAtkBonusToCardInfo(gSetFinalStatZone);
     ApplyCyberneticZoneAtkBonusToCardInfo(gSetFinalStatZone);
     ApplyUnstableEvolutionAtkToCardInfo(gSetFinalStatZone);
     ApplyWeaponChangeAtkDefSwapToCardInfo(gSetFinalStatZone);
