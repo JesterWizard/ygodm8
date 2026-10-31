@@ -89,11 +89,16 @@ class TestGeneratorEncodings(unittest.TestCase):
         self.assertNotEqual(filt, "0")
 
         token = {"op": "SK_TOKEN", "who": "OPP", "count": 3, "token": "MOON_TOKEN", "position": "DEFENSE"}
-        # MOON_TOKEN is a removed-card stub id (0xE000 + N); N moves with the keep list, so derive it from the header.
-        stubs_h = (ROOT / "include" / "constants" / "custom_card_removed_stubs.h").read_text(encoding="utf-8")
-        m = re.search(r"#define\s+MOON_TOKEN\s+\(0xE000 \+ (\d+)\)", stubs_h)
-        self.assertIsNotNone(m, "MOON_TOKEN not defined as (0xE000 + N) in custom_card_removed_stubs.h")
-        expected_token = f"(s16){0xE000 + int(m.group(1))}"
+        # MOON_TOKEN's id moves with the keep list (a kept card is 0xHEX in card_ids.h; a removed card is
+        # 0xE000 + N in custom_card_removed_stubs.h), so derive the value from whichever generated header defines it.
+        constants = ROOT / "include" / "constants"
+        ids_h = (constants / "card_ids.h").read_text(encoding="utf-8")
+        stubs_h = (constants / "custom_card_removed_stubs.h").read_text(encoding="utf-8")
+        m_id = re.search(r"#define\s+MOON_TOKEN\s+0x([0-9A-Fa-f]+)\b", ids_h)
+        m_stub = re.search(r"#define\s+MOON_TOKEN\s+\(0xE000 \+ (\d+)\)", stubs_h)
+        self.assertTrue(m_id or m_stub, "MOON_TOKEN not defined in card_ids.h or custom_card_removed_stubs.h")
+        token_value = int(m_id.group(1), 16) if m_id else 0xE000 + int(m_stub.group(1))
+        expected_token = str(token_value) if token_value <= 0x7FFF else f"(s16){token_value}"
         self.assertEqual(GEN._skeleton_args(token, "X", filters, "TRAP_ON_OPP_TURN_START"),
                          ("EFFECT_WHO_OPP", "EFFECT_POS_DEFENSE", "3", expected_token, "0"))
 
