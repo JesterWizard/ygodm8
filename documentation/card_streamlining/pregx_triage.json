@@ -1,0 +1,1842 @@
+[
+ {
+  "const": "ABSORBING_KID_FROM_THE_SKY",
+  "status": "CONVERTED",
+  "batch": "C2",
+  "commit": "b6d9811",
+  "missing": null,
+  "deviation": "none (300 x Level as 3 x (Level x 100), exact)"
+ },
+ {
+  "const": "AMAZONESS_ARCHER",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "SK_TRIBUTE_EXACT: an all-or-nothing tribute of 2 monsters. SK_TRIBUTE has no exact form (exact is only on SK_BANISH/SK_DISCARD) and no key counts the monsters you control, so with one monster the first tribute is paid and the 1200 damage still runs.",
+  "deviation": null
+ },
+ {
+  "const": "AMPHIBIOUS_BUGROTH_MK_3",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "RULE_CONDITIONAL_FIELD_UMI: RULE flags are unconditional, and DIRECT_ATTACK may only apply while the Umi Field Spell is face-up.",
+  "deviation": null
+ },
+ {
+  "const": "ANDRO_SPHINX",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "EVENT_FILTER_BATTLE_POSITION: ON_BATTLE_DESTROYS has no filter on the destroyed monster's battle position, so an Attack Position kill would also deal damage (SPHINX_TELEIA dropped this check; the approved text keeps it).",
+  "deviation": null
+ },
+ {
+  "const": "AN_OWL_OF_LUCK",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "SK_DECK_TO_DECK_TOP: no op places a card from the Deck on top of the Deck after a player pick; the Field Spell filter also has no subtype key.",
+  "deviation": null
+ },
+ {
+  "const": "ARMED_DRAGON_LV3",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "SK_SPECIAL_SUMMON_HAND_OR_DECK: 'from your hand or your Deck' needs one summon from either zone. Two SK_SPECIAL_SUMMON steps both run (NO_TARGET does not stop a script), so a LV5 in hand would be followed by a second summon from the Deck.",
+  "deviation": null
+ },
+ {
+  "const": "ARMED_DRAGON_LV5",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "SK_DESTROY_ATK_LE_LAST_CARD: the destroy filter takes a fixed atk_max; it cannot compare to the ATK of the monster just sent from hand (LAST_CARD only feeds SK_CHANGE_LP). readme_not_converted is true, so it stays BLOCKED for that reason too.",
+  "deviation": null
+ },
+ {
+  "const": "ARMED_DRAGON_LV7",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "SK_DESTROY_ATK_LE_LAST_CARD: the destroy filter takes a fixed atk_max; it cannot compare to the ATK of the monster just sent from hand.",
+  "deviation": null
+ },
+ {
+  "const": "ARSENAL_BUG",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "STAT_IF_NO_OTHER_MATCH: SK_STAGE has no condition key, and the -2 stage applies only while no other Insect is on your side.",
+  "deviation": null
+ },
+ {
+  "const": "A_CAT_OF_ILL_OMEN",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "SK_DECK_TO_DECK_TOP: no op places a Trap from the Deck on top of the Deck after a player pick (ON_FLIP itself exists).",
+  "deviation": null
+ },
+ {
+  "const": "BARRIER_STATUE_OF_THE_STORMWINDS",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "SUMMON_LOCK_ATTRIBUTE: no RULE flag or global lock stops every Special Summon except WIND monsters while this card is face-up.",
+  "deviation": null
+ },
+ {
+  "const": "BATTLE_FOOTBALLER",
+  "status": "NO_EFFECT",
+  "batch": null,
+  "commit": null,
+  "missing": null,
+  "deviation": null
+ },
+ {
+  "const": "BERSERK_GORILLA",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "RULE_NO_DEFENSE_POSITION: CANNOT_CHANGE_POSITION only blocks the switch command; nothing stops placing or setting it in Defense Position.",
+  "deviation": null
+ },
+ {
+  "const": "BIRDFACE",
+  "status": "CONVERTED",
+  "batch": "C1",
+  "commit": "8531cb5",
+  "missing": null,
+  "deviation": "none"
+ },
+ {
+  "const": "BLACK_TYRANNO",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "RULE_CONDITIONAL_OPP_DEFENDING: RULE flags are unconditional; DIRECT_ATTACK may only apply while every opponent card is a Defending monster.",
+  "deviation": null
+ },
+ {
+  "const": "BOWGANIAN",
+  "status": "CONVERTED",
+  "batch": "C1",
+  "commit": "8531cb5",
+  "missing": null,
+  "deviation": "none"
+ },
+ {
+  "const": "BURNING_ALGAE",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "TRIG_ON_SENT_TO_GY_MONSTER: ON_DESTROYED fires only on destruction, so tribute, discard and mill to the GY would not trigger it. The sent-to-GY event exists only as the trap trigger TRAP_ON_CARD_SENT_TO_GY.",
+  "deviation": null
+ },
+ {
+  "const": "CANNONBALL_SPEAR_SHELLFISH",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "SPELL_IMMUNITY_CONDITIONAL: UNTARGETABLE_BY_SPELLS covers only targeting and is unconditional; the approved text says 'unaffected by any Spell Cards' (non-targeting too) while Umi is face-up.",
+  "deviation": null
+ },
+ {
+  "const": "CATS_EAR_TRIBE",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "TRIG_ON_DAMAGE_CALC + SET_BATTLE_ATK: no damage-step trigger, and no step sets a battling monster's ATK to a fixed value during the Damage Step.",
+  "deviation": null
+ },
+ {
+  "const": "CHAOS_COMMAND_MAGICIAN",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "TRIG_ON_TARGETED_BY_MONSTER_EFFECT: no trigger for a monster effect that targets this card (ON_OPP_ACTIVATE is Spell-only), and SK_NEGATE is only legal for Spell or Trap activations.",
+  "deviation": null
+ },
+ {
+  "const": "CHAOS_EMPEROR_DRAGON_ENVOY_OF_THE_END",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "CHANGE_LP_PER_COUNT: the 300 damage is per card sent to the opponent's GY, and SK_CHANGE_LP takes one fixed amount. SK_DISCARD also refuses count ALL for the hand wipe.",
+  "deviation": null
+ },
+ {
+  "const": "CHARM_OF_SHABTI",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "TRIG_HAND_ACTIVATE: no trigger runs from the hand (discard this card as the cost), and no TEMP RULE grant to monsters lasts until the End Phase.",
+  "deviation": null
+ },
+ {
+  "const": "COPYCAT",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "SK_COPY_ATK_DEF: no step copies another monster's current ATK and DEF onto this card for as long as it stays on the field.",
+  "deviation": null
+ },
+ {
+  "const": "CURE_MERMAID",
+  "status": "CONVERTED",
+  "batch": "C1",
+  "commit": "8531cb5",
+  "missing": null,
+  "deviation": "none"
+ },
+ {
+  "const": "DANCING_FAIRY",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "STANDBY_POSITION_CONDITION: ON_STANDBY has no Defense Position condition, and SK_REQUIRE has no position key (card_on_field only counts copies).",
+  "deviation": null
+ },
+ {
+  "const": "DARKLORD_MARIE",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "TRIG_ON_STANDBY_FROM_GY: ON_STANDBY fires only for a face-up monster on the field, not for a top card of the Graveyard.",
+  "deviation": null
+ },
+ {
+  "const": "DARK_BLADE_THE_DRAGON_KNIGHT",
+  "status": "CONVERTED",
+  "batch": "C2",
+  "commit": "b6d9811",
+  "missing": null,
+  "deviation": "No choice: the engine does not allow pick on a GRAVEYARD banish, so it banishes the 3 newest opponent GY monsters automatically (same as the current code). 'you can' is mandatory here, as in the current code."
+ },
+ {
+  "const": "DARK_DRICERATOPS",
+  "status": "CONVERTED",
+  "batch": "C1",
+  "commit": "8531cb5",
+  "missing": null,
+  "deviation": "none"
+ },
+ {
+  "const": "DES_KANGAROO",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "ON_ATTACKED_TARGET_ATTACKER: ON_ATTACKED has no attacker target for SK_DESTROY, and no condition compares the attacker's ATK with this card's DEF.",
+  "deviation": null
+ },
+ {
+  "const": "DES_KOALA",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "CHANGE_LP_PER_COUNT: the damage is 500 per card in the opponent's hand, and SK_CHANGE_LP takes one fixed amount.",
+  "deviation": null
+ },
+ {
+  "const": "DICE_JAR",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "SK_ROLL_DIE: no die roll step (with a reroll on ties) and no damage that depends on the roll.",
+  "deviation": null
+ },
+ {
+  "const": "DIVINE_SERPENT_GEH",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "TRIG_HAND_ACTIVATE: the trigger fires from the hand when a different monster you control is destroyed; no trigger runs from the hand, and no ON_ALLY_DESTROYED trigger exists.",
+  "deviation": null
+ },
+ {
+  "const": "DON_ZALOOG",
+  "status": "CONVERTED",
+  "batch": "C2",
+  "commit": "b6d9811",
+  "missing": null,
+  "deviation": "none against approved_new_text. The printed top-2-Deck-to-GY alternative (current code, empty hand only) is not in the approved text, so it is not built."
+ },
+ {
+  "const": "DOUBLE_COSTON",
+  "status": "NO_EFFECT",
+  "batch": null,
+  "commit": null,
+  "missing": null,
+  "deviation": null
+ },
+ {
+  "const": "DRILLAGO",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "RULE_CONDITIONAL_OPP_BOARD_1600: RULE flags are unconditional; DIRECT_ATTACK may only apply while every opponent monster has 1600+ ATK and the opponent backrow is empty.",
+  "deviation": null
+ },
+ {
+  "const": "D_D_WARRIOR",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "TRIG_AFTER_BATTLE: no trigger fires after any battle regardless of result (ON_BATTLE_DESTROYED and ON_BATTLE_DESTROYS need a destroy), and no SK_BANISH target names the monster this card just battled.",
+  "deviation": null
+ },
+ {
+  "const": "EBON_MAGICIAN_CURRAN",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "CHANGE_LP_PER_COUNT: the 300 damage is per monster the opponent controls, and SK_CHANGE_LP takes one fixed amount (SK_STAGE_PER_COUNT changes stages only).",
+  "deviation": null
+ },
+ {
+  "const": "FAMILIAR_KNIGHT",
+  "status": "CONVERTED",
+  "batch": "C2",
+  "commit": "b6d9811",
+  "missing": null,
+  "deviation": "Automatic choice (lowest hand column) instead of the player's cursor pick, and the controller's summon always comes first; 'can' is mandatory (as in current code). fires_without_target so one side can still summon when the other cannot (the target gate wants a target for every step). The popup shows even when nothing is summoned."
+ },
+ {
+  "const": "FENRIR",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "SK_SKIP_DRAW_PHASE: no step makes the opponent skip their next Draw Phase (ON_BATTLE_DESTROYS itself exists).",
+  "deviation": null
+ },
+ {
+  "const": "FIRE_PRINCESS",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "TRIG_ON_LP_GAIN: no monster trigger fires when its controller gains LP (EFFECT_EVENT_ON_LP_GAIN exists, no skeleton trigger reads it; TRAP_ON_DAMAGE_TAKEN is for Traps).",
+  "deviation": null
+ },
+ {
+  "const": "FLAME_RULER",
+  "status": "NO_EFFECT",
+  "batch": null,
+  "commit": null,
+  "missing": null,
+  "deviation": null
+ },
+ {
+  "const": "GHOST_KNIGHT_OF_JACKAL",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "SK_SPECIAL_SUMMON_LAST_CARD: summon the battle-destroyed monster (LAST CARD) from its owner's GY to your side in face-up Defense Position; SK_SPECIAL_SUMMON cannot name the destroyed card and has no position key. ON_BATTLE_DESTROYS itself exists.",
+  "deviation": null
+ },
+ {
+  "const": "GILASAURUS",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "TRIG_ON_SUMMON_MODE: ON_SUMMON has no summon-mode or source-zone key (the text needs Special Summon from hand); it would also fire on Normal Summon, giving the opponent a free Special Summon in the common case. SK_SPECIAL_SUMMON to_who OPP exists.",
+  "deviation": null
+ },
+ {
+  "const": "GRANMARG_THE_ROCK_MONARCH",
+  "status": "CONVERTED",
+  "batch": "C3",
+  "commit": "a836d8b",
+  "missing": null,
+  "deviation": "Fires on every summon mode, not only Tribute Summon (ON_SUMMON has no summon-mode key), so a Special Summoned Granmarg also destroys a face-down card. 'Set card' is read as any face-down card (monster or Spell/Trap), as the current in-game target is. The player picks with the cursor; the AI takes the automatic choice."
+ },
+ {
+  "const": "GRAVEKEEPERS_CURSE",
+  "status": "CONVERTED",
+  "batch": "C3",
+  "commit": "a836d8b",
+  "missing": null,
+  "deviation": "none"
+ },
+ {
+  "const": "GRAVEKEEPERS_VASSAL",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "RULE_EFFECT_DAMAGE_FROM_BATTLE: no zone rule makes battle damage count as effect damage; the damage model has no battle/effect class (gravekeepers_vassal.c is a stub).",
+  "deviation": null
+ },
+ {
+  "const": "GRAVEKEEPERS_WATCHER",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "TRIG_FROM_HAND_ON_OPP_SPELL: a hand-activated trigger with a send-this-card-from-hand cost. ON_OPP_ACTIVATE and SK_SEND_SELF_TO_GY are field-only, and destroying the activated Spell needs an event target (only ON_OPP_SUMMON and ON_ATTACK_DECLARED accept target EVENT).",
+  "deviation": null
+ },
+ {
+  "const": "GREAT_MAJU_GARZETT",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "SK_SET_STATS_FROM_TRIBUTE: set ATK and DEF to twice the final stats of the monster(s) tributed for this Summon. SK_TRIBUTE does not capture stats, and STAGE is fixed at 500 per step.",
+  "deviation": null
+ },
+ {
+  "const": "GREEN_GADGET",
+  "status": "CONVERTED",
+  "batch": "C3",
+  "commit": "a836d8b",
+  "missing": null,
+  "deviation": "'You can' is mandatory (no prompt), as in the current code. fires_without_target keeps the popup when no Red Gadget is in the Deck, as Yellow and Red Gadget do."
+ },
+ {
+  "const": "GREN_MAJU_DA_EIZA",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "SK_STAGE_PER_DRAWN: stages equal to the cards its controller has drawn this duel divided by 3, rounded down, recalculated each scan. SK_STAGE_PER_COUNT counts zones, not draws, and has no divisor.",
+  "deviation": null
+ },
+ {
+  "const": "GUARDIAN_ANGEL_JOAN",
+  "status": "CONVERTED",
+  "batch": "C2",
+  "commit": "b6d9811",
+  "missing": null,
+  "deviation": "ON_BATTLE_DESTROYS fires only if Joan survives the battle: if Joan is also destroyed in that battle, no LP is gained (the print and the current code do not require survival). Same engine trigger as Sphinx Teleia. 'Original ATK' is the base ATK from card data (LAST CARD). The monster goes to the GY by the normal battle destroy."
+ },
+ {
+  "const": "HARPIE_LADY_2",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "SK_NEGATE_MONSTER: negate the effects of the monster this card just destroyed (LAST CARD). SK_NEGATE only negates Spell or Trap activations. ON_BATTLE_DESTROYS exists; 'Always treated as Harpie Lady' is card data, not an effect.",
+  "deviation": null
+ },
+ {
+  "const": "HARPIE_LADY_3",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "TRIG_ON_BATTLED: a trigger for a monster that battles this card (ON_BATTLE_DAMAGE covers only damage dealt, ON_ATTACKED only this card being attacked); also needs a multi-turn attack lock (CANNOT_ATTACK is self-only with no turn counter).",
+  "deviation": null
+ },
+ {
+  "const": "HAYABUSA_KNIGHT",
+  "status": "CONVERTED",
+  "batch": "C1",
+  "commit": "8531cb5",
+  "missing": null,
+  "deviation": "The engine EXTRA_ATTACK rules apply: Dark Door (not printed) blocks the second attack, and a once-per-turn effect used earlier that turn blocks it too (shared bit, same as Mataza). The bespoke card_passives/hayabusa_knight.c is not removed by this entry."
+ },
+ {
+  "const": "HORUS_THE_BLACK_FLAME_DRAGON_LV4",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "SK_REQUIRE_DESTROYED_BY_BATTLE: a gate on 'this card destroyed a monster by battle this turn'; SK_REQUIRE has no such key. ON_END_PHASE and SK_SEND_SELF_TO_GY exist; the 'from hand, otherwise Deck' fallback is a second problem (two SK_SPECIAL_SUMMON steps would summon two).",
+  "deviation": null
+ },
+ {
+  "const": "HYPER_HAMMERHEAD",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "ATTACKER_TARGET_ON_ATTACKED: 'target': 'ATTACKER' (the monster that attacked this card) is accepted only on TRAP_ON_ATTACK and TRAP_ON_DIRECT_DAMAGE_TAKEN, so ON_ATTACKED cannot name the attacker to return it.",
+  "deviation": null
+ },
+ {
+  "const": "INVADER_OF_THE_THRONE",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "SK_SWAP_CONTROL: switch control of this card with 1 monster the opponent controls. No control-change op exists.",
+  "deviation": null
+ },
+ {
+  "const": "JOWLS_OF_DARK_DEMISE",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "SK_TAKE_CONTROL_UNTIL_END_TURN: take control of 1 opponent monster until the End Phase, then return it. No control-change op with a turn end exists (ON_FLIP itself now exists).",
+  "deviation": null
+ },
+ {
+  "const": "KAIBAMAN",
+  "status": "CONVERTED",
+  "batch": "C3",
+  "commit": "a836d8b",
+  "missing": null,
+  "deviation": "No hand pick: the first Dragon in hand (by column) is Special Summoned, not the player's choice (SK_SPECIAL_SUMMON has no pick). The send is paid first so its zone is free for the summon; the 'Dragon in hand' check is the step gate. A Summoned Dragon's own on-summon effects are not checked here. The in-game description text is not changed by this entry."
+ },
+ {
+  "const": "KA_2_DES_SCISSORS",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "CHANGE_LP_PER_LAST_LEVEL: LP change of 500 x the destroyed monster's Level. The LAST CARD amount multiplies by 1 or 100 only (mul 500 is refused by _last_card_amount).",
+  "deviation": null
+ },
+ {
+  "const": "LESSER_FIEND",
+  "status": "CONVERTED",
+  "batch": "C2",
+  "commit": "b6d9811",
+  "missing": null,
+  "deviation": "Not a replacement: the destroyed monster is banished after the battle from the opponent's GY (the newest card there, which is the destroyed monster in practice), so it is sent to the GY first and then banished. Fires only if Lesser Fiend survives the battle (ON_BATTLE_DESTROYS). The banish is automatic. Necrovalley blocks it, as it blocks GY banish today. The 'always an Archfiend' clause has no code and is not in this entry."
+ },
+ {
+  "const": "LEVIA_DRAGON_DAEDALUS",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "SK_SEND_FIELD_CARD_TO_GY: cost of sending 1 face-up card you control (here Umi, a Spell) to the GY. SK_SEND_SELF_TO_GY sends only the owning card and SK_TRIBUTE takes monsters only.",
+  "deviation": null
+ },
+ {
+  "const": "LUSTER_DRAGON",
+  "status": "NO_EFFECT",
+  "batch": null,
+  "commit": null,
+  "missing": null,
+  "deviation": null
+ },
+ {
+  "const": "MAD_SWORD_BEAST",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "RULE_PIERCING_VS_DEFENSE_ONLY: PIERCING (IsPiercingAttacker, simple_piercers.c:91-101, applied at :137-143) applies to any defender that goes to the GY, including Attack Position monsters; the text limits it to Defense Position targets, which no flag expresses.",
+  "deviation": null
+ },
+ {
+  "const": "MAGICAL_MERCHANT",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "SK_EXCAVATE_UNTIL: excavate the Deck until the first Spell/Trap, add it to hand and send the cards above it to the GY. SK_SEARCH takes only the match and nothing sends the cards above it. ON_FLIP exists.",
+  "deviation": null
+ },
+ {
+  "const": "MAGICAL_SCIENTIST",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "SK_SPECIAL_SUMMON_EXTRA_DECK: an EXTRA_DECK source for SK_SPECIAL_SUMMON (only HAND, DECK, GRAVEYARD exist). The Fusion-only filter is expressible (color FUSION, level_max 6); the source is the gap.",
+  "deviation": null
+ },
+ {
+  "const": "MAJU_GARZETT",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "SK_SET_STATS_FROM_TRIBUTE (ATK only): set ATK to the summed base ATK of the 2 monsters tributed for its Summon. Needs captured tribute stats; STAGE is fixed at 500 per step.",
+  "deviation": null
+ },
+ {
+  "const": "MAN_THRO_TRO",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "FILTER_EXCLUDE_TOKEN: 'except a Token' cannot be expressed. Token cards carry color NORMAL_CARD (MOON_TOKEN in card_data_manifest.json), so color NORMAL admits tokens and no filter key excludes them. SK_TRIBUTE and SK_CHANGE_LP exist.",
+  "deviation": null
+ },
+ {
+  "const": "MARAUDING_CAPTAIN",
+  "status": "CONVERTED",
+  "batch": "C3",
+  "commit": "a836d8b",
+  "missing": null,
+  "deviation": "Fires on Special Summon too (ON_SUMMON has no summon-mode key). SK_SPECIAL_SUMMON takes the first matching hand card by column, with no hand pick (the current code asks the player). 'You can' is mandatory."
+ },
+ {
+  "const": "MARYOKUTAI",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "REQUIRE_OPP_TURN: a turn condition for ON_OPP_ACTIVATE ('during your opponent's turn'). The trigger fires on any opponent Spell activation, including chain responses on the controller's own turn. SK_NEGATE and SK_DESTROY exist.",
+  "deviation": null
+ },
+ {
+  "const": "MERMAID_KNIGHT",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "RULE_IF_FIELD_CARD_FACE_UP: EXTRA_ATTACK only while Umi is face-up. RULE flags are self-only, and grants read only the two backrows (EffectGrant_ZoneHasRule, effect_scripts.c:473-483), so Umi in the field zone cannot grant it.",
+  "deviation": null
+ },
+ {
+  "const": "MIRAGE_DRAGON",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "RULE_OPP_NO_TRAPS_BATTLE_PHASE: an opponent-only Trap lock during the Battle Phase. NO_TRAPS is global and unconditional; no phase condition exists.",
+  "deviation": null
+ },
+ {
+  "const": "MOBIUS_THE_FROST_MONARCH",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "SK_DESTROY_UP_TO_N_TOTAL: destroy up to 2 Spell/Trap cards in total, player-chosen. count is per duelist (BOTH with count 2 destroys up to 4), and pick needs count 1. The Tribute-summon condition is also missing (see TRIG_ON_SUMMON_MODE).",
+  "deviation": null
+ },
+ {
+  "const": "MOISTER_CREATURE",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "TRIB_COUNT_ON_SUMMON: the trigger requires exactly 3 Tributes (MOISTER_CREATURE_TRIBUTE_COUNT, moister_creature.c:8 and :63). ON_SUMMON has no tribute-count key, so a summon with another count would also fire.",
+  "deviation": null
+ },
+ {
+  "const": "MOLTEN_ZOMBIE",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "TRIG_ON_SUMMON_MODE: the 'Special Summoned from the Graveyard' source condition. ON_SUMMON fires on every summon, so the draw would also happen on hand and Normal Summons (the current code also draws on any placement, molten_zombie.c:28).",
+  "deviation": null
+ },
+ {
+  "const": "MYSTICAL_SHINE_BALL",
+  "status": "NO_EFFECT",
+  "batch": null,
+  "commit": null,
+  "missing": null,
+  "deviation": null
+ },
+ {
+  "const": "NEEDLE_BURROWER",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "CHANGE_LP_PER_LAST_LEVEL: LP change of 500 x the destroyed monster's Level. The LAST CARD amount multiplies by 1 or 100 only (mul 500 is refused by _last_card_amount).",
+  "deviation": null
+ },
+ {
+  "const": "NIGHTMARE_HORSE",
+  "status": "CONVERTED",
+  "batch": "C1",
+  "commit": "8531cb5",
+  "missing": null,
+  "deviation": "none"
+ },
+ {
+  "const": "OBNOXIOUS_CELTIC_GUARDIAN",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "CONDITIONAL_BATTLE_IMMUNITY: CANNOT_BE_DESTROYED_BY_BATTLE is unconditional, and no flag or gate tests the opposing monster's ATK (1900 or more); the plain flag would make the card immune to every battle.",
+  "deviation": null
+ },
+ {
+  "const": "OJAMA_KING",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "ZONE_LOCK: no op or rule flag locks chosen opponent Monster Zones persistently while this card is face-up (readme_not_converted is true).",
+  "deviation": null
+ },
+ {
+  "const": "PETEN_THE_DARK_CLOWN",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "SPECIAL_SUMMON_HAND_OR_DECK: the printed 'from your hand or Deck' needs one summon from whichever zone has a Peten; SK_SPECIAL_SUMMON takes one zone per step, and a second step would summon a second copy.",
+  "deviation": null
+ },
+ {
+  "const": "PIRANHA_ARMY",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "BATTLE_DAMAGE_DOUBLE: no damage-modifier flag, and no op changes LP by the battle damage just dealt (LAST_CARD uses base stats, not the damage); ON_BATTLE_DAMAGE also has no direct-attack filter.",
+  "deviation": null
+ },
+ {
+  "const": "POSSESSED_DARK_SOUL",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "SK_TAKE_CONTROL: no op gives control of opponent monsters (the Tribute cost alone, SK_SEND_SELF_TO_GY, exists).",
+  "deviation": null
+ },
+ {
+  "const": "PROTECTOR_OF_THE_SANCTUARY",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "RULE_OPP_CANNOT_DRAW: no rule flag stops the opponent's draws except their Draw Phase draw.",
+  "deviation": null
+ },
+ {
+  "const": "RARE_METAL_DRAGON",
+  "status": "NO_EFFECT",
+  "batch": null,
+  "commit": null,
+  "missing": null,
+  "deviation": null
+ },
+ {
+  "const": "ROYAL_KNIGHT",
+  "status": "CONVERTED",
+  "batch": "C1",
+  "commit": "8531cb5",
+  "missing": null,
+  "deviation": "none"
+ },
+ {
+  "const": "SASUKE_SAMURAI",
+  "status": "CONVERTED",
+  "batch": "C2",
+  "commit": "b6d9811",
+  "missing": null,
+  "deviation": "none"
+ },
+ {
+  "const": "SASUKE_SAMURAI_2",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "UNTIL_END_PHASE_ACTIVATION_LOCK: NO_SPELLS and NO_TRAPS last only while the card is face-up; no duration lock on Spell and Trap activations until the End Phase. Also no Main Phase condition.",
+  "deviation": null
+ },
+ {
+  "const": "SASUKE_SAMURAI_3",
+  "status": "CONVERTED",
+  "batch": "C2",
+  "commit": "b6d9811",
+  "missing": null,
+  "deviation": "none"
+ },
+ {
+  "const": "SILENT_MAGICIAN_LV8",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "RULE_IMMUNE_TO_OPP_SPELLS: UNTARGETABLE_BY_SPELLS covers only targeting Spells that call Duel_SpellMayTargetMonsterZone, and it also blocks your own Spells; 'unaffected by your opponent's Spell effects' needs immunity to all opponent Spell effects.",
+  "deviation": null
+ },
+ {
+  "const": "SOLAR_FLARE_DRAGON",
+  "status": "CONVERTED",
+  "batch": "C1",
+  "commit": "8531cb5",
+  "missing": null,
+  "deviation": "none"
+ },
+ {
+  "const": "SPIRIT_CALLER",
+  "status": "CONVERTED",
+  "batch": "C3",
+  "commit": "a836d8b",
+  "missing": null,
+  "deviation": "Pick vs automatic: SK_SPECIAL_SUMMON has no pick, so it takes the newest eligible Normal (non-Effect, Level 3 or lower) monster in the Graveyard, not the one the player chooses. Once per turn is the IGNITION default."
+ },
+ {
+  "const": "SPIRIT_OF_THE_BREEZE",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "POSITION_CONDITION: no monster filter or gate key tests Attack Position (SK_REQUIRE has none, and face_up_only is zone-only); without it the LP gain would also apply in Defense Position.",
+  "deviation": null
+ },
+ {
+  "const": "SPIRIT_OF_THE_POT_OF_GREED",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "SK_DRAW_EVENT_CONTROLLER: SK_DRAW cannot target the Spell's activator (EVENT_CONTROLLER exists only for SK_CHANGE_LP); ON_ANY_SPELL also cannot filter to Pot of Greed alone, and there is no Attack Position condition (POSITION_CONDITION).",
+  "deviation": null
+ },
+ {
+  "const": "SPIRIT_RYU",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "SK_DISCARD_FILTER: SK_DISCARD has no filter key, so the discard cost cannot be limited to a Dragon monster (and the random/pick rules do not cover it). Also UNTIL_END_OF_BATTLE_PHASE: TURN stages last until the End Phase, not the end of the Battle Phase.",
+  "deviation": null
+ },
+ {
+  "const": "STEALTH_BIRD",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "ON_FLIP_SUMMON_ONLY: ON_FLIP also fires when a Set monster is flipped by battle or an attack flow, and no filter separates a Flip Summon; the damage would apply in those extra cases.",
+  "deviation": null
+ },
+ {
+  "const": "ST_JOAN",
+  "status": "NO_EFFECT",
+  "batch": null,
+  "commit": null,
+  "missing": null,
+  "deviation": null
+ },
+ {
+  "const": "SWIFT_GAIA_THE_FIERCE_KNIGHT",
+  "status": "NO_EFFECT",
+  "batch": null,
+  "commit": null,
+  "missing": null,
+  "deviation": null
+ },
+ {
+  "const": "TERRORKING_SALMON",
+  "status": "NO_EFFECT",
+  "batch": null,
+  "commit": null,
+  "missing": null,
+  "deviation": null
+ },
+ {
+  "const": "THEBAN_NIGHTMARE",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "PERMANENT_CONDITION: PERMANENT entries have no condition gate, SK_REQUIRE is not allowed in PERMANENT entries, and no REQUIRE key counts Spell & Trap Zone cards (hand_max covers only the hand).",
+  "deviation": null
+ },
+ {
+  "const": "THE_THING_IN_THE_CRATER",
+  "status": "CONVERTED",
+  "batch": "C3",
+  "commit": "a836d8b",
+  "missing": null,
+  "deviation": "Optional becomes mandatory (no 'you can' prompt in v1; same as Reptilianne Gardna). Pick becomes automatic: the first Pyro in hand by column, not the player's choice."
+ },
+ {
+  "const": "THE_TRICKY",
+  "status": "NO_EFFECT",
+  "batch": null,
+  "commit": null,
+  "missing": null,
+  "deviation": null
+ },
+ {
+  "const": "TORPEDO_FISH",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "CONDITIONAL_RULE_UMI: a zone flag cannot depend on another card being face-up (Umi); UNTARGETABLE_BY_SPELLS covers only targeting Spells, not 'unaffected by any Spell Cards'.",
+  "deviation": null
+ },
+ {
+  "const": "VAMPIRE_BABY",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "SK_SPECIAL_SUMMON_LAST_CARD: SK_SPECIAL_SUMMON cannot pick the monster the battle destroyed (EVENT and LAST_CARD exist for destroy, return, banish and stage steps, not summons), so it would summon the newest GY monster, which is not always that monster.",
+  "deviation": null
+ },
+ {
+  "const": "WARRIOR_OF_ATLANTIS",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "HAND_ACTIVATE: no trigger fires from the hand, and no cost discards the source card from hand (SK_SEND_SELF_TO_GY works from the field only).",
+  "deviation": null
+ },
+ {
+  "const": "WARRIOR_OF_ZERA",
+  "status": "NO_EFFECT",
+  "batch": null,
+  "commit": null,
+  "missing": null,
+  "deviation": null
+ },
+ {
+  "const": "WATAPON",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "TRIG_ON_ADDED_FROM_DECK: no trigger for 'added from Deck to hand by a card effect' (readme_not_converted is true). Input card_id 1388 differs from WATAPON 0x0452 in card_ids.h.",
+  "deviation": null
+ },
+ {
+  "const": "WEATHER_REPORT",
+  "status": "CONVERTED",
+  "batch": "C3",
+  "commit": "a836d8b",
+  "missing": null,
+  "deviation": "none"
+ },
+ {
+  "const": "WHITE_MAGICIAN_PIKERU",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "CHANGE_LP_PER_COUNT: SK_CHANGE_LP takes a fixed amount or a LAST_CARD stat, with no per-monster multiplier; SK_STAGE_PER_COUNT gives stages to the card, not LP.",
+  "deviation": null
+ },
+ {
+  "const": "YATA_GARASU",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "SK_SKIP_DRAW_PHASE: no op makes a duelist skip their next Draw Phase (the ON_BATTLE_DAMAGE trigger exists).",
+  "deviation": null
+ },
+ {
+  "const": "ZABORG_THE_THUNDER_MONARCH",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "SUMMON_MODE_TRIBUTE_ONLY: ON_SUMMON fires for every summon mode and no gate tests Tribute Summon, so the card would also trigger on a Special Summon. (If this build cannot Special Summon Zaborg, the difference is nil; not verified.)",
+  "deviation": null
+ },
+ {
+  "const": "AMAZONESS_SPELLCASTER",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "SK_SWAP_ATK: no op swaps ATK between two monsters until the End Phase; the card also needs two targets (your Amazoness and an opponent monster) in one step.",
+  "deviation": null
+ },
+ {
+  "const": "ANCIENT_RULES",
+  "status": "CONVERTED",
+  "batch": "C4",
+  "commit": "74a10fa",
+  "missing": null,
+  "deviation": "Pick vs automatic: SK_SPECIAL_SUMMON has no pick, so the first matching Normal monster in hand by column is summoned, not the player's choice."
+ },
+ {
+  "const": "A_LEGENDARY_OCEAN",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "FIELD_SPELL_HOST: a field spell has no field-zone host for a PERMANENT row (annotations.json).",
+  "deviation": null
+ },
+ {
+  "const": "BLOCK_ATTACK",
+  "status": "CONVERTED",
+  "batch": "C4",
+  "commit": "74a10fa",
+  "missing": null,
+  "deviation": "Gate: SK_CHANGE_POSITION is not counted by the activate gate, so the Spell can be activated with no legal target (it then does nothing). Attack Position is covered by position DEFENSE, which skips monsters already in Defense Position."
+ },
+ {
+  "const": "BOOK_OF_LIFE",
+  "status": "CONVERTED",
+  "batch": "C4",
+  "commit": "74a10fa",
+  "missing": null,
+  "deviation": "Targets become automatic: the Graveyard ops take no pick (pick is only for field zones), so the newest matching monster in your GY is summoned and the newest monster in the opponent's GY is banished, not the player's choice. The summon is first, and the banish still runs if the summon fails."
+ },
+ {
+  "const": "BOOK_OF_MOON",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "SK_TURN_FACE_DOWN: SK_CHANGE_POSITION only turns monsters face-up; no op sets a face-up monster face-down in Defense Position.",
+  "deviation": null
+ },
+ {
+  "const": "BOOK_OF_TAIYOU",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "FLIP_FACE_DOWN_MONSTER: SK_CHANGE_POSITION only matches face-up monsters (PositionTargetMatches forces SK_FLAG_FACE_UP in effect_skeleton_ops.c) and no op turns a face-down monster up.",
+  "deviation": null
+ },
+ {
+  "const": "BURDEN_OF_THE_MIGHTY",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "ATK_PER_LEVEL_CONTINUOUS: stat changes are 500-point stages (SK_STAGE) or doubling/halving (SK_ATK_SCALE); no continuous 100 x Level ATK loss on the opponent's monsters.",
+  "deviation": null
+ },
+ {
+  "const": "CALL_OF_THE_MUMMY",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "REQUIRE_NO_MONSTERS: SK_REQUIRE has no 'you control no monsters' condition (only lp, opp_lp, hand, gy, card_on_field by constant), so the activation and resolve gate cannot be written.",
+  "deviation": null
+ },
+ {
+  "const": "CARD_DESTRUCTION",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "DISCARD_ALL_DRAW_SAME: SK_DISCARD rejects count ALL (generator line ~1097) and SK_DRAW cannot draw the number a prior step discarded.",
+  "deviation": null
+ },
+ {
+  "const": "CARD_OF_SANCTITY",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "DISCARD_ALL: SK_DISCARD rejects count ALL, and the hand can hold up to 10 cards mid-turn (MAX_HAND_CARDS in include/expanded_card_hand.h), so a fixed count of 6 would leave cards in hand.",
+  "deviation": null
+ },
+ {
+  "const": "CHAIN_ENERGY",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "HAND_PLAY_LP_COST: no RULE flag or hook charges LP for both players to Normal Summon, Special Summon, Set or activate a card from hand.",
+  "deviation": null
+ },
+ {
+  "const": "COLD_WAVE",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "UNTIL_NEXT_TURN_PLAY_LOCK: no until-your-next-turn duration, and the NO_SPELLS / NO_TRAPS locks only last while a face-up card stands (Cold Wave is a Normal Spell) and do not stop Setting.",
+  "deviation": null
+ },
+ {
+  "const": "CONFISCATION",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "DISCARD_PICK_OPP_HAND: SK_DISCARD pick is allowed only for who SELF (generator line ~1174), so the activator cannot choose a card from the opponent's hand; a random discard is a different card.",
+  "deviation": null
+ },
+ {
+  "const": "COST_DOWN",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "UNTIL_NEXT_TURN_LEVEL_HAND: there is no Level-change op for monsters in hand and no until-start-of-next-turn duration.",
+  "deviation": null
+ },
+ {
+  "const": "CREATURE_SWAP",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "SK_SWAP_CONTROL: no control-change op exists; no step moves a monster to the other duelist's row.",
+  "deviation": null
+ },
+ {
+  "const": "DARK_MAGIC_CURTAIN",
+  "status": "CONVERTED",
+  "batch": "C4",
+  "commit": "74a10fa",
+  "missing": null,
+  "deviation": "none"
+ },
+ {
+  "const": "DARK_ROOM_OF_NIGHTMARE",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "TRIG_ON_OPP_EFFECT_DAMAGE: no field-wide trigger for a Spell that fires when the opponent takes LP loss from a card effect (ON_LP_LOSS is only wired to TRAP_ON_DAMAGE_TAKEN for the trap's own controller).",
+  "deviation": null
+ },
+ {
+  "const": "DELINQUENT_DUO",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "DISCARD_PICK_OPP_HAND: SK_DISCARD pick is allowed only for who SELF, so 'of your choice' from the opponent's hand is not expressible; the random second discard alone is a different card.",
+  "deviation": null
+ },
+ {
+  "const": "DE_FUSION",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "SK_RETURN_TO_EXTRA_DECK: RETURN_TO_HAND only exists (no Extra Deck return), and the 'materials of the target' filter for the GY summon is missing too.",
+  "deviation": null
+ },
+ {
+  "const": "DIFFERENT_DIMENSION_CAPSULE",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "SK_BANISH_FROM_DECK + DELAYED_RETURN_2ND_STANDBY: SK_BANISH zones are FIELD, MONSTERS, SPELL_TRAP, GRAVEYARD (no DECK), and nothing remembers the banished card for a return at the second Standby Phase (readme_not_converted).",
+  "deviation": null
+ },
+ {
+  "const": "DIFFUSION_WAVE_MOTION",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "MUST_ATTACK_EACH_THIS_TURN: no forced attack-on-each-opponent-monster sequence and no until-end-of-turn 'other monsters cannot attack' lock (only SK_BIND with CANNOT_ATTACK, which is not until end of turn for ACTIVATE).",
+  "deviation": null
+ },
+ {
+  "const": "DIMENSION_FUSION",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "SS_FROM_BANISHED: SK_SPECIAL_SUMMON from_who has no banished zone (HAND, DECK, GRAVEYARD only), and 'both players' needs a second summon from the other side.",
+  "deviation": null
+ },
+ {
+  "const": "DOUBLE_SPELL",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "COPY_SPELL_FROM_GY: no op activates an opponent's Graveyard Spell's effect as if it were used; the Spell-only discard cost also needs a filter on SK_DISCARD, which has no filter key.",
+  "deviation": null
+ },
+ {
+  "const": "DOUBLE_SUMMON",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "EXTRA_NORMAL_SUMMON_THIS_TURN: no extra-Normal-Summon/Set counter or turn-scoped step.",
+  "deviation": null
+ },
+ {
+  "const": "ECTOPLASMER",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "TRIBUTE_TURN_PLAYER_LAST_CARD: the forced tribute is of the turn player's monster (not the controller's), and a tribute does not set LAST CARD, so the half-original-ATK damage cannot be read.",
+  "deviation": null
+ },
+ {
+  "const": "EXCHANGE",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "HAND_TRANSFER_PICK: no op takes a chosen card from the opponent's hand into your own.",
+  "deviation": null
+ },
+ {
+  "const": "FINAL_COUNTDOWN",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "TURN_COUNTER_WIN: no persistent turn counter and no WIN_DUEL outcome op (readme_not_converted).",
+  "deviation": null
+ },
+ {
+  "const": "FUSION_GATE",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "EXTRA_DECK_FUSION_SUMMON: SK_SPECIAL_SUMMON cannot read the Extra Deck, there is no material-banish cost, and a Field Spell terrain zone is not modelled (readme_not_converted).",
+  "deviation": null
+ },
+ {
+  "const": "GRACEFUL_CHARITY",
+  "status": "CONVERTED",
+  "batch": "C5",
+  "commit": "6659eee",
+  "missing": null,
+  "deviation": "n/a (BLOCKED)"
+ },
+ {
+  "const": "GRACEFUL_DICE",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "DICE_ROLL_ATK_MULT_UNTIL_EOT: no d6 roll op, and SK_ATK_SCALE only doubles or halves (no multiply by a roll), with no until-end-of-turn duration on it.",
+  "deviation": null
+ },
+ {
+  "const": "GRAVEKEEPERS_SERVANT",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "SPELL_ON_OPP_ATTACK_COST: no Spell or field trigger fires on each opponent attack declaration (direct attacks too) to pay a mill cost; TRAP_ON_ATTACK is Trap-only.",
+  "deviation": null
+ },
+ {
+  "const": "GROUND_COLLAPSE",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "ZONE_LOCK: no op blocks summons and placements into chosen monster zones for both players while the card is face-up (readme_not_converted).",
+  "deviation": null
+ },
+ {
+  "const": "INFERNO_FIRE_BLAST",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "UNTIL_END_OF_TURN_CANNOT_ATTACK: the attack lock lands on another monster and must last until End Phase; SK_BIND's until END_OF_TURN is only for TRAP_ON_ATTACK, and a bind on an ACTIVATE Spell lasts only while that Spell stays face-up.",
+  "deviation": null
+ },
+ {
+  "const": "INSECT_IMITATION",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "RELATIVE_LEVEL_FILTER: tribute sets no LAST CARD and filter levels are fixed numbers, so 'Level one higher than the tributed monster' cannot be written.",
+  "deviation": null
+ },
+ {
+  "const": "KAISER_COLOSSEUM",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "SUMMON_LIMIT_BY_MONSTER_COUNT: no field-wide summon/Set restriction comparing the opponent's monster count with the controller's; RULE flags act on the card itself only.",
+  "deviation": null
+ },
+ {
+  "const": "KISHIDO_SPIRIT",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "CONDITIONAL_BATTLE_INDESTRUCTIBLE: CANNOT_BE_DESTROYED_BY_BATTLE is unconditional, and the text needs 'only if the ATKs are equal' (a field-wide ATK comparison).",
+  "deviation": null
+ },
+ {
+  "const": "KNIGHTS_TITLE",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "SS_ZONE_FALLBACK: SK_SPECIAL_SUMMON takes one source zone and two steps would summon twice, so the 'hand, else Deck, else Graveyard' priority needs an ordered fallback that does not exist.",
+  "deviation": null
+ },
+ {
+  "const": "MAGE_POWER",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "EQUIP_LINK: an equip Spell cannot attach to a monster, so the buff cannot target the equipped monster (STAGE_PER_COUNT only stages the Spell itself).",
+  "deviation": null
+ },
+ {
+  "const": "MAGICAL_DIMENSION",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "REQUIRE_MONSTER_TYPE_ON_FIELD: SK_REQUIRE has no 'you control a monster of type X' condition (card_on_field needs a card constant), and the Tribute cost alone (SK_TRIBUTE) does not cover that condition.",
+  "deviation": null
+ },
+ {
+  "const": "MAGICAL_STONE_EXCAVATION",
+  "status": "CONVERTED",
+  "batch": "C5",
+  "commit": "6659eee",
+  "missing": null,
+  "deviation": "n/a (BLOCKED)"
+ },
+ {
+  "const": "MASK_OF_DISPEL",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "STORED_SPELL_TARGET: nothing remembers a Spell chosen on either side for a Standby LP loss to its controller (SK_BIND is monsters only) (readme_not_converted).",
+  "deviation": null
+ },
+ {
+  "const": "METAMORPHOSIS",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "SS_FROM_EXTRA_DECK + RELATIVE_LEVEL_FILTER: Special Summon has no Extra Deck source, there is no Fusion-only filter, and the Level must equal the tributed monster's Level (tribute sets no LAST CARD).",
+  "deviation": null
+ },
+ {
+  "const": "MONSTER_GATE",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "EXCAVATE_UNTIL_MATCH: SK_MILL takes a fixed count, with no reveal-until-match op and no 'Normal Summonable/Set' filter key.",
+  "deviation": null
+ },
+ {
+  "const": "MONSTER_RECOVERY",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "RETURN_TO_DECK_FIELD: SK_RETURN_TO_DECK is hand-only (no monster-to-Deck shuffle), and a draw count equal to the cards just shuffled cannot be written.",
+  "deviation": null
+ },
+ {
+  "const": "MORALE_BOOST",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "TRIG_ON_EQUIP: no equip trigger exists, and the trigger carries no equip-controller context; ON_ANY_SPELL fires on activation, not on equip.",
+  "deviation": null
+ },
+ {
+  "const": "MYSTICAL_SPACE_TYPHOON",
+  "status": "CONVERTED",
+  "batch": "C4",
+  "commit": "74a10fa",
+  "missing": null,
+  "deviation": "none"
+ },
+ {
+  "const": "MYSTIK_WOK",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "LP_FROM_TRIBUTED_ATK: SK_CHANGE_LP takes a fixed amount; LAST CARD does not record a tribute and reads base ATK, not the final ATK the text uses.",
+  "deviation": null
+ },
+ {
+  "const": "NEGATIVE_ENERGY",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "FILTER_OR_ATTRIBUTE_TYPE: filter keys AND together, so 'DARK attribute OR FIEND type' cannot be expressed.",
+  "deviation": null
+ },
+ {
+  "const": "PAINFUL_CHOICE",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "DECK_SELECT_N_OPP_PICK: no menu to select 5 cards from the Deck, and no opponent choice of 1 of the revealed cards.",
+  "deviation": null
+ },
+ {
+  "const": "POLYMERIZATION",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "SK_FUSION_SUMMON: no Fusion Summon op (Extra Deck source, material payment from hand/field).",
+  "deviation": null
+ },
+ {
+  "const": "PRECIOUS_CARDS_FROM_BEYOND",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "TRIG_ON_TRIBUTE_SUMMON: no trigger for your monsters' Tribute Summons with 2+ tributes (ON_SUMMON sees only this card, ON_OPP_SUMMON only the opponent's).",
+  "deviation": null
+ },
+ {
+  "const": "PYRAMID_OF_LIGHT",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "SK_DESTROY_GODS: SK_DESTROY skips Gods by design and there is no include-Gods mode (the God-summon block is also a continuing rule with no flag).",
+  "deviation": null
+ },
+ {
+  "const": "REASONING",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "SK_EXCAVATE_UNTIL_MONSTER: no excavate op; also no OPP_DECLARES_LEVEL choice and no Level comparison.",
+  "deviation": null
+ },
+ {
+  "const": "RELOAD",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "SK_DRAW_PRIOR_COUNT: SK_DRAW takes a fixed count or to_hand_size; the same-number draw needs PRIOR COUNT, which only SK_STAGE accepts.",
+  "deviation": null
+ },
+ {
+  "const": "RIRYOKU",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "SK_ATK_TRANSFER_UNTIL_END_PHASE: SK_ATK_SCALE halves but cannot move the lost ATK to another monster, and its change lasts while the monster stays, not until the End Phase.",
+  "deviation": null
+ },
+ {
+  "const": "ROYAL_TRIBUTE",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "SK_DISCARD_ALL_FILTERED: SK_DISCARD has no filter and refuses count ALL, so 'discard any monsters' cannot be expressed.",
+  "deviation": null
+ },
+ {
+  "const": "SAGES_STONE",
+  "status": "CONVERTED",
+  "batch": "C4",
+  "commit": "74a10fa",
+  "missing": null,
+  "deviation": "none"
+ },
+ {
+  "const": "SALVAGE",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "DISTINCT_NAME_FILTER: 'Add 2 different ...' needs distinct names; SK_ADD_FROM_GY takes the first 2 matches, so two copies of one monster can both be added (the choice is also automatic, not the player's).",
+  "deviation": null
+ },
+ {
+  "const": "SCAPEGOAT",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "TOKEN_CANNOT_BE_TRIBUTED + TURN_SUMMON_LOCK: tokens have no cannot-be-Tributed flag and there is no until-end-of-turn summon lock. The Sheep token is also missing (legacy uses MOON_TOKEN).",
+  "deviation": null
+ },
+ {
+  "const": "SEAL_OF_ORICHALCOS",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "FIELD_SPELL_HOST: field spell; no field-zone host for a PERMANENT row (README not-converted list).",
+  "deviation": null
+ },
+ {
+  "const": "SHARE_THE_PAIN",
+  "status": "CONVERTED",
+  "batch": "C4",
+  "commit": "74a10fa",
+  "missing": null,
+  "deviation": "The activator picks both monsters with the cursor (as the current code does). The printed rule that the opponent picks their own monster is not in the approved text and is not modelled."
+ },
+ {
+  "const": "SHIELD_AND_SWORD",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "SK_SWAP_ATK_DEF: no op switches ATK and DEF, and no until-end-of-turn duration for it.",
+  "deviation": null
+ },
+ {
+  "const": "SOUL_EXCHANGE",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "TRIBUTE_SUBSTITUTE_THIS_TURN: no turn-limited permission to Tribute an opponent's monster in place of your own.",
+  "deviation": null
+ },
+ {
+  "const": "SOUL_TAKER",
+  "status": "CONVERTED",
+  "batch": "C4",
+  "commit": "74a10fa",
+  "missing": null,
+  "deviation": "none"
+ },
+ {
+  "const": "SPELL_ECONOMICS",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "RULE_NO_SPELL_LP_COST: no global rule that waives the LP cost of activating other Spells.",
+  "deviation": null
+ },
+ {
+  "const": "THE_DARK_DOOR",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "GLOBAL_ONE_ATTACK_PER_BATTLE_PHASE: RULE flags are self, grant or zone only; no global limit of one attacker per Battle Phase.",
+  "deviation": null
+ },
+ {
+  "const": "THE_FLUTE_OF_SUMMONING_DRAGON",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "REQUIRE_AT_RESOLVE: SK_REQUIRE is checked at activation only, but the text also requires Lord of D. on the field to resolve; no resolve-time condition exists.",
+  "deviation": null
+ },
+ {
+  "const": "THE_FORCEFUL_SENTRY",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "OPP_HAND_PICK: SK_RETURN_TO_DECK has no pick and no reveal; the text needs the activator to look at the opponent's hand and choose 1 card.",
+  "deviation": null
+ },
+ {
+  "const": "THE_SANCTUARY_IN_THE_SKY",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "BATTLE_DAMAGE_PREVENT_BY_TYPE: no rule makes battle damage to the controller of a given monster type become 0.",
+  "deviation": null
+ },
+ {
+  "const": "THE_SHALLOW_GRAVE",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "SUMMON_FACE_DOWN_DEF: SK_SPECIAL_SUMMON has no position key, so a face-down Defense Position summon cannot be expressed.",
+  "deviation": null
+ },
+ {
+  "const": "THOUSAND_KNIVES",
+  "status": "CONVERTED",
+  "batch": "C5",
+  "commit": "6659eee",
+  "missing": null,
+  "deviation": "(a) card_on_field counts face-up copies only; the current code also counts a face-down Dark Magician. (b) Any targeting step with no target refuses the activation, so it cannot be activated while the opponent controls no card (the printed card can be activated and does nothing). Gods are skipped by SK_DESTROY, as the text says."
+ },
+ {
+  "const": "TOLL",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "ATTACK_DECLARE_LP_COST: no cost paid to declare an attack, for both players.",
+  "deviation": null
+ },
+ {
+  "const": "TOON_WORLD",
+  "status": "CONVERTED",
+  "batch": "C5",
+  "commit": "6659eee",
+  "missing": null,
+  "deviation": "The approved text has no ongoing effect. stays_on_field is set because the Continuous Spell stays face-up in the current code (toon_world.c, Duel_ActivateContinuousZone). The Spell Economics LP waiver is not applied (SPELL_ECONOMICS is BLOCKED). The LP cost is charged at resolution, not as a separate cost."
+ },
+ {
+  "const": "TRIBUTE_DOLL",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "COLOR_OR_FILTER + UNTIL_END_OF_TURN_CANNOT_ATTACK: filter color takes one value (Normal or Effect cannot be expressed), and the cannot-attack must last only this turn (RULE CANNOT_ATTACK is permanent).",
+  "deviation": null
+ },
+ {
+  "const": "TWISTER",
+  "status": "CONVERTED",
+  "batch": "C5",
+  "commit": "6659eee",
+  "missing": null,
+  "deviation": "The Spell Economics LP waiver is not applied (SPELL_ECONOMICS is BLOCKED). Otherwise the cost is paid before the cursor opens; cancelling the cursor keeps the LP, as the current code does."
+ },
+ {
+  "const": "UNITED_WE_STAND",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "EQUIP_LINK: no way to target the monster equipped by an Equip Spell (SELF_* stage modes act on the spell itself).",
+  "deviation": null
+ },
+ {
+  "const": "VENGEFUL_BOG_SPIRIT",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "RULE_NO_ATTACK_ON_SUMMON_TURN: no global rule that stops monsters attacking on the turn they were Summoned.",
+  "deviation": null
+ },
+ {
+  "const": "WAVE_MOTION_CANNON",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "SPELL_TRAP_COUNTER: Spell and Trap zone counters are not built (the text counts your Standby Phases since activation).",
+  "deviation": null
+ },
+ {
+  "const": "WEAPON_CHANGE",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "SK_SWAP_ATK_DEF + UNTIL_OPP_NEXT_TURN_END: the same missing swap op, and the switch must last until the end of the opponent's next turn.",
+  "deviation": null
+ },
+ {
+  "const": "WHITE_DRAGON_RITUAL",
+  "status": "NO_EFFECT",
+  "batch": null,
+  "commit": null,
+  "missing": null,
+  "deviation": null
+ },
+ {
+  "const": "APPROPRIATE",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "TRAP_ON_OPP_DRAW: no trigger for an opponent's draw outside the Draw Phase (legacy also notes the continuous-trap preamble destroys the zone).",
+  "deviation": null
+ },
+ {
+  "const": "BLASTING_THE_RUINS",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "TRAP_MANUAL_ACTIVATE: a Trap ACTIVATE row is only dispatched from ActivateTrapEffect__Replacement via IsTrapTriggered; a non-attack Trap row is never selected (trap_effect_hooks.c:70-81, effect.c:437/471). Legacy kept.",
+  "deviation": null
+ },
+ {
+  "const": "BLAST_HELD_BY_A_TRIBUTE",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "ATTACKER_FILTER_TRIBUTE_SUMMONED: TRAP_ON_ATTACK has no attacker filter (no tribute-summoned or Attack Position key), and the 1000 damage depends on whether the destroy found a monster.",
+  "deviation": null
+ },
+ {
+  "const": "CALL_OF_THE_HAUNTED",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "TRAP_ON_MONSTER_ACTION: no trap window for an opponent monster's effect activation (TRAP_ON_ATTACK opens only on attack declarations); also SK_SPECIAL_SUMMON_POSITION: SK_SPECIAL_SUMMON has no Attack Position key.",
+  "deviation": null
+ },
+ {
+  "const": "COFFIN_SELLER",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "EVENT_SIDE_FILTER: TRAP_ON_CARD_SENT_TO_GY's event_filter has only card_kind, so it cannot restrict to monsters owned by the opponent; without it the damage would also hit for monsters sent to the trap owner's own Graveyard.",
+  "deviation": null
+ },
+ {
+  "const": "DECK_DESTRUCTION_VIRUS",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "TRAP_MANUAL_ACTIVATE: a Trap ACTIVATE row is only dispatched from ActivateTrapEffect__Replacement via IsTrapTriggered; a non-attack Trap row is never selected (trap_effect_hooks.c:70-81, effect.c:437/471). Legacy kept.",
+  "deviation": null
+ },
+ {
+  "const": "DOPPELGANGER",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "TRAP_ON_EFFECT_DAMAGE_TAKEN: TRAP_ON_DAMAGE_TAKEN also fires on battle damage and cannot require an opponent monster's effect as the source; also CHANGE_LP_EVENT_AMOUNT: SK_CHANGE_LP amount cannot be the damage just taken (integer, HALF or LAST_CARD stat only).",
+  "deviation": null
+ },
+ {
+  "const": "DRAINING_SHIELD",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "CHANGE_LP_ATTACKER_ATK: SK_CHANGE_LP amount reads only LAST_CARD stats (the card a destroy, discard, banish or return acted on), not the attacking monster's ATK; the negate half is buildable (TRAP_ON_ATTACK + SK_NEGATE_ATTACK).",
+  "deviation": null
+ },
+ {
+  "const": "DROP_OFF",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "TRAP_ON_OPP_DRAW_PHASE_DRAW: no trap trigger for the opponent's Draw Phase normal draw (no draw event among the TRAP_* triggers); SK_DISCARD is random and cannot target the card just drawn.",
+  "deviation": null
+ },
+ {
+  "const": "DUST_TORNADO",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "SK_SET_FROM_HAND: no op to Set a Spell or Trap from hand into an empty backrow zone; the destroy half (SK_DESTROY, OPP, SPELL_TRAP, pick) is buildable but the optional Set would be dropped.",
+  "deviation": null
+ },
+ {
+  "const": "EXCHANGE_OF_THE_SPIRIT",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "SK_SWAP_DECK_GRAVEYARD: no op to swap a duelist's Deck with its Graveyard; the 15-card check on both Graveyards and the once-per-Duel limit also have no key.",
+  "deviation": null
+ },
+ {
+  "const": "FORCED_REQUISITION",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "TRAP_ON_SELF_DISCARD: no trigger for the trap owner's own discards from hand; SK_DISCARD cannot take a count equal to the cards just discarded, and the opponent's choice is not in the vocabulary (SK_DISCARD is random).",
+  "deviation": null
+ },
+ {
+  "const": "GIFT_OF_THE_MYSTICAL_ELF",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "CHANGE_LP_PER_COUNT: no LP-per-count step (SK_STAGE_PER_COUNT changes stages only); a fixed SK_CHANGE_LP of 300 would change the card.",
+  "deviation": null
+ },
+ {
+  "const": "IMPERIAL_ORDER",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "NEGATE_ONGOING_SPELL_EFFECTS: no field-wide negation of ongoing Spell effects; RULE NO_SPELLS covers only the activation lock, and the Imperial Order negation exists only as per-check engine code (EffectCond_SkelPermanent and individual C checks).",
+  "deviation": null
+ },
+ {
+  "const": "JAR_OF_GREED",
+  "status": "CONVERTED",
+  "batch": "C5",
+  "commit": "6659eee",
+  "missing": null,
+  "deviation": "none"
+ },
+ {
+  "const": "JAR_ROBBER",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "EVENT_FILTER_SPELL_CARD: TRAP_ON_OPP_SPELL takes no card_id event_filter (event_filter is only on TRAP_ON_CARD_SENT_TO_GY and ON_ATTACK_DECLARED), so SK_NEGATE would hit any opponent Spell, not only Pot of Greed.",
+  "deviation": null
+ },
+ {
+  "const": "JUST_DESERTS",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "CHANGE_LP_PER_COUNT: no LP change per monster the opponent controls (SK_STAGE_PER_COUNT changes stages only); a fixed amount would change the card.",
+  "deviation": null
+ },
+ {
+  "const": "LAST_TURN",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "SK_DESTROY_EXCEPT_PICKED: no mass destroy that keeps the one chosen monster; also SK_DISCARD cannot take ALL, and the opponent's-turn and LP 1000 gates have no key.",
+  "deviation": null
+ },
+ {
+  "const": "MAGICAL_HATS",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "SK_SUMMON_SPELL_TRAP_AS_MONSTER: no op to Special Summon Spell or Trap cards as 0 ATK monsters, and no delayed destroy at the end of the Battle Phase (no Battle Phase trigger either).",
+  "deviation": null
+ },
+ {
+  "const": "MAGIC_CYLINDER",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "CHANGE_LP_ATTACKER_ATK: SK_CHANGE_LP amount reads only LAST_CARD stats, not the attacking monster's ATK; the negate half is buildable (TRAP_ON_ATTACK + SK_NEGATE_ATTACK).",
+  "deviation": null
+ },
+ {
+  "const": "MAGIC_JAMMER",
+  "status": "CONVERTED",
+  "batch": "C5",
+  "commit": "6659eee",
+  "missing": null,
+  "deviation": "none"
+ },
+ {
+  "const": "MASK_OF_RESTRICT",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "GLOBAL_RULE_NO_TRIBUTE: no global Tribute lock; RULE globals are only NO_TRAPS and NO_SPELLS, and a RULE flag applies to the card's own monster.",
+  "deviation": null
+ },
+ {
+  "const": "MIRROR_FORCE",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "FILTER_ATTACK_POSITION: no filter key for Attack Position (FILTER_KEYS has face_down_only and defense_only only); without it SK_DESTROY would also destroy Defense Position monsters.",
+  "deviation": null
+ },
+ {
+  "const": "NEGATE_ATTACK",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "SK_END_BATTLE_PHASE: no op to end the Battle Phase; SK_NEGATE_ATTACK itself is buildable in a TRAP_ON_ATTACK entry.",
+  "deviation": null
+ },
+ {
+  "const": "RECKLESS_GREED",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "SK_SKIP_DRAW_PHASE: no op to skip the controller's next two Draw Phases (the draw half is buildable).",
+  "deviation": null
+ },
+ {
+  "const": "RIVALRY_OF_WARLORDS",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "RIVALRY_ONE_TYPE_LOCK: no continuous rule that keeps one monster Type per row and sends the rest to the Graveyard; RULE flags are fixed and filters have no type_not key.",
+  "deviation": null
+ },
+ {
+  "const": "SECRET_BARREL",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "CHANGE_LP_PER_COUNT: no LP change per card counted across the opponent's monster zones, backrow and hand (SK_STAGE_PER_COUNT changes stages only).",
+  "deviation": null
+ },
+ {
+  "const": "SELF_DESTRUCT_BUTTON",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "CHANGE_LP_SET_TO_ZERO: SK_CHANGE_LP takes only a delta or HALF, not set-to-zero for both players; the 'LP 7000 or more lower' gate has no SK_REQUIRE key that compares two LP totals.",
+  "deviation": null
+ },
+ {
+  "const": "SEVEN_TOOLS_OF_THE_BANDIT",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "TRAP_ON_OPP_TRAP: no trigger for an opponent's Trap activation (EFFECT_EVENT_ON_CARD_ACTIVATE is emitted only for Spells); also no pay-or-skip gate, so NEGATE would not depend on the 1000 LP payment.",
+  "deviation": null
+ },
+ {
+  "const": "SKILL_DRAIN",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "NEGATE_MONSTER_EFFECTS_CONTINUOUS: no field-wide continuous negation of face-up monsters' effects (RULE flags do not negate, and ON_OPP_ACTIVATE negates one activation); the 1000 LP cost is buildable as a SK_CHANGE_LP cost.",
+  "deviation": null
+ },
+ {
+  "const": "SOLAR_RAY",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "CHANGE_LP_PER_COUNT: no LP change per face-up LIGHT monster you control (SK_STAGE_PER_COUNT changes stages only); the opponent's-turn-start timing is buildable with TRAP_ON_OPP_TURN_START.",
+  "deviation": null
+ },
+ {
+  "const": "SOLEMN_WISHES",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "TRAP_ON_DRAW: no trap trigger for a draw by the trap owner (the TRAP_* events cover spells, battle damage, LP loss, zone exit, turn start and Standby).",
+  "deviation": null
+ },
+ {
+  "const": "STRONGHOLD_THE_MOVING_FORTRESS",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "PERMANENT_REQUIRE: SK_REQUIRE is refused in PERMANENT entries (REQUIRE_TRIGGERS), so the 'you control Green, Red and Yellow Gadget' condition cannot gate the self ATK grant (SK_STAGE SELF_TEMP).",
+  "deviation": null
+ },
+ {
+  "const": "TIME_SEAL",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "SK_SKIP_DRAW_PHASE: no op to skip the opponent's Draw Phase; the face-down Standby timing is buildable with TRAP_ON_OPP_TURN_START.",
+  "deviation": null
+ },
+ {
+  "const": "TORNADO_WALL",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "NO_BATTLE_DAMAGE_WHILE_UMI: no battle-damage prevention RULE flag, and a RULE entry has no 'while Umi is face-up' condition.",
+  "deviation": null
+ },
+ {
+  "const": "ULTIMATE_OFFERING",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "SK_EXTRA_NORMAL_SUMMON: no op to allow one more Normal Summon or Set this turn (the 500 LP cost is buildable with SK_CHANGE_LP).",
+  "deviation": null
+ },
+ {
+  "const": "WALL_OF_REVEALING_LIGHT",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "THRESHOLD_ATTACK_LOCK: no continuous rule that stops opposing monsters with ATK at or below an activation-time LP amount from attacking (RULE flags are fixed; the HALF LP cost is buildable).",
+  "deviation": null
+ },
+ {
+  "const": "WORLD_SUPPRESSION",
+  "status": "BLOCKED",
+  "batch": null,
+  "commit": null,
+  "missing": "SPELL_SUBTYPE_FILTER: no Field Spell filter on TRAP_ON_OPP_SPELL or TRAP_ON_ANY_SPELL (no subtype filter key, and event_filter is not accepted on these triggers), so SK_NEGATE would hit any Spell.",
+  "deviation": null
+ }
+]

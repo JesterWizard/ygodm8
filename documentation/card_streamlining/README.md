@@ -16,6 +16,7 @@ every kept card was researched and given a one-effect suggestion, and card effec
   - [Cards moved onto skeleton entries](#cards-moved-onto-skeleton-entries)
   - [Designer decisions](#designer-decisions)
   - [Implementation pass (2026-10-30)](#implementation-pass-2026-10-30)
+  - [Pre-GX pass 2 (2026-10-31)](#pre-gx-pass-2-2026-10-31)
 - [How the work was checked](#how-the-work-was-checked)
 - [Code Locations](#code-locations)
 - [TODO](#todo)
@@ -238,6 +239,79 @@ Converted cards lost their bespoke C files and the effects the suggestion droppe
 Current C: 12 works, 5 partly works, 9 broken, 6 not recorded. The per-card annotations are in
 [`annotations.json`](annotations.json).
 
+### Pre-GX pass 2 (2026-10-31)
+
+**Asked:** convert the pre-GX kept cards that have no skeleton entry and that today's generator can build, in batches
+with checks. Every other card was checked against the generator and recorded as blocked, with the missing block named.
+
+| Result | Count |
+|---|---:|
+| Pre-GX kept cards without a skeleton entry, all checked against the generator | 230 |
+| Converted (five batches, see the table below) | 39 |
+| Blocked by a missing building block (grouped below; per card in [`pregx_triage.json`](pregx_triage.json)) | 179 |
+| No effect (summon procedure or no effect; no change needed) | 12 |
+| Kept cards with a skeleton entry: 105 before the pass + 39 | **144** |
+
+| Commit | Batch | Cards |
+|---|---|---|
+| `8531cb5` | C1 (8) | Bowganian, Cure Mermaid, Solar Flare Dragon, Dark Driceratops, Hayabusa Knight, Nightmare Horse, Birdface, Royal Knight |
+| `b6d9811` | C2 (8) | Absorbing Kid from the Sky, Dark Blade the Dragon Knight, Don Zaloog, Familiar Knight, Guardian Angel Joan, Lesser Fiend, Sasuke Samurai, Sasuke Samurai #3 |
+| `a836d8b` | C3 (8) | Granmarg the Rock Monarch, Gravekeeper's Curse, Green Gadget, Kaibaman, Marauding Captain, Spirit Caller, The Thing in the Crater, Weather Report |
+| `74a10fa` | C4 (8) | Ancient Rules, Block Attack, Book of Life, Dark Magic Curtain, Mystical Space Typhoon, Sage's Stone, Share the Pain, Soul Taker |
+| `6659eee` | C5 (7) | Thousand Knives, Toon World, Twister, Graceful Charity, Magical Stone Excavation, Jar of Greed, Magic Jammer |
+
+Caught in review:
+
+- Hayabusa Knight's bespoke second-attack code duplicated the RULE `EXTRA_ATTACK` path, so it was removed.
+- A worker rewrote the CRLF file `graveyard_draw_on_destroy.c` as LF; the change was sent back.
+- Five converted cards (Birdface, Dark Blade, Kaibaman, Spirit Caller, Weather Report) still pointed at a legacy
+  `monsterEffect` id; they are set to 0 like every other skeleton card.
+- The first version of emulator layouts 35 and 36 put the hand cards in the graveyard block of `TimedDuelLayout`.
+- Deck Destruction Virus and Blasting the Ruins could not be converted: a Trap ACTIVATE row is never selected for a
+  manually activated Trap (missing block `TRAP_MANUAL_ACTIVATE`).
+- Test literals that pinned the tally total, the RULE row count, the fires-without-target list and the mechanics table
+  size were updated as cards were added.
+
+Checks: every batch was rebuilt from clean and `make` was OK. `make test-host` showed the same 16 failures and 1 error
+as before the pass (1,217 tests). Emulator: Attack Guidance Armor (`--layout 15`) and Mirror Wall (`--layout 30`) were
+re-run after C2, because the battle hooks changed. New layouts: `--layout 35` (Mystical Space Typhoon is negated by
+Solemn Judgment and destroyed in the player's Spell zone) and `--layout 36` (Kaibaman's Effect Special Summons
+Blue-Eyes from the hand). Magic Jammer was checked on a scratch copy of layout 35 (it negates and destroys MST).
+
+Behaviour notes (the converted cards differ from the old code in these ways):
+
+- Solar Flare Dragon lost the "cannot be attacked while you control another Pyro" clause.
+- Lesser Fiend lost "always treated as an Archfiend".
+- Marauding Captain lost its Warrior-targeting lock.
+- Dark Magic Curtain's text drops "cannot Summon other monsters this turn" (not enforced before either).
+- Jar of Greed keeps `ActivateJarOfGreedFromZone`, because Executor Makyura calls it.
+- Familiar Knight and The Thing in the Crater are no longer in `CardDefersGraveyardEffectUntilBattleFinish`.
+- Magical Stone Excavation requires 2 other cards in hand.
+
+**Blocked by missing building block.** Grouped by the `missing` field of [`pregx_triage.json`](pregx_triage.json). The
+groups are hand counts from that free text, and the example cards are a sample, not the full list.
+
+| Missing block (group) | Count | Example cards |
+|---|---:|---|
+| LP amount from a formula (per count, x Level, attacker ATK) | ~18 | Ebon Magician Curran, Des Koala, Ka-2 Des Scissors, Piranha Army, Magic Cylinder |
+| Conditional rules and guards (Umi on field, position, opponent's board, opponent's turn) | ~16 | Amphibious Bugroth MK-3, Black Tyranno, Drillago, Torpedo Fish, Obnoxious Celtic Guardian |
+| Special Summon variants (the destroyed monster, hand-or-Deck fallback, Extra Deck, face-down) | ~11 | Armed Dragon LV3, Peten the Dark Clown, Vampire Baby, Ghost Knight of Jackal, Knight's Title |
+| Negating monster or Spell effects | 8 | Harpie Lady 2, Skill Drain, Imperial Order |
+| Swap, control or copy stats | 8 | Invader of the Throne, Possessed Dark Soul, Jowls of Dark Demise, Copycat, Shield and Sword |
+| Until-end-of-turn effects | 8 | Tribute Doll, Inferno Fire Blast, Diffusion Wave Motion, Soul Exchange |
+| Summon-mode conditions | 6 | Gilasaurus, Molten Zombie, Zaborg the Thunder Monarch, Moister Creature |
+| Skip Draw Phase or end Battle Phase | 5 | Fenrir, Yata-Garasu, Reckless Greed, Time Seal, Negate Attack |
+| Deck manipulation | 5 | An Owl of Luck, A Cat of Ill Omen, Monster Gate, Magical Merchant, Monster Recovery |
+| Triggers from the hand | 5 | Charm of Shabti, Divine Serpent Geh, Gravekeeper's Watcher, Warrior of Atlantis |
+| Turn face-down | 4 | Book of Moon, Book of Taiyou |
+| Opponent's hand pick | 4 | Confiscation, Delinquent Duo, Exchange, The Forceful Sentry |
+| Discard all | 3 | Card Destruction, Card of Sanctity |
+| Draw triggers | 3 | Solemn Wishes, Drop Off, Appropriate |
+| Field spell host | 2 | Seal of Orichalcos, A Legendary Ocean |
+| Equip | 2 | Morale Boost, United We Stand |
+| Trap manual activation (`TRAP_MANUAL_ACTIVATE`) | 2 | Deck Destruction Virus, Blasting the Ruins |
+| One-off (no shared block) | 69 | Pyramid of Light, Final Countdown, Wave Motion Cannon |
+
 ---
 
 ## How the work was checked
@@ -310,7 +384,9 @@ Caught in review (selection):
 
 ## TODO
 
-- [ ] Designer review of the 347 suggestions; convert approved cards (start with the 64 buildable today).
+- [ ] Build the shared blocks for the largest blocked groups in the pass 2 table (LP from a formula, conditional rules,
+  Special Summon variants, negation, control and copy stats); [`pregx_triage.json`](pregx_triage.json) names each card's
+  missing block.
 - [ ] Verify the 58 unsure era calls against a card database.
 - [ ] RULE `CANNOT_BE_DESTROYED_BY_EFFECT`; counters on Spell and Trap zones; Skill Drain for skeleton effects; cancel for
   spell activations; deck and GY pick menus; banish as a cost.
@@ -323,6 +399,8 @@ Caught in review (selection):
   `NEGATE_MONSTER_EFFECT` (Harpie Lady 2), `TRIG_ON_DRAW` (Appropriate), `TRIG_ON_DISCARD` (Forced Requisition),
   `LP_FROM_EVENT_AMOUNT` (Doppelganger), `ZONE_LOCK` (Ground Collapse, Ojama King), `BIND_BACKROW_TARGET` (Mask of Dispel),
   `TRIG_FROM_HAND` (Gravekeeper's Watcher).
+- [ ] Build `TRAP_MANUAL_ACTIVATE` (a Trap ACTIVATE row is never selected for a manually activated Trap): Deck
+  Destruction Virus and Blasting the Ruins need it.
 - [ ] Give King Dragun a summon route (see the limitations).
 - [ ] Add the Ojama, Lamb and Lekunga token cards; tokens use the `MOON_TOKEN` stand-in today.
 - [ ] Move Necrovalley's Graveyard lock into its popup text (the lock stays in C).
@@ -364,3 +442,5 @@ Caught in review (selection):
 - `make test-host` still has 16 failures and 1 error that predate this branch. The pass added none.
 - The full list of per-card mismatches and engine findings is in [`findings.md`](findings.md) and in each card's
   entry in [`../custom-card-streamlining.md`](../custom-card-streamlining.md). Report gaps against those files.
+- Mirror Wall (`--layout 30`, pre-existing, not caused by pass 2): in the emulator the popup shows twice and the player
+  takes 450 damage. [`../screenshot-harness.md`](../screenshot-harness.md) says 300. Master gives pixel-identical frames.
