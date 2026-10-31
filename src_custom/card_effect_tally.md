@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `1114` effects
+- `1106` effects
 
 ## Tally
 
@@ -53,8 +53,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `spell_effects` | `The Forceful Sentry` | `src_custom/spell_effects/the_forceful_sentry.c` |
 | `spell_effects` | `Card Destruction` | `src_custom/spell_effects/card_destruction.c` |
 | `spell_effects` | `Dark Room Of Nightmare` | `src_custom/spell_effects/dark_room_of_nightmare.c` |
-| `spell_effects` | `Graceful Charity` | `src_custom/spell_effects/graceful_charity.c` |
-| `spell_effects` | `Thousand Knives` | `src_custom/spell_effects/thousand_knives.c` |
 | `spell_effects` | `Knight's Title` | `src_custom/spell_effects/knights_title.c` |
 | `spell_effects` | `Kishido Spirit` | `src_custom/spell_effects/kishido_spirit.c` |
 | `spell_effects` | `Creature Swap` | `src_custom/spell_effects/creature_swap.c` |
@@ -95,7 +93,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `trap_effects` | `Ultimate Offering` | `src_custom/trap_effects/ultimate_offering.c` |
 | `turn_effects` | `Ultimate Offering` | `src_custom/trap_effects/ultimate_offering.c` |
 | `trap_effects` | `Dust Tornado` | `src_custom/trap_effects/dust_tornado.c` |
-| `trap_effects` | `Magic Jammer` | `src_custom/trap_effects/magic_jammer.c` |
 | `trap_effects` | `Seven Tools of the Bandit` | `src_custom/trap_effects/seven_tools_of_the_bandit.c` |
 | `trap_effects` | `Rivalry of Warlords` | `src_custom/trap_effects/rivalry_of_warlords.c` |
 | `trap_effects` | `Magic Cylinder` | `src_custom/trap_effects/magic_cylinder.c` |
@@ -337,14 +334,12 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `trap_effects` | `Magical Hats` | `src_custom/trap_effects/magical_hats.c` |
 | `activated_effects` | `Magical Plant Mandragola` | `src_custom/activated_effects/magical_plant_mandragola.c` |
 | `activated_effects` | `Magical Scientist` | `src_custom/activated_effects/magical_scientist.c` |
-| `spell_effects` | `Magical Stone Excavation` | `src_custom/spell_effects/magical_stone_excavation.c` |
 | `activated_effects` | `Majestic Mech Goryu` | `src_custom/activated_effects/majestic_mech_goryu.c` |
 | `activated_effects` | `Man Thro Tro` | `src_custom/activated_effects/man_thro_tro.c` |
 | `spell_effects` | `Mask Of Dispel` | `src_custom/spell_effects/mask_of_dispel.c` |
 | `spell_effects` | `Mausoleum Of The Emperor` | `src_custom/spell_effects/mausoleum_of_the_emperor.c` |
 | `activated_effects` | `Master Peace The True Dracoslaying King` | `src_custom/activated_effects/master_peace_the_true_dracoslaying_king.c` |
 | `activated_effects` | `Magical Scientist` | `src_custom/activated_effects/magical_scientist.c` |
-| `spell_effects` | `Magical Stone Excavation` | `src_custom/spell_effects/magical_stone_excavation.c` |
 | `activated_effects` | `Majestic Mech Goryu` | `src_custom/activated_effects/majestic_mech_goryu.c` |
 | `spell_effects` | `Mask Of Dispel` | `src_custom/spell_effects/mask_of_dispel.c` |
 | `activated_effects` | `Master Peace The True Dracoslaying King` | `src_custom/activated_effects/master_peace_the_true_dracoslaying_king.c` |
@@ -397,8 +392,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Timaeus The Knight Of Destiny` | `src_custom/activated_effects/timaeus_the_knight_of_destiny.c` |
 | `activated_effects` | `Time Magic Hammer` | `src_custom/activated_effects/time_magic_hammer.c` |
 | `trap_effects` | `Tornado Wall` | `src_custom/trap_effects/tornado_wall.c` |
-| `spell_effects` | `Toon World` | `src_custom/spell_effects/toon_world.c` |
-| `spell_effects` | `Toon World` | `src_custom/spell_effects/toon_world.c` |
 | `spell_effects` | `Vision Fusion` | `src_custom/spell_effects/vision_fusion.c` |
 | `trap_effects` | `Tyrant Wing` | `src_custom/trap_effects/tyrant_wing.c` |
 | `activated_effects` | `Tyrant Burst Dragon` | `src_custom/activated_effects/tyrant_burst_dragon.c` |
@@ -1067,7 +1060,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `The Agent Of Miracles Jupiter` | `src_custom/activated_effects/the_agent_of_miracles_jupiter.c` |
 | `spell_effects` | `Summoners Art` | `src_custom/spell_effects/summoners_art.c` |
 | `spell_effects` | `The Sacred Waters In The Sky` | `src_custom/spell_effects/the_sacred_waters_in_the_sky.c` |
-| `spell_effects` | `Twister` | `src_custom/spell_effects/twister.c` |
 | `activated_effects` | `The Calculator` | `src_custom/activated_effects/the_calculator.c` |
 | `activated_effects` | `The Executor Of The Underworld Pluto` | `src_custom/activated_effects/the_executor_of_the_underworld_pluto.c` |
 | `activated_effects` | `Thunder End Dragon` | `src_custom/activated_effects/thunder_end_dragon.c` |

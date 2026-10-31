@@ -13892,10 +13892,10 @@
       "password": [4, 2, 9, 1, 7, 5, 7, 9],
       "description": {
         "symbol": "gDescription_MagicJammer",
-        "pages": "When a Spell Card is activated: Discard 1 card; negate the activation, and if you do, destroy it."
+        "pages": "When your opponent activates a Spell Card: negate it and destroy it."
       },
       "effect_texts": {
-        "popup_1": "Negate and destroy an opponent's spell."
+        "popup_1": "When your opponent activates a Spell Card: negate it and destroy it."
       },
       "big_art": "src_custom/assets/cards/80x80/magic_jammer.huff",
       "big_palette": "src_custom/assets/cards/80x80/magic_jammer.gbapal",
@@ -14201,10 +14201,10 @@
       "password": [9, 4, 1, 9, 2, 4, 0, 9],
       "description": {
         "symbol": "gDescription_JarOfGreed",
-        "pages": "Target 1 monster on the field; return that target to the hand."
+        "pages": "During your opponent's Standby Phase, if this card is face-down: Draw 1 card."
       },
       "effect_texts": {
-        "popup_1": "Draw 1 card."
+        "popup_1": "During your opponent's Standby Phase, if this card is face-down: Draw 1 card."
       },
       "big_art": "src_custom/assets/cards/80x80/jar_of_greed.huff",
       "big_palette": "src_custom/assets/cards/80x80/jar_of_greed.gbapal",
@@ -15705,10 +15705,10 @@
       "password": [4, 1, 4, 8, 2, 5, 3, 6],
       "description": {
         "symbol": "gDescription_ThousandKnives",
-        "pages": "If you control Dark Magician: Target 1 monster your opponent controls; destroy that target."
+        "pages": "If you control Dark Magician: Destroy all Spells, Traps and monsters your opponent controls, except God Cards."
       },
       "effect_texts": {
-        "popup_1": "If you control Dark Magician, destroy all your opponent's Spells, Traps, and monsters."
+        "popup_1": "If you control Dark Magician: Destroy all Spells, Traps and monsters your opponent controls, except God Cards."
       },
       "big_art": "src_custom/assets/cards/80x80/thousand_knives.huff",
       "big_palette": "src_custom/assets/cards/80x80/thousand_knives.gbapal",
@@ -26049,10 +26049,10 @@
       "password": [1, 5, 2, 5, 9, 7, 0, 3],
       "description": {
         "symbol": "gDescription_ToonWorld",
-        "pages": "Activate this card by paying 1000 LP."
+        "pages": "When this card is activated: Pay 1000 LP."
       },
       "effect_texts": {
-        "popup_1": "Activate this card by paying 1000 LP."
+        "popup_1": "When this card is activated: Pay 1000 LP."
       }
     },
     {

@@ -38,7 +38,6 @@ void TryActivateAngelsTearOnOpponentTurnStart(void);
 void TryActivateBlastingTheRuinsOnOpponentTurnStart(void);
 void TryActivateCallOfTheHauntedOnOpponentTurnStart(void);
 void TryActivateGiftOfTheMysticalElfOnOpponentTurnStart(void);
-void TryActivateJarOfGreedOnOpponentTurnStart(void);
 void TryActivateJustDesertsOnOpponentTurnStart(void);
 void TryActivateLevelLimitAreaAOnOpponentTurnStart(void);
 void TryActivateRecklessGreedOnOpponentTurnStart(void);
@@ -86,7 +85,6 @@ void ContinuousTraps_TryActivateOnOpponentTurnStart(void)
   TryActivateBlastingTheRuinsOnOpponentTurnStart();
   TryActivateCallOfTheHauntedOnOpponentTurnStart();
   TryActivateGiftOfTheMysticalElfOnOpponentTurnStart();
-  TryActivateJarOfGreedOnOpponentTurnStart();
   TryActivateJustDesertsOnOpponentTurnStart();
   TryActivateLevelLimitAreaAOnOpponentTurnStart();
   TryActivateRecklessGreedOnOpponentTurnStart();

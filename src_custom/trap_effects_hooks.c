@@ -40,12 +40,10 @@
 #define TRAP_SPIRIT_MESSAGE_N 17
 #define TRAP_SPIRIT_MESSAGE_A 18
 #define TRAP_SPIRIT_MESSAGE_L 19
-#define TRAP_MAGIC_JAMMER 21
 #define TRAP_EMBODIMENT_OF_APOPHIS 22
 #define TRAP_MAGIC_CYLINDER 23
 #define TRAP_DRAINING_SHIELD 24
 
-extern void EffectMagicJammer(void);
 extern void EffectWorldSuppression(void);
 extern void EffectSevenToolsOfTheBandit(void);
 extern void EffectEmbodimentOfApophis(void);
@@ -214,13 +212,6 @@ void ActivateTrapEffect__Replacement(u16 lp)
 
     if (EffectDispatch_TryActivate(trapCardId, EFFECT_KIND_TRAP) == EFFECT_DISPATCH_HANDLED)
       return;
-  }
-
-  if (gTrapEffectData.trapCardId == TRAP_MAGIC_JAMMER) {
-    ResetCardEffectTextData();
-    SetCardEffectTextType(3);
-    EffectMagicJammer();
-    return;
   }
 
   if (gTrapEffectData.trapCardId == TRAP_SEVEN_TOOLS_OF_THE_BANDIT) {

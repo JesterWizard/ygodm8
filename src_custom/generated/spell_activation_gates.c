@@ -121,7 +121,6 @@ extern u8 CanActivateTheForcefulSentry(void);
 extern u8 CanActivateTHE_LAW_OF_THE_NORMAL(void);
 extern u8 CanActivateTHE_SHALLOW_GRAVE(void);
 extern u8 CanActivateTradeIn(void);
-extern u8 CanActivateTWISTER(void);
 extern u8 CanActivateTWLIGHT_TWIN_DRAGONS(void);
 extern u8 CanActivateUNSTABLE_EVOLUTION(void);
 extern u8 CanActivateVENOM_SHOT(void);
@@ -233,7 +232,6 @@ static const struct SpellActivationGateEntry sSpellActivationGates[] __attribute
   { THE_LAW_OF_THE_NORMAL, CanActivateTHE_LAW_OF_THE_NORMAL, TRUE },
   { THE_SHALLOW_GRAVE, CanActivateTHE_SHALLOW_GRAVE, TRUE },
   { TRADE_IN, CanActivateTradeIn, TRUE },
-  { TWISTER, CanActivateTWISTER, TRUE },
   { TWLIGHT_TWIN_DRAGONS, CanActivateTWLIGHT_TWIN_DRAGONS, TRUE },
   { UNSTABLE_EVOLUTION, CanActivateUNSTABLE_EVOLUTION, TRUE },
   { VENOM_SHOT, CanActivateVENOM_SHOT, TRUE },

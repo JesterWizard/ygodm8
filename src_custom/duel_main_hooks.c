@@ -335,7 +335,6 @@ static bool8 RunDuelTurnLoop(void) {
   EffectEvent_EmitSimple(EFFECT_EVENT_ON_FIELD_CHANGE, CARD_NONE, NULL);
     Duel_RefreshAttackRestrictions();
     if (!Effect_GlobalRuleLocks(EFFECT_RULE_NO_TRAPS, CARD_NONE)) {
-    TryActivateJarOfGreedOnOpponentTurnStart();
     TryActivateCallOfTheHauntedOnOpponentTurnStart();
     TryActivateSecretBarrelOnOpponentTurnStart();
     TryActivateJustDesertsOnOpponentTurnStart();

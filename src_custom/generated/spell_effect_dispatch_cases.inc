@@ -398,9 +398,6 @@
     case GOBLIN_THIEF:
       EffectGoblinThief();
       return;
-    case GRACEFUL_CHARITY:
-      EffectGracefulCharity();
-      return;
     case GRACEFUL_DICE:
       EffectGracefulDice();
       return;
@@ -520,9 +517,6 @@
       return;
     case MAGICAL_DIMENSION:
       EffectMAGICAL_DIMENSION();
-      return;
-    case MAGICAL_STONE_EXCAVATION:
-      EffectMAGICAL_STONE_EXCAVATION();
       return;
     case MAGICIANS_LEFT_HAND:
       EffectMAGICIANS_LEFT_HAND();
@@ -824,26 +818,17 @@
     case THE_SHALLOW_GRAVE:
       EffectTHE_SHALLOW_GRAVE();
       return;
-    case THOUSAND_KNIVES:
-      EffectThousandKnives();
-      return;
     case THUNDER_CRASH:
       EffectThunderCrash();
       return;
     case TOLL:
       EffectToll();
       return;
-    case TOON_WORLD:
-      EffectTOON_WORLD();
-      return;
     case TRADE_IN:
       EffectTRADE_IN();
       return;
     case TRIBUTE_DOLL:
       EffectTRIBUTE_DOLL();
-      return;
-    case TWISTER:
-      EffectTWISTER();
       return;
     case TWLIGHT_TWIN_DRAGONS:
       EffectTWLIGHT_TWIN_DRAGONS();
