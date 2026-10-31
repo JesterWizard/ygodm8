@@ -344,7 +344,7 @@ class TestLegacyRemoved(unittest.TestCase):
 
     def test_tally_total_is_1141(self):
         # S6b removes five rows (Raregold Armor, Fairy Box x2, Marshmallon x2) from 1155.
-        self.assertIn("- `1047` effects", _read(TALLY_MD))  # G6 removes nine rows (1056 - 9)  # G5 removes ten rows (1066 - 10)  # G4 removes eight rows (1074 - 8)  # S7b removes three rows (1144 - 3)  # C2 removes eight rows (1137 - 8)  # G1 removes six rows (1094 - 6)  # G2 removes seven rows (1088 - 7)
+        self.assertIn("- `1039` effects", _read(TALLY_MD))  # G7 removes eight rows (1047 - 8)  # G6 removes nine rows (1056 - 9)  # G5 removes ten rows (1066 - 10)  # G4 removes eight rows (1074 - 8)  # S7b removes three rows (1144 - 3)  # C2 removes eight rows (1137 - 8)  # G1 removes six rows (1094 - 6)  # G2 removes seven rows (1088 - 7)
 
 
 class TestCardText(unittest.TestCase):

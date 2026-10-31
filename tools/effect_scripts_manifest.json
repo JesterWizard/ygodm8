@@ -1387,7 +1387,17 @@
           }
         }
       ]
-    }
+    },
+    {"cardId": "GLADIATOR_BEAST_GYZARUS", "trigger": "ON_SUMMON", "steps": [{"op": "SK_DESTROY", "who": "BOTH", "zone": "FIELD", "count": 1, "pick": true}, {"op": "SK_DESTROY", "who": "BOTH", "zone": "FIELD", "count": 1, "pick": true}]},
+    {"cardId": "GLADIATOR_BEAST_SPARTACUS", "trigger": "ON_SUMMON", "steps": [{"op": "SK_SEARCH", "count": 1, "filter": {"card_kind": "SPELL", "name_contains": "Gladiator Beast's Battle"}}]},
+    {"cardId": "HERO_KID", "trigger": "ON_SUMMON", "steps": [{"op": "SK_SPECIAL_SUMMON", "from": "DECK", "count": "ALL", "filter": {"card_id": "HERO_KID"}}]},
+    {"cardId": "THE_AGENT_OF_CREATION_VENUS", "trigger": "ON_SUMMON", "steps": [{"op": "SK_SEARCH", "count": 1, "filter": {"card_kind": "MONSTER", "name_contains": "The Agent"}}]},
+    {"cardId": "THE_SPLENDID_VENUS", "trigger": "PERMANENT", "steps": [{"op": "SK_STAGE", "who": "BOTH", "mode": "TEMP", "count": "ALL", "amount": -1, "filter": {"card_kind": "MONSTER", "types": ["DRAGON", "MAGICIAN", "ZOMBIE", "WARRIOR", "BEAST_WARRIOR", "BEAST", "WING_BEAST", "FIEND", "INSECT", "DINOSAUR", "REPTILE", "FISH", "SEA_DRAGON", "MACHINE", "THUNDER", "AQUA", "PYRO", "ROCK", "PLANT"]}}]},
+    {"cardId": "VENNOMINAGA_THE_DEITY_OF_POISONOUS_SNAKES", "trigger": "PERMANENT", "steps": [{"op": "SK_STAGE_PER_COUNT", "who": "SELF", "zone": "GRAVEYARD", "amount": 1, "filter": {"card_kind": "MONSTER", "type": "REPTILE"}}]},
+    {"cardId": "ZERIEL", "trigger": "PERMANENT", "steps": [{"op": "SK_STAGE", "who": "SELF", "mode": "TEMP", "count": "ALL", "amount": 1, "filter": {"card_kind": "MONSTER", "type": "FAIRY"}}]},
+    {"cardId": "ANCIENT_GEAR_GOLEM", "trigger": "RULE", "rules": ["PIERCING"]},
+    {"cardId": "CYBER_END_DRAGON", "trigger": "RULE", "rules": ["PIERCING"]},
+    {"cardId": "CYBER_TWIN_DRAGON", "trigger": "RULE", "rules": ["EXTRA_ATTACK"]}
   ],
   "effects": [
     {"cardId": "CARD_NONE", "kind": "SPELL", "type": "CONTINUOUS", "code": "ON_DAMAGE_CALC",

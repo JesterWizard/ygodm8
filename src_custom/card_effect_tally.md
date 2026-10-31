@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `1047` effects
+- `1039` effects
 
 ## Tally
 
@@ -12,7 +12,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 |--------|------|-----------|
 | `activated_effects` | `Athena` | `src_custom/activated_effects/athena.c` |
 | `permanent_effects` | `Ameba` | `src_custom/permanent_effects/ameba.c` |
-| `permanent_effects` | `The Splendid Venus` | `src_custom/permanent_effects/splendid_venus.c` |
 | `activated_effects` | `Lyrilusc Independent Nightingale` | `src_custom/activated_effects/lyrilusc_independent_nightingale.c` |
 | `activated_effects` | `The Winged Dragon Of Ra Sphere Mode` | `src_custom/activated_effects/the_winged_dragon_of_ra_sphere_mode.c` |
 | `permanent_effects` | `The Winged Dragon Of Ra Sphere Mode` | `src_custom/activated_effects/the_winged_dragon_of_ra_sphere_mode.c` |
@@ -158,7 +157,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `permanent_effects` | `Fire Princess` | `src_custom/permanent_effects/fire_princess.c` |
 | `battle_effects` | `Vampire Baby` | `src_custom/battle_effects/vampire_baby.c` |
 | `battle_effects` | `Hyper Hammerhead` | `src_custom/battle_effects/hyper_hammerhead.c` |
-| `activated_effects` | `The Agent Of Creation - Venus` | `src_custom/activated_effects/the_agent_of_creation_venus.c` |
 | `activated_effects` | `Stealth Bird` | `src_custom/activated_effects/stealth_bird.c` |
 | `activated_effects` | `Sasuke Samurai #2` | `src_custom/activated_effects/sasuke_samurai_2.c` |
 | `activated_effects` | `Magical Merchant` | `src_custom/activated_effects/magical_merchant.c` |
@@ -482,7 +480,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Helshaddoll Hollow` | `src_custom/activated_effects/helshaddoll_hollow.c` |
 | `activated_effects` | `Herald Of Perfection` | `src_custom/activated_effects/herald_of_perfection.c` |
 | `activated_effects` | `Herald Of Ultimateness` | `src_custom/activated_effects/herald_of_ultimateness.c` |
-| `permanent_effects` | `Hero Kid` | `src_custom/permanent_effects/hero_kid.c` |
 | `trap_effects` | `Humid Winds` | `src_custom/trap_effects/humid_winds.c` |
 | `trap_effects` | `Hysteric Party` | `src_custom/trap_effects/hysteric_party.c` |
 | `spell_effects` | `Hysteric Sign` | `src_custom/spell_effects/hysteric_sign.c` |
@@ -563,7 +560,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Tohushaddoll Grysta` | `src_custom/activated_effects/tohushaddoll_grysta.c` |
 | `trap_effects` | `Trap Trick` | `src_custom/trap_effects/trap_trick.c` |
 | `spell_effects` | `Ultra Polymerization` | `src_custom/spell_effects/ultra_polymerization.c` |
-| `permanent_effects` | `Vennominaga The Deity Of Poisonous Snakes` | `src_custom/permanent_effects/vennominaga_the_deity_of_poisonous_snakes.c` |
 | `permanent_effects` | `Vennominon The King Of Poisonous Snakes` | `src_custom/permanent_effects/vennominon_the_king_of_poisonous_snakes.c` |
 | `activated_effects` | `Venom Boa` | `src_custom/activated_effects/venom_boa.c` |
 | `trap_effects` | `Venom Burn` | `src_custom/trap_effects/venom_burn.c` |
@@ -651,7 +647,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Gladiator Beast Equeste` | `src_custom/activated_effects/gladiator_beast_equeste.c` |
 | `permanent_effects` | `Gladiator Beast Essedarii` | `src_custom/permanent_effects/gladiator_beast_essedarii.c` |
 | `activated_effects` | `Gladiator Beast Gistel` | `src_custom/activated_effects/gladiator_beast_gistel.c` |
-| `activated_effects` | `Gladiator Beast Gyzarus` | `src_custom/activated_effects/gladiator_beast_gyzarus.c` |
 | `activated_effects` | `Gladiator Beast Heraklinos` | `src_custom/activated_effects/gladiator_beast_heraklinos.c` |
 | `activated_effects` | `Gladiator Beast Hoplomus` | `src_custom/activated_effects/gladiator_beast_hoplomus.c` |
 | `activated_effects` | `Gladiator Beast Lanista` | `src_custom/activated_effects/gladiator_beast_lanista.c` |
@@ -663,7 +658,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `permanent_effects` | `Gladiator Beast Retiari` | `src_custom/permanent_effects/gladiator_beast_retiari.c` |
 | `activated_effects` | `Gladiator Beast Sagittarii` | `src_custom/activated_effects/gladiator_beast_sagittarii.c` |
 | `permanent_effects` | `Gladiator Beast Secutor` | `src_custom/permanent_effects/gladiator_beast_secutor.c` |
-| `permanent_effects` | `Gladiator Beast Spartacus` | `src_custom/permanent_effects/gladiator_beast_spartacus.c` |
 | `activated_effects` | `Gladiator Beast Tamer Editor` | `src_custom/activated_effects/gladiator_beast_tamer_editor.c` |
 | `permanent_effects` | `Gladiator Beast Torax` | `src_custom/permanent_effects/gladiator_beast_torax.c` |
 | `permanent_effects` | `Gladiator Beast Tygerius` | `src_custom/permanent_effects/gladiator_beast_tygerius.c` |
@@ -754,7 +748,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `spell_effects` | `Ancient Gear Fusion` | `src_custom/spell_effects/ancient_gear_fusion.c` |
 | `activated_effects` | `Ancient Gear Gadjiltron Chimera` | `src_custom/activated_effects/ancient_gear_gadjiltron_chimera.c` |
 | `activated_effects` | `Ancient Gear Gadjiltron Dragon` | `src_custom/activated_effects/ancient_gear_gadjiltron_dragon.c` |
-| `activated_effects` | `Ancient Gear Golem` | `src_custom/activated_effects/ancient_gear_golem.c` |
 | `activated_effects` | `Ancient Gear Golem Ultimate Pound` | `src_custom/activated_effects/ancient_gear_golem_ultimate_pound.c` |
 | `activated_effects` | `Ancient Gear Knight` | `src_custom/activated_effects/ancient_gear_knight.c` |
 | `activated_effects` | `Ancient Gear Megaton Golem` | `src_custom/activated_effects/ancient_gear_megaton_golem.c` |
@@ -1056,7 +1049,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `permanent_effects` | `Elemental HERO Core` | `src_custom/permanent_effects/elemental_hero_core.c` |
 | `permanent_effects` | `Elemental HERO Captain Gold` | `src_custom/permanent_effects/elemental_hero_captain_gold.c` |
 | `permanent_effects` | `Chimeratech Overdragon` | `src_custom/permanent_effects/chimeratech_overdragon.c` |
-| `permanent_effects` | `Zeriel` | `src_custom/permanent_effects/zeriel.c` |
 | `permanent_effects` | `Shatiel` | `src_custom/permanent_effects/shatiel.c` |
 | `permanent_effects` | `Seraphim Blaster` | `src_custom/permanent_effects/seraphim_blaster.c` |
 | `activated_effects` | `Iofiel` | `src_custom/activated_effects/iofiel.c` |

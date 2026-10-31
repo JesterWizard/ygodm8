@@ -172,10 +172,22 @@
         "note": "Designer decision (S2 pilot): each time a Spell Card is activated (either player), the player who activated it takes 1000 damage. The damage fires at activation, before the Spell resolves (the event's point), not after it. Stays face-up. The card popup text is changed to the suggestion's new text."
       }
     ],
+    "CYBER_END_DRAGON": [
+      {
+        "entry": "RULE",
+        "note": "Suggested: If this card attacks a Defense Position monster, inflict piercing battle damage."
+      }
+    ],
     "CYBER_PHOENIX": [
       {
         "entry": "ON_BATTLE_DESTROYED",
         "note": "Suggested: when this card is destroyed by battle and sent to the Graveyard, you can draw 1 card."
+      }
+    ],
+    "CYBER_TWIN_DRAGON": [
+      {
+        "entry": "RULE",
+        "note": "Suggested: This card can make a second attack during each Battle Phase."
       }
     ],
     "DAMAGE_POLARIZER": [
@@ -982,6 +994,12 @@
       {
         "entry": "ON_SUMMON",
         "note": "S5a: when this card is summoned (the trigger fires for every Summon mode), the opponent discards 1 random card; if it was a monster, the opponent takes its Level x 100. The Tribute trigger and the Effect-menu ignition are dropped."
+      }
+    ],
+    "THE_AGENT_OF_CREATION_VENUS": [
+      {
+        "entry": "ON_SUMMON",
+        "note": "Suggested: When this card is Normal Summoned, add 1 The Agent monster from your Deck to your hand. Mystery - Earth exception and the Sanctuary alternative are not expressed."
       }
     ],
     "THE_THING_IN_THE_CRATER": [

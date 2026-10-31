@@ -26,8 +26,10 @@ static const char sEffectFilterName71[] __attribute__((section(".text"))) = "Gra
 static const char sEffectFilterName73[] __attribute__((section(".text"))) = "Elemental HERO";
 static const char sEffectFilterName75[] __attribute__((section(".text"))) = "Elemental HERO";
 static const char sEffectFilterName76[] __attribute__((section(".text"))) = "HERO";
+static const char sEffectFilterName77[] __attribute__((section(".text"))) = "Gladiator Beast's Battle";
+static const char sEffectFilterName79[] __attribute__((section(".text"))) = "The Agent";
 
-static const struct EffectFilter sEffectFilters[78] __attribute__((section(".text"))) = {
+static const struct EffectFilter sEffectFilters[84] __attribute__((section(".text"))) = {
   { EFFECT_FILTER_KIND_ANY, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, NULL }, /* 0 */
   { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, NULL }, /* 1 */
   { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_DEFENSE_ONLY | EFFECT_FILTER_FACE_DOWN_ONLY, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, NULL }, /* 2 */
@@ -105,14 +107,20 @@ static const struct EffectFilter sEffectFilters[78] __attribute__((section(".tex
   { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_HAS_ATTRIBUTE, 0, ATTRIBUTE_SHADOW, 0, 4, 4, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, NULL }, /* 74 */
   { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, sEffectFilterName75 }, /* 75 */
   { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, sEffectFilterName76 }, /* 76 */
-  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_EXCLUDE_SELF | EFFECT_FILTER_HAS_TYPE, TYPE_SPELLCASTER, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, NULL }, /* 77 */
+  { EFFECT_FILTER_KIND_SPELL, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, sEffectFilterName77 }, /* 77 */
+  { EFFECT_FILTER_KIND_ANY, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, HERO_KID, 0, NULL }, /* 78 */
+  { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, sEffectFilterName79 }, /* 79 */
+  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_HAS_TYPES, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, ((1u << TYPE_DRAGON) | (1u << TYPE_MAGICIAN) | (1u << TYPE_ZOMBIE) | (1u << TYPE_WARRIOR) | (1u << TYPE_BEAST_WARRIOR) | (1u << TYPE_BEAST) | (1u << TYPE_WING_BEAST) | (1u << TYPE_FIEND) | (1u << TYPE_INSECT) | (1u << TYPE_DINOSAUR) | (1u << TYPE_REPTILE) | (1u << TYPE_FISH) | (1u << TYPE_SEA_DRAGON) | (1u << TYPE_MACHINE) | (1u << TYPE_THUNDER) | (1u << TYPE_AQUA) | (1u << TYPE_PYRO) | (1u << TYPE_ROCK) | (1u << TYPE_PLANT)), NULL }, /* 80 */
+  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_HAS_TYPE, TYPE_REPTILE, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, NULL }, /* 81 */
+  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_HAS_TYPE, TYPE_FAIRY, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, NULL }, /* 82 */
+  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_EXCLUDE_SELF | EFFECT_FILTER_HAS_TYPE, TYPE_SPELLCASTER, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, NULL }, /* 83 */
 };
 
 /* RULE grants: one row per grant, in manifest order. Read by EffectGrant_ZoneHasRule (effect_scripts.c). */
 static const struct EffectGrantRow sEffectGrantRows[] __attribute__((section(".text"))) = {
   { GRAVITY_BIND, EFFECT_WHO_BOTH, 32, EFFECT_RULE_CANNOT_ATTACK },
   { DRAGON_S_RAGE, EFFECT_WHO_SELF, 15, EFFECT_RULE_PIERCING },
-  { MAGICIANS_VALKYRIA, EFFECT_WHO_SELF, 77, EFFECT_RULE_CANNOT_BE_ATTACKED },
+  { MAGICIANS_VALKYRIA, EFFECT_WHO_SELF, 83, EFFECT_RULE_CANNOT_BE_ATTACKED },
 };
 #define EFFECT_GRANT_ROW_COUNT 3
 
@@ -1898,6 +1906,46 @@ static const struct EffectScriptStep sCAIUS_THE_SHADOW_MONARCHSteps[] __attribut
 static const struct EffectScriptStep sELEMENTAL_HERO_STRATOSSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_SK_SEARCH, 0, 0, 1, 0, 76 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sGLADIATOR_BEAST_GYZARUSSteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_BOTH, (EFFECT_ZONE_FIELD | EFFECT_STEP_PICK), 1, 0, 0 },
+  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_BOTH, (EFFECT_ZONE_FIELD | EFFECT_STEP_PICK), 1, 0, 0 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sGLADIATOR_BEAST_SPARTACUSSteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_SEARCH, 0, 0, 1, 0, 77 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sHERO_KIDSteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_DECK, EFFECT_COUNT_ALL, EFFECT_WHO_SELF, 78 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sTHE_AGENT_OF_CREATION_VENUSSteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_SEARCH, 0, 0, 1, 0, 79 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sTHE_SPLENDID_VENUSSteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SK_STAGE, EFFECT_WHO_BOTH, 1, EFFECT_COUNT_ALL, -1, 80 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sVENNOMINAGA_THE_DEITY_OF_POISONOUS_SNAKESSteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SK_STAGE_PER_COUNT, EFFECT_WHO_SELF, EFFECT_ZONE_GRAVEYARD, 0, 1, 81 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sZERIELSteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SK_STAGE, EFFECT_WHO_SELF, 1, EFFECT_COUNT_ALL, 1, 82 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
@@ -4899,6 +4947,83 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     EFFECT_KIND_PERMANENT,
     ARRAY_COUNT(sELEMENTAL_HERO_STRATOSSteps),
     sELEMENTAL_HERO_STRATOSSteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+    0,
+    0,
+  },
+  {
+    GLADIATOR_BEAST_GYZARUS,
+    EFFECT_KIND_PERMANENT,
+    ARRAY_COUNT(sGLADIATOR_BEAST_GYZARUSSteps),
+    sGLADIATOR_BEAST_GYZARUSSteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+    0,
+    0,
+  },
+  {
+    GLADIATOR_BEAST_SPARTACUS,
+    EFFECT_KIND_PERMANENT,
+    ARRAY_COUNT(sGLADIATOR_BEAST_SPARTACUSSteps),
+    sGLADIATOR_BEAST_SPARTACUSSteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+    0,
+    0,
+  },
+  {
+    HERO_KID,
+    EFFECT_KIND_PERMANENT,
+    ARRAY_COUNT(sHERO_KIDSteps),
+    sHERO_KIDSteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+    0,
+    0,
+  },
+  {
+    THE_AGENT_OF_CREATION_VENUS,
+    EFFECT_KIND_PERMANENT,
+    ARRAY_COUNT(sTHE_AGENT_OF_CREATION_VENUSSteps),
+    sTHE_AGENT_OF_CREATION_VENUSSteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+    0,
+    0,
+  },
+  {
+    THE_SPLENDID_VENUS,
+    EFFECT_KIND_PERMANENT,
+    ARRAY_COUNT(sTHE_SPLENDID_VENUSSteps),
+    sTHE_SPLENDID_VENUSSteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+    0,
+    0,
+  },
+  {
+    VENNOMINAGA_THE_DEITY_OF_POISONOUS_SNAKES,
+    EFFECT_KIND_PERMANENT,
+    ARRAY_COUNT(sVENNOMINAGA_THE_DEITY_OF_POISONOUS_SNAKESSteps),
+    sVENNOMINAGA_THE_DEITY_OF_POISONOUS_SNAKESSteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+    0,
+    0,
+  },
+  {
+    ZERIEL,
+    EFFECT_KIND_PERMANENT,
+    ARRAY_COUNT(sZERIELSteps),
+    sZERIELSteps,
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,

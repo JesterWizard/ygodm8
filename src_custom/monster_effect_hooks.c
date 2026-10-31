@@ -436,8 +436,6 @@ unsigned char CanActivateGLADIATOR_BEAST_RETIARI(void);
 void ActivateGLADIATOR_BEAST_RETIARIEffect(void);
 unsigned char CanActivateGLADIATOR_BEAST_SECUTOR(void);
 void ActivateGLADIATOR_BEAST_SECUTOREffect(void);
-unsigned char CanActivateGLADIATOR_BEAST_SPARTACUS(void);
-void ActivateGLADIATOR_BEAST_SPARTACUSEffect(void);
 unsigned char CanActivateGLADIATOR_BEAST_TORAX(void);
 void ActivateGLADIATOR_BEAST_TORAXEffect(void);
 unsigned char CanActivateGLADIATOR_BEAST_TYGERIUS(void);
@@ -464,8 +462,6 @@ unsigned char CanActivateGLADIATOR_BEAST_EQUESTE(void);
 void ActivateGLADIATOR_BEAST_EQUESTEEffect(void);
 unsigned char CanActivateGLADIATOR_BEAST_GISTEL(void);
 void ActivateGLADIATOR_BEAST_GISTELEffect(void);
-unsigned char CanActivateGLADIATOR_BEAST_GYZARUS(void);
-void ActivateGLADIATOR_BEAST_GYZARUSEffect(void);
 unsigned char CanActivateGLADIATOR_BEAST_HERAKLINOS(void);
 void ActivateGLADIATOR_BEAST_HERAKLINOSEffect(void);
 unsigned char CanActivateGLADIATOR_BEAST_HOPLOMUS(void);
@@ -552,8 +548,6 @@ unsigned char CanActivateANCIENT_GEAR_GADJILTRON_CHIMERA(void);
 void ActivateANCIENT_GEAR_GADJILTRON_CHIMERAEffect(void);
 unsigned char CanActivateANCIENT_GEAR_GADJILTRON_DRAGON(void);
 void ActivateANCIENT_GEAR_GADJILTRON_DRAGONEffect(void);
-unsigned char CanActivateANCIENT_GEAR_GOLEM(void);
-void ActivateANCIENT_GEAR_GOLEMEffect(void);
 unsigned char CanActivateANCIENT_GEAR_GOLEM_ULTIMATE_POUND(void);
 void ActivateANCIENT_GEAR_GOLEM_ULTIMATE_POUNDEffect(void);
 unsigned char CanActivateANCIENT_GEAR_KNIGHT(void);
@@ -991,8 +985,6 @@ unsigned char CanActivateMonsterEffect(void) {
     canActivate = CanActivateGLADIATOR_BEAST_OCTAVIUS();
   else if (gMonEffect.id == GLADIATOR_BEAST_TYGERIUS)
     canActivate = CanActivateGLADIATOR_BEAST_TYGERIUS();
-  else if (gMonEffect.id == GLADIATOR_BEAST_SPARTACUS)
-    canActivate = CanActivateGLADIATOR_BEAST_SPARTACUS();
   else if (gMonEffect.id == GLADIATOR_BEAST_DIMACARI)
     canActivate = CanActivateGLADIATOR_BEAST_DIMACARI();
   else if (gMonEffect.id == GLADIATOR_BEAST_ALEXANDER)
@@ -1150,9 +1142,6 @@ unsigned char CanActivateMonsterEffect(void) {
         break;
       case MONSTER_EFFECT_CANNON_SOLDIER:
         canActivate = CanActivateCannonSoldier();
-        break;
-      case MONSTER_EFFECT_THE_AGENT_OF_CREATION_VENUS:
-        canActivate = CanActivateTheAgentOfCreationVenus();
         break;
       case MONSTER_EFFECT_MAGICAL_MERCHANT:
         canActivate = CanActivateMagicalMerchant();
@@ -1377,11 +1366,6 @@ static void ActivateMonsterEffectBody(struct DuelCard *zone)
 
   if (gCardInfo.monsterEffect == MONSTER_EFFECT_CANNON_SOLDIER) {
     ActivateCannonSoldierEffect();
-    return;
-  }
-
-  if (gCardInfo.monsterEffect == MONSTER_EFFECT_THE_AGENT_OF_CREATION_VENUS) {
-    ActivateTheAgentOfCreationVenusEffect();
     return;
   }
 
@@ -1872,7 +1856,6 @@ void MonsterActionMenu__Replacement(void) {
         zone->isDefending = 0;
       if (!isFaceUp || zone->id == CANNON_SOLDIER || zone->id == MAN_THRO_TRO
           || zone->id == POSSESSED_DARK_SOUL
-          || zone->id == THE_AGENT_OF_CREATION_VENUS
           || zone->id == AMAZONESS_ARCHER
           || zone->id == HARPIES_PET_BABY_DRAGON
           || zone->id == BLOWBACK_DRAGON
@@ -2580,10 +2563,6 @@ FAILED:
     ActivateGLADIATOR_BEAST_SECUTOREffect();
     return;
   }
-  if (gMonEffect.id == GLADIATOR_BEAST_SPARTACUS) {
-    ActivateGLADIATOR_BEAST_SPARTACUSEffect();
-    return;
-  }
   if (gMonEffect.id == GLADIATOR_BEAST_TORAX) {
     ActivateGLADIATOR_BEAST_TORAXEffect();
     return;
@@ -2630,10 +2609,6 @@ FAILED:
   }
   if (gMonEffect.id == GLADIATOR_BEAST_GISTEL) {
     ActivateGLADIATOR_BEAST_GISTELEffect();
-    return;
-  }
-  if (gMonEffect.id == GLADIATOR_BEAST_GYZARUS) {
-    ActivateGLADIATOR_BEAST_GYZARUSEffect();
     return;
   }
   if (gMonEffect.id == GLADIATOR_BEAST_HERAKLINOS) {
@@ -2806,10 +2781,6 @@ FAILED:
   }
   if (gMonEffect.id == ANCIENT_GEAR_GADJILTRON_DRAGON) {
     ActivateANCIENT_GEAR_GADJILTRON_DRAGONEffect();
-    return;
-  }
-  if (gMonEffect.id == ANCIENT_GEAR_GOLEM) {
-    ActivateANCIENT_GEAR_GOLEMEffect();
     return;
   }
   if (gMonEffect.id == ANCIENT_GEAR_GOLEM_ULTIMATE_POUND) {

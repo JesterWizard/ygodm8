@@ -162,8 +162,6 @@ unsigned char ShouldActivateHARPIE_PERFUMER(void);
 void ActivateHARPIE_PERFUMER(void);
 unsigned char ShouldActivateHARPIES_PET_PHANTASMAL_DRAGON(void);
 void ActivateHARPIES_PET_PHANTASMAL_DRAGON(void);
-unsigned char ShouldActivateHERO_KID(void);
-void ActivateHERO_KID(void);
 unsigned char ShouldActivateIPIRIA(void);
 void ActivateIPIRIA(void);
 unsigned char ShouldActivateJUNK_WARRIOR(void);
@@ -192,8 +190,6 @@ unsigned char ShouldActivateTHE_WHITE_STONE_OF_LEGEND(void);
 void ActivateTHE_WHITE_STONE_OF_LEGEND(void);
 unsigned char ShouldActivateTIMEAEUS_THE_UNITED_MAGICAL_DRAGON(void);
 void ActivateTIMEAEUS_THE_UNITED_MAGICAL_DRAGON(void);
-unsigned char ShouldActivateVENNOMINAGA_THE_DEITY_OF_POISONOUS_SNAKES(void);
-void ActivateVENNOMINAGA_THE_DEITY_OF_POISONOUS_SNAKES(void);
 unsigned char ShouldActivateVENNOMINON_THE_KING_OF_POISONOUS_SNAKES(void);
 void ActivateVENNOMINON_THE_KING_OF_POISONOUS_SNAKES(void);
 unsigned char ShouldActivateYOWIE(void);
@@ -242,8 +238,6 @@ unsigned char ShouldActivateGLADIATOR_BEAST_RETIARI(void);
 void ActivateGLADIATOR_BEAST_RETIARI(void);
 unsigned char ShouldActivateGLADIATOR_BEAST_SECUTOR(void);
 void ActivateGLADIATOR_BEAST_SECUTOR(void);
-unsigned char ShouldActivateGLADIATOR_BEAST_SPARTACUS(void);
-void ActivateGLADIATOR_BEAST_SPARTACUS(void);
 unsigned char ShouldActivateGLADIATOR_BEAST_TORAX(void);
 void ActivateGLADIATOR_BEAST_TORAX(void);
 unsigned char ShouldActivateGLADIATOR_BEAST_TYGERIUS(void);
@@ -570,11 +564,6 @@ static const PermanentEffectOverride sPermanentEffectOverrides[] __attribute__((
     .activate = ActivateHARPIES_PET_PHANTASMAL_DRAGON,
   },
   {
-    .cardId = HERO_KID,
-    .shouldActivate = ShouldActivateHERO_KID,
-    .activate = ActivateHERO_KID,
-  },
-  {
     .cardId = IPIRIA,
     .shouldActivate = ShouldActivateIPIRIA,
     .activate = ActivateIPIRIA,
@@ -643,11 +632,6 @@ static const PermanentEffectOverride sPermanentEffectOverrides[] __attribute__((
     .cardId = TIMEAEUS_THE_UNITED_MAGICAL_DRAGON,
     .shouldActivate = ShouldActivateTIMEAEUS_THE_UNITED_MAGICAL_DRAGON,
     .activate = ActivateTIMEAEUS_THE_UNITED_MAGICAL_DRAGON,
-  },
-  {
-    .cardId = VENNOMINAGA_THE_DEITY_OF_POISONOUS_SNAKES,
-    .shouldActivate = ShouldActivateVENNOMINAGA_THE_DEITY_OF_POISONOUS_SNAKES,
-    .activate = ActivateVENNOMINAGA_THE_DEITY_OF_POISONOUS_SNAKES,
   },
   {
     .cardId = VENNOMINON_THE_KING_OF_POISONOUS_SNAKES,
@@ -768,11 +752,6 @@ static const PermanentEffectOverride sPermanentEffectOverrides[] __attribute__((
     .cardId = GLADIATOR_BEAST_SECUTOR,
     .shouldActivate = ShouldActivateGLADIATOR_BEAST_SECUTOR,
     .activate = ActivateGLADIATOR_BEAST_SECUTOR,
-  },
-  {
-    .cardId = GLADIATOR_BEAST_SPARTACUS,
-    .shouldActivate = ShouldActivateGLADIATOR_BEAST_SPARTACUS,
-    .activate = ActivateGLADIATOR_BEAST_SPARTACUS,
   },
   {
     .cardId = GLADIATOR_BEAST_TORAX,

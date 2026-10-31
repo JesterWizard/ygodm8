@@ -15447,20 +15447,19 @@
       "attribute": "ATTRIBUTE_LIGHT",
       "type": "TYPE_FAIRY",
       "color": "EFFECT_CARD",
-      "monsterEffect": "MONSTER_EFFECT_THE_AGENT_OF_CREATION_VENUS",
+      "monsterEffect": 0,
       "spellEffect": 2,
       "trapEffect": 0,
       "cost": 150,
       "password": [9, 1, 1, 8, 8, 3, 4, 3],
       "description": {
         "symbol": "gDescription_TheAgentOfCreationVenus",
-        "pages": "When this card is Normal Summoned, you can add 1 The Agent monster from your Deck to your hand, except The Agent of Mystery - Earth. While The Sanctuary in the Sky is face-up on the field, you can add 1 Master Hyperion from your Deck to your hand instead."
+        "pages": "When this card is Normal Summoned, you can add 1 \"The Agent\" monster from your Deck to your hand."
       },
       "effect_texts": {
-        "popup_1": "Pay 500 Life Points to special summon 1 'Mystical Shine Ball' from your deck."
+        "popup_1": "When this card is Normal Summoned, you can add 1 \"The Agent\" monster from your Deck to your hand."
       },
-      "lock_after_activation": false,
-      "effect_usage": "multiple_per_turn"
+      "lock_after_activation": false
     },
     {
       "card_const": "BLASTING_THE_RUINS",
@@ -17776,10 +17775,10 @@
       "password": [0, 1, 5, 4, 6, 1, 2, 3],
       "description": {
         "symbol": "gDescription_CyberEndDragon",
-        "pages": "Cyber Dragon + Cyber Dragon + Cyber Dragon A Fusion Summon of this card can only be done with the above Fusion Materials. If this card attacks a Defense Position monster, inflict piercing battle damage."
+        "pages": "Cyber Dragon + Cyber Dragon + Cyber Dragon A Fusion Summon of this card can only be done with the above Fusion Materials. If this card attacks a Defense Position monster, inflict piercing battle damage to your opponent."
       },
       "effect_texts": {
-        "popup_1": "If this card attacks a Defense Position monster, inflict piercing battle damage."
+        "popup_1": "If this card attacks a Defense Position monster, inflict piercing battle damage to your opponent."
       }
     },
     {
@@ -19769,10 +19768,10 @@
       "password": [0, 5, 6, 4, 5, 2, 1, 0],
       "description": {
         "symbol": "gDescription_TheSplendidVenus",
-        "pages": "All non-Fairy monsters lose 500 ATK/DEF. The activation and effects of Spell/Trap Cards activated on your field cannot be negated."
+        "pages": "All non-Fairy monsters lose 500 ATK/DEF."
       },
       "effect_texts": {
-        "popup_1": "Your Spell/Trap activations on your field cannot be negated."
+        "popup_1": "All non-Fairy monsters lose 500 ATK/DEF."
       }
     },
     {
@@ -19991,10 +19990,10 @@
       "password": [9, 9, 9, 9, 0, 0, 0, 4],
       "description": {
         "symbol": "gDescription_Zeriel",
-        "pages": "A tiny angel from the Yu-Gi-Oh! GX manga. While face-up, all Fairy monsters you control gain 500 ATK."
+        "pages": "While face-up, all Fairy-Type monsters you control gain 500 ATK."
       },
       "effect_texts": {
-        "popup_1": "All Fairy-type monsters you control gain 500 ATK."
+        "popup_1": "While face-up, all Fairy-Type monsters you control gain 500 ATK."
       }
     },
     {
@@ -31041,10 +31040,10 @@
       "password": [0, 8, 0, 6, 2, 1, 3, 2],
       "description": {
         "symbol": "gDescription_VennominagaTheDeityOfPoisonousSnakes",
-        "pages": "Cannot be Normal Summoned or Set. Must first be Special Summoned with Rise of the Snake Deity and cannot be Special Summoned by other ways except by its own effect. This card gains 500 ATK for each Reptile-Type monster in your Graveyard. This card cannot be targeted by, and is unaffected by, Spell/Trap effects and other Effect Monsters' effects. When this card is destroyed by battle and sent to the Graveyard: You can banish 1 other Reptile-Type monster from your Graveyard; Special Summon this card. When this card inflicts Battle Damage to your opponent: Place 1 Hyper-Venom Counter on it. When 3 Hyper-Venom Counters are on this card, you win the Duel."
+        "pages": "Cannot be Normal Summoned or Set. Must first be Special Summoned with Rise of the Snake Deity, and cannot be Special Summoned by other ways. This card's ATK is 500 for each Reptile-Type monster in your Graveyard."
       },
       "effect_texts": {
-        "popup_1": "ATK per Reptile. Immune. 3 Hyper-Venom: win."
+        "popup_1": "This card's ATK is 500 for each Reptile-Type monster in your Graveyard."
       }
     },
     {
@@ -33154,10 +33153,10 @@
       "password": [4, 8, 1, 5, 6, 3, 4, 8],
       "description": {
         "symbol": "gDescription_GladiatorBeastGyzarus",
-        "pages": "Gladiator Beast Bestiari + 1 Gladiator Beast monster Must first be Special Summoned (from your Extra Deck) by shuffling the above cards you control into the Deck. (You do not use Polymerization.) When this card is Special Summoned: You can target up to 2 cards on the field; destroy those targets. At the end of the Battle Phase, if this card battled: You can return it to the Extra Deck; Special Summon 2 Gladiator Beast monsters from your Deck, except Gladiator Beast Bestiari."
+        "pages": "Gladiator Beast Bestiari + 1 Gladiator Beast monster Must first be Special Summoned (from your Extra Deck) by shuffling the above cards you control into the Deck. (You do not use Polymerization.) When this card is Special Summoned: You can target up to 2 cards on the field; destroy those targets."
       },
       "effect_texts": {
-        "popup_1": "Destroy 2 on Summon; tag for 2 GB."
+        "popup_1": "When this card is Special Summoned: You can target up to 2 cards on the field; destroy those targets."
       }
     },
     {
@@ -33449,10 +33448,10 @@
       "password": [7, 9, 5, 8, 0, 3, 2, 3],
       "description": {
         "symbol": "gDescription_GladiatorBeastSpartacus",
-        "pages": "This card cannot be Special Summoned except by the effect of Gladiator Beast Hoplomus. When this card is Special Summoned, add 1 Gladiator Beast Equip Spell Card from your Deck to your hand. At the end of the Battle Phase, if this card attacked or was attacked, you can return it to the Deck to Special Summon 1 Gladiator Beast monster from your Deck, except Gladiator Beast Spartacus."
+        "pages": "This card cannot be Special Summoned except by the effect of Gladiator Beast Hoplomus. When this card is Special Summoned, add 1 Gladiator Beast Equip Spell card from your Deck to your hand."
       },
       "effect_texts": {
-        "popup_1": "Search GB Equip; tag out after."
+        "popup_1": "When this card is Special Summoned, add 1 Gladiator Beast Equip Spell card from your Deck to your hand."
       }
     },
     {
@@ -35642,11 +35641,10 @@
       "password": [8, 3, 1, 0, 4, 7, 3, 1],
       "description": {
         "symbol": "gDescription_AncientGearGolem",
-        "pages": "Cannot be Special Summoned. If this card attacks, your opponent cannot activate any Spell/Trap Cards until the end of the Damage Step. If this card attacks a Defense Position monster, inflict piercing battle damage."
+        "pages": "Cannot be Special Summoned. If this card attacks a Defense Position monster, inflict piercing battle damage."
       },
       "effect_texts": {
-        "popup_1": "If this card attacks, your opponent cannot activate any Spell/Trap Cards until the end of the Damage Step.",
-        "popup_2": "If this card attacks a Defense Position monster, inflict piercing battle damage."
+        "popup_1": "If this card attacks a Defense Position monster, inflict piercing battle damage."
       }
     },
     {

@@ -19,7 +19,6 @@
 #include "cats_ear_tribe.h"
 #include "spirit_ryu.h"
 #include "embodiment_of_apophis.h"
-#include "cyber_twin_dragon.h"
 #include "the_tripper_mercury.h"
 #include "chimeratech_overdragon.h"
 #include "elemental_hero_wildedge.h"
@@ -258,7 +257,6 @@ static void AiAttackDirect(struct DuelCard *attacker) {
   CheckGraveyardAndLoserFlags();
   EffectEvent_AttackResolved(NULL);
   ResolveDDWarriorBattleEffect();
-  TryUnlockCyberTwinDragonForSecondAttack(attacker);
   TryUnlockTheTripperMercuryForSecondAttack(attacker);
   TryUnlockChimeratechOverdragonForNextAttack(attacker);
   TryUnlockElementalHeroWildedgeForNextAttack(attacker, NULL);
@@ -340,7 +338,6 @@ static void AiAttackMonster(struct DuelCard *attacker, struct DuelCard *defender
   CheckGraveyardAndLoserFlags();
   EffectEvent_AttackResolved(defender);
   ResolveDDWarriorBattleEffect();
-  TryUnlockCyberTwinDragonForSecondAttack(attacker);
   TryUnlockTheTripperMercuryForSecondAttack(attacker);
   TryUnlockChimeratechOverdragonForNextAttack(attacker);
   TryUnlockElementalHeroWildedgeForNextAttack(attacker, defender);

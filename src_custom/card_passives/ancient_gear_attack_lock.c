@@ -8,7 +8,6 @@ u8 AncientGear_AttackerBlocksOppSpellTrap(const struct DuelCard *attacker)
     return FALSE;
 
   switch (attacker->id) {
-  case ANCIENT_GEAR_GOLEM:
   case ANCIENT_GEAR_SOLDIER:
   case ANCIENT_GEAR_BEAST:
   case ANCIENT_GEAR_KNIGHT:

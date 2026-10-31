@@ -1389,7 +1389,7 @@
     .level = 3,
     .type = TYPE_FAIRY,
     .color = EFFECT_CARD,
-    .monsterEffect = 116,
+    .monsterEffect = 0,
     .spellEffect = 2,
     .trapEffect = 0,
     .password = {9, 1, 1, 8, 8, 3, 4, 3},

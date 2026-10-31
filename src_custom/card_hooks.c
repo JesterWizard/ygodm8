@@ -54,7 +54,6 @@
 #include "the_wicked_dreadroot.h"
 #include "the_grand_jupiter.h"
 #include "the_despair_uranus.h"
-#include "zeriel.h"
 #include "shatiel.h"
 #include "duel.h"
 #include "dynamic_equip.h"
@@ -607,8 +606,7 @@ void ApplyFieldZoneStatsToCardInfo(struct DuelCard *zone)
     ApplyTheWickedDreadrootStatHalving(zone);
     ApplyElementalHeroSunriseAtkBoost(zone);
     ApplyJunkWarriorContinuousAtkToCardInfo(zone);
-    ApplyZerielFairyAtkBoost(zone);
-    ApplyShatielFairyStatBoost(zone);
+      ApplyShatielFairyStatBoost(zone);
     ApplyElementalHeroGaiaStatMod(zone);
     ApplyTheTripperMercuryOpponentAtkDrain(zone);
     ApplyEvilHeroDarkestKnightOppAtkPenalty(zone);
@@ -656,7 +654,6 @@ void ApplyFieldZoneStatsToCardInfo(struct DuelCard *zone)
   ApplyElementalHeroSunriseAtkBoost(zone);
   ApplyJunkWarriorContinuousAtkToCardInfo(zone);
   ApplyBlackWingedDragonContinuousAtkToCardInfo(zone);
-  ApplyZerielFairyAtkBoost(zone);
   ApplyShatielFairyStatBoost(zone);
   ApplyElementalHeroGaiaStatMod(zone);
   ApplyLegendaryOceanFieldStatBoostForZone(zone);
@@ -830,7 +827,6 @@ void SetFinalStat__Replacement(struct StatMod *ptr) {
     ApplyElementalHeroSunriseAtkBoost(gSetFinalStatZone);
     ApplyJunkWarriorContinuousAtkToCardInfo(gSetFinalStatZone);
     ApplyBlackWingedDragonContinuousAtkToCardInfo(gSetFinalStatZone);
-    ApplyZerielFairyAtkBoost(gSetFinalStatZone);
     ApplyShatielFairyStatBoost(gSetFinalStatZone);
     ApplyElementalHeroGaiaStatMod(gSetFinalStatZone);
     ApplyLegendaryOceanFieldStatBoostForZone(gSetFinalStatZone);

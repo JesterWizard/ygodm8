@@ -8,7 +8,6 @@ void TryArcanaForceXvTheFiendOnMonsterPlacement(struct DuelCard *zone);
 void TryBeastKingBarbarosOnTributeSummonDestroy(struct DuelCard *zone);
 void TryTheAgentOfMysteruEarthOnNormalSummon(struct DuelCard *zone, enum DuelSummonMode mode);
 void TryDestinyHeroDrilldarkOnMonsterPlacement(struct DuelCard *zone);
-void TryHeroKidOnMonsterPlacement(struct DuelCard *zone);
 void TryDestinyHeroDreadmasterOnMonsterPlacement(struct DuelCard *zone);
 void TryDestinyHeroDrawhandOnMonsterPlacement(struct DuelCard *zone);
 void TryApprenticeIllusionMagicianOnMonsterPlacement(struct DuelCard *zone);
@@ -63,7 +62,6 @@ void TryOnSummonPlacementHooks(struct DuelCard *zone, enum DuelSummonMode mode)
   TryArcanaForceXvTheFiendOnMonsterPlacement(zone);
   TryTheAgentOfMysteruEarthOnNormalSummon(zone, mode);
   TryDestinyHeroDrilldarkOnMonsterPlacement(zone);
-  TryHeroKidOnMonsterPlacement(zone);
   TryDestinyHeroDreadmasterOnMonsterPlacement(zone);
   TryDestinyHeroDrawhandOnMonsterPlacement(zone);
   TryApprenticeIllusionMagicianOnMonsterPlacement(zone);

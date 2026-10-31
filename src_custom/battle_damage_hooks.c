@@ -89,7 +89,6 @@
 #include "tornado_wall.h"
 #include "arcana_force_xiv_temperance.h"
 #include "h_heated_heart.h"
-#include "cyber_end_dragon.h"
 #include "elemental_hero_bladedge.h"
 #include "elemental_hero_plasma_vice.h"
 #include "elemental_hero_knospe.h"
@@ -435,7 +434,6 @@ void CheckGraveyardAndLoserFlags__Replacement(void) {
   ApplyAncientGearGolemPiercingBattleEffect();
   ApplyMadSwordBeastBattleEffect();
   ApplySimplePiercersBattleEffect();
-  ApplyCyberEndDragonPiercingBattleEffect();
   ApplyElementalHeroBladedgePiercingBattleEffect();
   ApplyElementalHeroPlasmaVicePiercingBattleEffect();
   ApplyHHeatedHeartPiercingBattleEffect();

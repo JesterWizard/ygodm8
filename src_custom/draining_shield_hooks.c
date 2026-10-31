@@ -20,7 +20,6 @@
 #include "tyrant_wing.h"
 #include "destiny_hero_double_dude.h"
 #include "extra_attack_unk4.h"
-#include "cyber_twin_dragon.h"
 #include "the_tripper_mercury.h"
 #include "chimeratech_overdragon.h"
 #include "elemental_hero_wildedge.h"
@@ -192,7 +191,6 @@ void TryResumeInterruptedAttackAfterDrainingShield(void)
   DebugRuleset_MarkAttackUsed();
   TheDarkDoor_MarkAttackUsed();
   CheckGraveyardAndLoserFlags();
-  TryUnlockCyberTwinDragonForSecondAttack(attacker);
   TryUnlockTheTripperMercuryForSecondAttack(attacker);
   TryUnlockChimeratechOverdragonForNextAttack(attacker);
   TryUnlockElementalHeroWildedgeForNextAttack(

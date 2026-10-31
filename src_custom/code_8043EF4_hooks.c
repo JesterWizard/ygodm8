@@ -87,7 +87,6 @@
 #include "mobius_the_frost_monarch.h"
 #include "embodiment_of_apophis.h"
 #include "precious_cards_from_beyond.h"
-#include "cyber_twin_dragon.h"
 #include "the_tripper_mercury.h"
 #include "the_wicked_dreadroot.h"
 #include "the_wicked_avatar.h"
@@ -1754,8 +1753,6 @@ void sub_8044570__Replacement(void)
       TheDarkDoor_MarkAttackUsed();
       CheckGraveyardAndLoserFlags();
       EffectEvent_AttackResolved(NULL);
-      TryUnlockCyberTwinDragonForSecondAttack(
-          gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]);
       TryUnlockTheTripperMercuryForSecondAttack(
           gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]);
       TryUnlockChimeratechOverdragonForNextAttack(
@@ -1936,8 +1933,6 @@ void TryAttackWithMonster__Replacement(void)
       TheDarkDoor_MarkAttackUsed();
       CheckGraveyardAndLoserFlags();
       EffectEvent_AttackResolved(gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]);
-      TryUnlockCyberTwinDragonForSecondAttack(
-          gFixedZones[gDuelCursor.destY][gDuelCursor.destX]);
       TryUnlockTheTripperMercuryForSecondAttack(
           gFixedZones[gDuelCursor.destY][gDuelCursor.destX]);
       TryUnlockChimeratechOverdragonForNextAttack(
