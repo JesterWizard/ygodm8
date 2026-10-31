@@ -5,6 +5,7 @@
 #include "player_decks.h"
 #include "gfx_reg_buffers.h"
 #include "text.h"
+#include "digit.h"
 #include "generated/card_trunk_generated.inc"
 #include "deck_menu.h"
 #include "duel_helpers.h"
@@ -867,11 +868,134 @@ static void TrunkCycleEraFilter(void) {
 
   gTrunkEraFilter = next;
   ApplyNewSortMode__Replacement(gTrunkMenu.sortMode);
-  /* ApplyNewSortMode only rebuilds the card array; redraw the rows and upload them like the
-   * D-pad cases of TrunkMenuMain do (the loop's default case only redraws the cursor). */
-  sub_800A3D8(3);
+  /* ApplyNewSortMode only rebuilds the card array; redraw the rows and the header. Mode 2 is the
+   * full redraw used by the extra-deck exit: it re-runs sub_8009228 (restores the "Trunk" title
+   * map in sbb7) and sub_8009784__Replacement (redraws the header and the era label). Mode 3 only
+   * redraws the rows and does not touch the header. LoadCharblock0 uploads the title map, which
+   * lives in charblock 0 / sbb7 and is not uploaded by sub_800ABB4. */
+  sub_800A3D8(2);
+  LoadCharblock0();
   sub_800ABB4();
   PlayMusic(SFX_SELECT);
+}
+
+/* ---- Trunk header: era filter label ----
+ * While the era filter is active the baked "Trunk" title on BG3 (sbb7, rows 0-2, cols 0-8) is
+ * blanked and the active era name is drawn on BG2 (sbb17, rows 0-1, cols 1-8) using 8x16 font
+ * tiles 64..87 of charblock 2, which are unused on this screen. */
+#define TRUNK_ERA_LABEL_TILE 64
+#define TRUNK_ERA_LABEL_MAX_CHARS 8
+/* BG3 palette bank 1, tile 8: a plain piece of the title-bar marble. */
+#define TRUNK_ERA_TITLE_BLANK_ENTRY 0x1008
+/* Label text: palette bank 1 (the bank of the blue "Trunk" title, shared by all BGs), colour
+ * index 13 = (0,48,128), a dark navy that reads on the pale marble. */
+#define TRUNK_ERA_LABEL_ENTRY 0x1000
+#define TRUNK_ERA_LABEL_COLOUR 13
+
+static const u8 kEraLabelPreGX[] APPEND_TEXT = "Pre-GX";
+static const u8 kEraLabelGX[] APPEND_TEXT = "GX";
+static const u8 kEraLabel5DS[] APPEND_TEXT = "5D's";
+static const u8 kEraLabelZexal[] APPEND_TEXT = "Zexal ";
+static const u8 kEraLabelArcV[] APPEND_TEXT = "Arc-V ";
+static const u8 kEraLabelVrains[] APPEND_TEXT = "VRAINS";
+
+/* Copies of the vanilla static header strings from src/trunk.c (g8090B94, g8090B98). Static
+ * data in trunk.c cannot be referenced from here, so the bytes are duplicated verbatim. */
+static const unsigned char kTrunkHeaderSlash[] APPEND_TEXT = __("／");
+
+static const unsigned char kTrunkHeaderCols[] APPEND_TEXT = __(
+  "{ENG}"
+    "No" "NM" "AT" "DF" "TY" "SU" "QT" "CS" "ST" "EF"
+  "{FRE}"
+    "N°" "NM" "AT" "DF" "TY" "IN" "QT" "CT" "ET" "EF"
+  "{GER}"
+    "Nr" "NM" "AG" "DF" "TY" "RF" "MG" "KS" "ST" "EF"
+  "{ITA}"
+    "N°" "NM" "AT" "DF" "TI" "EV" "QT" "CS" "ST" "EF"
+  "{SPA}"
+    "Nú" "NO" "AT" "DE" "TI" "LL" "CA" "CO" "ES" "EF"
+  "{JAP}"
+    "№" "名" "攻" "守" "族" "召" "枚" "コ" "星" "効"
+);
+
+extern union {
+  unsigned char a[0x4000];
+  unsigned short b[0x2000];
+} gVr;
+extern u8 g8DF811C[];
+void sub_8009784(void);
+unsigned GetDeckCapacity(void);
+
+static const u8 *TrunkEraLabelText(u8 era) {
+  switch (era) {
+    case CARD_ERA_PRE_GX:
+      return kEraLabelPreGX;
+    case CARD_ERA_GX:
+      return kEraLabelGX;
+    case CARD_ERA_5DS:
+      return kEraLabel5DS;
+    case CARD_ERA_ZEXAL:
+      return kEraLabelZexal;
+    case CARD_ERA_ARC_V:
+      return kEraLabelArcV;
+    default:
+      return kEraLabelVrains;
+  }
+}
+
+/* Draws the era label over the title. Does nothing when the filter is All, so the vanilla
+ * "Trunk" title (restored by sub_8009228) stays. Called after the vanilla header redraw. */
+static void TrunkDrawEraLabel(void) {
+  struct Sbb *sbb = (struct Sbb *)&gBgVram;
+  u8 *glyphs = &gBgVram.cbb2[TRUNK_ERA_LABEL_TILE * 32];
+  const u8 *label;
+  u16 n;
+  u8 i;
+  u8 r;
+  u8 c;
+
+  if (!TrunkEraFilterActive())
+    return;
+
+  label = TrunkEraLabelText(gTrunkEraFilter - 1);
+  CpuFill16(0, glyphs, 24 * 32);
+  CopyStringTilesToVRAMBuffer(glyphs, label, 0x901);
+  /* The glyph writer only ever produces colour index 1 (glyph and outline pixels alike), so
+   * recolour those nibbles to TRUNK_ERA_LABEL_COLOUR. Only the cleared label tiles are touched. */
+  for (n = 0; n < 24 * 32; n++) {
+    u8 lo = glyphs[n] & 0xF;
+    u8 hi = glyphs[n] >> 4;
+    if (lo == 1)
+      lo = TRUNK_ERA_LABEL_COLOUR;
+    if (hi == 1)
+      hi = TRUNK_ERA_LABEL_COLOUR;
+    glyphs[n] = (hi << 4) | lo;
+  }
+  for (i = 0; i < TRUNK_ERA_LABEL_MAX_CHARS && label[i] != 0; i++) {
+    sbb->sbb17[0][1 + i] = TRUNK_ERA_LABEL_ENTRY | (TRUNK_ERA_LABEL_TILE + g8DF811C[i]);
+    sbb->sbb17[1][1 + i] = TRUNK_ERA_LABEL_ENTRY | (TRUNK_ERA_LABEL_TILE + g8DF811C[i] + 2);
+  }
+  for (r = 0; r < 3; r++)
+    for (c = 0; c < 9; c++)
+      sbb->sbb7[r][c] = TRUNK_ERA_TITLE_BLANK_ENTRY;
+}
+
+/* Vanilla sub_8009784 (src/trunk.c) plus the era label. */
+LYN_REPLACE_CHECK(sub_8009784);
+void sub_8009784__Replacement(void) {
+  unsigned char i;
+  CpuFill16(0, gVr.a + 0x8000, 32);
+  CpuFill16(0, gVr.b + 0x5C00, 0x800);
+  CopyStringTilesToVRAMBuffer(gVr.a + 0x8020, kTrunkHeaderSlash, 0x801);
+  CopyStringTilesToVRAMBuffer(gVr.a + 0x8040, kTrunkHeaderCols, 0x901);
+  gVr.b[0x5C2F] = 0x5001;
+  ConvertU16ToDigitBuffer(GetDeckCapacity(), DIGIT_FLAG_NONE);
+  for (i = 0; i < 5; i++)
+    gVr.b[0x5C30 + i] = gDigitBufferU16[i] + 0x5209;
+  gVr.b[0x5C38] = 0x5001;
+  gVr.b[0x5C39] = 0x520D;
+  gVr.b[0x5C3A] = 0x5209;
+  TrunkDrawEraLabel();
 }
 
 /* Vanilla body plus an R-tap (press R, release R with no D-pad during the hold) that cycles

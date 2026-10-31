@@ -132,12 +132,119 @@ class TrunkEraFilterSourceTests(unittest.TestCase):
     def test_cycle_redraws_rows_and_uploads_them(self):
         # ApplyNewSortMode only rebuilds the card array; the redraw calls must follow it.
         body = _body(self.source, "TrunkCycleEraFilter")
-        self.assertIn("sub_800A3D8(3);", body)
+        self.assertIn("sub_800A3D8(2);", body)
+        self.assertIn("LoadCharblock0();", body)
         self.assertIn("sub_800ABB4();", body)
         apply_pos = body.index("ApplyNewSortMode__Replacement(gTrunkMenu.sortMode);")
-        self.assertLess(apply_pos, body.index("sub_800A3D8(3);"))
-        self.assertLess(apply_pos, body.index("sub_800ABB4();"))
+        self.assertLess(apply_pos, body.index("sub_800A3D8(2);"))
+        self.assertLess(body.index("sub_800A3D8(2);"), body.index("LoadCharblock0();"))
+        self.assertLess(body.index("LoadCharblock0();"), body.index("sub_800ABB4();"))
         self.assertLess(body.index("sub_800ABB4();"), body.index("SFX_SELECT"))
+
+    def test_cycle_redraws_header_via_full_redraw(self):
+        # Mode 2 re-runs sub_8009228 (title map) and sub_8009784 (header + era label).
+        body = _body(self.source, "TrunkCycleEraFilter")
+        self.assertIn("sub_800A3D8(2);", body)
+        self.assertNotIn("sub_800A3D8(3);", body)
+
+
+class TrunkEraLabelHeaderTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.source = TRUNK_HOOKS.read_text(encoding="utf-8")
+
+    def test_header_replacement_is_wired_and_calls_label(self):
+        self.assertIn("LYN_REPLACE_CHECK(sub_8009784);", self.source)
+        body = _body(self.source, "sub_8009784__Replacement")
+        self.assertIn("TrunkDrawEraLabel();", body)
+        self.assertLess(
+            body.index("gVr.b[0x5C3A] = 0x5209;"), body.index("TrunkDrawEraLabel();")
+        )
+
+    def test_header_replacement_matches_vanilla_body(self):
+        # src/trunk.c spells the signature "void sub_8009784 (void) {", so extract it directly.
+        trunk_c = (ROOT / "src" / "trunk.c").read_text(encoding="utf-8")
+        match = re.search(r"void sub_8009784 \(void\) \{", trunk_c)
+        self.assertIsNotNone(match)
+        end = trunk_c.index("\n}\n", match.end())
+        # The header strings are copies under new names (static data cannot be shared).
+        renamed = {"g8090B94": "kTrunkHeaderSlash", "g8090B98": "kTrunkHeaderCols"}
+        vanilla_lines = [
+            l.strip()
+            for l in trunk_c[match.end():end].splitlines()
+            if l.strip()
+        ]
+        vanilla_lines = [
+            re.sub(r"\b(g8090B94|g8090B98)\b", lambda m: renamed[m.group(1)], l)
+            for l in vanilla_lines
+        ]
+        body = _body(self.source, "sub_8009784__Replacement")
+        replacement_lines = [l.strip() for l in body.splitlines() if l.strip()]
+        self.assertEqual(replacement_lines[: len(vanilla_lines)], vanilla_lines)
+        self.assertEqual(replacement_lines[len(vanilla_lines):], ["TrunkDrawEraLabel();"])
+
+    def test_label_strings_are_defined(self):
+        for symbol, text in (
+            ("kEraLabelPreGX", "Pre-GX"),
+            ("kEraLabelGX", "GX"),
+            ("kEraLabel5DS", "5D's"),
+            ("kEraLabelZexal", "Zexal "),
+            ("kEraLabelArcV", "Arc-V "),
+            ("kEraLabelVrains", "VRAINS"),
+        ):
+            with self.subTest(symbol=symbol):
+                self.assertIn(
+                    f'static const u8 {symbol}[] APPEND_TEXT = "{text}";', self.source
+                )
+                self.assertLessEqual(len(text), 8)
+
+    def test_label_maps_every_era_and_defaults_to_vrains(self):
+        body = _body(self.source, "TrunkEraLabelText")
+        for era, symbol in (
+            ("CARD_ERA_PRE_GX", "kEraLabelPreGX"),
+            ("CARD_ERA_GX", "kEraLabelGX"),
+            ("CARD_ERA_5DS", "kEraLabel5DS"),
+            ("CARD_ERA_ZEXAL", "kEraLabelZexal"),
+            ("CARD_ERA_ARC_V", "kEraLabelArcV"),
+        ):
+            with self.subTest(era=era):
+                self.assertIn(f"case {era}:\n      return {symbol};", body)
+        self.assertIn("default:\n      return kEraLabelVrains;", body)
+
+    def test_draw_is_gated_on_active_filter(self):
+        body = _body(self.source, "TrunkDrawEraLabel")
+        self.assertIn("if (!TrunkEraFilterActive())\n    return;", body)
+        self.assertIn("TrunkEraLabelText(gTrunkEraFilter - 1)", body)
+
+    def test_draw_uses_free_glyph_tiles_and_title_palette_bank(self):
+        self.assertIn("#define TRUNK_ERA_LABEL_TILE 64", self.source)
+        # Palette bank 1 (title bank); index 13 is the dark navy the glyphs are recoloured to.
+        self.assertIn("#define TRUNK_ERA_LABEL_ENTRY 0x1000", self.source)
+        self.assertIn("#define TRUNK_ERA_LABEL_COLOUR 13", self.source)
+        body = _body(self.source, "TrunkDrawEraLabel")
+        self.assertIn("CpuFill16(0, glyphs, 24 * 32);", body)
+        self.assertIn("CopyStringTilesToVRAMBuffer(glyphs, label, 0x901);", body)
+        self.assertIn("if (lo == 1)\n      lo = TRUNK_ERA_LABEL_COLOUR;", body)
+        self.assertIn("TRUNK_ERA_LABEL_ENTRY | (TRUNK_ERA_LABEL_TILE + g8DF811C[i])", body)
+        self.assertIn("TRUNK_ERA_LABEL_ENTRY | (TRUNK_ERA_LABEL_TILE + g8DF811C[i] + 2)", body)
+        self.assertLess(
+            body.index("CopyStringTilesToVRAMBuffer(glyphs, label, 0x901);"),
+            body.index("TRUNK_ERA_LABEL_COLOUR;"),
+        )
+        self.assertIn("sbb->sbb17[0][1 + i]", body)
+        self.assertIn("sbb->sbb17[1][1 + i]", body)
+
+    def test_draw_blanks_title_rows_and_cols(self):
+        body = _body(self.source, "TrunkDrawEraLabel")
+        self.assertIn("sbb->sbb7[r][c] = TRUNK_ERA_TITLE_BLANK_ENTRY;", body)
+        self.assertIn("r < 3", body)
+        self.assertIn("c < 9", body)
+        self.assertIn("#define TRUNK_ERA_TITLE_BLANK_ENTRY 0x1008", self.source)
+
+    def test_header_strings_are_copied_verbatim(self):
+        self.assertIn('kTrunkHeaderSlash[] APPEND_TEXT = __("／");', self.source)
+        self.assertIn("kTrunkHeaderCols[] APPEND_TEXT = __(", self.source)
+        self.assertIn('"No" "NM" "AT" "DF" "TY" "SU" "QT" "CS" "ST" "EF"', self.source)
 
     def test_init_resets_era_filter_and_r_latch(self):
         body = _body(self.source, "InitTrunkData__Replacement")
