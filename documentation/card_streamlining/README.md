@@ -18,6 +18,7 @@ every kept card was researched and given a one-effect suggestion, and card effec
   - [Implementation pass (2026-10-30)](#implementation-pass-2026-10-30)
   - [Pre-GX pass 2 (2026-10-31)](#pre-gx-pass-2-2026-10-31)
   - [Era split of the GX-and-later cards (2026-10-31)](#era-split-of-the-gx-and-later-cards-2026-10-31)
+  - [GX conversion pass (2026-10-31)](#gx-conversion-pass-2026-10-31)
 - [How the work was checked](#how-the-work-was-checked)
 - [Code Locations](#code-locations)
 - [TODO](#todo)
@@ -362,6 +363,102 @@ total were checked. `series_unsure` marks the cards the split is less sure of; `
   Destruction (2008). Marked `possible_tcg_print`.
 
 The keep list in `tools/custom_card_keep_list.json` is unchanged.
+
+---
+
+### GX conversion pass (2026-10-31)
+
+**Asked:** bring the GX cards in the build onto skeleton entries, the same way pass 2 did for the pre-GX cards. The
+GX-era custom cards went back into the build first (`fdcaad1`; keep list 740 kept: 352 PRE_GX + 388 GX). Each card was
+researched (code read plus one effect suggestion), the designer approved the READY suggestions, and the approved ones
+were converted in ten batches.
+
+**Result:** 96 cards converted onto skeleton entries in 10 batches, one commit each. The tally of effects
+(`src_custom/card_effect_tally.md`) went from 1094 before G1 to 1018 after G10. Per-card decisions, including the
+approved text and any dropped clause, are in [`gx_conversions.json`](gx_conversions.json). Design notes that used to sit
+in the manifest `comment` keys are now in [`tools/effect_scripts_notes.json`](../../tools/effect_scripts_notes.json)
+(`3413519`; the generator refuses `comment` on entries).
+
+| Commit | Batch |
+|---|---|
+| `e15f421` | G1 |
+| `239fd06` | G2 |
+| `dafc308` | G3 |
+| `adf0e74` | G4 |
+| `181980a` | G5 |
+| `c2a5a91` | G6 |
+| `dd9cb55` | G7 |
+| `a878526` | G8 |
+| `14c1f8f` | G9 |
+| `0cc854b` | G10 |
+
+The era filter in the Trunk (tap R to cycle Pre-GX, GX, 5D's, Zexal, Arc-V, VRAINS) came in `4b22bfc`, `3087776` and
+`063ca5e`. Its per-card era table is generated from [`era_classification.json`](era_classification.json).
+
+**Research totals (393 GX cards):**
+
+| Verdict | Cards | | Status | Cards |
+|---|---:|---|---|---:|
+| KEEP | 199 | | READY | 101 |
+| SPLIT | 97 | | BLOCKED | 269 |
+| ADD_EFFECT | 40 | | NO_EFFECT | 19 |
+| CHANGE | 25 | | DONE | 4 |
+| NO_EFFECT | 19 | | | |
+| TWO_EFFECTS | 13 | | | |
+
+**Rules applied in the conversions:**
+
+- Summon procedures stay in C: hand Special Summon conditions, Fusion materials and recipes, and summon restrictions.
+- Effects in the designer's approved "dropped" list were removed.
+- Pages carry the enforced summon and material clauses plus the approved effect text. `popup_1` carries the approved text only.
+- An IGNITION effect is once per turn unless it is marked `opt: false`.
+- RULE cards lose their ids from hard-coded ability lists (`sPiercerIds` in `simple_piercers.c`, and the
+  `CanMonsterBeDestroyedByBattle` list), so the RULE flag is the only source.
+- Another card's identity checks on a converted card (the Aroma Winds lists, the Hero Flash cost list, Venom Shot) were
+  left alone.
+- Field Spells keep a small C activation for placing the card and for replacing the other Field Spell, as Burning Land
+  does. Neo Space adds its +500 ATK for Neos as a PERMANENT entry.
+
+**Notable outcomes for the designer:**
+
+- Evil Dragon Ananta and The Wicked Eraser are now 0/0. Their stat formulas were among the approved drops.
+- Hamon lost a piercing clause that was never printed.
+- Ultimate Ancient Gear Golem lost its piercing. That was an approved drop; the research had missed the code.
+- Caius and Vennominaga lost stale clauses from their texts.
+- D - Force searches the Deck only. Dark City at Midnight searches when it is activated.
+- Ancient Gear Tank lost its equip. It has an empty `stays_on_field` ACTIVATE, so it stays face-up after activation, and
+  an ON_DESTROYED 600 burn. It has not been play-tested in the emulator.
+
+**Checks:** every batch was rebuilt from clean and `make` was OK. `make test-host` matched the baseline (16 failures and
+1 error, all pre-existing). The emulator regression layouts 15, 30, 35 and 36 were pixel-identical to the previous batch.
+
+**Not converted.** 101 cards were READY and 96 were converted. The other 5 READY cards are Traps (Level Limit Area A, Attack Reflector Unit, Arcana Call, Trojan Gladiator Beast, Fossil Excavation) whose approved entry needs a Trap the player activates by hand: they wait for `TRAP_MANUAL_ACTIVATE`, with the pre-GX Deck Destruction Virus and Blasting the Ruins. Every card's status and missing block is in [`gx_research_status.json`](gx_research_status.json).
+
+**Blocked by missing building block (269 cards).** These are the next shared blocks to build, largest group first.
+
+| Missing block (group) | Count |
+|---|---:|
+| `EQUIP_LINK` | 13 |
+| `FUSION_SUMMON` | 8 |
+| `COIN_STATE` | 7 |
+| `TRAP_MANUAL_ACTIVATE` (5 READY GX Traps + 2 pre-GX Traps) | 7 |
+| `VENOM_COUNTER` | 6 |
+| `DISCARD_FILTER` | 5 |
+| `HAND_OR_DECK` | 5 |
+| `SUMMONED_BY_GB_EFFECT` | 5 |
+
+After those, there are many small groups: stat steps that are not 500, until-end-of-turn effects, triggers from the hand,
+attack-declaration Spell/Trap locks, and win-the-duel effects.
+
+**Found, not fixed (pre-existing):**
+
+- Three rows in the tally point at source files that do not exist: `moisture_creature.c`, `cyber_barrier_dragon.c` and
+  `final_flame.c`.
+- The IWRAM `bool32` variables `gCustomMapActive` and `gCustomMapOverridePending` are not 4-byte aligned. This is queued
+  as a separate task.
+- Skeleton Special Summons ignore Archlord Kristya's lock, except where `Duel_SpecialSummonMonsterId` checks it.
+
+Next era: 5D's onward. The same cycle applies: research, suggestions shown to the designer for approval, then conversion.
 
 ---
 
