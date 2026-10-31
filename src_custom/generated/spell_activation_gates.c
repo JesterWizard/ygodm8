@@ -60,7 +60,6 @@ extern u8 CanActivateFORBIDDEN_LANCE(void);
 extern u8 CanActivateFusionSage(void);
 extern u8 CanActivateFutureFusion(void);
 extern u8 CanActivateGLADIATOR_BEASTS_BATTLE_ARCHFIEND_SHIELD(void);
-extern u8 CanActivateGLADIATOR_BEASTS_BATTLE_GLADIUS(void);
 extern u8 CanActivateGLADIATOR_BEASTS_BATTLE_MANICA(void);
 extern u8 CanActivateGLADIATOR_BEAST_BATTLE_HALBERD(void);
 extern u8 CanActivateGRAND_CONVERGENCE(void);
@@ -158,7 +157,6 @@ static const struct SpellActivationGateEntry sSpellActivationGates[] __attribute
   { FUSION_SAGE, CanActivateFusionSage, TRUE },
   { FUTURE_FUSION, CanActivateFutureFusion, TRUE },
   { GLADIATOR_BEASTS_BATTLE_ARCHFIEND_SHIELD, CanActivateGLADIATOR_BEASTS_BATTLE_ARCHFIEND_SHIELD, TRUE },
-  { GLADIATOR_BEASTS_BATTLE_GLADIUS, CanActivateGLADIATOR_BEASTS_BATTLE_GLADIUS, TRUE },
   { GLADIATOR_BEASTS_BATTLE_MANICA, CanActivateGLADIATOR_BEASTS_BATTLE_MANICA, TRUE },
   { GLADIATOR_BEAST_BATTLE_HALBERD, CanActivateGLADIATOR_BEAST_BATTLE_HALBERD, TRUE },
   { GRAND_CONVERGENCE, CanActivateGRAND_CONVERGENCE, TRUE },

@@ -134,6 +134,7 @@ Do not delete `ponytail:` until the surface exists. Do not clone summon/destroy/
 | Delayed destroy | [`effect_skeleton_delayed.c`](../src_custom/effect_system/effect_skeleton_delayed.c) | `SK_DESTROY_AT_END_PHASE` records (`gEffectDelayedDestroyIds`) and the End Phase destroy |
 | Target bindings | [`effect_bind.c`](../src_custom/effect_system/effect_bind.c) | `SK_BIND` records (`gEffectBindings`), `EffectBind_ZoneHasRule`, `Effect_OnZoneLeave` |
 | Fusion Summon | [`effect_skeleton_fusion.c`](../src_custom/effect_system/effect_skeleton_fusion.c) | `SK_FUSION_SUMMON` (a Spell Fusion Summons from the materials of `from`; [Fusion Summon](#fusion-summon)) |
+| Equip Spells | [`effect_skeleton_equip.c`](../src_custom/effect_system/effect_skeleton_equip.c) | `SK_EQUIP` (the picked monster gets the link and the stages; the link and the rules are in [`dynamic_equip.c`](../src_custom/spell_effects/dynamic_equip.c); [Equip Spells](#equip-spells)) |
 | Turn stages | [`effect_turn_stages.c`](../src_custom/effect_system/effect_turn_stages.c) | `SK_STAGE` `TURN` / `SELF_TURN` records (`gEffectTurnStageIds`, `gEffectTurnStageAmounts`), re-applied by the permanent scan, cleared at the turn boundary |
 | Face-up for effects | [`effect_zone_state.c`](../src_custom/effect_system/effect_zone_state.c) | `EffectZone_IsFaceUpForEffects`: the face-up test the skeleton uses (see [Face-up for effects](#face-up-for-effects)) |
 | Phase 0 dispatch | `EffectDispatch_*` → `Effect_TryActivate` / `QueryShouldActivate` | Converted → CCTO; else legacy |
@@ -186,7 +187,7 @@ Entries without `"trigger"` stay plain ACTIVATE script rows (`EffectCond_ScriptG
 | `steps` | all | Ordered list of `{ "op": "SK_...", ... }` objects. The generator adds the rest (see below) |
 | `opt` | any trigger | `true` adds `EFFECT_FLAG_OPT` to every row. ON_OPP_ACTIVATE always has it. IGNITION always has it unless `false` (only IGNITION may set `false`; Breaker does, because its counters are its limit) |
 | `show_text` | any trigger | `false` skips the generated `SHOW_TEXT`. Default `true`, except PERMANENT |
-| `stays_on_field` | ACTIVATE only | `true` skips the generated `SK_DESTROY_SELF` (continuous spell or trap). Required by `SK_BIND`, which also needs `kind: SPELL` ([Continuous skeleton spells](#continuous-skeleton-spells)) |
+| `stays_on_field` | ACTIVATE only | `true` skips the generated `SK_DESTROY_SELF` (continuous spell or trap). Required by `SK_BIND` and `SK_EQUIP`, which also need `kind: SPELL` ([Continuous skeleton spells](#continuous-skeleton-spells)) |
 | `meta` | all | `NONE`, `DRAW`, `DESTROY`, `BURN`, `SEARCH` or `HEAL`. Feeds `Effect_GetCategory` for AI |
 | `canActivate`, `afterSteps` | optional | Names of hand-written C functions. The generator only references them |
 | `rules` | `RULE` only | List of passive flag names ([RULE flags](#rule-flags)) |
@@ -469,6 +470,7 @@ Limitations, as the code stands:
 | `SK_STAGE_PER_COUNT` | `who`, `zone` (`MONSTERS`, `SPELL_TRAP`, `FIELD`, `HAND`, `GRAVEYARD`), `amount`, `filter` | Give the owning card temp stages: `amount` × number of matching cards in `zone` (counted for `who`) | n/a (counting only) |
 | `SK_CHANGE_LP_PER_COUNT` | `who` (`SELF` or `OPP`, whose LP changes), `count_who` (`SELF`, `OPP` or `BOTH`, whose cards are counted), `zone` (`MONSTERS`, `SPELL_TRAP`, `FIELD`, `HAND`, `GRAVEYARD`), `each` (non-zero, −32768..32767: LP per counted card, signed), `filter` | Change the LP of `who` by `each` × the number of cards in `zone` that match `filter`, counted over the duelists of `count_who` (`ChangeLpPerCount`, `effect_skeleton_ops.c`). Zero counted is `NO_TARGET`. Gate: the row fires only with at least one counted card (see [Activate gate](#activate-gate)) | Per duelist of `who` (one) |
 | `SK_FUSION_SUMMON` | `from` (a non-empty list of `HAND`, `FIELD`, `GRAVEYARD`, no repeats), `materials` (`SEND` default, or `BANISH`), `filter` (on the Fusion result: `card_kind` `ANY` or `MONSTER`, and the non-zone keys; see [Fusion Summon](#fusion-summon)) | The activator Fusion Summons one Fusion Monster from the materials in `from`: the materials are sent to the GY (`SEND`, as Polymerization) or banished (`BANISH`, as Miracle Fusion), and the Spell is used up. Only in an `ACTIVATE` entry with `"kind": "SPELL"` and no `stays_on_field` (`ExecuteFusionRecipe`, `effect_skeleton_fusion.c`). Gate: a feasible recipe exists and the monster row has a free zone ([Activate gate](#activate-gate)) | The player picks the recipe in the Fusion pick list; the AI takes the highest-ATK one ([Fusion Summon](#fusion-summon)) |
+| `SK_EQUIP` | `who` (`SELF` default, `OPP` or `BOTH`), `filter` (on the monster; `card_kind` `MONSTER` only), `pick` (default true), `amount` (0..5 stages, default 0; 1 stage = 500 ATK and 500 DEF), `rules` (zone flags of the [RULE flags](#rule-flags) table, as `SK_BIND`: non-empty, no repeats). At least one of `amount` above 0 or `rules` | Equips the picked face-up monster of `who` (not a god, and one that `Duel_SpellMayTargetMonsterZone` allows): the link and the stages, then the Spell turns face-up. Only as the one step of an ACTIVATE SPELL entry with `stays_on_field: true` ([Equip Spells](#equip-spells)). A cancelled or empty pick destroys the Spell | Cursor for the player, first match for the AI (as `SK_BIND`) |
 | `SK_DESTROY_AT_END_PHASE` | `who`, `filter` | Records the monsters of `who` that match `filter` for a destroy at the End Phase. Monster zones only; no `count`, `zone` or `pick`. Never refuses the activation | n/a (records) |
 | `SK_ADD_COUNTER` | `count` (1..254, `ALL` refused), `max` (0..127, 0 = no cap), `stages` (0..127) | Adds `count` Spell Counters to the owning card, up to `max`. Gives `stages` perm stages per counter actually added. Monster zones only | n/a (owner only) |
 | `SK_REMOVE_COUNTER` | `count` (1..254, `ALL` refused), `stages` (0..127) | Removes `count` Spell Counters from the owning card and takes back `stages` perm stages per counter removed. `NO_TARGET`, and nothing removed, if it holds fewer than `count` | Gate: refused in the Effect menu with fewer than `count` counters |
@@ -501,6 +503,20 @@ Every step that changes a stage (`SK_STAGE`, `SK_ADD_COUNTER`, `SK_REMOVE_COUNTE
 - **Gate (activation).** `EffectSkeleton_FusionSummonHasTarget` passes when a recipe is feasible from the materials, matches the filter, and survives the Extra Deck gate on the player's turn, and the monster row has a free zone (the Fusion execute refuses a full row, so the activation is refused too). It reads state only and changes nothing, so the AI simulation can call it.
 - **Pick.** Player turn: `FusionDuel_PlayerConfirmFusionPick` (cancel does nothing; the Spell is still used up by its auto `SK_DESTROY_SELF`). AI turn: `FusionDuel_AiPickBestRecipeIndexFromList` over the same list, the highest ATK, the first on a tie.
 - **Pilot.** DRAGONS_MIRROR: `from` `["FIELD", "GRAVEYARD"]`, `materials` `BANISH`, `filter` `{"card_kind": "MONSTER", "type": "DRAGON"}`.
+
+### Equip Spells
+
+`SK_EQUIP` makes a Spell that equips a monster from a manifest entry. The shared block is `effect_skeleton_equip.c`; the link and the rules live in `dynamic_equip.c`, so an equip made by `SK_EQUIP` lasts as the legacy equips do. Pilot: GLADIATOR_BEASTS_BATTLE_GLADIUS.
+
+- **Shape.** The entry's only step, in an `ACTIVATE` entry with `"kind": "SPELL"` and `"stays_on_field": true` (the Spell stays face-up on the monster it equips). The generator refuses any other trigger, kind, the missing `stays_on_field`, or a second step.
+- **Keys.** `who` (`SELF` default, `OPP`, `BOTH`): whose monster can be equipped. `filter` (optional, on the monster; `card_kind` must be `MONSTER`). `pick` (default `true`): the cursor for the player, the first match for the AI. `amount` (integer 0..5, default 0): stat stages, 1 stage = 500 ATK and 500 DEF. `rules` (optional): the zone RULE flags the equipped monster has (the `SK_BIND` names; `NO_TRAPS` and `NO_SPELLS` are refused). At least one of `amount` above 0 or `rules`. Any other key is refused.
+- **Targets.** Face-up monsters that are not gods and that `Duel_SpellMayTargetMonsterZone` allows (the check the legacy Equip Spells made). The flags are `SK_EQUIP_FLAGS` in `effect_skeleton_ops.c`. Unlike `SK_BIND`, a face-down monster is not a target.
+- **Gate (activation).** At least one such monster of `who` exists. It reads state only, so the AI simulation can call it.
+- **Pick.** `PickOneField` with `SK_ACT_EQUIP`. A cancelled pick, or no candidate, destroys the Spell (as the no-binding path of `SK_BIND`).
+- **Lifetime.** `EffectSkeleton_EquipTarget` registers the link (`RegisterDynamicEquip`), applies the stages (`ApplyDynamicEquipStages`), then turns the Spell face-up (`Duel_ActivateContinuousZone`). The link ends when the Spell or the monster leaves the field (`OnDynamicEquipZoneAboutToClear`, `DiscardDynamicEquipLink`), and the stages go with it.
+- **Stages.** `CountStagesForSpell` returns the row's fixed `stages` for a skeleton equip, so `RecalculateDynamicEquip` and `GetDynamicEquipStageDelta` never remove them. The rows are `sEffectEquipRows` in `effect_registry.inc`, read by `Effect_EquipRowOfCard` (`effect.c`).
+- **Rules.** `EffectEquip_ZoneHasRule` (`dynamic_equip.c`) gives the monster the row's rule bits while its link is active and its Spell is an active equip (not negated by Imperial Order). `Effect_ZoneHasRule` reads it after the binding reader.
+- **Pilot.** GLADIATOR_BEASTS_BATTLE_GLADIUS: `filter` `{"card_kind": "MONSTER", "name_contains": "Gladiator Beast"}`, `amount` 1. The printed 300 ATK rounds to one 500-ATK stage (designer decision; see `tools/effect_scripts_notes.json`).
 
 ### Spell Counters
 
@@ -553,7 +569,7 @@ An ACTIVATE SPELL entry with `"stays_on_field": true` does not destroy itself af
 - **Spell type.** `GetSpellType__Replacement` (`card_hooks.c`, ~483) returns `SPELL_TYPE_NORMAL` for the card, which keeps the Spell menu working while it stays face-up.
 - **AI.** `SpellShouldRemainOnFieldAfterActivation` (`ai_spell_hooks.c`, ~72) returns TRUE for the card, so the AI does not clear its zone after activating it.
 
-`SK_BIND` needs this form (`stays_on_field`, `kind: SPELL`); the generator refuses it otherwise. Nightmare Wheel is the pilot.
+`SK_BIND` and `SK_EQUIP` need this form (`stays_on_field`, `kind: SPELL`); the generator refuses it otherwise. Nightmare Wheel and Gladius are the pilots.
 
 ### Face-up for effects
 

@@ -65,9 +65,6 @@ extern void EffectKunaiWithChain(void);
 extern void EffectBrightCastle(void);
 extern void EffectCrushCard(void);
 extern void EffectShadowSpell(void);
-extern void ApplyGladiatorBeastsBattleGladiusAtkCorrection(const struct DuelCard *zone);
-extern u8 GladiatorBeastsBattleGladius_RecyclesWhenTargetReturnsToDeck(
-    const struct DuelCard *zone);
 extern u8 GladiatorBeastsBattleManica_PreventsBattleDestruction(
     const struct DuelCard *zone);
 extern u8 GladiatorBeastsBattleManica_RecyclesWhenTargetReturnsToDeck(

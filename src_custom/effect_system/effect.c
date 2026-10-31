@@ -775,6 +775,29 @@ static const struct EffectRuleRow *RuleRowOfCard(u16 cardId)
   return NULL;
 }
 
+/* Equip table (sEffectEquipRows, sorted by cardId at build time, SK_EQUIP): binary search as RuleRowOfCard. NULL if none. */
+const struct EffectEquipRow *Effect_EquipRowOfCard(u16 cardId)
+{
+  u16 lo = 0;
+  u16 hi = EFFECT_EQUIP_ROW_COUNT;
+
+  if (cardId == CARD_NONE)
+    return NULL;
+
+  while (lo < hi) {
+    u16 mid = (u16)((lo + hi) / 2);
+
+    if (sEffectEquipRows[mid].cardId < cardId)
+      lo = (u16)(mid + 1);
+    else
+      hi = mid;
+  }
+  if (lo < EFFECT_EQUIP_ROW_COUNT && sEffectEquipRows[lo].cardId == cardId)
+    return &sEffectEquipRows[lo];
+
+  return NULL;
+}
+
 /* The EFFECT_RULE_* bits of the card's RULE row, whatever its "while" says (Effect_ZoneHasRule and Effect_CardHasRule
  * check the while). */
 u16 Effect_CardRules(u16 cardId)
@@ -870,6 +893,10 @@ u8 Effect_ZoneHasRule(const struct DuelCard *zone, u16 rule)
   const struct EffectRuleRow *row;
 
   if (EffectBind_ZoneHasRule(zone, rule))
+    return TRUE;
+
+  /* An Equip Spell (SK_EQUIP, its row in sEffectEquipRows) gives the monster it is equipped to its rules. */
+  if (EffectEquip_ZoneHasRule(zone, rule))
     return TRUE;
 
   if (!EffectZone_IsFaceUpForEffects(zone))

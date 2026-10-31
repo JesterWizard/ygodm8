@@ -943,3 +943,34 @@ const struct TimedDuelLayout sScreenshotLayout_DragonsMirror APPEND_RODATA = {
   2,
   CARD_NONE,
 };
+
+/* GLADIATOR BEAST'S BATTLE GLADIUS (--layout 38): Battle Gladius is face-down in the player's hand (hands[0]), as a real hand
+ * card is (duel_helpers.c: hand slots have isFaceUp FALSE). A face-up hand copy would land face-up in the Spell zone, and a
+ * face-up stays_on_field Spell counts as already activated (duel_activated_backrow.c), so it could never be activated. Gladiator Beast Andal
+ * (ATK 1900 / DEF 1500) is face-up in the player's monster row (board row 2, col 0). The opponent's Kuriboh (ATK 300 / DEF 200)
+ * is face-up in its monster row (board row 1, col 0). turnNumber 2. Inputs: A on Battle Gladius in the hand, then A on Andal
+ * when the cursor opens (Kuriboh is not a Gladiator Beast, so it is not a target). A on Battle Gladius in the hand places it
+ * face-down; A on it in the Spell zone activates it. Expect: Battle Gladius is face-up in the
+ * player's Spell zone and Andal gets 500 ATK and DEF (2400 / 2000). */
+const struct TimedDuelLayout sScreenshotLayout_GladiatorBeastsBattleGladius APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(KURIBOH), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(GLADIATOR_BEAST_ANDAL), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_SET(GLADIATOR_BEASTS_BATTLE_GLADIUS), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+};

@@ -103,6 +103,7 @@ OP_ENUM = {
     "SK_RETURN_TO_DECK": "EFFECT_SCRIPT_SK_RETURN_TO_DECK",
     "SK_CHANGE_LP_PER_COUNT": "EFFECT_SCRIPT_SK_CHANGE_LP_PER_COUNT",
     "SK_FUSION_SUMMON": "EFFECT_SCRIPT_SK_FUSION_SUMMON",
+    "SK_EQUIP": "EFFECT_SCRIPT_SK_EQUIP",
 }
 
 # Legacy ops take only these step keys; skeleton ops take the keys in SKELETON_SPECS.
@@ -358,6 +359,9 @@ SKELETON_SPECS = {
     # GRAVEYARD), materials = SEND (the default, Polymerization) or BANISH (Miracle Fusion), filter on the Fusion result.
     # Encoded by _fusion_summon_args; see effect_skeleton_fusion.c.
     "SK_FUSION_SUMMON": {"keys": {"from", "materials", "filter"}, "required": {"from"}, "filter": True},
+    # Equip Spell (ACTIVATE SPELL, stays_on_field, the entry's only step): the picked monster of who gets "amount" stages
+    # (1 stage = 500 ATK and DEF, 0..5) and the zone "rules". Keys are checked by _equip_spec. effect_skeleton_equip.c.
+    "SK_EQUIP": {"keys": {"who", "filter", "pick", "amount", "rules"}, "required": set(), "filter": True},
 }
 
 # SK_CHANGE_LP_PER_COUNT: who (a0) is one duelist; count_who (a2) is a WHO value (BOTH counts both duelists).
@@ -1186,6 +1190,94 @@ def _fusion_summon_args(step: dict, card_id: str, filters: FilterTable) -> tuple
     return "0", a1, "0", FUSION_MATERIALS_ENUM[materials], filter_index
 
 
+# SK_EQUIP (effect_skeleton_equip.c, effect_skeleton_ops.c): who = SELF (default), OPP or BOTH; pick (default true: the cursor
+# for the player, the first match for the AI); amount = stat stages 0..5; rules = zone RULE flags the monster has while
+# equipped (the names SK_BIND takes). At least one of amount > 0 or rules. The filter is on the target monster.
+EQUIP_WHO = ("SELF", "OPP", "BOTH")
+EQUIP_MAX_STAGES = 5
+
+
+def _equip_spec(step: dict, card_id: str) -> tuple[str, bool, int, list[str], Optional[dict]]:
+    """SK_EQUIP keys: (who, pick, amount, rules, filter). Refuses any key but who, filter, pick, amount and rules."""
+    where = f"scripts ({card_id}) SK_EQUIP"
+    unknown = set(step) - {"op"} - SKELETON_SPECS["SK_EQUIP"]["keys"]
+    if unknown:
+        raise SystemExit(f"{where}: unknown keys {sorted(unknown)}")
+    who = step.get("who", "SELF")
+    if not isinstance(who, str) or who not in EQUIP_WHO:
+        raise SystemExit(f"{where}: who {who!r} is not one of {list(EQUIP_WHO)}")
+    pick = step.get("pick", True)
+    if not isinstance(pick, bool):
+        raise SystemExit(f"{where}: pick must be true or false")
+    amount = step.get("amount", 0)
+    if type(amount) is not int or not 0 <= amount <= EQUIP_MAX_STAGES:
+        raise SystemExit(f"{where}: amount must be an integer 0..{EQUIP_MAX_STAGES} (1 stage = 500 ATK and DEF)")
+    rules = step.get("rules", [])
+    if "rules" in step and (not isinstance(rules, list) or not rules):
+        raise SystemExit(f"{where}: rules must be a non-empty list of {list(BIND_RULE_NAMES)}")
+    for name in rules:
+        if name not in BIND_RULE_NAMES:
+            raise SystemExit(f"{where}: rule {name!r} is not wired to equips; use one of {list(BIND_RULE_NAMES)}")
+    if len(set(rules)) != len(rules):
+        raise SystemExit(f"{where}: rules has a repeat")
+    if amount == 0 and not rules:
+        raise SystemExit(f"{where}: needs amount above 0 or rules (an Equip Spell must change something)")
+    fspec = step.get("filter")
+    if fspec is not None:
+        if not isinstance(fspec, dict):
+            raise SystemExit(f"{where}: filter must be an object")
+        if fspec.get("card_kind", "MONSTER") != "MONSTER":
+            raise SystemExit(f"{where}: filter card_kind must be MONSTER (the target is a monster)")
+    return who, pick, amount, list(rules), fspec
+
+
+def _equip_mask(rules: list[str]) -> str:
+    return "(" + " | ".join(RULE_ENUM[n] for n in BIND_RULE_NAMES if n in rules) + ")" if rules else "0"
+
+
+def _equip_args(step: dict, card_id: str, filters: FilterTable) -> tuple[str, str, str, str, str]:
+    """SK_EQUIP: a0 = who, a1 = EFFECT_STEP_PICK or 0, a2 = amount (stages), s0 = rule mask, filter index."""
+    who, pick, amount, rules, fspec = _equip_spec(step, card_id)
+    a1 = "EFFECT_STEP_PICK" if pick else "0"
+    filter_index = str(filters.index_for(fspec, card_id)) if fspec is not None else "0"
+    return WHO_ENUM[who], a1, str(amount), _equip_mask(rules), filter_index
+
+
+def _equip_rows(scripts: list[dict], card_ids: dict[str, int]) -> list[tuple[int, str, int, list[str]]]:
+    """(card value, card macro, stages, rules) for each SK_EQUIP step, sorted by card value. One Equip Spell per card."""
+    rows = []
+    for s in _expand_all(scripts):
+        for st in s["steps"]:
+            if st.get("op") != "SK_EQUIP":
+                continue
+            card = s["cardId"]
+            _, _, amount, rules, _ = _equip_spec(st, card)
+            rows.append((_card_value(card, card_ids, f"scripts ({card}) SK_EQUIP"), card, amount, rules))
+    cards = [r[1] for r in rows]
+    if len(set(cards)) != len(cards):
+        raise SystemExit(f"SK_EQUIP: a card has more than one equip row: {sorted(set(c for c in cards if cards.count(c) > 1))}")
+    return sorted(rows, key=lambda r: r[0])
+
+
+def render_equip_table(scripts: list[dict], card_ids: dict[str, int]) -> list[str]:
+    """Lines for sEffectEquipRows and EFFECT_EQUIP_ROW_COUNT: { cardId, stages, rules } per Equip Spell, sorted by cardId."""
+    entries = _equip_rows(scripts, card_ids)
+    lines = [
+        "/* SK_EQUIP rows: one row per Equip Spell, sorted by cardId. stages = the stat stages it gives the equipped monster, "
+        "rules = the EFFECT_RULE_* bits it gives. Read by Effect_EquipRowOfCard (effect.c) and dynamic_equip.c. */",
+        "static const struct EffectEquipRow sEffectEquipRows[] "
+        "__attribute__((section(\".text\"))) = {",
+    ]
+    if not entries:
+        lines.append("  { CARD_NONE, 0, 0 }, /* placeholder: the manifest has no SK_EQUIP entries */")
+    for _, card, stages, rules in entries:
+        lines.append(f"  {{ {card}, {stages}, {_equip_mask(rules)} }},")
+    lines.append("};")
+    lines.append(f"#define EFFECT_EQUIP_ROW_COUNT {len(entries)}")
+    lines.append("")
+    return lines
+
+
 def _skeleton_args(step: dict, card_id: str, filters: FilterTable,
                    trigger: Optional[str] = None) -> tuple[str, str, str, str, str]:
     """(a0, a1, a2, s0, filter index) for an SK_ step; enforces the per-op key table."""
@@ -1200,6 +1292,8 @@ def _skeleton_args(step: dict, card_id: str, filters: FilterTable,
         return _change_lp_per_count_args(step, card_id, filters)
     if op == "SK_FUSION_SUMMON":
         return _fusion_summon_args(step, card_id, filters)
+    if op == "SK_EQUIP":
+        return _equip_args(step, card_id, filters)
     if "target" in step:
         return _target_args(step, card_id, filters)
     where = f"scripts ({card_id}) {op}"
@@ -1647,6 +1741,12 @@ def _expand_trigger_entry(s: dict, where: str) -> dict:
                              f"(the binder stays face-up), or trigger TRAP_ON_ATTACK with until END_OF_TURN")
         elif s.get("kind") != "SPELL":
             raise SystemExit(f"{where}: SK_BIND needs kind SPELL")
+    if "SK_EQUIP" in ops:
+        if len(steps) != 1:
+            raise SystemExit(f"{where}: SK_EQUIP must be the entry's only step")
+        if trigger != "ACTIVATE" or kind != "SPELL" or not s.get("stays_on_field", False):
+            raise SystemExit(f"{where}: SK_EQUIP needs trigger ACTIVATE, kind SPELL and stays_on_field true "
+                             f"(the Spell stays face-up on the monster it equips)")
     if "SK_FUSION_SUMMON" in ops:
         if trigger != "ACTIVATE" or kind != "SPELL":
             raise SystemExit(f"{where}: SK_FUSION_SUMMON needs trigger ACTIVATE and kind SPELL")
@@ -2294,6 +2394,7 @@ def render_registry(manifest_path: Path = MANIFEST) -> str:
     # no script and no event). Both number their conditions with while_table, which the script table uses too.
     parts.extend(render_while_table(manifest.get("scripts", [])))
     parts.extend(render_rule_table(manifest.get("scripts", []), load_card_ids()))
+    parts.extend(render_equip_table(manifest.get("scripts", []), load_card_ids()))
     return "\n".join(parts)
 
 
@@ -3217,6 +3318,73 @@ def check_fusion_summon() -> None:
     print(f"SK_FUSION_SUMMON rejections ok ({len(FUSION_SUMMON_REJECTS)} cases)")
 
 
+# SK_EQUIP: the pilot's shape (ACTIVATE, kind SPELL, stays_on_field, one step). Rendered by check_skeleton_sample.
+_EQUIP_STEP = {"op": "SK_EQUIP", "who": "SELF", "filter": {"card_kind": "MONSTER", "name_contains": "Gladiator Beast"},
+               "amount": 1}
+EQUIP_TRIGGER_SAMPLE = {
+    "cardId": "GLADIATOR_BEASTS_BATTLE_GLADIUS", "kind": "SPELL", "trigger": "ACTIVATE", "stays_on_field": True,
+    "steps": [dict(_EQUIP_STEP)],
+}
+
+
+def _equip_entry(step: dict, **over) -> dict:
+    entry = {"cardId": "GLADIATOR_BEASTS_BATTLE_GLADIUS", "kind": "SPELL", "trigger": "ACTIVATE",
+             "stays_on_field": True, "steps": [step]}
+    entry.update(over)
+    return entry
+
+
+_EQUIP_NOT_ACTIVATE = "SK_EQUIP needs trigger ACTIVATE, kind SPELL and stays_on_field true"
+# SK_EQUIP rejection cases: (entry, fragment of the SystemExit message). None values are dropped before rendering.
+EQUIP_REJECTS = [
+    (_equip_entry({"op": "SK_EQUIP"}), "needs amount above 0 or rules"),
+    (_equip_entry({"op": "SK_EQUIP", "amount": 0}), "needs amount above 0 or rules"),
+    (_equip_entry({"op": "SK_EQUIP", "amount": 6}), "amount must be an integer 0..5"),
+    (_equip_entry({"op": "SK_EQUIP", "amount": -1}), "amount must be an integer 0..5"),
+    (_equip_entry({"op": "SK_EQUIP", "amount": "1"}), "amount must be an integer 0..5"),
+    (_equip_entry({"op": "SK_EQUIP", "amount": True}), "amount must be an integer 0..5"),
+    (_equip_entry({"op": "SK_EQUIP", "amount": 1, "rules": []}), "rules must be a non-empty list"),
+    (_equip_entry({"op": "SK_EQUIP", "amount": 1, "rules": ["CANNOT_ATTACK", "CANNOT_ATTACK"]}), "rules has a repeat"),
+    (_equip_entry({"op": "SK_EQUIP", "rules": ["NO_TRAPS"]}), "is not wired to equips"),
+    (_equip_entry({"op": "SK_EQUIP", "rules": ["NO_SPELLS"]}), "is not wired to equips"),
+    (_equip_entry({"op": "SK_EQUIP", "amount": 1, "count": 1}), "unknown keys ['count']"),
+    (_equip_entry({"op": "SK_EQUIP", "amount": 1, "zone": "MONSTERS"}), "unknown keys ['zone']"),
+    (_equip_entry({"op": "SK_EQUIP", "amount": 1, "until": "END_OF_TURN"}), "unknown keys ['until']"),
+    (_equip_entry({"op": "SK_EQUIP", "amount": 1, "who": "NOBODY"}), "who 'NOBODY' is not one of"),
+    (_equip_entry({"op": "SK_EQUIP", "amount": 1, "who": "EVENT_CONTROLLER"}), "who 'EVENT_CONTROLLER' is not one of"),
+    (_equip_entry({"op": "SK_EQUIP", "amount": 1, "pick": "yes"}), "pick must be true or false"),
+    (_equip_entry({"op": "SK_EQUIP", "amount": 1, "filter": {"card_kind": "SPELL"}}),
+     "filter card_kind must be MONSTER"),
+    (_equip_entry({"op": "SK_EQUIP", "amount": 1, "filter": {"card_kind": "MONSTER", "bogus": 1}}), "bogus"),
+    (_equip_entry(dict(_EQUIP_STEP), stays_on_field=False), _EQUIP_NOT_ACTIVATE),
+    (_equip_entry(dict(_EQUIP_STEP), stays_on_field=None), _EQUIP_NOT_ACTIVATE),
+    (_equip_entry(dict(_EQUIP_STEP), trigger="IGNITION", kind=None, stays_on_field=None), "SK_EQUIP needs trigger ACTIVATE"),
+    (_equip_entry(dict(_EQUIP_STEP), kind="TRAP"), "SK_EQUIP needs trigger ACTIVATE, kind SPELL"),
+    (_equip_entry(dict(_EQUIP_STEP), steps=[dict(_EQUIP_STEP), {"op": "SK_DRAW", "who": "SELF", "count": 1}]),
+     "SK_EQUIP must be the entry's only step"),
+]
+
+
+def check_equip_rejections() -> None:
+    """Every rejected SK_EQUIP shape must raise with its fragment; the pilot shape must register its stays flag and row."""
+    for entry, fragment in EQUIP_REJECTS:
+        clean = {k: v for k, v in entry.items() if v is not None}
+        try:
+            render_scripts_table([clean], "in-memory equip rejection")
+        except SystemExit as exc:
+            if fragment not in str(exc):
+                raise SystemExit(f"SK_EQUIP {clean}: message {exc} lacks {fragment!r}")
+            continue
+        raise SystemExit(f"SK_EQUIP {clean} was accepted; it must be rejected")
+    rows, _ = build_registry_rows({"scripts": [EQUIP_TRIGGER_SAMPLE], "effects": []})
+    if len(rows) != 1 or "EFFECT_FLAG_STAYS_ON_FIELD" not in rows[0].flags:
+        raise SystemExit(f"SK_EQUIP sample registry row lacks EFFECT_FLAG_STAYS_ON_FIELD: {rows}")
+    want = "  { GLADIATOR_BEASTS_BATTLE_GLADIUS, 1, 0 },"
+    if want not in render_equip_table([EQUIP_TRIGGER_SAMPLE], load_card_ids()):
+        raise SystemExit(f"SK_EQUIP sample equip row missing: {want}")
+    print(f"SK_EQUIP rejections ok ({len(EQUIP_REJECTS)} cases)")
+
+
 def check_skeleton_sample() -> int:
     """Render in-memory scripts that use every SK_ op and every trigger; write nothing."""
     text = render_scripts_table([SKELETON_SAMPLE_SCRIPT], "in-memory skeleton sample")
@@ -3226,6 +3394,8 @@ def check_skeleton_sample() -> int:
     text += render_scripts_table([BIND_TRIGGER_SAMPLE], "in-memory bind sample")
     # SK_FUSION_SUMMON is only legal in an ACTIVATE SPELL entry, so it has its own sample (check_fusion_summon).
     text += render_scripts_table([FUSION_SUMMON_SAMPLE], "in-memory fusion summon sample")
+    # SK_EQUIP is only legal in a stays_on_field ACTIVATE SPELL entry with one step, so it has its own sample (check_equip_rejections).
+    text += render_scripts_table([EQUIP_TRIGGER_SAMPLE], "in-memory equip sample")
     # Trap window: a continuous TRAP_ON_ATTACK trap with a target ATTACKER step (its own render).
     text += render_scripts_table([TRAP_WINDOW_SAMPLE], "in-memory trap window sample")
     missing = [c for c in OP_ENUM.values() if c.startswith("EFFECT_SCRIPT_SK_")
@@ -3274,6 +3444,7 @@ def check_skeleton_sample() -> int:
     check_prior_count_and_filters()
     check_deck_draw_flip()
     check_fusion_summon()
+    check_equip_rejections()
     return 0
 
 

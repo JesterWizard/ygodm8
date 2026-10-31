@@ -33565,10 +33565,10 @@
       "password": [2, 5, 4, 0, 7, 4, 0, 6],
       "description": {
         "symbol": "gDescription_GladiatorBeastSBattleGladius",
-        "pages": "Equip only to a Gladiator Beast monster. It gains 300 ATK. When the equipped monster is returned from your side of the field to the Deck and this card is sent to the Graveyard, return this card to your hand."
+        "pages": "Equip only to a Gladiator Beast monster. It gains 500 ATK and DEF."
       },
       "effect_texts": {
-        "popup_1": "+300 ATK equip; recycle on tag."
+        "popup_1": "Equip only to a Gladiator Beast monster. It gains 500 ATK and DEF."
       }
     },
     {

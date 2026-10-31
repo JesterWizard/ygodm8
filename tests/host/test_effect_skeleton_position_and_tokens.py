@@ -212,7 +212,7 @@ class TestLegacyRemoved(unittest.TestCase):
         tally = _read(TALLY_MD)
         for name in ("ryu_kishin_clown.c", "lekunga.c", "battle_mania.c", "ojama_trio.c"):
             self.assertNotIn(name, tally)
-        self.assertIn("- `966` effects", tally)  # A1 removes seven rows (981 - 7)  # G10 removes five rows (1023 - 5)  # G9 removes ten rows (1033 - 10)  # G8 removes six rows (1039 - 6)  # G7 removes eight rows (1047 - 8)  # G6 removes nine rows (1056 - 9)  # G5 removes ten rows (1066 - 10)  # G4 removes eight rows (1074 - 8)  # C2 removes eight rows (1137 - 8)  # G1 removes six rows (1094 - 6)  # G2 removes seven rows (1088 - 7)
+        self.assertIn("- `965` effects", tally)  # A1 removes seven rows (981 - 7)  # G10 removes five rows (1023 - 5)  # G9 removes ten rows (1033 - 10)  # G8 removes six rows (1039 - 6)  # G7 removes eight rows (1047 - 8)  # G6 removes nine rows (1056 - 9)  # G5 removes ten rows (1066 - 10)  # G4 removes eight rows (1074 - 8)  # C2 removes eight rows (1137 - 8)  # G1 removes six rows (1094 - 6)  # G2 removes seven rows (1088 - 7)
 
 
 class TestRuntimeSource(unittest.TestCase):
@@ -258,7 +258,7 @@ class TestScreenshotLayouts(unittest.TestCase):
         self.assertIn("const struct TimedDuelLayout sScreenshotLayout_RyuKishinClown", layouts)
         self.assertIn("const struct TimedDuelLayout sScreenshotLayout_OjamaTrio", layouts)
         table = [line for line in _read(MECHANICS_TABLE).splitlines() if "MECHANICS_TUTORIAL_ENTRY(" in line]
-        self.assertEqual(len(table), 37)  # B1 appends Dragon's Mirror (--layout 37). C4b appends MST (--layout 35) and Kaibaman (--layout 36). S8 appends Tornado Bird (--layout 34). S7b appends Wild Nature's Release (--layout 33). S7a appends White-Horned Dragon (--layout 32). B4 appends Horus LV6 after Ojama Trio; S5a Ring of Destruction; S5b Limiter Removal
+        self.assertEqual(len(table), 38)  # B2 appends Gladiator Beast's Battle Gladius (--layout 38). B1 appends Dragon's Mirror (--layout 37). C4b appends MST (--layout 35) and Kaibaman (--layout 36). S8 appends Tornado Bird (--layout 34). S7b appends Wild Nature's Release (--layout 33). S7a appends White-Horned Dragon (--layout 32). B4 appends Horus LV6 after Ojama Trio; S5a Ring of Destruction; S5b Limiter Removal
         self.assertIn("sScreenshotLayout_RyuKishinClown", table[23])
         self.assertIn("sScreenshotLayout_OjamaTrio", table[24])
 

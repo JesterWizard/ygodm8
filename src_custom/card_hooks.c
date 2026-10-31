@@ -596,7 +596,6 @@ void ApplyFieldZoneStatsToCardInfo(struct DuelCard *zone)
     stage = ComputeFinalStage(zone);
     gCardInfo.atk = GetStageModifiedStat_Hook(gCardInfo.atk, stage);
     gCardInfo.def = GetStageModifiedStat_Hook(gCardInfo.def, stage);
-    ApplyGladiatorBeastsBattleGladiusAtkCorrection(zone);
     ApplyHarpiesHuntingGroundStatBonusToCardInfo(zone);
     ApplyGreatTornadoStatHalving(zone);
     ApplyTheWickedDreadrootStatHalving(zone);
@@ -663,7 +662,6 @@ void ApplyFieldZoneStatsToCardInfo(struct DuelCard *zone)
   ApplyEvilHeroDarkestKnightOppAtkPenalty(zone);
   ApplyTheGrandJupiterEquipAtkBonus(zone);
   ApplyTheDespairUranusAtkBoost(zone);
-  ApplyGladiatorBeastsBattleGladiusAtkCorrection(zone);
   ApplyGladiatorBeastTagOutStatBoostToCardInfo(zone);
   ApplyHarpiesHuntingGroundStatBonusToCardInfo(zone);
   ApplyLightswornSabreAtkBonusToCardInfo(zone);
@@ -831,7 +829,6 @@ void SetFinalStat__Replacement(struct StatMod *ptr) {
     ApplyEvilHeroDarkestKnightOppAtkPenalty(gSetFinalStatZone);
     ApplyTheGrandJupiterEquipAtkBonus(gSetFinalStatZone);
     ApplyTheDespairUranusAtkBoost(gSetFinalStatZone);
-    ApplyGladiatorBeastsBattleGladiusAtkCorrection(gSetFinalStatZone);
     ApplyGladiatorBeastTagOutStatBoostToCardInfo(gSetFinalStatZone);
     ApplyHarpiesHuntingGroundStatBonusToCardInfo(gSetFinalStatZone);
     ApplyLightswornSabreAtkBonusToCardInfo(gSetFinalStatZone);

@@ -4,6 +4,8 @@
 #include "constants/card_ids.h"
 #include "dynamic_equip.h"
 #include "duel_helpers.h"
+#include "effect.h"
+#include "effect_skeleton.h"
 #include "imperial_order.h"
 #include "reptilanne_rage.h"
 #include "spell_effects.h"
@@ -102,7 +104,12 @@ u8 CountDuelistMonsterRowCards(u8 duelist)
 
 static u8 CountStagesForSpell(u16 spellId, u8 duelist)
 {
+  const struct EffectEquipRow *equip = Effect_EquipRowOfCard(spellId);
   u8 count;
+
+  /* An SK_EQUIP Spell gives its row's fixed stages (sEffectEquipRows), whatever the field holds. */
+  if (equip != NULL)
+    return equip->stages;
 
   if (spellId == MAGE_POWER)
     count = CountDuelistSpellTrapBackrowCards(duelist);
@@ -428,6 +435,10 @@ u8 IsActiveDynamicEquipSpellZone(const struct DuelCard *zone)
   if (zone == NULL || zone->id == CARD_NONE)
     return FALSE;
 
+  /* SK_EQUIP Spells (the generated sEffectEquipRows) are equip Spells too: the same face-up and not-negated test. */
+  if (Effect_EquipRowOfCard(zone->id) != NULL)
+    return zone->isFaceUp == TRUE && zone->isLocked == TRUE && !IsImperialOrderNegatingSpell(zone->id);
+
   switch (zone->id) {
     case MAGE_POWER:
     case UNITED_WE_STAND:
@@ -438,7 +449,6 @@ u8 IsActiveDynamicEquipSpellZone(const struct DuelCard *zone)
     case CELESTIAL_SWORD_EATOS:
     case GLADIATOR_BEAST_BATTLE_HALBERD:
     case GLADIATOR_BEASTS_BATTLE_ARCHFIEND_SHIELD:
-    case GLADIATOR_BEASTS_BATTLE_GLADIUS:
     case GLADIATOR_BEASTS_BATTLE_MANICA:
     case INSTANT_NEO_SPACE:
     case LIGHTSWORN_SABRE:
@@ -454,6 +464,34 @@ u8 IsActiveDynamicEquipSpellZone(const struct DuelCard *zone)
     default:
       return FALSE;
   }
+}
+
+/* SK_EQUIP rules (Effect_ZoneHasRule, effect.c): the rule bits of the equip row of each active link to this monster, while
+ * its Spell is an active equip. Walks the five links only. */
+u8 EffectEquip_ZoneHasRule(const struct DuelCard *zone, u16 rule)
+{
+  u8 row;
+  u8 col;
+  u8 i;
+
+  if (zone == NULL || zone->id == CARD_NONE || rule == 0)
+    return FALSE;
+  if (!Duel_FindFixedMonsterZone((struct DuelCard *)zone, &row, &col))
+    return FALSE;
+
+  for (i = 0; i < MAX_DYNAMIC_EQUIP_SLOTS; i++) {
+    const struct DynamicEquipLink *link = &gDynamicEquipLinks[i];
+    const struct EffectEquipRow *equip;
+
+    if (!link->active || link->targetFixedRow != row || link->targetFixedCol != col)
+      continue;
+    equip = Effect_EquipRowOfCard(link->spellId);
+    if (equip == NULL || (equip->rules & rule) == 0)
+      continue;
+    if (IsActiveDynamicEquipSpellZone(GetZoneFromFixedCoords(link->spellFixedRow, link->spellFixedCol)))
+      return TRUE;
+  }
+  return FALSE;
 }
 
 u8 DynamicEquipTargetsMonsterWithSpell(const struct DuelCard *target, u16 spellId)

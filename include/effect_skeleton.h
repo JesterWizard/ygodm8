@@ -250,6 +250,14 @@ u8 EffectFilter_MatchCard(u8 filterIndex, u16 cardId, const struct DuelCard *zon
  * only: a backrow or face-down zone is FALSE. Called by Effect_ZoneHasRule (effect_scripts.c). */
 u8 EffectGrant_ZoneHasRule(const struct DuelCard *zone, u16 rule);
 
+/* SK_EQUIP (effect_skeleton_equip.c): the picked monster target gets the step's stages (a2) and is registered as equipped by
+ * run->source (dynamic_equip.c), then the Spell turns face-up. DUEL_ACTION_NO_TARGET when the link cannot be made. */
+enum DuelActionResult EffectSkeleton_EquipTarget(const struct EffectScriptStep *step, const struct EffectRunCtx *run,
+                                                 struct DuelCard *target);
+/* TRUE when an active, face-up equip link (dynamic_equip.c) gives zone the rule through its Equip Spell's row (Effect_EquipRowOfCard).
+ * Called by Effect_ZoneHasRule (effect.c), after the binding reader. */
+u8 EffectEquip_ZoneHasRule(const struct DuelCard *zone, u16 rule);
+
 enum DuelActionResult EffectSkeleton_RunStep(const struct EffectScriptStep *step,
                                              const struct EffectRunCtx *run);
 u8 EffectSkeleton_IsSkeletonOp(u8 op);

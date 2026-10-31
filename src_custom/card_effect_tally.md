@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `966` effects
+- `965` effects
 
 ## Tally
 
@@ -626,7 +626,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Gladiator Beast Vespasius` | `src_custom/activated_effects/gladiator_beast_vespasius.c` |
 | `trap_effects` | `Gladiator Beast War Chariot` | `src_custom/trap_effects/gladiator_beast_war_chariot.c` |
 | `spell_effects` | `Gladiator Beasts Battle Archfiend Shield` | `src_custom/spell_effects/gladiator_beasts_battle_archfiend_shield.c` |
-| `spell_effects` | `Gladiator Beasts Battle Gladius` | `src_custom/spell_effects/gladiator_beasts_battle_gladius.c` |
 | `spell_effects` | `Gladiator Beasts Battle Manica` | `src_custom/spell_effects/gladiator_beasts_battle_manica.c` |
 | `trap_effects` | `Gladiator Beasts Medusa Shield` | `src_custom/trap_effects/gladiator_beasts_medusa_shield.c` |
 | `trap_effects` | `Gladiator Beasts Valor` | `src_custom/trap_effects/gladiator_beasts_valor.c` |

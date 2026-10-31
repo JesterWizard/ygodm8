@@ -107,3 +107,4 @@ static const u8 sShot_Title_TornadoBird[] APPEND_RODATA = "Tornado Bird";
 static const u8 sShot_Title_MysticalSpaceTyphoon[] APPEND_RODATA = "Mystical Space Typhoon vs Solemn Judgment";
 static const u8 sShot_Title_Kaibaman[] APPEND_RODATA = "Kaibaman";
 static const u8 sShot_Title_DragonsMirror[] APPEND_RODATA = "Dragon's Mirror";
+static const u8 sShot_Title_GladiatorBeastsBattleGladius[] APPEND_RODATA = "Gladiator Beast's Battle Gladius";

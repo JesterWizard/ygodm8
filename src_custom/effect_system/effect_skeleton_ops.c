@@ -40,13 +40,18 @@ void UpdateDuelGfxExceptField(void);
 #define SK_FLAG_SKIP_GODS 0x02
 /* Special Summon candidates: monsters that Duel_CardCannotBeSpecialSummoned allows. */
 #define SK_FLAG_SUMMONABLE 0x04
+/* Equip targets (SK_EQUIP): the monster must also pass Duel_SpellMayTargetMonsterZone (the legacy Equip Spells' check). */
+#define SK_FLAG_SPELL_TARGETABLE 0x08
+/* SK_EQUIP picks: face-up, not a god, spell-targetable (the same monsters the legacy Equip Spells pick). */
+#define SK_EQUIP_FLAGS (SK_FLAG_FACE_UP | SK_FLAG_SKIP_GODS | SK_FLAG_SPELL_TARGETABLE)
 
 enum SkZoneAct {
   SK_ACT_DESTROY = 0,
   SK_ACT_RETURN_TO_HAND,
   SK_ACT_BANISH,
   SK_ACT_BIND, /* SK_BIND: records a target binding from run->source (effect_bind.c) */
-  SK_ACT_TRIBUTE /* SK_TRIBUTE: sends the monster to its controller's graveyard (SendZoneToGraveyard) */
+  SK_ACT_TRIBUTE, /* SK_TRIBUTE: sends the monster to its controller's graveyard (SendZoneToGraveyard) */
+  SK_ACT_EQUIP /* SK_EQUIP: the monster is equipped by run->source (effect_skeleton_equip.c) */
 };
 
 struct SkPick {
@@ -199,6 +204,9 @@ static u8 SlotMatches(u16 cardId, const struct DuelCard *zone, u8 filter,
   if ((flags & SK_FLAG_FACE_UP) && !EffectZone_IsFaceUpForEffects(zone))
     return FALSE;
   if ((flags & SK_FLAG_SKIP_GODS) && IsGodCard(cardId))
+    return FALSE;
+  if ((flags & SK_FLAG_SPELL_TARGETABLE) && zone != NULL
+      && !Duel_SpellMayTargetMonsterZone((struct DuelCard *)zone))
     return FALSE;
   if (flags & SK_FLAG_SUMMONABLE) {
     if (GetTypeGroup(cardId) != TYPE_GROUP_MONSTER)
@@ -1252,12 +1260,14 @@ static enum DuelActionResult BindChosenZone(const struct EffectScriptStep *step,
   return DUEL_ACTION_OK;
 }
 
-/* The chosen zone gets the act: a field act on its owner (turn duelist), or the binding. */
+/* The chosen zone gets the act: a field act on its owner (turn duelist), or the binding, or the equip. */
 static enum DuelActionResult ActOnChosenZone(u8 act, const struct EffectScriptStep *step,
                                              const struct EffectRunCtx *run, struct DuelCard *zone)
 {
   if (act == SK_ACT_BIND)
     return BindChosenZone(step, run, zone);
+  if (act == SK_ACT_EQUIP)
+    return EffectSkeleton_EquipTarget(step, run, zone);
   return ActOnFieldZoneNoting(act, OwnerOfZone(zone, step->a0, run->controller), zone, run);
 }
 
@@ -1309,9 +1319,12 @@ static enum DuelActionResult AutoPickFieldAndAct(u8 act, u8 zoneKind,
   if (step->a0 > EFFECT_WHO_BOTH)
     return DUEL_ACTION_INVALID;
 
-  /* SK_BIND may pick any monster, gods included (the legacy Nightmare Wheel target check); the other acts skip gods. */
+  /* SK_BIND may pick any monster, gods included (the legacy Nightmare Wheel target check); SK_EQUIP picks the equip
+   * targets (SK_EQUIP_FLAGS); the other acts skip gods. */
   if (act == SK_ACT_BIND)
     zone = AutoPickZone(step->a0, zoneKind, step->filter, 0, FALSE, run);
+  else if (act == SK_ACT_EQUIP)
+    zone = AutoPickZone(step->a0, zoneKind, step->filter, SK_EQUIP_FLAGS, FALSE, run);
   else
     zone = AutoPickZone(step->a0, zoneKind, step->filter, SK_FLAG_SKIP_GODS, FALSE, run);
   if (zone == NULL)
@@ -1363,8 +1376,11 @@ static enum DuelActionResult PickFieldAndActOne(u8 act, u8 zoneKind,
   if (step->a0 > EFFECT_WHO_BOTH)
     return DUEL_ACTION_INVALID;
 
-  n = CollectPickCandidates(step->a0, zoneKind, step->filter,
-                            act == SK_ACT_BIND ? 0 : SK_FLAG_SKIP_GODS, run, candidates);
+  if (act == SK_ACT_EQUIP)
+    n = CollectPickCandidates(step->a0, zoneKind, step->filter, SK_EQUIP_FLAGS, run, candidates);
+  else
+    n = CollectPickCandidates(step->a0, zoneKind, step->filter,
+                              act == SK_ACT_BIND ? 0 : SK_FLAG_SKIP_GODS, run, candidates);
   if (n == 0)
     return DUEL_ACTION_NO_TARGET;
 
@@ -2347,6 +2363,11 @@ u8 EffectSkeleton_StepHasTargetAfter(const struct EffectScriptStep *step, const 
     return PerCountTotal(&plain, run) > 0;
   case EFFECT_SCRIPT_SK_FUSION_SUMMON:
     return EffectSkeleton_FusionSummonHasTarget(&plain, run);
+  case EFFECT_SCRIPT_SK_EQUIP:
+    /* A monster of who the Spell can equip now (face-up, not a god, spell-targetable). No target, no activation. */
+    if (plain.a0 > EFFECT_WHO_BOTH)
+      return FALSE;
+    return CountTargetsForWho(&plain, run, EFFECT_ZONE_MONSTERS, SK_EQUIP_FLAGS) > 0;
   default:
     return TRUE;
   }
@@ -2415,11 +2436,25 @@ static enum DuelActionResult BindOneTarget(const struct EffectScriptStep *step,
   return DUEL_ACTION_NO_TARGET;
 }
 
+/* One monster equipped (cursor or automatic). As BindOneTarget: any result but OK ends the Spell (a cancel or no target
+ * destroys it), so a face-up equip Spell always has its link. */
+static enum DuelActionResult EquipOneTarget(const struct EffectScriptStep *step,
+                                            const struct EffectRunCtx *run, u8 askPlayer)
+{
+  enum DuelActionResult result = PickOneField(SK_ACT_EQUIP, EFFECT_ZONE_MONSTERS, askPlayer, step, run);
+
+  if (result == DUEL_ACTION_OK || result == DUEL_ACTION_DUEL_OVER || result == DUEL_ACTION_INVALID)
+    return result;
+  if (DestroyUnboundBinder(run) == DUEL_ACTION_DUEL_OVER)
+    return DUEL_ACTION_DUEL_OVER;
+  return DUEL_ACTION_NO_TARGET;
+}
+
 u8 EffectSkeleton_IsSkeletonOp(u8 op)
 {
   /* SK_COIN (after ATK_SCALE) is run by the script runner, not here; SK_RETURN_TO_DECK was appended after it, then
-   * SK_CHANGE_LP_PER_COUNT. SK_FUSION_SUMMON (effect_skeleton_fusion.c) was appended after that. */
-  if (op == EFFECT_SCRIPT_SK_FUSION_SUMMON)
+   * SK_CHANGE_LP_PER_COUNT. SK_FUSION_SUMMON (effect_skeleton_fusion.c) and SK_EQUIP were appended after that. */
+  if (op == EFFECT_SCRIPT_SK_FUSION_SUMMON || op == EFFECT_SCRIPT_SK_EQUIP)
     return TRUE;
   return (op >= EFFECT_SCRIPT_SK_DRAW && op <= EFFECT_SCRIPT_SK_ATK_SCALE) || op == EFFECT_SCRIPT_SK_RETURN_TO_DECK
       || op == EFFECT_SCRIPT_SK_CHANGE_LP_PER_COUNT;
@@ -2520,6 +2555,8 @@ static enum DuelActionResult RunStepBody(const struct EffectScriptStep *step, co
     return ChangeLpPerCount(step, run);
   case EFFECT_SCRIPT_SK_FUSION_SUMMON:
     return EffectSkeleton_FusionSummon(step, run);
+  case EFFECT_SCRIPT_SK_EQUIP:
+    return EquipOneTarget(step, run, askPlayer);
   case EFFECT_SCRIPT_SK_DESTROY_AT_END_PHASE:
     return ForEachWho(step, run, RecordDelayedDestroyFor);
   case EFFECT_SCRIPT_SK_BIND:

@@ -72,3 +72,5 @@
                            sShot_Title_Kaibaman, NULL, NULL, CARD_NONE)
   MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_DragonsMirror, DUELIST_TRISTAN_092,
                            sShot_Title_DragonsMirror, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_GladiatorBeastsBattleGladius, DUELIST_TRISTAN_092,
+                           sShot_Title_GladiatorBeastsBattleGladius, NULL, NULL, CARD_NONE)

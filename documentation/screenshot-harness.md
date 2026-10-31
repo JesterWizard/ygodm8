@@ -125,6 +125,7 @@ comments; they are not checked on every run.
 | 34 | Tornado Bird | A Set Tornado Bird flips and returns two Spell or Trap cards to their owners' hands, then attacks for 1100 |
 | 35 | Mystical Space Typhoon vs Solemn Judgment | Solemn Judgment negates Mystical Space Typhoon and destroys it in the player's Spell zone; Mirror Wall stays face-up |
 | 36 | Kaibaman | Kaibaman's effect tributes itself and Special Summons Blue-Eyes White Dragon from the hand |
+| 38 | Gladiator Beast's Battle Gladius | Battle Gladius in the hand; Gladiator Beast Andal (ATK 1900) face-up on the player's side, Kuriboh (ATK 300) on the opponent's. Activating it and picking Andal gives Andal 500 ATK and DEF (2400 / 2000) |
 
 ## Input tips
 

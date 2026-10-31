@@ -1635,7 +1635,8 @@
     {"cardId": "FELIS_LIGHTSWORN_ARCHER", "trigger": "IGNITION", "opt": false, "steps": [{"op": "SK_SEND_SELF_TO_GY"}, {"op": "SK_DESTROY", "who": "OPP", "zone": "MONSTERS", "count": 1, "pick": true}, {"op": "SK_MILL", "who": "SELF", "count": 3}]},
     {"cardId": "ANCIENT_GEAR_FRAME", "trigger": "IGNITION", "steps": [{"op": "SK_DISCARD", "who": "SELF", "count": 1, "pick": true}, {"op": "SK_SEARCH", "count": 1, "filter": {"card_id": "ANCIENT_GEAR_GOLEM"}}]},
     {"cardId": "CHAOS_ANCIENT_GEAR_GIANT", "trigger": "RULE", "rules": ["PIERCING"]},
-    {"cardId": "DRAGONS_MIRROR", "kind": "SPELL", "trigger": "ACTIVATE", "meta": "NONE", "steps": [{"op": "SK_FUSION_SUMMON", "from": ["FIELD", "GRAVEYARD"], "materials": "BANISH", "filter": {"card_kind": "MONSTER", "type": "DRAGON"}}]}
+    {"cardId": "DRAGONS_MIRROR", "kind": "SPELL", "trigger": "ACTIVATE", "meta": "NONE", "steps": [{"op": "SK_FUSION_SUMMON", "from": ["FIELD", "GRAVEYARD"], "materials": "BANISH", "filter": {"card_kind": "MONSTER", "type": "DRAGON"}}]},
+    {"cardId": "GLADIATOR_BEASTS_BATTLE_GLADIUS", "kind": "SPELL", "trigger": "ACTIVATE", "stays_on_field": true, "steps": [{"op": "SK_EQUIP", "filter": {"card_kind": "MONSTER", "name_contains": "Gladiator Beast"}, "amount": 1}]}
   ],
   "effects": [
     {"cardId": "CARD_NONE", "kind": "SPELL", "type": "CONTINUOUS", "code": "ON_DAMAGE_CALC",

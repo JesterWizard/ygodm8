@@ -143,7 +143,11 @@ enum EffectScriptStepOp {
   /* Fusion Summon from the materials in a1 (EFFECT_FUSION_FROM_* mask: HAND, FIELD, GRAVEYARD), s0 = EFFECT_FUSION_SEND (sent to
    * the GY) or EFFECT_FUSION_BANISH, filter on the Fusion result. Only in an ACTIVATE SPELL entry (no stays_on_field).
    * effect_skeleton_fusion.c. Appended last: never insert it before another op. */
-  EFFECT_SCRIPT_SK_FUSION_SUMMON
+  EFFECT_SCRIPT_SK_FUSION_SUMMON,
+  /* Equip Spell (ACTIVATE SPELL, stays_on_field, the only step): a0 = who (the monster's owner), a1 = EFFECT_STEP_PICK or 0,
+   * a2 = stat stages (0..5), s0 = EFFECT_RULE_* mask the monster has while equipped, filter on the target monster.
+   * effect_skeleton_equip.c. B2 appends SK_EQUIP after SK_FUSION_SUMMON: never insert it before another op. */
+  EFFECT_SCRIPT_SK_EQUIP
 };
 
 /* card.h enum ordinals remapped by card_enums.h for FISH/REPTILE — use for wipes. */

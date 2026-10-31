@@ -90,6 +90,14 @@ struct EffectGrantRow {
   u16 rules; /* EFFECT_RULE_* bits granted */
 };
 
+/* One row of sEffectEquipRows (generated, SK_EQUIP): an Equip Spell cardId gives the equipped monster stages stat stages
+ * (1 = 500 ATK and DEF; the fixed count dynamic_equip.c keeps) and the EFFECT_RULE_* bits in rules. */
+struct EffectEquipRow {
+  u16 cardId;
+  u8 stages;
+  u16 rules;
+};
+
 struct Effect;
 
 struct EffectCtx {
@@ -168,6 +176,9 @@ u8 Effect_WhileHolds(u8 condIndex, const struct DuelCard *ownerZone, u8 ownerCon
  * the zone the rule, or a face-up grant (a Spell or Trap row with "grant", effect_scripts.c) covers the zone. NULL,
  * empty and face-down zones are FALSE, except for a bound target (a binding holds a face-down monster too). */
 u8 Effect_ZoneHasRule(const struct DuelCard *zone, u16 rule);
+
+/* The sEffectEquipRows row of an Equip Spell (SK_EQUIP) cardId, or NULL when cardId is not one (effect.c, binary search). */
+const struct EffectEquipRow *Effect_EquipRowOfCard(u16 cardId);
 
 /* TRUE if a face-up card other than exceptCardId has a global lock rule (EFFECT_RULE_NO_TRAPS / NO_SPELLS), on either
  * side of the field. Pass CARD_NONE for exceptCardId when no card is exempt. */

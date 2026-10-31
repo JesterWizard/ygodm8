@@ -637,6 +637,12 @@
         "note": "Approved: Increase your Life Points by 300 for each monster on the field. Fires at the opponent's turn start, as the legacy trap did."
       }
     ],
+    "GLADIATOR_BEASTS_BATTLE_GLADIUS": [
+      {
+        "entry": "ACTIVATE",
+        "note": "Designer decision (2026-10-31): the approved text says 300 ATK, which is not a stage. It rounds to one 500-ATK stage (nearest 500, minimum 500), so the Spell gives 500 ATK and also 500 DEF (a stage moves DEF too). The card text is changed to match. The printed tag-out recycle clause is not in the approved text and is not built; its legacy hook had no caller."
+      }
+    ],
     "GOBLIN_KING": [
       {
         "entry": "PERMANENT",

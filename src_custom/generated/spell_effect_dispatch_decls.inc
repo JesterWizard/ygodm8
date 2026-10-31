@@ -111,7 +111,6 @@ extern void EffectGADGET_BOX(void);
 extern void EffectGEARTOWN(void);
 extern void EffectGENERATION_NEXT(void);
 extern void EffectGLADIATOR_BEASTS_BATTLE_ARCHFIEND_SHIELD(void);
-extern void EffectGLADIATOR_BEASTS_BATTLE_GLADIUS(void);
 extern void EffectGLADIATOR_BEASTS_BATTLE_MANICA(void);
 extern void EffectGLADIATOR_BEAST_BATTLE_HALBERD(void);
 extern void EffectGoblinThief(void);
