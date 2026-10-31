@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `938` effects
+- `931` effects
 
 ## Tally
 
@@ -362,7 +362,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Aromage Rosemary` | `src_custom/activated_effects/aromage_rosemary.c` |
 | `activated_effects` | `Aromalilith Magnolia` | `src_custom/activated_effects/aromalilith_magnolia.c` |
 | `activated_effects` | `Aromalilith Rosalina` | `src_custom/activated_effects/aromalilith_rosalina.c` |
-| `activated_effects` | `Aromalilith Rosemary` | `src_custom/activated_effects/aromalilith_rosemary.c` |
 | `activated_effects` | `Aromaseraphy Jasmine` | `src_custom/activated_effects/aromaseraphy_jasmine.c` |
 | `activated_effects` | `Aromaseraphy Rosemary` | `src_custom/activated_effects/aromaseraphy_rosemary.c` |
 | `activated_effects` | `Aromaseraphy Sweet Marjoram` | `src_custom/activated_effects/aromaseraphy_sweet_marjoram.c` |
@@ -786,18 +785,14 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `spell_effects` | `Weapon Change` | `src_custom/spell_effects/weapon_change.c` |
 | `spell_effects` | `Wetlands` | `src_custom/spell_effects/wetlands.c` |
 | `activated_effects` | `A Cat Of Ill Omen` | `src_custom/activated_effects/a_cat_of_ill_omen.c` |
-| `activated_effects` | `Amazoness Augusta` | `src_custom/activated_effects/amazoness_augusta.c` |
 | `activated_effects` | `Amazoness Baby Tiger` | `src_custom/activated_effects/amazoness_baby_tiger.c` |
 | `activated_effects` | `Amazoness Empress` | `src_custom/activated_effects/amazoness_empress.c` |
 | `activated_effects` | `Amazoness Pet Liger King` | `src_custom/activated_effects/amazoness_pet_liger_king.c` |
-| `activated_effects` | `Amazoness Princess` | `src_custom/activated_effects/amazoness_princess.c` |
 | `activated_effects` | `Amazoness Queen` | `src_custom/activated_effects/amazoness_queen.c` |
 | `activated_effects` | `Amazoness Scouts` | `src_custom/activated_effects/amazoness_scouts.c` |
 | `activated_effects` | `Alector Sovereign Of Birds` | `src_custom/activated_effects/alector_sovereign_of_birds.c` |
-| `spell_effects` | `Amazoness Call` | `src_custom/spell_effects/amazoness_call.c` |
 | `spell_effects` | `Amazoness Fighting Spirit` | `src_custom/spell_effects/amazoness_fighting_spirit.c` |
 | `spell_effects` | `Amazoness Heirloom` | `src_custom/spell_effects/amazoness_heirloom.c` |
-| `spell_effects` | `Amazoness Secret Arts` | `src_custom/spell_effects/amazoness_secret_arts.c` |
 | `trap_effects` | `Aegis Of The Ocean Dragon Lord` | `src_custom/trap_effects/aegis_of_the_ocean_dragon_lord.c` |
 | `trap_effects` | `Amazoness Hall` | `src_custom/trap_effects/amazoness_hall.c` |
 | `trap_effects` | `Amazoness Hot Spring` | `src_custom/trap_effects/amazoness_hot_spring.c` |
@@ -807,7 +802,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `spell_effects` | `Amazoness Village` | `src_custom/spell_effects/amazoness_village.c` |
 | `spell_effects` | `Ante` | `src_custom/spell_effects/ante.c` |
 | `trap_effects` | `Amazoness Willpower` | `src_custom/trap_effects/amazoness_willpower.c` |
-| `activated_effects` | `Amazoness Spiritualist` | `src_custom/activated_effects/amazoness_spiritualist.c` |
 | `activated_effects` | `Amazoness Spy` | `src_custom/activated_effects/amazoness_spy.c` |
 | `activated_effects` | `Amazoness Trainee` | `src_custom/activated_effects/amazoness_trainee.c` |
 | `activated_effects` | `Amazoness War Chief` | `src_custom/activated_effects/amazoness_war_chief.c` |
@@ -817,7 +811,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Atlantean Heavy Infantry` | `src_custom/activated_effects/atlantean_heavy_infantry.c` |
 | `activated_effects` | `Atlantean Marksman` | `src_custom/activated_effects/atlantean_marksman.c` |
 | `activated_effects` | `Beast King Barbaros` | `src_custom/activated_effects/beast_king_barbaros.c` |
-| `activated_effects` | `Celestial Knightlord Parshath` | `src_custom/activated_effects/celestial_knightlord_parshath.c` |
 | `activated_effects` | `Charm Of Shabti` | `src_custom/activated_effects/charm_of_shabti.c` |
 | `activated_effects` | `Ash Blossom And Joyous Spring` | `src_custom/activated_effects/ash_blossom_and_joyous_spring.c` |
 | `spell_effects` | `Forbidden Chalice` | `src_custom/spell_effects/forbidden_chalice.c` |

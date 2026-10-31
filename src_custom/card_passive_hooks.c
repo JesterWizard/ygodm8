@@ -14,7 +14,6 @@
 #include "the_despair_uranus.h"
 #include "archlord_kristya.h"
 #include "morphtronic_cameran.h"
-#include "amazoness_augusta.h"
 #include "dark_magician_the_dragon_knight.h"
 #include "divine_serpent_geh.h"
 #include "xyz_duel.h"
@@ -52,7 +51,7 @@ static u8 ShouldBlockHarmfulEffectOnZone(struct DuelCard *zone) {
   if (DarkMagicianTheDragonKnight_ProtectsSpellTrap(zone))
     return TRUE;
 
-  return AmazonessAugusta_IsTargetImmune(zone);
+  return FALSE;
 }
 
 static u8 ShouldBlockEffectOnZone(struct DuelCard *zone) {

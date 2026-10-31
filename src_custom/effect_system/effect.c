@@ -7,7 +7,6 @@
 #include "effect_scripts.h"
 #include "effect_skeleton.h"
 #include "alluring_mirror_split.h"
-#include "amazoness_call.h"
 #include "amazoness_village.h"
 #include "amazoness_fighting_spirit.h"
 #include "all_out_attacks.h"
@@ -49,13 +48,6 @@ enum DuelActionResult EffectOp_DamageCalcAtkBoosts(struct EffectCtx *ctx)
   ApplySkyscraperBattleAtkBoost();
   ApplySupremeKingsCastleBattleAtkBoost();
   ApplyAmazonessFightingSpiritBattleAtkBoost();
-  return DUEL_ACTION_OK;
-}
-
-enum DuelActionResult EffectOp_ClearAmazonessCallMultiAttack(struct EffectCtx *ctx)
-{
-  (void)ctx;
-  ClearAmazonessCallMultiAttackState();
   return DUEL_ACTION_OK;
 }
 

@@ -3,8 +3,8 @@
 
 #include "global.h"
 
-/* Queen: Amazoness you control cannot be destroyed by battle.
- * Empress / Augusta: other Amazoness you control cannot be destroyed by battle. */
-u8 AmazonessQueen_PreventsBattleDestroy(const struct DuelCard *zone);
+/* Amazoness Empress: other Amazoness you control cannot be destroyed by battle.
+ * (Amazoness Queen's own grant is a RULE entry, not this check.) */
+u8 AmazonessEmpress_PreventsBattleDestroy(const struct DuelCard *zone);
 
 #endif /* GUARD_AMAZONESS_QUEEN_H */

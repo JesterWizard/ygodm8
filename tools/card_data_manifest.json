@@ -26892,12 +26892,10 @@
       "password": [3, 0, 9, 8, 9, 0, 8, 4],
       "description": {
         "symbol": "gDescription_AromalilithRosemary",
-        "pages": "2+ Plant monsters If this card is Special Summoned: You can add 1 Aroma card from your Deck to your hand. If you gain LP, even during the Damage Step: You can Special Summon up to 3 Aroma monsters from your hand to your zones this card points to. You can Tribute 1 monster this card points to, then target 1 card on the field; banish it, and if you do, gain 1000 LP. You can only use each effect of Aromalilith Rosemary once per turn."
+        "pages": "2+ Plant monsters If this card is Special Summoned: You can add 1 Aroma card from your Deck to your hand. You can only use this effect of Aromalilith Rosemary once per turn."
       },
       "effect_texts": {
-        "popup_1": "If this card is Special Summoned: You can add 1 Aroma card from your Deck to your hand.",
-        "popup_2": "If you gain LP, even during the Damage Step: You can Special Summon up to 3 Aroma monsters from your hand to your zones this card points to.",
-        "popup_3": "You can Tribute 1 monster this card points to, then target 1 card on the field; banish it, and if you do, gain 1000 LP. You can only use each effect of Aromalilith Rosemary once per turn."
+        "popup_1": "If this card is Special Summoned: You can add 1 Aroma card from your Deck to your hand. You can only use this effect of Aromalilith Rosemary once per turn."
       }
     },
     {
@@ -38746,12 +38744,10 @@
       "password": [2, 3, 9, 6, 5, 0, 3, 3],
       "description": {
         "symbol": "gDescription_AmazonessAugusta",
-        "pages": "1 Amazoness Fusion Monster + 1 Amazoness monster Your opponent cannot target other Amazoness cards you control with card effects, also those cards cannot be destroyed by your opponent's card effects. If this card was Fusion Summoned using Amazoness Empress or Amazoness Queen as material, it can make a second attack during each Battle Phase. If this card is Fusion Summoned: You can Special Summon 1 Amazoness monster from your Deck. You can only use this effect of Amazoness Augusta once per turn."
+        "pages": "1 Amazoness Fusion Monster + 1 Amazoness monster If this card is Fusion Summoned: You can Special Summon 1 Amazoness monster from your Deck. You can only use this effect of Amazoness Augusta once per turn."
       },
       "effect_texts": {
-        "popup_1": "If this card was Fusion Summoned using Amazoness Empress or Amazoness Queen as material, it can make a second attack during each Battle Phase.",
-        "popup_2": "If this card is Fusion Summoned: You can Special Summon 1 Amazoness monster from your Deck.",
-        "popup_3": "You can only use this effect of Amazoness Augusta once per turn."
+        "popup_1": "If this card is Fusion Summoned: You can Special Summon 1 Amazoness monster from your Deck. You can only use this effect of Amazoness Augusta once per turn."
       }
     },
     {
@@ -38864,13 +38860,10 @@
       "password": [8, 4, 5, 3, 9, 5, 2, 0],
       "description": {
         "symbol": "gDescription_AmazonessPrincess",
-        "pages": "This card's name becomes Amazoness Queen while on the field or in the GY. If this card is Normal or Special Summoned: You can add 1 Amazoness Spell/Trap from your Deck to your hand. You can only use this effect of Amazoness Princess once per turn. When this card declares an attack: You can send 1 other card from your hand or field to the GY; Special Summon 1 Amazoness monster from your Deck in Defense Position, except Amazoness Princess."
+        "pages": "This card's name becomes Amazoness Queen while on the field or in the GY. If this card is Normal or Special Summoned: You can add 1 Amazoness Spell/Trap from your Deck to your hand. You can only use this effect of Amazoness Princess once per turn."
       },
       "effect_texts": {
-        "popup_1": "This card's name becomes Amazoness Queen while on the field or in the GY.",
-        "popup_2": "If this card is Normal or Special Summoned: You can add 1 Amazoness Spell/Trap from your Deck to your hand.",
-        "popup_3": "You can only use this effect of Amazoness Princess once per turn.",
-        "popup_4": "When this card declares an attack: You can send 1 other card from your hand or field to the GY; Special Summon 1 Amazoness monster from your Deck in Defense Position, except Amazoness Princess."
+        "popup_1": "If this card is Normal or Special Summoned: You can add 1 Amazoness Spell/Trap from your Deck to your hand. You can only use this effect of Amazoness Princess once per turn."
       }
     },
     {
@@ -38978,11 +38971,10 @@
       "password": [5, 7, 3, 1, 2, 3, 3, 3],
       "description": {
         "symbol": "gDescription_AmazonessCall",
-        "pages": "Take 1 Amazoness card from your Deck, except Amazoness Call, and either add it to your hand or send it to the GY. During your Main Phase: You can banish this card from your GY, then target 1 Amazoness monster you control; this turn, that monster can attack all monsters your opponent controls, once each, also other monsters you control cannot attack. You can only activate 1 Amazoness Call per turn."
+        "pages": "Activate this card to add 1 Amazoness card from your Deck to your hand, except Amazoness Call. You can only use this effect of Amazoness Call once per turn."
       },
       "effect_texts": {
-        "popup_1": "Take 1 Amazoness card from your Deck, except Amazoness Call, and either add it to your hand or send it to the GY.",
-        "popup_2": "During your Main Phase: You can banish this card from your GY, then target 1 Amazoness monster you control; this turn, that monster can attack all monsters your opponent controls, once each, also other monsters you control cannot attack. You can only activate 1 Amazoness Call per turn."
+        "popup_1": "Activate this card to add 1 Amazoness card from your Deck to your hand, except Amazoness Call. You can only use this effect of Amazoness Call once per turn."
       }
     },
     {
@@ -39047,12 +39039,10 @@
       "password": [8, 6, 7, 5, 8, 7, 4, 6],
       "description": {
         "symbol": "gDescription_AmazonessSecretArts",
-        "pages": "Fusion Summon 1 Amazoness Fusion Monster from your Extra Deck, using monsters from your hand or field as Fusion Material. During your Main Phase: You can banish this card from your GY; once, if you Fusion Summon an Amazoness Fusion Monster this turn, you can also send 1 Amazoness monster from your Extra Deck to the GY as material. You can only use 1 Amazoness Secret Arts effect per turn, and only once that turn."
+        "pages": "Fusion Summon 1 Amazoness Fusion Monster from your Extra Deck, using monsters from your hand or field as Fusion Material. You can only activate 1 Amazoness Secret Arts per turn."
       },
       "effect_texts": {
-        "popup_1": "Fusion Summon 1 Amazoness Fusion Monster from your Extra Deck, using monsters from your hand or field as Fusion Material.",
-        "popup_2": "During your Main Phase: You can banish this card from your GY; once, if you Fusion Summon an Amazoness Fusion Monster this turn, you can also send 1 Amazoness monster from your Extra Deck to the GY as material.",
-        "popup_3": "You can only use 1 Amazoness Secret Arts effect per turn, and only once that turn."
+        "popup_1": "Fusion Summon 1 Amazoness Fusion Monster from your Extra Deck, using monsters from your hand or field as Fusion Material. You can only activate 1 Amazoness Secret Arts per turn."
       }
     },
     {
@@ -39301,11 +39291,10 @@
       "password": [9, 7, 8, 7, 0, 3, 9, 4],
       "description": {
         "symbol": "gDescription_AmazonessSpiritualist",
-        "pages": "If this card is in your hand or GY: You can target 1 Amazoness card you control, except Amazoness Spiritualist; return it to the hand, and if you do, Special Summon this card, also you cannot Special Summon monsters from the Extra Deck for the rest of this turn, except Amazoness monsters. If this card is Special Summoned: You can add 1 Polymerization from your Deck to your hand. You can only use each effect of Amazoness Spiritualist once per turn."
+        "pages": "If this card is Special Summoned: You can add 1 Polymerization from your Deck to your hand."
       },
       "effect_texts": {
-        "popup_1": "If this card is in your hand or GY: You can target 1 Amazoness card you control, except Amazoness Spiritualist; return it to the hand, and if you do, Special Summon this card, also you cannot Special Summon monsters from the Extra Deck for the rest of this turn, except Amazoness monsters.",
-        "popup_2": "If this card is Special Summoned: You can add 1 Polymerization from your Deck to your hand. You can only use each effect of Amazoness Spiritualist once per turn."
+        "popup_1": "If this card is Special Summoned: You can add 1 Polymerization from your Deck to your hand."
       }
     },
     {
@@ -39531,11 +39520,10 @@
       "password": [4, 8, 5, 8, 9, 5, 8, 0],
       "description": {
         "symbol": "gDescription_CelestialKnightlordParshath",
-        "pages": "2+ Fairy monsters You can discard 1 card; add 1 The Sanctuary in the Sky, or 1 card that specifically lists The Sanctuary in the Sky in its text, from your Deck to your hand, or, if The Sanctuary in the Sky is on the field, you can add 1 Fairy monster instead. If another face-up Fairy monster you control is sent to the GY (except during the Damage Step): You can banish 1 Fairy monster from your GY; Special Summon 1 Fairy monster from your hand whose Level is higher than that banished monster's. You can only use each effect of Celestial Knightlord Parshath once per turn."
+        "pages": "2+ Fairy monsters You can discard 1 card; add 1 The Sanctuary in the Sky from your Deck to your hand. You can only use this effect of Celestial Knightlord Parshath once per turn."
       },
       "effect_texts": {
-        "popup_1": "You can discard 1 card; add 1 The Sanctuary in the Sky, or 1 card that specifically lists The Sanctuary in the Sky in its text, from your Deck to your hand, or, if The Sanctuary in the Sky is on the field, you can add 1 Fairy monster instead.",
-        "popup_2": "If another face-up Fairy monster you control is sent to the GY (except during the Damage Step): You can banish 1 Fairy monster from your GY; Special Summon 1 Fairy monster from your hand whose Level is higher than that banished monster's. You can only use each effect of Celestial Knightlord Parshath once per turn."
+        "popup_1": "You can discard 1 card; add 1 The Sanctuary in the Sky from your Deck to your hand. You can only use this effect of Celestial Knightlord Parshath once per turn."
       }
     },
     {

@@ -1,7 +1,5 @@
 #include "global.h"
 #include "common-chax.h"
-#include "amazoness_call.h"
-#include "amazoness_secret_arts.h"
 #include "arcana_reading.h"
 #include "arcana_spread.h"
 #include "contact_gate.h"
@@ -39,12 +37,6 @@ static const struct GyIgnitionEntry sGyIgnitionTable[] APPEND_RODATA = {
   { THE_WHITE_STONE_OF_ANCIENTS,
     CanActivateTheWhiteStoneOfAncientsGy,
     ActivateTheWhiteStoneOfAncientsGy },
-  { AMAZONESS_CALL,
-    CanActivateAmazonessCallGy,
-    ActivateAmazonessCallGy },
-  { AMAZONESS_SECRET_ARTS,
-    CanActivateAmazonessSecretArtsGy,
-    ActivateAmazonessSecretArtsGy },
   { ARCANA_READING,
     CanActivateArcanaReadingGy,
     ActivateArcanaReadingGy },

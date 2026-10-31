@@ -30,7 +30,6 @@
 #include "level_limit_area_b.h"
 #include "level_limit_area_a.h"
 #include "amazoness_baby_tiger.h"
-#include "amazoness_call.h"
 #include "gladiator_beasts_valor.h"
 #include "blast_held_by_a_tribute.h"
 #include "effect_skeleton.h"
@@ -80,7 +79,6 @@
 #include "mirage_dragon.h"
 #include "protector_of_the_sanctuary.h"
 #include "amazoness_scouts.h"
-#include "amazoness_augusta.h"
 #include "harpie_conductor.h"
 #include "aromalilith_magnolia.h"
 #include "neos_wiseman.h"
@@ -100,7 +98,6 @@
 #include "harpie_lady_phoenix_formation.h"
 #include "harpies_feather_rest.h"
 #include "spell_effects.h"
-#include "amazoness_princess.h"
 #include "destiny_hero_decider.h"
 #include "destiny_hero_drawhand.h"
 #include "minerva_lightsworn_maiden.h"
@@ -491,7 +488,6 @@ static enum DuelActionResult PlaceMonsterFromId(u8 turnDuelist, u16 monsterId, s
   TryBeastKingBarbarosOnMonsterPlacement(summonZone);
   TryMinervaLightswornMaidenOnNormalSummon(summonZone, opts.mode);
   TryJunkSynchronOnNormalSummon(summonZone, opts.mode);
-  TryAmazonessPrincessOnMonsterPlacement(summonZone);
   TryDestinyHeroDeciderOnMonsterPlacement(summonZone);
   TryOnSummonPlacementHooks(summonZone, opts.mode);
   /* Permanent Arcana Force coins — SS helper never runs TryActivatingPermanentEffects. */
@@ -730,7 +726,6 @@ enum DuelActionResult Duel_DestroyZone(struct DuelCard *zone, u8 graveyardDuelis
       || SilentMagicianLv8_PreventsDestroy(zone)
       || BlueEyesJetDragon_PreventsDestroy(zone)
       || BlueEyesSolidDragon_PreventsDestroy(zone)
-      || AmazonessAugusta_PreventsDestroy(zone)
       || HarpieConductor_TryProtectHarpie(zone))
     return DUEL_ACTION_BLOCKED;
 
@@ -1739,7 +1734,6 @@ static const struct DuelForcedAttackRedirect sForcedAttackRedirects[] __attribut
 typedef u8 (*DuelAttackZoneCheckFn)(struct DuelCard *zone);
 
 static const DuelAttackZoneCheckFn sAttackZoneChecks[] __attribute__((section(".text"))) = {
-  AmazonessCall_CanAttackMonsterZone,
   GladiatorBeastsValor_CanAttackMonsterZone,
   HarpiesPetBabyDragon_CanAttackMonsterZone,
   ElementalHeroKnospe_CanAttackMonsterZone,
@@ -3303,7 +3297,6 @@ u8 Duel_SpellMayTargetMonsterZone(struct DuelCard *zone)
   return !Duel_ZoneIsImmuneToSpellEffects(zone)
       && !ForbiddenDress_IsTargetImmune(zone)
       && !AmazonessScouts_IsTargetImmune(zone)
-      && !AmazonessAugusta_IsTargetImmune(zone)
       && !DivineSerpentGeh_IsTargetImmune(zone)
       && !HarpiesPetPhantasmalDragon_IsTargetImmune(zone);
 }

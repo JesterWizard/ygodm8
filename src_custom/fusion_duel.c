@@ -12,14 +12,12 @@
 #include "chimeratech_overdragon.h"
 #include "expanded_graveyard.h"
 #include "cybernetic_fusion_support.h"
-#include "amazoness_secret_arts.h"
 #include "fusion_duel.h"
 #include "player_decks.h"
 #include "power_bond.h"
 #include "spell_effects.h"
 #include "chimeratech_fusion_stats.h"
 #include "evil_hero_dark_gaia.h"
-#include "amazoness_augusta.h"
 #include "chimeratech_rampage_dragon.h"
 #include "evil_hero_darkest_knight.h"
 #include "fusion_recipes.h"
@@ -122,7 +120,7 @@ u8 FusionDuel_CollectHandAndFieldSources(struct FusionMaterialSource *out, u8 ma
       AddSource(out, &count, maxOut, zone, FUSION_GY_INDEX_NONE, zone->id);
   }
 
-  return AmazonessSecretArts_AppendExtraDeckSources(out, count, maxOut);
+  return count;
 }
 
 u8 FusionDuel_CollectFieldAndGraveyardSources(struct FusionMaterialSource *out, u8 maxOut)
@@ -877,8 +875,6 @@ static void PayPolymerizationMaterials(const struct FusionMaterialSource *select
   for (i = 0; i < selectedCount; i++) {
     if (selected[i].zone != NULL)
       ClearZoneAndSendMonToGraveyard(selected[i].zone, ACTIVE_DUELIST);
-    else if (AmazonessSecretArts_IsExtraDeckSource(&selected[i]))
-      AmazonessSecretArts_PayExtraDeckSource(&selected[i]);
   }
 }
 
@@ -957,9 +953,6 @@ void FusionDuel_SpecialSummonResultWithMaterials(u16 resultId, u8 materialCount,
 
   if (resultId == CHIMERATECH_OVERDRAGON)
     ChimeratechOverdragon_OnFusionSummoned(materialCount);
-
-  if (resultId == AMAZONESS_AUGUSTA && summoned != NULL)
-    AmazonessAugusta_OnFusionSummoned(summoned, materialIds, materialCount);
 
   if (resultId == CHIMERATECH_RAMPAGE_DRAGON && summoned != NULL)
     ChimeratechRampageDragon_OnFusionSummoned(summoned, materialCount);

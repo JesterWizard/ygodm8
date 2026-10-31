@@ -314,7 +314,7 @@ void CheckGraveyardAndLoserFlags__Replacement(void) {
       sActionData.flags &= (u8)~FLAG_GRAVEYARD_PLAYER;
     } else if (SerpentSuppression_PreventsBattleDestruction(zone, attacker)) {
       sActionData.flags &= (u8)~FLAG_GRAVEYARD_PLAYER;
-    } else if (AmazonessQueen_PreventsBattleDestroy(zone)) {
+    } else if (AmazonessEmpress_PreventsBattleDestroy(zone)) {
       sActionData.flags &= (u8)~FLAG_GRAVEYARD_PLAYER;
     } else if (HarpieConductor_PreventsBattleDestroy(zone)) {
       sActionData.flags &= (u8)~FLAG_GRAVEYARD_PLAYER;
@@ -357,7 +357,7 @@ void CheckGraveyardAndLoserFlags__Replacement(void) {
       sActionData.flags &= (u8)~FLAG_GRAVEYARD_OPPONENT;
     } else if (SerpentSuppression_PreventsBattleDestruction(zone, attacker)) {
       sActionData.flags &= (u8)~FLAG_GRAVEYARD_OPPONENT;
-    } else if (AmazonessQueen_PreventsBattleDestroy(zone)) {
+    } else if (AmazonessEmpress_PreventsBattleDestroy(zone)) {
       sActionData.flags &= (u8)~FLAG_GRAVEYARD_OPPONENT;
     } else if (HarpieConductor_PreventsBattleDestroy(zone)) {
       sActionData.flags &= (u8)~FLAG_GRAVEYARD_OPPONENT;

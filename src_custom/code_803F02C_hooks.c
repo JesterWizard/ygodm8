@@ -43,7 +43,6 @@
 #include "chimeratech_overdragon.h"
 #include "evil_hero_dark_gaia.h"
 #include "cybernetic_fusion_support.h"
-#include "amazoness_secret_arts.h"
 #include "power_bond.h"
 #include "imperial_order.h"
 #include "instant_contact.h"
@@ -69,7 +68,6 @@
 #include "elemental_hero_tempest.h"
 #include "elemental_hero_wildedge.h"
 #include "jenis_lightsworn_mender.h"
-#include "amazoness_call.h"
 #include "continuous_destruction_punch.h"
 #include "amazoness_heirloom.h"
 #include "elemental_hero_necroshade.h"
@@ -475,7 +473,6 @@ void InitBoard__Replacement(void) {
   ClearElementalHeroIceEdgeBattledPending();
   gElementalHeroCoreRevivePending = FALSE;
   ClearCyberneticFusionSupport();
-  AmazonessSecretArts_ClearExtraMaterial();
   PowerBond_ClearState();
   ClearTheWickedAvatarLock();
   ClearTheSupremacySunState();
@@ -494,7 +491,6 @@ void InitBoard__Replacement(void) {
   ClearDesKangarooPending();
   ClearContinuousDestructionPunchPending();
   ClearAmazonessHeirloomPending();
-  ClearAmazonessCallMultiAttackState();
   ClearCoffinSellerPending();
   Yubel_ClearBattlePending();
   ClearDarkRoomPending();
@@ -910,11 +906,9 @@ void UnlockCardsInRow__Replacement(unsigned char turnRow)
 
   if (turnRow == ACTIVE_DUELIST_MONSTER_ROW) {
     ClearElementalHeroWildedgeState();
-    ClearAmazonessCallMultiAttackState();
     ClearChimeratechOverdragonAttacksUsed();
     ClearElementalHeroIceEdgeDirectAttackFlags();
     ClearCyberneticFusionSupport();
-    AmazonessSecretArts_ClearExtraMaterial();
   }
 
   for (i = 0; i < MAX_ZONES_IN_ROW; i++) {

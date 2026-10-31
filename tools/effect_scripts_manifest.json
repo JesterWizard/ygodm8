@@ -1672,7 +1672,15 @@
     {"cardId": "ANCIENT_GEAR_ADVANCE", "trigger": "ACTIVATE", "kind": "SPELL", "stays_on_field": true, "steps": [{"op": "SK_SEARCH", "count": 1, "filter": {"card_kind": "SPELL_OR_TRAP", "name_contains": "Ancient Gear"}}]},
     {"cardId": "ANCIENT_GEAR_TANKER", "trigger": "ON_SUMMON", "opt": true, "steps": [{"op": "SK_SPECIAL_SUMMON", "from": "HAND", "count": 1, "filter": {"card_kind": "MONSTER", "name_contains": "Ancient Gear"}}]},
     {"cardId": "POWER_TOOL_BRAVER_DRAGON", "trigger": "IGNITION", "steps": [{"op": "SK_CHANGE_POSITION", "who": "BOTH", "count": 1, "position": "TOGGLE", "pick": true, "filter": {"card_kind": "MONSTER", "color": "EFFECT", "face_up_only": true}}]},
-    {"cardId": "TEST_PANTHER", "trigger": "ON_SUMMON", "opt": true, "steps": [{"op": "SK_SEARCH", "count": 1, "filter": {"card_kind": "ANY", "name_contains": "Gladiator Beast"}}]}
+    {"cardId": "TEST_PANTHER", "trigger": "ON_SUMMON", "opt": true, "steps": [{"op": "SK_SEARCH", "count": 1, "filter": {"card_kind": "ANY", "name_contains": "Gladiator Beast"}}]},
+    {"cardId": "AMAZONESS_AUGUSTA", "trigger": "ON_SUMMON", "opt": true, "steps": [{"op": "SK_SPECIAL_SUMMON", "from": "DECK", "count": 1, "filter": {"card_kind": "MONSTER", "name_contains": "Amazoness"}}]},
+    {"cardId": "AMAZONESS_PRINCESS", "trigger": "ON_SUMMON", "opt": true, "steps": [{"op": "SK_SEARCH", "count": 1, "filter": {"card_kind": "SPELL_OR_TRAP", "name_contains": "Amazoness"}}]},
+    {"cardId": "AMAZONESS_QUEEN", "trigger": "RULE", "rules": ["CANNOT_BE_DESTROYED_BY_BATTLE"], "grant": {"who": "SELF", "filter": {"card_kind": "MONSTER", "name_contains": "Amazoness"}}},
+    {"cardId": "AMAZONESS_CALL", "trigger": "ACTIVATE", "kind": "SPELL", "opt": true, "steps": [{"op": "SK_SEARCH", "count": 1, "filter": {"card_kind": "ANY", "name_contains": "Amazoness"}}]},
+    {"cardId": "AMAZONESS_SECRET_ARTS", "trigger": "ACTIVATE", "kind": "SPELL", "opt": true, "steps": [{"op": "SK_FUSION_SUMMON", "from": ["HAND", "FIELD"], "materials": "SEND", "filter": {"card_kind": "MONSTER", "color": "FUSION", "name_contains": "Amazoness"}}]},
+    {"cardId": "AMAZONESS_SPIRITUALIST", "trigger": "ON_SUMMON", "steps": [{"op": "SK_SEARCH", "count": 1, "filter": {"card_id": "POLYMERIZATION"}}]},
+    {"cardId": "AROMALILITH_ROSEMARY", "trigger": "ON_SUMMON", "opt": true, "steps": [{"op": "SK_SEARCH", "count": 1, "filter": {"name_contains": "Aroma"}}]},
+    {"cardId": "CELESTIAL_KNIGHTLORD_PARSHATH", "trigger": "IGNITION", "steps": [{"op": "SK_DISCARD", "who": "SELF", "count": 1, "pick": true}, {"op": "SK_SEARCH", "count": 1, "filter": {"card_kind": "ANY", "name_contains": "Sanctuary in the Sky"}}]}
   ],
   "effects": [
     {"cardId": "CARD_NONE", "kind": "SPELL", "type": "CONTINUOUS", "code": "ON_DAMAGE_CALC",
@@ -1755,9 +1763,6 @@
      "cost": null, "target": null, "operation": "Op_LinkedReviveTrapOnLeave"},
     {"cardId": "SHINING_SARCOPHAGUS", "kind": "SPELL", "type": "TRIGGER", "code": "ON_SUMMON",
      "meta": "NONE", "flags": [], "condition": "Cond_ShiningSarcophagusOnSummon",
-     "cost": null, "target": null, "operation": "Op_ShiningSarcophagusOnSummon"},
-    {"cardId": "CARD_NONE", "kind": "SPELL", "type": "CONTINUOUS", "code": "ON_TURN_STANDBY",
-     "meta": "NONE", "flags": [], "condition": null,
-     "cost": null, "target": null, "operation": "EffectOp_ClearAmazonessCallMultiAttack"}
+     "cost": null, "target": null, "operation": "Op_ShiningSarcophagusOnSummon"}
   ]
 }

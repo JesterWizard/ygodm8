@@ -253,7 +253,7 @@ unsigned char CanActivateAMAZONESS_EMPRESS(void)
   if (gMonEffect.id != AMAZONESS_EMPRESS)
     return FALSE;
 
-  /* Battle protect via AmazonessQueen_PreventsBattleDestroy.
+  /* Battle protect via AmazonessEmpress_PreventsBattleDestroy.
    * Leave-field SS Queen via AmazonessEmpress_EnsureInit.
    * Pierce via ApplyAmazonessEmpressPiercingBattleEffect. */
   return FALSE;

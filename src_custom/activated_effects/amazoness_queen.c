@@ -6,7 +6,10 @@
 #include "dynamic_equip.h"
 #include "monster_effect_usage.h"
 
-static u8 ControllerHasFaceUpQueen(u8 controller)
+/* Amazoness Queen's own battle protection is its RULE entry (CANNOT_BE_DESTROYED_BY_BATTLE grant).
+ * This file keeps only Amazoness Empress's battle protection of other Amazoness, which was
+ * routed through the same check; Empress's card is not converted here. */
+static u8 ControllerHasFaceUpEmpress(u8 controller)
 {
   u8 row = Duel_FixedMonsterRowForDuelist(controller);
   u8 col;
@@ -14,30 +17,14 @@ static u8 ControllerHasFaceUpQueen(u8 controller)
   for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
     struct DuelCard *zone = gFixedZones[row][col];
 
-    if (zone != NULL && zone->isFaceUp && zone->id == AMAZONESS_QUEEN)
+    if (zone != NULL && zone->isFaceUp && zone->id == AMAZONESS_EMPRESS)
       return TRUE;
   }
 
   return FALSE;
 }
 
-static u8 ControllerHasFaceUpEmpressOrAugusta(u8 controller)
-{
-  u8 row = Duel_FixedMonsterRowForDuelist(controller);
-  u8 col;
-
-  for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
-    struct DuelCard *zone = gFixedZones[row][col];
-
-    if (zone != NULL && zone->isFaceUp
-        && (zone->id == AMAZONESS_EMPRESS || zone->id == AMAZONESS_AUGUSTA))
-      return TRUE;
-  }
-
-  return FALSE;
-}
-
-u8 AmazonessQueen_PreventsBattleDestroy(const struct DuelCard *zone)
+u8 AmazonessEmpress_PreventsBattleDestroy(const struct DuelCard *zone)
 {
   u8 controller;
 
@@ -48,27 +35,10 @@ u8 AmazonessQueen_PreventsBattleDestroy(const struct DuelCard *zone)
   if (controller > DUEL_OPPONENT)
     return FALSE;
 
-  if (ControllerHasFaceUpQueen(controller))
-    return TRUE;
-
-  /* Empress / Augusta protect other Amazoness only. */
+  /* Empress protects other Amazoness only. */
   if (zone->id != AMAZONESS_EMPRESS && zone->id != AMAZONESS_AUGUSTA
-      && ControllerHasFaceUpEmpressOrAugusta(controller))
+      && ControllerHasFaceUpEmpress(controller))
     return TRUE;
 
   return FALSE;
-}
-
-unsigned char CanActivateAMAZONESS_QUEEN(void)
-{
-  if (gMonEffect.id != AMAZONESS_QUEEN)
-    return FALSE;
-
-  /* Printed remainder omitted by this ruleset. */
-  return FALSE;
-}
-
-void ActivateAMAZONESS_QUEENEffect(void)
-{
-  Duel_ShowEffectTextTyped(AMAZONESS_QUEEN, 2);
 }

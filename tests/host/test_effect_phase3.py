@@ -64,10 +64,8 @@ class TestEffectPhase3(unittest.TestCase):
         self.assertIn("EffectEvent_ConsumeActivationNegate", spell)
 
     def test_opt_pilots(self):
-        call = read("src_custom/spell_effects/amazoness_call.c")
-        self.assertIn("EffectOpt_IsUsed(AMAZONESS_CALL)", call)
-        self.assertIn("EffectOpt_MarkUsed(AMAZONESS_CALL)", call)
-        self.assertNotIn("sAmazonessCallUsedThisTurn", call)
+        # Amazoness Call moved onto a skeleton entry (ACTIVATE, opt); its C file is gone.
+        self.assertFalse((ROOT / "src_custom/spell_effects/amazoness_call.c").exists())
 
         # G9: D - Burst moved onto a skeleton entry; its C file is gone.
         self.assertFalse((ROOT / "src_custom/spell_effects/d_burst.c").exists())

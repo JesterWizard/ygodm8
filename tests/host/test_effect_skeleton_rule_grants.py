@@ -129,7 +129,7 @@ class TestGeneratedTables(unittest.TestCase):
         self.assertIn("  { GRAVITY_BIND, EFFECT_WHO_BOTH, ", self.scripts)
         self.assertIn("  { DRAGON_S_RAGE, EFFECT_WHO_SELF, ", self.scripts)
         self.assertIn("EFFECT_RULE_CANNOT_ATTACK },", self.scripts)
-        self.assertIn("#define EFFECT_GRANT_ROW_COUNT 7", self.scripts)  # V2 adds EGYPTIAN_GOD_SLIME; G8 adds ENRAGED_BATTLE_OX; S6b adds MAGICIANS_VALKYRIA
+        self.assertIn("#define EFFECT_GRANT_ROW_COUNT 8", self.scripts)  # V4 adds AMAZONESS_QUEEN (RULE grant); V2 adds EGYPTIAN_GOD_SLIME; G8 adds ENRAGED_BATTLE_OX; S6b adds MAGICIANS_VALKYRIA
 
     def test_grant_cards_have_no_self_rule_row(self):
         rules = re.search(r"sEffectRuleRows\[\] .*?= \{(.*?)\};", self.registry, re.S)
@@ -217,7 +217,7 @@ class TestGeneratorRules(unittest.TestCase):
         grant_cards = {s["cardId"] for s in data["scripts"] if s.get("grant")}
         # S6b adds MAGICIANS_VALKYRIA, a monster grant (CANNOT_BE_ATTACKED to its other Spellcasters).
         self.assertEqual(grant_cards, {"GRAVITY_BIND", "DRAGON_S_RAGE", "MAGICIANS_VALKYRIA", "ENRAGED_BATTLE_OX",
-                                       "LADY_OF_D", "AMAZONESS_PET_LIGER", "EGYPTIAN_GOD_SLIME"})  # V2 adds the Slime (RULE grant); G8 adds the Ox (monster grant)
+                                       "LADY_OF_D", "AMAZONESS_PET_LIGER", "EGYPTIAN_GOD_SLIME", "AMAZONESS_QUEEN"})  # V4 adds the Queen (RULE grant); V2 adds the Slime (RULE grant); G8 adds the Ox (monster grant)
 
 
 class TestReaders(unittest.TestCase):
@@ -345,7 +345,7 @@ class TestLegacyRemoved(unittest.TestCase):
 
     def test_tally_total_is_1141(self):
         # S6b removes five rows (Raregold Armor, Fairy Box x2, Marshmallon x2) from 1155.
-        self.assertIn("- `938` effects", _read(TALLY_MD))  # V3 removes seven rows (945 - 7)  # V2 removes seven rows (952 - 7)  # V1 removes seven rows (959 - 7)  # A1 removes seven rows (981 - 7)  # G10 removes five rows (1023 - 5)  # G9 removes ten rows (1033 - 10)  # G8 removes six rows (1039 - 6)  # G7 removes eight rows (1047 - 8)  # G6 removes nine rows (1056 - 9)  # G5 removes ten rows (1066 - 10)  # G4 removes eight rows (1074 - 8)  # S7b removes three rows (1144 - 3)  # C2 removes eight rows (1137 - 8)  # G1 removes six rows (1094 - 6)  # G2 removes seven rows (1088 - 7)
+        self.assertIn("- `931` effects", _read(TALLY_MD))  # V4 removes seven rows (938 - 7)  # V3 removes seven rows (945 - 7)  # V2 removes seven rows (952 - 7)  # V1 removes seven rows (959 - 7)  # A1 removes seven rows (981 - 7)  # G10 removes five rows (1023 - 5)  # G9 removes ten rows (1033 - 10)  # G8 removes six rows (1039 - 6)  # G7 removes eight rows (1047 - 8)  # G6 removes nine rows (1056 - 9)  # G5 removes ten rows (1066 - 10)  # G4 removes eight rows (1074 - 8)  # S7b removes three rows (1144 - 3)  # C2 removes eight rows (1137 - 8)  # G1 removes six rows (1094 - 6)  # G2 removes seven rows (1088 - 7)
 
 
 class TestCardText(unittest.TestCase):

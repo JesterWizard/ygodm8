@@ -84,7 +84,7 @@ class TestEffectRegistryBuildTime(unittest.TestCase):
             self.assertIn(entry["cardId"], tokens)
 
     def test_manifest_effects_array_has_30_rows(self):
-        self.assertEqual(len(self.manifest["effects"]), 28)  # F1 removes MORPHTRONIC_MAP ON_DESTROY (29 - 1)  # G10 removes ANCIENT_GEAR_TANK ON_DESTROY (30 - 1)  # G9 removes DARK_CITY_AT_MIDNIGHT ON_SUMMON and ON_DESTROY (32 - 2)
+        self.assertEqual(len(self.manifest["effects"]), 27)  # V4 removes the Call CARD_NONE ON_TURN_STANDBY row (28 - 1)  # F1 removes MORPHTRONIC_MAP ON_DESTROY (29 - 1)  # G10 removes ANCIENT_GEAR_TANK ON_DESTROY (30 - 1)  # G9 removes DARK_CITY_AT_MIDNIGHT ON_SUMMON and ON_DESTROY (32 - 2)
         table_text = (ROOT / "src_custom" / "generated" / "effect_scripts_table.inc").read_text(encoding="utf-8")
         generated_scripts = re.findall(r"^    ARRAY_COUNT\(s\w+Steps\),$", table_text, re.M)
         # A RULE entry is passive flags only: it gets no step array.

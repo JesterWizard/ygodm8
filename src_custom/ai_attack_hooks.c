@@ -12,14 +12,12 @@
 #include "effect_trap_window.h"
 #include "cyber_barrier_dragon.h"
 #include "elemental_hero_core.h"
-#include "amazoness_princess.h"
 #include "cats_ear_tribe.h"
 #include "spirit_ryu.h"
 #include "embodiment_of_apophis.h"
 #include "the_tripper_mercury.h"
 #include "chimeratech_overdragon.h"
 #include "elemental_hero_wildedge.h"
-#include "amazoness_call.h"
 #include "neutron_blast.h"
 #include "extra_attack_unk4.h"
 #include "tyrant_wing.h"
@@ -224,7 +222,6 @@ static void AiAttackDirect(struct DuelCard *attacker) {
   TryActivateEmbodimentOfApophisOnAttack();
   MarkMonsterDeclaredAttackThisTurn(attacker);
   GladiatorBeast_MarkBattlePhaseActive();
-  TryAmazonessPrincessOnAttackDeclared(attacker, NULL);
   ApplyAromaGardeningAttackDeclare();
   LightswornBarrier_OnAttackDeclare(attacker, NULL);
   Flavian_OnAttackDeclare();
@@ -246,7 +243,6 @@ static void AiAttackDirect(struct DuelCard *attacker) {
   TryUnlockTheTripperMercuryForSecondAttack(attacker);
   TryUnlockChimeratechOverdragonForNextAttack(attacker);
   TryUnlockElementalHeroWildedgeForNextAttack(attacker, NULL);
-  TryUnlockAmazonessCallForNextAttack(attacker, NULL);
   TryUnlockTyrantWingForSecondAttack(attacker);
   TryUnlockNeutronBlastForExtraAttack(attacker);
   TryUnlockUnk4MarkedExtraAttack(attacker);
@@ -280,7 +276,6 @@ static void AiAttackMonster(struct DuelCard *attacker, struct DuelCard *defender
   TryActivateEmbodimentOfApophisOnAttack();
   MarkMonsterDeclaredAttackThisTurn(attacker);
   GladiatorBeast_MarkBattlePhaseActive();
-  TryAmazonessPrincessOnAttackDeclared(attacker, defender);
   ApplyAromaGardeningAttackDeclare();
   LightswornBarrier_OnAttackDeclare(attacker, defender);
   Flavian_OnAttackDeclare();
@@ -312,7 +307,6 @@ static void AiAttackMonster(struct DuelCard *attacker, struct DuelCard *defender
   TryUnlockTheTripperMercuryForSecondAttack(attacker);
   TryUnlockChimeratechOverdragonForNextAttack(attacker);
   TryUnlockElementalHeroWildedgeForNextAttack(attacker, defender);
-  TryUnlockAmazonessCallForNextAttack(attacker, defender);
   TryUnlockTyrantWingForSecondAttack(attacker);
   TryUnlockNeutronBlastForExtraAttack(attacker);
   TryUnlockUnk4MarkedExtraAttack(attacker);

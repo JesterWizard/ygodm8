@@ -22,7 +22,6 @@
 #include "the_tripper_mercury.h"
 #include "chimeratech_overdragon.h"
 #include "elemental_hero_wildedge.h"
-#include "amazoness_call.h"
 #include "the_unhappy_maiden.h"
 #include "vampire_baby.h"
 #include "ghost_knight_of_jackal.h"
@@ -393,10 +392,6 @@ void TryResumeInterruptedAttackAfterCallOfTheHaunted(void)
   TryUnlockTheTripperMercuryForSecondAttack(attacker);
   TryUnlockChimeratechOverdragonForNextAttack(attacker);
   TryUnlockElementalHeroWildedgeForNextAttack(
-      attacker,
-      isDirect ? NULL
-               : gTurnZones[sAttackResume.defenderRow][sAttackResume.defenderCol]);
-  TryUnlockAmazonessCallForNextAttack(
       attacker,
       isDirect ? NULL
                : gTurnZones[sAttackResume.defenderRow][sAttackResume.defenderCol]);

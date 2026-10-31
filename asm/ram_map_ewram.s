@@ -482,13 +482,6 @@ _kernel_malloc_ewram gPendingContinuousDestructionPunchAttackerCol, 1
 @ Amazoness Heirloom pending defender destroy after damage calc.
 _kernel_malloc_ewram gPendingAmazonessHeirloomDefenderRow, 1
 _kernel_malloc_ewram gPendingAmazonessHeirloomDefenderCol, 1
-@ Amazoness Call GY multi-attack (Wildedge-shaped).
-_kernel_malloc_ewram gAmazonessCallMultiAttackActive, 1
-_kernel_malloc_ewram gAmazonessCallMultiAttackAnchorRow, 1
-_kernel_malloc_ewram gAmazonessCallMultiAttackAnchorCol, 1
-_kernel_malloc_ewram gAmazonessCallMultiAttackedMask, 1
-@ Amazoness Secret Arts GY: Extra Deck Amazoness material once this turn.
-_kernel_malloc_ewram gAmazonessSecretArtsExtraMaterial, 1
 @ Pending Coffin Seller 300LP hits deferred until battle UI closes.
 _kernel_malloc_ewram gPendingCoffinSellerDamageToPlayer, 1
 _kernel_malloc_ewram gPendingCoffinSellerDamageToOpponent, 1

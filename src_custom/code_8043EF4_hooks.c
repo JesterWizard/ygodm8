@@ -63,7 +63,6 @@
 #include "aroma_jar.h"
 #include "flip_deck_search.h"
 #include "elemental_hero_core.h"
-#include "amazoness_princess.h"
 #include "the_suppression_pluto.h"
 #include "hyper_hammerhead.h"
 #include "neo_spacian_grand_mole.h"
@@ -97,7 +96,6 @@
 #include "spell_effects.h"
 #include "elemental_hero_terra_firma.h"
 #include "elemental_hero_wildedge.h"
-#include "amazoness_call.h"
 #include "neutron_blast.h"
 #include "extra_attack_unk4.h"
 #include "tyrant_wing.h"
@@ -296,7 +294,6 @@ u8 TrySpecialSummonDarkMagicianTheMagicianOfBlackMagicFromHand(u8);
 u8 TrySpecialSummonDarkMagicianTheMagicianOfBlackChaosFromHand(u8);
 u8 TrySpecialSummonGandoraGTheDragonOfDestructionFromHand(u8);
 u8 TrySpecialSummonTestBearFromHand(u8);
-u8 TrySpecialSummonAmazonessSpiritualistFromHand(u8);
 u8 TryActivateIllusionOfChaosFromHand(u8);
 u8 TrySpecialSummonMaAtFromHand(u8);
 u8 TrySpecialSummonNeosWisemanFromHand(u8);
@@ -892,11 +889,6 @@ void sub_80441D0__Replacement(void)
         TryActivatingPermanentEffects();
       } else if (handCardId == TEST_BEAR
           && TrySpecialSummonTestBearFromHand(gDuelCursor.currentX)) {
-        PlayMusic(SFX_PLACE_CARD);
-        UpdateDuelGfxExceptField();
-        TryActivatingPermanentEffects();
-      } else if (handCardId == AMAZONESS_SPIRITUALIST
-          && TrySpecialSummonAmazonessSpiritualistFromHand(gDuelCursor.currentX)) {
         PlayMusic(SFX_PLACE_CARD);
         UpdateDuelGfxExceptField();
         TryActivatingPermanentEffects();
@@ -1698,8 +1690,6 @@ void sub_8044570__Replacement(void)
       MarkMonsterDeclaredAttackThisTurn(
           gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]);
       GladiatorBeast_MarkBattlePhaseActive();
-      TryAmazonessPrincessOnAttackDeclared(
-          gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX], NULL);
       ApplyAromaGardeningAttackDeclare();
       LightswornBarrier_OnAttackDeclare(
           gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX], NULL);
@@ -1727,8 +1717,6 @@ void sub_8044570__Replacement(void)
       TryUnlockChimeratechOverdragonForNextAttack(
           gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]);
       TryUnlockElementalHeroWildedgeForNextAttack(
-          gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX], NULL);
-      TryUnlockAmazonessCallForNextAttack(
           gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX], NULL);
       TryUnlockTyrantWingForSecondAttack(
           gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]);
@@ -1844,9 +1832,6 @@ void TryAttackWithMonster__Replacement(void)
       MarkMonsterDeclaredAttackThisTurn(
           gFixedZones[gDuelCursor.destY][gDuelCursor.destX]);
       GladiatorBeast_MarkBattlePhaseActive();
-      TryAmazonessPrincessOnAttackDeclared(
-          gFixedZones[gDuelCursor.destY][gDuelCursor.destX],
-          gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]);
       ApplyAromaGardeningAttackDeclare();
       LightswornBarrier_OnAttackDeclare(
           gFixedZones[gDuelCursor.destY][gDuelCursor.destX],
@@ -1874,9 +1859,6 @@ void TryAttackWithMonster__Replacement(void)
       TryUnlockChimeratechOverdragonForNextAttack(
           gFixedZones[gDuelCursor.destY][gDuelCursor.destX]);
       TryUnlockElementalHeroWildedgeForNextAttack(
-          gFixedZones[gDuelCursor.destY][gDuelCursor.destX],
-          gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]);
-      TryUnlockAmazonessCallForNextAttack(
           gFixedZones[gDuelCursor.destY][gDuelCursor.destX],
           gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]);
       TryUnlockTyrantWingForSecondAttack(

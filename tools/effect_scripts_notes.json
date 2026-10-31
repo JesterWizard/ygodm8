@@ -13,6 +13,18 @@
         "note": "Designer decision: Piercing only. The draw on battle damage is dropped (needs a battle-damage trigger)."
       }
     ],
+    "AMAZONESS_AUGUSTA": [
+      {
+        "entry": "ON_SUMMON",
+        "note": "Deviation: ON_SUMMON fires for every summon mode of this card, not only Fusion Summon (Augusta is only Fusion Summoned in practice). The 'Amazoness' name test is name_contains, not Duel_IsAmazonessCard. The Fusion procedure and its recipe stay in C. The protection of other Amazonesses (dropped: no RULE covers it) and the second attack (dropped, not traced) are removed with their code."
+      }
+    ],
+    "AMAZONESS_CALL": [
+      {
+        "entry": "ACTIVATE",
+        "note": "Deviation: the printed 'except Amazoness Call' is not expressed (no not-this-card filter key), so a second Amazoness Call in the Deck is a legal target. Hand only: the send-to-GY option and the Main Phase GY-banish attack-all effect (effect 2) are dropped."
+      }
+    ],
     "AMAZONESS_FIGHTING_SPIRIT": [
       {
         "note": "Activate = continuous place; battle ATK via ON_DAMAGE_CALC"
@@ -22,6 +34,30 @@
       {
         "entry": "RULE",
         "note": "Entry gives the restriction only. Dropped: the -800 ATK after-damage effect (no 800 stage), the once-per-battle +500 ATK, and the current IGNITION (-1000 and own lock). Matching Amazoness is by name, as in Duel_IsAmazonessCard."
+      }
+    ],
+    "AMAZONESS_PRINCESS": [
+      {
+        "entry": "ON_SUMMON",
+        "note": "Deviation: 'Normal or Special Summoned' is every summon mode (ON_SUMMON fires for each). The 'Amazoness' name test replaces Duel_IsAmazonessCard (the legacy hook uses the name too, for Spells and Traps). The attack-declared send and Special Summon (effect 2) and the IGNITION duplicate of the search are dropped. The once-per-turn limit is now the entry's opt flag (the legacy hook had none)."
+      }
+    ],
+    "AMAZONESS_QUEEN": [
+      {
+        "entry": "RULE",
+        "note": "The grant filter is name_contains 'Amazoness' (the legacy check is Duel_IsAmazonessCard, which may also cover a few Amazoness cards without the name). The grant covers face-up monsters only, as the legacy check does. This card's own C check (AmazonessQueen_PreventsBattleDestroy) is removed. Amazoness Empress's protection of other Amazonesses ran through the same check; it stays in C under AmazonessEmpress_PreventsBattleDestroy (activated_effects/amazoness_queen.c)."
+      }
+    ],
+    "AMAZONESS_SECRET_ARTS": [
+      {
+        "entry": "ACTIVATE",
+        "note": "Deviation: the Extra Deck material of the printed text (an Amazoness monster from the Extra Deck, sent to the GY) is not expressed; SK_FUSION_SUMMON has no Extra Deck material source. Material sources are hand and field only, as in the code's Fusion flow. The GY banish effect (effect 2) is dropped. The name_contains filter assumes every Amazoness Fusion Monster has 'Amazoness' in its name (Duel_IsAmazonessCard is name based, so the C code agrees)."
+      }
+    ],
+    "AMAZONESS_SPIRITUALIST": [
+      {
+        "entry": "ON_SUMMON",
+        "note": "Deviation: ON_SUMMON fires for any summon of this card (also a Normal Summon), not only a Special Summon. The hand/GY bounce and Special Summon clause and the Extra Deck summon restriction are dropped."
       }
     ],
     "AMAZONESS_TIGER": [
@@ -100,6 +136,12 @@
       {
         "entry": "RULE",
         "note": "Only the first printed sentence is expressed. The 'gains 10,000 ATK during your turn only' clause is not (no ATK boost op or flag)."
+      }
+    ],
+    "AROMALILITH_ROSEMARY": [
+      {
+        "entry": "ON_SUMMON",
+        "note": "Deviation: the legacy code ran as IGNITION; the entry uses the printed on-Special-Summon trigger. ON_SUMMON fires for any summon, but a Link monster can only be Special Summoned. Once per turn is the entry's opt flag. The LP-gain Special Summon from hand and the Tribute and banish for 1000 LP clauses are dropped."
       }
     ],
     "ATTACK_AND_RECEIVE": [
@@ -238,6 +280,12 @@
       {
         "entry": "ACTIVATE",
         "note": "Drops the End Phase hand send and both locks. Draw target follows the printed 3, not the 5 the current C uses."
+      }
+    ],
+    "CELESTIAL_KNIGHTLORD_PARSHATH": [
+      {
+        "entry": "IGNITION",
+        "note": "Deviation: the search finds The Sanctuary in the Sky by name only (not cards that only mention it), and there is no Fairy-monster alternative when The Sanctuary is on the field. Effect 2 (GY banish, Special Summon from hand) is dropped."
       }
     ],
     "CHAOS_ANCIENT_GEAR_GIANT": [
