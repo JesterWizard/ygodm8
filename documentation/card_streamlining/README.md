@@ -17,6 +17,7 @@ every kept card was researched and given a one-effect suggestion, and card effec
   - [Designer decisions](#designer-decisions)
   - [Implementation pass (2026-10-30)](#implementation-pass-2026-10-30)
   - [Pre-GX pass 2 (2026-10-31)](#pre-gx-pass-2-2026-10-31)
+  - [Era split of the GX-and-later cards (2026-10-31)](#era-split-of-the-gx-and-later-cards-2026-10-31)
 - [How the work was checked](#how-the-work-was-checked)
 - [Code Locations](#code-locations)
 - [TODO](#todo)
@@ -311,6 +312,52 @@ groups are hand counts from that free text, and the example cards are a sample, 
 | Equip | 2 | Morale Boost, United We Stand |
 | Trap manual activation (`TRAP_MANUAL_ACTIVATE`) | 2 | Deck Destruction Virus, Blasting the Ruins |
 | One-off (no shared block) | 69 | Pyramid of Light, Final Countdown, Wave Motion Cannon |
+
+---
+
+### Era split of the GX-and-later cards (2026-10-31)
+
+**Asked:** split the 940 custom cards that are not pre-GX into the series eras they belong to, so later passes can
+treat the GX, 5D's, Zexal, Arc-V and VRAINS-and-later sets separately. This is data and documentation only: no card's
+`era` or `unsure` value changed, and the keep list is unchanged.
+
+**Data:** [`era_classification.json`](era_classification.json) has three new keys on each of the 940 non-PRE_GX rows:
+`series_era`, `series_unsure` and `series_basis` (from a per-card split kept outside the repo). PRE_GX rows are unchanged.
+
+| Series era | Starts with the first English TCG print of |
+|---|---|
+| GX | The Lost Millennium (2005-06-01) |
+| 5D's (`FIVE_DS`) | The Duelist Genesis (2008-09-02) |
+| Zexal (`ZEXAL`) | The first Xyz products (mid-2011) |
+| Arc-V (`ARC_V`) | Duelist Alliance (2014-08) |
+| VRAINS and later (`VRAINS_LATER`) | The Link era (mid-2017) |
+
+NO_TCG cards (no English TCG print) are placed by the series they first appeared in.
+
+| `series_era` | Cards | `series_unsure` | of which NO_TCG |
+|---|---:|---:|---:|
+| GX | 393 | 115 | 45 |
+| FIVE_DS | 157 | 61 | 5 |
+| ZEXAL | 57 | 32 | 0 |
+| ARC_V | 89 | 45 | 0 |
+| VRAINS_LATER | 244 | 157 | 8 |
+| **Total** | **940** | **410** | **58** |
+
+**How it was produced and checked:** the split was written from memory, because the card database
+(db.ygoprodeck.com) was not reachable. A first pass by a Haiku worker scored 7/17 on cards with known debuts and was
+discarded. An Opus pass scored 17/17 on the same cards, and 12 further spot checks were also correct, so 29 cards in
+total were checked. `series_unsure` marks the cards the split is less sure of; `series_basis` gives the short reason for each card.
+
+**Findings (designer decision pending; not changed in this pass):**
+
+- Dragon's Mirror (Labyrinth of Nightmare, 2003), Macro Cosmos (Ancient Sanctuary, 2004) and Amazoness Sage
+  (Pharaonic Guardian, 2003) were first printed before GX, so they may belong in the pre-GX era. Marked
+  `possible_pre_gx`.
+- Guardian Eatos and Armed Dragon LV10 may also have been printed before GX. Marked `possible_pre_gx`.
+- Archlord Kristya, Light Barrier and Reversal of Fate are marked NO_TCG but were probably printed in Light of
+  Destruction (2008). Marked `possible_tcg_print`.
+
+The keep list in `tools/custom_card_keep_list.json` is unchanged.
 
 ---
 
