@@ -107,8 +107,6 @@ unsigned char ShouldActivateDESTINY_HERO_DOGMA(void);
 void ActivateDESTINY_HERO_DOGMA(void);
 unsigned char ShouldActivateDESTINY_HERO_DOOM_OVERLORD(void);
 void ActivateDESTINY_HERO_DOOM_OVERLORD(void);
-unsigned char ShouldActivateDESTINY_HERO_DOUBLE_DUDE(void);
-void ActivateDESTINY_HERO_DOUBLE_DUDE(void);
 unsigned char ShouldActivateDESTINY_HERO_DRAWHAND(void);
 void ActivateDESTINY_HERO_DRAWHAND(void);
 unsigned char ShouldActivateDESTINY_HERO_DREADMASTER(void);
@@ -148,8 +146,6 @@ unsigned char ShouldActivateEVIL_HERO_INFERNO_WING(void);
 void ActivateEVIL_HERO_INFERNO_WING(void);
 unsigned char ShouldActivateEVIL_HERO_INFERNO_WING_BACKFIRE(void);
 void ActivateEVIL_HERO_INFERNO_WING_BACKFIRE(void);
-unsigned char ShouldActivateEVIL_HERO_MALICIOUS_EDGE(void);
-void ActivateEVIL_HERO_MALICIOUS_EDGE(void);
 unsigned char ShouldActivateEVIL_HERO_MALICIOUS_FIEND(void);
 void ActivateEVIL_HERO_MALICIOUS_FIEND(void);
 unsigned char ShouldActivateGANDORA_X_THE_DRAGON_OF_DEMOLITION(void);
@@ -429,11 +425,6 @@ static const PermanentEffectOverride sPermanentEffectOverrides[] __attribute__((
     .activate = ActivateDESTINY_HERO_DOOM_OVERLORD,
   },
   {
-    .cardId = DESTINY_HERO_DOUBLE_DUDE,
-    .shouldActivate = ShouldActivateDESTINY_HERO_DOUBLE_DUDE,
-    .activate = ActivateDESTINY_HERO_DOUBLE_DUDE,
-  },
-  {
     .cardId = DESTINY_HERO_DRAWHAND,
     .shouldActivate = ShouldActivateDESTINY_HERO_DRAWHAND,
     .activate = ActivateDESTINY_HERO_DRAWHAND,
@@ -527,11 +518,6 @@ static const PermanentEffectOverride sPermanentEffectOverrides[] __attribute__((
     .cardId = EVIL_HERO_INFERNO_WING_BACKFIRE,
     .shouldActivate = ShouldActivateEVIL_HERO_INFERNO_WING_BACKFIRE,
     .activate = ActivateEVIL_HERO_INFERNO_WING_BACKFIRE,
-  },
-  {
-    .cardId = EVIL_HERO_MALICIOUS_EDGE,
-    .shouldActivate = ShouldActivateEVIL_HERO_MALICIOUS_EDGE,
-    .activate = ActivateEVIL_HERO_MALICIOUS_EDGE,
   },
   {
     .cardId = EVIL_HERO_MALICIOUS_FIEND,

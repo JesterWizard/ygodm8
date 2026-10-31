@@ -267,6 +267,12 @@
         "note": "Designer decision: during each opponent's Standby Phase (the boundary into their turn), while this card is face-up in Defense Position, the opponent draws 1 card. Matches the printed text; the legacy code draws for the controller."
       }
     ],
+    "DESTINY_HERO_DOUBLE_DUDE": [
+      {
+        "entry": "RULE",
+        "note": "Designer decision: this card can attack twice during each Battle Phase. The GY Standby token summon and the Cannot-be-Special-Summoned clause are dropped."
+      }
+    ],
     "DESTINY_HERO_DREAD_SERVANT": [
       {
         "entry": "ON_BATTLE_DESTROYED",
@@ -327,6 +333,12 @@
         "note": "Approved: During your Standby Phase: Inflict 300 damage to your opponent for each monster they control."
       }
     ],
+    "ELEMENTAL_HERO_BLADEDGE": [
+      {
+        "entry": "RULE",
+        "note": "Suggested: If this card attacks a Defense Position monster, inflict piercing battle damage to your opponent."
+      }
+    ],
     "ELEMENTAL_HERO_FLAME_WINGMAN": [
       {
         "entry": "ON_BATTLE_DESTROYS",
@@ -345,10 +357,22 @@
         "note": "Suggested: Once per turn, during your Standby Phase: return 1 Elemental HERO monster you control to your hand. The Graveyard target is dropped (no return-from-GY step)."
       }
     ],
+    "ELEMENTAL_HERO_PHOENIX_ENFORCER": [
+      {
+        "entry": "RULE",
+        "note": "Suggested: This card cannot be destroyed by battle."
+      }
+    ],
     "ELEMENTAL_HERO_SHINING_FLARE_WINGMAN": [
       {
         "entry": "ON_BATTLE_DESTROYS",
         "note": "Suggested (one effect): When this card destroys a monster by battle and sends it to the Graveyard: inflict damage to your opponent equal to that monster's ATK. The +300 ATK per Elemental HERO in your GY is dropped (stages are 500 ATK each)."
+      }
+    ],
+    "ELEMENTAL_HERO_SHINING_PHOENIX_ENFORCER": [
+      {
+        "entry": "RULE",
+        "note": "Suggested (one effect): This card cannot be destroyed by battle. The +300 ATK per Elemental HERO in your GY is dropped (stages are 500 ATK each)."
       }
     ],
     "ELEMENTAL_HERO_STEAM_HEALER": [
@@ -614,6 +638,12 @@
       {
         "entry": "TRAP_ON_OPP_SPELL",
         "note": "Approved: When your opponent activates a Spell Card: negate it and destroy it."
+      }
+    ],
+    "MAJESTIC_MECH_GORYU": [
+      {
+        "entry": "RULE",
+        "note": "Designer decision: piercing battle damage when it attacks a Defense Position monster. The Tribute Summon procedure and the End Phase Graveyard send are dropped."
       }
     ],
     "MANJU_OF_THE_TEN_THOUSAND_HANDS": [

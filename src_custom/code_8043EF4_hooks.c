@@ -111,7 +111,6 @@
 #include "neutron_blast.h"
 #include "extra_attack_unk4.h"
 #include "tyrant_wing.h"
-#include "destiny_hero_double_dude.h"
 #include "elemental_hero_necroshade.h"
 #include "ancient_gear_advance.h"
 #include "cold_wave.h"
@@ -1765,8 +1764,6 @@ void sub_8044570__Replacement(void)
           gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]);
       TryUnlockTyrantWingForSecondAttack(
           gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]);
-      TryUnlockDestinyHeroDoubleDudeForSecondAttack(
-          gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]);
       TryUnlockNeutronBlastForExtraAttack(
           gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]);
       TryUnlockUnk4MarkedExtraAttack(
@@ -1946,8 +1943,6 @@ void TryAttackWithMonster__Replacement(void)
       TryUnlockDForcePlasmaForSecondAttack(
           gFixedZones[gDuelCursor.destY][gDuelCursor.destX]);
       TryUnlockTyrantWingForSecondAttack(
-          gFixedZones[gDuelCursor.destY][gDuelCursor.destX]);
-      TryUnlockDestinyHeroDoubleDudeForSecondAttack(
           gFixedZones[gDuelCursor.destY][gDuelCursor.destX]);
       TryUnlockNeutronBlastForExtraAttack(
           gFixedZones[gDuelCursor.destY][gDuelCursor.destX]);

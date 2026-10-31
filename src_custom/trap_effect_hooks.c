@@ -476,8 +476,6 @@ unsigned IsTrapTriggered__Replacement(void) {
   /* TODO: wire HARPIE_LADY_ELEGANCE in trap dispatcher */
 /* HARPIES_FEATHER_STORM trap effect */
   /* TODO: wire HARPIES_FEATHER_STORM in trap dispatcher */
-/* HUMID_WINDS trap effect */
-  /* TODO: wire HUMID_WINDS in trap dispatcher */
 /* HYSTERIC_PARTY trap effect */
   /* TODO: wire HYSTERIC_PARTY in trap dispatcher */
 /* MAGICIAN_NAVIGATION trap effect */

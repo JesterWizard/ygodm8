@@ -26,10 +26,8 @@
 #include "morphtronic_magnen_bar.h"
 #include "destiny_hero_doom_lord.h"
 #include "helios_duo_megistus.h"
-#include "helios_trice_megistus.h"
 #include "aroma_jar.h"
 #include "contact_fusion_end_phase.h"
-#include "destiny_hero_double_dude.h"
 #include "weapon_change.h"
 #include "cyber_barrier_dragon.h"
 #include "ectoplasmer.h"
@@ -61,7 +59,6 @@
 #include "gandora_x.h"
 #include "judgment_the_dragon_of_heaven.h"
 #include "reptilianne_naga.h"
-#include "majestic_mech_goryu.h"
 #include "twilightsworn_end_phase.h"
 #include "treeborn_frog.h"
 #include "azure_eyes_silver_dragon.h"
@@ -199,7 +196,6 @@ static const TurnEffectOverride sTurnEffectOverrides[] __attribute__((section(".
   { IMPERIAL_ORDER, MatchActiveDuelistBackrow, ShouldActivateImperialOrderUpkeep, ActivateImperialOrderUpkeep },
   { DARKLORD_MARIE, MatchActiveDuelistGraveyard, NULL, ActivateDarklordMarieTurnEffect },
   { DESTINY_HERO_FEAR_MONGER, MatchActiveDuelistGraveyard, ShouldActivateDestinyHeroFearMongerTurnEffect, ActivateDestinyHeroFearMongerTurnEffect },
-  { DESTINY_HERO_DOUBLE_DUDE, MatchActiveDuelistGraveyard, ShouldActivateDestinyHeroDoubleDudeTurnEffect, ActivateDestinyHeroDoubleDudeTurnEffect },
   { ARMED_DRAGON_LV3, MatchActiveDuelistMonsterRow, ShouldActivateArmedDragonLv3TurnEffect, ActivateArmedDragonLv3TurnEffect },
   { TREEBORN_FROG, MatchActiveDuelistGraveyard, ShouldActivateTreebornFrogTurnEffect, ActivateTreebornFrogTurnEffect },
   { THE_WHITE_STONE_OF_ANCIENTS, MatchActiveDuelistGraveyard, ShouldActivateTheWhiteStoneOfAncientsTurnEffect, ActivateTheWhiteStoneOfAncientsTurnEffect },
@@ -479,9 +475,6 @@ void TryActivatingTurnEffects__Replacement(void) {
   TryApplyHeliosDuoMegistusEndPhase();
   if (IsDuelOver() == 1)
     return;
-  TryApplyHeliosTriceMegistusEndPhase();
-  if (IsDuelOver() == 1)
-    return;
   TryApplyAromaJarEndPhase();
   if (IsDuelOver() == 1)
     return;
@@ -506,9 +499,6 @@ void TryActivatingTurnEffects__Replacement(void) {
   TryClearDestinyHeroDusktopiaProtectionEndPhase();
   TryClearAzureEyesSilverDragonProtectEndPhase();
   TryApplyGandoraXEndPhase();
-  if (IsDuelOver() == 1)
-    return;
-  TryApplyMajesticMechGoryuEndPhase();
   if (IsDuelOver() == 1)
     return;
   TryReturnContactFusionsAtEndPhase();

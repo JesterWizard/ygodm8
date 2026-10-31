@@ -144,7 +144,6 @@ extern void ResetCursorDestToCurrentPos(void);
 extern void CheckWinConditionExodia(unsigned char);
 extern void TryActivatingPermanentEffects(void);
 
-u8 ElementalHeroShiningPhoenixEnforcer_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 ElementalHeroElectrum_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 ElementalHeroEscuridao_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 ElementalHeroHeat_ApplyDynamicZoneStats(struct DuelCard *zone);
@@ -164,7 +163,6 @@ u8 GravekeepersShaman_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 GravekeepersVisionary_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 HeliosDuoMegistus_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 HeliosThePrimordialSun_ApplyDynamicZoneStats(struct DuelCard *zone);
-u8 HeliosTriceMegistus_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 MontageDragon_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 MorphtronicClocken_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 MorphtronicVideon_ApplyDynamicZoneStats(struct DuelCard *zone);
@@ -1715,7 +1713,6 @@ struct DuelAttackGate {
 };
 
 static const struct DuelDynamicZoneStat sDynamicZoneStats[] __attribute__((section(".text"))) = {
-  { ELEMENTAL_HERO_SHINING_PHOENIX_ENFORCER, ElementalHeroShiningPhoenixEnforcer_ApplyDynamicZoneStats },
   { ELEMENTAL_HERO_ELECTRUM, ElementalHeroElectrum_ApplyDynamicZoneStats },
   { ELEMENTAL_HERO_HEAT, ElementalHeroHeat_ApplyDynamicZoneStats },
   { GREAT_MAJU_GARZETT, GreatMajuGarzett_ApplyDynamicZoneStats },
@@ -1734,7 +1731,6 @@ static const struct DuelDynamicZoneStat sDynamicZoneStats[] __attribute__((secti
   { GRAVEKEEPERS_VISIONARY, GravekeepersVisionary_ApplyDynamicZoneStats },
   { HELIOS_DUO_MEGISTUS, HeliosDuoMegistus_ApplyDynamicZoneStats },
   { HELIOS_THE_PRIMORDIAL_SUN, HeliosThePrimordialSun_ApplyDynamicZoneStats },
-  { HELIOS_TRICE_MEGISTUS, HeliosTriceMegistus_ApplyDynamicZoneStats },
   { MONTAGE_DRAGON, MontageDragon_ApplyDynamicZoneStats },
   { MORPHTRONIC_CLOCKEN, MorphtronicClocken_ApplyDynamicZoneStats },
   { MORPHTRONIC_VIDEON, MorphtronicVideon_ApplyDynamicZoneStats },
@@ -1966,9 +1962,7 @@ u8 CanMonsterBeDestroyedByBattle(u16 cardId, u8 duelist, u16 battleAtk, u16 oppo
   if (Effect_CardHasRule(cardId, EFFECT_RULE_CANNOT_BE_DESTROYED_BY_BATTLE))
     return FALSE;
 
-  if (cardId == ELEMENTAL_HERO_PHOENIX_ENFORCER
-      || cardId == ELEMENTAL_HERO_SHINING_PHOENIX_ENFORCER
-      || cardId == YUBEL || cardId == YUBEL_TERROR_INCARNATE
+  if (cardId == YUBEL || cardId == YUBEL_TERROR_INCARNATE
       || cardId == TURBO_ROCKET)
     return FALSE;
 
@@ -3690,10 +3684,6 @@ void DuelHelpers_SelfCheck(void)
   if (CanMonsterBeDestroyedByBattle(SPIRIT_REAPER, DUEL_PLAYER, 2000, 2000) != FALSE)
     __builtin_trap();
   if (CanMonsterBeDestroyedByBattle(SPIRIT_REAPER, DUEL_PLAYER, 2000, 1999) != FALSE)
-    __builtin_trap();
-  if (CanMonsterBeDestroyedByBattle(ELEMENTAL_HERO_PHOENIX_ENFORCER, DUEL_PLAYER, 2000, 2000) != FALSE)
-    __builtin_trap();
-  if (CanMonsterBeDestroyedByBattle(ELEMENTAL_HERO_SHINING_PHOENIX_ENFORCER, DUEL_PLAYER, 2000, 2000) != FALSE)
     __builtin_trap();
   if (CanMonsterBeDestroyedByBattle(MARSHMALLON, DUEL_PLAYER, 2000, 2000) != FALSE)
     __builtin_trap();

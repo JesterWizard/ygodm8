@@ -100,7 +100,7 @@ class TestRuleTableRendering(unittest.TestCase):
         self.assertIn("  { SERVANT_OF_CATABOLISM, EFFECT_RULE_DIRECT_ATTACK, 0 },", text)
         self.assertIn("  { GRAVEKEEPERS_SPEAR_SOLDIER, EFFECT_RULE_PIERCING, 0 },", text)
         self.assertIn("  { SORCERER_OF_DARK_MAGIC, EFFECT_RULE_NO_TRAPS_ON_YOUR_TURN, 0 },", text)
-        self.assertIn("#define EFFECT_RULE_ROW_COUNT 24", text)
+        self.assertIn("#define EFFECT_RULE_ROW_COUNT 32", text)
 
     def test_rule_rows_never_become_registry_rows(self):
         rows, _ = GEN.build_registry_rows({"scripts": [_rule("BLUE_EYES_WHITE_DRAGON", "PIERCING")],
@@ -366,7 +366,10 @@ class TestPilots(unittest.TestCase):
         block = re.search(r"sPiercerIds\[\] APPEND_RODATA = \{(.*?)\};", text, re.S)
         self.assertIsNotNone(block)
         self.assertNotIn("GRAVEKEEPERS_SPEAR_SOLDIER", block.group(1))
-        self.assertIn("ENRAGED_BATTLE_OX", block.group(1))  # the other piercers are untouched
+        self.assertNotIn("ENRAGED_BATTLE_OX", block.group(1))  # G8: the Ox is a PIERCING grant now
+        self.assertNotIn("EVIL_HERO_MALICIOUS_EDGE", block.group(1))  # G8: PIERCING rule now
+        self.assertNotIn("MAJESTIC_MECH_GORYU", block.group(1))  # G8: PIERCING rule now
+        self.assertIn("DESTINY_HERO_DRILLDARK", block.group(1))  # the other piercers are untouched
 
     def test_player_direct_attack_list_no_longer_calls_the_servant_function(self):
         text = _squash(_read(ROOT / "src_custom" / "code_8043EF4_hooks.c"))

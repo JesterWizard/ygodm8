@@ -129,7 +129,7 @@ class TestGeneratedTables(unittest.TestCase):
         self.assertIn("  { GRAVITY_BIND, EFFECT_WHO_BOTH, ", self.scripts)
         self.assertIn("  { DRAGON_S_RAGE, EFFECT_WHO_SELF, ", self.scripts)
         self.assertIn("EFFECT_RULE_CANNOT_ATTACK },", self.scripts)
-        self.assertIn("#define EFFECT_GRANT_ROW_COUNT 3", self.scripts)  # S6b adds MAGICIANS_VALKYRIA
+        self.assertIn("#define EFFECT_GRANT_ROW_COUNT 4", self.scripts)  # G8 adds ENRAGED_BATTLE_OX; S6b adds MAGICIANS_VALKYRIA
 
     def test_grant_cards_have_no_self_rule_row(self):
         rules = re.search(r"sEffectRuleRows\[\] .*?= \{(.*?)\};", self.registry, re.S)
@@ -216,7 +216,7 @@ class TestGeneratorRules(unittest.TestCase):
         data = json.loads(_read(MANIFEST))
         grant_cards = {s["cardId"] for s in data["scripts"] if s.get("grant")}
         # S6b adds MAGICIANS_VALKYRIA, a monster grant (CANNOT_BE_ATTACKED to its other Spellcasters).
-        self.assertEqual(grant_cards, {"GRAVITY_BIND", "DRAGON_S_RAGE", "MAGICIANS_VALKYRIA"})
+        self.assertEqual(grant_cards, {"GRAVITY_BIND", "DRAGON_S_RAGE", "MAGICIANS_VALKYRIA", "ENRAGED_BATTLE_OX"})  # G8 adds the Ox (monster grant)
 
 
 class TestReaders(unittest.TestCase):
@@ -344,7 +344,7 @@ class TestLegacyRemoved(unittest.TestCase):
 
     def test_tally_total_is_1141(self):
         # S6b removes five rows (Raregold Armor, Fairy Box x2, Marshmallon x2) from 1155.
-        self.assertIn("- `1039` effects", _read(TALLY_MD))  # G7 removes eight rows (1047 - 8)  # G6 removes nine rows (1056 - 9)  # G5 removes ten rows (1066 - 10)  # G4 removes eight rows (1074 - 8)  # S7b removes three rows (1144 - 3)  # C2 removes eight rows (1137 - 8)  # G1 removes six rows (1094 - 6)  # G2 removes seven rows (1088 - 7)
+        self.assertIn("- `1033` effects", _read(TALLY_MD))  # G8 removes six rows (1039 - 6)  # G7 removes eight rows (1047 - 8)  # G6 removes nine rows (1056 - 9)  # G5 removes ten rows (1066 - 10)  # G4 removes eight rows (1074 - 8)  # S7b removes three rows (1144 - 3)  # C2 removes eight rows (1137 - 8)  # G1 removes six rows (1094 - 6)  # G2 removes seven rows (1088 - 7)
 
 
 class TestCardText(unittest.TestCase):

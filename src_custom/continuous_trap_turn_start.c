@@ -19,7 +19,6 @@ void TryActivateGIFT_CARDOnOpponentTurnStart(void);
 void TryActivateGLADIATOR_BEASTS_VALOROnOpponentTurnStart(void);
 void TryActivateGLADIATOR_NAUMACHIAOnOpponentTurnStart(void);
 void TryActivateGRAVEKEEPERS_TRAPOnOpponentTurnStart(void);
-void TryActivateHUMID_WINDSOnOpponentTurnStart(void);
 void TryActivateLIGHTSWORN_BARRIEROnOpponentTurnStart(void);
 void TryActivateLIGHT_OF_DESTRUCTIONOnOpponentTurnStart(void);
 void TryActivateLIGHT_SPIRALOnOpponentTurnStart(void);
@@ -62,7 +61,6 @@ void ContinuousTraps_TryActivateOnOpponentTurnStart(void)
   TryActivateGLADIATOR_BEASTS_VALOROnOpponentTurnStart();
   TryActivateGLADIATOR_NAUMACHIAOnOpponentTurnStart();
   TryActivateGRAVEKEEPERS_TRAPOnOpponentTurnStart();
-  TryActivateHUMID_WINDSOnOpponentTurnStart();
   TryActivateLIGHTSWORN_BARRIEROnOpponentTurnStart();
   TryActivateLIGHT_OF_DESTRUCTIONOnOpponentTurnStart();
   TryActivateLIGHT_SPIRALOnOpponentTurnStart();

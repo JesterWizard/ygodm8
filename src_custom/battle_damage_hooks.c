@@ -78,7 +78,6 @@
 #include "blue_eyes_protect.h"
 #include "vennominon_the_king_of_poisonous_snakes.h"
 #include "helios_duo_megistus.h"
-#include "helios_trice_megistus.h"
 #include "crimson_blader.h"
 #include "attack_pheromones.h"
 #include "backup_squad.h"
@@ -89,7 +88,6 @@
 #include "tornado_wall.h"
 #include "arcana_force_xiv_temperance.h"
 #include "h_heated_heart.h"
-#include "elemental_hero_bladedge.h"
 #include "elemental_hero_plasma_vice.h"
 #include "elemental_hero_knospe.h"
 #include "elemental_hero_poison_rose.h"
@@ -434,7 +432,6 @@ void CheckGraveyardAndLoserFlags__Replacement(void) {
   ApplyAncientGearGolemPiercingBattleEffect();
   ApplyMadSwordBeastBattleEffect();
   ApplySimplePiercersBattleEffect();
-  ApplyElementalHeroBladedgePiercingBattleEffect();
   ApplyElementalHeroPlasmaVicePiercingBattleEffect();
   ApplyHHeatedHeartPiercingBattleEffect();
   ApplyMeteorainPiercingBattleEffect();
@@ -456,7 +453,6 @@ void CheckGraveyardAndLoserFlags__Replacement(void) {
   ApplyElementalHeroBraveNeosBattleEffect();
   ApplyCrimsonBladerBattleEffect();
   ApplyHeliosDuoMegistusBattleDestroyPending();
-  ApplyHeliosTriceMegistusBattleDestroyPending();
   ApplyArmedDragonLv5BattleDestroyPending();
   ApplyArmedDragonLv7BattleDestroyPending();
   ApplyHorusBattleDestroyPending();

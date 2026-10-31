@@ -73,7 +73,6 @@ void DestinyHeroFearMonger_EnsureInit(void);
 void DestinyHeroCaptainTenacious_EnsureInit(void);
 void TheWhiteStoneOfAncients_EnsureInit(void);
 void AmazonessEmpress_EnsureInit(void);
-void DestinyHeroDoubleDude_EnsureInit(void);
 void EvilHeroDarkestKnight_EnsureInit(void);
 void CuriousTheLightswornDominion_EnsureInit(void);
 void DarkMagicianDestroyRevive_EnsureInit(void);
@@ -120,7 +119,6 @@ void EffectEvent_EnsureInit(void)
   DestinyHeroCaptainTenacious_EnsureInit();
   TheWhiteStoneOfAncients_EnsureInit();
   AmazonessEmpress_EnsureInit();
-  DestinyHeroDoubleDude_EnsureInit();
   EvilHeroDarkestKnight_EnsureInit();
   AncientGearFrame_EnsureInit();
   ColossalFighter_EnsureInit();

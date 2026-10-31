@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `1039` effects
+- `1033` effects
 
 ## Tally
 
@@ -150,7 +150,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `permanent_effects` | `Arsenal Bug` | `src_custom/permanent_effects/arsenal_bug.c` |
 | `permanent_effects` | `Berserk Gorilla` | `src_custom/permanent_effects/berserk_gorilla.c` |
 | `permanent_effects` | `Mobius the Frost Monarch` | `src_custom/permanent_effects/mobius_the_frost_monarch.c` |
-| `permanent_effects` | `Elemental HERO Shining Phoenix Enforcer` | `src_custom/permanent_effects/elemental_hero_shining_phoenix_enforcer.c` |
 | `permanent_effects` | `Gilasaurus` | `src_custom/permanent_effects/gilasaurus.c` |
 | `permanent_effects` | `Fenrir` | `src_custom/permanent_effects/fenrir.c` |
 | `permanent_effects` | `Spirit of the Pot of Greed` | `src_custom/permanent_effects/spirit_of_the_pot_of_greed.c` |
@@ -308,13 +307,11 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `trap_effects` | `Magical Hats` | `src_custom/trap_effects/magical_hats.c` |
 | `activated_effects` | `Magical Plant Mandragola` | `src_custom/activated_effects/magical_plant_mandragola.c` |
 | `activated_effects` | `Magical Scientist` | `src_custom/activated_effects/magical_scientist.c` |
-| `activated_effects` | `Majestic Mech Goryu` | `src_custom/activated_effects/majestic_mech_goryu.c` |
 | `activated_effects` | `Man Thro Tro` | `src_custom/activated_effects/man_thro_tro.c` |
 | `spell_effects` | `Mask Of Dispel` | `src_custom/spell_effects/mask_of_dispel.c` |
 | `spell_effects` | `Mausoleum Of The Emperor` | `src_custom/spell_effects/mausoleum_of_the_emperor.c` |
 | `activated_effects` | `Master Peace The True Dracoslaying King` | `src_custom/activated_effects/master_peace_the_true_dracoslaying_king.c` |
 | `activated_effects` | `Magical Scientist` | `src_custom/activated_effects/magical_scientist.c` |
-| `activated_effects` | `Majestic Mech Goryu` | `src_custom/activated_effects/majestic_mech_goryu.c` |
 | `spell_effects` | `Mask Of Dispel` | `src_custom/spell_effects/mask_of_dispel.c` |
 | `activated_effects` | `Master Peace The True Dracoslaying King` | `src_custom/activated_effects/master_peace_the_true_dracoslaying_king.c` |
 | `spell_effects` | `Mausoleum Of The Emperor` | `src_custom/spell_effects/mausoleum_of_the_emperor.c` |
@@ -453,7 +450,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `permanent_effects` | `Evil Hero Inferno Wing` | `src_custom/permanent_effects/evil_hero_inferno_wing.c` |
 | `permanent_effects` | `Evil Hero Inferno Wing Backfire` | `src_custom/permanent_effects/evil_hero_inferno_wing_backfire.c` |
 | `activated_effects` | `Evil Hero Malicious Bane` | `src_custom/activated_effects/evil_hero_malicious_bane.c` |
-| `permanent_effects` | `Evil Hero Malicious Edge` | `src_custom/permanent_effects/evil_hero_malicious_edge.c` |
 | `permanent_effects` | `Evil Hero Malicious Fiend` | `src_custom/permanent_effects/evil_hero_malicious_fiend.c` |
 | `activated_effects` | `Evil Hero Neos Lord` | `src_custom/activated_effects/evil_hero_neos_lord.c` |
 | `activated_effects` | `Evil Hero Sinister Necrom` | `src_custom/activated_effects/evil_hero_sinister_necrom.c` |
@@ -480,7 +476,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Helshaddoll Hollow` | `src_custom/activated_effects/helshaddoll_hollow.c` |
 | `activated_effects` | `Herald Of Perfection` | `src_custom/activated_effects/herald_of_perfection.c` |
 | `activated_effects` | `Herald Of Ultimateness` | `src_custom/activated_effects/herald_of_ultimateness.c` |
-| `trap_effects` | `Humid Winds` | `src_custom/trap_effects/humid_winds.c` |
 | `trap_effects` | `Hysteric Party` | `src_custom/trap_effects/hysteric_party.c` |
 | `spell_effects` | `Hysteric Sign` | `src_custom/spell_effects/hysteric_sign.c` |
 | `spell_effects` | `Illusion Magic` | `src_custom/spell_effects/illusion_magic.c` |
@@ -924,7 +919,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Deep Sea Diva` | `src_custom/activated_effects/deep_sea_diva.c` |
 | `activated_effects` | `Diviner Of The Herald` | `src_custom/activated_effects/diviner_of_the_herald.c` |
 | `activated_effects` | `Elder Entity Norden` | `src_custom/activated_effects/elder_entity_norden.c` |
-| `activated_effects` | `Enraged Battle Ox` | `src_custom/activated_effects/enraged_battle_ox.c` |
 | `activated_effects` | `Fog King` | `src_custom/activated_effects/fog_king.c` |
 | `activated_effects` | `Gagagigo The Risen` | `src_custom/activated_effects/gagagigo_the_risen.c` |
 | `activated_effects` | `Golden Homunculus` | `src_custom/activated_effects/golden_homunculus.c` |
@@ -1024,7 +1018,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Invader of the Throne` | `src_custom/activated_effects/invader_of_the_throne.c` |
 | `spell_effects` | `Vengeful Bog Spirit` | `src_custom/spell_effects/vengeful_bog_spirit.c` |
 | `activated_effects` | `Amazoness Archer` | `src_custom/activated_effects/amazoness_archer.c` |
-|| `battle_effects` | `Elemental HERO Bladedge` | `src_custom/battle_effects/elemental_hero_bladedge.c` |
 || `activated_effects` | `Elemental HERO Bubbleman` | `src_custom/activated_effects/elemental_hero_bubbleman.c` |
 || `card_passives` | `Elemental HERO Wildheart` | `src_custom/card_passives/tyrant_dragon.c` |
 || `battle_effects` | `Harpie Lady 2` | `src_custom/battle_effects/harpie_lady_2.c` |

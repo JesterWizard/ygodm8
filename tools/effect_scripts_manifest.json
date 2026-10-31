@@ -1397,7 +1397,17 @@
     {"cardId": "ZERIEL", "trigger": "PERMANENT", "steps": [{"op": "SK_STAGE", "who": "SELF", "mode": "TEMP", "count": "ALL", "amount": 1, "filter": {"card_kind": "MONSTER", "type": "FAIRY"}}]},
     {"cardId": "ANCIENT_GEAR_GOLEM", "trigger": "RULE", "rules": ["PIERCING"]},
     {"cardId": "CYBER_END_DRAGON", "trigger": "RULE", "rules": ["PIERCING"]},
-    {"cardId": "CYBER_TWIN_DRAGON", "trigger": "RULE", "rules": ["EXTRA_ATTACK"]}
+    {"cardId": "CYBER_TWIN_DRAGON", "trigger": "RULE", "rules": ["EXTRA_ATTACK"]},
+    {"cardId": "DESTINY_HERO_DOUBLE_DUDE", "trigger": "RULE", "rules": ["EXTRA_ATTACK"]},
+    {"cardId": "ELEMENTAL_HERO_BLADEDGE", "trigger": "RULE", "rules": ["PIERCING"]},
+    {"cardId": "ELEMENTAL_HERO_PHOENIX_ENFORCER", "trigger": "RULE", "rules": ["CANNOT_BE_DESTROYED_BY_BATTLE"]},
+    {"cardId": "ELEMENTAL_HERO_SHINING_PHOENIX_ENFORCER", "trigger": "RULE", "rules": ["CANNOT_BE_DESTROYED_BY_BATTLE"]},
+    {"cardId": "ENRAGED_BATTLE_OX", "trigger": "RULE", "rules": ["PIERCING"], "grant": {"who": "SELF", "filter": {"card_kind": "MONSTER", "types": ["BEAST", "BEAST_WARRIOR", "WINGED_BEAST"], "face_up_only": true}}},
+    {"cardId": "EVIL_HERO_MALICIOUS_EDGE", "trigger": "RULE", "rules": ["PIERCING"]},
+    {"cardId": "GLADIATOR_BEAST_NEROKIUS", "trigger": "RULE", "rules": ["CANNOT_BE_DESTROYED_BY_BATTLE"]},
+    {"cardId": "HELIOS_TRICE_MEGISTUS", "trigger": "RULE", "rules": ["EXTRA_ATTACK_MONSTERS_ONLY"]},
+    {"cardId": "MAJESTIC_MECH_GORYU", "trigger": "RULE", "rules": ["PIERCING"]},
+    {"cardId": "HUMID_WINDS", "trigger": "TRAP_ON_OPP_TURN_START", "stays_on_field": true, "steps": [{"op": "SK_REQUIRE", "lp_min": 1001}, {"op": "SK_CHANGE_LP", "who": "SELF", "amount": -1000}, {"op": "SK_SEARCH", "count": 1, "filter": {"card_kind": "MONSTER", "name_contains": "Aroma"}}]}
   ],
   "effects": [
     {"cardId": "CARD_NONE", "kind": "SPELL", "type": "CONTINUOUS", "code": "ON_DAMAGE_CALC",

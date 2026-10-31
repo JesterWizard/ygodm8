@@ -132,7 +132,7 @@ class WhileTableTests(unittest.TestCase):
         defense = self.index[("OPP_ONLY_DEFENSE", "0")]
         self.assertIn(f"  {{ AMPHIBIOUS_BUGROTH_MK_3, EFFECT_RULE_DIRECT_ATTACK, {field} }},", text)
         self.assertIn(f"  {{ BLACK_TYRANNO, EFFECT_RULE_DIRECT_ATTACK, {defense} }},", text)
-        self.assertIn("EFFECT_RULE_ROW_COUNT 24", text)
+        self.assertIn("EFFECT_RULE_ROW_COUNT 32", text)
 
     def test_generated_script_row_carries_the_dancing_fairy_index(self):
         text = _read(TABLE_INC)

@@ -184,8 +184,6 @@ unsigned char CanActivateMAGICAL_PLANT_MANDRAGOLA(void);
 void ActivateMAGICAL_PLANT_MANDRAGOLAEffect(void);
 unsigned char CanActivateMAGICAL_SCIENTIST(void);
 void ActivateMAGICAL_SCIENTISTEffect(void);
-unsigned char CanActivateMAJESTIC_MECH_GORYU(void);
-void ActivateMAJESTIC_MECH_GORYUEffect(void);
 unsigned char CanActivateMASTER_PEACE_THE_TRUE_DRACOSLAYING_KING(void);
 void ActivateMASTER_PEACE_THE_TRUE_DRACOSLAYING_KINGEffect(void);
 unsigned char CanActivateMIRROR_FORCE_DRAGON(void);
@@ -764,8 +762,6 @@ unsigned char CanActivateDIVINER_OF_THE_HERALD(void);
 void ActivateDIVINER_OF_THE_HERALDEffect(void);
 unsigned char CanActivateELDER_ENTITY_NORDEN(void);
 void ActivateELDER_ENTITY_NORDENEffect(void);
-unsigned char CanActivateENRAGED_BATTLE_OX(void);
-void ActivateENRAGED_BATTLE_OXEffect(void);
 unsigned char CanActivateFOG_KING(void);
 void ActivateFOG_KINGEffect(void);
 unsigned char CanActivateGAGAGIGO_THE_RISEN(void);
@@ -810,8 +806,6 @@ unsigned char CanActivateHELIOS_DUO_MEGISTUS(void);
 void ActivateHELIOS_DUO_MEGISTUSEffect(void);
 unsigned char CanActivateHELIOS_THE_PRIMORDIAL_SUN(void);
 void ActivateHELIOS_THE_PRIMORDIAL_SUNEffect(void);
-unsigned char CanActivateHELIOS_TRICE_MEGISTUS(void);
-void ActivateHELIOS_TRICE_MEGISTUSEffect(void);
 unsigned char CanActivateLADY_OF_D(void);
 void ActivateLADY_OF_DEffect(void);
 unsigned char CanActivateLEVEL_EATER(void);
@@ -1718,10 +1712,6 @@ static void ActivateMonsterEffectBody(struct DuelCard *zone)
   }
   if (gMonEffect.id == MAGICAL_SCIENTIST) {
     ActivateMAGICAL_SCIENTISTEffect();
-    return;
-  }
-  if (gMonEffect.id == MAJESTIC_MECH_GORYU) {
-    ActivateMAJESTIC_MECH_GORYUEffect();
     return;
   }
   if (gMonEffect.id == MASTER_PEACE_THE_TRUE_DRACOSLAYING_KING) {
@@ -3217,10 +3207,6 @@ FAILED:
     ActivateELDER_ENTITY_NORDENEffect();
     return;
   }
-  if (gMonEffect.id == ENRAGED_BATTLE_OX) {
-    ActivateENRAGED_BATTLE_OXEffect();
-    return;
-  }
   if (gMonEffect.id == FOG_KING) {
     ActivateFOG_KINGEffect();
     return;
@@ -3308,10 +3294,6 @@ FAILED:
   }
   if (gMonEffect.id == HELIOS_THE_PRIMORDIAL_SUN) {
     ActivateHELIOS_THE_PRIMORDIAL_SUNEffect();
-    return;
-  }
-  if (gMonEffect.id == HELIOS_TRICE_MEGISTUS) {
-    ActivateHELIOS_TRICE_MEGISTUSEffect();
     return;
   }
   if (gMonEffect.id == LADY_OF_D) {
