@@ -1460,7 +1460,163 @@
     {"cardId": "DARKLORD_DESIRE", "trigger": "IGNITION", "steps": [{"op": "SK_STAGE", "mode": "SELF_TEMP", "amount": -2}, {"op": "SK_DESTROY", "who": "OPP", "zone": "MONSTERS", "count": 1, "pick": true}]},
     {"cardId": "DEEP_SEA_DIVA", "trigger": "ON_SUMMON", "steps": [{"op": "SK_SPECIAL_SUMMON", "from": "DECK", "count": 1, "filter": {"card_kind": "MONSTER", "type": "SEA_SERPENT", "level_max": 3}}]},
     {"cardId": "GRAVEKEEPERS_DESCENDANT", "trigger": "IGNITION", "opt": false, "steps": [{"op": "SK_TRIBUTE", "filter": {"card_kind": "MONSTER", "name_contains": "Gravekeeper", "face_up_only": true, "exclude_self": true}, "pick": true}, {"op": "SK_DESTROY", "who": "OPP", "zone": "FIELD", "count": 1, "pick": true}]},
-    {"cardId": "LADY_OF_D", "trigger": "RULE", "rules": ["CANNOT_BE_ATTACKED"], "grant": {"who": "SELF", "filter": {"card_kind": "MONSTER", "type": "DRAGON"}}}
+    {"cardId": "LADY_OF_D", "trigger": "RULE", "rules": ["CANNOT_BE_ATTACKED"], "grant": {"who": "SELF", "filter": {"card_kind": "MONSTER", "type": "DRAGON"}}},
+    {
+      "cardId": "ELEMENTAL_HERO_ESCURIDAO",
+      "trigger": "PERMANENT",
+      "steps": [
+        {
+          "op": "SK_STAGE_PER_COUNT",
+          "who": "SELF",
+          "zone": "GRAVEYARD",
+          "amount": 1,
+          "filter": {
+            "card_kind": "MONSTER",
+            "name_contains": "Elemental HERO"
+          }
+        }
+      ]
+    },
+    {
+      "cardId": "ELEMENTAL_HERO_NECROID_SHAMAN",
+      "trigger": "ON_SUMMON",
+      "meta": "DESTROY",
+      "steps": [
+        {
+          "op": "SK_DESTROY",
+          "who": "OPP",
+          "zone": "MONSTERS",
+          "count": 1,
+          "pick": true
+        },
+        {
+          "op": "SK_SPECIAL_SUMMON",
+          "from": "GRAVEYARD",
+          "from_who": "OPP",
+          "to_who": "OPP",
+          "count": 1,
+          "filter": {
+            "card_kind": "MONSTER"
+          }
+        }
+      ]
+    },
+    {
+      "cardId": "ELEMENTAL_HERO_BLAZEMAN",
+      "trigger": "ON_SUMMON",
+      "meta": "SEARCH",
+      "steps": [
+        {
+          "op": "SK_SEARCH",
+          "count": 1,
+          "filter": {
+            "card_id": "POLYMERIZATION"
+          }
+        }
+      ]
+    },
+    {
+      "cardId": "ROCKET_HERMOS_CANNON",
+      "trigger": "RULE",
+      "rules": [
+        "EXTRA_ATTACK"
+      ]
+    },
+    {
+      "cardId": "RETURN_OF_THE_DRAGON_LORDS",
+      "kind": "SPELL",
+      "trigger": "ACTIVATE",
+      "meta": "NONE",
+      "steps": [
+        {
+          "op": "SK_SPECIAL_SUMMON",
+          "from": "GRAVEYARD",
+          "count": 1,
+          "filter": {
+            "card_kind": "MONSTER",
+            "type": "DRAGON",
+            "level_min": 7,
+            "level_max": 8
+          }
+        }
+      ]
+    },
+    {
+      "cardId": "THE_MELODY_OF_AWAKENING_DRAGON",
+      "kind": "SPELL",
+      "trigger": "ACTIVATE",
+      "meta": "SEARCH",
+      "steps": [
+        {
+          "op": "SK_DISCARD",
+          "who": "SELF",
+          "count": 1,
+          "pick": true
+        },
+        {
+          "op": "SK_SEARCH",
+          "count": 2,
+          "filter": {
+            "card_kind": "MONSTER",
+            "type": "DRAGON",
+            "atk_min": 3000,
+            "def_max": 2500
+          }
+        }
+      ]
+    },
+    {
+      "cardId": "MICHAEL_THE_ARCH_LIGHTSWORN",
+      "trigger": "IGNITION",
+      "steps": [
+        {
+          "op": "SK_REQUIRE",
+          "lp_min": 1000
+        },
+        {
+          "op": "SK_BANISH",
+          "who": "BOTH",
+          "zone": "FIELD",
+          "count": 1,
+          "pick": true
+        },
+        {
+          "op": "SK_CHANGE_LP",
+          "who": "SELF",
+          "amount": -1000
+        }
+      ]
+    },
+    {
+      "cardId": "CORAL_DRAGON",
+      "trigger": "IGNITION",
+      "steps": [
+        {
+          "op": "SK_DISCARD",
+          "who": "SELF",
+          "count": 1,
+          "pick": true
+        },
+        {
+          "op": "SK_DESTROY",
+          "who": "OPP",
+          "zone": "FIELD",
+          "count": 1,
+          "pick": true
+        }
+      ]
+    },
+    {
+      "cardId": "MAGNA_DRAGO",
+      "trigger": "ON_BATTLE_DAMAGE",
+      "steps": [
+        {
+          "op": "SK_STAGE",
+          "mode": "SELF_PERM",
+          "amount": 1
+        }
+      ]
+    }
   ],
   "effects": [
     {"cardId": "CARD_NONE", "kind": "SPELL", "type": "CONTINUOUS", "code": "ON_DAMAGE_CALC",

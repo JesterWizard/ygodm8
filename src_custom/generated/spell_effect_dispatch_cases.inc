@@ -650,9 +650,6 @@
     case REPTILIANNE_SPAWN:
       EffectREPTILIANNE_SPAWN();
       return;
-    case RETURN_OF_THE_DRAGON_LORDS:
-      EffectRETURN_OF_THE_DRAGON_LORDS();
-      return;
     case RIRYOKU:
       EffectRiryoku();
       return;
@@ -754,9 +751,6 @@
       return;
     case THE_LAW_OF_THE_NORMAL:
       EffectTHE_LAW_OF_THE_NORMAL();
-      return;
-    case THE_MELODY_OF_AWAKENING_DRAGON:
-      EffectTHE_MELODY_OF_AWAKENING_DRAGON();
       return;
     case THE_SACRED_WATERS_IN_THE_SKY:
       EffectTHE_SACRED_WATERS_IN_THE_SKY();

@@ -56,7 +56,6 @@
 #include "cold_wave.h"
 #include "elemental_hero_sunrise.h"
 #include "elemental_hero_absolute_zero.h"
-#include "elemental_hero_blazeman.h"
 #include "iofiel.h"
 #include "athena.h"
 #include "archlord_kristya.h"
@@ -76,7 +75,6 @@
 #include "hidden_temples_of_necrovalley.h"
 #include "parallel_world_fusion.h"
 #include "power_filter.h"
-#include "return_of_the_dragon_lords.h"
 #include "shining_sarcophagus.h"
 #include "el_shaddoll_winda.h"
 #include "el_shaddoll_anoyatyllis.h"
@@ -139,7 +137,6 @@ extern void CheckWinConditionExodia(unsigned char);
 extern void TryActivatingPermanentEffects(void);
 
 u8 ElementalHeroElectrum_ApplyDynamicZoneStats(struct DuelCard *zone);
-u8 ElementalHeroEscuridao_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 ElementalHeroHeat_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 SeraphimBlaster_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 GreatMajuGarzett_ApplyDynamicZoneStats(struct DuelCard *zone);
@@ -159,7 +156,6 @@ u8 MontageDragon_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 MorphtronicClocken_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 MorphtronicVideon_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 MucusYolk_ApplyDynamicZoneStats(struct DuelCard *zone);
-u8 MagnaDrago_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 TheCalculator_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 TyrannoInfinity_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 TheAgentOfForceMars_ApplyDynamicZoneStats(struct DuelCard *zone);
@@ -496,8 +492,6 @@ static enum DuelActionResult PlaceMonsterFromId(u8 turnDuelist, u16 monsterId, s
     if (_summonAnim == TRUE)
       FinishSummonAnimation();
   }
-  /* ponytail: on-summon text after field draw (Blazeman popup). */
-  TryElementalHeroBlazemanOnMonsterPlacement(summonZone);
   TryTheWickedDreadrootEffectTextOnMonsterPlacement(summonZone);
   TryIofielOnMonsterPlacement(summonZone);
   TryAthenaOnMonsterPlacement(summonZone);
@@ -737,7 +731,6 @@ enum DuelActionResult Duel_DestroyZone(struct DuelCard *zone, u8 graveyardDuelis
       || FieldBarrier_PreventsFieldSpellDestroy(zone)
       || ForbiddenDress_IsDestroyImmune(zone)
       || GladiatorBeastsBattleArchfiendShield_PreventsDestruction(zone)
-      || ReturnOfTheDragonLords_TryProtectDragon(zone)
       || ShiningSarcophagus_PreventsDestroy(zone)
       || ElShaddollWinda_PreventsDestroy(zone)
       || AmazonessScouts_PreventsDestroy(zone)
@@ -1712,7 +1705,6 @@ static const struct DuelDynamicZoneStat sDynamicZoneStats[] __attribute__((secti
   { MORPHTRONIC_CLOCKEN, MorphtronicClocken_ApplyDynamicZoneStats },
   { MORPHTRONIC_VIDEON, MorphtronicVideon_ApplyDynamicZoneStats },
   { MUCUS_YOLK, MucusYolk_ApplyDynamicZoneStats },
-  { MAGNA_DRAGO, MagnaDrago_ApplyDynamicZoneStats },
   { THE_CALCULATOR, TheCalculator_ApplyDynamicZoneStats },
   { TYRANNO_INFINITY, TyrannoInfinity_ApplyDynamicZoneStats },
   { THE_AGENT_OF_FORCE_MARS, TheAgentOfForceMars_ApplyDynamicZoneStats },
@@ -1721,8 +1713,6 @@ static const struct DuelDynamicZoneStat sDynamicZoneStats[] __attribute__((secti
   { ELEMENTAL_HERO_KNOSPE, ElementalHeroKnospe_ApplyDynamicZoneStats },
   { ELEMENTAL_HERO_POISON_ROSE, ElementalHeroPoisonRose_ApplyDynamicZoneStats },
   { ELEMENTAL_HERO_ABSOLUTE_ZERO, ElementalHeroAbsoluteZero_ApplyDynamicZoneStats },
-  { ELEMENTAL_HERO_ESCURIDAO, ElementalHeroEscuridao_ApplyDynamicZoneStats },
-  { ELEMENTAL_HERO_BLAZEMAN, ElementalHeroBlazeman_ApplyDynamicZoneStats },
   { CHIMERATECH_OVERDRAGON, ChimeratechOverdragon_ApplyDynamicZoneStats },
   { CHIMERATECH_FORTRESS_DRAGON, ChimeratechFortressDragon_ApplyDynamicZoneStats },
   { CHIMERATECH_MEGAFLEET_DRAGON, ChimeratechMegafleetDragon_ApplyDynamicZoneStats },

@@ -57,7 +57,6 @@
 #include "morphtronic_lantron.h"
 #include "orichalcos_shunoros.h"
 #include "evil_hero_inferno_wing.h"
-#include "magna_drago.h"
 #include "mucus_yolk.h"
 #include "beast_machine_king_barbaros_ur.h"
 #include "neos_wiseman.h"
@@ -431,7 +430,6 @@ void CheckGraveyardAndLoserFlags__Replacement(void) {
   ApplyAmazonessTraineeBattleEffect();
   ApplyTurboRocketBattleEffect();
   ApplyEvilHeroInfernoWingBattleEffect();
-  ApplyMagnaDragoBattleEffect();
   ApplyMucusYolkBattleEffect();
   ApplyNeosWisemanBattleEffect();
   ApplyAndroSphinxBattleEffect();

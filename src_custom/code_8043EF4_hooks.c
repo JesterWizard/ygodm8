@@ -66,7 +66,6 @@
 #include "destiny_hero_celestial.h"
 #include "amazoness_princess.h"
 #include "elemental_hero_sunrise.h"
-#include "elemental_hero_blazeman.h"
 #include "the_suppression_pluto.h"
 #include "hyper_hammerhead.h"
 #include "neo_spacian_grand_mole.h"
@@ -91,7 +90,6 @@
 #include "chimeratech_overdragon.h"
 #include "black_luster_soldier_envoy_of_the_beginning.h"
 #include "elemental_hero_gaia.h"
-#include "elemental_hero_necroid_shaman.h"
 #include "elemental_hero_plasma_vice.h"
 #include "hero_flash.h"
 #include "morphtronic_boarden.h"
@@ -1600,13 +1598,11 @@ void sub_80449D8__Replacement(void)
     if (_summonAnim == TRUE)
       FinishSummonAnimation();
   }
-  /* ponytail: on-summon text after field draw so Blazeman is visible. */
   if (placedRow == PLAYER_MONSTER_ROW || placedRow == OPPONENT_MONSTER_ROW) {
     FinishTheTripperMercuryTributeSummon(
         gFixedZones[placedRow][placedCol], placedRow, placedCol);
     FinishTheWickedAvatarTributeSummon(
         gFixedZones[placedRow][placedCol], placedRow, placedCol);
-    TryElementalHeroBlazemanOnMonsterPlacement(gFixedZones[placedRow][placedCol]);
     TryTheWickedDreadrootEffectTextOnMonsterPlacement(gFixedZones[placedRow][placedCol]);
     TryIofielOnMonsterPlacement(gFixedZones[placedRow][placedCol]);
     TryAthenaOnMonsterPlacement(gFixedZones[placedRow][placedCol]);

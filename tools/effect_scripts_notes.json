@@ -208,6 +208,12 @@
         "note": "Activate = continuous place; battle destroy via battle_effects"
       }
     ],
+    "CORAL_DRAGON": [
+      {
+        "entry": "IGNITION",
+        "note": "The discard is a player pick (IGNITION cancel aborts) and the destroy is a cursor pick; the AI picks automatically. The FIELD zone includes monsters first, then Spells and Traps, as the C does. Gods are skipped by SK_DESTROY."
+      }
+    ],
     "CURE_MERMAID": [
       {
         "entry": "ON_STANDBY",
@@ -435,6 +441,18 @@
         "note": "Suggested: If this card attacks a Defense Position monster, inflict piercing battle damage to your opponent."
       }
     ],
+    "ELEMENTAL_HERO_BLAZEMAN": [
+      {
+        "entry": "ON_SUMMON",
+        "note": "The printed 'You can' is optional. The skeleton adds it automatically, as the current code does."
+      }
+    ],
+    "ELEMENTAL_HERO_ESCURIDAO": [
+      {
+        "entry": "PERMANENT",
+        "note": "100 ATK per E-HERO -> 500 ATK and DEF per E-HERO (rounded up to the 500 minimum, so 5x the printed gain). The stage also moves DEF by 500 per E-HERO, which the printed text does not give."
+      }
+    ],
     "ELEMENTAL_HERO_FLAME_WINGMAN": [
       {
         "entry": "ON_BATTLE_DESTROYS",
@@ -445,6 +463,12 @@
       {
         "entry": "ON_END_PHASE",
         "note": "Suggested: During each of your End Phases: inflict 200 damage to your opponent for each face-up Elemental HERO monster you control."
+      }
+    ],
+    "ELEMENTAL_HERO_NECROID_SHAMAN": [
+      {
+        "entry": "ON_SUMMON",
+        "note": "The printed revive is the player's choice from the opponent's GY. The skeleton takes the newest monster automatically (SK_SPECIAL_SUMMON has no pick). A full opponent monster row is a risk: the gate counts zones before the destroy (EffectSkeleton_StepFreesMonsterZone covers only SK_SEND_SELF_TO_GY). Please verify."
       }
     ],
     "ELEMENTAL_HERO_OCEAN": [
@@ -778,6 +802,12 @@
         "note": "Approved: When your opponent activates a Spell Card: negate it and destroy it."
       }
     ],
+    "MAGNA_DRAGO": [
+      {
+        "entry": "ON_BATTLE_DAMAGE",
+        "note": "200 ATK per hit -> 500 ATK and DEF per hit (rounded up to the 500 minimum, 2.5x the printed gain). The stage also moves DEF by 500 per hit, which the printed text does not give."
+      }
+    ],
     "MAJESTIC_MECH_GORYU": [
       {
         "entry": "RULE",
@@ -844,6 +874,12 @@
       {
         "entry": "RULE",
         "note": "Approved: While Umi is face-up on the field, this card can attack twice during the same Battle Phase."
+      }
+    ],
+    "MICHAEL_THE_ARCH_LIGHTSWORN": [
+      {
+        "entry": "IGNITION",
+        "note": "Order: the entry picks the target first and pays 1000 LP after it, as the current C does (so a cancelled pick costs no LP). The printed text says pay first. The pick is a cursor choice; the AI picks automatically. Once per turn comes from the IGNITION OPT mark."
       }
     ],
     "MIRAGE_OF_NIGHTMARE": [
@@ -1016,6 +1052,12 @@
         "note": "The RULE is unconditional (it also applies while face-down). The printed text has no face-up condition, so the C face-up check (reptilianne_naga.c:14) is dropped. The battler ATK-zero and End Phase effects are dropped."
       }
     ],
+    "RETURN_OF_THE_DRAGON_LORDS": [
+      {
+        "entry": "ACTIVATE",
+        "note": "The player's choice from a GY menu (when several eligible Dragons) becomes the newest-first automatic pick. The GY-banish replacement is dropped."
+      }
+    ],
     "RING_OF_DESTRUCTION": [
       {
         "entry": "TRAP_ON_OPP_TURN_START",
@@ -1038,6 +1080,12 @@
       {
         "entry": "TRAP_ON_BATTLE_DAMAGE_DEALT",
         "note": "Designer decision (B2): when a monster you control inflicts battle damage to your opponent, your opponent sends the top card of their Deck to the GY. Stays face-up. The Pyramid of Light summon and the half-DEF damage are dropped."
+      }
+    ],
+    "ROCKET_HERMOS_CANNON": [
+      {
+        "entry": "RULE",
+        "note": "EXTRA_ATTACK unlocks one more attack via the once-per-turn mark (docs, effect-data-system: 'EXTRA_ATTACK shares a bit with once-per-turn effects'), not a per-Battle-Phase unlock. Equip and piercing are dropped."
       }
     ],
     "ROPE_OF_LIFE": [
@@ -1276,6 +1324,12 @@
       {
         "entry": "ON_END_PHASE",
         "note": "The C path is a menu IGNITION at any time; the entry fires in your End Phase. name_contains 'Forbidden One' covers the five cards (Exodia the Forbidden One and the four limbs). The SK_ADD_FROM_GY step needs a free hand slot."
+      }
+    ],
+    "THE_MELODY_OF_AWAKENING_DRAGON": [
+      {
+        "entry": "ACTIVATE",
+        "note": "The code lets the player pick the two Dragons from a Deck menu. SK_SEARCH takes the first matches from the top of the Deck automatically."
       }
     ],
     "THE_THING_IN_THE_CRATER": [

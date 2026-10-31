@@ -19196,10 +19196,10 @@
       "password": [3, 3, 5, 7, 4, 8, 0, 6],
       "description": {
         "symbol": "gDescription_ElementalHeroEscuridao",
-        "pages": "1 Elemental HERO monster + 1 DARK monster Must be Fusion Summoned and cannot be Special Summoned by other ways. This card gains 100 ATK for each Elemental HERO monster in your Graveyard."
+        "pages": "1 Elemental HERO monster + 1 DARK monster Must be Fusion Summoned and cannot be Special Summoned by other ways. This card gains 500 ATK and DEF for each Elemental HERO monster in your Graveyard."
       },
       "effect_texts": {
-        "popup_1": "This card gains 100 ATK for each Elemental HERO monster in your Graveyard."
+        "popup_1": "This card gains 500 ATK and DEF for each Elemental HERO monster in your Graveyard."
       }
     },
     {
@@ -19262,10 +19262,10 @@
       "password": [8, 1, 0, 0, 3, 5, 0, 0],
       "description": {
         "symbol": "gDescription_ElementalHeroNecroidShaman",
-        "pages": "Elemental HERO Wildheart + Elemental HERO Necroshade Must be Fusion Summoned and cannot be Special Summoned by other ways. When this card is Special Summoned: Target 1 monster your opponent controls; destroy that target, then Special Summon 1 monster from your opponent's Graveyard to their side of the field."
+        "pages": "Elemental HERO Wildheart + Elemental HERO Necroshade Must be Fusion Summoned and cannot be Special Summoned by other ways. When this card is Fusion Summoned: Target 1 monster your opponent controls; destroy that target, then Special Summon 1 monster from your opponent's Graveyard to their side of the field."
       },
       "effect_texts": {
-        "popup_1": "Destroy 1 opponent monster, Then revive 1 monster from the opponent's graveyard."
+        "popup_1": "When this card is Fusion Summoned: Target 1 monster your opponent controls; destroy that target, then Special Summon 1 monster from your opponent's Graveyard to their side of the field."
       }
     },
     {
@@ -19553,21 +19553,19 @@
       "attribute": "ATTRIBUTE_FIRE",
       "type": "TYPE_WARRIOR",
       "color": "EFFECT_CARD",
-      "monsterEffect": "MONSTER_EFFECT_ELEMENTAL_HERO_BLAZEMAN",
+      "monsterEffect": 0,
       "spellEffect": 2,
       "trapEffect": 0,
       "cost": 289,
       "password": [6, 3, 0, 6, 0, 2, 3, 8],
       "description": {
         "symbol": "gDescription_ElementalHeroBlazeman",
-        "pages": "If this card is Normal or Special Summoned: You can add 1 Polymerization from your Deck to your hand. During your Main Phase: You can activate this effect; you cannot Special Summon monsters for the rest of this turn, except Fusion Monsters, also send 1 Elemental HERO monster from your Deck to the GY, except Elemental HERO Blazeman, and if you do, this card's Attribute and ATK/DEF become the same as the monster sent to the GY, until the end of this turn. You can only use 1 Elemental HERO Blazeman effect per turn, and only once that turn."
+        "pages": "If this card is Normal or Special Summoned: You can add 1 Polymerization from your Deck to your hand."
       },
       "effect_texts": {
-        "popup_1": "Add 1 Polymerization from your Deck to your hand.",
-        "popup_2": "Discard 1 Elemental HERO; copy its Attribute and ATK/DEF this turn."
+        "popup_1": "If this card is Normal or Special Summoned: You can add 1 Polymerization from your Deck to your hand."
       },
-      "lock_after_activation": false,
-      "effect_usage": "once_per_turn"
+      "lock_after_activation": false
     },
     {
       "card_const": "ELEMENTAL_HERO_STRATOS",
@@ -25087,10 +25085,10 @@
       "password": [4, 6, 3, 5, 4, 1, 1, 3],
       "description": {
         "symbol": "gDescription_RocketHermosCannon",
-        "pages": "Must be Special Summoned with The Claw of Hermos, using a Warrior monster. If this card is Special Summoned: Target 1 other face-up monster on the field; equip this card to it. It can make a second attack during each Battle Phase, also, if it attacks a Defense Position monster, inflict piercing battle damage to your opponent."
+        "pages": "Must be Special Summoned with The Claw of Hermos, using a Warrior monster. It can make a second attack during each Battle Phase."
       },
       "effect_texts": {
-        "popup_1": "If this card is Special Summoned: Target 1 other face-up monster on the field; equip this card to it. It can make a second attack during each Battle Phase, also, if it attacks a Defense Position monster, inflict piercing battle damage to your opponent."
+        "popup_1": "It can make a second attack during each Battle Phase."
       }
     },
     {
@@ -30295,11 +30293,10 @@
       "password": [0, 6, 8, 5, 3, 2, 5, 4],
       "description": {
         "symbol": "gDescription_ReturnOfTheDragonLords",
-        "pages": "Target 1 Level 7 or 8 Dragon monster in your GY; Special Summon it. If a Dragon monster(s) you control would be destroyed by battle or card effect, you can banish this card from your GY instead."
+        "pages": "Target 1 Level 7 or 8 Dragon monster in your Graveyard; Special Summon it."
       },
       "effect_texts": {
-        "popup_1": "Target 1 Level 7 or 8 Dragon monster in your GY; Special Summon it.",
-        "popup_2": "If a Dragon monster(s) you control would be destroyed by battle or card effect, you can banish this card from your GY instead."
+        "popup_1": "Target 1 Level 7 or 8 Dragon monster in your Graveyard; Special Summon it."
       }
     },
     {
@@ -30816,7 +30813,7 @@
         "pages": "Discard 1 card; add up to 2 Dragon monsters with 3000 or more ATK and 2500 or less DEF from your Deck to your hand."
       },
       "effect_texts": {
-        "popup_1": "Discard 1; add up to 2 high-ATK Dragons."
+        "popup_1": "Discard 1 card; add up to 2 Dragon monsters with 3000 or more ATK and 2500 or less DEF from your Deck to your hand."
       }
     },
     {
@@ -34206,10 +34203,10 @@
       "password": [0, 4, 7, 7, 9, 8, 2, 3],
       "description": {
         "symbol": "gDescription_MichaelTheArchLightsworn",
-        "pages": "1 Tuner + 1 or more non-Tuner LIGHT monsters Once per turn: You can pay 1000 LP, then target 1 card on the field; banish that target. When this card is destroyed: You can target any number of other Lightsworn monsters in your Graveyard; shuffle them into the Deck, and if you do, you gain 300 LP for each returned card. Once per turn, during your End Phase: Send the top 3 cards of your Deck to the Graveyard."
+        "pages": "1 Tuner + 1 or more non-Tuner LIGHT monsters Once per turn: You can pay 1000 LP, then target 1 card on the field; banish that target."
       },
       "effect_texts": {
-        "popup_1": "Banish for LP; recycle LS; mill 3."
+        "popup_1": "Once per turn: You can pay 1000 LP, then target 1 card on the field; banish that target."
       }
     },
     {
@@ -36140,12 +36137,10 @@
       "password": [4, 2, 5, 6, 6, 6, 0, 2],
       "description": {
         "symbol": "gDescription_CoralDragon",
-        "pages": "1 Tuner + 1+ non-Tuner monsters Once per turn: You can discard 1 card, then target 1 card your opponent controls; destroy it. If this Synchro Summoned card is sent from the field to the GY: You can draw 1 card. You can only use this effect of Coral Dragon once per turn."
+        "pages": "1 Tuner + 1+ non-Tuner monsters Once per turn: You can discard 1 card, then target 1 card your opponent controls; destroy it."
       },
       "effect_texts": {
-        "popup_1": "Once per turn: You can discard 1 card, then target 1 card your opponent controls; destroy it.",
-        "popup_2": "If this Synchro Summoned card is sent from the field to the GY: You can draw 1 card.",
-        "popup_3": "You can only use this effect of Coral Dragon once per turn."
+        "popup_1": "Once per turn: You can discard 1 card, then target 1 card your opponent controls; destroy it."
       }
     },
     {
@@ -37214,10 +37209,10 @@
       "password": [3, 6, 7, 5, 0, 4, 1, 2],
       "description": {
         "symbol": "gDescription_MagnaDrago",
-        "pages": "If this card inflicts battle damage to your opponent: It gains 200 ATK."
+        "pages": "If this card inflicts battle damage to your opponent: It gains 500 ATK and DEF."
       },
       "effect_texts": {
-        "popup_1": "If this card inflicts battle damage to your opponent: It gains 200 ATK."
+        "popup_1": "If this card inflicts battle damage to your opponent: It gains 500 ATK and DEF."
       }
     },
     {

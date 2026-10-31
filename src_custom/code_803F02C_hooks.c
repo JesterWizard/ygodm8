@@ -94,7 +94,6 @@
 #include "seraphim_blaster.h"
 #include "elemental_hero_gaia.h"
 #include "elemental_hero_absolute_zero.h"
-#include "elemental_hero_blazeman.h"
 #include "elemental_hero_the_shining.h"
 #include "monster_effect_usage.h"
 #include "effect_events.h"
@@ -480,7 +479,6 @@ void InitBoard__Replacement(void) {
   gElementalHeroCoreRevivePending = FALSE;
   ClearElementalHeroSunriseOptFlags();
   ClearElementalHeroSunriseDestroyPending();
-  ClearElementalHeroBlazemanTurnState();
   ClearCyberneticFusionSupport();
   AmazonessSecretArts_ClearExtraMaterial();
   PowerBond_ClearState();
@@ -743,7 +741,6 @@ void ClearZone__Replacement(struct DuelCard *zone) {
   SeraphimBlaster_OnZoneCleared(zone);
   ElementalHeroGaia_OnZoneCleared(zone);
   ElementalHeroAbsoluteZero_OnZoneCleared(zone);
-  ElementalHeroBlazeman_OnZoneCleared(zone);
   ElementalHeroTheShining_OnZoneCleared(zone);
 
   if (zone->id == THE_GRAND_JUPITER)
@@ -849,7 +846,6 @@ void CopyCard__Replacement(struct DuelCard *dst, struct DuelCard *src)
     TryTheWickedDreadrootOnMonsterPlacement(dst);
     TryElementalHeroSunriseOnMonsterPlacement(dst);
     TryElementalHeroAbsoluteZeroOnMonsterPlacement(dst);
-    /* Blazeman on-summon runs only from placement paths that update field gfx first. */
   }
 }
 
@@ -927,7 +923,6 @@ void UnlockCardsInRow__Replacement(unsigned char turnRow)
     ClearChimeratechOverdragonAttacksUsed();
     ClearElementalHeroSunriseOptFlags();
     ClearElementalHeroIceEdgeDirectAttackFlags();
-    ClearElementalHeroBlazemanTurnState();
     ClearCyberneticFusionSupport();
     AmazonessSecretArts_ClearExtraMaterial();
   }

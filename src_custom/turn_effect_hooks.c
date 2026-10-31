@@ -17,7 +17,6 @@
 #include "morphtronic_lantron.h"
 #include "jenis_lightsworn_mender.h"
 #include "raiden_hand_of_the_lightsworn.h"
-#include "michael_the_arch_lightsworn.h"
 #include "cannot_attack_this_turn.h"
 #include "morphtronic_magnen_bar.h"
 #include "destiny_hero_doom_lord.h"
@@ -441,9 +440,6 @@ void TryActivatingTurnEffects__Replacement(void) {
   if (IsDuelOver() == 1)
     return;
   TryApplyJenisEndPhase();
-  if (IsDuelOver() == 1)
-    return;
-  TryApplyMichaelEndPhase();
   if (IsDuelOver() == 1)
     return;
   DestinyHeroDoomLord_ClearAttackLockAtEndPhase();

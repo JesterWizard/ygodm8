@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `988` effects
+- `981` effects
 
 ## Tally
 
@@ -171,7 +171,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Chaos Emperor Dragon Envoy Of The End` | `src_custom/activated_effects/chaos_emperor_dragon_envoy_of_the_end.c` |
 | `permanent_effects` | `Elemental Hero The Shining` | `src_custom/permanent_effects/elemental_hero_the_shining.c` |
 | `battle_effects` | `Elemental Hero Inferno` | `src_custom/battle_effects/elemental_hero_inferno.c` |
-| `activated_effects` | `Elemental Hero Necroid Shaman` | `src_custom/activated_effects/elemental_hero_necroid_shaman.c` |
 | `battle_effects` | `Elemental Hero Plasma Vice` | `src_custom/battle_effects/elemental_hero_plasma_vice.c` |
 | `activated_effects` | `Elemental Hero Plasma Vice` | `src_custom/activated_effects/elemental_hero_plasma_vice.c` |
 | `spell_effects` | `Fusion Recovery` | `src_custom/spell_effects/fusion_recovery.c` |
@@ -511,7 +510,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `spell_effects` | `Reptilianne Spawn` | `src_custom/spell_effects/reptilianne_spawn.c` |
 | `activated_effects` | `Reptilianne Vaskii` | `src_custom/activated_effects/reptilianne_vaskii.c` |
 | `permanent_effects` | `Reptilianne Viper` | `src_custom/permanent_effects/reptilianne_viper.c` |
-| `spell_effects` | `Return Of The Dragon Lords` | `src_custom/spell_effects/return_of_the_dragon_lords.c` |
 | `trap_effects` | `Rise Of The Snake Deity` | `src_custom/trap_effects/rise_of_the_snake_deity.c` |
 | `spell_effects` | `Secrets Of Dark Magic` | `src_custom/spell_effects/secrets_of_dark_magic.c` |
 | `trap_effects` | `Serpent Suppression` | `src_custom/trap_effects/serpent_suppression.c` |
@@ -532,7 +530,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `spell_effects` | `That Grass Looks Greener` | `src_custom/spell_effects/that_grass_looks_greener.c` |
 | `permanent_effects` | `The Dark Magicians` | `src_custom/permanent_effects/the_dark_magicians.c` |
 | `spell_effects` | `The Gaze Of Timaeus` | `src_custom/spell_effects/the_gaze_of_timaeus.c` |
-| `spell_effects` | `The Melody Of Awakening Dragon` | `src_custom/spell_effects/the_melody_of_awakening_dragon.c` |
 | `turn_effects` | `The White Stone Of Ancients` | `src_custom/turn_effects/the_white_stone_of_ancients.c` |
 | `permanent_effects` | `The White Stone Of Legend` | `src_custom/permanent_effects/the_white_stone_of_legend.c` |
 | `permanent_effects` | `Timeaeus The United Magical Dragon` | `src_custom/permanent_effects/timeaeus_the_united_magical_dragon.c` |
@@ -666,7 +663,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Lumina Twilightsworn Shaman` | `src_custom/activated_effects/lumina_twilightsworn_shaman.c` |
 | `activated_effects` | `Lyla Twilightsworn Enchantress` | `src_custom/activated_effects/lyla_twilightsworn_enchantress.c` |
 | `spell_effects` | `March Of The Dark Brigade` | `src_custom/spell_effects/march_of_the_dark_brigade.c` |
-| `activated_effects` | `Michael The Arch Lightsworn` | `src_custom/activated_effects/michael_the_arch_lightsworn.c` |
 | `activated_effects` | `Minerva Lightsworn Maiden` | `src_custom/activated_effects/minerva_lightsworn_maiden.c` |
 | `activated_effects` | `Minerva The Athenian Lightsworn` | `src_custom/activated_effects/minerva_the_athenian_lightsworn.c` |
 | `activated_effects` | `Minerva The Exhalted Lightsworn` | `src_custom/activated_effects/minerva_the_exhalted_lightsworn.c` |
@@ -737,7 +733,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Beast Machine King Barbaros Ur` | `src_custom/activated_effects/beast_machine_king_barbaros_ur.c` |
 | `spell_effects` | `Chain Summoning` | `src_custom/spell_effects/chain_summoning.c` |
 | `activated_effects` | `Chaos Ancient Gear Giant` | `src_custom/activated_effects/chaos_ancient_gear_giant.c` |
-| `activated_effects` | `Coral Dragon` | `src_custom/activated_effects/coral_dragon.c` |
 | `activated_effects` | `Crimson Blader` | `src_custom/activated_effects/crimson_blader.c` |
 | `activated_effects` | `Crimson Dragon` | `src_custom/activated_effects/crimson_dragon.c` |
 | `trap_effects` | `Cross Dimensonal Duel` | `src_custom/trap_effects/cross_dimensonal_duel.c` |
@@ -777,7 +772,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Life Stream Dragon` | `src_custom/activated_effects/life_stream_dragon.c` |
 | `trap_effects` | `Macro Cosmos` | `src_custom/trap_effects/macro_cosmos.c` |
 | `trap_effects` | `Magical Arm Shield` | `src_custom/trap_effects/magical_arm_shield.c` |
-| `activated_effects` | `Magna Drago` | `src_custom/activated_effects/magna_drago.c` |
 | `activated_effects` | `Mirage Dragon` | `src_custom/activated_effects/mirage_dragon.c` |
 | `activated_effects` | `Montage Dragon` | `src_custom/activated_effects/montage_dragon.c` |
 | `trap_effects` | `Morphtronic Bind` | `src_custom/trap_effects/morphtronic_bind.c` |
@@ -982,7 +976,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 || `turn_effects` | `Blue-Eyes Chaos Dragon` | `src_custom/turn_effects/blue_eyes_chaos_dragon.c` |
 || `card_passives` | `Blue-Eyes Chaos Dragon` | `src_custom/god_card_hooks.c` |
 || `permanent_effects` | `The Agent of Force - Mars` | `src_custom/permanent_effects/the_agent_of_force_mars.c` |
-| `activated_effects` | `Elemental HERO Blazeman` | `src_custom/activated_effects/elemental_hero_blazeman.c` |
 | `activated_effects` | `Elemental HERO Gaia` | `src_custom/activated_effects/elemental_hero_gaia.c` |
 | `permanent_effects` | `Elemental HERO Flash` | `src_custom/permanent_effects/elemental_hero_flash.c` |
 | `permanent_effects` | `Elemental HERO Heat` | `src_custom/permanent_effects/elemental_hero_heat.c` |

@@ -46,11 +46,9 @@
 #include "elemental_hero_sunrise.h"
 #include "elemental_hero_absolute_zero.h"
 #include "elemental_hero_gaia.h"
-#include "elemental_hero_necroid_shaman.h"
 #include "elemental_hero_plasma_vice.h"
 #include "elemental_hero_terra_firma.h"
 #include "elemental_hero_ice_edge.h"
-#include "elemental_hero_blazeman.h"
 #include "chiron_the_mage.h"
 #include "chaos_emperor_dragon_envoy_of_the_end.h"
 #include "lyrilusc_independent_nightingale.h"
@@ -479,8 +477,6 @@ unsigned char CanActivateLUMINA_TWILIGHTSWORN_SHAMAN(void);
 void ActivateLUMINA_TWILIGHTSWORN_SHAMANEffect(void);
 unsigned char CanActivateLYLA_TWILIGHTSWORN_ENCHANTRESS(void);
 void ActivateLYLA_TWILIGHTSWORN_ENCHANTRESSEffect(void);
-unsigned char CanActivateMICHAEL_THE_ARCH_LIGHTSWORN(void);
-void ActivateMICHAEL_THE_ARCH_LIGHTSWORNEffect(void);
 unsigned char CanActivateMINERVA_LIGHTSWORN_MAIDEN(void);
 void ActivateMINERVA_LIGHTSWORN_MAIDENEffect(void);
 unsigned char CanActivateMINERVA_THE_ATHENIAN_LIGHTSWORN(void);
@@ -557,8 +553,6 @@ unsigned char CanActivateBEAST_MACHINE_KING_BARBAROS_UR(void);
 void ActivateBEAST_MACHINE_KING_BARBAROS_UREffect(void);
 unsigned char CanActivateCHAOS_ANCIENT_GEAR_GIANT(void);
 void ActivateCHAOS_ANCIENT_GEAR_GIANTEffect(void);
-unsigned char CanActivateCORAL_DRAGON(void);
-void ActivateCORAL_DRAGONEffect(void);
 unsigned char CanActivateCRIMSON_BLADER(void);
 void ActivateCRIMSON_BLADEREffect(void);
 unsigned char CanActivateCRIMSON_DRAGON(void);
@@ -599,8 +593,6 @@ unsigned char CanActivateLEVIAIR_THE_SEA_DRAGON(void);
 void ActivateLEVIAIR_THE_SEA_DRAGONEffect(void);
 unsigned char CanActivateLIFE_STREAM_DRAGON(void);
 void ActivateLIFE_STREAM_DRAGONEffect(void);
-unsigned char CanActivateMAGNA_DRAGO(void);
-void ActivateMAGNA_DRAGOEffect(void);
 unsigned char CanActivateMIRAGE_DRAGON(void);
 void ActivateMIRAGE_DRAGONEffect(void);
 unsigned char CanActivateMONTAGE_DRAGON(void);
@@ -1141,9 +1133,6 @@ unsigned char CanActivateMonsterEffect(void) {
       case MONSTER_EFFECT_ELEMENTAL_HERO_ICE_EDGE:
         canActivate = CanActivateElementalHeroIceEdge();
         break;
-      case MONSTER_EFFECT_ELEMENTAL_HERO_BLAZEMAN:
-        canActivate = CanActivateElementalHeroBlazeman();
-        break;
       case MONSTER_EFFECT_CHAOS_EMPEROR_DRAGON_ENVOY_OF_THE_END:
         canActivate = CanActivateChaosEmperorDragonEnvoyOfTheEnd();
         break;
@@ -1409,11 +1398,6 @@ static void ActivateMonsterEffectBody(struct DuelCard *zone)
 
   if (gCardInfo.monsterEffect == MONSTER_EFFECT_ELEMENTAL_HERO_ICE_EDGE) {
     ActivateElementalHeroIceEdgeEffect();
-    return;
-  }
-
-  if (gCardInfo.monsterEffect == MONSTER_EFFECT_ELEMENTAL_HERO_BLAZEMAN) {
-    ActivateElementalHeroBlazemanEffect();
     return;
   }
 
@@ -1797,7 +1781,6 @@ void MonsterActionMenu__Replacement(void) {
           || zone->id == ELEMENTAL_HERO_NEOS_ALIUS
           || zone->id == JUNK_SYNCHRON
           || zone->id == ELEMENTAL_HERO_ICE_EDGE
-          || zone->id == ELEMENTAL_HERO_BLAZEMAN
           || zone->id == CHAOS_EMPEROR_DRAGON_ENVOY_OF_THE_END
           || zone->id == THE_WINGED_DRAGON_OF_RA_SPHERE_MODE
           || zone->id == LYRILUSC_INDEPENDENT_NIGHTINGALE
@@ -2575,10 +2558,6 @@ FAILED:
     ActivateLYLA_TWILIGHTSWORN_ENCHANTRESSEffect();
     return;
   }
-  if (gMonEffect.id == MICHAEL_THE_ARCH_LIGHTSWORN) {
-    ActivateMICHAEL_THE_ARCH_LIGHTSWORNEffect();
-    return;
-  }
   if (gMonEffect.id == MINERVA_LIGHTSWORN_MAIDEN) {
     ActivateMINERVA_LIGHTSWORN_MAIDENEffect();
     return;
@@ -2731,10 +2710,6 @@ FAILED:
     ActivateCHAOS_ANCIENT_GEAR_GIANTEffect();
     return;
   }
-  if (gMonEffect.id == CORAL_DRAGON) {
-    ActivateCORAL_DRAGONEffect();
-    return;
-  }
   if (gMonEffect.id == CRIMSON_BLADER) {
     ActivateCRIMSON_BLADEREffect();
     return;
@@ -2815,10 +2790,6 @@ FAILED:
   }
   if (gMonEffect.id == LIFE_STREAM_DRAGON) {
     ActivateLIFE_STREAM_DRAGONEffect();
-    return;
-  }
-  if (gMonEffect.id == MAGNA_DRAGO) {
-    ActivateMAGNA_DRAGOEffect();
     return;
   }
   if (gMonEffect.id == MIRAGE_DRAGON) {

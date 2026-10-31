@@ -262,7 +262,7 @@ class B1bRegistryTests(unittest.TestCase):
 
     def test_rule_row_is_in_the_rule_table_and_the_count_is_nine(self):
         self.assertIn("  { SPIRIT_REAPER, EFFECT_RULE_CANNOT_BE_DESTROYED_BY_BATTLE, 0 },", self.text)
-        self.assertIn("#define EFFECT_RULE_ROW_COUNT 39", self.text)
+        self.assertIn("#define EFFECT_RULE_ROW_COUNT 40", self.text)
         self.assertNotIn("SPIRIT_REAPER,\n    EFFECT_KIND", self.text)
 
 

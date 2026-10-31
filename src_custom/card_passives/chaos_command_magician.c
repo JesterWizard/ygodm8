@@ -14,7 +14,6 @@
 #include "elemental_hero_gaia.h"
 #include "elemental_hero_plasma_vice.h"
 #include "elemental_hero_terra_firma.h"
-#include "elemental_hero_necroid_shaman.h"
 #include "the_grand_jupiter.h"
 #include "athena.h"
 

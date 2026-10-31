@@ -8,7 +8,6 @@
 #include "elemental_hero_electrum.h"
 #include "elemental_hero_great_tornado.h"
 #include "elemental_hero_gaia.h"
-#include "elemental_hero_necroid_shaman.h"
 #include "elemental_hero_absolute_zero.h"
 #include "elemental_hero_sunrise.h"
 #include "chimeratech_overdragon.h"
@@ -910,9 +909,6 @@ void FusionDuel_SpecialSummonResultWithMaterials(u16 resultId, u8 materialCount,
 
   if (resultId == ELEMENTAL_HERO_GAIA)
     ElementalHeroGaia_OnFusionSummoned();
-
-  if (resultId == ELEMENTAL_HERO_NECROID_SHAMAN)
-    ElementalHeroNecroidShaman_OnFusionSummoned();
 
   if (resultId == ELEMENTAL_HERO_SUNRISE)
     ElementalHeroSunrise_OnFusionSummoned();

@@ -496,8 +496,6 @@ $(eval $(call custom_object_dep,spell_effects/polymerization,$(CARD_EFFECT_TEXTS
 $(eval $(call custom_object_dep,battle_effects/elemental_hero_core,$(CARD_EFFECT_TEXTS_H)))
 $(eval $(call custom_object_dep,battle_effects/elemental_hero_ice_edge,$(CARD_EFFECT_TEXTS_H)))
 $(eval $(call custom_object_dep,activated_effects/elemental_hero_ice_edge,$(CARD_EFFECT_TEXTS_H)))
-$(eval $(call custom_object_dep,activated_effects/elemental_hero_blazeman,$(CARD_EFFECT_TEXTS_H)))
-$(eval $(call custom_object_dep,activated_effects/elemental_hero_stratos,$(CARD_EFFECT_TEXTS_H)))
 $(eval $(call custom_object_dep,permanent_effects/elemental_hero_core,$(CARD_EFFECT_TEXTS_H)))
 $(eval $(call custom_object_dep,permanent_effects/elemental_hero_sunrise,$(CARD_EFFECT_TEXTS_H)))
 $(eval $(call custom_object_dep,permanent_effects/chimeratech_overdragon,$(CARD_EFFECT_TEXTS_H)))

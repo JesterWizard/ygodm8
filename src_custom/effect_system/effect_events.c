@@ -78,15 +78,12 @@ void ElderEntityNorden_EnsureInit(void);
 void GladiatorBeastDarius_EnsureInit(void);
 void EvilHeroViciousClaws_EnsureInit(void);
 /* BATCH10 */
-void CoralDragon_EnsureInit(void);
 void CrossKeeper_EnsureInit(void);
 void DestinyHeroDenier_EnsureInit(void);
 void ShaddollDragon_EnsureInit(void);
 void ShaddollSquamata_EnsureInit(void);
 /* BATCH13 */
 void LightswornDragonling_EnsureInit(void);
-/* BATCH16 */
-void MichaelTheArchLightsworn_EnsureInit(void);
 
 static u8 sEffectEventsInited APPEND_DATA = {0};
 
@@ -138,7 +135,6 @@ void EffectEvent_EnsureInit(void)
   BlueEyesJetDragon_EnsureInit();
   /* Damage-calc ATK boosts: Effect_DispatchEvent → sEffectsExtra CONTINUOUS. */
   /* BATCH10 */
-  CoralDragon_EnsureInit();
   CrossKeeper_EnsureInit();
   DestinyHeroDenier_EnsureInit();
   ShaddollDragon_EnsureInit();
@@ -150,8 +146,6 @@ void EffectEvent_EnsureInit(void)
   HarpiesFeatherStorm_EnsureInit();
   /* BATCH13 */
   LightswornDragonling_EnsureInit();
-  /* BATCH16 */
-  MichaelTheArchLightsworn_EnsureInit();
 }
 
 void EffectEvent_Subscribe(u8 eventId, EffectEventHandler handler)
