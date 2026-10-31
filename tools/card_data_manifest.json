@@ -21489,7 +21489,7 @@
       "attribute": "ATTRIBUTE_LIGHT",
       "type": "TYPE_MACHINE",
       "color": "EFFECT_CARD",
-      "monsterEffect": "MONSTER_EFFECT_CYBER_ELTANIN",
+      "monsterEffect": 0,
       "spellEffect": 2,
       "trapEffect": 0,
       "cost": 150,
@@ -21499,8 +21499,8 @@
         "pages": "Cannot be Normal Summoned/Set. Must be Special Summoned (from your hand) by banishing all LIGHT Machine monsters from your field and GY. This card's ATK/DEF become the number of monsters banished for its Special Summon x 500. If this card is Special Summoned: Send all other face-up monsters on the field to the GY."
       },
       "effect_texts": {
-        "popup_1": "This card's ATK/DEF become the number of monsters banished for its Special Summon x 500.",
-        "popup_2": "If this card is Special Summoned: Send all other face-up monsters on the field to the GY."
+        "popup_1": "If this card is Special Summoned: Send all other face-up monsters on the field to the Graveyard.",
+        "popup_2": "This card's ATK/DEF become the number of monsters banished for its Special Summon x 500."
       }
     },
     {
@@ -26362,11 +26362,10 @@
       "password": [2, 7, 7, 8, 0, 6, 1, 8],
       "description": {
         "symbol": "gDescription_VisionHeroVyon",
-        "pages": "If this card is Normal or Special Summoned: You can send 1 HERO monster from your Deck to the GY. You can only use this effect of Vision HERO Vyon once per turn. Once per turn: You can banish 1 HERO monster from your GY; add 1 Polymerization from your Deck to your hand."
+        "pages": "Once per turn: You can banish 1 HERO monster from your GY; add 1 Polymerization from your Deck to your hand."
       },
       "effect_texts": {
-        "popup_1": "On Summon: send 1 HERO from Deck to GY.",
-        "popup_2": "Once per turn: banish 1 HERO from GY; add Polymerization from Deck."
+        "popup_1": "Once per turn: You can banish 1 HERO monster from your GY; add 1 Polymerization from your Deck to your hand."
       }
     },
     {
@@ -30370,10 +30369,10 @@
       "password": [0, 3, 7, 1, 7, 2, 5, 2],
       "description": {
         "symbol": "gDescription_ShaddollBeast",
-        "pages": "FLIP: You can draw 2 cards, then discard 1 card. If this card is sent to the GY by a card effect: You can draw 1 card. You can only use 1 Shaddoll Beast effect per turn, and only once that turn."
+        "pages": "FLIP: You can draw 2 cards, then discard 1 card. You can only use this effect of Shaddoll Beast once per turn."
       },
       "effect_texts": {
-        "popup_1": "FLIP: draw 2, discard 1. Sent by effect: draw 1. 1/turn."
+        "popup_1": "FLIP: You can draw 2 cards, then discard 1 card. You can only use this effect of Shaddoll Beast once per turn."
       }
     },
     {
@@ -30486,12 +30485,10 @@
       "password": [0, 4, 9, 3, 9, 8, 9, 0],
       "description": {
         "symbol": "gDescription_ShaddollHedgehog",
-        "pages": "FLIP: You can add 1 Shaddoll Spell/Trap from your Deck to your hand. If this card is sent to the GY by a card effect: You can add 1 Shaddoll monster from your Deck to your hand, except Shaddoll Hedgehog. You can only use 1 Shaddoll Hedgehog effect per turn, and only once that turn."
+        "pages": "FLIP: You can add 1 Shaddoll Spell/Trap from your Deck to your hand. You can only use this effect of Shaddoll Hedgehog once per turn."
       },
       "effect_texts": {
-        "popup_1": "FLIP: You can add 1 Shaddoll Spell/Trap from your Deck to your hand.",
-        "popup_2": "If this card is sent to the GY by a card effect: You can add 1 Shaddoll monster from your Deck to your hand, except Shaddoll Hedgehog.",
-        "popup_3": "You can only use 1 Shaddoll Hedgehog effect per turn, and only once that turn."
+        "popup_1": "FLIP: You can add 1 Shaddoll Spell/Trap from your Deck to your hand. You can only use this effect of Shaddoll Hedgehog once per turn."
       }
     },
     {
@@ -30510,10 +30507,10 @@
       "password": [5, 2, 5, 5, 1, 2, 1, 1],
       "description": {
         "symbol": "gDescription_ShaddollHound",
-        "pages": "FLIP: You can target 1 Shaddoll card in your GY; add it to your hand. If this card is sent to the GY by a card effect: You can target 1 monster on the field; change its battle position. (Flip monsters' effects are not activated at this time, except Shaddoll monsters'.) You can only use 1 Shaddoll Hound effect per turn, and only once that turn."
+        "pages": "FLIP: You can add 1 Shaddoll card from your GY to your hand. You can only use this effect of Shaddoll Hound once per turn."
       },
       "effect_texts": {
-        "popup_1": "FLIP: add Shaddoll from GY. Sent by effect: change battle position."
+        "popup_1": "FLIP: You can add 1 Shaddoll card from your GY to your hand. You can only use this effect of Shaddoll Hound once per turn."
       }
     },
     {
@@ -30555,10 +30552,10 @@
       "password": [3, 0, 3, 2, 8, 5, 0, 8],
       "description": {
         "symbol": "gDescription_ShaddollSquamata",
-        "pages": "FLIP: You can target 1 monster on the field; destroy it. If this card is sent to the GY by a card effect: You can send 1 Shaddoll card from your Deck to the GY, except Shaddoll Squamata. You can only use 1 Shaddoll Squamata effect per turn, and only once that turn."
+        "pages": "FLIP: You can target 1 monster on the field; destroy it. You can only use this effect of Shaddoll Squamata once per turn."
       },
       "effect_texts": {
-        "popup_1": "FLIP: destroy 1. Sent by effect: send 1 Shaddoll from Deck to GY."
+        "popup_1": "FLIP: You can target 1 monster on the field; destroy it. You can only use this effect of Shaddoll Squamata once per turn."
       }
     },
     {
@@ -32620,11 +32617,10 @@
       "password": [7, 3, 1, 7, 6, 4, 6, 5],
       "description": {
         "symbol": "gDescription_FelisLightswornArcher",
-        "pages": "Cannot be Normal Summoned/Set. Must be Special Summoned by a card effect. If this card is sent from your Deck to the GY by a monster effect: Special Summon it. You can Tribute this card, then target 1 monster your opponent controls; destroy that target, then send the top 3 cards of your Deck to the GY."
+        "pages": "Cannot be Normal Summoned/Set. Must be Special Summoned by a card effect. You can Tribute this card, then target 1 monster your opponent controls; destroy that target, then send the top 3 cards of your Deck to the GY."
       },
       "effect_texts": {
-        "popup_1": "If this card is sent from your Deck to the GY by a monster effect: Special Summon it.",
-        "popup_2": "You can Tribute this card, then target 1 monster your opponent controls; destroy that target, then send the top 3 cards of your Deck to the GY."
+        "popup_1": "You can Tribute this card, then target 1 monster your opponent controls; destroy that target, then send the top 3 cards of your Deck to the GY."
       }
     },
     {
@@ -35511,13 +35507,10 @@
       "password": [0, 1, 2, 7, 8, 4, 3, 1],
       "description": {
         "symbol": "gDescription_AncientGearFrame",
-        "pages": "You can discard 1 card; add 1 Ancient Gear Golem, or 1 Spell/Trap that specifically lists the card Ancient Gear Golem in its text, from your Deck to your hand. You can only use this effect of Ancient Gear Frame once per turn. If this card attacks, your opponent cannot activate Spell/Trap Cards until the end of the Damage Step. If this face-up card in its owner's control leaves the field because of an opponent's card effect: You can Special Summon up to 3 Ancient Gear Golem and/or Ancient Gear Golem - Ultimate Pound from your hand, ignoring their Summoning conditions."
+        "pages": "You can discard 1 card; add 1 Ancient Gear Golem from your Deck to your hand. You can only use this effect of Ancient Gear Frame once per turn."
       },
       "effect_texts": {
-        "popup_1": "You can discard 1 card; add 1 Ancient Gear Golem, or 1 Spell/Trap that specifically lists the card Ancient Gear Golem in its text, from your Deck to your hand.",
-        "popup_2": "You can only use this effect of Ancient Gear Frame once per turn.",
-        "popup_3": "If this card attacks, your opponent cannot activate Spell/Trap Cards until the end of the Damage Step.",
-        "popup_4": "If this face-up card in its owner's control leaves the field because of an opponent's card effect: You can Special Summon up to 3 Ancient Gear Golem and/or Ancient Gear Golem - Ultimate Pound from your hand, ignoring their Summoning conditions."
+        "popup_1": "You can discard 1 card; add 1 Ancient Gear Golem from your Deck to your hand. You can only use this effect of Ancient Gear Frame once per turn."
       }
     },
     {
@@ -36101,13 +36094,10 @@
       "password": [5, 1, 7, 8, 8, 4, 1, 2],
       "description": {
         "symbol": "gDescription_ChaosAncientGearGiant",
-        "pages": "4 Ancient Gear monsters Must be Fusion Summoned and cannot be Special Summoned by other ways. Unaffected by Spell/Trap effects. Your opponent's monsters cannot activate their effects during the Battle Phase. This card can attack all monsters your opponent controls, once each. If this card attacks a Defense Position monster, inflict piercing battle damage to your opponent."
+        "pages": "4 Ancient Gear monsters Must be Fusion Summoned and cannot be Special Summoned by other ways. If this card attacks a Defense Position monster, inflict piercing battle damage to your opponent."
       },
       "effect_texts": {
-        "popup_1": "4 Ancient Gear monsters Must be Fusion Summoned and cannot be Special Summoned by other ways. Unaffected by Spell/Trap effects.",
-        "popup_2": "Your opponent's monsters cannot activate their effects during the Battle Phase.",
-        "popup_3": "This card can attack all monsters your opponent controls, once each.",
-        "popup_4": "If this card attacks a Defense Position monster, inflict piercing battle damage to your opponent."
+        "popup_1": "If this card attacks a Defense Position monster, inflict piercing battle damage to your opponent."
       }
     },
     {

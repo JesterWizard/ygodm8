@@ -254,8 +254,6 @@ extern unsigned char CanActivateCHIMERATECH_MEGAFLEET_DRAGON(void);
 extern void ActivateCHIMERATECH_MEGAFLEET_DRAGONEffect(void);
 extern unsigned char CanActivateCHIMERATECH_RAMPAGE_DRAGON(void);
 extern void ActivateCHIMERATECH_RAMPAGE_DRAGONEffect(void);
-extern unsigned char CanActivateCYBER_ELTANIN(void);
-extern void ActivateCYBER_ELTANINEffect(void);
 extern unsigned char CanActivateCYBER_VALLEY(void);
 extern void ActivateCYBER_VALLEYEffect(void);
 extern unsigned char CanActivateD_D_WARRIOR(void);

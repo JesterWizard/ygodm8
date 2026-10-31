@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `974` effects
+- `967` effects
 
 ## Tally
 
@@ -506,15 +506,11 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `trap_effects` | `Rise Of The Snake Deity` | `src_custom/trap_effects/rise_of_the_snake_deity.c` |
 | `spell_effects` | `Secrets Of Dark Magic` | `src_custom/spell_effects/secrets_of_dark_magic.c` |
 | `trap_effects` | `Serpent Suppression` | `src_custom/trap_effects/serpent_suppression.c` |
-| `activated_effects` | `Shaddoll Beast` | `src_custom/activated_effects/shaddoll_beast.c` |
 | `trap_effects` | `Shaddoll Core` | `src_custom/trap_effects/shaddoll_core.c` |
 | `activated_effects` | `Shaddoll Dragon` | `src_custom/activated_effects/shaddoll_dragon.c` |
 | `activated_effects` | `Shaddoll Falco` | `src_custom/activated_effects/shaddoll_falco.c` |
 | `spell_effects` | `Shaddoll Fusion` | `src_custom/spell_effects/shaddoll_fusion.c` |
-| `activated_effects` | `Shaddoll Hedgehog` | `src_custom/activated_effects/shaddoll_hedgehog.c` |
-| `activated_effects` | `Shaddoll Hound` | `src_custom/activated_effects/shaddoll_hound.c` |
 | `trap_effects` | `Shaddoll Schism` | `src_custom/trap_effects/shaddoll_schism.c` |
-| `activated_effects` | `Shaddoll Squamata` | `src_custom/activated_effects/shaddoll_squamata.c` |
 | `trap_effects` | `Snake Deitys Command` | `src_custom/trap_effects/snake_deitys_command.c` |
 | `spell_effects` | `Snake Rain` | `src_custom/spell_effects/snake_rain.c` |
 | `trap_effects` | `Snake Whistle` | `src_custom/trap_effects/snake_whistle.c` |
@@ -595,7 +591,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `spell_effects` | `En Wave` | `src_custom/spell_effects/en_wave.c` |
 | `activated_effects` | `Enlightenment Dragon` | `src_custom/activated_effects/enlightenment_dragon.c` |
 | `trap_effects` | `Favourite Contact` | `src_custom/trap_effects/favourite_contact.c` |
-| `activated_effects` | `Felis Lightsworn Archer` | `src_custom/activated_effects/felis_lightsworn_archer.c` |
 | `spell_effects` | `Flavian Colosseum Of The Gladiator Beasts` | `src_custom/spell_effects/flavian_colosseum_of_the_gladiator_beasts.c` |
 | `permanent_effects` | `Garoth Lightsworn Warrior` | `src_custom/permanent_effects/garoth_lightsworn_warrior.c` |
 | `spell_effects` | `Generation Next` | `src_custom/spell_effects/generation_next.c` |
@@ -706,7 +701,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Ancient Gear Engineer` | `src_custom/activated_effects/ancient_gear_engineer.c` |
 | `spell_effects` | `Ancient Gear Factory` | `src_custom/spell_effects/ancient_gear_factory.c` |
 | `spell_effects` | `Ancient Gear Fist` | `src_custom/spell_effects/ancient_gear_fist.c` |
-| `activated_effects` | `Ancient Gear Frame` | `src_custom/activated_effects/ancient_gear_frame.c` |
 | `spell_effects` | `Ancient Gear Fusion` | `src_custom/spell_effects/ancient_gear_fusion.c` |
 | `activated_effects` | `Ancient Gear Gadjiltron Chimera` | `src_custom/activated_effects/ancient_gear_gadjiltron_chimera.c` |
 | `activated_effects` | `Ancient Gear Gadjiltron Dragon` | `src_custom/activated_effects/ancient_gear_gadjiltron_dragon.c` |
@@ -725,7 +719,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Black Winged Dragon` | `src_custom/activated_effects/black_winged_dragon.c` |
 | `activated_effects` | `Beast Machine King Barbaros Ur` | `src_custom/activated_effects/beast_machine_king_barbaros_ur.c` |
 | `spell_effects` | `Chain Summoning` | `src_custom/spell_effects/chain_summoning.c` |
-| `activated_effects` | `Chaos Ancient Gear Giant` | `src_custom/activated_effects/chaos_ancient_gear_giant.c` |
 | `activated_effects` | `Crimson Blader` | `src_custom/activated_effects/crimson_blader.c` |
 | `activated_effects` | `Crimson Dragon` | `src_custom/activated_effects/crimson_dragon.c` |
 | `trap_effects` | `Cross Dimensonal Duel` | `src_custom/trap_effects/cross_dimensonal_duel.c` |

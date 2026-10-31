@@ -48,6 +48,12 @@
         "note": "The Battle Phase restriction is not expressed. IGNITION has no phase check, so 'During your Main Phase' is not enforced (the C code has none either). The summon is automatic (first match), not a choice."
       }
     ],
+    "ANCIENT_GEAR_FRAME": [
+      {
+        "entry": "IGNITION",
+        "note": "Spell/Trap clause dropped (no 'lists the card in its text' filter). The search is only Ancient Gear Golem, not Ultimate Pound or Ultimate Ancient Gear Golem (the code's extras). Discard is the printed 'discard 1 card' (any card)."
+      }
+    ],
     "ANCIENT_GEAR_TANK": [
       {
         "entry": "ON_DESTROYED",
@@ -216,6 +222,12 @@
         "note": "Drops the End Phase hand send and both locks. Draw target follows the printed 3, not the 5 the current C uses."
       }
     ],
+    "CHAOS_ANCIENT_GEAR_GIANT": [
+      {
+        "entry": "RULE",
+        "note": "PIERCING flag: the excess of ATK over DEF is battle damage only when the defender goes to the GY (the flag's engine rule). Printed text is any attack on a Defense Position monster. Not the same as an attack-all grant, which is dropped."
+      }
+    ],
     "CHARGE_OF_THE_LIGHT_BRIGADE": [
       {
         "entry": "ACTIVATE",
@@ -248,6 +260,12 @@
       {
         "entry": "TRAP_ON_ANY_SPELL",
         "note": "Designer decision (S2 pilot): each time a Spell Card is activated (either player), the player who activated it takes 1000 damage. The damage fires at activation, before the Spell resolves (the event's point), not after it. Stays face-up. The card popup text is changed to the suggestion's new text."
+      }
+    ],
+    "CYBER_ELTANIN": [
+      {
+        "entry": "ON_SUMMON",
+        "note": "Uses the same destroy path as the C (Duel_DestroyZone), so ON_DESTROY effects of the destroyed monsters fire. Legacy call in the procedure (cyber_eltanin.c:216-217) must go when converting."
       }
     ],
     "CYBER_END_DRAGON": [
@@ -582,6 +600,12 @@
       {
         "entry": "TRAP_ON_CARD_SENT_TO_GY",
         "note": "S5b: each time a monster is sent from the field to the Graveyard, its owner takes 500 damage. event_filter MONSTER: a Spell or Trap sent does nothing."
+      }
+    ],
+    "FELIS_LIGHTSWORN_ARCHER": [
+      {
+        "entry": "IGNITION",
+        "note": "Order and cost: the Tribute (SK_SEND_SELF_TO_GY) runs before the target pick. A cancelled pick then ends the activation with the card already in the GY (the legacy code picked first). Opt false (no once-per-turn clause in the printed text). The destroy-cause difference is not visible to the player."
       }
     ],
     "FORGOTTEN_TEMPLE_OF_THE_DEEP": [
@@ -1198,6 +1222,30 @@
       {
         "entry": "TRAP_ON_OPP_TURN_START",
         "note": "Approved: During your opponent's Standby Phase, if this card is face-down: They take 200 LP damage per card on their field and in their hand."
+      }
+    ],
+    "SHADDOLL_BEAST": [
+      {
+        "entry": "ON_FLIP",
+        "note": "The discard is the human's pick (a cursor choice) when the card is controlled by the human; the AI discards automatically. The second effect (GY-send draw) is dropped under the one-effect policy."
+      }
+    ],
+    "SHADDOLL_HEDGEHOG": [
+      {
+        "entry": "ON_FLIP",
+        "note": "Trigger ON_FLIP instead of the code's IGNITION. Card is flipped by the Effect command on a Set monster (the ON_FLIP guard covers that), but a face-up Hedgehog can no longer activate it. Name match: 'Shaddoll' (case as in the card names)."
+      }
+    ],
+    "SHADDOLL_HOUND": [
+      {
+        "entry": "ON_FLIP",
+        "note": "Trigger ON_FLIP instead of IGNITION (same as Hedgehog: a face-up Hound can no longer use it). Automatic pick from the GY (the same as the code)."
+      }
+    ],
+    "SHADDOLL_SQUAMATA": [
+      {
+        "entry": "ON_FLIP",
+        "note": "Trigger ON_FLIP (printed FLIP), not IGNITION. Target is any monster on the field (BOTH), which is wider than the code's opponent-only IGNITION. Gods are skipped. Face-down monsters can be picked (no face_up_only filter). A face-up Squamata can no longer use it."
       }
     ],
     "SHARE_THE_PAIN": [

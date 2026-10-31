@@ -38,7 +38,6 @@
 #include "el_shaddoll_winda.h"
 #include "amazoness_scouts.h"
 #include "el_shaddoll_wendigo.h"
-#include "ancient_gear_frame.h"
 #include "babycerasaurus.h"
 #include "charm_of_shabti.h"
 #include "colossal_fighter.h"
@@ -81,7 +80,6 @@ void EvilHeroViciousClaws_EnsureInit(void);
 void CrossKeeper_EnsureInit(void);
 void DestinyHeroDenier_EnsureInit(void);
 void ShaddollDragon_EnsureInit(void);
-void ShaddollSquamata_EnsureInit(void);
 /* BATCH13 */
 void LightswornDragonling_EnsureInit(void);
 
@@ -115,7 +113,6 @@ void EffectEvent_EnsureInit(void)
   TheWhiteStoneOfAncients_EnsureInit();
   AmazonessEmpress_EnsureInit();
   EvilHeroDarkestKnight_EnsureInit();
-  AncientGearFrame_EnsureInit();
   ColossalFighter_EnsureInit();
   MorphtronicCameran_EnsureInit();
   GravekeepersNobleman_EnsureInit();
@@ -138,7 +135,6 @@ void EffectEvent_EnsureInit(void)
   CrossKeeper_EnsureInit();
   DestinyHeroDenier_EnsureInit();
   ShaddollDragon_EnsureInit();
-  ShaddollSquamata_EnsureInit();
   /* BATCH11 */
   HarpieConductor_EnsureInit();
   CyberSlashHarpieLady_EnsureInit();

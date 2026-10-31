@@ -41,8 +41,7 @@ void TryMarkBuiltInExtraAttackOnPlacement(struct DuelCard *zone)
   if (zone == NULL || zone->id == CARD_NONE)
     return;
 
-  if (zone->id == GLADIATOR_BEAST_DIMACARI || zone->id == CHAOS_ANCIENT_GEAR_GIANT
-      || zone->id == ANCIENT_GEAR_GOLEM_ULTIMATE_POUND)
+  if (zone->id == GLADIATOR_BEAST_DIMACARI || zone->id == ANCIENT_GEAR_GOLEM_ULTIMATE_POUND)
     zone->unk4 = 2;
 
   /* Augusta second attack is stamped from Fusion materials in OnFusionSummoned. */
