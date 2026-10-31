@@ -18,7 +18,6 @@
 #include "colosseum_cage_of_the_gladiator_beasts.h"
 #include "cannot_attack_this_turn.h"
 #include "gladiator_beasts_medusa_shield.h"
-#include "d_force.h"
 #include "duel_status.h"
 #include "effect.h"
 #include "effect_events.h"
@@ -752,8 +751,7 @@ enum DuelActionResult Duel_DestroyZone(struct DuelCard *zone, u8 graveyardDuelis
   if (zone == NULL || zone->id == CARD_NONE)
     return DUEL_ACTION_NO_TARGET;
 
-  if (DForce_PreventsPlasmaEffectDestruction(zone)
-      || ColosseumCage_TryPreventDestroyByCardEffect(zone)
+  if (ColosseumCage_TryPreventDestroyByCardEffect(zone)
       || GladiatorBeastsMedusaShield_PreventsDestroy(zone)
       || FieldBarrier_PreventsFieldSpellDestroy(zone)
       || ForbiddenDress_IsDestroyImmune(zone)

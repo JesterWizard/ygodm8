@@ -20,7 +20,6 @@
 #include "celestial_sword_eatos.h"
 #include "clock_tower_prison.h"
 #include "colosseum_cage_of_the_gladiator_beasts.h"
-#include "dark_city_at_midnight.h"
 #include "dark_magical_circle.h"
 #include "dark_magician_circle.h"
 #include "elemental_hero_inferno.h"

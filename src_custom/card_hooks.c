@@ -13,7 +13,6 @@
 #include "colosseum_cage_of_the_gladiator_beasts.h"
 #include "gladiator_beast_battled.h"
 #include "cybernetic_zone.h"
-#include "d_force.h"
 #include "double_tool_c_and_d.h"
 #include "divine_sanctuary.h"
 #include "constants/spell_effects.h"
@@ -481,7 +480,7 @@ int GetSpellType__Replacement(u16 cardId) {
       || cardId == KAISER_COLOSSEUM
       || cardId == ECTOPLASMER
       || cardId == DARK_SNAKE_SYNDROME || cardId == GRAVEKEEPERS_SERVANT
-      || cardId == E_EMERGENCY_CALL || cardId == FUTURE_FUSION
+      || cardId == FUTURE_FUSION
       || cardId == VALHALLA_HALL_OF_THE_FALLEN || cardId == COURT_OF_JUSTICE
       || cardId == ARCANE_BARRIER || cardId == AROMA_GARDEN
       || cardId == CALL_OF_THE_MUMMY || cardId == CHICKEN_GAME
@@ -836,7 +835,6 @@ void SetFinalStat__Replacement(struct StatMod *ptr) {
     ApplyAncientGearCastleAtkBoostForZone(gSetFinalStatZone);
     ApplyBurdenOfTheMightyStatForZone(gSetFinalStatZone);
     ApplyColosseumCageStatForZone(gSetFinalStatZone);
-    ApplyDForcePlasmaAtkBonusToCardInfo(gSetFinalStatZone);
     ApplyDoubleToolCAndDAtkBonusToCardInfo(gSetFinalStatZone);
     ApplyTheTripperMercuryOpponentAtkDrain(gSetFinalStatZone);
     ApplyEvilHeroDarkestKnightOppAtkPenalty(gSetFinalStatZone);

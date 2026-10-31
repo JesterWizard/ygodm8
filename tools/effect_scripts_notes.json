@@ -60,6 +60,12 @@
         "note": "S5a: pay 1500 LP, then Special Summon the most recent monster in the opponent's Graveyard to your field. A normal Spell now: the equip link and the destroy-on-leave rider are dropped. Goes to the Graveyard after resolving."
       }
     ],
+    "A_WINGBEAT_OF_GIANT_DRAGON": [
+      {
+        "entry": "ACTIVATE",
+        "note": "Suggested: return 1 Level 5 or higher Dragon-Type monster you control to the hand; if you do, destroy all Spell and Trap cards on the field."
+      }
+    ],
     "BATTLE_MANIA": [
       {
         "entry": "TRAP_ON_OPP_TURN_START",
@@ -220,6 +226,12 @@
         "note": "Each time this card inflicts Battle Damage to your opponent, you can banish up to 3 Monster Cards from your opponent's GY."
       }
     ],
+    "DARK_CITY_AT_MIDNIGHT": [
+      {
+        "entry": "ACTIVATE",
+        "note": "Suggested: when this card is activated, add 1 Destiny HERO monster, or 1 card that mentions a Destiny HERO's name, from your Deck to your hand. Once per turn."
+      }
+    ],
     "DARK_DRICERATOPS": [
       {
         "entry": "RULE",
@@ -325,6 +337,18 @@
       {
         "entry": "RULE",
         "note": "Approved: If the only cards your opponent controls are face-up monsters with 1600 or more ATK, this card can attack your opponent directly."
+      }
+    ],
+    "D_BURST": [
+      {
+        "entry": "ACTIVATE",
+        "note": "Suggested: target 1 face-up Spell you control; destroy it, and if you do, draw 1 card. You can only activate 1 D-Burst per turn."
+      }
+    ],
+    "D_FORCE": [
+      {
+        "entry": "ACTIVATE",
+        "note": "Suggested: when this card is activated, you can add 1 Destiny HERO - Plasma from your Deck to your hand. Stays face-up as a continuous Spell."
       }
     ],
     "EBON_MAGICIAN_CURRAN": [

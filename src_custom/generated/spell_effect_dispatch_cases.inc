@@ -50,17 +50,11 @@
     case ANCIENT_GEAR_TANK:
       EffectANCIENT_GEAR_TANK();
       return;
-    case ANCIENT_GEAR_WORKSHOP:
-      EffectANCIENT_GEAR_WORKSHOP();
-      return;
     case ANCIENT_LEAF:
       EffectANCIENT_LEAF();
       return;
     case ANTE:
       EffectANTE();
-      return;
-    case AQUA_JET:
-      EffectAQUA_JET();
       return;
     case ARCANA_READING:
       EffectARCANA_READING();
@@ -85,9 +79,6 @@
       return;
     case A_HERO_LIVES:
       EffectA_HERO_LIVES();
-      return;
-    case A_WINGBEAT_OF_GIANT_DRAGON:
-      EffectA_WINGBEAT_OF_GIANT_DRAGON();
       return;
     case BACKUP_SQUAD:
       EffectBACKUP_SQUAD();
@@ -133,9 +124,6 @@
       return;
     case CHAIN_ENERGY:
       EffectChainEnergy();
-      return;
-    case CHAIN_STRIKE:
-      EffectCHAIN_STRIKE();
       return;
     case CHAIN_SUMMONING:
       EffectCHAIN_SUMMONING();
@@ -212,12 +200,6 @@
     case DARK_CALLING:
       EffectDARK_CALLING();
       return;
-    case DARK_CITY_AT_MIDNIGHT:
-      EffectDARK_CITY_AT_MIDNIGHT();
-      return;
-    case DARK_CONTACT:
-      EffectDARK_CONTACT();
-      return;
     case DARK_FUSION:
       EffectDARK_FUSION();
       return;
@@ -293,12 +275,6 @@
     case DUST_TORNADO:
       EffectDustTornado();
       return;
-    case D_BURST:
-      EffectD_BURST();
-      return;
-    case D_FORCE:
-      EffectD_FORCE();
-      return;
     case ECTOPLASMER:
       EffectEctoplasmer();
       return;
@@ -328,9 +304,6 @@
       return;
     case EXCHANGE:
       EffectExchange();
-      return;
-    case E_EMERGENCY_CALL:
-      EffectEEmergencyCall();
       return;
     case FACTORY_OF_ONE_HUNDRED_MACHINES:
       EffectFACTORY_OF_ONE_HUNDRED_MACHINES();
@@ -391,9 +364,6 @@
       return;
     case GLADIATOR_BEAST_BATTLE_HALBERD:
       EffectGLADIATOR_BEAST_BATTLE_HALBERD();
-      return;
-    case GLADIATOR_PROVING_GROUND:
-      EffectGLADIATOR_PROVING_GROUND();
       return;
     case GOBLIN_THIEF:
       EffectGoblinThief();

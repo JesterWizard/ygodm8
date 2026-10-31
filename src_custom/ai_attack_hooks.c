@@ -23,8 +23,6 @@
 #include "chimeratech_overdragon.h"
 #include "elemental_hero_wildedge.h"
 #include "amazoness_call.h"
-#include "d_burst.h"
-#include "d_force.h"
 #include "neutron_blast.h"
 #include "extra_attack_unk4.h"
 #include "tyrant_wing.h"
@@ -260,20 +258,9 @@ static void AiAttackDirect(struct DuelCard *attacker) {
   TryUnlockChimeratechOverdragonForNextAttack(attacker);
   TryUnlockElementalHeroWildedgeForNextAttack(attacker, NULL);
   TryUnlockAmazonessCallForNextAttack(attacker, NULL);
-  TryUnlockDForcePlasmaForSecondAttack(attacker);
   TryUnlockTyrantWingForSecondAttack(attacker);
   TryUnlockNeutronBlastForExtraAttack(attacker);
   TryUnlockUnk4MarkedExtraAttack(attacker);
-  {
-    u8 fr;
-    u8 fc;
-    u8 fixed;
-
-    if (attacker != NULL && Duel_FindFixedMonsterZone(attacker, &fr, &fc)) {
-      fixed = Duel_FixedDuelistForMonsterRow(fr);
-      D_Burst_ActivateGyBattle(attacker, fixed);
-    }
-  }
 }
 
 static void AiAttackMonster(struct DuelCard *attacker, struct DuelCard *defender) {
@@ -340,20 +327,9 @@ static void AiAttackMonster(struct DuelCard *attacker, struct DuelCard *defender
   TryUnlockChimeratechOverdragonForNextAttack(attacker);
   TryUnlockElementalHeroWildedgeForNextAttack(attacker, defender);
   TryUnlockAmazonessCallForNextAttack(attacker, defender);
-  TryUnlockDForcePlasmaForSecondAttack(attacker);
   TryUnlockTyrantWingForSecondAttack(attacker);
   TryUnlockNeutronBlastForExtraAttack(attacker);
   TryUnlockUnk4MarkedExtraAttack(attacker);
-  {
-    u8 fr;
-    u8 fc;
-    u8 fixed;
-
-    if (attacker != NULL && Duel_FindFixedMonsterZone(attacker, &fr, &fc)) {
-      fixed = Duel_FixedDuelistForMonsterRow(fr);
-      D_Burst_ActivateGyBattle(attacker, fixed);
-    }
-  }
 }
 
 LYN_REPLACE_CHECK(sub_800E50C);

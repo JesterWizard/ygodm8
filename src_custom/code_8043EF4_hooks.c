@@ -106,8 +106,6 @@
 #include "elemental_hero_terra_firma.h"
 #include "elemental_hero_wildedge.h"
 #include "amazoness_call.h"
-#include "d_burst.h"
-#include "d_force.h"
 #include "neutron_blast.h"
 #include "extra_attack_unk4.h"
 #include "tyrant_wing.h"
@@ -1760,26 +1758,12 @@ void sub_8044570__Replacement(void)
           gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX], NULL);
       TryUnlockAmazonessCallForNextAttack(
           gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX], NULL);
-      TryUnlockDForcePlasmaForSecondAttack(
-          gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]);
       TryUnlockTyrantWingForSecondAttack(
           gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]);
       TryUnlockNeutronBlastForExtraAttack(
           gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]);
       TryUnlockUnk4MarkedExtraAttack(
           gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]);
-      {
-        u8 fr;
-        u8 fc;
-        u8 fixed;
-
-        if (Duel_FindFixedMonsterZone(
-                gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX], &fr, &fc)) {
-          fixed = Duel_FixedDuelistForMonsterRow(fr);
-          D_Burst_ActivateGyBattle(
-              gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX], fixed);
-        }
-      }
       gDuelCursor.state = 0;
       sub_801BC00();
       UpdateAllDuelGfx();
@@ -1940,26 +1924,12 @@ void TryAttackWithMonster__Replacement(void)
       TryUnlockAmazonessCallForNextAttack(
           gFixedZones[gDuelCursor.destY][gDuelCursor.destX],
           gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]);
-      TryUnlockDForcePlasmaForSecondAttack(
-          gFixedZones[gDuelCursor.destY][gDuelCursor.destX]);
       TryUnlockTyrantWingForSecondAttack(
           gFixedZones[gDuelCursor.destY][gDuelCursor.destX]);
       TryUnlockNeutronBlastForExtraAttack(
           gFixedZones[gDuelCursor.destY][gDuelCursor.destX]);
       TryUnlockUnk4MarkedExtraAttack(
           gFixedZones[gDuelCursor.destY][gDuelCursor.destX]);
-      {
-        u8 fr;
-        u8 fc;
-        u8 fixed;
-
-        if (Duel_FindFixedMonsterZone(
-                gFixedZones[gDuelCursor.destY][gDuelCursor.destX], &fr, &fc)) {
-          fixed = Duel_FixedDuelistForMonsterRow(fr);
-          D_Burst_ActivateGyBattle(
-              gFixedZones[gDuelCursor.destY][gDuelCursor.destX], fixed);
-        }
-      }
       gDuelCursor.state = 0;
       SetCursorToCardDest();
       sub_801BC00();

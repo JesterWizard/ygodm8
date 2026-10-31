@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `1033` effects
+- `1023` effects
 
 ## Tally
 
@@ -175,7 +175,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `battle_effects` | `Elemental Hero Plasma Vice` | `src_custom/battle_effects/elemental_hero_plasma_vice.c` |
 | `activated_effects` | `Elemental Hero Plasma Vice` | `src_custom/activated_effects/elemental_hero_plasma_vice.c` |
 | `spell_effects` | `Fusion Recovery` | `src_custom/spell_effects/fusion_recovery.c` |
-| `spell_effects` | `E Emergency Call` | `src_custom/spell_effects/e_emergency_call.c` |
 | `spell_effects` | `R Righteous Justice` | `src_custom/spell_effects/r_righteous_justice.c` |
 | `spell_effects` | `O Oversoul` | `src_custom/spell_effects/o_oversoul.c` |
 | `spell_effects` | `Future Fusion` | `src_custom/spell_effects/future_fusion.c` |
@@ -196,7 +195,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Dark Armed Dragon` | `src_custom/activated_effects/dark_armed_dragon.c` |
 | `trap_effects` | `A Hero Emerges` | `src_custom/trap_effects/a_hero_emerges.c` |
 | `spell_effects` | `A Hero Lives` | `src_custom/spell_effects/a_hero_lives.c` |
-| `spell_effects` | `A Wingbeat Of Giant Dragon` | `src_custom/spell_effects/a_wingbeat_of_giant_dragon.c` |
 | `spell_effects` | `Allure Of Darkness` | `src_custom/spell_effects/allure_of_darkness.c` |
 | `permanent_effects` | `Amulet Dragon` | `src_custom/activated_effects/amulet_dragon.c` |
 | `activated_effects` | `Andro Sphinx` | `src_custom/activated_effects/andro_sphinx.c` |
@@ -233,11 +231,8 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Cyber Valley` | `src_custom/activated_effects/cyber_valley.c` |
 | `spell_effects` | `Cybernetic Zone` | `src_custom/spell_effects/cybernetic_zone.c` |
 | `activated_effects` | `D D Warrior` | `src_custom/activated_effects/d_d_warrior.c` |
-| `spell_effects` | `D Burst` | `src_custom/spell_effects/d_burst.c` |
-| `spell_effects` | `D Force` | `src_custom/spell_effects/d_force.c` |
 | `trap_effects` | `D Tactics` | `src_custom/trap_effects/d_tactics.c` |
 | `trap_effects` | `D Time` | `src_custom/trap_effects/d_time.c` |
-| `spell_effects` | `Dark City At Midnight` | `src_custom/spell_effects/dark_city_at_midnight.c` |
 | `activated_effects` | `Dark Grepher` | `src_custom/activated_effects/dark_grepher.c` |
 | `activated_effects` | `Dark Magician Girl The Dragon Knight` | `src_custom/activated_effects/dark_magician_girl_the_dragon_knight.c` |
 | `activated_effects` | `Dark Magician The Dragon Knight` | `src_custom/activated_effects/dark_magician_the_dragon_knight.c` |
@@ -408,7 +403,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `spell_effects` | `Dark Burning Attack` | `src_custom/spell_effects/dark_burning_attack.c` |
 | `spell_effects` | `Dark Burning Magic` | `src_custom/spell_effects/dark_burning_magic.c` |
 | `spell_effects` | `Dark Calling` | `src_custom/spell_effects/dark_calling.c` |
-| `spell_effects` | `Dark Contact` | `src_custom/spell_effects/dark_contact.c` |
 | `spell_effects` | `Dark Fusion` | `src_custom/spell_effects/dark_fusion.c` |
 | `spell_effects` | `Dark Magic Attack` | `src_custom/spell_effects/dark_magic_attack.c` |
 | `spell_effects` | `Dark Magic Inheritance` | `src_custom/spell_effects/dark_magic_inheritance.c` |
@@ -750,7 +744,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Ancient Gear Statue` | `src_custom/activated_effects/ancient_gear_statue.c` |
 | `spell_effects` | `Ancient Gear Tank` | `src_custom/spell_effects/ancient_gear_tank.c` |
 | `activated_effects` | `Ancient Gear Tanker` | `src_custom/activated_effects/ancient_gear_tanker.c` |
-| `spell_effects` | `Ancient Gear Workshop` | `src_custom/spell_effects/ancient_gear_workshop.c` |
 | `spell_effects` | `Ancient Leaf` | `src_custom/spell_effects/ancient_leaf.c` |
 | `activated_effects` | `Ancient Sacred Wyvern` | `src_custom/activated_effects/ancient_sacred_wyvern.c` |
 | `activated_effects` | `Arcana Knight Joker` | `src_custom/activated_effects/arcana_knight_joker.c` |
@@ -761,7 +754,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `spell_effects` | `Big Evolution Pill` | `src_custom/spell_effects/big_evolution_pill.c` |
 | `activated_effects` | `Black Winged Dragon` | `src_custom/activated_effects/black_winged_dragon.c` |
 | `activated_effects` | `Beast Machine King Barbaros Ur` | `src_custom/activated_effects/beast_machine_king_barbaros_ur.c` |
-| `spell_effects` | `Chain Strike` | `src_custom/spell_effects/chain_strike.c` |
 | `spell_effects` | `Chain Summoning` | `src_custom/spell_effects/chain_summoning.c` |
 | `activated_effects` | `Chaos Ancient Gear Giant` | `src_custom/activated_effects/chaos_ancient_gear_giant.c` |
 | `activated_effects` | `Coral Dragon` | `src_custom/activated_effects/coral_dragon.c` |
@@ -789,7 +781,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `spell_effects` | `Gadget Box` | `src_custom/spell_effects/gadget_box.c` |
 | `activated_effects` | `Gandora X The Dragon Of Destruction` | `src_custom/activated_effects/gandora_x_the_dragon_of_destruction.c` |
 | `spell_effects` | `Geartown` | `src_custom/spell_effects/geartown.c` |
-| `spell_effects` | `Gladiator Proving Ground` | `src_custom/spell_effects/gladiator_proving_ground.c` |
 | `spell_effects` | `Grand Convergence` | `src_custom/spell_effects/grand_convergence.c` |
 | `activated_effects` | `Great Poseidon Beetle` | `src_custom/activated_effects/great_poseidon_beetle.c` |
 | `activated_effects` | `Green Baboon Defender Of The Forest` | `src_custom/activated_effects/green_baboon_defender_of_the_forest.c` |
@@ -894,7 +885,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `spell_effects` | `Amazoness Spellcaster` | `src_custom/spell_effects/amazoness_spellcaster.c` |
 | `spell_effects` | `Amazoness Village` | `src_custom/spell_effects/amazoness_village.c` |
 | `spell_effects` | `Ante` | `src_custom/spell_effects/ante.c` |
-| `spell_effects` | `Aqua Jet` | `src_custom/spell_effects/aqua_jet.c` |
 | `trap_effects` | `Amazoness Willpower` | `src_custom/trap_effects/amazoness_willpower.c` |
 | `activated_effects` | `Amazoness Spiritualist` | `src_custom/activated_effects/amazoness_spiritualist.c` |
 | `activated_effects` | `Amazoness Spy` | `src_custom/activated_effects/amazoness_spy.c` |

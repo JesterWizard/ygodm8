@@ -64,7 +64,6 @@ static u8 SpellHandlesOwnTrapResponse(u16 spellId, u8 spellEffect)
     case METEOR_OF_DESTRUCTION:
     case BOOK_OF_MOON:
     case H_HEATED_HEART:
-    case E_EMERGENCY_CALL:
     case ELEGANT_EGOTIST:
     case BOOK_OF_TAIYOU:
     case DE_FUSION:

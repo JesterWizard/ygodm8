@@ -7,7 +7,6 @@
 #include "chain_summoning.h"
 #include "cold_wave.h"
 #include "contact_gate.h"
-#include "dark_contact.h"
 #include "dark_fusion.h"
 #include "constants/card_ids.h"
 #include "duel.h"
@@ -552,7 +551,6 @@ void EffectEvent_OnTurnBoundary(void)
   ChainSummoning_ResetTurnState();
   ColdWave_OnTurnBoundary();
   ContactGate_OnTurnBoundary();
-  DarkContact_ClearOnTurnBoundary();
   DarkFusion_ClearOnTurnBoundary();
   EN_ENGAGE_NEO_SPACE_ClearOnTurnBoundary();
   EvilAssault_OnTurnBoundary();

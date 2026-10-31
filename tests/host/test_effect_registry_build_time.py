@@ -83,8 +83,8 @@ class TestEffectRegistryBuildTime(unittest.TestCase):
         for entry in self.manifest["effects"]:
             self.assertIn(entry["cardId"], tokens)
 
-    def test_manifest_effects_array_has_32_rows(self):
-        self.assertEqual(len(self.manifest["effects"]), 32)
+    def test_manifest_effects_array_has_30_rows(self):
+        self.assertEqual(len(self.manifest["effects"]), 30)  # G9 removes DARK_CITY_AT_MIDNIGHT ON_SUMMON and ON_DESTROY (32 - 2)
         table_text = (ROOT / "src_custom" / "generated" / "effect_scripts_table.inc").read_text(encoding="utf-8")
         generated_scripts = re.findall(r"^    ARRAY_COUNT\(s\w+Steps\),$", table_text, re.M)
         # A RULE entry is passive flags only: it gets no step array.

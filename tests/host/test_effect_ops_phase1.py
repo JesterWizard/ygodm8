@@ -45,7 +45,6 @@ class TestEffectOpsPhase1(unittest.TestCase):
                 "Op_DestroyAllMonstersInRow",
                 "Op_DestroyZone",
             ),
-            "src_custom/spell_effects/d_burst.c": ("Op_DestroyZone", "Op_Draw"),
         }
         for path, ops in cases.items():
             text = read(path)

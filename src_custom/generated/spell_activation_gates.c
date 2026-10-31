@@ -25,15 +25,12 @@ extern u8 CanActivateANCIENT_GEAR_FIST(void);
 extern u8 CanActivateANCIENT_GEAR_TANK(void);
 extern u8 CanActivateAncientLeaf(void);
 extern u8 CanActivateANTE(void);
-extern u8 CanActivateAQUA_JET(void);
 extern u8 CanActivateA_HERO_LIVES(void);
-extern u8 CanActivateA_WINGBEAT_OF_GIANT_DRAGON(void);
 extern u8 CanActivateBERSERKER_SOUL(void);
 extern u8 CanActivateBIG_EVOLUTION_PILL(void);
 extern u8 CanActivateBOND_BETWEEN_TEACHER_AND_STUDENT(void);
 extern u8 CanActivateBUBBLE_BLASTER(void);
 extern u8 CanActivateCELESTIAL_SWORD_EATOS(void);
-extern u8 CanActivateCHAIN_STRIKE(void);
 extern u8 CanActivateCHAIN_SUMMONING(void);
 extern u8 CanActivateChaosGreed(void);
 extern u8 CanActivateCHARGE_OF_THE_LIGHT_BRIGADE(void);
@@ -57,11 +54,9 @@ extern u8 CanActivateDOUBLE_CYCLONE(void);
 extern u8 CanActivateDOUBLE_SPELL(void);
 extern u8 CanActivateDOUBLE_TOOL_C_AND_D(void);
 extern u8 CanActivateDRAGON_SHRINE(void);
-extern u8 CanActivateD_BURST(void);
 extern u8 CanActivateELEGANT_EGOTIST(void);
 extern u8 CanActivateEN_ENGAGE_NEO_SPACE(void);
 extern u8 CanActivateEVIL_MIND(void);
-extern u8 CanActivateEEmergencyCall(void);
 extern u8 CanActivateFACTORY_OF_ONE_HUNDRED_MACHINES(void);
 extern u8 CanActivateFinalCountdown(void);
 extern u8 CanActivateFORBIDDEN_CHALICE(void);
@@ -136,15 +131,12 @@ static const struct SpellActivationGateEntry sSpellActivationGates[] __attribute
   { ANCIENT_GEAR_TANK, CanActivateANCIENT_GEAR_TANK, TRUE },
   { ANCIENT_LEAF, CanActivateAncientLeaf, TRUE },
   { ANTE, CanActivateANTE, TRUE },
-  { AQUA_JET, CanActivateAQUA_JET, TRUE },
   { A_HERO_LIVES, CanActivateA_HERO_LIVES, TRUE },
-  { A_WINGBEAT_OF_GIANT_DRAGON, CanActivateA_WINGBEAT_OF_GIANT_DRAGON, TRUE },
   { BERSERKER_SOUL, CanActivateBERSERKER_SOUL, TRUE },
   { BIG_EVOLUTION_PILL, CanActivateBIG_EVOLUTION_PILL, TRUE },
   { BOND_BETWEEN_TEACHER_AND_STUDENT, CanActivateBOND_BETWEEN_TEACHER_AND_STUDENT, TRUE },
   { BUBBLE_BLASTER, CanActivateBUBBLE_BLASTER, TRUE },
   { CELESTIAL_SWORD_EATOS, CanActivateCELESTIAL_SWORD_EATOS, TRUE },
-  { CHAIN_STRIKE, CanActivateCHAIN_STRIKE, TRUE },
   { CHAIN_SUMMONING, CanActivateCHAIN_SUMMONING, TRUE },
   { CHAOS_GREED, CanActivateChaosGreed, TRUE },
   { CHARGE_OF_THE_LIGHT_BRIGADE, CanActivateCHARGE_OF_THE_LIGHT_BRIGADE, TRUE },
@@ -168,11 +160,9 @@ static const struct SpellActivationGateEntry sSpellActivationGates[] __attribute
   { DOUBLE_SPELL, CanActivateDOUBLE_SPELL, TRUE },
   { DOUBLE_TOOL_C_AND_D, CanActivateDOUBLE_TOOL_C_AND_D, TRUE },
   { DRAGON_SHRINE, CanActivateDRAGON_SHRINE, TRUE },
-  { D_BURST, CanActivateD_BURST, TRUE },
   { ELEGANT_EGOTIST, CanActivateELEGANT_EGOTIST, TRUE },
   { EN_ENGAGE_NEO_SPACE, CanActivateEN_ENGAGE_NEO_SPACE, TRUE },
   { EVIL_MIND, CanActivateEVIL_MIND, TRUE },
-  { E_EMERGENCY_CALL, CanActivateEEmergencyCall, TRUE },
   { FACTORY_OF_ONE_HUNDRED_MACHINES, CanActivateFACTORY_OF_ONE_HUNDRED_MACHINES, TRUE },
   { FINAL_COUNTDOWN, CanActivateFinalCountdown, TRUE },
   { FORBIDDEN_CHALICE, CanActivateFORBIDDEN_CHALICE, TRUE },

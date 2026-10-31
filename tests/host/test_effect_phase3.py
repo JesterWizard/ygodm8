@@ -69,10 +69,8 @@ class TestEffectPhase3(unittest.TestCase):
         self.assertIn("EffectOpt_MarkUsed(AMAZONESS_CALL)", call)
         self.assertNotIn("sAmazonessCallUsedThisTurn", call)
 
-        burst = read("src_custom/spell_effects/d_burst.c")
-        self.assertIn("EffectOpt_IsUsed(D_BURST)", burst)
-        self.assertIn("EffectOpt_MarkUsed(D_BURST)", burst)
-        self.assertNotIn("sDBurstUsedThisTurn", burst)
+        # G9: D - Burst moved onto a skeleton entry; its C file is gone.
+        self.assertFalse((ROOT / "src_custom/spell_effects/d_burst.c").exists())
 
     def test_lp_gain_pilot(self):
         aroma = read("src_custom/activated_effects/aroma_lp_gain.c")
