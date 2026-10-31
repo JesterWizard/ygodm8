@@ -100,7 +100,6 @@
 #include "turbo_rocket.h"
 #include "yubel.h"
 #include "armed_neos.h"
-#include "destiny_hero_dominance.h"
 #include "evil_hero_inferno_wing_backfire.h"
 #include "custom_field_spell.h"
 #include "constants/custom_field_spells.h"
@@ -431,7 +430,6 @@ void CheckGraveyardAndLoserFlags__Replacement(void) {
   ApplyHorusBattleDestroyPending();
   ApplyGladiatorBeastBattledMarks();
   ApplyArmedNeosBattleDestroyGrant();
-  ApplyDestinyHeroDominanceBattleEffects();
   ApplyEvilHeroInfernoWingBackfireBattleBurn();
 
   {

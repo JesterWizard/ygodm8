@@ -369,7 +369,7 @@ class TestPilots(unittest.TestCase):
         self.assertNotIn("ENRAGED_BATTLE_OX", block.group(1))  # G8: the Ox is a PIERCING grant now
         self.assertNotIn("EVIL_HERO_MALICIOUS_EDGE", block.group(1))  # G8: PIERCING rule now
         self.assertNotIn("MAJESTIC_MECH_GORYU", block.group(1))  # G8: PIERCING rule now
-        self.assertIn("DESTINY_HERO_DRILLDARK", block.group(1))  # the other piercers are untouched
+        self.assertNotIn("DESTINY_HERO_DRILLDARK", block.group(1))  # V1: Drilldark PIERCING dropped; the other piercers are untouched
 
     def test_player_direct_attack_list_no_longer_calls_the_servant_function(self):
         text = _squash(_read(ROOT / "src_custom" / "code_8043EF4_hooks.c"))

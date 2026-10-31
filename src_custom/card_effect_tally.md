@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `959` effects
+- `952` effects
 
 ## Tally
 
@@ -238,18 +238,14 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Destiny End Dragoon` | `src_custom/activated_effects/destiny_end_dragoon.c` |
 | `activated_effects` | `Destiny Hero Blade Master` | `src_custom/activated_effects/destiny_hero_blade_master.c` |
 | `activated_effects` | `Destiny Hero Captain Tenacious` | `src_custom/activated_effects/destiny_hero_captain_tenacious.c` |
-| `activated_effects` | `Destiny Hero Celestial` | `src_custom/activated_effects/destiny_hero_celestial.c` |
 | `activated_effects` | `Destiny Hero Dangerous` | `src_custom/activated_effects/destiny_hero_dangerous.c` |
 | `activated_effects` | `Destiny Hero Dark Angel` | `src_custom/activated_effects/destiny_hero_dark_angel.c` |
 | `activated_effects` | `Destiny Hero Decider` | `src_custom/activated_effects/destiny_hero_decider.c` |
 | `activated_effects` | `Destiny Hero Denier` | `src_custom/activated_effects/destiny_hero_denier.c` |
-| `activated_effects` | `Destiny Hero Destroyer Phoenix Enforcer` | `src_custom/activated_effects/destiny_hero_destroyer_phoenix_enforcer.c` |
 | `activated_effects` | `Destiny Hero Diamond Dude` | `src_custom/activated_effects/destiny_hero_diamond_dude.c` |
 | `activated_effects` | `Destiny Hero Disk Commander` | `src_custom/activated_effects/destiny_hero_disk_commander.c` |
 | `permanent_effects` | `Destiny Hero Dogma` | `src_custom/permanent_effects/destiny_hero_dogma.c` |
-| `activated_effects` | `Destiny Hero Dominance` | `src_custom/activated_effects/destiny_hero_dominance.c` |
 | `activated_effects` | `Destiny Hero Dreamer` | `src_custom/activated_effects/destiny_hero_dreamer.c` |
-| `activated_effects` | `Destiny Hero Drilldark` | `src_custom/activated_effects/destiny_hero_drilldark.c` |
 | `activated_effects` | `Destiny Hero Dunker` | `src_custom/activated_effects/destiny_hero_dunker.c` |
 | `activated_effects` | `Destiny Hero Dusktopia` | `src_custom/activated_effects/destiny_hero_dusktopia.c` |
 | `activated_effects` | `Destiny Hero Dynatag` | `src_custom/activated_effects/destiny_hero_dynatag.c` |
@@ -349,7 +345,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Timaeus The Knight Of Destiny` | `src_custom/activated_effects/timaeus_the_knight_of_destiny.c` |
 | `activated_effects` | `Time Magic Hammer` | `src_custom/activated_effects/time_magic_hammer.c` |
 | `trap_effects` | `Tornado Wall` | `src_custom/trap_effects/tornado_wall.c` |
-| `spell_effects` | `Vision Fusion` | `src_custom/spell_effects/vision_fusion.c` |
 | `trap_effects` | `Tyrant Wing` | `src_custom/trap_effects/tyrant_wing.c` |
 | `activated_effects` | `Tyrant Burst Dragon` | `src_custom/activated_effects/tyrant_burst_dragon.c` |
 | `activated_effects` | `Ultimate Conductor Tyranno` | `src_custom/activated_effects/ultimate_conductor_tyranno.c` |
@@ -578,9 +573,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Elemental Hero Dark Neos` | `src_custom/activated_effects/elemental_hero_dark_neos.c` |
 | `permanent_effects` | `Elemental Hero Flare Neos` | `src_custom/permanent_effects/elemental_hero_flare_neos.c` |
 | `activated_effects` | `Elemental Hero Magma Neos` | `src_custom/activated_effects/elemental_hero_magma_neos.c` |
-| `activated_effects` | `Elemental Hero Marine Neos` | `src_custom/activated_effects/elemental_hero_marine_neos.c` |
 | `activated_effects` | `Elemental Hero Nebula Neos` | `src_custom/activated_effects/elemental_hero_nebula_neos.c` |
-| `activated_effects` | `Elemental Hero Shining Neos Wingman` | `src_custom/activated_effects/elemental_hero_shining_neos_wingman.c` |
 | `activated_effects` | `Elemental Hero Spirit Of Neos` | `src_custom/activated_effects/elemental_hero_spirit_of_neos.c` |
 | `spell_effects` | `En Engage Neo Space` | `src_custom/spell_effects/en_engage_neo_space.c` |
 | `spell_effects` | `En Shuffle` | `src_custom/spell_effects/en_shuffle.c` |

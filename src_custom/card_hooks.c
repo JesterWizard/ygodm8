@@ -35,7 +35,6 @@
 #include "aromaseraphy_sweet_marjoram.h"
 #include "clear_vice_dragon.h"
 #include "elemental_hero_great_tornado.h"
-#include "elemental_hero_sunrise.h"
 #include "junk_warrior.h"
 #include "black_winged_dragon.h"
 #include "elemental_hero_gaia.h"
@@ -598,7 +597,6 @@ void ApplyFieldZoneStatsToCardInfo(struct DuelCard *zone)
     ApplyHarpiesHuntingGroundStatBonusToCardInfo(zone);
     ApplyGreatTornadoStatHalving(zone);
     ApplyTheWickedDreadrootStatHalving(zone);
-    ApplyElementalHeroSunriseAtkBoost(zone);
     ApplyJunkWarriorContinuousAtkToCardInfo(zone);
       ApplyShatielFairyStatBoost(zone);
     ApplyElementalHeroGaiaStatMod(zone);
@@ -643,7 +641,6 @@ void ApplyFieldZoneStatsToCardInfo(struct DuelCard *zone)
   ApplyHeatedHeartAtkBonusToCardInfo(zone);
   ApplyGreatTornadoStatHalving(zone);
   ApplyTheWickedDreadrootStatHalving(zone);
-  ApplyElementalHeroSunriseAtkBoost(zone);
   ApplyJunkWarriorContinuousAtkToCardInfo(zone);
   ApplyBlackWingedDragonContinuousAtkToCardInfo(zone);
   ApplyShatielFairyStatBoost(zone);
@@ -808,7 +805,6 @@ void SetFinalStat__Replacement(struct StatMod *ptr) {
     ApplyHeatedHeartAtkBonusToCardInfo(gSetFinalStatZone);
     ApplyGreatTornadoStatHalving(gSetFinalStatZone);
     ApplyTheWickedDreadrootStatHalving(gSetFinalStatZone);
-    ApplyElementalHeroSunriseAtkBoost(gSetFinalStatZone);
     ApplyJunkWarriorContinuousAtkToCardInfo(gSetFinalStatZone);
     ApplyBlackWingedDragonContinuousAtkToCardInfo(gSetFinalStatZone);
     ApplyShatielFairyStatBoost(gSetFinalStatZone);

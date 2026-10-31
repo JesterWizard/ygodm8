@@ -254,7 +254,6 @@ extern void EffectVengefulBogSpirit(void);
 extern void EffectVENOM_SHOT(void);
 extern void EffectVENOM_SWAMP(void);
 extern void EffectVIPERS_REBIRTH(void);
-extern void EffectVISION_FUSION(void);
 extern void EffectWATERHAZARD(void);
 extern void EffectWaveMotionCannon(void);
 extern void EffectWEAPON_CHANGE(void);

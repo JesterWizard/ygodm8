@@ -54,7 +54,6 @@
 #include "morphtronic_cameran.h"
 #include "the_wicked_avatar.h"
 #include "cold_wave.h"
-#include "elemental_hero_sunrise.h"
 #include "elemental_hero_absolute_zero.h"
 #include "iofiel.h"
 #include "athena.h"
@@ -482,7 +481,6 @@ static enum DuelActionResult PlaceMonsterFromId(u8 turnDuelist, u16 monsterId, s
     TryElementalHeroGreatTornadoOnMonsterPlacement(summonZone);
     TryTheWickedDreadrootOnMonsterPlacement(summonZone);
     TryTheWickedAvatarOnMonsterPlacement(summonZone);
-    TryElementalHeroSunriseOnMonsterPlacement(summonZone);
     TryElementalHeroAbsoluteZeroOnMonsterPlacement(summonZone);
     MaybeUpdateGfx(opts.updateGfx);
     if (_summonAnim == TRUE)

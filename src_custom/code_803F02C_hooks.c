@@ -88,7 +88,6 @@
 #include "elemental_hero_great_tornado.h"
 #include "the_wicked_dreadroot.h"
 #include "the_wicked_avatar.h"
-#include "elemental_hero_sunrise.h"
 #include "shatiel.h"
 #include "seraphim_blaster.h"
 #include "elemental_hero_gaia.h"
@@ -475,8 +474,6 @@ void InitBoard__Replacement(void) {
   ClearCyberBarrierDragonTurnState();
   ClearElementalHeroIceEdgeBattledPending();
   gElementalHeroCoreRevivePending = FALSE;
-  ClearElementalHeroSunriseOptFlags();
-  ClearElementalHeroSunriseDestroyPending();
   ClearCyberneticFusionSupport();
   AmazonessSecretArts_ClearExtraMaterial();
   PowerBond_ClearState();
@@ -732,7 +729,6 @@ void ClearZone__Replacement(struct DuelCard *zone) {
   ElementalHeroGreatTornado_OnZoneCleared(zone);
   TheWickedDreadroot_OnZoneCleared(zone);
   TheWickedAvatar_OnZoneCleared(zone);
-  ElementalHeroSunrise_OnZoneCleared(zone);
   Shatiel_OnZoneCleared(zone);
   SeraphimBlaster_OnZoneCleared(zone);
   ElementalHeroGaia_OnZoneCleared(zone);
@@ -840,7 +836,6 @@ void CopyCard__Replacement(struct DuelCard *dst, struct DuelCard *src)
     TryAmazonessBabyTigerOnAmazonessPlacement(dst);
     TryElementalHeroGreatTornadoOnMonsterPlacement(dst);
     TryTheWickedDreadrootOnMonsterPlacement(dst);
-    TryElementalHeroSunriseOnMonsterPlacement(dst);
     TryElementalHeroAbsoluteZeroOnMonsterPlacement(dst);
   }
 }
@@ -917,7 +912,6 @@ void UnlockCardsInRow__Replacement(unsigned char turnRow)
     ClearElementalHeroWildedgeState();
     ClearAmazonessCallMultiAttackState();
     ClearChimeratechOverdragonAttacksUsed();
-    ClearElementalHeroSunriseOptFlags();
     ClearElementalHeroIceEdgeDirectAttackFlags();
     ClearCyberneticFusionSupport();
     AmazonessSecretArts_ClearExtraMaterial();

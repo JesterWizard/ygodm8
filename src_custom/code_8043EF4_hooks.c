@@ -63,9 +63,7 @@
 #include "aroma_jar.h"
 #include "flip_deck_search.h"
 #include "elemental_hero_core.h"
-#include "destiny_hero_celestial.h"
 #include "amazoness_princess.h"
-#include "elemental_hero_sunrise.h"
 #include "the_suppression_pluto.h"
 #include "hyper_hammerhead.h"
 #include "neo_spacian_grand_mole.h"
@@ -1575,7 +1573,6 @@ void sub_80449D8__Replacement(void)
       TryElementalHeroGreatTornadoOnMonsterPlacement(gFixedZones[placedRow][placedCol]);
       TryTheWickedDreadrootOnMonsterPlacement(gFixedZones[placedRow][placedCol]);
       TryTheWickedAvatarOnMonsterPlacement(gFixedZones[placedRow][placedCol]);
-      TryElementalHeroSunriseOnMonsterPlacement(gFixedZones[placedRow][placedCol]);
       TryElementalHeroAbsoluteZeroOnMonsterPlacement(gFixedZones[placedRow][placedCol]);
     }
     if (placedRow == PLAYER_MONSTER_ROW) {
@@ -1711,10 +1708,6 @@ void sub_8044570__Replacement(void)
       MarkMonsterDeclaredAttackThisTurn(
           gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]);
       GladiatorBeast_MarkBattlePhaseActive();
-      TryArmElementalHeroSunriseOnAttackDeclared(
-          gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX], NULL);
-      TryDestinyHeroCelestialOnAttackDeclared(
-          gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX], NULL);
       TryAmazonessPrincessOnAttackDeclared(
           gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX], NULL);
       ApplyAromaGardeningAttackDeclare();
@@ -1796,7 +1789,6 @@ void sub_8044570__Replacement(void)
     ResolveElementalHeroCoreBattledEffect();
     ResolveElementalHeroIceEdgeBattleEffect();
     ResolveYubelAttackedReflectEffect();
-    ResolveElementalHeroSunriseDestroyEffect();
     }
   } else {
     PlayMusic(SFX_SELECT);
@@ -1862,12 +1854,6 @@ void TryAttackWithMonster__Replacement(void)
       MarkMonsterDeclaredAttackThisTurn(
           gFixedZones[gDuelCursor.destY][gDuelCursor.destX]);
       GladiatorBeast_MarkBattlePhaseActive();
-      TryArmElementalHeroSunriseOnAttackDeclared(
-          gFixedZones[gDuelCursor.destY][gDuelCursor.destX],
-          gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]);
-      TryDestinyHeroCelestialOnAttackDeclared(
-          gFixedZones[gDuelCursor.destY][gDuelCursor.destX],
-          gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]);
       TryAmazonessPrincessOnAttackDeclared(
           gFixedZones[gDuelCursor.destY][gDuelCursor.destX],
           gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]);
@@ -1954,7 +1940,6 @@ void TryAttackWithMonster__Replacement(void)
     ResolveElementalHeroCoreBattledEffect();
     ResolveElementalHeroIceEdgeBattleEffect();
     ResolveYubelAttackedReflectEffect();
-    ResolveElementalHeroSunriseDestroyEffect();
   }
 }
 

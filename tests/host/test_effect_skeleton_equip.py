@@ -252,12 +252,12 @@ class GladiusLegacyRemovedTests(unittest.TestCase):
         self.assertNotIn("ApplyGladiatorBeastsBattleGladiusAtkCorrection", _read(SPELL_EFFECTS_H))
         self.assertNotIn("GladiatorBeastsBattleGladius_RecyclesWhenTargetReturnsToDeck", _read(SPELL_EFFECTS_H))
 
-    def test_tally_row_is_removed_and_total_is_959(self):
+    def test_tally_row_is_removed_and_total_is_952(self):
         tally = _read(TALLY_MD)
         self.assertNotIn("gladiator_beasts_battle_gladius.c", tally)
-        self.assertIn("- `959` effects", tally)
+        self.assertIn("- `952` effects", tally)  # V1 removes seven rows (959 - 7)
         rows = [line for line in tally.splitlines() if line.startswith("| `")]
-        self.assertEqual(len(rows), 959)
+        self.assertEqual(len(rows), 952)
 
     def test_card_text_is_the_approved_text(self):
         cards = json.loads(_read(CARD_MANIFEST))["cards"]

@@ -14,7 +14,6 @@
 #include "cyber_barrier_dragon.h"
 #include "elemental_hero_core.h"
 #include "elemental_hero_ice_edge.h"
-#include "elemental_hero_sunrise.h"
 #include "cats_ear_tribe.h"
 #include "spirit_ryu.h"
 #include "graveyard_effects.h"
@@ -423,5 +422,4 @@ void TryResumeInterruptedAttackAfterCallOfTheHaunted(void)
   ResolveElementalHeroCoreBattledEffect();
   ResolveElementalHeroIceEdgeBattleEffect();
   ResolveYubelAttackedReflectEffect();
-  ResolveElementalHeroSunriseDestroyEffect();
 }

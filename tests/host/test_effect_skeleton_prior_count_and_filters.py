@@ -188,7 +188,7 @@ class LegacyRemovedTests(unittest.TestCase):
 
     def test_tally_total_and_rows(self):
         tally = _read(TALLY_MD)
-        self.assertIn("- `959` effects", tally)  # A1 removes seven rows (981 - 7)  # G10 removes five rows (1023 - 5)  # G9 removes ten rows (1033 - 10)  # G8 removes six rows (1039 - 6)  # G7 removes eight rows (1047 - 8)  # G6 removes nine rows (1056 - 9)  # G5 removes ten rows (1066 - 10)  # G4 removes eight rows (1074 - 8)  # S7b: 1144 - 3 rows (Tornado Bird x2, Trap Dustshoot). 1150 - 6 rows (Bottomless x2, Manju x2, Bazoo, White-Horned)  # C2 removes eight rows (1137 - 8)  # G1 removes six rows (1094 - 6)  # G2 removes seven rows (1088 - 7)
+        self.assertIn("- `952` effects", tally)  # V1 removes seven rows (959 - 7)  # A1 removes seven rows (981 - 7)  # G10 removes five rows (1023 - 5)  # G9 removes ten rows (1033 - 10)  # G8 removes six rows (1039 - 6)  # G7 removes eight rows (1047 - 8)  # G6 removes nine rows (1056 - 9)  # G5 removes ten rows (1066 - 10)  # G4 removes eight rows (1074 - 8)  # S7b: 1144 - 3 rows (Tornado Bird x2, Trap Dustshoot). 1150 - 6 rows (Bottomless x2, Manju x2, Bazoo, White-Horned)  # C2 removes eight rows (1137 - 8)  # G1 removes six rows (1094 - 6)  # G2 removes seven rows (1088 - 7)
         for name in ("bottomless_shifting_sand.c", "manju_of_the_ten_thousand_hands.c", "bazoo_the_soul_eater.c",
                      "white_horned_dragon.c"):
             self.assertNotIn(name, tally)

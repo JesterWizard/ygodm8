@@ -399,6 +399,12 @@
         "note": "ON_SUMMON fires for any summon mode, so a Special Summon of this card also summons from the Deck (the printed and C text are Normal Summon only). Same deviation as the approved Venus conversion; designer to confirm."
       }
     ],
+    "DESTINY_HERO_CELESTIAL": [
+      {
+        "entry": "ON_ATTACK_DECLARED",
+        "note": "The 500 damage runs after the destroy in the same row; the gate guarantees the Spell exists, so the 'if you do' holds. The GY banish-draw is dropped."
+      }
+    ],
     "DESTINY_HERO_DASHER": [
       {
         "entry": "IGNITION",
@@ -411,16 +417,40 @@
         "note": "Designer decision: during each opponent's Standby Phase (the boundary into their turn), while this card is face-up in Defense Position, the opponent draws 1 card. Matches the printed text; the legacy code draws for the controller."
       }
     ],
+    "DESTINY_HERO_DESTROYER_PHOENIX_ENFORCER": [
+      {
+        "entry": "IGNITION",
+        "note": "Printed Quick Effect is an own-turn IGNITION here (code's timing). The GY summon and ATK loss are dropped. If no other card is on the field, the second step finds nothing (the gate counts this card)."
+      }
+    ],
+    "DESTINY_HERO_DOMINANCE": [
+      {
+        "entry": "ON_BATTLE_DESTROYS",
+        "note": "The up-to-3 different-name GY Special Summon is dropped; the Main Phase reorder too."
+      }
+    ],
     "DESTINY_HERO_DOUBLE_DUDE": [
       {
         "entry": "RULE",
         "note": "Designer decision: this card can attack twice during each Battle Phase. The GY Standby token summon and the Cannot-be-Special-Summoned clause are dropped."
       }
     ],
+    "DESTINY_HERO_DREADNOUGHT_MASTER": [
+      {
+        "entry": "ON_SUMMON",
+        "note": "Only monsters with 'Destiny HERO' in the name (spells that mention the name are not matched). The code's EffectOpt mark is not in the printed text, so the entry has no limit."
+      }
+    ],
     "DESTINY_HERO_DREAD_SERVANT": [
       {
         "entry": "ON_BATTLE_DESTROYED",
         "note": "Designer decision: when this card is destroyed by battle and sent to the GY, target 1 Spell/Trap you control; destroy that target. The Normal Summon Clock Counter effect is dropped."
+      }
+    ],
+    "DESTINY_HERO_DRILLDARK": [
+      {
+        "entry": "ON_SUMMON",
+        "note": "ATK cap is the fixed base ATK 1600 (printed cap is this card's current ATK). Piercing dropped. The printed text now states the fixed 1600 cap (the approved text said this card's ATK)."
       }
     ],
     "DESTINY_HERO_PLASMA": [
@@ -537,6 +567,12 @@
         "note": "Suggested: During each of your End Phases: inflict 200 damage to your opponent for each face-up Elemental HERO monster you control."
       }
     ],
+    "ELEMENTAL_HERO_MARINE_NEOS": [
+      {
+        "entry": "IGNITION",
+        "note": "Printed 'destroy' is done as a random discard from the opponent's hand. Both put the card in the GY. The entry's SK_REQUIRE opp_hand_min 1 is a gate only."
+      }
+    ],
     "ELEMENTAL_HERO_NECROID_SHAMAN": [
       {
         "entry": "ON_SUMMON",
@@ -561,6 +597,12 @@
         "note": "Suggested (one effect): When this card destroys a monster by battle and sends it to the Graveyard: inflict damage to your opponent equal to that monster's ATK. The +300 ATK per Elemental HERO in your GY is dropped (stages are 500 ATK each)."
       }
     ],
+    "ELEMENTAL_HERO_SHINING_NEOS_WINGMAN": [
+      {
+        "entry": "ON_BATTLE_DESTROYS",
+        "note": "ON_BATTLE_DESTROYS fires only when one monster is destroyed and this card survives (the event is not emitted when both are destroyed), so a battle where both die does not deal the damage. The print has no such exception. The text is the printed clause only, not the destroy-by-Attribute effect."
+      }
+    ],
     "ELEMENTAL_HERO_SHINING_PHOENIX_ENFORCER": [
       {
         "entry": "RULE",
@@ -571,6 +613,12 @@
       {
         "entry": "ON_BATTLE_DESTROYS",
         "note": "Suggested: When this card destroys a monster by battle and sends it to the Graveyard: gain LP equal to that monster's ATK."
+      }
+    ],
+    "ELEMENTAL_HERO_SUNRISE": [
+      {
+        "entry": "ON_SUMMON",
+        "note": "ON_SUMMON fires for any summon mode; the card is always Special Summoned (Fusion), so no difference in practice. The attack-declared destroy is dropped."
       }
     ],
     "ELEMENTAL_HERO_WOODSMAN": [
@@ -1540,6 +1588,18 @@
       {
         "entry": "IGNITION",
         "note": "Suggested: once per turn, target 1 Set Spell/Trap your opponent controls; destroy that target."
+      }
+    ],
+    "VISION_FUSION": [
+      {
+        "entry": "ACTIVATE",
+        "note": "The printed clause that lets up to 2 Continuous-Trap monsters in the S/T Zone be banished as materials is not written (SK_FUSION_SUMMON takes monsters only). Once per turn is the ACTIVATE opt flag."
+      }
+    ],
+    "VISION_HERO_FARIS": [
+      {
+        "entry": "IGNITION",
+        "note": "Written as the code runs it (IGNITION from the Effect menu, not the printed on-summon). Faris copies in the Deck also match (the code excludes Faris by identity; the skeleton has no 'not this card' key for the Deck). Once per turn comes from the IGNITION default."
       }
     ],
     "WEATHER_REPORT": [

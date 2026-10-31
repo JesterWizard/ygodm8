@@ -43,7 +43,6 @@
 #include "elemental_hero_neos_alius.h"
 #include "elemental_hero_great_tornado.h"
 #include "the_wicked_dreadroot.h"
-#include "elemental_hero_sunrise.h"
 #include "elemental_hero_absolute_zero.h"
 #include "elemental_hero_gaia.h"
 #include "elemental_hero_plasma_vice.h"
@@ -121,8 +120,6 @@ unsigned char CanActivateDESTINY_HERO_BLADE_MASTER(void);
 void ActivateDESTINY_HERO_BLADE_MASTEREffect(void);
 unsigned char CanActivateDESTINY_HERO_CAPTAIN_TENACIOUS(void);
 void ActivateDESTINY_HERO_CAPTAIN_TENACIOUSEffect(void);
-unsigned char CanActivateDESTINY_HERO_CELESTIAL(void);
-void ActivateDESTINY_HERO_CELESTIALEffect(void);
 unsigned char CanActivateDESTINY_HERO_DANGEROUS(void);
 void ActivateDESTINY_HERO_DANGEROUSEffect(void);
 unsigned char CanActivateDESTINY_HERO_DARK_ANGEL(void);
@@ -132,24 +129,16 @@ unsigned char CanActivateDESTINY_HERO_DECIDER(void);
 void ActivateDESTINY_HERO_DECIDEREffect(void);
 unsigned char CanActivateDESTINY_HERO_DENIER(void);
 void ActivateDESTINY_HERO_DENIEREffect(void);
-unsigned char CanActivateDESTINY_HERO_DESTROYER_PHOENIX_ENFORCER(void);
-void ActivateDESTINY_HERO_DESTROYER_PHOENIX_ENFORCEREffect(void);
 unsigned char CanActivateDESTINY_HERO_DIAMOND_DUDE(void);
 void ActivateDESTINY_HERO_DIAMOND_DUDEEffect(void);
 unsigned char CanActivateDESTINY_HERO_DISK_COMMANDER(void);
 void ActivateDESTINY_HERO_DISK_COMMANDEREffect(void);
-unsigned char CanActivateDESTINY_HERO_DOMINANCE(void);
-void ActivateDESTINY_HERO_DOMINANCEEffect(void);
 unsigned char CanActivateDESTINY_HERO_DOOM_LORD(void);
 void ActivateDESTINY_HERO_DOOM_LORDEffect(void);
-unsigned char CanActivateDESTINY_HERO_DREADNOUGHT_MASTER(void);
-void ActivateDESTINY_HERO_DREADNOUGHT_MASTEREffect(void);
 unsigned char CanActivateDESTINY_HERO_DREADNOUGHT_SERVANT(void);
 void ActivateDESTINY_HERO_DREADNOUGHT_SERVANTEffect(void);
 unsigned char CanActivateDESTINY_HERO_DREAMER(void);
 void ActivateDESTINY_HERO_DREAMEREffect(void);
-unsigned char CanActivateDESTINY_HERO_DRILLDARK(void);
-void ActivateDESTINY_HERO_DRILLDARKEffect(void);
 unsigned char CanActivateDESTINY_HERO_DUNKER(void);
 void ActivateDESTINY_HERO_DUNKEREffect(void);
 unsigned char CanActivateDESTINY_HERO_DUSKTOPIA(void);
@@ -198,8 +187,6 @@ unsigned char CanActivateULTIMATE_CONDUCTOR_TYRANNO(void);
 void ActivateULTIMATE_CONDUCTOR_TYRANNOEffect(void);
 unsigned char CanActivateVISION_HERO_ADORATION(void);
 void ActivateVISION_HERO_ADORATIONEffect(void);
-unsigned char CanActivateVISION_HERO_FARIS(void);
-void ActivateVISION_HERO_FARISEffect(void);
 unsigned char CanActivateVISION_HERO_GRAVITO(void);
 void ActivateVISION_HERO_GRAVITOEffect(void);
 unsigned char CanActivateARCANITE_MAGICIAN(void);
@@ -384,12 +371,8 @@ unsigned char CanActivateELEMENTAL_HERO_DARK_NEOS(void);
 void ActivateELEMENTAL_HERO_DARK_NEOSEffect(void);
 unsigned char CanActivateELEMENTAL_HERO_MAGMA_NEOS(void);
 void ActivateELEMENTAL_HERO_MAGMA_NEOSEffect(void);
-unsigned char CanActivateELEMENTAL_HERO_MARINE_NEOS(void);
-void ActivateELEMENTAL_HERO_MARINE_NEOSEffect(void);
 unsigned char CanActivateELEMENTAL_HERO_NEBULA_NEOS(void);
 void ActivateELEMENTAL_HERO_NEBULA_NEOSEffect(void);
-unsigned char CanActivateELEMENTAL_HERO_SHINING_NEOS_WINGMAN(void);
-void ActivateELEMENTAL_HERO_SHINING_NEOS_WINGMANEffect(void);
 unsigned char CanActivateELEMENTAL_HERO_SPIRIT_OF_NEOS(void);
 void ActivateELEMENTAL_HERO_SPIRIT_OF_NEOSEffect(void);
 unsigned char CanActivateENLIGHTENMENT_DRAGON(void);
@@ -827,8 +810,6 @@ unsigned char CanActivateMonsterEffect(void) {
     canActivate = CanActivateJUNK_SYNCHRON();
   else if (gMonEffect.id == EL_SHADDOLL_MESHAHRAIL)
     canActivate = CanActivateEL_SHADDOLL_MESHAHRAIL();
-  else if (gMonEffect.id == DESTINY_HERO_DOMINANCE)
-    canActivate = CanActivateDESTINY_HERO_DOMINANCE();
   else if (gMonEffect.id == EVIL_HERO_DARKEST_KNIGHT)
     canActivate = CanActivateEVIL_HERO_DARKEST_KNIGHT();
   else if (gMonEffect.id == AROMAGE_MARJORAM)
@@ -995,8 +976,6 @@ unsigned char CanActivateMonsterEffect(void) {
     canActivate = CanActivateELEMENTAL_HERO_CHAOS_NEOS();
   else if (gMonEffect.id == ANCIENT_GEAR_COMMANDER)
     canActivate = CanActivateANCIENT_GEAR_COMMANDER();
-  else if (gMonEffect.id == DESTINY_HERO_DREADNOUGHT_MASTER)
-    canActivate = CanActivateDESTINY_HERO_DREADNOUGHT_MASTER();
   else if (gMonEffect.id == TOADALLY_AWESOME)
     canActivate = CanActivateTOADALLY_AWESOME();
   else if (gMonEffect.id == ANCIENT_GEAR_MEGATON_GOLEM)
@@ -1129,26 +1108,17 @@ unsigned char CanActivateMonsterEffect(void) {
       case MONSTER_EFFECT_DESTINY_HERO_DENIER:
         canActivate = CanActivateDESTINY_HERO_DENIER();
         break;
-      case MONSTER_EFFECT_DESTINY_HERO_DESTROYER_PHOENIX_ENFORCER:
-        canActivate = CanActivateDESTINY_HERO_DESTROYER_PHOENIX_ENFORCER();
-        break;
       case MONSTER_EFFECT_DESTINY_HERO_DIAMOND_DUDE:
         canActivate = CanActivateDESTINY_HERO_DIAMOND_DUDE();
         break;
       case MONSTER_EFFECT_DESTINY_HERO_DISK_COMMANDER:
         canActivate = CanActivateDESTINY_HERO_DISK_COMMANDER();
         break;
-      case MONSTER_EFFECT_DESTINY_HERO_DOMINANCE:
-        canActivate = CanActivateDESTINY_HERO_DOMINANCE();
-        break;
       case MONSTER_EFFECT_CYBER_VALLEY:
         canActivate = CanActivateCYBER_VALLEY();
         break;
       case DESTINY_HERO_DOOM_LORD:
         canActivate = CanActivateDESTINY_HERO_DOOM_LORD();
-        break;
-      case DESTINY_HERO_DREADNOUGHT_MASTER:
-        canActivate = CanActivateDESTINY_HERO_DREADNOUGHT_MASTER();
         break;
       case DESTINY_HERO_DREADNOUGHT_SERVANT:
         canActivate = CanActivateDESTINY_HERO_DREADNOUGHT_SERVANT();
@@ -1486,10 +1456,6 @@ static void ActivateMonsterEffectBody(struct DuelCard *zone)
     ActivateDESTINY_HERO_CAPTAIN_TENACIOUSEffect();
     return;
   }
-  if (gMonEffect.id == DESTINY_HERO_CELESTIAL) {
-    ActivateDESTINY_HERO_CELESTIALEffect();
-    return;
-  }
   if (gMonEffect.id == DESTINY_HERO_DANGEROUS) {
     ActivateDESTINY_HERO_DANGEROUSEffect();
     return;
@@ -1507,10 +1473,6 @@ static void ActivateMonsterEffectBody(struct DuelCard *zone)
     ActivateDESTINY_HERO_DENIEREffect();
     return;
   }
-  if (gMonEffect.id == DESTINY_HERO_DESTROYER_PHOENIX_ENFORCER) {
-    ActivateDESTINY_HERO_DESTROYER_PHOENIX_ENFORCEREffect();
-    return;
-  }
   if (gMonEffect.id == DESTINY_HERO_DIAMOND_DUDE) {
     ActivateDESTINY_HERO_DIAMOND_DUDEEffect();
     return;
@@ -1519,16 +1481,8 @@ static void ActivateMonsterEffectBody(struct DuelCard *zone)
     ActivateDESTINY_HERO_DISK_COMMANDEREffect();
     return;
   }
-  if (gMonEffect.id == DESTINY_HERO_DOMINANCE) {
-    ActivateDESTINY_HERO_DOMINANCEEffect();
-    return;
-  }
   if (gMonEffect.id == DESTINY_HERO_DOOM_LORD) {
     ActivateDESTINY_HERO_DOOM_LORDEffect();
-    return;
-  }
-  if (gMonEffect.id == DESTINY_HERO_DREADNOUGHT_MASTER) {
-    ActivateDESTINY_HERO_DREADNOUGHT_MASTEREffect();
     return;
   }
   if (gMonEffect.id == DESTINY_HERO_DREADNOUGHT_SERVANT) {
@@ -1537,10 +1491,6 @@ static void ActivateMonsterEffectBody(struct DuelCard *zone)
   }
   if (gMonEffect.id == DESTINY_HERO_DREAMER) {
     ActivateDESTINY_HERO_DREAMEREffect();
-    return;
-  }
-  if (gMonEffect.id == DESTINY_HERO_DRILLDARK) {
-    ActivateDESTINY_HERO_DRILLDARKEffect();
     return;
   }
   if (gMonEffect.id == DESTINY_HERO_DUNKER) {
@@ -1754,7 +1704,6 @@ void MonsterActionMenu__Replacement(void) {
           || zone->id == ARMED_DRAGON_LV7
           || zone->id == RAVIEL_LORD_OF_PHANTASMS
           || zone->id == EL_SHADDOLL_MESHAHRAIL
-          || zone->id == DESTINY_HERO_DOMINANCE
           || zone->id == EVIL_HERO_DARKEST_KNIGHT
           || zone->id == CYBER_VALLEY
           || zone->id == AROMAGE_MARJORAM
@@ -1824,7 +1773,6 @@ void MonsterActionMenu__Replacement(void) {
           || zone->id == DESTINY_END_DRAGOON
           || zone->id == ELEMENTAL_HERO_CHAOS_NEOS
           || zone->id == ANCIENT_GEAR_COMMANDER
-          || zone->id == DESTINY_HERO_DREADNOUGHT_MASTER
           || zone->id == TOADALLY_AWESOME
           || zone->id == ANCIENT_GEAR_MEGATON_GOLEM
           || zone->id == BLUE_EYES_JET_DRAGON
@@ -1850,7 +1798,7 @@ void MonsterActionMenu__Replacement(void) {
         }
         gMonEffect.row = gDuelCursor.currentY;
         gMonEffect.zone = gDuelCursor.currentX;
-        if ((gCardInfo.monsterEffect == MONSTER_EFFECT_NONE && !Effect_HasCardKind(gMonEffect.id, EFFECT_KIND_ACTIVATED) && gMonEffect.id != MASK_OF_DARKNESS && gMonEffect.id != NEEDLE_BALL && gMonEffect.id != AMAZONESS_ARCHER && gMonEffect.id != ELEMENTAL_HERO_NEOS_ALIUS && gMonEffect.id != JUNK_SYNCHRON && gMonEffect.id != EL_SHADDOLL_MESHAHRAIL && gMonEffect.id != EVIL_HERO_DARKEST_KNIGHT && gMonEffect.id != AROMAGE_MARJORAM && gMonEffect.id != GLADIATOR_BEAST_NEROKIUS && gMonEffect.id != GLADIATOR_BEAST_ANDABATA && gMonEffect.id != TEST_PANTHER && gMonEffect.id != MINERVA_THE_ATHENIAN_LIGHTSWORN && gMonEffect.id != ARMED_NEOS && gMonEffect.id != CURIOUS_THE_LIGHTSWORN_DOMINION && gMonEffect.id != ANCIENT_GEAR_DRAGON && gMonEffect.id != AROMALILITH_MAGNOLIA && gMonEffect.id != GANDORA_G_THE_DRAGON_OF_DESTRUCTION && gMonEffect.id != AMAZONESS_PRINCESS && gMonEffect.id != TOHUSHADDOLL_GRYSTA && gMonEffect.id != TEST_BEAR && gMonEffect.id != AMAZONESS_PET_LIGER_KING && gMonEffect.id != AMAZONESS_EMPRESS && gMonEffect.id != EVIL_HERO_INFERNAL_RIDER && gMonEffect.id != AMAZONESS_SPIRITUALIST && gMonEffect.id != MORPHTRONIC_EARFON && gMonEffect.id != ELEMENTAL_HERO_SPIRIT_OF_NEOS && gMonEffect.id != GLADIATOR_BEAST_DOMITIANUS && gMonEffect.id != ANCIENT_GEAR_GOLEM_ULTIMATE_POUND && gMonEffect.id != ELEMENTAL_HERO_NEBULA_NEOS && gMonEffect.id != MA_AT && gMonEffect.id != PROTECTOR_OF_THE_AGENTS_MOON && gMonEffect.id != CYBER_SLASH_HARPY_LADY && gMonEffect.id != EVIL_HERO_DEAD_END_PRISON && gMonEffect.id != BLUE_EYES_SPIRIT_DRAGON && gMonEffect.id != BLACK_WINGED_DRAGON && gMonEffect.id != LIGHTRAY_GEARFRIED && gMonEffect.id != GLADIATOR_BEAST_NOXIOUS && gMonEffect.id != POWER_TOOL_BRAVER_DRAGON && gMonEffect.id != SILENT_SWORDSMAN_ZERO && gMonEffect.id != GLADIATOR_BEAST_DAREIOS && gMonEffect.id != MINERVA_THE_EXHALTED_LIGHTSWORN && gMonEffect.id != HARPIE_HARPIST && gMonEffect.id != HARPIE_CHANNELER && gMonEffect.id != HARPIE_CONDUCTOR && gMonEffect.id != HARPIE_DANCER && gMonEffect.id != HARPIE_ORACLE && gMonEffect.id != HARPIE_QUEEN && gMonEffect.id != CYBER_SLASH_HARPIE_LADY && gMonEffect.id != TUALATIN && gMonEffect.id != NEO_BLUE_EYES_ULTIMATE_DRAGON && gMonEffect.id != EBON_ILLUSION_MAGICIAN && gMonEffect.id != REPTILIANNE_ECHIDNA && gMonEffect.id != GLADIATOR_BEAST_TAMER_EDITOR && gMonEffect.id != BLUE_EYES_ULTIMATE_SPIRIT_DRAGON && gMonEffect.id != GRAVEKEEPERS_SUPERNATURALIST && gMonEffect.id != ANCIENT_GEAR_DARK_GOLEM && gMonEffect.id != MASTER_PEACE_THE_TRUE_DRACOSLAYING_KING && gMonEffect.id != ANCIENT_GEAR_TANKER && gMonEffect.id != ENLIGHTENMENT_DRAGON && gMonEffect.id != CYBER_DRAGON_INFINITY && gMonEffect.id != GRAVEKEEPERS_ORACLE && gMonEffect.id != ANCIENT_GEAR_GADJILTRON_DRAGON && gMonEffect.id != DARK_MAGICIAN_GIRL_THE_MAGICIANS_APPRENTICE && gMonEffect.id != GORZ_THE_EMISSARY_OF_DARKNESS && gMonEffect.id != MAJESTY_HYPERION && gMonEffect.id != THE_AGENT_OF_LIFE_NEPTUNE && gMonEffect.id != CRIMSON_DRAGON && gMonEffect.id != ELEMENTAL_HERO_CHAOS_NEOS && gMonEffect.id != ANCIENT_GEAR_COMMANDER && gMonEffect.id != DESTINY_HERO_DREADNOUGHT_MASTER && gMonEffect.id != TOADALLY_AWESOME && gMonEffect.id != ANCIENT_GEAR_MEGATON_GOLEM && gMonEffect.id != BLUE_EYES_JET_DRAGON && gMonEffect.id != MORPHTRONIC_SMARTFON && gMonEffect.id != TIMAEUS_THE_KNIGHT_OF_DESTINY && gMonEffect.id != MASTERFLARE_HYPERION && gMonEffect.id != MORPHTRONIC_TELEFON && gMonEffect.id != ELEMENTAL_HERO_COSMO_NEOS && gMonEffect.id != CELESTIAL_KNIGHTLORD_PARSHATH && gMonEffect.id != ULTIMATE_CONDUCTOR_TYRANNO && gMonEffect.id != SILENT_SWORDSMAN && gMonEffect.id != DIVINE_SERPENT_GEH && gMonEffect.id != GUARDIAN_DREADSCYTHE) || !CanActivateMonsterEffect()) {
+        if ((gCardInfo.monsterEffect == MONSTER_EFFECT_NONE && !Effect_HasCardKind(gMonEffect.id, EFFECT_KIND_ACTIVATED) && gMonEffect.id != MASK_OF_DARKNESS && gMonEffect.id != NEEDLE_BALL && gMonEffect.id != AMAZONESS_ARCHER && gMonEffect.id != ELEMENTAL_HERO_NEOS_ALIUS && gMonEffect.id != JUNK_SYNCHRON && gMonEffect.id != EL_SHADDOLL_MESHAHRAIL && gMonEffect.id != EVIL_HERO_DARKEST_KNIGHT && gMonEffect.id != AROMAGE_MARJORAM && gMonEffect.id != GLADIATOR_BEAST_NEROKIUS && gMonEffect.id != GLADIATOR_BEAST_ANDABATA && gMonEffect.id != TEST_PANTHER && gMonEffect.id != MINERVA_THE_ATHENIAN_LIGHTSWORN && gMonEffect.id != ARMED_NEOS && gMonEffect.id != CURIOUS_THE_LIGHTSWORN_DOMINION && gMonEffect.id != ANCIENT_GEAR_DRAGON && gMonEffect.id != AROMALILITH_MAGNOLIA && gMonEffect.id != GANDORA_G_THE_DRAGON_OF_DESTRUCTION && gMonEffect.id != AMAZONESS_PRINCESS && gMonEffect.id != TOHUSHADDOLL_GRYSTA && gMonEffect.id != TEST_BEAR && gMonEffect.id != AMAZONESS_PET_LIGER_KING && gMonEffect.id != AMAZONESS_EMPRESS && gMonEffect.id != EVIL_HERO_INFERNAL_RIDER && gMonEffect.id != AMAZONESS_SPIRITUALIST && gMonEffect.id != MORPHTRONIC_EARFON && gMonEffect.id != ELEMENTAL_HERO_SPIRIT_OF_NEOS && gMonEffect.id != GLADIATOR_BEAST_DOMITIANUS && gMonEffect.id != ANCIENT_GEAR_GOLEM_ULTIMATE_POUND && gMonEffect.id != ELEMENTAL_HERO_NEBULA_NEOS && gMonEffect.id != MA_AT && gMonEffect.id != PROTECTOR_OF_THE_AGENTS_MOON && gMonEffect.id != CYBER_SLASH_HARPY_LADY && gMonEffect.id != EVIL_HERO_DEAD_END_PRISON && gMonEffect.id != BLUE_EYES_SPIRIT_DRAGON && gMonEffect.id != BLACK_WINGED_DRAGON && gMonEffect.id != LIGHTRAY_GEARFRIED && gMonEffect.id != GLADIATOR_BEAST_NOXIOUS && gMonEffect.id != POWER_TOOL_BRAVER_DRAGON && gMonEffect.id != SILENT_SWORDSMAN_ZERO && gMonEffect.id != GLADIATOR_BEAST_DAREIOS && gMonEffect.id != MINERVA_THE_EXHALTED_LIGHTSWORN && gMonEffect.id != HARPIE_HARPIST && gMonEffect.id != HARPIE_CHANNELER && gMonEffect.id != HARPIE_CONDUCTOR && gMonEffect.id != HARPIE_DANCER && gMonEffect.id != HARPIE_ORACLE && gMonEffect.id != HARPIE_QUEEN && gMonEffect.id != CYBER_SLASH_HARPIE_LADY && gMonEffect.id != TUALATIN && gMonEffect.id != NEO_BLUE_EYES_ULTIMATE_DRAGON && gMonEffect.id != EBON_ILLUSION_MAGICIAN && gMonEffect.id != REPTILIANNE_ECHIDNA && gMonEffect.id != GLADIATOR_BEAST_TAMER_EDITOR && gMonEffect.id != BLUE_EYES_ULTIMATE_SPIRIT_DRAGON && gMonEffect.id != GRAVEKEEPERS_SUPERNATURALIST && gMonEffect.id != ANCIENT_GEAR_DARK_GOLEM && gMonEffect.id != MASTER_PEACE_THE_TRUE_DRACOSLAYING_KING && gMonEffect.id != ANCIENT_GEAR_TANKER && gMonEffect.id != ENLIGHTENMENT_DRAGON && gMonEffect.id != CYBER_DRAGON_INFINITY && gMonEffect.id != GRAVEKEEPERS_ORACLE && gMonEffect.id != ANCIENT_GEAR_GADJILTRON_DRAGON && gMonEffect.id != DARK_MAGICIAN_GIRL_THE_MAGICIANS_APPRENTICE && gMonEffect.id != GORZ_THE_EMISSARY_OF_DARKNESS && gMonEffect.id != MAJESTY_HYPERION && gMonEffect.id != THE_AGENT_OF_LIFE_NEPTUNE && gMonEffect.id != CRIMSON_DRAGON && gMonEffect.id != ELEMENTAL_HERO_CHAOS_NEOS && gMonEffect.id != ANCIENT_GEAR_COMMANDER && gMonEffect.id != TOADALLY_AWESOME && gMonEffect.id != ANCIENT_GEAR_MEGATON_GOLEM && gMonEffect.id != BLUE_EYES_JET_DRAGON && gMonEffect.id != MORPHTRONIC_SMARTFON && gMonEffect.id != TIMAEUS_THE_KNIGHT_OF_DESTINY && gMonEffect.id != MASTERFLARE_HYPERION && gMonEffect.id != MORPHTRONIC_TELEFON && gMonEffect.id != ELEMENTAL_HERO_COSMO_NEOS && gMonEffect.id != CELESTIAL_KNIGHTLORD_PARSHATH && gMonEffect.id != ULTIMATE_CONDUCTOR_TYRANNO && gMonEffect.id != SILENT_SWORDSMAN && gMonEffect.id != DIVINE_SERPENT_GEH && gMonEffect.id != GUARDIAN_DREADSCYTHE) || !CanActivateMonsterEffect()) {
 FAILED:
           PlayMusic(SFX_FORBIDDEN);
           UpdateDuelGfxExceptField();
@@ -1866,7 +1814,6 @@ FAILED:
             TryVengefulBogSpiritOnFlipSummon(zone);
             TryElementalHeroGreatTornadoOnMonsterPlacement(zone);
             TryTheWickedDreadrootOnMonsterPlacement(zone);
-            TryElementalHeroSunriseOnMonsterPlacement(zone);
             TryElementalHeroAbsoluteZeroOnMonsterPlacement(zone);
             UpdateDuelGfxExceptField();
             TryTheWickedDreadrootEffectTextOnMonsterPlacement(zone);
@@ -1964,10 +1911,6 @@ FAILED:
   }
   if (gMonEffect.id == VISION_HERO_ADORATION) {
     ActivateVISION_HERO_ADORATIONEffect();
-    return;
-  }
-  if (gMonEffect.id == VISION_HERO_FARIS) {
-    ActivateVISION_HERO_FARISEffect();
     return;
   }
   if (gMonEffect.id == VISION_HERO_GRAVITO) {
@@ -2338,16 +2281,8 @@ FAILED:
     ActivateELEMENTAL_HERO_MAGMA_NEOSEffect();
     return;
   }
-  if (gMonEffect.id == ELEMENTAL_HERO_MARINE_NEOS) {
-    ActivateELEMENTAL_HERO_MARINE_NEOSEffect();
-    return;
-  }
   if (gMonEffect.id == ELEMENTAL_HERO_NEBULA_NEOS) {
     ActivateELEMENTAL_HERO_NEBULA_NEOSEffect();
-    return;
-  }
-  if (gMonEffect.id == ELEMENTAL_HERO_SHINING_NEOS_WINGMAN) {
-    ActivateELEMENTAL_HERO_SHINING_NEOS_WINGMANEffect();
     return;
   }
   if (gMonEffect.id == ELEMENTAL_HERO_SPIRIT_OF_NEOS) {

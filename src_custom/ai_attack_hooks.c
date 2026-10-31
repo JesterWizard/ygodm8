@@ -12,9 +12,7 @@
 #include "effect_trap_window.h"
 #include "cyber_barrier_dragon.h"
 #include "elemental_hero_core.h"
-#include "destiny_hero_celestial.h"
 #include "amazoness_princess.h"
-#include "elemental_hero_sunrise.h"
 #include "cats_ear_tribe.h"
 #include "spirit_ryu.h"
 #include "embodiment_of_apophis.h"
@@ -226,8 +224,6 @@ static void AiAttackDirect(struct DuelCard *attacker) {
   TryActivateEmbodimentOfApophisOnAttack();
   MarkMonsterDeclaredAttackThisTurn(attacker);
   GladiatorBeast_MarkBattlePhaseActive();
-  TryArmElementalHeroSunriseOnAttackDeclared(attacker, NULL);
-  TryDestinyHeroCelestialOnAttackDeclared(attacker, NULL);
   TryAmazonessPrincessOnAttackDeclared(attacker, NULL);
   ApplyAromaGardeningAttackDeclare();
   LightswornBarrier_OnAttackDeclare(attacker, NULL);
@@ -284,8 +280,6 @@ static void AiAttackMonster(struct DuelCard *attacker, struct DuelCard *defender
   TryActivateEmbodimentOfApophisOnAttack();
   MarkMonsterDeclaredAttackThisTurn(attacker);
   GladiatorBeast_MarkBattlePhaseActive();
-  TryArmElementalHeroSunriseOnAttackDeclared(attacker, defender);
-  TryDestinyHeroCelestialOnAttackDeclared(attacker, defender);
   TryAmazonessPrincessOnAttackDeclared(attacker, defender);
   ApplyAromaGardeningAttackDeclare();
   LightswornBarrier_OnAttackDeclare(attacker, defender);

@@ -5,7 +5,6 @@
 #include "duel.h"
 #include "elemental_hero_core.h"
 #include "elemental_hero_ice_edge.h"
-#include "elemental_hero_sunrise.h"
 #include "expanded_graveyard.h"
 #include "graveyard_effects.h"
 #include "permanent_effect.h"
@@ -71,7 +70,6 @@ void AI_Main__Replacement(void)
     ResolveElementalHeroCoreBattledEffect();
     ResolveElementalHeroIceEdgeBattleEffect();
     ResolveYubelAttackedReflectEffect();
-    ResolveElementalHeroSunriseDestroyEffect();
     PlayActionSoundEffect();
     CheckWinConditionFINAL();
     CheckWinConditionExodia();

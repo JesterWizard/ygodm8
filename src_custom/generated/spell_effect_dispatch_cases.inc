@@ -764,9 +764,6 @@
     case VIPERS_REBIRTH:
       EffectVIPERS_REBIRTH();
       return;
-    case VISION_FUSION:
-      EffectVISION_FUSION();
-      return;
     case WATERHAZARD:
       EffectWATERHAZARD();
       return;

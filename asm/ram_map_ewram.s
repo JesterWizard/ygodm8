@@ -425,11 +425,6 @@ _kernel_malloc_ewram_array gTheSupremacySunStandbyReady, 2
 _kernel_malloc_ewram gTheSupremacySunOwnEffectSummon, 1
 @ TRUE while resolving Archlord Kristya's own Special Summon effect.
 _kernel_malloc_ewram gArchlordKristyaEffectSummon, 1
-@ Elemental HERO Sunrise: once-per-turn flags + post-battle destroy origin (0xFF = none).
-_kernel_malloc_ewram gElementalHeroSunriseSearchUsed, 1
-_kernel_malloc_ewram gElementalHeroSunriseDestroyUsed, 1
-_kernel_malloc_ewram gElementalHeroSunriseDestroyRow, 1
-_kernel_malloc_ewram gElementalHeroSunriseDestroyCol, 1
 @ Per-board-cell Gemini awakened state for Elemental HERO Neos Alius (4 rows x 5 cols).
 _kernel_malloc_ewram_array gNeosAliusAwakenedBoard, 0x14
 @ TRUE while Yubel evolution special summons bypass the normal SS lock.

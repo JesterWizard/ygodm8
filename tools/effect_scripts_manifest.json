@@ -1643,7 +1643,17 @@
     {"cardId": "EL_SHADDOLL_FUSION", "kind": "SPELL", "trigger": "ACTIVATE", "opt": true, "meta": "NONE", "steps": [{"op": "SK_FUSION_SUMMON", "from": ["HAND", "FIELD"], "materials": "SEND", "filter": {"card_kind": "MONSTER", "name_contains": "Shaddoll"}}]},
     {"cardId": "BUBBLE_BLASTER", "kind": "SPELL", "trigger": "ACTIVATE", "stays_on_field": true, "steps": [{"op": "SK_EQUIP", "filter": {"card_kind": "MONSTER", "card_id": "ELEMENTAL_HERO_BUBBLEMAN"}, "amount": 2}]},
     {"cardId": "GLADIATOR_BEASTS_BATTLE_MANICA", "kind": "SPELL", "trigger": "ACTIVATE", "stays_on_field": true, "steps": [{"op": "SK_EQUIP", "filter": {"card_kind": "MONSTER", "name_contains": "Gladiator Beast"}, "rules": ["CANNOT_BE_DESTROYED_BY_BATTLE"]}]},
-    {"cardId": "LIGHTSWORN_SABRE", "kind": "SPELL", "trigger": "ACTIVATE", "stays_on_field": true, "steps": [{"op": "SK_EQUIP", "filter": {"card_kind": "MONSTER", "name_contains": "Lightsworn"}, "amount": 1}]}
+    {"cardId": "LIGHTSWORN_SABRE", "kind": "SPELL", "trigger": "ACTIVATE", "stays_on_field": true, "steps": [{"op": "SK_EQUIP", "filter": {"card_kind": "MONSTER", "name_contains": "Lightsworn"}, "amount": 1}]},
+    {"cardId": "ELEMENTAL_HERO_SUNRISE", "trigger": "ON_SUMMON", "opt": true, "steps": [{"op": "SK_SEARCH", "count": 1, "filter": {"card_id": "MIRACLE_FUSION"}}]},
+    {"cardId": "DESTINY_HERO_CELESTIAL", "trigger": "ON_ATTACK_DECLARED", "steps": [{"op": "SK_DESTROY", "who": "OPP", "zone": "SPELL_TRAP", "count": 1, "pick": true, "filter": {"card_kind": "SPELL", "face_up_only": true}}, {"op": "SK_CHANGE_LP", "who": "OPP", "amount": -500}]},
+    {"cardId": "DESTINY_HERO_DESTROYER_PHOENIX_ENFORCER", "trigger": "IGNITION", "steps": [{"op": "SK_DESTROY", "who": "SELF", "zone": "MONSTERS", "count": 1, "filter": {"card_id": "DESTINY_HERO_DESTROYER_PHOENIX_ENFORCER", "face_up_only": true}}, {"op": "SK_DESTROY", "who": "BOTH", "zone": "FIELD", "count": 1, "pick": true}]},
+    {"cardId": "DESTINY_HERO_DOMINANCE", "trigger": "ON_BATTLE_DESTROYS", "opt": true, "steps": [{"op": "SK_DRAW", "who": "SELF", "count": 1}]},
+    {"cardId": "DESTINY_HERO_DREADNOUGHT_MASTER", "trigger": "ON_SUMMON", "steps": [{"op": "SK_SEARCH", "count": 2, "filter": {"card_kind": "MONSTER", "name_contains": "Destiny HERO"}}]},
+    {"cardId": "DESTINY_HERO_DRILLDARK", "trigger": "ON_SUMMON", "opt": true, "steps": [{"op": "SK_SPECIAL_SUMMON", "from": "HAND", "count": 1, "filter": {"card_kind": "MONSTER", "name_contains": "Destiny HERO", "atk_max": 1600}}]},
+    {"cardId": "ELEMENTAL_HERO_MARINE_NEOS", "trigger": "IGNITION", "steps": [{"op": "SK_REQUIRE", "opp_hand_min": 1}, {"op": "SK_DISCARD", "who": "OPP", "count": 1}]},
+    {"cardId": "ELEMENTAL_HERO_SHINING_NEOS_WINGMAN", "trigger": "ON_BATTLE_DESTROYS", "steps": [{"op": "SK_CHANGE_LP", "who": "OPP", "amount": {"from": "LAST_CARD", "stat": "ATK", "sign": -1}}]},
+    {"cardId": "VISION_FUSION", "kind": "SPELL", "trigger": "ACTIVATE", "opt": true, "meta": "NONE", "steps": [{"op": "SK_FUSION_SUMMON", "from": ["HAND", "FIELD"], "materials": "SEND", "filter": {"card_kind": "MONSTER", "color": "FUSION", "name_contains": "HERO"}}]},
+    {"cardId": "VISION_HERO_FARIS", "trigger": "IGNITION", "steps": [{"op": "SK_SEARCH", "count": 1, "filter": {"card_kind": "MONSTER", "name_contains": "Vision HERO"}}]}
   ],
   "effects": [
     {"cardId": "CARD_NONE", "kind": "SPELL", "type": "CONTINUOUS", "code": "ON_DAMAGE_CALC",

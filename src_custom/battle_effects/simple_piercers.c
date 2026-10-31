@@ -36,7 +36,6 @@ struct SimplePiercerActionData {
 extern struct SimplePiercerActionData sActionData;
 
 static const u16 sPiercerIds[] APPEND_RODATA = {
-  DESTINY_HERO_DRILLDARK,
   EVIL_HERO_INFERNO_WING,
   EVIL_HERO_MALICIOUS_FIEND,
   ELEMENTAL_HERO_WILDEDGE,

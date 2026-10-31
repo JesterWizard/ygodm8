@@ -26,8 +26,6 @@ u8 CanActivatePoseidraTheAtlanteanDragonGy(u8 fixedDuelist, u8 gyIndex);
 void ActivatePoseidraTheAtlanteanDragonGy(u8 fixedDuelist, u8 gyIndex);
 u8 CanActivateYamorimoriGy(u8 fixedDuelist, u8 gyIndex);
 void ActivateYamorimoriGy(u8 fixedDuelist, u8 gyIndex);
-u8 CanActivateDestinyHeroCelestialGy(u8 fixedDuelist, u8 gyIndex);
-void ActivateDestinyHeroCelestialGy(u8 fixedDuelist, u8 gyIndex);
 u8 CanActivateDestinyHeroDynatagGy(u8 fixedDuelist, u8 gyIndex);
 void ActivateDestinyHeroDynatagGy(u8 fixedDuelist, u8 gyIndex);
 
@@ -83,9 +81,6 @@ static const struct GyIgnitionEntry sGyIgnitionTable[] APPEND_RODATA = {
   { YAMORIMORI,
     CanActivateYamorimoriGy,
     ActivateYamorimoriGy },
-  { DESTINY_HERO_CELESTIAL,
-    CanActivateDestinyHeroCelestialGy,
-    ActivateDestinyHeroCelestialGy },
   { DESTINY_HERO_DYNATAG,
     CanActivateDestinyHeroDynatagGy,
     ActivateDestinyHeroDynatagGy },

@@ -272,8 +272,6 @@ extern unsigned char CanActivateDESTINY_HERO_BLADE_MASTER(void);
 extern void ActivateDESTINY_HERO_BLADE_MASTEREffect(void);
 extern unsigned char CanActivateDESTINY_HERO_CAPTAIN_TENACIOUS(void);
 extern void ActivateDESTINY_HERO_CAPTAIN_TENACIOUSEffect(void);
-extern unsigned char CanActivateDESTINY_HERO_CELESTIAL(void);
-extern void ActivateDESTINY_HERO_CELESTIALEffect(void);
 extern unsigned char CanActivateDESTINY_HERO_DANGEROUS(void);
 extern void ActivateDESTINY_HERO_DANGEROUSEffect(void);
 extern unsigned char CanActivateDESTINY_HERO_DARK_ANGEL(void);
@@ -282,14 +280,10 @@ extern unsigned char CanActivateDESTINY_HERO_DECIDER(void);
 extern void ActivateDESTINY_HERO_DECIDEREffect(void);
 extern unsigned char CanActivateDESTINY_HERO_DENIER(void);
 extern void ActivateDESTINY_HERO_DENIEREffect(void);
-extern unsigned char CanActivateDESTINY_HERO_DESTROYER_PHOENIX_ENFORCER(void);
-extern void ActivateDESTINY_HERO_DESTROYER_PHOENIX_ENFORCEREffect(void);
 extern unsigned char CanActivateDESTINY_HERO_DIAMOND_DUDE(void);
 extern void ActivateDESTINY_HERO_DIAMOND_DUDEEffect(void);
 extern unsigned char CanActivateDESTINY_HERO_DISK_COMMANDER(void);
 extern void ActivateDESTINY_HERO_DISK_COMMANDEREffect(void);
-extern unsigned char CanActivateDESTINY_HERO_DOMINANCE(void);
-extern void ActivateDESTINY_HERO_DOMINANCEEffect(void);
 
 
 #endif // GUARD_CONSTANTS_MONSTER_EFFECTS_H

@@ -7,7 +7,6 @@ void TryArcanaForceXixTheSunOnMonsterPlacement(struct DuelCard *zone);
 void TryArcanaForceXvTheFiendOnMonsterPlacement(struct DuelCard *zone);
 void TryBeastKingBarbarosOnTributeSummonDestroy(struct DuelCard *zone);
 void TryTheAgentOfMysteruEarthOnNormalSummon(struct DuelCard *zone, enum DuelSummonMode mode);
-void TryDestinyHeroDrilldarkOnMonsterPlacement(struct DuelCard *zone);
 void TryDestinyHeroDreadmasterOnMonsterPlacement(struct DuelCard *zone);
 void TryDestinyHeroDrawhandOnMonsterPlacement(struct DuelCard *zone);
 void TryGravekeepersHeadmanOnMonsterPlacement(struct DuelCard *zone);
@@ -22,8 +21,6 @@ void TryDestinyHeroDiskCommanderOnMonsterPlacement(struct DuelCard *zone);
 /* BATCH8 — Round 17 on-summon wires (append-only; unique Try* names). */
 void TryElderEntityNordenOnMonsterPlacement(struct DuelCard *zone, enum DuelSummonMode mode);
 void TryHarpieHarpistOnNormalSummon(struct DuelCard *zone, enum DuelSummonMode mode);
-void TryDestinyHeroDreadnoughtMasterOnMonsterPlacement(struct DuelCard *zone,
-                                                       enum DuelSummonMode mode);
 void TryEvilHeroInfernalRiderOnMonsterPlacement(struct DuelCard *zone);
 void TryLightswornDragonlingOnMonsterPlacement(struct DuelCard *zone, enum DuelSummonMode mode);
 /* BATCH11 */
@@ -59,7 +56,6 @@ void TryOnSummonPlacementHooks(struct DuelCard *zone, enum DuelSummonMode mode)
   TryArcanaForceXixTheSunOnMonsterPlacement(zone);
   TryArcanaForceXvTheFiendOnMonsterPlacement(zone);
   TryTheAgentOfMysteruEarthOnNormalSummon(zone, mode);
-  TryDestinyHeroDrilldarkOnMonsterPlacement(zone);
   TryDestinyHeroDreadmasterOnMonsterPlacement(zone);
   TryDestinyHeroDrawhandOnMonsterPlacement(zone);
   TryGravekeepersHeadmanOnMonsterPlacement(zone);
@@ -74,7 +70,6 @@ void TryOnSummonPlacementHooks(struct DuelCard *zone, enum DuelSummonMode mode)
   /* BATCH8 */
   TryElderEntityNordenOnMonsterPlacement(zone, mode);
   TryHarpieHarpistOnNormalSummon(zone, mode);
-  TryDestinyHeroDreadnoughtMasterOnMonsterPlacement(zone, mode);
   TryEvilHeroInfernalRiderOnMonsterPlacement(zone);
   TryLightswornDragonlingOnMonsterPlacement(zone, mode);
   /* BATCH11 */
