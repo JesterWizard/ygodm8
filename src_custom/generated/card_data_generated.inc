@@ -430,6 +430,20 @@
     .description = gDescription_CostDown,
   },
   [0x033D] = {
+    .atk = 3000,
+    .def = 2500,
+    .cost = 120,
+    .attribute = ATTRIBUTE_LIGHT,
+    .level = 8,
+    .type = TYPE_DRAGON,
+    .color = EFFECT_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {3, 8, 5, 1, 7, 7, 5, 4},
+    .description = gDescription_BlueEyesAlternativeWhiteDragon,
+  },
+  [0x033E] = {
     .atk = 65535,
     .def = 65535,
     .cost = 150,
@@ -443,7 +457,7 @@
     .password = {5, 8, 6, 3, 3, 4, 6, 3},
     .description = gDescription_AncientRules,
   },
-  [0x033E] = {
+  [0x033F] = {
     .atk = 65535,
     .def = 65535,
     .cost = 150,
@@ -457,7 +471,7 @@
     .password = {4, 2, 9, 1, 7, 5, 7, 9},
     .description = gDescription_MagicJammer,
   },
-  [0x033F] = {
+  [0x0340] = {
     .atk = 65535,
     .def = 65535,
     .cost = 150,
@@ -471,7 +485,7 @@
     .password = {7, 4, 6, 7, 3, 4, 3, 8},
     .description = gDescription_SealOfOrichalcos,
   },
-  [0x0340] = {
+  [0x0341] = {
     .atk = 1200,
     .def = 1400,
     .cost = 130,
@@ -485,7 +499,7 @@
     .password = {4, 2, 2, 0, 7, 2, 0, 7},
     .description = gDescription_FamiliarKnight,
   },
-  [0x0341] = {
+  [0x0342] = {
     .atk = 65535,
     .def = 65535,
     .cost = 100,
@@ -499,7 +513,7 @@
     .password = {1, 6, 1, 7, 8, 6, 4, 4},
     .description = gDescription_Riryoku,
   },
-  [0x0342] = {
+  [0x0343] = {
     .atk = 1900,
     .def = 0,
     .cost = 195,
@@ -513,7 +527,7 @@
     .password = {3, 1, 8, 7, 7, 9, 9, 0},
     .description = gDescription_SpearDragon,
   },
-  [0x0343] = {
+  [0x0344] = {
     .atk = 65535,
     .def = 65535,
     .cost = 150,
@@ -527,7 +541,7 @@
     .password = {6, 4, 2, 4, 0, 3, 8, 9},
     .description = gDescription_SagesStone,
   },
-  [0x0344] = {
+  [0x0345] = {
     .atk = 1300,
     .def = 1000,
     .cost = 150,
@@ -541,7 +555,7 @@
     .password = {5, 6, 8, 7, 1, 3, 2, 4},
     .description = gDescription_Bowganian,
   },
-  [0x0345] = {
+  [0x0346] = {
     .atk = 65535,
     .def = 65535,
     .cost = 150,
@@ -555,7 +569,7 @@
     .password = {7, 5, 1, 4, 9, 6, 2, 8},
     .description = gDescription_DarkMagicCurtain,
   },
-  [0x0346] = {
+  [0x0347] = {
     .atk = 200,
     .def = 100,
     .cost = 150,
@@ -569,7 +583,7 @@
     .password = {2, 0, 0, 1, 1, 0, 0, 1},
     .description = gDescription_CatsEarTribe,
   },
-  [0x0347] = {
+  [0x0348] = {
     .atk = 1500,
     .def = 800,
     .cost = 150,
@@ -583,7 +597,7 @@
     .password = {8, 0, 0, 2, 1, 0, 4, 0},
     .description = gDescription_CureMermaid,
   },
-  [0x0348] = {
+  [0x0349] = {
     .atk = 1100,
     .def = 1800,
     .cost = 150,
@@ -597,7 +611,7 @@
     .password = {4, 1, 1, 8, 6, 7, 3, 2},
     .description = gDescription_DesKoala,
   },
-  [0x0349] = {
+  [0x034A] = {
     .atk = 65535,
     .def = 65535,
     .cost = 150,
@@ -611,7 +625,7 @@
     .password = {8, 2, 7, 3, 6, 1, 9, 5},
     .description = gDescription_SkillDrain,
   },
-  [0x034A] = {
+  [0x034B] = {
     .atk = 65535,
     .def = 65535,
     .cost = 150,
@@ -625,7 +639,7 @@
     .password = {1, 2, 3, 4, 5, 6, 7, 8},
     .description = gDescription_GuardianTreasure,
   },
-  [0x034B] = {
+  [0x034C] = {
     .atk = 65535,
     .def = 65535,
     .cost = 150,
@@ -639,7 +653,7 @@
     .password = {9, 4, 1, 9, 2, 4, 0, 9},
     .description = gDescription_JarOfGreed,
   },
-  [0x034C] = {
+  [0x034D] = {
     .atk = 1400,
     .def = 1200,
     .cost = 150,
@@ -653,7 +667,7 @@
     .password = {7, 9, 8, 7, 0, 1, 4, 1},
     .description = gDescription_MadSwordBeast,
   },
-  [0x034D] = {
+  [0x034E] = {
     .atk = 0,
     .def = 1000,
     .cost = 150,
@@ -667,7 +681,7 @@
     .password = {2, 3, 1, 7, 1, 7, 0, 4},
     .description = gDescription_OjamaTrio,
   },
-  [0x034E] = {
+  [0x034F] = {
     .atk = 1900,
     .def = 1600,
     .cost = 150,
@@ -681,7 +695,7 @@
     .password = {1, 1, 0, 9, 1, 3, 7, 5},
     .description = gDescription_LusterDragon,
   },
-  [0x034F] = {
+  [0x0350] = {
     .atk = 500,
     .def = 500,
     .cost = 150,
@@ -695,7 +709,7 @@
     .password = {1, 3, 9, 4, 0, 9, 7, 4},
     .description = gDescription_MysticalShineBall,
   },
-  [0x0350] = {
+  [0x0351] = {
     .atk = 65535,
     .def = 65535,
     .cost = 150,
@@ -709,7 +723,7 @@
     .password = {4, 5, 3, 1, 1, 8, 6, 4},
     .description = gDescription_GoblinThief,
   },
-  [0x0351] = {
+  [0x0352] = {
     .atk = 1000,
     .def = 700,
     .cost = 150,
@@ -723,7 +737,7 @@
     .password = {5, 8, 4, 2, 1, 9, 6, 3},
     .description = gDescription_HayabusaKnight,
   },
-  [0x0352] = {
+  [0x0353] = {
     .atk = 65535,
     .def = 65535,
     .cost = 150,
@@ -737,7 +751,7 @@
     .password = {6, 2, 2, 3, 1, 1, 4, 5},
     .description = gDescription_MagicCylinder,
   },
-  [0x0353] = {
+  [0x0354] = {
     .atk = 65535,
     .def = 65535,
     .cost = 150,
@@ -751,7 +765,7 @@
     .password = {0, 7, 8, 8, 2, 1, 4, 0},
     .description = gDescription_BlockAttack,
   },
-  [0x0354] = {
+  [0x0355] = {
     .atk = 65535,
     .def = 65535,
     .cost = 150,
@@ -765,7 +779,7 @@
     .password = {4, 4, 7, 6, 3, 0, 2, 5},
     .description = gDescription_DelinquentDuo,
   },
-  [0x0355] = {
+  [0x0356] = {
     .atk = 65535,
     .def = 65535,
     .cost = 150,
@@ -779,7 +793,7 @@
     .password = {7, 2, 5, 6, 2, 4, 9, 1},
     .description = gDescription_DrainingShield,
   },
-  [0x0356] = {
+  [0x0357] = {
     .atk = 65535,
     .def = 65535,
     .cost = 150,
@@ -793,7 +807,7 @@
     .password = {3, 3, 7, 6, 7, 3, 2, 5},
     .description = gDescription_MeteorOfDestruction,
   },
-  [0x0357] = {
+  [0x0358] = {
     .atk = 65535,
     .def = 65535,
     .cost = 150,
@@ -807,7 +821,7 @@
     .password = {5, 5, 2, 4, 4, 2, 5, 8},
     .description = gDescription_Toll,
   },
-  [0x0358] = {
+  [0x0359] = {
     .atk = 65535,
     .def = 65535,
     .cost = 150,
@@ -821,7 +835,7 @@
     .password = {6, 6, 7, 1, 9, 3, 2, 4},
     .description = gDescription_RainOfMercy,
   },
-  [0x0359] = {
+  [0x035A] = {
     .atk = 1500,
     .def = 1000,
     .cost = 150,
@@ -835,7 +849,7 @@
     .password = {3, 7, 4, 8, 2, 1, 5, 9},
     .description = gDescription_SolarFlareDragon,
   },
-  [0x035A] = {
+  [0x035B] = {
     .atk = 200,
     .def = 100,
     .cost = 150,
@@ -849,7 +863,7 @@
     .password = {5, 2, 4, 9, 0, 3, 1, 8},
     .description = gDescription_YataGarasu,
   },
-  [0x035B] = {
+  [0x035C] = {
     .atk = 65535,
     .def = 65535,
     .cost = 150,
@@ -863,7 +877,7 @@
     .password = {8, 2, 6, 3, 0, 9, 4, 1},
     .description = gDescription_UpstartGoblin,
   },
-  [0x035C] = {
+  [0x035D] = {
     .atk = 65535,
     .def = 65535,
     .cost = 150,
@@ -877,7 +891,7 @@
     .password = {1, 4, 3, 1, 5, 5, 7, 3},
     .description = gDescription_NegateAttack,
   },
-  [0x035D] = {
+  [0x035E] = {
     .atk = 65535,
     .def = 65535,
     .cost = 150,
@@ -891,7 +905,7 @@
     .password = {7, 3, 9, 4, 1, 8, 2, 6},
     .description = gDescription_Reload,
   },
-  [0x035E] = {
+  [0x035F] = {
     .atk = 1200,
     .def = 400,
     .cost = 150,
@@ -905,7 +919,7 @@
     .password = {7, 4, 6, 7, 7, 0, 5, 5},
     .description = gDescription_MaraudingCaptain,
   },
-  [0x035F] = {
+  [0x0360] = {
     .atk = 65535,
     .def = 65535,
     .cost = 150,
@@ -919,7 +933,7 @@
     .password = {9, 4, 1, 9, 2, 4, 0, 9},
     .description = gDescription_SecretBarrel,
   },
-  [0x0360] = {
+  [0x0361] = {
     .atk = 65535,
     .def = 65535,
     .cost = 150,
@@ -933,7 +947,7 @@
     .password = {9, 4, 1, 8, 9, 2, 8, 2},
     .description = gDescription_RobbinGoblin,
   },
-  [0x0361] = {
+  [0x0362] = {
     .atk = 65535,
     .def = 65535,
     .cost = 150,
@@ -947,7 +961,7 @@
     .password = {5, 1, 4, 0, 2, 1, 7, 7},
     .description = gDescription_RobbinZombie,
   },
-  [0x0362] = {
+  [0x0363] = {
     .atk = 65535,
     .def = 65535,
     .cost = 150,
@@ -961,7 +975,7 @@
     .password = {9, 7, 0, 7, 7, 5, 6, 3},
     .description = gDescription_CallOfTheHaunted,
   },
-  [0x0363] = {
+  [0x0364] = {
     .atk = 2400,
     .def = 2200,
     .cost = 150,
@@ -975,7 +989,7 @@
     .password = {9, 4, 5, 0, 9, 1, 4, 2},
     .description = gDescription_KaiserGlider,
   },
-  [0x0364] = {
+  [0x0365] = {
     .atk = 800,
     .def = 200,
     .cost = 150,
@@ -989,7 +1003,7 @@
     .password = {5, 6, 4, 0, 3, 3, 9, 5},
     .description = gDescription_PiranhaArmy,
   },
-  [0x0365] = {
+  [0x0366] = {
     .atk = 2800,
     .def = 2900,
     .cost = 150,
@@ -1003,7 +1017,7 @@
     .password = {8, 6, 1, 3, 3, 0, 7, 4},
     .description = gDescription_MoisterCreature,
   },
-  [0x0366] = {
+  [0x0367] = {
     .atk = 1200,
     .def = 0,
     .cost = 150,
@@ -1017,7 +1031,7 @@
     .password = {8, 1, 3, 8, 3, 9, 4, 7},
     .description = gDescription_WhiteMagicianPikeru,
   },
-  [0x0367] = {
+  [0x0368] = {
     .atk = 1200,
     .def = 0,
     .cost = 150,
@@ -1031,7 +1045,7 @@
     .password = {2, 2, 3, 1, 8, 8, 3, 7},
     .description = gDescription_EbonMagicianCurran,
   },
-  [0x0368] = {
+  [0x0369] = {
     .atk = 950,
     .def = 1400,
     .cost = 150,
@@ -1045,7 +1059,7 @@
     .password = {9, 4, 7, 1, 0, 3, 6, 2},
     .description = gDescription_WeatherReport,
   },
-  [0x0369] = {
+  [0x036A] = {
     .atk = 1600,
     .def = 1600,
     .cost = 150,
@@ -1059,7 +1073,7 @@
     .password = {4, 6, 8, 7, 4, 9, 0, 6},
     .description = gDescription_WarriorOfZera,
   },
-  [0x036A] = {
+  [0x036B] = {
     .atk = 65535,
     .def = 65535,
     .cost = 150,
@@ -1073,7 +1087,7 @@
     .password = {9, 9, 3, 6, 4, 7, 6, 9},
     .description = gDescription_TimeSeal,
   },
-  [0x036B] = {
+  [0x036C] = {
     .atk = 65535,
     .def = 65535,
     .cost = 150,
@@ -1087,7 +1101,7 @@
     .password = {3, 7, 1, 1, 3, 7, 6, 9},
     .description = gDescription_ThousandEnergy,
   },
-  [0x036C] = {
+  [0x036D] = {
     .atk = 65535,
     .def = 65535,
     .cost = 150,
@@ -1101,7 +1115,7 @@
     .password = {1, 2, 3, 7, 0, 9, 5, 5},
     .description = gDescription_TheDarkDoor,
   },
-  [0x036D] = {
+  [0x036E] = {
     .atk = 2300,
     .def = 2100,
     .cost = 150,
@@ -1115,7 +1129,7 @@
     .password = {8, 9, 3, 1, 2, 3, 7, 6},
     .description = gDescription_SwiftGaiaTheFierceKnight,
   },
-  [0x036E] = {
+  [0x036F] = {
     .atk = 65535,
     .def = 65535,
     .cost = 150,
@@ -1129,7 +1143,7 @@
     .password = {5, 7, 5, 8, 5, 2, 1, 2},
     .description = gDescription_SelfDestructButton,
   },
-  [0x036F] = {
+  [0x0370] = {
     .atk = 65535,
     .def = 65535,
     .cost = 150,
@@ -1143,7 +1157,7 @@
     .password = {9, 8, 1, 2, 6, 7, 5, 9},
     .description = gDescription_SkullInvitation,
   },
-  [0x0370] = {
+  [0x0371] = {
     .atk = 500,
     .def = 500,
     .cost = 150,
@@ -1157,7 +1171,7 @@
     .password = {9, 4, 7, 2, 0, 3, 6, 3},
     .description = gDescription_NightmareHorse,
   },
-  [0x0371] = {
+  [0x0372] = {
     .atk = 700,
     .def = 1000,
     .cost = 150,
@@ -1171,7 +1185,7 @@
     .password = {1, 0, 6, 6, 7, 3, 4, 8},
     .description = gDescription_VampireBaby,
   },
-  [0x0372] = {
+  [0x0373] = {
     .atk = 65535,
     .def = 65535,
     .cost = 150,
@@ -1185,7 +1199,7 @@
     .password = {4, 2, 8, 2, 9, 8, 8, 5},
     .description = gDescription_TheForcefulSentry,
   },
-  [0x0373] = {
+  [0x0374] = {
     .atk = 2400,
     .def = 1000,
     .cost = 150,
@@ -1199,7 +1213,7 @@
     .password = {7, 8, 0, 6, 0, 0, 9, 6},
     .description = gDescription_TerrorkingSalmon,
   },
-  [0x0374] = {
+  [0x0375] = {
     .atk = 500,
     .def = 800,
     .cost = 150,
@@ -1213,7 +1227,7 @@
     .password = {5, 8, 0, 3, 3, 4, 3, 4},
     .description = gDescription_SasukeSamurai,
   },
-  [0x0375] = {
+  [0x0376] = {
     .atk = 900,
     .def = 900,
     .cost = 150,
@@ -1227,7 +1241,7 @@
     .password = {8, 1, 4, 7, 2, 0, 3, 6},
     .description = gDescription_Maryokutai,
   },
-  [0x0376] = {
+  [0x0377] = {
     .atk = 1500,
     .def = 700,
     .cost = 150,
@@ -1241,7 +1255,7 @@
     .password = {8, 0, 0, 2, 1, 0, 5, 3},
     .description = gDescription_MermaidKnight,
   },
-  [0x0377] = {
+  [0x0378] = {
     .atk = 1800,
     .def = 1700,
     .cost = 150,
@@ -1255,7 +1269,7 @@
     .password = {8, 0, 0, 2, 1, 0, 5, 4},
     .description = gDescription_MefistTheInfernalGeneral,
   },
-  [0x0378] = {
+  [0x0379] = {
     .atk = 2800,
     .def = 2000,
     .cost = 150,
@@ -1269,7 +1283,7 @@
     .password = {1, 6, 0, 2, 3, 9, 2, 0},
     .description = gDescription_GuardianAngelJoan,
   },
-  [0x0379] = {
+  [0x037A] = {
     .atk = 500,
     .def = 1200,
     .cost = 150,
@@ -1283,7 +1297,7 @@
     .password = {5, 1, 5, 1, 3, 5, 8, 2},
     .description = gDescription_PetenTheDarkClown,
   },
-  [0x037A] = {
+  [0x037B] = {
     .atk = 65535,
     .def = 65535,
     .cost = 150,
@@ -1297,7 +1311,7 @@
     .password = {7, 7, 5, 7, 5, 2, 5, 1},
     .description = gDescription_LimiterRemoval,
   },
-  [0x037B] = {
+  [0x037C] = {
     .atk = 65535,
     .def = 65535,
     .cost = 150,
@@ -1311,7 +1325,7 @@
     .password = {5, 5, 4, 8, 5, 6, 3, 4},
     .description = gDescription_JustDeserts,
   },
-  [0x037C] = {
+  [0x037D] = {
     .atk = 1400,
     .def = 400,
     .cost = 150,
@@ -1325,7 +1339,7 @@
     .password = {4, 8, 9, 5, 7, 8, 6, 4},
     .description = gDescription_Gilasaurus,
   },
-  [0x037D] = {
+  [0x037E] = {
     .atk = 65535,
     .def = 65535,
     .cost = 150,
@@ -1339,7 +1353,7 @@
     .password = {8, 5, 7, 7, 1, 0, 0, 1},
     .description = gDescription_GravityBind,
   },
-  [0x037E] = {
+  [0x037F] = {
     .atk = 65535,
     .def = 65535,
     .cost = 150,
@@ -1353,7 +1367,7 @@
     .password = {9, 8, 2, 9, 9, 0, 1, 1},
     .description = gDescription_GiftOfTheMysticalElf,
   },
-  [0x037F] = {
+  [0x0380] = {
     .atk = 65535,
     .def = 65535,
     .cost = 150,
@@ -1367,7 +1381,7 @@
     .password = {9, 8, 3, 0, 0, 1, 2, 0},
     .description = gDescription_RecklessGreed,
   },
-  [0x0380] = {
+  [0x0381] = {
     .atk = 1900,
     .def = 1400,
     .cost = 150,
@@ -1381,7 +1395,7 @@
     .password = {1, 8, 0, 4, 5, 2, 3, 1},
     .description = gDescription_AirknightParshath,
   },
-  [0x0381] = {
+  [0x0382] = {
     .atk = 1500,
     .def = 1300,
     .cost = 150,
@@ -1395,7 +1409,7 @@
     .password = {8, 0, 0, 2, 1, 0, 5, 5},
     .description = gDescription_AmphibiousBugrothMk3,
   },
-  [0x0382] = {
+  [0x0383] = {
     .atk = 2600,
     .def = 1800,
     .cost = 150,
@@ -1409,7 +1423,7 @@
     .password = {5, 8, 7, 1, 1, 6, 0, 0},
     .description = gDescription_BlackTyranno,
   },
-  [0x0383] = {
+  [0x0384] = {
     .atk = 1600,
     .def = 0,
     .cost = 150,
@@ -1423,7 +1437,7 @@
     .password = {9, 1, 1, 8, 8, 3, 4, 3},
     .description = gDescription_TheAgentOfCreationVenus,
   },
-  [0x0384] = {
+  [0x0385] = {
     .atk = 65535,
     .def = 65535,
     .cost = 150,
@@ -1437,7 +1451,7 @@
     .password = {2, 1, 4, 6, 6, 3, 2, 6},
     .description = gDescription_BlastingTheRuins,
   },
-  [0x0385] = {
+  [0x0386] = {
     .atk = 65535,
     .def = 65535,
     .cost = 150,
@@ -1451,7 +1465,7 @@
     .password = {7, 5, 8, 2, 0, 6, 7, 2},
     .description = gDescription_CurseOfDarkness,
   },
-  [0x0386] = {
+  [0x0387] = {
     .atk = 65535,
     .def = 65535,
     .cost = 150,
@@ -1465,7 +1479,7 @@
     .password = {9, 4, 8, 8, 6, 2, 6, 6},
     .description = gDescription_CoffinSeller,
   },
-  [0x0387] = {
+  [0x0388] = {
     .atk = 65535,
     .def = 65535,
     .cost = 150,
@@ -1479,7 +1493,7 @@
     .password = {7, 2, 8, 9, 2, 4, 7, 3},
     .description = gDescription_CardDestruction,
   },
-  [0x0388] = {
+  [0x0389] = {
     .atk = 65535,
     .def = 65535,
     .cost = 150,
@@ -1493,7 +1507,7 @@
     .password = {8, 5, 5, 6, 2, 7, 4, 5},
     .description = gDescription_DarkRoomOfNightmare,
   },
-  [0x0389] = {
+  [0x038A] = {
     .atk = 2400,
     .def = 1500,
     .cost = 150,
@@ -1507,7 +1521,7 @@
     .password = {6, 5, 2, 8, 7, 6, 2, 1},
     .description = gDescription_DarkDriceratops,
   },
-  [0x038A] = {
+  [0x038B] = {
     .atk = 65535,
     .def = 65535,
     .cost = 150,
@@ -1521,7 +1535,7 @@
     .password = {7, 9, 5, 7, 1, 4, 4, 9},
     .description = gDescription_GracefulCharity,
   },
-  [0x038B] = {
+  [0x038C] = {
     .atk = 0,
     .def = 0,
     .cost = 150,
@@ -1535,7 +1549,7 @@
     .password = {0, 5, 3, 5, 7, 2, 6, 8},
     .description = gDescription_GreatMajuGarzett,
   },
-  [0x038C] = {
+  [0x038D] = {
     .atk = 65535,
     .def = 65535,
     .cost = 150,
@@ -1549,7 +1563,7 @@
     .password = {3, 2, 2, 9, 8, 7, 8, 1},
     .description = gDescription_TrianglePower,
   },
-  [0x038D] = {
+  [0x038E] = {
     .atk = 65535,
     .def = 65535,
     .cost = 150,
@@ -1563,7 +1577,7 @@
     .password = {5, 3, 8, 2, 8, 2, 1, 9},
     .description = gDescription_TwinSwordsOfFlashingLightTryce,
   },
-  [0x038E] = {
+  [0x038F] = {
     .atk = 65535,
     .def = 65535,
     .cost = 150,
@@ -1577,7 +1591,7 @@
     .password = {4, 1, 4, 8, 2, 5, 3, 6},
     .description = gDescription_ThousandKnives,
   },
-  [0x038F] = {
+  [0x0390] = {
     .atk = 65535,
     .def = 65535,
     .cost = 150,
@@ -1591,7 +1605,7 @@
     .password = {8, 1, 5, 1, 0, 1, 5, 7},
     .description = gDescription_SoulTaker,
   },
-  [0x0390] = {
+  [0x0391] = {
     .atk = 65535,
     .def = 65535,
     .cost = 150,
@@ -1605,7 +1619,7 @@
     .password = {4, 4, 4, 7, 2, 6, 3, 9},
     .description = gDescription_SolarRay,
   },
-  [0x0391] = {
+  [0x0392] = {
     .atk = 65535,
     .def = 65535,
     .cost = 150,
@@ -1619,7 +1633,7 @@
     .password = {3, 5, 3, 4, 6, 9, 6, 8},
     .description = gDescription_SolemnWishes,
   },
-  [0x0392] = {
+  [0x0393] = {
     .atk = 700,
     .def = 1700,
     .cost = 150,
@@ -1633,7 +1647,7 @@
     .password = {0, 3, 5, 1, 0, 5, 6, 5},
     .description = gDescription_StealthBird,
   },
-  [0x0393] = {
+  [0x0394] = {
     .atk = 1700,
     .def = 1700,
     .cost = 150,
@@ -1647,7 +1661,7 @@
     .password = {9, 8, 1, 6, 2, 2, 4, 2},
     .description = gDescription_NeedleBurrower,
   },
-  [0x0394] = {
+  [0x0395] = {
     .atk = 1000,
     .def = 1000,
     .cost = 150,
@@ -1661,7 +1675,7 @@
     .password = {5, 2, 7, 6, 8, 1, 0, 3},
     .description = gDescription_Ka2DesScissors,
   },
-  [0x0395] = {
+  [0x0396] = {
     .atk = 65535,
     .def = 65535,
     .cost = 150,
@@ -1675,7 +1689,7 @@
     .password = {6, 1, 7, 4, 0, 6, 7, 3},
     .description = gDescription_ImperialOrder,
   },
-  [0x0396] = {
+  [0x0397] = {
     .atk = 0,
     .def = 0,
     .cost = 150,
@@ -1689,7 +1703,7 @@
     .password = {9, 9, 2, 6, 7, 1, 5, 0},
     .description = gDescription_GrenMajuDaEiza,
   },
-  [0x0397] = {
+  [0x0398] = {
     .atk = 65535,
     .def = 65535,
     .cost = 150,
@@ -1703,7 +1717,7 @@
     .password = {5, 1, 4, 8, 2, 7, 5, 8},
     .description = gDescription_RoyalDecree,
   },
-  [0x0398] = {
+  [0x0399] = {
     .atk = 800,
     .def = 600,
     .cost = 150,
@@ -1717,7 +1731,7 @@
     .password = {2, 7, 0, 5, 4, 3, 4, 2},
     .description = gDescription_ReaperOnTheNightmare,
   },
-  [0x0399] = {
+  [0x039A] = {
     .atk = 65535,
     .def = 65535,
     .cost = 150,
@@ -1731,7 +1745,7 @@
     .password = {6, 1, 7, 1, 7, 0, 3, 0},
     .description = gDescription_NegativeEnergy,
   },
-  [0x039A] = {
+  [0x039B] = {
     .atk = 1300,
     .def = 800,
     .cost = 150,
@@ -1745,7 +1759,7 @@
     .password = {2, 2, 6, 0, 9, 6, 1, 7},
     .description = gDescription_MatazaTheZapper,
   },
-  [0x039B] = {
+  [0x039C] = {
     .atk = 1700,
     .def = 1650,
     .cost = 150,
@@ -1759,7 +1773,7 @@
     .password = {4, 4, 4, 3, 6, 4, 7, 2},
     .description = gDescription_DoubleCoston,
   },
-  [0x039C] = {
+  [0x039D] = {
     .atk = 65535,
     .def = 65535,
     .cost = 150,
@@ -1773,7 +1787,7 @@
     .password = {8, 9, 3, 9, 7, 5, 2, 6},
     .description = gDescription_PreciousCardsFromBeyond,
   },
-  [0x039D] = {
+  [0x039E] = {
     .atk = 2900,
     .def = 2500,
     .cost = 150,
@@ -1787,7 +1801,7 @@
     .password = {9, 4, 5, 6, 8, 6, 0, 1},
     .description = gDescription_TyrantDragon,
   },
-  [0x039E] = {
+  [0x039F] = {
     .atk = 65535,
     .def = 65535,
     .cost = 150,
@@ -1801,7 +1815,7 @@
     .password = {5, 9, 5, 1, 4, 1, 7, 0},
     .description = gDescription_FinalCountdown,
   },
-  [0x039F] = {
+  [0x03A0] = {
     .atk = 1300,
     .def = 1000,
     .cost = 150,
@@ -1815,7 +1829,7 @@
     .password = {4, 9, 7, 7, 1, 6, 0, 8},
     .description = gDescription_AbsorbingKidFromTheSky,
   },
-  [0x03A0] = {
+  [0x03A1] = {
     .atk = 2000,
     .def = 2000,
     .cost = 150,
@@ -1829,7 +1843,7 @@
     .password = {4, 2, 3, 6, 4, 3, 7, 4},
     .description = gDescription_ArsenalBug,
   },
-  [0x03A1] = {
+  [0x03A2] = {
     .atk = 65535,
     .def = 65535,
     .cost = 150,
@@ -1843,7 +1857,7 @@
     .password = {5, 1, 2, 6, 3, 4, 6, 3},
     .description = gDescription_BurningLand,
   },
-  [0x03A2] = {
+  [0x03A3] = {
     .atk = 1000,
     .def = 2100,
     .cost = 319,
@@ -1857,7 +1871,7 @@
     .password = {4, 8, 0, 9, 4, 9, 9, 7},
     .description = gDescription_BattleFootballer,
   },
-  [0x03A3] = {
+  [0x03A4] = {
     .atk = 1700,
     .def = 1000,
     .cost = 150,
@@ -1871,7 +1885,7 @@
     .password = {9, 0, 9, 2, 5, 1, 6, 3},
     .description = gDescription_DancingFairy,
   },
-  [0x03A4] = {
+  [0x03A5] = {
     .atk = 0,
     .def = 1800,
     .cost = 150,
@@ -1885,7 +1899,7 @@
     .password = {5, 3, 5, 3, 0, 0, 6, 9},
     .description = gDescription_SpiritOfTheBreeze,
   },
-  [0x03A5] = {
+  [0x03A6] = {
     .atk = 65535,
     .def = 65535,
     .cost = 150,
@@ -1899,7 +1913,7 @@
     .password = {5, 5, 7, 7, 3, 0, 6, 7},
     .description = gDescription_DropOff,
   },
-  [0x03A6] = {
+  [0x03A7] = {
     .atk = 0,
     .def = 0,
     .cost = 183,
@@ -1913,7 +1927,7 @@
     .password = {1, 8, 5, 9, 0, 1, 3, 3},
     .description = gDescription_GoblinKing,
   },
-  [0x03A7] = {
+  [0x03A8] = {
     .atk = 1900,
     .def = 700,
     .cost = 289,
@@ -1927,7 +1941,7 @@
     .password = {1, 3, 9, 4, 4, 4, 2, 2},
     .description = gDescription_Granadora,
   },
-  [0x03A8] = {
+  [0x03A9] = {
     .atk = 1500,
     .def = 1200,
     .cost = 161,
@@ -1941,7 +1955,7 @@
     .password = {0, 2, 6, 7, 1, 3, 3, 0},
     .description = gDescription_HyperHammerhead,
   },
-  [0x03A9] = {
+  [0x03AA] = {
     .atk = 800,
     .def = 1600,
     .cost = 150,
@@ -1955,7 +1969,7 @@
     .password = {0, 9, 8, 1, 7, 9, 2, 7},
     .description = gDescription_GyakuGirePanda,
   },
-  [0x03AA] = {
+  [0x03AB] = {
     .atk = 65535,
     .def = 65535,
     .cost = 150,
@@ -1969,7 +1983,7 @@
     .password = {7, 4, 1, 3, 7, 5, 0, 9},
     .description = gDescription_GracefulDice,
   },
-  [0x03AB] = {
+  [0x03AC] = {
     .atk = 2000,
     .def = 1000,
     .cost = 260,
@@ -1983,7 +1997,7 @@
     .password = {3, 9, 1, 6, 8, 8, 9, 5},
     .description = gDescription_BerserkGorilla,
   },
-  [0x03AC] = {
+  [0x03AD] = {
     .atk = 65535,
     .def = 65535,
     .cost = 150,
@@ -1997,7 +2011,7 @@
     .password = {9, 7, 4, 3, 9, 3, 0, 8},
     .description = gDescription_ChaosGreed,
   },
-  [0x03AD] = {
+  [0x03AE] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -2011,7 +2025,7 @@
     .password = {1, 4, 0, 8, 7, 8, 9, 3},
     .description = gDescription_BookOfMoon,
   },
-  [0x03AE] = {
+  [0x03AF] = {
     .atk = 500,
     .def = 1500,
     .cost = 183,
@@ -2025,7 +2039,7 @@
     .password = {4, 1, 8, 5, 9, 7, 0, 0},
     .description = gDescription_BurningAlgae,
   },
-  [0x03AF] = {
+  [0x03B0] = {
     .atk = 1700,
     .def = 1200,
     .cost = 41,
@@ -2039,7 +2053,7 @@
     .password = {5, 7, 5, 7, 9, 3, 8, 1},
     .description = gDescription_DarklordMarie,
   },
-  [0x03B0] = {
+  [0x03B1] = {
     .atk = 1400,
     .def = 1200,
     .cost = 183,
@@ -2053,7 +2067,7 @@
     .password = {0, 0, 2, 1, 8, 7, 0, 4},
     .description = gDescription_Fenrir,
   },
-  [0x03B1] = {
+  [0x03B2] = {
     .atk = 200,
     .def = 700,
     .cost = 121,
@@ -2067,7 +2081,7 @@
     .password = {3, 2, 3, 6, 2, 5, 7, 5},
     .description = gDescription_MagicalMerchant,
   },
-  [0x03B2] = {
+  [0x03B3] = {
     .atk = 65535,
     .def = 65535,
     .cost = 150,
@@ -2081,7 +2095,7 @@
     .password = {0, 7, 6, 2, 5, 6, 1, 4},
     .description = gDescription_RaregoldArmor,
   },
-  [0x03B3] = {
+  [0x03B4] = {
     .atk = 300,
     .def = 200,
     .cost = 19,
@@ -2095,7 +2109,7 @@
     .password = {2, 3, 2, 0, 5, 9, 7, 9},
     .description = gDescription_SpiritReaper,
   },
-  [0x03B4] = {
+  [0x03B5] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -2109,7 +2123,7 @@
     .password = {6, 9, 1, 9, 6, 1, 6, 0},
     .description = gDescription_ThunderCrash,
   },
-  [0x03B5] = {
+  [0x03B6] = {
     .atk = 1000,
     .def = 1000,
     .cost = 87,
@@ -2123,7 +2137,7 @@
     .password = {9, 0, 3, 3, 7, 1, 9, 0},
     .description = gDescription_TorpedoFish,
   },
-  [0x03B6] = {
+  [0x03B7] = {
     .atk = 65535,
     .def = 65535,
     .cost = 150,
@@ -2137,7 +2151,7 @@
     .password = {0, 3, 8, 1, 9, 4, 7, 0},
     .description = gDescription_SevenToolsOfTheBandit,
   },
-  [0x03B7] = {
+  [0x03B8] = {
     .atk = 65535,
     .def = 65535,
     .cost = 150,
@@ -2151,7 +2165,7 @@
     .password = {9, 0, 8, 4, 6, 3, 5, 9},
     .description = gDescription_RivalryOfWarlords,
   },
-  [0x03B8] = {
+  [0x03B9] = {
     .atk = 65535,
     .def = 65535,
     .cost = 150,
@@ -2165,7 +2179,7 @@
     .password = {8, 3, 5, 8, 4, 8, 6, 3},
     .description = gDescription_RingOfDestruction,
   },
-  [0x03B9] = {
+  [0x03BA] = {
     .atk = 200,
     .def = 300,
     .cost = 150,
@@ -2179,7 +2193,7 @@
     .password = {1, 1, 7, 6, 0, 1, 7, 4},
     .description = gDescription_SasukeSamurai2,
   },
-  [0x03BA] = {
+  [0x03BB] = {
     .atk = 1000,
     .def = 1000,
     .cost = 87,
@@ -2193,7 +2207,7 @@
     .password = {7, 7, 3, 7, 9, 4, 8, 1},
     .description = gDescription_SasukeSamurai3,
   },
-  [0x03BB] = {
+  [0x03BC] = {
     .atk = 700,
     .def = 500,
     .cost = 87,
@@ -2207,7 +2221,7 @@
     .password = {0, 2, 7, 9, 2, 2, 6, 5},
     .description = gDescription_ServantOfCatabolism,
   },
-  [0x03BC] = {
+  [0x03BD] = {
     .atk = 1000,
     .def = 1000,
     .cost = 150,
@@ -2221,7 +2235,7 @@
     .password = {4, 3, 7, 1, 4, 8, 9, 0},
     .description = gDescription_ManThroTro,
   },
-  [0x03BD] = {
+  [0x03BE] = {
     .atk = 65535,
     .def = 65535,
     .cost = 150,
@@ -2235,7 +2249,7 @@
     .password = {0, 3, 1, 3, 6, 4, 2, 6},
     .description = gDescription_LevelLimitAreaB,
   },
-  [0x03BE] = {
+  [0x03BF] = {
     .atk = 1000,
     .def = 1000,
     .cost = 150,
@@ -2249,7 +2263,7 @@
     .password = {6, 7, 9, 5, 7, 3, 1, 5},
     .description = gDescription_SpiritRyu,
   },
-  [0x03BF] = {
+  [0x03C0] = {
     .atk = 1100,
     .def = 1500,
     .cost = 183,
@@ -2263,7 +2277,7 @@
     .password = {1, 0, 9, 7, 9, 7, 2, 3},
     .description = gDescription_AmazonessTiger,
   },
-  [0x03C0] = {
+  [0x03C1] = {
     .atk = 65535,
     .def = 65535,
     .cost = 150,
@@ -2277,7 +2291,7 @@
     .password = {8, 9, 0, 4, 1, 5, 5, 5},
     .description = gDescription_BlastHeldByATribute,
   },
-  [0x03C1] = {
+  [0x03C2] = {
     .atk = 1200,
     .def = 1000,
     .cost = 121,
@@ -2291,7 +2305,7 @@
     .password = {3, 7, 0, 4, 3, 1, 8, 0},
     .description = gDescription_DDWarrior,
   },
-  [0x03C2] = {
+  [0x03C3] = {
     .atk = 65535,
     .def = 65535,
     .cost = 150,
@@ -2305,7 +2319,7 @@
     .password = {1, 7, 3, 7, 5, 3, 1, 6},
     .description = gDescription_Confiscation,
   },
-  [0x03C3] = {
+  [0x03C4] = {
     .atk = 1600,
     .def = 1000,
     .cost = 207,
@@ -2319,7 +2333,7 @@
     .password = {7, 1, 4, 1, 3, 9, 0, 1},
     .description = gDescription_BreakerTheMagicalWarrior,
   },
-  [0x03C4] = {
+  [0x03C5] = {
     .atk = 1500,
     .def = 1700,
     .cost = 260,
@@ -2333,7 +2347,7 @@
     .password = {7, 8, 6, 1, 3, 6, 2, 7},
     .description = gDescription_DesKangaroo,
   },
-  [0x03C5] = {
+  [0x03C6] = {
     .atk = 1600,
     .def = 1100,
     .cost = 207,
@@ -2347,7 +2361,7 @@
     .password = {9, 9, 0, 5, 0, 9, 8, 9},
     .description = gDescription_Drillago,
   },
-  [0x03C6] = {
+  [0x03C7] = {
     .atk = 65535,
     .def = 65535,
     .cost = 150,
@@ -2361,7 +2375,7 @@
     .password = {4, 7, 2, 3, 3, 8, 0, 1},
     .description = gDescription_DarkSnakeSyndrome,
   },
-  [0x03C7] = {
+  [0x03C8] = {
     .atk = 65535,
     .def = 65535,
     .cost = 150,
@@ -2375,7 +2389,7 @@
     .password = {3, 3, 7, 8, 4, 5, 0, 5},
     .description = gDescription_JarRobber,
   },
-  [0x03C8] = {
+  [0x03C9] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -2389,7 +2403,7 @@
     .password = {1, 6, 7, 6, 2, 9, 2, 7},
     .description = gDescription_GravekeepersServant,
   },
-  [0x03C9] = {
+  [0x03CA] = {
     .atk = 200,
     .def = 300,
     .cost = 15,
@@ -2403,7 +2417,7 @@
     .password = {0, 3, 5, 4, 9, 2, 7, 5},
     .description = gDescription_DiceJar,
   },
-  [0x03CA] = {
+  [0x03CB] = {
     .atk = 65535,
     .def = 65535,
     .cost = 150,
@@ -2417,7 +2431,7 @@
     .password = {8, 7, 2, 1, 0, 5, 0, 5},
     .description = gDescription_KnightsTitle,
   },
-  [0x03CB] = {
+  [0x03CC] = {
     .atk = 200,
     .def = 100,
     .cost = 29,
@@ -2431,7 +2445,7 @@
     .password = {0, 5, 2, 5, 7, 6, 8, 7},
     .description = gDescription_JowlsOfDarkDemise,
   },
-  [0x03CC] = {
+  [0x03CD] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -2445,7 +2459,7 @@
     .password = {6, 0, 5, 1, 9, 4, 2, 2},
     .description = gDescription_KishidoSpirit,
   },
-  [0x03CD] = {
+  [0x03CE] = {
     .atk = 1200,
     .def = 800,
     .cost = 121,
@@ -2459,7 +2473,7 @@
     .password = {5, 2, 8, 6, 0, 1, 7, 6},
     .description = gDescription_PossessedDarkSoul,
   },
-  [0x03CE] = {
+  [0x03CF] = {
     .atk = 1300,
     .def = 800,
     .cost = 150,
@@ -2473,7 +2487,7 @@
     .password = {6, 8, 2, 8, 0, 5, 3, 0},
     .description = gDescription_RoyalKnight,
   },
-  [0x03CF] = {
+  [0x03D0] = {
     .atk = 1000,
     .def = 1200,
     .cost = 121,
@@ -2487,7 +2501,7 @@
     .password = {7, 8, 2, 4, 3, 4, 0, 9},
     .description = gDescription_TheThingInTheCrater,
   },
-  [0x03D0] = {
+  [0x03D1] = {
     .atk = 65535,
     .def = 65535,
     .cost = 150,
@@ -2501,7 +2515,7 @@
     .password = {3, 1, 0, 3, 6, 3, 5, 5},
     .description = gDescription_CreatureSwap,
   },
-  [0x03D1] = {
+  [0x03D2] = {
     .atk = 2100,
     .def = 1000,
     .cost = 400,
@@ -2515,7 +2529,7 @@
     .password = {1, 6, 4, 7, 5, 4, 7, 2},
     .description = gDescription_LesserFiend,
   },
-  [0x03D2] = {
+  [0x03D3] = {
     .atk = 100,
     .def = 100,
     .cost = 75,
@@ -2529,7 +2543,7 @@
     .password = {0, 4, 8, 9, 6, 7, 8, 8},
     .description = gDescription_SpiritOfThePotOfGreed,
   },
-  [0x03D3] = {
+  [0x03D4] = {
     .atk = 2400,
     .def = 1000,
     .cost = 400,
@@ -2543,7 +2557,7 @@
     .password = {5, 1, 9, 4, 5, 5, 5, 6},
     .description = gDescription_ZaborgTheThunderMonarch,
   },
-  [0x03D4] = {
+  [0x03D5] = {
     .atk = 65535,
     .def = 65535,
     .cost = 150,
@@ -2557,7 +2571,7 @@
     .password = {7, 6, 5, 3, 2, 0, 7, 7},
     .description = gDescription_BottomlessShiftingSand,
   },
-  [0x03D5] = {
+  [0x03D6] = {
     .atk = 1300,
     .def = 1500,
     .cost = 161,
@@ -2571,7 +2585,7 @@
     .password = {6, 4, 7, 5, 2, 6, 4, 6},
     .description = gDescription_FirePrincess,
   },
-  [0x03D6] = {
+  [0x03D7] = {
     .atk = 1350,
     .def = 1700,
     .cost = 161,
@@ -2585,7 +2599,7 @@
     .password = {0, 3, 0, 5, 6, 2, 6, 7},
     .description = gDescription_InvaderOfTheThrone,
   },
-  [0x03D7] = {
+  [0x03D8] = {
     .atk = 65535,
     .def = 65535,
     .cost = 150,
@@ -2599,7 +2613,7 @@
     .password = {4, 3, 9, 7, 3, 1, 7, 4},
     .description = gDescription_TheFluteOfSummoningDragon,
   },
-  [0x03D8] = {
+  [0x03D9] = {
     .atk = 1000,
     .def = 1000,
     .cost = 87,
@@ -2613,7 +2627,7 @@
     .password = {4, 8, 6, 5, 9, 0, 2, 0},
     .description = gDescription_SpiritCaller,
   },
-  [0x03D9] = {
+  [0x03DA] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -2627,7 +2641,7 @@
     .password = {9, 5, 2, 2, 0, 8, 5, 6},
     .description = gDescription_VengefulBogSpirit,
   },
-  [0x03DA] = {
+  [0x03DB] = {
     .atk = 65535,
     .def = 65535,
     .cost = 150,
@@ -2641,7 +2655,7 @@
     .password = {1, 7, 0, 7, 8, 0, 3, 0},
     .description = gDescription_WallOfRevealingLight,
   },
-  [0x03DB] = {
+  [0x03DC] = {
     .atk = 65535,
     .def = 65535,
     .cost = 150,
@@ -2655,7 +2669,7 @@
     .password = {1, 2, 2, 5, 3, 1, 1, 7},
     .description = gDescription_WorldSuppression,
   },
-  [0x03DC] = {
+  [0x03DD] = {
     .atk = 800,
     .def = 500,
     .cost = 53,
@@ -2669,7 +2683,7 @@
     .password = {4, 2, 6, 4, 7, 5, 3, 9},
     .description = gDescription_RyuKishinClown,
   },
-  [0x03DD] = {
+  [0x03DE] = {
     .atk = 2200,
     .def = 1800,
     .cost = 231,
@@ -2683,7 +2697,7 @@
     .password = {8, 9, 1, 1, 1, 3, 9, 8},
     .description = gDescription_DarkDustSpirit,
   },
-  [0x03DE] = {
+  [0x03DF] = {
     .atk = 1700,
     .def = 1600,
     .cost = 41,
@@ -2697,7 +2711,7 @@
     .password = {1, 3, 3, 8, 6, 5, 0, 3},
     .description = gDescription_GhostKnightOfJackal,
   },
-  [0x03DF] = {
+  [0x03E0] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -2711,7 +2725,7 @@
     .password = {3, 5, 0, 5, 9, 5, 5, 3},
     .description = gDescription_KaiserColosseum,
   },
-  [0x03E0] = {
+  [0x03E1] = {
     .atk = 65535,
     .def = 65535,
     .cost = 150,
@@ -2725,7 +2739,7 @@
     .password = {5, 4, 7, 0, 4, 2, 1, 6},
     .description = gDescription_NightmareWheel,
   },
-  [0x03E1] = {
+  [0x03E2] = {
     .atk = 65535,
     .def = 65535,
     .cost = 150,
@@ -2739,7 +2753,7 @@
     .password = {2, 2, 3, 5, 9, 9, 8, 0},
     .description = gDescription_MirrorWall,
   },
-  [0x03E2] = {
+  [0x03E3] = {
     .atk = 0,
     .def = 0,
     .cost = 150,
@@ -2753,7 +2767,7 @@
     .password = {0, 8, 7, 9, 4, 4, 3, 5},
     .description = gDescription_MajuGarzett,
   },
-  [0x03E3] = {
+  [0x03E4] = {
     .atk = 65535,
     .def = 65535,
     .cost = 150,
@@ -2767,7 +2781,7 @@
     .password = {6, 0, 0, 8, 2, 8, 6, 9},
     .description = gDescription_DustTornado,
   },
-  [0x03E4] = {
+  [0x03E5] = {
     .atk = 65535,
     .def = 65535,
     .cost = 150,
@@ -2781,7 +2795,7 @@
     .password = {9, 7, 3, 4, 2, 9, 4, 2},
     .description = gDescription_Ectoplasmer,
   },
-  [0x03E5] = {
+  [0x03E6] = {
     .atk = 2600,
     .def = 1500,
     .cost = 150,
@@ -2795,7 +2809,7 @@
     .password = {9, 4, 6, 2, 0, 4, 1, 9},
     .description = gDescription_LeviaDragonDaedalus,
   },
-  [0x03E6] = {
+  [0x03E7] = {
     .atk = 1500,
     .def = 500,
     .cost = 183,
@@ -2809,7 +2823,7 @@
     .password = {5, 1, 8, 3, 8, 3, 8, 5},
     .description = gDescription_ThebanNightmare,
   },
-  [0x03E7] = {
+  [0x03E8] = {
     .atk = 65535,
     .def = 65535,
     .cost = 150,
@@ -2823,7 +2837,7 @@
     .password = {6, 1, 1, 2, 7, 3, 4, 9},
     .description = gDescription_BigBangShot,
   },
-  [0x03E8] = {
+  [0x03E9] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -2837,7 +2851,7 @@
     .password = {2, 4, 0, 9, 4, 6, 5, 3},
     .description = gDescription_Polymerization,
   },
-  [0x03E9] = {
+  [0x03EA] = {
     .atk = 2100,
     .def = 1600,
     .cost = 86,
@@ -2851,7 +2865,7 @@
     .password = {7, 0, 0, 9, 5, 1, 5, 4},
     .description = gDescription_CyberDragon,
   },
-  [0x03EA] = {
+  [0x03EB] = {
     .atk = 2800,
     .def = 2100,
     .cost = 58,
@@ -2865,7 +2879,7 @@
     .password = {7, 4, 1, 5, 7, 0, 2, 8},
     .description = gDescription_CyberTwinDragon,
   },
-  [0x03EB] = {
+  [0x03EC] = {
     .atk = 4000,
     .def = 2800,
     .cost = 55,
@@ -2879,7 +2893,7 @@
     .password = {0, 1, 5, 4, 6, 1, 2, 3},
     .description = gDescription_CyberEndDragon,
   },
-  [0x03EC] = {
+  [0x03ED] = {
     .atk = 2400,
     .def = 1000,
     .cost = 400,
@@ -2893,7 +2907,7 @@
     .password = {9, 7, 4, 8, 9, 7, 0, 1},
     .description = gDescription_CaiusTheShadowMonarch,
   },
-  [0x03ED] = {
+  [0x03EE] = {
     .atk = 2400,
     .def = 1000,
     .cost = 400,
@@ -2907,7 +2921,7 @@
     .password = {0, 4, 9, 2, 9, 3, 2, 6},
     .description = gDescription_MobiusTheFrostMonarch,
   },
-  [0x03EE] = {
+  [0x03EF] = {
     .atk = 1100,
     .def = 600,
     .cost = 87,
@@ -2921,7 +2935,7 @@
     .password = {2, 6, 4, 3, 9, 2, 8, 7},
     .description = gDescription_ProtoCyberDragon,
   },
-  [0x03EF] = {
+  [0x03F0] = {
     .atk = 1400,
     .def = 1000,
     .cost = 161,
@@ -2935,7 +2949,7 @@
     .password = {9, 1, 8, 6, 9, 2, 0, 3},
     .description = gDescription_AmazonessArcher,
   },
-  [0x03F0] = {
+  [0x03F1] = {
     .atk = 1000,
     .def = 1000,
     .cost = 137,
@@ -2949,7 +2963,7 @@
     .password = {2, 1, 8, 4, 4, 5, 7, 6},
     .description = gDescription_ElementalHeroAvian,
   },
-  [0x03F1] = {
+  [0x03F2] = {
     .atk = 1200,
     .def = 800,
     .cost = 121,
@@ -2963,7 +2977,7 @@
     .password = {5, 8, 9, 3, 2, 6, 1, 5},
     .description = gDescription_ElementalHeroBurstinatrix,
   },
-  [0x03F2] = {
+  [0x03F3] = {
     .atk = 1600,
     .def = 1400,
     .cost = 207,
@@ -2977,7 +2991,7 @@
     .password = {2, 0, 7, 2, 1, 9, 2, 8},
     .description = gDescription_ElementalHeroSparkman,
   },
-  [0x03F3] = {
+  [0x03F4] = {
     .atk = 800,
     .def = 1200,
     .cost = 121,
@@ -2991,7 +3005,7 @@
     .password = {7, 9, 9, 7, 9, 6, 6, 6},
     .description = gDescription_ElementalHeroBubbleman,
   },
-  [0x03F4] = {
+  [0x03F5] = {
     .atk = 1500,
     .def = 1600,
     .cost = 207,
@@ -3005,7 +3019,7 @@
     .password = {8, 6, 1, 8, 8, 4, 1, 0},
     .description = gDescription_ElementalHeroWildheart,
   },
-  [0x03F5] = {
+  [0x03F6] = {
     .atk = 2600,
     .def = 1800,
     .cost = 150,
@@ -3019,7 +3033,7 @@
     .password = {5, 9, 7, 9, 3, 7, 0, 5},
     .description = gDescription_ElementalHeroBladedge,
   },
-  [0x03F6] = {
+  [0x03F7] = {
     .atk = 800,
     .def = 2000,
     .cost = 319,
@@ -3033,7 +3047,7 @@
     .password = {8, 4, 3, 2, 7, 3, 2, 9},
     .description = gDescription_ElementalHeroClayman,
   },
-  [0x03F7] = {
+  [0x03F8] = {
     .atk = 1900,
     .def = 3000,
     .cost = 150,
@@ -3047,7 +3061,7 @@
     .password = {5, 2, 0, 3, 1, 5, 6, 7},
     .description = gDescription_ElementalHeroMudballman,
   },
-  [0x03F8] = {
+  [0x03F9] = {
     .atk = 1300,
     .def = 1400,
     .cost = 161,
@@ -3061,7 +3075,7 @@
     .password = {9, 1, 9, 3, 2, 3, 5, 0},
     .description = gDescription_HarpieLady1,
   },
-  [0x03F9] = {
+  [0x03FA] = {
     .atk = 1300,
     .def = 1400,
     .cost = 161,
@@ -3075,7 +3089,7 @@
     .password = {2, 7, 9, 2, 7, 3, 5, 9},
     .description = gDescription_HarpieLady2,
   },
-  [0x03FA] = {
+  [0x03FB] = {
     .atk = 1300,
     .def = 1400,
     .cost = 161,
@@ -3089,7 +3103,7 @@
     .password = {5, 4, 4, 1, 5, 0, 6, 3},
     .description = gDescription_HarpieLady3,
   },
-  [0x03FB] = {
+  [0x03FC] = {
     .atk = 65535,
     .def = 65535,
     .cost = 300,
@@ -3103,7 +3117,21 @@
     .password = {7, 4, 2, 0, 9, 8, 3, 6},
     .description = gDescription_SpellEconomics,
   },
-  [0x03FC] = {
+  [0x03FD] = {
+    .atk = 0,
+    .def = 0,
+    .cost = 60,
+    .attribute = ATTRIBUTE_SHADOW,
+    .level = 10,
+    .type = TYPE_SPELLCASTER,
+    .color = FUSION_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {9, 9, 9, 9, 0, 0, 0, 1},
+    .description = gDescription_TheUnstoppableExodiaIncarnate,
+  },
+  [0x03FE] = {
     .atk = 65535,
     .def = 65535,
     .cost = 150,
@@ -3117,7 +3145,7 @@
     .password = {5, 6, 4, 3, 3, 4, 5, 6},
     .description = gDescription_TheSanctuaryInTheSky,
   },
-  [0x03FD] = {
+  [0x03FF] = {
     .atk = 65535,
     .def = 65535,
     .cost = 150,
@@ -3131,7 +3159,7 @@
     .password = {4, 4, 0, 9, 5, 7, 6, 2},
     .description = gDescription_MirrorForce,
   },
-  [0x03FE] = {
+  [0x0400] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -3145,7 +3173,21 @@
     .password = {5, 4, 9, 7, 6, 7, 9, 6},
     .description = gDescription_LevelLimitAreaA,
   },
-  [0x03FF] = {
+  [0x0401] = {
+    .atk = 1200,
+    .def = 600,
+    .cost = 121,
+    .attribute = ATTRIBUTE_WIND,
+    .level = 4,
+    .type = TYPE_DRAGON,
+    .color = EFFECT_CARD,
+    .monsterEffect = 131,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {9, 9, 0, 8, 4, 3, 4, 7},
+    .description = gDescription_HarpiesPetBabyDragon,
+  },
+  [0x0402] = {
     .atk = 3000,
     .def = 0,
     .cost = 255,
@@ -3159,7 +3201,7 @@
     .password = {2, 0, 6, 5, 4, 2, 4, 7},
     .description = gDescription_BlueEyesChaosDragon,
   },
-  [0x0400] = {
+  [0x0403] = {
     .atk = 2300,
     .def = 1200,
     .cost = 400,
@@ -3173,7 +3215,7 @@
     .password = {2, 5, 5, 5, 1, 9, 5, 1},
     .description = gDescription_BlowbackDragon,
   },
-  [0x0401] = {
+  [0x0404] = {
     .atk = 2400,
     .def = 1900,
     .cost = 279,
@@ -3187,7 +3229,7 @@
     .password = {7, 2, 6, 3, 0, 5, 4, 9},
     .description = gDescription_ChaosCommandMagician,
   },
-  [0x0402] = {
+  [0x0405] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -3201,7 +3243,7 @@
     .password = {0, 2, 2, 0, 4, 1, 4, 0},
     .description = gDescription_BookOfLife,
   },
-  [0x0403] = {
+  [0x0406] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -3215,7 +3257,7 @@
     .password = {3, 8, 6, 9, 9, 8, 5, 4},
     .description = gDescription_BookOfTaiyou,
   },
-  [0x0404] = {
+  [0x0407] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -3229,7 +3271,7 @@
     .password = {9, 5, 2, 8, 6, 1, 6, 5},
     .description = gDescription_DeFusion,
   },
-  [0x0405] = {
+  [0x0408] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -3243,7 +3285,7 @@
     .password = {8, 7, 8, 8, 0, 5, 3, 1},
     .description = gDescription_DiffusionWaveMotion,
   },
-  [0x0406] = {
+  [0x0409] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -3257,7 +3299,7 @@
     .password = {7, 1, 4, 5, 3, 5, 5, 7},
     .description = gDescription_AutonomousActionUnit,
   },
-  [0x0407] = {
+  [0x040A] = {
     .atk = 2000,
     .def = 2500,
     .cost = 150,
@@ -3271,7 +3313,7 @@
     .password = {4, 7, 7, 3, 7, 0, 8, 7},
     .description = gDescription_ElementalHeroRampartBlaster,
   },
-  [0x0408] = {
+  [0x040B] = {
     .atk = 65535,
     .def = 65535,
     .cost = 150,
@@ -3285,7 +3327,7 @@
     .password = {0, 0, 2, 9, 5, 5, 1, 7},
     .description = gDescription_ALegendaryOcean,
   },
-  [0x0409] = {
+  [0x040C] = {
     .atk = 2800,
     .def = 2600,
     .cost = 150,
@@ -3299,7 +3341,7 @@
     .password = {4, 0, 7, 3, 7, 1, 1, 2},
     .description = gDescription_DarkMagicianOfChaos,
   },
-  [0x040A] = {
+  [0x040D] = {
     .atk = 65535,
     .def = 65535,
     .cost = 150,
@@ -3313,7 +3355,7 @@
     .password = {6, 9, 5, 4, 2, 9, 3, 0},
     .description = gDescription_DedicationThroughLightAndDarkness,
   },
-  [0x040B] = {
+  [0x040E] = {
     .atk = 1800,
     .def = 1000,
     .cost = 41,
@@ -3327,7 +3369,7 @@
     .password = {8, 1, 1, 9, 7, 3, 2, 7},
     .description = gDescription_ElementalHeroSteamHealer,
   },
-  [0x040C] = {
+  [0x040F] = {
     .atk = 2100,
     .def = 1200,
     .cost = 150,
@@ -3341,7 +3383,7 @@
     .password = {4, 1, 4, 3, 6, 5, 3, 6},
     .description = gDescription_ElementalHeroPhoenixEnforcer,
   },
-  [0x040D] = {
+  [0x0410] = {
     .atk = 2500,
     .def = 2100,
     .cost = 58,
@@ -3355,7 +3397,7 @@
     .password = {8, 8, 8, 2, 0, 2, 3, 5},
     .description = gDescription_ElementalHeroShiningPhoenixEnforcer,
   },
-  [0x040E] = {
+  [0x0411] = {
     .atk = 2100,
     .def = 1200,
     .cost = 150,
@@ -3369,7 +3411,7 @@
     .password = {3, 5, 8, 0, 9, 2, 6, 2},
     .description = gDescription_ElementalHeroFlameWingman,
   },
-  [0x040F] = {
+  [0x0412] = {
     .atk = 2500,
     .def = 2100,
     .cost = 58,
@@ -3383,7 +3425,7 @@
     .password = {2, 5, 3, 6, 6, 4, 8, 4},
     .description = gDescription_ElementalHeroShiningFlareWingman,
   },
-  [0x0410] = {
+  [0x0413] = {
     .atk = 2800,
     .def = 2800,
     .cost = 58,
@@ -3397,7 +3439,7 @@
     .password = {8, 3, 1, 2, 1, 6, 9, 2},
     .description = gDescription_ElementalHeroTempest,
   },
-  [0x0411] = {
+  [0x0414] = {
     .atk = 2600,
     .def = 2300,
     .cost = 58,
@@ -3411,7 +3453,7 @@
     .password = {1, 0, 5, 2, 6, 7, 9, 1},
     .description = gDescription_ElementalHeroWildedge,
   },
-  [0x0412] = {
+  [0x0415] = {
     .atk = 2400,
     .def = 1500,
     .cost = 150,
@@ -3425,7 +3467,7 @@
     .password = {6, 1, 2, 0, 4, 9, 7, 1},
     .description = gDescription_ElementalHeroThunderGiant,
   },
-  [0x0413] = {
+  [0x0416] = {
     .atk = 1400,
     .def = 1000,
     .cost = 41,
@@ -3439,7 +3481,7 @@
     .password = {1, 4, 2, 2, 5, 2, 3, 9},
     .description = gDescription_ElementalHeroMariner,
   },
-  [0x0414] = {
+  [0x0417] = {
     .atk = 2900,
     .def = 2600,
     .cost = 55,
@@ -3453,7 +3495,7 @@
     .password = {2, 9, 3, 4, 3, 7, 3, 4},
     .description = gDescription_ElementalHeroElectrum,
   },
-  [0x0415] = {
+  [0x0418] = {
     .atk = 1600,
     .def = 1800,
     .cost = 41,
@@ -3467,7 +3509,7 @@
     .password = {8, 9, 2, 5, 2, 1, 5, 3},
     .description = gDescription_ElementalHeroNecroshade,
   },
-  [0x0416] = {
+  [0x0419] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -3481,7 +3523,7 @@
     .password = {4, 5, 9, 0, 6, 4, 2, 8},
     .description = gDescription_MiracleFusion,
   },
-  [0x0417] = {
+  [0x041A] = {
     .atk = 0,
     .def = 0,
     .cost = 150,
@@ -3495,7 +3537,7 @@
     .password = {9, 1, 1, 2, 3, 9, 2, 0},
     .description = gDescription_TheAgentOfForceMars,
   },
-  [0x0418] = {
+  [0x041B] = {
     .atk = 3000,
     .def = 2500,
     .cost = 95,
@@ -3509,7 +3551,7 @@
     .password = {8, 2, 3, 0, 1, 9, 0, 4},
     .description = gDescription_ChaosEmperorDragonEnvoyOfTheEnd,
   },
-  [0x0419] = {
+  [0x041C] = {
     .atk = 3000,
     .def = 2500,
     .cost = 95,
@@ -3523,7 +3565,7 @@
     .password = {7, 2, 9, 8, 9, 4, 3, 9},
     .description = gDescription_BlackLusterSoldierEnvoyOfTheBeginning,
   },
-  [0x041A] = {
+  [0x041D] = {
     .atk = 2500,
     .def = 2000,
     .cost = 255,
@@ -3537,7 +3579,7 @@
     .password = {8, 9, 9, 4, 3, 7, 2, 3},
     .description = gDescription_ElementalHeroNeos,
   },
-  [0x041B] = {
+  [0x041E] = {
     .atk = 1000,
     .def = 2000,
     .cost = 319,
@@ -3551,7 +3593,7 @@
     .password = {7, 5, 4, 3, 4, 6, 9, 5},
     .description = gDescription_ElementalHeroWoodsman,
   },
-  [0x041C] = {
+  [0x041F] = {
     .atk = 1500,
     .def = 1200,
     .cost = 161,
@@ -3565,7 +3607,7 @@
     .password = {3, 7, 1, 9, 5, 8, 6, 1},
     .description = gDescription_ElementalHeroOcean,
   },
-  [0x041D] = {
+  [0x0420] = {
     .atk = 1600,
     .def = 1200,
     .cost = 161,
@@ -3579,7 +3621,7 @@
     .password = {9, 8, 2, 6, 6, 3, 7, 7},
     .description = gDescription_ElementalHeroHeat,
   },
-  [0x041E] = {
+  [0x0421] = {
     .atk = 1300,
     .def = 1000,
     .cost = 150,
@@ -3593,7 +3635,7 @@
     .password = {9, 5, 3, 6, 2, 8, 1, 6},
     .description = gDescription_ElementalHeroLadyHeat,
   },
-  [0x041F] = {
+  [0x0422] = {
     .atk = 1900,
     .def = 1300,
     .cost = 260,
@@ -3607,7 +3649,7 @@
     .password = {6, 9, 8, 8, 4, 1, 6, 2},
     .description = gDescription_ElementalHeroNeosAlius,
   },
-  [0x0420] = {
+  [0x0423] = {
     .atk = 2800,
     .def = 2800,
     .cost = 30,
@@ -3621,7 +3663,7 @@
     .password = {8, 9, 9, 6, 8, 3, 2, 6},
     .description = gDescription_ElementalHeroGreatTornado,
   },
-  [0x0421] = {
+  [0x0424] = {
     .atk = 2500,
     .def = 2000,
     .cost = 58,
@@ -3635,7 +3677,7 @@
     .password = {7, 4, 7, 1, 1, 0, 5, 7},
     .description = gDescription_ElementalHeroTerraFirma,
   },
-  [0x0422] = {
+  [0x0425] = {
     .atk = 600,
     .def = 1000,
     .cost = 87,
@@ -3649,7 +3691,7 @@
     .password = {6, 2, 1, 0, 7, 9, 8, 1},
     .description = gDescription_ElementalHeroKnospe,
   },
-  [0x0423] = {
+  [0x0426] = {
     .atk = 1900,
     .def = 2000,
     .cost = 116,
@@ -3663,7 +3705,7 @@
     .password = {5, 1, 0, 8, 5, 3, 0, 3},
     .description = gDescription_ElementalHeroPoisonRose,
   },
-  [0x0424] = {
+  [0x0427] = {
     .atk = 2500,
     .def = 2000,
     .cost = 58,
@@ -3677,7 +3719,7 @@
     .password = {4, 0, 8, 5, 4, 1, 9, 7},
     .description = gDescription_ElementalHeroAbsoluteZero,
   },
-  [0x0425] = {
+  [0x0428] = {
     .atk = 1900,
     .def = 2300,
     .cost = 58,
@@ -3691,7 +3733,7 @@
     .password = {5, 5, 6, 1, 5, 8, 9, 1},
     .description = gDescription_ElementalHeroWildWingman,
   },
-  [0x0426] = {
+  [0x0429] = {
     .atk = 1000,
     .def = 1500,
     .cost = 183,
@@ -3705,7 +3747,7 @@
     .password = {0, 9, 3, 2, 7, 5, 0, 2},
     .description = gDescription_ElementalHeroVoltic,
   },
-  [0x0427] = {
+  [0x042A] = {
     .atk = 1100,
     .def = 1600,
     .cost = 183,
@@ -3719,7 +3761,7 @@
     .password = {6, 9, 5, 7, 2, 1, 6, 9},
     .description = gDescription_ElementalHeroFlash,
   },
-  [0x0428] = {
+  [0x042B] = {
     .atk = 2200,
     .def = 2600,
     .cost = 150,
@@ -3733,7 +3775,7 @@
     .password = {1, 6, 3, 0, 4, 6, 2, 8},
     .description = gDescription_ElementalHeroGaia,
   },
-  [0x0429] = {
+  [0x042C] = {
     .atk = 2500,
     .def = 2000,
     .cost = 58,
@@ -3747,7 +3789,7 @@
     .password = {3, 3, 5, 7, 4, 8, 0, 6},
     .description = gDescription_ElementalHeroEscuridao,
   },
-  [0x042A] = {
+  [0x042D] = {
     .atk = 2600,
     .def = 2100,
     .cost = 58,
@@ -3761,7 +3803,7 @@
     .password = {2, 2, 0, 6, 1, 4, 1, 2},
     .description = gDescription_ElementalHeroTheShining,
   },
-  [0x042B] = {
+  [0x042E] = {
     .atk = 2300,
     .def = 1600,
     .cost = 58,
@@ -3775,7 +3817,7 @@
     .password = {6, 8, 7, 4, 5, 6, 2, 9},
     .description = gDescription_ElementalHeroInferno,
   },
-  [0x042C] = {
+  [0x042F] = {
     .atk = 1900,
     .def = 1800,
     .cost = 150,
@@ -3789,7 +3831,7 @@
     .password = {8, 1, 0, 0, 3, 5, 0, 0},
     .description = gDescription_ElementalHeroNecroidShaman,
   },
-  [0x042D] = {
+  [0x0430] = {
     .atk = 2600,
     .def = 2300,
     .cost = 58,
@@ -3803,7 +3845,7 @@
     .password = {6, 0, 4, 9, 3, 1, 8, 9},
     .description = gDescription_ElementalHeroPlasmaVice,
   },
-  [0x042E] = {
+  [0x0431] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -3817,7 +3859,7 @@
     .password = {1, 8, 5, 1, 1, 3, 8, 4},
     .description = gDescription_FusionRecovery,
   },
-  [0x042F] = {
+  [0x0432] = {
     .atk = 65535,
     .def = 65535,
     .cost = 150,
@@ -3831,7 +3873,7 @@
     .password = {6, 3, 0, 3, 5, 4, 3, 0},
     .description = gDescription_Skyscraper,
   },
-  [0x0430] = {
+  [0x0433] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -3845,7 +3887,7 @@
     .password = {7, 4, 8, 2, 5, 7, 8, 8},
     .description = gDescription_HHeatedHeart,
   },
-  [0x0431] = {
+  [0x0434] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -3859,7 +3901,7 @@
     .password = {0, 0, 2, 1, 3, 3, 2, 6},
     .description = gDescription_EEmergencyCall,
   },
-  [0x0432] = {
+  [0x0435] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -3873,7 +3915,7 @@
     .password = {3, 7, 3, 1, 8, 0, 3, 1},
     .description = gDescription_RRighteousJustice,
   },
-  [0x0433] = {
+  [0x0436] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -3887,7 +3929,7 @@
     .password = {6, 3, 7, 0, 3, 1, 3, 0},
     .description = gDescription_OOversoul,
   },
-  [0x0434] = {
+  [0x0437] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -3901,7 +3943,35 @@
     .password = {7, 7, 5, 6, 5, 2, 0, 4},
     .description = gDescription_FutureFusion,
   },
-  [0x0435] = {
+  [0x0438] = {
+    .atk = 2700,
+    .def = 2200,
+    .cost = 58,
+    .attribute = ATTRIBUTE_EARTH,
+    .level = 9,
+    .type = TYPE_WARRIOR,
+    .color = FUSION_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {9, 5, 4, 8, 6, 5, 8, 6},
+    .description = gDescription_ElementalHeroCore,
+  },
+  [0x0439] = {
+    .atk = 2500,
+    .def = 1200,
+    .cost = 30,
+    .attribute = ATTRIBUTE_LIGHT,
+    .level = 7,
+    .type = TYPE_WARRIOR,
+    .color = FUSION_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {2, 2, 9, 0, 8, 8, 2, 0},
+    .description = gDescription_ElementalHeroSunrise,
+  },
+  [0x043A] = {
     .atk = 2100,
     .def = 800,
     .cost = 289,
@@ -3915,7 +3985,7 @@
     .password = {8, 0, 9, 0, 8, 5, 4, 0},
     .description = gDescription_ElementalHeroCaptainGold,
   },
-  [0x0436] = {
+  [0x043B] = {
     .atk = 800,
     .def = 900,
     .cost = 72,
@@ -3929,7 +3999,7 @@
     .password = {4, 1, 0, 7, 7, 7, 4, 5},
     .description = gDescription_ElementalHeroIceEdge,
   },
-  [0x0437] = {
+  [0x043C] = {
     .atk = 1200,
     .def = 1800,
     .cost = 289,
@@ -3943,7 +4013,7 @@
     .password = {6, 3, 0, 6, 0, 2, 3, 8},
     .description = gDescription_ElementalHeroBlazeman,
   },
-  [0x0438] = {
+  [0x043D] = {
     .atk = 1800,
     .def = 300,
     .cost = 260,
@@ -3957,7 +4027,7 @@
     .password = {4, 0, 0, 4, 4, 9, 1, 8},
     .description = gDescription_ElementalHeroStratos,
   },
-  [0x0439] = {
+  [0x043E] = {
     .atk = 0,
     .def = 0,
     .cost = 60,
@@ -3971,7 +4041,7 @@
     .password = {6, 4, 5, 9, 9, 5, 6, 9},
     .description = gDescription_ChimeratechOverdragon,
   },
-  [0x043A] = {
+  [0x043F] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -3985,7 +4055,7 @@
     .password = {2, 3, 3, 1, 4, 2, 5, 5},
     .description = gDescription_CyberneticFusionSupport,
   },
-  [0x043B] = {
+  [0x0440] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -3999,7 +4069,7 @@
     .password = {0, 3, 6, 5, 9, 8, 0, 3},
     .description = gDescription_OverloadFusion,
   },
-  [0x043C] = {
+  [0x0441] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -4013,7 +4083,7 @@
     .password = {3, 7, 6, 3, 0, 7, 3, 2},
     .description = gDescription_PowerBond,
   },
-  [0x043D] = {
+  [0x0442] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -4027,7 +4097,7 @@
     .password = {2, 6, 9, 0, 2, 5, 6, 0},
     .description = gDescription_FusionSage,
   },
-  [0x043E] = {
+  [0x0443] = {
     .atk = 1000,
     .def = 0,
     .cost = 500,
@@ -4041,7 +4111,7 @@
     .password = {7, 6, 8, 1, 5, 9, 4, 2},
     .description = gDescription_LyriluscIndependentNightingale,
   },
-  [0x043F] = {
+  [0x0444] = {
     .atk = 0,
     .def = 0,
     .cost = 150,
@@ -4055,7 +4125,7 @@
     .password = {8, 8, 0, 7, 1, 6, 2, 5},
     .description = gDescription_TheTyrantNeptune,
   },
-  [0x0440] = {
+  [0x0445] = {
     .atk = 2800,
     .def = 2400,
     .cost = 76,
@@ -4069,7 +4139,7 @@
     .password = {0, 5, 6, 4, 5, 2, 1, 0},
     .description = gDescription_TheSplendidVenus,
   },
-  [0x0441] = {
+  [0x0446] = {
     .atk = 2800,
     .def = 2200,
     .cost = 58,
@@ -4083,7 +4153,7 @@
     .password = {3, 4, 0, 0, 4, 4, 7, 0},
     .description = gDescription_TheBigSaturn,
   },
-  [0x0442] = {
+  [0x0447] = {
     .atk = 2000,
     .def = 2000,
     .cost = 58,
@@ -4097,7 +4167,7 @@
     .password = {0, 3, 9, 1, 2, 0, 6, 4},
     .description = gDescription_TheTripperMercury,
   },
-  [0x0443] = {
+  [0x0448] = {
     .atk = 2500,
     .def = 2000,
     .cost = 58,
@@ -4111,7 +4181,7 @@
     .password = {1, 6, 2, 5, 5, 1, 7, 3},
     .description = gDescription_TheGrandJupiter,
   },
-  [0x0444] = {
+  [0x0449] = {
     .atk = 2900,
     .def = 2300,
     .cost = 76,
@@ -4125,7 +4195,7 @@
     .password = {3, 2, 5, 8, 8, 8, 0, 5},
     .description = gDescription_TheDespairUranus,
   },
-  [0x0445] = {
+  [0x044A] = {
     .atk = 2600,
     .def = 2200,
     .cost = 125,
@@ -4139,7 +4209,7 @@
     .password = {1, 5, 0, 3, 3, 5, 2, 5},
     .description = gDescription_TheBlazingMars,
   },
-  [0x0446] = {
+  [0x044B] = {
     .atk = 2600,
     .def = 2000,
     .cost = 58,
@@ -4153,7 +4223,7 @@
     .password = {2, 4, 4, 1, 3, 2, 9, 9},
     .description = gDescription_TheSuppressionPluto,
   },
-  [0x0447] = {
+  [0x044C] = {
     .atk = 3000,
     .def = 3000,
     .cost = 183,
@@ -4167,7 +4237,7 @@
     .password = {5, 1, 4, 0, 2, 9, 0, 8},
     .description = gDescription_TheSupremacySun,
   },
-  [0x0448] = {
+  [0x044D] = {
     .atk = 2200,
     .def = 1800,
     .cost = 586,
@@ -4181,7 +4251,7 @@
     .password = {9, 9, 9, 9, 0, 0, 0, 2},
     .description = gDescription_MightyAngelVirch,
   },
-  [0x0449] = {
+  [0x044E] = {
     .atk = 200,
     .def = 100,
     .cost = 587,
@@ -4195,7 +4265,7 @@
     .password = {9, 9, 9, 9, 0, 0, 0, 3},
     .description = gDescription_TinyAngel,
   },
-  [0x044A] = {
+  [0x044F] = {
     .atk = 300,
     .def = 200,
     .cost = 588,
@@ -4209,7 +4279,7 @@
     .password = {9, 9, 9, 9, 0, 0, 0, 4},
     .description = gDescription_Zeriel,
   },
-  [0x044B] = {
+  [0x0450] = {
     .atk = 500,
     .def = 2000,
     .cost = 589,
@@ -4223,7 +4293,7 @@
     .password = {9, 9, 9, 9, 0, 0, 0, 5},
     .description = gDescription_Shatiel,
   },
-  [0x044C] = {
+  [0x0451] = {
     .atk = 1800,
     .def = 1200,
     .cost = 590,
@@ -4237,7 +4307,7 @@
     .password = {9, 9, 9, 9, 0, 0, 0, 6},
     .description = gDescription_SeraphimBlaster,
   },
-  [0x044D] = {
+  [0x0452] = {
     .atk = 1000,
     .def = 800,
     .cost = 591,
@@ -4251,7 +4321,7 @@
     .password = {9, 9, 9, 9, 0, 0, 0, 7},
     .description = gDescription_Iofiel,
   },
-  [0x044E] = {
+  [0x0453] = {
     .atk = 2800,
     .def = 2300,
     .cost = 592,
@@ -4265,7 +4335,7 @@
     .password = {9, 9, 9, 9, 0, 0, 0, 8},
     .description = gDescription_ArchlordKristya,
   },
-  [0x044F] = {
+  [0x0454] = {
     .atk = 2400,
     .def = 1800,
     .cost = 86,
@@ -4279,7 +4349,7 @@
     .password = {8, 7, 1, 4, 8, 3, 3, 0},
     .description = gDescription_TethysGoddessOfLight,
   },
-  [0x0450] = {
+  [0x0455] = {
     .atk = 2600,
     .def = 800,
     .cost = 150,
@@ -4293,7 +4363,7 @@
     .password = {4, 8, 9, 6, 4, 9, 6, 6},
     .description = gDescription_Athena,
   },
-  [0x0451] = {
+  [0x0456] = {
     .atk = 65535,
     .def = 65535,
     .cost = 150,
@@ -4307,7 +4377,7 @@
     .password = {0, 1, 3, 5, 3, 7, 7, 0},
     .description = gDescription_ValhallaHallOfTheFallen,
   },
-  [0x0452] = {
+  [0x0457] = {
     .atk = 65535,
     .def = 65535,
     .cost = 593,
@@ -4321,7 +4391,7 @@
     .password = {9, 9, 9, 9, 0, 0, 0, 8},
     .description = gDescription_AngelsTear,
   },
-  [0x0453] = {
+  [0x0458] = {
     .atk = 65535,
     .def = 65535,
     .cost = 594,
@@ -4335,7 +4405,7 @@
     .password = {9, 9, 9, 9, 0, 0, 0, 9},
     .description = gDescription_DivineSanctuary,
   },
-  [0x0454] = {
+  [0x0459] = {
     .atk = 65535,
     .def = 65535,
     .cost = 150,
@@ -4349,7 +4419,7 @@
     .password = {2, 4, 4, 4, 9, 0, 8, 3},
     .description = gDescription_CourtOfJustice,
   },
-  [0x0455] = {
+  [0x045A] = {
     .atk = 1500,
     .def = 1100,
     .cost = 150,
@@ -4363,7 +4433,7 @@
     .password = {7, 4, 9, 6, 8, 0, 6, 5},
     .description = gDescription_Hecatrice,
   },
-  [0x0456] = {
+  [0x045B] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -4377,7 +4447,7 @@
     .password = {7, 0, 8, 2, 8, 9, 1, 2},
     .description = gDescription_PrematureBurial,
   },
-  [0x0457] = {
+  [0x045C] = {
     .atk = 0,
     .def = 0,
     .cost = 150,
@@ -4391,7 +4461,7 @@
     .password = {7, 8, 3, 7, 1, 3, 9, 3},
     .description = gDescription_Yubel,
   },
-  [0x0458] = {
+  [0x045D] = {
     .atk = 0,
     .def = 0,
     .cost = 150,
@@ -4405,7 +4475,7 @@
     .password = {0, 4, 7, 7, 9, 0, 9, 1},
     .description = gDescription_YubelTerrorIncarnate,
   },
-  [0x0459] = {
+  [0x045E] = {
     .atk = 0,
     .def = 0,
     .cost = 150,
@@ -4419,7 +4489,7 @@
     .password = {3, 1, 7, 6, 4, 7, 0, 0},
     .description = gDescription_YubelTheUltimateNightmare,
   },
-  [0x045A] = {
+  [0x045F] = {
     .atk = 2000,
     .def = 1200,
     .cost = 500,
@@ -4433,7 +4503,7 @@
     .password = {1, 4, 7, 7, 8, 2, 5, 0},
     .description = gDescription_TheTricky,
   },
-  [0x045B] = {
+  [0x0460] = {
     .atk = 4000,
     .def = 4000,
     .cost = 183,
@@ -4447,7 +4517,7 @@
     .password = {6, 2, 1, 8, 0, 2, 0, 1},
     .description = gDescription_TheWickedDreadroot,
   },
-  [0x045C] = {
+  [0x0461] = {
     .atk = 0,
     .def = 0,
     .cost = 150,
@@ -4461,7 +4531,7 @@
     .password = {5, 7, 7, 9, 3, 8, 6, 9},
     .description = gDescription_TheWickedEraser,
   },
-  [0x045D] = {
+  [0x0462] = {
     .atk = 0,
     .def = 0,
     .cost = 150,
@@ -4475,7 +4545,7 @@
     .password = {2, 1, 2, 0, 8, 1, 5, 4},
     .description = gDescription_TheWickedAvatar,
   },
-  [0x045E] = {
+  [0x0463] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -4489,7 +4559,7 @@
     .password = {0, 2, 9, 0, 3, 0, 3, 6},
     .description = gDescription_TributeDoll,
   },
-  [0x045F] = {
+  [0x0464] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -4503,7 +4573,7 @@
     .password = {3, 8, 1, 2, 0, 0, 6, 8},
     .description = gDescription_TradeIn,
   },
-  [0x0460] = {
+  [0x0465] = {
     .atk = 800,
     .def = 2800,
     .cost = 41,
@@ -4517,7 +4587,7 @@
     .password = {6, 8, 7, 7, 4, 3, 7, 9},
     .description = gDescription_CyberBarrierDragon,
   },
-  [0x0461] = {
+  [0x0466] = {
     .atk = 2400,
     .def = 1800,
     .cost = 150,
@@ -4531,7 +4601,7 @@
     .password = {0, 4, 1, 6, 2, 0, 8, 8},
     .description = gDescription_CyberLaserDragon,
   },
-  [0x0462] = {
+  [0x0467] = {
     .atk = 2600,
     .def = 2100,
     .cost = 58,
@@ -4545,7 +4615,7 @@
     .password = {8, 8, 6, 4, 3, 5, 7, 9},
     .description = gDescription_DarkEndDragon,
   },
-  [0x0463] = {
+  [0x0468] = {
     .atk = 2600,
     .def = 2100,
     .cost = 58,
@@ -4559,7 +4629,7 @@
     .password = {2, 5, 1, 3, 2, 2, 8, 8},
     .description = gDescription_LightEndDragon,
   },
-  [0x0464] = {
+  [0x0469] = {
     .atk = 2800,
     .def = 1000,
     .cost = 150,
@@ -4573,7 +4643,7 @@
     .password = {6, 5, 1, 9, 2, 0, 2, 7},
     .description = gDescription_DarkArmedDragon,
   },
-  [0x0465] = {
+  [0x046A] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -4587,7 +4657,7 @@
     .password = {2, 1, 5, 9, 7, 1, 1, 7},
     .description = gDescription_AHeroEmerges,
   },
-  [0x0466] = {
+  [0x046B] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -4601,7 +4671,7 @@
     .password = {0, 8, 9, 4, 9, 5, 8, 4},
     .description = gDescription_AHeroLives,
   },
-  [0x0467] = {
+  [0x046C] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -4615,7 +4685,7 @@
     .password = {2, 8, 5, 9, 6, 9, 3, 3},
     .description = gDescription_AWingbeatOfGiantDragon,
   },
-  [0x0468] = {
+  [0x046D] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -4629,7 +4699,7 @@
     .password = {0, 1, 4, 7, 5, 3, 1, 1},
     .description = gDescription_AllureOfDarkness,
   },
-  [0x0469] = {
+  [0x046E] = {
     .atk = 2900,
     .def = 2500,
     .cost = 58,
@@ -4643,7 +4713,7 @@
     .password = {7, 5, 3, 8, 0, 6, 8, 7},
     .description = gDescription_AmuletDragon,
   },
-  [0x046A] = {
+  [0x046F] = {
     .atk = 3000,
     .def = 2500,
     .cost = 183,
@@ -4657,7 +4727,7 @@
     .password = {1, 5, 0, 1, 3, 4, 6, 8},
     .description = gDescription_AndroSphinx,
   },
-  [0x046B] = {
+  [0x0470] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -4671,7 +4741,7 @@
     .password = {5, 8, 9, 2, 1, 0, 4, 1},
     .description = gDescription_AntiSpellFragrance,
   },
-  [0x046C] = {
+  [0x0471] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -4685,7 +4755,7 @@
     .password = {4, 8, 5, 3, 9, 2, 3, 4},
     .description = gDescription_Appropriate,
   },
-  [0x046D] = {
+  [0x0472] = {
     .atk = 2000,
     .def = 1700,
     .cost = 86,
@@ -4699,7 +4769,7 @@
     .password = {3, 0, 6, 0, 3, 6, 8, 8},
     .description = gDescription_ApprenticeIllusionMagician,
   },
-  [0x046E] = {
+  [0x0473] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -4713,7 +4783,7 @@
     .password = {9, 1, 3, 9, 2, 9, 7, 4},
     .description = gDescription_Apparation,
   },
-  [0x046F] = {
+  [0x0474] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -4727,7 +4797,7 @@
     .password = {0, 3, 1, 0, 3, 0, 6, 7},
     .description = gDescription_AttackGuidanceArmor,
   },
-  [0x0470] = {
+  [0x0475] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -4741,7 +4811,7 @@
     .password = {9, 1, 9, 8, 9, 7, 1, 8},
     .description = gDescription_AttackReflectorUnit,
   },
-  [0x0471] = {
+  [0x0476] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -4755,7 +4825,7 @@
     .password = {2, 8, 4, 8, 6, 7, 9, 9},
     .description = gDescription_BackupSquad,
   },
-  [0x0472] = {
+  [0x0477] = {
     .atk = 1400,
     .def = 1200,
     .cost = 161,
@@ -4769,7 +4839,7 @@
     .password = {2, 8, 9, 8, 5, 3, 3, 1},
     .description = gDescription_ArmageddonKnight,
   },
-  [0x0473] = {
+  [0x0478] = {
     .atk = 1200,
     .def = 900,
     .cost = 121,
@@ -4783,7 +4853,7 @@
     .password = {0, 0, 9, 8, 0, 9, 7, 3},
     .description = gDescription_ArmedDragonLv3,
   },
-  [0x0474] = {
+  [0x0479] = {
     .atk = 2400,
     .def = 1700,
     .cost = 86,
@@ -4797,7 +4867,7 @@
     .password = {4, 6, 3, 8, 4, 6, 7, 2},
     .description = gDescription_ArmedDragonLv5,
   },
-  [0x0475] = {
+  [0x047A] = {
     .atk = 2800,
     .def = 1000,
     .cost = 150,
@@ -4811,7 +4881,7 @@
     .password = {7, 3, 8, 7, 9, 3, 7, 7},
     .description = gDescription_ArmedDragonLv7,
   },
-  [0x0476] = {
+  [0x047B] = {
     .atk = 3000,
     .def = 2000,
     .cost = 183,
@@ -4825,7 +4895,7 @@
     .password = {5, 9, 4, 6, 4, 5, 9, 3},
     .description = gDescription_ArmedDragonLv10,
   },
-  [0x0477] = {
+  [0x047C] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -4839,7 +4909,7 @@
     .password = {6, 3, 6, 8, 9, 8, 4, 3},
     .description = gDescription_AttackAndReceive,
   },
-  [0x0478] = {
+  [0x047D] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -4853,7 +4923,7 @@
     .password = {8, 2, 7, 0, 5, 5, 7, 3},
     .description = gDescription_Backfire,
   },
-  [0x0479] = {
+  [0x047E] = {
     .atk = 4000,
     .def = 4000,
     .cost = 183,
@@ -4867,7 +4937,7 @@
     .password = {3, 2, 4, 9, 1, 8, 2, 2},
     .description = gDescription_HamonLordOfStrikingThunder,
   },
-  [0x047A] = {
+  [0x047F] = {
     .atk = 0,
     .def = 0,
     .cost = 150,
@@ -4881,7 +4951,7 @@
     .password = {0, 6, 0, 0, 7, 2, 1, 3},
     .description = gDescription_UriaLordOfSearingFlames,
   },
-  [0x047B] = {
+  [0x0480] = {
     .atk = 4000,
     .def = 4000,
     .cost = 183,
@@ -4895,7 +4965,7 @@
     .password = {6, 9, 8, 9, 0, 9, 6, 7},
     .description = gDescription_RavielLordOfPhantasms,
   },
-  [0x047C] = {
+  [0x0481] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -4909,7 +4979,7 @@
     .password = {1, 5, 3, 8, 1, 2, 5, 2},
     .description = gDescription_BerserkerSoul,
   },
-  [0x047D] = {
+  [0x0482] = {
     .atk = 1600,
     .def = 1600,
     .cost = 233,
@@ -4923,7 +4993,35 @@
     .password = {4, 5, 5, 4, 7, 6, 4, 9},
     .description = gDescription_Birdface,
   },
-  [0x047E] = {
+  [0x0483] = {
+    .atk = 4500,
+    .def = 3800,
+    .cost = 255,
+    .attribute = ATTRIBUTE_LIGHT,
+    .level = 12,
+    .type = TYPE_DRAGON,
+    .color = FUSION_CARD,
+    .monsterEffect = 161,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {4, 3, 2, 2, 8, 0, 2, 3},
+    .description = gDescription_BlueEyesAlternativeUltimateDragon,
+  },
+  [0x0484] = {
+    .atk = 65535,
+    .def = 65535,
+    .cost = 15,
+    .attribute = 0,
+    .level = 0,
+    .type = TYPE_TRAP,
+    .color = TRAP_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {0, 4, 0, 0, 8, 2, 1, 2},
+    .description = gDescription_BreakTheDestiny,
+  },
+  [0x0485] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -4937,7 +5035,7 @@
     .password = {5, 3, 5, 8, 6, 1, 3, 4},
     .description = gDescription_BubbleBlaster,
   },
-  [0x047F] = {
+  [0x0486] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -4951,7 +5049,7 @@
     .password = {4, 4, 9, 4, 7, 0, 6, 5},
     .description = gDescription_BurdenOfTheMighty,
   },
-  [0x0480] = {
+  [0x0487] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -4965,7 +5063,7 @@
     .password = {0, 4, 8, 6, 1, 2, 0, 5},
     .description = gDescription_CallOfTheMummy,
   },
-  [0x0481] = {
+  [0x0488] = {
     .atk = 1000,
     .def = 1000,
     .cost = 53,
@@ -4979,7 +5077,7 @@
     .password = {9, 5, 6, 1, 4, 6, 1, 2},
     .description = gDescription_CannonballSpearShellfish,
   },
-  [0x0482] = {
+  [0x0489] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -4993,7 +5091,7 @@
     .password = {5, 5, 5, 6, 9, 6, 7, 4},
     .description = gDescription_CelestialSwordEatos,
   },
-  [0x0483] = {
+  [0x048A] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -5007,7 +5105,7 @@
     .password = {2, 1, 0, 8, 2, 8, 3, 2},
     .description = gDescription_ChaosForm,
   },
-  [0x0484] = {
+  [0x048B] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -5021,7 +5119,7 @@
     .password = {6, 7, 6, 1, 6, 3, 0, 0},
     .description = gDescription_ChickenGame,
   },
-  [0x0485] = {
+  [0x048C] = {
     .atk = 0,
     .def = 0,
     .cost = 60,
@@ -5035,7 +5133,7 @@
     .password = {7, 9, 2, 2, 9, 5, 2, 2},
     .description = gDescription_ChimeratechFortressDragon,
   },
-  [0x0486] = {
+  [0x048D] = {
     .atk = 0,
     .def = 0,
     .cost = 60,
@@ -5049,7 +5147,7 @@
     .password = {8, 7, 1, 1, 6, 9, 2, 8},
     .description = gDescription_ChimeratechMegafleetDragon,
   },
-  [0x0487] = {
+  [0x048E] = {
     .atk = 2100,
     .def = 1600,
     .cost = 41,
@@ -5063,7 +5161,7 @@
     .password = {8, 4, 0, 5, 8, 2, 5, 3},
     .description = gDescription_ChimeratechRampageDragon,
   },
-  [0x0488] = {
+  [0x048F] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -5077,7 +5175,7 @@
     .password = {7, 5, 0, 4, 1, 2, 6, 9},
     .description = gDescription_ClockTowerPrison,
   },
-  [0x0489] = {
+  [0x0490] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -5091,7 +5189,7 @@
     .password = {6, 0, 6, 8, 2, 2, 0, 3},
     .description = gDescription_ColdWave,
   },
-  [0x048A] = {
+  [0x0491] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -5105,7 +5203,7 @@
     .password = {6, 8, 0, 5, 7, 6, 2, 2},
     .description = gDescription_ContinuousDestructionPunch,
   },
-  [0x048B] = {
+  [0x0492] = {
     .atk = 0,
     .def = 0,
     .cost = 150,
@@ -5119,7 +5217,7 @@
     .password = {3, 3, 0, 9, 3, 4, 3, 9},
     .description = gDescription_CyberEltanin,
   },
-  [0x048C] = {
+  [0x0493] = {
     .atk = 300,
     .def = 800,
     .cost = 121,
@@ -5133,7 +5231,7 @@
     .password = {7, 6, 9, 8, 6, 0, 0, 5},
     .description = gDescription_CyberKirin,
   },
-  [0x048D] = {
+  [0x0494] = {
     .atk = 1200,
     .def = 1600,
     .cost = 183,
@@ -5147,7 +5245,7 @@
     .password = {0, 3, 3, 7, 0, 1, 0, 4},
     .description = gDescription_CyberPhoenix,
   },
-  [0x048E] = {
+  [0x0495] = {
     .atk = 0,
     .def = 0,
     .cost = 183,
@@ -5161,7 +5259,7 @@
     .password = {0, 3, 6, 5, 7, 4, 4, 4},
     .description = gDescription_CyberValley,
   },
-  [0x048F] = {
+  [0x0496] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -5175,7 +5273,7 @@
     .password = {4, 7, 2, 9, 5, 2, 6, 7},
     .description = gDescription_CyberneticZone,
   },
-  [0x0490] = {
+  [0x0497] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -5189,7 +5287,7 @@
     .password = {4, 8, 0, 3, 2, 1, 3, 1},
     .description = gDescription_DTactics,
   },
-  [0x0491] = {
+  [0x0498] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -5203,7 +5301,7 @@
     .password = {9, 9, 0, 7, 5, 2, 5, 7},
     .description = gDescription_DTime,
   },
-  [0x0492] = {
+  [0x0499] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -5217,7 +5315,7 @@
     .password = {4, 6, 0, 3, 1, 6, 8, 6},
     .description = gDescription_DamagePolarizer,
   },
-  [0x0493] = {
+  [0x049A] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -5231,7 +5329,7 @@
     .password = {1, 0, 0, 4, 5, 6, 0, 1},
     .description = gDescription_DBurst,
   },
-  [0x0494] = {
+  [0x049B] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -5245,7 +5343,7 @@
     .password = {0, 6, 1, 8, 6, 3, 0, 4},
     .description = gDescription_DForce,
   },
-  [0x0495] = {
+  [0x049C] = {
     .atk = 2200,
     .def = 1500,
     .cost = 150,
@@ -5259,7 +5357,7 @@
     .password = {8, 6, 8, 0, 5, 8, 5, 5},
     .description = gDescription_DarkBladeTheDragonKnight,
   },
-  [0x0496] = {
+  [0x049D] = {
     .atk = 1700,
     .def = 1600,
     .cost = 233,
@@ -5273,7 +5371,7 @@
     .password = {1, 4, 5, 3, 6, 0, 3, 5},
     .description = gDescription_DarkGrepher,
   },
-  [0x0497] = {
+  [0x049E] = {
     .atk = 2600,
     .def = 1700,
     .cost = 30,
@@ -5287,7 +5385,7 @@
     .password = {4, 3, 8, 9, 2, 4, 0, 8},
     .description = gDescription_DarkMagicianGirlTheDragonKnight,
   },
-  [0x0498] = {
+  [0x049F] = {
     .atk = 1400,
     .def = 600,
     .cost = 183,
@@ -5301,7 +5399,7 @@
     .password = {6, 7, 3, 1, 6, 0, 7, 5},
     .description = gDescription_DarklordNurseReficule,
   },
-  [0x0499] = {
+  [0x04A0] = {
     .atk = 4000,
     .def = 4000,
     .cost = 183,
@@ -5315,7 +5413,7 @@
     .password = {6, 0, 4, 1, 7, 3, 9, 5},
     .description = gDescription_DarknessNeosphere,
   },
-  [0x049A] = {
+  [0x04A1] = {
     .atk = 65535,
     .def = 65535,
     .cost = 150,
@@ -5329,7 +5427,7 @@
     .password = {1, 0, 1, 4, 0, 2, 0, 6},
     .description = gDescription_DarkCityAtMidnight,
   },
-  [0x049B] = {
+  [0x04A2] = {
     .atk = 3000,
     .def = 2500,
     .cost = 58,
@@ -5343,7 +5441,7 @@
     .password = {4, 1, 7, 2, 1, 2, 1, 0},
     .description = gDescription_DarkMagicianTheDragonKnight,
   },
-  [0x049C] = {
+  [0x04A3] = {
     .atk = 300,
     .def = 200,
     .cost = 29,
@@ -5357,7 +5455,7 @@
     .password = {0, 2, 7, 3, 2, 3, 2, 3},
     .description = gDescription_DecoyDragon,
   },
-  [0x049D] = {
+  [0x04A4] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -5371,7 +5469,7 @@
     .password = {3, 9, 1, 3, 1, 9, 6, 3},
     .description = gDescription_DesCounterblow,
   },
-  [0x049E] = {
+  [0x04A5] = {
     .atk = 2800,
     .def = 3000,
     .cost = 150,
@@ -5385,7 +5483,7 @@
     .password = {7, 1, 2, 0, 0, 7, 3, 0},
     .description = gDescription_DespairFromTheDark,
   },
-  [0x049F] = {
+  [0x04A6] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -5399,7 +5497,7 @@
     .password = {4, 5, 8, 0, 9, 0, 0, 8},
     .description = gDescription_DestinyDraw,
   },
-  [0x04A0] = {
+  [0x04A7] = {
     .atk = 3000,
     .def = 3000,
     .cost = 55,
@@ -5413,7 +5511,21 @@
     .password = {7, 6, 2, 6, 3, 6, 4, 4},
     .description = gDescription_DestinyEndDragoon,
   },
-  [0x04A1] = {
+  [0x04A8] = {
+    .atk = 300,
+    .def = 600,
+    .cost = 121,
+    .attribute = ATTRIBUTE_SHADOW,
+    .level = 3,
+    .type = TYPE_WARRIOR,
+    .color = EFFECT_CARD,
+    .monsterEffect = 177,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {5, 5, 4, 6, 1, 0, 6, 4},
+    .description = gDescription_DestinyHeroBladeMaster,
+  },
+  [0x04A9] = {
     .atk = 800,
     .def = 800,
     .cost = 65,
@@ -5427,7 +5539,49 @@
     .password = {7, 7, 6, 0, 8, 6, 4, 3},
     .description = gDescription_DestinyHeroCaptainTenacious,
   },
-  [0x04A2] = {
+  [0x04AA] = {
+    .atk = 1600,
+    .def = 1400,
+    .cost = 195,
+    .attribute = ATTRIBUTE_SHADOW,
+    .level = 4,
+    .type = TYPE_WARRIOR,
+    .color = EFFECT_CARD,
+    .monsterEffect = 179,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {6, 3, 3, 6, 2, 4, 6, 0},
+    .description = gDescription_DestinyHeroCelestial,
+  },
+  [0x04AB] = {
+    .atk = 2000,
+    .def = 2600,
+    .cost = 150,
+    .attribute = ATTRIBUTE_SHADOW,
+    .level = 6,
+    .type = TYPE_WARRIOR,
+    .color = FUSION_CARD,
+    .monsterEffect = 180,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {3, 0, 7, 5, 7, 1, 2, 7},
+    .description = gDescription_DestinyHeroDangerous,
+  },
+  [0x04AC] = {
+    .atk = 0,
+    .def = 0,
+    .cost = 183,
+    .attribute = ATTRIBUTE_SHADOW,
+    .level = 1,
+    .type = TYPE_WARRIOR,
+    .color = EFFECT_CARD,
+    .monsterEffect = 181,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {2, 6, 9, 6, 4, 7, 6, 2},
+    .description = gDescription_DestinyHeroDarkAngel,
+  },
+  [0x04AD] = {
     .atk = 2100,
     .def = 1000,
     .cost = 400,
@@ -5441,7 +5595,21 @@
     .password = {8, 1, 8, 6, 6, 6, 7, 3},
     .description = gDescription_DestinyHeroDasher,
   },
-  [0x04A3] = {
+  [0x04AE] = {
+    .atk = 1600,
+    .def = 1000,
+    .cost = 207,
+    .attribute = ATTRIBUTE_SHADOW,
+    .level = 4,
+    .type = TYPE_WARRIOR,
+    .color = EFFECT_CARD,
+    .monsterEffect = 1,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {6, 4, 1, 8, 4, 0, 5, 8},
+    .description = gDescription_DestinyHeroDecider,
+  },
+  [0x04AF] = {
     .atk = 100,
     .def = 2700,
     .cost = 41,
@@ -5455,7 +5623,35 @@
     .password = {5, 4, 7, 4, 9, 4, 2, 7},
     .description = gDescription_DestinyHeroDefender,
   },
-  [0x04A4] = {
+  [0x04B0] = {
+    .atk = 1100,
+    .def = 600,
+    .cost = 87,
+    .attribute = ATTRIBUTE_SHADOW,
+    .level = 3,
+    .type = TYPE_WARRIOR,
+    .color = EFFECT_CARD,
+    .monsterEffect = 1,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {1, 6, 6, 0, 5, 5, 8, 6},
+    .description = gDescription_DestinyHeroDenier,
+  },
+  [0x04B1] = {
+    .atk = 2500,
+    .def = 2100,
+    .cost = 58,
+    .attribute = ATTRIBUTE_SHADOW,
+    .level = 8,
+    .type = TYPE_WARRIOR,
+    .color = FUSION_CARD,
+    .monsterEffect = 1,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {6, 0, 4, 6, 1, 8, 0, 4},
+    .description = gDescription_DestinyHeroDestroyerPhoenixEnforcer,
+  },
+  [0x04B2] = {
     .atk = 1400,
     .def = 1600,
     .cost = 172,
@@ -5469,7 +5665,7 @@
     .password = {1, 3, 0, 9, 3, 7, 9, 2},
     .description = gDescription_DestinyHeroDiamondDude,
   },
-  [0x04A5] = {
+  [0x04B3] = {
     .atk = 300,
     .def = 300,
     .cost = 19,
@@ -5483,7 +5679,7 @@
     .password = {5, 6, 5, 7, 0, 2, 7, 1},
     .description = gDescription_DestinyHeroDiskCommander,
   },
-  [0x04A6] = {
+  [0x04B4] = {
     .atk = 3400,
     .def = 2400,
     .cost = 95,
@@ -5497,7 +5693,21 @@
     .password = {1, 7, 1, 3, 2, 1, 3, 0},
     .description = gDescription_DestinyHeroDogma,
   },
-  [0x04A7] = {
+  [0x04B5] = {
+    .atk = 2900,
+    .def = 2600,
+    .cost = 55,
+    .attribute = ATTRIBUTE_SHADOW,
+    .level = 10,
+    .type = TYPE_WARRIOR,
+    .color = FUSION_CARD,
+    .monsterEffect = 1,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {6, 9, 3, 9, 4, 3, 2, 4},
+    .description = gDescription_DestinyHeroDominance,
+  },
+  [0x04B6] = {
     .atk = 600,
     .def = 800,
     .cost = 65,
@@ -5511,7 +5721,7 @@
     .password = {4, 1, 6, 1, 3, 9, 4, 8},
     .description = gDescription_DestinyHeroDoomLord,
   },
-  [0x04A8] = {
+  [0x04B7] = {
     .atk = 1000,
     .def = 1000,
     .cost = 400,
@@ -5525,7 +5735,7 @@
     .password = {2, 8, 3, 5, 5, 7, 1, 8},
     .description = gDescription_DestinyHeroDoubleDude,
   },
-  [0x04A9] = {
+  [0x04B8] = {
     .atk = 1600,
     .def = 800,
     .cost = 150,
@@ -5539,7 +5749,7 @@
     .password = {4, 8, 1, 5, 0, 3, 6, 2},
     .description = gDescription_DestinyHeroDrawhand,
   },
-  [0x04AA] = {
+  [0x04B9] = {
     .atk = 400,
     .def = 700,
     .cost = 121,
@@ -5553,7 +5763,7 @@
     .password = {3, 6, 6, 2, 5, 8, 2, 7},
     .description = gDescription_DestinyHeroDreadServant,
   },
-  [0x04AB] = {
+  [0x04BA] = {
     .atk = 0,
     .def = 0,
     .cost = 150,
@@ -5567,7 +5777,49 @@
     .password = {4, 0, 5, 9, 1, 3, 9, 0},
     .description = gDescription_DestinyHeroDreadmaster,
   },
-  [0x04AC] = {
+  [0x04BB] = {
+    .atk = 600,
+    .def = 800,
+    .cost = 86,
+    .attribute = ATTRIBUTE_SHADOW,
+    .level = 3,
+    .type = TYPE_WARRIOR,
+    .color = EFFECT_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {0, 1, 4, 0, 2, 0, 2, 2},
+    .description = gDescription_DestinyHeroDoomOverlord,
+  },
+  [0x04BC] = {
+    .atk = 0,
+    .def = 2800,
+    .cost = 55,
+    .attribute = ATTRIBUTE_SHADOW,
+    .level = 8,
+    .type = TYPE_WARRIOR,
+    .color = FUSION_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {0, 1, 4, 0, 2, 0, 3, 7},
+    .description = gDescription_DestinyHeroDreadnoughtMaster,
+  },
+  [0x04BD] = {
+    .atk = 400,
+    .def = 700,
+    .cost = 72,
+    .attribute = ATTRIBUTE_SHADOW,
+    .level = 3,
+    .type = TYPE_WARRIOR,
+    .color = EFFECT_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {0, 1, 4, 0, 2, 0, 2, 3},
+    .description = gDescription_DestinyHeroDreadnoughtServant,
+  },
+  [0x04BE] = {
     .atk = 0,
     .def = 600,
     .cost = 19,
@@ -5581,7 +5833,35 @@
     .password = {6, 6, 2, 6, 2, 4, 1, 6},
     .description = gDescription_DestinyHeroDreamer,
   },
-  [0x04AD] = {
+  [0x04BF] = {
+    .atk = 1600,
+    .def = 1200,
+    .cost = 207,
+    .attribute = ATTRIBUTE_SHADOW,
+    .level = 4,
+    .type = TYPE_WARRIOR,
+    .color = EFFECT_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {9, 1, 6, 9, 1, 6, 0, 5},
+    .description = gDescription_DestinyHeroDrilldark,
+  },
+  [0x04C0] = {
+    .atk = 1200,
+    .def = 1700,
+    .cost = 161,
+    .attribute = ATTRIBUTE_SHADOW,
+    .level = 4,
+    .type = TYPE_WARRIOR,
+    .color = EFFECT_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {9, 3, 4, 3, 1, 8, 6, 2},
+    .description = gDescription_DestinyHeroDunker,
+  },
+  [0x04C1] = {
     .atk = 1000,
     .def = 1000,
     .cost = 86,
@@ -5595,7 +5875,21 @@
     .password = {3, 7, 7, 8, 0, 3, 4, 9},
     .description = gDescription_DestinyHeroDynatag,
   },
-  [0x04AE] = {
+  [0x04C2] = {
+    .atk = 2800,
+    .def = 2400,
+    .cost = 58,
+    .attribute = ATTRIBUTE_SHADOW,
+    .level = 8,
+    .type = TYPE_WARRIOR,
+    .color = FUSION_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {9, 0, 5, 7, 9, 1, 5, 3},
+    .description = gDescription_DestinyHeroDystopia,
+  },
+  [0x04C3] = {
     .atk = 1000,
     .def = 1000,
     .cost = 150,
@@ -5609,7 +5903,7 @@
     .password = {8, 0, 7, 4, 4, 1, 2, 1},
     .description = gDescription_DestinyHeroFearMonger,
   },
-  [0x04AF] = {
+  [0x04C4] = {
     .atk = 800,
     .def = 800,
     .cost = 400,
@@ -5623,7 +5917,7 @@
     .password = {0, 9, 4, 1, 1, 3, 9, 9},
     .description = gDescription_DestinyHeroMalicious,
   },
-  [0x04B0] = {
+  [0x04C5] = {
     .atk = 1900,
     .def = 600,
     .cost = 58,
@@ -5637,7 +5931,7 @@
     .password = {8, 3, 9, 6, 5, 3, 1, 0},
     .description = gDescription_DestinyHeroPlasma,
   },
-  [0x04B1] = {
+  [0x04C6] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -5651,7 +5945,21 @@
     .password = {1, 1, 9, 6, 1, 7, 4, 0},
     .description = gDescription_DifferentDimensionCapsule,
   },
-  [0x04B2] = {
+  [0x04C7] = {
+    .atk = 3000,
+    .def = 3000,
+    .cost = 55,
+    .attribute = ATTRIBUTE_SHADOW,
+    .level = 10,
+    .type = TYPE_WARRIOR,
+    .color = FUSION_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {9, 3, 6, 5, 7, 0, 2, 1},
+    .description = gDescription_DestinyHeroDusktopia,
+  },
+  [0x04C8] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -5665,7 +5973,7 @@
     .password = {2, 3, 5, 5, 7, 8, 3, 5},
     .description = gDescription_DimensionFusion,
   },
-  [0x04B3] = {
+  [0x04C9] = {
     .atk = 0,
     .def = 0,
     .cost = 150,
@@ -5679,7 +5987,7 @@
     .password = {8, 2, 1, 0, 3, 4, 6, 6},
     .description = gDescription_DivineSerpentGeh,
   },
-  [0x04B4] = {
+  [0x04CA] = {
     .atk = 1400,
     .def = 1500,
     .cost = 172,
@@ -5693,7 +6001,7 @@
     .password = {7, 6, 9, 2, 2, 0, 2, 9},
     .description = gDescription_DonZaloog,
   },
-  [0x04B5] = {
+  [0x04CB] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -5707,7 +6015,7 @@
     .password = {2, 4, 0, 9, 6, 2, 2, 8},
     .description = gDescription_DoubleSpell,
   },
-  [0x04B6] = {
+  [0x04CC] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -5721,7 +6029,21 @@
     .password = {5, 4, 1, 7, 8, 0, 5, 0},
     .description = gDescription_DragonSRage,
   },
-  [0x04B7] = {
+  [0x04CD] = {
+    .atk = 3400,
+    .def = 2400,
+    .cost = 95,
+    .attribute = ATTRIBUTE_SHADOW,
+    .level = 8,
+    .type = TYPE_WARRIOR,
+    .color = EFFECT_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {0, 0, 0, 0, 0, 0, 0, 0},
+    .description = gDescription_DestinyHeroDestroyDogma,
+  },
+  [0x04CE] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -5735,7 +6057,7 @@
     .password = {3, 2, 6, 7, 1, 4, 4, 3},
     .description = gDescription_DoctorD,
   },
-  [0x04B8] = {
+  [0x04CF] = {
     .atk = 1900,
     .def = 1500,
     .cost = 41,
@@ -5749,7 +6071,7 @@
     .password = {2, 2, 8, 0, 4, 6, 4, 4},
     .description = gDescription_DoomVirusDragon,
   },
-  [0x04B9] = {
+  [0x04D0] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -5763,7 +6085,35 @@
     .password = {6, 6, 3, 9, 5, 2, 9, 9},
     .description = gDescription_Doppelganger,
   },
-  [0x04BA] = {
+  [0x04D1] = {
+    .atk = 3000,
+    .def = 3000,
+    .cost = 55,
+    .attribute = ATTRIBUTE_WATER,
+    .level = 10,
+    .type = TYPE_AQUA,
+    .color = FUSION_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {4, 2, 1, 6, 6, 0, 0, 0},
+    .description = gDescription_EgyptianGodSlime,
+  },
+  [0x04D2] = {
+    .atk = 3000,
+    .def = 2500,
+    .cost = 58,
+    .attribute = ATTRIBUTE_LIGHT,
+    .level = 9,
+    .type = TYPE_SPELLCASTER,
+    .color = FUSION_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {9, 0, 3, 0, 7, 4, 9, 8},
+    .description = gDescription_ElementalHeroNeosKluger,
+  },
+  [0x04D3] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -5777,7 +6127,7 @@
     .password = {5, 3, 0, 4, 6, 4, 0, 8},
     .description = gDescription_EmergencyProvisions,
   },
-  [0x04BB] = {
+  [0x04D4] = {
     .atk = 0,
     .def = 0,
     .cost = 150,
@@ -5791,7 +6141,7 @@
     .password = {1, 3, 8, 9, 3, 5, 9, 6},
     .description = gDescription_ExodiusTheUltimateForbiddenLord,
   },
-  [0x04BC] = {
+  [0x04D5] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -5805,7 +6155,7 @@
     .password = {7, 7, 9, 1, 0, 0, 4, 5},
     .description = gDescription_FatalAbacus,
   },
-  [0x04BD] = {
+  [0x04D6] = {
     .atk = 2800,
     .def = 2800,
     .cost = 150,
@@ -5819,7 +6169,7 @@
     .password = {0, 3, 9, 5, 4, 9, 0, 1},
     .description = gDescription_FelgrandDragon,
   },
-  [0x04BE] = {
+  [0x04D7] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -5833,7 +6183,7 @@
     .password = {4, 6, 1, 7, 3, 6, 7, 9},
     .description = gDescription_FiresOfDoomsday,
   },
-  [0x04BF] = {
+  [0x04D8] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -5847,7 +6197,7 @@
     .password = {7, 4, 9, 2, 3, 9, 7, 8},
     .description = gDescription_ForcedRequisition,
   },
-  [0x04C0] = {
+  [0x04D9] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -5861,7 +6211,7 @@
     .password = {0, 0, 0, 0, 0, 0, 0, 0},
     .description = gDescription_DrainTime,
   },
-  [0x04C1] = {
+  [0x04DA] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -5875,7 +6225,21 @@
     .password = {0, 0, 0, 0, 0, 0, 0, 0},
     .description = gDescription_FieldsSanctuary,
   },
-  [0x04C2] = {
+  [0x04DB] = {
+    .atk = 65535,
+    .def = 65535,
+    .cost = 15,
+    .attribute = 0,
+    .level = 0,
+    .type = TYPE_SPELL,
+    .color = SPELL_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {5, 2, 9, 4, 7, 0, 4, 4},
+    .description = gDescription_FusionDestiny,
+  },
+  [0x04DC] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -5889,7 +6253,21 @@
     .password = {3, 3, 5, 5, 0, 6, 9, 4},
     .description = gDescription_FusionGate,
   },
-  [0x04C3] = {
+  [0x04DD] = {
+    .atk = 3750,
+    .def = 3400,
+    .cost = 255,
+    .attribute = ATTRIBUTE_SHADOW,
+    .level = 12,
+    .type = TYPE_WARRIOR,
+    .color = FUSION_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {0, 8, 5, 0, 5, 9, 2, 0},
+    .description = gDescription_GateGuardiansCombined,
+  },
+  [0x04DE] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -5903,7 +6281,7 @@
     .password = {3, 9, 5, 2, 6, 5, 8, 4},
     .description = gDescription_GiftCard,
   },
-  [0x04C4] = {
+  [0x04DF] = {
     .atk = 1500,
     .def = 1600,
     .cost = 41,
@@ -5917,7 +6295,7 @@
     .password = {8, 3, 7, 4, 3, 2, 2, 2},
     .description = gDescription_GoddessBow,
   },
-  [0x04C5] = {
+  [0x04E0] = {
     .atk = 2700,
     .def = 2500,
     .cost = 30,
@@ -5931,7 +6309,7 @@
     .password = {4, 4, 3, 3, 0, 0, 9, 8},
     .description = gDescription_GorzTheEmissaryOfDarkness,
   },
-  [0x04C6] = {
+  [0x04E1] = {
     .atk = 2400,
     .def = 1000,
     .cost = 400,
@@ -5945,7 +6323,7 @@
     .password = {6, 0, 2, 2, 9, 1, 1, 0},
     .description = gDescription_GranmargTheRockMonarch,
   },
-  [0x04C7] = {
+  [0x04E2] = {
     .atk = 1400,
     .def = 600,
     .cost = 183,
@@ -5959,7 +6337,7 @@
     .password = {4, 1, 1, 7, 2, 9, 5, 5},
     .description = gDescription_GreenGadget,
   },
-  [0x04C8] = {
+  [0x04E3] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -5973,7 +6351,35 @@
     .password = {9, 0, 5, 0, 2, 9, 9, 9},
     .description = gDescription_GroundCollapse,
   },
-  [0x04C9] = {
+  [0x04E4] = {
+    .atk = 2500,
+    .def = 2000,
+    .cost = 58,
+    .attribute = ATTRIBUTE_SHADOW,
+    .level = 8,
+    .type = TYPE_FIEND,
+    .color = EFFECT_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {1, 8, 1, 7, 5, 9, 6, 5},
+    .description = gDescription_GuardianDreadscythe,
+  },
+  [0x04E5] = {
+    .atk = 65535,
+    .def = 65535,
+    .cost = 15,
+    .attribute = 0,
+    .level = 0,
+    .type = TYPE_SPELL,
+    .color = SPELL_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {8, 6, 3, 0, 8, 2, 1, 9},
+    .description = gDescription_HarpieLadyPhoenixFormation,
+  },
+  [0x04E6] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -5987,7 +6393,7 @@
     .password = {0, 0, 1, 9, 1, 7, 4, 9},
     .description = gDescription_HeroFlash,
   },
-  [0x04CA] = {
+  [0x04E7] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -6001,7 +6407,7 @@
     .password = {9, 6, 9, 6, 5, 3, 6, 4},
     .description = gDescription_InsectImitation,
   },
-  [0x04CB] = {
+  [0x04E8] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -6015,7 +6421,7 @@
     .password = {0, 1, 8, 4, 5, 2, 0, 4},
     .description = gDescription_InstantFusion,
   },
-  [0x04CC] = {
+  [0x04E9] = {
     .atk = 2500,
     .def = 2000,
     .cost = 58,
@@ -6029,7 +6435,7 @@
     .password = {3, 4, 0, 2, 2, 2, 9, 0},
     .description = gDescription_GuardianEatos,
   },
-  [0x04CD] = {
+  [0x04EA] = {
     .atk = 1800,
     .def = 600,
     .cost = 289,
@@ -6043,7 +6449,7 @@
     .password = {6, 6, 3, 3, 7, 2, 1, 5},
     .description = gDescription_HeraldOfCreation,
   },
-  [0x04CE] = {
+  [0x04EB] = {
     .atk = 0,
     .def = 0,
     .cost = 150,
@@ -6057,7 +6463,7 @@
     .password = {1, 0, 0, 0, 0, 0, 4, 0},
     .description = gDescription_HolactieTheCreatorOfLight,
   },
-  [0x04CF] = {
+  [0x04EC] = {
     .atk = 3000,
     .def = 1800,
     .cost = 58,
@@ -6071,7 +6477,7 @@
     .password = {4, 8, 2, 2, 9, 8, 0, 8},
     .description = gDescription_HorusTheBlackFlameDragonLv8,
   },
-  [0x04D0] = {
+  [0x04ED] = {
     .atk = 1600,
     .def = 1000,
     .cost = 207,
@@ -6085,7 +6491,7 @@
     .password = {7, 5, 8, 3, 0, 0, 9, 4},
     .description = gDescription_HorusTheBlackFlameDragonLv4,
   },
-  [0x04D1] = {
+  [0x04EE] = {
     .atk = 2300,
     .def = 1600,
     .cost = 150,
@@ -6099,7 +6505,7 @@
     .password = {1, 1, 2, 2, 4, 1, 0, 3},
     .description = gDescription_HorusTheBlackFlameDragonLv6,
   },
-  [0x04D2] = {
+  [0x04EF] = {
     .atk = 200,
     .def = 1300,
     .cost = 183,
@@ -6113,7 +6519,7 @@
     .password = {4, 1, 8, 5, 5, 1, 6, 9},
     .description = gDescription_JowgenTheSpiritualist,
   },
-  [0x04D3] = {
+  [0x04F0] = {
     .atk = 3000,
     .def = 2600,
     .cost = 95,
@@ -6127,7 +6533,7 @@
     .password = {5, 7, 7, 7, 4, 8, 4, 3},
     .description = gDescription_JudgmentDragon,
   },
-  [0x04D4] = {
+  [0x04F1] = {
     .atk = 2400,
     .def = 1100,
     .cost = 30,
@@ -6141,7 +6547,7 @@
     .password = {1, 3, 7, 5, 6, 2, 9, 3},
     .description = gDescription_KingDragun,
   },
-  [0x04D5] = {
+  [0x04F2] = {
     .atk = 500,
     .def = 1100,
     .cost = 103,
@@ -6155,7 +6561,7 @@
     .password = {7, 9, 1, 0, 9, 5, 9, 9},
     .description = gDescription_KingOfTheSwamp,
   },
-  [0x04D6] = {
+  [0x04F3] = {
     .atk = 2400,
     .def = 1000,
     .cost = 400,
@@ -6169,7 +6575,7 @@
     .password = {5, 7, 6, 6, 6, 2, 1, 2},
     .description = gDescription_KurazTheLightMonarch,
   },
-  [0x04D7] = {
+  [0x04F4] = {
     .atk = 1000,
     .def = 700,
     .cost = 79,
@@ -6183,7 +6589,7 @@
     .password = {1, 6, 4, 0, 4, 8, 0, 9},
     .description = gDescription_Kuribandit,
   },
-  [0x04D8] = {
+  [0x04F5] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -6197,7 +6603,21 @@
     .password = {2, 8, 5, 6, 6, 7, 1, 0},
     .description = gDescription_LastTurn,
   },
-  [0x04D9] = {
+  [0x04F6] = {
+    .atk = 65535,
+    .def = 65535,
+    .cost = 15,
+    .attribute = 0,
+    .level = 0,
+    .type = TYPE_SPELL,
+    .color = SPELL_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {8, 9, 3, 9, 7, 5, 1, 7},
+    .description = gDescription_LegendOfHeart,
+  },
+  [0x04F7] = {
     .atk = 2400,
     .def = 2000,
     .cost = 150,
@@ -6211,7 +6631,7 @@
     .password = {6, 0, 2, 5, 8, 9, 6, 0},
     .description = gDescription_LegendaryFlameLord,
   },
-  [0x04DA] = {
+  [0x04F8] = {
     .atk = 1700,
     .def = 1000,
     .cost = 233,
@@ -6225,7 +6645,49 @@
     .password = {8, 3, 9, 8, 6, 5, 7, 8},
     .description = gDescription_KingTigerWanghu,
   },
-  [0x04DB] = {
+  [0x04F9] = {
+    .atk = 2800,
+    .def = 1800,
+    .cost = 58,
+    .attribute = ATTRIBUTE_LIGHT,
+    .level = 8,
+    .type = TYPE_WARRIOR,
+    .color = EFFECT_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {8, 5, 8, 0, 0, 9, 4, 9},
+    .description = gDescription_LegendaryKnightCritias,
+  },
+  [0x04FA] = {
+    .atk = 2800,
+    .def = 1800,
+    .cost = 58,
+    .attribute = ATTRIBUTE_LIGHT,
+    .level = 8,
+    .type = TYPE_WARRIOR,
+    .color = EFFECT_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {8, 4, 5, 6, 5, 8, 0, 0},
+    .description = gDescription_LegendaryKnightHermos,
+  },
+  [0x04FB] = {
+    .atk = 2800,
+    .def = 1800,
+    .cost = 58,
+    .attribute = ATTRIBUTE_LIGHT,
+    .level = 8,
+    .type = TYPE_WARRIOR,
+    .color = EFFECT_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {8, 0, 0, 1, 9, 1, 9, 5},
+    .description = gDescription_LegendaryKnightTimaeus,
+  },
+  [0x04FC] = {
     .atk = 1700,
     .def = 500,
     .cost = 183,
@@ -6239,7 +6701,7 @@
     .password = {6, 2, 5, 4, 3, 3, 9, 3},
     .description = gDescription_Lekunga,
   },
-  [0x04DC] = {
+  [0x04FD] = {
     .atk = 2800,
     .def = 2400,
     .cost = 76,
@@ -6253,7 +6715,21 @@
     .password = {4, 7, 2, 9, 7, 6, 1, 6},
     .description = gDescription_LightAndDarknessDragon,
   },
-  [0x04DD] = {
+  [0x04FE] = {
+    .atk = 2400,
+    .def = 2100,
+    .cost = 58,
+    .attribute = ATTRIBUTE_FIRE,
+    .level = 8,
+    .type = TYPE_DRAGON,
+    .color = EFFECT_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {1, 9, 0, 2, 5, 3, 7, 9},
+    .description = gDescription_LordOfTheRed,
+  },
+  [0x04FF] = {
     .atk = 0,
     .def = 0,
     .cost = 150,
@@ -6267,7 +6743,7 @@
     .password = {1, 8, 6, 3, 1, 3, 9, 2},
     .description = gDescription_MaAt,
   },
-  [0x04DE] = {
+  [0x0500] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -6281,7 +6757,7 @@
     .password = {2, 8, 5, 5, 3, 4, 3, 9},
     .description = gDescription_MagicalDimension,
   },
-  [0x04DF] = {
+  [0x0501] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -6295,7 +6771,7 @@
     .password = {8, 1, 2, 1, 0, 4, 2, 0},
     .description = gDescription_MagicalHats,
   },
-  [0x04E0] = {
+  [0x0502] = {
     .atk = 500,
     .def = 200,
     .cost = 29,
@@ -6309,7 +6785,7 @@
     .password = {0, 7, 8, 0, 2, 0, 0, 6},
     .description = gDescription_MagicalPlantMandragola,
   },
-  [0x04E1] = {
+  [0x0503] = {
     .atk = 300,
     .def = 300,
     .cost = 19,
@@ -6323,7 +6799,7 @@
     .password = {3, 4, 2, 0, 6, 6, 0, 4},
     .description = gDescription_MagicalScientist,
   },
-  [0x04E2] = {
+  [0x0504] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -6337,7 +6813,7 @@
     .password = {9, 8, 4, 9, 4, 5, 4, 3},
     .description = gDescription_MagicalStoneExcavation,
   },
-  [0x04E3] = {
+  [0x0505] = {
     .atk = 2900,
     .def = 1800,
     .cost = 58,
@@ -6351,7 +6827,7 @@
     .password = {9, 5, 7, 0, 1, 2, 8, 3},
     .description = gDescription_MajesticMechGoryu,
   },
-  [0x04E4] = {
+  [0x0506] = {
     .atk = 1400,
     .def = 1000,
     .cost = 161,
@@ -6365,7 +6841,7 @@
     .password = {9, 5, 4, 9, 2, 0, 6, 1},
     .description = gDescription_ManjuOfTheTenThousandHands,
   },
-  [0x04E5] = {
+  [0x0507] = {
     .atk = 300,
     .def = 500,
     .cost = 121,
@@ -6379,7 +6855,7 @@
     .password = {3, 1, 3, 0, 5, 9, 1, 1},
     .description = gDescription_Marshmallon,
   },
-  [0x04E6] = {
+  [0x0508] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -6393,7 +6869,21 @@
     .password = {2, 0, 7, 6, 5, 9, 5, 2},
     .description = gDescription_MaskOfDispel,
   },
-  [0x04E7] = {
+  [0x0509] = {
+    .atk = 2950,
+    .def = 2950,
+    .cost = 150,
+    .attribute = ATTRIBUTE_LIGHT,
+    .level = 8,
+    .type = TYPE_DRAGON,
+    .color = EFFECT_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {2, 1, 3, 7, 7, 5, 8, 2},
+    .description = gDescription_MasterPeaceTheTrueDracoslayingKing,
+  },
+  [0x050A] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -6407,7 +6897,7 @@
     .password = {5, 6, 9, 4, 8, 3, 7, 3},
     .description = gDescription_MaskOfTheAccursed,
   },
-  [0x04E8] = {
+  [0x050B] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -6421,7 +6911,7 @@
     .password = {8, 0, 9, 2, 1, 5, 3, 3},
     .description = gDescription_MausoleumOfTheEmperor,
   },
-  [0x04E9] = {
+  [0x050C] = {
     .atk = 2800,
     .def = 2300,
     .cost = 592,
@@ -6435,7 +6925,7 @@
     .password = {0, 6, 1, 3, 3, 8, 9, 4},
     .description = gDescription_MazeraDeville,
   },
-  [0x04EA] = {
+  [0x050D] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -6449,7 +6939,7 @@
     .password = {4, 6, 4, 1, 1, 2, 5, 9},
     .description = gDescription_Metamorphosis,
   },
-  [0x04EB] = {
+  [0x050E] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -6463,7 +6953,7 @@
     .password = {6, 4, 2, 7, 4, 2, 9, 2},
     .description = gDescription_Meteorain,
   },
-  [0x04EC] = {
+  [0x050F] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -6477,7 +6967,21 @@
     .password = {4, 1, 4, 8, 2, 5, 9, 8},
     .description = gDescription_MirageOfNightmare,
   },
-  [0x04ED] = {
+  [0x0510] = {
+    .atk = 2800,
+    .def = 1200,
+    .cost = 58,
+    .attribute = ATTRIBUTE_LIGHT,
+    .level = 8,
+    .type = TYPE_DRAGON,
+    .color = FUSION_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {8, 4, 6, 8, 7, 3, 5, 8},
+    .description = gDescription_MirrorForceDragon,
+  },
+  [0x0511] = {
     .atk = 1600,
     .def = 400,
     .cost = 183,
@@ -6491,7 +6995,7 @@
     .password = {0, 4, 7, 3, 2, 0, 1, 7},
     .description = gDescription_MoltenZombie,
   },
-  [0x04EE] = {
+  [0x0512] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -6505,7 +7009,7 @@
     .password = {4, 3, 0, 4, 0, 6, 0, 3},
     .description = gDescription_MonsterGate,
   },
-  [0x04EF] = {
+  [0x0513] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -6519,7 +7023,7 @@
     .password = {9, 3, 1, 0, 8, 4, 3, 3},
     .description = gDescription_MonsterRecovery,
   },
-  [0x04F0] = {
+  [0x0514] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -6533,7 +7037,7 @@
     .password = {9, 3, 6, 7, 1, 9, 3, 4},
     .description = gDescription_MoraleBoost,
   },
-  [0x04F1] = {
+  [0x0515] = {
     .atk = 0,
     .def = 100,
     .cost = 150,
@@ -6547,7 +7051,7 @@
     .password = {7, 0, 3, 0, 7, 6, 5, 6},
     .description = gDescription_MucusYolk,
   },
-  [0x04F2] = {
+  [0x0516] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -6561,7 +7065,7 @@
     .password = {8, 0, 1, 6, 1, 3, 9, 5},
     .description = gDescription_MystikWok,
   },
-  [0x04F3] = {
+  [0x0517] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -6575,7 +7079,7 @@
     .password = {4, 7, 3, 5, 5, 4, 9, 8},
     .description = gDescription_Necrovalley,
   },
-  [0x04F4] = {
+  [0x0518] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -6589,7 +7093,21 @@
     .password = {3, 8, 2, 9, 9, 2, 3, 3},
     .description = gDescription_NeedleWall,
   },
-  [0x04F5] = {
+  [0x0519] = {
+    .atk = 4500,
+    .def = 3800,
+    .cost = 255,
+    .attribute = ATTRIBUTE_LIGHT,
+    .level = 12,
+    .type = TYPE_DRAGON,
+    .color = FUSION_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {5, 6, 5, 3, 2, 3, 5, 3},
+    .description = gDescription_NeoBlueEyesUltimateDragon,
+  },
+  [0x051A] = {
     .atk = 3000,
     .def = 3000,
     .cost = 183,
@@ -6603,7 +7121,21 @@
     .password = {0, 5, 1, 2, 6, 4, 9, 0},
     .description = gDescription_NeosWiseman,
   },
-  [0x04F6] = {
+  [0x051B] = {
+    .atk = 3000,
+    .def = 600,
+    .cost = 183,
+    .attribute = ATTRIBUTE_LIGHT,
+    .level = 11,
+    .type = TYPE_ROCK,
+    .color = EFFECT_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {2, 7, 2, 0, 4, 3, 1, 1},
+    .description = gDescription_NibiruThePrimalBeing,
+  },
+  [0x051C] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -6617,7 +7149,7 @@
     .password = {0, 2, 1, 3, 0, 6, 2, 5},
     .description = gDescription_NuminousHealer,
   },
-  [0x04F7] = {
+  [0x051D] = {
     .atk = 0,
     .def = 3000,
     .cost = 150,
@@ -6631,7 +7163,21 @@
     .password = {9, 0, 1, 4, 0, 9, 8, 0},
     .description = gDescription_OjamaKing,
   },
-  [0x04F8] = {
+  [0x051E] = {
+    .atk = 0,
+    .def = 0,
+    .cost = 150,
+    .attribute = ATTRIBUTE_SHADOW,
+    .level = 10,
+    .type = TYPE_MACHINE,
+    .color = EFFECT_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {0, 7, 6, 3, 4, 5, 8, 1},
+    .description = gDescription_OrichalcosShunoros,
+  },
+  [0x051F] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -6645,7 +7191,7 @@
     .password = {7, 2, 2, 0, 4, 7, 4, 7},
     .description = gDescription_OverDestiny,
   },
-  [0x04F9] = {
+  [0x0520] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -6659,7 +7205,7 @@
     .password = {7, 4, 1, 9, 1, 9, 4, 2},
     .description = gDescription_PainfulChoice,
   },
-  [0x04FA] = {
+  [0x0521] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -6673,7 +7219,7 @@
     .password = {9, 4, 5, 8, 5, 8, 5, 2},
     .description = gDescription_Pandemonium,
   },
-  [0x04FB] = {
+  [0x0522] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -6687,7 +7233,7 @@
     .password = {5, 4, 2, 8, 3, 0, 5, 9},
     .description = gDescription_ParallelWorldFusion,
   },
-  [0x04FC] = {
+  [0x0523] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -6701,7 +7247,7 @@
     .password = {6, 6, 6, 0, 7, 6, 9, 1},
     .description = gDescription_PhotonGeneratorUnit,
   },
-  [0x04FD] = {
+  [0x0524] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -6715,7 +7261,7 @@
     .password = {0, 8, 8, 4, 2, 2, 6, 6},
     .description = gDescription_PoisonOfTheOldMan,
   },
-  [0x04FE] = {
+  [0x0525] = {
     .atk = 1100,
     .def = 1900,
     .cost = 289,
@@ -6729,7 +7275,7 @@
     .password = {2, 4, 2, 2, 1, 7, 3, 9},
     .description = gDescription_ProtectorOfTheSanctuary,
   },
-  [0x04FF] = {
+  [0x0526] = {
     .atk = 4500,
     .def = 4500,
     .cost = 255,
@@ -6743,7 +7289,7 @@
     .password = {8, 4, 4, 3, 3, 2, 9, 5},
     .description = gDescription_QuintetMagician,
   },
-  [0x0500] = {
+  [0x0527] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -6757,7 +7303,7 @@
     .password = {0, 4, 1, 7, 8, 4, 7, 4},
     .description = gDescription_RaigekiBreak,
   },
-  [0x0501] = {
+  [0x0528] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -6771,7 +7317,7 @@
     .password = {9, 9, 9, 9, 9, 9, 9, 9},
     .description = gDescription_Prophecy,
   },
-  [0x0502] = {
+  [0x0529] = {
     .atk = 65535,
     .def = 65535,
     .cost = 150,
@@ -6785,7 +7331,35 @@
     .password = {8, 1, 9, 5, 4, 3, 7, 8},
     .description = gDescription_ReaperScytheDreadscythe,
   },
-  [0x0503] = {
+  [0x052A] = {
+    .atk = 2400,
+    .def = 2000,
+    .cost = 150,
+    .attribute = ATTRIBUTE_SHADOW,
+    .level = 7,
+    .type = TYPE_DRAGON,
+    .color = FUSION_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {1, 9, 7, 4, 7, 8, 2, 7},
+    .description = gDescription_RedEyesBlackDragonSword,
+  },
+  [0x052B] = {
+    .atk = 3000,
+    .def = 2500,
+    .cost = 150,
+    .attribute = ATTRIBUTE_SHADOW,
+    .level = 8,
+    .type = TYPE_SPELLCASTER,
+    .color = FUSION_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {3, 7, 8, 1, 8, 7, 9, 4},
+    .description = gDescription_RedEyesDarkDragoon,
+  },
+  [0x052C] = {
     .atk = 2800,
     .def = 2400,
     .cost = 150,
@@ -6799,7 +7373,7 @@
     .password = {8, 8, 2, 6, 4, 9, 7, 8},
     .description = gDescription_RedEyesDarknessMetalDragon,
   },
-  [0x0504] = {
+  [0x052D] = {
     .atk = 65535,
     .def = 65535,
     .cost = 150,
@@ -6813,7 +7387,7 @@
     .password = {4, 5, 4, 1, 0, 9, 8, 8},
     .description = gDescription_RedEyesTransmigration,
   },
-  [0x0505] = {
+  [0x052E] = {
     .atk = 1300,
     .def = 1500,
     .cost = 150,
@@ -6827,7 +7401,7 @@
     .password = {8, 6, 4, 4, 5, 4, 1, 5},
     .description = gDescription_RedGadget,
   },
-  [0x0506] = {
+  [0x052F] = {
     .atk = 65535,
     .def = 65535,
     .cost = 150,
@@ -6841,7 +7415,7 @@
     .password = {4, 2, 7, 7, 6, 9, 6, 0},
     .description = gDescription_RelaySoul,
   },
-  [0x0507] = {
+  [0x0530] = {
     .atk = 65535,
     .def = 65535,
     .cost = 150,
@@ -6855,7 +7429,7 @@
     .password = {6, 5, 0, 0, 0, 0, 0, 1},
     .description = gDescription_ReverseOfReverse,
   },
-  [0x0508] = {
+  [0x0531] = {
     .atk = 1500,
     .def = 1300,
     .cost = 150,
@@ -6869,7 +7443,7 @@
     .password = {4, 6, 3, 5, 4, 1, 1, 3},
     .description = gDescription_RocketHermosCannon,
   },
-  [0x0509] = {
+  [0x0532] = {
     .atk = 65535,
     .def = 65535,
     .cost = 150,
@@ -6883,7 +7457,7 @@
     .password = {9, 3, 3, 8, 2, 6, 2, 0},
     .description = gDescription_RopeOfLife,
   },
-  [0x050A] = {
+  [0x0533] = {
     .atk = 0,
     .def = 2000,
     .cost = 319,
@@ -6897,7 +7471,7 @@
     .password = {7, 0, 7, 9, 1, 3, 1, 3},
     .description = gDescription_RoyalMagicalLibrary,
   },
-  [0x050B] = {
+  [0x0534] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -6911,7 +7485,7 @@
     .password = {7, 3, 9, 1, 5, 0, 5, 1},
     .description = gDescription_Scapegoat,
   },
-  [0x050C] = {
+  [0x0535] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -6925,7 +7499,7 @@
     .password = {3, 6, 5, 6, 2, 6, 2, 7},
     .description = gDescription_SecondCoinToss,
   },
-  [0x050D] = {
+  [0x0536] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -6939,7 +7513,7 @@
     .password = {6, 8, 4, 6, 2, 9, 7, 6},
     .description = gDescription_SecretVillageOfTheSpellcasters,
   },
-  [0x050E] = {
+  [0x0537] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -6953,7 +7527,7 @@
     .password = {5, 6, 8, 3, 0, 7, 4, 9},
     .description = gDescription_ShareThePain,
   },
-  [0x050F] = {
+  [0x0538] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -6967,7 +7541,7 @@
     .password = {0, 3, 2, 8, 0, 7, 4, 7},
     .description = gDescription_SixthSense,
   },
-  [0x0510] = {
+  [0x0539] = {
     .atk = 1900,
     .def = 1700,
     .cost = 86,
@@ -6981,7 +7555,7 @@
     .password = {7, 3, 7, 5, 2, 1, 3, 1},
     .description = gDescription_SkilledDarkMagician,
   },
-  [0x0511] = {
+  [0x053A] = {
     .atk = 1700,
     .def = 1900,
     .cost = 289,
@@ -6995,7 +7569,7 @@
     .password = {4, 6, 3, 6, 3, 4, 2, 2},
     .description = gDescription_SkilledWhiteMagician,
   },
-  [0x0512] = {
+  [0x053B] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -7009,7 +7583,7 @@
     .password = {4, 1, 4, 2, 0, 0, 2, 7},
     .description = gDescription_SolemnJudgment,
   },
-  [0x0513] = {
+  [0x053C] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -7023,7 +7597,7 @@
     .password = {9, 7, 3, 6, 2, 7, 6, 8},
     .description = gDescription_SparkBlaster,
   },
-  [0x0514] = {
+  [0x053D] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -7037,7 +7611,7 @@
     .password = {4, 7, 5, 9, 6, 6, 0, 7},
     .description = gDescription_Skyscraper2HeroCity,
   },
-  [0x0515] = {
+  [0x053E] = {
     .atk = 65535,
     .def = 65535,
     .cost = 150,
@@ -7051,7 +7625,7 @@
     .password = {5, 1, 4, 8, 1, 9, 2, 7},
     .description = gDescription_SpellAbsorption,
   },
-  [0x0516] = {
+  [0x053F] = {
     .atk = 2500,
     .def = 3000,
     .cost = 183,
@@ -7065,7 +7639,7 @@
     .password = {5, 1, 4, 0, 2, 1, 7, 7},
     .description = gDescription_SphinxTeleia,
   },
-  [0x0517] = {
+  [0x0540] = {
     .atk = 65535,
     .def = 65535,
     .cost = 150,
@@ -7079,7 +7653,7 @@
     .password = {6, 5, 8, 1, 0, 4, 8, 9},
     .description = gDescription_StatueOfTheWicked,
   },
-  [0x0518] = {
+  [0x0541] = {
     .atk = 65535,
     .def = 65535,
     .cost = 100,
@@ -7093,7 +7667,7 @@
     .password = {9, 2, 8, 5, 4, 3, 9, 2},
     .description = gDescription_StaunchDefender,
   },
-  [0x0519] = {
+  [0x0542] = {
     .atk = 65535,
     .def = 65535,
     .cost = 100,
@@ -7107,7 +7681,7 @@
     .password = {6, 0, 7, 6, 4, 5, 8, 1},
     .description = gDescription_StrayLambs,
   },
-  [0x051A] = {
+  [0x0543] = {
     .atk = 65535,
     .def = 65535,
     .cost = 100,
@@ -7121,7 +7695,7 @@
     .password = {1, 3, 9, 5, 5, 6, 0, 8},
     .description = gDescription_StrongholdTheMovingFortress,
   },
-  [0x051B] = {
+  [0x0544] = {
     .atk = 800,
     .def = 1600,
     .cost = 150,
@@ -7135,7 +7709,7 @@
     .password = {0, 0, 4, 2, 3, 5, 8, 5},
     .description = gDescription_SummonerMonk,
   },
-  [0x051C] = {
+  [0x0545] = {
     .atk = 800,
     .def = 900,
     .cost = 72,
@@ -7149,7 +7723,7 @@
     .password = {1, 4, 6, 4, 4, 9, 0, 2},
     .description = gDescription_SummonerOfIllusions,
   },
-  [0x051D] = {
+  [0x0546] = {
     .atk = 65535,
     .def = 65535,
     .cost = 150,
@@ -7163,7 +7737,7 @@
     .password = {4, 8, 1, 3, 0, 3, 9, 7},
     .description = gDescription_SuperPolymerization,
   },
-  [0x051E] = {
+  [0x0547] = {
     .atk = 65535,
     .def = 65535,
     .cost = 100,
@@ -7177,7 +7751,7 @@
     .password = {7, 3, 6, 2, 8, 5, 0, 5},
     .description = gDescription_Terraforming,
   },
-  [0x051F] = {
+  [0x0548] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -7191,7 +7765,7 @@
     .password = {0, 0, 4, 0, 3, 8, 4, 7},
     .description = gDescription_TheAForces,
   },
-  [0x0520] = {
+  [0x0549] = {
     .atk = 2400,
     .def = 0,
     .cost = 400,
@@ -7205,7 +7779,7 @@
     .password = {9, 1, 3, 4, 5, 5, 1, 8},
     .description = gDescription_TheAgentOfJudgmentSaturn,
   },
-  [0x0521] = {
+  [0x054A] = {
     .atk = 0,
     .def = 1700,
     .cost = 319,
@@ -7219,7 +7793,7 @@
     .password = {3, 8, 7, 3, 0, 2, 2, 6},
     .description = gDescription_TheAgentOfWisdomMercury,
   },
-  [0x0522] = {
+  [0x054B] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -7233,7 +7807,7 @@
     .password = {4, 6, 2, 3, 2, 5, 2, 5},
     .description = gDescription_TheClawOfHermos,
   },
-  [0x0523] = {
+  [0x054C] = {
     .atk = 2300,
     .def = 3000,
     .cost = 58,
@@ -7247,7 +7821,7 @@
     .password = {6, 1, 5, 0, 5, 3, 3, 9},
     .description = gDescription_TheCreator,
   },
-  [0x0524] = {
+  [0x054D] = {
     .atk = 1600,
     .def = 1500,
     .cost = 195,
@@ -7261,7 +7835,7 @@
     .password = {9, 7, 0, 9, 3, 0, 3, 7},
     .description = gDescription_TheCreatorIncarnate,
   },
-  [0x0525] = {
+  [0x054E] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -7275,7 +7849,7 @@
     .password = {0, 1, 7, 8, 4, 6, 8, 6},
     .description = gDescription_TheEyeOfTimaeus,
   },
-  [0x0526] = {
+  [0x054F] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -7289,7 +7863,7 @@
     .password = {1, 1, 0, 8, 2, 0, 5, 6},
     .description = gDescription_TheFangOfCritias,
   },
-  [0x0527] = {
+  [0x0550] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -7303,7 +7877,7 @@
     .password = {6, 6, 9, 2, 6, 2, 2, 4},
     .description = gDescription_TheLawOfTheNormal,
   },
-  [0x0528] = {
+  [0x0551] = {
     .atk = 0,
     .def = 0,
     .cost = 150,
@@ -7317,7 +7891,7 @@
     .password = {5, 8, 6, 0, 4, 0, 2, 7},
     .description = gDescription_TheLegendaryExodiaIncarnate,
   },
-  [0x0529] = {
+  [0x0552] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -7331,7 +7905,7 @@
     .password = {4, 3, 4, 3, 4, 8, 0, 3},
     .description = gDescription_TheShallowGrave,
   },
-  [0x052A] = {
+  [0x0553] = {
     .atk = 3500,
     .def = 3000,
     .cost = 183,
@@ -7345,7 +7919,7 @@
     .password = {8, 7, 9, 9, 7, 8, 7, 2},
     .description = gDescription_TheinenTheGreatSphinx,
   },
-  [0x052B] = {
+  [0x0554] = {
     .atk = 2400,
     .def = 1000,
     .cost = 400,
@@ -7359,7 +7933,63 @@
     .password = {2, 6, 2, 0, 5, 7, 7, 7},
     .description = gDescription_ThestalosTheFirestormMonarch,
   },
-  [0x052C] = {
+  [0x0555] = {
+    .atk = 2600,
+    .def = 2400,
+    .cost = 58,
+    .attribute = ATTRIBUTE_SHADOW,
+    .level = 8,
+    .type = TYPE_THUNDER,
+    .color = FUSION_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {1, 5, 2, 9, 1, 6, 2, 4},
+    .description = gDescription_ThunderDragonColossus,
+  },
+  [0x0556] = {
+    .atk = 3200,
+    .def = 3200,
+    .cost = 55,
+    .attribute = ATTRIBUTE_LIGHT,
+    .level = 10,
+    .type = TYPE_THUNDER,
+    .color = FUSION_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {4, 1, 6, 8, 5, 6, 3, 3},
+    .description = gDescription_ThunderDragonTitan,
+  },
+  [0x0557] = {
+    .atk = 0,
+    .def = 0,
+    .cost = 60,
+    .attribute = ATTRIBUTE_LIGHT,
+    .level = 10,
+    .type = TYPE_WARRIOR,
+    .color = FUSION_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {5, 3, 3, 1, 5, 8, 9, 1},
+    .description = gDescription_TimaeusTheKnightOfDestiny,
+  },
+  [0x0558] = {
+    .atk = 500,
+    .def = 400,
+    .cost = 500,
+    .attribute = ATTRIBUTE_LIGHT,
+    .level = 2,
+    .type = TYPE_SPELLCASTER,
+    .color = FUSION_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {1, 0, 9, 6, 0, 4, 1, 9},
+    .description = gDescription_TimeMagicHammer,
+  },
+  [0x0559] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -7373,7 +8003,7 @@
     .password = {1, 8, 6, 0, 5, 1, 3, 5},
     .description = gDescription_TornadoWall,
   },
-  [0x052D] = {
+  [0x055A] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -7387,7 +8017,7 @@
     .password = {1, 5, 2, 5, 9, 7, 0, 3},
     .description = gDescription_ToonWorld,
   },
-  [0x052E] = {
+  [0x055B] = {
     .atk = 1100,
     .def = 1000,
     .cost = 121,
@@ -7401,7 +8031,7 @@
     .password = {7, 1, 2, 8, 3, 1, 8, 0},
     .description = gDescription_TornadoBird,
   },
-  [0x052F] = {
+  [0x055C] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -7415,7 +8045,35 @@
     .password = {6, 4, 6, 9, 7, 2, 3, 1},
     .description = gDescription_TrapDustshoot,
   },
-  [0x0530] = {
+  [0x055D] = {
+    .atk = 2900,
+    .def = 2500,
+    .cost = 58,
+    .attribute = ATTRIBUTE_LIGHT,
+    .level = 8,
+    .type = TYPE_DRAGON,
+    .color = FUSION_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {5, 8, 2, 9, 3, 3, 4, 3},
+    .description = gDescription_TyrantBurstDragon,
+  },
+  [0x055E] = {
+    .atk = 65535,
+    .def = 65535,
+    .cost = 15,
+    .attribute = 0,
+    .level = 0,
+    .type = TYPE_TRAP,
+    .color = TRAP_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {5, 7, 4, 7, 0, 7, 6, 1},
+    .description = gDescription_TyrantWing,
+  },
+  [0x055F] = {
     .atk = 3500,
     .def = 3200,
     .cost = 183,
@@ -7429,7 +8087,7 @@
     .password = {1, 8, 9, 4, 0, 5, 5, 6},
     .description = gDescription_UltimateConductorTyranno,
   },
-  [0x0531] = {
+  [0x0560] = {
     .atk = 3500,
     .def = 3000,
     .cost = 183,
@@ -7443,7 +8101,21 @@
     .password = {3, 2, 2, 4, 0, 9, 3, 7},
     .description = gDescription_UltimateObedientFiend,
   },
-  [0x0532] = {
+  [0x0561] = {
+    .atk = 65535,
+    .def = 65535,
+    .cost = 15,
+    .attribute = 0,
+    .level = 0,
+    .type = TYPE_SPELL,
+    .color = SPELL_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {5, 7, 4, 2, 5, 0, 6, 1},
+    .description = gDescription_VisionFusion,
+  },
+  [0x0562] = {
     .atk = 2800,
     .def = 2100,
     .cost = 58,
@@ -7457,7 +8129,91 @@
     .password = {4, 5, 1, 7, 0, 8, 2, 1},
     .description = gDescription_VisionHeroAdoration,
   },
-  [0x0533] = {
+  [0x0563] = {
+    .atk = 1600,
+    .def = 1800,
+    .cost = 41,
+    .attribute = ATTRIBUTE_SHADOW,
+    .level = 5,
+    .type = TYPE_WARRIOR,
+    .color = EFFECT_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {1, 8, 0, 9, 4, 1, 6, 6},
+    .description = gDescription_VisionHeroFaris,
+  },
+  [0x0564] = {
+    .atk = 500,
+    .def = 2000,
+    .cost = 319,
+    .attribute = ATTRIBUTE_SHADOW,
+    .level = 4,
+    .type = TYPE_WARRIOR,
+    .color = EFFECT_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {5, 4, 1, 8, 5, 2, 2, 7},
+    .description = gDescription_VisionHeroGravito,
+  },
+  [0x0565] = {
+    .atk = 900,
+    .def = 1100,
+    .cost = 121,
+    .attribute = ATTRIBUTE_SHADOW,
+    .level = 3,
+    .type = TYPE_WARRIOR,
+    .color = EFFECT_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {2, 2, 8, 6, 5, 4, 9, 2},
+    .description = gDescription_VisionHeroIncrease,
+  },
+  [0x0566] = {
+    .atk = 1200,
+    .def = 700,
+    .cost = 121,
+    .attribute = ATTRIBUTE_SHADOW,
+    .level = 3,
+    .type = TYPE_WARRIOR,
+    .color = EFFECT_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {6, 1, 3, 2, 0, 9, 1, 4},
+    .description = gDescription_VisionHeroMinimumRay,
+  },
+  [0x0567] = {
+    .atk = 800,
+    .def = 700,
+    .cost = 59,
+    .attribute = ATTRIBUTE_SHADOW,
+    .level = 3,
+    .type = TYPE_WARRIOR,
+    .color = EFFECT_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {9, 6, 6, 9, 3, 3, 7, 1},
+    .description = gDescription_VisionHeroMultiplyGuy,
+  },
+  [0x0568] = {
+    .atk = 900,
+    .def = 700,
+    .cost = 72,
+    .attribute = ATTRIBUTE_SHADOW,
+    .level = 3,
+    .type = TYPE_WARRIOR,
+    .color = EFFECT_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {8, 3, 4, 1, 4, 0, 0, 6},
+    .description = gDescription_VisionHeroPoisoner,
+  },
+  [0x0569] = {
     .atk = 2500,
     .def = 2000,
     .cost = 58,
@@ -7471,7 +8227,7 @@
     .password = {4, 6, 7, 5, 9, 9, 3, 1},
     .description = gDescription_VisionHeroTrinity,
   },
-  [0x0534] = {
+  [0x056A] = {
     .atk = 1000,
     .def = 1200,
     .cost = 121,
@@ -7485,7 +8241,21 @@
     .password = {2, 7, 7, 8, 0, 6, 1, 8},
     .description = gDescription_VisionHeroVyon,
   },
-  [0x0535] = {
+  [0x056B] = {
+    .atk = 65535,
+    .def = 65535,
+    .cost = 15,
+    .attribute = 0,
+    .level = 0,
+    .type = TYPE_SPELL,
+    .color = SPELL_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {1, 9, 1, 8, 6, 1, 2, 3},
+    .description = gDescription_VisionRelease,
+  },
+  [0x056C] = {
     .atk = 200,
     .def = 300,
     .cost = 19,
@@ -7499,7 +8269,7 @@
     .password = {8, 7, 7, 7, 4, 2, 3, 4},
     .description = gDescription_Watapon,
   },
-  [0x0536] = {
+  [0x056D] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -7513,7 +8283,7 @@
     .password = {0, 9, 7, 8, 6, 4, 9, 2},
     .description = gDescription_WhiteDragonRitual,
   },
-  [0x0537] = {
+  [0x056E] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -7527,7 +8297,7 @@
     .password = {6, 1, 1, 6, 6, 9, 8, 8},
     .description = gDescription_WildNaturesRelease,
   },
-  [0x0538] = {
+  [0x056F] = {
     .atk = 800,
     .def = 1200,
     .cost = 121,
@@ -7541,7 +8311,7 @@
     .password = {0, 6, 4, 8, 0, 2, 5, 3},
     .description = gDescription_Woughtweiler,
   },
-  [0x0539] = {
+  [0x0570] = {
     .atk = 1200,
     .def = 1200,
     .cost = 121,
@@ -7555,7 +8325,21 @@
     .password = {1, 3, 8, 3, 9, 1, 2, 0},
     .description = gDescription_YellowGadget,
   },
-  [0x053A] = {
+  [0x0571] = {
+    .atk = 2700,
+    .def = 1900,
+    .cost = 58,
+    .attribute = ATTRIBUTE_SHADOW,
+    .level = 8,
+    .type = TYPE_WARRIOR,
+    .color = EFFECT_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {8, 2, 6, 9, 7, 4, 2, 8},
+    .description = gDescription_VisionHeroWitchRaider,
+  },
+  [0x0572] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -7569,7 +8353,7 @@
     .password = {9, 2, 8, 8, 1, 0, 9, 9},
     .description = gDescription_AlluringMirrorSplit,
   },
-  [0x053B] = {
+  [0x0573] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -7583,7 +8367,7 @@
     .password = {7, 7, 9, 7, 2, 4, 0, 6},
     .description = gDescription_AmbushFangs,
   },
-  [0x053C] = {
+  [0x0574] = {
     .atk = 400,
     .def = 1800,
     .cost = 150,
@@ -7597,7 +8381,7 @@
     .password = {3, 1, 9, 2, 4, 8, 8, 9},
     .description = gDescription_ArcaniteMagician,
   },
-  [0x053D] = {
+  [0x0575] = {
     .atk = 1800,
     .def = 1200,
     .cost = 590,
@@ -7611,7 +8395,21 @@
     .password = {2, 9, 0, 7, 1, 3, 3, 2},
     .description = gDescription_ArmoryArm,
   },
-  [0x053E] = {
+  [0x0576] = {
+    .atk = 65535,
+    .def = 65535,
+    .cost = 15,
+    .attribute = 0,
+    .level = 0,
+    .type = TYPE_SPELL,
+    .color = SPELL_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {2, 5, 8, 6, 1, 5, 8, 9},
+    .description = gDescription_AromaBlend,
+  },
+  [0x0577] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -7625,7 +8423,7 @@
     .password = {0, 5, 0, 5, 0, 6, 4, 4},
     .description = gDescription_AromaGarden,
   },
-  [0x053F] = {
+  [0x0578] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -7639,7 +8437,7 @@
     .password = {2, 9, 1, 8, 9, 6, 1, 3},
     .description = gDescription_AromaGardening,
   },
-  [0x0540] = {
+  [0x0579] = {
     .atk = 500,
     .def = 400,
     .cost = 22,
@@ -7653,7 +8451,7 @@
     .password = {2, 1, 4, 5, 2, 2, 7, 5},
     .description = gDescription_AromaJar,
   },
-  [0x0541] = {
+  [0x057A] = {
     .atk = 2400,
     .def = 1800,
     .cost = 279,
@@ -7667,7 +8465,7 @@
     .password = {8, 5, 9, 6, 7, 1, 6, 0},
     .description = gDescription_AromageBergamot,
   },
-  [0x0542] = {
+  [0x057B] = {
     .atk = 1400,
     .def = 1000,
     .cost = 150,
@@ -7681,7 +8479,7 @@
     .password = {2, 2, 1, 7, 4, 8, 6, 6},
     .description = gDescription_AromageCananga,
   },
-  [0x0543] = {
+  [0x057C] = {
     .atk = 100,
     .def = 1900,
     .cost = 274,
@@ -7695,7 +8493,21 @@
     .password = {9, 6, 7, 8, 9, 7, 5, 8},
     .description = gDescription_AromageJasmine,
   },
-  [0x0544] = {
+  [0x057D] = {
+    .atk = 800,
+    .def = 0,
+    .cost = 16,
+    .attribute = ATTRIBUTE_WIND,
+    .level = 1,
+    .type = TYPE_PLANT,
+    .color = EFFECT_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {1, 4, 1, 6, 9, 8, 4, 3},
+    .description = gDescription_AromageLaurel,
+  },
+  [0x057E] = {
     .atk = 2000,
     .def = 1600,
     .cost = 86,
@@ -7709,7 +8521,7 @@
     .password = {4, 0, 6, 6, 3, 5, 4, 8},
     .description = gDescription_AromageMarjoram,
   },
-  [0x0545] = {
+  [0x057F] = {
     .atk = 1800,
     .def = 700,
     .cost = 289,
@@ -7723,7 +8535,91 @@
     .password = {5, 8, 5, 6, 9, 5, 6, 1},
     .description = gDescription_AromageRosemary,
   },
-  [0x0546] = {
+  [0x0580] = {
+    .atk = 2600,
+    .def = 1800,
+    .cost = 58,
+    .attribute = ATTRIBUTE_SHADOW,
+    .level = 8,
+    .type = TYPE_PLANT,
+    .color = FUSION_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {7, 3, 1, 6, 7, 0, 9, 8},
+    .description = gDescription_AromalilithMagnolia,
+  },
+  [0x0581] = {
+    .atk = 0,
+    .def = 0,
+    .cost = 183,
+    .attribute = ATTRIBUTE_SHADOW,
+    .level = 1,
+    .type = TYPE_PLANT,
+    .color = EFFECT_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {2, 4, 6, 8, 9, 1, 9, 7},
+    .description = gDescription_AromalilithRosalina,
+  },
+  [0x0582] = {
+    .atk = 2200,
+    .def = 0,
+    .cost = 150,
+    .attribute = ATTRIBUTE_SHADOW,
+    .level = 0,
+    .type = TYPE_PLANT,
+    .color = LINK_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {3, 0, 9, 8, 9, 0, 8, 4},
+    .description = gDescription_AromalilithRosemary,
+  },
+  [0x0583] = {
+    .atk = 1800,
+    .def = 0,
+    .cost = 16,
+    .attribute = ATTRIBUTE_LIGHT,
+    .level = 0,
+    .type = TYPE_PLANT,
+    .color = LINK_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {2, 1, 2, 0, 0, 9, 0, 5},
+    .description = gDescription_AromaseraphyJasmine,
+  },
+  [0x0584] = {
+    .atk = 2000,
+    .def = 900,
+    .cost = 400,
+    .attribute = ATTRIBUTE_LIGHT,
+    .level = 5,
+    .type = TYPE_PLANT,
+    .color = SYNCHRO_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {3, 8, 1, 4, 8, 1, 0, 0},
+    .description = gDescription_AromaseraphyRosemary,
+  },
+  [0x0585] = {
+    .atk = 2200,
+    .def = 2000,
+    .cost = 150,
+    .attribute = ATTRIBUTE_LIGHT,
+    .level = 6,
+    .type = TYPE_PLANT,
+    .color = SYNCHRO_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {7, 9, 6, 5, 6, 2, 3, 9},
+    .description = gDescription_AromaseraphySweetMarjoram,
+  },
+  [0x0586] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -7737,7 +8633,7 @@
     .password = {6, 8, 7, 8, 6, 3, 3, 0},
     .description = gDescription_AttackPheromones,
   },
-  [0x0547] = {
+  [0x0587] = {
     .atk = 2500,
     .def = 3000,
     .cost = 183,
@@ -7751,7 +8647,7 @@
     .password = {4, 0, 9, 0, 8, 3, 7, 1},
     .description = gDescription_AzureEyesSilverDragon,
   },
-  [0x0548] = {
+  [0x0588] = {
     .atk = 2400,
     .def = 1800,
     .cost = 150,
@@ -7765,7 +8661,7 @@
     .password = {7, 3, 5, 8, 0, 4, 7, 1},
     .description = gDescription_BlackRoseDragon,
   },
-  [0x0549] = {
+  [0x0589] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -7779,7 +8675,63 @@
     .password = {1, 5, 1, 7, 7, 7, 5, 0},
     .description = gDescription_BlessedWinds,
   },
-  [0x054A] = {
+  [0x058A] = {
+    .atk = 3000,
+    .def = 0,
+    .cost = 229,
+    .attribute = ATTRIBUTE_LIGHT,
+    .level = 8,
+    .type = TYPE_DRAGON,
+    .color = EFFECT_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {3, 0, 5, 7, 6, 0, 8, 9},
+    .description = gDescription_BlueEyesJetDragon,
+  },
+  [0x058B] = {
+    .atk = 2500,
+    .def = 2000,
+    .cost = 58,
+    .attribute = ATTRIBUTE_LIGHT,
+    .level = 8,
+    .type = TYPE_DRAGON,
+    .color = EFFECT_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {5, 7, 0, 4, 3, 9, 8, 6},
+    .description = gDescription_BlueEyesSolidDragon,
+  },
+  [0x058C] = {
+    .atk = 3400,
+    .def = 2900,
+    .cost = 58,
+    .attribute = ATTRIBUTE_LIGHT,
+    .level = 8,
+    .type = TYPE_DRAGON,
+    .color = FUSION_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {1, 1, 4, 4, 3, 6, 7, 7},
+    .description = gDescription_BlueEyesTyrantDragon,
+  },
+  [0x058D] = {
+    .atk = 3500,
+    .def = 4000,
+    .cost = 183,
+    .attribute = ATTRIBUTE_LIGHT,
+    .level = 12,
+    .type = TYPE_DRAGON,
+    .color = SYNCHRO_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {8, 9, 6, 0, 4, 8, 1, 3},
+    .description = gDescription_BlueEyesUltimateSpiritDragon,
+  },
+  [0x058E] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -7793,7 +8745,21 @@
     .password = {6, 0, 7, 0, 9, 2, 1, 8},
     .description = gDescription_BondBetweenTeacherAndStudent,
   },
-  [0x054B] = {
+  [0x058F] = {
+    .atk = 2500,
+    .def = 3000,
+    .cost = 183,
+    .attribute = ATTRIBUTE_LIGHT,
+    .level = 9,
+    .type = TYPE_DRAGON,
+    .color = SYNCHRO_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {5, 9, 8, 2, 2, 1, 3, 3},
+    .description = gDescription_BlueEyesSpiritDragon,
+  },
+  [0x0590] = {
     .atk = 2300,
     .def = 1400,
     .cost = 150,
@@ -7807,7 +8773,7 @@
     .password = {5, 0, 3, 2, 1, 7, 9, 6},
     .description = gDescription_BrionacDragonOfTheIceBarrier,
   },
-  [0x054C] = {
+  [0x0591] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -7821,7 +8787,7 @@
     .password = {3, 9, 9, 8, 0, 3, 0, 4},
     .description = gDescription_ChainMaterial,
   },
-  [0x054D] = {
+  [0x0592] = {
     .atk = 2800,
     .def = 1000,
     .cost = 150,
@@ -7835,7 +8801,7 @@
     .password = {2, 3, 6, 9, 3, 6, 3, 4},
     .description = gDescription_ColossalFighter,
   },
-  [0x054E] = {
+  [0x0593] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -7849,7 +8815,21 @@
     .password = {3, 7, 8, 1, 2, 1, 1, 8},
     .description = gDescription_CupOfAce,
   },
-  [0x054F] = {
+  [0x0594] = {
+    .atk = 2600,
+    .def = 1400,
+    .cost = 150,
+    .attribute = ATTRIBUTE_WIND,
+    .level = 8,
+    .type = TYPE_WINGED_BEAST,
+    .color = SYNCHRO_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {6, 3, 2, 6, 1, 8, 3, 5},
+    .description = gDescription_CyberSlashHarpieLady,
+  },
+  [0x0595] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -7863,7 +8843,35 @@
     .password = {4, 4, 5, 8, 4, 7, 7, 5},
     .description = gDescription_DamageReptile,
   },
-  [0x0550] = {
+  [0x0596] = {
+    .atk = 65535,
+    .def = 65535,
+    .cost = 15,
+    .attribute = 0,
+    .level = 0,
+    .type = TYPE_SPELL,
+    .color = SPELL_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {4, 9, 7, 0, 2, 4, 2, 8},
+    .description = gDescription_DarkBurningAttack,
+  },
+  [0x0597] = {
+    .atk = 65535,
+    .def = 65535,
+    .cost = 15,
+    .attribute = 0,
+    .level = 0,
+    .type = TYPE_SPELL,
+    .color = SPELL_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {7, 5, 1, 9, 0, 1, 2, 2},
+    .description = gDescription_DarkBurningMagic,
+  },
+  [0x0598] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -7877,7 +8885,7 @@
     .password = {1, 2, 0, 7, 1, 5, 0, 0},
     .description = gDescription_DarkCalling,
   },
-  [0x0551] = {
+  [0x0599] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -7891,7 +8899,7 @@
     .password = {7, 7, 1, 2, 4, 0, 9, 6},
     .description = gDescription_DarkContact,
   },
-  [0x0552] = {
+  [0x059A] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -7905,7 +8913,7 @@
     .password = {9, 4, 8, 2, 0, 4, 0, 6},
     .description = gDescription_DarkFusion,
   },
-  [0x0553] = {
+  [0x059B] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -7919,7 +8927,7 @@
     .password = {0, 2, 3, 1, 4, 2, 3, 8},
     .description = gDescription_DarkMagicAttack,
   },
-  [0x0554] = {
+  [0x059C] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -7933,7 +8941,7 @@
     .password = {4, 1, 7, 3, 5, 1, 8, 4},
     .description = gDescription_DarkMagicInheritance,
   },
-  [0x0555] = {
+  [0x059D] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -7947,7 +8955,7 @@
     .password = {8, 2, 4, 0, 4, 8, 6, 8},
     .description = gDescription_DarkMagicVeil,
   },
-  [0x0556] = {
+  [0x059E] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -7961,7 +8969,7 @@
     .password = {4, 7, 2, 2, 2, 5, 3, 6},
     .description = gDescription_DarkMagicalCircle,
   },
-  [0x0557] = {
+  [0x059F] = {
     .atk = 2000,
     .def = 1700,
     .cost = 86,
@@ -7975,7 +8983,35 @@
     .password = {0, 2, 5, 0, 1, 6, 2, 4},
     .description = gDescription_DarkMagicianGirlTheMagicianSApprentice,
   },
-  [0x0558] = {
+  [0x05A0] = {
+    .atk = 2800,
+    .def = 2600,
+    .cost = 58,
+    .attribute = ATTRIBUTE_SHADOW,
+    .level = 8,
+    .type = TYPE_SPELLCASTER,
+    .color = FUSION_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {5, 9, 4, 0, 0, 8, 9, 0},
+    .description = gDescription_DarkMagicianOfDestruction,
+  },
+  [0x05A1] = {
+    .atk = 2500,
+    .def = 2100,
+    .cost = 30,
+    .attribute = ATTRIBUTE_SHADOW,
+    .level = 7,
+    .type = TYPE_SPELLCASTER,
+    .color = EFFECT_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {0, 0, 3, 4, 2, 6, 7, 3},
+    .description = gDescription_DarkMagicianTheMagicianOfBlackMagic,
+  },
+  [0x05A2] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -7989,7 +9025,7 @@
     .password = {0, 9, 2, 8, 7, 0, 7, 8},
     .description = gDescription_DarkRenewal,
   },
-  [0x0559] = {
+  [0x05A3] = {
     .atk = 2600,
     .def = 1800,
     .cost = 150,
@@ -8003,7 +9039,35 @@
     .password = {3, 2, 6, 4, 6, 4, 7, 7},
     .description = gDescription_DarkStrikeFighter,
   },
-  [0x055A] = {
+  [0x05A4] = {
+    .atk = 65535,
+    .def = 65535,
+    .cost = 15,
+    .attribute = 0,
+    .level = 0,
+    .type = TYPE_TRAP,
+    .color = TRAP_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {3, 9, 6, 1, 3, 2, 8, 8},
+    .description = gDescription_DarkSupremacy,
+  },
+  [0x05A5] = {
+    .atk = 65535,
+    .def = 65535,
+    .cost = 15,
+    .attribute = 0,
+    .level = 0,
+    .type = TYPE_TRAP,
+    .color = TRAP_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {2, 2, 6, 3, 4, 4, 7, 3},
+    .description = gDescription_DestinedRivals,
+  },
+  [0x05A6] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -8017,7 +9081,7 @@
     .password = {2, 8, 2, 6, 5, 9, 8, 3},
     .description = gDescription_DriedWinds,
   },
-  [0x055B] = {
+  [0x05A7] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -8031,7 +9095,7 @@
     .password = {6, 2, 2, 6, 5, 0, 4, 4},
     .description = gDescription_DragonRavine,
   },
-  [0x055C] = {
+  [0x05A8] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -8045,7 +9109,7 @@
     .password = {4, 1, 6, 2, 0, 9, 5, 9},
     .description = gDescription_DragonShrine,
   },
-  [0x055D] = {
+  [0x05A9] = {
     .atk = 0,
     .def = 0,
     .cost = 150,
@@ -8059,7 +9123,21 @@
     .password = {2, 2, 8, 0, 4, 4, 1, 0},
     .description = gDescription_DeepEyesWhiteDragon,
   },
-  [0x055E] = {
+  [0x05AA] = {
+    .atk = 5000,
+    .def = 4000,
+    .cost = 255,
+    .attribute = ATTRIBUTE_LIGHT,
+    .level = 12,
+    .type = TYPE_DRAGON,
+    .color = FUSION_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {1, 2, 3, 8, 1, 1, 0, 0},
+    .description = gDescription_DragonMasterMagia,
+  },
+  [0x05AB] = {
     .atk = 2500,
     .def = 2000,
     .cost = 58,
@@ -8073,7 +9151,7 @@
     .password = {4, 5, 4, 6, 7, 4, 4, 6},
     .description = gDescription_DragonSpiritOfWhite,
   },
-  [0x055F] = {
+  [0x05AC] = {
     .atk = 2500,
     .def = 2100,
     .cost = 20,
@@ -8087,7 +9165,7 @@
     .password = {9, 6, 4, 7, 1, 3, 3, 5},
     .description = gDescription_EbonIllusionMagician,
   },
-  [0x0560] = {
+  [0x05AD] = {
     .atk = 2700,
     .def = 2000,
     .cost = 58,
@@ -8101,7 +9179,21 @@
     .password = {1, 9, 2, 6, 1, 9, 6, 6},
     .description = gDescription_ElShaddollAnoyatyllis,
   },
-  [0x0561] = {
+  [0x05AE] = {
+    .atk = 2500,
+    .def = 2000,
+    .cost = 231,
+    .attribute = ATTRIBUTE_SHADOW,
+    .level = 6,
+    .type = TYPE_SPELLCASTER,
+    .color = FUSION_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {5, 0, 9, 0, 7, 4, 4, 6},
+    .description = gDescription_ElShaddollApkallone,
+  },
+  [0x05AF] = {
     .atk = 2800,
     .def = 2500,
     .cost = 58,
@@ -8115,7 +9207,7 @@
     .password = {2, 0, 3, 6, 6, 2, 7, 4},
     .description = gDescription_ElShaddollConstruct,
   },
-  [0x0562] = {
+  [0x05B0] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -8129,7 +9221,7 @@
     .password = {0, 6, 4, 1, 7, 5, 7, 8},
     .description = gDescription_ElShaddollFusion,
   },
-  [0x0563] = {
+  [0x05B1] = {
     .atk = 2450,
     .def = 1950,
     .cost = 12,
@@ -8143,7 +9235,21 @@
     .password = {4, 8, 4, 2, 4, 8, 8, 6},
     .description = gDescription_ElShaddollGrysta,
   },
-  [0x0564] = {
+  [0x05B2] = {
+    .atk = 2800,
+    .def = 1000,
+    .cost = 55,
+    .attribute = ATTRIBUTE_EARTH,
+    .level = 10,
+    .type = TYPE_MACHINE,
+    .color = FUSION_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {3, 2, 4, 6, 7, 4, 5, 9},
+    .description = gDescription_ElShaddollMeshahrail,
+  },
+  [0x05B3] = {
     .atk = 2600,
     .def = 3000,
     .cost = 55,
@@ -8157,7 +9263,7 @@
     .password = {7, 4, 8, 2, 2, 4, 2, 5},
     .description = gDescription_ElShaddollShekhinaga,
   },
-  [0x0565] = {
+  [0x05B4] = {
     .atk = 200,
     .def = 2800,
     .cost = 150,
@@ -8171,7 +9277,7 @@
     .password = {7, 4, 0, 0, 9, 8, 2, 4},
     .description = gDescription_ElShaddollWendigo,
   },
-  [0x0566] = {
+  [0x05B5] = {
     .atk = 2200,
     .def = 800,
     .cost = 41,
@@ -8185,7 +9291,7 @@
     .password = {9, 4, 9, 7, 7, 2, 6, 9},
     .description = gDescription_ElShaddollWinda,
   },
-  [0x0567] = {
+  [0x05B6] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -8199,7 +9305,21 @@
     .password = {4, 8, 6, 8, 0, 9, 7, 0},
     .description = gDescription_EternalSoul,
   },
-  [0x0568] = {
+  [0x05B7] = {
+    .atk = 65535,
+    .def = 65535,
+    .cost = 15,
+    .attribute = 0,
+    .level = 0,
+    .type = TYPE_SPELL,
+    .color = SPELL_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {0, 3, 5, 1, 9, 1, 9, 5},
+    .description = gDescription_EvilAssault,
+  },
+  [0x05B8] = {
     .atk = 0,
     .def = 0,
     .cost = 150,
@@ -8213,7 +9333,21 @@
     .password = {0, 8, 4, 0, 0, 6, 2, 3},
     .description = gDescription_EvilDragonAnanta,
   },
-  [0x0569] = {
+  [0x05B9] = {
+    .atk = 2100,
+    .def = 800,
+    .cost = 289,
+    .attribute = ATTRIBUTE_LIGHT,
+    .level = 4,
+    .type = TYPE_FIEND,
+    .color = EFFECT_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {1, 3, 6, 5, 0, 4, 2, 2},
+    .description = gDescription_EvilHeroAdustedGold,
+  },
+  [0x05BA] = {
     .atk = 0,
     .def = 0,
     .cost = 60,
@@ -8227,7 +9361,35 @@
     .password = {5, 8, 3, 3, 2, 3, 0, 1},
     .description = gDescription_EvilHeroDarkGaia,
   },
-  [0x056A] = {
+  [0x05BB] = {
+    .atk = 1600,
+    .def = 0,
+    .cost = 60,
+    .attribute = ATTRIBUTE_EARTH,
+    .level = 8,
+    .type = TYPE_FIEND,
+    .color = FUSION_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {8, 6, 2, 8, 2, 5, 8, 1},
+    .description = gDescription_EvilHeroDarkestKnight,
+  },
+  [0x05BC] = {
+    .atk = 1700,
+    .def = 1100,
+    .cost = 233,
+    .attribute = ATTRIBUTE_LIGHT,
+    .level = 4,
+    .type = TYPE_ROCK,
+    .color = EFFECT_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {3, 0, 5, 8, 3, 0, 9, 0},
+    .description = gDescription_EvilHeroDeadEndPrison,
+  },
+  [0x05BD] = {
     .atk = 1600,
     .def = 0,
     .cost = 260,
@@ -8241,7 +9403,7 @@
     .password = {9, 5, 9, 4, 3, 0, 5, 8},
     .description = gDescription_EvilHeroInfernalGainer,
   },
-  [0x056B] = {
+  [0x05BE] = {
     .atk = 300,
     .def = 600,
     .cost = 183,
@@ -8255,7 +9417,21 @@
     .password = {5, 0, 3, 0, 4, 3, 4, 5},
     .description = gDescription_EvilHeroInfernalProdigy,
   },
-  [0x056C] = {
+  [0x05BF] = {
+    .atk = 2100,
+    .def = 800,
+    .cost = 400,
+    .attribute = ATTRIBUTE_WIND,
+    .level = 6,
+    .type = TYPE_FIEND,
+    .color = EFFECT_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {7, 6, 9, 7, 8, 1, 0, 5},
+    .description = gDescription_EvilHeroInfernalRider,
+  },
+  [0x05C0] = {
     .atk = 2000,
     .def = 2500,
     .cost = 150,
@@ -8269,7 +9445,7 @@
     .password = {5, 0, 2, 8, 2, 7, 5, 7},
     .description = gDescription_EvilHeroInfernalSniper,
   },
-  [0x056D] = {
+  [0x05C1] = {
     .atk = 2100,
     .def = 1200,
     .cost = 150,
@@ -8283,7 +9459,21 @@
     .password = {2, 2, 1, 6, 0, 2, 4, 5},
     .description = gDescription_EvilHeroInfernoWing,
   },
-  [0x056E] = {
+  [0x05C2] = {
+    .atk = 2100,
+    .def = 1200,
+    .cost = 150,
+    .attribute = ATTRIBUTE_FIRE,
+    .level = 6,
+    .type = TYPE_FIEND,
+    .color = FUSION_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {5, 9, 8, 9, 3, 8, 8, 2},
+    .description = gDescription_EvilHeroInfernoWingBackfire,
+  },
+  [0x05C3] = {
     .atk = 2400,
     .def = 1500,
     .cost = 150,
@@ -8297,7 +9487,21 @@
     .password = {2, 1, 9, 4, 7, 6, 5, 3},
     .description = gDescription_EvilHeroLightningGolem,
   },
-  [0x056F] = {
+  [0x05C4] = {
+    .atk = 3000,
+    .def = 3000,
+    .cost = 58,
+    .attribute = ATTRIBUTE_SHADOW,
+    .level = 8,
+    .type = TYPE_FIEND,
+    .color = FUSION_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {8, 6, 1, 6, 5, 8, 1, 7},
+    .description = gDescription_EvilHeroMaliciousBane,
+  },
+  [0x05C5] = {
     .atk = 2600,
     .def = 1800,
     .cost = 150,
@@ -8311,7 +9515,7 @@
     .password = {5, 8, 5, 5, 4, 9, 5, 9},
     .description = gDescription_EvilHeroMaliciousEdge,
   },
-  [0x0570] = {
+  [0x05C6] = {
     .atk = 3500,
     .def = 2100,
     .cost = 229,
@@ -8325,7 +9529,63 @@
     .password = {8, 6, 6, 7, 6, 8, 6, 2},
     .description = gDescription_EvilHeroMaliciousFiend,
   },
-  [0x0571] = {
+  [0x05C7] = {
+    .atk = 2500,
+    .def = 2000,
+    .cost = 55,
+    .attribute = ATTRIBUTE_SHADOW,
+    .level = 10,
+    .type = TYPE_FIEND,
+    .color = FUSION_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {1, 3, 7, 0, 8, 8, 8, 8},
+    .description = gDescription_EvilHeroNeosLord,
+  },
+  [0x05C8] = {
+    .atk = 1600,
+    .def = 1800,
+    .cost = 41,
+    .attribute = ATTRIBUTE_SHADOW,
+    .level = 5,
+    .type = TYPE_FIEND,
+    .color = EFFECT_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {4, 5, 6, 5, 9, 5, 2, 0},
+    .description = gDescription_EvilHeroSinisterNecrom,
+  },
+  [0x05C9] = {
+    .atk = 800,
+    .def = 1200,
+    .cost = 121,
+    .attribute = ATTRIBUTE_WATER,
+    .level = 4,
+    .type = TYPE_FIEND,
+    .color = EFFECT_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {0, 3, 5, 9, 8, 3, 5, 1},
+    .description = gDescription_EvilHeroToxicBubble,
+  },
+  [0x05CA] = {
+    .atk = 2500,
+    .def = 2500,
+    .cost = 12,
+    .attribute = ATTRIBUTE_SHADOW,
+    .level = 7,
+    .type = TYPE_FIEND,
+    .color = EFFECT_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {3, 5, 0, 9, 5, 3, 2, 9},
+    .description = gDescription_EvilHeroViciousClaws,
+  },
+  [0x05CB] = {
     .atk = 1900,
     .def = 2300,
     .cost = 58,
@@ -8339,7 +9599,63 @@
     .password = {1, 3, 2, 9, 3, 1, 5, 8},
     .description = gDescription_EvilHeroWildCyclone,
   },
-  [0x0572] = {
+  [0x05CC] = {
+    .atk = 65535,
+    .def = 65535,
+    .cost = 15,
+    .attribute = 0,
+    .level = 0,
+    .type = TYPE_SPELL,
+    .color = SPELL_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {1, 8, 4, 3, 8, 8, 7, 4},
+    .description = gDescription_EvilMind,
+  },
+  [0x05CD] = {
+    .atk = 65535,
+    .def = 65535,
+    .cost = 15,
+    .attribute = 0,
+    .level = 0,
+    .type = TYPE_SPELL,
+    .color = SPELL_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {0, 6, 4, 9, 8, 7, 0, 6},
+    .description = gDescription_FusionDeployment,
+  },
+  [0x05CE] = {
+    .atk = 0,
+    .def = 0,
+    .cost = 150,
+    .attribute = ATTRIBUTE_SHADOW,
+    .level = 8,
+    .type = TYPE_DRAGON,
+    .color = EFFECT_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {0, 2, 3, 3, 3, 4, 6, 6},
+    .description = gDescription_GandoraGTheDragonOfDestruction,
+  },
+  [0x05CF] = {
+    .atk = 0,
+    .def = 0,
+    .cost = 150,
+    .attribute = ATTRIBUTE_SHADOW,
+    .level = 8,
+    .type = TYPE_DRAGON,
+    .color = EFFECT_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {7, 1, 5, 2, 5, 2, 3, 2},
+    .description = gDescription_GandoraXTheDragonOfDemolition,
+  },
+  [0x05D0] = {
     .atk = 2800,
     .def = 2000,
     .cost = 150,
@@ -8353,7 +9669,7 @@
     .password = {0, 7, 3, 9, 1, 4, 4, 8},
     .description = gDescription_GoyoGuardian,
   },
-  [0x0573] = {
+  [0x05D1] = {
     .atk = 3000,
     .def = 300,
     .cost = 229,
@@ -8367,7 +9683,7 @@
     .password = {7, 5, 7, 3, 2, 6, 2, 2},
     .description = gDescription_GrinderGolem,
   },
-  [0x0574] = {
+  [0x05D2] = {
     .atk = 1400,
     .def = 1300,
     .cost = 161,
@@ -8381,7 +9697,21 @@
     .password = {9, 0, 2, 3, 8, 1, 4, 2},
     .description = gDescription_HarpieChanneler,
   },
-  [0x0575] = {
+  [0x05D3] = {
+    .atk = 1900,
+    .def = 0,
+    .cost = 16,
+    .attribute = ATTRIBUTE_WIND,
+    .level = 0,
+    .type = TYPE_WINGED_BEAST,
+    .color = LINK_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {8, 5, 6, 9, 6, 7, 7, 7},
+    .description = gDescription_HarpieConductor,
+  },
+  [0x05D4] = {
     .atk = 1200,
     .def = 1000,
     .cost = 121,
@@ -8395,7 +9725,7 @@
     .password = {6, 8, 8, 1, 5, 1, 3, 2},
     .description = gDescription_HarpieDancer,
   },
-  [0x0576] = {
+  [0x05D5] = {
     .atk = 1700,
     .def = 600,
     .cost = 289,
@@ -8409,7 +9739,49 @@
     .password = {5, 6, 5, 8, 5, 8, 8, 3},
     .description = gDescription_HarpieHarpist,
   },
-  [0x0577] = {
+  [0x05D6] = {
+    .atk = 65535,
+    .def = 65535,
+    .cost = 15,
+    .attribute = 0,
+    .level = 0,
+    .type = TYPE_TRAP,
+    .color = TRAP_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {6, 5, 6, 6, 4, 7, 9, 2},
+    .description = gDescription_HarpieLadyElegance,
+  },
+  [0x05D7] = {
+    .atk = 1300,
+    .def = 1400,
+    .cost = 161,
+    .attribute = ATTRIBUTE_WIND,
+    .level = 4,
+    .type = TYPE_WINGED_BEAST,
+    .color = EFFECT_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {6, 6, 3, 8, 6, 3, 8, 0},
+    .description = gDescription_HarpieOracle,
+  },
+  [0x05D8] = {
+    .atk = 1400,
+    .def = 1300,
+    .cost = 161,
+    .attribute = ATTRIBUTE_WIND,
+    .level = 4,
+    .type = TYPE_WINGED_BEAST,
+    .color = EFFECT_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {3, 9, 3, 9, 2, 2, 8, 6},
+    .description = gDescription_HarpiePerfumer,
+  },
+  [0x05D9] = {
     .atk = 1900,
     .def = 1200,
     .cost = 260,
@@ -8423,7 +9795,35 @@
     .password = {7, 5, 0, 6, 4, 4, 6, 3},
     .description = gDescription_HarpieQueen,
   },
-  [0x0578] = {
+  [0x05DA] = {
+    .atk = 65535,
+    .def = 65535,
+    .cost = 15,
+    .attribute = 0,
+    .level = 0,
+    .type = TYPE_SPELL,
+    .color = SPELL_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {3, 9, 2, 7, 5, 6, 9, 8},
+    .description = gDescription_HarpiesFeatherRest,
+  },
+  [0x05DB] = {
+    .atk = 65535,
+    .def = 65535,
+    .cost = 15,
+    .attribute = 0,
+    .level = 0,
+    .type = TYPE_TRAP,
+    .color = TRAP_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {8, 7, 6, 3, 9, 7, 7, 8},
+    .description = gDescription_HarpiesFeatherStorm,
+  },
+  [0x05DC] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -8437,7 +9837,7 @@
     .password = {7, 5, 7, 8, 2, 2, 7, 7},
     .description = gDescription_HarpiesHuntingGround,
   },
-  [0x0579] = {
+  [0x05DD] = {
     .atk = 2000,
     .def = 2500,
     .cost = 20,
@@ -8451,7 +9851,21 @@
     .password = {8, 5, 9, 0, 9, 4, 5, 0},
     .description = gDescription_HarpiesPetPhantasmalDragon,
   },
-  [0x057A] = {
+  [0x05DE] = {
+    .atk = 2900,
+    .def = 2900,
+    .cost = 150,
+    .attribute = ATTRIBUTE_FIRE,
+    .level = 9,
+    .type = TYPE_FIEND,
+    .color = EFFECT_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {9, 2, 0, 7, 9, 6, 2, 5},
+    .description = gDescription_HelshaddollHollow,
+  },
+  [0x05DF] = {
     .atk = 1800,
     .def = 2800,
     .cost = 279,
@@ -8465,7 +9879,7 @@
     .password = {4, 4, 6, 6, 5, 3, 6, 5},
     .description = gDescription_HeraldOfPerfection,
   },
-  [0x057B] = {
+  [0x05E0] = {
     .atk = 2000,
     .def = 3000,
     .cost = 183,
@@ -8479,7 +9893,7 @@
     .password = {4, 8, 5, 4, 6, 3, 6, 8},
     .description = gDescription_HeraldOfUltimateness,
   },
-  [0x057C] = {
+  [0x05E1] = {
     .atk = 300,
     .def = 600,
     .cost = 183,
@@ -8493,7 +9907,7 @@
     .password = {3, 2, 6, 7, 9, 3, 7, 0},
     .description = gDescription_HeroKid,
   },
-  [0x057D] = {
+  [0x05E2] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -8507,7 +9921,7 @@
     .password = {9, 2, 2, 6, 6, 2, 7, 9},
     .description = gDescription_HumidWinds,
   },
-  [0x057E] = {
+  [0x05E3] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -8521,7 +9935,7 @@
     .password = {7, 7, 7, 7, 8, 8, 3, 5},
     .description = gDescription_HystericParty,
   },
-  [0x057F] = {
+  [0x05E4] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -8535,7 +9949,35 @@
     .password = {1, 9, 3, 3, 7, 3, 7, 1},
     .description = gDescription_HystericSign,
   },
-  [0x0580] = {
+  [0x05E5] = {
+    .atk = 65535,
+    .def = 65535,
+    .cost = 15,
+    .attribute = 0,
+    .level = 0,
+    .type = TYPE_SPELL,
+    .color = SPELL_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {7, 3, 6, 1, 6, 6, 7, 1},
+    .description = gDescription_IllusionMagic,
+  },
+  [0x05E6] = {
+    .atk = 2100,
+    .def = 2500,
+    .cost = 12,
+    .attribute = ATTRIBUTE_SHADOW,
+    .level = 7,
+    .type = TYPE_SPELLCASTER,
+    .color = EFFECT_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {1, 2, 2, 6, 6, 2, 2, 9},
+    .description = gDescription_IllusionOfChaos,
+  },
+  [0x05E7] = {
     .atk = 500,
     .def = 500,
     .cost = 33,
@@ -8549,7 +9991,7 @@
     .password = {7, 0, 7, 4, 4, 2, 9, 6},
     .description = gDescription_Ipiria,
   },
-  [0x0581] = {
+  [0x05E8] = {
     .atk = 2300,
     .def = 1300,
     .cost = 400,
@@ -8563,7 +10005,49 @@
     .password = {6, 0, 8, 0, 0, 3, 8, 1},
     .description = gDescription_JunkWarrior,
   },
-  [0x0582] = {
+  [0x05E9] = {
+    .atk = 1800,
+    .def = 1300,
+    .cost = 260,
+    .attribute = ATTRIBUTE_SHADOW,
+    .level = 4,
+    .type = TYPE_DRAGON,
+    .color = EFFECT_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {4, 8, 0, 4, 8, 5, 9, 0},
+    .description = gDescription_KeeperOfDragonMagic,
+  },
+  [0x05EA] = {
+    .atk = 0,
+    .def = 0,
+    .cost = 150,
+    .attribute = ATTRIBUTE_SHADOW,
+    .level = 8,
+    .type = TYPE_FIEND,
+    .color = EFFECT_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {1, 2, 3, 3, 8, 0, 6, 8},
+    .description = gDescription_LegendaryMajuGarzett,
+  },
+  [0x05EB] = {
+    .atk = 65535,
+    .def = 65535,
+    .cost = 15,
+    .attribute = 0,
+    .level = 0,
+    .type = TYPE_SPELL,
+    .color = SPELL_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {3, 4, 9, 5, 0, 1, 9, 2},
+    .description = gDescription_LevShaddollFusion,
+  },
+  [0x05EC] = {
     .atk = 1200,
     .def = 800,
     .cost = 121,
@@ -8577,7 +10061,7 @@
     .password = {5, 5, 5, 0, 1, 4, 4, 6},
     .description = gDescription_LightSerpent,
   },
-  [0x0583] = {
+  [0x05ED] = {
     .atk = 2400,
     .def = 1200,
     .cost = 150,
@@ -8591,7 +10075,7 @@
     .password = {8, 7, 2, 5, 9, 0, 7, 7},
     .description = gDescription_LightningWarrior,
   },
-  [0x0584] = {
+  [0x05EE] = {
     .atk = 500,
     .def = 1400,
     .cost = 183,
@@ -8605,7 +10089,7 @@
     .password = {4, 8, 6, 8, 6, 5, 0, 4},
     .description = gDescription_LonefireBlossom,
   },
-  [0x0585] = {
+  [0x05EF] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -8619,7 +10103,7 @@
     .password = {0, 7, 9, 2, 2, 9, 1, 5},
     .description = gDescription_MagicianNavigation,
   },
-  [0x0586] = {
+  [0x05F0] = {
     .atk = 2100,
     .def = 2500,
     .cost = 12,
@@ -8633,7 +10117,21 @@
     .password = {3, 5, 1, 9, 1, 4, 1, 5},
     .description = gDescription_MagicianOfDarkIllusion,
   },
-  [0x0587] = {
+  [0x05F1] = {
+    .atk = 65535,
+    .def = 65535,
+    .cost = 15,
+    .attribute = 0,
+    .level = 0,
+    .type = TYPE_TRAP,
+    .color = TRAP_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {8, 6, 5, 0, 9, 7, 1, 1},
+    .description = gDescription_MagiciansCombination,
+  },
+  [0x05F2] = {
     .atk = 700,
     .def = 2000,
     .cost = 274,
@@ -8647,7 +10145,7 @@
     .password = {7, 1, 6, 9, 6, 0, 1, 4},
     .description = gDescription_MagiciansRobe,
   },
-  [0x0588] = {
+  [0x05F3] = {
     .atk = 1600,
     .def = 100,
     .cost = 150,
@@ -8661,7 +10159,63 @@
     .password = {0, 7, 0, 8, 4, 1, 2, 9},
     .description = gDescription_MagiciansRod,
   },
-  [0x0589] = {
+  [0x05F4] = {
+    .atk = 0,
+    .def = 0,
+    .cost = 183,
+    .attribute = ATTRIBUTE_SHADOW,
+    .level = 1,
+    .type = TYPE_SPELLCASTER,
+    .color = EFFECT_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {9, 7, 6, 3, 1, 3, 0, 3},
+    .description = gDescription_MagiciansSouls,
+  },
+  [0x05F5] = {
+    .atk = 3000,
+    .def = 2500,
+    .cost = 58,
+    .attribute = ATTRIBUTE_SHADOW,
+    .level = 8,
+    .type = TYPE_SPELLCASTER,
+    .color = FUSION_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {8, 5, 0, 5, 9, 9, 2, 2},
+    .description = gDescription_MasterOfChaos,
+  },
+  [0x05F6] = {
+    .atk = 65535,
+    .def = 65535,
+    .cost = 15,
+    .attribute = 0,
+    .level = 0,
+    .type = TYPE_TRAP,
+    .color = TRAP_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {8, 9, 2, 0, 8, 7, 2, 5},
+    .description = gDescription_Metaverse,
+  },
+  [0x05F7] = {
+    .atk = 0,
+    .def = 0,
+    .cost = 500,
+    .attribute = ATTRIBUTE_SHADOW,
+    .level = 1,
+    .type = TYPE_SPELLCASTER,
+    .color = FUSION_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {4, 1, 5, 7, 8, 4, 8, 3},
+    .description = gDescription_MillenniumEyesRestrict,
+  },
+  [0x05F8] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -8675,7 +10229,7 @@
     .password = {9, 5, 7, 8, 4, 4, 3, 4},
     .description = gDescription_MoltingEscape,
   },
-  [0x058A] = {
+  [0x05F9] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -8689,7 +10243,35 @@
     .password = {7, 6, 3, 7, 5, 9, 7, 6},
     .description = gDescription_MysticMine,
   },
-  [0x058B] = {
+  [0x05FA] = {
+    .atk = 1000,
+    .def = 1800,
+    .cost = 319,
+    .attribute = ATTRIBUTE_WATER,
+    .level = 4,
+    .type = TYPE_SPELLCASTER,
+    .color = EFFECT_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {9, 7, 5, 1, 8, 1, 3, 2},
+    .description = gDescription_NaelshaddollAriel,
+  },
+  [0x05FB] = {
+    .atk = 1800,
+    .def = 1000,
+    .cost = 260,
+    .attribute = ATTRIBUTE_EARTH,
+    .level = 4,
+    .type = TYPE_MACHINE,
+    .color = EFFECT_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {6, 6, 6, 7, 5, 9, 1, 1},
+    .description = gDescription_NehshaddollGenius,
+  },
+  [0x05FC] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -8703,7 +10285,7 @@
     .password = {6, 0, 2, 2, 6, 5, 5, 8},
     .description = gDescription_NepheShaddollFusion,
   },
-  [0x058C] = {
+  [0x05FD] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -8717,7 +10299,7 @@
     .password = {4, 3, 8, 4, 5, 8, 0, 1},
     .description = gDescription_NeutronBlast,
   },
-  [0x058D] = {
+  [0x05FE] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -8731,7 +10313,7 @@
     .password = {9, 3, 2, 1, 7, 2, 3, 1},
     .description = gDescription_OfferingToTheSnakeDeity,
   },
-  [0x058E] = {
+  [0x05FF] = {
     .atk = 1400,
     .def = 800,
     .cost = 150,
@@ -8745,7 +10327,7 @@
     .password = {7, 1, 5, 1, 9, 6, 0, 5},
     .description = gDescription_Oshaleon,
   },
-  [0x058F] = {
+  [0x0600] = {
     .atk = 2300,
     .def = 2500,
     .cost = 150,
@@ -8759,7 +10341,35 @@
     .password = {0, 2, 4, 0, 3, 7, 7, 1},
     .description = gDescription_PowerToolDragon,
   },
-  [0x0590] = {
+  [0x0601] = {
+    .atk = 500,
+    .def = 0,
+    .cost = 16,
+    .attribute = ATTRIBUTE_SHADOW,
+    .level = 0,
+    .type = TYPE_PLANT,
+    .color = LINK_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {7, 0, 3, 6, 9, 1, 1, 6},
+    .description = gDescription_PredaplantVerteAnaconda,
+  },
+  [0x0602] = {
+    .atk = 900,
+    .def = 100,
+    .cost = 87,
+    .attribute = ATTRIBUTE_LIGHT,
+    .level = 2,
+    .type = TYPE_SPELLCASTER,
+    .color = EFFECT_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {2, 4, 6, 3, 5, 3, 2, 9},
+    .description = gDescription_QadshaddollKeios,
+  },
+  [0x0603] = {
     .atk = 3000,
     .def = 2000,
     .cost = 150,
@@ -8773,7 +10383,7 @@
     .password = {7, 0, 9, 0, 2, 7, 4, 3},
     .description = gDescription_RedDragonArchfiend,
   },
-  [0x0591] = {
+  [0x0604] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -8787,7 +10397,35 @@
     .password = {2, 3, 0, 0, 2, 2, 9, 2},
     .description = gDescription_RedReboot,
   },
-  [0x0592] = {
+  [0x0605] = {
+    .atk = 1500,
+    .def = 1000,
+    .cost = 150,
+    .attribute = ATTRIBUTE_WIND,
+    .level = 3,
+    .type = TYPE_SPELLCASTER,
+    .color = EFFECT_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {5, 1, 0, 2, 3, 0, 2, 4},
+    .description = gDescription_ReeshaddollWendi,
+  },
+  [0x0606] = {
+    .atk = 200,
+    .def = 2800,
+    .cost = 150,
+    .attribute = ATTRIBUTE_WIND,
+    .level = 6,
+    .type = TYPE_SPELLCASTER,
+    .color = FUSION_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {0, 8, 8, 5, 2, 1, 5, 8},
+    .description = gDescription_ReeshaddollWendikuruhu,
+  },
+  [0x0607] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -8801,7 +10439,21 @@
     .password = {9, 1, 5, 8, 0, 1, 0, 2},
     .description = gDescription_ReptilanneRage,
   },
-  [0x0593] = {
+  [0x0608] = {
+    .atk = 200,
+    .def = 0,
+    .cost = 16,
+    .attribute = ATTRIBUTE_SHADOW,
+    .level = 0,
+    .type = TYPE_REPTILE,
+    .color = LINK_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {0, 8, 6, 0, 2, 3, 5, 1},
+    .description = gDescription_ReptilianneEchidna,
+  },
+  [0x0609] = {
     .atk = 0,
     .def = 2000,
     .cost = 319,
@@ -8815,7 +10467,7 @@
     .password = {4, 3, 0, 0, 2, 8, 6, 4},
     .description = gDescription_ReptilianneGardna,
   },
-  [0x0594] = {
+  [0x060A] = {
     .atk = 1400,
     .def = 1400,
     .cost = 130,
@@ -8829,7 +10481,7 @@
     .password = {4, 3, 4, 2, 6, 9, 0, 3},
     .description = gDescription_ReptilianneGorgon,
   },
-  [0x0595] = {
+  [0x060B] = {
     .atk = 2100,
     .def = 1500,
     .cost = 150,
@@ -8843,7 +10495,21 @@
     .password = {6, 0, 6, 3, 4, 5, 6, 5},
     .description = gDescription_ReptilianneHydra,
   },
-  [0x0596] = {
+  [0x060C] = {
+    .atk = 0,
+    .def = 0,
+    .cost = 29,
+    .attribute = ATTRIBUTE_SHADOW,
+    .level = 2,
+    .type = TYPE_REPTILE,
+    .color = EFFECT_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {5, 7, 6, 4, 7, 5, 9, 7},
+    .description = gDescription_ReptilianneLamia,
+  },
+  [0x060D] = {
     .atk = 2200,
     .def = 800,
     .cost = 400,
@@ -8857,7 +10523,7 @@
     .password = {8, 9, 8, 1, 0, 5, 1, 8},
     .description = gDescription_ReptilianneMedusa,
   },
-  [0x0597] = {
+  [0x060E] = {
     .atk = 0,
     .def = 0,
     .cost = 183,
@@ -8871,7 +10537,7 @@
     .password = {7, 9, 4, 9, 1, 9, 0, 3},
     .description = gDescription_ReptilianneNaga,
   },
-  [0x0598] = {
+  [0x060F] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -8885,7 +10551,7 @@
     .password = {9, 0, 5, 7, 6, 7, 8, 1},
     .description = gDescription_ReptiliannePoison,
   },
-  [0x0599] = {
+  [0x0610] = {
     .atk = 1800,
     .def = 1200,
     .cost = 590,
@@ -8899,7 +10565,7 @@
     .password = {1, 6, 9, 0, 9, 6, 5, 7},
     .description = gDescription_ReptilianneScylla,
   },
-  [0x059A] = {
+  [0x0611] = {
     .atk = 100,
     .def = 100,
     .cost = 75,
@@ -8913,7 +10579,7 @@
     .password = {1, 6, 0, 0, 8, 1, 5, 5},
     .description = gDescription_ReptilianneServant,
   },
-  [0x059B] = {
+  [0x0612] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -8927,7 +10593,7 @@
     .password = {2, 1, 1, 7, 9, 1, 4, 3},
     .description = gDescription_ReptilianneSpawn,
   },
-  [0x059C] = {
+  [0x0613] = {
     .atk = 2600,
     .def = 0,
     .cost = 229,
@@ -8941,7 +10607,7 @@
     .password = {1, 6, 8, 8, 6, 6, 1, 7},
     .description = gDescription_ReptilianneVaskii,
   },
-  [0x059D] = {
+  [0x0614] = {
     .atk = 0,
     .def = 0,
     .cost = 29,
@@ -8955,7 +10621,7 @@
     .password = {4, 2, 3, 0, 3, 3, 6, 5},
     .description = gDescription_ReptilianneViper,
   },
-  [0x059E] = {
+  [0x0615] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -8969,7 +10635,49 @@
     .password = {0, 6, 8, 5, 3, 2, 5, 4},
     .description = gDescription_ReturnOfTheDragonLords,
   },
-  [0x059F] = {
+  [0x0616] = {
+    .atk = 65535,
+    .def = 65535,
+    .cost = 15,
+    .attribute = 0,
+    .level = 0,
+    .type = TYPE_TRAP,
+    .color = TRAP_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {1, 6, 0, 6, 7, 0, 8, 9},
+    .description = gDescription_RiseOfTheSnakeDeity,
+  },
+  [0x0617] = {
+    .atk = 65535,
+    .def = 65535,
+    .cost = 15,
+    .attribute = 0,
+    .level = 0,
+    .type = TYPE_SPELL,
+    .color = SPELL_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {5, 9, 5, 1, 4, 1, 1, 6},
+    .description = gDescription_SecretsOfDarkMagic,
+  },
+  [0x0618] = {
+    .atk = 65535,
+    .def = 65535,
+    .cost = 15,
+    .attribute = 0,
+    .level = 0,
+    .type = TYPE_TRAP,
+    .color = TRAP_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {1, 9, 4, 5, 1, 3, 0, 2},
+    .description = gDescription_SerpentSuppression,
+  },
+  [0x0619] = {
     .atk = 2200,
     .def = 1700,
     .cost = 86,
@@ -8983,7 +10691,7 @@
     .password = {0, 3, 7, 1, 7, 2, 5, 2},
     .description = gDescription_ShaddollBeast,
   },
-  [0x05A0] = {
+  [0x061A] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -8997,7 +10705,7 @@
     .password = {0, 4, 9, 0, 4, 6, 3, 3},
     .description = gDescription_ShaddollCore,
   },
-  [0x05A1] = {
+  [0x061B] = {
     .atk = 1900,
     .def = 0,
     .cost = 195,
@@ -9011,7 +10719,7 @@
     .password = {7, 7, 7, 2, 3, 6, 4, 3},
     .description = gDescription_ShaddollDragon,
   },
-  [0x05A2] = {
+  [0x061C] = {
     .atk = 600,
     .def = 1400,
     .cost = 150,
@@ -9025,7 +10733,7 @@
     .password = {3, 7, 4, 4, 5, 2, 9, 5},
     .description = gDescription_ShaddollFalco,
   },
-  [0x05A3] = {
+  [0x061D] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -9039,7 +10747,7 @@
     .password = {4, 4, 3, 9, 4, 2, 9, 5},
     .description = gDescription_ShaddollFusion,
   },
-  [0x05A4] = {
+  [0x061E] = {
     .atk = 800,
     .def = 200,
     .cost = 87,
@@ -9053,7 +10761,7 @@
     .password = {0, 4, 9, 3, 9, 8, 9, 0},
     .description = gDescription_ShaddollHedgehog,
   },
-  [0x05A5] = {
+  [0x061F] = {
     .atk = 1600,
     .def = 900,
     .cost = 207,
@@ -9067,7 +10775,7 @@
     .password = {5, 2, 5, 5, 1, 2, 1, 1},
     .description = gDescription_ShaddollHound,
   },
-  [0x05A6] = {
+  [0x0620] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -9081,7 +10789,7 @@
     .password = {2, 1, 0, 1, 1, 0, 4, 4},
     .description = gDescription_ShaddollSchism,
   },
-  [0x05A7] = {
+  [0x0621] = {
     .atk = 1800,
     .def = 1000,
     .cost = 260,
@@ -9095,7 +10803,7 @@
     .password = {3, 0, 3, 2, 8, 5, 0, 8},
     .description = gDescription_ShaddollSquamata,
   },
-  [0x05A8] = {
+  [0x0622] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -9109,7 +10817,21 @@
     .password = {8, 7, 0, 2, 5, 0, 6, 4},
     .description = gDescription_SilversCry,
   },
-  [0x05A9] = {
+  [0x0623] = {
+    .atk = 65535,
+    .def = 65535,
+    .cost = 15,
+    .attribute = 0,
+    .level = 0,
+    .type = TYPE_TRAP,
+    .color = TRAP_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {8, 0, 6, 7, 8, 3, 8, 0},
+    .description = gDescription_SnakeDeitysCommand,
+  },
+  [0x0624] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -9123,7 +10845,7 @@
     .password = {1, 7, 1, 8, 9, 6, 7, 7},
     .description = gDescription_SnakeRain,
   },
-  [0x05AA] = {
+  [0x0625] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -9137,7 +10859,21 @@
     .password = {8, 1, 7, 9, 1, 9, 3, 2},
     .description = gDescription_SnakeWhistle,
   },
-  [0x05AB] = {
+  [0x0626] = {
+    .atk = 65535,
+    .def = 65535,
+    .cost = 15,
+    .attribute = 0,
+    .level = 0,
+    .type = TYPE_SPELL,
+    .color = SPELL_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {2, 3, 0, 2, 0, 4, 0, 8},
+    .description = gDescription_SoulServant,
+  },
+  [0x0627] = {
     .atk = 2500,
     .def = 2000,
     .cost = 150,
@@ -9151,7 +10887,7 @@
     .password = {4, 4, 5, 0, 8, 0, 9, 4},
     .description = gDescription_StardustDragon,
   },
-  [0x05AC] = {
+  [0x0628] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -9165,7 +10901,7 @@
     .password = {7, 2, 0, 4, 3, 2, 7, 9},
     .description = gDescription_SupremeKingSCastle,
   },
-  [0x05AD] = {
+  [0x0629] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -9179,7 +10915,7 @@
     .password = {1, 1, 1, 1, 0, 5, 8, 7},
     .description = gDescription_ThatGrassLooksGreener,
   },
-  [0x05AE] = {
+  [0x062A] = {
     .atk = 2800,
     .def = 2300,
     .cost = 58,
@@ -9193,7 +10929,21 @@
     .password = {5, 0, 2, 3, 7, 6, 5, 4},
     .description = gDescription_TheDarkMagicians,
   },
-  [0x05AF] = {
+  [0x062B] = {
+    .atk = 65535,
+    .def = 65535,
+    .cost = 15,
+    .attribute = 0,
+    .level = 0,
+    .type = TYPE_SPELL,
+    .color = SPELL_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {2, 2, 2, 8, 3, 2, 0, 4},
+    .description = gDescription_TheGazeOfTimaeus,
+  },
+  [0x062C] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -9207,7 +10957,7 @@
     .password = {4, 8, 8, 0, 0, 1, 7, 5},
     .description = gDescription_TheMelodyOfAwakeningDragon,
   },
-  [0x05B0] = {
+  [0x062D] = {
     .atk = 600,
     .def = 500,
     .cost = 22,
@@ -9221,7 +10971,7 @@
     .password = {7, 1, 0, 3, 9, 9, 0, 3},
     .description = gDescription_TheWhiteStoneOfAncients,
   },
-  [0x05B1] = {
+  [0x062E] = {
     .atk = 300,
     .def = 250,
     .cost = 16,
@@ -9235,7 +10985,35 @@
     .password = {7, 9, 8, 1, 4, 7, 8, 7},
     .description = gDescription_TheWhiteStoneOfLegend,
   },
-  [0x05B2] = {
+  [0x062F] = {
+    .atk = 2800,
+    .def = 1800,
+    .cost = 55,
+    .attribute = ATTRIBUTE_LIGHT,
+    .level = 10,
+    .type = TYPE_DRAGON,
+    .color = FUSION_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {8, 5, 8, 9, 9, 5, 0, 5},
+    .description = gDescription_TimaeusTheUnitedMagicalDragon,
+  },
+  [0x0630] = {
+    .atk = 2800,
+    .def = 1800,
+    .cost = 58,
+    .attribute = ATTRIBUTE_LIGHT,
+    .level = 8,
+    .type = TYPE_DRAGON,
+    .color = EFFECT_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {0, 3, 0, 7, 8, 3, 8, 0},
+    .description = gDescription_TimaeusTheUnitedDragon,
+  },
+  [0x0631] = {
     .atk = 2450,
     .def = 1950,
     .cost = 150,
@@ -9249,7 +11027,21 @@
     .password = {9, 5, 0, 7, 2, 7, 4, 4},
     .description = gDescription_TohushaddollGrysta,
   },
-  [0x05B3] = {
+  [0x0632] = {
+    .atk = 65535,
+    .def = 65535,
+    .cost = 15,
+    .attribute = 0,
+    .level = 0,
+    .type = TYPE_TRAP,
+    .color = TRAP_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {8, 0, 1, 0, 1, 8, 9, 9},
+    .description = gDescription_TrapTrick,
+  },
+  [0x0633] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -9263,7 +11055,21 @@
     .password = {1, 2, 1, 8, 1, 3, 7, 6},
     .description = gDescription_TriangleEcstasySpark,
   },
-  [0x05B4] = {
+  [0x0634] = {
+    .atk = 65535,
+    .def = 65535,
+    .cost = 15,
+    .attribute = 0,
+    .level = 0,
+    .type = TYPE_SPELL,
+    .color = SPELL_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {7, 6, 6, 4, 7, 9, 7, 8},
+    .description = gDescription_UltraPolymerization,
+  },
+  [0x0635] = {
     .atk = 0,
     .def = 0,
     .cost = 150,
@@ -9277,7 +11083,7 @@
     .password = {0, 8, 0, 6, 2, 1, 3, 2},
     .description = gDescription_VennominagaTheDeityOfPoisonousSnakes,
   },
-  [0x05B5] = {
+  [0x0636] = {
     .atk = 0,
     .def = 0,
     .cost = 150,
@@ -9291,7 +11097,7 @@
     .password = {7, 2, 6, 7, 7, 4, 3, 7},
     .description = gDescription_VennominonTheKingOfPoisonousSnakes,
   },
-  [0x05B6] = {
+  [0x0637] = {
     .atk = 1600,
     .def = 1200,
     .cost = 41,
@@ -9305,7 +11111,7 @@
     .password = {0, 9, 2, 8, 4, 7, 2, 3},
     .description = gDescription_VenomBoa,
   },
-  [0x05B7] = {
+  [0x0638] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -9319,7 +11125,7 @@
     .password = {0, 4, 4, 6, 6, 0, 1, 5},
     .description = gDescription_VenomBurn,
   },
-  [0x05B8] = {
+  [0x0639] = {
     .atk = 100,
     .def = 2000,
     .cost = 319,
@@ -9333,7 +11139,7 @@
     .password = {2, 2, 4, 9, 9, 4, 6, 3},
     .description = gDescription_VenomCobra,
   },
-  [0x05B9] = {
+  [0x063A] = {
     .atk = 1000,
     .def = 800,
     .cost = 591,
@@ -9347,7 +11153,7 @@
     .password = {3, 6, 2, 7, 8, 8, 2, 8},
     .description = gDescription_VenomSerpent,
   },
-  [0x05BA] = {
+  [0x063B] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -9361,7 +11167,7 @@
     .password = {6, 0, 7, 2, 8, 3, 9, 7},
     .description = gDescription_VenomShot,
   },
-  [0x05BB] = {
+  [0x063C] = {
     .atk = 1200,
     .def = 600,
     .cost = 87,
@@ -9375,7 +11181,7 @@
     .password = {7, 3, 8, 9, 9, 0, 1, 5},
     .description = gDescription_VenomSnake,
   },
-  [0x05BC] = {
+  [0x063D] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -9389,7 +11195,7 @@
     .password = {5, 4, 3, 0, 6, 2, 2, 3},
     .description = gDescription_VenomSwamp,
   },
-  [0x05BD] = {
+  [0x063E] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -9403,7 +11209,7 @@
     .password = {6, 4, 9, 7, 3, 4, 5, 6},
     .description = gDescription_VipersRebirth,
   },
-  [0x05BE] = {
+  [0x063F] = {
     .atk = 0,
     .def = 0,
     .cost = 29,
@@ -9417,7 +11223,7 @@
     .password = {5, 1, 4, 7, 4, 0, 3, 7},
     .description = gDescription_Yamorimori,
   },
-  [0x05BF] = {
+  [0x0640] = {
     .atk = 500,
     .def = 500,
     .cost = 87,
@@ -9431,7 +11237,7 @@
     .password = {3, 3, 3, 9, 3, 0, 9, 0},
     .description = gDescription_Yowie,
   },
-  [0x05C0] = {
+  [0x0641] = {
     .atk = 65535,
     .def = 65535,
     .cost = 150,
@@ -9445,7 +11251,7 @@
     .password = {0, 0, 0, 0, 0, 0, 0, 0},
     .description = gDescription_AceOfSword,
   },
-  [0x05C1] = {
+  [0x0642] = {
     .atk = 65535,
     .def = 65535,
     .cost = 150,
@@ -9459,7 +11265,7 @@
     .password = {6, 5, 0, 0, 0, 0, 0, 2},
     .description = gDescription_AceOfWand,
   },
-  [0x05C2] = {
+  [0x0643] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -9473,7 +11279,7 @@
     .password = {9, 9, 1, 8, 9, 3, 2, 2},
     .description = gDescription_ArcanaCall,
   },
-  [0x05C3] = {
+  [0x0644] = {
     .atk = 0,
     .def = 0,
     .cost = 183,
@@ -9487,7 +11293,7 @@
     .password = {6, 2, 8, 9, 2, 3, 4, 7},
     .description = gDescription_ArcanaForce0TheFool,
   },
-  [0x05C4] = {
+  [0x0645] = {
     .atk = 4000,
     .def = 4000,
     .cost = 183,
@@ -9501,7 +11307,7 @@
     .password = {6, 9, 8, 3, 1, 5, 6, 0},
     .description = gDescription_ArcanaForceExTheDarkRuler,
   },
-  [0x05C5] = {
+  [0x0646] = {
     .atk = 4000,
     .def = 4000,
     .cost = 183,
@@ -9515,7 +11321,7 @@
     .password = {0, 5, 8, 6, 1, 8, 9, 2},
     .description = gDescription_ArcanaForceExTheLightRuler,
   },
-  [0x05C6] = {
+  [0x0647] = {
     .atk = 1100,
     .def = 1100,
     .cost = 103,
@@ -9529,7 +11335,7 @@
     .password = {0, 8, 3, 9, 6, 9, 5, 2},
     .description = gDescription_ArcanaForceITheMagician,
   },
-  [0x05C7] = {
+  [0x0648] = {
     .atk = 1300,
     .def = 1300,
     .cost = 161,
@@ -9543,7 +11349,7 @@
     .password = {3, 5, 7, 8, 1, 0, 5, 1},
     .description = gDescription_ArcanaForceIiiTheEmpress,
   },
-  [0x05C8] = {
+  [0x0649] = {
     .atk = 1400,
     .def = 1400,
     .cost = 172,
@@ -9557,7 +11363,35 @@
     .password = {6, 1, 1, 7, 5, 7, 0, 6},
     .description = gDescription_ArcanaForceIvTheEmperor,
   },
-  [0x05C9] = {
+  [0x064A] = {
+    .atk = 3300,
+    .def = 3300,
+    .cost = 55,
+    .attribute = ATTRIBUTE_LIGHT,
+    .level = 10,
+    .type = TYPE_FAIRY,
+    .color = FUSION_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {1, 2, 6, 8, 6, 2, 9, 6},
+    .description = gDescription_ArcanaForceExTheChaosRuler,
+  },
+  [0x064B] = {
+    .atk = 1500,
+    .def = 1500,
+    .cost = 172,
+    .attribute = ATTRIBUTE_LIGHT,
+    .level = 4,
+    .type = TYPE_FAIRY,
+    .color = EFFECT_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {0, 3, 3, 7, 6, 7, 0, 3},
+    .description = gDescription_ArcanaForceVTheHierophant,
+  },
+  [0x064C] = {
     .atk = 1600,
     .def = 1600,
     .cost = 233,
@@ -9571,7 +11405,7 @@
     .password = {9, 7, 5, 7, 4, 4, 0, 4},
     .description = gDescription_ArcanaForceViTheLovers,
   },
-  [0x05CA] = {
+  [0x064D] = {
     .atk = 1700,
     .def = 1700,
     .cost = 233,
@@ -9585,7 +11419,35 @@
     .password = {3, 4, 5, 6, 8, 4, 0, 3},
     .description = gDescription_ArcanaForceViiTheChariot,
   },
-  [0x05CB] = {
+  [0x064E] = {
+    .atk = 1800,
+    .def = 1800,
+    .cost = 150,
+    .attribute = ATTRIBUTE_LIGHT,
+    .level = 5,
+    .type = TYPE_FAIRY,
+    .color = EFFECT_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {6, 5, 0, 0, 0, 0, 0, 3},
+    .description = gDescription_ArcanaForceViiiTheStrength,
+  },
+  [0x064F] = {
+    .atk = 2200,
+    .def = 2200,
+    .cost = 150,
+    .attribute = ATTRIBUTE_LIGHT,
+    .level = 6,
+    .type = TYPE_FAIRY,
+    .color = EFFECT_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {6, 5, 0, 0, 0, 0, 0, 4},
+    .description = gDescription_ArcanaForceXiiTheHangman,
+  },
+  [0x0650] = {
     .atk = 2400,
     .def = 2400,
     .cost = 150,
@@ -9599,7 +11461,35 @@
     .password = {6, 0, 9, 5, 3, 1, 1, 8},
     .description = gDescription_ArcanaForceXivTemperance,
   },
-  [0x05CC] = {
+  [0x0651] = {
+    .atk = 2900,
+    .def = 2900,
+    .cost = 117,
+    .attribute = ATTRIBUTE_LIGHT,
+    .level = 7,
+    .type = TYPE_FAIRY,
+    .color = EFFECT_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {3, 9, 7, 6, 1, 4, 1, 8},
+    .description = gDescription_ArcanaForceXixTheSun,
+  },
+  [0x0652] = {
+    .atk = 2500,
+    .def = 2500,
+    .cost = 12,
+    .attribute = ATTRIBUTE_LIGHT,
+    .level = 7,
+    .type = TYPE_FAIRY,
+    .color = EFFECT_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {5, 9, 7, 1, 2, 4, 2, 6},
+    .description = gDescription_ArcanaForceXvTheFiend,
+  },
+  [0x0653] = {
     .atk = 2800,
     .def = 2800,
     .cost = 117,
@@ -9613,7 +11503,7 @@
     .password = {9, 7, 4, 5, 2, 8, 1, 7},
     .description = gDescription_ArcanaForceXviiiTheMoon,
   },
-  [0x05CD] = {
+  [0x0654] = {
     .atk = 3100,
     .def = 3100,
     .cost = 150,
@@ -9627,7 +11517,49 @@
     .password = {2, 3, 8, 4, 6, 9, 2, 1},
     .description = gDescription_ArcanaForceXxiTheWorld,
   },
-  [0x05CE] = {
+  [0x0655] = {
+    .atk = 65535,
+    .def = 65535,
+    .cost = 15,
+    .attribute = 0,
+    .level = 0,
+    .type = TYPE_SPELL,
+    .color = SPELL_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {1, 1, 8, 1, 9, 4, 7, 3},
+    .description = gDescription_ArcanaReading,
+  },
+  [0x0656] = {
+    .atk = 65535,
+    .def = 65535,
+    .cost = 15,
+    .attribute = 0,
+    .level = 0,
+    .type = TYPE_SPELL,
+    .color = SPELL_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {7, 6, 3, 0, 2, 4, 4, 8},
+    .description = gDescription_ArcanaSpread,
+  },
+  [0x0657] = {
+    .atk = 3500,
+    .def = 3000,
+    .cost = 55,
+    .attribute = ATTRIBUTE_WIND,
+    .level = 10,
+    .type = TYPE_WARRIOR,
+    .color = FUSION_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {3, 1, 8, 1, 7, 4, 1, 5},
+    .description = gDescription_ArmedNeos,
+  },
+  [0x0658] = {
     .atk = 1200,
     .def = 1800,
     .cost = 150,
@@ -9641,7 +11573,7 @@
     .password = {0, 7, 1, 8, 3, 2, 7, 7},
     .description = gDescription_AurkusLightswornDruid,
   },
-  [0x05CF] = {
+  [0x0659] = {
     .atk = 2300,
     .def = 200,
     .cost = 400,
@@ -9655,7 +11587,7 @@
     .password = {9, 4, 3, 8, 1, 0, 3, 9},
     .description = gDescription_CelestiaLightswornAngel,
   },
-  [0x05D0] = {
+  [0x065A] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -9669,7 +11601,7 @@
     .password = {9, 4, 8, 8, 6, 2, 8, 2},
     .description = gDescription_ChargeOfTheLightBrigade,
   },
-  [0x05D1] = {
+  [0x065B] = {
     .atk = 600,
     .def = 400,
     .cost = 29,
@@ -9683,7 +11615,7 @@
     .password = {1, 7, 3, 6, 3, 0, 4, 1},
     .description = gDescription_ChrysalisChicky,
   },
-  [0x05D2] = {
+  [0x065C] = {
     .atk = 400,
     .def = 600,
     .cost = 183,
@@ -9697,7 +11629,7 @@
     .password = {4, 2, 6, 8, 2, 6, 0, 9},
     .description = gDescription_ChrysalisDolphin,
   },
-  [0x05D3] = {
+  [0x065D] = {
     .atk = 700,
     .def = 100,
     .cost = 150,
@@ -9711,7 +11643,7 @@
     .password = {4, 2, 2, 3, 9, 5, 4, 6},
     .description = gDescription_ChrysalisMole,
   },
-  [0x05D4] = {
+  [0x065E] = {
     .atk = 800,
     .def = 300,
     .cost = 150,
@@ -9725,7 +11657,7 @@
     .password = {4, 3, 7, 5, 1, 7, 5, 5},
     .description = gDescription_ChrysalisPantail,
   },
-  [0x05D5] = {
+  [0x065F] = {
     .atk = 100,
     .def = 700,
     .cost = 183,
@@ -9739,7 +11671,7 @@
     .password = {2, 9, 2, 4, 6, 3, 5, 4},
     .description = gDescription_ChrysalisPinny,
   },
-  [0x05D6] = {
+  [0x0660] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -9753,7 +11685,7 @@
     .password = {8, 0, 3, 6, 8, 9, 4, 2},
     .description = gDescription_CocoonParty,
   },
-  [0x05D7] = {
+  [0x0661] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -9767,7 +11699,7 @@
     .password = {4, 3, 6, 4, 4, 0, 2, 5},
     .description = gDescription_CocoonRebirth,
   },
-  [0x05D8] = {
+  [0x0662] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -9781,7 +11713,7 @@
     .password = {5, 2, 5, 1, 8, 7, 9, 3},
     .description = gDescription_ColosseumCageOfTheGladiatorBeasts,
   },
-  [0x05D9] = {
+  [0x0663] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -9795,7 +11727,21 @@
     .password = {1, 6, 6, 1, 6, 6, 2, 0},
     .description = gDescription_Contact,
   },
-  [0x05DA] = {
+  [0x0664] = {
+    .atk = 65535,
+    .def = 65535,
+    .cost = 15,
+    .attribute = 0,
+    .level = 0,
+    .type = TYPE_SPELL,
+    .color = SPELL_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {4, 1, 9, 3, 3, 4, 2, 5},
+    .description = gDescription_ContactGate,
+  },
+  [0x0665] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -9809,7 +11755,7 @@
     .password = {8, 2, 6, 3, 9, 1, 0, 7},
     .description = gDescription_ConvertContact,
   },
-  [0x05DB] = {
+  [0x0666] = {
     .atk = 400,
     .def = 400,
     .cost = 29,
@@ -9823,7 +11769,21 @@
     .password = {4, 0, 7, 4, 0, 2, 2, 4},
     .description = gDescription_CrossKeeper,
   },
-  [0x05DC] = {
+  [0x0667] = {
+    .atk = 2400,
+    .def = 0,
+    .cost = 150,
+    .attribute = ATTRIBUTE_LIGHT,
+    .level = 0,
+    .type = TYPE_WARRIOR,
+    .color = LINK_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {9, 8, 0, 9, 5, 1, 6, 2},
+    .description = gDescription_CuriousTheLightswornDominion,
+  },
+  [0x0668] = {
     .atk = 1600,
     .def = 1000,
     .cost = 207,
@@ -9837,7 +11797,7 @@
     .password = {4, 4, 1, 7, 8, 8, 8, 6},
     .description = gDescription_EhrenLightswornMonk,
   },
-  [0x05DD] = {
+  [0x0669] = {
     .atk = 2500,
     .def = 2000,
     .cost = 12,
@@ -9851,7 +11811,7 @@
     .password = {1, 1, 5, 0, 2, 5, 5, 0},
     .description = gDescription_ElementalHeroAirNeos,
   },
-  [0x05DE] = {
+  [0x066A] = {
     .atk = 2500,
     .def = 2000,
     .cost = 12,
@@ -9865,7 +11825,21 @@
     .password = {5, 5, 1, 7, 1, 4, 1, 2},
     .description = gDescription_ElementalHeroAquaNeos,
   },
-  [0x05DF] = {
+  [0x066B] = {
+    .atk = 2500,
+    .def = 2000,
+    .cost = 12,
+    .attribute = ATTRIBUTE_LIGHT,
+    .level = 7,
+    .type = TYPE_WARRIOR,
+    .color = FUSION_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {6, 4, 6, 5, 5, 4, 8, 5},
+    .description = gDescription_ElementalHeroBraveNeos,
+  },
+  [0x066C] = {
     .atk = 3000,
     .def = 2500,
     .cost = 58,
@@ -9879,7 +11853,21 @@
     .password = {1, 7, 0, 3, 2, 7, 4, 0},
     .description = gDescription_ElementalHeroChaosNeos,
   },
-  [0x05E0] = {
+  [0x066D] = {
+    .atk = 3500,
+    .def = 3000,
+    .cost = 55,
+    .attribute = ATTRIBUTE_LIGHT,
+    .level = 11,
+    .type = TYPE_WARRIOR,
+    .color = FUSION_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {9, 0, 0, 5, 0, 4, 8, 0},
+    .description = gDescription_ElementalHeroCosmoNeos,
+  },
+  [0x066E] = {
     .atk = 2500,
     .def = 2000,
     .cost = 12,
@@ -9893,7 +11881,7 @@
     .password = {2, 8, 6, 7, 7, 3, 0, 4},
     .description = gDescription_ElementalHeroDarkNeos,
   },
-  [0x05E1] = {
+  [0x066F] = {
     .atk = 2500,
     .def = 2000,
     .cost = 12,
@@ -9907,7 +11895,7 @@
     .password = {8, 1, 5, 6, 6, 1, 5, 1},
     .description = gDescription_ElementalHeroFlareNeos,
   },
-  [0x05E2] = {
+  [0x0670] = {
     .atk = 2500,
     .def = 2000,
     .cost = 12,
@@ -9921,7 +11909,7 @@
     .password = {8, 5, 5, 0, 7, 8, 1, 1},
     .description = gDescription_ElementalHeroGlowNeos,
   },
-  [0x05E3] = {
+  [0x0671] = {
     .atk = 2500,
     .def = 2000,
     .cost = 12,
@@ -9935,7 +11923,7 @@
     .password = {4, 8, 9, 9, 6, 5, 6, 9},
     .description = gDescription_ElementalHeroGrandNeos,
   },
-  [0x05E4] = {
+  [0x0672] = {
     .atk = 3000,
     .def = 2500,
     .cost = 58,
@@ -9949,7 +11937,21 @@
     .password = {7, 8, 5, 1, 2, 6, 6, 3},
     .description = gDescription_ElementalHeroMagmaNeos,
   },
-  [0x05E5] = {
+  [0x0673] = {
+    .atk = 2800,
+    .def = 2300,
+    .cost = 58,
+    .attribute = ATTRIBUTE_WATER,
+    .level = 8,
+    .type = TYPE_WARRIOR,
+    .color = FUSION_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {0, 5, 1, 2, 8, 8, 5, 9},
+    .description = gDescription_ElementalHeroMarineNeos,
+  },
+  [0x0674] = {
     .atk = 3000,
     .def = 2500,
     .cost = 58,
@@ -9963,7 +11965,35 @@
     .password = {4, 0, 0, 8, 0, 3, 1, 2},
     .description = gDescription_ElementalHeroNebulaNeos,
   },
-  [0x05E6] = {
+  [0x0675] = {
+    .atk = 3100,
+    .def = 2500,
+    .cost = 58,
+    .attribute = ATTRIBUTE_LIGHT,
+    .level = 8,
+    .type = TYPE_WARRIOR,
+    .color = FUSION_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {5, 6, 7, 3, 3, 7, 4, 7},
+    .description = gDescription_ElementalHeroShiningNeosWingman,
+  },
+  [0x0676] = {
+    .atk = 2500,
+    .def = 2000,
+    .cost = 150,
+    .attribute = ATTRIBUTE_LIGHT,
+    .level = 7,
+    .type = TYPE_WARRIOR,
+    .color = EFFECT_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {1, 3, 2, 5, 6, 2, 2, 6},
+    .description = gDescription_ElementalHeroSpiritOfNeos,
+  },
+  [0x0677] = {
     .atk = 3000,
     .def = 2500,
     .cost = 58,
@@ -9977,7 +12007,77 @@
     .password = {4, 9, 3, 5, 2, 9, 4, 5},
     .description = gDescription_ElementalHeroStormNeos,
   },
-  [0x05E7] = {
+  [0x0678] = {
+    .atk = 65535,
+    .def = 65535,
+    .cost = 15,
+    .attribute = 0,
+    .level = 0,
+    .type = TYPE_SPELL,
+    .color = SPELL_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {8, 0, 1, 7, 0, 6, 7, 8},
+    .description = gDescription_EnEngageNeoSpace,
+  },
+  [0x0679] = {
+    .atk = 65535,
+    .def = 65535,
+    .cost = 15,
+    .attribute = 0,
+    .level = 0,
+    .type = TYPE_SPELL,
+    .color = SPELL_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {1, 0, 1, 8, 6, 6, 3, 3},
+    .description = gDescription_EnShuffle,
+  },
+  [0x067A] = {
+    .atk = 65535,
+    .def = 65535,
+    .cost = 15,
+    .attribute = 0,
+    .level = 0,
+    .type = TYPE_SPELL,
+    .color = SPELL_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {8, 9, 0, 5, 8, 0, 2, 6},
+    .description = gDescription_EnWave,
+  },
+  [0x067B] = {
+    .atk = 3000,
+    .def = 3000,
+    .cost = 55,
+    .attribute = ATTRIBUTE_LIGHT,
+    .level = 10,
+    .type = TYPE_DRAGON,
+    .color = FUSION_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {4, 6, 1, 8, 6, 1, 3, 5},
+    .description = gDescription_EnlightenmentDragon,
+  },
+  [0x067C] = {
+    .atk = 65535,
+    .def = 65535,
+    .cost = 15,
+    .attribute = 0,
+    .level = 0,
+    .type = TYPE_TRAP,
+    .color = TRAP_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {7, 5, 0, 4, 7, 1, 7, 3},
+    .description = gDescription_FavoriteContact,
+  },
+  [0x067D] = {
     .atk = 1100,
     .def = 2000,
     .cost = 319,
@@ -9991,7 +12091,21 @@
     .password = {7, 3, 1, 7, 6, 4, 6, 5},
     .description = gDescription_FelisLightswornArcher,
   },
-  [0x05E8] = {
+  [0x067E] = {
+    .atk = 65535,
+    .def = 65535,
+    .cost = 15,
+    .attribute = 0,
+    .level = 0,
+    .type = TYPE_SPELL,
+    .color = SPELL_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {0, 5, 0, 6, 3, 3, 7, 9},
+    .description = gDescription_FlavianColosseumOfTheGladiatorBeasts,
+  },
+  [0x067F] = {
     .atk = 2000,
     .def = 1600,
     .cost = 86,
@@ -10005,7 +12119,7 @@
     .password = {2, 1, 7, 8, 5, 1, 4, 4},
     .description = gDescription_GragonithLightswornDragon,
   },
-  [0x05E9] = {
+  [0x0680] = {
     .atk = 1850,
     .def = 1300,
     .cost = 260,
@@ -10019,7 +12133,21 @@
     .password = {5, 9, 0, 1, 9, 0, 8, 2},
     .description = gDescription_GarothLightswornWarrior,
   },
-  [0x05EA] = {
+  [0x0681] = {
+    .atk = 65535,
+    .def = 65535,
+    .cost = 15,
+    .attribute = 0,
+    .level = 0,
+    .type = TYPE_SPELL,
+    .color = SPELL_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {8, 5, 7, 8, 7, 1, 7, 3},
+    .description = gDescription_GenerationNext,
+  },
+  [0x0682] = {
     .atk = 2400,
     .def = 600,
     .cost = 400,
@@ -10033,7 +12161,7 @@
     .password = {4, 2, 5, 9, 2, 7, 1, 9},
     .description = gDescription_GladiatorBeastAlexander,
   },
-  [0x05EB] = {
+  [0x0683] = {
     .atk = 1000,
     .def = 2800,
     .cost = 55,
@@ -10047,7 +12175,7 @@
     .password = {0, 3, 7, 7, 9, 6, 6, 2},
     .description = gDescription_GladiatorBeastAndabata,
   },
-  [0x05EC] = {
+  [0x0684] = {
     .atk = 1900,
     .def = 1500,
     .cost = 150,
@@ -10061,7 +12189,7 @@
     .password = {9, 0, 5, 8, 2, 7, 1, 9},
     .description = gDescription_GladiatorBeastAndal,
   },
-  [0x05ED] = {
+  [0x0685] = {
     .atk = 800,
     .def = 2000,
     .cost = 319,
@@ -10075,7 +12203,7 @@
     .password = {5, 2, 5, 0, 2, 6, 7, 7},
     .description = gDescription_GladiatorBeastAttorix,
   },
-  [0x05EE] = {
+  [0x0686] = {
     .atk = 2600,
     .def = 1000,
     .cost = 58,
@@ -10089,7 +12217,7 @@
     .password = {0, 7, 5, 7, 3, 1, 3, 5},
     .description = gDescription_GladiatorBeastAugustus,
   },
-  [0x05EF] = {
+  [0x0687] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -10103,7 +12231,7 @@
     .password = {9, 9, 0, 1, 3, 3, 9, 7},
     .description = gDescription_GladiatorBeastSBattleHalberd,
   },
-  [0x05F0] = {
+  [0x0688] = {
     .atk = 1500,
     .def = 800,
     .cost = 150,
@@ -10117,7 +12245,35 @@
     .password = {4, 1, 4, 7, 0, 1, 3, 7},
     .description = gDescription_GladiatorBeastBestiari,
   },
-  [0x05F1] = {
+  [0x0689] = {
+    .atk = 3700,
+    .def = 2600,
+    .cost = 255,
+    .attribute = ATTRIBUTE_SHADOW,
+    .level = 12,
+    .type = TYPE_BEAST,
+    .color = FUSION_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {4, 8, 9, 5, 8, 7, 5, 7},
+    .description = gDescription_GladiatorBeastClaudius,
+  },
+  [0x068A] = {
+    .atk = 1700,
+    .def = 0,
+    .cost = 16,
+    .attribute = ATTRIBUTE_SHADOW,
+    .level = 0,
+    .type = TYPE_BEAST_WARRIOR,
+    .color = LINK_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {7, 2, 2, 4, 6, 6, 7, 4},
+    .description = gDescription_GladiatorBeastDareios,
+  },
+  [0x068B] = {
     .atk = 1700,
     .def = 300,
     .cost = 260,
@@ -10131,7 +12287,7 @@
     .password = {2, 5, 9, 2, 4, 6, 5, 3},
     .description = gDescription_GladiatorBeastDarius,
   },
-  [0x05F2] = {
+  [0x068C] = {
     .atk = 1600,
     .def = 1200,
     .cost = 207,
@@ -10145,7 +12301,35 @@
     .password = {3, 1, 2, 4, 7, 5, 8, 9},
     .description = gDescription_GladiatorBeastDimacari,
   },
-  [0x05F3] = {
+  [0x068D] = {
+    .atk = 3500,
+    .def = 1200,
+    .cost = 55,
+    .attribute = ATTRIBUTE_SHADOW,
+    .level = 10,
+    .type = TYPE_SEA_SERPENT,
+    .color = FUSION_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {3, 3, 6, 5, 2, 6, 3, 5},
+    .description = gDescription_GladiatorBeastDomitianus,
+  },
+  [0x068E] = {
+    .atk = 2000,
+    .def = 0,
+    .cost = 16,
+    .attribute = ATTRIBUTE_WIND,
+    .level = 0,
+    .type = TYPE_WINGED_BEAST,
+    .color = LINK_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {6, 2, 0, 0, 0, 4, 6, 7},
+    .description = gDescription_GladiatorBeastDragases,
+  },
+  [0x068F] = {
     .atk = 1600,
     .def = 1200,
     .cost = 207,
@@ -10159,7 +12343,7 @@
     .password = {5, 7, 7, 3, 1, 4, 6, 0},
     .description = gDescription_GladiatorBeastEqueste,
   },
-  [0x05F4] = {
+  [0x0690] = {
     .atk = 2500,
     .def = 1400,
     .cost = 41,
@@ -10173,7 +12357,7 @@
     .password = {7, 3, 2, 8, 5, 6, 6, 9},
     .description = gDescription_GladiatorBeastEssedarii,
   },
-  [0x05F5] = {
+  [0x0691] = {
     .atk = 2600,
     .def = 1500,
     .cost = 30,
@@ -10187,7 +12371,21 @@
     .password = {9, 0, 9, 5, 7, 5, 2, 7},
     .description = gDescription_GladiatorBeastGaiodiaz,
   },
-  [0x05F6] = {
+  [0x0692] = {
+    .atk = 1200,
+    .def = 2000,
+    .cost = 319,
+    .attribute = ATTRIBUTE_EARTH,
+    .level = 3,
+    .type = TYPE_BEAST,
+    .color = EFFECT_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {2, 6, 5, 8, 2, 1, 4, 3},
+    .description = gDescription_GladiatorBeastGistel,
+  },
+  [0x0693] = {
     .atk = 2400,
     .def = 1500,
     .cost = 150,
@@ -10201,7 +12399,7 @@
     .password = {4, 8, 1, 5, 6, 3, 4, 8},
     .description = gDescription_GladiatorBeastGyzarus,
   },
-  [0x05F7] = {
+  [0x0694] = {
     .atk = 3000,
     .def = 2800,
     .cost = 58,
@@ -10215,7 +12413,7 @@
     .password = {2, 7, 3, 4, 6, 6, 3, 6},
     .description = gDescription_GladiatorBeastHeraklinos,
   },
-  [0x05F8] = {
+  [0x0695] = {
     .atk = 700,
     .def = 2100,
     .cost = 319,
@@ -10229,7 +12427,21 @@
     .password = {0, 4, 2, 5, 3, 4, 8, 4},
     .description = gDescription_GladiatorBeastHoplomus,
   },
-  [0x05F9] = {
+  [0x0696] = {
+    .atk = 1800,
+    .def = 1200,
+    .cost = 590,
+    .attribute = ATTRIBUTE_WIND,
+    .level = 4,
+    .type = TYPE_WINGED_BEAST,
+    .color = EFFECT_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {0, 2, 0, 6, 7, 9, 3, 5},
+    .description = gDescription_GladiatorBeastLanista,
+  },
+  [0x0697] = {
     .atk = 1800,
     .def = 400,
     .cost = 260,
@@ -10243,7 +12455,7 @@
     .password = {7, 8, 8, 6, 8, 7, 7, 6},
     .description = gDescription_GladiatorBeastLaquari,
   },
-  [0x05FA] = {
+  [0x0698] = {
     .atk = 800,
     .def = 400,
     .cost = 87,
@@ -10257,7 +12469,7 @@
     .password = {0, 5, 9, 7, 5, 0, 2, 2},
     .description = gDescription_GladiatorBeastMurmillo,
   },
-  [0x05FB] = {
+  [0x0699] = {
     .atk = 2800,
     .def = 1900,
     .cost = 58,
@@ -10271,7 +12483,7 @@
     .password = {2, 9, 3, 5, 7, 9, 5, 6},
     .description = gDescription_GladiatorBeastNerokius,
   },
-  [0x05FC] = {
+  [0x069A] = {
     .atk = 0,
     .def = 1000,
     .cost = 150,
@@ -10285,7 +12497,7 @@
     .password = {6, 7, 3, 8, 5, 9, 6, 4},
     .description = gDescription_GladiatorBeastNoxious,
   },
-  [0x05FD] = {
+  [0x069B] = {
     .atk = 2500,
     .def = 1200,
     .cost = 150,
@@ -10299,7 +12511,7 @@
     .password = {2, 9, 5, 9, 0, 7, 5, 2},
     .description = gDescription_GladiatorBeastOctavius,
   },
-  [0x05FE] = {
+  [0x069C] = {
     .atk = 1200,
     .def = 800,
     .cost = 121,
@@ -10313,7 +12525,7 @@
     .password = {0, 0, 6, 1, 2, 1, 1, 5},
     .description = gDescription_GladiatorBeastRetiari,
   },
-  [0x05FF] = {
+  [0x069D] = {
     .atk = 1400,
     .def = 1000,
     .cost = 150,
@@ -10327,7 +12539,7 @@
     .password = {1, 6, 0, 0, 3, 9, 7, 9},
     .description = gDescription_GladiatorBeastSagittarii,
   },
-  [0x0600] = {
+  [0x069E] = {
     .atk = 1600,
     .def = 1200,
     .cost = 150,
@@ -10341,7 +12553,7 @@
     .password = {0, 2, 6, 1, 9, 1, 4, 9},
     .description = gDescription_GladiatorBeastSamnite,
   },
-  [0x0601] = {
+  [0x069F] = {
     .atk = 400,
     .def = 300,
     .cost = 150,
@@ -10355,7 +12567,7 @@
     .password = {7, 7, 6, 4, 2, 2, 8, 8},
     .description = gDescription_GladiatorBeastSecutor,
   },
-  [0x0602] = {
+  [0x06A0] = {
     .atk = 2200,
     .def = 1600,
     .cost = 86,
@@ -10369,7 +12581,21 @@
     .password = {7, 9, 5, 8, 0, 3, 2, 3},
     .description = gDescription_GladiatorBeastSpartacus,
   },
-  [0x0603] = {
+  [0x06A1] = {
+    .atk = 2400,
+    .def = 3000,
+    .cost = 58,
+    .attribute = ATTRIBUTE_SHADOW,
+    .level = 8,
+    .type = TYPE_BEAST_WARRIOR,
+    .color = FUSION_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {3, 0, 8, 6, 4, 3, 7, 7},
+    .description = gDescription_GladiatorBeastTamerEditor,
+  },
+  [0x06A2] = {
     .atk = 1400,
     .def = 400,
     .cost = 150,
@@ -10383,7 +12609,7 @@
     .password = {6, 5, 9, 8, 4, 4, 5, 7},
     .description = gDescription_GladiatorBeastTorax,
   },
-  [0x0604] = {
+  [0x06A3] = {
     .atk = 1800,
     .def = 800,
     .cost = 289,
@@ -10397,7 +12623,21 @@
     .password = {5, 0, 8, 9, 3, 9, 8, 7},
     .description = gDescription_GladiatorBeastTygerius,
   },
-  [0x0605] = {
+  [0x06A4] = {
+    .atk = 2300,
+    .def = 0,
+    .cost = 400,
+    .attribute = ATTRIBUTE_WATER,
+    .level = 7,
+    .type = TYPE_SEA_SERPENT,
+    .color = EFFECT_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {8, 8, 9, 9, 6, 3, 2, 2},
+    .description = gDescription_GladiatorBeastVespasius,
+  },
+  [0x06A5] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -10411,7 +12651,7 @@
     .password = {9, 6, 2, 1, 6, 2, 2, 9},
     .description = gDescription_GladiatorBeastWarChariot,
   },
-  [0x0606] = {
+  [0x06A6] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -10425,7 +12665,7 @@
     .password = {0, 8, 7, 3, 0, 4, 3, 5},
     .description = gDescription_GladiatorBeastSBattleArchfiendShield,
   },
-  [0x0607] = {
+  [0x06A7] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -10439,7 +12679,7 @@
     .password = {2, 5, 4, 0, 7, 4, 0, 6},
     .description = gDescription_GladiatorBeastSBattleGladius,
   },
-  [0x0608] = {
+  [0x06A8] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -10453,7 +12693,49 @@
     .password = {5, 2, 4, 9, 6, 1, 0, 5},
     .description = gDescription_GladiatorBeastSBattleManica,
   },
-  [0x0609] = {
+  [0x06A9] = {
+    .atk = 65535,
+    .def = 65535,
+    .cost = 150,
+    .attribute = 0,
+    .level = 0,
+    .type = TYPE_TRAP,
+    .color = TRAP_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {6, 5, 0, 0, 0, 0, 1, 0},
+    .description = gDescription_GladiatorBeastsMedusaShield,
+  },
+  [0x06AA] = {
+    .atk = 65535,
+    .def = 65535,
+    .cost = 150,
+    .attribute = 0,
+    .level = 0,
+    .type = TYPE_TRAP,
+    .color = TRAP_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {6, 5, 0, 0, 0, 0, 1, 1},
+    .description = gDescription_GladiatorBeastsValor,
+  },
+  [0x06AB] = {
+    .atk = 65535,
+    .def = 65535,
+    .cost = 15,
+    .attribute = 0,
+    .level = 0,
+    .type = TYPE_TRAP,
+    .color = TRAP_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {5, 2, 3, 9, 4, 0, 4, 7},
+    .description = gDescription_GladiatorNaumachia,
+  },
+  [0x06AC] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -10467,7 +12749,21 @@
     .password = {6, 1, 9, 6, 2, 1, 3, 5},
     .description = gDescription_GloriousIllusion,
   },
-  [0x060A] = {
+  [0x06AD] = {
+    .atk = 65535,
+    .def = 65535,
+    .cost = 15,
+    .attribute = 0,
+    .level = 0,
+    .type = TYPE_SPELL,
+    .color = SPELL_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {1, 6, 1, 6, 9, 7, 7, 2},
+    .description = gDescription_InstantContact,
+  },
+  [0x06AE] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -10481,7 +12777,7 @@
     .password = {1, 1, 9, 1, 3, 7, 0, 0},
     .description = gDescription_InstantNeoSpace,
   },
-  [0x060B] = {
+  [0x06AF] = {
     .atk = 1800,
     .def = 1200,
     .cost = 590,
@@ -10495,7 +12791,21 @@
     .password = {9, 6, 2, 3, 5, 2, 7, 5},
     .description = gDescription_JainLightswornPaladin,
   },
-  [0x060C] = {
+  [0x06B0] = {
+    .atk = 1800,
+    .def = 1200,
+    .cost = 590,
+    .attribute = ATTRIBUTE_SHADOW,
+    .level = 4,
+    .type = TYPE_WARRIOR,
+    .color = EFFECT_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {8, 4, 6, 7, 3, 4, 1, 7},
+    .description = gDescription_JainTwilightswornGeneral,
+  },
+  [0x06B1] = {
     .atk = 300,
     .def = 2100,
     .cost = 319,
@@ -10509,7 +12819,21 @@
     .password = {8, 3, 7, 2, 5, 0, 0, 8},
     .description = gDescription_JenisLightswornMender,
   },
-  [0x060D] = {
+  [0x06B2] = {
+    .atk = 3000,
+    .def = 2600,
+    .cost = 150,
+    .attribute = ATTRIBUTE_LIGHT,
+    .level = 8,
+    .type = TYPE_DRAGON,
+    .color = SYNCHRO_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {4, 1, 6, 5, 9, 0, 7, 2},
+    .description = gDescription_JudgmentTheDragonOfHeaven,
+  },
+  [0x06B3] = {
     .atk = 1000,
     .def = 1000,
     .cost = 150,
@@ -10523,7 +12847,7 @@
     .password = {6, 5, 0, 0, 0, 0, 1, 2},
     .description = gDescription_KnightOfPentacles,
   },
-  [0x060E] = {
+  [0x06B4] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -10537,7 +12861,7 @@
     .password = {7, 3, 2, 0, 6, 8, 2, 7},
     .description = gDescription_LightBarrier,
   },
-  [0x060F] = {
+  [0x06B5] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -10551,7 +12875,7 @@
     .password = {3, 0, 9, 1, 3, 8, 0, 9},
     .description = gDescription_LightForce,
   },
-  [0x0610] = {
+  [0x06B6] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -10565,7 +12889,7 @@
     .password = {8, 3, 0, 2, 7, 2, 3, 6},
     .description = gDescription_LightOfDestruction,
   },
-  [0x0611] = {
+  [0x06B7] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -10579,7 +12903,21 @@
     .password = {3, 5, 5, 7, 7, 4, 2, 0},
     .description = gDescription_LightSpiral,
   },
-  [0x0612] = {
+  [0x06B8] = {
+    .atk = 65535,
+    .def = 65535,
+    .cost = 15,
+    .attribute = 0,
+    .level = 0,
+    .type = TYPE_TRAP,
+    .color = TRAP_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {2, 5, 2, 1, 8, 5, 8, 7},
+    .description = gDescription_LightswornAegis,
+  },
+  [0x06B9] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -10593,7 +12931,35 @@
     .password = {2, 2, 2, 0, 1, 2, 3, 4},
     .description = gDescription_LightswornBarrier,
   },
-  [0x0613] = {
+  [0x06BA] = {
+    .atk = 1500,
+    .def = 1300,
+    .cost = 183,
+    .attribute = ATTRIBUTE_LIGHT,
+    .level = 4,
+    .type = TYPE_DRAGON,
+    .color = EFFECT_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {5, 9, 4, 8, 1, 0, 8, 2},
+    .description = gDescription_LightswornDragonling,
+  },
+  [0x06BB] = {
+    .atk = 65535,
+    .def = 65535,
+    .cost = 15,
+    .attribute = 0,
+    .level = 0,
+    .type = TYPE_TRAP,
+    .color = TRAP_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {6, 6, 1, 9, 4, 2, 0, 6},
+    .description = gDescription_LightswornJudgement,
+  },
+  [0x06BC] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -10607,7 +12973,7 @@
     .password = {3, 0, 5, 0, 2, 1, 8, 1},
     .description = gDescription_LightswornSabre,
   },
-  [0x0614] = {
+  [0x06BD] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -10621,7 +12987,7 @@
     .password = {5, 2, 6, 6, 5, 5, 4, 2},
     .description = gDescription_LightswornSanctuary,
   },
-  [0x0615] = {
+  [0x06BE] = {
     .atk = 1000,
     .def = 1000,
     .cost = 87,
@@ -10635,7 +13001,21 @@
     .password = {9, 5, 5, 0, 3, 6, 8, 7},
     .description = gDescription_LuminaLightswornSummoner,
   },
-  [0x0616] = {
+  [0x06BF] = {
+    .atk = 1000,
+    .def = 1000,
+    .cost = 87,
+    .attribute = ATTRIBUTE_SHADOW,
+    .level = 3,
+    .type = TYPE_SPELLCASTER,
+    .color = EFFECT_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {5, 6, 1, 6, 6, 1, 5, 0},
+    .description = gDescription_LuminaTwilightswornShaman,
+  },
+  [0x06C0] = {
     .atk = 1700,
     .def = 200,
     .cost = 260,
@@ -10649,7 +13029,35 @@
     .password = {2, 2, 6, 2, 4, 3, 7, 3},
     .description = gDescription_LylaLightswornSorceress,
   },
-  [0x0617] = {
+  [0x06C1] = {
+    .atk = 1700,
+    .def = 200,
+    .cost = 260,
+    .attribute = ATTRIBUTE_SHADOW,
+    .level = 4,
+    .type = TYPE_SPELLCASTER,
+    .color = EFFECT_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {1, 0, 0, 7, 1, 1, 5, 1},
+    .description = gDescription_LylaTwilightswornEnchantress,
+  },
+  [0x06C2] = {
+    .atk = 65535,
+    .def = 65535,
+    .cost = 15,
+    .attribute = 0,
+    .level = 0,
+    .type = TYPE_SPELL,
+    .color = SPELL_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {2, 4, 0, 3, 7, 7, 0, 2},
+    .description = gDescription_MarchOfTheDarkBrigade,
+  },
+  [0x06C3] = {
     .atk = 2600,
     .def = 2000,
     .cost = 150,
@@ -10663,7 +13071,7 @@
     .password = {0, 4, 7, 7, 9, 8, 2, 3},
     .description = gDescription_MichaelTheArchLightsworn,
   },
-  [0x0618] = {
+  [0x06C4] = {
     .atk = 800,
     .def = 200,
     .cost = 87,
@@ -10677,7 +13085,21 @@
     .password = {4, 0, 1, 6, 4, 4, 2, 1},
     .description = gDescription_MinervaLightswornMaiden,
   },
-  [0x0619] = {
+  [0x06C5] = {
+    .atk = 2800,
+    .def = 1800,
+    .cost = 150,
+    .attribute = ATTRIBUTE_LIGHT,
+    .level = 8,
+    .type = TYPE_FAIRY,
+    .color = SYNCHRO_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {1, 8, 8, 4, 3, 2, 9, 1},
+    .description = gDescription_MinervaTheAthenianLightsworn,
+  },
+  [0x06C6] = {
     .atk = 2000,
     .def = 800,
     .cost = 20,
@@ -10691,7 +13113,7 @@
     .password = {3, 0, 1, 0, 0, 5, 5, 1},
     .description = gDescription_MinervaTheExhaltedLightsworn,
   },
-  [0x061A] = {
+  [0x06C7] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -10705,7 +13127,7 @@
     .password = {3, 5, 2, 5, 5, 4, 5, 6},
     .description = gDescription_MiracleContact,
   },
-  [0x061B] = {
+  [0x06C8] = {
     .atk = 0,
     .def = 0,
     .cost = 0,
@@ -10719,7 +13141,7 @@
     .password = {9, 7, 4, 5, 2, 8, 1, 8},
     .description = gDescription_MoonToken,
   },
-  [0x061C] = {
+  [0x06C9] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -10733,7 +13155,7 @@
     .password = {4, 2, 0, 1, 5, 6, 3, 5},
     .description = gDescription_NeoSpace,
   },
-  [0x061D] = {
+  [0x06CA] = {
     .atk = 800,
     .def = 1800,
     .cost = 319,
@@ -10747,7 +13169,7 @@
     .password = {8, 5, 8, 4, 0, 6, 0, 8},
     .description = gDescription_NeoSpaceConnector,
   },
-  [0x061E] = {
+  [0x06CB] = {
     .atk = 800,
     .def = 600,
     .cost = 59,
@@ -10761,7 +13183,7 @@
     .password = {5, 4, 9, 5, 9, 8, 6, 5},
     .description = gDescription_NeoSpacianAirHummingbird,
   },
-  [0x061F] = {
+  [0x06CC] = {
     .atk = 600,
     .def = 800,
     .cost = 65,
@@ -10775,7 +13197,7 @@
     .password = {1, 7, 9, 5, 5, 7, 6, 6},
     .description = gDescription_NeoSpacianAquaDolphin,
   },
-  [0x0620] = {
+  [0x06CD] = {
     .atk = 1000,
     .def = 500,
     .cost = 87,
@@ -10789,7 +13211,7 @@
     .password = {4, 3, 2, 3, 7, 2, 7, 3},
     .description = gDescription_NeoSpacianDarkPanther,
   },
-  [0x0621] = {
+  [0x06CE] = {
     .atk = 500,
     .def = 500,
     .cost = 87,
@@ -10803,7 +13225,7 @@
     .password = {8, 9, 6, 2, 1, 9, 2, 2},
     .description = gDescription_NeoSpacianFlareScarab,
   },
-  [0x0622] = {
+  [0x06CF] = {
     .atk = 300,
     .def = 900,
     .cost = 121,
@@ -10817,7 +13239,7 @@
     .password = {1, 7, 7, 3, 2, 2, 7, 8},
     .description = gDescription_NeoSpacianGlowMoss,
   },
-  [0x0623] = {
+  [0x06D0] = {
     .atk = 900,
     .def = 300,
     .cost = 87,
@@ -10831,7 +13253,35 @@
     .password = {8, 0, 3, 4, 4, 5, 6, 9},
     .description = gDescription_NeoSpacianGrandMole,
   },
-  [0x0624] = {
+  [0x06D1] = {
+    .atk = 900,
+    .def = 1100,
+    .cost = 150,
+    .attribute = ATTRIBUTE_WATER,
+    .level = 4,
+    .type = TYPE_WARRIOR,
+    .color = FUSION_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {7, 8, 7, 3, 4, 2, 5, 4},
+    .description = gDescription_NeoSpacianMarineDolphin,
+  },
+  [0x06D2] = {
+    .atk = 500,
+    .def = 1100,
+    .cost = 150,
+    .attribute = ATTRIBUTE_LIGHT,
+    .level = 4,
+    .type = TYPE_PLANT,
+    .color = FUSION_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {1, 3, 8, 5, 7, 9, 3, 0},
+    .description = gDescription_NeoSpacianTwinkleMoss,
+  },
+  [0x06D3] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -10845,7 +13295,7 @@
     .password = {8, 1, 9, 1, 3, 5, 1, 0},
     .description = gDescription_Nex,
   },
-  [0x0625] = {
+  [0x06D4] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -10859,7 +13309,7 @@
     .password = {7, 4, 4, 1, 4, 8, 8, 5},
     .description = gDescription_Next,
   },
-  [0x0626] = {
+  [0x06D5] = {
     .atk = 65535,
     .def = 65535,
     .cost = 150,
@@ -10873,7 +13323,21 @@
     .password = {0, 0, 0, 0, 0, 0, 0, 0},
     .description = gDescription_PentacleOfAce,
   },
-  [0x0627] = {
+  [0x06D6] = {
+    .atk = 3000,
+    .def = 2600,
+    .cost = 95,
+    .attribute = ATTRIBUTE_SHADOW,
+    .level = 8,
+    .type = TYPE_DRAGON,
+    .color = EFFECT_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {1, 9, 9, 5, 9, 5, 6, 3},
+    .description = gDescription_PunishmentDragon,
+  },
+  [0x06D7] = {
     .atk = 1700,
     .def = 1000,
     .cost = 233,
@@ -10887,7 +13351,7 @@
     .password = {7, 7, 5, 5, 8, 5, 3, 6},
     .description = gDescription_RaidenHandOfTheLightsworn,
   },
-  [0x0628] = {
+  [0x06D8] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -10901,7 +13365,7 @@
     .password = {3, 6, 0, 9, 9, 6, 2, 0},
     .description = gDescription_RealmOfLight,
   },
-  [0x0629] = {
+  [0x06D9] = {
     .atk = 300,
     .def = 100,
     .cost = 150,
@@ -10915,7 +13379,7 @@
     .password = {1, 4, 8, 7, 8, 8, 7, 1},
     .description = gDescription_RescueCat,
   },
-  [0x062A] = {
+  [0x06DA] = {
     .atk = 300,
     .def = 100,
     .cost = 150,
@@ -10929,7 +13393,7 @@
     .password = {8, 5, 1, 3, 8, 7, 1, 6},
     .description = gDescription_RescueRabbit,
   },
-  [0x062B] = {
+  [0x06DB] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -10943,7 +13407,7 @@
     .password = {3, 6, 6, 9, 0, 0, 1, 8},
     .description = gDescription_ReversalOfFate,
   },
-  [0x062C] = {
+  [0x06DC] = {
     .atk = 100,
     .def = 100,
     .cost = 29,
@@ -10957,7 +13421,7 @@
     .password = {3, 8, 8, 1, 5, 0, 6, 9},
     .description = gDescription_RinyanLightswornRogue,
   },
-  [0x062D] = {
+  [0x06DD] = {
     .atk = 200,
     .def = 100,
     .cost = 29,
@@ -10971,7 +13435,21 @@
     .password = {2, 1, 5, 0, 2, 7, 9, 6},
     .description = gDescription_RykoLightswornHunter,
   },
-  [0x062E] = {
+  [0x06DE] = {
+    .atk = 200,
+    .def = 100,
+    .cost = 29,
+    .attribute = ATTRIBUTE_SHADOW,
+    .level = 2,
+    .type = TYPE_BEAST,
+    .color = EFFECT_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {8, 3, 5, 5, 0, 8, 6, 9},
+    .description = gDescription_RykoTwilightswornFighter,
+  },
+  [0x06DF] = {
     .atk = 400,
     .def = 1400,
     .cost = 183,
@@ -10985,7 +13463,7 @@
     .password = {0, 2, 4, 2, 0, 9, 2, 1},
     .description = gDescription_ShireLightswornSpirit,
   },
-  [0x062F] = {
+  [0x06E0] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -10999,7 +13477,7 @@
     .password = {0, 0, 6, 9, 1, 9, 2, 5},
     .description = gDescription_SolarRecharge,
   },
-  [0x0630] = {
+  [0x06E1] = {
     .atk = 65535,
     .def = 65535,
     .cost = 150,
@@ -11013,7 +13491,49 @@
     .password = {0, 0, 0, 0, 0, 0, 0, 0},
     .description = gDescription_SuitOfSwordX,
   },
-  [0x0631] = {
+  [0x06E2] = {
+    .atk = 900,
+    .def = 600,
+    .cost = 121,
+    .attribute = ATTRIBUTE_EARTH,
+    .level = 4,
+    .type = TYPE_BEAST,
+    .color = EFFECT_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {6, 2, 0, 7, 6, 2, 5, 2},
+    .description = gDescription_TestBear,
+  },
+  [0x06E3] = {
+    .atk = 800,
+    .def = 0,
+    .cost = 16,
+    .attribute = ATTRIBUTE_EARTH,
+    .level = 0,
+    .type = TYPE_BEAST,
+    .color = LINK_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {6, 6, 8, 6, 3, 3, 7, 4},
+    .description = gDescription_TestPanther,
+  },
+  [0x06E4] = {
+    .atk = 600,
+    .def = 300,
+    .cost = 19,
+    .attribute = ATTRIBUTE_EARTH,
+    .level = 3,
+    .type = TYPE_BEAST,
+    .color = EFFECT_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {9, 2, 3, 7, 3, 0, 0, 6},
+    .description = gDescription_TestTiger,
+  },
+  [0x06E5] = {
     .atk = 65535,
     .def = 65535,
     .cost = 150,
@@ -11027,7 +13547,7 @@
     .password = {0, 0, 0, 0, 0, 0, 0, 0},
     .description = gDescription_ThumbsDown,
   },
-  [0x0632] = {
+  [0x06E6] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -11041,7 +13561,7 @@
     .password = {6, 2, 7, 8, 4, 7, 1, 7},
     .description = gDescription_TourOfDoom,
   },
-  [0x0633] = {
+  [0x06E7] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -11055,7 +13575,35 @@
     .password = {7, 6, 3, 8, 4, 2, 8, 4},
     .description = gDescription_TrojanGladiatorBeast,
   },
-  [0x0634] = {
+  [0x06E8] = {
+    .atk = 65535,
+    .def = 65535,
+    .cost = 15,
+    .attribute = 0,
+    .level = 0,
+    .type = TYPE_TRAP,
+    .color = TRAP_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {8, 3, 7, 4, 7, 2, 5, 0},
+    .description = gDescription_TwilightCloth,
+  },
+  [0x06E9] = {
+    .atk = 65535,
+    .def = 65535,
+    .cost = 15,
+    .attribute = 0,
+    .level = 0,
+    .type = TYPE_TRAP,
+    .color = TRAP_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {5, 7, 3, 4, 8, 1, 4, 1},
+    .description = gDescription_TwilightEraser,
+  },
+  [0x06EA] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -11069,7 +13617,7 @@
     .password = {6, 0, 4, 3, 1, 4, 1, 7},
     .description = gDescription_TwlightTwinDragons,
   },
-  [0x0635] = {
+  [0x06EB] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -11083,7 +13631,21 @@
     .password = {3, 2, 2, 3, 3, 7, 4, 6},
     .description = gDescription_VanquishingLight,
   },
-  [0x0636] = {
+  [0x06EC] = {
+    .atk = 0,
+    .def = 1700,
+    .cost = 319,
+    .attribute = ATTRIBUTE_LIGHT,
+    .level = 4,
+    .type = TYPE_FIEND,
+    .color = EFFECT_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {9, 6, 5, 7, 6, 1, 8, 7},
+    .description = gDescription_WeissLightswornArchfiend,
+  },
+  [0x06ED] = {
     .atk = 2100,
     .def = 300,
     .cost = 350,
@@ -11097,7 +13659,7 @@
     .password = {5, 8, 9, 9, 6, 4, 3, 0},
     .description = gDescription_WulfLightswornBeast,
   },
-  [0x0637] = {
+  [0x06EE] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -11111,7 +13673,7 @@
     .password = {3, 0, 8, 3, 4, 9, 8, 8},
     .description = gDescription_AllOutAttacks,
   },
-  [0x0638] = {
+  [0x06EF] = {
     .atk = 2100,
     .def = 3000,
     .cost = 150,
@@ -11125,7 +13687,7 @@
     .password = {2, 5, 8, 6, 2, 6, 8, 1},
     .description = gDescription_AncientFairyDragon,
   },
-  [0x0639] = {
+  [0x06F0] = {
     .atk = 100,
     .def = 800,
     .cost = 183,
@@ -11139,7 +13701,21 @@
     .password = {3, 1, 5, 5, 7, 7, 8, 2},
     .description = gDescription_AncientGear,
   },
-  [0x063A] = {
+  [0x06F1] = {
+    .atk = 65535,
+    .def = 65535,
+    .cost = 15,
+    .attribute = 0,
+    .level = 0,
+    .type = TYPE_SPELL,
+    .color = SPELL_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {0, 4, 0, 6, 4, 9, 2, 5},
+    .description = gDescription_AncientGearAdvance,
+  },
+  [0x06F2] = {
     .atk = 2000,
     .def = 2000,
     .cost = 116,
@@ -11153,7 +13729,7 @@
     .password = {1, 0, 5, 0, 9, 3, 4, 0},
     .description = gDescription_AncientGearBeast,
   },
-  [0x063B] = {
+  [0x06F3] = {
     .atk = 500,
     .def = 500,
     .cost = 33,
@@ -11167,7 +13743,7 @@
     .password = {8, 0, 0, 4, 5, 5, 8, 3},
     .description = gDescription_AncientGearCannon,
   },
-  [0x063C] = {
+  [0x06F4] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -11181,7 +13757,49 @@
     .password = {9, 2, 0, 0, 1, 3, 0, 0},
     .description = gDescription_AncientGearCastle,
   },
-  [0x063D] = {
+  [0x06F5] = {
+    .atk = 500,
+    .def = 2000,
+    .cost = 319,
+    .attribute = ATTRIBUTE_EARTH,
+    .level = 4,
+    .type = TYPE_MACHINE,
+    .color = EFFECT_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {2, 7, 4, 8, 3, 9, 3, 5},
+    .description = gDescription_AncientGearCommander,
+  },
+  [0x06F6] = {
+    .atk = 3000,
+    .def = 3000,
+    .cost = 150,
+    .attribute = ATTRIBUTE_EARTH,
+    .level = 8,
+    .type = TYPE_MACHINE,
+    .color = EFFECT_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {6, 4, 6, 0, 3, 1, 8, 2},
+    .description = gDescription_AncientGearDarkGolem,
+  },
+  [0x06F7] = {
+    .atk = 500,
+    .def = 2500,
+    .cost = 589,
+    .attribute = ATTRIBUTE_EARTH,
+    .level = 5,
+    .type = TYPE_MACHINE,
+    .color = EFFECT_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {7, 5, 8, 9, 2, 1, 9, 4},
+    .description = gDescription_AncientGearDragon,
+  },
+  [0x06F8] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -11195,7 +13813,21 @@
     .password = {6, 7, 8, 2, 9, 2, 4, 9},
     .description = gDescription_AncientGearDrill,
   },
-  [0x063E] = {
+  [0x06F9] = {
+    .atk = 65535,
+    .def = 65535,
+    .cost = 15,
+    .attribute = 0,
+    .level = 0,
+    .type = TYPE_TRAP,
+    .color = TRAP_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {5, 3, 5, 4, 1, 8, 2, 2},
+    .description = gDescription_AncientGearDuel,
+  },
+  [0x06FA] = {
     .atk = 1500,
     .def = 1500,
     .cost = 41,
@@ -11209,7 +13841,7 @@
     .password = {0, 1, 9, 5, 3, 9, 2, 5},
     .description = gDescription_AncientGearEngineer,
   },
-  [0x063F] = {
+  [0x06FB] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -11223,7 +13855,7 @@
     .password = {0, 4, 4, 4, 6, 6, 7, 2},
     .description = gDescription_AncientGearExplosive,
   },
-  [0x0640] = {
+  [0x06FC] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -11237,7 +13869,7 @@
     .password = {3, 0, 4, 3, 5, 1, 4, 5},
     .description = gDescription_AncientGearFactory,
   },
-  [0x0641] = {
+  [0x06FD] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -11251,7 +13883,7 @@
     .password = {4, 0, 8, 3, 0, 3, 8, 7},
     .description = gDescription_AncientGearFist,
   },
-  [0x0642] = {
+  [0x06FE] = {
     .atk = 1600,
     .def = 500,
     .cost = 183,
@@ -11265,7 +13897,7 @@
     .password = {0, 1, 2, 7, 8, 4, 3, 1},
     .description = gDescription_AncientGearFrame,
   },
-  [0x0643] = {
+  [0x06FF] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -11279,7 +13911,7 @@
     .password = {6, 4, 0, 6, 1, 2, 8, 4},
     .description = gDescription_AncientGearFusion,
   },
-  [0x0644] = {
+  [0x0700] = {
     .atk = 2300,
     .def = 1300,
     .cost = 400,
@@ -11293,7 +13925,7 @@
     .password = {8, 6, 3, 2, 1, 2, 4, 8},
     .description = gDescription_AncientGearGadjiltronChimera,
   },
-  [0x0645] = {
+  [0x0701] = {
     .atk = 3000,
     .def = 2000,
     .cost = 58,
@@ -11307,7 +13939,7 @@
     .password = {5, 0, 9, 3, 3, 5, 3, 3},
     .description = gDescription_AncientGearGadjiltronDragon,
   },
-  [0x0646] = {
+  [0x0702] = {
     .atk = 3000,
     .def = 3000,
     .cost = 150,
@@ -11321,7 +13953,7 @@
     .password = {8, 3, 1, 0, 4, 7, 3, 1},
     .description = gDescription_AncientGearGolem,
   },
-  [0x0647] = {
+  [0x0703] = {
     .atk = 3000,
     .def = 3000,
     .cost = 150,
@@ -11335,7 +13967,7 @@
     .password = {9, 5, 7, 3, 5, 2, 1, 7},
     .description = gDescription_AncientGearGolemUltimatePound,
   },
-  [0x0648] = {
+  [0x0704] = {
     .atk = 1800,
     .def = 500,
     .cost = 289,
@@ -11349,7 +13981,21 @@
     .password = {3, 9, 3, 0, 3, 3, 5, 9},
     .description = gDescription_AncientGearKnight,
   },
-  [0x0649] = {
+  [0x0705] = {
+    .atk = 3300,
+    .def = 3300,
+    .cost = 55,
+    .attribute = ATTRIBUTE_EARTH,
+    .level = 9,
+    .type = TYPE_MACHINE,
+    .color = FUSION_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {3, 7, 6, 6, 3, 5, 3, 6},
+    .description = gDescription_AncientGearMegatonGolem,
+  },
+  [0x0706] = {
     .atk = 1300,
     .def = 1300,
     .cost = 161,
@@ -11363,7 +14009,7 @@
     .password = {5, 6, 0, 9, 4, 4, 4, 5},
     .description = gDescription_AncientGearSoldier,
   },
-  [0x064A] = {
+  [0x0707] = {
     .atk = 500,
     .def = 800,
     .cost = 150,
@@ -11377,7 +14023,7 @@
     .password = {3, 2, 7, 6, 2, 2, 0, 1},
     .description = gDescription_AncientGearStatue,
   },
-  [0x064B] = {
+  [0x0708] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -11391,7 +14037,21 @@
     .password = {3, 7, 4, 5, 7, 5, 3, 4},
     .description = gDescription_AncientGearTank,
   },
-  [0x064C] = {
+  [0x0709] = {
+    .atk = 1300,
+    .def = 1300,
+    .cost = 161,
+    .attribute = ATTRIBUTE_EARTH,
+    .level = 4,
+    .type = TYPE_MACHINE,
+    .color = EFFECT_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {9, 1, 0, 9, 8, 2, 3, 0},
+    .description = gDescription_AncientGearTanker,
+  },
+  [0x070A] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -11405,7 +14065,7 @@
     .password = {5, 9, 8, 1, 1, 9, 5, 5},
     .description = gDescription_AncientGearWorkshop,
   },
-  [0x064D] = {
+  [0x070B] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -11419,7 +14079,7 @@
     .password = {1, 1, 8, 3, 0, 9, 9, 6},
     .description = gDescription_AncientLeaf,
   },
-  [0x064E] = {
+  [0x070C] = {
     .atk = 2100,
     .def = 2000,
     .cost = 150,
@@ -11433,7 +14093,7 @@
     .password = {2, 5, 9, 5, 8, 4, 9, 1},
     .description = gDescription_AncientSacredWyvern,
   },
-  [0x064F] = {
+  [0x070D] = {
     .atk = 3800,
     .def = 2500,
     .cost = 58,
@@ -11447,7 +14107,7 @@
     .password = {0, 6, 1, 5, 0, 0, 4, 4},
     .description = gDescription_ArcanaKnightJoker,
   },
-  [0x0650] = {
+  [0x070E] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -11461,7 +14121,7 @@
     .password = {1, 7, 8, 9, 6, 3, 8, 4},
     .description = gDescription_ArcaneBarrier,
   },
-  [0x0651] = {
+  [0x070F] = {
     .atk = 0,
     .def = 0,
     .cost = 60,
@@ -11475,7 +14135,7 @@
     .password = {4, 3, 3, 7, 8, 0, 4, 8},
     .description = gDescription_ArmityleTheChaosPhantasm,
   },
-  [0x0652] = {
+  [0x0710] = {
     .atk = 500,
     .def = 500,
     .cost = 33,
@@ -11489,7 +14149,7 @@
     .password = {3, 6, 0, 4, 2, 0, 0, 4},
     .description = gDescription_Babycerasaurus,
   },
-  [0x0653] = {
+  [0x0711] = {
     .atk = 1000,
     .def = 1000,
     .cost = 150,
@@ -11503,7 +14163,7 @@
     .password = {7, 3, 3, 5, 6, 5, 0, 3},
     .description = gDescription_BarrierStatueOfTheStormwinds,
   },
-  [0x0654] = {
+  [0x0712] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -11517,7 +14177,7 @@
     .password = {3, 1, 2, 4, 5, 7, 8, 0},
     .description = gDescription_BattleMania,
   },
-  [0x0655] = {
+  [0x0713] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -11531,7 +14191,7 @@
     .password = {8, 4, 8, 0, 8, 3, 1, 3},
     .description = gDescription_BigEvolutionPill,
   },
-  [0x0656] = {
+  [0x0714] = {
     .atk = 2800,
     .def = 1600,
     .cost = 150,
@@ -11545,7 +14205,7 @@
     .password = {0, 9, 0, 1, 2, 9, 1, 6},
     .description = gDescription_BlackWingedDragon,
   },
-  [0x0657] = {
+  [0x0715] = {
     .atk = 3800,
     .def = 1200,
     .cost = 58,
@@ -11559,7 +14219,7 @@
     .password = {1, 9, 0, 2, 8, 3, 0, 7},
     .description = gDescription_BeastMachineKingBarbarosUr,
   },
-  [0x0658] = {
+  [0x0716] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -11573,7 +14233,7 @@
     .password = {9, 1, 6, 2, 3, 7, 1, 7},
     .description = gDescription_ChainStrike,
   },
-  [0x0659] = {
+  [0x0717] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -11587,7 +14247,7 @@
     .password = {0, 9, 9, 5, 2, 0, 8, 3},
     .description = gDescription_ChainSummoning,
   },
-  [0x065A] = {
+  [0x0718] = {
     .atk = 4500,
     .def = 3000,
     .cost = 55,
@@ -11601,7 +14261,7 @@
     .password = {5, 1, 7, 8, 8, 4, 1, 2},
     .description = gDescription_ChaosAncientGearGiant,
   },
-  [0x065B] = {
+  [0x0719] = {
     .atk = 2400,
     .def = 500,
     .cost = 150,
@@ -11615,7 +14275,7 @@
     .password = {4, 2, 5, 6, 6, 6, 0, 2},
     .description = gDescription_CoralDragon,
   },
-  [0x065C] = {
+  [0x071A] = {
     .atk = 2800,
     .def = 2600,
     .cost = 150,
@@ -11629,7 +14289,21 @@
     .password = {8, 0, 3, 2, 1, 1, 9, 7},
     .description = gDescription_CrimsonBlader,
   },
-  [0x065D] = {
+  [0x071B] = {
+    .atk = 0,
+    .def = 0,
+    .cost = 183,
+    .attribute = ATTRIBUTE_LIGHT,
+    .level = 12,
+    .type = TYPE_DRAGON,
+    .color = SYNCHRO_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {6, 3, 4, 3, 6, 9, 3, 1},
+    .description = gDescription_CrimsonDragon,
+  },
+  [0x071C] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -11643,7 +14317,7 @@
     .password = {0, 0, 0, 5, 6, 8, 8, 9},
     .description = gDescription_CrossDimensonalDuel,
   },
-  [0x065E] = {
+  [0x071D] = {
     .atk = 2100,
     .def = 1600,
     .cost = 20,
@@ -11657,7 +14331,21 @@
     .password = {1, 0, 4, 4, 3, 9, 5, 7},
     .description = gDescription_CyberDragonInfinity,
   },
-  [0x065F] = {
+  [0x071E] = {
+    .atk = 2600,
+    .def = 1400,
+    .cost = 150,
+    .attribute = ATTRIBUTE_WIND,
+    .level = 8,
+    .type = TYPE_WINGED_BEAST,
+    .color = SYNCHRO_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {6, 3, 2, 6, 1, 8, 3, 5},
+    .description = gDescription_CyberSlashHarpyLady,
+  },
+  [0x071F] = {
     .atk = 3000,
     .def = 1800,
     .cost = 58,
@@ -11671,7 +14359,21 @@
     .password = {6, 6, 2, 1, 4, 6, 7, 9},
     .description = gDescription_DarkHorus,
   },
-  [0x0660] = {
+  [0x0720] = {
+    .atk = 2000,
+    .def = 1700,
+    .cost = 86,
+    .attribute = ATTRIBUTE_SHADOW,
+    .level = 6,
+    .type = TYPE_SPELLCASTER,
+    .color = EFFECT_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {0, 2, 5, 0, 1, 6, 2, 4},
+    .description = gDescription_DarkMagicianGirlTheMagiciansApprentice,
+  },
+  [0x0721] = {
     .atk = 1200,
     .def = 1000,
     .cost = 400,
@@ -11685,7 +14387,7 @@
     .password = {3, 9, 3, 4, 3, 6, 1, 0},
     .description = gDescription_DarkblazeDragon,
   },
-  [0x0661] = {
+  [0x0722] = {
     .atk = 0,
     .def = 2000,
     .cost = 319,
@@ -11699,7 +14401,7 @@
     .password = {1, 3, 3, 1, 6, 3, 4, 6},
     .description = gDescription_BootUpSoldierDreadDynamo,
   },
-  [0x0662] = {
+  [0x0723] = {
     .atk = 2000,
     .def = 1500,
     .cost = 20,
@@ -11713,7 +14415,7 @@
     .password = {8, 2, 6, 3, 3, 0, 3, 9},
     .description = gDescription_CastelTheSkyblasterMusketeer,
   },
-  [0x0663] = {
+  [0x0724] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -11727,7 +14429,7 @@
     .password = {4, 4, 5, 8, 4, 7, 7, 5},
     .description = gDescription_DamageEqualsReptile,
   },
-  [0x0664] = {
+  [0x0725] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -11741,7 +14443,21 @@
     .password = {4, 7, 2, 2, 2, 5, 3, 6},
     .description = gDescription_DarkMagicianCircle,
   },
-  [0x0665] = {
+  [0x0726] = {
+    .atk = 2500,
+    .def = 2100,
+    .cost = 30,
+    .attribute = ATTRIBUTE_SHADOW,
+    .level = 7,
+    .type = TYPE_SPELLCASTER,
+    .color = EFFECT_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {0, 0, 3, 4, 2, 6, 7, 3},
+    .description = gDescription_DarkMagicianTheMagicianOfBlackChaos,
+  },
+  [0x0727] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -11755,7 +14471,7 @@
     .password = {3, 2, 4, 4, 1, 3, 1, 7},
     .description = gDescription_DeSynchro,
   },
-  [0x0666] = {
+  [0x0728] = {
     .atk = 2400,
     .def = 2000,
     .cost = 255,
@@ -11769,7 +14485,7 @@
     .password = {7, 2, 4, 2, 6, 6, 6, 2},
     .description = gDescription_DemiseKingOfArmageddon,
   },
-  [0x0667] = {
+  [0x0729] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -11783,7 +14499,7 @@
     .password = {6, 3, 7, 3, 0, 6, 2, 4},
     .description = gDescription_DoubleToolCD,
   },
-  [0x0668] = {
+  [0x072A] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -11797,7 +14513,7 @@
     .password = {0, 8, 1, 9, 8, 7, 1, 2},
     .description = gDescription_EndOfTheWorld,
   },
-  [0x0669] = {
+  [0x072B] = {
     .atk = 2300,
     .def = 1700,
     .cost = 20,
@@ -11811,7 +14527,7 @@
     .password = {4, 2, 7, 5, 2, 1, 4, 1},
     .description = gDescription_EvolzarDolkka,
   },
-  [0x066A] = {
+  [0x072C] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -11825,7 +14541,7 @@
     .password = {1, 7, 4, 8, 4, 4, 9, 9},
     .description = gDescription_ExchangeOfTheSpirit,
   },
-  [0x066B] = {
+  [0x072D] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -11839,7 +14555,7 @@
     .password = {0, 7, 0, 3, 0, 3, 4, 0},
     .description = gDescription_FactoryOfOneHundredMachines,
   },
-  [0x066C] = {
+  [0x072E] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -11853,7 +14569,7 @@
     .password = {0, 7, 1, 5, 3, 1, 1, 4},
     .description = gDescription_FieldBarrier,
   },
-  [0x066D] = {
+  [0x072F] = {
     .atk = 1500,
     .def = 1600,
     .cost = 207,
@@ -11867,7 +14583,7 @@
     .password = {4, 1, 0, 8, 9, 1, 2, 8},
     .description = gDescription_FlameRuler,
   },
-  [0x066E] = {
+  [0x0730] = {
     .atk = 200,
     .def = 1500,
     .cost = 400,
@@ -11881,7 +14597,7 @@
     .password = {5, 0, 0, 9, 1, 1, 9, 6},
     .description = gDescription_FormulaSynchron,
   },
-  [0x066F] = {
+  [0x0731] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -11895,7 +14611,7 @@
     .password = {2, 3, 8, 6, 9, 7, 3, 5},
     .description = gDescription_FossilExcavation,
   },
-  [0x0670] = {
+  [0x0732] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -11909,7 +14625,21 @@
     .password = {0, 8, 0, 2, 5, 9, 5, 0},
     .description = gDescription_GadgetBox,
   },
-  [0x0671] = {
+  [0x0733] = {
+    .atk = 0,
+    .def = 0,
+    .cost = 150,
+    .attribute = ATTRIBUTE_SHADOW,
+    .level = 8,
+    .type = TYPE_DRAGON,
+    .color = EFFECT_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {7, 1, 5, 2, 5, 2, 3, 2},
+    .description = gDescription_GandoraXTheDragonOfDestruction,
+  },
+  [0x0734] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -11923,7 +14653,7 @@
     .password = {3, 7, 6, 9, 4, 5, 4, 7},
     .description = gDescription_Geartown,
   },
-  [0x0672] = {
+  [0x0735] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -11937,7 +14667,7 @@
     .password = {3, 5, 2, 2, 4, 4, 4, 0},
     .description = gDescription_GladiatorProvingGround,
   },
-  [0x0673] = {
+  [0x0736] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -11951,7 +14681,7 @@
     .password = {3, 8, 4, 3, 0, 6, 7, 3},
     .description = gDescription_GrandConvergence,
   },
-  [0x0674] = {
+  [0x0737] = {
     .atk = 2500,
     .def = 2300,
     .cost = 30,
@@ -11965,7 +14695,7 @@
     .password = {7, 5, 2, 9, 2, 2, 5, 9},
     .description = gDescription_GreatPoseidonBeetle,
   },
-  [0x0675] = {
+  [0x0738] = {
     .atk = 2600,
     .def = 1800,
     .cost = 150,
@@ -11979,7 +14709,7 @@
     .password = {4, 6, 6, 6, 8, 2, 3, 7},
     .description = gDescription_GreenBaboonDefenderOfTheForest,
   },
-  [0x0676] = {
+  [0x0739] = {
     .atk = 2500,
     .def = 1700,
     .cost = 150,
@@ -11993,7 +14723,7 @@
     .password = {6, 5, 7, 4, 9, 0, 3, 5},
     .description = gDescription_GungnirDragonOfTheIceBarrier,
   },
-  [0x0677] = {
+  [0x073A] = {
     .atk = 600,
     .def = 1000,
     .cost = 400,
@@ -12007,7 +14737,7 @@
     .password = {7, 9, 6, 0, 6, 8, 3, 7},
     .description = gDescription_HeraldOfTheArcLight,
   },
-  [0x0678] = {
+  [0x073B] = {
     .atk = 2000,
     .def = 3000,
     .cost = 183,
@@ -12021,7 +14751,7 @@
     .password = {4, 8, 5, 4, 6, 3, 6, 8},
     .description = gDescription_HeraldOfUlimateness,
   },
-  [0x0679] = {
+  [0x073C] = {
     .atk = 1100,
     .def = 1900,
     .cost = 289,
@@ -12035,7 +14765,7 @@
     .password = {3, 7, 7, 4, 2, 4, 7, 8},
     .description = gDescription_Honest,
   },
-  [0x067A] = {
+  [0x073D] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -12049,7 +14779,7 @@
     .password = {7, 1, 4, 9, 0, 1, 2, 7},
     .description = gDescription_DragonsMirror,
   },
-  [0x067B] = {
+  [0x073E] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -12063,7 +14793,7 @@
     .password = {1, 1, 9, 2, 5, 5, 6, 9},
     .description = gDescription_HuntingInstinct,
   },
-  [0x067C] = {
+  [0x073F] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -12077,7 +14807,7 @@
     .password = {5, 3, 5, 6, 7, 0, 9, 5},
     .description = gDescription_IcarusAttack,
   },
-  [0x067D] = {
+  [0x0740] = {
     .atk = 1300,
     .def = 500,
     .cost = 150,
@@ -12091,7 +14821,7 @@
     .password = {6, 3, 9, 7, 7, 0, 0, 8},
     .description = gDescription_JunkSynchron,
   },
-  [0x067E] = {
+  [0x0741] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -12105,7 +14835,7 @@
     .password = {7, 4, 7, 4, 1, 4, 9, 4},
     .description = gDescription_LevelTuning,
   },
-  [0x067F] = {
+  [0x0742] = {
     .atk = 1800,
     .def = 1600,
     .cost = 20,
@@ -12119,7 +14849,7 @@
     .password = {9, 5, 9, 9, 2, 0, 8, 1},
     .description = gDescription_LeviairTheSeaDragon,
   },
-  [0x0680] = {
+  [0x0743] = {
     .atk = 2900,
     .def = 2400,
     .cost = 150,
@@ -12133,7 +14863,7 @@
     .password = {2, 5, 1, 6, 5, 0, 4, 7},
     .description = gDescription_LifeStreamDragon,
   },
-  [0x0681] = {
+  [0x0744] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -12147,7 +14877,7 @@
     .password = {3, 0, 2, 4, 1, 3, 1, 4},
     .description = gDescription_MacroCosmos,
   },
-  [0x0682] = {
+  [0x0745] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -12161,7 +14891,7 @@
     .password = {9, 6, 0, 0, 8, 7, 1, 3},
     .description = gDescription_MagicalArmShield,
   },
-  [0x0683] = {
+  [0x0746] = {
     .atk = 2000,
     .def = 1000,
     .cost = 400,
@@ -12175,7 +14905,7 @@
     .password = {0, 8, 0, 3, 4, 6, 9, 7},
     .description = gDescription_MagicalMarionette,
   },
-  [0x0684] = {
+  [0x0747] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -12189,7 +14919,7 @@
     .password = {0, 0, 0, 5, 0, 7, 5, 5},
     .description = gDescription_MagiciansCircle,
   },
-  [0x0685] = {
+  [0x0748] = {
     .atk = 1400,
     .def = 600,
     .cost = 72,
@@ -12203,7 +14933,7 @@
     .password = {3, 6, 7, 5, 0, 4, 1, 2},
     .description = gDescription_MagnaDrago,
   },
-  [0x0686] = {
+  [0x0749] = {
     .atk = 1600,
     .def = 600,
     .cost = 289,
@@ -12217,7 +14947,7 @@
     .password = {1, 5, 9, 6, 0, 6, 4, 1},
     .description = gDescription_MirageDragon,
   },
-  [0x0687] = {
+  [0x074A] = {
     .atk = 0,
     .def = 0,
     .cost = 150,
@@ -12231,7 +14961,7 @@
     .password = {2, 3, 3, 0, 3, 0, 7, 2},
     .description = gDescription_MontageDragon,
   },
-  [0x0688] = {
+  [0x074B] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -12245,7 +14975,7 @@
     .password = {4, 4, 4, 2, 4, 0, 9, 5},
     .description = gDescription_MorphtronicAccelerator,
   },
-  [0x0689] = {
+  [0x074C] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -12259,7 +14989,7 @@
     .password = {8, 5, 1, 0, 1, 2, 2, 8},
     .description = gDescription_MorphtronicBind,
   },
-  [0x068A] = {
+  [0x074D] = {
     .atk = 500,
     .def = 1800,
     .cost = 183,
@@ -12273,7 +15003,7 @@
     .password = {4, 8, 3, 8, 1, 2, 6, 8},
     .description = gDescription_MorphtronicBoarden,
   },
-  [0x068B] = {
+  [0x074E] = {
     .atk = 1200,
     .def = 400,
     .cost = 150,
@@ -12287,7 +15017,7 @@
     .password = {9, 2, 7, 2, 0, 5, 6, 4},
     .description = gDescription_MorphtronicBoomboxen,
   },
-  [0x068C] = {
+  [0x074F] = {
     .atk = 800,
     .def = 600,
     .cost = 53,
@@ -12301,7 +15031,7 @@
     .password = {2, 8, 1, 2, 4, 2, 6, 3},
     .description = gDescription_MorphtronicCameran,
   },
-  [0x068D] = {
+  [0x0750] = {
     .atk = 100,
     .def = 100,
     .cost = 75,
@@ -12315,7 +15045,7 @@
     .password = {9, 3, 5, 4, 2, 1, 0, 2},
     .description = gDescription_MorphtronicCelfon,
   },
-  [0x068E] = {
+  [0x0751] = {
     .atk = 600,
     .def = 1100,
     .cost = 150,
@@ -12329,7 +15059,7 @@
     .password = {9, 1, 6, 0, 7, 9, 7, 6},
     .description = gDescription_MorphtronicClocken,
   },
-  [0x068F] = {
+  [0x0752] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -12343,7 +15073,7 @@
     .password = {9, 0, 6, 5, 9, 2, 5, 9},
     .description = gDescription_MorphtronicConverter,
   },
-  [0x0690] = {
+  [0x0753] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -12357,7 +15087,7 @@
     .password = {7, 0, 4, 2, 3, 7, 9, 4},
     .description = gDescription_MorphtronicCord,
   },
-  [0x0691] = {
+  [0x0754] = {
     .atk = 1200,
     .def = 600,
     .cost = 87,
@@ -12371,7 +15101,7 @@
     .password = {6, 6, 3, 3, 1, 8, 5, 5},
     .description = gDescription_MorphtronicDatatron,
   },
-  [0x0692] = {
+  [0x0755] = {
     .atk = 1200,
     .def = 1800,
     .cost = 400,
@@ -12385,7 +15115,7 @@
     .password = {3, 7, 2, 6, 0, 9, 4, 6},
     .description = gDescription_MorphtronicEarfon,
   },
-  [0x0693] = {
+  [0x0756] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -12399,7 +15129,7 @@
     .password = {0, 7, 8, 1, 7, 7, 0, 3},
     .description = gDescription_MorphtronicEngine,
   },
-  [0x0694] = {
+  [0x0757] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -12413,7 +15143,7 @@
     .password = {7, 7, 2, 2, 9, 9, 1, 0},
     .description = gDescription_MorphtronicForcefield,
   },
-  [0x0695] = {
+  [0x0758] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -12427,7 +15157,7 @@
     .password = {4, 4, 4, 1, 3, 6, 5, 4},
     .description = gDescription_MorphtronicImpactReturn,
   },
-  [0x0696] = {
+  [0x0759] = {
     .atk = 200,
     .def = 200,
     .cost = 16,
@@ -12441,7 +15171,7 @@
     .password = {7, 6, 8, 6, 5, 6, 1, 1},
     .description = gDescription_MorphtronicLantron,
   },
-  [0x0697] = {
+  [0x075A] = {
     .atk = 800,
     .def = 800,
     .cost = 65,
@@ -12455,7 +15185,7 @@
     .password = {2, 9, 9, 4, 7, 7, 5, 1},
     .description = gDescription_MorphtronicMagnen,
   },
-  [0x0698] = {
+  [0x075B] = {
     .atk = 100,
     .def = 100,
     .cost = 75,
@@ -12469,7 +15199,7 @@
     .password = {4, 5, 5, 9, 3, 0, 0, 5},
     .description = gDescription_MorphtronicMagnenBar,
   },
-  [0x0699] = {
+  [0x075C] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -12483,7 +15213,7 @@
     .password = {5, 6, 0, 7, 4, 3, 5, 8},
     .description = gDescription_MorphtronicMap,
   },
-  [0x069A] = {
+  [0x075D] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -12497,7 +15227,7 @@
     .password = {2, 8, 2, 8, 4, 9, 0, 2},
     .description = gDescription_MorphtronicMonitron,
   },
-  [0x069B] = {
+  [0x075E] = {
     .atk = 1000,
     .def = 900,
     .cost = 150,
@@ -12511,7 +15241,7 @@
     .password = {5, 5, 1, 1, 9, 2, 7, 8},
     .description = gDescription_MorphtronicRadion,
   },
-  [0x069C] = {
+  [0x075F] = {
     .atk = 300,
     .def = 1200,
     .cost = 183,
@@ -12525,7 +15255,7 @@
     .password = {5, 7, 1, 0, 8, 2, 0, 2},
     .description = gDescription_MorphtronicRemoten,
   },
-  [0x069D] = {
+  [0x0760] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -12539,7 +15269,7 @@
     .password = {9, 0, 2, 3, 9, 7, 2, 3},
     .description = gDescription_MorphtronicRepairUnit,
   },
-  [0x069E] = {
+  [0x0761] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -12553,7 +15283,7 @@
     .password = {2, 0, 6, 8, 6, 7, 5, 9},
     .description = gDescription_MorphtronicRustyEngine,
   },
-  [0x069F] = {
+  [0x0762] = {
     .atk = 1500,
     .def = 600,
     .cost = 400,
@@ -12567,7 +15297,7 @@
     .password = {0, 1, 8, 7, 6, 8, 4, 1},
     .description = gDescription_MorphtronicScannen,
   },
-  [0x06A0] = {
+  [0x0763] = {
     .atk = 800,
     .def = 1400,
     .cost = 161,
@@ -12581,7 +15311,7 @@
     .password = {1, 0, 5, 9, 1, 9, 1, 9},
     .description = gDescription_MorphtronicScopen,
   },
-  [0x06A1] = {
+  [0x0764] = {
     .atk = 1200,
     .def = 800,
     .cost = 121,
@@ -12595,7 +15325,7 @@
     .password = {7, 5, 7, 7, 5, 8, 6, 7},
     .description = gDescription_MorphtronicSlingen,
   },
-  [0x06A2] = {
+  [0x0765] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -12609,7 +15339,7 @@
     .password = {1, 4, 6, 1, 3, 0, 2, 9},
     .description = gDescription_MorphtronicMixup,
   },
-  [0x06A3] = {
+  [0x0766] = {
     .atk = 100,
     .def = 100,
     .cost = 75,
@@ -12623,7 +15353,7 @@
     .password = {1, 5, 5, 2, 1, 0, 2, 7},
     .description = gDescription_MorphtronicSmartfon,
   },
-  [0x06A4] = {
+  [0x0767] = {
     .atk = 1400,
     .def = 1000,
     .cost = 161,
@@ -12637,7 +15367,7 @@
     .password = {0, 2, 2, 5, 0, 2, 6, 6},
     .description = gDescription_MorphtronicStaplen,
   },
-  [0x06A5] = {
+  [0x0768] = {
     .atk = 100,
     .def = 100,
     .cost = 75,
@@ -12651,7 +15381,7 @@
     .password = {3, 8, 0, 8, 2, 4, 3, 7},
     .description = gDescription_MorphtronicTelefon,
   },
-  [0x06A6] = {
+  [0x0769] = {
     .atk = 0,
     .def = 0,
     .cost = 183,
@@ -12665,7 +15395,7 @@
     .password = {4, 8, 8, 6, 8, 9, 9, 4},
     .description = gDescription_MorphtronicVacuumen,
   },
-  [0x06A7] = {
+  [0x076A] = {
     .atk = 1000,
     .def = 1000,
     .cost = 150,
@@ -12679,7 +15409,7 @@
     .password = {8, 4, 5, 9, 2, 8, 0, 0},
     .description = gDescription_MorphtronicVideon,
   },
-  [0x06A8] = {
+  [0x076B] = {
     .atk = 2200,
     .def = 1700,
     .cost = 400,
@@ -12693,7 +15423,7 @@
     .password = {3, 3, 1, 9, 8, 8, 3, 7},
     .description = gDescription_NaturiaBeast,
   },
-  [0x06A9] = {
+  [0x076C] = {
     .atk = 2800,
     .def = 1800,
     .cost = 150,
@@ -12707,7 +15437,7 @@
     .password = {1, 8, 0, 1, 3, 0, 9, 0},
     .description = gDescription_NitroWarrior,
   },
-  [0x06AA] = {
+  [0x076D] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -12721,7 +15451,21 @@
     .password = {1, 9, 8, 4, 4, 9, 9, 5},
     .description = gDescription_PowerFilter,
   },
-  [0x06AB] = {
+  [0x076E] = {
+    .atk = 2500,
+    .def = 2300,
+    .cost = 183,
+    .attribute = ATTRIBUTE_EARTH,
+    .level = 9,
+    .type = TYPE_MACHINE,
+    .color = SYNCHRO_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {6, 3, 2, 6, 5, 5, 5, 4},
+    .description = gDescription_PowerToolBraverDragon,
+  },
+  [0x076F] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -12735,7 +15479,7 @@
     .password = {7, 7, 5, 8, 4, 0, 1, 2},
     .description = gDescription_PseudoSpace,
   },
-  [0x06AC] = {
+  [0x0770] = {
     .atk = 4000,
     .def = 0,
     .cost = 229,
@@ -12749,7 +15493,21 @@
     .password = {7, 9, 4, 0, 7, 9, 7, 5},
     .description = gDescription_RainbowDarkDragon,
   },
-  [0x06AD] = {
+  [0x0771] = {
+    .atk = 1600,
+    .def = 800,
+    .cost = 150,
+    .attribute = ATTRIBUTE_LIGHT,
+    .level = 4,
+    .type = TYPE_MACHINE,
+    .color = EFFECT_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {7, 1, 9, 7, 1, 5, 5, 4},
+    .description = gDescription_RoadSynchron,
+  },
+  [0x0772] = {
     .atk = 3000,
     .def = 1500,
     .cost = 150,
@@ -12763,7 +15521,7 @@
     .password = {0, 2, 3, 2, 2, 4, 2, 1},
     .description = gDescription_RoadWarrior,
   },
-  [0x06AE] = {
+  [0x0773] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -12777,7 +15535,7 @@
     .password = {9, 8, 4, 2, 7, 5, 7, 7},
     .description = gDescription_ScrapIronScarecrow,
   },
-  [0x06AF] = {
+  [0x0774] = {
     .atk = 1000,
     .def = 1000,
     .cost = 150,
@@ -12791,7 +15549,7 @@
     .password = {7, 3, 6, 6, 5, 1, 4, 6},
     .description = gDescription_SilentMagicianLv4,
   },
-  [0x06B0] = {
+  [0x0775] = {
     .atk = 3500,
     .def = 1000,
     .cost = 58,
@@ -12805,7 +15563,21 @@
     .password = {7, 2, 4, 4, 3, 5, 6, 8},
     .description = gDescription_SilentMagicianLv8,
   },
-  [0x06B1] = {
+  [0x0776] = {
+    .atk = 2900,
+    .def = 2000,
+    .cost = 58,
+    .attribute = ATTRIBUTE_WIND,
+    .level = 8,
+    .type = TYPE_WINGED_BEAST,
+    .color = EFFECT_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {8, 6, 4, 8, 9, 1, 8, 2},
+    .description = gDescription_SimorghBirdOfAncestry,
+  },
+  [0x0777] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -12819,7 +15591,7 @@
     .password = {7, 4, 4, 0, 2, 4, 1, 4},
     .description = gDescription_SpellChronicle,
   },
-  [0x06B2] = {
+  [0x0778] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -12833,7 +15605,7 @@
     .password = {0, 0, 3, 1, 3, 5, 1, 3},
     .description = gDescription_SpellGear,
   },
-  [0x06B3] = {
+  [0x0779] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -12847,7 +15619,7 @@
     .password = {0, 0, 0, 0, 0, 0, 0, 0},
     .description = gDescription_OverflowingTreasure,
   },
-  [0x06B4] = {
+  [0x077A] = {
     .atk = 600,
     .def = 200,
     .cost = 19,
@@ -12861,7 +15633,7 @@
     .password = {9, 3, 1, 8, 7, 5, 6, 8},
     .description = gDescription_SpellStriker,
   },
-  [0x06B5] = {
+  [0x077B] = {
     .atk = 2400,
     .def = 1800,
     .cost = 400,
@@ -12875,7 +15647,7 @@
     .password = {9, 0, 9, 5, 3, 3, 2, 0},
     .description = gDescription_TGHyperLibrarian,
   },
-  [0x06B6] = {
+  [0x077C] = {
     .atk = 1700,
     .def = 500,
     .cost = 400,
@@ -12889,7 +15661,21 @@
     .password = {5, 5, 8, 6, 3, 2, 4, 5},
     .description = gDescription_Tatsunoko,
   },
-  [0x06B7] = {
+  [0x077D] = {
+    .atk = 2400,
+    .def = 2000,
+    .cost = 20,
+    .attribute = ATTRIBUTE_SHADOW,
+    .level = 4,
+    .type = TYPE_SPELLCASTER,
+    .color = XYZ_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {5, 5, 2, 8, 5, 8, 4, 0},
+    .description = gDescription_TimeThiefRedoer,
+  },
+  [0x077E] = {
     .atk = 2700,
     .def = 2000,
     .cost = 183,
@@ -12903,7 +15689,7 @@
     .password = {5, 2, 6, 8, 7, 9, 1, 6},
     .description = gDescription_TrishulaDragonOfTheIceBarrier,
   },
-  [0x06B8] = {
+  [0x077F] = {
     .atk = 100,
     .def = 300,
     .cost = 19,
@@ -12917,7 +15703,7 @@
     .password = {9, 2, 6, 7, 6, 6, 3, 7},
     .description = gDescription_Tuningware,
   },
-  [0x06B9] = {
+  [0x0780] = {
     .atk = 0,
     .def = 0,
     .cost = 183,
@@ -12931,7 +15717,7 @@
     .password = {6, 0, 1, 8, 7, 7, 3, 9},
     .description = gDescription_TurboBooster,
   },
-  [0x06BA] = {
+  [0x0781] = {
     .atk = 0,
     .def = 0,
     .cost = 400,
@@ -12945,7 +15731,7 @@
     .password = {1, 3, 5, 7, 4, 6, 8, 7},
     .description = gDescription_TurboCannon,
   },
-  [0x06BB] = {
+  [0x0782] = {
     .atk = 0,
     .def = 0,
     .cost = 29,
@@ -12959,7 +15745,7 @@
     .password = {0, 6, 1, 4, 2, 2, 1, 3},
     .description = gDescription_TurboRocket,
   },
-  [0x06BC] = {
+  [0x0783] = {
     .atk = 100,
     .def = 500,
     .cost = 19,
@@ -12973,7 +15759,7 @@
     .password = {6, 7, 2, 7, 0, 0, 9, 5},
     .description = gDescription_TurboSynchron,
   },
-  [0x06BD] = {
+  [0x0784] = {
     .atk = 0,
     .def = 0,
     .cost = 150,
@@ -12987,7 +15773,7 @@
     .password = {8, 3, 2, 3, 5, 2, 6, 3},
     .description = gDescription_TyrannoInfinity,
   },
-  [0x06BE] = {
+  [0x0785] = {
     .atk = 4400,
     .def = 3400,
     .cost = 55,
@@ -13001,7 +15787,7 @@
     .password = {1, 2, 6, 5, 2, 6, 4, 3},
     .description = gDescription_UltimateAncientGearGolem,
   },
-  [0x06BF] = {
+  [0x0786] = {
     .atk = 3000,
     .def = 2200,
     .cost = 76,
@@ -13015,7 +15801,7 @@
     .password = {1, 5, 8, 9, 4, 0, 4, 8},
     .description = gDescription_UltimateTyranno,
   },
-  [0x06C0] = {
+  [0x0787] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -13029,7 +15815,7 @@
     .password = {6, 2, 9, 9, 1, 8, 8, 6},
     .description = gDescription_UnstableEvolution,
   },
-  [0x06C1] = {
+  [0x0788] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -13043,7 +15829,7 @@
     .password = {9, 4, 6, 3, 4, 4, 3, 3},
     .description = gDescription_UrgentTuning,
   },
-  [0x06C2] = {
+  [0x0789] = {
     .atk = 1900,
     .def = 1200,
     .cost = 260,
@@ -13057,7 +15843,7 @@
     .password = {4, 3, 7, 9, 7, 9, 0, 6},
     .description = gDescription_WarriorOfAtlantis,
   },
-  [0x06C3] = {
+  [0x078A] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -13071,7 +15857,7 @@
     .password = {4, 9, 6, 6, 9, 7, 3, 0},
     .description = gDescription_Waterhazard,
   },
-  [0x06C4] = {
+  [0x078B] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -13085,7 +15871,7 @@
     .password = {1, 0, 0, 3, 5, 7, 1, 7},
     .description = gDescription_WeaponChange,
   },
-  [0x06C5] = {
+  [0x078C] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -13099,7 +15885,7 @@
     .password = {0, 2, 0, 8, 4, 2, 3, 9},
     .description = gDescription_Wetlands,
   },
-  [0x06C6] = {
+  [0x078D] = {
     .atk = 1600,
     .def = 200,
     .cost = 150,
@@ -13113,7 +15899,7 @@
     .password = {9, 0, 5, 0, 8, 7, 6, 0},
     .description = gDescription_XSaberAirbellum,
   },
-  [0x06C7] = {
+  [0x078E] = {
     .atk = 500,
     .def = 300,
     .cost = 29,
@@ -13127,7 +15913,21 @@
     .password = {2, 4, 1, 4, 0, 0, 5, 9},
     .description = gDescription_ACatOfIllOmen,
   },
-  [0x06C8] = {
+  [0x078F] = {
+    .atk = 3200,
+    .def = 2800,
+    .cost = 55,
+    .attribute = ATTRIBUTE_EARTH,
+    .level = 10,
+    .type = TYPE_WARRIOR,
+    .color = FUSION_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {2, 3, 9, 6, 5, 0, 3, 3},
+    .description = gDescription_AmazonessAugusta,
+  },
+  [0x0790] = {
     .atk = 500,
     .def = 500,
     .cost = 33,
@@ -13141,7 +15941,21 @@
     .password = {1, 0, 9, 2, 8, 2, 2, 4},
     .description = gDescription_AmazonessBabyTiger,
   },
-  [0x06C9] = {
+  [0x0791] = {
+    .atk = 2800,
+    .def = 2400,
+    .cost = 58,
+    .attribute = ATTRIBUTE_EARTH,
+    .level = 8,
+    .type = TYPE_WARRIOR,
+    .color = FUSION_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {0, 4, 5, 9, 1, 2, 5, 0},
+    .description = gDescription_AmazonessEmpress,
+  },
+  [0x0792] = {
     .atk = 2500,
     .def = 2400,
     .cost = 9,
@@ -13155,7 +15969,49 @@
     .password = {6, 8, 5, 0, 7, 5, 4, 1},
     .description = gDescription_AmazonessPetLiger,
   },
-  [0x06CA] = {
+  [0x0793] = {
+    .atk = 2900,
+    .def = 2800,
+    .cost = 58,
+    .attribute = ATTRIBUTE_EARTH,
+    .level = 9,
+    .type = TYPE_BEAST,
+    .color = FUSION_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {5, 9, 3, 5, 3, 6, 4, 7},
+    .description = gDescription_AmazonessPetLigerKing,
+  },
+  [0x0794] = {
+    .atk = 1200,
+    .def = 900,
+    .cost = 121,
+    .attribute = ATTRIBUTE_EARTH,
+    .level = 3,
+    .type = TYPE_WARRIOR,
+    .color = EFFECT_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {8, 4, 5, 3, 9, 5, 2, 0},
+    .description = gDescription_AmazonessPrincess,
+  },
+  [0x0795] = {
+    .atk = 2400,
+    .def = 1800,
+    .cost = 279,
+    .attribute = ATTRIBUTE_EARTH,
+    .level = 6,
+    .type = TYPE_WARRIOR,
+    .color = EFFECT_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {1, 5, 9, 5, 1, 5, 3, 2},
+    .description = gDescription_AmazonessQueen,
+  },
+  [0x0796] = {
     .atk = 1400,
     .def = 700,
     .cost = 150,
@@ -13169,7 +16025,7 @@
     .password = {5, 3, 1, 6, 2, 8, 9, 8},
     .description = gDescription_AmazonessSage,
   },
-  [0x06CB] = {
+  [0x0797] = {
     .atk = 500,
     .def = 1100,
     .cost = 150,
@@ -13183,7 +16039,35 @@
     .password = {7, 1, 2, 0, 9, 5, 0, 0},
     .description = gDescription_AmazonessScouts,
   },
-  [0x06CC] = {
+  [0x0798] = {
+    .atk = 2400,
+    .def = 2000,
+    .cost = 279,
+    .attribute = ATTRIBUTE_WIND,
+    .level = 6,
+    .type = TYPE_WINGED_BEAST,
+    .color = EFFECT_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {1, 7, 5, 7, 3, 7, 3, 9},
+    .description = gDescription_AlectorSovereignOfBirds,
+  },
+  [0x0799] = {
+    .atk = 65535,
+    .def = 65535,
+    .cost = 15,
+    .attribute = 0,
+    .level = 0,
+    .type = TYPE_SPELL,
+    .color = SPELL_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {5, 7, 3, 1, 2, 3, 3, 3},
+    .description = gDescription_AmazonessCall,
+  },
+  [0x079A] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -13197,7 +16081,105 @@
     .password = {3, 6, 1, 0, 0, 1, 5, 4},
     .description = gDescription_AmazonessFightingSpirit,
   },
-  [0x06CD] = {
+  [0x079B] = {
+    .atk = 65535,
+    .def = 65535,
+    .cost = 15,
+    .attribute = 0,
+    .level = 0,
+    .type = TYPE_SPELL,
+    .color = SPELL_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {7, 9, 9, 6, 5, 3, 6, 0},
+    .description = gDescription_AmazonessHeirloom,
+  },
+  [0x079C] = {
+    .atk = 65535,
+    .def = 65535,
+    .cost = 15,
+    .attribute = 0,
+    .level = 0,
+    .type = TYPE_SPELL,
+    .color = SPELL_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {8, 6, 7, 5, 8, 7, 4, 6},
+    .description = gDescription_AmazonessSecretArts,
+  },
+  [0x079D] = {
+    .atk = 65535,
+    .def = 65535,
+    .cost = 15,
+    .attribute = 0,
+    .level = 0,
+    .type = TYPE_TRAP,
+    .color = TRAP_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {0, 7, 9, 3, 5, 0, 4, 3},
+    .description = gDescription_AegisOfTheOceanDragonLord,
+  },
+  [0x079E] = {
+    .atk = 65535,
+    .def = 65535,
+    .cost = 15,
+    .attribute = 0,
+    .level = 0,
+    .type = TYPE_TRAP,
+    .color = TRAP_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {2, 5, 3, 9, 6, 1, 5, 0},
+    .description = gDescription_AmazonessHall,
+  },
+  [0x079F] = {
+    .atk = 65535,
+    .def = 65535,
+    .cost = 15,
+    .attribute = 0,
+    .level = 0,
+    .type = TYPE_TRAP,
+    .color = TRAP_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {6, 2, 4, 8, 0, 1, 6, 8},
+    .description = gDescription_AmazonessHotSpring,
+  },
+  [0x07A0] = {
+    .atk = 65535,
+    .def = 65535,
+    .cost = 15,
+    .attribute = 0,
+    .level = 0,
+    .type = TYPE_TRAP,
+    .color = TRAP_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {8, 3, 4, 0, 7, 0, 3, 8},
+    .description = gDescription_AmazonessOnslaught,
+  },
+  [0x07A1] = {
+    .atk = 65535,
+    .def = 65535,
+    .cost = 15,
+    .attribute = 0,
+    .level = 0,
+    .type = TYPE_TRAP,
+    .color = TRAP_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {0, 6, 4, 5, 9, 4, 1, 9},
+    .description = gDescription_AmazonessShamanism,
+  },
+  [0x07A2] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -13211,7 +16193,21 @@
     .password = {8, 1, 3, 2, 5, 9, 0, 3},
     .description = gDescription_AmazonessSpellcaster,
   },
-  [0x06CE] = {
+  [0x07A3] = {
+    .atk = 65535,
+    .def = 65535,
+    .cost = 15,
+    .attribute = 0,
+    .level = 0,
+    .type = TYPE_SPELL,
+    .color = SPELL_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {0, 0, 7, 1, 2, 5, 5, 9},
+    .description = gDescription_AmazonessVillage,
+  },
+  [0x07A4] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -13225,7 +16221,7 @@
     .password = {3, 4, 2, 3, 6, 9, 6, 1},
     .description = gDescription_Ante,
   },
-  [0x06CF] = {
+  [0x07A5] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -13239,7 +16235,49 @@
     .password = {0, 7, 6, 5, 3, 2, 0, 7},
     .description = gDescription_AquaJet,
   },
-  [0x06D0] = {
+  [0x07A6] = {
+    .atk = 65535,
+    .def = 65535,
+    .cost = 15,
+    .attribute = 0,
+    .level = 0,
+    .type = TYPE_TRAP,
+    .color = TRAP_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {2, 2, 0, 8, 2, 1, 6, 3},
+    .description = gDescription_AmazonessWillpower,
+  },
+  [0x07A7] = {
+    .atk = 800,
+    .def = 1800,
+    .cost = 274,
+    .attribute = ATTRIBUTE_EARTH,
+    .level = 2,
+    .type = TYPE_WARRIOR,
+    .color = EFFECT_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {9, 7, 8, 7, 0, 3, 9, 4},
+    .description = gDescription_AmazonessSpiritualist,
+  },
+  [0x07A8] = {
+    .atk = 800,
+    .def = 1200,
+    .cost = 121,
+    .attribute = ATTRIBUTE_EARTH,
+    .level = 3,
+    .type = TYPE_WARRIOR,
+    .color = EFFECT_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {3, 1, 1, 0, 2, 4, 4, 7},
+    .description = gDescription_AmazonessSpy,
+  },
+  [0x07A9] = {
     .atk = 1500,
     .def = 1300,
     .cost = 183,
@@ -13253,7 +16291,21 @@
     .password = {8, 9, 5, 6, 7, 9, 9, 3},
     .description = gDescription_AmazonessTrainee,
   },
-  [0x06D1] = {
+  [0x07AA] = {
+    .atk = 1900,
+    .def = 0,
+    .cost = 400,
+    .attribute = ATTRIBUTE_EARTH,
+    .level = 5,
+    .type = TYPE_WARRIOR,
+    .color = EFFECT_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {5, 0, 4, 8, 6, 2, 8, 9},
+    .description = gDescription_AmazonessWarChief,
+  },
+  [0x07AB] = {
     .atk = 300,
     .def = 500,
     .cost = 183,
@@ -13267,7 +16319,7 @@
     .password = {2, 3, 9, 2, 7, 5, 6, 7},
     .description = gDescription_AnOwlOfLuck,
   },
-  [0x06D2] = {
+  [0x07AC] = {
     .atk = 1400,
     .def = 0,
     .cost = 150,
@@ -13281,7 +16333,7 @@
     .password = {0, 8, 0, 7, 8, 3, 6, 6},
     .description = gDescription_AtlanteanAttackSquad,
   },
-  [0x06D3] = {
+  [0x07AD] = {
     .atk = 1800,
     .def = 0,
     .cost = 260,
@@ -13295,7 +16347,7 @@
     .password = {7, 4, 3, 1, 1, 2, 2, 6},
     .description = gDescription_AtlanteanDragoons,
   },
-  [0x06D4] = {
+  [0x07AE] = {
     .atk = 0,
     .def = 1600,
     .cost = 274,
@@ -13309,7 +16361,7 @@
     .password = {3, 7, 1, 0, 4, 6, 3, 0},
     .description = gDescription_AtlanteanHeavyInfantry,
   },
-  [0x06D5] = {
+  [0x07AF] = {
     .atk = 1400,
     .def = 0,
     .cost = 150,
@@ -13323,7 +16375,7 @@
     .password = {0, 0, 7, 0, 6, 9, 2, 5},
     .description = gDescription_AtlanteanMarksman,
   },
-  [0x06D6] = {
+  [0x07B0] = {
     .atk = 3000,
     .def = 1200,
     .cost = 58,
@@ -13337,7 +16389,21 @@
     .password = {7, 8, 6, 5, 1, 1, 0, 5},
     .description = gDescription_BeastKingBarbaros,
   },
-  [0x06D7] = {
+  [0x07B1] = {
+    .atk = 2400,
+    .def = 0,
+    .cost = 150,
+    .attribute = ATTRIBUTE_LIGHT,
+    .level = 0,
+    .type = TYPE_FAIRY,
+    .color = LINK_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {4, 8, 5, 8, 9, 5, 8, 0},
+    .description = gDescription_CelestialKnightlordParshath,
+  },
+  [0x07B2] = {
     .atk = 2400,
     .def = 0,
     .cost = 195,
@@ -13351,7 +16417,7 @@
     .password = {7, 7, 2, 5, 2, 2, 1, 7},
     .description = gDescription_ChainsawInsect,
   },
-  [0x06D8] = {
+  [0x07B3] = {
     .atk = 100,
     .def = 100,
     .cost = 75,
@@ -13365,7 +16431,7 @@
     .password = {5, 0, 4, 1, 2, 1, 6, 6},
     .description = gDescription_CharmOfShabti,
   },
-  [0x06D9] = {
+  [0x07B4] = {
     .atk = 1600,
     .def = 900,
     .cost = 207,
@@ -13379,7 +16445,7 @@
     .password = {4, 0, 1, 3, 3, 5, 1, 1},
     .description = gDescription_BazooTheSoulEater,
   },
-  [0x06DA] = {
+  [0x07B5] = {
     .atk = 0,
     .def = 1800,
     .cost = 274,
@@ -13393,7 +16459,7 @@
     .password = {1, 4, 5, 5, 8, 1, 2, 7},
     .description = gDescription_AshBlossomAndJoyousSpring,
   },
-  [0x06DB] = {
+  [0x07B6] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -13407,7 +16473,7 @@
     .password = {7, 5, 6, 5, 2, 0, 8, 0},
     .description = gDescription_DoubleCyclone,
   },
-  [0x06DC] = {
+  [0x07B7] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -13421,7 +16487,7 @@
     .password = {2, 5, 7, 8, 9, 2, 9, 2},
     .description = gDescription_ForbiddenChalice,
   },
-  [0x06DD] = {
+  [0x07B8] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -13435,7 +16501,7 @@
     .password = {9, 6, 8, 6, 4, 8, 1, 1},
     .description = gDescription_ForbiddenDress,
   },
-  [0x06DE] = {
+  [0x07B9] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -13449,7 +16515,7 @@
     .password = {2, 7, 2, 4, 3, 1, 3, 0},
     .description = gDescription_ForbiddenLance,
   },
-  [0x06DF] = {
+  [0x07BA] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -13463,7 +16529,7 @@
     .password = {8, 0, 1, 9, 3, 3, 5, 5},
     .description = gDescription_DramaticRescue,
   },
-  [0x06E0] = {
+  [0x07BB] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -13477,7 +16543,7 @@
     .password = {4, 3, 8, 8, 9, 6, 3, 3},
     .description = gDescription_ForgottenTempleOfTheDeep,
   },
-  [0x06E1] = {
+  [0x07BC] = {
     .atk = 0,
     .def = 0,
     .cost = 150,
@@ -13491,7 +16557,7 @@
     .password = {9, 7, 8, 1, 1, 9, 0, 3},
     .description = gDescription_ClearViceDragon,
   },
-  [0x06E2] = {
+  [0x07BD] = {
     .atk = 2400,
     .def = 1000,
     .cost = 400,
@@ -13505,7 +16571,7 @@
     .password = {5, 9, 0, 2, 3, 5, 2, 3},
     .description = gDescription_CyberneticMagician,
   },
-  [0x06E3] = {
+  [0x07BE] = {
     .atk = 3000,
     .def = 2800,
     .cost = 183,
@@ -13519,7 +16585,7 @@
     .password = {5, 5, 6, 9, 0, 2, 5, 1},
     .description = gDescription_DarklordDesire,
   },
-  [0x06E4] = {
+  [0x07BF] = {
     .atk = 200,
     .def = 400,
     .cost = 29,
@@ -13533,7 +16599,7 @@
     .password = {7, 8, 8, 6, 8, 1, 1, 9},
     .description = gDescription_DeepSeaDiva,
   },
-  [0x06E5] = {
+  [0x07C0] = {
     .atk = 500,
     .def = 300,
     .cost = 29,
@@ -13547,7 +16613,7 @@
     .password = {9, 2, 9, 1, 9, 4, 2, 9},
     .description = gDescription_DivinerOfTheHerald,
   },
-  [0x06E6] = {
+  [0x07C1] = {
     .atk = 2000,
     .def = 2200,
     .cost = 58,
@@ -13561,7 +16627,7 @@
     .password = {1, 7, 4, 1, 2, 7, 2, 1},
     .description = gDescription_ElderEntityNorden,
   },
-  [0x06E7] = {
+  [0x07C2] = {
     .atk = 1700,
     .def = 1000,
     .cost = 233,
@@ -13575,7 +16641,7 @@
     .password = {7, 6, 9, 0, 9, 2, 7, 9},
     .description = gDescription_EnragedBattleOx,
   },
-  [0x06E8] = {
+  [0x07C3] = {
     .atk = 0,
     .def = 0,
     .cost = 150,
@@ -13589,7 +16655,7 @@
     .password = {0, 6, 6, 1, 4, 2, 2, 1},
     .description = gDescription_FogKing,
   },
-  [0x06E9] = {
+  [0x07C4] = {
     .atk = 2950,
     .def = 2800,
     .cost = 20,
@@ -13603,7 +16669,7 @@
     .password = {0, 9, 0, 5, 3, 1, 8, 7},
     .description = gDescription_GagagigoTheRisen,
   },
-  [0x06EA] = {
+  [0x07C5] = {
     .atk = 1500,
     .def = 1500,
     .cost = 41,
@@ -13617,7 +16683,7 @@
     .password = {2, 7, 4, 0, 8, 6, 0, 9},
     .description = gDescription_GoldenHomunculus,
   },
-  [0x06EB] = {
+  [0x07C6] = {
     .atk = 2800,
     .def = 2000,
     .cost = 43,
@@ -13631,7 +16697,7 @@
     .password = {5, 1, 6, 3, 2, 7, 9, 8},
     .description = gDescription_FusilierDragonTheDualModeBeast,
   },
-  [0x06EC] = {
+  [0x07C7] = {
     .atk = 2200,
     .def = 3000,
     .cost = 58,
@@ -13645,7 +16711,21 @@
     .password = {5, 5, 0, 6, 3, 7, 5, 1},
     .description = gDescription_GamecialTheSeaTurtleKaiju,
   },
-  [0x06ED] = {
+  [0x07C8] = {
+    .atk = 1700,
+    .def = 0,
+    .cost = 260,
+    .attribute = ATTRIBUTE_SHADOW,
+    .level = 4,
+    .type = TYPE_SPELLCASTER,
+    .color = EFFECT_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {2, 2, 1, 3, 4, 0, 7, 9},
+    .description = gDescription_GravekeepersAmbusher,
+  },
+  [0x07C9] = {
     .atk = 1400,
     .def = 1200,
     .cost = 161,
@@ -13659,7 +16739,7 @@
     .password = {9, 9, 8, 7, 7, 6, 9, 8},
     .description = gDescription_GravekeepersCannonholder,
   },
-  [0x06EE] = {
+  [0x07CA] = {
     .atk = 1900,
     .def = 1200,
     .cost = 500,
@@ -13673,7 +16753,7 @@
     .password = {6, 2, 4, 7, 3, 9, 8, 3},
     .description = gDescription_GravekeepersChief,
   },
-  [0x06EF] = {
+  [0x07CB] = {
     .atk = 1600,
     .def = 1500,
     .cost = 195,
@@ -13687,7 +16767,7 @@
     .password = {1, 7, 3, 9, 3, 2, 0, 7},
     .description = gDescription_GravekeepersCommandant,
   },
-  [0x06F0] = {
+  [0x07CC] = {
     .atk = 800,
     .def = 800,
     .cost = 65,
@@ -13701,7 +16781,7 @@
     .password = {5, 0, 7, 1, 2, 7, 2, 8},
     .description = gDescription_GravekeepersCurse,
   },
-  [0x06F1] = {
+  [0x07CD] = {
     .atk = 1500,
     .def = 1200,
     .cost = 161,
@@ -13715,7 +16795,7 @@
     .password = {3, 0, 2, 1, 3, 5, 9, 9},
     .description = gDescription_GravekeepersDescendant,
   },
-  [0x06F2] = {
+  [0x07CE] = {
     .atk = 1000,
     .def = 1900,
     .cost = 319,
@@ -13729,7 +16809,35 @@
     .password = {3, 7, 1, 0, 1, 8, 3, 2},
     .description = gDescription_GravekeepersGuard,
   },
-  [0x06F3] = {
+  [0x07CF] = {
+    .atk = 500,
+    .def = 1500,
+    .cost = 183,
+    .attribute = ATTRIBUTE_SHADOW,
+    .level = 3,
+    .type = TYPE_SPELLCASTER,
+    .color = EFFECT_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {2, 1, 6, 6, 3, 2, 0, 5},
+    .description = gDescription_GravekeepersHeadman,
+  },
+  [0x07D0] = {
+    .atk = 1800,
+    .def = 1500,
+    .cost = 219,
+    .attribute = ATTRIBUTE_SHADOW,
+    .level = 4,
+    .type = TYPE_SPELLCASTER,
+    .color = EFFECT_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {4, 6, 9, 5, 5, 7, 7, 0},
+    .description = gDescription_GravekeepersHeratic,
+  },
+  [0x07D1] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -13743,7 +16851,35 @@
     .password = {5, 9, 4, 9, 4, 2, 2, 2},
     .description = gDescription_GravekeepersInscription,
   },
-  [0x06F4] = {
+  [0x07D2] = {
+    .atk = 1000,
+    .def = 1000,
+    .cost = 87,
+    .attribute = ATTRIBUTE_SHADOW,
+    .level = 3,
+    .type = TYPE_SPELLCASTER,
+    .color = EFFECT_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {8, 5, 6, 4, 6, 4, 7, 4},
+    .description = gDescription_GravekeepersNobleman,
+  },
+  [0x07D3] = {
+    .atk = 2000,
+    .def = 1500,
+    .cost = 183,
+    .attribute = ATTRIBUTE_SHADOW,
+    .level = 10,
+    .type = TYPE_SPELLCASTER,
+    .color = EFFECT_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {2, 5, 5, 2, 4, 8, 2, 3},
+    .description = gDescription_GravekeepersOracle,
+  },
+  [0x07D4] = {
     .atk = 1000,
     .def = 1500,
     .cost = 161,
@@ -13757,7 +16893,7 @@
     .password = {0, 3, 3, 8, 1, 4, 4, 1},
     .description = gDescription_GravekeepersPriestess,
   },
-  [0x06F5] = {
+  [0x07D5] = {
     .atk = 1200,
     .def = 1500,
     .cost = 130,
@@ -13771,7 +16907,7 @@
     .password = {9, 3, 0, 2, 3, 4, 7, 9},
     .description = gDescription_GravekeepersRecruiter,
   },
-  [0x06F6] = {
+  [0x07D6] = {
     .atk = 1500,
     .def = 1500,
     .cost = 41,
@@ -13785,7 +16921,7 @@
     .password = {5, 8, 1, 3, 9, 1, 2, 8},
     .description = gDescription_GravekeepersShaman,
   },
-  [0x06F7] = {
+  [0x07D7] = {
     .atk = 1500,
     .def = 1000,
     .cost = 150,
@@ -13799,7 +16935,21 @@
     .password = {6, 3, 6, 9, 5, 5, 3, 1},
     .description = gDescription_GravekeepersSpearSoldier,
   },
-  [0x06F8] = {
+  [0x07D8] = {
+    .atk = 1500,
+    .def = 1500,
+    .cost = 172,
+    .attribute = ATTRIBUTE_SHADOW,
+    .level = 4,
+    .type = TYPE_SPELLCASTER,
+    .color = EFFECT_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {5, 8, 6, 5, 7, 3, 0, 3},
+    .description = gDescription_GravekeepersSpiritualist,
+  },
+  [0x07D9] = {
     .atk = 1200,
     .def = 2000,
     .cost = 289,
@@ -13813,7 +16963,7 @@
     .password = {2, 4, 3, 1, 7, 0, 2, 9},
     .description = gDescription_GravekeepersSpy,
   },
-  [0x06F9] = {
+  [0x07DA] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -13827,7 +16977,21 @@
     .password = {9, 9, 5, 2, 3, 3, 2, 5},
     .description = gDescription_GravekeepersStele,
   },
-  [0x06FA] = {
+  [0x07DB] = {
+    .atk = 2000,
+    .def = 2000,
+    .cost = 12,
+    .attribute = ATTRIBUTE_SHADOW,
+    .level = 7,
+    .type = TYPE_SPELLCASTER,
+    .color = FUSION_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {7, 9, 2, 0, 6, 9, 2, 5},
+    .description = gDescription_GravekeepersSupernaturalist,
+  },
+  [0x07DC] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -13841,7 +17005,7 @@
     .password = {9, 8, 7, 1, 5, 4, 2, 3},
     .description = gDescription_GravekeepersTrap,
   },
-  [0x06FB] = {
+  [0x07DD] = {
     .atk = 700,
     .def = 500,
     .cost = 87,
@@ -13855,7 +17019,7 @@
     .password = {9, 9, 6, 9, 0, 1, 4, 0},
     .description = gDescription_GravekeepersVassal,
   },
-  [0x06FC] = {
+  [0x07DE] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -13869,7 +17033,49 @@
     .password = {0, 6, 7, 9, 9, 2, 2, 7},
     .description = gDescription_HalfCounter,
   },
-  [0x06FD] = {
+  [0x07DF] = {
+    .atk = 65535,
+    .def = 65535,
+    .cost = 15,
+    .attribute = 0,
+    .level = 0,
+    .type = TYPE_TRAP,
+    .color = TRAP_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {9, 0, 4, 3, 4, 6, 5, 7},
+    .description = gDescription_ImperialTombsOfNecrovalley,
+  },
+  [0x07E0] = {
+    .atk = 65535,
+    .def = 65535,
+    .cost = 15,
+    .attribute = 0,
+    .level = 0,
+    .type = TYPE_TRAP,
+    .color = TRAP_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {1, 0, 0, 4, 5, 4, 7, 4},
+    .description = gDescription_InfiniteImpermanence,
+  },
+  [0x07E1] = {
+    .atk = 65535,
+    .def = 65535,
+    .cost = 15,
+    .attribute = 0,
+    .level = 0,
+    .type = TYPE_SPELL,
+    .color = SPELL_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {7, 0, 0, 0, 0, 7, 7, 6},
+    .description = gDescription_HiddenTemplesOfNecrovalley,
+  },
+  [0x07E2] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -13883,7 +17089,7 @@
     .password = {0, 6, 4, 3, 0, 6, 5, 9},
     .description = gDescription_InfectedMail,
   },
-  [0x06FE] = {
+  [0x07E3] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -13897,7 +17103,7 @@
     .password = {5, 2, 6, 8, 4, 5, 0, 8},
     .description = gDescription_InfernoFireBlast,
   },
-  [0x06FF] = {
+  [0x07E4] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -13911,7 +17117,7 @@
     .password = {1, 4, 3, 9, 1, 9, 2, 0},
     .description = gDescription_InfernoTempest,
   },
-  [0x0700] = {
+  [0x07E5] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -13925,7 +17131,21 @@
     .password = {3, 4, 1, 0, 3, 6, 5, 6},
     .description = gDescription_LemuriaTheForgottenCity,
   },
-  [0x0701] = {
+  [0x07E6] = {
+    .atk = 65535,
+    .def = 65535,
+    .cost = 15,
+    .attribute = 0,
+    .level = 0,
+    .type = TYPE_SPELL,
+    .color = SPELL_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {1, 4, 5, 3, 2, 1, 6, 3},
+    .description = gDescription_LightningStorm,
+  },
+  [0x07E7] = {
     .atk = 0,
     .def = 0,
     .cost = 0,
@@ -13939,7 +17159,7 @@
     .password = {8, 0, 8, 8, 7, 9, 5, 2},
     .description = gDescription_HeliosDuoMegistus,
   },
-  [0x0702] = {
+  [0x07E8] = {
     .atk = 0,
     .def = 0,
     .cost = 150,
@@ -13953,7 +17173,7 @@
     .password = {5, 4, 4, 9, 3, 2, 1, 3},
     .description = gDescription_HeliosThePrimordialSun,
   },
-  [0x0703] = {
+  [0x07E9] = {
     .atk = 0,
     .def = 0,
     .cost = 150,
@@ -13967,7 +17187,7 @@
     .password = {1, 7, 2, 8, 6, 0, 5, 7},
     .description = gDescription_HeliosTriceMegistus,
   },
-  [0x0704] = {
+  [0x07EA] = {
     .atk = 1500,
     .def = 1100,
     .cost = 150,
@@ -13981,7 +17201,7 @@
     .password = {6, 7, 5, 1, 1, 5, 0, 0},
     .description = gDescription_LadyOfD,
   },
-  [0x0705] = {
+  [0x07EB] = {
     .atk = 600,
     .def = 0,
     .cost = 16,
@@ -13995,7 +17215,7 @@
     .password = {5, 7, 4, 2, 1, 8, 6, 6},
     .description = gDescription_LevelEater,
   },
-  [0x0706] = {
+  [0x07EC] = {
     .atk = 2600,
     .def = 1500,
     .cost = 150,
@@ -14009,7 +17229,7 @@
     .password = {3, 8, 7, 3, 7, 1, 4, 8},
     .description = gDescription_LightrayDaedalus,
   },
-  [0x0707] = {
+  [0x07ED] = {
     .atk = 2800,
     .def = 2200,
     .cost = 592,
@@ -14023,7 +17243,7 @@
     .password = {0, 4, 7, 2, 2, 2, 5, 3},
     .description = gDescription_LightrayGearfried,
   },
-  [0x0708] = {
+  [0x07EE] = {
     .atk = 2000,
     .def = 1800,
     .cost = 58,
@@ -14037,7 +17257,7 @@
     .password = {0, 3, 8, 2, 5, 8, 9, 0},
     .description = gDescription_GravekeepersVisionary,
   },
-  [0x0709] = {
+  [0x07EF] = {
     .atk = 1000,
     .def = 1000,
     .cost = 150,
@@ -14051,7 +17271,49 @@
     .password = {2, 6, 0, 8, 4, 2, 8, 5},
     .description = gDescription_GravekeepersWatcher,
   },
-  [0x070A] = {
+  [0x07F0] = {
+    .atk = 65535,
+    .def = 65535,
+    .cost = 15,
+    .attribute = 0,
+    .level = 0,
+    .type = TYPE_SPELL,
+    .color = SPELL_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {1, 3, 7, 5, 8, 6, 6, 5},
+    .description = gDescription_MagiciansLeftHand,
+  },
+  [0x07F1] = {
+    .atk = 65535,
+    .def = 65535,
+    .cost = 15,
+    .attribute = 0,
+    .level = 0,
+    .type = TYPE_SPELL,
+    .color = SPELL_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {8, 7, 7, 6, 9, 5, 5, 6},
+    .description = gDescription_MagiciansRightHand,
+  },
+  [0x07F2] = {
+    .atk = 2100,
+    .def = 2700,
+    .cost = 58,
+    .attribute = ATTRIBUTE_SHADOW,
+    .level = 8,
+    .type = TYPE_FAIRY,
+    .color = EFFECT_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {9, 1, 4, 3, 4, 6, 0, 2},
+    .description = gDescription_MajestyHyperion,
+  },
+  [0x07F3] = {
     .atk = 2700,
     .def = 2100,
     .cost = 58,
@@ -14065,7 +17327,21 @@
     .password = {5, 5, 7, 9, 4, 6, 4, 4},
     .description = gDescription_MasterHyperion,
   },
-  [0x070B] = {
+  [0x07F4] = {
+    .atk = 3200,
+    .def = 2600,
+    .cost = 183,
+    .attribute = ATTRIBUTE_LIGHT,
+    .level = 10,
+    .type = TYPE_FAIRY,
+    .color = SYNCHRO_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {6, 3, 1, 0, 1, 4, 6, 8},
+    .description = gDescription_MasterflareHyperion,
+  },
+  [0x07F5] = {
     .atk = 1700,
     .def = 800,
     .cost = 150,
@@ -14079,7 +17355,7 @@
     .password = {9, 2, 8, 2, 6, 9, 4, 4},
     .description = gDescription_Mezuki,
   },
-  [0x070C] = {
+  [0x07F6] = {
     .atk = 1200,
     .def = 1800,
     .cost = 289,
@@ -14093,7 +17369,7 @@
     .password = {2, 8, 2, 9, 7, 8, 3, 3},
     .description = gDescription_Necroface,
   },
-  [0x070D] = {
+  [0x07F7] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -14107,7 +17383,21 @@
     .password = {2, 2, 1, 2, 3, 6, 2, 7},
     .description = gDescription_MorayOfGreed,
   },
-  [0x070E] = {
+  [0x07F8] = {
+    .atk = 65535,
+    .def = 65535,
+    .cost = 15,
+    .attribute = 0,
+    .level = 0,
+    .type = TYPE_SPELL,
+    .color = SPELL_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {3, 7, 5, 6, 1, 1, 3, 8},
+    .description = gDescription_NecrovalleyThrone,
+  },
+  [0x07F9] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -14121,7 +17411,7 @@
     .password = {7, 4, 0, 5, 5, 0, 5, 5},
     .description = gDescription_Oil,
   },
-  [0x070F] = {
+  [0x07FA] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -14135,7 +17425,7 @@
     .password = {3, 3, 7, 8, 2, 4, 3, 7},
     .description = gDescription_OneDayOfPeace,
   },
-  [0x0710] = {
+  [0x07FB] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -14149,7 +17439,21 @@
     .password = {6, 7, 1, 6, 9, 0, 6, 2},
     .description = gDescription_PotOfAvarice,
   },
-  [0x0711] = {
+  [0x07FC] = {
+    .atk = 65535,
+    .def = 65535,
+    .cost = 15,
+    .attribute = 0,
+    .level = 0,
+    .type = TYPE_SPELL,
+    .color = SPELL_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {4, 9, 2, 3, 8, 3, 2, 8},
+    .description = gDescription_PotOfExtravagance,
+  },
+  [0x07FD] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -14163,7 +17467,21 @@
     .password = {5, 8, 5, 7, 7, 0, 3, 6},
     .description = gDescription_Reasoning,
   },
-  [0x0712] = {
+  [0x07FE] = {
+    .atk = 65535,
+    .def = 65535,
+    .cost = 15,
+    .attribute = 0,
+    .level = 0,
+    .type = TYPE_TRAP,
+    .color = TRAP_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {5, 6, 7, 7, 3, 5, 7, 7},
+    .description = gDescription_NecrovalleyTemple,
+  },
+  [0x07FF] = {
     .atk = 2500,
     .def = 2000,
     .cost = 20,
@@ -14177,7 +17495,7 @@
     .password = {8, 4, 0, 1, 3, 2, 3, 7},
     .description = gDescription_Number39Utopia,
   },
-  [0x0713] = {
+  [0x0800] = {
     .atk = 2900,
     .def = 1600,
     .cost = 58,
@@ -14191,7 +17509,7 @@
     .password = {1, 0, 4, 8, 5, 1, 1, 0},
     .description = gDescription_OceanDragonLordNeoDaedalus,
   },
-  [0x0714] = {
+  [0x0801] = {
     .atk = 2800,
     .def = 1600,
     .cost = 150,
@@ -14205,7 +17523,21 @@
     .password = {4, 7, 8, 2, 6, 1, 1, 2},
     .description = gDescription_PoseidraTheAtlanteanDragon,
   },
-  [0x0715] = {
+  [0x0802] = {
+    .atk = 1800,
+    .def = 0,
+    .cost = 16,
+    .attribute = ATTRIBUTE_LIGHT,
+    .level = 0,
+    .type = TYPE_FAIRY,
+    .color = LINK_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {9, 0, 2, 9, 0, 5, 7, 2},
+    .description = gDescription_ProtectorOfTheAgentsMoon,
+  },
+  [0x0803] = {
     .atk = 500,
     .def = 200,
     .cost = 29,
@@ -14219,7 +17551,7 @@
     .password = {2, 3, 4, 3, 4, 5, 3, 8},
     .description = gDescription_MaxxC,
   },
-  [0x0716] = {
+  [0x0804] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -14233,7 +17565,7 @@
     .password = {0, 0, 4, 0, 2, 4, 1, 6},
     .description = gDescription_ObliterateBlaze,
   },
-  [0x0717] = {
+  [0x0805] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -14247,7 +17579,7 @@
     .password = {5, 8, 4, 7, 7, 7, 6, 7},
     .description = gDescription_QueensPawn,
   },
-  [0x0718] = {
+  [0x0806] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -14261,7 +17593,7 @@
     .password = {3, 0, 4, 5, 0, 5, 3, 1},
     .description = gDescription_RiteOfSpirit,
   },
-  [0x0719] = {
+  [0x0807] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -14275,7 +17607,7 @@
     .password = {8, 7, 8, 4, 4, 9, 2, 6},
     .description = gDescription_SoulLevy,
   },
-  [0x071A] = {
+  [0x0808] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -14289,7 +17621,7 @@
     .password = {7, 2, 4, 0, 5, 9, 6, 7},
     .description = gDescription_RoyalTribute,
   },
-  [0x071B] = {
+  [0x0809] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -14303,7 +17635,7 @@
     .password = {9, 6, 9, 4, 7, 6, 4, 8},
     .description = gDescription_Salvage,
   },
-  [0x071C] = {
+  [0x080A] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -14317,7 +17649,21 @@
     .password = {3, 3, 9, 0, 4, 0, 2, 4},
     .description = gDescription_ShardOfGreed,
   },
-  [0x071D] = {
+  [0x080B] = {
+    .atk = 65535,
+    .def = 65535,
+    .cost = 15,
+    .attribute = 0,
+    .level = 0,
+    .type = TYPE_SPELL,
+    .color = SPELL_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {7, 9, 7, 9, 1, 8, 7, 8},
+    .description = gDescription_ShiningSarcophagus,
+  },
+  [0x080C] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -14331,7 +17677,21 @@
     .password = {3, 3, 0, 5, 7, 9, 5, 1},
     .description = gDescription_Surface,
   },
-  [0x071E] = {
+  [0x080D] = {
+    .atk = 1000,
+    .def = 1000,
+    .cost = 150,
+    .attribute = ATTRIBUTE_LIGHT,
+    .level = 4,
+    .type = TYPE_WARRIOR,
+    .color = EFFECT_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {1, 5, 1, 8, 0, 0, 4, 1},
+    .description = gDescription_SilentSwordsman,
+  },
+  [0x080E] = {
     .atk = 1000,
     .def = 1000,
     .cost = 87,
@@ -14345,7 +17705,7 @@
     .password = {0, 1, 9, 9, 5, 9, 8, 5},
     .description = gDescription_SilentSwordsmanLv3,
   },
-  [0x071F] = {
+  [0x080F] = {
     .atk = 2300,
     .def = 1000,
     .cost = 400,
@@ -14359,7 +17719,7 @@
     .password = {7, 4, 3, 8, 8, 7, 9, 8},
     .description = gDescription_SilentSwordsmanLv5,
   },
-  [0x0720] = {
+  [0x0810] = {
     .atk = 2800,
     .def = 1000,
     .cost = 150,
@@ -14373,7 +17733,21 @@
     .password = {3, 7, 2, 6, 7, 0, 4, 1},
     .description = gDescription_SilentSwordsmanLv7,
   },
-  [0x0721] = {
+  [0x0811] = {
+    .atk = 1000,
+    .def = 1000,
+    .cost = 150,
+    .attribute = ATTRIBUTE_LIGHT,
+    .level = 4,
+    .type = TYPE_WARRIOR,
+    .color = EFFECT_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {3, 9, 3, 2, 1, 0, 6, 5},
+    .description = gDescription_SilentSwordsmanZero,
+  },
+  [0x0812] = {
     .atk = 400,
     .def = 1500,
     .cost = 183,
@@ -14387,7 +17761,7 @@
     .password = {6, 3, 0, 1, 2, 3, 3, 3},
     .description = gDescription_SoulAbsorbingBoneTower,
   },
-  [0x0722] = {
+  [0x0813] = {
     .atk = 1300,
     .def = 0,
     .cost = 150,
@@ -14401,7 +17775,7 @@
     .password = {4, 2, 4, 6, 3, 4, 1, 4},
     .description = gDescription_SpinedGillman,
   },
-  [0x0723] = {
+  [0x0814] = {
     .atk = 100,
     .def = 2000,
     .cost = 274,
@@ -14415,7 +17789,7 @@
     .password = {2, 0, 6, 6, 3, 5, 5, 6},
     .description = gDescription_Substitoad,
   },
-  [0x0724] = {
+  [0x0815] = {
     .atk = 0,
     .def = 1600,
     .cost = 274,
@@ -14429,7 +17803,7 @@
     .password = {9, 9, 0, 5, 4, 8, 8, 5},
     .description = gDescription_TheAgentOfDestructionVenus,
   },
-  [0x0725] = {
+  [0x0816] = {
     .atk = 2200,
     .def = 1200,
     .cost = 500,
@@ -14443,7 +17817,21 @@
     .password = {9, 7, 7, 5, 0, 5, 3, 4},
     .description = gDescription_TheAgentOfEntropyUranus,
   },
-  [0x0726] = {
+  [0x0817] = {
+    .atk = 0,
+    .def = 600,
+    .cost = 19,
+    .attribute = ATTRIBUTE_LIGHT,
+    .level = 1,
+    .type = TYPE_FAIRY,
+    .color = EFFECT_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {3, 8, 5, 2, 9, 3, 5, 7},
+    .description = gDescription_TheAgentOfLifeNeptune,
+  },
+  [0x0818] = {
     .atk = 1800,
     .def = 1000,
     .cost = 260,
@@ -14457,7 +17845,21 @@
     .password = {2, 8, 5, 7, 3, 9, 5, 8},
     .description = gDescription_TheAgentOfMiraclesJupiter,
   },
-  [0x0727] = {
+  [0x0819] = {
+    .atk = 65535,
+    .def = 65535,
+    .cost = 15,
+    .attribute = 0,
+    .level = 0,
+    .type = TYPE_SPELL,
+    .color = SPELL_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {7, 9, 8, 1, 6, 5, 3, 6},
+    .description = gDescription_SummonersArt,
+  },
+  [0x081A] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -14471,7 +17873,7 @@
     .password = {2, 6, 6, 8, 4, 1, 1, 1},
     .description = gDescription_TheSacredWatersInTheSky,
   },
-  [0x0728] = {
+  [0x081B] = {
     .atk = 65535,
     .def = 65535,
     .cost = 15,
@@ -14485,7 +17887,7 @@
     .password = {4, 5, 9, 3, 9, 8, 4, 1},
     .description = gDescription_Twister,
   },
-  [0x0729] = {
+  [0x081C] = {
     .atk = 0,
     .def = 0,
     .cost = 29,
@@ -14499,7 +17901,21 @@
     .password = {5, 1, 1, 9, 6, 1, 7, 4},
     .description = gDescription_TheCalculator,
   },
-  [0x072A] = {
+  [0x081D] = {
+    .atk = 2300,
+    .def = 0,
+    .cost = 400,
+    .attribute = ATTRIBUTE_SHADOW,
+    .level = 5,
+    .type = TYPE_FAIRY,
+    .color = SYNCHRO_CARD,
+    .monsterEffect = 0,
+    .spellEffect = 2,
+    .trapEffect = 0,
+    .password = {3, 7, 7, 0, 6, 7, 6, 9},
+    .description = gDescription_TheExecutorOfTheUnderworldPluto,
+  },
+  [0x081E] = {
     .atk = 3000,
     .def = 2000,
     .cost = 20,
@@ -14513,7 +17929,7 @@
     .password = {0, 0, 6, 9, 8, 7, 8, 5},
     .description = gDescription_ThunderEndDragon,
   },
-  [0x072B] = {
+  [0x081F] = {
     .atk = 2200,
     .def = 0,
     .cost = 20,
@@ -14527,7 +17943,7 @@
     .password = {9, 0, 8, 0, 9, 9, 7, 5},
     .description = gDescription_ToadallyAwesome,
   },
-  [0x072C] = {
+  [0x0820] = {
     .atk = 100,
     .def = 100,
     .cost = 75,
@@ -14541,7 +17957,7 @@
     .password = {1, 2, 5, 3, 8, 3, 7, 4},
     .description = gDescription_TreebornFrog,
   },
-  [0x072D] = {
+  [0x0821] = {
     .atk = 700,
     .def = 800,
     .cost = 53,
@@ -14555,7 +17971,7 @@
     .password = {5, 5, 0, 1, 3, 2, 8, 5},
     .description = gDescription_TroopDragon,
   },
-  [0x072E] = {
+  [0x0822] = {
     .atk = 2800,
     .def = 2500,
     .cost = 150,
@@ -14569,7 +17985,7 @@
     .password = {2, 7, 7, 6, 9, 4, 0, 0},
     .description = gDescription_Tualatin,
   },
-  [0x072F] = {
+  [0x0823] = {
     .atk = 1800,
     .def = 1500,
     .cost = 219,
@@ -14583,7 +17999,7 @@
     .password = {7, 5, 1, 6, 2, 6, 9, 6},
     .description = gDescription_Victoria,
   },
-  [0x0730] = {
+  [0x0824] = {
     .atk = 600,
     .def = 1400,
     .cost = 183,
@@ -14597,7 +18013,7 @@
     .password = {1, 6, 7, 5, 1, 0, 8, 6},
     .description = gDescription_WarmWorm,
   },
-  [0x0731] = {
+  [0x0825] = {
     .atk = 2200,
     .def = 1400,
     .cost = 400,
@@ -14611,7 +18027,7 @@
     .password = {7, 3, 8, 9, 1, 8, 7, 4},
     .description = gDescription_WhiteHornedDragon,
   },
-  [0x0732] = {
+  [0x0826] = {
     .atk = 2100,
     .def = 800,
     .cost = 289,
@@ -14625,7 +18041,7 @@
     .password = {1, 2, 1, 7, 1, 6, 5, 9},
     .description = gDescription_ZeradiasHeraldOfHeaven,
   },
-  [0x0733] = {
+  [0x0827] = {
     .atk = 1000,
     .def = 800,
     .cost = 53,
