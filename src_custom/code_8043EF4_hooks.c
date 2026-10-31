@@ -49,7 +49,6 @@
 #include "invader_of_the_throne.h"
 #include "harpies_pet_baby_dragon.h"
 #include "blowback_dragon.h"
-#include "dark_end_dragon.h"
 #include "light_end_dragon.h"
 #include "cyber_laser_dragon.h"
 #include "cats_ear_tribe.h"
@@ -110,7 +109,6 @@
 #include "atlantean_dragoons.h"
 #include "spell_striker.h"
 #include "mucus_yolk.h"
-#include "elemental_hero_glow_neos.h"
 #include "harpies_pet_phantasmal_dragon.h"
 #include "spell_effects.h"
 #include "elemental_hero_terra_firma.h"
@@ -1706,8 +1704,6 @@ void sub_8044570__Replacement(void)
           gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]->id)
       || CanMucusYolkAttackDirectly(
           gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]->id)
-      || ElementalHeroGlowNeos_CanAttackDirectly(
-          gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX])
       || HarpiesPetPhantasmalDragon_CanAttackDirectly(
           gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]))
       && !Duel_ForcedAttackBlocksDirect(
@@ -2142,9 +2138,6 @@ void HandleAButtonAction__Replacement(void)
     case DUEL_CURSOR_BLOWBACK_DRAGON_TARGET:
       TrySelectBlowbackDragonTarget();
       break;
-    case DUEL_CURSOR_DARK_END_DRAGON_TARGET:
-      TrySelectDarkEndDragonTarget();
-      break;
     case DUEL_CURSOR_LIGHT_END_DRAGON_TARGET:
       TrySelectLightEndDragonTarget();
       break;
@@ -2254,9 +2247,6 @@ void HandleBButtonAction__Replacement(void)
       break;
     case DUEL_CURSOR_BLOWBACK_DRAGON_TARGET:
       CancelBlowbackDragonTargeting();
-      break;
-    case DUEL_CURSOR_DARK_END_DRAGON_TARGET:
-      CancelDarkEndDragonTargeting();
       break;
     case DUEL_CURSOR_LIGHT_END_DRAGON_TARGET:
       CancelLightEndDragonTargeting();

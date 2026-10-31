@@ -85,7 +85,6 @@
 #include "destiny_hero_dusktopia.h"
 #include "destiny_hero_drawhand.h"
 #include "destiny_hero_decider.h"
-#include "elemental_hero_glow_neos.h"
 #include "spell_effects.h"
 
 void TryApplyElementalHeroNebulaNeosEndPhase(void);
@@ -531,9 +530,6 @@ void TryActivatingTurnEffects__Replacement(void) {
     return;
   TryClearDestinyHeroDusktopiaProtectionEndPhase();
   TryClearAzureEyesSilverDragonProtectEndPhase();
-  ElementalHeroGlowNeos_ClearTurnMarksAtEndPhase();
-  if (IsDuelOver() == 1)
-    return;
   TryApplyGandoraXEndPhase();
   if (IsDuelOver() == 1)
     return;

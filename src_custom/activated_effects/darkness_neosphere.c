@@ -79,20 +79,6 @@ static u8 SendHandFiendToGy(u8 handZone)
   return FALSE;
 }
 
-unsigned char CanActivateDARKNESS_NEOSPHERE(void)
-{
-  if (gMonEffect.id != DARKNESS_NEOSPHERE)
-    return FALSE;
-
-  /* Printed remainder omitted by this ruleset. */
-  return FALSE;
-}
-
-void ActivateDARKNESS_NEOSPHEREEffect(void)
-{
-  Duel_ShowEffectTextTyped(DARKNESS_NEOSPHERE, 2);
-}
-
 u8 CanSpecialSummonDarknessNeosphereFromHand(u8 handZone)
 {
   struct DuelCard **handRow = gTurnHands[ACTIVE_DUELIST];

@@ -87,7 +87,6 @@
 #include "shining_sarcophagus.h"
 #include "el_shaddoll_winda.h"
 #include "el_shaddoll_anoyatyllis.h"
-#include "ancient_gear_cannon.h"
 #include "mirage_dragon.h"
 #include "protector_of_the_sanctuary.h"
 #include "spell_counter_on_resolve.h"
@@ -3446,8 +3445,6 @@ u8 Duel_IsCardActivationBlocked(u16 cardId)
     if (Effect_GlobalRuleLocks(EFFECT_RULE_NO_TRAPS, cardId))
       return TRUE;
     if (Effect_RowHasRule(ACTIVE_DUELIST_MONSTER_ROW, EFFECT_RULE_NO_TRAPS_ON_YOUR_TURN))
-      return TRUE;
-    if (AncientGearCannon_BlocksOppTrap())
       return TRUE;
     if (MirageDragon_BlocksInactiveTrapInBattlePhase()
         || MirageDragon_BlocksActiveTrapInBattlePhase())

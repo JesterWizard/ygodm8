@@ -12,7 +12,6 @@
 #include "morphtronic_bind.h"
 #include "cannot_attack_this_turn.h"
 #include "destiny_hero_doom_lord.h"
-#include "elemental_hero_glow_neos.h"
 #include "morphtronic_magnen_bar.h"
 #include "spell_effects.h"
 
@@ -97,9 +96,6 @@ u8 Duel_CanMonsterDeclareAttackWithCachedRestrictions(const struct DuelCard *zon
     return FALSE;
 
   if (!DestinyHeroDoomLord_CanDeclareAttack(zone))
-    return FALSE;
-
-  if (!ElementalHeroGlowNeos_CanDeclareAttack(zone))
     return FALSE;
 
   if (!CannotAttackThisTurn_CanDeclareAttack(zone))

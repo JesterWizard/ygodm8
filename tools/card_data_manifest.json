@@ -20539,7 +20539,7 @@
       "attribute": "ATTRIBUTE_SHADOW",
       "type": "TYPE_DRAGON",
       "color": "EFFECT_CARD",
-      "monsterEffect": 155,
+      "monsterEffect": 0,
       "spellEffect": 2,
       "trapEffect": 0,
       "cost": 58,
@@ -20549,9 +20549,8 @@
         "pages": "1 Tuner + 1 or more non-Tuner DARK monsters Once per turn: You can target 1 monster your opponent controls; this card loses 500 ATK and DEF, and you send that target to the Graveyard."
       },
       "effect_texts": {
-        "popup_1": "Target 1 monster your opponent controls; lose 500 ATK and DEF, and send that target to the Graveyard."
-      },
-      "effect_usage": "once_per_turn"
+        "popup_1": "Once per turn: You can target 1 monster your opponent controls; this card loses 500 ATK and DEF, and you send that target to the Graveyard."
+      }
     },
     {
       "card_const": "LIGHT_END_DRAGON",
@@ -20586,20 +20585,19 @@
       "attribute": "ATTRIBUTE_SHADOW",
       "type": "TYPE_DRAGON",
       "color": "EFFECT_CARD",
-      "monsterEffect": "MONSTER_EFFECT_DARK_ARMED_DRAGON",
+      "monsterEffect": 0,
       "spellEffect": 2,
       "trapEffect": 0,
       "cost": 150,
       "password": [6, 5, 1, 9, 2, 0, 2, 7],
       "description": {
         "symbol": "gDescription_DarkArmedDragon",
-        "pages": "Cannot be Normal Summoned/Set. Must be Special Summoned (from your hand) by having exactly 3 DARK monsters in your GY. You can banish 1 DARK monster from your GY, then target 1 card on the field; destroy that target."
+        "pages": "Cannot be Normal Summoned/Set. Must be Special Summoned (from your hand) by having exactly 3 DARK monsters in your GY. You can banish 1 DARK monster from your Graveyard, then target 1 card on the field; destroy that target."
       },
       "effect_texts": {
-        "popup_1": "Remove 1 DARK monster from your Graveyard to destroy 1 card on the field."
+        "popup_1": "You can banish 1 DARK monster from your Graveyard, then target 1 card on the field; destroy that target."
       },
-      "lock_after_activation": false,
-      "effect_usage": "once_per_turn"
+      "lock_after_activation": false
     },
     {
       "card_const": "A_HERO_EMERGES",
@@ -21836,18 +21834,17 @@
       "attribute": "ATTRIBUTE_SHADOW",
       "type": "TYPE_FIEND",
       "color": "EFFECT_CARD",
-      "monsterEffect": "MONSTER_EFFECT_DARKNESS_NEOSPHERE",
+      "monsterEffect": 0,
       "spellEffect": 2,
       "trapEffect": 0,
       "cost": 183,
       "password": [6, 0, 4, 1, 7, 3, 9, 5],
       "description": {
         "symbol": "gDescription_DarknessNeosphere",
-        "pages": "This card cannot be Normal Summoned or Set. This card cannot be Special Summoned except by sending 1 Fiend-Type monster you control and 1 Fiend-Type monster from your hand to the Graveyard when your opponent's monster declares an attack. This card cannot be destroyed by battle. Once per turn, you can return all face-up Trap Cards you control to the hand."
+        "pages": "This card cannot be Special Summoned except by sending 1 Fiend-Type monster you control and 1 Fiend-Type monster from your hand to the Graveyard when your opponent's monster declares an attack. Once per turn, you can return all face-up Trap Cards you control to the hand."
       },
       "effect_texts": {
-        "popup_1": "This card cannot be destroyed by battle.",
-        "popup_2": "Once per turn, you can return all face-up Trap Cards you control to the hand."
+        "popup_1": "Once per turn, you can return all face-up Trap Cards you control to the hand."
       }
     },
     {
@@ -22134,19 +22131,17 @@
       "attribute": "ATTRIBUTE_SHADOW",
       "type": "TYPE_WARRIOR",
       "color": "EFFECT_CARD",
-      "monsterEffect": 1,
+      "monsterEffect": 0,
       "spellEffect": 2,
       "trapEffect": 0,
       "cost": 400,
       "password": [8, 1, 8, 6, 6, 6, 7, 3],
       "description": {
         "symbol": "gDescription_DestinyHeroDasher",
-        "pages": "Once per turn: You can Tribute 1 other monster; this card gains 1000 ATK until the End Phase. If this card attacks, change it to Defense Position at the end of the Battle Phase. One time only, when you draw a Monster Card during your Draw Phase while this card is in your Graveyard: You can reveal it; Special Summon it. This card must be in the Graveyard to activate and to resolve this effect."
+        "pages": "Once per turn: You can Tribute 1 other monster you control; this card gains 1000 ATK until the End Phase."
       },
       "effect_texts": {
-        "popup_1": "Once per turn: You can Tribute 1 other monster; this card gains 1000 ATK until the End Phase.",
-        "popup_2": "If this card attacks, change it to Defense Position at the end of the Battle Phase. One time only, when you draw a Monster Card during your Draw Phase while this card is in your Graveyard: You can reveal it; Special Summon it.",
-        "popup_3": "This card must be in the Graveyard to activate and to resolve this effect."
+        "popup_1": "Once per turn: You can Tribute 1 other monster you control; this card gains 1000 ATK until the End Phase."
       }
     },
     {
@@ -22697,12 +22692,10 @@
       "password": [8, 3, 9, 6, 5, 3, 1, 0],
       "description": {
         "symbol": "gDescription_DestinyHeroPlasma",
-        "pages": "Cannot be Normal Summoned/Set. Must be Special Summoned (from your hand) by Tributing 3 monsters. Negate the effects of face-up monsters while your opponent controls them. Once per turn: You can target 1 monster your opponent controls; equip that target to this card (max. 1). Gains ATK equal to half the original ATK of the monster equipped to it by this effect."
+        "pages": "Must be Special Summoned (from your hand) by Tributing 3 monsters. Once per turn: You can target 1 monster your opponent controls; destroy that target."
       },
       "effect_texts": {
-        "popup_1": "Negate the effects of face-up monsters while your opponent controls them.",
-        "popup_2": "Once per turn: You can target 1 monster your opponent controls; equip that target to this card (max. 1).",
-        "popup_3": "Gains ATK equal to half the original ATK of the monster equipped to it by this effect."
+        "popup_1": "Once per turn: You can target 1 monster your opponent controls; destroy that target."
       }
     },
     {
@@ -32394,10 +32387,10 @@
       "password": [8, 5, 5, 0, 7, 8, 1, 1],
       "description": {
         "symbol": "gDescription_ElementalHeroGlowNeos",
-        "pages": "Elemental HERO Neos + Neo-Spacian Glow Moss Must first be Special Summoned (from your Extra Deck) by shuffling the above cards you control into the Deck. (You do not use Polymerization.) During the End Phase: Shuffle this card into the Extra Deck. Once per turn, during your Main Phase 1: You can target 1 face-up card your opponent controls; destroy that target, then apply the effect based on its type. Monster: This card cannot attack this turn. Spell: This card can attack your opponent directly this turn. Trap: Change this card to Defense Position."
+        "pages": "Elemental HERO Neos + Neo-Spacian Glow Moss Must first be Special Summoned (from your Extra Deck) by shuffling the above cards you control into the Deck. (You do not use Polymerization.) During the End Phase: Shuffle this card into the Extra Deck. Once per turn, during your Main Phase 1: You can target 1 face-up card your opponent controls; destroy that target."
       },
       "effect_texts": {
-        "popup_1": "Destroy 1; type bonus; End return."
+        "popup_1": "Once per turn, during your Main Phase 1: You can target 1 face-up card your opponent controls; destroy that target."
       }
     },
     {
@@ -32416,11 +32409,10 @@
       "password": [4, 8, 9, 9, 6, 5, 6, 9],
       "description": {
         "symbol": "gDescription_ElementalHeroGrandNeos",
-        "pages": "Elemental HERO Neos + Neo-Spacian Grand Mole Must first be Special Summoned (from your Extra Deck) by shuffling the above cards you control into the Deck. (You do not use Polymerization.) Once per turn: You can target 1 monster your opponent controls; return that target to the hand. During the End Phase: Shuffle this card into the Extra Deck."
+        "pages": "Elemental HERO Neos + Neo-Spacian Grand Mole Must first be Special Summoned (from your Extra Deck) by shuffling the above cards you control into the Deck. (You do not use Polymerization.) During the End Phase: Shuffle this card into the Extra Deck. Once per turn: You can target 1 monster your opponent controls; return that target to the hand."
       },
       "effect_texts": {
-        "popup_1": "(You do not use Polymerization.) Once per turn: You can target 1 monster your opponent controls; return that target to the hand.",
-        "popup_2": "During the End Phase: Shuffle this card into the Extra Deck."
+        "popup_1": "Once per turn: You can target 1 monster your opponent controls; return that target to the hand."
       }
     },
     {
@@ -35328,10 +35320,10 @@
       "password": [8, 0, 0, 4, 5, 5, 8, 3],
       "description": {
         "symbol": "gDescription_AncientGearCannon",
-        "pages": "You can Tribute this card; inflict 500 damage to your opponent, and if you do, neither player can activate Trap Cards during the Battle Phase of this turn."
+        "pages": "You can Tribute this card; inflict 500 damage to your opponent."
       },
       "effect_texts": {
-        "popup_1": "You can Tribute this card; inflict 500 damage to your opponent, and if you do, neither player can activate Trap Cards during the Battle Phase of this turn."
+        "popup_1": "You can Tribute this card; inflict 500 damage to your opponent."
       }
     },
     {
@@ -36557,8 +36549,7 @@
         "pages": "You can Ritual Summon this card with End of the World. You can pay 2000 LP; destroy all other cards on the field."
       },
       "effect_texts": {
-        "popup_1": "You can Ritual Summon this card with End of the World.",
-        "popup_2": "You can pay 2000 LP; destroy all other cards on the field."
+        "popup_1": "You can pay 2000 LP; destroy all other cards on the field."
       }
     },
     {

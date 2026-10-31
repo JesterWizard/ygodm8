@@ -39,7 +39,6 @@
 #include "alector_sovereign_of_birds.h"
 #include "el_shaddoll_winda.h"
 #include "amazoness_scouts.h"
-#include "ancient_gear_cannon.h"
 #include "el_shaddoll_wendigo.h"
 #include "ancient_gear_frame.h"
 #include "babycerasaurus.h"
@@ -581,7 +580,6 @@ void EffectEvent_OnTurnBoundary(void)
   LightForce_ClearTurnState();
   ElShaddollWinda_ClearTurnState();
   AmazonessScouts_ClearTurnState();
-  AncientGearCannon_ClearTurnState();
   ElShaddollWendigo_ClearTurnMarks();
   CharmOfShabti_ClearOnTurnBoundary();
   DestinedRivals_ClearExhaustedOnTurnBoundary();

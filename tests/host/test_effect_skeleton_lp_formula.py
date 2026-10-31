@@ -257,10 +257,10 @@ class TestLegacyRemoved(unittest.TestCase):
 
     def test_tally_total_and_rows(self):
         tally = _read(TALLY_MD)
-        self.assertIn("- `1094` effects", tally)
+        self.assertIn("- `1088` effects", tally)
         self.assertNotIn("magic_cylinder.c", tally)
         rows = [line for line in tally.splitlines() if line.startswith("| `")]
-        self.assertEqual(len(rows), 1094)
+        self.assertEqual(len(rows), 1088)  # G1 removes six rows (1094 - 6)
 
 
 class TestDocs(unittest.TestCase):

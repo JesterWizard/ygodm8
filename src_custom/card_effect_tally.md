@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `1094` effects
+- `1088` effects
 
 ## Tally
 
@@ -205,7 +205,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `spell_effects` | `Tribute Doll` | `src_custom/spell_effects/tribute_doll.c` |
 | `spell_effects` | `Trade In` | `src_custom/spell_effects/trade_in.c` |
 | `permanent_effects` | `Cyber Barrier Dragon` | `src_custom/permanent_effects/cyber_barrier_dragon.c` |
-| `activated_effects` | `Dark End Dragon` | `src_custom/activated_effects/dark_end_dragon.c` |
 | `activated_effects` | `Dark Armed Dragon` | `src_custom/activated_effects/dark_armed_dragon.c` |
 | `trap_effects` | `A Hero Emerges` | `src_custom/trap_effects/a_hero_emerges.c` |
 | `spell_effects` | `A Hero Lives` | `src_custom/spell_effects/a_hero_lives.c` |
@@ -267,7 +266,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Destiny Hero Celestial` | `src_custom/activated_effects/destiny_hero_celestial.c` |
 | `activated_effects` | `Destiny Hero Dangerous` | `src_custom/activated_effects/destiny_hero_dangerous.c` |
 | `activated_effects` | `Destiny Hero Dark Angel` | `src_custom/activated_effects/destiny_hero_dark_angel.c` |
-| `activated_effects` | `Destiny Hero Dasher` | `src_custom/activated_effects/destiny_hero_dasher.c` |
 | `activated_effects` | `Destiny Hero Decider` | `src_custom/activated_effects/destiny_hero_decider.c` |
 | `permanent_effects` | `Destiny Hero Defender` | `src_custom/permanent_effects/destiny_hero_defender.c` |
 | `activated_effects` | `Destiny Hero Denier` | `src_custom/activated_effects/destiny_hero_denier.c` |
@@ -640,8 +638,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Elemental Hero Cosmo Neos` | `src_custom/activated_effects/elemental_hero_cosmo_neos.c` |
 | `activated_effects` | `Elemental Hero Dark Neos` | `src_custom/activated_effects/elemental_hero_dark_neos.c` |
 | `permanent_effects` | `Elemental Hero Flare Neos` | `src_custom/permanent_effects/elemental_hero_flare_neos.c` |
-| `activated_effects` | `Elemental Hero Glow Neos` | `src_custom/activated_effects/elemental_hero_glow_neos.c` |
-| `activated_effects` | `Elemental Hero Grand Neos` | `src_custom/activated_effects/elemental_hero_grand_neos.c` |
 | `activated_effects` | `Elemental Hero Magma Neos` | `src_custom/activated_effects/elemental_hero_magma_neos.c` |
 | `activated_effects` | `Elemental Hero Marine Neos` | `src_custom/activated_effects/elemental_hero_marine_neos.c` |
 | `activated_effects` | `Elemental Hero Nebula Neos` | `src_custom/activated_effects/elemental_hero_nebula_neos.c` |
@@ -769,7 +765,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Ancient Gear` | `src_custom/activated_effects/ancient_gear.c` |
 | `spell_effects` | `Ancient Gear Advance` | `src_custom/spell_effects/ancient_gear_advance.c` |
 | `activated_effects` | `Ancient Gear Beast` | `src_custom/activated_effects/ancient_gear_beast.c` |
-| `activated_effects` | `Ancient Gear Cannon` | `src_custom/activated_effects/ancient_gear_cannon.c` |
 | `spell_effects` | `Ancient Gear Castle` | `src_custom/spell_effects/ancient_gear_castle.c` |
 | `activated_effects` | `Ancient Gear Commander` | `src_custom/activated_effects/ancient_gear_commander.c` |
 | `activated_effects` | `Ancient Gear Dark Golem` | `src_custom/activated_effects/ancient_gear_dark_golem.c` |
@@ -821,7 +816,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `spell_effects` | `Dark Magician Circle` | `src_custom/spell_effects/dark_magician_circle.c` |
 | `activated_effects` | `Dark Magician The Magician Of Black Chaos` | `src_custom/activated_effects/dark_magician_the_magician_of_black_chaos.c` |
 | `spell_effects` | `De Synchro` | `src_custom/spell_effects/de_synchro.c` |
-| `activated_effects` | `Demise King Of Armageddon` | `src_custom/activated_effects/demise_king_of_armageddon.c` |
 | `spell_effects` | `Double Tool C And D` | `src_custom/spell_effects/double_tool_c_and_d.c` |
 | `spell_effects` | `End Of The World` | `src_custom/spell_effects/end_of_the_world.c` |
 | `activated_effects` | `Evolzar Dolkka` | `src_custom/activated_effects/evolzar_dolkka.c` |
