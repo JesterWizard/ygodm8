@@ -7,9 +7,26 @@ SET_DATA FreeRamSpaceTop,     0x03001678
 SET_DATA FreeRamSpaceBottom,  0x03007E00
 SET_DATA UsedFreeRamSpaceTop, FreeRamSpaceBottom
 
-.macro _kernel_malloc name, size
-    .set UsedFreeRamSpaceTop, UsedFreeRamSpaceTop - \size
+@ IWRAM bump allocator. ARM7TDMI word/halfword LDR/STR ignore or rotate on the low
+@ address bits, so every allocation is aligned to its natural size:
+@   size >= 4 -> 4-byte aligned (u32, bool32, pointers, structs, arrays)
+@   size 2-3  -> 2-byte aligned (u16)
+@   size 1    -> unaligned (u8)
+@ Use _kernel_malloc_aligned directly only when a block needs a stricter alignment
+@ (e.g. 8 for u64) than its size implies. Do not hand-place pad bytes for alignment.
+.macro _kernel_malloc_aligned name, size, align
+    .set UsedFreeRamSpaceTop, (UsedFreeRamSpaceTop - (\size)) & ~((\align) - 1)
     SET_DATA \name, UsedFreeRamSpaceTop
+.endm
+
+.macro _kernel_malloc name, size
+    .if (\size) >= 4
+        _kernel_malloc_aligned \name, \size, 4
+    .elseif (\size) >= 2
+        _kernel_malloc_aligned \name, \size, 2
+    .else
+        _kernel_malloc_aligned \name, \size, 1
+    .endif
 .endm
 
 @ -- Fixed audio buffers (first bytes of IWRAM free space) ---------------------
@@ -153,7 +170,7 @@ _kernel_malloc gRavielPendingTokenCount, 1
 
 @ -- Custom map state (overworld map backgrounds) --------------------------------
 @ Written by map_transition_hooks.c, read by overworld_hooks.c.
-_kernel_malloc gCustomMapOverridePad, 2
+@ bool32 flags: _kernel_malloc 4-aligns them automatically (no pad needed).
 _kernel_malloc gCustomMapActive, 4
 _kernel_malloc gCustomMapOverridePending, 4
 _kernel_malloc gCustomMapOverrideId, 2

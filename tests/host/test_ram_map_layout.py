@@ -10,6 +10,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 from ram_map_layout import (  # noqa: E402
     Allocation,
     load_size_constants,
+    natural_alignment,
     parse_region_allocations,
     read_ram_map_text,
     simulate_bump,
@@ -78,6 +79,68 @@ class RamMapLayoutTests(unittest.TestCase):
         errors = validate_allocation_alignment(regions, "EWRAM")
         self.assertEqual(errors, [])
         self.assertEqual(regions[1].start % 4, 0)
+
+    def test_iwram_natural_align_keeps_words_aligned_without_pad(self):
+        """_kernel_malloc aligns to min(size, 4); simulator must match."""
+        constants = load_size_constants()
+        allocs = [
+            Allocation("leading_byte", "1", 1),
+            Allocation("u16_no_pad", "2", 2),
+            Allocation("bool32_no_pad", "4", 3),
+            Allocation("odd_struct", "0x0B", 4),
+            Allocation("trailing_byte", "1", 5),
+        ]
+        regions, _ = simulate_bump(
+            allocs, 0x03007E00, 0x03001678, constants, natural_align=True
+        )
+        self.assertEqual(validate_allocation_alignment(regions, "IWRAM"), [])
+        self.assertEqual(regions[1].start % 2, 0)
+        self.assertEqual(regions[2].start % 4, 0)
+        self.assertEqual(regions[3].start % 4, 0)
+        self.assertEqual(regions[4].start, regions[3].start - 1)
+
+    def test_alignment_rejects_unaligned_word_allocation(self):
+        constants = load_size_constants()
+        allocs = [
+            Allocation("leading_u16", "2", 1),
+            Allocation("misaligned_bool32", "4", 2),
+        ]
+        regions, _ = simulate_bump(allocs, 0x03007E00, 0x03001678, constants)
+        errors = validate_allocation_alignment(regions, "IWRAM")
+        self.assertEqual(len(errors), 1)
+        self.assertIn("misaligned_bool32", errors[0])
+
+    def test_explicit_aligned_allocation_is_parsed(self):
+        text = (
+            "@ IWRAM free space\n"
+            "_kernel_malloc a_byte, 1\n"
+            "_kernel_malloc_aligned a_u64, 8, 8\n"
+            "@ Flash storage (SRAM)\n"
+        )
+        allocs = parse_region_allocations(text, "iwram")
+        self.assertEqual([a.name for a in allocs], ["a_byte", "a_u64"])
+        self.assertEqual(allocs[1].align, 8)
+        regions, _ = simulate_bump(
+            allocs, 0x03007E00, 0x03001678, load_size_constants(), natural_align=True
+        )
+        self.assertEqual(regions[1].start % 8, 0)
+
+    def test_repo_iwram_allocations_naturally_aligned(self):
+        """Every IWRAM global (incl. custom map bool32 flags) sits on its natural boundary."""
+        constants = load_size_constants()
+        allocs = parse_region_allocations(read_ram_map_text(), "iwram")
+        names = {alloc.name for alloc in allocs}
+        for required in ("gCustomMapActive", "gCustomMapOverridePending", "gAiDuelMemory"):
+            self.assertIn(required, names)
+        regions, _ = simulate_bump(
+            allocs, 0x03007E00, 0x03001678, constants, natural_align=True
+        )
+        for region in regions:
+            self.assertEqual(
+                region.start % natural_alignment(region.size),
+                0,
+                msg=f"{region.name} at {region.start:#x} (size {region.size})",
+            )
 
     def test_repo_has_no_misaligned_u16_allocations(self):
         errors = validate_ram_map_layout()

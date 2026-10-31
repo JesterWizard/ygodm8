@@ -64,6 +64,30 @@ Use `ram_map.s` as a single source of truth for memory placement.
 - `_kernel_malloc_flash_free` is the downward allocator for flash free space if you need an absolute scratch allocation.
 - These are best for scratch buffers or internal runtime allocations that do not need a hard-coded absolute start.
 
+### Alignment rule (IWRAM and EWRAM)
+
+The ARM7TDMI does not trap on unaligned access: a word `STR` silently ignores the low two
+address bits (writing to the wrong bytes) and a word `LDR` returns a rotated value. A
+`bool32`/`u32`/pointer or struct placed on a 2-byte boundary therefore reads garbage and
+corrupts its neighbours. Every bump allocator aligns for you, so never hand-place pad bytes:
+
+| Macro | Alignment applied after `top -= size` |
+|-------|---------------------------------------|
+| `_kernel_malloc name, size` (IWRAM) | natural: size >= 4 -> `& ~3`; size 2-3 -> `& ~1`; size 1 -> none |
+| `_kernel_malloc_aligned name, size, align` (IWRAM) | `& ~(align - 1)` -- only for blocks needing more than their size implies (e.g. 8 for `u64`) |
+| `_kernel_malloc_ewram` / `_kernel_malloc_ewram_array` | always `& ~3` |
+
+- Declare the allocation size to match the C type (`bool32`/`u32` -> 4, `u16` -> 2, `u8` -> 1).
+  The alignment is derived from that size, so a `bool32` declared with size 2 would not be fixed.
+- Do not rely on two separate `_kernel_malloc` symbols being adjacent; alignment may insert gaps.
+- IWRAM `_kernel_malloc` calls in `ram_map_ewram.s` share the same cursor (one assembly pass),
+  so they follow the same rule.
+- Older `...Pad` / `...Unalign` byte allocations predate the aligning macro; they are now
+  redundant but harmless.
+- `tools/ram_map_layout.py` simulates this exactly; `make test-host`
+  (`tests/host/test_ram_map_layout.py`) fails if any IWRAM/EWRAM block of size 2 is odd or
+  of size >= 4 is not 4-aligned.
+
 ### Practical rules
 
 1. Put shared macros in `asm/ram_map.s` (before the `.include` lines).

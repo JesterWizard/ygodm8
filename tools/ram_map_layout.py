@@ -19,6 +19,9 @@ DEFINE_RE = re.compile(r"#define\s+(\w+)\s+(0x[0-9A-Fa-f]+)")
 MALLOC_EWRAM_ARRAY_RE = re.compile(r"_kernel_malloc_ewram_array\s+(\w+),\s*(\S+)")
 MALLOC_EWRAM_RE = re.compile(r"_kernel_malloc_ewram\s+(\w+),\s*(\S+)")
 MALLOC_IWRAM_RE = re.compile(r"_kernel_malloc\s+(\w+),\s*(\S+)")
+MALLOC_IWRAM_ALIGNED_RE = re.compile(
+    r"_kernel_malloc_aligned\s+(\w+),\s*([^,\s]+),\s*(\S+)"
+)
 INCLUDE_RE = re.compile(r'^\s*\.include\s+"([^"]+)"')
 
 
@@ -59,6 +62,7 @@ class Allocation:
     name: str
     size_token: str
     line_no: int
+    align: int | None = None  # explicit alignment (_kernel_malloc_aligned)
 
 
 @dataclass(frozen=True)
@@ -170,9 +174,11 @@ def parse_region_allocations(text: str, region: str) -> list[Allocation]:
         end_marker = "@ Flash storage (SRAM)"
         line_res = ((MALLOC_EWRAM_ARRAY_RE, "array"), (MALLOC_EWRAM_RE, "scalar"))
     elif region == "iwram":
+        # IWRAM _kernel_malloc calls also appear mid-file in ram_map_ewram.s; the
+        # single assembly pass shares UsedFreeRamSpaceTop, so scan through to Flash.
         start_marker = "@ IWRAM free space"
-        end_marker = "@ EWRAM free space"
-        line_res = ((MALLOC_IWRAM_RE, "scalar"),)
+        end_marker = "@ Flash storage (SRAM)"
+        line_res = ((MALLOC_IWRAM_ALIGNED_RE, "aligned"), (MALLOC_IWRAM_RE, "scalar"))
     else:
         raise ValueError(region)
 
@@ -190,10 +196,13 @@ def parse_region_allocations(text: str, region: str) -> list[Allocation]:
         stripped = line.split("@", 1)[0].strip()
         if not stripped or stripped.startswith("."):
             continue
-        for pattern, _kind in line_res:
+        for pattern, kind in line_res:
             match = pattern.search(stripped)
             if match:
-                allocs.append(Allocation(match.group(1), match.group(2), line_no))
+                align = int(match.group(3), 0) if kind == "aligned" else None
+                allocs.append(
+                    Allocation(match.group(1), match.group(2), line_no, align)
+                )
                 break
     return allocs
 
@@ -205,21 +214,38 @@ def simulate_bump(
     constants: dict[str, int],
     *,
     align: int = 1,
+    natural_align: bool = False,
 ) -> tuple[list[Region], int]:
     """Simulate downward bump allocation.
 
-    EWRAM macros apply ``& ~3`` after every subtract (align=4). IWRAM does not.
+    EWRAM macros apply ``& ~3`` after every subtract (align=4). The IWRAM
+    ``_kernel_malloc`` aligns each block to its natural size (natural_align=True,
+    see ``natural_alignment``); ``_kernel_malloc_aligned`` sets ``Allocation.align``.
     """
     cursor = space_bottom
     regions: list[Region] = []
-    align_mask = ~(align - 1) if align > 1 else None
     for alloc in allocs:
         size = resolve_size(alloc.size_token, constants)
+        if alloc.align is not None:
+            block_align = alloc.align
+        elif natural_align:
+            block_align = natural_alignment(size)
+        else:
+            block_align = align
         cursor -= size
-        if align_mask is not None:
-            cursor &= align_mask
+        if block_align > 1:
+            cursor &= ~(block_align - 1)
         regions.append(Region(alloc.name, cursor, cursor + size, alloc.size_token))
     return regions, cursor
+
+
+def natural_alignment(size: int) -> int:
+    """Alignment the IWRAM _kernel_malloc macro applies for a block of ``size``."""
+    if size >= 4:
+        return 4
+    if size >= 2:
+        return 2
+    return 1
 
 
 def find_overlaps(regions: list[Region]) -> list[tuple[Region, Region]]:
@@ -286,16 +312,21 @@ def validate_allocation_alignment(
     regions: list[Region],
     region_name: str,
 ) -> list[str]:
-    """Flag u16-sized bump allocations that land on odd addresses."""
+    """Flag u16-sized allocations on odd addresses and word-sized ones off 4."""
     errors: list[str] = []
     for region in regions:
-        if region.size != 2 or region.start % 2 == 0:
-            continue
-        errors.append(
-            f"{RAM_MAP}: {region.name} ({region_name}) size-2 allocation at "
-            f"{region.start:#x} is not 2-byte aligned; add a 1-byte pad in "
-            "asm/ram_map.s before it"
-        )
+        if region.size == 2 and region.start % 2 != 0:
+            errors.append(
+                f"{RAM_MAP}: {region.name} ({region_name}) size-2 allocation at "
+                f"{region.start:#x} is not 2-byte aligned; allocate it with the "
+                "aligning _kernel_malloc/_kernel_malloc_ewram macros"
+            )
+        elif region.size >= 4 and region.start % 4 != 0:
+            errors.append(
+                f"{RAM_MAP}: {region.name} ({region_name}) size-{region.size} "
+                f"allocation at {region.start:#x} is not 4-byte aligned; allocate "
+                "it with the aligning _kernel_malloc/_kernel_malloc_ewram macros"
+            )
     return errors
 
 
@@ -307,11 +338,17 @@ def validate_region(
     constants: dict[str, int],
     *,
     align: int = 1,
+    natural_align: bool = False,
 ) -> list[str]:
     errors: list[str] = []
     try:
         regions, used_top = simulate_bump(
-            allocs, space_bottom, space_top, constants, align=align
+            allocs,
+            space_bottom,
+            space_top,
+            constants,
+            align=align,
+            natural_align=natural_align,
         )
     except ValueError as exc:
         return [str(exc)]
@@ -356,6 +393,7 @@ def validate_card_growth(allocs: list[Allocation], total_cards: int, custom_star
                 iwram_bottom,
                 iwram_top,
                 constants,
+                natural_align=True,
             )
         )
     return errors
@@ -410,7 +448,9 @@ def validate_ram_map_layout() -> list[str]:
         ewram_regions, _ = simulate_bump(
             ewram_allocs, 0x02040000, 0x02025840, constants, align=4
         )
-        iwram_regions, _ = simulate_bump(iwram_allocs, 0x03007E00, 0x03001678, constants)
+        iwram_regions, _ = simulate_bump(
+            iwram_allocs, 0x03007E00, 0x03001678, constants, natural_align=True
+        )
     except ValueError as exc:
         errors.append(str(exc))
         ewram_regions = []
@@ -424,7 +464,14 @@ def validate_ram_map_layout() -> list[str]:
         )
     )
     errors.extend(
-        validate_region("IWRAM", iwram_allocs, 0x03007E00, 0x03001678, constants)
+        validate_region(
+            "IWRAM",
+            iwram_allocs,
+            0x03007E00,
+            0x03001678,
+            constants,
+            natural_align=True,
+        )
     )
 
     try:
