@@ -1,0 +1,360 @@
+{
+  "comment": "5D's-era conversion pass (2026-10-31): the designer-approved suggestion applied to each converted card. Entries live in tools/effect_scripts_manifest.json; notes in tools/effect_scripts_notes.json.",
+  "cards": [
+    {
+      "batch": "F1",
+      "cardId": "MORPHTRONIC_ACCELERATOR",
+      "approved_text": "Return 1 Morphtronic monster from your hand to the Deck. Destroy 1 card on the field, and draw 1 card.",
+      "kept": "The whole Spell (return, destroy, draw).",
+      "dropped": [],
+      "deviation": "SK_RETURN_TO_DECK picks the first matching hand card by column (no choice). SK_DRAW runs even if the destroy pick is cancelled (C code does not draw then). Verify cancel behaviour of the ACTIVATE pick."
+    },
+    {
+      "batch": "F1",
+      "cardId": "MORPHTRONIC_BOOMBOXEN",
+      "approved_text": "While in Attack Position, this card can attack twice during each Battle Phase.",
+      "kept": "Attack Position double attack.",
+      "dropped": [
+        "DEF attack negate (not expressible)"
+      ],
+      "deviation": "The second attack uses the EXTRA_ATTACK unlock, which shares the once-per-turn bit (effect-data limits). The old C mark (extra_attack_unk4.c:51) should go when converting. The DEF negate is dropped."
+    },
+    {
+      "batch": "F1",
+      "cardId": "MORPHTRONIC_DATATRON",
+      "approved_text": "While in Attack Position: Once per turn, you can Tribute 1 monster you control, except this card, to inflict 600 damage to your opponent.",
+      "kept": "Attack Position Tribute for 600.",
+      "dropped": [
+        "Defense Position 300 damage (second IGNITION)"
+      ],
+      "deviation": "Printed tribute goes to the GY (SK_TRIBUTE); the C code destroys the monster instead. The DEF 300 clause is dropped. OPT is shared between positions in the C code."
+    },
+    {
+      "batch": "F1",
+      "cardId": "MORPHTRONIC_MAGNEN",
+      "approved_text": "While in Defense Position: Your opponent cannot select another monster as an attack target.",
+      "kept": "Defense Position forced attack target.",
+      "dropped": [
+        "Attack Position highest-ATK restriction"
+      ],
+      "deviation": "MUST_BE_ATTACKED is read by Duel_GetMustBeAttackedTarget through Effect_ZoneHasRule (duel_helpers.c:1891-1903), which includes the zone's own RULE row. Only SK_BIND uses it so far; a self-row use is untested. Its direct-attack block is also the printed meaning."
+    },
+    {
+      "batch": "F1",
+      "cardId": "MORPHTRONIC_MAP",
+      "approved_text": "When this card is destroyed and sent from the field to the Graveyard, you can Special Summon 1 Morphtronic monster from your Graveyard.",
+      "kept": "Destroyed-to-GY revival.",
+      "dropped": [
+        "Morph Counter ATK aura (needs spell-zone counters)"
+      ],
+      "deviation": "Printed 'you can' becomes a mandatory row (no prompt). Remove the legacy effects row MORPHTRONIC_MAP at tools/effect_scripts_manifest.json:1457 and the hook at monster_effect_hooks.c only if converting. The ATK aura is dropped."
+    },
+    {
+      "batch": "F1",
+      "cardId": "MORPHTRONIC_SCANNEN",
+      "approved_text": "Attack Position: Once per turn, during your Main Phase: You can add 1 Morphtronic Spell/Trap from your Deck to your hand, then place 1 card from your hand on top of the Deck.",
+      "kept": "Attack Position search then place.",
+      "dropped": [
+        "Defense Position search (one IGNITION per card)",
+        "Hand SS procedure (C, not an effect)"
+      ],
+      "deviation": "The placed card is the first hand card by column (automatic), where the printed text lets you choose. The DEF clause is dropped."
+    },
+    {
+      "batch": "F1",
+      "cardId": "MORPHTRONIC_SLINGEN",
+      "approved_text": "While in Attack Position: Once per turn, you can Tribute 1 Morphtronic monster, except Morphtronic Slingen, to destroy 1 card on the field.",
+      "kept": "Attack Position Tribute, then destroy 1 card on the field.",
+      "dropped": [
+        "Defense Position replacement (not built)"
+      ],
+      "deviation": "Destroy target is the cursor for a human, else automatic (C picks the first card in field order without a cursor). Tribute goes to the GY (the C code destroys). The DEF replacement clause is dropped."
+    },
+    {
+      "batch": "F1",
+      "cardId": "MORPHTRONIC_STAPLEN",
+      "approved_text": "While in Defense Position: This card cannot be destroyed by battle.",
+      "kept": "Defense Position battle indestructible.",
+      "dropped": [
+        "Attack Position forced target",
+        "IGNITION position change (not printed)",
+        "Destroyer loses 300 ATK",
+        "Attacked: swap positions"
+      ],
+      "deviation": "Two passives need two RULE entries, which the generator refuses, so the Attack Position forced-target clause is dropped. The 300 ATK loss and the swap clause are not built."
+    },
+    {
+      "batch": "F1",
+      "cardId": "NITRO_WARRIOR",
+      "approved_text": "If this attacking card destroys an opponent's monster by battle: You can target 1 face-up Defense Position monster your opponent controls; change that target to Attack Position.",
+      "kept": "",
+      "dropped": [
+        "IGNITION position change (code, not printed)",
+        "Spell-activation +1000 ATK (damage step)",
+        "Second attack in a row"
+      ],
+      "deviation": "Timing is the battle-destroy event (not 'after damage calculation'). The second-attack clause and the damage-step ATK are dropped. The target is the cursor for a human, else the first match (the C code picks by its own AI rule)."
+    },
+    {
+      "batch": "F2",
+      "cardId": "AURKUS_LIGHTSWORN_DRUID",
+      "approved_text": "During each of your End Phases: Send the top 2 cards of your Deck to the Graveyard.",
+      "kept": "The End Phase mill of 2 from your Deck.",
+      "dropped": [
+        "Neither player can target Lightsworn monsters with card effects (not implemented)."
+      ],
+      "deviation": "The targeting restriction is not expressed. Two effects were not used because the second cannot be written as a skeleton entry."
+    },
+    {
+      "batch": "F2",
+      "cardId": "CHARGE_OF_THE_LIGHT_BRIGADE",
+      "approved_text": "Send the top 3 cards of your Deck to the Graveyard; add 1 Level 4 or lower Lightsworn monster from your Deck to your hand.",
+      "kept": "The mill of 3, then the deck search.",
+      "dropped": [],
+      "deviation": "The activation gate checks the Deck before the mill, but the code checks only cards below the 3 milled. If the only match is among the 3 milled cards, the skeleton would activate and then find nothing. The search is automatic (the code offers a menu to the player)."
+    },
+    {
+      "batch": "F2",
+      "cardId": "EHREN_LIGHTSWORN_MONK",
+      "approved_text": "Once per turn, during your End Phase: Send the top 3 cards of your Deck to the Graveyard.",
+      "kept": "The once-per-turn End Phase mill of 3.",
+      "dropped": [
+        "If this card attacks a Defense Position monster, shuffle that monster into the Deck (needs a field-to-Deck op; SK_RETURN_TO_DECK is hand only)."
+      ],
+      "deviation": "The attack shuffle is not in the skeleton. The printed attack effect is the one to revisit."
+    },
+    {
+      "batch": "F2",
+      "cardId": "GARONITH_LIGHTSWORN_DRAGON",
+      "approved_text": "If this card attacks a Defense Position monster, inflict piercing battle damage to your opponent.",
+      "kept": "The piercing battle damage (passive flag).",
+      "dropped": [
+        "ATK/DEF +300 per distinct Lightsworn name in your GY (the most iconic clause; needs a distinct-name count, not in the skeleton)",
+        "End Phase mill of 3"
+      ],
+      "deviation": "The RULE flag gives piercing on any attack; the printed text only applies it against Defense Position monsters. In battle the damage only occurs against a destroyed Defense monster, so the result is the same, but this was not verified."
+    },
+    {
+      "batch": "F2",
+      "cardId": "SHIRE_LIGHTSWORN_SPIRIT",
+      "approved_text": "During each of your End Phases: Send the top 2 cards of your Deck to the Graveyard.",
+      "kept": "The End Phase mill of 2 from your Deck.",
+      "dropped": [
+        "This card gains 300 ATK for each Lightsworn monster with a different name in your GY (needs a distinct-name count, not in the skeleton)."
+      ],
+      "deviation": "The distinct-name ATK clause is not expressed. The designer may prefer a different choice."
+    },
+    {
+      "batch": "F2",
+      "cardId": "ANCIENT_FAIRY_DRAGON",
+      "approved_text": "During your Main Phase: You can Special Summon 1 Level 4 or lower monster from your hand.",
+      "kept": "The hand Special Summon of 1 Level 4 or lower monster.",
+      "dropped": [
+        "The Battle Phase restriction (not implemented).",
+        "The Field Spell destroy, 1000 LP and add (BLOCKED on a Field Spell filter)."
+      ],
+      "deviation": "The Battle Phase restriction is not expressed. IGNITION has no phase check, so 'During your Main Phase' is not enforced (the C code has none either). The summon is automatic (first match), not a choice."
+    },
+    {
+      "batch": "F2",
+      "cardId": "ANCIENT_GEAR_EXPLOSIVE",
+      "approved_text": "Target 1 Ancient Gear monster you control; destroy it, and if you do, inflict damage to your opponent equal to half its original ATK.",
+      "kept": "The one effect: destroy a chosen Ancient Gear monster you control, then half its original ATK to the opponent.",
+      "dropped": [],
+      "deviation": "none"
+    },
+    {
+      "batch": "F2",
+      "cardId": "ANCIENT_SACRED_WYVERN",
+      "approved_text": "When this card is destroyed by battle and sent to the Graveyard: You can pay 1000 LP; Special Summon this card.",
+      "kept": "The battle-destroyed revive for 1000 LP.",
+      "dropped": [
+        "LP-difference ATK (no stat op from an LP difference; it is a continuous stat)."
+      ],
+      "deviation": "When converted, ApplyAncientSacredWyvernBattleDestroySs (ancient_sacred_wyvern.c:103-114) must be removed so the revive does not run twice. Summons Attack by default (no position stated in print)."
+    },
+    {
+      "batch": "F2",
+      "cardId": "ARMITYLE_THE_CHAOS_PHANTASM",
+      "approved_text": "This card cannot be destroyed by battle.",
+      "kept": "None works today as printed.",
+      "dropped": [
+        "Piercing and extra attack (in C, not printed)."
+      ],
+      "deviation": "Only the first printed sentence is expressed. The 'gains 10,000 ATK during your turn only' clause is not (no ATK boost op or flag)."
+    },
+    {
+      "batch": "F3",
+      "cardId": "THE_BLAZING_MARS",
+      "approved_text": "You can send all other monsters you control to the Graveyard; inflict 500 damage to your opponent for each monster sent to the Graveyard. You can only use this effect of The Blazing Mars once per turn.",
+      "kept": "Field burn: other monsters off the field, 500 per monster, once per turn.",
+      "dropped": [
+        "GY/hand Special Summon (printed effect 1, stub in code)",
+        "Main Phase 1 timing (not enforced today)"
+      ],
+      "deviation": "Other monsters are destroyed (printed: sent to the GY), so on-destroy effects fire. No Main Phase 1 gate. Damage is applied before the sends (same total). With zero other monsters the entry is refused (the gate needs one counted monster), while the C path activates and deals 0. The GY/hand Special Summon is not in this entry."
+    },
+    {
+      "batch": "F3",
+      "cardId": "THE_LEGENDARY_EXODIA_INCARNATE",
+      "approved_text": "During your End Phase: You can add 1 Forbidden One monster from your Graveyard to your hand. You can only use this effect of The Legendary Exodia Incarnate once per turn.",
+      "kept": "Add 1 Forbidden One from GY to hand, once per turn.",
+      "dropped": [
+        "+1000 ATK per Forbidden One in GY (no code)",
+        "Destroyed-by-battle draw (no code)",
+        "Hand Special Summon procedure (stays in C)"
+      ],
+      "deviation": "The C path is a menu IGNITION at any time; the entry fires in your End Phase. name_contains 'Forbidden One' covers the five cards (Exodia the Forbidden One and the four limbs). The SK_ADD_FROM_GY step needs a free hand slot."
+    },
+    {
+      "batch": "F3",
+      "cardId": "DARK_STRIKE_FIGHTER",
+      "approved_text": "During your Main Phase 1: You can tribute 1 monster; inflict damage to your opponent equal to the tributed monster's Level x 200. You can only use this effect of Dark Strike Fighter once per turn.",
+      "kept": "Pick 1 other monster you control, remove it, and burn the opponent for its Level x 200 (once per turn).",
+      "dropped": [
+        "Main Phase 1 timing (not enforced)"
+      ],
+      "deviation": "Destroy, not tribute: the monster's on-destroy effects fire, and the destroy is a cursor pick (human) or the AI's first match. Main Phase 1 is not enforced. Level is read from card data (base), not the field value. With no other monster the entry is refused."
+    },
+    {
+      "batch": "F3",
+      "cardId": "IPIRIA",
+      "approved_text": "If this card is Summoned: Draw 1 card. You can only use this effect of Ipiria once per turn.",
+      "kept": "Draw 1 when Summoned (once per turn).",
+      "dropped": [],
+      "deviation": "The permanent-scan approximation is replaced by a summon trigger, so it fires on the Summon event itself, not on the next scan."
+    },
+    {
+      "batch": "F3",
+      "cardId": "LIGHTNING_WARRIOR",
+      "approved_text": "If this card destroys an opponent's monster by battle and sends it to the Graveyard: Inflict 300 damage to your opponent for each card in your opponent's hand.",
+      "kept": "300 damage to the opponent per card in the opponent's hand, after a battle destroy.",
+      "dropped": [],
+      "deviation": "None for the normal case. With zero cards in the opponent's hand the entry is not used (the gate needs one counted card), which matches 0 damage."
+    },
+    {
+      "batch": "F3",
+      "cardId": "LONEFIRE_BLOSSOM",
+      "approved_text": "Once per turn: You can Tribute 1 face-up Plant monster; Special Summon 1 Plant monster from your Deck.",
+      "kept": "Tribute 1 face-up Plant; Special Summon a Plant from the Deck (once per turn).",
+      "dropped": [],
+      "deviation": "The tribute is a cursor pick (human) or the lowest-ATK Plant (AI), and it may be this card; the C path prefers another Plant. The tribute is a send to the GY, not a tribute event. The gate passes into the Deck summon because the tribute frees a zone."
+    },
+    {
+      "batch": "F3",
+      "cardId": "OSHALEON",
+      "approved_text": "When this card is destroyed by battle and sent to the Graveyard, you can add 1 Reptile-Type monster with 500 or less ATK from your Deck to your hand.",
+      "kept": "Battle-destroyed: add 1 Reptile of 500 or less ATK from the Deck to hand.",
+      "dropped": [
+        "Forced attack target while face-up in Attack Position (no skeleton form)"
+      ],
+      "deviation": "The ATK limit uses base ATK (the filter reads card data), not final ATK. The search is automatic (first match in Deck order) with no choice. The restriction is dropped; the printed 'you can' is an optional trigger, which the entry gives without an OPT flag. Battle-only trigger versus the C 'any field destroy' is a small difference."
+    },
+    {
+      "batch": "F3",
+      "cardId": "REPTILIANNE_NAGA",
+      "approved_text": "This card cannot be destroyed by battle.",
+      "kept": "Cannot be destroyed by battle.",
+      "dropped": [
+        "ATK becomes 0 for the battling monster",
+        "End Phase: Defense Position changes to Attack Position (and the lock)"
+      ],
+      "deviation": "The RULE is unconditional (it also applies while face-down). The printed text has no face-up condition, so the C face-up check (reptilianne_naga.c:14) is dropped. The battler ATK-zero and End Phase effects are dropped."
+    },
+    {
+      "batch": "F3",
+      "cardId": "REPTILIANNE_VASKII",
+      "approved_text": "Once per turn, you can select and destroy 1 face-up monster your opponent controls.",
+      "kept": "The IGNITION destroy of 1 face-up opponent monster.",
+      "dropped": [
+        "Hand Special Summon procedure (stays in C).",
+        "Summon restrictions (stay in C)."
+      ],
+      "deviation": "none"
+    },
+    {
+      "batch": "F4",
+      "cardId": "SILVERS_CRY",
+      "approved_text": "Target 1 Dragon Normal Monster in your GY; Special Summon that target. You can only activate 1 Silver's Cry per turn.",
+      "kept": "The one effect: GY Dragon Normal Monster special summon, once per turn.",
+      "dropped": [],
+      "deviation": "none"
+    },
+    {
+      "batch": "F4",
+      "cardId": "ROAD_WARRIOR",
+      "approved_text": "Once per turn: You can Special Summon 1 Level 2 or lower Warrior or Machine-Type monster from your Deck.",
+      "kept": "IGNITION: the Deck Special Summon.",
+      "dropped": [],
+      "deviation": "none"
+    },
+    {
+      "batch": "F4",
+      "cardId": "SPELL_STRIKER",
+      "approved_text": "This card can attack directly.",
+      "kept": "Direct attack (RULE DIRECT_ATTACK).",
+      "dropped": [
+        "You take no battle damage from attacks involving this card (working in C, battle_damage_hooks.c:278; no RULE flag exists for it)."
+      ],
+      "deviation": "Entry covers the direct attack only. The clause 'You take no battle damage from attacks involving this card' is dropped (no RULE flag)."
+    },
+    {
+      "batch": "F4",
+      "cardId": "AMAZONESS_PET_LIGER",
+      "approved_text": "Monsters your opponent controls cannot attack Amazoness monsters you control, except this one.",
+      "kept": "",
+      "dropped": [
+        "IGNITION -1000 ATK and own-Amazoness lock (the current code, not printed).",
+        "Once-per-battle +500 ATK (not coded).",
+        "After-damage -800 ATK trigger (not coded; 800 is not a stage multiple).",
+        "Dynamic +500 per other Amazoness (not printed)."
+      ],
+      "deviation": "Entry gives the restriction only. Dropped: the -800 ATK after-damage effect (no 800 stage), the once-per-battle +500 ATK, and the current IGNITION (-1000 and own lock). Matching Amazoness is by name, as in Duel_IsAmazonessCard."
+    },
+    {
+      "batch": "F4",
+      "cardId": "DOUBLE_CYCLONE",
+      "approved_text": "Target 1 Spell/Trap you control and 1 Spell/Trap your opponent controls; destroy them.",
+      "kept": "The two-target destroy.",
+      "dropped": [],
+      "deviation": "none (the cancel-after-commit case is the documented ACTIVATE cancel limitation)."
+    },
+    {
+      "batch": "F4",
+      "cardId": "DARKLORD_DESIRE",
+      "approved_text": "Once per turn: You can target 1 monster your opponent controls; this card loses exactly 1000 ATK, and if it does, send that target to the Graveyard.",
+      "kept": "IGNITION: -1000 ATK to this card, destroy the target.",
+      "dropped": [],
+      "deviation": "Two deviations. (1) SK_DESTROY destroys rather than sends to the GY (same path as the C). (2) The stage step is not conditioned on the target: the ATK drop is applied even when the target would not be sent (the printed 'if it does' is not expressible). Once per turn comes from the IGNITION default (opt true)."
+    },
+    {
+      "batch": "F4",
+      "cardId": "DEEP_SEA_DIVA",
+      "approved_text": "When this card is Normal Summoned: You can Special Summon 1 Level 3 or lower Sea Serpent monster from your Deck.",
+      "kept": "Normal Summon trigger: Special Summon a Level 3 or lower Sea Serpent from the Deck.",
+      "dropped": [
+        "IGNITION entry point (not printed)."
+      ],
+      "deviation": "ON_SUMMON fires for any summon mode, so a Special Summon of this card also summons from the Deck (the printed and C text are Normal Summon only). Same deviation as the approved Venus conversion; designer to confirm."
+    },
+    {
+      "batch": "F4",
+      "cardId": "GRAVEKEEPERS_DESCENDANT",
+      "approved_text": "You can Tribute 1 other face-up Gravekeeper's monster to target 1 card your opponent controls; destroy that target.",
+      "kept": "IGNITION: Tribute another face-up Gravekeeper; destroy 1 card your opponent controls.",
+      "dropped": [],
+      "deviation": "opt: false, since the printed text has no once-per-turn (the C is usage-table only). The cost is a Tribute (send to GY), where the C destroys the Gravekeeper."
+    },
+    {
+      "batch": "F4",
+      "cardId": "LADY_OF_D",
+      "approved_text": "Your opponent cannot target face-up Dragon-Type monsters you control for attacks.",
+      "kept": "Continuous attack restriction on face-up Dragon monsters you control.",
+      "dropped": [
+        "Destroy replacement: send 1 Dragon from hand to the GY instead of being destroyed (not coded; also not expressible).",
+        "The IGNITION discard stand-in (not printed)."
+      ],
+      "deviation": "Dropped: the destroy replacement (not coded) and the IGNITION discard stand-in (not printed). The grant reads face-up Dragons only, the same as the C's face-up test."
+    }
+  ]
+}

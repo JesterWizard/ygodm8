@@ -19,6 +19,7 @@ every kept card was researched and given a one-effect suggestion, and card effec
   - [Pre-GX pass 2 (2026-10-31)](#pre-gx-pass-2-2026-10-31)
   - [Era split of the GX-and-later cards (2026-10-31)](#era-split-of-the-gx-and-later-cards-2026-10-31)
   - [GX conversion pass (2026-10-31)](#gx-conversion-pass-2026-10-31)
+  - [5D's conversion pass (2026-10-31)](#5ds-conversion-pass-2026-10-31)
 - [How the work was checked](#how-the-work-was-checked)
 - [Code Locations](#code-locations)
 - [TODO](#todo)
@@ -460,6 +461,99 @@ attack-declaration Spell/Trap locks, and win-the-duel effects.
 - Skeleton Special Summons ignore Archlord Kristya's lock, except where `Duel_SpecialSummonMonsterId` checks it.
 
 Next era: 5D's onward. The same cycle applies: research, suggestions shown to the designer for approval, then conversion.
+
+---
+
+### 5D's conversion pass (2026-10-31)
+
+**Asked:** bring the 5D's cards in the build onto skeleton entries, the same way the GX pass did for the GX cards. The
+5D's-era custom cards went back into the build first (`8901730`; keep list 897 kept: 352 PRE_GX + 388 GX + 157 FIVE_DS).
+Each card was researched (code read plus one effect suggestion, in four read-only batches), the suggestions were shown to
+the designer as a review page, and the approved ones were converted in four batches.
+
+**Result:** 36 cards converted onto skeleton entries in 4 batches, one commit each. The tally of effects
+(`src_custom/card_effect_tally.md`) went from 1018 before F1 to 988 after F4. Per-card decisions, including the approved
+text and any dropped clause, are in [`fiveds_conversions.json`](fiveds_conversions.json). The status of all 157 5D's
+cards is in [`fiveds_research_status.json`](fiveds_research_status.json).
+
+| Commit | Batch |
+|---|---|
+| `718910a` | F1 (9): 8 Morphtronics and Nitro Warrior |
+| `b4aafd3` | F2 (9): 5 Lightsworn, Ancient Fairy Dragon, Ancient Gear Explosive, Ancient Sacred Wyvern, Armityle |
+| `b7f6384` | F3 (9): The Blazing Mars, The Legendary Exodia Incarnate, Dark Strike Fighter, Ipiria, Lightning Warrior, Lonefire Blossom, Oshaleon, Reptilianne Naga, Reptilianne Vaskii |
+| `9f26d3b` | F4 (9): Silver's Cry, Road Warrior, Spell Striker, Amazoness Pet Liger, Double Cyclone, Darklord Desire, Deep Sea Diva, Gravekeeper's Descendant, Lady of D |
+
+**Research totals (157 5D's cards):**
+
+| Verdict | Cards | | Status | Cards |
+|---|---:|---|---|---:|
+| KEEP | 69 | | READY | 36 |
+| SPLIT | 40 | | BLOCKED | 115 |
+| ADD_EFFECT | 26 | | DONE | 5 |
+| CHANGE | 18 | | NO_EFFECT | 1 |
+| TWO_EFFECTS | 3 | | | |
+| NO_EFFECT | 1 | | | |
+
+The verdicts are after review (Power Filter moved from NO_EFFECT to KEEP). After the orchestrator's review, three research READY cards were moved to BLOCKED before the designer saw them:
+Blessed Winds, Offering to the Snake Deity and Icarus Attack (`TRAP_MANUAL_ACTIVATE`: a Trap's ACTIVATE rows are not
+reachable from the Set zone). Power Filter moved from NO_EFFECT to BLOCKED (`SS_ATK_LOCK`: its Special Summon lock is its
+effect, not its own summon procedure). Grinder Golem is the one NO_EFFECT card.
+
+**Rules applied in the conversions:** the same rules as the GX pass (see the section above): summon procedures stay in C,
+approved drops are removed, pages carry the enforced clauses plus the approved text, `popup_1` carries the approved text
+only, and the RULE flag is the only source. Another card's identity checks were left alone. Field Spells keep a small C
+activation, as Morphtronic Map does (like Neo Space).
+
+**Fixes made in review:**
+
+- Ancient Fairy Dragon's text says "Once per turn", because its IGNITION is once per turn by default, as the real card.
+- Reptilianne Vaskii was added to `CardRequiresSpecialSummonOnly`: it could otherwise be Normal Summoned with 2 Tributes,
+  against its text.
+- Spell Striker's hand-summon effect-text call keeps text type 2. The second argument of `Duel_ShowEffectTextTyped` is a
+  vanilla message type, not a popup index.
+- Stale clauses with no code were left out of the text: Exodia Incarnate's "unaffected" and Vaskii's "only 1 face-up".
+
+**Notable outcomes for the designer:**
+
+- Morphtronic Magnen is the first card that uses `MUST_BE_ATTACKED` on its own RULE row (`Duel_GetMustBeAttackedTarget`
+  reads `Effect_ZoneHasRule`, which includes the card's own row).
+- Morphtronic Boomboxen, Magnen and Staplen use `self_position` `while`.
+- Amazoness Pet Liger and Lady of D are monster `CANNOT_BE_ATTACKED` grants.
+
+**Checks:** every batch was rebuilt from clean and `make` was OK. `make test-host` matched the baseline (16 failures and 1
+error, all pre-existing). The test count went from 1314 to 1312, because the Blazing Mars test was rewritten to check the
+manifest. The emulator regression layouts 15, 30, 35 and 36 were pixel-identical, or differed only in text typing or cursor
+blink. The trunk era filter was checked in the emulator: All, then Pre-GX, GX, 5D's and All again; the 5D's view lists only
+5D's cards.
+
+**Blocked by missing building block (115 cards).** The groups below are by the block name at the start of each card's
+`missing` text in [`fiveds_research_status.json`](fiveds_research_status.json). The 115 cards name 82 distinct blocks, most
+of which need one card each.
+
+| Missing block (group) | Count |
+|---|---:|
+| `EQUIP_LINK` | 11 |
+| `SYNCHRO_SUMMON` | 6 |
+| `SPELL_IGNITION` | 3 |
+| `DISCARD_FILTER` | 3 |
+| `TRAP_MANUAL_ACTIVATE` | 3 |
+| `TRIG_HAND_ACTIVATE` | 3 |
+| `DICE_ROLL` | 3 |
+
+**Found, not fixed (pre-existing):**
+
+- Several 5D's Traps have no dispatch case: Snake Whistle, Cross-Dimensional Duel, Damage = Reptile, Hunting Instinct,
+  Icarus Attack, Morphtronic Forcefield, Impact Return, Mix-up, Scrap-Iron Scarecrow, Urgent Tuning and Offering to the
+  Snake Deity.
+- Rainbow Dark Dragon's and Morphtronic Magnen Bar's temporary ATK may be reset at once by `ResetTempStagesForAllCards`.
+- Turbo Rocket's burn hits both duelists.
+- Reptilianne Spawn summons a Moon Token, not a Reptile token.
+- Arcanite Magician reads counters that nothing places.
+- Skeleton Special Summons ignore Archlord Kristya's lock, except where `Duel_SpecialSummonMonsterId` checks it.
+
+Next era: ZEXAL (57 cards). The same cycle applies: research, suggestions shown to the designer for approval, then
+conversion. The shared blocks come first where they help both eras: `EQUIP_LINK` is now the largest group across GX and
+5D's (13 + 11).
 
 ---
 

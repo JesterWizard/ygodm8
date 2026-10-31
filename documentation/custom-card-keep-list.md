@@ -1,4 +1,4 @@
-# Custom Card Keep List (Pre-GX Era)
+# Custom Card Keep List (Pre-GX, GX and 5D's Eras)
 
 Curated subset of the **1,287-card custom trunk** (IDs 801+). The keep list follows one rule: a custom card stays if its era is `PRE_GX` (first TCG print before **The Lost Millennium**, 2005-06-01), its `series_era` is `GX` (first print from The Lost Millennium up to The Duelist Genesis, 2008-09-02), or its `series_era` is `FIVE_DS` (first English TCG print from The Duelist Genesis, 2008-09-02, up to before the first Xyz products, mid-2011). The GX era went back into the build on 2026-10-31, and the 5D's era (`FIVE_DS`) went back on 2026-10-31 by designer decision. Everything else stays in the manifest but is trimmed from the build's trunk, shop and card tables.
 
@@ -23,7 +23,7 @@ Curated subset of the **1,287-card custom trunk** (IDs 801+). The keep list foll
 
 The custom trunk has 1,287 cards in `tools/card_data_manifest.json` (manifest index 801 onward). The earlier hand-picked list (207 cards, 2026-09-04) had no reproducible rule behind it. This list replaces it with a mechanical rule based on release era, so the answer to "is this card in the build?" is always one lookup in `documentation/card_streamlining/era_classification.json`.
 
-Design goal: one classification file, one keep rule, one command to rebuild. Cards in the PRE_GX and GX eras stay in, including ones with no effect code yet. Those cards are kept on purpose, so the old "excluded (unwired)" group no longer exists.
+Design goal: one classification file, one keep rule, one command to rebuild. Cards in the PRE_GX, GX and 5D's eras stay in, including ones with no effect code yet. Those cards are kept on purpose, so the old "excluded (unwired)" group no longer exists.
 
 Machine-readable list: [`tools/custom_card_keep_list.json`](../tools/custom_card_keep_list.json). Classification: [`documentation/card_streamlining/era_classification.json`](card_streamlining/era_classification.json).
 
@@ -55,8 +55,8 @@ The `policy` string in the JSON repeats rules 1, 2 and 3. `exclude_consts` is em
 
 ### Changing the list
 
-1. Edit `era` (and, if needed, `unsure`) for the card in `documentation/card_streamlining/era_classification.json`. Valid `era` values: `PRE_GX`, `GX_OR_LATER`, `NO_TCG`. `PRE_GX` is kept, and so is a non-`PRE_GX` card whose `series_era` is `GX`.
-2. Regenerate `tools/custom_card_keep_list.json`: set `keep_consts` to every kept entry (`PRE_GX`, plus `GX` series) in manifest order, then update `groups.pre_gx`, `groups.gx`, `counts` and `generated`. There is no generator script yet (see [TODO](#todo)), so this step is manual.
+1. Edit `era` (and, if needed, `unsure`) for the card in `documentation/card_streamlining/era_classification.json`. Valid `era` values: `PRE_GX`, `GX_OR_LATER`, `NO_TCG`. `PRE_GX` is kept, and so is a non-`PRE_GX` card whose `series_era` is `GX` or `FIVE_DS`.
+2. Regenerate `tools/custom_card_keep_list.json`: set `keep_consts` to every kept entry (`PRE_GX`, plus `GX` and `FIVE_DS` series) in manifest order, then update `groups.pre_gx`, `groups.gx`, `groups.five_ds`, `counts` and `generated`. There is no generator script yet (see [TODO](#todo)), so this step is manual.
 3. Run `make`. The Makefile reruns `python3 tools/add_card_art.py --card-ids` (`CARD_IDS_STAMP`), which writes `include/constants/card_ids.h` and `custom_card_removed_stubs.h`. It then runs `--art-only` and `--skip-art`, which rewrite the card tables. Do not hand-edit those generated files.
 
 To build the full manifest instead (about 2,088 cards): `make CUSTOM_CARD_KEEP_LIST=0`.
