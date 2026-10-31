@@ -56,8 +56,7 @@ u8 CardDefersGraveyardEffectUntilBattleFinish(u16 cardId)
   return CardTriggersDrawOnFieldDestroy(cardId)
       || cardId == ELEMENTAL_HERO_FLASH || cardId == PETEN_THE_DARK_CLOWN
       || cardId == GIANT_RAT
-      || cardId == ELEMENTAL_HERO_CORE || cardId == YUBEL
-      || cardId == AMULET_DRAGON;
+      || cardId == ELEMENTAL_HERO_CORE || cardId == YUBEL;
 }
 
 static u8 GraveyardScanDuelistToFixed(u8 duelist)

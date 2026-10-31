@@ -36,6 +36,12 @@
         "note": "Approved: While Umi is face-up on the field, this card can attack your opponent's Life Points directly. Replaces the legacy CanAmphibiousBugrothMk3AttackDirectly check."
       }
     ],
+    "AMULET_DRAGON": [
+      {
+        "entry": "ON_DESTROYED",
+        "note": "Automatic choice (newest Spellcaster in the GY) instead of the cursor target the printed 'target' implies. The C path uses a player menu today."
+      }
+    ],
     "ANCIENT_FAIRY_DRAGON": [
       {
         "entry": "IGNITION",
@@ -58,6 +64,12 @@
       {
         "entry": "ON_BATTLE_DESTROYED",
         "note": "When converted, ApplyAncientSacredWyvernBattleDestroySs (ancient_sacred_wyvern.c:103-114) must be removed so the revive does not run twice. Summons Attack by default (no position stated in print)."
+      }
+    ],
+    "APPRENTICE_ILLUSION_MAGICIAN": [
+      {
+        "entry": "ON_SUMMON",
+        "note": "The C is once per turn; the printed search has no limit, so the entry has no OPT."
       }
     ],
     "ARMED_DRAGON_LV10": [
@@ -94,6 +106,12 @@
       {
         "entry": "ACTIVATE",
         "note": "S5a: pay 1500 LP, then Special Summon the most recent monster in the opponent's Graveyard to your field. A normal Spell now: the equip link and the destroy-on-leave rider are dropped. Goes to the Graveyard after resolving."
+      }
+    ],
+    "AZURE_EYES_SILVER_DRAGON": [
+      {
+        "entry": "ON_STANDBY",
+        "note": "Automatic pick, no target choice: the skeleton takes the newest matching GY monster; the code takes the first in GY order. The printed 'target' is therefore automatic."
       }
     ],
     "A_WINGBEAT_OF_GIANT_DRAGON": [
@@ -190,6 +208,12 @@
       {
         "entry": "ON_SUMMON",
         "note": "Suggested: When this card is Tribute Summoned, target and banish 1 card on the field. The DARK 1000 damage rider is dropped (no attribute test on the banished card)."
+      }
+    ],
+    "CARD_OF_DEMISE": [
+      {
+        "entry": "ACTIVATE",
+        "note": "Drops the End Phase hand send and both locks. Draw target follows the printed 3, not the 5 the current C uses."
       }
     ],
     "CHARGE_OF_THE_LIGHT_BRIGADE": [
@@ -304,6 +328,18 @@
         "note": "Suggested: once per turn, target 1 monster your opponent controls; this card loses 500 ATK and DEF, and that monster is destroyed."
       }
     ],
+    "DARK_MAGICIAN_GIRL_THE_DRAGON_KNIGHT": [
+      {
+        "entry": "IGNITION",
+        "note": "IGNITION (menu, own turn) instead of Quick Effect, as the C works today."
+      }
+    ],
+    "DARK_MAGICIAN_GIRL_THE_MAGICIAN_S_APPRENTICE": [
+      {
+        "entry": "ON_SUMMON",
+        "note": "none (ON_SUMMON fires for every summon mode, which is the printed condition)."
+      }
+    ],
     "DARK_MAGICIAN_OF_CHAOS": [
       {
         "entry": "ON_SUMMON",
@@ -314,6 +350,12 @@
       {
         "entry": "ACTIVATE",
         "note": "Pay half your LP: Special Summon 1 Dark Magician from your Deck."
+      }
+    ],
+    "DARK_MAGIC_VEIL": [
+      {
+        "entry": "ACTIVATE",
+        "note": "Summons from your hand only; the Graveyard fallback is dropped (one from-zone per step). The LP gate mirrors the code (lp_min 1001, so LP must be above 1000)."
       }
     ],
     "DARK_SNAKE_SYNDROME": [
@@ -385,6 +427,12 @@
       {
         "entry": "ACTIVATE",
         "note": "none (the cancel-after-commit case is the documented ACTIVATE cancel limitation)."
+      }
+    ],
+    "DRAGON_SPIRIT_OF_WHITE": [
+      {
+        "entry": "ON_SUMMON",
+        "note": "The cursor (pick) is used for the human; the AI takes the automatic choice (opponent first). Fires on every summon mode, as printed."
       }
     ],
     "DRAGON_S_RAGE": [
@@ -510,6 +558,12 @@
     "ETERNAL_DROUGHT": [
       {
         "note": "Vanilla ROM compares TYPE_FISH (card.h enum 13), not Plant"
+      }
+    ],
+    "ETERNAL_SOUL": [
+      {
+        "entry": "TRAP_ON_OPP_TURN_START",
+        "note": "Trigger timing: TRAP_ON_OPP_TURN_START (copies the code). The printed text has no timing; hand only (GY fallback and the option to add a spell are dropped; one-pile rule). Continuous trap (stays_on_field). The approved text was garbled, so the card text was rewritten to match this entry: \"At the start of your opponent's turn: Special Summon 1 Dark Magician from your hand.\""
       }
     ],
     "FAIRY_BOX": [

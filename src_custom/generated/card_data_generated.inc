@@ -5281,7 +5281,7 @@
     .level = 7,
     .type = TYPE_DRAGON,
     .color = FUSION_CARD,
-    .monsterEffect = 171,
+    .monsterEffect = 0,
     .spellEffect = 2,
     .trapEffect = 0,
     .password = {4, 3, 8, 9, 2, 4, 0, 8},

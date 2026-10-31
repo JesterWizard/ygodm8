@@ -43,10 +43,8 @@ class TestEffectPhase2(unittest.TestCase):
         # G9: D - Burst moved onto a skeleton entry; its C file is gone.
         self.assertFalse((ROOT / "src_custom/spell_effects/d_burst.c").exists())
 
-        spirit = read("src_custom/permanent_effects/dragon_spirit_of_white.c")
-        self.assertIn("EffectCond_OppBackrowSpellTrap", spirit)
-        self.assertIn("EffectSel_ExistsByCond", spirit)
-        self.assertNotIn("IsOppSpellTrapTarget", spirit)
+        # A1: Dragon Spirit of White moved onto a skeleton entry; its C file is gone.
+        self.assertFalse((ROOT / "src_custom/permanent_effects/dragon_spirit_of_white.c").exists())
 
 
 if __name__ == "__main__":

@@ -1,6 +1,5 @@
 #include "global.h"
 #include "configs/runtime.h"
-#include "delayed_effects.h"
 #include "cost_down.h"
 #include "riryoku.h"
 #include "effect_skeleton.h"
@@ -55,7 +54,6 @@
 #include "judgment_the_dragon_of_heaven.h"
 #include "twilightsworn_end_phase.h"
 #include "treeborn_frog.h"
-#include "azure_eyes_silver_dragon.h"
 #include "evil_hero_infernal_prodigy.h"
 #include "evil_hero_infernal_sniper.h"
 #include "silent_swordsman.h"
@@ -396,7 +394,6 @@ void TryActivatingTurnEffects__Replacement(void) {
   TryApplyDestinyHeroDogmaStandby();
   TryApplySilentSwordsmanStandby();
   TryApplySilentSwordsmanZeroStandby();
-  TryApplyAzureEyesSilverDragonStandby();
   TryApplyDestinyHeroCaptainTenaciousStandby();
   TryApplyDestinyHeroDoomLordStandbyReturn();
   ContinuousTraps_TryActivateOnOpponentTurnStart();
@@ -473,7 +470,6 @@ void TryActivatingTurnEffects__Replacement(void) {
   if (IsDuelOver() == 1)
     return;
   TryClearDestinyHeroDusktopiaProtectionEndPhase();
-  TryClearAzureEyesSilverDragonProtectEndPhase();
   TryApplyGandoraXEndPhase();
   if (IsDuelOver() == 1)
     return;

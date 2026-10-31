@@ -21,7 +21,6 @@
 #include "duel_opponent_hand_scroll.h"
 #include "six_card_hand.h"
 #include "removed_from_play.h"
-#include "delayed_effects.h"
 #include "court_of_justice.h"
 #include "valhalla_hall_of_the_fallen.h"
 #include "duel_attack_restrictions.h"
@@ -417,7 +416,6 @@ LYN_REPLACE_CHECK(InitBoard);
 void InitBoard__Replacement(void) {
   unsigned char i, j;
 
-  ResetDelayedDuelEffects();
   Duel_ResetAttackRestrictions();
   ResetYataGarasuSkipDraw();
   ResetFenrirSkipDraw();
@@ -524,7 +522,6 @@ void PlayerTurnMain__Replacement(void) {
     if (IsDuelOver() == TRUE)
       return;
     EffectSkeleton_RunDelayedDestroys();
-    ResolveDelayedDuelEffectsAtTurnEnd(DUEL_PLAYER);
     UpdateDuelGfxExceptField();
     return;
   }
@@ -620,7 +617,6 @@ void PlayerTurnMain__Replacement(void) {
     return;
 
   EffectSkeleton_RunDelayedDestroys();
-  ResolveDelayedDuelEffectsAtTurnEnd(DUEL_PLAYER);
   UpdateDuelGfxExceptField();
 }
 

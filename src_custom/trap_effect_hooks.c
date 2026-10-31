@@ -468,8 +468,6 @@ unsigned IsTrapTriggered__Replacement(void) {
   /* TODO: wire DESTINED_RIVALS in trap dispatcher */
 /* DRIED_WINDS trap effect */
   /* TODO: wire DRIED_WINDS in trap dispatcher */
-/* ETERNAL_SOUL trap effect */
-  /* TODO: wire ETERNAL_SOUL in trap dispatcher */
 /* HARPIE_LADY_ELEGANCE trap effect */
   /* TODO: wire HARPIE_LADY_ELEGANCE in trap dispatcher */
 /* HARPIES_FEATHER_STORM trap effect */

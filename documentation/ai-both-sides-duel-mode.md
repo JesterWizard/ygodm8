@@ -63,7 +63,7 @@ Vanilla `DuelMain` in `src/duel/duel_main.c` already calls `AI_Main()` on oppone
 | Player | `PlayerTurnMain()` | `AI_Main()` via `PlayerTurnMain__Replacement` |
 | Opponent | `AI_Main()` | `AI_Main()` (unchanged) |
 
-`PlayerTurnMain__Replacement` still runs end-of-turn cleanup after the AI finishes: `DestroyKarateManAtEndOfTurn`, `ResolveDelayedDuelEffectsAtTurnEnd`, and `UpdateDuelGfxExceptField`.
+`PlayerTurnMain__Replacement` still runs end-of-turn cleanup after the AI finishes: `DestroyKarateManAtEndOfTurn` and `UpdateDuelGfxExceptField`.
 
 Manual duel controls (cursor, **A**/**B**, debug **SELECT**/**START** instant-loss shortcuts in `ProcessInput__Replacement`) are **not** used on player turns while both-sides mode is on, because the normal player input loop is skipped.
 

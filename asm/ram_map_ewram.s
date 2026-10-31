@@ -29,13 +29,10 @@ SET_DATA UsedFreeEwramSpaceTop, FreeEwramSpaceBottom
     SET_ARRAY \name, UsedFreeEwramSpaceTop, \size
 .endm
 
-@ -- Cost seed & delayed effects -----------------------------------------------
+@ -- Cost seed ---------------------------------------------------------------
 
 @ Persistent randomized-cost seed record lives in the save slot buffer.
 _kernel_malloc_ewram sStoredCostSeedRecord, 0x8
-
-@ Bitfield for one-shot delayed duel effects keyed by duelist.
-_kernel_malloc_ewram_array gDelayedDuelEffects, 0x2
 
 @ -- Expanded graveyard (two duelists x 40 u16 card IDs = 0xA0 bytes total) ------------
 @ See documentation/expanded-graveyard.md

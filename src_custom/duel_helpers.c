@@ -86,7 +86,6 @@
 #include "blue_eyes_alternative_ultimate_dragon.h"
 #include "aromalilith_magnolia.h"
 #include "neos_wiseman.h"
-#include "azure_eyes_silver_dragon.h"
 #include "blue_eyes_protect.h"
 #include "evil_hero_infernal_sniper.h"
 #include "jenis_lightsworn_mender.h"
@@ -174,7 +173,6 @@ struct DuelCard *ElementalHeroPoisonRose_GetForcedAttackTarget(u8 defenderDuelis
 u8 SphereMode_CanAttackMonsterZone(struct DuelCard *zone);
 struct DuelCard *EvilHeroMaliciousFiend_GetForcedAttackTarget(u8 defenderDuelist);
 u8 EvilHeroMaliciousFiend_CanAttackMonsterZone(struct DuelCard *zone);
-u8 AmuletDragon_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 BeastKingBarbaros_ApplyDynamicZoneStats(struct DuelCard *zone);
 void TryBeastKingBarbarosOnMonsterPlacement(struct DuelCard *zone);
 u8 NeoSpacianFlareScarab_ApplyDynamicZoneStats(struct DuelCard *zone);
@@ -196,7 +194,6 @@ u8 ReptilianneServant_HasOtherFaceUpMonster(struct DuelCard *zone);
 u8 ReptilianneServant_BlocksNormalSummonReptile(u16 cardId);
 u8 EvilHeroDarkGaia_ApplyDynamicZoneStats(struct DuelCard *zone);
 void TryRavielOnOpponentMonsterPlacement(struct DuelCard *zone);
-void TryAmuletDragonOnMonsterPlacement(struct DuelCard *zone);
 struct DuelSummonOpts Duel_DefaultSpecialSummonOpts(u8 updateGfx)
 {
   struct DuelSummonOpts opts;
@@ -496,7 +493,6 @@ static enum DuelActionResult PlaceMonsterFromId(u8 turnDuelist, u16 monsterId, s
   TryIofielOnMonsterPlacement(summonZone);
   TryAthenaOnMonsterPlacement(summonZone);
   TryTheSuppressionPlutoOnMonsterPlacement(summonZone);
-  TryAmuletDragonOnMonsterPlacement(summonZone);
   TryBeastKingBarbarosOnMonsterPlacement(summonZone);
   TryMinervaLightswornMaidenOnNormalSummon(summonZone, opts.mode);
   TryJunkSynchronOnNormalSummon(summonZone, opts.mode);
@@ -736,7 +732,6 @@ enum DuelActionResult Duel_DestroyZone(struct DuelCard *zone, u8 graveyardDuelis
       || AmazonessScouts_PreventsDestroy(zone)
       || AromalilithMagnolia_PreventsDestroy(zone)
       || NeosWiseman_PreventsDestroy(zone)
-      || AzureEyesSilverDragon_PreventsDestroy(zone)
       || EvilHeroInfernalSniper_PreventsDestroy(zone)
       || SilentMagicianLv8_PreventsDestroy(zone)
       || BlueEyesJetDragon_PreventsDestroy(zone)
@@ -1718,7 +1713,6 @@ static const struct DuelDynamicZoneStat sDynamicZoneStats[] __attribute__((secti
   { CHIMERATECH_MEGAFLEET_DRAGON, ChimeratechMegafleetDragon_ApplyDynamicZoneStats },
   { LYRILUSC_INDEPENDENT_NIGHTINGALE, LyriluscIndependentNightingale_ApplyDynamicZoneStats },
   { THE_WICKED_AVATAR, TheWickedAvatar_ApplyDynamicZoneStats },
-  { AMULET_DRAGON, AmuletDragon_ApplyDynamicZoneStats },
   { BEAST_KING_BARBAROS, BeastKingBarbaros_ApplyDynamicZoneStats },
   { NEO_SPACIAN_FLARE_SCARAB, NeoSpacianFlareScarab_ApplyDynamicZoneStats },
   { ORICHALCOS_SHUNOROS, OrichalcosShunoros_ApplyDynamicZoneStats },

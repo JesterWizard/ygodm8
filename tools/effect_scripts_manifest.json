@@ -1616,7 +1616,16 @@
           "amount": 1
         }
       ]
-    }
+    },
+    {"cardId": "CARD_OF_DEMISE", "trigger": "ACTIVATE", "kind": "SPELL", "opt": true, "meta": "DRAW", "steps": [{"op": "SK_DRAW", "who": "SELF", "to_hand_size": 3}]},
+    {"cardId": "AMULET_DRAGON", "trigger": "ON_DESTROYED", "steps": [{"op": "SK_SPECIAL_SUMMON", "from": "GRAVEYARD", "count": 1, "filter": {"card_kind": "MONSTER", "type": "SPELLCASTER"}}]},
+    {"cardId": "APPRENTICE_ILLUSION_MAGICIAN", "trigger": "ON_SUMMON", "steps": [{"op": "SK_SEARCH", "count": 1, "filter": {"card_kind": "MONSTER", "card_id": "DARK_MAGICIAN"}}]},
+    {"cardId": "DARK_MAGICIAN_GIRL_THE_DRAGON_KNIGHT", "trigger": "IGNITION", "steps": [{"op": "SK_DISCARD", "who": "SELF", "count": 1, "pick": true}, {"op": "SK_DESTROY", "who": "BOTH", "zone": "FIELD", "count": 1, "pick": true, "filter": {"face_up_only": true}}]},
+    {"cardId": "DARK_MAGIC_VEIL", "trigger": "ACTIVATE", "kind": "SPELL", "steps": [{"op": "SK_REQUIRE", "lp_min": 1001}, {"op": "SK_CHANGE_LP", "who": "SELF", "amount": -1000}, {"op": "SK_SPECIAL_SUMMON", "from": "HAND", "count": 1, "filter": {"card_kind": "MONSTER", "type": "SPELLCASTER", "attribute": "SHADOW"}}]},
+    {"cardId": "DARK_MAGICIAN_GIRL_THE_MAGICIAN_S_APPRENTICE", "trigger": "ON_SUMMON", "opt": true, "steps": [{"op": "SK_SEARCH", "count": 1, "filter": {"card_id": "SHINING_SARCOPHAGUS"}}]},
+    {"cardId": "ETERNAL_SOUL", "trigger": "TRAP_ON_OPP_TURN_START", "kind": "TRAP", "stays_on_field": true, "steps": [{"op": "SK_SPECIAL_SUMMON", "from": "HAND", "count": 1, "filter": {"card_id": "DARK_MAGICIAN"}}]},
+    {"cardId": "AZURE_EYES_SILVER_DRAGON", "trigger": "ON_STANDBY", "opt": true, "steps": [{"op": "SK_SPECIAL_SUMMON", "from": "GRAVEYARD", "count": 1, "filter": {"card_kind": "MONSTER", "color": "NORMAL"}}]},
+    {"cardId": "DRAGON_SPIRIT_OF_WHITE", "trigger": "ON_SUMMON", "steps": [{"op": "SK_BANISH", "who": "OPP", "zone": "SPELL_TRAP", "count": 1, "pick": true, "filter": {"card_kind": "SPELL_OR_TRAP"}}]}
   ],
   "effects": [
     {"cardId": "CARD_NONE", "kind": "SPELL", "type": "CONTINUOUS", "code": "ON_DAMAGE_CALC",

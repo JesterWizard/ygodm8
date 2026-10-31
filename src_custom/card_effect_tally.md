@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `981` effects
+- `974` effects
 
 ## Tally
 
@@ -24,7 +24,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `spell_effects` | `Ookazi` | `src_custom/spell_effects/ookazi.c` |
 | `spell_effects` | `Jam Breeding Machine` | `src_custom/spell_effects/jam_breeding_machine.c` |
 | `spell_effects` | `Swords Of Revealing Light` | `src_custom/spell_effects/swords_of_revealing_light.c` |
-| `spell_effects` | `Card Of Demise` | `src_custom/spell_effects/card_of_demise.c` |
 | `spell_effects` | `Chain Energy` | `src_custom/spell_effects/chain_energy.c` |
 | `spell_effects` | `Wave Motion Cannon` | `src_custom/spell_effects/wave_motion_cannon.c` |
 | `spell_effects` | `Pyramid of Light` | `src_custom/spell_effects/pyramid_of_light.c` |
@@ -194,7 +193,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `trap_effects` | `A Hero Emerges` | `src_custom/trap_effects/a_hero_emerges.c` |
 | `spell_effects` | `A Hero Lives` | `src_custom/spell_effects/a_hero_lives.c` |
 | `spell_effects` | `Allure Of Darkness` | `src_custom/spell_effects/allure_of_darkness.c` |
-| `permanent_effects` | `Amulet Dragon` | `src_custom/activated_effects/amulet_dragon.c` |
 | `activated_effects` | `Andro Sphinx` | `src_custom/activated_effects/andro_sphinx.c` |
 | `trap_effects` | `Anti Spell Fragrance` | `src_custom/trap_effects/anti_spell_fragrance.c` |
 | `trap_effects` | `Appropriate` | `src_custom/trap_effects/appropriate.c` |
@@ -232,7 +230,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `trap_effects` | `D Tactics` | `src_custom/trap_effects/d_tactics.c` |
 | `trap_effects` | `D Time` | `src_custom/trap_effects/d_time.c` |
 | `activated_effects` | `Dark Grepher` | `src_custom/activated_effects/dark_grepher.c` |
-| `activated_effects` | `Dark Magician Girl The Dragon Knight` | `src_custom/activated_effects/dark_magician_girl_the_dragon_knight.c` |
 | `activated_effects` | `Dark Magician The Dragon Knight` | `src_custom/activated_effects/dark_magician_the_dragon_knight.c` |
 | `permanent_effects` | `Darklord Nurse Reficule` | `src_custom/permanent_effects/darklord_nurse_reficule.c` |
 | `activated_effects` | `Darkness Neosphere` | `src_custom/activated_effects/darkness_neosphere.c` |
@@ -382,7 +379,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Aromaseraphy Rosemary` | `src_custom/activated_effects/aromaseraphy_rosemary.c` |
 | `activated_effects` | `Aromaseraphy Sweet Marjoram` | `src_custom/activated_effects/aromaseraphy_sweet_marjoram.c` |
 | `spell_effects` | `Attack Pheromones` | `src_custom/spell_effects/attack_pheromones.c` |
-| `activated_effects` | `Azure Eyes Silver Dragon` | `src_custom/activated_effects/azure_eyes_silver_dragon.c` |
 | `activated_effects` | `Black Rose Dragon` | `src_custom/activated_effects/black_rose_dragon.c` |
 | `trap_effects` | `Blessed Winds` | `src_custom/trap_effects/blessed_winds.c` |
 | `activated_effects` | `Blue Eyes Jet Dragon` | `src_custom/activated_effects/blue_eyes_jet_dragon.c` |
@@ -403,7 +399,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `spell_effects` | `Dark Fusion` | `src_custom/spell_effects/dark_fusion.c` |
 | `spell_effects` | `Dark Magic Attack` | `src_custom/spell_effects/dark_magic_attack.c` |
 | `spell_effects` | `Dark Magic Inheritance` | `src_custom/spell_effects/dark_magic_inheritance.c` |
-| `spell_effects` | `Dark Magic Veil` | `src_custom/spell_effects/dark_magic_veil.c` |
 | `spell_effects` | `Dark Magical Circle` | `src_custom/spell_effects/dark_magical_circle.c` |
 | `activated_effects` | `Dark Magician Girl The Magician S Apprentice` | `src_custom/activated_effects/dark_magician_girl_the_magician_s_apprentice.c` |
 | `permanent_effects` | `Dark Magician Of Destruction` | `src_custom/permanent_effects/dark_magician_of_destruction.c` |
@@ -416,7 +411,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `spell_effects` | `Dragon Shrine` | `src_custom/spell_effects/dragon_shrine.c` |
 | `permanent_effects` | `Deep Eyes White Dragon` | `src_custom/permanent_effects/deep_eyes_white_dragon.c` |
 | `permanent_effects` | `Dragon Master Magia` | `src_custom/permanent_effects/dragon_master_magia.c` |
-| `permanent_effects` | `Dragon Spirit Of White` | `src_custom/permanent_effects/dragon_spirit_of_white.c` |
 | `activated_effects` | `Ebon Illusion Magician` | `src_custom/activated_effects/ebon_illusion_magician.c` |
 | `permanent_effects` | `El Shaddoll Anoyatyllis` | `src_custom/permanent_effects/el_shaddoll_anoyatyllis.c` |
 | `permanent_effects` | `El Shaddoll Apkallone` | `src_custom/permanent_effects/el_shaddoll_apkallone.c` |
@@ -427,7 +421,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `permanent_effects` | `El Shaddoll Shekhinaga` | `src_custom/permanent_effects/el_shaddoll_shekhinaga.c` |
 | `activated_effects` | `El Shaddoll Wendigo` | `src_custom/activated_effects/el_shaddoll_wendigo.c` |
 | `permanent_effects` | `El Shaddoll Winda` | `src_custom/permanent_effects/el_shaddoll_winda.c` |
-| `trap_effects` | `Eternal Soul` | `src_custom/trap_effects/eternal_soul.c` |
 | `spell_effects` | `Evil Assault` | `src_custom/spell_effects/evil_assault.c` |
 | `activated_effects` | `Evil Hero Adusted Gold` | `src_custom/activated_effects/evil_hero_adusted_gold.c` |
 | `permanent_effects` | `Evil Hero Dark Gaia` | `src_custom/permanent_effects/evil_hero_dark_gaia.c` |

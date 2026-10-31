@@ -10,7 +10,6 @@ void TryTheAgentOfMysteruEarthOnNormalSummon(struct DuelCard *zone, enum DuelSum
 void TryDestinyHeroDrilldarkOnMonsterPlacement(struct DuelCard *zone);
 void TryDestinyHeroDreadmasterOnMonsterPlacement(struct DuelCard *zone);
 void TryDestinyHeroDrawhandOnMonsterPlacement(struct DuelCard *zone);
-void TryApprenticeIllusionMagicianOnMonsterPlacement(struct DuelCard *zone);
 void TryGravekeepersHeadmanOnMonsterPlacement(struct DuelCard *zone);
 void TryBlackRoseDragonOnMonsterPlacement(struct DuelCard *zone);
 void TryQuintetMagicianOnMonsterPlacement(struct DuelCard *zone);
@@ -30,7 +29,6 @@ void TryLightswornDragonlingOnMonsterPlacement(struct DuelCard *zone, enum DuelS
 /* BATCH11 */
 void TryMorphtronicEarfonOnMonsterPlacement(struct DuelCard *zone, enum DuelSummonMode mode);
 /* BATCH12 — Round 17 on-summon search wires. */
-void TryDarkMagicianGirlTheMagicianSApprenticeOnMonsterPlacement(struct DuelCard *zone);
 void TryDarkMagicianGirlTheMagiciansApprenticeOnMonsterPlacement(struct DuelCard *zone);
 void TryCrimsonDragonOnMonsterPlacement(struct DuelCard *zone, enum DuelSummonMode mode);
 void TryElementalHeroSpiritOfNeosOnMonsterPlacement(struct DuelCard *zone,
@@ -64,7 +62,6 @@ void TryOnSummonPlacementHooks(struct DuelCard *zone, enum DuelSummonMode mode)
   TryDestinyHeroDrilldarkOnMonsterPlacement(zone);
   TryDestinyHeroDreadmasterOnMonsterPlacement(zone);
   TryDestinyHeroDrawhandOnMonsterPlacement(zone);
-  TryApprenticeIllusionMagicianOnMonsterPlacement(zone);
   TryGravekeepersHeadmanOnMonsterPlacement(zone);
   TryBlackRoseDragonOnMonsterPlacement(zone);
   TryQuintetMagicianOnMonsterPlacement(zone);
@@ -83,7 +80,6 @@ void TryOnSummonPlacementHooks(struct DuelCard *zone, enum DuelSummonMode mode)
   /* BATCH11 */
   TryMorphtronicEarfonOnMonsterPlacement(zone, mode);
   /* BATCH12 */
-  TryDarkMagicianGirlTheMagicianSApprenticeOnMonsterPlacement(zone);
   TryDarkMagicianGirlTheMagiciansApprenticeOnMonsterPlacement(zone);
   TryCrimsonDragonOnMonsterPlacement(zone, mode);
   TryElementalHeroSpiritOfNeosOnMonsterPlacement(zone, mode);

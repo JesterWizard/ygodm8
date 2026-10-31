@@ -107,9 +107,6 @@
     case CARD_DESTRUCTION:
       EffectCardDestruction();
       return;
-    case CARD_OF_DEMISE:
-      EffectCardOfDemise();
-      return;
     case CARD_OF_SANCTITY:
       EffectCardOfSanctity();
       return;
@@ -205,9 +202,6 @@
       return;
     case DARK_MAGIC_INHERITANCE:
       EffectDARK_MAGIC_INHERITANCE();
-      return;
-    case DARK_MAGIC_VEIL:
-      EffectDARK_MAGIC_VEIL();
       return;
     case DARK_ROOM_OF_NIGHTMARE:
       EffectDarkRoomOfNightmare();

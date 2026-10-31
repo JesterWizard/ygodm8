@@ -67,7 +67,6 @@
 #include "destiny_hero_dynatag.h"
 #include "destiny_hero_dreadmaster.h"
 #include "evil_hero_dark_gaia.h"
-#include "azure_eyes_silver_dragon.h"
 #include "knight_of_pentacles.h"
 #include "blue_eyes_protect.h"
 #include "vennominon_the_king_of_poisonous_snakes.h"
@@ -348,8 +347,6 @@ void CheckGraveyardAndLoserFlags__Replacement(void) {
       sActionData.flags &= (u8)~FLAG_GRAVEYARD_PLAYER;
     } else if (DestinyHeroDreadmaster_PreventsBattleDestroy(zone)) {
       sActionData.flags &= (u8)~FLAG_GRAVEYARD_PLAYER;
-    } else if (AzureEyesSilverDragon_PreventsBattleDestroy(zone)) {
-      sActionData.flags &= (u8)~FLAG_GRAVEYARD_PLAYER;
     } else if (DestinyHeroDusktopia_PreventsBattleDestroy(zone)) {
       sActionData.flags &= (u8)~FLAG_GRAVEYARD_PLAYER;
     } else if (BlueEyesJetDragon_PreventsBattleDestroy(zone)) {
@@ -396,8 +393,6 @@ void CheckGraveyardAndLoserFlags__Replacement(void) {
     } else if (DestinyHeroDreamer_PreventsBattleDestroy(zone)) {
       sActionData.flags &= (u8)~FLAG_GRAVEYARD_OPPONENT;
     } else if (DestinyHeroDreadmaster_PreventsBattleDestroy(zone)) {
-      sActionData.flags &= (u8)~FLAG_GRAVEYARD_OPPONENT;
-    } else if (AzureEyesSilverDragon_PreventsBattleDestroy(zone)) {
       sActionData.flags &= (u8)~FLAG_GRAVEYARD_OPPONENT;
     } else if (DestinyHeroDusktopia_PreventsBattleDestroy(zone)) {
       sActionData.flags &= (u8)~FLAG_GRAVEYARD_OPPONENT;

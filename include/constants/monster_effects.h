@@ -262,8 +262,6 @@ extern unsigned char CanActivateD_D_WARRIOR(void);
 extern void ActivateD_D_WARRIOREffect(void);
 extern unsigned char CanActivateDARK_GREPHER(void);
 extern void ActivateDARK_GREPHEREffect(void);
-extern unsigned char CanActivateDARK_MAGICIAN_GIRL_THE_DRAGON_KNIGHT(void);
-extern void ActivateDARK_MAGICIAN_GIRL_THE_DRAGON_KNIGHTEffect(void);
 extern unsigned char CanActivateDARK_MAGICIAN_THE_DRAGON_KNIGHT(void);
 extern void ActivateDARK_MAGICIAN_THE_DRAGON_KNIGHTEffect(void);
 extern unsigned char CanActivateDARK_MAGICIAN_THE_DRAGON_KNIGHT(void);

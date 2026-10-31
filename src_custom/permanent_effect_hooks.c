@@ -29,7 +29,6 @@
 #include "constants/card_ids.h"
 #include "effect_events.h"
 #include "duel_attack_restrictions.h"
-#include "amulet_dragon.h"
 #include "harpie_lady_2.h"
 #include "ai_sim.h"
 #include "card.h"
@@ -123,8 +122,6 @@ unsigned char ShouldActivateDEEP_EYES_WHITE_DRAGON(void);
 void ActivateDEEP_EYES_WHITE_DRAGON(void);
 unsigned char ShouldActivateDRAGON_MASTER_MAGIA(void);
 void ActivateDRAGON_MASTER_MAGIA(void);
-unsigned char ShouldActivateDRAGON_SPIRIT_OF_WHITE(void);
-void ActivateDRAGON_SPIRIT_OF_WHITE(void);
 
 unsigned char ShouldActivateEL_SHADDOLL_ANOYATYLLIS(void);
 void ActivateEL_SHADDOLL_ANOYATYLLIS(void);
@@ -313,11 +310,6 @@ static const PermanentEffectOverride sPermanentEffectOverrides[] __attribute__((
     .activate = ActivatePetenTheDarkClown,
   },
   {
-    .cardId = AMULET_DRAGON,
-    .shouldActivate = ShouldActivateAmuletDragonDestroy,
-    .activate = ActivateAmuletDragonDestroy,
-  },
-  {
     .cardId = YUBEL,
     .shouldActivate = ShouldActivateYubelEvolution,
     .activate = ActivateYubelEvolution,
@@ -451,11 +443,6 @@ static const PermanentEffectOverride sPermanentEffectOverrides[] __attribute__((
     .cardId = DRAGON_MASTER_MAGIA,
     .shouldActivate = ShouldActivateDRAGON_MASTER_MAGIA,
     .activate = ActivateDRAGON_MASTER_MAGIA,
-  },
-  {
-    .cardId = DRAGON_SPIRIT_OF_WHITE,
-    .shouldActivate = ShouldActivateDRAGON_SPIRIT_OF_WHITE,
-    .activate = ActivateDRAGON_SPIRIT_OF_WHITE,
   },
     {
     .cardId = EL_SHADDOLL_ANOYATYLLIS,
