@@ -20,6 +20,7 @@ every kept card was researched and given a one-effect suggestion, and card effec
   - [Era split of the GX-and-later cards (2026-10-31)](#era-split-of-the-gx-and-later-cards-2026-10-31)
   - [GX conversion pass (2026-10-31)](#gx-conversion-pass-2026-10-31)
   - [5D's conversion pass (2026-10-31)](#5ds-conversion-pass-2026-10-31)
+  - [ZEXAL conversion pass (2026-10-31)](#zexal-conversion-pass-2026-10-31)
 - [How the work was checked](#how-the-work-was-checked)
 - [Code Locations](#code-locations)
 - [TODO](#todo)
@@ -555,6 +556,95 @@ of which need one card each.
 Next era: ZEXAL (57 cards). The same cycle applies: research, suggestions shown to the designer for approval, then
 conversion. The shared blocks come first where they help both eras: `EQUIP_LINK` is now the largest group across GX and
 5D's (13 + 11).
+
+---
+
+### ZEXAL conversion pass (2026-10-31)
+
+**Asked:** bring the ZEXAL cards in the build onto skeleton entries, the same way the GX and 5D's passes did. The
+ZEXAL-era custom cards went back into the build first (`60405c8`; keep list 954 kept: 352 PRE_GX + 388 GX + 157 FIVE_DS
++ 57 ZEXAL; 333 trimmed; `NUM_TOTAL_CARDS` 0x6DB; custom IDs renumber again). Each card was researched (code read plus one
+effect suggestion, in two read-only batches, with the 5D's review lessons carried into the brief), the suggestions were
+shown to the designer as a review page, and the approved ones were converted in one batch.
+
+**Result:** 9 cards converted onto skeleton entries in one batch (Z1, one commit). The tally of effects
+(`src_custom/card_effect_tally.md`) went from 988 before Z1 to 981 after Z1. Per-card decisions, including the approved
+text and any dropped clause, are in [`zexal_conversions.json`](zexal_conversions.json). The status of all 57 ZEXAL
+cards is in [`zexal_research_status.json`](zexal_research_status.json).
+
+| Commit | Batch |
+|---|---|
+| `320f6e9` | Z1 (9): Elemental HERO Escuridao, Elemental HERO Necroid Shaman, Elemental HERO Blazeman, Rocket Hermos Cannon, Return of the Dragon Lords, The Melody of Awakening Dragon, Michael the Arch-Lightsworn, Coral Dragon, Magna Drago |
+
+**Research totals (57 ZEXAL cards):**
+
+| Verdict | Cards | | Status | Cards |
+|---|---:|---|---|---:|
+| KEEP | 32 | | READY | 9 |
+| SPLIT | 14 | | BLOCKED | 45 |
+| ADD_EFFECT | 7 | | DONE | 2 |
+| CHANGE | 3 | | NO_EFFECT | 1 |
+| NO_EFFECT | 1 | | | |
+
+The first research pass gave READY 7, BLOCKED 47, DONE 2 (Gadget Box, That Grass Looks Greener) and NO_EFFECT 1
+(Gagagigo the Risen). The 500-ATK decision below moved two cards from BLOCKED to READY, which gives the final totals above.
+
+**500-ATK rounding decision (designer, 2026-10-31):** the suggestions were approved, and effects whose ATK step is not 500
+are rounded to 500-ATK stages: the nearest 500, with a minimum of 500. A stage also moves DEF by 500. Ten cards had a
+`STAT_STEP_NOT_500` block, and they were redrafted read-only. Two became READY:
+
+- Elemental HERO Escuridao: +500 ATK and DEF per Elemental HERO in your Graveyard.
+- Magna Drago: +500 ATK and DEF each time it inflicts battle damage.
+
+The other eight stay BLOCKED, each on a different missing block:
+
+- Elemental HERO Electrum: no self-relative attribute filter (the "shares an Attribute with this card" test).
+- Elemental HERO The Shining: `SK_STAGE_PER_COUNT` has no BANISHED zone to count.
+- Raiden, Hand of the Lightsworn: a milled-Lightsworn condition and an opponent's-turn duration.
+- Factory of One Hundred Machines: an activation gate for a face-up Machine you control.
+- Forbidden Chalice: no op negates a monster's effects until the End Phase.
+- Forbidden Dress: no op or rule makes a monster untargetable and not destroyed by other card effects until the End Phase.
+- Forbidden Lance: no op or rule makes a monster unaffected by Spell/Trap effects until the End Phase.
+- Poseidra, the Atlantean Dragon: the "if 3 or more" gate, since `PER_PRIOR_COUNT` has no minimum.
+
+**Rules applied in the conversions:** the same rules as the GX and 5D's passes. Summon procedures stay in C (the Fusion
+and Synchro procedures), approved drops are removed, and the RULE flag is the only source. Rocket Hermos Cannon's second
+attack is the RULE `EXTRA_ATTACK` path, as Hayabusa Knight's is.
+
+**Notable outcomes for the designer:**
+
+- Necroid Shaman stays in the Fusion face-up exception list in `fusion_duel.c`, because its ON_SUMMON effect needs it
+  face-up.
+- Approved drops: Blazeman's copy IGNITION, Michael the Arch-Lightsworn's End Phase and destroy effects, Coral Dragon's
+  leave-field draw, and Return of the Dragon Lords' banish protection.
+
+**Fixes made in review:**
+
+- Two stale Makefile dependency lines were removed in a revise round: one for Blazeman (deleted in Z1) and one for Stratos
+  (left over from G6). Both pointed at deleted files.
+
+**Checks:** the batch was rebuilt from clean and `make` was OK. `make test-host` matched the baseline (16 failures and 1
+error, all pre-existing). The emulator regression layouts 15, 30, 35 and 36 were pixel-identical after Z1 (after Z0,
+layout 36 differed in one summon-animation frame only). The trunk era filter was checked in the emulator: All, Pre-GX,
+GX, 5D's, Zexal, All; the Zexal view lists only ZEXAL cards.
+
+**Blocked by missing building block (45 cards).** The groups below are by the missing block named in each card's
+`missing` text in [`zexal_research_status.json`](zexal_research_status.json). Five blocks account for 11 cards; the other
+34 blocked cards each name a block that only they need.
+
+| Missing block (group) | Count |
+|---|---:|
+| `FUSION_SUMMON` | 3 |
+| `GY_END_PHASE_TRIGGER` | 2 |
+| `BATTLE_PHASE_END_TRIGGER` | 2 |
+| `XYZ_MATERIAL_DETACH` | 2 |
+| `CONTINUOUS_ATK_CONDITION` | 2 |
+
+The `FUSION_SUMMON` group is the three Legendary Dragon Spells.
+
+**Remaining eras:** ARC_V (89 cards) and VRAINS_LATER (244 cards) are not in the build yet. The same cycle applies to
+each. The cross-era shared blocks are worth building first, because each helps more than one era: `EQUIP_LINK` (GX 13 +
+5D's 11), `FUSION_SUMMON` (GX 8 + ZEXAL 3), `TRAP_MANUAL_ACTIVATE` (10 cards across eras) and `SYNCHRO_SUMMON` (5D's 6).
 
 ---
 
