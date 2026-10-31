@@ -255,10 +255,12 @@ class TestPerCopyTurnRows(unittest.TestCase):
         # S7b adds Mirage of Nightmare (ON_END_PHASE, the opponent's Standby draw).
         # C6 adds Ebon Magician Curran and White Magician Pikeru (ON_STANDBY).
         # B2 converts Dancing Fairy from a TURN row to an ON_STANDBY row with a "while" (self_position DEFENSE).
+        # G5 adds Destiny HERO - Defender, Elemental HERO Lady Heat, Evil Dragon Ananta and Jain (ON_END_PHASE).
         # C7 converts Spirit of the Breeze from a turn_effects row to an ON_STANDBY row with a "while" (self_position ATTACK).
         self.assertEqual(sorted(s["cardId"] for s in turn),
-                         ["BOWGANIAN", "BURNING_LAND", "BURNING_LAND", "CURE_MERMAID", "DANCING_FAIRY", "EBON_MAGICIAN_CURRAN",
-                          "MASK_OF_THE_ACCURSED", "MIRAGE_OF_NIGHTMARE", "NIGHTMARE_WHEEL", "SILENT_MAGICIAN_LV4",
+                         ["BOWGANIAN", "BURNING_LAND", "BURNING_LAND", "CURE_MERMAID", "DANCING_FAIRY", "DESTINY_HERO_DEFENDER", "EBON_MAGICIAN_CURRAN",
+                          "ELEMENTAL_HERO_LADY_HEAT", "EVIL_DRAGON_ANANTA",
+                          "JAIN_LIGHTSWORN_PALADIN", "MASK_OF_THE_ACCURSED", "MIRAGE_OF_NIGHTMARE", "NIGHTMARE_WHEEL", "SILENT_MAGICIAN_LV4",
                           "SILENT_SWORDSMAN_LV3", "SILENT_SWORDSMAN_LV5", "SOLAR_FLARE_DRAGON",
                           "SPIRIT_OF_THE_BREEZE", "WHITE_MAGICIAN_PIKERU"])
         standby = [r for r in _registry_rows(CARD) if "EFFECT_EVENT_ON_TURN_STANDBY" in r]
@@ -336,7 +338,7 @@ class TestLegacyWiringRemoved(unittest.TestCase):
     def test_tally_row_and_total_updated(self):
         tally = _read(TALLY_MD)
         self.assertNotIn("nightmare_wheel.c", tally)
-        self.assertIn("- `1066` effects", tally)  # G4 removes eight rows (1074 - 8)  # S7b removes three rows (1144 - 3)  # S7a removes six rows (1150 - 6)  # S6a removed four tally rows (1159 - 4); B3b removed nine tally rows (1187 - 9); S4a removed four (1178 - 4); S4b removed four (1174 - 4); S5a four (1167 - 4)  # C2 removes eight rows (1137 - 8)  # G1 removes six rows (1094 - 6)  # G2 removes seven rows (1088 - 7)
+        self.assertIn("- `1056` effects", tally)  # G5 removes ten rows (1066 - 10)  # G4 removes eight rows (1074 - 8)  # S7b removes three rows (1144 - 3)  # S7a removes six rows (1150 - 6)  # S6a removed four tally rows (1159 - 4); B3b removed nine tally rows (1187 - 9); S4a removed four (1178 - 4); S4b removed four (1174 - 4); S5a four (1167 - 4)  # C2 removes eight rows (1137 - 8)  # G1 removes six rows (1094 - 6)  # G2 removes seven rows (1088 - 7)
 
     def test_pre_activation_branch_and_cursor_cases_are_gone(self):
         text = _read(CODE_8043_C)

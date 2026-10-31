@@ -48,10 +48,7 @@
 #include "morphtronic_cameran.h"
 #include "mucus_yolk.h"
 #include "spell_effects.h"
-#include "ultimate_ancient_gear_golem.h"
-#include "warm_worm.h"
 #include "zeradias_herald_of_heaven.h"
-#include "gravekeepers_recruiter.h"
 #include "green_baboon_defender_of_the_forest.h"
 #include "crimson_blader.h"
 #include "destiny_hero_captain_tenacious.h"
@@ -129,11 +126,8 @@ void EffectEvent_EnsureInit(void)
   ColossalFighter_EnsureInit();
   MorphtronicCameran_EnsureInit();
   GravekeepersNobleman_EnsureInit();
-  WarmWorm_EnsureInit();
   MucusYolk_EnsureInit();
-  UltimateAncientGearGolem_EnsureInit();
   Babycerasaurus_EnsureInit();
-  GravekeepersRecruiter_EnsureInit();
   GreenBaboon_EnsureInit();
   AromaLpGain_EnsureInit();
   NecrovalleyTemple_EnsureInit();

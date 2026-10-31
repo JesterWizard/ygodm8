@@ -19,7 +19,6 @@
 #include "ehren_lightsworn_monk.h"
 #include "morphtronic_lantron.h"
 #include "shire_lightsworn_spirit.h"
-#include "jain_lightsworn_paladin.h"
 #include "jenis_lightsworn_mender.h"
 #include "garonith_lightsworn_dragon.h"
 #include "raiden_hand_of_the_lightsworn.h"
@@ -56,7 +55,6 @@
 #include "the_gaze_of_timaeus.h"
 #include "vipers_rebirth.h"
 #include "red_dragon_archfiend.h"
-#include "destiny_hero_defender.h"
 #include "armed_dragon_lv5.h"
 #include "armed_dragon_lv7.h"
 #include "horus_end_phase.h"
@@ -67,7 +65,6 @@
 #include "majestic_mech_goryu.h"
 #include "twilightsworn_end_phase.h"
 #include "treeborn_frog.h"
-#include "evil_dragon_ananta.h"
 #include "azure_eyes_silver_dragon.h"
 #include "evil_hero_infernal_prodigy.h"
 #include "evil_hero_infernal_sniper.h"
@@ -405,7 +402,6 @@ void TryActivatingTurnEffects__Replacement(void) {
   TryApplyDifferentDimensionCapsuleStandby();
   TryApplyWeaponChangeStandby();
   TryApplyTourOfDoomStandby();
-  TryApplyDestinyHeroDefenderStandbyDraw();
   TryApplyDestinyHeroDrawhandStandby();
   TryApplyDestinyHeroDestroyDogmaStandby();
   TryApplyDestinyHeroDogmaStandby();
@@ -454,9 +450,6 @@ void TryActivatingTurnEffects__Replacement(void) {
   TryApplyAurkusEndPhase();
   if (IsDuelOver() == 1)
     return;
-  TryApplyJainEndPhase();
-  if (IsDuelOver() == 1)
-    return;
   TryApplyEhrenEndPhase();
   if (IsDuelOver() == 1)
     return;
@@ -494,9 +487,6 @@ void TryActivatingTurnEffects__Replacement(void) {
   if (IsDuelOver() == 1)
     return;
   TryApplyAromaJarEndPhase();
-  if (IsDuelOver() == 1)
-    return;
-  TryApplyEvilDragonAnantaEndPhase();
   if (IsDuelOver() == 1)
     return;
   TryApplyArmedDragonLv5EndPhase();

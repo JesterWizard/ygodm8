@@ -39,7 +39,6 @@
 #include "aromaseraphy_sweet_marjoram.h"
 #include "clear_vice_dragon.h"
 #include "ehren_lightsworn_monk.h"
-#include "jain_lightsworn_paladin.h"
 #include "elemental_hero_great_tornado.h"
 #include "elemental_hero_sunrise.h"
 #include "junk_warrior.h"
@@ -690,7 +689,6 @@ void ApplyFieldZoneStatsToCardInfo(struct DuelCard *zone)
   ApplyGravekeepersPriestessStatBoostToCardInfo(zone);
   ApplyAromageCanangaStatPenaltyToCardInfo(zone);
   ApplyAromaseraphyRosemaryStatBoostToCardInfo(zone);
-  ApplyJainLightswornPaladinDamageStepAtk(zone);
   ApplyClearViceDragonDamageStepAtk(zone);
   ApplyNeoSpaceAtkBoostForZone(zone);
   LevelTuning_ApplyLevelToCardInfo(zone);
@@ -865,7 +863,6 @@ void SetFinalStat__Replacement(struct StatMod *ptr) {
     ApplyGravekeepersPriestessStatBoostToCardInfo(gSetFinalStatZone);
     ApplyAromageCanangaStatPenaltyToCardInfo(gSetFinalStatZone);
     ApplyAromaseraphyRosemaryStatBoostToCardInfo(gSetFinalStatZone);
-    ApplyJainLightswornPaladinDamageStepAtk(gSetFinalStatZone);
     ApplyClearViceDragonDamageStepAtk(gSetFinalStatZone);
     LevelTuning_ApplyLevelToCardInfo(gSetFinalStatZone);
     HarpieChanneler_ApplyLevelToCardInfo(gSetFinalStatZone);

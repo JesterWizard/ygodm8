@@ -18945,7 +18945,7 @@
       "attribute": "ATTRIBUTE_FIRE",
       "type": "TYPE_PYRO",
       "color": "EFFECT_CARD",
-      "monsterEffect": "MONSTER_EFFECT_ELEMENTAL_HERO_LADY_HEAT",
+      "monsterEffect": 0,
       "spellEffect": 2,
       "trapEffect": 0,
       "cost": 150,
@@ -18955,9 +18955,8 @@
         "pages": "During each of your End Phases: Inflict 200 damage to your opponent for each face-up Elemental HERO monster you control."
       },
       "effect_texts": {
-        "popup_1": "Inflict 200LP damage to your opponent for each face-up Elemental HERO you control."
-      },
-      "effect_usage": "once_per_turn"
+        "popup_1": "During each of your End Phases: Inflict 200 damage to your opponent for each face-up Elemental HERO monster you control."
+      }
     },
     {
       "card_const": "ELEMENTAL_HERO_NEOS_ALIUS",
@@ -20400,20 +20399,19 @@
       "attribute": "ATTRIBUTE_SHADOW",
       "type": "TYPE_FIEND",
       "color": "EFFECT_CARD",
-      "monsterEffect": "MONSTER_EFFECT_THE_WICKED_ERASER",
+      "monsterEffect": 0,
       "spellEffect": 2,
       "trapEffect": 0,
       "cost": 150,
       "password": [5, 7, 7, 9, 3, 8, 6, 9],
       "description": {
         "symbol": "gDescription_TheWickedEraser",
-        "pages": "This card cannot be Special Summoned. This card cannot be Normal Summoned or Set except by Tributing 3 monsters. The ATK and DEF of this card are each equal to the number of cards your opponent controls x 1000. When this card is destroyed and sent to the Graveyard, destroy all cards on the field. During your Main Phase, you can destroy this card."
+        "pages": "This card cannot be Special Summoned. This card cannot be Normal Summoned or Set except by Tributing 3 monsters. When this card is destroyed and sent to the Graveyard from the field: destroy all cards on the field."
       },
       "effect_texts": {
-        "popup_1": "When sent to the Graveyard, destroy all cards on the field."
+        "popup_1": "When this card is destroyed and sent to the Graveyard from the field: destroy all cards on the field."
       },
-      "lock_after_activation": false,
-      "effect_usage": "once_per_turn"
+      "lock_after_activation": false
     },
     {
       "card_const": "THE_WICKED_AVATAR",
@@ -21058,11 +21056,10 @@
       "password": [3, 2, 4, 9, 1, 8, 2, 2],
       "description": {
         "symbol": "gDescription_HamonLordOfStrikingThunder",
-        "pages": "Cannot be Normal Summoned/Set. Must be Special Summoned (from your hand) by sending 3 face-up Continuous Spell Cards you control to the Graveyard, and cannot be Special Summoned by other ways. If this card destroys an opponent's monster by battle and sends it to the Graveyard: Inflict 1000 damage to your opponent. While this card is in face-up Defense Position, monsters your opponent controls cannot target monsters for attacks, except this one."
+        "pages": "Cannot be Normal Summoned/Set. Must be Special Summoned (from your hand) by sending 3 face-up Continuous Spell Cards you control to the Graveyard, and cannot be Special Summoned by other ways. If this card destroys an opponent's monster by battle and sends it to the Graveyard: Inflict 1000 damage to your opponent."
       },
       "effect_texts": {
-        "popup_1": "If this card destroys an opponent's monster by battle and sends it to the Graveyard: Inflict 1000 damage to your opponent.",
-        "popup_2": "While this card is in face-up Defense Position, monsters your opponent controls cannot target monsters for attacks, except this one."
+        "popup_1": "If this card destroys an opponent's monster by battle and sends it to the Graveyard: Inflict 1000 damage to your opponent."
       }
     },
     {
@@ -22180,8 +22177,7 @@
         "pages": "During each of your opponent's Standby Phases: Your opponent draws 1 card. This card must be in face-up Defense Position to activate and to resolve this effect."
       },
       "effect_texts": {
-        "popup_1": "During each of your opponent's Standby Phases: Your opponent draws 1 card.",
-        "popup_2": "This card must be in face-up Defense Position to activate and to resolve this effect."
+        "popup_1": "During each of your opponent's Standby Phases: Your opponent draws 1 card. This card must be in face-up Defense Position to activate and to resolve this effect."
       }
     },
     {
@@ -28191,11 +28187,10 @@
       "password": [0, 8, 4, 0, 0, 6, 2, 3],
       "description": {
         "symbol": "gDescription_EvilDragonAnanta",
-        "pages": "This card cannot be Normal Summoned or Set. This card cannot be Special Summoned except by removing from play all Reptile-Type monsters from your side of the field and Graveyard. This card's ATK and DEF are each equal to the number of monsters you removed x 600. During each of your End Phases, destroy 1 card on the field."
+        "pages": "This card cannot be Normal Summoned or Set. This card cannot be Special Summoned except by removing from play all Reptile-Type monsters from your side of the field and Graveyard. During each of your End Phases, destroy 1 card on the field."
       },
       "effect_texts": {
-        "popup_1": "This card's ATK and DEF are each equal to the number of monsters you removed x 600.",
-        "popup_2": "During each of your End Phases, destroy 1 card on the field."
+        "popup_1": "During each of your End Phases, destroy 1 card on the field."
       }
     },
     {
@@ -33415,10 +33410,10 @@
       "password": [0, 2, 6, 1, 9, 1, 4, 9],
       "description": {
         "symbol": "gDescription_GladiatorBeastSamnite",
-        "pages": "If this card was Special Summoned by the effect of a Gladiator Beast monster, when this card destroys an opponent's monster by battle and sends it to the Graveyard, you can add 1 Gladiator Beast card from your Deck to your hand. At the end of the Battle Phase, if this card attacked or was attacked, you can return it to the Deck to Special Summon 1 Gladiator Beast monster from your Deck, except Gladiator Beast Samnite."
+        "pages": "When this card destroys an opponent's monster by battle and sends it to the Graveyard, you can add 1 Gladiator Beast card from your Deck to your hand."
       },
       "effect_texts": {
-        "popup_1": "Search on battle kill; tag out."
+        "popup_1": "When this card destroys an opponent's monster by battle and sends it to the Graveyard, you can add 1 Gladiator Beast card from your Deck to your hand."
       }
     },
     {
@@ -33792,10 +33787,10 @@
       "password": [9, 6, 2, 3, 5, 2, 7, 5],
       "description": {
         "symbol": "gDescription_JainLightswornPaladin",
-        "pages": "If this card attacks an opponent's monster, it gains 300 ATK during the Damage Step only. Once per turn, during your End Phase: Send the top 2 cards of your Deck to the Graveyard."
+        "pages": "Once per turn, during your End Phase: Send the top 2 cards of your Deck to the Graveyard."
       },
       "effect_texts": {
-        "popup_1": "Piercing; mill 2 at End Phase."
+        "popup_1": "Once per turn, during your End Phase: Send the top 2 cards of your Deck to the Graveyard."
       }
     },
     {
@@ -38632,12 +38627,10 @@
       "password": [1, 2, 6, 5, 2, 6, 4, 3],
       "description": {
         "symbol": "gDescription_UltimateAncientGearGolem",
-        "pages": "Ancient Gear Golem + 2 Ancient Gear monsters Must be Fusion Summoned. If this card attacks a Defense Position monster, inflict piercing battle damage. If this card attacks, your opponent cannot activate Spell/Trap Cards until the end of the Damage Step. If this card is destroyed: You can target 1 Ancient Gear Golem in your GY; Special Summon it, ignoring its Summoning conditions."
+        "pages": "Ancient Gear Golem + 2 Ancient Gear monsters Must be Fusion Summoned. If this card is destroyed: You can target 1 Ancient Gear Golem in your Graveyard; Special Summon it, ignoring its Summoning conditions."
       },
       "effect_texts": {
-        "popup_1": "If this card attacks a Defense Position monster, inflict piercing battle damage.",
-        "popup_2": "If this card attacks, your opponent cannot activate Spell/Trap Cards until the end of the Damage Step.",
-        "popup_3": "If this card is destroyed: You can target 1 Ancient Gear Golem in your GY; Special Summon it, ignoring its Summoning conditions."
+        "popup_1": "If this card is destroyed: You can target 1 Ancient Gear Golem in your Graveyard; Special Summon it, ignoring its Summoning conditions."
       }
     },
     {

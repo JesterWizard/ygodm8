@@ -586,12 +586,6 @@ _kernel_malloc_ewram gHarpieLady3RestrictTurns, 0xA
 _kernel_malloc_ewram gHarpieLady3LastProcessedTurn, 1
 @ PickZone targeting callbacks for Duel_BeginPickZone (4 function pointers = 16 bytes).
 _kernel_malloc_ewram gPickZoneState, 0x10
-@ Pending field wipe when The Wicked Eraser is sent to the Graveyard from the field.
-_kernel_malloc_ewram gTheWickedEraserFieldWipePending, 1
-@ Permanent-effect GY scan row (6 or 7) for pending Eraser field wipe.
-_kernel_malloc_ewram gTheWickedEraserFieldWipeTurnRow, 1
-@ Field destroy (not hand) when pending was armed.
-_kernel_malloc_ewram gTheWickedEraserFieldWipeFromField, 1
 
 _kernel_malloc_ewram gTheWickedAvatarLockFixedDuelist, 1
 _kernel_malloc_ewram gTheWickedAvatarLockTurnsRemaining, 1

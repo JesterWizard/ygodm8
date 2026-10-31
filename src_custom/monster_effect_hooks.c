@@ -42,7 +42,6 @@
 #include "elemental_hero_thunder_giant.h"
 #include "elemental_hero_woodsman.h"
 #include "elemental_hero_ocean.h"
-#include "elemental_hero_lady_heat.h"
 #include "elemental_hero_neos_alius.h"
 #include "elemental_hero_great_tornado.h"
 #include "the_wicked_dreadroot.h"
@@ -57,7 +56,6 @@
 #include "chiron_the_mage.h"
 #include "chaos_emperor_dragon_envoy_of_the_end.h"
 #include "lyrilusc_independent_nightingale.h"
-#include "the_wicked_eraser.h"
 #include "the_grand_jupiter.h"
 #include "the_blazing_mars.h"
 #include "athena.h"
@@ -440,8 +438,6 @@ unsigned char CanActivateGLADIATOR_BEAST_OCTAVIUS(void);
 void ActivateGLADIATOR_BEAST_OCTAVIUSEffect(void);
 unsigned char CanActivateGLADIATOR_BEAST_RETIARI(void);
 void ActivateGLADIATOR_BEAST_RETIARIEffect(void);
-unsigned char CanActivateGLADIATOR_BEAST_SAMNITE(void);
-void ActivateGLADIATOR_BEAST_SAMNITEEffect(void);
 unsigned char CanActivateGLADIATOR_BEAST_SECUTOR(void);
 void ActivateGLADIATOR_BEAST_SECUTOREffect(void);
 unsigned char CanActivateGLADIATOR_BEAST_SPARTACUS(void);
@@ -494,8 +490,6 @@ unsigned char CanActivateGLADIATOR_BEAST_TAMER_EDITOR(void);
 void ActivateGLADIATOR_BEAST_TAMER_EDITOREffect(void);
 unsigned char CanActivateGLADIATOR_BEAST_VESPASIUS(void);
 void ActivateGLADIATOR_BEAST_VESPASIUSEffect(void);
-unsigned char CanActivateJAIN_LIGHTSWORN_PALADIN(void);
-void ActivateJAIN_LIGHTSWORN_PALADINEffect(void);
 unsigned char CanActivateJAIN_TWILIGHTSWORN_GENERAL(void);
 void ActivateJAIN_TWILIGHTSWORN_GENERALEffect(void);
 unsigned char CanActivateJUDGMENT_THE_DRAGON_OF_HEAVEN(void);
@@ -722,8 +716,6 @@ unsigned char CanActivateTURBO_SYNCHRON(void);
 void ActivateTURBO_SYNCHRONEffect(void);
 unsigned char CanActivateTYRANNO_INFINITY(void);
 void ActivateTYRANNO_INFINITYEffect(void);
-unsigned char CanActivateULTIMATE_ANCIENT_GEAR_GOLEM(void);
-void ActivateULTIMATE_ANCIENT_GEAR_GOLEMEffect(void);
 unsigned char CanActivateULTIMATE_TYRANNO(void);
 void ActivateULTIMATE_TYRANNOEffect(void);
 unsigned char CanActivateWARRIOR_OF_ATLANTIS(void);
@@ -820,8 +812,6 @@ unsigned char CanActivateGRAVEKEEPERS_ORACLE(void);
 void ActivateGRAVEKEEPERS_ORACLEEffect(void);
 unsigned char CanActivateGRAVEKEEPERS_PRIESTESS(void);
 void ActivateGRAVEKEEPERS_PRIESTESSEffect(void);
-unsigned char CanActivateGRAVEKEEPERS_RECRUITER(void);
-void ActivateGRAVEKEEPERS_RECRUITEREffect(void);
 unsigned char CanActivateGRAVEKEEPERS_SHAMAN(void);
 void ActivateGRAVEKEEPERS_SHAMANEffect(void);
 unsigned char CanActivateGRAVEKEEPERS_SPIRITUALIST(void);
@@ -898,8 +888,6 @@ unsigned char CanActivateTUALATIN(void);
 void ActivateTUALATINEffect(void);
 unsigned char CanActivateVICTORIA(void);
 void ActivateVICTORIAEffect(void);
-unsigned char CanActivateWARM_WORM(void);
-void ActivateWARM_WORMEffect(void);
 unsigned char CanActivateZERADIAS_HERALD_OF_HEAVEN(void);
 void ActivateZERADIAS_HERALD_OF_HEAVENEffect(void);
 unsigned char CanActivateTHE_AGENT_OF_MYSTERU_EARTH(void);
@@ -1013,8 +1001,6 @@ unsigned char CanActivateMonsterEffect(void) {
     canActivate = CanActivateGLADIATOR_BEAST_TYGERIUS();
   else if (gMonEffect.id == GLADIATOR_BEAST_SPARTACUS)
     canActivate = CanActivateGLADIATOR_BEAST_SPARTACUS();
-  else if (gMonEffect.id == GLADIATOR_BEAST_SAMNITE)
-    canActivate = CanActivateGLADIATOR_BEAST_SAMNITE();
   else if (gMonEffect.id == GLADIATOR_BEAST_DIMACARI)
     canActivate = CanActivateGLADIATOR_BEAST_DIMACARI();
   else if (gMonEffect.id == GLADIATOR_BEAST_ALEXANDER)
@@ -1230,9 +1216,6 @@ unsigned char CanActivateMonsterEffect(void) {
       case MONSTER_EFFECT_ELEMENTAL_HERO_OCEAN:
         canActivate = CanActivateElementalHeroOcean();
         break;
-      case MONSTER_EFFECT_ELEMENTAL_HERO_LADY_HEAT:
-        canActivate = CanActivateElementalHeroLadyHeat();
-        break;
       case MONSTER_EFFECT_ELEMENTAL_HERO_TERRA_FIRMA:
         canActivate = CanActivateElementalHeroTerraFirma();
         break;
@@ -1253,9 +1236,6 @@ unsigned char CanActivateMonsterEffect(void) {
         break;
       case MONSTER_EFFECT_LYRILUSC_INDEPENDENT_NIGHTINGALE:
         canActivate = CanActivateLyriluscIndependentNightingale();
-        break;
-      case MONSTER_EFFECT_THE_WICKED_ERASER:
-        canActivate = CanActivateTheWickedEraser();
         break;
       case MONSTER_EFFECT_THE_GRAND_JUPITER:
         canActivate = CanActivateTheGrandJupiter();
@@ -1519,11 +1499,6 @@ static void ActivateMonsterEffectBody(struct DuelCard *zone)
     return;
   }
 
-  if (gCardInfo.monsterEffect == MONSTER_EFFECT_ELEMENTAL_HERO_LADY_HEAT) {
-    ActivateElementalHeroLadyHeatEffect();
-    return;
-  }
-
   if (gCardInfo.monsterEffect == MONSTER_EFFECT_ELEMENTAL_HERO_TERRA_FIRMA) {
     ActivateElementalHeroTerraFirmaEffect();
     return;
@@ -1556,11 +1531,6 @@ static void ActivateMonsterEffectBody(struct DuelCard *zone)
 
   if (gCardInfo.monsterEffect == MONSTER_EFFECT_LYRILUSC_INDEPENDENT_NIGHTINGALE) {
     ActivateLyriluscIndependentNightingaleEffect();
-    return;
-  }
-
-  if (gCardInfo.monsterEffect == MONSTER_EFFECT_THE_WICKED_ERASER) {
-    ActivateTheWickedEraserEffect();
     return;
   }
 
@@ -1937,7 +1907,6 @@ void MonsterActionMenu__Replacement(void) {
           || zone->id == ELEMENTAL_HERO_THUNDER_GIANT
           || zone->id == ELEMENTAL_HERO_WOODSMAN
           || zone->id == ELEMENTAL_HERO_OCEAN
-          || zone->id == ELEMENTAL_HERO_LADY_HEAT
           || zone->id == ELEMENTAL_HERO_TERRA_FIRMA
           || zone->id == ELEMENTAL_HERO_PLASMA_VICE
           || zone->id == ELEMENTAL_HERO_NEOS_ALIUS
@@ -2637,10 +2606,6 @@ FAILED:
     ActivateGLADIATOR_BEAST_RETIARIEffect();
     return;
   }
-  if (gMonEffect.id == GLADIATOR_BEAST_SAMNITE) {
-    ActivateGLADIATOR_BEAST_SAMNITEEffect();
-    return;
-  }
   if (gMonEffect.id == GLADIATOR_BEAST_SECUTOR) {
     ActivateGLADIATOR_BEAST_SECUTOREffect();
     return;
@@ -2739,10 +2704,6 @@ FAILED:
   }
   if (gMonEffect.id == GLADIATOR_BEAST_VESPASIUS) {
     ActivateGLADIATOR_BEAST_VESPASIUSEffect();
-    return;
-  }
-  if (gMonEffect.id == JAIN_LIGHTSWORN_PALADIN) {
-    ActivateJAIN_LIGHTSWORN_PALADINEffect();
     return;
   }
   if (gMonEffect.id == JAIN_TWILIGHTSWORN_GENERAL) {
@@ -3199,10 +3160,6 @@ FAILED:
     ActivateTYRANNO_INFINITYEffect();
     return;
   }
-  if (gMonEffect.id == ULTIMATE_ANCIENT_GEAR_GOLEM) {
-    ActivateULTIMATE_ANCIENT_GEAR_GOLEMEffect();
-    return;
-  }
   if (gMonEffect.id == ULTIMATE_TYRANNO) {
     ActivateULTIMATE_TYRANNOEffect();
     return;
@@ -3396,10 +3353,6 @@ FAILED:
     ActivateGRAVEKEEPERS_PRIESTESSEffect();
     return;
   }
-  if (gMonEffect.id == GRAVEKEEPERS_RECRUITER) {
-    ActivateGRAVEKEEPERS_RECRUITEREffect();
-    return;
-  }
   if (gMonEffect.id == GRAVEKEEPERS_SHAMAN) {
     ActivateGRAVEKEEPERS_SHAMANEffect();
     return;
@@ -3550,10 +3503,6 @@ FAILED:
   }
   if (gMonEffect.id == VICTORIA) {
     ActivateVICTORIAEffect();
-    return;
-  }
-  if (gMonEffect.id == WARM_WORM) {
-    ActivateWARM_WORMEffect();
     return;
   }
   if (gMonEffect.id == ZERADIAS_HERALD_OF_HEAVEN) {

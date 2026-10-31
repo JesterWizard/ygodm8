@@ -443,5 +443,4 @@ void TryResumeInterruptedAttackAfterCallOfTheHaunted(void)
   ResolveElementalHeroIceEdgeBattleEffect();
   ResolveYubelAttackedReflectEffect();
   ResolveElementalHeroSunriseDestroyEffect();
-  ResolveHamonLordOfStrikingThunderBattleEffect();
 }

@@ -57,7 +57,6 @@
 #include "morphtronic_cameran.h"
 #include "morphtronic_magnen.h"
 #include "morphtronic_staplen.h"
-#include "the_wicked_eraser.h"
 #include "the_wicked_avatar.h"
 #include "cold_wave.h"
 #include "elemental_hero_sunrise.h"
@@ -190,13 +189,10 @@ u8 ElementalHeroKnospe_CanAttackMonsterZone(struct DuelCard *zone);
 u8 ElementalHeroPoisonRose_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 ElementalHeroAbsoluteZero_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 LyriluscIndependentNightingale_ApplyDynamicZoneStats(struct DuelCard *zone);
-u8 TheWickedEraser_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 TheWickedAvatar_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 ElementalHeroPoisonRose_CanAttackMonsterZone(struct DuelCard *zone);
 struct DuelCard *ElementalHeroPoisonRose_GetForcedAttackTarget(u8 defenderDuelist);
 u8 SphereMode_CanAttackMonsterZone(struct DuelCard *zone);
-struct DuelCard *HamonLordOfStrikingThunder_GetForcedAttackTarget(u8 defenderDuelist);
-u8 HamonLordOfStrikingThunder_CanAttackMonsterZone(struct DuelCard *zone);
 struct DuelCard *EvilHeroMaliciousFiend_GetForcedAttackTarget(u8 defenderDuelist);
 u8 EvilHeroMaliciousFiend_CanAttackMonsterZone(struct DuelCard *zone);
 u8 AmuletDragon_ApplyDynamicZoneStats(struct DuelCard *zone);
@@ -208,7 +204,6 @@ u8 ShireLightswornSpirit_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 GaronithLightswornDragon_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 ElementalHeroTheShining_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 ElementalHeroFlareNeos_ApplyDynamicZoneStats(struct DuelCard *zone);
-u8 EvilDragonAnanta_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 VennominonTheKingOfPoisonousSnakes_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 VennominagaTheDeityOfPoisonousSnakes_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 ElementalHeroAirNeos_ApplyDynamicZoneStats(struct DuelCard *zone);
@@ -517,7 +512,6 @@ static enum DuelActionResult PlaceMonsterFromId(u8 turnDuelist, u16 monsterId, s
     TryVengefulBogSpiritOnMonsterPlacement(summonZone);
     TryElementalHeroGreatTornadoOnMonsterPlacement(summonZone);
     TryTheWickedDreadrootOnMonsterPlacement(summonZone);
-    TryTheWickedEraserOnMonsterPlacement(summonZone);
     TryTheWickedAvatarOnMonsterPlacement(summonZone);
     TryElementalHeroSunriseOnMonsterPlacement(summonZone);
     TryElementalHeroAbsoluteZeroOnMonsterPlacement(summonZone);
@@ -1763,7 +1757,6 @@ static const struct DuelDynamicZoneStat sDynamicZoneStats[] __attribute__((secti
   { CHIMERATECH_FORTRESS_DRAGON, ChimeratechFortressDragon_ApplyDynamicZoneStats },
   { CHIMERATECH_MEGAFLEET_DRAGON, ChimeratechMegafleetDragon_ApplyDynamicZoneStats },
   { LYRILUSC_INDEPENDENT_NIGHTINGALE, LyriluscIndependentNightingale_ApplyDynamicZoneStats },
-  { THE_WICKED_ERASER, TheWickedEraser_ApplyDynamicZoneStats },
   { THE_WICKED_AVATAR, TheWickedAvatar_ApplyDynamicZoneStats },
   { AMULET_DRAGON, AmuletDragon_ApplyDynamicZoneStats },
   { BEAST_KING_BARBAROS, BeastKingBarbaros_ApplyDynamicZoneStats },
@@ -1774,7 +1767,6 @@ static const struct DuelDynamicZoneStat sDynamicZoneStats[] __attribute__((secti
   { EVIL_HERO_DARK_GAIA, EvilHeroDarkGaia_ApplyDynamicZoneStats },
   { ELEMENTAL_HERO_THE_SHINING, ElementalHeroTheShining_ApplyDynamicZoneStats },
   { ELEMENTAL_HERO_FLARE_NEOS, ElementalHeroFlareNeos_ApplyDynamicZoneStats },
-  { EVIL_DRAGON_ANANTA, EvilDragonAnanta_ApplyDynamicZoneStats },
   { VENNOMINON_THE_KING_OF_POISONOUS_SNAKES, VennominonTheKingOfPoisonousSnakes_ApplyDynamicZoneStats },
   { VENNOMINAGA_THE_DEITY_OF_POISONOUS_SNAKES, VennominagaTheDeityOfPoisonousSnakes_ApplyDynamicZoneStats },
   { ELEMENTAL_HERO_AIR_NEOS, ElementalHeroAirNeos_ApplyDynamicZoneStats },
@@ -1798,7 +1790,6 @@ static const struct DuelForcedAttackRedirect sForcedAttackRedirects[] __attribut
   { Duel_GetMustBeAttackedTarget },
   { DoubleTool_GetForcedAttackTarget },
   { ElementalHeroPoisonRose_GetForcedAttackTarget },
-  { HamonLordOfStrikingThunder_GetForcedAttackTarget },
   { EvilHeroMaliciousFiend_GetForcedAttackTarget },
   { Oshaleon_GetForcedAttackTarget },
   { MorphtronicMagnen_GetForcedAttackTarget },
@@ -1814,7 +1805,6 @@ static const DuelAttackZoneCheckFn sAttackZoneChecks[] __attribute__((section(".
   ElementalHeroKnospe_CanAttackMonsterZone,
   ElementalHeroPoisonRose_CanAttackMonsterZone,
   SphereMode_CanAttackMonsterZone,
-  HamonLordOfStrikingThunder_CanAttackMonsterZone,
   KnightOfPentacles_CanAttackMonsterZone,
   LadyOfD_CanAttackMonsterZone,
   HarpiesPetPhantasmalDragon_CanAttackMonsterZone,

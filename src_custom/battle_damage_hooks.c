@@ -463,7 +463,6 @@ void CheckGraveyardAndLoserFlags__Replacement(void) {
   ApplyArmedDragonLv7BattleDestroyPending();
   ApplyHorusBattleDestroyPending();
   ApplyGladiatorBeastBattledMarks();
-  ApplyGladiatorBeastPermanentBattleEffects();
   ApplyArmedNeosBattleDestroyGrant();
   ApplyDestinyHeroDominanceBattleEffects();
   ApplyEvilHeroInfernoWingBackfireBattleBurn();
@@ -602,7 +601,6 @@ void CheckGraveyardAndLoserFlags__Replacement(void) {
   ApplyReptilianneScyllaBattleEffect();
   ApplyHarpieLady2FlipNegation();
   ApplyHarpieLady3AttackLock();
-  ApplyHamonLordOfStrikingThunderBattleEffect();
 
   if ((sActionData.flags & (FLAG_GRAVEYARD_PLAYER | FLAG_GRAVEYARD_OPPONENT)) != 0) {
     if (CardDefersGraveyardEffectUntilBattleFinish(gDuel.duelistbattleState[DUEL_PLAYER].graveyard)

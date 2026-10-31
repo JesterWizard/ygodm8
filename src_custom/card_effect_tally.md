@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `1066` effects
+- `1056` effects
 
 ## Tally
 
@@ -259,7 +259,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Destiny Hero Dangerous` | `src_custom/activated_effects/destiny_hero_dangerous.c` |
 | `activated_effects` | `Destiny Hero Dark Angel` | `src_custom/activated_effects/destiny_hero_dark_angel.c` |
 | `activated_effects` | `Destiny Hero Decider` | `src_custom/activated_effects/destiny_hero_decider.c` |
-| `permanent_effects` | `Destiny Hero Defender` | `src_custom/permanent_effects/destiny_hero_defender.c` |
 | `activated_effects` | `Destiny Hero Denier` | `src_custom/activated_effects/destiny_hero_denier.c` |
 | `activated_effects` | `Destiny Hero Destroyer Phoenix Enforcer` | `src_custom/activated_effects/destiny_hero_destroyer_phoenix_enforcer.c` |
 | `activated_effects` | `Destiny Hero Diamond Dude` | `src_custom/activated_effects/destiny_hero_diamond_dude.c` |
@@ -448,7 +447,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `permanent_effects` | `El Shaddoll Winda` | `src_custom/permanent_effects/el_shaddoll_winda.c` |
 | `trap_effects` | `Eternal Soul` | `src_custom/trap_effects/eternal_soul.c` |
 | `spell_effects` | `Evil Assault` | `src_custom/spell_effects/evil_assault.c` |
-| `permanent_effects` | `Evil Dragon Ananta` | `src_custom/permanent_effects/evil_dragon_ananta.c` |
 | `activated_effects` | `Evil Hero Adusted Gold` | `src_custom/activated_effects/evil_hero_adusted_gold.c` |
 | `permanent_effects` | `Evil Hero Dark Gaia` | `src_custom/permanent_effects/evil_hero_dark_gaia.c` |
 | `activated_effects` | `Evil Hero Darkest Knight` | `src_custom/activated_effects/evil_hero_darkest_knight.c` |
@@ -669,7 +667,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `permanent_effects` | `Gladiator Beast Octavius` | `src_custom/permanent_effects/gladiator_beast_octavius.c` |
 | `permanent_effects` | `Gladiator Beast Retiari` | `src_custom/permanent_effects/gladiator_beast_retiari.c` |
 | `activated_effects` | `Gladiator Beast Sagittarii` | `src_custom/activated_effects/gladiator_beast_sagittarii.c` |
-| `permanent_effects` | `Gladiator Beast Samnite` | `src_custom/permanent_effects/gladiator_beast_samnite.c` |
 | `permanent_effects` | `Gladiator Beast Secutor` | `src_custom/permanent_effects/gladiator_beast_secutor.c` |
 | `permanent_effects` | `Gladiator Beast Spartacus` | `src_custom/permanent_effects/gladiator_beast_spartacus.c` |
 | `activated_effects` | `Gladiator Beast Tamer Editor` | `src_custom/activated_effects/gladiator_beast_tamer_editor.c` |
@@ -686,7 +683,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `trap_effects` | `Glorious Illusion` | `src_custom/trap_effects/glorious_illusion.c` |
 | `spell_effects` | `Instant Contact` | `src_custom/spell_effects/instant_contact.c` |
 | `spell_effects` | `Instant Neo Space` | `src_custom/spell_effects/instant_neo_space.c` |
-| `activated_effects` | `Jain Lightsworn Paladin` | `src_custom/activated_effects/jain_lightsworn_paladin.c` |
 | `activated_effects` | `Jain Twilightsworn General` | `src_custom/activated_effects/jain_twilightsworn_general.c` |
 | `permanent_effects` | `Jenis Lightsworn Mender` | `src_custom/permanent_effects/jenis_lightsworn_mender.c` |
 | `activated_effects` | `Judgment The Dragon Of Heaven` | `src_custom/activated_effects/judgment_the_dragon_of_heaven.c` |
@@ -888,7 +884,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Turbo Rocket` | `src_custom/activated_effects/turbo_rocket.c` |
 | `activated_effects` | `Turbo Synchron` | `src_custom/activated_effects/turbo_synchron.c` |
 | `activated_effects` | `Tyranno Infinity` | `src_custom/activated_effects/tyranno_infinity.c` |
-| `activated_effects` | `Ultimate Ancient Gear Golem` | `src_custom/activated_effects/ultimate_ancient_gear_golem.c` |
 | `activated_effects` | `Ultimate Tyranno` | `src_custom/activated_effects/ultimate_tyranno.c` |
 | `spell_effects` | `Unstable Evolution` | `src_custom/spell_effects/unstable_evolution.c` |
 | `trap_effects` | `Urgent Tuning` | `src_custom/trap_effects/urgent_tuning.c` |
@@ -958,7 +953,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Gravekeepers Nobleman` | `src_custom/activated_effects/gravekeepers_nobleman.c` |
 | `activated_effects` | `Gravekeepers Oracle` | `src_custom/activated_effects/gravekeepers_oracle.c` |
 | `activated_effects` | `Gravekeepers Priestess` | `src_custom/activated_effects/gravekeepers_priestess.c` |
-| `activated_effects` | `Gravekeepers Recruiter` | `src_custom/activated_effects/gravekeepers_recruiter.c` |
 | `activated_effects` | `Gravekeepers Shaman` | `src_custom/activated_effects/gravekeepers_shaman.c` |
 | `activated_effects` | `Gravekeepers Spiritualist` | `src_custom/activated_effects/gravekeepers_spiritualist.c` |
 | `spell_effects` | `Gravekeepers Stele` | `src_custom/spell_effects/gravekeepers_stele.c` |
@@ -1029,7 +1023,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Treeborn Frog` | `src_custom/activated_effects/treeborn_frog.c` |
 | `activated_effects` | `Tualatin` | `src_custom/activated_effects/tualatin.c` |
 | `activated_effects` | `Victoria` | `src_custom/activated_effects/victoria.c` |
-| `activated_effects` | `Warm Worm` | `src_custom/activated_effects/warm_worm.c` |
 | `activated_effects` | `Zeradias Herald Of Heaven` | `src_custom/activated_effects/zeradias_herald_of_heaven.c` |
 | `activated_effects` | `The Agent Of Mysteru Earth` | `src_custom/activated_effects/the_agent_of_mysteru_earth.c` |
 | `turn_effects` | `Darklord Marie` | `src_custom/turn_effects/darklord_marie.c` |
@@ -1060,7 +1053,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Elemental HERO Gaia` | `src_custom/activated_effects/elemental_hero_gaia.c` |
 | `permanent_effects` | `Elemental HERO Flash` | `src_custom/permanent_effects/elemental_hero_flash.c` |
 | `permanent_effects` | `Elemental HERO Heat` | `src_custom/permanent_effects/elemental_hero_heat.c` |
-| `activated_effects` | `Elemental HERO Lady Heat` | `src_custom/activated_effects/elemental_hero_lady_heat.c` |
 | `permanent_effects` | `Elemental HERO Knospe` | `src_custom/permanent_effects/elemental_hero_knospe.c` |
 | `card_passives` | `Elemental HERO Knospe` | `src_custom/card_passives/elemental_hero_knospe.c` |
 | `battle_effects` | `Elemental HERO Knospe` | `src_custom/battle_effects/elemental_hero_knospe.c` |
@@ -1085,8 +1077,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 | `activated_effects` | `The Tricky` | `src_custom/activated_effects/the_tricky.c` |
 | `permanent_effects` | `The Wicked Dreadroot` | `src_custom/permanent_effects/the_wicked_dreadroot.c` |
-| `permanent_effects` | `The Wicked Eraser` | `src_custom/permanent_effects/the_wicked_eraser.c` |
-| `activated_effects` | `The Wicked Eraser` | `src_custom/activated_effects/the_wicked_eraser.c` |
 
 ## Notes
 

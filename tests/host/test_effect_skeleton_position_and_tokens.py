@@ -212,7 +212,7 @@ class TestLegacyRemoved(unittest.TestCase):
         tally = _read(TALLY_MD)
         for name in ("ryu_kishin_clown.c", "lekunga.c", "battle_mania.c", "ojama_trio.c"):
             self.assertNotIn(name, tally)
-        self.assertIn("- `1066` effects", tally)  # G4 removes eight rows (1074 - 8)  # C2 removes eight rows (1137 - 8)  # G1 removes six rows (1094 - 6)  # G2 removes seven rows (1088 - 7)
+        self.assertIn("- `1056` effects", tally)  # G5 removes ten rows (1066 - 10)  # G4 removes eight rows (1074 - 8)  # C2 removes eight rows (1137 - 8)  # G1 removes six rows (1094 - 6)  # G2 removes seven rows (1088 - 7)
 
 
 class TestRuntimeSource(unittest.TestCase):

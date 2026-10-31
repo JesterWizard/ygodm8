@@ -72,7 +72,6 @@ void AI_Main__Replacement(void)
     ResolveElementalHeroIceEdgeBattleEffect();
     ResolveYubelAttackedReflectEffect();
     ResolveElementalHeroSunriseDestroyEffect();
-    ResolveHamonLordOfStrikingThunderBattleEffect();
     PlayActionSoundEffect();
     CheckWinConditionFINAL();
     CheckWinConditionExodia();

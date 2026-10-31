@@ -24,7 +24,6 @@ void GladiatorBeast_TryTagSummonTriggers(struct DuelCard *zone);
 void ApplyGladiatorBeastTagOutStatBoostToCardInfo(const struct DuelCard *zone);
 u8 GladiatorBeast_ZoneBattledThisBattlePhase(const struct DuelCard *zone);
 void ApplyGladiatorBeastBattledMarks(void);
-void ApplyGladiatorBeastPermanentBattleEffects(void);
 u8 GladiatorBeast_DeckHasTwoDifferentGladiatorBeasts(u16 excludeId);
 void GladiatorBeast_SpecialSummonTwoFromDeck(u16 excludeId);
 void ClearGladiatorBeastBattledMarks(void);

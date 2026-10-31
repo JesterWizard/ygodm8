@@ -38,7 +38,6 @@
 #include "maju_garzett.h"
 #include "the_tyrant_neptune.h"
 #include "the_grand_jupiter.h"
-#include "the_wicked_eraser.h"
 #include "the_wicked_avatar.h"
 #include "the_supremacy_sun.h"
 #include "archlord_kristya.h"
@@ -92,7 +91,6 @@
 #include "cyber_barrier_dragon.h"
 #include "elemental_hero_great_tornado.h"
 #include "the_wicked_dreadroot.h"
-#include "the_wicked_eraser.h"
 #include "the_wicked_avatar.h"
 #include "elemental_hero_sunrise.h"
 #include "zeriel.h"
@@ -490,7 +488,6 @@ void InitBoard__Replacement(void) {
   ClearCyberneticFusionSupport();
   AmazonessSecretArts_ClearExtraMaterial();
   PowerBond_ClearState();
-  ClearTheWickedEraserPending();
   ClearTheWickedAvatarLock();
   ClearTheSupremacySunState();
   ClearArchlordKristyaState();
@@ -748,7 +745,6 @@ void ClearZone__Replacement(struct DuelCard *zone) {
   EffectAtkScale_OnZoneCleared(zone);
   ElementalHeroGreatTornado_OnZoneCleared(zone);
   TheWickedDreadroot_OnZoneCleared(zone);
-  TheWickedEraser_OnZoneCleared(zone);
   TheWickedAvatar_OnZoneCleared(zone);
   ElementalHeroSunrise_OnZoneCleared(zone);
   Zeriel_OnZoneCleared(zone);
@@ -860,7 +856,6 @@ void CopyCard__Replacement(struct DuelCard *dst, struct DuelCard *src)
     TryAmazonessBabyTigerOnAmazonessPlacement(dst);
     TryElementalHeroGreatTornadoOnMonsterPlacement(dst);
     TryTheWickedDreadrootOnMonsterPlacement(dst);
-    TryTheWickedEraserOnMonsterPlacement(dst);
     TryElementalHeroSunriseOnMonsterPlacement(dst);
     TryElementalHeroAbsoluteZeroOnMonsterPlacement(dst);
     /* Blazeman on-summon runs only from placement paths that update field gfx first. */

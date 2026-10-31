@@ -138,14 +138,9 @@ _kernel_malloc gWallOfRevealingLightAttackThreshold, 2
 @ World Suppression: field spell effects negated until end of turn.
 _kernel_malloc gWorldSuppressionNegatesFieldSpells, 1
 
-@ ---------------------------------------------------------------------------
-@ Hamon, Lord of Striking Thunder: battle-burn pending state
-@ ponytail: 3 bytes pad (1 existing + 1 new for u16 alignment) + 1 duelist byte
-@ ensures gPendingHamonBattleBurnEffectCardId (u16) is 2-byte aligned.
-_kernel_malloc gPendingHamonBattleBurnDuelistPad, 1
-_kernel_malloc gPendingHamonBattleBurnDuelist, 1
-_kernel_malloc gPendingHamonBattleBurnEffectCardIdUnalign, 1
-_kernel_malloc gPendingHamonBattleBurnEffectCardId, 2
+@ ponytail: 1-byte pad left where the Hamon battle-burn state (5 bytes) was, so the
+@ allocations below keep their alignment (a net shift of 4 bytes).
+_kernel_malloc gIwramFreedHamonPad, 1
 
 @ Raviel, Lord of Phantasms: token-summon pending state
 _kernel_malloc gRavielTokenSummonDuelist, 1

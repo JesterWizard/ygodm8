@@ -13,7 +13,6 @@
 #include "elemental_hero_core.h"
 #include "the_despair_uranus.h"
 #include "archlord_kristya.h"
-#include "the_wicked_eraser.h"
 #include "morphtronic_cameran.h"
 #include "amazoness_augusta.h"
 #include "blue_eyes_alternative_ultimate_dragon.h"
@@ -108,7 +107,6 @@ void ClearZoneAndSendMonToGraveyard__Replacement(struct DuelCard *zone, u8 turn)
   XyzOverlays_OnMonsterZoneCleared(zone, turn);
   ClearZone(zone);
   TryShowPendingExecutorMakyuraPopup();
-  TheWickedEraser_TryResolveFieldWipe();
 }
 
 LYN_REPLACE_CHECK(DecrementPermStage);

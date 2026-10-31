@@ -92,7 +92,6 @@
 #include "cyber_twin_dragon.h"
 #include "the_tripper_mercury.h"
 #include "the_wicked_dreadroot.h"
-#include "the_wicked_eraser.h"
 #include "the_wicked_avatar.h"
 #include "chimeratech_overdragon.h"
 #include "black_luster_soldier_envoy_of_the_beginning.h"
@@ -162,7 +161,6 @@
 #include "the_tyrant_neptune.h"
 #include "the_tripper_mercury.h"
 #include "the_wicked_dreadroot.h"
-#include "the_wicked_eraser.h"
 #include "the_wicked_avatar.h"
 #include "the_grand_jupiter.h"
 #include "executor_makyura.h"
@@ -1590,7 +1588,6 @@ void sub_80449D8__Replacement(void)
       TryVengefulBogSpiritOnMonsterPlacement(gFixedZones[placedRow][placedCol]);
       TryElementalHeroGreatTornadoOnMonsterPlacement(gFixedZones[placedRow][placedCol]);
       TryTheWickedDreadrootOnMonsterPlacement(gFixedZones[placedRow][placedCol]);
-      TryTheWickedEraserOnMonsterPlacement(gFixedZones[placedRow][placedCol]);
       TryTheWickedAvatarOnMonsterPlacement(gFixedZones[placedRow][placedCol]);
       TryElementalHeroSunriseOnMonsterPlacement(gFixedZones[placedRow][placedCol]);
       TryElementalHeroAbsoluteZeroOnMonsterPlacement(gFixedZones[placedRow][placedCol]);
@@ -1840,7 +1837,6 @@ void sub_8044570__Replacement(void)
     ResolveElementalHeroIceEdgeBattleEffect();
     ResolveYubelAttackedReflectEffect();
     ResolveElementalHeroSunriseDestroyEffect();
-    ResolveHamonLordOfStrikingThunderBattleEffect();
     }
   } else {
     PlayMusic(SFX_SELECT);

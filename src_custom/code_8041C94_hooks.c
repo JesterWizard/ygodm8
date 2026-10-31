@@ -361,5 +361,4 @@ void sub_8040EF0__Replacement(void) {
   ResolveElementalHeroIceEdgeBattleEffect();
   ResolveYubelAttackedReflectEffect();
   ResolveElementalHeroSunriseDestroyEffect();
-  ResolveHamonLordOfStrikingThunderBattleEffect();
 }

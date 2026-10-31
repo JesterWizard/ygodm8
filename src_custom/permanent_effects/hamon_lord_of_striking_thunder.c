@@ -87,38 +87,3 @@ u8 TrySpecialSummonHamonLordOfStrikingThunderFromHand(u8 handZone)
   BlockTurnSummoning(ACTIVE_DUELIST);
   return TRUE;
 }
-
-struct DuelCard *HamonLordOfStrikingThunder_GetForcedAttackTarget(u8 defenderDuelist)
-{
-  u8 fixedRow = Duel_FixedMonsterRowForDuelist(defenderDuelist);
-  u8 col;
-
-  for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
-    struct DuelCard *zone = gFixedZones[fixedRow][col];
-
-    if (zone->id != HAMON_LORD_OF_STRIKING_THUNDER)
-      continue;
-    if (!zone->isFaceUp)
-      continue;
-    if (!zone->isDefending)
-      continue;
-    return zone;
-  }
-
-  return NULL;
-}
-
-u8 HamonLordOfStrikingThunder_CanAttackMonsterZone(struct DuelCard *zone)
-{
-  u8 fixedRow;
-  u8 col;
-
-  if (zone == NULL || zone->id == CARD_NONE || zone->id == HAMON_LORD_OF_STRIKING_THUNDER)
-    return TRUE;
-
-  if (!Duel_FindFixedMonsterZone(zone, &fixedRow, &col))
-    return TRUE;
-
-  return HamonLordOfStrikingThunder_GetForcedAttackTarget(
-      Duel_FixedDuelistForMonsterRow(fixedRow)) == NULL;
-}

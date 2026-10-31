@@ -332,31 +332,6 @@ u16 GladiatorBeast_GetCopiedEffectCardId(const struct DuelCard *zone)
   return copied;
 }
 
-static u8 TurnDuelistForFixed(u8 fixedDuelist)
-{
-  if (gTurnDuelistBattleState[ACTIVE_DUELIST] == &gDuel.duelistbattleState[fixedDuelist])
-    return ACTIVE_DUELIST;
-
-  return INACTIVE_DUELIST;
-}
-
-static u16 FindGladiatorBeastInDeck(u16 excludeId)
-{
-  u8 fixedDuelist = FixedDuelistForActive();
-  u8 deckSize = NumCardsInDeck(fixedDuelist);
-  u8 top = gDuelDecks[fixedDuelist].cardsDrawn;
-  u8 i;
-
-  for (i = top; i < deckSize; i++) {
-    u16 cardId = gDuelDecks[fixedDuelist].cards[i];
-
-    if (IsGladiatorBeastMonster(cardId) && cardId != excludeId)
-      return cardId;
-  }
-
-  return CARD_NONE;
-}
-
 u8 GladiatorBeast_DeckHasTwoDifferentGladiatorBeasts(u16 excludeId)
 {
   u8 fixedDuelist = FixedDuelistForActive();
@@ -436,67 +411,6 @@ void GladiatorBeast_ActivateDeckTagOutTwo(struct DuelCard *self, u16 selfCardId)
   CheckWinConditionExodia(WhoseTurn());
   if (IsDuelOver() != TRUE)
     TryActivatingPermanentEffects();
-}
-
-static u8 AttackerDestroyedDefenderByBattle(u16 attackerId, u8 attackerFixed,
-                                            u16 *outDef)
-{
-  if (sActionData.id != 1 && sActionData.id != 2 && sActionData.id != 5)
-    return FALSE;
-
-  if (attackerFixed == DUEL_PLAYER && sActionData.playerCardId == attackerId
-      && (sActionData.flags & FLAG_GRAVEYARD_OPPONENT)
-      && !(sActionData.flags & FLAG_GRAVEYARD_PLAYER)) {
-    *outDef = sActionData.opponentCardDefense;
-    return TRUE;
-  }
-
-  if (attackerFixed == DUEL_OPPONENT && sActionData.opponentCardId == attackerId
-      && (sActionData.flags & FLAG_GRAVEYARD_PLAYER)
-      && !(sActionData.flags & FLAG_GRAVEYARD_OPPONENT)) {
-    *outDef = sActionData.playerCardDefense;
-    return TRUE;
-  }
-
-  return FALSE;
-}
-
-void ApplyGladiatorBeastPermanentBattleEffects(void)
-{
-  u16 def;
-  u8 turnDuelist;
-  u16 deckCard;
-
-  if (gHideEffectText)
-    return;
-
-  if (AttackerDestroyedDefenderByBattle(GLADIATOR_BEAST_SAMNITE, DUEL_PLAYER, &def)) {
-    turnDuelist = TurnDuelistForFixed(DUEL_PLAYER);
-    if (FirstEmptyZoneInRow(gTurnHands[turnDuelist]) < 0)
-      return;
-
-    deckCard = FindGladiatorBeastInDeck(GLADIATOR_BEAST_SAMNITE);
-    if (deckCard == CARD_NONE)
-      return;
-
-    Duel_ShowEffectTextTyped(GLADIATOR_BEAST_SAMNITE, 2);
-    Duel_AddDeckCardToHand(turnDuelist, deckCard, TRUE);
-    return;
-  }
-
-  if (AttackerDestroyedDefenderByBattle(GLADIATOR_BEAST_SAMNITE, DUEL_OPPONENT, &def)) {
-    turnDuelist = TurnDuelistForFixed(DUEL_OPPONENT);
-    if (FirstEmptyZoneInRow(gTurnHands[turnDuelist]) < 0)
-      return;
-
-    deckCard = FindGladiatorBeastInDeck(GLADIATOR_BEAST_SAMNITE);
-    if (deckCard == CARD_NONE)
-      return;
-
-    Duel_ShowEffectTextTyped(GLADIATOR_BEAST_SAMNITE, 2);
-    Duel_AddDeckCardToHand(turnDuelist, deckCard, TRUE);
-    return;
-  }
 }
 
 #if !defined(__GNUC__)

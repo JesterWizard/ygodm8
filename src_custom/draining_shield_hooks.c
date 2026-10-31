@@ -240,5 +240,4 @@ void TryResumeInterruptedAttackAfterDrainingShield(void)
   ResolveElementalHeroIceEdgeBattleEffect();
   ResolveYubelAttackedReflectEffect();
   ResolveElementalHeroSunriseDestroyEffect();
-  ResolveHamonLordOfStrikingThunderBattleEffect();
 }

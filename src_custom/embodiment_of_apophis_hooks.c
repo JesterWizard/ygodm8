@@ -9,7 +9,6 @@
 #include "embodiment_of_apophis.h"
 #include "sasuke_samurai_2.h"
 #include "the_supremacy_sun.h"
-#include "the_wicked_eraser.h"
 #include "duel.h"
 #include "xyz_duel.h"
 
@@ -502,5 +501,4 @@ void ClearZoneAndSendMonToGraveyard2__Replacement(struct DuelCard *zone, u8 turn
   XyzOverlays_OnMonsterZoneCleared(zone, turn);
   ClearZone(zone);
   TryShowPendingExecutorMakyuraPopup();
-  TheWickedEraser_TryResolveFieldWipe();
 }

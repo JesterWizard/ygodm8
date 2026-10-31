@@ -17,7 +17,6 @@
 #include "maju_garzett.h"
 #include "the_tyrant_neptune.h"
 #include "the_tripper_mercury.h"
-#include "the_wicked_eraser.h"
 #include "the_wicked_avatar.h"
 #include "imperial_order.h"
 #include "effect.h"
@@ -107,8 +106,6 @@ unsigned char ShouldActivateDARKLORD_NURSE_REFICULE(void);
 void ActivateDARKLORD_NURSE_REFICULE(void);
 unsigned char ShouldActivateDESPAIR_FROM_THE_DARK(void);
 void ActivateDESPAIR_FROM_THE_DARK(void);
-unsigned char ShouldActivateDESTINY_HERO_DEFENDER(void);
-void ActivateDESTINY_HERO_DEFENDER(void);
 unsigned char ShouldActivateDESTINY_HERO_DOGMA(void);
 void ActivateDESTINY_HERO_DOGMA(void);
 unsigned char ShouldActivateDESTINY_HERO_DOOM_OVERLORD(void);
@@ -146,8 +143,6 @@ unsigned char ShouldActivateEL_SHADDOLL_SHEKHINAGA(void);
 void ActivateEL_SHADDOLL_SHEKHINAGA(void);
 unsigned char ShouldActivateEL_SHADDOLL_WINDA(void);
 void ActivateEL_SHADDOLL_WINDA(void);
-unsigned char ShouldActivateEVIL_DRAGON_ANANTA(void);
-void ActivateEVIL_DRAGON_ANANTA(void);
 unsigned char ShouldActivateEVIL_HERO_INFERNAL_PRODIGY(void);
 void ActivateEVIL_HERO_INFERNAL_PRODIGY(void);
 unsigned char ShouldActivateEVIL_HERO_INFERNAL_SNIPER(void);
@@ -252,8 +247,6 @@ unsigned char ShouldActivateGLADIATOR_BEAST_OCTAVIUS(void);
 void ActivateGLADIATOR_BEAST_OCTAVIUS(void);
 unsigned char ShouldActivateGLADIATOR_BEAST_RETIARI(void);
 void ActivateGLADIATOR_BEAST_RETIARI(void);
-unsigned char ShouldActivateGLADIATOR_BEAST_SAMNITE(void);
-void ActivateGLADIATOR_BEAST_SAMNITE(void);
 unsigned char ShouldActivateGLADIATOR_BEAST_SECUTOR(void);
 void ActivateGLADIATOR_BEAST_SECUTOR(void);
 unsigned char ShouldActivateGLADIATOR_BEAST_SPARTACUS(void);
@@ -414,11 +407,6 @@ static const PermanentEffectOverride sPermanentEffectOverrides[] __attribute__((
     .activate = ActivateElementalHeroCaptainGold,
   },
   {
-    .cardId = THE_WICKED_ERASER,
-    .shouldActivate = ShouldActivateTheWickedEraser,
-    .activate = ActivateTheWickedEraser,
-  },
-  {
     .cardId = THE_TRIPPER_MERCURY,
     .shouldActivate = ShouldActivateTheTripperMercury,
     .activate = ActivateTheTripperMercury,
@@ -452,11 +440,6 @@ static const PermanentEffectOverride sPermanentEffectOverrides[] __attribute__((
     .cardId = DESPAIR_FROM_THE_DARK,
     .shouldActivate = ShouldActivateDESPAIR_FROM_THE_DARK,
     .activate = ActivateDESPAIR_FROM_THE_DARK,
-  },
-  {
-    .cardId = DESTINY_HERO_DEFENDER,
-    .shouldActivate = ShouldActivateDESTINY_HERO_DEFENDER,
-    .activate = ActivateDESTINY_HERO_DEFENDER,
   },
   {
     .cardId = DESTINY_HERO_DOGMA,
@@ -547,11 +530,6 @@ static const PermanentEffectOverride sPermanentEffectOverrides[] __attribute__((
     .cardId = EL_SHADDOLL_WINDA,
     .shouldActivate = ShouldActivateEL_SHADDOLL_WINDA,
     .activate = ActivateEL_SHADDOLL_WINDA,
-  },
-  {
-    .cardId = EVIL_DRAGON_ANANTA,
-    .shouldActivate = ShouldActivateEVIL_DRAGON_ANANTA,
-    .activate = ActivateEVIL_DRAGON_ANANTA,
   },
   {
     .cardId = EVIL_HERO_INFERNAL_PRODIGY,
@@ -812,11 +790,6 @@ static const PermanentEffectOverride sPermanentEffectOverrides[] __attribute__((
     .cardId = GLADIATOR_BEAST_RETIARI,
     .shouldActivate = ShouldActivateGLADIATOR_BEAST_RETIARI,
     .activate = ActivateGLADIATOR_BEAST_RETIARI,
-  },
-  {
-    .cardId = GLADIATOR_BEAST_SAMNITE,
-    .shouldActivate = ShouldActivateGLADIATOR_BEAST_SAMNITE,
-    .activate = ActivateGLADIATOR_BEAST_SAMNITE,
   },
   {
     .cardId = GLADIATOR_BEAST_SECUTOR,
@@ -1205,9 +1178,6 @@ static void TryActivatingPermanentEffectsPostBoardScan(u8 aiSim)
   }
 
   ResolvePendingGraveyardDrawOnDestroy();
-  if (!aiSim) {
-    TheWickedEraser_TryResolveFieldWipe();
-  }
   Duel_RefreshAttackRestrictions();
 
   /* Level Limit / Rivalry / Amazoness / Ring via ON_FIELD_CHANGE subscribers.
