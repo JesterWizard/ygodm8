@@ -252,18 +252,15 @@ class TestLegacyRemoved(unittest.TestCase):
     def test_monster_effect_enum_value_is_kept(self):
         self.assertIn("MONSTER_EFFECT_DES_KOALA,", _read(MONSTER_EFFECTS_H))
 
-    def test_needle_burrower_no_longer_takes_the_battle_path(self):
-        text = _read(NEEDLE_C)
-        self.assertIn("return cardId == KA_2_DES_SCISSORS;", text)
-        self.assertNotIn("cardId == NEEDLE_BURROWER", text)
-        self.assertNotIn(": NEEDLE_BURROWER;", text)
+    def test_needle_burrower_battle_file_is_gone(self):
+        self.assertFalse(NEEDLE_C.exists())
 
     def test_tally_total_and_rows(self):
         tally = _read(TALLY_MD)
-        self.assertIn("- `1105` effects", tally)
+        self.assertIn("- `1098` effects", tally)
         self.assertNotIn("magic_cylinder.c", tally)
         rows = [line for line in tally.splitlines() if line.startswith("| `")]
-        self.assertEqual(len(rows), 1105)
+        self.assertEqual(len(rows), 1098)
 
 
 class TestDocs(unittest.TestCase):

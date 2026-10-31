@@ -17,14 +17,10 @@
 #include "six_card_hand.h"
 #include "royal_decree.h"
 #include "call_of_the_haunted.h"
-#include "secret_barrel.h"
-#include "just_deserts.h"
-#include "gift_of_the_mystical_elf.h"
 #include "time_seal.h"
 #include "reckless_greed.h"
 #include "self_destruct_button.h"
 #include "blasting_the_ruins.h"
-#include "solar_ray.h"
 #include "level_limit_area_a.h"
 #include "angels_tear.h"
 #include "yata_garasu.h"
@@ -336,14 +332,10 @@ static bool8 RunDuelTurnLoop(void) {
     Duel_RefreshAttackRestrictions();
     if (!Effect_GlobalRuleLocks(EFFECT_RULE_NO_TRAPS, CARD_NONE)) {
     TryActivateCallOfTheHauntedOnOpponentTurnStart();
-    TryActivateSecretBarrelOnOpponentTurnStart();
-    TryActivateJustDesertsOnOpponentTurnStart();
-    TryActivateGiftOfTheMysticalElfOnOpponentTurnStart();
     TryActivateTimeSealOnOpponentTurnStart();
     TryActivateRecklessGreedOnOpponentTurnStart();
     TryActivateSelfDestructButtonOnOpponentTurnStart();
     TryActivateBlastingTheRuinsOnOpponentTurnStart();
-    TryActivateSolarRayOnOpponentTurnStart();
     TryActivateLevelLimitAreaAOnOpponentTurnStart();
     TryActivateAngelsTearOnOpponentTurnStart();
     }

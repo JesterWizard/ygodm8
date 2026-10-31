@@ -253,10 +253,12 @@ class TestPerCopyTurnRows(unittest.TestCase):
         # B3b adds the Standby rows of Burning Land (two) and Mask of the Accursed (one). S4a adds the two Silent
         # Swordsman Standby pilots (ON_STANDBY).
         # S7b adds Mirage of Nightmare (ON_END_PHASE, the opponent's Standby draw).
+        # C6 adds Ebon Magician Curran and White Magician Pikeru (ON_STANDBY).
         self.assertEqual(sorted(s["cardId"] for s in turn),
-                         ["BOWGANIAN", "BURNING_LAND", "BURNING_LAND", "CURE_MERMAID", "MASK_OF_THE_ACCURSED",
-                          "MIRAGE_OF_NIGHTMARE", "NIGHTMARE_WHEEL", "SILENT_MAGICIAN_LV4", "SILENT_SWORDSMAN_LV3",
-                          "SILENT_SWORDSMAN_LV5", "SOLAR_FLARE_DRAGON"])
+                         ["BOWGANIAN", "BURNING_LAND", "BURNING_LAND", "CURE_MERMAID", "EBON_MAGICIAN_CURRAN",
+                          "MASK_OF_THE_ACCURSED", "MIRAGE_OF_NIGHTMARE", "NIGHTMARE_WHEEL", "SILENT_MAGICIAN_LV4",
+                          "SILENT_SWORDSMAN_LV3", "SILENT_SWORDSMAN_LV5", "SOLAR_FLARE_DRAGON",
+                          "WHITE_MAGICIAN_PIKERU"])
         standby = [r for r in _registry_rows(CARD) if "EFFECT_EVENT_ON_TURN_STANDBY" in r]
         self.assertEqual(len(standby), 1)
         self.assertIn("EFFECT_FLAG_PER_COPY", standby[0])
@@ -332,7 +334,7 @@ class TestLegacyWiringRemoved(unittest.TestCase):
     def test_tally_row_and_total_updated(self):
         tally = _read(TALLY_MD)
         self.assertNotIn("nightmare_wheel.c", tally)
-        self.assertIn("- `1105` effects", tally)  # S7b removes three rows (1144 - 3)  # S7a removes six rows (1150 - 6)  # S6a removed four tally rows (1159 - 4); B3b removed nine tally rows (1187 - 9); S4a removed four (1178 - 4); S4b removed four (1174 - 4); S5a four (1167 - 4)  # C2 removes eight rows (1137 - 8)
+        self.assertIn("- `1098` effects", tally)  # S7b removes three rows (1144 - 3)  # S7a removes six rows (1150 - 6)  # S6a removed four tally rows (1159 - 4); B3b removed nine tally rows (1187 - 9); S4a removed four (1178 - 4); S4b removed four (1174 - 4); S5a four (1167 - 4)  # C2 removes eight rows (1137 - 8)
 
     def test_pre_activation_branch_and_cursor_cases_are_gone(self):
         text = _read(CODE_8043_C)

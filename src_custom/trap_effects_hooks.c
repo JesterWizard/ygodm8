@@ -41,7 +41,6 @@
 #define TRAP_SPIRIT_MESSAGE_A 18
 #define TRAP_SPIRIT_MESSAGE_L 19
 #define TRAP_EMBODIMENT_OF_APOPHIS 22
-#define TRAP_DRAINING_SHIELD 24
 
 extern void EffectWorldSuppression(void);
 extern void EffectSevenToolsOfTheBandit(void);
@@ -223,14 +222,6 @@ void ActivateTrapEffect__Replacement(u16 lp)
     ResetCardEffectTextData();
     SetCardEffectTextType(3);
     EffectEmbodimentOfApophis();
-    return;
-  }
-
-  if (gTrapEffectData.trapCardId == TRAP_DRAINING_SHIELD) {
-    ResetCardEffectTextData();
-    SetCardEffectTextType(3);
-    EffectDrainingShield();
-    TryResumeInterruptedAttackAfterDrainingShield();
     return;
   }
 

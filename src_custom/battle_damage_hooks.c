@@ -18,7 +18,6 @@
 #include "light_barrier.h"
 #include "elemental_hero_steam_healer.h"
 #include "elemental_hero_flame_wingman.h"
-#include "needle_burrower.h"
 #include "hyper_hammerhead.h"
 #include "neo_spacian_grand_mole.h"
 #include "lightning_warrior.h"
@@ -610,7 +609,6 @@ void CheckGraveyardAndLoserFlags__Replacement(void) {
   ApplyAmazonessSageBattleEffect();
   ApplyAncientGearEngineerBattleEffect();
   ApplyCyberPhoenixBattleDestroyDraw();
-  ApplyNeedleBurrowerBattleEffect();
   ApplyYataGarasuBattleEffect();
   ApplyFenrirBattleEffect();
   ApplyHyperHammerheadBattleEffect();

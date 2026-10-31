@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `1105` effects
+- `1098` effects
 
 ## Tally
 
@@ -95,24 +95,19 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `trap_effects` | `Dust Tornado` | `src_custom/trap_effects/dust_tornado.c` |
 | `trap_effects` | `Seven Tools of the Bandit` | `src_custom/trap_effects/seven_tools_of_the_bandit.c` |
 | `trap_effects` | `Rivalry of Warlords` | `src_custom/trap_effects/rivalry_of_warlords.c` |
-| `trap_effects` | `Draining Shield` | `src_custom/trap_effects/draining_shield.c` |
 | `trap_effects` | `Negate Attack` | `src_custom/trap_effects/negate_attack.c` |
 | `trap_effects` | `Call of the Haunted` | `src_custom/trap_effects/call_of_the_haunted.c` |
 | `trap_effects` | `Embodiment of Apophis` | `src_custom/trap_effects/embodiment_of_apophis.c` |
 | `trap_effects` | `Jar of Greed` | `src_custom/trap_effects/jar_of_greed.c` |
 | `trap_effects` | `Time Seal` | `src_custom/trap_effects/time_seal.c` |
-| `trap_effects` | `Secret Barrel` | `src_custom/trap_effects/secret_barrel.c` |
-| `trap_effects` | `Just Deserts` | `src_custom/trap_effects/just_deserts.c` |
 | `trap_effects` | `Gravity Bind` | `src_custom/trap_effects/gravity_bind.c` |
 | `trap_effects` | `Wall of Revealing Light` | `src_custom/trap_effects/wall_of_revealing_light.c` |
 | `spell_effects` | `Ectoplasmer` | `src_custom/spell_effects/ectoplasmer.c` |
 | `turn_effects` | `Ectoplasmer` | `src_custom/spell_effects/ectoplasmer.c` |
 | `trap_effects` | `World Suppression` | `src_custom/trap_effects/world_suppression.c` |
-| `trap_effects` | `Gift Of The Mystical Elf` | `src_custom/trap_effects/gift_of_the_mystical_elf.c` |
 | `trap_effects` | `Reckless Greed` | `src_custom/trap_effects/reckless_greed.c` |
 | `trap_effects` | `Self-Destruct Button` | `src_custom/trap_effects/self_destruct_button.c` |
 | `trap_effects` | `Blasting The Ruins` | `src_custom/trap_effects/blasting_the_ruins.c` |
-| `trap_effects` | `Solar Ray` | `src_custom/trap_effects/solar_ray.c` |
 | `trap_effects` | `Solemn Wishes` | `src_custom/trap_effects/solemn_wishes.c` |
 | `trap_effects` | `Coffin Seller` | `src_custom/trap_effects/coffin_seller.c` |
 | `turn_effects` | `Imperial Order` | `src_custom/trap_effects/imperial_order.c` |
@@ -125,7 +120,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `turn_effects` | `Deck Destruction Virus` | `src_custom/turn_effects/deck_destruction_virus.c` |
 | `turn_effects` | `Sinister Serpent` | `src_custom/turn_effects/sinister_serpent.c` |
 | `turn_effects` | `Mysterious Puppeteer` | `src_custom/turn_effects/mysterious_puppeteer.c` |
-| `turn_effects` | `White Magician Pikeru` | `src_custom/turn_effects/white_magician_pikeru.c` |
 | `permanent_effects` | `Milus Radiant` | `src_custom/permanent_effects/milus_radiant.c` |
 | `permanent_effects` | `Muka Muka` | `src_custom/permanent_effects/muka_muka.c` |
 | `permanent_effects` | `Ceremonial Bell` | `src_custom/permanent_effects/ceremonial_bell.c` |
@@ -172,7 +166,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `battle_effects` | `Vampire Baby` | `src_custom/battle_effects/vampire_baby.c` |
 | `battle_effects` | `Elemental HERO Flame Wingman` | `src_custom/battle_effects/elemental_hero_flame_wingman.c` |
 | `battle_effects` | `Elemental HERO Steam Healer` | `src_custom/battle_effects/elemental_hero_steam_healer.c` |
-| `battle_effects` | `KA-2 Des Scissors` | `src_custom/battle_effects/needle_burrower.c` |
 | `battle_effects` | `Hyper Hammerhead` | `src_custom/battle_effects/hyper_hammerhead.c` |
 | `activated_effects` | `The Agent Of Creation - Venus` | `src_custom/activated_effects/the_agent_of_creation_venus.c` |
 | `activated_effects` | `Stealth Bird` | `src_custom/activated_effects/stealth_bird.c` |
@@ -1070,7 +1063,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Warm Worm` | `src_custom/activated_effects/warm_worm.c` |
 | `activated_effects` | `Zeradias Herald Of Heaven` | `src_custom/activated_effects/zeradias_herald_of_heaven.c` |
 | `activated_effects` | `The Agent Of Mysteru Earth` | `src_custom/activated_effects/the_agent_of_mysteru_earth.c` |
-|	`turn_effects`	|	`Ebon Magician Curran`	|	`src_custom/turn_effects/ebon_magician_curran.c`	|
 |	`turn_effects`	|	`Dancing Fairy`	|	`src_custom/turn_effects/dancing_fairy.c`	|
 |	`turn_effects`	|	`Spirit of the Breeze`	|	`src_custom/turn_effects/spirit_of_the_breeze.c`	|
 | `turn_effects` | `Darklord Marie` | `src_custom/turn_effects/darklord_marie.c` |

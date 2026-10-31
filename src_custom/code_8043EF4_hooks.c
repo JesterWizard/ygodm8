@@ -75,7 +75,6 @@
 #include "elemental_hero_stratos.h"
 #include "the_suppression_pluto.h"
 #include "elemental_hero_flame_wingman.h"
-#include "needle_burrower.h"
 #include "hyper_hammerhead.h"
 #include "neo_spacian_grand_mole.h"
 #include "lightning_warrior.h"
@@ -1840,7 +1839,6 @@ void sub_8044570__Replacement(void)
       ResolveAmazonessSageBattleEffect();
       ResolveElementalHeroSteamHealerBattleEffect();
       ResolveElementalHeroFlameWingmanBattleEffect();
-      ResolveNeedleBurrowerBattleEffect();
       ResolveHyperHammerheadBattleEffect();
       ResolveNeoSpacianGrandMoleBattleEffect();
       ResolveLightningWarriorBattleEffect();
@@ -2034,7 +2032,6 @@ void TryAttackWithMonster__Replacement(void)
       ResolveAmazonessSageBattleEffect();
       ResolveElementalHeroSteamHealerBattleEffect();
       ResolveElementalHeroFlameWingmanBattleEffect();
-      ResolveNeedleBurrowerBattleEffect();
       ResolveHyperHammerheadBattleEffect();
       ResolveNeoSpacianGrandMoleBattleEffect();
       ResolveLightningWarriorBattleEffect();

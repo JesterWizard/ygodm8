@@ -16946,7 +16946,7 @@ const CardData gCardData_NEW[1148] APPEND_RODATA = {
     .color = TRAP_CARD,
     .monsterEffect = 0,
     .spellEffect = 0,
-    .trapEffect = 24,
+    .trapEffect = 0,
     .password = {7, 2, 5, 6, 2, 4, 9, 1},
     .description = gDescription_DrainingShield,
   },

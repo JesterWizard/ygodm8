@@ -37,13 +37,9 @@ void TryActivateTOUR_OF_DOOMOnOpponentTurnStart(void);
 void TryActivateAngelsTearOnOpponentTurnStart(void);
 void TryActivateBlastingTheRuinsOnOpponentTurnStart(void);
 void TryActivateCallOfTheHauntedOnOpponentTurnStart(void);
-void TryActivateGiftOfTheMysticalElfOnOpponentTurnStart(void);
-void TryActivateJustDesertsOnOpponentTurnStart(void);
 void TryActivateLevelLimitAreaAOnOpponentTurnStart(void);
 void TryActivateRecklessGreedOnOpponentTurnStart(void);
-void TryActivateSecretBarrelOnOpponentTurnStart(void);
 void TryActivateSelfDestructButtonOnOpponentTurnStart(void);
-void TryActivateSolarRayOnOpponentTurnStart(void);
 void TryActivateTimeSealOnOpponentTurnStart(void);
 
 void ContinuousTraps_TryActivateOnOpponentTurnStart(void)
@@ -84,12 +80,8 @@ void ContinuousTraps_TryActivateOnOpponentTurnStart(void)
   TryActivateAngelsTearOnOpponentTurnStart();
   TryActivateBlastingTheRuinsOnOpponentTurnStart();
   TryActivateCallOfTheHauntedOnOpponentTurnStart();
-  TryActivateGiftOfTheMysticalElfOnOpponentTurnStart();
-  TryActivateJustDesertsOnOpponentTurnStart();
   TryActivateLevelLimitAreaAOnOpponentTurnStart();
   TryActivateRecklessGreedOnOpponentTurnStart();
-  TryActivateSecretBarrelOnOpponentTurnStart();
   TryActivateSelfDestructButtonOnOpponentTurnStart();
-  TryActivateSolarRayOnOpponentTurnStart();
   TryActivateTimeSealOnOpponentTurnStart();
 }

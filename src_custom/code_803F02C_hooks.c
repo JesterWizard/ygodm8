@@ -82,7 +82,6 @@
 #include "amazoness_heirloom.h"
 #include "elemental_hero_necroshade.h"
 #include "elemental_hero_neos_alius.h"
-#include "needle_burrower.h"
 #include "hyper_hammerhead.h"
 #include "neo_spacian_grand_mole.h"
 #include "lightning_warrior.h"
@@ -507,7 +506,6 @@ void InitBoard__Replacement(void) {
   ClearElementalHeroWildedgeState();
   JenisLightswornMender_ClearTurnState();
   ClearChimeratechOverdragonState();
-  ClearNeedleBurrowerPending();
   ClearHyperHammerheadPending();
   ClearNeoSpacianGrandMolePending();
   ClearLightningWarriorPending();

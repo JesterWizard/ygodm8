@@ -103,8 +103,6 @@ u8 ShouldActivateSinisterSerpentEffect(void);
 void ActivateSinisterSerpentEffect(void);
 unsigned char ShouldActivateMysteriousPuppeteerTurnEffect(void);
 void ActivateMysteriousPuppeteerTurnEffect(void);
-unsigned char ShouldActivateWhiteMagicianPikeruTurnEffect(void);
-void ActivateWhiteMagicianPikeruTurnEffect(void);
 void ActivateDeckDestructionVirusEffect(void);
 void ResetUltimateOfferingTurnState(void);
 void CourtOfJustice_ResetTurnState(void);
@@ -114,8 +112,6 @@ unsigned char ShouldActivateUltimateOfferingTurnEffect(void);
 void ActivateUltimateOfferingTurnEffect(void);
 void AgeWaveMotionCannonTurns(void);
 void AgeFinalCountdownTurns(void);
-unsigned char ShouldActivateEbonMagicianCurranTurnEffect(void);
-void ActivateEbonMagicianCurranTurnEffect(void);
 unsigned char ShouldActivateDancingFairyTurnEffect(void);
 void ActivateDancingFairyTurnEffect(void);
 unsigned char ShouldActivateSpiritOfTheBreezeTurnEffect(void);
@@ -210,12 +206,10 @@ static const TurnEffectOverride sTurnEffectOverrides[] __attribute__((section(".
   { SKULL_MARK_LADY_BUG, MatchGraveyardRows, NULL, ActivateSkullMarkLadyBugEffect },
   { SINISTER_SERPENT, MatchGraveyardRows, ShouldActivateSinisterSerpentEffect, ActivateSinisterSerpentEffect },
   { MYSTERIOUS_PUPPETEER, MatchActiveDuelistMonsterRow, ShouldActivateMysteriousPuppeteerTurnEffect, ActivateMysteriousPuppeteerTurnEffect },
-  { WHITE_MAGICIAN_PIKERU, MatchActiveDuelistMonsterRow, ShouldActivateWhiteMagicianPikeruTurnEffect, ActivateWhiteMagicianPikeruTurnEffect },
   { THE_UNHAPPY_MAIDEN, MatchGraveyardRows, NeverActivateTurnEffect, NULL },
   { DECK_DESTRUCTION_VIRUS, MatchDeckDestructionVirusRow, NULL, ActivateDeckDestructionVirusEffect },
   { ULTIMATE_OFFERING, MatchActiveDuelistBackrow, ShouldActivateUltimateOfferingTurnEffect, ActivateUltimateOfferingTurnEffect },
   { IMPERIAL_ORDER, MatchActiveDuelistBackrow, ShouldActivateImperialOrderUpkeep, ActivateImperialOrderUpkeep },
-  { EBON_MAGICIAN_CURRAN, MatchActiveDuelistMonsterRow, ShouldActivateEbonMagicianCurranTurnEffect, ActivateEbonMagicianCurranTurnEffect },
   { DANCING_FAIRY, MatchActiveDuelistMonsterRow, ShouldActivateDancingFairyTurnEffect, ActivateDancingFairyTurnEffect },
   { SPIRIT_OF_THE_BREEZE, MatchActiveDuelistMonsterRow, ShouldActivateSpiritOfTheBreezeTurnEffect, ActivateSpiritOfTheBreezeTurnEffect },
   { DARKLORD_MARIE, MatchActiveDuelistGraveyard, NULL, ActivateDarklordMarieTurnEffect },
