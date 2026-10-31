@@ -254,8 +254,9 @@ class TestPerCopyTurnRows(unittest.TestCase):
         # Swordsman Standby pilots (ON_STANDBY).
         # S7b adds Mirage of Nightmare (ON_END_PHASE, the opponent's Standby draw).
         # C6 adds Ebon Magician Curran and White Magician Pikeru (ON_STANDBY).
+        # B2 converts Dancing Fairy from a TURN row to an ON_STANDBY row with a "while" (self_position DEFENSE).
         self.assertEqual(sorted(s["cardId"] for s in turn),
-                         ["BOWGANIAN", "BURNING_LAND", "BURNING_LAND", "CURE_MERMAID", "EBON_MAGICIAN_CURRAN",
+                         ["BOWGANIAN", "BURNING_LAND", "BURNING_LAND", "CURE_MERMAID", "DANCING_FAIRY", "EBON_MAGICIAN_CURRAN",
                           "MASK_OF_THE_ACCURSED", "MIRAGE_OF_NIGHTMARE", "NIGHTMARE_WHEEL", "SILENT_MAGICIAN_LV4",
                           "SILENT_SWORDSMAN_LV3", "SILENT_SWORDSMAN_LV5", "SOLAR_FLARE_DRAGON",
                           "WHITE_MAGICIAN_PIKERU"])

@@ -307,6 +307,207 @@ static u16 EffectOptKey(const struct Effect *e)
   return (e->scriptIndex != EFFECT_SCRIPT_INDEX_NONE) ? (u16)(0x8000 | e->scriptIndex) : e->cardId;
 }
 
+/* ---- while conditions (manifest "while", sEffectWhileConds) ----------------------------------------------------
+ * The owner side of a row: the fixed duelist whose field row holds ownerZone (a monster or backrow zone); when the
+ * zone is not on the field, the fixed duelist of ownerController (turn-relative). FALSE if neither gives a side. */
+static u8 FixedDuelistOfTurn(u8 turnDuelist)
+{
+  return turnDuelist == TurnDuelistOfFixed(DUEL_PLAYER) ? DUEL_PLAYER : DUEL_OPPONENT;
+}
+
+static u8 WhileOwnerFixedDuelist(const struct DuelCard *ownerZone, u8 ownerController, u8 *outFixed)
+{
+  u8 row;
+  u8 col;
+
+  if (ownerZone != NULL) {
+    for (row = OPPONENT_BACKROW; row <= PLAYER_BACKROW; row++) {
+      for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
+        if (gFixedZones[row][col] == ownerZone) {
+          *outFixed = (row == OPPONENT_BACKROW || row == OPPONENT_MONSTER_ROW) ? DUEL_OPPONENT : DUEL_PLAYER;
+          return TRUE;
+        }
+      }
+    }
+  }
+  if (ownerController != ACTIVE_DUELIST && ownerController != INACTIVE_DUELIST)
+    return FALSE;
+  *outFixed = FixedDuelistOfTurn(ownerController);
+  return TRUE;
+}
+
+/* The owner's backrow of a fixed duelist has no card (a Spell & Trap zone counts a Set card too). */
+static u8 WhileBackrowEmpty(u8 fixedDuelist)
+{
+  u8 row = fixedDuelist == DUEL_PLAYER ? PLAYER_BACKROW : OPPONENT_BACKROW;
+  u8 col;
+
+  for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
+    const struct DuelCard *zone = gFixedZones[row][col];
+
+    if (zone != NULL && zone->id != CARD_NONE)
+      return FALSE;
+  }
+  return TRUE;
+}
+
+/* EFFECT_WHILE_SELF_POSITION: the owner is a face-up monster (EffectZone_IsFaceUpForEffects) in the position. */
+static u8 WhileSelfPosition(const struct DuelCard *zone, u16 position)
+{
+  u8 fixedRow;
+  u8 col;
+
+  if (position != EFFECT_POS_ATTACK && position != EFFECT_POS_DEFENSE)
+    return FALSE;
+  if (zone == NULL || zone->id == CARD_NONE)
+    return FALSE;
+  if (!Duel_FindFixedMonsterZone((struct DuelCard *)zone, &fixedRow, &col))
+    return FALSE;
+  if (!EffectZone_IsFaceUpForEffects(zone))
+    return FALSE;
+  return (position == EFFECT_POS_DEFENSE) == (zone->isDefending != 0);
+}
+
+/* EFFECT_WHILE_OPP_ONLY_DEFENSE: the opponent controls a monster, and every card they control is a monster in Defense
+ * Position (no card in their Spell & Trap zones). */
+static u8 WhileOppOnlyDefense(u8 oppFixed)
+{
+  u8 row = Duel_FixedMonsterRowForDuelist(oppFixed);
+  u8 col;
+  u8 count = 0;
+
+  if (!WhileBackrowEmpty(oppFixed))
+    return FALSE;
+  for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
+    const struct DuelCard *zone = gFixedZones[row][col];
+
+    if (zone == NULL || zone->id == CARD_NONE)
+      continue;
+    count++;
+    if (!zone->isDefending)
+      return FALSE;
+  }
+  return count > 0;
+}
+
+/* EFFECT_WHILE_OPP_ONLY_FACEUP_ATK_MIN: the opponent controls a monster, their Spell & Trap zones are empty, and every
+ * monster they control is face-up for effects with a final ATK of at least minAtk. */
+static u8 WhileOppOnlyFaceUpAtkMin(u8 oppFixed, u16 minAtk)
+{
+  u8 row = Duel_FixedMonsterRowForDuelist(oppFixed);
+  u8 col;
+  u8 count = 0;
+
+  if (!WhileBackrowEmpty(oppFixed))
+    return FALSE;
+  for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
+    struct DuelCard *zone = gFixedZones[row][col];
+
+    if (zone == NULL || zone->id == CARD_NONE)
+      continue;
+    count++;
+    if (!EffectZone_IsFaceUpForEffects(zone) || Duel_GetZoneFinalAtk(zone) < minAtk)
+      return FALSE;
+  }
+  return count > 0;
+}
+
+/* EFFECT_WHILE_SELF_HAND_AND_BACKROW_EMPTY: the owner's controller has no card in hand and no card in their Spell & Trap
+ * zones. */
+static u8 WhileSelfHandAndBackrowEmpty(u8 ownFixed)
+{
+  if (!WhileBackrowEmpty(ownFixed))
+    return FALSE;
+  return Duel_CountCardsInHand(gTurnHands[TurnDuelistOfFixed(ownFixed)]) == 0;
+}
+
+u8 Effect_WhileHolds(u8 condIndex, const struct DuelCard *ownerZone, u8 ownerController)
+{
+  const struct EffectWhileCond *cond;
+  u8 ownFixed;
+
+  if (condIndex == EFFECT_WHILE_ALWAYS)
+    return TRUE;
+  if (condIndex >= EFFECT_WHILE_COND_COUNT)
+    return FALSE;
+
+  cond = &sEffectWhileConds[condIndex];
+  switch (cond->kind) {
+  case EFFECT_WHILE_FIELD:
+    return gDuel.field == cond->param;
+  case EFFECT_WHILE_OPP_TURN:
+    return ownerController != ACTIVE_DUELIST;
+  case EFFECT_WHILE_SELF_POSITION:
+    return WhileSelfPosition(ownerZone, cond->param);
+  case EFFECT_WHILE_OPP_ONLY_DEFENSE:
+  case EFFECT_WHILE_OPP_ONLY_FACEUP_ATK_MIN:
+  case EFFECT_WHILE_SELF_HAND_AND_BACKROW_EMPTY:
+    if (!WhileOwnerFixedDuelist(ownerZone, ownerController, &ownFixed))
+      return FALSE;
+    break;
+  default:
+    return FALSE;
+  }
+
+  switch (cond->kind) {
+  case EFFECT_WHILE_OPP_ONLY_DEFENSE:
+    return WhileOppOnlyDefense(ownFixed == DUEL_PLAYER ? DUEL_OPPONENT : DUEL_PLAYER);
+  case EFFECT_WHILE_OPP_ONLY_FACEUP_ATK_MIN:
+    return WhileOppOnlyFaceUpAtkMin(ownFixed == DUEL_PLAYER ? DUEL_OPPONENT : DUEL_PLAYER, cond->param);
+  case EFFECT_WHILE_SELF_HAND_AND_BACKROW_EMPTY:
+    return WhileSelfHandAndBackrowEmpty(ownFixed);
+  default:
+    return FALSE;
+  }
+}
+
+/* The turn-relative controller of a zone: the fixed side that holds it (WhileOwnerFixedDuelist, as the grant reader
+ * finds a monster's side), turned into the turn duelist. A zone off the field counts as the active duelist's. */
+static u8 ZoneTurnController(const struct DuelCard *zone)
+{
+  u8 fixedDuelist;
+
+  if (!WhileOwnerFixedDuelist(zone, ACTIVE_DUELIST, &fixedDuelist))
+    return ACTIVE_DUELIST;
+  return TurnDuelistOfFixed(fixedDuelist);
+}
+
+/* The first field zone (monster or Spell & Trap, either side) that holds cardId, or NULL. */
+static const struct DuelCard *FieldZoneOfCard(u16 cardId)
+{
+  u8 row;
+  u8 col;
+
+  for (row = OPPONENT_BACKROW; row <= PLAYER_BACKROW; row++) {
+    for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
+      const struct DuelCard *zone = gFixedZones[row][col];
+
+      if (zone != NULL && zone->id == cardId)
+        return zone;
+    }
+  }
+  return NULL;
+}
+
+/* The "while" of a trigger / ACTIVATE / PERMANENT row (EffectScript.whileCond), checked on every path a row runs
+ * (EffectPassesCondition, RunPerCopyRow). Read after the row's condition: a trigger guard sets ctx->zone to the owner
+ * (for a per-copy row, the copy that is checked), and ResolveController takes the owner and controller from it. */
+static u8 EffectPassesWhile(const struct Effect *e, struct EffectCtx *ctx)
+{
+  const struct EffectScript *script;
+  struct DuelCard *zone = NULL;
+  u8 controller;
+
+  if (e->scriptIndex == EFFECT_SCRIPT_INDEX_NONE)
+    return TRUE;
+  script = EffectScript_GetByIndex(e->scriptIndex);
+  if (script == NULL || script->whileCond == EFFECT_WHILE_ALWAYS)
+    return TRUE;
+
+  controller = ResolveController(ctx, &zone);
+  return Effect_WhileHolds(script->whileCond, zone, controller);
+}
+
 static u8 EffectPassesCondition(const struct Effect *e, struct EffectCtx *ctx)
 {
   if (e->flags & EFFECT_FLAG_OPT) {
@@ -315,6 +516,9 @@ static u8 EffectPassesCondition(const struct Effect *e, struct EffectCtx *ctx)
   }
 
   if (e->condition != NULL && !e->condition(ctx))
+    return FALSE;
+
+  if (!EffectPassesWhile(e, ctx))
     return FALSE;
 
   return TRUE;
@@ -501,6 +705,8 @@ static void RunPerCopyRow(const struct Effect *e, const struct EffectEvent *ev)
     ctx.copyIndex = copy;
     if (e->condition == NULL || !e->condition(&ctx))
       break;
+    if (!EffectPassesWhile(e, &ctx))
+      continue;
     if (e->cost != NULL && !e->cost(&ctx))
       continue;
     if (e->target != NULL && !e->target(&ctx))
@@ -549,14 +755,14 @@ u8 Effect_GetCategory(u16 cardId)
   return EFFECT_META_NONE;
 }
 
-/* RULE table (sEffectRuleRows, sorted by cardId at build time): binary search as CardIndexLowerBound. */
-u16 Effect_CardRules(u16 cardId)
+/* RULE table (sEffectRuleRows, sorted by cardId at build time): binary search as CardIndexLowerBound. NULL if none. */
+static const struct EffectRuleRow *RuleRowOfCard(u16 cardId)
 {
   u16 lo = 0;
   u16 hi = EFFECT_RULE_ROW_COUNT;
 
   if (cardId == CARD_NONE)
-    return 0;
+    return NULL;
 
   while (lo < hi) {
     u16 mid = (u16)((lo + hi) / 2);
@@ -567,14 +773,33 @@ u16 Effect_CardRules(u16 cardId)
       hi = mid;
   }
   if (lo < EFFECT_RULE_ROW_COUNT && sEffectRuleRows[lo].cardId == cardId)
-    return sEffectRuleRows[lo].rules;
+    return &sEffectRuleRows[lo];
 
-  return 0;
+  return NULL;
+}
+
+/* The EFFECT_RULE_* bits of the card's RULE row, whatever its "while" says (Effect_ZoneHasRule and Effect_CardHasRule
+ * check the while). */
+u16 Effect_CardRules(u16 cardId)
+{
+  const struct EffectRuleRow *row = RuleRowOfCard(cardId);
+
+  return row != NULL ? row->rules : 0;
 }
 
 u8 Effect_CardHasRule(u16 cardId, u16 rule)
 {
-  return (Effect_CardRules(cardId) & rule) != 0;
+  const struct EffectRuleRow *row = RuleRowOfCard(cardId);
+  const struct DuelCard *zone;
+
+  if (row == NULL || (row->rules & rule) == 0)
+    return FALSE;
+  if (row->whileCond == EFFECT_WHILE_ALWAYS)
+    return TRUE;
+
+  /* Card-wide, so the card's zone decides the while; a card not on the field has none to judge it by. */
+  zone = FieldZoneOfCard(cardId);
+  return zone != NULL && Effect_WhileHolds(row->whileCond, zone, ZoneTurnController(zone));
 }
 
 u8 Effect_CardStaysOnField(u16 cardId)
@@ -645,13 +870,18 @@ u8 Effect_RunTrapAttackPassThrough(u16 cardId)
 
 u8 Effect_ZoneHasRule(const struct DuelCard *zone, u16 rule)
 {
+  const struct EffectRuleRow *row;
+
   if (EffectBind_ZoneHasRule(zone, rule))
     return TRUE;
 
   if (!EffectZone_IsFaceUpForEffects(zone))
     return FALSE;
 
-  if (Effect_CardHasRule(zone->id, rule))
+  /* The card's own RULE bits, while its "while" holds for this zone (the owner side is read from the zone). */
+  row = RuleRowOfCard(zone->id);
+  if (row != NULL && (row->rules & rule) != 0
+      && Effect_WhileHolds(row->whileCond, zone, ZoneTurnController(zone)))
     return TRUE;
 
   /* A face-up Spell or Trap grant (sEffectGrantRows) gives the monster its rules. Walks the grant rows only. */
@@ -660,18 +890,21 @@ u8 Effect_ZoneHasRule(const struct DuelCard *zone, u16 rule)
 
 u8 Effect_GlobalRuleLocks(u16 rule, u16 exceptCardId)
 {
-  u8 row;
+  u8 fixedRow;
   u8 col;
 
-  for (row = OPPONENT_BACKROW; row <= PLAYER_BACKROW; row++) {
+  for (fixedRow = OPPONENT_BACKROW; fixedRow <= PLAYER_BACKROW; fixedRow++) {
     for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
-      const struct DuelCard *zone = gFixedZones[row][col];
+      const struct DuelCard *zone = gFixedZones[fixedRow][col];
+      const struct EffectRuleRow *row;
 
       if (zone == NULL || zone->id == CARD_NONE || zone->id == exceptCardId)
         continue;
       if (!EffectZone_IsFaceUpForEffects(zone))
         continue;
-      if (Effect_CardHasRule(zone->id, rule))
+      row = RuleRowOfCard(zone->id);
+      if (row != NULL && (row->rules & rule) != 0
+          && Effect_WhileHolds(row->whileCond, zone, ZoneTurnController(zone)))
         return TRUE;
     }
   }

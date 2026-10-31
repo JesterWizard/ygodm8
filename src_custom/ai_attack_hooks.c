@@ -41,7 +41,6 @@
 #include "duel_attack_restrictions.h"
 #include "level_limit_area_b.h"
 #include "level_limit_area_a.h"
-#include "black_tyranno.h"
 #include "drillago.h"
 #include "thunder_nyan_nyan.h"
 #include "elemental_hero_mariner.h"
@@ -249,7 +248,6 @@ static void AiAttackDirect(struct DuelCard *attacker) {
   ApplyAromaGardeningAttackDeclare();
   LightswornBarrier_OnAttackDeclare(attacker, NULL);
   Flavian_OnAttackDeclare();
-  TryShowBlackTyrannoDirectAttackText(attacker->id);
   TryShowDrillagoDirectAttackText(attacker->id);
   TryShowThunderNyanNyanDirectAttackText(attacker->id);
   TryShowElementalHeroMarinerDirectAttackText(attacker->id);

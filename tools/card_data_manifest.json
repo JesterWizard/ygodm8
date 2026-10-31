@@ -15413,7 +15413,7 @@
         "pages": "While Umi is face-up on the field, this card can attack your opponent's Life Points directly."
       },
       "effect_texts": {
-        "popup_1": "While Umi is active, this card can attack your opponent directly."
+        "popup_1": "While Umi is face-up on the field, this card can attack your opponent's Life Points directly."
       }
     },
     {
@@ -15435,10 +15435,7 @@
         "pages": "If the only cards your opponent controls are Defense Position monsters, this card can attack directly."
       },
       "effect_texts": {
-        "popup_1": [
-          "All opponent monsters are in Defense Position.",
-          "This card can attack your opponent directly."
-        ]
+        "popup_1": "If the only cards your opponent controls are Defense Position monsters, this card can attack directly."
       }
     },
     {
@@ -16171,10 +16168,10 @@
       "password": [9, 0, 9, 2, 5, 1, 6, 3],
       "description": {
         "symbol": "gDescription_DancingFairy",
-        "pages": "As long as this card remains in face-up Defense Position on your side of the field, increase your Life Points by 1000 points during each of your Standby Phases."
+        "pages": "As long as this card is face-up in Defense Position on your side: Gain 1000 LP during each of your Standby Phases."
       },
       "effect_texts": {
-        "popup_1": "Gain 1000 LP during your turn while it is in face up defense position."
+        "popup_1": "As long as this card is face-up in Defense Position on your side: Gain 1000 LP during each of your Standby Phases."
       }
     },
     {

@@ -74,15 +74,15 @@ class TestRuleTableRendering(unittest.TestCase):
         cards = ["BLUE_EYES_WHITE_DRAGON", "DARK_MAGICIAN", "SUMMONED_SKULL"]
         expected_order = sorted(cards, key=lambda c: IDS[c])
         self.assertEqual([line.split()[1].rstrip(",") for line in lines], expected_order)
-        self.assertIn("  { BLUE_EYES_WHITE_DRAGON, EFFECT_RULE_PIERCING | EFFECT_RULE_DIRECT_ATTACK },",
+        self.assertIn("  { BLUE_EYES_WHITE_DRAGON, EFFECT_RULE_PIERCING | EFFECT_RULE_DIRECT_ATTACK, 0 },",
                       lines)
-        self.assertIn("  { DARK_MAGICIAN, EFFECT_RULE_CANNOT_ATTACK },", lines)
+        self.assertIn("  { DARK_MAGICIAN, EFFECT_RULE_CANNOT_ATTACK, 0 },", lines)
         self.assertIn("  { SUMMONED_SKULL, EFFECT_RULE_EXTRA_ATTACK | EFFECT_RULE_CANNOT_CHANGE_POSITION"
-                      " | EFFECT_RULE_UNTARGETABLE_BY_SPELLS },", lines)
+                      " | EFFECT_RULE_UNTARGETABLE_BY_SPELLS, 0 },", lines)
 
     def test_mask_follows_enum_order_not_manifest_order(self):
         lines = _rule_lines([_rule("BLUE_EYES_WHITE_DRAGON", "DIRECT_ATTACK", "PIERCING")])
-        self.assertEqual(lines, ["  { BLUE_EYES_WHITE_DRAGON, EFFECT_RULE_PIERCING | EFFECT_RULE_DIRECT_ATTACK },"])
+        self.assertEqual(lines, ["  { BLUE_EYES_WHITE_DRAGON, EFFECT_RULE_PIERCING | EFFECT_RULE_DIRECT_ATTACK, 0 },"])
 
     def test_count_macro_and_table_declaration(self):
         text = "\n".join(GEN.render_rule_table([_rule("DARK_MAGICIAN", "PIERCING")], IDS))
@@ -92,15 +92,15 @@ class TestRuleTableRendering(unittest.TestCase):
 
     def test_empty_table_is_a_valid_placeholder(self):
         text = "\n".join(GEN.render_rule_table([], IDS))
-        self.assertIn("  { CARD_NONE, 0 },", text)
+        self.assertIn("  { CARD_NONE, 0, 0 },", text)
         self.assertIn("#define EFFECT_RULE_ROW_COUNT 0", text)
 
     def test_registry_file_carries_the_rule_table(self):
         text = _read(REGISTRY_INC)
-        self.assertIn("  { SERVANT_OF_CATABOLISM, EFFECT_RULE_DIRECT_ATTACK },", text)
-        self.assertIn("  { GRAVEKEEPERS_SPEAR_SOLDIER, EFFECT_RULE_PIERCING },", text)
-        self.assertIn("  { SORCERER_OF_DARK_MAGIC, EFFECT_RULE_NO_TRAPS_ON_YOUR_TURN },", text)
-        self.assertIn("#define EFFECT_RULE_ROW_COUNT 17", text)
+        self.assertIn("  { SERVANT_OF_CATABOLISM, EFFECT_RULE_DIRECT_ATTACK, 0 },", text)
+        self.assertIn("  { GRAVEKEEPERS_SPEAR_SOLDIER, EFFECT_RULE_PIERCING, 0 },", text)
+        self.assertIn("  { SORCERER_OF_DARK_MAGIC, EFFECT_RULE_NO_TRAPS_ON_YOUR_TURN, 0 },", text)
+        self.assertIn("#define EFFECT_RULE_ROW_COUNT 19", text)
 
     def test_rule_rows_never_become_registry_rows(self):
         rows, _ = GEN.build_registry_rows({"scripts": [_rule("BLUE_EYES_WHITE_DRAGON", "PIERCING")],
@@ -121,7 +121,7 @@ class TestRuleEntriesWithOtherEntries(unittest.TestCase):
         mine = [r for r in rows if r.card == "DARK_MAGICIAN"]
         self.assertEqual([r.kind for r in mine], ["EFFECT_KIND_ACTIVATED"])
         self.assertEqual([r.script_index for r in mine], [0])
-        self.assertIn("  { DARK_MAGICIAN, EFFECT_RULE_CANNOT_ATTACK },",
+        self.assertIn("  { DARK_MAGICIAN, EFFECT_RULE_CANNOT_ATTACK, 0 },",
                       GEN.render_rule_table(scripts, IDS))
 
     def test_rule_counts_toward_the_two_entry_limit(self):
@@ -221,7 +221,7 @@ class TestEffectHeader(unittest.TestCase):
         self.assertEqual(names, [f"EFFECT_RULE_{name}" for name in FLAGS])
 
     def test_row_struct(self):
-        self.assertRegex(self.text, r"struct EffectRuleRow \{\s*u16 cardId;\s*u16 rules;\s*\};")
+        self.assertRegex(self.text, r"struct EffectRuleRow \{\s*u16 cardId;\s*u16 rules;\s*u8 whileCond;\s*\};")
 
     def test_generator_enum_check_passes(self):
         GEN.check_rule_enum()  # raises SystemExit on drift
@@ -246,7 +246,7 @@ class TestEffectC(unittest.TestCase):
     def test_lookup_is_a_binary_search_over_the_rule_table(self):
         self.assertIn("u16 hi = EFFECT_RULE_ROW_COUNT;", self.text)
         self.assertIn("if (sEffectRuleRows[mid].cardId < cardId) lo = (u16)(mid + 1);", self.text)
-        self.assertIn("sEffectRuleRows[lo].cardId == cardId) return sEffectRuleRows[lo].rules;", self.text)
+        self.assertIn("sEffectRuleRows[lo].cardId == cardId) return &sEffectRuleRows[lo];", self.text)
 
 
 # Each flag's central site: (file, regex over whitespace-squashed text). A DIRECT_ATTACK flag appears in

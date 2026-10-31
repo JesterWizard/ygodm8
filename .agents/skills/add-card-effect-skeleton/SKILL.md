@@ -32,6 +32,7 @@ If the text does not fit, see "When NOT To Use".
      ```
 
      The flag table and its limits are in [RULE flags](../../../documentation/effect-data-system.md#rule-flags).
+   - **While condition:** any entry with a trigger (RULE included) may add one `"while"` key (`field`, `self_position`, `opp_only_defense`, `opp_only_faceup_atk_min`, `self_hand_and_backrow_empty` or `opp_turn`); the row or the RULE flags count only while it holds ([While conditions](../../../documentation/effect-data-system.md#while-conditions)).
    - **Two effects:** a second entry for the same card is allowed only as described above. Give its steps their own array (the generator names them `s<CARD>Steps` and `s<CARD>_2Steps`). Two IGNITION or ACTIVATE entries, or two entries with the same trigger, are refused.
    - **Once per turn:** an IGNITION is once per turn unless it says `"opt": false` (Breaker's counter is its only limit). ON_STANDBY and ON_END_PHASE rows run once per face-up copy on their own; do not write a loop for copies.
    - **Bind:** `SK_BIND` needs an ACTIVATE entry with `"kind": "SPELL"` and `"stays_on_field": true`. The generator refuses it otherwise. Its `rules` take any monster zone flag (not `NO_TRAPS` or `NO_SPELLS`).

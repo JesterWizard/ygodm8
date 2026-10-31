@@ -138,10 +138,10 @@ class TestGeneratedTables(unittest.TestCase):
         self.assertNotIn("DRAGON_S_RAGE", rules.group(1))
 
     def test_global_and_monster_rule_rows_are_in_the_rule_table(self):
-        for want in ("  { ROYAL_DECREE, EFFECT_RULE_NO_TRAPS },",
-                     "  { SPELL_CANCELLER, EFFECT_RULE_NO_SPELLS },",
-                     "  { TYRANT_DRAGON, EFFECT_RULE_EXTRA_ATTACK_MONSTERS_ONLY },",
-                     "  { ULTIMATE_OBEDIENT_FIEND, EFFECT_RULE_ATTACK_ONLY_IF_ALONE },"):
+        for want in ("  { ROYAL_DECREE, EFFECT_RULE_NO_TRAPS, 0 },",
+                     "  { SPELL_CANCELLER, EFFECT_RULE_NO_SPELLS, 0 },",
+                     "  { TYRANT_DRAGON, EFFECT_RULE_EXTRA_ATTACK_MONSTERS_ONLY, 0 },",
+                     "  { ULTIMATE_OBEDIENT_FIEND, EFFECT_RULE_ATTACK_ONLY_IF_ALONE, 0 },"):
             self.assertIn(want, self.registry)
 
     def test_twin_swords_bind_step_carries_extra_attack(self):
@@ -188,7 +188,7 @@ class TestGeneratorRules(unittest.TestCase):
         self.assertEqual(rows, [])
         lines = [line for line in GEN.render_rule_table([{"cardId": "MONSTER_REBORN", "trigger": "RULE",
                                                           "rules": ["NO_TRAPS"]}], IDS) if line.startswith("  { ")]
-        self.assertEqual(lines, ["  { MONSTER_REBORN, EFFECT_RULE_NO_TRAPS },"])
+        self.assertEqual(lines, ["  { MONSTER_REBORN, EFFECT_RULE_NO_TRAPS, 0 },"])
 
     def test_bind_accepts_every_zone_flag_and_refuses_the_global_locks(self):
         for name in GEN.ZONE_RULE_NAMES:
@@ -222,7 +222,7 @@ class TestGeneratorRules(unittest.TestCase):
 class TestReaders(unittest.TestCase):
     def test_zone_query_falls_through_to_the_grant_reader(self):
         text = _squash(_read(EFFECT_C))
-        self.assertRegex(text, r"if \(Effect_CardHasRule\(zone->id, rule\)\) return TRUE;.*?return EffectGrant_ZoneHasRule\(zone, rule\); \}")
+        self.assertRegex(text, r"row = RuleRowOfCard\(zone->id\); if \(row != NULL && \(row->rules & rule\) != 0 && Effect_WhileHolds\(row->whileCond, zone, ZoneTurnController\(zone\)\)\) return TRUE;.*?return EffectGrant_ZoneHasRule\(zone, rule\); \}")
 
     def test_global_lock_query_is_declared_and_defined(self):
         self.assertIn("u8 Effect_GlobalRuleLocks(u16 rule, u16 exceptCardId);", _read(EFFECT_H))

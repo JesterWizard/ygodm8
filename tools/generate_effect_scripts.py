@@ -532,7 +532,25 @@ OPT_OVERRIDABLE_TRIGGERS = frozenset({"IGNITION"})
 
 # Keys only a trigger entry may use.
 TRIGGER_ONLY_KEYS = frozenset({"trigger", "opt", "show_text", "stays_on_field", "fires_without_target",
-                               "event_filter", "timing"})
+                               "event_filter", "timing", "while"})
+
+# "while" (any scripts entry with a trigger): one condition that the row needs to hold. Exactly one key per entry.
+# Each key maps to an EFFECT_WHILE_* kind (include/effect.h); the bool forms take true only. Effect_WhileHolds reads it.
+WHILE_KIND_OF = {
+    "field": "FIELD",
+    "self_position": "SELF_POSITION",
+    "opp_only_defense": "OPP_ONLY_DEFENSE",
+    "opp_only_faceup_atk_min": "OPP_ONLY_FACEUP_ATK_MIN",
+    "self_hand_and_backrow_empty": "SELF_HAND_AND_BACKROW_EMPTY",
+    "opp_turn": "OPP_TURN",
+}
+WHILE_ALWAYS_KIND = "ALWAYS"
+WHILE_ALWAYS = (WHILE_ALWAYS_KIND, "0")
+WHILE_POSITION_ENUM = {"ATTACK": "EFFECT_POS_ATTACK", "DEFENSE": "EFFECT_POS_DEFENSE"}
+WHILE_ATK_MIN = 1
+WHILE_ATK_MAX = 10000
+WHILE_KIND_NAMES = ("ALWAYS",) + tuple(WHILE_KIND_OF.values())
+DUEL_FIELDS_H = ROOT / "include" / "constants" / "duel_fields.h"
 TRIGGER_ENTRY_KEYS = TRIGGER_ONLY_KEYS | frozenset({"cardId", "kind", "meta", "steps",
                                                     "canActivate", "afterSteps", "comment"})
 # Monster / continuous trigger kinds allowed from the manifest (ACTIVATED is IGNITION only).
@@ -557,7 +575,7 @@ GRANT_RULE_NAMES = ZONE_RULE_NAMES
 # SK_BIND rules: the zone flags a binding reaches (Effect_ZoneHasRule reads the binding in every zone-aware
 # reader). The global activation locks (NO_TRAPS, NO_SPELLS) are not per monster, so they are refused here.
 BIND_RULE_NAMES = ZONE_RULE_NAMES
-RULE_ENTRY_KEYS = frozenset({"cardId", "trigger", "rules", "comment", "grant"})
+RULE_ENTRY_KEYS = frozenset({"cardId", "trigger", "rules", "comment", "grant", "while"})
 GRANT_KEYS = frozenset({"who", "filter"})
 GRANT_WHO = ("SELF", "OPP", "BOTH")
 # Keys a RULE entry may not carry: it is not a script, so these have no meaning on it.
@@ -1588,6 +1606,7 @@ def _expand_trigger_entry(s: dict, where: str) -> dict:
         "steps": prefix + steps + suffix,
         "canActivate": s.get("canActivate"),
         "afterSteps": s.get("afterSteps"),
+        "_while": _while_value(s["while"], where) if "while" in s else None,
         "_trigger": trigger,
         "_event_filter": s.get("event_filter"),
         "_stays": bool(s.get("stays_on_field", False)),
@@ -1623,6 +1642,87 @@ def check_rule_enum(path: Path = EFFECT_H) -> None:
                          f"want {sorted(want)}")
 
 
+def _field_names() -> frozenset[str]:
+    """Names (without FIELD_) of the vanilla field enum in include/constants/duel_fields.h."""
+    text = _strip_c_comments(DUEL_FIELDS_H.read_text(encoding="utf-8"))
+    block = re.search(r"enum\s*\{(.*?)\}\s*;", text, re.S)
+    if block is None:
+        raise SystemExit(f"{DUEL_FIELDS_H.relative_to(ROOT)}: no field enum found")
+    names = set()
+    for item in block.group(1).split(","):
+        name = item.strip()
+        if name.startswith("FIELD_") and name != "FIELD_NONE":
+            names.add(name[len("FIELD_"):])
+    names.discard("NUM_VANILLA_FIELDS")
+    return frozenset(names)
+
+
+def _while_value(w, where: str) -> tuple[str, str]:
+    """(EFFECT_WHILE_ kind name, C param) of a "while" object: exactly one known key, with a valid value."""
+    where = f"{where} while"
+    if not isinstance(w, dict):
+        raise SystemExit(f"{where}: must be an object with exactly one key of {sorted(WHILE_KIND_OF)}")
+    if len(w) != 1:
+        raise SystemExit(f"{where}: takes exactly one key of {sorted(WHILE_KIND_OF)}, got {sorted(w)}")
+    key, val = next(iter(w.items()))
+    if key not in WHILE_KIND_OF:
+        raise SystemExit(f"{where}: unknown while key {key!r}; use one of {sorted(WHILE_KIND_OF)}")
+    kind = WHILE_KIND_OF[key]
+    if key == "field":
+        names = _field_names()
+        if not isinstance(val, str) or val not in names:
+            raise SystemExit(f"{where}: field {val!r} is not a field name; use one of {sorted(names)} "
+                             f"(the FIELD_ prefix is not written)")
+        return kind, f"FIELD_{val}"
+    if key == "self_position":
+        if not isinstance(val, str) or val not in WHILE_POSITION_ENUM:
+            raise SystemExit(f"{where}: self_position must be ATTACK or DEFENSE, got {val!r}")
+        return kind, WHILE_POSITION_ENUM[val]
+    if key == "opp_only_faceup_atk_min":
+        if isinstance(val, bool) or not isinstance(val, int) or not WHILE_ATK_MIN <= val <= WHILE_ATK_MAX:
+            raise SystemExit(f"{where}: opp_only_faceup_atk_min ATK out of range: want an integer "
+                             f"{WHILE_ATK_MIN}..{WHILE_ATK_MAX}, got {val!r}")
+        return kind, str(val)
+    if val is not True:
+        raise SystemExit(f"{where}: {key} takes true only, got {val!r}")
+    return kind, "0"
+
+
+def while_table(scripts: list[dict]) -> tuple[list[tuple[str, str]], dict[tuple[str, str], int]]:
+    """The distinct while conditions of the manifest, in first-seen order, index 0 always. Shared by the script
+    table (EffectScript.whileCond) and the registry (sEffectWhileConds, RULE rows), so both use one numbering."""
+    table = [WHILE_ALWAYS]
+    index = {WHILE_ALWAYS: 0}
+    for s in _expand_all(scripts):
+        w = s.get("_while")
+        if w is None or w in index:
+            continue
+        index[w] = len(table)
+        table.append(w)
+    return table, index
+
+
+def _while_index(s: dict, index: dict[tuple[str, str], int]) -> int:
+    """whileCond index of one expanded entry (0 when it has no "while")."""
+    return index[s.get("_while") or WHILE_ALWAYS]
+
+
+def render_while_table(scripts: list[dict]) -> list[str]:
+    """Lines for sEffectWhileConds and EFFECT_WHILE_COND_COUNT: index 0 is EFFECT_WHILE_ALWAYS."""
+    table, _ = while_table(scripts)
+    lines = [
+        "/* while conditions (manifest \"while\"): index 0 is always true. Read by Effect_WhileHolds (effect.c). */",
+        "static const struct EffectWhileCond sEffectWhileConds[] "
+        "__attribute__((section(\".text\"))) = {",
+    ]
+    for kind, param in table:
+        lines.append(f"  {{ EFFECT_WHILE_{kind}, 0, {param} }},")
+    lines.append("};")
+    lines.append(f"#define EFFECT_WHILE_COND_COUNT {len(table)}")
+    lines.append("")
+    return lines
+
+
 def _expand_rule_entry(s: dict, where: str) -> dict:
     """Normalised RULE entry: rules in RULE_FLAG_NAMES order. Monsters only."""
     for key in RULE_FORBIDDEN_KEYS:
@@ -1644,6 +1744,9 @@ def _expand_rule_entry(s: dict, where: str) -> dict:
         raise SystemExit(f"{where}: rules repeats a flag: {rules}")
     color = _card_color(card, where)
     grant = _grant_shape(s.get("grant"), card, where) if "grant" in s else None
+    while_key = _while_value(s["while"], where) if "while" in s else None
+    if while_key is not None and grant is not None:
+        raise SystemExit(f"{where}: a grant takes no while; the grant rows are not conditional")
     if color in NON_MONSTER_COLORS:
         # A Spell or Trap: either an activation lock on itself (NO_TRAPS / NO_SPELLS), or a grant of
         # monster flags to the matching monsters while it is face-up. Never both.
@@ -1664,7 +1767,7 @@ def _expand_rule_entry(s: dict, where: str) -> dict:
             raise SystemExit(f"{where}: a monster grant gives {list(GRANT_RULE_NAMES)}, not {bad}")
         return {
             "cardId": card, "kind": None, "meta": "NONE", "steps": [], "canActivate": None, "afterSteps": None,
-            "_trigger": RULE_TRIGGER, "_opt": False, "_rules": (),
+            "_trigger": RULE_TRIGGER, "_opt": False, "_rules": (), "_while": None,
             "_grant": {**grant, "rules": tuple(n for n in RULE_FLAG_NAMES if n in rules)},
         }
     return {
@@ -1676,6 +1779,8 @@ def _expand_rule_entry(s: dict, where: str) -> dict:
         "afterSteps": None,
         "_trigger": RULE_TRIGGER,
         "_opt": False,
+        # The while of the self flags (all of them share it). A grant card has none (refused above).
+        "_while": while_key,
         # Self flags (the card's own sEffectRuleRows bits). A grant card's flags are only in its grant.
         "_rules": tuple(n for n in RULE_FLAG_NAMES if n in rules) if grant is None else (),
         "_grant": None if grant is None else {**grant, "rules": tuple(n for n in RULE_FLAG_NAMES if n in rules)},
@@ -1958,13 +2063,14 @@ def check_roles(rows: list[Row]) -> None:
         raise SystemExit(f"symbol used as both condition and operation: {sorted(clash)}")
 
 
-def _rule_entries(scripts: list[dict], card_ids: dict[str, int]) -> list[tuple[int, str, tuple[str, ...]]]:
-    """(card value, card macro, rule names) for each RULE entry, sorted by card value."""
+def _rule_entries(scripts: list[dict], card_ids: dict[str, int]) -> list[tuple[int, str, tuple[str, ...], tuple[str, str]]]:
+    """(card value, card macro, rule names, while key) for each RULE entry, sorted by card value."""
     entries = []
     for s in _expand_all(scripts):
         if s["_trigger"] == RULE_TRIGGER and s["_rules"]:
             card = s["cardId"]
-            entries.append((_card_value(card, card_ids, f"scripts ({card}) RULE"), card, s["_rules"]))
+            entries.append((_card_value(card, card_ids, f"scripts ({card}) RULE"), card, s["_rules"],
+                            s.get("_while") or WHILE_ALWAYS))
     return sorted(entries, key=lambda e: e[0])
 
 
@@ -2005,16 +2111,17 @@ def render_rule_table(scripts: list[dict], card_ids: dict[str, int]) -> list[str
     """Lines for sEffectRuleRows and EFFECT_RULE_ROW_COUNT: one row per card, sorted by cardId."""
     check_rule_enum()
     entries = _rule_entries(scripts, card_ids)
+    _, while_index = while_table(scripts)
     lines = [
-        "/* RULE entries: one row per card, sorted by cardId; rules are EFFECT_RULE_* bits. */",
+        "/* RULE entries: one row per card, sorted by cardId; rules are EFFECT_RULE_* bits, while is a sEffectWhileConds index. */",
         "static const struct EffectRuleRow sEffectRuleRows[] "
         "__attribute__((section(\".text\"))) = {",
     ]
     if not entries:
-        lines.append("  { CARD_NONE, 0 }, /* placeholder: the manifest has no RULE entries */")
-    for _, card, rules in entries:
+        lines.append("  { CARD_NONE, 0, 0 }, /* placeholder: the manifest has no RULE entries */")
+    for _, card, rules, wkey in entries:
         mask = " | ".join(RULE_ENUM[name] for name in rules)
-        lines.append(f"  {{ {card}, {mask} }},")
+        lines.append(f"  {{ {card}, {mask}, {while_index[wkey]} }},")
     lines.append("};")
     lines.append(f"#define EFFECT_RULE_ROW_COUNT {len(entries)}")
     lines.append("")
@@ -2118,7 +2225,9 @@ def render_registry(manifest_path: Path = MANIFEST) -> str:
     parts.append(f"#define EFFECT_REGISTRY_KIND_MASK 0x{mask:02X}u")
     parts.append("")
 
-    # Passive RULE flags, one row per card (not Effect rows: they have no script and no event).
+    # while conditions (sEffectWhileConds), then the passive RULE flags, one row per card (not Effect rows: they have
+    # no script and no event). Both number their conditions with while_table, which the script table uses too.
+    parts.extend(render_while_table(manifest.get("scripts", [])))
     parts.extend(render_rule_table(manifest.get("scripts", []), load_card_ids()))
     return "\n".join(parts)
 
@@ -2156,6 +2265,8 @@ def render_scripts_table(scripts: list[dict], source_label: str,
                      for s in scripts]
     step_blocks = [emit_steps(s["cardId"], sym, s["steps"], filters, s["_trigger"])
                    for s, sym in zip(scripts, symbols)]
+    _, while_index = while_table(raw_scripts)
+    while_conds = [_while_index(s, while_index) for s in scripts]
     # RULE grants index their filters too, so they are rendered before the filter table (a fixed order).
     grant_lines = render_grant_table(raw_scripts, card_table, filters)
 
@@ -2178,7 +2289,7 @@ def render_scripts_table(scripts: list[dict], source_label: str,
         "static const struct EffectScript sEffectScripts[] "
         "__attribute__((section(\".text\"))) = {"
     )
-    for s, sym, event_filter in zip(scripts, symbols, event_filters):
+    for s, sym, event_filter, while_cond in zip(scripts, symbols, event_filters, while_conds):
         card = s["cardId"]
         kind = KIND_ENUM[s["kind"]]
         meta = META_ENUM[s.get("meta", "NONE")]
@@ -2193,6 +2304,7 @@ def render_scripts_table(scripts: list[dict], source_label: str,
         parts.append(f"    {can},")
         parts.append(f"    {after},")
         parts.append(f"    {event_filter},")
+        parts.append(f"    {while_cond},")
         parts.append("  },")
     parts.append("};")
     parts.append("")
@@ -3013,6 +3125,7 @@ def check_skeleton_sample() -> int:
     check_monster_event_rows()
     check_two_effect_card()
     check_rule_entries()
+    check_while_conditions()
     check_grant_entries()
     check_last_card_and_summon_who()
     check_lp_formula()
@@ -3229,13 +3342,13 @@ def check_rule_entries() -> None:
     """RULE rows render sorted with the right masks; the bad cases raise SystemExit."""
     card_ids = load_card_ids()
     text = "\n".join(render_rule_table(RULE_SAMPLES, card_ids))
-    for want in ("  { BLUE_EYES_WHITE_DRAGON, EFFECT_RULE_PIERCING | EFFECT_RULE_DIRECT_ATTACK },",
-                 "  { DARK_MAGICIAN, EFFECT_RULE_CANNOT_ATTACK },",
-                 "  { SORCERER_OF_DARK_MAGIC, EFFECT_RULE_NO_TRAPS_ON_YOUR_TURN },",
+    for want in ("  { BLUE_EYES_WHITE_DRAGON, EFFECT_RULE_PIERCING | EFFECT_RULE_DIRECT_ATTACK, 0 },",
+                 "  { DARK_MAGICIAN, EFFECT_RULE_CANNOT_ATTACK, 0 },",
+                 "  { SORCERER_OF_DARK_MAGIC, EFFECT_RULE_NO_TRAPS_ON_YOUR_TURN, 0 },",
                  "#define EFFECT_RULE_ROW_COUNT 3"):
         if want not in text:
             raise SystemExit(f"rule table did not render {want!r}")
-    values = [value for value, _, _ in _rule_entries(RULE_SAMPLES, card_ids)]
+    values = [entry[0] for entry in _rule_entries(RULE_SAMPLES, card_ids)]
     if len(values) != 3 or values != sorted(values):
         raise SystemExit("rule table is not sorted by cardId")
     lines = [line for line in text.splitlines() if line.startswith("  { ") and "EFFECT_RULE_" in line]
@@ -3252,7 +3365,7 @@ def check_rule_entries() -> None:
         raise SystemExit("RULE entry added a registry row")
 
     empty = "\n".join(render_rule_table([], card_ids))
-    if "{ CARD_NONE, 0 }" not in empty or "#define EFFECT_RULE_ROW_COUNT 0" not in empty:
+    if "{ CARD_NONE, 0, 0 }" not in empty or "#define EFFECT_RULE_ROW_COUNT 0" not in empty:
         raise SystemExit("empty rule table has no valid placeholder form")
 
     for label, entries, fragment in RULE_REJECTIONS:
@@ -3266,6 +3379,133 @@ def check_rule_entries() -> None:
             continue
         raise SystemExit(f"{label}: was not rejected")
     print(f"rule entries ok ({len(RULE_SAMPLES)} entries, {len(RULE_REJECTIONS)} rejections)")
+
+
+# while conditions in memory: one sample per kind (the three pilots among them), then the rejections. Each rejection must
+# raise SystemExit with its fragment.
+WHILE_SAMPLES = [
+    {"cardId": "AMPHIBIOUS_BUGROTH_MK_3", "trigger": "RULE", "rules": ["DIRECT_ATTACK"], "while": {"field": "UMI"}},
+    {"cardId": "BLACK_TYRANNO", "trigger": "RULE", "rules": ["DIRECT_ATTACK"], "while": {"opp_only_defense": True}},
+    {"cardId": "DANCING_FAIRY", "trigger": "ON_STANDBY", "while": {"self_position": "DEFENSE"},
+     "steps": [{"op": "SK_CHANGE_LP", "who": "SELF", "amount": 1000}]},
+    {"cardId": "SUMMONED_SKULL", "trigger": "RULE", "rules": ["PIERCING"],
+     "while": {"opp_only_faceup_atk_min": 1500}},
+    {"cardId": "DARK_MAGICIAN", "trigger": "RULE", "rules": ["CANNOT_ATTACK"],
+     "while": {"self_hand_and_backrow_empty": True}},
+    {"cardId": "SORCERER_OF_DARK_MAGIC", "trigger": "IGNITION", "while": {"opp_turn": True},
+     "steps": [{"op": "SK_DRAW", "who": "SELF", "count": 1}]},
+]
+
+WHILE_REJECTS = [
+    ("unknown while key",
+     [{"cardId": "SUMMONED_SKULL", "trigger": "RULE", "rules": ["PIERCING"], "while": {"turn": True}}],
+     "unknown while key 'turn'"),
+    ("two while keys",
+     [{"cardId": "SUMMONED_SKULL", "trigger": "RULE", "rules": ["PIERCING"],
+       "while": {"field": "UMI", "opp_turn": True}}],
+     "takes exactly one key"),
+    ("empty while",
+     [{"cardId": "SUMMONED_SKULL", "trigger": "RULE", "rules": ["PIERCING"], "while": {}}],
+     "takes exactly one key"),
+    ("while not an object",
+     [{"cardId": "SUMMONED_SKULL", "trigger": "RULE", "rules": ["PIERCING"], "while": "UMI"}],
+     "must be an object"),
+    ("bad field name",
+     [{"cardId": "AMPHIBIOUS_BUGROTH_MK_3", "trigger": "RULE", "rules": ["DIRECT_ATTACK"], "while": {"field": "MOON"}}],
+     "is not a field name"),
+    ("field name with the FIELD_ prefix",
+     [{"cardId": "AMPHIBIOUS_BUGROTH_MK_3", "trigger": "RULE", "rules": ["DIRECT_ATTACK"],
+       "while": {"field": "FIELD_UMI"}}],
+     "is not a field name"),
+    ("bad self_position",
+     [{"cardId": "DANCING_FAIRY", "trigger": "ON_STANDBY", "while": {"self_position": "SIDEWAYS"},
+       "steps": [{"op": "SK_CHANGE_LP", "who": "SELF", "amount": 1000}]}],
+     "self_position must be ATTACK or DEFENSE"),
+    ("ATK below range",
+     [{"cardId": "SUMMONED_SKULL", "trigger": "RULE", "rules": ["PIERCING"],
+       "while": {"opp_only_faceup_atk_min": 0}}],
+     "out of range"),
+    ("ATK above range",
+     [{"cardId": "SUMMONED_SKULL", "trigger": "RULE", "rules": ["PIERCING"],
+       "while": {"opp_only_faceup_atk_min": 10001}}],
+     "out of range"),
+    ("ATK given as a string",
+     [{"cardId": "SUMMONED_SKULL", "trigger": "RULE", "rules": ["PIERCING"],
+       "while": {"opp_only_faceup_atk_min": "1500"}}],
+     "out of range"),
+    ("bool form given false",
+     [{"cardId": "BLACK_TYRANNO", "trigger": "RULE", "rules": ["DIRECT_ATTACK"], "while": {"opp_only_defense": False}}],
+     "takes true only"),
+    ("while on a grant",
+     [{"cardId": "MIRROR_WALL", "trigger": "RULE", "rules": ["PIERCING"],
+       "grant": {"who": "SELF", "filter": {"card_kind": "MONSTER"}}, "while": {"opp_turn": True}}],
+     "a grant takes no while"),
+    ("while on a plain entry",
+     [{"cardId": "SUMMONED_SKULL", "kind": "SPELL", "while": {"opp_turn": True},
+       "steps": [{"op": "SK_DRAW", "who": "SELF", "count": 1}, {"op": "END"}]}],
+     "needs a trigger"),
+]
+
+
+def _struct_block(text: str, card: str) -> list[str]:
+    """Lines of the sEffectScripts row that starts with '    <card>,' (up to its closing '  },')."""
+    lines = text.splitlines()
+    start = lines.index(f"    {card},", lines.index("static const struct EffectScript sEffectScripts[] "
+                                                  "__attribute__((section(\".text\"))) = {"))
+    end = start
+    while lines[end] != "  },":
+        end += 1
+    return lines[start:end]
+
+
+def check_while_conditions() -> None:
+    """while: the table has one entry per kind, the rows carry the right index, and the bad cases raise SystemExit."""
+    card_ids = load_card_ids()
+    table_text = "\n".join(render_while_table(WHILE_SAMPLES))
+    for want in ("  { EFFECT_WHILE_ALWAYS, 0, 0 },",
+                 "  { EFFECT_WHILE_FIELD, 0, FIELD_UMI },",
+                 "  { EFFECT_WHILE_OPP_ONLY_DEFENSE, 0, 0 },",
+                 "  { EFFECT_WHILE_SELF_POSITION, 0, EFFECT_POS_DEFENSE },",
+                 "  { EFFECT_WHILE_OPP_ONLY_FACEUP_ATK_MIN, 0, 1500 },",
+                 "  { EFFECT_WHILE_SELF_HAND_AND_BACKROW_EMPTY, 0, 0 },",
+                 "  { EFFECT_WHILE_OPP_TURN, 0, 0 },",
+                 "#define EFFECT_WHILE_COND_COUNT 7"):
+        if want not in table_text:
+            raise SystemExit(f"while table did not render {want!r}")
+    if {kind for kind, _ in while_table(WHILE_SAMPLES)[0]} != set(WHILE_KIND_NAMES):
+        raise SystemExit("while samples do not cover every while kind")
+
+    rule_text = "\n".join(render_rule_table(WHILE_SAMPLES, card_ids))
+    for want in ("  { AMPHIBIOUS_BUGROTH_MK_3, EFFECT_RULE_DIRECT_ATTACK, 1 },",
+                 "  { BLACK_TYRANNO, EFFECT_RULE_DIRECT_ATTACK, 2 },",
+                 "  { SUMMONED_SKULL, EFFECT_RULE_PIERCING, 4 },",
+                 "  { DARK_MAGICIAN, EFFECT_RULE_CANNOT_ATTACK, 5 },"):
+        if want not in rule_text:
+            raise SystemExit(f"rule table did not render {want!r}")
+
+    scripts_text = render_scripts_table(WHILE_SAMPLES, "in-memory while sample")
+    block = _struct_block(scripts_text, "DANCING_FAIRY")
+    if block[-1] != "    3," or block[-2] != "    0,":
+        raise SystemExit(f"DANCING_FAIRY script row has whileCond {block[-1:]}, want 3 after eventFilter 0")
+    if block[-2] != "    0,":
+        raise SystemExit("DANCING_FAIRY script row lost its eventFilter field")
+
+    # A row without "while" (here: the IGNITION has one, a bare trigger does not) keeps index 0.
+    plain = render_scripts_table([SKELETON_SAMPLE_SCRIPT], "in-memory plain sample")
+    if _struct_block(plain, "SKELETON_SAMPLE")[-1] != "    0,":
+        raise SystemExit("an entry without while did not render whileCond 0")
+
+    for label, entries, fragment in WHILE_REJECTS:
+        try:
+            render_scripts_table(entries, label)
+            build_registry_rows({"scripts": entries, "effects": []})
+            render_rule_table(entries, card_ids)
+        except SystemExit as exc:
+            if fragment not in str(exc):
+                raise SystemExit(f"{label}: rejected with {str(exc)!r}, want {fragment!r}")
+            continue
+        raise SystemExit(f"{label}: was not rejected")
+    print(f"while conditions ok ({len(WHILE_SAMPLES)} entries, {len(WHILE_REJECTS)} rejections)")
 
 
 # Grants and global locks in memory: a grant trap (monsters of both sides, level 4+), a grant trap for its own
@@ -3295,8 +3535,8 @@ def check_grant_entries() -> None:
     rule_text = "\n".join(render_rule_table(GRANT_SAMPLES, card_ids))
     if "GRAVITY_BIND" in rule_text or "DRAGON_S_RAGE" in rule_text:
         raise SystemExit("a grant card has self rule bits")
-    for want in ("  { ROYAL_DECREE, EFFECT_RULE_NO_TRAPS },", "  { SPELL_CANCELLER, EFFECT_RULE_NO_SPELLS },",
-                 "  { ULTIMATE_OBEDIENT_FIEND, EFFECT_RULE_ATTACK_ONLY_IF_ALONE },",
+    for want in ("  { ROYAL_DECREE, EFFECT_RULE_NO_TRAPS, 0 },", "  { SPELL_CANCELLER, EFFECT_RULE_NO_SPELLS, 0 },",
+                 "  { ULTIMATE_OBEDIENT_FIEND, EFFECT_RULE_ATTACK_ONLY_IF_ALONE, 0 },",
                  "#define EFFECT_RULE_ROW_COUNT 3"):
         if want not in rule_text:
             raise SystemExit(f"rule table did not render {want!r}")

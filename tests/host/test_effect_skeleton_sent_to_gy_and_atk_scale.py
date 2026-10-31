@@ -170,7 +170,8 @@ class GeneratedTableTests(unittest.TestCase):
         blocks = text[start:].split("  {\n")[1:]
         fatal = next(b for b in blocks if b.split("\n")[0].strip() == "FATAL_ABACUS,")
         values = [line.strip() for line in fatal.split("\n")[1:] if line.strip() and line.strip() != "},"]
-        self.assertNotEqual(values[-1].rstrip(","), "0", "FATAL_ABACUS should carry a non-zero eventFilter index")
+        # The row ends with whileCond (B2); eventFilter is the field before it.
+        self.assertNotEqual(values[-2].rstrip(","), "0", "FATAL_ABACUS should carry a non-zero eventFilter index")
         self.assertIn("EFFECT_WHO_EVENT_OWNER", text)
 
 

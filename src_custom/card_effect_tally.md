@@ -1063,7 +1063,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Warm Worm` | `src_custom/activated_effects/warm_worm.c` |
 | `activated_effects` | `Zeradias Herald Of Heaven` | `src_custom/activated_effects/zeradias_herald_of_heaven.c` |
 | `activated_effects` | `The Agent Of Mysteru Earth` | `src_custom/activated_effects/the_agent_of_mysteru_earth.c` |
-|	`turn_effects`	|	`Dancing Fairy`	|	`src_custom/turn_effects/dancing_fairy.c`	|
 |	`turn_effects`	|	`Spirit of the Breeze`	|	`src_custom/turn_effects/spirit_of_the_breeze.c`	|
 | `turn_effects` | `Darklord Marie` | `src_custom/turn_effects/darklord_marie.c` |
 | `card_passives` | `Torpedo Fish` | `src_custom/card_passives/torpedo_fish.c` |

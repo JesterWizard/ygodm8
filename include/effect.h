@@ -53,10 +53,32 @@ enum EffectRule {
   EFFECT_RULE_NO_SPELLS = 1 << 11,                  /* global lock: while face-up, Spell Cards cannot be activated (both players), any card kind */
 };
 
-/* One row of sEffectRuleRows (generated): a card and the EFFECT_RULE_* bits it has. */
+/* "while" conditions (manifest "while" key, any scripts entry). sEffectWhileConds (generated, effect_registry.inc) holds
+ * one struct EffectWhileCond per distinct condition; index 0 is EFFECT_WHILE_ALWAYS. Evaluated by Effect_WhileHolds.
+ * param: FIELD_* for EFFECT_WHILE_FIELD, EFFECT_POS_ATTACK / EFFECT_POS_DEFENSE for EFFECT_WHILE_SELF_POSITION, the
+ * minimum final ATK for EFFECT_WHILE_OPP_ONLY_FACEUP_ATK_MIN, 0 for the rest. */
+enum {
+  EFFECT_WHILE_ALWAYS = 0,
+  EFFECT_WHILE_FIELD,
+  EFFECT_WHILE_SELF_POSITION,
+  EFFECT_WHILE_OPP_ONLY_DEFENSE,
+  EFFECT_WHILE_OPP_ONLY_FACEUP_ATK_MIN,
+  EFFECT_WHILE_SELF_HAND_AND_BACKROW_EMPTY,
+  EFFECT_WHILE_OPP_TURN,
+};
+
+struct EffectWhileCond {
+  u8 kind;  /* EFFECT_WHILE_* */
+  u8 pad;
+  u16 param;
+};
+
+/* One row of sEffectRuleRows (generated): a card, the EFFECT_RULE_* bits it has, and the while condition (index into
+ * sEffectWhileConds) that all its bits share. Effect_ZoneHasRule and Effect_CardHasRule read a bit only while it holds. */
 struct EffectRuleRow {
   u16 cardId;
   u16 rules;
+  u8 whileCond;
 };
 
 /* One row of sEffectGrantRows (generated): a face-up Spell or Trap cardId gives rules to the face-up monsters of who
@@ -134,8 +156,13 @@ u8 Effect_GetCategory(u16 cardId);
 /* RULE table: EFFECT_RULE_* bits of cardId (0 if it has none). */
 u16 Effect_CardRules(u16 cardId);
 
-/* True if cardId has the rule. Card-wide: a face-down card still counts. */
+/* True if cardId has the rule. Card-wide: a face-down card still counts. A RULE row with a "while" condition counts only
+ * while it holds, judged on the card's field zone (no zone: FALSE). Effect_ZoneHasRule is the zone-aware reader. */
 u8 Effect_CardHasRule(u16 cardId, u16 rule);
+
+/* Shared "while" check (effect.c): TRUE if condIndex (a whileCond index) holds for a row whose owner zone is ownerZone
+ * (NULL when none) and whose owner is ownerController (turn-relative, ACTIVE_DUELIST / INACTIVE_DUELIST). */
+u8 Effect_WhileHolds(u8 condIndex, const struct DuelCard *ownerZone, u8 ownerController);
 
 /* True if zone holds a face-up card with the rule, or an active target binding (SK_BIND, effect_bind.c) gives
  * the zone the rule, or a face-up grant (a Spell or Trap row with "grant", effect_scripts.c) covers the zone. NULL,

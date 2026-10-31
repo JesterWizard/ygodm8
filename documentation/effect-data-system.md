@@ -379,6 +379,8 @@ Authoring format:
 
 The pilots are Gravekeeper's Spear Soldier (`PIERCING`) and Servant of Catabolism (`DIRECT_ATTACK`) in `tools/effect_scripts_manifest.json`. Sorcerer of Dark Magic (`NO_TRAPS_ON_YOUR_TURN`) is the third. Its flag is the Trap lock its card text describes.
 
+A RULE entry may carry a `"while"` condition ([While conditions](#while-conditions)). The while applies to all its flags: while it does not hold, none of the entry's bits count, on any read site. A grant entry (`"grant"`) takes no while; its rows are unchanged.
+
 The generator enforces:
 
 - `rules` is a non-empty list of flag names with no repeats. An unknown name is refused: `unknown rule 'X'; use one of [...]`.
@@ -411,9 +413,9 @@ The query functions, in [`effect.c`](../src_custom/effect_system/effect.c) (`Eff
 | Function | Scope |
 |----------|-------|
 | `Effect_CardRules(cardId)` | The mask of a card, 0 if it has none. Binary search over `sEffectRuleRows` |
-| `Effect_CardHasRule(cardId, rule)` | Card-wide. A face-down copy still counts. Does not see bindings |
-| `Effect_ZoneHasRule(zone, rule)` | TRUE if an active binding gives the zone the rule ([Bound rules](#bound-rules)), or the zone's own face-up card has the rule, or a face-up grant covers it ([Grants and global locks](#grants-and-global-locks)). Otherwise FALSE for NULL, empty and face-down zones, and for zones that are not face-up for effects |
-| `Effect_GlobalRuleLocks(rule, exceptCardId)` | TRUE if a face-up card other than `exceptCardId` on either side has the rule (`NO_TRAPS`, `NO_SPELLS`) |
+| `Effect_CardHasRule(cardId, rule)` | Card-wide. A face-down copy still counts. Does not see bindings. A RULE row with a `while` counts only while it holds, judged on the card's field zone (FALSE when the card is not on the field) |
+| `Effect_ZoneHasRule(zone, rule)` | TRUE if an active binding gives the zone the rule ([Bound rules](#bound-rules)), or the zone's own face-up card has the rule (its RULE row counts only while its `while` holds, [While conditions](#while-conditions)), or a face-up grant covers it ([Grants and global locks](#grants-and-global-locks)). Otherwise FALSE for NULL, empty and face-down zones, and for zones that are not face-up for effects |
+| `Effect_GlobalRuleLocks(rule, exceptCardId)` | TRUE if a face-up card other than `exceptCardId` on either side has the rule (`NO_TRAPS`, `NO_SPELLS`), and its `while` holds for that zone |
 | `Effect_RowHasRule(turnRow, rule)` | TRUE if `Effect_ZoneHasRule` holds for any of the five monster zones of `gTurnZones[turnRow]` |
 
 Every zone flag is read through `Effect_ZoneHasRule` (`NO_TRAPS_ON_YOUR_TURN` through `Effect_RowHasRule`), so a bound target or a grant reaches it. `CANNOT_BE_DESTROYED_BY_BATTLE` keeps its card-wide `CanMonsterBeDestroyedByBattle` for the AI and the trap code. A face-down monster has no zone flag unless it is a bound target. `PIERCING` reads the attacker's zone in the battle, and only the card-wide `Effect_CardHasRule` when no zone is known.
@@ -550,6 +552,38 @@ Its callers:
 - `duel_activated_backrow.c` (the continuous-spell check above).
 
 The legacy `effect_conditions.c` does not use it, so for an attack-position monster the skeleton test and a legacy `isFaceUp` test can disagree. This is why `ON_SUMMON` now fires for attack-position Normal Summons (Yellow Gadget, Gravekeeper's Chief, Doom Virus Dragon), which the old `isFaceUp` guard refused.
+
+### While conditions
+
+A scripts entry with a trigger (a RULE, an ACTIVATE or IGNITION, a PERMANENT or TURN row, or any trigger) may carry one `"while"` key. The row runs, or its flags count, only while the condition holds. An entry without `"while"` is unconditional (index 0).
+
+```json
+{"cardId": "DANCING_FAIRY", "trigger": "ON_STANDBY", "while": {"self_position": "DEFENSE"}, "steps": [{"op": "SK_CHANGE_LP", "who": "SELF", "amount": 1000}]}
+{"cardId": "AMPHIBIOUS_BUGROTH_MK_3", "trigger": "RULE", "rules": ["DIRECT_ATTACK"], "while": {"field": "UMI"}}
+```
+
+The key takes exactly one form:
+
+| Key | Value | True when |
+|-----|-------|-----------|
+| `field` | a vanilla field name without `FIELD_` (e.g. `"UMI"`, from the enum in `include/constants/duel_fields.h`) | `gDuel.field == FIELD_<name>` |
+| `self_position` | `"ATTACK"` or `"DEFENSE"` | the owner is a monster that is face-up for effects (`EffectZone_IsFaceUpForEffects`) and in that position (`isDefending`) |
+| `opp_only_defense` | `true` | the opponent controls at least one card, their Spell & Trap zones are empty, and every monster they control is in Defense Position (a face-down monster counts when it is in Defense) |
+| `opp_only_faceup_atk_min` | an integer `1` to `10000` | the opponent controls a monster, their Spell & Trap zones are empty, and every monster they control is face-up for effects with a final ATK (`Duel_GetZoneFinalAtk`) of at least N |
+| `self_hand_and_backrow_empty` | `true` | the owner's controller has no card in hand and no card in their Spell & Trap zones |
+| `opp_turn` | `true` | it is the opponent's turn (the owner's controller is not the turn player) |
+
+A bool form takes `true` only. The generator refuses an unknown key, two keys, an empty object, a field name it cannot find, a position other than ATTACK or DEFENSE, an ATK out of range, `false`, and a `while` on a grant (`--check-skeleton-sample` runs these). It also refuses a `while` on an entry with no trigger.
+
+How it runs:
+
+- **Table.** The generator numbers the distinct conditions in one table, `sEffectWhileConds` in [`effect_registry.inc`](../src_custom/generated/effect_registry.inc) (index 0 is always true; the count is `EFFECT_WHILE_COND_COUNT`). The kinds are `enum` `EFFECT_WHILE_*` in `include/effect.h`. Both the RULE rows and the script rows index into it.
+- **RULE rows.** `struct EffectRuleRow` has `whileCond` (the last field). `Effect_ZoneHasRule` and `Effect_GlobalRuleLocks` read a row's bits only while its condition holds for the zone. `Effect_CardHasRule` does the same on the card's field zone.
+- **Script rows.** `struct EffectScript` has `whileCond` as its last field. `EffectPassesCondition` checks it after the row's condition, because a trigger guard sets `ctx->zone` (the owner, or the copy of a per-copy row). `RunPerCopyRow` checks it for each copy; a copy whose while fails is skipped and the loop goes on to the next copy.
+- **Evaluation.** `Effect_WhileHolds(condIndex, ownerZone, ownerController)` in `effect.c` evaluates every kind. The owner side is the fixed side that holds `ownerZone` (a monster or Spell & Trap zone), read as `Effect_ZoneHasRule` reads a monster's side; a zone that is not on the field falls back to `ownerController`. `ownerController` is turn-relative (`ACTIVE_DUELIST` / `INACTIVE_DUELIST`), and `opp_turn` is the only kind that uses it directly.
+- **Grants and the other readers.** Grant rows (`sEffectGrantRows`) are unchanged. A binding (`SK_BIND`) is not a while, and it is checked before any while.
+
+Limits: `field` reads `gDuel.field` only, so a custom field (`FIELD_CUSTOM_*`) is not accepted. `self_position` reads the owner zone the row resolved, so a per-copy row checks the copy it runs for. `opp_only_faceup_atk_min` calls `Duel_GetZoneFinalAtk`, which sets the stat-pipeline globals and clears them again.
 
 ### Filter keys
 

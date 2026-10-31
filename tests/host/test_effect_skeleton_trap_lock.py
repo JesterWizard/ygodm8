@@ -83,7 +83,7 @@ class TestFlagEnumAndGenerator(unittest.TestCase):
 
     def test_rule_row_renders_for_the_sorcerer(self):
         lines = [line for line in GEN.render_rule_table([ENTRY], IDS) if line.startswith("  { ")]
-        self.assertEqual(lines, [f"  {{ {CARD}, EFFECT_RULE_{FLAG} }},"])
+        self.assertEqual(lines, [f"  {{ {CARD}, EFFECT_RULE_{FLAG}, 0 }},"])
 
     def test_sample_check_passes(self):
         GEN.check_rule_entries()  # raises SystemExit if the in-memory samples drift
@@ -130,8 +130,8 @@ class TestManifestAndGeneratedTable(unittest.TestCase):
 
     def test_generated_rule_table_has_the_row(self):
         text = _read(REGISTRY_INC)
-        self.assertIn(f"  {{ {CARD}, EFFECT_RULE_{FLAG} }},", text)
-        self.assertIn("#define EFFECT_RULE_ROW_COUNT 17", text)
+        self.assertIn(f"  {{ {CARD}, EFFECT_RULE_{FLAG}, 0 }},", text)
+        self.assertIn("#define EFFECT_RULE_ROW_COUNT 19", text)
 
     def test_generated_registry_has_no_row_for_the_sorcerer(self):
         text = _read(REGISTRY_INC)

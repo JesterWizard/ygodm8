@@ -181,6 +181,8 @@ struct EffectScript {
   void (*afterSteps)(void);
   /* Trigger rows with "event_filter" (TRAP_ON_CARD_SENT_TO_GY): the filter index that the event's card must match. 0 = any. */
   u8 eventFilter;
+  /* Index into sEffectWhileConds (effect_registry.inc): the row runs only while it holds (Effect_WhileHolds). 0 = always. */
+  u8 whileCond;
 };
 
 const struct EffectScript *EffectScript_Find(u16 cardId, u8 kind);

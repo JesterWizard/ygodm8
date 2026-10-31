@@ -257,7 +257,7 @@ class B1aRegistryTests(unittest.TestCase):
             if spec["trigger"] != "RULE":
                 continue
             for flag in spec["rules"]:
-                self.assertIn(f"  {{ {card}, EFFECT_RULE_{flag} }},", self.text, msg=card)
+                self.assertIn(f"  {{ {card}, EFFECT_RULE_{flag}, 0 }},", self.text, msg=card)
 
     def test_generator_output_is_current(self):
         self.assertEqual(GEN.render_registry(MANIFEST), self.text)

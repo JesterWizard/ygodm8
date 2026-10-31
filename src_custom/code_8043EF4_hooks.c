@@ -161,8 +161,6 @@
 #include "gravity_bind.h"
 #include "coffin_seller.h"
 #include "dark_room_of_nightmare.h"
-#include "amphibious_bugroth_mk_3.h"
-#include "black_tyranno.h"
 #include "drillago.h"
 #include "thunder_nyan_nyan.h"
 #include "elemental_hero_mariner.h"
@@ -1686,10 +1684,6 @@ void sub_8044570__Replacement(void)
   } else if ((NumEmptyZonesInRow(gTurnZones[1]) == MAX_ZONES_IN_ROW
       || Effect_ZoneHasRule(
           gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX], EFFECT_RULE_DIRECT_ATTACK)
-      || CanAmphibiousBugrothMk3AttackDirectly(
-          gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]->id)
-      || CanBlackTyrannoAttackDirectly(
-          gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]->id)
       || CanDrillagoAttackDirectly(
           gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]->id)
       || CanThunderNyanNyanAttackDirectly(
@@ -1768,8 +1762,6 @@ void sub_8044570__Replacement(void)
       LightswornBarrier_OnAttackDeclare(
           gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX], NULL);
       Flavian_OnAttackDeclare();
-      TryShowBlackTyrannoDirectAttackText(
-          gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]->id);
       TryShowDrillagoDirectAttackText(
           gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]->id);
       TryShowThunderNyanNyanDirectAttackText(
