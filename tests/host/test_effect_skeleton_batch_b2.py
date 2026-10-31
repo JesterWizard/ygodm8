@@ -222,7 +222,7 @@ class B2ManifestTests(unittest.TestCase):
                                  msg=f"{card} {want['trigger']}")
 
     def test_no_entry_uses_a_key_outside_the_trigger_entry_keys(self):
-        allowed = {"cardId", "kind", "trigger", "steps", "stays_on_field", "comment"}
+        allowed = {"cardId", "kind", "trigger", "steps", "stays_on_field"}
         for card in B2:
             for entry in self._entries(card):
                 self.assertLessEqual(set(entry), allowed, msg=card)

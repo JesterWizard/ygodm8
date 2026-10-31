@@ -188,12 +188,11 @@ Entries without `"trigger"` stay plain ACTIVATE script rows (`EffectCond_ScriptG
 | `stays_on_field` | ACTIVATE only | `true` skips the generated `SK_DESTROY_SELF` (continuous spell or trap). Required by `SK_BIND`, which also needs `kind: SPELL` ([Continuous skeleton spells](#continuous-skeleton-spells)) |
 | `meta` | all | `NONE`, `DRAW`, `DESTROY`, `BURN`, `SEARCH` or `HEAL`. Feeds `Effect_GetCategory` for AI |
 | `canActivate`, `afterSteps` | optional | Names of hand-written C functions. The generator only references them |
-| `comment` | optional | Free text |
 | `rules` | `RULE` only | List of passive flag names ([RULE flags](#rule-flags)) |
 | `event_filter` | `TRAP_ON_CARD_SENT_TO_GY` only | A filter object (with `card_kind`) that the sent card must match. Stored as the script's `eventFilter` index |
 | `fires_without_target` | gated monster and Standby triggers only | `true` skips the target gate: the row fires with no target, as before S4a ([Target gate](#target-gate)) |
 
-In a trigger entry, any other key is rejected. Each skeleton step may carry only its op's keys (table below).
+In a trigger entry, any other key is rejected. Entries carry no `comment`: design notes (the approved text, why an effect was dropped, deviations) go in [`tools/effect_scripts_notes.json`](../tools/effect_scripts_notes.json) as `"<cardId>": [{"entry": "<trigger or code>", "note": "..."}]`. The generator refuses an entry with `comment`, and `tests/host/test_effect_scripts_notes.py` checks every note still matches a manifest entry. Each skeleton step may carry only its op's keys (table below).
 
 ### Triggers
 

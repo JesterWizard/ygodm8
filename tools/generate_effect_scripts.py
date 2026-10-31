@@ -552,7 +552,7 @@ WHILE_ATK_MAX = 10000
 WHILE_KIND_NAMES = ("ALWAYS",) + tuple(WHILE_KIND_OF.values())
 DUEL_FIELDS_H = ROOT / "include" / "constants" / "duel_fields.h"
 TRIGGER_ENTRY_KEYS = TRIGGER_ONLY_KEYS | frozenset({"cardId", "kind", "meta", "steps",
-                                                    "canActivate", "afterSteps", "comment"})
+                                                    "canActivate", "afterSteps"})
 # Monster / continuous trigger kinds allowed from the manifest (ACTIVATED is IGNITION only).
 MANIFEST_TRIGGER_KINDS = frozenset({"SPELL", "TRAP", "PERMANENT", "TURN"})
 
@@ -575,7 +575,7 @@ GRANT_RULE_NAMES = ZONE_RULE_NAMES
 # SK_BIND rules: the zone flags a binding reaches (Effect_ZoneHasRule reads the binding in every zone-aware
 # reader). The global activation locks (NO_TRAPS, NO_SPELLS) are not per monster, so they are refused here.
 BIND_RULE_NAMES = ZONE_RULE_NAMES
-RULE_ENTRY_KEYS = frozenset({"cardId", "trigger", "rules", "comment", "grant", "while"})
+RULE_ENTRY_KEYS = frozenset({"cardId", "trigger", "rules", "grant", "while"})
 GRANT_KEYS = frozenset({"who", "filter"})
 GRANT_WHO = ("SELF", "OPP", "BOTH")
 # Keys a RULE entry may not carry: it is not a script, so these have no meaning on it.
@@ -2311,11 +2311,24 @@ def render_scripts_table(scripts: list[dict], source_label: str,
     return "\n".join(parts)
 
 
+NOTES_PATH = ROOT / "tools" / "effect_scripts_notes.json"
+
+
+def check_no_entry_comments(scripts: list) -> None:
+    """Design notes live in tools/effect_scripts_notes.json, not on manifest entries."""
+    bad = [s.get("cardId", "?") for s in scripts if "comment" in s]
+    if bad:
+        raise SystemExit(f"manifest entries carry \"comment\" ({', '.join(bad[:5])}"
+                         f"{', ...' if len(bad) > 5 else ''}); put the note in "
+                         f"{NOTES_PATH.relative_to(ROOT)} under its cardId instead")
+
+
 def generate(manifest_path: Path, out_path: Path, registry_path: Path) -> None:
     data = json.loads(manifest_path.read_text(encoding="utf-8"))
     scripts = data.get("scripts", [])
     if not scripts:
         raise SystemExit("manifest has no scripts")
+    check_no_entry_comments(scripts)
 
     table_text = render_scripts_table(scripts, str(manifest_path.relative_to(ROOT)))
     out_path.parent.mkdir(parents=True, exist_ok=True)
