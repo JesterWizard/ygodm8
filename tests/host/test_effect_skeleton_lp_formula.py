@@ -259,10 +259,10 @@ class TestLegacyRemoved(unittest.TestCase):
 
     def test_tally_total_and_rows(self):
         tally = _read(TALLY_MD)
-        self.assertIn("- `952` effects", tally)  # V1 removes seven rows (959 - 7)  # A1 removes seven rows (981 - 7)  # G10 removes five rows (1023 - 5)  # G9 removes ten rows (1033 - 10)  # G8 removes six rows (1039 - 6)  # G7 removes eight rows (1047 - 8)  # G6 removes nine rows (1056 - 9)  # G5 removes ten rows (1066 - 10)  # G4 removes eight rows (1074 - 8)  # G2 removes seven rows (1088 - 7)
+        self.assertIn("- `945` effects", tally)  # V2 removes seven rows (952 - 7)  # V1 removes seven rows (959 - 7)  # A1 removes seven rows (981 - 7)  # G10 removes five rows (1023 - 5)  # G9 removes ten rows (1033 - 10)  # G8 removes six rows (1039 - 6)  # G7 removes eight rows (1047 - 8)  # G6 removes nine rows (1056 - 9)  # G5 removes ten rows (1066 - 10)  # G4 removes eight rows (1074 - 8)  # G2 removes seven rows (1088 - 7)
         self.assertNotIn("magic_cylinder.c", tally)
         rows = [line for line in tally.splitlines() if line.startswith("| `")]
-        self.assertEqual(len(rows), 952)  # V1 removes seven rows (959 - 7)  # A1 removes seven rows (981 - 7)  # G10 removes five rows (1023 - 5)  # G9 removes ten rows (1033 - 10)  # G8 removes six rows (1039 - 6)  # G6 removes nine rows (1056 - 9)  # G1 removes six rows (1094 - 6)  # G2 removes seven rows (1088 - 7)
+        self.assertEqual(len(rows), 945)  # V2 removes seven rows  # V1 removes seven rows (959 - 7)  # A1 removes seven rows (981 - 7)  # G10 removes five rows (1023 - 5)  # G9 removes ten rows (1033 - 10)  # G8 removes six rows (1039 - 6)  # G6 removes nine rows (1056 - 9)  # G1 removes six rows (1094 - 6)  # G2 removes seven rows (1088 - 7)
 
 
 class TestDocs(unittest.TestCase):

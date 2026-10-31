@@ -147,7 +147,7 @@ class TestGeneratedTables(unittest.TestCase):
     def test_valkyria_grant_row_carries_its_filter_and_flag(self):
         match = re.search(r"\{ MAGICIANS_VALKYRIA, EFFECT_WHO_SELF, (\d+), EFFECT_RULE_CANNOT_BE_ATTACKED \},", self.scripts)
         self.assertIsNotNone(match)
-        self.assertIn("#define EFFECT_GRANT_ROW_COUNT 6", self.scripts)
+        self.assertIn("#define EFFECT_GRANT_ROW_COUNT 7", self.scripts)  # V2 adds EGYPTIAN_GOD_SLIME
 
     def test_rule_rows_for_the_new_flags(self):
         self.assertIn("  { MARSHMALLON, EFFECT_RULE_CANNOT_BE_DESTROYED_BY_BATTLE, 0 },", self.registry)

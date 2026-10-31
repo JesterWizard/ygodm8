@@ -332,8 +332,6 @@ void CheckGraveyardAndLoserFlags__Replacement(void) {
       sActionData.flags &= (u8)~FLAG_GRAVEYARD_PLAYER;
     } else if (MorphtronicBoarden_PreventsBattleDestroy(zone)) {
       sActionData.flags &= (u8)~FLAG_GRAVEYARD_PLAYER;
-    } else if (OrichalcosShunoros_PreventsBattleDestroy(zone)) {
-      sActionData.flags &= (u8)~FLAG_GRAVEYARD_PLAYER;
     } else if (AromageJasmine_PreventsBattleDestroy(zone)) {
       sActionData.flags &= (u8)~FLAG_GRAVEYARD_PLAYER;
     } else if (AromaseraphyJasmine_PreventsBattleDestroy(zone)) {
@@ -376,8 +374,6 @@ void CheckGraveyardAndLoserFlags__Replacement(void) {
     } else if (CharmOfShabti_PreventsBattleDestroy(zone)) {
       sActionData.flags &= (u8)~FLAG_GRAVEYARD_OPPONENT;
     } else if (MorphtronicBoarden_PreventsBattleDestroy(zone)) {
-      sActionData.flags &= (u8)~FLAG_GRAVEYARD_OPPONENT;
-    } else if (OrichalcosShunoros_PreventsBattleDestroy(zone)) {
       sActionData.flags &= (u8)~FLAG_GRAVEYARD_OPPONENT;
     } else if (AromageJasmine_PreventsBattleDestroy(zone)) {
       sActionData.flags &= (u8)~FLAG_GRAVEYARD_OPPONENT;

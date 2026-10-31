@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `952` effects
+- `945` effects
 
 ## Tally
 
@@ -212,7 +212,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `spell_effects` | `Chaos Form` | `src_custom/spell_effects/chaos_form.c` |
 | `trap_effects` | `Break The Destiny` | `src_custom/trap_effects/break_the_destiny.c` |
 | `permanent_effects` | `Cannonball Spear Shellfish` | `src_custom/permanent_effects/cannonball_spear_shellfish.c` |
-| `activated_effects` | `Blue Eyes Alternative Ultimate Dragon` | `src_custom/activated_effects/blue_eyes_alternative_ultimate_dragon.c` |
 | `spell_effects` | `Chicken Game` | `src_custom/spell_effects/chicken_game.c` |
 | `spell_effects` | `Clock Tower Prison` | `src_custom/spell_effects/clock_tower_prison.c` |
 | `spell_effects` | `Cold Wave` | `src_custom/spell_effects/cold_wave.c` |
@@ -280,9 +279,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Herald Of Creation` | `src_custom/activated_effects/herald_of_creation.c` |
 | `activated_effects` | `Holactie The Creator Of Light` | `src_custom/activated_effects/holactie_the_creator_of_light.c` |
 | `permanent_effects` | `Horus The Black Flame Dragon Lv4` | `src_custom/permanent_effects/horus_the_black_flame_dragon_lv4.c` |
-| `activated_effects` | `Legendary Knight Critias` | `src_custom/activated_effects/legendary_knight_critias.c` |
-| `activated_effects` | `Legendary Knight Hermos` | `src_custom/activated_effects/legendary_knight_hermos.c` |
-| `activated_effects` | `Legendary Knight Timaeus` | `src_custom/activated_effects/legendary_knight_timaeus.c` |
 | `permanent_effects` | `Light And Darkness Dragon` | `src_custom/permanent_effects/light_and_darkness_dragon.c` |
 | `activated_effects` | `Lord Of The Red` | `src_custom/activated_effects/lord_of_the_red.c` |
 | `activated_effects` | `Ma At` | `src_custom/activated_effects/ma_at.c` |
@@ -341,7 +337,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `The Legendary Exodia Incarnate` | `src_custom/activated_effects/the_legendary_exodia_incarnate.c` |
 | `spell_effects` | `The Shallow Grave` | `src_custom/spell_effects/the_shallow_grave.c` |
 | `permanent_effects` | `Thunder Dragon Colossus` | `src_custom/permanent_effects/thunder_dragon_colossus.c` |
-| `activated_effects` | `Thunder Dragon Titan` | `src_custom/activated_effects/thunder_dragon_titan.c` |
 | `activated_effects` | `Timaeus The Knight Of Destiny` | `src_custom/activated_effects/timaeus_the_knight_of_destiny.c` |
 | `activated_effects` | `Time Magic Hammer` | `src_custom/activated_effects/time_magic_hammer.c` |
 | `trap_effects` | `Tornado Wall` | `src_custom/trap_effects/tornado_wall.c` |
@@ -578,7 +573,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `spell_effects` | `En Engage Neo Space` | `src_custom/spell_effects/en_engage_neo_space.c` |
 | `spell_effects` | `En Shuffle` | `src_custom/spell_effects/en_shuffle.c` |
 | `spell_effects` | `En Wave` | `src_custom/spell_effects/en_wave.c` |
-| `activated_effects` | `Enlightenment Dragon` | `src_custom/activated_effects/enlightenment_dragon.c` |
 | `trap_effects` | `Favourite Contact` | `src_custom/trap_effects/favourite_contact.c` |
 | `spell_effects` | `Flavian Colosseum Of The Gladiator Beasts` | `src_custom/spell_effects/flavian_colosseum_of_the_gladiator_beasts.c` |
 | `permanent_effects` | `Garoth Lightsworn Warrior` | `src_custom/permanent_effects/garoth_lightsworn_warrior.c` |
@@ -706,7 +700,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Beast Machine King Barbaros Ur` | `src_custom/activated_effects/beast_machine_king_barbaros_ur.c` |
 | `spell_effects` | `Chain Summoning` | `src_custom/spell_effects/chain_summoning.c` |
 | `activated_effects` | `Crimson Blader` | `src_custom/activated_effects/crimson_blader.c` |
-| `activated_effects` | `Crimson Dragon` | `src_custom/activated_effects/crimson_dragon.c` |
 | `trap_effects` | `Cross Dimensonal Duel` | `src_custom/trap_effects/cross_dimensonal_duel.c` |
 | `activated_effects` | `Cyber Dragon Infinity` | `src_custom/activated_effects/cyber_dragon_infinity.c` |
 | `activated_effects` | `Cyber Slash Harpy Lady` | `src_custom/activated_effects/cyber_slash_harpy_lady.c` |

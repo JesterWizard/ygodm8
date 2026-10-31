@@ -3,8 +3,6 @@
 
 #include "global.h"
 
-u8 OrichalcosShunoros_ApplyDynamicZoneStats(struct DuelCard *zone);
-u8 OrichalcosShunoros_PreventsBattleDestroy(const struct DuelCard *zone);
 void TryOrichalcosShunorosSsAfterNormalMonsterBd(u8 fixedDuelist, u16 cardId);
 
 u8 CanSpecialSummonOrichalcosShunorosFromHand(u8 handZone);

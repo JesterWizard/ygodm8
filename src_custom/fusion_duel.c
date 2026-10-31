@@ -20,7 +20,6 @@
 #include "chimeratech_fusion_stats.h"
 #include "evil_hero_dark_gaia.h"
 #include "amazoness_augusta.h"
-#include "blue_eyes_alternative_ultimate_dragon.h"
 #include "chimeratech_rampage_dragon.h"
 #include "evil_hero_darkest_knight.h"
 #include "fusion_recipes.h"
@@ -967,9 +966,6 @@ void FusionDuel_SpecialSummonResultWithMaterials(u16 resultId, u8 materialCount,
 
   if (resultId == EVIL_HERO_DARKEST_KNIGHT && summoned != NULL)
     EvilHeroDarkestKnight_OnFusionSummoned(summoned, materialIds, materialCount);
-
-  if (resultId == BLUE_EYES_ALTERNATIVE_ULTIMATE_DRAGON && summoned != NULL)
-    BlueEyesAlternativeUltimateDragon_OnFusionSummoned(summoned, materialIds, materialCount);
 }
 
 void FusionDuel_SpecialSummonResult(u16 resultId, u8 materialCount)

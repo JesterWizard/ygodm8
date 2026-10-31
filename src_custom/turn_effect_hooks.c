@@ -191,7 +191,6 @@ static const TurnEffectOverride sTurnEffectOverrides[] __attribute__((section(".
   { ARMED_DRAGON_LV3, MatchActiveDuelistMonsterRow, ShouldActivateArmedDragonLv3TurnEffect, ActivateArmedDragonLv3TurnEffect },
   { TREEBORN_FROG, MatchActiveDuelistGraveyard, ShouldActivateTreebornFrogTurnEffect, ActivateTreebornFrogTurnEffect },
   { THE_WHITE_STONE_OF_ANCIENTS, MatchActiveDuelistGraveyard, ShouldActivateTheWhiteStoneOfAncientsTurnEffect, ActivateTheWhiteStoneOfAncientsTurnEffect },
-  { THE_UNSTOPPABLE_EXODIA_INCARNATE, MatchActiveDuelistMonsterRow, ShouldActivateUnstoppableExodiaIncarnateTurnEffect, ActivateUnstoppableExodiaIncarnateTurnEffect },
   { BLUE_EYES_CHAOS_DRAGON, MatchActiveDuelistMonsterRow, ShouldActivateBlueEyesChaosDragonTurnEffect, ActivateBlueEyesChaosDragonTurnEffect },
   { EVIL_HERO_INFERNAL_SNIPER, MatchActiveDuelistMonsterRow, ShouldActivateEvilHeroInfernalSniperTurnEffect, ActivateEvilHeroInfernalSniperTurnEffect },
   { THE_GRAND_JUPITER, MatchAnyMonsterRow, ShouldActivateTheGrandJupiterTurnEffect, ActivateTheGrandJupiterTurnEffect },

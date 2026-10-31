@@ -246,8 +246,6 @@ extern unsigned char CanActivateCYBER_LASER_DRAGON(void);
 extern void ActivateCYBER_LASER_DRAGONEffect(void);
 extern unsigned char CanActivateRAVIEL_LORD_OF_PHANTASMS(void);
 extern void ActivateRAVIEL_LORD_OF_PHANTASMSEffect(void);
-extern unsigned char CanActivateBLUE_EYES_ALTERNATIVE_ULTIMATE_DRAGON(void);
-extern void ActivateBLUE_EYES_ALTERNATIVE_ULTIMATE_DRAGONEffect(void);
 extern unsigned char CanActivateCHIMERATECH_FORTRESS_DRAGON(void);
 extern void ActivateCHIMERATECH_FORTRESS_DRAGONEffect(void);
 extern unsigned char CanActivateCHIMERATECH_MEGAFLEET_DRAGON(void);

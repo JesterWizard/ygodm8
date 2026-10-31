@@ -1631,6 +1631,66 @@
         "entry": "ON_ATTACK_DECLARED",
         "note": "Suggested: when this face-up Attack Position card attacks a monster, destroy that monster and inflict damage equal to its ATK. Timing is before damage (declaration), and the LAST CARD ATK is the card-data base ATK, not the current ATK."
       }
+    ],
+    "THE_UNSTOPPABLE_EXODIA_INCARNATE": [
+      {
+        "entry": "ON_STANDBY",
+        "note": "Printed ATK = LP applies only during the Damage Step; the C stat applies it at all times (not in the entry). The negate and End Phase Set are dropped."
+      }
+    ],
+    "BLUE_EYES_ALTERNATIVE_ULTIMATE_DRAGON": [
+      {
+        "entry": "IGNITION",
+        "note": "Drops the up-to-3 destroy when Blue-Eyes Alternative White Dragon was used as material, and the card-effect immunity. Cannot-attack clause is not in the entry."
+      }
+    ],
+    "EGYPTIAN_GOD_SLIME": [
+      {
+        "entry": "RULE",
+        "note": "Monster-effect targeting is not covered (UNTARGETABLE_BY_SPELLS is Spell/Trap only). The self-protection 'cannot be destroyed by battle' is not in the entry. The grant makes the other monsters untargetable by Spells and Traps, which is a narrower rule than printed."
+      }
+    ],
+    "LEGENDARY_KNIGHT_CRITIAS": [
+      {
+        "entry": "ON_SUMMON",
+        "note": "ON_SUMMON fires for any summon mode; the card can only be Special Summoned (by Legend of Heart), so no difference. The attack effect is dropped. The working IGNITION in code is replaced by the on-summon row."
+      }
+    ],
+    "LEGENDARY_KNIGHT_HERMOS": [
+      {
+        "entry": "ON_SUMMON",
+        "note": "ON_SUMMON fires for any summon mode; the card can only be Special Summoned (by Legend of Heart), so no difference. The attack effect is dropped. The working IGNITION in code is replaced by the on-summon row."
+      }
+    ],
+    "LEGENDARY_KNIGHT_TIMAEUS": [
+      {
+        "entry": "ON_SUMMON",
+        "note": "ON_SUMMON fires for any summon mode; the card can only be Special Summoned (by Legend of Heart), so no difference. The attack effect is dropped. The working IGNITION in code is replaced by the on-summon row."
+      }
+    ],
+    "ORICHALCOS_SHUNOROS": [
+      {
+        "entry": "PERMANENT",
+        "note": "Stages are temp stages (refreshed each scan), so the boost follows the opponent's monster count. Dropped: the Level 4 Normal immunity and the IGNITION stand-in. The hand Special Summon is a summon procedure and stays in C."
+      }
+    ],
+    "THUNDER_DRAGON_TITAN": [
+      {
+        "entry": "IGNITION",
+        "note": "Written as a field IGNITION, the way the code runs it today (not the printed hand Quick Effect). Once per turn comes from the IGNITION default (code also marks it used). Gods are skipped by SK_DESTROY, as in the code."
+      }
+    ],
+    "ENLIGHTENMENT_DRAGON": [
+      {
+        "entry": "IGNITION",
+        "note": "Printed Quick Effect is an IGNITION here (own turn only), as the code is today. The printed mill-4 End Phase effect and the destroyed-by-opponent recovery are dropped. Gate: refused when there is no other card on the field and the GYs are empty. Necrovalley would stop the GY banish."
+      }
+    ],
+    "CRIMSON_DRAGON": [
+      {
+        "entry": "ON_SUMMON",
+        "note": "'Mentions Crimson Dragon' is matched by name (name_contains 'Crimson Dragon'), as the legacy code does, so Spell/Trap cards that mention it without the name are missed."
+      }
     ]
   }
 }

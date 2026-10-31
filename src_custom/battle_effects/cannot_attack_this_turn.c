@@ -5,7 +5,6 @@
 #include "duel_helpers.h"
 
 static const u16 sCannotAttackThisTurnIds[] APPEND_RODATA = {
-  BLUE_EYES_ALTERNATIVE_ULTIMATE_DRAGON,
   VENOM_SNAKE,
   VENOM_BOA,
 };

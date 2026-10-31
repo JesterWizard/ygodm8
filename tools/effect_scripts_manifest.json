@@ -1653,7 +1653,17 @@
     {"cardId": "ELEMENTAL_HERO_MARINE_NEOS", "trigger": "IGNITION", "steps": [{"op": "SK_REQUIRE", "opp_hand_min": 1}, {"op": "SK_DISCARD", "who": "OPP", "count": 1}]},
     {"cardId": "ELEMENTAL_HERO_SHINING_NEOS_WINGMAN", "trigger": "ON_BATTLE_DESTROYS", "steps": [{"op": "SK_CHANGE_LP", "who": "OPP", "amount": {"from": "LAST_CARD", "stat": "ATK", "sign": -1}}]},
     {"cardId": "VISION_FUSION", "kind": "SPELL", "trigger": "ACTIVATE", "opt": true, "meta": "NONE", "steps": [{"op": "SK_FUSION_SUMMON", "from": ["HAND", "FIELD"], "materials": "SEND", "filter": {"card_kind": "MONSTER", "color": "FUSION", "name_contains": "HERO"}}]},
-    {"cardId": "VISION_HERO_FARIS", "trigger": "IGNITION", "steps": [{"op": "SK_SEARCH", "count": 1, "filter": {"card_kind": "MONSTER", "name_contains": "Vision HERO"}}]}
+    {"cardId": "VISION_HERO_FARIS", "trigger": "IGNITION", "steps": [{"op": "SK_SEARCH", "count": 1, "filter": {"card_kind": "MONSTER", "name_contains": "Vision HERO"}}]},
+    {"cardId": "THE_UNSTOPPABLE_EXODIA_INCARNATE", "trigger": "ON_STANDBY", "steps": [{"op": "SK_CHANGE_LP", "who": "SELF", "amount": -1000}]},
+    {"cardId": "BLUE_EYES_ALTERNATIVE_ULTIMATE_DRAGON", "trigger": "IGNITION", "steps": [{"op": "SK_DESTROY", "who": "OPP", "zone": "FIELD", "count": 1, "pick": true}]},
+    {"cardId": "EGYPTIAN_GOD_SLIME", "trigger": "RULE", "rules": ["CANNOT_BE_ATTACKED", "UNTARGETABLE_BY_SPELLS"], "grant": {"who": "SELF", "filter": {"card_kind": "MONSTER", "exclude_self": true}}},
+    {"cardId": "LEGENDARY_KNIGHT_CRITIAS", "trigger": "ON_SUMMON", "steps": [{"op": "SK_BANISH", "who": "BOTH", "zone": "SPELL_TRAP", "count": 1, "pick": true, "filter": {"card_kind": "SPELL_OR_TRAP", "face_up_only": true}}]},
+    {"cardId": "LEGENDARY_KNIGHT_HERMOS", "trigger": "ON_SUMMON", "steps": [{"op": "SK_BANISH", "who": "BOTH", "zone": "SPELL_TRAP", "count": 1, "pick": true, "filter": {"card_kind": "SPELL_OR_TRAP", "face_up_only": true}}]},
+    {"cardId": "LEGENDARY_KNIGHT_TIMAEUS", "trigger": "ON_SUMMON", "steps": [{"op": "SK_BANISH", "who": "BOTH", "zone": "SPELL_TRAP", "count": 1, "pick": true, "filter": {"card_kind": "SPELL_OR_TRAP", "face_up_only": true}}]},
+    {"cardId": "ORICHALCOS_SHUNOROS", "trigger": "PERMANENT", "steps": [{"op": "SK_STAGE_PER_COUNT", "who": "OPP", "zone": "MONSTERS", "amount": 2}]},
+    {"cardId": "THUNDER_DRAGON_TITAN", "trigger": "IGNITION", "steps": [{"op": "SK_DESTROY", "who": "BOTH", "zone": "FIELD", "count": 1, "pick": true}]},
+    {"cardId": "ENLIGHTENMENT_DRAGON", "trigger": "IGNITION", "steps": [{"op": "SK_REQUIRE", "lp_min": 2000}, {"op": "SK_CHANGE_LP", "who": "SELF", "amount": -2000}, {"op": "SK_BANISH", "who": "BOTH", "zone": "FIELD", "count": "ALL", "filter": {"exclude_self": true}}, {"op": "SK_BANISH", "who": "BOTH", "zone": "GRAVEYARD", "count": "ALL"}]},
+    {"cardId": "CRIMSON_DRAGON", "trigger": "ON_SUMMON", "opt": true, "steps": [{"op": "SK_SEARCH", "count": 1, "filter": {"card_kind": "SPELL_OR_TRAP", "name_contains": "Crimson Dragon"}}]}
   ],
   "effects": [
     {"cardId": "CARD_NONE", "kind": "SPELL", "type": "CONTINUOUS", "code": "ON_DAMAGE_CALC",

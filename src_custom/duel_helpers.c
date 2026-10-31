@@ -82,7 +82,6 @@
 #include "amazoness_scouts.h"
 #include "amazoness_augusta.h"
 #include "harpie_conductor.h"
-#include "blue_eyes_alternative_ultimate_dragon.h"
 #include "aromalilith_magnolia.h"
 #include "neos_wiseman.h"
 #include "blue_eyes_protect.h"
@@ -174,7 +173,6 @@ u8 EvilHeroMaliciousFiend_CanAttackMonsterZone(struct DuelCard *zone);
 u8 BeastKingBarbaros_ApplyDynamicZoneStats(struct DuelCard *zone);
 void TryBeastKingBarbarosOnMonsterPlacement(struct DuelCard *zone);
 u8 NeoSpacianFlareScarab_ApplyDynamicZoneStats(struct DuelCard *zone);
-u8 OrichalcosShunoros_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 ElementalHeroTheShining_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 ElementalHeroFlareNeos_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 VennominonTheKingOfPoisonousSnakes_ApplyDynamicZoneStats(struct DuelCard *zone);
@@ -732,7 +730,6 @@ enum DuelActionResult Duel_DestroyZone(struct DuelCard *zone, u8 graveyardDuelis
       || SilentMagicianLv8_PreventsDestroy(zone)
       || BlueEyesJetDragon_PreventsDestroy(zone)
       || BlueEyesSolidDragon_PreventsDestroy(zone)
-      || BlueEyesAlternativeUltimateDragon_PreventsDestroy(zone)
       || AmazonessAugusta_PreventsDestroy(zone)
       || HarpieConductor_TryProtectHarpie(zone))
     return DUEL_ACTION_BLOCKED;
@@ -1711,7 +1708,6 @@ static const struct DuelDynamicZoneStat sDynamicZoneStats[] __attribute__((secti
   { THE_WICKED_AVATAR, TheWickedAvatar_ApplyDynamicZoneStats },
   { BEAST_KING_BARBAROS, BeastKingBarbaros_ApplyDynamicZoneStats },
   { NEO_SPACIAN_FLARE_SCARAB, NeoSpacianFlareScarab_ApplyDynamicZoneStats },
-  { ORICHALCOS_SHUNOROS, OrichalcosShunoros_ApplyDynamicZoneStats },
   { EVIL_HERO_DARK_GAIA, EvilHeroDarkGaia_ApplyDynamicZoneStats },
   { ELEMENTAL_HERO_THE_SHINING, ElementalHeroTheShining_ApplyDynamicZoneStats },
   { ELEMENTAL_HERO_FLARE_NEOS, ElementalHeroFlareNeos_ApplyDynamicZoneStats },
@@ -3308,7 +3304,6 @@ u8 Duel_SpellMayTargetMonsterZone(struct DuelCard *zone)
       && !ForbiddenDress_IsTargetImmune(zone)
       && !AmazonessScouts_IsTargetImmune(zone)
       && !AmazonessAugusta_IsTargetImmune(zone)
-      && !BlueEyesAlternativeUltimateDragon_IsTargetImmune(zone)
       && !DivineSerpentGeh_IsTargetImmune(zone)
       && !HarpiesPetPhantasmalDragon_IsTargetImmune(zone);
 }

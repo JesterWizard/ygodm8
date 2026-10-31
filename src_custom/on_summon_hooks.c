@@ -27,7 +27,6 @@ void TryLightswornDragonlingOnMonsterPlacement(struct DuelCard *zone, enum DuelS
 void TryMorphtronicEarfonOnMonsterPlacement(struct DuelCard *zone, enum DuelSummonMode mode);
 /* BATCH12 — Round 17 on-summon search wires. */
 void TryDarkMagicianGirlTheMagiciansApprenticeOnMonsterPlacement(struct DuelCard *zone);
-void TryCrimsonDragonOnMonsterPlacement(struct DuelCard *zone, enum DuelSummonMode mode);
 void TryElementalHeroSpiritOfNeosOnMonsterPlacement(struct DuelCard *zone,
                                                     enum DuelSummonMode mode);
 /* BATCH13 — Round 17 Gy-trigger on Lv8 D-HERO SS. */
@@ -76,7 +75,6 @@ void TryOnSummonPlacementHooks(struct DuelCard *zone, enum DuelSummonMode mode)
   TryMorphtronicEarfonOnMonsterPlacement(zone, mode);
   /* BATCH12 */
   TryDarkMagicianGirlTheMagiciansApprenticeOnMonsterPlacement(zone);
-  TryCrimsonDragonOnMonsterPlacement(zone, mode);
   TryElementalHeroSpiritOfNeosOnMonsterPlacement(zone, mode);
   /* BATCH13 */
   TryDestinyHeroDreadnoughtServantOnMonsterPlacement(zone, mode);
