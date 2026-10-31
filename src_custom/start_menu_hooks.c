@@ -24,6 +24,7 @@ void InitTrunkData(void);
 void InitDeckData(void);
 void StatusMenu(void);
 void TrunkMenuMain(void);
+extern u8 gTrunkEraFilterEnabled;
 bool8 IsPlayerDeckFull(void);
 bool32 IsCostWithinCapacity(void);
 u32 IsPlayerDeckNonempty(void);
@@ -364,7 +365,9 @@ static void StartMenuMainVanilla(void) {
     case 1:
       if (gNewButtons & A_BUTTON) {
         PlayMusic(SFX_SELECT);
+        gTrunkEraFilterEnabled = TRUE;
         TrunkMenuMain();
+        gTrunkEraFilterEnabled = FALSE;
         InitStartMenuDataVanilla();
       }
       break;
@@ -463,7 +466,9 @@ static void StartMenuMainMultiDeck(void) {
     case 1:
       if (gNewButtons & A_BUTTON) {
         PlayMusic(SFX_SELECT);
+        gTrunkEraFilterEnabled = TRUE;
         TrunkMenuMain();
+        gTrunkEraFilterEnabled = FALSE;
         PlayerDecks_FlushActive();
         InitStartMenuDataMultiDeck();
       }
@@ -501,6 +506,7 @@ static void StartMenuMain__Impl(void) {
 
 LYN_REPLACE_CHECK(InitStartMenu);
 void InitStartMenu__Replacement(void) {
+  gTrunkEraFilterEnabled = FALSE;
   FadeOutMusic(1);
 
   if (PlayerDecks_IsEnabled() == TRUE)
@@ -525,6 +531,7 @@ void sub_8005C54__Replacement(void) {
 
 LYN_REPLACE_CHECK(InitStartMenuFromScript);
 void InitStartMenuFromScript__Replacement(void) {
+  gTrunkEraFilterEnabled = FALSE;
   if (PlayerDecks_IsEnabled() == TRUE)
     InitStartMenuDataMultiDeck();
   else

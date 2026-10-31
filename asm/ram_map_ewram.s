@@ -154,6 +154,13 @@ _kernel_malloc_ewram gTrunkSubMenuExitRequest, 0x1
 @ Extra deck view active flag (1 = trunk shows extra deck instead of trunk cards).
 _kernel_malloc_ewram gTrunkExtraDeckViewActive, 0x1
 
+@ Trunk era filter (trunk_hooks.c): 0 = all eras, N = only CardEra N-1 is listed (1 byte).
+_kernel_malloc_ewram gTrunkEraFilter, 0x1
+@ Armed latch for the R-tap that cycles gTrunkEraFilter: set on R press, cleared by D-pad or R release (1 byte).
+_kernel_malloc_ewram gTrunkRTapArmed, 0x1
+@ Set only while the out-of-duel trunk menu runs (start_menu_hooks.c brackets TrunkMenuMain); gates the era filter and R-tap (1 byte).
+_kernel_malloc_ewram gTrunkEraFilterEnabled, 0x1
+
 @ -- Player decks --------------------------------------------------------------
 
 .set PLAYER_DECK_CARD_BYTES, 0x50

@@ -80,7 +80,7 @@ def validate_trunk_hooks(source: str, path: Path) -> list[str]:
         return [f"{path}: {exc}"]
 
     try:
-        hide_apply_block = _extract_if_block(apply_body, "TrunkHidesUnownedCards()")
+        hide_apply_block = _extract_if_block(apply_body, "TrunkListIsFiltered()")
     except ValueError as exc:
         errors.append(f"{path}: ApplyTrunkSortCardList: {exc}")
         hide_apply_block = ""
@@ -133,7 +133,7 @@ def validate_trunk_hooks(source: str, path: Path) -> list[str]:
 
     if sort_count_body:
         if (
-            "TrunkHidesUnownedCards() || gRuntimeConfig.dynamic_card_shop_and_trunk_sorting"
+            "TrunkListIsFiltered() || gRuntimeConfig.dynamic_card_shop_and_trunk_sorting"
             not in sort_count_body
         ):
             errors.append(
@@ -158,9 +158,9 @@ def validate_trunk_hooks(source: str, path: Path) -> list[str]:
         build_sort_body = ""
 
     if build_sort_body:
-        if "TrunkHidesUnownedCards()" not in build_sort_body:
+        if "TrunkListIsFiltered()" not in build_sort_body:
             errors.append(
-                f"{path}: BuildTrunkSortCardList must branch on TrunkHidesUnownedCards()"
+                f"{path}: BuildTrunkSortCardList must branch on TrunkListIsFiltered()"
             )
         elif "return;" not in build_sort_body:
             errors.append(

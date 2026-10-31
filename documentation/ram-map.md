@@ -104,6 +104,7 @@ This layout means:
 | Symbol consumers | `src_custom/card_hooks.c`, `src_custom/code_800AC64_hooks.c`, `src_custom/card_shop_hooks.c` | Read and write the symbols defined in the map |
 | Expanded graveyard buffers | `gExpandedGraveyard*`, `gAiSimSaved*`, `gAiBatchCheckpoint*` in `asm/ram_map_ewram.s` | Three EWRAM layers for live GY stacks and AI sim bookkeeping; see [expanded-graveyard.md](expanded-graveyard.md) |
 | Removed-from-play buffers | `gRemovedFromPlay` in `asm/ram_map_ewram.s` | Two 40-card banish lists (80 bytes per duelist); see [removed-from-play.md](removed-from-play.md) |
+| Trunk era filter | `gTrunkEraFilter`, `gTrunkRTapArmed`, `gTrunkEraFilterEnabled` in `asm/ram_map_ewram.s` | Out-of-duel trunk era filter (0 = all, N = CardEra N-1), R-tap arm latch, and the out-of-duel-only gate set around `TrunkMenuMain` in `start_menu_hooks.c`; filter reset in `InitTrunkData__Replacement` |
 
 ## TODO
 

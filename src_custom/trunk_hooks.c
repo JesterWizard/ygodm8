@@ -8,6 +8,7 @@
 #include "generated/card_trunk_generated.inc"
 #include "deck_menu.h"
 #include "duel_helpers.h"
+#include "card_era.h"
 
 extern const unsigned char gStarterTrunk[];
 extern unsigned char gTrunkCardQty[];
@@ -67,6 +68,12 @@ void sub_800ABD0(void);
 void sub_800AA58(unsigned char);
 extern u8 gTrunkSubMenuExitRequest;
 extern u8 gTrunkExtraDeckViewActive;
+extern u8 gTrunkEraFilter;
+extern u8 gTrunkRTapArmed;
+extern u8 gTrunkEraFilterEnabled;
+extern unsigned short gNewButtons;
+extern unsigned short gFilteredInput;
+void UpdateFilteredInput_NoRepeat(void);
 u16 GetSelectedCardWithOffset(u8 offset);
 unsigned IsPlayerDeckNonempty(void);
 
@@ -191,6 +198,20 @@ static bool8 TrunkHidesUnownedCards(void) {
   return gRuntimeConfig.hide_unowned_trunk_cards;
 }
 
+/* Era filter: 0 = all eras; N = only cards whose CardEra is N-1 are listed. */
+#define TRUNK_ERA_FILTER_ALL 0
+
+/* Era filter applies only while the out-of-duel trunk menu is open (gTrunkEraFilterEnabled),
+ * so a stale gTrunkEraFilter can never filter the in-duel trunk. */
+static bool8 TrunkEraFilterActive(void) {
+  return gTrunkEraFilterEnabled == TRUE && gTrunkEraFilter != TRUNK_ERA_FILTER_ALL;
+}
+
+/* True when the trunk list is the compacted visible list (hide-unowned and/or era filter). */
+static bool8 TrunkListIsFiltered(void) {
+  return TrunkHidesUnownedCards() || TrunkEraFilterActive();
+}
+
 static u8 GetDeckQtyForOwnershipTotals(u16 cardId);
 static u8 GetExtraDeckQtyForOwnershipTotals(u16 cardId);
 static void WrapTrunkCursorToList(void);
@@ -259,6 +280,10 @@ static void SetTrunkQtyForCard(u16 cardId, u8 qty) {
 static bool8 CardIsVisibleInTrunkList(u16 cardId) {
   if (cardId == CARD_NONE)
     return FALSE;
+  if (TrunkEraFilterActive() && Card_GetEra(cardId) != gTrunkEraFilter - 1)
+    return FALSE;
+  if (!TrunkHidesUnownedCards())
+    return TRUE;
   /* Match on-screen trunk/main/extra counts (active deck only), not all-deck totals. */
   return GetTrunkQtyForCard(cardId) + GetDeckCardQty(cardId) + ExtraDeck_GetCardQty(cardId) >= 1;
 }
@@ -284,7 +309,7 @@ static void RebuildVisibleTrunkCardList(void) {
   u16 write = 0;
   u16 i;
 
-  if (!TrunkHidesUnownedCards())
+  if (!TrunkListIsFiltered())
     return;
 
   for (i = 0; i < NUM_TRUE_CARDS; i++) {
@@ -324,13 +349,13 @@ static u16 GetFullTrunkCardCount(void) {
 u16 GetTrunkCardCount(void) {
   if (gTrunkExtraDeckViewActive)
     return GetExtraDeckSize();
-  if (TrunkHidesUnownedCards())
+  if (TrunkListIsFiltered())
     return gTrunkVisibleCardCount;
   return GetFullTrunkCardCount();
 }
 
 static u16 GetTrunkSortCardCount(void) {
-  if (TrunkHidesUnownedCards() || gRuntimeConfig.dynamic_card_shop_and_trunk_sorting == TRUE)
+  if (TrunkListIsFiltered() || gRuntimeConfig.dynamic_card_shop_and_trunk_sorting == TRUE)
     return GetTrunkCardCount();
   return NUM_TRUE_CARDS;
 }
@@ -445,14 +470,14 @@ static void RebuildFullTrunkMenuCardList(void) {
   for (cardId = 0; cardId < NUM_TRUE_CARDS; cardId++)
     gTrunkMenu.cards[cardId] = cardId + 1;
 
-  if (!TrunkHidesUnownedCards())
+  if (!TrunkListIsFiltered())
     AppendCustomTrunkCard();
 }
 
 static void BuildTrunkSortCardList(void) {
   u16 i;
 
-  if (TrunkHidesUnownedCards())
+  if (TrunkListIsFiltered())
     return;
 
   for (i = 0; i < NUM_TRUE_CARDS; i++)
@@ -484,7 +509,7 @@ static void FinalizeVisibleTrunkSortCardList(u16 count) {
 static void ApplyTrunkSortCardList(void) {
   u16 i;
 
-  if (TrunkHidesUnownedCards()) {
+  if (TrunkListIsFiltered()) {
     u16 count = gCardSortContext.cardCount;
 
     if (count == 0)
@@ -508,7 +533,7 @@ static u16 GetTrunkMenuCardAtIndex(u16 index) {
   if (gTrunkExtraDeckViewActive)
     return ExtraDeck_GetNthCard(index);
 
-  if (TrunkHidesUnownedCards()) {
+  if (TrunkListIsFiltered()) {
     u16 cardId;
 
     if (index >= gTrunkVisibleCardCount)
@@ -755,6 +780,8 @@ void InitTrunkData__Replacement(void) {
   gTrunkMenu.displayMode = 1;
   gTrunkMenu.sortMode = CARD_SORT_NUMBER;
   gTrunkExtraDeckViewActive = FALSE;
+  gTrunkEraFilter = TRUNK_ERA_FILTER_ALL;
+  gTrunkRTapArmed = 0;
 
   RefreshTrunkOwnershipTotals();
   RebuildVisibleTrunkCardList();
@@ -764,7 +791,7 @@ void InitTrunkData__Replacement(void) {
 LYN_REPLACE_CHECK(TrunkMenuDefaultSort);
 void TrunkMenuDefaultSort__Replacement(void) {
   RefreshTrunkOwnershipTotals();
-  if (TrunkHidesUnownedCards())
+  if (TrunkListIsFiltered())
     RebuildVisibleTrunkCardList();
   else
     RebuildFullTrunkMenuCardList();
@@ -775,7 +802,7 @@ void TrunkMenuDefaultSort__Replacement(void) {
   SortCardsAccordingToContext();
   ApplyTrunkSortCardList();
   gCardSortContext.cardCount = 0;
-  if (!TrunkHidesUnownedCards() && gRuntimeConfig.dynamic_card_shop_and_trunk_sorting == FALSE)
+  if (!TrunkListIsFiltered() && gRuntimeConfig.dynamic_card_shop_and_trunk_sorting == FALSE)
     AppendCustomTrunkCard();
   WrapTrunkCursorToList();
 }
@@ -783,7 +810,7 @@ void TrunkMenuDefaultSort__Replacement(void) {
 LYN_REPLACE_CHECK(ApplyNewSortMode);
 void ApplyNewSortMode__Replacement(unsigned char val) {
   RefreshTrunkOwnershipTotals();
-  if (TrunkHidesUnownedCards())
+  if (TrunkListIsFiltered())
     RebuildVisibleTrunkCardList();
   else
     RebuildFullTrunkMenuCardList();
@@ -794,10 +821,100 @@ void ApplyNewSortMode__Replacement(unsigned char val) {
   SortCardsAccordingToContext();
   ApplyTrunkSortCardList();
   gCardSortContext.cardCount = 0;
-  if (!TrunkHidesUnownedCards() && gRuntimeConfig.dynamic_card_shop_and_trunk_sorting == FALSE)
+  if (!TrunkListIsFiltered() && gRuntimeConfig.dynamic_card_shop_and_trunk_sorting == FALSE)
     AppendCustomTrunkCard();
   gTrunkMenu.currentPos = 0;
   WrapTrunkCursorToList();
+}
+
+/* True when at least one trunk card (vanilla or enabled custom) has the given era. */
+static bool8 TrunkHasCardInEra(u8 era) {
+  u16 i;
+
+  for (i = 1; i <= NUM_TRUE_CARDS; i++)
+    if (Card_GetEra(i) == era)
+      return TRUE;
+#if NUM_CUSTOM_TRUNK_CARDS > 0
+  if (gRuntimeConfig.enable_custom_cards_past_800 == TRUE) {
+    for (i = 0; i < NUM_CUSTOM_TRUNK_CARDS; i++)
+      if (Card_GetEra(gCustomTrunkCards[i]) == era)
+        return TRUE;
+  }
+#endif
+  return FALSE;
+}
+
+/* Advances the era filter ALL -> PRE_GX -> ... -> VRAINS_LATER -> ALL, skipping eras with no
+ * cards in the trunk. Always terminates on ALL at the latest, since the sequence wraps within
+ * CARD_ERA_COUNT + 1 steps. */
+static void TrunkCycleEraFilter(void) {
+  u8 next = gTrunkEraFilter;
+  u8 step;
+
+  if (gTrunkExtraDeckViewActive) {
+    PlayMusic(SFX_FORBIDDEN);
+    return;
+  }
+
+  for (step = 0; step <= CARD_ERA_COUNT; step++) {
+    if (next >= CARD_ERA_COUNT)
+      next = TRUNK_ERA_FILTER_ALL;
+    else
+      next++;
+    if (next == TRUNK_ERA_FILTER_ALL || TrunkHasCardInEra(next - 1))
+      break;
+  }
+
+  gTrunkEraFilter = next;
+  ApplyNewSortMode__Replacement(gTrunkMenu.sortMode);
+  /* ApplyNewSortMode only rebuilds the card array; redraw the rows and upload them like the
+   * D-pad cases of TrunkMenuMain do (the loop's default case only redraws the cursor). */
+  sub_800A3D8(3);
+  sub_800ABB4();
+  PlayMusic(SFX_SELECT);
+}
+
+/* Vanilla body plus an R-tap (press R, release R with no D-pad during the hold) that cycles
+ * the era filter. The R-tap runs only while gTrunkEraFilterEnabled is TRUE; otherwise this is
+ * exactly the vanilla function. */
+int TrunkProcessInput(void);
+LYN_REPLACE_CHECK(TrunkProcessInput);
+int TrunkProcessInput__Replacement(void) {
+  unsigned char i;
+  unsigned short mask;
+  unsigned short ret = 0;
+  UpdateFilteredInput_NoRepeat();
+
+  if (gTrunkEraFilterEnabled == TRUE) {
+    if (gNewButtons & R_BUTTON)
+      gTrunkRTapArmed = 1;
+    if (gPressedButtons & R_BUTTON) {
+      if (gPressedButtons & (DPAD_UP | DPAD_DOWN | DPAD_LEFT | DPAD_RIGHT))
+        gTrunkRTapArmed = 0;
+    } else if (gTrunkRTapArmed) {
+      gTrunkRTapArmed = 0;
+      TrunkCycleEraFilter();
+      return 0;
+    }
+  }
+
+  mask = 1;
+  for (i = 0; i < NUM_BUTTONS; i++) {
+    if (mask & gNewButtons)
+      ret = mask & gNewButtons;
+    mask <<= 1;
+  }
+  mask = 0x10;
+  for (i = 0; i < 4; i++) {
+    if (mask & gFilteredInput)
+      ret = mask & gFilteredInput;
+    mask <<= 1;
+  }
+  if (gFilteredInput & DPAD_UP && gPressedButtons & R_BUTTON)
+    ret = REPEAT_DPAD_UP | REPEAT_R_BUTTON;
+  if (gFilteredInput & DPAD_DOWN && gPressedButtons & R_BUTTON)
+    ret = REPEAT_DPAD_DOWN | REPEAT_R_BUTTON;
+  return ret;
 }
 
 LYN_REPLACE_CHECK(GetNthCardOnScreen);

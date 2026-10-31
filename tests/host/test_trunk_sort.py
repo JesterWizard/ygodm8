@@ -34,7 +34,7 @@ class TrunkSortValidatorTests(unittest.TestCase):
 
         source = (ROOT / "src_custom" / "trunk_hooks.c").read_text(encoding="utf-8")
         apply_body = _extract_function_body(source, "ApplyTrunkSortCardList")
-        hide_block = _extract_if_block(apply_body, "TrunkHidesUnownedCards()")
+        hide_block = _extract_if_block(apply_body, "TrunkListIsFiltered()")
 
         self.assertIn("FinalizeVisibleTrunkSortCardList", hide_block)
         self.assertNotIn("RebuildVisibleTrunkCardList();", hide_block)
