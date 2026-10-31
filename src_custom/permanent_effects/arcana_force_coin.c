@@ -36,10 +36,6 @@ void ArcanaForce_SetCoin(struct DuelCard *zone, u8 heads)
 
 unsigned char ShouldActivateARCANA_FORCE_0_THE_FOOL(void);
 void ActivateARCANA_FORCE_0_THE_FOOL(void);
-unsigned char ShouldActivateARCANA_FORCE_EX_THE_DARK_RULER(void);
-void ActivateARCANA_FORCE_EX_THE_DARK_RULER(void);
-unsigned char ShouldActivateARCANA_FORCE_EX_THE_LIGHT_RULER(void);
-void ActivateARCANA_FORCE_EX_THE_LIGHT_RULER(void);
 unsigned char ShouldActivateARCANA_FORCE_I_THE_MAGICIAN(void);
 void ActivateARCANA_FORCE_I_THE_MAGICIAN(void);
 unsigned char ShouldActivateARCANA_FORCE_III_THE_EMPRESS(void);
@@ -89,14 +85,6 @@ void TryArcanaForceOnSummonCoinHooks(struct DuelCard *zone)
   case ARCANA_FORCE_0_THE_FOOL:
     ArcanaForce_RunSummonCoinIfPending(zone, ARCANA_FORCE_0_THE_FOOL,
                                        ActivateARCANA_FORCE_0_THE_FOOL);
-    break;
-  case ARCANA_FORCE_EX_THE_DARK_RULER:
-    ArcanaForce_RunSummonCoinIfPending(zone, ARCANA_FORCE_EX_THE_DARK_RULER,
-                                       ActivateARCANA_FORCE_EX_THE_DARK_RULER);
-    break;
-  case ARCANA_FORCE_EX_THE_LIGHT_RULER:
-    ArcanaForce_RunSummonCoinIfPending(zone, ARCANA_FORCE_EX_THE_LIGHT_RULER,
-                                       ActivateARCANA_FORCE_EX_THE_LIGHT_RULER);
     break;
   case ARCANA_FORCE_I_THE_MAGICIAN:
     ArcanaForce_RunSummonCoinIfPending(zone, ARCANA_FORCE_I_THE_MAGICIAN,

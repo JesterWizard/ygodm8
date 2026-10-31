@@ -14,7 +14,6 @@
 #include "venom_swamp.h"
 #include "glorious_illusion.h"
 #include "tyrant_wing.h"
-#include "arcana_force_ex_the_dark_ruler.h"
 #include "aurkus_lightsworn_druid.h"
 #include "ehren_lightsworn_monk.h"
 #include "morphtronic_lantron.h"
@@ -442,9 +441,6 @@ void TryActivatingTurnEffects__Replacement(void) {
   if (IsDuelOver() == 1)
     return;
   TryDestroyTyrantWingAtEndPhase();
-  if (IsDuelOver() == 1)
-    return;
-  TryApplyArcanaForceExDarkRulerEndPhase();
   if (IsDuelOver() == 1)
     return;
   TryApplyAurkusEndPhase();

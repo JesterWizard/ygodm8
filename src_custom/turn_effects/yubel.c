@@ -97,25 +97,12 @@ static u8 AiPickYubelTributeTarget(u8 *outRow, u8 *outCol)
   return FindFirstYubelTributeTarget(outRow, outCol);
 }
 
-static u8 GraveyardDuelistForMonsterTurnRow(u8 turnRow)
-{
-  return turnRow == ACTIVE_DUELIST_MONSTER_ROW ? ACTIVE_DUELIST : INACTIVE_DUELIST;
-}
-
 static u8 IsYubelEligibleForEndPhase(const struct DuelCard *zone)
 {
   if (zone->id != YUBEL)
     return FALSE;
 
   /* Attack-position still counts as face-up for End Phase (isFaceUp stays 0 until EOT). */
-  return zone->isFaceUp || !zone->isDefending;
-}
-
-static u8 IsYubelTerrorEligibleForEndPhase(const struct DuelCard *zone)
-{
-  if (zone->id != YUBEL_TERROR_INCARNATE)
-    return FALSE;
-
   return zone->isFaceUp || !zone->isDefending;
 }
 
@@ -238,68 +225,6 @@ void ActivateYubelEndPhase(void)
   BeginYubelEndPhase(zone, ActiveDuelistMonsterFixedRow(), col);
 }
 
-unsigned char ShouldActivateYubelTerrorEndPhase(void)
-{
-  u8 col;
-  u8 row = ActiveDuelistMonsterFixedRow();
-
-  for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
-    struct DuelCard *zone = gFixedZones[row][col];
-
-    if (IsYubelTerrorEligibleForEndPhase(zone))
-      return TRUE;
-  }
-
-  return FALSE;
-}
-
-void ActivateYubelTerrorEndPhase(void)
-{
-  u8 col;
-  u8 selfRow = ActiveDuelistMonsterFixedRow();
-  u8 row;
-  struct DuelCard *selfZone = NULL;
-
-  for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
-    if (IsYubelTerrorEligibleForEndPhase(gFixedZones[selfRow][col])) {
-      selfZone = gFixedZones[selfRow][col];
-      break;
-    }
-  }
-
-  if (selfZone == NULL)
-    return;
-
-  gActiveEffect.turnRow = ACTIVE_DUELIST_MONSTER_ROW;
-  gActiveEffect.col = col;
-  gActiveEffect.cardId = YUBEL_TERROR_INCARNATE;
-
-  Duel_ShowCardEffectText(YUBEL_TERROR_INCARNATE,
-                          CARD_EFFECT_TEXT_YUBEL_TERROR_INCARNATE_POPUP_2);
-
-  if (IsDuelOver() == TRUE)
-    return;
-
-  for (row = OPPONENT_MONSTER_ROW; row <= PLAYER_MONSTER_ROW; row++) {
-    for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
-      struct DuelCard *zone = gTurnZones[row][col];
-
-      if (zone == selfZone || zone->id == CARD_NONE)
-        continue;
-
-      if (GetTypeGroup(zone->id) != TYPE_GROUP_MONSTER)
-        continue;
-
-      if (IsGodCard(zone->id))
-        continue;
-
-      if (Duel_DestroyZone(zone, GraveyardDuelistForMonsterTurnRow(row), TRUE)
-          == DUEL_ACTION_DUEL_OVER)
-        return;
-    }
-  }
-}
-
 void TryApplyYubelEndPhaseEffect(void)
 {
   u8 col;
@@ -313,30 +238,6 @@ void TryApplyYubelEndPhaseEffect(void)
     return;
 
   BeginYubelEndPhase(zone, ActiveDuelistMonsterFixedRow(), col);
-}
-
-static u8 TryApplyYubelTerrorEndPhaseEffectInternal(void)
-{
-  u8 col;
-  u8 row = ActiveDuelistMonsterFixedRow();
-
-  for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
-    if (!IsYubelTerrorEligibleForEndPhase(gFixedZones[row][col]))
-      continue;
-
-    ActivateYubelTerrorEndPhase();
-    return TRUE;
-  }
-
-  return FALSE;
-}
-
-void TryApplyYubelTerrorEndPhaseEffect(void)
-{
-  if (IsDuelOver() == TRUE || gAiSimInBatch)
-    return;
-
-  TryApplyYubelTerrorEndPhaseEffectInternal();
 }
 
 void ResolveYubelEndPhaseEffectsAtTurnEnd(void)
@@ -353,9 +254,6 @@ void ResolveYubelEndPhaseEffectsAtTurnEnd(void)
     if (gDuelCursor.state == DUEL_CURSOR_YUBEL_TRIBUTE_TARGET)
       return;
   }
-
-  if (TryApplyYubelTerrorEndPhaseEffectInternal())
-    gYubelEndPhaseResolvedThisTurn = TRUE;
 }
 
 u8 Yubel_ConfirmTurnEndFromMenu(void)

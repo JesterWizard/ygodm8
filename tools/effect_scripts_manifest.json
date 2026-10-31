@@ -1219,7 +1219,175 @@
     {"cardId": "DESTINY_HERO_DEFENDER", "trigger": "ON_END_PHASE", "while": {"self_position": "DEFENSE"}, "steps": [{"op": "SK_DRAW", "who": "OPP", "count": 1}]},
     {"cardId": "ELEMENTAL_HERO_LADY_HEAT", "trigger": "ON_END_PHASE", "steps": [{"op": "SK_CHANGE_LP_PER_COUNT", "who": "OPP", "count_who": "SELF", "zone": "MONSTERS", "each": -200, "filter": {"card_kind": "MONSTER", "face_up_only": true, "name_contains": "Elemental HERO"}}]},
     {"cardId": "EVIL_DRAGON_ANANTA", "trigger": "ON_END_PHASE", "steps": [{"op": "SK_DESTROY", "who": "BOTH", "zone": "FIELD", "count": 1, "pick": true}]},
-    {"cardId": "JAIN_LIGHTSWORN_PALADIN", "trigger": "ON_END_PHASE", "opt": true, "steps": [{"op": "SK_MILL", "who": "SELF", "count": 2}]}
+    {"cardId": "JAIN_LIGHTSWORN_PALADIN", "trigger": "ON_END_PHASE", "opt": true, "steps": [{"op": "SK_MILL", "who": "SELF", "count": 2}]},
+    {
+      "cardId": "YUBEL_TERROR_INCARNATE",
+      "trigger": "ON_END_PHASE",
+      "steps": [
+        {
+          "op": "SK_DESTROY",
+          "who": "BOTH",
+          "zone": "MONSTERS",
+          "count": "ALL",
+          "filter": {
+            "card_kind": "MONSTER",
+            "exclude_self": true
+          }
+        }
+      ]
+    },
+    {
+      "cardId": "RYKO_LIGHTSWORN_HUNTER",
+      "trigger": "ON_FLIP",
+      "fires_without_target": true,
+      "steps": [
+        {
+          "op": "SK_DESTROY",
+          "who": "BOTH",
+          "zone": "FIELD",
+          "count": 1,
+          "pick": true,
+          "filter": {
+            "card_kind": "ANY"
+          }
+        },
+        {
+          "op": "SK_MILL",
+          "who": "SELF",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "cardId": "DARK_HORUS",
+      "trigger": "ON_OPP_ACTIVATE",
+      "while": {
+        "opp_turn": true
+      },
+      "steps": [
+        {
+          "op": "SK_SPECIAL_SUMMON",
+          "from": "GRAVEYARD",
+          "count": 1,
+          "filter": {
+            "card_kind": "MONSTER",
+            "attribute": "SHADOW",
+            "level_min": 4,
+            "level_max": 4
+          }
+        }
+      ]
+    },
+    {
+      "cardId": "ELEMENTAL_HERO_OCEAN",
+      "trigger": "ON_STANDBY",
+      "opt": true,
+      "steps": [
+        {
+          "op": "SK_RETURN_TO_HAND",
+          "who": "SELF",
+          "zone": "MONSTERS",
+          "count": 1,
+          "pick": true,
+          "filter": {
+            "card_kind": "MONSTER",
+            "name_contains": "Elemental HERO"
+          }
+        }
+      ]
+    },
+    {
+      "cardId": "ELEMENTAL_HERO_WOODSMAN",
+      "trigger": "ON_STANDBY",
+      "opt": true,
+      "steps": [
+        {
+          "op": "SK_SEARCH",
+          "count": 1,
+          "filter": {
+            "card_id": "POLYMERIZATION"
+          }
+        }
+      ]
+    },
+    {
+      "cardId": "THE_AGENT_OF_WISDOM_MERCURY",
+      "trigger": "ON_STANDBY",
+      "steps": [
+        {
+          "op": "SK_REQUIRE",
+          "who": "SELF",
+          "hand_max": 0
+        },
+        {
+          "op": "SK_DRAW",
+          "who": "SELF",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "cardId": "ARCANA_FORCE_EX_THE_DARK_RULER",
+      "trigger": "ON_SUMMON",
+      "steps": [
+        {
+          "op": "SK_COIN"
+        },
+        {
+          "op": "SK_DESTROY",
+          "who": "BOTH",
+          "zone": "FIELD",
+          "count": "ALL",
+          "filter": {
+            "exclude_self": true
+          }
+        }
+      ]
+    },
+    {
+      "cardId": "ARCANA_FORCE_EX_THE_LIGHT_RULER",
+      "trigger": "ON_SUMMON",
+      "steps": [
+        {
+          "op": "SK_COIN"
+        },
+        {
+          "op": "SK_ADD_FROM_GY",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "cardId": "CAIUS_THE_SHADOW_MONARCH",
+      "trigger": "ON_SUMMON",
+      "steps": [
+        {
+          "op": "SK_BANISH",
+          "who": "BOTH",
+          "zone": "FIELD",
+          "count": 1,
+          "pick": true,
+          "filter": {
+            "card_kind": "ANY",
+            "exclude_self": true
+          }
+        }
+      ]
+    },
+    {
+      "cardId": "ELEMENTAL_HERO_STRATOS",
+      "trigger": "ON_SUMMON",
+      "steps": [
+        {
+          "op": "SK_SEARCH",
+          "count": 1,
+          "filter": {
+            "card_kind": "MONSTER",
+            "name_contains": "HERO"
+          }
+        }
+      ]
+    }
   ],
   "effects": [
     {"cardId": "CARD_NONE", "kind": "SPELL", "type": "CONTINUOUS", "code": "ON_DAMAGE_CALC",

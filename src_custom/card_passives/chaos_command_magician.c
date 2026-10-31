@@ -5,7 +5,6 @@
 #include "duel_helpers.h"
 #include "yubel.h"
 #include "blowback_dragon.h"
-#include "caius_the_shadow_monarch.h"
 #include "dark_magician_knight.h"
 #include "harpies_pet_baby_dragon.h"
 #include "invader_of_the_throne.h"
@@ -52,7 +51,6 @@ static u8 IsMonsterEffectTargetingCursorState(u8 state)
     case DUEL_CURSOR_INVADER_OF_THE_THRONE_TARGET:
     case DUEL_CURSOR_DARK_MAGICIAN_KNIGHT_TARGET:
     case DUEL_CURSOR_ZABORG_THE_THUNDER_MONARCH_TARGET:
-    case DUEL_CURSOR_CAIUS_THE_SHADOW_MONARCH_TARGET:
     case DUEL_CURSOR_MOBIUS_THE_FROST_MONARCH_TARGET:
     case DUEL_CURSOR_HARPIES_PET_BABY_DRAGON_TARGET:
     case DUEL_CURSOR_BLOWBACK_DRAGON_TARGET:

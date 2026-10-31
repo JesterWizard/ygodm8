@@ -9,7 +9,6 @@
 #include "pyramid_of_light.h"
 #include "dark_magician_knight.h"
 #include "zaborg_the_thunder_monarch.h"
-#include "caius_the_shadow_monarch.h"
 #include "mobius_the_frost_monarch.h"
 #include "elemental_hero_core.h"
 #include "moister_creature.h"
@@ -70,8 +69,6 @@ unsigned char ShouldActivatePetenTheDarkClown(void);
 void ActivatePetenTheDarkClown(void);
 unsigned char ShouldActivateYubelEvolution(void);
 void ActivateYubelEvolution(void);
-unsigned char ShouldActivateYubelTerrorEvolution(void);
-void ActivateYubelTerrorEvolution(void);
 unsigned char ShouldActivateGiantRat(void);
 void ActivateGiantRat(void);
 unsigned char ShouldActivateGrenMajuDaEiza(void);
@@ -203,10 +200,6 @@ unsigned char ShouldActivateYOWIE(void);
 void ActivateYOWIE(void);
 unsigned char ShouldActivateARCANA_FORCE_0_THE_FOOL(void);
 void ActivateARCANA_FORCE_0_THE_FOOL(void);
-unsigned char ShouldActivateARCANA_FORCE_EX_THE_DARK_RULER(void);
-void ActivateARCANA_FORCE_EX_THE_DARK_RULER(void);
-unsigned char ShouldActivateARCANA_FORCE_EX_THE_LIGHT_RULER(void);
-void ActivateARCANA_FORCE_EX_THE_LIGHT_RULER(void);
 unsigned char ShouldActivateARCANA_FORCE_I_THE_MAGICIAN(void);
 void ActivateARCANA_FORCE_I_THE_MAGICIAN(void);
 unsigned char ShouldActivateARCANA_FORCE_III_THE_EMPRESS(void);
@@ -312,11 +305,6 @@ static const PermanentEffectOverride sPermanentEffectOverrides[] __attribute__((
     .activate = ActivateZaborgTheThunderMonarch,
   },
   {
-    .cardId = CAIUS_THE_SHADOW_MONARCH,
-    .shouldActivate = ShouldActivateCaiusTheShadowMonarch,
-    .activate = ActivateCaiusTheShadowMonarch,
-  },
-  {
     .cardId = ELEMENTAL_HERO_CORE,
     .shouldActivate = ShouldActivateElementalHeroCore,
     .activate = ActivateElementalHeroCore,
@@ -355,11 +343,6 @@ static const PermanentEffectOverride sPermanentEffectOverrides[] __attribute__((
     .cardId = YUBEL,
     .shouldActivate = ShouldActivateYubelEvolution,
     .activate = ActivateYubelEvolution,
-  },
-  {
-    .cardId = YUBEL_TERROR_INCARNATE,
-    .shouldActivate = ShouldActivateYubelTerrorEvolution,
-    .activate = ActivateYubelTerrorEvolution,
   },
   {
     .cardId = GIANT_RAT,
@@ -680,16 +663,6 @@ static const PermanentEffectOverride sPermanentEffectOverrides[] __attribute__((
     .cardId = ARCANA_FORCE_0_THE_FOOL,
     .shouldActivate = ShouldActivateARCANA_FORCE_0_THE_FOOL,
     .activate = ActivateARCANA_FORCE_0_THE_FOOL,
-  },
-  {
-    .cardId = ARCANA_FORCE_EX_THE_DARK_RULER,
-    .shouldActivate = ShouldActivateARCANA_FORCE_EX_THE_DARK_RULER,
-    .activate = ActivateARCANA_FORCE_EX_THE_DARK_RULER,
-  },
-  {
-    .cardId = ARCANA_FORCE_EX_THE_LIGHT_RULER,
-    .shouldActivate = ShouldActivateARCANA_FORCE_EX_THE_LIGHT_RULER,
-    .activate = ActivateARCANA_FORCE_EX_THE_LIGHT_RULER,
   },
   {
     .cardId = ARCANA_FORCE_I_THE_MAGICIAN,

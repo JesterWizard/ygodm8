@@ -18,7 +18,6 @@
 #include "spirit_ryu.h"
 #include "graveyard_effects.h"
 #include "tyrant_wing.h"
-#include "arcana_force_ex_the_dark_ruler.h"
 #include "destiny_hero_double_dude.h"
 #include "extra_attack_unk4.h"
 #include "cyber_twin_dragon.h"
@@ -206,7 +205,6 @@ void TryResumeInterruptedAttackAfterDrainingShield(void)
                              : gTurnZones[sAttackResume.defenderRow][sAttackResume.defenderCol]);
   TryUnlockDForcePlasmaForSecondAttack(attacker);
   TryUnlockTyrantWingForSecondAttack(attacker);
-  TryUnlockArcanaForceExDarkRulerForSecondAttack(attacker);
   TryUnlockDestinyHeroDoubleDudeForSecondAttack(attacker);
   TryUnlockUnk4MarkedExtraAttack(attacker);
   {

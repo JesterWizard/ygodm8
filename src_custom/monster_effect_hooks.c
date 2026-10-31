@@ -40,8 +40,6 @@
 #include "elemental_hero_tempest.h"
 #include "elemental_hero_wildedge.h"
 #include "elemental_hero_thunder_giant.h"
-#include "elemental_hero_woodsman.h"
-#include "elemental_hero_ocean.h"
 #include "elemental_hero_neos_alius.h"
 #include "elemental_hero_great_tornado.h"
 #include "the_wicked_dreadroot.h"
@@ -196,8 +194,6 @@ unsigned char CanActivateMOLTEN_ZOMBIE(void);
 void ActivateMOLTEN_ZOMBIEEffect(void);
 unsigned char CanActivateTHE_AGENT_OF_JUDGMENT_SATURN(void);
 void ActivateTHE_AGENT_OF_JUDGMENT_SATURNEffect(void);
-unsigned char CanActivateTHE_AGENT_OF_WISDOM_MERCURY(void);
-void ActivateTHE_AGENT_OF_WISDOM_MERCURYEffect(void);
 unsigned char CanActivateTHE_LEGENDARY_EXODIA_INCARNATE(void);
 void ActivateTHE_LEGENDARY_EXODIA_INCARNATEEffect(void);
 unsigned char CanActivateTHUNDER_DRAGON_TITAN(void);
@@ -526,8 +522,6 @@ unsigned char CanActivateRESCUE_RABBIT(void);
 void ActivateRESCUE_RABBITEffect(void);
 unsigned char CanActivateRINYAN_LIGHTSWORN_ROGUE(void);
 void ActivateRINYAN_LIGHTSWORN_ROGUEEffect(void);
-unsigned char CanActivateRYKO_LIGHTSWORN_HUNTER(void);
-void ActivateRYKO_LIGHTSWORN_HUNTEREffect(void);
 unsigned char CanActivateRYKO_TWILIGHTSWORN_FIGHTER(void);
 void ActivateRYKO_TWILIGHTSWORN_FIGHTEREffect(void);
 unsigned char CanActivateTEST_BEAR(void);
@@ -598,8 +592,6 @@ unsigned char CanActivateCYBER_DRAGON_INFINITY(void);
 void ActivateCYBER_DRAGON_INFINITYEffect(void);
 unsigned char CanActivateCYBER_SLASH_HARPY_LADY(void);
 void ActivateCYBER_SLASH_HARPY_LADYEffect(void);
-unsigned char CanActivateDARK_HORUS(void);
-void ActivateDARK_HORUSEffect(void);
 unsigned char CanActivateDARK_MAGICIAN_GIRL_THE_MAGICIANS_APPRENTICE(void);
 void ActivateDARK_MAGICIAN_GIRL_THE_MAGICIANS_APPRENTICEEffect(void);
 unsigned char CanActivateBOOT_UP_SOLDIER_DREAD_DYNAMO(void);
@@ -1210,12 +1202,6 @@ unsigned char CanActivateMonsterEffect(void) {
       case MONSTER_EFFECT_ELEMENTAL_HERO_THUNDER_GIANT:
         canActivate = CanActivateElementalHeroThunderGiant();
         break;
-      case MONSTER_EFFECT_ELEMENTAL_HERO_WOODSMAN:
-        canActivate = CanActivateElementalHeroWoodsman();
-        break;
-      case MONSTER_EFFECT_ELEMENTAL_HERO_OCEAN:
-        canActivate = CanActivateElementalHeroOcean();
-        break;
       case MONSTER_EFFECT_ELEMENTAL_HERO_TERRA_FIRMA:
         canActivate = CanActivateElementalHeroTerraFirma();
         break;
@@ -1486,16 +1472,6 @@ static void ActivateMonsterEffectBody(struct DuelCard *zone)
 
   if (gCardInfo.monsterEffect == MONSTER_EFFECT_ELEMENTAL_HERO_THUNDER_GIANT) {
     ActivateElementalHeroThunderGiantEffect();
-    return;
-  }
-
-  if (gCardInfo.monsterEffect == MONSTER_EFFECT_ELEMENTAL_HERO_WOODSMAN) {
-    ActivateElementalHeroWoodsmanEffect();
-    return;
-  }
-
-  if (gCardInfo.monsterEffect == MONSTER_EFFECT_ELEMENTAL_HERO_OCEAN) {
-    ActivateElementalHeroOceanEffect();
     return;
   }
 
@@ -1905,8 +1881,6 @@ void MonsterActionMenu__Replacement(void) {
           || zone->id == ELEMENTAL_HERO_TEMPEST
           || zone->id == ELEMENTAL_HERO_WILDEDGE
           || zone->id == ELEMENTAL_HERO_THUNDER_GIANT
-          || zone->id == ELEMENTAL_HERO_WOODSMAN
-          || zone->id == ELEMENTAL_HERO_OCEAN
           || zone->id == ELEMENTAL_HERO_TERRA_FIRMA
           || zone->id == ELEMENTAL_HERO_PLASMA_VICE
           || zone->id == ELEMENTAL_HERO_NEOS_ALIUS
@@ -2116,10 +2090,6 @@ FAILED:
   }
   if (gMonEffect.id == THE_AGENT_OF_JUDGMENT_SATURN) {
     ActivateTHE_AGENT_OF_JUDGMENT_SATURNEffect();
-    return;
-  }
-  if (gMonEffect.id == THE_AGENT_OF_WISDOM_MERCURY) {
-    ActivateTHE_AGENT_OF_WISDOM_MERCURYEffect();
     return;
   }
   if (gMonEffect.id == THE_LEGENDARY_EXODIA_INCARNATE) {
@@ -2778,10 +2748,6 @@ FAILED:
     ActivateRINYAN_LIGHTSWORN_ROGUEEffect();
     return;
   }
-  if (gMonEffect.id == RYKO_LIGHTSWORN_HUNTER) {
-    ActivateRYKO_LIGHTSWORN_HUNTEREffect();
-    return;
-  }
   if (gMonEffect.id == RYKO_TWILIGHTSWORN_FIGHTER) {
     ActivateRYKO_TWILIGHTSWORN_FIGHTEREffect();
     return;
@@ -2920,10 +2886,6 @@ FAILED:
   }
   if (gMonEffect.id == CYBER_SLASH_HARPY_LADY) {
     ActivateCYBER_SLASH_HARPY_LADYEffect();
-    return;
-  }
-  if (gMonEffect.id == DARK_HORUS) {
-    ActivateDARK_HORUSEffect();
     return;
   }
   if (gMonEffect.id == DARK_MAGICIAN_GIRL_THE_MAGICIANS_APPRENTICE) {

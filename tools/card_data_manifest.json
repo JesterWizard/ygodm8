@@ -17798,10 +17798,10 @@
       "password": [9, 7, 4, 8, 9, 7, 0, 1],
       "description": {
         "symbol": "gDescription_CaiusTheShadowMonarch",
-        "pages": "2 Tuners + Red Dragon Archfiend This card gains 500 ATK for each Tuner monster in your Graveyard. Cannot be destroyed by an opponent's card effects. When an opponent's monster declares an attack: You can target the attacking monster; banish this card, and if you do, negate that attack. During the next End Phase: Special Summon this card banished by this effect."
+        "pages": "When this card is Tribute Summoned: target and banish 1 card on the field."
       },
       "effect_texts": {
-        "popup_1": "When Tribute Summoned, target and banish 1 card. If DARK, inflict 1000 damage."
+        "popup_1": "When this card is Tribute Summoned: target and banish 1 card on the field."
       }
     },
     {
@@ -18877,19 +18877,18 @@
       "attribute": "ATTRIBUTE_EARTH",
       "type": "TYPE_WARRIOR",
       "color": "EFFECT_CARD",
-      "monsterEffect": "MONSTER_EFFECT_ELEMENTAL_HERO_WOODSMAN",
+      "monsterEffect": 0,
       "spellEffect": 2,
       "trapEffect": 0,
       "cost": 319,
       "password": [7, 5, 4, 3, 4, 6, 9, 5],
       "description": {
         "symbol": "gDescription_ElementalHeroWoodsman",
-        "pages": "Once per turn, during your Standby Phase: You can add 1 Polymerization from your Deck or Graveyard to your hand."
+        "pages": "Once per turn, during your Standby Phase: You can add 1 Polymerization from your Deck to your hand."
       },
       "effect_texts": {
-        "popup_1": "Add 1 Polymerization from your Deck or Graveyard to your hand."
-      },
-      "effect_usage": "once_per_turn"
+        "popup_1": "Once per turn, during your Standby Phase: You can add 1 Polymerization from your Deck to your hand."
+      }
     },
     {
       "card_const": "ELEMENTAL_HERO_OCEAN",
@@ -18900,19 +18899,18 @@
       "attribute": "ATTRIBUTE_WATER",
       "type": "TYPE_WARRIOR",
       "color": "EFFECT_CARD",
-      "monsterEffect": "MONSTER_EFFECT_ELEMENTAL_HERO_OCEAN",
+      "monsterEffect": 0,
       "spellEffect": 2,
       "trapEffect": 0,
       "cost": 161,
       "password": [3, 7, 1, 9, 5, 8, 6, 1],
       "description": {
         "symbol": "gDescription_ElementalHeroOcean",
-        "pages": "Once per turn, during your Standby Phase: You can target 1 HERO monster you control or in your Graveyard; return that target to the hand."
+        "pages": "Once per turn, during your Standby Phase: You can target 1 HERO monster you control; return that target to the hand."
       },
       "effect_texts": {
-        "popup_1": "Once per turn, you can target 1 HERO monster on your field or in your Graveyard and return it to your hand."
-      },
-      "effect_usage": "once_per_turn"
+        "popup_1": "Once per turn, during your Standby Phase: You can target 1 HERO monster you control; return that target to the hand."
+      }
     },
     {
       "card_const": "ELEMENTAL_HERO_HEAT",
@@ -19592,11 +19590,10 @@
       "password": [4, 0, 0, 4, 4, 9, 1, 8],
       "description": {
         "symbol": "gDescription_ElementalHeroStratos",
-        "pages": "When this card is Normal or Special Summoned: You can activate 1 of these effects. Destroy Spells/Traps on the field, up to the number of HERO monsters you control, except this card. Add 1 HERO monster from your Deck to your hand."
+        "pages": "When this card is Normal or Special Summoned: Add 1 HERO monster from your Deck to your hand."
       },
       "effect_texts": {
-        "popup_1": "Add 1 HERO monster from your Deck to your hand.",
-        "popup_2": "Destroy Spell/Trap Cards up to the number of other HERO monsters you control."
+        "popup_1": "When this card is Normal or Special Summoned: Add 1 HERO monster from your Deck to your hand."
       }
     },
     {
@@ -20316,12 +20313,10 @@
       "password": [0, 4, 7, 7, 9, 0, 9, 1],
       "description": {
         "symbol": "gDescription_YubelTerrorIncarnate",
-        "pages": "Cannot be Normal Summoned or Set. Must be Special Summoned by Yubel, and cannot be Special Summoned by other ways. This card cannot be destroyed by battle. You take no Battle Damage from battles involving this card. Before damage calculation, when this face-up Attack Position card is attacked by an opponent's monster: Inflict damage to your opponent equal to that monster's ATK. During your End Phase: Destroy all other monsters on the field. When this face-up card leaves the field: You can Special Summon 1 Yubel - The Ultimate Nightmare from your hand, Deck, or Graveyard."
+        "pages": "Cannot be Normal Summoned or Set. Must be Special Summoned by Yubel, and cannot be Special Summoned by other ways. This card cannot be destroyed by battle. You take no Battle Damage from battles involving this card. During your End Phase: Destroy all other monsters on the field."
       },
       "effect_texts": {
-        "popup_1": "Deal the battle damage back to your opponent.",
-        "popup_2": "At your turn end, destroy all other monsters.",
-        "popup_3": "Summon Yubel - The Ultimate Nightmare from your hand, Deck, or GY."
+        "popup_1": "During your End Phase: Destroy all other monsters on the field."
       }
     },
     {
@@ -25663,10 +25658,10 @@
       "password": [3, 8, 7, 3, 0, 2, 2, 6],
       "description": {
         "symbol": "gDescription_TheAgentOfWisdomMercury",
-        "pages": "During your Standby Phase, if you controlled this face-up card and had no cards in your hand at the end of the opponent's last End Phase: Draw 1 card."
+        "pages": "During your Standby Phase, if you have no cards in your hand: Draw 1 card."
       },
       "effect_texts": {
-        "popup_1": "During your Standby Phase, if you controlled this face-up card and had no cards in your hand at the end of the opponent's last End Phase: Draw 1 card."
+        "popup_1": "During your Standby Phase, if you have no cards in your hand: Draw 1 card."
       }
     },
     {
@@ -31403,10 +31398,10 @@
       "password": [6, 9, 8, 3, 1, 5, 6, 0],
       "description": {
         "symbol": "gDescription_ArcanaForceExTheDarkRuler",
-        "pages": "Cannot be Normal Summoned/Set. Must be Special Summoned (from your hand) by sending 3 monsters you control to the Graveyard, and cannot be Special Summoned by other ways. When this card is Special Summoned: Toss a coin and gain the appropriate effect. Heads: This card can make a second attack during each Battle Phase, but if it does so using this effect, change it to Defense Position at the end of the Battle Phase. Its battle position cannot be changed until the end of your next turn. Tails: If this card is destroyed, destroy all cards on the field."
+        "pages": "Cannot be Normal Summoned/Set. Must be Special Summoned (from your hand) by sending 3 monsters you control to the Graveyard, and cannot be Special Summoned by other ways. When this card is Summoned, toss a coin: Heads: Destroy all other cards on the field."
       },
       "effect_texts": {
-        "popup_1": "Tribute 3. Coin: wipe field or your cards."
+        "popup_1": "When this card is Summoned, toss a coin: Heads: Destroy all other cards on the field."
       }
     },
     {
@@ -31425,10 +31420,10 @@
       "password": [0, 5, 8, 6, 1, 8, 9, 2],
       "description": {
         "symbol": "gDescription_ArcanaForceExTheLightRuler",
-        "pages": "Cannot be Normal Summoned/Set. Must be Special Summoned (from your hand) by sending 3 monsters you control to the Graveyard, and cannot be Special Summoned by other ways. When this card is Special Summoned: Toss a coin and gain the appropriate effect. Heads: When this card destroys an opponent's monster by battle and sends it to the Graveyard: You can target 1 card in your Graveyard; add that target to your hand. Tails: During either player's turn, when a Spell/Trap Card, or monster effect, that targets this card is activated: This card loses exactly 1000 ATK and you negate the activation, and if you do, destroy it."
+        "pages": "Cannot be Normal Summoned/Set. Must be Special Summoned (from your hand) by sending 3 monsters you control to the Graveyard, and cannot be Special Summoned by other ways. When this card is Summoned, toss a coin: Heads: Add 1 card from your Graveyard to your hand."
       },
       "effect_texts": {
-        "popup_1": "Tribute 3. Coin: protect or negate via send."
+        "popup_1": "When this card is Summoned, toss a coin: Heads: Add 1 card from your Graveyard to your hand."
       }
     },
     {
@@ -34808,10 +34803,10 @@
       "password": [2, 1, 5, 0, 2, 7, 9, 6],
       "description": {
         "symbol": "gDescription_RykoLightswornHunter",
-        "pages": "FLIP: Apply these effects (simultaneously). You can destroy 1 card on the field. Send the top 3 cards of your Deck to the GY."
+        "pages": "FLIP: You can destroy 1 card on the field. Send the top 3 cards of your Deck to the GY."
       },
       "effect_texts": {
-        "popup_1": "FLIP: destroy 1; mill top 3."
+        "popup_1": "FLIP: You can destroy 1 card on the field. Send the top 3 cards of your Deck to the GY."
       }
     },
     {
@@ -36315,11 +36310,10 @@
       "password": [6, 6, 2, 1, 4, 6, 7, 9],
       "description": {
         "symbol": "gDescription_DarkHorus",
-        "pages": "Once per turn, after resolving a Spell Card that was activated during your opponent's Main Phase: You can target 1 Level 4 DARK monster in your Graveyard; Special Summon that target. This card must be face-up on the field to activate and to resolve this effect."
+        "pages": "Once per turn, during your opponent's turn, when a Spell Card is activated: You can Special Summon 1 Level 4 DARK monster from your Graveyard."
       },
       "effect_texts": {
-        "popup_1": "Once per turn, after resolving a Spell Card that was activated during your opponent's Main Phase: You can target 1 Level 4 DARK monster in your Graveyard; Special Summon that target.",
-        "popup_2": "This card must be face-up on the field to activate and to resolve this effect."
+        "popup_1": "Once per turn, during your opponent's turn, when a Spell Card is activated: You can Special Summon 1 Level 4 DARK monster from your Graveyard."
       }
     },
     {

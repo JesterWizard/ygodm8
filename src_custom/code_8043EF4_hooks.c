@@ -68,7 +68,6 @@
 #include "elemental_hero_sunrise.h"
 #include "elemental_hero_blazeman.h"
 #include "deep_sea_diva.h"
-#include "elemental_hero_stratos.h"
 #include "the_suppression_pluto.h"
 #include "hyper_hammerhead.h"
 #include "neo_spacian_grand_mole.h"
@@ -85,7 +84,6 @@
 #include "debug_ruleset.h"
 #include "dark_magician_knight.h"
 #include "zaborg_the_thunder_monarch.h"
-#include "caius_the_shadow_monarch.h"
 #include "mobius_the_frost_monarch.h"
 #include "embodiment_of_apophis.h"
 #include "precious_cards_from_beyond.h"
@@ -114,7 +112,6 @@
 #include "neutron_blast.h"
 #include "extra_attack_unk4.h"
 #include "tyrant_wing.h"
-#include "arcana_force_ex_the_dark_ruler.h"
 #include "destiny_hero_double_dude.h"
 #include "elemental_hero_necroshade.h"
 #include "ancient_gear_advance.h"
@@ -1612,7 +1609,7 @@ void sub_80449D8__Replacement(void)
     if (_summonAnim == TRUE)
       FinishSummonAnimation();
   }
-  /* ponytail: on-summon text after field draw so Blazeman/Stratos is visible. */
+  /* ponytail: on-summon text after field draw so Blazeman is visible. */
   if (placedRow == PLAYER_MONSTER_ROW || placedRow == OPPONENT_MONSTER_ROW) {
     FinishTheTripperMercuryTributeSummon(
         gFixedZones[placedRow][placedCol], placedRow, placedCol);
@@ -1622,7 +1619,6 @@ void sub_80449D8__Replacement(void)
     TryTheWickedDreadrootEffectTextOnMonsterPlacement(gFixedZones[placedRow][placedCol]);
     TryIofielOnMonsterPlacement(gFixedZones[placedRow][placedCol]);
     TryAthenaOnMonsterPlacement(gFixedZones[placedRow][placedCol]);
-    TryElementalHeroStratosOnMonsterPlacement(gFixedZones[placedRow][placedCol]);
     TryTheSuppressionPlutoOnMonsterPlacement(gFixedZones[placedRow][placedCol]);
     TryOnSummonPlacementHooks(
         gFixedZones[placedRow][placedCol],
@@ -1771,8 +1767,6 @@ void sub_8044570__Replacement(void)
       TryUnlockDForcePlasmaForSecondAttack(
           gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]);
       TryUnlockTyrantWingForSecondAttack(
-          gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]);
-      TryUnlockArcanaForceExDarkRulerForSecondAttack(
           gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]);
       TryUnlockDestinyHeroDoubleDudeForSecondAttack(
           gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]);
@@ -1958,8 +1952,6 @@ void TryAttackWithMonster__Replacement(void)
           gFixedZones[gDuelCursor.destY][gDuelCursor.destX]);
       TryUnlockTyrantWingForSecondAttack(
           gFixedZones[gDuelCursor.destY][gDuelCursor.destX]);
-      TryUnlockArcanaForceExDarkRulerForSecondAttack(
-          gFixedZones[gDuelCursor.destY][gDuelCursor.destX]);
       TryUnlockDestinyHeroDoubleDudeForSecondAttack(
           gFixedZones[gDuelCursor.destY][gDuelCursor.destX]);
       TryUnlockNeutronBlastForExtraAttack(
@@ -2071,9 +2063,6 @@ void HandleAButtonAction__Replacement(void)
     case DUEL_CURSOR_ZABORG_THE_THUNDER_MONARCH_TARGET:
       TrySelectZaborgTheThunderMonarchTarget();
       break;
-    case DUEL_CURSOR_CAIUS_THE_SHADOW_MONARCH_TARGET:
-      TrySelectCaiusTheShadowMonarchTarget();
-      break;
     case DUEL_CURSOR_MOBIUS_THE_FROST_MONARCH_TARGET:
       TrySelectMobiusTheFrostMonarchTarget();
       break;
@@ -2181,9 +2170,6 @@ void HandleBButtonAction__Replacement(void)
       break;
     case DUEL_CURSOR_ZABORG_THE_THUNDER_MONARCH_TARGET:
       CancelZaborgTheThunderMonarchTargeting();
-      break;
-    case DUEL_CURSOR_CAIUS_THE_SHADOW_MONARCH_TARGET:
-      CancelCaiusTheShadowMonarchTargeting();
       break;
     case DUEL_CURSOR_MOBIUS_THE_FROST_MONARCH_TARGET:
       CancelMobiusTheFrostMonarchTargeting();

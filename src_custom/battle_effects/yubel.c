@@ -35,12 +35,10 @@ struct YubelActionData {
 
 extern struct YubelActionData sActionData;
 extern u8 gYubelAttackedReflectPending;
-extern u8 gYubelTerrorAttackedReflectPending;
 
 void Yubel_ClearBattlePending(void)
 {
   gYubelAttackedReflectPending = FALSE;
-  gYubelTerrorAttackedReflectPending = FALSE;
 }
 
 u8 Yubel_IsFamilyCard(u16 cardId)
@@ -69,7 +67,7 @@ static u8 ZoneIsFaceUpAtkMonster(struct DuelCard *zone)
 
 static u8 IsYubelReflectCard(u16 cardId)
 {
-  return cardId == YUBEL || cardId == YUBEL_TERROR_INCARNATE;
+  return cardId == YUBEL;
 }
 
 static void InflictBattleBurn(u8 targetDuelist, u16 damage)
@@ -158,17 +156,14 @@ static void ApplyYubelAttackedReflect(void)
 
   InflictBattleBurn(burnTarget, attackerAtk);
 
-  if (defenderCardId == YUBEL)
-    gYubelAttackedReflectPending = TRUE;
-  else
-    gYubelTerrorAttackedReflectPending = TRUE;
+  gYubelAttackedReflectPending = TRUE;
 }
 
 void ResolveYubelAttackedReflectEffect(void)
 {
   u8 hideEffectText;
 
-  if (!gYubelAttackedReflectPending && !gYubelTerrorAttackedReflectPending)
+  if (!gYubelAttackedReflectPending)
     return;
 
   hideEffectText = gHideEffectText;
@@ -177,12 +172,6 @@ void ResolveYubelAttackedReflectEffect(void)
   if (gYubelAttackedReflectPending) {
     gYubelAttackedReflectPending = FALSE;
     Duel_ShowCardEffectText(YUBEL, CARD_EFFECT_TEXT_YUBEL_POPUP_2);
-  }
-
-  if (gYubelTerrorAttackedReflectPending) {
-    gYubelTerrorAttackedReflectPending = FALSE;
-    Duel_ShowCardEffectText(YUBEL_TERROR_INCARNATE,
-                            CARD_EFFECT_TEXT_YUBEL_TERROR_INCARNATE_POPUP_1);
   }
 
   gHideEffectText = hideEffectText;

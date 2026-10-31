@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `1056` effects
+- `1047` effects
 
 ## Tally
 
@@ -140,7 +140,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Witch of The Black Forest` | `src_custom/activated_effects/graveyard_draw_on_destroy.c` |
 | `permanent_effects` | `Slifer The Sky Dragon` | `src_custom/permanent_effects/slifer_the_sky_dragon.c` |
 | `permanent_effects` | `Dark Magician Knight` | `src_custom/permanent_effects/dark_magician_knight.c` |
-| `permanent_effects` | `Caius the Shadow Monarch` | `src_custom/permanent_effects/caius_the_shadow_monarch.c` |
 | `permanent_effects` | `Zaborg the Thunder Monarch` | `src_custom/permanent_effects/zaborg_the_thunder_monarch.c` |
 | `permanent_effects` | `Moister Creature` | `src_custom/permanent_effects/moister_creature.c` |
 | `permanent_effects` | `Great Maju Garzett` | `src_custom/permanent_effects/great_maju_garzett.c` |
@@ -173,7 +172,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Elemental Hero Wildedge` | `src_custom/activated_effects/elemental_hero_wildedge.c` |
 | `activated_effects` | `Elemental Hero Thunder Giant` | `src_custom/activated_effects/elemental_hero_thunder_giant.c` |
 | `activated_effects` | `Chaos Emperor Dragon Envoy Of The End` | `src_custom/activated_effects/chaos_emperor_dragon_envoy_of_the_end.c` |
-| `activated_effects` | `Elemental Hero Ocean` | `src_custom/activated_effects/elemental_hero_ocean.c` |
 | `permanent_effects` | `Elemental Hero The Shining` | `src_custom/permanent_effects/elemental_hero_the_shining.c` |
 | `battle_effects` | `Elemental Hero Inferno` | `src_custom/battle_effects/elemental_hero_inferno.c` |
 | `activated_effects` | `Elemental Hero Necroid Shaman` | `src_custom/activated_effects/elemental_hero_necroid_shaman.c` |
@@ -358,7 +356,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `spell_effects` | `Skyscraper 2 Hero City` | `src_custom/spell_effects/skyscraper_2_hero_city.c` |
 | `spell_effects` | `The A Forces` | `src_custom/spell_effects/the_a_forces.c` |
 | `activated_effects` | `The Agent Of Judgment Saturn` | `src_custom/activated_effects/the_agent_of_judgment_saturn.c` |
-| `activated_effects` | `The Agent Of Wisdom Mercury` | `src_custom/activated_effects/the_agent_of_wisdom_mercury.c` |
 | `spell_effects` | `The Claw Of Hermos` | `src_custom/spell_effects/the_claw_of_hermos.c` |
 | `spell_effects` | `The Eye Of Timaeus` | `src_custom/spell_effects/the_eye_of_timaeus.c` |
 | `spell_effects` | `The Fang Of Critias` | `src_custom/spell_effects/the_fang_of_critias.c` |
@@ -581,8 +578,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `trap_effects` | `Ace Of Wand` | `src_custom/trap_effects/ace_of_wand.c` |
 | `trap_effects` | `Arcana Call` | `src_custom/trap_effects/arcana_call.c` |
 | `permanent_effects` | `Arcana Force 0 The Fool` | `src_custom/permanent_effects/arcana_force_0_the_fool.c` |
-| `permanent_effects` | `Arcana Force Ex The Dark Ruler` | `src_custom/permanent_effects/arcana_force_ex_the_dark_ruler.c` |
-| `permanent_effects` | `Arcana Force Ex The Light Ruler` | `src_custom/permanent_effects/arcana_force_ex_the_light_ruler.c` |
 | `permanent_effects` | `Arcana Force I The Magician` | `src_custom/permanent_effects/arcana_force_i_the_magician.c` |
 | `permanent_effects` | `Arcana Force Iii The Empress` | `src_custom/permanent_effects/arcana_force_iii_the_empress.c` |
 | `permanent_effects` | `Arcana Force Iv The Emperor` | `src_custom/permanent_effects/arcana_force_iv_the_emperor.c` |
@@ -724,7 +719,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Rescue Rabbit` | `src_custom/activated_effects/rescue_rabbit.c` |
 | `trap_effects` | `Reversal Of Fate` | `src_custom/trap_effects/reversal_of_fate.c` |
 | `activated_effects` | `Rinyan Lightsworn Rogue` | `src_custom/activated_effects/rinyan_lightsworn_rogue.c` |
-| `activated_effects` | `Ryko Lightsworn Hunter` | `src_custom/activated_effects/ryko_lightsworn_hunter.c` |
 | `activated_effects` | `Ryko Twilightsworn Fighter` | `src_custom/activated_effects/ryko_twilightsworn_fighter.c` |
 | `permanent_effects` | `Shire Lightsworn Spirit` | `src_custom/permanent_effects/shire_lightsworn_spirit.c` |
 | `spell_effects` | `Solar Recharge` | `src_custom/spell_effects/solar_recharge.c` |
@@ -788,7 +782,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `trap_effects` | `Cross Dimensonal Duel` | `src_custom/trap_effects/cross_dimensonal_duel.c` |
 | `activated_effects` | `Cyber Dragon Infinity` | `src_custom/activated_effects/cyber_dragon_infinity.c` |
 | `activated_effects` | `Cyber Slash Harpy Lady` | `src_custom/activated_effects/cyber_slash_harpy_lady.c` |
-| `activated_effects` | `Dark Horus` | `src_custom/activated_effects/dark_horus.c` |
 | `activated_effects` | `Dark Magician Girl The Magicians Apprentice` | `src_custom/activated_effects/dark_magician_girl_the_magicians_apprentice.c` |
 | `activated_effects` | `Boot Up Soldier Dread Dynamo` | `src_custom/activated_effects/boot_up_soldier_dread_dynamo.c` |
 | `activated_effects` | `Castel The Sky Blaster Musketeer` | `src_custom/activated_effects/castel_the_sky_blaster_musketeer.c` |
@@ -1048,7 +1041,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 || `turn_effects` | `Blue-Eyes Chaos Dragon` | `src_custom/turn_effects/blue_eyes_chaos_dragon.c` |
 || `card_passives` | `Blue-Eyes Chaos Dragon` | `src_custom/god_card_hooks.c` |
 || `permanent_effects` | `The Agent of Force - Mars` | `src_custom/permanent_effects/the_agent_of_force_mars.c` |
-| `activated_effects` | `Elemental HERO Woodsman` | `src_custom/activated_effects/elemental_hero_woodsman.c` |
 | `activated_effects` | `Elemental HERO Blazeman` | `src_custom/activated_effects/elemental_hero_blazeman.c` |
 | `activated_effects` | `Elemental HERO Gaia` | `src_custom/activated_effects/elemental_hero_gaia.c` |
 | `permanent_effects` | `Elemental HERO Flash` | `src_custom/permanent_effects/elemental_hero_flash.c` |
@@ -1063,7 +1055,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `battle_effects` | `Elemental HERO Core` | `src_custom/battle_effects/elemental_hero_core.c` |
 | `permanent_effects` | `Elemental HERO Core` | `src_custom/permanent_effects/elemental_hero_core.c` |
 | `permanent_effects` | `Elemental HERO Captain Gold` | `src_custom/permanent_effects/elemental_hero_captain_gold.c` |
-| `activated_effects` | `Elemental HERO Stratos` | `src_custom/activated_effects/elemental_hero_stratos.c` |
 | `permanent_effects` | `Chimeratech Overdragon` | `src_custom/permanent_effects/chimeratech_overdragon.c` |
 | `permanent_effects` | `Zeriel` | `src_custom/permanent_effects/zeriel.c` |
 | `permanent_effects` | `Shatiel` | `src_custom/permanent_effects/shatiel.c` |

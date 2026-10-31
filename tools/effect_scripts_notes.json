@@ -144,6 +144,12 @@
         "note": "B3b: fires at the turn boundary into the opponent's turn (the copy sits on the side whose turn just ended), so the opponent takes 500 at their own Standby Phase. Per face-up copy."
       }
     ],
+    "CAIUS_THE_SHADOW_MONARCH": [
+      {
+        "entry": "ON_SUMMON",
+        "note": "Suggested: When this card is Tribute Summoned, target and banish 1 card on the field. The DARK 1000 damage rider is dropped (no attribute test on the banished card)."
+      }
+    ],
     "CLOCK_TOWER_PRISON": [
       {
         "note": "a0=1 set unk4=a1 (0)"
@@ -321,6 +327,12 @@
         "note": "Suggested: During each of your End Phases: inflict 200 damage to your opponent for each face-up Elemental HERO monster you control."
       }
     ],
+    "ELEMENTAL_HERO_OCEAN": [
+      {
+        "entry": "ON_STANDBY",
+        "note": "Suggested: Once per turn, during your Standby Phase: return 1 Elemental HERO monster you control to your hand. The Graveyard target is dropped (no return-from-GY step)."
+      }
+    ],
     "ELEMENTAL_HERO_SHINING_FLARE_WINGMAN": [
       {
         "entry": "ON_BATTLE_DESTROYS",
@@ -331,6 +343,12 @@
       {
         "entry": "ON_BATTLE_DESTROYS",
         "note": "Suggested: When this card destroys a monster by battle and sends it to the Graveyard: gain LP equal to that monster's ATK."
+      }
+    ],
+    "ELEMENTAL_HERO_WOODSMAN": [
+      {
+        "entry": "ON_STANDBY",
+        "note": "Suggested: Once per turn, during your Standby Phase: add 1 Polymerization from your Deck to your hand. The Graveyard fallback is dropped (no either-zone search step)."
       }
     ],
     "ETERNAL_DROUGHT": [

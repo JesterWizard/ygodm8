@@ -29,7 +29,6 @@
 #include "neutron_blast.h"
 #include "extra_attack_unk4.h"
 #include "tyrant_wing.h"
-#include "arcana_force_ex_the_dark_ruler.h"
 #include "destiny_hero_double_dude.h"
 #include "aroma_gardening.h"
 #include "flavian_colosseum_of_the_gladiator_beasts.h"
@@ -266,7 +265,6 @@ static void AiAttackDirect(struct DuelCard *attacker) {
   TryUnlockAmazonessCallForNextAttack(attacker, NULL);
   TryUnlockDForcePlasmaForSecondAttack(attacker);
   TryUnlockTyrantWingForSecondAttack(attacker);
-  TryUnlockArcanaForceExDarkRulerForSecondAttack(attacker);
   TryUnlockDestinyHeroDoubleDudeForSecondAttack(attacker);
   TryUnlockNeutronBlastForExtraAttack(attacker);
   TryUnlockUnk4MarkedExtraAttack(attacker);
@@ -349,7 +347,6 @@ static void AiAttackMonster(struct DuelCard *attacker, struct DuelCard *defender
   TryUnlockAmazonessCallForNextAttack(attacker, defender);
   TryUnlockDForcePlasmaForSecondAttack(attacker);
   TryUnlockTyrantWingForSecondAttack(attacker);
-  TryUnlockArcanaForceExDarkRulerForSecondAttack(attacker);
   TryUnlockDestinyHeroDoubleDudeForSecondAttack(attacker);
   TryUnlockNeutronBlastForExtraAttack(attacker);
   TryUnlockUnk4MarkedExtraAttack(attacker);

@@ -66,7 +66,6 @@
 #include "athena.h"
 #include "archlord_kristya.h"
 #include "crimson_blader.h"
-#include "elemental_hero_stratos.h"
 #include "the_suppression_pluto.h"
 #include "elemental_hero_core.h"
 #include "summon_animations.h"
@@ -519,12 +518,11 @@ static enum DuelActionResult PlaceMonsterFromId(u8 turnDuelist, u16 monsterId, s
     if (_summonAnim == TRUE)
       FinishSummonAnimation();
   }
-  /* ponytail: on-summon text after field draw (Blazeman/Stratos popup). */
+  /* ponytail: on-summon text after field draw (Blazeman popup). */
   TryElementalHeroBlazemanOnMonsterPlacement(summonZone);
   TryTheWickedDreadrootEffectTextOnMonsterPlacement(summonZone);
   TryIofielOnMonsterPlacement(summonZone);
   TryAthenaOnMonsterPlacement(summonZone);
-  TryElementalHeroStratosOnMonsterPlacement(summonZone);
   TryTheSuppressionPlutoOnMonsterPlacement(summonZone);
   TryAmuletDragonOnMonsterPlacement(summonZone);
   TryBeastKingBarbarosOnMonsterPlacement(summonZone);
