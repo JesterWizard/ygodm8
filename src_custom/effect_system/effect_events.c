@@ -1,6 +1,5 @@
 #include "global.h"
 #include "common-chax.h"
-#include "ancient_gear_advance.h"
 #include "ancient_gear_drill.h"
 #include "ancient_gear_factory.h"
 #include "berserker_soul.h"
@@ -80,8 +79,6 @@ void EvilHeroViciousClaws_EnsureInit(void);
 void CrossKeeper_EnsureInit(void);
 void DestinyHeroDenier_EnsureInit(void);
 void ShaddollDragon_EnsureInit(void);
-/* BATCH13 */
-void LightswornDragonling_EnsureInit(void);
 
 static u8 sEffectEventsInited APPEND_DATA = {0};
 
@@ -140,8 +137,6 @@ void EffectEvent_EnsureInit(void)
   CyberSlashHarpieLady_EnsureInit();
   HarpieHarpist_EnsureInit();
   HarpiesFeatherStorm_EnsureInit();
-  /* BATCH13 */
-  LightswornDragonling_EnsureInit();
 }
 
 void EffectEvent_Subscribe(u8 eventId, EffectEventHandler handler)
@@ -533,7 +528,6 @@ void EffectEvent_OnTurnBoundary(void)
   EffectOpt_ClearAll();
   EffectTurnStages_ResetAll();
   EffectBind_OnTurnBoundary();
-  AncientGearAdvance_OnTurnBoundary();
   AncientGearDrill_OnTurnBoundary();
   AncientGearFactory_OnTurnBoundary();
   BerserkerSoul_OnTurnBoundary();

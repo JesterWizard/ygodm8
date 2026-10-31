@@ -27356,7 +27356,7 @@
         "pages": "If you control a Dark Magician Girl monster: Destroy all face-up monsters your opponent controls."
       },
       "effect_texts": {
-        "popup_1": "If you control Dark Magician Girl: destroy all face-up opponent monsters."
+        "popup_1": "If you control a Dark Magician Girl monster: Destroy all face-up monsters your opponent controls."
       }
     },
     {
@@ -27378,7 +27378,7 @@
         "pages": "If you control monsters whose original names are Dark Magician and Dark Magician Girl: Destroy all cards your opponent controls."
       },
       "effect_texts": {
-        "popup_1": "If you control Dark Magician and Dark Magician Girl: destroy all opponent cards."
+        "popup_1": "If you control monsters whose original names are Dark Magician and Dark Magician Girl: Destroy all cards your opponent controls."
       }
     },
     {
@@ -29537,12 +29537,10 @@
       "password": [8, 5, 0, 5, 9, 9, 2, 2],
       "description": {
         "symbol": "gDescription_MasterOfChaos",
-        "pages": "Dark Magician + 1 Chaos or Black Luster Soldier Ritual Monster If this card is Fusion Summoned: You can target 1 LIGHT or DARK monster in your GY; Special Summon it. You can Tribute 1 LIGHT and 1 DARK monster; banish all monsters your opponent controls. If this Fusion Summoned card is destroyed by battle or card effect: You can target 1 Spell in your GY; add it to your hand. You can only use each effect of Master of Chaos once per turn."
+        "pages": "Dark Magician + 1 Chaos or Black Luster Soldier Ritual Monster You can Tribute 1 LIGHT and 1 DARK monster; banish all monsters your opponent controls. You can only use this effect of Master of Chaos once per turn."
       },
       "effect_texts": {
-        "popup_1": "If this card is Fusion Summoned: You can target 1 LIGHT or DARK monster in your GY; Special Summon it.",
-        "popup_2": "You can Tribute 1 LIGHT and 1 DARK monster; banish all monsters your opponent controls.",
-        "popup_3": "If this Fusion Summoned card is destroyed by battle or card effect: You can target 1 Spell in your GY; add it to your hand. You can only use each effect of Master of Chaos once per turn."
+        "popup_1": "You can Tribute 1 LIGHT and 1 DARK monster; banish all monsters your opponent controls. You can only use this effect of Master of Chaos once per turn."
       }
     },
     {
@@ -33964,12 +33962,10 @@
       "password": [5, 9, 4, 8, 1, 0, 8, 2],
       "description": {
         "symbol": "gDescription_LightswornDragonling",
-        "pages": "If you have a Lightsworn monster in your GY: You can Special Summon this card from your hand. If this card is Special Summoned: You can send 1 Lightsworn card from your Deck to the GY, except Lightsworn Dragonling. If this card is sent to the GY: You can add 1 Dragon monster with 3000 ATK/2600 DEF from your Deck to your hand. You can only use each effect of Lightsworn Dragonling once per turn."
+        "pages": "If you have a Lightsworn monster in your GY: You can Special Summon this card from your hand. If this card is sent to the GY: You can add 1 Dragon monster with 3000 ATK/2600 DEF from your Deck to your hand. You can only use this effect of Lightsworn Dragonling once per turn."
       },
       "effect_texts": {
-        "popup_1": "If you have a Lightsworn monster in your GY: You can Special Summon this card from your hand.",
-        "popup_2": "If this card is Special Summoned: You can send 1 Lightsworn card from your Deck to the GY, except Lightsworn Dragonling.",
-        "popup_3": "If this card is sent to the GY: You can add 1 Dragon monster with 3000 ATK/2600 DEF from your Deck to your hand. You can only use each effect of Lightsworn Dragonling once per turn."
+        "popup_1": "If this card is sent to the GY: You can add 1 Dragon monster with 3000 ATK/2600 DEF from your Deck to your hand. You can only use this effect of Lightsworn Dragonling once per turn."
       }
     },
     {
@@ -34874,11 +34870,10 @@
       "password": [6, 6, 8, 6, 3, 3, 7, 4],
       "description": {
         "symbol": "gDescription_TestPanther",
-        "pages": "2 monsters including a Gladiator Beast monster If this card is Link Summoned: You can add 1 Gladiator Beast card from your Deck to your hand. You can target 1 Gladiator Beast monster you control; shuffle that Gladiator Beast monster into the Deck, and if you do, Special Summon 1 Gladiator Beast monster with a different original name from your Deck. (This is treated as a Special Summon by a Gladiator Beast monster's effect.) You can only use each effect of Test Panther once per turn."
+        "pages": "2 monsters including a Gladiator Beast monster If this card is Link Summoned: You can add 1 Gladiator Beast card from your Deck to your hand. You can only use this effect of Test Panther once per turn."
       },
       "effect_texts": {
-        "popup_1": "2 monsters including a Gladiator Beast monster If this card is Link Summoned: You can add 1 Gladiator Beast card from your Deck to your hand.",
-        "popup_2": "You can target 1 Gladiator Beast monster you control; shuffle that Gladiator Beast monster into the Deck, and if you do, Special Summon 1 Gladiator Beast monster with a different original name from your Deck. (This is treated as a Special Summon by a Gladiator Beast monster's effect.) You can only use each effect of Test Panther once per turn."
+        "popup_1": "If this card is Link Summoned: You can add 1 Gladiator Beast card from your Deck to your hand. You can only use this effect of Test Panther once per turn."
       }
     },
     {
@@ -35185,7 +35180,7 @@
       "password": [0, 4, 0, 6, 4, 9, 2, 5],
       "description": {
         "symbol": "gDescription_AncientGearAdvance",
-        "pages": "When this card is activated: Add 1 Ancient Gear Spell/Trap from your Deck to your hand, except Ancient Gear Advance. Once per turn: You can Tribute 1 monster; draw 1 card and apply this effect for the rest of this turn (even if this card leaves the field). - You can Normal Summon Ancient Gear Golem, or Level 5 or higher monsters that mention it, without Tributing. You cannot Set cards the turn you activate this card. You can only activate 1 Ancient Gear Advance per turn."
+        "pages": "When this card is activated: Add 1 Ancient Gear Spell/Trap from your Deck to your hand, except Ancient Gear Advance."
       },
       "effect_texts": {
         "popup_1": "When this card is activated: Add 1 Ancient Gear Spell/Trap from your Deck to your hand, except Ancient Gear Advance."
@@ -35735,11 +35730,10 @@
       "password": [9, 1, 0, 9, 8, 2, 3, 0],
       "description": {
         "symbol": "gDescription_AncientGearTanker",
-        "pages": "If this card is Normal or Special Summoned: You can Special Summon 1 Ancient Gear monster from your hand, except Ancient Gear Tanker, ignoring its Summoning conditions, or, if your opponent controls a monster, you can Special Summon from your GY instead. You can target 1 face-up card you control; destroy it, also for the rest of this turn, all monsters you control that are Ancient Gear Golem, or mention it, gain 600 ATK. You can only use each effect of Ancient Gear Tanker once per turn."
+        "pages": "If this card is Normal or Special Summoned: You can Special Summon 1 Ancient Gear monster from your hand, except Ancient Gear Tanker, ignoring its Summoning conditions. You can only use this effect of Ancient Gear Tanker once per turn."
       },
       "effect_texts": {
-        "popup_1": "If this card is Normal or Special Summoned: You can Special Summon 1 Ancient Gear monster from your hand, except Ancient Gear Tanker, ignoring its Summoning conditions, or, if your opponent controls a monster, you can Special Summon from your GY instead.",
-        "popup_2": "You can target 1 face-up card you control; destroy it, also for the rest of this turn, all monsters you control that are Ancient Gear Golem, or mention it, gain 600 ATK. You can only use each effect of Ancient Gear Tanker once per turn."
+        "popup_1": "If this card is Normal or Special Summoned: You can Special Summon 1 Ancient Gear monster from your hand, except Ancient Gear Tanker, ignoring its Summoning conditions. You can only use this effect of Ancient Gear Tanker once per turn."
       }
     },
     {
@@ -36254,13 +36248,10 @@
       "password": [0, 2, 5, 0, 1, 6, 2, 4],
       "description": {
         "symbol": "gDescription_DarkMagicianGirlTheMagiciansApprentice",
-        "pages": "You can Special Summon this card (from your hand) by discarding 1 card, and if you do, this card's name becomes Dark Magician Girl. You can only Special Summon Dark Magician Girl the Magician's Apprentice once per turn this way. If this card is Normal or Special Summoned: You can add 1 Shining Sarcophagus from your Deck to your hand. You can only use this effect of Dark Magician Girl the Magician's Apprentice once per turn. Gains 300 ATK for each monster that mentions Shining Sarcophagus in the GYs."
+        "pages": "You can Special Summon this card (from your hand) by discarding 1 card, and if you do, this card's name becomes Dark Magician Girl. If this card is Normal or Special Summoned: You can add 1 Shining Sarcophagus from your Deck to your hand. You can only use this effect of Dark Magician Girl the Magician's Apprentice once per turn."
       },
       "effect_texts": {
-        "popup_1": "You can Special Summon this card (from your hand) by discarding 1 card, and if you do, this card's name becomes Dark Magician Girl.",
-        "popup_2": "If this card is Normal or Special Summoned: You can add 1 Shining Sarcophagus from your Deck to your hand.",
-        "popup_3": "You can only use this effect of Dark Magician Girl the Magician's Apprentice once per turn.",
-        "popup_4": "Gains 300 ATK for each monster that mentions Shining Sarcophagus in the GYs."
+        "popup_1": "If this card is Normal or Special Summoned: You can add 1 Shining Sarcophagus from your Deck to your hand. You can only use this effect of Dark Magician Girl the Magician's Apprentice once per turn."
       }
     },
     {
@@ -38014,11 +38005,10 @@
       "password": [6, 3, 2, 6, 5, 5, 5, 4],
       "description": {
         "symbol": "gDescription_PowerToolBraverDragon",
-        "pages": "1 Tuner + 1+ non-Tuner monsters If this card is Special Summoned: You can equip up to 3 Equip Spells with different names from your Deck and/or GY to this card. During the Main Phase (Quick Effect): You can send 1 of your Equip Spells equipped to this card to the GY, then target 1 Effect Monster on the field; either change its battle position, or until the end of this turn, negate its effects. You can only use each effect of Power Tool Braver Dragon once per turn."
+        "pages": "1 Tuner + 1+ non-Tuner monsters Once per turn: You can target 1 face-up Effect Monster on the field; change its battle position. You can only use this effect of Power Tool Braver Dragon once per turn."
       },
       "effect_texts": {
-        "popup_1": "If this card is Special Summoned: You can equip up to 3 Equip Spells with different names from your Deck and/or GY to this card.",
-        "popup_2": "During the Main Phase (Quick Effect): You can send 1 of your Equip Spells equipped to this card to the GY, then target 1 Effect Monster on the field; either change its battle position, or until the end of this turn, negate its effects. You can only use each effect of Power Tool Braver Dragon once per turn."
+        "popup_1": "Once per turn: You can target 1 face-up Effect Monster on the field; change its battle position. You can only use this effect of Power Tool Braver Dragon once per turn."
       }
     },
     {

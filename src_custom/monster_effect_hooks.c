@@ -282,8 +282,6 @@ unsigned char CanActivateMAGICIANS_ROBE(void);
 void ActivateMAGICIANS_ROBEEffect(void);
 unsigned char CanActivateMAGICIANS_SOULS(void);
 void ActivateMAGICIANS_SOULSEffect(void);
-unsigned char CanActivateMASTER_OF_CHAOS(void);
-void ActivateMASTER_OF_CHAOSEffect(void);
 unsigned char CanActivateMILLENNIUM_EYES_RESTRICT(void);
 void ActivateMILLENNIUM_EYES_RESTRICTEffect(void);
 unsigned char CanActivateNAELSHADDOLL_ARIEL(void);
@@ -424,8 +422,6 @@ unsigned char CanActivateJAIN_TWILIGHTSWORN_GENERAL(void);
 void ActivateJAIN_TWILIGHTSWORN_GENERALEffect(void);
 unsigned char CanActivateJUDGMENT_THE_DRAGON_OF_HEAVEN(void);
 void ActivateJUDGMENT_THE_DRAGON_OF_HEAVENEffect(void);
-unsigned char CanActivateLIGHTSWORN_DRAGONLING(void);
-void ActivateLIGHTSWORN_DRAGONLINGEffect(void);
 unsigned char CanActivateLUMINA_TWILIGHTSWORN_SHAMAN(void);
 void ActivateLUMINA_TWILIGHTSWORN_SHAMANEffect(void);
 unsigned char CanActivateLYLA_TWILIGHTSWORN_ENCHANTRESS(void);
@@ -458,8 +454,6 @@ unsigned char CanActivateRYKO_TWILIGHTSWORN_FIGHTER(void);
 void ActivateRYKO_TWILIGHTSWORN_FIGHTEREffect(void);
 unsigned char CanActivateTEST_BEAR(void);
 void ActivateTEST_BEAREffect(void);
-unsigned char CanActivateTEST_PANTHER(void);
-void ActivateTEST_PANTHEREffect(void);
 unsigned char CanActivateTEST_TIGER(void);
 void ActivateTEST_TIGEREffect(void);
 unsigned char CanActivateWEISS_LIGHTSWORN_ARCHFIEND(void);
@@ -490,8 +484,6 @@ unsigned char CanActivateANCIENT_GEAR_SOLDIER(void);
 void ActivateANCIENT_GEAR_SOLDIEREffect(void);
 unsigned char CanActivateANCIENT_GEAR_STATUE(void);
 void ActivateANCIENT_GEAR_STATUEEffect(void);
-unsigned char CanActivateANCIENT_GEAR_TANKER(void);
-void ActivateANCIENT_GEAR_TANKEREffect(void);
 unsigned char CanActivateARCANA_KNIGHT_JOKER(void);
 void ActivateARCANA_KNIGHT_JOKEREffect(void);
 unsigned char CanActivateBABYCERASAURUS(void);
@@ -508,8 +500,6 @@ unsigned char CanActivateCYBER_DRAGON_INFINITY(void);
 void ActivateCYBER_DRAGON_INFINITYEffect(void);
 unsigned char CanActivateCYBER_SLASH_HARPY_LADY(void);
 void ActivateCYBER_SLASH_HARPY_LADYEffect(void);
-unsigned char CanActivateDARK_MAGICIAN_GIRL_THE_MAGICIANS_APPRENTICE(void);
-void ActivateDARK_MAGICIAN_GIRL_THE_MAGICIANS_APPRENTICEEffect(void);
 unsigned char CanActivateBOOT_UP_SOLDIER_DREAD_DYNAMO(void);
 void ActivateBOOT_UP_SOLDIER_DREAD_DYNAMOEffect(void);
 unsigned char CanActivateCASTEL_THE_SKY_BLASTER_MUSKETEER(void);
@@ -574,8 +564,6 @@ unsigned char CanActivateMORPHTRONIC_VIDEON(void);
 void ActivateMORPHTRONIC_VIDEONEffect(void);
 unsigned char CanActivateNATURIA_BEAST(void);
 void ActivateNATURIA_BEASTEffect(void);
-unsigned char CanActivatePOWER_TOOL_BRAVER_DRAGON(void);
-void ActivatePOWER_TOOL_BRAVER_DRAGONEffect(void);
 unsigned char CanActivateRAINBOW_DARK_DRAGON(void);
 void ActivateRAINBOW_DARK_DRAGONEffect(void);
 unsigned char CanActivateROAD_SYNCHRON(void);
@@ -803,8 +791,6 @@ unsigned char CanActivateMonsterEffect(void) {
     canActivate = CanActivateGLADIATOR_BEAST_NEROKIUS();
   else if (gMonEffect.id == GLADIATOR_BEAST_ANDABATA)
     canActivate = CanActivateGLADIATOR_BEAST_ANDABATA();
-  else if (gMonEffect.id == TEST_PANTHER)
-    canActivate = CanActivateTEST_PANTHER();
   else if (gMonEffect.id == DESTINY_HERO_DECIDER)
     canActivate = CanActivateDESTINY_HERO_DECIDER();
   else if (gMonEffect.id == MINERVA_THE_ATHENIAN_LIGHTSWORN)
@@ -875,8 +861,6 @@ unsigned char CanActivateMonsterEffect(void) {
     canActivate = CanActivateGLADIATOR_BEAST_ALEXANDER();
   else if (gMonEffect.id == GLADIATOR_BEAST_SECUTOR)
     canActivate = CanActivateGLADIATOR_BEAST_SECUTOR();
-  else if (gMonEffect.id == POWER_TOOL_BRAVER_DRAGON)
-    canActivate = CanActivatePOWER_TOOL_BRAVER_DRAGON();
   else if (gMonEffect.id == SILENT_SWORDSMAN_ZERO)
     canActivate = CanActivateSILENT_SWORDSMAN_ZERO();
   else if (gMonEffect.id == GLADIATOR_BEAST_DAREIOS)
@@ -913,8 +897,6 @@ unsigned char CanActivateMonsterEffect(void) {
     canActivate = CanActivateANCIENT_GEAR_DARK_GOLEM();
   else if (gMonEffect.id == MASTER_PEACE_THE_TRUE_DRACOSLAYING_KING)
     canActivate = CanActivateMASTER_PEACE_THE_TRUE_DRACOSLAYING_KING();
-  else if (gMonEffect.id == ANCIENT_GEAR_TANKER)
-    canActivate = CanActivateANCIENT_GEAR_TANKER();
   else if (gMonEffect.id == NIBIRU_THE_PRIMAL_BEING)
     canActivate = CanActivateNIBIRU_THE_PRIMAL_BEING();
   else if (gMonEffect.id == THE_EXECUTOR_OF_THE_UNDERWORLD_PLUTO)
@@ -941,8 +923,6 @@ unsigned char CanActivateMonsterEffect(void) {
     canActivate = CanActivateDESTINY_HERO_DARK_ANGEL();
   else if (gMonEffect.id == ANCIENT_GEAR_GADJILTRON_DRAGON)
     canActivate = CanActivateANCIENT_GEAR_GADJILTRON_DRAGON();
-  else if (gMonEffect.id == DARK_MAGICIAN_GIRL_THE_MAGICIANS_APPRENTICE)
-    canActivate = CanActivateDARK_MAGICIAN_GIRL_THE_MAGICIANS_APPRENTICE();
   else if (gMonEffect.id == GORZ_THE_EMISSARY_OF_DARKNESS)
     canActivate = CanActivateGORZ_THE_EMISSARY_OF_DARKNESS();
   else if (gMonEffect.id == MAJESTY_HYPERION)
@@ -1668,7 +1648,6 @@ void MonsterActionMenu__Replacement(void) {
           || zone->id == AROMAGE_MARJORAM
           || zone->id == GLADIATOR_BEAST_NEROKIUS
           || zone->id == GLADIATOR_BEAST_ANDABATA
-          || zone->id == TEST_PANTHER
           || zone->id == DESTINY_HERO_DECIDER
           || zone->id == MINERVA_THE_ATHENIAN_LIGHTSWORN
           || zone->id == ARMED_NEOS
@@ -1696,7 +1675,6 @@ void MonsterActionMenu__Replacement(void) {
           || zone->id == BLACK_WINGED_DRAGON
           || zone->id == LIGHTRAY_GEARFRIED
           || zone->id == GLADIATOR_BEAST_NOXIOUS
-          || zone->id == POWER_TOOL_BRAVER_DRAGON
           || zone->id == SILENT_SWORDSMAN_ZERO
           || zone->id == GLADIATOR_BEAST_DAREIOS
           || zone->id == MINERVA_THE_EXHALTED_LIGHTSWORN
@@ -1717,12 +1695,10 @@ void MonsterActionMenu__Replacement(void) {
           || zone->id == GRAVEKEEPERS_SUPERNATURALIST
           || zone->id == ANCIENT_GEAR_DARK_GOLEM
           || zone->id == MASTER_PEACE_THE_TRUE_DRACOSLAYING_KING
-          || zone->id == ANCIENT_GEAR_TANKER
           || zone->id == CYBER_DRAGON_INFINITY
           || zone->id == GRAVEKEEPERS_ORACLE
           || zone->id == DESTINY_HERO_DARK_ANGEL
           || zone->id == ANCIENT_GEAR_GADJILTRON_DRAGON
-          || zone->id == DARK_MAGICIAN_GIRL_THE_MAGICIANS_APPRENTICE
           || zone->id == GORZ_THE_EMISSARY_OF_DARKNESS
           || zone->id == MAJESTY_HYPERION
           || zone->id == THE_AGENT_OF_LIFE_NEPTUNE
@@ -1754,7 +1730,7 @@ void MonsterActionMenu__Replacement(void) {
         }
         gMonEffect.row = gDuelCursor.currentY;
         gMonEffect.zone = gDuelCursor.currentX;
-        if ((gCardInfo.monsterEffect == MONSTER_EFFECT_NONE && !Effect_HasCardKind(gMonEffect.id, EFFECT_KIND_ACTIVATED) && gMonEffect.id != MASK_OF_DARKNESS && gMonEffect.id != NEEDLE_BALL && gMonEffect.id != AMAZONESS_ARCHER && gMonEffect.id != ELEMENTAL_HERO_NEOS_ALIUS && gMonEffect.id != JUNK_SYNCHRON && gMonEffect.id != EL_SHADDOLL_MESHAHRAIL && gMonEffect.id != EVIL_HERO_DARKEST_KNIGHT && gMonEffect.id != AROMAGE_MARJORAM && gMonEffect.id != GLADIATOR_BEAST_NEROKIUS && gMonEffect.id != GLADIATOR_BEAST_ANDABATA && gMonEffect.id != TEST_PANTHER && gMonEffect.id != MINERVA_THE_ATHENIAN_LIGHTSWORN && gMonEffect.id != ARMED_NEOS && gMonEffect.id != CURIOUS_THE_LIGHTSWORN_DOMINION && gMonEffect.id != ANCIENT_GEAR_DRAGON && gMonEffect.id != AROMALILITH_MAGNOLIA && gMonEffect.id != GANDORA_G_THE_DRAGON_OF_DESTRUCTION && gMonEffect.id != AMAZONESS_PRINCESS && gMonEffect.id != TOHUSHADDOLL_GRYSTA && gMonEffect.id != TEST_BEAR && gMonEffect.id != AMAZONESS_PET_LIGER_KING && gMonEffect.id != AMAZONESS_EMPRESS && gMonEffect.id != EVIL_HERO_INFERNAL_RIDER && gMonEffect.id != AMAZONESS_SPIRITUALIST && gMonEffect.id != MORPHTRONIC_EARFON && gMonEffect.id != ELEMENTAL_HERO_SPIRIT_OF_NEOS && gMonEffect.id != GLADIATOR_BEAST_DOMITIANUS && gMonEffect.id != ANCIENT_GEAR_GOLEM_ULTIMATE_POUND && gMonEffect.id != ELEMENTAL_HERO_NEBULA_NEOS && gMonEffect.id != MA_AT && gMonEffect.id != PROTECTOR_OF_THE_AGENTS_MOON && gMonEffect.id != CYBER_SLASH_HARPY_LADY && gMonEffect.id != EVIL_HERO_DEAD_END_PRISON && gMonEffect.id != BLUE_EYES_SPIRIT_DRAGON && gMonEffect.id != BLACK_WINGED_DRAGON && gMonEffect.id != LIGHTRAY_GEARFRIED && gMonEffect.id != GLADIATOR_BEAST_NOXIOUS && gMonEffect.id != POWER_TOOL_BRAVER_DRAGON && gMonEffect.id != SILENT_SWORDSMAN_ZERO && gMonEffect.id != GLADIATOR_BEAST_DAREIOS && gMonEffect.id != MINERVA_THE_EXHALTED_LIGHTSWORN && gMonEffect.id != HARPIE_HARPIST && gMonEffect.id != HARPIE_CHANNELER && gMonEffect.id != HARPIE_CONDUCTOR && gMonEffect.id != HARPIE_DANCER && gMonEffect.id != HARPIE_ORACLE && gMonEffect.id != HARPIE_QUEEN && gMonEffect.id != CYBER_SLASH_HARPIE_LADY && gMonEffect.id != TUALATIN && gMonEffect.id != NEO_BLUE_EYES_ULTIMATE_DRAGON && gMonEffect.id != EBON_ILLUSION_MAGICIAN && gMonEffect.id != REPTILIANNE_ECHIDNA && gMonEffect.id != GLADIATOR_BEAST_TAMER_EDITOR && gMonEffect.id != BLUE_EYES_ULTIMATE_SPIRIT_DRAGON && gMonEffect.id != GRAVEKEEPERS_SUPERNATURALIST && gMonEffect.id != ANCIENT_GEAR_DARK_GOLEM && gMonEffect.id != MASTER_PEACE_THE_TRUE_DRACOSLAYING_KING && gMonEffect.id != ANCIENT_GEAR_TANKER && gMonEffect.id != CYBER_DRAGON_INFINITY && gMonEffect.id != GRAVEKEEPERS_ORACLE && gMonEffect.id != ANCIENT_GEAR_GADJILTRON_DRAGON && gMonEffect.id != DARK_MAGICIAN_GIRL_THE_MAGICIANS_APPRENTICE && gMonEffect.id != GORZ_THE_EMISSARY_OF_DARKNESS && gMonEffect.id != MAJESTY_HYPERION && gMonEffect.id != THE_AGENT_OF_LIFE_NEPTUNE && gMonEffect.id != ELEMENTAL_HERO_CHAOS_NEOS && gMonEffect.id != ANCIENT_GEAR_COMMANDER && gMonEffect.id != TOADALLY_AWESOME && gMonEffect.id != ANCIENT_GEAR_MEGATON_GOLEM && gMonEffect.id != BLUE_EYES_JET_DRAGON && gMonEffect.id != MORPHTRONIC_SMARTFON && gMonEffect.id != TIMAEUS_THE_KNIGHT_OF_DESTINY && gMonEffect.id != MASTERFLARE_HYPERION && gMonEffect.id != MORPHTRONIC_TELEFON && gMonEffect.id != ELEMENTAL_HERO_COSMO_NEOS && gMonEffect.id != CELESTIAL_KNIGHTLORD_PARSHATH && gMonEffect.id != ULTIMATE_CONDUCTOR_TYRANNO && gMonEffect.id != SILENT_SWORDSMAN && gMonEffect.id != DIVINE_SERPENT_GEH && gMonEffect.id != GUARDIAN_DREADSCYTHE) || !CanActivateMonsterEffect()) {
+        if ((gCardInfo.monsterEffect == MONSTER_EFFECT_NONE && !Effect_HasCardKind(gMonEffect.id, EFFECT_KIND_ACTIVATED) && gMonEffect.id != MASK_OF_DARKNESS && gMonEffect.id != NEEDLE_BALL && gMonEffect.id != AMAZONESS_ARCHER && gMonEffect.id != ELEMENTAL_HERO_NEOS_ALIUS && gMonEffect.id != JUNK_SYNCHRON && gMonEffect.id != EL_SHADDOLL_MESHAHRAIL && gMonEffect.id != EVIL_HERO_DARKEST_KNIGHT && gMonEffect.id != AROMAGE_MARJORAM && gMonEffect.id != GLADIATOR_BEAST_NEROKIUS && gMonEffect.id != GLADIATOR_BEAST_ANDABATA && gMonEffect.id != MINERVA_THE_ATHENIAN_LIGHTSWORN && gMonEffect.id != ARMED_NEOS && gMonEffect.id != CURIOUS_THE_LIGHTSWORN_DOMINION && gMonEffect.id != ANCIENT_GEAR_DRAGON && gMonEffect.id != AROMALILITH_MAGNOLIA && gMonEffect.id != GANDORA_G_THE_DRAGON_OF_DESTRUCTION && gMonEffect.id != AMAZONESS_PRINCESS && gMonEffect.id != TOHUSHADDOLL_GRYSTA && gMonEffect.id != TEST_BEAR && gMonEffect.id != AMAZONESS_PET_LIGER_KING && gMonEffect.id != AMAZONESS_EMPRESS && gMonEffect.id != EVIL_HERO_INFERNAL_RIDER && gMonEffect.id != AMAZONESS_SPIRITUALIST && gMonEffect.id != MORPHTRONIC_EARFON && gMonEffect.id != ELEMENTAL_HERO_SPIRIT_OF_NEOS && gMonEffect.id != GLADIATOR_BEAST_DOMITIANUS && gMonEffect.id != ANCIENT_GEAR_GOLEM_ULTIMATE_POUND && gMonEffect.id != ELEMENTAL_HERO_NEBULA_NEOS && gMonEffect.id != MA_AT && gMonEffect.id != PROTECTOR_OF_THE_AGENTS_MOON && gMonEffect.id != CYBER_SLASH_HARPY_LADY && gMonEffect.id != EVIL_HERO_DEAD_END_PRISON && gMonEffect.id != BLUE_EYES_SPIRIT_DRAGON && gMonEffect.id != BLACK_WINGED_DRAGON && gMonEffect.id != LIGHTRAY_GEARFRIED && gMonEffect.id != GLADIATOR_BEAST_NOXIOUS && gMonEffect.id != SILENT_SWORDSMAN_ZERO && gMonEffect.id != GLADIATOR_BEAST_DAREIOS && gMonEffect.id != MINERVA_THE_EXHALTED_LIGHTSWORN && gMonEffect.id != HARPIE_HARPIST && gMonEffect.id != HARPIE_CHANNELER && gMonEffect.id != HARPIE_CONDUCTOR && gMonEffect.id != HARPIE_DANCER && gMonEffect.id != HARPIE_ORACLE && gMonEffect.id != HARPIE_QUEEN && gMonEffect.id != CYBER_SLASH_HARPIE_LADY && gMonEffect.id != TUALATIN && gMonEffect.id != NEO_BLUE_EYES_ULTIMATE_DRAGON && gMonEffect.id != EBON_ILLUSION_MAGICIAN && gMonEffect.id != REPTILIANNE_ECHIDNA && gMonEffect.id != GLADIATOR_BEAST_TAMER_EDITOR && gMonEffect.id != BLUE_EYES_ULTIMATE_SPIRIT_DRAGON && gMonEffect.id != GRAVEKEEPERS_SUPERNATURALIST && gMonEffect.id != ANCIENT_GEAR_DARK_GOLEM && gMonEffect.id != MASTER_PEACE_THE_TRUE_DRACOSLAYING_KING && gMonEffect.id != CYBER_DRAGON_INFINITY && gMonEffect.id != GRAVEKEEPERS_ORACLE && gMonEffect.id != ANCIENT_GEAR_GADJILTRON_DRAGON && gMonEffect.id != GORZ_THE_EMISSARY_OF_DARKNESS && gMonEffect.id != MAJESTY_HYPERION && gMonEffect.id != THE_AGENT_OF_LIFE_NEPTUNE && gMonEffect.id != ELEMENTAL_HERO_CHAOS_NEOS && gMonEffect.id != ANCIENT_GEAR_COMMANDER && gMonEffect.id != TOADALLY_AWESOME && gMonEffect.id != ANCIENT_GEAR_MEGATON_GOLEM && gMonEffect.id != BLUE_EYES_JET_DRAGON && gMonEffect.id != MORPHTRONIC_SMARTFON && gMonEffect.id != TIMAEUS_THE_KNIGHT_OF_DESTINY && gMonEffect.id != MASTERFLARE_HYPERION && gMonEffect.id != MORPHTRONIC_TELEFON && gMonEffect.id != ELEMENTAL_HERO_COSMO_NEOS && gMonEffect.id != CELESTIAL_KNIGHTLORD_PARSHATH && gMonEffect.id != ULTIMATE_CONDUCTOR_TYRANNO && gMonEffect.id != SILENT_SWORDSMAN && gMonEffect.id != DIVINE_SERPENT_GEH && gMonEffect.id != GUARDIAN_DREADSCYTHE) || !CanActivateMonsterEffect()) {
 FAILED:
           PlayMusic(SFX_FORBIDDEN);
           UpdateDuelGfxExceptField();
@@ -2077,10 +2053,6 @@ FAILED:
     ActivateMAGICIANS_SOULSEffect();
     return;
   }
-  if (gMonEffect.id == MASTER_OF_CHAOS) {
-    ActivateMASTER_OF_CHAOSEffect();
-    return;
-  }
   if (gMonEffect.id == MILLENNIUM_EYES_RESTRICT) {
     ActivateMILLENNIUM_EYES_RESTRICTEffect();
     return;
@@ -2361,10 +2333,6 @@ FAILED:
     ActivateJUDGMENT_THE_DRAGON_OF_HEAVENEffect();
     return;
   }
-  if (gMonEffect.id == LIGHTSWORN_DRAGONLING) {
-    ActivateLIGHTSWORN_DRAGONLINGEffect();
-    return;
-  }
   if (gMonEffect.id == LUMINA_TWILIGHTSWORN_SHAMAN) {
     ActivateLUMINA_TWILIGHTSWORN_SHAMANEffect();
     return;
@@ -2429,10 +2397,6 @@ FAILED:
     ActivateTEST_BEAREffect();
     return;
   }
-  if (gMonEffect.id == TEST_PANTHER) {
-    ActivateTEST_PANTHEREffect();
-    return;
-  }
   if (gMonEffect.id == TEST_TIGER) {
     ActivateTEST_TIGEREffect();
     return;
@@ -2493,10 +2457,6 @@ FAILED:
     ActivateANCIENT_GEAR_STATUEEffect();
     return;
   }
-  if (gMonEffect.id == ANCIENT_GEAR_TANKER) {
-    ActivateANCIENT_GEAR_TANKEREffect();
-    return;
-  }
   if (gMonEffect.id == ARCANA_KNIGHT_JOKER) {
     ActivateARCANA_KNIGHT_JOKEREffect();
     return;
@@ -2527,10 +2487,6 @@ FAILED:
   }
   if (gMonEffect.id == CYBER_SLASH_HARPY_LADY) {
     ActivateCYBER_SLASH_HARPY_LADYEffect();
-    return;
-  }
-  if (gMonEffect.id == DARK_MAGICIAN_GIRL_THE_MAGICIANS_APPRENTICE) {
-    ActivateDARK_MAGICIAN_GIRL_THE_MAGICIANS_APPRENTICEEffect();
     return;
   }
   if (gMonEffect.id == BOOT_UP_SOLDIER_DREAD_DYNAMO) {
@@ -2661,10 +2617,6 @@ FAILED:
   }
   if (gMonEffect.id == NATURIA_BEAST) {
     ActivateNATURIA_BEASTEffect();
-    return;
-  }
-  if (gMonEffect.id == POWER_TOOL_BRAVER_DRAGON) {
-    ActivatePOWER_TOOL_BRAVER_DRAGONEffect();
     return;
   }
   if (gMonEffect.id == RAINBOW_DARK_DRAGON) {

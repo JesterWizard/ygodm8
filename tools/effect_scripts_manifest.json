@@ -1663,7 +1663,16 @@
     {"cardId": "ORICHALCOS_SHUNOROS", "trigger": "PERMANENT", "steps": [{"op": "SK_STAGE_PER_COUNT", "who": "OPP", "zone": "MONSTERS", "amount": 2}]},
     {"cardId": "THUNDER_DRAGON_TITAN", "trigger": "IGNITION", "steps": [{"op": "SK_DESTROY", "who": "BOTH", "zone": "FIELD", "count": 1, "pick": true}]},
     {"cardId": "ENLIGHTENMENT_DRAGON", "trigger": "IGNITION", "steps": [{"op": "SK_REQUIRE", "lp_min": 2000}, {"op": "SK_CHANGE_LP", "who": "SELF", "amount": -2000}, {"op": "SK_BANISH", "who": "BOTH", "zone": "FIELD", "count": "ALL", "filter": {"exclude_self": true}}, {"op": "SK_BANISH", "who": "BOTH", "zone": "GRAVEYARD", "count": "ALL"}]},
-    {"cardId": "CRIMSON_DRAGON", "trigger": "ON_SUMMON", "opt": true, "steps": [{"op": "SK_SEARCH", "count": 1, "filter": {"card_kind": "SPELL_OR_TRAP", "name_contains": "Crimson Dragon"}}]}
+    {"cardId": "CRIMSON_DRAGON", "trigger": "ON_SUMMON", "opt": true, "steps": [{"op": "SK_SEARCH", "count": 1, "filter": {"card_kind": "SPELL_OR_TRAP", "name_contains": "Crimson Dragon"}}]},
+    {"cardId": "DARK_BURNING_ATTACK", "kind": "SPELL", "trigger": "ACTIVATE", "meta": "DESTROY", "steps": [{"op": "SK_REQUIRE", "who": "SELF", "card_on_field": "DARK_MAGICIAN_GIRL"}, {"op": "SK_DESTROY", "who": "OPP", "zone": "MONSTERS", "count": "ALL", "filter": {"card_kind": "MONSTER", "face_up_only": true}}]},
+    {"cardId": "DARK_BURNING_MAGIC", "kind": "SPELL", "trigger": "ACTIVATE", "meta": "DESTROY", "steps": [{"op": "SK_REQUIRE", "who": "SELF", "card_on_field": "DARK_MAGICIAN"}, {"op": "SK_REQUIRE", "who": "SELF", "card_on_field": "DARK_MAGICIAN_GIRL"}, {"op": "SK_DESTROY", "who": "OPP", "zone": "FIELD", "count": "ALL"}]},
+    {"cardId": "MASTER_OF_CHAOS", "trigger": "IGNITION", "steps": [{"op": "SK_TRIBUTE", "filter": {"card_kind": "MONSTER", "attribute": "LIGHT"}, "pick": true}, {"op": "SK_TRIBUTE", "filter": {"card_kind": "MONSTER", "attribute": "SHADOW"}, "pick": true}, {"op": "SK_BANISH", "who": "OPP", "zone": "MONSTERS", "count": "ALL"}]},
+    {"cardId": "DARK_MAGICIAN_GIRL_THE_MAGICIANS_APPRENTICE", "trigger": "ON_SUMMON", "opt": true, "steps": [{"op": "SK_SEARCH", "count": 1, "filter": {"card_id": "SHINING_SARCOPHAGUS"}}]},
+    {"cardId": "LIGHTSWORN_DRAGONLING", "trigger": "ON_DESTROYED", "opt": true, "steps": [{"op": "SK_SEARCH", "count": 1, "filter": {"card_kind": "MONSTER", "type": "DRAGON", "atk_min": 3000, "atk_max": 3000, "def_min": 2600, "def_max": 2600}}]},
+    {"cardId": "ANCIENT_GEAR_ADVANCE", "trigger": "ACTIVATE", "kind": "SPELL", "stays_on_field": true, "steps": [{"op": "SK_SEARCH", "count": 1, "filter": {"card_kind": "SPELL_OR_TRAP", "name_contains": "Ancient Gear"}}]},
+    {"cardId": "ANCIENT_GEAR_TANKER", "trigger": "ON_SUMMON", "opt": true, "steps": [{"op": "SK_SPECIAL_SUMMON", "from": "HAND", "count": 1, "filter": {"card_kind": "MONSTER", "name_contains": "Ancient Gear"}}]},
+    {"cardId": "POWER_TOOL_BRAVER_DRAGON", "trigger": "IGNITION", "steps": [{"op": "SK_CHANGE_POSITION", "who": "BOTH", "count": 1, "position": "TOGGLE", "pick": true, "filter": {"card_kind": "MONSTER", "color": "EFFECT", "face_up_only": true}}]},
+    {"cardId": "TEST_PANTHER", "trigger": "ON_SUMMON", "opt": true, "steps": [{"op": "SK_SEARCH", "count": 1, "filter": {"card_kind": "ANY", "name_contains": "Gladiator Beast"}}]}
   ],
   "effects": [
     {"cardId": "CARD_NONE", "kind": "SPELL", "type": "CONTINUOUS", "code": "ON_DAMAGE_CALC",

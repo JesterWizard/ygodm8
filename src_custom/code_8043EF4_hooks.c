@@ -102,7 +102,6 @@
 #include "extra_attack_unk4.h"
 #include "tyrant_wing.h"
 #include "elemental_hero_necroshade.h"
-#include "ancient_gear_advance.h"
 #include "cold_wave.h"
 #include "ancient_gear_castle.h"
 #include "ancient_gear_drill.h"
@@ -404,7 +403,6 @@ static void TryPlaceSelectedCardOnField_Local(void)
             gFixedZones[gDuelCursor.destY][gDuelCursor.destX]);
         ElementalHeroNecroshade_TryConsumeOnNormalSummon(placedCardId);
         AncientGearCastle_TryConsumeOnNormalSummon(placedCardId);
-        AncientGearAdvance_TryConsumeOnNormalSummon(placedCardId);
         AncientGearFactory_TryConsumeOnNormalSummon(placedCardId);
         BigEvolutionPill_TryConsumeOnNormalSummon(placedCardId);
         ChainSummoning_TryUnlockAfterNormalSummon();
@@ -1493,14 +1491,6 @@ void sub_80449D8__Replacement(void)
   }
 
   if (CardRequiresSpecialSummonOnly(gSelectedCard.id)) {
-    PlayMusic(SFX_FORBIDDEN);
-    WaitForVBlank();
-    return;
-  }
-
-  if (GetTypeGroup(gSelectedCard.id) == TYPE_GROUP_MONSTER
-      && gSelectedCard.isDefending
-      && AncientGearAdvance_CannotSetThisTurn()) {
     PlayMusic(SFX_FORBIDDEN);
     WaitForVBlank();
     return;

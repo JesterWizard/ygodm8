@@ -8,7 +8,6 @@
 #include "divine_sanctuary.h"
 #include "debug_ruleset.h"
 #include "elemental_hero_necroshade.h"
-#include "ancient_gear_advance.h"
 #include "ancient_gear_castle.h"
 #include "ancient_gear_factory.h"
 #include "beast_king_barbaros.h"
@@ -117,9 +116,6 @@ static int GetBaseRequiredTributes(u16 cardId)
   if (ElementalHeroNecroshade_CanNormalSummonWithoutTribute(cardId))
     return 0;
 
-  if (AncientGearAdvance_CanNormalSummonWithoutTribute(cardId))
-    return 0;
-
   if (AncientGearFactory_CanNormalSummonWithoutTribute(cardId))
     return 0;
 
@@ -173,9 +169,6 @@ int GetNumRequiredTributesForHandSlot(u8 handSlot, u16 cardId)
     return 0;
 
   if (ElementalHeroNecroshade_CanNormalSummonWithoutTributeForHandSlot(handSlot, cardId))
-    return 0;
-
-  if (AncientGearAdvance_CanNormalSummonWithoutTribute(cardId))
     return 0;
 
   if (AncientGearFactory_CanNormalSummonWithoutTribute(cardId))

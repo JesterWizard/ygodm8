@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `945` effects
+- `938` effects
 
 ## Tally
 
@@ -381,8 +381,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `spell_effects` | `Cup Of Ace` | `src_custom/spell_effects/cup_of_ace.c` |
 | `activated_effects` | `Cyber Slash Harpie Lady` | `src_custom/activated_effects/cyber_slash_harpie_lady.c` |
 | `trap_effects` | `Damage Reptile` | `src_custom/trap_effects/damage_reptile.c` |
-| `spell_effects` | `Dark Burning Attack` | `src_custom/spell_effects/dark_burning_attack.c` |
-| `spell_effects` | `Dark Burning Magic` | `src_custom/spell_effects/dark_burning_magic.c` |
 | `spell_effects` | `Dark Calling` | `src_custom/spell_effects/dark_calling.c` |
 | `spell_effects` | `Dark Fusion` | `src_custom/spell_effects/dark_fusion.c` |
 | `spell_effects` | `Dark Magic Attack` | `src_custom/spell_effects/dark_magic_attack.c` |
@@ -461,7 +459,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Magicians Robe` | `src_custom/activated_effects/magicians_robe.c` |
 | `permanent_effects` | `Magicians Rod` | `src_custom/permanent_effects/magicians_rod.c` |
 | `activated_effects` | `Magicians Souls` | `src_custom/activated_effects/magicians_souls.c` |
-| `activated_effects` | `Master Of Chaos` | `src_custom/activated_effects/master_of_chaos.c` |
 | `trap_effects` | `Metaverse` | `src_custom/trap_effects/metaverse.c` |
 | `activated_effects` | `Millennium Eyes Restrict` | `src_custom/activated_effects/millennium_eyes_restrict.c` |
 | `spell_effects` | `Molting Escape` | `src_custom/spell_effects/molting_escape.c` |
@@ -658,7 +655,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `spell_effects` | `Solar Recharge` | `src_custom/spell_effects/solar_recharge.c` |
 | `spell_effects` | `Suit Of Sword X` | `src_custom/spell_effects/suit_of_sword_x.c` |
 | `activated_effects` | `Test Bear` | `src_custom/activated_effects/test_bear.c` |
-| `activated_effects` | `Test Panther` | `src_custom/activated_effects/test_panther.c` |
 | `activated_effects` | `Test Tiger` | `src_custom/activated_effects/test_tiger.c` |
 | `trap_effects` | `Thumbs Down` | `src_custom/trap_effects/thumbs_down.c` |
 | `trap_effects` | `Tour Of Doom` | `src_custom/trap_effects/tour_of_doom.c` |
@@ -670,7 +666,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `permanent_effects` | `Wulf Lightsworn Beast` | `src_custom/permanent_effects/wulf_lightsworn_beast.c` |
 | `trap_effects` | `All Out Attacks` | `src_custom/trap_effects/all_out_attacks.c` |
 | `activated_effects` | `Ancient Gear` | `src_custom/activated_effects/ancient_gear.c` |
-| `spell_effects` | `Ancient Gear Advance` | `src_custom/spell_effects/ancient_gear_advance.c` |
 | `activated_effects` | `Ancient Gear Beast` | `src_custom/activated_effects/ancient_gear_beast.c` |
 | `spell_effects` | `Ancient Gear Castle` | `src_custom/spell_effects/ancient_gear_castle.c` |
 | `activated_effects` | `Ancient Gear Commander` | `src_custom/activated_effects/ancient_gear_commander.c` |
@@ -689,7 +684,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Ancient Gear Megaton Golem` | `src_custom/activated_effects/ancient_gear_megaton_golem.c` |
 | `activated_effects` | `Ancient Gear Soldier` | `src_custom/activated_effects/ancient_gear_soldier.c` |
 | `activated_effects` | `Ancient Gear Statue` | `src_custom/activated_effects/ancient_gear_statue.c` |
-| `activated_effects` | `Ancient Gear Tanker` | `src_custom/activated_effects/ancient_gear_tanker.c` |
 | `spell_effects` | `Ancient Leaf` | `src_custom/spell_effects/ancient_leaf.c` |
 | `activated_effects` | `Arcana Knight Joker` | `src_custom/activated_effects/arcana_knight_joker.c` |
 | `spell_effects` | `Arcane Barrier` | `src_custom/spell_effects/arcane_barrier.c` |
@@ -766,7 +760,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Morphtronic Videon` | `src_custom/activated_effects/morphtronic_videon.c` |
 | `activated_effects` | `Naturia Beast` | `src_custom/activated_effects/naturia_beast.c` |
 | `spell_effects` | `Power Filter` | `src_custom/spell_effects/power_filter.c` |
-| `activated_effects` | `Power Tool Braver Dragon` | `src_custom/activated_effects/power_tool_braver_dragon.c` |
 | `spell_effects` | `Pseudo Space` | `src_custom/spell_effects/pseudo_space.c` |
 | `activated_effects` | `Rainbow Dark Dragon` | `src_custom/activated_effects/rainbow_dark_dragon.c` |
 | `activated_effects` | `Road Synchron` | `src_custom/activated_effects/road_synchron.c` |

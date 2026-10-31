@@ -48,6 +48,12 @@
         "note": "The Battle Phase restriction is not expressed. IGNITION has no phase check, so 'During your Main Phase' is not enforced (the C code has none either). The summon is automatic (first match), not a choice."
       }
     ],
+    "ANCIENT_GEAR_ADVANCE": [
+      {
+        "entry": "ACTIVATE",
+        "note": "There is no 'not this card' filter key, so the search could take a second copy of Ancient Gear Advance from the Deck (only possible with 2+ copies). The printed 'except Ancient Gear Advance' is therefore not exact."
+      }
+    ],
     "ANCIENT_GEAR_FRAME": [
       {
         "entry": "IGNITION",
@@ -58,6 +64,12 @@
       {
         "entry": "ON_DESTROYED",
         "note": "G10: When this card is destroyed and sent to the Graveyard: Inflict 600 damage to your opponent. Deviation: the equip (+600 ATK) is dropped with its legacy C (the equip link goes)."
+      }
+    ],
+    "ANCIENT_GEAR_TANKER": [
+      {
+        "entry": "ON_SUMMON",
+        "note": "The GY clause ('if your opponent controls a monster, from your GY instead') is dropped, so the text says hand only. The filter matches by name (Ancient Gear). ON_SUMMON fires for any summon of this card, which matches 'Normal or Special Summoned'."
       }
     ],
     "ANCIENT_RULES": [
@@ -328,6 +340,18 @@
         "note": "Each time this card inflicts Battle Damage to your opponent, you can banish up to 3 Monster Cards from your opponent's GY."
       }
     ],
+    "DARK_BURNING_ATTACK": [
+      {
+        "entry": "ACTIVATE",
+        "note": "The card_on_field test matches the exact Dark Magician Girl constant; the code also accepts other cards whose name contains 'Dark Magician Girl'. Like the code, the spell cannot be activated without one."
+      }
+    ],
+    "DARK_BURNING_MAGIC": [
+      {
+        "entry": "ACTIVATE",
+        "note": "The Girl gate matches the exact constant; the code also accepts any card whose name contains 'Dark Magician Girl'. Both gates refuse the activation, as the code does."
+      }
+    ],
     "DARK_CITY_AT_MIDNIGHT": [
       {
         "entry": "ACTIVATE",
@@ -356,6 +380,12 @@
       {
         "entry": "IGNITION",
         "note": "IGNITION (menu, own turn) instead of Quick Effect, as the C works today."
+      }
+    ],
+    "DARK_MAGICIAN_GIRL_THE_MAGICIANS_APPRENTICE": [
+      {
+        "entry": "ON_SUMMON",
+        "note": "none (the printed 'Normal or Special Summoned' is every summon mode; ON_SUMMON fires for each)."
       }
     ],
     "DARK_MAGICIAN_GIRL_THE_MAGICIAN_S_APPRENTICE": [
@@ -892,6 +922,12 @@
         "note": "None for the normal case. With zero cards in the opponent's hand the entry is not used (the gate needs one counted card), which matches 0 damage."
       }
     ],
+    "LIGHTSWORN_DRAGONLING": [
+      {
+        "entry": "ON_DESTROYED",
+        "note": "ON_DESTROYED fires only when the card is destroyed (by an effect or in battle). Banish, return to hand and tribute do not trigger it, so it is narrower than 'sent to the GY'. The Blue-Eyes White Dragon fallback is dropped. The filter uses base ATK and DEF from card data."
+      }
+    ],
     "LIGHT_END_DRAGON": [
       {
         "entry": "ON_ATTACK_DECLARED",
@@ -994,6 +1030,12 @@
       {
         "entry": "ON_STANDBY",
         "note": "B3b: during your Standby Phase, inflict 500 damage to your opponent (per face-up copy)."
+      }
+    ],
+    "MASTER_OF_CHAOS": [
+      {
+        "entry": "IGNITION",
+        "note": "(1) Dark is ATTRIBUTE_SHADOW in this ruleset (include/card.h), so the filter is attribute SHADOW. (2) With no opponent monster the activation is refused by the gate (SK_BANISH counts as a target step), while the printed effect can be used. (3) The Special Summon-from-GY branch and the Fusion-Summon trigger are not in the entry (they stay in C, or are dropped)."
       }
     ],
     "MATAZA_THE_ZAPPER": [
@@ -1164,6 +1206,12 @@
       {
         "entry": "ON_ATTACK_DECLARED",
         "note": "S6b: when this card attacks a face-down Defense Position monster, destroy that monster before damage calculation (the attacked monster is the EVENT; the battle is voided, see EffectEvent_EmitAttackDeclared)."
+      }
+    ],
+    "POWER_TOOL_BRAVER_DRAGON": [
+      {
+        "entry": "IGNITION",
+        "note": "The printed 'either change its battle position, or negate its effects' is cut to the position change (designer-visible drop). Targets are face-up Effect Monsters only (SK_CHANGE_POSITION skips face-down monsters); the legacy code also flipped a face-down target. Targets are chosen with the cursor on either side; the AI takes the opponent's first."
       }
     ],
     "PREMATURE_BURIAL": [
@@ -1456,6 +1504,12 @@
       {
         "entry": "ACTIVATE",
         "note": "Pilot S4b: Special Summon 2 Lamb Tokens in Defense Position. No Lamb Token card exists, so the stand-in MOON_TOKEN is used. The no-Normal-Summon rider is dropped (not in the new text)."
+      }
+    ],
+    "TEST_PANTHER": [
+      {
+        "entry": "ON_SUMMON",
+        "note": "ON_SUMMON fires for any summon of this card, not only Link Summon. Link Monsters cannot be Normal Summoned, so the only extra case is a Special Summon. The search takes any card (card_kind ANY) whose name contains Gladiator Beast."
       }
     ],
     "THEBAN_NIGHTMARE": [

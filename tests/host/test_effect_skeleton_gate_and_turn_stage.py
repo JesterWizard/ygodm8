@@ -292,7 +292,7 @@ class TestTurnStageRuntime(unittest.TestCase):
     def test_turn_table_is_cleared_for_the_turn_change_not_at_the_end_phase_destroy(self):
         # The boundary clear runs in EffectEvent_OnTurnBoundary (after the End Phase work, before the new turn's scan).
         body = _function_body(_read(EVENTS_C), "void EffectEvent_OnTurnBoundary(void)")
-        self.assertLess(body.index("EffectTurnStages_ResetAll();"), body.index("AncientGearAdvance_OnTurnBoundary();"))
+        self.assertLess(body.index("EffectTurnStages_ResetAll();"), body.index("AncientGearDrill_OnTurnBoundary();"))
 
 
 class TestPilotEntries(unittest.TestCase):

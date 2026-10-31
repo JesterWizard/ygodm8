@@ -37,8 +37,6 @@ extern u8 CanActivateCONTACT(void);
 extern u8 CanActivateCONTACT_GATE(void);
 extern u8 CanActivateCONVERT_CONTACT(void);
 extern u8 CanActivateCYBERNETIC_ZONE(void);
-extern u8 CanActivateDARK_BURNING_ATTACK(void);
-extern u8 CanActivateDARK_BURNING_MAGIC(void);
 extern u8 CanActivateDARK_MAGIC_ATTACK(void);
 extern u8 CanActivateDedicationThroughLightAndDarkness(void);
 extern u8 CanActivateDelinquentDuo(void);
@@ -131,8 +129,6 @@ static const struct SpellActivationGateEntry sSpellActivationGates[] __attribute
   { CONTACT_GATE, CanActivateCONTACT_GATE, TRUE },
   { CONVERT_CONTACT, CanActivateCONVERT_CONTACT, TRUE },
   { CYBERNETIC_ZONE, CanActivateCYBERNETIC_ZONE, TRUE },
-  { DARK_BURNING_ATTACK, CanActivateDARK_BURNING_ATTACK, TRUE },
-  { DARK_BURNING_MAGIC, CanActivateDARK_BURNING_MAGIC, TRUE },
   { DARK_MAGIC_ATTACK, CanActivateDARK_MAGIC_ATTACK, TRUE },
   { DEDICATION_THROUGH_LIGHT_AND_DARKNESS, CanActivateDedicationThroughLightAndDarkness, TRUE },
   { DELINQUENT_DUO, CanActivateDelinquentDuo, TRUE },

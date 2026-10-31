@@ -75,7 +75,7 @@ def _steps_block(text: str, symbol: str) -> list[str]:
 class FusionSummonGeneratorTests(unittest.TestCase):
     def test_pilot_entry_is_the_nineteenth_from_last_script_and_has_no_comment(self):
         scripts = json.loads(_read(MANIFEST))["scripts"]
-        last = scripts[-29]  # B2 appended the Gladius SK_EQUIP entry; B3 appends seven more after it; V1 appends ten; V2 appends ten
+        last = scripts[-38]  # B2 appended the Gladius SK_EQUIP entry; B3 appends seven more after it; V1 appends ten; V2 appends ten; V3 appends nine
         self.assertEqual(last["cardId"], "DRAGONS_MIRROR")
         self.assertEqual(last["trigger"], "ACTIVATE")
         self.assertEqual(last["kind"], "SPELL")
@@ -206,9 +206,9 @@ class FusionSummonCTests(unittest.TestCase):
     def test_tally_row_is_removed_and_total_is_952(self):  # B2 removes the Gladius row (966 - 1)
         tally = _read(TALLY_MD)
         self.assertNotIn("dragons_mirror.c", tally)
-        self.assertIn("- `945` effects", tally)  # V2 removes seven rows (952 - 7)  # V1 removes seven rows (959 - 7)
+        self.assertIn("- `938` effects", tally)  # V3 removes seven rows (945 - 7)  # V2 removes seven rows (952 - 7)  # V1 removes seven rows (959 - 7)
         rows = [line for line in tally.splitlines() if line.startswith("| `")]
-        self.assertEqual(len(rows), 945)  # V2 removes seven rows
+        self.assertEqual(len(rows), 938)  # V3 removes seven rows (945 - 7)  # V2 removes seven rows
 
 
 class FusionSummonLayoutAndDocsTests(unittest.TestCase):

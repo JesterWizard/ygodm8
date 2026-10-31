@@ -26,9 +26,6 @@
     case AMAZONESS_VILLAGE:
       EffectAMAZONESS_VILLAGE();
       return;
-    case ANCIENT_GEAR_ADVANCE:
-      EffectANCIENT_GEAR_ADVANCE();
-      return;
     case ANCIENT_GEAR_CASTLE:
       EffectANCIENT_GEAR_CASTLE();
       return;
@@ -175,12 +172,6 @@
       return;
     case CYBERNETIC_ZONE:
       EffectCYBERNETIC_ZONE();
-      return;
-    case DARK_BURNING_ATTACK:
-      EffectDARK_BURNING_ATTACK();
-      return;
-    case DARK_BURNING_MAGIC:
-      EffectDARK_BURNING_MAGIC();
       return;
     case DARK_CALLING:
       EffectDARK_CALLING();
