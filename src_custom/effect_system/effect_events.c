@@ -48,7 +48,6 @@
 #include "morphtronic_cameran.h"
 #include "mucus_yolk.h"
 #include "spell_effects.h"
-#include "troop_dragon.h"
 #include "ultimate_ancient_gear_golem.h"
 #include "warm_worm.h"
 #include "zeradias_herald_of_heaven.h"
@@ -127,7 +126,6 @@ void EffectEvent_EnsureInit(void)
   DestinyHeroDoubleDude_EnsureInit();
   EvilHeroDarkestKnight_EnsureInit();
   AncientGearFrame_EnsureInit();
-  TroopDragon_EnsureInit();
   ColossalFighter_EnsureInit();
   MorphtronicCameran_EnsureInit();
   GravekeepersNobleman_EnsureInit();

@@ -1,5 +1,4 @@
 #include "global.h"
-#include "destiny_hero_dread_servant.h"
 #include "on_summon_hooks.h"
 
 void TryArcanaForceVTheHierophantOnMonsterPlacement(struct DuelCard *zone);
@@ -72,7 +71,6 @@ void TryOnSummonPlacementHooks(struct DuelCard *zone, enum DuelSummonMode mode)
   TryBlackRoseDragonOnMonsterPlacement(zone);
   TryQuintetMagicianOnMonsterPlacement(zone);
   TryEvilHeroToxicBubbleOnMonsterPlacement(zone);
-  TryDestinyHeroDreadServantOnMonsterPlacement(zone, mode);
   TryMoltenZombieOnMonsterPlacement(zone);
   TryDivinerOfTheHeraldOnMonsterPlacement(zone);
   TryDestinyHeroDystopiaOnMonsterPlacement(zone);

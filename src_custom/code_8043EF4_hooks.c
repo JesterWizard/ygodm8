@@ -62,7 +62,6 @@
 #include "amazoness_trainee.h"
 #include "aroma_jar.h"
 #include "flip_deck_search.h"
-#include "elemental_hero_steam_healer.h"
 #include "elemental_hero_core.h"
 #include "destiny_hero_celestial.h"
 #include "amazoness_princess.h"
@@ -71,7 +70,6 @@
 #include "deep_sea_diva.h"
 #include "elemental_hero_stratos.h"
 #include "the_suppression_pluto.h"
-#include "elemental_hero_flame_wingman.h"
 #include "hyper_hammerhead.h"
 #include "neo_spacian_grand_mole.h"
 #include "lightning_warrior.h"
@@ -1807,8 +1805,6 @@ void sub_8044570__Replacement(void)
       ResolveArcanaForceViiChariotBattleEffect();
       ResolveAmazonessSpyBattleEffect();
       ResolveAmazonessTraineeBattleEffect();
-      ResolveElementalHeroSteamHealerBattleEffect();
-      ResolveElementalHeroFlameWingmanBattleEffect();
       ResolveHyperHammerheadBattleEffect();
       ResolveNeoSpacianGrandMoleBattleEffect();
       ResolveLightningWarriorBattleEffect();
@@ -1997,8 +1993,6 @@ void TryAttackWithMonster__Replacement(void)
       ResolveArcanaForceViiChariotBattleEffect();
       ResolveAmazonessSpyBattleEffect();
       ResolveAmazonessTraineeBattleEffect();
-      ResolveElementalHeroSteamHealerBattleEffect();
-      ResolveElementalHeroFlameWingmanBattleEffect();
       ResolveHyperHammerheadBattleEffect();
       ResolveNeoSpacianGrandMoleBattleEffect();
       ResolveLightningWarriorBattleEffect();

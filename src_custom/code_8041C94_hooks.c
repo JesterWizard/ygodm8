@@ -22,8 +22,6 @@ static const u8 sTextboxClearSpaces[] APPEND_RODATA =
 #include "arcana_force_vii_the_chariot.h"
 #include "amazoness_spy.h"
 #include "amazoness_trainee.h"
-#include "elemental_hero_steam_healer.h"
-#include "elemental_hero_flame_wingman.h"
 #include "elemental_hero_core.h"
 #include "elemental_hero_ice_edge.h"
 #include "elemental_hero_sunrise.h"
@@ -352,8 +350,6 @@ void sub_8040EF0__Replacement(void) {
   ResolveArcanaForceViiChariotBattleEffect();
   ResolveAmazonessSpyBattleEffect();
   ResolveAmazonessTraineeBattleEffect();
-  ResolveElementalHeroSteamHealerBattleEffect();
-  ResolveElementalHeroFlameWingmanBattleEffect();
   ResolveHyperHammerheadBattleEffect();
   ResolveDDWarriorBattleEffect();
   ResolveDesKangarooBattleEffect();

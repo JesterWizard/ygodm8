@@ -117,8 +117,6 @@ unsigned char ShouldActivateDESTINY_HERO_DOUBLE_DUDE(void);
 void ActivateDESTINY_HERO_DOUBLE_DUDE(void);
 unsigned char ShouldActivateDESTINY_HERO_DRAWHAND(void);
 void ActivateDESTINY_HERO_DRAWHAND(void);
-unsigned char ShouldActivateDESTINY_HERO_DREAD_SERVANT(void);
-void ActivateDESTINY_HERO_DREAD_SERVANT(void);
 unsigned char ShouldActivateDESTINY_HERO_DREADMASTER(void);
 void ActivateDESTINY_HERO_DREADMASTER(void);
 unsigned char ShouldActivateHORUS_THE_BLACK_FLAME_DRAGON_LV4(void);
@@ -250,8 +248,6 @@ unsigned char ShouldActivateGLADIATOR_BEAST_DIMACARI(void);
 void ActivateGLADIATOR_BEAST_DIMACARI(void);
 unsigned char ShouldActivateGLADIATOR_BEAST_ESSEDARII(void);
 void ActivateGLADIATOR_BEAST_ESSEDARII(void);
-unsigned char ShouldActivateGLADIATOR_BEAST_GAIODIAZ(void);
-void ActivateGLADIATOR_BEAST_GAIODIAZ(void);
 unsigned char ShouldActivateGLADIATOR_BEAST_OCTAVIUS(void);
 void ActivateGLADIATOR_BEAST_OCTAVIUS(void);
 unsigned char ShouldActivateGLADIATOR_BEAST_RETIARI(void);
@@ -481,11 +477,6 @@ static const PermanentEffectOverride sPermanentEffectOverrides[] __attribute__((
     .cardId = DESTINY_HERO_DRAWHAND,
     .shouldActivate = ShouldActivateDESTINY_HERO_DRAWHAND,
     .activate = ActivateDESTINY_HERO_DRAWHAND,
-  },
-  {
-    .cardId = DESTINY_HERO_DREAD_SERVANT,
-    .shouldActivate = ShouldActivateDESTINY_HERO_DREAD_SERVANT,
-    .activate = ActivateDESTINY_HERO_DREAD_SERVANT,
   },
   {
     .cardId = DESTINY_HERO_DREADMASTER,
@@ -811,11 +802,6 @@ static const PermanentEffectOverride sPermanentEffectOverrides[] __attribute__((
     .cardId = GLADIATOR_BEAST_ESSEDARII,
     .shouldActivate = ShouldActivateGLADIATOR_BEAST_ESSEDARII,
     .activate = ActivateGLADIATOR_BEAST_ESSEDARII,
-  },
-  {
-    .cardId = GLADIATOR_BEAST_GAIODIAZ,
-    .shouldActivate = ShouldActivateGLADIATOR_BEAST_GAIODIAZ,
-    .activate = ActivateGLADIATOR_BEAST_GAIODIAZ,
   },
   {
     .cardId = GLADIATOR_BEAST_OCTAVIUS,

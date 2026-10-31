@@ -399,20 +399,6 @@ _kernel_malloc_ewram gAmazonessTraineePendingDefenderRow, 1
 _kernel_malloc_ewram gAmazonessTraineePendingDefenderCol, 1
 _kernel_malloc_ewram gAmazonessTraineePendingAttackerRow, 1
 _kernel_malloc_ewram gAmazonessTraineePendingAttackerCol, 1
-@ DUEL_PLAYER/DUEL_OPPONENT LP gain pending for Elemental HERO Steam Healer, else 0xFF.
-_kernel_malloc_ewram gPendingElementalHeroSteamHealerDuelist, 1
-@ Original ATK of the monster Steam Healer destroyed in battle.
-@ ponytail: pad keeps gPendingElementalHeroSteamHealerDestroyedAtk on an even EWRAM address.
-_kernel_malloc_ewram gPendingElementalHeroSteamHealerDestroyedAtk_Align, 1
-_kernel_malloc_ewram gPendingElementalHeroSteamHealerDestroyedAtk, 2
-@ DUEL_PLAYER/DUEL_OPPONENT burn pending for Elemental HERO Flame Wingman, else 0xFF.
-_kernel_malloc_ewram gPendingElementalHeroFlameWingmanDuelist, 1
-@ Original ATK of the monster Flame Wingman destroyed in battle.
-@ ponytail: pad keeps gPendingElementalHeroFlameWingmanDestroyedAtk on an even EWRAM address.
-_kernel_malloc_ewram gPendingElementalHeroFlameWingmanDestroyedAtk_Align, 1
-_kernel_malloc_ewram gPendingElementalHeroFlameWingmanDestroyedAtk, 2
-@ Flame Wingman / Shining Flare Wingman card id for pending battle-burn text.
-_kernel_malloc_ewram gPendingElementalHeroFlameWingmanEffectCardId, 2
 @ Tempest anchor/protected fixed zones; 0xFF when inactive.
 _kernel_malloc_ewram gElementalHeroTempestAnchorRow, 1
 _kernel_malloc_ewram gElementalHeroTempestAnchorCol, 1

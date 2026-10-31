@@ -68,8 +68,6 @@
 #include "arcana_force_vii_the_chariot.h"
 #include "amazoness_spy.h"
 #include "amazoness_trainee.h"
-#include "elemental_hero_steam_healer.h"
-#include "elemental_hero_flame_wingman.h"
 #include "elemental_hero_core.h"
 #include "elemental_hero_ice_edge.h"
 #include "elemental_hero_tempest.h"
@@ -481,8 +479,6 @@ void InitBoard__Replacement(void) {
   ClearArcanaForceViiChariotPending();
   ClearAmazonessSpyPending();
   ClearAmazonessTraineePending();
-  ClearElementalHeroSteamHealerPending();
-  ClearElementalHeroFlameWingmanPending();
   GladiatorBeast_ClearBattlePhaseActive();
   ClearElementalHeroCoreBattledPending();
   ClearCyberBarrierDragonTurnState();

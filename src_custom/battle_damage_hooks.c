@@ -16,8 +16,6 @@
 #include "vampire_baby.h"
 #include "ghost_knight_of_jackal.h"
 #include "light_barrier.h"
-#include "elemental_hero_steam_healer.h"
-#include "elemental_hero_flame_wingman.h"
 #include "hyper_hammerhead.h"
 #include "neo_spacian_grand_mole.h"
 #include "lightning_warrior.h"
@@ -62,9 +60,7 @@
 #include "morphtronic_staplen.h"
 #include "orichalcos_shunoros.h"
 #include "evil_hero_inferno_wing.h"
-#include "x_saber_airbellum.h"
 #include "magna_drago.h"
-#include "darkblaze_dragon.h"
 #include "mucus_yolk.h"
 #include "spell_striker.h"
 #include "beast_machine_king_barbaros_ur.h"
@@ -73,7 +69,6 @@
 #include "atlantean_marksman.h"
 #include "ancient_sacred_wyvern.h"
 #include "elemental_hero_brave_neos.h"
-#include "destiny_hero_dread_servant.h"
 #include "destiny_hero_dreamer.h"
 #include "destiny_hero_dynatag.h"
 #include "destiny_hero_dreadmaster.h"
@@ -110,7 +105,6 @@
 #include "spell_effects.h"
 #include "serpent_suppression.h"
 #include "simple_piercers.h"
-#include "cyber_phoenix_battle.h"
 #include "ancient_gear_engineer_battle.h"
 #include "gladiator_beast_battled.h"
 #include "substitoad.h"
@@ -456,15 +450,12 @@ void CheckGraveyardAndLoserFlags__Replacement(void) {
   ApplyAmazonessTraineeBattleEffect();
   ApplyTurboRocketBattleEffect();
   ApplyEvilHeroInfernoWingBattleEffect();
-  ApplyXSaberAirbellumBattleEffect();
   ApplyMagnaDragoBattleEffect();
   ApplyMucusYolkBattleEffect();
   ApplyNeosWisemanBattleEffect();
-  ApplyDarkblazeDragonBattleEffect();
   ApplyAndroSphinxBattleEffect();
   ApplyAtlanteanMarksmanBattleEffect();
   ApplyElementalHeroBraveNeosBattleEffect();
-  ApplyDestinyHeroDreadServantBattleEffect();
   ApplyCrimsonBladerBattleEffect();
   ApplyHeliosDuoMegistusBattleDestroyPending();
   ApplyHeliosTriceMegistusBattleDestroyPending();
@@ -587,8 +578,6 @@ void CheckGraveyardAndLoserFlags__Replacement(void) {
 
   ApplyTheUnhappyMaidenBattleEffect();
   ApplyLightBarrierBattleEffect();
-  ApplyElementalHeroSteamHealerBattleEffect();
-  ApplyElementalHeroFlameWingmanBattleEffect();
   ApplyElementalHeroKnospeBattleEffect();
   ApplyElementalHeroPoisonRoseBattleEffect();
   ApplyElementalHeroVolticBattleEffect();
@@ -599,7 +588,6 @@ void CheckGraveyardAndLoserFlags__Replacement(void) {
   ApplyArcanaForceViiChariotBattleEffect();
   ApplyAmazonessSpyBattleEffect();
   ApplyAncientGearEngineerBattleEffect();
-  ApplyCyberPhoenixBattleDestroyDraw();
   ApplyYataGarasuBattleEffect();
   ApplyFenrirBattleEffect();
   ApplyHyperHammerheadBattleEffect();

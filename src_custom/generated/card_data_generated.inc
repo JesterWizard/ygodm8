@@ -4805,7 +4805,7 @@
     .level = 4,
     .type = TYPE_MACHINE,
     .color = EFFECT_CARD,
-    .monsterEffect = 166,
+    .monsterEffect = 0,
     .spellEffect = 2,
     .trapEffect = 0,
     .password = {0, 3, 3, 7, 0, 1, 0, 4},

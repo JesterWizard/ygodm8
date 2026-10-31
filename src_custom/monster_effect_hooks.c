@@ -121,8 +121,6 @@ unsigned char CanActivateCHIMERATECH_RAMPAGE_DRAGON(void);
 void ActivateCHIMERATECH_RAMPAGE_DRAGONEffect(void);
 unsigned char CanActivateCYBER_ELTANIN(void);
 void ActivateCYBER_ELTANINEffect(void);
-unsigned char CanActivateCYBER_PHOENIX(void);
-void ActivateCYBER_PHOENIXEffect(void);
 unsigned char CanActivateCYBER_VALLEY(void);
 void ActivateCYBER_VALLEYEffect(void);
 unsigned char CanActivateDECOY_DRAGON(void);
@@ -438,8 +436,6 @@ unsigned char CanActivateGLADIATOR_BEAST_ALEXANDER(void);
 void ActivateGLADIATOR_BEAST_ALEXANDEREffect(void);
 unsigned char CanActivateGLADIATOR_BEAST_DIMACARI(void);
 void ActivateGLADIATOR_BEAST_DIMACARIEffect(void);
-unsigned char CanActivateGLADIATOR_BEAST_GAIODIAZ(void);
-void ActivateGLADIATOR_BEAST_GAIODIAZEffect(void);
 unsigned char CanActivateGLADIATOR_BEAST_OCTAVIUS(void);
 void ActivateGLADIATOR_BEAST_OCTAVIUSEffect(void);
 unsigned char CanActivateGLADIATOR_BEAST_RETIARI(void);
@@ -612,8 +608,6 @@ unsigned char CanActivateDARK_HORUS(void);
 void ActivateDARK_HORUSEffect(void);
 unsigned char CanActivateDARK_MAGICIAN_GIRL_THE_MAGICIANS_APPRENTICE(void);
 void ActivateDARK_MAGICIAN_GIRL_THE_MAGICIANS_APPRENTICEEffect(void);
-unsigned char CanActivateDARKBLAZE_DRAGON(void);
-void ActivateDARKBLAZE_DRAGONEffect(void);
 unsigned char CanActivateBOOT_UP_SOLDIER_DREAD_DYNAMO(void);
 void ActivateBOOT_UP_SOLDIER_DREAD_DYNAMOEffect(void);
 unsigned char CanActivateCASTEL_THE_SKY_BLASTER_MUSKETEER(void);
@@ -734,8 +728,6 @@ unsigned char CanActivateULTIMATE_TYRANNO(void);
 void ActivateULTIMATE_TYRANNOEffect(void);
 unsigned char CanActivateWARRIOR_OF_ATLANTIS(void);
 void ActivateWARRIOR_OF_ATLANTISEffect(void);
-unsigned char CanActivateX_SABER_AIRBELLUM(void);
-void ActivateX_SABER_AIRBELLUMEffect(void);
 unsigned char CanActivateA_CAT_OF_ILL_OMEN(void);
 void ActivateA_CAT_OF_ILL_OMENEffect(void);
 unsigned char CanActivateAMAZONESS_AUGUSTA(void);
@@ -902,8 +894,6 @@ unsigned char CanActivateTOADALLY_AWESOME(void);
 void ActivateTOADALLY_AWESOMEEffect(void);
 unsigned char CanActivateTREEBORN_FROG(void);
 void ActivateTREEBORN_FROGEffect(void);
-unsigned char CanActivateTROOP_DRAGON(void);
-void ActivateTROOP_DRAGONEffect(void);
 unsigned char CanActivateTUALATIN(void);
 void ActivateTUALATINEffect(void);
 unsigned char CanActivateVICTORIA(void);
@@ -1029,8 +1019,6 @@ unsigned char CanActivateMonsterEffect(void) {
     canActivate = CanActivateGLADIATOR_BEAST_DIMACARI();
   else if (gMonEffect.id == GLADIATOR_BEAST_ALEXANDER)
     canActivate = CanActivateGLADIATOR_BEAST_ALEXANDER();
-  else if (gMonEffect.id == GLADIATOR_BEAST_GAIODIAZ)
-    canActivate = CanActivateGLADIATOR_BEAST_GAIODIAZ();
   else if (gMonEffect.id == GLADIATOR_BEAST_SECUTOR)
     canActivate = CanActivateGLADIATOR_BEAST_SECUTOR();
   else if (gMonEffect.id == POWER_TOOL_BRAVER_DRAGON)
@@ -1650,10 +1638,6 @@ static void ActivateMonsterEffectBody(struct DuelCard *zone)
   }
   if (gMonEffect.id == CYBER_ELTANIN) {
     ActivateCYBER_ELTANINEffect();
-    return;
-  }
-  if (gMonEffect.id == CYBER_PHOENIX) {
-    ActivateCYBER_PHOENIXEffect();
     return;
   }
   if (gMonEffect.id == CYBER_VALLEY) {
@@ -2645,10 +2629,6 @@ FAILED:
     ActivateGLADIATOR_BEAST_DIMACARIEffect();
     return;
   }
-  if (gMonEffect.id == GLADIATOR_BEAST_GAIODIAZ) {
-    ActivateGLADIATOR_BEAST_GAIODIAZEffect();
-    return;
-  }
   if (gMonEffect.id == GLADIATOR_BEAST_OCTAVIUS) {
     ActivateGLADIATOR_BEAST_OCTAVIUSEffect();
     return;
@@ -2989,10 +2969,6 @@ FAILED:
     ActivateDARK_MAGICIAN_GIRL_THE_MAGICIANS_APPRENTICEEffect();
     return;
   }
-  if (gMonEffect.id == DARKBLAZE_DRAGON) {
-    ActivateDARKBLAZE_DRAGONEffect();
-    return;
-  }
   if (gMonEffect.id == BOOT_UP_SOLDIER_DREAD_DYNAMO) {
     ActivateBOOT_UP_SOLDIER_DREAD_DYNAMOEffect();
     return;
@@ -3233,10 +3209,6 @@ FAILED:
   }
   if (gMonEffect.id == WARRIOR_OF_ATLANTIS) {
     ActivateWARRIOR_OF_ATLANTISEffect();
-    return;
-  }
-  if (gMonEffect.id == X_SABER_AIRBELLUM) {
-    ActivateX_SABER_AIRBELLUMEffect();
     return;
   }
   if (gMonEffect.id == A_CAT_OF_ILL_OMEN) {
@@ -3570,10 +3542,6 @@ FAILED:
   }
   if (gMonEffect.id == TREEBORN_FROG) {
     ActivateTREEBORN_FROGEffect();
-    return;
-  }
-  if (gMonEffect.id == TROOP_DRAGON) {
-    ActivateTROOP_DRAGONEffect();
     return;
   }
   if (gMonEffect.id == TUALATIN) {

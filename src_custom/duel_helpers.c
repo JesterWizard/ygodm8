@@ -123,7 +123,6 @@
 #include "deep_sea_diva.h"
 #include "barrier_statue_wind_lock.h"
 #include "card_name_overrides.h"
-#include "cyber_phoenix.h"
 #include "dark_magician_the_dragon_knight.h"
 #include "divine_serpent_geh.h"
 #include "gladiator_beast_battled.h"
@@ -149,7 +148,6 @@ extern void TryActivatingPermanentEffects(void);
 
 u8 ElementalHeroShiningPhoenixEnforcer_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 ElementalHeroElectrum_ApplyDynamicZoneStats(struct DuelCard *zone);
-u8 ElementalHeroShiningFlareWingman_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 ElementalHeroEscuridao_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 ElementalHeroHeat_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 SeraphimBlaster_ApplyDynamicZoneStats(struct DuelCard *zone);
@@ -1728,7 +1726,6 @@ struct DuelAttackGate {
 static const struct DuelDynamicZoneStat sDynamicZoneStats[] __attribute__((section(".text"))) = {
   { ELEMENTAL_HERO_SHINING_PHOENIX_ENFORCER, ElementalHeroShiningPhoenixEnforcer_ApplyDynamicZoneStats },
   { ELEMENTAL_HERO_ELECTRUM, ElementalHeroElectrum_ApplyDynamicZoneStats },
-  { ELEMENTAL_HERO_SHINING_FLARE_WINGMAN, ElementalHeroShiningFlareWingman_ApplyDynamicZoneStats },
   { ELEMENTAL_HERO_HEAT, ElementalHeroHeat_ApplyDynamicZoneStats },
   { GREAT_MAJU_GARZETT, GreatMajuGarzett_ApplyDynamicZoneStats },
   { MAJU_GARZETT, MajuGarzett_ApplyDynamicZoneStats },

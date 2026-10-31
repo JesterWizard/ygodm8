@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `1074` effects
+- `1066` effects
 
 ## Tally
 
@@ -152,15 +152,12 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `permanent_effects` | `Arsenal Bug` | `src_custom/permanent_effects/arsenal_bug.c` |
 | `permanent_effects` | `Berserk Gorilla` | `src_custom/permanent_effects/berserk_gorilla.c` |
 | `permanent_effects` | `Mobius the Frost Monarch` | `src_custom/permanent_effects/mobius_the_frost_monarch.c` |
-| `permanent_effects` | `Elemental HERO Shining Flare Wingman` | `src_custom/permanent_effects/elemental_hero_shining_flare_wingman.c` |
 | `permanent_effects` | `Elemental HERO Shining Phoenix Enforcer` | `src_custom/permanent_effects/elemental_hero_shining_phoenix_enforcer.c` |
 | `permanent_effects` | `Gilasaurus` | `src_custom/permanent_effects/gilasaurus.c` |
 | `permanent_effects` | `Fenrir` | `src_custom/permanent_effects/fenrir.c` |
 | `permanent_effects` | `Spirit of the Pot of Greed` | `src_custom/permanent_effects/spirit_of_the_pot_of_greed.c` |
 | `permanent_effects` | `Fire Princess` | `src_custom/permanent_effects/fire_princess.c` |
 | `battle_effects` | `Vampire Baby` | `src_custom/battle_effects/vampire_baby.c` |
-| `battle_effects` | `Elemental HERO Flame Wingman` | `src_custom/battle_effects/elemental_hero_flame_wingman.c` |
-| `battle_effects` | `Elemental HERO Steam Healer` | `src_custom/battle_effects/elemental_hero_steam_healer.c` |
 | `battle_effects` | `Hyper Hammerhead` | `src_custom/battle_effects/hyper_hammerhead.c` |
 | `activated_effects` | `The Agent Of Creation - Venus` | `src_custom/activated_effects/the_agent_of_creation_venus.c` |
 | `activated_effects` | `Stealth Bird` | `src_custom/activated_effects/stealth_bird.c` |
@@ -237,7 +234,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Chimeratech Megafleet Dragon` | `src_custom/activated_effects/chimeratech_megafleet_dragon.c` |
 | `activated_effects` | `Chimeratech Rampage Dragon` | `src_custom/activated_effects/chimeratech_rampage_dragon.c` |
 | `activated_effects` | `Cyber Eltanin` | `src_custom/activated_effects/cyber_eltanin.c` |
-| `activated_effects` | `Cyber Phoenix` | `src_custom/activated_effects/cyber_phoenix.c` |
 | `permanent_effects` | `Cyber Kirin` | `src_custom/permanent_effects/cyber_kirin.c` |
 | `activated_effects` | `Cyber Valley` | `src_custom/activated_effects/cyber_valley.c` |
 | `spell_effects` | `Cybernetic Zone` | `src_custom/spell_effects/cybernetic_zone.c` |
@@ -661,7 +657,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Gladiator Beast Dragases` | `src_custom/activated_effects/gladiator_beast_dragases.c` |
 | `activated_effects` | `Gladiator Beast Equeste` | `src_custom/activated_effects/gladiator_beast_equeste.c` |
 | `permanent_effects` | `Gladiator Beast Essedarii` | `src_custom/permanent_effects/gladiator_beast_essedarii.c` |
-| `permanent_effects` | `Gladiator Beast Gaiodiaz` | `src_custom/permanent_effects/gladiator_beast_gaiodiaz.c` |
 | `activated_effects` | `Gladiator Beast Gistel` | `src_custom/activated_effects/gladiator_beast_gistel.c` |
 | `activated_effects` | `Gladiator Beast Gyzarus` | `src_custom/activated_effects/gladiator_beast_gyzarus.c` |
 | `activated_effects` | `Gladiator Beast Heraklinos` | `src_custom/activated_effects/gladiator_beast_heraklinos.c` |
@@ -799,7 +794,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Cyber Slash Harpy Lady` | `src_custom/activated_effects/cyber_slash_harpy_lady.c` |
 | `activated_effects` | `Dark Horus` | `src_custom/activated_effects/dark_horus.c` |
 | `activated_effects` | `Dark Magician Girl The Magicians Apprentice` | `src_custom/activated_effects/dark_magician_girl_the_magicians_apprentice.c` |
-| `activated_effects` | `Darkblaze Dragon` | `src_custom/activated_effects/darkblaze_dragon.c` |
 | `activated_effects` | `Boot Up Soldier Dread Dynamo` | `src_custom/activated_effects/boot_up_soldier_dread_dynamo.c` |
 | `activated_effects` | `Castel The Sky Blaster Musketeer` | `src_custom/activated_effects/castel_the_sky_blaster_musketeer.c` |
 | `trap_effects` | `Damage Equals Reptile` | `src_custom/trap_effects/damage_equals_reptile.c` |
@@ -902,7 +896,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `spell_effects` | `Waterhazard` | `src_custom/spell_effects/waterhazard.c` |
 | `spell_effects` | `Weapon Change` | `src_custom/spell_effects/weapon_change.c` |
 | `spell_effects` | `Wetlands` | `src_custom/spell_effects/wetlands.c` |
-| `activated_effects` | `X Saber Airbellum` | `src_custom/activated_effects/x_saber_airbellum.c` |
 | `activated_effects` | `A Cat Of Ill Omen` | `src_custom/activated_effects/a_cat_of_ill_omen.c` |
 | `activated_effects` | `Amazoness Augusta` | `src_custom/activated_effects/amazoness_augusta.c` |
 | `activated_effects` | `Amazoness Baby Tiger` | `src_custom/activated_effects/amazoness_baby_tiger.c` |
@@ -1034,7 +1027,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Thunder End Dragon` | `src_custom/activated_effects/thunder_end_dragon.c` |
 | `activated_effects` | `Toadally Awesome` | `src_custom/activated_effects/toadally_awesome.c` |
 | `activated_effects` | `Treeborn Frog` | `src_custom/activated_effects/treeborn_frog.c` |
-| `activated_effects` | `Troop Dragon` | `src_custom/activated_effects/troop_dragon.c` |
 | `activated_effects` | `Tualatin` | `src_custom/activated_effects/tualatin.c` |
 | `activated_effects` | `Victoria` | `src_custom/activated_effects/victoria.c` |
 | `activated_effects` | `Warm Worm` | `src_custom/activated_effects/warm_worm.c` |

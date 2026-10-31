@@ -497,23 +497,6 @@ void ApplyGladiatorBeastPermanentBattleEffects(void)
     Duel_AddDeckCardToHand(turnDuelist, deckCard, TRUE);
     return;
   }
-
-  if (AttackerDestroyedDefenderByBattle(GLADIATOR_BEAST_GAIODIAZ, DUEL_PLAYER, &def)) {
-    if (def == 0)
-      return;
-
-    Duel_ShowEffectTextTyped(GLADIATOR_BEAST_GAIODIAZ, 2);
-    Duel_ChangeLp(INACTIVE_DUELIST, -(s32)def, TRUE);
-    return;
-  }
-
-  if (AttackerDestroyedDefenderByBattle(GLADIATOR_BEAST_GAIODIAZ, DUEL_OPPONENT, &def)) {
-    if (def == 0)
-      return;
-
-    Duel_ShowEffectTextTyped(GLADIATOR_BEAST_GAIODIAZ, 2);
-    Duel_ChangeLp(ACTIVE_DUELIST, -(s32)def, TRUE);
-  }
 }
 
 #if !defined(__GNUC__)

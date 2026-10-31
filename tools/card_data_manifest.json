@@ -18528,7 +18528,7 @@
         "pages": "Elemental HERO Burstinatrix + Elemental HERO Bubbleman Must be Fusion Summoned and cannot be Special Summoned by other ways. When this card destroys a monster by battle and sends it to the Graveyard: Gain Life Points equal to the ATK of that destroyed monster in the Graveyard."
       },
       "effect_texts": {
-        "popup_1": "Gain Life Points equal to the ATK of the destroyed monster in the Graveyard."
+        "popup_1": "When this card destroys a monster by battle and sends it to the Graveyard: Gain Life Points equal to the ATK of that destroyed monster in the Graveyard."
       }
     },
     {
@@ -18592,10 +18592,10 @@
       "password": [3, 5, 8, 0, 9, 2, 6, 2],
       "description": {
         "symbol": "gDescription_ElementalHeroFlameWingman",
-        "pages": "Elemental HERO Avian + Elemental HERO Burstinatrix Must be Fusion Summoned and cannot be Special Summoned by other ways. When this card destroys a monster by battle and sends it to the Graveyard: Inflict damage to your opponent equal to the ATK of the destroyed monster in the Graveyard."
+        "pages": "Elemental HERO Avian + Elemental HERO Burstinatrix Must be Fusion Summoned and cannot be Special Summoned by other ways. When this card destroys a monster by battle and sends it to the Graveyard: Inflict damage to your opponent equal to the ATK of that destroyed monster in the Graveyard."
       },
       "effect_texts": {
-        "popup_1": "Inflict damage to your opponent equal to the ATK of the destroyed monster."
+        "popup_1": "When this card destroys a monster by battle and sends it to the Graveyard: Inflict damage to your opponent equal to the ATK of that destroyed monster in the Graveyard."
       }
     },
     {
@@ -18614,10 +18614,10 @@
       "password": [2, 5, 3, 6, 6, 4, 8, 4],
       "description": {
         "symbol": "gDescription_ElementalHeroShiningFlareWingman",
-        "pages": "Elemental HERO Flame Wingman + Elemental HERO Sparkman Must be Fusion Summoned and cannot be Special Summoned by other ways. This card gains 300 ATK for each Elemental HERO card in your Graveyard. When this card destroys a monster by battle and sends it to the Graveyard: Inflict damage to your opponent equal to the ATK of the destroyed monster in the Graveyard."
+        "pages": "Elemental HERO Flame Wingman + Elemental HERO Sparkman Must be Fusion Summoned and cannot be Special Summoned by other ways. When this card destroys a monster by battle and sends it to the Graveyard: Inflict damage to your opponent equal to the ATK of that destroyed monster in the Graveyard."
       },
       "effect_texts": {
-        "popup_1": "Inflict damage to your opponent equal to the ATK of the destroyed monster."
+        "popup_1": "When this card destroys a monster by battle and sends it to the Graveyard: Inflict damage to your opponent equal to the ATK of that destroyed monster in the Graveyard."
       }
     },
     {
@@ -21555,18 +21555,17 @@
       "attribute": "ATTRIBUTE_FIRE",
       "type": "TYPE_MACHINE",
       "color": "EFFECT_CARD",
-      "monsterEffect": "MONSTER_EFFECT_CYBER_PHOENIX",
+      "monsterEffect": 0,
       "spellEffect": 2,
       "trapEffect": 0,
       "cost": 183,
       "password": [0, 3, 3, 7, 0, 1, 0, 4],
       "description": {
         "symbol": "gDescription_CyberPhoenix",
-        "pages": "While this card is in Attack Position, negate any Spell/Trap effects that target 1 Machine monster you control (and no other cards). When this card is destroyed by battle and sent to the GY: You can draw 1 card."
+        "pages": "When this card is destroyed by battle and sent to the Graveyard: You can draw 1 card."
       },
       "effect_texts": {
-        "popup_1": "While this card is in Attack Position, negate any Spell/Trap effects that target 1 Machine monster you control (and no other cards).",
-        "popup_2": "When this card is destroyed by battle and sent to the GY: You can draw 1 card."
+        "popup_1": "When this card is destroyed by battle and sent to the Graveyard: You can draw 1 card."
       }
     },
     {
@@ -22412,11 +22411,10 @@
       "password": [3, 6, 6, 2, 5, 8, 2, 7],
       "description": {
         "symbol": "gDescription_DestinyHeroDreadServant",
-        "pages": "If this card is Normal Summoned: Place 1 Clock Counter on each Clock Tower Prison. When this card is destroyed by battle and sent to the GY: You can target 1 Spell/Trap you control; destroy that target."
+        "pages": "When this card is destroyed by battle and sent to the GY: You can target 1 Spell/Trap you control; destroy that target."
       },
       "effect_texts": {
-        "popup_1": "If this card is Normal Summoned: Place 1 Clock Counter on each Clock Tower Prison.",
-        "popup_2": "When this card is destroyed by battle and sent to the GY: You can target 1 Spell/Trap you control; destroy that target."
+        "popup_1": "When this card is destroyed by battle and sent to the GY: You can target 1 Spell/Trap you control; destroy that target."
       }
     },
     {
@@ -26507,10 +26505,10 @@
       "password": [0, 6, 4, 8, 0, 2, 5, 3],
       "description": {
         "symbol": "gDescription_Woughtweiler",
-        "pages": "When this card is destroyed by battle and sent to the Graveyard: Target 1 Elemental HERO card and 1 Polymerization in your Graveyard; add both those targets to your hand."
+        "pages": "When this card is destroyed by battle and sent to the Graveyard: Add 1 Elemental HERO card and 1 Polymerization from your Graveyard to your hand."
       },
       "effect_texts": {
-        "popup_1": "When destroyed by battle: target 1 Elemental HERO and 1 Polymerization in GY; add both to hand."
+        "popup_1": "When this card is destroyed by battle and sent to the Graveyard: Add 1 Elemental HERO card and 1 Polymerization from your Graveyard to your hand."
       }
     },
     {
@@ -33119,10 +33117,10 @@
       "password": [9, 0, 9, 5, 7, 5, 2, 7],
       "description": {
         "symbol": "gDescription_GladiatorBeastGaiodiaz",
-        "pages": "Gladiator Beast Spartacus + 1 Gladiator Beast monster This card can only be Special Summoned from your Extra Deck, by returning the above cards you control to the Deck. (You do not use Polymerization.) When this card destroys a monster by battle and sends it to the Graveyard, inflict damage to your opponent equal to the DEF of the destroyed monster. At the end of the Battle Phase, if this card attacked or was attacked, you can return it to the Extra Deck to Special Summon 2 Gladiator Beast monsters from your Deck, except Gladiator Beast Spartacus."
+        "pages": "Gladiator Beast Spartacus + 1 Gladiator Beast monster This card can only be Special Summoned from your Extra Deck, by returning the above cards you control to the Deck. (You do not use Polymerization.) When this card destroys a monster by battle and sends it to the Graveyard, inflict damage to your opponent equal to the DEF of the destroyed monster."
       },
       "effect_texts": {
-        "popup_1": "Battle burn; tag for 2 low-Level GB."
+        "popup_1": "When this card destroys a monster by battle and sends it to the Graveyard, inflict damage to your opponent equal to the DEF of the destroyed monster."
       }
     },
     {
@@ -36370,11 +36368,10 @@
       "password": [3, 9, 3, 4, 3, 6, 1, 0],
       "description": {
         "symbol": "gDescription_DarkblazeDragon",
-        "pages": "If this card is Special Summoned from the Graveyard: Its ATK and DEF become double its original ATK and DEF. If this card destroys a monster by battle and sends it to the Graveyard: Inflict damage to your opponent equal to that monster's original ATK."
+        "pages": "If this card destroys a monster by battle and sends it to the Graveyard: Inflict damage to your opponent equal to that monster's original ATK."
       },
       "effect_texts": {
-        "popup_1": "If this card is Special Summoned from the Graveyard: Its ATK and DEF become double its original ATK and DEF.",
-        "popup_2": "If this card destroys a monster by battle and sends it to the Graveyard: Inflict damage to your opponent equal to that monster's original ATK."
+        "popup_1": "If this card destroys a monster by battle and sends it to the Graveyard: Inflict damage to your opponent equal to that monster's original ATK."
       }
     },
     {
@@ -38815,10 +38812,10 @@
       "password": [9, 0, 5, 0, 8, 7, 6, 0],
       "description": {
         "symbol": "gDescription_XSaberAirbellum",
-        "pages": "If this card inflicts battle damage to your opponent by a direct attack: Discard 1 random card from your opponent's hand."
+        "pages": "If this card inflicts battle damage to your opponent: Discard 1 random card from your opponent's hand."
       },
       "effect_texts": {
-        "popup_1": "If this card inflicts battle damage to your opponent by a direct attack: Discard 1 random card from your opponent's hand."
+        "popup_1": "If this card inflicts battle damage to your opponent: Discard 1 random card from your opponent's hand."
       }
     },
     {
