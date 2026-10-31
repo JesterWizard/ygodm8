@@ -40,7 +40,6 @@
 #include "clear_vice_dragon.h"
 #include "ehren_lightsworn_monk.h"
 #include "jain_lightsworn_paladin.h"
-#include "light_end_dragon.h"
 #include "elemental_hero_great_tornado.h"
 #include "elemental_hero_sunrise.h"
 #include "junk_warrior.h"
@@ -65,8 +64,6 @@
 #include "constants/card_ids.h"
 
 #include "generated/field_spell_stat_mods_generated.inc"
-
-void ApplyMagicalMarionetteStatBoostToCardInfo(const struct DuelCard *zone);
 
 struct PendingBattleActionData {
   unsigned short playerCardId;
@@ -651,7 +648,6 @@ void ApplyFieldZoneStatsToCardInfo(struct DuelCard *zone)
 
   ApplyRiryokuAtkDeltaToCardInfo(zone);
   ApplyEffectAtkScaleToCardInfo(zone);
-  ApplyLightEndDragonDefStagesToCardInfo(zone);
   ApplyPowerBondAtkBonusToCardInfo(zone);
   ApplyHeatedHeartAtkBonusToCardInfo(zone);
   ApplyAncientGearTankAtkBonusToCardInfo(zone);
@@ -692,7 +688,6 @@ void ApplyFieldZoneStatsToCardInfo(struct DuelCard *zone)
   ApplySpinedGillmanAtkBoostToCardInfo(zone);
   ApplyMorphtronicRadionStatBoostToCardInfo(zone);
   ApplyGravekeepersPriestessStatBoostToCardInfo(zone);
-  ApplyMagicalMarionetteStatBoostToCardInfo(zone);
   ApplyAromageCanangaStatPenaltyToCardInfo(zone);
   ApplyAromaseraphyRosemaryStatBoostToCardInfo(zone);
   ApplyJainLightswornPaladinDamageStepAtk(zone);
@@ -828,7 +823,6 @@ void SetFinalStat__Replacement(struct StatMod *ptr) {
     Duel_BeginFaceUpBackrowCache();
     ApplyRiryokuAtkDeltaToCardInfo(gSetFinalStatZone);
     ApplyEffectAtkScaleToCardInfo(gSetFinalStatZone);
-    ApplyLightEndDragonDefStagesToCardInfo(gSetFinalStatZone);
     ApplyPowerBondAtkBonusToCardInfo(gSetFinalStatZone);
     ApplyHeatedHeartAtkBonusToCardInfo(gSetFinalStatZone);
     ApplyAncientGearTankAtkBonusToCardInfo(gSetFinalStatZone);
@@ -869,7 +863,6 @@ void SetFinalStat__Replacement(struct StatMod *ptr) {
     ApplySpinedGillmanAtkBoostToCardInfo(gSetFinalStatZone);
     ApplyMorphtronicRadionStatBoostToCardInfo(gSetFinalStatZone);
     ApplyGravekeepersPriestessStatBoostToCardInfo(gSetFinalStatZone);
-    ApplyMagicalMarionetteStatBoostToCardInfo(gSetFinalStatZone);
     ApplyAromageCanangaStatPenaltyToCardInfo(gSetFinalStatZone);
     ApplyAromaseraphyRosemaryStatBoostToCardInfo(gSetFinalStatZone);
     ApplyJainLightswornPaladinDamageStepAtk(gSetFinalStatZone);

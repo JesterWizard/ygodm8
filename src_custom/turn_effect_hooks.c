@@ -39,10 +39,8 @@
 #include "cybernetic_zone.h"
 #include "different_dimension_capsule.h"
 #include "power_bond.h"
-#include "the_big_saturn.h"
 #include "the_grand_jupiter.h"
 #include "the_supremacy_sun.h"
-#include "light_end_dragon.h"
 #include "yubel.h"
 #include "effect_system.h"
 #include "effect_events.h"
@@ -424,7 +422,6 @@ void TryActivatingTurnEffects__Replacement(void) {
     sub_802ADA4();
   }
   DestroyKarateManAtEndOfTurn();
-  ClearTheBigSaturnAtkBoostAtEndOfTurn();
   EffectSkeleton_RunDelayedDestroys();
   SasukeSamurai2_ClearInactiveBackrowTrapBlock();
   if (IsDuelOver() == 1)
@@ -579,7 +576,6 @@ void TryActivatingTurnEffects__Replacement(void) {
   AromaGarden_ReapplyTempBoostAfterReset();
   AromaGarden_OnEndPhase();
   ClearAllRiryokuAtkDeltas();
-  ClearLightEndDragonDefStages();
   TheSupremacySun_AgeStandbyFlags();
   TheSupremacySun_TryResolveStandbyRevive();
   if (IsDuelOver() == 1)

@@ -6,7 +6,6 @@
 #include "elemental_hero_core.h"
 #include "the_supremacy_sun.h"
 #include "yubel.h"
-#include "the_big_saturn.h"
 #include "the_wicked_eraser.h"
 #include "graveyard_effects.h"
 
@@ -41,7 +40,6 @@ void NoteGraveyardMonsterSend(struct DuelCard *zone)
   ClearElementalHeroCoreReviveIfHandSend(zone);
   MarkTheSupremacySunDestroyedFromField(zone);
   Yubel_NoteMonsterLeftField(zone);
-  NoteTheBigSaturnGraveyardSend(zone);
   NoteTheWickedEraserGraveyardSend(zone);
 }
 

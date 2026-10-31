@@ -37,7 +37,6 @@
 #include "harpie_conductor.h"
 #include "amazoness_empress.h"
 #include "ancient_gear_golem.h"
-#include "amazoness_sage.h"
 #include "amazoness_spy.h"
 #include "amazoness_trainee.h"
 #include "charm_of_shabti.h"
@@ -63,7 +62,6 @@
 #include "morphtronic_staplen.h"
 #include "orichalcos_shunoros.h"
 #include "evil_hero_inferno_wing.h"
-#include "chainsaw_insect.h"
 #include "x_saber_airbellum.h"
 #include "magna_drago.h"
 #include "darkblaze_dragon.h"
@@ -75,7 +73,6 @@
 #include "atlantean_marksman.h"
 #include "ancient_sacred_wyvern.h"
 #include "elemental_hero_brave_neos.h"
-#include "evil_hero_wild_cyclone.h"
 #include "destiny_hero_dread_servant.h"
 #include "destiny_hero_dreamer.h"
 #include "destiny_hero_dynatag.h"
@@ -459,7 +456,6 @@ void CheckGraveyardAndLoserFlags__Replacement(void) {
   ApplyAmazonessTraineeBattleEffect();
   ApplyTurboRocketBattleEffect();
   ApplyEvilHeroInfernoWingBattleEffect();
-  ApplyChainsawInsectBattleEffect();
   ApplyXSaberAirbellumBattleEffect();
   ApplyMagnaDragoBattleEffect();
   ApplyMucusYolkBattleEffect();
@@ -468,9 +464,7 @@ void CheckGraveyardAndLoserFlags__Replacement(void) {
   ApplyAndroSphinxBattleEffect();
   ApplyAtlanteanMarksmanBattleEffect();
   ApplyElementalHeroBraveNeosBattleEffect();
-  ApplyEvilHeroWildCycloneBattleEffect();
   ApplyDestinyHeroDreadServantBattleEffect();
-  ApplyEvilHeroDarkGaiaBattleEffect();
   ApplyCrimsonBladerBattleEffect();
   ApplyHeliosDuoMegistusBattleDestroyPending();
   ApplyHeliosTriceMegistusBattleDestroyPending();
@@ -604,7 +598,6 @@ void CheckGraveyardAndLoserFlags__Replacement(void) {
   ApplyGoyoGuardianBattleEffect();
   ApplyArcanaForceViiChariotBattleEffect();
   ApplyAmazonessSpyBattleEffect();
-  ApplyAmazonessSageBattleEffect();
   ApplyAncientGearEngineerBattleEffect();
   ApplyCyberPhoenixBattleDestroyDraw();
   ApplyYataGarasuBattleEffect();
@@ -629,4 +622,3 @@ void CheckGraveyardAndLoserFlags__Replacement(void) {
       gDeferGraveyardDrawBattleResolve = TRUE;
   }
 }
-/* Light End Dragon converted to activated effect in activated_effects/light_end_dragon.c */

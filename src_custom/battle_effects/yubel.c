@@ -34,15 +34,11 @@ struct YubelActionData {
 };
 
 extern struct YubelActionData sActionData;
-extern u8 gPendingYubelUltimateDestroyRow;
-extern u8 gPendingYubelUltimateDestroyCol;
 extern u8 gYubelAttackedReflectPending;
 extern u8 gYubelTerrorAttackedReflectPending;
 
 void Yubel_ClearBattlePending(void)
 {
-  gPendingYubelUltimateDestroyRow = YUBEL_PENDING_DESTROY_NONE;
-  gPendingYubelUltimateDestroyCol = 0;
   gYubelAttackedReflectPending = FALSE;
   gYubelTerrorAttackedReflectPending = FALSE;
 }
@@ -96,6 +92,12 @@ static void InflictBattleBurn(u8 targetDuelist, u16 damage)
   sActionData.opponentLifePoints = gDuelLifePoints[DUEL_OPPONENT];
 }
 
+static u8 HasYubelNoBattleDamage(u16 cardId)
+{
+  /* Yubel - The Ultimate Nightmare has no such passive (its text is the attack effect only). */
+  return Yubel_IsFamilyCard(cardId) && cardId != YUBEL_THE_ULTIMATE_NIGHTMARE;
+}
+
 static void ApplyYubelNoBattleDamage(void)
 {
   u16 playerDamage;
@@ -107,13 +109,13 @@ static void ApplyYubelNoBattleDamage(void)
   playerDamage = gUnk2023EA0.unk0[0].initialLifePoints - gDuelLifePoints[DUEL_PLAYER];
   opponentDamage = gUnk2023EA0.unk0[1].initialLifePoints - gDuelLifePoints[DUEL_OPPONENT];
 
-  if (Yubel_IsFamilyCard(sActionData.playerCardId) && playerDamage > 0) {
+  if (HasYubelNoBattleDamage(sActionData.playerCardId) && playerDamage > 0) {
     gDuelLifePoints[DUEL_PLAYER] = gUnk2023EA0.unk0[0].initialLifePoints;
     gUnk2023EA0.unk0[0].lifePointsAfterDamage = gDuelLifePoints[DUEL_PLAYER];
     sActionData.flags &= ~FLAG_LOSER_PLAYER;
   }
 
-  if (Yubel_IsFamilyCard(sActionData.opponentCardId) && opponentDamage > 0) {
+  if (HasYubelNoBattleDamage(sActionData.opponentCardId) && opponentDamage > 0) {
     gDuelLifePoints[DUEL_OPPONENT] = gUnk2023EA0.unk0[1].initialLifePoints;
     gUnk2023EA0.unk0[1].lifePointsAfterDamage = gDuelLifePoints[DUEL_OPPONENT];
     sActionData.flags &= ~FLAG_LOSER_OPPONENT;
@@ -162,68 +164,6 @@ static void ApplyYubelAttackedReflect(void)
     gYubelTerrorAttackedReflectPending = TRUE;
 }
 
-static void MarkUltimateDestroyTarget(u8 targetRow, u8 targetCol)
-{
-  gPendingYubelUltimateDestroyRow = targetRow;
-  gPendingYubelUltimateDestroyCol = targetCol;
-}
-
-static void ApplyYubelUltimateNightmarePostBattle(void)
-{
-  struct DuelCard *yubelZone;
-  struct DuelCard *otherZone;
-  u16 otherAtk;
-  u8 burnTarget;
-  u16 yubelCardId;
-
-  if (sActionData.id != 2 && sActionData.id != 5)
-    return;
-
-  if (sActionData.id == 2 && sActionData.playerCardId == YUBEL_THE_ULTIMATE_NIGHTMARE) {
-    yubelCardId = sActionData.playerCardId;
-    yubelZone = gFixedZones[sActionData.playerMonsterRow][sActionData.unkA];
-    otherZone = gFixedZones[sActionData.opponentMonsterRow][sActionData.unk16];
-    otherAtk = sActionData.opponentCardAtkOrLifePointsMod;
-    burnTarget = DUEL_OPPONENT;
-  } else if (sActionData.id == 5 && sActionData.playerCardId == YUBEL_THE_ULTIMATE_NIGHTMARE) {
-    yubelCardId = sActionData.playerCardId;
-    yubelZone = gFixedZones[sActionData.playerMonsterRow][sActionData.unkA];
-    otherZone = gFixedZones[sActionData.opponentMonsterRow][sActionData.unk16];
-    otherAtk = sActionData.opponentCardAtkOrLifePointsMod;
-    burnTarget = DUEL_OPPONENT;
-  } else if (sActionData.id == 2 && sActionData.opponentCardId == YUBEL_THE_ULTIMATE_NIGHTMARE) {
-    yubelCardId = sActionData.opponentCardId;
-    yubelZone = gFixedZones[sActionData.opponentMonsterRow][sActionData.unk16];
-    otherZone = gFixedZones[sActionData.playerMonsterRow][sActionData.unkA];
-    otherAtk = sActionData.playerCardAtkOrLifePointsMod;
-    burnTarget = DUEL_PLAYER;
-  } else {
-    return;
-  }
-
-  if (otherZone == NULL || otherZone->id == CARD_NONE)
-    return;
-
-  if (!ZoneIsFaceUpAtkMonster(yubelZone))
-    return;
-
-  if (gHideEffectText)
-    return;
-
-  Duel_ShowEffectTextTyped(yubelCardId, 3);
-  InflictBattleBurn(burnTarget, otherAtk);
-
-  if (sActionData.id == 2 && sActionData.playerCardId == YUBEL_THE_ULTIMATE_NIGHTMARE)
-    MarkUltimateDestroyTarget(sActionData.opponentMonsterRow, sActionData.unk16);
-  else if (sActionData.id == 5 && sActionData.playerCardId == YUBEL_THE_ULTIMATE_NIGHTMARE)
-    MarkUltimateDestroyTarget(sActionData.opponentMonsterRow, sActionData.unk16);
-  else
-    MarkUltimateDestroyTarget(sActionData.playerMonsterRow, sActionData.unkA);
-
-  if (gUnk2023EA0.unk18 == 0)
-    ResolveYubelUltimateNightmareBattleEffect();
-}
-
 void ResolveYubelAttackedReflectEffect(void)
 {
   u8 hideEffectText;
@@ -248,35 +188,8 @@ void ResolveYubelAttackedReflectEffect(void)
   gHideEffectText = hideEffectText;
 }
 
-void ResolveYubelUltimateNightmareBattleEffect(void)
-{
-  u8 targetRow;
-  u8 targetCol;
-  struct DuelCard *zone;
-  u8 graveyardDuelist;
-
-  targetRow = gPendingYubelUltimateDestroyRow;
-  if (targetRow == YUBEL_PENDING_DESTROY_NONE)
-    return;
-
-  targetCol = gPendingYubelUltimateDestroyCol;
-  Yubel_ClearBattlePending();
-
-  zone = gFixedZones[targetRow][targetCol];
-  if (zone == NULL || zone->id == CARD_NONE || IsGodCard(zone->id))
-    return;
-
-  graveyardDuelist = GetDuelistForZone(zone);
-  if (graveyardDuelist == 0xFF)
-    return;
-
-  if (Duel_DestroyZone(zone, graveyardDuelist, TRUE) == DUEL_ACTION_DUEL_OVER)
-    return;
-}
-
 void ApplyYubelBattleEffects(void)
 {
   ApplyYubelNoBattleDamage();
   ApplyYubelAttackedReflect();
-  ApplyYubelUltimateNightmarePostBattle();
 }

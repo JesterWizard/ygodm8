@@ -38,7 +38,6 @@
 #include "maju_garzett.h"
 #include "the_tyrant_neptune.h"
 #include "the_grand_jupiter.h"
-#include "the_big_saturn.h"
 #include "the_wicked_eraser.h"
 #include "the_wicked_avatar.h"
 #include "the_supremacy_sun.h"
@@ -69,7 +68,6 @@
 #include "arcana_force_vii_the_chariot.h"
 #include "amazoness_spy.h"
 #include "amazoness_trainee.h"
-#include "amazoness_sage.h"
 #include "elemental_hero_steam_healer.h"
 #include "elemental_hero_flame_wingman.h"
 #include "elemental_hero_core.h"
@@ -483,7 +481,6 @@ void InitBoard__Replacement(void) {
   ClearArcanaForceViiChariotPending();
   ClearAmazonessSpyPending();
   ClearAmazonessTraineePending();
-  ClearAmazonessSagePending();
   ClearElementalHeroSteamHealerPending();
   ClearElementalHeroFlameWingmanPending();
   GladiatorBeast_ClearBattlePhaseActive();
@@ -497,7 +494,6 @@ void InitBoard__Replacement(void) {
   ClearCyberneticFusionSupport();
   AmazonessSecretArts_ClearExtraMaterial();
   PowerBond_ClearState();
-  ClearTheBigSaturnPending();
   ClearTheWickedEraserPending();
   ClearTheWickedAvatarLock();
   ClearTheSupremacySunState();
@@ -541,8 +537,6 @@ void PlayerTurnMain__Replacement(void) {
     DebugRuleset_TryEnforceMustPlayMonsterRule();
     if (IsDuelOver() == TRUE)
       return;
-    DestroyKarateManAtEndOfTurn();
-    ClearTheBigSaturnAtkBoostAtEndOfTurn();
     EffectSkeleton_RunDelayedDestroys();
     ResolveDelayedDuelEffectsAtTurnEnd(DUEL_PLAYER);
     UpdateDuelGfxExceptField();
@@ -639,8 +633,6 @@ void PlayerTurnMain__Replacement(void) {
   if (IsDuelOver() == TRUE)
     return;
 
-  DestroyKarateManAtEndOfTurn();
-  ClearTheBigSaturnAtkBoostAtEndOfTurn();
   EffectSkeleton_RunDelayedDestroys();
   ResolveDelayedDuelEffectsAtTurnEnd(DUEL_PLAYER);
   UpdateDuelGfxExceptField();

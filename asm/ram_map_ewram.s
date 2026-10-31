@@ -75,10 +75,6 @@ _kernel_malloc_ewram gCreatureSwapOppCol, 1
 @ Riryoku ATK deltas keyed by gDuel.board cell index (20 cells x 2 bytes).
 _kernel_malloc_ewram_array gRiryokuAtkDelta, 0x28
 
-@ Light End Dragon ATK/DEF stage reduction per opponent column (6 cells x 1 byte = 5 cols + sentinel).
-@ Value = number of stages (each = 500 ATK/DEF). e.g. -3 = -1500 ATK and -1500 DEF.
-_kernel_malloc_ewram_array gLightEndDragonDefStages, 0x6
-
 @ Power Bond ATK bonus keyed by gDuel.board cell index (20 cells x 2 bytes).
 _kernel_malloc_ewram_array gPowerBondAtkBonus, 0x28
 @ Power Bond End Phase burn pending for the turn player (2 bytes).
@@ -403,9 +399,6 @@ _kernel_malloc_ewram gAmazonessTraineePendingDefenderRow, 1
 _kernel_malloc_ewram gAmazonessTraineePendingDefenderCol, 1
 _kernel_malloc_ewram gAmazonessTraineePendingAttackerRow, 1
 _kernel_malloc_ewram gAmazonessTraineePendingAttackerCol, 1
-@ Amazoness Sage end-of-Damage-Step fixed row/col, else 0xFF row.
-_kernel_malloc_ewram gAmazonessSagePendingRow, 1
-_kernel_malloc_ewram gAmazonessSagePendingCol, 1
 @ DUEL_PLAYER/DUEL_OPPONENT LP gain pending for Elemental HERO Steam Healer, else 0xFF.
 _kernel_malloc_ewram gPendingElementalHeroSteamHealerDuelist, 1
 @ Original ATK of the monster Steam Healer destroyed in battle.
@@ -470,9 +463,6 @@ _kernel_malloc_ewram gYubelSelfDestructActive, 1
 _kernel_malloc_ewram gYubelLeftFieldPending, 1
 @ TRUE when face-up Terror Incarnate left the monster field.
 _kernel_malloc_ewram gYubelTerrorLeftFieldPending, 1
-@ Fixed row/col for Ultimate Nightmare post-battle destroy, else YUBEL_PENDING_DESTROY_NONE.
-_kernel_malloc_ewram gPendingYubelUltimateDestroyRow, 1
-_kernel_malloc_ewram gPendingYubelUltimateDestroyCol, 1
 @ Fixed row/col/owner while Yubel End Phase tribute targeting is active.
 _kernel_malloc_ewram gYubelTributeOriginRow, 1
 _kernel_malloc_ewram gYubelTributeOriginCol, 1
@@ -610,14 +600,6 @@ _kernel_malloc_ewram gHarpieLady3RestrictTurns, 0xA
 _kernel_malloc_ewram gHarpieLady3LastProcessedTurn, 1
 @ PickZone targeting callbacks for Duel_BeginPickZone (4 function pointers = 16 bytes).
 _kernel_malloc_ewram gPickZoneState, 0x10
-@ ATK snapshot for The Big Saturn graveyard damage when destroyed by opponent effect.
-@ ponytail: pad keeps gTheBigSaturnGyDamagePending on an even EWRAM address.
-_kernel_malloc_ewram gTheBigSaturnGyDamagePending_Align, 1
-_kernel_malloc_ewram gTheBigSaturnGyDamagePending, 2
-@ Permanent-effect GY scan row (6 or 7) for pending Big Saturn damage.
-_kernel_malloc_ewram gTheBigSaturnGyDamageTurnRow, 1
-@ Field destroy (not hand) when pending was armed.
-_kernel_malloc_ewram gTheBigSaturnGyDamageFromField, 1
 @ Pending field wipe when The Wicked Eraser is sent to the Graveyard from the field.
 _kernel_malloc_ewram gTheWickedEraserFieldWipePending, 1
 @ Permanent-effect GY scan row (6 or 7) for pending Eraser field wipe.

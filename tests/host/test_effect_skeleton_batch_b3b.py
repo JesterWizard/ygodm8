@@ -296,18 +296,14 @@ class B3bRemovedWiringTests(unittest.TestCase):
         self.assertNotIn("PREMATURE_BURIAL", text)
         self.assertIn("|| cardId == BURNING_LAND || cardId == LEVEL_LIMIT_AREA_B", text)
 
-    def test_on_resolve_counter_list_keeps_only_marionette(self):
-        text = _read(COUNTER_ON_RESOLVE)
-        self.assertNotIn("ROYAL_MAGICAL_LIBRARY", text)
-        self.assertNotIn("SKILLED_DARK_MAGICIAN", text)
-        self.assertNotIn("SKILLED_WHITE_MAGICIAN", text)
-        self.assertIn("MAGICAL_MARIONETTE", text)
+    def test_on_resolve_counter_file_is_removed(self):
+        # Magical Marionette's counter now runs from its ON_ANY_SPELL skeleton row.
+        self.assertFalse(COUNTER_ON_RESOLVE.exists())
 
     def test_kept_references_are_still_there(self):
         # Other cards and the shared systems still read these.
         self.assertIn("IsActivatedBurningLandZone", _read(ROOT / "src_custom" / "duel_activated_backrow.c"))
         self.assertIn("gElementalHeroGaiaBoostAmount", _read(RAM_MAP))
-        self.assertIn("TryIncrementSpellCountersOnSpellResolve", _read(COUNTER_ON_RESOLVE))
 
 
 class B3bCardTextTests(unittest.TestCase):

@@ -57,7 +57,6 @@
 #include "chiron_the_mage.h"
 #include "chaos_emperor_dragon_envoy_of_the_end.h"
 #include "lyrilusc_independent_nightingale.h"
-#include "the_big_saturn.h"
 #include "the_wicked_eraser.h"
 #include "the_grand_jupiter.h"
 #include "the_blazing_mars.h"
@@ -110,10 +109,6 @@ unsigned char CanActivateBLOWBACK_DRAGON(void);
 void ActivateBLOWBACK_DRAGONEffect(void);
 unsigned char CanActivateCYBER_LASER_DRAGON(void);
 void ActivateCYBER_LASER_DRAGONEffect(void);
-unsigned char CanActivateLIGHT_END_DRAGON(void);
-void ActivateLIGHT_END_DRAGONEffect(void);
-unsigned char CanActivateURIA_LORD_OF_SEARING_FLAMES(void);
-void ActivateURIA_LORD_OF_SEARING_FLAMESEffect(void);
 unsigned char CanActivateRAVIEL_LORD_OF_PHANTASMS(void);
 void ActivateRAVIEL_LORD_OF_PHANTASMSEffect(void);
 unsigned char CanActivateBLUE_EYES_ALTERNATIVE_ULTIMATE_DRAGON(void);
@@ -649,8 +644,6 @@ unsigned char CanActivateLEVIAIR_THE_SEA_DRAGON(void);
 void ActivateLEVIAIR_THE_SEA_DRAGONEffect(void);
 unsigned char CanActivateLIFE_STREAM_DRAGON(void);
 void ActivateLIFE_STREAM_DRAGONEffect(void);
-unsigned char CanActivateMAGICAL_MARIONETTE(void);
-void ActivateMAGICAL_MARIONETTEEffect(void);
 unsigned char CanActivateMAGNA_DRAGO(void);
 void ActivateMAGNA_DRAGOEffect(void);
 unsigned char CanActivateMIRAGE_DRAGON(void);
@@ -759,8 +752,6 @@ unsigned char CanActivateAMAZONESS_PRINCESS(void);
 void ActivateAMAZONESS_PRINCESSEffect(void);
 unsigned char CanActivateAMAZONESS_QUEEN(void);
 void ActivateAMAZONESS_QUEENEffect(void);
-unsigned char CanActivateAMAZONESS_SAGE(void);
-void ActivateAMAZONESS_SAGEEffect(void);
 unsigned char CanActivateAMAZONESS_SCOUTS(void);
 void ActivateAMAZONESS_SCOUTSEffect(void);
 unsigned char CanActivateALECTOR_SOVEREIGN_OF_BIRDS(void);
@@ -787,8 +778,6 @@ unsigned char CanActivateBEAST_KING_BARBAROS(void);
 void ActivateBEAST_KING_BARBAROSEffect(void);
 unsigned char CanActivateCELESTIAL_KNIGHTLORD_PARSHATH(void);
 void ActivateCELESTIAL_KNIGHTLORD_PARSHATHEffect(void);
-unsigned char CanActivateCHAINSAW_INSECT(void);
-void ActivateCHAINSAW_INSECTEffect(void);
 unsigned char CanActivateCHARM_OF_SHABTI(void);
 void ActivateCHARM_OF_SHABTIEffect(void);
 unsigned char CanActivateASH_BLOSSOM_AND_JOYOUS_SPRING(void);
@@ -1232,12 +1221,6 @@ unsigned char CanActivateMonsterEffect(void) {
       case MONSTER_EFFECT_CYBER_LASER_DRAGON:
         canActivate = CanActivateCYBER_LASER_DRAGON();
         break;
-      case MONSTER_EFFECT_LIGHT_END_DRAGON:
-        canActivate = CanActivateLIGHT_END_DRAGON();
-        break;
-      case MONSTER_EFFECT_URIA_LORD_OF_SEARING_FLAMES:
-        canActivate = CanActivateURIA_LORD_OF_SEARING_FLAMES();
-        break;
       case MONSTER_EFFECT_RAVIEL_LORD_OF_PHANTASMS:
         canActivate = CanActivateRAVIEL_LORD_OF_PHANTASMS();
         break;
@@ -1282,9 +1265,6 @@ unsigned char CanActivateMonsterEffect(void) {
         break;
       case MONSTER_EFFECT_LYRILUSC_INDEPENDENT_NIGHTINGALE:
         canActivate = CanActivateLyriluscIndependentNightingale();
-        break;
-      case MONSTER_EFFECT_THE_BIG_SATURN:
-        canActivate = CanActivateTheBigSaturn();
         break;
       case MONSTER_EFFECT_THE_WICKED_ERASER:
         canActivate = CanActivateTheWickedEraser();
@@ -1516,16 +1496,6 @@ static void ActivateMonsterEffectBody(struct DuelCard *zone)
     return;
   }
 
-  if (gCardInfo.monsterEffect == MONSTER_EFFECT_LIGHT_END_DRAGON) {
-    ActivateLIGHT_END_DRAGONEffect();
-    return;
-  }
-
-  if (gCardInfo.monsterEffect == MONSTER_EFFECT_URIA_LORD_OF_SEARING_FLAMES) {
-    ActivateURIA_LORD_OF_SEARING_FLAMESEffect();
-    return;
-  }
-
   if (gCardInfo.monsterEffect == MONSTER_EFFECT_RAVIEL_LORD_OF_PHANTASMS) {
     ActivateRAVIEL_LORD_OF_PHANTASMSEffect();
     return;
@@ -1598,11 +1568,6 @@ static void ActivateMonsterEffectBody(struct DuelCard *zone)
 
   if (gCardInfo.monsterEffect == MONSTER_EFFECT_LYRILUSC_INDEPENDENT_NIGHTINGALE) {
     ActivateLyriluscIndependentNightingaleEffect();
-    return;
-  }
-
-  if (gCardInfo.monsterEffect == MONSTER_EFFECT_THE_BIG_SATURN) {
-    ActivateTheBigSaturnEffect();
     return;
   }
 
@@ -2005,7 +1970,6 @@ void MonsterActionMenu__Replacement(void) {
           || zone->id == APPRENTICE_ILLUSION_MAGICIAN
           || zone->id == ARMED_DRAGON_LV5
           || zone->id == ARMED_DRAGON_LV7
-          || zone->id == URIA_LORD_OF_SEARING_FLAMES
           || zone->id == RAVIEL_LORD_OF_PHANTASMS
           || zone->id == EL_SHADDOLL_MESHAHRAIL
           || zone->id == DESTINY_HERO_DOMINANCE
@@ -3091,10 +3055,6 @@ FAILED:
     ActivateLIFE_STREAM_DRAGONEffect();
     return;
   }
-  if (gMonEffect.id == MAGICAL_MARIONETTE) {
-    ActivateMAGICAL_MARIONETTEEffect();
-    return;
-  }
   if (gMonEffect.id == MAGNA_DRAGO) {
     ActivateMAGNA_DRAGOEffect();
     return;
@@ -3311,10 +3271,6 @@ FAILED:
     ActivateAMAZONESS_QUEENEffect();
     return;
   }
-  if (gMonEffect.id == AMAZONESS_SAGE) {
-    ActivateAMAZONESS_SAGEEffect();
-    return;
-  }
   if (gMonEffect.id == AMAZONESS_SCOUTS) {
     ActivateAMAZONESS_SCOUTSEffect();
     return;
@@ -3365,10 +3321,6 @@ FAILED:
   }
   if (gMonEffect.id == CELESTIAL_KNIGHTLORD_PARSHATH) {
     ActivateCELESTIAL_KNIGHTLORD_PARSHATHEffect();
-    return;
-  }
-  if (gMonEffect.id == CHAINSAW_INSECT) {
-    ActivateCHAINSAW_INSECTEffect();
     return;
   }
   if (gMonEffect.id == CHARM_OF_SHABTI) {

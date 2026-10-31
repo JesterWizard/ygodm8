@@ -89,7 +89,6 @@
 #include "el_shaddoll_anoyatyllis.h"
 #include "mirage_dragon.h"
 #include "protector_of_the_sanctuary.h"
-#include "spell_counter_on_resolve.h"
 #include "amazoness_scouts.h"
 #include "amazoness_augusta.h"
 #include "harpie_conductor.h"
@@ -202,7 +201,6 @@ struct DuelCard *HamonLordOfStrikingThunder_GetForcedAttackTarget(u8 defenderDue
 u8 HamonLordOfStrikingThunder_CanAttackMonsterZone(struct DuelCard *zone);
 struct DuelCard *EvilHeroMaliciousFiend_GetForcedAttackTarget(u8 defenderDuelist);
 u8 EvilHeroMaliciousFiend_CanAttackMonsterZone(struct DuelCard *zone);
-u8 UriaLordOfSearingFlames_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 AmuletDragon_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 BeastKingBarbaros_ApplyDynamicZoneStats(struct DuelCard *zone);
 void TryBeastKingBarbarosOnMonsterPlacement(struct DuelCard *zone);
@@ -1770,7 +1768,6 @@ static const struct DuelDynamicZoneStat sDynamicZoneStats[] __attribute__((secti
   { LYRILUSC_INDEPENDENT_NIGHTINGALE, LyriluscIndependentNightingale_ApplyDynamicZoneStats },
   { THE_WICKED_ERASER, TheWickedEraser_ApplyDynamicZoneStats },
   { THE_WICKED_AVATAR, TheWickedAvatar_ApplyDynamicZoneStats },
-  { URIA_LORD_OF_SEARING_FLAMES, UriaLordOfSearingFlames_ApplyDynamicZoneStats },
   { AMULET_DRAGON, AmuletDragon_ApplyDynamicZoneStats },
   { BEAST_KING_BARBAROS, BeastKingBarbaros_ApplyDynamicZoneStats },
   { NEO_SPACIAN_FLARE_SCARAB, NeoSpacianFlareScarab_ApplyDynamicZoneStats },
@@ -1989,7 +1986,6 @@ u8 CanMonsterBeDestroyedByBattle(u16 cardId, u8 duelist, u16 battleAtk, u16 oppo
   if (cardId == ELEMENTAL_HERO_PHOENIX_ENFORCER
       || cardId == ELEMENTAL_HERO_SHINING_PHOENIX_ENFORCER
       || cardId == YUBEL || cardId == YUBEL_TERROR_INCARNATE
-      || cardId == YUBEL_THE_ULTIMATE_NIGHTMARE
       || cardId == TURBO_ROCKET)
     return FALSE;
 
@@ -3350,10 +3346,6 @@ void Duel_EndSpellEffectResolve(void)
 {
   if (sSpellEffectResolveDepth > 0)
     sSpellEffectResolveDepth--;
-
-  if (sSpellEffectResolveDepth == 0) {
-    TryIncrementSpellCountersOnSpellResolve();
-  }
 }
 
 u8 Duel_IsSpellEffectResolving(void)

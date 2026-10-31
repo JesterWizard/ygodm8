@@ -19788,21 +19788,19 @@
       "attribute": "ATTRIBUTE_SHADOW",
       "type": "TYPE_MACHINE",
       "color": "EFFECT_CARD",
-      "monsterEffect": "MONSTER_EFFECT_THE_BIG_SATURN",
+      "monsterEffect": 0,
       "spellEffect": 2,
       "trapEffect": 0,
       "cost": 58,
       "password": [3, 4, 0, 0, 4, 4, 7, 0],
       "description": {
         "symbol": "gDescription_TheBigSaturn",
-        "pages": "Cannot be Special Summoned from the hand or Deck. Once per turn: You can discard 1 card and pay 1000 Life Points; this card gains 1000 ATK until the End Phase. When this card in your possession is destroyed by your opponent's card effect and sent to your Graveyard: Both players take damage equal to this card's ATK in the Graveyard."
+        "pages": "Cannot be Special Summoned from the hand or Deck. Once per turn: You can discard 1 card and pay 1000 Life Points; this card gains 1000 ATK until the End Phase."
       },
       "effect_texts": {
-        "popup_1": "Discard 1 card and pay 1000 LP; gain 1000 ATK until end of turn.",
-        "popup_2": "As it was destroyed by an opponent's effect, both players take its ATK as damage."
+        "popup_1": "Once per turn: You can discard 1 card and pay 1000 Life Points; this card gains 1000 ATK until the End Phase."
       },
-      "lock_after_activation": false,
-      "effect_usage": "once_per_turn"
+      "lock_after_activation": false
     },
     {
       "card_const": "THE_TRIPPER_MERCURY",
@@ -20343,10 +20341,10 @@
       "password": [3, 1, 7, 6, 4, 7, 0, 0],
       "description": {
         "symbol": "gDescription_YubelTheUltimateNightmare",
-        "pages": "Cannot be Normal Summoned or Set. Must be Special Summoned by Yubel - Terror Incarnate, and cannot be Special Summoned by other ways. This card cannot be destroyed by battle. You take no Battle Damage from battles involving this card. At the end of the Damage Step, if this face-up Attack Position card battles an opponent's monster: Inflict damage equal to that monster's ATK to your opponent, also destroy that monster."
+        "pages": "Cannot be Normal Summoned or Set. Must be Special Summoned by Yubel - Terror Incarnate, and cannot be Special Summoned by other ways. When this face-up Attack Position card attacks an opponent's monster: inflict damage to your opponent equal to that monster's ATK, and destroy that monster."
       },
       "effect_texts": {
-        "popup_1": "Deal the battle damage back to your opponent and destroy the opposing monster."
+        "popup_1": "When this face-up Attack Position card attacks an opponent's monster: inflict damage to your opponent equal to that monster's ATK, and destroy that monster."
       }
     },
     {
@@ -20560,20 +20558,19 @@
       "attribute": "ATTRIBUTE_LIGHT",
       "type": "TYPE_DRAGON",
       "color": "EFFECT_CARD",
-      "monsterEffect": 156,
+      "monsterEffect": 0,
       "spellEffect": 2,
       "trapEffect": 0,
       "cost": 58,
       "password": [2, 5, 1, 3, 2, 2, 8, 8],
       "description": {
         "symbol": "gDescription_LightEndDragon",
-        "pages": "1 Tuner + 1 or more non-Tuner LIGHT monsters At attack declaration, if this card battles another monster: You can have this card lose 500 ATK and DEF (permanently), and the monster this card is battling loses 1500 ATK and DEF until the End Phase."
+        "pages": "1 Tuner + 1 or more non-Tuner LIGHT monsters At the start of an attack declaration, if this card attacks a monster: You can have this card lose 500 ATK and DEF (permanently), and the monster this card is attacking loses 1500 ATK and DEF until the End Phase."
       },
       "effect_texts": {
-        "popup_1": "Lose 500 ATK and DEF, and the target monster loses 1500 ATK and DEF until End Phase."
+        "popup_1": "At the start of an attack declaration, if this card attacks a monster: You can have this card lose 500 ATK and DEF (permanently), and the monster this card is attacking loses 1500 ATK and DEF until the End Phase."
       },
-      "lock_after_activation": false,
-      "effect_usage": "once_per_turn"
+      "lock_after_activation": false
     },
     {
       "card_const": "DARK_ARMED_DRAGON",
@@ -21077,25 +21074,22 @@
       "attribute": "ATTRIBUTE_FIRE",
       "type": "TYPE_PYRO",
       "color": "EFFECT_CARD",
-      "monsterEffect": 160,
+      "monsterEffect": 0,
       "spellEffect": 2,
       "trapEffect": 0,
       "cost": 150,
       "password": [0, 6, 0, 0, 7, 2, 1, 3],
       "description": {
         "symbol": "gDescription_UriaLordOfSearingFlames",
-        "pages": "Cannot be Normal Summoned/Set. Must be Special Summoned (from your hand) by sending 3 face-up Traps you control to the GY. Gains 1000 ATK for each Continuous Trap in your GY. Once per turn: You can target 1 Set Spell/Trap your opponent controls; destroy that target. Neither player can activate Spell/Trap Cards in response to this effect's activation."
+        "pages": "Cannot be Normal Summoned/Set. Must be Special Summoned (from your hand) by sending 3 face-up Traps you control to the GY. Once per turn: You can target 1 Set Spell/Trap your opponent controls; destroy that target."
       },
       "activation_description": {
         "symbol": "gActivationDescription_UriaLordOfSearingFlames",
         "pages": "Destroy 1 Set Spell/Trap your opponent controls."
       },
       "effect_texts": {
-        "popup_1": "Gains 1000 ATK for each Continuous Trap in your GY.",
-        "popup_2": "Once per turn: You can target 1 Set Spell/Trap your opponent controls; destroy that target.",
-        "popup_3": "Neither player can activate Spell/Trap Cards in response to this effect's activation."
-      },
-      "effect_usage": "once_per_turn"
+        "popup_1": "Once per turn: You can target 1 Set Spell/Trap your opponent controls; destroy that target."
+      }
     },
     {
       "card_const": "RAVIEL_LORD_OF_PHANTASMS",
@@ -23817,7 +23811,7 @@
         "pages": "This card can only be Ritual Summoned with the Ritual Spell Card, Incandescent Ordeal. You must also Tribute monsters whose total Levels equal 7 or more from the field or your hand. Each time you or your opponent activates 1 Spell Card, put 1 Spell Counter on this card. Remove 3 Spell Counters from this card to destroy all monsters on the field except this card."
       },
       "effect_texts": {
-        "popup_1": "Each Spell puts 1 Spell Counter. Remove 3 to destroy all other monsters."
+        "popup_1": "Each time you or your opponent activates 1 Spell Card, put 1 Spell Counter on this card. Remove 3 Spell Counters from this card to destroy all monsters on the field except this card."
       }
     },
     {
@@ -28247,8 +28241,7 @@
         "pages": "1 Fiend-Type monster + 1 Rock-Type monster Must be Special Summoned with Dark Fusion and cannot be Special Summoned by other ways. The original ATK of this card is equal to the combined original ATK of the Fusion Material Monsters used to Fusion Summon it. When this card declares an attack: You can change all Defense Position monsters your opponent controls to face-up Attack Position. (Flip Effects are not activated at this time.)"
       },
       "effect_texts": {
-        "popup_1": "The original ATK of this card is equal to the combined original ATK of the Fusion Material Monsters used to Fusion Summon it.",
-        "popup_2": "When this card declares an attack: You can change all Defense Position monsters your opponent controls to face-up Attack Position. (Flip Effects are not activated at this time.)"
+        "popup_1": "When this card declares an attack: You can change all Defense Position monsters your opponent controls to face-up Attack Position. (Flip Effects are not activated at this time.)"
       }
     },
     {
@@ -28635,11 +28628,10 @@
       "password": [1, 3, 2, 9, 3, 1, 5, 8],
       "description": {
         "symbol": "gDescription_EvilHeroWildCyclone",
-        "pages": "Elemental HERO Avian + Elemental HERO Wildheart Must be Special Summoned with Dark Fusion and cannot be Special Summoned by other ways. If this card attacks, your opponent cannot activate any Spell/Trap Cards until the end of the Damage Step. When this card inflicts Battle Damage to your opponent: Destroy all face-down Spell and Trap Cards your opponent controls."
+        "pages": "Elemental HERO Avian + Elemental HERO Wildheart Must be Special Summoned with Dark Fusion and cannot be Special Summoned by other ways. When this card inflicts Battle Damage to your opponent: Destroy all face-down Spell and Trap Cards your opponent controls."
       },
       "effect_texts": {
-        "popup_1": "If this card attacks, your opponent cannot activate any Spell/Trap Cards until the end of the Damage Step.",
-        "popup_2": "When this card inflicts Battle Damage to your opponent: Destroy all face-down Spell and Trap Cards your opponent controls."
+        "popup_1": "When this card inflicts Battle Damage to your opponent: Destroy all face-down Spell and Trap Cards your opponent controls."
       }
     },
     {
@@ -37222,12 +37214,10 @@
       "password": [0, 8, 0, 3, 4, 6, 9, 7],
       "description": {
         "symbol": "gDescription_MagicalMarionette",
-        "pages": "Each time a Spell Card is activated, place 1 Spell Counter on this card when that Spell Card resolves. This card gains 200 ATK for each Spell Counter on it. You can remove 2 Spell Counters from this card, then target 1 monster on the field; destroy that target."
+        "pages": "Each time a Spell Card is activated, place 1 Spell Counter on this card. You can remove 2 Spell Counters from this card, then target 1 monster on the field; destroy that target."
       },
       "effect_texts": {
-        "popup_1": "Each time a Spell Card is activated, place 1 Spell Counter on this card when that Spell Card resolves.",
-        "popup_2": "This card gains 200 ATK for each Spell Counter on it.",
-        "popup_3": "You can remove 2 Spell Counters from this card, then target 1 monster on the field; destroy that target."
+        "popup_1": "Each time a Spell Card is activated, place 1 Spell Counter on this card. You can remove 2 Spell Counters from this card, then target 1 monster on the field; destroy that target."
       }
     },
     {
@@ -39035,10 +39025,10 @@
       "password": [5, 3, 1, 6, 2, 8, 9, 8],
       "description": {
         "symbol": "gDescription_AmazonessSage",
-        "pages": "At the end of the Damage Step, if this card attacked and is still on the field: Target 1 Spell/Trap your opponent controls; destroy that target."
+        "pages": "When this card attacks: Target 1 Spell/Trap your opponent controls; destroy that target."
       },
       "effect_texts": {
-        "popup_1": "At the end of the Damage Step, if this card attacked and is still on the field: Target 1 Spell/Trap your opponent controls; destroy that target."
+        "popup_1": "When this card attacks: Target 1 Spell/Trap your opponent controls; destroy that target."
       }
     },
     {

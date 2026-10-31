@@ -4,16 +4,14 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `1081` effects
+- `1074` effects
 
 ## Tally
 
 | Category | Card | Hook file |
 |--------|------|-----------|
 | `activated_effects` | `Athena` | `src_custom/activated_effects/athena.c` |
-| `battle_effects` | `Light End Dragon` | `src_custom/battle_effects/light_end_dragon.c` |
 | `permanent_effects` | `Ameba` | `src_custom/permanent_effects/ameba.c` |
-| `activated_effects` | `The Big Saturn` | `src_custom/activated_effects/the_big_saturn.c` |
 | `permanent_effects` | `The Splendid Venus` | `src_custom/permanent_effects/splendid_venus.c` |
 | `activated_effects` | `Lyrilusc Independent Nightingale` | `src_custom/activated_effects/lyrilusc_independent_nightingale.c` |
 | `activated_effects` | `The Winged Dragon Of Ra Sphere Mode` | `src_custom/activated_effects/the_winged_dragon_of_ra_sphere_mode.c` |
@@ -192,7 +190,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `spell_effects` | `Cybernetic Fusion Support` | `src_custom/spell_effects/cybernetic_fusion_support.c` |
 | `spell_effects` | `Overload Fusion` | `src_custom/spell_effects/overload_fusion.c` |
 | `spell_effects` | `Fusion Sage` | `src_custom/spell_effects/fusion_sage.c` |
-| `permanent_effects` | `The Big Saturn` | `src_custom/permanent_effects/the_big_saturn.c` |
 | `permanent_effects` | `The Tripper Mercury` | `src_custom/permanent_effects/the_tripper_mercury.c` |
 | `permanent_effects` | `Executor Makyura` | `src_custom/permanent_effects/executor_makyura.c` |
 | `activated_effects` | `The Grand Jupiter` | `src_custom/activated_effects/the_grand_jupiter.c` |
@@ -473,7 +470,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Evil Hero Sinister Necrom` | `src_custom/activated_effects/evil_hero_sinister_necrom.c` |
 | `activated_effects` | `Evil Hero Toxic Bubble` | `src_custom/activated_effects/evil_hero_toxic_bubble.c` |
 | `activated_effects` | `Evil Hero Vicious Claws` | `src_custom/activated_effects/evil_hero_vicious_claws.c` |
-| `permanent_effects` | `Evil Hero Wild Cyclone` | `src_custom/permanent_effects/evil_hero_wild_cyclone.c` |
 | `spell_effects` | `Evil Mind` | `src_custom/spell_effects/evil_mind.c` |
 | `spell_effects` | `Fusion Deployment` | `src_custom/spell_effects/fusion_deployment.c` |
 | `activated_effects` | `Gandora G The Dragon Of Destruction` | `src_custom/activated_effects/gandora_g_the_dragon_of_destruction.c` |
@@ -838,7 +834,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Life Stream Dragon` | `src_custom/activated_effects/life_stream_dragon.c` |
 | `trap_effects` | `Macro Cosmos` | `src_custom/trap_effects/macro_cosmos.c` |
 | `trap_effects` | `Magical Arm Shield` | `src_custom/trap_effects/magical_arm_shield.c` |
-| `activated_effects` | `Magical Marionette` | `src_custom/activated_effects/magical_marionette.c` |
 | `activated_effects` | `Magna Drago` | `src_custom/activated_effects/magna_drago.c` |
 | `activated_effects` | `Mirage Dragon` | `src_custom/activated_effects/mirage_dragon.c` |
 | `activated_effects` | `Montage Dragon` | `src_custom/activated_effects/montage_dragon.c` |
@@ -916,7 +911,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Amazoness Pet Liger King` | `src_custom/activated_effects/amazoness_pet_liger_king.c` |
 | `activated_effects` | `Amazoness Princess` | `src_custom/activated_effects/amazoness_princess.c` |
 | `activated_effects` | `Amazoness Queen` | `src_custom/activated_effects/amazoness_queen.c` |
-| `activated_effects` | `Amazoness Sage` | `src_custom/activated_effects/amazoness_sage.c` |
 | `activated_effects` | `Amazoness Scouts` | `src_custom/activated_effects/amazoness_scouts.c` |
 | `activated_effects` | `Alector Sovereign Of Birds` | `src_custom/activated_effects/alector_sovereign_of_birds.c` |
 | `spell_effects` | `Amazoness Call` | `src_custom/spell_effects/amazoness_call.c` |
@@ -944,7 +938,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Atlantean Marksman` | `src_custom/activated_effects/atlantean_marksman.c` |
 | `activated_effects` | `Beast King Barbaros` | `src_custom/activated_effects/beast_king_barbaros.c` |
 | `activated_effects` | `Celestial Knightlord Parshath` | `src_custom/activated_effects/celestial_knightlord_parshath.c` |
-| `activated_effects` | `Chainsaw Insect` | `src_custom/activated_effects/chainsaw_insect.c` |
 | `activated_effects` | `Charm Of Shabti` | `src_custom/activated_effects/charm_of_shabti.c` |
 | `activated_effects` | `Ash Blossom And Joyous Spring` | `src_custom/activated_effects/ash_blossom_and_joyous_spring.c` |
 | `spell_effects` | `Double Cyclone` | `src_custom/spell_effects/double_cyclone.c` |

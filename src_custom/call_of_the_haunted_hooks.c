@@ -61,7 +61,6 @@ void ResolveGhostKnightOfJackalBattleEffect(void);
 void ResolveArcanaForceViiChariotBattleEffect(void);
 void ResolveAmazonessSpyBattleEffect(void);
 void ResolveAmazonessTraineeBattleEffect(void);
-void ResolveAmazonessSageBattleEffect(void);
 void ResolveElementalHeroSteamHealerBattleEffect(void);
 void ResolveElementalHeroFlameWingmanBattleEffect(void);
 void ResolveHyperHammerheadBattleEffect(void);
@@ -434,7 +433,6 @@ void TryResumeInterruptedAttackAfterCallOfTheHaunted(void)
   ResolveArcanaForceViiChariotBattleEffect();
   ResolveAmazonessSpyBattleEffect();
   ResolveAmazonessTraineeBattleEffect();
-  ResolveAmazonessSageBattleEffect();
   ResolveElementalHeroSteamHealerBattleEffect();
   ResolveElementalHeroFlameWingmanBattleEffect();
   ResolveHyperHammerheadBattleEffect();

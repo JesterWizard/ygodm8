@@ -186,7 +186,10 @@ class TestRealManifestUnchanged(unittest.TestCase):
         self.assertEqual(dupes, {"BREAKER_THE_MAGICAL_WARRIOR", "NIGHTMARE_WHEEL", "NEEDLE_WALL", "BOTTOMLESS_SHIFTING_SAND",
                                  "BURNING_LAND", "MASK_OF_THE_ACCURSED", "ROYAL_MAGICAL_LIBRARY",
                                  "SKILLED_DARK_MAGICIAN", "SKILLED_WHITE_MAGICIAN", "SILENT_MAGICIAN_LV4",
-                                 "MARSHMALLON"})  # S6b: ON_ATTACKED plus its battle-indestructible RULE
+                                 "MARSHMALLON",
+                                 # G3: Legendary Flame Lord (counter + IGNITION), Magical Marionette (counter + IGNITION),
+                                 # Chainsaw Insect (ON_ATTACK_DECLARED + ON_ATTACKED)
+                                 "LEGENDARY_FLAME_LORD", "MAGICAL_MARIONETTE", "CHAINSAW_INSECT"})  # S6b: ON_ATTACKED plus its battle-indestructible RULE
 
 
 if __name__ == "__main__":

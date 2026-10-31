@@ -49,7 +49,6 @@
 #include "invader_of_the_throne.h"
 #include "harpies_pet_baby_dragon.h"
 #include "blowback_dragon.h"
-#include "light_end_dragon.h"
 #include "cyber_laser_dragon.h"
 #include "cats_ear_tribe.h"
 #include "spirit_ryu.h"
@@ -61,7 +60,6 @@
 #include "arcana_force_vii_the_chariot.h"
 #include "amazoness_spy.h"
 #include "amazoness_trainee.h"
-#include "amazoness_sage.h"
 #include "aroma_jar.h"
 #include "flip_deck_search.h"
 #include "elemental_hero_steam_healer.h"
@@ -1809,7 +1807,6 @@ void sub_8044570__Replacement(void)
       ResolveArcanaForceViiChariotBattleEffect();
       ResolveAmazonessSpyBattleEffect();
       ResolveAmazonessTraineeBattleEffect();
-      ResolveAmazonessSageBattleEffect();
       ResolveElementalHeroSteamHealerBattleEffect();
       ResolveElementalHeroFlameWingmanBattleEffect();
       ResolveHyperHammerheadBattleEffect();
@@ -2000,7 +1997,6 @@ void TryAttackWithMonster__Replacement(void)
       ResolveArcanaForceViiChariotBattleEffect();
       ResolveAmazonessSpyBattleEffect();
       ResolveAmazonessTraineeBattleEffect();
-      ResolveAmazonessSageBattleEffect();
       ResolveElementalHeroSteamHealerBattleEffect();
       ResolveElementalHeroFlameWingmanBattleEffect();
       ResolveHyperHammerheadBattleEffect();
@@ -2131,9 +2127,6 @@ void HandleAButtonAction__Replacement(void)
     case DUEL_CURSOR_BLOWBACK_DRAGON_TARGET:
       TrySelectBlowbackDragonTarget();
       break;
-    case DUEL_CURSOR_LIGHT_END_DRAGON_TARGET:
-      TrySelectLightEndDragonTarget();
-      break;
     case DUEL_CURSOR_CYBER_LASER_DRAGON_TARGET:
       TrySelectCyberLaserDragonTarget();
       break;
@@ -2237,9 +2230,6 @@ void HandleBButtonAction__Replacement(void)
       break;
     case DUEL_CURSOR_BLOWBACK_DRAGON_TARGET:
       CancelBlowbackDragonTargeting();
-      break;
-    case DUEL_CURSOR_LIGHT_END_DRAGON_TARGET:
-      CancelLightEndDragonTargeting();
       break;
     case DUEL_CURSOR_CYBER_LASER_DRAGON_TARGET:
       CancelCyberLaserDragonTargeting();

@@ -16,7 +16,6 @@
 #include "great_maju_garzett.h"
 #include "maju_garzett.h"
 #include "the_tyrant_neptune.h"
-#include "the_big_saturn.h"
 #include "the_tripper_mercury.h"
 #include "the_wicked_eraser.h"
 #include "the_wicked_avatar.h"
@@ -82,8 +81,6 @@ unsigned char ShouldActivateDesFeralImp(void);
 void ActivateDesFeralImp(void);
 unsigned char ShouldActivateArsenalBug(void);
 void ActivateArsenalBug(void);
-unsigned char ShouldActivateTheBigSaturn(void);
-void ActivateTheBigSaturn(void);
 unsigned char ShouldActivateBurningAlgae(void);
 void ActivateBurningAlgae(void);
 unsigned char ShouldActivateBerserkGorilla(void);
@@ -153,8 +150,6 @@ unsigned char ShouldActivateEL_SHADDOLL_WINDA(void);
 void ActivateEL_SHADDOLL_WINDA(void);
 unsigned char ShouldActivateEVIL_DRAGON_ANANTA(void);
 void ActivateEVIL_DRAGON_ANANTA(void);
-unsigned char ShouldActivateEVIL_HERO_DARK_GAIA(void);
-void ActivateEVIL_HERO_DARK_GAIA(void);
 unsigned char ShouldActivateEVIL_HERO_INFERNAL_PRODIGY(void);
 void ActivateEVIL_HERO_INFERNAL_PRODIGY(void);
 unsigned char ShouldActivateEVIL_HERO_INFERNAL_SNIPER(void);
@@ -167,8 +162,6 @@ unsigned char ShouldActivateEVIL_HERO_MALICIOUS_EDGE(void);
 void ActivateEVIL_HERO_MALICIOUS_EDGE(void);
 unsigned char ShouldActivateEVIL_HERO_MALICIOUS_FIEND(void);
 void ActivateEVIL_HERO_MALICIOUS_FIEND(void);
-unsigned char ShouldActivateEVIL_HERO_WILD_CYCLONE(void);
-void ActivateEVIL_HERO_WILD_CYCLONE(void);
 unsigned char ShouldActivateGANDORA_X_THE_DRAGON_OF_DEMOLITION(void);
 void ActivateGANDORA_X_THE_DRAGON_OF_DEMOLITION(void);
 unsigned char ShouldActivateGOYO_GUARDIAN(void);
@@ -425,11 +418,6 @@ static const PermanentEffectOverride sPermanentEffectOverrides[] __attribute__((
     .activate = ActivateElementalHeroCaptainGold,
   },
   {
-    .cardId = THE_BIG_SATURN,
-    .shouldActivate = ShouldActivateTheBigSaturn,
-    .activate = ActivateTheBigSaturn,
-  },
-  {
     .cardId = THE_WICKED_ERASER,
     .shouldActivate = ShouldActivateTheWickedEraser,
     .activate = ActivateTheWickedEraser,
@@ -575,11 +563,6 @@ static const PermanentEffectOverride sPermanentEffectOverrides[] __attribute__((
     .activate = ActivateEVIL_DRAGON_ANANTA,
   },
   {
-    .cardId = EVIL_HERO_DARK_GAIA,
-    .shouldActivate = ShouldActivateEVIL_HERO_DARK_GAIA,
-    .activate = ActivateEVIL_HERO_DARK_GAIA,
-  },
-  {
     .cardId = EVIL_HERO_INFERNAL_PRODIGY,
     .shouldActivate = ShouldActivateEVIL_HERO_INFERNAL_PRODIGY,
     .activate = ActivateEVIL_HERO_INFERNAL_PRODIGY,
@@ -608,11 +591,6 @@ static const PermanentEffectOverride sPermanentEffectOverrides[] __attribute__((
     .cardId = EVIL_HERO_MALICIOUS_FIEND,
     .shouldActivate = ShouldActivateEVIL_HERO_MALICIOUS_FIEND,
     .activate = ActivateEVIL_HERO_MALICIOUS_FIEND,
-  },
-  {
-    .cardId = EVIL_HERO_WILD_CYCLONE,
-    .shouldActivate = ShouldActivateEVIL_HERO_WILD_CYCLONE,
-    .activate = ActivateEVIL_HERO_WILD_CYCLONE,
   },
   {
     .cardId = GANDORA_X_THE_DRAGON_OF_DEMOLITION,
@@ -1159,7 +1137,6 @@ static void ScanPermanentEffectGraveyard__Hook(u8 turnRow, u8 duelist, u8 animat
   gActiveEffect.turnRow = turnRow;
   gActiveEffect.col = 0;
   gActiveEffect.cardId = gTurnDuelistBattleState[duelist]->graveyard;
-  TheBigSaturn_PrepareGraveyardScan(turnRow, &gActiveEffect.cardId);
   if (gActiveEffect.cardId == CARD_NONE)
     return;
   if (animateCursor == TRUE && !gHideEffectText)
@@ -1191,8 +1168,7 @@ static void CheckBoardForPermanentEffects__Hook(u8 animateScanner) {
     PlayMusic(MUSIC_375);
 
   if (!gHideEffectText ||
-      CardHasPermanentEffectSource(gTurnDuelistBattleState[ACTIVE_DUELIST]->graveyard) ||
-      TheBigSaturn_PendingGraveyardTurnRow() == 6) {
+      CardHasPermanentEffectSource(gTurnDuelistBattleState[ACTIVE_DUELIST]->graveyard)) {
     ScanPermanentEffectGraveyard__Hook(6, ACTIVE_DUELIST, FALSE);
     if (IsDuelOver() == 1) {
       if (!gHideEffectText)
@@ -1202,8 +1178,7 @@ static void CheckBoardForPermanentEffects__Hook(u8 animateScanner) {
   }
 
   if (!gHideEffectText ||
-      CardHasPermanentEffectSource(gTurnDuelistBattleState[INACTIVE_DUELIST]->graveyard) ||
-      TheBigSaturn_PendingGraveyardTurnRow() == 7) {
+      CardHasPermanentEffectSource(gTurnDuelistBattleState[INACTIVE_DUELIST]->graveyard)) {
     ScanPermanentEffectGraveyard__Hook(7, INACTIVE_DUELIST, FALSE);
     if (IsDuelOver() == 1) {
       if (!gHideEffectText)
@@ -1245,7 +1220,6 @@ static void TryActivatingPermanentEffectsPostBoardScan(u8 aiSim)
 
   ResolvePendingGraveyardDrawOnDestroy();
   if (!aiSim) {
-    TheBigSaturn_TryResolveGyDamage();
     TheWickedEraser_TryResolveFieldWipe();
   }
   Duel_RefreshAttackRestrictions();
