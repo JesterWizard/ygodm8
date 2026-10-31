@@ -105,9 +105,11 @@ enum EffectStageMode {
  * down. s0 is unused with this a1. */
 #define EFFECT_LP_HALF 1
 
-/* a1 of SK_CHANGE_LP ("amount": {"from": "LAST_CARD", ...}): amount = s0 (sign, -1 or 1) * stat * mul / div, read when the
- * step runs from EffectRunCtx.last (see EffectLastCard). a2 = the stat (low bits, EFFECT_LAST_*) | EFFECT_LAST_MUL_100 |
- * EFFECT_LAST_DIV_2. No last card, or a non-monster last card, gives 0 and the step does nothing (NO_TARGET). */
+/* a1 of SK_CHANGE_LP ("amount": {"from": "LAST_CARD", ...}): amount = s0 * stat, halved (rounded toward zero) when a2 has
+ * EFFECT_LAST_DIV_2, read when the step runs from EffectRunCtx.last (see EffectLastCard). s0 = sign * mul (mul 1..1000, the
+ * generator's value; a sign of -1 and mul 100 is -100). a2 = the stat (low bits, EFFECT_LAST_*) | EFFECT_LAST_DIV_2.
+ * EFFECT_LAST_MUL_100 is the old encoding of mul 100 (a2 flag, s0 = sign); it is still read, and the generator never sets it.
+ * No last card, or a non-monster last card, gives 0 and the step does nothing (NO_TARGET). */
 #define EFFECT_LP_LAST_CARD 2
 enum EffectLastStat {
   EFFECT_LAST_ATK = 0,
@@ -117,6 +119,11 @@ enum EffectLastStat {
 #define EFFECT_LAST_STAT_MASK 0x03
 #define EFFECT_LAST_MUL_100   0x10
 #define EFFECT_LAST_DIV_2     0x20
+
+/* a1 of SK_CHANGE_LP ("amount": {"from": "ATTACKER", "stat": "ATK", "sign": -1 | 1}, TRAP_ON_ATTACK only): amount = s0 (sign) *
+ * the attacker's current final ATK (Duel_GetZoneFinalAtk), read when the step runs (AttackerZone). No attacker, or a zero
+ * ATK, gives 0 and the step does nothing (NO_TARGET). */
+#define EFFECT_LP_ATTACKER 3
 
 /* a1 of SK_REQUIRE (gate only; the generator emits one step per condition, see _require_entries). a0 is the
  * duelist (SELF / OPP), s0 the value. LP_MIN / LP_MAX: that duelist's LP. HAND_MIN / HAND_MAX: cards in its hand.

@@ -60,6 +60,7 @@ typedef enum DuelActionResult (*SkDuelistFn)(u8 duelist, const struct EffectScri
 static u16 CountZonesFor(u8 turnDuelist, u8 zoneKind, u8 filter, const struct EffectRunCtx *run, u8 flags);
 static enum DuelActionResult ForEachWho(const struct EffectScriptStep *step, const struct EffectRunCtx *run,
                                         SkDuelistFn fn);
+static struct DuelCard *AttackerZone(const struct EffectRunCtx *run);
 
 /* ---- duelist helpers ---------------------------------------------------------------- */
 
@@ -702,8 +703,10 @@ static enum DuelActionResult DrawFor(u8 duelist, const struct EffectScriptStep *
   return Duel_DrawCards(duelist, step->a2, TRUE);
 }
 
-/* a1 = EFFECT_LP_LAST_CARD: amount = sign * stat * mul / div of the run's LAST CARD, read now. No last card, or a stat that is
- * not a monster's, gives 0 and nothing changes (NO_TARGET). */
+/* a1 = EFFECT_LP_LAST_CARD: amount = s0 * stat * (mul) / div of the run's LAST CARD, read now. s0 is sign * mul (the generator
+ * never sets EFFECT_LAST_MUL_100; the flag is read for the old encoding). The halving is applied to the product, so it rounds
+ * toward zero as the sign-times-magnitude form does. No last card, or a stat that is not a monster's, gives 0 and nothing
+ * changes (NO_TARGET). */
 static enum DuelActionResult ChangeLpLastCard(u8 duelist, const struct EffectScriptStep *step,
                                               const struct EffectRunCtx *run)
 {
@@ -729,10 +732,27 @@ static enum DuelActionResult ChangeLpLastCard(u8 duelist, const struct EffectScr
   }
   if (step->a2 & EFFECT_LAST_MUL_100)
     value *= 100;
-  if (step->a2 & EFFECT_LAST_DIV_2)
-    value /= 2;
 
   amount = (s32)value * (s32)step->s0;
+  if (step->a2 & EFFECT_LAST_DIV_2)
+    amount /= 2;
+  if (amount == 0)
+    return DUEL_ACTION_NO_TARGET;
+  return Duel_ChangeLp(duelist, amount, TRUE);
+}
+
+/* a1 = EFFECT_LP_ATTACKER (SK_CHANGE_LP, TRAP_ON_ATTACK): amount = s0 (sign) * the attacker's current final ATK. The attacker
+ * is read from the attack window (AttackerZone); no attacker, or a zero ATK, is NO_TARGET. */
+static enum DuelActionResult ChangeLpAttacker(u8 duelist, const struct EffectScriptStep *step,
+                                              const struct EffectRunCtx *run)
+{
+  struct DuelCard *zone = AttackerZone(run);
+  s32 amount;
+
+  if (zone == NULL || zone->id == CARD_NONE)
+    return DUEL_ACTION_NO_TARGET;
+
+  amount = (s32)Duel_GetZoneFinalAtk(zone) * (s32)step->s0;
   if (amount == 0)
     return DUEL_ACTION_NO_TARGET;
   return Duel_ChangeLp(duelist, amount, TRUE);
@@ -753,6 +773,8 @@ static enum DuelActionResult ChangeLpFor(u8 duelist, const struct EffectScriptSt
   }
   if (step->a1 == EFFECT_LP_LAST_CARD)
     return ChangeLpLastCard(duelist, step, run);
+  if (step->a1 == EFFECT_LP_ATTACKER)
+    return ChangeLpAttacker(duelist, step, run);
   return Duel_ChangeLp(duelist, step->s0, TRUE);
 }
 
@@ -1704,6 +1726,35 @@ static enum DuelActionResult StagePerCount(const struct EffectScriptStep *step,
   return DUEL_ACTION_OK;
 }
 
+/* SK_CHANGE_LP_PER_COUNT: the matching cards in zone a1 over the duelists of count_who (a2), with the filter. Counting only. */
+static u16 PerCountTotal(const struct EffectScriptStep *step, const struct EffectRunCtx *run)
+{
+  u16 total = 0;
+  u8 n = WhoCount(step->a2);
+  u8 i;
+
+  for (i = 0; i < n; i++)
+    total += CountZonesFor(WhoDuelistAt(step->a2, i, run->controller), step->a1, step->filter, run, 0);
+  return total;
+}
+
+/* SK_CHANGE_LP_PER_COUNT (a0 = who, SELF or OPP): the duelist of who loses (or gains) s0 LP per counted card. No counted
+ * card is NO_TARGET. */
+static enum DuelActionResult ChangeLpPerCount(const struct EffectScriptStep *step, const struct EffectRunCtx *run)
+{
+  u16 total;
+
+  if (step->a0 > EFFECT_WHO_OPP || step->a2 > EFFECT_WHO_BOTH)
+    return DUEL_ACTION_INVALID;
+  if (step->a1 == EFFECT_ZONE_DECK || step->a1 > EFFECT_ZONE_GRAVEYARD)
+    return DUEL_ACTION_INVALID;
+
+  total = PerCountTotal(step, run);
+  if (total == 0)
+    return DUEL_ACTION_NO_TARGET;
+  return Duel_ChangeLp(WhoDuelistAt(step->a0, 0, run->controller), (s32)total * (s32)step->s0, TRUE);
+}
+
 /* SK_STAGE, after the mode is chosen. step is RunStep's copy (a1 bare, a0 may carry
  * EFFECT_STEP_FACE_DOWN). If any zone changed, the stat overlays are refreshed once.
  * Duel_RefreshMonsterStatOverlays is the same call the spell effects make; it returns early during
@@ -2287,6 +2338,13 @@ u8 EffectSkeleton_StepHasTargetAfter(const struct EffectScriptStep *step, const 
     if (plain.a0 > EFFECT_WHO_BOTH)
       return FALSE;
     return CountAtkScaleTargetsForWho(&plain, run) > 0;
+  case EFFECT_SCRIPT_SK_CHANGE_LP_PER_COUNT:
+    /* A row fires only with at least one counted card (the same count the step makes). */
+    if (plain.a0 > EFFECT_WHO_OPP || plain.a2 > EFFECT_WHO_BOTH)
+      return FALSE;
+    if (plain.a1 == EFFECT_ZONE_DECK || plain.a1 > EFFECT_ZONE_GRAVEYARD)
+      return FALSE;
+    return PerCountTotal(&plain, run) > 0;
   default:
     return TRUE;
   }
@@ -2357,8 +2415,10 @@ static enum DuelActionResult BindOneTarget(const struct EffectScriptStep *step,
 
 u8 EffectSkeleton_IsSkeletonOp(u8 op)
 {
-  /* SK_COIN (after ATK_SCALE) is run by the script runner, not here; SK_RETURN_TO_DECK was appended after it. */
-  return (op >= EFFECT_SCRIPT_SK_DRAW && op <= EFFECT_SCRIPT_SK_ATK_SCALE) || op == EFFECT_SCRIPT_SK_RETURN_TO_DECK;
+  /* SK_COIN (after ATK_SCALE) is run by the script runner, not here; SK_RETURN_TO_DECK was appended after it, then
+   * SK_CHANGE_LP_PER_COUNT. */
+  return (op >= EFFECT_SCRIPT_SK_DRAW && op <= EFFECT_SCRIPT_SK_ATK_SCALE) || op == EFFECT_SCRIPT_SK_RETURN_TO_DECK
+      || op == EFFECT_SCRIPT_SK_CHANGE_LP_PER_COUNT;
 }
 
 /* The step runs (RunStepBody). PRIOR COUNT: the step's moved count is cleared first, and after a card-acting step it becomes
@@ -2452,6 +2512,8 @@ static enum DuelActionResult RunStepBody(const struct EffectScriptStep *step, co
     return StageOp(&plain, run, askPlayer, wantsPick);
   case EFFECT_SCRIPT_SK_STAGE_PER_COUNT:
     return StagePerCount(step, run);
+  case EFFECT_SCRIPT_SK_CHANGE_LP_PER_COUNT:
+    return ChangeLpPerCount(step, run);
   case EFFECT_SCRIPT_SK_DESTROY_AT_END_PHASE:
     return ForEachWho(step, run, RecordDelayedDestroyFor);
   case EFFECT_SCRIPT_SK_BIND:
@@ -2466,9 +2528,16 @@ static enum DuelActionResult RunStepBody(const struct EffectScriptStep *step, co
     if (wantsPick)
       return AtkScalePickOne(step, run, askPlayer);
     return AtkScaleOp(step, run);
-  case EFFECT_SCRIPT_SK_NEGATE_ATTACK:
-    /* Nothing to do: the attack was cancelled when its window opened (IsTrapTriggered TRUE). See effect_trap_window.h. */
+  case EFFECT_SCRIPT_SK_NEGATE_ATTACK: {
+    /* The attack was cancelled when its window opened (IsTrapTriggered TRUE, effect_trap_window.h). A negated attack uses up
+     * the attacker's attack for the turn, so the attacker alone is locked for the rest of the turn (not its whole row, as the
+     * legacy negate traps did with LockMonsterCardsInRow). The lock is isLocked; the extra-attack code clears it. */
+    struct DuelCard *attackerZone = AttackerZone(run);
+
+    if (attackerZone != NULL && attackerZone->id != CARD_NONE)
+      attackerZone->isLocked = TRUE;
     return DUEL_ACTION_OK;
+  }
   case EFFECT_SCRIPT_SK_TRIBUTE:
     return TributeOne(step, run, askPlayer);
   case EFFECT_SCRIPT_SK_SEND_SELF_TO_GY:

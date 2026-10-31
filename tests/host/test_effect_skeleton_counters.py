@@ -93,7 +93,7 @@ class TestEnumAndSpecs(unittest.TestCase):
             self.assertIn(op, names)
             self.assertLess(names.index("EFFECT_SCRIPT_SK_DESTROY_AT_END_PHASE"), names.index(op))
             self.assertLess(names.index(op), names.index("EFFECT_SCRIPT_SK_DESTROY_SELF"))
-        self.assertEqual(names[-3:], ["EFFECT_SCRIPT_SK_ATK_SCALE", "EFFECT_SCRIPT_SK_COIN", "EFFECT_SCRIPT_SK_RETURN_TO_DECK"])  # S6b appends SK_COIN after SK_ATK_SCALE; S7b appends SK_RETURN_TO_DECK
+        self.assertEqual(names[-4:], ["EFFECT_SCRIPT_SK_ATK_SCALE", "EFFECT_SCRIPT_SK_COIN", "EFFECT_SCRIPT_SK_RETURN_TO_DECK", "EFFECT_SCRIPT_SK_CHANGE_LP_PER_COUNT"])  # S6b appends SK_COIN after SK_ATK_SCALE; S7b appends SK_RETURN_TO_DECK
 
     def test_op_map_and_specs(self):
         self.assertEqual(GEN.OP_ENUM["SK_ADD_COUNTER"], "EFFECT_SCRIPT_SK_ADD_COUNTER")

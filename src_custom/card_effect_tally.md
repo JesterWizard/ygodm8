@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `1106` effects
+- `1105` effects
 
 ## Tally
 
@@ -95,7 +95,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `trap_effects` | `Dust Tornado` | `src_custom/trap_effects/dust_tornado.c` |
 | `trap_effects` | `Seven Tools of the Bandit` | `src_custom/trap_effects/seven_tools_of_the_bandit.c` |
 | `trap_effects` | `Rivalry of Warlords` | `src_custom/trap_effects/rivalry_of_warlords.c` |
-| `trap_effects` | `Magic Cylinder` | `src_custom/trap_effects/magic_cylinder.c` |
 | `trap_effects` | `Draining Shield` | `src_custom/trap_effects/draining_shield.c` |
 | `trap_effects` | `Negate Attack` | `src_custom/trap_effects/negate_attack.c` |
 | `trap_effects` | `Call of the Haunted` | `src_custom/trap_effects/call_of_the_haunted.c` |
@@ -173,7 +172,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `battle_effects` | `Vampire Baby` | `src_custom/battle_effects/vampire_baby.c` |
 | `battle_effects` | `Elemental HERO Flame Wingman` | `src_custom/battle_effects/elemental_hero_flame_wingman.c` |
 | `battle_effects` | `Elemental HERO Steam Healer` | `src_custom/battle_effects/elemental_hero_steam_healer.c` |
-| `battle_effects` | `Needle Burrower / KA-2 Des Scissors` | `src_custom/battle_effects/needle_burrower.c` |
+| `battle_effects` | `KA-2 Des Scissors` | `src_custom/battle_effects/needle_burrower.c` |
 | `battle_effects` | `Hyper Hammerhead` | `src_custom/battle_effects/hyper_hammerhead.c` |
 | `activated_effects` | `The Agent Of Creation - Venus` | `src_custom/activated_effects/the_agent_of_creation_venus.c` |
 | `activated_effects` | `Stealth Bird` | `src_custom/activated_effects/stealth_bird.c` |

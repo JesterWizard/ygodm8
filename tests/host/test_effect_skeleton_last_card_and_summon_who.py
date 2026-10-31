@@ -150,7 +150,7 @@ class GeneratedTableTests(unittest.TestCase):
         rows = [
             "{ EFFECT_SCRIPT_SK_CHANGE_LP, EFFECT_WHO_BOTH, EFFECT_LP_LAST_CARD, EFFECT_LAST_ATK, -1, 0 },",
             "{ EFFECT_SCRIPT_SK_CHANGE_LP, EFFECT_WHO_OPP, EFFECT_LP_LAST_CARD, EFFECT_LAST_DEF | EFFECT_LAST_DIV_2, -1, 0 },",
-            "{ EFFECT_SCRIPT_SK_CHANGE_LP, EFFECT_WHO_OPP, EFFECT_LP_LAST_CARD, EFFECT_LAST_LEVEL | EFFECT_LAST_MUL_100, -1, 0 },",
+            "{ EFFECT_SCRIPT_SK_CHANGE_LP, EFFECT_WHO_OPP, EFFECT_LP_LAST_CARD, EFFECT_LAST_LEVEL, -100, 0 },",
         ]
         for row in rows:
             self.assertIn(row, self.table)
@@ -234,7 +234,7 @@ class CardTextTests(unittest.TestCase):
 
     def test_tally_rows_and_total(self):
         tally = _read(TALLY_MD)
-        self.assertIn("- `1106` effects", tally)  # S7a removes six rows (1150 - 6)  # S6a removes four rows (1159 - 4); S5b removes four rows (1163 - 4)  # C2 removes eight rows (1137 - 8)
+        self.assertIn("- `1105` effects", tally)  # S7a removes six rows (1150 - 6)  # S6a removes four rows (1159 - 4); S5b removes four rows (1163 - 4)  # C2 removes eight rows (1137 - 8)
         for name in ("ring_of_destruction.c", "autonomous_action_unit.c", "thestalos_the_firestorm_monarch.c",
                      "magicians_circle.c"):
             self.assertNotIn(name, tally)
@@ -299,7 +299,7 @@ class CSourceTests(unittest.TestCase):
         self.assertIn("if (last == NULL || last->cardId == CARD_NONE || !last->isMonster)", body)
         self.assertIn("return DUEL_ACTION_NO_TARGET;", body)
         self.assertIn("value *= 100;", body)
-        self.assertIn("value /= 2;", body)
+        self.assertIn("amount /= 2;", body)
         self.assertIn("amount = (s32)value * (s32)step->s0;", body)
         self.assertIn("return Duel_ChangeLp(duelist, amount, TRUE);", ops)
         self.assertIn("if (step->a1 == EFFECT_LP_LAST_CARD)\n    return ChangeLpLastCard(duelist, step, run);", ops)
@@ -377,7 +377,7 @@ class GeneratorCheckTests(unittest.TestCase):
         result = subprocess.run([sys.executable, str(GENERATOR), "--check-skeleton-sample"],
                                 capture_output=True, text=True, cwd=str(ROOT))
         self.assertEqual(result.returncode, 0, result.stderr + result.stdout)
-        self.assertIn("LAST_CARD and summon-who ok (5 samples, 13 rejections)", result.stdout)
+        self.assertIn("LAST_CARD and summon-who ok (5 samples, 14 rejections)", result.stdout)
 
 
 if __name__ == "__main__":

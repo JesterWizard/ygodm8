@@ -208,8 +208,6 @@ extern void ActivateSkullMarkLadyBugEffect(void);
 extern void ActivateCopycatEffect(void);
 extern unsigned char CanActivateCannonSoldier(void);
 extern void ActivateCannonSoldierEffect(void);
-extern unsigned char CanActivateDesKoala(void);
-extern void ActivateDesKoalaEffect(void);
 extern unsigned char CanActivateTheAgentOfCreationVenus(void);
 extern void ActivateTheAgentOfCreationVenusEffect(void);
 extern void ActivateStealthBirdEffect(void);

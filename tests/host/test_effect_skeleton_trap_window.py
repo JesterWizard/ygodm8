@@ -194,7 +194,7 @@ class TestNegateAttack(unittest.TestCase):
         self.assertLess(names.index("EFFECT_SCRIPT_SK_DESTROY_SELF"), names.index("EFFECT_SCRIPT_SK_NEGATE_ATTACK"))
         self.assertLess(names.index("EFFECT_SCRIPT_SK_NEGATE_ATTACK"), names.index("EFFECT_SCRIPT_SK_NEGATE"))
         self.assertLess(names.index("EFFECT_SCRIPT_SK_NEGATE"), names.index("EFFECT_SCRIPT_SK_ATK_SCALE"))  # S5b
-        self.assertEqual(names[-3:], ["EFFECT_SCRIPT_SK_ATK_SCALE", "EFFECT_SCRIPT_SK_COIN", "EFFECT_SCRIPT_SK_RETURN_TO_DECK"])  # S6b: SK_COIN after SK_ATK_SCALE; S7b: SK_RETURN_TO_DECK
+        self.assertEqual(names[-4:], ["EFFECT_SCRIPT_SK_ATK_SCALE", "EFFECT_SCRIPT_SK_COIN", "EFFECT_SCRIPT_SK_RETURN_TO_DECK", "EFFECT_SCRIPT_SK_CHANGE_LP_PER_COUNT"])  # S6b: SK_COIN after SK_ATK_SCALE; S7b: SK_RETURN_TO_DECK
 
     def test_op_map_and_no_argument_spec(self):
         self.assertEqual(GEN.OP_ENUM["SK_NEGATE_ATTACK"], "EFFECT_SCRIPT_SK_NEGATE_ATTACK")
@@ -216,11 +216,12 @@ class TestNegateAttack(unittest.TestCase):
             GEN.render_scripts_table([{"cardId": "SOLEMN_JUDGMENT", "kind": "TRAP", "trigger": "ON_OPP_ACTIVATE",
                                        "steps": [{"op": "SK_NEGATE_ATTACK"}]}], "t")
 
-    def test_runtime_case_is_a_no_op_success(self):
+    def test_runtime_case_locks_the_attacker_and_succeeds(self):
         text = _read(SKELETON_OPS_C)
         self.assertIn("case EFFECT_SCRIPT_SK_NEGATE_ATTACK:", text)
         case = text[text.index("case EFFECT_SCRIPT_SK_NEGATE_ATTACK:"):]
-        self.assertIn("return DUEL_ACTION_OK;", case[:400])
+        self.assertIn("attackerZone->isLocked = TRUE;", case[:700])  # the attacker alone is locked (no attack again this turn)
+        self.assertIn("return DUEL_ACTION_OK;", case[:700])
         self.assertNotIn("EffectEvent_RequestActivationNegate", case[:200])
 
     def test_skeleton_range_still_covers_the_new_op(self):
@@ -294,9 +295,9 @@ class TestManifestUnchanged(unittest.TestCase):
         text = _read(MANIFEST)
         data = json.loads(text)
         negate = [s["cardId"] for s in data.get("scripts", []) if any(st.get("op") == "SK_NEGATE_ATTACK" for st in s.get("steps", []))]
-        self.assertEqual(negate, ["ATTACK_GUIDANCE_ARMOR"])  # S5b: only the row that ends the attack negates it
+        self.assertEqual(negate, ["ATTACK_GUIDANCE_ARMOR", "MAGIC_CYLINDER"])  # S5b: only the row that ends the attack negates it; Magic Cylinder (LP formula batch) negates too
         attack = [s["cardId"] for s in data.get("scripts", []) if s.get("trigger") == "TRAP_ON_ATTACK"]
-        self.assertEqual(attack, ["ATTACK_GUIDANCE_ARMOR", "MAGICIANS_CIRCLE", "MIRROR_WALL", "STAUNCH_DEFENDER", "FAIRY_BOX"])  # S5a, S5b; S6b Staunch, Fairy Box
+        self.assertEqual(attack, ["ATTACK_GUIDANCE_ARMOR", "MAGICIANS_CIRCLE", "MIRROR_WALL", "STAUNCH_DEFENDER", "FAIRY_BOX", "MAGIC_CYLINDER"])  # S5a, S5b; S6b Staunch, Fairy Box; Magic Cylinder (LP formula batch)
 
 
 if __name__ == "__main__":

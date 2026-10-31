@@ -101,6 +101,7 @@ OP_ENUM = {
     "SK_NEGATE": "EFFECT_SCRIPT_SK_NEGATE",
     "SK_COIN": "EFFECT_SCRIPT_SK_COIN",
     "SK_RETURN_TO_DECK": "EFFECT_SCRIPT_SK_RETURN_TO_DECK",
+    "SK_CHANGE_LP_PER_COUNT": "EFFECT_SCRIPT_SK_CHANGE_LP_PER_COUNT",
 }
 
 # Legacy ops take only these step keys; skeleton ops take the keys in SKELETON_SPECS.
@@ -205,15 +206,25 @@ EXACT_OPS = frozenset({"SK_BANISH", "SK_DISCARD"})
 LP_HALF_AMOUNT = "HALF"
 LP_HALF_C = "EFFECT_LP_HALF"
 
-# SK_CHANGE_LP "amount": {"from": "LAST_CARD", "stat": "ATK"|"DEF"|"LEVEL", "sign": -1|1, "div": 1|2, "mul": 1|100}
+# SK_CHANGE_LP "amount": {"from": "LAST_CARD", "stat": "ATK"|"DEF"|"LEVEL", "sign": -1|1, "div": 1|2, "mul": 1..1000}
 # (div and mul default to 1): amount = sign * stat * mul / div, read at resolve time from the card the run's last acting
 # step destroyed / discarded / banished / returned (EffectLastCard, effect_skeleton.h). a1 = EFFECT_LP_LAST_CARD, a2 =
-# the stat (EFFECT_LAST_ATK / DEF / LEVEL) | EFFECT_LAST_MUL_100 | EFFECT_LAST_DIV_2, s0 = sign.
+# the stat (EFFECT_LAST_ATK / DEF / LEVEL) | EFFECT_LAST_DIV_2, s0 = sign * mul. Any mul is encoded in s0 (mul 100 too), so
+# EFFECT_LAST_MUL_100 is never set for new output.
 LP_LAST_CARD_AMOUNT_KEYS = frozenset({"from", "stat", "sign", "div", "mul"})
 LP_LAST_CARD_C = "EFFECT_LP_LAST_CARD"
 LAST_CARD_STAT = {"ATK": "EFFECT_LAST_ATK", "DEF": "EFFECT_LAST_DEF", "LEVEL": "EFFECT_LAST_LEVEL"}
-LAST_CARD_MUL_100 = "EFFECT_LAST_MUL_100"
 LAST_CARD_DIV_2 = "EFFECT_LAST_DIV_2"
+LAST_CARD_MUL_MAX = 1000
+
+# SK_CHANGE_LP "amount": {"from": "ATTACKER", "stat": "ATK", "sign": -1|1} (TRAP_ON_ATTACK entries only): amount = sign * the
+# attacker's current final ATK, read when the step runs (AttackerZone and Duel_GetZoneFinalAtk in effect_skeleton_ops.c).
+# a1 = EFFECT_LP_ATTACKER, a2 = 0, s0 = sign. The attacker is the monster that declared the attack, as for "target": "ATTACKER".
+ATTACKER_AMOUNT_FROM = "ATTACKER"
+ATTACKER_AMOUNT_KEYS = frozenset({"from", "stat", "sign"})
+ATTACKER_AMOUNT_STAT = "ATK"
+ATTACKER_AMOUNT_TRIGGER = "TRAP_ON_ATTACK"
+LP_ATTACKER_C = "EFFECT_LP_ATTACKER"
 
 # SK_REQUIRE (gate only, effect_skeleton.h). Each JSON key is one condition and becomes one C step
 # (a0 = who, a1 = EFFECT_REQ_*, s0 = value). The JSON step's keys are AND-ed by the gate.
@@ -336,7 +347,17 @@ SKELETON_SPECS = {
     # the End Phase (their exact cells, EffectSkeleton_RecordDelayedDestroyZone). factor ADD_DEF adds the monster's DEF.
     "SK_ATK_SCALE": {"keys": {"who", "count", "filter", "factor", "pick", "destroy_at_end_phase"},
                      "required": {"who", "count", "factor"}, "filter": True},
+    # LP change per counted card: who (SELF / OPP, whose LP changes), count_who (SELF / OPP / BOTH, whose cards are counted),
+    # zone (as SK_STAGE_PER_COUNT), each (signed LP per card, non-zero). Encoded by _change_lp_per_count_args.
+    # The target gate passes only with a counted card (EffectSkeleton_StepHasTargetAfter).
+    "SK_CHANGE_LP_PER_COUNT": {"keys": {"who", "count_who", "zone", "each", "filter"},
+                               "required": {"who", "count_who", "zone", "each"},
+                               "zones": {"MONSTERS", "SPELL_TRAP", "FIELD", "HAND", "GRAVEYARD"}, "filter": True},
 }
+
+# SK_CHANGE_LP_PER_COUNT: who (a0) is one duelist; count_who (a2) is a WHO value (BOTH counts both duelists).
+LP_PER_COUNT_WHO = ("SELF", "OPP")
+LP_PER_COUNT_COUNT_WHO = ("SELF", "OPP", "BOTH")
 
 # "target": "ATTACKER" (TRAP_ON_ATTACK and TRAP_ON_DIRECT_DAMAGE_TAKEN entries only): the monster that declared the
 # attack (gTrapEffectData.origin*), or the monster that dealt the battle damage (the event). Only these ops take it; the step then has no who, zone, pick or filter key.
@@ -981,14 +1002,59 @@ def _last_card_amount(amount: dict, where: str) -> tuple[str, str]:
     if type(div) is not int or div not in (1, 2):
         raise SystemExit(f"{where}: amount div must be 1 or 2, got {div!r}")
     mul = amount.get("mul", 1)
-    if type(mul) is not int or mul not in (1, 100):
-        raise SystemExit(f"{where}: amount mul must be 1 or 100, got {mul!r}")
+    if type(mul) is not int or not 1 <= mul <= LAST_CARD_MUL_MAX:
+        raise SystemExit(f"{where}: amount mul must be an integer in 1..{LAST_CARD_MUL_MAX}, got {mul!r}")
     a2 = [LAST_CARD_STAT[stat]]
-    if mul == 100:
-        a2.append(LAST_CARD_MUL_100)
     if div == 2:
         a2.append(LAST_CARD_DIV_2)
-    return " | ".join(a2), str(sign)
+    # s0 = sign * mul: the C multiplies by s0 (ChangeLpLastCard), so the magnitude carries mul. -1000..1000 fits s16.
+    s0 = _int_in(sign * mul, -LAST_CARD_MUL_MAX, LAST_CARD_MUL_MAX, "amount sign * mul", where)
+    return " | ".join(a2), str(s0)
+
+
+def _attacker_amount(amount: dict, where: str, trigger: Optional[str]) -> tuple[str, str, str]:
+    """SK_CHANGE_LP "amount" object from ATTACKER (TRAP_ON_ATTACK only): (a1, a2, s0) for the step. The attacker's final ATK,
+    times the sign. Validates every key and value."""
+    if trigger != ATTACKER_AMOUNT_TRIGGER:
+        raise SystemExit(f"{where}: an ATTACKER amount is only valid in a TRAP_ON_ATTACK entry")
+    unknown = set(amount) - ATTACKER_AMOUNT_KEYS
+    if unknown:
+        raise SystemExit(f"{where}: amount keys {sorted(unknown)} are not allowed; use {sorted(ATTACKER_AMOUNT_KEYS)}")
+    missing = ATTACKER_AMOUNT_KEYS - set(amount)
+    if missing:
+        raise SystemExit(f"{where}: amount missing keys {sorted(missing)}")
+    if amount["stat"] != ATTACKER_AMOUNT_STAT:
+        raise SystemExit(f"{where}: an ATTACKER amount stat must be {ATTACKER_AMOUNT_STAT}, got {amount['stat']!r}")
+    sign = amount["sign"]
+    if type(sign) is not int or sign not in (-1, 1):
+        raise SystemExit(f"{where}: amount sign must be -1 or 1, got {sign!r}")
+    return LP_ATTACKER_C, "0", str(sign)
+
+
+def _change_lp_per_count_args(step: dict, card_id: str, filters: "FilterTable") -> tuple[str, str, str, str, str]:
+    """SK_CHANGE_LP_PER_COUNT: a0 = who (SELF / OPP), a1 = zone, a2 = count_who (a WHO value), s0 = each (non-zero), filter."""
+    where = f"scripts ({card_id}) SK_CHANGE_LP_PER_COUNT"
+    spec = SKELETON_SPECS["SK_CHANGE_LP_PER_COUNT"]
+    unknown = set(step) - {"op"} - spec["keys"]
+    if unknown:
+        raise SystemExit(f"{where}: unknown keys {sorted(unknown)}")
+    missing = spec["required"] - set(step)
+    if missing:
+        raise SystemExit(f"{where}: missing keys {sorted(missing)}")
+    if step["who"] not in LP_PER_COUNT_WHO:
+        raise SystemExit(f"{where}: who must be SELF or OPP (the duelist whose LP changes), got {step['who']!r}")
+    if step["count_who"] not in LP_PER_COUNT_COUNT_WHO:
+        raise SystemExit(f"{where}: count_who must be SELF, OPP or BOTH, got {step['count_who']!r}")
+    zone = step["zone"]
+    if not isinstance(zone, str) or zone not in spec["zones"]:
+        raise SystemExit(f"{where}: zone {zone!r} not allowed (use {sorted(spec['zones'])})")
+    each = _int_in(step["each"], -32768, 32767, "each", where)
+    if each == 0:
+        raise SystemExit(f"{where}: each must be non-zero")
+    filter_index = "0"
+    if "filter" in step:
+        filter_index = str(filters.index_for(step["filter"], card_id))
+    return (WHO_ENUM[step["who"]], ZONE_ENUM[zone], WHO_ENUM[step["count_who"]], str(each), filter_index)
 
 
 def _summon_duelist(value, key: str, where: str) -> str:
@@ -1056,6 +1122,8 @@ def _skeleton_args(step: dict, card_id: str, filters: FilterTable,
         return _tribute_args(step, card_id, filters)
     if op == "SK_TOKEN":
         return _token_args(step, card_id, filters, trigger)
+    if op == "SK_CHANGE_LP_PER_COUNT":
+        return _change_lp_per_count_args(step, card_id, filters)
     if "target" in step:
         return _target_args(step, card_id, filters)
     where = f"scripts ({card_id}) {op}"
@@ -1109,8 +1177,11 @@ def _skeleton_args(step: dict, card_id: str, filters: FilterTable,
         if isinstance(step["amount"], dict):
             if op != "SK_CHANGE_LP":
                 raise SystemExit(f"{where}: an amount object is only for SK_CHANGE_LP")
-            a1 = LP_LAST_CARD_C
-            a2, s0 = _last_card_amount(step["amount"], where)
+            if step["amount"].get("from") == ATTACKER_AMOUNT_FROM:
+                a1, a2, s0 = _attacker_amount(step["amount"], where, trigger)
+            else:
+                a1 = LP_LAST_CARD_C
+                a2, s0 = _last_card_amount(step["amount"], where)
         elif step["amount"] == LP_HALF_AMOUNT:
             if op != "SK_CHANGE_LP" or step.get("who") != "SELF":
                 raise SystemExit(f"{where}: amount HALF needs who SELF and SK_CHANGE_LP")
@@ -2155,6 +2226,8 @@ SKELETON_SAMPLE_SCRIPT = {
         {"op": "SK_DRAW", "who": "OPP", "to_hand_size": 4},
         {"op": "SK_RETURN_TO_DECK", "who": "OPP", "zone": "HAND", "count": 1, "filter": {"card_kind": "MONSTER"}},
         {"op": "SK_CHANGE_LP", "who": "OPP", "amount": -500},
+        {"op": "SK_CHANGE_LP_PER_COUNT", "who": "OPP", "count_who": "BOTH", "zone": "GRAVEYARD", "each": -100,
+         "filter": {"card_kind": "MONSTER"}},
         {"op": "SK_MILL", "who": "BOTH", "count": 2},
         {"op": "SK_DISCARD", "who": "OPP", "count": 1},
         {"op": "SK_DESTROY", "who": "OPP", "zone": "MONSTERS", "count": 1,
@@ -2942,6 +3015,7 @@ def check_skeleton_sample() -> int:
     check_rule_entries()
     check_grant_entries()
     check_last_card_and_summon_who()
+    check_lp_formula()
     check_prior_count_and_filters()
     check_deck_draw_flip()
     return 0
@@ -3280,8 +3354,11 @@ LAST_CARD_REJECTS = [
                                                                 "div": 3}}]},
      "amount div must be 1 or 2"),
     ({**_LAST_CARD_TRAP, "steps": [{**_LAST_CARD_STEP, "amount": {"from": "LAST_CARD", "stat": "ATK", "sign": -1,
-                                                                "mul": 10}}]},
-     "amount mul must be 1 or 100"),
+                                                                "mul": 0}}]},
+     "amount mul must be an integer in 1..1000, got 0"),
+    ({**_LAST_CARD_TRAP, "steps": [{**_LAST_CARD_STEP, "amount": {"from": "LAST_CARD", "stat": "ATK", "sign": -1,
+                                                                "mul": 1001}}]},
+     "amount mul must be an integer in 1..1000, got 1001"),
     ({**_LAST_CARD_TRAP, "steps": [{**_LAST_CARD_STEP, "amount": {"from": "LAST_CARD", "stat": "ATK", "sign": -1,
                                                                 "extra": 1}}]},
      "amount keys ['extra'] are not allowed"),
@@ -3306,7 +3383,7 @@ def check_last_card_and_summon_who() -> None:
     expected C arguments, and every rejected shape raises with its fragment."""
     text = render_scripts_table(LAST_CARD_SAMPLES, "in-memory LAST_CARD and summon-who samples")
     expected = [
-        "{ EFFECT_SCRIPT_SK_CHANGE_LP, EFFECT_WHO_OPP, EFFECT_LP_LAST_CARD, EFFECT_LAST_LEVEL | EFFECT_LAST_MUL_100, -1, 0 },",
+        "{ EFFECT_SCRIPT_SK_CHANGE_LP, EFFECT_WHO_OPP, EFFECT_LP_LAST_CARD, EFFECT_LAST_LEVEL, -100, 0 },",
         "{ EFFECT_SCRIPT_SK_CHANGE_LP, EFFECT_WHO_OPP, EFFECT_LP_LAST_CARD, EFFECT_LAST_DEF | EFFECT_LAST_DIV_2, -1, 0 },",
         "{ EFFECT_SCRIPT_SK_CHANGE_LP, EFFECT_WHO_BOTH, EFFECT_LP_LAST_CARD, EFFECT_LAST_ATK, -1, 0 },",
         "{ EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_OPP, EFFECT_ZONE_DECK, 1, EFFECT_WHO_OPP, ",
@@ -3482,6 +3559,83 @@ def check_deck_draw_flip() -> None:
             or "EFFECT_FLAG_PER_COPY" in rows[0].flags:
         raise SystemExit(f"ON_FLIP registry row is wrong: {[(r.code, r.condition, r.flags) for r in rows]}")
     print(f"deck, draw and flip checks ok ({len(DECK_DRAW_FLIP_REJECTS)} rejections)")
+
+
+# SK_CHANGE_LP_PER_COUNT, the any-mul LAST_CARD amount and the ATTACKER amount: the three pilot shapes (rendered in memory) and
+# their rejections, each with a fragment of the message.
+LP_FORMULA_SAMPLES = [
+    {"cardId": "DES_KOALA", "trigger": "ON_FLIP",
+     "steps": [{"op": "SK_CHANGE_LP_PER_COUNT", "who": "OPP", "count_who": "OPP", "zone": "HAND", "each": -500}]},
+    {"cardId": "NEEDLE_BURROWER", "trigger": "ON_BATTLE_DESTROYS",
+     "steps": [{"op": "SK_CHANGE_LP", "who": "OPP",
+                "amount": {"from": "LAST_CARD", "stat": "LEVEL", "sign": -1, "mul": 500}}]},
+    {"cardId": "MAGIC_CYLINDER", "kind": "TRAP", "trigger": "TRAP_ON_ATTACK",
+     "steps": [{"op": "SK_CHANGE_LP", "who": "OPP", "amount": {"from": "ATTACKER", "stat": "ATK", "sign": -1}},
+               {"op": "SK_NEGATE_ATTACK"}]},
+]
+LP_FORMULA_EXPECTED = [
+    "{ EFFECT_SCRIPT_SK_CHANGE_LP_PER_COUNT, EFFECT_WHO_OPP, EFFECT_ZONE_HAND, EFFECT_WHO_OPP, -500, 0 },",
+    "{ EFFECT_SCRIPT_SK_CHANGE_LP, EFFECT_WHO_OPP, EFFECT_LP_LAST_CARD, EFFECT_LAST_LEVEL, -500, 0 },",
+    "{ EFFECT_SCRIPT_SK_CHANGE_LP, EFFECT_WHO_OPP, EFFECT_LP_ATTACKER, 0, -1, 0 },",
+]
+
+_PER_COUNT_STEP = {"op": "SK_CHANGE_LP_PER_COUNT", "who": "OPP", "count_who": "OPP", "zone": "HAND", "each": -500}
+_LP_FORMULA_FLIP = {"cardId": "DES_KOALA", "trigger": "ON_FLIP"}
+_LP_FORMULA_ATTACK = {"cardId": "MAGIC_CYLINDER", "kind": "TRAP", "trigger": "TRAP_ON_ATTACK"}
+_ATTACKER_AMOUNT = {"from": "ATTACKER", "stat": "ATK", "sign": -1}
+_LP_FORMULA_CYLINDER_STEP = {"op": "SK_CHANGE_LP", "who": "OPP", "amount": _ATTACKER_AMOUNT}
+
+LP_FORMULA_REJECTS = [
+    ({**_LP_FORMULA_FLIP, "steps": [{**_PER_COUNT_STEP, "count_who": "EVENT_CONTROLLER"}]},
+     "count_who must be SELF, OPP or BOTH"),
+    ({**_LP_FORMULA_FLIP, "steps": [{**_PER_COUNT_STEP, "zone": "DECK"}]}, "zone 'DECK' not allowed"),
+    ({**_LP_FORMULA_FLIP, "steps": [{**_PER_COUNT_STEP, "zone": "MONSTERS_X"}]}, "zone 'MONSTERS_X' not allowed"),
+    ({**_LP_FORMULA_FLIP, "steps": [{**_PER_COUNT_STEP, "who": "BOTH"}]}, "who must be SELF or OPP"),
+    ({**_LP_FORMULA_FLIP, "steps": [{**_PER_COUNT_STEP, "each": 0}]}, "each must be non-zero"),
+    ({**_LP_FORMULA_FLIP, "steps": [{k: v for k, v in _PER_COUNT_STEP.items() if k != "each"}]},
+     "missing keys ['each']"),
+    ({**_LP_FORMULA_FLIP, "steps": [{**_PER_COUNT_STEP, "amount": -500}]}, "unknown keys ['amount']"),
+    ({**_LP_FORMULA_FLIP, "steps": [{**_PER_COUNT_STEP, "target": "EVENT"}]},
+     "a step with target EVENT is only valid in an ON_OPP_SUMMON"),
+    ({**_LP_FORMULA_FLIP, "steps": [{"op": "SK_CHANGE_LP", "who": "OPP",
+                                     "amount": {"from": "LAST_CARD", "stat": "LEVEL", "sign": -1, "mul": 0}}]},
+     "amount mul must be an integer in 1..1000, got 0"),
+    ({"cardId": "NEEDLE_BURROWER", "trigger": "ON_BATTLE_DESTROYS",
+      "steps": [{"op": "SK_CHANGE_LP", "who": "OPP",
+                 "amount": {"from": "LAST_CARD", "stat": "LEVEL", "sign": -1, "mul": 1001}}]},
+     "amount mul must be an integer in 1..1000, got 1001"),
+    ({**_LP_FORMULA_ATTACK, "steps": [{"op": "SK_CHANGE_LP", "who": "OPP", "amount": {**_ATTACKER_AMOUNT, "mul": 2}}]},
+     "amount keys ['mul'] are not allowed"),
+    ({**_LP_FORMULA_ATTACK, "steps": [{"op": "SK_CHANGE_LP", "who": "OPP", "amount": {**_ATTACKER_AMOUNT, "stat": "DEF"}}]},
+     "an ATTACKER amount stat must be ATK"),
+    ({**_LP_FORMULA_ATTACK, "steps": [{"op": "SK_CHANGE_LP", "who": "OPP", "amount": {**_ATTACKER_AMOUNT, "sign": 2}}]},
+     "amount sign must be -1 or 1"),
+    ({**_LP_FORMULA_ATTACK, "steps": [{"op": "SK_CHANGE_LP", "who": "OPP",
+                                       "amount": {"from": "ATTACKER", "stat": "ATK"}}]},
+     "amount missing keys ['sign']"),
+    ({"cardId": "MAGIC_CYLINDER", "kind": "TRAP", "trigger": "TRAP_ON_DIRECT_DAMAGE_TAKEN",
+      "steps": [_LP_FORMULA_CYLINDER_STEP]}, "an ATTACKER amount is only valid in a TRAP_ON_ATTACK entry"),
+    ({"cardId": "NEEDLE_BURROWER", "trigger": "ON_BATTLE_DESTROYS", "steps": [_LP_FORMULA_CYLINDER_STEP]},
+     "an ATTACKER amount is only valid in a TRAP_ON_ATTACK entry"),
+]
+
+
+def check_lp_formula() -> None:
+    """SK_CHANGE_LP_PER_COUNT and the LP amounts: the pilot shapes render with the expected C arguments, and every rejected
+    shape raises with its fragment."""
+    text = render_scripts_table(LP_FORMULA_SAMPLES, "in-memory LP formula samples")
+    for fragment in LP_FORMULA_EXPECTED:
+        if fragment not in text:
+            raise SystemExit(f"LP formula sample lacks {fragment!r}")
+    for entry, fragment in LP_FORMULA_REJECTS:
+        try:
+            render_scripts_table([dict(entry)], "in-memory LP formula rejection")
+        except SystemExit as exc:
+            if fragment not in str(exc):
+                raise SystemExit(f"LP formula rejection {entry['steps']}: message {exc} lacks {fragment!r}")
+            continue
+        raise SystemExit(f"LP formula rejection {entry['steps']} was accepted; it must be rejected")
+    print(f"LP formula ok ({len(LP_FORMULA_SAMPLES)} samples, {len(LP_FORMULA_REJECTS)} rejections)")
 
 
 def main() -> int:

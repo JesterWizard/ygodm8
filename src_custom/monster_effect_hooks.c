@@ -106,8 +106,6 @@ void ActivateKarateManEffect(void);
 unsigned char CanActivateMonsterTamer(void);
 void ActivateMonsterTamerEffect(void);
 void ActivateHourglassOfLifeEffect(void);
-unsigned char CanActivateDesKoala(void);
-void ActivateDesKoalaEffect(void);
 unsigned char CanActivateHARPIES_PET_BABY_DRAGON(void);
 void ActivateHARPIES_PET_BABY_DRAGONEffect(void);
 unsigned char CanActivateBLOWBACK_DRAGON(void);
@@ -1232,9 +1230,6 @@ unsigned char CanActivateMonsterEffect(void) {
       case MONSTER_EFFECT_CANNON_SOLDIER:
         canActivate = CanActivateCannonSoldier();
         break;
-      case MONSTER_EFFECT_DES_KOALA:
-        canActivate = CanActivateDesKoala();
-        break;
       case MONSTER_EFFECT_THE_AGENT_OF_CREATION_VENUS:
         canActivate = CanActivateTheAgentOfCreationVenus();
         break;
@@ -1494,11 +1489,6 @@ static void ActivateMonsterEffectBody(struct DuelCard *zone)
 
   if (gCardInfo.monsterEffect == MONSTER_EFFECT_CANNON_SOLDIER) {
     ActivateCannonSoldierEffect();
-    return;
-  }
-
-  if (gCardInfo.monsterEffect == MONSTER_EFFECT_DES_KOALA) {
-    ActivateDesKoalaEffect();
     return;
   }
 

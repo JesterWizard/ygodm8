@@ -14121,19 +14121,18 @@
       "attribute": "ATTRIBUTE_EARTH",
       "type": "TYPE_BEAST_WARRIOR",
       "color": "EFFECT_CARD",
-      "monsterEffect": "MONSTER_EFFECT_DES_KOALA",
+      "monsterEffect": 0,
       "spellEffect": 2,
       "trapEffect": 0,
       "cost": 150,
       "password": [4, 1, 1, 8, 6, 7, 3, 2],
       "description": {
         "symbol": "gDescription_DesKoala",
-        "pages": "FLIP: Inflict 400 damage to your opponent for each card in their hand."
+        "pages": "FLIP: Inflict 500 damage to your opponent for each card in their hand."
       },
       "effect_texts": {
-        "popup_1": "Deals 500LP damage per card in opponent's hand."
-      },
-      "effect_usage": "once"
+        "popup_1": "FLIP: Inflict 500 damage to your opponent for each card in their hand."
+      }
     },
     {
       "card_const": "SKILL_DRAIN",
@@ -14356,15 +14355,15 @@
       "color": "TRAP_CARD",
       "monsterEffect": 0,
       "spellEffect": 2,
-      "trapEffect": 23,
+      "trapEffect": 0,
       "cost": 150,
       "password": [6, 2, 2, 3, 1, 1, 4, 5],
       "description": {
         "symbol": "gDescription_MagicCylinder",
-        "pages": "When an opponent's monster declares an attack: Target the attacking monster; negate the attack, and if you do, inflict damage to your opponent equal to its ATK."
+        "pages": "When an opponent's monster declares an attack: Negate the attack; inflict damage to your opponent equal to its ATK."
       },
       "effect_texts": {
-        "popup_1": "Negate the attack and inflict damage equal to the attacking monster's ATK."
+        "popup_1": "When an opponent's monster declares an attack: Negate the attack; inflict damage to your opponent equal to its ATK."
       }
     },
     {
@@ -15818,10 +15817,10 @@
       "password": [9, 8, 1, 6, 2, 2, 4, 2],
       "description": {
         "symbol": "gDescription_NeedleBurrower",
-        "pages": "When this card destroys a monster and sends it to the Graveyard as a result of battle, inflict damage to your opponent's Life Points equal to the Level of the destroyed monster x 500 points."
+        "pages": "When this card destroys a monster by battle: Inflict 500 damage to your opponent for each Level of that monster."
       },
       "effect_texts": {
-        "popup_1": "500LP damage for each Level of the destroyed monster."
+        "popup_1": "When this card destroys a monster by battle: Inflict 500 damage to your opponent for each Level of that monster."
       }
     },
     {

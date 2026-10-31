@@ -37,8 +37,10 @@ void ClearNeedleBurrowerPending(void) {
   gPendingNeedleBurrowerLevel = 0;
 }
 
+/* NEEDLE_BURROWER is a skeleton entry (ON_BATTLE_DESTROYS, tools/effect_scripts_manifest.json), so only KA-2 Des Scissors
+ * still takes this battle-damage path. */
 static u8 IsBattleDestroyBurner(u16 cardId) {
-  return cardId == NEEDLE_BURROWER || cardId == KA_2_DES_SCISSORS;
+  return cardId == KA_2_DES_SCISSORS;
 }
 
 static u16 BattleDestroyBurnerEffectCard(u8 controller) {
@@ -46,7 +48,7 @@ static u16 BattleDestroyBurnerEffectCard(u8 controller) {
       ? sActionData.playerCardId
       : sActionData.opponentCardId;
 
-  return IsBattleDestroyBurner(cardId) ? cardId : NEEDLE_BURROWER;
+  return IsBattleDestroyBurner(cardId) ? cardId : KA_2_DES_SCISSORS;
 }
 
 static u8 GetDestroyedMonsterLevel(u16 destroyedCardId) {

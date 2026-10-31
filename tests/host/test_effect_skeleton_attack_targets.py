@@ -397,7 +397,7 @@ class TestOpValuesAreStable(unittest.TestCase):
     def test_atk_scale_keeps_the_value_it_had_before_s6b(self):
         ops = self._ops()
         self.assertEqual(ops.index("EFFECT_SCRIPT_SK_ATK_SCALE"), 55)  # 55 at HEAD (315a926) and before S6b
-        self.assertEqual(ops[-1], "EFFECT_SCRIPT_SK_RETURN_TO_DECK")  # S7b appends SK_RETURN_TO_DECK after SK_COIN
+        self.assertEqual(ops[-2:], ["EFFECT_SCRIPT_SK_RETURN_TO_DECK", "EFFECT_SCRIPT_SK_CHANGE_LP_PER_COUNT"])  # S7b appends SK_RETURN_TO_DECK after SK_COIN; the per-count LP op is appended last
 
     def test_the_generator_maps_names_not_numbers(self):
         self.assertEqual(GEN.OP_ENUM["SK_ATK_SCALE"], "EFFECT_SCRIPT_SK_ATK_SCALE")
