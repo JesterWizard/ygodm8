@@ -112,8 +112,6 @@ unsigned char ShouldActivateUltimateOfferingTurnEffect(void);
 void ActivateUltimateOfferingTurnEffect(void);
 void AgeWaveMotionCannonTurns(void);
 void AgeFinalCountdownTurns(void);
-unsigned char ShouldActivateSpiritOfTheBreezeTurnEffect(void);
-void ActivateSpiritOfTheBreezeTurnEffect(void);
 void ActivateDarklordMarieTurnEffect(void);
 u8 ShouldActivateDestinyHeroFearMongerTurnEffect(void);
 void ActivateDestinyHeroFearMongerTurnEffect(void);
@@ -208,7 +206,6 @@ static const TurnEffectOverride sTurnEffectOverrides[] __attribute__((section(".
   { DECK_DESTRUCTION_VIRUS, MatchDeckDestructionVirusRow, NULL, ActivateDeckDestructionVirusEffect },
   { ULTIMATE_OFFERING, MatchActiveDuelistBackrow, ShouldActivateUltimateOfferingTurnEffect, ActivateUltimateOfferingTurnEffect },
   { IMPERIAL_ORDER, MatchActiveDuelistBackrow, ShouldActivateImperialOrderUpkeep, ActivateImperialOrderUpkeep },
-  { SPIRIT_OF_THE_BREEZE, MatchActiveDuelistMonsterRow, ShouldActivateSpiritOfTheBreezeTurnEffect, ActivateSpiritOfTheBreezeTurnEffect },
   { DARKLORD_MARIE, MatchActiveDuelistGraveyard, NULL, ActivateDarklordMarieTurnEffect },
   { DESTINY_HERO_FEAR_MONGER, MatchActiveDuelistGraveyard, ShouldActivateDestinyHeroFearMongerTurnEffect, ActivateDestinyHeroFearMongerTurnEffect },
   { DESTINY_HERO_DOUBLE_DUDE, MatchActiveDuelistGraveyard, ShouldActivateDestinyHeroDoubleDudeTurnEffect, ActivateDestinyHeroDoubleDudeTurnEffect },

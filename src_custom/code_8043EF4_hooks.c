@@ -94,7 +94,6 @@
 #include "mobius_the_frost_monarch.h"
 #include "embodiment_of_apophis.h"
 #include "precious_cards_from_beyond.h"
-#include "mermaid_knight.h"
 #include "cyber_twin_dragon.h"
 #include "the_tripper_mercury.h"
 #include "the_wicked_dreadroot.h"
@@ -161,7 +160,6 @@
 #include "gravity_bind.h"
 #include "coffin_seller.h"
 #include "dark_room_of_nightmare.h"
-#include "drillago.h"
 #include "thunder_nyan_nyan.h"
 #include "elemental_hero_mariner.h"
 #include "elemental_hero_knospe.h"
@@ -1684,8 +1682,6 @@ void sub_8044570__Replacement(void)
   } else if ((NumEmptyZonesInRow(gTurnZones[1]) == MAX_ZONES_IN_ROW
       || Effect_ZoneHasRule(
           gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX], EFFECT_RULE_DIRECT_ATTACK)
-      || CanDrillagoAttackDirectly(
-          gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]->id)
       || CanThunderNyanNyanAttackDirectly(
           gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]->id)
       || CanElementalHeroMarinerAttackDirectly(
@@ -1762,8 +1758,6 @@ void sub_8044570__Replacement(void)
       LightswornBarrier_OnAttackDeclare(
           gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX], NULL);
       Flavian_OnAttackDeclare();
-      TryShowDrillagoDirectAttackText(
-          gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]->id);
       TryShowThunderNyanNyanDirectAttackText(
           gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]->id);
       TryShowElementalHeroMarinerDirectAttackText(
@@ -1782,8 +1776,6 @@ void sub_8044570__Replacement(void)
       TheDarkDoor_MarkAttackUsed();
       CheckGraveyardAndLoserFlags();
       EffectEvent_AttackResolved(NULL);
-      TryUnlockMermaidKnightForSecondAttack(
-          gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]);
       TryUnlockCyberTwinDragonForSecondAttack(
           gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]);
       TryUnlockTheTripperMercuryForSecondAttack(
@@ -1972,8 +1964,6 @@ void TryAttackWithMonster__Replacement(void)
       TheDarkDoor_MarkAttackUsed();
       CheckGraveyardAndLoserFlags();
       EffectEvent_AttackResolved(gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]);
-      TryUnlockMermaidKnightForSecondAttack(
-          gFixedZones[gDuelCursor.destY][gDuelCursor.destX]);
       TryUnlockCyberTwinDragonForSecondAttack(
           gFixedZones[gDuelCursor.destY][gDuelCursor.destX]);
       TryUnlockTheTripperMercuryForSecondAttack(

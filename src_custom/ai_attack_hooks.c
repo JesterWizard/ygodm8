@@ -19,7 +19,6 @@
 #include "cats_ear_tribe.h"
 #include "spirit_ryu.h"
 #include "embodiment_of_apophis.h"
-#include "mermaid_knight.h"
 #include "cyber_twin_dragon.h"
 #include "the_tripper_mercury.h"
 #include "chimeratech_overdragon.h"
@@ -41,7 +40,6 @@
 #include "duel_attack_restrictions.h"
 #include "level_limit_area_b.h"
 #include "level_limit_area_a.h"
-#include "drillago.h"
 #include "thunder_nyan_nyan.h"
 #include "elemental_hero_mariner.h"
 #include "elemental_hero_knospe.h"
@@ -248,7 +246,6 @@ static void AiAttackDirect(struct DuelCard *attacker) {
   ApplyAromaGardeningAttackDeclare();
   LightswornBarrier_OnAttackDeclare(attacker, NULL);
   Flavian_OnAttackDeclare();
-  TryShowDrillagoDirectAttackText(attacker->id);
   TryShowThunderNyanNyanDirectAttackText(attacker->id);
   TryShowElementalHeroMarinerDirectAttackText(attacker->id);
   TryShowElementalHeroKnospeDirectAttackText(attacker->id);
@@ -264,7 +261,6 @@ static void AiAttackDirect(struct DuelCard *attacker) {
   CheckGraveyardAndLoserFlags();
   EffectEvent_AttackResolved(NULL);
   ResolveDDWarriorBattleEffect();
-  TryUnlockMermaidKnightForSecondAttack(attacker);
   TryUnlockCyberTwinDragonForSecondAttack(attacker);
   TryUnlockTheTripperMercuryForSecondAttack(attacker);
   TryUnlockChimeratechOverdragonForNextAttack(attacker);
@@ -348,7 +344,6 @@ static void AiAttackMonster(struct DuelCard *attacker, struct DuelCard *defender
   CheckGraveyardAndLoserFlags();
   EffectEvent_AttackResolved(defender);
   ResolveDDWarriorBattleEffect();
-  TryUnlockMermaidKnightForSecondAttack(attacker);
   TryUnlockCyberTwinDragonForSecondAttack(attacker);
   TryUnlockTheTripperMercuryForSecondAttack(attacker);
   TryUnlockChimeratechOverdragonForNextAttack(attacker);

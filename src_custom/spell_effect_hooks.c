@@ -29,7 +29,6 @@ void ActivateSpellEffect(void);
 void ActivateTrapEffect(u16 lp);
 unsigned IsTrapTriggered(void);
 u8 TryPayChainEnergyCost(void);
-u8 TryMaryokutaiSpellCounter(void);
 
 static void SetupSpellTrapOrigin(void)
 {
@@ -178,9 +177,6 @@ static void ActivateSpellEffect__Body(void)
   }
 
   if (TryJarRobberPotOfGreedCounter())
-    return;
-
-  if (TryMaryokutaiSpellCounter())
     return;
 
   if (!SpellHandlesOwnTrapResponse(gSpellEffectData.id, gCardInfo.spellEffect)) {

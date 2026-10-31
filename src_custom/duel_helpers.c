@@ -79,7 +79,6 @@
 #include "the_tyrant_neptune.h"
 #include "the_grand_jupiter.h"
 #include "lyrilusc_independent_nightingale.h"
-#include "theban_nightmare.h"
 #include "hamon_lord_of_striking_thunder.h"
 #include "hidden_temples_of_necrovalley.h"
 #include "parallel_world_fusion.h"
@@ -179,7 +178,6 @@ u8 MucusYolk_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 MagnaDrago_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 TheCalculator_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 TyrannoInfinity_ApplyDynamicZoneStats(struct DuelCard *zone);
-u8 ThebanNightmare_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 TheAgentOfForceMars_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 UnstoppableExodiaIncarnate_ApplyStat(struct DuelCard *zone);
 u8 HarpiesPetBabyDragon_ApplyDynamicZoneStats(struct DuelCard *zone);
@@ -1523,7 +1521,6 @@ struct CopiedPassiveAtkBonus {
 /* Register passive/continuous ATK bonuses that apply when a host copies this card. */
 static const struct CopiedPassiveAtkBonus sCopiedPassiveAtkBonuses[] __attribute__((section(".text"))) = {
   { LYRILUSC_INDEPENDENT_NIGHTINGALE, LyriluscIndependentNightingale_CopiedAtkBonus },
-  { THEBAN_NIGHTMARE, ThebanNightmare_CopiedAtkBonus },
 };
 
 u16 Duel_CopiedPassiveAtkBonus(struct DuelCard *hostZone, u16 effectCardId)
@@ -1760,7 +1757,6 @@ static const struct DuelDynamicZoneStat sDynamicZoneStats[] __attribute__((secti
   { MAGNA_DRAGO, MagnaDrago_ApplyDynamicZoneStats },
   { THE_CALCULATOR, TheCalculator_ApplyDynamicZoneStats },
   { TYRANNO_INFINITY, TyrannoInfinity_ApplyDynamicZoneStats },
-  { THEBAN_NIGHTMARE, ThebanNightmare_ApplyDynamicZoneStats },
   { THE_AGENT_OF_FORCE_MARS, TheAgentOfForceMars_ApplyDynamicZoneStats },
   { THE_UNSTOPPABLE_EXODIA_INCARNATE, UnstoppableExodiaIncarnate_ApplyStat },
   { HARPIES_PET_BABY_DRAGON, HarpiesPetBabyDragon_ApplyDynamicZoneStats },

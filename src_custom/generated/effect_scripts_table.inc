@@ -1454,6 +1454,24 @@ static const struct EffectScriptStep sDANCING_FAIRYSteps[] __attribute__((sectio
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
+static const struct EffectScriptStep sSPIRIT_OF_THE_BREEZESteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_CHANGE_LP, EFFECT_WHO_SELF, 0, 0, 1000, 0 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sTHEBAN_NIGHTMARESteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SK_STAGE, 0, 3, 0, 3, 0 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sMARYOKUTAISteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_NEGATE, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_SEND_SELF_TO_GY, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
 static const struct EffectScript sEffectScripts[] __attribute__((section(".text"))) = {
   {
     ONE_DAY_OF_PEACE,
@@ -3731,5 +3749,38 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     3,
+  },
+  {
+    SPIRIT_OF_THE_BREEZE,
+    EFFECT_KIND_PERMANENT,
+    ARRAY_COUNT(sSPIRIT_OF_THE_BREEZESteps),
+    sSPIRIT_OF_THE_BREEZESteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+    0,
+    5,
+  },
+  {
+    THEBAN_NIGHTMARE,
+    EFFECT_KIND_PERMANENT,
+    ARRAY_COUNT(sTHEBAN_NIGHTMARESteps),
+    sTHEBAN_NIGHTMARESteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+    0,
+    6,
+  },
+  {
+    MARYOKUTAI,
+    EFFECT_KIND_PERMANENT,
+    ARRAY_COUNT(sMARYOKUTAISteps),
+    sMARYOKUTAISteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+    0,
+    7,
   },
 };

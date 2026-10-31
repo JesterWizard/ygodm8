@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `1098` effects
+- `1094` effects
 
 ## Tally
 
@@ -132,7 +132,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `battle_effects` | `Yata Garasu` | `src_custom/battle_effects/yata_garasu.c` |
 | `battle_effects` | `Fenrir` | `src_custom/battle_effects/fenrir.c` |
 | `battle_effects` | `Piranha Army` | `src_custom/battle_effects/piranha_army.c` |
-| `card_passives` | `Mermaid Knight` | `src_custom/card_passives/mermaid_knight.c` |
 | `card_passives` | `Blue-Eyes Chaos Max Dragon` | `src_custom/card_passives/blue_eyes_chaos_max_dragon.c` |
 | `card_passives` | `Tyrant Dragon` | `src_custom/card_passives/tyrant_dragon.c` |
 | `permanent_effects` | `Blue-Eyes Shining Dragon` | `src_custom/permanent_effects/blue_eyes_shining_dragon.c` |
@@ -155,12 +154,10 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `permanent_effects` | `Arsenal Bug` | `src_custom/permanent_effects/arsenal_bug.c` |
 | `permanent_effects` | `Berserk Gorilla` | `src_custom/permanent_effects/berserk_gorilla.c` |
 | `permanent_effects` | `Mobius the Frost Monarch` | `src_custom/permanent_effects/mobius_the_frost_monarch.c` |
-| `permanent_effects` | `Theban Nightmare` | `src_custom/permanent_effects/theban_nightmare.c` |
 | `permanent_effects` | `Elemental HERO Shining Flare Wingman` | `src_custom/permanent_effects/elemental_hero_shining_flare_wingman.c` |
 | `permanent_effects` | `Elemental HERO Shining Phoenix Enforcer` | `src_custom/permanent_effects/elemental_hero_shining_phoenix_enforcer.c` |
 | `permanent_effects` | `Gilasaurus` | `src_custom/permanent_effects/gilasaurus.c` |
 | `permanent_effects` | `Fenrir` | `src_custom/permanent_effects/fenrir.c` |
-| `permanent_effects` | `Maryokutai` | `src_custom/permanent_effects/maryokutai.c` |
 | `permanent_effects` | `Spirit of the Pot of Greed` | `src_custom/permanent_effects/spirit_of_the_pot_of_greed.c` |
 | `permanent_effects` | `Fire Princess` | `src_custom/permanent_effects/fire_princess.c` |
 | `battle_effects` | `Vampire Baby` | `src_custom/battle_effects/vampire_baby.c` |
@@ -1063,10 +1060,8 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Warm Worm` | `src_custom/activated_effects/warm_worm.c` |
 | `activated_effects` | `Zeradias Herald Of Heaven` | `src_custom/activated_effects/zeradias_herald_of_heaven.c` |
 | `activated_effects` | `The Agent Of Mysteru Earth` | `src_custom/activated_effects/the_agent_of_mysteru_earth.c` |
-|	`turn_effects`	|	`Spirit of the Breeze`	|	`src_custom/turn_effects/spirit_of_the_breeze.c`	|
 | `turn_effects` | `Darklord Marie` | `src_custom/turn_effects/darklord_marie.c` |
 | `card_passives` | `Torpedo Fish` | `src_custom/card_passives/torpedo_fish.c` |
-| `card_passives` | `Drillago` | `src_custom/card_passives/drillago.c` |
 | `card_passives` | `Thunder Nyan Nyan` | `src_custom/card_passives/thunder_nyan_nyan.c` |
 | `battle_effects` | `D.D. Warrior` | `src_custom/battle_effects/d_d_warrior.c` |
 | `battle_effects` | `Des Kangaroo` | `src_custom/battle_effects/des_kangaroo.c` |
