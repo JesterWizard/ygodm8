@@ -32,18 +32,18 @@ u8 EffectCond_SkelAttacked(struct EffectCtx *ctx);
 u8 Cond_PandemoniumOnArchfiendDestroy(struct EffectCtx *ctx);
 u8 Cond_AlluringMirrorSplitBattleDestroy(struct EffectCtx *ctx);
 u8 Cond_AlluringMirrorSplitFloat(struct EffectCtx *ctx);
+u8 Cond_AromaGardenOnDestroy(struct EffectCtx *ctx);
+u8 Cond_DarkMagicalCircleOnDarkMagicianSummon(struct EffectCtx *ctx);
 u8 Cond_HarpiesHuntingGroundOnHarpieSummon(struct EffectCtx *ctx);
 u8 Cond_ColosseumCageOnDeckSpecialSummon(struct EffectCtx *ctx);
 u8 Cond_ThumbsDownOnDestroy(struct EffectCtx *ctx);
 u8 Cond_AllOutAttacksOnSummon(struct EffectCtx *ctx);
 u8 Cond_AncientGearCastleOnSummon(struct EffectCtx *ctx);
 u8 Cond_ArcaneBarrierOnDestroy(struct EffectCtx *ctx);
+u8 Cond_DarkMagicianCircleOnDarkMagicianSummon(struct EffectCtx *ctx);
 u8 Cond_GeartownOnDestroy(struct EffectCtx *ctx);
 u8 Cond_MorphtronicMonitronOnSummon(struct EffectCtx *ctx);
 u8 Cond_SoulLevyOnSummon(struct EffectCtx *ctx);
-u8 Cond_AromaGardenOnDestroy(struct EffectCtx *ctx);
-u8 Cond_DarkMagicalCircleOnDarkMagicianSummon(struct EffectCtx *ctx);
-u8 Cond_DarkMagicianCircleOnDarkMagicianSummon(struct EffectCtx *ctx);
 u8 Cond_AmazonessVillageDestroySs(struct EffectCtx *ctx);
 u8 Cond_ShiningSarcophagusOnSummon(struct EffectCtx *ctx);
 enum DuelActionResult EffectOp_DamageCalcAtkBoosts(struct EffectCtx *ctx);
@@ -56,18 +56,18 @@ enum DuelActionResult Op_ClockTowerPrisonOnDestroy(struct EffectCtx *ctx);
 enum DuelActionResult Op_PandemoniumOnArchfiendDestroy(struct EffectCtx *ctx);
 enum DuelActionResult Op_AlluringMirrorSplitBattleDestroy(struct EffectCtx *ctx);
 enum DuelActionResult Op_AlluringMirrorSplitFloat(struct EffectCtx *ctx);
+enum DuelActionResult Op_AromaGardenOnDestroy(struct EffectCtx *ctx);
+enum DuelActionResult Op_DarkMagicalCircleOnDarkMagicianSummon(struct EffectCtx *ctx);
 enum DuelActionResult Op_HarpiesHuntingGroundOnHarpieSummon(struct EffectCtx *ctx);
 enum DuelActionResult Op_ColosseumCageOnDeckSpecialSummon(struct EffectCtx *ctx);
 enum DuelActionResult Op_ThumbsDownOnDestroy(struct EffectCtx *ctx);
 enum DuelActionResult Op_AllOutAttacksOnSummon(struct EffectCtx *ctx);
 enum DuelActionResult Op_AncientGearCastleOnSummon(struct EffectCtx *ctx);
 enum DuelActionResult Op_ArcaneBarrierOnDestroy(struct EffectCtx *ctx);
+enum DuelActionResult Op_DarkMagicianCircleOnDarkMagicianSummon(struct EffectCtx *ctx);
 enum DuelActionResult Op_GeartownOnDestroy(struct EffectCtx *ctx);
 enum DuelActionResult Op_MorphtronicMonitronOnSummon(struct EffectCtx *ctx);
 enum DuelActionResult Op_SoulLevyOnSummon(struct EffectCtx *ctx);
-enum DuelActionResult Op_AromaGardenOnDestroy(struct EffectCtx *ctx);
-enum DuelActionResult Op_DarkMagicalCircleOnDarkMagicianSummon(struct EffectCtx *ctx);
-enum DuelActionResult Op_DarkMagicianCircleOnDarkMagicianSummon(struct EffectCtx *ctx);
 enum DuelActionResult Op_AmazonessVillageDestroySs(struct EffectCtx *ctx);
 enum DuelActionResult Op_ShiningSarcophagusOnSummon(struct EffectCtx *ctx);
 
@@ -2415,6 +2415,19 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     166,
   }, /* row 179 */
   {
+    DOOM_VIRUS_DRAGON,
+    EFFECT_KIND_PERMANENT,
+    EFFECT_TYPE_TRIGGER,
+    EFFECT_EVENT_ON_SUMMON,
+    EFFECT_META_NONE,
+    EFFECT_FLAG_FIRES_WITHOUT_TARGET,
+    EffectCond_SkelSelfSummoned,
+    NULL,
+    NULL,
+    EffectOp_RunScript,
+    56,
+  }, /* row 180 */
+  {
     EMERGENCY_PROVISIONS,
     EFFECT_KIND_SPELL,
     EFFECT_TYPE_ACTIVATE,
@@ -2426,7 +2439,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     68,
-  }, /* row 180 */
+  }, /* row 181 */
   {
     FATAL_ABACUS,
     EFFECT_KIND_TRAP,
@@ -2439,7 +2452,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     140,
-  }, /* row 181 */
+  }, /* row 182 */
   {
     GIFT_CARD,
     EFFECT_KIND_TRAP,
@@ -2452,7 +2465,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     295,
-  }, /* row 182 */
+  }, /* row 183 */
   {
     GRANMARG_THE_ROCK_MONARCH,
     EFFECT_KIND_PERMANENT,
@@ -2465,7 +2478,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     172,
-  }, /* row 183 */
+  }, /* row 184 */
   {
     GREEN_GADGET,
     EFFECT_KIND_PERMANENT,
@@ -2478,7 +2491,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     174,
-  }, /* row 184 */
+  }, /* row 185 */
   {
     HORUS_THE_BLACK_FLAME_DRAGON_LV8,
     EFFECT_KIND_PERMANENT,
@@ -2491,7 +2504,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     105,
-  }, /* row 185 */
+  }, /* row 186 */
   {
     HORUS_THE_BLACK_FLAME_DRAGON_LV6,
     EFFECT_KIND_PERMANENT,
@@ -2504,7 +2517,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     130,
-  }, /* row 186 */
+  }, /* row 187 */
   {
     JOWGEN_THE_SPIRITUALIST,
     EFFECT_KIND_ACTIVATED,
@@ -2517,7 +2530,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     151,
-  }, /* row 187 */
+  }, /* row 188 */
   {
     JUDGMENT_DRAGON,
     EFFECT_KIND_ACTIVATED,
@@ -2530,7 +2543,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     224,
-  }, /* row 188 */
+  }, /* row 189 */
   {
     KING_DRAGUN,
     EFFECT_KIND_ACTIVATED,
@@ -2543,7 +2556,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     69,
-  }, /* row 189 */
+  }, /* row 190 */
   {
     LEGENDARY_FLAME_LORD,
     EFFECT_KIND_PERMANENT,
@@ -2556,7 +2569,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     232,
-  }, /* row 190 */
+  }, /* row 191 */
   {
     LEGENDARY_FLAME_LORD,
     EFFECT_KIND_ACTIVATED,
@@ -2569,7 +2582,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     233,
-  }, /* row 191 */
+  }, /* row 192 */
   {
     KING_TIGER_WANGHU,
     EFFECT_KIND_PERMANENT,
@@ -2582,7 +2595,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     96,
-  }, /* row 192 */
+  }, /* row 193 */
   {
     LEKUNGA,
     EFFECT_KIND_ACTIVATED,
@@ -2595,7 +2608,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     128,
-  }, /* row 193 */
+  }, /* row 194 */
   {
     MAGICAL_STONE_EXCAVATION,
     EFFECT_KIND_SPELL,
@@ -2608,7 +2621,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     192,
-  }, /* row 194 */
+  }, /* row 195 */
   {
     MANJU_OF_THE_TEN_THOUSAND_HANDS,
     EFFECT_KIND_PERMANENT,
@@ -2621,7 +2634,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     152,
-  }, /* row 195 */
+  }, /* row 196 */
   {
     MARSHMALLON,
     EFFECT_KIND_PERMANENT,
@@ -2634,7 +2647,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     147,
-  }, /* row 196 */
+  }, /* row 197 */
   {
     MASK_OF_THE_ACCURSED,
     EFFECT_KIND_SPELL,
@@ -2647,7 +2660,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     111,
-  }, /* row 197 */
+  }, /* row 198 */
   {
     MASK_OF_THE_ACCURSED,
     EFFECT_KIND_SPELL,
@@ -2660,7 +2673,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     112,
-  }, /* row 198 */
+  }, /* row 199 */
   {
     MAZERA_DEVILLE,
     EFFECT_KIND_PERMANENT,
@@ -2673,7 +2686,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     129,
-  }, /* row 199 */
+  }, /* row 200 */
   {
     MIRAGE_OF_NIGHTMARE,
     EFFECT_KIND_SPELL,
@@ -2686,7 +2699,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     156,
-  }, /* row 200 */
+  }, /* row 201 */
   {
     NECROVALLEY,
     EFFECT_KIND_PERMANENT,
@@ -2699,7 +2712,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     104,
-  }, /* row 201 */
+  }, /* row 202 */
   {
     NEEDLE_WALL,
     EFFECT_KIND_TRAP,
@@ -2712,7 +2725,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     89,
-  }, /* row 202 */
+  }, /* row 203 */
   {
     NEEDLE_WALL,
     EFFECT_KIND_TRAP,
@@ -2725,7 +2738,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     90,
-  }, /* row 203 */
+  }, /* row 204 */
   {
     PANDEMONIUM,
     EFFECT_KIND_SPELL,
@@ -2738,7 +2751,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     Op_PandemoniumOnArchfiendDestroy,
     EFFECT_SCRIPT_INDEX_NONE,
-  }, /* row 204 */
+  }, /* row 205 */
   {
     RAIGEKI_BREAK,
     EFFECT_KIND_TRAP,
@@ -2751,7 +2764,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     97,
-  }, /* row 205 */
+  }, /* row 206 */
   {
     RED_EYES_DARKNESS_METAL_DRAGON,
     EFFECT_KIND_ACTIVATED,
@@ -2764,7 +2777,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     229,
-  }, /* row 206 */
+  }, /* row 207 */
   {
     RED_GADGET,
     EFFECT_KIND_PERMANENT,
@@ -2777,7 +2790,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     70,
-  }, /* row 207 */
+  }, /* row 208 */
   {
     ROPE_OF_LIFE,
     EFFECT_KIND_TRAP,
@@ -2790,7 +2803,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     91,
-  }, /* row 208 */
+  }, /* row 209 */
   {
     ROYAL_MAGICAL_LIBRARY,
     EFFECT_KIND_PERMANENT,
@@ -2803,7 +2816,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     113,
-  }, /* row 209 */
+  }, /* row 210 */
   {
     ROYAL_MAGICAL_LIBRARY,
     EFFECT_KIND_ACTIVATED,
@@ -2816,7 +2829,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     114,
-  }, /* row 210 */
+  }, /* row 211 */
   {
     SECOND_COIN_TOSS,
     EFFECT_KIND_SPELL,
@@ -2829,7 +2842,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     46,
-  }, /* row 211 */
+  }, /* row 212 */
   {
     SHARE_THE_PAIN,
     EFFECT_KIND_SPELL,
@@ -2842,7 +2855,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     186,
-  }, /* row 212 */
+  }, /* row 213 */
   {
     SIXTH_SENSE,
     EFFECT_KIND_TRAP,
@@ -2855,7 +2868,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     82,
-  }, /* row 213 */
+  }, /* row 214 */
   {
     SKILLED_DARK_MAGICIAN,
     EFFECT_KIND_PERMANENT,
@@ -2868,7 +2881,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     115,
-  }, /* row 214 */
+  }, /* row 215 */
   {
     SKILLED_DARK_MAGICIAN,
     EFFECT_KIND_ACTIVATED,
@@ -2881,7 +2894,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     116,
-  }, /* row 215 */
+  }, /* row 216 */
   {
     SKILLED_WHITE_MAGICIAN,
     EFFECT_KIND_PERMANENT,
@@ -2894,7 +2907,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     117,
-  }, /* row 216 */
+  }, /* row 217 */
   {
     SKILLED_WHITE_MAGICIAN,
     EFFECT_KIND_ACTIVATED,
@@ -2907,7 +2920,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     118,
-  }, /* row 217 */
+  }, /* row 218 */
   {
     SOLEMN_JUDGMENT,
     EFFECT_KIND_TRAP,
@@ -2920,7 +2933,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     98,
-  }, /* row 218 */
+  }, /* row 219 */
   {
     SPELL_ABSORPTION,
     EFFECT_KIND_SPELL,
@@ -2933,7 +2946,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     71,
-  }, /* row 219 */
+  }, /* row 220 */
   {
     SPHINX_TELEIA,
     EFFECT_KIND_PERMANENT,
@@ -2946,7 +2959,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     135,
-  }, /* row 220 */
+  }, /* row 221 */
   {
     STAUNCH_DEFENDER,
     EFFECT_KIND_TRAP,
@@ -2959,7 +2972,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     145,
-  }, /* row 221 */
+  }, /* row 222 */
   {
     STRAY_LAMBS,
     EFFECT_KIND_SPELL,
@@ -2972,7 +2985,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     127,
-  }, /* row 222 */
+  }, /* row 223 */
   {
     THE_AGENT_OF_WISDOM_MERCURY,
     EFFECT_KIND_PERMANENT,
@@ -2985,7 +2998,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     268,
-  }, /* row 223 */
+  }, /* row 224 */
   {
     THE_CREATOR,
     EFFECT_KIND_ACTIVATED,
@@ -2998,7 +3011,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     65,
-  }, /* row 224 */
+  }, /* row 225 */
   {
     THE_CREATOR_INCARNATE,
     EFFECT_KIND_ACTIVATED,
@@ -3011,7 +3024,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     66,
-  }, /* row 225 */
+  }, /* row 226 */
   {
     THE_LEGENDARY_EXODIA_INCARNATE,
     EFFECT_KIND_PERMANENT,
@@ -3024,7 +3037,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     312,
-  }, /* row 226 */
+  }, /* row 227 */
   {
     THEINEN_THE_GREAT_SPHINX,
     EFFECT_KIND_PERMANENT,
@@ -3037,7 +3050,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     121,
-  }, /* row 227 */
+  }, /* row 228 */
   {
     THESTALOS_THE_FIRESTORM_MONARCH,
     EFFECT_KIND_PERMANENT,
@@ -3050,7 +3063,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     136,
-  }, /* row 228 */
+  }, /* row 229 */
   {
     TOON_WORLD,
     EFFECT_KIND_SPELL,
@@ -3063,7 +3076,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     189,
-  }, /* row 229 */
+  }, /* row 230 */
   {
     TORNADO_BIRD,
     EFFECT_KIND_PERMANENT,
@@ -3076,7 +3089,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     158,
-  }, /* row 230 */
+  }, /* row 231 */
   {
     TRAP_DUSTSHOOT,
     EFFECT_KIND_TRAP,
@@ -3089,7 +3102,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     155,
-  }, /* row 231 */
+  }, /* row 232 */
   {
     WILD_NATURES_RELEASE,
     EFFECT_KIND_SPELL,
@@ -3102,7 +3115,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     157,
-  }, /* row 232 */
+  }, /* row 233 */
   {
     WOUGHTWEILER,
     EFFECT_KIND_PERMANENT,
@@ -3115,7 +3128,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     247,
-  }, /* row 233 */
+  }, /* row 234 */
   {
     YELLOW_GADGET,
     EFFECT_KIND_PERMANENT,
@@ -3128,7 +3141,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     61,
-  }, /* row 234 */
+  }, /* row 235 */
   {
     ALLURING_MIRROR_SPLIT,
     EFFECT_KIND_SPELL,
@@ -3141,7 +3154,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     45,
-  }, /* row 235 */
+  }, /* row 236 */
   {
     ALLURING_MIRROR_SPLIT,
     EFFECT_KIND_SPELL,
@@ -3154,7 +3167,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     Op_AlluringMirrorSplitBattleDestroy,
     EFFECT_SCRIPT_INDEX_NONE,
-  }, /* row 236 */
+  }, /* row 237 */
   {
     ALLURING_MIRROR_SPLIT,
     EFFECT_KIND_SPELL,
@@ -3167,7 +3180,33 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     Op_AlluringMirrorSplitFloat,
     EFFECT_SCRIPT_INDEX_NONE,
-  }, /* row 237 */
+  }, /* row 238 */
+  {
+    AROMA_GARDEN,
+    EFFECT_KIND_SPELL,
+    EFFECT_TYPE_TRIGGER,
+    EFFECT_EVENT_ON_DESTROY,
+    EFFECT_META_NONE,
+    EFFECT_FLAG_NONE,
+    Cond_AromaGardenOnDestroy,
+    NULL,
+    NULL,
+    Op_AromaGardenOnDestroy,
+    EFFECT_SCRIPT_INDEX_NONE,
+  }, /* row 239 */
+  {
+    AROMA_GARDEN,
+    EFFECT_KIND_SPELL,
+    EFFECT_TYPE_TRIGGER,
+    EFFECT_EVENT_ON_BATTLE_DESTROY,
+    EFFECT_META_NONE,
+    EFFECT_FLAG_NONE,
+    Cond_AromaGardenOnDestroy,
+    NULL,
+    NULL,
+    Op_AromaGardenOnDestroy,
+    EFFECT_SCRIPT_INDEX_NONE,
+  }, /* row 240 */
   {
     DARK_CONTACT,
     EFFECT_KIND_SPELL,
@@ -3180,7 +3219,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     286,
-  }, /* row 238 */
+  }, /* row 241 */
   {
     DARK_MAGIC_ATTACK,
     EFFECT_KIND_SPELL,
@@ -3193,1645 +3232,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     52,
-  }, /* row 239 */
-  {
-    DARK_STRIKE_FIGHTER,
-    EFFECT_KIND_ACTIVATED,
-    EFFECT_TYPE_ACTIVATE,
-    EFFECT_CODE_ACTIVATE,
-    EFFECT_META_NONE,
-    EFFECT_FLAG_OPT,
-    EffectCond_SkeletonGate,
-    NULL,
-    NULL,
-    EffectOp_RunScript,
-    313,
-  }, /* row 240 */
-  {
-    EVIL_DRAGON_ANANTA,
-    EFFECT_KIND_PERMANENT,
-    EFFECT_TYPE_TRIGGER,
-    EFFECT_EVENT_ON_TURN_STANDBY,
-    EFFECT_META_NONE,
-    EFFECT_FLAG_PER_COPY,
-    EffectCond_SkelEndPhase,
-    NULL,
-    NULL,
-    EffectOp_RunScript,
-    261,
-  }, /* row 241 */
-  {
-    EVIL_HERO_DARK_GAIA,
-    EFFECT_KIND_PERMANENT,
-    EFFECT_TYPE_TRIGGER,
-    EFFECT_EVENT_ON_ATTACK_DECLARED,
-    EFFECT_META_NONE,
-    EFFECT_FLAG_NONE,
-    EffectCond_SkelAttackDeclared,
-    NULL,
-    NULL,
-    EffectOp_RunScript,
-    239,
   }, /* row 242 */
-  {
-    EVIL_HERO_LIGHTNING_GOLEM,
-    EFFECT_KIND_ACTIVATED,
-    EFFECT_TYPE_ACTIVATE,
-    EFFECT_CODE_ACTIVATE,
-    EFFECT_META_NONE,
-    EFFECT_FLAG_OPT,
-    EffectCond_SkeletonGate,
-    NULL,
-    NULL,
-    EffectOp_RunScript,
-    222,
-  }, /* row 243 */
-  {
-    EVIL_HERO_WILD_CYCLONE,
-    EFFECT_KIND_PERMANENT,
-    EFFECT_TYPE_TRIGGER,
-    EFFECT_EVENT_ON_BATTLE_DAMAGE,
-    EFFECT_META_NONE,
-    EFFECT_FLAG_NONE,
-    EffectCond_SkelBattleDamage,
-    NULL,
-    NULL,
-    EffectOp_RunScript,
-    242,
-  }, /* row 244 */
-  {
-    HARPIES_HUNTING_GROUND,
-    EFFECT_KIND_SPELL,
-    EFFECT_TYPE_TRIGGER,
-    EFFECT_EVENT_ON_SUMMON,
-    EFFECT_META_NONE,
-    EFFECT_FLAG_NONE,
-    Cond_HarpiesHuntingGroundOnHarpieSummon,
-    NULL,
-    NULL,
-    Op_HarpiesHuntingGroundOnHarpieSummon,
-    EFFECT_SCRIPT_INDEX_NONE,
-  }, /* row 245 */
-  {
-    HERO_KID,
-    EFFECT_KIND_PERMANENT,
-    EFFECT_TYPE_TRIGGER,
-    EFFECT_EVENT_ON_SUMMON,
-    EFFECT_META_NONE,
-    EFFECT_FLAG_NONE,
-    EffectCond_SkelSelfSummoned,
-    NULL,
-    NULL,
-    EffectOp_RunScript,
-    275,
-  }, /* row 246 */
-  {
-    HUMID_WINDS,
-    EFFECT_KIND_TRAP,
-    EFFECT_TYPE_TRIGGER,
-    EFFECT_EVENT_ON_TURN_STANDBY,
-    EFFECT_META_NONE,
-    EFFECT_FLAG_STAYS_ON_FIELD | EFFECT_FLAG_PER_COPY,
-    EffectCond_SkelTrapOppTurnStart,
-    NULL,
-    NULL,
-    EffectOp_RunScript,
-    280,
-  }, /* row 247 */
-  {
-    IPIRIA,
-    EFFECT_KIND_PERMANENT,
-    EFFECT_TYPE_TRIGGER,
-    EFFECT_EVENT_ON_SUMMON,
-    EFFECT_META_NONE,
-    EFFECT_FLAG_OPT,
-    EffectCond_SkelSelfSummoned,
-    NULL,
-    NULL,
-    EffectOp_RunScript,
-    314,
-  }, /* row 248 */
-  {
-    LIGHTNING_WARRIOR,
-    EFFECT_KIND_PERMANENT,
-    EFFECT_TYPE_TRIGGER,
-    EFFECT_EVENT_ON_BATTLE_DESTROYS,
-    EFFECT_META_NONE,
-    EFFECT_FLAG_NONE,
-    EffectCond_SkelBattleDestroys,
-    NULL,
-    NULL,
-    EffectOp_RunScript,
-    315,
-  }, /* row 249 */
-  {
-    LONEFIRE_BLOSSOM,
-    EFFECT_KIND_ACTIVATED,
-    EFFECT_TYPE_ACTIVATE,
-    EFFECT_CODE_ACTIVATE,
-    EFFECT_META_NONE,
-    EFFECT_FLAG_OPT,
-    EffectCond_SkeletonGate,
-    NULL,
-    NULL,
-    EffectOp_RunScript,
-    316,
-  }, /* row 250 */
-  {
-    OSHALEON,
-    EFFECT_KIND_PERMANENT,
-    EFFECT_TYPE_TRIGGER,
-    EFFECT_EVENT_ON_BATTLE_DESTROY,
-    EFFECT_META_NONE,
-    EFFECT_FLAG_NONE,
-    EffectCond_SkelSelfEvent,
-    NULL,
-    NULL,
-    EffectOp_RunScript,
-    317,
-  }, /* row 251 */
-  {
-    REPTILIANNE_GARDNA,
-    EFFECT_KIND_PERMANENT,
-    EFFECT_TYPE_TRIGGER,
-    EFFECT_EVENT_ON_DESTROY,
-    EFFECT_META_NONE,
-    EFFECT_FLAG_FIRES_WITHOUT_TARGET,
-    EffectCond_SkelSelfEvent,
-    NULL,
-    NULL,
-    EffectOp_RunScript,
-    58,
-  }, /* row 252 */
-  {
-    REPTILIANNE_GARDNA,
-    EFFECT_KIND_PERMANENT,
-    EFFECT_TYPE_TRIGGER,
-    EFFECT_EVENT_ON_BATTLE_DESTROY,
-    EFFECT_META_NONE,
-    EFFECT_FLAG_FIRES_WITHOUT_TARGET,
-    EffectCond_SkelSelfEvent,
-    NULL,
-    NULL,
-    EffectOp_RunScript,
-    58,
-  }, /* row 253 */
-  {
-    REPTILIANNE_VASKII,
-    EFFECT_KIND_ACTIVATED,
-    EFFECT_TYPE_ACTIVATE,
-    EFFECT_CODE_ACTIVATE,
-    EFFECT_META_NONE,
-    EFFECT_FLAG_OPT,
-    EffectCond_SkeletonGate,
-    NULL,
-    NULL,
-    EffectOp_RunScript,
-    318,
-  }, /* row 254 */
-  {
-    RETURN_OF_THE_DRAGON_LORDS,
-    EFFECT_KIND_SPELL,
-    EFFECT_TYPE_ACTIVATE,
-    EFFECT_CODE_ACTIVATE,
-    EFFECT_META_NONE,
-    EFFECT_FLAG_NONE,
-    EffectCond_SkeletonGate,
-    NULL,
-    NULL,
-    EffectOp_RunScript,
-    328,
-  }, /* row 255 */
-  {
-    SILVERS_CRY,
-    EFFECT_KIND_SPELL,
-    EFFECT_TYPE_ACTIVATE,
-    EFFECT_CODE_ACTIVATE,
-    EFFECT_META_NONE,
-    EFFECT_FLAG_OPT,
-    EffectCond_SkeletonGate,
-    NULL,
-    NULL,
-    EffectOp_RunScript,
-    319,
-  }, /* row 256 */
-  {
-    STARDUST_DRAGON,
-    EFFECT_KIND_PERMANENT,
-    EFFECT_TYPE_TRIGGER,
-    EFFECT_EVENT_ON_CARD_ACTIVATE,
-    EFFECT_META_NONE,
-    EFFECT_FLAG_OPT,
-    EffectCond_SkelOppActivate,
-    NULL,
-    NULL,
-    EffectOp_RunScript,
-    59,
-  }, /* row 257 */
-  {
-    THAT_GRASS_LOOKS_GREENER,
-    EFFECT_KIND_SPELL,
-    EFFECT_TYPE_ACTIVATE,
-    EFFECT_CODE_ACTIVATE,
-    EFFECT_META_NONE,
-    EFFECT_FLAG_NONE,
-    EffectCond_ScriptGate,
-    NULL,
-    NULL,
-    EffectOp_RunScript,
-    53,
-  }, /* row 258 */
-  {
-    THE_MELODY_OF_AWAKENING_DRAGON,
-    EFFECT_KIND_SPELL,
-    EFFECT_TYPE_ACTIVATE,
-    EFFECT_CODE_ACTIVATE,
-    EFFECT_META_SEARCH,
-    EFFECT_FLAG_NONE,
-    EffectCond_SkeletonGate,
-    NULL,
-    NULL,
-    EffectOp_RunScript,
-    329,
-  }, /* row 259 */
-  {
-    TRIANGLE_ECSTASY_SPARK,
-    EFFECT_KIND_SPELL,
-    EFFECT_TYPE_ACTIVATE,
-    EFFECT_CODE_ACTIVATE,
-    EFFECT_META_NONE,
-    EFFECT_FLAG_NONE,
-    EffectCond_SkeletonGate,
-    NULL,
-    NULL,
-    EffectOp_RunScript,
-    133,
-  }, /* row 260 */
-  {
-    VENNOMINAGA_THE_DEITY_OF_POISONOUS_SNAKES,
-    EFFECT_KIND_PERMANENT,
-    EFFECT_TYPE_ACTIVATE,
-    EFFECT_CODE_ACTIVATE,
-    EFFECT_META_NONE,
-    EFFECT_FLAG_NONE,
-    EffectCond_SkelPermanent,
-    NULL,
-    NULL,
-    EffectOp_RunScript,
-    278,
-  }, /* row 261 */
-  {
-    ARCANA_FORCE_EX_THE_DARK_RULER,
-    EFFECT_KIND_PERMANENT,
-    EFFECT_TYPE_TRIGGER,
-    EFFECT_EVENT_ON_SUMMON,
-    EFFECT_META_NONE,
-    EFFECT_FLAG_NONE,
-    EffectCond_SkelSelfSummoned,
-    NULL,
-    NULL,
-    EffectOp_RunScript,
-    269,
-  }, /* row 262 */
-  {
-    ARCANA_FORCE_EX_THE_LIGHT_RULER,
-    EFFECT_KIND_PERMANENT,
-    EFFECT_TYPE_TRIGGER,
-    EFFECT_EVENT_ON_SUMMON,
-    EFFECT_META_NONE,
-    EFFECT_FLAG_NONE,
-    EffectCond_SkelSelfSummoned,
-    NULL,
-    NULL,
-    EffectOp_RunScript,
-    270,
-  }, /* row 263 */
-  {
-    AURKUS_LIGHTSWORN_DRUID,
-    EFFECT_KIND_PERMANENT,
-    EFFECT_TYPE_TRIGGER,
-    EFFECT_EVENT_ON_TURN_STANDBY,
-    EFFECT_META_NONE,
-    EFFECT_FLAG_PER_COPY,
-    EffectCond_SkelEndPhase,
-    NULL,
-    NULL,
-    EffectOp_RunScript,
-    304,
-  }, /* row 264 */
-  {
-    CHARGE_OF_THE_LIGHT_BRIGADE,
-    EFFECT_KIND_SPELL,
-    EFFECT_TYPE_ACTIVATE,
-    EFFECT_CODE_ACTIVATE,
-    EFFECT_META_NONE,
-    EFFECT_FLAG_NONE,
-    EffectCond_SkeletonGate,
-    NULL,
-    NULL,
-    EffectOp_RunScript,
-    305,
-  }, /* row 265 */
-  {
-    COLOSSEUM_CAGE_OF_THE_GLADIATOR_BEASTS,
-    EFFECT_KIND_SPELL,
-    EFFECT_TYPE_TRIGGER,
-    EFFECT_EVENT_ON_SUMMON,
-    EFFECT_META_NONE,
-    EFFECT_FLAG_NONE,
-    Cond_ColosseumCageOnDeckSpecialSummon,
-    NULL,
-    NULL,
-    Op_ColosseumCageOnDeckSpecialSummon,
-    EFFECT_SCRIPT_INDEX_NONE,
-  }, /* row 266 */
-  {
-    EHREN_LIGHTSWORN_MONK,
-    EFFECT_KIND_PERMANENT,
-    EFFECT_TYPE_TRIGGER,
-    EFFECT_EVENT_ON_TURN_STANDBY,
-    EFFECT_META_NONE,
-    EFFECT_FLAG_OPT | EFFECT_FLAG_PER_COPY,
-    EffectCond_SkelEndPhase,
-    NULL,
-    NULL,
-    EffectOp_RunScript,
-    306,
-  }, /* row 267 */
-  {
-    ELEMENTAL_HERO_GLOW_NEOS,
-    EFFECT_KIND_ACTIVATED,
-    EFFECT_TYPE_ACTIVATE,
-    EFFECT_CODE_ACTIVATE,
-    EFFECT_META_NONE,
-    EFFECT_FLAG_OPT,
-    EffectCond_SkeletonGate,
-    NULL,
-    NULL,
-    EffectOp_RunScript,
-    218,
-  }, /* row 268 */
-  {
-    ELEMENTAL_HERO_GRAND_NEOS,
-    EFFECT_KIND_ACTIVATED,
-    EFFECT_TYPE_ACTIVATE,
-    EFFECT_CODE_ACTIVATE,
-    EFFECT_META_NONE,
-    EFFECT_FLAG_OPT,
-    EffectCond_SkeletonGate,
-    NULL,
-    NULL,
-    EffectOp_RunScript,
-    219,
-  }, /* row 269 */
-  {
-    ELEMENTAL_HERO_STORM_NEOS,
-    EFFECT_KIND_ACTIVATED,
-    EFFECT_TYPE_ACTIVATE,
-    EFFECT_CODE_ACTIVATE,
-    EFFECT_META_NONE,
-    EFFECT_FLAG_OPT,
-    EffectCond_SkeletonGate,
-    NULL,
-    NULL,
-    EffectOp_RunScript,
-    220,
-  }, /* row 270 */
-  {
-    GLADIATOR_BEAST_GAIODIAZ,
-    EFFECT_KIND_PERMANENT,
-    EFFECT_TYPE_TRIGGER,
-    EFFECT_EVENT_ON_BATTLE_DESTROYS,
-    EFFECT_META_NONE,
-    EFFECT_FLAG_NONE,
-    EffectCond_SkelBattleDestroys,
-    NULL,
-    NULL,
-    EffectOp_RunScript,
-    252,
-  }, /* row 271 */
-  {
-    GLADIATOR_BEAST_GYZARUS,
-    EFFECT_KIND_PERMANENT,
-    EFFECT_TYPE_TRIGGER,
-    EFFECT_EVENT_ON_SUMMON,
-    EFFECT_META_NONE,
-    EFFECT_FLAG_NONE,
-    EffectCond_SkelSelfSummoned,
-    NULL,
-    NULL,
-    EffectOp_RunScript,
-    273,
-  }, /* row 272 */
-  {
-    GLADIATOR_BEAST_SAMNITE,
-    EFFECT_KIND_PERMANENT,
-    EFFECT_TYPE_TRIGGER,
-    EFFECT_EVENT_ON_BATTLE_DESTROYS,
-    EFFECT_META_NONE,
-    EFFECT_FLAG_NONE,
-    EffectCond_SkelBattleDestroys,
-    NULL,
-    NULL,
-    EffectOp_RunScript,
-    253,
-  }, /* row 273 */
-  {
-    GLADIATOR_BEAST_SPARTACUS,
-    EFFECT_KIND_PERMANENT,
-    EFFECT_TYPE_TRIGGER,
-    EFFECT_EVENT_ON_SUMMON,
-    EFFECT_META_NONE,
-    EFFECT_FLAG_NONE,
-    EffectCond_SkelSelfSummoned,
-    NULL,
-    NULL,
-    EffectOp_RunScript,
-    274,
-  }, /* row 274 */
-  {
-    JAIN_LIGHTSWORN_PALADIN,
-    EFFECT_KIND_PERMANENT,
-    EFFECT_TYPE_TRIGGER,
-    EFFECT_EVENT_ON_TURN_STANDBY,
-    EFFECT_META_NONE,
-    EFFECT_FLAG_OPT | EFFECT_FLAG_PER_COPY,
-    EffectCond_SkelEndPhase,
-    NULL,
-    NULL,
-    EffectOp_RunScript,
-    262,
-  }, /* row 275 */
-  {
-    LIGHT_BARRIER,
-    EFFECT_KIND_SPELL,
-    EFFECT_TYPE_ACTIVATE,
-    EFFECT_CODE_ACTIVATE,
-    EFFECT_META_NONE,
-    EFFECT_FLAG_NONE,
-    EffectCond_ScriptGate,
-    NULL,
-    NULL,
-    EffectOp_RunScript,
-    43,
-  }, /* row 276 */
-  {
-    LUMINA_LIGHTSWORN_SUMMONER,
-    EFFECT_KIND_ACTIVATED,
-    EFFECT_TYPE_ACTIVATE,
-    EFFECT_CODE_ACTIVATE,
-    EFFECT_META_NONE,
-    EFFECT_FLAG_OPT,
-    EffectCond_SkeletonGate,
-    NULL,
-    NULL,
-    EffectOp_RunScript,
-    225,
-  }, /* row 277 */
-  {
-    LYLA_LIGHTSWORN_SORCERESS,
-    EFFECT_KIND_ACTIVATED,
-    EFFECT_TYPE_ACTIVATE,
-    EFFECT_CODE_ACTIVATE,
-    EFFECT_META_NONE,
-    EFFECT_FLAG_NONE,
-    EffectCond_SkeletonGate,
-    NULL,
-    NULL,
-    EffectOp_RunScript,
-    226,
-  }, /* row 278 */
-  {
-    MICHAEL_THE_ARCH_LIGHTSWORN,
-    EFFECT_KIND_ACTIVATED,
-    EFFECT_TYPE_ACTIVATE,
-    EFFECT_CODE_ACTIVATE,
-    EFFECT_META_NONE,
-    EFFECT_FLAG_OPT,
-    EffectCond_SkeletonGate,
-    NULL,
-    NULL,
-    EffectOp_RunScript,
-    330,
-  }, /* row 279 */
-  {
-    NEO_SPACE,
-    EFFECT_KIND_PERMANENT,
-    EFFECT_TYPE_ACTIVATE,
-    EFFECT_CODE_ACTIVATE,
-    EFFECT_META_NONE,
-    EFFECT_FLAG_NONE,
-    EffectCond_SkelPermanent,
-    NULL,
-    NULL,
-    EffectOp_RunScript,
-    296,
-  }, /* row 280 */
-  {
-    NEO_SPACIAN_AIR_HUMMINGBIRD,
-    EFFECT_KIND_ACTIVATED,
-    EFFECT_TYPE_ACTIVATE,
-    EFFECT_CODE_ACTIVATE,
-    EFFECT_META_NONE,
-    EFFECT_FLAG_OPT,
-    EffectCond_SkeletonGate,
-    NULL,
-    NULL,
-    EffectOp_RunScript,
-    228,
-  }, /* row 281 */
-  {
-    RYKO_LIGHTSWORN_HUNTER,
-    EFFECT_KIND_PERMANENT,
-    EFFECT_TYPE_TRIGGER,
-    EFFECT_EVENT_ON_FLIP,
-    EFFECT_META_NONE,
-    EFFECT_FLAG_FIRES_WITHOUT_TARGET,
-    EffectCond_SkelSelfFlipped,
-    NULL,
-    NULL,
-    EffectOp_RunScript,
-    264,
-  }, /* row 282 */
-  {
-    SHIRE_LIGHTSWORN_SPIRIT,
-    EFFECT_KIND_PERMANENT,
-    EFFECT_TYPE_TRIGGER,
-    EFFECT_EVENT_ON_TURN_STANDBY,
-    EFFECT_META_NONE,
-    EFFECT_FLAG_PER_COPY,
-    EffectCond_SkelEndPhase,
-    NULL,
-    NULL,
-    EffectOp_RunScript,
-    307,
-  }, /* row 283 */
-  {
-    THUMBS_DOWN,
-    EFFECT_KIND_TRAP,
-    EFFECT_TYPE_TRIGGER,
-    EFFECT_EVENT_ON_DESTROY,
-    EFFECT_META_NONE,
-    EFFECT_FLAG_NONE,
-    Cond_ThumbsDownOnDestroy,
-    NULL,
-    NULL,
-    Op_ThumbsDownOnDestroy,
-    EFFECT_SCRIPT_INDEX_NONE,
-  }, /* row 284 */
-  {
-    THUMBS_DOWN,
-    EFFECT_KIND_TRAP,
-    EFFECT_TYPE_TRIGGER,
-    EFFECT_EVENT_ON_BATTLE_DESTROY,
-    EFFECT_META_NONE,
-    EFFECT_FLAG_NONE,
-    Cond_ThumbsDownOnDestroy,
-    NULL,
-    NULL,
-    Op_ThumbsDownOnDestroy,
-    EFFECT_SCRIPT_INDEX_NONE,
-  }, /* row 285 */
-  {
-    TWLIGHT_TWIN_DRAGONS,
-    EFFECT_KIND_SPELL,
-    EFFECT_TYPE_ACTIVATE,
-    EFFECT_CODE_ACTIVATE,
-    EFFECT_META_NONE,
-    EFFECT_FLAG_NONE,
-    EffectCond_SkeletonGate,
-    NULL,
-    NULL,
-    EffectOp_RunScript,
-    292,
-  }, /* row 286 */
-  {
-    ALL_OUT_ATTACKS,
-    EFFECT_KIND_TRAP,
-    EFFECT_TYPE_TRIGGER,
-    EFFECT_EVENT_ON_SUMMON,
-    EFFECT_META_NONE,
-    EFFECT_FLAG_NONE,
-    Cond_AllOutAttacksOnSummon,
-    NULL,
-    NULL,
-    Op_AllOutAttacksOnSummon,
-    EFFECT_SCRIPT_INDEX_NONE,
-  }, /* row 287 */
-  {
-    ANCIENT_FAIRY_DRAGON,
-    EFFECT_KIND_ACTIVATED,
-    EFFECT_TYPE_ACTIVATE,
-    EFFECT_CODE_ACTIVATE,
-    EFFECT_META_NONE,
-    EFFECT_FLAG_OPT,
-    EffectCond_SkeletonGate,
-    NULL,
-    NULL,
-    EffectOp_RunScript,
-    308,
-  }, /* row 288 */
-  {
-    ANCIENT_GEAR_CANNON,
-    EFFECT_KIND_ACTIVATED,
-    EFFECT_TYPE_ACTIVATE,
-    EFFECT_CODE_ACTIVATE,
-    EFFECT_META_NONE,
-    EFFECT_FLAG_OPT,
-    EffectCond_SkeletonGate,
-    NULL,
-    NULL,
-    EffectOp_RunScript,
-    210,
-  }, /* row 289 */
-  {
-    ANCIENT_GEAR_CASTLE,
-    EFFECT_KIND_SPELL,
-    EFFECT_TYPE_ACTIVATE,
-    EFFECT_CODE_ACTIVATE,
-    EFFECT_META_NONE,
-    EFFECT_FLAG_NONE,
-    EffectCond_ScriptGate,
-    NULL,
-    NULL,
-    EffectOp_RunScript,
-    48,
-  }, /* row 290 */
-  {
-    ANCIENT_GEAR_CASTLE,
-    EFFECT_KIND_SPELL,
-    EFFECT_TYPE_TRIGGER,
-    EFFECT_EVENT_ON_SUMMON,
-    EFFECT_META_NONE,
-    EFFECT_FLAG_NONE,
-    Cond_AncientGearCastleOnSummon,
-    NULL,
-    NULL,
-    Op_AncientGearCastleOnSummon,
-    EFFECT_SCRIPT_INDEX_NONE,
-  }, /* row 291 */
-  {
-    ANCIENT_GEAR_EXPLOSIVE,
-    EFFECT_KIND_SPELL,
-    EFFECT_TYPE_ACTIVATE,
-    EFFECT_CODE_ACTIVATE,
-    EFFECT_META_NONE,
-    EFFECT_FLAG_NONE,
-    EffectCond_SkeletonGate,
-    NULL,
-    NULL,
-    EffectOp_RunScript,
-    309,
-  }, /* row 292 */
-  {
-    ANCIENT_GEAR_TANK,
-    EFFECT_KIND_SPELL,
-    EFFECT_TYPE_TRIGGER,
-    EFFECT_EVENT_ON_DESTROY,
-    EFFECT_META_BURN,
-    EFFECT_FLAG_NONE,
-    EffectCond_SkelSelfEvent,
-    NULL,
-    NULL,
-    EffectOp_RunScript,
-    293,
-  }, /* row 293 */
-  {
-    ANCIENT_GEAR_TANK,
-    EFFECT_KIND_SPELL,
-    EFFECT_TYPE_TRIGGER,
-    EFFECT_EVENT_ON_BATTLE_DESTROY,
-    EFFECT_META_BURN,
-    EFFECT_FLAG_NONE,
-    EffectCond_SkelSelfEvent,
-    NULL,
-    NULL,
-    EffectOp_RunScript,
-    293,
-  }, /* row 294 */
-  {
-    ANCIENT_GEAR_TANK,
-    EFFECT_KIND_SPELL,
-    EFFECT_TYPE_ACTIVATE,
-    EFFECT_CODE_ACTIVATE,
-    EFFECT_META_NONE,
-    EFFECT_FLAG_STAYS_ON_FIELD,
-    EffectCond_SkeletonGate,
-    NULL,
-    NULL,
-    EffectOp_RunScript,
-    294,
-  }, /* row 295 */
-  {
-    ANCIENT_GEAR_WORKSHOP,
-    EFFECT_KIND_SPELL,
-    EFFECT_TYPE_ACTIVATE,
-    EFFECT_CODE_ACTIVATE,
-    EFFECT_META_SEARCH,
-    EFFECT_FLAG_NONE,
-    EffectCond_SkeletonGate,
-    NULL,
-    NULL,
-    EffectOp_RunScript,
-    281,
-  }, /* row 296 */
-  {
-    ANCIENT_LEAF,
-    EFFECT_KIND_SPELL,
-    EFFECT_TYPE_ACTIVATE,
-    EFFECT_CODE_ACTIVATE,
-    EFFECT_META_DRAW,
-    EFFECT_FLAG_NONE,
-    EffectCond_ScriptGate,
-    NULL,
-    NULL,
-    EffectOp_RunScript,
-    3,
-  }, /* row 297 */
-  {
-    ANCIENT_SACRED_WYVERN,
-    EFFECT_KIND_PERMANENT,
-    EFFECT_TYPE_TRIGGER,
-    EFFECT_EVENT_ON_BATTLE_DESTROY,
-    EFFECT_META_NONE,
-    EFFECT_FLAG_NONE,
-    EffectCond_SkelSelfEvent,
-    NULL,
-    NULL,
-    EffectOp_RunScript,
-    310,
-  }, /* row 298 */
-  {
-    ARCANE_BARRIER,
-    EFFECT_KIND_SPELL,
-    EFFECT_TYPE_TRIGGER,
-    EFFECT_EVENT_ON_DESTROY,
-    EFFECT_META_NONE,
-    EFFECT_FLAG_NONE,
-    Cond_ArcaneBarrierOnDestroy,
-    NULL,
-    NULL,
-    Op_ArcaneBarrierOnDestroy,
-    EFFECT_SCRIPT_INDEX_NONE,
-  }, /* row 299 */
-  {
-    BATTLE_MANIA,
-    EFFECT_KIND_TRAP,
-    EFFECT_TYPE_TRIGGER,
-    EFFECT_EVENT_ON_TURN_STANDBY,
-    EFFECT_META_NONE,
-    EFFECT_FLAG_PER_COPY,
-    EffectCond_SkelTrapOppTurnStart,
-    NULL,
-    NULL,
-    EffectOp_RunScript,
-    124,
-  }, /* row 300 */
-  {
-    CHAIN_STRIKE,
-    EFFECT_KIND_SPELL,
-    EFFECT_TYPE_ACTIVATE,
-    EFFECT_CODE_ACTIVATE,
-    EFFECT_META_BURN,
-    EFFECT_FLAG_NONE,
-    EffectCond_SkeletonGate,
-    NULL,
-    NULL,
-    EffectOp_RunScript,
-    284,
-  }, /* row 301 */
-  {
-    CORAL_DRAGON,
-    EFFECT_KIND_ACTIVATED,
-    EFFECT_TYPE_ACTIVATE,
-    EFFECT_CODE_ACTIVATE,
-    EFFECT_META_NONE,
-    EFFECT_FLAG_OPT,
-    EffectCond_SkeletonGate,
-    NULL,
-    NULL,
-    EffectOp_RunScript,
-    331,
-  }, /* row 302 */
-  {
-    DARK_HORUS,
-    EFFECT_KIND_PERMANENT,
-    EFFECT_TYPE_TRIGGER,
-    EFFECT_EVENT_ON_CARD_ACTIVATE,
-    EFFECT_META_NONE,
-    EFFECT_FLAG_OPT,
-    EffectCond_SkelOppActivate,
-    NULL,
-    NULL,
-    EffectOp_RunScript,
-    265,
-  }, /* row 303 */
-  {
-    DARKBLAZE_DRAGON,
-    EFFECT_KIND_PERMANENT,
-    EFFECT_TYPE_TRIGGER,
-    EFFECT_EVENT_ON_BATTLE_DESTROYS,
-    EFFECT_META_NONE,
-    EFFECT_FLAG_NONE,
-    EffectCond_SkelBattleDestroys,
-    NULL,
-    NULL,
-    EffectOp_RunScript,
-    248,
-  }, /* row 304 */
-  {
-    DEMISE_KING_OF_ARMAGEDDON,
-    EFFECT_KIND_ACTIVATED,
-    EFFECT_TYPE_ACTIVATE,
-    EFFECT_CODE_ACTIVATE,
-    EFFECT_META_NONE,
-    EFFECT_FLAG_NONE,
-    EffectCond_SkeletonGate,
-    NULL,
-    NULL,
-    EffectOp_RunScript,
-    215,
-  }, /* row 305 */
-  {
-    GADGET_BOX,
-    EFFECT_KIND_SPELL,
-    EFFECT_TYPE_ACTIVATE,
-    EFFECT_CODE_ACTIVATE,
-    EFFECT_META_NONE,
-    EFFECT_FLAG_NONE,
-    EffectCond_ScriptGate,
-    NULL,
-    NULL,
-    EffectOp_RunScript,
-    49,
-  }, /* row 306 */
-  {
-    GEARTOWN,
-    EFFECT_KIND_SPELL,
-    EFFECT_TYPE_TRIGGER,
-    EFFECT_EVENT_ON_DESTROY,
-    EFFECT_META_NONE,
-    EFFECT_FLAG_NONE,
-    Cond_GeartownOnDestroy,
-    NULL,
-    NULL,
-    Op_GeartownOnDestroy,
-    EFFECT_SCRIPT_INDEX_NONE,
-  }, /* row 307 */
-  {
-    GLADIATOR_PROVING_GROUND,
-    EFFECT_KIND_SPELL,
-    EFFECT_TYPE_ACTIVATE,
-    EFFECT_CODE_ACTIVATE,
-    EFFECT_META_SEARCH,
-    EFFECT_FLAG_NONE,
-    EffectCond_SkeletonGate,
-    NULL,
-    NULL,
-    EffectOp_RunScript,
-    290,
-  }, /* row 308 */
-  {
-    GRAND_CONVERGENCE,
-    EFFECT_KIND_SPELL,
-    EFFECT_TYPE_ACTIVATE,
-    EFFECT_CODE_ACTIVATE,
-    EFFECT_META_DESTROY,
-    EFFECT_FLAG_NONE,
-    EffectCond_ScriptGate,
-    NULL,
-    NULL,
-    EffectOp_RunScript,
-    2,
-  }, /* row 309 */
-  {
-    HONEST,
-    EFFECT_KIND_ACTIVATED,
-    EFFECT_TYPE_ACTIVATE,
-    EFFECT_CODE_ACTIVATE,
-    EFFECT_META_NONE,
-    EFFECT_FLAG_NONE,
-    EffectCond_SkeletonGate,
-    NULL,
-    NULL,
-    EffectOp_RunScript,
-    223,
-  }, /* row 310 */
-  {
-    MAGICAL_MARIONETTE,
-    EFFECT_KIND_PERMANENT,
-    EFFECT_TYPE_TRIGGER,
-    EFFECT_EVENT_ON_CARD_ACTIVATE,
-    EFFECT_META_NONE,
-    EFFECT_FLAG_PER_COPY,
-    EffectCond_SkelAnySpell,
-    NULL,
-    NULL,
-    EffectOp_RunScript,
-    234,
-  }, /* row 311 */
-  {
-    MAGICAL_MARIONETTE,
-    EFFECT_KIND_ACTIVATED,
-    EFFECT_TYPE_ACTIVATE,
-    EFFECT_CODE_ACTIVATE,
-    EFFECT_META_NONE,
-    EFFECT_FLAG_NONE,
-    EffectCond_SkeletonGate,
-    NULL,
-    NULL,
-    EffectOp_RunScript,
-    235,
-  }, /* row 312 */
-  {
-    MAGICIANS_CIRCLE,
-    EFFECT_KIND_TRAP,
-    EFFECT_TYPE_ACTIVATE,
-    EFFECT_CODE_ACTIVATE,
-    EFFECT_META_NONE,
-    EFFECT_FLAG_WINDOW_ATTACK,
-    EffectCond_SkeletonGate,
-    NULL,
-    NULL,
-    EffectOp_RunScript,
-    138,
-  }, /* row 313 */
-  {
-    MAGNA_DRAGO,
-    EFFECT_KIND_PERMANENT,
-    EFFECT_TYPE_TRIGGER,
-    EFFECT_EVENT_ON_BATTLE_DAMAGE,
-    EFFECT_META_NONE,
-    EFFECT_FLAG_NONE,
-    EffectCond_SkelBattleDamage,
-    NULL,
-    NULL,
-    EffectOp_RunScript,
-    332,
-  }, /* row 314 */
-  {
-    MORPHTRONIC_ACCELERATOR,
-    EFFECT_KIND_SPELL,
-    EFFECT_TYPE_ACTIVATE,
-    EFFECT_CODE_ACTIVATE,
-    EFFECT_META_NONE,
-    EFFECT_FLAG_NONE,
-    EffectCond_SkeletonGate,
-    NULL,
-    NULL,
-    EffectOp_RunScript,
-    298,
-  }, /* row 315 */
-  {
-    MORPHTRONIC_DATATRON,
-    EFFECT_KIND_ACTIVATED,
-    EFFECT_TYPE_ACTIVATE,
-    EFFECT_CODE_ACTIVATE,
-    EFFECT_META_NONE,
-    EFFECT_FLAG_OPT,
-    EffectCond_SkeletonGate,
-    NULL,
-    NULL,
-    EffectOp_RunScript,
-    299,
-  }, /* row 316 */
-  {
-    MORPHTRONIC_MAP,
-    EFFECT_KIND_SPELL,
-    EFFECT_TYPE_TRIGGER,
-    EFFECT_EVENT_ON_DESTROY,
-    EFFECT_META_NONE,
-    EFFECT_FLAG_NONE,
-    EffectCond_SkelSelfEvent,
-    NULL,
-    NULL,
-    EffectOp_RunScript,
-    300,
-  }, /* row 317 */
-  {
-    MORPHTRONIC_MAP,
-    EFFECT_KIND_SPELL,
-    EFFECT_TYPE_TRIGGER,
-    EFFECT_EVENT_ON_BATTLE_DESTROY,
-    EFFECT_META_NONE,
-    EFFECT_FLAG_NONE,
-    EffectCond_SkelSelfEvent,
-    NULL,
-    NULL,
-    EffectOp_RunScript,
-    300,
-  }, /* row 318 */
-  {
-    MORPHTRONIC_MONITRON,
-    EFFECT_KIND_TRAP,
-    EFFECT_TYPE_TRIGGER,
-    EFFECT_EVENT_ON_SUMMON,
-    EFFECT_META_NONE,
-    EFFECT_FLAG_NONE,
-    Cond_MorphtronicMonitronOnSummon,
-    NULL,
-    NULL,
-    Op_MorphtronicMonitronOnSummon,
-    EFFECT_SCRIPT_INDEX_NONE,
-  }, /* row 319 */
-  {
-    MORPHTRONIC_SCANNEN,
-    EFFECT_KIND_ACTIVATED,
-    EFFECT_TYPE_ACTIVATE,
-    EFFECT_CODE_ACTIVATE,
-    EFFECT_META_NONE,
-    EFFECT_FLAG_OPT,
-    EffectCond_SkeletonGate,
-    NULL,
-    NULL,
-    EffectOp_RunScript,
-    301,
-  }, /* row 320 */
-  {
-    MORPHTRONIC_SLINGEN,
-    EFFECT_KIND_ACTIVATED,
-    EFFECT_TYPE_ACTIVATE,
-    EFFECT_CODE_ACTIVATE,
-    EFFECT_META_NONE,
-    EFFECT_FLAG_OPT,
-    EffectCond_SkeletonGate,
-    NULL,
-    NULL,
-    EffectOp_RunScript,
-    302,
-  }, /* row 321 */
-  {
-    NITRO_WARRIOR,
-    EFFECT_KIND_PERMANENT,
-    EFFECT_TYPE_TRIGGER,
-    EFFECT_EVENT_ON_BATTLE_DESTROYS,
-    EFFECT_META_NONE,
-    EFFECT_FLAG_NONE,
-    EffectCond_SkelBattleDestroys,
-    NULL,
-    NULL,
-    EffectOp_RunScript,
-    303,
-  }, /* row 322 */
-  {
-    ROAD_WARRIOR,
-    EFFECT_KIND_ACTIVATED,
-    EFFECT_TYPE_ACTIVATE,
-    EFFECT_CODE_ACTIVATE,
-    EFFECT_META_NONE,
-    EFFECT_FLAG_OPT,
-    EffectCond_SkeletonGate,
-    NULL,
-    NULL,
-    EffectOp_RunScript,
-    320,
-  }, /* row 323 */
-  {
-    SILENT_MAGICIAN_LV4,
-    EFFECT_KIND_PERMANENT,
-    EFFECT_TYPE_TRIGGER,
-    EFFECT_EVENT_ON_CARD_ACTIVATE,
-    EFFECT_META_NONE,
-    EFFECT_FLAG_PER_COPY,
-    EffectCond_SkelAnySpell,
-    NULL,
-    NULL,
-    EffectOp_RunScript,
-    131,
-  }, /* row 324 */
-  {
-    SILENT_MAGICIAN_LV4,
-    EFFECT_KIND_PERMANENT,
-    EFFECT_TYPE_TRIGGER,
-    EFFECT_EVENT_ON_TURN_STANDBY,
-    EFFECT_META_NONE,
-    EFFECT_FLAG_PER_COPY,
-    EffectCond_SkelStandby,
-    NULL,
-    NULL,
-    EffectOp_RunScript,
-    132,
-  }, /* row 325 */
-  {
-    SPELL_GEAR,
-    EFFECT_KIND_SPELL,
-    EFFECT_TYPE_ACTIVATE,
-    EFFECT_CODE_ACTIVATE,
-    EFFECT_META_NONE,
-    EFFECT_FLAG_NONE,
-    EffectCond_SkeletonGate,
-    NULL,
-    NULL,
-    EffectOp_RunScript,
-    297,
-  }, /* row 326 */
-  {
-    ULTIMATE_ANCIENT_GEAR_GOLEM,
-    EFFECT_KIND_PERMANENT,
-    EFFECT_TYPE_TRIGGER,
-    EFFECT_EVENT_ON_DESTROY,
-    EFFECT_META_NONE,
-    EFFECT_FLAG_NONE,
-    EffectCond_SkelSelfEvent,
-    NULL,
-    NULL,
-    EffectOp_RunScript,
-    257,
-  }, /* row 327 */
-  {
-    ULTIMATE_ANCIENT_GEAR_GOLEM,
-    EFFECT_KIND_PERMANENT,
-    EFFECT_TYPE_TRIGGER,
-    EFFECT_EVENT_ON_BATTLE_DESTROY,
-    EFFECT_META_NONE,
-    EFFECT_FLAG_NONE,
-    EffectCond_SkelSelfEvent,
-    NULL,
-    NULL,
-    EffectOp_RunScript,
-    257,
-  }, /* row 328 */
-  {
-    X_SABER_AIRBELLUM,
-    EFFECT_KIND_PERMANENT,
-    EFFECT_TYPE_TRIGGER,
-    EFFECT_EVENT_ON_BATTLE_DAMAGE,
-    EFFECT_META_NONE,
-    EFFECT_FLAG_NONE,
-    EffectCond_SkelBattleDamage,
-    NULL,
-    NULL,
-    EffectOp_RunScript,
-    243,
-  }, /* row 329 */
-  {
-    AMAZONESS_SAGE,
-    EFFECT_KIND_PERMANENT,
-    EFFECT_TYPE_TRIGGER,
-    EFFECT_EVENT_ON_ATTACK_DECLARED,
-    EFFECT_META_NONE,
-    EFFECT_FLAG_NONE,
-    EffectCond_SkelAttackDeclared,
-    NULL,
-    NULL,
-    EffectOp_RunScript,
-    236,
-  }, /* row 330 */
-  {
-    AMAZONESS_FIGHTING_SPIRIT,
-    EFFECT_KIND_SPELL,
-    EFFECT_TYPE_ACTIVATE,
-    EFFECT_CODE_ACTIVATE,
-    EFFECT_META_NONE,
-    EFFECT_FLAG_NONE,
-    EffectCond_ScriptGate,
-    NULL,
-    NULL,
-    EffectOp_RunScript,
-    41,
-  }, /* row 331 */
-  {
-    AQUA_JET,
-    EFFECT_KIND_SPELL,
-    EFFECT_TYPE_ACTIVATE,
-    EFFECT_CODE_ACTIVATE,
-    EFFECT_META_NONE,
-    EFFECT_FLAG_NONE,
-    EffectCond_SkeletonGate,
-    NULL,
-    NULL,
-    EffectOp_RunScript,
-    282,
-  }, /* row 332 */
-  {
-    CHAINSAW_INSECT,
-    EFFECT_KIND_PERMANENT,
-    EFFECT_TYPE_TRIGGER,
-    EFFECT_EVENT_ON_ATTACK_DECLARED,
-    EFFECT_META_NONE,
-    EFFECT_FLAG_NONE,
-    EffectCond_SkelAttackDeclared,
-    NULL,
-    NULL,
-    EffectOp_RunScript,
-    237,
-  }, /* row 333 */
-  {
-    CHAINSAW_INSECT,
-    EFFECT_KIND_PERMANENT,
-    EFFECT_TYPE_TRIGGER,
-    EFFECT_EVENT_ON_ATTACKED,
-    EFFECT_META_NONE,
-    EFFECT_FLAG_ATTACK_AFTER_DAMAGE,
-    EffectCond_SkelAttacked,
-    NULL,
-    NULL,
-    EffectOp_RunScript,
-    238,
-  }, /* row 334 */
-  {
-    BAZOO_THE_SOUL_EATER,
-    EFFECT_KIND_ACTIVATED,
-    EFFECT_TYPE_ACTIVATE,
-    EFFECT_CODE_ACTIVATE,
-    EFFECT_META_NONE,
-    EFFECT_FLAG_OPT,
-    EffectCond_SkeletonGate,
-    NULL,
-    NULL,
-    EffectOp_RunScript,
-    149,
-  }, /* row 335 */
-  {
-    DOUBLE_CYCLONE,
-    EFFECT_KIND_SPELL,
-    EFFECT_TYPE_ACTIVATE,
-    EFFECT_CODE_ACTIVATE,
-    EFFECT_META_NONE,
-    EFFECT_FLAG_NONE,
-    EffectCond_SkeletonGate,
-    NULL,
-    NULL,
-    EffectOp_RunScript,
-    321,
-  }, /* row 336 */
-  {
-    DRAMATIC_RESCUE,
-    EFFECT_KIND_TRAP,
-    EFFECT_TYPE_TRIGGER,
-    EFFECT_EVENT_ON_TURN_STANDBY,
-    EFFECT_META_NONE,
-    EFFECT_FLAG_PER_COPY,
-    EffectCond_SkelTrapOppTurnStart,
-    NULL,
-    NULL,
-    EffectOp_RunScript,
-    93,
-  }, /* row 337 */
-  {
-    FORGOTTEN_TEMPLE_OF_THE_DEEP,
-    EFFECT_KIND_TRAP,
-    EFFECT_TYPE_TRIGGER,
-    EFFECT_EVENT_ON_TURN_STANDBY,
-    EFFECT_META_NONE,
-    EFFECT_FLAG_PER_COPY,
-    EffectCond_SkelTrapOppTurnStart,
-    NULL,
-    NULL,
-    EffectOp_RunScript,
-    94,
-  }, /* row 338 */
-  {
-    DARKLORD_DESIRE,
-    EFFECT_KIND_ACTIVATED,
-    EFFECT_TYPE_ACTIVATE,
-    EFFECT_CODE_ACTIVATE,
-    EFFECT_META_NONE,
-    EFFECT_FLAG_OPT,
-    EffectCond_SkeletonGate,
-    NULL,
-    NULL,
-    EffectOp_RunScript,
-    322,
-  }, /* row 339 */
-  {
-    DEEP_SEA_DIVA,
-    EFFECT_KIND_PERMANENT,
-    EFFECT_TYPE_TRIGGER,
-    EFFECT_EVENT_ON_SUMMON,
-    EFFECT_META_NONE,
-    EFFECT_FLAG_NONE,
-    EffectCond_SkelSelfSummoned,
-    NULL,
-    NULL,
-    EffectOp_RunScript,
-    323,
-  }, /* row 340 */
-  {
-    GRAVEKEEPERS_CANNONHOLDER,
-    EFFECT_KIND_ACTIVATED,
-    EFFECT_TYPE_ACTIVATE,
-    EFFECT_CODE_ACTIVATE,
-    EFFECT_META_NONE,
-    EFFECT_FLAG_NONE,
-    EffectCond_SkeletonGate,
-    NULL,
-    NULL,
-    EffectOp_RunScript,
-    64,
-  }, /* row 341 */
-  {
-    GRAVEKEEPERS_CHIEF,
-    EFFECT_KIND_PERMANENT,
-    EFFECT_TYPE_TRIGGER,
-    EFFECT_EVENT_ON_SUMMON,
-    EFFECT_META_NONE,
-    EFFECT_FLAG_FIRES_WITHOUT_TARGET,
-    EffectCond_SkelSelfSummoned,
-    NULL,
-    NULL,
-    EffectOp_RunScript,
-    60,
-  }, /* row 342 */
-  {
-    GRAVEKEEPERS_CURSE,
-    EFFECT_KIND_PERMANENT,
-    EFFECT_TYPE_TRIGGER,
-    EFFECT_EVENT_ON_SUMMON,
-    EFFECT_META_NONE,
-    EFFECT_FLAG_NONE,
-    EffectCond_SkelSelfSummoned,
-    NULL,
-    NULL,
-    EffectOp_RunScript,
-    173,
-  }, /* row 343 */
-  {
-    GRAVEKEEPERS_DESCENDANT,
-    EFFECT_KIND_ACTIVATED,
-    EFFECT_TYPE_ACTIVATE,
-    EFFECT_CODE_ACTIVATE,
-    EFFECT_META_NONE,
-    EFFECT_FLAG_NONE,
-    EffectCond_SkeletonGate,
-    NULL,
-    NULL,
-    EffectOp_RunScript,
-    324,
-  }, /* row 344 */
-  {
-    GRAVEKEEPERS_GUARD,
-    EFFECT_KIND_ACTIVATED,
-    EFFECT_TYPE_ACTIVATE,
-    EFFECT_CODE_ACTIVATE,
-    EFFECT_META_NONE,
-    EFFECT_FLAG_OPT,
-    EffectCond_SkeletonGate,
-    NULL,
-    NULL,
-    EffectOp_RunScript,
-    62,
-  }, /* row 345 */
-  {
-    GRAVEKEEPERS_RECRUITER,
-    EFFECT_KIND_PERMANENT,
-    EFFECT_TYPE_TRIGGER,
-    EFFECT_EVENT_ON_DESTROY,
-    EFFECT_META_NONE,
-    EFFECT_FLAG_NONE,
-    EffectCond_SkelSelfEvent,
-    NULL,
-    NULL,
-    EffectOp_RunScript,
-    255,
-  }, /* row 346 */
-  {
-    GRAVEKEEPERS_RECRUITER,
-    EFFECT_KIND_PERMANENT,
-    EFFECT_TYPE_TRIGGER,
-    EFFECT_EVENT_ON_BATTLE_DESTROY,
-    EFFECT_META_NONE,
-    EFFECT_FLAG_NONE,
-    EffectCond_SkelSelfEvent,
-    NULL,
-    NULL,
-    EffectOp_RunScript,
-    255,
-  }, /* row 347 */
-  {
-    GRAVEKEEPERS_SPY,
-    EFFECT_KIND_ACTIVATED,
-    EFFECT_TYPE_ACTIVATE,
-    EFFECT_CODE_ACTIVATE,
-    EFFECT_META_NONE,
-    EFFECT_FLAG_OPT,
-    EffectCond_SkeletonGate,
-    NULL,
-    NULL,
-    EffectOp_RunScript,
-    63,
-  }, /* row 348 */
-  {
-    MASTER_HYPERION,
-    EFFECT_KIND_ACTIVATED,
-    EFFECT_TYPE_ACTIVATE,
-    EFFECT_CODE_ACTIVATE,
-    EFFECT_META_NONE,
-    EFFECT_FLAG_OPT,
-    EffectCond_SkeletonGate,
-    NULL,
-    NULL,
-    EffectOp_RunScript,
-    227,
-  }, /* row 349 */
-  {
-    ONE_DAY_OF_PEACE,
-    EFFECT_KIND_SPELL,
-    EFFECT_TYPE_ACTIVATE,
-    EFFECT_CODE_ACTIVATE,
-    EFFECT_META_DRAW,
-    EFFECT_FLAG_NONE,
-    EffectCond_ScriptGate,
-    NULL,
-    NULL,
-    EffectOp_RunScript,
-    0,
-  }, /* row 350 */
-  {
-    RITE_OF_SPIRIT,
-    EFFECT_KIND_TRAP,
-    EFFECT_TYPE_TRIGGER,
-    EFFECT_EVENT_ON_TURN_STANDBY,
-    EFFECT_META_NONE,
-    EFFECT_FLAG_PER_COPY,
-    EffectCond_SkelTrapOppTurnStart,
-    NULL,
-    NULL,
-    EffectOp_RunScript,
-    92,
-  }, /* row 351 */
-  {
-    SOUL_LEVY,
-    EFFECT_KIND_TRAP,
-    EFFECT_TYPE_TRIGGER,
-    EFFECT_EVENT_ON_SUMMON,
-    EFFECT_META_NONE,
-    EFFECT_FLAG_NONE,
-    Cond_SoulLevyOnSummon,
-    NULL,
-    NULL,
-    Op_SoulLevyOnSummon,
-    EFFECT_SCRIPT_INDEX_NONE,
-  }, /* row 352 */
-  {
-    SILENT_SWORDSMAN_LV3,
-    EFFECT_KIND_PERMANENT,
-    EFFECT_TYPE_TRIGGER,
-    EFFECT_EVENT_ON_TURN_STANDBY,
-    EFFECT_META_NONE,
-    EFFECT_FLAG_PER_COPY,
-    EffectCond_SkelStandby,
-    NULL,
-    NULL,
-    EffectOp_RunScript,
-    119,
-  }, /* row 353 */
-  {
-    SILENT_SWORDSMAN_LV5,
-    EFFECT_KIND_PERMANENT,
-    EFFECT_TYPE_TRIGGER,
-    EFFECT_EVENT_ON_TURN_STANDBY,
-    EFFECT_META_NONE,
-    EFFECT_FLAG_PER_COPY,
-    EffectCond_SkelStandby,
-    NULL,
-    NULL,
-    EffectOp_RunScript,
-    120,
-  }, /* row 354 */
-  {
-    SILENT_SWORDSMAN_LV7,
-    EFFECT_KIND_PERMANENT,
-    EFFECT_TYPE_TRIGGER,
-    EFFECT_EVENT_ON_CARD_ACTIVATE,
-    EFFECT_META_NONE,
-    EFFECT_FLAG_OPT,
-    EffectCond_SkelOppActivate,
-    NULL,
-    NULL,
-    EffectOp_RunScript,
-    72,
-  }, /* row 355 */
-  {
-    TWISTER,
-    EFFECT_KIND_SPELL,
-    EFFECT_TYPE_ACTIVATE,
-    EFFECT_CODE_ACTIVATE,
-    EFFECT_META_NONE,
-    EFFECT_FLAG_NONE,
-    EffectCond_SkeletonGate,
-    NULL,
-    NULL,
-    EffectOp_RunScript,
-    190,
-  }, /* row 356 */
-  {
-    TROOP_DRAGON,
-    EFFECT_KIND_PERMANENT,
-    EFFECT_TYPE_TRIGGER,
-    EFFECT_EVENT_ON_BATTLE_DESTROY,
-    EFFECT_META_NONE,
-    EFFECT_FLAG_NONE,
-    EffectCond_SkelSelfEvent,
-    NULL,
-    NULL,
-    EffectOp_RunScript,
-    246,
-  }, /* row 357 */
-  {
-    WARM_WORM,
-    EFFECT_KIND_PERMANENT,
-    EFFECT_TYPE_TRIGGER,
-    EFFECT_EVENT_ON_DESTROY,
-    EFFECT_META_NONE,
-    EFFECT_FLAG_NONE,
-    EffectCond_SkelSelfEvent,
-    NULL,
-    NULL,
-    EffectOp_RunScript,
-    258,
-  }, /* row 358 */
-  {
-    WARM_WORM,
-    EFFECT_KIND_PERMANENT,
-    EFFECT_TYPE_TRIGGER,
-    EFFECT_EVENT_ON_BATTLE_DESTROY,
-    EFFECT_META_NONE,
-    EFFECT_FLAG_NONE,
-    EffectCond_SkelSelfEvent,
-    NULL,
-    NULL,
-    EffectOp_RunScript,
-    258,
-  }, /* row 359 */
-  {
-    WHITE_HORNED_DRAGON,
-    EFFECT_KIND_PERMANENT,
-    EFFECT_TYPE_TRIGGER,
-    EFFECT_EVENT_ON_SUMMON,
-    EFFECT_META_NONE,
-    EFFECT_FLAG_NONE,
-    EffectCond_SkelSelfSummoned,
-    NULL,
-    NULL,
-    EffectOp_RunScript,
-    150,
-  }, /* row 360 */
-  {
-    BLUE_EYES_ALTERNATIVE_WHITE_DRAGON,
-    EFFECT_KIND_ACTIVATED,
-    EFFECT_TYPE_ACTIVATE,
-    EFFECT_CODE_ACTIVATE,
-    EFFECT_META_NONE,
-    EFFECT_FLAG_OPT,
-    EffectCond_SkeletonGate,
-    NULL,
-    NULL,
-    EffectOp_RunScript,
-    55,
-  }, /* row 361 */
-  {
-    DOOM_VIRUS_DRAGON,
-    EFFECT_KIND_PERMANENT,
-    EFFECT_TYPE_TRIGGER,
-    EFFECT_EVENT_ON_SUMMON,
-    EFFECT_META_NONE,
-    EFFECT_FLAG_FIRES_WITHOUT_TARGET,
-    EffectCond_SkelSelfSummoned,
-    NULL,
-    NULL,
-    EffectOp_RunScript,
-    56,
-  }, /* row 362 */
-  {
-    VISION_HERO_INCREASE,
-    EFFECT_KIND_ACTIVATED,
-    EFFECT_TYPE_ACTIVATE,
-    EFFECT_CODE_ACTIVATE,
-    EFFECT_META_NONE,
-    EFFECT_FLAG_OPT,
-    EffectCond_SkeletonGate,
-    NULL,
-    NULL,
-    EffectOp_RunScript,
-    57,
-  }, /* row 363 */
-  {
-    AROMA_GARDEN,
-    EFFECT_KIND_SPELL,
-    EFFECT_TYPE_TRIGGER,
-    EFFECT_EVENT_ON_DESTROY,
-    EFFECT_META_NONE,
-    EFFECT_FLAG_NONE,
-    Cond_AromaGardenOnDestroy,
-    NULL,
-    NULL,
-    Op_AromaGardenOnDestroy,
-    EFFECT_SCRIPT_INDEX_NONE,
-  }, /* row 364 */
-  {
-    AROMA_GARDEN,
-    EFFECT_KIND_SPELL,
-    EFFECT_TYPE_TRIGGER,
-    EFFECT_EVENT_ON_BATTLE_DESTROY,
-    EFFECT_META_NONE,
-    EFFECT_FLAG_NONE,
-    Cond_AromaGardenOnDestroy,
-    NULL,
-    NULL,
-    Op_AromaGardenOnDestroy,
-    EFFECT_SCRIPT_INDEX_NONE,
-  }, /* row 365 */
   {
     DARK_MAGICAL_CIRCLE,
     EFFECT_KIND_SPELL,
@@ -4844,9 +3245,243 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     Op_DarkMagicalCircleOnDarkMagicianSummon,
     EFFECT_SCRIPT_INDEX_NONE,
-  }, /* row 366 */
+  }, /* row 243 */
   {
-    EN_WAVE,
+    DARK_STRIKE_FIGHTER,
+    EFFECT_KIND_ACTIVATED,
+    EFFECT_TYPE_ACTIVATE,
+    EFFECT_CODE_ACTIVATE,
+    EFFECT_META_NONE,
+    EFFECT_FLAG_OPT,
+    EffectCond_SkeletonGate,
+    NULL,
+    NULL,
+    EffectOp_RunScript,
+    313,
+  }, /* row 244 */
+  {
+    EVIL_DRAGON_ANANTA,
+    EFFECT_KIND_PERMANENT,
+    EFFECT_TYPE_TRIGGER,
+    EFFECT_EVENT_ON_TURN_STANDBY,
+    EFFECT_META_NONE,
+    EFFECT_FLAG_PER_COPY,
+    EffectCond_SkelEndPhase,
+    NULL,
+    NULL,
+    EffectOp_RunScript,
+    261,
+  }, /* row 245 */
+  {
+    EVIL_HERO_DARK_GAIA,
+    EFFECT_KIND_PERMANENT,
+    EFFECT_TYPE_TRIGGER,
+    EFFECT_EVENT_ON_ATTACK_DECLARED,
+    EFFECT_META_NONE,
+    EFFECT_FLAG_NONE,
+    EffectCond_SkelAttackDeclared,
+    NULL,
+    NULL,
+    EffectOp_RunScript,
+    239,
+  }, /* row 246 */
+  {
+    EVIL_HERO_LIGHTNING_GOLEM,
+    EFFECT_KIND_ACTIVATED,
+    EFFECT_TYPE_ACTIVATE,
+    EFFECT_CODE_ACTIVATE,
+    EFFECT_META_NONE,
+    EFFECT_FLAG_OPT,
+    EffectCond_SkeletonGate,
+    NULL,
+    NULL,
+    EffectOp_RunScript,
+    222,
+  }, /* row 247 */
+  {
+    EVIL_HERO_WILD_CYCLONE,
+    EFFECT_KIND_PERMANENT,
+    EFFECT_TYPE_TRIGGER,
+    EFFECT_EVENT_ON_BATTLE_DAMAGE,
+    EFFECT_META_NONE,
+    EFFECT_FLAG_NONE,
+    EffectCond_SkelBattleDamage,
+    NULL,
+    NULL,
+    EffectOp_RunScript,
+    242,
+  }, /* row 248 */
+  {
+    HARPIES_HUNTING_GROUND,
+    EFFECT_KIND_SPELL,
+    EFFECT_TYPE_TRIGGER,
+    EFFECT_EVENT_ON_SUMMON,
+    EFFECT_META_NONE,
+    EFFECT_FLAG_NONE,
+    Cond_HarpiesHuntingGroundOnHarpieSummon,
+    NULL,
+    NULL,
+    Op_HarpiesHuntingGroundOnHarpieSummon,
+    EFFECT_SCRIPT_INDEX_NONE,
+  }, /* row 249 */
+  {
+    HERO_KID,
+    EFFECT_KIND_PERMANENT,
+    EFFECT_TYPE_TRIGGER,
+    EFFECT_EVENT_ON_SUMMON,
+    EFFECT_META_NONE,
+    EFFECT_FLAG_NONE,
+    EffectCond_SkelSelfSummoned,
+    NULL,
+    NULL,
+    EffectOp_RunScript,
+    275,
+  }, /* row 250 */
+  {
+    HUMID_WINDS,
+    EFFECT_KIND_TRAP,
+    EFFECT_TYPE_TRIGGER,
+    EFFECT_EVENT_ON_TURN_STANDBY,
+    EFFECT_META_NONE,
+    EFFECT_FLAG_STAYS_ON_FIELD | EFFECT_FLAG_PER_COPY,
+    EffectCond_SkelTrapOppTurnStart,
+    NULL,
+    NULL,
+    EffectOp_RunScript,
+    280,
+  }, /* row 251 */
+  {
+    IPIRIA,
+    EFFECT_KIND_PERMANENT,
+    EFFECT_TYPE_TRIGGER,
+    EFFECT_EVENT_ON_SUMMON,
+    EFFECT_META_NONE,
+    EFFECT_FLAG_OPT,
+    EffectCond_SkelSelfSummoned,
+    NULL,
+    NULL,
+    EffectOp_RunScript,
+    314,
+  }, /* row 252 */
+  {
+    LIGHTNING_WARRIOR,
+    EFFECT_KIND_PERMANENT,
+    EFFECT_TYPE_TRIGGER,
+    EFFECT_EVENT_ON_BATTLE_DESTROYS,
+    EFFECT_META_NONE,
+    EFFECT_FLAG_NONE,
+    EffectCond_SkelBattleDestroys,
+    NULL,
+    NULL,
+    EffectOp_RunScript,
+    315,
+  }, /* row 253 */
+  {
+    LONEFIRE_BLOSSOM,
+    EFFECT_KIND_ACTIVATED,
+    EFFECT_TYPE_ACTIVATE,
+    EFFECT_CODE_ACTIVATE,
+    EFFECT_META_NONE,
+    EFFECT_FLAG_OPT,
+    EffectCond_SkeletonGate,
+    NULL,
+    NULL,
+    EffectOp_RunScript,
+    316,
+  }, /* row 254 */
+  {
+    OSHALEON,
+    EFFECT_KIND_PERMANENT,
+    EFFECT_TYPE_TRIGGER,
+    EFFECT_EVENT_ON_BATTLE_DESTROY,
+    EFFECT_META_NONE,
+    EFFECT_FLAG_NONE,
+    EffectCond_SkelSelfEvent,
+    NULL,
+    NULL,
+    EffectOp_RunScript,
+    317,
+  }, /* row 255 */
+  {
+    REPTILIANNE_GARDNA,
+    EFFECT_KIND_PERMANENT,
+    EFFECT_TYPE_TRIGGER,
+    EFFECT_EVENT_ON_DESTROY,
+    EFFECT_META_NONE,
+    EFFECT_FLAG_FIRES_WITHOUT_TARGET,
+    EffectCond_SkelSelfEvent,
+    NULL,
+    NULL,
+    EffectOp_RunScript,
+    58,
+  }, /* row 256 */
+  {
+    REPTILIANNE_GARDNA,
+    EFFECT_KIND_PERMANENT,
+    EFFECT_TYPE_TRIGGER,
+    EFFECT_EVENT_ON_BATTLE_DESTROY,
+    EFFECT_META_NONE,
+    EFFECT_FLAG_FIRES_WITHOUT_TARGET,
+    EffectCond_SkelSelfEvent,
+    NULL,
+    NULL,
+    EffectOp_RunScript,
+    58,
+  }, /* row 257 */
+  {
+    REPTILIANNE_VASKII,
+    EFFECT_KIND_ACTIVATED,
+    EFFECT_TYPE_ACTIVATE,
+    EFFECT_CODE_ACTIVATE,
+    EFFECT_META_NONE,
+    EFFECT_FLAG_OPT,
+    EffectCond_SkeletonGate,
+    NULL,
+    NULL,
+    EffectOp_RunScript,
+    318,
+  }, /* row 258 */
+  {
+    RETURN_OF_THE_DRAGON_LORDS,
+    EFFECT_KIND_SPELL,
+    EFFECT_TYPE_ACTIVATE,
+    EFFECT_CODE_ACTIVATE,
+    EFFECT_META_NONE,
+    EFFECT_FLAG_NONE,
+    EffectCond_SkeletonGate,
+    NULL,
+    NULL,
+    EffectOp_RunScript,
+    328,
+  }, /* row 259 */
+  {
+    SILVERS_CRY,
+    EFFECT_KIND_SPELL,
+    EFFECT_TYPE_ACTIVATE,
+    EFFECT_CODE_ACTIVATE,
+    EFFECT_META_NONE,
+    EFFECT_FLAG_OPT,
+    EffectCond_SkeletonGate,
+    NULL,
+    NULL,
+    EffectOp_RunScript,
+    319,
+  }, /* row 260 */
+  {
+    STARDUST_DRAGON,
+    EFFECT_KIND_PERMANENT,
+    EFFECT_TYPE_TRIGGER,
+    EFFECT_EVENT_ON_CARD_ACTIVATE,
+    EFFECT_META_NONE,
+    EFFECT_FLAG_OPT,
+    EffectCond_SkelOppActivate,
+    NULL,
+    NULL,
+    EffectOp_RunScript,
+    59,
+  }, /* row 261 */
+  {
+    THAT_GRASS_LOOKS_GREENER,
     EFFECT_KIND_SPELL,
     EFFECT_TYPE_ACTIVATE,
     EFFECT_CODE_ACTIVATE,
@@ -4856,8 +3491,606 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     NULL,
     EffectOp_RunScript,
-    44,
-  }, /* row 367 */
+    53,
+  }, /* row 262 */
+  {
+    THE_MELODY_OF_AWAKENING_DRAGON,
+    EFFECT_KIND_SPELL,
+    EFFECT_TYPE_ACTIVATE,
+    EFFECT_CODE_ACTIVATE,
+    EFFECT_META_SEARCH,
+    EFFECT_FLAG_NONE,
+    EffectCond_SkeletonGate,
+    NULL,
+    NULL,
+    EffectOp_RunScript,
+    329,
+  }, /* row 263 */
+  {
+    TRIANGLE_ECSTASY_SPARK,
+    EFFECT_KIND_SPELL,
+    EFFECT_TYPE_ACTIVATE,
+    EFFECT_CODE_ACTIVATE,
+    EFFECT_META_NONE,
+    EFFECT_FLAG_NONE,
+    EffectCond_SkeletonGate,
+    NULL,
+    NULL,
+    EffectOp_RunScript,
+    133,
+  }, /* row 264 */
+  {
+    VENNOMINAGA_THE_DEITY_OF_POISONOUS_SNAKES,
+    EFFECT_KIND_PERMANENT,
+    EFFECT_TYPE_ACTIVATE,
+    EFFECT_CODE_ACTIVATE,
+    EFFECT_META_NONE,
+    EFFECT_FLAG_NONE,
+    EffectCond_SkelPermanent,
+    NULL,
+    NULL,
+    EffectOp_RunScript,
+    278,
+  }, /* row 265 */
+  {
+    ARCANA_FORCE_EX_THE_DARK_RULER,
+    EFFECT_KIND_PERMANENT,
+    EFFECT_TYPE_TRIGGER,
+    EFFECT_EVENT_ON_SUMMON,
+    EFFECT_META_NONE,
+    EFFECT_FLAG_NONE,
+    EffectCond_SkelSelfSummoned,
+    NULL,
+    NULL,
+    EffectOp_RunScript,
+    269,
+  }, /* row 266 */
+  {
+    ARCANA_FORCE_EX_THE_LIGHT_RULER,
+    EFFECT_KIND_PERMANENT,
+    EFFECT_TYPE_TRIGGER,
+    EFFECT_EVENT_ON_SUMMON,
+    EFFECT_META_NONE,
+    EFFECT_FLAG_NONE,
+    EffectCond_SkelSelfSummoned,
+    NULL,
+    NULL,
+    EffectOp_RunScript,
+    270,
+  }, /* row 267 */
+  {
+    AURKUS_LIGHTSWORN_DRUID,
+    EFFECT_KIND_PERMANENT,
+    EFFECT_TYPE_TRIGGER,
+    EFFECT_EVENT_ON_TURN_STANDBY,
+    EFFECT_META_NONE,
+    EFFECT_FLAG_PER_COPY,
+    EffectCond_SkelEndPhase,
+    NULL,
+    NULL,
+    EffectOp_RunScript,
+    304,
+  }, /* row 268 */
+  {
+    CHARGE_OF_THE_LIGHT_BRIGADE,
+    EFFECT_KIND_SPELL,
+    EFFECT_TYPE_ACTIVATE,
+    EFFECT_CODE_ACTIVATE,
+    EFFECT_META_NONE,
+    EFFECT_FLAG_NONE,
+    EffectCond_SkeletonGate,
+    NULL,
+    NULL,
+    EffectOp_RunScript,
+    305,
+  }, /* row 269 */
+  {
+    COLOSSEUM_CAGE_OF_THE_GLADIATOR_BEASTS,
+    EFFECT_KIND_SPELL,
+    EFFECT_TYPE_TRIGGER,
+    EFFECT_EVENT_ON_SUMMON,
+    EFFECT_META_NONE,
+    EFFECT_FLAG_NONE,
+    Cond_ColosseumCageOnDeckSpecialSummon,
+    NULL,
+    NULL,
+    Op_ColosseumCageOnDeckSpecialSummon,
+    EFFECT_SCRIPT_INDEX_NONE,
+  }, /* row 270 */
+  {
+    EHREN_LIGHTSWORN_MONK,
+    EFFECT_KIND_PERMANENT,
+    EFFECT_TYPE_TRIGGER,
+    EFFECT_EVENT_ON_TURN_STANDBY,
+    EFFECT_META_NONE,
+    EFFECT_FLAG_OPT | EFFECT_FLAG_PER_COPY,
+    EffectCond_SkelEndPhase,
+    NULL,
+    NULL,
+    EffectOp_RunScript,
+    306,
+  }, /* row 271 */
+  {
+    ELEMENTAL_HERO_GLOW_NEOS,
+    EFFECT_KIND_ACTIVATED,
+    EFFECT_TYPE_ACTIVATE,
+    EFFECT_CODE_ACTIVATE,
+    EFFECT_META_NONE,
+    EFFECT_FLAG_OPT,
+    EffectCond_SkeletonGate,
+    NULL,
+    NULL,
+    EffectOp_RunScript,
+    218,
+  }, /* row 272 */
+  {
+    ELEMENTAL_HERO_GRAND_NEOS,
+    EFFECT_KIND_ACTIVATED,
+    EFFECT_TYPE_ACTIVATE,
+    EFFECT_CODE_ACTIVATE,
+    EFFECT_META_NONE,
+    EFFECT_FLAG_OPT,
+    EffectCond_SkeletonGate,
+    NULL,
+    NULL,
+    EffectOp_RunScript,
+    219,
+  }, /* row 273 */
+  {
+    ELEMENTAL_HERO_STORM_NEOS,
+    EFFECT_KIND_ACTIVATED,
+    EFFECT_TYPE_ACTIVATE,
+    EFFECT_CODE_ACTIVATE,
+    EFFECT_META_NONE,
+    EFFECT_FLAG_OPT,
+    EffectCond_SkeletonGate,
+    NULL,
+    NULL,
+    EffectOp_RunScript,
+    220,
+  }, /* row 274 */
+  {
+    GLADIATOR_BEAST_GAIODIAZ,
+    EFFECT_KIND_PERMANENT,
+    EFFECT_TYPE_TRIGGER,
+    EFFECT_EVENT_ON_BATTLE_DESTROYS,
+    EFFECT_META_NONE,
+    EFFECT_FLAG_NONE,
+    EffectCond_SkelBattleDestroys,
+    NULL,
+    NULL,
+    EffectOp_RunScript,
+    252,
+  }, /* row 275 */
+  {
+    GLADIATOR_BEAST_GYZARUS,
+    EFFECT_KIND_PERMANENT,
+    EFFECT_TYPE_TRIGGER,
+    EFFECT_EVENT_ON_SUMMON,
+    EFFECT_META_NONE,
+    EFFECT_FLAG_NONE,
+    EffectCond_SkelSelfSummoned,
+    NULL,
+    NULL,
+    EffectOp_RunScript,
+    273,
+  }, /* row 276 */
+  {
+    GLADIATOR_BEAST_SAMNITE,
+    EFFECT_KIND_PERMANENT,
+    EFFECT_TYPE_TRIGGER,
+    EFFECT_EVENT_ON_BATTLE_DESTROYS,
+    EFFECT_META_NONE,
+    EFFECT_FLAG_NONE,
+    EffectCond_SkelBattleDestroys,
+    NULL,
+    NULL,
+    EffectOp_RunScript,
+    253,
+  }, /* row 277 */
+  {
+    GLADIATOR_BEAST_SPARTACUS,
+    EFFECT_KIND_PERMANENT,
+    EFFECT_TYPE_TRIGGER,
+    EFFECT_EVENT_ON_SUMMON,
+    EFFECT_META_NONE,
+    EFFECT_FLAG_NONE,
+    EffectCond_SkelSelfSummoned,
+    NULL,
+    NULL,
+    EffectOp_RunScript,
+    274,
+  }, /* row 278 */
+  {
+    JAIN_LIGHTSWORN_PALADIN,
+    EFFECT_KIND_PERMANENT,
+    EFFECT_TYPE_TRIGGER,
+    EFFECT_EVENT_ON_TURN_STANDBY,
+    EFFECT_META_NONE,
+    EFFECT_FLAG_OPT | EFFECT_FLAG_PER_COPY,
+    EffectCond_SkelEndPhase,
+    NULL,
+    NULL,
+    EffectOp_RunScript,
+    262,
+  }, /* row 279 */
+  {
+    LIGHT_BARRIER,
+    EFFECT_KIND_SPELL,
+    EFFECT_TYPE_ACTIVATE,
+    EFFECT_CODE_ACTIVATE,
+    EFFECT_META_NONE,
+    EFFECT_FLAG_NONE,
+    EffectCond_ScriptGate,
+    NULL,
+    NULL,
+    EffectOp_RunScript,
+    43,
+  }, /* row 280 */
+  {
+    LUMINA_LIGHTSWORN_SUMMONER,
+    EFFECT_KIND_ACTIVATED,
+    EFFECT_TYPE_ACTIVATE,
+    EFFECT_CODE_ACTIVATE,
+    EFFECT_META_NONE,
+    EFFECT_FLAG_OPT,
+    EffectCond_SkeletonGate,
+    NULL,
+    NULL,
+    EffectOp_RunScript,
+    225,
+  }, /* row 281 */
+  {
+    LYLA_LIGHTSWORN_SORCERESS,
+    EFFECT_KIND_ACTIVATED,
+    EFFECT_TYPE_ACTIVATE,
+    EFFECT_CODE_ACTIVATE,
+    EFFECT_META_NONE,
+    EFFECT_FLAG_NONE,
+    EffectCond_SkeletonGate,
+    NULL,
+    NULL,
+    EffectOp_RunScript,
+    226,
+  }, /* row 282 */
+  {
+    MICHAEL_THE_ARCH_LIGHTSWORN,
+    EFFECT_KIND_ACTIVATED,
+    EFFECT_TYPE_ACTIVATE,
+    EFFECT_CODE_ACTIVATE,
+    EFFECT_META_NONE,
+    EFFECT_FLAG_OPT,
+    EffectCond_SkeletonGate,
+    NULL,
+    NULL,
+    EffectOp_RunScript,
+    330,
+  }, /* row 283 */
+  {
+    NEO_SPACE,
+    EFFECT_KIND_PERMANENT,
+    EFFECT_TYPE_ACTIVATE,
+    EFFECT_CODE_ACTIVATE,
+    EFFECT_META_NONE,
+    EFFECT_FLAG_NONE,
+    EffectCond_SkelPermanent,
+    NULL,
+    NULL,
+    EffectOp_RunScript,
+    296,
+  }, /* row 284 */
+  {
+    NEO_SPACIAN_AIR_HUMMINGBIRD,
+    EFFECT_KIND_ACTIVATED,
+    EFFECT_TYPE_ACTIVATE,
+    EFFECT_CODE_ACTIVATE,
+    EFFECT_META_NONE,
+    EFFECT_FLAG_OPT,
+    EffectCond_SkeletonGate,
+    NULL,
+    NULL,
+    EffectOp_RunScript,
+    228,
+  }, /* row 285 */
+  {
+    RYKO_LIGHTSWORN_HUNTER,
+    EFFECT_KIND_PERMANENT,
+    EFFECT_TYPE_TRIGGER,
+    EFFECT_EVENT_ON_FLIP,
+    EFFECT_META_NONE,
+    EFFECT_FLAG_FIRES_WITHOUT_TARGET,
+    EffectCond_SkelSelfFlipped,
+    NULL,
+    NULL,
+    EffectOp_RunScript,
+    264,
+  }, /* row 286 */
+  {
+    SHIRE_LIGHTSWORN_SPIRIT,
+    EFFECT_KIND_PERMANENT,
+    EFFECT_TYPE_TRIGGER,
+    EFFECT_EVENT_ON_TURN_STANDBY,
+    EFFECT_META_NONE,
+    EFFECT_FLAG_PER_COPY,
+    EffectCond_SkelEndPhase,
+    NULL,
+    NULL,
+    EffectOp_RunScript,
+    307,
+  }, /* row 287 */
+  {
+    THUMBS_DOWN,
+    EFFECT_KIND_TRAP,
+    EFFECT_TYPE_TRIGGER,
+    EFFECT_EVENT_ON_DESTROY,
+    EFFECT_META_NONE,
+    EFFECT_FLAG_NONE,
+    Cond_ThumbsDownOnDestroy,
+    NULL,
+    NULL,
+    Op_ThumbsDownOnDestroy,
+    EFFECT_SCRIPT_INDEX_NONE,
+  }, /* row 288 */
+  {
+    THUMBS_DOWN,
+    EFFECT_KIND_TRAP,
+    EFFECT_TYPE_TRIGGER,
+    EFFECT_EVENT_ON_BATTLE_DESTROY,
+    EFFECT_META_NONE,
+    EFFECT_FLAG_NONE,
+    Cond_ThumbsDownOnDestroy,
+    NULL,
+    NULL,
+    Op_ThumbsDownOnDestroy,
+    EFFECT_SCRIPT_INDEX_NONE,
+  }, /* row 289 */
+  {
+    TWLIGHT_TWIN_DRAGONS,
+    EFFECT_KIND_SPELL,
+    EFFECT_TYPE_ACTIVATE,
+    EFFECT_CODE_ACTIVATE,
+    EFFECT_META_NONE,
+    EFFECT_FLAG_NONE,
+    EffectCond_SkeletonGate,
+    NULL,
+    NULL,
+    EffectOp_RunScript,
+    292,
+  }, /* row 290 */
+  {
+    ALL_OUT_ATTACKS,
+    EFFECT_KIND_TRAP,
+    EFFECT_TYPE_TRIGGER,
+    EFFECT_EVENT_ON_SUMMON,
+    EFFECT_META_NONE,
+    EFFECT_FLAG_NONE,
+    Cond_AllOutAttacksOnSummon,
+    NULL,
+    NULL,
+    Op_AllOutAttacksOnSummon,
+    EFFECT_SCRIPT_INDEX_NONE,
+  }, /* row 291 */
+  {
+    ANCIENT_FAIRY_DRAGON,
+    EFFECT_KIND_ACTIVATED,
+    EFFECT_TYPE_ACTIVATE,
+    EFFECT_CODE_ACTIVATE,
+    EFFECT_META_NONE,
+    EFFECT_FLAG_OPT,
+    EffectCond_SkeletonGate,
+    NULL,
+    NULL,
+    EffectOp_RunScript,
+    308,
+  }, /* row 292 */
+  {
+    ANCIENT_GEAR_CANNON,
+    EFFECT_KIND_ACTIVATED,
+    EFFECT_TYPE_ACTIVATE,
+    EFFECT_CODE_ACTIVATE,
+    EFFECT_META_NONE,
+    EFFECT_FLAG_OPT,
+    EffectCond_SkeletonGate,
+    NULL,
+    NULL,
+    EffectOp_RunScript,
+    210,
+  }, /* row 293 */
+  {
+    ANCIENT_GEAR_CASTLE,
+    EFFECT_KIND_SPELL,
+    EFFECT_TYPE_ACTIVATE,
+    EFFECT_CODE_ACTIVATE,
+    EFFECT_META_NONE,
+    EFFECT_FLAG_NONE,
+    EffectCond_ScriptGate,
+    NULL,
+    NULL,
+    EffectOp_RunScript,
+    48,
+  }, /* row 294 */
+  {
+    ANCIENT_GEAR_CASTLE,
+    EFFECT_KIND_SPELL,
+    EFFECT_TYPE_TRIGGER,
+    EFFECT_EVENT_ON_SUMMON,
+    EFFECT_META_NONE,
+    EFFECT_FLAG_NONE,
+    Cond_AncientGearCastleOnSummon,
+    NULL,
+    NULL,
+    Op_AncientGearCastleOnSummon,
+    EFFECT_SCRIPT_INDEX_NONE,
+  }, /* row 295 */
+  {
+    ANCIENT_GEAR_EXPLOSIVE,
+    EFFECT_KIND_SPELL,
+    EFFECT_TYPE_ACTIVATE,
+    EFFECT_CODE_ACTIVATE,
+    EFFECT_META_NONE,
+    EFFECT_FLAG_NONE,
+    EffectCond_SkeletonGate,
+    NULL,
+    NULL,
+    EffectOp_RunScript,
+    309,
+  }, /* row 296 */
+  {
+    ANCIENT_GEAR_TANK,
+    EFFECT_KIND_SPELL,
+    EFFECT_TYPE_TRIGGER,
+    EFFECT_EVENT_ON_DESTROY,
+    EFFECT_META_BURN,
+    EFFECT_FLAG_NONE,
+    EffectCond_SkelSelfEvent,
+    NULL,
+    NULL,
+    EffectOp_RunScript,
+    293,
+  }, /* row 297 */
+  {
+    ANCIENT_GEAR_TANK,
+    EFFECT_KIND_SPELL,
+    EFFECT_TYPE_TRIGGER,
+    EFFECT_EVENT_ON_BATTLE_DESTROY,
+    EFFECT_META_BURN,
+    EFFECT_FLAG_NONE,
+    EffectCond_SkelSelfEvent,
+    NULL,
+    NULL,
+    EffectOp_RunScript,
+    293,
+  }, /* row 298 */
+  {
+    ANCIENT_GEAR_TANK,
+    EFFECT_KIND_SPELL,
+    EFFECT_TYPE_ACTIVATE,
+    EFFECT_CODE_ACTIVATE,
+    EFFECT_META_NONE,
+    EFFECT_FLAG_STAYS_ON_FIELD,
+    EffectCond_SkeletonGate,
+    NULL,
+    NULL,
+    EffectOp_RunScript,
+    294,
+  }, /* row 299 */
+  {
+    ANCIENT_GEAR_WORKSHOP,
+    EFFECT_KIND_SPELL,
+    EFFECT_TYPE_ACTIVATE,
+    EFFECT_CODE_ACTIVATE,
+    EFFECT_META_SEARCH,
+    EFFECT_FLAG_NONE,
+    EffectCond_SkeletonGate,
+    NULL,
+    NULL,
+    EffectOp_RunScript,
+    281,
+  }, /* row 300 */
+  {
+    ANCIENT_LEAF,
+    EFFECT_KIND_SPELL,
+    EFFECT_TYPE_ACTIVATE,
+    EFFECT_CODE_ACTIVATE,
+    EFFECT_META_DRAW,
+    EFFECT_FLAG_NONE,
+    EffectCond_ScriptGate,
+    NULL,
+    NULL,
+    EffectOp_RunScript,
+    3,
+  }, /* row 301 */
+  {
+    ANCIENT_SACRED_WYVERN,
+    EFFECT_KIND_PERMANENT,
+    EFFECT_TYPE_TRIGGER,
+    EFFECT_EVENT_ON_BATTLE_DESTROY,
+    EFFECT_META_NONE,
+    EFFECT_FLAG_NONE,
+    EffectCond_SkelSelfEvent,
+    NULL,
+    NULL,
+    EffectOp_RunScript,
+    310,
+  }, /* row 302 */
+  {
+    ARCANE_BARRIER,
+    EFFECT_KIND_SPELL,
+    EFFECT_TYPE_TRIGGER,
+    EFFECT_EVENT_ON_DESTROY,
+    EFFECT_META_NONE,
+    EFFECT_FLAG_NONE,
+    Cond_ArcaneBarrierOnDestroy,
+    NULL,
+    NULL,
+    Op_ArcaneBarrierOnDestroy,
+    EFFECT_SCRIPT_INDEX_NONE,
+  }, /* row 303 */
+  {
+    BATTLE_MANIA,
+    EFFECT_KIND_TRAP,
+    EFFECT_TYPE_TRIGGER,
+    EFFECT_EVENT_ON_TURN_STANDBY,
+    EFFECT_META_NONE,
+    EFFECT_FLAG_PER_COPY,
+    EffectCond_SkelTrapOppTurnStart,
+    NULL,
+    NULL,
+    EffectOp_RunScript,
+    124,
+  }, /* row 304 */
+  {
+    CHAIN_STRIKE,
+    EFFECT_KIND_SPELL,
+    EFFECT_TYPE_ACTIVATE,
+    EFFECT_CODE_ACTIVATE,
+    EFFECT_META_BURN,
+    EFFECT_FLAG_NONE,
+    EffectCond_SkeletonGate,
+    NULL,
+    NULL,
+    EffectOp_RunScript,
+    284,
+  }, /* row 305 */
+  {
+    CORAL_DRAGON,
+    EFFECT_KIND_ACTIVATED,
+    EFFECT_TYPE_ACTIVATE,
+    EFFECT_CODE_ACTIVATE,
+    EFFECT_META_NONE,
+    EFFECT_FLAG_OPT,
+    EffectCond_SkeletonGate,
+    NULL,
+    NULL,
+    EffectOp_RunScript,
+    331,
+  }, /* row 306 */
+  {
+    DARK_HORUS,
+    EFFECT_KIND_PERMANENT,
+    EFFECT_TYPE_TRIGGER,
+    EFFECT_EVENT_ON_CARD_ACTIVATE,
+    EFFECT_META_NONE,
+    EFFECT_FLAG_OPT,
+    EffectCond_SkelOppActivate,
+    NULL,
+    NULL,
+    EffectOp_RunScript,
+    265,
+  }, /* row 307 */
+  {
+    DARKBLAZE_DRAGON,
+    EFFECT_KIND_PERMANENT,
+    EFFECT_TYPE_TRIGGER,
+    EFFECT_EVENT_ON_BATTLE_DESTROYS,
+    EFFECT_META_NONE,
+    EFFECT_FLAG_NONE,
+    EffectCond_SkelBattleDestroys,
+    NULL,
+    NULL,
+    EffectOp_RunScript,
+    248,
+  }, /* row 308 */
   {
     DARK_MAGICIAN_CIRCLE,
     EFFECT_KIND_SPELL,
@@ -4870,6 +4103,773 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     Op_DarkMagicianCircleOnDarkMagicianSummon,
     EFFECT_SCRIPT_INDEX_NONE,
+  }, /* row 309 */
+  {
+    DEMISE_KING_OF_ARMAGEDDON,
+    EFFECT_KIND_ACTIVATED,
+    EFFECT_TYPE_ACTIVATE,
+    EFFECT_CODE_ACTIVATE,
+    EFFECT_META_NONE,
+    EFFECT_FLAG_NONE,
+    EffectCond_SkeletonGate,
+    NULL,
+    NULL,
+    EffectOp_RunScript,
+    215,
+  }, /* row 310 */
+  {
+    GADGET_BOX,
+    EFFECT_KIND_SPELL,
+    EFFECT_TYPE_ACTIVATE,
+    EFFECT_CODE_ACTIVATE,
+    EFFECT_META_NONE,
+    EFFECT_FLAG_NONE,
+    EffectCond_ScriptGate,
+    NULL,
+    NULL,
+    EffectOp_RunScript,
+    49,
+  }, /* row 311 */
+  {
+    GEARTOWN,
+    EFFECT_KIND_SPELL,
+    EFFECT_TYPE_TRIGGER,
+    EFFECT_EVENT_ON_DESTROY,
+    EFFECT_META_NONE,
+    EFFECT_FLAG_NONE,
+    Cond_GeartownOnDestroy,
+    NULL,
+    NULL,
+    Op_GeartownOnDestroy,
+    EFFECT_SCRIPT_INDEX_NONE,
+  }, /* row 312 */
+  {
+    GLADIATOR_PROVING_GROUND,
+    EFFECT_KIND_SPELL,
+    EFFECT_TYPE_ACTIVATE,
+    EFFECT_CODE_ACTIVATE,
+    EFFECT_META_SEARCH,
+    EFFECT_FLAG_NONE,
+    EffectCond_SkeletonGate,
+    NULL,
+    NULL,
+    EffectOp_RunScript,
+    290,
+  }, /* row 313 */
+  {
+    GRAND_CONVERGENCE,
+    EFFECT_KIND_SPELL,
+    EFFECT_TYPE_ACTIVATE,
+    EFFECT_CODE_ACTIVATE,
+    EFFECT_META_DESTROY,
+    EFFECT_FLAG_NONE,
+    EffectCond_ScriptGate,
+    NULL,
+    NULL,
+    EffectOp_RunScript,
+    2,
+  }, /* row 314 */
+  {
+    HONEST,
+    EFFECT_KIND_ACTIVATED,
+    EFFECT_TYPE_ACTIVATE,
+    EFFECT_CODE_ACTIVATE,
+    EFFECT_META_NONE,
+    EFFECT_FLAG_NONE,
+    EffectCond_SkeletonGate,
+    NULL,
+    NULL,
+    EffectOp_RunScript,
+    223,
+  }, /* row 315 */
+  {
+    MAGICAL_MARIONETTE,
+    EFFECT_KIND_PERMANENT,
+    EFFECT_TYPE_TRIGGER,
+    EFFECT_EVENT_ON_CARD_ACTIVATE,
+    EFFECT_META_NONE,
+    EFFECT_FLAG_PER_COPY,
+    EffectCond_SkelAnySpell,
+    NULL,
+    NULL,
+    EffectOp_RunScript,
+    234,
+  }, /* row 316 */
+  {
+    MAGICAL_MARIONETTE,
+    EFFECT_KIND_ACTIVATED,
+    EFFECT_TYPE_ACTIVATE,
+    EFFECT_CODE_ACTIVATE,
+    EFFECT_META_NONE,
+    EFFECT_FLAG_NONE,
+    EffectCond_SkeletonGate,
+    NULL,
+    NULL,
+    EffectOp_RunScript,
+    235,
+  }, /* row 317 */
+  {
+    MAGICIANS_CIRCLE,
+    EFFECT_KIND_TRAP,
+    EFFECT_TYPE_ACTIVATE,
+    EFFECT_CODE_ACTIVATE,
+    EFFECT_META_NONE,
+    EFFECT_FLAG_WINDOW_ATTACK,
+    EffectCond_SkeletonGate,
+    NULL,
+    NULL,
+    EffectOp_RunScript,
+    138,
+  }, /* row 318 */
+  {
+    MAGNA_DRAGO,
+    EFFECT_KIND_PERMANENT,
+    EFFECT_TYPE_TRIGGER,
+    EFFECT_EVENT_ON_BATTLE_DAMAGE,
+    EFFECT_META_NONE,
+    EFFECT_FLAG_NONE,
+    EffectCond_SkelBattleDamage,
+    NULL,
+    NULL,
+    EffectOp_RunScript,
+    332,
+  }, /* row 319 */
+  {
+    MORPHTRONIC_ACCELERATOR,
+    EFFECT_KIND_SPELL,
+    EFFECT_TYPE_ACTIVATE,
+    EFFECT_CODE_ACTIVATE,
+    EFFECT_META_NONE,
+    EFFECT_FLAG_NONE,
+    EffectCond_SkeletonGate,
+    NULL,
+    NULL,
+    EffectOp_RunScript,
+    298,
+  }, /* row 320 */
+  {
+    MORPHTRONIC_DATATRON,
+    EFFECT_KIND_ACTIVATED,
+    EFFECT_TYPE_ACTIVATE,
+    EFFECT_CODE_ACTIVATE,
+    EFFECT_META_NONE,
+    EFFECT_FLAG_OPT,
+    EffectCond_SkeletonGate,
+    NULL,
+    NULL,
+    EffectOp_RunScript,
+    299,
+  }, /* row 321 */
+  {
+    MORPHTRONIC_MAP,
+    EFFECT_KIND_SPELL,
+    EFFECT_TYPE_TRIGGER,
+    EFFECT_EVENT_ON_DESTROY,
+    EFFECT_META_NONE,
+    EFFECT_FLAG_NONE,
+    EffectCond_SkelSelfEvent,
+    NULL,
+    NULL,
+    EffectOp_RunScript,
+    300,
+  }, /* row 322 */
+  {
+    MORPHTRONIC_MAP,
+    EFFECT_KIND_SPELL,
+    EFFECT_TYPE_TRIGGER,
+    EFFECT_EVENT_ON_BATTLE_DESTROY,
+    EFFECT_META_NONE,
+    EFFECT_FLAG_NONE,
+    EffectCond_SkelSelfEvent,
+    NULL,
+    NULL,
+    EffectOp_RunScript,
+    300,
+  }, /* row 323 */
+  {
+    MORPHTRONIC_MONITRON,
+    EFFECT_KIND_TRAP,
+    EFFECT_TYPE_TRIGGER,
+    EFFECT_EVENT_ON_SUMMON,
+    EFFECT_META_NONE,
+    EFFECT_FLAG_NONE,
+    Cond_MorphtronicMonitronOnSummon,
+    NULL,
+    NULL,
+    Op_MorphtronicMonitronOnSummon,
+    EFFECT_SCRIPT_INDEX_NONE,
+  }, /* row 324 */
+  {
+    MORPHTRONIC_SCANNEN,
+    EFFECT_KIND_ACTIVATED,
+    EFFECT_TYPE_ACTIVATE,
+    EFFECT_CODE_ACTIVATE,
+    EFFECT_META_NONE,
+    EFFECT_FLAG_OPT,
+    EffectCond_SkeletonGate,
+    NULL,
+    NULL,
+    EffectOp_RunScript,
+    301,
+  }, /* row 325 */
+  {
+    MORPHTRONIC_SLINGEN,
+    EFFECT_KIND_ACTIVATED,
+    EFFECT_TYPE_ACTIVATE,
+    EFFECT_CODE_ACTIVATE,
+    EFFECT_META_NONE,
+    EFFECT_FLAG_OPT,
+    EffectCond_SkeletonGate,
+    NULL,
+    NULL,
+    EffectOp_RunScript,
+    302,
+  }, /* row 326 */
+  {
+    NITRO_WARRIOR,
+    EFFECT_KIND_PERMANENT,
+    EFFECT_TYPE_TRIGGER,
+    EFFECT_EVENT_ON_BATTLE_DESTROYS,
+    EFFECT_META_NONE,
+    EFFECT_FLAG_NONE,
+    EffectCond_SkelBattleDestroys,
+    NULL,
+    NULL,
+    EffectOp_RunScript,
+    303,
+  }, /* row 327 */
+  {
+    ROAD_WARRIOR,
+    EFFECT_KIND_ACTIVATED,
+    EFFECT_TYPE_ACTIVATE,
+    EFFECT_CODE_ACTIVATE,
+    EFFECT_META_NONE,
+    EFFECT_FLAG_OPT,
+    EffectCond_SkeletonGate,
+    NULL,
+    NULL,
+    EffectOp_RunScript,
+    320,
+  }, /* row 328 */
+  {
+    SILENT_MAGICIAN_LV4,
+    EFFECT_KIND_PERMANENT,
+    EFFECT_TYPE_TRIGGER,
+    EFFECT_EVENT_ON_CARD_ACTIVATE,
+    EFFECT_META_NONE,
+    EFFECT_FLAG_PER_COPY,
+    EffectCond_SkelAnySpell,
+    NULL,
+    NULL,
+    EffectOp_RunScript,
+    131,
+  }, /* row 329 */
+  {
+    SILENT_MAGICIAN_LV4,
+    EFFECT_KIND_PERMANENT,
+    EFFECT_TYPE_TRIGGER,
+    EFFECT_EVENT_ON_TURN_STANDBY,
+    EFFECT_META_NONE,
+    EFFECT_FLAG_PER_COPY,
+    EffectCond_SkelStandby,
+    NULL,
+    NULL,
+    EffectOp_RunScript,
+    132,
+  }, /* row 330 */
+  {
+    SPELL_GEAR,
+    EFFECT_KIND_SPELL,
+    EFFECT_TYPE_ACTIVATE,
+    EFFECT_CODE_ACTIVATE,
+    EFFECT_META_NONE,
+    EFFECT_FLAG_NONE,
+    EffectCond_SkeletonGate,
+    NULL,
+    NULL,
+    EffectOp_RunScript,
+    297,
+  }, /* row 331 */
+  {
+    ULTIMATE_ANCIENT_GEAR_GOLEM,
+    EFFECT_KIND_PERMANENT,
+    EFFECT_TYPE_TRIGGER,
+    EFFECT_EVENT_ON_DESTROY,
+    EFFECT_META_NONE,
+    EFFECT_FLAG_NONE,
+    EffectCond_SkelSelfEvent,
+    NULL,
+    NULL,
+    EffectOp_RunScript,
+    257,
+  }, /* row 332 */
+  {
+    ULTIMATE_ANCIENT_GEAR_GOLEM,
+    EFFECT_KIND_PERMANENT,
+    EFFECT_TYPE_TRIGGER,
+    EFFECT_EVENT_ON_BATTLE_DESTROY,
+    EFFECT_META_NONE,
+    EFFECT_FLAG_NONE,
+    EffectCond_SkelSelfEvent,
+    NULL,
+    NULL,
+    EffectOp_RunScript,
+    257,
+  }, /* row 333 */
+  {
+    X_SABER_AIRBELLUM,
+    EFFECT_KIND_PERMANENT,
+    EFFECT_TYPE_TRIGGER,
+    EFFECT_EVENT_ON_BATTLE_DAMAGE,
+    EFFECT_META_NONE,
+    EFFECT_FLAG_NONE,
+    EffectCond_SkelBattleDamage,
+    NULL,
+    NULL,
+    EffectOp_RunScript,
+    243,
+  }, /* row 334 */
+  {
+    AMAZONESS_SAGE,
+    EFFECT_KIND_PERMANENT,
+    EFFECT_TYPE_TRIGGER,
+    EFFECT_EVENT_ON_ATTACK_DECLARED,
+    EFFECT_META_NONE,
+    EFFECT_FLAG_NONE,
+    EffectCond_SkelAttackDeclared,
+    NULL,
+    NULL,
+    EffectOp_RunScript,
+    236,
+  }, /* row 335 */
+  {
+    AMAZONESS_FIGHTING_SPIRIT,
+    EFFECT_KIND_SPELL,
+    EFFECT_TYPE_ACTIVATE,
+    EFFECT_CODE_ACTIVATE,
+    EFFECT_META_NONE,
+    EFFECT_FLAG_NONE,
+    EffectCond_ScriptGate,
+    NULL,
+    NULL,
+    EffectOp_RunScript,
+    41,
+  }, /* row 336 */
+  {
+    AQUA_JET,
+    EFFECT_KIND_SPELL,
+    EFFECT_TYPE_ACTIVATE,
+    EFFECT_CODE_ACTIVATE,
+    EFFECT_META_NONE,
+    EFFECT_FLAG_NONE,
+    EffectCond_SkeletonGate,
+    NULL,
+    NULL,
+    EffectOp_RunScript,
+    282,
+  }, /* row 337 */
+  {
+    CHAINSAW_INSECT,
+    EFFECT_KIND_PERMANENT,
+    EFFECT_TYPE_TRIGGER,
+    EFFECT_EVENT_ON_ATTACK_DECLARED,
+    EFFECT_META_NONE,
+    EFFECT_FLAG_NONE,
+    EffectCond_SkelAttackDeclared,
+    NULL,
+    NULL,
+    EffectOp_RunScript,
+    237,
+  }, /* row 338 */
+  {
+    CHAINSAW_INSECT,
+    EFFECT_KIND_PERMANENT,
+    EFFECT_TYPE_TRIGGER,
+    EFFECT_EVENT_ON_ATTACKED,
+    EFFECT_META_NONE,
+    EFFECT_FLAG_ATTACK_AFTER_DAMAGE,
+    EffectCond_SkelAttacked,
+    NULL,
+    NULL,
+    EffectOp_RunScript,
+    238,
+  }, /* row 339 */
+  {
+    BAZOO_THE_SOUL_EATER,
+    EFFECT_KIND_ACTIVATED,
+    EFFECT_TYPE_ACTIVATE,
+    EFFECT_CODE_ACTIVATE,
+    EFFECT_META_NONE,
+    EFFECT_FLAG_OPT,
+    EffectCond_SkeletonGate,
+    NULL,
+    NULL,
+    EffectOp_RunScript,
+    149,
+  }, /* row 340 */
+  {
+    DOUBLE_CYCLONE,
+    EFFECT_KIND_SPELL,
+    EFFECT_TYPE_ACTIVATE,
+    EFFECT_CODE_ACTIVATE,
+    EFFECT_META_NONE,
+    EFFECT_FLAG_NONE,
+    EffectCond_SkeletonGate,
+    NULL,
+    NULL,
+    EffectOp_RunScript,
+    321,
+  }, /* row 341 */
+  {
+    DRAMATIC_RESCUE,
+    EFFECT_KIND_TRAP,
+    EFFECT_TYPE_TRIGGER,
+    EFFECT_EVENT_ON_TURN_STANDBY,
+    EFFECT_META_NONE,
+    EFFECT_FLAG_PER_COPY,
+    EffectCond_SkelTrapOppTurnStart,
+    NULL,
+    NULL,
+    EffectOp_RunScript,
+    93,
+  }, /* row 342 */
+  {
+    FORGOTTEN_TEMPLE_OF_THE_DEEP,
+    EFFECT_KIND_TRAP,
+    EFFECT_TYPE_TRIGGER,
+    EFFECT_EVENT_ON_TURN_STANDBY,
+    EFFECT_META_NONE,
+    EFFECT_FLAG_PER_COPY,
+    EffectCond_SkelTrapOppTurnStart,
+    NULL,
+    NULL,
+    EffectOp_RunScript,
+    94,
+  }, /* row 343 */
+  {
+    DARKLORD_DESIRE,
+    EFFECT_KIND_ACTIVATED,
+    EFFECT_TYPE_ACTIVATE,
+    EFFECT_CODE_ACTIVATE,
+    EFFECT_META_NONE,
+    EFFECT_FLAG_OPT,
+    EffectCond_SkeletonGate,
+    NULL,
+    NULL,
+    EffectOp_RunScript,
+    322,
+  }, /* row 344 */
+  {
+    DEEP_SEA_DIVA,
+    EFFECT_KIND_PERMANENT,
+    EFFECT_TYPE_TRIGGER,
+    EFFECT_EVENT_ON_SUMMON,
+    EFFECT_META_NONE,
+    EFFECT_FLAG_NONE,
+    EffectCond_SkelSelfSummoned,
+    NULL,
+    NULL,
+    EffectOp_RunScript,
+    323,
+  }, /* row 345 */
+  {
+    GRAVEKEEPERS_CANNONHOLDER,
+    EFFECT_KIND_ACTIVATED,
+    EFFECT_TYPE_ACTIVATE,
+    EFFECT_CODE_ACTIVATE,
+    EFFECT_META_NONE,
+    EFFECT_FLAG_NONE,
+    EffectCond_SkeletonGate,
+    NULL,
+    NULL,
+    EffectOp_RunScript,
+    64,
+  }, /* row 346 */
+  {
+    GRAVEKEEPERS_CHIEF,
+    EFFECT_KIND_PERMANENT,
+    EFFECT_TYPE_TRIGGER,
+    EFFECT_EVENT_ON_SUMMON,
+    EFFECT_META_NONE,
+    EFFECT_FLAG_FIRES_WITHOUT_TARGET,
+    EffectCond_SkelSelfSummoned,
+    NULL,
+    NULL,
+    EffectOp_RunScript,
+    60,
+  }, /* row 347 */
+  {
+    GRAVEKEEPERS_CURSE,
+    EFFECT_KIND_PERMANENT,
+    EFFECT_TYPE_TRIGGER,
+    EFFECT_EVENT_ON_SUMMON,
+    EFFECT_META_NONE,
+    EFFECT_FLAG_NONE,
+    EffectCond_SkelSelfSummoned,
+    NULL,
+    NULL,
+    EffectOp_RunScript,
+    173,
+  }, /* row 348 */
+  {
+    GRAVEKEEPERS_DESCENDANT,
+    EFFECT_KIND_ACTIVATED,
+    EFFECT_TYPE_ACTIVATE,
+    EFFECT_CODE_ACTIVATE,
+    EFFECT_META_NONE,
+    EFFECT_FLAG_NONE,
+    EffectCond_SkeletonGate,
+    NULL,
+    NULL,
+    EffectOp_RunScript,
+    324,
+  }, /* row 349 */
+  {
+    GRAVEKEEPERS_GUARD,
+    EFFECT_KIND_ACTIVATED,
+    EFFECT_TYPE_ACTIVATE,
+    EFFECT_CODE_ACTIVATE,
+    EFFECT_META_NONE,
+    EFFECT_FLAG_OPT,
+    EffectCond_SkeletonGate,
+    NULL,
+    NULL,
+    EffectOp_RunScript,
+    62,
+  }, /* row 350 */
+  {
+    GRAVEKEEPERS_RECRUITER,
+    EFFECT_KIND_PERMANENT,
+    EFFECT_TYPE_TRIGGER,
+    EFFECT_EVENT_ON_DESTROY,
+    EFFECT_META_NONE,
+    EFFECT_FLAG_NONE,
+    EffectCond_SkelSelfEvent,
+    NULL,
+    NULL,
+    EffectOp_RunScript,
+    255,
+  }, /* row 351 */
+  {
+    GRAVEKEEPERS_RECRUITER,
+    EFFECT_KIND_PERMANENT,
+    EFFECT_TYPE_TRIGGER,
+    EFFECT_EVENT_ON_BATTLE_DESTROY,
+    EFFECT_META_NONE,
+    EFFECT_FLAG_NONE,
+    EffectCond_SkelSelfEvent,
+    NULL,
+    NULL,
+    EffectOp_RunScript,
+    255,
+  }, /* row 352 */
+  {
+    GRAVEKEEPERS_SPY,
+    EFFECT_KIND_ACTIVATED,
+    EFFECT_TYPE_ACTIVATE,
+    EFFECT_CODE_ACTIVATE,
+    EFFECT_META_NONE,
+    EFFECT_FLAG_OPT,
+    EffectCond_SkeletonGate,
+    NULL,
+    NULL,
+    EffectOp_RunScript,
+    63,
+  }, /* row 353 */
+  {
+    MASTER_HYPERION,
+    EFFECT_KIND_ACTIVATED,
+    EFFECT_TYPE_ACTIVATE,
+    EFFECT_CODE_ACTIVATE,
+    EFFECT_META_NONE,
+    EFFECT_FLAG_OPT,
+    EffectCond_SkeletonGate,
+    NULL,
+    NULL,
+    EffectOp_RunScript,
+    227,
+  }, /* row 354 */
+  {
+    ONE_DAY_OF_PEACE,
+    EFFECT_KIND_SPELL,
+    EFFECT_TYPE_ACTIVATE,
+    EFFECT_CODE_ACTIVATE,
+    EFFECT_META_DRAW,
+    EFFECT_FLAG_NONE,
+    EffectCond_ScriptGate,
+    NULL,
+    NULL,
+    EffectOp_RunScript,
+    0,
+  }, /* row 355 */
+  {
+    RITE_OF_SPIRIT,
+    EFFECT_KIND_TRAP,
+    EFFECT_TYPE_TRIGGER,
+    EFFECT_EVENT_ON_TURN_STANDBY,
+    EFFECT_META_NONE,
+    EFFECT_FLAG_PER_COPY,
+    EffectCond_SkelTrapOppTurnStart,
+    NULL,
+    NULL,
+    EffectOp_RunScript,
+    92,
+  }, /* row 356 */
+  {
+    SOUL_LEVY,
+    EFFECT_KIND_TRAP,
+    EFFECT_TYPE_TRIGGER,
+    EFFECT_EVENT_ON_SUMMON,
+    EFFECT_META_NONE,
+    EFFECT_FLAG_NONE,
+    Cond_SoulLevyOnSummon,
+    NULL,
+    NULL,
+    Op_SoulLevyOnSummon,
+    EFFECT_SCRIPT_INDEX_NONE,
+  }, /* row 357 */
+  {
+    SILENT_SWORDSMAN_LV3,
+    EFFECT_KIND_PERMANENT,
+    EFFECT_TYPE_TRIGGER,
+    EFFECT_EVENT_ON_TURN_STANDBY,
+    EFFECT_META_NONE,
+    EFFECT_FLAG_PER_COPY,
+    EffectCond_SkelStandby,
+    NULL,
+    NULL,
+    EffectOp_RunScript,
+    119,
+  }, /* row 358 */
+  {
+    SILENT_SWORDSMAN_LV5,
+    EFFECT_KIND_PERMANENT,
+    EFFECT_TYPE_TRIGGER,
+    EFFECT_EVENT_ON_TURN_STANDBY,
+    EFFECT_META_NONE,
+    EFFECT_FLAG_PER_COPY,
+    EffectCond_SkelStandby,
+    NULL,
+    NULL,
+    EffectOp_RunScript,
+    120,
+  }, /* row 359 */
+  {
+    SILENT_SWORDSMAN_LV7,
+    EFFECT_KIND_PERMANENT,
+    EFFECT_TYPE_TRIGGER,
+    EFFECT_EVENT_ON_CARD_ACTIVATE,
+    EFFECT_META_NONE,
+    EFFECT_FLAG_OPT,
+    EffectCond_SkelOppActivate,
+    NULL,
+    NULL,
+    EffectOp_RunScript,
+    72,
+  }, /* row 360 */
+  {
+    TWISTER,
+    EFFECT_KIND_SPELL,
+    EFFECT_TYPE_ACTIVATE,
+    EFFECT_CODE_ACTIVATE,
+    EFFECT_META_NONE,
+    EFFECT_FLAG_NONE,
+    EffectCond_SkeletonGate,
+    NULL,
+    NULL,
+    EffectOp_RunScript,
+    190,
+  }, /* row 361 */
+  {
+    TROOP_DRAGON,
+    EFFECT_KIND_PERMANENT,
+    EFFECT_TYPE_TRIGGER,
+    EFFECT_EVENT_ON_BATTLE_DESTROY,
+    EFFECT_META_NONE,
+    EFFECT_FLAG_NONE,
+    EffectCond_SkelSelfEvent,
+    NULL,
+    NULL,
+    EffectOp_RunScript,
+    246,
+  }, /* row 362 */
+  {
+    WARM_WORM,
+    EFFECT_KIND_PERMANENT,
+    EFFECT_TYPE_TRIGGER,
+    EFFECT_EVENT_ON_DESTROY,
+    EFFECT_META_NONE,
+    EFFECT_FLAG_NONE,
+    EffectCond_SkelSelfEvent,
+    NULL,
+    NULL,
+    EffectOp_RunScript,
+    258,
+  }, /* row 363 */
+  {
+    WARM_WORM,
+    EFFECT_KIND_PERMANENT,
+    EFFECT_TYPE_TRIGGER,
+    EFFECT_EVENT_ON_BATTLE_DESTROY,
+    EFFECT_META_NONE,
+    EFFECT_FLAG_NONE,
+    EffectCond_SkelSelfEvent,
+    NULL,
+    NULL,
+    EffectOp_RunScript,
+    258,
+  }, /* row 364 */
+  {
+    WHITE_HORNED_DRAGON,
+    EFFECT_KIND_PERMANENT,
+    EFFECT_TYPE_TRIGGER,
+    EFFECT_EVENT_ON_SUMMON,
+    EFFECT_META_NONE,
+    EFFECT_FLAG_NONE,
+    EffectCond_SkelSelfSummoned,
+    NULL,
+    NULL,
+    EffectOp_RunScript,
+    150,
+  }, /* row 365 */
+  {
+    BLUE_EYES_ALTERNATIVE_WHITE_DRAGON,
+    EFFECT_KIND_ACTIVATED,
+    EFFECT_TYPE_ACTIVATE,
+    EFFECT_CODE_ACTIVATE,
+    EFFECT_META_NONE,
+    EFFECT_FLAG_OPT,
+    EffectCond_SkeletonGate,
+    NULL,
+    NULL,
+    EffectOp_RunScript,
+    55,
+  }, /* row 366 */
+  {
+    VISION_HERO_INCREASE,
+    EFFECT_KIND_ACTIVATED,
+    EFFECT_TYPE_ACTIVATE,
+    EFFECT_CODE_ACTIVATE,
+    EFFECT_META_NONE,
+    EFFECT_FLAG_OPT,
+    EffectCond_SkeletonGate,
+    NULL,
+    NULL,
+    EffectOp_RunScript,
+    57,
+  }, /* row 367 */
+  {
+    EN_WAVE,
+    EFFECT_KIND_SPELL,
+    EFFECT_TYPE_ACTIVATE,
+    EFFECT_CODE_ACTIVATE,
+    EFFECT_META_NONE,
+    EFFECT_FLAG_NONE,
+    EffectCond_ScriptGate,
+    NULL,
+    NULL,
+    EffectOp_RunScript,
+    44,
   }, /* row 368 */
   {
     AMAZONESS_VILLAGE,
@@ -4913,22 +4913,22 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
 };
 
 static const u16 sEffectEventRows[] __attribute__((section(".text"))) = {
-  60, 77, 103, 113, 114, 120, 124, 134, 137, 138, 183, 184,
-  192, 195, 199, 207, 227, 228, 234, 245, 246, 248, 262, 263,
-  266, 272, 274, 287, 291, 319, 340, 342, 343, 352, 360, 362,
-  366, 368, 371, 64, 94, 107, 147, 157, 165, 204, 237, 252,
-  284, 293, 299, 307, 317, 327, 346, 358, 364, 370, 43, 65,
-  95, 108, 148, 158, 161, 167, 177, 233, 236, 251, 253, 285,
-  294, 298, 318, 328, 347, 357, 359, 365, 369, 0, 2, 45,
+  60, 77, 103, 113, 114, 120, 124, 134, 137, 138, 180, 184,
+  185, 193, 196, 200, 208, 228, 229, 235, 243, 249, 250, 252,
+  266, 267, 270, 276, 278, 291, 295, 309, 324, 345, 347, 348,
+  357, 365, 371, 64, 94, 107, 147, 157, 165, 205, 238, 239,
+  256, 288, 297, 303, 312, 322, 332, 351, 363, 370, 43, 65,
+  95, 108, 148, 158, 161, 167, 177, 234, 237, 240, 255, 257,
+  289, 298, 302, 323, 333, 352, 362, 364, 369, 0, 2, 45,
   47, 50, 51, 58, 61, 66, 67, 75, 76, 84, 89, 90,
   91, 92, 99, 110, 111, 116, 129, 130, 131, 145, 164, 176,
-  182, 198, 200, 202, 203, 205, 208, 213, 223, 226, 231, 241,
-  247, 264, 267, 275, 283, 300, 325, 337, 338, 351, 353, 354,
-  1, 162, 155, 42, 72, 78, 168, 185, 190, 209, 214, 216,
-  218, 257, 303, 311, 324, 355, 62, 63, 87, 100, 156, 171,
-  174, 179, 244, 314, 329, 73, 85, 86, 88, 106, 109, 125,
-  126, 127, 159, 186, 220, 249, 271, 273, 304, 322, 70, 181,
-  37, 71, 146, 150, 242, 330, 333, 196, 334, 48, 230, 282,
+  183, 199, 201, 203, 204, 206, 209, 214, 224, 227, 232, 245,
+  251, 268, 271, 279, 287, 304, 330, 342, 343, 356, 358, 359,
+  1, 162, 155, 42, 72, 78, 168, 186, 191, 210, 215, 217,
+  219, 261, 307, 316, 329, 360, 62, 63, 87, 100, 156, 171,
+  174, 179, 248, 319, 334, 73, 85, 86, 88, 106, 109, 125,
+  126, 127, 159, 187, 221, 253, 275, 277, 308, 327, 70, 182,
+  37, 71, 146, 150, 246, 335, 338, 197, 339, 48, 231, 286,
 };
 
 static const u16 sEffectEventStart[EFFECT_EVENT_COUNT + 1] __attribute__((section(".text"))) = {

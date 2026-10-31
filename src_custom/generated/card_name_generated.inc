@@ -6,8 +6,10 @@ static const u8 sDeckDestructionVirusName[] __attribute__((section(".append_asse
 static const u8 sMagiciansValkyriaName[] __attribute__((section(".append_assets"))) = "Magician's Valkyria";
 static const u8 sBlueEyesShiningDragonName[] __attribute__((section(".append_assets"))) = "Blue-Eyes Shining Dragon";
 static const u8 sPaladinOfWhiteDragonName[] __attribute__((section(".append_assets"))) = "Paladin Of White Dragon";
+static const u8 sCardOfDemiseName[] __attribute__((section(".append_assets"))) = "Card Of Demise";
 static const u8 sCardOfSanctityName[] __attribute__((section(".append_assets"))) = "Card Of Sanctity";
 static const u8 sShieldAndSwordName[] __attribute__((section(".append_assets"))) = "Shield And Sword";
+static const u8 sBlueEyesChaosMaxDragonName[] __attribute__((section(".append_assets"))) = "Blue-Eyes Chaos Max Dragon";
 static const u8 sChainEnergyName[] __attribute__((section(".append_assets"))) = "Chain Energy";
 static const u8 sSpellCancellerName[] __attribute__((section(".append_assets"))) = "Spell Canceller";
 static const u8 sExchangeName[] __attribute__((section(".append_assets"))) = "Exchange";
@@ -221,6 +223,7 @@ static const u8 sSpellEconomicsName[] __attribute__((section(".append_assets")))
 static const u8 sTheSanctuaryInTheSkyName[] __attribute__((section(".append_assets"))) = "The Sanctuary in the Sky";
 static const u8 sMirrorForceName[] __attribute__((section(".append_assets"))) = "Mirror Force";
 static const u8 sLevelLimitAreaAName[] __attribute__((section(".append_assets"))) = "Level Limit - Area A";
+static const u8 sBlueEyesChaosDragonName[] __attribute__((section(".append_assets"))) = "Blue-Eyes Chaos Dragon";
 static const u8 sBlowbackDragonName[] __attribute__((section(".append_assets"))) = "Blowback Dragon";
 static const u8 sChaosCommandMagicianName[] __attribute__((section(".append_assets"))) = "Chaos Command Magician";
 static const u8 sBookOfLifeName[] __attribute__((section(".append_assets"))) = "Book of Life";
@@ -283,6 +286,7 @@ static const u8 sCyberneticFusionSupportName[] __attribute__((section(".append_a
 static const u8 sOverloadFusionName[] __attribute__((section(".append_assets"))) = "Overload Fusion";
 static const u8 sPowerBondName[] __attribute__((section(".append_assets"))) = "Power Bond";
 static const u8 sFusionSageName[] __attribute__((section(".append_assets"))) = "Fusion Sage";
+static const u8 sLyriluscIndependentNightingaleName[] __attribute__((section(".append_assets"))) = "Lyrilusc - Independent Nightingale";
 static const u8 sTheTyrantNeptuneName[] __attribute__((section(".append_assets"))) = "The Tyrant Neptune";
 static const u8 sTheSplendidVenusName[] __attribute__((section(".append_assets"))) = "The Splendid Venus";
 static const u8 sTheBigSaturnName[] __attribute__((section(".append_assets"))) = "The Big Saturn";
@@ -325,9 +329,12 @@ static const u8 sAHeroEmergesName[] __attribute__((section(".append_assets"))) =
 static const u8 sAHeroLivesName[] __attribute__((section(".append_assets"))) = "A Hero Lives";
 static const u8 sAWingbeatOfGiantDragonName[] __attribute__((section(".append_assets"))) = "A Wingbeat of Giant Dragon";
 static const u8 sAllureOfDarknessName[] __attribute__((section(".append_assets"))) = "Allure of Darkness";
+static const u8 sAmuletDragonName[] __attribute__((section(".append_assets"))) = "Amulet Dragon";
 static const u8 sAndroSphinxName[] __attribute__((section(".append_assets"))) = "Andro Sphinx";
 static const u8 sAntiSpellFragranceName[] __attribute__((section(".append_assets"))) = "Anti-Spell Fragrance";
 static const u8 sAppropriateName[] __attribute__((section(".append_assets"))) = "Appropriate";
+static const u8 sApprenticeIllusionMagicianName[] __attribute__((section(".append_assets"))) = "Apprentice Illusion Magician";
+static const u8 sApparationName[] __attribute__((section(".append_assets"))) = "Apparition";
 static const u8 sAttackGuidanceArmorName[] __attribute__((section(".append_assets"))) = "Attack Guidance Armor";
 static const u8 sAttackReflectorUnitName[] __attribute__((section(".append_assets"))) = "Attack Reflector Unit";
 static const u8 sBackupSquadName[] __attribute__((section(".append_assets"))) = "Backup Squad";
@@ -348,11 +355,15 @@ static const u8 sBurdenOfTheMightyName[] __attribute__((section(".append_assets"
 static const u8 sCallOfTheMummyName[] __attribute__((section(".append_assets"))) = "Call of the Mummy";
 static const u8 sCannonballSpearShellfishName[] __attribute__((section(".append_assets"))) = "Cannonball Spear Shellfish";
 static const u8 sCelestialSwordEatosName[] __attribute__((section(".append_assets"))) = "Celestial Sword - Eatos";
+static const u8 sChaosFormName[] __attribute__((section(".append_assets"))) = "Chaos Form";
 static const u8 sChickenGameName[] __attribute__((section(".append_assets"))) = "Chicken Game";
 static const u8 sChimeratechFortressDragonName[] __attribute__((section(".append_assets"))) = "Chimeratech Fortress Dragon";
+static const u8 sChimeratechMegafleetDragonName[] __attribute__((section(".append_assets"))) = "Chimeratech Megafleet Dragon";
+static const u8 sChimeratechRampageDragonName[] __attribute__((section(".append_assets"))) = "Chimeratech Rampage Dragon";
 static const u8 sClockTowerPrisonName[] __attribute__((section(".append_assets"))) = "Clock Tower Prison";
 static const u8 sColdWaveName[] __attribute__((section(".append_assets"))) = "Cold Wave";
 static const u8 sContinuousDestructionPunchName[] __attribute__((section(".append_assets"))) = "Continuous Destruction Punch";
+static const u8 sCyberEltaninName[] __attribute__((section(".append_assets"))) = "Cyber Eltanin";
 static const u8 sCyberKirinName[] __attribute__((section(".append_assets"))) = "Cyber Kirin";
 static const u8 sCyberPhoenixName[] __attribute__((section(".append_assets"))) = "Cyber Phoenix";
 static const u8 sCyberValleyName[] __attribute__((section(".append_assets"))) = "Cyber Valley";
@@ -364,9 +375,11 @@ static const u8 sDBurstName[] __attribute__((section(".append_assets"))) = "D - 
 static const u8 sDForceName[] __attribute__((section(".append_assets"))) = "D - Force";
 static const u8 sDarkBladeTheDragonKnightName[] __attribute__((section(".append_assets"))) = "Dark Blade the Dragon Knight";
 static const u8 sDarkGrepherName[] __attribute__((section(".append_assets"))) = "Dark Grepher";
+static const u8 sDarkMagicianGirlTheDragonKnightName[] __attribute__((section(".append_assets"))) = "Dark Magician Girl the Dragon Knight";
 static const u8 sDarklordNurseReficuleName[] __attribute__((section(".append_assets"))) = "Darklord Nurse Reficule";
 static const u8 sDarknessNeosphereName[] __attribute__((section(".append_assets"))) = "Darkness Neosphere";
 static const u8 sDarkCityAtMidnightName[] __attribute__((section(".append_assets"))) = "Dark City at Midnight";
+static const u8 sDarkMagicianTheDragonKnightName[] __attribute__((section(".append_assets"))) = "Dark Magician the Dragon Knight";
 static const u8 sDecoyDragonName[] __attribute__((section(".append_assets"))) = "Decoy Dragon";
 static const u8 sDesCounterblowName[] __attribute__((section(".append_assets"))) = "Des Counterblow";
 static const u8 sDespairFromTheDarkName[] __attribute__((section(".append_assets"))) = "Despair from the Dark";
@@ -395,6 +408,7 @@ static const u8 sDonZaloogName[] __attribute__((section(".append_assets"))) = "D
 static const u8 sDoubleSpellName[] __attribute__((section(".append_assets"))) = "Double Spell";
 static const u8 sDragonSRageName[] __attribute__((section(".append_assets"))) = "Dragon's Rage";
 static const u8 sDoctorDName[] __attribute__((section(".append_assets"))) = "Doctor D";
+static const u8 sDoomVirusDragonName[] __attribute__((section(".append_assets"))) = "Doom Virus Dragon";
 static const u8 sDoppelgangerName[] __attribute__((section(".append_assets"))) = "Doppelganger";
 static const u8 sEmergencyProvisionsName[] __attribute__((section(".append_assets"))) = "Emergency Provisions";
 static const u8 sExodiusTheUltimateForbiddenLordName[] __attribute__((section(".append_assets"))) = "Exodius the Ultimate Forbidden Lord";
@@ -424,12 +438,14 @@ static const u8 sJowgenTheSpiritualistName[] __attribute__((section(".append_ass
 static const u8 sJudgmentDragonName[] __attribute__((section(".append_assets"))) = "Judgment Dragon";
 static const u8 sKingDragunName[] __attribute__((section(".append_assets"))) = "King Dragun";
 static const u8 sKingOfTheSwampName[] __attribute__((section(".append_assets"))) = "King of the Swamp";
+static const u8 sKurazTheLightMonarchName[] __attribute__((section(".append_assets"))) = "Kuraz the Light Monarch";
 static const u8 sKuribanditName[] __attribute__((section(".append_assets"))) = "Kuribandit";
 static const u8 sLastTurnName[] __attribute__((section(".append_assets"))) = "Last Turn";
 static const u8 sLegendaryFlameLordName[] __attribute__((section(".append_assets"))) = "Legendary Flame Lord";
 static const u8 sKingTigerWanghuName[] __attribute__((section(".append_assets"))) = "King Tiger Wanghu";
 static const u8 sLekungaName[] __attribute__((section(".append_assets"))) = "Lekunga";
 static const u8 sLightAndDarknessDragonName[] __attribute__((section(".append_assets"))) = "Light and Darkness Dragon";
+static const u8 sMaAtName[] __attribute__((section(".append_assets"))) = "Ma'at";
 static const u8 sMagicalDimensionName[] __attribute__((section(".append_assets"))) = "Magical Dimension";
 static const u8 sMagicalHatsName[] __attribute__((section(".append_assets"))) = "Magical Hats";
 static const u8 sMagicalPlantMandragolaName[] __attribute__((section(".append_assets"))) = "Magical Plant Mandragola";
@@ -459,13 +475,16 @@ static const u8 sOjamaKingName[] __attribute__((section(".append_assets"))) = "O
 static const u8 sOverDestinyName[] __attribute__((section(".append_assets"))) = "Over Destiny";
 static const u8 sPainfulChoiceName[] __attribute__((section(".append_assets"))) = "Painful Choice";
 static const u8 sPandemoniumName[] __attribute__((section(".append_assets"))) = "Pandemonium";
+static const u8 sParallelWorldFusionName[] __attribute__((section(".append_assets"))) = "Parallel World Fusion";
 static const u8 sPhotonGeneratorUnitName[] __attribute__((section(".append_assets"))) = "Photon Generator Unit";
 static const u8 sPoisonOfTheOldManName[] __attribute__((section(".append_assets"))) = "Poison of the Old Man";
 static const u8 sProtectorOfTheSanctuaryName[] __attribute__((section(".append_assets"))) = "Protector of the Sanctuary";
+static const u8 sQuintetMagicianName[] __attribute__((section(".append_assets"))) = "Quintet Magician";
 static const u8 sRaigekiBreakName[] __attribute__((section(".append_assets"))) = "Raigeki Break";
 static const u8 sProphecyName[] __attribute__((section(".append_assets"))) = "Prophecy";
 static const u8 sReaperScytheDreadscytheName[] __attribute__((section(".append_assets"))) = "Reaper Scythe - Dreadscythe";
 static const u8 sRedEyesDarknessMetalDragonName[] __attribute__((section(".append_assets"))) = "Red-Eyes Darkness Metal Dragon";
+static const u8 sRedEyesTransmigrationName[] __attribute__((section(".append_assets"))) = "Red-Eyes Transmigration";
 static const u8 sRedGadgetName[] __attribute__((section(".append_assets"))) = "Red Gadget";
 static const u8 sRelaySoulName[] __attribute__((section(".append_assets"))) = "Relay Soul";
 static const u8 sReverseOfReverseName[] __attribute__((section(".append_assets"))) = "Reverse of Reverse";
@@ -509,30 +528,62 @@ static const u8 sTornadoWallName[] __attribute__((section(".append_assets"))) = 
 static const u8 sToonWorldName[] __attribute__((section(".append_assets"))) = "Toon World";
 static const u8 sTornadoBirdName[] __attribute__((section(".append_assets"))) = "Tornado Bird";
 static const u8 sTrapDustshootName[] __attribute__((section(".append_assets"))) = "Trap Dustshoot";
+static const u8 sUltimateConductorTyrannoName[] __attribute__((section(".append_assets"))) = "Ultimate Conductor Tyranno";
 static const u8 sUltimateObedientFiendName[] __attribute__((section(".append_assets"))) = "Ultimate Obedient Fiend";
+static const u8 sVisionHeroAdorationName[] __attribute__((section(".append_assets"))) = "Vision HERO Adoration";
+static const u8 sVisionHeroTrinityName[] __attribute__((section(".append_assets"))) = "Vision HERO Trinity";
+static const u8 sVisionHeroVyonName[] __attribute__((section(".append_assets"))) = "Vision HERO Vyon";
 static const u8 sWataponName[] __attribute__((section(".append_assets"))) = "Watapon";
 static const u8 sWhiteDragonRitualName[] __attribute__((section(".append_assets"))) = "White Dragon Ritual";
 static const u8 sWildNaturesReleaseName[] __attribute__((section(".append_assets"))) = "Wild Nature's Release";
 static const u8 sWoughtweilerName[] __attribute__((section(".append_assets"))) = "Wroughtweiler";
 static const u8 sYellowGadgetName[] __attribute__((section(".append_assets"))) = "Yellow Gadget";
 static const u8 sAlluringMirrorSplitName[] __attribute__((section(".append_assets"))) = "Alluring Mirror Split";
+static const u8 sAmbushFangsName[] __attribute__((section(".append_assets"))) = "Ambush Fangs";
 static const u8 sArcaniteMagicianName[] __attribute__((section(".append_assets"))) = "Arcanite Magician";
 static const u8 sArmoryArmName[] __attribute__((section(".append_assets"))) = "Armory Arm";
+static const u8 sAromaGardenName[] __attribute__((section(".append_assets"))) = "Aroma Garden";
+static const u8 sAromaGardeningName[] __attribute__((section(".append_assets"))) = "Aroma Gardening";
+static const u8 sAromaJarName[] __attribute__((section(".append_assets"))) = "Aroma Jar";
+static const u8 sAromageBergamotName[] __attribute__((section(".append_assets"))) = "Aromage Bergamot";
+static const u8 sAromageCanangaName[] __attribute__((section(".append_assets"))) = "Aromage Cananga";
+static const u8 sAromageJasmineName[] __attribute__((section(".append_assets"))) = "Aromage Jasmine";
+static const u8 sAromageMarjoramName[] __attribute__((section(".append_assets"))) = "Aromage Marjoram";
+static const u8 sAromageRosemaryName[] __attribute__((section(".append_assets"))) = "Aromage Rosemary";
 static const u8 sAttackPheromonesName[] __attribute__((section(".append_assets"))) = "Attack Pheromones";
+static const u8 sAzureEyesSilverDragonName[] __attribute__((section(".append_assets"))) = "Azure-Eyes Silver Dragon";
 static const u8 sBlackRoseDragonName[] __attribute__((section(".append_assets"))) = "Black Rose Dragon";
 static const u8 sBlessedWindsName[] __attribute__((section(".append_assets"))) = "Blessed Winds";
+static const u8 sBondBetweenTeacherAndStudentName[] __attribute__((section(".append_assets"))) = "Bond Between Teacher and Student";
 static const u8 sBrionacDragonOfTheIceBarrierName[] __attribute__((section(".append_assets"))) = "Brionac, Dragon of the Ice Barrier";
 static const u8 sChainMaterialName[] __attribute__((section(".append_assets"))) = "Chain Material";
 static const u8 sColossalFighterName[] __attribute__((section(".append_assets"))) = "Colossal Fighter";
 static const u8 sCupOfAceName[] __attribute__((section(".append_assets"))) = "Cup of Ace";
 static const u8 sDamageReptileName[] __attribute__((section(".append_assets"))) = "Damage = Reptile";
+static const u8 sDarkCallingName[] __attribute__((section(".append_assets"))) = "Dark Calling";
 static const u8 sDarkContactName[] __attribute__((section(".append_assets"))) = "Dark Contact";
 static const u8 sDarkFusionName[] __attribute__((section(".append_assets"))) = "Dark Fusion";
 static const u8 sDarkMagicAttackName[] __attribute__((section(".append_assets"))) = "Dark Magic Attack";
+static const u8 sDarkMagicInheritanceName[] __attribute__((section(".append_assets"))) = "Dark Magic Inheritance";
+static const u8 sDarkMagicVeilName[] __attribute__((section(".append_assets"))) = "Dark Magic Veil";
+static const u8 sDarkMagicalCircleName[] __attribute__((section(".append_assets"))) = "Dark Magical Circle";
+static const u8 sDarkMagicianGirlTheMagicianSApprenticeName[] __attribute__((section(".append_assets"))) = "Dark Magician Girl the Magician's Apprentice";
+static const u8 sDarkRenewalName[] __attribute__((section(".append_assets"))) = "Dark Renewal";
 static const u8 sDarkStrikeFighterName[] __attribute__((section(".append_assets"))) = "Dark Strike Fighter";
 static const u8 sDriedWindsName[] __attribute__((section(".append_assets"))) = "Dried Winds";
 static const u8 sDragonRavineName[] __attribute__((section(".append_assets"))) = "Dragon Ravine";
 static const u8 sDragonShrineName[] __attribute__((section(".append_assets"))) = "Dragon Shrine";
+static const u8 sDeepEyesWhiteDragonName[] __attribute__((section(".append_assets"))) = "Deep-Eyes White Dragon";
+static const u8 sDragonSpiritOfWhiteName[] __attribute__((section(".append_assets"))) = "Dragon Spirit of White";
+static const u8 sEbonIllusionMagicianName[] __attribute__((section(".append_assets"))) = "Ebon Illusion Magician";
+static const u8 sElShaddollAnoyatyllisName[] __attribute__((section(".append_assets"))) = "El Shaddoll Anoyatyllis";
+static const u8 sElShaddollConstructName[] __attribute__((section(".append_assets"))) = "El Shaddoll Construct";
+static const u8 sElShaddollFusionName[] __attribute__((section(".append_assets"))) = "El Shaddoll Fusion";
+static const u8 sElShaddollGrystaName[] __attribute__((section(".append_assets"))) = "El Shaddoll Grysta";
+static const u8 sElShaddollShekhinagaName[] __attribute__((section(".append_assets"))) = "El Shaddoll Shekhinaga";
+static const u8 sElShaddollWendigoName[] __attribute__((section(".append_assets"))) = "El Shaddoll Wendigo";
+static const u8 sElShaddollWindaName[] __attribute__((section(".append_assets"))) = "El Shaddoll Winda";
+static const u8 sEternalSoulName[] __attribute__((section(".append_assets"))) = "Eternal Soul";
 static const u8 sEvilDragonAnantaName[] __attribute__((section(".append_assets"))) = "Evil Dragon Ananta";
 static const u8 sEvilHeroDarkGaiaName[] __attribute__((section(".append_assets"))) = "Evil HERO Dark Gaia";
 static const u8 sEvilHeroInfernalGainerName[] __attribute__((section(".append_assets"))) = "Evil HERO Infernal Gainer";
@@ -562,12 +613,19 @@ static const u8 sJunkWarriorName[] __attribute__((section(".append_assets"))) = 
 static const u8 sLightSerpentName[] __attribute__((section(".append_assets"))) = "Lightserpent";
 static const u8 sLightningWarriorName[] __attribute__((section(".append_assets"))) = "Lightning Warrior";
 static const u8 sLonefireBlossomName[] __attribute__((section(".append_assets"))) = "Lonefire Blossom";
+static const u8 sMagicianNavigationName[] __attribute__((section(".append_assets"))) = "Magician Navigation";
+static const u8 sMagicianOfDarkIllusionName[] __attribute__((section(".append_assets"))) = "Magician of Dark Illusion";
+static const u8 sMagiciansRobeName[] __attribute__((section(".append_assets"))) = "Magician's Robe";
+static const u8 sMagiciansRodName[] __attribute__((section(".append_assets"))) = "Magician's Rod";
 static const u8 sMoltingEscapeName[] __attribute__((section(".append_assets"))) = "Molting Escape";
 static const u8 sMysticMineName[] __attribute__((section(".append_assets"))) = "Mystic Mine";
+static const u8 sNepheShaddollFusionName[] __attribute__((section(".append_assets"))) = "Nephe Shaddoll Fusion";
+static const u8 sNeutronBlastName[] __attribute__((section(".append_assets"))) = "Neutron Blast";
 static const u8 sOfferingToTheSnakeDeityName[] __attribute__((section(".append_assets"))) = "Offering to the Snake Deity";
 static const u8 sOshaleonName[] __attribute__((section(".append_assets"))) = "Oshaleon";
 static const u8 sPowerToolDragonName[] __attribute__((section(".append_assets"))) = "Power Tool Dragon";
 static const u8 sRedDragonArchfiendName[] __attribute__((section(".append_assets"))) = "Red Dragon Archfiend";
+static const u8 sRedRebootName[] __attribute__((section(".append_assets"))) = "Red Reboot";
 static const u8 sReptilanneRageName[] __attribute__((section(".append_assets"))) = "Reptilianne Rage";
 static const u8 sReptilianneGardnaName[] __attribute__((section(".append_assets"))) = "Reptilianne Gardna";
 static const u8 sReptilianneGorgonName[] __attribute__((section(".append_assets"))) = "Reptilianne Gorgon";
@@ -581,14 +639,26 @@ static const u8 sReptilianneSpawnName[] __attribute__((section(".append_assets")
 static const u8 sReptilianneVaskiiName[] __attribute__((section(".append_assets"))) = "Reptilianne Vaskii";
 static const u8 sReptilianneViperName[] __attribute__((section(".append_assets"))) = "Reptilianne Viper";
 static const u8 sReturnOfTheDragonLordsName[] __attribute__((section(".append_assets"))) = "Return of the Dragon Lords";
+static const u8 sShaddollBeastName[] __attribute__((section(".append_assets"))) = "Shaddoll Beast";
+static const u8 sShaddollCoreName[] __attribute__((section(".append_assets"))) = "Shaddoll Core";
+static const u8 sShaddollDragonName[] __attribute__((section(".append_assets"))) = "Shaddoll Dragon";
+static const u8 sShaddollFalcoName[] __attribute__((section(".append_assets"))) = "Shaddoll Falco";
+static const u8 sShaddollFusionName[] __attribute__((section(".append_assets"))) = "Shaddoll Fusion";
+static const u8 sShaddollHedgehogName[] __attribute__((section(".append_assets"))) = "Shaddoll Hedgehog";
+static const u8 sShaddollHoundName[] __attribute__((section(".append_assets"))) = "Shaddoll Hound";
+static const u8 sShaddollSchismName[] __attribute__((section(".append_assets"))) = "Shaddoll Schism";
+static const u8 sShaddollSquamataName[] __attribute__((section(".append_assets"))) = "Shaddoll Squamata";
 static const u8 sSilversCryName[] __attribute__((section(".append_assets"))) = "Silver's Cry";
 static const u8 sSnakeRainName[] __attribute__((section(".append_assets"))) = "Snake Rain";
 static const u8 sSnakeWhistleName[] __attribute__((section(".append_assets"))) = "Snake Whistle";
 static const u8 sStardustDragonName[] __attribute__((section(".append_assets"))) = "Stardust Dragon";
+static const u8 sSupremeKingsCastleName[] __attribute__((section(".append_assets"))) = "Supreme King's Castle";
 static const u8 sThatGrassLooksGreenerName[] __attribute__((section(".append_assets"))) = "That Grass Looks Greener";
+static const u8 sTheDarkMagiciansName[] __attribute__((section(".append_assets"))) = "The Dark Magicians";
 static const u8 sTheMelodyOfAwakeningDragonName[] __attribute__((section(".append_assets"))) = "The Melody of Awakening Dragon";
 static const u8 sTheWhiteStoneOfAncientsName[] __attribute__((section(".append_assets"))) = "The White Stone of Ancients";
 static const u8 sTheWhiteStoneOfLegendName[] __attribute__((section(".append_assets"))) = "The White Stone of Legend";
+static const u8 sTohushaddollGrystaName[] __attribute__((section(".append_assets"))) = "Tohushaddoll Grysta";
 static const u8 sTriangleEcstasySparkName[] __attribute__((section(".append_assets"))) = "Triangle Ecstasy Spark";
 static const u8 sVennominagaTheDeityOfPoisonousSnakesName[] __attribute__((section(".append_assets"))) = "Vennominaga the Deity of Poisonous Snakes";
 static const u8 sVennominonTheKingOfPoisonousSnakesName[] __attribute__((section(".append_assets"))) = "Vennominon the King of Poisonous Snakes";
@@ -600,6 +670,7 @@ static const u8 sVenomShotName[] __attribute__((section(".append_assets"))) = "V
 static const u8 sVenomSnakeName[] __attribute__((section(".append_assets"))) = "Venom Snake";
 static const u8 sVenomSwampName[] __attribute__((section(".append_assets"))) = "Venom Swamp";
 static const u8 sVipersRebirthName[] __attribute__((section(".append_assets"))) = "Viper's Rebirth";
+static const u8 sYamorimoriName[] __attribute__((section(".append_assets"))) = "Yamorimori";
 static const u8 sYowieName[] __attribute__((section(".append_assets"))) = "Yowie";
 static const u8 sAceOfSwordName[] __attribute__((section(".append_assets"))) = "Ace of Sword";
 static const u8 sAceOfWandName[] __attribute__((section(".append_assets"))) = "Ace of Wand";
@@ -640,6 +711,7 @@ static const u8 sElementalHeroGrandNeosName[] __attribute__((section(".append_as
 static const u8 sElementalHeroMagmaNeosName[] __attribute__((section(".append_assets"))) = "Elemental HERO Magma Neos";
 static const u8 sElementalHeroNebulaNeosName[] __attribute__((section(".append_assets"))) = "Elemental HERO Nebula Neos";
 static const u8 sElementalHeroStormNeosName[] __attribute__((section(".append_assets"))) = "Elemental HERO Storm Neos";
+static const u8 sFelisLightswornArcherName[] __attribute__((section(".append_assets"))) = "Felis, Lightsworn Archer";
 static const u8 sGaronithLightswornDragonName[] __attribute__((section(".append_assets"))) = "Gragonith, Lightsworn Dragon";
 static const u8 sGarothLightswornWarriorName[] __attribute__((section(".append_assets"))) = "Garoth, Lightsworn Warrior";
 static const u8 sGladiatorBeastAlexanderName[] __attribute__((section(".append_assets"))) = "Gladiator Beast Alexander";
@@ -660,6 +732,7 @@ static const u8 sGladiatorBeastHoplomusName[] __attribute__((section(".append_as
 static const u8 sGladiatorBeastLaquariName[] __attribute__((section(".append_assets"))) = "Gladiator Beast Laquari";
 static const u8 sGladiatorBeastMurmilloName[] __attribute__((section(".append_assets"))) = "Gladiator Beast Murmillo";
 static const u8 sGladiatorBeastNerokiusName[] __attribute__((section(".append_assets"))) = "Gladiator Beast Nerokius";
+static const u8 sGladiatorBeastNoxiousName[] __attribute__((section(".append_assets"))) = "Gladiator Beast Noxious";
 static const u8 sGladiatorBeastOctaviusName[] __attribute__((section(".append_assets"))) = "Gladiator Beast Octavius";
 static const u8 sGladiatorBeastRetiariName[] __attribute__((section(".append_assets"))) = "Gladiator Beast Retiari";
 static const u8 sGladiatorBeastSagittariiName[] __attribute__((section(".append_assets"))) = "Gladiator Beast Sagittarii";
@@ -683,9 +756,11 @@ static const u8 sLightOfDestructionName[] __attribute__((section(".append_assets
 static const u8 sLightSpiralName[] __attribute__((section(".append_assets"))) = "Light Spiral";
 static const u8 sLightswornBarrierName[] __attribute__((section(".append_assets"))) = "Lightsworn Barrier";
 static const u8 sLightswornSabreName[] __attribute__((section(".append_assets"))) = "Lightsworn Sabre";
+static const u8 sLightswornSanctuaryName[] __attribute__((section(".append_assets"))) = "Lightsworn Sanctuary";
 static const u8 sLuminaLightswornSummonerName[] __attribute__((section(".append_assets"))) = "Lumina, Lightsworn Summoner";
 static const u8 sLylaLightswornSorceressName[] __attribute__((section(".append_assets"))) = "Lyla, Lightsworn Sorceress";
 static const u8 sMichaelTheArchLightswornName[] __attribute__((section(".append_assets"))) = "Michael, the Arch-Lightsworn";
+static const u8 sMinervaLightswornMaidenName[] __attribute__((section(".append_assets"))) = "Minerva, Lightsworn Maiden";
 static const u8 sMinervaTheExhaltedLightswornName[] __attribute__((section(".append_assets"))) = "Minerva, the Exalted Lightsworn";
 static const u8 sMiracleContactName[] __attribute__((section(".append_assets"))) = "Miracle Contact";
 static const u8 sMoonTokenName[] __attribute__((section(".append_assets"))) = "Moon Token";
@@ -727,11 +802,15 @@ static const u8 sAncientGearEngineerName[] __attribute__((section(".append_asset
 static const u8 sAncientGearExplosiveName[] __attribute__((section(".append_assets"))) = "Ancient Gear Explosive";
 static const u8 sAncientGearFactoryName[] __attribute__((section(".append_assets"))) = "Ancient Gear Factory";
 static const u8 sAncientGearFistName[] __attribute__((section(".append_assets"))) = "Ancient Gear Fist";
+static const u8 sAncientGearFrameName[] __attribute__((section(".append_assets"))) = "Ancient Gear Frame";
+static const u8 sAncientGearFusionName[] __attribute__((section(".append_assets"))) = "Ancient Gear Fusion";
 static const u8 sAncientGearGadjiltronChimeraName[] __attribute__((section(".append_assets"))) = "Ancient Gear Gadjiltron Chimera";
 static const u8 sAncientGearGadjiltronDragonName[] __attribute__((section(".append_assets"))) = "Ancient Gear Gadjiltron Dragon";
 static const u8 sAncientGearGolemName[] __attribute__((section(".append_assets"))) = "Ancient Gear Golem";
+static const u8 sAncientGearGolemUltimatePoundName[] __attribute__((section(".append_assets"))) = "Ancient Gear Golem - Ultimate Pound";
 static const u8 sAncientGearKnightName[] __attribute__((section(".append_assets"))) = "Ancient Gear Knight";
 static const u8 sAncientGearSoldierName[] __attribute__((section(".append_assets"))) = "Ancient Gear Soldier";
+static const u8 sAncientGearStatueName[] __attribute__((section(".append_assets"))) = "Ancient Gear Statue";
 static const u8 sAncientGearTankName[] __attribute__((section(".append_assets"))) = "Ancient Gear Tank";
 static const u8 sAncientGearWorkshopName[] __attribute__((section(".append_assets"))) = "Ancient Gear Workshop";
 static const u8 sAncientLeafName[] __attribute__((section(".append_assets"))) = "Ancient Leaf";
@@ -747,13 +826,17 @@ static const u8 sBlackWingedDragonName[] __attribute__((section(".append_assets"
 static const u8 sBeastMachineKingBarbarosUrName[] __attribute__((section(".append_assets"))) = "Beast Machine King Barbaros Ür";
 static const u8 sChainStrikeName[] __attribute__((section(".append_assets"))) = "Chain Strike";
 static const u8 sChainSummoningName[] __attribute__((section(".append_assets"))) = "Chain Summoning";
+static const u8 sChaosAncientGearGiantName[] __attribute__((section(".append_assets"))) = "Chaos Ancient Gear Giant";
 static const u8 sCoralDragonName[] __attribute__((section(".append_assets"))) = "Coral Dragon";
 static const u8 sCrimsonBladerName[] __attribute__((section(".append_assets"))) = "Crimson Blader";
 static const u8 sCrossDimensonalDuelName[] __attribute__((section(".append_assets"))) = "Cross-Dimensional Duel";
+static const u8 sCyberDragonInfinityName[] __attribute__((section(".append_assets"))) = "Cyber Dragon Infinity";
 static const u8 sDarkHorusName[] __attribute__((section(".append_assets"))) = "Dark Horus";
 static const u8 sDarkblazeDragonName[] __attribute__((section(".append_assets"))) = "Darkblaze Dragon";
 static const u8 sBootUpSoldierDreadDynamoName[] __attribute__((section(".append_assets"))) = "Boot-Up Soldier - Dread Dynamo";
+static const u8 sCastelTheSkyBlasterMusketeerName[] __attribute__((section(".append_assets"))) = "Castel, the Skyblaster Musketeer";
 static const u8 sDamageEqualsReptileName[] __attribute__((section(".append_assets"))) = "Damage = Reptile";
+static const u8 sDarkMagicianCircleName[] __attribute__((section(".append_assets"))) = "Dark Magical Circle";
 static const u8 sDeSynchroName[] __attribute__((section(".append_assets"))) = "De-Synchro";
 static const u8 sDemiseKingOfArmageddonName[] __attribute__((section(".append_assets"))) = "Demise, King of Armageddon";
 static const u8 sDoubleToolCAndDName[] __attribute__((section(".append_assets"))) = "Double Tool C&D";
@@ -772,6 +855,7 @@ static const u8 sGrandConvergenceName[] __attribute__((section(".append_assets")
 static const u8 sGreatPoseidonBeetleName[] __attribute__((section(".append_assets"))) = "Great Poseidon Beetle";
 static const u8 sGreenBaboonDefenderOfTheForestName[] __attribute__((section(".append_assets"))) = "Green Baboon, Defender of the Forest";
 static const u8 sGungnirDragonOfTheIceBarrierName[] __attribute__((section(".append_assets"))) = "Gungnir, Dragon of the Ice Barrier";
+static const u8 sHeraldOfTheArcLightName[] __attribute__((section(".append_assets"))) = "Herald of the Arc Light";
 static const u8 sHeraldOfUlimatenessName[] __attribute__((section(".append_assets"))) = "Herald of Ultimateness";
 static const u8 sHonestName[] __attribute__((section(".append_assets"))) = "Honest";
 static const u8 sDragonsMirrorName[] __attribute__((section(".append_assets"))) = "Dragon's Mirror";
@@ -870,6 +954,7 @@ static const u8 sBeastKingBarbarosName[] __attribute__((section(".append_assets"
 static const u8 sChainsawInsectName[] __attribute__((section(".append_assets"))) = "Chainsaw Insect";
 static const u8 sCharmOfShabtiName[] __attribute__((section(".append_assets"))) = "Charm of Shabti";
 static const u8 sBazooTheSoulEaterName[] __attribute__((section(".append_assets"))) = "Bazoo the Soul-Eater";
+static const u8 sAshBlossomAndJoyousSpringName[] __attribute__((section(".append_assets"))) = "Ash Blossom & Joyous Spring";
 static const u8 sDoubleCycloneName[] __attribute__((section(".append_assets"))) = "Double Cyclone";
 static const u8 sForbiddenChaliceName[] __attribute__((section(".append_assets"))) = "Forbidden Chalice";
 static const u8 sForbiddenDressName[] __attribute__((section(".append_assets"))) = "Forbidden Dress";
@@ -880,11 +965,14 @@ static const u8 sClearViceDragonName[] __attribute__((section(".append_assets"))
 static const u8 sCyberneticMagicianName[] __attribute__((section(".append_assets"))) = "Cybernetic Magician";
 static const u8 sDarklordDesireName[] __attribute__((section(".append_assets"))) = "Darklord Desire";
 static const u8 sDeepSeaDivaName[] __attribute__((section(".append_assets"))) = "Deep Sea Diva";
+static const u8 sDivinerOfTheHeraldName[] __attribute__((section(".append_assets"))) = "Diviner of the Herald";
+static const u8 sElderEntityNordenName[] __attribute__((section(".append_assets"))) = "Elder Entity Norden";
 static const u8 sEnragedBattleOxName[] __attribute__((section(".append_assets"))) = "Enraged Battle Ox";
 static const u8 sFogKingName[] __attribute__((section(".append_assets"))) = "Fog King";
 static const u8 sGagagigoTheRisenName[] __attribute__((section(".append_assets"))) = "Gagagigo the Risen";
 static const u8 sGoldenHomunculusName[] __attribute__((section(".append_assets"))) = "Golden Homunculus";
 static const u8 sFusilierDragonTheDualModeBeastName[] __attribute__((section(".append_assets"))) = "Fusilier Dragon, the Dual-Mode Beast";
+static const u8 sGamecialTheSeaTurtleKaijuName[] __attribute__((section(".append_assets"))) = "Gameciel, the Sea Turtle Kaiju";
 static const u8 sGravekeepersCannonholderName[] __attribute__((section(".append_assets"))) = "Gravekeeper's Cannonholder";
 static const u8 sGravekeepersChiefName[] __attribute__((section(".append_assets"))) = "Gravekeeper's Chief";
 static const u8 sGravekeepersCommandantName[] __attribute__((section(".append_assets"))) = "Gravekeeper's Commandant";
@@ -947,6 +1035,7 @@ static const u8 sTheSacredWatersInTheSkyName[] __attribute__((section(".append_a
 static const u8 sTwisterName[] __attribute__((section(".append_assets"))) = "Twister";
 static const u8 sTheCalculatorName[] __attribute__((section(".append_assets"))) = "The Calculator";
 static const u8 sThunderEndDragonName[] __attribute__((section(".append_assets"))) = "Thunder End Dragon";
+static const u8 sToadallyAwesomeName[] __attribute__((section(".append_assets"))) = "Toadally Awesome";
 static const u8 sTreebornFrogName[] __attribute__((section(".append_assets"))) = "Treeborn Frog";
 static const u8 sTroopDragonName[] __attribute__((section(".append_assets"))) = "Troop Dragon";
 static const u8 sTualatinName[] __attribute__((section(".append_assets"))) = "Tualatin";
@@ -974,1902 +1063,2080 @@ static u8 *GetCardName_Hook(unsigned short cardId) {
   if (cardId == 0x0325)
     return (u8 *)sPaladinOfWhiteDragonName;
   if (cardId == 0x0326)
-    return (u8 *)sCardOfSanctityName;
+    return (u8 *)sCardOfDemiseName;
   if (cardId == 0x0327)
-    return (u8 *)sShieldAndSwordName;
+    return (u8 *)sCardOfSanctityName;
   if (cardId == 0x0328)
-    return (u8 *)sChainEnergyName;
+    return (u8 *)sShieldAndSwordName;
   if (cardId == 0x0329)
-    return (u8 *)sSpellCancellerName;
+    return (u8 *)sBlueEyesChaosMaxDragonName;
   if (cardId == 0x032A)
-    return (u8 *)sExchangeName;
+    return (u8 *)sChainEnergyName;
   if (cardId == 0x032B)
-    return (u8 *)sCopycatName;
+    return (u8 *)sSpellCancellerName;
   if (cardId == 0x032C)
-    return (u8 *)sMagePowerName;
+    return (u8 *)sExchangeName;
   if (cardId == 0x032D)
-    return (u8 *)sKaibamanName;
+    return (u8 *)sCopycatName;
   if (cardId == 0x032E)
-    return (u8 *)sUltimateOfferingName;
+    return (u8 *)sMagePowerName;
   if (cardId == 0x032F)
-    return (u8 *)sUnitedWeStandName;
+    return (u8 *)sKaibamanName;
   if (cardId == 0x0330)
-    return (u8 *)sWaveMotionCannonName;
+    return (u8 *)sUltimateOfferingName;
   if (cardId == 0x0331)
-    return (u8 *)sStJoanName;
+    return (u8 *)sUnitedWeStandName;
   if (cardId == 0x0332)
-    return (u8 *)sPyramidOfLightName;
+    return (u8 *)sWaveMotionCannonName;
   if (cardId == 0x0333)
-    return (u8 *)sSoulExchangeName;
+    return (u8 *)sStJoanName;
   if (cardId == 0x0334)
-    return (u8 *)sMysticalSpaceTyphoonName;
+    return (u8 *)sPyramidOfLightName;
   if (cardId == 0x0335)
-    return (u8 *)sRareMetalDragonName;
+    return (u8 *)sSoulExchangeName;
   if (cardId == 0x0336)
-    return (u8 *)sDoubleSummonName;
+    return (u8 *)sMysticalSpaceTyphoonName;
   if (cardId == 0x0337)
-    return (u8 *)sObnoxiousCelticGuardianName;
+    return (u8 *)sRareMetalDragonName;
   if (cardId == 0x0338)
-    return (u8 *)sMaskOfRestrictName;
+    return (u8 *)sDoubleSummonName;
   if (cardId == 0x0339)
-    return (u8 *)sFairyBoxName;
+    return (u8 *)sObnoxiousCelticGuardianName;
   if (cardId == 0x033A)
-    return (u8 *)sCostDownName;
+    return (u8 *)sMaskOfRestrictName;
   if (cardId == 0x033B)
-    return (u8 *)sAncientRulesName;
+    return (u8 *)sFairyBoxName;
   if (cardId == 0x033C)
-    return (u8 *)sMagicJammerName;
+    return (u8 *)sCostDownName;
   if (cardId == 0x033D)
-    return (u8 *)sSealOfOrichalcosName;
+    return (u8 *)sAncientRulesName;
   if (cardId == 0x033E)
-    return (u8 *)sFamiliarKnightName;
+    return (u8 *)sMagicJammerName;
   if (cardId == 0x033F)
-    return (u8 *)sRiryokuName;
+    return (u8 *)sSealOfOrichalcosName;
   if (cardId == 0x0340)
-    return (u8 *)sSpearDragonName;
+    return (u8 *)sFamiliarKnightName;
   if (cardId == 0x0341)
-    return (u8 *)sSagesStoneName;
+    return (u8 *)sRiryokuName;
   if (cardId == 0x0342)
-    return (u8 *)sBowganianName;
+    return (u8 *)sSpearDragonName;
   if (cardId == 0x0343)
-    return (u8 *)sDarkMagicCurtainName;
+    return (u8 *)sSagesStoneName;
   if (cardId == 0x0344)
-    return (u8 *)sCatsEarTribeName;
+    return (u8 *)sBowganianName;
   if (cardId == 0x0345)
-    return (u8 *)sCureMermaidName;
+    return (u8 *)sDarkMagicCurtainName;
   if (cardId == 0x0346)
-    return (u8 *)sDesKoalaName;
+    return (u8 *)sCatsEarTribeName;
   if (cardId == 0x0347)
-    return (u8 *)sSkillDrainName;
+    return (u8 *)sCureMermaidName;
   if (cardId == 0x0348)
-    return (u8 *)sGuardianTreasureName;
+    return (u8 *)sDesKoalaName;
   if (cardId == 0x0349)
-    return (u8 *)sJarOfGreedName;
+    return (u8 *)sSkillDrainName;
   if (cardId == 0x034A)
-    return (u8 *)sMadSwordBeastName;
+    return (u8 *)sGuardianTreasureName;
   if (cardId == 0x034B)
-    return (u8 *)sOjamaTrioName;
+    return (u8 *)sJarOfGreedName;
   if (cardId == 0x034C)
-    return (u8 *)sLusterDragonName;
+    return (u8 *)sMadSwordBeastName;
   if (cardId == 0x034D)
-    return (u8 *)sMysticalShineBallName;
+    return (u8 *)sOjamaTrioName;
   if (cardId == 0x034E)
-    return (u8 *)sGoblinThiefName;
+    return (u8 *)sLusterDragonName;
   if (cardId == 0x034F)
-    return (u8 *)sHayabusaKnightName;
+    return (u8 *)sMysticalShineBallName;
   if (cardId == 0x0350)
-    return (u8 *)sMagicCylinderName;
+    return (u8 *)sGoblinThiefName;
   if (cardId == 0x0351)
-    return (u8 *)sBlockAttackName;
+    return (u8 *)sHayabusaKnightName;
   if (cardId == 0x0352)
-    return (u8 *)sDelinquentDuoName;
+    return (u8 *)sMagicCylinderName;
   if (cardId == 0x0353)
-    return (u8 *)sDrainingShieldName;
+    return (u8 *)sBlockAttackName;
   if (cardId == 0x0354)
-    return (u8 *)sMeteorOfDestructionName;
+    return (u8 *)sDelinquentDuoName;
   if (cardId == 0x0355)
-    return (u8 *)sTollName;
+    return (u8 *)sDrainingShieldName;
   if (cardId == 0x0356)
-    return (u8 *)sRainOfMercyName;
+    return (u8 *)sMeteorOfDestructionName;
   if (cardId == 0x0357)
-    return (u8 *)sSolarFlareDragonName;
+    return (u8 *)sTollName;
   if (cardId == 0x0358)
-    return (u8 *)sYataGarasuName;
+    return (u8 *)sRainOfMercyName;
   if (cardId == 0x0359)
-    return (u8 *)sUpstartGoblinName;
+    return (u8 *)sSolarFlareDragonName;
   if (cardId == 0x035A)
-    return (u8 *)sNegateAttackName;
+    return (u8 *)sYataGarasuName;
   if (cardId == 0x035B)
-    return (u8 *)sReloadName;
+    return (u8 *)sUpstartGoblinName;
   if (cardId == 0x035C)
-    return (u8 *)sMaraudingCaptainName;
+    return (u8 *)sNegateAttackName;
   if (cardId == 0x035D)
-    return (u8 *)sSecretBarrelName;
+    return (u8 *)sReloadName;
   if (cardId == 0x035E)
-    return (u8 *)sRobbinGoblinName;
+    return (u8 *)sMaraudingCaptainName;
   if (cardId == 0x035F)
-    return (u8 *)sRobbinZombieName;
+    return (u8 *)sSecretBarrelName;
   if (cardId == 0x0360)
-    return (u8 *)sCallOfTheHauntedName;
+    return (u8 *)sRobbinGoblinName;
   if (cardId == 0x0361)
-    return (u8 *)sKaiserGliderName;
+    return (u8 *)sRobbinZombieName;
   if (cardId == 0x0362)
-    return (u8 *)sPiranhaArmyName;
+    return (u8 *)sCallOfTheHauntedName;
   if (cardId == 0x0363)
-    return (u8 *)sMoisterCreatureName;
+    return (u8 *)sKaiserGliderName;
   if (cardId == 0x0364)
-    return (u8 *)sWhiteMagicianPikeruName;
+    return (u8 *)sPiranhaArmyName;
   if (cardId == 0x0365)
-    return (u8 *)sEbonMagicianCurranName;
+    return (u8 *)sMoisterCreatureName;
   if (cardId == 0x0366)
-    return (u8 *)sWeatherReportName;
+    return (u8 *)sWhiteMagicianPikeruName;
   if (cardId == 0x0367)
-    return (u8 *)sWarriorOfZeraName;
+    return (u8 *)sEbonMagicianCurranName;
   if (cardId == 0x0368)
-    return (u8 *)sTimeSealName;
+    return (u8 *)sWeatherReportName;
   if (cardId == 0x0369)
-    return (u8 *)sThousandEnergyName;
+    return (u8 *)sWarriorOfZeraName;
   if (cardId == 0x036A)
-    return (u8 *)sTheDarkDoorName;
+    return (u8 *)sTimeSealName;
   if (cardId == 0x036B)
-    return (u8 *)sSwiftGaiaTheFierceKnightName;
+    return (u8 *)sThousandEnergyName;
   if (cardId == 0x036C)
-    return (u8 *)sSelfDestructButtonName;
+    return (u8 *)sTheDarkDoorName;
   if (cardId == 0x036D)
-    return (u8 *)sSkullInvitationName;
+    return (u8 *)sSwiftGaiaTheFierceKnightName;
   if (cardId == 0x036E)
-    return (u8 *)sNightmareHorseName;
+    return (u8 *)sSelfDestructButtonName;
   if (cardId == 0x036F)
-    return (u8 *)sVampireBabyName;
+    return (u8 *)sSkullInvitationName;
   if (cardId == 0x0370)
-    return (u8 *)sTheForcefulSentryName;
+    return (u8 *)sNightmareHorseName;
   if (cardId == 0x0371)
-    return (u8 *)sTerrorkingSalmonName;
+    return (u8 *)sVampireBabyName;
   if (cardId == 0x0372)
-    return (u8 *)sSasukeSamuraiName;
+    return (u8 *)sTheForcefulSentryName;
   if (cardId == 0x0373)
-    return (u8 *)sMaryokutaiName;
+    return (u8 *)sTerrorkingSalmonName;
   if (cardId == 0x0374)
-    return (u8 *)sMermaidKnightName;
+    return (u8 *)sSasukeSamuraiName;
   if (cardId == 0x0375)
-    return (u8 *)sMefistTheInfernalGeneralName;
+    return (u8 *)sMaryokutaiName;
   if (cardId == 0x0376)
-    return (u8 *)sGuardianAngelJoanName;
+    return (u8 *)sMermaidKnightName;
   if (cardId == 0x0377)
-    return (u8 *)sPetenTheDarkClownName;
+    return (u8 *)sMefistTheInfernalGeneralName;
   if (cardId == 0x0378)
-    return (u8 *)sLimiterRemovalName;
+    return (u8 *)sGuardianAngelJoanName;
   if (cardId == 0x0379)
-    return (u8 *)sJustDesertsName;
+    return (u8 *)sPetenTheDarkClownName;
   if (cardId == 0x037A)
-    return (u8 *)sGilasaurusName;
+    return (u8 *)sLimiterRemovalName;
   if (cardId == 0x037B)
-    return (u8 *)sGravityBindName;
+    return (u8 *)sJustDesertsName;
   if (cardId == 0x037C)
-    return (u8 *)sGiftOfTheMysticalElfName;
+    return (u8 *)sGilasaurusName;
   if (cardId == 0x037D)
-    return (u8 *)sRecklessGreedName;
+    return (u8 *)sGravityBindName;
   if (cardId == 0x037E)
-    return (u8 *)sAirknightParshathName;
+    return (u8 *)sGiftOfTheMysticalElfName;
   if (cardId == 0x037F)
-    return (u8 *)sAmphibiousBugrothMk3Name;
+    return (u8 *)sRecklessGreedName;
   if (cardId == 0x0380)
-    return (u8 *)sBlackTyrannoName;
+    return (u8 *)sAirknightParshathName;
   if (cardId == 0x0381)
-    return (u8 *)sTheAgentOfCreationVenusName;
+    return (u8 *)sAmphibiousBugrothMk3Name;
   if (cardId == 0x0382)
-    return (u8 *)sBlastingTheRuinsName;
+    return (u8 *)sBlackTyrannoName;
   if (cardId == 0x0383)
-    return (u8 *)sCurseOfDarknessName;
+    return (u8 *)sTheAgentOfCreationVenusName;
   if (cardId == 0x0384)
-    return (u8 *)sCoffinSellerName;
+    return (u8 *)sBlastingTheRuinsName;
   if (cardId == 0x0385)
-    return (u8 *)sCardDestructionName;
+    return (u8 *)sCurseOfDarknessName;
   if (cardId == 0x0386)
-    return (u8 *)sDarkRoomOfNightmareName;
+    return (u8 *)sCoffinSellerName;
   if (cardId == 0x0387)
-    return (u8 *)sDarkDriceratopsName;
+    return (u8 *)sCardDestructionName;
   if (cardId == 0x0388)
-    return (u8 *)sGracefulCharityName;
+    return (u8 *)sDarkRoomOfNightmareName;
   if (cardId == 0x0389)
-    return (u8 *)sGreatMajuGarzettName;
+    return (u8 *)sDarkDriceratopsName;
   if (cardId == 0x038A)
-    return (u8 *)sTrianglePowerName;
+    return (u8 *)sGracefulCharityName;
   if (cardId == 0x038B)
-    return (u8 *)sTwinSwordsOfFlashingLightTryceName;
+    return (u8 *)sGreatMajuGarzettName;
   if (cardId == 0x038C)
-    return (u8 *)sThousandKnivesName;
+    return (u8 *)sTrianglePowerName;
   if (cardId == 0x038D)
-    return (u8 *)sSoulTakerName;
+    return (u8 *)sTwinSwordsOfFlashingLightTryceName;
   if (cardId == 0x038E)
-    return (u8 *)sSolarRayName;
+    return (u8 *)sThousandKnivesName;
   if (cardId == 0x038F)
-    return (u8 *)sSolemnWishesName;
+    return (u8 *)sSoulTakerName;
   if (cardId == 0x0390)
-    return (u8 *)sStealthBirdName;
+    return (u8 *)sSolarRayName;
   if (cardId == 0x0391)
-    return (u8 *)sNeedleBurrowerName;
+    return (u8 *)sSolemnWishesName;
   if (cardId == 0x0392)
-    return (u8 *)sKa2DesScissorsName;
+    return (u8 *)sStealthBirdName;
   if (cardId == 0x0393)
-    return (u8 *)sImperialOrderName;
+    return (u8 *)sNeedleBurrowerName;
   if (cardId == 0x0394)
-    return (u8 *)sGrenMajuDaEizaName;
+    return (u8 *)sKa2DesScissorsName;
   if (cardId == 0x0395)
-    return (u8 *)sRoyalDecreeName;
+    return (u8 *)sImperialOrderName;
   if (cardId == 0x0396)
-    return (u8 *)sReaperOnTheNightmareName;
+    return (u8 *)sGrenMajuDaEizaName;
   if (cardId == 0x0397)
-    return (u8 *)sNegativeEnergyName;
+    return (u8 *)sRoyalDecreeName;
   if (cardId == 0x0398)
-    return (u8 *)sMatazaTheZapperName;
+    return (u8 *)sReaperOnTheNightmareName;
   if (cardId == 0x0399)
-    return (u8 *)sDoubleCostonName;
+    return (u8 *)sNegativeEnergyName;
   if (cardId == 0x039A)
-    return (u8 *)sPreciousCardsFromBeyondName;
+    return (u8 *)sMatazaTheZapperName;
   if (cardId == 0x039B)
-    return (u8 *)sTyrantDragonName;
+    return (u8 *)sDoubleCostonName;
   if (cardId == 0x039C)
-    return (u8 *)sFinalCountdownName;
+    return (u8 *)sPreciousCardsFromBeyondName;
   if (cardId == 0x039D)
-    return (u8 *)sAbsorbingKidFromTheSkyName;
+    return (u8 *)sTyrantDragonName;
   if (cardId == 0x039E)
-    return (u8 *)sArsenalBugName;
+    return (u8 *)sFinalCountdownName;
   if (cardId == 0x039F)
-    return (u8 *)sBurningLandName;
+    return (u8 *)sAbsorbingKidFromTheSkyName;
   if (cardId == 0x03A0)
-    return (u8 *)sBattleFootballerName;
+    return (u8 *)sArsenalBugName;
   if (cardId == 0x03A1)
-    return (u8 *)sDancingFairyName;
+    return (u8 *)sBurningLandName;
   if (cardId == 0x03A2)
-    return (u8 *)sSpiritOfTheBreezeName;
+    return (u8 *)sBattleFootballerName;
   if (cardId == 0x03A3)
-    return (u8 *)sDropOffName;
+    return (u8 *)sDancingFairyName;
   if (cardId == 0x03A4)
-    return (u8 *)sGoblinKingName;
+    return (u8 *)sSpiritOfTheBreezeName;
   if (cardId == 0x03A5)
-    return (u8 *)sGranadoraName;
+    return (u8 *)sDropOffName;
   if (cardId == 0x03A6)
-    return (u8 *)sHyperHammerheadName;
+    return (u8 *)sGoblinKingName;
   if (cardId == 0x03A7)
-    return (u8 *)sGyakuGirePandaName;
+    return (u8 *)sGranadoraName;
   if (cardId == 0x03A8)
-    return (u8 *)sGracefulDiceName;
+    return (u8 *)sHyperHammerheadName;
   if (cardId == 0x03A9)
-    return (u8 *)sBerserkGorillaName;
+    return (u8 *)sGyakuGirePandaName;
   if (cardId == 0x03AA)
-    return (u8 *)sChaosGreedName;
+    return (u8 *)sGracefulDiceName;
   if (cardId == 0x03AB)
-    return (u8 *)sBookOfMoonName;
+    return (u8 *)sBerserkGorillaName;
   if (cardId == 0x03AC)
-    return (u8 *)sBurningAlgaeName;
+    return (u8 *)sChaosGreedName;
   if (cardId == 0x03AD)
-    return (u8 *)sDarklordMarieName;
+    return (u8 *)sBookOfMoonName;
   if (cardId == 0x03AE)
-    return (u8 *)sFenrirName;
+    return (u8 *)sBurningAlgaeName;
   if (cardId == 0x03AF)
-    return (u8 *)sMagicalMerchantName;
+    return (u8 *)sDarklordMarieName;
   if (cardId == 0x03B0)
-    return (u8 *)sRaregoldArmorName;
+    return (u8 *)sFenrirName;
   if (cardId == 0x03B1)
-    return (u8 *)sSpiritReaperName;
+    return (u8 *)sMagicalMerchantName;
   if (cardId == 0x03B2)
-    return (u8 *)sThunderCrashName;
+    return (u8 *)sRaregoldArmorName;
   if (cardId == 0x03B3)
-    return (u8 *)sTorpedoFishName;
+    return (u8 *)sSpiritReaperName;
   if (cardId == 0x03B4)
-    return (u8 *)sSevenToolsOfTheBanditName;
+    return (u8 *)sThunderCrashName;
   if (cardId == 0x03B5)
-    return (u8 *)sRivalryOfWarlordsName;
+    return (u8 *)sTorpedoFishName;
   if (cardId == 0x03B6)
-    return (u8 *)sRingOfDestructionName;
+    return (u8 *)sSevenToolsOfTheBanditName;
   if (cardId == 0x03B7)
-    return (u8 *)sSasukeSamurai2Name;
+    return (u8 *)sRivalryOfWarlordsName;
   if (cardId == 0x03B8)
-    return (u8 *)sSasukeSamurai3Name;
+    return (u8 *)sRingOfDestructionName;
   if (cardId == 0x03B9)
-    return (u8 *)sServantOfCatabolismName;
+    return (u8 *)sSasukeSamurai2Name;
   if (cardId == 0x03BA)
-    return (u8 *)sManThroTroName;
+    return (u8 *)sSasukeSamurai3Name;
   if (cardId == 0x03BB)
-    return (u8 *)sLevelLimitAreaBName;
+    return (u8 *)sServantOfCatabolismName;
   if (cardId == 0x03BC)
-    return (u8 *)sSpiritRyuName;
+    return (u8 *)sManThroTroName;
   if (cardId == 0x03BD)
-    return (u8 *)sAmazonessTigerName;
+    return (u8 *)sLevelLimitAreaBName;
   if (cardId == 0x03BE)
-    return (u8 *)sBlastHeldByATributeName;
+    return (u8 *)sSpiritRyuName;
   if (cardId == 0x03BF)
-    return (u8 *)sDDWarriorName;
+    return (u8 *)sAmazonessTigerName;
   if (cardId == 0x03C0)
-    return (u8 *)sConfiscationName;
+    return (u8 *)sBlastHeldByATributeName;
   if (cardId == 0x03C1)
-    return (u8 *)sBreakerTheMagicalWarriorName;
+    return (u8 *)sDDWarriorName;
   if (cardId == 0x03C2)
-    return (u8 *)sDesKangarooName;
+    return (u8 *)sConfiscationName;
   if (cardId == 0x03C3)
-    return (u8 *)sDrillagoName;
+    return (u8 *)sBreakerTheMagicalWarriorName;
   if (cardId == 0x03C4)
-    return (u8 *)sDarkSnakeSyndromeName;
+    return (u8 *)sDesKangarooName;
   if (cardId == 0x03C5)
-    return (u8 *)sJarRobberName;
+    return (u8 *)sDrillagoName;
   if (cardId == 0x03C6)
-    return (u8 *)sGravekeepersServantName;
+    return (u8 *)sDarkSnakeSyndromeName;
   if (cardId == 0x03C7)
-    return (u8 *)sDiceJarName;
+    return (u8 *)sJarRobberName;
   if (cardId == 0x03C8)
-    return (u8 *)sKnightsTitleName;
+    return (u8 *)sGravekeepersServantName;
   if (cardId == 0x03C9)
-    return (u8 *)sJowlsOfDarkDemiseName;
+    return (u8 *)sDiceJarName;
   if (cardId == 0x03CA)
-    return (u8 *)sKishidoSpiritName;
+    return (u8 *)sKnightsTitleName;
   if (cardId == 0x03CB)
-    return (u8 *)sPossessedDarkSoulName;
+    return (u8 *)sJowlsOfDarkDemiseName;
   if (cardId == 0x03CC)
-    return (u8 *)sRoyalKnightName;
+    return (u8 *)sKishidoSpiritName;
   if (cardId == 0x03CD)
-    return (u8 *)sTheThingInTheCraterName;
+    return (u8 *)sPossessedDarkSoulName;
   if (cardId == 0x03CE)
-    return (u8 *)sCreatureSwapName;
+    return (u8 *)sRoyalKnightName;
   if (cardId == 0x03CF)
-    return (u8 *)sLesserFiendName;
+    return (u8 *)sTheThingInTheCraterName;
   if (cardId == 0x03D0)
-    return (u8 *)sSpiritOfThePotOfGreedName;
+    return (u8 *)sCreatureSwapName;
   if (cardId == 0x03D1)
-    return (u8 *)sZaborgTheThunderMonarchName;
+    return (u8 *)sLesserFiendName;
   if (cardId == 0x03D2)
-    return (u8 *)sBottomlessShiftingSandName;
+    return (u8 *)sSpiritOfThePotOfGreedName;
   if (cardId == 0x03D3)
-    return (u8 *)sFirePrincessName;
+    return (u8 *)sZaborgTheThunderMonarchName;
   if (cardId == 0x03D4)
-    return (u8 *)sInvaderOfTheThroneName;
+    return (u8 *)sBottomlessShiftingSandName;
   if (cardId == 0x03D5)
-    return (u8 *)sTheFluteOfSummoningDragonName;
+    return (u8 *)sFirePrincessName;
   if (cardId == 0x03D6)
-    return (u8 *)sSpiritCallerName;
+    return (u8 *)sInvaderOfTheThroneName;
   if (cardId == 0x03D7)
-    return (u8 *)sVengefulBogSpiritName;
+    return (u8 *)sTheFluteOfSummoningDragonName;
   if (cardId == 0x03D8)
-    return (u8 *)sWallOfRevealingLightName;
+    return (u8 *)sSpiritCallerName;
   if (cardId == 0x03D9)
-    return (u8 *)sWorldSuppressionName;
+    return (u8 *)sVengefulBogSpiritName;
   if (cardId == 0x03DA)
-    return (u8 *)sRyuKishinClownName;
+    return (u8 *)sWallOfRevealingLightName;
   if (cardId == 0x03DB)
-    return (u8 *)sDarkDustSpiritName;
+    return (u8 *)sWorldSuppressionName;
   if (cardId == 0x03DC)
-    return (u8 *)sGhostKnightOfJackalName;
+    return (u8 *)sRyuKishinClownName;
   if (cardId == 0x03DD)
-    return (u8 *)sKaiserColosseumName;
+    return (u8 *)sDarkDustSpiritName;
   if (cardId == 0x03DE)
-    return (u8 *)sNightmareWheelName;
+    return (u8 *)sGhostKnightOfJackalName;
   if (cardId == 0x03DF)
-    return (u8 *)sMirrorWallName;
+    return (u8 *)sKaiserColosseumName;
   if (cardId == 0x03E0)
-    return (u8 *)sMajuGarzettName;
+    return (u8 *)sNightmareWheelName;
   if (cardId == 0x03E1)
-    return (u8 *)sDustTornadoName;
+    return (u8 *)sMirrorWallName;
   if (cardId == 0x03E2)
-    return (u8 *)sEctoplasmerName;
+    return (u8 *)sMajuGarzettName;
   if (cardId == 0x03E3)
-    return (u8 *)sLeviaDragonDaedalusName;
+    return (u8 *)sDustTornadoName;
   if (cardId == 0x03E4)
-    return (u8 *)sThebanNightmareName;
+    return (u8 *)sEctoplasmerName;
   if (cardId == 0x03E5)
-    return (u8 *)sBigBangShotName;
+    return (u8 *)sLeviaDragonDaedalusName;
   if (cardId == 0x03E6)
-    return (u8 *)sPolymerizationName;
+    return (u8 *)sThebanNightmareName;
   if (cardId == 0x03E7)
-    return (u8 *)sCyberDragonName;
+    return (u8 *)sBigBangShotName;
   if (cardId == 0x03E8)
-    return (u8 *)sCyberTwinDragonName;
+    return (u8 *)sPolymerizationName;
   if (cardId == 0x03E9)
-    return (u8 *)sCyberEndDragonName;
+    return (u8 *)sCyberDragonName;
   if (cardId == 0x03EA)
-    return (u8 *)sCaiusTheShadowMonarchName;
+    return (u8 *)sCyberTwinDragonName;
   if (cardId == 0x03EB)
-    return (u8 *)sMobiusTheFrostMonarchName;
+    return (u8 *)sCyberEndDragonName;
   if (cardId == 0x03EC)
-    return (u8 *)sProtoCyberDragonName;
+    return (u8 *)sCaiusTheShadowMonarchName;
   if (cardId == 0x03ED)
-    return (u8 *)sAmazonessArcherName;
+    return (u8 *)sMobiusTheFrostMonarchName;
   if (cardId == 0x03EE)
-    return (u8 *)sElementalHeroAvianName;
+    return (u8 *)sProtoCyberDragonName;
   if (cardId == 0x03EF)
-    return (u8 *)sElementalHeroBurstinatrixName;
+    return (u8 *)sAmazonessArcherName;
   if (cardId == 0x03F0)
-    return (u8 *)sElementalHeroSparkmanName;
+    return (u8 *)sElementalHeroAvianName;
   if (cardId == 0x03F1)
-    return (u8 *)sElementalHeroBubblemanName;
+    return (u8 *)sElementalHeroBurstinatrixName;
   if (cardId == 0x03F2)
-    return (u8 *)sElementalHeroWildheartName;
+    return (u8 *)sElementalHeroSparkmanName;
   if (cardId == 0x03F3)
-    return (u8 *)sElementalHeroBladedgeName;
+    return (u8 *)sElementalHeroBubblemanName;
   if (cardId == 0x03F4)
-    return (u8 *)sElementalHeroClaymanName;
+    return (u8 *)sElementalHeroWildheartName;
   if (cardId == 0x03F5)
-    return (u8 *)sElementalHeroMudballmanName;
+    return (u8 *)sElementalHeroBladedgeName;
   if (cardId == 0x03F6)
-    return (u8 *)sHarpieLady1Name;
+    return (u8 *)sElementalHeroClaymanName;
   if (cardId == 0x03F7)
-    return (u8 *)sHarpieLady2Name;
+    return (u8 *)sElementalHeroMudballmanName;
   if (cardId == 0x03F8)
-    return (u8 *)sHarpieLady3Name;
+    return (u8 *)sHarpieLady1Name;
   if (cardId == 0x03F9)
-    return (u8 *)sSpellEconomicsName;
+    return (u8 *)sHarpieLady2Name;
   if (cardId == 0x03FA)
-    return (u8 *)sTheSanctuaryInTheSkyName;
+    return (u8 *)sHarpieLady3Name;
   if (cardId == 0x03FB)
-    return (u8 *)sMirrorForceName;
+    return (u8 *)sSpellEconomicsName;
   if (cardId == 0x03FC)
-    return (u8 *)sLevelLimitAreaAName;
+    return (u8 *)sTheSanctuaryInTheSkyName;
   if (cardId == 0x03FD)
-    return (u8 *)sBlowbackDragonName;
+    return (u8 *)sMirrorForceName;
   if (cardId == 0x03FE)
-    return (u8 *)sChaosCommandMagicianName;
+    return (u8 *)sLevelLimitAreaAName;
   if (cardId == 0x03FF)
-    return (u8 *)sBookOfLifeName;
+    return (u8 *)sBlueEyesChaosDragonName;
   if (cardId == 0x0400)
-    return (u8 *)sBookOfTaiyouName;
+    return (u8 *)sBlowbackDragonName;
   if (cardId == 0x0401)
-    return (u8 *)sDeFusionName;
+    return (u8 *)sChaosCommandMagicianName;
   if (cardId == 0x0402)
-    return (u8 *)sDiffusionWaveMotionName;
+    return (u8 *)sBookOfLifeName;
   if (cardId == 0x0403)
-    return (u8 *)sAutonomousActionUnitName;
+    return (u8 *)sBookOfTaiyouName;
   if (cardId == 0x0404)
-    return (u8 *)sElementalHeroRampartBlasterName;
+    return (u8 *)sDeFusionName;
   if (cardId == 0x0405)
-    return (u8 *)sALegendaryOceanName;
+    return (u8 *)sDiffusionWaveMotionName;
   if (cardId == 0x0406)
-    return (u8 *)sDarkMagicianOfChaosName;
+    return (u8 *)sAutonomousActionUnitName;
   if (cardId == 0x0407)
-    return (u8 *)sDedicationThroughLightAndDarknessName;
+    return (u8 *)sElementalHeroRampartBlasterName;
   if (cardId == 0x0408)
-    return (u8 *)sElementalHeroSteamHealerName;
+    return (u8 *)sALegendaryOceanName;
   if (cardId == 0x0409)
-    return (u8 *)sElementalHeroPhoenixEnforcerName;
+    return (u8 *)sDarkMagicianOfChaosName;
   if (cardId == 0x040A)
-    return (u8 *)sElementalHeroShiningPhoenixEnforcerName;
+    return (u8 *)sDedicationThroughLightAndDarknessName;
   if (cardId == 0x040B)
-    return (u8 *)sElementalHeroFlameWingmanName;
+    return (u8 *)sElementalHeroSteamHealerName;
   if (cardId == 0x040C)
-    return (u8 *)sElementalHeroShiningFlareWingmanName;
+    return (u8 *)sElementalHeroPhoenixEnforcerName;
   if (cardId == 0x040D)
-    return (u8 *)sElementalHeroTempestName;
+    return (u8 *)sElementalHeroShiningPhoenixEnforcerName;
   if (cardId == 0x040E)
-    return (u8 *)sElementalHeroWildedgeName;
+    return (u8 *)sElementalHeroFlameWingmanName;
   if (cardId == 0x040F)
-    return (u8 *)sElementalHeroThunderGiantName;
+    return (u8 *)sElementalHeroShiningFlareWingmanName;
   if (cardId == 0x0410)
-    return (u8 *)sElementalHeroMarinerName;
+    return (u8 *)sElementalHeroTempestName;
   if (cardId == 0x0411)
-    return (u8 *)sElementalHeroElectrumName;
+    return (u8 *)sElementalHeroWildedgeName;
   if (cardId == 0x0412)
-    return (u8 *)sElementalHeroNecroshadeName;
+    return (u8 *)sElementalHeroThunderGiantName;
   if (cardId == 0x0413)
-    return (u8 *)sMiracleFusionName;
+    return (u8 *)sElementalHeroMarinerName;
   if (cardId == 0x0414)
-    return (u8 *)sTheAgentOfForceMarsName;
+    return (u8 *)sElementalHeroElectrumName;
   if (cardId == 0x0415)
-    return (u8 *)sChaosEmperorDragonEnvoyOfTheEndName;
+    return (u8 *)sElementalHeroNecroshadeName;
   if (cardId == 0x0416)
-    return (u8 *)sBlackLusterSoldierEnvoyOfTheBeginningName;
+    return (u8 *)sMiracleFusionName;
   if (cardId == 0x0417)
-    return (u8 *)sElementalHeroNeosName;
+    return (u8 *)sTheAgentOfForceMarsName;
   if (cardId == 0x0418)
-    return (u8 *)sElementalHeroWoodsmanName;
+    return (u8 *)sChaosEmperorDragonEnvoyOfTheEndName;
   if (cardId == 0x0419)
-    return (u8 *)sElementalHeroOceanName;
+    return (u8 *)sBlackLusterSoldierEnvoyOfTheBeginningName;
   if (cardId == 0x041A)
-    return (u8 *)sElementalHeroHeatName;
+    return (u8 *)sElementalHeroNeosName;
   if (cardId == 0x041B)
-    return (u8 *)sElementalHeroLadyHeatName;
+    return (u8 *)sElementalHeroWoodsmanName;
   if (cardId == 0x041C)
-    return (u8 *)sElementalHeroNeosAliusName;
+    return (u8 *)sElementalHeroOceanName;
   if (cardId == 0x041D)
-    return (u8 *)sElementalHeroGreatTornadoName;
+    return (u8 *)sElementalHeroHeatName;
   if (cardId == 0x041E)
-    return (u8 *)sElementalHeroTerraFirmaName;
+    return (u8 *)sElementalHeroLadyHeatName;
   if (cardId == 0x041F)
-    return (u8 *)sElementalHeroKnospeName;
+    return (u8 *)sElementalHeroNeosAliusName;
   if (cardId == 0x0420)
-    return (u8 *)sElementalHeroPoisonRoseName;
+    return (u8 *)sElementalHeroGreatTornadoName;
   if (cardId == 0x0421)
-    return (u8 *)sElementalHeroAbsoluteZeroName;
+    return (u8 *)sElementalHeroTerraFirmaName;
   if (cardId == 0x0422)
-    return (u8 *)sElementalHeroWildWingmanName;
+    return (u8 *)sElementalHeroKnospeName;
   if (cardId == 0x0423)
-    return (u8 *)sElementalHeroVolticName;
+    return (u8 *)sElementalHeroPoisonRoseName;
   if (cardId == 0x0424)
-    return (u8 *)sElementalHeroFlashName;
+    return (u8 *)sElementalHeroAbsoluteZeroName;
   if (cardId == 0x0425)
-    return (u8 *)sElementalHeroGaiaName;
+    return (u8 *)sElementalHeroWildWingmanName;
   if (cardId == 0x0426)
-    return (u8 *)sElementalHeroEscuridaoName;
+    return (u8 *)sElementalHeroVolticName;
   if (cardId == 0x0427)
-    return (u8 *)sElementalHeroTheShiningName;
+    return (u8 *)sElementalHeroFlashName;
   if (cardId == 0x0428)
-    return (u8 *)sElementalHeroInfernoName;
+    return (u8 *)sElementalHeroGaiaName;
   if (cardId == 0x0429)
-    return (u8 *)sElementalHeroNecroidShamanName;
+    return (u8 *)sElementalHeroEscuridaoName;
   if (cardId == 0x042A)
-    return (u8 *)sElementalHeroPlasmaViceName;
+    return (u8 *)sElementalHeroTheShiningName;
   if (cardId == 0x042B)
-    return (u8 *)sFusionRecoveryName;
+    return (u8 *)sElementalHeroInfernoName;
   if (cardId == 0x042C)
-    return (u8 *)sSkyscraperName;
+    return (u8 *)sElementalHeroNecroidShamanName;
   if (cardId == 0x042D)
-    return (u8 *)sHHeatedHeartName;
+    return (u8 *)sElementalHeroPlasmaViceName;
   if (cardId == 0x042E)
-    return (u8 *)sEEmergencyCallName;
+    return (u8 *)sFusionRecoveryName;
   if (cardId == 0x042F)
-    return (u8 *)sRRighteousJusticeName;
+    return (u8 *)sSkyscraperName;
   if (cardId == 0x0430)
-    return (u8 *)sOOversoulName;
+    return (u8 *)sHHeatedHeartName;
   if (cardId == 0x0431)
-    return (u8 *)sFutureFusionName;
+    return (u8 *)sEEmergencyCallName;
   if (cardId == 0x0432)
-    return (u8 *)sElementalHeroCaptainGoldName;
+    return (u8 *)sRRighteousJusticeName;
   if (cardId == 0x0433)
-    return (u8 *)sElementalHeroIceEdgeName;
+    return (u8 *)sOOversoulName;
   if (cardId == 0x0434)
-    return (u8 *)sElementalHeroBlazemanName;
+    return (u8 *)sFutureFusionName;
   if (cardId == 0x0435)
-    return (u8 *)sElementalHeroStratosName;
+    return (u8 *)sElementalHeroCaptainGoldName;
   if (cardId == 0x0436)
-    return (u8 *)sChimeratechOverdragonName;
+    return (u8 *)sElementalHeroIceEdgeName;
   if (cardId == 0x0437)
-    return (u8 *)sCyberneticFusionSupportName;
+    return (u8 *)sElementalHeroBlazemanName;
   if (cardId == 0x0438)
-    return (u8 *)sOverloadFusionName;
+    return (u8 *)sElementalHeroStratosName;
   if (cardId == 0x0439)
-    return (u8 *)sPowerBondName;
+    return (u8 *)sChimeratechOverdragonName;
   if (cardId == 0x043A)
-    return (u8 *)sFusionSageName;
+    return (u8 *)sCyberneticFusionSupportName;
   if (cardId == 0x043B)
-    return (u8 *)sTheTyrantNeptuneName;
+    return (u8 *)sOverloadFusionName;
   if (cardId == 0x043C)
-    return (u8 *)sTheSplendidVenusName;
+    return (u8 *)sPowerBondName;
   if (cardId == 0x043D)
-    return (u8 *)sTheBigSaturnName;
+    return (u8 *)sFusionSageName;
   if (cardId == 0x043E)
-    return (u8 *)sTheTripperMercuryName;
+    return (u8 *)sLyriluscIndependentNightingaleName;
   if (cardId == 0x043F)
-    return (u8 *)sTheGrandJupiterName;
+    return (u8 *)sTheTyrantNeptuneName;
   if (cardId == 0x0440)
-    return (u8 *)sTheDespairUranusName;
+    return (u8 *)sTheSplendidVenusName;
   if (cardId == 0x0441)
-    return (u8 *)sTheBlazingMarsName;
+    return (u8 *)sTheBigSaturnName;
   if (cardId == 0x0442)
-    return (u8 *)sTheSuppressionPlutoName;
+    return (u8 *)sTheTripperMercuryName;
   if (cardId == 0x0443)
-    return (u8 *)sTheSupremacySunName;
+    return (u8 *)sTheGrandJupiterName;
   if (cardId == 0x0444)
-    return (u8 *)sMightyAngelVirchName;
+    return (u8 *)sTheDespairUranusName;
   if (cardId == 0x0445)
-    return (u8 *)sTinyAngelName;
+    return (u8 *)sTheBlazingMarsName;
   if (cardId == 0x0446)
-    return (u8 *)sZerielName;
+    return (u8 *)sTheSuppressionPlutoName;
   if (cardId == 0x0447)
-    return (u8 *)sShatielName;
+    return (u8 *)sTheSupremacySunName;
   if (cardId == 0x0448)
-    return (u8 *)sSeraphimBlasterName;
+    return (u8 *)sMightyAngelVirchName;
   if (cardId == 0x0449)
-    return (u8 *)sIofielName;
+    return (u8 *)sTinyAngelName;
   if (cardId == 0x044A)
-    return (u8 *)sArchlordKristyaName;
+    return (u8 *)sZerielName;
   if (cardId == 0x044B)
-    return (u8 *)sTethysGoddessOfLightName;
+    return (u8 *)sShatielName;
   if (cardId == 0x044C)
-    return (u8 *)sAthenaName;
+    return (u8 *)sSeraphimBlasterName;
   if (cardId == 0x044D)
-    return (u8 *)sValhallaHallOfTheFallenName;
+    return (u8 *)sIofielName;
   if (cardId == 0x044E)
-    return (u8 *)sAngelsTearName;
+    return (u8 *)sArchlordKristyaName;
   if (cardId == 0x044F)
-    return (u8 *)sDivineSanctuaryName;
+    return (u8 *)sTethysGoddessOfLightName;
   if (cardId == 0x0450)
-    return (u8 *)sCourtOfJusticeName;
+    return (u8 *)sAthenaName;
   if (cardId == 0x0451)
-    return (u8 *)sHecatriceName;
+    return (u8 *)sValhallaHallOfTheFallenName;
   if (cardId == 0x0452)
-    return (u8 *)sPrematureBurialName;
+    return (u8 *)sAngelsTearName;
   if (cardId == 0x0453)
-    return (u8 *)sYubelName;
+    return (u8 *)sDivineSanctuaryName;
   if (cardId == 0x0454)
-    return (u8 *)sYubelTerrorIncarnateName;
+    return (u8 *)sCourtOfJusticeName;
   if (cardId == 0x0455)
-    return (u8 *)sYubelTheUltimateNightmareName;
+    return (u8 *)sHecatriceName;
   if (cardId == 0x0456)
-    return (u8 *)sTheTrickyName;
+    return (u8 *)sPrematureBurialName;
   if (cardId == 0x0457)
-    return (u8 *)sTheWickedDreadrootName;
+    return (u8 *)sYubelName;
   if (cardId == 0x0458)
-    return (u8 *)sTheWickedEraserName;
+    return (u8 *)sYubelTerrorIncarnateName;
   if (cardId == 0x0459)
-    return (u8 *)sTheWickedAvatarName;
+    return (u8 *)sYubelTheUltimateNightmareName;
   if (cardId == 0x045A)
-    return (u8 *)sTributeDollName;
+    return (u8 *)sTheTrickyName;
   if (cardId == 0x045B)
-    return (u8 *)sTradeInName;
+    return (u8 *)sTheWickedDreadrootName;
   if (cardId == 0x045C)
-    return (u8 *)sCyberBarrierDragonName;
+    return (u8 *)sTheWickedEraserName;
   if (cardId == 0x045D)
-    return (u8 *)sCyberLaserDragonName;
+    return (u8 *)sTheWickedAvatarName;
   if (cardId == 0x045E)
-    return (u8 *)sDarkEndDragonName;
+    return (u8 *)sTributeDollName;
   if (cardId == 0x045F)
-    return (u8 *)sLightEndDragonName;
+    return (u8 *)sTradeInName;
   if (cardId == 0x0460)
-    return (u8 *)sDarkArmedDragonName;
+    return (u8 *)sCyberBarrierDragonName;
   if (cardId == 0x0461)
-    return (u8 *)sAHeroEmergesName;
+    return (u8 *)sCyberLaserDragonName;
   if (cardId == 0x0462)
-    return (u8 *)sAHeroLivesName;
+    return (u8 *)sDarkEndDragonName;
   if (cardId == 0x0463)
-    return (u8 *)sAWingbeatOfGiantDragonName;
+    return (u8 *)sLightEndDragonName;
   if (cardId == 0x0464)
-    return (u8 *)sAllureOfDarknessName;
+    return (u8 *)sDarkArmedDragonName;
   if (cardId == 0x0465)
-    return (u8 *)sAndroSphinxName;
+    return (u8 *)sAHeroEmergesName;
   if (cardId == 0x0466)
-    return (u8 *)sAntiSpellFragranceName;
+    return (u8 *)sAHeroLivesName;
   if (cardId == 0x0467)
-    return (u8 *)sAppropriateName;
+    return (u8 *)sAWingbeatOfGiantDragonName;
   if (cardId == 0x0468)
-    return (u8 *)sAttackGuidanceArmorName;
+    return (u8 *)sAllureOfDarknessName;
   if (cardId == 0x0469)
-    return (u8 *)sAttackReflectorUnitName;
+    return (u8 *)sAmuletDragonName;
   if (cardId == 0x046A)
-    return (u8 *)sBackupSquadName;
+    return (u8 *)sAndroSphinxName;
   if (cardId == 0x046B)
-    return (u8 *)sArmageddonKnightName;
+    return (u8 *)sAntiSpellFragranceName;
   if (cardId == 0x046C)
-    return (u8 *)sArmedDragonLv3Name;
+    return (u8 *)sAppropriateName;
   if (cardId == 0x046D)
-    return (u8 *)sArmedDragonLv5Name;
+    return (u8 *)sApprenticeIllusionMagicianName;
   if (cardId == 0x046E)
-    return (u8 *)sArmedDragonLv7Name;
+    return (u8 *)sApparationName;
   if (cardId == 0x046F)
-    return (u8 *)sArmedDragonLv10Name;
+    return (u8 *)sAttackGuidanceArmorName;
   if (cardId == 0x0470)
-    return (u8 *)sAttackAndReceiveName;
+    return (u8 *)sAttackReflectorUnitName;
   if (cardId == 0x0471)
-    return (u8 *)sBackfireName;
+    return (u8 *)sBackupSquadName;
   if (cardId == 0x0472)
-    return (u8 *)sHamonLordOfStrikingThunderName;
+    return (u8 *)sArmageddonKnightName;
   if (cardId == 0x0473)
-    return (u8 *)sUriaLordOfSearingFlamesName;
+    return (u8 *)sArmedDragonLv3Name;
   if (cardId == 0x0474)
-    return (u8 *)sRavielLordOfPhantasmsName;
+    return (u8 *)sArmedDragonLv5Name;
   if (cardId == 0x0475)
-    return (u8 *)sBerserkerSoulName;
+    return (u8 *)sArmedDragonLv7Name;
   if (cardId == 0x0476)
-    return (u8 *)sBirdfaceName;
+    return (u8 *)sArmedDragonLv10Name;
   if (cardId == 0x0477)
-    return (u8 *)sBubbleBlasterName;
+    return (u8 *)sAttackAndReceiveName;
   if (cardId == 0x0478)
-    return (u8 *)sBurdenOfTheMightyName;
+    return (u8 *)sBackfireName;
   if (cardId == 0x0479)
-    return (u8 *)sCallOfTheMummyName;
+    return (u8 *)sHamonLordOfStrikingThunderName;
   if (cardId == 0x047A)
-    return (u8 *)sCannonballSpearShellfishName;
+    return (u8 *)sUriaLordOfSearingFlamesName;
   if (cardId == 0x047B)
-    return (u8 *)sCelestialSwordEatosName;
+    return (u8 *)sRavielLordOfPhantasmsName;
   if (cardId == 0x047C)
-    return (u8 *)sChickenGameName;
+    return (u8 *)sBerserkerSoulName;
   if (cardId == 0x047D)
-    return (u8 *)sChimeratechFortressDragonName;
+    return (u8 *)sBirdfaceName;
   if (cardId == 0x047E)
-    return (u8 *)sClockTowerPrisonName;
+    return (u8 *)sBubbleBlasterName;
   if (cardId == 0x047F)
-    return (u8 *)sColdWaveName;
+    return (u8 *)sBurdenOfTheMightyName;
   if (cardId == 0x0480)
-    return (u8 *)sContinuousDestructionPunchName;
+    return (u8 *)sCallOfTheMummyName;
   if (cardId == 0x0481)
-    return (u8 *)sCyberKirinName;
+    return (u8 *)sCannonballSpearShellfishName;
   if (cardId == 0x0482)
-    return (u8 *)sCyberPhoenixName;
+    return (u8 *)sCelestialSwordEatosName;
   if (cardId == 0x0483)
-    return (u8 *)sCyberValleyName;
+    return (u8 *)sChaosFormName;
   if (cardId == 0x0484)
-    return (u8 *)sCyberneticZoneName;
+    return (u8 *)sChickenGameName;
   if (cardId == 0x0485)
-    return (u8 *)sDTacticsName;
+    return (u8 *)sChimeratechFortressDragonName;
   if (cardId == 0x0486)
-    return (u8 *)sDTimeName;
+    return (u8 *)sChimeratechMegafleetDragonName;
   if (cardId == 0x0487)
-    return (u8 *)sDamagePolarizerName;
+    return (u8 *)sChimeratechRampageDragonName;
   if (cardId == 0x0488)
-    return (u8 *)sDBurstName;
+    return (u8 *)sClockTowerPrisonName;
   if (cardId == 0x0489)
-    return (u8 *)sDForceName;
+    return (u8 *)sColdWaveName;
   if (cardId == 0x048A)
-    return (u8 *)sDarkBladeTheDragonKnightName;
+    return (u8 *)sContinuousDestructionPunchName;
   if (cardId == 0x048B)
-    return (u8 *)sDarkGrepherName;
+    return (u8 *)sCyberEltaninName;
   if (cardId == 0x048C)
-    return (u8 *)sDarklordNurseReficuleName;
+    return (u8 *)sCyberKirinName;
   if (cardId == 0x048D)
-    return (u8 *)sDarknessNeosphereName;
+    return (u8 *)sCyberPhoenixName;
   if (cardId == 0x048E)
-    return (u8 *)sDarkCityAtMidnightName;
+    return (u8 *)sCyberValleyName;
   if (cardId == 0x048F)
-    return (u8 *)sDecoyDragonName;
+    return (u8 *)sCyberneticZoneName;
   if (cardId == 0x0490)
-    return (u8 *)sDesCounterblowName;
+    return (u8 *)sDTacticsName;
   if (cardId == 0x0491)
-    return (u8 *)sDespairFromTheDarkName;
+    return (u8 *)sDTimeName;
   if (cardId == 0x0492)
-    return (u8 *)sDestinyDrawName;
+    return (u8 *)sDamagePolarizerName;
   if (cardId == 0x0493)
-    return (u8 *)sDestinyEndDragoonName;
+    return (u8 *)sDBurstName;
   if (cardId == 0x0494)
-    return (u8 *)sDestinyHeroCaptainTenaciousName;
+    return (u8 *)sDForceName;
   if (cardId == 0x0495)
-    return (u8 *)sDestinyHeroDasherName;
+    return (u8 *)sDarkBladeTheDragonKnightName;
   if (cardId == 0x0496)
-    return (u8 *)sDestinyHeroDefenderName;
+    return (u8 *)sDarkGrepherName;
   if (cardId == 0x0497)
-    return (u8 *)sDestinyHeroDiamondDudeName;
+    return (u8 *)sDarkMagicianGirlTheDragonKnightName;
   if (cardId == 0x0498)
-    return (u8 *)sDestinyHeroDiskCommanderName;
+    return (u8 *)sDarklordNurseReficuleName;
   if (cardId == 0x0499)
-    return (u8 *)sDestinyHeroDogmaName;
+    return (u8 *)sDarknessNeosphereName;
   if (cardId == 0x049A)
-    return (u8 *)sDestinyHeroDoomLordName;
+    return (u8 *)sDarkCityAtMidnightName;
   if (cardId == 0x049B)
-    return (u8 *)sDestinyHeroDoubleDudeName;
+    return (u8 *)sDarkMagicianTheDragonKnightName;
   if (cardId == 0x049C)
-    return (u8 *)sDestinyHeroDrawhandName;
+    return (u8 *)sDecoyDragonName;
   if (cardId == 0x049D)
-    return (u8 *)sDestinyHeroDreadServantName;
+    return (u8 *)sDesCounterblowName;
   if (cardId == 0x049E)
-    return (u8 *)sDestinyHeroDreadmasterName;
+    return (u8 *)sDespairFromTheDarkName;
   if (cardId == 0x049F)
-    return (u8 *)sDestinyHeroDreamerName;
+    return (u8 *)sDestinyDrawName;
   if (cardId == 0x04A0)
-    return (u8 *)sDestinyHeroDynatagName;
+    return (u8 *)sDestinyEndDragoonName;
   if (cardId == 0x04A1)
-    return (u8 *)sDestinyHeroFearMongerName;
+    return (u8 *)sDestinyHeroCaptainTenaciousName;
   if (cardId == 0x04A2)
-    return (u8 *)sDestinyHeroMaliciousName;
+    return (u8 *)sDestinyHeroDasherName;
   if (cardId == 0x04A3)
-    return (u8 *)sDestinyHeroPlasmaName;
+    return (u8 *)sDestinyHeroDefenderName;
   if (cardId == 0x04A4)
-    return (u8 *)sDifferentDimensionCapsuleName;
+    return (u8 *)sDestinyHeroDiamondDudeName;
   if (cardId == 0x04A5)
-    return (u8 *)sDimensionFusionName;
+    return (u8 *)sDestinyHeroDiskCommanderName;
   if (cardId == 0x04A6)
-    return (u8 *)sDivineSerpentGehName;
+    return (u8 *)sDestinyHeroDogmaName;
   if (cardId == 0x04A7)
-    return (u8 *)sDonZaloogName;
+    return (u8 *)sDestinyHeroDoomLordName;
   if (cardId == 0x04A8)
-    return (u8 *)sDoubleSpellName;
+    return (u8 *)sDestinyHeroDoubleDudeName;
   if (cardId == 0x04A9)
-    return (u8 *)sDragonSRageName;
+    return (u8 *)sDestinyHeroDrawhandName;
   if (cardId == 0x04AA)
-    return (u8 *)sDoctorDName;
+    return (u8 *)sDestinyHeroDreadServantName;
   if (cardId == 0x04AB)
-    return (u8 *)sDoppelgangerName;
+    return (u8 *)sDestinyHeroDreadmasterName;
   if (cardId == 0x04AC)
-    return (u8 *)sEmergencyProvisionsName;
+    return (u8 *)sDestinyHeroDreamerName;
   if (cardId == 0x04AD)
-    return (u8 *)sExodiusTheUltimateForbiddenLordName;
+    return (u8 *)sDestinyHeroDynatagName;
   if (cardId == 0x04AE)
-    return (u8 *)sFatalAbacusName;
+    return (u8 *)sDestinyHeroFearMongerName;
   if (cardId == 0x04AF)
-    return (u8 *)sFelgrandDragonName;
+    return (u8 *)sDestinyHeroMaliciousName;
   if (cardId == 0x04B0)
-    return (u8 *)sFiresOfDoomsdayName;
+    return (u8 *)sDestinyHeroPlasmaName;
   if (cardId == 0x04B1)
-    return (u8 *)sForcedRequisitionName;
+    return (u8 *)sDifferentDimensionCapsuleName;
   if (cardId == 0x04B2)
-    return (u8 *)sDrainTimeName;
+    return (u8 *)sDimensionFusionName;
   if (cardId == 0x04B3)
-    return (u8 *)sFieldsSanctuaryName;
+    return (u8 *)sDivineSerpentGehName;
   if (cardId == 0x04B4)
-    return (u8 *)sFusionGateName;
+    return (u8 *)sDonZaloogName;
   if (cardId == 0x04B5)
-    return (u8 *)sGiftCardName;
+    return (u8 *)sDoubleSpellName;
   if (cardId == 0x04B6)
-    return (u8 *)sGoddessBowName;
+    return (u8 *)sDragonSRageName;
   if (cardId == 0x04B7)
-    return (u8 *)sGorzTheEmissaryOfDarknessName;
+    return (u8 *)sDoctorDName;
   if (cardId == 0x04B8)
-    return (u8 *)sGranmargTheRockMonarchName;
+    return (u8 *)sDoomVirusDragonName;
   if (cardId == 0x04B9)
-    return (u8 *)sGreenGadgetName;
+    return (u8 *)sDoppelgangerName;
   if (cardId == 0x04BA)
-    return (u8 *)sGroundCollapseName;
+    return (u8 *)sEmergencyProvisionsName;
   if (cardId == 0x04BB)
-    return (u8 *)sHeroFlashName;
+    return (u8 *)sExodiusTheUltimateForbiddenLordName;
   if (cardId == 0x04BC)
-    return (u8 *)sInsectImitationName;
+    return (u8 *)sFatalAbacusName;
   if (cardId == 0x04BD)
-    return (u8 *)sInstantFusionName;
+    return (u8 *)sFelgrandDragonName;
   if (cardId == 0x04BE)
-    return (u8 *)sGuardianEatosName;
+    return (u8 *)sFiresOfDoomsdayName;
   if (cardId == 0x04BF)
-    return (u8 *)sHeraldOfCreationName;
+    return (u8 *)sForcedRequisitionName;
   if (cardId == 0x04C0)
-    return (u8 *)sHolactieTheCreatorOfLightName;
+    return (u8 *)sDrainTimeName;
   if (cardId == 0x04C1)
-    return (u8 *)sHorusTheBlackFlameDragonLv8Name;
+    return (u8 *)sFieldsSanctuaryName;
   if (cardId == 0x04C2)
-    return (u8 *)sHorusTheBlackFlameDragonLv4Name;
+    return (u8 *)sFusionGateName;
   if (cardId == 0x04C3)
-    return (u8 *)sHorusTheBlackFlameDragonLv6Name;
+    return (u8 *)sGiftCardName;
   if (cardId == 0x04C4)
-    return (u8 *)sJowgenTheSpiritualistName;
+    return (u8 *)sGoddessBowName;
   if (cardId == 0x04C5)
-    return (u8 *)sJudgmentDragonName;
+    return (u8 *)sGorzTheEmissaryOfDarknessName;
   if (cardId == 0x04C6)
-    return (u8 *)sKingDragunName;
+    return (u8 *)sGranmargTheRockMonarchName;
   if (cardId == 0x04C7)
-    return (u8 *)sKingOfTheSwampName;
+    return (u8 *)sGreenGadgetName;
   if (cardId == 0x04C8)
-    return (u8 *)sKuribanditName;
+    return (u8 *)sGroundCollapseName;
   if (cardId == 0x04C9)
-    return (u8 *)sLastTurnName;
+    return (u8 *)sHeroFlashName;
   if (cardId == 0x04CA)
-    return (u8 *)sLegendaryFlameLordName;
+    return (u8 *)sInsectImitationName;
   if (cardId == 0x04CB)
-    return (u8 *)sKingTigerWanghuName;
+    return (u8 *)sInstantFusionName;
   if (cardId == 0x04CC)
-    return (u8 *)sLekungaName;
+    return (u8 *)sGuardianEatosName;
   if (cardId == 0x04CD)
-    return (u8 *)sLightAndDarknessDragonName;
+    return (u8 *)sHeraldOfCreationName;
   if (cardId == 0x04CE)
-    return (u8 *)sMagicalDimensionName;
+    return (u8 *)sHolactieTheCreatorOfLightName;
   if (cardId == 0x04CF)
-    return (u8 *)sMagicalHatsName;
+    return (u8 *)sHorusTheBlackFlameDragonLv8Name;
   if (cardId == 0x04D0)
-    return (u8 *)sMagicalPlantMandragolaName;
+    return (u8 *)sHorusTheBlackFlameDragonLv4Name;
   if (cardId == 0x04D1)
-    return (u8 *)sMagicalScientistName;
+    return (u8 *)sHorusTheBlackFlameDragonLv6Name;
   if (cardId == 0x04D2)
-    return (u8 *)sMagicalStoneExcavationName;
+    return (u8 *)sJowgenTheSpiritualistName;
   if (cardId == 0x04D3)
-    return (u8 *)sMajesticMechGoryuName;
+    return (u8 *)sJudgmentDragonName;
   if (cardId == 0x04D4)
-    return (u8 *)sManjuOfTheTenThousandHandsName;
+    return (u8 *)sKingDragunName;
   if (cardId == 0x04D5)
-    return (u8 *)sMarshmallonName;
+    return (u8 *)sKingOfTheSwampName;
   if (cardId == 0x04D6)
-    return (u8 *)sMaskOfDispelName;
+    return (u8 *)sKurazTheLightMonarchName;
   if (cardId == 0x04D7)
-    return (u8 *)sMaskOfTheAccursedName;
+    return (u8 *)sKuribanditName;
   if (cardId == 0x04D8)
-    return (u8 *)sMausoleumOfTheEmperorName;
+    return (u8 *)sLastTurnName;
   if (cardId == 0x04D9)
-    return (u8 *)sMazeraDevilleName;
+    return (u8 *)sLegendaryFlameLordName;
   if (cardId == 0x04DA)
-    return (u8 *)sMetamorphosisName;
+    return (u8 *)sKingTigerWanghuName;
   if (cardId == 0x04DB)
-    return (u8 *)sMeteorainName;
+    return (u8 *)sLekungaName;
   if (cardId == 0x04DC)
-    return (u8 *)sMirageOfNightmareName;
+    return (u8 *)sLightAndDarknessDragonName;
   if (cardId == 0x04DD)
-    return (u8 *)sMoltenZombieName;
+    return (u8 *)sMaAtName;
   if (cardId == 0x04DE)
-    return (u8 *)sMonsterGateName;
+    return (u8 *)sMagicalDimensionName;
   if (cardId == 0x04DF)
-    return (u8 *)sMonsterRecoveryName;
+    return (u8 *)sMagicalHatsName;
   if (cardId == 0x04E0)
-    return (u8 *)sMoraleBoostName;
+    return (u8 *)sMagicalPlantMandragolaName;
   if (cardId == 0x04E1)
-    return (u8 *)sMucusYolkName;
+    return (u8 *)sMagicalScientistName;
   if (cardId == 0x04E2)
-    return (u8 *)sMystikWokName;
+    return (u8 *)sMagicalStoneExcavationName;
   if (cardId == 0x04E3)
-    return (u8 *)sNecrovalleyName;
+    return (u8 *)sMajesticMechGoryuName;
   if (cardId == 0x04E4)
-    return (u8 *)sNeedleWallName;
+    return (u8 *)sManjuOfTheTenThousandHandsName;
   if (cardId == 0x04E5)
-    return (u8 *)sNeosWisemanName;
+    return (u8 *)sMarshmallonName;
   if (cardId == 0x04E6)
-    return (u8 *)sNuminousHealerName;
+    return (u8 *)sMaskOfDispelName;
   if (cardId == 0x04E7)
-    return (u8 *)sOjamaKingName;
+    return (u8 *)sMaskOfTheAccursedName;
   if (cardId == 0x04E8)
-    return (u8 *)sOverDestinyName;
+    return (u8 *)sMausoleumOfTheEmperorName;
   if (cardId == 0x04E9)
-    return (u8 *)sPainfulChoiceName;
+    return (u8 *)sMazeraDevilleName;
   if (cardId == 0x04EA)
-    return (u8 *)sPandemoniumName;
+    return (u8 *)sMetamorphosisName;
   if (cardId == 0x04EB)
-    return (u8 *)sPhotonGeneratorUnitName;
+    return (u8 *)sMeteorainName;
   if (cardId == 0x04EC)
-    return (u8 *)sPoisonOfTheOldManName;
+    return (u8 *)sMirageOfNightmareName;
   if (cardId == 0x04ED)
-    return (u8 *)sProtectorOfTheSanctuaryName;
+    return (u8 *)sMoltenZombieName;
   if (cardId == 0x04EE)
-    return (u8 *)sRaigekiBreakName;
+    return (u8 *)sMonsterGateName;
   if (cardId == 0x04EF)
-    return (u8 *)sProphecyName;
+    return (u8 *)sMonsterRecoveryName;
   if (cardId == 0x04F0)
-    return (u8 *)sReaperScytheDreadscytheName;
+    return (u8 *)sMoraleBoostName;
   if (cardId == 0x04F1)
-    return (u8 *)sRedEyesDarknessMetalDragonName;
+    return (u8 *)sMucusYolkName;
   if (cardId == 0x04F2)
-    return (u8 *)sRedGadgetName;
+    return (u8 *)sMystikWokName;
   if (cardId == 0x04F3)
-    return (u8 *)sRelaySoulName;
+    return (u8 *)sNecrovalleyName;
   if (cardId == 0x04F4)
-    return (u8 *)sReverseOfReverseName;
+    return (u8 *)sNeedleWallName;
   if (cardId == 0x04F5)
-    return (u8 *)sRocketHermosCannonName;
+    return (u8 *)sNeosWisemanName;
   if (cardId == 0x04F6)
-    return (u8 *)sRopeOfLifeName;
+    return (u8 *)sNuminousHealerName;
   if (cardId == 0x04F7)
-    return (u8 *)sRoyalMagicalLibraryName;
+    return (u8 *)sOjamaKingName;
   if (cardId == 0x04F8)
-    return (u8 *)sScapegoatName;
+    return (u8 *)sOverDestinyName;
   if (cardId == 0x04F9)
-    return (u8 *)sSecondCoinTossName;
+    return (u8 *)sPainfulChoiceName;
   if (cardId == 0x04FA)
-    return (u8 *)sSecretVillageOfTheSpellcastersName;
+    return (u8 *)sPandemoniumName;
   if (cardId == 0x04FB)
-    return (u8 *)sShareThePainName;
+    return (u8 *)sParallelWorldFusionName;
   if (cardId == 0x04FC)
-    return (u8 *)sSixthSenseName;
+    return (u8 *)sPhotonGeneratorUnitName;
   if (cardId == 0x04FD)
-    return (u8 *)sSkilledDarkMagicianName;
+    return (u8 *)sPoisonOfTheOldManName;
   if (cardId == 0x04FE)
-    return (u8 *)sSkilledWhiteMagicianName;
+    return (u8 *)sProtectorOfTheSanctuaryName;
   if (cardId == 0x04FF)
-    return (u8 *)sSolemnJudgmentName;
+    return (u8 *)sQuintetMagicianName;
   if (cardId == 0x0500)
-    return (u8 *)sSparkBlasterName;
+    return (u8 *)sRaigekiBreakName;
   if (cardId == 0x0501)
-    return (u8 *)sSkyscraper2HeroCityName;
+    return (u8 *)sProphecyName;
   if (cardId == 0x0502)
-    return (u8 *)sSpellAbsorptionName;
+    return (u8 *)sReaperScytheDreadscytheName;
   if (cardId == 0x0503)
-    return (u8 *)sSphinxTeleiaName;
+    return (u8 *)sRedEyesDarknessMetalDragonName;
   if (cardId == 0x0504)
-    return (u8 *)sStatueOfTheWickedName;
+    return (u8 *)sRedEyesTransmigrationName;
   if (cardId == 0x0505)
-    return (u8 *)sStaunchDefenderName;
+    return (u8 *)sRedGadgetName;
   if (cardId == 0x0506)
-    return (u8 *)sStrayLambsName;
+    return (u8 *)sRelaySoulName;
   if (cardId == 0x0507)
-    return (u8 *)sStrongholdTheMovingFortressName;
+    return (u8 *)sReverseOfReverseName;
   if (cardId == 0x0508)
-    return (u8 *)sSummonerMonkName;
+    return (u8 *)sRocketHermosCannonName;
   if (cardId == 0x0509)
-    return (u8 *)sSummonerOfIllusionsName;
+    return (u8 *)sRopeOfLifeName;
   if (cardId == 0x050A)
-    return (u8 *)sSuperPolymerizationName;
+    return (u8 *)sRoyalMagicalLibraryName;
   if (cardId == 0x050B)
-    return (u8 *)sTerraformingName;
+    return (u8 *)sScapegoatName;
   if (cardId == 0x050C)
-    return (u8 *)sTheAForcesName;
+    return (u8 *)sSecondCoinTossName;
   if (cardId == 0x050D)
-    return (u8 *)sTheAgentOfJudgmentSaturnName;
+    return (u8 *)sSecretVillageOfTheSpellcastersName;
   if (cardId == 0x050E)
-    return (u8 *)sTheAgentOfWisdomMercuryName;
+    return (u8 *)sShareThePainName;
   if (cardId == 0x050F)
-    return (u8 *)sTheClawOfHermosName;
+    return (u8 *)sSixthSenseName;
   if (cardId == 0x0510)
-    return (u8 *)sTheCreatorName;
+    return (u8 *)sSkilledDarkMagicianName;
   if (cardId == 0x0511)
-    return (u8 *)sTheCreatorIncarnateName;
+    return (u8 *)sSkilledWhiteMagicianName;
   if (cardId == 0x0512)
-    return (u8 *)sTheEyeOfTimaeusName;
+    return (u8 *)sSolemnJudgmentName;
   if (cardId == 0x0513)
-    return (u8 *)sTheFangOfCritiasName;
+    return (u8 *)sSparkBlasterName;
   if (cardId == 0x0514)
-    return (u8 *)sTheLawOfTheNormalName;
+    return (u8 *)sSkyscraper2HeroCityName;
   if (cardId == 0x0515)
-    return (u8 *)sTheLegendaryExodiaIncarnateName;
+    return (u8 *)sSpellAbsorptionName;
   if (cardId == 0x0516)
-    return (u8 *)sTheShallowGraveName;
+    return (u8 *)sSphinxTeleiaName;
   if (cardId == 0x0517)
-    return (u8 *)sTheinenTheGreatSphinxName;
+    return (u8 *)sStatueOfTheWickedName;
   if (cardId == 0x0518)
-    return (u8 *)sThestalosTheFirestormMonarchName;
+    return (u8 *)sStaunchDefenderName;
   if (cardId == 0x0519)
-    return (u8 *)sTornadoWallName;
+    return (u8 *)sStrayLambsName;
   if (cardId == 0x051A)
-    return (u8 *)sToonWorldName;
+    return (u8 *)sStrongholdTheMovingFortressName;
   if (cardId == 0x051B)
-    return (u8 *)sTornadoBirdName;
+    return (u8 *)sSummonerMonkName;
   if (cardId == 0x051C)
-    return (u8 *)sTrapDustshootName;
+    return (u8 *)sSummonerOfIllusionsName;
   if (cardId == 0x051D)
-    return (u8 *)sUltimateObedientFiendName;
+    return (u8 *)sSuperPolymerizationName;
   if (cardId == 0x051E)
-    return (u8 *)sWataponName;
+    return (u8 *)sTerraformingName;
   if (cardId == 0x051F)
-    return (u8 *)sWhiteDragonRitualName;
+    return (u8 *)sTheAForcesName;
   if (cardId == 0x0520)
-    return (u8 *)sWildNaturesReleaseName;
+    return (u8 *)sTheAgentOfJudgmentSaturnName;
   if (cardId == 0x0521)
-    return (u8 *)sWoughtweilerName;
+    return (u8 *)sTheAgentOfWisdomMercuryName;
   if (cardId == 0x0522)
-    return (u8 *)sYellowGadgetName;
+    return (u8 *)sTheClawOfHermosName;
   if (cardId == 0x0523)
-    return (u8 *)sAlluringMirrorSplitName;
+    return (u8 *)sTheCreatorName;
   if (cardId == 0x0524)
-    return (u8 *)sArcaniteMagicianName;
+    return (u8 *)sTheCreatorIncarnateName;
   if (cardId == 0x0525)
-    return (u8 *)sArmoryArmName;
+    return (u8 *)sTheEyeOfTimaeusName;
   if (cardId == 0x0526)
-    return (u8 *)sAttackPheromonesName;
+    return (u8 *)sTheFangOfCritiasName;
   if (cardId == 0x0527)
-    return (u8 *)sBlackRoseDragonName;
+    return (u8 *)sTheLawOfTheNormalName;
   if (cardId == 0x0528)
-    return (u8 *)sBlessedWindsName;
+    return (u8 *)sTheLegendaryExodiaIncarnateName;
   if (cardId == 0x0529)
-    return (u8 *)sBrionacDragonOfTheIceBarrierName;
+    return (u8 *)sTheShallowGraveName;
   if (cardId == 0x052A)
-    return (u8 *)sChainMaterialName;
+    return (u8 *)sTheinenTheGreatSphinxName;
   if (cardId == 0x052B)
-    return (u8 *)sColossalFighterName;
+    return (u8 *)sThestalosTheFirestormMonarchName;
   if (cardId == 0x052C)
-    return (u8 *)sCupOfAceName;
+    return (u8 *)sTornadoWallName;
   if (cardId == 0x052D)
-    return (u8 *)sDamageReptileName;
+    return (u8 *)sToonWorldName;
   if (cardId == 0x052E)
-    return (u8 *)sDarkContactName;
+    return (u8 *)sTornadoBirdName;
   if (cardId == 0x052F)
-    return (u8 *)sDarkFusionName;
+    return (u8 *)sTrapDustshootName;
   if (cardId == 0x0530)
-    return (u8 *)sDarkMagicAttackName;
+    return (u8 *)sUltimateConductorTyrannoName;
   if (cardId == 0x0531)
-    return (u8 *)sDarkStrikeFighterName;
+    return (u8 *)sUltimateObedientFiendName;
   if (cardId == 0x0532)
-    return (u8 *)sDriedWindsName;
+    return (u8 *)sVisionHeroAdorationName;
   if (cardId == 0x0533)
-    return (u8 *)sDragonRavineName;
+    return (u8 *)sVisionHeroTrinityName;
   if (cardId == 0x0534)
-    return (u8 *)sDragonShrineName;
+    return (u8 *)sVisionHeroVyonName;
   if (cardId == 0x0535)
-    return (u8 *)sEvilDragonAnantaName;
+    return (u8 *)sWataponName;
   if (cardId == 0x0536)
-    return (u8 *)sEvilHeroDarkGaiaName;
+    return (u8 *)sWhiteDragonRitualName;
   if (cardId == 0x0537)
-    return (u8 *)sEvilHeroInfernalGainerName;
+    return (u8 *)sWildNaturesReleaseName;
   if (cardId == 0x0538)
-    return (u8 *)sEvilHeroInfernalProdigyName;
+    return (u8 *)sWoughtweilerName;
   if (cardId == 0x0539)
-    return (u8 *)sEvilHeroInfernalSniperName;
+    return (u8 *)sYellowGadgetName;
   if (cardId == 0x053A)
-    return (u8 *)sEvilHeroInfernoWingName;
+    return (u8 *)sAlluringMirrorSplitName;
   if (cardId == 0x053B)
-    return (u8 *)sEvilHeroLightningGolemName;
+    return (u8 *)sAmbushFangsName;
   if (cardId == 0x053C)
-    return (u8 *)sEvilHeroMaliciousEdgeName;
+    return (u8 *)sArcaniteMagicianName;
   if (cardId == 0x053D)
-    return (u8 *)sEvilHeroMaliciousFiendName;
+    return (u8 *)sArmoryArmName;
   if (cardId == 0x053E)
-    return (u8 *)sEvilHeroWildCycloneName;
+    return (u8 *)sAromaGardenName;
   if (cardId == 0x053F)
-    return (u8 *)sGoyoGuardianName;
+    return (u8 *)sAromaGardeningName;
   if (cardId == 0x0540)
-    return (u8 *)sGrinderGolemName;
+    return (u8 *)sAromaJarName;
   if (cardId == 0x0541)
-    return (u8 *)sHarpieChannelerName;
+    return (u8 *)sAromageBergamotName;
   if (cardId == 0x0542)
-    return (u8 *)sHarpieDancerName;
+    return (u8 *)sAromageCanangaName;
   if (cardId == 0x0543)
-    return (u8 *)sHarpieHarpistName;
+    return (u8 *)sAromageJasmineName;
   if (cardId == 0x0544)
-    return (u8 *)sHarpieQueenName;
+    return (u8 *)sAromageMarjoramName;
   if (cardId == 0x0545)
-    return (u8 *)sHarpiesHuntingGroundName;
+    return (u8 *)sAromageRosemaryName;
   if (cardId == 0x0546)
-    return (u8 *)sHarpiesPetPhantasmalDragonName;
+    return (u8 *)sAttackPheromonesName;
   if (cardId == 0x0547)
-    return (u8 *)sHeraldOfPerfectionName;
+    return (u8 *)sAzureEyesSilverDragonName;
   if (cardId == 0x0548)
-    return (u8 *)sHeraldOfUltimatenessName;
+    return (u8 *)sBlackRoseDragonName;
   if (cardId == 0x0549)
-    return (u8 *)sHeroKidName;
+    return (u8 *)sBlessedWindsName;
   if (cardId == 0x054A)
-    return (u8 *)sHumidWindsName;
+    return (u8 *)sBondBetweenTeacherAndStudentName;
   if (cardId == 0x054B)
-    return (u8 *)sHystericPartyName;
+    return (u8 *)sBrionacDragonOfTheIceBarrierName;
   if (cardId == 0x054C)
-    return (u8 *)sHystericSignName;
+    return (u8 *)sChainMaterialName;
   if (cardId == 0x054D)
-    return (u8 *)sIpiriaName;
+    return (u8 *)sColossalFighterName;
   if (cardId == 0x054E)
-    return (u8 *)sJunkWarriorName;
+    return (u8 *)sCupOfAceName;
   if (cardId == 0x054F)
-    return (u8 *)sLightSerpentName;
+    return (u8 *)sDamageReptileName;
   if (cardId == 0x0550)
-    return (u8 *)sLightningWarriorName;
+    return (u8 *)sDarkCallingName;
   if (cardId == 0x0551)
-    return (u8 *)sLonefireBlossomName;
+    return (u8 *)sDarkContactName;
   if (cardId == 0x0552)
-    return (u8 *)sMoltingEscapeName;
+    return (u8 *)sDarkFusionName;
   if (cardId == 0x0553)
-    return (u8 *)sMysticMineName;
+    return (u8 *)sDarkMagicAttackName;
   if (cardId == 0x0554)
-    return (u8 *)sOfferingToTheSnakeDeityName;
+    return (u8 *)sDarkMagicInheritanceName;
   if (cardId == 0x0555)
-    return (u8 *)sOshaleonName;
+    return (u8 *)sDarkMagicVeilName;
   if (cardId == 0x0556)
-    return (u8 *)sPowerToolDragonName;
+    return (u8 *)sDarkMagicalCircleName;
   if (cardId == 0x0557)
-    return (u8 *)sRedDragonArchfiendName;
+    return (u8 *)sDarkMagicianGirlTheMagicianSApprenticeName;
   if (cardId == 0x0558)
-    return (u8 *)sReptilanneRageName;
+    return (u8 *)sDarkRenewalName;
   if (cardId == 0x0559)
-    return (u8 *)sReptilianneGardnaName;
+    return (u8 *)sDarkStrikeFighterName;
   if (cardId == 0x055A)
-    return (u8 *)sReptilianneGorgonName;
+    return (u8 *)sDriedWindsName;
   if (cardId == 0x055B)
-    return (u8 *)sReptilianneHydraName;
+    return (u8 *)sDragonRavineName;
   if (cardId == 0x055C)
-    return (u8 *)sReptilianneMedusaName;
+    return (u8 *)sDragonShrineName;
   if (cardId == 0x055D)
-    return (u8 *)sReptilianneNagaName;
+    return (u8 *)sDeepEyesWhiteDragonName;
   if (cardId == 0x055E)
-    return (u8 *)sReptiliannePoisonName;
+    return (u8 *)sDragonSpiritOfWhiteName;
   if (cardId == 0x055F)
-    return (u8 *)sReptilianneScyllaName;
+    return (u8 *)sEbonIllusionMagicianName;
   if (cardId == 0x0560)
-    return (u8 *)sReptilianneServantName;
+    return (u8 *)sElShaddollAnoyatyllisName;
   if (cardId == 0x0561)
-    return (u8 *)sReptilianneSpawnName;
+    return (u8 *)sElShaddollConstructName;
   if (cardId == 0x0562)
-    return (u8 *)sReptilianneVaskiiName;
+    return (u8 *)sElShaddollFusionName;
   if (cardId == 0x0563)
-    return (u8 *)sReptilianneViperName;
+    return (u8 *)sElShaddollGrystaName;
   if (cardId == 0x0564)
-    return (u8 *)sReturnOfTheDragonLordsName;
+    return (u8 *)sElShaddollShekhinagaName;
   if (cardId == 0x0565)
-    return (u8 *)sSilversCryName;
+    return (u8 *)sElShaddollWendigoName;
   if (cardId == 0x0566)
-    return (u8 *)sSnakeRainName;
+    return (u8 *)sElShaddollWindaName;
   if (cardId == 0x0567)
-    return (u8 *)sSnakeWhistleName;
+    return (u8 *)sEternalSoulName;
   if (cardId == 0x0568)
-    return (u8 *)sStardustDragonName;
+    return (u8 *)sEvilDragonAnantaName;
   if (cardId == 0x0569)
-    return (u8 *)sThatGrassLooksGreenerName;
+    return (u8 *)sEvilHeroDarkGaiaName;
   if (cardId == 0x056A)
-    return (u8 *)sTheMelodyOfAwakeningDragonName;
+    return (u8 *)sEvilHeroInfernalGainerName;
   if (cardId == 0x056B)
-    return (u8 *)sTheWhiteStoneOfAncientsName;
+    return (u8 *)sEvilHeroInfernalProdigyName;
   if (cardId == 0x056C)
-    return (u8 *)sTheWhiteStoneOfLegendName;
+    return (u8 *)sEvilHeroInfernalSniperName;
   if (cardId == 0x056D)
-    return (u8 *)sTriangleEcstasySparkName;
+    return (u8 *)sEvilHeroInfernoWingName;
   if (cardId == 0x056E)
-    return (u8 *)sVennominagaTheDeityOfPoisonousSnakesName;
+    return (u8 *)sEvilHeroLightningGolemName;
   if (cardId == 0x056F)
-    return (u8 *)sVennominonTheKingOfPoisonousSnakesName;
+    return (u8 *)sEvilHeroMaliciousEdgeName;
   if (cardId == 0x0570)
-    return (u8 *)sVenomBoaName;
+    return (u8 *)sEvilHeroMaliciousFiendName;
   if (cardId == 0x0571)
-    return (u8 *)sVenomBurnName;
+    return (u8 *)sEvilHeroWildCycloneName;
   if (cardId == 0x0572)
-    return (u8 *)sVenomCobraName;
+    return (u8 *)sGoyoGuardianName;
   if (cardId == 0x0573)
-    return (u8 *)sVenomSerpentName;
+    return (u8 *)sGrinderGolemName;
   if (cardId == 0x0574)
-    return (u8 *)sVenomShotName;
+    return (u8 *)sHarpieChannelerName;
   if (cardId == 0x0575)
-    return (u8 *)sVenomSnakeName;
+    return (u8 *)sHarpieDancerName;
   if (cardId == 0x0576)
-    return (u8 *)sVenomSwampName;
+    return (u8 *)sHarpieHarpistName;
   if (cardId == 0x0577)
-    return (u8 *)sVipersRebirthName;
+    return (u8 *)sHarpieQueenName;
   if (cardId == 0x0578)
-    return (u8 *)sYowieName;
+    return (u8 *)sHarpiesHuntingGroundName;
   if (cardId == 0x0579)
-    return (u8 *)sAceOfSwordName;
+    return (u8 *)sHarpiesPetPhantasmalDragonName;
   if (cardId == 0x057A)
-    return (u8 *)sAceOfWandName;
+    return (u8 *)sHeraldOfPerfectionName;
   if (cardId == 0x057B)
-    return (u8 *)sArcanaCallName;
+    return (u8 *)sHeraldOfUltimatenessName;
   if (cardId == 0x057C)
-    return (u8 *)sArcanaForce0TheFoolName;
+    return (u8 *)sHeroKidName;
   if (cardId == 0x057D)
-    return (u8 *)sArcanaForceExTheDarkRulerName;
+    return (u8 *)sHumidWindsName;
   if (cardId == 0x057E)
-    return (u8 *)sArcanaForceExTheLightRulerName;
+    return (u8 *)sHystericPartyName;
   if (cardId == 0x057F)
-    return (u8 *)sArcanaForceITheMagicianName;
+    return (u8 *)sHystericSignName;
   if (cardId == 0x0580)
-    return (u8 *)sArcanaForceIiiTheEmpressName;
+    return (u8 *)sIpiriaName;
   if (cardId == 0x0581)
-    return (u8 *)sArcanaForceIvTheEmperorName;
+    return (u8 *)sJunkWarriorName;
   if (cardId == 0x0582)
-    return (u8 *)sArcanaForceViTheLoversName;
+    return (u8 *)sLightSerpentName;
   if (cardId == 0x0583)
-    return (u8 *)sArcanaForceViiTheChariotName;
+    return (u8 *)sLightningWarriorName;
   if (cardId == 0x0584)
-    return (u8 *)sArcanaForceXivTemperanceName;
+    return (u8 *)sLonefireBlossomName;
   if (cardId == 0x0585)
-    return (u8 *)sArcanaForceXviiiTheMoonName;
+    return (u8 *)sMagicianNavigationName;
   if (cardId == 0x0586)
-    return (u8 *)sArcanaForceXxiTheWorldName;
+    return (u8 *)sMagicianOfDarkIllusionName;
   if (cardId == 0x0587)
-    return (u8 *)sAurkusLightswornDruidName;
+    return (u8 *)sMagiciansRobeName;
   if (cardId == 0x0588)
-    return (u8 *)sCelestiaLightswornAngelName;
+    return (u8 *)sMagiciansRodName;
   if (cardId == 0x0589)
-    return (u8 *)sChargeOfTheLightBrigadeName;
+    return (u8 *)sMoltingEscapeName;
   if (cardId == 0x058A)
-    return (u8 *)sChrysalisChickyName;
+    return (u8 *)sMysticMineName;
   if (cardId == 0x058B)
-    return (u8 *)sChrysalisDolphinName;
+    return (u8 *)sNepheShaddollFusionName;
   if (cardId == 0x058C)
-    return (u8 *)sChrysalisMoleName;
+    return (u8 *)sNeutronBlastName;
   if (cardId == 0x058D)
-    return (u8 *)sChrysalisPantailName;
+    return (u8 *)sOfferingToTheSnakeDeityName;
   if (cardId == 0x058E)
-    return (u8 *)sChrysalisPinnyName;
+    return (u8 *)sOshaleonName;
   if (cardId == 0x058F)
-    return (u8 *)sCocoonPartyName;
+    return (u8 *)sPowerToolDragonName;
   if (cardId == 0x0590)
-    return (u8 *)sCocoonRebirthName;
+    return (u8 *)sRedDragonArchfiendName;
   if (cardId == 0x0591)
-    return (u8 *)sColosseumCageOfTheGladiatorBeastsName;
+    return (u8 *)sRedRebootName;
   if (cardId == 0x0592)
-    return (u8 *)sContactName;
+    return (u8 *)sReptilanneRageName;
   if (cardId == 0x0593)
-    return (u8 *)sConvertContactName;
+    return (u8 *)sReptilianneGardnaName;
   if (cardId == 0x0594)
-    return (u8 *)sCrossKeeperName;
+    return (u8 *)sReptilianneGorgonName;
   if (cardId == 0x0595)
-    return (u8 *)sEhrenLightswornMonkName;
+    return (u8 *)sReptilianneHydraName;
   if (cardId == 0x0596)
-    return (u8 *)sElementalHeroAirNeosName;
+    return (u8 *)sReptilianneMedusaName;
   if (cardId == 0x0597)
-    return (u8 *)sElementalHeroAquaNeosName;
+    return (u8 *)sReptilianneNagaName;
   if (cardId == 0x0598)
-    return (u8 *)sElementalHeroChaosNeosName;
+    return (u8 *)sReptiliannePoisonName;
   if (cardId == 0x0599)
-    return (u8 *)sElementalHeroDarkNeosName;
+    return (u8 *)sReptilianneScyllaName;
   if (cardId == 0x059A)
-    return (u8 *)sElementalHeroFlareNeosName;
+    return (u8 *)sReptilianneServantName;
   if (cardId == 0x059B)
-    return (u8 *)sElementalHeroGlowNeosName;
+    return (u8 *)sReptilianneSpawnName;
   if (cardId == 0x059C)
-    return (u8 *)sElementalHeroGrandNeosName;
+    return (u8 *)sReptilianneVaskiiName;
   if (cardId == 0x059D)
-    return (u8 *)sElementalHeroMagmaNeosName;
+    return (u8 *)sReptilianneViperName;
   if (cardId == 0x059E)
-    return (u8 *)sElementalHeroNebulaNeosName;
+    return (u8 *)sReturnOfTheDragonLordsName;
   if (cardId == 0x059F)
-    return (u8 *)sElementalHeroStormNeosName;
+    return (u8 *)sShaddollBeastName;
   if (cardId == 0x05A0)
-    return (u8 *)sGaronithLightswornDragonName;
+    return (u8 *)sShaddollCoreName;
   if (cardId == 0x05A1)
-    return (u8 *)sGarothLightswornWarriorName;
+    return (u8 *)sShaddollDragonName;
   if (cardId == 0x05A2)
-    return (u8 *)sGladiatorBeastAlexanderName;
+    return (u8 *)sShaddollFalcoName;
   if (cardId == 0x05A3)
-    return (u8 *)sGladiatorBeastAndabataName;
+    return (u8 *)sShaddollFusionName;
   if (cardId == 0x05A4)
-    return (u8 *)sGladiatorBeastAndalName;
+    return (u8 *)sShaddollHedgehogName;
   if (cardId == 0x05A5)
-    return (u8 *)sGladiatorBeastAttorixName;
+    return (u8 *)sShaddollHoundName;
   if (cardId == 0x05A6)
-    return (u8 *)sGladiatorBeastAugustusName;
+    return (u8 *)sShaddollSchismName;
   if (cardId == 0x05A7)
-    return (u8 *)sGladiatorBeastBattleHalberdName;
+    return (u8 *)sShaddollSquamataName;
   if (cardId == 0x05A8)
-    return (u8 *)sGladiatorBeastBestiariName;
+    return (u8 *)sSilversCryName;
   if (cardId == 0x05A9)
-    return (u8 *)sGladiatorBeastDariusName;
+    return (u8 *)sSnakeRainName;
   if (cardId == 0x05AA)
-    return (u8 *)sGladiatorBeastDimacariName;
+    return (u8 *)sSnakeWhistleName;
   if (cardId == 0x05AB)
-    return (u8 *)sGladiatorBeastEquesteName;
+    return (u8 *)sStardustDragonName;
   if (cardId == 0x05AC)
-    return (u8 *)sGladiatorBeastEssedariiName;
+    return (u8 *)sSupremeKingsCastleName;
   if (cardId == 0x05AD)
-    return (u8 *)sGladiatorBeastGaiodiazName;
+    return (u8 *)sThatGrassLooksGreenerName;
   if (cardId == 0x05AE)
-    return (u8 *)sGladiatorBeastGyzarusName;
+    return (u8 *)sTheDarkMagiciansName;
   if (cardId == 0x05AF)
-    return (u8 *)sGladiatorBeastHeraklinosName;
+    return (u8 *)sTheMelodyOfAwakeningDragonName;
   if (cardId == 0x05B0)
-    return (u8 *)sGladiatorBeastHoplomusName;
+    return (u8 *)sTheWhiteStoneOfAncientsName;
   if (cardId == 0x05B1)
-    return (u8 *)sGladiatorBeastLaquariName;
+    return (u8 *)sTheWhiteStoneOfLegendName;
   if (cardId == 0x05B2)
-    return (u8 *)sGladiatorBeastMurmilloName;
+    return (u8 *)sTohushaddollGrystaName;
   if (cardId == 0x05B3)
-    return (u8 *)sGladiatorBeastNerokiusName;
+    return (u8 *)sTriangleEcstasySparkName;
   if (cardId == 0x05B4)
-    return (u8 *)sGladiatorBeastOctaviusName;
+    return (u8 *)sVennominagaTheDeityOfPoisonousSnakesName;
   if (cardId == 0x05B5)
-    return (u8 *)sGladiatorBeastRetiariName;
+    return (u8 *)sVennominonTheKingOfPoisonousSnakesName;
   if (cardId == 0x05B6)
-    return (u8 *)sGladiatorBeastSagittariiName;
+    return (u8 *)sVenomBoaName;
   if (cardId == 0x05B7)
-    return (u8 *)sGladiatorBeastSamniteName;
+    return (u8 *)sVenomBurnName;
   if (cardId == 0x05B8)
-    return (u8 *)sGladiatorBeastSecutorName;
+    return (u8 *)sVenomCobraName;
   if (cardId == 0x05B9)
-    return (u8 *)sGladiatorBeastSpartacusName;
+    return (u8 *)sVenomSerpentName;
   if (cardId == 0x05BA)
-    return (u8 *)sGladiatorBeastToraxName;
+    return (u8 *)sVenomShotName;
   if (cardId == 0x05BB)
-    return (u8 *)sGladiatorBeastTygeriusName;
+    return (u8 *)sVenomSnakeName;
   if (cardId == 0x05BC)
-    return (u8 *)sGladiatorBeastWarChariotName;
+    return (u8 *)sVenomSwampName;
   if (cardId == 0x05BD)
-    return (u8 *)sGladiatorBeastsBattleArchfiendShieldName;
+    return (u8 *)sVipersRebirthName;
   if (cardId == 0x05BE)
-    return (u8 *)sGladiatorBeastsBattleGladiusName;
+    return (u8 *)sYamorimoriName;
   if (cardId == 0x05BF)
-    return (u8 *)sGladiatorBeastsBattleManicaName;
+    return (u8 *)sYowieName;
   if (cardId == 0x05C0)
-    return (u8 *)sGloriousIllusionName;
+    return (u8 *)sAceOfSwordName;
   if (cardId == 0x05C1)
-    return (u8 *)sInstantNeoSpaceName;
+    return (u8 *)sAceOfWandName;
   if (cardId == 0x05C2)
-    return (u8 *)sJainLightswornPaladinName;
+    return (u8 *)sArcanaCallName;
   if (cardId == 0x05C3)
-    return (u8 *)sJenisLightswornMenderName;
+    return (u8 *)sArcanaForce0TheFoolName;
   if (cardId == 0x05C4)
-    return (u8 *)sKnightOfPentaclesName;
+    return (u8 *)sArcanaForceExTheDarkRulerName;
   if (cardId == 0x05C5)
-    return (u8 *)sLightBarrierName;
+    return (u8 *)sArcanaForceExTheLightRulerName;
   if (cardId == 0x05C6)
-    return (u8 *)sLightForceName;
+    return (u8 *)sArcanaForceITheMagicianName;
   if (cardId == 0x05C7)
-    return (u8 *)sLightOfDestructionName;
+    return (u8 *)sArcanaForceIiiTheEmpressName;
   if (cardId == 0x05C8)
-    return (u8 *)sLightSpiralName;
+    return (u8 *)sArcanaForceIvTheEmperorName;
   if (cardId == 0x05C9)
-    return (u8 *)sLightswornBarrierName;
+    return (u8 *)sArcanaForceViTheLoversName;
   if (cardId == 0x05CA)
-    return (u8 *)sLightswornSabreName;
+    return (u8 *)sArcanaForceViiTheChariotName;
   if (cardId == 0x05CB)
-    return (u8 *)sLuminaLightswornSummonerName;
+    return (u8 *)sArcanaForceXivTemperanceName;
   if (cardId == 0x05CC)
-    return (u8 *)sLylaLightswornSorceressName;
+    return (u8 *)sArcanaForceXviiiTheMoonName;
   if (cardId == 0x05CD)
-    return (u8 *)sMichaelTheArchLightswornName;
+    return (u8 *)sArcanaForceXxiTheWorldName;
   if (cardId == 0x05CE)
-    return (u8 *)sMinervaTheExhaltedLightswornName;
+    return (u8 *)sAurkusLightswornDruidName;
   if (cardId == 0x05CF)
-    return (u8 *)sMiracleContactName;
+    return (u8 *)sCelestiaLightswornAngelName;
   if (cardId == 0x05D0)
-    return (u8 *)sMoonTokenName;
+    return (u8 *)sChargeOfTheLightBrigadeName;
   if (cardId == 0x05D1)
-    return (u8 *)sNeoSpaceName;
+    return (u8 *)sChrysalisChickyName;
   if (cardId == 0x05D2)
-    return (u8 *)sNeoSpaceConnectorName;
+    return (u8 *)sChrysalisDolphinName;
   if (cardId == 0x05D3)
-    return (u8 *)sNeoSpacianAirHummingbirdName;
+    return (u8 *)sChrysalisMoleName;
   if (cardId == 0x05D4)
-    return (u8 *)sNeoSpacianAquaDolphinName;
+    return (u8 *)sChrysalisPantailName;
   if (cardId == 0x05D5)
-    return (u8 *)sNeoSpacianDarkPantherName;
+    return (u8 *)sChrysalisPinnyName;
   if (cardId == 0x05D6)
-    return (u8 *)sNeoSpacianFlareScarabName;
+    return (u8 *)sCocoonPartyName;
   if (cardId == 0x05D7)
-    return (u8 *)sNeoSpacianGlowMossName;
+    return (u8 *)sCocoonRebirthName;
   if (cardId == 0x05D8)
-    return (u8 *)sNeoSpacianGrandMoleName;
+    return (u8 *)sColosseumCageOfTheGladiatorBeastsName;
   if (cardId == 0x05D9)
-    return (u8 *)sNexName;
+    return (u8 *)sContactName;
   if (cardId == 0x05DA)
-    return (u8 *)sNextName;
+    return (u8 *)sConvertContactName;
   if (cardId == 0x05DB)
-    return (u8 *)sPentacleOfAceName;
+    return (u8 *)sCrossKeeperName;
   if (cardId == 0x05DC)
-    return (u8 *)sRaidenHandOfTheLightswornName;
+    return (u8 *)sEhrenLightswornMonkName;
   if (cardId == 0x05DD)
-    return (u8 *)sRealmOfLightName;
+    return (u8 *)sElementalHeroAirNeosName;
   if (cardId == 0x05DE)
-    return (u8 *)sRescueCatName;
+    return (u8 *)sElementalHeroAquaNeosName;
   if (cardId == 0x05DF)
-    return (u8 *)sRescueRabbitName;
+    return (u8 *)sElementalHeroChaosNeosName;
   if (cardId == 0x05E0)
-    return (u8 *)sReversalOfFateName;
+    return (u8 *)sElementalHeroDarkNeosName;
   if (cardId == 0x05E1)
-    return (u8 *)sRinyanLightswornRogueName;
+    return (u8 *)sElementalHeroFlareNeosName;
   if (cardId == 0x05E2)
-    return (u8 *)sRykoLightswornHunterName;
+    return (u8 *)sElementalHeroGlowNeosName;
   if (cardId == 0x05E3)
-    return (u8 *)sShireLightswornSpiritName;
+    return (u8 *)sElementalHeroGrandNeosName;
   if (cardId == 0x05E4)
-    return (u8 *)sSolarRechargeName;
+    return (u8 *)sElementalHeroMagmaNeosName;
   if (cardId == 0x05E5)
-    return (u8 *)sSuitOfSwordXName;
+    return (u8 *)sElementalHeroNebulaNeosName;
   if (cardId == 0x05E6)
-    return (u8 *)sThumbsDownName;
+    return (u8 *)sElementalHeroStormNeosName;
   if (cardId == 0x05E7)
-    return (u8 *)sTourOfDoomName;
+    return (u8 *)sFelisLightswornArcherName;
   if (cardId == 0x05E8)
-    return (u8 *)sTrojanGladiatorBeastName;
+    return (u8 *)sGaronithLightswornDragonName;
   if (cardId == 0x05E9)
-    return (u8 *)sTwlightTwinDragonsName;
+    return (u8 *)sGarothLightswornWarriorName;
   if (cardId == 0x05EA)
-    return (u8 *)sVanquishingLightName;
+    return (u8 *)sGladiatorBeastAlexanderName;
   if (cardId == 0x05EB)
-    return (u8 *)sWulfLightswornBeastName;
+    return (u8 *)sGladiatorBeastAndabataName;
   if (cardId == 0x05EC)
-    return (u8 *)sAllOutAttacksName;
+    return (u8 *)sGladiatorBeastAndalName;
   if (cardId == 0x05ED)
-    return (u8 *)sAncientFairyDragonName;
+    return (u8 *)sGladiatorBeastAttorixName;
   if (cardId == 0x05EE)
-    return (u8 *)sAncientGearName;
+    return (u8 *)sGladiatorBeastAugustusName;
   if (cardId == 0x05EF)
-    return (u8 *)sAncientGearBeastName;
+    return (u8 *)sGladiatorBeastBattleHalberdName;
   if (cardId == 0x05F0)
-    return (u8 *)sAncientGearCannonName;
+    return (u8 *)sGladiatorBeastBestiariName;
   if (cardId == 0x05F1)
-    return (u8 *)sAncientGearCastleName;
+    return (u8 *)sGladiatorBeastDariusName;
   if (cardId == 0x05F2)
-    return (u8 *)sAncientGearDrillName;
+    return (u8 *)sGladiatorBeastDimacariName;
   if (cardId == 0x05F3)
-    return (u8 *)sAncientGearEngineerName;
+    return (u8 *)sGladiatorBeastEquesteName;
   if (cardId == 0x05F4)
-    return (u8 *)sAncientGearExplosiveName;
+    return (u8 *)sGladiatorBeastEssedariiName;
   if (cardId == 0x05F5)
-    return (u8 *)sAncientGearFactoryName;
+    return (u8 *)sGladiatorBeastGaiodiazName;
   if (cardId == 0x05F6)
-    return (u8 *)sAncientGearFistName;
+    return (u8 *)sGladiatorBeastGyzarusName;
   if (cardId == 0x05F7)
-    return (u8 *)sAncientGearGadjiltronChimeraName;
+    return (u8 *)sGladiatorBeastHeraklinosName;
   if (cardId == 0x05F8)
-    return (u8 *)sAncientGearGadjiltronDragonName;
+    return (u8 *)sGladiatorBeastHoplomusName;
   if (cardId == 0x05F9)
-    return (u8 *)sAncientGearGolemName;
+    return (u8 *)sGladiatorBeastLaquariName;
   if (cardId == 0x05FA)
-    return (u8 *)sAncientGearKnightName;
+    return (u8 *)sGladiatorBeastMurmilloName;
   if (cardId == 0x05FB)
-    return (u8 *)sAncientGearSoldierName;
+    return (u8 *)sGladiatorBeastNerokiusName;
   if (cardId == 0x05FC)
-    return (u8 *)sAncientGearTankName;
+    return (u8 *)sGladiatorBeastNoxiousName;
   if (cardId == 0x05FD)
-    return (u8 *)sAncientGearWorkshopName;
+    return (u8 *)sGladiatorBeastOctaviusName;
   if (cardId == 0x05FE)
-    return (u8 *)sAncientLeafName;
+    return (u8 *)sGladiatorBeastRetiariName;
   if (cardId == 0x05FF)
-    return (u8 *)sAncientSacredWyvernName;
+    return (u8 *)sGladiatorBeastSagittariiName;
   if (cardId == 0x0600)
-    return (u8 *)sArcanaKnightJokerName;
+    return (u8 *)sGladiatorBeastSamniteName;
   if (cardId == 0x0601)
-    return (u8 *)sArcaneBarrierName;
+    return (u8 *)sGladiatorBeastSecutorName;
   if (cardId == 0x0602)
-    return (u8 *)sArmityleTheChaosPhantasmName;
+    return (u8 *)sGladiatorBeastSpartacusName;
   if (cardId == 0x0603)
-    return (u8 *)sBabycerasaurusName;
+    return (u8 *)sGladiatorBeastToraxName;
   if (cardId == 0x0604)
-    return (u8 *)sBarrierStatueOfTheStormwindsName;
+    return (u8 *)sGladiatorBeastTygeriusName;
   if (cardId == 0x0605)
-    return (u8 *)sBattleManiaName;
+    return (u8 *)sGladiatorBeastWarChariotName;
   if (cardId == 0x0606)
-    return (u8 *)sBigEvolutionPillName;
+    return (u8 *)sGladiatorBeastsBattleArchfiendShieldName;
   if (cardId == 0x0607)
-    return (u8 *)sBlackWingedDragonName;
+    return (u8 *)sGladiatorBeastsBattleGladiusName;
   if (cardId == 0x0608)
-    return (u8 *)sBeastMachineKingBarbarosUrName;
+    return (u8 *)sGladiatorBeastsBattleManicaName;
   if (cardId == 0x0609)
-    return (u8 *)sChainStrikeName;
+    return (u8 *)sGloriousIllusionName;
   if (cardId == 0x060A)
-    return (u8 *)sChainSummoningName;
+    return (u8 *)sInstantNeoSpaceName;
   if (cardId == 0x060B)
-    return (u8 *)sCoralDragonName;
+    return (u8 *)sJainLightswornPaladinName;
   if (cardId == 0x060C)
-    return (u8 *)sCrimsonBladerName;
+    return (u8 *)sJenisLightswornMenderName;
   if (cardId == 0x060D)
-    return (u8 *)sCrossDimensonalDuelName;
+    return (u8 *)sKnightOfPentaclesName;
   if (cardId == 0x060E)
-    return (u8 *)sDarkHorusName;
+    return (u8 *)sLightBarrierName;
   if (cardId == 0x060F)
-    return (u8 *)sDarkblazeDragonName;
+    return (u8 *)sLightForceName;
   if (cardId == 0x0610)
-    return (u8 *)sBootUpSoldierDreadDynamoName;
+    return (u8 *)sLightOfDestructionName;
   if (cardId == 0x0611)
-    return (u8 *)sDamageEqualsReptileName;
+    return (u8 *)sLightSpiralName;
   if (cardId == 0x0612)
-    return (u8 *)sDeSynchroName;
+    return (u8 *)sLightswornBarrierName;
   if (cardId == 0x0613)
-    return (u8 *)sDemiseKingOfArmageddonName;
+    return (u8 *)sLightswornSabreName;
   if (cardId == 0x0614)
-    return (u8 *)sDoubleToolCAndDName;
+    return (u8 *)sLightswornSanctuaryName;
   if (cardId == 0x0615)
-    return (u8 *)sEndOfTheWorldName;
+    return (u8 *)sLuminaLightswornSummonerName;
   if (cardId == 0x0616)
-    return (u8 *)sEvolzarDolkkaName;
+    return (u8 *)sLylaLightswornSorceressName;
   if (cardId == 0x0617)
-    return (u8 *)sExchangeOfTheSpiritName;
+    return (u8 *)sMichaelTheArchLightswornName;
   if (cardId == 0x0618)
-    return (u8 *)sFactoryOfOneHundredMachinesName;
+    return (u8 *)sMinervaLightswornMaidenName;
   if (cardId == 0x0619)
-    return (u8 *)sFieldBarrierName;
+    return (u8 *)sMinervaTheExhaltedLightswornName;
   if (cardId == 0x061A)
-    return (u8 *)sFlameRulerName;
+    return (u8 *)sMiracleContactName;
   if (cardId == 0x061B)
-    return (u8 *)sFormulaSynchronName;
+    return (u8 *)sMoonTokenName;
   if (cardId == 0x061C)
-    return (u8 *)sFossilExcavationName;
+    return (u8 *)sNeoSpaceName;
   if (cardId == 0x061D)
-    return (u8 *)sGadgetBoxName;
+    return (u8 *)sNeoSpaceConnectorName;
   if (cardId == 0x061E)
-    return (u8 *)sGeartownName;
+    return (u8 *)sNeoSpacianAirHummingbirdName;
   if (cardId == 0x061F)
-    return (u8 *)sGladiatorProvingGroundName;
+    return (u8 *)sNeoSpacianAquaDolphinName;
   if (cardId == 0x0620)
-    return (u8 *)sGrandConvergenceName;
+    return (u8 *)sNeoSpacianDarkPantherName;
   if (cardId == 0x0621)
-    return (u8 *)sGreatPoseidonBeetleName;
+    return (u8 *)sNeoSpacianFlareScarabName;
   if (cardId == 0x0622)
-    return (u8 *)sGreenBaboonDefenderOfTheForestName;
+    return (u8 *)sNeoSpacianGlowMossName;
   if (cardId == 0x0623)
-    return (u8 *)sGungnirDragonOfTheIceBarrierName;
+    return (u8 *)sNeoSpacianGrandMoleName;
   if (cardId == 0x0624)
-    return (u8 *)sHeraldOfUlimatenessName;
+    return (u8 *)sNexName;
   if (cardId == 0x0625)
-    return (u8 *)sHonestName;
+    return (u8 *)sNextName;
   if (cardId == 0x0626)
-    return (u8 *)sDragonsMirrorName;
+    return (u8 *)sPentacleOfAceName;
   if (cardId == 0x0627)
-    return (u8 *)sHuntingInstinctName;
+    return (u8 *)sRaidenHandOfTheLightswornName;
   if (cardId == 0x0628)
-    return (u8 *)sIcarusAttackName;
+    return (u8 *)sRealmOfLightName;
   if (cardId == 0x0629)
-    return (u8 *)sJunkSynchronName;
+    return (u8 *)sRescueCatName;
   if (cardId == 0x062A)
-    return (u8 *)sLevelTuningName;
+    return (u8 *)sRescueRabbitName;
   if (cardId == 0x062B)
-    return (u8 *)sLeviairTheSeaDragonName;
+    return (u8 *)sReversalOfFateName;
   if (cardId == 0x062C)
-    return (u8 *)sLifeStreamDragonName;
+    return (u8 *)sRinyanLightswornRogueName;
   if (cardId == 0x062D)
-    return (u8 *)sMacroCosmosName;
+    return (u8 *)sRykoLightswornHunterName;
   if (cardId == 0x062E)
-    return (u8 *)sMagicalArmShieldName;
+    return (u8 *)sShireLightswornSpiritName;
   if (cardId == 0x062F)
-    return (u8 *)sMagicalMarionetteName;
+    return (u8 *)sSolarRechargeName;
   if (cardId == 0x0630)
-    return (u8 *)sMagiciansCircleName;
+    return (u8 *)sSuitOfSwordXName;
   if (cardId == 0x0631)
-    return (u8 *)sMagnaDragoName;
+    return (u8 *)sThumbsDownName;
   if (cardId == 0x0632)
-    return (u8 *)sMirageDragonName;
+    return (u8 *)sTourOfDoomName;
   if (cardId == 0x0633)
-    return (u8 *)sMontageDragonName;
+    return (u8 *)sTrojanGladiatorBeastName;
   if (cardId == 0x0634)
-    return (u8 *)sMorphtronicAcceleratorName;
+    return (u8 *)sTwlightTwinDragonsName;
   if (cardId == 0x0635)
-    return (u8 *)sMorphtronicBindName;
+    return (u8 *)sVanquishingLightName;
   if (cardId == 0x0636)
-    return (u8 *)sMorphtronicBoardenName;
+    return (u8 *)sWulfLightswornBeastName;
   if (cardId == 0x0637)
-    return (u8 *)sMorphtronicBoomboxenName;
+    return (u8 *)sAllOutAttacksName;
   if (cardId == 0x0638)
-    return (u8 *)sMorphtronicCameranName;
+    return (u8 *)sAncientFairyDragonName;
   if (cardId == 0x0639)
-    return (u8 *)sMorphtronicCelfonName;
+    return (u8 *)sAncientGearName;
   if (cardId == 0x063A)
-    return (u8 *)sMorphtronicClockenName;
+    return (u8 *)sAncientGearBeastName;
   if (cardId == 0x063B)
-    return (u8 *)sMorphtronicConverterName;
+    return (u8 *)sAncientGearCannonName;
   if (cardId == 0x063C)
-    return (u8 *)sMorphtronicCordName;
+    return (u8 *)sAncientGearCastleName;
   if (cardId == 0x063D)
-    return (u8 *)sMorphtronicDatatronName;
+    return (u8 *)sAncientGearDrillName;
   if (cardId == 0x063E)
-    return (u8 *)sMorphtronicEarfonName;
+    return (u8 *)sAncientGearEngineerName;
   if (cardId == 0x063F)
-    return (u8 *)sMorphtronicEngineName;
+    return (u8 *)sAncientGearExplosiveName;
   if (cardId == 0x0640)
-    return (u8 *)sMorphtronicForcefieldName;
+    return (u8 *)sAncientGearFactoryName;
   if (cardId == 0x0641)
-    return (u8 *)sMorphtronicImpactReturnName;
+    return (u8 *)sAncientGearFistName;
   if (cardId == 0x0642)
-    return (u8 *)sMorphtronicLantronName;
+    return (u8 *)sAncientGearFrameName;
   if (cardId == 0x0643)
-    return (u8 *)sMorphtronicMagnenName;
+    return (u8 *)sAncientGearFusionName;
   if (cardId == 0x0644)
-    return (u8 *)sMorphtronicMagnenBarName;
+    return (u8 *)sAncientGearGadjiltronChimeraName;
   if (cardId == 0x0645)
-    return (u8 *)sMorphtronicMapName;
+    return (u8 *)sAncientGearGadjiltronDragonName;
   if (cardId == 0x0646)
-    return (u8 *)sMorphtronicMonitronName;
+    return (u8 *)sAncientGearGolemName;
   if (cardId == 0x0647)
-    return (u8 *)sMorphtronicRadionName;
+    return (u8 *)sAncientGearGolemUltimatePoundName;
   if (cardId == 0x0648)
-    return (u8 *)sMorphtronicRemotenName;
+    return (u8 *)sAncientGearKnightName;
   if (cardId == 0x0649)
-    return (u8 *)sMorphtronicRepairUnitName;
+    return (u8 *)sAncientGearSoldierName;
   if (cardId == 0x064A)
-    return (u8 *)sMorphtronicRustyEngineName;
+    return (u8 *)sAncientGearStatueName;
   if (cardId == 0x064B)
-    return (u8 *)sMorphtronicScannenName;
+    return (u8 *)sAncientGearTankName;
   if (cardId == 0x064C)
-    return (u8 *)sMorphtronicScopenName;
+    return (u8 *)sAncientGearWorkshopName;
   if (cardId == 0x064D)
-    return (u8 *)sMorphtronicSlingenName;
+    return (u8 *)sAncientLeafName;
   if (cardId == 0x064E)
-    return (u8 *)sMorphtronicMixupName;
+    return (u8 *)sAncientSacredWyvernName;
   if (cardId == 0x064F)
-    return (u8 *)sMorphtronicSmartfonName;
+    return (u8 *)sArcanaKnightJokerName;
   if (cardId == 0x0650)
-    return (u8 *)sMorphtronicStaplenName;
+    return (u8 *)sArcaneBarrierName;
   if (cardId == 0x0651)
-    return (u8 *)sMorphtronicTelefonName;
+    return (u8 *)sArmityleTheChaosPhantasmName;
   if (cardId == 0x0652)
-    return (u8 *)sMorphtronicVacuumenName;
+    return (u8 *)sBabycerasaurusName;
   if (cardId == 0x0653)
-    return (u8 *)sMorphtronicVideonName;
+    return (u8 *)sBarrierStatueOfTheStormwindsName;
   if (cardId == 0x0654)
-    return (u8 *)sNaturiaBeastName;
+    return (u8 *)sBattleManiaName;
   if (cardId == 0x0655)
-    return (u8 *)sNitroWarriorName;
+    return (u8 *)sBigEvolutionPillName;
   if (cardId == 0x0656)
-    return (u8 *)sPowerFilterName;
+    return (u8 *)sBlackWingedDragonName;
   if (cardId == 0x0657)
-    return (u8 *)sPseudoSpaceName;
+    return (u8 *)sBeastMachineKingBarbarosUrName;
   if (cardId == 0x0658)
-    return (u8 *)sRainbowDarkDragonName;
+    return (u8 *)sChainStrikeName;
   if (cardId == 0x0659)
-    return (u8 *)sRoadWarriorName;
+    return (u8 *)sChainSummoningName;
   if (cardId == 0x065A)
-    return (u8 *)sScrapIronScarecrowName;
+    return (u8 *)sChaosAncientGearGiantName;
   if (cardId == 0x065B)
-    return (u8 *)sSilentMagicianLv4Name;
+    return (u8 *)sCoralDragonName;
   if (cardId == 0x065C)
-    return (u8 *)sSilentMagicianLv8Name;
+    return (u8 *)sCrimsonBladerName;
   if (cardId == 0x065D)
-    return (u8 *)sSpellChronicleName;
+    return (u8 *)sCrossDimensonalDuelName;
   if (cardId == 0x065E)
-    return (u8 *)sSpellGearName;
+    return (u8 *)sCyberDragonInfinityName;
   if (cardId == 0x065F)
-    return (u8 *)sOverflowingTreasureName;
+    return (u8 *)sDarkHorusName;
   if (cardId == 0x0660)
-    return (u8 *)sSpellStrikerName;
+    return (u8 *)sDarkblazeDragonName;
   if (cardId == 0x0661)
-    return (u8 *)sTGHyperLibrarianName;
+    return (u8 *)sBootUpSoldierDreadDynamoName;
   if (cardId == 0x0662)
-    return (u8 *)sTatsunokoName;
+    return (u8 *)sCastelTheSkyBlasterMusketeerName;
   if (cardId == 0x0663)
-    return (u8 *)sTrishulaDragonOfTheIceBarrierName;
+    return (u8 *)sDamageEqualsReptileName;
   if (cardId == 0x0664)
-    return (u8 *)sTuningwareName;
+    return (u8 *)sDarkMagicianCircleName;
   if (cardId == 0x0665)
-    return (u8 *)sTurboBoosterName;
+    return (u8 *)sDeSynchroName;
   if (cardId == 0x0666)
-    return (u8 *)sTurboCannonName;
+    return (u8 *)sDemiseKingOfArmageddonName;
   if (cardId == 0x0667)
-    return (u8 *)sTurboRocketName;
+    return (u8 *)sDoubleToolCAndDName;
   if (cardId == 0x0668)
-    return (u8 *)sTurboSynchronName;
+    return (u8 *)sEndOfTheWorldName;
   if (cardId == 0x0669)
-    return (u8 *)sTyrannoInfinityName;
+    return (u8 *)sEvolzarDolkkaName;
   if (cardId == 0x066A)
-    return (u8 *)sUltimateAncientGearGolemName;
+    return (u8 *)sExchangeOfTheSpiritName;
   if (cardId == 0x066B)
-    return (u8 *)sUltimateTyrannoName;
+    return (u8 *)sFactoryOfOneHundredMachinesName;
   if (cardId == 0x066C)
-    return (u8 *)sUnstableEvolutionName;
+    return (u8 *)sFieldBarrierName;
   if (cardId == 0x066D)
-    return (u8 *)sUrgentTuningName;
+    return (u8 *)sFlameRulerName;
   if (cardId == 0x066E)
-    return (u8 *)sWarriorOfAtlantisName;
+    return (u8 *)sFormulaSynchronName;
   if (cardId == 0x066F)
-    return (u8 *)sWaterhazardName;
+    return (u8 *)sFossilExcavationName;
   if (cardId == 0x0670)
-    return (u8 *)sWeaponChangeName;
+    return (u8 *)sGadgetBoxName;
   if (cardId == 0x0671)
-    return (u8 *)sWetlandsName;
+    return (u8 *)sGeartownName;
   if (cardId == 0x0672)
-    return (u8 *)sXSaberAirbellumName;
+    return (u8 *)sGladiatorProvingGroundName;
   if (cardId == 0x0673)
-    return (u8 *)sACatOfIllOmenName;
+    return (u8 *)sGrandConvergenceName;
   if (cardId == 0x0674)
-    return (u8 *)sAmazonessBabyTigerName;
+    return (u8 *)sGreatPoseidonBeetleName;
   if (cardId == 0x0675)
-    return (u8 *)sAmazonessPetLigerName;
+    return (u8 *)sGreenBaboonDefenderOfTheForestName;
   if (cardId == 0x0676)
-    return (u8 *)sAmazonessSageName;
+    return (u8 *)sGungnirDragonOfTheIceBarrierName;
   if (cardId == 0x0677)
-    return (u8 *)sAmazonessScoutsName;
+    return (u8 *)sHeraldOfTheArcLightName;
   if (cardId == 0x0678)
-    return (u8 *)sAmazonessFightingSpiritName;
+    return (u8 *)sHeraldOfUlimatenessName;
   if (cardId == 0x0679)
-    return (u8 *)sAmazonessSpellcasterName;
+    return (u8 *)sHonestName;
   if (cardId == 0x067A)
-    return (u8 *)sAnteName;
+    return (u8 *)sDragonsMirrorName;
   if (cardId == 0x067B)
-    return (u8 *)sAquaJetName;
+    return (u8 *)sHuntingInstinctName;
   if (cardId == 0x067C)
-    return (u8 *)sAmazonessTraineeName;
+    return (u8 *)sIcarusAttackName;
   if (cardId == 0x067D)
-    return (u8 *)sAnOwlOfLuckName;
+    return (u8 *)sJunkSynchronName;
   if (cardId == 0x067E)
-    return (u8 *)sAtlanteanAttackSquadName;
+    return (u8 *)sLevelTuningName;
   if (cardId == 0x067F)
-    return (u8 *)sAtlanteanDragoonsName;
+    return (u8 *)sLeviairTheSeaDragonName;
   if (cardId == 0x0680)
-    return (u8 *)sAtlanteanHeavyInfantryName;
+    return (u8 *)sLifeStreamDragonName;
   if (cardId == 0x0681)
-    return (u8 *)sAtlanteanMarksmanName;
+    return (u8 *)sMacroCosmosName;
   if (cardId == 0x0682)
-    return (u8 *)sBeastKingBarbarosName;
+    return (u8 *)sMagicalArmShieldName;
   if (cardId == 0x0683)
-    return (u8 *)sChainsawInsectName;
+    return (u8 *)sMagicalMarionetteName;
   if (cardId == 0x0684)
-    return (u8 *)sCharmOfShabtiName;
+    return (u8 *)sMagiciansCircleName;
   if (cardId == 0x0685)
-    return (u8 *)sBazooTheSoulEaterName;
+    return (u8 *)sMagnaDragoName;
   if (cardId == 0x0686)
-    return (u8 *)sDoubleCycloneName;
+    return (u8 *)sMirageDragonName;
   if (cardId == 0x0687)
-    return (u8 *)sForbiddenChaliceName;
+    return (u8 *)sMontageDragonName;
   if (cardId == 0x0688)
-    return (u8 *)sForbiddenDressName;
+    return (u8 *)sMorphtronicAcceleratorName;
   if (cardId == 0x0689)
-    return (u8 *)sForbiddenLanceName;
+    return (u8 *)sMorphtronicBindName;
   if (cardId == 0x068A)
-    return (u8 *)sDramaticRescueName;
+    return (u8 *)sMorphtronicBoardenName;
   if (cardId == 0x068B)
-    return (u8 *)sForgottenTempleOfTheDeepName;
+    return (u8 *)sMorphtronicBoomboxenName;
   if (cardId == 0x068C)
-    return (u8 *)sClearViceDragonName;
+    return (u8 *)sMorphtronicCameranName;
   if (cardId == 0x068D)
-    return (u8 *)sCyberneticMagicianName;
+    return (u8 *)sMorphtronicCelfonName;
   if (cardId == 0x068E)
-    return (u8 *)sDarklordDesireName;
+    return (u8 *)sMorphtronicClockenName;
   if (cardId == 0x068F)
-    return (u8 *)sDeepSeaDivaName;
+    return (u8 *)sMorphtronicConverterName;
   if (cardId == 0x0690)
-    return (u8 *)sEnragedBattleOxName;
+    return (u8 *)sMorphtronicCordName;
   if (cardId == 0x0691)
-    return (u8 *)sFogKingName;
+    return (u8 *)sMorphtronicDatatronName;
   if (cardId == 0x0692)
-    return (u8 *)sGagagigoTheRisenName;
+    return (u8 *)sMorphtronicEarfonName;
   if (cardId == 0x0693)
-    return (u8 *)sGoldenHomunculusName;
+    return (u8 *)sMorphtronicEngineName;
   if (cardId == 0x0694)
-    return (u8 *)sFusilierDragonTheDualModeBeastName;
+    return (u8 *)sMorphtronicForcefieldName;
   if (cardId == 0x0695)
-    return (u8 *)sGravekeepersCannonholderName;
+    return (u8 *)sMorphtronicImpactReturnName;
   if (cardId == 0x0696)
-    return (u8 *)sGravekeepersChiefName;
+    return (u8 *)sMorphtronicLantronName;
   if (cardId == 0x0697)
-    return (u8 *)sGravekeepersCommandantName;
+    return (u8 *)sMorphtronicMagnenName;
   if (cardId == 0x0698)
-    return (u8 *)sGravekeepersCurseName;
+    return (u8 *)sMorphtronicMagnenBarName;
   if (cardId == 0x0699)
-    return (u8 *)sGravekeepersDescendantName;
+    return (u8 *)sMorphtronicMapName;
   if (cardId == 0x069A)
-    return (u8 *)sGravekeepersGuardName;
+    return (u8 *)sMorphtronicMonitronName;
   if (cardId == 0x069B)
-    return (u8 *)sGravekeepersInscriptionName;
+    return (u8 *)sMorphtronicRadionName;
   if (cardId == 0x069C)
-    return (u8 *)sGravekeepersPriestessName;
+    return (u8 *)sMorphtronicRemotenName;
   if (cardId == 0x069D)
-    return (u8 *)sGravekeepersRecruiterName;
+    return (u8 *)sMorphtronicRepairUnitName;
   if (cardId == 0x069E)
-    return (u8 *)sGravekeepersShamanName;
+    return (u8 *)sMorphtronicRustyEngineName;
   if (cardId == 0x069F)
-    return (u8 *)sGravekeepersSpearSoldierName;
+    return (u8 *)sMorphtronicScannenName;
   if (cardId == 0x06A0)
-    return (u8 *)sGravekeepersSpyName;
+    return (u8 *)sMorphtronicScopenName;
   if (cardId == 0x06A1)
-    return (u8 *)sGravekeepersSteleName;
+    return (u8 *)sMorphtronicSlingenName;
   if (cardId == 0x06A2)
-    return (u8 *)sGravekeepersTrapName;
+    return (u8 *)sMorphtronicMixupName;
   if (cardId == 0x06A3)
-    return (u8 *)sGravekeepersVassalName;
+    return (u8 *)sMorphtronicSmartfonName;
   if (cardId == 0x06A4)
-    return (u8 *)sHalfCounterName;
+    return (u8 *)sMorphtronicStaplenName;
   if (cardId == 0x06A5)
-    return (u8 *)sInfectedMailName;
+    return (u8 *)sMorphtronicTelefonName;
   if (cardId == 0x06A6)
-    return (u8 *)sInfernoFireBlastName;
+    return (u8 *)sMorphtronicVacuumenName;
   if (cardId == 0x06A7)
-    return (u8 *)sInfernoTempestName;
+    return (u8 *)sMorphtronicVideonName;
   if (cardId == 0x06A8)
-    return (u8 *)sLemuriaTheForgottenCityName;
+    return (u8 *)sNaturiaBeastName;
   if (cardId == 0x06A9)
-    return (u8 *)sHeliosDuoMegistusName;
+    return (u8 *)sNitroWarriorName;
   if (cardId == 0x06AA)
-    return (u8 *)sHeliosThePrimordialSunName;
+    return (u8 *)sPowerFilterName;
   if (cardId == 0x06AB)
-    return (u8 *)sHeliosTriceMegistusName;
+    return (u8 *)sPseudoSpaceName;
   if (cardId == 0x06AC)
-    return (u8 *)sLadyOfDName;
+    return (u8 *)sRainbowDarkDragonName;
   if (cardId == 0x06AD)
-    return (u8 *)sLevelEaterName;
+    return (u8 *)sRoadWarriorName;
   if (cardId == 0x06AE)
-    return (u8 *)sLightrayDaedalusName;
+    return (u8 *)sScrapIronScarecrowName;
   if (cardId == 0x06AF)
-    return (u8 *)sLightrayGearfriedName;
+    return (u8 *)sSilentMagicianLv4Name;
   if (cardId == 0x06B0)
-    return (u8 *)sGravekeepersVisionaryName;
+    return (u8 *)sSilentMagicianLv8Name;
   if (cardId == 0x06B1)
-    return (u8 *)sGravekeepersWatcherName;
+    return (u8 *)sSpellChronicleName;
   if (cardId == 0x06B2)
-    return (u8 *)sMasterHyperionName;
+    return (u8 *)sSpellGearName;
   if (cardId == 0x06B3)
-    return (u8 *)sMezukiName;
+    return (u8 *)sOverflowingTreasureName;
   if (cardId == 0x06B4)
-    return (u8 *)sNecrofaceName;
+    return (u8 *)sSpellStrikerName;
   if (cardId == 0x06B5)
-    return (u8 *)sMorayOfGreedName;
+    return (u8 *)sTGHyperLibrarianName;
   if (cardId == 0x06B6)
-    return (u8 *)sOilName;
+    return (u8 *)sTatsunokoName;
   if (cardId == 0x06B7)
-    return (u8 *)sOneDayOfPeaceName;
+    return (u8 *)sTrishulaDragonOfTheIceBarrierName;
   if (cardId == 0x06B8)
-    return (u8 *)sPotOfAvariceName;
+    return (u8 *)sTuningwareName;
   if (cardId == 0x06B9)
-    return (u8 *)sReasoningName;
+    return (u8 *)sTurboBoosterName;
   if (cardId == 0x06BA)
-    return (u8 *)sNumber39UtopiaName;
+    return (u8 *)sTurboCannonName;
   if (cardId == 0x06BB)
-    return (u8 *)sOceanDragonLordNeoDaedalusName;
+    return (u8 *)sTurboRocketName;
   if (cardId == 0x06BC)
-    return (u8 *)sPoseidraTheAtlanteanDragonName;
+    return (u8 *)sTurboSynchronName;
   if (cardId == 0x06BD)
-    return (u8 *)sMaxxCName;
+    return (u8 *)sTyrannoInfinityName;
   if (cardId == 0x06BE)
-    return (u8 *)sObliterateBlazeName;
+    return (u8 *)sUltimateAncientGearGolemName;
   if (cardId == 0x06BF)
-    return (u8 *)sQueensPawnName;
+    return (u8 *)sUltimateTyrannoName;
   if (cardId == 0x06C0)
-    return (u8 *)sRiteOfSpiritName;
+    return (u8 *)sUnstableEvolutionName;
   if (cardId == 0x06C1)
-    return (u8 *)sSoulLevyName;
+    return (u8 *)sUrgentTuningName;
   if (cardId == 0x06C2)
-    return (u8 *)sRoyalTributeName;
+    return (u8 *)sWarriorOfAtlantisName;
   if (cardId == 0x06C3)
-    return (u8 *)sSalvageName;
+    return (u8 *)sWaterhazardName;
   if (cardId == 0x06C4)
-    return (u8 *)sShardOfGreedName;
+    return (u8 *)sWeaponChangeName;
   if (cardId == 0x06C5)
-    return (u8 *)sSurfaceName;
+    return (u8 *)sWetlandsName;
   if (cardId == 0x06C6)
-    return (u8 *)sSilentSwordsmanLv3Name;
+    return (u8 *)sXSaberAirbellumName;
   if (cardId == 0x06C7)
-    return (u8 *)sSilentSwordsmanLv5Name;
+    return (u8 *)sACatOfIllOmenName;
   if (cardId == 0x06C8)
-    return (u8 *)sSilentSwordsmanLv7Name;
+    return (u8 *)sAmazonessBabyTigerName;
   if (cardId == 0x06C9)
-    return (u8 *)sSoulAbsorbingBoneTowerName;
+    return (u8 *)sAmazonessPetLigerName;
   if (cardId == 0x06CA)
-    return (u8 *)sSpinedGillmanName;
+    return (u8 *)sAmazonessSageName;
   if (cardId == 0x06CB)
-    return (u8 *)sSubstitoadName;
+    return (u8 *)sAmazonessScoutsName;
   if (cardId == 0x06CC)
-    return (u8 *)sTheAgentOfDestructionVenusName;
+    return (u8 *)sAmazonessFightingSpiritName;
   if (cardId == 0x06CD)
-    return (u8 *)sTheAgentOfEntropyUranusName;
+    return (u8 *)sAmazonessSpellcasterName;
   if (cardId == 0x06CE)
-    return (u8 *)sTheAgentOfMiraclesJupiterName;
+    return (u8 *)sAnteName;
   if (cardId == 0x06CF)
-    return (u8 *)sTheSacredWatersInTheSkyName;
+    return (u8 *)sAquaJetName;
   if (cardId == 0x06D0)
-    return (u8 *)sTwisterName;
+    return (u8 *)sAmazonessTraineeName;
   if (cardId == 0x06D1)
-    return (u8 *)sTheCalculatorName;
+    return (u8 *)sAnOwlOfLuckName;
   if (cardId == 0x06D2)
-    return (u8 *)sThunderEndDragonName;
+    return (u8 *)sAtlanteanAttackSquadName;
   if (cardId == 0x06D3)
-    return (u8 *)sTreebornFrogName;
+    return (u8 *)sAtlanteanDragoonsName;
   if (cardId == 0x06D4)
-    return (u8 *)sTroopDragonName;
+    return (u8 *)sAtlanteanHeavyInfantryName;
   if (cardId == 0x06D5)
-    return (u8 *)sTualatinName;
+    return (u8 *)sAtlanteanMarksmanName;
   if (cardId == 0x06D6)
-    return (u8 *)sVictoriaName;
+    return (u8 *)sBeastKingBarbarosName;
   if (cardId == 0x06D7)
-    return (u8 *)sWarmWormName;
+    return (u8 *)sChainsawInsectName;
   if (cardId == 0x06D8)
-    return (u8 *)sWhiteHornedDragonName;
+    return (u8 *)sCharmOfShabtiName;
   if (cardId == 0x06D9)
-    return (u8 *)sZeradiasHeraldOfHeavenName;
+    return (u8 *)sBazooTheSoulEaterName;
   if (cardId == 0x06DA)
+    return (u8 *)sAshBlossomAndJoyousSpringName;
+  if (cardId == 0x06DB)
+    return (u8 *)sDoubleCycloneName;
+  if (cardId == 0x06DC)
+    return (u8 *)sForbiddenChaliceName;
+  if (cardId == 0x06DD)
+    return (u8 *)sForbiddenDressName;
+  if (cardId == 0x06DE)
+    return (u8 *)sForbiddenLanceName;
+  if (cardId == 0x06DF)
+    return (u8 *)sDramaticRescueName;
+  if (cardId == 0x06E0)
+    return (u8 *)sForgottenTempleOfTheDeepName;
+  if (cardId == 0x06E1)
+    return (u8 *)sClearViceDragonName;
+  if (cardId == 0x06E2)
+    return (u8 *)sCyberneticMagicianName;
+  if (cardId == 0x06E3)
+    return (u8 *)sDarklordDesireName;
+  if (cardId == 0x06E4)
+    return (u8 *)sDeepSeaDivaName;
+  if (cardId == 0x06E5)
+    return (u8 *)sDivinerOfTheHeraldName;
+  if (cardId == 0x06E6)
+    return (u8 *)sElderEntityNordenName;
+  if (cardId == 0x06E7)
+    return (u8 *)sEnragedBattleOxName;
+  if (cardId == 0x06E8)
+    return (u8 *)sFogKingName;
+  if (cardId == 0x06E9)
+    return (u8 *)sGagagigoTheRisenName;
+  if (cardId == 0x06EA)
+    return (u8 *)sGoldenHomunculusName;
+  if (cardId == 0x06EB)
+    return (u8 *)sFusilierDragonTheDualModeBeastName;
+  if (cardId == 0x06EC)
+    return (u8 *)sGamecialTheSeaTurtleKaijuName;
+  if (cardId == 0x06ED)
+    return (u8 *)sGravekeepersCannonholderName;
+  if (cardId == 0x06EE)
+    return (u8 *)sGravekeepersChiefName;
+  if (cardId == 0x06EF)
+    return (u8 *)sGravekeepersCommandantName;
+  if (cardId == 0x06F0)
+    return (u8 *)sGravekeepersCurseName;
+  if (cardId == 0x06F1)
+    return (u8 *)sGravekeepersDescendantName;
+  if (cardId == 0x06F2)
+    return (u8 *)sGravekeepersGuardName;
+  if (cardId == 0x06F3)
+    return (u8 *)sGravekeepersInscriptionName;
+  if (cardId == 0x06F4)
+    return (u8 *)sGravekeepersPriestessName;
+  if (cardId == 0x06F5)
+    return (u8 *)sGravekeepersRecruiterName;
+  if (cardId == 0x06F6)
+    return (u8 *)sGravekeepersShamanName;
+  if (cardId == 0x06F7)
+    return (u8 *)sGravekeepersSpearSoldierName;
+  if (cardId == 0x06F8)
+    return (u8 *)sGravekeepersSpyName;
+  if (cardId == 0x06F9)
+    return (u8 *)sGravekeepersSteleName;
+  if (cardId == 0x06FA)
+    return (u8 *)sGravekeepersTrapName;
+  if (cardId == 0x06FB)
+    return (u8 *)sGravekeepersVassalName;
+  if (cardId == 0x06FC)
+    return (u8 *)sHalfCounterName;
+  if (cardId == 0x06FD)
+    return (u8 *)sInfectedMailName;
+  if (cardId == 0x06FE)
+    return (u8 *)sInfernoFireBlastName;
+  if (cardId == 0x06FF)
+    return (u8 *)sInfernoTempestName;
+  if (cardId == 0x0700)
+    return (u8 *)sLemuriaTheForgottenCityName;
+  if (cardId == 0x0701)
+    return (u8 *)sHeliosDuoMegistusName;
+  if (cardId == 0x0702)
+    return (u8 *)sHeliosThePrimordialSunName;
+  if (cardId == 0x0703)
+    return (u8 *)sHeliosTriceMegistusName;
+  if (cardId == 0x0704)
+    return (u8 *)sLadyOfDName;
+  if (cardId == 0x0705)
+    return (u8 *)sLevelEaterName;
+  if (cardId == 0x0706)
+    return (u8 *)sLightrayDaedalusName;
+  if (cardId == 0x0707)
+    return (u8 *)sLightrayGearfriedName;
+  if (cardId == 0x0708)
+    return (u8 *)sGravekeepersVisionaryName;
+  if (cardId == 0x0709)
+    return (u8 *)sGravekeepersWatcherName;
+  if (cardId == 0x070A)
+    return (u8 *)sMasterHyperionName;
+  if (cardId == 0x070B)
+    return (u8 *)sMezukiName;
+  if (cardId == 0x070C)
+    return (u8 *)sNecrofaceName;
+  if (cardId == 0x070D)
+    return (u8 *)sMorayOfGreedName;
+  if (cardId == 0x070E)
+    return (u8 *)sOilName;
+  if (cardId == 0x070F)
+    return (u8 *)sOneDayOfPeaceName;
+  if (cardId == 0x0710)
+    return (u8 *)sPotOfAvariceName;
+  if (cardId == 0x0711)
+    return (u8 *)sReasoningName;
+  if (cardId == 0x0712)
+    return (u8 *)sNumber39UtopiaName;
+  if (cardId == 0x0713)
+    return (u8 *)sOceanDragonLordNeoDaedalusName;
+  if (cardId == 0x0714)
+    return (u8 *)sPoseidraTheAtlanteanDragonName;
+  if (cardId == 0x0715)
+    return (u8 *)sMaxxCName;
+  if (cardId == 0x0716)
+    return (u8 *)sObliterateBlazeName;
+  if (cardId == 0x0717)
+    return (u8 *)sQueensPawnName;
+  if (cardId == 0x0718)
+    return (u8 *)sRiteOfSpiritName;
+  if (cardId == 0x0719)
+    return (u8 *)sSoulLevyName;
+  if (cardId == 0x071A)
+    return (u8 *)sRoyalTributeName;
+  if (cardId == 0x071B)
+    return (u8 *)sSalvageName;
+  if (cardId == 0x071C)
+    return (u8 *)sShardOfGreedName;
+  if (cardId == 0x071D)
+    return (u8 *)sSurfaceName;
+  if (cardId == 0x071E)
+    return (u8 *)sSilentSwordsmanLv3Name;
+  if (cardId == 0x071F)
+    return (u8 *)sSilentSwordsmanLv5Name;
+  if (cardId == 0x0720)
+    return (u8 *)sSilentSwordsmanLv7Name;
+  if (cardId == 0x0721)
+    return (u8 *)sSoulAbsorbingBoneTowerName;
+  if (cardId == 0x0722)
+    return (u8 *)sSpinedGillmanName;
+  if (cardId == 0x0723)
+    return (u8 *)sSubstitoadName;
+  if (cardId == 0x0724)
+    return (u8 *)sTheAgentOfDestructionVenusName;
+  if (cardId == 0x0725)
+    return (u8 *)sTheAgentOfEntropyUranusName;
+  if (cardId == 0x0726)
+    return (u8 *)sTheAgentOfMiraclesJupiterName;
+  if (cardId == 0x0727)
+    return (u8 *)sTheSacredWatersInTheSkyName;
+  if (cardId == 0x0728)
+    return (u8 *)sTwisterName;
+  if (cardId == 0x0729)
+    return (u8 *)sTheCalculatorName;
+  if (cardId == 0x072A)
+    return (u8 *)sThunderEndDragonName;
+  if (cardId == 0x072B)
+    return (u8 *)sToadallyAwesomeName;
+  if (cardId == 0x072C)
+    return (u8 *)sTreebornFrogName;
+  if (cardId == 0x072D)
+    return (u8 *)sTroopDragonName;
+  if (cardId == 0x072E)
+    return (u8 *)sTualatinName;
+  if (cardId == 0x072F)
+    return (u8 *)sVictoriaName;
+  if (cardId == 0x0730)
+    return (u8 *)sWarmWormName;
+  if (cardId == 0x0731)
+    return (u8 *)sWhiteHornedDragonName;
+  if (cardId == 0x0732)
+    return (u8 *)sZeradiasHeraldOfHeavenName;
+  if (cardId == 0x0733)
     return (u8 *)sTheAgentOfMysteruEarthName;
 
   return gCardNames[cardId];
