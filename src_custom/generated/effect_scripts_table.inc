@@ -978,14 +978,14 @@ static const struct EffectScriptStep sLEVEL_LIMIT_AREA_BSteps[] __attribute__((s
 
 static const struct EffectScriptStep sOJAMA_TRIOSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_TOKEN, EFFECT_WHO_OPP, EFFECT_POS_DEFENSE, 3, 1457, 0 },
+  { EFFECT_SCRIPT_SK_TOKEN, EFFECT_WHO_OPP, EFFECT_POS_DEFENSE, 3, 1488, 0 },
   { EFFECT_SCRIPT_SK_DESTROY_SELF, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
 static const struct EffectScriptStep sSTRAY_LAMBSSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_TOKEN, EFFECT_WHO_SELF, EFFECT_POS_DEFENSE, 2, 1457, 0 },
+  { EFFECT_SCRIPT_SK_TOKEN, EFFECT_WHO_SELF, EFFECT_POS_DEFENSE, 2, 1488, 0 },
   { EFFECT_SCRIPT_SK_DESTROY_SELF, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
@@ -993,13 +993,13 @@ static const struct EffectScriptStep sSTRAY_LAMBSSteps[] __attribute__((section(
 static const struct EffectScriptStep sLEKUNGASteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_SK_BANISH, EFFECT_WHO_SELF, EFFECT_ZONE_GRAVEYARD, 2, EFFECT_STEP_EXACT, 33 },
-  { EFFECT_SCRIPT_SK_TOKEN, EFFECT_WHO_SELF, EFFECT_POS_ATTACK, 1, 1457, 0 },
+  { EFFECT_SCRIPT_SK_TOKEN, EFFECT_WHO_SELF, EFFECT_POS_ATTACK, 1, 1488, 0 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
 static const struct EffectScriptStep sMAZERA_DEVILLESteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_REQUIRE, EFFECT_WHO_SELF, EFFECT_REQ_CARD_ON_FIELD, 0, 1248, 0 },
+  { EFFECT_SCRIPT_SK_REQUIRE, EFFECT_WHO_SELF, EFFECT_REQ_CARD_ON_FIELD, 0, 1258, 0 },
   { EFFECT_SCRIPT_SK_DISCARD, EFFECT_WHO_OPP, 0, 3, 0, 0 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
@@ -2076,7 +2076,7 @@ static const struct EffectScriptStep sO_OVERSOULSteps[] __attribute__((section("
 
 static const struct EffectScriptStep sTWLIGHT_TWIN_DRAGONSSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_REQUIRE, EFFECT_WHO_SELF, EFFECT_REQ_CARD_ON_FIELD, 0, 57625, 0 },
+  { EFFECT_SCRIPT_SK_REQUIRE, EFFECT_WHO_SELF, EFFECT_REQ_CARD_ON_FIELD, 0, 57594, 0 },
   { EFFECT_SCRIPT_SK_ADD_FROM_GY, 0, 0, 1, 0, 93 },
   { EFFECT_SCRIPT_SK_MILL, EFFECT_WHO_SELF, 0, 4, 0, 0 },
   { EFFECT_SCRIPT_SK_DESTROY_SELF, 0, 0, 0, 0, 0 },
