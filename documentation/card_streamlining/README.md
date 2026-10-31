@@ -21,6 +21,7 @@ every kept card was researched and given a one-effect suggestion, and card effec
   - [GX conversion pass (2026-10-31)](#gx-conversion-pass-2026-10-31)
   - [5D's conversion pass (2026-10-31)](#5ds-conversion-pass-2026-10-31)
   - [ZEXAL conversion pass (2026-10-31)](#zexal-conversion-pass-2026-10-31)
+  - [Arc-V conversion pass (2026-10-31)](#arc-v-conversion-pass-2026-10-31)
 - [How the work was checked](#how-the-work-was-checked)
 - [Code Locations](#code-locations)
 - [TODO](#todo)
@@ -646,6 +647,102 @@ The `FUSION_SUMMON` group is the three Legendary Dragon Spells.
 **Remaining eras:** ARC_V (89 cards) and VRAINS_LATER (244 cards) are not in the build yet. The same cycle applies to
 each. The cross-era shared blocks are worth building first, because each helps more than one era: `EQUIP_LINK` (GX 13 +
 5D's 11), `FUSION_SUMMON` (GX 8 + ZEXAL 3), `TRAP_MANUAL_ACTIVATE` (10 cards across eras) and `SYNCHRO_SUMMON` (5D's 6).
+
+---
+
+### Arc-V conversion pass (2026-10-31)
+
+**Asked:** bring the Arc-V cards in the build onto skeleton entries, the same way the GX, 5D's and ZEXAL passes did. Arc-V
+here is the first English TCG print from Duelist Alliance (August 2014) to before the Link era (mid-2017): 89 cards (35
+effect monsters, 19 Spells, 19 Fusions, 8 Traps, 4 Xyz, 2 Rituals, 2 Synchros, no Pendulum cards). The designer asked
+for research first and then the implementation, without a separate approval round. The suggestions page was still
+published for review. The Arc-V-era custom cards went back into the build first (`6071411`; keep list 1043 kept: 352
+PRE_GX + 388 GX + 157 FIVE_DS + 57 ZEXAL + 89 ARC_V; 244 trimmed; `NUM_TOTAL_CARDS` 0x734; group `arc_v`; custom IDs
+renumber again). The keep-list doc's unsure table had 12 stale keep calls, which were corrected. Each card was researched
+(code read plus one effect suggestion, in three read-only Haiku batches, with the 500-ATK rounding rule and the 5D's and
+ZEXAL review lessons put into the brief up front).
+
+**Result:** 18 cards converted onto skeleton entries in two batches (A1 and A2, one commit each). The tally of effects
+(`src_custom/card_effect_tally.md`) went from 981 before A1 to 967 after A2. Per-card decisions, including the approved
+text and any dropped clause, are in [`arcv_conversions.json`](arcv_conversions.json). The status of all 89 Arc-V cards
+is in [`arcv_research_status.json`](arcv_research_status.json).
+
+| Commit | Batch |
+|---|---|
+| `8d921ed` | A1 (9): Card of Demise, Amulet Dragon, Apprentice Illusion Magician, Dark Magician Girl the Dragon Knight, Dark Magic Veil, Dark Magician Girl the Magician's Apprentice, Eternal Soul, Azure-Eyes Silver Dragon, Dragon Spirit of White |
+| `1fb685e` | A2 (9): Cyber Eltanin, Vision HERO Vyon, Shaddoll Beast, Shaddoll Hedgehog, Shaddoll Hound, Shaddoll Squamata, Felis Lightsworn Archer, Ancient Gear Frame, Chaos Ancient Gear Giant |
+
+**Research totals (89 Arc-V cards):**
+
+| Verdict | Cards | | Status | Cards |
+|---|---:|---|---|---:|
+| KEEP | 30 | | READY | 18 |
+| SPLIT | 27 | | BLOCKED | 67 |
+| CHANGE | 13 | | NO_EFFECT | 3 |
+| ADD_EFFECT | 12 | | DONE | 1 |
+| TWO_EFFECTS | 4 | | | |
+| NO_EFFECT | 3 | | | |
+
+Three cards have NO_EFFECT: Chaos Form and Red-Eyes Transmigration, which are Ritual Spells whose text is the Ritual
+Summon, and Chimeratech Megafleet Dragon. Doom Virus Dragon is DONE.
+
+**Rules applied in the conversions:** the same rules as the GX, 5D's and ZEXAL passes. Summon procedures stay in C,
+approved drops are removed, and the RULE flag is the only source. Chaos Ancient Gear Giant pierces through the RULE flag
+only.
+
+**Notable outcomes for the designer:**
+
+- Card of Demise draws until 3 cards and loses its End Phase hand send. Its only user was the delayed-effects module
+  (`src_custom/delayed_effects.c`, `gDelayedDuelEffects`), which was deleted with it.
+- Shaddoll Hedgehog, Shaddoll Hound and Shaddoll Squamata are FLIP effects, as printed. The old code ran them as field
+  IGNITIONs.
+- Eternal Soul fires at the start of the opponent's turn, which is the timing from its old code. Its text was rewritten to
+  "At the start of your opponent's turn: Special Summon 1 Dark Magician from your hand.", because the drafted text was
+  garbled.
+- Dark Magic Veil summons from the hand only.
+
+**Caught in review:**
+
+- A1 removed the `Duel_ShowEffectTextTyped(…, 2)` calls from the two Apprentices' kept hand Special Summon procedures,
+  treating the message type as a popup index. This was the third time this mistake appeared. The calls were restored in a
+  revise round.
+- A1 left a doc line that named the deleted `ResolveDelayedDuelEffectsAtTurnEnd`. It was fixed.
+- A2: Shaddoll Beast's text gained "once per turn" to match its entry (revise round).
+
+**Checks:** the batches were rebuilt from clean and the clean rebuild was OK. `make test-host` matched the baseline (16
+failures and 1 error, all pre-existing). The emulator regression layouts 15, 30, 35 and 36 were pixel-identical after A1
+and after A2 (after A0, only text typing and one summon-animation frame differed). The trunk era filter was checked in the
+emulator: All, Pre-GX, GX, 5D's, Zexal, Arc-V, All. The Arc-V view lists only Arc-V cards.
+
+**Blocked by missing building block (67 cards).** The largest groups are below, by the missing block named in each card's
+`missing` text in [`arcv_research_status.json`](arcv_research_status.json). The other blocked cards are not listed here.
+
+| Missing block (group) | Count |
+|---|---:|
+| `FUSION_SUMMON` | 9 |
+| `LP_GAIN_TRIGGER` | 3 |
+| `XYZ_MATERIAL_DETACH` | 3 |
+| `CARD_TEXT_FILTER` | 2 |
+| `UNTIL_END_OF_TURN` | 2 |
+| `TRIG_HAND_ACTIVATE` | 2 |
+| `MULTI_SOURCE_SUMMON` | 2 |
+| `DISCARD_FILTER` | 2 |
+
+**Found, pre-existing and not fixed:**
+
+- Dark Renewal, Magician Navigation, Red Reboot and Shaddoll Core have trap bodies that are never dispatched, so they do
+  nothing in play.
+- El Shaddoll Wendigo's GY trigger searches the Deck instead of the GY.
+- Supreme King's Castle uses the attacker's Level instead of the sent monster's Level.
+- No effect code exists for Kuraz the Light Monarch, Vision HERO Trinity or Red-Eyes Transmigration.
+
+**Cross-era shared blocks:** the Arc-V cards add to the shared blocks. `FUSION_SUMMON` is now 20 cards across eras (GX 8 +
+ZEXAL 3 + Arc-V 9), and `EQUIP_LINK` is 25 (GX 13 + 5D's 11 + Arc-V 1). `TRAP_MANUAL_ACTIVATE` is 11 cards across eras,
+`XYZ_MATERIAL_DETACH` is 5 and `SYNCHRO_SUMMON` is 6. `FUSION_SUMMON` and `EQUIP_LINK` are still the best shared blocks to
+build first.
+
+**Remaining era:** VRAINS_LATER (244 cards) is not in the build yet. It gets the same cycle: research, suggestions shown to
+the designer for approval, then conversion.
 
 ---
 
