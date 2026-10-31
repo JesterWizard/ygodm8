@@ -36,11 +36,11 @@ Machine-readable list: [`tools/custom_card_keep_list.json`](../tools/custom_card
 | Metric | Count |
 |--------|------:|
 | Custom trunk total | 1287 |
-| **Keep** (`era` = `PRE_GX`) | 347 |
-| **Trimmed** (`GX_OR_LATER` or `NO_TCG`) | 940 |
-| Unsure entries (default call applied, see below) | 58 |
+| **Keep** (`era` = `PRE_GX`) | 352 |
+| **Trimmed** (`GX_OR_LATER` or `NO_TCG`) | 935 |
+| Unsure entries (default call applied, see below) | 57 |
 
-Build result with the keep list on (default): `NUM_TOTAL_CARDS` = `0x047C` (1148 = IDs `0x0000`–`0x0320` + 347 kept custom cards at `0x0321`–`0x047B`), `NUM_CUSTOM_TRUNK_CARDS` = 347.
+Build result with the keep list on (default): `NUM_TOTAL_CARDS` = `0x0481` (1153 = IDs `0x0000`–`0x0320` + 352 kept custom cards at `0x0321`–`0x0480`), `NUM_CUSTOM_TRUNK_CARDS` = 352.
 
 ### Policy
 
@@ -61,7 +61,7 @@ To build the full manifest instead (about 2,088 cards): `make CUSTOM_CARD_KEEP_L
 
 ### Unsure entries
 
-These 58 cards were classified from memory of TCG release history and carry `"unsure": true`. The `era` value in the file is the default call, and it is what the keep list uses today. Change the `era` value in `era_classification.json` to overrule it.
+These 57 cards were classified from memory of TCG release history and carry `"unsure": true`. The `era` value in the file is the default call, and it is what the keep list uses today. Change the `era` value in `era_classification.json` to overrule it.
 
 | Index | Const | Name | Default call |
 |------:|-------|------|--------------|
@@ -92,7 +92,6 @@ These 58 cards were classified from memory of TCG release history and carry `"un
 | 1249 | `GRANMARG_THE_ROCK_MONARCH` | Granmarg the Rock Monarch | keep (`PRE_GX`) |
 | 1250 | `GREEN_GADGET` | Green Gadget | keep (`PRE_GX`) |
 | 1252 | `GUARDIAN_DREADSCYTHE` | Guardian Dreadscythe | trim (`GX_OR_LATER`) |
-| 1257 | `GUARDIAN_EATOS` | Guardian Eatos | trim (`GX_OR_LATER`) |
 | 1266 | `KING_OF_THE_SWAMP` | King of the Swamp | trim (`GX_OR_LATER`) |
 | 1269 | `LAST_TURN` | Last Turn | keep (`PRE_GX`) |
 | 1271 | `LEGENDARY_FLAME_LORD` | Legendary Flame Lord | trim (`GX_OR_LATER`) |
@@ -130,7 +129,7 @@ These 58 cards were classified from memory of TCG release history and carry `"un
 
 Type comes from the manifest `color` field: `SPELL_CARD` is Spell, `TRAP_CARD` is Trap, every other color is Monster. Entries are in manifest order, which is also ID order. Each ID is the value in `include/constants/card_ids.h`.
 
-### Monster (167)
+### Monster (170)
 
 - `0x0321` `SORCERER_OF_DARK_MAGIC` — Sorcerer of Dark Magic
 - `0x0323` `MAGICIANS_VALKYRIA` — Magician's Valkyria
@@ -243,64 +242,67 @@ Type comes from the manifest `color` field: `SPELL_CARD` is Spell, `TRAP_CARD` i
 - `0x03FF` `ARMED_DRAGON_LV3` — Armed Dragon LV3
 - `0x0400` `ARMED_DRAGON_LV5` — Armed Dragon LV5
 - `0x0401` `ARMED_DRAGON_LV7` — Armed Dragon LV7
-- `0x0403` `BIRDFACE` — Birdface
-- `0x0406` `CANNONBALL_SPEAR_SHELLFISH` — Cannonball Spear Shellfish
-- `0x040A` `DARK_BLADE_THE_DRAGON_KNIGHT` — Dark Blade the Dragon Knight
-- `0x040E` `DIVINE_SERPENT_GEH` — Divine Serpent Geh
-- `0x040F` `DON_ZALOOG` — Don Zaloog
-- `0x0417` `GRANMARG_THE_ROCK_MONARCH` — Granmarg the Rock Monarch
-- `0x0418` `GREEN_GADGET` — Green Gadget
-- `0x041B` `HORUS_THE_BLACK_FLAME_DRAGON_LV8` — Horus the Black Flame Dragon LV8
-- `0x041C` `HORUS_THE_BLACK_FLAME_DRAGON_LV4` — Horus the Black Flame Dragon LV4
-- `0x041D` `HORUS_THE_BLACK_FLAME_DRAGON_LV6` — Horus the Black Flame Dragon LV6
-- `0x041E` `JOWGEN_THE_SPIRITUALIST` — Jowgen the Spiritualist
-- `0x041F` `KING_DRAGUN` — King Dragun
-- `0x0421` `KING_TIGER_WANGHU` — King Tiger Wanghu
-- `0x0422` `LEKUNGA` — Lekunga
-- `0x0425` `MAGICAL_SCIENTIST` — Magical Scientist
-- `0x0427` `MANJU_OF_THE_TEN_THOUSAND_HANDS` — Manju of the Ten Thousand Hands
-- `0x0428` `MARSHMALLON` — Marshmallon
-- `0x042B` `MAZERA_DEVILLE` — Mazera DeVille
-- `0x042E` `MOLTEN_ZOMBIE` — Molten Zombie
-- `0x0435` `OJAMA_KING` — Ojama King
-- `0x0438` `PROTECTOR_OF_THE_SANCTUARY` — Protector of the Sanctuary
-- `0x043A` `RED_GADGET` — Red Gadget
-- `0x043C` `ROYAL_MAGICAL_LIBRARY` — Royal Magical Library
-- `0x0440` `SKILLED_DARK_MAGICIAN` — Skilled Dark Magician
-- `0x0441` `SKILLED_WHITE_MAGICIAN` — Skilled White Magician
-- `0x0444` `SPHINX_TELEIA` — Sphinx Teleia
-- `0x0448` `THE_CREATOR` — The Creator
-- `0x0449` `THE_CREATOR_INCARNATE` — The Creator Incarnate
-- `0x044B` `THEINEN_THE_GREAT_SPHINX` — Theinen the Great Sphinx
-- `0x044C` `THESTALOS_THE_FIRESTORM_MONARCH` — Thestalos the Firestorm Monarch
-- `0x044F` `TORNADO_BIRD` — Tornado Bird
-- `0x0451` `ULTIMATE_OBEDIENT_FIEND` — Ultimate Obedient Fiend
-- `0x0452` `WATAPON` — Watapon
-- `0x0455` `YELLOW_GADGET` — Yellow Gadget
-- `0x0458` `BARRIER_STATUE_OF_THE_STORMWINDS` — Barrier Statue of the Stormwinds
-- `0x045B` `FLAME_RULER` — Flame Ruler
-- `0x045D` `MIRAGE_DRAGON` — Mirage Dragon
-- `0x045E` `SILENT_MAGICIAN_LV4` — Silent Magician LV4
-- `0x045F` `SILENT_MAGICIAN_LV8` — Silent Magician LV8
-- `0x0460` `WARRIOR_OF_ATLANTIS` — Warrior of Atlantis
-- `0x0462` `A_CAT_OF_ILL_OMEN` — A Cat of Ill Omen
-- `0x0465` `AN_OWL_OF_LUCK` — An Owl of Luck
-- `0x0466` `CHARM_OF_SHABTI` — Charm of Shabti
-- `0x0467` `BAZOO_THE_SOUL_EATER` — Bazoo the Soul-Eater
-- `0x046A` `GRAVEKEEPERS_CANNONHOLDER` — Gravekeeper's Cannonholder
-- `0x046B` `GRAVEKEEPERS_CHIEF` — Gravekeeper's Chief
-- `0x046C` `GRAVEKEEPERS_CURSE` — Gravekeeper's Curse
-- `0x046D` `GRAVEKEEPERS_GUARD` — Gravekeeper's Guard
-- `0x046E` `GRAVEKEEPERS_SPEAR_SOLDIER` — Gravekeeper's Spear Soldier
-- `0x046F` `GRAVEKEEPERS_SPY` — Gravekeeper's Spy
-- `0x0470` `GRAVEKEEPERS_VASSAL` — Gravekeeper's Vassal
-- `0x0472` `GRAVEKEEPERS_WATCHER` — Gravekeeper's Watcher
-- `0x0477` `SILENT_SWORDSMAN_LV3` — Silent Swordsman LV3
-- `0x0478` `SILENT_SWORDSMAN_LV5` — Silent Swordsman LV5
-- `0x0479` `SILENT_SWORDSMAN_LV7` — Silent Swordsman LV7
-- `0x047B` `WHITE_HORNED_DRAGON` — White-Horned Dragon
+- `0x0402` `ARMED_DRAGON_LV10` — Armed Dragon LV10
+- `0x0404` `BIRDFACE` — Birdface
+- `0x0407` `CANNONBALL_SPEAR_SHELLFISH` — Cannonball Spear Shellfish
+- `0x040B` `DARK_BLADE_THE_DRAGON_KNIGHT` — Dark Blade the Dragon Knight
+- `0x040F` `DIVINE_SERPENT_GEH` — Divine Serpent Geh
+- `0x0410` `DON_ZALOOG` — Don Zaloog
+- `0x0418` `GRANMARG_THE_ROCK_MONARCH` — Granmarg the Rock Monarch
+- `0x0419` `GREEN_GADGET` — Green Gadget
+- `0x041C` `GUARDIAN_EATOS` — Guardian Eatos
+- `0x041D` `HORUS_THE_BLACK_FLAME_DRAGON_LV8` — Horus the Black Flame Dragon LV8
+- `0x041E` `HORUS_THE_BLACK_FLAME_DRAGON_LV4` — Horus the Black Flame Dragon LV4
+- `0x041F` `HORUS_THE_BLACK_FLAME_DRAGON_LV6` — Horus the Black Flame Dragon LV6
+- `0x0420` `JOWGEN_THE_SPIRITUALIST` — Jowgen the Spiritualist
+- `0x0421` `KING_DRAGUN` — King Dragun
+- `0x0423` `KING_TIGER_WANGHU` — King Tiger Wanghu
+- `0x0424` `LEKUNGA` — Lekunga
+- `0x0427` `MAGICAL_SCIENTIST` — Magical Scientist
+- `0x0429` `MANJU_OF_THE_TEN_THOUSAND_HANDS` — Manju of the Ten Thousand Hands
+- `0x042A` `MARSHMALLON` — Marshmallon
+- `0x042D` `MAZERA_DEVILLE` — Mazera DeVille
+- `0x0430` `MOLTEN_ZOMBIE` — Molten Zombie
+- `0x0437` `OJAMA_KING` — Ojama King
+- `0x043A` `PROTECTOR_OF_THE_SANCTUARY` — Protector of the Sanctuary
+- `0x043C` `RED_GADGET` — Red Gadget
+- `0x043E` `ROYAL_MAGICAL_LIBRARY` — Royal Magical Library
+- `0x0442` `SKILLED_DARK_MAGICIAN` — Skilled Dark Magician
+- `0x0443` `SKILLED_WHITE_MAGICIAN` — Skilled White Magician
+- `0x0446` `SPHINX_TELEIA` — Sphinx Teleia
+- `0x044A` `THE_CREATOR` — The Creator
+- `0x044B` `THE_CREATOR_INCARNATE` — The Creator Incarnate
+- `0x044D` `THEINEN_THE_GREAT_SPHINX` — Theinen the Great Sphinx
+- `0x044E` `THESTALOS_THE_FIRESTORM_MONARCH` — Thestalos the Firestorm Monarch
+- `0x0451` `TORNADO_BIRD` — Tornado Bird
+- `0x0453` `ULTIMATE_OBEDIENT_FIEND` — Ultimate Obedient Fiend
+- `0x0454` `WATAPON` — Watapon
+- `0x0457` `YELLOW_GADGET` — Yellow Gadget
+- `0x045A` `BARRIER_STATUE_OF_THE_STORMWINDS` — Barrier Statue of the Stormwinds
+- `0x045D` `FLAME_RULER` — Flame Ruler
+- `0x0461` `MIRAGE_DRAGON` — Mirage Dragon
+- `0x0462` `SILENT_MAGICIAN_LV4` — Silent Magician LV4
+- `0x0463` `SILENT_MAGICIAN_LV8` — Silent Magician LV8
+- `0x0464` `WARRIOR_OF_ATLANTIS` — Warrior of Atlantis
+- `0x0466` `A_CAT_OF_ILL_OMEN` — A Cat of Ill Omen
+- `0x0467` `AMAZONESS_SAGE` — Amazoness Sage
+- `0x046A` `AN_OWL_OF_LUCK` — An Owl of Luck
+- `0x046B` `CHARM_OF_SHABTI` — Charm of Shabti
+- `0x046C` `BAZOO_THE_SOUL_EATER` — Bazoo the Soul-Eater
+- `0x046F` `GRAVEKEEPERS_CANNONHOLDER` — Gravekeeper's Cannonholder
+- `0x0470` `GRAVEKEEPERS_CHIEF` — Gravekeeper's Chief
+- `0x0471` `GRAVEKEEPERS_CURSE` — Gravekeeper's Curse
+- `0x0472` `GRAVEKEEPERS_GUARD` — Gravekeeper's Guard
+- `0x0473` `GRAVEKEEPERS_SPEAR_SOLDIER` — Gravekeeper's Spear Soldier
+- `0x0474` `GRAVEKEEPERS_SPY` — Gravekeeper's Spy
+- `0x0475` `GRAVEKEEPERS_VASSAL` — Gravekeeper's Vassal
+- `0x0477` `GRAVEKEEPERS_WATCHER` — Gravekeeper's Watcher
+- `0x047C` `SILENT_SWORDSMAN_LV3` — Silent Swordsman LV3
+- `0x047D` `SILENT_SWORDSMAN_LV5` — Silent Swordsman LV5
+- `0x047E` `SILENT_SWORDSMAN_LV7` — Silent Swordsman LV7
+- `0x0480` `WHITE_HORNED_DRAGON` — White-Horned Dragon
 
-### Spell (113)
+### Spell (114)
 
 - `0x0326` `CARD_OF_SANCTITY` — Card Of Sanctity
 - `0x0327` `SHIELD_AND_SWORD` — Shield And Sword
@@ -373,50 +375,51 @@ Type comes from the manifest `color` field: `SPELL_CARD` is Spell, `TRAP_CARD` i
 - `0x03F8` `FUSION_SAGE` — Fusion Sage
 - `0x03F9` `PREMATURE_BURIAL` — Premature Burial
 - `0x03FB` `TRIBUTE_DOLL` — Tribute Doll
-- `0x0404` `BURDEN_OF_THE_MIGHTY` — Burden of the Mighty
-- `0x0405` `CALL_OF_THE_MUMMY` — Call of the Mummy
-- `0x0407` `COLD_WAVE` — Cold Wave
-- `0x0408` `CONTINUOUS_DESTRUCTION_PUNCH` — Continuous Destruction Punch
-- `0x040C` `DIFFERENT_DIMENSION_CAPSULE` — Different Dimension Capsule
-- `0x040D` `DIMENSION_FUSION` — Dimension Fusion
-- `0x0410` `DOUBLE_SPELL` — Double Spell
-- `0x0413` `EMERGENCY_PROVISIONS` — Emergency Provisions
-- `0x0416` `FUSION_GATE` — Fusion Gate
-- `0x0419` `GROUND_COLLAPSE` — Ground Collapse
-- `0x041A` `INSECT_IMITATION` — Insect Imitation
-- `0x0423` `MAGICAL_DIMENSION` — Magical Dimension
-- `0x0426` `MAGICAL_STONE_EXCAVATION` — Magical Stone Excavation
-- `0x0429` `MASK_OF_DISPEL` — Mask of Dispel
-- `0x042A` `MASK_OF_THE_ACCURSED` — Mask of the Accursed
-- `0x042C` `METAMORPHOSIS` — Metamorphosis
-- `0x042D` `MIRAGE_OF_NIGHTMARE` — Mirage of Nightmare
-- `0x042F` `MONSTER_GATE` — Monster Gate
-- `0x0430` `MONSTER_RECOVERY` — Monster Recovery
-- `0x0431` `MORALE_BOOST` — Morale Boost
-- `0x0432` `MYSTIK_WOK` — Mystik Wok
-- `0x0433` `NECROVALLEY` — Necrovalley
-- `0x0436` `PAINFUL_CHOICE` — Painful Choice
-- `0x0437` `PANDEMONIUM` — Pandemonium
-- `0x043D` `SCAPEGOAT` — Scapegoat
-- `0x043E` `SHARE_THE_PAIN` — Share the Pain
-- `0x0443` `SPELL_ABSORPTION` — Spell Absorption
-- `0x0446` `STRAY_LAMBS` — Stray Lambs
-- `0x044A` `THE_SHALLOW_GRAVE` — The Shallow Grave
-- `0x044E` `TOON_WORLD` — Toon World
-- `0x0453` `WHITE_DRAGON_RITUAL` — White Dragon Ritual
-- `0x0454` `WILD_NATURES_RELEASE` — Wild Nature's Release
-- `0x0456` `DARK_MAGIC_ATTACK` — Dark Magic Attack
-- `0x0457` `TRIANGLE_ECSTASY_SPARK` — Triangle Ecstasy Spark
-- `0x0461` `WEAPON_CHANGE` — Weapon Change
-- `0x0463` `AMAZONESS_FIGHTING_SPIRIT` — Amazoness Fighting Spirit
-- `0x0464` `AMAZONESS_SPELLCASTER` — Amazoness Spellcaster
-- `0x0471` `INFERNO_FIRE_BLAST` — Inferno Fire Blast
-- `0x0473` `REASONING` — Reasoning
-- `0x0475` `ROYAL_TRIBUTE` — Royal Tribute
-- `0x0476` `SALVAGE` — Salvage
-- `0x047A` `TWISTER` — Twister
+- `0x0405` `BURDEN_OF_THE_MIGHTY` — Burden of the Mighty
+- `0x0406` `CALL_OF_THE_MUMMY` — Call of the Mummy
+- `0x0408` `COLD_WAVE` — Cold Wave
+- `0x0409` `CONTINUOUS_DESTRUCTION_PUNCH` — Continuous Destruction Punch
+- `0x040D` `DIFFERENT_DIMENSION_CAPSULE` — Different Dimension Capsule
+- `0x040E` `DIMENSION_FUSION` — Dimension Fusion
+- `0x0411` `DOUBLE_SPELL` — Double Spell
+- `0x0414` `EMERGENCY_PROVISIONS` — Emergency Provisions
+- `0x0417` `FUSION_GATE` — Fusion Gate
+- `0x041A` `GROUND_COLLAPSE` — Ground Collapse
+- `0x041B` `INSECT_IMITATION` — Insect Imitation
+- `0x0425` `MAGICAL_DIMENSION` — Magical Dimension
+- `0x0428` `MAGICAL_STONE_EXCAVATION` — Magical Stone Excavation
+- `0x042B` `MASK_OF_DISPEL` — Mask of Dispel
+- `0x042C` `MASK_OF_THE_ACCURSED` — Mask of the Accursed
+- `0x042E` `METAMORPHOSIS` — Metamorphosis
+- `0x042F` `MIRAGE_OF_NIGHTMARE` — Mirage of Nightmare
+- `0x0431` `MONSTER_GATE` — Monster Gate
+- `0x0432` `MONSTER_RECOVERY` — Monster Recovery
+- `0x0433` `MORALE_BOOST` — Morale Boost
+- `0x0434` `MYSTIK_WOK` — Mystik Wok
+- `0x0435` `NECROVALLEY` — Necrovalley
+- `0x0438` `PAINFUL_CHOICE` — Painful Choice
+- `0x0439` `PANDEMONIUM` — Pandemonium
+- `0x043F` `SCAPEGOAT` — Scapegoat
+- `0x0440` `SHARE_THE_PAIN` — Share the Pain
+- `0x0445` `SPELL_ABSORPTION` — Spell Absorption
+- `0x0448` `STRAY_LAMBS` — Stray Lambs
+- `0x044C` `THE_SHALLOW_GRAVE` — The Shallow Grave
+- `0x0450` `TOON_WORLD` — Toon World
+- `0x0455` `WHITE_DRAGON_RITUAL` — White Dragon Ritual
+- `0x0456` `WILD_NATURES_RELEASE` — Wild Nature's Release
+- `0x0458` `DARK_MAGIC_ATTACK` — Dark Magic Attack
+- `0x0459` `TRIANGLE_ECSTASY_SPARK` — Triangle Ecstasy Spark
+- `0x045E` `DRAGONS_MIRROR` — Dragon's Mirror
+- `0x0465` `WEAPON_CHANGE` — Weapon Change
+- `0x0468` `AMAZONESS_FIGHTING_SPIRIT` — Amazoness Fighting Spirit
+- `0x0469` `AMAZONESS_SPELLCASTER` — Amazoness Spellcaster
+- `0x0476` `INFERNO_FIRE_BLAST` — Inferno Fire Blast
+- `0x0478` `REASONING` — Reasoning
+- `0x047A` `ROYAL_TRIBUTE` — Royal Tribute
+- `0x047B` `SALVAGE` — Salvage
+- `0x047F` `TWISTER` — Twister
 
-### Trap (67)
+### Trap (68)
 
 - `0x0322` `DECK_DESTRUCTION_VIRUS` — Deck Destruction Virus
 - `0x032E` `ULTIMATE_OFFERING` — Ultimate Offering
@@ -461,30 +464,31 @@ Type comes from the manifest `color` field: `SPELL_CARD` is Spell, `TRAP_CARD` i
 - `0x03ED` `MIRROR_FORCE` — Mirror Force
 - `0x03FD` `APPROPRIATE` — Appropriate
 - `0x03FE` `ATTACK_GUIDANCE_ARMOR` — Attack Guidance Armor
-- `0x0402` `ATTACK_AND_RECEIVE` — Attack and Receive
-- `0x0409` `DAMAGE_POLARIZER` — Damage Polarizer
-- `0x040B` `DES_COUNTERBLOW` — Des Counterblow
-- `0x0411` `DRAGON_S_RAGE` — Dragon's Rage
-- `0x0412` `DOPPELGANGER` — Doppelganger
-- `0x0414` `FATAL_ABACUS` — Fatal Abacus
-- `0x0415` `FORCED_REQUISITION` — Forced Requisition
-- `0x0420` `LAST_TURN` — Last Turn
-- `0x0424` `MAGICAL_HATS` — Magical Hats
-- `0x0434` `NEEDLE_WALL` — Needle Wall
-- `0x0439` `RAIGEKI_BREAK` — Raigeki Break
-- `0x043B` `ROPE_OF_LIFE` — Rope of Life
-- `0x043F` `SIXTH_SENSE` — Sixth Sense
-- `0x0442` `SOLEMN_JUDGMENT` — Solemn Judgment
-- `0x0445` `STAUNCH_DEFENDER` — Staunch Defender
-- `0x0447` `STRONGHOLD_THE_MOVING_FORTRESS` — Stronghold the Moving Fortress
-- `0x044D` `TORNADO_WALL` — Tornado Wall
-- `0x0450` `TRAP_DUSTSHOOT` — Trap Dustshoot
-- `0x0459` `BATTLE_MANIA` — Battle Mania
-- `0x045A` `EXCHANGE_OF_THE_SPIRIT` — Exchange of the Spirit
-- `0x045C` `MAGICIANS_CIRCLE` — Magician's Circle
-- `0x0468` `DRAMATIC_RESCUE` — Dramatic Rescue
-- `0x0469` `FORGOTTEN_TEMPLE_OF_THE_DEEP` — Forgotten Temple of the Deep
-- `0x0474` `RITE_OF_SPIRIT` — Rite of Spirit
+- `0x0403` `ATTACK_AND_RECEIVE` — Attack and Receive
+- `0x040A` `DAMAGE_POLARIZER` — Damage Polarizer
+- `0x040C` `DES_COUNTERBLOW` — Des Counterblow
+- `0x0412` `DRAGON_S_RAGE` — Dragon's Rage
+- `0x0413` `DOPPELGANGER` — Doppelganger
+- `0x0415` `FATAL_ABACUS` — Fatal Abacus
+- `0x0416` `FORCED_REQUISITION` — Forced Requisition
+- `0x0422` `LAST_TURN` — Last Turn
+- `0x0426` `MAGICAL_HATS` — Magical Hats
+- `0x0436` `NEEDLE_WALL` — Needle Wall
+- `0x043B` `RAIGEKI_BREAK` — Raigeki Break
+- `0x043D` `ROPE_OF_LIFE` — Rope of Life
+- `0x0441` `SIXTH_SENSE` — Sixth Sense
+- `0x0444` `SOLEMN_JUDGMENT` — Solemn Judgment
+- `0x0447` `STAUNCH_DEFENDER` — Staunch Defender
+- `0x0449` `STRONGHOLD_THE_MOVING_FORTRESS` — Stronghold the Moving Fortress
+- `0x044F` `TORNADO_WALL` — Tornado Wall
+- `0x0452` `TRAP_DUSTSHOOT` — Trap Dustshoot
+- `0x045B` `BATTLE_MANIA` — Battle Mania
+- `0x045C` `EXCHANGE_OF_THE_SPIRIT` — Exchange of the Spirit
+- `0x045F` `MACRO_COSMOS` — Macro Cosmos
+- `0x0460` `MAGICIANS_CIRCLE` — Magician's Circle
+- `0x046D` `DRAMATIC_RESCUE` — Dramatic Rescue
+- `0x046E` `FORGOTTEN_TEMPLE_OF_THE_DEEP` — Forgotten Temple of the Deep
+- `0x0479` `RITE_OF_SPIRIT` — Rite of Spirit
 
 ---
 
@@ -507,7 +511,7 @@ Type comes from the manifest `color` field: `SPELL_CARD` is Spell, `TRAP_CARD` i
 ## TODO
 
 - [ ] Add a generator that builds `tools/custom_card_keep_list.json` from `era_classification.json`, so the regenerate step is one command.
-- [ ] Review the 58 unsure entries against a card database before the next release of the list.
+- [ ] Review the 57 unsure entries against a card database before the next release of the list.
 - [ ] Wire the kept pre-GX cards that have no effect code. A rough check by file name finds 32 kept cards with neither a dedicated `src_custom` effect file nor an `effect_scripts_manifest.json` entry. Shared hooks may cover some of them, so the count is approximate.
 - [ ] Decide whether trimmed cards' effect files should drop out of the build. `write_custom_card_keep_excludes_mk` exists but nothing calls it.
 

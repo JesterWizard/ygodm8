@@ -1,6 +1,6 @@
 #include "global.h"
 
-#define NUM_CUSTOM_NAME_SORT_CARDS 347
+#define NUM_CUSTOM_NAME_SORT_CARDS 352
 
 static const u8 sAmazonChainMasterSortName[] APPEND_RODATA = "Amazoness Chain Master";
 static const u8 sAmazonFighterSortName[] APPEND_RODATA = "Amazoness Fighter";
@@ -230,6 +230,7 @@ static const u8 sAttackGuidanceArmorSortName[] APPEND_RODATA = "Attack Guidance 
 static const u8 sArmedDragonLv3SortName[] APPEND_RODATA = "Armed Dragon LV3";
 static const u8 sArmedDragonLv5SortName[] APPEND_RODATA = "Armed Dragon LV5";
 static const u8 sArmedDragonLv7SortName[] APPEND_RODATA = "Armed Dragon LV7";
+static const u8 sArmedDragonLv10SortName[] APPEND_RODATA = "Armed Dragon LV10";
 static const u8 sAttackAndReceiveSortName[] APPEND_RODATA = "Attack and Receive";
 static const u8 sBirdfaceSortName[] APPEND_RODATA = "Birdface";
 static const u8 sBurdenOfTheMightySortName[] APPEND_RODATA = "Burden of the Mighty";
@@ -255,6 +256,7 @@ static const u8 sGranmargTheRockMonarchSortName[] APPEND_RODATA = "Granmarg the 
 static const u8 sGreenGadgetSortName[] APPEND_RODATA = "Green Gadget";
 static const u8 sGroundCollapseSortName[] APPEND_RODATA = "Ground Collapse";
 static const u8 sInsectImitationSortName[] APPEND_RODATA = "Insect Imitation";
+static const u8 sGuardianEatosSortName[] APPEND_RODATA = "Guardian Eatos";
 static const u8 sHorusTheBlackFlameDragonLv8SortName[] APPEND_RODATA = "Horus the Black Flame Dragon LV8";
 static const u8 sHorusTheBlackFlameDragonLv4SortName[] APPEND_RODATA = "Horus the Black Flame Dragon LV4";
 static const u8 sHorusTheBlackFlameDragonLv6SortName[] APPEND_RODATA = "Horus the Black Flame Dragon LV6";
@@ -320,6 +322,8 @@ static const u8 sBarrierStatueOfTheStormwindsSortName[] APPEND_RODATA = "Barrier
 static const u8 sBattleManiaSortName[] APPEND_RODATA = "Battle Mania";
 static const u8 sExchangeOfTheSpiritSortName[] APPEND_RODATA = "Exchange of the Spirit";
 static const u8 sFlameRulerSortName[] APPEND_RODATA = "Flame Ruler";
+static const u8 sDragonsMirrorSortName[] APPEND_RODATA = "Dragon's Mirror";
+static const u8 sMacroCosmosSortName[] APPEND_RODATA = "Macro Cosmos";
 static const u8 sMagiciansCircleSortName[] APPEND_RODATA = "Magician's Circle";
 static const u8 sMirageDragonSortName[] APPEND_RODATA = "Mirage Dragon";
 static const u8 sSilentMagicianLv4SortName[] APPEND_RODATA = "Silent Magician LV4";
@@ -327,6 +331,7 @@ static const u8 sSilentMagicianLv8SortName[] APPEND_RODATA = "Silent Magician LV
 static const u8 sWarriorOfAtlantisSortName[] APPEND_RODATA = "Warrior of Atlantis";
 static const u8 sWeaponChangeSortName[] APPEND_RODATA = "Weapon Change";
 static const u8 sACatOfIllOmenSortName[] APPEND_RODATA = "A Cat of Ill Omen";
+static const u8 sAmazonessSageSortName[] APPEND_RODATA = "Amazoness Sage";
 static const u8 sAmazonessFightingSpiritSortName[] APPEND_RODATA = "Amazoness Fighting Spirit";
 static const u8 sAmazonessSpellcasterSortName[] APPEND_RODATA = "Amazoness Spellcaster";
 static const u8 sAnOwlOfLuckSortName[] APPEND_RODATA = "An Owl of Luck";
@@ -354,33 +359,35 @@ static const u8 sTwisterSortName[] APPEND_RODATA = "Twister";
 static const u8 sWhiteHornedDragonSortName[] APPEND_RODATA = "White-Horned Dragon";
 
 static const u16 sCustomCardsByName[NUM_CUSTOM_NAME_SORT_CARDS] APPEND_RODATA = {
-  0x0462, // A Cat of Ill Omen
+  0x0466, // A Cat of Ill Omen
   0x03F4, // A Legendary Ocean
   0x039C, // Absorbing Kid from the Sky
   0x037E, // Airknight Parshath
   0x03E7, // Amazoness Archer
-  0x0463, // Amazoness Fighting Spirit
-  0x0464, // Amazoness Spellcaster
+  0x0468, // Amazoness Fighting Spirit
+  0x0467, // Amazoness Sage
+  0x0469, // Amazoness Spellcaster
   0x03BC, // Amazoness Tiger
   0x037F, // Amphibious Bugroth MK-3
-  0x0465, // An Owl of Luck
+  0x046A, // An Owl of Luck
   0x033B, // Ancient Rules
   0x03FC, // Andro Sphinx
   0x03FD, // Appropriate
+  0x0402, // Armed Dragon LV10
   0x03FF, // Armed Dragon LV3
   0x0400, // Armed Dragon LV5
   0x0401, // Armed Dragon LV7
   0x039D, // Arsenal Bug
-  0x0402, // Attack and Receive
+  0x0403, // Attack and Receive
   0x03FE, // Attack Guidance Armor
   0x03F3, // Autonomous Action Unit
-  0x0458, // Barrier Statue of the Stormwinds
+  0x045A, // Barrier Statue of the Stormwinds
   0x039F, // Battle Footballer
-  0x0459, // Battle Mania
-  0x0467, // Bazoo the Soul-Eater
+  0x045B, // Battle Mania
+  0x046C, // Bazoo the Soul-Eater
   0x03A8, // Berserk Gorilla
   0x03E4, // Big Bang Shot
-  0x0403, // Birdface
+  0x0404, // Birdface
   0x03F7, // Black Luster Soldier - Envoy of the Beginning
   0x0380, // Black Tyranno
   0x03BD, // Blast Held by a Tribute
@@ -393,12 +400,12 @@ static const u16 sCustomCardsByName[NUM_CUSTOM_NAME_SORT_CARDS] APPEND_RODATA = 
   0x03D1, // Bottomless Shifting Sand
   0x0342, // Bowganian
   0x03C0, // Breaker the Magical Warrior
-  0x0404, // Burden of the Mighty
+  0x0405, // Burden of the Mighty
   0x03AB, // Burning Algae
   0x039E, // Burning Land
   0x0360, // Call of the Haunted
-  0x0405, // Call of the Mummy
-  0x0406, // Cannonball Spear Shellfish
+  0x0406, // Call of the Mummy
+  0x0407, // Cannonball Spear Shellfish
   0x0384, // Card Destruction
   0x0326, // Card Of Sanctity
   0x0344, // Cat's Ear Tribe
@@ -406,23 +413,23 @@ static const u16 sCustomCardsByName[NUM_CUSTOM_NAME_SORT_CARDS] APPEND_RODATA = 
   0x03EE, // Chaos Command Magician
   0x03F6, // Chaos Emperor Dragon - Envoy of the End
   0x03A9, // Chaos Greed
-  0x0466, // Charm of Shabti
+  0x046B, // Charm of Shabti
   0x0383, // Coffin Seller
-  0x0407, // Cold Wave
+  0x0408, // Cold Wave
   0x03BF, // Confiscation
-  0x0408, // Continuous Destruction Punch
+  0x0409, // Continuous Destruction Punch
   0x032B, // Copycat
   0x033A, // Cost Down
   0x03CD, // Creature Swap
   0x0345, // Cure Mermaid
   0x0382, // Curse Of Darkness
   0x03BE, // D.D. Warrior
-  0x0409, // Damage Polarizer
+  0x040A, // Damage Polarizer
   0x03A0, // Dancing Fairy
-  0x040A, // Dark Blade the Dragon Knight
+  0x040B, // Dark Blade the Dragon Knight
   0x0386, // Dark Driceratops
   0x03DA, // Dark Dust Spirit
-  0x0456, // Dark Magic Attack
+  0x0458, // Dark Magic Attack
   0x0343, // Dark Magic Curtain
   0x03F5, // Dark Magician of Chaos
   0x0385, // Dark Room Of Nightmare
@@ -431,40 +438,41 @@ static const u16 sCustomCardsByName[NUM_CUSTOM_NAME_SORT_CARDS] APPEND_RODATA = 
   0x03F1, // De-Fusion
   0x0322, // Deck Destruction Virus
   0x0352, // Delinquent Duo
-  0x040B, // Des Counterblow
+  0x040C, // Des Counterblow
   0x03C1, // Des Kangaroo
   0x0346, // Des Koala
   0x03C6, // Dice Jar
-  0x040C, // Different Dimension Capsule
+  0x040D, // Different Dimension Capsule
   0x03F2, // Diffusion Wave-Motion
-  0x040D, // Dimension Fusion
-  0x040E, // Divine Serpent Geh
-  0x040F, // Don Zaloog
-  0x0412, // Doppelganger
+  0x040E, // Dimension Fusion
+  0x040F, // Divine Serpent Geh
+  0x0410, // Don Zaloog
+  0x0413, // Doppelganger
   0x0398, // Double Coston
-  0x0410, // Double Spell
+  0x0411, // Double Spell
   0x0336, // Double Summon
-  0x0411, // Dragon's Rage
+  0x045E, // Dragon's Mirror
+  0x0412, // Dragon's Rage
   0x0353, // Draining Shield
-  0x0468, // Dramatic Rescue
+  0x046D, // Dramatic Rescue
   0x03C2, // Drillago
   0x03A2, // Drop Off
   0x03E0, // Dust Tornado
   0x0365, // Ebon Magician Curran
   0x03E1, // Ectoplasmer
-  0x0413, // Emergency Provisions
+  0x0414, // Emergency Provisions
   0x032A, // Exchange
-  0x045A, // Exchange of the Spirit
+  0x045C, // Exchange of the Spirit
   0x0339, // Fairy Box
   0x033E, // Familiar Knight
-  0x0414, // Fatal Abacus
+  0x0415, // Fatal Abacus
   0x03AD, // Fenrir
   0x039B, // Final Countdown
   0x03D2, // Fire Princess
-  0x045B, // Flame Ruler
-  0x0415, // Forced Requisition
-  0x0469, // Forgotten Temple of the Deep
-  0x0416, // Fusion Gate
+  0x045D, // Flame Ruler
+  0x0416, // Forced Requisition
+  0x046E, // Forgotten Temple of the Deep
+  0x0417, // Fusion Gate
   0x03F8, // Fusion Sage
   0x03DB, // Ghost Knight of Jackal
   0x037C, // Gift Of The Mystical Elf
@@ -474,232 +482,234 @@ static const u16 sCustomCardsByName[NUM_CUSTOM_NAME_SORT_CARDS] APPEND_RODATA = 
   0x0387, // Graceful Charity
   0x03A7, // Graceful Dice
   0x03A4, // Granadora
-  0x0417, // Granmarg the Rock Monarch
-  0x046A, // Gravekeeper's Cannonholder
-  0x046B, // Gravekeeper's Chief
-  0x046C, // Gravekeeper's Curse
-  0x046D, // Gravekeeper's Guard
+  0x0418, // Granmarg the Rock Monarch
+  0x046F, // Gravekeeper's Cannonholder
+  0x0470, // Gravekeeper's Chief
+  0x0471, // Gravekeeper's Curse
+  0x0472, // Gravekeeper's Guard
   0x03C5, // Gravekeeper's Servant
-  0x046E, // Gravekeeper's Spear Soldier
-  0x046F, // Gravekeeper's Spy
-  0x0470, // Gravekeeper's Vassal
-  0x0472, // Gravekeeper's Watcher
+  0x0473, // Gravekeeper's Spear Soldier
+  0x0474, // Gravekeeper's Spy
+  0x0475, // Gravekeeper's Vassal
+  0x0477, // Gravekeeper's Watcher
   0x037B, // Gravity Bind
   0x0388, // Great Maju Garzett
-  0x0418, // Green Gadget
+  0x0419, // Green Gadget
   0x0393, // Gren Maju Da Eiza
-  0x0419, // Ground Collapse
+  0x041A, // Ground Collapse
   0x0376, // Guardian Angel Joan
+  0x041C, // Guardian Eatos
   0x0348, // Guardian Treasure
   0x03A6, // Gyaku-Gire Panda
   0x03E8, // Harpie Lady 1
   0x03E9, // Harpie Lady 2
   0x03EA, // Harpie Lady 3
   0x034F, // Hayabusa Knight
-  0x041C, // Horus the Black Flame Dragon LV4
-  0x041D, // Horus the Black Flame Dragon LV6
-  0x041B, // Horus the Black Flame Dragon LV8
+  0x041E, // Horus the Black Flame Dragon LV4
+  0x041F, // Horus the Black Flame Dragon LV6
+  0x041D, // Horus the Black Flame Dragon LV8
   0x03A5, // Hyper Hammerhead
   0x0392, // Imperial Order
-  0x0471, // Inferno Fire Blast
-  0x041A, // Insect Imitation
+  0x0476, // Inferno Fire Blast
+  0x041B, // Insect Imitation
   0x03D3, // Invader of the Throne
   0x0349, // Jar of Greed
   0x03C4, // Jar Robber
-  0x041E, // Jowgen the Spiritualist
+  0x0420, // Jowgen the Spiritualist
   0x03C8, // Jowls of Dark Demise
   0x0379, // Just Deserts
   0x0391, // KA-2 Des Scissors
   0x032D, // Kaibaman
   0x03DC, // Kaiser Colosseum
   0x0361, // Kaiser Glider
-  0x041F, // King Dragun
-  0x0421, // King Tiger Wanghu
+  0x0421, // King Dragun
+  0x0423, // King Tiger Wanghu
   0x03C9, // Kishido Spirit
   0x03C7, // Knight's Title
-  0x0420, // Last Turn
-  0x0422, // Lekunga
+  0x0422, // Last Turn
+  0x0424, // Lekunga
   0x03CE, // Lesser Fiend
   0x03BA, // Level Limit Area B
   0x03E2, // Levia Dragon Daedalus
   0x0378, // Limiter Removal
   0x034C, // Luster Dragon
+  0x045F, // Macro Cosmos
   0x034A, // Mad Sword Beast
   0x032C, // Mage Power
   0x0350, // Magic Cylinder
   0x033C, // Magic Jammer
-  0x0423, // Magical Dimension
-  0x0424, // Magical Hats
+  0x0425, // Magical Dimension
+  0x0426, // Magical Hats
   0x03AE, // Magical Merchant
-  0x0425, // Magical Scientist
-  0x0426, // Magical Stone Excavation
-  0x045C, // Magician's Circle
+  0x0427, // Magical Scientist
+  0x0428, // Magical Stone Excavation
+  0x0460, // Magician's Circle
   0x0323, // Magician's Valkyria
   0x03DF, // Maju Garzett
   0x03B9, // Man-Thro-Thro
-  0x0427, // Manju of the Ten Thousand Hands
+  0x0429, // Manju of the Ten Thousand Hands
   0x035C, // Marauding Captain
-  0x0428, // Marshmallon
+  0x042A, // Marshmallon
   0x0373, // Maryokutai
-  0x0429, // Mask of Dispel
+  0x042B, // Mask of Dispel
   0x0338, // Mask of Restrict
-  0x042A, // Mask of the Accursed
+  0x042C, // Mask of the Accursed
   0x0397, // Mataza the Zapper
-  0x042B, // Mazera DeVille
+  0x042D, // Mazera DeVille
   0x0375, // Mefist The Infernal General
   0x0374, // Mermaid Knight
-  0x042C, // Metamorphosis
+  0x042E, // Metamorphosis
   0x0354, // Meteor of Destruction
-  0x045D, // Mirage Dragon
-  0x042D, // Mirage of Nightmare
+  0x0461, // Mirage Dragon
+  0x042F, // Mirage of Nightmare
   0x03ED, // Mirror Force
   0x03DE, // Mirror Wall
   0x03E6, // Mobius the Frost Monarch
   0x0363, // Moister Creature
-  0x042E, // Molten Zombie
-  0x042F, // Monster Gate
-  0x0430, // Monster Recovery
-  0x0431, // Morale Boost
+  0x0430, // Molten Zombie
+  0x0431, // Monster Gate
+  0x0432, // Monster Recovery
+  0x0433, // Morale Boost
   0x034D, // Mystical Shine Ball
   0x0334, // Mystical Space Typhoon
-  0x0432, // Mystik Wok
-  0x0433, // Necrovalley
+  0x0434, // Mystik Wok
+  0x0435, // Necrovalley
   0x0390, // Needle Burrower
-  0x0434, // Needle Wall
+  0x0436, // Needle Wall
   0x035A, // Negate Attack
   0x0396, // Negative Energy
   0x036E, // Nightmare Horse
   0x03DD, // Nightmare Wheel
   0x0337, // Obnoxious Celtic Guardian
-  0x0435, // Ojama King
+  0x0437, // Ojama King
   0x034B, // Ojama Trio
-  0x0436, // Painful Choice
+  0x0438, // Painful Choice
   0x0325, // Paladin Of White Dragon
-  0x0437, // Pandemonium
+  0x0439, // Pandemonium
   0x0377, // Peten The Dark Clown
   0x0362, // Piranha Army
   0x03E5, // Polymerization
   0x03CA, // Possessed Dark Soul
   0x0399, // Precious Cards From Beyond
   0x03F9, // Premature Burial
-  0x0438, // Protector of the Sanctuary
+  0x043A, // Protector of the Sanctuary
   0x0332, // Pyramid of Light
-  0x0439, // Raigeki Break
+  0x043B, // Raigeki Break
   0x0356, // Rain of Mercy
   0x0335, // Rare Metal Dragon
   0x03AF, // Raregold Armor
   0x0395, // Reaper on the Nightmare
-  0x0473, // Reasoning
+  0x0478, // Reasoning
   0x037D, // Reckless Greed
-  0x043A, // Red Gadget
+  0x043C, // Red Gadget
   0x035B, // Reload
   0x03B5, // Ring of Destruction
   0x033F, // Riryoku
-  0x0474, // Rite of Spirit
+  0x0479, // Rite of Spirit
   0x03B4, // Rivalry of Warlords
   0x035E, // Robbin' Goblin
   0x035F, // Robbin' Zombie
-  0x043B, // Rope of Life
+  0x043D, // Rope of Life
   0x0394, // Royal Decree
   0x03CB, // Royal Knight
-  0x043C, // Royal Magical Library
-  0x0475, // Royal Tribute
+  0x043E, // Royal Magical Library
+  0x047A, // Royal Tribute
   0x03D9, // Ryu-Kishin Clown
   0x0341, // Sage's Stone
-  0x0476, // Salvage
+  0x047B, // Salvage
   0x0372, // Sasuke Samurai
   0x03B6, // Sasuke Samurai #2
   0x03B7, // Sasuke Samurai #3
-  0x043D, // Scapegoat
+  0x043F, // Scapegoat
   0x033D, // Seal of Orichalcos
   0x035D, // Secret Barrel
   0x036C, // Self-Destruct Button
   0x03B8, // Servant of Catabolism
   0x03B3, // Seven Tools of the Bandit
-  0x043E, // Share the Pain
+  0x0440, // Share the Pain
   0x0327, // Shield And Sword
-  0x045E, // Silent Magician LV4
-  0x045F, // Silent Magician LV8
-  0x0477, // Silent Swordsman LV3
-  0x0478, // Silent Swordsman LV5
-  0x0479, // Silent Swordsman LV7
-  0x043F, // Sixth Sense
+  0x0462, // Silent Magician LV4
+  0x0463, // Silent Magician LV8
+  0x047C, // Silent Swordsman LV3
+  0x047D, // Silent Swordsman LV5
+  0x047E, // Silent Swordsman LV7
+  0x0441, // Sixth Sense
   0x0347, // Skill Drain
-  0x0440, // Skilled Dark Magician
-  0x0441, // Skilled White Magician
+  0x0442, // Skilled Dark Magician
+  0x0443, // Skilled White Magician
   0x036D, // Skull Invitation
   0x0357, // Solar Flare Dragon
   0x038D, // Solar Ray
-  0x0442, // Solemn Judgment
+  0x0444, // Solemn Judgment
   0x038E, // Solemn Wishes
   0x0321, // Sorcerer of Dark Magic
   0x0333, // Soul Exchange
   0x038C, // Soul Taker
   0x0340, // Spear Dragon
-  0x0443, // Spell Absorption
+  0x0445, // Spell Absorption
   0x0329, // Spell Canceller
   0x03EB, // Spell Economics
-  0x0444, // Sphinx Teleia
+  0x0446, // Sphinx Teleia
   0x03D5, // Spirit Caller
   0x03A1, // Spirit of the Breeze
   0x03CF, // Spirit of the Pot of Greed
   0x03B0, // Spirit Reaper
   0x03BB, // Spirit Ryu
   0x0331, // St Joan
-  0x0445, // Staunch Defender
+  0x0447, // Staunch Defender
   0x038F, // Stealth Bird
-  0x0446, // Stray Lambs
-  0x0447, // Stronghold the Moving Fortress
+  0x0448, // Stray Lambs
+  0x0449, // Stronghold the Moving Fortress
   0x036B, // Swift Gaia The Fierce Knight
   0x0371, // Terrorking Salmon
-  0x0448, // The Creator
-  0x0449, // The Creator Incarnate
+  0x044A, // The Creator
+  0x044B, // The Creator Incarnate
   0x036A, // The Dark Door
   0x03D4, // The Flute of Summoning Dragon
   0x0370, // The Forceful Sentry
   0x03EC, // The Sanctuary in the Sky
-  0x044A, // The Shallow Grave
+  0x044C, // The Shallow Grave
   0x03CC, // The Thing in the Crater
   0x03FA, // The Tricky
   0x03E3, // Theban Nightmare
-  0x044B, // Theinen the Great Sphinx
-  0x044C, // Thestalos the Firestorm Monarch
+  0x044D, // Theinen the Great Sphinx
+  0x044E, // Thestalos the Firestorm Monarch
   0x0369, // Thousand Energy
   0x038B, // Thousand Knives
   0x03B1, // Thunder Crash
   0x0368, // Time Seal
   0x0355, // Toll
-  0x044E, // Toon World
-  0x044F, // Tornado Bird
-  0x044D, // Tornado Wall
+  0x0450, // Toon World
+  0x0451, // Tornado Bird
+  0x044F, // Tornado Wall
   0x03B2, // Torpedo Fish
-  0x0450, // Trap Dustshoot
-  0x0457, // Triangle Ecstasy Spark
+  0x0452, // Trap Dustshoot
+  0x0459, // Triangle Ecstasy Spark
   0x0389, // Triangle Power
   0x03FB, // Tribute Doll
   0x038A, // Twin Swords of Flashing Light - Tryce
-  0x047A, // Twister
+  0x047F, // Twister
   0x039A, // Tyrant Dragon
-  0x0451, // Ultimate Obedient Fiend
+  0x0453, // Ultimate Obedient Fiend
   0x032E, // Ultimate Offering
   0x032F, // United We Stand
   0x0359, // Upstart Goblin
   0x036F, // Vampire Baby
   0x03D6, // Vengeful Bog Spirit
   0x03D7, // Wall of Revealing Light
-  0x0460, // Warrior of Atlantis
+  0x0464, // Warrior of Atlantis
   0x0367, // Warrior of Zera
-  0x0452, // Watapon
+  0x0454, // Watapon
   0x0330, // Wave Motion Cannon
-  0x0461, // Weapon Change
+  0x0465, // Weapon Change
   0x0366, // Weather Report
-  0x0453, // White Dragon Ritual
+  0x0455, // White Dragon Ritual
   0x0364, // White Magician Pikeru
-  0x047B, // White-Horned Dragon
-  0x0454, // Wild Nature's Release
+  0x0480, // White-Horned Dragon
+  0x0456, // Wild Nature's Release
   0x03D8, // World Suppression
   0x0358, // Yata-Garasu
-  0x0455, // Yellow Gadget
+  0x0457, // Yellow Gadget
   0x03D0, // Zaborg the Thunder Monarch
 };
 
@@ -710,347 +720,352 @@ static const u16 sCustomCardNameSortOrder[NUM_CUSTOM_NAME_SORT_CARDS] APPEND_ROD
   4, // Airknight Parshath
   5, // Amazoness Archer
   6, // Amazoness Fighting Spirit
-  7, // Amazoness Spellcaster
-  8, // Amazoness Tiger
-  9, // Amphibious Bugroth MK-3
-  10, // An Owl of Luck
-  11, // Ancient Rules
-  12, // Andro Sphinx
-  13, // Appropriate
-  14, // Armed Dragon LV3
-  15, // Armed Dragon LV5
-  16, // Armed Dragon LV7
-  17, // Arsenal Bug
-  18, // Attack and Receive
-  19, // Attack Guidance Armor
-  20, // Autonomous Action Unit
-  21, // Barrier Statue of the Stormwinds
-  22, // Battle Footballer
-  23, // Battle Mania
-  24, // Bazoo the Soul-Eater
-  25, // Berserk Gorilla
-  26, // Big Bang Shot
-  27, // Birdface
-  28, // Black Luster Soldier - Envoy of the Beginning
-  29, // Black Tyranno
-  30, // Blast Held by a Tribute
-  31, // Blasting The Ruins
-  32, // Block Attack
-  33, // Blue-Eyes Shining Dragon
-  34, // Book of Life
-  35, // Book of Moon
-  36, // Book of Taiyou
-  37, // Bottomless Shifting Sand
-  38, // Bowganian
-  39, // Breaker the Magical Warrior
-  40, // Burden of the Mighty
-  41, // Burning Algae
-  42, // Burning Land
-  43, // Call of the Haunted
-  44, // Call of the Mummy
-  45, // Cannonball Spear Shellfish
-  46, // Card Destruction
-  47, // Card Of Sanctity
-  48, // Cat's Ear Tribe
-  49, // Chain Energy
-  50, // Chaos Command Magician
-  51, // Chaos Emperor Dragon - Envoy of the End
-  52, // Chaos Greed
-  53, // Charm of Shabti
-  54, // Coffin Seller
-  55, // Cold Wave
-  56, // Confiscation
-  57, // Continuous Destruction Punch
-  58, // Copycat
-  59, // Cost Down
-  60, // Creature Swap
-  61, // Cure Mermaid
-  62, // Curse Of Darkness
-  63, // D.D. Warrior
-  64, // Damage Polarizer
-  65, // Dancing Fairy
-  66, // Dark Blade the Dragon Knight
-  67, // Dark Driceratops
-  68, // Dark Dust Spirit
-  69, // Dark Magic Attack
-  70, // Dark Magic Curtain
-  71, // Dark Magician of Chaos
-  72, // Dark Room Of Nightmare
-  73, // Dark Snake Syndrome
-  74, // Darklord Marie
-  75, // De-Fusion
-  76, // Deck Destruction Virus
-  77, // Delinquent Duo
-  78, // Des Counterblow
-  79, // Des Kangaroo
-  80, // Des Koala
-  81, // Dice Jar
-  82, // Different Dimension Capsule
-  83, // Diffusion Wave-Motion
-  84, // Dimension Fusion
-  85, // Divine Serpent Geh
-  86, // Don Zaloog
-  87, // Doppelganger
-  88, // Double Coston
-  89, // Double Spell
-  90, // Double Summon
-  91, // Dragon's Rage
-  92, // Draining Shield
-  93, // Dramatic Rescue
-  94, // Drillago
-  95, // Drop Off
-  96, // Dust Tornado
-  97, // Ebon Magician Curran
-  98, // Ectoplasmer
-  99, // Emergency Provisions
-  100, // Exchange
-  101, // Exchange of the Spirit
-  102, // Fairy Box
-  103, // Familiar Knight
-  104, // Fatal Abacus
-  105, // Fenrir
-  106, // Final Countdown
-  107, // Fire Princess
-  108, // Flame Ruler
-  109, // Forced Requisition
-  110, // Forgotten Temple of the Deep
-  111, // Fusion Gate
-  112, // Fusion Sage
-  113, // Ghost Knight of Jackal
-  114, // Gift Of The Mystical Elf
-  115, // Gilasaurus
-  116, // Goblin King
-  117, // Goblin Thief
-  118, // Graceful Charity
-  119, // Graceful Dice
-  120, // Granadora
-  121, // Granmarg the Rock Monarch
-  122, // Gravekeeper's Cannonholder
-  123, // Gravekeeper's Chief
-  124, // Gravekeeper's Curse
-  125, // Gravekeeper's Guard
-  126, // Gravekeeper's Servant
-  127, // Gravekeeper's Spear Soldier
-  128, // Gravekeeper's Spy
-  129, // Gravekeeper's Vassal
-  130, // Gravekeeper's Watcher
-  131, // Gravity Bind
-  132, // Great Maju Garzett
-  133, // Green Gadget
-  134, // Gren Maju Da Eiza
-  135, // Ground Collapse
-  136, // Guardian Angel Joan
-  137, // Guardian Treasure
-  138, // Gyaku-Gire Panda
-  139, // Harpie Lady 1
-  140, // Harpie Lady 2
-  141, // Harpie Lady 3
-  142, // Hayabusa Knight
-  143, // Horus the Black Flame Dragon LV4
-  144, // Horus the Black Flame Dragon LV6
-  145, // Horus the Black Flame Dragon LV8
-  146, // Hyper Hammerhead
-  147, // Imperial Order
-  148, // Inferno Fire Blast
-  149, // Insect Imitation
-  150, // Invader of the Throne
-  151, // Jar of Greed
-  152, // Jar Robber
-  153, // Jowgen the Spiritualist
-  154, // Jowls of Dark Demise
-  155, // Just Deserts
-  156, // KA-2 Des Scissors
-  157, // Kaibaman
-  158, // Kaiser Colosseum
-  159, // Kaiser Glider
-  160, // King Dragun
-  161, // King Tiger Wanghu
-  162, // Kishido Spirit
-  163, // Knight's Title
-  164, // Last Turn
-  165, // Lekunga
-  166, // Lesser Fiend
-  167, // Level Limit Area B
-  168, // Levia Dragon Daedalus
-  169, // Limiter Removal
-  170, // Luster Dragon
-  171, // Mad Sword Beast
-  172, // Mage Power
-  173, // Magic Cylinder
-  174, // Magic Jammer
-  175, // Magical Dimension
-  176, // Magical Hats
-  177, // Magical Merchant
-  178, // Magical Scientist
-  179, // Magical Stone Excavation
-  180, // Magician's Circle
-  181, // Magician's Valkyria
-  182, // Maju Garzett
-  183, // Man-Thro-Thro
-  184, // Manju of the Ten Thousand Hands
-  185, // Marauding Captain
-  186, // Marshmallon
-  187, // Maryokutai
-  188, // Mask of Dispel
-  189, // Mask of Restrict
-  190, // Mask of the Accursed
-  191, // Mataza the Zapper
-  192, // Mazera DeVille
-  193, // Mefist The Infernal General
-  194, // Mermaid Knight
-  195, // Metamorphosis
-  196, // Meteor of Destruction
-  197, // Mirage Dragon
-  198, // Mirage of Nightmare
-  199, // Mirror Force
-  200, // Mirror Wall
-  201, // Mobius the Frost Monarch
-  202, // Moister Creature
-  203, // Molten Zombie
-  204, // Monster Gate
-  205, // Monster Recovery
-  206, // Morale Boost
-  207, // Mystical Shine Ball
-  208, // Mystical Space Typhoon
-  209, // Mystik Wok
-  210, // Necrovalley
-  211, // Needle Burrower
-  212, // Needle Wall
-  213, // Negate Attack
-  214, // Negative Energy
-  215, // Nightmare Horse
-  216, // Nightmare Wheel
-  217, // Obnoxious Celtic Guardian
-  218, // Ojama King
-  219, // Ojama Trio
-  220, // Painful Choice
-  221, // Paladin Of White Dragon
-  222, // Pandemonium
-  223, // Peten The Dark Clown
-  224, // Piranha Army
-  225, // Polymerization
-  226, // Possessed Dark Soul
-  227, // Precious Cards From Beyond
-  228, // Premature Burial
-  229, // Protector of the Sanctuary
-  230, // Pyramid of Light
-  231, // Raigeki Break
-  232, // Rain of Mercy
-  233, // Rare Metal Dragon
-  234, // Raregold Armor
-  235, // Reaper on the Nightmare
-  236, // Reasoning
-  237, // Reckless Greed
-  238, // Red Gadget
-  239, // Reload
-  240, // Ring of Destruction
-  241, // Riryoku
-  242, // Rite of Spirit
-  243, // Rivalry of Warlords
-  244, // Robbin' Goblin
-  245, // Robbin' Zombie
-  246, // Rope of Life
-  247, // Royal Decree
-  248, // Royal Knight
-  249, // Royal Magical Library
-  250, // Royal Tribute
-  251, // Ryu-Kishin Clown
-  252, // Sage's Stone
-  253, // Salvage
-  254, // Sasuke Samurai
-  255, // Sasuke Samurai #2
-  256, // Sasuke Samurai #3
-  257, // Scapegoat
-  258, // Seal of Orichalcos
-  259, // Secret Barrel
-  260, // Self-Destruct Button
-  261, // Servant of Catabolism
-  262, // Seven Tools of the Bandit
-  263, // Share the Pain
-  264, // Shield And Sword
-  265, // Silent Magician LV4
-  266, // Silent Magician LV8
-  267, // Silent Swordsman LV3
-  268, // Silent Swordsman LV5
-  269, // Silent Swordsman LV7
-  270, // Sixth Sense
-  271, // Skill Drain
-  272, // Skilled Dark Magician
-  273, // Skilled White Magician
-  274, // Skull Invitation
-  275, // Solar Flare Dragon
-  276, // Solar Ray
-  277, // Solemn Judgment
-  278, // Solemn Wishes
-  279, // Sorcerer of Dark Magic
-  280, // Soul Exchange
-  281, // Soul Taker
-  282, // Spear Dragon
-  283, // Spell Absorption
-  284, // Spell Canceller
-  285, // Spell Economics
-  286, // Sphinx Teleia
-  287, // Spirit Caller
-  288, // Spirit of the Breeze
-  289, // Spirit of the Pot of Greed
-  290, // Spirit Reaper
-  291, // Spirit Ryu
-  292, // St Joan
-  293, // Staunch Defender
-  294, // Stealth Bird
-  295, // Stray Lambs
-  296, // Stronghold the Moving Fortress
-  297, // Swift Gaia The Fierce Knight
-  298, // Terrorking Salmon
-  299, // The Creator
-  300, // The Creator Incarnate
-  301, // The Dark Door
-  302, // The Flute of Summoning Dragon
-  303, // The Forceful Sentry
-  304, // The Sanctuary in the Sky
-  305, // The Shallow Grave
-  306, // The Thing in the Crater
-  307, // The Tricky
-  308, // Theban Nightmare
-  309, // Theinen the Great Sphinx
-  310, // Thestalos the Firestorm Monarch
-  311, // Thousand Energy
-  312, // Thousand Knives
-  313, // Thunder Crash
-  314, // Time Seal
-  315, // Toll
-  316, // Toon World
-  317, // Tornado Bird
-  318, // Tornado Wall
-  319, // Torpedo Fish
-  320, // Trap Dustshoot
-  321, // Triangle Ecstasy Spark
-  322, // Triangle Power
-  323, // Tribute Doll
-  324, // Twin Swords of Flashing Light - Tryce
-  325, // Twister
-  326, // Tyrant Dragon
-  327, // Ultimate Obedient Fiend
-  328, // Ultimate Offering
-  329, // United We Stand
-  330, // Upstart Goblin
-  331, // Vampire Baby
-  332, // Vengeful Bog Spirit
-  333, // Wall of Revealing Light
-  334, // Warrior of Atlantis
-  335, // Warrior of Zera
-  336, // Watapon
-  337, // Wave Motion Cannon
-  338, // Weapon Change
-  339, // Weather Report
-  340, // White Dragon Ritual
-  341, // White Magician Pikeru
-  342, // White-Horned Dragon
-  343, // Wild Nature's Release
-  344, // World Suppression
-  345, // Yata-Garasu
-  346, // Yellow Gadget
-  347, // Zaborg the Thunder Monarch
+  7, // Amazoness Sage
+  8, // Amazoness Spellcaster
+  9, // Amazoness Tiger
+  10, // Amphibious Bugroth MK-3
+  11, // An Owl of Luck
+  12, // Ancient Rules
+  13, // Andro Sphinx
+  14, // Appropriate
+  15, // Armed Dragon LV10
+  16, // Armed Dragon LV3
+  17, // Armed Dragon LV5
+  18, // Armed Dragon LV7
+  19, // Arsenal Bug
+  20, // Attack and Receive
+  21, // Attack Guidance Armor
+  22, // Autonomous Action Unit
+  23, // Barrier Statue of the Stormwinds
+  24, // Battle Footballer
+  25, // Battle Mania
+  26, // Bazoo the Soul-Eater
+  27, // Berserk Gorilla
+  28, // Big Bang Shot
+  29, // Birdface
+  30, // Black Luster Soldier - Envoy of the Beginning
+  31, // Black Tyranno
+  32, // Blast Held by a Tribute
+  33, // Blasting The Ruins
+  34, // Block Attack
+  35, // Blue-Eyes Shining Dragon
+  36, // Book of Life
+  37, // Book of Moon
+  38, // Book of Taiyou
+  39, // Bottomless Shifting Sand
+  40, // Bowganian
+  41, // Breaker the Magical Warrior
+  42, // Burden of the Mighty
+  43, // Burning Algae
+  44, // Burning Land
+  45, // Call of the Haunted
+  46, // Call of the Mummy
+  47, // Cannonball Spear Shellfish
+  48, // Card Destruction
+  49, // Card Of Sanctity
+  50, // Cat's Ear Tribe
+  51, // Chain Energy
+  52, // Chaos Command Magician
+  53, // Chaos Emperor Dragon - Envoy of the End
+  54, // Chaos Greed
+  55, // Charm of Shabti
+  56, // Coffin Seller
+  57, // Cold Wave
+  58, // Confiscation
+  59, // Continuous Destruction Punch
+  60, // Copycat
+  61, // Cost Down
+  62, // Creature Swap
+  63, // Cure Mermaid
+  64, // Curse Of Darkness
+  65, // D.D. Warrior
+  66, // Damage Polarizer
+  67, // Dancing Fairy
+  68, // Dark Blade the Dragon Knight
+  69, // Dark Driceratops
+  70, // Dark Dust Spirit
+  71, // Dark Magic Attack
+  72, // Dark Magic Curtain
+  73, // Dark Magician of Chaos
+  74, // Dark Room Of Nightmare
+  75, // Dark Snake Syndrome
+  76, // Darklord Marie
+  77, // De-Fusion
+  78, // Deck Destruction Virus
+  79, // Delinquent Duo
+  80, // Des Counterblow
+  81, // Des Kangaroo
+  82, // Des Koala
+  83, // Dice Jar
+  84, // Different Dimension Capsule
+  85, // Diffusion Wave-Motion
+  86, // Dimension Fusion
+  87, // Divine Serpent Geh
+  88, // Don Zaloog
+  89, // Doppelganger
+  90, // Double Coston
+  91, // Double Spell
+  92, // Double Summon
+  93, // Dragon's Mirror
+  94, // Dragon's Rage
+  95, // Draining Shield
+  96, // Dramatic Rescue
+  97, // Drillago
+  98, // Drop Off
+  99, // Dust Tornado
+  100, // Ebon Magician Curran
+  101, // Ectoplasmer
+  102, // Emergency Provisions
+  103, // Exchange
+  104, // Exchange of the Spirit
+  105, // Fairy Box
+  106, // Familiar Knight
+  107, // Fatal Abacus
+  108, // Fenrir
+  109, // Final Countdown
+  110, // Fire Princess
+  111, // Flame Ruler
+  112, // Forced Requisition
+  113, // Forgotten Temple of the Deep
+  114, // Fusion Gate
+  115, // Fusion Sage
+  116, // Ghost Knight of Jackal
+  117, // Gift Of The Mystical Elf
+  118, // Gilasaurus
+  119, // Goblin King
+  120, // Goblin Thief
+  121, // Graceful Charity
+  122, // Graceful Dice
+  123, // Granadora
+  124, // Granmarg the Rock Monarch
+  125, // Gravekeeper's Cannonholder
+  126, // Gravekeeper's Chief
+  127, // Gravekeeper's Curse
+  128, // Gravekeeper's Guard
+  129, // Gravekeeper's Servant
+  130, // Gravekeeper's Spear Soldier
+  131, // Gravekeeper's Spy
+  132, // Gravekeeper's Vassal
+  133, // Gravekeeper's Watcher
+  134, // Gravity Bind
+  135, // Great Maju Garzett
+  136, // Green Gadget
+  137, // Gren Maju Da Eiza
+  138, // Ground Collapse
+  139, // Guardian Angel Joan
+  140, // Guardian Eatos
+  141, // Guardian Treasure
+  142, // Gyaku-Gire Panda
+  143, // Harpie Lady 1
+  144, // Harpie Lady 2
+  145, // Harpie Lady 3
+  146, // Hayabusa Knight
+  147, // Horus the Black Flame Dragon LV4
+  148, // Horus the Black Flame Dragon LV6
+  149, // Horus the Black Flame Dragon LV8
+  150, // Hyper Hammerhead
+  151, // Imperial Order
+  152, // Inferno Fire Blast
+  153, // Insect Imitation
+  154, // Invader of the Throne
+  155, // Jar of Greed
+  156, // Jar Robber
+  157, // Jowgen the Spiritualist
+  158, // Jowls of Dark Demise
+  159, // Just Deserts
+  160, // KA-2 Des Scissors
+  161, // Kaibaman
+  162, // Kaiser Colosseum
+  163, // Kaiser Glider
+  164, // King Dragun
+  165, // King Tiger Wanghu
+  166, // Kishido Spirit
+  167, // Knight's Title
+  168, // Last Turn
+  169, // Lekunga
+  170, // Lesser Fiend
+  171, // Level Limit Area B
+  172, // Levia Dragon Daedalus
+  173, // Limiter Removal
+  174, // Luster Dragon
+  175, // Macro Cosmos
+  176, // Mad Sword Beast
+  177, // Mage Power
+  178, // Magic Cylinder
+  179, // Magic Jammer
+  180, // Magical Dimension
+  181, // Magical Hats
+  182, // Magical Merchant
+  183, // Magical Scientist
+  184, // Magical Stone Excavation
+  185, // Magician's Circle
+  186, // Magician's Valkyria
+  187, // Maju Garzett
+  188, // Man-Thro-Thro
+  189, // Manju of the Ten Thousand Hands
+  190, // Marauding Captain
+  191, // Marshmallon
+  192, // Maryokutai
+  193, // Mask of Dispel
+  194, // Mask of Restrict
+  195, // Mask of the Accursed
+  196, // Mataza the Zapper
+  197, // Mazera DeVille
+  198, // Mefist The Infernal General
+  199, // Mermaid Knight
+  200, // Metamorphosis
+  201, // Meteor of Destruction
+  202, // Mirage Dragon
+  203, // Mirage of Nightmare
+  204, // Mirror Force
+  205, // Mirror Wall
+  206, // Mobius the Frost Monarch
+  207, // Moister Creature
+  208, // Molten Zombie
+  209, // Monster Gate
+  210, // Monster Recovery
+  211, // Morale Boost
+  212, // Mystical Shine Ball
+  213, // Mystical Space Typhoon
+  214, // Mystik Wok
+  215, // Necrovalley
+  216, // Needle Burrower
+  217, // Needle Wall
+  218, // Negate Attack
+  219, // Negative Energy
+  220, // Nightmare Horse
+  221, // Nightmare Wheel
+  222, // Obnoxious Celtic Guardian
+  223, // Ojama King
+  224, // Ojama Trio
+  225, // Painful Choice
+  226, // Paladin Of White Dragon
+  227, // Pandemonium
+  228, // Peten The Dark Clown
+  229, // Piranha Army
+  230, // Polymerization
+  231, // Possessed Dark Soul
+  232, // Precious Cards From Beyond
+  233, // Premature Burial
+  234, // Protector of the Sanctuary
+  235, // Pyramid of Light
+  236, // Raigeki Break
+  237, // Rain of Mercy
+  238, // Rare Metal Dragon
+  239, // Raregold Armor
+  240, // Reaper on the Nightmare
+  241, // Reasoning
+  242, // Reckless Greed
+  243, // Red Gadget
+  244, // Reload
+  245, // Ring of Destruction
+  246, // Riryoku
+  247, // Rite of Spirit
+  248, // Rivalry of Warlords
+  249, // Robbin' Goblin
+  250, // Robbin' Zombie
+  251, // Rope of Life
+  252, // Royal Decree
+  253, // Royal Knight
+  254, // Royal Magical Library
+  255, // Royal Tribute
+  256, // Ryu-Kishin Clown
+  257, // Sage's Stone
+  258, // Salvage
+  259, // Sasuke Samurai
+  260, // Sasuke Samurai #2
+  261, // Sasuke Samurai #3
+  262, // Scapegoat
+  263, // Seal of Orichalcos
+  264, // Secret Barrel
+  265, // Self-Destruct Button
+  266, // Servant of Catabolism
+  267, // Seven Tools of the Bandit
+  268, // Share the Pain
+  269, // Shield And Sword
+  270, // Silent Magician LV4
+  271, // Silent Magician LV8
+  272, // Silent Swordsman LV3
+  273, // Silent Swordsman LV5
+  274, // Silent Swordsman LV7
+  275, // Sixth Sense
+  276, // Skill Drain
+  277, // Skilled Dark Magician
+  278, // Skilled White Magician
+  279, // Skull Invitation
+  280, // Solar Flare Dragon
+  281, // Solar Ray
+  282, // Solemn Judgment
+  283, // Solemn Wishes
+  284, // Sorcerer of Dark Magic
+  285, // Soul Exchange
+  286, // Soul Taker
+  287, // Spear Dragon
+  288, // Spell Absorption
+  289, // Spell Canceller
+  290, // Spell Economics
+  291, // Sphinx Teleia
+  292, // Spirit Caller
+  293, // Spirit of the Breeze
+  294, // Spirit of the Pot of Greed
+  295, // Spirit Reaper
+  296, // Spirit Ryu
+  297, // St Joan
+  298, // Staunch Defender
+  299, // Stealth Bird
+  300, // Stray Lambs
+  301, // Stronghold the Moving Fortress
+  302, // Swift Gaia The Fierce Knight
+  303, // Terrorking Salmon
+  304, // The Creator
+  305, // The Creator Incarnate
+  306, // The Dark Door
+  307, // The Flute of Summoning Dragon
+  308, // The Forceful Sentry
+  309, // The Sanctuary in the Sky
+  310, // The Shallow Grave
+  311, // The Thing in the Crater
+  312, // The Tricky
+  313, // Theban Nightmare
+  314, // Theinen the Great Sphinx
+  315, // Thestalos the Firestorm Monarch
+  316, // Thousand Energy
+  317, // Thousand Knives
+  318, // Thunder Crash
+  319, // Time Seal
+  320, // Toll
+  321, // Toon World
+  322, // Tornado Bird
+  323, // Tornado Wall
+  324, // Torpedo Fish
+  325, // Trap Dustshoot
+  326, // Triangle Ecstasy Spark
+  327, // Triangle Power
+  328, // Tribute Doll
+  329, // Twin Swords of Flashing Light - Tryce
+  330, // Twister
+  331, // Tyrant Dragon
+  332, // Ultimate Obedient Fiend
+  333, // Ultimate Offering
+  334, // United We Stand
+  335, // Upstart Goblin
+  336, // Vampire Baby
+  337, // Vengeful Bog Spirit
+  338, // Wall of Revealing Light
+  339, // Warrior of Atlantis
+  340, // Warrior of Zera
+  341, // Watapon
+  342, // Wave Motion Cannon
+  343, // Weapon Change
+  344, // Weather Report
+  345, // White Dragon Ritual
+  346, // White Magician Pikeru
+  347, // White-Horned Dragon
+  348, // Wild Nature's Release
+  349, // World Suppression
+  350, // Yata-Garasu
+  351, // Yellow Gadget
+  352, // Zaborg the Thunder Monarch
 };
 
 static u8 *GetSortCardName(u16 cardId) {
@@ -1511,248 +1526,258 @@ static u8 *GetSortCardName(u16 cardId) {
   if (cardId == 0x0401)
     return (u8 *)sArmedDragonLv7SortName;
   if (cardId == 0x0402)
-    return (u8 *)sAttackAndReceiveSortName;
+    return (u8 *)sArmedDragonLv10SortName;
   if (cardId == 0x0403)
-    return (u8 *)sBirdfaceSortName;
+    return (u8 *)sAttackAndReceiveSortName;
   if (cardId == 0x0404)
-    return (u8 *)sBurdenOfTheMightySortName;
+    return (u8 *)sBirdfaceSortName;
   if (cardId == 0x0405)
-    return (u8 *)sCallOfTheMummySortName;
+    return (u8 *)sBurdenOfTheMightySortName;
   if (cardId == 0x0406)
-    return (u8 *)sCannonballSpearShellfishSortName;
+    return (u8 *)sCallOfTheMummySortName;
   if (cardId == 0x0407)
-    return (u8 *)sColdWaveSortName;
+    return (u8 *)sCannonballSpearShellfishSortName;
   if (cardId == 0x0408)
-    return (u8 *)sContinuousDestructionPunchSortName;
+    return (u8 *)sColdWaveSortName;
   if (cardId == 0x0409)
-    return (u8 *)sDamagePolarizerSortName;
+    return (u8 *)sContinuousDestructionPunchSortName;
   if (cardId == 0x040A)
-    return (u8 *)sDarkBladeTheDragonKnightSortName;
+    return (u8 *)sDamagePolarizerSortName;
   if (cardId == 0x040B)
-    return (u8 *)sDesCounterblowSortName;
+    return (u8 *)sDarkBladeTheDragonKnightSortName;
   if (cardId == 0x040C)
-    return (u8 *)sDifferentDimensionCapsuleSortName;
+    return (u8 *)sDesCounterblowSortName;
   if (cardId == 0x040D)
-    return (u8 *)sDimensionFusionSortName;
+    return (u8 *)sDifferentDimensionCapsuleSortName;
   if (cardId == 0x040E)
-    return (u8 *)sDivineSerpentGehSortName;
+    return (u8 *)sDimensionFusionSortName;
   if (cardId == 0x040F)
-    return (u8 *)sDonZaloogSortName;
+    return (u8 *)sDivineSerpentGehSortName;
   if (cardId == 0x0410)
-    return (u8 *)sDoubleSpellSortName;
+    return (u8 *)sDonZaloogSortName;
   if (cardId == 0x0411)
-    return (u8 *)sDragonSRageSortName;
+    return (u8 *)sDoubleSpellSortName;
   if (cardId == 0x0412)
-    return (u8 *)sDoppelgangerSortName;
+    return (u8 *)sDragonSRageSortName;
   if (cardId == 0x0413)
-    return (u8 *)sEmergencyProvisionsSortName;
+    return (u8 *)sDoppelgangerSortName;
   if (cardId == 0x0414)
-    return (u8 *)sFatalAbacusSortName;
+    return (u8 *)sEmergencyProvisionsSortName;
   if (cardId == 0x0415)
-    return (u8 *)sForcedRequisitionSortName;
+    return (u8 *)sFatalAbacusSortName;
   if (cardId == 0x0416)
-    return (u8 *)sFusionGateSortName;
+    return (u8 *)sForcedRequisitionSortName;
   if (cardId == 0x0417)
-    return (u8 *)sGranmargTheRockMonarchSortName;
+    return (u8 *)sFusionGateSortName;
   if (cardId == 0x0418)
-    return (u8 *)sGreenGadgetSortName;
+    return (u8 *)sGranmargTheRockMonarchSortName;
   if (cardId == 0x0419)
-    return (u8 *)sGroundCollapseSortName;
+    return (u8 *)sGreenGadgetSortName;
   if (cardId == 0x041A)
-    return (u8 *)sInsectImitationSortName;
+    return (u8 *)sGroundCollapseSortName;
   if (cardId == 0x041B)
-    return (u8 *)sHorusTheBlackFlameDragonLv8SortName;
+    return (u8 *)sInsectImitationSortName;
   if (cardId == 0x041C)
-    return (u8 *)sHorusTheBlackFlameDragonLv4SortName;
+    return (u8 *)sGuardianEatosSortName;
   if (cardId == 0x041D)
-    return (u8 *)sHorusTheBlackFlameDragonLv6SortName;
+    return (u8 *)sHorusTheBlackFlameDragonLv8SortName;
   if (cardId == 0x041E)
-    return (u8 *)sJowgenTheSpiritualistSortName;
+    return (u8 *)sHorusTheBlackFlameDragonLv4SortName;
   if (cardId == 0x041F)
-    return (u8 *)sKingDragunSortName;
+    return (u8 *)sHorusTheBlackFlameDragonLv6SortName;
   if (cardId == 0x0420)
-    return (u8 *)sLastTurnSortName;
+    return (u8 *)sJowgenTheSpiritualistSortName;
   if (cardId == 0x0421)
-    return (u8 *)sKingTigerWanghuSortName;
+    return (u8 *)sKingDragunSortName;
   if (cardId == 0x0422)
-    return (u8 *)sLekungaSortName;
+    return (u8 *)sLastTurnSortName;
   if (cardId == 0x0423)
-    return (u8 *)sMagicalDimensionSortName;
+    return (u8 *)sKingTigerWanghuSortName;
   if (cardId == 0x0424)
-    return (u8 *)sMagicalHatsSortName;
+    return (u8 *)sLekungaSortName;
   if (cardId == 0x0425)
-    return (u8 *)sMagicalScientistSortName;
+    return (u8 *)sMagicalDimensionSortName;
   if (cardId == 0x0426)
-    return (u8 *)sMagicalStoneExcavationSortName;
+    return (u8 *)sMagicalHatsSortName;
   if (cardId == 0x0427)
-    return (u8 *)sManjuOfTheTenThousandHandsSortName;
+    return (u8 *)sMagicalScientistSortName;
   if (cardId == 0x0428)
-    return (u8 *)sMarshmallonSortName;
+    return (u8 *)sMagicalStoneExcavationSortName;
   if (cardId == 0x0429)
-    return (u8 *)sMaskOfDispelSortName;
+    return (u8 *)sManjuOfTheTenThousandHandsSortName;
   if (cardId == 0x042A)
-    return (u8 *)sMaskOfTheAccursedSortName;
+    return (u8 *)sMarshmallonSortName;
   if (cardId == 0x042B)
-    return (u8 *)sMazeraDevilleSortName;
+    return (u8 *)sMaskOfDispelSortName;
   if (cardId == 0x042C)
-    return (u8 *)sMetamorphosisSortName;
+    return (u8 *)sMaskOfTheAccursedSortName;
   if (cardId == 0x042D)
-    return (u8 *)sMirageOfNightmareSortName;
+    return (u8 *)sMazeraDevilleSortName;
   if (cardId == 0x042E)
-    return (u8 *)sMoltenZombieSortName;
+    return (u8 *)sMetamorphosisSortName;
   if (cardId == 0x042F)
-    return (u8 *)sMonsterGateSortName;
+    return (u8 *)sMirageOfNightmareSortName;
   if (cardId == 0x0430)
-    return (u8 *)sMonsterRecoverySortName;
+    return (u8 *)sMoltenZombieSortName;
   if (cardId == 0x0431)
-    return (u8 *)sMoraleBoostSortName;
+    return (u8 *)sMonsterGateSortName;
   if (cardId == 0x0432)
-    return (u8 *)sMystikWokSortName;
+    return (u8 *)sMonsterRecoverySortName;
   if (cardId == 0x0433)
-    return (u8 *)sNecrovalleySortName;
+    return (u8 *)sMoraleBoostSortName;
   if (cardId == 0x0434)
-    return (u8 *)sNeedleWallSortName;
+    return (u8 *)sMystikWokSortName;
   if (cardId == 0x0435)
-    return (u8 *)sOjamaKingSortName;
+    return (u8 *)sNecrovalleySortName;
   if (cardId == 0x0436)
-    return (u8 *)sPainfulChoiceSortName;
+    return (u8 *)sNeedleWallSortName;
   if (cardId == 0x0437)
-    return (u8 *)sPandemoniumSortName;
+    return (u8 *)sOjamaKingSortName;
   if (cardId == 0x0438)
-    return (u8 *)sProtectorOfTheSanctuarySortName;
+    return (u8 *)sPainfulChoiceSortName;
   if (cardId == 0x0439)
-    return (u8 *)sRaigekiBreakSortName;
+    return (u8 *)sPandemoniumSortName;
   if (cardId == 0x043A)
-    return (u8 *)sRedGadgetSortName;
+    return (u8 *)sProtectorOfTheSanctuarySortName;
   if (cardId == 0x043B)
-    return (u8 *)sRopeOfLifeSortName;
+    return (u8 *)sRaigekiBreakSortName;
   if (cardId == 0x043C)
-    return (u8 *)sRoyalMagicalLibrarySortName;
+    return (u8 *)sRedGadgetSortName;
   if (cardId == 0x043D)
-    return (u8 *)sScapegoatSortName;
+    return (u8 *)sRopeOfLifeSortName;
   if (cardId == 0x043E)
-    return (u8 *)sShareThePainSortName;
+    return (u8 *)sRoyalMagicalLibrarySortName;
   if (cardId == 0x043F)
-    return (u8 *)sSixthSenseSortName;
+    return (u8 *)sScapegoatSortName;
   if (cardId == 0x0440)
-    return (u8 *)sSkilledDarkMagicianSortName;
+    return (u8 *)sShareThePainSortName;
   if (cardId == 0x0441)
-    return (u8 *)sSkilledWhiteMagicianSortName;
+    return (u8 *)sSixthSenseSortName;
   if (cardId == 0x0442)
-    return (u8 *)sSolemnJudgmentSortName;
+    return (u8 *)sSkilledDarkMagicianSortName;
   if (cardId == 0x0443)
-    return (u8 *)sSpellAbsorptionSortName;
+    return (u8 *)sSkilledWhiteMagicianSortName;
   if (cardId == 0x0444)
-    return (u8 *)sSphinxTeleiaSortName;
+    return (u8 *)sSolemnJudgmentSortName;
   if (cardId == 0x0445)
-    return (u8 *)sStaunchDefenderSortName;
+    return (u8 *)sSpellAbsorptionSortName;
   if (cardId == 0x0446)
-    return (u8 *)sStrayLambsSortName;
+    return (u8 *)sSphinxTeleiaSortName;
   if (cardId == 0x0447)
-    return (u8 *)sStrongholdTheMovingFortressSortName;
+    return (u8 *)sStaunchDefenderSortName;
   if (cardId == 0x0448)
-    return (u8 *)sTheCreatorSortName;
+    return (u8 *)sStrayLambsSortName;
   if (cardId == 0x0449)
-    return (u8 *)sTheCreatorIncarnateSortName;
+    return (u8 *)sStrongholdTheMovingFortressSortName;
   if (cardId == 0x044A)
-    return (u8 *)sTheShallowGraveSortName;
+    return (u8 *)sTheCreatorSortName;
   if (cardId == 0x044B)
-    return (u8 *)sTheinenTheGreatSphinxSortName;
+    return (u8 *)sTheCreatorIncarnateSortName;
   if (cardId == 0x044C)
-    return (u8 *)sThestalosTheFirestormMonarchSortName;
+    return (u8 *)sTheShallowGraveSortName;
   if (cardId == 0x044D)
-    return (u8 *)sTornadoWallSortName;
+    return (u8 *)sTheinenTheGreatSphinxSortName;
   if (cardId == 0x044E)
-    return (u8 *)sToonWorldSortName;
+    return (u8 *)sThestalosTheFirestormMonarchSortName;
   if (cardId == 0x044F)
-    return (u8 *)sTornadoBirdSortName;
+    return (u8 *)sTornadoWallSortName;
   if (cardId == 0x0450)
-    return (u8 *)sTrapDustshootSortName;
+    return (u8 *)sToonWorldSortName;
   if (cardId == 0x0451)
-    return (u8 *)sUltimateObedientFiendSortName;
+    return (u8 *)sTornadoBirdSortName;
   if (cardId == 0x0452)
-    return (u8 *)sWataponSortName;
+    return (u8 *)sTrapDustshootSortName;
   if (cardId == 0x0453)
-    return (u8 *)sWhiteDragonRitualSortName;
+    return (u8 *)sUltimateObedientFiendSortName;
   if (cardId == 0x0454)
-    return (u8 *)sWildNaturesReleaseSortName;
+    return (u8 *)sWataponSortName;
   if (cardId == 0x0455)
-    return (u8 *)sYellowGadgetSortName;
+    return (u8 *)sWhiteDragonRitualSortName;
   if (cardId == 0x0456)
-    return (u8 *)sDarkMagicAttackSortName;
+    return (u8 *)sWildNaturesReleaseSortName;
   if (cardId == 0x0457)
-    return (u8 *)sTriangleEcstasySparkSortName;
+    return (u8 *)sYellowGadgetSortName;
   if (cardId == 0x0458)
-    return (u8 *)sBarrierStatueOfTheStormwindsSortName;
+    return (u8 *)sDarkMagicAttackSortName;
   if (cardId == 0x0459)
-    return (u8 *)sBattleManiaSortName;
+    return (u8 *)sTriangleEcstasySparkSortName;
   if (cardId == 0x045A)
-    return (u8 *)sExchangeOfTheSpiritSortName;
+    return (u8 *)sBarrierStatueOfTheStormwindsSortName;
   if (cardId == 0x045B)
-    return (u8 *)sFlameRulerSortName;
+    return (u8 *)sBattleManiaSortName;
   if (cardId == 0x045C)
-    return (u8 *)sMagiciansCircleSortName;
+    return (u8 *)sExchangeOfTheSpiritSortName;
   if (cardId == 0x045D)
-    return (u8 *)sMirageDragonSortName;
+    return (u8 *)sFlameRulerSortName;
   if (cardId == 0x045E)
-    return (u8 *)sSilentMagicianLv4SortName;
+    return (u8 *)sDragonsMirrorSortName;
   if (cardId == 0x045F)
-    return (u8 *)sSilentMagicianLv8SortName;
+    return (u8 *)sMacroCosmosSortName;
   if (cardId == 0x0460)
-    return (u8 *)sWarriorOfAtlantisSortName;
+    return (u8 *)sMagiciansCircleSortName;
   if (cardId == 0x0461)
-    return (u8 *)sWeaponChangeSortName;
+    return (u8 *)sMirageDragonSortName;
   if (cardId == 0x0462)
-    return (u8 *)sACatOfIllOmenSortName;
+    return (u8 *)sSilentMagicianLv4SortName;
   if (cardId == 0x0463)
-    return (u8 *)sAmazonessFightingSpiritSortName;
+    return (u8 *)sSilentMagicianLv8SortName;
   if (cardId == 0x0464)
-    return (u8 *)sAmazonessSpellcasterSortName;
+    return (u8 *)sWarriorOfAtlantisSortName;
   if (cardId == 0x0465)
-    return (u8 *)sAnOwlOfLuckSortName;
+    return (u8 *)sWeaponChangeSortName;
   if (cardId == 0x0466)
-    return (u8 *)sCharmOfShabtiSortName;
+    return (u8 *)sACatOfIllOmenSortName;
   if (cardId == 0x0467)
-    return (u8 *)sBazooTheSoulEaterSortName;
+    return (u8 *)sAmazonessSageSortName;
   if (cardId == 0x0468)
-    return (u8 *)sDramaticRescueSortName;
+    return (u8 *)sAmazonessFightingSpiritSortName;
   if (cardId == 0x0469)
-    return (u8 *)sForgottenTempleOfTheDeepSortName;
+    return (u8 *)sAmazonessSpellcasterSortName;
   if (cardId == 0x046A)
-    return (u8 *)sGravekeepersCannonholderSortName;
+    return (u8 *)sAnOwlOfLuckSortName;
   if (cardId == 0x046B)
-    return (u8 *)sGravekeepersChiefSortName;
+    return (u8 *)sCharmOfShabtiSortName;
   if (cardId == 0x046C)
-    return (u8 *)sGravekeepersCurseSortName;
+    return (u8 *)sBazooTheSoulEaterSortName;
   if (cardId == 0x046D)
-    return (u8 *)sGravekeepersGuardSortName;
+    return (u8 *)sDramaticRescueSortName;
   if (cardId == 0x046E)
-    return (u8 *)sGravekeepersSpearSoldierSortName;
+    return (u8 *)sForgottenTempleOfTheDeepSortName;
   if (cardId == 0x046F)
-    return (u8 *)sGravekeepersSpySortName;
+    return (u8 *)sGravekeepersCannonholderSortName;
   if (cardId == 0x0470)
-    return (u8 *)sGravekeepersVassalSortName;
+    return (u8 *)sGravekeepersChiefSortName;
   if (cardId == 0x0471)
-    return (u8 *)sInfernoFireBlastSortName;
+    return (u8 *)sGravekeepersCurseSortName;
   if (cardId == 0x0472)
-    return (u8 *)sGravekeepersWatcherSortName;
+    return (u8 *)sGravekeepersGuardSortName;
   if (cardId == 0x0473)
-    return (u8 *)sReasoningSortName;
+    return (u8 *)sGravekeepersSpearSoldierSortName;
   if (cardId == 0x0474)
-    return (u8 *)sRiteOfSpiritSortName;
+    return (u8 *)sGravekeepersSpySortName;
   if (cardId == 0x0475)
-    return (u8 *)sRoyalTributeSortName;
+    return (u8 *)sGravekeepersVassalSortName;
   if (cardId == 0x0476)
-    return (u8 *)sSalvageSortName;
+    return (u8 *)sInfernoFireBlastSortName;
   if (cardId == 0x0477)
-    return (u8 *)sSilentSwordsmanLv3SortName;
+    return (u8 *)sGravekeepersWatcherSortName;
   if (cardId == 0x0478)
-    return (u8 *)sSilentSwordsmanLv5SortName;
+    return (u8 *)sReasoningSortName;
   if (cardId == 0x0479)
-    return (u8 *)sSilentSwordsmanLv7SortName;
+    return (u8 *)sRiteOfSpiritSortName;
   if (cardId == 0x047A)
-    return (u8 *)sTwisterSortName;
+    return (u8 *)sRoyalTributeSortName;
   if (cardId == 0x047B)
+    return (u8 *)sSalvageSortName;
+  if (cardId == 0x047C)
+    return (u8 *)sSilentSwordsmanLv3SortName;
+  if (cardId == 0x047D)
+    return (u8 *)sSilentSwordsmanLv5SortName;
+  if (cardId == 0x047E)
+    return (u8 *)sSilentSwordsmanLv7SortName;
+  if (cardId == 0x047F)
+    return (u8 *)sTwisterSortName;
+  if (cardId == 0x0480)
     return (u8 *)sWhiteHornedDragonSortName;
 
   return gCardNames[cardId];

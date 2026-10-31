@@ -2789,12 +2789,12 @@
   "index": 1147,
   "const": "ARMED_DRAGON_LV10",
   "name": "Armed Dragon LV10",
-  "era": "GX_OR_LATER",
+  "era": "PRE_GX",
   "unsure": false,
   "series_era": "GX",
   "series_unsure": true,
   "series_basis": "GX-era promo/product ~2005-06; uncertain",
-  "possible_pre_gx": true
+  "pre_gx_reclassified": "2026-10-31 designer decision: printed before GX"
  },
  {
   "index": 1148,
@@ -3815,12 +3815,12 @@
   "index": 1257,
   "const": "GUARDIAN_EATOS",
   "name": "Guardian Eatos",
-  "era": "GX_OR_LATER",
-  "unsure": true,
+  "era": "PRE_GX",
+  "unsure": false,
   "series_era": "GX",
   "series_unsure": true,
   "series_basis": "Around 2005 boundary; uncertain",
-  "possible_pre_gx": true
+  "pre_gx_reclassified": "2026-10-31 designer decision: printed before GX"
  },
  {
   "index": 1258,
@@ -9584,12 +9584,12 @@
   "index": 1853,
   "const": "DRAGONS_MIRROR",
   "name": "Dragon's Mirror",
-  "era": "GX_OR_LATER",
+  "era": "PRE_GX",
   "unsure": false,
   "series_era": "GX",
   "series_unsure": true,
   "series_basis": "Actually pre-GX: Labyrinth of Nightmare 2003",
-  "possible_pre_gx": true
+  "pre_gx_reclassified": "2026-10-31 designer decision: printed before GX"
  },
  {
   "index": 1854,
@@ -9655,12 +9655,12 @@
   "index": 1860,
   "const": "MACRO_COSMOS",
   "name": "Macro Cosmos",
-  "era": "GX_OR_LATER",
+  "era": "PRE_GX",
   "unsure": false,
   "series_era": "GX",
   "series_unsure": true,
   "series_basis": "Actually pre-GX: Ancient Sanctuary 2004",
-  "possible_pre_gx": true
+  "pre_gx_reclassified": "2026-10-31 designer decision: printed before GX"
  },
  {
   "index": 1861,
@@ -10455,12 +10455,12 @@
   "index": 1942,
   "const": "AMAZONESS_SAGE",
   "name": "Amazoness Sage",
-  "era": "GX_OR_LATER",
+  "era": "PRE_GX",
   "unsure": false,
   "series_era": "GX",
   "series_unsure": true,
   "series_basis": "Actually pre-GX: Pharaonic Guardian 2003",
-  "possible_pre_gx": true
+  "pre_gx_reclassified": "2026-10-31 designer decision: printed before GX"
  },
  {
   "index": 1943,

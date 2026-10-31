@@ -334,6 +334,8 @@ treat the GX, 5D's, Zexal, Arc-V and VRAINS-and-later sets separately. This is d
 
 NO_TCG cards (no English TCG print) are placed by the series they first appeared in.
 
+**Update (2026-10-31):** DRAGONS_MIRROR, MACRO_COSMOS, AMAZONESS_SAGE, GUARDIAN_EATOS and ARMED_DRAGON_LV10 moved to `PRE_GX` by designer decision (first printed before GX); the counts below predate that move (940 is now 935 non-PRE_GX cards).
+
 | `series_era` | Cards | `series_unsure` | of which NO_TCG |
 |---|---:|---:|---:|
 | GX | 393 | 115 | 45 |

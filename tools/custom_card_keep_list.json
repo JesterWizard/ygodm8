@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "generated": "2026-10-30",
+  "generated": "2026-10-31",
   "policy": "Pre-GX era: keep custom cards whose first TCG print predates The Lost Millennium (2005-06-01). Source: documentation/card_streamlining/era_classification.json (unsure entries use a default call; edit that file and regenerate to change).",
   "exclude_consts": [],
   "keep_consts": [
@@ -229,6 +229,7 @@
     "ARMED_DRAGON_LV3",
     "ARMED_DRAGON_LV5",
     "ARMED_DRAGON_LV7",
+    "ARMED_DRAGON_LV10",
     "ATTACK_AND_RECEIVE",
     "BIRDFACE",
     "BURDEN_OF_THE_MIGHTY",
@@ -254,6 +255,7 @@
     "GREEN_GADGET",
     "GROUND_COLLAPSE",
     "INSECT_IMITATION",
+    "GUARDIAN_EATOS",
     "HORUS_THE_BLACK_FLAME_DRAGON_LV8",
     "HORUS_THE_BLACK_FLAME_DRAGON_LV4",
     "HORUS_THE_BLACK_FLAME_DRAGON_LV6",
@@ -319,6 +321,8 @@
     "BATTLE_MANIA",
     "EXCHANGE_OF_THE_SPIRIT",
     "FLAME_RULER",
+    "DRAGONS_MIRROR",
+    "MACRO_COSMOS",
     "MAGICIANS_CIRCLE",
     "MIRAGE_DRAGON",
     "SILENT_MAGICIAN_LV4",
@@ -326,6 +330,7 @@
     "WARRIOR_OF_ATLANTIS",
     "WEAPON_CHANGE",
     "A_CAT_OF_ILL_OMEN",
+    "AMAZONESS_SAGE",
     "AMAZONESS_FIGHTING_SPIRIT",
     "AMAZONESS_SPELLCASTER",
     "AN_OWL_OF_LUCK",
@@ -579,6 +584,7 @@
       "ARMED_DRAGON_LV3",
       "ARMED_DRAGON_LV5",
       "ARMED_DRAGON_LV7",
+      "ARMED_DRAGON_LV10",
       "ATTACK_AND_RECEIVE",
       "BIRDFACE",
       "BURDEN_OF_THE_MIGHTY",
@@ -604,6 +610,7 @@
       "GREEN_GADGET",
       "GROUND_COLLAPSE",
       "INSECT_IMITATION",
+      "GUARDIAN_EATOS",
       "HORUS_THE_BLACK_FLAME_DRAGON_LV8",
       "HORUS_THE_BLACK_FLAME_DRAGON_LV4",
       "HORUS_THE_BLACK_FLAME_DRAGON_LV6",
@@ -669,6 +676,8 @@
       "BATTLE_MANIA",
       "EXCHANGE_OF_THE_SPIRIT",
       "FLAME_RULER",
+      "DRAGONS_MIRROR",
+      "MACRO_COSMOS",
       "MAGICIANS_CIRCLE",
       "MIRAGE_DRAGON",
       "SILENT_MAGICIAN_LV4",
@@ -676,6 +685,7 @@
       "WARRIOR_OF_ATLANTIS",
       "WEAPON_CHANGE",
       "A_CAT_OF_ILL_OMEN",
+      "AMAZONESS_SAGE",
       "AMAZONESS_FIGHTING_SPIRIT",
       "AMAZONESS_SPELLCASTER",
       "AN_OWL_OF_LUCK",
@@ -705,7 +715,7 @@
   },
   "counts": {
     "custom_total": 1287,
-    "keep": 347,
-    "trimmed": 940
+    "keep": 352,
+    "trimmed": 935
   }
 }
