@@ -22,7 +22,6 @@ extern u8 CanActivateAMAZONESS_SPELLCASTER(void);
 extern u8 CanActivateANCIENT_GEAR_DRILL(void);
 extern u8 CanActivateANCIENT_GEAR_EXPLOSIVE(void);
 extern u8 CanActivateANCIENT_GEAR_FIST(void);
-extern u8 CanActivateANCIENT_GEAR_TANK(void);
 extern u8 CanActivateAncientLeaf(void);
 extern u8 CanActivateANTE(void);
 extern u8 CanActivateA_HERO_LIVES(void);
@@ -108,7 +107,6 @@ extern u8 CanActivateREPTILIANNE_SPAWN(void);
 extern u8 CanActivateROYAL_TRIBUTE(void);
 extern u8 CanActivateSNAKE_RAIN(void);
 extern u8 CanActivateSOLAR_RECHARGE(void);
-extern u8 CanActivateSPELL_GEAR(void);
 extern u8 CanActivateSUMMONERS_ART(void);
 extern u8 CanActivateTHAT_GRASS_LOOKS_GREENER(void);
 extern u8 CanActivateTheFluteOfSummoningDragon(void);
@@ -116,7 +114,6 @@ extern u8 CanActivateTheForcefulSentry(void);
 extern u8 CanActivateTHE_LAW_OF_THE_NORMAL(void);
 extern u8 CanActivateTHE_SHALLOW_GRAVE(void);
 extern u8 CanActivateTradeIn(void);
-extern u8 CanActivateTWLIGHT_TWIN_DRAGONS(void);
 extern u8 CanActivateUNSTABLE_EVOLUTION(void);
 extern u8 CanActivateVENOM_SHOT(void);
 extern u8 CanActivateVIPERS_REBIRTH(void);
@@ -128,7 +125,6 @@ static const struct SpellActivationGateEntry sSpellActivationGates[] __attribute
   { ANCIENT_GEAR_DRILL, CanActivateANCIENT_GEAR_DRILL, TRUE },
   { ANCIENT_GEAR_EXPLOSIVE, CanActivateANCIENT_GEAR_EXPLOSIVE, TRUE },
   { ANCIENT_GEAR_FIST, CanActivateANCIENT_GEAR_FIST, TRUE },
-  { ANCIENT_GEAR_TANK, CanActivateANCIENT_GEAR_TANK, TRUE },
   { ANCIENT_LEAF, CanActivateAncientLeaf, TRUE },
   { ANTE, CanActivateANTE, TRUE },
   { A_HERO_LIVES, CanActivateA_HERO_LIVES, TRUE },
@@ -214,7 +210,6 @@ static const struct SpellActivationGateEntry sSpellActivationGates[] __attribute
   { ROYAL_TRIBUTE, CanActivateROYAL_TRIBUTE, TRUE },
   { SNAKE_RAIN, CanActivateSNAKE_RAIN, TRUE },
   { SOLAR_RECHARGE, CanActivateSOLAR_RECHARGE, TRUE },
-  { SPELL_GEAR, CanActivateSPELL_GEAR, TRUE },
   { SUMMONERS_ART, CanActivateSUMMONERS_ART, TRUE },
   { THAT_GRASS_LOOKS_GREENER, CanActivateTHAT_GRASS_LOOKS_GREENER, TRUE },
   { THE_FLUTE_OF_SUMMONING_DRAGON, CanActivateTheFluteOfSummoningDragon, TRUE },
@@ -222,7 +217,6 @@ static const struct SpellActivationGateEntry sSpellActivationGates[] __attribute
   { THE_LAW_OF_THE_NORMAL, CanActivateTHE_LAW_OF_THE_NORMAL, TRUE },
   { THE_SHALLOW_GRAVE, CanActivateTHE_SHALLOW_GRAVE, TRUE },
   { TRADE_IN, CanActivateTradeIn, TRUE },
-  { TWLIGHT_TWIN_DRAGONS, CanActivateTWLIGHT_TWIN_DRAGONS, TRUE },
   { UNSTABLE_EVOLUTION, CanActivateUNSTABLE_EVOLUTION, TRUE },
   { VENOM_SHOT, CanActivateVENOM_SHOT, TRUE },
   { VIPERS_REBIRTH, CanActivateVIPERS_REBIRTH, TRUE },

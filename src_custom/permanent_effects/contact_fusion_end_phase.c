@@ -7,7 +7,6 @@
 #include "dynamic_equip.h"
 #include "effect_events.h"
 #include "instant_neo_space.h"
-#include "neo_space.h"
 
 void ClearZone(struct DuelCard *zone);
 void ExtraDeck_AddCard(u16 cardId);
@@ -32,8 +31,6 @@ static u8 IsContactFusionNeos(u16 cardId)
 
 static u8 ShouldKeepOnField(const struct DuelCard *zone)
 {
-  if (NeoSpace_PreventsEndPhaseExtraDeckReturn(zone))
-    return TRUE;
   if (InstantNeoSpace_PreventsEndPhaseExtraDeckReturn(zone))
     return TRUE;
   return FALSE;

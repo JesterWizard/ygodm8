@@ -7,7 +7,6 @@
 #include "a_legendary_ocean.h"
 #include "amazoness_village.h"
 #include "ancient_gear_castle.h"
-#include "ancient_gear_tank.h"
 #include "bubble_blaster.h"
 #include "burden_of_the_mighty.h"
 #include "colosseum_cage_of_the_gladiator_beasts.h"
@@ -24,7 +23,6 @@
 #include "h_heated_heart.h"
 #include "lemuria_the_forgotten_city.h"
 #include "effect_atk_scale.h"
-#include "neo_space.h"
 #include "necrovalley_temple.h"
 #include "the_a_forces.h"
 #include "unstable_evolution.h"
@@ -499,7 +497,7 @@ int GetSpellType__Replacement(u16 cardId) {
   if (cardId == MAGE_POWER || cardId == UNITED_WE_STAND
       || cardId == H_HEATED_HEART
       || cardId == AMAZONESS_HEIRLOOM
-      || cardId == ANCIENT_GEAR_FIST || cardId == ANCIENT_GEAR_TANK
+      || cardId == ANCIENT_GEAR_FIST
       || cardId == BUBBLE_BLASTER || cardId == CELESTIAL_SWORD_EATOS
       || cardId == GLADIATOR_BEAST_BATTLE_HALBERD
       || cardId == GLADIATOR_BEASTS_BATTLE_ARCHFIEND_SHIELD
@@ -646,7 +644,6 @@ void ApplyFieldZoneStatsToCardInfo(struct DuelCard *zone)
   ApplyEffectAtkScaleToCardInfo(zone);
   ApplyPowerBondAtkBonusToCardInfo(zone);
   ApplyHeatedHeartAtkBonusToCardInfo(zone);
-  ApplyAncientGearTankAtkBonusToCardInfo(zone);
   ApplyBubbleBlasterAtkBonusToCardInfo(zone);
   ApplyGreatTornadoStatHalving(zone);
   ApplyTheWickedDreadrootStatHalving(zone);
@@ -686,7 +683,6 @@ void ApplyFieldZoneStatsToCardInfo(struct DuelCard *zone)
   ApplyAromageCanangaStatPenaltyToCardInfo(zone);
   ApplyAromaseraphyRosemaryStatBoostToCardInfo(zone);
   ApplyClearViceDragonDamageStepAtk(zone);
-  ApplyNeoSpaceAtkBoostForZone(zone);
   LevelTuning_ApplyLevelToCardInfo(zone);
   HarpieChanneler_ApplyLevelToCardInfo(zone);
   gSetFinalStatZone = NULL;
@@ -819,7 +815,6 @@ void SetFinalStat__Replacement(struct StatMod *ptr) {
     ApplyEffectAtkScaleToCardInfo(gSetFinalStatZone);
     ApplyPowerBondAtkBonusToCardInfo(gSetFinalStatZone);
     ApplyHeatedHeartAtkBonusToCardInfo(gSetFinalStatZone);
-    ApplyAncientGearTankAtkBonusToCardInfo(gSetFinalStatZone);
     ApplyBubbleBlasterAtkBonusToCardInfo(gSetFinalStatZone);
     ApplyGreatTornadoStatHalving(gSetFinalStatZone);
     ApplyTheWickedDreadrootStatHalving(gSetFinalStatZone);
@@ -851,7 +846,6 @@ void SetFinalStat__Replacement(struct StatMod *ptr) {
     ApplyMorphtronicMapAtkBonusToCardInfo(gSetFinalStatZone);
     ApplyMoltingEscapeAtkBonusToCardInfo(gSetFinalStatZone);
     ApplyNecrovalleyTempleOppStatPenaltyToCardInfo(gSetFinalStatZone);
-    ApplyNeoSpaceAtkBoostForZone(gSetFinalStatZone);
     ApplySpinedGillmanAtkBoostToCardInfo(gSetFinalStatZone);
     ApplyMorphtronicRadionStatBoostToCardInfo(gSetFinalStatZone);
     ApplyGravekeepersPriestessStatBoostToCardInfo(gSetFinalStatZone);

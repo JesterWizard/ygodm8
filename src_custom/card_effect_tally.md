@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `1023` effects
+- `1018` effects
 
 ## Tally
 
@@ -176,7 +176,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Elemental Hero Plasma Vice` | `src_custom/activated_effects/elemental_hero_plasma_vice.c` |
 | `spell_effects` | `Fusion Recovery` | `src_custom/spell_effects/fusion_recovery.c` |
 | `spell_effects` | `R Righteous Justice` | `src_custom/spell_effects/r_righteous_justice.c` |
-| `spell_effects` | `O Oversoul` | `src_custom/spell_effects/o_oversoul.c` |
 | `spell_effects` | `Future Fusion` | `src_custom/spell_effects/future_fusion.c` |
 | `spell_effects` | `Cybernetic Fusion Support` | `src_custom/spell_effects/cybernetic_fusion_support.c` |
 | `spell_effects` | `Overload Fusion` | `src_custom/spell_effects/overload_fusion.c` |
@@ -279,7 +278,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `spell_effects` | `Fusion Destiny` | `src_custom/spell_effects/fusion_destiny.c` |
 | `spell_effects` | `Fusion Gate` | `src_custom/spell_effects/fusion_gate.c` |
 | `spell_effects` | `Ground Collapse` | `src_custom/spell_effects/ground_collapse.c` |
-| `trap_effects` | `Gift Card` | `src_custom/trap_effects/gift_card.c` |
 | `activated_effects` | `Gate Guardians Combined` | `src_custom/activated_effects/gate_guardians_combined.c` |
 | `activated_effects` | `Goddess Bow` | `src_custom/activated_effects/goddess_bow.c` |
 | `activated_effects` | `Gorz The Emissary Of Darkness` | `src_custom/activated_effects/gorz_the_emissary_of_darkness.c` |
@@ -714,7 +712,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `trap_effects` | `Trojan Gladiator Beast` | `src_custom/trap_effects/trojan_gladiator_beast.c` |
 | `trap_effects` | `Twilight Cloth` | `src_custom/trap_effects/twilight_cloth.c` |
 | `trap_effects` | `Twilight Eraser` | `src_custom/trap_effects/twilight_eraser.c` |
-| `spell_effects` | `Twlight Twin Dragons` | `src_custom/spell_effects/twlight_twin_dragons.c` |
 | `trap_effects` | `Vanquishing Light` | `src_custom/trap_effects/vanquishing_light.c` |
 | `activated_effects` | `Weiss Lightsworn Archfiend` | `src_custom/activated_effects/weiss_lightsworn_archfiend.c` |
 | `permanent_effects` | `Wulf Lightsworn Beast` | `src_custom/permanent_effects/wulf_lightsworn_beast.c` |
@@ -742,7 +739,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Ancient Gear Megaton Golem` | `src_custom/activated_effects/ancient_gear_megaton_golem.c` |
 | `activated_effects` | `Ancient Gear Soldier` | `src_custom/activated_effects/ancient_gear_soldier.c` |
 | `activated_effects` | `Ancient Gear Statue` | `src_custom/activated_effects/ancient_gear_statue.c` |
-| `spell_effects` | `Ancient Gear Tank` | `src_custom/spell_effects/ancient_gear_tank.c` |
 | `activated_effects` | `Ancient Gear Tanker` | `src_custom/activated_effects/ancient_gear_tanker.c` |
 | `spell_effects` | `Ancient Leaf` | `src_custom/spell_effects/ancient_leaf.c` |
 | `activated_effects` | `Ancient Sacred Wyvern` | `src_custom/activated_effects/ancient_sacred_wyvern.c` |
@@ -843,7 +839,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Silent Magician Lv8` | `src_custom/activated_effects/silent_magician_lv8.c` |
 | `activated_effects` | `Simorgh Bird Of Ancestry` | `src_custom/activated_effects/simorgh_bird_of_ancestry.c` |
 | `spell_effects` | `Spell Chronicle` | `src_custom/spell_effects/spell_chronicle.c` |
-| `spell_effects` | `Spell Gear` | `src_custom/spell_effects/spell_gear.c` |
 | `spell_effects` | `Overflowing Treasure` | `src_custom/spell_effects/overflowing_treasure.c` |
 | `activated_effects` | `Spell Striker` | `src_custom/activated_effects/spell_striker.c` |
 | `activated_effects` | `T G Hyper Librarian` | `src_custom/activated_effects/t_g_hyper_librarian.c` |

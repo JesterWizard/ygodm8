@@ -12,7 +12,6 @@
 #include "amazoness_fighting_spirit.h"
 #include "all_out_attacks.h"
 #include "ancient_gear_castle.h"
-#include "ancient_gear_tank.h"
 #include "arcane_barrier.h"
 #include "aroma_garden.h"
 #include "aroma_gardening.h"

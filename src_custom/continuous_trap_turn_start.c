@@ -15,7 +15,6 @@ void TryActivateDRAGON_S_RAGEOnOpponentTurnStart(void);
 void TryActivateDRIED_WINDSOnOpponentTurnStart(void);
 void TryActivateD_TACTICSOnOpponentTurnStart(void);
 void TryActivateETERNAL_SOULOnOpponentTurnStart(void);
-void TryActivateGIFT_CARDOnOpponentTurnStart(void);
 void TryActivateGLADIATOR_BEASTS_VALOROnOpponentTurnStart(void);
 void TryActivateGLADIATOR_NAUMACHIAOnOpponentTurnStart(void);
 void TryActivateGRAVEKEEPERS_TRAPOnOpponentTurnStart(void);
@@ -57,7 +56,6 @@ void ContinuousTraps_TryActivateOnOpponentTurnStart(void)
   TryActivateDRIED_WINDSOnOpponentTurnStart();
   TryActivateD_TACTICSOnOpponentTurnStart();
   TryActivateETERNAL_SOULOnOpponentTurnStart();
-  TryActivateGIFT_CARDOnOpponentTurnStart();
   TryActivateGLADIATOR_BEASTS_VALOROnOpponentTurnStart();
   TryActivateGLADIATOR_NAUMACHIAOnOpponentTurnStart();
   TryActivateGRAVEKEEPERS_TRAPOnOpponentTurnStart();

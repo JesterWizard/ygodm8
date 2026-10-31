@@ -438,8 +438,6 @@ unsigned IsTrapTriggered__Replacement(void) {
   /* TODO: wire DOPPELGANGER in trap dispatcher */
 /* DRAGON_S_RAGE trap effect */
   /* TODO: wire DRAGON_S_RAGE in trap dispatcher */
-/* GIFT_CARD trap effect */
-  /* TODO: wire GIFT_CARD in trap dispatcher */
 /* MAGICAL_HATS trap effect */
   /* TODO: wire MAGICAL_HATS in trap dispatcher */
 /* METEORAIN trap effect */

@@ -434,7 +434,6 @@ u8 IsActiveDynamicEquipSpellZone(const struct DuelCard *zone)
     case H_HEATED_HEART:
     case AMAZONESS_HEIRLOOM:
     case ANCIENT_GEAR_FIST:
-    case ANCIENT_GEAR_TANK:
     case BUBBLE_BLASTER:
     case CELESTIAL_SWORD_EATOS:
     case GLADIATOR_BEAST_BATTLE_HALBERD:

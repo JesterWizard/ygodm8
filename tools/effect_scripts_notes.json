@@ -30,6 +30,12 @@
         "note": "Approved: While Umi is face-up on the field, this card can attack your opponent's Life Points directly. Replaces the legacy CanAmphibiousBugrothMk3AttackDirectly check."
       }
     ],
+    "ANCIENT_GEAR_TANK": [
+      {
+        "entry": "ON_DESTROYED",
+        "note": "G10: When this card is destroyed and sent to the Graveyard: Inflict 600 damage to your opponent. Deviation: the equip (+600 ATK) is dropped with its legacy C (the equip link goes)."
+      }
+    ],
     "ANCIENT_RULES": [
       {
         "entry": "ACTIVATE",
@@ -445,6 +451,12 @@
         "note": "Start with 3 Morph Counters in unk4"
       }
     ],
+    "GIFT_CARD": [
+      {
+        "entry": "TRAP_ON_OPP_TURN_START",
+        "note": "Designer decision: at the start of the opponent's turn, the opponent gains 3000 LP. The trap is then destroyed (matches the legacy turn-start activation)."
+      }
+    ],
     "GIFT_OF_THE_MYSTICAL_ELF": [
       {
         "entry": "TRAP_ON_OPP_TURN_START",
@@ -772,6 +784,12 @@
         "note": "Designer decision (B2): during your Standby Phase, destroy 1 face-up monster your opponent controls. You pick on your own turn; the AI and the opponent's turn take the automatic choice (not a random column)."
       }
     ],
+    "NEO_SPACE": [
+      {
+        "entry": "PERMANENT",
+        "note": "Approved: Elemental HERO Neos you control gain 500 ATK. Deviation: Fusion Monsters that list Neos are not in this entry (no filter by a fusion recipe). The End Phase Extra Deck return exception is dropped with its C (NeoSpace_PreventsEndPhaseExtraDeckReturn). The activation (field placement, destroy other Field Spells) stays in the legacy spell C, as Burning Land does."
+      }
+    ],
     "NIGHTMARE_HORSE": [
       {
         "entry": "RULE",
@@ -792,6 +810,12 @@
       {
         "entry": "TRAP_ON_OPP_TURN_START",
         "note": "Pilot S4b: at the start of the opponent's turn, Special Summon 3 Ojama Tokens to their field in Defense Position. No Ojama Token card exists, so the stand-in MOON_TOKEN is used (as Scapegoat and Lekunga do). The 300-damage rider and the Tribute lock are dropped."
+      }
+    ],
+    "O_OVERSOUL": [
+      {
+        "entry": "ACTIVATE",
+        "note": "G10: Target 1 Elemental HERO Normal Monster in your Graveyard; Special Summon that target. Deviation: automatic pick of the newest eligible GY card, with no menu. The Archlord Kristya lock is C-only: the skeleton summon is still refused by Duel_SpecialSummonMonsterId, but the card is no longer blocked from activating while Kristya is on the field."
       }
     ],
     "PALADIN_OF_WHITE_DRAGON": [
@@ -1002,6 +1026,12 @@
         "note": "S6a: global lock. While this monster is face-up, no Spell Card can be activated by either player. The Spell destroy is dropped (suggestions.json)."
       }
     ],
+    "SPELL_GEAR": [
+      {
+        "entry": "ACTIVATE",
+        "note": "Approved: Special Summon up to 1 Ancient Gear Golem from your hand and up to 1 from your Deck, ignoring its Summoning conditions. Deviation: the printed send-3 cost, the mass destroy and the Normal Summon / Set lock are dropped (the lock restricted the player, not a summon condition of the card). Each summon step takes at most 1; the Golem is chosen by card id, not by name."
+      }
+    ],
     "SPHINX_TELEIA": [
       {
         "entry": "ON_BATTLE_DESTROYS",
@@ -1120,6 +1150,12 @@
       {
         "entry": "ACTIVATE",
         "note": "approved: Pay 500 LP, then target 1 face-up Spell/Trap on the field; destroy that target."
+      }
+    ],
+    "TWLIGHT_TWIN_DRAGONS": [
+      {
+        "entry": "ACTIVATE",
+        "note": "G10: If you control Punishment Dragon: Target 1 Judgment Dragon in your GY; add it to your hand, then send the top 4 cards of your Deck to the GY. Deviation: the Judgment Dragon pick is automatic (newest one, no menu). The Lightsworn Deck-to-GY branch is dropped."
       }
     ],
     "TYRANT_DRAGON": [

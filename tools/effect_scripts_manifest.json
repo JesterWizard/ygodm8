@@ -1417,7 +1417,14 @@
     {"cardId": "D_BURST", "trigger": "ACTIVATE", "kind": "SPELL", "opt": true, "steps": [{"op": "SK_DESTROY", "who": "SELF", "zone": "SPELL_TRAP", "count": 1, "pick": true, "filter": {"card_kind": "SPELL", "face_up_only": true, "exclude_self": true}}, {"op": "SK_DRAW", "who": "SELF", "count": 1}]},
     {"cardId": "D_FORCE", "trigger": "ACTIVATE", "kind": "SPELL", "stays_on_field": true, "steps": [{"op": "SK_SEARCH", "count": 1, "filter": {"card_kind": "MONSTER", "card_id": "DESTINY_HERO_PLASMA"}}]},
     {"cardId": "E_EMERGENCY_CALL", "kind": "SPELL", "trigger": "ACTIVATE", "meta": "SEARCH", "steps": [{"op": "SK_SEARCH", "count": 1, "filter": {"card_kind": "MONSTER", "name_contains": "Elemental HERO"}}]},
-    {"cardId": "GLADIATOR_PROVING_GROUND", "kind": "SPELL", "trigger": "ACTIVATE", "meta": "SEARCH", "steps": [{"op": "SK_SEARCH", "count": 1, "filter": {"card_kind": "MONSTER", "name_contains": "Gladiator Beast", "level_max": 4}}]}
+    {"cardId": "GLADIATOR_PROVING_GROUND", "kind": "SPELL", "trigger": "ACTIVATE", "meta": "SEARCH", "steps": [{"op": "SK_SEARCH", "count": 1, "filter": {"card_kind": "MONSTER", "name_contains": "Gladiator Beast", "level_max": 4}}]},
+    {"cardId": "O_OVERSOUL", "kind": "SPELL", "trigger": "ACTIVATE", "meta": "NONE", "steps": [{"op": "SK_SPECIAL_SUMMON", "from": "GRAVEYARD", "count": 1, "filter": {"card_kind": "MONSTER", "name_contains": "Elemental HERO", "color": "NORMAL"}}]},
+    {"cardId": "TWLIGHT_TWIN_DRAGONS", "kind": "SPELL", "trigger": "ACTIVATE", "steps": [{"op": "SK_REQUIRE", "who": "SELF", "card_on_field": "PUNISHMENT_DRAGON"}, {"op": "SK_ADD_FROM_GY", "count": 1, "filter": {"card_id": "JUDGMENT_DRAGON"}}, {"op": "SK_MILL", "who": "SELF", "count": 4}]},
+    {"cardId": "ANCIENT_GEAR_TANK", "kind": "SPELL", "trigger": "ON_DESTROYED", "meta": "BURN", "steps": [{"op": "SK_CHANGE_LP", "who": "OPP", "amount": -600}]},
+    {"cardId": "ANCIENT_GEAR_TANK", "kind": "SPELL", "trigger": "ACTIVATE", "stays_on_field": true, "show_text": false, "steps": []},
+    {"cardId": "GIFT_CARD", "kind": "TRAP", "trigger": "TRAP_ON_OPP_TURN_START", "steps": [{"op": "SK_CHANGE_LP", "who": "OPP", "amount": 3000}]},
+    {"cardId": "NEO_SPACE", "kind": "SPELL", "trigger": "PERMANENT", "steps": [{"op": "SK_STAGE", "who": "SELF", "mode": "TEMP", "count": "ALL", "amount": 1, "filter": {"card_id": "ELEMENTAL_HERO_NEOS", "face_up_only": true}}]},
+    {"cardId": "SPELL_GEAR", "kind": "SPELL", "trigger": "ACTIVATE", "steps": [{"op": "SK_SPECIAL_SUMMON", "from": "HAND", "count": 1, "filter": {"card_id": "ANCIENT_GEAR_GOLEM"}}, {"op": "SK_SPECIAL_SUMMON", "from": "DECK", "count": 1, "filter": {"card_id": "ANCIENT_GEAR_GOLEM"}}]}
   ],
   "effects": [
     {"cardId": "CARD_NONE", "kind": "SPELL", "type": "CONTINUOUS", "code": "ON_DAMAGE_CALC",
@@ -1450,9 +1457,6 @@
     {"cardId": "MORPHTRONIC_MAP", "kind": "SPELL", "type": "TRIGGER", "code": "ON_DESTROY",
      "meta": "NONE", "flags": [], "condition": "Cond_MorphtronicMapOnDestroy",
      "cost": null, "target": null, "operation": "Op_MorphtronicMapOnDestroy"},
-    {"cardId": "ANCIENT_GEAR_TANK", "kind": "SPELL", "type": "TRIGGER", "code": "ON_DESTROY",
-     "meta": "NONE", "flags": [], "condition": "Cond_AncientGearTankOnDestroy",
-     "cost": null, "target": null, "operation": "Op_AncientGearTankOnDestroy"},
     {"cardId": "ARCANE_BARRIER", "kind": "SPELL", "type": "TRIGGER", "code": "ON_DESTROY",
      "meta": "NONE", "flags": [], "condition": "Cond_ArcaneBarrierOnDestroy",
      "cost": null, "target": null, "operation": "Op_ArcaneBarrierOnDestroy"},

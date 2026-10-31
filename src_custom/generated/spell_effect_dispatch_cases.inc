@@ -47,9 +47,6 @@
     case ANCIENT_GEAR_FUSION:
       EffectANCIENT_GEAR_FUSION();
       return;
-    case ANCIENT_GEAR_TANK:
-      EffectANCIENT_GEAR_TANK();
-      return;
     case ANCIENT_LEAF:
       EffectANCIENT_LEAF();
       return;
@@ -602,9 +599,6 @@
     case OVER_DESTINY:
       EffectOVER_DESTINY();
       return;
-    case O_OVERSOUL:
-      EffectOOversoul();
-      return;
     case PAINFUL_CHOICE:
       EffectPAINFUL_CHOICE();
       return;
@@ -731,9 +725,6 @@
     case SPELL_ECONOMICS:
       EffectSpellEconomics();
       return;
-    case SPELL_GEAR:
-      EffectSPELL_GEAR();
-      return;
     case SUIT_OF_SWORD_X:
       EffectSUIT_OF_SWORD_X();
       return;
@@ -799,9 +790,6 @@
       return;
     case TRIBUTE_DOLL:
       EffectTRIBUTE_DOLL();
-      return;
-    case TWLIGHT_TWIN_DRAGONS:
-      EffectTWLIGHT_TWIN_DRAGONS();
       return;
     case ULTRA_POLYMERIZATION:
       EffectULTRA_POLYMERIZATION();
