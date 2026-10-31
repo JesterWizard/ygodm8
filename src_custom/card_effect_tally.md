@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `1088` effects
+- `1081` effects
 
 ## Tally
 
@@ -179,7 +179,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Elemental Hero Thunder Giant` | `src_custom/activated_effects/elemental_hero_thunder_giant.c` |
 | `activated_effects` | `Chaos Emperor Dragon Envoy Of The End` | `src_custom/activated_effects/chaos_emperor_dragon_envoy_of_the_end.c` |
 | `activated_effects` | `Elemental Hero Ocean` | `src_custom/activated_effects/elemental_hero_ocean.c` |
-| `activated_effects` | `Elemental Hero Wild Wingman` | `src_custom/activated_effects/elemental_hero_wild_wingman.c` |
 | `permanent_effects` | `Elemental Hero The Shining` | `src_custom/permanent_effects/elemental_hero_the_shining.c` |
 | `battle_effects` | `Elemental Hero Inferno` | `src_custom/battle_effects/elemental_hero_inferno.c` |
 | `activated_effects` | `Elemental Hero Necroid Shaman` | `src_custom/activated_effects/elemental_hero_necroid_shaman.c` |
@@ -467,7 +466,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `permanent_effects` | `Evil Hero Infernal Sniper` | `src_custom/permanent_effects/evil_hero_infernal_sniper.c` |
 | `permanent_effects` | `Evil Hero Inferno Wing` | `src_custom/permanent_effects/evil_hero_inferno_wing.c` |
 | `permanent_effects` | `Evil Hero Inferno Wing Backfire` | `src_custom/permanent_effects/evil_hero_inferno_wing_backfire.c` |
-| `activated_effects` | `Evil Hero Lightning Golem` | `src_custom/activated_effects/evil_hero_lightning_golem.c` |
 | `activated_effects` | `Evil Hero Malicious Bane` | `src_custom/activated_effects/evil_hero_malicious_bane.c` |
 | `permanent_effects` | `Evil Hero Malicious Edge` | `src_custom/permanent_effects/evil_hero_malicious_edge.c` |
 | `permanent_effects` | `Evil Hero Malicious Fiend` | `src_custom/permanent_effects/evil_hero_malicious_fiend.c` |
@@ -643,7 +641,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Elemental Hero Nebula Neos` | `src_custom/activated_effects/elemental_hero_nebula_neos.c` |
 | `activated_effects` | `Elemental Hero Shining Neos Wingman` | `src_custom/activated_effects/elemental_hero_shining_neos_wingman.c` |
 | `activated_effects` | `Elemental Hero Spirit Of Neos` | `src_custom/activated_effects/elemental_hero_spirit_of_neos.c` |
-| `activated_effects` | `Elemental Hero Storm Neos` | `src_custom/activated_effects/elemental_hero_storm_neos.c` |
 | `spell_effects` | `En Engage Neo Space` | `src_custom/spell_effects/en_engage_neo_space.c` |
 | `spell_effects` | `En Shuffle` | `src_custom/spell_effects/en_shuffle.c` |
 | `spell_effects` | `En Wave` | `src_custom/spell_effects/en_wave.c` |
@@ -713,9 +710,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `trap_effects` | `Lightsworn Judgement` | `src_custom/trap_effects/lightsworn_judgement.c` |
 | `spell_effects` | `Lightsworn Sabre` | `src_custom/spell_effects/lightsworn_sabre.c` |
 | `spell_effects` | `Lightsworn Sanctuary` | `src_custom/spell_effects/lightsworn_sanctuary.c` |
-| `activated_effects` | `Lumina Lightsworn Summoner` | `src_custom/activated_effects/lumina_lightsworn_summoner.c` |
 | `activated_effects` | `Lumina Twilightsworn Shaman` | `src_custom/activated_effects/lumina_twilightsworn_shaman.c` |
-| `activated_effects` | `Lyla Lightsworn Sorceress` | `src_custom/activated_effects/lyla_lightsworn_sorceress.c` |
 | `activated_effects` | `Lyla Twilightsworn Enchantress` | `src_custom/activated_effects/lyla_twilightsworn_enchantress.c` |
 | `spell_effects` | `March Of The Dark Brigade` | `src_custom/spell_effects/march_of_the_dark_brigade.c` |
 | `activated_effects` | `Michael The Arch Lightsworn` | `src_custom/activated_effects/michael_the_arch_lightsworn.c` |
@@ -725,7 +720,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `spell_effects` | `Miracle Contact` | `src_custom/spell_effects/miracle_contact.c` |
 | `spell_effects` | `Neo Space` | `src_custom/spell_effects/neo_space.c` |
 | `activated_effects` | `Neo Space Connector` | `src_custom/activated_effects/neo_space_connector.c` |
-| `activated_effects` | `Neo Spacian Air Hummingbird` | `src_custom/activated_effects/neo_spacian_air_hummingbird.c` |
 | `activated_effects` | `Neo Spacian Aqua Dolphin` | `src_custom/activated_effects/neo_spacian_aqua_dolphin.c` |
 | `activated_effects` | `Neo Spacian Dark Panther` | `src_custom/activated_effects/neo_spacian_dark_panther.c` |
 | `permanent_effects` | `Neo Spacian Flare Scarab` | `src_custom/permanent_effects/neo_spacian_flare_scarab.c` |
@@ -835,7 +829,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Gungnir Dragon Of The Ice Barrier` | `src_custom/activated_effects/gungnir_dragon_of_the_ice_barrier.c` |
 | `activated_effects` | `Herald Of The Arc Light` | `src_custom/activated_effects/herald_of_the_arc_light.c` |
 | `activated_effects` | `Herald Of Ulimateness` | `src_custom/activated_effects/herald_of_ulimateness.c` |
-| `activated_effects` | `Honest` | `src_custom/activated_effects/honest.c` |
 | `spell_effects` | `Dragons Mirror` | `src_custom/spell_effects/dragons_mirror.c` |
 | `trap_effects` | `Hunting Instinct` | `src_custom/trap_effects/hunting_instinct.c` |
 | `trap_effects` | `Icarus Attack` | `src_custom/trap_effects/icarus_attack.c` |

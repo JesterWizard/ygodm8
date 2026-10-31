@@ -234,8 +234,6 @@ extern unsigned char CanActivateElementalHeroWildedge(void);
 extern void ActivateElementalHeroWildedgeEffect(void);
 extern unsigned char CanActivateElementalHeroThunderGiant(void);
 extern void ActivateElementalHeroThunderGiantEffect(void);
-extern unsigned char CanActivateElementalHeroWildWingman(void);
-extern void ActivateElementalHeroWildWingmanEffect(void);
 extern unsigned char CanActivateElementalHeroPlasmaVice(void);
 extern void ActivateElementalHeroPlasmaViceEffect(void);
 extern unsigned char CanActivateTheWingedDragonOfRaSphereMode(void);

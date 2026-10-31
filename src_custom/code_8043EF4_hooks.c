@@ -112,7 +112,6 @@
 #include "harpies_pet_phantasmal_dragon.h"
 #include "spell_effects.h"
 #include "elemental_hero_terra_firma.h"
-#include "elemental_hero_wild_wingman.h"
 #include "elemental_hero_wildedge.h"
 #include "amazoness_call.h"
 #include "d_burst.h"
@@ -297,7 +296,6 @@ u8 TrySpecialSummonLightswornDragonlingFromHand(u8);
 u8 TryActivateAshBlossomFromHand(u8);
 u8 TrySpecialSummonPoseidraFromHand(u8);
 u8 TrySpecialSummonPunishmentDragonFromHand(u8);
-u8 TryActivateHonestFromHand(u8);
 u8 TryActivateArcanaForceXvTheFiendFromHand(u8);
 u8 TrySpecialSummonMasterHyperionFromHand(u8);
 u8 TryActivateDestinyHeroDynatagFromHand(u8);
@@ -808,11 +806,6 @@ void sub_80441D0__Replacement(void)
         TryActivatingPermanentEffects();
       } else if (handCardId == PUNISHMENT_DRAGON
           && TrySpecialSummonPunishmentDragonFromHand(gDuelCursor.currentX)) {
-        PlayMusic(SFX_PLACE_CARD);
-        UpdateDuelGfxExceptField();
-        TryActivatingPermanentEffects();
-      } else if (handCardId == HONEST
-          && TryActivateHonestFromHand(gDuelCursor.currentX)) {
         PlayMusic(SFX_PLACE_CARD);
         UpdateDuelGfxExceptField();
         TryActivatingPermanentEffects();
@@ -2147,9 +2140,6 @@ void HandleAButtonAction__Replacement(void)
     case DUEL_CURSOR_TERRA_FIRMA_TARGET:
       TrySelectElementalHeroTerraFirmaTarget();
       break;
-    case DUEL_CURSOR_ELEMENTAL_HERO_WILD_WINGMAN_TARGET:
-      TrySelectElementalHeroWildWingmanTarget();
-      break;
     case DUEL_CURSOR_ELEMENTAL_HERO_GAIA_TARGET:
       TrySelectElementalHeroGaiaTarget();
       break;
@@ -2256,9 +2246,6 @@ void HandleBButtonAction__Replacement(void)
       break;
     case DUEL_CURSOR_TERRA_FIRMA_TARGET:
       CancelElementalHeroTerraFirmaTargeting();
-      break;
-    case DUEL_CURSOR_ELEMENTAL_HERO_WILD_WINGMAN_TARGET:
-      CancelElementalHeroWildWingmanTargeting();
       break;
     case DUEL_CURSOR_ELEMENTAL_HERO_GAIA_TARGET:
       CancelElementalHeroGaiaTargeting();

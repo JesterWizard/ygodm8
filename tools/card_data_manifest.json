@@ -19105,20 +19105,19 @@
       "attribute": "ATTRIBUTE_EARTH",
       "type": "TYPE_WARRIOR",
       "color": "FUSION_CARD",
-      "monsterEffect": "MONSTER_EFFECT_ELEMENTAL_HERO_WILD_WINGMAN",
+      "monsterEffect": 0,
       "spellEffect": 2,
       "trapEffect": 0,
       "cost": 58,
       "password": [5, 5, 6, 1, 5, 8, 9, 1],
       "description": {
         "symbol": "gDescription_ElementalHeroWildWingman",
-        "pages": "Elemental HERO Wildheart + Elemental HERO Avian Must be Fusion Summoned and cannot be Special Summoned by other ways. You can discard 1 card to target 1 Spell/Trap Card on the field; destroy that target."
+        "pages": "Elemental HERO Wildheart + Elemental HERO Avian Must be Fusion Summoned and cannot be Special Summoned by other ways. You can discard 1 card; destroy 1 Spell/Trap Card on the field."
       },
       "effect_texts": {
-        "popup_1": "Discard 1 card, destroy 1 Spell/Trap Card on the field."
+        "popup_1": "You can discard 1 card; destroy 1 Spell/Trap Card on the field."
       },
-      "lock_after_activation": false,
-      "effect_usage": "once_per_turn"
+      "lock_after_activation": false
     },
     {
       "card_const": "ELEMENTAL_HERO_VOLTIC",
@@ -23659,10 +23658,10 @@
       "password": [5, 7, 7, 7, 4, 8, 4, 3],
       "description": {
         "symbol": "gDescription_JudgmentDragon",
-        "pages": "Cannot be Normal Summoned/Set. Must be Special Summoned (from your hand) by having 4 or more Lightsworn monsters with different names in your GY. You can pay 1000 LP; destroy all other cards on the field. Once per turn, during your End Phase: Send the top 4 cards of your Deck to the GY."
+        "pages": "You can pay 1000 LP; destroy all other cards on the field."
       },
       "effect_texts": {
-        "popup_1": "Pay 1000 LP; destroy all other cards. End Phase: send top 4 of Deck to GY."
+        "popup_1": "You can pay 1000 LP; destroy all other cards on the field."
       }
     },
     {
@@ -25008,12 +25007,10 @@
       "password": [8, 8, 2, 6, 4, 9, 7, 8],
       "description": {
         "symbol": "gDescription_RedEyesDarknessMetalDragon",
-        "pages": "You can Special Summon this card (from your hand) by banishing 1 face-up Dragon monster you control. You can only Special Summon Red-Eyes Darkness Metal Dragon once per turn this way. During your Main Phase: You can Special Summon 1 Dragon monster from your hand or GY, except Red-Eyes Darkness Metal Dragon. You can only use this effect of Red-Eyes Darkness Metal Dragon once per turn."
+        "pages": "During your Main Phase: You can Special Summon 1 Dragon monster from your hand. You can only use this effect of Red-Eyes Darkness Metal Dragon once per turn."
       },
       "effect_texts": {
-        "popup_1": "You can Special Summon this card (from your hand) by banishing 1 face-up Dragon monster you control.",
-        "popup_2": "During your Main Phase: You can Special Summon 1 Dragon monster from your hand or GY, except Red-Eyes Darkness Metal Dragon.",
-        "popup_3": "You can only use this effect of Red-Eyes Darkness Metal Dragon once per turn."
+        "popup_1": "During your Main Phase: You can Special Summon 1 Dragon monster from your hand. You can only use this effect of Red-Eyes Darkness Metal Dragon once per turn."
       }
     },
     {
@@ -28451,7 +28448,7 @@
       "password": [2, 1, 9, 4, 7, 6, 5, 3],
       "description": {
         "symbol": "gDescription_EvilHeroLightningGolem",
-        "pages": "Elemental HERO Sparkman + Elemental HERO Clayman Must be Special Summoned with Dark Fusion and cannot be Special Summoned by other ways. Once per turn: You can target 1 monster on the field; destroy that target."
+        "pages": "Once per turn: You can target 1 monster on the field; destroy that target."
       },
       "effect_texts": {
         "popup_1": "Once per turn: You can target 1 monster on the field; destroy that target."
@@ -32543,12 +32540,10 @@
       "password": [4, 9, 3, 5, 2, 9, 4, 5],
       "description": {
         "symbol": "gDescription_ElementalHeroStormNeos",
-        "pages": "Elemental HERO Neos + Neo-Spacian Air Hummingbird + Neo-Spacian Aqua Dolphin Must first be Special Summoned (from your Extra Deck) by shuffling the above cards you control into the Deck. (You do not use Polymerization.) Once per turn: You can destroy all Spell and Trap Cards on the field. During the End Phase: Shuffle this card into the Extra Deck. When this card is shuffled into the Extra Deck this way: Shuffle all cards on the field into the Deck."
+        "pages": "Elemental HERO Neos + Neo-Spacian Air Hummingbird + Neo-Spacian Aqua Dolphin Must first be Special Summoned (from your Extra Deck) by shuffling the above cards you control into the Deck. (You do not use Polymerization.) During the End Phase: Shuffle this card into the Extra Deck. Once per turn: You can destroy all Spell and Trap Cards on the field."
       },
       "effect_texts": {
-        "popup_1": "(You do not use Polymerization.) Once per turn: You can destroy all Spell and Trap Cards on the field.",
-        "popup_2": "During the End Phase: Shuffle this card into the Extra Deck.",
-        "popup_3": "When this card is shuffled into the Extra Deck this way: Shuffle all cards on the field into the Deck."
+        "popup_1": "Once per turn: You can destroy all Spell and Trap Cards on the field."
       }
     },
     {
@@ -34141,11 +34136,10 @@
       "password": [9, 5, 5, 0, 3, 6, 8, 7],
       "description": {
         "symbol": "gDescription_LuminaLightswornSummoner",
-        "pages": "Once per turn: You can discard 1 card, then target 1 Level 4 or lower Lightsworn monster in your GY; Special Summon that target. Once per turn, during your End Phase: Send the top 3 cards of your Deck to the GY."
+        "pages": "Once per turn: You can discard 1 card, then target 1 Level 4 or lower Lightsworn monster in your GY; Special Summon that target."
       },
       "effect_texts": {
-        "popup_1": "Once per turn: You can discard 1 card, then target 1 Level 4 or lower Lightsworn monster in your GY; Special Summon that target.",
-        "popup_2": "Once per turn, during your End Phase: Send the top 3 cards of your Deck to the GY."
+        "popup_1": "Once per turn: You can discard 1 card, then target 1 Level 4 or lower Lightsworn monster in your GY; Special Summon that target."
       }
     },
     {
@@ -34187,11 +34181,10 @@
       "password": [2, 2, 6, 2, 4, 3, 7, 3],
       "description": {
         "symbol": "gDescription_LylaLightswornSorceress",
-        "pages": "You can target 1 Spell/Trap your opponent controls; this card's battle position cannot be changed until the end of your next turn, also change this card you control from face-up Attack Position to face-up Defense Position, and if you do, destroy that target. Once per turn, during your End Phase: Send the top 3 cards of your Deck to the GY."
+        "pages": "You can target 1 Spell/Trap your opponent controls; change this card you control from face-up Attack Position to face-up Defense Position, and if you do, destroy that target."
       },
       "effect_texts": {
-        "popup_1": "You can target 1 Spell/Trap your opponent controls; this card's battle position cannot be changed until the end of your next turn, also change this card you control from face-up Attack Position to face-up Defense Position, and if you do, destroy that target.",
-        "popup_2": "Once per turn, during your End Phase: Send the top 3 cards of your Deck to the GY."
+        "popup_1": "You can target 1 Spell/Trap your opponent controls; change this card you control from face-up Attack Position to face-up Defense Position, and if you do, destroy that target."
       }
     },
     {
@@ -37003,11 +36996,10 @@
       "password": [3, 7, 7, 4, 2, 4, 7, 8],
       "description": {
         "symbol": "gDescription_Honest",
-        "pages": "During your Main Phase: You can return this face-up card from the field to the hand. During the Damage Step, when a LIGHT monster you control battles (Quick Effect): You can send this card from your hand to the GY; that monster gains ATK equal to the ATK of the opponent's monster it is battling, until the end of this turn."
+        "pages": "During your Main Phase: You can return this face-up card from the field to the hand."
       },
       "effect_texts": {
-        "popup_1": "During your Main Phase: You can return this face-up card from the field to the hand.",
-        "popup_2": "During the Damage Step, when a LIGHT monster you control battles (Quick Effect): You can send this card from your hand to the GY; that monster gains ATK equal to the ATK of the opponent's monster it is battling, until the end of this turn."
+        "popup_1": "During your Main Phase: You can return this face-up card from the field to the hand."
       }
     },
     {
@@ -41150,12 +41142,10 @@
       "password": [5, 5, 7, 9, 4, 6, 4, 4],
       "description": {
         "symbol": "gDescription_MasterHyperion",
-        "pages": "You can Special Summon this card (from your hand) by banishing 1 The Agent monster from your hand, field, or Graveyard. Once per turn: You can banish 1 LIGHT Fairy-Type monster from your Graveyard, then target 1 card on the field; destroy that target. While The Sanctuary in the Sky is on the field, you can activate this effect up to twice per turn."
+        "pages": "You can Special Summon this card (from your hand) by banishing 1 The Agent monster from your hand, field, or Graveyard. Once per turn: You can banish 1 LIGHT Fairy-Type monster from your Graveyard, then target 1 card on the field; destroy that target."
       },
       "effect_texts": {
-        "popup_1": "You can Special Summon this card (from your hand) by banishing 1 The Agent monster from your hand, field, or Graveyard.",
-        "popup_2": "Once per turn: You can banish 1 LIGHT Fairy-Type monster from your Graveyard, then target 1 card on the field; destroy that target.",
-        "popup_3": "While The Sanctuary in the Sky is on the field, you can activate this effect up to twice per turn."
+        "popup_1": "Once per turn: You can banish 1 LIGHT Fairy-Type monster from your Graveyard, then target 1 card on the field; destroy that target."
       }
     },
     {

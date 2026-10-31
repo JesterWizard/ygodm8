@@ -188,7 +188,7 @@ class LegacyRemovedTests(unittest.TestCase):
 
     def test_tally_total_and_rows(self):
         tally = _read(TALLY_MD)
-        self.assertIn("- `1088` effects", tally)  # S7b: 1144 - 3 rows (Tornado Bird x2, Trap Dustshoot). 1150 - 6 rows (Bottomless x2, Manju x2, Bazoo, White-Horned)  # C2 removes eight rows (1137 - 8)  # G1 removes six rows (1094 - 6)
+        self.assertIn("- `1081` effects", tally)  # S7b: 1144 - 3 rows (Tornado Bird x2, Trap Dustshoot). 1150 - 6 rows (Bottomless x2, Manju x2, Bazoo, White-Horned)  # C2 removes eight rows (1137 - 8)  # G1 removes six rows (1094 - 6)  # G2 removes seven rows (1088 - 7)
         for name in ("bottomless_shifting_sand.c", "manju_of_the_ten_thousand_hands.c", "bazoo_the_soul_eater.c",
                      "white_horned_dragon.c"):
             self.assertNotIn(name, tally)

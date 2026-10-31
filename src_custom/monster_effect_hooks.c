@@ -52,7 +52,6 @@
 #include "elemental_hero_necroid_shaman.h"
 #include "elemental_hero_plasma_vice.h"
 #include "elemental_hero_terra_firma.h"
-#include "elemental_hero_wild_wingman.h"
 #include "elemental_hero_ice_edge.h"
 #include "elemental_hero_blazeman.h"
 #include "chiron_the_mage.h"
@@ -298,8 +297,6 @@ unsigned char CanActivateEVIL_HERO_INFERNAL_GAINER(void);
 void ActivateEVIL_HERO_INFERNAL_GAINEREffect(void);
 unsigned char CanActivateEVIL_HERO_INFERNAL_RIDER(void);
 void ActivateEVIL_HERO_INFERNAL_RIDEREffect(void);
-unsigned char CanActivateEVIL_HERO_LIGHTNING_GOLEM(void);
-void ActivateEVIL_HERO_LIGHTNING_GOLEMEffect(void);
 unsigned char CanActivateEVIL_HERO_MALICIOUS_BANE(void);
 void ActivateEVIL_HERO_MALICIOUS_BANEEffect(void);
 unsigned char CanActivateEVIL_HERO_NEOS_LORD(void);
@@ -438,8 +435,6 @@ unsigned char CanActivateELEMENTAL_HERO_SHINING_NEOS_WINGMAN(void);
 void ActivateELEMENTAL_HERO_SHINING_NEOS_WINGMANEffect(void);
 unsigned char CanActivateELEMENTAL_HERO_SPIRIT_OF_NEOS(void);
 void ActivateELEMENTAL_HERO_SPIRIT_OF_NEOSEffect(void);
-unsigned char CanActivateELEMENTAL_HERO_STORM_NEOS(void);
-void ActivateELEMENTAL_HERO_STORM_NEOSEffect(void);
 unsigned char CanActivateENLIGHTENMENT_DRAGON(void);
 void ActivateENLIGHTENMENT_DRAGONEffect(void);
 unsigned char CanActivateFELIS_LIGHTSWORN_ARCHER(void);
@@ -516,12 +511,8 @@ unsigned char CanActivateJUDGMENT_THE_DRAGON_OF_HEAVEN(void);
 void ActivateJUDGMENT_THE_DRAGON_OF_HEAVENEffect(void);
 unsigned char CanActivateLIGHTSWORN_DRAGONLING(void);
 void ActivateLIGHTSWORN_DRAGONLINGEffect(void);
-unsigned char CanActivateLUMINA_LIGHTSWORN_SUMMONER(void);
-void ActivateLUMINA_LIGHTSWORN_SUMMONEREffect(void);
 unsigned char CanActivateLUMINA_TWILIGHTSWORN_SHAMAN(void);
 void ActivateLUMINA_TWILIGHTSWORN_SHAMANEffect(void);
-unsigned char CanActivateLYLA_LIGHTSWORN_SORCERESS(void);
-void ActivateLYLA_LIGHTSWORN_SORCERESSEffect(void);
 unsigned char CanActivateLYLA_TWILIGHTSWORN_ENCHANTRESS(void);
 void ActivateLYLA_TWILIGHTSWORN_ENCHANTRESSEffect(void);
 unsigned char CanActivateMICHAEL_THE_ARCH_LIGHTSWORN(void);
@@ -534,8 +525,6 @@ unsigned char CanActivateMINERVA_THE_EXHALTED_LIGHTSWORN(void);
 void ActivateMINERVA_THE_EXHALTED_LIGHTSWORNEffect(void);
 unsigned char CanActivateNEO_SPACE_CONNECTOR(void);
 void ActivateNEO_SPACE_CONNECTOREffect(void);
-unsigned char CanActivateNEO_SPACIAN_AIR_HUMMINGBIRD(void);
-void ActivateNEO_SPACIAN_AIR_HUMMINGBIRDEffect(void);
 unsigned char CanActivateNEO_SPACIAN_AQUA_DOLPHIN(void);
 void ActivateNEO_SPACIAN_AQUA_DOLPHINEffect(void);
 unsigned char CanActivateNEO_SPACIAN_DARK_PANTHER(void);
@@ -654,8 +643,6 @@ unsigned char CanActivateHERALD_OF_THE_ARC_LIGHT(void);
 void ActivateHERALD_OF_THE_ARC_LIGHTEffect(void);
 unsigned char CanActivateHERALD_OF_ULIMATENESS(void);
 void ActivateHERALD_OF_ULIMATENESSEffect(void);
-unsigned char CanActivateHONEST(void);
-void ActivateHONESTEffect(void);
 unsigned char CanActivateJUNK_SYNCHRON(void);
 void ActivateJUNK_SYNCHRONEffect(void);
 unsigned char CanActivateLEVIAIR_THE_SEA_DRAGON(void);
@@ -882,8 +869,6 @@ unsigned char CanActivateGRAVEKEEPERS_WATCHER(void);
 void ActivateGRAVEKEEPERS_WATCHEREffect(void);
 unsigned char CanActivateMAJESTY_HYPERION(void);
 void ActivateMAJESTY_HYPERIONEffect(void);
-unsigned char CanActivateMASTER_HYPERION(void);
-void ActivateMASTER_HYPERIONEffect(void);
 unsigned char CanActivateMASTERFLARE_HYPERION(void);
 void ActivateMASTERFLARE_HYPERIONEffect(void);
 unsigned char CanActivateMEZUKI(void);
@@ -1280,9 +1265,6 @@ unsigned char CanActivateMonsterEffect(void) {
       case MONSTER_EFFECT_ELEMENTAL_HERO_TERRA_FIRMA:
         canActivate = CanActivateElementalHeroTerraFirma();
         break;
-      case MONSTER_EFFECT_ELEMENTAL_HERO_WILD_WINGMAN:
-        canActivate = CanActivateElementalHeroWildWingman();
-        break;
       case MONSTER_EFFECT_ELEMENTAL_HERO_PLASMA_VICE:
         canActivate = CanActivateElementalHeroPlasmaVice();
         break;
@@ -1586,11 +1568,6 @@ static void ActivateMonsterEffectBody(struct DuelCard *zone)
 
   if (gCardInfo.monsterEffect == MONSTER_EFFECT_ELEMENTAL_HERO_TERRA_FIRMA) {
     ActivateElementalHeroTerraFirmaEffect();
-    return;
-  }
-
-  if (gCardInfo.monsterEffect == MONSTER_EFFECT_ELEMENTAL_HERO_WILD_WINGMAN) {
-    ActivateElementalHeroWildWingmanEffect();
     return;
   }
 
@@ -2013,7 +1990,6 @@ void MonsterActionMenu__Replacement(void) {
           || zone->id == ELEMENTAL_HERO_OCEAN
           || zone->id == ELEMENTAL_HERO_LADY_HEAT
           || zone->id == ELEMENTAL_HERO_TERRA_FIRMA
-          || zone->id == ELEMENTAL_HERO_WILD_WINGMAN
           || zone->id == ELEMENTAL_HERO_PLASMA_VICE
           || zone->id == ELEMENTAL_HERO_NEOS_ALIUS
           || zone->id == JUNK_SYNCHRON
@@ -2166,7 +2142,6 @@ FAILED:
               || gDuelCursor.state == DUEL_CURSOR_BLOWBACK_DRAGON_TARGET
               || gDuelCursor.state == DUEL_CURSOR_CYBER_LASER_DRAGON_TARGET
               || gDuelCursor.state == DUEL_CURSOR_TERRA_FIRMA_TARGET
-              || gDuelCursor.state == DUEL_CURSOR_ELEMENTAL_HERO_WILD_WINGMAN_TARGET
               || gDuelCursor.state == DUEL_CURSOR_ELEMENTAL_HERO_GAIA_TARGET
               || gDuelCursor.state == DUEL_CURSOR_ELEMENTAL_HERO_PLASMA_VICE_TARGET
               || gDuelCursor.state == DUEL_CURSOR_THE_GRAND_JUPITER_ABSORB_TARGET
@@ -2408,10 +2383,6 @@ FAILED:
   }
   if (gMonEffect.id == EVIL_HERO_INFERNAL_RIDER) {
     ActivateEVIL_HERO_INFERNAL_RIDEREffect();
-    return;
-  }
-  if (gMonEffect.id == EVIL_HERO_LIGHTNING_GOLEM) {
-    ActivateEVIL_HERO_LIGHTNING_GOLEMEffect();
     return;
   }
   if (gMonEffect.id == EVIL_HERO_MALICIOUS_BANE) {
@@ -2690,10 +2661,6 @@ FAILED:
     ActivateELEMENTAL_HERO_SPIRIT_OF_NEOSEffect();
     return;
   }
-  if (gMonEffect.id == ELEMENTAL_HERO_STORM_NEOS) {
-    ActivateELEMENTAL_HERO_STORM_NEOSEffect();
-    return;
-  }
   if (gMonEffect.id == ENLIGHTENMENT_DRAGON) {
     ActivateENLIGHTENMENT_DRAGONEffect();
     return;
@@ -2846,16 +2813,8 @@ FAILED:
     ActivateLIGHTSWORN_DRAGONLINGEffect();
     return;
   }
-  if (gMonEffect.id == LUMINA_LIGHTSWORN_SUMMONER) {
-    ActivateLUMINA_LIGHTSWORN_SUMMONEREffect();
-    return;
-  }
   if (gMonEffect.id == LUMINA_TWILIGHTSWORN_SHAMAN) {
     ActivateLUMINA_TWILIGHTSWORN_SHAMANEffect();
-    return;
-  }
-  if (gMonEffect.id == LYLA_LIGHTSWORN_SORCERESS) {
-    ActivateLYLA_LIGHTSWORN_SORCERESSEffect();
     return;
   }
   if (gMonEffect.id == LYLA_TWILIGHTSWORN_ENCHANTRESS) {
@@ -2880,10 +2839,6 @@ FAILED:
   }
   if (gMonEffect.id == NEO_SPACE_CONNECTOR) {
     ActivateNEO_SPACE_CONNECTOREffect();
-    return;
-  }
-  if (gMonEffect.id == NEO_SPACIAN_AIR_HUMMINGBIRD) {
-    ActivateNEO_SPACIAN_AIR_HUMMINGBIRDEffect();
     return;
   }
   if (gMonEffect.id == NEO_SPACIAN_AQUA_DOLPHIN) {
@@ -3120,10 +3075,6 @@ FAILED:
   }
   if (gMonEffect.id == HERALD_OF_ULIMATENESS) {
     ActivateHERALD_OF_ULIMATENESSEffect();
-    return;
-  }
-  if (gMonEffect.id == HONEST) {
-    ActivateHONESTEffect();
     return;
   }
   if (gMonEffect.id == JUNK_SYNCHRON) {
@@ -3579,10 +3530,6 @@ FAILED:
   }
   if (gMonEffect.id == MAJESTY_HYPERION) {
     ActivateMAJESTY_HYPERIONEffect();
-    return;
-  }
-  if (gMonEffect.id == MASTER_HYPERION) {
-    ActivateMASTER_HYPERIONEffect();
     return;
   }
   if (gMonEffect.id == MASTERFLARE_HYPERION) {
