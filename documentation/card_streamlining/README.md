@@ -22,6 +22,7 @@ every kept card was researched and given a one-effect suggestion, and card effec
   - [5D's conversion pass (2026-10-31)](#5ds-conversion-pass-2026-10-31)
   - [ZEXAL conversion pass (2026-10-31)](#zexal-conversion-pass-2026-10-31)
   - [Arc-V conversion pass (2026-10-31)](#arc-v-conversion-pass-2026-10-31)
+  - [Shared blocks: Fusion Summon and equip (2026-10-31)](#shared-blocks-fusion-summon-and-equip-2026-10-31)
 - [How the work was checked](#how-the-work-was-checked)
 - [Code Locations](#code-locations)
 - [TODO](#todo)
@@ -743,6 +744,56 @@ build first.
 
 **Remaining era:** VRAINS_LATER (244 cards) is not in the build yet. It gets the same cycle: research, suggestions shown to
 the designer for approval, then conversion.
+
+---
+
+### Shared blocks: Fusion Summon and equip (2026-10-31)
+
+**Asked:** build the two largest cross-era shared blocks: `FUSION_SUMMON` (20 blocked cards across GX, ZEXAL and Arc-V) and `EQUIP_LINK` (25 across GX, 5D's and Arc-V). The designer's request was "Build those two then." Each block became a skeleton op with a pilot card that proves it, and then the cards that fit it were converted. This pass covers 9 cards: 2 pilots and 7 conversions.
+
+**The two ops:**
+
+- **`SK_FUSION_SUMMON`** (commit `7c97638`) is an ACTIVATE SPELL step, `{"op":"SK_FUSION_SUMMON","from":[HAND|FIELD|GRAVEYARD],"materials":"SEND"|"BANISH","filter":{...}}`. The `from` list names the zones the materials can come from, and the `filter` is applied to the Fusion that would result. It reuses [`fusion_duel.c`](../../src_custom/fusion_duel.c): a new zone collector (`FusionDuel_CollectSourcesFromZones`) finds the materials, the result filter is a second pass, the player picks with `FusionDuel_PlayerConfirmFusionPick` and the AI with `FusionDuel_AiPickBestRecipeIndexFromList`. Execution is Polymerization's for `SEND` and Miracle Fusion's for `BANISH`. The Extra Deck check moved into one helper, `FusionDuel_FilterIndicesByExtraDeck`, which Polymerization now calls too, with the same behaviour. The gate is read-only: it needs a feasible recipe that the Extra Deck allows, and a free monster zone.
+- **`SK_EQUIP`** (commit `2b71f8b`) is an ACTIVATE SPELL step that stays on the field, `{"op":"SK_EQUIP","who":SELF|OPP|BOTH,"filter":{...},"amount":0..5,"rules":[...]}`. It is built on the links in `src_custom/spell_effects/dynamic_equip.c`. The player picks a face-up monster with the cursor (the AI takes the first match), and monsters that the Spell cannot target are skipped. The link applies its stages, and the link and the Spell end when either card leaves the field. The generated table `sEffectEquipRows` lets `IsActiveDynamicEquipSpellZone` and `CountStagesForSpell` see these Spells, so fixed stages are kept when the stats are recalculated. `Effect_ZoneHasRule` reads the equipped monster's rules through `EffectEquip_ZoneHasRule`.
+
+| Commit | What |
+|---|---|
+| `7c97638` | `SK_FUSION_SUMMON` op; pilot Dragon's Mirror (layout 37) |
+| `2b71f8b` | `SK_EQUIP` op; pilot Gladiator Beast's Battle Gladius (layout 38) |
+| `604fb50` | 7 conversions: Miracle Fusion, Overload Fusion, Shaddoll Fusion, El Shaddoll Fusion, Bubble Blaster, Gladiator Beast's Battle Manica, Lightsworn Sabre |
+
+**Pilots and emulator checks:**
+
+- Dragon's Mirror (layout 37, `--layout 37` in the [screenshot harness](../screenshot-harness.md)). The layout does not set the Extra Deck, so the check used a scratch copy of the screenshot tool that patched `player_extra_deck_card_id` to Blue-Eyes Ultimate Dragon (the scratch copy is not in the repo). Result: Blue-Eyes Ultimate Dragon is Fusion Summoned from two face-up Blue-Eyes White Dragons and one in the Graveyard.
+- Battle Gladius (layout 38). Result: Gladiator Beast Andal goes from 1900 / 1500 to 2400 / 2000 with the Gladius face-up.
+
+**The 7 conversions (commit `604fb50`):**
+
+- Miracle Fusion and Overload Fusion (both banish their materials from the field and GY), Shaddoll Fusion and El Shaddoll Fusion (materials from the hand or field, once per turn).
+- Bubble Blaster: +1000 ATK and DEF (rounded from 800), Bubbleman only.
+- Gladiator Beast's Battle Manica: `CANNOT_BE_DESTROYED_BY_BATTLE`.
+- Lightsworn Sabre: +500 ATK and DEF (rounded from 700).
+
+The tally (`src_custom/card_effect_tally.md`) went from 967 to 959 over the three commits. Miracle Fusion had no tally row.
+
+**Caught in review:**
+
+- The `SK_FUSION_SUMMON` change hit 9 host tests that pin the position of the last enum value and the last screenshot layout. They were updated as mechanical changes and approved.
+- A static variable in the new Fusion code failed the link, because custom code keeps only `.text` and has no writable RAM for statics. The filter became a second pass instead.
+- Battle Gladius did not activate in the emulator at first. The cause was the screenshot layout, which put the Spell face-up in the hand. A real hand card is face-down, and a face-up `stays_on_field` Spell counts as already activated. The layout data was fixed.
+
+**Found, not fixed:**
+
+- Legacy fixed-stage equips (Celestial Sword Eatos, and Lightsworn Sabre before its conversion) lose their 500 stage on dynamic-equip recalculation, because `CountStagesForSpell` returns 0 for them.
+- [`fusion_recipes.c`](../../src_custom/fusion_recipes.c) has no Shaddoll Fusion recipes, so Shaddoll Fusion and El Shaddoll Fusion find nothing to summon. The legacy code had the same gap.
+- Overload Fusion can only make Chimeratech Overdragon, because no other DARK Machine Fusion has a recipe.
+
+**Still blocked after these blocks** (each needs other blocks too):
+
+- Fusion-type cards: Dark Fusion (targeting protection), Power Bond (ATK doubling), Super Polymerization (materials from either field, plus a lock), Future Fusion (delayed Deck materials), Parallel World Fusion and Miracle Contact (banished or shuffled materials), Dark Calling (its result filter needs Dark Fusion), and the Legendary Dragon Spells (The Claw, The Eye and The Fang).
+- Equip cards: equips with triggers (Halberd, Ancient Gear Fist, Morphtronic Cord), substitutes (Archfiend Shield), per-count or conditional stats (Reaper Scythe, Double Tool), type changes (Reptilianne Rage), and equips held by a monster (Armory Arm, Goddess Bow, The Grand Jupiter).
+
+**Checks:** each commit was rebuilt from clean and `make` was OK. `make test-host` matched the baseline (16 failures and 1 error, all pre-existing). Emulator regression layouts 15, 30, 35 and 36 were pixel-identical.
 
 ---
 

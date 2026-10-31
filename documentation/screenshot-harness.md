@@ -82,7 +82,7 @@ Other options of `tools/emu_shot.py`: `--opponent ID|DUELIST_*`, `--deck-card CA
 ## Layouts
 
 `--layout N` is the table index plus one (see [How the boot hook works](#how-the-boot-hook-works)). Layouts 1 and 2 are the
-mechanics tutorials (Boss Cut-Ins, Type Elements), not screenshot boards. Layouts 3 to 34 are the 32 screenshot boards in
+mechanics tutorials (Boss Cut-Ins, Type Elements), not screenshot boards. Layouts 3 to 38 are the 36 screenshot boards in
 [`debug_menu_screenshot_layouts.c`](../src_custom/debug/debug_menu_screenshot_layouts.c). Each one is also listed in the
 in-game Mechanics menu under its title.
 
@@ -125,6 +125,7 @@ comments; they are not checked on every run.
 | 34 | Tornado Bird | A Set Tornado Bird flips and returns two Spell or Trap cards to their owners' hands, then attacks for 1100 |
 | 35 | Mystical Space Typhoon vs Solemn Judgment | Solemn Judgment negates Mystical Space Typhoon and destroys it in the player's Spell zone; Mirror Wall stays face-up |
 | 36 | Kaibaman | Kaibaman's effect tributes itself and Special Summons Blue-Eyes White Dragon from the hand |
+| 37 | Dragon's Mirror | Dragon's Mirror in the hand; two Blue-Eyes White Dragons face-up and one in the GY. Activating it and picking Blue-Eyes Ultimate Dragon banishes the three materials and Fusion Summons it (the Extra Deck must hold it) |
 | 38 | Gladiator Beast's Battle Gladius | Battle Gladius in the hand; Gladiator Beast Andal (ATK 1900) face-up on the player's side, Kuriboh (ATK 300) on the opponent's. Activating it and picking Andal gives Andal 500 ATK and DEF (2400 / 2000) |
 
 ## Input tips
