@@ -732,3 +732,11 @@ _kernel_malloc_ewram gTrapWindowKind, 1
 @ Skeleton Special Summon marks (effect_special_summon.c): u8[2][MAX_ZONES_IN_ROW], row 0 = player monster row. 1 = the
 @ monster in the fixed cell was Special Summoned (filter "special_summoned", Jowgen).
 _kernel_malloc_ewram_array gEffectSpecialSummoned, 0xA
+@ Per-board-cell marker bits (zone_marks.c, include/zone_marks.h): u32[4][MAX_ZONES_IN_ROW] by fixed row
+@ (OPPONENT_BACKROW..PLAYER_BACKROW). One bit per meaning, owners in include/zone_marks.h and documentation/ram-map.md.
+_kernel_malloc_ewram_array gZoneMarks, 0x50
+@ Column payload beside gZoneMarks (u8[4][MAX_ZONES_IN_ROW]): Ojama King's locked opponent columns (bits 0-4).
+_kernel_malloc_ewram_array gZoneMarkCols, 0x14
+@ AI simulation copies of gZoneMarks / gZoneMarkCols (saved with gDuel in sub_800EE24, restored in sub_800EE94).
+_kernel_malloc_ewram_array gAiSimSavedZoneMarks, 0x50
+_kernel_malloc_ewram_array gAiSimSavedZoneMarkCols, 0x14

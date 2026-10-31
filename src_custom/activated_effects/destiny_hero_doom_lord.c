@@ -1,4 +1,5 @@
 #include "global.h"
+#include "zone_marks.h"
 #include "common-chax.h"
 #include "constants/card_ids.h"
 #include "duel_helpers.h"
@@ -73,7 +74,7 @@ static void ResolveBanishTarget(u8 fixedRow, u8 fixedCol)
 
   /* Cannot-attack-this-turn via DestinyHeroDoomLord_CanDeclareAttack (unk4 mark).
    * Banished monster returns via TryApplyDestinyHeroDoomLordStandbyReturn. */
-  self->unk4 |= DESTINY_HERO_DOOM_LORD_CANNOT_ATTACK_MARK;
+  ZoneMarks_Set(self, DESTINY_HERO_DOOM_LORD_CANNOT_ATTACK_MARK);
   DestinyHeroDoomLord_OnBanishOpponentMonster(banishedId, oppFixed);
   MarkMonsterEffectUsed(self);
   UpdateDuelGfxExceptField();

@@ -1,4 +1,5 @@
 #include "global.h"
+#include "zone_marks.h"
 #include "common-chax.h"
 #include "archlord_kristya.h"
 #include "constants/card_ids.h"
@@ -75,8 +76,9 @@ static void MarkSummonedMonsterNegatedFor(u8 turnDuelist, u16 cardId)
     struct DuelCard *zone = gTurnZones[row][col];
 
     if (zone != NULL && zone->id == cardId) {
-      /* Negated + banish-when-Norden-leaves stand-in. */
-      zone->unk4 |= 0x80;
+      /* Negated, and banished when Norden leaves. */
+      ZoneMarks_NegatePermanently(zone);
+      ZoneMarks_Set(zone, ZONE_MARK_NORDEN_COMPANION);
       return;
     }
   }
@@ -135,7 +137,7 @@ static void BanishNegatedCompanions(u8 controller)
 
     if (zone == NULL || zone->id == CARD_NONE || zone->id == ELDER_ENTITY_NORDEN)
       continue;
-    if ((zone->unk4 & 0x80) == 0)
+    if (!ZoneMarks_Has(zone, ZONE_MARK_NORDEN_COMPANION))
       continue;
 
     Duel_BanishZone(zone, TRUE);

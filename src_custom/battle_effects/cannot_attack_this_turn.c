@@ -1,4 +1,5 @@
 #include "global.h"
+#include "zone_marks.h"
 #include "common-chax.h"
 #include "cannot_attack_this_turn.h"
 #include "constants/card_ids.h"
@@ -30,7 +31,7 @@ u8 CannotAttackThisTurn_CanDeclareAttack(const struct DuelCard *zone)
   if (!UsesCannotAttackMark(zone->id))
     return TRUE;
 
-  return (zone->unk4 & DUEL_CANNOT_ATTACK_THIS_TURN_MARK) == 0;
+  return !ZoneMarks_Has(zone, DUEL_CANNOT_ATTACK_THIS_TURN_MARK);
 }
 
 void CannotAttackThisTurn_ClearMarksAtEndPhase(void)
@@ -45,7 +46,7 @@ void CannotAttackThisTurn_ClearMarksAtEndPhase(void)
       if (zone == NULL || !UsesCannotAttackMark(zone->id))
         continue;
 
-      zone->unk4 &= (u8)~DUEL_CANNOT_ATTACK_THIS_TURN_MARK;
+      ZoneMarks_Clear(zone, DUEL_CANNOT_ATTACK_THIS_TURN_MARK);
     }
   }
 }
@@ -53,20 +54,27 @@ void CannotAttackThisTurn_ClearMarksAtEndPhase(void)
 #if defined(DUEL_HELPERS_SELF_CHECK)
 void CannotAttackThisTurn_SelfCheck(void)
 {
-  struct DuelCard zone;
+  /* Marks live in gZoneMarks, so the check uses a real board cell and restores it. */
+  struct DuelCard *zone = gFixedZones[PLAYER_MONSTER_ROW][0];
+  struct DuelCard saved = *zone;
+  u32 savedMarks = ZoneMarks_GetRaw(zone);
+  u8 savedCols = ZoneMarks_GetColsRaw(zone);
 
-  zone.id = VENOM_SNAKE;
-  zone.unk4 = DUEL_CANNOT_ATTACK_THIS_TURN_MARK;
-  if (CannotAttackThisTurn_CanDeclareAttack(&zone) != FALSE)
+  zone->id = VENOM_SNAKE;
+  ZoneMarks_Put(zone, DUEL_CANNOT_ATTACK_THIS_TURN_MARK, 0);
+  if (CannotAttackThisTurn_CanDeclareAttack(zone) != FALSE)
     __builtin_trap();
 
-  zone.unk4 = 0;
-  if (CannotAttackThisTurn_CanDeclareAttack(&zone) == FALSE)
+  ZoneMarks_Put(zone, 0, 0);
+  if (CannotAttackThisTurn_CanDeclareAttack(zone) == FALSE)
     __builtin_trap();
 
-  zone.id = BLUE_EYES_WHITE_DRAGON;
-  zone.unk4 = DUEL_CANNOT_ATTACK_THIS_TURN_MARK;
-  if (CannotAttackThisTurn_CanDeclareAttack(&zone) == FALSE)
+  zone->id = BLUE_EYES_WHITE_DRAGON;
+  ZoneMarks_Put(zone, DUEL_CANNOT_ATTACK_THIS_TURN_MARK, 0);
+  if (CannotAttackThisTurn_CanDeclareAttack(zone) == FALSE)
     __builtin_trap();
+
+  *zone = saved;
+  ZoneMarks_Put(zone, savedMarks, savedCols);
 }
 #endif

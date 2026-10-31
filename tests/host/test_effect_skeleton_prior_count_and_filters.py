@@ -276,7 +276,10 @@ class CSideTests(unittest.TestCase):
         self.assertIn("void EffectSpecialSummon_ResetAll(void)", special)
         ram = _read(RAM_EWRAM)
         self.assertIn("_kernel_malloc_ewram_array gEffectSpecialSummoned, 0xA", ram)
-        self.assertTrue(ram.rstrip().endswith("_kernel_malloc_ewram_array gEffectSpecialSummoned, 0xA"),
+        # Appended after the entries that existed before it, so their addresses do not move. Later entries (such as the
+        # gZoneMarks arrays) may follow it.
+        self.assertLess(ram.index("_kernel_malloc_ewram gTrapWindowKind, 1"),
+                        ram.index("_kernel_malloc_ewram_array gEffectSpecialSummoned, 0xA"),
                         "the new RAM entry is appended, so existing addresses do not move")
 
     def test_set_sites_are_the_summon_placement_and_the_hand_placement(self):

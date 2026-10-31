@@ -1,4 +1,5 @@
 #include "global.h"
+#include "zone_marks.h"
 #include "common-chax.h"
 #include "constants/card_ids.h"
 #include "duel_helpers.h"
@@ -6,7 +7,8 @@
 #include "mucus_yolk.h"
 
 #define MUCUS_YOLK_ATK_PER_STACK 1000
-#define MUCUS_YOLK_PENDING 0x80
+/* Stacks are a value in unk4 bits 0-6. Bit 7 is DUEL_UNK4_EFFECTS_NEGATED; the pending flag is a gZoneMarks bit. */
+#define MUCUS_YOLK_PENDING ZONE_MARK_MUCUS_YOLK_PENDING
 #define MUCUS_YOLK_STACKS 0x7F
 
 struct MucusActionData {
@@ -84,7 +86,7 @@ static void MarkMucusPending(u8 fixedRow, u8 col)
 
   if (zone == NULL || zone->id != MUCUS_YOLK)
     return;
-  zone->unk4 |= MUCUS_YOLK_PENDING;
+  ZoneMarks_Set(zone, MUCUS_YOLK_PENDING);
 }
 
 void ApplyMucusYolkBattleEffect(void)
@@ -117,13 +119,14 @@ static void OnMucusStandby(const struct EffectEvent *ev)
 
       if (zone == NULL || zone->id != MUCUS_YOLK)
         continue;
-      if ((zone->unk4 & MUCUS_YOLK_PENDING) == 0)
+      if (!ZoneMarks_Has(zone, MUCUS_YOLK_PENDING))
         continue;
 
       stacks = zone->unk4 & MUCUS_YOLK_STACKS;
       if (stacks < MUCUS_YOLK_STACKS)
         stacks++;
-      zone->unk4 = stacks;
+      zone->unk4 = (u8)((zone->unk4 & DUEL_UNK4_EFFECTS_NEGATED) | stacks);
+      ZoneMarks_Clear(zone, MUCUS_YOLK_PENDING);
       Duel_ShowEffectTextTyped(MUCUS_YOLK, 2);
     }
   }

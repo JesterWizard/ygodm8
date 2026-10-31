@@ -1,4 +1,5 @@
 #include "global.h"
+#include "zone_marks.h"
 #include "common-chax.h"
 #include "constants/card_ids.h"
 #include "destiny_hero_doom_lord.h"
@@ -9,7 +10,7 @@ u8 DestinyHeroDoomLord_CanDeclareAttack(const struct DuelCard *zone)
   if (zone == NULL || zone->id != DESTINY_HERO_DOOM_LORD)
     return TRUE;
 
-  return (zone->unk4 & DESTINY_HERO_DOOM_LORD_CANNOT_ATTACK_MARK) == 0;
+  return !ZoneMarks_Has(zone, DESTINY_HERO_DOOM_LORD_CANNOT_ATTACK_MARK);
 }
 
 void DestinyHeroDoomLord_ClearAttackLockAtEndPhase(void)
@@ -24,7 +25,7 @@ void DestinyHeroDoomLord_ClearAttackLockAtEndPhase(void)
       if (zone == NULL || zone->id != DESTINY_HERO_DOOM_LORD)
         continue;
 
-      zone->unk4 &= (u8)~DESTINY_HERO_DOOM_LORD_CANNOT_ATTACK_MARK;
+      ZoneMarks_Clear(zone, DESTINY_HERO_DOOM_LORD_CANNOT_ATTACK_MARK);
     }
   }
 }
@@ -32,14 +33,21 @@ void DestinyHeroDoomLord_ClearAttackLockAtEndPhase(void)
 #if defined(DUEL_HELPERS_SELF_CHECK)
 void DestinyHeroDoomLord_SelfCheck(void)
 {
-  struct DuelCard zone;
+  /* Marks live in gZoneMarks, so the check uses a real board cell and restores it. */
+  struct DuelCard *zone = gFixedZones[PLAYER_MONSTER_ROW][0];
+  struct DuelCard saved = *zone;
+  u32 savedMarks = ZoneMarks_GetRaw(zone);
+  u8 savedCols = ZoneMarks_GetColsRaw(zone);
 
-  zone.id = DESTINY_HERO_DOOM_LORD;
-  zone.unk4 = DESTINY_HERO_DOOM_LORD_CANNOT_ATTACK_MARK;
-  if (DestinyHeroDoomLord_CanDeclareAttack(&zone) != FALSE)
+  zone->id = DESTINY_HERO_DOOM_LORD;
+  ZoneMarks_Put(zone, DESTINY_HERO_DOOM_LORD_CANNOT_ATTACK_MARK, 0);
+  if (DestinyHeroDoomLord_CanDeclareAttack(zone) != FALSE)
     __builtin_trap();
-  zone.unk4 = 0;
-  if (DestinyHeroDoomLord_CanDeclareAttack(&zone) == FALSE)
+  ZoneMarks_Put(zone, 0, 0);
+  if (DestinyHeroDoomLord_CanDeclareAttack(zone) == FALSE)
     __builtin_trap();
+
+  *zone = saved;
+  ZoneMarks_Put(zone, savedMarks, savedCols);
 }
 #endif

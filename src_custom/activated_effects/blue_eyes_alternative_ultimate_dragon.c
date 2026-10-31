@@ -1,4 +1,5 @@
 #include "global.h"
+#include "zone_marks.h"
 #include "common-chax.h"
 #include "blue_eyes_alternative_ultimate_dragon.h"
 #include "cannot_attack_this_turn.h"
@@ -55,7 +56,7 @@ static void ResolveDestroyTarget(u8 fixedRow, u8 fixedCol)
   NotifyDynamicEquipFieldChanged();
 
   /* Cannot-attack-this-turn via CannotAttackThisTurn_CanDeclareAttack (unk4 mark). */
-  self->unk4 |= DUEL_CANNOT_ATTACK_THIS_TURN_MARK;
+  ZoneMarks_Set(self, DUEL_CANNOT_ATTACK_THIS_TURN_MARK);
   MarkMonsterEffectUsed(self);
   UpdateDuelGfxExceptField();
   CheckWinConditionExodia(WhoseTurn());
@@ -92,7 +93,7 @@ static void DestroyUpToOppCards(u8 maxCount)
   if (self == NULL || destroyed == 0)
     return;
 
-  self->unk4 |= DUEL_CANNOT_ATTACK_THIS_TURN_MARK;
+  ZoneMarks_Set(self, DUEL_CANNOT_ATTACK_THIS_TURN_MARK);
   MarkMonsterEffectUsed(self);
   UpdateDuelGfxExceptField();
   CheckWinConditionExodia(WhoseTurn());

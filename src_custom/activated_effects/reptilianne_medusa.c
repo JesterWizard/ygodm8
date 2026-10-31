@@ -1,4 +1,5 @@
 #include "global.h"
+#include "zone_marks.h"
 #include "common-chax.h"
 #include "constants/card_ids.h"
 #include "duel_helpers.h"
@@ -73,7 +74,7 @@ static void ResolveTarget(u8 fixedRow, u8 fixedCol)
     return;
 
   SetZoneAtkToZero(zone);
-  zone->unk4 |= 1; /* cannot change position via Duel_ZoneCannotChangeBattlePosition */
+  ZoneMarks_Set(zone, ZONE_MARK_CANNOT_CHANGE_POSITION); /* read by Duel_ZoneCannotChangeBattlePosition */
 
   if (self != NULL)
     MarkMonsterEffectUsed(self);

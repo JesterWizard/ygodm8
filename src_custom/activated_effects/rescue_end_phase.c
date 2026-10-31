@@ -1,4 +1,5 @@
 #include "global.h"
+#include "zone_marks.h"
 #include "common-chax.h"
 #include "constants/card_ids.h"
 #include "duel_helpers.h"
@@ -12,7 +13,8 @@ void RescueEndPhase_StampSummonedMonster(struct DuelCard *zone)
   if (zone == NULL || zone->id == CARD_NONE)
     return;
 
-  zone->unk4 |= (u8)(RESCUE_SUMMON_END_PHASE_MARK | 0x80);
+  ZoneMarks_Set(zone, RESCUE_SUMMON_END_PHASE_MARK);
+  ZoneMarks_NegatePermanently(zone);
 }
 
 void TryApplyRescueEndPhaseDestroy(void)
@@ -28,10 +30,10 @@ void TryApplyRescueEndPhaseDestroy(void)
       if (zone == NULL || zone->id == CARD_NONE)
         continue;
 
-      if ((zone->unk4 & RESCUE_SUMMON_END_PHASE_MARK) == 0)
+      if (!ZoneMarks_Has(zone, RESCUE_SUMMON_END_PHASE_MARK))
         continue;
 
-      zone->unk4 &= (u8)~RESCUE_SUMMON_END_PHASE_MARK;
+      ZoneMarks_Clear(zone, RESCUE_SUMMON_END_PHASE_MARK);
       if (Duel_DestroyZone(zone,
                            Duel_TurnDuelistForFixedDuelist(Duel_FixedDuelistForMonsterRow(fixedRow)),
                            FALSE) == DUEL_ACTION_DUEL_OVER)

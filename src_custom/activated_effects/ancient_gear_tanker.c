@@ -1,4 +1,5 @@
 #include "global.h"
+#include "zone_marks.h"
 #include "common-chax.h"
 #include "ancient_gear_tanker.h"
 #include "archlord_kristya.h"
@@ -301,7 +302,7 @@ void AncientGearTanker_MarkControllerPierce(u8 fixedDuelist)
     if (zone == NULL || !zone->isFaceUp || !IsAncientGearMonsterId(zone->id))
       continue;
 
-    zone->unk4 |= ANCIENT_GEAR_PIERCE_MARK;
+    ZoneMarks_Set(zone, ANCIENT_GEAR_PIERCE_MARK);
   }
 }
 
@@ -310,5 +311,5 @@ u8 AncientGearMonsterHasPierceMark(const struct DuelCard *zone)
   if (zone == NULL || !IsAncientGearMonsterId(zone->id))
     return FALSE;
 
-  return (zone->unk4 & ANCIENT_GEAR_PIERCE_MARK) != 0;
+  return ZoneMarks_Has(zone, ANCIENT_GEAR_PIERCE_MARK);
 }

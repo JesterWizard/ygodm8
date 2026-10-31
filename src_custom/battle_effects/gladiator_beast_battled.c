@@ -1,4 +1,5 @@
 #include "global.h"
+#include "zone_marks.h"
 #include "common-chax.h"
 #include "archlord_kristya.h"
 #include "constants/card_ids.h"
@@ -60,7 +61,7 @@ static void MarkBattledZone(u8 fixedRow, u8 fixedCol)
   struct DuelCard *zone = gFixedZones[fixedRow][fixedCol];
 
   if (zone != NULL && zone->id != CARD_NONE)
-    zone->unk4 |= GLADIATOR_BEAST_BATTLED_MARK;
+    ZoneMarks_Set(zone, GLADIATOR_BEAST_BATTLED_MARK);
 }
 
 static void MarkGladiatorFromBattle(u16 cardId, u8 fixedRow, u8 fixedCol)
@@ -255,7 +256,7 @@ void GladiatorBeast_MarkTagSummonedZone(u16 cardId)
     struct DuelCard *zone = gFixedZones[row][col];
 
     if (zone != NULL && zone->id == cardId) {
-      zone->unk4 |= GLADIATOR_BEAST_TAG_SS_MARK;
+      ZoneMarks_Set(zone, GLADIATOR_BEAST_TAG_SS_MARK);
       TryMarkBuiltInExtraAttackOnPlacement(zone);
       GladiatorBeast_TryTagSummonTriggers(zone);
       return;
@@ -268,7 +269,7 @@ void ApplyGladiatorBeastTagOutStatBoostToCardInfo(const struct DuelCard *zone)
   if (zone == NULL || zone->id == CARD_NONE)
     return;
 
-  if ((zone->unk4 & GLADIATOR_BEAST_TAG_SS_MARK) == 0)
+  if (!ZoneMarks_Has(zone, GLADIATOR_BEAST_TAG_SS_MARK))
     return;
 
   if (zone->id == GLADIATOR_BEAST_HOPLOMUS) {
@@ -288,7 +289,7 @@ u8 GladiatorBeast_ZoneBattledThisBattlePhase(const struct DuelCard *zone)
   if (zone == NULL || zone->id == CARD_NONE)
     return FALSE;
 
-  return (zone->unk4 & GLADIATOR_BEAST_BATTLED_MARK) != 0;
+  return ZoneMarks_Has(zone, GLADIATOR_BEAST_BATTLED_MARK);
 }
 
 void ApplyGladiatorBeastBattledMarks(void)
@@ -312,7 +313,7 @@ void ClearGladiatorBeastBattledMarks(void)
       struct DuelCard *zone = gFixedZones[row][col];
 
       if (zone != NULL)
-        zone->unk4 &= (u8)~GLADIATOR_BEAST_BATTLED_MARK;
+        ZoneMarks_Clear(zone, GLADIATOR_BEAST_BATTLED_MARK);
     }
   }
 }
@@ -525,12 +526,21 @@ void GladiatorBeastBattled_SelfCheck(void);
 void GladiatorBeastBattled_SelfCheck(void)
 {
   struct DuelCard fake;
+  /* The tag mark lives in gZoneMarks, so this part uses a real board cell and restores it. */
+  struct DuelCard *cell = gFixedZones[PLAYER_MONSTER_ROW][0];
+  struct DuelCard saved = *cell;
+  u32 savedMarks = ZoneMarks_GetRaw(cell);
+  u8 savedCols = ZoneMarks_GetColsRaw(cell);
+  u8 ok;
 
-  fake.id = GLADIATOR_BEAST_HOPLOMUS;
-  fake.unk4 = GLADIATOR_BEAST_TAG_SS_MARK;
-  SetCardInfo(fake.id);
-  ApplyGladiatorBeastTagOutStatBoostToCardInfo(&fake);
-  if (gCardInfo.def != GLADIATOR_BEAST_HOPLOMUS_TAG_DEF)
+  cell->id = GLADIATOR_BEAST_HOPLOMUS;
+  ZoneMarks_Put(cell, GLADIATOR_BEAST_TAG_SS_MARK, 0);
+  SetCardInfo(cell->id);
+  ApplyGladiatorBeastTagOutStatBoostToCardInfo(cell);
+  ok = gCardInfo.def == GLADIATOR_BEAST_HOPLOMUS_TAG_DEF;
+  *cell = saved;
+  ZoneMarks_Put(cell, savedMarks, savedCols);
+  if (!ok)
     return;
 
   fake.id = GLADIATOR_BEAST_ATTORIX;

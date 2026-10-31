@@ -2,8 +2,10 @@
 #define GUARD_DESTINY_HERO_DOOM_LORD_H
 
 #include "global.h"
+#include "zone_marks.h"
 
-#define DESTINY_HERO_DOOM_LORD_CANNOT_ATTACK_MARK 0x80
+/* Marker bit in gZoneMarks (zone_marks.h), not in unk4. */
+#define DESTINY_HERO_DOOM_LORD_CANNOT_ATTACK_MARK ZONE_MARK_DOOM_LORD_CANNOT_ATTACK
 
 u8 DestinyHeroDoomLord_CanDeclareAttack(const struct DuelCard *zone);
 void DestinyHeroDoomLord_ClearAttackLockAtEndPhase(void);

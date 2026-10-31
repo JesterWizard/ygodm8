@@ -1,4 +1,5 @@
 #include "global.h"
+#include "zone_marks.h"
 #include "andro_sphinx.h"
 #include "common-chax.h"
 #include "archlord_kristya.h"
@@ -159,11 +160,11 @@ u8 TrySpecialSummonAndroSphinxFromHand(u8 handZone)
   if (Duel_SpecialSummonFromHandZone(ACTIVE_DUELIST, handZone, opts) != DUEL_ACTION_OK)
     return FALSE;
 
-  /* Cannot attack the turn it is Summoned (unk4 stand-in). */
+  /* Cannot attack the turn it is Summoned (gZoneMarks stand-in). */
   for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
     summoned = gTurnZones[ACTIVE_DUELIST_MONSTER_ROW][col];
     if (summoned != NULL && summoned->id == ANDRO_SPHINX) {
-      summoned->unk4 |= 0x80;
+      ZoneMarks_Set(summoned, ZONE_MARK_ANDRO_SPHINX_NO_ATTACK);
       break;
     }
   }

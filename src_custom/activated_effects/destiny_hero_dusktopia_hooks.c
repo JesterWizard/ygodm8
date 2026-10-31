@@ -1,4 +1,5 @@
 #include "global.h"
+#include "zone_marks.h"
 #include "common-chax.h"
 #include "constants/card_ids.h"
 #include "destiny_hero_dusktopia.h"
@@ -25,7 +26,7 @@ static u8 IsDusktopiaProtected(const struct DuelCard *zone)
   u8 fixedCol;
   u8 fixedDuelist;
 
-  if (zone == NULL || !(zone->unk4 & DESTINY_HERO_DUSKTOPIA_PROTECT_MARK))
+  if (zone == NULL || !ZoneMarks_Has(zone, DESTINY_HERO_DUSKTOPIA_PROTECT_MARK))
     return FALSE;
 
   if (!Duel_FindFixedMonsterZone((struct DuelCard *)zone, &fixedRow, &fixedCol))
@@ -106,8 +107,8 @@ void TryClearDestinyHeroDusktopiaProtectionEndPhase(void)
     for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
       struct DuelCard *zone = gFixedZones[fixedRow][col];
 
-      if (zone != NULL && (zone->unk4 & DESTINY_HERO_DUSKTOPIA_PROTECT_MARK))
-        zone->unk4 &= (u8)~DESTINY_HERO_DUSKTOPIA_PROTECT_MARK;
+      if (zone != NULL && ZoneMarks_Has(zone, DESTINY_HERO_DUSKTOPIA_PROTECT_MARK))
+        ZoneMarks_Clear(zone, DESTINY_HERO_DUSKTOPIA_PROTECT_MARK);
     }
   }
 }

@@ -1,4 +1,5 @@
 #include "global.h"
+#include "zone_marks.h"
 #include "common-chax.h"
 #include "archlord_kristya.h"
 #include "constants/card_ids.h"
@@ -67,7 +68,7 @@ static void MarkDreamerLeaveBanish(u16 cardId)
     struct DuelCard *zone = gTurnZones[ACTIVE_DUELIST_MONSTER_ROW][col];
 
     if (zone != NULL && zone->id == cardId) {
-      zone->unk4 |= 0x40; /* leave-banish mark (distinct from negate 0x80) */
+      ZoneMarks_Set(zone, ZONE_MARK_DREAMER_LEAVE_BANISH);
       return;
     }
   }
@@ -126,7 +127,7 @@ static void OnDreamerLeaveField(const struct EffectEvent *ev)
     return;
   if (ev->controller > DUEL_OPPONENT)
     return;
-  if (ev->zone == NULL || (ev->zone->unk4 & 0x40) == 0)
+  if (ev->zone == NULL || (ZoneMarks_GetRaw(ev->zone) & ZONE_MARK_DREAMER_LEAVE_BANISH) == 0)
     return;
 
   /* Resolve after ClearZone sends to GY — banish from GY. */

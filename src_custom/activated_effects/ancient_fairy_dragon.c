@@ -1,4 +1,5 @@
 #include "global.h"
+#include "zone_marks.h"
 #include "common-chax.h"
 #include "archlord_kristya.h"
 #include "constants/card_ids.h"
@@ -134,7 +135,7 @@ static u8 DoSsFromHand(struct DuelCard *self)
 
     /* Printed remainder omitted by this ruleset. */
   if (self != NULL)
-    self->unk4 |= 0x80;
+    ZoneMarks_Set(self, ZONE_MARK_NO_BATTLE_PHASE);
 
   return TRUE;
 }

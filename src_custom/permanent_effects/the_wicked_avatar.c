@@ -1,4 +1,5 @@
 #include "global.h"
+#include "zone_marks.h"
 #include "common-chax.h"
 #include "constants/card_effect_texts.h"
 #include "constants/card_ids.h"
@@ -13,7 +14,10 @@ extern u8 gAiSimInBatch;
 
 #define THE_WICKED_AVATAR_LOCK_TURNS 2
 #define THE_WICKED_AVATAR_STAT_BONUS 100
-#define WICKED_AVATAR_LOCK_ARMED 2
+#define WICKED_AVATAR_LOCK_ARMED ZONE_MARK_WICKED_AVATAR_LOCK_ARMED
+/* The armed mark used to be unk4 bit 1, which the base game also sets (unk4 = 2) on a face-up Special Summon, so a
+ * Special Summoned Avatar never armed the lock. Keep that by testing the summon value as well. */
+#define WICKED_AVATAR_SPECIAL_SUMMON_UNK4 2
 
 static u8 IsActiveWickedAvatar(const struct DuelCard *zone)
 {
@@ -126,7 +130,7 @@ static void ResolveTheWickedAvatarNormalSummon(struct DuelCard *zone, u8 summone
     return;
 
   ArmOpponentSpellTrapLock(summonerFixedDuelist);
-  zone->unk4 |= WICKED_AVATAR_LOCK_ARMED;
+  ZoneMarks_Set(zone, WICKED_AVATAR_LOCK_ARMED);
   RefreshFieldMonsterStatOverlays();
   UpdateDuelGfxExceptField();
 }
@@ -139,7 +143,7 @@ void FinishTheWickedAvatarTributeSummon(struct DuelCard *zone, u8 fixedRow, u8 f
 
   if (zone == NULL || zone->id != THE_WICKED_AVATAR)
     return;
-  if (zone->unk4 & WICKED_AVATAR_LOCK_ARMED)
+  if (ZoneMarks_Has(zone, WICKED_AVATAR_LOCK_ARMED) || (zone->unk4 & WICKED_AVATAR_SPECIAL_SUMMON_UNK4))
     return;
 
   summoner = FixedDuelistForMonsterFixedRow(fixedRow);
@@ -226,7 +230,7 @@ unsigned char ShouldActivateTheWickedAvatar(void)
     return FALSE;
 
   zone = gTurnZones[gActiveEffect.turnRow][gActiveEffect.col];
-  return (zone->unk4 & WICKED_AVATAR_LOCK_ARMED) == 0;
+  return !ZoneMarks_Has(zone, WICKED_AVATAR_LOCK_ARMED) && (zone->unk4 & WICKED_AVATAR_SPECIAL_SUMMON_UNK4) == 0;
 }
 
 void ActivateTheWickedAvatar(void)

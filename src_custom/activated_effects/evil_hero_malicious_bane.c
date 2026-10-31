@@ -1,4 +1,5 @@
 #include "global.h"
+#include "zone_marks.h"
 #include "common-chax.h"
 #include "constants/card_ids.h"
 #include "duel_helpers.h"
@@ -112,7 +113,7 @@ void ActivateEVIL_HERO_MALICIOUS_BANEEffect(void)
     RefreshFieldMonsterStatOverlays();
   }
 
-  self->unk4 |= 0x80;
+  ZoneMarks_Set(self, ZONE_MARK_MALICIOUS_BANE_ATTACK_LOCK);
   MarkMonsterEffectUsed(self);
   UpdateDuelGfxExceptField();
   CheckWinConditionExodia(WhoseTurn());

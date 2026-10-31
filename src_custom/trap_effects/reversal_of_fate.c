@@ -1,4 +1,6 @@
 #include "global.h"
+#include "zone_marks.h"
+#include "arcana_force_coin.h"
 #include "common-chax.h"
 #include "constants/card_ids.h"
 #include "constants/music_ids.h"
@@ -40,8 +42,15 @@ APPEND_TEXT void EffectREVERSAL_OF_FATE(void)
   }
 
   if (target != NULL) {
-    /* Flip Arcana Force coin bit in unk4. */
-    target->unk4 ^= 1;
+    /* Swap the Arcana Force coin value (HEADS=1, TAILS=3). XOR 1 used to turn heads into 0 (coin pending) and tails
+     * into 2 (the Special Summon value). The negation bit is kept. */
+    u8 negated = target->unk4 & DUEL_UNK4_EFFECTS_NEGATED;
+    u8 coin = target->unk4 & (u8)~DUEL_UNK4_EFFECTS_NEGATED;
+
+    if (coin == ARCANA_FORCE_COIN_HEADS)
+      target->unk4 = (u8)(negated | ARCANA_FORCE_COIN_TAILS);
+    else if (coin == ARCANA_FORCE_COIN_TAILS)
+      target->unk4 = (u8)(negated | ARCANA_FORCE_COIN_HEADS);
   }
 
   Duel_DestroyZone(gTurnZones[INACTIVE_DUELIST_BACKROW][gTrapEffectData.trapZoneCol],

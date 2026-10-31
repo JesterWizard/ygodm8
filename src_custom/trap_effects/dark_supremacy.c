@@ -1,4 +1,5 @@
 #include "global.h"
+#include "zone_marks.h"
 #include "common-chax.h"
 #include "constants/card_ids.h"
 #include "constants/music_ids.h"
@@ -58,7 +59,7 @@ APPEND_TEXT void EffectDARK_SUPREMACY(void)
 
     if (zone == NULL || !zone->isFaceUp || zone->id == CARD_NONE)
       continue;
-    zone->unk4 |= 0x80;
+    ZoneMarks_NegateUntilTurnEnd(zone);
     negated++;
   }
 

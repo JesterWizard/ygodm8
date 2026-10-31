@@ -1,4 +1,5 @@
 #include "global.h"
+#include "zone_marks.h"
 #include "common-chax.h"
 #include "constants/card_ids.h"
 #include "constants/music_ids.h"
@@ -60,7 +61,7 @@ static void ActivateGLADIATOR_NAUMACHIAZone(struct DuelCard *zone)
     if (m != NULL && m->id != CARD_NONE) {
       m->isFaceUp = TRUE;
       m->isDefending = FALSE;
-      m->unk4 |= 1; /* must attack */
+      ZoneMarks_Set(m, ZONE_MARK_MUST_ATTACK);
     }
   }
 

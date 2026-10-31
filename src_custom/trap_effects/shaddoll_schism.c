@@ -1,4 +1,5 @@
 #include "global.h"
+#include "zone_marks.h"
 #include "common-chax.h"
 #include "archlord_kristya.h"
 #include "constants/card_ids.h"
@@ -71,7 +72,7 @@ static void ActivateSHADDOLL_SCHISMZone(struct DuelCard *zone)
     struct DuelCard *m = gTurnZones[INACTIVE_DUELIST_MONSTER_ROW][i];
 
     if (m != NULL && m->id == fusionId)
-      m->unk4 |= 0x40;
+      ZoneMarks_Set(m, ZONE_MARK_SCHISM_NO_DIRECT_ATTACK);
   }
 }
 

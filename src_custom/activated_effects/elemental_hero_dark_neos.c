@@ -1,4 +1,5 @@
 #include "global.h"
+#include "zone_marks.h"
 #include "common-chax.h"
 #include "constants/card_ids.h"
 #include "duel_helpers.h"
@@ -47,7 +48,7 @@ static void ResolveTarget(u8 fixedRow, u8 fixedCol)
   if (!IsFaceUpOppEffectMonster(fixedRow, fixedCol) || zone == NULL)
     return;
 
-  zone->unk4 |= 0x80;
+  ZoneMarks_NegateUntilTurnEnd(zone);
 
   if (self != NULL)
     MarkMonsterEffectUsed(self);

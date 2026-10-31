@@ -1,4 +1,5 @@
 #include "global.h"
+#include "zone_marks.h"
 #include "common-chax.h"
 #include "constants/card_ids.h"
 #include "constants/music_ids.h"
@@ -25,7 +26,7 @@ u8 GladiatorBeastsMedusaShield_PreventsDestroy(struct DuelCard *zone)
   u8 fixedRow;
   u8 fixedCol;
 
-  if (zone == NULL || !(zone->unk4 & 2) || !IsGladiatorBeast(zone->id))
+  if (zone == NULL || !ZoneMarks_Has(zone, ZONE_MARK_MEDUSA_SHIELD_PROTECT) || !IsGladiatorBeast(zone->id))
     return FALSE;
   if (!Duel_FindFixedMonsterZone(zone, &fixedRow, &fixedCol))
     return FALSE;
@@ -68,7 +69,7 @@ APPEND_TEXT void EffectGLADIATOR_BEASTS_MEDUSA_SHIELD(void)
   if (target != NULL && trapZone != NULL) {
     Duel_ActivateContinuousZone(trapZone);
     trapZone->unk4 = (u8)(targetCol + 1);
-    target->unk4 |= 2; /* effect-destroy protect mark */
+    ZoneMarks_Set(target, ZONE_MARK_MEDUSA_SHIELD_PROTECT);
   } else if (trapZone != NULL) {
     Duel_DestroyZone(trapZone, INACTIVE_DUELIST, FALSE);
   }

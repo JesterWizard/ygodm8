@@ -1,4 +1,5 @@
 #include "global.h"
+#include "zone_marks.h"
 #include "common-chax.h"
 #include "archlord_kristya.h"
 #include "aroma_lp_gain.h"
@@ -227,8 +228,8 @@ static void TryLaurelTunerOnLpGain(u8 controller)
       if (Card_IsTuner(plant->id))
         continue;
 
-      /* Tuner-this-turn stand-in (same bit as Morphtronic Earfon). */
-      plant->unk4 |= 0x40;
+      /* Tuner-this-turn stand-in (same mark as Morphtronic Earfon). */
+      ZoneMarks_Set(plant, ZONE_MARK_TUNER_STAND_IN);
       EffectOpt_MarkUsed(AROMAGE_LAUREL);
       MarkMonsterEffectUsed(zone);
       UpdateDuelGfxExceptField();
@@ -280,7 +281,7 @@ static void TryAromaseraphyRosemaryOnLpGain(u8 controller)
 
     if (card == NULL || card->id == CARD_NONE || !card->isFaceUp)
       continue;
-    card->unk4 |= 0x80; /* effects negated until EP stand-in */
+    ZoneMarks_NegateUntilTurnEnd(card); /* effects negated until EP stand-in */
     EffectOpt_MarkUsed(AROMASERAPHY_ROSEMARY);
     MarkMonsterEffectUsed(zone);
     UpdateDuelGfxExceptField();
@@ -292,7 +293,7 @@ static void TryAromaseraphyRosemaryOnLpGain(u8 controller)
 
     if (card == NULL || card->id == CARD_NONE || !card->isFaceUp)
       continue;
-    card->unk4 |= 0x80;
+    ZoneMarks_NegateUntilTurnEnd(card);
     EffectOpt_MarkUsed(AROMASERAPHY_ROSEMARY);
     MarkMonsterEffectUsed(zone);
     UpdateDuelGfxExceptField();

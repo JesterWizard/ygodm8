@@ -1,4 +1,5 @@
 #include "global.h"
+#include "zone_marks.h"
 #include "common-chax.h"
 #include "archlord_kristya.h"
 #include "constants/card_enums.h"
@@ -72,7 +73,8 @@ APPEND_TEXT void EffectFOSSIL_EXCAVATION(void)
       LinkedReviveTrap_Link(trapZone, (u8)monsterCol);
       monster = gTurnZones[INACTIVE_DUELIST_MONSTER_ROW][monsterCol];
       if (monster != NULL)
-        monster->unk4 |= 2; /* effects-negated stand-in mark */
+        /* Was unk4 bit 1, which is the base game Special Summon value (2). */
+        ZoneMarks_NegatePermanently(monster);
     }
   } else if (trapZone != NULL) {
     Duel_DestroyZone(trapZone, INACTIVE_DUELIST, FALSE);

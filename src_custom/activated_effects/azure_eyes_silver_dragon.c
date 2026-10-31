@@ -1,4 +1,5 @@
 #include "global.h"
+#include "zone_marks.h"
 #include "common-chax.h"
 #include "archlord_kristya.h"
 #include "azure_eyes_silver_dragon.h"
@@ -47,7 +48,7 @@ static u8 MarkOwnDragonsProtected(void)
     if (!IsOwnFaceUpDragon(col) || zone == NULL)
       continue;
 
-    zone->unk4 |= 0x80;
+    ZoneMarks_Set(zone, ZONE_MARK_AZURE_EYES_PROTECT);
     marked = TRUE;
   }
 
@@ -85,7 +86,7 @@ static u8 IsProtectedOwnDragon(const struct DuelCard *zone)
     return FALSE;
 
   fixedDuelist = Duel_FixedDuelistForMonsterRow(fixedRow);
-  if (zone->unk4 & 0x80)
+  if (ZoneMarks_Has(zone, ZONE_MARK_AZURE_EYES_PROTECT))
     return TRUE;
 
   return ControllerHasFaceUpAzureEyes(fixedDuelist);
@@ -166,8 +167,8 @@ void TryClearAzureEyesSilverDragonProtectEndPhase(void)
     for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
       struct DuelCard *zone = gFixedZones[fixedRow][col];
 
-      if (zone != NULL && (zone->unk4 & 0x80))
-        zone->unk4 &= (u8)~0x80;
+      /* Only Azure-Eyes protection: this used to strip every unk4 0x80 mark on the field. */
+      ZoneMarks_Clear(zone, ZONE_MARK_AZURE_EYES_PROTECT);
     }
   }
 }

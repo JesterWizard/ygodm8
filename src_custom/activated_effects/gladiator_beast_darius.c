@@ -1,4 +1,5 @@
 #include "global.h"
+#include "zone_marks.h"
 #include "common-chax.h"
 #include "archlord_kristya.h"
 #include "constants/card_ids.h"
@@ -96,7 +97,9 @@ static void MarkSummonedMonsterNegated(u16 cardId)
     struct DuelCard *zone = gTurnZones[ACTIVE_DUELIST_MONSTER_ROW][col];
 
     if (zone != NULL && zone->id == cardId) {
-      zone->unk4 |= 0x80;
+      /* Negated, and shuffled into the Deck when Darius leaves. */
+      ZoneMarks_NegatePermanently(zone);
+      ZoneMarks_Set(zone, ZONE_MARK_DARIUS_COMPANION);
       return;
     }
   }
@@ -247,7 +250,7 @@ static void ShuffleNegatedCompanions(u8 controller)
 
     if (zone == NULL || zone->id == CARD_NONE || zone->id == GLADIATOR_BEAST_DARIUS)
       continue;
-    if ((zone->unk4 & 0x80) == 0)
+    if (!ZoneMarks_Has(zone, ZONE_MARK_DARIUS_COMPANION))
       continue;
     if (!IsGladiatorBeastMonster(zone->id))
       continue;

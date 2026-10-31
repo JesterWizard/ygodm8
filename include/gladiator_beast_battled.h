@@ -2,9 +2,12 @@
 #define GUARD_GLADIATOR_BEAST_BATTLED_H
 
 #include "global.h"
+#include "zone_marks.h"
 
-#define GLADIATOR_BEAST_BATTLED_MARK 0x20
-#define GLADIATOR_BEAST_TAG_SS_MARK 0x40
+/* Marker bit in gZoneMarks (zone_marks.h), not in unk4. */
+#define GLADIATOR_BEAST_BATTLED_MARK ZONE_MARK_GB_BATTLED
+/* Marker bit in gZoneMarks (zone_marks.h), not in unk4. */
+#define GLADIATOR_BEAST_TAG_SS_MARK ZONE_MARK_GB_TAG_SUMMONED
 
 struct DuelCard;
 

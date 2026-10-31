@@ -11,6 +11,7 @@
 #include "the_wicked_avatar.h"
 #include "vengeful_bog_spirit.h"
 #include "cyber_barrier_dragon.h"
+#include "zone_marks.h"
 
 struct AiDuelSimulationState {
   struct Duel duel;
@@ -93,6 +94,7 @@ void sub_800EE24__Replacement(void)
   gAiSimSavedTheWickedAvatarLockFixedDuelist = gTheWickedAvatarLockFixedDuelist;
   gAiSimSavedTheWickedAvatarLockTurnsRemaining = gTheWickedAvatarLockTurnsRemaining;
   gAiSimSavedCyberBarrierDragonUsedMask = gCyberBarrierDragonUsedMask;
+  ZoneMarks_SaveForAiSim();
 
   gUnk_8DFF6A4->duel = gDuel;
   for (i = 0; i < 2; i++) {
@@ -140,5 +142,6 @@ void sub_800EE94__Replacement(void)
   gTheWickedAvatarLockFixedDuelist = gAiSimSavedTheWickedAvatarLockFixedDuelist;
   gTheWickedAvatarLockTurnsRemaining = gAiSimSavedTheWickedAvatarLockTurnsRemaining;
   gCyberBarrierDragonUsedMask = gAiSimSavedCyberBarrierDragonUsedMask;
+  ZoneMarks_RestoreForAiSim();
   ClearCoffinSellerPending();
 }

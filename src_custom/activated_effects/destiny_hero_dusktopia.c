@@ -1,4 +1,5 @@
 #include "global.h"
+#include "zone_marks.h"
 #include "common-chax.h"
 #include "constants/card_ids.h"
 #include "duel_helpers.h"
@@ -46,7 +47,7 @@ static void ResolveTarget(u8 fixedRow, u8 fixedCol)
   /* Battle protect + no battle damage via DestinyHeroDusktopia_*; EP clear via
    * TryClearDestinyHeroDusktopiaProtectionEndPhase. Fusion on Summon
    * need fusion hook (Extra Deck fusion from hand/field). */
-  zone->unk4 |= DESTINY_HERO_DUSKTOPIA_PROTECT_MARK;
+  ZoneMarks_Set(zone, DESTINY_HERO_DUSKTOPIA_PROTECT_MARK);
 
   MarkMonsterEffectUsed(self);
   UpdateDuelGfxExceptField();

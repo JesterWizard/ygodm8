@@ -1,4 +1,5 @@
 #include "global.h"
+#include "zone_marks.h"
 #include "aromaseraphy_rosemary.h"
 #include "common-chax.h"
 #include "constants/card_ids.h"
@@ -188,7 +189,7 @@ unsigned char CanActivateAROMASERAPHY_ROSEMARY(void)
 
   /* Plant +500 via ApplyAromaseraphyRosemaryStatBoostToCardInfo.
    * OPT destroy 1 face-up opp (ignition stand-in).
-   * LP-gain negate via aroma_lp_gain.c (unk4 |= 0x80). */
+   * LP-gain negate via aroma_lp_gain.c (ZoneMarks_NegateUntilTurnEnd). */
   if (!CanUseMonsterEffect(zone))
     return FALSE;
 

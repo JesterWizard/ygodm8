@@ -1,4 +1,5 @@
 #include "global.h"
+#include "zone_marks.h"
 #include "common-chax.h"
 #include "cannot_attack_this_turn.h"
 #include "constants/card_ids.h"
@@ -78,7 +79,7 @@ u8 MorphtronicMagnenBar_CanDeclareAttack(const struct DuelCard *zone)
   if (zone == NULL || zone->id == CARD_NONE)
     return TRUE;
 
-  if ((zone->unk4 & MORPHTRONIC_MAGNEN_BAR_NO_ATTACK_MARK) != 0)
+  if (ZoneMarks_Has(zone, MORPHTRONIC_MAGNEN_BAR_NO_ATTACK_MARK))
     return FALSE;
 
   if (!Duel_FindFixedMonsterZone((struct DuelCard *)zone, &fixedRow, &col))
@@ -99,7 +100,7 @@ void MorphtronicMagnenBar_ClearAttackMarksAtEndPhase(void)
       if (zone == NULL || zone->id == CARD_NONE)
         continue;
 
-      zone->unk4 &= (u8)~MORPHTRONIC_MAGNEN_BAR_NO_ATTACK_MARK;
+      ZoneMarks_Clear(zone, MORPHTRONIC_MAGNEN_BAR_NO_ATTACK_MARK);
     }
   }
 }
@@ -114,7 +115,7 @@ static void MarkOtherAtkMonstersNoAttack(struct DuelCard *self)
     if (!IsOtherFaceUpAtkMonster(zone, self))
       continue;
 
-    zone->unk4 |= MORPHTRONIC_MAGNEN_BAR_NO_ATTACK_MARK;
+    ZoneMarks_Set(zone, MORPHTRONIC_MAGNEN_BAR_NO_ATTACK_MARK);
   }
 }
 
@@ -176,11 +177,18 @@ void ActivateMORPHTRONIC_MAGNEN_BAREffect(void)
 #if defined(DUEL_HELPERS_SELF_CHECK)
 void MorphtronicMagnenBar_SelfCheck(void)
 {
-  struct DuelCard zone;
+  /* Marks live in gZoneMarks, so the check uses a real board cell and restores it. */
+  struct DuelCard *zone = gFixedZones[PLAYER_MONSTER_ROW][0];
+  struct DuelCard saved = *zone;
+  u32 savedMarks = ZoneMarks_GetRaw(zone);
+  u8 savedCols = ZoneMarks_GetColsRaw(zone);
 
-  zone.id = MORPHTRONIC_MAGNEN_BAR;
-  zone.unk4 = MORPHTRONIC_MAGNEN_BAR_NO_ATTACK_MARK;
-  if (MorphtronicMagnenBar_CanDeclareAttack(&zone) != FALSE)
+  zone->id = MORPHTRONIC_MAGNEN_BAR;
+  ZoneMarks_Put(zone, MORPHTRONIC_MAGNEN_BAR_NO_ATTACK_MARK, 0);
+  if (MorphtronicMagnenBar_CanDeclareAttack(zone) != FALSE)
     __builtin_trap();
+
+  *zone = saved;
+  ZoneMarks_Put(zone, savedMarks, savedCols);
 }
 #endif

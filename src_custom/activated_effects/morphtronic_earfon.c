@@ -1,4 +1,5 @@
 #include "global.h"
+#include "zone_marks.h"
 #include "common-chax.h"
 #include "constants/card_ids.h"
 #include "duel_helpers.h"
@@ -51,8 +52,8 @@ static void ResolveTunerMark(u8 fixedRow, u8 fixedCol)
     return;
 
   /* real Tuner flag / Equip double-attack need Synchro/equip hooks.
-   * OPT mark unk4 as Tuner stand-in. */
-  zone->unk4 |= 0x40;
+   * Tuner stand-in mark in gZoneMarks. */
+  ZoneMarks_Set(zone, ZONE_MARK_TUNER_STAND_IN);
 
   if (self != NULL)
     MarkMonsterEffectUsed(self);
@@ -92,7 +93,7 @@ void TryMorphtronicEarfonOnMonsterPlacement(struct DuelCard *zone, enum DuelSumm
     return;
 
   /* Printed remainder omitted by this ruleset. */
-  zone->unk4 |= 0x40;
+  ZoneMarks_Set(zone, ZONE_MARK_TUNER_STAND_IN);
   Duel_ShowEffectTextTyped(MORPHTRONIC_EARFON, 8);
   UpdateDuelGfxExceptField();
 }

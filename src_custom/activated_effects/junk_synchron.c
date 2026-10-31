@@ -1,4 +1,5 @@
 #include "global.h"
+#include "zone_marks.h"
 #include "common-chax.h"
 #include "archlord_kristya.h"
 #include "constants/card_ids.h"
@@ -70,7 +71,7 @@ static void MarkSummonedMonsterNegated(u16 cardId)
     struct DuelCard *zone = gTurnZones[row][col];
 
     if (zone != NULL && zone->id == cardId) {
-      zone->unk4 |= 0x80;
+      ZoneMarks_NegatePermanently(zone);
       return;
     }
   }

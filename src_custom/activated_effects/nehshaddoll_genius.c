@@ -1,4 +1,5 @@
 #include "global.h"
+#include "zone_marks.h"
 #include "common-chax.h"
 #include "constants/card_ids.h"
 #include "duel_helpers.h"
@@ -51,8 +52,8 @@ static void ResolveTarget(u8 fixedRow, u8 fixedCol)
   if (!IsValidNegateTarget(fixedRow, fixedCol) || zone == NULL)
     return;
 
-  /* Negate mark cleared at turn boundary via Alector_ClearNegateMarksAtTurnBoundary. */
-  zone->unk4 |= 0x80;
+  /* Negation ends at the turn boundary (ZoneMarks_ClearTurnNegations). */
+  ZoneMarks_NegateUntilTurnEnd(zone);
 
   if (self != NULL)
     MarkMonsterEffectUsed(self);

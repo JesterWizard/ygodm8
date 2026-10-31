@@ -28,6 +28,7 @@
 #include "duel_attack_restrictions.h"
 #include "effect.h"
 #include "effect_skeleton.h"
+#include "zone_marks.h"
 #include "yata_garasu.h"
 #include "fenrir.h"
 #include "yowie.h"
@@ -447,6 +448,7 @@ void InitBoard__Replacement(void) {
   EffectSkeleton_ResetDelayedDestroys();
   EffectCounters_ResetAll();
   EffectSpecialSummon_ResetAll();
+  ZoneMarks_ResetAll();
   EffectTurnStages_ResetAll();
   EffectBind_ResetAll();
   EffectAtkScale_ResetAll();
@@ -828,6 +830,8 @@ void ClearZone__Replacement(struct DuelCard *zone) {
   ResetPermStage(zone);
   ResetTempStage(zone);
   zone->unk4 = 0;
+  /* After the leave hooks above, which may still read the leaving card's marks. */
+  ZoneMarks_ResetZone(zone);
   zone->willChangeSides = 0;
   ClearCopycatBoardStatsForZone(zone);
   ElementalHeroNeosAlius_ClearZone(zone);

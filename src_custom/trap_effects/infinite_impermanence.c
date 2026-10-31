@@ -1,4 +1,5 @@
 #include "global.h"
+#include "zone_marks.h"
 #include "common-chax.h"
 #include "constants/card_ids.h"
 #include "constants/music_ids.h"
@@ -24,7 +25,7 @@ APPEND_TEXT void EffectINFINITE_IMPERMANENCE(void)
   }
 
   if (target != NULL)
-    target->unk4 |= 0x80; /* effect-negated mark */
+    ZoneMarks_NegateUntilTurnEnd(target);
 
   Duel_DestroyZone(gTurnZones[INACTIVE_DUELIST_BACKROW][gTrapEffectData.trapZoneCol],
                    INACTIVE_DUELIST, FALSE);

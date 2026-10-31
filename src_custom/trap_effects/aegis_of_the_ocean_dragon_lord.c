@@ -1,4 +1,5 @@
 #include "global.h"
+#include "zone_marks.h"
 #include "common-chax.h"
 #include "constants/card_enums.h"
 #include "constants/card_ids.h"
@@ -14,7 +15,7 @@ APPEND_TEXT void EffectAEGIS_OF_THE_OCEAN_DRAGON_LORD(void)
 
   Duel_ShowTrapResponseText(AEGIS_OF_THE_OCEAN_DRAGON_LORD, gTrapEffectData.originCardId);
 
-  /* Mark Lv≤3 WATER monsters with unk4 bit for protect-until-EP. */
+  /* Mark Lv≤3 WATER monsters for protect-until-EP (gZoneMarks). */
   for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
     struct DuelCard *zone = gFixedZones[row][col];
 
@@ -27,7 +28,7 @@ APPEND_TEXT void EffectAEGIS_OF_THE_OCEAN_DRAGON_LORD(void)
       continue;
     if (gCardInfo.attribute != ATTRIBUTE_WATER)
       continue;
-    zone->unk4 |= 1;
+    ZoneMarks_Set(zone, ZONE_MARK_AEGIS_PROTECT);
   }
 
   Duel_DestroyZone(gTurnZones[INACTIVE_DUELIST_BACKROW][gTrapEffectData.trapZoneCol],

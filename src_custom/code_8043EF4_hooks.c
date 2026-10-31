@@ -149,6 +149,7 @@
 #include "chain_summoning.h"
 #include "effect_events.h"
 #include "effect_skeleton.h"
+#include "zone_marks.h"
 #include "amazoness_archer.h"
 #include "sasuke_samurai.h"
 #include "block_attack.h"
@@ -1643,6 +1644,8 @@ void sub_80449D8__Replacement(void)
     struct DuelCard *sourceZone;
     bool32 _summonAnim = TryPlaySummonAnimation(gSelectedCard.id);
     u8 carriedSpecialSummon;
+    u32 carriedMarks;
+    u8 carriedMarkCols;
 
     if (gDuelCursor.destY == PLAYER_HAND)
       sourceZone = SixCardHand_GetPlayerHandZone(gDuelCursor.destX);
@@ -1651,10 +1654,14 @@ void sub_80449D8__Replacement(void)
 
     /* A monster moved between fixed cells keeps its Special Summon mark (read before the source cell is cleared). */
     carriedSpecialSummon = EffectSpecialSummon_Get(sourceZone);
+    carriedMarks = ZoneMarks_Get(sourceZone);
+    carriedMarkCols = ZoneMarks_GetCols(sourceZone);
     if (sourceZone != NULL)
       ClearZone(sourceZone);
     CopySelectedCardToZone(gFixedZones[placedRow][placedCol]);
     EffectSpecialSummon_Set(gFixedZones[placedRow][placedCol], carriedSpecialSummon);
+    /* Marker bits move with the monster too (they used to ride in the copied unk4). */
+    ZoneMarks_Put(gFixedZones[placedRow][placedCol], carriedMarks, carriedMarkCols);
     /* Hand placement copies the card without InitMonsterZone: a new monster starts with no Spell Counters. */
     EffectCounters_ResetZone(gFixedZones[placedRow][placedCol]);
     if (placedRow == PLAYER_MONSTER_ROW || placedRow == OPPONENT_MONSTER_ROW) {

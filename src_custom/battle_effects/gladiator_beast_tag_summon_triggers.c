@@ -1,4 +1,5 @@
 #include "global.h"
+#include "zone_marks.h"
 #include "common-chax.h"
 #include "archlord_kristya.h"
 #include "constants/card_ids.h"
@@ -179,7 +180,9 @@ static void TryDariusSsGbFromGy(struct DuelCard *self)
     struct DuelCard *zone = gTurnZones[monRow][col];
 
     if (zone != NULL && zone->id == cardId) {
-      zone->unk4 |= 0x80; /* effects negated stand-in */
+      /* Darius: effects negated, shuffled into the Deck when Darius leaves. */
+      ZoneMarks_NegatePermanently(zone);
+      ZoneMarks_Set(zone, ZONE_MARK_DARIUS_COMPANION);
       break;
     }
   }

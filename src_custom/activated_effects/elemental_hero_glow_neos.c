@@ -1,4 +1,5 @@
 #include "global.h"
+#include "zone_marks.h"
 #include "common-chax.h"
 #include "constants/card_ids.h"
 #include "duel_helpers.h"
@@ -45,9 +46,9 @@ static void ApplyTypeBonus(struct DuelCard *self, u8 typeGroup)
     return;
 
   if (typeGroup == TYPE_GROUP_MONSTER) {
-    self->unk4 |= ELEMENTAL_HERO_GLOW_NEOS_CANNOT_ATTACK_MARK;
+    ZoneMarks_Set(self, ELEMENTAL_HERO_GLOW_NEOS_CANNOT_ATTACK_MARK);
   } else if (typeGroup == TYPE_GROUP_SPELL) {
-    self->unk4 |= ELEMENTAL_HERO_GLOW_NEOS_DIRECT_ATTACK_MARK;
+    ZoneMarks_Set(self, ELEMENTAL_HERO_GLOW_NEOS_DIRECT_ATTACK_MARK);
   } else if (typeGroup == TYPE_GROUP_TRAP) {
     self->isDefending = TRUE;
     self->isFaceUp = TRUE;

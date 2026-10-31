@@ -1,4 +1,5 @@
 #include "global.h"
+#include "zone_marks.h"
 #include "common-chax.h"
 #include "archlord_kristya.h"
 #include "constants/card_ids.h"
@@ -55,9 +56,9 @@ static void ActivateANCIENT_GEAR_DUELZone(struct DuelCard *zone)
     if (m->id == ANCIENT_GEAR_GOLEM || m->id == ANCIENT_GEAR_GOLEM_ULTIMATE_POUND
         || m->id == ULTIMATE_ANCIENT_GEAR_GOLEM) {
       hasGolem = TRUE;
-      m->unk4 |= 0x80; /* protection mark */
+      ZoneMarks_Set(m, ZONE_MARK_AG_DUEL_PROTECT);
     } else if (IsAncientGearMonster(m->id)) {
-      m->unk4 |= 0x40; /* mentioner mark stand-in */
+      ZoneMarks_Set(m, ZONE_MARK_AG_DUEL_MENTIONER);
     }
   }
 

@@ -1,4 +1,5 @@
 #include "global.h"
+#include "zone_marks.h"
 #include "common-chax.h"
 #include "constants/card_ids.h"
 #include "duel_helpers.h"
@@ -16,7 +17,7 @@ static u8 sWendigoInit APPEND_DATA = {0};
 u8 ElShaddollWendigo_PreventsBattleDestroy(const struct DuelCard *zone)
 {
   return zone != NULL
-      && (zone->unk4 & EL_SHADDOLL_WENDIGO_BATTLE_PROTECT_MARK) != 0;
+      && ZoneMarks_Has(zone, EL_SHADDOLL_WENDIGO_BATTLE_PROTECT_MARK);
 }
 
 void ElShaddollWendigo_ClearTurnMarks(void)
@@ -31,7 +32,7 @@ void ElShaddollWendigo_ClearTurnMarks(void)
       struct DuelCard *zone = gFixedZones[row][col];
 
       if (zone != NULL)
-        zone->unk4 &= (u8)~EL_SHADDOLL_WENDIGO_BATTLE_PROTECT_MARK;
+        ZoneMarks_Clear(zone, EL_SHADDOLL_WENDIGO_BATTLE_PROTECT_MARK);
     }
   }
 }
@@ -146,7 +147,7 @@ static void ResolveTarget(u8 fixedRow, u8 fixedCol)
   if (!IsOwnFaceUpMonster(fixedRow, fixedCol) || zone == NULL || self == NULL)
     return;
 
-  zone->unk4 |= EL_SHADDOLL_WENDIGO_BATTLE_PROTECT_MARK;
+  ZoneMarks_Set(zone, EL_SHADDOLL_WENDIGO_BATTLE_PROTECT_MARK);
 
   MarkMonsterEffectUsed(self);
   UpdateDuelGfxExceptField();

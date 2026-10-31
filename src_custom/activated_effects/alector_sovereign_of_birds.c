@@ -1,4 +1,5 @@
 #include "global.h"
+#include "zone_marks.h"
 #include "common-chax.h"
 #include "alector_sovereign_of_birds.h"
 #include "archlord_kristya.h"
@@ -14,30 +15,11 @@ void TryActivatingPermanentEffects(void);
 
 u32 NumFaceUpMatchingAttributeInRow(u8, u8);
 
-#define ALECTOR_NEGATE_MARK 0x80
-
+/* Turn boundary: ends the until-turn-end negations (Alector, Nehshaddoll Genius, Infinite Impermanence, ...). It used to
+ * strip unk4 0x80 from every board cell, which also wiped other cards' marks and Spell/Trap counter values. */
 void Alector_ClearNegateMarksAtTurnBoundary(void)
 {
-  u8 row;
-  u8 col;
-
-  for (row = OPPONENT_BACKROW; row <= PLAYER_BACKROW; row++) {
-    for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
-      struct DuelCard *zone = gFixedZones[row][col];
-
-      if (zone != NULL && (zone->unk4 & ALECTOR_NEGATE_MARK))
-        zone->unk4 = (u8)(zone->unk4 & (u8)~ALECTOR_NEGATE_MARK);
-    }
-  }
-
-  for (row = OPPONENT_MONSTER_ROW; row <= PLAYER_MONSTER_ROW; row++) {
-    for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
-      struct DuelCard *zone = gFixedZones[row][col];
-
-      if (zone != NULL && (zone->unk4 & ALECTOR_NEGATE_MARK))
-        zone->unk4 = (u8)(zone->unk4 & (u8)~ALECTOR_NEGATE_MARK);
-    }
-  }
+  ZoneMarks_ClearTurnNegations();
 }
 
 static u8 OpponentHasTwoFaceUpSameAttribute(void)
@@ -109,8 +91,9 @@ static void ResolveNegateTarget(u8 fixedRow, u8 fixedCol)
   if (!IsValidNegateTarget(fixedRow, fixedCol) || zone == NULL)
     return;
 
-  /* Negate mark cleared at turn boundary via Alector_ClearNegateMarksAtTurnBoundary. */
-  zone->unk4 |= ALECTOR_NEGATE_MARK;
+  /* Negation ends at the turn boundary (Alector_ClearNegateMarksAtTurnBoundary). A Spell/Trap target only gets the
+   * gZoneMarks lifetime bit: its unk4 holds counters and links. */
+  ZoneMarks_NegateUntilTurnEnd(zone);
 
   if (self != NULL)
     MarkMonsterEffectUsed(self);

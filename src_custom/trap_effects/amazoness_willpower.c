@@ -1,4 +1,5 @@
 #include "global.h"
+#include "zone_marks.h"
 #include "common-chax.h"
 #include "archlord_kristya.h"
 #include "constants/card_ids.h"
@@ -57,7 +58,7 @@ APPEND_TEXT void EffectAMAZONESS_WILLPOWER(void)
       LinkedReviveTrap_Link(trapZone, (u8)monsterCol);
       monster = gTurnZones[INACTIVE_DUELIST_MONSTER_ROW][monsterCol];
       if (monster != NULL)
-        monster->unk4 |= 1; /* must-attack / cannot-change-position mark */
+        ZoneMarks_Set(monster, ZONE_MARK_MUST_ATTACK | ZONE_MARK_CANNOT_CHANGE_POSITION);
     }
   } else if (trapZone != NULL) {
     Duel_DestroyZone(trapZone, INACTIVE_DUELIST, FALSE);

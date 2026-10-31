@@ -35,6 +35,7 @@
 #include "gladiator_beasts_valor.h"
 #include "blast_held_by_a_tribute.h"
 #include "effect_skeleton.h"
+#include "zone_marks.h"
 #include "vengeful_bog_spirit.h"
 #include "tribute.h"
 #include "imperial_order.h"
@@ -360,6 +361,8 @@ static void InitMonsterZone(struct DuelCard *zone, struct DuelSummonOpts opts)
   ResetPermStage(zone);
   ResetTempStage(zone);
   EffectCounters_ResetZone(zone);
+  /* A newly placed monster starts with no marker bits (unk4 is rewritten below). */
+  ZoneMarks_ResetZone(zone);
   zone->unkTwo = 0;
   zone->unkThree = 0;
   zone->willChangeSides = 0;
@@ -3467,7 +3470,7 @@ u8 Duel_IsCardActivationBlocked(u16 cardId)
 
 u8 Duel_ZoneCannotChangeBattlePosition(const struct DuelCard *zone)
 {
-  return (zone != NULL && (zone->unk4 & 1))
+  return ZoneMarks_Has(zone, ZONE_MARK_CANNOT_CHANGE_POSITION)
       || Effect_ZoneHasRule(zone, EFFECT_RULE_CANNOT_CHANGE_POSITION);
 }
 

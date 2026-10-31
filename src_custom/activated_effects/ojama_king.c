@@ -1,4 +1,5 @@
 #include "global.h"
+#include "zone_marks.h"
 #include "common-chax.h"
 #include "constants/card_ids.h"
 #include "duel_helpers.h"
@@ -61,7 +62,7 @@ void ActivateOJAMA_KINGEffect(void)
     if (zone == NULL || zone->id != CARD_NONE)
       continue;
     zone->isLocked = TRUE;
-    king->unk4 |= (u8)(1u << (col & 7));
+    ZoneMarks_AddCols(king, (u8)(1u << col));
     locked++;
   }
 

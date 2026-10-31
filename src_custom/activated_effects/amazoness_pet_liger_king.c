@@ -1,4 +1,5 @@
 #include "global.h"
+#include "zone_marks.h"
 #include "common-chax.h"
 #include "archlord_kristya.h"
 #include "constants/card_enums.h"
@@ -139,7 +140,7 @@ static void ResolveDestroyTarget(u8 fixedRow, u8 fixedCol)
     return;
 
   /* Cannot attack this turn: isLocked honored by attack validators. */
-  self->unk4 |= 0x80;
+  ZoneMarks_Set(self, ZONE_MARK_LIGER_KING_NO_ATTACK);
   self->isLocked = TRUE;
   MarkMonsterEffectUsed(self);
   UpdateDuelGfxExceptField();

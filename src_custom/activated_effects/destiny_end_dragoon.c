@@ -1,4 +1,5 @@
 #include "global.h"
+#include "zone_marks.h"
 #include "common-chax.h"
 #include "constants/card_ids.h"
 #include "duel_helpers.h"
@@ -63,7 +64,7 @@ static void ResolveDestroyBurn(u8 fixedRow, u8 fixedCol)
   }
 
   /* Printed remainder omitted by this ruleset. */
-  self->unk4 |= 0x80;
+  ZoneMarks_Set(self, ZONE_MARK_NO_BATTLE_PHASE);
   MarkMonsterEffectUsed(self);
   UpdateDuelGfxExceptField();
   CheckWinConditionExodia(WhoseTurn());
