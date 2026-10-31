@@ -42,6 +42,8 @@ GENERATED_DIR = ROOT / "src_custom/generated"
 GENERATED_ASSET_INC = GENERATED_DIR / "card_art_generated.inc"
 GENERATED_NAME_INC = GENERATED_DIR / "card_name_generated.inc"
 GENERATED_NAME_SORT_INC = GENERATED_DIR / "card_name_sort_generated.inc"
+GENERATED_CARD_ERA_INC = GENERATED_DIR / "card_era_generated.inc"
+CARD_ERA_CLASSIFICATION_JSON = ROOT / "documentation/card_streamlining/era_classification.json"
 GENERATED_DATA_INC = GENERATED_DIR / "card_data_generated.inc"
 GENERATED_DATA_SRC = GENERATED_DIR / "card_data_hooks.c"
 GENERATED_TRUNK_INC = GENERATED_DIR / "card_trunk_generated.inc"
@@ -906,6 +908,72 @@ def render_name_sort_inc(manifest: dict) -> str:
     return "\n".join(lines)
 
 
+CARD_ERA_ENUM_BY_SERIES = {
+    "GX": "CARD_ERA_GX",
+    "FIVE_DS": "CARD_ERA_5DS",
+    "ZEXAL": "CARD_ERA_ZEXAL",
+    "ARC_V": "CARD_ERA_ARC_V",
+    "VRAINS_LATER": "CARD_ERA_VRAINS_LATER",
+}
+
+
+def load_card_era_rows(path: pathlib.Path | None = None) -> list[dict]:
+    rows = json.loads((path or CARD_ERA_CLASSIFICATION_JSON).read_text(encoding="utf-8"))
+    if not isinstance(rows, list):
+        raise SystemExit(f"{path or CARD_ERA_CLASSIFICATION_JSON}: expected a JSON list of era rows.")
+    return rows
+
+
+def card_era_enum_for_row(row: dict) -> str:
+    """PRE_GX rows map to CARD_ERA_PRE_GX; every other row uses its series_era."""
+    const = row.get("const", "<unknown>")
+    if row.get("era") == "PRE_GX":
+        return "CARD_ERA_PRE_GX"
+    series = row.get("series_era")
+    if series not in CARD_ERA_ENUM_BY_SERIES:
+        raise SystemExit(
+            f"era_classification.json: {const} has era {row.get('era')!r} but series_era {series!r}; "
+            f"expected one of {', '.join(sorted(CARD_ERA_ENUM_BY_SERIES))}."
+        )
+    return CARD_ERA_ENUM_BY_SERIES[series]
+
+
+def render_era_inc(manifest: dict, era_rows: list[dict]) -> str:
+    """One CARD_ERA_* value per final card id (manifest is the FILTERED manifest)."""
+    rows_by_const: dict[str, dict] = {}
+    for row in era_rows:
+        const = row["const"]
+        if const in rows_by_const:
+            raise SystemExit(f"era_classification.json: duplicate const {const}.")
+        rows_by_const[const] = row
+
+    custom_start = manifest_custom_start(manifest)
+    lines = [
+        "#include \"global.h\"",
+        "#include \"configs/runtime.h\"",
+        "#include \"card_era.h\"",
+        "",
+        "static const u8 sCardEra[NUM_TOTAL_CARDS] APPEND_RODATA = {",
+    ]
+    for index, item in enumerate(manifest["cards"]):
+        const = item["card_const"]
+        if index < custom_start:
+            value = "CARD_ERA_PRE_GX"
+        else:
+            row = rows_by_const.get(const)
+            if row is None:
+                raise SystemExit(
+                    f"Kept custom card {const} (id 0x{index:04X}) has no row in era_classification.json."
+                )
+            value = card_era_enum_for_row(row)
+        lines.append(f"  {value}, // 0x{index:04X} {const}")
+    lines.extend([
+        "};",
+        "",
+    ])
+    return "\n".join(lines)
+
+
 def render_data_inc(entries: list[CardArtEntry]) -> str:
     lines = []
     for entry in entries:
@@ -1717,6 +1785,7 @@ def main() -> int:
     asset_inc = render_asset_inc(entries)
     name_inc = render_name_inc(manifest)
     name_sort_inc = render_name_sort_inc(manifest)
+    card_era_inc = render_era_inc(manifest, load_card_era_rows())
     data_inc = render_data_inc(entries)
     data_src = render_data_src(manifest)
     description_inc = render_description_inc(manifest)
@@ -1734,6 +1803,8 @@ def main() -> int:
         print(name_inc, end="")
         print(f"--- {GENERATED_NAME_SORT_INC} ---")
         print(name_sort_inc, end="")
+        print(f"--- {GENERATED_CARD_ERA_INC} ---")
+        print(card_era_inc, end="")
         print(f"--- {GENERATED_DATA_INC} ---")
         print(data_inc, end="")
         print(f"--- {GENERATED_DATA_SRC} ---")
@@ -1754,6 +1825,7 @@ def main() -> int:
     update_file(GENERATED_ASSET_INC, asset_inc)
     update_file(GENERATED_NAME_INC, name_inc)
     update_file(GENERATED_NAME_SORT_INC, name_sort_inc)
+    update_file(GENERATED_CARD_ERA_INC, card_era_inc)
     update_file(GENERATED_DATA_INC, data_inc)
     update_file(GENERATED_DATA_SRC, data_src)
     update_file(ROOT / "src_custom/card_description_data_generated.inc", description_inc)

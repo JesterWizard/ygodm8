@@ -200,6 +200,7 @@ CARD_PACK_STAMP := $(BUILD_DIR)/.card_packs.stamp
 CARD_IDS_STAMP := $(BUILD_DIR)/.card_ids.stamp
 CARD_GENERATED_STAMP := $(BUILD_DIR)/.card_generated.stamp
 CARD_ART_STAMP := $(BUILD_DIR)/.card_art.stamp
+CARD_ERA_GENERATED := src_custom/generated/card_era_generated.inc
 CARD_RENDER_ASSETS = $(CARD_TYPE_TILES) $(CARD_TYPE_PALETTES) $(CARD_ATTRIBUTE_TILES) $(CARD_ATTRIBUTE_PALETTES)
 
 ifeq ($(CUSTOM_EVENTS),1)
@@ -334,10 +335,18 @@ $(CARD_ART_STAMP): $(CARD_ART_GENERATOR) $(CARD_DATA_MANIFEST) $(CARD_80_FROM_51
 	python3 $(CARD_ART_GENERATOR) --art-only
 	touch $@
 
-$(CARD_GENERATED_STAMP): $(CARD_DATA_MANIFEST) $(CARD_ART_GENERATOR) configs/runtime.c $(CARD_IDS_GENERATED) $(CARD_ART_STAMP)
+$(CARD_GENERATED_STAMP): $(CARD_DATA_MANIFEST) $(CARD_ART_GENERATOR) configs/runtime.c $(CARD_IDS_GENERATED) $(CARD_ART_STAMP) documentation/card_streamlining/era_classification.json
 	@mkdir -p $(dir $@)
 	python3 $(CARD_ART_GENERATOR) --skip-art
 	touch $@
+
+# Per-card era table (written by add_card_art.py --skip-art via CARD_GENERATED_STAMP).
+# card_era.o depends on the .inc so its content changes trigger a recompile.
+$(CARD_ERA_GENERATED): $(CARD_GENERATED_STAMP)
+	@test -f $@
+
+$(C_BUILDDIR_CUSTOM)/card_era.o: $(CARD_ERA_GENERATED)
+
 else
 $(CARD_IDS_STAMP):
 	@mkdir -p $(dir $@)
