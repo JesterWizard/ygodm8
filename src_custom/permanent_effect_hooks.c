@@ -158,8 +158,6 @@ unsigned char ShouldActivateHARPIE_PERFUMER(void);
 void ActivateHARPIE_PERFUMER(void);
 unsigned char ShouldActivateHARPIES_PET_PHANTASMAL_DRAGON(void);
 void ActivateHARPIES_PET_PHANTASMAL_DRAGON(void);
-unsigned char ShouldActivateIPIRIA(void);
-void ActivateIPIRIA(void);
 unsigned char ShouldActivateJUNK_WARRIOR(void);
 void ActivateJUNK_WARRIOR(void);
 unsigned char ShouldActivateLEGENDARY_MAJU_GARZETT(void);
@@ -170,12 +168,8 @@ unsigned char ShouldActivateMAGICIAN_OF_DARK_ILLUSION(void);
 void ActivateMAGICIAN_OF_DARK_ILLUSION(void);
 unsigned char ShouldActivateMAGICIANS_ROD(void);
 void ActivateMAGICIANS_ROD(void);
-unsigned char ShouldActivateOSHALEON(void);
-void ActivateOSHALEON(void);
 unsigned char ShouldActivateREPTILIANNE_HYDRA(void);
 void ActivateREPTILIANNE_HYDRA(void);
-unsigned char ShouldActivateREPTILIANNE_NAGA(void);
-void ActivateREPTILIANNE_NAGA(void);
 unsigned char ShouldActivateREPTILIANNE_SERVANT(void);
 void ActivateREPTILIANNE_SERVANT(void);
 unsigned char ShouldActivateREPTILIANNE_VIPER(void);
@@ -544,11 +538,6 @@ static const PermanentEffectOverride sPermanentEffectOverrides[] __attribute__((
     .activate = ActivateHARPIES_PET_PHANTASMAL_DRAGON,
   },
   {
-    .cardId = IPIRIA,
-    .shouldActivate = ShouldActivateIPIRIA,
-    .activate = ActivateIPIRIA,
-  },
-  {
     .cardId = JUNK_WARRIOR,
     .shouldActivate = ShouldActivateJUNK_WARRIOR,
     .activate = ActivateJUNK_WARRIOR,
@@ -574,19 +563,9 @@ static const PermanentEffectOverride sPermanentEffectOverrides[] __attribute__((
     .activate = ActivateMAGICIANS_ROD,
   },
   {
-    .cardId = OSHALEON,
-    .shouldActivate = ShouldActivateOSHALEON,
-    .activate = ActivateOSHALEON,
-  },
-  {
     .cardId = REPTILIANNE_HYDRA,
     .shouldActivate = ShouldActivateREPTILIANNE_HYDRA,
     .activate = ActivateREPTILIANNE_HYDRA,
-  },
-  {
-    .cardId = REPTILIANNE_NAGA,
-    .shouldActivate = ShouldActivateREPTILIANNE_NAGA,
-    .activate = ActivateREPTILIANNE_NAGA,
   },
   {
     .cardId = REPTILIANNE_SERVANT,

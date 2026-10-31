@@ -151,7 +151,7 @@ class TestGeneratedTables(unittest.TestCase):
 
     def test_rule_rows_for_the_new_flags(self):
         self.assertIn("  { MARSHMALLON, EFFECT_RULE_CANNOT_BE_DESTROYED_BY_BATTLE, 0 },", self.registry)
-        self.assertIn("#define EFFECT_RULE_ROW_COUNT 37", self.registry)
+        self.assertIn("#define EFFECT_RULE_ROW_COUNT 38", self.registry)
         self.assertNotIn("MAGICIANS_VALKYRIA, EFFECT_RULE_CANNOT_BE_ATTACKED", self.registry.split("sEffectRuleRows")[1][:400])
 
     def test_attack_events_are_registered_and_marshmallon_is_after_damage(self):

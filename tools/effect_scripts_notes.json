@@ -303,6 +303,12 @@
         "note": "a0=2 ResetPermStage on place"
       }
     ],
+    "DARK_STRIKE_FIGHTER": [
+      {
+        "entry": "IGNITION",
+        "note": "Destroy, not tribute: the monster's on-destroy effects fire, and the destroy is a cursor pick (human) or the AI's first match. Main Phase 1 is not enforced. Level is read from card data (base), not the field value. With no other monster the entry is refused."
+      }
+    ],
     "DESTINY_HERO_DASHER": [
       {
         "entry": "IGNITION",
@@ -600,6 +606,12 @@
         "note": "B3a: once per turn (forced), mandatory. Opponent's Spells only."
       }
     ],
+    "IPIRIA": [
+      {
+        "entry": "ON_SUMMON",
+        "note": "The permanent-scan approximation is replaced by a summon trigger, so it fires on the Summon event itself, not on the next scan."
+      }
+    ],
     "JAR_OF_GREED": [
       {
         "entry": "TRAP_ON_OPP_TURN_START",
@@ -676,6 +688,12 @@
         "note": "Pilot S4b: while this card is face-up, face-up Level 4+ monsters are in Defense Position. Re-applied each scan. Activation and the Level 4+ attack ban stay in C (level_limit_area_b.c)."
       }
     ],
+    "LIGHTNING_WARRIOR": [
+      {
+        "entry": "ON_BATTLE_DESTROYS",
+        "note": "None for the normal case. With zero cards in the opponent's hand the entry is not used (the gate needs one counted card), which matches 0 damage."
+      }
+    ],
     "LIGHT_END_DRAGON": [
       {
         "entry": "ON_ATTACK_DECLARED",
@@ -686,6 +704,12 @@
       {
         "entry": "ACTIVATE",
         "note": "S5b: double the ATK of all face-up Machine monsters you control; destroy those monsters in the End Phase (the record is taken now, face-up Machines only)."
+      }
+    ],
+    "LONEFIRE_BLOSSOM": [
+      {
+        "entry": "IGNITION",
+        "note": "The tribute is a cursor pick (human) or the lowest-ATK Plant (AI), and it may be this card; the C path prefers another Plant. The tribute is a send to the GY, not a tribute event. The gate passes into the Deck summon because the tribute frees a zone."
       }
     ],
     "MAGICAL_STONE_EXCAVATION": [
@@ -908,6 +932,12 @@
         "note": "Pilot S4b: at the start of the opponent's turn, Special Summon 3 Ojama Tokens to their field in Defense Position. No Ojama Token card exists, so the stand-in MOON_TOKEN is used (as Scapegoat and Lekunga do). The 300-damage rider and the Tribute lock are dropped."
       }
     ],
+    "OSHALEON": [
+      {
+        "entry": "ON_BATTLE_DESTROYED",
+        "note": "The ATK limit uses base ATK (the filter reads card data), not final ATK. The search is automatic (first match in Deck order) with no choice. The restriction is dropped; the printed 'you can' is an optional trigger, which the entry gives without an OPT flag. Battle-only trigger versus the C 'any field destroy' is a small difference."
+      }
+    ],
     "O_OVERSOUL": [
       {
         "entry": "ACTIVATE",
@@ -942,6 +972,12 @@
       {
         "entry": "ON_BATTLE_DAMAGE",
         "note": "B3a: fires on any battle damage this card inflicts (the direct-attack condition is dropped)."
+      }
+    ],
+    "REPTILIANNE_NAGA": [
+      {
+        "entry": "RULE",
+        "note": "The RULE is unconditional (it also applies while face-down). The printed text has no face-up condition, so the C face-up check (reptilianne_naga.c:14) is dropped. The battler ATK-zero and End Phase effects are dropped."
       }
     ],
     "RING_OF_DESTRUCTION": [
@@ -1186,6 +1222,18 @@
       {
         "entry": "ON_SUMMON",
         "note": "Suggested: When this card is Normal Summoned, add 1 The Agent monster from your Deck to your hand. Mystery - Earth exception and the Sanctuary alternative are not expressed."
+      }
+    ],
+    "THE_BLAZING_MARS": [
+      {
+        "entry": "IGNITION",
+        "note": "Other monsters are destroyed (printed: sent to the GY), so on-destroy effects fire. No Main Phase 1 gate. Damage is applied before the sends (same total). With zero other monsters the entry is refused (the gate needs one counted monster), while the C path activates and deals 0. The GY/hand Special Summon is not in this entry."
+      }
+    ],
+    "THE_LEGENDARY_EXODIA_INCARNATE": [
+      {
+        "entry": "ON_END_PHASE",
+        "note": "The C path is a menu IGNITION at any time; the entry fires in your End Phase. name_contains 'Forbidden One' covers the five cards (Exodia the Forbidden One and the four limbs). The SK_ADD_FROM_GY step needs a free hand slot."
       }
     ],
     "THE_THING_IN_THE_CRATER": [

@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `1003` effects
+- `997` effects
 
 ## Tally
 
@@ -410,7 +410,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `permanent_effects` | `Dark Magician Of Destruction` | `src_custom/permanent_effects/dark_magician_of_destruction.c` |
 | `activated_effects` | `Dark Magician The Magician Of Black Magic` | `src_custom/activated_effects/dark_magician_the_magician_of_black_magic.c` |
 | `trap_effects` | `Dark Renewal` | `src_custom/trap_effects/dark_renewal.c` |
-| `activated_effects` | `Dark Strike Fighter` | `src_custom/activated_effects/dark_strike_fighter.c` |
 | `trap_effects` | `Dark Supremacy` | `src_custom/trap_effects/dark_supremacy.c` |
 | `trap_effects` | `Destined Rivals` | `src_custom/trap_effects/destined_rivals.c` |
 | `trap_effects` | `Dried Winds` | `src_custom/trap_effects/dried_winds.c` |
@@ -472,14 +471,11 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `spell_effects` | `Hysteric Sign` | `src_custom/spell_effects/hysteric_sign.c` |
 | `spell_effects` | `Illusion Magic` | `src_custom/spell_effects/illusion_magic.c` |
 | `activated_effects` | `Illusion Of Chaos` | `src_custom/activated_effects/illusion_of_chaos.c` |
-| `permanent_effects` | `Ipiria` | `src_custom/permanent_effects/ipiria.c` |
 | `permanent_effects` | `Junk Warrior` | `src_custom/permanent_effects/junk_warrior.c` |
 | `activated_effects` | `Keeper Of Dragon Magic` | `src_custom/activated_effects/keeper_of_dragon_magic.c` |
 | `permanent_effects` | `Legendary Maju Garzett` | `src_custom/permanent_effects/legendary_maju_garzett.c` |
 | `spell_effects` | `Lev Shaddoll Fusion` | `src_custom/spell_effects/lev_shaddoll_fusion.c` |
 | `permanent_effects` | `Light Serpent` | `src_custom/permanent_effects/light_serpent.c` |
-| `battle_effects` | `Lightning Warrior` | `src_custom/battle_effects/lightning_warrior.c` |
-| `activated_effects` | `Lonefire Blossom` | `src_custom/activated_effects/lonefire_blossom.c` |
 | `trap_effects` | `Magician Navigation` | `src_custom/trap_effects/magician_navigation.c` |
 | `permanent_effects` | `Magician Of Dark Illusion` | `src_custom/permanent_effects/magician_of_dark_illusion.c` |
 | `trap_effects` | `Magicians Combination` | `src_custom/trap_effects/magicians_combination.c` |
@@ -496,7 +492,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `spell_effects` | `Nephe Shaddoll Fusion` | `src_custom/spell_effects/nephe_shaddoll_fusion.c` |
 | `spell_effects` | `Neutron Blast` | `src_custom/spell_effects/neutron_blast.c` |
 | `trap_effects` | `Offering To The Snake Deity` | `src_custom/trap_effects/offering_to_the_snake_deity.c` |
-| `permanent_effects` | `Oshaleon` | `src_custom/permanent_effects/oshaleon.c` |
 | `activated_effects` | `Power Tool Dragon` | `src_custom/activated_effects/power_tool_dragon.c` |
 | `activated_effects` | `Predaplant Verte Anaconda` | `src_custom/activated_effects/predaplant_verte_anaconda.c` |
 | `activated_effects` | `Qadshaddoll Keios` | `src_custom/activated_effects/qadshaddoll_keios.c` |
@@ -510,7 +505,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `permanent_effects` | `Reptilianne Hydra` | `src_custom/permanent_effects/reptilianne_hydra.c` |
 | `activated_effects` | `Reptilianne Lamia` | `src_custom/activated_effects/reptilianne_lamia.c` |
 | `activated_effects` | `Reptilianne Medusa` | `src_custom/activated_effects/reptilianne_medusa.c` |
-| `permanent_effects` | `Reptilianne Naga` | `src_custom/permanent_effects/reptilianne_naga.c` |
 | `spell_effects` | `Reptilianne Poison` | `src_custom/spell_effects/reptilianne_poison.c` |
 | `battle_effects` | `Reptilianne Scylla` | `src_custom/battle_effects/reptilianne_scylla.c` |
 | `permanent_effects` | `Reptilianne Servant` | `src_custom/permanent_effects/reptilianne_servant.c` |

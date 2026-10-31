@@ -54,7 +54,6 @@
 #include "gladiator_beast_battled.h"
 #include "gandora_x.h"
 #include "judgment_the_dragon_of_heaven.h"
-#include "reptilianne_naga.h"
 #include "twilightsworn_end_phase.h"
 #include "treeborn_frog.h"
 #include "azure_eyes_silver_dragon.h"
@@ -472,9 +471,6 @@ void TryActivatingTurnEffects__Replacement(void) {
   if (IsDuelOver() == 1)
     return;
   TryApplyJudgmentEndPhase();
-  if (IsDuelOver() == 1)
-    return;
-  TryApplyReptilianneNagaEndPhase();
   if (IsDuelOver() == 1)
     return;
   TryApplyDestinyHeroDeciderEndPhase();

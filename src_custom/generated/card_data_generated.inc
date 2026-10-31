@@ -3965,7 +3965,7 @@
     .level = 4,
     .type = TYPE_PYRO,
     .color = EFFECT_CARD,
-    .monsterEffect = 151,
+    .monsterEffect = 0,
     .spellEffect = 2,
     .trapEffect = 0,
     .password = {1, 5, 0, 3, 3, 5, 2, 5},

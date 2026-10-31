@@ -18,7 +18,6 @@
 #include "light_barrier.h"
 #include "hyper_hammerhead.h"
 #include "neo_spacian_grand_mole.h"
-#include "lightning_warrior.h"
 #include "neo_spacian_glow_moss.h"
 #include "neo_spacian_twinkle_moss.h"
 #include "reptilianne_gorgon.h"
@@ -49,7 +48,6 @@
 #include "armed_dragon_lv5.h"
 #include "armed_dragon_lv7.h"
 #include "horus_end_phase.h"
-#include "reptilianne_naga.h"
 #include "destiny_hero_dusktopia.h"
 #include "aromage_marjoram.h"
 #include "aromage_jasmine.h"
@@ -343,8 +341,6 @@ void CheckGraveyardAndLoserFlags__Replacement(void) {
       sActionData.flags &= (u8)~FLAG_GRAVEYARD_PLAYER;
     } else if (MorphtronicBoarden_PreventsBattleDestroy(zone)) {
       sActionData.flags &= (u8)~FLAG_GRAVEYARD_PLAYER;
-    } else if (ReptilianneNaga_PreventsBattleDestroy(zone)) {
-      sActionData.flags &= (u8)~FLAG_GRAVEYARD_PLAYER;
     } else if (OrichalcosShunoros_PreventsBattleDestroy(zone)) {
       sActionData.flags &= (u8)~FLAG_GRAVEYARD_PLAYER;
     } else if (AromageJasmine_PreventsBattleDestroy(zone)) {
@@ -393,8 +389,6 @@ void CheckGraveyardAndLoserFlags__Replacement(void) {
     } else if (CharmOfShabti_PreventsBattleDestroy(zone)) {
       sActionData.flags &= (u8)~FLAG_GRAVEYARD_OPPONENT;
     } else if (MorphtronicBoarden_PreventsBattleDestroy(zone)) {
-      sActionData.flags &= (u8)~FLAG_GRAVEYARD_OPPONENT;
-    } else if (ReptilianneNaga_PreventsBattleDestroy(zone)) {
       sActionData.flags &= (u8)~FLAG_GRAVEYARD_OPPONENT;
     } else if (OrichalcosShunoros_PreventsBattleDestroy(zone)) {
       sActionData.flags &= (u8)~FLAG_GRAVEYARD_OPPONENT;
@@ -454,7 +448,6 @@ void CheckGraveyardAndLoserFlags__Replacement(void) {
   ApplyArmedNeosBattleDestroyGrant();
   ApplyDestinyHeroDominanceBattleEffects();
   ApplyEvilHeroInfernoWingBackfireBattleBurn();
-  ApplyReptilianneNagaBattleZeroAtk();
 
   {
     s32 playerDmg =
@@ -579,7 +572,6 @@ void CheckGraveyardAndLoserFlags__Replacement(void) {
   ApplyFenrirBattleEffect();
   ApplyHyperHammerheadBattleEffect();
   ApplyNeoSpacianGrandMoleBattleEffect();
-  ApplyLightningWarriorBattleEffect();
   ApplyNeoSpacianGlowMossBattleEffect();
   ApplyNeoSpacianTwinkleMossBattleEffect();
   ApplyReptilianneGorgonBattleEffect();

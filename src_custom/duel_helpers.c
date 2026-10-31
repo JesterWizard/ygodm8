@@ -51,7 +51,6 @@
 #include "the_wicked_dreadroot.h"
 #include "evil_hero_dark_gaia.h"
 #include "harpie_perfumer.h"
-#include "oshaleon.h"
 #include "reptilianne_servant.h"
 #include "morphtronic_cameran.h"
 #include "the_wicked_avatar.h"
@@ -203,8 +202,6 @@ u8 LadyOfD_CanAttackMonsterZone(struct DuelCard *zone);
 u8 HarpiePerfumer_TreatsNameAsHarpieLady(const struct DuelCard *zone);
 u8 ReptilianneServant_HasOtherFaceUpMonster(struct DuelCard *zone);
 u8 ReptilianneServant_BlocksNormalSummonReptile(u16 cardId);
-struct DuelCard *Oshaleon_GetForcedAttackTarget(u8 defenderDuelist);
-u8 Oshaleon_CanAttackMonsterZone(struct DuelCard *zone);
 u8 EvilHeroDarkGaia_ApplyDynamicZoneStats(struct DuelCard *zone);
 void TryRavielOnOpponentMonsterPlacement(struct DuelCard *zone);
 void TryAmuletDragonOnMonsterPlacement(struct DuelCard *zone);
@@ -1767,7 +1764,6 @@ static const struct DuelForcedAttackRedirect sForcedAttackRedirects[] __attribut
   { DoubleTool_GetForcedAttackTarget },
   { ElementalHeroPoisonRose_GetForcedAttackTarget },
   { EvilHeroMaliciousFiend_GetForcedAttackTarget },
-  { Oshaleon_GetForcedAttackTarget },
 };
 
 typedef u8 (*DuelAttackZoneCheckFn)(struct DuelCard *zone);
@@ -1784,7 +1780,6 @@ static const DuelAttackZoneCheckFn sAttackZoneChecks[] __attribute__((section(".
   HarpiesPetPhantasmalDragon_CanAttackMonsterZone,
   AromaseraphySweetMarjoram_CanAttackMonsterZone,
   EvilHeroMaliciousFiend_CanAttackMonsterZone,
-  Oshaleon_CanAttackMonsterZone,
   MorphtronicCameran_CanAttackMonsterZone,
   Victoria_CanAttackMonsterZone,
 };

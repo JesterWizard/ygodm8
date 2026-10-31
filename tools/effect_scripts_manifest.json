@@ -1442,7 +1442,16 @@
     {"cardId": "ANCIENT_FAIRY_DRAGON", "trigger": "IGNITION", "steps": [{"op": "SK_SPECIAL_SUMMON", "from": "HAND", "count": 1, "filter": {"card_kind": "MONSTER", "level_max": 4}}]},
     {"cardId": "ANCIENT_GEAR_EXPLOSIVE", "kind": "SPELL", "trigger": "ACTIVATE", "steps": [{"op": "SK_DESTROY", "who": "SELF", "zone": "MONSTERS", "count": 1, "pick": true, "filter": {"card_kind": "MONSTER", "name_contains": "Ancient Gear"}}, {"op": "SK_CHANGE_LP", "who": "OPP", "amount": {"from": "LAST_CARD", "stat": "ATK", "sign": -1, "div": 2}}]},
     {"cardId": "ANCIENT_SACRED_WYVERN", "trigger": "ON_BATTLE_DESTROYED", "steps": [{"op": "SK_REQUIRE", "lp_min": 1000}, {"op": "SK_CHANGE_LP", "who": "SELF", "amount": -1000}, {"op": "SK_SPECIAL_SUMMON", "from": "GRAVEYARD", "count": 1, "filter": {"card_kind": "MONSTER", "card_id": "ANCIENT_SACRED_WYVERN"}}]},
-    {"cardId": "ARMITYLE_THE_CHAOS_PHANTASM", "trigger": "RULE", "rules": ["CANNOT_BE_DESTROYED_BY_BATTLE"]}
+    {"cardId": "ARMITYLE_THE_CHAOS_PHANTASM", "trigger": "RULE", "rules": ["CANNOT_BE_DESTROYED_BY_BATTLE"]},
+    {"cardId": "THE_BLAZING_MARS", "trigger": "IGNITION", "steps": [{"op": "SK_CHANGE_LP_PER_COUNT", "who": "OPP", "count_who": "SELF", "zone": "MONSTERS", "each": -500, "filter": {"card_kind": "MONSTER", "exclude_self": true}}, {"op": "SK_DESTROY", "who": "SELF", "zone": "MONSTERS", "count": "ALL", "filter": {"card_kind": "MONSTER", "exclude_self": true}}]},
+    {"cardId": "THE_LEGENDARY_EXODIA_INCARNATE", "trigger": "ON_END_PHASE", "opt": true, "steps": [{"op": "SK_ADD_FROM_GY", "count": 1, "filter": {"card_kind": "MONSTER", "name_contains": "Forbidden One"}}]},
+    {"cardId": "DARK_STRIKE_FIGHTER", "trigger": "IGNITION", "steps": [{"op": "SK_DESTROY", "who": "SELF", "zone": "MONSTERS", "count": 1, "pick": true, "filter": {"card_kind": "MONSTER", "exclude_self": true}}, {"op": "SK_CHANGE_LP", "who": "OPP", "amount": {"from": "LAST_CARD", "stat": "LEVEL", "sign": -1, "mul": 200}}]},
+    {"cardId": "IPIRIA", "trigger": "ON_SUMMON", "opt": true, "steps": [{"op": "SK_DRAW", "who": "SELF", "count": 1}]},
+    {"cardId": "LIGHTNING_WARRIOR", "trigger": "ON_BATTLE_DESTROYS", "steps": [{"op": "SK_CHANGE_LP_PER_COUNT", "who": "OPP", "count_who": "OPP", "zone": "HAND", "each": -300}]},
+    {"cardId": "LONEFIRE_BLOSSOM", "trigger": "IGNITION", "steps": [{"op": "SK_TRIBUTE", "filter": {"card_kind": "MONSTER", "type": "PLANT", "face_up_only": true}, "pick": true}, {"op": "SK_SPECIAL_SUMMON", "from": "DECK", "count": 1, "filter": {"card_kind": "MONSTER", "type": "PLANT"}}]},
+    {"cardId": "OSHALEON", "trigger": "ON_BATTLE_DESTROYED", "steps": [{"op": "SK_SEARCH", "count": 1, "filter": {"card_kind": "MONSTER", "type": "REPTILE", "atk_max": 500}}]},
+    {"cardId": "REPTILIANNE_NAGA", "trigger": "RULE", "rules": ["CANNOT_BE_DESTROYED_BY_BATTLE"]},
+    {"cardId": "REPTILIANNE_VASKII", "trigger": "IGNITION", "steps": [{"op": "SK_DESTROY", "who": "OPP", "zone": "MONSTERS", "count": 1, "pick": true, "filter": {"card_kind": "MONSTER", "face_up_only": true}}]}
   ],
   "effects": [
     {"cardId": "CARD_NONE", "kind": "SPELL", "type": "CONTINUOUS", "code": "ON_DAMAGE_CALC",

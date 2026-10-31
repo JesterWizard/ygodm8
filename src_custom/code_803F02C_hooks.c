@@ -77,7 +77,6 @@
 #include "elemental_hero_neos_alius.h"
 #include "hyper_hammerhead.h"
 #include "neo_spacian_grand_mole.h"
-#include "lightning_warrior.h"
 #include "neo_spacian_glow_moss.h"
 #include "neo_spacian_twinkle_moss.h"
 #include "reptilianne_gorgon.h"
@@ -494,7 +493,6 @@ void InitBoard__Replacement(void) {
   ClearChimeratechOverdragonState();
   ClearHyperHammerheadPending();
   ClearNeoSpacianGrandMolePending();
-  ClearLightningWarriorPending();
   gPendingNeoSpacianGlowMossDraw = FALSE;
   gPendingNeoSpacianTwinkleMossDraw = FALSE;
   gPendingReptilianneGorgonZeroAtk = FALSE;

@@ -71,7 +71,6 @@
 #include "the_suppression_pluto.h"
 #include "hyper_hammerhead.h"
 #include "neo_spacian_grand_mole.h"
-#include "lightning_warrior.h"
 #include "neo_spacian_glow_moss.h"
 #include "neo_spacian_twinkle_moss.h"
 #include "reptilianne_gorgon.h"
@@ -357,6 +356,7 @@ static u8 CardRequiresSpecialSummonOnly(u16 cardId)
       || cardId == LIGHTRAY_GEARFRIED
       || cardId == MORPHTRONIC_SCANNEN
       || cardId == THE_LEGENDARY_EXODIA_INCARNATE
+      || cardId == REPTILIANNE_VASKII
       || cardId == DESTINY_HERO_DESTROY_DOGMA
       || cardId == MORPHTRONIC_SMARTFON
       || cardId == ULTIMATE_CONDUCTOR_TYRANNO
@@ -1775,7 +1775,6 @@ void sub_8044570__Replacement(void)
       ResolveAmazonessTraineeBattleEffect();
       ResolveHyperHammerheadBattleEffect();
       ResolveNeoSpacianGrandMoleBattleEffect();
-      ResolveLightningWarriorBattleEffect();
       ResolveNeoSpacianGlowMossBattleEffect();
       ResolveNeoSpacianTwinkleMossBattleEffect();
       ResolveReptilianneGorgonBattleEffect();
@@ -1933,7 +1932,6 @@ void TryAttackWithMonster__Replacement(void)
       ResolveAmazonessTraineeBattleEffect();
       ResolveHyperHammerheadBattleEffect();
       ResolveNeoSpacianGrandMoleBattleEffect();
-      ResolveLightningWarriorBattleEffect();
       ResolveNeoSpacianGlowMossBattleEffect();
       ResolveNeoSpacianTwinkleMossBattleEffect();
       ResolveReptilianneGorgonBattleEffect();
