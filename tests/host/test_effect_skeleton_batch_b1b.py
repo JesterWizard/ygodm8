@@ -91,6 +91,8 @@ REMOVED_NAMES = [
 KEPT_CONSTANT_REFERENCES = {
     "SPIRIT_REAPER": {
         "src_custom/duel_helpers.c": "DuelHelpers_SelfCheck asserts the RULE protection still holds",
+        # R0 adds the missing recipes: REAPER_ON_THE_NIGHTMARE takes SPIRIT_REAPER as a material.
+        "src_custom/fusion_recipes.c": "R0 adds the missing recipes (REAPER_ON_THE_NIGHTMARE material row)",
     },
     "BLACK_LUSTER_SOLDIER_ENVOY_OF_THE_BEGINNING": {
         "src_custom/code_8043EF4_hooks.c": "summon procedure (cannot be Normal Summoned; hand special summon)",

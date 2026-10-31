@@ -503,6 +503,7 @@ Every step that changes a stage (`SK_STAGE`, `SK_ADD_COUNTER`, `SK_REMOVE_COUNTE
 - **Gate (activation).** `EffectSkeleton_FusionSummonHasTarget` passes when a recipe is feasible from the materials, matches the filter, and survives the Extra Deck gate on the player's turn, and the monster row has a free zone (the Fusion execute refuses a full row, so the activation is refused too). It reads state only and changes nothing, so the AI simulation can call it.
 - **Pick.** Player turn: `FusionDuel_PlayerConfirmFusionPick` (cancel does nothing; the Spell is still used up by its auto `SK_DESTROY_SELF`). AI turn: `FusionDuel_AiPickBestRecipeIndexFromList` over the same list, the highest ATK, the first on a tie.
 - **Pilot.** DRAGONS_MIRROR: `from` `["FIELD", "GRAVEYARD"]`, `materials` `BANISH`, `filter` `{"card_kind": "MONSTER", "type": "DRAGON"}`.
+- **Recipe wildcards.** A `gFusionRecipes` material can be a wildcard (`include/fusion_recipes.h`, matched in `FusionRecipe_MaterialMatches`). Archetype families, matched by name on monsters: `FUSION_RECIPE_SHADDOLL` ("Shaddoll"), `FUSION_RECIPE_HERO` ("HERO"), `FUSION_RECIPE_ANCIENT_GEAR` ("Ancient Gear"), `FUSION_RECIPE_AMAZONESS` ("Amazoness"). By Attribute: `FUSION_RECIPE_ATTRIBUTE_WIND`, `_WATER`, `_EARTH`, `_SHADOW`, `_LIGHT`, `_FIRE`. Other families: `FUSION_RECIPE_ELEMENTAL_HERO`, `_MACHINE`, `_DRAGON`. Recipes and the full list are in [`fusion_recipes.c`](../src_custom/fusion_recipes.c).
 
 ### Equip Spells
 

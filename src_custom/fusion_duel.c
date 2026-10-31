@@ -81,7 +81,10 @@ static u8 MaterialMatches(u16 need, u16 have, struct DuelCard *zone)
   if (zone == NULL)
     effective = have;
 
-  if ((need & ~FUSION_RECIPE_ATTRIBUTE_VALUE_MASK) == FUSION_RECIPE_ATTRIBUTE_BASE) {
+  /* Only a real Attribute value (1..11); the R0 name wildcards 0xFFF8-0xFFFB and the 0xFFFC-0xFFFE wildcards fall through. */
+  if ((need & ~FUSION_RECIPE_ATTRIBUTE_VALUE_MASK) == FUSION_RECIPE_ATTRIBUTE_BASE
+      && (need & FUSION_RECIPE_ATTRIBUTE_VALUE_MASK) >= ATTRIBUTE_SHADOW
+      && (need & FUSION_RECIPE_ATTRIBUTE_VALUE_MASK) <= ATTRIBUTE_DIVINE) {
     u8 declared = NepheShaddollFusion_GetDeclaredAttribute(zone);
     u8 want = (u8)(need & FUSION_RECIPE_ATTRIBUTE_VALUE_MASK);
 
