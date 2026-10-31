@@ -336,6 +336,7 @@ treat the GX, 5D's, Zexal, Arc-V and VRAINS-and-later sets separately. This is d
 NO_TCG cards (no English TCG print) are placed by the series they first appeared in.
 
 **Build (2026-10-31):** GX re-added to the build on 2026-10-31 (the 388 non-PRE_GX `series_era` GX cards; keep list is 740 of 1287, see [custom-card-keep-list.md](../custom-card-keep-list.md)).
+**Build (2026-10-31, later):** 5D's (`FIVE_DS`) re-added to the build on 2026-10-31 (designer decision): the 157 `FIVE_DS` cards join the keep list, which is now 897 of 1287.
 
 **Update (2026-10-31):** DRAGONS_MIRROR, MACRO_COSMOS, AMAZONESS_SAGE, GUARDIAN_EATOS and ARMED_DRAGON_LV10 moved to `PRE_GX` by designer decision (first printed before GX); the counts below predate that move (940 is now 935 non-PRE_GX cards).
 
