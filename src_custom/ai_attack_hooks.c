@@ -11,7 +11,6 @@
 #include "effect.h"
 #include "effect_trap_window.h"
 #include "cyber_barrier_dragon.h"
-#include "morphtronic_boomboxen.h"
 #include "elemental_hero_core.h"
 #include "destiny_hero_celestial.h"
 #include "amazoness_princess.h"
@@ -137,10 +136,6 @@ static u8 AiTryActivateTrapOnAttack(struct DuelCard *attacker, struct DuelCard *
   AiSetAttackOriginFromZone(attacker);
   TryActivateEmbodimentOfApophisOnAttack();
   if (TryNegateDeclaredAttackWithCyberBarrierDragon()) {
-    PlayMusic(SFX_ATTACK_REBUFFED);
-    return TRUE;
-  }
-  if (TryNegateDeclaredAttackWithMorphtronicBoomboxen(defender)) {
     PlayMusic(SFX_ATTACK_REBUFFED);
     return TRUE;
   }
@@ -272,8 +267,7 @@ static void AiAttackMonster(struct DuelCard *attacker, struct DuelCard *defender
       || HarpieLadyPhoenixFormation_CannotConductBattlePhase()
       || !Duel_CanMonsterDeclareAttack(attacker)
       || !Duel_CanAttackMonsterZone(defender)
-      || !Duel_MonsterMayBeAttacked(defender)
-      || !Duel_CanSelectAttackTarget(attacker, defender))
+      || !Duel_MonsterMayBeAttacked(defender))
     return;
 
   if (attacker->id == CARD_NONE)

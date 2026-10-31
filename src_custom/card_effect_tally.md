@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `1018` effects
+- `1011` effects
 
 ## Tally
 
@@ -795,22 +795,18 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Magna Drago` | `src_custom/activated_effects/magna_drago.c` |
 | `activated_effects` | `Mirage Dragon` | `src_custom/activated_effects/mirage_dragon.c` |
 | `activated_effects` | `Montage Dragon` | `src_custom/activated_effects/montage_dragon.c` |
-| `spell_effects` | `Morphtronic Accelerator` | `src_custom/spell_effects/morphtronic_accelerator.c` |
 | `trap_effects` | `Morphtronic Bind` | `src_custom/trap_effects/morphtronic_bind.c` |
 | `activated_effects` | `Morphtronic Boarden` | `src_custom/activated_effects/morphtronic_boarden.c` |
-| `activated_effects` | `Morphtronic Boomboxen` | `src_custom/activated_effects/morphtronic_boomboxen.c` |
 | `activated_effects` | `Morphtronic Cameran` | `src_custom/activated_effects/morphtronic_cameran.c` |
 | `activated_effects` | `Morphtronic Celfon` | `src_custom/activated_effects/morphtronic_celfon.c` |
 | `activated_effects` | `Morphtronic Clocken` | `src_custom/activated_effects/morphtronic_clocken.c` |
 | `spell_effects` | `Morphtronic Converter` | `src_custom/spell_effects/morphtronic_converter.c` |
 | `spell_effects` | `Morphtronic Cord` | `src_custom/spell_effects/morphtronic_cord.c` |
-| `activated_effects` | `Morphtronic Datatron` | `src_custom/activated_effects/morphtronic_datatron.c` |
 | `activated_effects` | `Morphtronic Earfon` | `src_custom/activated_effects/morphtronic_earfon.c` |
 | `spell_effects` | `Morphtronic Engine` | `src_custom/spell_effects/morphtronic_engine.c` |
 | `trap_effects` | `Morphtronic Forcefield` | `src_custom/trap_effects/morphtronic_forcefield.c` |
 | `trap_effects` | `Morphtronic Impact Return` | `src_custom/trap_effects/morphtronic_impact_return.c` |
 | `activated_effects` | `Morphtronic Lantron` | `src_custom/activated_effects/morphtronic_lantron.c` |
-| `activated_effects` | `Morphtronic Magnen` | `src_custom/activated_effects/morphtronic_magnen.c` |
 | `activated_effects` | `Morphtronic Magnen Bar` | `src_custom/activated_effects/morphtronic_magnen_bar.c` |
 | `spell_effects` | `Morphtronic Map` | `src_custom/spell_effects/morphtronic_map.c` |
 | `trap_effects` | `Morphtronic Monitron` | `src_custom/trap_effects/morphtronic_monitron.c` |
@@ -820,15 +816,12 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `spell_effects` | `Morphtronic Rusty Engine` | `src_custom/spell_effects/morphtronic_rusty_engine.c` |
 | `activated_effects` | `Morphtronic Scannen` | `src_custom/activated_effects/morphtronic_scannen.c` |
 | `activated_effects` | `Morphtronic Scopen` | `src_custom/activated_effects/morphtronic_scopen.c` |
-| `activated_effects` | `Morphtronic Slingen` | `src_custom/activated_effects/morphtronic_slingen.c` |
 | `trap_effects` | `Morphtronic Mixup` | `src_custom/trap_effects/morphtronic_mixup.c` |
 | `activated_effects` | `Morphtronic Smartfon` | `src_custom/activated_effects/morphtronic_smartfon.c` |
-| `activated_effects` | `Morphtronic Staplen` | `src_custom/activated_effects/morphtronic_staplen.c` |
 | `activated_effects` | `Morphtronic Telefon` | `src_custom/activated_effects/morphtronic_telefon.c` |
 | `activated_effects` | `Morphtronic Vacuumen` | `src_custom/activated_effects/morphtronic_vacuumen.c` |
 | `activated_effects` | `Morphtronic Videon` | `src_custom/activated_effects/morphtronic_videon.c` |
 | `activated_effects` | `Naturia Beast` | `src_custom/activated_effects/naturia_beast.c` |
-| `activated_effects` | `Nitro Warrior` | `src_custom/activated_effects/nitro_warrior.c` |
 | `spell_effects` | `Power Filter` | `src_custom/spell_effects/power_filter.c` |
 | `activated_effects` | `Power Tool Braver Dragon` | `src_custom/activated_effects/power_tool_braver_dragon.c` |
 | `spell_effects` | `Pseudo Space` | `src_custom/spell_effects/pseudo_space.c` |

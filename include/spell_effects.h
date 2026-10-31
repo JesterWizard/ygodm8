@@ -134,8 +134,6 @@ extern void MoraleBoost_OnEquipSpellSentFromField(void);
 extern u8 MorphtronicCord_ShouldDestroySpellTrapOnPositionChange(
     const struct DuelCard *zone);
 extern void TryApplyMorphtronicEngineStandby(void);
-extern void MorphtronicMap_OnBattlePositionChanged(void);
-extern void ApplyMorphtronicMapAtkBonusToCardInfo(const struct DuelCard *zone);
 extern void ApplyMorphtronicEngineAtkBonusToCardInfo(const struct DuelCard *zone);
 extern void ApplyMoltingEscapeAtkBonusToCardInfo(const struct DuelCard *zone);
 extern u8 MagiciansLeftHand_ShouldNegateTrap(u8 activatingFixedDuelist);

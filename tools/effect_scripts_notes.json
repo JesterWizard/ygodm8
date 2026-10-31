@@ -756,6 +756,54 @@
         "note": "S5b: while face-up, each monster the opponent controls that declares an attack has its ATK halved. No SK_NEGATE_ATTACK: the attack goes on with the halved ATK. Once per attacker while this card stays (effect_atk_scale.c). Its Standby upkeep (2000 LP or destroy) is dropped (suggestions.json effect 2)."
       }
     ],
+    "MORPHTRONIC_ACCELERATOR": [
+      {
+        "entry": "ACTIVATE",
+        "note": "SK_RETURN_TO_DECK picks the first matching hand card by column (no choice). SK_DRAW runs even if the destroy pick is cancelled (C code does not draw then). Verify cancel behaviour of the ACTIVATE pick."
+      }
+    ],
+    "MORPHTRONIC_BOOMBOXEN": [
+      {
+        "entry": "RULE",
+        "note": "The second attack uses the EXTRA_ATTACK unlock, which shares the once-per-turn bit (effect-data limits). The old C mark (extra_attack_unk4.c:51) should go when converting. The DEF negate is dropped."
+      }
+    ],
+    "MORPHTRONIC_DATATRON": [
+      {
+        "entry": "IGNITION",
+        "note": "Printed tribute goes to the GY (SK_TRIBUTE); the C code destroys the monster instead. The DEF 300 clause is dropped. OPT is shared between positions in the C code."
+      }
+    ],
+    "MORPHTRONIC_MAGNEN": [
+      {
+        "entry": "RULE",
+        "note": "MUST_BE_ATTACKED is read by Duel_GetMustBeAttackedTarget through Effect_ZoneHasRule (duel_helpers.c:1891-1903), which includes the zone's own RULE row. Only SK_BIND uses it so far; a self-row use is untested. Its direct-attack block is also the printed meaning."
+      }
+    ],
+    "MORPHTRONIC_MAP": [
+      {
+        "entry": "ON_DESTROYED",
+        "note": "Printed 'you can' becomes a mandatory row (no prompt). Remove the legacy effects row MORPHTRONIC_MAP at tools/effect_scripts_manifest.json:1457 and the hook at monster_effect_hooks.c only if converting. The ATK aura is dropped."
+      }
+    ],
+    "MORPHTRONIC_SCANNEN": [
+      {
+        "entry": "IGNITION",
+        "note": "The placed card is the first hand card by column (automatic), where the printed text lets you choose. The DEF clause is dropped."
+      }
+    ],
+    "MORPHTRONIC_SLINGEN": [
+      {
+        "entry": "IGNITION",
+        "note": "Destroy target is the cursor for a human, else automatic (C picks the first card in field order without a cursor). Tribute goes to the GY (the C code destroys). The DEF replacement clause is dropped."
+      }
+    ],
+    "MORPHTRONIC_STAPLEN": [
+      {
+        "entry": "RULE",
+        "note": "Two passives need two RULE entries, which the generator refuses, so the Attack Position forced-target clause is dropped. The 300 ATK loss and the swap clause are not built."
+      }
+    ],
     "MYSTICAL_SPACE_TYPHOON": [
       {
         "entry": "ACTIVATE",
@@ -804,6 +852,12 @@
       {
         "entry": "ON_STANDBY",
         "note": "Designer decision: during your Standby Phase, inflict 500 damage to your opponent (once per Wheel that is still face-up)."
+      }
+    ],
+    "NITRO_WARRIOR": [
+      {
+        "entry": "ON_BATTLE_DESTROYS",
+        "note": "Timing is the battle-destroy event (not 'after damage calculation'). The second-attack clause and the damage-step ATK are dropped. The target is the cursor for a human, else the first match (the C code picks by its own AI rule)."
       }
     ],
     "OJAMA_TRIO": [

@@ -177,7 +177,6 @@ extern void EffectMonsterReborn(void);
 extern void EffectMONSTER_RECOVERY(void);
 extern void EffectMORALE_BOOST(void);
 extern void EffectMORAY_OF_GREED(void);
-extern void EffectMORPHTRONIC_ACCELERATOR(void);
 extern void EffectMORPHTRONIC_CONVERTER(void);
 extern void EffectMORPHTRONIC_CORD(void);
 extern void EffectMORPHTRONIC_ENGINE(void);

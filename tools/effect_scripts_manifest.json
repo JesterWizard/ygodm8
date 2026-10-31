@@ -1424,7 +1424,16 @@
     {"cardId": "ANCIENT_GEAR_TANK", "kind": "SPELL", "trigger": "ACTIVATE", "stays_on_field": true, "show_text": false, "steps": []},
     {"cardId": "GIFT_CARD", "kind": "TRAP", "trigger": "TRAP_ON_OPP_TURN_START", "steps": [{"op": "SK_CHANGE_LP", "who": "OPP", "amount": 3000}]},
     {"cardId": "NEO_SPACE", "kind": "SPELL", "trigger": "PERMANENT", "steps": [{"op": "SK_STAGE", "who": "SELF", "mode": "TEMP", "count": "ALL", "amount": 1, "filter": {"card_id": "ELEMENTAL_HERO_NEOS", "face_up_only": true}}]},
-    {"cardId": "SPELL_GEAR", "kind": "SPELL", "trigger": "ACTIVATE", "steps": [{"op": "SK_SPECIAL_SUMMON", "from": "HAND", "count": 1, "filter": {"card_id": "ANCIENT_GEAR_GOLEM"}}, {"op": "SK_SPECIAL_SUMMON", "from": "DECK", "count": 1, "filter": {"card_id": "ANCIENT_GEAR_GOLEM"}}]}
+    {"cardId": "SPELL_GEAR", "kind": "SPELL", "trigger": "ACTIVATE", "steps": [{"op": "SK_SPECIAL_SUMMON", "from": "HAND", "count": 1, "filter": {"card_id": "ANCIENT_GEAR_GOLEM"}}, {"op": "SK_SPECIAL_SUMMON", "from": "DECK", "count": 1, "filter": {"card_id": "ANCIENT_GEAR_GOLEM"}}]},
+    {"cardId": "MORPHTRONIC_ACCELERATOR", "kind": "SPELL", "trigger": "ACTIVATE", "steps": [{"op": "SK_RETURN_TO_DECK", "who": "SELF", "zone": "HAND", "count": 1, "filter": {"card_kind": "MONSTER", "name_contains": "Morphtronic"}}, {"op": "SK_DESTROY", "who": "BOTH", "zone": "FIELD", "count": 1, "pick": true}, {"op": "SK_DRAW", "who": "SELF", "count": 1}]},
+    {"cardId": "MORPHTRONIC_BOOMBOXEN", "trigger": "RULE", "rules": ["EXTRA_ATTACK"], "while": {"self_position": "ATTACK"}},
+    {"cardId": "MORPHTRONIC_DATATRON", "trigger": "IGNITION", "while": {"self_position": "ATTACK"}, "steps": [{"op": "SK_TRIBUTE", "filter": {"card_kind": "MONSTER", "exclude_self": true}, "pick": true}, {"op": "SK_CHANGE_LP", "who": "OPP", "amount": -600}]},
+    {"cardId": "MORPHTRONIC_MAGNEN", "trigger": "RULE", "rules": ["MUST_BE_ATTACKED"], "while": {"self_position": "DEFENSE"}},
+    {"cardId": "MORPHTRONIC_MAP", "kind": "SPELL", "trigger": "ON_DESTROYED", "steps": [{"op": "SK_SPECIAL_SUMMON", "from": "GRAVEYARD", "count": 1, "filter": {"card_kind": "MONSTER", "name_contains": "Morphtronic"}}]},
+    {"cardId": "MORPHTRONIC_SCANNEN", "trigger": "IGNITION", "while": {"self_position": "ATTACK"}, "steps": [{"op": "SK_SEARCH", "count": 1, "filter": {"card_kind": "SPELL_OR_TRAP", "name_contains": "Morphtronic"}}, {"op": "SK_RETURN_TO_DECK", "who": "SELF", "zone": "HAND", "count": 1}]},
+    {"cardId": "MORPHTRONIC_SLINGEN", "trigger": "IGNITION", "while": {"self_position": "ATTACK"}, "steps": [{"op": "SK_TRIBUTE", "filter": {"card_kind": "MONSTER", "name_contains": "Morphtronic", "exclude_self": true}, "pick": true}, {"op": "SK_DESTROY", "who": "BOTH", "zone": "FIELD", "count": 1, "pick": true}]},
+    {"cardId": "MORPHTRONIC_STAPLEN", "trigger": "RULE", "rules": ["CANNOT_BE_DESTROYED_BY_BATTLE"], "while": {"self_position": "DEFENSE"}},
+    {"cardId": "NITRO_WARRIOR", "trigger": "ON_BATTLE_DESTROYS", "steps": [{"op": "SK_CHANGE_POSITION", "who": "OPP", "count": 1, "position": "ATTACK", "pick": true, "filter": {"card_kind": "MONSTER", "face_up_only": true}}]}
   ],
   "effects": [
     {"cardId": "CARD_NONE", "kind": "SPELL", "type": "CONTINUOUS", "code": "ON_DAMAGE_CALC",
@@ -1454,9 +1463,6 @@
     {"cardId": "GEARTOWN", "kind": "SPELL", "type": "TRIGGER", "code": "ON_DESTROY",
      "meta": "NONE", "flags": [], "condition": "Cond_GeartownOnDestroy",
      "cost": null, "target": null, "operation": "Op_GeartownOnDestroy"},
-    {"cardId": "MORPHTRONIC_MAP", "kind": "SPELL", "type": "TRIGGER", "code": "ON_DESTROY",
-     "meta": "NONE", "flags": [], "condition": "Cond_MorphtronicMapOnDestroy",
-     "cost": null, "target": null, "operation": "Op_MorphtronicMapOnDestroy"},
     {"cardId": "ARCANE_BARRIER", "kind": "SPELL", "type": "TRIGGER", "code": "ON_DESTROY",
      "meta": "NONE", "flags": [], "condition": "Cond_ArcaneBarrierOnDestroy",
      "cost": null, "target": null, "operation": "Op_ArcaneBarrierOnDestroy"},

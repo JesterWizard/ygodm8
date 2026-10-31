@@ -3,7 +3,6 @@
 #include "duel_helpers.h"
 #include "effect.h"
 #include "extra_attack_unk4.h"
-#include "morphtronic_boomboxen.h"
 #include "the_dark_door.h"
 
 /* EXTRA_ATTACK_MONSTERS_ONLY: the second attack is unlocked only while the opponent controls a monster (so the second
@@ -48,5 +47,4 @@ void TryMarkBuiltInExtraAttackOnPlacement(struct DuelCard *zone)
     zone->unk4 = 2;
 
   /* Augusta second attack is stamped from Fusion materials in OnFusionSummoned. */
-  MorphtronicBoomboxen_MaybeMarkExtraAttackOnPlacement(zone);
 }

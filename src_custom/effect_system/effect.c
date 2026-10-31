@@ -23,7 +23,6 @@
 #include "dark_magician_circle.h"
 #include "elemental_hero_inferno.h"
 #include "geartown.h"
-#include "morphtronic_map.h"
 #include "morphtronic_monitron.h"
 #include "harpies_hunting_ground.h"
 #include "pandemonium.h"

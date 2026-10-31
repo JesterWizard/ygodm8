@@ -672,7 +672,6 @@ void ApplyFieldZoneStatsToCardInfo(struct DuelCard *zone)
   ApplyUnstableEvolutionAtkToCardInfo(zone);
   ApplyWeaponChangeAtkDefSwapToCardInfo(zone);
   ApplyMorphtronicEngineAtkBonusToCardInfo(zone);
-  ApplyMorphtronicMapAtkBonusToCardInfo(zone);
   ApplyMoltingEscapeAtkBonusToCardInfo(zone);
   ApplyNecrovalleyTempleOppStatPenaltyToCardInfo(zone);
   ApplyTheAForcesAtkBoostToCardInfo(zone);
@@ -843,7 +842,6 @@ void SetFinalStat__Replacement(struct StatMod *ptr) {
     ApplyUnstableEvolutionAtkToCardInfo(gSetFinalStatZone);
     ApplyWeaponChangeAtkDefSwapToCardInfo(gSetFinalStatZone);
     ApplyMorphtronicEngineAtkBonusToCardInfo(gSetFinalStatZone);
-    ApplyMorphtronicMapAtkBonusToCardInfo(gSetFinalStatZone);
     ApplyMoltingEscapeAtkBonusToCardInfo(gSetFinalStatZone);
     ApplyNecrovalleyTempleOppStatPenaltyToCardInfo(gSetFinalStatZone);
     ApplySpinedGillmanAtkBoostToCardInfo(gSetFinalStatZone);

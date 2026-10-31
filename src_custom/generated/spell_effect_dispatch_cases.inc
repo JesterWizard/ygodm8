@@ -533,9 +533,6 @@
     case MORAY_OF_GREED:
       EffectMORAY_OF_GREED();
       return;
-    case MORPHTRONIC_ACCELERATOR:
-      EffectMORPHTRONIC_ACCELERATOR();
-      return;
     case MORPHTRONIC_CONVERTER:
       EffectMORPHTRONIC_CONVERTER();
       return;

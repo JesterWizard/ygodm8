@@ -57,7 +57,6 @@
 #include "majesty_hyperion.h"
 #include "morphtronic_boarden.h"
 #include "morphtronic_lantron.h"
-#include "morphtronic_staplen.h"
 #include "orichalcos_shunoros.h"
 #include "evil_hero_inferno_wing.h"
 #include "magna_drago.h"
@@ -345,8 +344,6 @@ void CheckGraveyardAndLoserFlags__Replacement(void) {
       sActionData.flags &= (u8)~FLAG_GRAVEYARD_PLAYER;
     } else if (MorphtronicBoarden_PreventsBattleDestroy(zone)) {
       sActionData.flags &= (u8)~FLAG_GRAVEYARD_PLAYER;
-    } else if (MorphtronicStaplen_PreventsBattleDestroy(zone)) {
-      sActionData.flags &= (u8)~FLAG_GRAVEYARD_PLAYER;
     } else if (ReptilianneNaga_PreventsBattleDestroy(zone)) {
       sActionData.flags &= (u8)~FLAG_GRAVEYARD_PLAYER;
     } else if (OrichalcosShunoros_PreventsBattleDestroy(zone)) {
@@ -397,8 +394,6 @@ void CheckGraveyardAndLoserFlags__Replacement(void) {
     } else if (CharmOfShabti_PreventsBattleDestroy(zone)) {
       sActionData.flags &= (u8)~FLAG_GRAVEYARD_OPPONENT;
     } else if (MorphtronicBoarden_PreventsBattleDestroy(zone)) {
-      sActionData.flags &= (u8)~FLAG_GRAVEYARD_OPPONENT;
-    } else if (MorphtronicStaplen_PreventsBattleDestroy(zone)) {
       sActionData.flags &= (u8)~FLAG_GRAVEYARD_OPPONENT;
     } else if (ReptilianneNaga_PreventsBattleDestroy(zone)) {
       sActionData.flags &= (u8)~FLAG_GRAVEYARD_OPPONENT;
