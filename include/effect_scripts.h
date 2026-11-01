@@ -197,7 +197,8 @@ struct EffectScript {
   /* Index into sEffectWhileConds (effect_registry.inc): the row runs only while it holds (Effect_WhileHolds). 0 = always. */
   u8 whileCond;
   /* ON_SUMMON / ON_OPP_SUMMON "summon_mode": the EFFECT_SUMMON_* bits the event's ev.flags must hold (any one of them).
-   * 0 = any summon. */
+   * 0 = any summon. ON_SENT_TO_GY reuses the byte for its "from" bits (EFFECT_EVENT_SENT_FROM_MASK) and "cause" bits
+   * (EFFECT_EVENT_SENT_BY_MASK): each group present must hold one of its bits in ev.flags. */
   u8 summonMode;
 };
 

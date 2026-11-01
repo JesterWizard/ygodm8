@@ -1,4 +1,5 @@
 #include "global.h"
+#include "effect_events.h"
 #include "common-chax.h"
 #include "constants/card_ids.h"
 #include "duel_helpers.h"
@@ -37,7 +38,7 @@ APPEND_TEXT void EffectLIGHTSWORN_JUDGEMENT(void)
   /* Activate: place this card on top of the Deck. */
   if (trapZone != NULL && trapZone->id == LIGHTSWORN_JUDGEMENT) {
     PlaceCardOnDeckTop(INACTIVE_DUELIST, LIGHTSWORN_JUDGEMENT);
-    ClearZone(trapZone);
+    EffectEvent_ClearZoneNoSend(trapZone);
   }
 
   UpdateDuelGfxExceptField();

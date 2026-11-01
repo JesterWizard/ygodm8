@@ -1,4 +1,5 @@
 #include "global.h"
+#include "effect_events.h"
 #include "common-chax.h"
 #include "call_of_the_haunted.h"
 #include "expanded_graveyard.h"
@@ -471,7 +472,11 @@ void OnEmbodimentOfApophisZoneAboutToClear(struct DuelCard *zone)
     MarkGraveyardSendFromField();
   if (partnerToGrave)
     GraveyardExpand_PushFixed(DUEL_PLAYER, partner->id);
-  ClearZone(partner);
+  /* The partner goes to the Graveyard only when it sat on the monster row; otherwise it is a removal, not a send. */
+  if (partnerToGrave)
+    ClearZone(partner);
+  else
+    EffectEvent_ClearZoneNoSend(partner);
   gApophisClearingPartner = FALSE;
 }
 

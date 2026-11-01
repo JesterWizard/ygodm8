@@ -1,4 +1,5 @@
 #include "global.h"
+#include "effect_events.h"
 #include "common-chax.h"
 #include "constants/card_ids.h"
 #include "constants/music_ids.h"
@@ -54,7 +55,7 @@ APPEND_TEXT void EffectMORPHTRONIC_IMPACT_RETURN(void)
     u16 cardId = gTurnHands[INACTIVE_DUELIST][handCol]->id;
     u8 deckSize = NumCardsInDeck(fixedDuelist);
 
-    ClearZone(gTurnHands[INACTIVE_DUELIST][handCol]);
+    EffectEvent_ClearZoneNoSend(gTurnHands[INACTIVE_DUELIST][handCol]);
     if (deckSize < 40) {
       gDuelDecks[fixedDuelist].cards[deckSize] = cardId;
       /* Insert at cardsDrawn so the card remains undrawn. */
@@ -78,7 +79,7 @@ APPEND_TEXT void EffectMORPHTRONIC_IMPACT_RETURN(void)
         && GetTypeGroup(zone->id) != TYPE_GROUP_TRAP)
       continue;
     /* Shuffle into Deck stand-in: clear without GY. */
-    ClearZone(zone);
+    EffectEvent_ClearZoneNoSend(zone);
     shuffled++;
   }
 

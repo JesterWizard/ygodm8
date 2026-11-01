@@ -1,4 +1,5 @@
 #include "global.h"
+#include "effect_events.h"
 #include "common-chax.h"
 #include "constants/card_ids.h"
 #include "duel.h"
@@ -41,7 +42,7 @@ APPEND_TEXT void EffectReload(void)
       continue;
 
     handCards[handCount++] = gTurnHands[duelist][i]->id;
-    ClearZone(gTurnHands[duelist][i]);
+    EffectEvent_ClearZoneNoSend(gTurnHands[duelist][i]);
   }
 
   Duel_DestroyZone(gTurnZones[gSpellEffectData.row1][gSpellEffectData.col1], duelist, FALSE);

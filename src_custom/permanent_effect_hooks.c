@@ -74,8 +74,6 @@ unsigned char ShouldActivateDesFeralImp(void);
 void ActivateDesFeralImp(void);
 unsigned char ShouldActivateArsenalBug(void);
 void ActivateArsenalBug(void);
-unsigned char ShouldActivateBurningAlgae(void);
-void ActivateBurningAlgae(void);
 unsigned char ShouldActivateBerserkGorilla(void);
 unsigned char ShouldActivateMobiusTheFrostMonarch(void);
 void ActivateMobiusTheFrostMonarch(void);
@@ -155,8 +153,6 @@ unsigned char ShouldActivateJUNK_WARRIOR(void);
 void ActivateJUNK_WARRIOR(void);
 unsigned char ShouldActivateLEGENDARY_MAJU_GARZETT(void);
 void ActivateLEGENDARY_MAJU_GARZETT(void);
-unsigned char ShouldActivateLIGHT_SERPENT(void);
-void ActivateLIGHT_SERPENT(void);
 unsigned char ShouldActivateMAGICIAN_OF_DARK_ILLUSION(void);
 void ActivateMAGICIAN_OF_DARK_ILLUSION(void);
 unsigned char ShouldActivateREPTILIANNE_HYDRA(void);
@@ -167,8 +163,6 @@ unsigned char ShouldActivateREPTILIANNE_VIPER(void);
 void ActivateREPTILIANNE_VIPER(void);
 unsigned char ShouldActivateTHE_DARK_MAGICIANS(void);
 void ActivateTHE_DARK_MAGICIANS(void);
-unsigned char ShouldActivateTHE_WHITE_STONE_OF_LEGEND(void);
-void ActivateTHE_WHITE_STONE_OF_LEGEND(void);
 unsigned char ShouldActivateTIMEAEUS_THE_UNITED_MAGICAL_DRAGON(void);
 void ActivateTIMEAEUS_THE_UNITED_MAGICAL_DRAGON(void);
 unsigned char ShouldActivateVENNOMINON_THE_KING_OF_POISONOUS_SNAKES(void);
@@ -223,8 +217,6 @@ unsigned char ShouldActivateKNIGHT_OF_PENTACLES(void);
 void ActivateKNIGHT_OF_PENTACLES(void);
 unsigned char ShouldActivateNEO_SPACIAN_FLARE_SCARAB(void);
 void ActivateNEO_SPACIAN_FLARE_SCARAB(void);
-unsigned char ShouldActivateWULF_LIGHTSWORN_BEAST(void);
-void ActivateWULF_LIGHTSWORN_BEAST(void);
 static const PermanentEffectOverride sPermanentEffectOverrides[] __attribute__((section(".text"))) = {
   {
     .cardId = MILUS_RADIANT,
@@ -320,11 +312,6 @@ static const PermanentEffectOverride sPermanentEffectOverrides[] __attribute__((
     .cardId = ARSENAL_BUG,
     .shouldActivate = ShouldActivateArsenalBug,
     .activate = ActivateArsenalBug,
-  },
-  {
-    .cardId = BURNING_ALGAE,
-    .shouldActivate = ShouldActivateBurningAlgae,
-    .activate = ActivateBurningAlgae,
   },
   {
     .cardId = BERSERK_GORILLA,
@@ -517,11 +504,6 @@ static const PermanentEffectOverride sPermanentEffectOverrides[] __attribute__((
     .activate = ActivateLEGENDARY_MAJU_GARZETT,
   },
   {
-    .cardId = LIGHT_SERPENT,
-    .shouldActivate = ShouldActivateLIGHT_SERPENT,
-    .activate = ActivateLIGHT_SERPENT,
-  },
-  {
     .cardId = MAGICIAN_OF_DARK_ILLUSION,
     .shouldActivate = ShouldActivateMAGICIAN_OF_DARK_ILLUSION,
     .activate = ActivateMAGICIAN_OF_DARK_ILLUSION,
@@ -545,11 +527,6 @@ static const PermanentEffectOverride sPermanentEffectOverrides[] __attribute__((
     .cardId = THE_DARK_MAGICIANS,
     .shouldActivate = ShouldActivateTHE_DARK_MAGICIANS,
     .activate = ActivateTHE_DARK_MAGICIANS,
-  },
-  {
-    .cardId = THE_WHITE_STONE_OF_LEGEND,
-    .shouldActivate = ShouldActivateTHE_WHITE_STONE_OF_LEGEND,
-    .activate = ActivateTHE_WHITE_STONE_OF_LEGEND,
   },
   {
     .cardId = TIMEAEUS_THE_UNITED_MAGICAL_DRAGON,
@@ -685,11 +662,6 @@ static const PermanentEffectOverride sPermanentEffectOverrides[] __attribute__((
     .cardId = NEO_SPACIAN_FLARE_SCARAB,
     .shouldActivate = ShouldActivateNEO_SPACIAN_FLARE_SCARAB,
     .activate = ActivateNEO_SPACIAN_FLARE_SCARAB,
-  },
-  {
-    .cardId = WULF_LIGHTSWORN_BEAST,
-    .shouldActivate = ShouldActivateWULF_LIGHTSWORN_BEAST,
-    .activate = ActivateWULF_LIGHTSWORN_BEAST,
   },
 /* END PERMANENT EFFECT OVERRIDES */
 };

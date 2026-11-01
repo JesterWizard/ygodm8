@@ -104,7 +104,7 @@ static u8 BounceOpponentCardToHand(u8 fixedRow, u8 fixedCol)
     return FALSE;
 
   cardId = zone->id;
-  ClearZone(zone);
+  EffectEvent_ClearZoneNoSend(zone);
   InitHandSlotFromCard(gTurnHands[INACTIVE_DUELIST][empty], cardId);
   return TRUE;
 }
@@ -241,7 +241,7 @@ static u8 BounceFirstOppCardFor(u8 turnDuelist)
         if (empty < 0)
           return FALSE;
         cardId = zone->id;
-        ClearZone(zone);
+        EffectEvent_ClearZoneNoSend(zone);
         InitHandSlotFromCard(gTurnHands[oppTurn][empty], cardId);
         return TRUE;
       }

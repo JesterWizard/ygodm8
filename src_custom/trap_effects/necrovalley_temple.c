@@ -73,7 +73,7 @@ static void TryActivateNecrovalleyFromHandOrGy(void)
       slot->id = NECROVALLEY;
       slot->isFaceUp = TRUE;
       slot->isLocked = FALSE;
-      ClearZone(gTurnHands[INACTIVE_DUELIST][i]);
+      EffectEvent_ClearZoneNoSend(gTurnHands[INACTIVE_DUELIST][i]);
       return;
     }
   }

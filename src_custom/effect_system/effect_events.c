@@ -391,8 +391,11 @@ void EffectEvent_EmitBattleDestroys(u8 winnerDuelist, u16 cardId, struct DuelCar
 /* ON_SENT_TO_GY. The detection is the one the legacy Skull Invitation hook used (ClearZone of a field zone): a copy that
  * goes to or from a hand slot is not a send (EffectEvent_ShouldSuppressSentToGyOnCopy sets gSuppressSentToGyEvent in
  * CopyCard), and the AI simulation (gHideEffectText) reports nothing. The flag is read and cleared on every ClearZone, as
- * it always was. */
+ * it always was. A zone cleared for a return, a banish or a move is marked the same way (EffectEvent_ClearZoneNoSend). */
 extern u8 gSuppressSentToGyEvent;
+/* The cause of the send in progress (EFFECT_EVENT_SENT_BY_*), set by a sender right before its ClearZone. Read and cleared
+ * by the emit, so a stale value cannot reach a later send (the senders clear it again after their call). */
+extern u8 gSentToGyPendingCause;
 
 u8 EffectEvent_ShouldSuppressSentToGyOnCopy(const struct DuelCard *dst, const struct DuelCard *src)
 {
@@ -407,15 +410,29 @@ u8 EffectEvent_ShouldSuppressSentToGyOnCopy(const struct DuelCard *dst, const st
   return FALSE;
 }
 
+void EffectEvent_SetSentToGyCause(u8 causeFlags)
+{
+  gSentToGyPendingCause = causeFlags & EFFECT_EVENT_SENT_BY_MASK;
+}
+
+void EffectEvent_ClearZoneNoSend(struct DuelCard *zone)
+{
+  /* EffectEvent_EmitSentToGraveyard runs first in ClearZone and reads this flag before anything else. */
+  gSuppressSentToGyEvent = TRUE;
+  ClearZone(zone);
+}
+
 void EffectEvent_EmitSentToGraveyard(struct DuelCard *zone)
 {
   struct EffectEvent ev;
   u8 suppress = gSuppressSentToGyEvent;
+  u8 cause = gSentToGyPendingCause;
   u8 fixedDuelist;
   u8 fixedRow;
   u8 col;
 
   gSuppressSentToGyEvent = FALSE;
+  gSentToGyPendingCause = 0;
 
   if (suppress || gHideEffectText)
     return;
@@ -430,14 +447,38 @@ void EffectEvent_EmitSentToGraveyard(struct DuelCard *zone)
   ev.fixedRow = 0xFF;
   ev.col = 0xFF;
   ev.controller = fixedDuelist;
-  ev.flags = 0;
+  ev.flags = cause & EFFECT_EVENT_SENT_BY_MASK;
   ev.param = 0;
   ev.zone = zone;
 
   if (Duel_FindFixedZone(zone, &fixedRow, &col)) {
     ev.fixedRow = fixedRow;
     ev.col = col;
+    if (fixedRow == PLAYER_HAND)
+      ev.flags |= EFFECT_EVENT_SENT_FROM_HAND;
+    else if (fixedRow < PLAYER_HAND)
+      ev.flags |= EFFECT_EVENT_SENT_FROM_FIELD;
   }
+  EffectEvent_Emit(&ev);
+}
+
+void EffectEvent_EmitSentToGraveyardId(u16 cardId, u8 fixedDuelist, u8 flags)
+{
+  struct EffectEvent ev;
+
+  if (gHideEffectText || gAiSimInBatch)
+    return;
+  if (cardId == CARD_NONE || fixedDuelist > DUEL_OPPONENT)
+    return;
+
+  ev.type = EFFECT_EVENT_ON_SENT_TO_GY;
+  ev.cardId = cardId;
+  ev.fixedRow = 0xFF;
+  ev.col = 0xFF;
+  ev.controller = fixedDuelist;
+  ev.flags = flags & (EFFECT_EVENT_SENT_FROM_MASK | EFFECT_EVENT_SENT_BY_MASK);
+  ev.param = 0;
+  ev.zone = NULL;
   EffectEvent_Emit(&ev);
 }
 

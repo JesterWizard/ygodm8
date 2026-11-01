@@ -70,7 +70,7 @@ class TestGeneratorEncodings(unittest.TestCase):
                                 capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("position/token rejections ok (20 cases)", result.stdout)
-        self.assertIn("trigger samples ok (30 triggers", result.stdout)  # S7b adds ON_FLIP; LPG1 adds ON_LP_GAIN and ON_EFFECT_DAMAGE
+        self.assertIn("trigger samples ok (31 triggers", result.stdout)  # S7b adds ON_FLIP; LPG1 adds ON_LP_GAIN and ON_EFFECT_DAMAGE; STG1 adds ON_SENT_TO_GY
 
     def test_op_enum_and_c_enum_agree_and_sk_negate_stays_last(self):
         header = _read(EFFECT_SCRIPTS_H)
@@ -212,7 +212,7 @@ class TestLegacyRemoved(unittest.TestCase):
         tally = _read(TALLY_MD)
         for name in ("ryu_kishin_clown.c", "lekunga.c", "battle_mania.c", "ojama_trio.c"):
             self.assertNotIn(name, tally)
-        self.assertIn("- `885` effects", tally)  # POS1 removes three rows (890 - 3); SDP1 removes three rows (893 - 3); SMT1 removes seven rows (900 - 7); FK1 removes three rows (903 - 3); COIN1 removes three rows (906 - 3); CF1 removes five Chrysalis rows (911 - 5); SSP2 removes three rows (916 - 3); V4 removes seven rows (938 - 7)  # V3 removes seven rows (945 - 7)  # V2 removes seven rows (952 - 7)  # V1 removes seven rows (959 - 7)  # A1 removes seven rows (981 - 7)  # G10 removes five rows (1023 - 5)  # G9 removes ten rows (1033 - 10)  # G8 removes six rows (1039 - 6)  # G7 removes eight rows (1047 - 8)  # G6 removes nine rows (1056 - 9)  # G5 removes ten rows (1066 - 10)  # G4 removes eight rows (1074 - 8)  # C2 removes eight rows (1137 - 8)  # G1 removes six rows (1094 - 6)  # G2 removes seven rows (1088 - 7)
+        self.assertIn("- `881` effects", tally)  # STG1 removes four rows (885 - 4: Burning Algae, Light Serpent, The White Stone of Legend, Wulf); POS1 removes three rows (890 - 3); SDP1 removes three rows (893 - 3); SMT1 removes seven rows (900 - 7); FK1 removes three rows (903 - 3); COIN1 removes three rows (906 - 3); CF1 removes five Chrysalis rows (911 - 5); SSP2 removes three rows (916 - 3); V4 removes seven rows (938 - 7)  # V3 removes seven rows (945 - 7)  # V2 removes seven rows (952 - 7)  # V1 removes seven rows (959 - 7)  # A1 removes seven rows (981 - 7)  # G10 removes five rows (1023 - 5)  # G9 removes ten rows (1033 - 10)  # G8 removes six rows (1039 - 6)  # G7 removes eight rows (1047 - 8)  # G6 removes nine rows (1056 - 9)  # G5 removes ten rows (1066 - 10)  # G4 removes eight rows (1074 - 8)  # C2 removes eight rows (1137 - 8)  # G1 removes six rows (1094 - 6)  # G2 removes seven rows (1088 - 7)
 
 
 class TestRuntimeSource(unittest.TestCase):

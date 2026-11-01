@@ -154,7 +154,7 @@ static void ResolveServantTarget(u8 fixedRow, u8 fixedCol)
     oppFixed = sServantSummonerFixed == DUEL_PLAYER ? DUEL_OPPONENT : DUEL_PLAYER;
 
   cardId = target->id;
-  ClearZone(target);
+  EffectEvent_ClearZoneNoSend(target);
   ReturnCardToDeckTop(oppFixed, cardId);
   NotifyDynamicEquipFieldChanged();
   UpdateDuelGfxExceptField();

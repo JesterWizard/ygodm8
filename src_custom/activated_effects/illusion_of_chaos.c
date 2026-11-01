@@ -1,4 +1,5 @@
 #include "global.h"
+#include "effect_events.h"
 #include "common-chax.h"
 #include "constants/card_enums.h"
 #include "constants/card_ids.h"
@@ -119,7 +120,7 @@ static u8 PlaceOneHandCardOnDeckTop(u8 skipHandZone)
       continue;
 
     cardId = slot->id;
-    ClearZone(slot);
+    EffectEvent_ClearZoneNoSend(slot);
     ReturnCardToDeckTop(fixedDuelist, cardId);
     return TRUE;
   }

@@ -1,4 +1,5 @@
 #include "global.h"
+#include "effect_events.h"
 #include "common-chax.h"
 #include "constants/card_ids.h"
 #include "duel_helpers.h"
@@ -45,7 +46,7 @@ static void ReturnHandCardToDeck(u8 duelist, u8 handZone)
     return;
 
   deckSize = NumCardsInDeck(duelist);
-  ClearZone(handCard);
+  EffectEvent_ClearZoneNoSend(handCard);
 
   if (gDuelDecks[duelist].cardsDrawn > 0)
     gDuelDecks[duelist].cardsDrawn--;

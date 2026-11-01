@@ -1,4 +1,5 @@
 #include "global.h"
+#include "effect_events.h"
 #include "common-chax.h"
 #include "archlord_kristya.h"
 #include "constants/card_ids.h"
@@ -53,7 +54,7 @@ APPEND_TEXT void EffectFAVOURITE_CONTACT(void)
     struct DuelCard *zone = gFixedZones[row][col];
 
     if (zone != NULL && IsHeroOrNeosMaterial(zone->id)) {
-      ClearZone(zone);
+      EffectEvent_ClearZoneNoSend(zone);
       returned++;
     }
   }
@@ -61,7 +62,7 @@ APPEND_TEXT void EffectFAVOURITE_CONTACT(void)
   for (i = 0; i < MAX_ZONES_IN_ROW && returned < 2; i++) {
     if (gTurnHands[INACTIVE_DUELIST][i] != NULL
         && IsHeroOrNeosMaterial(gTurnHands[INACTIVE_DUELIST][i]->id)) {
-      ClearZone(gTurnHands[INACTIVE_DUELIST][i]);
+      EffectEvent_ClearZoneNoSend(gTurnHands[INACTIVE_DUELIST][i]);
       returned++;
     }
   }

@@ -44,7 +44,7 @@ static void ReturnZoneToExtraDeck(struct DuelCard *zone)
     return;
 
   cardId = zone->id;
-  ClearZone(zone);
+  EffectEvent_ClearZoneNoSend(zone);
   NotifyDynamicEquipFieldChanged();
   EffectEvent_EmitSimple(EFFECT_EVENT_ON_LEAVE_FIELD, cardId, NULL);
   EffectEvent_EmitSimple(EFFECT_EVENT_ON_FIELD_CHANGE, CARD_NONE, NULL);

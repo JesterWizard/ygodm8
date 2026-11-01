@@ -31,7 +31,7 @@ class TestTheGrandJupiter(unittest.TestCase):
         self.assertIn("zone->unkThree", source)
         self.assertIn("GRAND_JUPITER_END_PHASE_USED", source)
         self.assertIn("equipZone->id = monsterId", source)
-        self.assertIn("ClearZone(targetZone)", source)
+        self.assertIn("EffectEvent_ClearZoneNoSend(targetZone)", source)  # STG1: a move, not a send
 
     def test_end_phase_targets_equipped_backrow_monster(self):
         source = read("src_custom/activated_effects/the_grand_jupiter.c")

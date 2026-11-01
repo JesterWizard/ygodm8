@@ -744,6 +744,10 @@
       {
         "entry": "TRAP_ON_CARD_SENT_TO_GY",
         "note": "S5b: each time a monster is sent from the field to the Graveyard, its owner takes 500 damage. event_filter MONSTER: a Spell or Trap sent does nothing."
+      },
+      {
+        "entry": "TRAP_ON_CARD_SENT_TO_GY",
+        "note": "Fires only for a send from the field (EFFECT_EVENT_SENT_FROM_FIELD), as the printed text says: \"sent from the field to the Graveyard\". A hand discard, a summon from the hand, a Deck mill, a banish and a return do not fire it. The legacy hook fired for hand discards too; that is now refused."
       }
     ],
     "FELIS_LIGHTSWORN_ARCHER": [
@@ -1600,6 +1604,10 @@
       {
         "entry": "TRAP_ON_CARD_SENT_TO_GY",
         "note": "S5b: each time a card is sent from the field to the Graveyard, its owner takes 300 damage. Per copy: two face-up copies each deal it. Either side's backrow; a copy does not react to its own leaving."
+      },
+      {
+        "entry": "TRAP_ON_CARD_SENT_TO_GY",
+        "note": "Fires only for a send from the field (EFFECT_EVENT_SENT_FROM_FIELD), as the printed text says: \"sent from the field to the Graveyard\". A hand discard, a summon from the hand, a Deck mill, a banish and a return do not fire it. The legacy hook fired for hand discards too; that is now refused."
       }
     ],
     "SOLAR_FLARE_DRAGON": [
@@ -2071,6 +2079,30 @@
     "TREMENDOUS_FIRE": [
       {
         "note": "LPG1: afterSteps ResolveDarkRoomEffect removed (Dark Room of Nightmare's deferred trigger is gone; its ON_EFFECT_DAMAGE trigger now runs at the damage, inside this card's steps). The 1000 damage still runs as before. The Dark Room response can therefore show over Tremendous Fire's text box."
+      }
+    ],
+    "THE_WHITE_STONE_OF_LEGEND": [
+      {
+        "entry": "ON_SENT_TO_GY",
+        "note": "Sent to the Graveyard from any zone the event reports (the field, the player's hand, or the Deck by a mill). Its approved text has no zone limit. An opponent's hand discard is not reported (the opponent's hand is not a fixed zone, see ON_SENT_TO_GY). A banish or a return to the Deck is not a send. Replaces the legacy last-card hook (GetGraveCardAndClearGrave). The search is the Deck's Blue-Eyes White Dragon, the first match."
+      }
+    ],
+    "BURNING_ALGAE": [
+      {
+        "entry": "ON_SENT_TO_GY",
+        "note": "Any send to the Graveyard the event reports (see THE_WHITE_STONE_OF_LEGEND's note for the opponent's hand). The gain goes to the opponent of the card's owner (OPP, relative to the event's owner). Replaces the legacy last-card hook."
+      }
+    ],
+    "LIGHT_SERPENT": [
+      {
+        "entry": "ON_SENT_TO_GY",
+        "note": "from HAND only, as the approved text says (\"sent from the hand to your Graveyard\"). The legacy hook also fired for a send from the Deck, which the approved text does not give; the row's from bit refuses it. The Special Summon takes the card from the Graveyard by card_id (the card is the one just sent). The printed Synchro Material restriction is not part of this row and was not changed here."
+      }
+    ],
+    "WULF_LIGHTSWORN_BEAST": [
+      {
+        "entry": "ON_SENT_TO_GY",
+        "note": "from DECK only: a mill (Duel_MillTopDeckCards emits ON_SENT_TO_GY with FROM_DECK). The Deck-mill hook (TryApplyWulfAfterDeckMill, duel_helpers.c) is removed; the row is the Special Summon from the Graveyard by card_id. The printed Cannot be Normal Summoned/Set text is not part of this row and was not changed here."
       }
     ]
   }

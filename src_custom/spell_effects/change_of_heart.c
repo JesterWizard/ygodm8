@@ -1,4 +1,5 @@
 #include "global.h"
+#include "effect_events.h"
 #include "common-chax.h"
 #include "ameba.h"
 #include "archlord_kristya.h"
@@ -26,7 +27,7 @@ static void ChangeOfHeart_ResolveBody(void)
     gTurnZones[2][emptyZone]->unk4 = 2;
     SetPermStage(gTurnZones[2][emptyZone], PermStage(gTurnZones[1][highestAtkZone]));
     gTurnZones[2][emptyZone]->willChangeSides = 0;
-    ClearZone(gTurnZones[1][highestAtkZone]);
+    EffectEvent_ClearZoneNoSend(gTurnZones[1][highestAtkZone]);
 
     if (takenCardId != CARD_NONE)
       Duel_NotifyMonsterControlSwitched(takenCardId, newFixedRow);

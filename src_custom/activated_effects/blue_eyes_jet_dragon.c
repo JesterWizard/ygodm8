@@ -173,7 +173,7 @@ static u8 BounceZoneToOwnerHand(struct DuelCard *zone, u8 ownerTurn)
     if (empty < 0)
       return FALSE;
 
-    ClearZone(zone);
+    EffectEvent_ClearZoneNoSend(zone);
     InitHandSlotFromCard(gTurnHands[ownerTurn][empty], cardId);
     return TRUE;
   }

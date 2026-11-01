@@ -1,4 +1,5 @@
 #include "global.h"
+#include "effect_events.h"
 #include "common-chax.h"
 #include "constants/card_effect_texts.h"
 #include "constants/card_ids.h"
@@ -180,7 +181,7 @@ static u8 TryTakeBattleModeFromHandOrDeck(u8 turnDuelist)
   if (RowHasCardMatch(gTurnHands[turnDuelist], THE_WINGED_DRAGON_OF_RA_BATTLE_MODE)) {
     handZone = GetFirstCardMatchZoneId(gTurnHands[turnDuelist],
                                        THE_WINGED_DRAGON_OF_RA_BATTLE_MODE);
-    ClearZone(gTurnHands[turnDuelist][handZone]);
+    EffectEvent_ClearZoneNoSend(gTurnHands[turnDuelist][handZone]);
     return TRUE;
   }
 

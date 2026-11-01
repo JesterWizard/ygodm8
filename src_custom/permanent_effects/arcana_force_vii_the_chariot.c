@@ -1,4 +1,5 @@
 #include "global.h"
+#include "effect_events.h"
 #include "ameba.h"
 #include "arcana_force_coin.h"
 #include "arcana_force_vii_the_chariot.h"
@@ -104,7 +105,7 @@ static void GiveSelfToOpponent(struct DuelCard *self)
     dst->unkTwo = 0;
     dst->unk4 = 2;
     dst->willChangeSides = TRUE;
-    ClearZone(self);
+    EffectEvent_ClearZoneNoSend(self);
     Duel_NotifyMonsterZoneChanged(dst);
     Duel_NotifyMonsterControlSwitched(cardId, newFixedRow);
   }

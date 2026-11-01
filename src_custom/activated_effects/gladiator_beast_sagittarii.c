@@ -130,7 +130,7 @@ static void ShuffleSelfTagOut(struct DuelCard *self)
   struct DuelSummonOpts opts = Duel_DefaultSpecialSummonOpts(TRUE);
   u16 tagId;
 
-  ClearZone(self);
+  EffectEvent_ClearZoneNoSend(self);
   ReturnCardToDeckTop(fixedDuelist, cardId);
   Duel_ShuffleDeckFromDrawn(ACTIVE_DUELIST);
   NotifyDynamicEquipFieldChanged();

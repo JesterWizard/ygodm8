@@ -154,7 +154,7 @@ static void FinishMonsterRecovery(u8 fixedRow, u8 fixedCol)
 
   /* Target must still be on field (printed condition). */
   monsterId = target->id;
-  ClearZone(target);
+  EffectEvent_ClearZoneNoSend(target);
   NotifyDynamicEquipFieldChanged();
   Duel_NotifyFixedMonsterRowChanged(fixedRow);
   ReturnCardToDeck(ACTIVE_DUELIST, monsterId);
@@ -167,7 +167,7 @@ static void FinishMonsterRecovery(u8 fixedRow, u8 fixedCol)
       continue;
 
     cardId = handCard->id;
-    ClearZone(handCard);
+    EffectEvent_ClearZoneNoSend(handCard);
     ReturnCardToDeck(ACTIVE_DUELIST, cardId);
     handCount++;
   }

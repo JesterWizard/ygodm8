@@ -101,7 +101,7 @@ static u8 PutOtherLightswornFromHandOnDeckTop(u8 weissHandZone)
     if (!IsOtherLightswornCard(cardId))
       continue;
 
-    ClearZone(handSlot);
+    EffectEvent_ClearZoneNoSend(handSlot);
     ReturnCardToDeckTop(fixedDuelist, cardId);
     return TRUE;
   }

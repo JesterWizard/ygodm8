@@ -1,4 +1,5 @@
 #include "global.h"
+#include "effect_events.h"
 #include "common-chax.h"
 #include "archlord_kristya.h"
 #include "constants/card_ids.h"
@@ -133,7 +134,7 @@ static void ShuffleSelfTagOut(struct DuelCard *self)
   u16 cardId = self->id;
 
   /* Extra Deck return + Lv≤7 GB Fusion Extra SS need ED/Fusion APIs. */
-  ClearZone(self);
+  EffectEvent_ClearZoneNoSend(self);
   ReturnCardToDeckTop(fixedDuelist, cardId);
   Duel_ShuffleDeckFromDrawn(ACTIVE_DUELIST);
   NotifyDynamicEquipFieldChanged();

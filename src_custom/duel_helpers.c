@@ -84,7 +84,6 @@
 #include "blue_eyes_protect.h"
 #include "evil_hero_infernal_sniper.h"
 #include "jenis_lightsworn_mender.h"
-#include "wulf_lightsworn_beast.h"
 #include "weiss_lightsworn_archfiend.h"
 #include "garoth_lightsworn_warrior.h"
 #include "silent_magician_lv8.h"
@@ -699,7 +698,9 @@ enum DuelActionResult Duel_MillTopDeckCards(u8 duelist, u8 count, u8 updateGfx)
 
     gDuelDecks[fixedDuelist].cardsDrawn++;
 
-    TryApplyWulfAfterDeckMill(duelist, cardId);
+    /* ON_SENT_TO_GY from the Deck (a mill is an effect's send). A card's own Deck-mill effect is its ON_SENT_TO_GY row. */
+    EffectEvent_EmitSentToGraveyardId(cardId, fixedDuelist,
+                                      EFFECT_EVENT_SENT_FROM_DECK | EFFECT_EVENT_SENT_BY_EFFECT);
     TryApplyWeissAfterDeckMill(duelist, cardId);
     JenisLightswornMender_NoteDeckMill(fixedDuelist);
 
@@ -763,7 +764,9 @@ enum DuelActionResult Duel_DestroyZone(struct DuelCard *zone, u8 graveyardDuelis
 
   MarkElementalHeroCoreDestroyedFromField(zone);
   MarkTheSupremacySunDestroyedFromField(zone);
+  EffectEvent_SetSentToGyCause(EFFECT_EVENT_SENT_BY_EFFECT);
   ClearZoneAndSendMonToGraveyard(zone, graveyardDuelist);
+  EffectEvent_SetSentToGyCause(0);
   MaybeUpdateGfx(updateGfx);
 
   if (wasMonster)
@@ -818,7 +821,9 @@ enum DuelActionResult Duel_DestroyAllMonstersMatching(u8 turnRow, MonsterZonePre
     if (pred != NULL && pred(zone) != TRUE)
       continue;
 
+    EffectEvent_SetSentToGyCause(EFFECT_EVENT_SENT_BY_EFFECT);
     ClearZoneAndSendMonToGraveyard(zone, graveyardDuelist);
+    EffectEvent_SetSentToGyCause(0);
     result = DUEL_ACTION_OK;
 
     if (IsDuelOver() == TRUE)
@@ -849,7 +854,9 @@ enum DuelActionResult Duel_DestroyAllMonstersOfType(u8 turnRow, u8 monsterType, 
     if (!Duel_CardHasMonsterType(zone->id, monsterType))
       continue;
 
+    EffectEvent_SetSentToGyCause(EFFECT_EVENT_SENT_BY_EFFECT);
     ClearZoneAndSendMonToGraveyard(zone, graveyardDuelist);
+    EffectEvent_SetSentToGyCause(0);
     result = DUEL_ACTION_OK;
 
     if (IsDuelOver() == TRUE)
@@ -871,7 +878,9 @@ enum DuelActionResult Duel_DestroyAllInTurnRow(u8 turnRow, u8 graveyardDuelist, 
     if (zone->id == CARD_NONE || IsGodCard(zone->id))
       continue;
 
+    EffectEvent_SetSentToGyCause(EFFECT_EVENT_SENT_BY_EFFECT);
     ClearZoneAndSendMonToGraveyard(zone, graveyardDuelist);
+    EffectEvent_SetSentToGyCause(0);
     result = DUEL_ACTION_OK;
 
     if (IsDuelOver() == TRUE)
@@ -908,7 +917,9 @@ enum DuelActionResult Duel_DestroyMonstersInRowWithFinalAtkGte(u8 turnRow, u16 a
     if (Duel_GetZoneFinalAtk(zone) < atkMin)
       continue;
 
+    EffectEvent_SetSentToGyCause(EFFECT_EVENT_SENT_BY_EFFECT);
     ClearZoneAndSendMonToGraveyard(zone, graveyardDuelist);
+    EffectEvent_SetSentToGyCause(0);
     result = DUEL_ACTION_OK;
 
     if (IsDuelOver() == TRUE)
@@ -1010,7 +1021,9 @@ enum DuelActionResult Duel_DiscardFromHand(u8 duelist, u8 count, HandCardPredica
       return DUEL_ACTION_NO_TARGET;
 
     slot = ExpandedHand_ZoneAtHandRow(handRow, (u8)zone);
+    EffectEvent_SetSentToGyCause(EFFECT_EVENT_SENT_BY_EFFECT);
     ClearZoneAndSendMonToGraveyard(slot, duelist);
+    EffectEvent_SetSentToGyCause(0);
 
     if (IsDuelOver() == TRUE)
       return DUEL_ACTION_DUEL_OVER;
@@ -1037,7 +1050,9 @@ enum DuelActionResult Duel_DiscardRandomFromHand(u8 duelist, u8 count, u8 update
       return DUEL_ACTION_NO_TARGET;
 
     slot = ExpandedHand_ZoneAtHandRow(handRow, (u8)zone);
+    EffectEvent_SetSentToGyCause(EFFECT_EVENT_SENT_BY_EFFECT);
     ClearZoneAndSendMonToGraveyard(slot, duelist);
+    EffectEvent_SetSentToGyCause(0);
 
     if (IsDuelOver() == TRUE)
       return DUEL_ACTION_DUEL_OVER;
@@ -1065,7 +1080,9 @@ enum DuelActionResult Duel_DestroyAllHandCards(u8 duelist, u8 updateGfx)
     if (slot->id == CARD_NONE)
       continue;
 
+    EffectEvent_SetSentToGyCause(EFFECT_EVENT_SENT_BY_EFFECT);
     ClearZoneAndSendMonToGraveyard(slot, duelist);
+    EffectEvent_SetSentToGyCause(0);
     result = DUEL_ACTION_OK;
 
     if (IsDuelOver() == TRUE)
@@ -1089,7 +1106,9 @@ enum DuelActionResult Duel_DestroyAllHandCardsExceptGods(u8 duelist, u8 updateGf
     if (slot->id == CARD_NONE || IsGodCard(slot->id))
       continue;
 
+    EffectEvent_SetSentToGyCause(EFFECT_EVENT_SENT_BY_EFFECT);
     ClearZoneAndSendMonToGraveyard(slot, duelist);
+    EffectEvent_SetSentToGyCause(0);
     result = DUEL_ACTION_OK;
 
     if (IsDuelOver() == TRUE)
@@ -2951,7 +2970,7 @@ enum DuelActionResult Duel_SpecialSummonFromHand(u8 duelist, u16 cardId, HandCar
   monsterId = SixCardHand_ZoneAtHandRow(handRow, handZone)->id;
   if (monsterId == ELEMENTAL_HERO_ABSOLUTE_ZERO)
     MarkAbsoluteZeroHandSummonCleanup();
-  ClearZone(SixCardHand_ZoneAtHandRow(handRow, handZone));
+  EffectEvent_ClearZoneNoSend(SixCardHand_ZoneAtHandRow(handRow, handZone));
   result = PlaceMonsterFromId(duelist, monsterId, opts);
 
   if (relockHand)
@@ -2996,7 +3015,7 @@ enum DuelActionResult Duel_SpecialSummonFromHandZoneFor(u8 handDuelist, u8 summo
     return DUEL_ACTION_BLOCKED;
   if (monsterId == ELEMENTAL_HERO_ABSOLUTE_ZERO)
     MarkAbsoluteZeroHandSummonCleanup();
-  ClearZone(SixCardHand_ZoneAtHandRow(handRow, handZone));
+  EffectEvent_ClearZoneNoSend(SixCardHand_ZoneAtHandRow(handRow, handZone));
   result = PlaceMonsterFromId(summonDuelist, monsterId, opts);
 
   if (result == DUEL_ACTION_OK && IsDuelOver() == TRUE)
@@ -3144,7 +3163,7 @@ enum DuelActionResult Duel_NormalSummonFromHand(u8 duelist, u16 cardId, HandCard
 
   if (monsterId == ELEMENTAL_HERO_ABSOLUTE_ZERO)
     MarkAbsoluteZeroHandSummonCleanup();
-  ClearZone(SixCardHand_ZoneAtHandRow(handRow, handZone));
+  EffectEvent_ClearZoneNoSend(SixCardHand_ZoneAtHandRow(handRow, handZone));
   /* A summon with no tributes must not inherit a Tribute count left by an earlier summon (ON_SUMMON's TRIBUTE bit). */
   if (requiredTributes == 0)
     ClearPendingSummonTributeCount();
@@ -3214,7 +3233,7 @@ enum DuelActionResult Duel_BanishZone(struct DuelCard *zone, u8 updateGfx)
     return DUEL_ACTION_NO_TARGET;
 
   RemovedFromPlay_PushZone(zone);
-  ClearZone(zone);
+  EffectEvent_ClearZoneNoSend(zone);
   MaybeUpdateGfx(updateGfx);
 
   if (IsDuelOver() == TRUE)

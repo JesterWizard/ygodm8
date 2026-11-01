@@ -77,7 +77,7 @@ static u8 BounceOppZoneToHand(u8 controller, struct DuelCard *zone)
       return FALSE;
 
     cardId = zone->id;
-    ClearZone(zone);
+    EffectEvent_ClearZoneNoSend(zone);
     InitHandSlotFromCard(gTurnHands[oppTurn][empty], cardId);
     return TRUE;
   }

@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `885` effects
+- `881` effects
 
 ## Tally
 
@@ -69,7 +69,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Goddess Of Whim` | `src_custom/activated_effects/goddess_of_whim.c` |
 | `activated_effects` | `Giant Germ` | `src_custom/activated_effects/giant_germ.c` |
 | `activated_effects` | `Nimble Momonga` | `src_custom/activated_effects/nimble_momonga.c` |
-| `permanent_effects` | `Burning Algae` | `src_custom/permanent_effects/burning_algae.c` |
 | `activated_effects` | `Mask Of Darkness` | `src_custom/activated_effects/mask_of_darkness.c` |
 | `activated_effects` | `Princess Of Tsurugi` | `src_custom/activated_effects/princess_of_tsurugi.c` |
 | `activated_effects` | `Penguin Soldier` | `src_custom/activated_effects/penguin_soldier.c` |
@@ -432,7 +431,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Keeper Of Dragon Magic` | `src_custom/activated_effects/keeper_of_dragon_magic.c` |
 | `permanent_effects` | `Legendary Maju Garzett` | `src_custom/permanent_effects/legendary_maju_garzett.c` |
 | `spell_effects` | `Lev Shaddoll Fusion` | `src_custom/spell_effects/lev_shaddoll_fusion.c` |
-| `permanent_effects` | `Light Serpent` | `src_custom/permanent_effects/light_serpent.c` |
 | `trap_effects` | `Magician Navigation` | `src_custom/trap_effects/magician_navigation.c` |
 | `permanent_effects` | `Magician Of Dark Illusion` | `src_custom/permanent_effects/magician_of_dark_illusion.c` |
 | `trap_effects` | `Magicians Combination` | `src_custom/trap_effects/magicians_combination.c` |
@@ -480,7 +478,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `permanent_effects` | `The Dark Magicians` | `src_custom/permanent_effects/the_dark_magicians.c` |
 | `spell_effects` | `The Gaze Of Timaeus` | `src_custom/spell_effects/the_gaze_of_timaeus.c` |
 | `turn_effects` | `The White Stone Of Ancients` | `src_custom/turn_effects/the_white_stone_of_ancients.c` |
-| `permanent_effects` | `The White Stone Of Legend` | `src_custom/permanent_effects/the_white_stone_of_legend.c` |
 | `permanent_effects` | `Timeaeus The United Magical Dragon` | `src_custom/permanent_effects/timeaeus_the_united_magical_dragon.c` |
 | `activated_effects` | `Timeaus The United Dragon` | `src_custom/activated_effects/timeaus_the_united_dragon.c` |
 | `activated_effects` | `Tohushaddoll Grysta` | `src_custom/activated_effects/tohushaddoll_grysta.c` |
@@ -630,7 +627,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `trap_effects` | `Twilight Eraser` | `src_custom/trap_effects/twilight_eraser.c` |
 | `trap_effects` | `Vanquishing Light` | `src_custom/trap_effects/vanquishing_light.c` |
 | `activated_effects` | `Weiss Lightsworn Archfiend` | `src_custom/activated_effects/weiss_lightsworn_archfiend.c` |
-| `permanent_effects` | `Wulf Lightsworn Beast` | `src_custom/permanent_effects/wulf_lightsworn_beast.c` |
 | `trap_effects` | `All Out Attacks` | `src_custom/trap_effects/all_out_attacks.c` |
 | `activated_effects` | `Ancient Gear` | `src_custom/activated_effects/ancient_gear.c` |
 | `activated_effects` | `Ancient Gear Beast` | `src_custom/activated_effects/ancient_gear_beast.c` |

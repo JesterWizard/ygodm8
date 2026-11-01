@@ -1,4 +1,5 @@
 #include "global.h"
+#include "effect_events.h"
 #include "common-chax.h"
 #include "constants/card_ids.h"
 #include "constants/music_ids.h"
@@ -57,7 +58,7 @@ APPEND_TEXT void EffectPROPHECY(void)
     empty = FirstEmptyZoneInRow(gTurnHands[INACTIVE_DUELIST]);
     if (empty >= 0) {
       InitHandSlotFromCard(gTurnHands[INACTIVE_DUELIST][empty], cardId);
-      ClearZone(slot);
+      EffectEvent_ClearZoneNoSend(slot);
     }
   }
 

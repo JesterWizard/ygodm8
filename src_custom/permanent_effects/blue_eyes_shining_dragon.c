@@ -1,4 +1,5 @@
 #include "global.h"
+#include "effect_events.h"
 #include "common-chax.h"
 #include "duel_helpers.h"
 
@@ -67,7 +68,7 @@ static u8 TryAutoSummonBlueEyesShiningDragonForDuelist(u8 duelist) {
   ClearZoneAndSendMonToGraveyard2(summonZone, duelist);
   summonZone->id = BLUE_EYES_SHINING_DRAGON;
   InitLockedSpecialSummonZone(summonZone, opts);
-  ClearZone(gTurnHands[duelist][shiningHandCol]);
+  EffectEvent_ClearZoneNoSend(gTurnHands[duelist][shiningHandCol]);
 
   return TRUE;
 }

@@ -1,4 +1,5 @@
 #include "global.h"
+#include "effect_events.h"
 #include "common-chax.h"
 #include "ameba.h"
 #include "card_passives.h"
@@ -72,7 +73,7 @@ static void TakeControlOfMonsterZone(struct DuelCard *src)
     SetPermStage(dst, PermStage(src));
     ResetTempStage(dst);
     dst->willChangeSides = TRUE;
-    ClearZone(src);
+    EffectEvent_ClearZoneNoSend(src);
     Duel_NotifyMonsterControlSwitched(cardId, newFixedRow);
   }
 }

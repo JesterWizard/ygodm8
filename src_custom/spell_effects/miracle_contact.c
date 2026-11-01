@@ -1,4 +1,5 @@
 #include "global.h"
+#include "effect_events.h"
 #include "common-chax.h"
 #include "constants/card_ids.h"
 #include "constants/music_ids.h"
@@ -118,7 +119,7 @@ static void PayMiracleContactMaterials(const struct FusionMaterialSource *select
     if (selected[i].zone != NULL) {
       u16 cardId = selected[i].zone->id;
 
-      ClearZone(selected[i].zone);
+      EffectEvent_ClearZoneNoSend(selected[i].zone);
       ReturnCardToDeck(ACTIVE_DUELIST, cardId);
     } else if (selected[i].gyIndex != FUSION_GY_INDEX_NONE) {
       gyIndices[gyCount++] = selected[i].gyIndex;

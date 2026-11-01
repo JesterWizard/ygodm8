@@ -1,4 +1,5 @@
 #include "global.h"
+#include "effect_events.h"
 #include "common-chax.h"
 #include "constants/card_ids.h"
 #include "constants/music_ids.h"
@@ -67,7 +68,7 @@ static void ActivateGLADIATOR_NAUMACHIAZone(struct DuelCard *zone)
   for (i = 0; i < MAX_ZONES_IN_ROW; i++) {
     if (gTurnHands[INACTIVE_DUELIST][i] != NULL
         && IsGladiatorBeast(gTurnHands[INACTIVE_DUELIST][i]->id)) {
-      ClearZone(gTurnHands[INACTIVE_DUELIST][i]);
+      EffectEvent_ClearZoneNoSend(gTurnHands[INACTIVE_DUELIST][i]);
       shuffled = TRUE;
       break;
     }

@@ -1,4 +1,5 @@
 #include "global.h"
+#include "effect_events.h"
 #include "configs/runtime.h"
 #include "timed_duel.h"
 #include "debug_menu_timed_duel_layouts.h"
@@ -117,7 +118,7 @@ void TimedDuel_MarkCompleted(u8 index) {
 }
 
 static void TimedDuel_ApplyCardSlot(struct DuelCard *slot, const struct TimedDuelCardSlot *spec) {
-  ClearZone(slot);
+  EffectEvent_ClearZoneNoSend(slot);
   if (spec->cardId == CARD_NONE)
     return;
   slot->id = spec->cardId;

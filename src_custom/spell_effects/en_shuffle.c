@@ -286,7 +286,7 @@ static void FinishEnShuffle(u8 fixedRow, u8 fixedCol)
   }
 
   shuffledId = target->id;
-  ClearZone(target);
+  EffectEvent_ClearZoneNoSend(target);
   ReturnCardToDeck(FixedDuelistForTurnDuelist(ACTIVE_DUELIST), shuffledId);
   Duel_ShuffleDeckFromDrawn(ACTIVE_DUELIST);
   NotifyDynamicEquipFieldChanged();

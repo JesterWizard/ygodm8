@@ -90,7 +90,8 @@ GATED_GUARDS = {
 GATED_TRIGGERS = {"ON_SUMMON", "ON_STANDBY", "ON_END_PHASE", "ON_BATTLE_DESTROYS", "ON_BATTLE_DAMAGE", "ON_ANY_SPELL",
                   "ON_OPP_SUMMON", "ON_OPP_ACTIVATE", "ON_DESTROYED", "ON_BATTLE_DESTROYED",
                   "ON_ATTACK_DECLARED", "ON_ATTACKED", "ON_FLIP",  # S6b: the attack triggers are gated too; S7b: ON_FLIP
-                  "ON_LP_GAIN", "ON_EFFECT_DAMAGE"}  # LPG1: the LP triggers (the face-up monster or Spell guard)
+                  "ON_LP_GAIN", "ON_EFFECT_DAMAGE",  # LPG1: the LP triggers (the face-up monster or Spell guard)
+                  "ON_SENT_TO_GY"}  # STG1: the card's own send (the target gate)
 
 # Existing manifest rows that fire with no target (the gate would refuse them; their behaviour before S4a was the popup).
 FIRES_WITHOUT_TARGET = {"DOOM_VIRUS_DRAGON", "REPTILIANNE_GARDNA", "GRAVEKEEPERS_CHIEF", "YELLOW_GADGET", "RED_GADGET",

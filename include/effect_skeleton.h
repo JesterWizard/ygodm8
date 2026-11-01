@@ -434,6 +434,7 @@ struct EffectCtx;
 u8 EffectCond_SkeletonGate(struct EffectCtx *ctx);
 u8 EffectCond_SkelSelfEvent(struct EffectCtx *ctx);
 u8 EffectCond_SkelSelfSummoned(struct EffectCtx *ctx);
+u8 EffectCond_SkelSelfSentToGy(struct EffectCtx *ctx);
 u8 EffectCond_SkelStandby(struct EffectCtx *ctx);
 u8 EffectCond_SkelEndPhase(struct EffectCtx *ctx);
 u8 EffectCond_SkelOppActivate(struct EffectCtx *ctx);

@@ -1,4 +1,5 @@
 #include "global.h"
+#include "effect_events.h"
 #include "common-chax.h"
 #include "ameba.h"
 #include "constants/card_ids.h"
@@ -106,7 +107,7 @@ static void TakeControlOfMonsterZone(struct DuelCard *src)
     dst->unkTwo = 0;
     dst->unk4 = 2;
     dst->willChangeSides = TRUE;
-    ClearZone(src);
+    EffectEvent_ClearZoneNoSend(src);
     Duel_NotifyMonsterZoneChanged(dst);
     Duel_NotifyMonsterControlSwitched(cardId, newFixedRow);
   }

@@ -1,4 +1,5 @@
 #include "global.h"
+#include "effect_events.h"
 #include "common-chax.h"
 #include "constants/card_ids.h"
 #include "constants/music_ids.h"
@@ -71,7 +72,7 @@ static void ReturnHandCardToDeck(u8 turnDuelist, u8 handZone)
   if (cardId == CARD_NONE)
     return;
 
-  ClearZone(handCard);
+  EffectEvent_ClearZoneNoSend(handCard);
 
   if (gDuelDecks[fixedDuelist].cardsDrawn > 0)
     gDuelDecks[fixedDuelist].cardsDrawn--;

@@ -360,7 +360,7 @@ static void ShuffleSourceIntoDeck(const struct FusionMaterialSource *source)
 
   if (source->zone != NULL) {
     cardId = source->zone->id;
-    ClearZone(source->zone);
+    EffectEvent_ClearZoneNoSend(source->zone);
     ReturnCardToDeck(ACTIVE_DUELIST, cardId);
   } else if (source->gyIndex != FUSION_GY_INDEX_NONE) {
     cardId = GraveyardExpand_RemoveAtFixed(fixedDuelist, source->gyIndex);

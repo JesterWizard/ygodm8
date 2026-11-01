@@ -349,7 +349,7 @@ _kernel_malloc_ewram gDeferGraveyardDrawBattleResolve, 1
 _kernel_malloc_ewram gPendingGraveyardDrawFixedDuelist, 1
 @ TRUE when the most recent graveyard sentinel write came from a field zone, not hand.
 _kernel_malloc_ewram gGraveyardSendWasFromField, 1
-@ TRUE when the next field ClearZone came from a return-to-hand copy, not destruction (no ON_SENT_TO_GY event; effect_events.c).
+@ TRUE for the next ClearZone that is not a send (a copy to or from a hand slot, or EffectEvent_ClearZoneNoSend): no ON_SENT_TO_GY (effect_events.c).
 _kernel_malloc_ewram gSuppressSentToGyEvent, 1
 _kernel_malloc_ewram gElementalHeroFlashBattleDestroyPending, 1
 
@@ -632,3 +632,6 @@ _kernel_malloc_ewram gTrapWindowKind, 1
 @ Skeleton Special Summon marks (effect_special_summon.c): u8[2][MAX_ZONES_IN_ROW], row 0 = player monster row. 1 = the
 @ monster in the fixed cell was Special Summoned (filter "special_summoned", Jowgen).
 _kernel_malloc_ewram_array gEffectSpecialSummoned, 0xA
+@ The cause of the ClearZone send in progress (EFFECT_EVENT_SENT_BY_BATTLE 0x10 / _BY_EFFECT 0x20; effect_events.c). Set
+@ right before a sender's ClearZone and read and cleared by EffectEvent_EmitSentToGraveyard (1 byte, 0 = no known cause).
+_kernel_malloc_ewram gSentToGyPendingCause, 1

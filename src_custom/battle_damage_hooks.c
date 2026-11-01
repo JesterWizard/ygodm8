@@ -482,7 +482,9 @@ void CheckGraveyardAndLoserFlags__Replacement(void) {
       MarkTheSupremacySunDestroyedFromField(zone);
       EffectEvent_EmitSimple(EFFECT_EVENT_ON_BATTLE_DESTROY, zone->id, zone);
       EffectEvent_EmitSimple(EFFECT_EVENT_ON_LEAVE_FIELD, zone->id, zone);
+      EffectEvent_SetSentToGyCause(EFFECT_EVENT_SENT_BY_BATTLE);
       ClearZoneAndSendMonToGraveyard2(zone, 0);
+      EffectEvent_SetSentToGyCause(0);
       if ((sActionData.flags & 2) == 0)
         EmitBattleDestroysFor(DUEL_OPPONENT, gFixedZones[sActionData.opponentMonsterRow][sActionData.unk16],
                               destroyedId, DUEL_PLAYER);
@@ -504,7 +506,9 @@ void CheckGraveyardAndLoserFlags__Replacement(void) {
       MarkTheSupremacySunDestroyedFromField(zone);
       EffectEvent_EmitSimple(EFFECT_EVENT_ON_BATTLE_DESTROY, zone->id, zone);
       EffectEvent_EmitSimple(EFFECT_EVENT_ON_LEAVE_FIELD, zone->id, zone);
+      EffectEvent_SetSentToGyCause(EFFECT_EVENT_SENT_BY_BATTLE);
       ClearZoneAndSendMonToGraveyard2(zone, 1);
+      EffectEvent_SetSentToGyCause(0);
       if ((sActionData.flags & 1) == 0)
         EmitBattleDestroysFor(DUEL_PLAYER, gFixedZones[sActionData.playerMonsterRow][sActionData.unkA],
                               destroyedId, DUEL_OPPONENT);

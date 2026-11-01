@@ -469,6 +469,11 @@ TRIGGER_SPECS = {
                                 "EffectCond_SkelSelfEvent", False),
     "ON_BATTLE_DESTROYED": TriggerSpec("MANIFEST", None, (("TRIGGER", "ON_BATTLE_DESTROY"),),
                                        "EffectCond_SkelSelfEvent", False),
+    # A send of this card to the Graveyard (EFFECT_EVENT_ON_SENT_TO_GY, the event's cardId is the owner): from the field, the
+    # hand or the Deck (a mill), by battle or effect. "from" and "cause" (optional) narrow it; a banish or a return does not
+    # fire it. ON_DESTROYED and ON_BATTLE_DESTROYED may not share the card (the same send would fire both).
+    "ON_SENT_TO_GY": TriggerSpec("MANIFEST", None, (("TRIGGER", "ON_SENT_TO_GY"),),
+                                 "EffectCond_SkelSelfSentToGy", False),
     "ON_STANDBY": TriggerSpec("MANIFEST", None, (("TRIGGER", "ON_TURN_STANDBY"),),
                               "EffectCond_SkelStandby", False),
     "ON_END_PHASE": TriggerSpec("MANIFEST", None, (("TRIGGER", "ON_TURN_STANDBY"),),
@@ -563,7 +568,8 @@ REQUIRE_TRIGGERS = frozenset({"ACTIVATE", "IGNITION", "TRAP_ON_ATTACK"}) | TRAP_
 # not here. The gate also lets SK_REQUIRE through on these triggers (REQUIRE_TRIGGERS).
 GATED_TRIGGERS = frozenset({"ON_SUMMON", "ON_FLIP", "ON_STANDBY", "ON_END_PHASE", "ON_BATTLE_DESTROYS", "ON_BATTLE_DAMAGE",
                             "ON_ANY_SPELL", "ON_OPP_SUMMON", "ON_OPP_ACTIVATE", "ON_DESTROYED",
-                            "ON_BATTLE_DESTROYED", "ON_ATTACK_DECLARED", "ON_ATTACKED", "ON_LP_GAIN", "ON_EFFECT_DAMAGE"})
+                            "ON_BATTLE_DESTROYED", "ON_ATTACK_DECLARED", "ON_ATTACKED", "ON_LP_GAIN", "ON_EFFECT_DAMAGE",
+                            "ON_SENT_TO_GY"})
 REQUIRE_TRIGGERS = REQUIRE_TRIGGERS | GATED_TRIGGERS
 
 # Trigger rows that carry a trap-window flag. The window check (Effect_TrapAttackWindowShouldActivate) reads
@@ -585,12 +591,22 @@ OPT_OVERRIDABLE_TRIGGERS = frozenset({"IGNITION"})
 
 # Keys only a trigger entry may use.
 TRIGGER_ONLY_KEYS = frozenset({"trigger", "opt", "show_text", "stays_on_field", "fires_without_target",
-                               "event_filter", "timing", "while", "summon_mode", "who"})
+                               "event_filter", "timing", "while", "summon_mode", "who", "from", "cause"})
 
 # "summon_mode" (ON_SUMMON and ON_OPP_SUMMON only): the row fires only for a summon of that mode. Each value is an
 # EFFECT_SUMMON_* bit (include/effect_events.h); ev.flags holds the bits of the summon. A row with no key fires for any summon.
 SUMMON_MODE_TRIGGERS = frozenset({"ON_SUMMON", "ON_OPP_SUMMON"})
 SUMMON_MODE_BITS = {"NORMAL": 0x01, "TRIBUTE": 0x02, "SPECIAL": 0x04, "FUSION": 0x08, "SYNCHRO": 0x10}
+
+# "from" and "cause" (ON_SENT_TO_GY only): the row fires only for a send that holds one of the named bits (a list is any of
+# them). The bits are the EFFECT_EVENT_SENT_* flags (include/effect_events.h); a row stores the from bits in the low three
+# bits of its summonMode byte and the cause bits in 0x30, so no table column is added.
+SENT_TO_GY_TRIGGER = "ON_SENT_TO_GY"
+SENT_TO_GY_FROM_BITS = {"FIELD": 0x01, "HAND": 0x02, "DECK": 0x04}
+SENT_TO_GY_CAUSE_BITS = {"BATTLE": 0x10, "EFFECT": 0x20}
+SENT_TO_GY_KEYS = frozenset({"from", "cause"})
+# Triggers that fire on the same destruction as ON_SENT_TO_GY: a card may not carry both.
+SENT_TO_GY_DOUBLE_FIRE = frozenset({"ON_DESTROYED", "ON_BATTLE_DESTROYED"})
 
 # "while" (any scripts entry with a trigger): one condition that the row needs to hold. Exactly one key per entry.
 # Each key maps to an EFFECT_WHILE_* kind (include/effect.h); the bool forms take true only. Effect_WhileHolds reads it.
@@ -2061,6 +2077,29 @@ def _check_highest_atk_step(step: dict, card_id: str) -> None:
         raise SystemExit(f"{where}: highest_atk takes no pick and no target")
 
 
+def _sent_to_gy_bits(value, table: dict, key: str, where: str) -> int:
+    """The bits of one "from" / "cause" value: a name or a list of names (any of them)."""
+    names = value if isinstance(value, list) else [value]
+    if not names or any(not isinstance(n, str) for n in names):
+        raise SystemExit(f"{where}: {key} must be a name or a non-empty list of names, got {value!r}")
+    bits = 0
+    for n in names:
+        if n not in table:
+            raise SystemExit(f"{where}: {key} must be one of {sorted(table)}, got {n!r}")
+        bits |= table[n]
+    return bits
+
+
+def _sent_to_gy_mode(s: dict, where: str) -> int:
+    """The summonMode byte of an ON_SENT_TO_GY row: from bits | cause bits (0 for a row with neither key)."""
+    mode = 0
+    if "from" in s:
+        mode |= _sent_to_gy_bits(s["from"], SENT_TO_GY_FROM_BITS, "from", where)
+    if "cause" in s:
+        mode |= _sent_to_gy_bits(s["cause"], SENT_TO_GY_CAUSE_BITS, "cause", where)
+    return mode
+
+
 def _expand_trigger_entry(s: dict, where: str) -> dict:
     """Normalised copy of a trigger entry: effective kind, SHOW_TEXT / SK_DESTROY_SELF / END added."""
     unknown = set(s) - TRIGGER_ENTRY_KEYS
@@ -2091,6 +2130,10 @@ def _expand_trigger_entry(s: dict, where: str) -> dict:
         if s["summon_mode"] not in SUMMON_MODE_BITS:
             raise SystemExit(f"{where}: summon_mode must be one of {sorted(SUMMON_MODE_BITS)}, got "
                              f"{s['summon_mode']!r}")
+    if SENT_TO_GY_KEYS & set(s):
+        if trigger != SENT_TO_GY_TRIGGER:
+            raise SystemExit(f"{where}: from / cause are only for {SENT_TO_GY_TRIGGER}, not {trigger}")
+        _sent_to_gy_mode(s, where)
     if "who" in s and trigger not in LP_WHO_TRIGGERS:
         raise SystemExit(f"{where}: who (a trigger key) is only for {sorted(LP_WHO_TRIGGERS)}, not {trigger}")
     if trigger in LP_WHO_TRIGGERS:
@@ -2204,7 +2247,8 @@ def _expand_trigger_entry(s: dict, where: str) -> dict:
         "_while": _while_value(s["while"], where) if "while" in s else None,
         "_trigger": trigger,
         "_event_filter": s.get("event_filter"),
-        "_summon_mode": SUMMON_MODE_BITS[s["summon_mode"]] if "summon_mode" in s else 0,
+        "_summon_mode": (SUMMON_MODE_BITS[s["summon_mode"]] if "summon_mode" in s
+                         else _sent_to_gy_mode(s, where) if trigger == SENT_TO_GY_TRIGGER else 0),
         "_who": s.get("who"),
         "_stays": bool(s.get("stays_on_field", False)),
         "_fires": bool(s.get("fires_without_target", False)),
@@ -2490,6 +2534,9 @@ def check_card_entries(expanded: list[dict]) -> None:
             if names.count(name) > 1:
                 raise SystemExit(f"scripts ({card}): two entries with trigger {name}; "
                                  f"each trigger may appear once per card")
+        if SENT_TO_GY_TRIGGER in names and SENT_TO_GY_DOUBLE_FIRE & set(names):
+            raise SystemExit(f"scripts ({card}): ON_SENT_TO_GY and a destroy trigger on one card would both fire for the "
+                             f"same destruction; use one of them")
         if "ON_DESTROYED" in names and "ON_BATTLE_DESTROYED" in names:
             raise SystemExit(f"scripts ({card}): ON_DESTROYED already covers battle destruction; "
                              f"use one of them")
@@ -3037,6 +3084,8 @@ SKELETON_SAMPLE_SCRIPT = {
 
 # One in-memory trigger entry per trigger (card ids are real; nothing is written to disk).
 SKELETON_TRIGGER_SAMPLES = [
+    {"cardId": "THE_WHITE_STONE_OF_LEGEND", "trigger": "ON_SENT_TO_GY", "from": ["FIELD", "HAND"], "cause": "EFFECT",
+     "steps": [{"op": "SK_SEARCH", "count": 1, "filter": {"card_id": "BLUE_EYES_WHITE_DRAGON"}}]},
     {"cardId": "FIRE_PRINCESS", "trigger": "ON_LP_GAIN", "who": "SELF",
      "steps": [{"op": "SK_CHANGE_LP", "who": "OPP", "amount": {"from": "EVENT", "sign": -1, "mul": 1}}]},
     {"cardId": "DARK_ROOM_OF_NIGHTMARE", "kind": "SPELL", "trigger": "ON_EFFECT_DAMAGE", "who": "OPP",
@@ -3744,6 +3793,7 @@ MONSTER_EVENT_ROW_WANT = {
     "TRAP_ON_ANY_SPELL": ("EFFECT_EVENT_ON_CARD_ACTIVATE", True),
     "TRAP_ON_CARD_SENT_TO_GY": ("EFFECT_EVENT_ON_SENT_TO_GY", True),
     "ON_FLIP": ("EFFECT_EVENT_ON_FLIP", False),
+    "ON_SENT_TO_GY": ("EFFECT_EVENT_ON_SENT_TO_GY", False),
 }
 
 
@@ -4156,6 +4206,7 @@ def check_skeleton_sample() -> int:
     check_summon_list_and_except_self()
     check_tribute_count()
     check_summon_mode()
+    check_sent_to_gy_self()
     check_skip_draw_rejections()
     return 0
 
@@ -5234,6 +5285,63 @@ def check_summon_mode() -> None:
     else:
         raise SystemExit("unknown summon_mode was accepted; it must be rejected")
     print(f"summon_mode ok ({len(SUMMON_MODE_OK)} values)")
+
+
+# ON_SENT_TO_GY (the card's own send): from / cause narrow the send; a bad value, a from or cause on another trigger, and a
+# destroy trigger on the same card are refused. The row is one EFFECT_EVENT_ON_SENT_TO_GY row, not per copy.
+SENT_TO_GY_STEP = [{"op": "SK_SEARCH", "count": 1, "filter": {"card_id": "BLUE_EYES_WHITE_DRAGON"}}]
+SENT_TO_GY_REJECTS = [
+    ({"cardId": "SUMMONED_SKULL", "trigger": "ON_SUMMON", "from": "HAND", "steps": SENT_TO_GY_STEP},
+     "from / cause are only for ON_SENT_TO_GY"),
+    ({"cardId": "THE_WHITE_STONE_OF_LEGEND", "trigger": "ON_SENT_TO_GY", "from": "GRAVEYARD", "steps": SENT_TO_GY_STEP},
+     "from must be one of"),
+    ({"cardId": "THE_WHITE_STONE_OF_LEGEND", "trigger": "ON_SENT_TO_GY", "cause": "SACRIFICE", "steps": SENT_TO_GY_STEP},
+     "cause must be one of"),
+    ({"cardId": "THE_WHITE_STONE_OF_LEGEND", "trigger": "ON_SENT_TO_GY", "from": [], "steps": SENT_TO_GY_STEP},
+     "from must be a name or a non-empty list"),
+    ({"cardId": "THE_WHITE_STONE_OF_LEGEND", "trigger": "ON_SENT_TO_GY", "summon_mode": "NORMAL", "steps": SENT_TO_GY_STEP},
+     "summon_mode is only for"),
+]
+
+
+def check_sent_to_gy_self() -> None:
+    """ON_SENT_TO_GY: from / cause render their bits in summonMode (from 0x01 FIELD, 0x02 HAND, 0x04 DECK; cause 0x10 BATTLE,
+    0x20 EFFECT); a row without them renders 0; the rejects raise; one row per card, not per copy; a destroy trigger on the
+    same card is refused."""
+    entry = {"cardId": "THE_WHITE_STONE_OF_LEGEND", "trigger": "ON_SENT_TO_GY", "from": ["FIELD", "HAND"],
+             "cause": "EFFECT", "steps": SENT_TO_GY_STEP}
+    block = _struct_block(render_scripts_table([entry], "in-memory ON_SENT_TO_GY sample"), "THE_WHITE_STONE_OF_LEGEND")
+    if block[-1].strip() != "35,":
+        raise SystemExit(f"ON_SENT_TO_GY from FIELD|HAND cause EFFECT should render 35, got {block[-1]!r}")
+    plain = dict(entry)
+    del plain["from"], plain["cause"]
+    block = _struct_block(render_scripts_table([plain], "in-memory ON_SENT_TO_GY any"), "THE_WHITE_STONE_OF_LEGEND")
+    if block[-1].strip() != "0,":
+        raise SystemExit(f"ON_SENT_TO_GY with no from / cause should render 0, got {block[-1]!r}")
+    deck = dict(entry, **{"from": "DECK", "cause": ["BATTLE", "EFFECT"]})
+    block = _struct_block(render_scripts_table([deck], "in-memory ON_SENT_TO_GY deck"), "THE_WHITE_STONE_OF_LEGEND")
+    if block[-1].strip() != "52,":
+        raise SystemExit(f"ON_SENT_TO_GY from DECK cause BATTLE|EFFECT should render 52, got {block[-1]!r}")
+    rows, _ = build_registry_rows({"scripts": [entry], "effects": []})
+    if len(rows) != 1 or rows[0].code != "EFFECT_EVENT_ON_SENT_TO_GY" or "EFFECT_FLAG_PER_COPY" in rows[0].flags:
+        raise SystemExit(f"ON_SENT_TO_GY registry row is wrong: {[(r.code, r.flags) for r in rows]}")
+    for bad, fragment in SENT_TO_GY_REJECTS:
+        try:
+            render_scripts_table([bad], "in-memory ON_SENT_TO_GY rejection")
+        except SystemExit as exc:
+            if fragment not in str(exc):
+                raise SystemExit(f"ON_SENT_TO_GY {bad}: message {exc} lacks {fragment!r}")
+            continue
+        raise SystemExit(f"ON_SENT_TO_GY {bad} was accepted; it must be rejected")
+    both = [{"cardId": "THE_WHITE_STONE_OF_LEGEND", "trigger": "ON_DESTROYED", "steps": SENT_TO_GY_STEP}, entry]
+    try:
+        render_scripts_table(both, "in-memory ON_SENT_TO_GY with ON_DESTROYED")
+    except SystemExit as exc:
+        if "ON_SENT_TO_GY and a destroy trigger" not in str(exc):
+            raise SystemExit(f"ON_SENT_TO_GY + ON_DESTROYED: message {exc} lacks the fragment")
+    else:
+        raise SystemExit("ON_SENT_TO_GY with ON_DESTROYED on one card was accepted; it must be rejected")
+    print(f"sent to GY ok ({len(SENT_TO_GY_REJECTS)} rejects)")
 
 
 def main() -> int:

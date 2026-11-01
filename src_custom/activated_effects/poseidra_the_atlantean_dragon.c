@@ -123,7 +123,7 @@ static u8 BounceBackrowToOwnerHand(struct DuelCard *zone, u8 turnDuelist)
     return FALSE;
 
   cardId = zone->id;
-  ClearZone(zone);
+  EffectEvent_ClearZoneNoSend(zone);
   InitHandSlotFromCard(gTurnHands[turnDuelist][empty], cardId);
   return TRUE;
 }

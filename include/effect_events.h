@@ -28,9 +28,11 @@ enum EffectEventId {
   /* A battle destroyed a monster and the other side's monster survived: controller = the battle winner's duelist
    * (fixed); cardId / zone = the winner. Not emitted when both monsters were destroyed. */
   EFFECT_EVENT_ON_BATTLE_DESTROYS,
-  /* A card left a field zone for the Graveyard (ClearZone, effect_events.c): controller = the card's owner (fixed); cardId /
-   * zone = the card (its zone still holds it when the event is emitted); fixedRow / col = its field zone. Not emitted for a
-   * copy to or from a hand slot, nor in the AI simulation. */
+  /* A card was sent to the Graveyard (EffectEvent_EmitSentToGraveyard, from ClearZone; EffectEvent_EmitSentToGraveyardId for a
+   * Deck mill): controller = the card's owner (fixed); cardId = the card; zone = the card's zone (still holding it) or NULL for
+   * a mill; fixedRow / col = its fixed zone (none for a mill). ev.flags: EFFECT_EVENT_SENT_FROM_* (where it was) and
+   * EFFECT_EVENT_SENT_BY_* (why, when known). Not for a copy to or from a hand slot, a banish, a return to the Deck or hand, or a
+   * move (those clear their zone with EffectEvent_ClearZoneNoSend). Not emitted in the AI simulation. */
   EFFECT_EVENT_ON_SENT_TO_GY,
   /* An attack was declared (the attack flow, after the attack window): cardId / zone / fixedRow / col = the attack target
    * (the defender; cardId CARD_NONE and zone NULL for a direct attack); controller = the defender's duelist (fixed). The
@@ -54,6 +56,16 @@ enum EffectEventId {
 #define EFFECT_EVENT_BATTLE_DIRECT 0x01
 /* EFFECT_EVENT_ON_ATTACKED flags: the event is emitted after the battle (damage calculation done). */
 #define EFFECT_EVENT_ATTACK_AFTER_DAMAGE 0x02
+/* EFFECT_EVENT_ON_SENT_TO_GY flags. FROM: the zone the card left (a mill is FROM_DECK). BY: the cause, when the sender knows it
+ * (EffectEvent_SetSentToGyCause); a send with neither bit has no known cause. A row's "from" and "cause" keys (ON_SENT_TO_GY)
+ * are these bits in the row's summonMode byte: from in the low three bits, cause in 0x30 (tools/generate_effect_scripts.py). */
+#define EFFECT_EVENT_SENT_FROM_FIELD 0x01
+#define EFFECT_EVENT_SENT_FROM_HAND  0x02
+#define EFFECT_EVENT_SENT_FROM_DECK  0x04
+#define EFFECT_EVENT_SENT_BY_BATTLE  0x10
+#define EFFECT_EVENT_SENT_BY_EFFECT  0x20
+#define EFFECT_EVENT_SENT_FROM_MASK  0x07
+#define EFFECT_EVENT_SENT_BY_MASK    0x30
 /* EFFECT_EVENT_ON_LP_LOSS / ON_LP_GAIN flags: the change was an effect's (a card effect's damage or gain, or a cost paid
  * through Duel_ChangeLp), not battle damage. Set for the loss of an effect damage action (ids 8 and 9). */
 #define EFFECT_EVENT_LP_EFFECT 0x01
@@ -100,8 +112,19 @@ void EffectEvent_EmitBattleDamage(u8 damagedDuelist, s32 damage, u16 cardId, str
  * the fixed duelist loserDuelist; the loser is cleared before the event is emitted). */
 void EffectEvent_EmitBattleDestroys(u8 winnerDuelist, u16 cardId, struct DuelCard *zone, u16 loserCardId,
                                     u8 loserDuelist);
-/* ON_SENT_TO_GY, from ClearZone (before the zone is cleared). Only the field zones of a duelist are reported. */
+/* ON_SENT_TO_GY, from ClearZone (before the zone is cleared). The zone's fixed row gives FROM_FIELD or FROM_HAND (the
+ * player's hand; an opponent's hand is not a fixed zone, so its cards report nothing). The pending cause (below) gives BY_*.
+ * A copy to or from a hand slot (CopyCard) and a zone cleared with EffectEvent_ClearZoneNoSend report nothing. */
 void EffectEvent_EmitSentToGraveyard(struct DuelCard *zone);
+/* Sends a card from the Deck top (a mill, Duel_MillTopDeckCards) to fixedDuelist's Graveyard: no zone, so the event has no
+ * zone and no fixed zone. flags: EFFECT_EVENT_SENT_FROM_DECK, and a BY_* bit. Not in the AI simulation. */
+void EffectEvent_EmitSentToGraveyardId(u16 cardId, u8 fixedDuelist, u8 flags);
+/* The cause of the next ClearZone's send (EFFECT_EVENT_SENT_BY_BATTLE or _BY_EFFECT; 0 clears it). Set around a sender
+ * (battle, Duel_DestroyZone, a discard, SK_SEND_SELF_TO_GY) and read and cleared by EffectEvent_EmitSentToGraveyard. */
+void EffectEvent_SetSentToGyCause(u8 causeFlags);
+/* ClearZone of a card that does not go to the Graveyard (a return to the hand or Deck, a banish, a move, a control change).
+ * The next ON_SENT_TO_GY is suppressed (the same flag CopyCard sets). */
+void EffectEvent_ClearZoneNoSend(struct DuelCard *zone);
 /* Attack flow (the four attack call sites, see documentation/effect-data-system.md "Attack triggers"). defender is NULL for a
  * direct attack. The attacker is the attack window's origin (gTrapEffectData), set before these are called. Nothing is
  * emitted in the AI simulation (gHideEffectText).

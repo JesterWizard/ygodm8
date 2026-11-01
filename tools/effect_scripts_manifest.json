@@ -1729,7 +1729,11 @@
     {"cardId": "THE_EXECUTOR_OF_THE_UNDERWORLD_PLUTO", "trigger": "IGNITION", "steps": [{"op": "SK_BANISH", "who": "SELF", "zone": "GRAVEYARD", "count": 1, "exact": true, "filter": {"card_kind": "MONSTER"}}, {"op": "SK_CHANGE_POSITION", "who": "BOTH", "count": 1, "position": "FACE_DOWN_DEFENSE", "pick": true, "filter": {"card_kind": "MONSTER", "color": "EFFECT", "face_up_only": true}}]},
     {"cardId": "FIRE_PRINCESS", "trigger": "ON_LP_GAIN", "who": "SELF", "steps": [{"op": "SK_CHANGE_LP", "who": "OPP", "amount": -500}]},
     {"cardId": "DARK_ROOM_OF_NIGHTMARE", "kind": "SPELL", "trigger": "ACTIVATE", "stays_on_field": true, "steps": []},
-    {"cardId": "DARK_ROOM_OF_NIGHTMARE", "kind": "SPELL", "trigger": "ON_EFFECT_DAMAGE", "who": "OPP", "steps": [{"op": "SK_CHANGE_LP", "who": "OPP", "amount": -300}]}
+    {"cardId": "DARK_ROOM_OF_NIGHTMARE", "kind": "SPELL", "trigger": "ON_EFFECT_DAMAGE", "who": "OPP", "steps": [{"op": "SK_CHANGE_LP", "who": "OPP", "amount": -300}]},
+    {"cardId": "THE_WHITE_STONE_OF_LEGEND", "trigger": "ON_SENT_TO_GY", "steps": [{"op": "SK_SEARCH", "count": 1, "filter": {"card_id": "BLUE_EYES_WHITE_DRAGON"}}]},
+    {"cardId": "BURNING_ALGAE", "trigger": "ON_SENT_TO_GY", "steps": [{"op": "SK_CHANGE_LP", "who": "OPP", "amount": 1000}]},
+    {"cardId": "LIGHT_SERPENT", "trigger": "ON_SENT_TO_GY", "from": "HAND", "steps": [{"op": "SK_SPECIAL_SUMMON", "from": "GRAVEYARD", "count": 1, "filter": {"card_id": "LIGHT_SERPENT"}}]},
+    {"cardId": "WULF_LIGHTSWORN_BEAST", "trigger": "ON_SENT_TO_GY", "from": "DECK", "steps": [{"op": "SK_SPECIAL_SUMMON", "from": "GRAVEYARD", "count": 1, "filter": {"card_id": "WULF_LIGHTSWORN_BEAST"}}]}
   ],
   "effects": [
     {"cardId": "CARD_NONE", "kind": "SPELL", "type": "CONTINUOUS", "code": "ON_DAMAGE_CALC",

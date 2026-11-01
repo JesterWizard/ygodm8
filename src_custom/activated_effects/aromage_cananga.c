@@ -1,4 +1,5 @@
 #include "global.h"
+#include "effect_events.h"
 #include "aromage_cananga.h"
 #include "common-chax.h"
 #include "constants/card_ids.h"
@@ -115,7 +116,7 @@ static u8 BounceSpellTrapToHand(struct DuelCard *zone)
     return FALSE;
 
   cardId = zone->id;
-  ClearZone(zone);
+  EffectEvent_ClearZoneNoSend(zone);
   InitHandSlotFromCard(gTurnHands[INACTIVE_DUELIST][empty], cardId);
   return TRUE;
 }

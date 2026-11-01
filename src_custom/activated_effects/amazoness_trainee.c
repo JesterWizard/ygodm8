@@ -1,4 +1,5 @@
 #include "global.h"
+#include "effect_events.h"
 #include "common-chax.h"
 #include "amazoness_trainee.h"
 #include "constants/card_ids.h"
@@ -64,7 +65,7 @@ static u8 AppendCardToOwnerDeckBottom(struct DuelCard *zone)
     return FALSE;
 
   gDuelDecks[fixedDuelist].cards[deckSize] = cardId;
-  ClearZone(zone);
+  EffectEvent_ClearZoneNoSend(zone);
   return TRUE;
 }
 

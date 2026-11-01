@@ -294,7 +294,9 @@ static enum DuelActionResult SendZoneToGraveyard(struct DuelCard *zone, u8 turnD
 
   cardId = zone->id;
   leavesField = GetTypeGroup(cardId) == TYPE_GROUP_MONSTER && !ExpandedHand_IsHandZone(zone);
+  EffectEvent_SetSentToGyCause(EFFECT_EVENT_SENT_BY_EFFECT);
   ClearZoneAndSendMonToGraveyard(zone, turnDuelist);
+  EffectEvent_SetSentToGyCause(0);
   if (zone->id == cardId)
     return DUEL_ACTION_BLOCKED;
 
@@ -1205,7 +1207,7 @@ static enum DuelActionResult ReturnHandToDeckFor(u8 duelist, const struct Effect
     if (zone == NULL || !SlotMatches(zone->id, zone, step->filter, run, SK_FLAG_SKIP_GODS))
       continue;
     cardId = zone->id;
-    ClearZone(zone);
+    EffectEvent_ClearZoneNoSend(zone);
     PutCardOnTopOfDeck(duelist, cardId);
     NotePriorMoved(run);
     done++;

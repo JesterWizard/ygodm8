@@ -441,10 +441,10 @@ void InitBoard__Replacement(void) {
   gAiSimInBatch = FALSE;
   for (i = 0; i < 4; i++)
     for (j = 0; j < 5; j++)
-      ClearZone(&gDuel.board[i][j]);
+      EffectEvent_ClearZoneNoSend(&gDuel.board[i][j]);
   for (i = 0; i < 2; i++)
     for (j = 0; j < 5; j++) {
-      ClearZone(&gDuel.hands[i][j]);
+      EffectEvent_ClearZoneNoSend(&gDuel.hands[i][j]);
       TryDrawingCard(i);
     }
   gDuel.field = gRuntimeConfig.duel_start_field < NUM_FIELDS

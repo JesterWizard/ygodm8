@@ -1,4 +1,5 @@
 #include "global.h"
+#include "effect_events.h"
 #include "common-chax.h"
 #include "archlord_kristya.h"
 #include "constants/card_ids.h"
@@ -111,8 +112,8 @@ static void ResolveGladiatorTarget(u8 fixedRow, u8 fixedCol)
     return;
 
   cardId = target->id;
-  ClearZone(self);
-  ClearZone(target);
+  EffectEvent_ClearZoneNoSend(self);
+  EffectEvent_ClearZoneNoSend(target);
   ReturnCardToDeckTop(fixedDuelist, cardId);
   Duel_ShuffleDeckFromDrawn(ACTIVE_DUELIST);
   NotifyDynamicEquipFieldChanged();

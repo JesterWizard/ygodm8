@@ -126,7 +126,7 @@ static void ShuffleSelfSummonNormalHero(struct DuelCard *self)
   u16 summonId;
   struct DuelSummonOpts opts = Duel_DefaultSpecialSummonOpts(TRUE);
 
-  ClearZone(self);
+  EffectEvent_ClearZoneNoSend(self);
   ReturnCardToDeckTop(fixedDuelist, cardId);
   Duel_ShuffleDeckFromDrawn(ACTIVE_DUELIST);
   NotifyDynamicEquipFieldChanged();

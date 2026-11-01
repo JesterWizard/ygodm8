@@ -1,4 +1,5 @@
 #include "global.h"
+#include "effect_events.h"
 #include "common-chax.h"
 #include "card_passives.h"
 #include "hysteric_sign.h"
@@ -80,7 +81,7 @@ void ClearZoneAndSendMonToGraveyard__Replacement(struct DuelCard *zone, u8 turn)
 
   if (ArchlordKristya_TrySendFaceUpFieldToDeckTop(zone, turn)) {
     XyzOverlays_OnMonsterZoneCleared(zone, turn);
-    ClearZone(zone);
+    EffectEvent_ClearZoneNoSend(zone);
     return;
   }
 

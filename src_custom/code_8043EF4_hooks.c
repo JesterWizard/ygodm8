@@ -1513,7 +1513,7 @@ static void PlaceCursorCardOnField(u8 courtOfJusticeHand)
     /* A monster moved between fixed cells keeps its Special Summon mark (read before the source cell is cleared). */
     carriedSpecialSummon = EffectSpecialSummon_Get(sourceZone);
     if (sourceZone != NULL)
-      ClearZone(sourceZone);
+      EffectEvent_ClearZoneNoSend(sourceZone);
     CopySelectedCardToZone(gFixedZones[placedRow][placedCol]);
     EffectSpecialSummon_Set(gFixedZones[placedRow][placedCol], carriedSpecialSummon);
     /* Hand placement copies the card without InitMonsterZone: a new monster starts with no Spell Counters. */

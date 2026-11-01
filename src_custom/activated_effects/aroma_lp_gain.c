@@ -85,7 +85,7 @@ static u8 BounceFirstOppSpellTrapToHand(u8 gainingController)
       continue;
 
     cardId = zone->id;
-    ClearZone(zone);
+    EffectEvent_ClearZoneNoSend(zone);
     InitHandSlotFromCard(gTurnHands[oppTurn][empty], cardId);
     return TRUE;
   }

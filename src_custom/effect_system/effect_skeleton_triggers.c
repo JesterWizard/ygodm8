@@ -95,6 +95,40 @@ u8 EffectCond_SkelSelfEvent(struct EffectCtx *ctx)
   return SkelTargetGate(ctx);
 }
 
+/* ON_SENT_TO_GY for the owner's own send: the event names the owner. ctx->zone stays NULL: the owner is in the Graveyard (or
+ * the Deck, for a mill) when the trigger runs, so its controller is the event's owner (ResolveController). The row's
+ * summonMode byte carries the "from" bits and the "cause" bits (include/effect_scripts.h): a group the row names must hold one
+ * of its bits in ev->flags. The target gate then runs, as the other monster triggers. */
+u8 EffectCond_SkelSelfSentToGy(struct EffectCtx *ctx)
+{
+  const struct EffectScript *script;
+  const struct EffectEvent *ev;
+  u16 owner;
+  u8 mode;
+
+  if (ctx->effect == NULL || ctx->event == NULL)
+    return FALSE;
+  ev = ctx->event;
+  owner = ctx->effect->cardId;
+  if (ev->type != EFFECT_EVENT_ON_SENT_TO_GY || owner == CARD_NONE || ev->cardId != owner)
+    return FALSE;
+  if (ev->controller > DUEL_OPPONENT)
+    return FALSE;
+  if (IsImperialOrderNegatingSpell(owner) || IsWorldSuppressionNegatingFieldSpell(owner))
+    return FALSE;
+
+  script = EffectScript_GetByIndex(ctx->effect->scriptIndex);
+  if (script != NULL) {
+    mode = script->summonMode;
+    if ((mode & EFFECT_EVENT_SENT_FROM_MASK) && !(ev->flags & (mode & EFFECT_EVENT_SENT_FROM_MASK)))
+      return FALSE;
+    if ((mode & EFFECT_EVENT_SENT_BY_MASK) && !(ev->flags & (mode & EFFECT_EVENT_SENT_BY_MASK)))
+      return FALSE;
+  }
+  ctx->zone = NULL;
+  return SkelTargetGate(ctx);
+}
+
 /* ON_SUMMON: as SelfEvent, and the summoned card must be face-up. A face-down Set does not fire its
  * summon effect (the summon emit sites also run for Sets). */
 u8 EffectCond_SkelSelfSummoned(struct EffectCtx *ctx)
@@ -492,6 +526,9 @@ u8 EffectCond_SkelTrapCardSentToGy(struct EffectCtx *ctx)
   if (ev == NULL || ctx->effect == NULL || ev->type != EFFECT_EVENT_ON_SENT_TO_GY)
     return FALSE;
   if (ev->controller > DUEL_OPPONENT || ev->cardId == CARD_NONE)
+    return FALSE;
+  /* Their text says "sent from the field to the Graveyard": only a field send counts (a hand discard or a Deck mill does not). */
+  if ((ev->flags & EFFECT_EVENT_SENT_FROM_FIELD) == 0)
     return FALSE;
   script = EffectScript_GetByIndex(ctx->effect->scriptIndex);
   if (script == NULL || !EffectFilter_MatchCardOwnedBy(script->eventFilter, ev->cardId, ev->zone, ctx->effect->cardId))
