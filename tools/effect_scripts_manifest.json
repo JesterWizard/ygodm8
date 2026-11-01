@@ -1125,7 +1125,7 @@
     {"cardId": "LESSER_FIEND", "trigger": "ON_BATTLE_DESTROYS", "steps": [{"op": "SK_BANISH", "who": "OPP", "zone": "GRAVEYARD", "count": 1}]},
     {"cardId": "SASUKE_SAMURAI", "trigger": "ON_ATTACK_DECLARED", "event_filter": {"card_kind": "MONSTER", "face_down_only": true, "defense_only": true}, "steps": [{"op": "SK_DESTROY", "target": "EVENT"}]},
     {"cardId": "SASUKE_SAMURAI_3", "trigger": "ON_BATTLE_DAMAGE", "steps": [{"op": "SK_DRAW", "who": "OPP", "to_hand_size": 7}]},
-    {"cardId": "GRANMARG_THE_ROCK_MONARCH", "trigger": "ON_SUMMON", "steps": [{"op": "SK_DESTROY", "who": "BOTH", "zone": "FIELD", "count": 1, "pick": true, "filter": {"face_down_only": true}}]},
+    {"cardId": "GRANMARG_THE_ROCK_MONARCH", "trigger": "ON_SUMMON", "summon_mode": "TRIBUTE", "steps": [{"op": "SK_DESTROY", "who": "BOTH", "zone": "FIELD", "count": 1, "pick": true, "filter": {"face_down_only": true}}]},
     {"cardId": "GRAVEKEEPERS_CURSE", "trigger": "ON_SUMMON", "steps": [{"op": "SK_CHANGE_LP", "who": "OPP", "amount": -500}]},
     {"cardId": "GREEN_GADGET", "trigger": "ON_SUMMON", "fires_without_target": true, "steps": [{"op": "SK_SEARCH", "count": 1, "filter": {"card_kind": "MONSTER", "card_id": "RED_GADGET"}}]},
     {"cardId": "KAIBAMAN", "trigger": "IGNITION", "steps": [{"op": "SK_SEND_SELF_TO_GY"}, {"op": "SK_SPECIAL_SUMMON", "from": "HAND", "count": 1, "filter": {"card_kind": "MONSTER", "type": "DRAGON"}}]},
@@ -1714,7 +1714,14 @@
     {"cardId": "SUIT_OF_SWORD_X", "kind": "SPELL", "trigger": "ACTIVATE", "steps": [{"op": "SK_COIN", "heads": 1, "tails": 1}, {"op": "SK_DESTROY", "who": "OPP", "zone": "MONSTERS", "count": "ALL"}, {"op": "SK_DESTROY", "who": "SELF", "zone": "MONSTERS", "count": "ALL"}]},
     {"cardId": "DARK_MAGIC_INHERITANCE", "kind": "SPELL", "trigger": "ACTIVATE", "opt": true, "steps": [{"op": "SK_BANISH", "who": "SELF", "zone": "GRAVEYARD", "count": 2, "exact": true, "filter": {"card_kind": "SPELL"}}, {"op": "SK_SEARCH", "count": 1, "filter": {"card_kind": "SPELL_OR_TRAP", "mentions": "Dark Magician", "except_self_name": true}}]},
     {"cardId": "MIRROR_FORCE", "kind": "TRAP", "trigger": "TRAP_ON_ATTACK", "steps": [{"op": "SK_DESTROY", "who": "OPP", "zone": "MONSTERS", "count": "ALL", "filter": {"card_kind": "MONSTER", "attack_only": true}}, {"op": "SK_NEGATE_ATTACK"}]},
-    {"cardId": "NEGATIVE_ENERGY", "kind": "SPELL", "trigger": "ACTIVATE", "steps": [{"op": "SK_STAGE", "who": "SELF", "mode": "PERM", "count": 1, "amount": 2, "pick": true, "filter": {"card_kind": "MONSTER", "face_up_only": true, "any_of": [{"card_kind": "MONSTER", "attribute": "SHADOW", "level_max": 3}, {"card_kind": "MONSTER", "attribute": "FIEND", "level_max": 3}]}}]}
+    {"cardId": "NEGATIVE_ENERGY", "kind": "SPELL", "trigger": "ACTIVATE", "steps": [{"op": "SK_STAGE", "who": "SELF", "mode": "PERM", "count": 1, "amount": 2, "pick": true, "filter": {"card_kind": "MONSTER", "face_up_only": true, "any_of": [{"card_kind": "MONSTER", "attribute": "SHADOW", "level_max": 3}, {"card_kind": "MONSTER", "attribute": "FIEND", "level_max": 3}]}}]},
+    {"cardId": "ZABORG_THE_THUNDER_MONARCH", "trigger": "ON_SUMMON", "summon_mode": "TRIBUTE", "steps": [{"op": "SK_DESTROY", "who": "BOTH", "zone": "MONSTERS", "count": 1, "pick": true}]},
+    {"cardId": "BLACK_ROSE_DRAGON", "trigger": "ON_SUMMON", "summon_mode": "SYNCHRO", "steps": [{"op": "SK_DESTROY", "who": "BOTH", "zone": "FIELD", "count": "ALL"}]},
+    {"cardId": "FORMULA_SYNCHRON", "trigger": "ON_SUMMON", "summon_mode": "SYNCHRO", "steps": [{"op": "SK_DRAW", "who": "SELF", "count": 1}]},
+    {"cardId": "HARPIE_HARPIST", "trigger": "ON_SUMMON", "summon_mode": "NORMAL", "opt": true, "steps": [{"op": "SK_RETURN_TO_HAND", "who": "SELF", "zone": "MONSTERS", "count": 1, "pick": true, "filter": {"card_kind": "MONSTER", "type": "WINGED_BEAST", "exclude_self": true}}, {"op": "SK_RETURN_TO_HAND", "who": "OPP", "zone": "MONSTERS", "count": 1, "pick": true, "filter": {"card_kind": "MONSTER", "face_up_only": true}}]},
+    {"cardId": "MAGICIANS_ROD", "trigger": "ON_SUMMON", "summon_mode": "NORMAL", "steps": [{"op": "SK_SEARCH", "count": 1, "filter": {"card_kind": "SPELL_OR_TRAP", "mentions": "Dark Magician"}}]},
+    {"cardId": "DARK_MAGICIAN_OF_DESTRUCTION", "trigger": "ON_SUMMON", "summon_mode": "SPECIAL", "steps": [{"op": "SK_SEARCH", "count": 1, "filter": {"mentions_or_named": "Dark Magician"}}]},
+    {"cardId": "ARCANA_FORCE_THE_CHAOS_RULER", "trigger": "ON_SUMMON", "summon_mode": "SPECIAL", "steps": [{"op": "SK_COIN", "heads": 1, "tails": 1}, {"op": "SK_SPECIAL_SUMMON", "from": ["HAND", "DECK"], "count": 1, "filter": {"card_kind": "MONSTER", "name_contains": "Arcana Force", "level_min": 10, "level_max": 10}}, {"op": "SK_SEARCH", "count": 1, "filter": {"card_kind": "ANY", "coin_toss": true}}]}
   ],
   "effects": [
     {"cardId": "CARD_NONE", "kind": "SPELL", "type": "CONTINUOUS", "code": "ON_DAMAGE_CALC",

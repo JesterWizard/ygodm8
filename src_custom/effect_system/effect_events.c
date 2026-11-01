@@ -56,7 +56,6 @@
 #include "blue_eyes_jet_dragon.h"
 #include "harpie_conductor.h"
 #include "cyber_slash_harpie_lady.h"
-#include "harpie_harpist.h"
 #include "harpie_perfumer.h"
 
 extern EffectEventHandler gEffectEventHandlers[EFFECT_EVENT_COUNT][EFFECT_EVENT_MAX_SUBSCRIBERS];
@@ -134,7 +133,6 @@ void EffectEvent_EnsureInit(void)
   /* BATCH11 */
   HarpieConductor_EnsureInit();
   CyberSlashHarpieLady_EnsureInit();
-  HarpieHarpist_EnsureInit();
   HarpiesFeatherStorm_EnsureInit();
 }
 
@@ -179,7 +177,7 @@ void EffectEvent_Emit(const struct EffectEvent *ev)
   }
 }
 
-void EffectEvent_EmitSimple(u8 eventId, u16 cardId, struct DuelCard *zone)
+static void EmitWithFlags(u8 eventId, u16 cardId, struct DuelCard *zone, u8 flags)
 {
   struct EffectEvent ev;
   u8 fixedRow;
@@ -190,7 +188,7 @@ void EffectEvent_EmitSimple(u8 eventId, u16 cardId, struct DuelCard *zone)
   ev.fixedRow = 0xFF;
   ev.col = 0xFF;
   ev.controller = 0xFF;
-  ev.flags = 0;
+  ev.flags = flags;
   ev.param = 0;
   ev.zone = zone;
 
@@ -204,6 +202,16 @@ void EffectEvent_EmitSimple(u8 eventId, u16 cardId, struct DuelCard *zone)
   }
 
   EffectEvent_Emit(&ev);
+}
+
+void EffectEvent_EmitSimple(u8 eventId, u16 cardId, struct DuelCard *zone)
+{
+  EmitWithFlags(eventId, cardId, zone, 0);
+}
+
+void EffectEvent_EmitSummon(u16 cardId, struct DuelCard *zone, u8 modeBits)
+{
+  EmitWithFlags(EFFECT_EVENT_ON_SUMMON, cardId, zone, modeBits);
 }
 
 /* Fixed duelist (DUEL_PLAYER / DUEL_OPPONENT) for a turn-relative one (ACTIVE_DUELIST / INACTIVE_DUELIST). */
@@ -558,7 +566,6 @@ void EffectEvent_OnTurnBoundary(void)
   CrimsonBlader_ClearOnTurnBoundary();
   HarpieLadyElegance_ClearOnTurnBoundary();
   HarpieConductor_ClearOnTurnBoundary();
-  HarpieHarpist_OnTurnBoundary();
   HarpieOracle_ClearOnTurnBoundary();
 
   ev.type = EFFECT_EVENT_ON_TURN_STANDBY;

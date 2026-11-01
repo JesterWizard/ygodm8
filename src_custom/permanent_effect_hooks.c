@@ -8,7 +8,6 @@
 #include "giant_rat.h"
 #include "pyramid_of_light.h"
 #include "dark_magician_knight.h"
-#include "zaborg_the_thunder_monarch.h"
 #include "mobius_the_frost_monarch.h"
 #include "elemental_hero_core.h"
 #include "moister_creature.h"
@@ -115,8 +114,6 @@ unsigned char ShouldActivateLIGHT_AND_DARKNESS_DRAGON(void);
 void ActivateLIGHT_AND_DARKNESS_DRAGON(void);
 unsigned char ShouldActivateTHUNDER_DRAGON_COLOSSUS(void);
 void ActivateTHUNDER_DRAGON_COLOSSUS(void);
-unsigned char ShouldActivateDARK_MAGICIAN_OF_DESTRUCTION(void);
-void ActivateDARK_MAGICIAN_OF_DESTRUCTION(void);
 unsigned char ShouldActivateDEEP_EYES_WHITE_DRAGON(void);
 void ActivateDEEP_EYES_WHITE_DRAGON(void);
 unsigned char ShouldActivateDRAGON_MASTER_MAGIA(void);
@@ -162,8 +159,6 @@ unsigned char ShouldActivateLIGHT_SERPENT(void);
 void ActivateLIGHT_SERPENT(void);
 unsigned char ShouldActivateMAGICIAN_OF_DARK_ILLUSION(void);
 void ActivateMAGICIAN_OF_DARK_ILLUSION(void);
-unsigned char ShouldActivateMAGICIANS_ROD(void);
-void ActivateMAGICIANS_ROD(void);
 unsigned char ShouldActivateREPTILIANNE_HYDRA(void);
 void ActivateREPTILIANNE_HYDRA(void);
 unsigned char ShouldActivateREPTILIANNE_SERVANT(void);
@@ -188,8 +183,6 @@ unsigned char ShouldActivateARCANA_FORCE_III_THE_EMPRESS(void);
 void ActivateARCANA_FORCE_III_THE_EMPRESS(void);
 unsigned char ShouldActivateARCANA_FORCE_IV_THE_EMPEROR(void);
 void ActivateARCANA_FORCE_IV_THE_EMPEROR(void);
-unsigned char ShouldActivateARCANA_FORCE_THE_CHAOS_RULER(void);
-void ActivateARCANA_FORCE_THE_CHAOS_RULER(void);
 unsigned char ShouldActivateARCANA_FORCE_VI_THE_LOVERS(void);
 void ActivateARCANA_FORCE_VI_THE_LOVERS(void);
 unsigned char ShouldActivateARCANA_FORCE_VII_THE_CHARIOT(void);
@@ -272,11 +265,6 @@ static const PermanentEffectOverride sPermanentEffectOverrides[] __attribute__((
     .cardId = DARK_MAGICIAN_KNIGHT,
     .shouldActivate = ShouldActivateDarkMagicianKnight,
     .activate = ActivateDarkMagicianKnight,
-  },
-  {
-    .cardId = ZABORG_THE_THUNDER_MONARCH,
-    .shouldActivate = ShouldActivateZaborgTheThunderMonarch,
-    .activate = ActivateZaborgTheThunderMonarch,
   },
   {
     .cardId = ELEMENTAL_HERO_CORE,
@@ -429,11 +417,6 @@ static const PermanentEffectOverride sPermanentEffectOverrides[] __attribute__((
     .activate = ActivateTHUNDER_DRAGON_COLOSSUS,
   },
   {
-    .cardId = DARK_MAGICIAN_OF_DESTRUCTION,
-    .shouldActivate = ShouldActivateDARK_MAGICIAN_OF_DESTRUCTION,
-    .activate = ActivateDARK_MAGICIAN_OF_DESTRUCTION,
-  },
-  {
     .cardId = DEEP_EYES_WHITE_DRAGON,
     .shouldActivate = ShouldActivateDEEP_EYES_WHITE_DRAGON,
     .activate = ActivateDEEP_EYES_WHITE_DRAGON,
@@ -544,11 +527,6 @@ static const PermanentEffectOverride sPermanentEffectOverrides[] __attribute__((
     .activate = ActivateMAGICIAN_OF_DARK_ILLUSION,
   },
   {
-    .cardId = MAGICIANS_ROD,
-    .shouldActivate = ShouldActivateMAGICIANS_ROD,
-    .activate = ActivateMAGICIANS_ROD,
-  },
-  {
     .cardId = REPTILIANNE_HYDRA,
     .shouldActivate = ShouldActivateREPTILIANNE_HYDRA,
     .activate = ActivateREPTILIANNE_HYDRA,
@@ -607,11 +585,6 @@ static const PermanentEffectOverride sPermanentEffectOverrides[] __attribute__((
     .cardId = ARCANA_FORCE_IV_THE_EMPEROR,
     .shouldActivate = ShouldActivateARCANA_FORCE_IV_THE_EMPEROR,
     .activate = ActivateARCANA_FORCE_IV_THE_EMPEROR,
-  },
-  {
-    .cardId = ARCANA_FORCE_THE_CHAOS_RULER,
-    .shouldActivate = ShouldActivateARCANA_FORCE_THE_CHAOS_RULER,
-    .activate = ActivateARCANA_FORCE_THE_CHAOS_RULER,
   },
   {
     .cardId = ARCANA_FORCE_VI_THE_LOVERS,

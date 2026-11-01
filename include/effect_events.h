@@ -74,6 +74,14 @@ typedef void (*EffectEventHandler)(const struct EffectEvent *ev);
 void EffectEvent_Subscribe(u8 eventId, EffectEventHandler handler);
 void EffectEvent_Emit(const struct EffectEvent *ev);
 void EffectEvent_EmitSimple(u8 eventId, u16 cardId, struct DuelCard *zone);
+/* ON_SUMMON with the summon mode in ev.flags: EFFECT_SUMMON_* bits, OR'd. The mode is read by
+ * EffectCond_SkelSelfSummoned and EffectCond_SkelOppSummon (summon_mode in the manifest). */
+#define EFFECT_SUMMON_NORMAL  0x01 /* a Normal Summon, Tribute Summons included */
+#define EFFECT_SUMMON_TRIBUTE 0x02 /* a Tribute Summon (with NORMAL) */
+#define EFFECT_SUMMON_SPECIAL 0x04 /* a Special Summon */
+#define EFFECT_SUMMON_FUSION  0x08 /* a Fusion Summon (with SPECIAL) */
+#define EFFECT_SUMMON_SYNCHRO 0x10 /* a Synchro Summon (with SPECIAL) */
+void EffectEvent_EmitSummon(u16 cardId, struct DuelCard *zone, u8 modeBits);
 void EffectEvent_EmitLpChange(u8 controller, s32 delta);
 void EffectEvent_EmitCardActivate(u16 cardId, struct DuelCard *zone, u8 activateFlags);
 /* Battle events (battle_damage_hooks.c). damage is the final LP loss (clamped to u16). */

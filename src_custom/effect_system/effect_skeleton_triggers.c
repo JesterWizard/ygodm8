@@ -97,6 +97,8 @@ u8 EffectCond_SkelSelfEvent(struct EffectCtx *ctx)
  * summon effect (the summon emit sites also run for Sets). */
 u8 EffectCond_SkelSelfSummoned(struct EffectCtx *ctx)
 {
+  const struct EffectScript *script;
+
   if (ctx->effect == NULL || ctx->effect->cardId == CARD_NONE || ctx->event == NULL)
     return FALSE;
   if (IsImperialOrderNegatingSpell(ctx->effect->cardId)
@@ -107,6 +109,9 @@ u8 EffectCond_SkelSelfSummoned(struct EffectCtx *ctx)
   if (ctx->event->zone == NULL || ctx->event->zone->id != ctx->effect->cardId)
     return FALSE;
   if (!EffectZone_IsFaceUpForEffects(ctx->event->zone))
+    return FALSE;
+  script = EffectScript_GetByIndex(ctx->effect->scriptIndex);
+  if (script != NULL && script->summonMode && !(ctx->event->flags & script->summonMode))
     return FALSE;
   return SkelTargetGate(ctx);
 }
@@ -341,6 +346,7 @@ u8 EffectCond_SkelAttacked(struct EffectCtx *ctx)
 u8 EffectCond_SkelOppSummon(struct EffectCtx *ctx)
 {
   const struct EffectEvent *ev = ctx->event;
+  const struct EffectScript *script;
   u16 owner = ctx->effect != NULL ? ctx->effect->cardId : CARD_NONE;
   struct DuelCard *zone;
   u8 skip;
@@ -350,6 +356,9 @@ u8 EffectCond_SkelOppSummon(struct EffectCtx *ctx)
   if (ev->cardId == CARD_NONE || ev->zone == NULL || ev->zone->id != ev->cardId)
     return FALSE;
   if (!EffectZone_IsFaceUpForEffects(ev->zone))
+    return FALSE;
+  script = EffectScript_GetByIndex(ctx->effect->scriptIndex);
+  if (script != NULL && script->summonMode && !(ev->flags & script->summonMode))
     return FALSE;
 
   skip = ctx->copyIndex;

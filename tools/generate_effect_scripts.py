@@ -560,7 +560,12 @@ OPT_OVERRIDABLE_TRIGGERS = frozenset({"IGNITION"})
 
 # Keys only a trigger entry may use.
 TRIGGER_ONLY_KEYS = frozenset({"trigger", "opt", "show_text", "stays_on_field", "fires_without_target",
-                               "event_filter", "timing", "while"})
+                               "event_filter", "timing", "while", "summon_mode"})
+
+# "summon_mode" (ON_SUMMON and ON_OPP_SUMMON only): the row fires only for a summon of that mode. Each value is an
+# EFFECT_SUMMON_* bit (include/effect_events.h); ev.flags holds the bits of the summon. A row with no key fires for any summon.
+SUMMON_MODE_TRIGGERS = frozenset({"ON_SUMMON", "ON_OPP_SUMMON"})
+SUMMON_MODE_BITS = {"NORMAL": 0x01, "TRIBUTE": 0x02, "SPECIAL": 0x04, "FUSION": 0x08, "SYNCHRO": 0x10}
 
 # "while" (any scripts entry with a trigger): one condition that the row needs to hold. Exactly one key per entry.
 # Each key maps to an EFFECT_WHILE_* kind (include/effect.h); the bool forms take true only. Effect_WhileHolds reads it.
@@ -1998,6 +2003,12 @@ def _expand_trigger_entry(s: dict, where: str) -> dict:
     if trigger == "TRAP_ON_MY_STANDBY" and not s.get("stays_on_field", False):
         raise SystemExit(f"{where}: TRAP_ON_MY_STANDBY needs stays_on_field true (it fires only while the "
                          f"trap is face-up)")
+    if "summon_mode" in s:
+        if trigger not in SUMMON_MODE_TRIGGERS:
+            raise SystemExit(f"{where}: summon_mode is only for {sorted(SUMMON_MODE_TRIGGERS)}, not {trigger}")
+        if s["summon_mode"] not in SUMMON_MODE_BITS:
+            raise SystemExit(f"{where}: summon_mode must be one of {sorted(SUMMON_MODE_BITS)}, got "
+                             f"{s['summon_mode']!r}")
     if "event_filter" in s:
         if trigger not in EVENT_FILTER_TRIGGERS:
             raise SystemExit(f"{where}: event_filter is only for {sorted(EVENT_FILTER_TRIGGERS)}, not {trigger}")
@@ -2105,6 +2116,7 @@ def _expand_trigger_entry(s: dict, where: str) -> dict:
         "_while": _while_value(s["while"], where) if "while" in s else None,
         "_trigger": trigger,
         "_event_filter": s.get("event_filter"),
+        "_summon_mode": SUMMON_MODE_BITS[s["summon_mode"]] if "summon_mode" in s else 0,
         "_stays": bool(s.get("stays_on_field", False)),
         "_fires": bool(s.get("fires_without_target", False)),
         "_after": s.get("timing") == "AFTER_DAMAGE",
@@ -2790,6 +2802,8 @@ def render_scripts_table(scripts: list[dict], source_label: str,
                    for s, sym in zip(scripts, symbols)]
     _, while_index = while_table(raw_scripts)
     while_conds = [_while_index(s, while_index) for s in scripts]
+    # EffectScript.summonMode: the EFFECT_SUMMON_* bits of "summon_mode" (0 = any summon, every other row).
+    summon_modes = [s.get("_summon_mode", 0) for s in scripts]
     # RULE grants index their filters too, so they are rendered before the filter table (a fixed order).
     grant_lines = render_grant_table(raw_scripts, card_table, filters)
 
@@ -2812,7 +2826,8 @@ def render_scripts_table(scripts: list[dict], source_label: str,
         "static const struct EffectScript sEffectScripts[] "
         "__attribute__((section(\".text\"))) = {"
     )
-    for s, sym, event_filter, while_cond in zip(scripts, symbols, event_filters, while_conds):
+    for s, sym, event_filter, while_cond, summon_mode in zip(scripts, symbols, event_filters, while_conds,
+                                                             summon_modes):
         card = s["cardId"]
         kind = KIND_ENUM[s["kind"]]
         meta = META_ENUM[s.get("meta", "NONE")]
@@ -2828,6 +2843,7 @@ def render_scripts_table(scripts: list[dict], source_label: str,
         parts.append(f"    {after},")
         parts.append(f"    {event_filter},")
         parts.append(f"    {while_cond},")
+        parts.append(f"    {summon_mode},")
         parts.append("  },")
     parts.append("};")
     parts.append("")
@@ -3964,6 +3980,7 @@ def check_skeleton_sample() -> int:
     check_equip_rejections()
     check_summon_list_and_except_self()
     check_tribute_count()
+    check_summon_mode()
     return 0
 
 
@@ -4422,10 +4439,8 @@ def check_while_conditions() -> None:
 
     scripts_text = render_scripts_table(WHILE_SAMPLES, "in-memory while sample")
     block = _struct_block(scripts_text, "DANCING_FAIRY")
-    if block[-1] != "    3," or block[-2] != "    0,":
-        raise SystemExit(f"DANCING_FAIRY script row has whileCond {block[-1:]}, want 3 after eventFilter 0")
-    if block[-2] != "    0,":
-        raise SystemExit("DANCING_FAIRY script row lost its eventFilter field")
+    if block[-1] != "    0," or block[-2] != "    3," or block[-3] != "    0,":
+        raise SystemExit(f"DANCING_FAIRY script row has {block[-3:]}, want eventFilter 0, whileCond 3, summonMode 0")
 
     # A row without "while" (here: the IGNITION has one, a bare trigger does not) keeps index 0.
     plain = render_scripts_table([SKELETON_SAMPLE_SCRIPT], "in-memory plain sample")
@@ -4939,6 +4954,54 @@ def check_lp_formula() -> None:
             continue
         raise SystemExit(f"LP formula rejection {entry['steps']} was accepted; it must be rejected")
     print(f"LP formula ok ({len(LP_FORMULA_SAMPLES)} samples, {len(LP_FORMULA_REJECTS)} rejections)")
+
+
+# summon_mode: each value is accepted on ON_SUMMON (and ON_OPP_SUMMON) and rendered as its bit; the other triggers and an
+# unknown value are refused. Samples are monsters (MONSTER_EVENT_TRIGGERS need a monster card).
+SUMMON_MODE_OK = {mode: bit for mode, bit in SUMMON_MODE_BITS.items()}
+
+
+def check_summon_mode() -> None:
+    """summon_mode: every value renders its bit on ON_SUMMON and ON_OPP_SUMMON; other triggers and unknown values
+    raise; a row without the key renders 0."""
+    for mode, bit in SUMMON_MODE_OK.items():
+        entry = {"cardId": "SUMMONED_SKULL", "trigger": "ON_SUMMON", "summon_mode": mode,
+                 "steps": [{"op": "SK_CHANGE_LP", "who": "OPP", "amount": -500}]}
+        block = _struct_block(render_scripts_table([entry], "in-memory summon_mode sample"), "SUMMONED_SKULL")
+        if block[-1] != f"    {bit},":
+            raise SystemExit(f"summon_mode {mode} should render {bit}, got {block[-1]!r}")
+        opp = dict(entry, trigger="ON_OPP_SUMMON", cardId="KING_TIGER_WANGHU",
+                   steps=[{"op": "SK_DESTROY", "target": "EVENT",
+                           "filter": {"card_kind": "MONSTER", "atk_max": 1400, "face_up_only": True}}])
+        block = _struct_block(render_scripts_table([opp], "in-memory summon_mode ON_OPP_SUMMON sample"),
+                              "KING_TIGER_WANGHU")
+        if block[-1] != f"    {bit},":
+            raise SystemExit(f"summon_mode {mode} on ON_OPP_SUMMON should render {bit}, got {block[-1]!r}")
+    plain = _struct_block(render_scripts_table([{"cardId": "SUMMONED_SKULL", "trigger": "ON_SUMMON",
+                                                 "steps": [{"op": "SK_CHANGE_LP", "who": "OPP", "amount": -500}]}],
+                                                "in-memory no summon_mode"), "SUMMONED_SKULL")
+    if plain[-1] != "    0,":
+        raise SystemExit(f"a row without summon_mode should render 0, got {plain[-1]!r}")
+    for trig in ("ON_ANY_SPELL", "ON_DESTROYED", "ACTIVATE"):
+        entry = {"cardId": "MONSTER_REBORN", "kind": "SPELL", "trigger": trig, "summon_mode": "NORMAL",
+                 "steps": [{"op": "SK_DRAW", "who": "SELF", "count": 1}]}
+        try:
+            render_scripts_table([entry], "in-memory summon_mode rejection")
+        except SystemExit as exc:
+            if "summon_mode is only for" not in str(exc):
+                raise SystemExit(f"summon_mode on {trig}: message {exc} lacks the fragment")
+            continue
+        raise SystemExit(f"summon_mode on {trig} was accepted; it must be rejected")
+    bad = {"cardId": "SUMMONED_SKULL", "trigger": "ON_SUMMON", "summon_mode": "SACRIFICE",
+           "steps": [{"op": "SK_CHANGE_LP", "who": "OPP", "amount": -500}]}
+    try:
+        render_scripts_table([bad], "in-memory unknown summon_mode")
+    except SystemExit as exc:
+        if "summon_mode must be one of" not in str(exc):
+            raise SystemExit(f"unknown summon_mode: message {exc} lacks the fragment")
+    else:
+        raise SystemExit("unknown summon_mode was accepted; it must be rejected")
+    print(f"summon_mode ok ({len(SUMMON_MODE_OK)} values)")
 
 
 def main() -> int:

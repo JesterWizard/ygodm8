@@ -161,8 +161,11 @@ static void EmitAiSummonOnSummon(u16 cardId)
       zone = gTurnZones[ACTIVE_DUELIST_MONSTER_ROW][i];
   }
 
+  /* Every AI summon here is a Normal or Tribute Summon. RecordAiSummonTributeCount set the count for this action. */
   if (zone != NULL)
-    EffectEvent_EmitSimple(EFFECT_EVENT_ON_SUMMON, cardId, zone);
+    EffectEvent_EmitSummon(cardId, zone,
+                           GetPendingSummonTributeCount() > 0 ? (EFFECT_SUMMON_NORMAL | EFFECT_SUMMON_TRIBUTE)
+                                                               : EFFECT_SUMMON_NORMAL);
 }
 
 LYN_REPLACE_CHECK(sub_800E0D4);

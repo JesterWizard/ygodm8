@@ -39,10 +39,29 @@ static const u16 sEffectIdSet2[125] APPEND_RODATA = {
   NEO_SPACIAN_DARK_PANTHER, RYKO_TWILIGHTSWORN_FIGHTER, JUNK_SYNCHRON, A_CAT_OF_ILL_OMEN, GRAVEKEEPERS_CURSE, GRAVEKEEPERS_HEADMAN, GRAVEKEEPERS_NOBLEMAN, GRAVEKEEPERS_PRIESTESS,
   GRAVEKEEPERS_RECRUITER, GRAVEKEEPERS_VASSAL, LEVEL_EATER, SOUL_ABSORBING_BONE_TOWER, THE_AGENT_OF_DESTRUCTION_VENUS,
 };
-static const struct EffectIdSet sEffectIdSets[3] APPEND_RODATA = {
+/* id set 3: mentions_or_named 'Dark Magician', 44 cards */
+static const u16 sEffectIdSet3[44] APPEND_RODATA = {
+  DARK_MAGICIAN, DARK_PALADIN, SAGES_STONE, DARK_MAGIC_CURTAIN, THOUSAND_KNIVES, KNIGHTS_TITLE, DEDICATION_THROUGH_LIGHT_AND_DARKNESS, AMULET_DRAGON,
+  APPRENTICE_ILLUSION_MAGICIAN, CHAOS_FORM, DARK_MAGICIAN_GIRL_THE_DRAGON_KNIGHT, DARK_MAGICIAN_THE_DRAGON_KNIGHT, RED_EYES_DARK_DRAGOON, SKILLED_DARK_MAGICIAN, THE_EYE_OF_TIMAEUS, BOND_BETWEEN_TEACHER_AND_STUDENT,
+  DARK_BURNING_ATTACK, DARK_BURNING_MAGIC, DARK_MAGIC_ATTACK, DARK_MAGIC_INHERITANCE, DARK_MAGICAL_CIRCLE, DARK_MAGICIAN_GIRL_THE_MAGICIAN_S_APPRENTICE, DARK_MAGICIAN_OF_DESTRUCTION, DARK_MAGICIAN_THE_MAGICIAN_OF_BLACK_MAGIC,
+  DESTINED_RIVALS, ETERNAL_SOUL, ILLUSION_MAGIC, ILLUSION_OF_CHAOS, MAGICIAN_NAVIGATION, MAGICIAN_OF_DARK_ILLUSION, MAGICIANS_COMBINATION, MAGICIANS_ROBE,
+  MAGICIANS_ROD, MAGICIANS_SOULS, MASTER_OF_CHAOS, SECRETS_OF_DARK_MAGIC, SOUL_SERVANT, THE_DARK_MAGICIANS, THE_GAZE_OF_TIMAEUS, TIMEAEUS_THE_UNITED_MAGICAL_DRAGON,
+  TIMEAUS_THE_UNITED_DRAGON, DARK_MAGICIAN_GIRL_THE_MAGICIANS_APPRENTICE, DARK_MAGICIAN_CIRCLE, DARK_MAGICIAN_THE_MAGICIAN_OF_BLACK_CHAOS,
+};
+/* id set 4: coin_toss, 35 cards */
+static const u16 sEffectIdSet4[35] APPEND_RODATA = {
+  GODDESS_OF_WHIM, FAIRY_BOX, BLOWBACK_DRAGON, SECOND_COIN_TOSS, CUP_OF_ACE, ACE_OF_SWORD, ACE_OF_WAND, ARCANA_CALL,
+  ARCANA_FORCE_0_THE_FOOL, ARCANA_FORCE_EX_THE_DARK_RULER, ARCANA_FORCE_EX_THE_LIGHT_RULER, ARCANA_FORCE_I_THE_MAGICIAN, ARCANA_FORCE_III_THE_EMPRESS, ARCANA_FORCE_IV_THE_EMPEROR, ARCANA_FORCE_THE_CHAOS_RULER, ARCANA_FORCE_V_THE_HIEROPHANT,
+  ARCANA_FORCE_VI_THE_LOVERS, ARCANA_FORCE_VII_THE_CHARIOT, ARCANA_FORCE_VIII_THE_STRENGTH, ARCANA_FORCE_XII_THE_HANGMAN, ARCANA_FORCE_XIV_TEMPERANCE, ARCANA_FORCE_XIX_THE_SUN, ARCANA_FORCE_XV_THE_FIEND, ARCANA_FORCE_XVIII_THE_MOON,
+  ARCANA_FORCE_XXI_THE_WORLD, ARCANA_READING, ARCANA_SPREAD, ELEMENTAL_HERO_CHAOS_NEOS, KNIGHT_OF_PENTACLES, LIGHT_BARRIER, LIGHT_FORCE, PENTACLE_OF_ACE,
+  REVERSAL_OF_FATE, SUIT_OF_SWORD_X, TOUR_OF_DOOM,
+};
+static const struct EffectIdSet sEffectIdSets[5] APPEND_RODATA = {
   { NULL, 0 }, /* 0: none */
   { sEffectIdSet1, 43 }, /* 1 */
   { sEffectIdSet2, 125 }, /* 2 */
+  { sEffectIdSet3, 44 }, /* 3 */
+  { sEffectIdSet4, 35 }, /* 4 */
 };
 
 static const char sEffectFilterName5[] __attribute__((section(".text"))) = "Vision HERO";
@@ -91,9 +110,10 @@ static const char sEffectFilterName136[] __attribute__((section(".text"))) = "Sa
 static const char sEffectFilterName137[] __attribute__((section(".text"))) = "Gravekeeper";
 static const char sEffectFilterName146[] __attribute__((section(".text"))) = "Amazoness";
 static const char sEffectFilterName148[] __attribute__((section(".text"))) = "Atlantean";
-static const char sEffectFilterName159[] __attribute__((section(".text"))) = "Amazoness";
+static const char sEffectFilterName160[] __attribute__((section(".text"))) = "Arcana Force";
+static const char sEffectFilterName164[] __attribute__((section(".text"))) = "Amazoness";
 
-static const struct EffectFilter sEffectFilters[160] __attribute__((section(".text"))) = {
+static const struct EffectFilter sEffectFilters[165] __attribute__((section(".text"))) = {
   { EFFECT_FILTER_KIND_ANY, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 0 */
   { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 1 */
   { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_DEFENSE_ONLY | EFFECT_FILTER_FACE_DOWN_ONLY, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 2 */
@@ -251,18 +271,23 @@ static const struct EffectFilter sEffectFilters[160] __attribute__((section(".te
   { EFFECT_FILTER_KIND_SPELL_OR_TRAP, EFFECT_FILTER_EXCEPT_SELF_NAME | EFFECT_FILTER_HAS_ID_SET, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 1, NULL }, /* 154 */
   { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_ATTACK_ONLY, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 155 */
   { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_FACE_UP_ONLY | EFFECT_FILTER_HAS_ID_SET, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 2, NULL }, /* 156 */
-  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_EXCLUDE_SELF | EFFECT_FILTER_HAS_TYPE, TYPE_SPELLCASTER, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 157 */
-  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_FACE_UP_ONLY | EFFECT_FILTER_HAS_TYPES, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, ((1u << TYPE_BEAST) | (1u << TYPE_BEAST_WARRIOR) | (1u << TYPE_WINGED_BEAST)), 0, NULL }, /* 158 */
-  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_EXCLUDE_SELF, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, sEffectFilterName159 }, /* 159 */
+  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_EXCLUDE_SELF | EFFECT_FILTER_HAS_TYPE, TYPE_WINGED_BEAST, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 157 */
+  { EFFECT_FILTER_KIND_SPELL_OR_TRAP, EFFECT_FILTER_HAS_ID_SET, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 1, NULL }, /* 158 */
+  { EFFECT_FILTER_KIND_ANY, EFFECT_FILTER_HAS_ID_SET, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 3, NULL }, /* 159 */
+  { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 10, 10, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, sEffectFilterName160 }, /* 160 */
+  { EFFECT_FILTER_KIND_ANY, EFFECT_FILTER_HAS_ID_SET, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 4, NULL }, /* 161 */
+  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_EXCLUDE_SELF | EFFECT_FILTER_HAS_TYPE, TYPE_SPELLCASTER, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 162 */
+  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_FACE_UP_ONLY | EFFECT_FILTER_HAS_TYPES, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, ((1u << TYPE_BEAST) | (1u << TYPE_BEAST_WARRIOR) | (1u << TYPE_WINGED_BEAST)), 0, NULL }, /* 163 */
+  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_EXCLUDE_SELF, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, sEffectFilterName164 }, /* 164 */
 };
 
 /* RULE grants: one row per grant, in manifest order. Read by EffectGrant_ZoneHasRule (effect_scripts.c). */
 static const struct EffectGrantRow sEffectGrantRows[] __attribute__((section(".text"))) = {
   { GRAVITY_BIND, EFFECT_WHO_BOTH, 32, EFFECT_RULE_CANNOT_ATTACK },
   { DRAGON_S_RAGE, EFFECT_WHO_SELF, 15, EFFECT_RULE_PIERCING },
-  { MAGICIANS_VALKYRIA, EFFECT_WHO_SELF, 157, EFFECT_RULE_CANNOT_BE_ATTACKED },
-  { ENRAGED_BATTLE_OX, EFFECT_WHO_SELF, 158, EFFECT_RULE_PIERCING },
-  { AMAZONESS_PET_LIGER, EFFECT_WHO_SELF, 159, EFFECT_RULE_CANNOT_BE_ATTACKED },
+  { MAGICIANS_VALKYRIA, EFFECT_WHO_SELF, 162, EFFECT_RULE_CANNOT_BE_ATTACKED },
+  { ENRAGED_BATTLE_OX, EFFECT_WHO_SELF, 163, EFFECT_RULE_PIERCING },
+  { AMAZONESS_PET_LIGER, EFFECT_WHO_SELF, 164, EFFECT_RULE_CANNOT_BE_ATTACKED },
   { LADY_OF_D, EFFECT_WHO_SELF, 15, EFFECT_RULE_CANNOT_BE_ATTACKED },
   { EGYPTIAN_GOD_SLIME, EFFECT_WHO_SELF, 60, EFFECT_RULE_UNTARGETABLE_BY_SPELLS | EFFECT_RULE_CANNOT_BE_ATTACKED },
   { AMAZONESS_QUEEN, EFFECT_WHO_SELF, 23, EFFECT_RULE_CANNOT_BE_DESTROYED_BY_BATTLE },
@@ -3103,6 +3128,51 @@ static const struct EffectScriptStep sNEGATIVE_ENERGYSteps[] __attribute__((sect
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
+static const struct EffectScriptStep sZABORG_THE_THUNDER_MONARCHSteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_BOTH, (EFFECT_ZONE_MONSTERS | EFFECT_STEP_PICK), 1, 0, 0 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sBLACK_ROSE_DRAGONSteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_BOTH, EFFECT_ZONE_FIELD, EFFECT_COUNT_ALL, 0, 0 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sFORMULA_SYNCHRONSteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_DRAW, EFFECT_WHO_SELF, 0, 1, 0, 0 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sHARPIE_HARPISTSteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_RETURN_TO_HAND, EFFECT_WHO_SELF, (EFFECT_ZONE_MONSTERS | EFFECT_STEP_PICK), 1, 0, 157 },
+  { EFFECT_SCRIPT_SK_RETURN_TO_HAND, EFFECT_WHO_OPP, (EFFECT_ZONE_MONSTERS | EFFECT_STEP_PICK), 1, 0, 19 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sMAGICIANS_RODSteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_SEARCH, 0, 0, 1, 0, 158 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sDARK_MAGICIAN_OF_DESTRUCTIONSteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_SEARCH, 0, 0, 1, 0, 159 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sARCANA_FORCE_THE_CHAOS_RULERSteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_COIN, 1, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, (EFFECT_ZONE_MULTI_FLAG | EFFECT_ZONE_MULTI_HAND | EFFECT_ZONE_MULTI_DECK), 1, EFFECT_WHO_SELF, 160 },
+  { EFFECT_SCRIPT_SK_SEARCH, 0, 0, 1, 0, 161 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
 static const struct EffectScript sEffectScripts[] __attribute__((section(".text"))) = {
   {
     ONE_DAY_OF_PEACE,
@@ -3112,6 +3182,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_DRAW, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -3125,6 +3196,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     TrySpiritOfThePotOfGreedAfterPotOfGreed,
     0,
     0,
+    0,
   },
   {
     GRAND_CONVERGENCE,
@@ -3134,6 +3206,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_DESTROY, 0, 0 },
     CanActivateGRAND_CONVERGENCE,
     NULL,
+    0,
     0,
     0,
   },
@@ -3147,6 +3220,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     SPARKS,
@@ -3156,6 +3230,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_BURN, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -3169,6 +3244,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     FINAL_FLAME,
@@ -3178,6 +3254,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_BURN, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -3191,6 +3268,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     TREMENDOUS_FIRE,
@@ -3200,6 +3278,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_BURN, 0, 0 },
     NULL,
     ResolveDarkRoomEffect,
+    0,
     0,
     0,
   },
@@ -3213,6 +3292,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     MOOYAN_CURRY,
@@ -3222,6 +3302,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_HEAL, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -3235,6 +3316,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     GOBLINS_SECRET_REMEDY,
@@ -3244,6 +3326,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_HEAL, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -3257,6 +3340,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     DIAN_KETO_THE_CURE_MASTER,
@@ -3266,6 +3350,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_HEAL, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -3279,6 +3364,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     RAIGEKI,
@@ -3288,6 +3374,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_DESTROY, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -3301,6 +3388,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     WARRIOR_ELIMINATION,
@@ -3310,6 +3398,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_DESTROY, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -3323,6 +3412,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     STAIN_STORM,
@@ -3332,6 +3422,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_DESTROY, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -3345,6 +3436,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     BREATH_OF_LIGHT,
@@ -3354,6 +3446,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_DESTROY, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -3367,6 +3460,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     LAST_DAY_OF_WITCH,
@@ -3376,6 +3470,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_DESTROY, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -3389,6 +3484,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     HARPIES_FEATHER_DUSTER,
@@ -3398,6 +3494,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_DESTROY, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -3411,6 +3508,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     UPSTART_GOBLIN,
@@ -3420,6 +3518,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_DRAW, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -3433,6 +3532,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     HEAVY_STORM,
@@ -3442,6 +3542,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_DESTROY, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -3455,6 +3556,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     CRUSH_CARD,
@@ -3464,6 +3566,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_DESTROY, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -3477,6 +3580,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     BECKON_TO_DARKNESS,
@@ -3486,6 +3590,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_DESTROY, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -3499,6 +3604,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     SPELLBINDING_CIRCLE,
@@ -3508,6 +3614,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -3521,6 +3628,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     THE_INEXPERIENCED_SPY,
@@ -3530,6 +3638,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -3543,6 +3652,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     CURSEBREAKER,
@@ -3552,6 +3662,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -3565,6 +3676,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     CONTINUOUS_DESTRUCTION_PUNCH,
@@ -3574,6 +3686,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -3587,6 +3700,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     EN_WAVE,
@@ -3596,6 +3710,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -3609,6 +3724,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     SECOND_COIN_TOSS,
@@ -3618,6 +3734,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -3631,6 +3748,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     ANCIENT_GEAR_CASTLE,
@@ -3640,6 +3758,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -3653,6 +3772,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     DARK_SNAKE_SYNDROME,
@@ -3662,6 +3782,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -3675,6 +3796,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     DARK_MAGIC_ATTACK,
@@ -3684,6 +3806,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_DESTROY, 0, 0 },
     CanActivateDARK_MAGIC_ATTACK,
     NULL,
+    0,
     0,
     0,
   },
@@ -3697,6 +3820,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     THUNDER_CRASH,
@@ -3706,6 +3830,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_BURN, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -3719,6 +3844,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     DOOM_VIRUS_DRAGON,
@@ -3728,6 +3854,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -3741,6 +3868,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     REPTILIANNE_GARDNA,
@@ -3750,6 +3878,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -3763,6 +3892,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     GRAVEKEEPERS_CHIEF,
@@ -3772,6 +3902,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -3785,6 +3916,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     GRAVEKEEPERS_GUARD,
@@ -3794,6 +3926,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -3807,6 +3940,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     GRAVEKEEPERS_CANNONHOLDER,
@@ -3816,6 +3950,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -3829,6 +3964,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     THE_CREATOR_INCARNATE,
@@ -3838,6 +3974,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -3851,6 +3988,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     EMERGENCY_PROVISIONS,
@@ -3860,6 +3998,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -3873,6 +4012,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     RED_GADGET,
@@ -3882,6 +4022,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -3895,6 +4036,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     SILENT_SWORDSMAN_LV7,
@@ -3904,6 +4046,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -3917,6 +4060,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     BREAKER_THE_MAGICAL_WARRIOR,
@@ -3926,6 +4070,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -3939,6 +4084,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     NIGHTMARE_WHEEL,
@@ -3948,6 +4094,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -3961,6 +4108,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     BLUE_EYES_SHINING_DRAGON,
@@ -3970,6 +4118,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -3983,6 +4132,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     GOBLIN_KING,
@@ -3992,6 +4142,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -4005,6 +4156,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     SIXTH_SENSE,
@@ -4014,6 +4166,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -4027,6 +4180,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     ROBBIN_GOBLIN,
@@ -4036,6 +4190,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -4049,6 +4204,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     DES_COUNTERBLOW,
@@ -4058,6 +4214,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -4071,6 +4228,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     ATTACK_AND_RECEIVE,
@@ -4080,6 +4238,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -4093,6 +4252,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     NEEDLE_WALL,
@@ -4102,6 +4262,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -4115,6 +4276,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     RITE_OF_SPIRIT,
@@ -4124,6 +4286,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -4137,6 +4300,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     FORGOTTEN_TEMPLE_OF_THE_DEEP,
@@ -4146,6 +4310,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -4159,6 +4324,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     KING_TIGER_WANGHU,
@@ -4168,6 +4334,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -4181,6 +4348,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     SOLEMN_JUDGMENT,
@@ -4190,6 +4358,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -4203,6 +4372,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     REAPER_ON_THE_NIGHTMARE,
@@ -4212,6 +4382,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -4225,6 +4396,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     DARK_DUST_SPIRIT,
@@ -4234,6 +4406,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -4247,6 +4420,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     NECROVALLEY,
@@ -4256,6 +4430,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -4269,6 +4444,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     DARK_MAGICIAN_OF_CHAOS,
@@ -4278,6 +4454,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -4291,6 +4468,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     BURNING_LAND,
@@ -4300,6 +4478,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -4313,6 +4492,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     PREMATURE_BURIAL,
@@ -4322,6 +4502,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -4335,6 +4516,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     MASK_OF_THE_ACCURSED,
@@ -4344,6 +4526,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -4357,6 +4540,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     ROYAL_MAGICAL_LIBRARY,
@@ -4366,6 +4550,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -4379,6 +4564,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     SKILLED_DARK_MAGICIAN,
@@ -4388,6 +4574,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -4401,6 +4588,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     SKILLED_WHITE_MAGICIAN,
@@ -4410,6 +4598,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -4423,6 +4612,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     SILENT_SWORDSMAN_LV5,
@@ -4432,6 +4622,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -4445,6 +4636,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     THOUSAND_ENERGY,
@@ -4454,6 +4646,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -4467,6 +4660,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     BATTLE_MANIA,
@@ -4476,6 +4670,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -4489,6 +4684,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     OJAMA_TRIO,
@@ -4498,6 +4694,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -4511,6 +4708,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     LEKUNGA,
@@ -4520,6 +4718,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -4533,6 +4732,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     HORUS_THE_BLACK_FLAME_DRAGON_LV6,
@@ -4542,6 +4742,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -4555,6 +4756,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     SILENT_MAGICIAN_LV4,
@@ -4564,6 +4766,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -4577,6 +4780,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     RING_OF_DESTRUCTION,
@@ -4586,6 +4790,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -4599,6 +4804,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     THESTALOS_THE_FIRESTORM_MONARCH,
@@ -4608,6 +4814,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -4621,6 +4828,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     MAGICIANS_CIRCLE,
@@ -4630,6 +4838,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -4643,6 +4852,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     FATAL_ABACUS,
@@ -4654,6 +4864,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     1,
     0,
+    0,
   },
   {
     MIRROR_WALL,
@@ -4663,6 +4874,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -4676,6 +4888,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     TWIN_SWORDS_OF_FLASHING_LIGHT_TRYCE,
@@ -4685,6 +4898,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -4698,6 +4912,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     STAUNCH_DEFENDER,
@@ -4707,6 +4922,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -4720,6 +4936,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     2,
     0,
+    0,
   },
   {
     MARSHMALLON,
@@ -4729,6 +4946,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -4742,6 +4960,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     BAZOO_THE_SOUL_EATER,
@@ -4751,6 +4970,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -4764,6 +4984,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     JOWGEN_THE_SPIRITUALIST,
@@ -4773,6 +4994,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -4786,6 +5008,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     BOTTOMLESS_SHIFTING_SAND,
@@ -4795,6 +5018,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -4808,6 +5032,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     TRAP_DUSTSHOOT,
@@ -4817,6 +5042,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -4830,6 +5056,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     WILD_NATURES_RELEASE,
@@ -4839,6 +5066,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -4852,6 +5080,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     BOWGANIAN,
@@ -4861,6 +5090,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -4874,6 +5104,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     SOLAR_FLARE_DRAGON,
@@ -4883,6 +5114,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -4896,6 +5128,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     ROYAL_KNIGHT,
@@ -4905,6 +5138,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -4918,6 +5152,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     DARK_BLADE_THE_DRAGON_KNIGHT,
@@ -4927,6 +5162,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -4940,6 +5176,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     FAMILIAR_KNIGHT,
@@ -4949,6 +5186,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -4962,6 +5200,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     LESSER_FIEND,
@@ -4971,6 +5210,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -4984,6 +5224,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     2,
     0,
+    0,
   },
   {
     SASUKE_SAMURAI_3,
@@ -4993,6 +5234,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -5006,6 +5248,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    2,
   },
   {
     GRAVEKEEPERS_CURSE,
@@ -5015,6 +5258,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -5028,6 +5272,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     KAIBAMAN,
@@ -5037,6 +5282,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -5050,6 +5296,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     SPIRIT_CALLER,
@@ -5059,6 +5306,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -5072,6 +5320,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     WEATHER_REPORT,
@@ -5081,6 +5330,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -5094,6 +5344,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     BLOCK_ATTACK,
@@ -5103,6 +5354,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -5116,6 +5368,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     DARK_MAGIC_CURTAIN,
@@ -5125,6 +5378,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -5138,6 +5392,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     SAGES_STONE,
@@ -5147,6 +5402,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -5160,6 +5416,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     SOUL_TAKER,
@@ -5169,6 +5426,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -5182,6 +5440,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     TOON_WORLD,
@@ -5191,6 +5450,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -5204,6 +5464,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     GRACEFUL_CHARITY,
@@ -5213,6 +5474,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -5226,6 +5488,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     JAR_OF_GREED,
@@ -5235,6 +5498,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -5248,6 +5512,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     DES_KOALA,
@@ -5257,6 +5522,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -5270,6 +5536,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     MAGIC_CYLINDER,
@@ -5279,6 +5546,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -5292,6 +5560,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     WHITE_MAGICIAN_PIKERU,
@@ -5301,6 +5570,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -5314,6 +5584,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     JUST_DESERTS,
@@ -5323,6 +5594,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -5336,6 +5608,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     SECRET_BARREL,
@@ -5345,6 +5618,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -5358,6 +5632,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     DRAINING_SHIELD,
@@ -5367,6 +5642,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -5380,6 +5656,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     3,
+    0,
   },
   {
     SPIRIT_OF_THE_BREEZE,
@@ -5391,6 +5668,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     5,
+    0,
   },
   {
     THEBAN_NIGHTMARE,
@@ -5402,6 +5680,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     6,
+    0,
   },
   {
     MARYOKUTAI,
@@ -5413,6 +5692,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     7,
+    0,
   },
   {
     ANCIENT_GEAR_CANNON,
@@ -5422,6 +5702,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -5435,6 +5716,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     DARKNESS_NEOSPHERE,
@@ -5444,6 +5726,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -5457,6 +5740,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     DARK_END_DRAGON,
@@ -5466,6 +5750,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -5479,6 +5764,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     DESTINY_HERO_DASHER,
@@ -5488,6 +5774,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -5501,6 +5788,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     ELEMENTAL_HERO_GLOW_NEOS,
@@ -5510,6 +5798,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -5523,6 +5812,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     ELEMENTAL_HERO_STORM_NEOS,
@@ -5532,6 +5822,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -5545,6 +5836,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     EVIL_HERO_LIGHTNING_GOLEM,
@@ -5554,6 +5846,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -5567,6 +5860,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     JUDGMENT_DRAGON,
@@ -5576,6 +5870,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -5589,6 +5884,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     LYLA_LIGHTSWORN_SORCERESS,
@@ -5600,6 +5896,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     5,
+    0,
   },
   {
     MASTER_HYPERION,
@@ -5609,6 +5906,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -5622,6 +5920,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     RED_EYES_DARKNESS_METAL_DRAGON,
@@ -5631,6 +5930,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -5644,6 +5944,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     URIA_LORD_OF_SEARING_FLAMES,
@@ -5653,6 +5954,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -5666,6 +5968,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     LEGENDARY_FLAME_LORD,
@@ -5675,6 +5978,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -5688,6 +5992,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     MAGICAL_MARIONETTE,
@@ -5697,6 +6002,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -5710,6 +6016,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     CHAINSAW_INSECT,
@@ -5719,6 +6026,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -5732,6 +6040,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     EVIL_HERO_DARK_GAIA,
@@ -5741,6 +6050,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -5754,6 +6064,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     YUBEL_THE_ULTIMATE_NIGHTMARE,
@@ -5763,6 +6074,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -5776,6 +6088,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     X_SABER_AIRBELLUM,
@@ -5785,6 +6098,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -5798,6 +6112,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     DESTINY_HERO_DREAD_SERVANT,
@@ -5807,6 +6122,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -5820,6 +6136,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     WOUGHTWEILER,
@@ -5829,6 +6146,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -5842,6 +6160,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     ELEMENTAL_HERO_FLAME_WINGMAN,
@@ -5851,6 +6170,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -5864,6 +6184,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     ELEMENTAL_HERO_STEAM_HEALER,
@@ -5873,6 +6194,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -5886,6 +6208,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     GLADIATOR_BEAST_SAMNITE,
@@ -5895,6 +6218,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -5908,6 +6232,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     GRAVEKEEPERS_RECRUITER,
@@ -5917,6 +6242,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -5930,6 +6256,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     ULTIMATE_ANCIENT_GEAR_GOLEM,
@@ -5939,6 +6266,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -5952,6 +6280,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     DESTINY_HERO_DEFENDER,
@@ -5963,6 +6292,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     3,
+    0,
   },
   {
     ELEMENTAL_HERO_LADY_HEAT,
@@ -5972,6 +6302,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -5985,6 +6316,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     JAIN_LIGHTSWORN_PALADIN,
@@ -5994,6 +6326,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -6007,6 +6340,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     RYKO_LIGHTSWORN_HUNTER,
@@ -6016,6 +6350,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -6029,6 +6364,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     7,
+    0,
   },
   {
     ELEMENTAL_HERO_OCEAN,
@@ -6038,6 +6374,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -6051,6 +6388,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     THE_AGENT_OF_WISDOM_MERCURY,
@@ -6060,6 +6398,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -6073,6 +6412,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     ARCANA_FORCE_EX_THE_LIGHT_RULER,
@@ -6082,6 +6422,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -6095,6 +6436,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     ELEMENTAL_HERO_STRATOS,
@@ -6104,6 +6446,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -6117,6 +6460,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     GLADIATOR_BEAST_SPARTACUS,
@@ -6126,6 +6470,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -6139,6 +6484,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     THE_AGENT_OF_CREATION_VENUS,
@@ -6148,6 +6494,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -6161,6 +6508,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     VENNOMINAGA_THE_DEITY_OF_POISONOUS_SNAKES,
@@ -6170,6 +6518,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -6183,6 +6532,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     HUMID_WINDS,
@@ -6192,6 +6542,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -6205,6 +6556,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     AQUA_JET,
@@ -6214,6 +6566,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -6227,6 +6580,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     CHAIN_STRIKE,
@@ -6236,6 +6590,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_BURN, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -6249,6 +6604,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     DARK_CONTACT,
@@ -6258,6 +6614,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -6271,6 +6628,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     D_FORCE,
@@ -6280,6 +6638,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -6293,6 +6652,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     GLADIATOR_PROVING_GROUND,
@@ -6302,6 +6662,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_SEARCH, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -6315,6 +6676,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     TWLIGHT_TWIN_DRAGONS,
@@ -6324,6 +6686,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -6337,6 +6700,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     ANCIENT_GEAR_TANK,
@@ -6346,6 +6710,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -6359,6 +6724,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     NEO_SPACE,
@@ -6368,6 +6734,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -6381,6 +6748,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     MORPHTRONIC_ACCELERATOR,
@@ -6390,6 +6758,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -6403,6 +6772,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     5,
+    0,
   },
   {
     MORPHTRONIC_MAP,
@@ -6412,6 +6782,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -6425,6 +6796,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     5,
+    0,
   },
   {
     MORPHTRONIC_SLINGEN,
@@ -6436,6 +6808,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     5,
+    0,
   },
   {
     NITRO_WARRIOR,
@@ -6445,6 +6818,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -6458,6 +6832,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     CHARGE_OF_THE_LIGHT_BRIGADE,
@@ -6467,6 +6842,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -6480,6 +6856,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     SHIRE_LIGHTSWORN_SPIRIT,
@@ -6489,6 +6866,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -6502,6 +6880,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     ANCIENT_GEAR_EXPLOSIVE,
@@ -6511,6 +6890,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -6524,6 +6904,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     THE_BLAZING_MARS,
@@ -6533,6 +6914,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -6546,6 +6928,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     DARK_STRIKE_FIGHTER,
@@ -6555,6 +6938,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -6568,6 +6952,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     LIGHTNING_WARRIOR,
@@ -6577,6 +6962,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -6590,6 +6976,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     OSHALEON,
@@ -6599,6 +6986,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -6612,6 +7000,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     SILVERS_CRY,
@@ -6621,6 +7010,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -6634,6 +7024,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     DOUBLE_CYCLONE,
@@ -6643,6 +7034,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -6656,6 +7048,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     DEEP_SEA_DIVA,
@@ -6665,6 +7058,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -6678,6 +7072,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     ELEMENTAL_HERO_ESCURIDAO,
@@ -6687,6 +7082,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -6700,6 +7096,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     ELEMENTAL_HERO_BLAZEMAN,
@@ -6709,6 +7106,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_SEARCH, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -6722,6 +7120,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     THE_MELODY_OF_AWAKENING_DRAGON,
@@ -6731,6 +7130,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_SEARCH, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -6744,6 +7144,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     CORAL_DRAGON,
@@ -6753,6 +7154,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -6766,6 +7168,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     CARD_OF_DEMISE,
@@ -6775,6 +7178,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_DRAW, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -6788,6 +7192,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     APPRENTICE_ILLUSION_MAGICIAN,
@@ -6797,6 +7202,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -6810,6 +7216,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     DARK_MAGIC_VEIL,
@@ -6819,6 +7226,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -6832,6 +7240,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     ETERNAL_SOUL,
@@ -6841,6 +7250,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -6854,6 +7264,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     DRAGON_SPIRIT_OF_WHITE,
@@ -6863,6 +7274,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -6876,6 +7288,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     VISION_HERO_VYON,
@@ -6885,6 +7298,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -6898,6 +7312,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     SHADDOLL_HEDGEHOG,
@@ -6907,6 +7322,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -6920,6 +7336,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     SHADDOLL_SQUAMATA,
@@ -6929,6 +7346,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -6942,6 +7360,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     ANCIENT_GEAR_FRAME,
@@ -6951,6 +7370,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -6964,6 +7384,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     GLADIATOR_BEASTS_BATTLE_GLADIUS,
@@ -6973,6 +7394,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -6986,6 +7408,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     OVERLOAD_FUSION,
@@ -6995,6 +7418,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -7008,6 +7432,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     EL_SHADDOLL_FUSION,
@@ -7017,6 +7442,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -7030,6 +7456,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     GLADIATOR_BEASTS_BATTLE_MANICA,
@@ -7039,6 +7466,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -7052,6 +7480,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     ELEMENTAL_HERO_SUNRISE,
@@ -7061,6 +7490,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -7074,6 +7504,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     DESTINY_HERO_DESTROYER_PHOENIX_ENFORCER,
@@ -7083,6 +7514,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -7096,6 +7528,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     DESTINY_HERO_DREADNOUGHT_MASTER,
@@ -7105,6 +7538,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -7118,6 +7552,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     ELEMENTAL_HERO_MARINE_NEOS,
@@ -7127,6 +7562,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -7140,6 +7576,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     VISION_FUSION,
@@ -7149,6 +7586,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -7162,6 +7600,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     THE_UNSTOPPABLE_EXODIA_INCARNATE,
@@ -7171,6 +7610,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -7184,6 +7624,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     LEGENDARY_KNIGHT_CRITIAS,
@@ -7193,6 +7634,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -7206,6 +7648,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     LEGENDARY_KNIGHT_TIMAEUS,
@@ -7215,6 +7658,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -7228,6 +7672,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     THUNDER_DRAGON_TITAN,
@@ -7237,6 +7682,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -7250,6 +7696,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     CRIMSON_DRAGON,
@@ -7259,6 +7706,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -7272,6 +7720,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     DARK_BURNING_MAGIC,
@@ -7281,6 +7730,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_DESTROY, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -7294,6 +7744,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     DARK_MAGICIAN_GIRL_THE_MAGICIANS_APPRENTICE,
@@ -7303,6 +7754,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -7316,6 +7768,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     ANCIENT_GEAR_ADVANCE,
@@ -7325,6 +7778,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -7338,6 +7792,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     POWER_TOOL_BRAVER_DRAGON,
@@ -7347,6 +7802,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -7360,6 +7816,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     AMAZONESS_AUGUSTA,
@@ -7369,6 +7826,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -7382,6 +7840,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     AMAZONESS_CALL,
@@ -7391,6 +7850,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -7404,6 +7864,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     AMAZONESS_SPIRITUALIST,
@@ -7413,6 +7874,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -7426,6 +7888,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     CELESTIAL_KNIGHTLORD_PARSHATH,
@@ -7435,6 +7898,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -7448,6 +7912,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     GRAVEKEEPERS_ORACLE,
@@ -7457,6 +7922,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -7470,6 +7936,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     NECROVALLEY_THRONE,
@@ -7479,6 +7946,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -7492,6 +7960,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     PROTECTOR_OF_THE_AGENTS_MOON,
@@ -7501,6 +7970,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -7514,6 +7984,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     SILENT_SWORDSMAN_ZERO,
@@ -7523,6 +7994,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -7536,6 +8008,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     ICARUS_ATTACK,
@@ -7545,6 +8018,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -7558,6 +8032,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     ATTACK_REFLECTOR_UNIT,
@@ -7567,6 +8042,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -7580,6 +8056,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     FOSSIL_EXCAVATION,
@@ -7589,6 +8066,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -7602,6 +8080,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     SURFACE,
@@ -7611,6 +8090,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -7624,6 +8104,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     QADSHADDOLL_KEIOS,
@@ -7633,6 +8114,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -7646,6 +8128,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     PHOTON_GENERATOR_UNIT,
@@ -7655,6 +8138,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -7668,6 +8152,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     ARMED_DRAGON_LV3,
@@ -7677,6 +8162,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -7690,6 +8176,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     CHRYSALIS_CHICKY,
@@ -7699,6 +8186,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -7712,6 +8200,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     CHRYSALIS_MOLE,
@@ -7721,6 +8210,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -7734,6 +8224,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     CHRYSALIS_PINNY,
@@ -7743,6 +8234,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -7756,6 +8248,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     PENTACLE_OF_ACE,
@@ -7765,6 +8258,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -7778,6 +8272,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     DARK_MAGIC_INHERITANCE,
@@ -7787,6 +8282,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,
+    0,
     0,
     0,
   },
@@ -7800,6 +8296,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
   },
   {
     NEGATIVE_ENERGY,
@@ -7811,5 +8308,90 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
+  },
+  {
+    ZABORG_THE_THUNDER_MONARCH,
+    EFFECT_KIND_PERMANENT,
+    ARRAY_COUNT(sZABORG_THE_THUNDER_MONARCHSteps),
+    sZABORG_THE_THUNDER_MONARCHSteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+    0,
+    0,
+    2,
+  },
+  {
+    BLACK_ROSE_DRAGON,
+    EFFECT_KIND_PERMANENT,
+    ARRAY_COUNT(sBLACK_ROSE_DRAGONSteps),
+    sBLACK_ROSE_DRAGONSteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+    0,
+    0,
+    16,
+  },
+  {
+    FORMULA_SYNCHRON,
+    EFFECT_KIND_PERMANENT,
+    ARRAY_COUNT(sFORMULA_SYNCHRONSteps),
+    sFORMULA_SYNCHRONSteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+    0,
+    0,
+    16,
+  },
+  {
+    HARPIE_HARPIST,
+    EFFECT_KIND_PERMANENT,
+    ARRAY_COUNT(sHARPIE_HARPISTSteps),
+    sHARPIE_HARPISTSteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+    0,
+    0,
+    1,
+  },
+  {
+    MAGICIANS_ROD,
+    EFFECT_KIND_PERMANENT,
+    ARRAY_COUNT(sMAGICIANS_RODSteps),
+    sMAGICIANS_RODSteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+    0,
+    0,
+    1,
+  },
+  {
+    DARK_MAGICIAN_OF_DESTRUCTION,
+    EFFECT_KIND_PERMANENT,
+    ARRAY_COUNT(sDARK_MAGICIAN_OF_DESTRUCTIONSteps),
+    sDARK_MAGICIAN_OF_DESTRUCTIONSteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+    0,
+    0,
+    4,
+  },
+  {
+    ARCANA_FORCE_THE_CHAOS_RULER,
+    EFFECT_KIND_PERMANENT,
+    ARRAY_COUNT(sARCANA_FORCE_THE_CHAOS_RULERSteps),
+    sARCANA_FORCE_THE_CHAOS_RULERSteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+    0,
+    0,
+    4,
   },
 };

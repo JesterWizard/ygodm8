@@ -26,11 +26,20 @@ enum DuelSummonMode {
   DUEL_SUMMON_SPECIAL_SET,
 };
 
+/* DuelSummonOpts.summonKind: how a special summon was made, for ON_SUMMON's summon_mode (EFFECT_SUMMON_* in
+ * include/effect_events.h). NONE is every ordinary Special Summon; FUSION and SYNCHRO are set by their callers. */
+enum DuelSummonKind {
+  DUEL_SUMMON_KIND_NONE,
+  DUEL_SUMMON_KIND_FUSION,
+  DUEL_SUMMON_KIND_SYNCHRO,
+};
+
 struct DuelSummonOpts {
   u8 updateGfx;
   enum DuelSummonMode mode;
   u8 markSpecialSummon;
   u8 lockMonster;
+  u8 summonKind; /* enum DuelSummonKind */
 };
 
 typedef u8 (*MonsterZonePredicate)(struct DuelCard *zone);

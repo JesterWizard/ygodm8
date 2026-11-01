@@ -192,6 +192,9 @@ struct EffectScript {
   u8 eventFilter;
   /* Index into sEffectWhileConds (effect_registry.inc): the row runs only while it holds (Effect_WhileHolds). 0 = always. */
   u8 whileCond;
+  /* ON_SUMMON / ON_OPP_SUMMON "summon_mode": the EFFECT_SUMMON_* bits the event's ev.flags must hold (any one of them).
+   * 0 = any summon. */
+  u8 summonMode;
 };
 
 const struct EffectScript *EffectScript_Find(u16 cardId, u8 kind);

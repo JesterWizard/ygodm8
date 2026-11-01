@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `900` effects
+- `893` effects
 
 ## Tally
 
@@ -137,7 +137,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Witch of The Black Forest` | `src_custom/activated_effects/graveyard_draw_on_destroy.c` |
 | `permanent_effects` | `Slifer The Sky Dragon` | `src_custom/permanent_effects/slifer_the_sky_dragon.c` |
 | `permanent_effects` | `Dark Magician Knight` | `src_custom/permanent_effects/dark_magician_knight.c` |
-| `permanent_effects` | `Zaborg the Thunder Monarch` | `src_custom/permanent_effects/zaborg_the_thunder_monarch.c` |
 | `permanent_effects` | `Moister Creature` | `src_custom/permanent_effects/moister_creature.c` |
 | `permanent_effects` | `Great Maju Garzett` | `src_custom/permanent_effects/great_maju_garzett.c` |
 | `permanent_effects` | `Maju Garzett` | `src_custom/permanent_effects/maju_garzett.c` |
@@ -360,7 +359,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Aromaseraphy Rosemary` | `src_custom/activated_effects/aromaseraphy_rosemary.c` |
 | `activated_effects` | `Aromaseraphy Sweet Marjoram` | `src_custom/activated_effects/aromaseraphy_sweet_marjoram.c` |
 | `spell_effects` | `Attack Pheromones` | `src_custom/spell_effects/attack_pheromones.c` |
-| `activated_effects` | `Black Rose Dragon` | `src_custom/activated_effects/black_rose_dragon.c` |
 | `trap_effects` | `Blessed Winds` | `src_custom/trap_effects/blessed_winds.c` |
 | `activated_effects` | `Blue Eyes Jet Dragon` | `src_custom/activated_effects/blue_eyes_jet_dragon.c` |
 | `activated_effects` | `Blue Eyes Solid Dragon` | `src_custom/activated_effects/blue_eyes_solid_dragon.c` |
@@ -378,7 +376,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `spell_effects` | `Dark Magic Attack` | `src_custom/spell_effects/dark_magic_attack.c` |
 | `spell_effects` | `Dark Magical Circle` | `src_custom/spell_effects/dark_magical_circle.c` |
 | `activated_effects` | `Dark Magician Girl The Magician S Apprentice` | `src_custom/activated_effects/dark_magician_girl_the_magician_s_apprentice.c` |
-| `permanent_effects` | `Dark Magician Of Destruction` | `src_custom/permanent_effects/dark_magician_of_destruction.c` |
 | `activated_effects` | `Dark Magician The Magician Of Black Magic` | `src_custom/activated_effects/dark_magician_the_magician_of_black_magic.c` |
 | `trap_effects` | `Dark Renewal` | `src_custom/trap_effects/dark_renewal.c` |
 | `trap_effects` | `Dark Supremacy` | `src_custom/trap_effects/dark_supremacy.c` |
@@ -423,7 +420,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Harpie Channeler` | `src_custom/activated_effects/harpie_channeler.c` |
 | `activated_effects` | `Harpie Conductor` | `src_custom/activated_effects/harpie_conductor.c` |
 | `activated_effects` | `Harpie Dancer` | `src_custom/activated_effects/harpie_dancer.c` |
-| `activated_effects` | `Harpie Harpist` | `src_custom/activated_effects/harpie_harpist.c` |
 | `trap_effects` | `Harpie Lady Elegance` | `src_custom/trap_effects/harpie_lady_elegance.c` |
 | `activated_effects` | `Harpie Oracle` | `src_custom/activated_effects/harpie_oracle.c` |
 | `permanent_effects` | `Harpie Perfumer` | `src_custom/permanent_effects/harpie_perfumer.c` |
@@ -448,7 +444,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `permanent_effects` | `Magician Of Dark Illusion` | `src_custom/permanent_effects/magician_of_dark_illusion.c` |
 | `trap_effects` | `Magicians Combination` | `src_custom/trap_effects/magicians_combination.c` |
 | `activated_effects` | `Magicians Robe` | `src_custom/activated_effects/magicians_robe.c` |
-| `permanent_effects` | `Magicians Rod` | `src_custom/permanent_effects/magicians_rod.c` |
 | `activated_effects` | `Magicians Souls` | `src_custom/activated_effects/magicians_souls.c` |
 | `trap_effects` | `Metaverse` | `src_custom/trap_effects/metaverse.c` |
 | `activated_effects` | `Millennium Eyes Restrict` | `src_custom/activated_effects/millennium_eyes_restrict.c` |
@@ -515,7 +510,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `permanent_effects` | `Arcana Force I The Magician` | `src_custom/permanent_effects/arcana_force_i_the_magician.c` |
 | `permanent_effects` | `Arcana Force Iii The Empress` | `src_custom/permanent_effects/arcana_force_iii_the_empress.c` |
 | `permanent_effects` | `Arcana Force Iv The Emperor` | `src_custom/permanent_effects/arcana_force_iv_the_emperor.c` |
-| `permanent_effects` | `Arcana Force The Chaos Ruler` | `src_custom/permanent_effects/arcana_force_the_chaos_ruler.c` |
 | `activated_effects` | `Arcana Force V The Hierophant` | `src_custom/activated_effects/arcana_force_v_the_hierophant.c` |
 | `permanent_effects` | `Arcana Force Vi The Lovers` | `src_custom/permanent_effects/arcana_force_vi_the_lovers.c` |
 | `permanent_effects` | `Arcana Force Vii The Chariot` | `src_custom/permanent_effects/arcana_force_vii_the_chariot.c` |
@@ -691,7 +685,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `spell_effects` | `Factory Of One Hundred Machines` | `src_custom/spell_effects/factory_of_one_hundred_machines.c` |
 | `spell_effects` | `Field Barrier` | `src_custom/spell_effects/field_barrier.c` |
 | `activated_effects` | `Flame Ruler` | `src_custom/activated_effects/flame_ruler.c` |
-| `activated_effects` | `Formula Synchron` | `src_custom/activated_effects/formula_synchron.c` |
 | `spell_effects` | `Gadget Box` | `src_custom/spell_effects/gadget_box.c` |
 | `activated_effects` | `Gandora X The Dragon Of Destruction` | `src_custom/activated_effects/gandora_x_the_dragon_of_destruction.c` |
 | `spell_effects` | `Geartown` | `src_custom/spell_effects/geartown.c` |

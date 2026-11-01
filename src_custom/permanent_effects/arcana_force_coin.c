@@ -42,8 +42,6 @@ unsigned char ShouldActivateARCANA_FORCE_III_THE_EMPRESS(void);
 void ActivateARCANA_FORCE_III_THE_EMPRESS(void);
 unsigned char ShouldActivateARCANA_FORCE_IV_THE_EMPEROR(void);
 void ActivateARCANA_FORCE_IV_THE_EMPEROR(void);
-unsigned char ShouldActivateARCANA_FORCE_THE_CHAOS_RULER(void);
-void ActivateARCANA_FORCE_THE_CHAOS_RULER(void);
 unsigned char ShouldActivateARCANA_FORCE_VI_THE_LOVERS(void);
 void ActivateARCANA_FORCE_VI_THE_LOVERS(void);
 unsigned char ShouldActivateARCANA_FORCE_VII_THE_CHARIOT(void);
@@ -97,10 +95,6 @@ void TryArcanaForceOnSummonCoinHooks(struct DuelCard *zone)
   case ARCANA_FORCE_IV_THE_EMPEROR:
     ArcanaForce_RunSummonCoinIfPending(zone, ARCANA_FORCE_IV_THE_EMPEROR,
                                        ActivateARCANA_FORCE_IV_THE_EMPEROR);
-    break;
-  case ARCANA_FORCE_THE_CHAOS_RULER:
-    ArcanaForce_RunSummonCoinIfPending(zone, ARCANA_FORCE_THE_CHAOS_RULER,
-                                       ActivateARCANA_FORCE_THE_CHAOS_RULER);
     break;
   case ARCANA_FORCE_VI_THE_LOVERS:
     ArcanaForce_RunSummonCoinIfPending(zone, ARCANA_FORCE_VI_THE_LOVERS,

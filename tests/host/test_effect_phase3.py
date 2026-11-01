@@ -48,7 +48,7 @@ class TestEffectPhase3(unittest.TestCase):
 
     def test_emit_sites(self):
         helpers = read("src_custom/duel_helpers.c")
-        self.assertIn("EFFECT_EVENT_ON_SUMMON", helpers)
+        self.assertIn("EffectEvent_EmitSummon(", helpers)  # SMT1: ON_SUMMON carries summon_mode
         self.assertIn("EFFECT_EVENT_ON_DESTROY", helpers)
         self.assertIn("EFFECT_EVENT_ON_LEAVE_FIELD", helpers)
         self.assertIn("EffectEvent_EmitLpChange", helpers)

@@ -137,8 +137,9 @@ class WhileTableTests(unittest.TestCase):
     def test_generated_script_row_carries_the_dancing_fairy_index(self):
         text = _read(TABLE_INC)
         block = _script_row(text, "DANCING_FAIRY")
-        self.assertEqual(block[-1], f"    {self.index[('SELF_POSITION', 'EFFECT_POS_DEFENSE')]},")
-        self.assertEqual(block[-2], "    0,", "eventFilter stays before whileCond")
+        self.assertEqual(block[-2], f"    {self.index[('SELF_POSITION', 'EFFECT_POS_DEFENSE')]},")
+        self.assertEqual(block[-3], "    0,", "eventFilter stays before whileCond")
+        self.assertEqual(block[-1], "    0,", "summonMode (SMT1) is the last field: 0 for a row with no summon_mode")
 
     def test_entries_without_while_keep_index_zero(self):
         text = _read(TABLE_INC)
@@ -209,7 +210,7 @@ class WhileEngineTests(unittest.TestCase):
 
     def test_script_struct_appends_whilecond_after_eventfilter(self):
         text = _squash(_read(SCRIPTS_H))
-        self.assertRegex(text, r"u8 eventFilter; .*?u8 whileCond; \};")
+        self.assertRegex(text, r"u8 eventFilter; .*?u8 whileCond; .*?u8 summonMode; \};")
 
     def test_effect_zone_has_rule_calls_effect_while_holds(self):
         body = _function_body(_read(EFFECT_C), "u8 Effect_ZoneHasRule(")

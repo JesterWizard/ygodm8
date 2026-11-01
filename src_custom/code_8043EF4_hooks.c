@@ -77,7 +77,6 @@
 #include "d_d_warrior.h"
 #include "debug_ruleset.h"
 #include "dark_magician_knight.h"
-#include "zaborg_the_thunder_monarch.h"
 #include "mobius_the_frost_monarch.h"
 #include "embodiment_of_apophis.h"
 #include "precious_cards_from_beyond.h"
@@ -353,6 +352,20 @@ static u8 CardRequiresSpecialSummonOnly(u16 cardId)
       || cardId == GUARDIAN_DREADSCYTHE;
 }
 
+static void PlaceCursorCardOnField(u8 courtOfJusticeHand);
+
+/* ON_SUMMON's summon_mode for a card the player placed. From the hand it is a Normal Summon, with TRIBUTE when the
+ * Tribute count recorded for this placement is above 0. The Court of Justice hand branch records no count, so it is a
+ * Normal Summon with no TRIBUTE. A card moved from another cell is a Special Summon. */
+static u8 PlayerPlacementSummonBits(u8 fromHand, u8 courtOfJusticeHand)
+{
+  if (!fromHand)
+    return EFFECT_SUMMON_SPECIAL;
+  if (!courtOfJusticeHand && GetPendingSummonTributeCount() > 0)
+    return EFFECT_SUMMON_NORMAL | EFFECT_SUMMON_TRIBUTE;
+  return EFFECT_SUMMON_NORMAL;
+}
+
 static void TryPlaceSelectedCardOnField_Local(void)
 {
   u16 placedCardId = gFixedZones[gDuelCursor.destY][gDuelCursor.destX]->id;
@@ -383,7 +396,7 @@ static void TryPlaceSelectedCardOnField_Local(void)
         WaitForVBlank();
       } else if (CourtOfJustice_HandSlotMayIgnition(gDuelCursor.destX)) {
         PlayMusic(SFX_PLACE_CARD);
-        sub_80449D8();
+        PlaceCursorCardOnField(TRUE);
         TryActivatingPermanentEffects();
       } else {
         PlayMusic(SFX_PLACE_CARD);
@@ -1435,8 +1448,9 @@ void sub_80442AC__Replacement(void) {
   sub_8041E70(gDuelCursor.destY, gDuelCursor.currentY);
 }
 
-LYN_REPLACE_CHECK(sub_80449D8);
-void sub_80449D8__Replacement(void)
+/* The cursor's card is placed on its field cell. courtOfJusticeHand is TRUE for the Court of Justice hand branch
+ * (TryPlaceSelectedCardOnField_Local), which records no Tribute count. */
+static void PlaceCursorCardOnField(u8 courtOfJusticeHand)
 {
   u8 placedRow;
   u8 placedCol;
@@ -1586,12 +1600,18 @@ void sub_80449D8__Replacement(void)
     /* SS placements (non-hand) skip caller's permanent scan — run Arcana coins here. */
     if (gDuelCursor.destY != PLAYER_HAND)
       TryArcanaForceOnSummonCoinHooks(gFixedZones[placedRow][placedCol]);
-    EffectEvent_EmitSimple(EFFECT_EVENT_ON_SUMMON,
-                           gFixedZones[placedRow][placedCol]->id,
-                           gFixedZones[placedRow][placedCol]);
+    EffectEvent_EmitSummon(gFixedZones[placedRow][placedCol]->id,
+                           gFixedZones[placedRow][placedCol],
+                           PlayerPlacementSummonBits(gDuelCursor.destY == PLAYER_HAND, courtOfJusticeHand));
   }
   gDuelCursor.state = 0;
   ResetCursorDestToCurrentPos();
+}
+
+LYN_REPLACE_CHECK(sub_80449D8);
+void sub_80449D8__Replacement(void)
+{
+  PlaceCursorCardOnField(FALSE);
 }
 
 LYN_REPLACE_CHECK(sub_8044570);
@@ -1946,9 +1966,6 @@ void HandleAButtonAction__Replacement(void)
     case DUEL_CURSOR_DARK_MAGICIAN_KNIGHT_TARGET:
       TrySelectDarkMagicianKnightTarget();
       break;
-    case DUEL_CURSOR_ZABORG_THE_THUNDER_MONARCH_TARGET:
-      TrySelectZaborgTheThunderMonarchTarget();
-      break;
     case DUEL_CURSOR_MOBIUS_THE_FROST_MONARCH_TARGET:
       TrySelectMobiusTheFrostMonarchTarget();
       break;
@@ -2050,9 +2067,6 @@ void HandleBButtonAction__Replacement(void)
       break;
     case DUEL_CURSOR_DARK_MAGICIAN_KNIGHT_TARGET:
       CancelDarkMagicianKnightTargeting();
-      break;
-    case DUEL_CURSOR_ZABORG_THE_THUNDER_MONARCH_TARGET:
-      CancelZaborgTheThunderMonarchTargeting();
       break;
     case DUEL_CURSOR_MOBIUS_THE_FROST_MONARCH_TARGET:
       CancelMobiusTheFrostMonarchTargeting();

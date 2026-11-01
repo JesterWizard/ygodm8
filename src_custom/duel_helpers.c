@@ -194,6 +194,7 @@ struct DuelSummonOpts Duel_DefaultSpecialSummonOpts(u8 updateGfx)
   opts.mode = DUEL_SUMMON_SPECIAL_FACE_UP_ATK;
   opts.markSpecialSummon = TRUE;
   opts.lockMonster = FALSE;
+  opts.summonKind = DUEL_SUMMON_KIND_NONE;
   return opts;
 }
 
@@ -205,6 +206,7 @@ struct DuelSummonOpts Duel_DefaultNormalSummonOpts(u8 updateGfx)
   opts.mode = DUEL_SUMMON_NORMAL_FACE_UP_ATK;
   opts.markSpecialSummon = FALSE;
   opts.lockMonster = FALSE;
+  opts.summonKind = DUEL_SUMMON_KIND_NONE;
   return opts;
 }
 
@@ -419,6 +421,22 @@ u8 Duel_BlocksExtraDeckSpecialSummon(u16 cardId)
   return FusionRecipe_FindByResult(cardId) == NULL;
 }
 
+/* The EFFECT_SUMMON_* bits of a placed monster (ON_SUMMON's summon_mode). The mode is tested first: a Special
+ * Summon never reads the pending Tribute count, which is not cleared on every path. */
+static u8 SummonModeBitsFor(const struct DuelSummonOpts *opts)
+{
+  if (SummonModeIsSpecial(opts->mode)) {
+    if (opts->summonKind == DUEL_SUMMON_KIND_FUSION)
+      return EFFECT_SUMMON_SPECIAL | EFFECT_SUMMON_FUSION;
+    if (opts->summonKind == DUEL_SUMMON_KIND_SYNCHRO)
+      return EFFECT_SUMMON_SPECIAL | EFFECT_SUMMON_SYNCHRO;
+    return EFFECT_SUMMON_SPECIAL;
+  }
+  if (GetPendingSummonTributeCount() > 0)
+    return EFFECT_SUMMON_NORMAL | EFFECT_SUMMON_TRIBUTE;
+  return EFFECT_SUMMON_NORMAL;
+}
+
 static enum DuelActionResult PlaceMonsterFromId(u8 turnDuelist, u16 monsterId, struct DuelSummonOpts opts)
 {
   u8 monsterRow = MonsterRowForDuelist(turnDuelist);
@@ -498,7 +516,7 @@ static enum DuelActionResult PlaceMonsterFromId(u8 turnDuelist, u16 monsterId, s
   Duel_NotifyFixedMonsterRowChanged(Duel_FixedMonsterRowForDuelist(TurnDuelistToFixed(turnDuelist)));
   if (turnDuelist == ACTIVE_DUELIST)
     CourtOfJustice_RefreshHandUnlocks();
-  EffectEvent_EmitSimple(EFFECT_EVENT_ON_SUMMON, monsterId, summonZone);
+  EffectEvent_EmitSummon(monsterId, summonZone, SummonModeBitsFor(&opts));
   if (SummonModeIsSpecial(opts.mode))
     ElShaddollWinda_OnSpecialSummon(turnDuelist);
   return DUEL_ACTION_OK;
@@ -3130,6 +3148,9 @@ enum DuelActionResult Duel_NormalSummonFromHand(u8 duelist, u16 cardId, HandCard
   if (monsterId == ELEMENTAL_HERO_ABSOLUTE_ZERO)
     MarkAbsoluteZeroHandSummonCleanup();
   ClearZone(SixCardHand_ZoneAtHandRow(handRow, handZone));
+  /* A summon with no tributes must not inherit a Tribute count left by an earlier summon (ON_SUMMON's TRIBUTE bit). */
+  if (requiredTributes == 0)
+    ClearPendingSummonTributeCount();
   tributeResult = PlaceMonsterFromId(duelist, monsterId, opts);
   if (tributeResult != DUEL_ACTION_OK)
     return tributeResult;

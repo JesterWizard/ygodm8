@@ -260,7 +260,7 @@ class TestIntegrationPoints(unittest.TestCase):
 
     def test_ai_summon_emits_on_summon_once(self):
         text = AI_TRIBUTE_C.read_text(encoding="utf-8")
-        self.assertIn("EffectEvent_EmitSimple(EFFECT_EVENT_ON_SUMMON, cardId, zone)", text)
+        self.assertIn("EffectEvent_EmitSummon(cardId, zone,", text)  # SMT1: summon_mode bits (was EmitSimple)
         self.assertIn("EmitAiSummonOnSummon(aiSummonCardId)", text)
         self.assertIn("sAI_Command.action != AI_ACTION_ACTIVATE_RITUAL_SPELL", text)
 

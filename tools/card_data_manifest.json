@@ -27029,11 +27029,10 @@
       "password": [7, 3, 5, 8, 0, 4, 7, 1],
       "description": {
         "symbol": "gDescription_BlackRoseDragon",
-        "pages": "1 Tuner + 1+ non-Tuner monsters When this card is Synchro Summoned: You can destroy all cards on the field. Once per turn: You can banish 1 Plant monster from your GY, then target 1 Defense Position monster your opponent controls; change that target to face-up Attack Position, and if you do, its ATK becomes 0 until the end of this turn."
+        "pages": "1 Tuner + 1+ non-Tuner monsters When this card is Synchro Summoned: You can destroy all cards on the field."
       },
       "effect_texts": {
-        "popup_1": "When this card is Synchro Summoned: You can destroy all cards on the field.",
-        "popup_2": "Once per turn: You can banish 1 Plant monster from your GY, then target 1 Defense Position monster your opponent controls; change that target to face-up Attack Position, and if you do, its ATK becomes 0 until the end of this turn."
+        "popup_1": "When this card is Synchro Summoned: You can destroy all cards on the field."
       }
     },
     {
@@ -27571,10 +27570,10 @@
       "password": [5, 9, 4, 0, 0, 8, 9, 0],
       "description": {
         "symbol": "gDescription_DarkMagicianOfDestruction",
-        "pages": "Dark Magician + 1 LIGHT or DARK monster Must be either Fusion Summoned, or Special Summoned (from your Extra Deck) during the turn a Spell Card or effect is activated, by banishing 1 Level 6 or higher DARK Spellcaster monster you control as material. You can only Special Summon Dark Magician of Destruction once per turn this way, no matter which method you use. This card's name becomes Dark Magician while on the field or in the GY. If this card is Special Summoned: You can add 1 Dark Magician or 1 card that mentions it from your Deck to your hand."
+        "pages": "Dark Magician + 1 LIGHT or DARK monster Must be either Fusion Summoned, or Special Summoned (from your Extra Deck) during the turn a Spell Card or effect is activated, by banishing 1 Level 6 or higher DARK Spellcaster monster you control as material. You can only Special Summon Dark Magician of Destruction once per turn this way, no matter which method you use. If this card is Special Summoned: You can add 1 Dark Magician or 1 card that mentions it from your Deck to your hand."
       },
       "effect_texts": {
-        "popup_1": "This card's name becomes Dark Magician while on the field or in the GY.",
+        "popup_1": "Dark Magician + 1 LIGHT or DARK monster Must be either Fusion Summoned, or Special Summoned (from your Extra Deck) during the turn a Spell Card or effect is activated, by banishing 1 Level 6 or higher DARK Spellcaster monster you control as material. You can only Special Summon Dark Magician of Destruction once per turn this way, no matter which method you use.",
         "popup_2": "If this card is Special Summoned: You can add 1 Dark Magician or 1 card that mentions it from your Deck to your hand."
       }
     },
@@ -28795,13 +28794,10 @@
       "password": [5, 6, 5, 8, 5, 8, 8, 3],
       "description": {
         "symbol": "gDescription_HarpieHarpist",
-        "pages": "This card's name becomes Harpie Lady while it is on the field or in the Graveyard. You can only use each of these effects of Harpie Harpist once per turn. When this card is Normal Summoned: You can target 1 Winged Beast-Type monster you control (other than this card) and 1 face-up monster your opponent controls; return them to the hand. During the End Phase, if this card is in the Graveyard because it was sent there this turn: You can add 1 Level 4 Winged Beast-Type monster with 1500 or less ATK from your Deck to your hand."
+        "pages": "When this card is Normal Summoned: You can target 1 Winged Beast-Type monster you control (other than this card) and 1 face-up monster your opponent controls; return them to the hand. You can only use this effect of Harpie Harpist once per turn."
       },
       "effect_texts": {
-        "popup_1": "This card's name becomes Harpie Lady while it is on the field or in the Graveyard.",
-        "popup_2": "You can only use each of these effects of Harpie Harpist once per turn.",
-        "popup_3": "When this card is Normal Summoned: You can target 1 Winged Beast-Type monster you control (other than this card) and 1 face-up monster your opponent controls; return them to the hand.",
-        "popup_4": "During the End Phase, if this card is in the Graveyard because it was sent there this turn: You can add 1 Level 4 Winged Beast-Type monster with 1500 or less ATK from your Deck to your hand."
+        "popup_1": "When this card is Normal Summoned: You can target 1 Winged Beast-Type monster you control (other than this card) and 1 face-up monster your opponent controls; return them to the hand. You can only use this effect of Harpie Harpist once per turn."
       }
     },
     {
@@ -29489,11 +29485,10 @@
       "password": [0, 7, 0, 8, 4, 1, 2, 9],
       "description": {
         "symbol": "gDescription_MagiciansRod",
-        "pages": "When this card is Normal Summoned: You can add 1 Spell/Trap from your Deck to your hand, that specifically lists the card Dark Magician in its text. During your opponent's turn, if you activate a Spell/Trap Card or effect while this card is in your GY (except during the Damage Step): You can Tribute 1 Spellcaster monster; add this card to your hand. You can only use each effect of Magician's Rod once per turn."
+        "pages": "When this card is Normal Summoned: You can add 1 Spell/Trap from your Deck to your hand, that specifically lists the card Dark Magician in its text."
       },
       "effect_texts": {
-        "popup_1": "When this card is Normal Summoned: You can add 1 Spell/Trap from your Deck to your hand, that specifically lists the card Dark Magician in its text.",
-        "popup_2": "During your opponent's turn, if you activate a Spell/Trap Card or effect while this card is in your GY (except during the Damage Step): You can Tribute 1 Spellcaster monster; add this card to your hand. You can only use each effect of Magician's Rod once per turn."
+        "popup_1": "When this card is Normal Summoned: You can add 1 Spell/Trap from your Deck to your hand, that specifically lists the card Dark Magician in its text."
       }
     },
     {
@@ -31443,12 +31438,11 @@
       "password": [1, 2, 6, 8, 6, 2, 9, 6],
       "description": {
         "symbol": "gDescription_ArcanaForceExTheChaosRuler",
-        "pages": "3 Arcana Force monsters with different names Must be Special Summoned (from your Extra Deck) by sending the above cards from either field to the GY. If this card is Special Summoned: Toss a coin. Heads: Special Summon 1 Level 10 Arcana Force monster from your hand or Deck, ignoring its Summoning conditions. Tails: Add 1 card from your Deck to your hand that has a coin tossing effect. While Light Barrier is in the Field Zone, your opponent cannot activate the effects of monsters on the field."
+        "pages": "3 Arcana Force monsters with different names Must be Special Summoned (from your Extra Deck) by sending the above cards from either field to the GY. When this card is Special Summoned: Toss a coin. Heads: Special Summon 1 Level 10 Arcana Force monster from your hand or Deck, ignoring its Summoning conditions. Tails: Add 1 card from your Deck to your hand that has a coin tossing effect."
       },
       "effect_texts": {
         "popup_1": "3 Arcana Force monsters with different names Must be Special Summoned (from your Extra Deck) by sending the above cards from either field to the GY.",
-        "popup_2": "If this card is Special Summoned: Toss a coin. Heads: Special Summon 1 Level 10 Arcana Force monster from your hand or Deck, ignoring its Summoning conditions. Tails: Add 1 card from your Deck to your hand that has a coin tossing effect.",
-        "popup_3": "While Light Barrier is in the Field Zone, your opponent cannot activate the effects of monsters on the field."
+        "popup_2": "When this card is Special Summoned: Toss a coin. Heads: Special Summon 1 Level 10 Arcana Force monster from your hand or Deck, ignoring its Summoning conditions. Tails: Add 1 card from your Deck to your hand that has a coin tossing effect."
       }
     },
     {
@@ -36608,10 +36602,10 @@
       "password": [5, 0, 0, 9, 1, 1, 9, 6],
       "description": {
         "symbol": "gDescription_FormulaSynchron",
-        "pages": "1 Tuner + 1 non-Tuner monster When this card is Synchro Summoned: You can draw 1 card. Once per Chain, during your opponent's Main Phase, you can (Quick Effect): Immediately after this effect resolves, Synchro Summon using this card you control."
+        "pages": "1 Tuner + 1 non-Tuner monster When this card is Synchro Summoned: You can draw 1 card."
       },
       "effect_texts": {
-        "popup_1": "When this card is Synchro Summoned: You can draw 1 card. Once per Chain, during your opponent's Main Phase, you can (Quick Effect): Immediately after this effect resolves, Synchro Summon using this card you control."
+        "popup_1": "When this card is Synchro Summoned: You can draw 1 card."
       }
     },
     {

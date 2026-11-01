@@ -1973,6 +1973,48 @@
         "entry": "ACTIVATE",
         "note": "Deviation: the monsters are destroyed by SK_DESTROY (count ALL, the destroy events fire) rather than sent to the GY silently as the legacy C did with Duel_DestroyAllMonstersMatching. Gods are still skipped. Heads destroys the opponent's monsters, tails the activating player's; with only one side holding monsters, the other branch does nothing."
       }
+    ],
+    "ZABORG_THE_THUNDER_MONARCH": [
+      {
+        "entry": "ON_SUMMON",
+        "note": "Tribute Summon only (summon_mode TRIBUTE). Pre-GX card with no approved text: the pages are its current text. Deviation: the legacy could not target Zaborg itself (its target check skipped the origin zone); the printed text says 1 monster on the field, so this card is a legal target here. The target is picked by the player (pick); the legacy's Exodia check after the destroy is not a summon effect and is not in the row."
+      }
+    ],
+    "BLACK_ROSE_DRAGON": [
+      {
+        "entry": "ON_SUMMON",
+        "note": "Synchro Summon only (summon_mode SYNCHRO). Deviation (approved text): only the Synchro clause is converted. The legacy once-per-turn clause (banish a Plant from the GY, then switch a Defense Position monster of the opponent to Attack Position with 0 ATK) is removed with the file, because the approved text drops it. The destroy takes every card on the field, this card included (the legacy kept this card); the approved text says 'all cards on the field'. The Synchro material line stays in the pages as the kept Synchro procedure."
+      }
+    ],
+    "FORMULA_SYNCHRON": [
+      {
+        "entry": "ON_SUMMON",
+        "note": "Synchro Summon only (summon_mode SYNCHRO). Deviation (approved text): the Quick Effect (Synchro Summon in response during the opponent's Main Phase) is not converted and its legacy code is removed. The legacy draw was once per turn; the approved text has no once-per-turn clause, so the row is not opt. The Synchro material line stays in the pages as the kept Synchro procedure."
+      }
+    ],
+    "HARPIE_HARPIST": [
+      {
+        "entry": "ON_SUMMON",
+        "note": "Normal Summon (summon_mode NORMAL, Tribute Summons included). Deviation (approved text): the End Phase search from the GY is not converted and its legacy code (sent-to-GY state, End Phase hook, turn-boundary hook) is removed; the approved text drops it. The name change ('becomes Harpie Lady') is not a summon clause: it is dropped from the pages and popups, and no kept code applies it to this card. 'Other than this card' is exclude_self (zone identity), so another copy of Harpie Harpist can be targeted, as printed. Once per turn: opt."
+      }
+    ],
+    "MAGICIANS_ROD": [
+      {
+        "entry": "ON_SUMMON",
+        "note": "Normal Summon (summon_mode NORMAL, Tribute Summons included). The search matches the card text that names Dark Magician ('mentions'), as Dark Magic Inheritance does; the legacy's hand-written list of 21 cards is replaced by the text test. Deviation: the approved text has no once-per-turn clause, so the row is not opt; the printed card limits each effect to once per turn (the legacy used a per-card flag). The Graveyard trap clause is not in the approved text, and the legacy never implemented it, so it is not converted."
+      }
+    ],
+    "DARK_MAGICIAN_OF_DESTRUCTION": [
+      {
+        "entry": "ON_SUMMON",
+        "note": "Special Summon only (summon_mode SPECIAL; a Fusion Summon counts). The search is 'mentions_or_named' Dark Magician: the Dark Magician monster or a card of any kind whose text names it, as the approved text says. The legacy fired on any summon and kept a per-card flag. The name-change sentence ('becomes Dark Magician while on the field or in the GY') is not implemented by any code for this card, so it is dropped from the pages; the Fusion procedure sentence stays in the pages and popup_1 as the kept Fusion procedure. Once per turn: none in the text, so not opt."
+      }
+    ],
+    "ARCANA_FORCE_THE_CHAOS_RULER": [
+      {
+        "entry": "ON_SUMMON",
+        "note": "Special Summon only (summon_mode SPECIAL). Heads: SK_SPECIAL_SUMMON picks the first Level 10 Arcana Force monster from the hand, then the Deck (no menu; SK_SPECIAL_SUMMON has no pick). Deviation: the legacy summoned from the Deck only. Tails: searches the first card whose text has 'coin' (coin_toss); the legacy's fallback to any Arcana Force monster is not in the approved text and is gone. The Light Barrier clause (the opponent cannot activate monsters' effects) is not in the approved text and the legacy never implemented it. The Chaos Ruler's entry in the shared Arcana Force coin dispatch is removed; the other Arcana Force coins are unchanged. The Extra Deck procedure sentence stays in the pages and popup_1."
+      }
     ]
   }
 }

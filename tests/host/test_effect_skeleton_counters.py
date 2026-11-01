@@ -484,10 +484,10 @@ class TestResets(unittest.TestCase):
 
     def test_hand_placement_resets_counters_before_the_summon_hooks_and_event(self):
         text = _read(HOOKS_8043EF4_C)
-        body = _function_body(text, "void sub_80449D8__Replacement(void)")
+        body = _function_body(text, "static void PlaceCursorCardOnField(u8 courtOfJusticeHand)\n{")  # SMT1: the body moved here
         copy_at = body.index("CopySelectedCardToZone(")
         reset_at = body.index("EffectCounters_ResetZone(")
-        emit_at = body.index("EffectEvent_EmitSimple(EFFECT_EVENT_ON_SUMMON")
+        emit_at = body.index("EffectEvent_EmitSummon(")  # SMT1: the summon emit carries summon_mode
         self.assertLess(copy_at, reset_at)
         self.assertLess(reset_at, emit_at)
 

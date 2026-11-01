@@ -914,6 +914,7 @@ void FusionDuel_SpecialSummonResultWithMaterials(u16 resultId, u8 materialCount,
 
   opts = Duel_DefaultSpecialSummonOpts(FALSE);
   opts.mode = DUEL_SUMMON_SPECIAL_FACE_UP_ATK;
+  opts.summonKind = DUEL_SUMMON_KIND_FUSION;
   Duel_SpecialSummonMonsterId(ACTIVE_DUELIST, resultId, opts);
 
   for (i = 0; i < MAX_ZONES_IN_ROW; i++) {

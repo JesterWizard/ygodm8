@@ -293,6 +293,7 @@ void SynchroDuel_Execute(u16 resultId, const struct SynchroMaterialSource *selec
 
   opts = Duel_DefaultSpecialSummonOpts(FALSE);
   opts.mode = DUEL_SUMMON_SPECIAL_FACE_UP_ATK;
+  opts.summonKind = DUEL_SUMMON_KIND_SYNCHRO;
   Duel_SpecialSummonMonsterId(ACTIVE_DUELIST, resultId, opts);
   UpdateDuelGfxExceptField();
 }

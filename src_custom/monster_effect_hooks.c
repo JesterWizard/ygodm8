@@ -205,8 +205,6 @@ unsigned char CanActivateAROMASERAPHY_ROSEMARY(void);
 void ActivateAROMASERAPHY_ROSEMARYEffect(void);
 unsigned char CanActivateAROMASERAPHY_SWEET_MARJORAM(void);
 void ActivateAROMASERAPHY_SWEET_MARJORAMEffect(void);
-unsigned char CanActivateBLACK_ROSE_DRAGON(void);
-void ActivateBLACK_ROSE_DRAGONEffect(void);
 unsigned char CanActivateBLUE_EYES_JET_DRAGON(void);
 void ActivateBLUE_EYES_JET_DRAGONEffect(void);
 unsigned char CanActivateBLUE_EYES_SOLID_DRAGON(void);
@@ -259,8 +257,6 @@ unsigned char CanActivateHARPIE_CONDUCTOR(void);
 void ActivateHARPIE_CONDUCTOREffect(void);
 unsigned char CanActivateHARPIE_DANCER(void);
 void ActivateHARPIE_DANCEREffect(void);
-unsigned char CanActivateHARPIE_HARPIST(void);
-void ActivateHARPIE_HARPISTEffect(void);
 unsigned char CanActivateHARPIE_ORACLE(void);
 void ActivateHARPIE_ORACLEEffect(void);
 unsigned char CanActivateHARPIE_QUEEN(void);
@@ -493,8 +489,6 @@ unsigned char CanActivateEVOLZAR_DOLKKA(void);
 void ActivateEVOLZAR_DOLKKAEffect(void);
 unsigned char CanActivateFLAME_RULER(void);
 void ActivateFLAME_RULEREffect(void);
-unsigned char CanActivateFORMULA_SYNCHRON(void);
-void ActivateFORMULA_SYNCHRONEffect(void);
 unsigned char CanActivateGANDORA_X_THE_DRAGON_OF_DESTRUCTION(void);
 void ActivateGANDORA_X_THE_DRAGON_OF_DESTRUCTIONEffect(void);
 unsigned char CanActivateGREAT_POSEIDON_BEETLE(void);
@@ -814,8 +808,6 @@ unsigned char CanActivateMonsterEffect(void) {
     canActivate = CanActivateGLADIATOR_BEAST_DAREIOS();
   else if (gMonEffect.id == MINERVA_THE_EXHALTED_LIGHTSWORN)
     canActivate = CanActivateMINERVA_THE_EXHALTED_LIGHTSWORN();
-  else if (gMonEffect.id == HARPIE_HARPIST)
-    canActivate = CanActivateHARPIE_HARPIST();
   else if (gMonEffect.id == HARPIE_CHANNELER)
     canActivate = CanActivateHARPIE_CHANNELER();
   else if (gMonEffect.id == HARPIE_CONDUCTOR)
@@ -1822,10 +1814,6 @@ FAILED:
     ActivateAROMASERAPHY_SWEET_MARJORAMEffect();
     return;
   }
-  if (gMonEffect.id == BLACK_ROSE_DRAGON) {
-    ActivateBLACK_ROSE_DRAGONEffect();
-    return;
-  }
   if (gMonEffect.id == BLUE_EYES_JET_DRAGON) {
     ActivateBLUE_EYES_JET_DRAGONEffect();
     return;
@@ -1928,10 +1916,6 @@ FAILED:
   }
   if (gMonEffect.id == HARPIE_DANCER) {
     ActivateHARPIE_DANCEREffect();
-    return;
-  }
-  if (gMonEffect.id == HARPIE_HARPIST) {
-    ActivateHARPIE_HARPISTEffect();
     return;
   }
   if (gMonEffect.id == HARPIE_ORACLE) {
@@ -2396,10 +2380,6 @@ FAILED:
   }
   if (gMonEffect.id == FLAME_RULER) {
     ActivateFLAME_RULEREffect();
-    return;
-  }
-  if (gMonEffect.id == FORMULA_SYNCHRON) {
-    ActivateFORMULA_SYNCHRONEffect();
     return;
   }
   if (gMonEffect.id == GANDORA_X_THE_DRAGON_OF_DESTRUCTION) {
