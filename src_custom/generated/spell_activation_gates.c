@@ -87,7 +87,6 @@ extern u8 CanActivateNEX(void);
 extern u8 CanActivateOIL(void);
 extern u8 CanActivateOVER_DESTINY(void);
 extern u8 CanActivatePAINFUL_CHOICE(void);
-extern u8 CanActivatePHOTON_GENERATOR_UNIT(void);
 extern u8 CanActivateREASONING(void);
 extern u8 CanActivateREPTILANNE_RAGE(void);
 extern u8 CanActivateREPTILIANNE_POISON(void);
@@ -176,7 +175,6 @@ static const struct SpellActivationGateEntry sSpellActivationGates[] __attribute
   { OIL, CanActivateOIL, TRUE },
   { OVER_DESTINY, CanActivateOVER_DESTINY, TRUE },
   { PAINFUL_CHOICE, CanActivatePAINFUL_CHOICE, TRUE },
-  { PHOTON_GENERATOR_UNIT, CanActivatePHOTON_GENERATOR_UNIT, TRUE },
   { REASONING, CanActivateREASONING, TRUE },
   { REPTILANNE_RAGE, CanActivateREPTILANNE_RAGE, TRUE },
   { REPTILIANNE_POISON, CanActivateREPTILIANNE_POISON, TRUE },

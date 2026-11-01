@@ -111,3 +111,4 @@ static const u8 sShot_Title_GladiatorBeastsBattleGladius[] APPEND_RODATA = "Glad
 static const u8 sShot_Title_IcarusAttack[] APPEND_RODATA = "Icarus Attack";
 static const u8 sShot_Title_IcarusAttackAi[] APPEND_RODATA = "Icarus Attack (AI)";
 static const u8 sShot_Title_Surface[] APPEND_RODATA = "Surface";
+static const u8 sShot_Title_PhotonGeneratorUnit[] APPEND_RODATA = "Photon Generator Unit";

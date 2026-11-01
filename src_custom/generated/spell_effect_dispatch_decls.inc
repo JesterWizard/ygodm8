@@ -182,7 +182,6 @@ extern void EffectPAINFUL_CHOICE(void);
 extern void EffectPANDEMONIUM(void);
 extern void EffectPARALLEL_WORLD_FUSION(void);
 extern void EffectPENTACLE_OF_ACE(void);
-extern void EffectPHOTON_GENERATOR_UNIT(void);
 extern void EffectPOISON_OF_THE_OLD_MAN(void);
 extern void EffectPolymerization(void);
 extern void EffectPOT_OF_AVARICE(void);

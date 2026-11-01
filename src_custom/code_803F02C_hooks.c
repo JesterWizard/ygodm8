@@ -464,7 +464,6 @@ void InitBoard__Replacement(void) {
   ClearGhostKnightOfJackalPending();
   ClearGoyoGuardianPending();
   ClearArcanaForceViiChariotPending();
-  ClearAmazonessSpyPending();
   ClearAmazonessTraineePending();
   GladiatorBeast_ClearBattlePhaseActive();
   ClearElementalHeroCoreBattledPending();

@@ -53,6 +53,16 @@ enum EffectZone {
   EFFECT_ZONE_GRAVEYARD
 };
 
+/* a1 of SK_SPECIAL_SUMMON with "from" as a list of 2 or 3 zones: EFFECT_ZONE_MULTI_FLAG | the mask of the listed zones. Each
+ * summon pass tries the zones in the order HAND, DECK, GRAVEYARD and takes the first one with a matching card; a zone whose own
+ * gate blocks (El Shaddoll Anoyatyllis, Necrovalley, Gravekeeper's Inscription) is skipped. A single zone keeps its enum value.
+ * The player does not choose the zone. The generator writes these (generate_effect_scripts.py, _summon_from_a1). */
+#define EFFECT_ZONE_MULTI_FLAG       0x40
+#define EFFECT_ZONE_MULTI_HAND       0x01
+#define EFFECT_ZONE_MULTI_DECK       0x02
+#define EFFECT_ZONE_MULTI_GRAVEYARD  0x04
+#define EFFECT_ZONE_MULTI_MASK       0x07
+
 /* a2 "count": every matching card. */
 #define EFFECT_COUNT_ALL 0xFF
 
@@ -172,6 +182,9 @@ enum EffectFilterKind {
 /* "highest_atk": SK_DESTROY (zone MONSTERS) takes only the monsters of the filter with the highest final ATK among all of
  * who, ties included. The filter's own match ignores it; the op reads it (effect_skeleton_ops.c, DestroyHighestAtk). */
 #define EFFECT_FILTER_HIGHEST_ATK    0x400
+/* "except_self_name": not a card with the same card id as the effect's own card (run->cardId). Matches in every zone, the Deck and
+ * GY included. A caller with no run cannot apply it, so it refuses it (the Fusion filter); the trigger and grant callers pass the owner. */
+#define EFFECT_FILTER_EXCEPT_SELF_NAME 0x800
 
 /* One row of sEffectFilters (generated). Index 0 always matches any non-empty card. */
 struct EffectFilter {
@@ -252,6 +265,10 @@ const struct EffectFilter *EffectFilter_Get(u8 index);
 /* TRUE when cardId (in zone, may be NULL for deck/graveyard entries) matches filter index. */
 u8 EffectFilter_MatchCard(u8 filterIndex, u16 cardId, const struct DuelCard *zone,
                           const struct EffectRunCtx *run);
+
+/* EffectFilter_MatchCard for the card that owns the effect (ownerCardId), with no source zone: an event filter or a grant
+ * filter, which have no run. Only "except_self_name" reads the owner; exclude_self stays off as it is with a NULL run. */
+u8 EffectFilter_MatchCardOwnedBy(u8 filterIndex, u16 cardId, const struct DuelCard *zone, u16 ownerCardId);
 
 /* TRUE when a face-up grant row (sEffectGrantRows, generated) gives zone the rule: its Spell or Trap is face-up on the
  * field and not negated, zone is a face-up monster of the grant's who, and the grant's filter matches it. Zone-aware

@@ -284,7 +284,7 @@ class TestAttackSourceChecks(unittest.TestCase):
         text = _squash(_read(EFFECT_TRIGGERS_C))
         attack = text[text.index("u8 EffectCond_SkelAttackDeclared"):text.index("u8 EffectCond_SkelAttacked")]
         self.assertIn("EffectSkeleton_AttackOriginZone()", attack)
-        self.assertIn("EffectFilter_MatchCard(script->eventFilter, ev->cardId, ev->zone, NULL)", attack)
+        self.assertIn("EffectFilter_MatchCardOwnedBy(script->eventFilter, ev->cardId, ev->zone, owner)", attack)
         attacked = text[text.index("u8 EffectCond_SkelAttacked"):text.index("u8 EffectCond_SkelOppSummon")]
         self.assertIn("rowAfter != eventAfter", attacked)
 
@@ -361,7 +361,7 @@ class TestScreenshotLayoutAndTally(unittest.TestCase):
         self.assertIn('static const u8 sShot_Title_PaladinOfWhiteDragon[] APPEND_RODATA = "Paladin of White Dragon";',
                       _read(MECH_SCRIPTS))
         names = re.findall(r"MECHANICS_TUTORIAL_ENTRY\((\w+),", _read(MECH_TABLE))
-        self.assertEqual(len(names), 41)  # Surface appends --layout 41. Icarus Attack (AI) appends --layout 40. B2 appends Gladiator Beast's Battle Gladius (--layout 38). B1 appends Dragon's Mirror (--layout 37). C4b appends MST (--layout 35) and Kaibaman (--layout 36). S8 appends Tornado Bird (--layout 34). S7a appends White-Horned Dragon (--layout 32); S7b appends Wild Nature's Release (--layout 33)
+        self.assertEqual(len(names), 42)  # Surface appends --layout 41. Icarus Attack (AI) appends --layout 40. B2 appends Gladiator Beast's Battle Gladius (--layout 38). B1 appends Dragon's Mirror (--layout 37). C4b appends MST (--layout 35) and Kaibaman (--layout 36). S8 appends Tornado Bird (--layout 34). S7a appends White-Horned Dragon (--layout 32); S7b appends Wild Nature's Release (--layout 33)
         self.assertEqual(names[30], "sScreenshotLayout_PaladinOfWhiteDragon")  # --layout 31
 
     def test_paladin_layout_has_a_face_up_attacker_and_a_face_down_defense_target(self):

@@ -82,7 +82,7 @@ Other options of `tools/emu_shot.py`: `--opponent ID|DUELIST_*`, `--deck-card CA
 ## Layouts
 
 `--layout N` is the table index plus one (see [How the boot hook works](#how-the-boot-hook-works)). Layouts 1 and 2 are the
-mechanics tutorials (Boss Cut-Ins, Type Elements), not screenshot boards. Layouts 3 to 41 are the 39 screenshot boards in
+mechanics tutorials (Boss Cut-Ins, Type Elements), not screenshot boards. Layouts 3 to 42 are the 40 screenshot boards in
 [`debug_menu_screenshot_layouts.c`](../src_custom/debug/debug_menu_screenshot_layouts.c). Each one is also listed in the
 in-game Mechanics menu under its title.
 
@@ -130,6 +130,7 @@ comments; they are not checked on every run.
 | 39 | Icarus Attack | Icarus Attack Set in the player's backrow; Harpie Lady (the one Winged Beast) face-up on the player's side; Kuriboh and Gravekeeper's Guard face-up on the opponent's side. Activating it tributes Harpie Lady, then destroys the two picked cards |
 | 40 | Icarus Attack (AI) | Icarus Attack Set in the opponent's backrow; Harpie Lady (the one Winged Beast) face-up on the opponent's side; Kuriboh and Gravekeeper's Guard face-up on the player's side. Input: A (banner), B, DOWN, A (turn end), then A about every 80 frames through the AI's turn. The AI activates Icarus Attack: tributes Harpie Lady, then destroys Kuriboh and Gravekeeper's Guard |
 | 41 | Surface | Surface in the hand; Monsturtle (Level 3 Aqua, DEF 1000) in the player's Graveyard. Activating Surface Special Summons Monsturtle face-up in Defense Position from the Graveyard |
+| 42 | Photon Generator Unit | Photon Generator Unit face-down in the hand; two face-up Cyber Dragons in the player's monster row; Cyber Laser Dragon on top of the Deck. Activating it tributes both Cyber Dragons and Special Summons Cyber Laser Dragon from the Deck |
 
 ## Input tips
 

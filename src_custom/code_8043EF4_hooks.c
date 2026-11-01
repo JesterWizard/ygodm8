@@ -1741,7 +1741,6 @@ void sub_8044570__Replacement(void)
       ResolveGhostKnightOfJackalBattleEffect();
       ResolveGoyoGuardianBattleEffect();
       ResolveArcanaForceViiChariotBattleEffect();
-      ResolveAmazonessSpyBattleEffect();
       ResolveAmazonessTraineeBattleEffect();
       ResolveHyperHammerheadBattleEffect();
       ResolveNeoSpacianGrandMoleBattleEffect();
@@ -1885,7 +1884,6 @@ void TryAttackWithMonster__Replacement(void)
       ResolveGhostKnightOfJackalBattleEffect();
       ResolveGoyoGuardianBattleEffect();
       ResolveArcanaForceViiChariotBattleEffect();
-      ResolveAmazonessSpyBattleEffect();
       ResolveAmazonessTraineeBattleEffect();
       ResolveHyperHammerheadBattleEffect();
       ResolveNeoSpacianGrandMoleBattleEffect();

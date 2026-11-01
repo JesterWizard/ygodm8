@@ -647,6 +647,86 @@ static u8 SummonWhoOk(const struct EffectScriptStep *step)
       && SummonPositionOf(step) <= EFFECT_SUMMON_POS_FACE_DOWN_DEFENSE;
 }
 
+/* SK_SPECIAL_SUMMON a1: one zone (EFFECT_ZONE_HAND / DECK / GRAVEYARD) or EFFECT_ZONE_MULTI_FLAG | the mask of the listed
+ * zones (effect_skeleton.h). Returns the mask of the zones the step names, or 0 for a1 that names none. */
+static u8 SummonZoneMaskOf(u8 a1)
+{
+  if (a1 == EFFECT_ZONE_HAND)
+    return EFFECT_ZONE_MULTI_HAND;
+  if (a1 == EFFECT_ZONE_DECK)
+    return EFFECT_ZONE_MULTI_DECK;
+  if (a1 == EFFECT_ZONE_GRAVEYARD)
+    return EFFECT_ZONE_MULTI_GRAVEYARD;
+  if ((a1 & EFFECT_ZONE_MULTI_FLAG) && (a1 & ~(EFFECT_ZONE_MULTI_FLAG | EFFECT_ZONE_MULTI_MASK)) == 0)
+    return (u8)(a1 & EFFECT_ZONE_MULTI_MASK);
+  return 0;
+}
+
+/* The summon zones (mask bits) that their own gate blocks now: El Shaddoll Anoyatyllis blocks the hand and GY, Necrovalley and
+ * Gravekeeper's Inscription the GY. */
+static u8 SummonBlockedMask(void)
+{
+  u8 blocked = 0;
+
+  if (ElShaddollAnoyatyllis_BlocksHandOrGySpecialSummon())
+    blocked |= EFFECT_ZONE_MULTI_HAND | EFFECT_ZONE_MULTI_GRAVEYARD;
+  if (Necrovalley_BlocksGraveyardMove() || GravekeepersInscription_BlocksSpecialSummonFromGraveyard())
+    blocked |= EFFECT_ZONE_MULTI_GRAVEYARD;
+  return blocked;
+}
+
+/* The zone bit tried at step i of one summon pass: HAND, then DECK, then GRAVEYARD (a list takes the first zone with a match).
+ * A switch, not a const table: the link discards .rodata. */
+static u8 SummonZoneOrderAt(u8 i)
+{
+  switch (i) {
+  case 0:
+    return EFFECT_ZONE_MULTI_HAND;
+  case 1:
+    return EFFECT_ZONE_MULTI_DECK;
+  default:
+    return EFFECT_ZONE_MULTI_GRAVEYARD;
+  }
+}
+
+/* One summon pass from the zone bit: finds the first matching card there and summons it. *found is TRUE when the zone had one
+ * (a GY match is removed from the GY even when the summon then fails, and is put back). */
+static enum DuelActionResult SummonPassFromZone(u8 bit, const struct EffectScriptStep *step,
+                                                const struct EffectRunCtx *run, u8 fromTurn, u8 summonTurn,
+                                                u8 fixedDuelist, struct DuelSummonOpts opts, u8 *found)
+{
+  s16 index;
+  u16 cardId;
+  enum DuelActionResult result;
+
+  *found = FALSE;
+  if (bit == EFFECT_ZONE_MULTI_HAND) {
+    index = FindHandZone(fromTurn, step->filter, run, SK_FLAG_SUMMONABLE);
+    if (index < 0)
+      return DUEL_ACTION_NO_TARGET;
+    *found = TRUE;
+    return Duel_SpecialSummonFromHandZoneFor(fromTurn, summonTurn, (s8)index, opts);
+  }
+  if (bit == EFFECT_ZONE_MULTI_DECK) {
+    index = FindDeckIndex(fromTurn, step->filter, run, SK_FLAG_SUMMONABLE);
+    if (index < 0)
+      return DUEL_ACTION_NO_TARGET;
+    *found = TRUE;
+    return Duel_SpecialSummonFromDeckFor(fromTurn, summonTurn, gDuelDecks[fixedDuelist].cards[index], opts);
+  }
+  index = FindGraveyardIndex(fixedDuelist, step->filter, run, SK_FLAG_SUMMONABLE);
+  if (index < 0)
+    return DUEL_ACTION_NO_TARGET;
+  *found = TRUE;
+  cardId = GraveyardExpand_RemoveAtTurn(fromTurn, (u8)index);
+  if (cardId == CARD_NONE)
+    return DUEL_ACTION_NO_TARGET;
+  result = Duel_SpecialSummonMonsterId(summonTurn, cardId, opts);
+  if (result != DUEL_ACTION_OK)
+    GraveyardExpand_PushTurn(fromTurn, cardId);
+  return result;
+}
+
 static enum DuelActionResult SpecialSummonFrom(const struct EffectScriptStep *step,
                                                const struct EffectRunCtx *run)
 {
@@ -654,16 +734,17 @@ static enum DuelActionResult SpecialSummonFrom(const struct EffectScriptStep *st
   u8 summonTurn;
   u8 fromTurn;
   u8 fixedDuelist;
-  u8 from = step->a1;
+  u8 mask = SummonZoneMaskOf(step->a1);
+  u8 open;
+  u8 found;
+  u8 i;
   struct DuelSummonOpts opts;
   enum DuelActionResult result;
   enum DuelActionResult lastErr = DUEL_ACTION_NO_TARGET;
   u16 limit;
   u16 done = 0;
-  u16 cardId;
-  s16 index;
 
-  if (from != EFFECT_ZONE_HAND && from != EFFECT_ZONE_DECK && from != EFFECT_ZONE_GRAVEYARD)
+  if (mask == 0)
     return DUEL_ACTION_INVALID;
   if (!SummonWhoOk(step))
     return DUEL_ACTION_INVALID;
@@ -673,13 +754,10 @@ static enum DuelActionResult SpecialSummonFrom(const struct EffectScriptStep *st
   fromTurn = WhoDuelistAt(SummonFromWhoOf(step), 0, controller);
   fixedDuelist = FixedOf(fromTurn);
 
-  /* Same gates as Duel_SpecialSummonFromHand / FromDeck / FromGrave, checked before any removal. */
-  if (from == EFFECT_ZONE_HAND && ElShaddollAnoyatyllis_BlocksHandOrGySpecialSummon())
-    return DUEL_ACTION_BLOCKED;
-  if (from == EFFECT_ZONE_GRAVEYARD
-      && (ElShaddollAnoyatyllis_BlocksHandOrGySpecialSummon()
-          || Necrovalley_BlocksGraveyardMove()
-          || GravekeepersInscription_BlocksSpecialSummonFromGraveyard()))
+  /* Same gates as Duel_SpecialSummonFromHand / FromDeck / FromGrave, checked before any removal. A listed zone whose gate
+   * blocks is skipped; BLOCKED only when every listed zone is blocked. */
+  open = mask & (u8)~SummonBlockedMask();
+  if (open == 0)
     return DUEL_ACTION_BLOCKED;
 
   opts = Duel_DefaultSpecialSummonOpts(TRUE);
@@ -690,27 +768,14 @@ static enum DuelActionResult SpecialSummonFrom(const struct EffectScriptStep *st
       break;
     }
 
-    if (from == EFFECT_ZONE_HAND) {
-      index = FindHandZone(fromTurn, step->filter, run, SK_FLAG_SUMMONABLE);
-      if (index < 0)
-        break;
-      result = Duel_SpecialSummonFromHandZoneFor(fromTurn, summonTurn, (s8)index, opts);
-    } else if (from == EFFECT_ZONE_DECK) {
-      index = FindDeckIndex(fromTurn, step->filter, run, SK_FLAG_SUMMONABLE);
-      if (index < 0)
-        break;
-      result = Duel_SpecialSummonFromDeckFor(fromTurn, summonTurn, gDuelDecks[fixedDuelist].cards[index], opts);
-    } else {
-      index = FindGraveyardIndex(fixedDuelist, step->filter, run, SK_FLAG_SUMMONABLE);
-      if (index < 0)
-        break;
-      cardId = GraveyardExpand_RemoveAtTurn(fromTurn, (u8)index);
-      if (cardId == CARD_NONE)
-        break;
-      result = Duel_SpecialSummonMonsterId(summonTurn, cardId, opts);
-      if (result != DUEL_ACTION_OK)
-        GraveyardExpand_PushTurn(fromTurn, cardId);
+    found = FALSE;
+    result = DUEL_ACTION_NO_TARGET;
+    for (i = 0; i < 3 && !found; i++) {
+      if ((open & SummonZoneOrderAt(i)) != 0)
+        result = SummonPassFromZone(SummonZoneOrderAt(i), step, run, fromTurn, summonTurn, fixedDuelist, opts, &found);
     }
+    if (!found)
+      break;
 
     if (result == DUEL_ACTION_DUEL_OVER)
       return result;
@@ -1000,6 +1065,25 @@ static enum DuelActionResult TributeOne(const struct EffectScriptStep *step, con
   if (result == DUEL_ACTION_OK)
     NotePriorMoved(run);
   return result;
+}
+
+/* SK_TRIBUTE count: a2 monsters, one after another (a2 0 reads as 1). Each one is a TributeOne, so with pick the cursor asks
+ * for every monster. Returns OK when all were sent; otherwise the result of the step that stopped it (the ones already sent
+ * stay sent). */
+static enum DuelActionResult TributeCount(const struct EffectScriptStep *step, const struct EffectRunCtx *run,
+                                          u8 askPlayer)
+{
+  u16 want = step->a2 == 0 ? 1 : step->a2;
+  u16 done = 0;
+  enum DuelActionResult result = DUEL_ACTION_NO_TARGET;
+
+  while (done < want) {
+    result = TributeOne(step, run, askPlayer);
+    if (result != DUEL_ACTION_OK)
+      break;
+    done++;
+  }
+  return done == want ? DUEL_ACTION_OK : result;
 }
 
 /* The owning card (run->source) is on a field zone of either duelist and still holds its card. Read through the turn
@@ -2286,6 +2370,28 @@ static u8 RequireHolds(const struct EffectScriptStep *step, const struct EffectR
   }
 }
 
+/* SK_SPECIAL_SUMMON target gate: a zone counts when it has a matching card. A single zone keeps the gate it always had (no
+ * block check). A list also skips a zone its own gate blocks, so the step has a target only while some listed zone is open. */
+static u8 SummonStepHasTarget(const struct EffectScriptStep *step, u8 fromTurn, const struct EffectRunCtx *run)
+{
+  u8 mask = SummonZoneMaskOf(step->a1);
+  u8 open = mask;
+
+  if (mask == 0)
+    return FALSE;
+  if ((step->a1 & EFFECT_ZONE_MULTI_FLAG) != 0)
+    open &= (u8)~SummonBlockedMask();
+  if ((open & EFFECT_ZONE_MULTI_HAND) != 0
+      && CountZonesFor(fromTurn, EFFECT_ZONE_HAND, step->filter, run, SK_FLAG_SUMMONABLE) > 0)
+    return TRUE;
+  if ((open & EFFECT_ZONE_MULTI_DECK) != 0 && CountDeckFor(fromTurn, step->filter, run, SK_FLAG_SUMMONABLE) > 0)
+    return TRUE;
+  if ((open & EFFECT_ZONE_MULTI_GRAVEYARD) != 0
+      && CountZonesFor(fromTurn, EFFECT_ZONE_GRAVEYARD, step->filter, run, SK_FLAG_SUMMONABLE) > 0)
+    return TRUE;
+  return FALSE;
+}
+
 u8 EffectSkeleton_StepHasTargetAfter(const struct EffectScriptStep *step, const struct EffectRunCtx *run,
                                      u8 monsterZoneFreed)
 {
@@ -2345,14 +2451,7 @@ u8 EffectSkeleton_StepHasTargetAfter(const struct EffectScriptStep *step, const 
     if (!(monsterZoneFreed && summonTurn == controller)
         && FirstEmptyZoneInRow(gTurnZones[MonsterRowOf(summonTurn)]) < 0)
       return FALSE;
-    if (plain.a1 == EFFECT_ZONE_HAND)
-      return CountZonesFor(fromTurn, EFFECT_ZONE_HAND, plain.filter, run, SK_FLAG_SUMMONABLE) > 0;
-    if (plain.a1 == EFFECT_ZONE_DECK)
-      return CountDeckFor(fromTurn, plain.filter, run, SK_FLAG_SUMMONABLE) > 0;
-    if (plain.a1 == EFFECT_ZONE_GRAVEYARD)
-      return CountZonesFor(fromTurn, EFFECT_ZONE_GRAVEYARD, plain.filter, run,
-                           SK_FLAG_SUMMONABLE) > 0;
-    return FALSE;
+    return SummonStepHasTarget(&plain, fromTurn, run);
   case EFFECT_SCRIPT_SK_DISCARD:
     if (wantsPick)
       return plain.a0 == EFFECT_WHO_SELF
@@ -2363,7 +2462,9 @@ u8 EffectSkeleton_StepHasTargetAfter(const struct EffectScriptStep *step, const 
       return CountTargetsForWho(&plain, run, EFFECT_ZONE_HAND, 0) >= plain.a2;
     return CountTargetsForWho(&plain, run, EFFECT_ZONE_HAND, 0) > 0;
   case EFFECT_SCRIPT_SK_TRIBUTE:
-    return CountTargetsForWho(&plain, run, EFFECT_ZONE_MONSTERS, SK_FLAG_SKIP_GODS) > 0;
+    /* count monsters (a2, 1 by default) must be tributable; with fewer the activation is refused, nothing is sent. */
+    return CountTargetsForWho(&plain, run, EFFECT_ZONE_MONSTERS, SK_FLAG_SKIP_GODS)
+        >= (plain.a2 == 0 ? 1 : plain.a2);
   case EFFECT_SCRIPT_SK_SEND_SELF_TO_GY:
     return SourceOnField(run);
   case EFFECT_SCRIPT_SK_REQUIRE:
@@ -2613,7 +2714,7 @@ static enum DuelActionResult RunStepBody(const struct EffectScriptStep *step, co
     return DUEL_ACTION_OK;
   }
   case EFFECT_SCRIPT_SK_TRIBUTE:
-    return TributeOne(step, run, askPlayer);
+    return TributeCount(step, run, askPlayer);
   case EFFECT_SCRIPT_SK_SEND_SELF_TO_GY:
     return SendSelfToGraveyard(run);
   case EFFECT_SCRIPT_SK_REQUIRE:
@@ -2664,6 +2765,10 @@ u8 EffectFilter_MatchCard(u8 filterIndex, u16 cardId, const struct DuelCard *zon
     return FALSE;
   if ((filter->flags & EFFECT_FILTER_EXCLUDE_SELF) && zone != NULL && run != NULL
       && run->source != NULL && zone == run->source)
+    return FALSE;
+  /* except_self_name: any zone (Deck and GY included) of the card with the effect's own card id is out. */
+  if ((filter->flags & EFFECT_FILTER_EXCEPT_SELF_NAME) && run != NULL && run->cardId != CARD_NONE
+      && cardId == run->cardId)
     return FALSE;
   if ((filter->flags & EFFECT_FILTER_ATK_MAX_LP) && !AtkAtOrBelowControllerLp(zone))
     return FALSE;
@@ -2722,4 +2827,21 @@ u8 EffectFilter_MatchCard(u8 filterIndex, u16 cardId, const struct DuelCard *zon
     return FALSE;
 
   return TRUE;
+}
+
+u8 EffectFilter_MatchCardOwnedBy(u8 filterIndex, u16 cardId, const struct DuelCard *zone, u16 ownerCardId)
+{
+  struct EffectRunCtx run;
+
+  run.controller = ACTIVE_DUELIST;
+  run.cardId = ownerCardId;
+  run.source = NULL;
+  run.attacker = NULL;
+  run.attackerFromEvent = FALSE;
+  run.eventZone = NULL;
+  run.eventCardId = CARD_NONE;
+  run.eventDuelist = 0xFF;
+  run.last = NULL;
+  run.prior = NULL;
+  return EffectFilter_MatchCard(filterIndex, cardId, zone, &run);
 }

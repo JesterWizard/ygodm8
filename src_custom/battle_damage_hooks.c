@@ -34,7 +34,6 @@
 #include "harpie_conductor.h"
 #include "amazoness_empress.h"
 #include "ancient_gear_golem.h"
-#include "amazoness_spy.h"
 #include "amazoness_trainee.h"
 #include "charm_of_shabti.h"
 #include "el_shaddoll_apkallone.h"
@@ -545,7 +544,6 @@ void CheckGraveyardAndLoserFlags__Replacement(void) {
   ApplyGhostKnightOfJackalBattleEffect();
   ApplyGoyoGuardianBattleEffect();
   ApplyArcanaForceViiChariotBattleEffect();
-  ApplyAmazonessSpyBattleEffect();
   ApplyAncientGearEngineerBattleEffect();
   ApplyYataGarasuBattleEffect();
   ApplyFenrirBattleEffect();

@@ -261,7 +261,7 @@ COUNT_ALL = "EFFECT_COUNT_ALL"
 FILTER_KEYS = frozenset({
     "card_kind", "type", "types", "attribute", "level_min", "level_max", "atk_min", "atk_max",
     "def_min", "def_max", "card_id", "name_contains", "face_up_only", "exclude_self", "atk_max_lp",
-    "face_down_only", "defense_only", "color", "special_summoned", "highest_atk",
+    "face_down_only", "defense_only", "color", "special_summoned", "highest_atk", "except_self_name",
 })
 # "color" (filter): the card data color, as the *_CARD constants of card_enums.h.
 FILTER_COLOR = {"RITUAL": "RITUAL_CARD", "FUSION": "FUSION_CARD", "NORMAL": "NORMAL_CARD", "EFFECT": "EFFECT_CARD"}
@@ -339,7 +339,7 @@ SKELETON_SPECS = {
     "SK_NEGATE_ATTACK": {"keys": set(), "required": set(), "filter": False},
     # Cost: tribute one monster the controller controls (a0 = 0, a1 = EFFECT_STEP_PICK or 0, a2 = 1, filter).
     # Matches gods never; pick: the cursor, else the lowest final ATK match. See effect_skeleton_ops.c.
-    "SK_TRIBUTE": {"keys": {"filter", "pick"}, "required": set(), "filter": True},
+    "SK_TRIBUTE": {"keys": {"filter", "pick", "count"}, "required": set(), "filter": True},
     # Cost: send the owning card (run->source) from the field to its owner's GY. No args (it is not a destroy).
     "SK_SEND_SELF_TO_GY": {"keys": set(), "required": set(), "filter": False},
     # Gate only (no effect at resolve). Keys are the REQUIRE_CONDITIONS names plus "who" (see _require_entries).
@@ -720,6 +720,11 @@ class FilterTable:
             flags.insert(0, "EFFECT_FILTER_FACE_UP_ONLY")
         if spec.get("exclude_self", False) is True:
             flags.insert(0, "EFFECT_FILTER_EXCLUDE_SELF")
+        if "except_self_name" in spec:
+            if not isinstance(spec["except_self_name"], bool):
+                raise SystemExit(f"{where}: except_self_name must be true or false")
+            if spec["except_self_name"]:
+                flags.insert(0, "EFFECT_FILTER_EXCEPT_SELF_NAME")
         if spec.get("face_down_only", False) is True:
             flags.insert(0, "EFFECT_FILTER_FACE_DOWN_ONLY")
         if spec.get("defense_only", False) is True:
@@ -802,7 +807,10 @@ def _pick_a1(op: str, step: dict, a1: str, where: str) -> str:
     """
     if op == "SK_STAGE" and step["mode"] in SELF_STAGE_MODES:
         raise SystemExit(f"{where}: pick is not allowed for mode {step['mode']}")
-    count = step.get("count", 1 if op == "SK_TRIBUTE" else None)
+    if op == "SK_TRIBUTE":
+        # Each tribute is picked one at a time, so count (1..TRIBUTE_COUNT_MAX) is allowed with pick.
+        return f"({a1} | EFFECT_STEP_PICK)"
+    count = step.get("count")
     if type(count) is not int or count != 1:
         raise SystemExit(f"{where}: pick needs count 1")
     if op == "SK_BANISH" and step["zone"] == "GRAVEYARD":
@@ -1100,6 +1108,34 @@ def _summon_duelist(value, key: str, where: str) -> str:
 
 # SK_SPECIAL_SUMMON position: the summon position, in the HIGH byte of s0 (the low byte is from_who). ATTACK is 0, so
 # an entry without the key keeps the bare from_who s0 it always had. Names from enum EffectSummonPosition (effect_skeleton.h).
+# SK_SPECIAL_SUMMON "from": a list of 2 or 3 distinct zones (HAND, DECK, GRAVEYARD) is one a1 = EFFECT_ZONE_MULTI_FLAG | the mask
+# of the zones (effect_skeleton.h). A string keeps its single-zone enum value. Order in the mask is fixed; the player does not pick.
+SUMMON_FROM_ORDER = ("HAND", "DECK", "GRAVEYARD")
+SUMMON_FROM_MULTI_BIT = {"HAND": "EFFECT_ZONE_MULTI_HAND", "DECK": "EFFECT_ZONE_MULTI_DECK",
+                         "GRAVEYARD": "EFFECT_ZONE_MULTI_GRAVEYARD"}
+SUMMON_FROM_MULTI_MIN = 2
+
+
+def _summon_from_a1(value, where: str) -> str:
+    """SK_SPECIAL_SUMMON a1 from "from": one zone name (its ZONE_ENUM) or a list of 2 or 3 distinct zones (the multi-zone mask)."""
+    allowed = SKELETON_SPECS["SK_SPECIAL_SUMMON"]["from"]
+    if isinstance(value, str):
+        if value not in allowed:
+            raise SystemExit(f"{where}: from {value!r} not allowed")
+        return ZONE_ENUM[value]
+    if not isinstance(value, list):
+        raise SystemExit(f"{where}: from must be a zone name or a list of zones, got {value!r}")
+    if not SUMMON_FROM_MULTI_MIN <= len(value) <= len(SUMMON_FROM_ORDER):
+        raise SystemExit(f"{where}: from list needs 2 or 3 zones, got {len(value)}")
+    for zone in value:
+        if not isinstance(zone, str) or zone not in allowed:
+            raise SystemExit(f"{where}: from {zone!r} is not one of {list(SUMMON_FROM_ORDER)}")
+    if len(set(value)) != len(value):
+        raise SystemExit(f"{where}: from repeats a zone")
+    bits = [SUMMON_FROM_MULTI_BIT[z] for z in SUMMON_FROM_ORDER if z in value]
+    return "(EFFECT_ZONE_MULTI_FLAG | " + " | ".join(bits) + ")"
+
+
 SUMMON_POSITION_ENUM = {
     "ATTACK": "EFFECT_SUMMON_POS_ATTACK",
     "DEFENSE": "EFFECT_SUMMON_POS_DEFENSE",
@@ -1116,8 +1152,12 @@ def _summon_s0(step: dict, where: str) -> str:
     return f"({who} | ({position} << EFFECT_SUMMON_POS_SHIFT))"
 
 
+# SK_TRIBUTE "count": how many monsters are sent (1..TRIBUTE_COUNT_MAX, default 1). Encoded in a2 (the runtime reads it there).
+TRIBUTE_COUNT_MAX = 5
+
+
 def _tribute_args(step: dict, card_id: str, filters: FilterTable) -> tuple[str, str, str, str, str]:
-    """SK_TRIBUTE: a0 = SELF (the controller's monsters), a1 = EFFECT_STEP_PICK or 0, a2 = 1 (one monster), filter."""
+    """SK_TRIBUTE: a0 = SELF (the controller's monsters), a1 = EFFECT_STEP_PICK or 0, a2 = count (default 1), filter."""
     where = f"scripts ({card_id}) SK_TRIBUTE"
     spec = SKELETON_SPECS["SK_TRIBUTE"]
     unknown = set(step) - {"op"} - spec["keys"]
@@ -1129,10 +1169,13 @@ def _tribute_args(step: dict, card_id: str, filters: FilterTable) -> tuple[str, 
             raise SystemExit(f"{where}: pick must be true or false")
         if step["pick"]:
             a1 = "EFFECT_STEP_PICK"
+    count = 1
+    if "count" in step:
+        count = _int_in(step["count"], 1, TRIBUTE_COUNT_MAX, "count", where)
     filter_index = "0"
     if "filter" in step:
         filter_index = str(filters.index_for(step["filter"], card_id))
-    return "EFFECT_WHO_SELF", a1, "1", "0", filter_index
+    return "EFFECT_WHO_SELF", a1, str(count), "0", filter_index
 
 
 def _token_args(step: dict, card_id: str, filters: FilterTable, trigger: Optional[str]) -> tuple[str, str, str, str, str]:
@@ -1175,6 +1218,8 @@ FUSION_RESULT_KINDS = ("ANY", "MONSTER")
 # Filter flags that need a zone (the result has none, so they could never match). Refused when true.
 FUSION_FILTER_ZONE_KEYS = ("face_up_only", "face_down_only", "exclude_self", "defense_only", "special_summoned",
                            "highest_atk", "atk_max_lp")
+# Filter flags that need the owning card (a run). The Fusion match passes no run, so they are refused too.
+FUSION_FILTER_OWNER_KEYS = ("except_self_name",)
 
 
 def _fusion_summon_args(step: dict, card_id: str, filters: FilterTable) -> tuple[str, str, str, str, str]:
@@ -1211,6 +1256,9 @@ def _fusion_summon_args(step: dict, card_id: str, filters: FilterTable) -> tuple
         for key in FUSION_FILTER_ZONE_KEYS:
             if fspec.get(key) is True:
                 raise SystemExit(f"{where}: filter flag {key} needs a zone; the Fusion result has none")
+        for key in FUSION_FILTER_OWNER_KEYS:
+            if fspec.get(key) is True:
+                raise SystemExit(f"{where}: filter flag {key} needs the owning card; the Fusion match has none")
         filter_index = str(filters.index_for(fspec, card_id))
     return "0", a1, "0", FUSION_MATERIALS_ENUM[materials], filter_index
 
@@ -1350,9 +1398,12 @@ def _skeleton_args(step: dict, card_id: str, filters: FilterTable,
             raise SystemExit(f"{where}: zone {zone!r} not allowed (use {sorted(spec.get('zones', []))})")
         a1 = ZONE_ENUM[zone]
     if "from" in step:
-        if step["from"] not in spec["from"]:
-            raise SystemExit(f"{where}: from {step['from']!r} not allowed")
-        a1 = ZONE_ENUM[step["from"]]
+        if op == "SK_SPECIAL_SUMMON":
+            a1 = _summon_from_a1(step["from"], where)
+        else:
+            if step["from"] not in spec["from"]:
+                raise SystemExit(f"{where}: from {step['from']!r} not allowed")
+            a1 = ZONE_ENUM[step["from"]]
     if op == "SK_DRAW":
         if ("count" in step) == ("to_hand_size" in step):
             raise SystemExit(f"{where}: needs exactly one of count and to_hand_size")
@@ -2924,7 +2975,11 @@ COST_REJECTS = [
     ({**_SPELL_ACTIVATE, "steps": [{"op": "SK_DRAW", "who": "SELF", "count": 1, "amount": "HALF"}]},
      "unknown keys ['amount']"),
     ({**_SPELL_ACTIVATE, "steps": [{"op": "SK_TRIBUTE", "who": "SELF"}]}, "unknown keys ['who']"),
-    ({**_SPELL_ACTIVATE, "steps": [{"op": "SK_TRIBUTE", "count": 1}]}, "unknown keys ['count']"),
+    ({**_SPELL_ACTIVATE, "steps": [{"op": "SK_TRIBUTE", "count": 0}]}, "count must be an integer in 1..5, got 0"),
+    ({**_SPELL_ACTIVATE, "steps": [{"op": "SK_TRIBUTE", "count": 6}]}, "count must be an integer in 1..5, got 6"),
+    ({**_SPELL_ACTIVATE, "steps": [{"op": "SK_TRIBUTE", "count": "2"}]}, "count must be an integer in 1..5, got '2'"),
+    ({**_SPELL_ACTIVATE, "steps": [{"op": "SK_TRIBUTE", "count": True}]}, "count must be an integer in 1..5, got True"),
+    ({**_SPELL_ACTIVATE, "steps": [{"op": "SK_TRIBUTE", "count": 1.0}]}, "count must be an integer in 1..5, got 1.0"),
     ({**_SPELL_ACTIVATE, "steps": [{"op": "SK_TRIBUTE", "pick": 1}]}, "pick must be true or false"),
     ({**_SPELL_ACTIVATE, "steps": [{"op": "SK_TRIBUTE", "filter": {"card_kind": "NOPE"}}]},
      "card_kind"),
@@ -3352,6 +3407,43 @@ FUSION_SUMMON_REJECTS = [
 ]
 
 
+# SK_TRIBUTE "count" (a2): the plain form stays a2 = 1; count 2 encodes 2, with or without pick. Rendered by check_tribute_count.
+_TRIBUTE_ENTRY = {"cardId": "PHOTON_GENERATOR_UNIT", "kind": "SPELL", "trigger": "ACTIVATE"}
+
+
+def check_tribute_count() -> None:
+    """SK_TRIBUTE count: the default and count 1 render a2 = 1 (unchanged); count 2 renders a2 = 2, also with pick; every bad
+    count (0, 6, a string, a bool, a float) is refused with its fragment."""
+    cases = [
+        ({"op": "SK_TRIBUTE", "filter": {"card_id": "CYBER_DRAGON"}}, "{ EFFECT_SCRIPT_SK_TRIBUTE, EFFECT_WHO_SELF, 0, 1, 0, "),
+        ({"op": "SK_TRIBUTE", "count": 1}, "{ EFFECT_SCRIPT_SK_TRIBUTE, EFFECT_WHO_SELF, 0, 1, 0, 0 },"),
+        ({"op": "SK_TRIBUTE", "count": 2, "filter": {"card_id": "CYBER_DRAGON"}},
+         "{ EFFECT_SCRIPT_SK_TRIBUTE, EFFECT_WHO_SELF, 0, 2, 0, "),
+        ({"op": "SK_TRIBUTE", "count": 2, "pick": True}, "{ EFFECT_SCRIPT_SK_TRIBUTE, EFFECT_WHO_SELF, EFFECT_STEP_PICK, 2, 0, 0 },"),
+    ]
+    for step, fragment in cases:
+        text = render_scripts_table([{**_TRIBUTE_ENTRY, "steps": [dict(step)]}], "in-memory tribute count sample")
+        if fragment not in text:
+            raise SystemExit(f"SK_TRIBUTE {step}: row lacks {fragment!r}")
+    rejects = [
+        (0, "count must be an integer in 1..5, got 0"),
+        (6, "count must be an integer in 1..5, got 6"),
+        ("2", "count must be an integer in 1..5, got '2'"),
+        (True, "count must be an integer in 1..5, got True"),
+        (1.0, "count must be an integer in 1..5, got 1.0"),
+    ]
+    for value, fragment in rejects:
+        try:
+            render_scripts_table([{**_TRIBUTE_ENTRY, "steps": [{"op": "SK_TRIBUTE", "count": value}]}],
+                                 "in-memory tribute count rejection")
+        except SystemExit as exc:
+            if fragment not in str(exc):
+                raise SystemExit(f"SK_TRIBUTE count {value!r}: message {exc} lacks {fragment!r}")
+            continue
+        raise SystemExit(f"SK_TRIBUTE count {value!r} was accepted; it must be rejected")
+    print(f"SK_TRIBUTE count ok ({len(cases)} rows, {len(rejects)} rejections)")
+
+
 def check_fusion_summon() -> None:
     """Every rejected SK_FUSION_SUMMON shape must raise with its fragment; the sample must render its encoded row."""
     for entry, fragment in FUSION_SUMMON_REJECTS:
@@ -3547,6 +3639,8 @@ def check_skeleton_sample() -> int:
     check_deck_draw_flip()
     check_fusion_summon()
     check_equip_rejections()
+    check_summon_list_and_except_self()
+    check_tribute_count()
     return 0
 
 
@@ -4118,6 +4212,72 @@ def check_summon_position() -> None:
             continue
         raise SystemExit(f"position rejection {entry['steps']} was accepted; it must be rejected")
     print(f"summon position ok ({len(SUMMON_POSITION_ROWS)} rows, {len(SUMMON_POSITION_REJECTS)} rejections)")
+
+
+# SK_SPECIAL_SUMMON "from" as a list (multi-zone), and the filter key except_self_name. Rendered by check_skeleton_sample.
+def _summon_list_entry(from_value, **over) -> dict:
+    entry = {"cardId": "DRAGONS_MIRROR", "kind": "SPELL", "trigger": "ACTIVATE",
+             "steps": [{"op": "SK_SPECIAL_SUMMON", "from": from_value, "count": 1}]}
+    entry.update(over)
+    return entry
+
+
+SUMMON_LIST_ROWS = [
+    (_summon_list_entry(["HAND", "DECK", "GRAVEYARD"]),
+     "{ EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, (EFFECT_ZONE_MULTI_FLAG | EFFECT_ZONE_MULTI_HAND | "
+     "EFFECT_ZONE_MULTI_DECK | EFFECT_ZONE_MULTI_GRAVEYARD), 1, EFFECT_WHO_SELF, 0 },"),
+    (_summon_list_entry(["GRAVEYARD", "HAND"]),
+     "{ EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, (EFFECT_ZONE_MULTI_FLAG | EFFECT_ZONE_MULTI_HAND | "
+     "EFFECT_ZONE_MULTI_GRAVEYARD), 1, EFFECT_WHO_SELF, 0 },"),
+    (_summon_list_entry("DECK"), "{ EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_DECK, 1, EFFECT_WHO_SELF, 0 },"),
+]
+
+SUMMON_LIST_REJECTS = [
+    (_summon_list_entry(["HAND"]), "from list needs 2 or 3 zones, got 1"),
+    (_summon_list_entry([]), "from list needs 2 or 3 zones, got 0"),
+    (_summon_list_entry(["HAND", "HAND"]), "from repeats a zone"),
+    (_summon_list_entry(["HAND", "FIELD"]), "from 'FIELD' is not one of"),
+    (_summon_list_entry(["HAND", "MONSTERS"]), "from 'MONSTERS' is not one of"),
+    (_summon_list_entry("FIELD"), "from 'FIELD' not allowed"),
+    (_summon_list_entry(["HAND", "DECK"], **{}) | {"steps": [{"op": "SK_SPECIAL_SUMMON", "from": ["HAND", "DECK"],
+                                                              "count": 1, "from_who": "BOTH"}]},
+     "from_who must be SELF or OPP"),
+]
+
+EXCEPT_SELF_NAME_ENTRY = {
+    "cardId": "DRAGONS_MIRROR", "kind": "SPELL", "trigger": "ACTIVATE",
+    "steps": [{"op": "SK_SPECIAL_SUMMON", "from": ["HAND", "DECK", "GRAVEYARD"], "count": 1,
+               "filter": {"card_kind": "MONSTER", "name_contains": "Amazoness", "except_self_name": True}}],
+}
+EXCEPT_SELF_NAME_REJECTS = [
+    ({**EXCEPT_SELF_NAME_ENTRY, "steps": [{"op": "SK_SPECIAL_SUMMON", "from": ["HAND", "DECK"], "count": 1,
+                                             "filter": {"except_self_name": "yes"}}]},
+     "except_self_name must be true or false"),
+    (_fusion_entry({"op": "SK_FUSION_SUMMON", "from": ["FIELD"], "filter": {"except_self_name": True}}),
+     "filter flag except_self_name needs the owning card"),
+]
+
+
+def check_summon_list_and_except_self() -> None:
+    """SK_SPECIAL_SUMMON with a list "from" encodes the multi-zone mask (a string keeps its enum); bad lists are refused;
+    the filter key except_self_name sets EFFECT_FILTER_EXCEPT_SELF_NAME and is refused on a Fusion filter."""
+    for entry, fragment in SUMMON_LIST_ROWS:
+        text = render_scripts_table([dict(entry)], "in-memory summon list sample")
+        if fragment not in text:
+            raise SystemExit(f"summon list sample lacks {fragment!r}")
+    text = render_scripts_table([dict(EXCEPT_SELF_NAME_ENTRY)], "in-memory except_self_name sample")
+    if "EFFECT_FILTER_EXCEPT_SELF_NAME" not in text:
+        raise SystemExit("except_self_name did not set EFFECT_FILTER_EXCEPT_SELF_NAME")
+    for entry, fragment in SUMMON_LIST_REJECTS + EXCEPT_SELF_NAME_REJECTS:
+        try:
+            render_scripts_table([dict(entry)], "in-memory summon list rejection")
+        except SystemExit as exc:
+            if fragment not in str(exc):
+                raise SystemExit(f"summon list rejection {entry['steps']}: message {exc} lacks {fragment!r}")
+            continue
+        raise SystemExit(f"summon list rejection {entry['steps']} was accepted; it must be rejected")
+    print(f"SK_SPECIAL_SUMMON list and except_self_name ok ({len(SUMMON_LIST_ROWS)} rows, "
+          f"{len(SUMMON_LIST_REJECTS) + len(EXCEPT_SELF_NAME_REJECTS)} rejections)")
 
 
 # PER_PRIOR_COUNT on SK_STAGE, and the filter keys special_summoned / color / highest_atk. Accepted shapes (the pilots'

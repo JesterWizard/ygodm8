@@ -601,8 +601,6 @@ unsigned char CanActivateAMAZONESS_SCOUTS(void);
 void ActivateAMAZONESS_SCOUTSEffect(void);
 unsigned char CanActivateALECTOR_SOVEREIGN_OF_BIRDS(void);
 void ActivateALECTOR_SOVEREIGN_OF_BIRDSEffect(void);
-unsigned char CanActivateAMAZONESS_SPY(void);
-void ActivateAMAZONESS_SPYEffect(void);
 unsigned char CanActivateAMAZONESS_TRAINEE(void);
 void ActivateAMAZONESS_TRAINEEEffect(void);
 unsigned char CanActivateAMAZONESS_WAR_CHIEF(void);
@@ -2628,10 +2626,6 @@ FAILED:
   }
   if (gMonEffect.id == ALECTOR_SOVEREIGN_OF_BIRDS) {
     ActivateALECTOR_SOVEREIGN_OF_BIRDSEffect();
-    return;
-  }
-  if (gMonEffect.id == AMAZONESS_SPY) {
-    ActivateAMAZONESS_SPYEffect();
     return;
   }
   if (gMonEffect.id == AMAZONESS_TRAINEE) {

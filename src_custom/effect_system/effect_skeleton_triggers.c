@@ -307,7 +307,7 @@ u8 EffectCond_SkelAttackDeclared(struct EffectCtx *ctx)
     return FALSE;
   script = EffectScript_GetByIndex(ctx->effect->scriptIndex);
   if (script != NULL && script->eventFilter != 0
-      && !EffectFilter_MatchCard(script->eventFilter, ev->cardId, ev->zone, NULL))
+      && !EffectFilter_MatchCardOwnedBy(script->eventFilter, ev->cardId, ev->zone, owner))
     return FALSE;
   ctx->zone = zone;
   return SkelTargetGate(ctx);
@@ -483,7 +483,7 @@ u8 EffectCond_SkelTrapCardSentToGy(struct EffectCtx *ctx)
   if (ev->controller > DUEL_OPPONENT || ev->cardId == CARD_NONE)
     return FALSE;
   script = EffectScript_GetByIndex(ctx->effect->scriptIndex);
-  if (script == NULL || !EffectFilter_MatchCard(script->eventFilter, ev->cardId, ev->zone, NULL))
+  if (script == NULL || !EffectFilter_MatchCardOwnedBy(script->eventFilter, ev->cardId, ev->zone, ctx->effect->cardId))
     return FALSE;
   zone = TrapEventCopyAnySideExcept(ctx->effect->cardId, ctx->copyIndex, ev->zone);
   if (zone == NULL)

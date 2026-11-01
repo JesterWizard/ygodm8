@@ -548,9 +548,6 @@
     case PENTACLE_OF_ACE:
       EffectPENTACLE_OF_ACE();
       return;
-    case PHOTON_GENERATOR_UNIT:
-      EffectPHOTON_GENERATOR_UNIT();
-      return;
     case POISON_OF_THE_OLD_MAN:
       EffectPOISON_OF_THE_OLD_MAN();
       return;

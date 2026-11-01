@@ -51,7 +51,6 @@ void ResolveTheUnhappyMaidenBattleEffect(void);
 void ResolveVampireBabyBattleEffect(void);
 void ResolveGhostKnightOfJackalBattleEffect(void);
 void ResolveArcanaForceViiChariotBattleEffect(void);
-void ResolveAmazonessSpyBattleEffect(void);
 void ResolveAmazonessTraineeBattleEffect(void);
 void ResolveHyperHammerheadBattleEffect(void);
 void ResolveDDWarriorBattleEffect(void);
@@ -201,7 +200,6 @@ void TryResumeInterruptedAttackAfterDrainingShield(void)
   ResolveGhostKnightOfJackalBattleEffect();
   ResolveGoyoGuardianBattleEffect();
   ResolveArcanaForceViiChariotBattleEffect();
-  ResolveAmazonessSpyBattleEffect();
   ResolveAmazonessTraineeBattleEffect();
   ResolveHyperHammerheadBattleEffect();
   ResolveDDWarriorBattleEffect();

@@ -787,6 +787,12 @@
         "note": "Designer decision (2026-10-31): the approved text says 300 ATK, which is not a stage. It rounds to one 500-ATK stage (nearest 500, minimum 500), so the Spell gives 500 ATK and also 500 DEF (a stage moves DEF too). The card text is changed to match. The printed tag-out recycle clause is not in the approved text and is not built; its legacy hook had no caller."
       }
     ],
+    "AMAZONESS_SPY": [
+      {
+        "entry": "ON_BATTLE_DESTROYED",
+        "note": "Deviation: the approved text says return it to the hand only. The printed 'or shuffle it into the Deck' choice is not expressed, and the legacy fallback that shuffled it into the Deck when the hand was full is gone. SK_ADD_FROM_GY takes the first matching GY card (newest first) with no choice menu. The hand Special Summon (reveal another Amazoness) stays a summon procedure in C (activated_effects/amazoness_spy.c), so the card keeps its C file and its tally row."
+      }
+    ],
     "GLADIATOR_BEAST_AUGUSTUS": [
       {
         "entry": "IGNITION",
@@ -1338,6 +1344,12 @@
       {
         "entry": "ON_FLIP",
         "note": "Deviation: the summon is face-up Defense only. The printed face-down Defense choice is not expressed (the entry has no position choice). Dropped: the 'if sent to the GY by a card effect' effect (send a Shaddoll from hand to the GY for ATK/DEF gains), which the legacy C did not implement either. The once-per-turn limit is the entry's opt flag."
+      }
+    ],
+    "PHOTON_GENERATOR_UNIT": [
+      {
+        "entry": "ACTIVATE",
+        "note": "Deviation: the two Cyber Dragons are tributed automatically (the lowest ATK each time, as the AI did) instead of the player picking them with the cursor, because the entry has no pick. The gate refuses with fewer than two Cyber Dragons, and the Cyber Laser Dragon summon from the hand, Deck or Graveyard is the first zone with a match in that order (the player does not choose the zone). The legacy tribute matched any card whose name contains Cyber Dragon (Proto-Cyber Dragon too); the entry matches the card id CYBER_DRAGON only."
       }
     ],
     "RAIGEKI_BREAK": [

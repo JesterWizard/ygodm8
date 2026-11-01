@@ -347,7 +347,6 @@ void sub_8040EF0__Replacement(void) {
   ResolveGhostKnightOfJackalBattleEffect();
   ResolveGoyoGuardianBattleEffect();
   ResolveArcanaForceViiChariotBattleEffect();
-  ResolveAmazonessSpyBattleEffect();
   ResolveAmazonessTraineeBattleEffect();
   ResolveHyperHammerheadBattleEffect();
   ResolveDDWarriorBattleEffect();

@@ -3516,7 +3516,6 @@ static const u8 *const sCardEffectTextById[NUM_CARD_EFFECT_TEXTS] APPEND_RODATA 
   [CARD_EFFECT_TEXT_AMAZONESS_SPIRITUALIST_POPUP_1] = gActivationDescription_AmazonessSpiritualist_Popup1,
   [CARD_EFFECT_TEXT_AMAZONESS_SPY_POPUP_1] = gActivationDescription_AmazonessSpy_Popup1,
   [CARD_EFFECT_TEXT_AMAZONESS_SPY_POPUP_2] = gActivationDescription_AmazonessSpy_Popup2,
-  [CARD_EFFECT_TEXT_AMAZONESS_SPY_POPUP_3] = gActivationDescription_AmazonessSpy_Popup3,
   [CARD_EFFECT_TEXT_AMAZONESS_TRAINEE_POPUP_1] = gActivationDescription_AmazonessTrainee_Popup1,
   [CARD_EFFECT_TEXT_AMAZONESS_TRAINEE_POPUP_2] = gActivationDescription_AmazonessTrainee_Popup2,
   [CARD_EFFECT_TEXT_AMAZONESS_WAR_CHIEF_POPUP_1] = gActivationDescription_AmazonessWarChief_Popup1,

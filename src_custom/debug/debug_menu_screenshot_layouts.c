@@ -1064,3 +1064,33 @@ const struct TimedDuelLayout sScreenshotLayout_Surface APPEND_RODATA = {
   2,
   CARD_NONE,
 };
+
+/* PHOTON GENERATOR UNIT (--layout 42): Photon Generator Unit is face-down in the player's hand (hands[0]), as a real hand card
+ * is. Two Cyber Dragons are face-up in attack position in the player's monster row (board row 2, cols 0 and 1). Cyber Laser
+ * Dragon is on top of the player's Deck (playerDeckTop), not in the hand or the Graveyard, so the summon takes the Deck zone of
+ * the multi-zone "from" list (HAND, DECK, GRAVEYARD). turnNumber 2. Inputs: A on Photon Generator Unit in the hand places it
+ * face-down in the Spell zone; A on it in the Spell zone activates it. The Tribute is automatic (no cursor). Expect both Cyber
+ * Dragons gone from the player's monster row, and Cyber Laser Dragon face-up on the player's side from the Deck. */
+const struct TimedDuelLayout sScreenshotLayout_PhotonGeneratorUnit APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_FACEUP(CYBER_DRAGON), TD_FACEUP(CYBER_DRAGON), TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_SET(PHOTON_GENERATOR_UNIT), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+  { CYBER_LASER_DRAGON },
+};

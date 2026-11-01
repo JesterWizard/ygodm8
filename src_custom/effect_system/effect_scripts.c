@@ -438,7 +438,7 @@ static u8 MonsterGrantCovers(const struct EffectGrantRow *grant, const struct Du
         continue;
       if (excludeSelf && source == zone)
         continue;
-      if (EffectFilter_MatchCard(grant->filter, zone->id, zone, NULL))
+      if (EffectFilter_MatchCardOwnedBy(grant->filter, zone->id, zone, grant->cardId))
         return TRUE;
     }
   }
@@ -480,7 +480,7 @@ u8 EffectGrant_ZoneHasRule(const struct DuelCard *zone, u16 rule)
         continue;
       if (!GrantSourceIsInPlay(grant->cardId, sourceRow))
         continue;
-      if (EffectFilter_MatchCard(grant->filter, zone->id, zone, NULL))
+      if (EffectFilter_MatchCardOwnedBy(grant->filter, zone->id, zone, grant->cardId))
         return TRUE;
     }
   }

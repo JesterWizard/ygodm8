@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `913` effects
+- `912` effects
 
 ## Tally
 
@@ -316,7 +316,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `spell_effects` | `Painful Choice` | `src_custom/spell_effects/painful_choice.c` |
 | `spell_effects` | `Pandemonium` | `src_custom/spell_effects/pandemonium.c` |
 | `spell_effects` | `Parallel World Fusion` | `src_custom/spell_effects/parallel_world_fusion.c` |
-| `spell_effects` | `Photon Generator Unit` | `src_custom/spell_effects/photon_generator_unit.c` |
 | `spell_effects` | `Poison Of The Old Man` | `src_custom/spell_effects/poison_of_the_old_man.c` |
 | `trap_effects` | `Prophecy` | `src_custom/trap_effects/prophecy.c` |
 | `activated_effects` | `Protector Of The Sanctuary` | `src_custom/activated_effects/protector_of_the_sanctuary.c` |
