@@ -252,8 +252,11 @@ The work was split into small tasks done by Haiku workers; each task's report wa
   (`--layout 3` to `--layout 34`). Mefist, Airknight Parshath, Granadora and Gyaku-Gire Panda (layouts 7, 8, 11, 12) have
   no saved screenshot. See [`../screenshot-harness.md`](../screenshot-harness.md) for the layout table and the input tips.
   Every other converted card is checked by code reading and host tests only.
-- **Full-rebuild rule:** the Makefile has no header dependency tracking. After a header change, run `make clean-build`
-  and then `make` before trusting a build or a screenshot. A stale object once broke Mirror Wall; the emulator re-run caught it.
+- **Full-rebuild rule (mostly retired):** the Makefile now tracks header dependencies (`-MMD -MP`, see Limitations), so
+  a plain `make` is enough after a header change or after adding or deleting a file in `src_custom/spell_effects/` or
+  `src_custom/trap_effects/`. Run `make clean-build` once on a build tree from before that change (its objects have no `.d`
+  files), and after changing an asset that is pulled in with `INCBIN` and has no explicit rule. A stale object once broke
+  Mirror Wall; the emulator re-run caught it.
 - The screenshot runner is built with `make emu-shot` (not part of `make all`).
 
 | Round | Tasks | Result |
@@ -277,7 +280,7 @@ Caught in review (selection):
 - Research batches occasionally misread the code (e.g. Negative Energy's attribute check); claims were spot-checked
   and corrected before they entered the data.
 - Implementation pass: a stale object file broke Mirror Wall after a header change; an emulator re-run caught it (hence the
-  full-rebuild rule).
+  full-rebuild rule). Fixed later by header dependency tracking in the Makefile.
 - Set attackers chosen from the monster menu did not fire `ON_FLIP`, because the Attack preview clears `isDefending` first.
   Fixed in `2030ad9`.
 - The `gEffectEventHandlers` EWRAM reservation was undersized (960 bytes reserved, 1536 used) before S5b. It is now 0x800.
@@ -318,7 +321,8 @@ Caught in review (selection):
   Effect-menu gate for remaining bespoke ignitions, who-side inversions, missing ritual and fusion recipes).
 - [ ] Screenshot Mefist, Airknight Parshath, Granadora and Gyaku-Gire Panda (layouts 7, 8, 11, 12), which have no saved
   screenshot. Run the other converted cards in the emulator too; see [`../screenshot-harness.md`](../screenshot-harness.md).
-- [ ] Add header dependency tracking to the Makefile (the stale-object problem below). Until then, use the full-rebuild rule.
+- [x] Add header dependency tracking to the Makefile (the stale-object problem below). Done: `-MMD -MP` for the C build,
+  the spell dispatch stamp watches the effect directories, and the ELF relinks when the object list changes.
 - [ ] Building blocks for the 10 missing-block cards: `FIELD_SPELL_HOST` (Seal of Orichalcos, A Legendary Ocean),
   `NEGATE_MONSTER_EFFECT` (Harpie Lady 2), `TRIG_ON_DRAW` (Appropriate), `TRIG_ON_DISCARD` (Forced Requisition),
   `LP_FROM_EVENT_AMOUNT` (Doppelganger), `ZONE_LOCK` (Ground Collapse, Ojama King), `BIND_BACKROW_TARGET` (Mask of Dispel),
@@ -359,8 +363,13 @@ Caught in review (selection):
 - On the opponent's turn the hand is not drawn, so a discard pick there shows the chosen card only in the info bar.
 - King Dragun is unsummonable: it has no Fusion recipe and no summon route.
 - Special Summon, Graveyard and Deck picks take the first match automatically, with no menu (see the effect-data doc).
-- Makefile has no header dependency tracking. After a header change, use the full-rebuild rule (`make clean-build`, then
-  `make`).
+- Stale objects (fixed): the Makefile had no header dependency tracking, and deleting a file in
+  `src_custom/spell_effects/` did not regenerate `spell_effect_dispatch_*.inc` or rebuild `spell_effect_hooks.o`. The
+  workaround was deleting every `.o` by hand. Now the preprocessor writes a `build/**/*.d` file per C object (`-MMD -MP`),
+  the dispatch stamp also depends on the `spell_effects/` and `trap_effects/` directories (so added and removed files count),
+  the generator rewrites an output only when its content changes, and `build/.objects.list` relinks the ELF when a source
+  file is removed. What is still not tracked: files pulled in with `INCBIN` (assets) unless the Makefile lists them, and
+  build trees from before this change (run `make clean-build` once).
 - `make test-host` still has 16 failures and 1 error that predate this branch. The pass added none.
 - The full list of per-card mismatches and engine findings is in [`findings.md`](findings.md) and in each card's
   entry in [`../custom-card-streamlining.md`](../custom-card-streamlining.md). Report gaps against those files.

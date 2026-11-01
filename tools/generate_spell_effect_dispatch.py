@@ -213,15 +213,22 @@ def render_gates_c(gates: list[tuple[str, str, bool]]) -> str:
     return "\n".join(lines)
 
 
+def write_if_changed(path: Path, content: str) -> None:
+    """Write only on a content change, so make does not rebuild objects that include it."""
+    if path.is_file() and path.read_text() == content:
+        return
+    path.write_text(content)
+
+
 def write_outputs() -> None:
     dispatches = collect_dispatches()
     gates = collect_gates()
 
     GENERATED_DIR.mkdir(parents=True, exist_ok=True)
-    DECLS_INC.write_text(render_decls(dispatches))
-    CASES_INC.write_text(render_cases(dispatches))
-    GATES_H.write_text(render_gates_header())
-    GATES_C.write_text(render_gates_c(gates))
+    write_if_changed(DECLS_INC, render_decls(dispatches))
+    write_if_changed(CASES_INC, render_cases(dispatches))
+    write_if_changed(GATES_H, render_gates_header())
+    write_if_changed(GATES_C, render_gates_c(gates))
 
     print(
         f"Generated {len(dispatches)} spell dispatches, {len(gates)} activation gates",

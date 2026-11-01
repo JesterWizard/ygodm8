@@ -50,6 +50,12 @@ CPPFLAGS := -I tools/agbcc/include -I tools/agbcc -iquote . -iquote include -Wno
 CFLAGS   := -mthumb-interwork -Wimplicit -Werror -O2 -fhex-asm -fshort-enums -fprologue-bugfix
 ASFLAGS  := -mcpu=arm7tdmi -I asm
 
+# Header dependency tracking: the preprocessor writes build/<obj>.d next to each C
+# object, listing every header and .inc it pulled in (generated ones included).
+# The .d files are included near the end of this Makefile. Keep this recursive (=):
+# $@ must expand in the recipe.
+DEPFLAGS = -MMD -MP -MT $@ -MF $(@:.o=.d)
+
 
 C_SUBDIR = src
 C_SUBDIR_CUSTOM = src_custom
@@ -161,6 +167,10 @@ SPELL_EFFECT_DISPATCH_GENERATOR := tools/generate_spell_effect_dispatch.py
 SPELL_EFFECT_DISPATCH_GENERATED := src_custom/generated/spell_effect_dispatch_decls.inc src_custom/generated/spell_effect_dispatch_cases.inc src_custom/generated/spell_activation_gates.c include/spell_activation_gates.h
 SPELL_EFFECT_DISPATCH_STAMP := $(BUILD_DIR)/.spell_effect_dispatch.stamp
 SPELL_EFFECT_SOURCES := $(wildcard src_custom/spell_effects/*.c)
+TRAP_EFFECT_SOURCES := $(wildcard src_custom/trap_effects/*.c)
+# The generator scans both directories. Listing the directories themselves makes the
+# stamp notice added, removed or renamed files (a removed file leaves no newer prereq).
+SPELL_EFFECT_SOURCE_DIRS := $(wildcard src_custom/spell_effects src_custom/trap_effects)
 EFFECT_SCRIPTS_GENERATOR := tools/generate_effect_scripts.py
 EFFECT_SCRIPTS_MANIFEST := tools/effect_scripts_manifest.json
 EFFECT_SCRIPTS_GENERATED := src_custom/generated/effect_scripts_table.inc
@@ -222,6 +232,14 @@ SUBDIRS := $(sort $(dir $(ALL_OBJS)))
 
 #### Recipes ####
 $(shell mkdir -p $(SUBDIRS))
+
+# Relink when the object list changes. Deleting a source file removes its object
+# from ALL_OBJS, but every remaining object is older than the ELF, so without this
+# file make would keep the stale ELF. Rewritten only when the list changes.
+OBJ_LIST := $(BUILD_DIR)/.objects.list
+ifneq ($(strip $(shell cat $(OBJ_LIST) 2>/dev/null)),$(strip $(ALL_OBJS)))
+$(file >$(OBJ_LIST),$(ALL_OBJS))
+endif
 
 ifeq ($(BUILD_UPS),1)
 ALL_TARGETS := $(ROM) $(UPS)
@@ -306,7 +324,7 @@ $(UPS): $(ROM) baserom.gba tools/make_ups.py
 	@echo "UPS     $@"
 	python3 tools/make_ups.py baserom.gba $(ROM) $@
 
-$(ELF): $(ALL_OBJS) $(LDSCRIPT)
+$(ELF): $(ALL_OBJS) $(LDSCRIPT) $(OBJ_LIST)
 	@echo "LINK    $@"
 	cd $(BUILD_DIR) && $(LD) -T ../$(LDSCRIPT) -T ../generated/card_counts.ld -Map ../$(MAP) -o ../$@ $(patsubst $(BUILD_DIR)/%,%,$(ALL_OBJS)) $(LIB)
 
@@ -360,12 +378,13 @@ $(NARROW_FONT_GENERATED): $(NARROW_FONT_PNG) $(NARROW_FONT_PERCENT_PNG) $(NARROW
 	@echo "FONT    narrow description"
 	python3 $(NARROW_FONT_GENERATOR) --png $(NARROW_FONT_PNG) --percent-png $(NARROW_FONT_PERCENT_PNG) --out $@
 
-$(SPELL_EFFECT_DISPATCH_STAMP): $(SPELL_EFFECT_SOURCES) $(SPELL_EFFECT_DISPATCH_GENERATOR) | tools-rules
+$(SPELL_EFFECT_DISPATCH_STAMP): $(SPELL_EFFECT_SOURCES) $(TRAP_EFFECT_SOURCES) $(SPELL_EFFECT_SOURCE_DIRS) $(SPELL_EFFECT_DISPATCH_GENERATOR) | tools-rules
 	@echo "SPELL   effect dispatch tables"
 	python3 $(SPELL_EFFECT_DISPATCH_GENERATOR) --stamp $@
 
+# The generator rewrites an output only when its content changes, so objects that
+# include these files rebuild only when the dispatch tables really change.
 $(SPELL_EFFECT_DISPATCH_GENERATED): $(SPELL_EFFECT_DISPATCH_STAMP)
-	@test -f $@
 	@test -f $@
 
 $(EFFECT_SCRIPT_OUTPUTS): $(EFFECT_SCRIPTS_MANIFEST) $(EFFECT_SCRIPTS_GENERATOR) include/constants/card_ids.h include/constants/custom_card_removed_stubs.h include/effect_events.h include/effect_system.h | tools-rules
@@ -445,7 +464,7 @@ $(FIELD_SPELL_GFX_GENERATED): $(FIELD_SPELL_GFX_STAMP)
 define compile_c_object_rule
 $1/%.o: $2/%.c $(CARD_IDS_GENERATED) configs/runtime.h | $(CARD_IDS_STAMP) tools/preproc/preproc
 	@echo "CC      $$<"
-	$(CPP) $(CPPFLAGS) $$< -o $1/$$*.i
+	$(CPP) $(CPPFLAGS) $$(DEPFLAGS) $$< -o $1/$$*.i
 	@$(PREPROC) $1/$$*.i charmap.txt | $(CC1) $(CFLAGS) -o $1/$$*.s
 	@echo ".text\\n\\t.align\\t2, 0\\n" >> $1/$$*.s
 	@echo "AS      $$@"
@@ -462,7 +481,7 @@ $(eval $(call compile_c_object_rule,$(CONFIGS_BUILDDIR),$(CONFIGS_SUBDIR)))
 
 $(C_BUILDDIR)/duel/trap_effects.o: src/duel/trap_effects.c $(CARD_IDS_GENERATED) | $(CARD_IDS_STAMP) tools/preproc/preproc
 	@echo "CC      $<"
-	$(CPP) $(CPPFLAGS) $< -o $(C_BUILDDIR)/duel/trap_effects.i
+	$(CPP) $(CPPFLAGS) $(DEPFLAGS) $< -o $(C_BUILDDIR)/duel/trap_effects.i
 	@$(PREPROC) $(C_BUILDDIR)/duel/trap_effects.i charmap.txt | $(CC1) $(CFLAGS) -o $(C_BUILDDIR)/duel/trap_effects.s
 	@echo ".text\\n\\t.align\\t2, 0\\n" >> $(C_BUILDDIR)/duel/trap_effects.s
 	@echo "AS      $@"
@@ -513,9 +532,11 @@ $(eval $(call custom_object_dep,debug/debug_menu_scene,$(DEBUG_MENU_SCENE_TABLE)
 $(eval $(call custom_object_dep,timed_duel,src_custom/debug/debug_menu_timed_duel_table.inc include/debug_menu_timed_duel_layouts.h))
 $(eval $(call custom_object_dep,mechanics_tutorial,src_custom/debug/debug_menu_mechanics_table.inc src_custom/debug/debug_menu_mechanics_scripts.inc include/debug_menu_mechanics_layouts.h))
 $(eval $(call custom_object_dep,mechanics_tutorial,include/debug_menu_screenshot_layouts.h))
-$(eval $(call custom_object_dep,spell_effect_hooks,$(SPELL_EFFECT_DISPATCH_STAMP)))
-$(eval $(call custom_object_dep,code_8043EF4_hooks,$(SPELL_EFFECT_DISPATCH_STAMP)))
-$(eval $(call custom_object_dep,generated/spell_activation_gates,$(SPELL_EFFECT_DISPATCH_STAMP)))
+# Explicit deps on the generated files (not the stamp): they order the first build,
+# before any .d file exists. Later builds also get them from the .d files.
+$(eval $(call custom_object_dep,spell_effect_hooks,src_custom/generated/spell_effect_dispatch_decls.inc src_custom/generated/spell_effect_dispatch_cases.inc))
+$(eval $(call custom_object_dep,code_8043EF4_hooks,include/spell_activation_gates.h))
+$(eval $(call custom_object_dep,generated/spell_activation_gates,include/spell_activation_gates.h))
 $(eval $(call custom_object_dep,effect_system/effect_scripts,$(EFFECT_SCRIPT_OUTPUTS)))
 $(eval $(call custom_object_dep,effect_system/effect,$(EFFECT_REGISTRY_GENERATED)))
 $(eval $(call custom_object_dep,effect_system/effect_dispatch,$(EFFECT_REGISTRY_GENERATED)))
@@ -634,7 +655,7 @@ $(METE0_ASM_OBJ): $(METE0_ASM_SRC)
 # Overrides the pattern rule to inject the flag.
 $(C_BUILDDIR_CUSTOM)/video_player.o: src_custom/video_player.c $(METE0_GENERATED) $(CARD_IDS_GENERATED) | $(CARD_IDS_STAMP) tools/preproc/preproc
 	@echo "CC      $<"
-	$(CPP) $(CPPFLAGS) -DMETE0_VIDEO_ENABLED=$(METE0_VIDEO) $< -o $(C_BUILDDIR_CUSTOM)/video_player.i
+	$(CPP) $(CPPFLAGS) $(DEPFLAGS) -DMETE0_VIDEO_ENABLED=$(METE0_VIDEO) $< -o $(C_BUILDDIR_CUSTOM)/video_player.i
 	@$(PREPROC) $(C_BUILDDIR_CUSTOM)/video_player.i charmap.txt | $(CC1) $(CFLAGS) -o $(C_BUILDDIR_CUSTOM)/video_player.s
 	@echo ".text\n\t.align\t2, 0\n" >> $(C_BUILDDIR_CUSTOM)/video_player.s
 	@echo "AS      $@"
@@ -758,3 +779,7 @@ update-goldens:
 	UPDATE_GOLDENS=1 PYTHONPATH=$(CURDIR) python3 -m unittest discover -s tests/host -v
 
 .PHONY: all clean clean-build clean-quick clean-cache clean-tools clean-graphics clean-custom-maps graphics-rules tools-rules validate-lynjump memory-report compare event-extract event-catalog event-compile event-export-c event-test event-validate test test-host test-cards test-cards-build add-card card-cost update-goldens
+
+# Header dependencies written by $(DEPFLAGS). Included last so the rules in them
+# never become the default goal. Missing files (first build) are skipped.
+-include $(patsubst %.o,%.d,$(C_OBJS) $(CONFIGS_OBJS) $(CUSTOM_OBJS))
