@@ -7996,6 +7996,14 @@
           "TIME_SEAL",
           "RECKLESS_GREED"
         ]
+      },
+      {
+        "block": "SK_SEARCH_LOCK_NAME",
+        "commit": "249eff1",
+        "cards_converted": [
+          "SANGAN",
+          "WITCH_OF_THE_BLACK_FOREST"
+        ]
       }
     ],
     "notes": "The cards listed under a built block are converted, but other cards in that block's family may still be blocked by another block; see the README section \"Building blocks pass (2026-11-01)\"."

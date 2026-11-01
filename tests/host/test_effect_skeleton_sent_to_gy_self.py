@@ -85,9 +85,9 @@ class Part1ManifestAndGenerated(unittest.TestCase):
 
     def test_registry_has_one_on_sent_to_gy_row_per_converted_card(self):
         registry = _read(REGISTRY_INC)
-        self.assertIn("#define EFFECT_REGISTRY_COUNT 495", registry)
-        self.assertEqual(registry.count("EffectCond_SkelSelfSentToGy,"), 4)
-        self.assertEqual(registry.count("    EFFECT_EVENT_ON_SENT_TO_GY,"), 6)  # the four self rows and the two trap rows (FATAL_ABACUS, SKULL_INVITATION)
+        self.assertIn("#define EFFECT_REGISTRY_COUNT 497", registry)  # NL2: Sangan and Witch of the Black Forest rows (was 495)
+        self.assertEqual(registry.count("EffectCond_SkelSelfSentToGy,"), 6)  # NL2: + Sangan and Witch (was 4)
+        self.assertEqual(registry.count("    EFFECT_EVENT_ON_SENT_TO_GY,"), 8)  # the six self rows and the two trap rows (FATAL_ABACUS, SKULL_INVITATION); NL2: + Sangan and Witch (was 6)
         self.assertIn("u8 EffectCond_SkelSelfSentToGy(struct EffectCtx *ctx);", registry)
 
     def test_legacy_files_and_wiring_are_gone(self):
@@ -103,7 +103,7 @@ class Part1ManifestAndGenerated(unittest.TestCase):
 
     def test_tally_drops_the_four_rows_and_the_total_is_881(self):
         tally = _read(TALLY_MD)
-        self.assertIn("- `874` effects", tally)
+        self.assertIn("- `872` effects", tally)
         for name in ("Burning Algae", "Light Serpent", "The White Stone Of Legend", "Wulf Lightsworn Beast"):
             self.assertNotIn(f"`{name}`", tally)
         self.assertIn("The White Stone Of Ancients", tally)  # a different card, kept

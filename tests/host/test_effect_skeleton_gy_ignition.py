@@ -56,8 +56,9 @@ class ManifestAndTextTests(unittest.TestCase):
         scripts = json.loads(_read(MANIFEST))["scripts"]
         for card in THREE:
             self.assertEqual(len(_manifest_entries(card, "GY_IGNITION")), 1, msg=card)
-        # appended in this order at the end of the manifest (GY1's DARKLORD_MARIE is the entry before them)
-        self.assertEqual([s["cardId"] for s in scripts[-3:]], list(THREE))
+        # appended in this order at the end of the manifest (GY1's DARKLORD_MARIE is the entry before them); NL2 appends
+        # Sangan and Witch of the Black Forest (ON_SENT_TO_GY) after them
+        self.assertEqual([s["cardId"] for s in scripts[-5:]], list(THREE) + ["SANGAN", "WITCH_OF_THE_BLACK_FOREST"])
 
     def test_cost_is_the_first_step_and_summon_filters_are_the_approved_ones(self):
         malicious = _manifest_entries("DESTINY_HERO_MALICIOUS", "GY_IGNITION")[0]
@@ -116,9 +117,9 @@ class ManifestAndTextTests(unittest.TestCase):
 
     def test_tally_drops_three_rows_and_the_total_is_874(self):
         tally = _read(TALLY_MD)
-        self.assertIn("- `874` effects", tally)
+        self.assertIn("- `872` effects", tally)
         rows = [line for line in tally.splitlines() if line.startswith("| `")]
-        self.assertEqual(len(rows), 874)
+        self.assertEqual(len(rows), 872)
         for name in ("Destiny Hero Malicious", "Mezuki", "Evil Hero Sinister Necrom"):
             self.assertNotIn(f"| `{name}` |", tally, msg=name)
 

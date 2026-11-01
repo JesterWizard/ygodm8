@@ -765,7 +765,7 @@
         "pages": "If this card is sent from the field to the GY: Add 1 monster with 1500 or less ATK from your Deck to your hand, but you cannot activate cards, or the effects of cards, with that name for the rest of this turn. You can only use this effect of Sangan once per turn."
       },
       "effect_texts": {
-        "popup_1": "Draw 1 card."
+        "popup_1": "If this card is sent from the field to the GY: Add 1 monster with 1500 or less ATK from your Deck to your hand, but you cannot activate cards, or the effects of cards, with that name for the rest of this turn. You can only use this effect of Sangan once per turn."
       }
     },
     {
@@ -9296,7 +9296,7 @@
         "pages": "If this card is sent from the field to the GY: Add 1 monster with 1500 or less DEF from your Deck to your hand, but you cannot activate cards, or the effects of cards, with that name for the rest of this turn. You can only use this effect of Witch of the Black Forest once per turn."
       },
       "effect_texts": {
-        "popup_1": "Draw 1 card."
+        "popup_1": "If this card is sent from the field to the GY: Add 1 monster with 1500 or less DEF from your Deck to your hand, but you cannot activate cards, or the effects of cards, with that name for the rest of this turn. You can only use this effect of Witch of the Black Forest once per turn."
       }
     },
     {

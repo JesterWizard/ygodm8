@@ -2140,6 +2140,18 @@
         "entry": "GY_IGNITION",
         "note": "You can banish this card from your GY (the cost, SK_BANISH_SELF_FROM_GY, the first step); then Special Summon 1 Evil HERO monster from your hand or Deck, except Evil HERO Sinister Necrom (SK_SPECIAL_SUMMON from HAND and DECK, name_contains Evil HERO, except_self_name). OPT as the page text says. The legacy player choice among hand Evil HEROs (SelectHandCardMatchingPredicate) is not a pick here: the summon takes the first match the op finds, the hand before the Deck (SummonZoneOrderAt, effect_skeleton_ops.c)."
       }
+    ],
+    "SANGAN": [
+      {
+        "entry": "ON_SENT_TO_GY",
+        "note": "NL2: from FIELD only (\"sent from the field to the GY\"), any cause, opt (once per turn). The SK_SEARCH offers the Deck's monsters with ATK 1500 or less for the player to pick (a monster above 1500 ATK, such as Dark Magician, is not selectable) and sets lock_name: the duelist cannot activate that card or its effects for the rest of the turn (gNameLockCardId). Replaces the legacy draw-1 hook (graveyard_draw_on_destroy.c and its sPermanentEffectOverrides rows) and its battle-finish defer."
+      }
+    ],
+    "WITCH_OF_THE_BLACK_FOREST": [
+      {
+        "entry": "ON_SENT_TO_GY",
+        "note": "NL2: as Sangan, with DEF 1500 or less (def_max) and the Witch's name for the lock. Replaces the legacy draw-1 hook and its battle-finish defer."
+      }
     ]
   }
 }

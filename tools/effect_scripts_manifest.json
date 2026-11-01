@@ -1740,7 +1740,9 @@
     {"cardId": "DARKLORD_MARIE", "trigger": "GY_STANDBY", "steps": [{"op": "SK_CHANGE_LP", "who": "SELF", "amount": 200}]},
     {"cardId": "DESTINY_HERO_MALICIOUS", "trigger": "GY_IGNITION", "steps": [{"op": "SK_BANISH_SELF_FROM_GY"}, {"op": "SK_SPECIAL_SUMMON", "from": "DECK", "count": 1, "filter": {"card_id": "DESTINY_HERO_MALICIOUS"}}]},
     {"cardId": "MEZUKI", "trigger": "GY_IGNITION", "steps": [{"op": "SK_BANISH_SELF_FROM_GY"}, {"op": "SK_SPECIAL_SUMMON", "from": "GRAVEYARD", "count": 1, "filter": {"card_kind": "MONSTER", "type": "ZOMBIE", "except_self_name": true}}]},
-    {"cardId": "EVIL_HERO_SINISTER_NECROM", "trigger": "GY_IGNITION", "steps": [{"op": "SK_BANISH_SELF_FROM_GY"}, {"op": "SK_SPECIAL_SUMMON", "from": ["HAND", "DECK"], "count": 1, "filter": {"card_kind": "MONSTER", "name_contains": "Evil HERO", "except_self_name": true}}]}
+    {"cardId": "EVIL_HERO_SINISTER_NECROM", "trigger": "GY_IGNITION", "steps": [{"op": "SK_BANISH_SELF_FROM_GY"}, {"op": "SK_SPECIAL_SUMMON", "from": ["HAND", "DECK"], "count": 1, "filter": {"card_kind": "MONSTER", "name_contains": "Evil HERO", "except_self_name": true}}]},
+    {"cardId": "SANGAN", "trigger": "ON_SENT_TO_GY", "from": "FIELD", "opt": true, "steps": [{"op": "SK_SEARCH", "count": 1, "filter": {"card_kind": "MONSTER", "atk_max": 1500}, "lock_name": true}]},
+    {"cardId": "WITCH_OF_THE_BLACK_FOREST", "trigger": "ON_SENT_TO_GY", "from": "FIELD", "opt": true, "steps": [{"op": "SK_SEARCH", "count": 1, "filter": {"card_kind": "MONSTER", "def_max": 1500}, "lock_name": true}]}
   ],
   "effects": [
     {"cardId": "CARD_NONE", "kind": "SPELL", "type": "CONTINUOUS", "code": "ON_DAMAGE_CALC",

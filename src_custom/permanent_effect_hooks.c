@@ -190,16 +190,6 @@ static const PermanentEffectOverride sPermanentEffectOverrides[] __attribute__((
     .activate = ActivateYamataDragon,
   },
   {
-    .cardId = SANGAN,
-    .shouldActivate = ShouldActivateGraveyardDrawOnDestroy,
-    .activate = ActivateGraveyardDrawOnDestroy,
-  },
-  {
-    .cardId = WITCH_OF_THE_BLACK_FOREST,
-    .shouldActivate = ShouldActivateGraveyardDrawOnDestroy,
-    .activate = ActivateGraveyardDrawOnDestroy,
-  },
-  {
     .cardId = ELEMENTAL_HERO_FLASH,
     .shouldActivate = ShouldActivateElementalHeroFlash,
     .activate = ActivateElementalHeroFlash,
@@ -809,7 +799,6 @@ static void TryActivatingPermanentEffectsPostBoardScan(u8 aiSim)
     CheckBoardForPermanentEffects__Hook(FALSE);
   }
 
-  ResolvePendingGraveyardDrawOnDestroy();
   Duel_RefreshAttackRestrictions();
 
   /* Level Limit / Rivalry / Amazoness / Ring via ON_FIELD_CHANGE subscribers.
