@@ -109,6 +109,7 @@ OP_ENUM = {
     "SK_CHANGE_LP_PER_COUNT": "EFFECT_SCRIPT_SK_CHANGE_LP_PER_COUNT",
     "SK_FUSION_SUMMON": "EFFECT_SCRIPT_SK_FUSION_SUMMON",
     "SK_EQUIP": "EFFECT_SCRIPT_SK_EQUIP",
+    "SK_SKIP_DRAW_PHASE": "EFFECT_SCRIPT_SK_SKIP_DRAW_PHASE",
 }
 
 # Legacy ops take only these step keys; skeleton ops take the keys in SKELETON_SPECS.
@@ -381,6 +382,9 @@ SKELETON_SPECS = {
     # Equip Spell (ACTIVATE SPELL, stays_on_field, the entry's only step): the picked monster of who gets "amount" stages
     # (1 stage = 500 ATK and DEF, 0..5) and the zone "rules". Keys are checked by _equip_spec. effect_skeleton_equip.c.
     "SK_EQUIP": {"keys": {"who", "filter", "pick", "amount", "rules"}, "required": set(), "filter": True},
+    # Skip the next Draw Phase(s) of one duelist: who SELF or OPP (required), count 1..3 (default 1). No target, no filter.
+    # Encoded by _skip_draw_args (a0 = who, a2 = count); effect_skeleton_ops.c adds the count to gEffectSkipDrawCount.
+    "SK_SKIP_DRAW_PHASE": {"keys": {"who", "count"}, "required": {"who"}, "filter": False},
 }
 
 # SK_CHANGE_LP_PER_COUNT: who (a0) is one duelist; count_who (a2) is a WHO value (BOTH counts both duelists).
@@ -1613,12 +1617,34 @@ def _check_coin_branches(steps: list[dict], where: str) -> None:
                 raise SystemExit(f"{where}: END cannot be inside a heads or tails branch")
 
 
+SKIP_DRAW_COUNT_MAX = 3
+
+
+def _skip_draw_args(step: dict, card_id: str, trigger: Optional[str]) -> tuple[str, str, str, str, str]:
+    """SK_SKIP_DRAW_PHASE: a0 = who (SELF or OPP, the duelist whose Draw Phases are skipped), a2 = count (1..3, default 1).
+    The step has no target, so it has no filter and no pick."""
+    where = f"scripts ({card_id}) SK_SKIP_DRAW_PHASE"
+    if trigger == "PERMANENT":
+        raise SystemExit(f"{where}: not allowed in a PERMANENT entry (it would skip on every scan)")
+    unknown = set(step) - {"op"} - SKELETON_SPECS["SK_SKIP_DRAW_PHASE"]["keys"]
+    if unknown:
+        raise SystemExit(f"{where}: unknown keys {sorted(unknown)}")
+    if "who" not in step:
+        raise SystemExit(f"{where}: missing keys ['who']")
+    if step["who"] not in ("SELF", "OPP"):
+        raise SystemExit(f"{where}: who {step['who']!r} is not SELF or OPP (a skip is for one duelist)")
+    count = _int_in(step.get("count", 1), 1, SKIP_DRAW_COUNT_MAX, "count", where)
+    return _enum_value(WHO_ENUM, step["who"], "who", where), "0", str(count), "0", "0"
+
+
 def _skeleton_args(step: dict, card_id: str, filters: FilterTable,
                    trigger: Optional[str] = None) -> tuple[str, str, str, str, str]:
     """(a0, a1, a2, s0, filter index) for an SK_ step; enforces the per-op key table."""
     op = step["op"]
     if op == "SK_COIN":
         return _coin_args(step, f"scripts ({card_id}) {op}")
+    if op == "SK_SKIP_DRAW_PHASE":
+        return _skip_draw_args(step, card_id, trigger)
     if op == "SK_BIND":
         return _bind_args(step, card_id, filters)
     if op == "SK_TRIBUTE":
@@ -2926,6 +2952,7 @@ SKELETON_SAMPLE_SCRIPT = {
         {"op": "SK_TRIBUTE", "filter": {"card_kind": "MONSTER", "face_up_only": True}, "pick": True},
         {"op": "SK_TRIBUTE"},
         {"op": "SK_SEND_SELF_TO_GY"},
+        {"op": "SK_SKIP_DRAW_PHASE", "who": "OPP", "count": 2},
         {"op": "SK_ATK_SCALE", "who": "SELF", "count": "ALL", "factor": "DOUBLE",
          "filter": {"card_kind": "MONSTER", "type": "MACHINE", "face_up_only": True}},
         {"op": "SK_ATK_SCALE", "who": "OPP", "count": 1, "factor": "HALF"},
@@ -3175,6 +3202,46 @@ def check_delayed_destroy_rejections() -> None:
             continue
         raise SystemExit(f"SK_DESTROY_AT_END_PHASE {step} was accepted; it must be rejected")
     print(f"delayed destroy rejections ok ({len(DELAYED_DESTROY_REJECTS)} cases)")
+
+
+# SK_SKIP_DRAW_PHASE rejection cases: (step, fragment of the SystemExit message).
+SKIP_DRAW_REJECTS = [
+    ({"op": "SK_SKIP_DRAW_PHASE", "who": "BOTH", "count": 1}, "who 'BOTH' is not SELF or OPP"),
+    ({"op": "SK_SKIP_DRAW_PHASE", "who": "NOBODY"}, "who 'NOBODY' is not SELF or OPP"),
+    ({"op": "SK_SKIP_DRAW_PHASE", "count": 1}, "missing keys ['who']"),
+    ({"op": "SK_SKIP_DRAW_PHASE", "who": "OPP", "count": 0}, "count must be an integer in 1..3"),
+    ({"op": "SK_SKIP_DRAW_PHASE", "who": "OPP", "count": 4}, "count must be an integer in 1..3"),
+    ({"op": "SK_SKIP_DRAW_PHASE", "who": "OPP", "count": "ALL"}, "count must be an integer in 1..3"),
+    ({"op": "SK_SKIP_DRAW_PHASE", "who": "OPP", "zone": "MONSTERS"}, "unknown keys ['zone']"),
+    ({"op": "SK_SKIP_DRAW_PHASE", "who": "OPP", "pick": True}, "unknown keys ['pick']"),
+]
+
+
+def check_skip_draw_rejections() -> None:
+    """Every rejected SK_SKIP_DRAW_PHASE shape must raise with its fragment; the sample above renders the valid shape."""
+    for step, fragment in SKIP_DRAW_REJECTS:
+        entry = {"cardId": "SKELETON_SAMPLE", "kind": "SPELL", "steps": [step]}
+        try:
+            render_scripts_table([entry], "in-memory skip draw rejection")
+        except SystemExit as exc:
+            if fragment not in str(exc):
+                raise SystemExit(f"SK_SKIP_DRAW_PHASE {step}: message {exc} lacks {fragment!r}")
+            continue
+        raise SystemExit(f"SK_SKIP_DRAW_PHASE {step} was accepted; it must be rejected")
+    permanent = {"cardId": "SKELETON_SAMPLE", "kind": "SPELL", "trigger": "PERMANENT",
+                 "steps": [{"op": "SK_SKIP_DRAW_PHASE", "who": "OPP"}]}
+    try:
+        render_scripts_table([permanent], "in-memory skip draw permanent rejection")
+    except SystemExit as exc:
+        if "not allowed in a PERMANENT entry" not in str(exc):
+            raise SystemExit(f"SK_SKIP_DRAW_PHASE in PERMANENT: message {exc} lacks the PERMANENT fragment")
+    else:
+        raise SystemExit("SK_SKIP_DRAW_PHASE in a PERMANENT entry was accepted; it must be rejected")
+    valid = {"cardId": "SKELETON_SAMPLE", "kind": "SPELL", "steps": [{"op": "SK_SKIP_DRAW_PHASE", "who": "SELF"}]}
+    text = render_scripts_table([valid], "in-memory skip draw default count")
+    if "{ EFFECT_SCRIPT_SK_SKIP_DRAW_PHASE, EFFECT_WHO_SELF, 0, 1, 0, 0 }" not in text:
+        raise SystemExit("SK_SKIP_DRAW_PHASE who SELF with no count must render count 1")
+    print(f"skip draw phase rejections ok ({len(SKIP_DRAW_REJECTS)} cases)")
 
 
 # SK_ADD_COUNTER / SK_REMOVE_COUNTER rejection cases: (step, fragment of the SystemExit message).
@@ -3981,6 +4048,7 @@ def check_skeleton_sample() -> int:
     check_summon_list_and_except_self()
     check_tribute_count()
     check_summon_mode()
+    check_skip_draw_rejections()
     return 0
 
 

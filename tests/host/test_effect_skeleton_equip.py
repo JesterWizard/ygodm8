@@ -169,7 +169,7 @@ class EquipGeneratedTableTests(unittest.TestCase):
         self.assertIsNotNone(match)
         body = re.sub(r"/\*.*?\*/", "", match.group(1), flags=re.S)
         names = re.findall(r"\b(EFFECT_SCRIPT_[A-Z0-9_]+)\b", body)
-        self.assertEqual(names[-2:], ["EFFECT_SCRIPT_SK_FUSION_SUMMON", "EFFECT_SCRIPT_SK_EQUIP"])
+        self.assertEqual(names[-3:], ["EFFECT_SCRIPT_SK_FUSION_SUMMON", "EFFECT_SCRIPT_SK_EQUIP", "EFFECT_SCRIPT_SK_SKIP_DRAW_PHASE"])
         self.assertEqual(names.count("EFFECT_SCRIPT_SK_EQUIP"), 1)
 
     def test_struct_and_lookup_declared(self):
@@ -255,9 +255,9 @@ class GladiusLegacyRemovedTests(unittest.TestCase):
     def test_tally_row_is_removed_and_total_is_952(self):
         tally = _read(TALLY_MD)
         self.assertNotIn("gladiator_beasts_battle_gladius.c", tally)
-        self.assertIn("- `893` effects", tally)  # SMT1 removes seven rows (900 - 7); FK1 removes three rows (903 - 3); COIN1 removes three rows (906 - 3); CF1 removes five Chrysalis rows (911 - 5); SSP2 removes three rows (916 - 3); V4 removes seven rows (938 - 7)  # V3 removes seven rows (945 - 7)  # V2 removes seven rows (952 - 7)  # V1 removes seven rows (959 - 7)
+        self.assertIn("- `890` effects", tally)  # SDP1 removes three rows (893 - 3); SMT1 removes seven rows (900 - 7); FK1 removes three rows (903 - 3); COIN1 removes three rows (906 - 3); CF1 removes five Chrysalis rows (911 - 5); SSP2 removes three rows (916 - 3); V4 removes seven rows (938 - 7)  # V3 removes seven rows (945 - 7)  # V2 removes seven rows (952 - 7)  # V1 removes seven rows (959 - 7)
         rows = [line for line in tally.splitlines() if line.startswith("| `")]
-        self.assertEqual(len(rows), 893)  # SMT1 removes seven rows (900 - 7); FK1 removes three rows (903 - 3); COIN1 removes three rows (906 - 3); SSP2 removes three rows (916 - 3); V4 removes seven rows (938 - 7)  # V3 removes seven rows (945 - 7)  # V2 removes seven rows
+        self.assertEqual(len(rows), 890)  # SDP1 removes three rows (893 - 3); SMT1 removes seven rows (900 - 7); FK1 removes three rows (903 - 3); COIN1 removes three rows (906 - 3); SSP2 removes three rows (916 - 3); V4 removes seven rows (938 - 7)  # V3 removes seven rows (945 - 7)  # V2 removes seven rows
 
     def test_card_text_is_the_approved_text(self):
         cards = json.loads(_read(CARD_MANIFEST))["cards"]

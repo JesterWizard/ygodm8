@@ -3173,6 +3173,27 @@ static const struct EffectScriptStep sARCANA_FORCE_THE_CHAOS_RULERSteps[] __attr
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
+static const struct EffectScriptStep sFENRIRSteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_SKIP_DRAW_PHASE, EFFECT_WHO_OPP, 0, 1, 0, 0 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sTIME_SEALSteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_SKIP_DRAW_PHASE, EFFECT_WHO_OPP, 0, 1, 0, 0 },
+  { EFFECT_SCRIPT_SK_DESTROY_SELF, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sRECKLESS_GREEDSteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_DRAW, EFFECT_WHO_SELF, 0, 2, 0, 0 },
+  { EFFECT_SCRIPT_SK_SKIP_DRAW_PHASE, EFFECT_WHO_SELF, 0, 2, 0, 0 },
+  { EFFECT_SCRIPT_SK_DESTROY_SELF, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
 static const struct EffectScript sEffectScripts[] __attribute__((section(".text"))) = {
   {
     ONE_DAY_OF_PEACE,
@@ -8393,5 +8414,41 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     0,
     0,
     4,
+  },
+  {
+    FENRIR,
+    EFFECT_KIND_PERMANENT,
+    ARRAY_COUNT(sFENRIRSteps),
+    sFENRIRSteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+    0,
+    0,
+    0,
+  },
+  {
+    TIME_SEAL,
+    EFFECT_KIND_TRAP,
+    ARRAY_COUNT(sTIME_SEALSteps),
+    sTIME_SEALSteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+    0,
+    0,
+    0,
+  },
+  {
+    RECKLESS_GREED,
+    EFFECT_KIND_TRAP,
+    ARRAY_COUNT(sRECKLESS_GREEDSteps),
+    sRECKLESS_GREEDSteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+    0,
+    0,
+    0,
   },
 };

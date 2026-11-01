@@ -7,6 +7,7 @@
 #include "duel_status.h"
 #include "effect_atk_scale.h"
 #include "effect_events.h"
+#include "effect_skip_draw.h"
 #include "effect_scripts.h"
 #include "effect_skeleton.h"
 #include "expanded_card_hand.h"
@@ -2552,6 +2553,24 @@ static enum DuelActionResult DestroySelfZone(const struct EffectRunCtx *run)
   return DUEL_ACTION_OK;
 }
 
+/* SK_SKIP_DRAW_PHASE: a0 = who (SELF or OPP, relative to the controller) skips its next a2 Draw Phases.
+ * The count is added to that duelist's counter (effect_skip_draw.c); a Draw Phase already passed is not affected,
+ * because the counter is only read when the next Draw Phase starts. The AI batch simulation (gAiSimInBatch) does not
+ * write it, so a simulated action leaves no skip behind (the counter is not in the sim's save/restore). */
+static enum DuelActionResult SkipDrawPhaseOp(const struct EffectScriptStep *step, const struct EffectRunCtx *run)
+{
+  u8 duelist;
+
+  if (step->a0 > EFFECT_WHO_OPP || step->a2 == 0)
+    return DUEL_ACTION_INVALID;
+  if (gAiSimInBatch)
+    return DUEL_ACTION_OK;
+
+  duelist = FixedOf(WhoDuelistAt(step->a0, 0, run->controller));
+  EffectSkipDraw_Add(duelist, step->a2);
+  return DUEL_ACTION_OK;
+}
+
 /* SK_BIND with no binding (cancelled pick, or nothing to pick): the continuous spell has nothing to hold, so
  * it goes to its owner's graveyard. Duel_DestroyZone takes a turn-relative duelist (the same as DestroySelfZone),
  * and the owner of the spell is its controller. */
@@ -2698,6 +2717,8 @@ static enum DuelActionResult RunStepBody(const struct EffectScriptStep *step, co
     return EffectSkeleton_FusionSummon(step, run);
   case EFFECT_SCRIPT_SK_EQUIP:
     return EquipOneTarget(step, run, askPlayer);
+  case EFFECT_SCRIPT_SK_SKIP_DRAW_PHASE:
+    return SkipDrawPhaseOp(step, run);
   case EFFECT_SCRIPT_SK_DESTROY_AT_END_PHASE:
     return ForEachWho(step, run, RecordDelayedDestroyFor);
   case EFFECT_SCRIPT_SK_BIND:

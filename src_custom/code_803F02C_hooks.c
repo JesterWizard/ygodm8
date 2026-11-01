@@ -26,10 +26,8 @@
 #include "effect.h"
 #include "effect_skeleton.h"
 #include "yata_garasu.h"
-#include "fenrir.h"
 #include "yowie.h"
-#include "time_seal.h"
-#include "reckless_greed.h"
+#include "effect_skip_draw.h"
 #include "copycat.h"
 #include "great_maju_garzett.h"
 #include "maju_garzett.h"
@@ -414,10 +412,8 @@ void InitBoard__Replacement(void) {
 
   Duel_ResetAttackRestrictions();
   ResetYataGarasuSkipDraw();
-  ResetFenrirSkipDraw();
   ResetYowieSkipDraw();
-  ResetTimeSealSkipDraw();
-  ResetRecklessGreedSkipDraw();
+  EffectSkipDraw_Reset();
   EffectSkeleton_ResetDelayedDestroys();
   EffectCounters_ResetAll();
   EffectSpecialSummon_ResetAll();

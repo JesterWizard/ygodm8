@@ -11,7 +11,6 @@
 #include "the_unhappy_maiden.h"
 #include "mad_sword_beast.h"
 #include "yata_garasu.h"
-#include "fenrir.h"
 #include "piranha_army.h"
 #include "vampire_baby.h"
 #include "ghost_knight_of_jackal.h"
@@ -544,7 +543,6 @@ void CheckGraveyardAndLoserFlags__Replacement(void) {
   ApplyArcanaForceViiChariotBattleEffect();
   ApplyAncientGearEngineerBattleEffect();
   ApplyYataGarasuBattleEffect();
-  ApplyFenrirBattleEffect();
   ApplyHyperHammerheadBattleEffect();
   ApplyNeoSpacianGrandMoleBattleEffect();
   ApplyNeoSpacianGlowMossBattleEffect();

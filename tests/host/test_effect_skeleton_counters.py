@@ -93,9 +93,10 @@ class TestEnumAndSpecs(unittest.TestCase):
             self.assertIn(op, names)
             self.assertLess(names.index("EFFECT_SCRIPT_SK_DESTROY_AT_END_PHASE"), names.index(op))
             self.assertLess(names.index(op), names.index("EFFECT_SCRIPT_SK_DESTROY_SELF"))
-        self.assertEqual(names[-6:-2], ["EFFECT_SCRIPT_SK_ATK_SCALE", "EFFECT_SCRIPT_SK_COIN", "EFFECT_SCRIPT_SK_RETURN_TO_DECK", "EFFECT_SCRIPT_SK_CHANGE_LP_PER_COUNT"])  # B2 appends SK_EQUIP after SK_FUSION_SUMMON (B1 appended that one)
-        self.assertEqual(names[-2], "EFFECT_SCRIPT_SK_FUSION_SUMMON")  # B1 appends SK_FUSION_SUMMON
-        self.assertEqual(names[-1], "EFFECT_SCRIPT_SK_EQUIP")  # B2 appends SK_EQUIP
+        self.assertEqual(names[-7:-3], ["EFFECT_SCRIPT_SK_ATK_SCALE", "EFFECT_SCRIPT_SK_COIN", "EFFECT_SCRIPT_SK_RETURN_TO_DECK", "EFFECT_SCRIPT_SK_CHANGE_LP_PER_COUNT"])  # B2 appends SK_EQUIP after SK_FUSION_SUMMON (B1 appended that one)
+        self.assertEqual(names[-3], "EFFECT_SCRIPT_SK_FUSION_SUMMON")  # B1 appends SK_FUSION_SUMMON
+        self.assertEqual(names[-2], "EFFECT_SCRIPT_SK_EQUIP")
+        self.assertEqual(names[-1], "EFFECT_SCRIPT_SK_SKIP_DRAW_PHASE")  # SDP1 appends SK_SKIP_DRAW_PHASE last  # B2 appends SK_EQUIP
 
     def test_op_map_and_specs(self):
         self.assertEqual(GEN.OP_ENUM["SK_ADD_COUNTER"], "EFFECT_SCRIPT_SK_ADD_COUNTER")

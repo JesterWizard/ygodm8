@@ -148,7 +148,11 @@ enum EffectScriptStepOp {
   /* Equip Spell (ACTIVATE SPELL, stays_on_field, the only step): a0 = who (the monster's owner), a1 = EFFECT_STEP_PICK or 0,
    * a2 = stat stages (0..5), s0 = EFFECT_RULE_* mask the monster has while equipped, filter on the target monster.
    * effect_skeleton_equip.c. B2 appends SK_EQUIP after SK_FUSION_SUMMON: never insert it before another op. */
-  EFFECT_SCRIPT_SK_EQUIP
+  EFFECT_SCRIPT_SK_EQUIP,
+  /* Skip the next Draw Phase(s) of a duelist: a0 = who (SELF or OPP, the controller's side), a2 = count (1..3).
+   * Adds a2 to the duelist's counter (EffectSkipDraw_Add, effect_skip_draw.c). No target; not written in the AI batch sim.
+   * effect_skeleton_ops.c. Appended after SK_EQUIP: never insert it before another op. */
+  EFFECT_SCRIPT_SK_SKIP_DRAW_PHASE
 };
 
 /* card.h enum ordinals remapped by card_enums.h for FISH/REPTILE — use for wipes. */

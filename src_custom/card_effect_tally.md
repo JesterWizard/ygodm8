@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `893` effects
+- `890` effects
 
 ## Tally
 
@@ -94,13 +94,11 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `trap_effects` | `Call of the Haunted` | `src_custom/trap_effects/call_of_the_haunted.c` |
 | `trap_effects` | `Embodiment of Apophis` | `src_custom/trap_effects/embodiment_of_apophis.c` |
 | `trap_effects` | `Jar of Greed` | `src_custom/trap_effects/jar_of_greed.c` |
-| `trap_effects` | `Time Seal` | `src_custom/trap_effects/time_seal.c` |
 | `trap_effects` | `Gravity Bind` | `src_custom/trap_effects/gravity_bind.c` |
 | `trap_effects` | `Wall of Revealing Light` | `src_custom/trap_effects/wall_of_revealing_light.c` |
 | `spell_effects` | `Ectoplasmer` | `src_custom/spell_effects/ectoplasmer.c` |
 | `turn_effects` | `Ectoplasmer` | `src_custom/spell_effects/ectoplasmer.c` |
 | `trap_effects` | `World Suppression` | `src_custom/trap_effects/world_suppression.c` |
-| `trap_effects` | `Reckless Greed` | `src_custom/trap_effects/reckless_greed.c` |
 | `trap_effects` | `Self-Destruct Button` | `src_custom/trap_effects/self_destruct_button.c` |
 | `trap_effects` | `Blasting The Ruins` | `src_custom/trap_effects/blasting_the_ruins.c` |
 | `trap_effects` | `Solemn Wishes` | `src_custom/trap_effects/solemn_wishes.c` |
@@ -125,7 +123,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `battle_effects` | `The Unhappy Maiden` | `src_custom/battle_effects/the_unhappy_maiden.c` |
 | `battle_effects` | `Mad Sword Beast` | `src_custom/battle_effects/mad_sword_beast.c` |
 | `battle_effects` | `Yata Garasu` | `src_custom/battle_effects/yata_garasu.c` |
-| `battle_effects` | `Fenrir` | `src_custom/battle_effects/fenrir.c` |
 | `battle_effects` | `Piranha Army` | `src_custom/battle_effects/piranha_army.c` |
 | `card_passives` | `Blue-Eyes Chaos Max Dragon` | `src_custom/card_passives/blue_eyes_chaos_max_dragon.c` |
 | `card_passives` | `Tyrant Dragon` | `src_custom/card_passives/tyrant_dragon.c` |

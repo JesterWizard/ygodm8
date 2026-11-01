@@ -196,10 +196,11 @@ class TestCSourceAndHeaders(unittest.TestCase):
         names = [line.strip().rstrip(",").split("=")[0].strip() for line in enum.splitlines()
                  if line.strip() and not line.strip().startswith("/*") and not line.strip().startswith("*")]
         names = [n for n in names if n.startswith("EFFECT_SCRIPT_")]
-        self.assertEqual(names[-1], "EFFECT_SCRIPT_SK_EQUIP")  # B2 appends SK_EQUIP (last)
-        self.assertEqual(names[-2], "EFFECT_SCRIPT_SK_FUSION_SUMMON")  # B1 appends SK_FUSION_SUMMON: now second to last
-        self.assertEqual(names[-3], "EFFECT_SCRIPT_SK_CHANGE_LP_PER_COUNT")  # B2: one op later (SK_EQUIP appended)
-        self.assertEqual(names[-4], "EFFECT_SCRIPT_SK_RETURN_TO_DECK")  # B2: one op later (SK_EQUIP appended)
+        self.assertEqual(names[-1], "EFFECT_SCRIPT_SK_SKIP_DRAW_PHASE")  # SDP1 appends SK_SKIP_DRAW_PHASE (last)
+        self.assertEqual(names[-2], "EFFECT_SCRIPT_SK_EQUIP")  # B1 appends SK_FUSION_SUMMON: now second to last
+        self.assertEqual(names[-3], "EFFECT_SCRIPT_SK_FUSION_SUMMON")  # B2: one op later (SK_EQUIP appended)
+        self.assertEqual(names[-4], "EFFECT_SCRIPT_SK_CHANGE_LP_PER_COUNT")
+        self.assertEqual(names[-5], "EFFECT_SCRIPT_SK_RETURN_TO_DECK")  # B2: one op later (SK_EQUIP appended)
 
     def test_lp_attacker_constant_is_defined_after_last_card(self):
         text = _read(SKELETON_H)
@@ -259,10 +260,10 @@ class TestLegacyRemoved(unittest.TestCase):
 
     def test_tally_total_and_rows(self):
         tally = _read(TALLY_MD)
-        self.assertIn("- `893` effects", tally)  # SMT1 removes seven rows (900 - 7); FK1 removes three rows (903 - 3); COIN1 removes three rows (906 - 3); CF1 removes five Chrysalis rows (911 - 5); SSP2 removes three rows (916 - 3); V4 removes seven rows (938 - 7)  # V3 removes seven rows (945 - 7)  # V2 removes seven rows (952 - 7)  # V1 removes seven rows (959 - 7)  # A1 removes seven rows (981 - 7)  # G10 removes five rows (1023 - 5)  # G9 removes ten rows (1033 - 10)  # G8 removes six rows (1039 - 6)  # G7 removes eight rows (1047 - 8)  # G6 removes nine rows (1056 - 9)  # G5 removes ten rows (1066 - 10)  # G4 removes eight rows (1074 - 8)  # G2 removes seven rows (1088 - 7)
+        self.assertIn("- `890` effects", tally)  # SDP1 removes three rows (893 - 3); SMT1 removes seven rows (900 - 7); FK1 removes three rows (903 - 3); COIN1 removes three rows (906 - 3); CF1 removes five Chrysalis rows (911 - 5); SSP2 removes three rows (916 - 3); V4 removes seven rows (938 - 7)  # V3 removes seven rows (945 - 7)  # V2 removes seven rows (952 - 7)  # V1 removes seven rows (959 - 7)  # A1 removes seven rows (981 - 7)  # G10 removes five rows (1023 - 5)  # G9 removes ten rows (1033 - 10)  # G8 removes six rows (1039 - 6)  # G7 removes eight rows (1047 - 8)  # G6 removes nine rows (1056 - 9)  # G5 removes ten rows (1066 - 10)  # G4 removes eight rows (1074 - 8)  # G2 removes seven rows (1088 - 7)
         self.assertNotIn("magic_cylinder.c", tally)
         rows = [line for line in tally.splitlines() if line.startswith("| `")]
-        self.assertEqual(len(rows), 893)  # SMT1 removes seven rows (900 - 7); FK1 removes three rows (903 - 3); COIN1 removes three rows (906 - 3); SSP2 removes three rows (916 - 3); V4 removes seven rows (938 - 7)  # V3 removes seven rows (945 - 7)  # V2 removes seven rows  # V1 removes seven rows (959 - 7)  # A1 removes seven rows (981 - 7)  # G10 removes five rows (1023 - 5)  # G9 removes ten rows (1033 - 10)  # G8 removes six rows (1039 - 6)  # G6 removes nine rows (1056 - 9)  # G1 removes six rows (1094 - 6)  # G2 removes seven rows (1088 - 7)
+        self.assertEqual(len(rows), 890)  # SDP1 removes three rows (893 - 3); SMT1 removes seven rows (900 - 7); FK1 removes three rows (903 - 3); COIN1 removes three rows (906 - 3); SSP2 removes three rows (916 - 3); V4 removes seven rows (938 - 7)  # V3 removes seven rows (945 - 7)  # V2 removes seven rows  # V1 removes seven rows (959 - 7)  # A1 removes seven rows (981 - 7)  # G10 removes five rows (1023 - 5)  # G9 removes ten rows (1033 - 10)  # G8 removes six rows (1039 - 6)  # G6 removes nine rows (1056 - 9)  # G1 removes six rows (1094 - 6)  # G2 removes seven rows (1088 - 7)
 
 
 class TestDocs(unittest.TestCase):

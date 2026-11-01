@@ -17,13 +17,11 @@
 #include "six_card_hand.h"
 #include "royal_decree.h"
 #include "call_of_the_haunted.h"
-#include "time_seal.h"
-#include "reckless_greed.h"
+#include "effect_skip_draw.h"
 #include "self_destruct_button.h"
 #include "blasting_the_ruins.h"
 #include "angels_tear.h"
 #include "yata_garasu.h"
-#include "fenrir.h"
 #include "yowie.h"
 #include "life_points.h"
 #include "text.h"
@@ -330,8 +328,6 @@ static bool8 RunDuelTurnLoop(void) {
     Duel_RefreshAttackRestrictions();
     if (!Effect_GlobalRuleLocks(EFFECT_RULE_NO_TRAPS, CARD_NONE)) {
     TryActivateCallOfTheHauntedOnOpponentTurnStart();
-    TryActivateTimeSealOnOpponentTurnStart();
-    TryActivateRecklessGreedOnOpponentTurnStart();
     TryActivateSelfDestructButtonOnOpponentTurnStart();
     TryActivateBlastingTheRuinsOnOpponentTurnStart();
     TryActivateAngelsTearOnOpponentTurnStart();
@@ -344,14 +340,8 @@ static bool8 RunDuelTurnLoop(void) {
         gCardEffectTextData.cardId = YATA_GARASU;
         ActivateCardEffectText();
       }
-    } else if (ShouldSkipDrawPhaseForFenrir(turn)) {
-      ConsumeFenrirSkipDraw(turn);
-      if (!gHideEffectText)
-        Duel_ShowEffectText(FENRIR);
-    } else if (ShouldSkipDrawPhaseForTimeSeal(turn)) {
-      ConsumeTimeSealSkipDraw(turn);
-    } else if (ShouldSkipDrawPhaseForRecklessGreed(turn)) {
-      ConsumeRecklessGreedSkipDraw(turn);
+    } else if (EffectSkipDraw_ShouldSkip(turn)) {
+      EffectSkipDraw_Consume(turn);
     } else if (ShouldSkipDrawPhaseForYowie(turn)) {
       ConsumeYowieSkipDraw(turn);
       if (!gHideEffectText)

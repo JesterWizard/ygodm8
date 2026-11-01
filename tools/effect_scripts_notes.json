@@ -2015,6 +2015,24 @@
         "entry": "ON_SUMMON",
         "note": "Special Summon only (summon_mode SPECIAL). Heads: SK_SPECIAL_SUMMON picks the first Level 10 Arcana Force monster from the hand, then the Deck (no menu; SK_SPECIAL_SUMMON has no pick). Deviation: the legacy summoned from the Deck only. Tails: searches the first card whose text has 'coin' (coin_toss); the legacy's fallback to any Arcana Force monster is not in the approved text and is gone. The Light Barrier clause (the opponent cannot activate monsters' effects) is not in the approved text and the legacy never implemented it. The Chaos Ruler's entry in the shared Arcana Force coin dispatch is removed; the other Arcana Force coins are unchanged. The Extra Deck procedure sentence stays in the pages and popup_1."
       }
+    ],
+    "FENRIR": [
+      {
+        "entry": "ON_BATTLE_DESTROYS",
+        "note": "When this card destroys an opponent's monster as a result of battle, your opponent skips their next Draw Phase. The skip is SK_SKIP_DRAW_PHASE (one count). The summon procedure (cannot be Normal Summoned or Set; Special Summon by removing 2 WATER monsters from your Graveyard) stays in C (permanent_effects/fenrir.c). The legacy skip also showed a popup when the Draw Phase was skipped; that popup is dropped, and the activation popup (popup_1) shows when the effect triggers."
+      }
+    ],
+    "TIME_SEAL": [
+      {
+        "entry": "TRAP_ON_OPP_TURN_START",
+        "note": "Deviation in timing. The legacy trap ran before the opponent's Draw Phase of the turn it started and skipped that same draw. TRAP_ON_OPP_TURN_START runs from TryActivatingTurnEffects (the turn boundary), which this engine calls after the Draw Phase (duel_main_hooks.c RunDuelTurnLoop draws, then PlayerTurnMain / AI_Main). So the skip now lands on the opponent's next Draw Phase, the one after the turn the trap starts in. Printed text is followed as written (\"your opponent's next turn\"); the timing needs a designer check."
+      }
+    ],
+    "RECKLESS_GREED": [
+      {
+        "entry": "TRAP_ON_OPP_TURN_START",
+        "note": "Draw 2 for the controller, then SK_SKIP_DRAW_PHASE for the controller (count 2). The legacy skip set the remaining count to 2; the op adds 2 to the controller's counter (capped at 3), so a skip already waiting is kept. The controller's own Draw Phases are not affected by the opponent's turn timing. The legacy popup is replaced by the generated activation popup."
+      }
     ]
   }
 }

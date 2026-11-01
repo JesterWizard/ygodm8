@@ -279,18 +279,13 @@ _kernel_malloc_ewram gPlayerDeckSaveRestoreActiveDeck, 0x1
 
 @ -- Draw-phase skip flags -----------------------------------------------------
 
+@ Generic Draw Phase skips (SK_SKIP_DRAW_PHASE, effect_skip_draw.c). Index 0 = DUEL_PLAYER, 1 = DUEL_OPPONENT: the number
+@ of that duelist's next draw phases to skip (0..3).
+_kernel_malloc_ewram_array gEffectSkipDrawCount, 2
 @ DUEL_PLAYER/DUEL_OPPONENT whose next draw phase is skipped by Yata Garasu, else 0xFF.
 _kernel_malloc_ewram gYataGarasuSkipDrawDuelist, 1
-@ DUEL_PLAYER/DUEL_OPPONENT whose next draw phase is skipped by Time Seal, else 0xFF.
-_kernel_malloc_ewram gTimeSealSkipDrawDuelist, 1
-@ DUEL_PLAYER/DUEL_OPPONENT whose draw phases are skipped by Reckless Greed, else 0xFF.
-_kernel_malloc_ewram gRecklessGreedSkipDrawDuelist, 1
-@ Remaining draw phases to skip for Reckless Greed (0 when inactive).
-_kernel_malloc_ewram gRecklessGreedSkipDrawRemaining, 1
 @ Nonzero while the draw-phase normal draw is running (Drop Off gate).
 _kernel_malloc_ewram gDrawPhaseNormalDrawActive, 1
-@ DUEL_PLAYER/DUEL_OPPONENT whose next draw phase is skipped by Fenrir, else 0xFF.
-_kernel_malloc_ewram gFenrirSkipDrawDuelist, 1
 @ DUEL_PLAYER/DUEL_OPPONENT whose next draw phase is skipped by Yowie, else 0xFF.
 _kernel_malloc_ewram gYowieSkipDrawDuelist, 1
 
