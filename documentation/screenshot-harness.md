@@ -82,7 +82,7 @@ Other options of `tools/emu_shot.py`: `--opponent ID|DUELIST_*`, `--deck-card CA
 ## Layouts
 
 `--layout N` is the table index plus one (see [How the boot hook works](#how-the-boot-hook-works)). Layouts 1 and 2 are the
-mechanics tutorials (Boss Cut-Ins, Type Elements), not screenshot boards. Layouts 3 to 46 are the 44 screenshot boards in
+mechanics tutorials (Boss Cut-Ins, Type Elements), not screenshot boards. Layouts 3 to 47 are the 45 screenshot boards in
 [`debug_menu_screenshot_layouts.c`](../src_custom/debug/debug_menu_screenshot_layouts.c). Each one is also listed in the
 in-game Mechanics menu under its title.
 
@@ -135,6 +135,7 @@ comments; they are not checked on every run.
 | 44 | Book of Moon | Book of Moon face-down in the hand; the opponent's Man-Eater Bug (ATK 450) face-up in Attack Position in the opponent's monster row, nothing on the player's side. Activating Book of Moon and picking the Man-Eater Bug turns it face-down in Defense Position (the card back shows) and Book of Moon leaves the Spell zone. Input: A (banner), A (place in the Spell zone), A (activate), then A three times while the popup shows, until the cursor is on Man-Eater Bug, then A to pick it |
 | 45 | Fire Princess | Fire Princess face-up in Attack Position in the player's monster row; Dark Room of Nightmare face-up in the player's backrow (board row 3, col 0); Red Medicine in the player's hand. The opponent has no monster. Input: A (banner), A on Red Medicine in the hand, then A to activate it. Expect the player's LP 8000 to 8500 (Red Medicine), the opponent's LP 8000 to 7500 (Fire Princess, 500 damage), then 7200 (Dark Room answers the effect damage with 300; Dark Room does not answer its own damage). Final LP 8500 / 7200 |
 | 46 | Invader of the Throne | Invader of the Throne Set face-down in Defense Position in the player's monster row, with Book of Taiyou in the player's hand. The opponent has Summoned Skull (ATK 2500) face-up in Attack Position. Activating Book of Taiyou turns Invader face-up (its FLIP effect fires), and the FLIP pick takes Summoned Skull: the two swap sides. Input: A (banner), A (place Book of Taiyou in the Spell zone), A (activate), A (close the popup), A (pick Invader), A (pick Summoned Skull) |
+| 47 | Fenrir | Fenrir face-up in Attack Position in the player's monster row (ATK 1400); the opponent's Kuriboh (ATK 300) face-up in Attack Position. Both hands empty. Input: A (banner), UP UP, A on Fenrir, A (Attack), A on Kuriboh (Fenrir destroys it; the opponent's next Draw Phase is skipped), then B, DOWN, A (turn end) and A through the AI's turn. Expect the opponent at 6900 LP and no Draw Phase draw for the AI on its turn |
 
 ## Input tips
 

@@ -246,16 +246,17 @@ class RingLayoutTests(unittest.TestCase):
         self.assertIn('static const u8 sShot_Title_RingOfDestruction[] APPEND_RODATA = "Ring of Destruction";',
                       _read(MECH_SCRIPTS))
         names = re.findall(r"MECHANICS_TUTORIAL_ENTRY\((\w+),", _read(MECH_TABLE))
-        self.assertEqual(len(names), 46)  # POS1 appends Book of Moon (--layout 44). Surface appends --layout 41. Icarus Attack (AI) appends --layout 40. B2 appends Gladiator Beast's Battle Gladius (--layout 38). B1 appends Dragon's Mirror (--layout 37). C4b appends MST (--layout 35) and Kaibaman (--layout 36). S8 appends Tornado Bird (--layout 34). S7b: Wild Nature's Release is --layout 33. S7a: White-Horned Dragon is --layout 32; --layout 27 (Ring, S5a); --layout 28 is Limiter Removal (S5b); 29 and 30 are S6a; 31 is S6b
+        self.assertEqual(len(names), 47)  # POS1 appends Book of Moon (--layout 44). Surface appends --layout 41. Icarus Attack (AI) appends --layout 40. B2 appends Gladiator Beast's Battle Gladius (--layout 38). B1 appends Dragon's Mirror (--layout 37). C4b appends MST (--layout 35) and Kaibaman (--layout 36). S8 appends Tornado Bird (--layout 34). S7b: Wild Nature's Release is --layout 33. S7a: White-Horned Dragon is --layout 32; --layout 27 (Ring, S5a); --layout 28 is Limiter Removal (S5b); 29 and 30 are S6a; 31 is S6b
         self.assertEqual(names[26], "sScreenshotLayout_RingOfDestruction")
-        self.assertEqual(names[-16], "sScreenshotLayout_PaladinOfWhiteDragon")  # B2 appends Gladius (--layout 38): one entry later. S7b adds Wild Nature's Release after White-Horned; S8 adds Tornado Bird last. B1 appends Dragon's Mirror (--layout 37) last
-        self.assertEqual(names[-15], "sScreenshotLayout_WhiteHornedDragon")  # B2 appends Gladius (--layout 38); B1 appends Dragon's Mirror (--layout 37)
-        self.assertEqual(names[-17], "sScreenshotLayout_MirrorWall")  # B2 appends Gladius (--layout 38); B1 appends Dragon's Mirror (--layout 37)
-        self.assertEqual(names[-19], "sScreenshotLayout_LimiterRemoval")
-        self.assertEqual(names[-4], "sScreenshotLayout_MirrorForceAi")  # POS1 appends Book of Moon (--layout 44). 
-        self.assertEqual(names[-3], "sScreenshotLayout_BookOfMoon")  # FK1: MIRROR_FORCE_AI appends --layout 43 (PHOTON_GENERATOR_UNIT is --layout 42)  # --layout 41 is the last entry  # S7a adds White-Horned Dragon after Paladin. B1 appends Dragon's Mirror (--layout 37); B2 appends Gladius (--layout 38)
-        self.assertEqual(names[-2], "sScreenshotLayout_FirePrincess")  # LPG1: --layout 45
-        self.assertEqual(names[-1], "sScreenshotLayout_InvaderOfTheThrone")  # ITT: Invader of the Throne is --layout 46, the last entry
+        self.assertEqual(names[-17], "sScreenshotLayout_PaladinOfWhiteDragon")  # B2 appends Gladius (--layout 38): one entry later. S7b adds Wild Nature's Release after White-Horned; S8 adds Tornado Bird last. B1 appends Dragon's Mirror (--layout 37) last
+        self.assertEqual(names[-16], "sScreenshotLayout_WhiteHornedDragon")  # B2 appends Gladius (--layout 38); B1 appends Dragon's Mirror (--layout 37)
+        self.assertEqual(names[-18], "sScreenshotLayout_MirrorWall")  # B2 appends Gladius (--layout 38); B1 appends Dragon's Mirror (--layout 37)
+        self.assertEqual(names[-20], "sScreenshotLayout_LimiterRemoval")
+        self.assertEqual(names[-5], "sScreenshotLayout_MirrorForceAi")  # POS1 appends Book of Moon (--layout 44). 
+        self.assertEqual(names[-4], "sScreenshotLayout_BookOfMoon")  # FK1: MIRROR_FORCE_AI appends --layout 43 (PHOTON_GENERATOR_UNIT is --layout 42)  # --layout 41 is the last entry  # S7a adds White-Horned Dragon after Paladin. B1 appends Dragon's Mirror (--layout 37); B2 appends Gladius (--layout 38)
+        self.assertEqual(names[-3], "sScreenshotLayout_FirePrincess")  # LPG1: --layout 45
+        self.assertEqual(names[-2], "sScreenshotLayout_InvaderOfTheThrone")  # ITT: Invader of the Throne is --layout 46, the last entry
+        self.assertEqual(names[-1], "sScreenshotLayout_Fenrir")  # FIX1: Fenrir is --layout 47, the last entry
 
     def test_layout_board_and_life_points(self):
         text = _read(LAYOUTS_C)

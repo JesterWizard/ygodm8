@@ -2637,12 +2637,26 @@ u8 EffectSkeleton_StepHasTarget(const struct EffectScriptStep *step, const struc
   return EffectSkeleton_StepHasTargetAfter(step, run, FALSE);
 }
 
-/* SK_SEND_SELF_TO_GY on a monster of the controller's row: the zone it leaves is free for a later step. */
+/* SK_TRIBUTE frees a zone of the controller's row when the row holds at least count tributable monsters. The tributes
+ * are always the controller's (TributeOne reads run->controller), so the count is read from that row, as the gate does. */
+static u8 TributeFreesMonsterZone(const struct EffectScriptStep *step, const struct EffectRunCtx *run)
+{
+  u16 want = step->a2 == 0 ? 1 : step->a2;
+
+  return CountZonesFor(run->controller, EFFECT_ZONE_MONSTERS, step->filter, run, SK_FLAG_SKIP_GODS) >= want;
+}
+
+/* A step that leaves a zone of the controller's row free for a later step of the same entry (the model is boolean: at
+ * least one zone): SK_SEND_SELF_TO_GY of the owning monster in that row, or an SK_TRIBUTE of count monsters from it. */
 u8 EffectSkeleton_StepFreesMonsterZone(const struct EffectScriptStep *step, const struct EffectRunCtx *run)
 {
   u8 col;
 
-  if (step == NULL || run == NULL || step->op != EFFECT_SCRIPT_SK_SEND_SELF_TO_GY || !IsValidTurnDuelist(run->controller))
+  if (step == NULL || run == NULL || !IsValidTurnDuelist(run->controller))
+    return FALSE;
+  if (step->op == EFFECT_SCRIPT_SK_TRIBUTE)
+    return TributeFreesMonsterZone(step, run);
+  if (step->op != EFFECT_SCRIPT_SK_SEND_SELF_TO_GY)
     return FALSE;
   if (!SourceOnField(run))
     return FALSE;

@@ -90,3 +90,5 @@
                            sShot_Title_FirePrincess, NULL, NULL, CARD_NONE)
   MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_InvaderOfTheThrone, DUELIST_TRISTAN_092,
                            sShot_Title_InvaderOfTheThrone, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_Fenrir, DUELIST_TRISTAN_092,
+                           sShot_Title_Fenrir, NULL, NULL, CARD_NONE)

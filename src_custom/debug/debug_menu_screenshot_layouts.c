@@ -1214,3 +1214,33 @@ const struct TimedDuelLayout sScreenshotLayout_InvaderOfTheThrone APPEND_RODATA 
   2,
   CARD_NONE,
 };
+
+/* FENRIR (--layout 47): Fenrir is face-up in Attack Position in the player's monster row (board row 2, col 0), ATK 1400. The
+ * opponent has a weaker face-up Kuriboh (ATK 300) in Attack Position in its monster row (board row 1, col 0). Both hands are
+ * empty, and both Decks keep their cards (the layout does not set playerDeckTop). turnNumber 2: the layout starts on the
+ * player's turn. Inputs: wait 900, A (banner), UP UP to the player's monster row, A on Fenrir, A (Attack), A on Kuriboh (battle:
+ * Fenrir destroys it). Fenrir's ON_BATTLE_DESTROYS trigger sets the opponent's next Draw Phase to be skipped (SK_SKIP_DRAW_PHASE
+ * OPP 1). Then B, DOWN, A (turn end) and A through the AI's turn. Expect the opponent at 6900 LP (1400 - 300 = 1100 battle
+ * damage), Kuriboh gone, and the AI's Draw Phase skipped (its hand and Deck count do not change on its turn). */
+const struct TimedDuelLayout sScreenshotLayout_Fenrir APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(KURIBOH), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(FENRIR), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+};

@@ -434,8 +434,8 @@ u8 EffectSkeleton_StepHasTarget(const struct EffectScriptStep *step,
  * SK_SPECIAL_SUMMON into a full monster row still has a zone. */
 u8 EffectSkeleton_StepHasTargetAfter(const struct EffectScriptStep *step, const struct EffectRunCtx *run,
                                      u8 monsterZoneFreed);
-/* TRUE if the step (SK_SEND_SELF_TO_GY) would free a monster zone of the controller: the owning card is on the field
- * in that row. FALSE for every other step. Counts only. */
+/* TRUE if the step would free a monster zone of the controller: SK_SEND_SELF_TO_GY of the owning card on the field in that
+ * row, or SK_TRIBUTE with at least its count of tributable monsters in that row. FALSE for every other step. Counts only. */
 u8 EffectSkeleton_StepFreesMonsterZone(const struct EffectScriptStep *step, const struct EffectRunCtx *run);
 
 /* SK_FUSION_SUMMON (effect_skeleton_fusion.c): a1 = zone mask of the materials (EFFECT_FUSION_FROM_*, a1 & EFFECT_STEP_A1_MASK),
