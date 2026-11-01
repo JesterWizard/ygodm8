@@ -2916,6 +2916,26 @@ static const struct EffectScriptStep sSURFACESteps[] __attribute__((section(".te
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
+static const struct EffectScriptStep sGLADIATOR_BEAST_AUGUSTUSSteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_HAND, 1, (EFFECT_WHO_SELF | (EFFECT_SUMMON_POS_DEFENSE << EFFECT_SUMMON_POS_SHIFT)), 70 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sQADSHADDOLL_KEIOSSteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_HAND, 1, (EFFECT_WHO_SELF | (EFFECT_SUMMON_POS_DEFENSE << EFFECT_SUMMON_POS_SHIFT)), 116 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sTHE_SHALLOW_GRAVESteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_GRAVEYARD, 1, (EFFECT_WHO_SELF | (EFFECT_SUMMON_POS_FACE_DOWN_DEFENSE << EFFECT_SUMMON_POS_SHIFT)), 1 },
+  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_OPP, EFFECT_ZONE_GRAVEYARD, 1, (EFFECT_WHO_OPP | (EFFECT_SUMMON_POS_FACE_DOWN_DEFENSE << EFFECT_SUMMON_POS_SHIFT)), 1 },
+  { EFFECT_SCRIPT_SK_DESTROY_SELF, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
 static const struct EffectScript sEffectScripts[] __attribute__((section(".text"))) = {
   {
     ONE_DAY_OF_PEACE,
@@ -7421,6 +7441,39 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     EFFECT_KIND_SPELL,
     ARRAY_COUNT(sSURFACESteps),
     sSURFACESteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+    0,
+    0,
+  },
+  {
+    GLADIATOR_BEAST_AUGUSTUS,
+    EFFECT_KIND_ACTIVATED,
+    ARRAY_COUNT(sGLADIATOR_BEAST_AUGUSTUSSteps),
+    sGLADIATOR_BEAST_AUGUSTUSSteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+    0,
+    0,
+  },
+  {
+    QADSHADDOLL_KEIOS,
+    EFFECT_KIND_PERMANENT,
+    ARRAY_COUNT(sQADSHADDOLL_KEIOSSteps),
+    sQADSHADDOLL_KEIOSSteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+    0,
+    0,
+  },
+  {
+    THE_SHALLOW_GRAVE,
+    EFFECT_KIND_SPELL,
+    ARRAY_COUNT(sTHE_SHALLOW_GRAVESteps),
+    sTHE_SHALLOW_GRAVESteps,
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,

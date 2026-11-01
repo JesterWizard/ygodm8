@@ -289,8 +289,6 @@ unsigned char CanActivatePOWER_TOOL_DRAGON(void);
 void ActivatePOWER_TOOL_DRAGONEffect(void);
 unsigned char CanActivatePREDAPLANT_VERTE_ANACONDA(void);
 void ActivatePREDAPLANT_VERTE_ANACONDAEffect(void);
-unsigned char CanActivateQADSHADDOLL_KEIOS(void);
-void ActivateQADSHADDOLL_KEIOSEffect(void);
 unsigned char CanActivateREESHADDOLL_WENDI(void);
 void ActivateREESHADDOLL_WENDIEffect(void);
 unsigned char CanActivateREESHADDOLL_WENDIKURUHU(void);
@@ -377,8 +375,6 @@ unsigned char CanActivateGLADIATOR_BEAST_ANDABATA(void);
 void ActivateGLADIATOR_BEAST_ANDABATAEffect(void);
 unsigned char CanActivateGLADIATOR_BEAST_ATTORIX(void);
 void ActivateGLADIATOR_BEAST_ATTORIXEffect(void);
-unsigned char CanActivateGLADIATOR_BEAST_AUGUSTUS(void);
-void ActivateGLADIATOR_BEAST_AUGUSTUSEffect(void);
 unsigned char CanActivateGLADIATOR_BEAST_BESTIARI(void);
 void ActivateGLADIATOR_BEAST_BESTIARIEffect(void);
 unsigned char CanActivateGLADIATOR_BEAST_CLAUDIUS(void);
@@ -2008,10 +2004,6 @@ FAILED:
     ActivatePREDAPLANT_VERTE_ANACONDAEffect();
     return;
   }
-  if (gMonEffect.id == QADSHADDOLL_KEIOS) {
-    ActivateQADSHADDOLL_KEIOSEffect();
-    return;
-  }
   if (gMonEffect.id == REESHADDOLL_WENDI) {
     ActivateREESHADDOLL_WENDIEffect();
     return;
@@ -2182,10 +2174,6 @@ FAILED:
   }
   if (gMonEffect.id == GLADIATOR_BEAST_ATTORIX) {
     ActivateGLADIATOR_BEAST_ATTORIXEffect();
-    return;
-  }
-  if (gMonEffect.id == GLADIATOR_BEAST_AUGUSTUS) {
-    ActivateGLADIATOR_BEAST_AUGUSTUSEffect();
     return;
   }
   if (gMonEffect.id == GLADIATOR_BEAST_BESTIARI) {

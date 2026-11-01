@@ -787,6 +787,12 @@
         "note": "Designer decision (2026-10-31): the approved text says 300 ATK, which is not a stage. It rounds to one 500-ATK stage (nearest 500, minimum 500), so the Spell gives 500 ATK and also 500 DEF (a stage moves DEF too). The card text is changed to match. The printed tag-out recycle clause is not in the approved text and is not built; its legacy hook had no caller."
       }
     ],
+    "GLADIATOR_BEAST_AUGUSTUS": [
+      {
+        "entry": "IGNITION",
+        "note": "Deviation: 'other' is not expressed. The filter has no not-this-card key (exclude_self does not apply to a hand card), so a second Gladiator Beast Augustus in hand is a legal target. The summon is face-up Defense (the printed Defense Position). Dropped: the Special Summon trigger and the End Phase shuffle, and the Battle Phase return and Special Summon. The legacy C had only the IGNITION hand summon, so these were never implemented."
+      }
+    ],
     "GOBLIN_KING": [
       {
         "entry": "PERMANENT",
@@ -1328,6 +1334,12 @@
         "note": "The Link Summon mill trigger and the Agent of Mystery - Earth add are dropped. The Protector can be its own Tribute as a Fairy, as in the code and the printed text."
       }
     ],
+    "QADSHADDOLL_KEIOS": [
+      {
+        "entry": "ON_FLIP",
+        "note": "Deviation: the summon is face-up Defense only. The printed face-down Defense choice is not expressed (the entry has no position choice). Dropped: the 'if sent to the GY by a card effect' effect (send a Shaddoll from hand to the GY for ATK/DEF gains), which the legacy C did not implement either. The once-per-turn limit is the entry's opt flag."
+      }
+    ],
     "RAIGEKI_BREAK": [
       {
         "entry": "TRAP_ON_OPP_TURN_START",
@@ -1672,6 +1684,12 @@
       {
         "entry": "ACTIVATE",
         "note": "The code lets the player pick the two Dragons from a Deck menu. SK_SEARCH takes the first matches from the top of the Deck automatically."
+      }
+    ],
+    "THE_SHALLOW_GRAVE": [
+      {
+        "entry": "ACTIVATE",
+        "note": "Deviation: the printed card lets each player choose the monster from their own GY. Here each player Special Summons the first monster in their GY (the GY list, newest first), with no choice, as the legacy C did for the non-activating player. Both duelists need a monster in the GY and an empty monster zone, or the Spell is refused (the gate checks both steps; the legacy CanActivate did the same). The steps run the activating player first, then the other."
       }
     ],
     "THE_THING_IN_THE_CRATER": [

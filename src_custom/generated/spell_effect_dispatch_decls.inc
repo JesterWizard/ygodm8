@@ -231,7 +231,6 @@ extern void EffectTheForcefulSentry(void);
 extern void EffectTHE_GAZE_OF_TIMAEUS(void);
 extern void EffectTHE_LAW_OF_THE_NORMAL(void);
 extern void EffectTHE_SACRED_WATERS_IN_THE_SKY(void);
-extern void EffectTHE_SHALLOW_GRAVE(void);
 extern void EffectThunderCrash(void);
 extern void EffectToll(void);
 extern void EffectTRADE_IN(void);

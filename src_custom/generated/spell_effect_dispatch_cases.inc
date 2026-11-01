@@ -695,9 +695,6 @@
     case THE_SACRED_WATERS_IN_THE_SKY:
       EffectTHE_SACRED_WATERS_IN_THE_SKY();
       return;
-    case THE_SHALLOW_GRAVE:
-      EffectTHE_SHALLOW_GRAVE();
-      return;
     case THUNDER_CRASH:
       EffectThunderCrash();
       return;

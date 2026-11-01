@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `916` effects
+- `913` effects
 
 ## Tally
 
@@ -333,7 +333,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `spell_effects` | `The Fang Of Critias` | `src_custom/spell_effects/the_fang_of_critias.c` |
 | `spell_effects` | `The Law Of The Normal` | `src_custom/spell_effects/the_law_of_the_normal.c` |
 | `activated_effects` | `The Legendary Exodia Incarnate` | `src_custom/activated_effects/the_legendary_exodia_incarnate.c` |
-| `spell_effects` | `The Shallow Grave` | `src_custom/spell_effects/the_shallow_grave.c` |
 | `permanent_effects` | `Thunder Dragon Colossus` | `src_custom/permanent_effects/thunder_dragon_colossus.c` |
 | `activated_effects` | `Timaeus The Knight Of Destiny` | `src_custom/activated_effects/timaeus_the_knight_of_destiny.c` |
 | `activated_effects` | `Time Magic Hammer` | `src_custom/activated_effects/time_magic_hammer.c` |
@@ -466,7 +465,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `spell_effects` | `Neutron Blast` | `src_custom/spell_effects/neutron_blast.c` |
 | `activated_effects` | `Power Tool Dragon` | `src_custom/activated_effects/power_tool_dragon.c` |
 | `activated_effects` | `Predaplant Verte Anaconda` | `src_custom/activated_effects/predaplant_verte_anaconda.c` |
-| `activated_effects` | `Qadshaddoll Keios` | `src_custom/activated_effects/qadshaddoll_keios.c` |
 | `battle_effects` | `Red Dragon Archfiend` | `src_custom/battle_effects/red_dragon_archfiend.c` |
 | `trap_effects` | `Red Reboot` | `src_custom/trap_effects/red_reboot.c` |
 | `activated_effects` | `Reeshaddoll Wendi` | `src_custom/activated_effects/reeshaddoll_wendi.c` |
@@ -573,7 +571,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `permanent_effects` | `Gladiator Beast Alexander` | `src_custom/permanent_effects/gladiator_beast_alexander.c` |
 | `activated_effects` | `Gladiator Beast Andabata` | `src_custom/activated_effects/gladiator_beast_andabata.c` |
 | `activated_effects` | `Gladiator Beast Attorix` | `src_custom/activated_effects/gladiator_beast_attorix.c` |
-| `activated_effects` | `Gladiator Beast Augustus` | `src_custom/activated_effects/gladiator_beast_augustus.c` |
 | `spell_effects` | `Gladiator Beast Battle Halberd` | `src_custom/spell_effects/gladiator_beast_battle_halberd.c` |
 | `activated_effects` | `Gladiator Beast Bestiari` | `src_custom/activated_effects/gladiator_beast_bestiari.c` |
 | `activated_effects` | `Gladiator Beast Claudius` | `src_custom/activated_effects/gladiator_beast_claudius.c` |
