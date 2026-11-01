@@ -214,11 +214,12 @@ class FusionSummonCTests(unittest.TestCase):
 class FusionSummonLayoutAndDocsTests(unittest.TestCase):
     def test_layout_is_appended_and_numbered_37(self):
         entries = re.findall(r"^\s*MECHANICS_TUTORIAL_ENTRY\((\w+),", _read(MECHANICS_TABLE), re.M)
-        self.assertEqual(len(entries), 39)  # B2 appends Gladiator Beast's Battle Gladius (--layout 38).
-        self.assertEqual(entries[-1], "sScreenshotLayout_IcarusAttack")  # B2 appends Gladius (--layout 38)
-        self.assertEqual(entries[-2], "sScreenshotLayout_GladiatorBeastsBattleGladius")
-        self.assertEqual(entries[-3], "sScreenshotLayout_DragonsMirror")
-        self.assertEqual(entries[-4], "sScreenshotLayout_Kaibaman")  # existing layouts keep their numbers
+        self.assertEqual(len(entries), 40)  # Icarus Attack (AI) appends --layout 40. B2 appends Gladiator Beast's Battle Gladius (--layout 38).
+        self.assertEqual(entries[-1], "sScreenshotLayout_IcarusAttackAi")  # B2 appends Gladius (--layout 38)
+        self.assertEqual(entries[-2], "sScreenshotLayout_IcarusAttack")  # --layout 39
+        self.assertEqual(entries[-3], "sScreenshotLayout_GladiatorBeastsBattleGladius")
+        self.assertEqual(entries[-4], "sScreenshotLayout_DragonsMirror")
+        self.assertEqual(entries[-5], "sScreenshotLayout_Kaibaman")  # existing layouts keep their numbers
         self.assertIn("extern const struct TimedDuelLayout sScreenshotLayout_DragonsMirror;", _read(LAYOUT_H))
         self.assertIn("const struct TimedDuelLayout sScreenshotLayout_DragonsMirror APPEND_RODATA = {", _read(LAYOUT_C))
         self.assertIn('static const u8 sShot_Title_DragonsMirror[] APPEND_RODATA = "Dragon\'s Mirror";',

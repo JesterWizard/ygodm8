@@ -1,6 +1,7 @@
 #include "global.h"
 #include "common-chax.h"
 #include "ai_decision.h"
+#include "ai_spell_targets.h"
 #include "card.h"
 #include "constants/duel_fields.h"
 #include "constants/spell_effects.h"
@@ -183,4 +184,50 @@ void sub_8013B98__Replacement(void)
     AI_SIM_PRIORITY = AI_PRIORITY_DISABLE;
   else
     AI_SIM_PRIORITY = 0x7FB3183D;
+}
+
+/* Legality for AI_ACTION_ACTIVATE_NORMAL_SPELL_* (vanilla sub_801B35C / sub_801B3AC): a normal Spell, or (TRAP_MANUAL_ACTIVATE)
+ * a manual Trap in the backrow whose gate passes. Each keeps its vanilla IsTrapTriggered test. */
+u8 sub_801B35C(void);
+u8 sub_801B3AC(void);
+
+static u8 AiNormalSpellActionZoneOk(u8 row, struct DuelCard *zone)
+{
+  if (sub_8043790(zone) == 1)
+    return TRUE;
+  return row == ACTIVE_DUELIST_BACKROW && AiIsManualTrapReady(zone);
+}
+
+LYN_REPLACE_CHECK(sub_801B35C);
+u8 sub_801B35C__Replacement(void)
+{
+  u8 row2 = sAI_Command.zone1Position >> 4;
+  u8 col2 = sAI_Command.zone1Position & 0xF;
+  struct DuelCard *zone = gTurnZones[row2][col2];
+
+  if (AiNormalSpellActionZoneOk(row2, zone)) {
+    gTrapEffectData.originRow = row2;
+    gTrapEffectData.originCol = col2;
+    gTrapEffectData.originCardId = zone->id;
+    if (IsTrapTriggered() != 1)
+      return 1;
+  }
+  return 0;
+}
+
+LYN_REPLACE_CHECK(sub_801B3AC);
+u8 sub_801B3AC__Replacement(void)
+{
+  u8 row2 = sAI_Command.zone1Position >> 4;
+  u8 col2 = sAI_Command.zone1Position & 0xF;
+  struct DuelCard *zone = gTurnZones[row2][col2];
+
+  if (AiNormalSpellActionZoneOk(row2, zone)) {
+    gTrapEffectData.originRow = row2;
+    gTrapEffectData.originCol = col2;
+    gTrapEffectData.originCardId = zone->id;
+    if (IsTrapTriggered() == TRUE)
+      return 1;
+  }
+  return 0;
 }

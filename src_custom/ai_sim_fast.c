@@ -10,6 +10,7 @@
 #include "card.h"
 #include "configs/runtime.h"
 #include "duel.h"
+#include "effect.h"
 
 #define AI_ACTION_TABLE_COUNT 0x3B2
 /* ponytail: hard cap on save/execute sims; attacks use light score instead. */
@@ -447,6 +448,14 @@ u8 AiSimQuickReject(u16 i)
         && GetTypeGroup(cardId) == TYPE_GROUP_SPELL
         && GetSpellType(cardId) == SPELL_TYPE_NORMAL
         && !AiNormalSpellHasActivationTargets(cardId))
+      return TRUE;
+
+    /* TRAP_MANUAL_ACTIVATE: only a face-down manual Trap in the backrow whose gate passes is a candidate. */
+    if (cardId != CARD_NONE
+        && GetTypeGroup(cardId) == TYPE_GROUP_TRAP
+        && Effect_HasManualTrap(cardId)
+        && (row != ACTIVE_DUELIST_BACKROW
+            || !AiActivateZoneHasTargets(gTurnZones[row][col])))
       return TRUE;
   }
 

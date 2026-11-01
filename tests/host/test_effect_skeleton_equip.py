@@ -277,10 +277,11 @@ class GladiusLegacyRemovedTests(unittest.TestCase):
 class EquipLayoutAndDocsTests(unittest.TestCase):
     def test_layout_is_appended_as_38(self):
         entries = re.findall(r"^\s*MECHANICS_TUTORIAL_ENTRY\((\w+),", _read(MECHANICS_TABLE), re.M)
-        self.assertEqual(len(entries), 39)  # B2 appends Gladiator Beast's Battle Gladius (--layout 38)
-        self.assertEqual(entries[-1], "sScreenshotLayout_IcarusAttack")
-        self.assertEqual(entries[-2], "sScreenshotLayout_GladiatorBeastsBattleGladius")
-        self.assertEqual(entries[-3], "sScreenshotLayout_DragonsMirror")  # --layout 37 keeps its number
+        self.assertEqual(len(entries), 40)  # Icarus Attack (AI) appends --layout 40. B2 appends Gladiator Beast's Battle Gladius (--layout 38)
+        self.assertEqual(entries[-1], "sScreenshotLayout_IcarusAttackAi")
+        self.assertEqual(entries[-2], "sScreenshotLayout_IcarusAttack")  # --layout 39
+        self.assertEqual(entries[-3], "sScreenshotLayout_GladiatorBeastsBattleGladius")
+        self.assertEqual(entries[-4], "sScreenshotLayout_DragonsMirror")  # --layout 37 keeps its number
         self.assertIn("extern const struct TimedDuelLayout sScreenshotLayout_GladiatorBeastsBattleGladius;", _read(LAYOUT_H))
         block = _read(LAYOUT_C)
         body = block[block.index("const struct TimedDuelLayout sScreenshotLayout_GladiatorBeastsBattleGladius"):]

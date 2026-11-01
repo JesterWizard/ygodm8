@@ -82,7 +82,7 @@ Other options of `tools/emu_shot.py`: `--opponent ID|DUELIST_*`, `--deck-card CA
 ## Layouts
 
 `--layout N` is the table index plus one (see [How the boot hook works](#how-the-boot-hook-works)). Layouts 1 and 2 are the
-mechanics tutorials (Boss Cut-Ins, Type Elements), not screenshot boards. Layouts 3 to 39 are the 37 screenshot boards in
+mechanics tutorials (Boss Cut-Ins, Type Elements), not screenshot boards. Layouts 3 to 40 are the 38 screenshot boards in
 [`debug_menu_screenshot_layouts.c`](../src_custom/debug/debug_menu_screenshot_layouts.c). Each one is also listed in the
 in-game Mechanics menu under its title.
 
@@ -128,6 +128,7 @@ comments; they are not checked on every run.
 | 37 | Dragon's Mirror | Dragon's Mirror in the hand; two Blue-Eyes White Dragons face-up and one in the GY. Activating it and picking Blue-Eyes Ultimate Dragon banishes the three materials and Fusion Summons it (the Extra Deck must hold it) |
 | 38 | Gladiator Beast's Battle Gladius | Battle Gladius in the hand; Gladiator Beast Andal (ATK 1900) face-up on the player's side, Kuriboh (ATK 300) on the opponent's. Activating it and picking Andal gives Andal 500 ATK and DEF (2400 / 2000) |
 | 39 | Icarus Attack | Icarus Attack Set in the player's backrow; Harpie Lady (the one Winged Beast) face-up on the player's side; Kuriboh and Gravekeeper's Guard face-up on the opponent's side. Activating it tributes Harpie Lady, then destroys the two picked cards |
+| 40 | Icarus Attack (AI) | Icarus Attack Set in the opponent's backrow; Harpie Lady (the one Winged Beast) face-up on the opponent's side; Kuriboh and Gravekeeper's Guard face-up on the player's side. Input: A (banner), B, DOWN, A (turn end), then A about every 80 frames through the AI's turn. The AI activates Icarus Attack: tributes Harpie Lady, then destroys Kuriboh and Gravekeeper's Guard |
 
 ## Input tips
 

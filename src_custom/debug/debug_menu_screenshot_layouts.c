@@ -1004,3 +1004,35 @@ const struct TimedDuelLayout sScreenshotLayout_IcarusAttack APPEND_RODATA = {
   2,
   CARD_NONE,
 };
+
+/* ICARUS ATTACK (AI) (--layout 40): the opponent's mirror of layout 39. Icarus Attack is face-down (Set) in the opponent's
+ * backrow (board row 0, col 0), and Harpie Lady (the one Winged Beast) is face-up in the opponent's monster row (board row 1,
+ * col 0). The player has Kuriboh and Gravekeeper's Guard face-up in its monster row (board row 2, cols 0 and 1), and no
+ * backrow. turnNumber 2: the layout starts on the player's turn. Inputs: wait 900, A (start banner), wait 400, B, DOWN, A (turn
+ * end), then A about every 80 frames through the AI's turn (each A clears the "It's my turn." banner and the activation text).
+ * The AI activates its Set Icarus Attack from the backrow through the forced set-spell path (AiForceSetNormalSpellActivation),
+ * tributes Harpie Lady and destroys the two cards it targets. Expect: "Icarus Attack was activated.", Harpie Lady in the
+ * opponent's Graveyard as the tribute, Kuriboh and Gravekeeper's Guard destroyed, Icarus Attack in the opponent's Graveyard,
+ * and turn 004 with both players at 8000 LP. */
+const struct TimedDuelLayout sScreenshotLayout_IcarusAttackAi APPEND_RODATA = {
+  {
+    { TD_SET(ICARUS_ATTACK), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(HARPIE_LADY), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(KURIBOH), TD_ATK(GRAVEKEEPERS_GUARD), TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+};

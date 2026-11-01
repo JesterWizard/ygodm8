@@ -6,6 +6,7 @@
 #include "constants/spell_effects.h"
 #include "duel.h"
 #include "duel_helpers.h"
+#include "effect.h"
 #include "monster_reborn.h"
 
 static u8 TurnBackrowHasAnyCard(u8 turnBackrowRow)
@@ -21,6 +22,37 @@ static u8 FieldHasDestroyableSpellTrapBoardState(void)
               != MAX_ZONES_IN_ROW
           || TurnBackrowHasAnyCard(INACTIVE_DUELIST_BACKROW)
           || TurnBackrowHasAnyCard(ACTIVE_DUELIST_BACKROW));
+}
+
+/* TRAP_MANUAL_ACTIVATE: a face-down Trap in zone the AI may activate from its backrow, as it would a Set Spell.
+ * Read-only: Effect_QueryManualTrap only runs the OPT and gate checks of the manual rows. */
+u8 AiIsManualTrapReady(struct DuelCard *zone)
+{
+  u16 id = zone->id;
+
+  if (id == CARD_NONE)
+    return FALSE;
+  if (GetTypeGroup(id) != TYPE_GROUP_TRAP)
+    return FALSE;
+  if (!Effect_HasManualTrap(id))
+    return FALSE;
+  if (zone->isFaceUp != FALSE)
+    return FALSE;
+  if (Duel_IsCardActivationBlocked(id))
+    return FALSE;
+
+  return Effect_QueryManualTrap(id, zone) == EFFECT_SHOULD_YES;
+}
+
+/* Zone form of the activation targets: a manual Trap uses its gate, a Spell uses AiNormalSpellHasActivationTargets.
+ * A Trap that is not a manual Trap is never an activation target here. */
+u8 AiActivateZoneHasTargets(struct DuelCard *zone)
+{
+  if (zone->id == CARD_NONE)
+    return FALSE;
+  if (GetTypeGroup(zone->id) == TYPE_GROUP_TRAP)
+    return AiIsManualTrapReady(zone);
+  return AiNormalSpellHasActivationTargets(zone->id);
 }
 
 /* Match vanilla AI target checks for board-wipe normals (see src/duel/ai.c). */

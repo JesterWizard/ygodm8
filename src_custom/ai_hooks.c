@@ -172,7 +172,10 @@ static u16 AiForceTerrainFieldSpellAction(void)
 }
 
 /* ponytail: place priority outranks activate, so fast_ai can set Raigeki then idle.
- * Force-flip set normals with live targets (same idea as terrain force above). */
+ * Force-flip set normals with live targets (same idea as terrain force above).
+ * Accepted design (TMA2): a manual Trap (TRAP_MANUAL_ACTIVATE) is forced here like a set normal Spell. Its scored priority
+ * stays AI_PRIORITY_DISABLE (spellEffect 2 -> sub_80125B8), exactly as skeleton Spells score, so the AI activates it through
+ * this forced path and not through the priority table. AiIsManualTrapReady is the only gate for a Trap. */
 static u16 AiForceSetNormalSpellActivation(void)
 {
   u8 col;
@@ -183,12 +186,18 @@ static u16 AiForceSetNormalSpellActivation(void)
 
     if (zone->id == CARD_NONE)
       continue;
-    if (GetTypeGroup(zone->id) != TYPE_GROUP_SPELL)
-      continue;
-    if (GetSpellType(zone->id) != SPELL_TYPE_NORMAL)
-      continue;
-    if (!AiNormalSpellHasActivationTargets(zone->id))
-      continue;
+    if (GetTypeGroup(zone->id) == TYPE_GROUP_TRAP) {
+      /* TRAP_MANUAL_ACTIVATE: a face-down manual Trap whose gate passes, as a set normal Spell. */
+      if (!AiIsManualTrapReady(zone))
+        continue;
+    } else {
+      if (GetTypeGroup(zone->id) != TYPE_GROUP_SPELL)
+        continue;
+      if (GetSpellType(zone->id) != SPELL_TYPE_NORMAL)
+        continue;
+      if (!AiNormalSpellHasActivationTargets(zone->id))
+        continue;
+    }
 
     actionIndex = AiFindActionIndex(
         AI_ACTION_ACTIVATE_NORMAL_SPELL_NO_TRAP,

@@ -293,7 +293,9 @@ static enum DuelActionResult SendZoneToGraveyard(struct DuelCard *zone, u8 turnD
 
   if (leavesField)
     EffectEvent_EmitSimple(EFFECT_EVENT_ON_FIELD_CHANGE, CARD_NONE, NULL);
-  UpdateDuelGfxExceptField();
+  /* No gfx in the AI simulation: the tile refresh uses gSharedMem, which holds the sim's saved gDuel. */
+  if (!gAiSimInBatch)
+    UpdateDuelGfxExceptField();
   if (IsDuelOver() == TRUE)
     return DUEL_ACTION_DUEL_OVER;
   return DUEL_ACTION_OK;
@@ -1073,7 +1075,8 @@ static enum DuelActionResult ReturnHandToDeckFor(u8 duelist, const struct Effect
     NotePriorMoved(run);
     done++;
   }
-  UpdateDuelGfxExceptField();
+  if (!gAiSimInBatch)
+    UpdateDuelGfxExceptField();
   return FinishPicks(done, DUEL_ACTION_NO_TARGET);
 }
 
