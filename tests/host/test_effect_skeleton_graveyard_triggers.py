@@ -152,11 +152,12 @@ class Part2CSide(unittest.TestCase):
         rows = [line for line in tally.splitlines() if line.startswith("| `")]
         self.assertEqual(total, len(rows))
 
-    def test_layout_48_is_declared_titled_and_last(self):
+    def test_layout_48_is_declared_titled_and_second_to_last(self):
         self.assertIn("extern const struct TimedDuelLayout sScreenshotLayout_DarklordMarie;",
                       _read(ROOT / "include" / "debug_menu_screenshot_layouts.h"))
         entries = re.findall(r"MECHANICS_TUTORIAL_ENTRY\((\w+),", _read(MECH_TABLE))
-        self.assertEqual(entries[-1], "sScreenshotLayout_DarklordMarie")
+        self.assertEqual(entries[-2], "sScreenshotLayout_DarklordMarie")
+        self.assertEqual(entries[-1], "sScreenshotLayout_DestinyHeroMalicious")  # GY_IGNITION: Malicious is --layout 49, the last entry
         layout = _read(LAYOUTS_C)
         self.assertIn("{ DARKLORD_MARIE, KURIBOH, CARD_NONE },", layout)
 

@@ -120,14 +120,14 @@ class TestLayouts(unittest.TestCase):
     def test_only_the_silent_and_horus_layouts_set_a_deck_top(self):
         # B4 adds the Horus LV6 layout (playerDeckTop = Horus LV8). PHOTON_GENERATOR_UNIT (--layout 42) sets Cyber Laser Dragon.
         text = _read(LAYOUTS_C)
-        self.assertEqual(len(re.findall(r"CARD_NONE,\n  \{ [A-Z_0-9, ]+ \},", text)), 3)
+        self.assertEqual(len(re.findall(r"CARD_NONE,\n  \{ [A-Z_0-9, ]+ \},", text)), 4)  # GY_IGNITION: layout 49 (Malicious) sets playerDeckTop too
 
     def test_every_layout_still_ends_with_its_reward_card(self):
         for name in re.findall(r"const struct TimedDuelLayout sScreenshotLayout_(\w+) APPEND_RODATA", _read(LAYOUTS_C)):
             self.assertIn("CARD_NONE,", _layout_initializer(name), msg=name)
 
     def test_mechanics_table_still_has_23_entries(self):
-        self.assertEqual(_read(MECH_TABLE).count("MECHANICS_TUTORIAL_ENTRY("), 48)  # POS1 appends Book of Moon (--layout 44). Surface appends --layout 41. Icarus Attack (AI) appends --layout 40. B2 appends Gladiator Beast's Battle Gladius (--layout 38). B1 appends Dragon's Mirror (--layout 37). C4b appends MST (--layout 35) and Kaibaman (--layout 36). S8 appends Tornado Bird (--layout 34). S7b appends Wild Nature's Release (--layout 33)  # S7a appends White-Horned Dragon (--layout 32); S6b appends Paladin (--layout 31)  # S5b appends Limiter Removal. S4b appends Ryu-Kishin Clown and Ojama Trio; B4 Horus LV6; S5a Ring of Destruction
+        self.assertEqual(_read(MECH_TABLE).count("MECHANICS_TUTORIAL_ENTRY("), 49)  # POS1 appends Book of Moon (--layout 44). Surface appends --layout 41. Icarus Attack (AI) appends --layout 40. B2 appends Gladiator Beast's Battle Gladius (--layout 38). B1 appends Dragon's Mirror (--layout 37). C4b appends MST (--layout 35) and Kaibaman (--layout 36). S8 appends Tornado Bird (--layout 34). S7b appends Wild Nature's Release (--layout 33)  # S7a appends White-Horned Dragon (--layout 32); S6b appends Paladin (--layout 31)  # S5b appends Limiter Removal. S4b appends Ryu-Kishin Clown and Ojama Trio; B4 Horus LV6; S5a Ring of Destruction
 
     def test_theinen_layout_comment_names_three_tributes_and_the_vanilla_opponent(self):
         text = _read(LAYOUTS_C)

@@ -13,6 +13,9 @@
 
 /* Non-event activate (spell/trap play, menu ignition). */
 #define EFFECT_CODE_ACTIVATE 0xFF
+/* GY_IGNITION rows (type ACTIVATE, kind ACTIVATED): a card in its owner's Graveyard activates from the GY viewer. The code keeps
+ * them out of the field Effect menu and Effect_TryActivate / Effect_QueryShouldActivate (they read only EFFECT_CODE_ACTIVATE). */
+#define EFFECT_CODE_GY_IGNITION 0xFE
 
 enum EffectType {
   EFFECT_TYPE_ACTIVATE = 0, /* creates resolve on play / menu */
@@ -99,6 +102,11 @@ struct EffectEquipRow {
   u16 rules;
 };
 
+/* One row of sEffectGyIgnitionRows (generated): a card with a GY_IGNITION entry, sorted by cardId. */
+struct EffectGyIgnitionRow {
+  u16 cardId;
+};
+
 struct Effect;
 
 struct EffectCtx {
@@ -168,6 +176,15 @@ u8 Effect_QueryManualTrap(u16 cardId, struct DuelCard *zone);
 
 /* Query: YES/NO/LEGACY for menu / shouldActivate. */
 u8 Effect_QueryShouldActivate(u16 cardId, u8 kind);
+
+/* GY_IGNITION rows (sEffectGyIgnitionRows, generated): TRUE if cardId has a GY_IGNITION row. */
+u8 Effect_HasGyIgnition(u16 cardId);
+/* Query for a Graveyard copy of cardId at gyIndex of fixedDuelist's Graveyard (0 = bottom): the GY_IGNITION rows' OPT and
+ * gate, with ctx.gyFixed / gyIndex set. NO when the copy is not there. Returns EFFECT_SHOULD_*. */
+u8 Effect_QueryGyIgnition(u16 cardId, u8 fixedDuelist, u8 gyIndex);
+/* Runs the GY_IGNITION rows of the copy (same position as Effect_QueryGyIgnition). Returns EFFECT_DISPATCH_HANDLED only when the
+ * operation ran (the cost paid, the steps done); CANCELLED when a pick was cancelled; LEGACY when nothing ran. */
+u8 Effect_TryActivateGyIgnition(u16 cardId, u8 fixedDuelist, u8 gyIndex);
 
 /* Event: run TRIGGER + CONTINUOUS effects whose code matches ev->type. */
 void Effect_DispatchEvent(const struct EffectEvent *ev);

@@ -162,7 +162,11 @@ enum EffectScriptStepOp {
    * card) or EFFECT_SWAP_PICK (the human picks one of the controller's face-up monsters); a0 = EFFECT_WHO_OPP, a1 =
    * EFFECT_STEP_PICK (the human picks the opponent's monster, else automatic), filter on that monster. Runs in
    * effect_skeleton_ops.c through Duel_SwapControlZones. Appended after SK_TAKE_CONTROL. */
-  EFFECT_SCRIPT_SK_SWAP_CONTROL
+  EFFECT_SCRIPT_SK_SWAP_CONTROL,
+  /* Cost of a GY_IGNITION entry: banish the owning card from its own Graveyard (run->gyFixed / run->gyIndex, the position the
+   * guard found). No arguments. Fails (no target) when the card is no longer there or Necrovalley / Gravekeeper's Inscription
+   * blocks the banish. Runs in effect_skeleton_ops.c (Duel_BanishGraveyardAtFixed). Appended after SK_SWAP_CONTROL. */
+  EFFECT_SCRIPT_SK_BANISH_SELF_FROM_GY
 };
 
 /* card.h enum ordinals remapped by card_enums.h for FISH/REPTILE — use for wipes. */

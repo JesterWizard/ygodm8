@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `877` effects
+- `874` effects
 
 ## Tally
 
@@ -237,7 +237,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Destiny Hero Dynatag` | `src_custom/activated_effects/destiny_hero_dynatag.c` |
 | `activated_effects` | `Destiny Hero Dystopia` | `src_custom/activated_effects/destiny_hero_dystopia.c` |
 | `turn_effects` | `Destiny Hero Fear Monger` | `src_custom/turn_effects/destiny_hero_fear_monger.c` |
-| `activated_effects` | `Destiny Hero Malicious` | `src_custom/activated_effects/destiny_hero_malicious.c` |
 | `activated_effects` | `Destiny Hero Plasma` | `src_custom/activated_effects/destiny_hero_plasma.c` |
 | `spell_effects` | `Different Dimension Capsule` | `src_custom/spell_effects/different_dimension_capsule.c` |
 | `activated_effects` | `Destiny Hero Dusktopia` | `src_custom/activated_effects/destiny_hero_dusktopia.c` |
@@ -399,7 +398,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `permanent_effects` | `Evil Hero Inferno Wing Backfire` | `src_custom/permanent_effects/evil_hero_inferno_wing_backfire.c` |
 | `activated_effects` | `Evil Hero Malicious Bane` | `src_custom/activated_effects/evil_hero_malicious_bane.c` |
 | `permanent_effects` | `Evil Hero Malicious Fiend` | `src_custom/permanent_effects/evil_hero_malicious_fiend.c` |
-| `activated_effects` | `Evil Hero Sinister Necrom` | `src_custom/activated_effects/evil_hero_sinister_necrom.c` |
 | `activated_effects` | `Evil Hero Toxic Bubble` | `src_custom/activated_effects/evil_hero_toxic_bubble.c` |
 | `activated_effects` | `Evil Hero Vicious Claws` | `src_custom/activated_effects/evil_hero_vicious_claws.c` |
 | `spell_effects` | `Evil Mind` | `src_custom/spell_effects/evil_mind.c` |
@@ -816,7 +814,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `spell_effects` | `Magicians Right Hand` | `src_custom/spell_effects/magicians_right_hand.c` |
 | `activated_effects` | `Majesty Hyperion` | `src_custom/activated_effects/majesty_hyperion.c` |
 | `activated_effects` | `Master Hyperion` | `src_custom/activated_effects/master_hyperion.c` |
-| `activated_effects` | `Mezuki` | `src_custom/activated_effects/mezuki.c` |
 | `activated_effects` | `Necroface` | `src_custom/activated_effects/necroface.c` |
 | `spell_effects` | `Moray Of Greed` | `src_custom/spell_effects/moray_of_greed.c` |
 | `spell_effects` | `Oil` | `src_custom/spell_effects/oil.c` |

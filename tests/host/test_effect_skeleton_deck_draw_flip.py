@@ -155,11 +155,11 @@ class EnumAndReservationTests(unittest.TestCase):
         self.assertEqual(atk, ["EFFECT_ATK_DOUBLE", "EFFECT_ATK_HALF", "EFFECT_ATK_ZERO", "EFFECT_ATK_ADD_DEF"])
 
         ops = _enum_names(EFFECT_SCRIPTS_H.read_text(encoding="utf-8"), "EffectScriptStepOp")
-        self.assertEqual(ops[-3], "EFFECT_SCRIPT_SK_SKIP_DRAW_PHASE")
-        self.assertEqual(ops[-2:], ["EFFECT_SCRIPT_SK_TAKE_CONTROL", "EFFECT_SCRIPT_SK_SWAP_CONTROL"])  # SDP1 appends SK_SKIP_DRAW_PHASE (last); SK_EQUIP is second to last
-        self.assertEqual(ops[-5], "EFFECT_SCRIPT_SK_FUSION_SUMMON")  # B1 appends SK_FUSION_SUMMON: now second to last
-        self.assertEqual(ops[-6], "EFFECT_SCRIPT_SK_CHANGE_LP_PER_COUNT")  # appended after SK_RETURN_TO_DECK (B2: now third to last)
-        self.assertEqual(ops[-8], "EFFECT_SCRIPT_SK_COIN")  # B2 appends SK_EQUIP: COIN moves one place further from the end
+        self.assertEqual(ops[-4], "EFFECT_SCRIPT_SK_SKIP_DRAW_PHASE")
+        self.assertEqual(ops[-3:-1], ["EFFECT_SCRIPT_SK_TAKE_CONTROL", "EFFECT_SCRIPT_SK_SWAP_CONTROL"])  # SDP1 appends SK_SKIP_DRAW_PHASE (last); SK_EQUIP is second to last
+        self.assertEqual(ops[-6], "EFFECT_SCRIPT_SK_FUSION_SUMMON")  # B1 appends SK_FUSION_SUMMON: now second to last
+        self.assertEqual(ops[-7], "EFFECT_SCRIPT_SK_CHANGE_LP_PER_COUNT")  # appended after SK_RETURN_TO_DECK (B2: now third to last)
+        self.assertEqual(ops[-9], "EFFECT_SCRIPT_SK_COIN")  # B2 appends SK_EQUIP: COIN moves one place further from the end
 
     def test_event_handler_reservation_covers_every_event(self):
         ram = RAM_MAP.read_text(encoding="utf-8")

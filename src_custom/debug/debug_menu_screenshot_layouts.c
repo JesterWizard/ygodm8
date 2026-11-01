@@ -1275,3 +1275,33 @@ const struct TimedDuelLayout sScreenshotLayout_DarklordMarie APPEND_RODATA = {
   2,
   CARD_NONE,
 };
+
+/* DESTINY HERO - MALICIOUS (--layout 49): Malicious is in the player's Graveyard (graveyard[0]), the only card there, and a second
+ * Malicious is the top card of the player's Deck (playerDeckTop, as layout 42 sets it). Both boards and hands are empty, so the
+ * monster row has free zones. turnNumber 2: the layout starts on the player's turn. Inputs: wait 900, A (banner), B, DOWN x3 (the
+ * B menu starts on DETAILS; three DOWNs reach GRAVEYARD of the player), A (open the GY viewer), A (on the Malicious: GY_IGNITION).
+ * Expect: "Destiny HERO - Malicious was activated"; the Graveyard Malicious is banished; a Malicious is Special Summoned from the
+ * Deck's top card to the player's monster row (the Deck loses that card). */
+const struct TimedDuelLayout sScreenshotLayout_DestinyHeroMalicious APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { DESTINY_HERO_MALICIOUS },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+  { DESTINY_HERO_MALICIOUS },
+};

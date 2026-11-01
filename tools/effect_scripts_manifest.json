@@ -1737,7 +1737,10 @@
     {"cardId": "POSSESSED_DARK_SOUL", "trigger": "IGNITION", "opt": false, "steps": [{"op": "SK_SEND_SELF_TO_GY"}, {"op": "SK_TAKE_CONTROL", "who": "OPP", "count": "ALL", "until": "PERMANENT", "filter": {"card_kind": "MONSTER", "level_max": 3}}]},
     {"cardId": "INVADER_OF_THE_THRONE", "trigger": "ON_FLIP", "steps": [{"op": "SK_SWAP_CONTROL", "mine": "SELF", "pick": true}]},
     {"cardId": "EVIL_HERO_NEOS_LORD", "trigger": "ON_SUMMON", "summon_mode": "SPECIAL", "opt": true, "steps": [{"op": "SK_TAKE_CONTROL", "who": "OPP", "count": 1, "pick": true, "until": "PERMANENT"}]},
-    {"cardId": "DARKLORD_MARIE", "trigger": "GY_STANDBY", "steps": [{"op": "SK_CHANGE_LP", "who": "SELF", "amount": 200}]}
+    {"cardId": "DARKLORD_MARIE", "trigger": "GY_STANDBY", "steps": [{"op": "SK_CHANGE_LP", "who": "SELF", "amount": 200}]},
+    {"cardId": "DESTINY_HERO_MALICIOUS", "trigger": "GY_IGNITION", "steps": [{"op": "SK_BANISH_SELF_FROM_GY"}, {"op": "SK_SPECIAL_SUMMON", "from": "DECK", "count": 1, "filter": {"card_id": "DESTINY_HERO_MALICIOUS"}}]},
+    {"cardId": "MEZUKI", "trigger": "GY_IGNITION", "steps": [{"op": "SK_BANISH_SELF_FROM_GY"}, {"op": "SK_SPECIAL_SUMMON", "from": "GRAVEYARD", "count": 1, "filter": {"card_kind": "MONSTER", "type": "ZOMBIE", "except_self_name": true}}]},
+    {"cardId": "EVIL_HERO_SINISTER_NECROM", "trigger": "GY_IGNITION", "steps": [{"op": "SK_BANISH_SELF_FROM_GY"}, {"op": "SK_SPECIAL_SUMMON", "from": ["HAND", "DECK"], "count": 1, "filter": {"card_kind": "MONSTER", "name_contains": "Evil HERO", "except_self_name": true}}]}
   ],
   "effects": [
     {"cardId": "CARD_NONE", "kind": "SPELL", "type": "CONTINUOUS", "code": "ON_DAMAGE_CALC",

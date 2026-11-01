@@ -22622,10 +22622,11 @@
       "password": [0, 9, 4, 1, 1, 3, 9, 9],
       "description": {
         "symbol": "gDescription_DestinyHeroMalicious",
-        "pages": "You can banish this card from your GY; Special Summon 1 Destiny HERO - Malicious from your Deck."
+        "pages": "You can banish this card from your GY; Special Summon 1 Destiny HERO - Malicious from your Deck. You can only use this effect of Destiny HERO - Malicious once per turn."
       },
       "effect_texts": {
-        "popup_1": "You can banish this card from your GY; Special Summon 1 Destiny HERO - Malicious from your Deck."
+        "popup_1": "You can banish this card from your GY; Special Summon 1 Destiny HERO - Malicious from your Deck.",
+        "popup_2": "You can only use this effect of Destiny HERO - Malicious once per turn."
       }
     },
     {
@@ -41026,10 +41027,11 @@
       "password": [9, 2, 8, 2, 6, 9, 4, 4],
       "description": {
         "symbol": "gDescription_Mezuki",
-        "pages": "You can banish this card from your GY, then target 1 Zombie monster in your GY; Special Summon that target."
+        "pages": "You can banish this card from your GY, then target 1 Zombie monster in your GY; Special Summon that target. You can only use this effect of Mezuki once per turn."
       },
       "effect_texts": {
-        "popup_1": "You can banish this card from your GY, then target 1 Zombie monster in your GY; Special Summon that target."
+        "popup_1": "You can banish this card from your GY, then target 1 Zombie monster in your GY; Special Summon that target.",
+        "popup_2": "You can only use this effect of Mezuki once per turn."
       }
     },
     {

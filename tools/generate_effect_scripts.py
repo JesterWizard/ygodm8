@@ -112,6 +112,7 @@ OP_ENUM = {
     "SK_SKIP_DRAW_PHASE": "EFFECT_SCRIPT_SK_SKIP_DRAW_PHASE",
     "SK_TAKE_CONTROL": "EFFECT_SCRIPT_SK_TAKE_CONTROL",
     "SK_SWAP_CONTROL": "EFFECT_SCRIPT_SK_SWAP_CONTROL",
+    "SK_BANISH_SELF_FROM_GY": "EFFECT_SCRIPT_SK_BANISH_SELF_FROM_GY",
 }
 
 # Legacy ops take only these step keys; skeleton ops take the keys in SKELETON_SPECS.
@@ -149,6 +150,10 @@ FLAG_ENUM = {
 # Activate code: "ACTIVATE" in the manifest → EFFECT_CODE_ACTIVATE (include/effect.h).
 ACTIVATE_CODE_KEY = "ACTIVATE"
 ACTIVATE_CODE_C = "EFFECT_CODE_ACTIVATE"
+# GY_IGNITION rows carry EFFECT_CODE_GY_IGNITION (type ACTIVATE): the code keeps them out of the field menu (effect.c).
+GY_IGNITION_TRIGGER = "GY_IGNITION"
+GY_IGNITION_CODE_KEY = "GY_IGNITION"
+GY_IGNITION_CODE_C = "EFFECT_CODE_GY_IGNITION"
 
 # Shared helpers declared in include/effect.h; never re-prototyped in the registry.
 SHARED_REGISTRY_SYMBOLS = frozenset({"EffectCond_ScriptGate", "EffectOp_RunScript"})
@@ -401,6 +406,9 @@ SKELETON_SPECS = {
     # Swap control of one of mine with one of theirs (encoded by _swap_control_args): mine (SELF, the owning card, or PICK, a
     # face-up monster the human picks; PICK needs pick), pick (the opponent's monster), filter (on that monster). Not in PERMANENT.
     "SK_SWAP_CONTROL": {"keys": {"mine", "pick", "filter"}, "required": {"mine"}, "filter": True},
+    # Cost of a GY_IGNITION entry only (_check_gy_ignition): banish the owning card from its own Graveyard. No arguments; the
+    # first step, at most one. Runs in effect_skeleton_ops.c (BanishSelfFromGraveyard).
+    "SK_BANISH_SELF_FROM_GY": {"keys": set(), "required": set(), "filter": False},
 }
 
 # SK_CHANGE_LP_PER_COUNT: who (a0) is one duelist; count_who (a2) is a WHO value (BOTH counts both duelists).
@@ -493,6 +501,11 @@ TRIGGER_SPECS = {
                               "EffectCond_SkelGyStandby", False),
     "GY_END_PHASE": TriggerSpec("MANIFEST", None, (("TRIGGER", "ON_TURN_STANDBY"),),
                                 "EffectCond_SkelGyEndPhase", False),
+    # The card, in its owner's Graveyard, activates from the B-menu Graveyard viewer (GyIgnition_TryAt, gy_ignition.c). One row
+    # per card; the gate is the activation gate with ctx.gyFixed / gyIndex set (Effect_QueryGyIgnition). OPT by default, as
+    # IGNITION. A GY_IGNITION entry's cost is SK_BANISH_SELF_FROM_GY (see _check_gy_ignition).
+    GY_IGNITION_TRIGGER: TriggerSpec("FORCED", "ACTIVATED", ((ACTIVATE_CODE_KEY, GY_IGNITION_CODE_KEY),),
+                                     "EffectCond_SkeletonGate", True),
     "ON_OPP_ACTIVATE": TriggerSpec("MANIFEST", None, (("TRIGGER", "ON_CARD_ACTIVATE"),),
                                    "EffectCond_SkelOppActivate", True),
     # Monster event triggers (MONSTER_EVENT_TRIGGERS): the card must be a monster, and face-up on the field. ON_ANY_SPELL
@@ -605,7 +618,7 @@ PER_COPY_TRIGGERS = frozenset({"ON_STANDBY", "ON_END_PHASE", "ON_ANY_SPELL", "ON
 # Triggers whose "opt" key may be false. IGNITION is once per turn by default; a card whose own cost
 # limits it (Breaker: one counter) sets "opt": false and the row has no EFFECT_FLAG_OPT. Other triggers
 # keep their forced OPT.
-OPT_OVERRIDABLE_TRIGGERS = frozenset({"IGNITION"})
+OPT_OVERRIDABLE_TRIGGERS = frozenset({"IGNITION", GY_IGNITION_TRIGGER})
 
 # Keys only a trigger entry may use.
 TRIGGER_ONLY_KEYS = frozenset({"trigger", "opt", "show_text", "stays_on_field", "fires_without_target",
@@ -2321,6 +2334,8 @@ def _expand_trigger_entry(s: dict, where: str) -> dict:
         if trigger != "ACTIVATE" or kind != "SPELL" or not s.get("stays_on_field", False):
             raise SystemExit(f"{where}: SK_EQUIP needs trigger ACTIVATE, kind SPELL and stays_on_field true "
                              f"(the Spell stays face-up on the monster it equips)")
+    if "SK_BANISH_SELF_FROM_GY" in ops or trigger == GY_IGNITION_TRIGGER:
+        _check_gy_ignition(s, trigger, steps, where)
     if "SK_FUSION_SUMMON" in ops:
         if trigger != "ACTIVATE" or kind != "SPELL":
             raise SystemExit(f"{where}: SK_FUSION_SUMMON needs trigger ACTIVATE and kind SPELL")
@@ -2359,6 +2374,51 @@ def _expand_trigger_entry(s: dict, where: str) -> dict:
         "_opt": (bool(s.get("opt", spec.opt)) if trigger in OPT_OVERRIDABLE_TRIGGERS
                  else bool(s.get("opt", False)) or spec.opt),
     }
+
+
+def _check_gy_ignition(s: dict, trigger: Optional[str], steps: list, where: str) -> None:
+    """GY_IGNITION (the card activates from its own Graveyard): SK_BANISH_SELF_FROM_GY is its cost, so it is the entry's
+    first step and at most one; it is valid in no other entry. (stays_on_field and fires_without_target are refused for every
+    trigger that does not take them, before this check.)"""
+    banish = [i for i, st in enumerate(steps) if st.get("op") == "SK_BANISH_SELF_FROM_GY"]
+    if trigger != GY_IGNITION_TRIGGER:
+        if banish:
+            raise SystemExit(f"{where}: SK_BANISH_SELF_FROM_GY is only valid in a {GY_IGNITION_TRIGGER} entry, not {trigger}")
+        return
+    if len(banish) > 1:
+        raise SystemExit(f"{where}: SK_BANISH_SELF_FROM_GY may appear at most once in a {GY_IGNITION_TRIGGER} entry")
+    if banish and banish[0] != 0:
+        raise SystemExit(f"{where}: SK_BANISH_SELF_FROM_GY must be the first step of a {GY_IGNITION_TRIGGER} entry (the cost)")
+
+
+def render_gy_ignition_table(scripts: list[dict], card_ids: dict[str, int]) -> list[str]:
+    """Lines for sEffectGyIgnitionRows and EFFECT_GY_IGNITION_ROW_COUNT: one { cardId } per card with a GY_IGNITION entry,
+    sorted by cardId (Effect_HasGyIgnition binary-searches it). The rows are the manifest's own entries (not expanded)."""
+    rows: list[tuple[int, str]] = []
+    for idx, s in enumerate(scripts):
+        if s.get("trigger") != GY_IGNITION_TRIGGER:
+            continue
+        card = s["cardId"]
+        rows.append((_card_value(card, card_ids, f"scripts[{idx}] ({card}) {GY_IGNITION_TRIGGER}"), card))
+    cards = [c for _, c in rows]
+    if len(set(cards)) != len(cards):
+        raise SystemExit(f"{GY_IGNITION_TRIGGER}: a card has more than one GY_IGNITION entry: "
+                         f"{sorted(set(c for c in cards if cards.count(c) > 1))}")
+    rows.sort(key=lambda r: r[0])
+    lines = [
+        "/* GY_IGNITION rows: one row per card with a GY_IGNITION entry (it activates from its own Graveyard), sorted by cardId. "
+        "Read by Effect_HasGyIgnition (effect.c) and GyIgnition_TryAt (gy_ignition.c). */",
+        "static const struct EffectGyIgnitionRow sEffectGyIgnitionRows[] "
+        "__attribute__((section(\".text\"))) = {",
+    ]
+    if not rows:
+        lines.append("  { CARD_NONE }, /* placeholder: the manifest has no GY_IGNITION entries */")
+    for value, card in rows:
+        lines.append(f"  {{ {card} }},")
+    lines.append("};")
+    lines.append(f"#define EFFECT_GY_IGNITION_ROW_COUNT {len(rows)}")
+    lines.append("")
+    return lines
 
 
 _CARD_COLORS: Optional[dict[str, str]] = None
@@ -2606,7 +2666,7 @@ def expand_scripts(scripts: list[dict]) -> list[dict]:
 
 # Triggers the player starts from the Effect menu or by playing the card. Two of these on one card
 # would both run from the menu, so a card keeps at most one.
-PLAYER_ACTIVATED_TRIGGERS = frozenset({"ACTIVATE", "IGNITION"})
+PLAYER_ACTIVATED_TRIGGERS = frozenset({"ACTIVATE", "IGNITION", GY_IGNITION_TRIGGER})
 MAX_TRIGGER_ENTRIES_PER_CARD = 2
 
 
@@ -2696,7 +2756,7 @@ def _script_rows(
         for type_key, code_key, condition, flags in tuples:
             if type_key == "ACTIVATE":
                 type_c = TYPE_ENUM["ACTIVATE"]
-                code_c = ACTIVATE_CODE_C
+                code_c = GY_IGNITION_CODE_C if code_key == GY_IGNITION_CODE_KEY else ACTIVATE_CODE_C
                 is_event = False
                 event_index = None
             else:
@@ -3006,6 +3066,7 @@ def render_registry(manifest_path: Path = MANIFEST) -> str:
     parts.extend(render_while_table(manifest.get("scripts", [])))
     parts.extend(render_rule_table(manifest.get("scripts", []), load_card_ids()))
     parts.extend(render_equip_table(manifest.get("scripts", []), load_card_ids()))
+    parts.extend(render_gy_ignition_table(manifest.get("scripts", []), load_card_ids()))
     return "\n".join(parts)
 
 
@@ -3223,6 +3284,9 @@ SKELETON_TRIGGER_SAMPLES = [
      "steps": [{"op": "SK_CHANGE_LP", "who": "SELF", "amount": 200}]},
     {"cardId": "DARKLORD_MARIE", "trigger": "GY_END_PHASE",
      "steps": [{"op": "SK_CHANGE_LP", "who": "OPP", "amount": -200}]},
+    {"cardId": "DESTINY_HERO_MALICIOUS", "trigger": "GY_IGNITION",
+     "steps": [{"op": "SK_BANISH_SELF_FROM_GY"},
+               {"op": "SK_SPECIAL_SUMMON", "from": "DECK", "count": 1, "filter": {"card_id": "DESTINY_HERO_MALICIOUS"}}]},
     {"cardId": "SIXTH_SENSE", "kind": "TRAP", "trigger": "TRAP_ON_OPP_TURN_START",
      "steps": [{"op": "SK_DRAW", "who": "SELF", "count": 1}]},
     {"cardId": "DRAGON_CAPTURE_JAR", "kind": "TRAP", "trigger": "TRAP_ON_MY_STANDBY", "stays_on_field": True,
@@ -3494,6 +3558,61 @@ SWAP_CONTROL_SAMPLE_ROW = "{ EFFECT_SCRIPT_SK_SWAP_CONTROL, EFFECT_WHO_OPP, EFFE
 TAKE_CONTROL_SAMPLE = {"cardId": "SKELETON_SAMPLE", "kind": "SPELL", "steps": [{"op": "SK_TAKE_CONTROL"}]}
 SWAP_CONTROL_SAMPLE = {"cardId": "SKELETON_SAMPLE", "kind": "SPELL",
                        "steps": [{"op": "SK_SWAP_CONTROL", "mine": "SELF", "pick": True}]}
+
+
+# GY_IGNITION (SK_BANISH_SELF_FROM_GY): the rejected shapes raise with their fragment (check_gy_ignition).
+_GY_IGNITION_SUMMON = {"op": "SK_SPECIAL_SUMMON", "from": "DECK", "count": 1, "filter": {"card_id": "DESTINY_HERO_MALICIOUS"}}
+GY_IGNITION_REJECTS = [
+    ({"cardId": "DESTINY_HERO_MALICIOUS", "trigger": "IGNITION", "steps": [{"op": "SK_BANISH_SELF_FROM_GY"}, _GY_IGNITION_SUMMON]},
+     "SK_BANISH_SELF_FROM_GY is only valid in a GY_IGNITION entry, not IGNITION"),
+    ({"cardId": "DESTINY_HERO_MALICIOUS", "kind": "SPELL", "trigger": "ACTIVATE",
+      "steps": [{"op": "SK_BANISH_SELF_FROM_GY"}, _GY_IGNITION_SUMMON]},
+     "SK_BANISH_SELF_FROM_GY is only valid in a GY_IGNITION entry, not ACTIVATE"),
+    ({"cardId": "DESTINY_HERO_MALICIOUS", "trigger": "GY_IGNITION", "steps": [_GY_IGNITION_SUMMON, {"op": "SK_BANISH_SELF_FROM_GY"}]},
+     "SK_BANISH_SELF_FROM_GY must be the first step"),
+    ({"cardId": "DESTINY_HERO_MALICIOUS", "trigger": "GY_IGNITION",
+      "steps": [{"op": "SK_BANISH_SELF_FROM_GY"}, {"op": "SK_BANISH_SELF_FROM_GY"}, _GY_IGNITION_SUMMON]},
+     "SK_BANISH_SELF_FROM_GY may appear at most once"),
+    ({"cardId": "DESTINY_HERO_MALICIOUS", "trigger": "GY_IGNITION", "stays_on_field": True,
+      "steps": [{"op": "SK_BANISH_SELF_FROM_GY"}, _GY_IGNITION_SUMMON]},
+     "stays_on_field is only for trigger"),
+    ({"cardId": "DESTINY_HERO_MALICIOUS", "trigger": "GY_IGNITION", "fires_without_target": True,
+      "steps": [{"op": "SK_BANISH_SELF_FROM_GY"}, _GY_IGNITION_SUMMON]},
+     "fires_without_target is only for the gated triggers"),
+    ({"cardId": "DESTINY_HERO_MALICIOUS", "trigger": "GY_IGNITION", "steps": [{"op": "SK_BANISH_SELF_FROM_GY", "zone": "GRAVEYARD"}]},
+     "unknown keys ['zone']"),
+]
+
+def check_gy_ignition() -> None:
+    """GY_IGNITION: the rejected shapes raise with their fragment; the valid shape renders the banish as the first step, the
+    row carries EFFECT_CODE_GY_IGNITION with the OPT flag, the gate is EffectCond_SkeletonGate, and the table lists the card."""
+    for entry, fragment in GY_IGNITION_REJECTS:
+        try:
+            render_scripts_table([entry], "in-memory GY_IGNITION rejection")
+        except SystemExit as exc:
+            if fragment not in str(exc):
+                raise SystemExit(f"GY_IGNITION {entry}: message {exc} lacks {fragment!r}")
+            continue
+        raise SystemExit(f"GY_IGNITION shape {entry} was accepted; it must be rejected")
+    sample = [s for s in SKELETON_TRIGGER_SAMPLES if s["trigger"] == GY_IGNITION_TRIGGER]
+    if len(sample) != 1:
+        raise SystemExit(f"want one {GY_IGNITION_TRIGGER} trigger sample, got {len(sample)}")
+    text = render_scripts_table(sample, "in-memory GY_IGNITION sample")
+    if "{ EFFECT_SCRIPT_SK_BANISH_SELF_FROM_GY, 0, 0, 0, 0, 0 }" not in text:
+        raise SystemExit("SK_BANISH_SELF_FROM_GY must render with no arguments")
+    rows, _ = build_registry_rows({"scripts": sample, "effects": []})
+    if len(rows) != 1 or rows[0].code != GY_IGNITION_CODE_C or rows[0].kind != "EFFECT_KIND_ACTIVATED":
+        raise SystemExit(f"GY_IGNITION row must be EFFECT_CODE_GY_IGNITION of kind ACTIVATED: {rows[0].code} {rows[0].kind}")
+    if rows[0].type_name != "EFFECT_TYPE_ACTIVATE" or rows[0].condition != "EffectCond_SkeletonGate":
+        raise SystemExit(f"GY_IGNITION row type/condition {rows[0].type_name} {rows[0].condition}")
+    if "EFFECT_FLAG_OPT" not in rows[0].flags or "EFFECT_FLAG_PER_COPY" in rows[0].flags:
+        raise SystemExit(f"GY_IGNITION row flags must carry OPT and no PER_COPY: {rows[0].flags}")
+    if rows[0].code == ACTIVATE_CODE_C:
+        raise SystemExit("GY_IGNITION row must not be an EFFECT_CODE_ACTIVATE row (the field menu would run it)")
+    table = "\n".join(render_gy_ignition_table(sample, load_card_ids()))
+    if "{ DESTINY_HERO_MALICIOUS }" not in table or "EFFECT_GY_IGNITION_ROW_COUNT 1" not in table:
+        raise SystemExit(f"GY_IGNITION table must list the sample card once: {table}")
+    print(f"gy ignition rules ok ({len(GY_IGNITION_REJECTS)} rejections)")
 
 
 def check_control_rejections() -> None:
@@ -4441,6 +4560,7 @@ def check_skeleton_sample() -> int:
     check_sent_to_gy_self()
     check_skip_draw_rejections()
     check_control_rejections()
+    check_gy_ignition()
     return 0
 
 

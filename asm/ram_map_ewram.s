@@ -641,6 +641,12 @@ _kernel_malloc_ewram_array gEffectSpecialSummoned, 0xA
 @ right before a sender's ClearZone and read and cleared by EffectEvent_EmitSentToGraveyard (1 byte, 0 = no known cause).
 _kernel_malloc_ewram gSentToGyPendingCause, 1
 
+@ Graveyard viewer (duel_gy_viewer.c): TRUE while the viewer lets A ignite a Graveyard effect (the player's own Graveyard on
+@ the player's turn). 1 byte. Was a static APPEND_DATA (ROM-backed, so every write was dropped and A never ignited).
+_kernel_malloc_ewram gViewerAllowGyIgnition, 1
+@ Graveyard viewer: the fixed duelist (DUEL_PLAYER / DUEL_OPPONENT) whose Graveyard the viewer shows. 1 byte.
+_kernel_malloc_ewram gViewerFixedDuelist, 1
+
 @ -- AI simulation effect-table backup (src_custom/ai_sim_effect_backup.c) ----------
 @ Saved by sub_800EE24__Replacement and restored by sub_800EE94__Replacement, once per candidate, so a simulated
 @ effect run does not change the real duel's effect tables. Layout (byte offsets in this order):

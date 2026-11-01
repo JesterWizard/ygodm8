@@ -6,6 +6,7 @@
 #include "effect.h"
 #include "effect_scripts.h"
 #include "effect_skeleton.h"
+#include "expanded_graveyard.h"
 #include "alluring_mirror_split.h"
 #include "amazoness_village.h"
 #include "amazoness_fighting_spirit.h"
@@ -640,7 +641,8 @@ u8 Effect_HasCardKind(u16 cardId, u8 kind)
 
   for (i = CardIndexLowerBound(cardId);
        i < EFFECT_REGISTRY_COUNT && sEffectRegistry[i].cardId == cardId; i++) {
-    if (sEffectRegistry[i].kind == kind)
+    /* A GY_IGNITION row is a Graveyard effect: it is not a field effect of the card (see EFFECT_CODE_GY_IGNITION). */
+    if (sEffectRegistry[i].kind == kind && sEffectRegistry[i].code != EFFECT_CODE_GY_IGNITION)
       return TRUE;
   }
   return FALSE;
@@ -701,8 +703,8 @@ u8 Effect_QueryShouldActivate(u16 cardId, u8 kind)
 
     if (e->kind != kind)
       continue;
-    if (e->type != EFFECT_TYPE_ACTIVATE)
-      continue;
+    if (e->type != EFFECT_TYPE_ACTIVATE || e->code != EFFECT_CODE_ACTIVATE)
+      continue; /* GY_IGNITION rows: Effect_QueryGyIgnition */
     if (e->flags & EFFECT_FLAG_MANUAL_TRAP)
       continue; /* queried only by Effect_QueryManualTrap */
 
@@ -1062,3 +1064,105 @@ u8 Effect_RowHasRule(u8 turnRow, u16 rule)
 
   return FALSE;
 }
+
+/* ---- GY_IGNITION (a card in its owner's Graveyard) ---------------------------------------------------------------------
+ * The rows are the EFFECT_CODE_GY_IGNITION rows of kind ACTIVATED (the manifest trigger GY_IGNITION). The position is the
+ * fixed duelist's Graveyard index (0 = bottom), set on the context so ResolveController takes the owner's side. */
+
+u8 Effect_HasGyIgnition(u16 cardId)
+{
+  u16 lo = 0;
+  u16 hi = EFFECT_GY_IGNITION_ROW_COUNT;
+
+  if (cardId == CARD_NONE)
+    return FALSE;
+  while (lo < hi) {
+    u16 mid = (u16)((lo + hi) / 2);
+
+    if (sEffectGyIgnitionRows[mid].cardId < cardId)
+      lo = (u16)(mid + 1);
+    else
+      hi = mid;
+  }
+  return lo < EFFECT_GY_IGNITION_ROW_COUNT && sEffectGyIgnitionRows[lo].cardId == cardId;
+}
+
+/* TRUE if the Graveyard of fixedDuelist holds cardId at gyIndex (the copy the rows run for). */
+static u8 GyIgnitionCopyIsAt(u16 cardId, u8 fixedDuelist, u8 gyIndex)
+{
+  if (fixedDuelist > DUEL_OPPONENT || !GraveyardExpand_IsEnabled())
+    return FALSE;
+  if (gyIndex >= GraveyardExpand_GetCount(fixedDuelist))
+    return FALSE;
+  return GraveyardExpand_GetCardAt(fixedDuelist, gyIndex) == cardId;
+}
+
+static void InitCtxGyIgnition(struct EffectCtx *ctx, u16 cardId, const struct Effect *e, u8 fixedDuelist, u8 gyIndex)
+{
+  InitCtxActivate(ctx, cardId, EFFECT_KIND_ACTIVATED, e);
+  ctx->gyFixed = fixedDuelist;
+  ctx->gyIndex = gyIndex;
+}
+
+u8 Effect_QueryGyIgnition(u16 cardId, u8 fixedDuelist, u8 gyIndex)
+{
+  u16 i;
+  struct EffectCtx ctx;
+  u8 found = FALSE;
+
+  if (cardId == CARD_NONE)
+    return EFFECT_SHOULD_NO;
+  if (!GyIgnitionCopyIsAt(cardId, fixedDuelist, gyIndex))
+    return EFFECT_SHOULD_NO;
+
+  for (i = CardIndexLowerBound(cardId);
+       i < EFFECT_REGISTRY_COUNT && sEffectRegistry[i].cardId == cardId; i++) {
+    const struct Effect *e = &sEffectRegistry[i];
+
+    if (e->kind != EFFECT_KIND_ACTIVATED || e->type != EFFECT_TYPE_ACTIVATE || e->code != EFFECT_CODE_GY_IGNITION)
+      continue;
+
+    found = TRUE;
+    InitCtxGyIgnition(&ctx, cardId, e, fixedDuelist, gyIndex);
+    if (!EffectPassesCondition(e, &ctx))
+      return EFFECT_SHOULD_NO;
+  }
+
+  return found ? EFFECT_SHOULD_YES : EFFECT_SHOULD_LEGACY;
+}
+
+u8 Effect_TryActivateGyIgnition(u16 cardId, u8 fixedDuelist, u8 gyIndex)
+{
+  u16 i;
+  u8 ran = FALSE;
+  u8 cancelled = FALSE;
+  struct EffectCtx ctx;
+
+  if (cardId == CARD_NONE)
+    return EFFECT_DISPATCH_LEGACY;
+  if (!GyIgnitionCopyIsAt(cardId, fixedDuelist, gyIndex))
+    return EFFECT_DISPATCH_LEGACY;
+
+  for (i = CardIndexLowerBound(cardId);
+       i < EFFECT_REGISTRY_COUNT && sEffectRegistry[i].cardId == cardId; i++) {
+    const struct Effect *e = &sEffectRegistry[i];
+    enum DuelActionResult result;
+
+    if (e->kind != EFFECT_KIND_ACTIVATED || e->type != EFFECT_TYPE_ACTIVATE || e->code != EFFECT_CODE_GY_IGNITION)
+      continue;
+
+    InitCtxGyIgnition(&ctx, cardId, e, fixedDuelist, gyIndex);
+    result = EffectRunPipeline(e, &ctx);
+    if (result == DUEL_ACTION_OK || result == DUEL_ACTION_DUEL_OVER)
+      ran = TRUE;
+    if (result == DUEL_ACTION_CANCELLED)
+      cancelled = TRUE;
+    if (ran)
+      break; /* one GY_IGNITION row per Graveyard copy: the card left the Graveyard */
+  }
+
+  if (ran)
+    return EFFECT_DISPATCH_HANDLED;
+  return cancelled ? EFFECT_DISPATCH_CANCELLED : EFFECT_DISPATCH_LEGACY;
+}
+

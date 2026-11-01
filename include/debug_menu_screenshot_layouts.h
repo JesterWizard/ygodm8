@@ -50,5 +50,6 @@ extern const struct TimedDuelLayout sScreenshotLayout_FirePrincess;
 extern const struct TimedDuelLayout sScreenshotLayout_InvaderOfTheThrone;
 extern const struct TimedDuelLayout sScreenshotLayout_Fenrir;
 extern const struct TimedDuelLayout sScreenshotLayout_DarklordMarie;
+extern const struct TimedDuelLayout sScreenshotLayout_DestinyHeroMalicious;
 
 #endif // GUARD_DEBUG_MENU_SCREENSHOT_LAYOUTS_H

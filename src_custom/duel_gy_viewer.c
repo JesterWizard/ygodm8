@@ -30,8 +30,9 @@ u16 GetSelectedCardWithOffset(u8 offset);
 void SetCardInfoWithWarning(u16 *id);
 void ShowCardDetailView(void);
 
-static u8 sViewerFixedDuelist APPEND_DATA = {0};
-static u8 sViewerAllowGyIgnition APPEND_DATA = {0};
+/* EWRAM (asm/ram_map_ewram.s): APPEND_DATA is ROM, so these were never written. */
+extern u8 gViewerFixedDuelist;
+extern u8 gViewerAllowGyIgnition;
 
 static u16 CardListViewerProcessInput(void)
 {
@@ -103,8 +104,8 @@ static u8 CardListViewerTryGyIgnitionOrDetails(void)
 {
   u16 cardId = GetSelectedCardWithOffset(2);
 
-  if (sViewerAllowGyIgnition
-      && GyIgnition_TryAt(sViewerFixedDuelist, cardId)) {
+  if (gViewerAllowGyIgnition
+      && GyIgnition_TryAt(gViewerFixedDuelist, cardId)) {
     PlayMusic(SFX_SELECT);
     return TRUE;
   }
@@ -229,10 +230,10 @@ static void CardListViewerLoadCards(u8 fixedDuelist, u8 count, u8 capacity,
   for (i = 0; i < count; i++)
     gDeckMenu.cards[i] = getCardAt(fixedDuelist, i);
 
-  sViewerFixedDuelist = fixedDuelist;
-  sViewerAllowGyIgnition = allowGyIgnition;
+  gViewerFixedDuelist = fixedDuelist;
+  gViewerAllowGyIgnition = allowGyIgnition;
   CardListViewerOpenLoaded(count);
-  sViewerAllowGyIgnition = FALSE;
+  gViewerAllowGyIgnition = FALSE;
 
   DECKMENU_RESTORE();
 }

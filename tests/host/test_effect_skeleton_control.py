@@ -99,7 +99,7 @@ class ControlOpsGeneratorTests(unittest.TestCase):
 
     def test_both_ops_are_declared_last_and_in_the_skeleton_predicate(self):
         names = re.findall(r"\bEFFECT_SCRIPT_SK_[A-Z_]+\b", _read(EFFECT_SCRIPTS_H))
-        self.assertEqual(names[-2:], ["EFFECT_SCRIPT_SK_TAKE_CONTROL", "EFFECT_SCRIPT_SK_SWAP_CONTROL"])
+        self.assertEqual(names[-3:-1], ["EFFECT_SCRIPT_SK_TAKE_CONTROL", "EFFECT_SCRIPT_SK_SWAP_CONTROL"])
         self.assertEqual(GEN.OP_ENUM["SK_TAKE_CONTROL"], "EFFECT_SCRIPT_SK_TAKE_CONTROL")
         self.assertEqual(GEN.OP_ENUM["SK_SWAP_CONTROL"], "EFFECT_SCRIPT_SK_SWAP_CONTROL")
         ops = _read(OPS_C)
@@ -172,7 +172,7 @@ class ControlCardsManifestTests(unittest.TestCase):
 
     def test_tally_drops_the_three_rows_and_the_total_is_878(self):
         tally = _read(TALLY_MD)
-        self.assertIn("- `877` effects", tally)
+        self.assertIn("- `874` effects", tally)
         for name in ("Possessed Dark Soul", "Invader of the Throne", "Evil HERO Neos Lord"):
             self.assertNotIn(f"| `activated_effects` | `{name}`", tally)
 

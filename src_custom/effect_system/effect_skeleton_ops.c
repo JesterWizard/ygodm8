@@ -191,7 +191,7 @@ static u8 IsCardActingOp(u8 op)
 {
   return op == EFFECT_SCRIPT_SK_DESTROY || op == EFFECT_SCRIPT_SK_RETURN_TO_HAND || op == EFFECT_SCRIPT_SK_BANISH
       || op == EFFECT_SCRIPT_SK_DISCARD || op == EFFECT_SCRIPT_SK_TRIBUTE || op == EFFECT_SCRIPT_SK_SEND_SELF_TO_GY
-      || op == EFFECT_SCRIPT_SK_RETURN_TO_DECK;
+      || op == EFFECT_SCRIPT_SK_RETURN_TO_DECK || op == EFFECT_SCRIPT_SK_BANISH_SELF_FROM_GY;
 }
 
 /* A step records its first card it acts on (run->last->stepRecorded keeps the later ones out). A step that acts on
@@ -1153,6 +1153,36 @@ static enum DuelActionResult SendSelfToGraveyard(const struct EffectRunCtx *run)
   if (result == DUEL_ACTION_OK)
     NotePriorMoved(run);
   return result;
+}
+
+/* SK_BANISH_SELF_FROM_GY (GY_IGNITION cost): the owning card is still at the Graveyard index the guard found (run->gyFixed /
+ * gyIndex, 0 = bottom), and no Graveyard banish is blocked (Necrovalley, Gravekeeper's Inscription). */
+static u8 OwnerAtGraveyardIndex(const struct EffectRunCtx *run)
+{
+  if (run->gyFixed > DUEL_OPPONENT)
+    return FALSE;
+  if (run->gyIndex >= GraveyardExpand_GetCount(run->gyFixed))
+    return FALSE;
+  return GraveyardExpand_GetCardAt(run->gyFixed, run->gyIndex) == run->cardId;
+}
+
+static u8 GraveyardBanishBlocked(void)
+{
+  return Necrovalley_BlocksGraveyardBanish() || GravekeepersInscription_BlocksGraveyardBanish();
+}
+
+/* The cost moves the card out of the Graveyard, so the later steps of the entry must not read run->gyIndex. In the AI batch
+ * simulation a Graveyard removal does nothing (AiSimSuppressesGraveyardMutations), so the cost is paid there without a move. */
+static enum DuelActionResult BanishSelfFromGraveyard(const struct EffectRunCtx *run)
+{
+  if (!OwnerAtGraveyardIndex(run) || GraveyardBanishBlocked())
+    return DUEL_ACTION_NO_TARGET;
+  if (gAiSimInBatch)
+    return DUEL_ACTION_OK;
+  if (Duel_BanishGraveyardAtFixed(run->gyFixed, run->gyIndex) == CARD_NONE)
+    return DUEL_ACTION_NO_TARGET;
+  NotePriorMoved(run);
+  return DUEL_ACTION_OK;
 }
 
 /* ---- destroy / return / banish (per duelist of who) --------------------------------- */
@@ -2627,6 +2657,9 @@ u8 EffectSkeleton_StepHasTargetAfter(const struct EffectScriptStep *step, const 
     return TakeControlStepHasTarget(&plain, run, monsterZoneFreed);
   case EFFECT_SCRIPT_SK_SWAP_CONTROL:
     return SwapControlStepHasTarget(&plain, run);
+  case EFFECT_SCRIPT_SK_BANISH_SELF_FROM_GY:
+    /* The gate of a GY_IGNITION entry: the owner is still at its Graveyard index and the banish is not blocked. */
+    return OwnerAtGraveyardIndex(run) && !GraveyardBanishBlocked();
   default:
     return TRUE;
   }
@@ -2903,12 +2936,13 @@ static enum DuelActionResult SwapControlOp(const struct EffectScriptStep *step, 
 u8 EffectSkeleton_IsSkeletonOp(u8 op)
 {
   /* The range DRAW..ATK_SCALE, then the ops appended after it: SK_RETURN_TO_DECK, SK_CHANGE_LP_PER_COUNT, SK_FUSION_SUMMON,
-   * SK_EQUIP, SK_SKIP_DRAW_PHASE, SK_TAKE_CONTROL and SK_SWAP_CONTROL. SK_COIN (between ATK_SCALE and RETURN_TO_DECK) is run
+   * SK_EQUIP, SK_SKIP_DRAW_PHASE, SK_TAKE_CONTROL, SK_SWAP_CONTROL and SK_BANISH_SELF_FROM_GY. SK_COIN (between ATK_SCALE and RETURN_TO_DECK) is run
    * by the script runner, not here, so it is not listed. Every op appended after SK_ATK_SCALE must be listed here, or RunStep
    * returns DUEL_ACTION_INVALID for it (the bug SK_SKIP_DRAW_PHASE had until this list was extended).
    * tests/host/test_effect_skeleton_op_dispatch.py checks each enumerator against this function. */
   if (op == EFFECT_SCRIPT_SK_FUSION_SUMMON || op == EFFECT_SCRIPT_SK_EQUIP || op == EFFECT_SCRIPT_SK_SKIP_DRAW_PHASE
-      || op == EFFECT_SCRIPT_SK_TAKE_CONTROL || op == EFFECT_SCRIPT_SK_SWAP_CONTROL)
+      || op == EFFECT_SCRIPT_SK_TAKE_CONTROL || op == EFFECT_SCRIPT_SK_SWAP_CONTROL
+      || op == EFFECT_SCRIPT_SK_BANISH_SELF_FROM_GY)
     return TRUE;
   return (op >= EFFECT_SCRIPT_SK_DRAW && op <= EFFECT_SCRIPT_SK_ATK_SCALE) || op == EFFECT_SCRIPT_SK_RETURN_TO_DECK
       || op == EFFECT_SCRIPT_SK_CHANGE_LP_PER_COUNT;
@@ -3057,6 +3091,8 @@ static enum DuelActionResult RunStepBody(const struct EffectScriptStep *step, co
     return TakeControlOp(step, run, askPlayer);
   case EFFECT_SCRIPT_SK_SWAP_CONTROL:
     return SwapControlOp(step, run, askPlayer);
+  case EFFECT_SCRIPT_SK_BANISH_SELF_FROM_GY:
+    return BanishSelfFromGraveyard(run);
   default:
     return DUEL_ACTION_INVALID;
   }

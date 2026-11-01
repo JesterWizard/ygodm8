@@ -2122,6 +2122,24 @@
         "entry": "ON_SUMMON",
         "note": "Special Summoned (summon_mode SPECIAL): take control of 1 face-up monster the opponent controls (SK_TAKE_CONTROL, pick, PERMANENT), once per turn (opt). The printed 'or a monster(s) is sent to your opponent's GY' trigger is not in the skeleton (ON_SENT_TO_GY is per card), so only the Special Summon half runs; the Fusion procedure stays in C."
       }
+    ],
+    "DESTINY_HERO_MALICIOUS": [
+      {
+        "entry": "GY_IGNITION",
+        "note": "You can banish this card from your GY (the cost, SK_BANISH_SELF_FROM_GY, the first step); then Special Summon 1 Destiny HERO - Malicious from your Deck (SK_SPECIAL_SUMMON, card_id filter). The legacy code (activated_effects/destiny_hero_malicious.c, removed) was once per turn through EffectOpt_IsUsed, so the entry keeps OPT, and the once-per-turn sentence is added to the pages and popup_2. The legacy also refused when the Deck had no copy or no monster zone was free; the summon gate does both."
+      }
+    ],
+    "MEZUKI": [
+      {
+        "entry": "GY_IGNITION",
+        "note": "You can banish this card from your GY, then target 1 Zombie monster in your GY; Special Summon that target. The target is the FIRST matching Zombie in the Graveyard (no pick, no AI best-ATK choice): SK_SPECIAL_SUMMON has no pick, so the player's choice of the legacy DeckMenu picker is lost. The filter uses except_self_name, which also excludes other copies of Mezuki (a second Mezuki in the Graveyard is not a target here). The gate runs before the cost, so a plain zone filter would count Mezuki itself and banish it for nothing; except_self_name keeps the gate honest. The legacy OPT (EffectOpt_IsUsed) is kept, so the once-per-turn sentence is added to the pages and popup_2."
+      }
+    ],
+    "EVIL_HERO_SINISTER_NECROM": [
+      {
+        "entry": "GY_IGNITION",
+        "note": "You can banish this card from your GY (the cost, SK_BANISH_SELF_FROM_GY, the first step); then Special Summon 1 Evil HERO monster from your hand or Deck, except Evil HERO Sinister Necrom (SK_SPECIAL_SUMMON from HAND and DECK, name_contains Evil HERO, except_self_name). OPT as the page text says. The legacy player choice among hand Evil HEROs (SelectHandCardMatchingPredicate) is not a pick here: the summon takes the first match the op finds, the hand before the Deck (SummonZoneOrderAt, effect_skeleton_ops.c)."
+      }
     ]
   }
 }

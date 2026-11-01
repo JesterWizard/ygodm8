@@ -75,7 +75,7 @@ def _steps_block(text: str, symbol: str) -> list[str]:
 class FusionSummonGeneratorTests(unittest.TestCase):
     def test_pilot_entry_is_the_nineteenth_from_last_script_and_has_no_comment(self):
         scripts = json.loads(_read(MANIFEST))["scripts"]
-        last = scripts[-104]  # GY1 appends DARKLORD_MARIE (one more script entry at the end; was -103). STG1 appends four ON_SENT_TO_GY rows after the old -96 position. LPG1 appends FIRE_PRINCESS and DARK_ROOM_OF_NIGHTMARE (two more entries; three rows) after the old last entry. POS1 appends BOOK_OF_MOON, BOOK_OF_TAIYOU and THE_EXECUTOR_OF_THE_UNDERWORLD_PLUTO (three more after the old last entry, RECKLESS_GREED); SDP1 appends FENRIR, TIME_SEAL and RECKLESS_GREED (three more after the pilot). SMT1 appends seven more after the old last entry (the seven converted cards); FK1 appends DARK_MAGIC_INHERITANCE, MIRROR_FORCE and NEGATIVE_ENERGY (three more, after OVERLOAD_FUSION); COIN1 appends CUP_OF_ACE, PENTACLE_OF_ACE and SUIT_OF_SWORD_X after CHRYSALIS_PINNY (three more); CF1 appends five Chrysalis IGNITION entries after ATLANTEAN_MARKSMAN (five more); ARMED_DRAGON_LV3 and ATLANTEAN_MARKSMAN (appended after AMAZONESS_SPY) add two; PGU and AMAZONESS_SPY (appended after THE_SHALLOW_GRAVE) each add one; SSP2 appends three more after SURFACE (the last entry); SURFACE appends one more after OFFERING_TO_THE_SNAKE_DEITY (the last entry); TMA3 appends five more (after ICARUS_ATTACK); V5 appends nine more; V4 appends eight more; B2 appended the Gladius SK_EQUIP entry; B3 appends seven more after it; V1 appends ten; V2 appends ten; V3 appends nine
+        last = scripts[-107]  # GY_IGNITION appends Malicious, Mezuki and Necrom (three more script entries at the end; was -104). GY1 appends DARKLORD_MARIE (one more script entry at the end; was -103). STG1 appends four ON_SENT_TO_GY rows after the old -96 position. LPG1 appends FIRE_PRINCESS and DARK_ROOM_OF_NIGHTMARE (two more entries; three rows) after the old last entry. POS1 appends BOOK_OF_MOON, BOOK_OF_TAIYOU and THE_EXECUTOR_OF_THE_UNDERWORLD_PLUTO (three more after the old last entry, RECKLESS_GREED); SDP1 appends FENRIR, TIME_SEAL and RECKLESS_GREED (three more after the pilot). SMT1 appends seven more after the old last entry (the seven converted cards); FK1 appends DARK_MAGIC_INHERITANCE, MIRROR_FORCE and NEGATIVE_ENERGY (three more, after OVERLOAD_FUSION); COIN1 appends CUP_OF_ACE, PENTACLE_OF_ACE and SUIT_OF_SWORD_X after CHRYSALIS_PINNY (three more); CF1 appends five Chrysalis IGNITION entries after ATLANTEAN_MARKSMAN (five more); ARMED_DRAGON_LV3 and ATLANTEAN_MARKSMAN (appended after AMAZONESS_SPY) add two; PGU and AMAZONESS_SPY (appended after THE_SHALLOW_GRAVE) each add one; SSP2 appends three more after SURFACE (the last entry); SURFACE appends one more after OFFERING_TO_THE_SNAKE_DEITY (the last entry); TMA3 appends five more (after ICARUS_ATTACK); V5 appends nine more; V4 appends eight more; B2 appended the Gladius SK_EQUIP entry; B3 appends seven more after it; V1 appends ten; V2 appends ten; V3 appends nine
         self.assertEqual(last["cardId"], "DRAGONS_MIRROR")
         self.assertEqual(last["trigger"], "ACTIVATE")
         self.assertEqual(last["kind"], "SPELL")
@@ -158,7 +158,7 @@ class FusionSummonCTests(unittest.TestCase):
         self.assertIsNotNone(match)
         body = re.sub(r"/\*.*?\*/", "", match.group(1), flags=re.S)
         names = re.findall(r"\b(EFFECT_SCRIPT_[A-Z0-9_]+)\b", body)
-        self.assertEqual(names[-6:-4], ["EFFECT_SCRIPT_SK_CHANGE_LP_PER_COUNT", "EFFECT_SCRIPT_SK_FUSION_SUMMON"])  # B2 appends SK_EQUIP last
+        self.assertEqual(names[-7:-5], ["EFFECT_SCRIPT_SK_CHANGE_LP_PER_COUNT", "EFFECT_SCRIPT_SK_FUSION_SUMMON"])  # B2 appends SK_EQUIP last
         self.assertEqual(names.count("EFFECT_SCRIPT_SK_FUSION_SUMMON"), 1)
 
     def test_c_op_case_exists_and_is_wired(self):
@@ -206,27 +206,28 @@ class FusionSummonCTests(unittest.TestCase):
     def test_tally_row_is_removed_and_total_is_952(self):  # B2 removes the Gladius row (966 - 1)
         tally = _read(TALLY_MD)
         self.assertNotIn("dragons_mirror.c", tally)
-        self.assertIn("- `877` effects", tally)  # STG1 removes four rows (885 - 4: Burning Algae, Light Serpent, The White Stone of Legend, Wulf); POS1 removes three rows (890 - 3); SDP1 removes three rows (893 - 3); SMT1 removes seven rows (900 - 7); FK1 removes three rows (903 - 3); COIN1 removes three rows (906 - 3); CF1 removes five Chrysalis rows (911 - 5); SSP2 removes three rows (916 - 3); V4 removes seven rows (938 - 7)  # V3 removes seven rows (945 - 7)  # V2 removes seven rows (952 - 7)  # V1 removes seven rows (959 - 7)
+        self.assertIn("- `874` effects", tally)  # STG1 removes four rows (885 - 4: Burning Algae, Light Serpent, The White Stone of Legend, Wulf); POS1 removes three rows (890 - 3); SDP1 removes three rows (893 - 3); SMT1 removes seven rows (900 - 7); FK1 removes three rows (903 - 3); COIN1 removes three rows (906 - 3); CF1 removes five Chrysalis rows (911 - 5); SSP2 removes three rows (916 - 3); V4 removes seven rows (938 - 7)  # V3 removes seven rows (945 - 7)  # V2 removes seven rows (952 - 7)  # V1 removes seven rows (959 - 7)
         rows = [line for line in tally.splitlines() if line.startswith("| `")]
-        self.assertEqual(len(rows), 877)  # STG1 removes four rows (885 - 4: Burning Algae, Light Serpent, The White Stone of Legend, Wulf); POS1 removes three rows (890 - 3); SDP1 removes three rows (893 - 3); SMT1 removes seven rows (900 - 7); FK1 removes three rows (903 - 3); COIN1 removes three rows (906 - 3); SSP2 removes three rows (916 - 3); V4 removes seven rows (938 - 7)  # V3 removes seven rows (945 - 7)  # V2 removes seven rows
+        self.assertEqual(len(rows), 874)  # STG1 removes four rows (885 - 4: Burning Algae, Light Serpent, The White Stone of Legend, Wulf); POS1 removes three rows (890 - 3); SDP1 removes three rows (893 - 3); SMT1 removes seven rows (900 - 7); FK1 removes three rows (903 - 3); COIN1 removes three rows (906 - 3); SSP2 removes three rows (916 - 3); V4 removes seven rows (938 - 7)  # V3 removes seven rows (945 - 7)  # V2 removes seven rows
 
 
 class FusionSummonLayoutAndDocsTests(unittest.TestCase):
     def test_layout_is_appended_and_numbered_37(self):
         entries = re.findall(r"^\s*MECHANICS_TUTORIAL_ENTRY\((\w+),", _read(MECHANICS_TABLE), re.M)
-        self.assertEqual(len(entries), 48)  # POS1 appends Book of Moon (--layout 44). Surface appends --layout 41. Icarus Attack (AI) appends --layout 40. B2 appends Gladiator Beast's Battle Gladius (--layout 38).
-        self.assertEqual(entries[-6], "sScreenshotLayout_MirrorForceAi")  # POS1 appends Book of Moon (--layout 44). 
-        self.assertEqual(entries[-5], "sScreenshotLayout_BookOfMoon")  # FK1: MIRROR_FORCE_AI appends --layout 43 (PHOTON_GENERATOR_UNIT is --layout 42)  # --layout 41
-        self.assertEqual(entries[-4], "sScreenshotLayout_FirePrincess")  # LPG1: --layout 45
-        self.assertEqual(entries[-3], "sScreenshotLayout_InvaderOfTheThrone")  # ITT: Invader of the Throne is --layout 46, the last entry
-        self.assertEqual(entries[-2], "sScreenshotLayout_Fenrir")
-        self.assertEqual(entries[-1], "sScreenshotLayout_DarklordMarie")  # GY1: Darklord Marie is --layout 48, the last entry
-        self.assertEqual(entries[-8], "sScreenshotLayout_Surface")  # --layout 41
-        self.assertEqual(entries[-9], "sScreenshotLayout_IcarusAttackAi")  # --layout 40
-        self.assertEqual(entries[-10], "sScreenshotLayout_IcarusAttack")  # --layout 39
-        self.assertEqual(entries[-11], "sScreenshotLayout_GladiatorBeastsBattleGladius")
-        self.assertEqual(entries[-12], "sScreenshotLayout_DragonsMirror")
-        self.assertEqual(entries[-13], "sScreenshotLayout_Kaibaman")  # existing layouts keep their numbers
+        self.assertEqual(len(entries), 49)  # POS1 appends Book of Moon (--layout 44). Surface appends --layout 41. Icarus Attack (AI) appends --layout 40. B2 appends Gladiator Beast's Battle Gladius (--layout 38).
+        self.assertEqual(entries[-7], "sScreenshotLayout_MirrorForceAi")  # POS1 appends Book of Moon (--layout 44). 
+        self.assertEqual(entries[-6], "sScreenshotLayout_BookOfMoon")  # FK1: MIRROR_FORCE_AI appends --layout 43 (PHOTON_GENERATOR_UNIT is --layout 42)  # --layout 41
+        self.assertEqual(entries[-5], "sScreenshotLayout_FirePrincess")  # LPG1: --layout 45
+        self.assertEqual(entries[-4], "sScreenshotLayout_InvaderOfTheThrone")  # ITT: Invader of the Throne is --layout 46, the last entry
+        self.assertEqual(entries[-3], "sScreenshotLayout_Fenrir")
+        self.assertEqual(entries[-2], "sScreenshotLayout_DarklordMarie")  # GY1: Darklord Marie is --layout 48
+        self.assertEqual(entries[-1], "sScreenshotLayout_DestinyHeroMalicious")  # GY_IGNITION: Destiny HERO - Malicious is --layout 49, the last entry
+        self.assertEqual(entries[-9], "sScreenshotLayout_Surface")  # --layout 41
+        self.assertEqual(entries[-10], "sScreenshotLayout_IcarusAttackAi")  # --layout 40
+        self.assertEqual(entries[-11], "sScreenshotLayout_IcarusAttack")  # --layout 39
+        self.assertEqual(entries[-12], "sScreenshotLayout_GladiatorBeastsBattleGladius")
+        self.assertEqual(entries[-13], "sScreenshotLayout_DragonsMirror")
+        self.assertEqual(entries[-14], "sScreenshotLayout_Kaibaman")  # existing layouts keep their numbers
         self.assertIn("extern const struct TimedDuelLayout sScreenshotLayout_DragonsMirror;", _read(LAYOUT_H))
         self.assertIn("const struct TimedDuelLayout sScreenshotLayout_DragonsMirror APPEND_RODATA = {", _read(LAYOUT_C))
         self.assertIn('static const u8 sShot_Title_DragonsMirror[] APPEND_RODATA = "Dragon\'s Mirror";',

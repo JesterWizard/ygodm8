@@ -141,8 +141,6 @@ unsigned char CanActivateDESTINY_HERO_DYNATAG(void);
 void ActivateDESTINY_HERO_DYNATAGEffect(void);
 unsigned char CanActivateDESTINY_HERO_DYSTOPIA(void);
 void ActivateDESTINY_HERO_DYSTOPIAEffect(void);
-unsigned char CanActivateDESTINY_HERO_MALICIOUS(void);
-void ActivateDESTINY_HERO_MALICIOUSEffect(void);
 unsigned char CanActivateDIVINE_SERPENT_GEH(void);
 void ActivateDIVINE_SERPENT_GEHEffect(void);
 unsigned char CanActivateDESTINY_HERO_DESTROY_DOGMA(void);
@@ -239,8 +237,6 @@ unsigned char CanActivateEVIL_HERO_INFERNAL_RIDER(void);
 void ActivateEVIL_HERO_INFERNAL_RIDEREffect(void);
 unsigned char CanActivateEVIL_HERO_MALICIOUS_BANE(void);
 void ActivateEVIL_HERO_MALICIOUS_BANEEffect(void);
-unsigned char CanActivateEVIL_HERO_SINISTER_NECROM(void);
-void ActivateEVIL_HERO_SINISTER_NECROMEffect(void);
 unsigned char CanActivateEVIL_HERO_TOXIC_BUBBLE(void);
 void ActivateEVIL_HERO_TOXIC_BUBBLEEffect(void);
 unsigned char CanActivateEVIL_HERO_VICIOUS_CLAWS(void);
@@ -655,8 +651,6 @@ unsigned char CanActivateGRAVEKEEPERS_WATCHER(void);
 void ActivateGRAVEKEEPERS_WATCHEREffect(void);
 unsigned char CanActivateMAJESTY_HYPERION(void);
 void ActivateMAJESTY_HYPERIONEffect(void);
-unsigned char CanActivateMEZUKI(void);
-void ActivateMEZUKIEffect(void);
 unsigned char CanActivateNECROFACE(void);
 void ActivateNECROFACEEffect(void);
 unsigned char CanActivateNUMBER_39_UTOPIA(void);
@@ -1367,10 +1361,6 @@ static void ActivateMonsterEffectBody(struct DuelCard *zone)
     ActivateDESTINY_HERO_DYSTOPIAEffect();
     return;
   }
-  if (gMonEffect.id == DESTINY_HERO_MALICIOUS) {
-    ActivateDESTINY_HERO_MALICIOUSEffect();
-    return;
-  }
   if (gMonEffect.id == DIVINE_SERPENT_GEH) {
     ActivateDIVINE_SERPENT_GEHEffect();
     return;
@@ -1858,10 +1848,6 @@ FAILED:
   }
   if (gMonEffect.id == EVIL_HERO_MALICIOUS_BANE) {
     ActivateEVIL_HERO_MALICIOUS_BANEEffect();
-    return;
-  }
-  if (gMonEffect.id == EVIL_HERO_SINISTER_NECROM) {
-    ActivateEVIL_HERO_SINISTER_NECROMEffect();
     return;
   }
   if (gMonEffect.id == EVIL_HERO_TOXIC_BUBBLE) {
@@ -2693,10 +2679,6 @@ FAILED:
   }
   if (gMonEffect.id == MAJESTY_HYPERION) {
     ActivateMAJESTY_HYPERIONEffect();
-    return;
-  }
-  if (gMonEffect.id == MEZUKI) {
-    ActivateMEZUKIEffect();
     return;
   }
   if (gMonEffect.id == NECROFACE) {
