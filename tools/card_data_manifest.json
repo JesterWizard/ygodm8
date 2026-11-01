@@ -2787,7 +2787,7 @@
         "pages": "When this card is destroyed by battle and sent to the Graveyard: You can Special Summon 1 EARTH monster with 1500 or less ATK from your Deck, in Attack Position."
       },
       "effect_texts": {
-        "popup_1": "Special summon a 'Giant Rat' from deck."
+        "popup_1": "When this card is destroyed by battle and sent to the Graveyard: You can Special Summon 1 EARTH monster with 1500 or less ATK from your Deck, in Attack Position."
       }
     },
     {
@@ -15230,7 +15230,7 @@
         "pages": "When this card is sent to your Graveyard: You can banish this card from your Graveyard; Special Summon 1 Peten the Dark Clown from your hand or Deck."
       },
       "effect_texts": {
-        "popup_1": "Special summon 1 'Peten the Dark Clown' from your hand or deck."
+        "popup_1": "When this card is sent to your Graveyard: You can banish this card from your Graveyard; Special Summon 1 Peten the Dark Clown from your hand or Deck."
       }
     },
     {

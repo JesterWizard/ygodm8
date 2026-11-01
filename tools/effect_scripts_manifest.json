@@ -1742,7 +1742,9 @@
     {"cardId": "MEZUKI", "trigger": "GY_IGNITION", "steps": [{"op": "SK_BANISH_SELF_FROM_GY"}, {"op": "SK_SPECIAL_SUMMON", "from": "GRAVEYARD", "count": 1, "filter": {"card_kind": "MONSTER", "type": "ZOMBIE", "except_self_name": true}}]},
     {"cardId": "EVIL_HERO_SINISTER_NECROM", "trigger": "GY_IGNITION", "steps": [{"op": "SK_BANISH_SELF_FROM_GY"}, {"op": "SK_SPECIAL_SUMMON", "from": ["HAND", "DECK"], "count": 1, "filter": {"card_kind": "MONSTER", "name_contains": "Evil HERO", "except_self_name": true}}]},
     {"cardId": "SANGAN", "trigger": "ON_SENT_TO_GY", "from": "FIELD", "opt": true, "steps": [{"op": "SK_SEARCH", "count": 1, "filter": {"card_kind": "MONSTER", "atk_max": 1500}, "lock_name": true}]},
-    {"cardId": "WITCH_OF_THE_BLACK_FOREST", "trigger": "ON_SENT_TO_GY", "from": "FIELD", "opt": true, "steps": [{"op": "SK_SEARCH", "count": 1, "filter": {"card_kind": "MONSTER", "def_max": 1500}, "lock_name": true}]}
+    {"cardId": "WITCH_OF_THE_BLACK_FOREST", "trigger": "ON_SENT_TO_GY", "from": "FIELD", "opt": true, "steps": [{"op": "SK_SEARCH", "count": 1, "filter": {"card_kind": "MONSTER", "def_max": 1500}, "lock_name": true}]},
+    {"cardId": "GIANT_RAT", "trigger": "ON_BATTLE_DESTROYED", "steps": [{"op": "SK_SPECIAL_SUMMON", "from": "DECK", "count": 1, "filter": {"card_kind": "MONSTER", "attribute": "EARTH", "atk_max": 1500}, "position": "ATTACK"}]},
+    {"cardId": "PETEN_THE_DARK_CLOWN", "trigger": "ON_SENT_TO_GY", "steps": [{"op": "SK_BANISH", "who": "SELF", "zone": "GRAVEYARD", "count": 1, "exact": true, "filter": {"card_kind": "MONSTER", "card_id": "PETEN_THE_DARK_CLOWN"}}, {"op": "SK_SPECIAL_SUMMON", "from": ["HAND", "DECK"], "count": 1, "filter": {"card_kind": "MONSTER", "card_id": "PETEN_THE_DARK_CLOWN"}}]}
   ],
   "effects": [
     {"cardId": "CARD_NONE", "kind": "SPELL", "type": "CONTINUOUS", "code": "ON_DAMAGE_CALC",

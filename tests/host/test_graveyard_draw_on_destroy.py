@@ -48,10 +48,11 @@ class SanganWitchLegacyDrawRemovedTests(unittest.TestCase):
         text = _read(GRAVEYARD_DRAW_C)
         start = text.index("u8 CardDefersGraveyardEffectUntilBattleFinish(u16 cardId)")
         body = text[start:text.index("}", start)]
-        for card in ("ELEMENTAL_HERO_FLASH", "PETEN_THE_DARK_CLOWN", "GIANT_RAT", "ELEMENTAL_HERO_CORE", "YUBEL"):
+        for card in ("ELEMENTAL_HERO_FLASH", "ELEMENTAL_HERO_CORE", "YUBEL"):
             self.assertIn(card, body)
-        self.assertNotIn("SANGAN", body)
-        self.assertNotIn("WITCH_OF_THE_BLACK_FOREST", body)
+        # C1a: Giant Rat and Peten now run from skeleton entries, so the defer no longer lists them
+        for card in ("PETEN_THE_DARK_CLOWN", "GIANT_RAT", "SANGAN", "WITCH_OF_THE_BLACK_FOREST"):
+            self.assertNotIn(card, body)
 
     def test_battle_finish_wiring_still_present(self):
         battle = _read(BATTLE_HOOKS_C)

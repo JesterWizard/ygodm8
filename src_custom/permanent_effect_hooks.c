@@ -5,7 +5,6 @@
 #include "graveyard_effects.h"
 #include "yubel.h"
 #include "elemental_hero_flash.h"
-#include "giant_rat.h"
 #include "pyramid_of_light.h"
 #include "dark_magician_knight.h"
 #include "mobius_the_frost_monarch.h"
@@ -63,12 +62,8 @@ unsigned char ShouldActivateCeremonialBell(void);
 void ActivateCeremonialBell(void);
 unsigned char ShouldActivateYamataDragon(void);
 void ActivateYamataDragon(void);
-unsigned char ShouldActivatePetenTheDarkClown(void);
-void ActivatePetenTheDarkClown(void);
 unsigned char ShouldActivateYubelEvolution(void);
 void ActivateYubelEvolution(void);
-unsigned char ShouldActivateGiantRat(void);
-void ActivateGiantRat(void);
 unsigned char ShouldActivateGrenMajuDaEiza(void);
 void ActivateGrenMajuDaEiza(void);
 unsigned char ShouldActivateDesFeralImp(void);
@@ -220,19 +215,9 @@ static const PermanentEffectOverride sPermanentEffectOverrides[] __attribute__((
     .activate = ActivateTheTyrantNeptune,
   },
   {
-    .cardId = PETEN_THE_DARK_CLOWN,
-    .shouldActivate = ShouldActivatePetenTheDarkClown,
-    .activate = ActivatePetenTheDarkClown,
-  },
-  {
     .cardId = YUBEL,
     .shouldActivate = ShouldActivateYubelEvolution,
     .activate = ActivateYubelEvolution,
-  },
-  {
-    .cardId = GIANT_RAT,
-    .shouldActivate = ShouldActivateGiantRat,
-    .activate = ActivateGiantRat,
   },
   {
     .cardId = GREN_MAJU_DA_EIZA,

@@ -1397,3 +1397,67 @@ const struct TimedDuelLayout sScreenshotLayout_ArcanaForceI APPEND_RODATA = {
   2,
   CARD_NONE,
 };
+
+/* GIANT RAT (--layout 53): Giant Rat (EARTH, Level 4, ATK 1400) is face-up in Attack Position in the player's monster row (board
+ * row 2, col 0). The opponent has Dark Magician (ATK 2500, no effect) face-up in Attack Position (board row 1, col 0). Both hands
+ * and both graveyards are empty. playerDeckTop: Dark Magician on top (not EARTH), then Giant Rat (EARTH, ATK 1400 <= 1500); index 0
+ * is the top card. The new skeleton entry (ON_BATTLE_DESTROYED, SK_SPECIAL_SUMMON from the Deck, EARTH, atk_max 1500, Attack
+ * Position) skips the Dark Magician and takes the Giant Rat. turnNumber 2: the layout starts on the player's turn. Inputs: wait
+ * 900, A (banner), UP UP to the player's monster row, A on Giant Rat, A (Attack), A on Dark Magician (battle: Giant Rat is destroyed,
+ * the player takes 1100: 8000 -> 6900). The summon resolves after the battle (A through the popups). Expect Giant Rat in the
+ * player's Graveyard, a second Giant Rat Special Summoned in Attack Position in the player's monster row, and the Deck 35 -> 34. */
+const struct TimedDuelLayout sScreenshotLayout_GiantRat APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(DARK_MAGICIAN), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(GIANT_RAT), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+  { DARK_MAGICIAN, GIANT_RAT },
+};
+
+/* PETEN THE DARK CLOWN (--layout 54): Peten (SHADOW Spellcaster, Level 4, ATK 500 / DEF 1200) is face-up in Attack Position in the
+ * player's monster row (board row 2, col 0). The opponent has Dark Magician (ATK 2500, no effect) face-up in Attack Position (board
+ * row 1, col 0). Both hands and both graveyards are empty. playerDeckTop: Peten on top, then Kuriboh. The new skeleton entry
+ * (ON_SENT_TO_GY) banishes the Peten from the Graveyard as its cost (SK_BANISH zone GRAVEYARD, exact) and then Special Summons a Peten
+ * from the hand or the Deck. turnNumber 2: the layout starts on the player's turn. Inputs: wait 900, A (banner), UP UP to the
+ * player's monster row, A on Peten, A (Attack), A on Dark Magician (battle: Peten is destroyed, the player takes 2000: 8000 ->
+ * 6000). The effect resolves after the battle (A through the popups). Expect Peten banished from the player's Graveyard (the
+ * Graveyard stays empty), a Peten Special Summoned from the Deck in Attack Position, and the Deck 35 -> 34. */
+const struct TimedDuelLayout sScreenshotLayout_PetenTheDarkClown APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(DARK_MAGICIAN), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(PETEN_THE_DARK_CLOWN), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+  { PETEN_THE_DARK_CLOWN, KURIBOH },
+};

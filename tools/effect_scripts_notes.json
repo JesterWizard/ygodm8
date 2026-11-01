@@ -2152,6 +2152,18 @@
         "entry": "ON_SENT_TO_GY",
         "note": "NL2: as Sangan, with DEF 1500 or less (def_max) and the Witch's name for the lock. Replaces the legacy draw-1 hook and its battle-finish defer."
       }
+    ],
+    "GIANT_RAT": [
+      {
+        "entry": "ON_BATTLE_DESTROYED",
+        "note": "C1a: when destroyed by battle (the ON_BATTLE_DESTROY event, battle_damage_hooks.c, emitted before the card is sent to the GY), Special Summon 1 EARTH monster with 1500 or less ATK from the Deck, in Attack Position (SK_SPECIAL_SUMMON from DECK, filter attribute EARTH, atk_max 1500, position ATTACK). Not optional: the text has no 'You can' limit on the summon, and no OPT flag is set. Legacy only summoned another Giant Rat (ShouldActivateGiantRat / ActivateGiantRat, permanent_effects/giant_rat.c), which is removed, with its sPermanentEffectOverrides row, MarkGiantRatBattleDestruction and the battle-finish defer."
+      }
+    ],
+    "PETEN_THE_DARK_CLOWN": [
+      {
+        "entry": "ON_SENT_TO_GY",
+        "note": "C1a: any send of this card to the GY (no from, no cause), not optional, no OPT flag. The cost is the banish from the GY: SK_BANISH who SELF, zone GRAVEYARD, count 1, exact (EFFECT_STEP_EXACT), filter card_id PETEN. The banish takes the topmost matching GY entry (BanishGraveyardFor scans from the top; a send pushes the card on top), which is the copy just sent when it is the newest. Then SK_SPECIAL_SUMMON from HAND and DECK (the hand before the Deck), card_id PETEN. The gate (EffectCond_SkeletonGate) checks every step before anything runs, so with no Peten in the hand or Deck the row does not fire and nothing is banished. Replaces the legacy permanent_effects/peten_the_dark_clown.c, its sPermanentEffectOverrides row and the battle-finish defer."
+      }
     ]
   }
 }

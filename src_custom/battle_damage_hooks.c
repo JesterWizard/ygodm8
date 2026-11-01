@@ -6,7 +6,6 @@
 #include "effect_events.h"
 #include "card.h"
 #include "elemental_hero_flash.h"
-#include "giant_rat.h"
 #include "graveyard_effects.h"
 #include "the_unhappy_maiden.h"
 #include "mad_sword_beast.h"
@@ -477,7 +476,6 @@ void CheckGraveyardAndLoserFlags__Replacement(void) {
       if (CardDefersGraveyardEffectUntilBattleFinish(zone->id))
         gDeferGraveyardDrawBattleResolve = TRUE;
       MarkElementalHeroFlashBattleDestruction(zone->id);
-      MarkGiantRatBattleDestruction(DUEL_PLAYER, zone->id);
       MarkElementalHeroCoreDestroyedFromField(zone);
       MarkTheSupremacySunDestroyedFromField(zone);
       EffectEvent_EmitSimple(EFFECT_EVENT_ON_BATTLE_DESTROY, zone->id, zone);
@@ -501,7 +499,6 @@ void CheckGraveyardAndLoserFlags__Replacement(void) {
       if (CardDefersGraveyardEffectUntilBattleFinish(zone->id))
         gDeferGraveyardDrawBattleResolve = TRUE;
       MarkElementalHeroFlashBattleDestruction(zone->id);
-      MarkGiantRatBattleDestruction(DUEL_OPPONENT, zone->id);
       MarkElementalHeroCoreDestroyedFromField(zone);
       MarkTheSupremacySunDestroyedFromField(zone);
       EffectEvent_EmitSimple(EFFECT_EVENT_ON_BATTLE_DESTROY, zone->id, zone);

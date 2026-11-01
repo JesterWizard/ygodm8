@@ -48,8 +48,7 @@ void MarkGraveyardSendFromField(void)
 
 u8 CardDefersGraveyardEffectUntilBattleFinish(u16 cardId)
 {
-  return cardId == ELEMENTAL_HERO_FLASH || cardId == PETEN_THE_DARK_CLOWN
-      || cardId == GIANT_RAT
+  return cardId == ELEMENTAL_HERO_FLASH
       || cardId == ELEMENTAL_HERO_CORE || cardId == YUBEL;
 }
 

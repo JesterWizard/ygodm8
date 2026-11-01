@@ -8006,6 +8006,16 @@
         ]
       }
     ],
+    "converted": [
+      {
+        "commit": "uncommitted (C1a)",
+        "cards_converted": [
+          "GIANT_RAT",
+          "PETEN_THE_DARK_CLOWN"
+        ],
+        "note": "Converted to ON_BATTLE_DESTROYED (Giant Rat) and ON_SENT_TO_GY (Peten) entries with no new block; the legacy permanent_effects files, override rows and battle-finish defer entries are removed."
+      }
+    ],
     "notes": "The cards listed under a built block are converted, but other cards in that block's family may still be blocked by another block; see the README section \"Building blocks pass (2026-11-01)\"."
   }
 }

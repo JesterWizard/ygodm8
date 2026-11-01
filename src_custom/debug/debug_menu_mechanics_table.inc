@@ -102,3 +102,7 @@
                            sShot_Title_Yowie, NULL, NULL, CARD_NONE)
   MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_ArcanaForceI, DUELIST_TRISTAN_092,
                            sShot_Title_ArcanaForceI, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_GiantRat, DUELIST_TRISTAN_092,
+                           sShot_Title_GiantRat, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PetenTheDarkClown, DUELIST_TRISTAN_092,
+                           sShot_Title_PetenTheDarkClown, NULL, NULL, CARD_NONE)
