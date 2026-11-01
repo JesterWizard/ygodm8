@@ -331,9 +331,11 @@ SKELETON_SPECS = {
     # No arguments. SK_NEGATE is only legal in an ON_OPP_ACTIVATE or TRAP_ON_OPP_SPELL entry (see emit_steps).
     "SK_DESTROY_SELF": {"keys": set(), "required": set(), "filter": False},
     "SK_NEGATE": {"keys": set(), "required": set(), "filter": False},
-    # Coin toss (no arguments): the NEXT step of the entry runs on heads only (50%, the game's RandRangeU8). It is handled by
-    # the script runner (effect_scripts.c), not by the skeleton ops. The next step must be a real step (see _expand_trigger_entry).
-    "SK_COIN": {"keys": set(), "required": set(), "filter": False},
+    # Coin toss (50%, the game's RandRangeU8). The steps after it form two branches: heads (the "heads" count of steps, 1..4,
+    # default 1) and tails (the "tails" count after them, 0..4, default 0). Heads runs its branch and skips the tails branch;
+    # tails does the reverse; steps after both run either way. Handled by the script runner (effect_scripts.c) and the target
+    # gate (effect_skeleton_triggers.c), not by the skeleton ops. Encoded by _coin_args; checked by _check_coin_branches.
+    "SK_COIN": {"keys": {"heads", "tails"}, "required": set(), "filter": False},
     # No arguments. Only in a TRAP_ON_ATTACK trigger entry: it marks the trap as the one that negates the
     # declared attack (see emit_steps and effect_skeleton_ops.c).
     "SK_NEGATE_ATTACK": {"keys": set(), "required": set(), "filter": False},
@@ -1356,10 +1358,56 @@ def render_equip_table(scripts: list[dict], card_ids: dict[str, int]) -> list[st
     return lines
 
 
+COIN_HEADS_RANGE = (1, 4)  # SK_COIN "heads": steps after the toss that run on heads
+COIN_TAILS_RANGE = (0, 4)  # SK_COIN "tails": steps after the heads steps that run on tails
+
+
+def _coin_branch_counts(step: dict, where: str) -> tuple[int, int]:
+    """(heads, tails) of an SK_COIN: the keys are heads (default 1) and tails (default 0), integers in their ranges."""
+    unknown = set(step) - {"op", "heads", "tails"}
+    if unknown:
+        raise SystemExit(f"{where}: unknown keys {sorted(unknown)} (SK_COIN takes heads and tails only)")
+    counts = []
+    for name, default, (lo, hi) in (("heads", 1, COIN_HEADS_RANGE), ("tails", 0, COIN_TAILS_RANGE)):
+        val = step.get(name, default)
+        if isinstance(val, bool) or not isinstance(val, int) or not lo <= val <= hi:
+            raise SystemExit(f"{where}: {name} must be an integer {lo}..{hi}, got {val!r}")
+        counts.append(val)
+    return counts[0], counts[1]
+
+
+def _coin_args(step: dict, where: str) -> tuple[str, str, str, str, str]:
+    """SK_COIN encoding: a0 = tails count (0 today), a1 = heads count - 1 (0 today), so the default row is unchanged."""
+    heads, tails = _coin_branch_counts(step, where)
+    return str(tails), str(heads - 1), "0", "0", "0"
+
+
+def _check_coin_branches(steps: list[dict], where: str) -> None:
+    """Each SK_COIN needs heads + tails steps after it, none of them a coin, a SK_DESTROY_SELF or END. The branches
+    are the steps after the coin in order: heads first, then tails. Steps after both branches are not checked here."""
+    for idx, st in enumerate(steps):
+        if st.get("op") != "SK_COIN":
+            continue
+        heads, tails = _coin_branch_counts(st, where)
+        branch = steps[idx + 1: idx + 1 + heads + tails]
+        if len(branch) < heads + tails:
+            raise SystemExit(f"{where}: SK_COIN needs {heads + tails} step(s) after it (heads {heads}, tails {tails}); "
+                             f"the entry has {len(steps) - idx - 1} after the coin")
+        for b in branch:
+            if b.get("op") == "SK_COIN":
+                raise SystemExit(f"{where}: SK_COIN cannot be inside a heads or tails branch")
+            if b.get("op") == "SK_DESTROY_SELF":
+                raise SystemExit(f"{where}: SK_DESTROY_SELF cannot be inside a heads or tails branch (it ends the entry)")
+            if b.get("op") == "END":
+                raise SystemExit(f"{where}: END cannot be inside a heads or tails branch")
+
+
 def _skeleton_args(step: dict, card_id: str, filters: FilterTable,
                    trigger: Optional[str] = None) -> tuple[str, str, str, str, str]:
     """(a0, a1, a2, s0, filter index) for an SK_ step; enforces the per-op key table."""
     op = step["op"]
+    if op == "SK_COIN":
+        return _coin_args(step, f"scripts ({card_id}) {op}")
     if op == "SK_BIND":
         return _bind_args(step, card_id, filters)
     if op == "SK_TRIBUTE":
@@ -1781,6 +1829,7 @@ def _expand_trigger_entry(s: dict, where: str) -> dict:
     if not isinstance(steps, list) or not all(isinstance(st, dict) for st in steps):
         raise SystemExit(f"{where}: steps must be a list of objects")
     _check_prior_count_position(steps, where)
+    _check_coin_branches(steps, where)
     ops = [st.get("op") for st in steps]
     if "END" in ops:
         raise SystemExit(f"{where}: END is appended by the generator; remove it")
@@ -1803,13 +1852,6 @@ def _expand_trigger_entry(s: dict, where: str) -> dict:
     for idx, st in enumerate(steps):
         if st.get("op") == "SK_ATK_SCALE" and st.get("factor") == "ZERO" and st.get("target") != ATK_ZERO_TARGET:
             raise SystemExit(f"{where}: factor ZERO is only for target {ATK_ZERO_TARGET} (the battle's attacker)")
-        if st.get("op") == "SK_COIN":
-            nxt = steps[idx + 1] if idx + 1 < len(steps) else None
-            if nxt is None or nxt.get("op") in ("SK_COIN", "SK_DESTROY_SELF", "END"):
-                raise SystemExit(f"{where}: SK_COIN must be followed by the step that runs on heads (not another "
-                                 f"SK_COIN, SK_DESTROY_SELF or the end of the entry)")
-            if set(st) - {"op"}:
-                raise SystemExit(f"{where}: SK_COIN takes no keys")
     if "SK_BIND" in ops:
         binds = [st for st in steps if st.get("op") == "SK_BIND"]
         if any("until" in st for st in binds):
@@ -3663,6 +3705,7 @@ def check_skeleton_sample() -> int:
     check_position_token_rejections()
     check_counter_rejections()
     check_bind_rejections()
+    check_coin_branches()
     check_trap_window_rejections()
     check_manual_trap()
     check_sent_to_gy_and_atk_scale()
@@ -3748,6 +3791,85 @@ def check_bind_rejections() -> None:
     if len(rows) != 1 or "EFFECT_FLAG_STAYS_ON_FIELD" not in rows[0].flags:
         raise SystemExit(f"SK_BIND sample registry row lacks EFFECT_FLAG_STAYS_ON_FIELD: {rows}")
     print(f"SK_BIND rejections ok ({len(BIND_REJECTS)} cases)")
+
+
+# SK_COIN heads / tails branches: valid shapes and the exact row each one encodes (a0 = tails, a1 = heads - 1), then the
+# rejected shapes, each with a fragment of the SystemExit message.
+COIN_TAILS_SAMPLES = [
+    ({"cardId": "CUP_OF_ACE", "kind": "SPELL", "trigger": "ACTIVATE",
+      "steps": [{"op": "SK_COIN"}, {"op": "SK_DRAW", "who": "SELF", "count": 1}]},
+     "{ EFFECT_SCRIPT_SK_COIN, 0, 0, 0, 0, 0 }"),
+    ({"cardId": "CUP_OF_ACE", "kind": "SPELL", "trigger": "ACTIVATE",
+      "steps": [{"op": "SK_COIN", "heads": 1, "tails": 1}, {"op": "SK_DRAW", "who": "SELF", "count": 2},
+                {"op": "SK_DRAW", "who": "OPP", "count": 2}]},
+     "{ EFFECT_SCRIPT_SK_COIN, 1, 0, 0, 0, 0 }"),
+    ({"cardId": "CUP_OF_ACE", "kind": "SPELL", "trigger": "ACTIVATE",
+      "steps": [{"op": "SK_COIN", "heads": 3}, {"op": "SK_DRAW", "who": "SELF", "count": 1},
+                {"op": "SK_DRAW", "who": "SELF", "count": 1}, {"op": "SK_DRAW", "who": "OPP", "count": 1}]},
+     "{ EFFECT_SCRIPT_SK_COIN, 0, 2, 0, 0, 0 }"),
+    ({"cardId": "CUP_OF_ACE", "kind": "SPELL", "trigger": "ACTIVATE",
+      "steps": [{"op": "SK_COIN", "heads": 2, "tails": 2}, {"op": "SK_DRAW", "who": "SELF", "count": 1},
+                {"op": "SK_DRAW", "who": "SELF", "count": 1}, {"op": "SK_DRAW", "who": "OPP", "count": 1},
+                {"op": "SK_DRAW", "who": "OPP", "count": 1}, {"op": "SK_DRAW", "who": "BOTH", "count": 1}]},
+     "{ EFFECT_SCRIPT_SK_COIN, 2, 1, 0, 0, 0 }"),
+]
+COIN_TAILS_REJECTS = [
+    ({"cardId": "CUP_OF_ACE", "kind": "SPELL", "trigger": "ACTIVATE", "steps": [{"op": "SK_COIN"}]},
+     "SK_COIN needs 1 step(s) after it"),
+    ({"cardId": "CUP_OF_ACE", "kind": "SPELL", "trigger": "ACTIVATE",
+      "steps": [{"op": "SK_COIN", "heads": 2, "tails": 1}, {"op": "SK_DRAW", "who": "SELF", "count": 1},
+                {"op": "SK_DRAW", "who": "OPP", "count": 1}]},
+     "SK_COIN needs 3 step(s) after it"),
+    ({"cardId": "CUP_OF_ACE", "kind": "SPELL", "trigger": "ACTIVATE",
+      "steps": [{"op": "SK_COIN", "tails": 1}, {"op": "SK_DRAW", "who": "SELF", "count": 1}]},
+     "SK_COIN needs 2 step(s) after it"),
+    ({"cardId": "CUP_OF_ACE", "kind": "SPELL", "trigger": "ACTIVATE",
+      "steps": [{"op": "SK_COIN", "heads": 0}, {"op": "SK_DRAW", "who": "SELF", "count": 1}]},
+     "heads must be an integer 1..4"),
+    ({"cardId": "CUP_OF_ACE", "kind": "SPELL", "trigger": "ACTIVATE",
+      "steps": [{"op": "SK_COIN", "heads": 5}, {"op": "SK_DRAW", "who": "SELF", "count": 1}]},
+     "heads must be an integer 1..4"),
+    ({"cardId": "CUP_OF_ACE", "kind": "SPELL", "trigger": "ACTIVATE",
+      "steps": [{"op": "SK_COIN", "tails": 5}, {"op": "SK_DRAW", "who": "SELF", "count": 1}]},
+     "tails must be an integer 0..4"),
+    ({"cardId": "CUP_OF_ACE", "kind": "SPELL", "trigger": "ACTIVATE",
+      "steps": [{"op": "SK_COIN", "tails": True}, {"op": "SK_DRAW", "who": "SELF", "count": 1}]},
+     "tails must be an integer 0..4"),
+    ({"cardId": "CUP_OF_ACE", "kind": "SPELL", "trigger": "ACTIVATE",
+      "steps": [{"op": "SK_COIN", "who": "SELF"}, {"op": "SK_DRAW", "who": "SELF", "count": 1}]},
+     "SK_COIN takes heads and tails only"),
+    ({"cardId": "CUP_OF_ACE", "kind": "SPELL", "trigger": "ACTIVATE",
+      "steps": [{"op": "SK_COIN"}, {"op": "SK_COIN"}, {"op": "SK_DRAW", "who": "SELF", "count": 1}]},
+     "SK_COIN cannot be inside a heads or tails branch"),
+    ({"cardId": "CUP_OF_ACE", "kind": "SPELL", "trigger": "ACTIVATE",
+      "steps": [{"op": "SK_COIN", "heads": 1, "tails": 1}, {"op": "SK_DRAW", "who": "SELF", "count": 1},
+                {"op": "SK_COIN"}, {"op": "SK_DRAW", "who": "OPP", "count": 1}]},
+     "SK_COIN cannot be inside a heads or tails branch"),
+    ({"cardId": "CUP_OF_ACE", "kind": "SPELL", "trigger": "ACTIVATE",
+      "steps": [{"op": "SK_COIN", "heads": 1, "tails": 1}, {"op": "SK_DRAW", "who": "SELF", "count": 1},
+                {"op": "SK_DESTROY_SELF"}]},
+     "SK_DESTROY_SELF cannot be inside a heads or tails branch"),
+    ({"cardId": "CUP_OF_ACE", "kind": "SPELL", "trigger": "ACTIVATE",
+      "steps": [{"op": "SK_COIN"}, {"op": "SK_DESTROY_SELF"}, {"op": "SK_DRAW", "who": "SELF", "count": 1}]},
+     "SK_DESTROY_SELF cannot be inside a heads or tails branch"),
+]
+
+
+def check_coin_branches() -> None:
+    """SK_COIN heads / tails: each valid shape renders its encoded row; each rejected shape raises with its fragment."""
+    for entry, row in COIN_TAILS_SAMPLES:
+        text = render_scripts_table([entry], "in-memory coin sample")
+        if row not in text:
+            raise SystemExit(f"coin sample {entry['steps'][0]}: row {row} not rendered")
+    for entry, fragment in COIN_TAILS_REJECTS:
+        try:
+            render_scripts_table([entry], "in-memory coin rejection")
+        except SystemExit as exc:
+            if fragment not in str(exc):
+                raise SystemExit(f"SK_COIN {entry['steps']}: message {exc} lacks {fragment!r}")
+            continue
+        raise SystemExit(f"SK_COIN {entry['steps']} was accepted; it must be rejected")
+    print(f"SK_COIN branches ok ({len(COIN_TAILS_SAMPLES)} shapes, {len(COIN_TAILS_REJECTS)} rejections)")
 
 
 # Two effects on one card: the first entry keeps s<CARD>Steps, the second gets s<CARD>_2Steps.

@@ -27286,7 +27286,7 @@
         "pages": "Toss a coin: Heads: Draw 2 cards. Tails: Your opponent draws 2 cards."
       },
       "effect_texts": {
-        "popup_1": "Coin toss: Heads you draw 2; Tails opponent draws 2."
+        "popup_1": "Toss a coin: Heads: Draw 2 cards. Tails: Your opponent draws 2 cards."
       }
     },
     {
@@ -34823,7 +34823,7 @@
         "pages": "Toss a coin. Heads: destroy all opp monsters. Tails: destroy all monsters you control."
       },
       "effect_texts": {
-        "popup_1": "Toss a coin. Heads: destroy all opponent's monsters. Tails: destroy all monsters you control."
+        "popup_1": "Toss a coin. Heads: destroy all opp monsters. Tails: destroy all monsters you control."
       }
     },
     {

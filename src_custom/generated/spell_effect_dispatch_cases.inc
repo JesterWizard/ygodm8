@@ -158,9 +158,6 @@
     case CREATURE_SWAP:
       EffectCreatureSwap();
       return;
-    case CUP_OF_ACE:
-      EffectCUP_OF_ACE();
-      return;
     case CYBERNETIC_FUSION_SUPPORT:
       EffectCyberneticFusionSupport();
       return;
@@ -545,9 +542,6 @@
     case PARALLEL_WORLD_FUSION:
       EffectPARALLEL_WORLD_FUSION();
       return;
-    case PENTACLE_OF_ACE:
-      EffectPENTACLE_OF_ACE();
-      return;
     case POISON_OF_THE_OLD_MAN:
       EffectPOISON_OF_THE_OLD_MAN();
       return;
@@ -649,9 +643,6 @@
       return;
     case SPELL_ECONOMICS:
       EffectSpellEconomics();
-      return;
-    case SUIT_OF_SWORD_X:
-      EffectSUIT_OF_SWORD_X();
       return;
     case SUPREME_KINGS_CASTLE:
       EffectSUPREME_KINGS_CASTLE();

@@ -131,7 +131,8 @@ enum EffectScriptStepOp {
   /* Doubles or halves the final ATK of face-up monsters (a1 = EFFECT_ATK_*, a2 = count). ATTACKER form: the attacker, once per
    * source (effect_atk_scale.c). Lasts while the monster stays (ATTACKER: while the source stays too). */
   EFFECT_SCRIPT_SK_ATK_SCALE,
-  /* Coin toss (no args): the next step runs on heads only. Tails skips it (effect_scripts.c, EffectScript_RunAsCancellable). */
+  /* Coin toss: a1 + 1 steps after it run on heads and a0 steps run on tails (the heads steps are skipped on tails). Tails 0
+   * and heads 1 is the old one-step coin. effect_scripts.c (EffectScript_RunAsCancellable) and the gate in effect_skeleton_triggers.c. */
   EFFECT_SCRIPT_SK_COIN,
   /* Puts cards from a duelist's hand on top of that duelist's Deck, then shuffles it (a0 = who, a2 = count, filter; zone HAND
    * only). Automatic choice, the first matching card by column. effect_skeleton_ops.c. */

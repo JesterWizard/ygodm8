@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `906` effects
+- `903` effects
 
 ## Tally
 
@@ -373,7 +373,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Brionac Dragon Of The Ice Barrier` | `src_custom/activated_effects/brionac_dragon_of_the_ice_barrier.c` |
 | `trap_effects` | `Chain Material` | `src_custom/trap_effects/chain_material.c` |
 | `activated_effects` | `Colossal Fighter` | `src_custom/activated_effects/colossal_fighter.c` |
-| `spell_effects` | `Cup Of Ace` | `src_custom/spell_effects/cup_of_ace.c` |
 | `activated_effects` | `Cyber Slash Harpie Lady` | `src_custom/activated_effects/cyber_slash_harpie_lady.c` |
 | `trap_effects` | `Damage Reptile` | `src_custom/trap_effects/damage_reptile.c` |
 | `spell_effects` | `Dark Calling` | `src_custom/spell_effects/dark_calling.c` |
@@ -630,7 +629,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `battle_effects` | `Neo Spacian Twinkle Moss` | `src_custom/battle_effects/neo_spacian_twinkle_moss.c` |
 | `spell_effects` | `Nex` | `src_custom/spell_effects/nex.c` |
 | `trap_effects` | `Next` | `src_custom/trap_effects/next.c` |
-| `spell_effects` | `Pentacle Of Ace` | `src_custom/spell_effects/pentacle_of_ace.c` |
 | `activated_effects` | `Punishment Dragon` | `src_custom/activated_effects/punishment_dragon.c` |
 | `activated_effects` | `Raiden Hand Of The Lightsworn` | `src_custom/activated_effects/raiden_hand_of_the_lightsworn.c` |
 | `spell_effects` | `Realm Of Light` | `src_custom/spell_effects/realm_of_light.c` |
@@ -640,7 +638,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Rinyan Lightsworn Rogue` | `src_custom/activated_effects/rinyan_lightsworn_rogue.c` |
 | `activated_effects` | `Ryko Twilightsworn Fighter` | `src_custom/activated_effects/ryko_twilightsworn_fighter.c` |
 | `spell_effects` | `Solar Recharge` | `src_custom/spell_effects/solar_recharge.c` |
-| `spell_effects` | `Suit Of Sword X` | `src_custom/spell_effects/suit_of_sword_x.c` |
 | `activated_effects` | `Test Bear` | `src_custom/activated_effects/test_bear.c` |
 | `activated_effects` | `Test Tiger` | `src_custom/activated_effects/test_tiger.c` |
 | `trap_effects` | `Thumbs Down` | `src_custom/trap_effects/thumbs_down.c` |

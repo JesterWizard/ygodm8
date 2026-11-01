@@ -1943,6 +1943,18 @@
         "entry": "IGNITION",
         "note": "Deviation: \"Tribute this card\" is SK_SEND_SELF_TO_GY (sent to the GY as the cost; not a Tribute). The Neo-Spacian is taken from the hand first, then the Deck (the first zone with a match), as the legacy C did; it is not a player choice. The gate needs Neo Space face-up on either side of the field (card_on_field, who BOTH) and a summon target in the hand or Deck; the zone this card frees counts for the summon. The legacy C had no once-per-turn limit, and the real card has none, so the entry sets \"opt\": false. The cost sends this card itself, so each copy acts once."
       }
+    ],
+    "CUP_OF_ACE": [
+      {
+        "entry": "ACTIVATE",
+        "note": "Deviation: Second Coin Toss cannot redo this toss. The legacy C flipped through SecondCoinToss_Flip, which allowed one redo; SK_COIN is a plain 50% toss, as Fairy Box's coin already is. The coin is the same RNG, so the odds and the draws are unchanged. Heads draws for the activating player; tails draws for the opponent."
+      }
+    ],
+    "SUIT_OF_SWORD_X": [
+      {
+        "entry": "ACTIVATE",
+        "note": "Deviation: the monsters are destroyed by SK_DESTROY (count ALL, the destroy events fire) rather than sent to the GY silently as the legacy C did with Duel_DestroyAllMonstersMatching. Gods are still skipped. Heads destroys the opponent's monsters, tails the activating player's; with only one side holding monsters, the other branch does nothing."
+      }
     ]
   }
 }

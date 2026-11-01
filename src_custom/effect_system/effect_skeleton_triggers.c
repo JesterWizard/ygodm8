@@ -554,7 +554,31 @@ u8 EffectCond_SkelTrapDamageTaken(struct EffectCtx *ctx)
   return TrapEventFor(ctx, ev->controller, FALSE);
 }
 
-/* ACTIVATE / IGNITION: the script gate passes and every targeting step can find a target. */
+/* One branch of an SK_COIN (count steps from index "from"): TRUE when it has steps and each one has a target, checked in order
+ * as the earlier branch steps leave the board. *outFreed is set when a step of the branch frees a monster zone. A branch
+ * with no steps (tails 0) has no target. */
+static u8 CoinBranchHasTargets(const struct EffectScript *script, const struct EffectRunCtx *run, u8 from, u8 count,
+                               u8 monsterZoneFreed, u8 *outFreed)
+{
+  u8 k;
+  u8 freed = monsterZoneFreed;
+
+  *outFreed = FALSE;
+  if (count == 0 || (u16)from + count > script->stepCount)
+    return FALSE;
+  for (k = from; k < (u8)(from + count); k++) {
+    if (!EffectSkeleton_StepHasTargetAfter(&script->steps[k], run, freed))
+      return FALSE;
+    if (EffectSkeleton_StepFreesMonsterZone(&script->steps[k], run))
+      freed = TRUE;
+  }
+  *outFreed = freed && !monsterZoneFreed;
+  return TRUE;
+}
+
+/* ACTIVATE / IGNITION: the script gate passes and every targeting step can find a target. An SK_COIN has two branches (the
+ * heads steps, then the tails steps). The steps outside both must have targets, and at least one branch must have its
+ * targets: a branch without a target does nothing if the coin lands on it. */
 u8 EffectCond_SkeletonGate(struct EffectCtx *ctx)
 {
   const struct EffectScript *script;
@@ -570,8 +594,29 @@ u8 EffectCond_SkeletonGate(struct EffectCtx *ctx)
   /* Each step is checked against the board as the earlier steps leave it: a monster the entry sends to the GY
    * (SK_SEND_SELF_TO_GY) frees its zone for a later SK_SPECIAL_SUMMON. */
   for (i = 0; i < script->stepCount; i++) {
+    u8 headsFreed = FALSE;
+    u8 tailsFreed = FALSE;
+    u8 headsOk;
+    u8 tailsOk;
+    u8 heads;
+    u8 tails;
+
     if (script->steps[i].op == EFFECT_SCRIPT_END)
       break;
+    if (script->steps[i].op == EFFECT_SCRIPT_SK_COIN) {
+      /* a1 + 1 heads steps, then a0 tails steps (the runner's encoding). The generator checks they exist. */
+      heads = (u8)(script->steps[i].a1 + 1);
+      tails = script->steps[i].a0;
+      headsOk = CoinBranchHasTargets(script, &run, (u8)(i + 1), heads, monsterZoneFreed, &headsFreed);
+      tailsOk = CoinBranchHasTargets(script, &run, (u8)(i + 1 + heads), tails, monsterZoneFreed, &tailsFreed);
+      if (!headsOk && !tailsOk)
+        return FALSE;
+      /* A branch that can pass frees its zone for the steps after both branches (a tails-0 entry keeps the heads freeing). */
+      if ((headsOk && headsFreed) || (tailsOk && tailsFreed))
+        monsterZoneFreed = TRUE;
+      i = (u8)(i + heads + tails);
+      continue;
+    }
     if (!EffectSkeleton_StepHasTargetAfter(&script->steps[i], &run, monsterZoneFreed))
       return FALSE;
     if (EffectSkeleton_StepFreesMonsterZone(&script->steps[i], &run))

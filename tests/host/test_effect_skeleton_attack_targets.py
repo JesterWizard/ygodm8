@@ -183,12 +183,12 @@ class TestGeneratorRejections(unittest.TestCase):
 
     def test_coin_must_be_followed_by_a_step(self):
         self._rejects([{"cardId": "FAIRY_BOX", "kind": "TRAP", "trigger": "TRAP_ON_ATTACK", "stays_on_field": True,
-                        "steps": [{"op": "SK_COIN"}]}], "SK_COIN must be followed by the step that runs on heads")
+                        "steps": [{"op": "SK_COIN"}]}], "SK_COIN needs 1 step(s) after it")
 
     def test_coin_takes_no_keys(self):
         self._rejects([{"cardId": "FAIRY_BOX", "kind": "TRAP", "trigger": "TRAP_ON_ATTACK", "stays_on_field": True,
                         "steps": [{"op": "SK_COIN", "who": "SELF"}, {"op": "SK_DRAW", "who": "SELF", "count": 1}]}],
-                      "SK_COIN takes no keys")
+                      "SK_COIN takes heads and tails only")
 
     def test_zero_factor_is_only_for_the_attacker(self):
         self._rejects([{"cardId": "FAIRY_BOX", "kind": "TRAP", "trigger": "TRAP_ON_ATTACK", "stays_on_field": True,
@@ -295,11 +295,17 @@ class TestAttackSourceChecks(unittest.TestCase):
         self.assertIn("EFFECT_FILTER_EXCLUDE_SELF", grant)
         self.assertIn("GetTypeGroup(grant->cardId) == TYPE_GROUP_MONSTER", text)
 
+    def test_coin_gate_reads_the_heads_and_tails_branches(self):
+        text = _squash(_read(ROOT / "src_custom" / "effect_system" / "effect_skeleton_triggers.c"))
+        self.assertIn("if (!headsOk && !tailsOk)", text)  # at least one branch has its targets
+        self.assertIn("CoinBranchHasTargets(script, &run, (u8)(i + 1 + heads), tails, monsterZoneFreed, &tailsFreed)", text)
+        self.assertIn("i = (u8)(i + heads + tails);", text)  # the branch steps are not checked as plain steps
+
     def test_coin_op_is_run_by_the_script_runner_before_each_step(self):
         text = _squash(_read(EFFECT_SCRIPTS_C))
         self.assertIn("if (script->steps[i].op == EFFECT_SCRIPT_SK_COIN)", text)
-        self.assertIn("coinTails = RandRangeU8(0, 1) != 0;", text)
-        self.assertIn("if (coinTails)", text)
+        self.assertIn("if (RandRangeU8(0, 1) != 0) {", text)
+        self.assertIn("if (i >= skipFrom && i < skipTo)", text)
 
     def test_zero_factor_is_battle_only_and_undone_after_damage(self):
         text = _squash(_read(EFFECT_ATK_SCALE_C))

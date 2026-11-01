@@ -307,7 +307,8 @@ u8 EffectScript_RunAsCancellable(const struct EffectScript *script, const struct
   enum DuelActionResult result;
   u8 blocked = FALSE;
   u8 cancelled = FALSE;
-  u8 coinTails = FALSE;
+  u8 skipFrom = 0; /* the steps in [skipFrom, skipTo) are the branch the coin did not land on */
+  u8 skipTo = 0;
 
   if (outCancelled != NULL)
     *outCancelled = FALSE;
@@ -324,14 +325,22 @@ u8 EffectScript_RunAsCancellable(const struct EffectScript *script, const struct
     if (script->steps[i].op == EFFECT_SCRIPT_END)
       break;
     if (script->steps[i].op == EFFECT_SCRIPT_SK_COIN) {
-      /* Tails (50%, the game's RNG) skips the next step; heads runs it. The generator requires a step after it. */
-      coinTails = RandRangeU8(0, 1) != 0;
+      /* A 50% toss (the game's RNG). a1 + 1 steps follow on heads, a0 steps on tails (SK_COIN in effect_scripts_table.inc).
+       * Heads skips the tails steps, tails skips the heads steps. The generator checks the steps exist and hold no coin. */
+      u8 heads = (u8)(script->steps[i].a1 + 1);
+      u8 tails = script->steps[i].a0;
+
+      if (RandRangeU8(0, 1) != 0) {
+        skipFrom = (u8)(i + 1);
+        skipTo = (u8)(i + 1 + heads);
+      } else {
+        skipFrom = (u8)(i + 1 + heads);
+        skipTo = (u8)(skipFrom + tails);
+      }
       continue;
     }
-    if (coinTails) {
-      coinTails = FALSE;
+    if (i >= skipFrom && i < skipTo)
       continue;
-    }
 
     result = RunStep(script, &script->steps[i], run);
     if (result == DUEL_ACTION_CANCELLED) {

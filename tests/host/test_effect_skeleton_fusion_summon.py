@@ -75,7 +75,7 @@ def _steps_block(text: str, symbol: str) -> list[str]:
 class FusionSummonGeneratorTests(unittest.TestCase):
     def test_pilot_entry_is_the_nineteenth_from_last_script_and_has_no_comment(self):
         scripts = json.loads(_read(MANIFEST))["scripts"]
-        last = scripts[-74]  # CF1 appends five Chrysalis IGNITION entries after ATLANTEAN_MARKSMAN (five more); ARMED_DRAGON_LV3 and ATLANTEAN_MARKSMAN (appended after AMAZONESS_SPY) add two; PGU and AMAZONESS_SPY (appended after THE_SHALLOW_GRAVE) each add one; SSP2 appends three more after SURFACE (the last entry); SURFACE appends one more after OFFERING_TO_THE_SNAKE_DEITY (the last entry); TMA3 appends five more (after ICARUS_ATTACK); V5 appends nine more; V4 appends eight more; B2 appended the Gladius SK_EQUIP entry; B3 appends seven more after it; V1 appends ten; V2 appends ten; V3 appends nine
+        last = scripts[-77]  # COIN1 appends CUP_OF_ACE, PENTACLE_OF_ACE and SUIT_OF_SWORD_X after CHRYSALIS_PINNY (three more); CF1 appends five Chrysalis IGNITION entries after ATLANTEAN_MARKSMAN (five more); ARMED_DRAGON_LV3 and ATLANTEAN_MARKSMAN (appended after AMAZONESS_SPY) add two; PGU and AMAZONESS_SPY (appended after THE_SHALLOW_GRAVE) each add one; SSP2 appends three more after SURFACE (the last entry); SURFACE appends one more after OFFERING_TO_THE_SNAKE_DEITY (the last entry); TMA3 appends five more (after ICARUS_ATTACK); V5 appends nine more; V4 appends eight more; B2 appended the Gladius SK_EQUIP entry; B3 appends seven more after it; V1 appends ten; V2 appends ten; V3 appends nine
         self.assertEqual(last["cardId"], "DRAGONS_MIRROR")
         self.assertEqual(last["trigger"], "ACTIVATE")
         self.assertEqual(last["kind"], "SPELL")
@@ -206,9 +206,9 @@ class FusionSummonCTests(unittest.TestCase):
     def test_tally_row_is_removed_and_total_is_952(self):  # B2 removes the Gladius row (966 - 1)
         tally = _read(TALLY_MD)
         self.assertNotIn("dragons_mirror.c", tally)
-        self.assertIn("- `906` effects", tally)  # CF1 removes five Chrysalis rows (911 - 5); SSP2 removes three rows (916 - 3); V4 removes seven rows (938 - 7)  # V3 removes seven rows (945 - 7)  # V2 removes seven rows (952 - 7)  # V1 removes seven rows (959 - 7)
+        self.assertIn("- `903` effects", tally)  # COIN1 removes three rows (906 - 3); CF1 removes five Chrysalis rows (911 - 5); SSP2 removes three rows (916 - 3); V4 removes seven rows (938 - 7)  # V3 removes seven rows (945 - 7)  # V2 removes seven rows (952 - 7)  # V1 removes seven rows (959 - 7)
         rows = [line for line in tally.splitlines() if line.startswith("| `")]
-        self.assertEqual(len(rows), 906)  # SSP2 removes three rows (916 - 3); V4 removes seven rows (938 - 7)  # V3 removes seven rows (945 - 7)  # V2 removes seven rows
+        self.assertEqual(len(rows), 903)  # COIN1 removes three rows (906 - 3); SSP2 removes three rows (916 - 3); V4 removes seven rows (938 - 7)  # V3 removes seven rows (945 - 7)  # V2 removes seven rows
 
 
 class FusionSummonLayoutAndDocsTests(unittest.TestCase):
