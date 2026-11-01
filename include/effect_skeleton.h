@@ -87,11 +87,16 @@ enum EffectZone {
  * the monster the event names (EffectRunCtx.eventZone), not a who. Checked before who is read, as ATTACKER is. */
 #define EFFECT_STEP_EVENT 0x10
 
-/* a1 of SK_CHANGE_POSITION and SK_TOKEN: the battle position. TOGGLE (SK_CHANGE_POSITION only) flips each monster. */
+/* a1 of SK_CHANGE_POSITION and SK_TOKEN: the battle position. TOGGLE (SK_CHANGE_POSITION only) flips each monster.
+ * SK_CHANGE_POSITION only, 3..5: FACE_DOWN_DEFENSE sets a face-up monster face-down in Defense (a Set), and FACE_UP_ATTACK /
+ * FACE_UP_DEFENSE flip a face-down monster face-up into that position. Their targets are chosen in effect_skeleton_ops.c. */
 enum EffectPosition {
   EFFECT_POS_ATTACK = 0,
   EFFECT_POS_DEFENSE = 1,
-  EFFECT_POS_TOGGLE = 2
+  EFFECT_POS_TOGGLE = 2,
+  EFFECT_POS_FACE_DOWN_DEFENSE = 3,
+  EFFECT_POS_FACE_UP_ATTACK = 4,
+  EFFECT_POS_FACE_UP_DEFENSE = 5
 };
 
 /* s0 of SK_BANISH (zone GRAVEYARD or field) and SK_DISCARD, with "exact": true (a cost, who SELF): the step does nothing

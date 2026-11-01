@@ -118,9 +118,7 @@
 #include "r_righteous_justice.h"
 #include "valhalla_hall_of_the_fallen.h"
 #include "court_of_justice.h"
-#include "book_of_moon.h"
 #include "h_heated_heart.h"
-#include "book_of_taiyou.h"
 #include "de_fusion.h"
 #include "diffusion_wave_motion.h"
 #include "toll.h"
@@ -1172,36 +1170,6 @@ void HandlePlayerBackrowAction__Replacement(void) {
     return;
   }
 
-  if (IsBookOfMoonCard(id)) {
-    if (!FieldHasBookOfMoonTarget(gDuelCursor.currentY, gDuelCursor.currentX)) {
-      PlayMusic(SFX_FORBIDDEN);
-      gDuelCursor.state = 0;
-      DisplayCardInfoBar();
-      sub_8041E70(gDuelCursor.destY, gDuelCursor.currentY);
-      return;
-    }
-
-    BeginBookOfMoonTargeting(gDuelCursor.currentY, gDuelCursor.currentX);
-    DisplayCardInfoBar();
-    sub_8041E70(gDuelCursor.destY, gDuelCursor.currentY);
-    return;
-  }
-
-  if (IsBookOfTaiyouCard(id)) {
-    if (!FieldHasBookOfTaiyouTarget(gDuelCursor.currentY, gDuelCursor.currentX)) {
-      PlayMusic(SFX_FORBIDDEN);
-      gDuelCursor.state = 0;
-      DisplayCardInfoBar();
-      sub_8041E70(gDuelCursor.destY, gDuelCursor.currentY);
-      return;
-    }
-
-    BeginBookOfTaiyouTargeting(gDuelCursor.currentY, gDuelCursor.currentX);
-    DisplayCardInfoBar();
-    sub_8041E70(gDuelCursor.destY, gDuelCursor.currentY);
-    return;
-  }
-
   if (IsDeFusionCard(id)) {
     if (!FieldHasDeFusionTarget(gDuelCursor.currentY, gDuelCursor.currentX)) {
       PlayMusic(SFX_FORBIDDEN);
@@ -1978,12 +1946,6 @@ void HandleAButtonAction__Replacement(void)
     case DUEL_CURSOR_H_HEATED_HEART_TARGET:
       TrySelectHHeatedHeartTarget();
       break;
-    case DUEL_CURSOR_BOOK_OF_MOON_TARGET:
-      TrySelectBookOfMoonTarget();
-      break;
-    case DUEL_CURSOR_BOOK_OF_TAIYOU_TARGET:
-      TrySelectBookOfTaiyouTarget();
-      break;
     case DUEL_CURSOR_DE_FUSION_TARGET:
       TrySelectDeFusionTarget();
       break;
@@ -2079,12 +2041,6 @@ void HandleBButtonAction__Replacement(void)
       break;
     case DUEL_CURSOR_H_HEATED_HEART_TARGET:
       CancelHHeatedHeartTargeting();
-      break;
-    case DUEL_CURSOR_BOOK_OF_MOON_TARGET:
-      CancelBookOfMoonTargeting();
-      break;
-    case DUEL_CURSOR_BOOK_OF_TAIYOU_TARGET:
-      CancelBookOfTaiyouTargeting();
       break;
     case DUEL_CURSOR_DE_FUSION_TARGET:
       CancelDeFusionTargeting();

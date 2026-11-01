@@ -11,6 +11,8 @@
 #include "effect_scripts.h"
 #include "effect_skeleton.h"
 #include "expanded_card_hand.h"
+#include "aroma_jar.h"
+#include "flip_deck_search.h"
 #include "archlord_kristya.h"
 #include "ai_sim.h"
 #include "el_shaddoll_anoyatyllis.h"
@@ -1602,28 +1604,66 @@ static u16 CountDeckFor(u8 turnDuelist, u8 filter, const struct EffectRunCtx *ru
 
 /* ---- battle position (SK_CHANGE_POSITION) ------------------------------------------------ */
 
-/* A field monster the position op may change: face-up for effects, not a god, matching the filter, and not already
- * in the asked position (ATTACK / DEFENSE). TOGGLE takes every match. step is RunStep's copy (a1 bare). */
+/* A field monster the position op may change, not a god, matching the filter:
+ * ATTACK / DEFENSE / TOGGLE: face-up for effects, and (ATTACK / DEFENSE) not already in the asked position; TOGGLE takes every match.
+ * FACE_DOWN_DEFENSE: face-up for effects, any position (it is set face-down in Defense).
+ * FACE_UP_ATTACK / FACE_UP_DEFENSE: face-down for effects (a Set monster, not face-up for effects), flipped face-up.
+ * step is RunStep's copy (a1 bare). */
 static u8 PositionTargetMatches(const struct DuelCard *zone, const struct EffectScriptStep *step,
                                 const struct EffectRunCtx *run)
 {
   if (GetTypeGroup(zone->id) != TYPE_GROUP_MONSTER)
     return FALSE;
+
+  if (step->a1 == EFFECT_POS_FACE_UP_ATTACK || step->a1 == EFFECT_POS_FACE_UP_DEFENSE) {
+    if (EffectZone_IsFaceUpForEffects(zone))
+      return FALSE;
+    return SlotMatches(zone->id, zone, step->filter, run, SK_FLAG_SKIP_GODS);
+  }
   if (!SlotMatches(zone->id, zone, step->filter, run, SK_FLAG_FACE_UP | SK_FLAG_SKIP_GODS))
     return FALSE;
 
-  if (step->a1 == EFFECT_POS_TOGGLE)
+  if (step->a1 == EFFECT_POS_TOGGLE || step->a1 == EFFECT_POS_FACE_DOWN_DEFENSE)
     return TRUE;
   if (step->a1 == EFFECT_POS_DEFENSE)
     return !zone->isDefending;
   return zone->isDefending ? TRUE : FALSE;
 }
 
-/* Sets one monster to the step's position (TOGGLE flips it) through the shared helper, Duel_SetMonsterBattlePosition. */
+/* FACE_DOWN_DEFENSE: a face-up monster is turned into a Set (face-down Defense), the state InitMonsterZone gives a Set: isDefending
+ * TRUE and FlipCardFaceDown (isFaceUp 0). The lock and the effect-used marks stay, as the legacy Book of Moon body left them. */
+static void SetMonsterFaceDownDefense(struct DuelCard *zone)
+{
+  zone->isDefending = TRUE;
+  FlipCardFaceDown(zone);
+  Duel_NotifyMonsterZoneChanged(zone);
+}
+
+/* FACE_UP_ATTACK / FACE_UP_DEFENSE: a Set monster is turned face-up into that position. The order is the battle flip of a Set
+ * defender (code_8043EF4_hooks.c, the attack flow): the ON_FLIP event (EffectEvent_EmitFlipped, wasSet read before the change),
+ * then Aroma Jar and the flip deck search, then the field notify. A flip by an effect is an ON_FLIP like a battle flip. */
+static void FlipSetMonsterFaceUp(struct DuelCard *zone, u8 defending)
+{
+  u8 wasSet = zone->isDefending != 0 && zone->isFaceUp == 0;
+
+  zone->isDefending = defending ? TRUE : FALSE;
+  zone->isFaceUp = TRUE;
+  EffectEvent_EmitFlipped(zone, wasSet);
+  TryAromaJarOnFaceUp(zone);
+  TryActivateFlipDeckSearchOnFaceUp(zone);
+  Duel_NotifyMonsterZoneChanged(zone);
+}
+
+/* Sets one monster to the step's position (TOGGLE flips it) through the shared helper, Duel_SetMonsterBattlePosition, or
+ * through the face-down / flip helpers above for the three new positions. */
 static void SetTargetPosition(struct DuelCard *zone, u8 position)
 {
   if (position == EFFECT_POS_TOGGLE)
     Duel_SetMonsterBattlePosition(zone, !zone->isDefending);
+  else if (position == EFFECT_POS_FACE_DOWN_DEFENSE)
+    SetMonsterFaceDownDefense(zone);
+  else if (position == EFFECT_POS_FACE_UP_ATTACK || position == EFFECT_POS_FACE_UP_DEFENSE)
+    FlipSetMonsterFaceUp(zone, position == EFFECT_POS_FACE_UP_DEFENSE);
   else
     Duel_SetMonsterBattlePosition(zone, position == EFFECT_POS_DEFENSE);
 }

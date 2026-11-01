@@ -1124,3 +1124,32 @@ const struct TimedDuelLayout sScreenshotLayout_MirrorForceAi APPEND_RODATA = {
   2,
   CARD_NONE,
 };
+
+/* BOOK OF MOON (--layout 44): Book of Moon is face-down in the player's hand (hands[0]), as a real hand card is. The opponent's
+ * Man-Eater Bug (ATK 450 / DEF 600) is face-up in Attack Position in its monster row (board row 1, col 0).
+ * The player has no monster. turnNumber 2. Inputs: A (banner), A on Book of Moon in the hand (placed face-down in the Spell zone),
+ * A on it in the Spell zone (activates; the popup shows the activation text), then A while the popup is up until the cursor
+ * opens over the face-up monsters on Man-Eater Bug (three A presses in the captured run), then A on Man-Eater Bug. Expect Man-Eater Bug face-down (a Set, the card back, in Defense Position) in the opponent's monster
+ * row, and Book of Moon gone from the Spell zone. */
+const struct TimedDuelLayout sScreenshotLayout_BookOfMoon APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(MAN_EATER_BUG), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_SET(BOOK_OF_MOON), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+};

@@ -77,12 +77,6 @@
     case BOND_BETWEEN_TEACHER_AND_STUDENT:
       EffectBOND_BETWEEN_TEACHER_AND_STUDENT();
       return;
-    case BOOK_OF_MOON:
-      EffectBookOfMoon();
-      return;
-    case BOOK_OF_TAIYOU:
-      EffectBookOfTaiyou();
-      return;
     case BURDEN_OF_THE_MIGHTY:
       EffectBURDEN_OF_THE_MIGHTY();
       return;

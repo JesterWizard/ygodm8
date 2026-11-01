@@ -82,7 +82,7 @@ Other options of `tools/emu_shot.py`: `--opponent ID|DUELIST_*`, `--deck-card CA
 ## Layouts
 
 `--layout N` is the table index plus one (see [How the boot hook works](#how-the-boot-hook-works)). Layouts 1 and 2 are the
-mechanics tutorials (Boss Cut-Ins, Type Elements), not screenshot boards. Layouts 3 to 43 are the 41 screenshot boards in
+mechanics tutorials (Boss Cut-Ins, Type Elements), not screenshot boards. Layouts 3 to 44 are the 42 screenshot boards in
 [`debug_menu_screenshot_layouts.c`](../src_custom/debug/debug_menu_screenshot_layouts.c). Each one is also listed in the
 in-game Mechanics menu under its title.
 
@@ -132,6 +132,7 @@ comments; they are not checked on every run.
 | 41 | Surface | Surface in the hand; Monsturtle (Level 3 Aqua, DEF 1000) in the player's Graveyard. Activating Surface Special Summons Monsturtle face-up in Defense Position from the Graveyard |
 | 42 | Photon Generator Unit | Photon Generator Unit face-down in the hand; two face-up Cyber Dragons in the player's monster row; Cyber Laser Dragon on top of the Deck. Activating it tributes both Cyber Dragons and Special Summons Cyber Laser Dragon from the Deck |
 | 43 | Mirror Force (AI) | Mirror Force Set in the player's backrow; the AI has Summoned Skull (ATK 2500) and Gaia the Fierce Knight (ATK 2300) face-up in Attack Position and Mystical Elf (DEF 2000) face-up in Defense Position, and the player has no monster, so the AI's attacks are direct. The AI attacks, Mirror Force is activated, destroys the two Attack Position monsters and negates the attack; Mystical Elf stays and both players stay at 8000 LP |
+| 44 | Book of Moon | Book of Moon face-down in the hand; the opponent's Man-Eater Bug (ATK 450) face-up in Attack Position in the opponent's monster row, nothing on the player's side. Activating Book of Moon and picking the Man-Eater Bug turns it face-down in Defense Position (the card back shows) and Book of Moon leaves the Spell zone. Input: A (banner), A (place in the Spell zone), A (activate), then A three times while the popup shows, until the cursor is on Man-Eater Bug, then A to pick it |
 
 ## Input tips
 

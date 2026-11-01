@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `890` effects
+- `887` effects
 
 ## Tally
 
@@ -59,8 +59,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `spell_effects` | `Gravekeeper's Servant` | `src_custom/spell_effects/gravekeepers_servant.c` |
 | `spell_effects` | `Chaos Greed` | `src_custom/spell_effects/chaos_greed.c` |
 | `trap_effects` | `Jar Robber` | `src_custom/trap_effects/jar_robber.c` |
-| `spell_effects` | `Book of Moon` | `src_custom/spell_effects/book_of_moon.c` |
-| `spell_effects` | `Book of Taiyou` | `src_custom/spell_effects/book_of_taiyou.c` |
 | `spell_effects` | `De-Fusion` | `src_custom/spell_effects/de_fusion.c` |
 | `spell_effects` | `Thunder Crash` | `src_custom/spell_effects/thunder_crash.c` |
 | `activated_effects` | `Injection Fairy Lily` | `src_custom/activated_effects/injection_fairy_lily.c` |
@@ -855,7 +853,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `The Agent Of Miracles Jupiter` | `src_custom/activated_effects/the_agent_of_miracles_jupiter.c` |
 | `spell_effects` | `The Sacred Waters In The Sky` | `src_custom/spell_effects/the_sacred_waters_in_the_sky.c` |
 | `activated_effects` | `The Calculator` | `src_custom/activated_effects/the_calculator.c` |
-| `activated_effects` | `The Executor Of The Underworld Pluto` | `src_custom/activated_effects/the_executor_of_the_underworld_pluto.c` |
 | `activated_effects` | `Thunder End Dragon` | `src_custom/activated_effects/thunder_end_dragon.c` |
 | `activated_effects` | `Toadally Awesome` | `src_custom/activated_effects/toadally_awesome.c` |
 | `activated_effects` | `Treeborn Frog` | `src_custom/activated_effects/treeborn_frog.c` |

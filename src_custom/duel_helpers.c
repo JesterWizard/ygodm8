@@ -530,8 +530,6 @@ static u8 SpellTrapOriginUsesRow2(u16 spellId)
   switch (spellId) {
   case DUST_TORNADO:
   case RIRYOKU:
-  case BOOK_OF_MOON:
-  case BOOK_OF_TAIYOU:
     return TRUE;
   default:
     return FALSE;

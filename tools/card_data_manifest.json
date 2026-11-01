@@ -41926,13 +41926,10 @@
       "password": [3, 7, 7, 0, 6, 7, 6, 9],
       "description": {
         "symbol": "gDescription_TheExecutorOfTheUnderworldPluto",
-        "pages": "1 Tuner + 1+ non-Tuner monsters (This card is always treated as a The Agent card.) Once per turn: You can banish 1 monster from your GY, then target 1 Effect Monster on the field; change it to face-down Defense Position. This is a Quick Effect if The Sanctuary in the Sky is on the field or in either GY. You can banish this card from your GY; add 1 The Sanctuary in the Sky from your Deck or GY to your hand. You can only use this effect of The Executor of the Underworld - Pluto once per turn."
+        "pages": "1 Tuner + 1+ non-Tuner monsters Once per turn: You can banish 1 monster from your GY, then target 1 Effect Monster on the field; change it to face-down Defense Position."
       },
       "effect_texts": {
-        "popup_1": "Once per turn: You can banish 1 monster from your GY, then target 1 Effect Monster on the field; change it to face-down Defense Position.",
-        "popup_2": "This is a Quick Effect if The Sanctuary in the Sky is on the field or in either GY.",
-        "popup_3": "You can banish this card from your GY; add 1 The Sanctuary in the Sky from your Deck or GY to your hand.",
-        "popup_4": "You can only use this effect of The Executor of the Underworld - Pluto once per turn."
+        "popup_1": "Once per turn: You can banish 1 monster from your GY, then target 1 Effect Monster on the field; change it to face-down Defense Position."
       }
     },
     {

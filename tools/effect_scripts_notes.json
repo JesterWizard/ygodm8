@@ -2033,6 +2033,24 @@
         "entry": "TRAP_ON_OPP_TURN_START",
         "note": "Draw 2 for the controller, then SK_SKIP_DRAW_PHASE for the controller (count 2). The legacy skip set the remaining count to 2; the op adds 2 to the controller's counter (capped at 3), so a skip already waiting is kept. The controller's own Draw Phases are not affected by the opponent's turn timing. The legacy popup is replaced by the generated activation popup."
       }
+    ],
+    "BOOK_OF_MOON": [
+      {
+        "entry": "ACTIVATE",
+        "note": "Target: 1 face-up monster on either side (the cursor picks; the AI takes the first match). Gods are not targets, as in the other position steps (the legacy body had no god check). The target is set face-down in Defense Position as a Set (FlipCardFaceDown, isDefending), with no stage or effect-used reset (the legacy body did not reset them either). An Attack Position monster that is not flipped counts as face-up."
+      }
+    ],
+    "BOOK_OF_TAIYOU": [
+      {
+        "entry": "ACTIVATE",
+        "note": "Target: 1 face-down monster on either side (the cursor picks; the AI takes the first match). Gods are not targets (the legacy body had no god check). The monster is flipped face-up into Attack Position with ON_FLIP fired, then Aroma Jar and the flip deck search run, as for a battle flip of a Set defender (the legacy body only set the position and face-up, so its flip effects did not run)."
+      }
+    ],
+    "THE_EXECUTOR_OF_THE_UNDERWORLD_PLUTO": [
+      {
+        "entry": "IGNITION",
+        "note": "Deviation: 'Effect Monster' is the card color EFFECT (as Power Tool Braver Dragon). Synchro, Fusion and XYZ monsters with effect text are not targets; the legacy accepted any monster with a monster effect. Cost: banish 1 monster from your GY (exact). Once per turn is the entry's default opt flag, so the printed 'You can only use this effect ... once per turn' sentence is not in the text. Dropped, as before: the Quick Effect condition for The Sanctuary in the Sky, the GY banish that adds a Sanctuary, and the 'always treated as a The Agent card' line (not an enforced summon clause, so not in the pages). The effect is not Quick (the legacy was not either)."
+      }
     ]
   }
 }

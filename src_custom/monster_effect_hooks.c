@@ -687,8 +687,6 @@ unsigned char CanActivateTHE_AGENT_OF_MIRACLES_JUPITER(void);
 void ActivateTHE_AGENT_OF_MIRACLES_JUPITEREffect(void);
 unsigned char CanActivateTHE_CALCULATOR(void);
 void ActivateTHE_CALCULATOREffect(void);
-unsigned char CanActivateTHE_EXECUTOR_OF_THE_UNDERWORLD_PLUTO(void);
-void ActivateTHE_EXECUTOR_OF_THE_UNDERWORLD_PLUTOEffect(void);
 unsigned char CanActivateTHUNDER_END_DRAGON(void);
 void ActivateTHUNDER_END_DRAGONEffect(void);
 unsigned char CanActivateTOADALLY_AWESOME(void);
@@ -836,8 +834,6 @@ unsigned char CanActivateMonsterEffect(void) {
     canActivate = CanActivateMASTER_PEACE_THE_TRUE_DRACOSLAYING_KING();
   else if (gMonEffect.id == NIBIRU_THE_PRIMAL_BEING)
     canActivate = CanActivateNIBIRU_THE_PRIMAL_BEING();
-  else if (gMonEffect.id == THE_EXECUTOR_OF_THE_UNDERWORLD_PLUTO)
-    canActivate = CanActivateTHE_EXECUTOR_OF_THE_UNDERWORLD_PLUTO();
   else if (gMonEffect.id == DESTINY_HERO_DREADNOUGHT_SERVANT)
     canActivate = CanActivateDESTINY_HERO_DREADNOUGHT_SERVANT();
   else if (gMonEffect.id == KEEPER_OF_DRAGON_MAGIC)
@@ -2779,10 +2775,6 @@ FAILED:
   }
   if (gMonEffect.id == THE_CALCULATOR) {
     ActivateTHE_CALCULATOREffect();
-    return;
-  }
-  if (gMonEffect.id == THE_EXECUTOR_OF_THE_UNDERWORLD_PLUTO) {
-    ActivateTHE_EXECUTOR_OF_THE_UNDERWORLD_PLUTOEffect();
     return;
   }
   if (gMonEffect.id == THUNDER_END_DRAGON) {

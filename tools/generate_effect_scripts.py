@@ -199,9 +199,15 @@ PICK_OPS = frozenset({"SK_DESTROY", "SK_RETURN_TO_HAND", "SK_BANISH", "SK_STAGE"
 # SK_DRAW "to_hand_size" (s0): the hand size the draw stops at (1..TO_HAND_SIZE_MAX).
 TO_HAND_SIZE_MAX = 20
 
-# SK_CHANGE_POSITION "position" (a1, EFFECT_POS_* in effect_skeleton.h). Face-up field monsters only; a monster already
-# in the asked position is not a target (ATTACK / DEFENSE). TOGGLE flips each one, so it is refused in PERMANENT entries.
-POSITION_ENUM = {"ATTACK": "EFFECT_POS_ATTACK", "DEFENSE": "EFFECT_POS_DEFENSE", "TOGGLE": "EFFECT_POS_TOGGLE"}
+# SK_CHANGE_POSITION "position" (a1, EFFECT_POS_* in effect_skeleton.h). ATTACK / DEFENSE / TOGGLE change face-up field
+# monsters only; a monster already in the asked position is not a target (ATTACK / DEFENSE). TOGGLE flips each one.
+# FACE_DOWN_DEFENSE (Book of Moon) targets face-up monsters and sets them face-down in Defense Position. FACE_UP_ATTACK /
+# FACE_UP_DEFENSE (Book of Taiyou) target face-down monsters and flip them face-up into that position (ON_FLIP fires).
+# The values 3..5 are new; 0..2 are unchanged. The four that change a monster every scan are refused in PERMANENT entries.
+POSITION_ENUM = {"ATTACK": "EFFECT_POS_ATTACK", "DEFENSE": "EFFECT_POS_DEFENSE", "TOGGLE": "EFFECT_POS_TOGGLE",
+                 "FACE_DOWN_DEFENSE": "EFFECT_POS_FACE_DOWN_DEFENSE", "FACE_UP_ATTACK": "EFFECT_POS_FACE_UP_ATTACK",
+                 "FACE_UP_DEFENSE": "EFFECT_POS_FACE_UP_DEFENSE"}
+POSITION_PERMANENT_REFUSED = ("TOGGLE", "FACE_DOWN_DEFENSE", "FACE_UP_ATTACK", "FACE_UP_DEFENSE")
 # SK_TOKEN "position" (a1): the two positions a token can be summoned in. count 1..TOKEN_COUNT_MAX.
 TOKEN_POSITION_ENUM = {"ATTACK": "EFFECT_POS_ATTACK", "DEFENSE": "EFFECT_POS_DEFENSE"}
 TOKEN_COUNT_MAX = 5
@@ -357,7 +363,9 @@ SKELETON_SPECS = {
     "SK_SEND_SELF_TO_GY": {"keys": set(), "required": set(), "filter": False},
     # Gate only (no effect at resolve). Keys are the REQUIRE_CONDITIONS names plus "who" (see _require_entries).
     "SK_REQUIRE": {"keys": set(REQUIRE_CONDITIONS) | {"who"}, "required": set(), "filter": False},
-    # Field monsters of who, face-up only (gods skipped). position ATTACK / DEFENSE / TOGGLE; count N or ALL; pick (count 1).
+    # Field monsters of who (gods skipped). position ATTACK / DEFENSE / TOGGLE: face-up monsters. FACE_DOWN_DEFENSE: face-up
+    # monsters, set face-down in Defense. FACE_UP_ATTACK / FACE_UP_DEFENSE: face-down monsters, flipped face-up (ON_FLIP).
+    # count N or ALL; pick (count 1). Not in PERMANENT entries except ATTACK / DEFENSE (see POSITION_PERMANENT_REFUSED).
     "SK_CHANGE_POSITION": {"keys": {"who", "count", "position", "filter", "pick"},
                            "required": {"who", "count", "position"}, "filter": True},
     # Summons count tokens (card token) to who's monster row, in position. Not in PERMANENT entries (see _token_args).
@@ -1676,9 +1684,12 @@ def _skeleton_args(step: dict, card_id: str, filters: FilterTable,
     if op == "SK_CHANGE_POSITION":
         if step["position"] not in POSITION_ENUM:
             raise SystemExit(f"{where}: position {step['position']!r} is not one of {sorted(POSITION_ENUM)}")
-        if step["position"] == "TOGGLE" and trigger == "PERMANENT":
-            raise SystemExit(f"{where}: position TOGGLE is not allowed in a PERMANENT entry (it flips a monster on "
-                             f"every scan); use ATTACK or DEFENSE")
+        if step["position"] in POSITION_PERMANENT_REFUSED and trigger == "PERMANENT":
+            if step["position"] == "TOGGLE":
+                raise SystemExit(f"{where}: position TOGGLE is not allowed in a PERMANENT entry (it flips a monster on "
+                                 f"every scan); use ATTACK or DEFENSE")
+            raise SystemExit(f"{where}: position {step['position']} is not allowed in a PERMANENT entry (it changes a "
+                             f"monster on every scan); use ATTACK or DEFENSE")
         a1 = POSITION_ENUM[step["position"]]
     if "who" in step:
         a0 = _who_value(step["who"], op, trigger, where)
@@ -3364,6 +3375,15 @@ POSITION_TOKEN_REJECTS = [
     ({"cardId": "RYU_KISHIN_CLOWN", "trigger": "ON_SUMMON",
       "steps": [{"op": "SK_CHANGE_POSITION", "who": "BOTH", "count": 1, "position": "ATTACK", "pick": "yes"}]},
      "pick must be true or false"),
+    ({"cardId": "LEVEL_LIMIT_AREA_B", "kind": "SPELL", "trigger": "PERMANENT",
+      "steps": [{"op": "SK_CHANGE_POSITION", "who": "BOTH", "count": 1, "position": "FACE_DOWN_DEFENSE"}]},
+     "FACE_DOWN_DEFENSE is not allowed in a PERMANENT entry"),
+    ({"cardId": "LEVEL_LIMIT_AREA_B", "kind": "SPELL", "trigger": "PERMANENT",
+      "steps": [{"op": "SK_CHANGE_POSITION", "who": "OPP", "count": "ALL", "position": "FACE_UP_ATTACK"}]},
+     "FACE_UP_ATTACK is not allowed in a PERMANENT entry"),
+    ({"cardId": "LEVEL_LIMIT_AREA_B", "kind": "SPELL", "trigger": "PERMANENT",
+      "steps": [{"op": "SK_CHANGE_POSITION", "who": "SELF", "count": 1, "position": "FACE_UP_DEFENSE"}]},
+     "FACE_UP_DEFENSE is not allowed in a PERMANENT entry"),
     ({"cardId": "OJAMA_TRIO", "trigger": "TRAP_ON_OPP_TURN_START",
       "steps": [{**_TOKEN_STEP, "who": "BOTH"}]}, "who must be SELF or OPP"),
     ({"cardId": "OJAMA_TRIO", "trigger": "TRAP_ON_OPP_TURN_START",
@@ -3387,6 +3407,33 @@ POSITION_TOKEN_REJECTS = [
     ({**_SPELL_ACTIVATE, "steps": [{"op": "SK_DISCARD", "who": "SELF", "count": 1, "exact": "yes"}]},
      "exact must be true or false"),
 ]
+
+
+# SK_CHANGE_POSITION: each position value renders as its EFFECT_POS_* name (the new values 3..5 included). The
+# accepted shapes are Book of Moon, Book of Taiyou and The Executor of the Underworld - Pluto (see the manifest).
+POSITION_VALUE_ROWS = [
+    ({"cardId": "BOOK_OF_MOON", "kind": "SPELL", "trigger": "ACTIVATE",
+      "steps": [{"op": "SK_CHANGE_POSITION", "who": "BOTH", "count": 1, "position": "FACE_DOWN_DEFENSE", "pick": True}]},
+     "EFFECT_SCRIPT_SK_CHANGE_POSITION, EFFECT_WHO_BOTH, (EFFECT_POS_FACE_DOWN_DEFENSE | EFFECT_STEP_PICK), 1, 0, "),
+    ({"cardId": "BOOK_OF_TAIYOU", "kind": "SPELL", "trigger": "ACTIVATE",
+      "steps": [{"op": "SK_CHANGE_POSITION", "who": "BOTH", "count": 1, "position": "FACE_UP_ATTACK", "pick": True}]},
+     "EFFECT_SCRIPT_SK_CHANGE_POSITION, EFFECT_WHO_BOTH, (EFFECT_POS_FACE_UP_ATTACK | EFFECT_STEP_PICK), 1, 0, "),
+    ({"cardId": "BOOK_OF_TAIYOU", "kind": "SPELL", "trigger": "ACTIVATE",
+      "steps": [{"op": "SK_CHANGE_POSITION", "who": "OPP", "count": "ALL", "position": "FACE_UP_DEFENSE"}]},
+     "EFFECT_SCRIPT_SK_CHANGE_POSITION, EFFECT_WHO_OPP, EFFECT_POS_FACE_UP_DEFENSE, EFFECT_COUNT_ALL, 0, "),
+]
+
+
+def check_position_values() -> None:
+    """Every SK_CHANGE_POSITION position renders its EFFECT_POS_* name, and the old values keep their numbers."""
+    for entry, fragment in POSITION_VALUE_ROWS:
+        text = render_scripts_table([dict(entry)], "in-memory position value sample")
+        if fragment not in text:
+            raise SystemExit(f"position value sample lacks {fragment!r}")
+    if POSITION_ENUM["ATTACK"] != "EFFECT_POS_ATTACK" or POSITION_ENUM["DEFENSE"] != "EFFECT_POS_DEFENSE" \
+            or POSITION_ENUM["TOGGLE"] != "EFFECT_POS_TOGGLE":
+        raise SystemExit("the old SK_CHANGE_POSITION position names moved")
+    print(f"position values ok ({len(POSITION_VALUE_ROWS)} rows, {len(POSITION_ENUM)} values)")
 
 
 def check_position_token_rejections() -> None:
@@ -4025,6 +4072,7 @@ def check_skeleton_sample() -> int:
     check_cost_rejections()
     check_require_both()
     check_position_token_rejections()
+    check_position_values()
     check_counter_rejections()
     check_bind_rejections()
     check_coin_branches()
