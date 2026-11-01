@@ -2051,6 +2051,27 @@
         "entry": "IGNITION",
         "note": "Deviation: 'Effect Monster' is the card color EFFECT (as Power Tool Braver Dragon). Synchro, Fusion and XYZ monsters with effect text are not targets; the legacy accepted any monster with a monster effect. Cost: banish 1 monster from your GY (exact). Once per turn is the entry's default opt flag, so the printed 'You can only use this effect ... once per turn' sentence is not in the text. Dropped, as before: the Quick Effect condition for The Sanctuary in the Sky, the GY banish that adds a Sanctuary, and the 'always treated as a The Agent card' line (not an enforced summon clause, so not in the pages). The effect is not Quick (the legacy was not either)."
       }
+    ],
+    "FIRE_PRINCESS": [
+      {
+        "entry": "ON_LP_GAIN",
+        "note": "Converted from src_custom/permanent_effects/fire_princess.c (deleted). Each time its controller gains LP (ON_LP_GAIN, who SELF), 500 damage to the opponent. Per copy: two face-up copies deal 500 twice (the printed text is per card; the legacy code dealt it once per gain). The legacy LP-value dedupe and deferral to the effect text are gone: the damage runs at the gain, so the popup can show over another card's text box (see the CHECK-IN). A monster copy does not fire while Skill Drain is up (the legacy code did the same)."
+      }
+    ],
+    "DARK_ROOM_OF_NIGHTMARE": [
+      {
+        "entry": "ACTIVATE",
+        "note": "Continuous Spell placement: a stays_on_field ACTIVATE row with no steps (the Ancient Gear Tank form). Converted from src_custom/spell_effects/dark_room_of_nightmare.c (deleted)."
+      },
+      {
+        "entry": "ON_EFFECT_DAMAGE",
+        "note": "Each time the opponent takes damage from a card effect, 300 damage to the opponent (who OPP). Not for this card's own damage: the guard refuses when this card is the source of the current LP trigger run (gLpEventSourceCard), so it never answers itself. It does answer other cards' effect damage, such as Fire Princess's 500, at depth 1. Depth 2 or more refuses, which stops a two-card cycle. Converted from src_custom/spell_effects/dark_room_of_nightmare.c (deleted)."
+      }
+    ],
+    "TREMENDOUS_FIRE": [
+      {
+        "note": "LPG1: afterSteps ResolveDarkRoomEffect removed (Dark Room of Nightmare's deferred trigger is gone; its ON_EFFECT_DAMAGE trigger now runs at the damage, inside this card's steps). The 1000 damage still runs as before. The Dark Room response can therefore show over Tremendous Fire's text box."
+      }
     ]
   }
 }

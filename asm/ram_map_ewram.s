@@ -481,19 +481,14 @@ _kernel_malloc_ewram gPendingAmazonessHeirloomDefenderCol, 1
 _kernel_malloc_ewram gPendingCoffinSellerDamageToPlayer, 1
 _kernel_malloc_ewram gPendingCoffinSellerDamageToOpponent, 1
 
-@ -- Deferred LP triggers (Dark Room, Fire Princess) -----------------------------
+@ -- LP event latch (effect skeleton) ----------------------------------------------
 
-@ Dark Room of Nightmare deferred effect-damage trigger.
-_kernel_malloc_ewram gSuppressDarkRoomDamage, 1
-_kernel_malloc_ewram gPendingDarkRoomTarget, 1
-@ Fire Princess deferred LP-gain burn trigger.
-_kernel_malloc_ewram gSuppressFirePrincessDamage, 1
-_kernel_malloc_ewram gPendingFirePrincessTarget, 1
-@ Fire Princess: skip re-trigger until controller LP rises again (player, opponent).
-_kernel_malloc_ewram gFirePrincessLpGainHandled, 1
-@ ponytail: pad keeps gLastHandledLpGainLp on an even EWRAM address.
-_kernel_malloc_ewram gLastHandledLpGainLp_Align, 1
-_kernel_malloc_ewram_array gLastHandledLpGainLp, 2
+@ Depth of skeleton LP trigger runs (EffectOp_RunScript: a trigger on ON_LP_GAIN / ON_LP_LOSS holding its steps). The ON_LP_GAIN
+@ and ON_EFFECT_DAMAGE guards refuse at depth 2 or more (a two-card cycle stops there).
+_kernel_malloc_ewram gLpEventDepth, 1
+@ Card whose trigger run is the one at the current depth (saved and restored around each run). The guards refuse when that
+@ card is the trigger's own: a card never answers its own LP change.
+_kernel_malloc_ewram gLpEventSourceCard, 2
 
 @ -- Maju Garzett tribute capture ------------------------------------------------
 

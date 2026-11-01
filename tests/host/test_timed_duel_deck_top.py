@@ -127,7 +127,7 @@ class TestLayouts(unittest.TestCase):
             self.assertIn("CARD_NONE,", _layout_initializer(name), msg=name)
 
     def test_mechanics_table_still_has_23_entries(self):
-        self.assertEqual(_read(MECH_TABLE).count("MECHANICS_TUTORIAL_ENTRY("), 44)  # POS1 appends Book of Moon (--layout 44). Surface appends --layout 41. Icarus Attack (AI) appends --layout 40. B2 appends Gladiator Beast's Battle Gladius (--layout 38). B1 appends Dragon's Mirror (--layout 37). C4b appends MST (--layout 35) and Kaibaman (--layout 36). S8 appends Tornado Bird (--layout 34). S7b appends Wild Nature's Release (--layout 33)  # S7a appends White-Horned Dragon (--layout 32); S6b appends Paladin (--layout 31)  # S5b appends Limiter Removal. S4b appends Ryu-Kishin Clown and Ojama Trio; B4 Horus LV6; S5a Ring of Destruction
+        self.assertEqual(_read(MECH_TABLE).count("MECHANICS_TUTORIAL_ENTRY("), 45)  # POS1 appends Book of Moon (--layout 44). Surface appends --layout 41. Icarus Attack (AI) appends --layout 40. B2 appends Gladiator Beast's Battle Gladius (--layout 38). B1 appends Dragon's Mirror (--layout 37). C4b appends MST (--layout 35) and Kaibaman (--layout 36). S8 appends Tornado Bird (--layout 34). S7b appends Wild Nature's Release (--layout 33)  # S7a appends White-Horned Dragon (--layout 32); S6b appends Paladin (--layout 31)  # S5b appends Limiter Removal. S4b appends Ryu-Kishin Clown and Ojama Trio; B4 Horus LV6; S5a Ring of Destruction
 
     def test_theinen_layout_comment_names_three_tributes_and_the_vanilla_opponent(self):
         text = _read(LAYOUTS_C)

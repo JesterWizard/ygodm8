@@ -4,7 +4,6 @@
 void TrySpiritOfThePotOfGreedAfterPotOfGreed(void);
 u8 CanActivateGRAND_CONVERGENCE(void);
 u8 CanActivateAncientLeaf(void);
-void ResolveDarkRoomEffect(void);
 u8 CanActivateMeteorOfDestruction(void);
 u8 CanActivateFusionSage(void);
 u8 CanActivateChaosGreed(void);
@@ -3215,6 +3214,23 @@ static const struct EffectScriptStep sTHE_EXECUTOR_OF_THE_UNDERWORLD_PLUTOSteps[
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
+static const struct EffectScriptStep sFIRE_PRINCESSSteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_CHANGE_LP, EFFECT_WHO_OPP, 0, 0, -500, 0 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sDARK_ROOM_OF_NIGHTMARESteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sDARK_ROOM_OF_NIGHTMARE_2Steps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_CHANGE_LP, EFFECT_WHO_OPP, 0, 0, -300, 0 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
 static const struct EffectScript sEffectScripts[] __attribute__((section(".text"))) = {
   {
     ONE_DAY_OF_PEACE,
@@ -3319,7 +3335,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     sTREMENDOUS_FIRESteps,
     { EFFECT_META_BURN, 0, 0 },
     NULL,
-    ResolveDarkRoomEffect,
+    NULL,
     0,
     0,
     0,
@@ -8501,6 +8517,42 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     EFFECT_KIND_ACTIVATED,
     ARRAY_COUNT(sTHE_EXECUTOR_OF_THE_UNDERWORLD_PLUTOSteps),
     sTHE_EXECUTOR_OF_THE_UNDERWORLD_PLUTOSteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+    0,
+    0,
+    0,
+  },
+  {
+    FIRE_PRINCESS,
+    EFFECT_KIND_PERMANENT,
+    ARRAY_COUNT(sFIRE_PRINCESSSteps),
+    sFIRE_PRINCESSSteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+    0,
+    0,
+    0,
+  },
+  {
+    DARK_ROOM_OF_NIGHTMARE,
+    EFFECT_KIND_SPELL,
+    ARRAY_COUNT(sDARK_ROOM_OF_NIGHTMARESteps),
+    sDARK_ROOM_OF_NIGHTMARESteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+    0,
+    0,
+    0,
+  },
+  {
+    DARK_ROOM_OF_NIGHTMARE,
+    EFFECT_KIND_SPELL,
+    ARRAY_COUNT(sDARK_ROOM_OF_NIGHTMARE_2Steps),
+    sDARK_ROOM_OF_NIGHTMARE_2Steps,
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,

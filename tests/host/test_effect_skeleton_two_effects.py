@@ -189,6 +189,8 @@ class TestRealManifestUnchanged(unittest.TestCase):
                                  "MARSHMALLON",
                                  # G10: Ancient Gear Tank (ON_DESTROYED burn plus a stays-on-field ACTIVATE)
                                  "ANCIENT_GEAR_TANK",
+                                 # LPG1: Dark Room of Nightmare (stays-on-field ACTIVATE plus ON_EFFECT_DAMAGE)
+                                 "DARK_ROOM_OF_NIGHTMARE",
                                  # G3: Legendary Flame Lord (counter + IGNITION), Magical Marionette (counter + IGNITION),
                                  # Chainsaw Insect (ON_ATTACK_DECLARED + ON_ATTACKED)
                                  "LEGENDARY_FLAME_LORD", "MAGICAL_MARIONETTE", "CHAINSAW_INSECT"})  # S6b: ON_ATTACKED plus its battle-indestructible RULE

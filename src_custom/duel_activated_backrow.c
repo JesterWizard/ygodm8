@@ -7,7 +7,6 @@
 #include "duel_activated_backrow.h"
 #include "toll.h"
 #include "the_dark_door.h"
-#include "dark_room_of_nightmare.h"
 #include "pyramid_of_light.h"
 #include "mask_of_restrict.h"
 #include "rivalry_of_warlords.h"
@@ -44,7 +43,7 @@ u8 Duel_ZoneIsNonSelectableActivatedBackrow(const struct DuelCard *zone)
     return TRUE;
   if (IsActivatedTheDarkDoorZone(zone))
     return TRUE;
-  if (IsActivatedDarkRoomZone(zone))
+  if (zone->id == DARK_ROOM_OF_NIGHTMARE && zone->isFaceUp == TRUE)
     return TRUE;
   if (IsActivatedPyramidOfLightZone(zone))
     return TRUE;

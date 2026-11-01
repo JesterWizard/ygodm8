@@ -54,6 +54,9 @@ enum EffectEventId {
 #define EFFECT_EVENT_BATTLE_DIRECT 0x01
 /* EFFECT_EVENT_ON_ATTACKED flags: the event is emitted after the battle (damage calculation done). */
 #define EFFECT_EVENT_ATTACK_AFTER_DAMAGE 0x02
+/* EFFECT_EVENT_ON_LP_LOSS / ON_LP_GAIN flags: the change was an effect's (a card effect's damage or gain, or a cost paid
+ * through Duel_ChangeLp), not battle damage. Set for the loss of an effect damage action (ids 8 and 9). */
+#define EFFECT_EVENT_LP_EFFECT 0x01
 
 #define EFFECT_EVENT_MAX_SUBSCRIBERS 32
 #define EFFECT_OPT_MAX_CARDS 48
@@ -82,7 +85,14 @@ void EffectEvent_EmitSimple(u8 eventId, u16 cardId, struct DuelCard *zone);
 #define EFFECT_SUMMON_FUSION  0x08 /* a Fusion Summon (with SPECIAL) */
 #define EFFECT_SUMMON_SYNCHRO 0x10 /* a Synchro Summon (with SPECIAL) */
 void EffectEvent_EmitSummon(u16 cardId, struct DuelCard *zone, u8 modeBits);
-void EffectEvent_EmitLpChange(u8 controller, s32 delta);
+/* ON_LP_GAIN / ON_LP_LOSS for an LP change CheckLoserFlags has just applied (code_803F02C_hooks.c): controller = the
+ * fixed duelist whose LP changed; delta = the change (positive gain, negative loss); flags = EFFECT_EVENT_LP_EFFECT for an
+ * effect loss. Not emitted in the AI simulation. */
+void EffectEvent_EmitLpChange(u8 fixedDuelist, s32 delta, u8 flags);
+/* Depth of skeleton LP trigger runs (EffectOp_RunScript), and the card whose run is at the current depth. The ON_LP_GAIN and
+ * ON_EFFECT_DAMAGE guards refuse at depth 2 or more, and when the trigger's own card is gLpEventSourceCard. */
+extern u8 gLpEventDepth;
+extern u16 gLpEventSourceCard;
 void EffectEvent_EmitCardActivate(u16 cardId, struct DuelCard *zone, u8 activateFlags);
 /* Battle events (battle_damage_hooks.c). damage is the final LP loss (clamped to u16). */
 void EffectEvent_EmitBattleDamage(u8 damagedDuelist, s32 damage, u16 cardId, struct DuelCard *zone, u8 flags);

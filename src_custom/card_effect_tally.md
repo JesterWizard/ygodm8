@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `887` effects
+- `885` effects
 
 ## Tally
 
@@ -47,7 +47,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `spell_effects` | `Level Limit Area B` | `src_custom/spell_effects/level_limit_area_b.c` |
 | `spell_effects` | `The Forceful Sentry` | `src_custom/spell_effects/the_forceful_sentry.c` |
 | `spell_effects` | `Card Destruction` | `src_custom/spell_effects/card_destruction.c` |
-| `spell_effects` | `Dark Room Of Nightmare` | `src_custom/spell_effects/dark_room_of_nightmare.c` |
 | `spell_effects` | `Knight's Title` | `src_custom/spell_effects/knights_title.c` |
 | `spell_effects` | `Kishido Spirit` | `src_custom/spell_effects/kishido_spirit.c` |
 | `spell_effects` | `Creature Swap` | `src_custom/spell_effects/creature_swap.c` |
@@ -145,7 +144,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `permanent_effects` | `Gilasaurus` | `src_custom/permanent_effects/gilasaurus.c` |
 | `permanent_effects` | `Fenrir` | `src_custom/permanent_effects/fenrir.c` |
 | `permanent_effects` | `Spirit of the Pot of Greed` | `src_custom/permanent_effects/spirit_of_the_pot_of_greed.c` |
-| `permanent_effects` | `Fire Princess` | `src_custom/permanent_effects/fire_princess.c` |
 | `battle_effects` | `Vampire Baby` | `src_custom/battle_effects/vampire_baby.c` |
 | `battle_effects` | `Hyper Hammerhead` | `src_custom/battle_effects/hyper_hammerhead.c` |
 | `activated_effects` | `Stealth Bird` | `src_custom/activated_effects/stealth_bird.c` |

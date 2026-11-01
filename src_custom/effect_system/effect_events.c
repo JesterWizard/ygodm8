@@ -15,6 +15,7 @@
 #include "dynamic_equip.h"
 #include "en_engage_neo_space.h"
 #include "effect_events.h"
+#include "ai_sim.h"
 #include "effect.h"
 #include "effect_skeleton.h"
 #include "amazoness_empress.h"
@@ -214,12 +215,6 @@ void EffectEvent_EmitSummon(u16 cardId, struct DuelCard *zone, u8 modeBits)
   EmitWithFlags(EFFECT_EVENT_ON_SUMMON, cardId, zone, modeBits);
 }
 
-/* Fixed duelist (DUEL_PLAYER / DUEL_OPPONENT) for a turn-relative one (ACTIVE_DUELIST / INACTIVE_DUELIST). */
-static u8 FixedDuelistOfTurnDuelist(u8 turnDuelist)
-{
-  return ((turnDuelist == ACTIVE_DUELIST) == (WhoseTurn() == DUEL_PLAYER)) ? DUEL_PLAYER : DUEL_OPPONENT;
-}
-
 static u16 ClampEventParam(s32 value)
 {
   if (value < 0)
@@ -229,12 +224,12 @@ static u16 ClampEventParam(s32 value)
   return (u16)value;
 }
 
-void EffectEvent_EmitLpChange(u8 turnDuelist, s32 delta)
+void EffectEvent_EmitLpChange(u8 fixedDuelist, s32 delta, u8 flags)
 {
   struct EffectEvent ev;
   u32 mag;
 
-  if (delta == 0 || turnDuelist > INACTIVE_DUELIST)
+  if (delta == 0 || fixedDuelist > DUEL_OPPONENT || gAiSimInBatch)
     return;
 
   if (delta < 0)
@@ -248,9 +243,8 @@ void EffectEvent_EmitLpChange(u8 turnDuelist, s32 delta)
   ev.cardId = CARD_NONE;
   ev.fixedRow = 0xFF;
   ev.col = 0xFF;
-  /* Duel_ChangeLp passes a turn-relative duelist; the event carries the fixed one (as every other event does). */
-  ev.controller = FixedDuelistOfTurnDuelist(turnDuelist);
-  ev.flags = 0;
+  ev.controller = fixedDuelist;
+  ev.flags = flags;
   ev.param = (u16)mag;
   ev.zone = NULL;
   EffectEvent_Emit(&ev);

@@ -417,6 +417,7 @@ u8 EffectScript_Run(const struct EffectScript *script)
   run.eventZone = NULL;
   run.eventCardId = CARD_NONE;
   run.eventDuelist = 0xFF;
+  run.eventParam = 0;
   EffectLastCard_Clear(&last);
   run.last = &last;
   EffectPriorCount_Clear(&prior);

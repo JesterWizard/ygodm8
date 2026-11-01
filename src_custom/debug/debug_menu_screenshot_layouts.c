@@ -1153,3 +1153,33 @@ const struct TimedDuelLayout sScreenshotLayout_BookOfMoon APPEND_RODATA = {
   2,
   CARD_NONE,
 };
+
+/* FIRE PRINCESS (--layout 45): Fire Princess is face-up in Attack Position in the player's monster row (board row 2, col 0).
+ * Dark Room of Nightmare (continuous Spell) is already face-up in the player's backrow (board row 3, col 0). Red Medicine
+ * (Spell: the player gains 500 LP on the player's turn) is in the player's hand (hands[0]). The opponent has no monster.
+ * turnNumber 2: the layout starts on the player's turn. Inputs: A (banner), A on Red Medicine in the hand, activate it.
+ * Expect, in order: the player's LP 8000 -> 8500 (Red Medicine); Fire Princess's trigger inflicts 500 on the opponent
+ * (8000 -> 7500); Dark Room answers that effect damage with 300 (7500 -> 7200). Dark Room does not answer its own 300.
+ * Final LP: player 8500, opponent 7200. */
+const struct TimedDuelLayout sScreenshotLayout_FirePrincess APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(FIRE_PRINCESS), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_FACEUP(DARK_ROOM_OF_NIGHTMARE), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_FACEUP(RED_MEDICINE), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+};

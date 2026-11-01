@@ -146,8 +146,10 @@ static void SetRunEvent(struct EffectRunCtx *run, const struct EffectCtx *ctx)
   run->eventZone = NULL;
   run->eventCardId = CARD_NONE;
   run->eventDuelist = 0xFF;
+  run->eventParam = 0;
   if (ev == NULL)
     return;
+  run->eventParam = ev->param;
   run->eventZone = ev->zone;
   run->eventCardId = ev->cardId;
   if (ev->controller <= DUEL_OPPONENT)
@@ -252,6 +254,10 @@ enum DuelActionResult EffectOp_RunScript(struct EffectCtx *ctx)
   struct EffectLastCard last;
   struct EffectPriorCount prior;
   u8 cancelled = FALSE;
+  u8 lpLatch;
+  u8 ran;
+  u8 savedLpDepth = 0;
+  u16 savedLpSource = CARD_NONE;
 
   if (ctx == NULL)
     return DUEL_ACTION_INVALID;
@@ -282,7 +288,21 @@ enum DuelActionResult EffectOp_RunScript(struct EffectCtx *ctx)
       FlipCardFaceUp(zone);
   }
 
-  if (!EffectScript_RunAsCancellable(script, &run, &cancelled))
+  /* A run on an LP event sets the LP latch while its steps run: depth + 1 and this card as the source. Both are saved and
+   * restored, so nested runs unwind (see gLpEventDepth). */
+  lpLatch = ctx->event != NULL && (ctx->event->type == EFFECT_EVENT_ON_LP_GAIN || ctx->event->type == EFFECT_EVENT_ON_LP_LOSS);
+  if (lpLatch) {
+    savedLpDepth = gLpEventDepth;
+    savedLpSource = gLpEventSourceCard;
+    gLpEventDepth = (u8)(savedLpDepth + 1);
+    gLpEventSourceCard = script->cardId;
+  }
+  ran = EffectScript_RunAsCancellable(script, &run, &cancelled);
+  if (lpLatch) {
+    gLpEventDepth = savedLpDepth;
+    gLpEventSourceCard = savedLpSource;
+  }
+  if (!ran)
     return DUEL_ACTION_INVALID;
   if (cancelled)
     return DUEL_ACTION_CANCELLED;

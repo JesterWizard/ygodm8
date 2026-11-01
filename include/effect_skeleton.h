@@ -148,6 +148,11 @@ enum EffectLastStat {
  * ATK, gives 0 and the step does nothing (NO_TARGET). */
 #define EFFECT_LP_ATTACKER 3
 
+/* a1 of SK_CHANGE_LP ("amount": {"from": "EVENT", "sign": -1 | 1, "mul": 1..1000}, ON_LP_GAIN and ON_EFFECT_DAMAGE only):
+ * amount = s0 (sign * mul) * the event's LP change (EffectRunCtx.eventParam, the |delta| of the event). No event amount
+ * (eventParam 0) gives 0 and the step does nothing (NO_TARGET). */
+#define EFFECT_LP_EVENT 4
+
 /* a1 of SK_REQUIRE (gate only; the generator emits one step per condition, see _require_entries). a0 is the
  * duelist (SELF / OPP), s0 the value. LP_MIN / LP_MAX: that duelist's LP. HAND_MIN / HAND_MAX: cards in its hand.
  * GY_MIN: cards in its graveyard. CARD_ON_FIELD: a face-up copy of card id s0 in its monster or backrow.
@@ -261,6 +266,8 @@ struct EffectRunCtx {
   struct DuelCard *eventZone;
   u16 eventCardId;
   u8 eventDuelist;
+  /* The event's param (for an LP event, the LP change, |delta|). 0 with no event. Read by SK_CHANGE_LP "amount": EVENT. */
+  u16 eventParam;
   /* LAST CARD storage, owned by the run (EffectOp_RunScript / EffectScript_RunAs keep it on the stack). NULL in a context
    * that only counts (the target gate): no step records there. The pointee is written by the steps, so the struct stays
    * const for them. */

@@ -165,7 +165,7 @@ class TestTrapEventSpecs(unittest.TestCase):
                                 capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, msg=result.stdout + result.stderr)
         self.assertIn("trap event rejections ok (10 cases)", result.stdout)
-        self.assertIn("trigger samples ok (28 triggers", result.stdout)  # S4b adds a PERMANENT sample; S7b adds ON_FLIP
+        self.assertIn("trigger samples ok (30 triggers", result.stdout)  # S4b adds a PERMANENT sample; S7b adds ON_FLIP; LPG1 adds ON_LP_GAIN and ON_EFFECT_DAMAGE
 
 
 class TestPilotManifest(unittest.TestCase):
@@ -254,10 +254,11 @@ class TestBattleEvents(unittest.TestCase):
         self.assertIn("ev.type = EFFECT_EVENT_ON_BATTLE_DESTROYS;", source)
 
     def test_lp_events_carry_the_fixed_duelist(self):
+        # LPG1: EffectEvent_EmitLpChange takes the fixed duelist (CheckLoserFlags passes one), the flags and the AI-sim gate.
         source = _read(EFFECT_EVENTS_C)
-        self.assertIn("ev.controller = FixedDuelistOfTurnDuelist(turnDuelist);", source)
-        self.assertIn("((turnDuelist == ACTIVE_DUELIST) == (WhoseTurn() == DUEL_PLAYER)) ? DUEL_PLAYER : DUEL_OPPONENT",
-                      source)
+        self.assertIn("ev.controller = fixedDuelist;", source)
+        self.assertIn("ev.flags = flags;", source)
+        self.assertIn("gAiSimInBatch", source)
 
     def test_battle_damage_is_emitted_once_per_loser_and_not_in_the_ai_sim(self):
         text = _read(BATTLE_HOOKS_C)

@@ -92,9 +92,7 @@
 #include "effect_events.h"
 #include "coffin_seller.h"
 #include "future_fusion.h"
-#include "dark_room_of_nightmare.h"
 #include "doppelganger.h"
-#include "fire_princess.h"
 
 void DecrementSorlTurns(unsigned char);
 
@@ -487,8 +485,6 @@ void InitBoard__Replacement(void) {
   ClearAmazonessHeirloomPending();
   ClearCoffinSellerPending();
   Yubel_ClearBattlePending();
-  ClearDarkRoomPending();
-  ClearFirePrincessPending();
   ElementalHeroAbsoluteZero_ResetPendingState();
   gSorlSkipDecrementAfterActivation = FALSE;
   for (i = 0; i < 2; i++) {
@@ -868,28 +864,72 @@ int GetFinalStage__Replacement(struct DuelCard *zone)
   return ComputeFinalStage(zone);
 }
 
+/* An LP action (ids 7-10, the Set*LifePoints* calls) that HandleAtkAndLifePointsAction has applied: ON_LP_GAIN for a gain
+ * (7 player, 10 opponent), ON_LP_LOSS for a loss (8 player, 9 opponent; flagged EFFECT_EVENT_LP_EFFECT). The amount is the
+ * action's requested amount. The action keeps only the post-action LP, so a loss that reaches 0 or a gain past 65000 reports
+ * the requested amount, not the applied one. The action id is cleared here, so a later CheckLoserFlags with no new action
+ * (a stale id, e.g. after Slifer's Duel_DestroyZone) emits nothing. */
+static void EmitLpActionEvent(void)
+{
+  u8 actionId = sActionData.id;
+  u8 fixedDuelist;
+  u8 isGain;
+  u16 amount;
+
+  switch (actionId) {
+  case 7:
+    fixedDuelist = DUEL_PLAYER;
+    isGain = TRUE;
+    amount = sActionData.playerCardAtkOrLifePointsMod;
+    break;
+  case 8:
+    fixedDuelist = DUEL_PLAYER;
+    isGain = FALSE;
+    amount = sActionData.playerCardAtkOrLifePointsMod;
+    break;
+  case 9:
+    fixedDuelist = DUEL_OPPONENT;
+    isGain = FALSE;
+    amount = sActionData.opponentCardAtkOrLifePointsMod;
+    break;
+  case 10:
+    fixedDuelist = DUEL_OPPONENT;
+    isGain = TRUE;
+    amount = sActionData.opponentCardAtkOrLifePointsMod;
+    break;
+  default:
+    return;
+  }
+
+  sActionData.id = 0;
+  if (amount == 0 || IsDuelOver() == TRUE)
+    return;
+  EffectEvent_EmitLpChange(fixedDuelist, isGain ? (s32)amount : -(s32)amount,
+                           isGain ? 0 : EFFECT_EVENT_LP_EFFECT);
+}
+
 LYN_REPLACE_CHECK(CheckLoserFlags);
 void CheckLoserFlags__Replacement(void)
 {
   u8 actionId = sActionData.id;
+  u16 doppelgangerDamage = 0;
 
   if (sActionData.flags & FLAG_LOSER_PLAYER)
     DeclareLoser(DUEL_PLAYER);
   if (sActionData.flags & FLAG_LOSER_OPPONENT)
     DeclareLoser(DUEL_OPPONENT);
 
-  if (actionId == 9 && sActionData.opponentCardAtkOrLifePointsMod > 0) {
-    TryApplyDarkRoomAfterEffectDamage(DUEL_OPPONENT);
-    TryApplyDoppelgangerAfterEffectDamage(DUEL_OPPONENT,
-                                          sActionData.opponentCardAtkOrLifePointsMod);
-  } else if (actionId == 8 && sActionData.playerCardAtkOrLifePointsMod > 0) {
-    TryApplyDarkRoomAfterEffectDamage(DUEL_PLAYER);
-    TryApplyDoppelgangerAfterEffectDamage(DUEL_PLAYER,
-                                          sActionData.playerCardAtkOrLifePointsMod);
-  } else if (actionId == 7 && sActionData.playerCardAtkOrLifePointsMod > 0)
-    TryApplyFirePrincessAfterLpGain(DUEL_PLAYER);
-  else if (actionId == 10 && sActionData.opponentCardAtkOrLifePointsMod > 0)
-    TryApplyFirePrincessAfterLpGain(DUEL_OPPONENT);
+  if (actionId == 9)
+    doppelgangerDamage = sActionData.opponentCardAtkOrLifePointsMod;
+  else if (actionId == 8)
+    doppelgangerDamage = sActionData.playerCardAtkOrLifePointsMod;
+
+  EmitLpActionEvent();
+
+  if (actionId == 9 && doppelgangerDamage > 0)
+    TryApplyDoppelgangerAfterEffectDamage(DUEL_OPPONENT, doppelgangerDamage);
+  else if (actionId == 8 && doppelgangerDamage > 0)
+    TryApplyDoppelgangerAfterEffectDamage(DUEL_PLAYER, doppelgangerDamage);
 }
 
 LYN_REPLACE_CHECK(UnlockCardsInRow);

@@ -51,7 +51,9 @@ class TestEffectPhase3(unittest.TestCase):
         self.assertIn("EffectEvent_EmitSummon(", helpers)  # SMT1: ON_SUMMON carries summon_mode
         self.assertIn("EFFECT_EVENT_ON_DESTROY", helpers)
         self.assertIn("EFFECT_EVENT_ON_LEAVE_FIELD", helpers)
-        self.assertIn("EffectEvent_EmitLpChange", helpers)
+        # LPG1: the LP event is no longer emitted by Duel_ChangeLp; CheckLoserFlags emits it (code_803F02C_hooks.c).
+        self.assertNotIn("EffectEvent_EmitLpChange", helpers)
+        self.assertIn("EffectEvent_EmitLpChange(fixedDuelist", read("src_custom/code_803F02C_hooks.c"))
 
         battle = read("src_custom/battle_damage_hooks.c")
         self.assertIn("EFFECT_EVENT_ON_BATTLE_DESTROY", battle)

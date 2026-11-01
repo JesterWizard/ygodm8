@@ -9,6 +9,8 @@
 #include "imperial_order.h"
 #include "world_suppression.h"
 
+extern u8 IsSkillDrainActiveOnField(void);
+
 /* Trigger guards for trigger entries in tools/effect_scripts_manifest.json (generator templates).
  * Every guard is an EffectCheckFn. Rows are turn-relative (gTurnZones[ACTIVE_* / INACTIVE_*]).
  * The owner is ctx->effect->cardId. A guard that finds the owner sets ctx->zone so that
@@ -550,6 +552,79 @@ u8 EffectCond_SkelTrapDirectDamageTaken(struct EffectCtx *ctx)
   if (ev == NULL || !(ev->flags & EFFECT_EVENT_BATTLE_DIRECT) || ev->controller > DUEL_OPPONENT)
     return FALSE;
   return TrapEventFor(ctx, ev->controller, FALSE);
+}
+
+/* ---- LP triggers (ON_LP_GAIN, ON_EFFECT_DAMAGE) ----------------------------------------------
+ * "who" (the generator picks the guard): the duelist whose LP changed, relative to the card's controller. SELF: the
+ * controller's LP changed; OPP: the opponent's. So the card's side is the changed duelist (SELF) or the other one (OPP).
+ * The card is a face-up monster or a face-up Spell/Trap on that side (per copy, copyIndex). A monster copy does not
+ * fire while Skill Drain is up (it negates monsters' effects). The depth latch (gLpEventDepth, gLpEventSourceCard) refuses at depth 2 and for the card's own run. */
+static u8 BackrowOfFixed(u8 fixedDuelist)
+{
+  if (gTurnDuelistBattleState[ACTIVE_DUELIST] == &gDuel.duelistbattleState[fixedDuelist])
+    return ACTIVE_DUELIST_BACKROW;
+  return INACTIVE_DUELIST_BACKROW;
+}
+
+/* The copyIndex-th face-up copy of the owner on the side of the card's controller (the monster row first, then the
+ * backrow). A monster copy is refused while Skill Drain is up; an Imperial Order-negated Spell copy is refused. */
+static struct DuelCard *LpTriggerZone(struct EffectCtx *ctx, u8 changedDuelist, u8 selfWho)
+{
+  u16 owner = ctx->effect->cardId;
+  u8 side = selfWho ? changedDuelist : OtherFixedDuelist(changedDuelist);
+  u8 skip = ctx->copyIndex;
+  struct DuelCard *zone = FaceUpZoneOnRow(owner, MonsterRowOfFixed(side), &skip);
+
+  if (zone != NULL)
+    return IsSkillDrainActiveOnField() ? NULL : zone;
+
+  zone = FaceUpZoneOnRow(owner, BackrowOfFixed(side), &skip);
+  if (zone != NULL && IsImperialOrderNegatingSpell(owner))
+    return NULL;
+  return zone;
+}
+
+static u8 LpTriggerCond(struct EffectCtx *ctx, u8 eventType, u8 selfWho)
+{
+  const struct EffectEvent *ev = ctx->event;
+  struct DuelCard *zone;
+
+  if (ev == NULL || ctx->effect == NULL || ev->type != eventType || ev->controller > DUEL_OPPONENT)
+    return FALSE;
+  /* The latch (gLpEventDepth, gLpEventSourceCard): two LP trigger runs deep at most, and never this card's own run. */
+  if (gLpEventDepth >= 2)
+    return FALSE;
+  if (gLpEventDepth > 0 && ctx->effect->cardId == gLpEventSourceCard)
+    return FALSE;
+  if (eventType == EFFECT_EVENT_ON_LP_LOSS && !(ev->flags & EFFECT_EVENT_LP_EFFECT))
+    return FALSE;
+  zone = LpTriggerZone(ctx, ev->controller, selfWho);
+  if (zone == NULL)
+    return FALSE;
+  ctx->zone = zone;
+  return SkelTargetGate(ctx);
+}
+
+/* ON_LP_GAIN, who SELF / OPP: the event's gainer is the controller / the opponent. */
+u8 EffectCond_SkelLpGainSelf(struct EffectCtx *ctx)
+{
+  return LpTriggerCond(ctx, EFFECT_EVENT_ON_LP_GAIN, TRUE);
+}
+
+u8 EffectCond_SkelLpGainOpp(struct EffectCtx *ctx)
+{
+  return LpTriggerCond(ctx, EFFECT_EVENT_ON_LP_GAIN, FALSE);
+}
+
+/* ON_EFFECT_DAMAGE, who SELF / OPP: the loser (by an effect, EFFECT_EVENT_LP_EFFECT) is the controller / the opponent. */
+u8 EffectCond_SkelEffectDamageSelf(struct EffectCtx *ctx)
+{
+  return LpTriggerCond(ctx, EFFECT_EVENT_ON_LP_LOSS, TRUE);
+}
+
+u8 EffectCond_SkelEffectDamageOpp(struct EffectCtx *ctx)
+{
+  return LpTriggerCond(ctx, EFFECT_EVENT_ON_LP_LOSS, FALSE);
 }
 
 /* TRAP_ON_DAMAGE_TAKEN: ON_LP_LOSS (effect damage) or ON_BATTLE_DAMAGE (battle damage, which writes LP directly). The

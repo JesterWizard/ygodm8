@@ -522,7 +522,19 @@ TRIGGER_SPECS = {
     # ON_SUMMON: the row fires when its steps have a target. Monsters only (MONSTER_EVENT_TRIGGERS).
     "ON_FLIP": TriggerSpec("MANIFEST", None, (("TRIGGER", "ON_FLIP"),),
                            "EffectCond_SkelSelfFlipped", False),
+    # LP triggers (LP_WHO_TRIGGERS): a face-up monster or a face-up Spell / Trap (stays_on_field) of the card's own, on the
+    # side of the duelist named by "who". ON_LP_GAIN is EFFECT_EVENT_ON_LP_GAIN; ON_EFFECT_DAMAGE is ON_LP_LOSS with the
+    # EFFECT flag (an effect's damage, not battle damage). The guard is EffectCond_Skel<condition>Self or ...Opp, by "who".
+    "ON_LP_GAIN": TriggerSpec("MANIFEST", None, (("TRIGGER", "ON_LP_GAIN"),),
+                              "EffectCond_SkelLpGain", False),
+    "ON_EFFECT_DAMAGE": TriggerSpec("MANIFEST", None, (("TRIGGER", "ON_LP_LOSS"),),
+                                    "EffectCond_SkelEffectDamage", False),
 }
+
+# "who" (ON_LP_GAIN and ON_EFFECT_DAMAGE only, required there): the duelist whose LP changed, relative to the card's
+# controller. SELF: the controller; OPP: the opponent. The guard name ends in Self or Opp (EffectCond_SkelLpGainSelf, ...).
+LP_WHO_TRIGGERS = frozenset({"ON_LP_GAIN", "ON_EFFECT_DAMAGE"})
+LP_WHO_VALUES = ("SELF", "OPP")
 
 # Monster event triggers: the card must be a monster (not a Spell or Trap card).
 MONSTER_EVENT_TRIGGERS = frozenset({"ON_ANY_SPELL", "ON_BATTLE_DESTROYS", "ON_BATTLE_DAMAGE", "ON_OPP_SUMMON",
@@ -551,7 +563,7 @@ REQUIRE_TRIGGERS = frozenset({"ACTIVATE", "IGNITION", "TRAP_ON_ATTACK"}) | TRAP_
 # not here. The gate also lets SK_REQUIRE through on these triggers (REQUIRE_TRIGGERS).
 GATED_TRIGGERS = frozenset({"ON_SUMMON", "ON_FLIP", "ON_STANDBY", "ON_END_PHASE", "ON_BATTLE_DESTROYS", "ON_BATTLE_DAMAGE",
                             "ON_ANY_SPELL", "ON_OPP_SUMMON", "ON_OPP_ACTIVATE", "ON_DESTROYED",
-                            "ON_BATTLE_DESTROYED", "ON_ATTACK_DECLARED", "ON_ATTACKED"})
+                            "ON_BATTLE_DESTROYED", "ON_ATTACK_DECLARED", "ON_ATTACKED", "ON_LP_GAIN", "ON_EFFECT_DAMAGE"})
 REQUIRE_TRIGGERS = REQUIRE_TRIGGERS | GATED_TRIGGERS
 
 # Trigger rows that carry a trap-window flag. The window check (Effect_TrapAttackWindowShouldActivate) reads
@@ -563,7 +575,8 @@ STAYS_ON_FIELD_TRIGGERS = frozenset({"ACTIVATE", "TRAP_ON_ATTACK"}) | TRAP_EVENT
 
 # Turn triggers that run once per face-up copy on a side (the Nightmare Wheel loop). The rows get
 # EFFECT_FLAG_PER_COPY; the engine's per-copy loop (effect.c RunPerCopyRow) reads it.
-PER_COPY_TRIGGERS = frozenset({"ON_STANDBY", "ON_END_PHASE", "ON_ANY_SPELL", "ON_OPP_SUMMON"}) | TRAP_EVENT_TRIGGERS
+PER_COPY_TRIGGERS = frozenset({"ON_STANDBY", "ON_END_PHASE", "ON_ANY_SPELL", "ON_OPP_SUMMON", "ON_LP_GAIN",
+                               "ON_EFFECT_DAMAGE"}) | TRAP_EVENT_TRIGGERS
 
 # Triggers whose "opt" key may be false. IGNITION is once per turn by default; a card whose own cost
 # limits it (Breaker: one counter) sets "opt": false and the row has no EFFECT_FLAG_OPT. Other triggers
@@ -572,7 +585,7 @@ OPT_OVERRIDABLE_TRIGGERS = frozenset({"IGNITION"})
 
 # Keys only a trigger entry may use.
 TRIGGER_ONLY_KEYS = frozenset({"trigger", "opt", "show_text", "stays_on_field", "fires_without_target",
-                               "event_filter", "timing", "while", "summon_mode"})
+                               "event_filter", "timing", "while", "summon_mode", "who"})
 
 # "summon_mode" (ON_SUMMON and ON_OPP_SUMMON only): the row fires only for a summon of that mode. Each value is an
 # EFFECT_SUMMON_* bit (include/effect_events.h); ev.flags holds the bits of the summon. A row with no key fires for any summon.
@@ -1284,6 +1297,34 @@ def _last_card_amount(amount: dict, where: str) -> tuple[str, str]:
     return " | ".join(a2), str(s0)
 
 
+# SK_CHANGE_LP "amount": {"from": "EVENT", "sign": -1|1, "mul": 1..1000} (ON_LP_GAIN and ON_EFFECT_DAMAGE entries only):
+# amount = sign * mul * the event's LP change (the event's param, |delta|). a1 = EFFECT_LP_EVENT, a2 = 0, s0 = sign * mul.
+LP_EVENT_AMOUNT_FROM = "EVENT"
+LP_EVENT_AMOUNT_KEYS = frozenset({"from", "sign", "mul"})
+LP_EVENT_C = "EFFECT_LP_EVENT"
+LP_EVENT_MUL_MAX = 1000
+
+
+def _event_amount(amount: dict, where: str, trigger: Optional[str]) -> str:
+    """SK_CHANGE_LP "amount" object from EVENT (ON_LP_GAIN and ON_EFFECT_DAMAGE only): s0 = sign * mul."""
+    if trigger not in LP_WHO_TRIGGERS:
+        raise SystemExit(f"{where}: an EVENT amount is only valid in an ON_LP_GAIN or ON_EFFECT_DAMAGE entry, "
+                         f"not {trigger}")
+    unknown = set(amount) - LP_EVENT_AMOUNT_KEYS
+    if unknown:
+        raise SystemExit(f"{where}: amount keys {sorted(unknown)} are not allowed; use {sorted(LP_EVENT_AMOUNT_KEYS)}")
+    missing = LP_EVENT_AMOUNT_KEYS - set(amount)
+    if missing:
+        raise SystemExit(f"{where}: amount missing keys {sorted(missing)}")
+    sign = amount["sign"]
+    if type(sign) is not int or sign not in (-1, 1):
+        raise SystemExit(f"{where}: amount sign must be -1 or 1, got {sign!r}")
+    mul = amount["mul"]
+    if type(mul) is not int or not 1 <= mul <= LP_EVENT_MUL_MAX:
+        raise SystemExit(f"{where}: amount mul must be an integer in 1..{LP_EVENT_MUL_MAX}, got {mul!r}")
+    return str(_int_in(sign * mul, -LP_EVENT_MUL_MAX, LP_EVENT_MUL_MAX, "amount sign * mul", where))
+
+
 def _attacker_amount(amount: dict, where: str, trigger: Optional[str]) -> tuple[str, str, str]:
     """SK_CHANGE_LP "amount" object from ATTACKER (TRAP_ON_ATTACK only): (a1, a2, s0) for the step. The attacker's final ATK,
     times the sign. Validates every key and value."""
@@ -1726,6 +1767,10 @@ def _skeleton_args(step: dict, card_id: str, filters: FilterTable,
                 raise SystemExit(f"{where}: an amount object is only for SK_CHANGE_LP")
             if step["amount"].get("from") == ATTACKER_AMOUNT_FROM:
                 a1, a2, s0 = _attacker_amount(step["amount"], where, trigger)
+            elif step["amount"].get("from") == LP_EVENT_AMOUNT_FROM:
+                a1 = LP_EVENT_C
+                a2 = "0"
+                s0 = _event_amount(step["amount"], where, trigger)
             else:
                 a1 = LP_LAST_CARD_C
                 a2, s0 = _last_card_amount(step["amount"], where)
@@ -2046,6 +2091,12 @@ def _expand_trigger_entry(s: dict, where: str) -> dict:
         if s["summon_mode"] not in SUMMON_MODE_BITS:
             raise SystemExit(f"{where}: summon_mode must be one of {sorted(SUMMON_MODE_BITS)}, got "
                              f"{s['summon_mode']!r}")
+    if "who" in s and trigger not in LP_WHO_TRIGGERS:
+        raise SystemExit(f"{where}: who (a trigger key) is only for {sorted(LP_WHO_TRIGGERS)}, not {trigger}")
+    if trigger in LP_WHO_TRIGGERS:
+        if s.get("who") not in LP_WHO_VALUES:
+            raise SystemExit(f"{where}: trigger {trigger} needs who SELF or OPP (the duelist whose LP changed), got "
+                             f"{s.get('who')!r}")
     if "event_filter" in s:
         if trigger not in EVENT_FILTER_TRIGGERS:
             raise SystemExit(f"{where}: event_filter is only for {sorted(EVENT_FILTER_TRIGGERS)}, not {trigger}")
@@ -2154,6 +2205,7 @@ def _expand_trigger_entry(s: dict, where: str) -> dict:
         "_trigger": trigger,
         "_event_filter": s.get("event_filter"),
         "_summon_mode": SUMMON_MODE_BITS[s["summon_mode"]] if "summon_mode" in s else 0,
+        "_who": s.get("who"),
         "_stays": bool(s.get("stays_on_field", False)),
         "_fires": bool(s.get("fires_without_target", False)),
         "_after": s.get("timing") == "AFTER_DAMAGE",
@@ -2486,7 +2538,10 @@ def _script_rows(
             if trigger in PER_COPY_TRIGGERS:
                 flag_list.append("EFFECT_FLAG_PER_COPY")
             flags = " | ".join(flag_list) or "EFFECT_FLAG_NONE"
-            tuples = [(type_key, code_key, spec.condition, flags) for type_key, code_key in spec.rows]
+            condition = spec.condition
+            if trigger in LP_WHO_TRIGGERS:
+                condition += "Self" if s["_who"] == "SELF" else "Opp"
+            tuples = [(type_key, code_key, condition, flags) for type_key, code_key in spec.rows]
 
         for type_key, code_key, condition, flags in tuples:
             if type_key == "ACTIVATE":
@@ -2982,6 +3037,10 @@ SKELETON_SAMPLE_SCRIPT = {
 
 # One in-memory trigger entry per trigger (card ids are real; nothing is written to disk).
 SKELETON_TRIGGER_SAMPLES = [
+    {"cardId": "FIRE_PRINCESS", "trigger": "ON_LP_GAIN", "who": "SELF",
+     "steps": [{"op": "SK_CHANGE_LP", "who": "OPP", "amount": {"from": "EVENT", "sign": -1, "mul": 1}}]},
+    {"cardId": "DARK_ROOM_OF_NIGHTMARE", "kind": "SPELL", "trigger": "ON_EFFECT_DAMAGE", "who": "OPP",
+     "steps": [{"op": "SK_CHANGE_LP", "who": "OPP", "amount": -300}]},
     {"cardId": "PALADIN_OF_WHITE_DRAGON", "trigger": "ON_ATTACK_DECLARED",
      "event_filter": {"card_kind": "MONSTER", "face_down_only": True, "defense_only": True},
      "steps": [{"op": "SK_DESTROY", "target": "EVENT"}]},
@@ -4061,7 +4120,7 @@ def check_skeleton_sample() -> int:
         got = [r for r in rows if r.script_index == index]
         if len(got) != len(spec.rows):
             raise SystemExit(f"{sample['trigger']}: {len(got)} registry rows, want {len(spec.rows)}")
-        if any(r.condition != spec.condition for r in got):
+        if any(r.condition != _trigger_condition(sample["trigger"], sample.get("who")) for r in got):
             raise SystemExit(f"{sample['trigger']}: wrong condition on registry row")
     print(f"trigger samples ok ({len(SKELETON_TRIGGER_SAMPLES)} triggers, "
           f"{sum(len(TRIGGER_SPECS[t].rows) for t in triggers)} registry rows)")
@@ -4075,6 +4134,7 @@ def check_skeleton_sample() -> int:
     check_position_values()
     check_counter_rejections()
     check_bind_rejections()
+    check_lp_trigger_rejections()
     check_coin_branches()
     check_trap_window_rejections()
     check_manual_trap()
@@ -4188,6 +4248,62 @@ def check_bind_rejections() -> None:
     if len(rows) != 1 or "EFFECT_FLAG_STAYS_ON_FIELD" not in rows[0].flags:
         raise SystemExit(f"SK_BIND sample registry row lacks EFFECT_FLAG_STAYS_ON_FIELD: {rows}")
     print(f"SK_BIND rejections ok ({len(BIND_REJECTS)} cases)")
+
+
+def _trigger_condition(trigger: str, who) -> str:
+    """The registry condition of a trigger row: the spec's guard, with Self / Opp for an LP trigger's who."""
+    condition = TRIGGER_SPECS[trigger].condition
+    if trigger in LP_WHO_TRIGGERS:
+        condition += "Self" if who == "SELF" else "Opp"
+    return condition
+
+
+# LP triggers: "who" is required and only for ON_LP_GAIN / ON_EFFECT_DAMAGE; the EVENT amount is only in those two.
+LP_SAMPLE_STEP = {"op": "SK_CHANGE_LP", "who": "OPP", "amount": -500}
+LP_EVENT_AMOUNT = {"from": "EVENT", "sign": -1, "mul": 1}
+LP_REJECTS = [
+    ({"cardId": "SKELETON_SAMPLE", "trigger": "ON_LP_GAIN", "steps": [LP_SAMPLE_STEP]}, "needs who SELF or OPP"),
+    ({"cardId": "SKELETON_SAMPLE", "trigger": "ON_EFFECT_DAMAGE", "who": "BOTH", "steps": [LP_SAMPLE_STEP]},
+     "needs who SELF or OPP"),
+    ({"cardId": "SKELETON_SAMPLE", "trigger": "ON_SUMMON", "who": "SELF", "steps": [LP_SAMPLE_STEP]},
+     "who (a trigger key) is only for"),
+    ({"cardId": "SKELETON_SAMPLE", "trigger": "ON_SUMMON", "steps": [{"op": "SK_CHANGE_LP", "who": "OPP",
+      "amount": LP_EVENT_AMOUNT}]}, "an EVENT amount is only valid in an ON_LP_GAIN or ON_EFFECT_DAMAGE entry"),
+    ({"cardId": "SKELETON_SAMPLE", "trigger": "ON_LP_GAIN", "who": "SELF", "steps": [{"op": "SK_CHANGE_LP",
+      "who": "OPP", "amount": {"from": "EVENT", "sign": 2, "mul": 1}}]}, "amount sign must be -1 or 1"),
+    ({"cardId": "SKELETON_SAMPLE", "trigger": "ON_EFFECT_DAMAGE", "who": "OPP", "steps": [{"op": "SK_CHANGE_LP",
+      "who": "OPP", "amount": {"from": "EVENT", "sign": 1, "mul": 0}}]}, "amount mul must be an integer"),
+    ({"cardId": "SKELETON_SAMPLE", "trigger": "ON_EFFECT_DAMAGE", "who": "OPP", "steps": [{"op": "SK_CHANGE_LP",
+      "who": "OPP", "amount": {"from": "EVENT", "sign": 1}}]}, "amount missing keys"),
+    ({"cardId": "SKELETON_SAMPLE", "trigger": "ON_EFFECT_DAMAGE", "who": "OPP", "steps": [{"op": "SK_CHANGE_LP",
+      "who": "OPP", "amount": {"from": "EVENT", "sign": 1, "mul": 1, "div": 2}}]}, "amount keys"),
+]
+
+
+def check_lp_trigger_rejections() -> None:
+    """LP trigger "who" and the EVENT amount: every rejected shape raises with its fragment; the samples register the
+    who-guard (Self / Opp) and the EVENT amount encodes EFFECT_LP_EVENT with s0 = sign * mul."""
+    for entry, fragment in LP_REJECTS:
+        try:
+            render_scripts_table([entry], "in-memory LP trigger rejection")
+        except SystemExit as exc:
+            if fragment not in str(exc):
+                raise SystemExit(f"LP trigger {entry}: message {exc} lacks {fragment!r}")
+            continue
+        raise SystemExit(f"LP trigger {entry} was accepted; it must be rejected")
+    for sample in SKELETON_TRIGGER_SAMPLES:
+        if sample["trigger"] not in LP_WHO_TRIGGERS:
+            continue
+        rows, _ = build_registry_rows({"scripts": [sample], "effects": []})
+        want = _trigger_condition(sample["trigger"], sample["who"])
+        if not rows or any(r.condition != want for r in rows):
+            raise SystemExit(f"LP trigger sample {sample['trigger']} rows {[r.condition for r in rows]}, want {want}")
+    event = render_scripts_table([{"cardId": "SKELETON_SAMPLE", "trigger": "ON_LP_GAIN", "who": "SELF", "steps": [
+        {"op": "SK_CHANGE_LP", "who": "OPP", "amount": {"from": "EVENT", "sign": -1, "mul": 3}}]}],
+        "in-memory EVENT amount sample")
+    if "{ EFFECT_SCRIPT_SK_CHANGE_LP, EFFECT_WHO_OPP, EFFECT_LP_EVENT, 0, -3, 0 }," not in event:
+        raise SystemExit("EVENT amount sample does not encode EFFECT_LP_EVENT with s0 = sign * mul")
+    print(f"LP trigger rejections ok ({len(LP_REJECTS)} cases)")
 
 
 # SK_COIN heads / tails branches: valid shapes and the exact row each one encodes (a0 = tails, a1 = heads - 1), then the

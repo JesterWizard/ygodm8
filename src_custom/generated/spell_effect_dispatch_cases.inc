@@ -173,9 +173,6 @@
     case DARK_MAGIC_ATTACK:
       EffectDARK_MAGIC_ATTACK();
       return;
-    case DARK_ROOM_OF_NIGHTMARE:
-      EffectDarkRoomOfNightmare();
-      return;
     case DARK_SNAKE_SYNDROME:
       EffectDarkSnakeSyndrome();
       return;

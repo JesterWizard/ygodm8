@@ -93,7 +93,6 @@
       "cardId": "TREMENDOUS_FIRE",
       "kind": "SPELL",
       "meta": "BURN",
-      "afterSteps": "ResolveDarkRoomEffect",
       "steps": [
         { "op": "BURN_THROUGH_TRAPS", "s0": 1000, "a2": true },
         { "op": "END" }
@@ -1727,7 +1726,10 @@
     {"cardId": "RECKLESS_GREED", "kind": "TRAP", "trigger": "TRAP_ON_OPP_TURN_START", "steps": [{"op": "SK_DRAW", "who": "SELF", "count": 2}, {"op": "SK_SKIP_DRAW_PHASE", "who": "SELF", "count": 2}]},
     {"cardId": "BOOK_OF_MOON", "kind": "SPELL", "trigger": "ACTIVATE", "steps": [{"op": "SK_CHANGE_POSITION", "who": "BOTH", "count": 1, "position": "FACE_DOWN_DEFENSE", "pick": true}]},
     {"cardId": "BOOK_OF_TAIYOU", "kind": "SPELL", "trigger": "ACTIVATE", "steps": [{"op": "SK_CHANGE_POSITION", "who": "BOTH", "count": 1, "position": "FACE_UP_ATTACK", "pick": true}]},
-    {"cardId": "THE_EXECUTOR_OF_THE_UNDERWORLD_PLUTO", "trigger": "IGNITION", "steps": [{"op": "SK_BANISH", "who": "SELF", "zone": "GRAVEYARD", "count": 1, "exact": true, "filter": {"card_kind": "MONSTER"}}, {"op": "SK_CHANGE_POSITION", "who": "BOTH", "count": 1, "position": "FACE_DOWN_DEFENSE", "pick": true, "filter": {"card_kind": "MONSTER", "color": "EFFECT", "face_up_only": true}}]}
+    {"cardId": "THE_EXECUTOR_OF_THE_UNDERWORLD_PLUTO", "trigger": "IGNITION", "steps": [{"op": "SK_BANISH", "who": "SELF", "zone": "GRAVEYARD", "count": 1, "exact": true, "filter": {"card_kind": "MONSTER"}}, {"op": "SK_CHANGE_POSITION", "who": "BOTH", "count": 1, "position": "FACE_DOWN_DEFENSE", "pick": true, "filter": {"card_kind": "MONSTER", "color": "EFFECT", "face_up_only": true}}]},
+    {"cardId": "FIRE_PRINCESS", "trigger": "ON_LP_GAIN", "who": "SELF", "steps": [{"op": "SK_CHANGE_LP", "who": "OPP", "amount": -500}]},
+    {"cardId": "DARK_ROOM_OF_NIGHTMARE", "kind": "SPELL", "trigger": "ACTIVATE", "stays_on_field": true, "steps": []},
+    {"cardId": "DARK_ROOM_OF_NIGHTMARE", "kind": "SPELL", "trigger": "ON_EFFECT_DAMAGE", "who": "OPP", "steps": [{"op": "SK_CHANGE_LP", "who": "OPP", "amount": -300}]}
   ],
   "effects": [
     {"cardId": "CARD_NONE", "kind": "SPELL", "type": "CONTINUOUS", "code": "ON_DAMAGE_CALC",

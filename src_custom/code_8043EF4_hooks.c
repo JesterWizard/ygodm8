@@ -129,7 +129,6 @@
 #include "harpies_feather_storm.h"
 #include "gravity_bind.h"
 #include "coffin_seller.h"
-#include "dark_room_of_nightmare.h"
 #include "thunder_nyan_nyan.h"
 #include "elemental_hero_mariner.h"
 #include "elemental_hero_knospe.h"
@@ -151,7 +150,6 @@ u8 TryPayChainEnergyCost(void);
 u8 IsActivatedChainEnergyZone(const struct DuelCard *zone);
 u8 IsActivatedTollZone(const struct DuelCard *zone);
 u8 IsActivatedTheDarkDoorZone(const struct DuelCard *zone);
-u8 IsActivatedDarkRoomZone(const struct DuelCard *zone);
 u8 TryConsumeUltimateOfferingExtraSummonPayment(void);
 void TryEnableUltimateOfferingExtraSummonAfterPlacement(void);
 void TryEnableCourtOfJusticeIgnitionAfterPlacement(void);

@@ -868,13 +868,27 @@ static enum DuelActionResult ChangeLpAttacker(u8 duelist, const struct EffectScr
   return Duel_ChangeLp(duelist, amount, TRUE);
 }
 
+/* a1 = EFFECT_LP_EVENT (SK_CHANGE_LP, ON_LP_GAIN / ON_EFFECT_DAMAGE): amount = s0 (sign * mul) * the event's LP change. No
+ * event amount (eventParam 0) or a zero amount is NO_TARGET. */
+static enum DuelActionResult ChangeLpEvent(u8 duelist, const struct EffectScriptStep *step,
+                                           const struct EffectRunCtx *run)
+{
+  s32 amount;
+
+  if (run->eventParam == 0)
+    return DUEL_ACTION_NO_TARGET;
+  amount = (s32)run->eventParam * (s32)step->s0;
+  if (amount == 0)
+    return DUEL_ACTION_NO_TARGET;
+  return Duel_ChangeLp(duelist, amount, TRUE);
+}
+
 /* a1 = EFFECT_LP_HALF (a cost, who SELF): lose half the current LP, rounded down. Paying 0 is not a failure. */
 static enum DuelActionResult ChangeLpFor(u8 duelist, const struct EffectScriptStep *step,
                                          const struct EffectRunCtx *run)
 {
   s32 pay;
 
-  (void)run;
   if (step->a1 == EFFECT_LP_HALF) {
     pay = (s32)(gDuelLifePoints[FixedOf(duelist)] / 2);
     if (pay == 0)
@@ -885,6 +899,8 @@ static enum DuelActionResult ChangeLpFor(u8 duelist, const struct EffectScriptSt
     return ChangeLpLastCard(duelist, step, run);
   if (step->a1 == EFFECT_LP_ATTACKER)
     return ChangeLpAttacker(duelist, step, run);
+  if (step->a1 == EFFECT_LP_EVENT)
+    return ChangeLpEvent(duelist, step, run);
   return Duel_ChangeLp(duelist, step->s0, TRUE);
 }
 
@@ -2959,6 +2975,7 @@ u8 EffectFilter_MatchCardOwnedBy(u8 filterIndex, u16 cardId, const struct DuelCa
   run.eventZone = NULL;
   run.eventCardId = CARD_NONE;
   run.eventDuelist = 0xFF;
+  run.eventParam = 0;
   run.last = NULL;
   run.prior = NULL;
   return EffectFilter_MatchCard(filterIndex, cardId, zone, &run);
