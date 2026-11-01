@@ -255,9 +255,9 @@ class GladiusLegacyRemovedTests(unittest.TestCase):
     def test_tally_row_is_removed_and_total_is_952(self):
         tally = _read(TALLY_MD)
         self.assertNotIn("gladiator_beasts_battle_gladius.c", tally)
-        self.assertIn("- `917` effects", tally)  # V4 removes seven rows (938 - 7)  # V3 removes seven rows (945 - 7)  # V2 removes seven rows (952 - 7)  # V1 removes seven rows (959 - 7)
+        self.assertIn("- `916` effects", tally)  # V4 removes seven rows (938 - 7)  # V3 removes seven rows (945 - 7)  # V2 removes seven rows (952 - 7)  # V1 removes seven rows (959 - 7)
         rows = [line for line in tally.splitlines() if line.startswith("| `")]
-        self.assertEqual(len(rows), 917)  # V4 removes seven rows (938 - 7)  # V3 removes seven rows (945 - 7)  # V2 removes seven rows
+        self.assertEqual(len(rows), 916)  # V4 removes seven rows (938 - 7)  # V3 removes seven rows (945 - 7)  # V2 removes seven rows
 
     def test_card_text_is_the_approved_text(self):
         cards = json.loads(_read(CARD_MANIFEST))["cards"]
@@ -277,11 +277,12 @@ class GladiusLegacyRemovedTests(unittest.TestCase):
 class EquipLayoutAndDocsTests(unittest.TestCase):
     def test_layout_is_appended_as_38(self):
         entries = re.findall(r"^\s*MECHANICS_TUTORIAL_ENTRY\((\w+),", _read(MECHANICS_TABLE), re.M)
-        self.assertEqual(len(entries), 40)  # Icarus Attack (AI) appends --layout 40. B2 appends Gladiator Beast's Battle Gladius (--layout 38)
-        self.assertEqual(entries[-1], "sScreenshotLayout_IcarusAttackAi")
-        self.assertEqual(entries[-2], "sScreenshotLayout_IcarusAttack")  # --layout 39
-        self.assertEqual(entries[-3], "sScreenshotLayout_GladiatorBeastsBattleGladius")
-        self.assertEqual(entries[-4], "sScreenshotLayout_DragonsMirror")  # --layout 37 keeps its number
+        self.assertEqual(len(entries), 41)  # Surface appends --layout 41. Icarus Attack (AI) appends --layout 40. B2 appends Gladiator Beast's Battle Gladius (--layout 38)
+        self.assertEqual(entries[-1], "sScreenshotLayout_Surface")  # --layout 41
+        self.assertEqual(entries[-2], "sScreenshotLayout_IcarusAttackAi")  # --layout 40
+        self.assertEqual(entries[-3], "sScreenshotLayout_IcarusAttack")  # --layout 39
+        self.assertEqual(entries[-4], "sScreenshotLayout_GladiatorBeastsBattleGladius")
+        self.assertEqual(entries[-5], "sScreenshotLayout_DragonsMirror")  # --layout 37 keeps its number
         self.assertIn("extern const struct TimedDuelLayout sScreenshotLayout_GladiatorBeastsBattleGladius;", _read(LAYOUT_H))
         block = _read(LAYOUT_C)
         body = block[block.index("const struct TimedDuelLayout sScreenshotLayout_GladiatorBeastsBattleGladius"):]

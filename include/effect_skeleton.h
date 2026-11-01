@@ -35,7 +35,15 @@ enum EffectAtkFactor {
 #define EFFECT_ATK_DESTROY_AT_END_PHASE 1
 
 /* a1 of zone-taking SK ops (and a1 of SK_SPECIAL_SUMMON as "from"). SK_SPECIAL_SUMMON takes a0 = to_who (the duelist whose
- * field gets the monster) and s0 = from_who (whose Deck / GY / hand it comes from), each EFFECT_WHO_SELF or EFFECT_WHO_OPP. */
+ * field gets the monster) and s0 = from_who (whose Deck / GY / hand it comes from), each EFFECT_WHO_SELF or EFFECT_WHO_OPP,
+ * in the LOW byte of s0. The HIGH byte of s0 is the summon position (enum EffectSummonPosition, shift
+ * EFFECT_SUMMON_POS_SHIFT); 0 = Attack Position, the default. Read both through SummonFromWhoOf / SummonPositionOf. */
+enum EffectSummonPosition {
+  EFFECT_SUMMON_POS_ATTACK = 0,
+  EFFECT_SUMMON_POS_DEFENSE = 1,           /* face-up Defense Position */
+  EFFECT_SUMMON_POS_FACE_DOWN_DEFENSE = 2  /* face-down Defense Position (Set) */
+};
+#define EFFECT_SUMMON_POS_SHIFT 8
 enum EffectZone {
   EFFECT_ZONE_MONSTERS = 0,
   EFFECT_ZONE_SPELL_TRAP,

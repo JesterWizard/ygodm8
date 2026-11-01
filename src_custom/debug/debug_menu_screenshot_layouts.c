@@ -1036,3 +1036,31 @@ const struct TimedDuelLayout sScreenshotLayout_IcarusAttackAi APPEND_RODATA = {
   2,
   CARD_NONE,
 };
+
+/* SURFACE (--layout 41): Surface is face-down in the player's hand (hands[0]), as a real hand card. The player's Graveyard
+ * (graveyard[0]) holds Monsturtle (Level 3, Aqua, ATK 800 / DEF 1000, no effect): the one eligible target. Both monster
+ * rows are empty. turnNumber 2. Inputs: A on Surface in the hand, place it in the Spell zone, then A on it in the Spell zone
+ * to activate it (the same flow as Battle Gladius, layout 38). Expect Monsturtle back on the player's side in Defense
+ * Position, face-up (DEF 1000 shown, not ATK 800), Surface in the Graveyard, and no Monsturtle left in the Graveyard. */
+const struct TimedDuelLayout sScreenshotLayout_Surface APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_SET(SURFACE), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { MONSTURTLE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+};

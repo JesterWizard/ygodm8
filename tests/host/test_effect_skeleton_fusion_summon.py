@@ -75,7 +75,7 @@ def _steps_block(text: str, symbol: str) -> list[str]:
 class FusionSummonGeneratorTests(unittest.TestCase):
     def test_pilot_entry_is_the_nineteenth_from_last_script_and_has_no_comment(self):
         scripts = json.loads(_read(MANIFEST))["scripts"]
-        last = scripts[-61]  # TMA3 appends five more (after ICARUS_ATTACK); V5 appends nine more; V4 appends eight more; B2 appended the Gladius SK_EQUIP entry; B3 appends seven more after it; V1 appends ten; V2 appends ten; V3 appends nine
+        last = scripts[-62]  # SURFACE appends one more after OFFERING_TO_THE_SNAKE_DEITY (the last entry); TMA3 appends five more (after ICARUS_ATTACK); V5 appends nine more; V4 appends eight more; B2 appended the Gladius SK_EQUIP entry; B3 appends seven more after it; V1 appends ten; V2 appends ten; V3 appends nine
         self.assertEqual(last["cardId"], "DRAGONS_MIRROR")
         self.assertEqual(last["trigger"], "ACTIVATE")
         self.assertEqual(last["kind"], "SPELL")
@@ -206,20 +206,21 @@ class FusionSummonCTests(unittest.TestCase):
     def test_tally_row_is_removed_and_total_is_952(self):  # B2 removes the Gladius row (966 - 1)
         tally = _read(TALLY_MD)
         self.assertNotIn("dragons_mirror.c", tally)
-        self.assertIn("- `917` effects", tally)  # V4 removes seven rows (938 - 7)  # V3 removes seven rows (945 - 7)  # V2 removes seven rows (952 - 7)  # V1 removes seven rows (959 - 7)
+        self.assertIn("- `916` effects", tally)  # V4 removes seven rows (938 - 7)  # V3 removes seven rows (945 - 7)  # V2 removes seven rows (952 - 7)  # V1 removes seven rows (959 - 7)
         rows = [line for line in tally.splitlines() if line.startswith("| `")]
-        self.assertEqual(len(rows), 917)  # V4 removes seven rows (938 - 7)  # V3 removes seven rows (945 - 7)  # V2 removes seven rows
+        self.assertEqual(len(rows), 916)  # V4 removes seven rows (938 - 7)  # V3 removes seven rows (945 - 7)  # V2 removes seven rows
 
 
 class FusionSummonLayoutAndDocsTests(unittest.TestCase):
     def test_layout_is_appended_and_numbered_37(self):
         entries = re.findall(r"^\s*MECHANICS_TUTORIAL_ENTRY\((\w+),", _read(MECHANICS_TABLE), re.M)
-        self.assertEqual(len(entries), 40)  # Icarus Attack (AI) appends --layout 40. B2 appends Gladiator Beast's Battle Gladius (--layout 38).
-        self.assertEqual(entries[-1], "sScreenshotLayout_IcarusAttackAi")  # B2 appends Gladius (--layout 38)
-        self.assertEqual(entries[-2], "sScreenshotLayout_IcarusAttack")  # --layout 39
-        self.assertEqual(entries[-3], "sScreenshotLayout_GladiatorBeastsBattleGladius")
-        self.assertEqual(entries[-4], "sScreenshotLayout_DragonsMirror")
-        self.assertEqual(entries[-5], "sScreenshotLayout_Kaibaman")  # existing layouts keep their numbers
+        self.assertEqual(len(entries), 41)  # Surface appends --layout 41. Icarus Attack (AI) appends --layout 40. B2 appends Gladiator Beast's Battle Gladius (--layout 38).
+        self.assertEqual(entries[-1], "sScreenshotLayout_Surface")  # --layout 41
+        self.assertEqual(entries[-2], "sScreenshotLayout_IcarusAttackAi")  # --layout 40
+        self.assertEqual(entries[-3], "sScreenshotLayout_IcarusAttack")  # --layout 39
+        self.assertEqual(entries[-4], "sScreenshotLayout_GladiatorBeastsBattleGladius")
+        self.assertEqual(entries[-5], "sScreenshotLayout_DragonsMirror")
+        self.assertEqual(entries[-6], "sScreenshotLayout_Kaibaman")  # existing layouts keep their numbers
         self.assertIn("extern const struct TimedDuelLayout sScreenshotLayout_DragonsMirror;", _read(LAYOUT_H))
         self.assertIn("const struct TimedDuelLayout sScreenshotLayout_DragonsMirror APPEND_RODATA = {", _read(LAYOUT_C))
         self.assertIn('static const u8 sShot_Title_DragonsMirror[] APPEND_RODATA = "Dragon\'s Mirror";',

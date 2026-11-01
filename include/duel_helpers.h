@@ -22,6 +22,8 @@ enum DuelSummonMode {
   DUEL_SUMMON_SPECIAL_FACE_UP_DEF,
   DUEL_SUMMON_NORMAL_FACE_UP_ATK,
   DUEL_SUMMON_NORMAL_SET,
+  /* Special Summoned face-down in Defense Position (a Set). A special summon: SummonModeIsSpecial is TRUE for it. */
+  DUEL_SUMMON_SPECIAL_SET,
 };
 
 struct DuelSummonOpts {

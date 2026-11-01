@@ -234,7 +234,7 @@ class CardTextTests(unittest.TestCase):
 
     def test_tally_rows_and_total(self):
         tally = _read(TALLY_MD)
-        self.assertIn("- `917` effects", tally)  # V4 removes seven rows (938 - 7)  # V3 removes seven rows (945 - 7)  # V2 removes seven rows (952 - 7)  # V1 removes seven rows (959 - 7)  # A1 removes seven rows (981 - 7)  # G10 removes five rows (1023 - 5)  # G9 removes ten rows (1033 - 10)  # G8 removes six rows (1039 - 6)  # G7 removes eight rows (1047 - 8)  # G6 removes nine rows (1056 - 9)  # G5 removes ten rows (1066 - 10)  # G4 removes eight rows (1074 - 8)  # S7a removes six rows (1150 - 6)  # S6a removes four rows (1159 - 4); S5b removes four rows (1163 - 4)  # C2 removes eight rows (1137 - 8)  # G1 removes six rows (1094 - 6)  # G2 removes seven rows (1088 - 7)
+        self.assertIn("- `916` effects", tally)  # V4 removes seven rows (938 - 7)  # V3 removes seven rows (945 - 7)  # V2 removes seven rows (952 - 7)  # V1 removes seven rows (959 - 7)  # A1 removes seven rows (981 - 7)  # G10 removes five rows (1023 - 5)  # G9 removes ten rows (1033 - 10)  # G8 removes six rows (1039 - 6)  # G7 removes eight rows (1047 - 8)  # G6 removes nine rows (1056 - 9)  # G5 removes ten rows (1066 - 10)  # G4 removes eight rows (1074 - 8)  # S7a removes six rows (1150 - 6)  # S6a removes four rows (1159 - 4); S5b removes four rows (1163 - 4)  # C2 removes eight rows (1137 - 8)  # G1 removes six rows (1094 - 6)  # G2 removes seven rows (1088 - 7)
         for name in ("ring_of_destruction.c", "autonomous_action_unit.c", "thestalos_the_firestorm_monarch.c",
                      "magicians_circle.c"):
             self.assertNotIn(name, tally)
@@ -246,12 +246,13 @@ class RingLayoutTests(unittest.TestCase):
         self.assertIn('static const u8 sShot_Title_RingOfDestruction[] APPEND_RODATA = "Ring of Destruction";',
                       _read(MECH_SCRIPTS))
         names = re.findall(r"MECHANICS_TUTORIAL_ENTRY\((\w+),", _read(MECH_TABLE))
-        self.assertEqual(len(names), 40)  # Icarus Attack (AI) appends --layout 40. B2 appends Gladiator Beast's Battle Gladius (--layout 38). B1 appends Dragon's Mirror (--layout 37). C4b appends MST (--layout 35) and Kaibaman (--layout 36). S8 appends Tornado Bird (--layout 34). S7b: Wild Nature's Release is --layout 33. S7a: White-Horned Dragon is --layout 32; --layout 27 (Ring, S5a); --layout 28 is Limiter Removal (S5b); 29 and 30 are S6a; 31 is S6b
+        self.assertEqual(len(names), 41)  # Surface appends --layout 41. Icarus Attack (AI) appends --layout 40. B2 appends Gladiator Beast's Battle Gladius (--layout 38). B1 appends Dragon's Mirror (--layout 37). C4b appends MST (--layout 35) and Kaibaman (--layout 36). S8 appends Tornado Bird (--layout 34). S7b: Wild Nature's Release is --layout 33. S7a: White-Horned Dragon is --layout 32; --layout 27 (Ring, S5a); --layout 28 is Limiter Removal (S5b); 29 and 30 are S6a; 31 is S6b
         self.assertEqual(names[26], "sScreenshotLayout_RingOfDestruction")
-        self.assertEqual(names[-10], "sScreenshotLayout_PaladinOfWhiteDragon")  # B2 appends Gladius (--layout 38): one entry later. S7b adds Wild Nature's Release after White-Horned; S8 adds Tornado Bird last. B1 appends Dragon's Mirror (--layout 37) last
-        self.assertEqual(names[-9], "sScreenshotLayout_WhiteHornedDragon")  # B2 appends Gladius (--layout 38); B1 appends Dragon's Mirror (--layout 37)
-        self.assertEqual(names[-11], "sScreenshotLayout_MirrorWall")  # B2 appends Gladius (--layout 38); B1 appends Dragon's Mirror (--layout 37)
-        self.assertEqual(names[-13], "sScreenshotLayout_LimiterRemoval")  # S7a adds White-Horned Dragon after Paladin. B1 appends Dragon's Mirror (--layout 37); B2 appends Gladius (--layout 38)
+        self.assertEqual(names[-11], "sScreenshotLayout_PaladinOfWhiteDragon")  # B2 appends Gladius (--layout 38): one entry later. S7b adds Wild Nature's Release after White-Horned; S8 adds Tornado Bird last. B1 appends Dragon's Mirror (--layout 37) last
+        self.assertEqual(names[-10], "sScreenshotLayout_WhiteHornedDragon")  # B2 appends Gladius (--layout 38); B1 appends Dragon's Mirror (--layout 37)
+        self.assertEqual(names[-12], "sScreenshotLayout_MirrorWall")  # B2 appends Gladius (--layout 38); B1 appends Dragon's Mirror (--layout 37)
+        self.assertEqual(names[-14], "sScreenshotLayout_LimiterRemoval")
+        self.assertEqual(names[-1], "sScreenshotLayout_Surface")  # --layout 41 is the last entry  # S7a adds White-Horned Dragon after Paladin. B1 appends Dragon's Mirror (--layout 37); B2 appends Gladius (--layout 38)
 
     def test_layout_board_and_life_points(self):
         text = _read(LAYOUTS_C)
@@ -321,7 +322,9 @@ class CSourceTests(unittest.TestCase):
     def test_special_summon_from_and_to(self):
         ops = _read(OPS_C)
         self.assertIn("summonTurn = WhoDuelistAt(step->a0, 0, controller);", ops)
-        self.assertIn("fromTurn = WhoDuelistAt((u8)step->s0, 0, controller);", ops)
+        self.assertIn("fromTurn = WhoDuelistAt(SummonFromWhoOf(step), 0, controller);", ops)  # s0 low byte: from_who
+        self.assertIn("opts.mode = SummonModeOf(step);", ops)  # s0 high byte: the position (ATTACK / DEFENSE / SET)
+        self.assertIn("fromTurn = WhoDuelistAt(SummonFromWhoOf(&plain), 0, controller);", ops)
         self.assertIn("Duel_SpecialSummonFromDeckFor(fromTurn, summonTurn,", ops)
         self.assertIn("Duel_SpecialSummonFromHandZoneFor(fromTurn, summonTurn, (s8)index, opts);", ops)
         self.assertIn("GraveyardExpand_RemoveAtTurn(fromTurn, (u8)index);", ops)
@@ -331,7 +334,8 @@ class CSourceTests(unittest.TestCase):
     def test_generator_writes_summon_who_into_a0_and_s0(self):
         gen = _read(GENERATOR)
         self.assertIn('a0 = _summon_duelist(step.get("to_who", "SELF"), "to_who", where)', gen)
-        self.assertIn('s0 = _summon_duelist(step.get("from_who", "SELF"), "from_who", where)', gen)
+        self.assertIn("s0 = _summon_s0(step, where)", gen)
+        self.assertIn('who = _summon_duelist(step.get("from_who", "SELF"), "from_who", where)', gen)
 
     def test_run_starts_with_the_battle_loser(self):
         effect = _read(EFFECT_C)

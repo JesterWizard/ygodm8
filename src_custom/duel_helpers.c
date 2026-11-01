@@ -330,6 +330,7 @@ static void InitMonsterZone(struct DuelCard *zone, struct DuelSummonOpts opts)
     UnlockCard(zone);
     break;
   case DUEL_SUMMON_NORMAL_SET:
+  case DUEL_SUMMON_SPECIAL_SET:
     zone->isFaceUp = FALSE;
     zone->isDefending = TRUE;
     zone->isLocked = FALSE;
@@ -349,20 +350,23 @@ static void InitMonsterZone(struct DuelCard *zone, struct DuelSummonOpts opts)
     zone->isLocked = TRUE;
 
   if (markSpecialSummon
-      && (mode == DUEL_SUMMON_SPECIAL_FACE_UP_ATK || mode == DUEL_SUMMON_SPECIAL_FACE_UP_DEF))
+      && (mode == DUEL_SUMMON_SPECIAL_FACE_UP_ATK || mode == DUEL_SUMMON_SPECIAL_FACE_UP_DEF
+          || mode == DUEL_SUMMON_SPECIAL_SET))
     zone->unk4 = 2;
   else
     zone->unk4 = 0;
 
   /* "special_summoned" filter mark (effect_special_summon.c): every special mode, tokens included. */
   EffectSpecialSummon_Set(zone,
-      mode == DUEL_SUMMON_SPECIAL_FACE_UP_ATK || mode == DUEL_SUMMON_SPECIAL_FACE_UP_DEF);
+      mode == DUEL_SUMMON_SPECIAL_FACE_UP_ATK || mode == DUEL_SUMMON_SPECIAL_FACE_UP_DEF
+          || mode == DUEL_SUMMON_SPECIAL_SET);
 
 }
 
 static u8 SummonModeIsSpecial(enum DuelSummonMode mode)
 {
-  return mode == DUEL_SUMMON_SPECIAL_FACE_UP_ATK || mode == DUEL_SUMMON_SPECIAL_FACE_UP_DEF;
+  return mode == DUEL_SUMMON_SPECIAL_FACE_UP_ATK || mode == DUEL_SUMMON_SPECIAL_FACE_UP_DEF
+      || mode == DUEL_SUMMON_SPECIAL_SET;
 }
 
 u8 Duel_CardCannotBeSpecialSummoned(u16 cardId)

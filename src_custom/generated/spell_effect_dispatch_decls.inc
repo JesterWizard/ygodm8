@@ -219,7 +219,6 @@ extern void EffectSPELL_CHRONICLE(void);
 extern void EffectSpellEconomics(void);
 extern void EffectSUIT_OF_SWORD_X(void);
 extern void EffectSUPREME_KINGS_CASTLE(void);
-extern void EffectSURFACE(void);
 extern void EffectSwordsOfRevealingLight(void);
 extern void EffectTHAT_GRASS_LOOKS_GREENER(void);
 extern void EffectTHE_A_FORCES(void);

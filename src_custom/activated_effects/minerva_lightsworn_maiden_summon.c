@@ -10,7 +10,8 @@ u8 GetDuelistForZone(struct DuelCard *zone);
 
 static u8 SummonModeIsSpecial(enum DuelSummonMode mode)
 {
-  return mode == DUEL_SUMMON_SPECIAL_FACE_UP_ATK || mode == DUEL_SUMMON_SPECIAL_FACE_UP_DEF;
+  return mode == DUEL_SUMMON_SPECIAL_FACE_UP_ATK || mode == DUEL_SUMMON_SPECIAL_FACE_UP_DEF
+      || mode == DUEL_SUMMON_SPECIAL_SET;
 }
 
 void TryMinervaLightswornMaidenOnNormalSummon(struct DuelCard *zone, enum DuelSummonMode mode)

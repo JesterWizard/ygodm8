@@ -659,9 +659,6 @@
     case SUPREME_KINGS_CASTLE:
       EffectSUPREME_KINGS_CASTLE();
       return;
-    case SURFACE:
-      EffectSURFACE();
-      return;
     case SWORDS_OF_REVEALING_LIGHT:
       EffectSwordsOfRevealingLight();
       return;

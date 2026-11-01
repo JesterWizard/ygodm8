@@ -306,8 +306,10 @@ SKELETON_SPECS = {
     "SK_SEARCH": {"keys": {"count", "filter"}, "required": {"count"}, "filter": True},
     "SK_ADD_FROM_GY": {"keys": {"count", "filter"}, "required": {"count"}, "filter": True},
     # from_who / to_who (SELF default, OPP): whose Deck / GY / hand the monster comes from, and whose field it goes to
-    # (see _summon_duelist). a0 = to_who, s0 = from_who in effect_skeleton.h.
-    "SK_SPECIAL_SUMMON": {"keys": {"from", "count", "filter", "from_who", "to_who"}, "required": {"from", "count"},
+    # (see _summon_duelist). a0 = to_who, s0 = from_who in the low byte of effect_skeleton.h's s0.
+    # position (ATTACK default, DEFENSE, FACE_DOWN_DEFENSE): the high byte of s0 (see _summon_s0).
+    "SK_SPECIAL_SUMMON": {"keys": {"from", "count", "filter", "from_who", "to_who", "position"},
+                          "required": {"from", "count"},
                           "from": {"HAND", "DECK", "GRAVEYARD"}, "filter": True},
     # Self modes (2, 3) target the owning card only: who/count are not allowed there.
     "SK_STAGE": {"keys": {"who", "mode", "count", "amount", "filter", "pick", "include_face_down"},
@@ -1096,6 +1098,24 @@ def _summon_duelist(value, key: str, where: str) -> str:
     return WHO_ENUM[value]
 
 
+# SK_SPECIAL_SUMMON position: the summon position, in the HIGH byte of s0 (the low byte is from_who). ATTACK is 0, so
+# an entry without the key keeps the bare from_who s0 it always had. Names from enum EffectSummonPosition (effect_skeleton.h).
+SUMMON_POSITION_ENUM = {
+    "ATTACK": "EFFECT_SUMMON_POS_ATTACK",
+    "DEFENSE": "EFFECT_SUMMON_POS_DEFENSE",
+    "FACE_DOWN_DEFENSE": "EFFECT_SUMMON_POS_FACE_DOWN_DEFENSE",
+}
+
+
+def _summon_s0(step: dict, where: str) -> str:
+    """SK_SPECIAL_SUMMON s0 = from_who | (position << EFFECT_SUMMON_POS_SHIFT). ATTACK (the default) is the bare from_who."""
+    who = _summon_duelist(step.get("from_who", "SELF"), "from_who", where)
+    position = _enum_value(SUMMON_POSITION_ENUM, step.get("position", "ATTACK"), "position", where)
+    if position == SUMMON_POSITION_ENUM["ATTACK"]:
+        return who
+    return f"({who} | ({position} << EFFECT_SUMMON_POS_SHIFT))"
+
+
 def _tribute_args(step: dict, card_id: str, filters: FilterTable) -> tuple[str, str, str, str, str]:
     """SK_TRIBUTE: a0 = SELF (the controller's monsters), a1 = EFFECT_STEP_PICK or 0, a2 = 1 (one monster), filter."""
     where = f"scripts ({card_id}) SK_TRIBUTE"
@@ -1386,7 +1406,7 @@ def _skeleton_args(step: dict, card_id: str, filters: FilterTable,
     if op == "SK_SPECIAL_SUMMON":
         # a0 = to_who (the duelist whose field gets the monster), s0 = from_who (whose Deck / GY / hand it comes from).
         a0 = _summon_duelist(step.get("to_who", "SELF"), "to_who", where)
-        s0 = _summon_duelist(step.get("from_who", "SELF"), "from_who", where)
+        s0 = _summon_s0(step, where)
     if op == "SK_CHANGE_LP" and step["amount"] == 0:
         raise SystemExit(f"{where}: amount must be non-zero")
     if op == "SK_STAGE" and step["amount"] == 0:
@@ -3521,6 +3541,7 @@ def check_skeleton_sample() -> int:
     check_while_conditions()
     check_grant_entries()
     check_last_card_and_summon_who()
+    check_summon_position()
     check_lp_formula()
     check_prior_count_and_filters()
     check_deck_draw_flip()
@@ -4037,6 +4058,66 @@ def check_last_card_and_summon_who() -> None:
             continue
         raise SystemExit(f"LAST_CARD rejection {entry['steps']} was accepted; it must be rejected")
     print(f"LAST_CARD and summon-who ok ({len(LAST_CARD_SAMPLES)} samples, {len(LAST_CARD_REJECTS)} rejections)")
+
+
+# SK_SPECIAL_SUMMON position: the Surface pilot shape (GY, Defense) and the rejected shapes, each with a fragment.
+_SUMMON_POS_BASE = {"op": "SK_SPECIAL_SUMMON", "from": "GRAVEYARD", "count": 1}
+SUMMON_POSITION_SAMPLES = [
+    {"cardId": "SURFACE", "kind": "SPELL", "trigger": "ACTIVATE",
+     "steps": [{**_SUMMON_POS_BASE, "position": "DEFENSE",
+                "filter": {"card_kind": "MONSTER", "level_max": 3, "types": ["FISH", "SEA_SERPENT", "AQUA"]}}]},
+    {"cardId": "SURFACE", "kind": "SPELL", "trigger": "ACTIVATE",
+     "steps": [{**_SUMMON_POS_BASE, "from_who": "OPP", "position": "FACE_DOWN_DEFENSE"}]},
+]
+
+# (sample entry, fragment of the rendered table row or of the SystemExit message)
+SUMMON_POSITION_ROWS = [
+    (SUMMON_POSITION_SAMPLES[0],
+     "EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_GRAVEYARD, 1, "
+     "(EFFECT_WHO_SELF | (EFFECT_SUMMON_POS_DEFENSE << EFFECT_SUMMON_POS_SHIFT)), "),
+    (SUMMON_POSITION_SAMPLES[1],
+     "EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_GRAVEYARD, 1, "
+     "(EFFECT_WHO_OPP | (EFFECT_SUMMON_POS_FACE_DOWN_DEFENSE << EFFECT_SUMMON_POS_SHIFT)), "),
+]
+
+SUMMON_POSITION_REJECTS = [
+    ({"cardId": "SURFACE", "kind": "SPELL", "trigger": "ACTIVATE",
+      "steps": [{**_SUMMON_POS_BASE, "position": "SIDEWAYS"}]},
+     "position 'SIDEWAYS' is not one of"),
+    ({"cardId": "SURFACE", "kind": "SPELL", "trigger": "ACTIVATE",
+      "steps": [{**_SUMMON_POS_BASE, "position": "defense"}]},
+     "position 'defense' is not one of"),
+    ({"cardId": "SURFACE", "kind": "SPELL", "trigger": "ACTIVATE",
+      "steps": [{**_SUMMON_POS_BASE, "position": None}]},
+     "position None is not one of"),
+    ({"cardId": "SURFACE", "kind": "SPELL", "trigger": "ACTIVATE",
+      "steps": [{"op": "SK_DRAW", "who": "SELF", "count": 1, "position": "DEFENSE"}]},
+     "unknown keys ['position']"),
+]
+
+
+def check_summon_position() -> None:
+    """SK_SPECIAL_SUMMON position: DEFENSE and FACE_DOWN_DEFENSE encode into the high byte of s0, the default (no key
+    or ATTACK) renders exactly as the bare from_who, and every bad value or misplaced key raises with its fragment."""
+    for entry, fragment in SUMMON_POSITION_ROWS:
+        text = render_scripts_table([dict(entry)], "in-memory summon position sample")
+        if fragment not in text:
+            raise SystemExit(f"summon position sample lacks {fragment!r}")
+    plain = {**SUMMON_POSITION_SAMPLES[0], "steps": [dict(_SUMMON_POS_BASE)]}
+    explicit = {**SUMMON_POSITION_SAMPLES[0], "steps": [{**_SUMMON_POS_BASE, "position": "ATTACK"}]}
+    if render_scripts_table([plain], "default") != render_scripts_table([explicit], "default"):
+        raise SystemExit("position ATTACK does not render the same as no position key")
+    if "EFFECT_WHO_SELF, 0 }" not in render_scripts_table([plain], "default"):
+        raise SystemExit("default SK_SPECIAL_SUMMON s0 is no longer the bare from_who")
+    for entry, fragment in SUMMON_POSITION_REJECTS:
+        try:
+            render_scripts_table([dict(entry)], "in-memory summon position rejection")
+        except SystemExit as exc:
+            if fragment not in str(exc):
+                raise SystemExit(f"position rejection {entry['steps']}: message {exc} lacks {fragment!r}")
+            continue
+        raise SystemExit(f"position rejection {entry['steps']} was accepted; it must be rejected")
+    print(f"summon position ok ({len(SUMMON_POSITION_ROWS)} rows, {len(SUMMON_POSITION_REJECTS)} rejections)")
 
 
 # PER_PRIOR_COUNT on SK_STAGE, and the filter keys special_summoned / color / highest_atk. Accepted shapes (the pilots'

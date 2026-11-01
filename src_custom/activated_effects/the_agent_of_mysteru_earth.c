@@ -143,7 +143,8 @@ void ActivateTHE_AGENT_OF_MYSTERU_EARTHEffect(void)
 
 static u8 SummonModeIsSpecial(enum DuelSummonMode mode)
 {
-  return mode == DUEL_SUMMON_SPECIAL_FACE_UP_ATK || mode == DUEL_SUMMON_SPECIAL_FACE_UP_DEF;
+  return mode == DUEL_SUMMON_SPECIAL_FACE_UP_ATK || mode == DUEL_SUMMON_SPECIAL_FACE_UP_DEF
+      || mode == DUEL_SUMMON_SPECIAL_SET;
 }
 
 u8 GetDuelistForZone(struct DuelCard *zone);

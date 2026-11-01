@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `917` effects
+- `916` effects
 
 ## Tally
 
@@ -871,7 +871,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `spell_effects` | `Salvage` | `src_custom/spell_effects/salvage.c` |
 | `spell_effects` | `Shard Of Greed` | `src_custom/spell_effects/shard_of_greed.c` |
 | `spell_effects` | `Shining Sarcophagus` | `src_custom/spell_effects/shining_sarcophagus.c` |
-| `spell_effects` | `Surface` | `src_custom/spell_effects/surface.c` |
 | `activated_effects` | `Silent Swordsman` | `src_custom/activated_effects/silent_swordsman.c` |
 | `activated_effects` | `Soul Absorbing Bone Tower` | `src_custom/activated_effects/soul_absorbing_bone_tower.c` |
 | `activated_effects` | `Spined Gillman` | `src_custom/activated_effects/spined_gillman.c` |

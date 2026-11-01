@@ -110,3 +110,4 @@ static const u8 sShot_Title_DragonsMirror[] APPEND_RODATA = "Dragon's Mirror";
 static const u8 sShot_Title_GladiatorBeastsBattleGladius[] APPEND_RODATA = "Gladiator Beast's Battle Gladius";
 static const u8 sShot_Title_IcarusAttack[] APPEND_RODATA = "Icarus Attack";
 static const u8 sShot_Title_IcarusAttackAi[] APPEND_RODATA = "Icarus Attack (AI)";
+static const u8 sShot_Title_Surface[] APPEND_RODATA = "Surface";

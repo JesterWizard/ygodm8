@@ -78,3 +78,5 @@
                            sShot_Title_IcarusAttack, NULL, NULL, CARD_NONE)
   MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_IcarusAttackAi, DUELIST_TRISTAN_092,
                            sShot_Title_IcarusAttackAi, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_Surface, DUELIST_TRISTAN_092,
+                           sShot_Title_Surface, NULL, NULL, CARD_NONE)

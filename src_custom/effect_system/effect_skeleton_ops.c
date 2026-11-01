@@ -613,11 +613,38 @@ static enum DuelActionResult AddFromGraveyard(const struct EffectScriptStep *ste
   return FinishPicks(done, lastErr);
 }
 
-/* SK_SPECIAL_SUMMON who-duelists: a0 = to_who (the field the monster goes to), s0 = from_who (whose Deck, GY or hand
- * it comes from). Both SELF or OPP; SELF / SELF is the plain summon. */
+/* SK_SPECIAL_SUMMON s0: the LOW byte is from_who (whose Deck, GY or hand the monster comes from), the HIGH byte is the
+ * summon position (enum EffectSummonPosition). a0 = to_who (the field the monster goes to). Both who are SELF or OPP;
+ * SELF / SELF in Attack Position is the plain summon. */
+static u8 SummonFromWhoOf(const struct EffectScriptStep *step)
+{
+  return (u8)((u16)step->s0 & 0xFF);
+}
+
+static u8 SummonPositionOf(const struct EffectScriptStep *step)
+{
+  return (u8)(((u16)step->s0 >> EFFECT_SUMMON_POS_SHIFT) & 0xFF);
+}
+
+/* The summon mode an SK_SPECIAL_SUMMON position places the monster in. */
+static enum DuelSummonMode SummonModeOf(const struct EffectScriptStep *step)
+{
+  switch (SummonPositionOf(step)) {
+  case EFFECT_SUMMON_POS_DEFENSE:
+    return DUEL_SUMMON_SPECIAL_FACE_UP_DEF;
+  case EFFECT_SUMMON_POS_FACE_DOWN_DEFENSE:
+    return DUEL_SUMMON_SPECIAL_SET;
+  default:
+    return DUEL_SUMMON_SPECIAL_FACE_UP_ATK;
+  }
+}
+
 static u8 SummonWhoOk(const struct EffectScriptStep *step)
 {
-  return step->a0 <= EFFECT_WHO_OPP && (step->s0 == EFFECT_WHO_SELF || step->s0 == EFFECT_WHO_OPP);
+  u8 fromWho = SummonFromWhoOf(step);
+
+  return step->a0 <= EFFECT_WHO_OPP && (fromWho == EFFECT_WHO_SELF || fromWho == EFFECT_WHO_OPP)
+      && SummonPositionOf(step) <= EFFECT_SUMMON_POS_FACE_DOWN_DEFENSE;
 }
 
 static enum DuelActionResult SpecialSummonFrom(const struct EffectScriptStep *step,
@@ -643,7 +670,7 @@ static enum DuelActionResult SpecialSummonFrom(const struct EffectScriptStep *st
   if (!CountLimit(step->a2, &limit))
     return DUEL_ACTION_INVALID;
   summonTurn = WhoDuelistAt(step->a0, 0, controller);
-  fromTurn = WhoDuelistAt((u8)step->s0, 0, controller);
+  fromTurn = WhoDuelistAt(SummonFromWhoOf(step), 0, controller);
   fixedDuelist = FixedOf(fromTurn);
 
   /* Same gates as Duel_SpecialSummonFromHand / FromDeck / FromGrave, checked before any removal. */
@@ -656,6 +683,7 @@ static enum DuelActionResult SpecialSummonFrom(const struct EffectScriptStep *st
     return DUEL_ACTION_BLOCKED;
 
   opts = Duel_DefaultSpecialSummonOpts(TRUE);
+  opts.mode = SummonModeOf(step);
   while (done < limit) {
     if (FirstEmptyZoneInRow(gTurnZones[MonsterRowOf(summonTurn)]) < 0) {
       lastErr = DUEL_ACTION_NO_ZONE;
@@ -2312,7 +2340,7 @@ u8 EffectSkeleton_StepHasTargetAfter(const struct EffectScriptStep *step, const 
     if (!SummonWhoOk(&plain))
       return FALSE;
     summonTurn = WhoDuelistAt(plain.a0, 0, controller);
-    fromTurn = WhoDuelistAt((u8)plain.s0, 0, controller);
+    fromTurn = WhoDuelistAt(SummonFromWhoOf(&plain), 0, controller);
     /* monsterZoneFreed is the controller's own row (EffectSkeleton_StepFreesMonsterZone): it helps only a summon to it. */
     if (!(monsterZoneFreed && summonTurn == controller)
         && FirstEmptyZoneInRow(gTurnZones[MonsterRowOf(summonTurn)]) < 0)
