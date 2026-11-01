@@ -3527,7 +3527,6 @@ static const u8 *const sCardEffectTextById[NUM_CARD_EFFECT_TEXTS] APPEND_RODATA 
   [CARD_EFFECT_TEXT_ATLANTEAN_DRAGOONS_POPUP_2] = gActivationDescription_AtlanteanDragoons_Popup2,
   [CARD_EFFECT_TEXT_ATLANTEAN_HEAVY_INFANTRY_POPUP_1] = gActivationDescription_AtlanteanHeavyInfantry_Popup1,
   [CARD_EFFECT_TEXT_ATLANTEAN_MARKSMAN_POPUP_1] = gActivationDescription_AtlanteanMarksman_Popup1,
-  [CARD_EFFECT_TEXT_ATLANTEAN_MARKSMAN_POPUP_2] = gActivationDescription_AtlanteanMarksman_Popup2,
   [CARD_EFFECT_TEXT_BEAST_KING_BARBAROS_POPUP_1] = gActivationDescription_BeastKingBarbaros_Popup1,
   [CARD_EFFECT_TEXT_BEAST_KING_BARBAROS_POPUP_2] = gActivationDescription_BeastKingBarbaros_Popup2,
   [CARD_EFFECT_TEXT_BEAST_KING_BARBAROS_POPUP_3] = gActivationDescription_BeastKingBarbaros_Popup3,

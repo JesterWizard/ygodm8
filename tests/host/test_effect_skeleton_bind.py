@@ -264,8 +264,9 @@ class TestPerCopyTurnRows(unittest.TestCase):
         # A1 adds Azure-Eyes Silver Dragon (ON_STANDBY, Normal Monster revival from the GY).
         # V2 adds The Unstoppable Exodia Incarnate (ON_STANDBY).
         # V5 adds Silent Swordsman and Silent Swordsman Zero (ON_STANDBY).
+        # ARMED_DRAGON_LV3 converts from a turn_effects row to an ON_STANDBY row (SSM2).
         self.assertEqual(sorted(s["cardId"] for s in turn),
-                         ["AURKUS_LIGHTSWORN_DRUID", "AZURE_EYES_SILVER_DRAGON", "BOWGANIAN", "BURNING_LAND", "BURNING_LAND", "CURE_MERMAID", "DANCING_FAIRY", "DESTINY_HERO_DEFENDER", "EBON_MAGICIAN_CURRAN",
+                         ["ARMED_DRAGON_LV3", "AURKUS_LIGHTSWORN_DRUID", "AZURE_EYES_SILVER_DRAGON", "BOWGANIAN", "BURNING_LAND", "BURNING_LAND", "CURE_MERMAID", "DANCING_FAIRY", "DESTINY_HERO_DEFENDER", "EBON_MAGICIAN_CURRAN",
                           "EHREN_LIGHTSWORN_MONK", "ELEMENTAL_HERO_LADY_HEAT", "ELEMENTAL_HERO_OCEAN", "ELEMENTAL_HERO_WOODSMAN", "EVIL_DRAGON_ANANTA",
                           "JAIN_LIGHTSWORN_PALADIN", "MASK_OF_THE_ACCURSED", "MIRAGE_OF_NIGHTMARE", "NIGHTMARE_WHEEL", "SHIRE_LIGHTSWORN_SPIRIT",
                           "SILENT_MAGICIAN_LV4", "SILENT_SWORDSMAN", "SILENT_SWORDSMAN_LV3", "SILENT_SWORDSMAN_LV5", "SILENT_SWORDSMAN_ZERO",
@@ -346,7 +347,7 @@ class TestLegacyWiringRemoved(unittest.TestCase):
     def test_tally_row_and_total_updated(self):
         tally = _read(TALLY_MD)
         self.assertNotIn("nightmare_wheel.c", tally)
-        self.assertIn("- `912` effects", tally)  # SSP2 removes three rows (916 - 3); V4 removes seven rows (938 - 7)  # V3 removes seven rows (945 - 7)  # V2 removes seven rows (952 - 7)  # V1 removes seven rows (959 - 7)  # A1 removes seven rows (981 - 7)  # G10 removes five rows (1023 - 5)  # G9 removes ten rows (1033 - 10)  # G8 removes six rows (1039 - 6)  # G7 removes eight rows (1047 - 8)  # G6 removes nine rows (1056 - 9)  # G5 removes ten rows (1066 - 10)  # G4 removes eight rows (1074 - 8)  # S7b removes three rows (1144 - 3)  # S7a removes six rows (1150 - 6)  # S6a removed four tally rows (1159 - 4); B3b removed nine tally rows (1187 - 9); S4a removed four (1178 - 4); S4b removed four (1174 - 4); S5a four (1167 - 4)  # C2 removes eight rows (1137 - 8)  # G1 removes six rows (1094 - 6)  # G2 removes seven rows (1088 - 7)
+        self.assertIn("- `911` effects", tally)  # SSP2 removes three rows (916 - 3); V4 removes seven rows (938 - 7)  # V3 removes seven rows (945 - 7)  # V2 removes seven rows (952 - 7)  # V1 removes seven rows (959 - 7)  # A1 removes seven rows (981 - 7)  # G10 removes five rows (1023 - 5)  # G9 removes ten rows (1033 - 10)  # G8 removes six rows (1039 - 6)  # G7 removes eight rows (1047 - 8)  # G6 removes nine rows (1056 - 9)  # G5 removes ten rows (1066 - 10)  # G4 removes eight rows (1074 - 8)  # S7b removes three rows (1144 - 3)  # S7a removes six rows (1150 - 6)  # S6a removed four tally rows (1159 - 4); B3b removed nine tally rows (1187 - 9); S4a removed four (1178 - 4); S4b removed four (1174 - 4); S5a four (1167 - 4)  # C2 removes eight rows (1137 - 8)  # G1 removes six rows (1094 - 6)  # G2 removes seven rows (1088 - 7)
 
     def test_pre_activation_branch_and_cursor_cases_are_gone(self):
         text = _read(CODE_8043_C)

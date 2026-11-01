@@ -126,6 +126,12 @@
         "note": "The C is once per turn; the printed search has no limit, so the entry has no OPT."
       }
     ],
+    "ARMED_DRAGON_LV3": [
+      {
+        "entry": "ON_STANDBY",
+        "note": "Deviation: the hand or the Deck is not a player choice. The Armed Dragon LV5 is taken from the hand first, then from the Deck (the first zone with a match), as the legacy C did. The summon is face-up Attack Position (the default)."
+      }
+    ],
     "ARMED_DRAGON_LV10": [
       {
         "entry": "IGNITION",
@@ -785,6 +791,12 @@
       {
         "entry": "ACTIVATE",
         "note": "Designer decision (2026-10-31): the approved text says 300 ATK, which is not a stage. It rounds to one 500-ATK stage (nearest 500, minimum 500), so the Spell gives 500 ATK and also 500 DEF (a stage moves DEF too). The card text is changed to match. The printed tag-out recycle clause is not in the approved text and is not built; its legacy hook had no caller."
+      }
+    ],
+    "ATLANTEAN_MARKSMAN": [
+      {
+        "entry": "ON_BATTLE_DAMAGE",
+        "note": "Deviation: the target is not a player choice. SK_SPECIAL_SUMMON takes the first Level 4 or lower Atlantean Sea Serpent-Type monster from the top of the Deck (no menu), as the legacy C did. The printed Graveyard clause (target 1 Set card your opponent controls and destroy it, when sent to the GY to activate a WATER monster's effect) is not in the approved text and is not built; the legacy C never built it either. The card's C file is deleted, so the card has no popup for it."
       }
     ],
     "AMAZONESS_SPY": [

@@ -234,7 +234,7 @@ class CardTextTests(unittest.TestCase):
 
     def test_tally_rows_and_total(self):
         tally = _read(TALLY_MD)
-        self.assertIn("- `912` effects", tally)  # SSP2 removes three rows (916 - 3); V4 removes seven rows (938 - 7)  # V3 removes seven rows (945 - 7)  # V2 removes seven rows (952 - 7)  # V1 removes seven rows (959 - 7)  # A1 removes seven rows (981 - 7)  # G10 removes five rows (1023 - 5)  # G9 removes ten rows (1033 - 10)  # G8 removes six rows (1039 - 6)  # G7 removes eight rows (1047 - 8)  # G6 removes nine rows (1056 - 9)  # G5 removes ten rows (1066 - 10)  # G4 removes eight rows (1074 - 8)  # S7a removes six rows (1150 - 6)  # S6a removes four rows (1159 - 4); S5b removes four rows (1163 - 4)  # C2 removes eight rows (1137 - 8)  # G1 removes six rows (1094 - 6)  # G2 removes seven rows (1088 - 7)
+        self.assertIn("- `911` effects", tally)  # SSP2 removes three rows (916 - 3); V4 removes seven rows (938 - 7)  # V3 removes seven rows (945 - 7)  # V2 removes seven rows (952 - 7)  # V1 removes seven rows (959 - 7)  # A1 removes seven rows (981 - 7)  # G10 removes five rows (1023 - 5)  # G9 removes ten rows (1033 - 10)  # G8 removes six rows (1039 - 6)  # G7 removes eight rows (1047 - 8)  # G6 removes nine rows (1056 - 9)  # G5 removes ten rows (1066 - 10)  # G4 removes eight rows (1074 - 8)  # S7a removes six rows (1150 - 6)  # S6a removes four rows (1159 - 4); S5b removes four rows (1163 - 4)  # C2 removes eight rows (1137 - 8)  # G1 removes six rows (1094 - 6)  # G2 removes seven rows (1088 - 7)
         for name in ("ring_of_destruction.c", "autonomous_action_unit.c", "thestalos_the_firestorm_monarch.c",
                      "magicians_circle.c"):
             self.assertNotIn(name, tally)

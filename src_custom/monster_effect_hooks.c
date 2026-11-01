@@ -613,8 +613,6 @@ unsigned char CanActivateATLANTEAN_DRAGOONS(void);
 void ActivateATLANTEAN_DRAGOONSEffect(void);
 unsigned char CanActivateATLANTEAN_HEAVY_INFANTRY(void);
 void ActivateATLANTEAN_HEAVY_INFANTRYEffect(void);
-unsigned char CanActivateATLANTEAN_MARKSMAN(void);
-void ActivateATLANTEAN_MARKSMANEffect(void);
 unsigned char CanActivateBEAST_KING_BARBAROS(void);
 void ActivateBEAST_KING_BARBAROSEffect(void);
 unsigned char CanActivateCHARM_OF_SHABTI(void);
@@ -2650,10 +2648,6 @@ FAILED:
   }
   if (gMonEffect.id == ATLANTEAN_HEAVY_INFANTRY) {
     ActivateATLANTEAN_HEAVY_INFANTRYEffect();
-    return;
-  }
-  if (gMonEffect.id == ATLANTEAN_MARKSMAN) {
-    ActivateATLANTEAN_MARKSMANEffect();
     return;
   }
   if (gMonEffect.id == BEAST_KING_BARBAROS) {

@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `912` effects
+- `911` effects
 
 ## Tally
 
@@ -799,7 +799,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Atlantean Attack Squad` | `src_custom/activated_effects/atlantean_attack_squad.c` |
 | `activated_effects` | `Atlantean Dragoons` | `src_custom/activated_effects/atlantean_dragoons.c` |
 | `activated_effects` | `Atlantean Heavy Infantry` | `src_custom/activated_effects/atlantean_heavy_infantry.c` |
-| `activated_effects` | `Atlantean Marksman` | `src_custom/activated_effects/atlantean_marksman.c` |
 | `activated_effects` | `Beast King Barbaros` | `src_custom/activated_effects/beast_king_barbaros.c` |
 | `activated_effects` | `Charm Of Shabti` | `src_custom/activated_effects/charm_of_shabti.c` |
 | `activated_effects` | `Ash Blossom And Joyous Spring` | `src_custom/activated_effects/ash_blossom_and_joyous_spring.c` |

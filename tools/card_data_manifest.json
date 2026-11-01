@@ -39467,11 +39467,10 @@
       "password": [0, 0, 7, 0, 6, 9, 2, 5],
       "description": {
         "symbol": "gDescription_AtlanteanMarksman",
-        "pages": "When this card inflicts battle damage to your opponent: You can Special Summon 1 Level 4 or lower Atlantean Sea Serpent-Type monster from your Deck, except Atlantean Marksman. When this card is sent to the Graveyard to activate a WATER monster's effect: Target 1 Set card your opponent controls; destroy that target."
+        "pages": "When this card inflicts battle damage to your opponent: You can Special Summon 1 Level 4 or lower Atlantean Sea Serpent-Type monster from your Deck, except Atlantean Marksman."
       },
       "effect_texts": {
-        "popup_1": "When this card inflicts battle damage to your opponent: You can Special Summon 1 Level 4 or lower Atlantean Sea Serpent-Type monster from your Deck, except Atlantean Marksman.",
-        "popup_2": "When this card is sent to the Graveyard to activate a WATER monster's effect: Target 1 Set card your opponent controls; destroy that target."
+        "popup_1": "When this card inflicts battle damage to your opponent: You can Special Summon 1 Level 4 or lower Atlantean Sea Serpent-Type monster from your Deck, except Atlantean Marksman."
       }
     },
     {
