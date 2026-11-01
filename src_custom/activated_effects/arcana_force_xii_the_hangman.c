@@ -20,7 +20,8 @@ static const char sArcanaForceName[] APPEND_RODATA = "Arcana Force";
 
 extern u8 gHangmanTargetRow;
 extern u8 gHangmanBurnTarget;
-static struct DuelCard *sHangmanSelf APPEND_DATA = {NULL};
+/* The Hangman that set the pending burn (EWRAM, asm/ram_map_ewram.s). Tied to the duel: NULL at duel start. */
+extern struct DuelCard *gHangmanSelf;
 
 static u8 IsArcanaForceMonster(u16 cardId)
 {
@@ -133,8 +134,8 @@ static void ResolveHangmanTarget(u8 fixedRow, u8 fixedCol)
   originalAtk = gCardData_NEW[zone->id].atk;
   owner = (fixedRow == ActiveFixedMonsterRow()) ? ACTIVE_DUELIST : INACTIVE_DUELIST;
 
-  if (sHangmanSelf != NULL)
-    MarkMonsterEffectUsed(sHangmanSelf);
+  if (gHangmanSelf != NULL)
+    MarkMonsterEffectUsed(gHangmanSelf);
 
   if (Duel_DestroyZone(zone, owner, FALSE) == DUEL_ACTION_DUEL_OVER)
     return;
@@ -193,7 +194,7 @@ static u8 ResolveArcanaForceXiiTheHangmanCoin(struct DuelCard *self, u8 blocking
     gHangmanBurnTarget = INACTIVE_DUELIST;
   }
 
-  sHangmanSelf = self;
+  gHangmanSelf = self;
 
   if (self != NULL)
     SetCursorAtZone(self);
@@ -328,9 +329,10 @@ u8 CanActivateArcanaForceXiiTheHangmanFromHand(u8 handZone);
 u8 TryActivateArcanaForceXiiTheHangmanFromHand(u8 handZone);
 #endif
 
-/* Per-duel reset of the batch B EWRAM state (asm/ram_map_ewram.s). Called from InitBoard__Replacement. */
+/* Per-duel reset of the batch B and batch E EWRAM state (asm/ram_map_ewram.s). Called from InitBoard__Replacement. */
 void Hangman_ResetDuelState(void)
 {
   gHangmanTargetRow = 0;
   gHangmanBurnTarget = 0;
+  gHangmanSelf = NULL;
 }

@@ -155,6 +155,8 @@ extern u8 gVipersStampCol;
 extern u16 gVipersStampId;
 extern u8 gWeaponChangeSwapCells[20];
 extern u8 gWeaponChangeClearOnEndedFixed;
+/* Batch E: pending Hangman reference, per duel (struct DuelCard *, 4 bytes). */
+extern struct DuelCard *gHangmanSelf;
 
 #define AI_SIM_SIZE_ZONE_COUNTERS          0xA
 #define AI_SIM_SIZE_BINDINGS               0x64
@@ -306,6 +308,7 @@ extern u8 gWeaponChangeClearOnEndedFixed;
 #define AI_SIM_SIZE_VIPERS_STAMP_ID 0x2
 #define AI_SIM_SIZE_WEAPON_CHANGE_SWAP_CELLS 0x14
 #define AI_SIM_SIZE_WEAPON_CHANGE_CLEAR_ON_ENDED_FIXED 0x1
+#define AI_SIM_SIZE_HANGMAN_SELF 0x4
 
 static u8 *AiSimEffectBackupOut(u8 *cursor, const void *table, u32 size)
 {
@@ -481,6 +484,7 @@ void AiSimEffectBackup_Save(void)
   b = AiSimEffectBackupOut(b, &gVipersStampId, AI_SIM_SIZE_VIPERS_STAMP_ID);
   b = AiSimEffectBackupOut(b, gWeaponChangeSwapCells, AI_SIM_SIZE_WEAPON_CHANGE_SWAP_CELLS);
   b = AiSimEffectBackupOut(b, &gWeaponChangeClearOnEndedFixed, AI_SIM_SIZE_WEAPON_CHANGE_CLEAR_ON_ENDED_FIXED);
+  b = AiSimEffectBackupOut(b, &gHangmanSelf, AI_SIM_SIZE_HANGMAN_SELF);
 }
 
 void AiSimEffectBackup_Restore(void)
@@ -637,4 +641,5 @@ void AiSimEffectBackup_Restore(void)
   b = AiSimEffectBackupIn(b, &gVipersStampId, AI_SIM_SIZE_VIPERS_STAMP_ID);
   b = AiSimEffectBackupIn(b, gWeaponChangeSwapCells, AI_SIM_SIZE_WEAPON_CHANGE_SWAP_CELLS);
   b = AiSimEffectBackupIn(b, &gWeaponChangeClearOnEndedFixed, AI_SIM_SIZE_WEAPON_CHANGE_CLEAR_ON_ENDED_FIXED);
+  b = AiSimEffectBackupIn(b, &gHangmanSelf, AI_SIM_SIZE_HANGMAN_SELF);
 }

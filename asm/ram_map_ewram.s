@@ -1008,6 +1008,12 @@ _kernel_malloc_ewram_array gWeaponChangeSwapCells, 20
 @ spell_effects/weapon_change.c: sWeaponChangeClearOnEndedFixed (1 bytes). AI backup.
 _kernel_malloc_ewram gWeaponChangeClearOnEndedFixed, 1
 
+@ -- Moved from APPEND_DATA (ROM, writes lost) to EWRAM, batch E: Hangman pending reference. gHangmanSelf is per duel
+@ (NULL in Hangman_ResetDuelState) and AI-backed. Zero-initialised at boot.
+
+@ arcana_force_xii_the_hangman.c: gHangmanSelf (4 bytes, struct DuelCard *). AI backup.
+_kernel_malloc_ewram gHangmanSelf, 4
+
 @ -- AI simulation effect-table backup (src_custom/ai_sim_effect_backup.c) ----------
 @ Saved by sub_800EE24__Replacement and restored by sub_800EE94__Replacement, once per candidate, so a simulated
 @ effect run does not change the real duel's effect tables. Layout (byte offsets in this order):
@@ -1031,6 +1037,7 @@ _kernel_malloc_ewram gWeaponChangeClearOnEndedFixed, 1
 @   gArmedDragonLv7Pending 1, gConductorProtectOptUsed 1.
 @   then batch C state (spell_effects, see the batch C block above): gDrillLockActive 1, gDrillLockedCardId 2, gDrillLockedFixedRow 1, gDrillLockedFixedCol 1, gAncientGearFactoryRevealId 2, gAromaGardenBoostMaskPlayer 1, gAromaGardenBoostMaskOpponent 1, gAromaGardenBoostTurnsLeft 1, gAromaGardenBoostController 1, gBerserkerSoulDirectDamageFlag 1, gCelestialSwordLeaveBanishCount 1, gCelestialSwordLeaveController 1, gChainSummoningExtraPending 1, gChickenGameIgnitionNoResponse 1, gColdWaveLockController 1, gColdWaveLockActive 1, gColosseumPendingDeckSummonController 1, gContactGateFusionOnlyLock 1, gContactGateFusionReturnController 1, gCyberneticZoneCardId 2, gCyberneticZoneFixedDuelist 1, gCyberneticZonePhase 1, gCyberneticZoneBoardCell 2, gDarkFusionProtectedMaskOpponentRow 1, gDarkFusionProtectedMaskPlayerRow 1, gDarkMagicalCircleTriggerOwner 1, gDarkMagicianCircleTriggerOwner 1, gCapsuleBanishedCard 20, gEnEngageNeoSpaceFusionOnlyLock 1, gEvilAssaultExtraDeckHeroOnlyLock 1, gEvilAssaultSentToGyThisTurn 1, gEvilAssaultGyUsedThisTurn 1, gFlavianDeckSummonMask 1, gFlavianBattleProtectedZone 4, gFlavianBattleProtectedId 2, gForbiddenChaliceNegated 20, gForbiddenDressProtection 20, gForbiddenLanceSpellTrapImmunity 20, gFusionDeploymentFusionOnlyLock 1, gFusionDestinyDestroyStamps 20, gFusionDestinyStampedCardIds 40, gFusionDestinyDarkHeroSpecialSummonLock 1, gGadgetBoxTokenControllers 20.
 @   then batch D state (remaining spell_effects, see the batch D block above): gGenerationNextLockedCardId 2, gInscriptionMode 1, gInscriptionTurnsLeft 1, gPhoenixMaxTargets 1, gPhoenixDestroyed 1, gPhoenixHighestAtk 2, gPhoenixPicking 1, gHarpiesHuntingGroundSummonController 1, gHystericSignPendingDuelistMask 1, gInfectedMailDirectAttackTarget 4, gInfectedMailDirectAttackTargetId 2, gInstantContactStampedCardIds 40, gInstantFusionStampedCardIds 40, gLevelTuningTarget 4, gLevelTuningTargetId 2, gLightBarrierNegated 2, gLightForceNegated 2, gLightForceSpecialSummonLocked 2, gMoltingEscapeBoostCells 20, gNepheReqRow 1, gNepheReqCol 1, gNepheReqSet 1, gNeutronBlastAttacksUsed 1, gNeutronBlastBlockOppEffects 1, gOverDestinyStampRow 1, gOverDestinyStampCol 1, gOverDestinyStampId 2, gPandemoniumSearchMaxLevel 2, gParallelWorldFusionSpecialSummonLock 1, gSecondCoinTossUsedPlayer 1, gSecondCoinTossUsedOpponent 1, gShiningSarcophagusSearchUsed 1, gSupremeKingsCastleBattleUsed 1, gHermosChosenFusion 2, gHermosRequiredType 1, gGazeStampRow 1, gGazeStampCol 1, gGazeStampId 2, gGazeStampTurnsLeft 1, gVipersStampRow 1, gVipersStampCol 1, gVipersStampId 2, gWeaponChangeSwapCells 20, gWeaponChangeClearOnEndedFixed 1.
-@ Total 0x3E4 = 996 bytes; the module asserts each size against these constants (tests/host).
-.set AI_SIM_EFFECT_BACKUP_BYTES, 0x3E4
+@   then batch E state (see the batch E block above): gHangmanSelf 4.
+@ Total 0x3E8 = 1000 bytes; the module asserts each size against these constants (tests/host).
+.set AI_SIM_EFFECT_BACKUP_BYTES, 0x3E8
 _kernel_malloc_ewram_array gAiSimEffectBackup, AI_SIM_EFFECT_BACKUP_BYTES
