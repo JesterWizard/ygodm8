@@ -85,7 +85,6 @@ extern u8 Necrovalley_IsGravekeeperMonster(u16 cardId);
 extern u8 Necrovalley_BlocksGraveyardBanish(void);
 extern u8 Necrovalley_BlocksGraveyardMove(void);
 extern u8 NepheShaddollFusion_GetDeclaredAttribute(const struct DuelCard *monster);
-extern u8 CanActivateNECROVALLEY_THRONE(void);
 extern u8 CanActivateILLUSION_MAGIC(void);
 extern u8 CanInfectedMailMonsterAttackDirectly(const struct DuelCard *zone);
 extern void InfectedMail_SendTargetToGraveyardAtBattlePhaseEnd(void);

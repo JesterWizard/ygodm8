@@ -7,11 +7,9 @@
 #include "dynamic_equip.h"
 #include "god_card.h"
 #include "monster_effect_usage.h"
-#include "silent_swordsman.h"
 #include "six_card_hand.h"
 
 void ClearZoneAndSendMonToGraveyard2(struct DuelCard *zone, u8 player);
-void RefreshFieldMonsterStatOverlays(void);
 void UpdateDuelGfxExceptField(void);
 void CheckWinConditionExodia(unsigned char);
 void TryActivatingPermanentEffects(void);
@@ -44,126 +42,6 @@ static struct DuelCard *FindWarriorTribute(void)
   }
 
   return NULL;
-}
-
-static u8 IsSpellZone(u8 fixedRow, u8 fixedCol)
-{
-  struct DuelCard *zone = gFixedZones[fixedRow][fixedCol];
-
-  if (zone == NULL || zone->id == CARD_NONE || IsGodCard(zone->id))
-    return FALSE;
-
-  return GetTypeGroup(zone->id) == TYPE_GROUP_SPELL;
-}
-
-static u8 FieldHasSpell(void)
-{
-  u8 row;
-  u8 col;
-
-  for (row = OPPONENT_BACKROW; row <= PLAYER_BACKROW; row++) {
-    for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
-      if (IsSpellZone(row, col))
-        return TRUE;
-    }
-  }
-
-  return FALSE;
-}
-
-static u8 TurnDuelistForFixedRow(u8 fixedRow)
-{
-  if (fixedRow <= OPPONENT_MONSTER_ROW)
-    return WhoseTurn() == DUEL_PLAYER ? INACTIVE_DUELIST : ACTIVE_DUELIST;
-
-  return WhoseTurn() == DUEL_PLAYER ? ACTIVE_DUELIST : INACTIVE_DUELIST;
-}
-
-static u8 DestroyFirstSpell(void)
-{
-  u8 row;
-  u8 col;
-
-  for (row = OPPONENT_BACKROW; row <= PLAYER_BACKROW; row++) {
-    for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
-      if (!IsSpellZone(row, col))
-        continue;
-
-      if (Duel_DestroyZone(gFixedZones[row][col], TurnDuelistForFixedRow(row), FALSE)
-          == DUEL_ACTION_DUEL_OVER)
-        return TRUE;
-
-      return TRUE;
-    }
-  }
-
-  return FALSE;
-}
-
-void TryApplySilentSwordsmanStandby(void)
-{
-  u8 col;
-
-  for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
-    struct DuelCard *zone = gTurnZones[ACTIVE_DUELIST_MONSTER_ROW][col];
-
-    if (zone == NULL || zone->id != SILENT_SWORDSMAN || !zone->isFaceUp)
-      continue;
-
-    if (zone->tempStage >= 126)
-      continue;
-
-    Duel_ShowEffectTextTyped(SILENT_SWORDSMAN, 9);
-    zone->tempStage++;
-    RefreshFieldMonsterStatOverlays();
-  }
-}
-
-unsigned char CanActivateSILENT_SWORDSMAN(void)
-{
-  struct DuelCard *zone;
-
-  if (gMonEffect.id != SILENT_SWORDSMAN)
-    return FALSE;
-
-  zone = gTurnZones[gMonEffect.row][gMonEffect.zone];
-  if (zone == NULL || zone->id != SILENT_SWORDSMAN)
-    return FALSE;
-
-  /* Standby +500 via TryApplySilentSwordsmanStandby; OPT tempStage/destroy Spell unchanged.
-   * Quick Spell negate needs chain hook. */
-  if (!CanUseMonsterEffect(zone))
-    return FALSE;
-
-  return FieldHasSpell() || zone->tempStage < 126;
-}
-
-void ActivateSILENT_SWORDSMANEffect(void)
-{
-  struct DuelCard *self = gTurnZones[gMonEffect.row][gMonEffect.zone];
-
-  Duel_ShowEffectTextTyped(SILENT_SWORDSMAN, 2);
-
-  if (self == NULL || IsDuelOver() == TRUE)
-    return;
-
-  if (FieldHasSpell()) {
-    if (!DestroyFirstSpell())
-      return;
-
-    NotifyDynamicEquipFieldChanged();
-  } else if (self->tempStage < 126) {
-    self->tempStage++;
-    RefreshFieldMonsterStatOverlays();
-  } else {
-    return;
-  }
-
-  MarkMonsterEffectUsed(self);
-  UpdateDuelGfxExceptField();
-  CheckWinConditionExodia(WhoseTurn());
-  if (IsDuelOver() != TRUE)
-    TryActivatingPermanentEffects();
 }
 
 u8 CanSpecialSummonSilentSwordsmanFromHand(u8 handZone)

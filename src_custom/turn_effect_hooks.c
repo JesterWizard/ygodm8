@@ -56,7 +56,6 @@
 #include "treeborn_frog.h"
 #include "evil_hero_infernal_prodigy.h"
 #include "evil_hero_infernal_sniper.h"
-#include "silent_swordsman.h"
 #include "destiny_hero_captain_tenacious.h"
 #include "diviner_of_the_herald.h"
 #include "harpie_perfumer.h"
@@ -391,8 +390,6 @@ void TryActivatingTurnEffects__Replacement(void) {
   TryApplyDestinyHeroDrawhandStandby();
   TryApplyDestinyHeroDestroyDogmaStandby();
   TryApplyDestinyHeroDogmaStandby();
-  TryApplySilentSwordsmanStandby();
-  TryApplySilentSwordsmanZeroStandby();
   TryApplyDestinyHeroCaptainTenaciousStandby();
   TryApplyDestinyHeroDoomLordStandbyReturn();
   ContinuousTraps_TryActivateOnOpponentTurnStart();

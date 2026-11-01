@@ -811,6 +811,24 @@
         "note": "opt: false, since the printed text has no once-per-turn (the C is usage-table only). The cost is a Tribute (send to GY), where the C destroys the Gravekeeper."
       }
     ],
+    "GRAVEKEEPERS_HEADMAN": [
+      {
+        "entry": "ON_SUMMON",
+        "note": "Summons in Attack Position only (the printed face-down Defense choice is not expressed). ON_SUMMON fires on any summon mode, which matches 'Summoned'. The Necrovalley immunity is dropped."
+      }
+    ],
+    "GRAVEKEEPERS_ORACLE": [
+      {
+        "entry": "ON_SUMMON",
+        "note": "ON_SUMMON fires for any summon mode, not only the Tribute Summon (the card can only be Tribute Summoned, so this matches in practice). Other printed modes dropped. The -2000 ATK/DEF is -4 stages (500 each), and a stage moves DEF by 500 too, so DEF matches as printed."
+      }
+    ],
+    "GRAVEKEEPERS_SUPERNATURALIST": [
+      {
+        "entry": "IGNITION",
+        "note": "Gravekeeper's monsters only (the Necrovalley card option is dropped). The search is immediate, not at the End Phase. The ATK/DEF gain and the destruction protection are not expressed."
+      }
+    ],
     "GRAVITY_BIND": [
       {
         "entry": "RULE",
@@ -1080,6 +1098,12 @@
         "note": "B3b: during your Standby Phase, inflict 500 damage to your opponent (per face-up copy)."
       }
     ],
+    "MASTERFLARE_HYPERION": [
+      {
+        "entry": "ON_OPP_ACTIVATE",
+        "note": "ON_OPP_ACTIVATE responds to Spell activations only (emitted in ActivateSpellEffect), not to Trap or monster effects. The cost is the GY only (no hand). Field target is one cursor choice across both sides. Same trigger pattern as STARDUST_DRAGON in the manifest. Copy effect dropped."
+      }
+    ],
     "MASTER_OF_CHAOS": [
       {
         "entry": "IGNITION",
@@ -1188,6 +1212,12 @@
         "note": "B3a: aura of the face-up Field Spell (TEMP stages, recomputed each scan). Activation stays in C; the old C stat bonus is removed."
       }
     ],
+    "NECROVALLEY_THRONE": [
+      {
+        "entry": "ACTIVATE",
+        "note": "The Normal Summon mode is dropped. Printed 'activate 1 of these effects' becomes the single search mode."
+      }
+    ],
     "NEEDLE_BURROWER": [
       {
         "entry": "ON_BATTLE_DESTROYS",
@@ -1266,6 +1296,12 @@
       {
         "entry": "ACTIVATE",
         "note": "B3b: pay 800 LP, then Special Summon the most recent monster in your GY. No equip link (the summon is not destroyed when this card leaves) and no GY choice (newest GY match is taken). Goes to the GY after resolving."
+      }
+    ],
+    "PROTECTOR_OF_THE_AGENTS_MOON": [
+      {
+        "entry": "IGNITION",
+        "note": "The Link Summon mill trigger and the Agent of Mystery - Earth add are dropped. The Protector can be its own Tribute as a Fairy, as in the code and the printed text."
       }
     ],
     "RAIGEKI_BREAK": [
@@ -1432,6 +1468,12 @@
         "note": "B4: Standby Phase with 5 counters: remove them, send this card to the GY and Special Summon Silent Magician LV8 from the Deck. SK_REMOVE_COUNTER's gate holds the row back with fewer than 5 counters. Mandatory; the hand source is dropped."
       }
     ],
+    "SILENT_SWORDSMAN": [
+      {
+        "entry": "ON_STANDBY",
+        "note": "A stage is 500 ATK and also 500 DEF (designer rounding rule; the printed text gives ATK only). The printed negation and revive are dropped. The IGNITION is not printed."
+      }
+    ],
     "SILENT_SWORDSMAN_LV3": [
       {
         "entry": "ON_STANDBY",
@@ -1442,6 +1484,12 @@
       {
         "entry": "ON_STANDBY",
         "note": "Pilot S4a: During your Standby Phase: send this face-up card to the GY; Special Summon 1 Silent Swordsman LV7 from your Deck. Any Standby (the printed direct-attack condition is not in the vocabulary)."
+      }
+    ],
+    "SILENT_SWORDSMAN_ZERO": [
+      {
+        "entry": "ON_STANDBY",
+        "note": "Stage, not Level: the card's Level does not change, and the stage also adds 500 DEF (designer rounding rule). The printed text's Level-based ATK formula is replaced by one stage per Standby. The IGNITION is not printed. Negation dropped."
       }
     ],
     "SIXTH_SENSE": [

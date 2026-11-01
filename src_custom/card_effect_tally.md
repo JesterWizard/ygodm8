@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `931` effects
+- `923` effects
 
 ## Tally
 
@@ -827,16 +827,13 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Gamecial The Sea Turtle Kaiju` | `src_custom/activated_effects/gamecial_the_sea_turtle_kaiju.c` |
 | `activated_effects` | `Gravekeepers Ambusher` | `src_custom/activated_effects/gravekeepers_ambusher.c` |
 | `activated_effects` | `Gravekeepers Commandant` | `src_custom/activated_effects/gravekeepers_commandant.c` |
-| `activated_effects` | `Gravekeepers Headman` | `src_custom/activated_effects/gravekeepers_headman.c` |
 | `activated_effects` | `Gravekeepers Heratic` | `src_custom/activated_effects/gravekeepers_heratic.c` |
 | `spell_effects` | `Gravekeepers Inscription` | `src_custom/spell_effects/gravekeepers_inscription.c` |
 | `activated_effects` | `Gravekeepers Nobleman` | `src_custom/activated_effects/gravekeepers_nobleman.c` |
-| `activated_effects` | `Gravekeepers Oracle` | `src_custom/activated_effects/gravekeepers_oracle.c` |
 | `activated_effects` | `Gravekeepers Priestess` | `src_custom/activated_effects/gravekeepers_priestess.c` |
 | `activated_effects` | `Gravekeepers Shaman` | `src_custom/activated_effects/gravekeepers_shaman.c` |
 | `activated_effects` | `Gravekeepers Spiritualist` | `src_custom/activated_effects/gravekeepers_spiritualist.c` |
 | `spell_effects` | `Gravekeepers Stele` | `src_custom/spell_effects/gravekeepers_stele.c` |
-| `activated_effects` | `Gravekeepers Supernaturalist` | `src_custom/activated_effects/gravekeepers_supernaturalist.c` |
 | `trap_effects` | `Gravekeepers Trap` | `src_custom/trap_effects/gravekeepers_trap.c` |
 | `activated_effects` | `Gravekeepers Vassal` | `src_custom/activated_effects/gravekeepers_vassal.c` |
 | `trap_effects` | `Half Counter` | `src_custom/trap_effects/half_counter.c` |
@@ -860,11 +857,9 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `spell_effects` | `Magicians Right Hand` | `src_custom/spell_effects/magicians_right_hand.c` |
 | `activated_effects` | `Majesty Hyperion` | `src_custom/activated_effects/majesty_hyperion.c` |
 | `activated_effects` | `Master Hyperion` | `src_custom/activated_effects/master_hyperion.c` |
-| `activated_effects` | `Masterflare Hyperion` | `src_custom/activated_effects/masterflare_hyperion.c` |
 | `activated_effects` | `Mezuki` | `src_custom/activated_effects/mezuki.c` |
 | `activated_effects` | `Necroface` | `src_custom/activated_effects/necroface.c` |
 | `spell_effects` | `Moray Of Greed` | `src_custom/spell_effects/moray_of_greed.c` |
-| `spell_effects` | `Necrovalley Throne` | `src_custom/spell_effects/necrovalley_throne.c` |
 | `spell_effects` | `Oil` | `src_custom/spell_effects/oil.c` |
 | `spell_effects` | `One Day Of Peace` | `src_custom/spell_effects/one_day_of_peace.c` |
 | `spell_effects` | `Pot Of Avarice` | `src_custom/spell_effects/pot_of_avarice.c` |
@@ -874,7 +869,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Number 39 Utopia` | `src_custom/activated_effects/number_39_utopia.c` |
 | `activated_effects` | `Ocean Dragon Lord Neo Daedalus` | `src_custom/activated_effects/ocean_dragon_lord_neo_daedalus.c` |
 | `activated_effects` | `Poseidra The Atlantean Dragon` | `src_custom/activated_effects/poseidra_the_atlantean_dragon.c` |
-| `activated_effects` | `Protector Of The Agents Moon` | `src_custom/activated_effects/protector_of_the_agents_moon.c` |
 | `activated_effects` | `Maxx C` | `src_custom/activated_effects/maxx_c.c` |
 | `spell_effects` | `Obliterate Blaze` | `src_custom/spell_effects/obliterate_blaze.c` |
 | `trap_effects` | `Queens Pawn` | `src_custom/trap_effects/queens_pawn.c` |
@@ -885,7 +879,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `spell_effects` | `Shining Sarcophagus` | `src_custom/spell_effects/shining_sarcophagus.c` |
 | `spell_effects` | `Surface` | `src_custom/spell_effects/surface.c` |
 | `activated_effects` | `Silent Swordsman` | `src_custom/activated_effects/silent_swordsman.c` |
-| `activated_effects` | `Silent Swordsman Zero` | `src_custom/activated_effects/silent_swordsman_zero.c` |
 | `activated_effects` | `Soul Absorbing Bone Tower` | `src_custom/activated_effects/soul_absorbing_bone_tower.c` |
 | `activated_effects` | `Spined Gillman` | `src_custom/activated_effects/spined_gillman.c` |
 | `activated_effects` | `Substitoad` | `src_custom/activated_effects/substitoad.c` |
@@ -893,7 +886,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `The Agent Of Entropy Uranus` | `src_custom/activated_effects/the_agent_of_entropy_uranus.c` |
 | `activated_effects` | `The Agent Of Life Neptune` | `src_custom/activated_effects/the_agent_of_life_neptune.c` |
 | `activated_effects` | `The Agent Of Miracles Jupiter` | `src_custom/activated_effects/the_agent_of_miracles_jupiter.c` |
-| `spell_effects` | `Summoners Art` | `src_custom/spell_effects/summoners_art.c` |
 | `spell_effects` | `The Sacred Waters In The Sky` | `src_custom/spell_effects/the_sacred_waters_in_the_sky.c` |
 | `activated_effects` | `The Calculator` | `src_custom/activated_effects/the_calculator.c` |
 | `activated_effects` | `The Executor Of The Underworld Pluto` | `src_custom/activated_effects/the_executor_of_the_underworld_pluto.c` |

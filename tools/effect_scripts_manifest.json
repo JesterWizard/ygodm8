@@ -1680,7 +1680,16 @@
     {"cardId": "AMAZONESS_SECRET_ARTS", "trigger": "ACTIVATE", "kind": "SPELL", "opt": true, "steps": [{"op": "SK_FUSION_SUMMON", "from": ["HAND", "FIELD"], "materials": "SEND", "filter": {"card_kind": "MONSTER", "color": "FUSION", "name_contains": "Amazoness"}}]},
     {"cardId": "AMAZONESS_SPIRITUALIST", "trigger": "ON_SUMMON", "steps": [{"op": "SK_SEARCH", "count": 1, "filter": {"card_id": "POLYMERIZATION"}}]},
     {"cardId": "AROMALILITH_ROSEMARY", "trigger": "ON_SUMMON", "opt": true, "steps": [{"op": "SK_SEARCH", "count": 1, "filter": {"name_contains": "Aroma"}}]},
-    {"cardId": "CELESTIAL_KNIGHTLORD_PARSHATH", "trigger": "IGNITION", "steps": [{"op": "SK_DISCARD", "who": "SELF", "count": 1, "pick": true}, {"op": "SK_SEARCH", "count": 1, "filter": {"card_kind": "ANY", "name_contains": "Sanctuary in the Sky"}}]}
+    {"cardId": "CELESTIAL_KNIGHTLORD_PARSHATH", "trigger": "IGNITION", "steps": [{"op": "SK_DISCARD", "who": "SELF", "count": 1, "pick": true}, {"op": "SK_SEARCH", "count": 1, "filter": {"card_kind": "ANY", "name_contains": "Sanctuary in the Sky"}}]},
+    {"cardId": "GRAVEKEEPERS_HEADMAN", "trigger": "ON_SUMMON", "opt": true, "steps": [{"op": "SK_SPECIAL_SUMMON", "from": "GRAVEYARD", "count": 1, "filter": {"card_kind": "MONSTER", "name_contains": "Gravekeeper", "level_min": 4, "level_max": 4}}]},
+    {"cardId": "GRAVEKEEPERS_ORACLE", "trigger": "ON_SUMMON", "steps": [{"op": "SK_STAGE", "who": "OPP", "mode": "PERM", "count": "ALL", "amount": -4, "include_face_down": true}]},
+    {"cardId": "GRAVEKEEPERS_SUPERNATURALIST", "trigger": "IGNITION", "steps": [{"op": "SK_SEARCH", "count": 1, "filter": {"card_kind": "MONSTER", "name_contains": "Gravekeeper"}}]},
+    {"cardId": "NECROVALLEY_THRONE", "trigger": "ACTIVATE", "kind": "SPELL", "opt": true, "steps": [{"op": "SK_SEARCH", "count": 1, "filter": {"card_kind": "MONSTER", "name_contains": "Gravekeeper"}}]},
+    {"cardId": "MASTERFLARE_HYPERION", "trigger": "ON_OPP_ACTIVATE", "steps": [{"op": "SK_BANISH", "who": "SELF", "zone": "GRAVEYARD", "count": 1, "exact": true, "filter": {"card_kind": "MONSTER", "type": "FAIRY"}}, {"op": "SK_BANISH", "who": "BOTH", "zone": "FIELD", "count": 1, "pick": true}]},
+    {"cardId": "PROTECTOR_OF_THE_AGENTS_MOON", "trigger": "IGNITION", "steps": [{"op": "SK_TRIBUTE", "filter": {"card_kind": "MONSTER", "type": "FAIRY"}, "pick": true}, {"op": "SK_DESTROY", "who": "OPP", "zone": "FIELD", "count": 1, "pick": true}]},
+    {"cardId": "SILENT_SWORDSMAN", "trigger": "ON_STANDBY", "steps": [{"op": "SK_STAGE", "mode": "SELF_PERM", "amount": 1}]},
+    {"cardId": "SILENT_SWORDSMAN_ZERO", "trigger": "ON_STANDBY", "opt": true, "steps": [{"op": "SK_STAGE", "mode": "SELF_PERM", "amount": 1}]},
+    {"cardId": "SUMMONERS_ART", "trigger": "ACTIVATE", "kind": "SPELL", "steps": [{"op": "SK_SEARCH", "count": 1, "filter": {"card_kind": "MONSTER", "color": "NORMAL", "level_min": 5}}]}
   ],
   "effects": [
     {"cardId": "CARD_NONE", "kind": "SPELL", "type": "CONTINUOUS", "code": "ON_DAMAGE_CALC",

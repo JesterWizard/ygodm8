@@ -40190,11 +40190,10 @@
       "password": [2, 1, 6, 6, 3, 2, 0, 5],
       "description": {
         "symbol": "gDescription_GravekeepersHeadman",
-        "pages": "If this card is Summoned: You can target 1 Level 4 Gravekeeper's monster in your GY; Special Summon it in Attack Position or face-down Defense Position. You can only use this effect of Gravekeeper's Headman once per turn. This effect is unaffected by Necrovalley."
+        "pages": "If this card is Summoned: You can target 1 Level 4 Gravekeeper's monster in your GY; Special Summon it in Attack Position. You can only use this effect of Gravekeeper's Headman once per turn."
       },
       "effect_texts": {
-        "popup_1": "If this card is Summoned: You can target 1 Level 4 Gravekeeper's monster in your GY; Special Summon it in Attack Position or face-down Defense Position.",
-        "popup_2": "You can only use this effect of Gravekeeper's Headman once per turn. This effect is unaffected by Necrovalley."
+        "popup_1": "If this card is Summoned: You can target 1 Level 4 Gravekeeper's monster in your GY; Special Summon it in Attack Position. You can only use this effect of Gravekeeper's Headman once per turn."
       }
     },
     {
@@ -40279,11 +40278,10 @@
       "password": [2, 5, 5, 2, 4, 8, 2, 3],
       "description": {
         "symbol": "gDescription_GravekeepersOracle",
-        "pages": "You can Tribute 3 monsters or 1 Gravekeeper's monster to Tribute Summon (but not Set) this card. When this card is Tribute Summoned: You can activate any of these effects, and resolve in sequence, up to the number of Gravekeeper's monsters Tributed for its Summon; - This card gains ATK equal to the combined Levels that all monsters Tributed for its Tribute Summon had on the field x 100. - Destroy all Set monsters your opponent controls. - All monsters your opponent currently controls lose 2000 ATK/DEF."
+        "pages": "When this card is Tribute Summoned: All monsters your opponent currently controls lose 2000 ATK/DEF."
       },
       "effect_texts": {
-        "popup_1": "You can Tribute 3 monsters or 1 Gravekeeper's monster to Tribute Summon (but not Set) this card.",
-        "popup_2": "When this card is Tribute Summoned: You can activate any of these effects, and resolve in sequence, up to the number of Gravekeeper's monsters Tributed for its Summon; - This card gains ATK equal to the combined Levels that all monsters Tributed for its Tribute Summon had on the field x 100. - Destroy all Set monsters your opponent controls. - All monsters your opponent currently controls lose 2000 ATK/DEF."
+        "popup_1": "When this card is Tribute Summoned: All monsters your opponent currently controls lose 2000 ATK/DEF."
       }
     },
     {
@@ -40458,13 +40456,10 @@
       "password": [7, 9, 2, 0, 6, 9, 2, 5],
       "description": {
         "symbol": "gDescription_GravekeepersSupernaturalist",
-        "pages": "2 Gravekeeper's monsters Gains ATK/DEF equal to the combined original Levels of the materials used for its Fusion Summon x 100. While Necrovalley is on the field, this card, and any card in your Field Zone, cannot be destroyed by card effects. During your Main Phase: You can activate this effect; during the End Phase of this turn, add 1 Gravekeeper's monster or 1 Necrovalley card from your Deck to your hand. You can only use this effect of Gravekeeper's Supernaturalist once per turn."
+        "pages": "2 Gravekeeper's monsters During your Main Phase: You can add 1 Gravekeeper's monster from your Deck to your hand. You can only use this effect of Gravekeeper's Supernaturalist once per turn."
       },
       "effect_texts": {
-        "popup_1": "2 Gravekeeper's monsters Gains ATK/DEF equal to the combined original Levels of the materials used for its Fusion Summon x 100.",
-        "popup_2": "While Necrovalley is on the field, this card, and any card in your Field Zone, cannot be destroyed by card effects.",
-        "popup_3": "During your Main Phase: You can activate this effect; during the End Phase of this turn, add 1 Gravekeeper's monster or 1 Necrovalley card from your Deck to your hand.",
-        "popup_4": "You can only use this effect of Gravekeeper's Supernaturalist once per turn."
+        "popup_1": "During your Main Phase: You can add 1 Gravekeeper's monster from your Deck to your hand. You can only use this effect of Gravekeeper's Supernaturalist once per turn."
       }
     },
     {
@@ -41023,10 +41018,10 @@
       "password": [6, 3, 1, 0, 1, 4, 6, 8],
       "description": {
         "symbol": "gDescription_MasterflareHyperion",
-        "pages": "1 Tuner + 1+ non-Tuner Fairy monsters You can send 1 The Agent monster, or 1 monster that mentions The Sanctuary in the Sky, from your hand, Deck, or Extra Deck to the GY; until the End Phase, this card's name becomes that monster's original name, and replace this effect with that monster's original effects. When your opponent activates a card or effect (Quick Effect): You can banish 1 Fairy monster from your hand or GY, then target 1 card on the field; banish it. You can only use each effect of Masterflare Hyperion once per turn."
+        "pages": "1 Tuner + 1+ non-Tuner Fairy monsters When your opponent activates a card or effect (Quick Effect): You can banish 1 Fairy monster from your GY, then target 1 card on the field; banish it. You can only use this effect of Masterflare Hyperion once per turn."
       },
       "effect_texts": {
-        "popup_1": "When your opponent activates a card or effect (Quick Effect): You can banish 1 Fairy monster from your hand or GY, then target 1 card on the field; banish it. You can only use each effect of Masterflare Hyperion once per turn."
+        "popup_1": "When your opponent activates a card or effect (Quick Effect): You can banish 1 Fairy monster from your GY, then target 1 card on the field; banish it. You can only use this effect of Masterflare Hyperion once per turn."
       }
     },
     {
@@ -41113,10 +41108,10 @@
       "password": [3, 7, 5, 6, 1, 1, 3, 8],
       "description": {
         "symbol": "gDescription_NecrovalleyThrone",
-        "pages": "Activate 1 of these effects. - Add 1 Gravekeeper's monster from your Deck to your hand. - Immediately after this effect resolves, Normal Summon 1 Gravekeeper's monster. You can only activate 1 Necrovalley Throne per turn."
+        "pages": "Add 1 Gravekeeper's monster from your Deck to your hand. You can only activate 1 Necrovalley Throne per turn."
       },
       "effect_texts": {
-        "popup_1": "Activate 1 of these effects. - Add 1 Gravekeeper's monster from your Deck to your hand. - Immediately after this effect resolves, Normal Summon 1 Gravekeeper's monster. You can only activate 1 Necrovalley Throne per turn."
+        "popup_1": "Add 1 Gravekeeper's monster from your Deck to your hand. You can only activate 1 Necrovalley Throne per turn."
       }
     },
     {
@@ -41336,11 +41331,10 @@
       "password": [9, 0, 2, 9, 0, 5, 7, 2],
       "description": {
         "symbol": "gDescription_ProtectorOfTheAgentsMoon",
-        "pages": "2 Fairy monsters If this card is Link Summoned: You can send 1 The Sanctuary in the Sky or 1 card that mentions it from your Deck to the GY, or if The Sanctuary in the Sky is on the field or in either GY, you can add 1 The Agent of Mystery - Earth from your Deck or GY to your hand instead. You can Tribute 1 Fairy monster, then target 1 card your opponent controls; destroy it. You can only use each effect of Protector of The Agents - Moon once per turn."
+        "pages": "2 Fairy monsters You can Tribute 1 Fairy monster, then target 1 card your opponent controls; destroy it. You can only use this effect of Protector of The Agents - Moon once per turn."
       },
       "effect_texts": {
-        "popup_1": "2 Fairy monsters If this card is Link Summoned: You can send 1 The Sanctuary in the Sky or 1 card that mentions it from your Deck to the GY, or if The Sanctuary in the Sky is on the field or in either GY, you can add 1 The Agent of Mystery - Earth from your Deck or GY to your hand instead.",
-        "popup_2": "You can Tribute 1 Fairy monster, then target 1 card your opponent controls; destroy it. You can only use each effect of Protector of The Agents - Moon once per turn."
+        "popup_1": "You can Tribute 1 Fairy monster, then target 1 card your opponent controls; destroy it. You can only use this effect of Protector of The Agents - Moon once per turn."
       }
     },
     {
@@ -41585,12 +41579,10 @@
       "password": [1, 5, 1, 8, 0, 0, 4, 1],
       "description": {
         "symbol": "gDescription_SilentSwordsman",
-        "pages": "Cannot be Normal Summoned/Set. Must be Special Summoned (from your hand) by Tributing 1 Warrior-Type monster, and cannot be Special Summoned by other ways. Once per turn, during the Standby Phase: This card gains 500 ATK. Once per turn, during either player's turn, when a Spell Card is activated: You can negate the activation. If this card is destroyed by battle, or if this card in its owner's control is destroyed by an opponent's card effect: You can Special Summon 1 Silent Swordsman monster from your hand or Deck, except Silent Swordsman, ignoring its Summoning conditions."
+        "pages": "Cannot be Normal Summoned/Set. Must be Special Summoned (from your hand) by Tributing 1 Warrior-Type monster, and cannot be Special Summoned by other ways. Once per turn, during the Standby Phase: This card gains 500 ATK."
       },
       "effect_texts": {
-        "popup_1": "Once per turn, during the Standby Phase: This card gains 500 ATK.",
-        "popup_2": "Once per turn, during either player's turn, when a Spell Card is activated: You can negate the activation.",
-        "popup_3": "If this card is destroyed by battle, or if this card in its owner's control is destroyed by an opponent's card effect: You can Special Summon 1 Silent Swordsman monster from your hand or Deck, except Silent Swordsman, ignoring its Summoning conditions."
+        "popup_1": "Once per turn, during the Standby Phase: This card gains 500 ATK."
       }
     },
     {
@@ -41675,13 +41667,10 @@
       "password": [3, 9, 3, 2, 1, 0, 6, 5],
       "description": {
         "symbol": "gDescription_SilentSwordsmanZero",
-        "pages": "Once per turn, during the Standby Phase: Increase this card's Level by 1. While this card's Level is higher than its original Level, it gains ATK equal to the difference x 500. When your opponent activates a card or effect that targets Shining Sarcophagus, or a monster(s) that mentions it, that you control (Quick Effect): You can negate the activation, and if you do, increase this card's Level by 1. You can only use this effect of Silent Swordsman Zero once per turn."
+        "pages": "During the Standby Phase: This card gains 500 ATK. You can only use this effect of Silent Swordsman Zero once per turn."
       },
       "effect_texts": {
-        "popup_1": "Once per turn, during the Standby Phase: Increase this card's Level by 1.",
-        "popup_2": "While this card's Level is higher than its original Level, it gains ATK equal to the difference x 500.",
-        "popup_3": "When your opponent activates a card or effect that targets Shining Sarcophagus, or a monster(s) that mentions it, that you control (Quick Effect): You can negate the activation, and if you do, increase this card's Level by 1.",
-        "popup_4": "You can only use this effect of Silent Swordsman Zero once per turn."
+        "popup_1": "During the Standby Phase: This card gains 500 ATK. You can only use this effect of Silent Swordsman Zero once per turn."
       }
     },
     {

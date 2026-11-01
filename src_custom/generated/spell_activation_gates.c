@@ -82,7 +82,6 @@ extern u8 CanActivateMORPHTRONIC_CORD(void);
 extern u8 CanActivateMORPHTRONIC_ENGINE(void);
 extern u8 CanActivateMORPHTRONIC_RUSTY_ENGINE(void);
 extern u8 CanActivateMYSTIK_WOK(void);
-extern u8 CanActivateNECROVALLEY_THRONE(void);
 extern u8 CanActivateNEUTRON_BLAST(void);
 extern u8 CanActivateNEX(void);
 extern u8 CanActivateOIL(void);
@@ -96,7 +95,6 @@ extern u8 CanActivateREPTILIANNE_SPAWN(void);
 extern u8 CanActivateROYAL_TRIBUTE(void);
 extern u8 CanActivateSNAKE_RAIN(void);
 extern u8 CanActivateSOLAR_RECHARGE(void);
-extern u8 CanActivateSUMMONERS_ART(void);
 extern u8 CanActivateTHAT_GRASS_LOOKS_GREENER(void);
 extern u8 CanActivateTheFluteOfSummoningDragon(void);
 extern u8 CanActivateTheForcefulSentry(void);
@@ -174,7 +172,6 @@ static const struct SpellActivationGateEntry sSpellActivationGates[] __attribute
   { MORPHTRONIC_ENGINE, CanActivateMORPHTRONIC_ENGINE, TRUE },
   { MORPHTRONIC_RUSTY_ENGINE, CanActivateMORPHTRONIC_RUSTY_ENGINE, TRUE },
   { MYSTIK_WOK, CanActivateMYSTIK_WOK, TRUE },
-  { NECROVALLEY_THRONE, CanActivateNECROVALLEY_THRONE, TRUE },
   { NEUTRON_BLAST, CanActivateNEUTRON_BLAST, TRUE },
   { NEX, CanActivateNEX, TRUE },
   { OIL, CanActivateOIL, TRUE },
@@ -188,7 +185,6 @@ static const struct SpellActivationGateEntry sSpellActivationGates[] __attribute
   { ROYAL_TRIBUTE, CanActivateROYAL_TRIBUTE, TRUE },
   { SNAKE_RAIN, CanActivateSNAKE_RAIN, TRUE },
   { SOLAR_RECHARGE, CanActivateSOLAR_RECHARGE, TRUE },
-  { SUMMONERS_ART, CanActivateSUMMONERS_ART, TRUE },
   { THAT_GRASS_LOOKS_GREENER, CanActivateTHAT_GRASS_LOOKS_GREENER, TRUE },
   { THE_FLUTE_OF_SUMMONING_DRAGON, CanActivateTheFluteOfSummoningDragon, TRUE },
   { THE_FORCEFUL_SENTRY, CanActivateTheForcefulSentry, TRUE },

@@ -509,9 +509,6 @@
     case NECROVALLEY:
       EffectNECROVALLEY();
       return;
-    case NECROVALLEY_THRONE:
-      EffectNECROVALLEY_THRONE();
-      return;
     case NEGATIVE_ENERGY:
       EffectNegativeEnergy();
       return;
@@ -661,9 +658,6 @@
       return;
     case SUIT_OF_SWORD_X:
       EffectSUIT_OF_SWORD_X();
-      return;
-    case SUMMONERS_ART:
-      EffectSUMMONERS_ART();
       return;
     case SUPREME_KINGS_CASTLE:
       EffectSUPREME_KINGS_CASTLE();
