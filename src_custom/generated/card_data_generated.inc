@@ -3155,7 +3155,7 @@
     .color = TRAP_CARD,
     .monsterEffect = 0,
     .spellEffect = 0,
-    .trapEffect = 34,
+    .trapEffect = 0,
     .password = {4, 4, 0, 9, 5, 7, 6, 2},
     .description = gDescription_MirrorForce,
   },

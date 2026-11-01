@@ -44,5 +44,6 @@ extern const struct TimedDuelLayout sScreenshotLayout_IcarusAttack;
 extern const struct TimedDuelLayout sScreenshotLayout_IcarusAttackAi;
 extern const struct TimedDuelLayout sScreenshotLayout_Surface;
 extern const struct TimedDuelLayout sScreenshotLayout_PhotonGeneratorUnit;
+extern const struct TimedDuelLayout sScreenshotLayout_MirrorForceAi;
 
 #endif // GUARD_DEBUG_MENU_SCREENSHOT_LAYOUTS_H

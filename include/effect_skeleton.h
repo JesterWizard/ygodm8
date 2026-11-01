@@ -186,6 +186,12 @@ enum EffectFilterKind {
 /* "except_self_name": not a card with the same card id as the effect's own card (run->cardId). Matches in every zone, the Deck and
  * GY included. A caller with no run cannot apply it, so it refuses it (the Fusion filter); the trigger and grant callers pass the owner. */
 #define EFFECT_FILTER_EXCEPT_SELF_NAME 0x800
+/* "mentions", "mentions_or_named", "coin_toss", "any_of": the card id is in the filter's id set (idSet, a binary search of
+ * sEffectIdSets, EffectIdSet_Contains). ANDed with the filter's other keys. The sets are built by the generator. */
+#define EFFECT_FILTER_HAS_ID_SET     0x1000
+/* "attack_only": a face-up monster in a monster zone that is not in Defense Position (isDefending). A zone is needed: a hand,
+ * Deck or Graveyard candidate never matches. */
+#define EFFECT_FILTER_ATTACK_ONLY    0x2000
 
 /* One row of sEffectFilters (generated). Index 0 always matches any non-empty card. */
 struct EffectFilter {
@@ -202,7 +208,14 @@ struct EffectFilter {
   u16 defMax;    /* 0xFFFF = no max */
   u16 cardId;    /* CARD_NONE = any */
   u32 typeMask;  /* HAS_TYPES: bit (1 << TYPE_*) for each allowed type; 0 otherwise */
+  u8 idSet;      /* HAS_ID_SET: 1-based index into sEffectIdSets; 0 = none */
   const char *nameContains; /* NULL = any; matched with Duel_CardNameContains */
+};
+
+/* One row of sEffectIdSets (generated): the sorted card ids of an id-set filter key, and how many. Row 0 is {NULL, 0}. */
+struct EffectIdSet {
+  const u16 *ids;
+  u16 count;
 };
 
 /* LAST CARD of one script run: the card the latest step of the run that acted on a card (destroyed, discarded, banished or
@@ -262,6 +275,10 @@ struct EffectScriptStep;
 
 /* Const row of sEffectFilters, or NULL when out of range (effect_scripts.c). */
 const struct EffectFilter *EffectFilter_Get(u8 index);
+
+/* TRUE when cardId is in the id set setIndex (1-based, sEffectIdSets). A binary search of the sorted ids; 0 or an unknown
+ * index is FALSE (effect_scripts.c). */
+u8 EffectIdSet_Contains(u8 setIndex, u16 cardId);
 
 /* TRUE when cardId (in zone, may be NULL for deck/graveyard entries) matches filter index. */
 u8 EffectFilter_MatchCard(u8 filterIndex, u16 cardId, const struct DuelCard *zone,

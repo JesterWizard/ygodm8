@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `903` effects
+- `900` effects
 
 ## Tally
 
@@ -42,7 +42,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `spell_effects` | `Rain of Mercy` | `src_custom/spell_effects/rain_of_mercy.c` |
 | `spell_effects` | `Upstart Goblin` | `src_custom/spell_effects/upstart_goblin.c` |
 | `spell_effects` | `Reload` | `src_custom/spell_effects/reload.c` |
-| `spell_effects` | `Negative Energy` | `src_custom/spell_effects/negative_energy.c` |
 | `spell_effects` | `The Dark Door` | `src_custom/spell_effects/the_dark_door.c` |
 | `spell_effects` | `Kaiser Colosseum` | `src_custom/spell_effects/kaiser_colosseum.c` |
 | `spell_effects` | `Level Limit Area B` | `src_custom/spell_effects/level_limit_area_b.c` |
@@ -158,7 +157,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Stealth Bird` | `src_custom/activated_effects/stealth_bird.c` |
 | `activated_effects` | `Sasuke Samurai #2` | `src_custom/activated_effects/sasuke_samurai_2.c` |
 | `activated_effects` | `Magical Merchant` | `src_custom/activated_effects/magical_merchant.c` |
-| `trap_effects` | `Mirror Force` | `src_custom/trap_effects/mirror_force.c` |
 | `activated_effects` | `Blowback Dragon` | `src_custom/activated_effects/blowback_dragon.c` |
 | `spell_effects` | `Diffusion Wave Motion` | `src_custom/spell_effects/diffusion_wave_motion.c` |
 | `activated_effects` | `Elemental Hero Rampart Blaster` | `src_custom/activated_effects/elemental_hero_rampart_blaster.c` |
@@ -378,7 +376,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `spell_effects` | `Dark Calling` | `src_custom/spell_effects/dark_calling.c` |
 | `spell_effects` | `Dark Fusion` | `src_custom/spell_effects/dark_fusion.c` |
 | `spell_effects` | `Dark Magic Attack` | `src_custom/spell_effects/dark_magic_attack.c` |
-| `spell_effects` | `Dark Magic Inheritance` | `src_custom/spell_effects/dark_magic_inheritance.c` |
 | `spell_effects` | `Dark Magical Circle` | `src_custom/spell_effects/dark_magical_circle.c` |
 | `activated_effects` | `Dark Magician Girl The Magician S Apprentice` | `src_custom/activated_effects/dark_magician_girl_the_magician_s_apprentice.c` |
 | `permanent_effects` | `Dark Magician Of Destruction` | `src_custom/permanent_effects/dark_magician_of_destruction.c` |

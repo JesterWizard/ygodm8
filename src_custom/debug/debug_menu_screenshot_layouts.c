@@ -1094,3 +1094,33 @@ const struct TimedDuelLayout sScreenshotLayout_PhotonGeneratorUnit APPEND_RODATA
   CARD_NONE,
   { CYBER_LASER_DRAGON },
 };
+
+/* MIRROR FORCE (AI) (--layout 43): Mirror Force is Set in the player's backrow (board row 3, col 0). The opponent (the AI) has
+ * two face-up Attack Position monsters in its monster row, Summoned Skull (ATK 2500) and Gaia the Fierce Knight (ATK 2300), and
+ * one face-up Defense Position monster, Mystical Elf (DEF 2000), in column 2. The player has no monster, so the AI's attacks are
+ * direct attacks. turnNumber 2: the layout starts on the player's turn. Inputs: wait 900, A (start banner), wait 400, B, DOWN, A
+ * (turn end), then A about every 80 frames through the AI's turn (layout 40's pattern). Expect: the AI's first attack declaration
+ * opens Mirror Force's attack window; Mirror Force is activated, destroys Summoned Skull and Gaia the Fierce Knight (both Attack
+ * Position), leaves Mystical Elf face-up in Defense Position, and negates the attack, so the player's LP stays at 8000. */
+const struct TimedDuelLayout sScreenshotLayout_MirrorForceAi APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(SUMMONED_SKULL), TD_ATK(GAIA_THE_FIERCE_KNIGHT), TD_DEF(MYSTICAL_ELF), TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_SET(MIRROR_FORCE), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+};

@@ -2759,6 +2759,45 @@ static u8 AtkAtOrBelowControllerLp(const struct DuelCard *zone)
   return (s32)Duel_GetZoneFinalAtk(field) <= (s32)gDuelLifePoints[fixedDuelist];
 }
 
+/* "attack_only": a face-up monster in a monster zone that is not in Defense Position. Only a field cell can match: a hand, Deck
+ * or Graveyard candidate has no fixed monster cell, so it is refused here. */
+static u8 IsAttackOnlyZone(const struct DuelCard *zone)
+{
+  struct DuelCard *field = (struct DuelCard *)zone;
+  u8 fixedRow;
+  u8 col;
+
+  if (zone == NULL || !Duel_FindFixedMonsterZone(field, &fixedRow, &col))
+    return FALSE;
+  return EffectZone_IsFaceUpForEffects(zone) && !zone->isDefending;
+}
+
+/* "face_down_only": a field cell (a monster cell or a Spell & Trap cell) that is not face-up for effects: a Set monster, or a
+ * face-down Spell or Trap. A hand, Deck or Graveyard candidate is no field cell, so it never matches. */
+static u8 IsFaceDownFieldZone(const struct DuelCard *zone)
+{
+  struct DuelCard *field = (struct DuelCard *)zone;
+  u8 fixedRow;
+  u8 col;
+
+  if (zone == NULL || zone->id == CARD_NONE || !Duel_FindFixedZone(field, &fixedRow, &col))
+    return FALSE;
+  return !EffectZone_IsFaceUpForEffects(zone);
+}
+
+/* "defense_only": a face-up or Set monster in a monster cell that is in Defense Position (isDefending). A Spell & Trap cell and
+ * every other candidate never match. */
+static u8 IsDefenseMonsterZone(const struct DuelCard *zone)
+{
+  struct DuelCard *field = (struct DuelCard *)zone;
+  u8 fixedRow;
+  u8 col;
+
+  if (zone == NULL || zone->id == CARD_NONE || !Duel_FindFixedMonsterZone(field, &fixedRow, &col))
+    return FALSE;
+  return zone->isDefending != 0;
+}
+
 u8 EffectFilter_MatchCard(u8 filterIndex, u16 cardId, const struct DuelCard *zone,
                           const struct EffectRunCtx *run)
 {
@@ -2780,6 +2819,15 @@ u8 EffectFilter_MatchCard(u8 filterIndex, u16 cardId, const struct DuelCard *zon
       && cardId == run->cardId)
     return FALSE;
   if ((filter->flags & EFFECT_FILTER_ATK_MAX_LP) && !AtkAtOrBelowControllerLp(zone))
+    return FALSE;
+  if ((filter->flags & EFFECT_FILTER_ATTACK_ONLY) && !IsAttackOnlyZone(zone))
+    return FALSE;
+  if ((filter->flags & EFFECT_FILTER_FACE_DOWN_ONLY) && !IsFaceDownFieldZone(zone))
+    return FALSE;
+  if ((filter->flags & EFFECT_FILTER_DEFENSE_ONLY) && !IsDefenseMonsterZone(zone))
+    return FALSE;
+  /* An id-set key: the candidate's card id is in the set (compiled by the generator from the card data). */
+  if ((filter->flags & EFFECT_FILTER_HAS_ID_SET) && !EffectIdSet_Contains(filter->idSet, cardId))
     return FALSE;
   if ((filter->flags & EFFECT_FILTER_SPECIAL_SUMMONED) && !EffectSpecialSummon_Get(zone))
     return FALSE;

@@ -115,7 +115,6 @@
 #include "effect_skeleton.h"
 #include "amazoness_archer.h"
 #include "creature_swap.h"
-#include "negative_energy.h"
 #include "tribute_doll.h"
 #include "r_righteous_justice.h"
 #include "valhalla_hall_of_the_fallen.h"
@@ -1145,21 +1144,6 @@ void HandlePlayerBackrowAction__Replacement(void) {
     return;
   }
 
-  if (IsNegativeEnergyCard(id)) {
-    if (!FieldHasNegativeEnergyTarget(gDuelCursor.currentY, gDuelCursor.currentX)) {
-      PlayMusic(SFX_FORBIDDEN);
-      gDuelCursor.state = 0;
-      DisplayCardInfoBar();
-      sub_8041E70(gDuelCursor.destY, gDuelCursor.currentY);
-      return;
-    }
-
-    BeginNegativeEnergyTargeting(gDuelCursor.currentY, gDuelCursor.currentX);
-    DisplayCardInfoBar();
-    sub_8041E70(gDuelCursor.destY, gDuelCursor.currentY);
-    return;
-  }
-
   if (IsHHeatedHeartCard(id)) {
     if (!FieldHasHHeatedHeartTarget(gDuelCursor.currentY, gDuelCursor.currentX)) {
       PlayMusic(SFX_FORBIDDEN);
@@ -1971,9 +1955,6 @@ void HandleAButtonAction__Replacement(void)
     case DUEL_CURSOR_CREATURE_SWAP_OWN:
       TrySelectCreatureSwapOwnTarget();
       break;
-    case DUEL_CURSOR_NEGATIVE_ENERGY_TARGET:
-      TrySelectNegativeEnergyTarget();
-      break;
     case DUEL_CURSOR_TRIBUTE_DOLL_TARGET:
       TrySelectTributeDollTarget();
       break;
@@ -2078,9 +2059,6 @@ void HandleBButtonAction__Replacement(void)
       break;
     case DUEL_CURSOR_CREATURE_SWAP_OWN:
       CancelCreatureSwapTargeting();
-      break;
-    case DUEL_CURSOR_NEGATIVE_ENERGY_TARGET:
-      CancelNegativeEnergyTargeting();
       break;
     case DUEL_CURSOR_TRIBUTE_DOLL_TARGET:
       CancelTributeDollTargeting();

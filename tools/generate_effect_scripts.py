@@ -262,11 +262,21 @@ FILTER_KEYS = frozenset({
     "card_kind", "type", "types", "attribute", "level_min", "level_max", "atk_min", "atk_max",
     "def_min", "def_max", "card_id", "name_contains", "face_up_only", "exclude_self", "atk_max_lp",
     "face_down_only", "defense_only", "color", "special_summoned", "highest_atk", "except_self_name",
+    "attack_only", "mentions", "mentions_or_named", "coin_toss", "any_of",
 })
+# Id-set keys: a filter carries at most one. The generator compiles each into a sorted list of card ids (see FilterTable).
+ID_SET_KEYS = ("mentions", "mentions_or_named", "coin_toss", "any_of")
+# any_of: 2-4 sub-filters, each with static card-data keys only (no zone, owner or id-set keys).
+ANY_OF_KEYS = frozenset({"card_kind", "type", "types", "attribute", "level_min", "level_max", "atk_min", "atk_max",
+                         "def_min", "def_max", "card_id", "name_contains", "color"})
+ANY_OF_MIN = 2
+ANY_OF_MAX = 4
+# Printed by --check-skeleton-sample: (filter key, card ids, card names) for every id set the check builds.
+ID_SET_LOG: list[tuple[str, list[int], list[str]]] = []
 # "color" (filter): the card data color, as the *_CARD constants of card_enums.h.
 FILTER_COLOR = {"RITUAL": "RITUAL_CARD", "FUSION": "FUSION_CARD", "NORMAL": "NORMAL_CARD", "EFFECT": "EFFECT_CARD"}
 FILTER_EMPTY_KEY = ("EFFECT_FILTER_KIND_ANY", "0", "0", "0", "0", "0", "0xFF", "0", "0xFFFF",
-                    "0", "0xFFFF", "CARD_NONE", "0", "NULL")
+                    "0", "0xFFFF", "CARD_NONE", "0", "0", "NULL")
 
 
 def _type_mask(values, where: str) -> str:
@@ -668,6 +678,154 @@ def _c_string(value: str, where: str) -> str:
     return f'"{escaped}"'
 
 
+# TYPE_RITUAL (include/card.h, the 24th CardType). The three Ritual Spells carry it as a number in the card data.
+RITUAL_TYPE_VALUE = 23
+_CARD_DATA: Optional[dict[str, dict]] = None
+
+
+def _card_data() -> dict[str, dict]:
+    """card_const -> {name, type, attribute, level, atk, def, color, text} from tools/card_data_manifest.json (read once).
+    text is the card's description: all pages joined with a space (the pre-GX cards with no description have "")."""
+    global _CARD_DATA
+    if _CARD_DATA is None:
+        data = json.loads(CARD_DATA_MANIFEST.read_text(encoding="utf-8"))
+        table: dict[str, dict] = {}
+        for c in data.get("cards", []):
+            if "card_const" not in c:
+                continue
+            pages = (c.get("description") or {}).get("pages")
+            if isinstance(pages, list):
+                text = " ".join(pages)
+            elif isinstance(pages, str):
+                text = pages
+            else:
+                text = ""
+            table[c["card_const"]] = {
+                "name": c.get("card_name", ""), "type": c.get("type", 0), "attribute": c.get("attribute", 0),
+                "level": c.get("level", 0), "atk": c.get("atk", 65535), "def": c.get("def", 65535),
+                "color": c.get("color", ""), "text": text,
+            }
+        _CARD_DATA = table
+    return _CARD_DATA
+
+
+def _card_type_name(card: dict):
+    """The card's type as a TYPE_* name (the Ritual number becomes TYPE_RITUAL); 0 for CARD_NONE."""
+    t = card["type"]
+    if t == RITUAL_TYPE_VALUE:
+        return "TYPE_RITUAL"
+    return t
+
+
+def _card_kind(card: dict) -> str:
+    """The filter card_kind of a card: SPELL (a Ritual Spell too), TRAP, or MONSTER."""
+    t = _card_type_name(card)
+    if t == "TYPE_SPELL" or t == "TYPE_RITUAL":
+        return "SPELL"
+    if t == "TYPE_TRAP":
+        return "TRAP"
+    return "MONSTER"
+
+
+def _id_set_rows(card_ids: dict[str, int]) -> list[tuple[int, str, dict]]:
+    """(numeric id, card_const, card data) for every card of the manifest that has a card id (CARD_NONE left out),
+    sorted by id then name, so the sets come out in the same order every build."""
+    rows = []
+    for const, card in _card_data().items():
+        if const == "CARD_NONE" or const not in card_ids:
+            continue
+        rows.append((card_ids[const], const, card))
+    rows.sort(key=lambda r: (r[0], r[1]))
+    return rows
+
+
+def _static_predicate(spec: dict, where: str, card_ids: dict[str, int]):
+    """A card-data test for one any_of sub-filter. Only the static keys of ANY_OF_KEYS; the values are checked the same
+    way as the FilterTable keys (a bad value is a SystemExit here too)."""
+    if not isinstance(spec, dict):
+        raise SystemExit(f"{where}: any_of sub-filter must be an object")
+    unknown = set(spec) - ANY_OF_KEYS
+    if unknown:
+        raise SystemExit(f"{where}: any_of sub-filter has keys {sorted(unknown)}; only static card-data keys "
+                         f"are allowed there: {sorted(ANY_OF_KEYS)}")
+    kind = spec.get("card_kind", "ANY")
+    _enum_value(FILTER_KIND_ENUM, kind, "card_kind", where)
+    checks = []
+    if kind != "ANY":
+        checks.append(lambda c, k=kind: _card_kind(c) == k)
+    if "type" in spec:
+        want = _type_name(spec["type"], where)
+        checks.append(lambda c, w=want: _card_type_name(c) == w)
+    if "types" in spec:
+        if not isinstance(spec["types"], list) or not spec["types"]:
+            raise SystemExit(f"{where}: types must be a non-empty list of card types")
+        wants = {_type_name(v, where) for v in spec["types"]}
+        checks.append(lambda c, w=wants: _card_type_name(c) in w)
+    if "attribute" in spec:
+        want = _attribute_name(spec["attribute"], where)
+        checks.append(lambda c, w=want: c["attribute"] == w)
+    if "color" in spec:
+        if spec["color"] not in FILTER_COLOR:
+            raise SystemExit(f"{where}: color {spec['color']!r} is not one of {sorted(FILTER_COLOR)}")
+        want = FILTER_COLOR[spec["color"]]
+        checks.append(lambda c, w=want: c["color"] == w)
+    lmin = _int_in(spec.get("level_min", 0), 0, 255, "level_min", where)
+    lmax = _int_in(spec.get("level_max", 255), 0, 255, "level_max", where)
+    amin = _int_in(spec.get("atk_min", 0), 0, 65535, "atk_min", where)
+    amax = _int_in(spec.get("atk_max", 65535), 0, 65535, "atk_max", where)
+    dmin = _int_in(spec.get("def_min", 0), 0, 65535, "def_min", where)
+    dmax = _int_in(spec.get("def_max", 65535), 0, 65535, "def_max", where)
+    checks.append(lambda c: lmin <= c["level"] <= lmax)
+    checks.append(lambda c: amin <= c["atk"] <= amax)
+    checks.append(lambda c: dmin <= c["def"] <= dmax)
+    if "card_id" in spec:
+        if spec["card_id"] not in card_ids:
+            raise SystemExit(f"{where}: unknown card_id {spec['card_id']!r}")
+        checks.append(lambda c, const=spec["card_id"]: c["const"] == const)
+    if "name_contains" in spec:
+        needle = spec["name_contains"]
+        _c_string(needle, where)
+        checks.append(lambda c, n=needle: n in c["name"])
+    return lambda c: all(check(c) for check in checks)
+
+
+def _id_set_ids(key: str, value, where: str, card_ids: dict[str, int]) -> tuple[list[str], str]:
+    """The card constants of one id set (sorted by id) and a label for the log. Raises SystemExit when the set is empty."""
+    rows = _id_set_rows(card_ids)
+    if key in ("mentions", "mentions_or_named"):
+        if not isinstance(value, str) or not value:
+            raise SystemExit(f"{where}: {key} must be a card name")
+        _c_string(value, where)
+        named = {const for _, const, card in rows if card["name"] == value}
+        if not named:
+            raise SystemExit(f"{where}: {key} {value!r} is not the name of a card in tools/card_data_manifest.json")
+        chosen = [const for _, const, card in rows
+                  if value in card["text"] and card["name"] != value]
+        if key == "mentions_or_named":
+            chosen = sorted(set(chosen) | named, key=lambda c: (card_ids[c], c))
+        label = f"{key} {value!r}"
+    elif key == "coin_toss":
+        if value is not True:
+            raise SystemExit(f"{where}: coin_toss must be true")
+        chosen = [const for _, const, card in rows if "coin" in card["text"].lower()]
+        label = "coin_toss"
+    else:  # any_of
+        if not isinstance(value, list) or not (ANY_OF_MIN <= len(value) <= ANY_OF_MAX):
+            raise SystemExit(f"{where}: any_of needs {ANY_OF_MIN}-{ANY_OF_MAX} sub-filters, got "
+                             f"{len(value) if isinstance(value, list) else value!r}")
+        tests = [_static_predicate(sub, f"{where} any_of[{i}]", card_ids) for i, sub in enumerate(value)]
+        chosen = []
+        for _, const, card in rows:
+            view = dict(card, const=const)
+            if any(test(view) for test in tests):
+                chosen.append(const)
+        label = f"any_of {len(value)} sub-filters"
+    if not chosen:
+        raise SystemExit(f"{where}: {key} matches no card (the id set is empty)")
+    ordered = sorted(set(chosen), key=lambda c: (card_ids[c], c))
+    return ordered, label
+
+
 class FilterTable:
     """Deduplicated sEffectFilters rows; index 0 is the empty (match anything) filter."""
 
@@ -675,6 +833,8 @@ class FilterTable:
         self.card_ids = card_ids
         self.keys: list[tuple[str, ...]] = [FILTER_EMPTY_KEY]
         self.names: dict[int, str] = {}  # index -> C string literal
+        # Id sets (1-based; index 0 is "no id set"): (card constants in id order, the key's label).
+        self.id_sets: list[tuple[list[str], str]] = []
 
     def index_for(self, spec: dict, card_id: str) -> int:
         where = f"scripts ({card_id}) filter"
@@ -731,6 +891,13 @@ class FilterTable:
             flags.insert(0, "EFFECT_FILTER_FACE_DOWN_ONLY")
         if spec.get("defense_only", False) is True:
             flags.insert(0, "EFFECT_FILTER_DEFENSE_ONLY")
+        if "attack_only" in spec:
+            if not isinstance(spec["attack_only"], bool):
+                raise SystemExit(f"{where}: attack_only must be true or false")
+            if spec["attack_only"]:
+                if spec.get("defense_only", False) is True:
+                    raise SystemExit(f"{where}: attack_only and defense_only are exclusive")
+                flags.insert(0, "EFFECT_FILTER_ATTACK_ONLY")
         if "atk_max_lp" in spec:
             if not isinstance(spec["atk_max_lp"], bool):
                 raise SystemExit(f"{where}: atk_max_lp must be true or false")
@@ -758,7 +925,16 @@ class FilterTable:
         if "name_contains" in spec:
             name_c = _c_string(spec["name_contains"], where)
 
-        key = (kind, flag_c, type_c, attr_c, color_c, lmin, lmax, amin, amax, dmin, dmax, cid_c, mask_c, name_c)
+        set_c = "0"
+        present = [k for k in ID_SET_KEYS if k in spec]
+        if len(present) > 1:
+            raise SystemExit(f"{where}: one id-set key per filter, got {present}")
+        if present:
+            set_c = str(self.id_set_for(present[0], spec[present[0]], where))
+            flags.append("EFFECT_FILTER_HAS_ID_SET")
+            flag_c = " | ".join(flags)
+
+        key = (kind, flag_c, type_c, attr_c, color_c, lmin, lmax, amin, amax, dmin, dmax, cid_c, mask_c, set_c, name_c)
         if key in self.keys:
             return self.keys.index(key)
         self.keys.append(key)
@@ -767,8 +943,38 @@ class FilterTable:
             self.names[index] = name_c
         return index
 
-    def render(self) -> list[str]:
+    def id_set_for(self, key: str, value, where: str) -> int:
+        """The 1-based index of the id set that key/value compiles to, deduplicated by content."""
+        ids, label = _id_set_ids(key, value, where, self.card_ids)
+        for index, (have, _) in enumerate(self.id_sets, 1):
+            if have == ids:
+                return index
+        if len(self.id_sets) >= 255:
+            raise SystemExit(f"{where}: more than 255 id sets; EffectFilter.idSet is a u8")
+        self.id_sets.append((ids, label))
+        ID_SET_LOG.append((label, [self.card_ids[c] for c in ids], [_card_data()[c]["name"] for c in ids]))
+        return len(self.id_sets)
+
+    def render_id_sets(self) -> list[str]:
+        """One const u16 array of card ids per set (sorted), and sEffectIdSets: {pointer, count} by index (0 = none).
+        APPEND_RODATA like the other generated tables: a plain .rodata const is discarded at link time."""
         lines: list[str] = []
+        for index, (ids, label) in enumerate(self.id_sets, 1):
+            lines.append(f"/* id set {index}: {label}, {len(ids)} cards */")
+            lines.append(f"static const u16 sEffectIdSet{index}[{len(ids)}] APPEND_RODATA = {{")
+            for start in range(0, len(ids), 8):
+                lines.append("  " + ", ".join(ids[start:start + 8]) + ",")
+            lines.append("};")
+        lines.append(f"static const struct EffectIdSet sEffectIdSets[{len(self.id_sets) + 1}] APPEND_RODATA = {{")
+        lines.append("  { NULL, 0 }, /* 0: none */")
+        for index, (ids, _) in enumerate(self.id_sets, 1):
+            lines.append(f"  {{ sEffectIdSet{index}, {len(ids)} }}, /* {index} */")
+        lines.append("};")
+        lines.append("")
+        return lines
+
+    def render(self) -> list[str]:
+        lines: list[str] = self.render_id_sets()
         for index in sorted(self.names):
             # .text like every other table: ldscript.ld discards .rodata, so a name in .rodata
             # leaves sEffectFilters pointing at a discarded section (link error).
@@ -3659,8 +3865,41 @@ def check_manual_trap() -> None:
     print(f"manual trap ok ({len(MANUAL_TRAP_REJECTS)} rejections, 1 sample row)")
 
 
+def _log_id_sets(title: str) -> None:
+    """Print each id set the last render built (ID_SET_LOG): its key and size, and the card names of a coin_toss set."""
+    print(f"{title}: {len(ID_SET_LOG)} id set(s)")
+    for label, ids, names in ID_SET_LOG:
+        print(f"  id set {label}: {len(ids)} cards")
+        if label == "coin_toss":
+            print("    " + ", ".join(names))
+
+
+def check_id_set_keys() -> None:
+    """The id-set keys and attack_only are accepted with their flags; two id-set keys, a bad any_of sub-key, an empty set,
+    and attack_only with defense_only are refused."""
+    for filt, flag in ID_SET_KEY_SAMPLES:
+        text = render_scripts_table([_filter_entry(filt)], "in-memory id-set key sample")
+        if flag not in text:
+            raise SystemExit(f"filter {filt} did not set {flag}")
+    for filt, fragment in ID_SET_KEY_REJECTS:
+        try:
+            render_scripts_table([_filter_entry(filt)], "in-memory id-set key rejection")
+        except SystemExit as exc:
+            if fragment not in str(exc):
+                raise SystemExit(f"filter {filt}: message {exc} lacks {fragment!r}")
+            continue
+        raise SystemExit(f"filter {filt} was accepted; it should be refused ({fragment!r})")
+    print(f"id-set keys ok ({len(ID_SET_KEY_SAMPLES)} accepted, {len(ID_SET_KEY_REJECTS)} rejections)")
+
+
 def check_skeleton_sample() -> int:
     """Render in-memory scripts that use every SK_ op and every trigger; write nothing."""
+    ID_SET_LOG.clear()
+    render_scripts_table(json.loads(MANIFEST.read_text(encoding="utf-8"))["scripts"], "manifest id sets")
+    _log_id_sets("manifest id sets")
+    ID_SET_LOG.clear()
+    check_id_set_keys()
+    _log_id_sets("self-test id sets")
     text = render_scripts_table([SKELETON_SAMPLE_SCRIPT], "in-memory skeleton sample")
     # SK_NEGATE is only legal in an ON_OPP_ACTIVATE entry, so it is rendered by the trigger samples.
     text += render_scripts_table(SKELETON_TRIGGER_SAMPLES, "in-memory trigger samples")
@@ -3726,6 +3965,31 @@ def check_skeleton_sample() -> int:
     check_summon_list_and_except_self()
     check_tribute_count()
     return 0
+
+
+# Filter keys of the id-set and attack_only kind, each in an IGNITION SK_DESTROY (MONSTERS, a zone the filter can match).
+def _filter_entry(filt: dict) -> dict:
+    return {"cardId": "BLUE_EYES_WHITE_DRAGON", "trigger": "IGNITION",
+            "steps": [{"op": "SK_DESTROY", "who": "OPP", "zone": "MONSTERS", "count": 1, "filter": dict(filt)}]}
+
+
+ID_SET_KEY_SAMPLES = [
+    ({"card_kind": "MONSTER", "attack_only": True}, "EFFECT_FILTER_ATTACK_ONLY"),
+    ({"mentions": "Dark Magician"}, "EFFECT_FILTER_HAS_ID_SET"),
+    ({"mentions_or_named": "Dark Magician", "card_kind": "SPELL_OR_TRAP"}, "EFFECT_FILTER_HAS_ID_SET"),
+    ({"coin_toss": True}, "EFFECT_FILTER_HAS_ID_SET"),
+    ({"any_of": [{"card_kind": "SPELL"}, {"card_kind": "TRAP", "name_contains": "Trap"}]}, "EFFECT_FILTER_HAS_ID_SET"),
+]
+ID_SET_KEY_REJECTS = [
+    ({"mentions": "Dark Magician", "coin_toss": True}, "one id-set key per filter"),
+    ({"any_of": [{"card_kind": "SPELL", "mentions": "Dark Magician"}, {"card_kind": "TRAP"}]},
+     "any_of sub-filter has keys"),
+    ({"any_of": [{"card_kind": "SPELL", "type": "WARRIOR"}, {"card_kind": "TRAP", "type": "WARRIOR"}]},
+     "matches no card"),
+    ({"any_of": [{"card_kind": "SPELL"}]}, "needs 2-4 sub-filters"),
+    ({"mentions": "No Such Card Name"}, "is not the name of a card"),
+    ({"card_kind": "MONSTER", "attack_only": True, "defense_only": True}, "attack_only and defense_only are exclusive"),
+]
 
 
 # SK_BIND: a continuous spell (ACTIVATE, stays_on_field) binds one monster. Rendered by check_skeleton_sample.

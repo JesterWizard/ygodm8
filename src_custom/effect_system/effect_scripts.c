@@ -28,6 +28,32 @@ const struct EffectFilter *EffectFilter_Get(u8 index)
   return NULL;
 }
 
+/* The ids of an id set are sorted (the generator sorts them), so a binary search finds one. */
+u8 EffectIdSet_Contains(u8 setIndex, u16 cardId)
+{
+  const struct EffectIdSet *set;
+  u16 lo;
+  u16 hi;
+
+  if (setIndex == 0 || setIndex >= ARRAY_COUNT(sEffectIdSets) || cardId == CARD_NONE)
+    return FALSE;
+  set = &sEffectIdSets[setIndex];
+  lo = 0;
+  hi = set->count;
+  while (lo < hi) {
+    u16 mid = (u16)((lo + hi) / 2);
+    u16 id = set->ids[mid];
+
+    if (id == cardId)
+      return TRUE;
+    if (id < cardId)
+      lo = (u16)(mid + 1);
+    else
+      hi = mid;
+  }
+  return FALSE;
+}
+
 const struct EffectScript *EffectScript_Find(u16 cardId, u8 kind)
 {
   u8 i;

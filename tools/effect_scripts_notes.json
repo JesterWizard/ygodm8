@@ -805,6 +805,24 @@
         "note": "Deviation: the approved text says return it to the hand only. The printed 'or shuffle it into the Deck' choice is not expressed, and the legacy fallback that shuffled it into the Deck when the hand was full is gone. SK_ADD_FROM_GY takes the first matching GY card (newest first) with no choice menu. The hand Special Summon (reveal another Amazoness) stays a summon procedure in C (activated_effects/amazoness_spy.c), so the card keeps its C file and its tally row."
       }
     ],
+    "DARK_MAGIC_INHERITANCE": [
+      {
+        "entry": "ACTIVATE",
+        "note": "Deviation: the two Spells banished from the GY and the Deck card are not player choices. SK_BANISH (exact 2, Spells) takes the first two Spells of the GY, and SK_SEARCH takes the first match from the Deck (no menu), as the legacy C did when it had only one match. The search is the card-data set of mentions 'Dark Magician' (every card whose printed text contains that name, so the Dark Magician Girl text counts), with except_self_name for the card itself. The legacy hand list (sDarkMagicianSupportST, plus names containing Dark Magician or Dark Magic) is gone: Dark Magic Ritual and Dark Magic Veil are no longer found (their text does not name Dark Magician), and Chaos Form, Destined Rivals, Knight's Title, Magicians' Combination, Soul Servant, The Eye of Timaeus and The Gaze of Timaeus are now found. Once per turn is opt."
+      }
+    ],
+    "MIRROR_FORCE": [
+      {
+        "entry": "TRAP_ON_ATTACK",
+        "note": "Deviation: SK_NEGATE_ATTACK is added after the destroy. The legacy trap cancelled the attack, and a non-negating row lets the attack go on after its attacker is destroyed. The destroy takes every face-up Attack Position monster of the opponent (attack_only); there is no choice. The pre-GX card has no approved text, so the pages are its current text. The card's trapEffect is 0 as on the other converted traps (the legacy trap id 34 is gone)."
+      }
+    ],
+    "NEGATIVE_ENERGY": [
+      {
+        "entry": "ACTIVATE",
+        "note": "The pre-GX card has no approved text: the pages are its current text. Pick (the cursor) is the caster's own face-up monster of Level 3 or lower with the DARK (SHADOW) or FIEND attribute, as the legacy target check. The attribute clause uses any_of over the two attributes. The two stages are one SK_STAGE PERM of amount 2. The legacy cursor state and the spell hook are removed."
+      }
+    ],
     "GLADIATOR_BEAST_AUGUSTUS": [
       {
         "entry": "IGNITION",

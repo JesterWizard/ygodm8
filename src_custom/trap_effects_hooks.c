@@ -14,7 +14,6 @@
 #include "sasuke_samurai_2.h"
 #include "seven_tools_of_the_bandit.h"
 #include "blast_held_by_a_tribute.h"
-#include "mirror_force.h"
 #include "a_hero_emerges.h"
 #include "mirage_dragon.h"
 #include "cyber_slash_harpie_lady.h"
@@ -283,13 +282,6 @@ void ActivateTrapEffect__Replacement(u16 lp)
     ResetCardEffectTextData();
     SetCardEffectTextType(3);
     EffectBlastHeldByATribute();
-    return;
-  }
-
-  if (gTrapEffectData.trapCardId == TRAP_MIRROR_FORCE) {
-    ResetCardEffectTextData();
-    SetCardEffectTextType(3);
-    EffectMirrorForce();
     return;
   }
 

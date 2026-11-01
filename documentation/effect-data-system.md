@@ -641,6 +641,11 @@ Filters AND their keys together. Omitted keys do not restrict.
 | `special_summoned` | `true`: a field monster whose monster was Special Summoned ([Special Summon marks](#special-summon-marks)). Needs a zone |
 | `highest_atk` | `true` (card_kind MONSTER, `SK_DESTROY` on zone `MONSTERS`, no `pick`, no `target`): only the monsters with the highest final ATK among all of `who` are destroyed, ties included ([Highest ATK](#highest-atk)) |
 | `except_self_name` | `true`: not a card with the same card id as the effect's own card (`run->cardId`). It applies in every zone (hand, Deck, GY and field), so it is the name-based form of `exclude_self`. A filter that is matched with no run (a Fusion Summon filter) refuses it. Trigger event filters and grant filters pass their owning card (`EffectFilter_MatchCardOwnedBy`), so the key works there too (`EFFECT_FILTER_EXCEPT_SELF_NAME`, `include/effect_skeleton.h`) |
+| `attack_only` | `true`: a face-up monster in a monster zone that is not in Defense Position (`isDefending`, `EFFECT_FILTER_ATTACK_ONLY`). Needs a zone: a hand, Deck or GY entry never matches. Refused together with `defense_only` |
+| `mentions` | `"<card name>"`: the card's description (all pages joined) contains the name, case-sensitive. The named card itself is not in the set. An id-set key, see [Id sets](#id-sets) |
+| `mentions_or_named` | As `mentions`, and the named card itself is in the set too ("Dark Magician or a card that mentions it") |
+| `coin_toss` | `true`: the description contains "coin" in any case. `--check-skeleton-sample` prints the cards in the set |
+| `any_of` | A list of 2 to 4 sub-filters: the card matches at least one of them. A sub-filter takes only the static card-data keys `card_kind`, `type`, `types`, `attribute`, `level_min`, `level_max`, `atk_min`, `atk_max`, `def_min`, `def_max`, `card_id`, `name_contains` and `color`; any other key is a SystemExit. An id-set key too |
 
 #### PRIOR COUNT
 
@@ -655,6 +660,17 @@ Filters AND their keys together. Omitted keys do not restrict.
 #### Special Summon marks
 
 `gEffectSpecialSummoned[2][5]` (EWRAM, `asm/ram_map_ewram.s`) keeps one flag per fixed monster cell: TRUE while the monster in it was Special Summoned. It is set in `InitMonsterZone` (`duel_helpers.c`) for every special mode, tokens included, and carried by the hand placement in `code_8043EF4_hooks.c` when the monster moves between cells. It is cleared in `ClearZone__Replacement` (`code_803F02C_hooks.c`) and in `InitBoard__Replacement`. `effect_special_summon.c` holds the accessors. A monster moved by a vanilla `CopyCard` (a control switch, a swap) does not carry it. Pilot: Jowgen the Spiritualist (`special_summoned`).
+
+#### Id sets
+
+A filter may carry one id-set key (`mentions`, `mentions_or_named`, `coin_toss` or `any_of`); a second one is a SystemExit, and so is a set that matches no card. The generator compiles the key, at build time, from `tools/card_data_manifest.json` (name, type, attribute, level, ATK, DEF, color, and the description pages joined with a space). Each set is a sorted list of card ids (by id value, then name), emitted into `src_custom/generated/effect_scripts_table.inc` as `static const u16 sEffectIdSet<n>[] APPEND_RODATA` with a table `sEffectIdSets` of `{ids, count}` (index 0 is none). The `APPEND_RODATA` placement is the one the other generated tables use: a plain `.rodata` const is discarded at link time.
+
+The filter row keeps the set index in `EffectFilter.idSet` (`include/effect_skeleton.h`) and sets `EFFECT_FILTER_HAS_ID_SET` (`0x1000`). `EffectFilter_MatchCard` ANDs the membership test with the row's other keys: `EffectIdSet_Contains` (`effect_scripts.c`) is a binary search of the sorted ids. Duplicate sets (the same ids) share one array.
+
+The text matching is by substring of the description, so `mentions "Dark Magician"` also takes the text of cards that name Dark Magician Girl, Dark Magician of Destruction or The Dark Magicians. Pre-GX cards with no description are not in any text set. A Ritual Spell (`type` 23, `TYPE_RITUAL`) counts as a Spell for `card_kind`.
+
+`--check-skeleton-sample` prints the size of each set the manifest builds, and the cards of each `coin_toss` set. The check refuses two id-set keys in one filter, a bad `any_of` sub-key, an empty set, and `attack_only` with `defense_only`.
+
 
 ### Controller
 

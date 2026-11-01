@@ -179,9 +179,6 @@
     case DARK_MAGIC_ATTACK:
       EffectDARK_MAGIC_ATTACK();
       return;
-    case DARK_MAGIC_INHERITANCE:
-      EffectDARK_MAGIC_INHERITANCE();
-      return;
     case DARK_ROOM_OF_NIGHTMARE:
       EffectDarkRoomOfNightmare();
       return;
@@ -502,9 +499,6 @@
       return;
     case NECROVALLEY:
       EffectNECROVALLEY();
-      return;
-    case NEGATIVE_ENERGY:
-      EffectNegativeEnergy();
       return;
     case NEO_SPACE:
       EffectNEO_SPACE();

@@ -297,9 +297,9 @@ class TestManifestUnchanged(unittest.TestCase):
         text = _read(MANIFEST)
         data = json.loads(text)
         negate = [s["cardId"] for s in data.get("scripts", []) if any(st.get("op") == "SK_NEGATE_ATTACK" for st in s.get("steps", []))]
-        self.assertEqual(negate, ["ATTACK_GUIDANCE_ARMOR", "MAGIC_CYLINDER", "DRAINING_SHIELD"])  # S5b: only the row that ends the attack negates it; Magic Cylinder (LP formula batch) negates too; C6 Draining Shield
+        self.assertEqual(negate, ["ATTACK_GUIDANCE_ARMOR", "MAGIC_CYLINDER", "DRAINING_SHIELD", "MIRROR_FORCE"])  # FK1: Mirror Force negates too (its destroy runs first); S5b: only the row that ends the attack negates it; Magic Cylinder (LP formula batch) negates too; C6 Draining Shield
         attack = [s["cardId"] for s in data.get("scripts", []) if s.get("trigger") == "TRAP_ON_ATTACK"]
-        self.assertEqual(attack, ["ATTACK_GUIDANCE_ARMOR", "MAGICIANS_CIRCLE", "MIRROR_WALL", "STAUNCH_DEFENDER", "FAIRY_BOX", "MAGIC_CYLINDER", "DRAINING_SHIELD"])  # S5a, S5b; S6b Staunch, Fairy Box; Magic Cylinder (LP formula batch); C6 Draining Shield
+        self.assertEqual(attack, ["ATTACK_GUIDANCE_ARMOR", "MAGICIANS_CIRCLE", "MIRROR_WALL", "STAUNCH_DEFENDER", "FAIRY_BOX", "MAGIC_CYLINDER", "DRAINING_SHIELD", "MIRROR_FORCE"])  # FK1 Mirror Force; S5a, S5b; S6b Staunch, Fairy Box; Magic Cylinder (LP formula batch); C6 Draining Shield
 
 
 if __name__ == "__main__":

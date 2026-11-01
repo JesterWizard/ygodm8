@@ -70,7 +70,7 @@ class TestEffectSkeletonOps(unittest.TestCase):
         text = TABLE_INC.read_text(encoding="utf-8")
         self.assertIn("static const struct EffectFilter sEffectFilters[", text)
         self.assertIn(
-            "{ EFFECT_FILTER_KIND_ANY, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, NULL }, /* 0 */",
+            "{ EFFECT_FILTER_KIND_ANY, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 0 */",
             text,
         )
 
@@ -206,7 +206,7 @@ class TestEffectSkeletonOps(unittest.TestCase):
         text = GEN.render_scripts_table([script], "test", card_ids={"DARK_MAGICIAN": 0x23})
         self.assertIn("sEffectFilters[2]", text)
         self.assertIn(
-            "{ EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_FACE_UP_ONLY, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, NULL }, /* 1 */",
+            "{ EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_FACE_UP_ONLY, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 1 */",
             text,
         )
         # The empty filter {} maps back to index 0.

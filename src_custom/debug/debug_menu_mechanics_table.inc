@@ -82,3 +82,5 @@
                            sShot_Title_Surface, NULL, NULL, CARD_NONE)
   MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PhotonGeneratorUnit, DUELIST_TRISTAN_092,
                            sShot_Title_PhotonGeneratorUnit, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_MirrorForceAi, DUELIST_TRISTAN_092,
+                           sShot_Title_MirrorForceAi, NULL, NULL, CARD_NONE)
