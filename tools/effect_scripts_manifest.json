@@ -1690,7 +1690,12 @@
     {"cardId": "SILENT_SWORDSMAN", "trigger": "ON_STANDBY", "steps": [{"op": "SK_STAGE", "mode": "SELF_PERM", "amount": 1}]},
     {"cardId": "SILENT_SWORDSMAN_ZERO", "trigger": "ON_STANDBY", "opt": true, "steps": [{"op": "SK_STAGE", "mode": "SELF_PERM", "amount": 1}]},
     {"cardId": "SUMMONERS_ART", "trigger": "ACTIVATE", "kind": "SPELL", "steps": [{"op": "SK_SEARCH", "count": 1, "filter": {"card_kind": "MONSTER", "color": "NORMAL", "level_min": 5}}]},
-    {"cardId": "ICARUS_ATTACK", "kind": "TRAP", "trigger": "ACTIVATE", "steps": [{"op": "SK_TRIBUTE", "filter": {"card_kind": "MONSTER", "type": "WINGED_BEAST"}, "pick": true}, {"op": "SK_DESTROY", "who": "BOTH", "zone": "FIELD", "count": 1, "pick": true}, {"op": "SK_DESTROY", "who": "BOTH", "zone": "FIELD", "count": 1, "pick": true}]}
+    {"cardId": "ICARUS_ATTACK", "kind": "TRAP", "trigger": "ACTIVATE", "steps": [{"op": "SK_TRIBUTE", "filter": {"card_kind": "MONSTER", "type": "WINGED_BEAST"}, "pick": true}, {"op": "SK_DESTROY", "who": "BOTH", "zone": "FIELD", "count": 1, "pick": true}, {"op": "SK_DESTROY", "who": "BOTH", "zone": "FIELD", "count": 1, "pick": true}]},
+    {"cardId": "LEVEL_LIMIT_AREA_A", "kind": "TRAP", "trigger": "ACTIVATE", "steps": [{"op": "SK_CHANGE_POSITION", "who": "BOTH", "count": "ALL", "position": "ATTACK", "filter": {"card_kind": "MONSTER", "face_up_only": true, "level_max": 3}}]},
+    {"cardId": "ATTACK_REFLECTOR_UNIT", "trigger": "ACTIVATE", "kind": "TRAP", "steps": [{"op": "SK_TRIBUTE", "filter": {"card_id": "CYBER_DRAGON"}}, {"op": "SK_SPECIAL_SUMMON", "from": "DECK", "count": 1, "filter": {"card_id": "CYBER_BARRIER_DRAGON"}}]},
+    {"cardId": "TROJAN_GLADIATOR_BEAST", "kind": "TRAP", "trigger": "ACTIVATE", "steps": [{"op": "SK_SPECIAL_SUMMON", "from": "HAND", "from_who": "SELF", "to_who": "OPP", "count": 1, "filter": {"card_kind": "MONSTER", "name_contains": "Gladiator Beast"}}, {"op": "SK_DRAW", "who": "SELF", "count": 1}]},
+    {"cardId": "FOSSIL_EXCAVATION", "kind": "TRAP", "trigger": "ACTIVATE", "steps": [{"op": "SK_DISCARD", "who": "SELF", "count": 1, "pick": true}, {"op": "SK_SPECIAL_SUMMON", "from": "GRAVEYARD", "count": 1, "filter": {"card_kind": "MONSTER", "type": "DINOSAUR"}}]},
+    {"cardId": "OFFERING_TO_THE_SNAKE_DEITY", "kind": "TRAP", "trigger": "ACTIVATE", "steps": [{"op": "SK_DESTROY", "who": "SELF", "zone": "MONSTERS", "count": 1, "pick": true, "filter": {"card_kind": "MONSTER", "type": "REPTILE", "face_up_only": true}}, {"op": "SK_DESTROY", "who": "OPP", "zone": "FIELD", "count": 2}]}
   ],
   "effects": [
     {"cardId": "CARD_NONE", "kind": "SPELL", "type": "CONTINUOUS", "code": "ON_DAMAGE_CALC",

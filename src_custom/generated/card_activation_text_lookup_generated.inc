@@ -3343,8 +3343,6 @@ static const u8 *const sCardEffectTextById[NUM_CARD_EFFECT_TEXTS] APPEND_RODATA 
   [CARD_EFFECT_TEXT_FLAME_RULER_POPUP_1] = gActivationDescription_FlameRuler_Popup1,
   [CARD_EFFECT_TEXT_FORMULA_SYNCHRON_POPUP_1] = gActivationDescription_FormulaSynchron_Popup1,
   [CARD_EFFECT_TEXT_FOSSIL_EXCAVATION_POPUP_1] = gActivationDescription_FossilExcavation_Popup1,
-  [CARD_EFFECT_TEXT_FOSSIL_EXCAVATION_POPUP_2] = gActivationDescription_FossilExcavation_Popup2,
-  [CARD_EFFECT_TEXT_FOSSIL_EXCAVATION_POPUP_3] = gActivationDescription_FossilExcavation_Popup3,
   [CARD_EFFECT_TEXT_GADGET_BOX_POPUP_1] = gActivationDescription_GadgetBox_Popup1,
   [CARD_EFFECT_TEXT_GADGET_BOX_POPUP_2] = gActivationDescription_GadgetBox_Popup2,
   [CARD_EFFECT_TEXT_GADGET_BOX_POPUP_3] = gActivationDescription_GadgetBox_Popup3,

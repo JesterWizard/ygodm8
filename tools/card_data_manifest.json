@@ -20839,10 +20839,10 @@
       "password": [9, 1, 9, 8, 9, 7, 1, 8],
       "description": {
         "symbol": "gDescription_AttackReflectorUnit",
-        "pages": "Tribute 1 Cyber Dragon. Special Summon 1 Cyber Barrier Dragon from your hand or Deck."
+        "pages": "Tribute 1 Cyber Dragon. Special Summon 1 Cyber Barrier Dragon from your Deck."
       },
       "effect_texts": {
-        "popup_1": "Tribute 1 Cyber Dragon. Special Summon 1 Cyber Barrier Dragon from your hand or Deck."
+        "popup_1": "Tribute 1 Cyber Dragon. Special Summon 1 Cyber Barrier Dragon from your Deck."
       }
     },
     {
@@ -34960,7 +34960,7 @@
         "pages": "Special Summon 1 Gladiator Beast monster from your hand to your opponent's side of the field. Then, draw 1 card."
       },
       "effect_texts": {
-        "popup_1": "Special Summon 1 Gladiator Beast monster from your hand to your opponent's side of the field, Then, draw 1 card."
+        "popup_1": "Special Summon 1 Gladiator Beast monster from your hand to your opponent's side of the field. Then, draw 1 card."
       }
     },
     {
@@ -36633,12 +36633,10 @@
       "password": [2, 3, 8, 6, 9, 7, 3, 5],
       "description": {
         "symbol": "gDescription_FossilExcavation",
-        "pages": "Activate this card by discarding 1 card, then target 1 Dinosaur-Type monster in your Graveyard; Special Summon that target. Negate the effects of that monster on the field. When this card leaves the field, destroy that monster. When that monster is destroyed, destroy this card."
+        "pages": "Activate this card by discarding 1 card; Special Summon 1 Dinosaur-Type monster from your Graveyard."
       },
       "effect_texts": {
-        "popup_1": "Activate this card by discarding 1 card, then target 1 Dinosaur-Type monster in your Graveyard; Special Summon that target. Negate the effects of that monster on the field.",
-        "popup_2": "When this card leaves the field, destroy that monster.",
-        "popup_3": "When that monster is destroyed, destroy this card."
+        "popup_1": "Activate this card by discarding 1 card; Special Summon 1 Dinosaur-Type monster from your Graveyard."
       }
     },
     {

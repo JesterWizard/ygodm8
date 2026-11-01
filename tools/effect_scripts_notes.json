@@ -156,6 +156,12 @@
         "note": "Designer decision (S1b pilot): when a monster declares an attack, destroy that attacking monster. The attack-target change of the old text is dropped. The card popup text is not changed by this entry. S5b: SK_NEGATE_ATTACK added, so the window cancels the attack (the attacker is destroyed)."
       }
     ],
+    "ATTACK_REFLECTOR_UNIT": [
+      {
+        "entry": "ACTIVATE",
+        "note": "TMA3: Summons from the Deck only (the printed text also allows the hand). The hand fallback is dropped, because a second SK_SPECIAL_SUMMON step would also summon a second Cyber Barrier Dragon from the hand whenever the Deck one succeeds. The description text is written as 'from your Deck' to match the entry."
+      }
+    ],
     "AURKUS_LIGHTSWORN_DRUID": [
       {
         "entry": "ON_END_PHASE",
@@ -746,6 +752,12 @@
         "note": "Designer decision (B2): banish 1 Level 4 or lower Fish, Sea Serpent or Aqua monster you control (the filter takes those three types). The Umi name change, the once-per-turn ignition and the End Phase Special Summon are dropped."
       }
     ],
+    "FOSSIL_EXCAVATION": [
+      {
+        "entry": "ACTIVATE",
+        "note": "TMA3: Discard is the controller's pick (the cursor for a human); Dinosaur is the first eligible Graveyard card, with no menu. Dropped: negating the monster's effects, and the destroy link (the monster leaves the field, or this card leaves the field, destroys the other). The legacy popups for those effects are removed."
+      }
+    ],
     "GADGET_BOX": [
       {
         "note": "Start with 3 Morph Counters in unk4"
@@ -974,6 +986,12 @@
       {
         "entry": "ON_BATTLE_DESTROYS",
         "note": "Banish any monster destroyed by battle with this card."
+      }
+    ],
+    "LEVEL_LIMIT_AREA_A": [
+      {
+        "entry": "ACTIVATE",
+        "note": "TMA3: One-shot only. The Trap changes all face-up Level 3 or lower monsters to Attack Position when activated (SK_CHANGE_POSITION, both sides). After it resolves, monsters can again be Set or moved to Defense, and a newly Summoned Level 3 monster is not forced to Attack Position: the ongoing lock is dropped (not expressible in the skeleton), and so is the opponent-turn-start activation. The legacy level_limit_area_a.c and its lock hooks are removed."
       }
     ],
     "LEVEL_LIMIT_AREA_B": [
@@ -1260,6 +1278,12 @@
       {
         "entry": "ON_BATTLE_DESTROYS",
         "note": "Timing is the battle-destroy event (not 'after damage calculation'). The second-attack clause and the damage-step ATK are dropped. The target is the cursor for a human, else the first match (the C code picks by its own AI rule)."
+      }
+    ],
+    "OFFERING_TO_THE_SNAKE_DEITY": [
+      {
+        "entry": "ACTIVATE",
+        "note": "TMA3: The 2 opponent cards are chosen automatically (count 2 has no pick; monsters by final ATK first, then Spell/Trap), not by the player. The three destroys run one after another rather than as one target set. The legacy C was never dispatched, so this entry is the only path."
       }
     ],
     "OJAMA_TRIO": [
@@ -1702,6 +1726,12 @@
       {
         "entry": "ACTIVATE",
         "note": "Designer decision: all Level 1 monsters on the field, face-up or face-down, gain 4 perm stages and are destroyed at the End Phase."
+      }
+    ],
+    "TROJAN_GLADIATOR_BEAST": [
+      {
+        "entry": "ACTIVATE",
+        "note": "TMA3: Gladiator Beast is matched by name_contains; the first match in the hand column is taken (no target choice)."
       }
     ],
     "TWIN_SWORDS_OF_FLASHING_LIGHT_TRYCE": [

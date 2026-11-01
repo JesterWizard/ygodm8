@@ -29,7 +29,6 @@
 #include "harpie_lady_phoenix_formation.h"
 #include "duel_attack_restrictions.h"
 #include "level_limit_area_b.h"
-#include "level_limit_area_a.h"
 #include "thunder_nyan_nyan.h"
 #include "elemental_hero_mariner.h"
 #include "elemental_hero_knospe.h"

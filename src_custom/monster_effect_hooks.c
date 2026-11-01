@@ -21,7 +21,6 @@
 #include "the_tyrant_neptune.h"
 #include "berserk_gorilla.h"
 #include "level_limit_area_b.h"
-#include "level_limit_area_a.h"
 #include "vengeful_bog_spirit.h"
 #include "aroma_jar.h"
 #include "spell_effects.h"
@@ -1739,11 +1738,6 @@ FAILED:
           PlayMusic(SFX_FORBIDDEN);
         } else if (gTurnDuelistBattleState[ACTIVE_DUELIST]->defenseBlocked) {
           gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]->isDefending = 0;
-        }
-      } else {
-        if (LevelLimitAreaA_CannotUseDefensePosition(
-                gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]->id)) {
-          PlayMusic(SFX_FORBIDDEN);
         }
       }
       UpdateDuelGfxExceptField();

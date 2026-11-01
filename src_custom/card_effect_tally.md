@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `922` effects
+- `917` effects
 
 ## Tally
 
@@ -159,7 +159,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Sasuke Samurai #2` | `src_custom/activated_effects/sasuke_samurai_2.c` |
 | `activated_effects` | `Magical Merchant` | `src_custom/activated_effects/magical_merchant.c` |
 | `trap_effects` | `Mirror Force` | `src_custom/trap_effects/mirror_force.c` |
-| `trap_effects` | `Level Limit Area A` | `src_custom/trap_effects/level_limit_area_a.c` |
 | `activated_effects` | `Blowback Dragon` | `src_custom/activated_effects/blowback_dragon.c` |
 | `spell_effects` | `Diffusion Wave Motion` | `src_custom/spell_effects/diffusion_wave_motion.c` |
 | `activated_effects` | `Elemental Hero Rampart Blaster` | `src_custom/activated_effects/elemental_hero_rampart_blaster.c` |
@@ -196,7 +195,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `trap_effects` | `Anti Spell Fragrance` | `src_custom/trap_effects/anti_spell_fragrance.c` |
 | `trap_effects` | `Appropriate` | `src_custom/trap_effects/appropriate.c` |
 | `activated_effects` | `Apprentice Illusion Magician` | `src_custom/activated_effects/apprentice_illusion_magician.c` |
-| `trap_effects` | `Attack Reflector Unit` | `src_custom/trap_effects/attack_reflector_unit.c` |
 | `trap_effects` | `Backfire` | `src_custom/trap_effects/backfire.c` |
 | `spell_effects` | `Backup Squad` | `src_custom/spell_effects/backup_squad.c` |
 | `permanent_effects` | `Armageddon Knight` | `src_custom/permanent_effects/armageddon_knight.c` |
@@ -466,7 +464,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Nehshaddoll Genius` | `src_custom/activated_effects/nehshaddoll_genius.c` |
 | `spell_effects` | `Nephe Shaddoll Fusion` | `src_custom/spell_effects/nephe_shaddoll_fusion.c` |
 | `spell_effects` | `Neutron Blast` | `src_custom/spell_effects/neutron_blast.c` |
-| `trap_effects` | `Offering To The Snake Deity` | `src_custom/trap_effects/offering_to_the_snake_deity.c` |
 | `activated_effects` | `Power Tool Dragon` | `src_custom/activated_effects/power_tool_dragon.c` |
 | `activated_effects` | `Predaplant Verte Anaconda` | `src_custom/activated_effects/predaplant_verte_anaconda.c` |
 | `activated_effects` | `Qadshaddoll Keios` | `src_custom/activated_effects/qadshaddoll_keios.c` |
@@ -657,7 +654,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Test Tiger` | `src_custom/activated_effects/test_tiger.c` |
 | `trap_effects` | `Thumbs Down` | `src_custom/trap_effects/thumbs_down.c` |
 | `trap_effects` | `Tour Of Doom` | `src_custom/trap_effects/tour_of_doom.c` |
-| `trap_effects` | `Trojan Gladiator Beast` | `src_custom/trap_effects/trojan_gladiator_beast.c` |
 | `trap_effects` | `Twilight Cloth` | `src_custom/trap_effects/twilight_cloth.c` |
 | `trap_effects` | `Twilight Eraser` | `src_custom/trap_effects/twilight_eraser.c` |
 | `trap_effects` | `Vanquishing Light` | `src_custom/trap_effects/vanquishing_light.c` |
@@ -711,7 +707,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `spell_effects` | `Field Barrier` | `src_custom/spell_effects/field_barrier.c` |
 | `activated_effects` | `Flame Ruler` | `src_custom/activated_effects/flame_ruler.c` |
 | `activated_effects` | `Formula Synchron` | `src_custom/activated_effects/formula_synchron.c` |
-| `trap_effects` | `Fossil Excavation` | `src_custom/trap_effects/fossil_excavation.c` |
 | `spell_effects` | `Gadget Box` | `src_custom/spell_effects/gadget_box.c` |
 | `activated_effects` | `Gandora X The Dragon Of Destruction` | `src_custom/activated_effects/gandora_x_the_dragon_of_destruction.c` |
 | `spell_effects` | `Geartown` | `src_custom/spell_effects/geartown.c` |

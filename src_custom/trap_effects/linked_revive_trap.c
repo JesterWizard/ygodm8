@@ -6,8 +6,7 @@
 
 static u8 IsLinkedReviveTrapId(u16 cardId)
 {
-  return cardId == GLORIOUS_ILLUSION || cardId == AMAZONESS_WILLPOWER
-      || cardId == FOSSIL_EXCAVATION;
+  return cardId == GLORIOUS_ILLUSION || cardId == AMAZONESS_WILLPOWER;
 }
 
 void LinkedReviveTrap_Link(struct DuelCard *trapZone, u8 monsterTurnCol)

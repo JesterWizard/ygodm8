@@ -419,13 +419,10 @@ unsigned IsTrapTriggered__Replacement(void) {
   return FALSE;
 }
 
-/* LEVEL_LIMIT_AREA_A handled via spell_effect_hooks.c (manual activation) */
 /* ANTI_SPELL_FRAGRANCE trap effect */
   /* TODO: wire ANTI_SPELL_FRAGRANCE in trap dispatcher */
 /* APPROPRIATE trap effect */
   /* TODO: wire APPROPRIATE in trap dispatcher */
-/* ATTACK_REFLECTOR_UNIT trap effect */
-  /* TODO: wire ATTACK_REFLECTOR_UNIT in trap dispatcher */
 /* BACKFIRE trap effect */
   /* TODO: wire BACKFIRE in trap dispatcher */
 /* BREAK_THE_DESTINY trap effect */
@@ -480,8 +477,6 @@ unsigned IsTrapTriggered__Replacement(void) {
   /* TODO: wire MAGICIANS_COMBINATION in trap dispatcher */
 /* METAVERSE trap effect */
   /* TODO: wire METAVERSE in trap dispatcher */
-/* OFFERING_TO_THE_SNAKE_DEITY trap effect */
-  /* TODO: wire OFFERING_TO_THE_SNAKE_DEITY in trap dispatcher */
 /* RED_REBOOT trap effect */
   /* TODO: wire RED_REBOOT in trap dispatcher */
 /* RISE_OF_THE_SNAKE_DEITY trap effect */
@@ -535,8 +530,6 @@ unsigned IsTrapTriggered__Replacement(void) {
   /* TODO: wire THUMBS_DOWN in trap dispatcher */
 /* TOUR_OF_DOOM trap effect */
   /* TODO: wire TOUR_OF_DOOM in trap dispatcher */
-/* TROJAN_GLADIATOR_BEAST trap effect */
-  /* TODO: wire TROJAN_GLADIATOR_BEAST in trap dispatcher */
 /* TWILIGHT_CLOTH trap effect */
   /* TODO: wire TWILIGHT_CLOTH in trap dispatcher */
 /* TWILIGHT_ERASER trap effect */
@@ -553,8 +546,6 @@ unsigned IsTrapTriggered__Replacement(void) {
   /* TODO: wire DAMAGE_EQUALS_REPTILE in trap dispatcher */
 /* EXCHANGE_OF_THE_SPIRIT trap effect */
   /* TODO: wire EXCHANGE_OF_THE_SPIRIT in trap dispatcher */
-/* FOSSIL_EXCAVATION trap effect */
-  /* TODO: wire FOSSIL_EXCAVATION in trap dispatcher */
 /* HUNTING_INSTINCT trap effect */
   /* TODO: wire HUNTING_INSTINCT in trap dispatcher */
 /* MACRO_COSMOS trap effect */

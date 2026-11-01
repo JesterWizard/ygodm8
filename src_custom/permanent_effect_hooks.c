@@ -24,7 +24,6 @@
 #include "arsenal_bug.h"
 #include "berserk_gorilla.h"
 #include "level_limit_area_b.h"
-#include "level_limit_area_a.h"
 #include "duel_helpers.h"
 #include "constants/card_ids.h"
 #include "effect_events.h"

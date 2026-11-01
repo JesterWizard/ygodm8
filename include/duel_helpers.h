@@ -160,7 +160,6 @@ void Duel_EnforceSingleMonsterTypeOnBothMonsterRows(u8 updateGfx);
 void Duel_NotifyFixedMonsterRowChanged(u8 fixedRow);
 void Duel_NotifyMonsterZoneChanged(struct DuelCard *zone);
 void Duel_CheckRivalryOfWarlordsAfterFieldChange(void);
-void Duel_CheckLevelLimitAreaAAfterFieldChange(void);
 u8 Duel_IsMonsterZoneTarget(u16 cardId);
 u8 Duel_CardIsMonster(u16 cardId);
 struct DuelCard *Duel_FindFixedZoneById(u8 fixedRow, u16 cardId, u8 requireFaceUp);

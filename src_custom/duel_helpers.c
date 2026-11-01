@@ -28,7 +28,6 @@
 #include "double_tool_c_and_d.h"
 #include "rivalry_of_warlords.h"
 #include "level_limit_area_b.h"
-#include "level_limit_area_a.h"
 #include "amazoness_baby_tiger.h"
 #include "gladiator_beasts_valor.h"
 #include "blast_held_by_a_tribute.h"
@@ -2273,11 +2272,6 @@ void Duel_SetMonsterBattlePosition(struct DuelCard *zone, u8 defending)
 void Duel_CheckRivalryOfWarlordsAfterFieldChange(void)
 {
   RivalryOfWarlords_CheckAfterFieldChange();
-}
-
-void Duel_CheckLevelLimitAreaAAfterFieldChange(void)
-{
-  LevelLimitAreaA_CheckAfterFieldChange();
 }
 
 u8 Duel_IsMonsterZoneTarget(u16 cardId)

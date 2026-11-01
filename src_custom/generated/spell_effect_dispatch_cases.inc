@@ -407,9 +407,6 @@
     case LEMURIA_THE_FORGOTTEN_CITY:
       EffectLEMURIA_THE_FORGOTTEN_CITY();
       return;
-    case LEVEL_LIMIT_AREA_A:
-      EffectLevelLimitAreaA();
-      return;
     case LEVEL_LIMIT_AREA_B:
       EffectLevelLimitAreaB();
       return;

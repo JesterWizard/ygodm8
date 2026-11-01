@@ -21,7 +21,6 @@
 #include "reckless_greed.h"
 #include "self_destruct_button.h"
 #include "blasting_the_ruins.h"
-#include "level_limit_area_a.h"
 #include "angels_tear.h"
 #include "yata_garasu.h"
 #include "fenrir.h"
@@ -335,7 +334,6 @@ static bool8 RunDuelTurnLoop(void) {
     TryActivateRecklessGreedOnOpponentTurnStart();
     TryActivateSelfDestructButtonOnOpponentTurnStart();
     TryActivateBlastingTheRuinsOnOpponentTurnStart();
-    TryActivateLevelLimitAreaAOnOpponentTurnStart();
     TryActivateAngelsTearOnOpponentTurnStart();
     }
     if (IsDuelOver() == TRUE)
