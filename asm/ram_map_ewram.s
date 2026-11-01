@@ -714,6 +714,112 @@ _kernel_malloc_ewram gAiResimulateAttackerCol, 1
 @ custom_decks/custom_decks.c: pending card-shop duel record, struct PendingCardShopDuel (3 bytes, UI / overworld).
 _kernel_malloc_ewram gPendingCardShopDuel, 3
 
+@ -- Moved from APPEND_DATA (ROM, writes lost) to EWRAM, batch B: activated effects. Zero-initialised at boot.
+@ Per-duel entries are reset in the owning file's *_ResetDuelState, called from InitBoard__Replacement
+@ (src_custom/code_803F02C_hooks.c). Entries marked AI backup are listed in the AI backup block below.
+@ Non-zero initial values are the 0xFF 'none' sentinels (CARD_NONE is 0); the reset sets them, not the map.
+
+@ arcana_force_xii_the_hangman.c: gHangmanTargetRow (1 byte). AI backup.
+_kernel_malloc_ewram gHangmanTargetRow, 1
+
+@ arcana_force_xii_the_hangman.c: gHangmanBurnTarget (1 byte). AI backup.
+_kernel_malloc_ewram gHangmanBurnTarget, 1
+
+@ reptilianne_lamia.c: gLamiaHandZone (1 byte). AI backup.
+_kernel_malloc_ewram gLamiaHandZone, 1
+
+@ amazoness_scouts.c: gScoutsProtect (1 byte). AI backup.
+_kernel_malloc_ewram gScoutsProtect, 1
+
+@ crimson_blader.c: gCrimsonLockFixed (1 byte). AI backup.
+_kernel_malloc_ewram gCrimsonLockFixed, 1
+
+@ crimson_blader.c: gCrimsonLockArmed (1 byte). AI backup.
+_kernel_malloc_ewram gCrimsonLockArmed, 1
+
+@ weiss_lightsworn_archfiend.c: gWeissMillReentry (1 byte). Re-entry guard, not backed up.
+_kernel_malloc_ewram gWeissMillReentry, 1
+
+@ armed_dragon_lv5.c: gArmedDragonLv5Pending (1 byte). AI backup.
+_kernel_malloc_ewram gArmedDragonLv5Pending, 1
+
+@ morphtronic_lantron.c: gLantronNoDamageDuelist (1 byte). AI backup.
+_kernel_malloc_ewram gLantronNoDamageDuelist, 1
+
+@ destiny_hero_doom_lord_standby.c: gDoomLordReturnCardId (2 bytes). AI backup.
+_kernel_malloc_ewram gDoomLordReturnCardId, 2
+
+@ destiny_hero_doom_lord_standby.c: gDoomLordReturnOppFixed (1 byte). AI backup.
+_kernel_malloc_ewram gDoomLordReturnOppFixed, 1
+
+@ destiny_hero_doom_lord_standby.c: gDoomLordReturnOwnerFixed (1 byte). AI backup.
+_kernel_malloc_ewram gDoomLordReturnOwnerFixed, 1
+
+@ destiny_hero_doom_lord_standby.c: gDoomLordReturnStandbys (1 byte). AI backup.
+_kernel_malloc_ewram gDoomLordReturnStandbys, 1
+
+@ destiny_hero_dreamer.c: gDreamerPendingBanish (1 byte). AI backup.
+_kernel_malloc_ewram gDreamerPendingBanish, 1
+
+@ destiny_hero_captain_tenacious_standby.c: gCaptainTenaciousBattleDestroyPending (1 byte). AI backup.
+_kernel_malloc_ewram gCaptainTenaciousBattleDestroyPending, 1
+
+@ curious_the_lightsworn_dominion.c: gCuriousPendingController (1 byte). AI backup.
+_kernel_malloc_ewram gCuriousPendingController, 1
+
+@ helios_duo_megistus.c: gHeliosDuoPending (1 byte). AI backup.
+_kernel_malloc_ewram gHeliosDuoPending, 1
+
+@ destiny_hero_decider_hooks.c: gDeciderEpPending (1 byte). AI backup.
+_kernel_malloc_ewram gDeciderEpPending, 1
+
+@ destiny_hero_dynatag.c: gDynatagMonRow (1 byte). AI backup.
+_kernel_malloc_ewram gDynatagMonRow, 1
+
+@ destiny_hero_dreadnought_servant.c: gDreadnoughtServantSummonerFixed (1 byte). AI backup.
+_kernel_malloc_ewram gDreadnoughtServantSummonerFixed, 1
+
+@ destiny_hero_dreadnought_servant.c: gDreadnoughtServantGyIndex (1 byte). AI backup.
+_kernel_malloc_ewram gDreadnoughtServantGyIndex, 1
+
+@ dark_magician_the_magician_of_black_magic.c: gDmPendingCardId (2 bytes). AI backup.
+_kernel_malloc_ewram gDmPendingCardId, 2
+
+@ dark_magician_the_magician_of_black_magic.c: gDmPendingController (1 byte). AI backup.
+_kernel_malloc_ewram gDmPendingController, 1
+
+@ brionac_dragon_of_the_ice_barrier.c: gBrionacBounceRemaining (1 byte). AI backup.
+_kernel_malloc_ewram gBrionacBounceRemaining, 1
+
+@ arcana_force_xv_the_fiend.c: gArcanaXvMarkOpt (1 byte). AI backup.
+_kernel_malloc_ewram gArcanaXvMarkOpt, 1
+
+@ charm_of_shabti.c: gCharmProtectMask (1 byte). AI backup.
+_kernel_malloc_ewram gCharmProtectMask, 1
+
+@ gungnir_dragon_of_the_ice_barrier.c: gGungnirDestroyRemaining (1 byte). AI backup.
+_kernel_malloc_ewram gGungnirDestroyRemaining, 1
+
+@ cyber_slash_harpie_lady.c: gCyberSlashPendingController (1 byte). AI backup.
+_kernel_malloc_ewram gCyberSlashPendingController, 1
+
+@ cyber_slash_harpie_lady.c: gCyberSlashPendingCardId (2 bytes). AI backup.
+_kernel_malloc_ewram gCyberSlashPendingCardId, 2
+
+@ cyber_slash_harpie_lady.c: gCyberSlashPendingFixedRow (1 byte). AI backup.
+_kernel_malloc_ewram gCyberSlashPendingFixedRow, 1
+
+@ cyber_slash_harpie_lady.c: gCyberSlashPendingCol (1 byte). AI backup.
+_kernel_malloc_ewram gCyberSlashPendingCol, 1
+
+@ armed_dragon_lv7.c: gArmedDragonLv7Pending (1 byte). AI backup.
+_kernel_malloc_ewram gArmedDragonLv7Pending, 1
+
+@ harpie_conductor.c: gConductorProtectOptUsed (1 byte). AI backup.
+_kernel_malloc_ewram gConductorProtectOptUsed, 1
+
+@ harpie_conductor.c: gConductorProtectBusy (1 byte). Re-entry guard, not backed up.
+_kernel_malloc_ewram gConductorProtectBusy, 1
 @ -- AI simulation effect-table backup (src_custom/ai_sim_effect_backup.c) ----------
 @ Saved by sub_800EE24__Replacement and restored by sub_800EE94__Replacement, once per candidate, so a simulated
 @ effect run does not change the real duel's effect tables. Layout (byte offsets in this order):
@@ -725,7 +831,16 @@ _kernel_malloc_ewram gPendingCardShopDuel, 3
 @   gGladiatorBeastBattlePhaseActive 1, gDrawhandStandbyPending 1, gJenisDeckMilledThisTurn 2, gHorusPending 1,
 @   gWindaSsUsed 1, gHarpieOracleGyPending 1, gHarpieOracleGyOptUsed 1, gChaosCommandMagicianBlockedOriginMonsterEffectId 2,
 @   gWindOnlyLockTurnDuelist 1, gWindOnlyLockActive 1, gDrainingShieldAttackResume 6, gCallOfTheHauntedAttackResume 6,
-@   gRevivedMonsterTurnCol 1, gAttackTollAlreadyPaid 1, gAiResimulateAttackerRow 1, gAiResimulateAttackerCol 1.
-@ Total 0x243 = 579 bytes; the module asserts each size against these constants (tests/host).
-.set AI_SIM_EFFECT_BACKUP_BYTES, 0x243
+@   gRevivedMonsterTurnCol 1, gAttackTollAlreadyPaid 1, gAiResimulateAttackerRow 1, gAiResimulateAttackerCol 1,
+@   then the batch B state (activated effects, see the block above): gHangmanTargetRow 1, gHangmanBurnTarget 1,
+@   gLamiaHandZone 1, gScoutsProtect 1, gCrimsonLockFixed 1, gCrimsonLockArmed 1, gArmedDragonLv5Pending 1,
+@   gLantronNoDamageDuelist 1, gDoomLordReturnCardId 2, gDoomLordReturnOppFixed 1, gDoomLordReturnOwnerFixed 1,
+@   gDoomLordReturnStandbys 1, gDreamerPendingBanish 1, gCaptainTenaciousBattleDestroyPending 1,
+@   gCuriousPendingController 1, gHeliosDuoPending 1, gDeciderEpPending 1, gDynatagMonRow 1,
+@   gDreadnoughtServantSummonerFixed 1, gDreadnoughtServantGyIndex 1, gDmPendingCardId 2, gDmPendingController 1,
+@   gBrionacBounceRemaining 1, gArcanaXvMarkOpt 1, gCharmProtectMask 1, gGungnirDestroyRemaining 1,
+@   gCyberSlashPendingController 1, gCyberSlashPendingCardId 2, gCyberSlashPendingFixedRow 1, gCyberSlashPendingCol 1,
+@   gArmedDragonLv7Pending 1, gConductorProtectOptUsed 1.
+@ Total 0x266 = 614 bytes; the module asserts each size against these constants (tests/host).
+.set AI_SIM_EFFECT_BACKUP_BYTES, 0x266
 _kernel_malloc_ewram_array gAiSimEffectBackup, AI_SIM_EFFECT_BACKUP_BYTES

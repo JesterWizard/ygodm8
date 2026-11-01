@@ -34,11 +34,11 @@ struct MorphtronicLantronActionData {
 
 extern struct MorphtronicLantronActionData sActionData;
 
-static u8 sLantronNoDamageDuelist APPEND_DATA = {0xFF};
+extern u8 gLantronNoDamageDuelist;
 
 void MorphtronicLantron_ClearTurnState(void)
 {
-  sLantronNoDamageDuelist = 0xFF;
+  gLantronNoDamageDuelist = 0xFF;
 }
 
 void MorphtronicLantron_MarkDefDestroyed(void)
@@ -48,13 +48,13 @@ void MorphtronicLantron_MarkDefDestroyed(void)
   if (sActionData.flags & FLAG_GRAVEYARD_PLAYER) {
     zone = gFixedZones[sActionData.playerMonsterRow][sActionData.unkA];
     if (zone != NULL && zone->id == MORPHTRONIC_LANTRON && zone->isDefending)
-      sLantronNoDamageDuelist = DUEL_PLAYER;
+      gLantronNoDamageDuelist = DUEL_PLAYER;
   }
 
   if (sActionData.flags & FLAG_GRAVEYARD_OPPONENT) {
     zone = gFixedZones[sActionData.opponentMonsterRow][sActionData.unk16];
     if (zone != NULL && zone->id == MORPHTRONIC_LANTRON && zone->isDefending)
-      sLantronNoDamageDuelist = DUEL_OPPONENT;
+      gLantronNoDamageDuelist = DUEL_OPPONENT;
   }
 }
 
@@ -63,7 +63,7 @@ void ApplyMorphtronicLantronNoBattleDamage(void)
   u16 playerDamage;
   u16 opponentDamage;
 
-  if (sLantronNoDamageDuelist > DUEL_OPPONENT)
+  if (gLantronNoDamageDuelist > DUEL_OPPONENT)
     return;
 
   if (sActionData.id != 1 && sActionData.id != 2 && sActionData.id != 4
@@ -73,13 +73,13 @@ void ApplyMorphtronicLantronNoBattleDamage(void)
   playerDamage = gUnk2023EA0.unk0[0].initialLifePoints - gDuelLifePoints[DUEL_PLAYER];
   opponentDamage = gUnk2023EA0.unk0[1].initialLifePoints - gDuelLifePoints[DUEL_OPPONENT];
 
-  if (sLantronNoDamageDuelist == DUEL_PLAYER && playerDamage > 0) {
+  if (gLantronNoDamageDuelist == DUEL_PLAYER && playerDamage > 0) {
     gDuelLifePoints[DUEL_PLAYER] = gUnk2023EA0.unk0[0].initialLifePoints;
     gUnk2023EA0.unk0[0].lifePointsAfterDamage = gDuelLifePoints[DUEL_PLAYER];
     sActionData.flags &= (u8)~FLAG_LOSER_PLAYER;
   }
 
-  if (sLantronNoDamageDuelist == DUEL_OPPONENT && opponentDamage > 0) {
+  if (gLantronNoDamageDuelist == DUEL_OPPONENT && opponentDamage > 0) {
     gDuelLifePoints[DUEL_OPPONENT] = gUnk2023EA0.unk0[1].initialLifePoints;
     gUnk2023EA0.unk0[1].lifePointsAfterDamage = gDuelLifePoints[DUEL_OPPONENT];
     sActionData.flags &= (u8)~FLAG_LOSER_OPPONENT;
@@ -101,4 +101,10 @@ unsigned char CanActivateMORPHTRONIC_LANTRON(void)
 void ActivateMORPHTRONIC_LANTRONEffect(void)
 {
   Duel_ShowEffectTextTyped(MORPHTRONIC_LANTRON, 2);
+}
+
+/* Per-duel reset of the batch B EWRAM state (asm/ram_map_ewram.s). Called from InitBoard__Replacement. */
+void MorphtronicLantron_ResetDuelState(void)
+{
+  gLantronNoDamageDuelist = 0xFF;
 }

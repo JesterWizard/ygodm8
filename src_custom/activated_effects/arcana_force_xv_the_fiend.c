@@ -142,7 +142,7 @@ static u8 DestroyAllMonstersOnField(void)
   return destroyed;
 }
 
-static u8 sXvMarkOpt APPEND_DATA = {0};
+extern u8 gArcanaXvMarkOpt;
 
 static void ResolveDestroyTarget(u8 fixedRow, u8 fixedCol)
 {
@@ -164,7 +164,7 @@ static void ResolveDestroyTarget(u8 fixedRow, u8 fixedCol)
 
   NotifyDynamicEquipFieldChanged();
 
-  if (sXvMarkOpt) {
+  if (gArcanaXvMarkOpt) {
     self = gTurnZones[gMonEffect.row][gMonEffect.zone];
     if (self != NULL) {
       EffectOpt_MarkUsed(ARCANA_FORCE_XV_THE_FIEND);
@@ -253,7 +253,7 @@ void ActivateARCANA_FORCE_XV_THE_FIENDEffect(void)
 
     ArcanaForce_AnnounceCoinResult(ARCANA_FORCE_XV_THE_FIEND, heads);
     if (heads) {
-      sXvMarkOpt = TRUE;
+      gArcanaXvMarkOpt = TRUE;
       gDuelCursor.destY = gMonEffect.row;
       gDuelCursor.destX = gMonEffect.zone;
       Duel_SetupPickZone(IsDestroyableMonsterZone, ResolveDestroyTarget, CancelTargeting,
@@ -295,7 +295,7 @@ void TryArcanaForceXvTheFiendOnMonsterPlacement(struct DuelCard *zone)
       if (!FieldHasDestroyableMonster())
         return;
 
-      sXvMarkOpt = FALSE;
+      gArcanaXvMarkOpt = FALSE;
       for (row = 0; row < 4; row++) {
         for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
           if (gFixedZones[row][col] == zone) {
@@ -366,3 +366,9 @@ u8 TryActivateArcanaForceXvTheFiendFromHand(u8 handZone)
 u8 CanActivateArcanaForceXvTheFiendFromHand(u8 handZone);
 u8 TryActivateArcanaForceXvTheFiendFromHand(u8 handZone);
 #endif
+
+/* Per-duel reset of the batch B EWRAM state (asm/ram_map_ewram.s). Called from InitBoard__Replacement. */
+void ArcanaForceXv_ResetDuelState(void)
+{
+  gArcanaXvMarkOpt = FALSE;
+}

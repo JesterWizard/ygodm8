@@ -32,22 +32,22 @@ struct CrimsonBladerActionData {
 extern struct CrimsonBladerActionData sActionData;
 
 /* Locked fixed duelist cannot NS/SS Lv5+ on their next turn. 0xFF = none. */
-static u8 sCrimsonLockFixed APPEND_DATA = 0xFF;
-static u8 sCrimsonLockArmed APPEND_DATA = 0;
+extern u8 gCrimsonLockFixed;
+extern u8 gCrimsonLockArmed;
 
 void ApplyCrimsonBladerBattleEffect(void)
 {
   if (sActionData.playerCardId == CRIMSON_BLADER
       && (sActionData.flags & FLAG_GRAVEYARD_OPPONENT)) {
-    sCrimsonLockFixed = DUEL_OPPONENT;
-    sCrimsonLockArmed = FALSE;
+    gCrimsonLockFixed = DUEL_OPPONENT;
+    gCrimsonLockArmed = FALSE;
     Duel_ShowEffectTextTyped(CRIMSON_BLADER, 2);
     return;
   }
   if (sActionData.opponentCardId == CRIMSON_BLADER
       && (sActionData.flags & FLAG_GRAVEYARD_PLAYER)) {
-    sCrimsonLockFixed = DUEL_PLAYER;
-    sCrimsonLockArmed = FALSE;
+    gCrimsonLockFixed = DUEL_PLAYER;
+    gCrimsonLockArmed = FALSE;
     Duel_ShowEffectTextTyped(CRIMSON_BLADER, 2);
   }
 }
@@ -56,7 +56,7 @@ u8 CrimsonBlader_BlocksLevel5PlusSummon(u8 turnDuelist, u16 cardId)
 {
   u8 fixed;
 
-  if (sCrimsonLockFixed > DUEL_OPPONENT || cardId == CARD_NONE)
+  if (gCrimsonLockFixed > DUEL_OPPONENT || cardId == CARD_NONE)
     return FALSE;
   if (GetTypeGroup(cardId) != TYPE_GROUP_MONSTER)
     return FALSE;
@@ -66,10 +66,10 @@ u8 CrimsonBlader_BlocksLevel5PlusSummon(u8 turnDuelist, u16 cardId)
   fixed = gTurnDuelistBattleState[turnDuelist] == &gDuel.duelistbattleState[DUEL_PLAYER]
       ? DUEL_PLAYER
       : DUEL_OPPONENT;
-  if (fixed != sCrimsonLockFixed)
+  if (fixed != gCrimsonLockFixed)
     return FALSE;
   /* Active during the locked player's turn once it begins. */
-  if (!sCrimsonLockArmed)
+  if (!gCrimsonLockArmed)
     return FALSE;
   return TRUE;
 }
@@ -78,20 +78,20 @@ void CrimsonBlader_ClearOnTurnBoundary(void)
 {
   u8 ending = WhoseTurn() == DUEL_PLAYER ? DUEL_PLAYER : DUEL_OPPONENT;
 
-  if (sCrimsonLockFixed > DUEL_OPPONENT)
+  if (gCrimsonLockFixed > DUEL_OPPONENT)
     return;
 
-  if (!sCrimsonLockArmed) {
+  if (!gCrimsonLockArmed) {
     /* Arm when the locked player's turn is about to start (boundary into it). */
-    if (ending != sCrimsonLockFixed)
-      sCrimsonLockArmed = TRUE;
+    if (ending != gCrimsonLockFixed)
+      gCrimsonLockArmed = TRUE;
     return;
   }
 
   /* Clear after the locked player's turn ends. */
-  if (ending == sCrimsonLockFixed) {
-    sCrimsonLockFixed = 0xFF;
-    sCrimsonLockArmed = FALSE;
+  if (ending == gCrimsonLockFixed) {
+    gCrimsonLockFixed = 0xFF;
+    gCrimsonLockArmed = FALSE;
   }
 }
 
@@ -107,4 +107,11 @@ unsigned char CanActivateCRIMSON_BLADER(void)
 void ActivateCRIMSON_BLADEREffect(void)
 {
   Duel_ShowEffectTextTyped(CRIMSON_BLADER, 2);
+}
+
+/* Per-duel reset of the batch B EWRAM state (asm/ram_map_ewram.s). Called from InitBoard__Replacement. */
+void CrimsonBlader_ResetDuelState(void)
+{
+  gCrimsonLockFixed = 0xFF;
+  gCrimsonLockArmed = FALSE;
 }

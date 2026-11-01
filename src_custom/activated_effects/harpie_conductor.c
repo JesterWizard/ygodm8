@@ -11,8 +11,8 @@ void CheckWinConditionExodia(unsigned char);
 void TryActivatingPermanentEffects(void);
 
 static u8 sHarpieConductorInit APPEND_DATA = {0};
-static u8 sConductorProtectOptUsed APPEND_DATA = {0};
-static u8 sConductorProtectBusy APPEND_DATA = {0};
+extern u8 gConductorProtectOptUsed;
+extern u8 gConductorProtectBusy;
 static const char sHarpieName[] APPEND_RODATA = "Harpie";
 
 static u8 TurnDuelistForFixed(u8 fixedDuelist)
@@ -128,7 +128,7 @@ static u8 TryProtectHarpieWithCost(struct DuelCard *zone)
   u8 col;
   u8 controller;
 
-  if (sConductorProtectBusy || sConductorProtectOptUsed)
+  if (gConductorProtectBusy || gConductorProtectOptUsed)
     return FALSE;
   if (zone == NULL || zone->id == CARD_NONE || !IsHarpieMonsterId(zone->id))
     return FALSE;
@@ -141,10 +141,10 @@ static u8 TryProtectHarpieWithCost(struct DuelCard *zone)
   if (!TryDestroyOwnSpellTrap(controller))
     return FALSE;
 
-  sConductorProtectBusy = TRUE;
+  gConductorProtectBusy = TRUE;
   Duel_ShowEffectTextTyped(HARPIE_CONDUCTOR, 3);
-  sConductorProtectOptUsed = TRUE;
-  sConductorProtectBusy = FALSE;
+  gConductorProtectOptUsed = TRUE;
+  gConductorProtectBusy = FALSE;
   UpdateDuelGfxExceptField();
   return TRUE;
 }
@@ -161,7 +161,7 @@ u8 HarpieConductor_PreventsBattleDestroy(struct DuelCard *zone)
 
 void HarpieConductor_ClearOnTurnBoundary(void)
 {
-  sConductorProtectOptUsed = FALSE;
+  gConductorProtectOptUsed = FALSE;
 }
 
 static void TryBounceOppOnHarpieReturn(u8 controller)
@@ -241,4 +241,11 @@ unsigned char CanActivateHARPIE_CONDUCTOR(void)
 
 void ActivateHARPIE_CONDUCTOREffect(void)
 {
+}
+
+/* Per-duel reset of the batch B EWRAM state (asm/ram_map_ewram.s). Called from InitBoard__Replacement. */
+void HarpieConductor_ResetDuelState(void)
+{
+  gConductorProtectOptUsed = FALSE;
+  gConductorProtectBusy = FALSE;
 }

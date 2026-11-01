@@ -12,7 +12,7 @@ void UpdateDuelGfxExceptField(void);
 
 static const char sDestinyHeroName[] APPEND_RODATA = "Destiny HERO";
 
-static u8 sDynatagMonRow APPEND_DATA = {0};
+extern u8 gDynatagMonRow;
 
 static u8 IsDestinyHeroMonster(u16 cardId)
 {
@@ -37,7 +37,7 @@ static u8 IsFaceUpDestinyHeroTarget(u8 fixedRow, u8 fixedCol)
 {
   struct DuelCard *zone;
 
-  if (fixedRow != sDynatagMonRow)
+  if (fixedRow != gDynatagMonRow)
     return FALSE;
 
   zone = gFixedZones[fixedRow][fixedCol];
@@ -69,8 +69,8 @@ static u8 AiPickDynatagTarget(u8 *outRow, u8 *outCol)
   u8 col;
 
   for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
-    if (IsFaceUpDestinyHeroTarget(sDynatagMonRow, col)) {
-      *outRow = sDynatagMonRow;
+    if (IsFaceUpDestinyHeroTarget(gDynatagMonRow, col)) {
+      *outRow = gDynatagMonRow;
       *outCol = col;
       return TRUE;
     }
@@ -108,7 +108,7 @@ u8 CanActivateDestinyHeroDynatagGy(u8 fixedDuelist, u8 gyIndex)
   if (GraveyardExpand_GetCardAt(fixedDuelist, gyIndex) != DESTINY_HERO_DYNATAG)
     return FALSE;
 
-  sDynatagMonRow = monRow;
+  gDynatagMonRow = monRow;
   return FieldHasFaceUpDestinyHero(monRow);
 }
 
@@ -123,8 +123,8 @@ void ActivateDestinyHeroDynatagGy(u8 fixedDuelist, u8 gyIndex)
 
   Duel_BanishGraveyardAtFixed(fixedDuelist, gyIndex);
 
-  sDynatagMonRow = fixedDuelist == DUEL_PLAYER ? PLAYER_MONSTER_ROW : OPPONENT_MONSTER_ROW;
-  gDuelCursor.destY = sDynatagMonRow;
+  gDynatagMonRow = fixedDuelist == DUEL_PLAYER ? PLAYER_MONSTER_ROW : OPPONENT_MONSTER_ROW;
+  gDuelCursor.destY = gDynatagMonRow;
   gDuelCursor.destX = 0;
 
   Duel_SetupPickZone(IsFaceUpDestinyHeroTarget, ResolveDynatagTarget, CancelDynatagTargeting,
@@ -275,3 +275,9 @@ u8 TryActivateDestinyHeroDynatagFromHand(u8 handZone)
 u8 CanActivateDestinyHeroDynatagFromHand(u8 handZone);
 u8 TryActivateDestinyHeroDynatagFromHand(u8 handZone);
 #endif
+
+/* Per-duel reset of the batch B EWRAM state (asm/ram_map_ewram.s). Called from InitBoard__Replacement. */
+void DestinyHeroDynatag_ResetDuelState(void)
+{
+  gDynatagMonRow = 0;
+}

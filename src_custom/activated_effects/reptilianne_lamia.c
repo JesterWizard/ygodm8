@@ -15,7 +15,7 @@ void TryActivatingPermanentEffects(void);
 
 extern const CardData gCardData_NEW[];
 
-static u8 sLamiaHandZone APPEND_DATA = {0};
+extern u8 gLamiaHandZone;
 
 static u8 IsReptileMonster(u16 cardId)
 {
@@ -150,7 +150,7 @@ static void ResolveLamiaTarget(u8 fixedRow, u8 fixedCol)
   ZeroAtk(target);
   RefreshFieldMonsterStatOverlays();
 
-  if (Duel_SpecialSummonFromHandZone(ACTIVE_DUELIST, sLamiaHandZone, opts) != DUEL_ACTION_OK)
+  if (Duel_SpecialSummonFromHandZone(ACTIVE_DUELIST, gLamiaHandZone, opts) != DUEL_ACTION_OK)
     return;
 
   if (IsDuelOver() == TRUE)
@@ -214,7 +214,7 @@ u8 TrySpecialSummonReptilianneLamiaFromHand(u8 handZone)
   if (IsDuelOver() == TRUE)
     return TRUE;
 
-  sLamiaHandZone = handZone;
+  gLamiaHandZone = handZone;
   gDuelCursor.destY = PLAYER_HAND;
   gDuelCursor.destX = handZone;
 
@@ -233,3 +233,9 @@ u8 TrySpecialSummonReptilianneLamiaFromHand(u8 handZone)
 u8 CanSpecialSummonReptilianneLamiaFromHand(u8 handZone);
 u8 TrySpecialSummonReptilianneLamiaFromHand(u8 handZone);
 #endif
+
+/* Per-duel reset of the batch B EWRAM state (asm/ram_map_ewram.s). Called from InitBoard__Replacement. */
+void ReptilianneLamia_ResetDuelState(void)
+{
+  gLamiaHandZone = 0;
+}

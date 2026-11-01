@@ -8,7 +8,7 @@
 
 u8 GetDuelistForZone(struct DuelCard *zone);
 
-static u8 sCharmProtectMask APPEND_DATA = {0};
+extern u8 gCharmProtectMask;
 
 static u8 FixedDuelistForActive(void)
 {
@@ -30,12 +30,12 @@ u8 CharmOfShabti_PreventsBattleDestroy(const struct DuelCard *zone)
   if (controller > DUEL_OPPONENT)
     return FALSE;
 
-  return (sCharmProtectMask & (1u << controller)) != 0;
+  return (gCharmProtectMask & (1u << controller)) != 0;
 }
 
 void CharmOfShabti_ClearOnTurnBoundary(void)
 {
-  sCharmProtectMask = 0;
+  gCharmProtectMask = 0;
 }
 
 unsigned char CanActivateCHARM_OF_SHABTI(void)
@@ -80,6 +80,12 @@ u8 TryActivateCHARM_OF_SHABTIFromHand(u8 handZone)
     return TRUE;
 
   fixed = FixedDuelistForActive();
-  sCharmProtectMask |= (u8)(1u << fixed);
+  gCharmProtectMask |= (u8)(1u << fixed);
   return TRUE;
+}
+
+/* Per-duel reset of the batch B EWRAM state (asm/ram_map_ewram.s). Called from InitBoard__Replacement. */
+void CharmOfShabti_ResetDuelState(void)
+{
+  gCharmProtectMask = 0;
 }

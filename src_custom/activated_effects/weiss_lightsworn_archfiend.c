@@ -19,7 +19,7 @@ static const char sLightswornName[] APPEND_RODATA = "Lightsworn";
 
 #define WEISS_MILL_COUNT 2
 
-static u8 sWeissMillReentry APPEND_DATA = 0;
+extern u8 gWeissMillReentry;
 
 static u8 FixedDuelistForActive(void)
 {
@@ -171,7 +171,7 @@ void TryApplyWeissAfterDeckMill(u8 turnDuelist, u16 cardId)
   u8 monsterRow;
   s16 gyIndex;
 
-  if (sWeissMillReentry || cardId != WEISS_LIGHTSWORN_ARCHFIEND || IsDuelOver() == TRUE)
+  if (gWeissMillReentry || cardId != WEISS_LIGHTSWORN_ARCHFIEND || IsDuelOver() == TRUE)
     return;
 
   if (EffectOpt_IsUsed(WEISS_LIGHTSWORN_ARCHFIEND))
@@ -190,13 +190,13 @@ void TryApplyWeissAfterDeckMill(u8 turnDuelist, u16 cardId)
   if (gyIndex < 0)
     return;
 
-  sWeissMillReentry = TRUE;
+  gWeissMillReentry = TRUE;
   Duel_ShowEffectTextTyped(WEISS_LIGHTSWORN_ARCHFIEND, 8);
   if (SpecialSummonLightswornFromGyFor(turnDuelist, gyIndex) == DUEL_ACTION_OK) {
     EffectOpt_MarkUsed(WEISS_LIGHTSWORN_ARCHFIEND);
     RefreshFieldMonsterStatOverlays();
   }
-  sWeissMillReentry = FALSE;
+  gWeissMillReentry = FALSE;
 }
 
 unsigned char CanActivateWEISS_LIGHTSWORN_ARCHFIEND(void)
@@ -267,3 +267,9 @@ u8 TryActivateWeissLightswornArchfiendFromHand(u8 handZone)
 u8 CanActivateWeissLightswornArchfiendFromHand(u8 handZone);
 u8 TryActivateWeissLightswornArchfiendFromHand(u8 handZone);
 #endif
+
+/* Per-duel reset of the batch B EWRAM state (asm/ram_map_ewram.s). Called from InitBoard__Replacement. */
+void WeissLightsworn_ResetDuelState(void)
+{
+  gWeissMillReentry = FALSE;
+}

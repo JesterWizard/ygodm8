@@ -12,7 +12,7 @@ void UpdateDuelGfxExceptField(void);
 void CheckWinConditionExodia(unsigned char);
 void TryActivatingPermanentEffects(void);
 
-static u8 sBounceRemaining APPEND_DATA = {0};
+extern u8 gBrionacBounceRemaining;
 
 static void InitHandSlotFromCard(struct DuelCard *handSlot, u16 cardId)
 {
@@ -149,14 +149,14 @@ static u8 AiPickTarget(u8 *outRow, u8 *outCol)
 static void CancelTargeting(void)
 {
   PlayMusic(SFX_CANCEL);
-  sBounceRemaining = 0;
+  gBrionacBounceRemaining = 0;
 }
 
 static void FinishBrionac(void)
 {
   struct DuelCard *self = gTurnZones[gMonEffect.row][gMonEffect.zone];
 
-  sBounceRemaining = 0;
+  gBrionacBounceRemaining = 0;
   if (self != NULL)
     MarkMonsterEffectUsed(self);
 
@@ -178,10 +178,10 @@ static void ResolveTarget(u8 fixedRow, u8 fixedCol)
 
   NotifyDynamicEquipFieldChanged();
 
-  if (sBounceRemaining > 0)
-    sBounceRemaining--;
+  if (gBrionacBounceRemaining > 0)
+    gBrionacBounceRemaining--;
 
-  if (sBounceRemaining > 0 && IsDuelOver() != TRUE && FieldHasBounceTarget()) {
+  if (gBrionacBounceRemaining > 0 && IsDuelOver() != TRUE && FieldHasBounceTarget()) {
     BeginBouncePick();
     return;
   }
@@ -238,6 +238,12 @@ void ActivateBRIONAC_DRAGON_OF_THE_ICE_BARRIEREffect(void)
   if (IsDuelOver() == TRUE)
     return;
 
-  sBounceRemaining = discardCount;
+  gBrionacBounceRemaining = discardCount;
   BeginBouncePick();
+}
+
+/* Per-duel reset of the batch B EWRAM state (asm/ram_map_ewram.s). Called from InitBoard__Replacement. */
+void BrionacDragon_ResetDuelState(void)
+{
+  gBrionacBounceRemaining = 0;
 }

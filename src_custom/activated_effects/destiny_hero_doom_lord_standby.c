@@ -10,19 +10,19 @@ void UpdateDuelGfxExceptField(void);
 
 #define DOOM_LORD_RETURN_STANDBYS 2
 
-static u16 sDoomLordReturnCardId APPEND_DATA = {0};
-static u8 sDoomLordReturnOppFixed APPEND_DATA = {0};
-static u8 sDoomLordReturnOwnerFixed APPEND_DATA = {0xFF};
-static u8 sDoomLordReturnStandbys APPEND_DATA = {0};
+extern u16 gDoomLordReturnCardId;
+extern u8 gDoomLordReturnOppFixed;
+extern u8 gDoomLordReturnOwnerFixed;
+extern u8 gDoomLordReturnStandbys;
 
 void DestinyHeroDoomLord_OnBanishOpponentMonster(u16 cardId, u8 oppFixedDuelist)
 {
   u8 ownerFixed = WhoseTurn() == DUEL_PLAYER ? DUEL_PLAYER : DUEL_OPPONENT;
 
-  sDoomLordReturnCardId = cardId;
-  sDoomLordReturnOppFixed = oppFixedDuelist;
-  sDoomLordReturnOwnerFixed = ownerFixed;
-  sDoomLordReturnStandbys = DOOM_LORD_RETURN_STANDBYS;
+  gDoomLordReturnCardId = cardId;
+  gDoomLordReturnOppFixed = oppFixedDuelist;
+  gDoomLordReturnOwnerFixed = ownerFixed;
+  gDoomLordReturnStandbys = DOOM_LORD_RETURN_STANDBYS;
 }
 
 void TryApplyDestinyHeroDoomLordStandbyReturn(void)
@@ -32,12 +32,12 @@ void TryApplyDestinyHeroDoomLordStandbyReturn(void)
   u8 col;
   struct DuelSummonOpts opts;
 
-  if (sDoomLordReturnCardId == CARD_NONE || sDoomLordReturnStandbys == 0
-      || sDoomLordReturnOwnerFixed > DUEL_OPPONENT)
+  if (gDoomLordReturnCardId == CARD_NONE || gDoomLordReturnStandbys == 0
+      || gDoomLordReturnOwnerFixed > DUEL_OPPONENT)
     return;
 
   ownerFixed = WhoseTurn() == DUEL_PLAYER ? DUEL_PLAYER : DUEL_OPPONENT;
-  if (ownerFixed != sDoomLordReturnOwnerFixed)
+  if (ownerFixed != gDoomLordReturnOwnerFixed)
     return;
 
   monsterRow = ACTIVE_DUELIST_MONSTER_ROW;
@@ -52,14 +52,14 @@ void TryApplyDestinyHeroDoomLordStandbyReturn(void)
   if (col >= MAX_ZONES_IN_ROW)
     return;
 
-  sDoomLordReturnStandbys--;
-  if (sDoomLordReturnStandbys != 0)
+  gDoomLordReturnStandbys--;
+  if (gDoomLordReturnStandbys != 0)
     return;
 
   if (!RemovedFromPlay_IsEnabled())
     return;
 
-  if (!RemovedFromPlay_RemoveMatching(sDoomLordReturnOppFixed, sDoomLordReturnCardId))
+  if (!RemovedFromPlay_RemoveMatching(gDoomLordReturnOppFixed, gDoomLordReturnCardId))
     return;
 
   if (FirstEmptyZoneInRow(gTurnZones[INACTIVE_DUELIST_MONSTER_ROW]) < 0)
@@ -71,10 +71,19 @@ void TryApplyDestinyHeroDoomLordStandbyReturn(void)
   Duel_ShowEffectTextTyped(DESTINY_HERO_DOOM_LORD, 9);
 
   opts = Duel_DefaultSpecialSummonOpts(TRUE);
-  if (Duel_SpecialSummonMonsterId(INACTIVE_DUELIST, sDoomLordReturnCardId, opts) != DUEL_ACTION_OK)
+  if (Duel_SpecialSummonMonsterId(INACTIVE_DUELIST, gDoomLordReturnCardId, opts) != DUEL_ACTION_OK)
     return;
 
-  sDoomLordReturnCardId = CARD_NONE;
-  sDoomLordReturnOwnerFixed = 0xFF;
+  gDoomLordReturnCardId = CARD_NONE;
+  gDoomLordReturnOwnerFixed = 0xFF;
   UpdateDuelGfxExceptField();
+}
+
+/* Per-duel reset of the batch B EWRAM state (asm/ram_map_ewram.s). Called from InitBoard__Replacement. */
+void DestinyHeroDoomLordStandby_ResetDuelState(void)
+{
+  gDoomLordReturnCardId = CARD_NONE;
+  gDoomLordReturnOppFixed = 0;
+  gDoomLordReturnOwnerFixed = 0xFF;
+  gDoomLordReturnStandbys = 0;
 }

@@ -49,7 +49,38 @@ EXPECTED_TABLES = [
     ("gRevivedMonsterTurnCol", "AI_SIM_SIZE_REVIVED_COL", "gRevivedMonsterTurnCol"),
     ("gAttackTollAlreadyPaid", "AI_SIM_SIZE_TOLL_PAID", "gAttackTollAlreadyPaid"),
     ("gAiResimulateAttackerRow", "AI_SIM_SIZE_RESIM_ROW", "gAiResimulateAttackerRow"),
-    ("gAiResimulateAttackerCol", "AI_SIM_SIZE_RESIM_COL", "gAiResimulateAttackerCol"),
+    ("gAiResimulateAttackerCol", "AI_SIM_SIZE_RESIM_COL", "gAiResimulateAttackerCol"),    ("gHangmanTargetRow", "AI_SIM_SIZE_HANGMAN_TARGET_ROW", "gHangmanTargetRow"),
+    ("gHangmanBurnTarget", "AI_SIM_SIZE_HANGMAN_BURN_TARGET", "gHangmanBurnTarget"),
+    ("gLamiaHandZone", "AI_SIM_SIZE_LAMIA_HAND_ZONE", "gLamiaHandZone"),
+    ("gScoutsProtect", "AI_SIM_SIZE_SCOUTS_PROTECT", "gScoutsProtect"),
+    ("gCrimsonLockFixed", "AI_SIM_SIZE_CRIMSON_LOCK_FIXED", "gCrimsonLockFixed"),
+    ("gCrimsonLockArmed", "AI_SIM_SIZE_CRIMSON_LOCK_ARMED", "gCrimsonLockArmed"),
+    ("gArmedDragonLv5Pending", "AI_SIM_SIZE_ARMED_DRAGON_LV5_PENDING", "gArmedDragonLv5Pending"),
+    ("gLantronNoDamageDuelist", "AI_SIM_SIZE_LANTRON_NO_DAMAGE", "gLantronNoDamageDuelist"),
+    ("gDoomLordReturnCardId", "AI_SIM_SIZE_DOOM_LORD_CARD_ID", "gDoomLordReturnCardId"),
+    ("gDoomLordReturnOppFixed", "AI_SIM_SIZE_DOOM_LORD_OPP_FIXED", "gDoomLordReturnOppFixed"),
+    ("gDoomLordReturnOwnerFixed", "AI_SIM_SIZE_DOOM_LORD_OWNER_FIXED", "gDoomLordReturnOwnerFixed"),
+    ("gDoomLordReturnStandbys", "AI_SIM_SIZE_DOOM_LORD_STANDBYS", "gDoomLordReturnStandbys"),
+    ("gDreamerPendingBanish", "AI_SIM_SIZE_DREAMER_PENDING_BANISH", "gDreamerPendingBanish"),
+    ("gCaptainTenaciousBattleDestroyPending", "AI_SIM_SIZE_CAPTAIN_TENACIOUS_PENDING", "gCaptainTenaciousBattleDestroyPending"),
+    ("gCuriousPendingController", "AI_SIM_SIZE_CURIOUS_PENDING", "gCuriousPendingController"),
+    ("gHeliosDuoPending", "AI_SIM_SIZE_HELIOS_DUO_PENDING", "gHeliosDuoPending"),
+    ("gDeciderEpPending", "AI_SIM_SIZE_DECIDER_EP_PENDING", "gDeciderEpPending"),
+    ("gDynatagMonRow", "AI_SIM_SIZE_DYNATAG_MON_ROW", "gDynatagMonRow"),
+    ("gDreadnoughtServantSummonerFixed", "AI_SIM_SIZE_SERVANT_SUMMONER_FIXED", "gDreadnoughtServantSummonerFixed"),
+    ("gDreadnoughtServantGyIndex", "AI_SIM_SIZE_SERVANT_GY_INDEX", "gDreadnoughtServantGyIndex"),
+    ("gDmPendingCardId", "AI_SIM_SIZE_DM_PENDING_CARD_ID", "gDmPendingCardId"),
+    ("gDmPendingController", "AI_SIM_SIZE_DM_PENDING_CONTROLLER", "gDmPendingController"),
+    ("gBrionacBounceRemaining", "AI_SIM_SIZE_BRIONAC_BOUNCE", "gBrionacBounceRemaining"),
+    ("gArcanaXvMarkOpt", "AI_SIM_SIZE_ARCANA_XV_MARK_OPT", "gArcanaXvMarkOpt"),
+    ("gCharmProtectMask", "AI_SIM_SIZE_CHARM_PROTECT_MASK", "gCharmProtectMask"),
+    ("gGungnirDestroyRemaining", "AI_SIM_SIZE_GUNGNIR_DESTROY", "gGungnirDestroyRemaining"),
+    ("gCyberSlashPendingController", "AI_SIM_SIZE_CYBER_SLASH_CONTROLLER", "gCyberSlashPendingController"),
+    ("gCyberSlashPendingCardId", "AI_SIM_SIZE_CYBER_SLASH_CARD_ID", "gCyberSlashPendingCardId"),
+    ("gCyberSlashPendingFixedRow", "AI_SIM_SIZE_CYBER_SLASH_FIXED_ROW", "gCyberSlashPendingFixedRow"),
+    ("gCyberSlashPendingCol", "AI_SIM_SIZE_CYBER_SLASH_COL", "gCyberSlashPendingCol"),
+    ("gArmedDragonLv7Pending", "AI_SIM_SIZE_ARMED_DRAGON_LV7_PENDING", "gArmedDragonLv7Pending"),
+    ("gConductorProtectOptUsed", "AI_SIM_SIZE_CONDUCTOR_OPT_USED", "gConductorProtectOptUsed"),
 ]
 
 CALL_RE = re.compile(r"b = AiSimEffectBackup(Out|In)\(b, (&?\w+), (\w+)\);")
@@ -135,7 +166,7 @@ class AiSimEffectBackupTests(unittest.TestCase):
 
     def test_buffer_size_is_sum_of_table_sizes(self):
         total = sum(self.ram_sizes[ram_name] for _, _, ram_name in EXPECTED_TABLES)
-        self.assertEqual(total, 579)
+        self.assertEqual(total, 614)
         self.assertEqual(self.header_sizes["AI_SIM_EFFECT_BACKUP_BYTES"], total)
         self.assertEqual(self.ram_consts["AI_SIM_EFFECT_BACKUP_BYTES"], total)
         self.assertEqual(self.ram_sizes["gAiSimEffectBackup"], total)

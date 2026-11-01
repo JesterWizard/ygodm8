@@ -18,8 +18,8 @@ void TryActivatingPermanentEffects(void);
 
 static const char sDestinyHeroName[] APPEND_RODATA = "Destiny HERO";
 
-static u8 sServantSummonerFixed APPEND_DATA = {0};
-static s8 sServantGyIndex APPEND_DATA = {0};
+extern u8 gDreadnoughtServantSummonerFixed;
+extern s8 gDreadnoughtServantGyIndex;
 
 static u8 TurnDuelistForFixed(u8 fixedDuelist)
 {
@@ -83,8 +83,8 @@ static void ReturnCardToDeckTop(u8 fixedDuelist, u16 cardId)
 static u8 IsOppCardToPlaceOnDeck(u8 fixedRow, u8 fixedCol)
 {
   struct DuelCard *zone;
-  u8 monRow = sServantSummonerFixed == DUEL_PLAYER ? OPPONENT_MONSTER_ROW : PLAYER_MONSTER_ROW;
-  u8 backRow = sServantSummonerFixed == DUEL_PLAYER ? OPPONENT_BACKROW : PLAYER_BACKROW;
+  u8 monRow = gDreadnoughtServantSummonerFixed == DUEL_PLAYER ? OPPONENT_MONSTER_ROW : PLAYER_MONSTER_ROW;
+  u8 backRow = gDreadnoughtServantSummonerFixed == DUEL_PLAYER ? OPPONENT_BACKROW : PLAYER_BACKROW;
 
   if (fixedRow != monRow && fixedRow != backRow)
     return FALSE;
@@ -145,13 +145,13 @@ static void ResolveServantTarget(u8 fixedRow, u8 fixedCol)
   EffectOpt_MarkUsed(DESTINY_HERO_DREADNOUGHT_SERVANT);
 
   if (GraveyardExpand_IsEnabled())
-    Duel_BanishGraveyardAtFixed(sServantSummonerFixed, (u8)sServantGyIndex);
+    Duel_BanishGraveyardAtFixed(gDreadnoughtServantSummonerFixed, (u8)gDreadnoughtServantGyIndex);
   else
-    gDuel.duelistbattleState[sServantSummonerFixed].graveyard = CARD_NONE;
+    gDuel.duelistbattleState[gDreadnoughtServantSummonerFixed].graveyard = CARD_NONE;
 
   oppFixed = GetDuelistForZone(target);
   if (oppFixed > DUEL_OPPONENT)
-    oppFixed = sServantSummonerFixed == DUEL_PLAYER ? DUEL_OPPONENT : DUEL_PLAYER;
+    oppFixed = gDreadnoughtServantSummonerFixed == DUEL_PLAYER ? DUEL_OPPONENT : DUEL_PLAYER;
 
   cardId = target->id;
   EffectEvent_ClearZoneNoSend(target);
@@ -184,8 +184,8 @@ void TryDestinyHeroDreadnoughtServantOnMonsterPlacement(struct DuelCard *zone,
   if (gyIndex < 0)
     return;
 
-  sServantSummonerFixed = fixedDuelist;
-  sServantGyIndex = gyIndex;
+  gDreadnoughtServantSummonerFixed = fixedDuelist;
+  gDreadnoughtServantGyIndex = gyIndex;
   if (!FieldHasOppCardToPlaceOnDeck())
     return;
 
@@ -341,3 +341,10 @@ void ActivateDESTINY_HERO_DREADNOUGHT_SERVANTEffect(void)
 u8 CanSpecialSummonDestinyHeroDreadnoughtServantFromHand(u8 handZone);
 u8 TrySpecialSummonDestinyHeroDreadnoughtServantFromHand(u8 handZone);
 #endif
+
+/* Per-duel reset of the batch B EWRAM state (asm/ram_map_ewram.s). Called from InitBoard__Replacement. */
+void DestinyHeroDreadnoughtServant_ResetDuelState(void)
+{
+  gDreadnoughtServantSummonerFixed = 0;
+  gDreadnoughtServantGyIndex = 0;
+}

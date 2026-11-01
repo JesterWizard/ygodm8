@@ -9,7 +9,7 @@
 u8 GetDuelistForZone(struct DuelCard *zone);
 
 static const char sHeroName[] APPEND_RODATA = "HERO";
-static u8 sDeciderEpPending APPEND_DATA = {0};
+extern u8 gDeciderEpPending;
 
 static u8 FixedDuelistForTurnDuelist(u8 turnDuelist)
 {
@@ -108,9 +108,9 @@ void TryDestinyHeroDeciderOnMonsterPlacement(struct DuelCard *zone)
 
   fixedDuelist = GetDuelistForZone(zone);
   if (fixedDuelist == DUEL_PLAYER)
-    sDeciderEpPending |= 1;
+    gDeciderEpPending |= 1;
   else if (fixedDuelist == DUEL_OPPONENT)
-    sDeciderEpPending |= 2;
+    gDeciderEpPending |= 2;
 }
 
 void TryApplyDestinyHeroDeciderEndPhase(void)
@@ -122,7 +122,7 @@ void TryApplyDestinyHeroDeciderEndPhase(void)
   u8 col;
   s16 gyIndex;
 
-  if ((sDeciderEpPending & bit) == 0)
+  if ((gDeciderEpPending & bit) == 0)
     return;
 
   turnDuelist = gTurnDuelistBattleState[ACTIVE_DUELIST] == &gDuel.duelistbattleState[fixed]
@@ -141,10 +141,16 @@ void TryApplyDestinyHeroDeciderEndPhase(void)
       if (FirstEmptyZoneInRow(gTurnHands[turnDuelist]) < 0)
         return;
 
-      sDeciderEpPending &= (u8)~bit;
+      gDeciderEpPending &= (u8)~bit;
       Duel_ShowEffectTextTyped(DESTINY_HERO_DECIDER, 9);
       AddHeroFromGyToHand(turnDuelist, gyIndex);
       return;
     }
   }
+}
+
+/* Per-duel reset of the batch B EWRAM state (asm/ram_map_ewram.s). Called from InitBoard__Replacement. */
+void DestinyHeroDecider_ResetDuelState(void)
+{
+  gDeciderEpPending = 0;
 }

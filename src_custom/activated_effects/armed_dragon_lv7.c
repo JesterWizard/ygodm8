@@ -203,7 +203,7 @@ struct ArmedDragonLv7ActionData {
 };
 
 extern struct ArmedDragonLv7ActionData sActionData;
-static u8 sArmedDragonLv7Pending APPEND_DATA = {0};
+extern u8 gArmedDragonLv7Pending;
 
 static u8 HandHasArmedDragonLv10(u8 turnDuelist)
 {
@@ -239,11 +239,11 @@ void ApplyArmedDragonLv7BattleDestroyPending(void)
 {
   if (sActionData.playerCardId == ARMED_DRAGON_LV7
       && (sActionData.flags & FLAG_GRAVEYARD_OPPONENT))
-    sArmedDragonLv7Pending |= 1;
+    gArmedDragonLv7Pending |= 1;
 
   if (sActionData.opponentCardId == ARMED_DRAGON_LV7
       && (sActionData.flags & FLAG_GRAVEYARD_PLAYER))
-    sArmedDragonLv7Pending |= 2;
+    gArmedDragonLv7Pending |= 2;
 }
 
 void TryApplyArmedDragonLv7EndPhase(void)
@@ -256,9 +256,9 @@ void TryApplyArmedDragonLv7EndPhase(void)
   struct DuelCard *self = NULL;
   struct DuelSummonOpts opts;
 
-  if ((sArmedDragonLv7Pending & bit) == 0)
+  if ((gArmedDragonLv7Pending & bit) == 0)
     return;
-  sArmedDragonLv7Pending &= (u8)~bit;
+  gArmedDragonLv7Pending &= (u8)~bit;
 
   turnDuelist = gTurnDuelistBattleState[ACTIVE_DUELIST] == &gDuel.duelistbattleState[fixed]
       ? ACTIVE_DUELIST
@@ -291,4 +291,10 @@ void TryApplyArmedDragonLv7EndPhase(void)
     Duel_SpecialSummonFromDeck(turnDuelist, ARMED_DRAGON_LV10, opts);
 
   UpdateDuelGfxExceptField();
+}
+
+/* Per-duel reset of the batch B EWRAM state (asm/ram_map_ewram.s). Called from InitBoard__Replacement. */
+void ArmedDragonLv7_ResetDuelState(void)
+{
+  gArmedDragonLv7Pending = 0;
 }

@@ -14,8 +14,8 @@ extern const CardData gCardData_NEW[];
 void UpdateDuelGfxExceptField(void);
 
 static u8 sDmDestroyInit APPEND_DATA = {0};
-static u16 sPendingDmCardId APPEND_DATA = {CARD_NONE};
-static u8 sPendingDmController APPEND_DATA = {0xFF};
+extern u16 gDmPendingCardId;
+extern u8 gDmPendingController;
 
 static const char sDarkMagicianName[] APPEND_RODATA = "Dark Magician";
 
@@ -169,8 +169,8 @@ static void OnDmEffectDestroyed(const struct EffectEvent *ev)
   if (ArchlordKristya_IsSpecialSummonLocked())
     return;
 
-  sPendingDmCardId = ev->cardId;
-  sPendingDmController = ev->controller;
+  gDmPendingCardId = ev->cardId;
+  gDmPendingController = ev->controller;
 }
 
 static void OnDmFieldChange(const struct EffectEvent *ev)
@@ -183,18 +183,18 @@ static void OnDmFieldChange(const struct EffectEvent *ev)
   u16 setId;
 
   (void)ev;
-  if (sPendingDmCardId == CARD_NONE || sPendingDmController > DUEL_OPPONENT)
+  if (gDmPendingCardId == CARD_NONE || gDmPendingController > DUEL_OPPONENT)
     return;
   if (gHideEffectText) {
-    sPendingDmCardId = CARD_NONE;
-    sPendingDmController = 0xFF;
+    gDmPendingCardId = CARD_NONE;
+    gDmPendingController = 0xFF;
     return;
   }
 
-  cardId = sPendingDmCardId;
-  controller = sPendingDmController;
-  sPendingDmCardId = CARD_NONE;
-  sPendingDmController = 0xFF;
+  cardId = gDmPendingCardId;
+  controller = gDmPendingController;
+  gDmPendingCardId = CARD_NONE;
+  gDmPendingController = 0xFF;
 
   if (EffectOpt_IsUsed(cardId))
     return;
@@ -305,3 +305,10 @@ u8 TrySpecialSummonDarkMagicianTheMagicianOfBlackMagicFromHand(u8 handZone)
 u8 CanSpecialSummonDarkMagicianTheMagicianOfBlackMagicFromHand(u8 handZone);
 u8 TrySpecialSummonDarkMagicianTheMagicianOfBlackMagicFromHand(u8 handZone);
 #endif
+
+/* Per-duel reset of the batch B EWRAM state (asm/ram_map_ewram.s). Called from InitBoard__Replacement. */
+void DarkMagicianDestroyRevive_ResetDuelState(void)
+{
+  gDmPendingCardId = CARD_NONE;
+  gDmPendingController = 0xFF;
+}

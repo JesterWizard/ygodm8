@@ -11,7 +11,7 @@ void UpdateDuelGfxExceptField(void);
 
 static const char sDestinyHeroName[] APPEND_RODATA = "Destiny HERO";
 
-static u8 sCaptainTenaciousBattleDestroyPending APPEND_DATA = {0};
+extern u8 gCaptainTenaciousBattleDestroyPending;
 
 static u8 FixedDuelistForTurnDuelist(u8 turnDuelist)
 {
@@ -105,9 +105,9 @@ static void OnCaptainTenaciousBattleDestroyed(const struct EffectEvent *ev)
     return;
 
   if (ev->controller == DUEL_PLAYER)
-    sCaptainTenaciousBattleDestroyPending |= 1;
+    gCaptainTenaciousBattleDestroyPending |= 1;
   else if (ev->controller == DUEL_OPPONENT)
-    sCaptainTenaciousBattleDestroyPending |= 2;
+    gCaptainTenaciousBattleDestroyPending |= 2;
 }
 
 void DestinyHeroCaptainTenacious_EnsureInit(void)
@@ -133,7 +133,7 @@ void TryApplyDestinyHeroCaptainTenaciousStandby(void)
   for (fixed = DUEL_PLAYER; fixed <= DUEL_OPPONENT; fixed++) {
     bit = fixed == DUEL_PLAYER ? 1 : 2;
 
-    if ((sCaptainTenaciousBattleDestroyPending & bit) == 0)
+    if ((gCaptainTenaciousBattleDestroyPending & bit) == 0)
       continue;
 
     turnDuelist = gTurnDuelistBattleState[ACTIVE_DUELIST] == &gDuel.duelistbattleState[fixed]
@@ -153,7 +153,7 @@ void TryApplyDestinyHeroCaptainTenaciousStandby(void)
     if (gyIndex < 0)
       continue;
 
-    sCaptainTenaciousBattleDestroyPending &= (u8)~bit;
+    gCaptainTenaciousBattleDestroyPending &= (u8)~bit;
     Duel_ShowEffectTextTyped(DESTINY_HERO_CAPTAIN_TENACIOUS, 9);
 
     if (SpecialSummonDestinyHeroFromGy(turnDuelist, gyIndex) != DUEL_ACTION_OK)
@@ -162,4 +162,10 @@ void TryApplyDestinyHeroCaptainTenaciousStandby(void)
     UpdateDuelGfxExceptField();
     return;
   }
+}
+
+/* Per-duel reset of the batch B EWRAM state (asm/ram_map_ewram.s). Called from InitBoard__Replacement. */
+void DestinyHeroCaptainTenacious_ResetDuelState(void)
+{
+  gCaptainTenaciousBattleDestroyPending = 0;
 }
