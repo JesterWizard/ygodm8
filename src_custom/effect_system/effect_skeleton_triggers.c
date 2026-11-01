@@ -4,6 +4,7 @@
 #include "duel_helpers.h"
 #include "effect.h"
 #include "effect_events.h"
+#include "effect_name_lock.h"
 #include "effect_scripts.h"
 #include "effect_skeleton.h"
 #include "expanded_graveyard.h"
@@ -89,6 +90,9 @@ u8 EffectCond_SkelSelfEvent(struct EffectCtx *ctx)
     return FALSE;
   if (IsImperialOrderNegatingSpell(owner) || IsWorldSuppressionNegatingFieldSpell(owner))
     return FALSE;
+  /* Name lock: the event's controller (fixed duelist) cannot use this card's effects this turn. */
+  if (NameLock_IsLocked(ctx->event->controller, owner))
+    return FALSE;
   if (ctx->event->cardId != owner)
     return FALSE;
   if (ctx->event->zone == NULL || ctx->event->zone->id != owner)
@@ -117,6 +121,9 @@ u8 EffectCond_SkelSelfSentToGy(struct EffectCtx *ctx)
     return FALSE;
   if (IsImperialOrderNegatingSpell(owner) || IsWorldSuppressionNegatingFieldSpell(owner))
     return FALSE;
+  /* Name lock: the owner's duelist (the event's controller, fixed) cannot use this card's effects this turn. */
+  if (NameLock_IsLocked(ev->controller, owner))
+    return FALSE;
 
   script = EffectScript_GetByIndex(ctx->effect->scriptIndex);
   if (script != NULL) {
@@ -140,6 +147,9 @@ u8 EffectCond_SkelSelfSummoned(struct EffectCtx *ctx)
     return FALSE;
   if (IsImperialOrderNegatingSpell(ctx->effect->cardId)
       || IsWorldSuppressionNegatingFieldSpell(ctx->effect->cardId))
+    return FALSE;
+  /* Name lock: the event's controller (fixed duelist) cannot use this card's effects this turn. */
+  if (NameLock_IsLocked(ctx->event->controller, ctx->effect->cardId))
     return FALSE;
   if (ctx->event->cardId != ctx->effect->cardId)
     return FALSE;

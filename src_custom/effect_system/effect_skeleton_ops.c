@@ -7,6 +7,7 @@
 #include "duel_status.h"
 #include "effect_atk_scale.h"
 #include "effect_events.h"
+#include "effect_name_lock.h"
 #include "effect_skip_draw.h"
 #include "effect_scripts.h"
 #include "effect_skeleton.h"
@@ -564,6 +565,7 @@ static enum DuelActionResult SearchFromDeck(const struct EffectScriptStep *step,
   enum DuelActionResult lastErr = DUEL_ACTION_NO_TARGET;
   u16 limit;
   u16 done = 0;
+  u16 cardId;
   s16 index;
 
   if (!CountLimit(step->a2, &limit))
@@ -574,13 +576,18 @@ static enum DuelActionResult SearchFromDeck(const struct EffectScriptStep *step,
     if (index < 0)
       break;
 
-    result = Duel_AddDeckCardToHand(controller, gDuelDecks[fixedDuelist].cards[index], TRUE);
+    cardId = gDuelDecks[fixedDuelist].cards[index];
+    result = Duel_AddDeckCardToHand(controller, cardId, TRUE);
     if (result == DUEL_ACTION_DUEL_OVER)
       return result;
     if (result != DUEL_ACTION_OK) {
       lastErr = result;
       break;
     }
+    /* "lock_name" (a1 EFFECT_STEP_LOCK_NAME): the added card's name is locked for the controller this turn. Only a card that
+     * reached the hand locks; one card id per duelist, so a later lock overwrites an earlier one (effect_name_lock.c). */
+    if (step->a1 & EFFECT_STEP_LOCK_NAME)
+      NameLock_Set(fixedDuelist, cardId);
     done++;
   }
 

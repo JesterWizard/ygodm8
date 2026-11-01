@@ -93,7 +93,8 @@ void TrapWindow_RunAttackPassThrough(void)
     for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
       struct DuelCard *zone = gTurnZones[INACTIVE_DUELIST_BACKROW][col];
 
-      if (zone == NULL || zone->id == CARD_NONE || Duel_IsCardActivationBlocked(zone->id))
+      if (zone == NULL || zone->id == CARD_NONE
+          || Duel_IsCardActivationBlockedFor(Duel_FixedDuelistForTurnDuelist(INACTIVE_DUELIST), zone->id))
         continue;
       gTrapEffectData.trapZoneCol = col;
       Effect_RunTrapAttackPassThrough(zone->id);
@@ -109,7 +110,7 @@ static bool8 CheckTrapActivationConditions__Hook(u16 id) {
   if (MirageDragon_BlocksActiveTrapInBattlePhase())
     return FALSE;
 
-  if (Duel_IsCardActivationBlocked(id))
+  if (Duel_IsCardActivationBlockedFor(Duel_FixedDuelistForTurnDuelist(INACTIVE_DUELIST), id))
     return FALSE;
 
   SetCardInfo(id);
@@ -394,7 +395,7 @@ unsigned IsTrapTriggered__Replacement(void) {
     gTrapEffectData.trapZoneCol = i;
     if (trapId == CARD_NONE)
       continue;
-    if (Duel_IsCardActivationBlocked(trapId))
+    if (Duel_IsCardActivationBlockedFor(Duel_FixedDuelistForTurnDuelist(INACTIVE_DUELIST), trapId))
       continue;
     // ponytail: AI sim (gHideEffectText) must not treat unknown face-down opponent
     // backrow as chainable — sub_801B35C/sub_801B3AC gate spell actions on this.

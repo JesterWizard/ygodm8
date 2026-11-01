@@ -103,6 +103,10 @@ enum EffectPosition {
  * unless at least a2 matching cards exist. Without it the step takes what matches, up to a2. */
 #define EFFECT_STEP_EXACT 1
 
+/* a1 of SK_SEARCH: "lock_name" (generator: _skeleton_args). The card the search adds to the hand cannot be activated, nor its
+ * effects, by the controller for the rest of the turn (effect_name_lock.c). The runtime reads it in SearchFromDeck. */
+#define EFFECT_STEP_LOCK_NAME 0x01
+
 /* s0 of SK_TAKE_CONTROL (until): the monster stays with its new controller, or goes back to the side it was taken from at
  * the End Phase (effect_skeleton_control.c). */
 #define EFFECT_TAKE_PERMANENT 0

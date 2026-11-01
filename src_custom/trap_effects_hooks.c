@@ -152,7 +152,8 @@ void ActivateTrapEffect__Replacement(u16 lp)
   }
 
   respondingZone = gTurnZones[INACTIVE_DUELIST_BACKROW][gTrapEffectData.trapZoneCol];
-  if (respondingZone != NULL && Duel_IsCardActivationBlocked(respondingZone->id)) {
+  if (respondingZone != NULL
+      && Duel_IsCardActivationBlockedFor(Duel_FixedDuelistForTurnDuelist(INACTIVE_DUELIST), respondingZone->id)) {
     if (!gHideEffectText)
       PlayMusic(SFX_FORBIDDEN);
     if (GetTypeGroup(gTrapEffectData.originCardId) == TYPE_GROUP_MONSTER) {
@@ -188,7 +189,7 @@ void ActivateTrapEffect__Replacement(u16 lp)
     TryActivateRoyalDecreeOnRespondingTrap();
     respondingZone = gTurnZones[INACTIVE_DUELIST_BACKROW][gTrapEffectData.trapZoneCol];
     if (respondingZone != NULL
-        && Duel_IsCardActivationBlocked(respondingZone->id)) {
+        && Duel_IsCardActivationBlockedFor(Duel_FixedDuelistForTurnDuelist(INACTIVE_DUELIST), respondingZone->id)) {
       if (!gHideEffectText)
         PlayMusic(SFX_FORBIDDEN);
       if (GetTypeGroup(gTrapEffectData.originCardId) == TYPE_GROUP_MONSTER) {

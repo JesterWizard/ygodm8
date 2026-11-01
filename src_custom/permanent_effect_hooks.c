@@ -26,6 +26,7 @@
 #include "duel_helpers.h"
 #include "constants/card_ids.h"
 #include "effect_events.h"
+#include "effect_name_lock.h"
 #include "duel_attack_restrictions.h"
 #include "harpie_lady_2.h"
 #include "ai_sim.h"
@@ -579,8 +580,27 @@ static void ResetTempStagesForFieldCards(void)
   }
 }
 
+/* Fixed duelist who controls the permanent effect on turnRow (the turn player for the active side's rows and its graveyard,
+ * as ActiveEffectRowController in effect.c). */
+static u8 PermanentRowFixedDuelist(u8 turnRow)
+{
+  switch (turnRow) {
+  case ACTIVE_DUELIST_MONSTER_ROW:
+  case ACTIVE_DUELIST_BACKROW:
+  case ACTIVE_DUELIST_HAND:
+  case 6:
+    return Duel_FixedDuelistForTurnDuelist(ACTIVE_DUELIST);
+  default:
+    return Duel_FixedDuelistForTurnDuelist(INACTIVE_DUELIST);
+  }
+}
+
 static void TryActivatingPermanentEffect__Hook(void) {
   const PermanentEffectOverride *override;
+
+  /* Name lock (Sangan, Witch of the Black Forest): the controller cannot use this card's effects this turn. */
+  if (NameLock_IsLocked(PermanentRowFixedDuelist(gActiveEffect.turnRow), gActiveEffect.cardId))
+    return;
 
   /* Skill Drain negates all monster effects on the field */
   if (gActiveEffect.turnRow == 1 || gActiveEffect.turnRow == 2) {
@@ -619,6 +639,10 @@ static unsigned char ShouldActivatePermanentEffect__Hook(void) {
     return FALSE;
 
   if (IsImperialOrderNegatingSpell(gActiveEffect.cardId))
+    return FALSE;
+
+  /* Name lock (Sangan, Witch of the Black Forest): the controller cannot use this card's effects this turn. */
+  if (NameLock_IsLocked(PermanentRowFixedDuelist(gActiveEffect.turnRow), gActiveEffect.cardId))
     return FALSE;
 
   /* Harpie Lady 2: negate effects of monsters destroyed in battle */

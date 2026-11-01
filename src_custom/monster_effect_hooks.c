@@ -8,6 +8,7 @@
 #include "duel_helpers.h"
 #include "effect.h"
 #include "effect_system.h"
+#include "effect_name_lock.h"
 #include "synchro_duel.h"
 #include "xyz_duel.h"
 #include "constants/monster_effects.h"
@@ -701,6 +702,9 @@ unsigned char CanActivateMonsterEffect(void) {
 
   if (MysticMine_LocksFixedDuelist(
           Duel_FixedDuelistForMonsterRow(gMonEffect.row)))
+    return FALSE;
+
+  if (NameLock_IsLocked(Duel_FixedDuelistForMonsterRow(gMonEffect.row), zone->id))
     return FALSE;
 
   if (ForbiddenChalice_IsNegated(zone))
@@ -1439,6 +1443,10 @@ void ActivateMonsterEffect__Replacement(void) {
   u16 neptuneSavedId;
 
   if (TryActivateSkillDrainAndNegate())
+    return;
+
+  /* Name lock (Sangan, Witch of the Black Forest): the duelist cannot activate this card's effects this turn. */
+  if (zone != NULL && NameLock_IsLocked(Duel_FixedDuelistForMonsterRow(gMonEffect.row), zone->id))
     return;
 
   neptuneSavedId = Duel_BeginCopiedEffectIdentity(zone);

@@ -34,6 +34,7 @@
 #include "yubel.h"
 #include "effect_system.h"
 #include "effect_events.h"
+#include "effect_name_lock.h"
 #include "aroma_garden.h"
 #include "big_evolution_pill.h"
 #include "flavian_colosseum_of_the_gladiator_beasts.h"
@@ -232,9 +233,28 @@ static void TryActivatingTurnEffect__Hook(void) {
   g8E0C940[gCardInfo.unk1E]();
 }
 
+/* Fixed duelist who controls the turn effect on turnRow (the turn player for the active side's rows and its graveyard, as
+ * ActiveEffectRowController in effect.c). */
+static u8 TurnRowFixedDuelist(u8 turnRow)
+{
+  switch (turnRow) {
+  case ACTIVE_DUELIST_MONSTER_ROW:
+  case ACTIVE_DUELIST_BACKROW:
+  case ACTIVE_DUELIST_HAND:
+  case 6:
+    return Duel_FixedDuelistForTurnDuelist(ACTIVE_DUELIST);
+  default:
+    return Duel_FixedDuelistForTurnDuelist(INACTIVE_DUELIST);
+  }
+}
+
 static unsigned char ShouldActivateTurnEffect__Hook(void) {
   const TurnEffectOverride *override;
   u8 should;
+
+  /* Name lock (Sangan, Witch of the Black Forest): the controller cannot use this card's effects this turn. */
+  if (NameLock_IsLocked(TurnRowFixedDuelist(gActiveEffect.turnRow), gActiveEffect.cardId))
+    return FALSE;
 
   should = EffectDispatch_QueryShouldActivate(gActiveEffect.cardId, EFFECT_KIND_TURN);
   if (should == EFFECT_SHOULD_YES)
@@ -353,6 +373,7 @@ void TryActivatingTurnEffects__Replacement(void) {
   TryClearWeaponChangeOnOpponentEndPhase(endedFixedDuelist);
   TryClearGravekeepersInscriptionEndPhase();
   EffectEvent_OnTurnBoundary();
+  NameLock_OnTurnBoundary();
   TheWhiteStoneOfAncients_AgeSentFlags();
   ClearRedDragonArchfiendAttackDeclaredMask();
   ResetTheGrandJupiterEndPhaseFlags();

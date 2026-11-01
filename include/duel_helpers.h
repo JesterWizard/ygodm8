@@ -159,6 +159,8 @@ u8 Duel_FixedMonsterRowForDuelist(u8 fixedDuelist);
 u8 Duel_FixedDuelistForMonsterRow(u8 fixedRow);
 u8 Duel_TurnMonsterRowForDuelist(u8 turnDuelist);
 u8 Duel_TurnDuelistForFixedDuelist(u8 fixedDuelist);
+/* Fixed duelist (DUEL_PLAYER / DUEL_OPPONENT) of a turn duelist (ACTIVE_DUELIST / INACTIVE_DUELIST). */
+u8 Duel_FixedDuelistForTurnDuelist(u8 turnDuelist);
 u8 Duel_TurnDuelistMatchingWhoseTurn(u8 fixedDuelist);
 u8 Duel_CountMonstersOnTurnRow(u8 turnRow);
 u8 Duel_IsFixedMonsterRow(u8 fixedRow);
@@ -261,6 +263,8 @@ u8 Duel_ZoneIsImmuneToSpellEffects(struct DuelCard *zone);
 u8 Duel_SpellMayTargetMonsterZone(struct DuelCard *zone);
 u8 Duel_IsAnyTrapActivationBlocked(void);
 u8 Duel_IsCardActivationBlocked(u16 cardId);
+/* As Duel_IsCardActivationBlocked, for the fixed duelist's own activations (trap responses): that duelist's name lock. */
+u8 Duel_IsCardActivationBlockedFor(u8 fixedDuelist, u16 cardId);
 u8 Duel_DuelistActivationsProtectedFromNegation(u8 fixedDuelist);
 /* True when gTrapEffectData.origin is a spell/trap activation protected from negation. */
 u8 Duel_IsOriginActivationProtectedFromNegation(void);

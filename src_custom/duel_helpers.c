@@ -23,6 +23,7 @@
 #include "duel_status.h"
 #include "effect.h"
 #include "effect_events.h"
+#include "effect_name_lock.h"
 #include "god_card.h"
 #include "mask_of_restrict.h"
 #include "mini_card.h"
@@ -2121,6 +2122,11 @@ u8 Duel_TurnDuelistForFixedDuelist(u8 fixedDuelist)
   return FixedDuelistToTurnDuelist(fixedDuelist);
 }
 
+u8 Duel_FixedDuelistForTurnDuelist(u8 turnDuelist)
+{
+  return TurnDuelistToFixed(turnDuelist);
+}
+
 u8 Duel_TurnDuelistMatchingWhoseTurn(u8 fixedDuelist)
 {
   return (fixedDuelist == DUEL_PLAYER) == (WhoseTurn() == DUEL_PLAYER) ? ACTIVE_DUELIST
@@ -3407,7 +3413,8 @@ u8 Duel_IsAnyTrapActivationBlocked(void)
   return FALSE;
 }
 
-u8 Duel_IsCardActivationBlocked(u16 cardId)
+/* The card-based activation checks (everything except the name lock). Shared by the turn-player and fixed-duelist variants. */
+static u8 IsCardActivationBlockedById(u16 cardId)
 {
   u8 typeGroup;
 
@@ -3446,6 +3453,23 @@ u8 Duel_IsCardActivationBlocked(u16 cardId)
   }
 
   return FALSE;
+}
+
+/* Turn player's activations: the turn player's name lock (NameLock_OnTurnBoundary clears it each turn), then the card checks. */
+u8 Duel_IsCardActivationBlocked(u16 cardId)
+{
+  if (NameLock_IsLocked(TurnDuelistToFixed(ACTIVE_DUELIST), cardId))
+    return TRUE;
+  return IsCardActivationBlockedById(cardId);
+}
+
+/* A fixed duelist's activations (trap responses on the inactive backrow): that duelist's name lock, then the same card checks.
+ * The turn player's lock is not applied. */
+u8 Duel_IsCardActivationBlockedFor(u8 fixedDuelist, u16 cardId)
+{
+  if (NameLock_IsLocked(fixedDuelist, cardId))
+    return TRUE;
+  return IsCardActivationBlockedById(cardId);
 }
 
 u8 Duel_ZoneCannotChangeBattlePosition(const struct DuelCard *zone)

@@ -327,7 +327,10 @@ SKELETON_SPECS = {
     "SK_BANISH": {"keys": {"who", "zone", "count", "filter", "pick", "exact"},
                   "required": {"who", "zone", "count"},
                   "zones": {"MONSTERS", "SPELL_TRAP", "FIELD", "GRAVEYARD"}, "filter": True},
-    "SK_SEARCH": {"keys": {"count", "filter"}, "required": {"count"}, "filter": True},
+    # lock_name (true only; SK_SEARCH only): the card added to the hand cannot be activated, nor its effects, by the controller
+    # for the rest of the turn (Sangan, Witch of the Black Forest). Encoded in a1 as EFFECT_STEP_LOCK_NAME (_skeleton_args);
+    # read by SearchFromDeck (effect_skeleton_ops.c), which calls NameLock_Set (effect_name_lock.c).
+    "SK_SEARCH": {"keys": {"count", "filter", "lock_name"}, "required": {"count"}, "filter": True},
     "SK_ADD_FROM_GY": {"keys": {"count", "filter"}, "required": {"count"}, "filter": True},
     # from_who / to_who (SELF default, OPP): whose Deck / GY / hand the monster comes from, and whose field it goes to
     # (see _summon_duelist). a0 = to_who, s0 = from_who in the low byte of effect_skeleton.h's s0.
@@ -1831,6 +1834,13 @@ def _skeleton_args(step: dict, card_id: str, filters: FilterTable,
         raise SystemExit(f"{where}: missing keys {sorted(missing)}")
 
     a0 = a1 = a2 = s0 = "0"
+    if op == "SK_SEARCH" and "lock_name" in step:
+        if step["lock_name"] is not True:
+            raise SystemExit(f"{where}: lock_name must be true, got {step['lock_name']!r}")
+        # The lock holds one card id per duelist (effect_name_lock.c): a count above 1 would keep only the last card.
+        if not (isinstance(step.get("count"), int) and not isinstance(step.get("count"), bool) and step["count"] == 1):
+            raise SystemExit(f"{where}: lock_name needs count 1, got {step.get('count')!r}")
+        a1 = "EFFECT_STEP_LOCK_NAME"
     if op == "SK_ATK_SCALE":
         a1 = _atk_factor(step, where)
     if op == "SK_CHANGE_POSITION":
@@ -3583,6 +3593,42 @@ GY_IGNITION_REJECTS = [
      "unknown keys ['zone']"),
 ]
 
+# SK_SEARCH "lock_name": (step, fragment of the SystemExit message) for the rejected shapes.
+SEARCH_LOCK_REJECTS = [
+    ({"op": "SK_SEARCH", "count": 1, "lock_name": False}, "lock_name must be true, got False"),
+    ({"op": "SK_SEARCH", "count": 1, "lock_name": "yes"}, "lock_name must be true, got 'yes'"),
+    ({"op": "SK_SEARCH", "count": 1, "lock_name": 1}, "lock_name must be true, got 1"),
+    ({"op": "SK_SEARCH", "count": 2, "lock_name": True}, "lock_name needs count 1, got 2"),
+    ({"op": "SK_SEARCH", "count": "ALL", "lock_name": True}, "lock_name needs count 1, got 'ALL'"),
+    ({"op": "SK_ADD_FROM_GY", "count": 1, "lock_name": True}, "unknown keys ['lock_name']"),
+    ({"op": "SK_DRAW", "who": "SELF", "lock_name": True}, "unknown keys ['lock_name']"),
+    ({"op": "SK_SPECIAL_SUMMON", "from": "DECK", "count": 1, "lock_name": True}, "unknown keys ['lock_name']"),
+]
+
+
+def check_search_lock_name() -> None:
+    """SK_SEARCH "lock_name": true renders the EFFECT_STEP_LOCK_NAME flag in a1; every other value or op is refused."""
+    valid = {"cardId": "SKELETON_SAMPLE", "kind": "SPELL",
+             "steps": [{"op": "SK_SEARCH", "count": 1, "filter": {"card_kind": "MONSTER"}, "lock_name": True}]}
+    text = render_scripts_table([valid], "in-memory search lock_name sample")
+    if "{ EFFECT_SCRIPT_SK_SEARCH, 0, EFFECT_STEP_LOCK_NAME, 1, 0," not in text:
+        raise SystemExit("SK_SEARCH lock_name true must render a1 EFFECT_STEP_LOCK_NAME with count 1")
+    plain = {"cardId": "SKELETON_SAMPLE", "kind": "SPELL",
+             "steps": [{"op": "SK_SEARCH", "count": 1, "filter": {"card_kind": "MONSTER"}}]}
+    if "EFFECT_STEP_LOCK_NAME" in render_scripts_table([plain], "in-memory search without lock_name"):
+        raise SystemExit("SK_SEARCH without lock_name must not render EFFECT_STEP_LOCK_NAME")
+    for step, fragment in SEARCH_LOCK_REJECTS:
+        entry = {"cardId": "SKELETON_SAMPLE", "kind": "SPELL", "steps": [step]}
+        try:
+            render_scripts_table([entry], "in-memory search lock_name rejection")
+        except SystemExit as exc:
+            if fragment not in str(exc):
+                raise SystemExit(f"SK_SEARCH lock_name {step}: message {exc} lacks {fragment!r}")
+            continue
+        raise SystemExit(f"lock_name {step} was accepted; it must be rejected")
+    print(f"search lock_name ok ({len(SEARCH_LOCK_REJECTS)} rejections)")
+
+
 def check_gy_ignition() -> None:
     """GY_IGNITION: the rejected shapes raise with their fragment; the valid shape renders the banish as the first step, the
     row carries EFFECT_CODE_GY_IGNITION with the OPT flag, the gate is EffectCond_SkeletonGate, and the table lists the card."""
@@ -4561,6 +4607,7 @@ def check_skeleton_sample() -> int:
     check_skip_draw_rejections()
     check_control_rejections()
     check_gy_ignition()
+    check_search_lock_name()
     return 0
 
 

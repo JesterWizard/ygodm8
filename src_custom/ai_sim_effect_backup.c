@@ -157,6 +157,8 @@ extern u8 gWeaponChangeSwapCells[20];
 extern u8 gWeaponChangeClearOnEndedFixed;
 /* Batch E: pending Hangman reference, per duel (struct DuelCard *, 4 bytes). */
 extern struct DuelCard *gHangmanSelf;
+/* Name lock (effect_name_lock.c): one card id per fixed duelist, 4 bytes. */
+extern u16 gNameLockCardId[2];
 
 #define AI_SIM_SIZE_ZONE_COUNTERS          0xA
 #define AI_SIM_SIZE_BINDINGS               0x64
@@ -309,6 +311,7 @@ extern struct DuelCard *gHangmanSelf;
 #define AI_SIM_SIZE_WEAPON_CHANGE_SWAP_CELLS 0x14
 #define AI_SIM_SIZE_WEAPON_CHANGE_CLEAR_ON_ENDED_FIXED 0x1
 #define AI_SIM_SIZE_HANGMAN_SELF 0x4
+#define AI_SIM_SIZE_NAME_LOCK_CARD_ID 0x4
 
 static u8 *AiSimEffectBackupOut(u8 *cursor, const void *table, u32 size)
 {
@@ -485,6 +488,7 @@ void AiSimEffectBackup_Save(void)
   b = AiSimEffectBackupOut(b, gWeaponChangeSwapCells, AI_SIM_SIZE_WEAPON_CHANGE_SWAP_CELLS);
   b = AiSimEffectBackupOut(b, &gWeaponChangeClearOnEndedFixed, AI_SIM_SIZE_WEAPON_CHANGE_CLEAR_ON_ENDED_FIXED);
   b = AiSimEffectBackupOut(b, &gHangmanSelf, AI_SIM_SIZE_HANGMAN_SELF);
+  b = AiSimEffectBackupOut(b, gNameLockCardId, AI_SIM_SIZE_NAME_LOCK_CARD_ID);
 }
 
 void AiSimEffectBackup_Restore(void)
@@ -642,4 +646,5 @@ void AiSimEffectBackup_Restore(void)
   b = AiSimEffectBackupIn(b, gWeaponChangeSwapCells, AI_SIM_SIZE_WEAPON_CHANGE_SWAP_CELLS);
   b = AiSimEffectBackupIn(b, &gWeaponChangeClearOnEndedFixed, AI_SIM_SIZE_WEAPON_CHANGE_CLEAR_ON_ENDED_FIXED);
   b = AiSimEffectBackupIn(b, &gHangmanSelf, AI_SIM_SIZE_HANGMAN_SELF);
+  b = AiSimEffectBackupIn(b, gNameLockCardId, AI_SIM_SIZE_NAME_LOCK_CARD_ID);
 }
