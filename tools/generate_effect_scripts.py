@@ -486,6 +486,13 @@ TRIGGER_SPECS = {
                               "EffectCond_SkelStandby", False),
     "ON_END_PHASE": TriggerSpec("MANIFEST", None, (("TRIGGER", "ON_TURN_STANDBY"),),
                                 "EffectCond_SkelEndPhase", False),
+    # Graveyard turn triggers (GY_TRIGGERS): the owner is in a Graveyard, not on the field. GY_STANDBY runs for the new turn
+    # player's Graveyard, GY_END_PHASE for the other one's (the player whose turn just ended). One row per Graveyard copy
+    # (PER_COPY_TRIGGERS). The guards are effect_skeleton_triggers.c GraveyardOwnerGuard.
+    "GY_STANDBY": TriggerSpec("MANIFEST", None, (("TRIGGER", "ON_TURN_STANDBY"),),
+                              "EffectCond_SkelGyStandby", False),
+    "GY_END_PHASE": TriggerSpec("MANIFEST", None, (("TRIGGER", "ON_TURN_STANDBY"),),
+                                "EffectCond_SkelGyEndPhase", False),
     "ON_OPP_ACTIVATE": TriggerSpec("MANIFEST", None, (("TRIGGER", "ON_CARD_ACTIVATE"),),
                                    "EffectCond_SkelOppActivate", True),
     # Monster event triggers (MONSTER_EVENT_TRIGGERS): the card must be a monster, and face-up on the field. ON_ANY_SPELL
@@ -570,6 +577,9 @@ SK_NEGATE_TRIGGERS = frozenset({"ON_OPP_ACTIVATE", "TRAP_ON_OPP_SPELL"})
 # anywhere else it would never be checked.
 REQUIRE_TRIGGERS = frozenset({"ACTIVATE", "IGNITION", "TRAP_ON_ATTACK"}) | TRAP_EVENT_TRIGGERS
 
+# Graveyard turn triggers (GY_STANDBY, GY_END_PHASE): a card in a Graveyard, per copy, on the turn boundary. A step may not move a
+# Graveyard card (the copies' Graveyard positions would shift); see _check_graveyard_trigger_steps.
+GY_TRIGGERS = frozenset({"GY_STANDBY", "GY_END_PHASE"})
 # Monster and Standby triggers whose guard runs the target gate (SkelTargetGate in effect_skeleton_triggers.c): the row
 # fires only when its steps have a target. A row that must fire with no target (its behaviour before the gate) sets
 # "fires_without_target": true, which gives EFFECT_FLAG_FIRES_WITHOUT_TARGET and skips the gate. PERMANENT and RULE are
@@ -577,7 +587,7 @@ REQUIRE_TRIGGERS = frozenset({"ACTIVATE", "IGNITION", "TRAP_ON_ATTACK"}) | TRAP_
 GATED_TRIGGERS = frozenset({"ON_SUMMON", "ON_FLIP", "ON_STANDBY", "ON_END_PHASE", "ON_BATTLE_DESTROYS", "ON_BATTLE_DAMAGE",
                             "ON_ANY_SPELL", "ON_OPP_SUMMON", "ON_OPP_ACTIVATE", "ON_DESTROYED",
                             "ON_BATTLE_DESTROYED", "ON_ATTACK_DECLARED", "ON_ATTACKED", "ON_LP_GAIN", "ON_EFFECT_DAMAGE",
-                            "ON_SENT_TO_GY"})
+                            "ON_SENT_TO_GY"}) | GY_TRIGGERS
 REQUIRE_TRIGGERS = REQUIRE_TRIGGERS | GATED_TRIGGERS
 
 # Trigger rows that carry a trap-window flag. The window check (Effect_TrapAttackWindowShouldActivate) reads
@@ -590,7 +600,7 @@ STAYS_ON_FIELD_TRIGGERS = frozenset({"ACTIVATE", "TRAP_ON_ATTACK"}) | TRAP_EVENT
 # Turn triggers that run once per face-up copy on a side (the Nightmare Wheel loop). The rows get
 # EFFECT_FLAG_PER_COPY; the engine's per-copy loop (effect.c RunPerCopyRow) reads it.
 PER_COPY_TRIGGERS = frozenset({"ON_STANDBY", "ON_END_PHASE", "ON_ANY_SPELL", "ON_OPP_SUMMON", "ON_LP_GAIN",
-                               "ON_EFFECT_DAMAGE"}) | TRAP_EVENT_TRIGGERS
+                               "ON_EFFECT_DAMAGE"}) | GY_TRIGGERS | TRAP_EVENT_TRIGGERS
 
 # Triggers whose "opt" key may be false. IGNITION is once per turn by default; a card whose own cost
 # limits it (Breaker: one counter) sets "opt": false and the row has no EFFECT_FLAG_OPT. Other triggers
@@ -2172,6 +2182,25 @@ def _sent_to_gy_mode(s: dict, where: str) -> int:
     return mode
 
 
+def _check_graveyard_trigger_steps(steps: list, trigger: str, where: str) -> None:
+    """A GY_STANDBY / GY_END_PHASE entry runs once per Graveyard copy, and each copy's Graveyard position is found before its
+    steps run. A step that takes a card out of a Graveyard (SK_BANISH, SK_ADD_FROM_GY, a GRAVEYARD zone or from) would shift
+    the positions of the copies still to be checked, so it is refused for now. Adding a card to a Graveyard (SK_MILL,
+    SK_DISCARD) is allowed: the new card goes on top, above every position already found."""
+    for st in steps:
+        op = st.get("op")
+        if op in ("SK_BANISH", "SK_ADD_FROM_GY"):
+            raise SystemExit(f"{where}: {op} takes cards out of a Graveyard; a {trigger} entry runs per Graveyard copy and "
+                             f"cannot use it yet")
+        sources = []
+        for key in ("zone", "from"):
+            value = st.get(key)
+            sources += [value] if isinstance(value, str) else (value if isinstance(value, list) else [])
+        if "GRAVEYARD" in sources:
+            raise SystemExit(f"{where}: a GRAVEYARD zone or from in {op} takes cards out of a Graveyard; a {trigger} "
+                             f"entry runs per Graveyard copy and cannot use it yet")
+
+
 def _expand_trigger_entry(s: dict, where: str) -> dict:
     """Normalised copy of a trigger entry: effective kind, SHOW_TEXT / SK_DESTROY_SELF / END added."""
     unknown = set(s) - TRIGGER_ENTRY_KEYS
@@ -2255,6 +2284,8 @@ def _expand_trigger_entry(s: dict, where: str) -> dict:
         raise SystemExit(f"{where}: END is appended by the generator; remove it")
     if "SK_NEGATE_ATTACK" in ops and trigger != "TRAP_ON_ATTACK":
         raise SystemExit(f"{where}: SK_NEGATE_ATTACK is only valid in a TRAP_ON_ATTACK entry")
+    if trigger in GY_TRIGGERS:
+        _check_graveyard_trigger_steps(steps, trigger, where)
     for st in steps:
         _check_target_for_trigger(st, trigger, where)
         if st.get("op") == "SK_ATK_SCALE" and st.get("target") == ATTACKER_TARGET:
@@ -3188,6 +3219,10 @@ SKELETON_TRIGGER_SAMPLES = [
      "steps": [{"op": "SK_SEARCH", "count": 1, "filter": {"card_kind": "SPELL_OR_TRAP"}}]},
     {"cardId": "MIRROR_FORCE", "kind": "TRAP", "trigger": "ON_END_PHASE",
      "steps": [{"op": "SK_DISCARD", "who": "OPP", "count": 1}]},
+    {"cardId": "DARKLORD_MARIE", "trigger": "GY_STANDBY",
+     "steps": [{"op": "SK_CHANGE_LP", "who": "SELF", "amount": 200}]},
+    {"cardId": "DARKLORD_MARIE", "trigger": "GY_END_PHASE",
+     "steps": [{"op": "SK_CHANGE_LP", "who": "OPP", "amount": -200}]},
     {"cardId": "SIXTH_SENSE", "kind": "TRAP", "trigger": "TRAP_ON_OPP_TURN_START",
      "steps": [{"op": "SK_DRAW", "who": "SELF", "count": 1}]},
     {"cardId": "DRAGON_CAPTURE_JAR", "kind": "TRAP", "trigger": "TRAP_ON_MY_STANDBY", "stays_on_field": True,
@@ -3998,6 +4033,61 @@ def check_sent_to_gy_and_atk_scale() -> None:
     print(f"ATK scale and sent-to-GY ok ({len(ATK_SCALE_REJECTS)} rejections)")
 
 
+# GY_STANDBY / GY_END_PHASE: a step that takes a card out of a Graveyard is refused (the copies' positions would shift).
+# (entry, fragment of the SystemExit message).
+GY_TRIGGER_REJECTS = [
+    ({"cardId": "DARKLORD_MARIE", "trigger": "GY_STANDBY",
+      "steps": [{"op": "SK_BANISH", "who": "SELF", "zone": "GRAVEYARD", "count": 1}]},
+     "takes cards out of a Graveyard"),
+    ({"cardId": "DARKLORD_MARIE", "trigger": "GY_END_PHASE",
+      "steps": [{"op": "SK_ADD_FROM_GY", "count": 1, "filter": {"card_kind": "MONSTER"}}]},
+     "takes cards out of a Graveyard"),
+    ({"cardId": "DARKLORD_MARIE", "trigger": "GY_STANDBY",
+      "steps": [{"op": "SK_SPECIAL_SUMMON", "from": "GRAVEYARD", "count": 1, "filter": {"card_kind": "MONSTER"}}]},
+     "GRAVEYARD zone or from"),
+    ({"cardId": "DARKLORD_MARIE", "trigger": "GY_END_PHASE",
+      "steps": [{"op": "SK_SPECIAL_SUMMON", "from": ["HAND", "GRAVEYARD"], "count": 1,
+                 "filter": {"card_kind": "MONSTER"}}]},
+     "GRAVEYARD zone or from"),
+]
+
+
+def check_graveyard_triggers() -> None:
+    """GY_STANDBY / GY_END_PHASE: the rejected shapes raise with their fragment; the samples register one per-copy row on
+    the ON_TURN_STANDBY event with the side's guard and no OPT flag; SK_MILL and SK_CHANGE_LP are accepted."""
+    for entry, fragment in GY_TRIGGER_REJECTS:
+        try:
+            render_scripts_table([entry], "in-memory GY trigger rejection")
+        except SystemExit as exc:
+            if fragment not in str(exc):
+                raise SystemExit(f"GY trigger {entry['trigger']}: message {exc} lacks {fragment!r}")
+            continue
+        raise SystemExit(f"GY trigger {entry['trigger']} was accepted; it must be rejected")
+    accepted = render_scripts_table([
+        {"cardId": "DARKLORD_MARIE", "trigger": "GY_END_PHASE",
+         "steps": [{"op": "SK_MILL", "who": "BOTH", "count": 1}, {"op": "SK_CHANGE_LP", "who": "SELF", "amount": 100}]},
+    ], "in-memory GY trigger sample")
+    if "EFFECT_SCRIPT_SK_MILL" not in accepted:
+        raise SystemExit("GY trigger sample with SK_MILL did not render")
+    rows, _ = build_registry_rows({"scripts": [s for s in SKELETON_TRIGGER_SAMPLES if s["trigger"] in GY_TRIGGERS],
+                                   "effects": []})
+    want = {"GY_STANDBY": "EffectCond_SkelGyStandby", "GY_END_PHASE": "EffectCond_SkelGyEndPhase"}
+    seen = set()
+    for row in rows:
+        sample = [s for s in SKELETON_TRIGGER_SAMPLES if s["trigger"] in GY_TRIGGERS][row.script_index]
+        trigger = sample["trigger"]
+        seen.add(trigger)
+        if row.condition != want[trigger]:
+            raise SystemExit(f"{trigger} row condition {row.condition}, want {want[trigger]}")
+        if row.code != "EFFECT_EVENT_ON_TURN_STANDBY" or "EFFECT_FLAG_PER_COPY" not in row.flags:
+            raise SystemExit(f"{trigger} row must be ON_TURN_STANDBY and per copy: {row.code} {row.flags}")
+        if "EFFECT_FLAG_OPT" in row.flags:
+            raise SystemExit(f"{trigger} row must not carry EFFECT_FLAG_OPT (it is per copy, once a turn)")
+    if seen != GY_TRIGGERS:
+        raise SystemExit(f"GY trigger samples registered {sorted(seen)}, want {sorted(GY_TRIGGERS)}")
+    print(f"graveyard trigger rules ok ({len(GY_TRIGGER_REJECTS)} rejections, {len(seen)} triggers)")
+
+
 def check_monster_event_rows() -> None:
     """Each new trigger's sample renders one row with its event code and per-copy flag; EVENT, EVENT_CONTROLLER and the
     types mask render."""
@@ -4317,6 +4407,7 @@ def check_skeleton_sample() -> int:
           f"{sum(len(TRIGGER_SPECS[t].rows) for t in triggers)} registry rows)")
 
     check_delayed_destroy_rejections()
+    check_graveyard_triggers()
     check_include_face_down_rejections()
     check_turn_stage_and_gate_rules()
     check_cost_rejections()

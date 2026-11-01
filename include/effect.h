@@ -110,6 +110,10 @@ struct EffectCtx {
   struct DuelCard *zone;
   const struct Effect *effect; /* row being run */
   u8 copyIndex; /* EFFECT_FLAG_PER_COPY rows: 0-based face-up copy being checked; 0 otherwise */
+  /* Graveyard trigger (GY_STANDBY / GY_END_PHASE): the fixed duelist whose Graveyard holds the owner, and the owner's index
+   * there (0 = bottom). 0xFF for every other context. A guard that finds the owner sets them; ResolveController uses gyFixed. */
+  u8 gyFixed;
+  u8 gyIndex;
 };
 
 /* Distinct from EffectCondFn / EffectOpFn in effect_conditions.h / effect_ops.h. */

@@ -282,6 +282,10 @@ struct EffectRunCtx {
   struct EffectLastCard *last;
   /* PRIOR COUNT storage, owned by the run like last. NULL in a context that only counts (the target gate). */
   struct EffectPriorCount *prior;
+  /* The graveyard position of a GY trigger run (copied from EffectCtx.gyFixed / gyIndex); 0xFF when the run is not a
+   * Graveyard trigger. */
+  u8 gyFixed;
+  u8 gyIndex;
 };
 
 /* Clears last to "no card". */
@@ -458,6 +462,10 @@ u8 EffectCond_SkelSelfSummoned(struct EffectCtx *ctx);
 u8 EffectCond_SkelSelfSentToGy(struct EffectCtx *ctx);
 u8 EffectCond_SkelStandby(struct EffectCtx *ctx);
 u8 EffectCond_SkelEndPhase(struct EffectCtx *ctx);
+/* Graveyard triggers (GY_STANDBY, GY_END_PHASE): the owner is in a Graveyard; the per-copy index is the copy's Graveyard
+ * position. ON_TURN_STANDBY events only. Set ctx->gyFixed / gyIndex and run the target gate. */
+u8 EffectCond_SkelGyStandby(struct EffectCtx *ctx);
+u8 EffectCond_SkelGyEndPhase(struct EffectCtx *ctx);
 u8 EffectCond_SkelOppActivate(struct EffectCtx *ctx);
 u8 EffectCond_SkelPermanent(struct EffectCtx *ctx);
 /* Monster event triggers (monsters only; a face-up copy on the field): any Spell activation (per copy), the battle this card

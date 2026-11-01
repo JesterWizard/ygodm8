@@ -164,6 +164,14 @@ static u8 ResolveController(struct EffectCtx *ctx, struct DuelCard **outZone)
   struct DuelCard *zone = NULL;
   u8 row;
 
+  /* A Graveyard trigger (GY_STANDBY / GY_END_PHASE): the owner is in a Graveyard, so there is no zone, and the duelist is the
+   * fixed one the guard found (the new turn player for a Standby, the player whose turn ended for an End Phase). The
+   * event's controller is not used here, so the End Phase side is not mistaken for the Standby side. */
+  if (ctx->gyFixed <= DUEL_OPPONENT) {
+    *outZone = NULL;
+    return TurnDuelistOfFixed(ctx->gyFixed);
+  }
+
   switch (ctx->kind) {
   case EFFECT_KIND_SPELL:
     controller = ACTIVE_DUELIST;
@@ -240,6 +248,8 @@ u8 Effect_ScriptRunFor(struct EffectCtx *ctx, const struct EffectScript **outScr
   run->source = zone;
   run->last = NULL;
   run->prior = NULL;
+  run->gyFixed = ctx->gyFixed;
+  run->gyIndex = ctx->gyIndex;
   SetRunAttackerFromEvent(run, ctx);
   SetRunEvent(run, ctx);
   *outScript = script;
@@ -272,6 +282,8 @@ enum DuelActionResult EffectOp_RunScript(struct EffectCtx *ctx)
   run.last = &last;
   EffectPriorCount_Clear(&prior);
   run.prior = &prior;
+  run.gyFixed = ctx->gyFixed;
+  run.gyIndex = ctx->gyIndex;
   SetRunAttackerFromEvent(&run, ctx);
   SetRunEvent(&run, ctx);
   SetRunLastCard(&run, ctx);
@@ -567,6 +579,8 @@ static void InitCtxActivate(struct EffectCtx *ctx, u16 cardId, u8 kind, const st
   ctx->zone = NULL;
   ctx->effect = e;
   ctx->copyIndex = 0;
+  ctx->gyFixed = 0xFF;
+  ctx->gyIndex = 0xFF;
 }
 
 static void InitCtxEvent(struct EffectCtx *ctx, const struct Effect *e, const struct EffectEvent *ev)
@@ -579,6 +593,8 @@ static void InitCtxEvent(struct EffectCtx *ctx, const struct Effect *e, const st
   ctx->zone = ev != NULL ? ev->zone : NULL;
   ctx->effect = e;
   ctx->copyIndex = 0;
+  ctx->gyFixed = 0xFF;
+  ctx->gyIndex = 0xFF;
 }
 
 /* Lookups run on the build-time tables above: no RAM index, no lazy init. */

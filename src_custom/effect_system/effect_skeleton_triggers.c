@@ -6,6 +6,7 @@
 #include "effect_events.h"
 #include "effect_scripts.h"
 #include "effect_skeleton.h"
+#include "expanded_graveyard.h"
 #include "imperial_order.h"
 #include "world_suppression.h"
 
@@ -178,6 +179,55 @@ u8 EffectCond_SkelEndPhase(struct EffectCtx *ctx)
     return FALSE;
   ctx->zone = zone;
   return SkelTargetGate(ctx);
+}
+
+static u8 OtherFixedDuelist(u8 fixedDuelist);
+
+/* GY_STANDBY / GY_END_PHASE (ON_TURN_STANDBY, the turn boundary). The owner is in a Graveyard, not on the field, so the guard
+ * counts the owner's Graveyard copies of one fixed duelist, bottom to top (GraveyardExpand_GetCardAt, index 0 = bottom). The
+ * copyIndex-th copy is the one this run is for (per copy, RunPerCopyRow). The guard sets ctx->gyFixed / gyIndex, leaves
+ * ctx->zone NULL (ResolveController reads gyFixed), and then runs the target gate.
+ * The side: GY_STANDBY is the new turn player (the event's controller, a fixed duelist); GY_END_PHASE is the other one, the
+ * player whose turn just ended. The Graveyard is not negated by Imperial Order or World Suppression (no field zone). */
+static u8 GraveyardOwnerGuard(struct EffectCtx *ctx, u8 fixedDuelist)
+{
+  u16 owner = ctx->effect->cardId;
+  u8 count = GraveyardExpand_GetCount(fixedDuelist);
+  u8 skip = ctx->copyIndex;
+  u8 i;
+
+  for (i = 0; i < count; i++) {
+    if (GraveyardExpand_GetCardAt(fixedDuelist, i) != owner)
+      continue;
+    if (skip == 0) {
+      ctx->gyFixed = fixedDuelist;
+      ctx->gyIndex = i;
+      ctx->zone = NULL;
+      return SkelTargetGate(ctx);
+    }
+    skip--;
+  }
+  return FALSE;
+}
+
+/* GY_STANDBY: the owner is in the Graveyard of the duelist whose turn starts (the event's controller). */
+u8 EffectCond_SkelGyStandby(struct EffectCtx *ctx)
+{
+  const struct EffectEvent *ev = ctx->event;
+
+  if (ctx->effect == NULL || ctx->effect->cardId == CARD_NONE || ev == NULL || ev->controller > DUEL_OPPONENT)
+    return FALSE;
+  return GraveyardOwnerGuard(ctx, ev->controller);
+}
+
+/* GY_END_PHASE: the owner is in the Graveyard of the duelist whose turn just ended (the other fixed duelist). */
+u8 EffectCond_SkelGyEndPhase(struct EffectCtx *ctx)
+{
+  const struct EffectEvent *ev = ctx->event;
+
+  if (ctx->effect == NULL || ctx->effect->cardId == CARD_NONE || ev == NULL || ev->controller > DUEL_OPPONENT)
+    return FALSE;
+  return GraveyardOwnerGuard(ctx, OtherFixedDuelist(ev->controller));
 }
 
 /* ON_CARD_ACTIVATE (spell / trap): the owner must be face-up on the duelist who did not activate. */

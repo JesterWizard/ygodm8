@@ -3220,5 +3220,7 @@ u8 EffectFilter_MatchCardOwnedBy(u8 filterIndex, u16 cardId, const struct DuelCa
   run.eventParam = 0;
   run.last = NULL;
   run.prior = NULL;
+  run.gyFixed = 0xFF;
+  run.gyIndex = 0xFF;
   return EffectFilter_MatchCard(filterIndex, cardId, zone, &run);
 }

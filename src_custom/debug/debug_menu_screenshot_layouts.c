@@ -1244,3 +1244,34 @@ const struct TimedDuelLayout sScreenshotLayout_Fenrir APPEND_RODATA = {
   2,
   CARD_NONE,
 };
+
+/* DARKLORD MARIE (--layout 48): Darklord Marie is in the player's Graveyard under Kuriboh (graveyard[0] holds Marie, then Kuriboh
+ * on top), so Marie is not the top card. Both boards and hands are empty; both Decks keep their cards. turnNumber 2: the layout
+ * starts on the player's turn, and that turn's Standby runs at the start (TryActivatingTurnEffects in PlayerTurnMain), so Marie
+ * heals once right away: "Darklord Marie was activated" then "Gain 200 LP ...", the player goes 8000 -> 8200. Inputs: wait 900,
+ * A (banner), A to step through the two popups, B, DOWN, A (turn end), then A through the AI's turn; the next player Standby
+ * heals again (+200). The AI's own turn can change the player's LP (its random draw), so read the LP just before and after the
+ * Standby popups. Check the Standby runs although the layout skips the player's Draw Phase. */
+
+const struct TimedDuelLayout sScreenshotLayout_DarklordMarie APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { DARKLORD_MARIE, KURIBOH, CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+};

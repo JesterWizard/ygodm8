@@ -3278,6 +3278,12 @@ static const struct EffectScriptStep sEVIL_HERO_NEOS_LORDSteps[] __attribute__((
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
+static const struct EffectScriptStep sDARKLORD_MARIESteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_CHANGE_LP, EFFECT_WHO_SELF, 0, 0, 200, 0 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
 static const struct EffectScript sEffectScripts[] __attribute__((section(".text"))) = {
   {
     ONE_DAY_OF_PEACE,
@@ -8690,5 +8696,17 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     0,
     0,
     4,
+  },
+  {
+    DARKLORD_MARIE,
+    EFFECT_KIND_PERMANENT,
+    ARRAY_COUNT(sDARKLORD_MARIESteps),
+    sDARKLORD_MARIESteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+    0,
+    0,
+    0,
   },
 };

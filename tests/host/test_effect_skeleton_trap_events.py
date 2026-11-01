@@ -165,7 +165,7 @@ class TestTrapEventSpecs(unittest.TestCase):
                                 capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, msg=result.stdout + result.stderr)
         self.assertIn("trap event rejections ok (10 cases)", result.stdout)
-        self.assertIn("trigger samples ok (31 triggers", result.stdout)  # S4b adds a PERMANENT sample; S7b adds ON_FLIP; LPG1 adds ON_LP_GAIN and ON_EFFECT_DAMAGE; STG1 adds ON_SENT_TO_GY
+        self.assertIn("trigger samples ok (33 triggers", result.stdout)  # S4b adds a PERMANENT sample; S7b adds ON_FLIP; LPG1 adds ON_LP_GAIN and ON_EFFECT_DAMAGE; STG1 adds ON_SENT_TO_GY
 
 
 class TestPilotManifest(unittest.TestCase):

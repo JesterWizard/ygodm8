@@ -213,6 +213,8 @@ In a trigger entry, any other key is rejected. Entries carry no `comment`: desig
 | `ON_BATTLE_DESTROYED` | Monster, Spell, Trap | Owner destroyed in battle (`battle_damage_hooks.c`) | `EffectCond_SkelSelfEvent`, then the target gate (`SkelTargetGate`, [Target gate](#target-gate)) | 1 `TRIGGER ON_BATTLE_DESTROY` | only with `opt` |
 | `ON_SENT_TO_GY` | Monster, Spell, Trap (kind per manifest) | The owner was sent to the Graveyard: `EFFECT_EVENT_ON_SENT_TO_GY` (`EffectEvent_EmitSentToGraveyard` from `ClearZone`, or `EffectEvent_EmitSentToGraveyardId` for a Deck mill). Not a banish, a return to the Deck or hand, or a move ([Sent to the Graveyard](#sent-to-the-graveyard)) | `EffectCond_SkelSelfSentToGy`: the event names the owner, the optional `from` / `cause` bits (the row's `summonMode` byte) match `ev.flags`, `ctx->zone` is NULL (the controller is the owner), then the target gate | 1 `TRIGGER ON_SENT_TO_GY` | only with `opt`; a card may not also carry `ON_DESTROYED` or `ON_BATTLE_DESTROYED` (both fire on the same destruction) || `ON_STANDBY` | Any (kind per manifest) | Turn boundary (`EffectEvent_OnTurnBoundary`, from `TryActivatingTurnEffects`). Fires for the duelist whose turn starts | `EffectCond_SkelStandby`: a face-up-for-effects copy on that duelist's side, and not negated by Imperial Order (or, for a Field Spell, World Suppression). One run per copy (see [per-copy rows](#per-copy-turn-rows)), then the target gate (`SkelTargetGate`, [Target gate](#target-gate)) | 1 `TRIGGER ON_TURN_STANDBY` with `EFFECT_FLAG_PER_COPY` | only with `opt` |
 | `ON_END_PHASE` | Any (kind per manifest) | Same turn-boundary event. Fires for the duelist whose turn just ended | `EffectCond_SkelEndPhase`: as `ON_STANDBY`, on the other side. One run per copy, then the target gate (`SkelTargetGate`, [Target gate](#target-gate)) | 1 `TRIGGER ON_TURN_STANDBY` with `EFFECT_FLAG_PER_COPY` | only with `opt` |
+| `GY_STANDBY` | Any (kind per manifest; a monster in practice) | Same turn-boundary event. Fires for the duelist whose turn starts, for each copy of the card in that duelist's Graveyard (bottom to top) | `EffectCond_SkelGyStandby`: the owner is in the Graveyard of the event's controller (the new turn player). The guard sets `ctx->gyFixed` / `gyIndex` and leaves `ctx->zone` NULL, then the target gate. See [Graveyard triggers](#graveyard-triggers) | 1 `TRIGGER ON_TURN_STANDBY` with `EFFECT_FLAG_PER_COPY` | no `opt` (the row is for every turn) |
+| `GY_END_PHASE` | Any (kind per manifest) | Same turn-boundary event. Fires for the Graveyard copies of the duelist whose turn just ended | `EffectCond_SkelGyEndPhase`: as `GY_STANDBY`, on the other fixed duelist. One run per copy, then the target gate | 1 `TRIGGER ON_TURN_STANDBY` with `EFFECT_FLAG_PER_COPY` | no `opt` |
 | `ON_OPP_ACTIVATE` | Any (kind per manifest) | `EFFECT_EVENT_ON_CARD_ACTIVATE`, emitted only in `ActivateSpellEffect` (`spell_effect_hooks.c`) | `EffectCond_SkelOppActivate`: owner face-up for effects on the side that did not activate, then the target gate (`SkelTargetGate`, [Target gate](#target-gate)) | 1 `TRIGGER ON_CARD_ACTIVATE` | always |
 | `ON_ANY_SPELL` | Monster only | A Spell is activated by either duelist (`EFFECT_EVENT_ON_CARD_ACTIVATE`, `EFFECT_EVENT_ACTIVATE_SPELL`). Every face-up copy fires | `EffectCond_SkelAnySpell`: a face-up copy on either monster row (per copy), then the target gate (`SkelTargetGate`, [Target gate](#target-gate)) | 1 `TRIGGER ON_CARD_ACTIVATE`, per copy | only with `opt` |
 | `ON_BATTLE_DESTROYS` | Monster only | This card destroyed a monster by battle and survived (`EFFECT_EVENT_ON_BATTLE_DESTROYS`, the event's zone is this card) | `EffectCond_SkelBattleDestroys`: the event names this card, and it is face-up, then the target gate (`SkelTargetGate`, [Target gate](#target-gate)) | 1 `TRIGGER ON_BATTLE_DESTROYS` | only with `opt` |
@@ -337,6 +339,25 @@ The ATTACKER amount (`EFFECT_LP_ATTACKER`, see [Skeleton ops](#skeleton-ops)) do
 
 When the registry handles an IGNITION, `ActivateMonsterEffectBody` (`monster_effect_hooks.c`, ~1477–1479) calls `MarkMonsterEffectUsed(zone)`. That function (`monster_effect_usage.c`) sets `effectUsedThisTurn` for once-per-turn usage and sets `isLocked` when `gCardLockAfterActivation_Hook[cardId]` is 1. A locked monster cannot attack that turn. The entry does not need a step for this; it comes from the card's lock hook.
 
+#### Graveyard triggers
+
+`GY_STANDBY` and `GY_END_PHASE` are the Standby and End Phase triggers for a card in a Graveyard. The event is the same turn boundary (`EFFECT_EVENT_ON_TURN_STANDBY`), but the owner is not on the field, so there is no zone to read:
+
+- The guard (`GraveyardOwnerGuard`, `effect_skeleton_triggers.c`) counts the owner's copies in one fixed duelist's Graveyard with `GraveyardExpand_GetCount` / `GraveyardExpand_GetCardAt` (index 0 = bottom). The copy the run is for is the `copyIndex`-th one, so the loop in `RunPerCopyRow` ([Per-copy turn rows](#per-copy-turn-rows)) gives one run per Graveyard copy.
+- `GY_STANDBY` looks in the event's controller's Graveyard (the new turn player). `GY_END_PHASE` looks in the other fixed duelist's (the player whose turn just ended).
+- The guard sets `ctx->gyFixed` and `ctx->gyIndex`. `ResolveController` (`effect.c`) reads `gyFixed` first: with no zone, the controller is that fixed duelist. Without this, an End Phase run would take the event's controller, which is the other duelist. `EffectRunCtx` carries both fields (`gyFixed`, `gyIndex`, 0xFF when the run is not a Graveyard trigger).
+- Imperial Order and World Suppression do not negate a Graveyard trigger (the owner is not on the field).
+- A step may not take a card out of a Graveyard. The generator refuses `SK_BANISH`, `SK_ADD_FROM_GY`, and any `zone` or `from` of `GRAVEYARD` in a `GY_*` entry (`_check_graveyard_trigger_steps`). Taking a card out would shift the positions of the copies not yet checked. Adding a card (`SK_MILL`, `SK_DISCARD`) is allowed, since it lands above every position already found.
+- The guard counts the Graveyard again for each copy, so the next copy sees what the previous copy's steps did. Only additions reach it (see above), so no copy's position moves.
+
+Example (Darklord Marie, which heals 200 LP in her owner's Standby while she is in the Graveyard):
+
+```json
+{"cardId": "DARKLORD_MARIE", "trigger": "GY_STANDBY", "steps": [{"op": "SK_CHANGE_LP", "who": "SELF", "amount": 200}]}
+```
+
+The legacy Graveyard turn scan (`ScanTurnEffectGraveyard__Hook`, `turn_effect_hooks.c`) reads only the top card of each Graveyard, so a card under another card does not run there. A `GY_*` row runs for every copy in the Graveyard, not only the top card.
+
 ### What the generator adds
 
 | Added | When | Notes |
@@ -345,7 +366,7 @@ When the registry handles an IGNITION, `ActivateMonsterEffectBody` (`monster_eff
 | `SK_DESTROY_SELF` (after your steps) | `ACTIVATE` entries without `stays_on_field` | Destroys the spell or trap that resolved (`run->source`). Writing it by hand is rejected |
 | `END` (last) | Every entry | Writing `END` by hand is rejected |
 | `EFFECT_FLAG_OPT` | `opt: true`, IGNITION (unless `opt: false`), ON_OPP_ACTIVATE | Keyed per script entry, so a card's two entries have separate marks ([Two effects on one card](#two-effects-on-one-card)) |
-| `EFFECT_FLAG_PER_COPY` | ON_STANDBY and ON_END_PHASE rows | Runs the row once per face-up copy ([Per-copy turn rows](#per-copy-turn-rows)) |
+| `EFFECT_FLAG_PER_COPY` | ON_STANDBY, ON_END_PHASE, GY_STANDBY and GY_END_PHASE rows | Runs the row once per face-up copy (or, for the GY triggers, per Graveyard copy) ([Per-copy turn rows](#per-copy-turn-rows), [Graveyard triggers](#graveyard-triggers)) |
 | `EFFECT_FLAG_STAYS_ON_FIELD` | ACTIVATE entry with `stays_on_field: true` | Read by `Effect_CardStaysOnField` ([Continuous skeleton spells](#continuous-skeleton-spells)) |
 | `EffectCond_*` and `EffectOp_RunScript` | Every trigger row | The `condition` and `operation` symbols of the row |
 | Filter table row | Each distinct `filter` | Deduplicated into `sEffectFilters[]` (`typeMask` holds the `types` bits). Index 0 matches any non-empty card |
