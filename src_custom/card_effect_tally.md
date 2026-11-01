@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `923` effects
+- `922` effects
 
 ## Tally
 
@@ -722,7 +722,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Herald Of The Arc Light` | `src_custom/activated_effects/herald_of_the_arc_light.c` |
 | `activated_effects` | `Herald Of Ulimateness` | `src_custom/activated_effects/herald_of_ulimateness.c` |
 | `trap_effects` | `Hunting Instinct` | `src_custom/trap_effects/hunting_instinct.c` |
-| `trap_effects` | `Icarus Attack` | `src_custom/trap_effects/icarus_attack.c` |
 | `activated_effects` | `Junk Synchron` | `src_custom/activated_effects/junk_synchron.c` |
 | `spell_effects` | `Level Tuning` | `src_custom/spell_effects/level_tuning.c` |
 | `activated_effects` | `Leviair The Sea Dragon` | `src_custom/activated_effects/leviair_the_sea_dragon.c` |

@@ -340,7 +340,7 @@ class B3bTallyTests(unittest.TestCase):
 class B3bLayoutTests(unittest.TestCase):
     def test_royal_magical_library_layout_is_the_twenty_first_entry(self):
         table = _read(MECH_TABLE)
-        self.assertEqual(table.count("MECHANICS_TUTORIAL_ENTRY("), 38)  # B2 appends Gladiator Beast's Battle Gladius (--layout 38). B1 appends Dragon's Mirror (--layout 37). C4b appends MST (--layout 35) and Kaibaman (--layout 36). S8 appends Tornado Bird (--layout 34). S7b appends Wild Nature's Release (--layout 33)  # S7a appends White-Horned Dragon (--layout 32). S6b appends Paladin (--layout 31). S4a appends two entries after it; S4b two more; B4 one more; S5a one more; S5b one more
+        self.assertEqual(table.count("MECHANICS_TUTORIAL_ENTRY("), 39)  # B2 appends Gladiator Beast's Battle Gladius (--layout 38). B1 appends Dragon's Mirror (--layout 37). C4b appends MST (--layout 35) and Kaibaman (--layout 36). S8 appends Tornado Bird (--layout 34). S7b appends Wild Nature's Release (--layout 33)  # S7a appends White-Horned Dragon (--layout 32). S6b appends Paladin (--layout 31). S4a appends two entries after it; S4b two more; B4 one more; S5a one more; S5b one more
         names = re.findall(r"MECHANICS_TUTORIAL_ENTRY\((\w+),", table)
         self.assertEqual(names[20], "sScreenshotLayout_RoyalMagicalLibrary")
         self.assertIn("sShot_Title_RoyalMagicalLibrary, NULL, NULL, CARD_NONE)", table)

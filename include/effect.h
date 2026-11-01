@@ -30,6 +30,7 @@ enum EffectFlag {
   EFFECT_FLAG_FIRES_WITHOUT_TARGET = 1 << 4, /* monster / Standby trigger rows whose guard skips the target gate (fires with no target, as before the gate) */
   EFFECT_FLAG_NEGATES_ATTACK = 1 << 5, /* TRAP_ON_ATTACK rows with SK_NEGATE_ATTACK: the window cancels the attack. Other window rows run after it goes on */
   EFFECT_FLAG_ATTACK_AFTER_DAMAGE = 1 << 6, /* ON_ATTACKED rows with "timing": "AFTER_DAMAGE": run after the battle, not before it */
+  EFFECT_FLAG_MANUAL_TRAP = 1 << 7, /* ACTIVATE row of kind TRAP: the player activates the Set trap from their backrow (TRAP_MANUAL_ACTIVATE); never offered in a trap window */
 };
 
 /* Most copies a per-copy row visits: both backrows and both monster rows of one side (5 + 5 zones). */
@@ -151,6 +152,15 @@ u8 Effect_ScriptRunFor(struct EffectCtx *ctx, const struct EffectScript **outScr
 
 /* Activate: run ACTIVATE effects for cardId+kind (cond→cost→target→op). */
 u8 Effect_TryActivate(u16 cardId, u8 kind);
+
+/* TRUE if any registry row of cardId has EFFECT_FLAG_MANUAL_TRAP (a Trap the player activates from their backrow). */
+u8 Effect_HasManualTrap(u16 cardId);
+/* Manual Trap activation (TRAP_MANUAL_ACTIVATE): runs only the EFFECT_FLAG_MANUAL_TRAP rows of cardId, with ctx.zone
+ * set to zone, so the controller and the face-up flip come from the zone's row. Returns EFFECT_DISPATCH_* (LEGACY when
+ * cardId has no manual row). */
+u8 Effect_TryActivateManualTrap(u16 cardId, struct DuelCard *zone);
+/* Query for a manual Trap in zone: the MANUAL_TRAP rows' OPT and gate, with ctx.zone set to zone. Returns EFFECT_SHOULD_*. */
+u8 Effect_QueryManualTrap(u16 cardId, struct DuelCard *zone);
 
 /* Query: YES/NO/LEGACY for menu / shouldActivate. */
 u8 Effect_QueryShouldActivate(u16 cardId, u8 kind);

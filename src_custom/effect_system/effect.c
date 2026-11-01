@@ -631,6 +631,8 @@ u8 Effect_TryActivate(u16 cardId, u8 kind)
       continue;
     if (e->type != EFFECT_TYPE_ACTIVATE || e->code != EFFECT_CODE_ACTIVATE)
       continue;
+    if (e->flags & EFFECT_FLAG_MANUAL_TRAP)
+      continue; /* run only by Effect_TryActivateManualTrap (TRAP_MANUAL_ACTIVATE) */
 
     found = TRUE;
     InitCtxActivate(&ctx, cardId, kind, e);
@@ -665,9 +667,95 @@ u8 Effect_QueryShouldActivate(u16 cardId, u8 kind)
       continue;
     if (e->type != EFFECT_TYPE_ACTIVATE)
       continue;
+    if (e->flags & EFFECT_FLAG_MANUAL_TRAP)
+      continue; /* queried only by Effect_QueryManualTrap */
 
     found = TRUE;
     InitCtxActivate(&ctx, cardId, kind, e);
+    if (!EffectPassesCondition(e, &ctx))
+      return EFFECT_SHOULD_NO;
+  }
+
+  return found ? EFFECT_SHOULD_YES : EFFECT_SHOULD_LEGACY;
+}
+
+u8 Effect_HasManualTrap(u16 cardId)
+{
+  u16 i;
+
+  if (cardId == CARD_NONE)
+    return FALSE;
+
+  for (i = CardIndexLowerBound(cardId);
+       i < EFFECT_REGISTRY_COUNT && sEffectRegistry[i].cardId == cardId; i++) {
+    if (sEffectRegistry[i].flags & EFFECT_FLAG_MANUAL_TRAP)
+      return TRUE;
+  }
+  return FALSE;
+}
+
+/* The manual Trap rows of cardId (kind TRAP, ACTIVATE, EFFECT_FLAG_MANUAL_TRAP). zone is the Trap's backrow zone: it
+ * sets the controller (ResolveController) and the face-up flip (EffectOp_RunScript). */
+u8 Effect_TryActivateManualTrap(u16 cardId, struct DuelCard *zone)
+{
+  u16 i;
+  u8 found = FALSE;
+  u8 cancelled = FALSE;
+  struct EffectCtx ctx;
+
+  if (cardId == CARD_NONE)
+    return EFFECT_DISPATCH_LEGACY;
+
+  for (i = CardIndexLowerBound(cardId);
+       i < EFFECT_REGISTRY_COUNT && sEffectRegistry[i].cardId == cardId; i++) {
+    const struct Effect *e = &sEffectRegistry[i];
+    enum DuelActionResult result;
+
+    if (e->kind != EFFECT_KIND_TRAP)
+      continue;
+    if (e->type != EFFECT_TYPE_ACTIVATE || e->code != EFFECT_CODE_ACTIVATE)
+      continue;
+    if (!(e->flags & EFFECT_FLAG_MANUAL_TRAP))
+      continue;
+
+    found = TRUE;
+    InitCtxActivate(&ctx, cardId, EFFECT_KIND_TRAP, e);
+    ctx.zone = zone;
+    result = EffectRunPipeline(e, &ctx);
+    if (result == DUEL_ACTION_CANCELLED)
+      cancelled = TRUE;
+    if (result == DUEL_ACTION_BLOCKED && !gHideEffectText)
+      PlayMusic(SFX_FORBIDDEN);
+  }
+
+  if (!found)
+    return EFFECT_DISPATCH_LEGACY;
+  return cancelled ? EFFECT_DISPATCH_CANCELLED : EFFECT_DISPATCH_HANDLED;
+}
+
+u8 Effect_QueryManualTrap(u16 cardId, struct DuelCard *zone)
+{
+  u16 i;
+  struct EffectCtx ctx;
+  u8 found = FALSE;
+
+  if (cardId == CARD_NONE)
+    return EFFECT_SHOULD_NO;
+
+  for (i = CardIndexLowerBound(cardId);
+       i < EFFECT_REGISTRY_COUNT && sEffectRegistry[i].cardId == cardId; i++) {
+    const struct Effect *e = &sEffectRegistry[i];
+
+    if (e->kind != EFFECT_KIND_TRAP)
+      continue;
+    if (e->type != EFFECT_TYPE_ACTIVATE)
+      continue;
+    if (!(e->flags & EFFECT_FLAG_MANUAL_TRAP))
+      continue;
+
+    found = TRUE;
+    InitCtxActivate(&ctx, cardId, EFFECT_KIND_TRAP, e);
+    ctx.zone = zone;
     if (!EffectPassesCondition(e, &ctx))
       return EFFECT_SHOULD_NO;
   }

@@ -974,3 +974,33 @@ const struct TimedDuelLayout sScreenshotLayout_GladiatorBeastsBattleGladius APPE
   2,
   CARD_NONE,
 };
+
+/* ICARUS ATTACK (--layout 39): Icarus Attack is face-down (Set) in the player's backrow, column 0 (board row 3, col 0).
+ * Harpie Lady (ATK 1300 / DEF 1400, TYPE_WINGED_BEAST) is face-up in the player's monster row (board row 2, col 0): the one
+ * Winged Beast the tribute can pick. The opponent has two face-up monsters, Kuriboh (board row 1, col 0) and Gravekeeper's
+ * Guard (board row 1, col 1), and no backrow. turnNumber 2. Inputs: move the cursor to the player's backrow (col 0) and press
+ * A on the Set Icarus Attack to activate it; then pick Harpie Lady for the tribute, then pick one card on the field for each
+ * of the two destroys. Expect: Harpie Lady goes to the Graveyard as the tribute, the two picked cards are destroyed, and
+ * Icarus Attack goes to the Graveyard. */
+const struct TimedDuelLayout sScreenshotLayout_IcarusAttack APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(KURIBOH), TD_ATK(GRAVEKEEPERS_GUARD), TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(HARPIE_LADY), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_SET(ICARUS_ATTACK), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+};

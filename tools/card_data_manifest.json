@@ -36951,10 +36951,10 @@
       "password": [5, 3, 5, 6, 7, 0, 9, 5],
       "description": {
         "symbol": "gDescription_IcarusAttack",
-        "pages": "Tribute 1 Winged Beast-Type monster, then target 2 cards on the field; destroy them."
+        "pages": "Tribute 1 Winged Beast-Type monster you control, then target 2 cards on the field; destroy them."
       },
       "effect_texts": {
-        "popup_1": "Tribute 1 Winged Beast-Type monster, then target 2 cards on the field; destroy them."
+        "popup_1": "Tribute 1 Winged Beast-Type monster you control, then target 2 cards on the field; destroy them."
       }
     },
     {

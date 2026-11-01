@@ -122,7 +122,8 @@ class TestTriggerRows(unittest.TestCase):
                          [("EFFECT_TYPE_ACTIVATE", "EFFECT_CODE_ACTIVATE", "EFFECT_KIND_SPELL")])
 
     def test_stays_on_field_skips_self_destroy(self):
-        steps = GEN.expand_scripts([_entry(trigger="ACTIVATE", kind="TRAP", stays_on_field=True)])[0]["steps"]
+        steps = GEN.expand_scripts([_entry(cardId="ICARUS_ATTACK", trigger="ACTIVATE", kind="TRAP",
+                                          stays_on_field=True)])[0]["steps"]  # a manual Trap needs a Trap Card
         self.assertEqual(_ops(steps), ["SHOW_TEXT", "SK_DRAW", "END"])
 
     def test_show_text_false_and_permanent_skip_show_text(self):

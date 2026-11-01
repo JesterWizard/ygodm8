@@ -418,9 +418,10 @@ class TestPilotLegacyRemoved(unittest.TestCase):
 class TestScreenshotLayouts(unittest.TestCase):
     def test_two_layouts_are_the_last_two_table_entries(self):
         names = re.findall(r"MECHANICS_TUTORIAL_ENTRY\((\w+),", _read(MECH_TABLE))
-        self.assertEqual(names[-8:-1], ["sScreenshotLayout_PaladinOfWhiteDragon", "sScreenshotLayout_WhiteHornedDragon", "sScreenshotLayout_WildNaturesRelease", "sScreenshotLayout_TornadoBird", "sScreenshotLayout_MysticalSpaceTyphoon", "sScreenshotLayout_Kaibaman", "sScreenshotLayout_DragonsMirror"])  # B2 appends Gladius (--layout 38): the last entry. B1 appends Dragon's Mirror (--layout 37), after Kaibaman. S6a; S6b; S7a
-        self.assertEqual(names[-1], "sScreenshotLayout_GladiatorBeastsBattleGladius")  # B2 appends Gladius (--layout 38)
-        self.assertEqual(len(names), 38)  # B2 appends Gladiator Beast's Battle Gladius (--layout 38). B1 appends Dragon's Mirror (--layout 37). C4b appends MST (--layout 35) and Kaibaman (--layout 36). S8 appends Tornado Bird (--layout 34). S7b: Wild Nature's Release (--layout 33) is the last entry. S7a: White-Horned Dragon (--layout 32). --layout 22 and --layout 23 (S4a); --layout 24 and 25 (S4b); --layout 26 (B4); 27 (S5a); 28 (S5b); 29 and 30 (S6a)
+        self.assertEqual(names[-9:-2], ["sScreenshotLayout_PaladinOfWhiteDragon", "sScreenshotLayout_WhiteHornedDragon", "sScreenshotLayout_WildNaturesRelease", "sScreenshotLayout_TornadoBird", "sScreenshotLayout_MysticalSpaceTyphoon", "sScreenshotLayout_Kaibaman", "sScreenshotLayout_DragonsMirror"])  # B2 appends Gladius (--layout 38): the last entry. B1 appends Dragon's Mirror (--layout 37), after Kaibaman. S6a; S6b; S7a
+        self.assertEqual(names[-2], "sScreenshotLayout_GladiatorBeastsBattleGladius")
+        self.assertEqual(names[-1], "sScreenshotLayout_IcarusAttack")  # B2 appends Gladius (--layout 38)
+        self.assertEqual(len(names), 39)  # B2 appends Gladiator Beast's Battle Gladius (--layout 38). B1 appends Dragon's Mirror (--layout 37). C4b appends MST (--layout 35) and Kaibaman (--layout 36). S8 appends Tornado Bird (--layout 34). S7b: Wild Nature's Release (--layout 33) is the last entry. S7a: White-Horned Dragon (--layout 32). --layout 22 and --layout 23 (S4a); --layout 24 and 25 (S4b); --layout 26 (B4); 27 (S5a); 28 (S5b); 29 and 30 (S6a)
 
     def test_titles_and_declarations(self):
         scripts = _read(MECH_SCRIPTS)

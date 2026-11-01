@@ -12,6 +12,7 @@
 #include "spirit_of_the_pot_of_greed.h"
 #include "duel_helpers.h"
 #include "effect_system.h"
+#include "effect.h"
 #include "effect_events.h"
 #include "cyber_slash_harpie_lady.h"
 #include "field_barrier.h"
@@ -106,6 +107,7 @@ LYN_REPLACE_CHECK(ActivateSpellEffect);
 static void ActivateSpellEffect__Body(void)
 {
   struct DuelCard *zone;
+  u8 manualTrap;
 
   if (gSpellEffectData.row1 == ACTIVE_DUELIST_HAND) {
     if (!TryPayChainEnergyCost())
@@ -116,6 +118,8 @@ static void ActivateSpellEffect__Body(void)
   SetCardEffectTextType(1);
   SetCardInfo(gSpellEffectData.id);
   SetupSpellTrapOrigin();
+  /* A manual Trap (TRAP_MANUAL_ACTIVATE) got its trap-response window at Duel_TryResolveTrapThroughTraps below. */
+  manualTrap = GetTypeGroup(gSpellEffectData.id) == TYPE_GROUP_TRAP && Effect_HasManualTrap(gSpellEffectData.id);
 
   if (Duel_IsCardActivationBlocked(gSpellEffectData.id)) {
     if (!gHideEffectText)
@@ -178,7 +182,7 @@ static void ActivateSpellEffect__Body(void)
   if (TryJarRobberPotOfGreedCounter())
     return;
 
-  if (!SpellHandlesOwnTrapResponse(gSpellEffectData.id, gCardInfo.spellEffect)) {
+  if (!manualTrap && !SpellHandlesOwnTrapResponse(gSpellEffectData.id, gCardInfo.spellEffect)) {
     if (!TryResolveSpellActivationThroughTraps(gSpellEffectData.id))
       return;
   }
@@ -233,6 +237,14 @@ static void ActivateSpellEffect__Body(void)
       && gCardInfo.spellEffect <= SPELL_EFFECT_YAMI) {
     gSpellEffects[gCardInfo.spellEffect]();
     return;
+  }
+
+  if (manualTrap) {
+    u8 manualResult = Effect_TryActivateManualTrap(gSpellEffectData.id,
+                                                   gTurnZones[gSpellEffectData.row1][gSpellEffectData.col1]);
+
+    if (manualResult == EFFECT_DISPATCH_HANDLED || manualResult == EFFECT_DISPATCH_CANCELLED)
+      return;
   }
 
   if (EffectDispatch_TryActivate(gSpellEffectData.id, EFFECT_KIND_SPELL) == EFFECT_DISPATCH_HANDLED)

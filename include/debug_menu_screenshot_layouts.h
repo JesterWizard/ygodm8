@@ -40,5 +40,6 @@ extern const struct TimedDuelLayout sScreenshotLayout_MysticalSpaceTyphoon;
 extern const struct TimedDuelLayout sScreenshotLayout_Kaibaman;
 extern const struct TimedDuelLayout sScreenshotLayout_DragonsMirror;
 extern const struct TimedDuelLayout sScreenshotLayout_GladiatorBeastsBattleGladius;
+extern const struct TimedDuelLayout sScreenshotLayout_IcarusAttack;
 
 #endif // GUARD_DEBUG_MENU_SCREENSHOT_LAYOUTS_H

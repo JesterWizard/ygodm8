@@ -74,3 +74,5 @@
                            sShot_Title_DragonsMirror, NULL, NULL, CARD_NONE)
   MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_GladiatorBeastsBattleGladius, DUELIST_TRISTAN_092,
                            sShot_Title_GladiatorBeastsBattleGladius, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_IcarusAttack, DUELIST_TRISTAN_092,
+                           sShot_Title_IcarusAttack, NULL, NULL, CARD_NONE)

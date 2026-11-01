@@ -13,6 +13,11 @@ A script entry with "trigger" is a skeleton entry: the generator adds SHOW_TEXT 
 END and emits the registry row(s) for that trigger (TRIGGER_SPECS). Entries without "trigger" are
 plain ACTIVATE script rows, as before.
 
+A trigger ACTIVATE entry with kind TRAP is a manual Trap (TRAP_MANUAL_ACTIVATE): the player activates the Set
+Trap from their own backrow, as a Set Spell. Its one row gets EFFECT_FLAG_MANUAL_TRAP, so only the player path
+(Effect_TryActivateManualTrap / Effect_QueryManualTrap) runs it. The card must be a Trap Card with spellEffect 2
+in tools/card_data_manifest.json (the generator refuses any other card).
+
 A "RULE" entry gives a monster passive EFFECT_RULE_* flags. It has no steps and no script or registry
 row. It fills sEffectRuleRows in effect_registry.inc, and it counts as one of the card's entries.
 
@@ -1753,6 +1758,8 @@ def _expand_trigger_entry(s: dict, where: str) -> dict:
         if s.get("stays_on_field", False):
             raise SystemExit(f"{where}: SK_FUSION_SUMMON needs no stays_on_field (the Spell is used up)")
 
+    if trigger == "ACTIVATE" and s.get("kind") == "TRAP":
+        _check_manual_trap_card(s["cardId"], where)  # after the op checks, so their messages come first
     auto_show = s.get("show_text", True) and trigger != "PERMANENT"
     auto_destroy = trigger in STAYS_ON_FIELD_TRIGGERS and not s.get("stays_on_field", False)
     if auto_show and ops[:1] == ["SHOW_TEXT"]:
@@ -1796,6 +1803,30 @@ def _card_color(card: str, where: str) -> str:
         raise SystemExit(f"{where}: {card} is not in tools/card_data_manifest.json, "
                          f"so it cannot be checked as a monster")
     return _CARD_COLORS[card]
+
+
+_CARD_SPELL_EFFECTS: Optional[dict[str, object]] = None
+
+
+def _check_manual_trap_card(card: str, where: str) -> None:
+    """A manual Trap (trigger ACTIVATE, kind TRAP) must be a Trap Card whose spellEffect is 2 (the Set Spell path).
+
+    Reads tools/card_data_manifest.json (color and spellEffect), read once."""
+    global _CARD_SPELL_EFFECTS
+    if _CARD_SPELL_EFFECTS is None:
+        data = json.loads(CARD_DATA_MANIFEST.read_text(encoding="utf-8"))
+        _CARD_SPELL_EFFECTS = {c["card_const"]: (c.get("color", ""), c.get("spellEffect"))
+                               for c in data.get("cards", []) if "card_const" in c}
+    if card not in _CARD_SPELL_EFFECTS:
+        raise SystemExit(f"{where}: {card} is not in tools/card_data_manifest.json, "
+                         f"so it cannot be checked as a Trap")
+    color, spell_effect = _CARD_SPELL_EFFECTS[card]
+    if color != "TRAP_CARD":
+        shown = color or "card without a color"
+        raise SystemExit(f"{where}: trigger ACTIVATE with kind TRAP is for Trap Cards; {card} is a {shown}")
+    if spell_effect != 2:
+        raise SystemExit(f"{where}: trigger ACTIVATE with kind TRAP needs spellEffect 2 in "
+                         f"tools/card_data_manifest.json; {card} has spellEffect {spell_effect!r}")
 
 
 def check_rule_enum(path: Path = EFFECT_H) -> None:
@@ -2071,6 +2102,8 @@ def _script_rows(
                 flag_list.append("EFFECT_FLAG_STAYS_ON_FIELD")
             if s.get("_fires"):
                 flag_list.append("EFFECT_FLAG_FIRES_WITHOUT_TARGET")
+            if trigger == "ACTIVATE" and s["kind"] == "TRAP":
+                flag_list.append("EFFECT_FLAG_MANUAL_TRAP")
             if trigger in WINDOW_FLAG_TRIGGERS:
                 flag_list.append(WINDOW_FLAG_TRIGGERS[trigger])
             if trigger == "ON_ATTACKED" and s.get("_after"):
@@ -3385,6 +3418,53 @@ def check_equip_rejections() -> None:
     print(f"SK_EQUIP rejections ok ({len(EQUIP_REJECTS)} cases)")
 
 
+# TRAP_MANUAL_ACTIVATE (trigger ACTIVATE, kind TRAP): the pilot's shape (ICARUS_ATTACK, a Trap Card with spellEffect 2).
+MANUAL_TRAP_SAMPLE = {
+    "cardId": "ICARUS_ATTACK", "kind": "TRAP", "trigger": "ACTIVATE",
+    "steps": [{"op": "SK_TRIBUTE", "filter": {"card_kind": "MONSTER", "type": "WINGED_BEAST"}, "pick": True},
+              {"op": "SK_DESTROY", "who": "BOTH", "zone": "FIELD", "count": 1, "pick": True},
+              {"op": "SK_DESTROY", "who": "BOTH", "zone": "FIELD", "count": 1, "pick": True}],
+}
+# Rejections: (entry, fragment of the SystemExit message). A Spell card cannot be a manual Trap; a Trap with
+# spellEffect 0 (JAR_OF_GREED) has no Set Spell path.
+MANUAL_TRAP_REJECTS = [
+    ({"cardId": "MONSTER_REBORN", "kind": "TRAP", "trigger": "ACTIVATE",
+      "steps": [{"op": "SK_DRAW", "who": "SELF", "count": 1}]}, "is for Trap Cards; MONSTER_REBORN is a SPELL_CARD"),
+    ({"cardId": "JAR_OF_GREED", "kind": "TRAP", "trigger": "ACTIVATE",
+      "steps": [{"op": "SK_DRAW", "who": "SELF", "count": 1}]}, "needs spellEffect 2"),
+    ({"cardId": "SKELETON_NOT_A_CARD", "kind": "TRAP", "trigger": "ACTIVATE",
+      "steps": [{"op": "SK_DRAW", "who": "SELF", "count": 1}]}, "is not in tools/card_data_manifest.json"),
+]
+
+
+def check_manual_trap() -> None:
+    """TRAP_MANUAL_ACTIVATE: a Trap ACTIVATE entry gets one EFFECT_KIND_TRAP row with EFFECT_FLAG_MANUAL_TRAP;
+    a Spell card or a Trap without spellEffect 2 is refused."""
+    for entry, fragment in MANUAL_TRAP_REJECTS:
+        try:
+            render_scripts_table([entry], "in-memory manual trap rejection")
+        except SystemExit as exc:
+            if fragment not in str(exc):
+                raise SystemExit(f"manual trap {entry['cardId']}: message {exc} lacks {fragment!r}")
+            continue
+        raise SystemExit(f"manual trap {entry['cardId']} was accepted; it must be rejected")
+    rows, _ = build_registry_rows({"scripts": [MANUAL_TRAP_SAMPLE], "effects": []})
+    if len(rows) != 1 or rows[0].kind != "EFFECT_KIND_TRAP" or "EFFECT_FLAG_MANUAL_TRAP" not in rows[0].flags \
+            or "EFFECT_FLAG_STAYS_ON_FIELD" in rows[0].flags:
+        raise SystemExit(f"manual trap sample registry row lacks its kind or flag: {rows}")
+    expanded = expand_scripts([MANUAL_TRAP_SAMPLE])[0]
+    if [st["op"] for st in expanded["steps"]][-2:] != ["SK_DESTROY_SELF", "END"]:
+        raise SystemExit(f"manual trap (not continuous) steps: {[st['op'] for st in expanded['steps']]}")
+    # The plain Spell path of the same card is not added: a Spell ACTIVATE row has no manual flag.
+    spell_rows, _ = build_registry_rows({"scripts": [{"cardId": "MONSTER_REBORN", "kind": "SPELL",
+                                                      "trigger": "ACTIVATE",
+                                                      "steps": [{"op": "SK_DRAW", "who": "SELF", "count": 1}]}],
+                                         "effects": []})
+    if any("EFFECT_FLAG_MANUAL_TRAP" in r.flags for r in spell_rows):
+        raise SystemExit("a Spell ACTIVATE row got EFFECT_FLAG_MANUAL_TRAP")
+    print(f"manual trap ok ({len(MANUAL_TRAP_REJECTS)} rejections, 1 sample row)")
+
+
 def check_skeleton_sample() -> int:
     """Render in-memory scripts that use every SK_ op and every trigger; write nothing."""
     text = render_scripts_table([SKELETON_SAMPLE_SCRIPT], "in-memory skeleton sample")
@@ -3431,6 +3511,7 @@ def check_skeleton_sample() -> int:
     check_counter_rejections()
     check_bind_rejections()
     check_trap_window_rejections()
+    check_manual_trap()
     check_sent_to_gy_and_atk_scale()
     check_trap_event_rejections()
     check_monster_event_rejections()

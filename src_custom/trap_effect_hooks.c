@@ -557,8 +557,6 @@ unsigned IsTrapTriggered__Replacement(void) {
   /* TODO: wire FOSSIL_EXCAVATION in trap dispatcher */
 /* HUNTING_INSTINCT trap effect */
   /* TODO: wire HUNTING_INSTINCT in trap dispatcher */
-/* ICARUS_ATTACK trap effect */
-  /* TODO: wire ICARUS_ATTACK in trap dispatcher */
 /* MACRO_COSMOS trap effect */
   /* TODO: wire MACRO_COSMOS in trap dispatcher */
 /* MAGICAL_ARM_SHIELD trap effect */

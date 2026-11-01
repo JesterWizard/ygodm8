@@ -1273,6 +1273,17 @@ void HandlePlayerBackrowAction__Replacement(void) {
     return;
   }
 
+  /* Manual Traps (TRAP_MANUAL_ACTIVATE): the player activates a Set Trap from the backrow, as a Set Spell. Refused
+   * when it is face-up, or when its ACTIVATE row's gate has no target. */
+  if (GetTypeGroup(id) == TYPE_GROUP_TRAP && Effect_HasManualTrap(id)
+      && (zone->isFaceUp == TRUE || Effect_QueryManualTrap(id, zone) != EFFECT_SHOULD_YES)) {
+    PlayMusic(SFX_FORBIDDEN);
+    gDuelCursor.state = 0;
+    DisplayCardInfoBar();
+    sub_8041E70(gDuelCursor.destY, gDuelCursor.currentY);
+    return;
+  }
+
   if (AntiSpellFragrance_BlocksSpellActivation(zone)) {
     PlayMusic(SFX_FORBIDDEN);
     gDuelCursor.state = 0;
