@@ -23,6 +23,7 @@ every kept card was researched and given a one-effect suggestion, and card effec
   - [ZEXAL conversion pass (2026-10-31)](#zexal-conversion-pass-2026-10-31)
   - [Arc-V conversion pass (2026-10-31)](#arc-v-conversion-pass-2026-10-31)
   - [Shared blocks: Fusion Summon and equip (2026-10-31)](#shared-blocks-fusion-summon-and-equip-2026-10-31)
+  - [VRAINS-and-later conversion pass (2026-10-31)](#vrains-and-later-conversion-pass-2026-10-31)
 - [How the work was checked](#how-the-work-was-checked)
 - [Code Locations](#code-locations)
 - [TODO](#todo)
@@ -744,7 +745,7 @@ ZEXAL 3 + Arc-V 9), and `EQUIP_LINK` is 25 (GX 13 + 5D's 11 + Arc-V 1). `TRAP_MA
 build first.
 
 **Remaining era:** VRAINS_LATER (244 cards) is not in the build yet. It gets the same cycle: research, suggestions shown to
-the designer for approval, then conversion.
+the designer for approval, then conversion. It went into the build on 2026-10-31; see [VRAINS-and-later conversion pass (2026-10-31)](#vrains-and-later-conversion-pass-2026-10-31).
 
 ---
 
@@ -795,6 +796,87 @@ The tally (`src_custom/card_effect_tally.md`) went from 967 to 959 over the thre
 - Equip cards: equips with triggers (Halberd, Ancient Gear Fist, Morphtronic Cord), substitutes (Archfiend Shield), per-count or conditional stats (Reaper Scythe, Double Tool), type changes (Reptilianne Rage), and equips held by a monster (Armory Arm, Goddess Bow, The Grand Jupiter).
 
 **Checks:** each commit was rebuilt from clean and `make` was OK. `make test-host` matched the baseline (16 failures and 1 error, all pre-existing). Emulator regression layouts 15, 30, 35 and 36 were pixel-identical.
+
+---
+
+### VRAINS-and-later conversion pass (2026-10-31)
+
+**Asked:** the designer's request was "Add the missing receipes and then start on the vrains and later cards." The first part was the Fusion recipes that were missing from the Fusion Summon work. The second part was the VRAINS_LATER era: 244 cards (Link era, mid-2017). The pass went in the same order as the Arc-V pass: research of all 244 cards first (read-only batches, data in `/home/user/vr/merged.json`), a suggestions page for review, and then conversion of the READY cards in five batches (V1 to V5). 46 cards were converted.
+
+**Fusion recipes (`d269dcd`):** 16 Fusion Monsters got recipes in [`fusion_recipes.c`](../../src_custom/fusion_recipes.c). Six El Shaddolls (one Shaddoll plus one LIGHT, DARK, WATER, FIRE, EARTH or WIND monster), Reaper on the Nightmare, Destiny End Dragoon, Arcana Knight Joker, Dark Magician the Dragon Knight, Dark Magician Girl the Dragon Knight, Vision HERO Adoration, Vision HERO Trinity, Ultimate Ancient Gear Golem, Chaos Ancient Gear Giant and Amazoness Pet Liger. Shaddoll Fusion and El Shaddoll Fusion can now summon. New wildcards: `FUSION_RECIPE_ATTRIBUTE_FIRE`, `FUSION_RECIPE_SHADDOLL`, `FUSION_RECIPE_HERO`, `FUSION_RECIPE_ANCIENT_GEAR` and `FUSION_RECIPE_AMAZONESS`. Four Fusions were skipped because their materials do not exist in the game: St. Joan, Dark Blade the Dragon Knight, King Dragun and Ojama King.
+
+The recipe work found one bug on the way, now fixed. `fusion_duel.c` took its Nephe-declared Attribute branch for every value from 0xFF80 to 0xFFFF. Both Attribute checks now accept only 1 to 11. The test is `tests/host/test_fusion_recipes_missing.py`.
+
+**Build (`88d5e67`):** the keep list is now all 1287 custom cards, with none trimmed: 352 PRE_GX, 388 GX, 157 FIVE_DS, 57 ZEXAL, 89 ARC_V and 244 VRAINS_LATER. `NUM_TOTAL_CARDS` is 0x828, and there is a new group `vrains_later`. The custom IDs renumber, so older saves break. The Trunk era filter was checked in the emulator: All, Pre-GX, GX, 5D's, Zexal, Arc-V, VRAINS, All. The VRAINS view lists only VRAINS cards.
+
+**Result:** 46 cards converted onto skeleton entries in five batches, one commit each. The tally of effects (`src_custom/card_effect_tally.md`) went from 959 before V1 to 923 after V5. Per-card decisions, including the approved text and any dropped clause, are in [`vrains_conversions.json`](vrains_conversions.json). The status of all 244 VRAINS_LATER cards is in [`vrains_research_status.json`](vrains_research_status.json).
+
+| Commit | Batch |
+|---|---|
+| `7592edb` | V1 (10): Sunrise, Destiny HERO - Celestial, Destroyer Phoenix Enforcer, Destiny HERO - Dominance, Destiny HERO - Dreadnought Master, Destiny HERO - Drilldark, Elemental HERO Marine Neos, Elemental HERO Shining Neos Wingman, Vision Fusion, Vision HERO Faris |
+| `e000be6` | V2 (10): The Unstoppable Exodia Incarnate, Blue-Eyes Alternative Ultimate Dragon, Egyptian God Slime, Legendary Knight Critias, Legendary Knight Hermos, Legendary Knight Timaeus, Orichalcos Shunoros, Thunder Dragon Titan, Enlightenment Dragon, Crimson Dragon |
+| `2fff9db` | V3 (9): Dark Burning Attack, Dark Burning Magic, Master of Chaos, Dark Magician Girl the Magician's Apprentice, Lightsworn Dragonling, Ancient Gear Advance, Ancient Gear Tanker, Power Tool Braver Dragon, Test Panther |
+| `7ffb27b` | V4 (8): Amazoness Augusta, Amazoness Princess, Amazoness Queen, Amazoness Call, Amazoness Secret Arts, Amazoness Spiritualist, Aromalilith Rosemary, Celestial Knightlord Parshath |
+| `f8eb4a7` | V5 (9): Gravekeeper's Headman, Gravekeeper's Oracle, Gravekeeper's Supernaturalist, Necrovalley Throne, Masterflare Hyperion, Protector of The Agents - Moon, Silent Swordsman, Silent Swordsman Zero, Summoner's Art |
+
+**Research totals (244 VRAINS_LATER cards):**
+
+| Verdict | Cards | | Status | Cards |
+|---|---:|---|---|---:|
+| KEEP | 90 | | READY | 46 |
+| SPLIT | 73 | | BLOCKED | 196 |
+| CHANGE | 47 | | DONE | 2 |
+| ADD_EFFECT | 34 | | | |
+
+The two DONE cards are Blue-Eyes Alternative White Dragon and Vision HERO Increase. The 46 READY cards are the converted cards.
+
+**Rules applied in the conversions:** the same rules as the GX, 5D's, ZEXAL and Arc-V passes. Summon procedures stay in C. Approved drops are removed with their code. A RULE flag is the only source of its ability. Once-per-turn must match both ways: an `opt` entry means the text says it, and text that says it means the entry is `opt`. The pages are the enforced summon clauses plus the approved text, so unenforced summon clauses are dropped. Unprinted abilities left in C are removed, such as piercing lists.
+
+**Notable outcomes for the designer:**
+
+- The three Legendary Knights (Critias, Hermos and Timaeus) banish a face-up Spell or Trap when they are Special Summoned. This is the printed trigger. Their old monster-menu effect is gone.
+- Egyptian God Slime and Amazoness Queen are RULE grants. Slime: other monsters cannot be attacked and are untargetable by Spells and Traps. Queen: Amazoness monsters cannot be destroyed by battle. Slime's own "cannot be destroyed by battle" and its protection from monster effect targeting are not covered.
+- Thunder Dragon Titan's destroy is a once-per-turn field effect, as the old code ran it. It is not the printed hand Quick Effect.
+- The Unstoppable Exodia Incarnate keeps its ATK = LP stat in C at all times. The printed text only applies in the Damage Step, and the approved text does not mention the stat. The designer may want to add it to the text or drop it.
+- Amazoness Augusta loses its protection of other Amazonesses. Amazoness Call loses its GY attack-all effect. Amazoness Secret Arts loses its Extra Deck material option. Two EWRAM reservations were removed: `gAmazonessCallMultiAttack` (4 bytes) and `gAmazonessSecretArtsExtraMaterial` (1 byte). Amazoness Empress keeps its own battle protection. The function was renamed `AmazonessEmpress_PreventsBattleDestroy` and stays in [`amazoness_queen.c`](../../src_custom/activated_effects/amazoness_queen.c).
+- Amazoness Secret Arts now enforces "only 1 per turn". It was not enforced before.
+- Celestial Knightlord Parshath loses its unprinted piercing.
+- Ancient Gear Tanker's piercing mark was a dropped effect. Ancient Gear Golem still reads the mark (`AncientGearMonsterHasPierceMark`), but nothing sets it now. The reader is dead and harmless.
+- Ancient Gear Advance loses its tribute-free summon and its "cannot be Set" second effect.
+- Silent Swordsman: the Standby +500 ATK is now a permanent stage (500 ATK and DEF, under the designer's rounding rule). Silent Swordsman Zero is the same, once per turn.
+- Masterflare Hyperion fires on the opponent's Spell activations only (`ON_OPP_ACTIVATE`). The printed text is any card or effect.
+
+**Caught in review:**
+
+- V1: once-per-turn wording was added for Sunrise, Dominance and Drilldark. Drilldark's 1600 cap was corrected.
+- V2: the worker set Thunder Dragon Titan to unlimited uses (`"opt": false`) against the verified deviation. It was reverted to once per turn, and the text says so.
+- V3: the orchestrator's brief carried the V2 scope line, and the worker stopped before editing. The brief was fixed. Dark Magician Girl the Magician's Apprentice kept "once per turn this way" for its hand summon, which no code enforces. The wording was removed.
+- V4: Parshath's unprinted piercing (`sPiercerIds`) was removed. The worker kept Amazoness Empress's protection instead of deleting the shared function, which was a good catch.
+- V5: the worker stopped on an API rate limit after step 1 and resumed without appending again. Gravekeeper's Oracle kept an unenforced Tribute Summon clause, which was removed.
+
+**Checks:** each batch was rebuilt from clean, and `make` was OK each time. `make test-host` matched the baseline (16 failures and 1 error, all pre-existing). The emulator regression layouts 15, 30, 35 and 36 were pixel-identical to the V1 reference frames after every batch.
+
+**Blocked by missing building block (196 cards).** The largest groups are below, by the missing block named in each card's `missing` text in [`vrains_research_status.json`](vrains_research_status.json). The other blocked cards are not listed here.
+
+| Missing block (group) | Count |
+|---|---:|
+| `TRAP_MANUAL_ACTIVATE` | 16 |
+| `TRIG_HAND_ACTIVATE` | 10 |
+| `COIN_TAILS_BRANCH` | 7 |
+| `CARD_SET_FILTER` | 5 |
+| `EXTRA_DECK_SPECIAL_SUMMON` | 5 |
+| `HAND_OR_GY_BANISH_COST` | 4 |
+| `BACKROW_TO_MONSTER_ZONE` | 3 |
+| `LEAVE_FIELD_TRIGGER` | 3 |
+| `SET_FROM_DECK` | 3 |
+| `OPP_MONSTER_EFFECT_TRIGGER` | 3 |
+
+**Found, pre-existing and not fixed:**
+
+- Fusion monsters still without recipes, so they cannot be Fusion Summoned through Polymerization: Destiny HERO - Dreadnought Master, Destiny HERO - Dominance, Destroyer Phoenix Enforcer, Elemental HERO Shining Neos Wingman, Blue-Eyes Alternative Ultimate Dragon, The Unstoppable Exodia Incarnate, Egyptian God Slime, Thunder Dragon Titan and Enlightenment Dragon. Enlightenment Dragon's summon procedure has no code either. Contact Fusions, Dark Fusion-only Evil HEROs, Legendary Dragon results and Chimeratech specials also stay without recipes.
+- Elemental HERO Brave Neos is left BLOCKED as a `DESIGNER_DECISION`. Its +100 ATK per card would round to +500 per card under the rounding rule, which is a 5x buff because the total grows with the GY. It needs the designer's answer before it is converted.
+
+**Remaining:** the 196 BLOCKED cards, grouped in the table above. The largest shared block is still the cross-era `TRAP_MANUAL_ACTIVATE`. 16 of the VRAINS cards are blocked on it, and the Arc-V pass already listed it as open.
 
 ---
 

@@ -1,0 +1,1713 @@
+{
+  "comment": "VRAINS-and-later research status for all 244 VRAINS_LATER cards (2026-10-31 to 2026-11-01): READY cards were converted (see vrains_conversions.json); BLOCKED cards name the missing shared block in \"missing\".",
+  "cards": [
+    {
+      "cardId": "BLUE_EYES_ALTERNATIVE_WHITE_DRAGON",
+      "status": "DONE",
+      "verdict": "KEEP",
+      "missing": null,
+      "suggested_text": "Once per turn: You can destroy 1 face-up monster your opponent controls."
+    },
+    {
+      "cardId": "THE_UNSTOPPABLE_EXODIA_INCARNATE",
+      "status": "READY",
+      "verdict": "KEEP",
+      "missing": null,
+      "suggested_text": "During your Standby Phase: Lose 1000 LP."
+    },
+    {
+      "cardId": "HARPIES_PET_BABY_DRAGON",
+      "status": "BLOCKED",
+      "verdict": "SPLIT",
+      "missing": "HARPIE_COUNT_REQUIRE: the IGNITION needs '3 or more other Harpie monsters you control'; SK_REQUIRE has no named-monster count key (only card_on_field, a single card constant).",
+      "suggested_text": "Once per turn: You can target 1 card your opponent controls; destroy that target. (Requires 3 or more other Harpie monsters you control.)"
+    },
+    {
+      "cardId": "ELEMENTAL_HERO_CORE",
+      "status": "BLOCKED",
+      "verdict": "SPLIT",
+      "missing": "GY_SELF_EXCLUDE: an ON_DESTROYED revive from the GY cannot exclude the destroyed Core itself (a level 8 Elemental HERO Fusion); exclude_self only works on zones.",
+      "suggested_text": "When this card is destroyed by battle or card effect: You can Special Summon 1 Level 8 or lower Elemental HERO Fusion monster from your Graveyard, ignoring its Summoning conditions."
+    },
+    {
+      "cardId": "ELEMENTAL_HERO_SUNRISE",
+      "status": "READY",
+      "verdict": "SPLIT",
+      "missing": null,
+      "suggested_text": "If this card is Special Summoned: You can add 1 Miracle Fusion from your Deck to your hand."
+    },
+    {
+      "cardId": "BLUE_EYES_ALTERNATIVE_ULTIMATE_DRAGON",
+      "status": "READY",
+      "verdict": "SPLIT",
+      "missing": null,
+      "suggested_text": "Once per turn: You can target 1 card your opponent controls; destroy it."
+    },
+    {
+      "cardId": "BREAK_THE_DESTINY",
+      "status": "BLOCKED",
+      "verdict": "SPLIT",
+      "missing": "TRAP_MANUAL_ACTIVATE: a Trap ACTIVATE row cannot be used from the Set zone and no TRAP_ON_* trigger fits; also SKIP_MAIN_PHASE: no op makes the opponent skip Main Phase 1.",
+      "suggested_text": "Target 1 Level 8 or higher Destiny HERO monster you control; destroy it, and if you do, your opponent skips their next Main Phase 1."
+    },
+    {
+      "cardId": "DESTINY_HERO_BLADE_MASTER",
+      "status": "BLOCKED",
+      "verdict": "KEEP",
+      "missing": "TRIG_HAND_ACTIVATE: the effect is activated from the hand by discarding itself, and there is no hand-activated trigger; also no 'opponent's Battle Phase' trigger.",
+      "suggested_text": "During your opponent's Battle Phase: You can discard this card; all face-up Destiny HERO monsters you control gain 1000 ATK until the End Phase."
+    },
+    {
+      "cardId": "DESTINY_HERO_CELESTIAL",
+      "status": "READY",
+      "verdict": "SPLIT",
+      "missing": null,
+      "suggested_text": "When this card declares an attack: You can target 1 face-up Spell your opponent controls; destroy it, and if you do, inflict 500 damage to your opponent."
+    },
+    {
+      "cardId": "DESTINY_HERO_DANGEROUS",
+      "status": "BLOCKED",
+      "verdict": "KEEP",
+      "missing": "HAND_OR_DECK: no op sends a chosen Destiny HERO from hand or Deck to the GY (SK_SEND_SELF_TO_GY is only the owning card on the field).",
+      "suggested_text": "You can discard 1 card; send 1 Destiny HERO monster from your hand or Deck to the GY, and if you do, Destiny HERO monsters you control gain 200 ATK for each Destiny HERO monster in your GY until the end of this turn."
+    },
+    {
+      "cardId": "DESTINY_HERO_DARK_ANGEL",
+      "status": "BLOCKED",
+      "verdict": "KEEP",
+      "missing": "TRIG_HAND_ACTIVATE: the effect is activated from the hand by discarding itself, and there is no hand-activated trigger; also no gate for 3+ Destiny HERO in the GY by name.",
+      "suggested_text": "If you have 3 or more Destiny HERO monsters in your GY: You can discard this card, then target 1 Destiny HERO monster in your GY; Special Summon it to your opponent's field in Defense Position."
+    },
+    {
+      "cardId": "DESTINY_HERO_DECIDER",
+      "status": "BLOCKED",
+      "verdict": "SPLIT",
+      "missing": "ONCE_PER_DUEL_AND_END_PHASE_ADD: the summon add happens in the End Phase and is once per Duel; OPT is once per turn and ON_SUMMON adds at once.",
+      "suggested_text": "If this card is Normal or Special Summoned: You can add 1 HERO monster from your GY to your hand during the End Phase of this turn. (Once per Duel.)"
+    },
+    {
+      "cardId": "DESTINY_HERO_DENIER",
+      "status": "BLOCKED",
+      "verdict": "SPLIT",
+      "missing": "DECK_TOP_FROM_DECK_OR_GY: SK_RETURN_TO_DECK takes only hand cards; a Destiny HERO from Deck, GY or banished cannot be put on top of the Deck.",
+      "suggested_text": "If this card is Normal or Special Summoned: You can take 1 of your Destiny HERO monsters from your Deck, GY, or that is banished, and place it on top of your Deck."
+    },
+    {
+      "cardId": "DESTINY_HERO_DESTROYER_PHOENIX_ENFORCER",
+      "status": "READY",
+      "verdict": "SPLIT",
+      "missing": null,
+      "suggested_text": "You can destroy both this card and 1 other card on the field."
+    },
+    {
+      "cardId": "DESTINY_HERO_DOMINANCE",
+      "status": "READY",
+      "verdict": "SPLIT",
+      "missing": null,
+      "suggested_text": "When this card destroys an opponent's monster by battle: You can draw 1 card."
+    },
+    {
+      "cardId": "DESTINY_HERO_DOOM_OVERLORD",
+      "status": "BLOCKED",
+      "verdict": "SPLIT",
+      "missing": "BANISH_RETURN_AT_STANDBY: the banished monster returns at the next Standby Phase; SK_BANISH has no delayed return.",
+      "suggested_text": "If this card is Normal or Special Summoned: You can target 1 monster your opponent controls; banish it until the next Standby Phase."
+    },
+    {
+      "cardId": "DESTINY_HERO_DREADNOUGHT_MASTER",
+      "status": "READY",
+      "verdict": "KEEP",
+      "missing": null,
+      "suggested_text": "If this card is Special Summoned: You can add 2 Destiny HERO monsters from your Deck to your hand."
+    },
+    {
+      "cardId": "DESTINY_HERO_DREADNOUGHT_SERVANT",
+      "status": "BLOCKED",
+      "verdict": "SPLIT",
+      "missing": "TRIG_HAND_ACTIVATE: the Special Summon is activated from the hand; no hand-activated trigger exists.",
+      "suggested_text": "If you control a Destiny HERO monster or a face-up Field Spell: You can Special Summon this card from your hand, then you can destroy 1 card you control, and if you do, add 1 Polymerization from your Deck to your hand."
+    },
+    {
+      "cardId": "DESTINY_HERO_DRILLDARK",
+      "status": "READY",
+      "verdict": "SPLIT",
+      "missing": null,
+      "suggested_text": "If this card is Normal or Special Summoned: You can Special Summon 1 Destiny HERO monster from your hand with ATK less than or equal to this card's ATK."
+    },
+    {
+      "cardId": "DESTINY_HERO_DUNKER",
+      "status": "BLOCKED",
+      "verdict": "KEEP",
+      "missing": "TRIG_HAND_ACTIVATE: the effect runs from the hand; also DISCARD_FILTER: SK_DISCARD cannot be limited to Destiny HERO cards.",
+      "suggested_text": "You can send 1 Destiny HERO card from your hand to the Graveyard; inflict 500 damage to your opponent."
+    },
+    {
+      "cardId": "DESTINY_HERO_DYSTOPIA",
+      "status": "BLOCKED",
+      "verdict": "SPLIT",
+      "missing": "GY_TARGET_ATK_DAMAGE: LP loss equal to a Graveyard monster's ATK needs a non-moving read of that card's ATK; LAST CARD records only moved cards.",
+      "suggested_text": "If this card is Special Summoned: You can target 1 Level 4 or lower Destiny HERO monster in your GY; inflict damage to your opponent equal to that target's ATK."
+    },
+    {
+      "cardId": "DESTINY_HERO_DUSKTOPIA",
+      "status": "BLOCKED",
+      "verdict": "SPLIT",
+      "missing": "FUSION_SUMMON: SK_FUSION_SUMMON is only a Spell step; a monster trigger cannot Fusion Summon from the Extra Deck.",
+      "suggested_text": "If this card is Fusion Summoned: You can Fusion Summon 1 Fusion Monster from your Extra Deck, using monsters from your hand or field as Fusion Material."
+    },
+    {
+      "cardId": "DESTINY_HERO_DESTROY_DOGMA",
+      "status": "BLOCKED",
+      "verdict": "SPLIT",
+      "missing": "FUSION_SUMMON_BY_MONSTER: SK_FUSION_SUMMON is only an ACTIVATE Spell step; a monster ON_OPP_ACTIVATE row cannot Fusion Summon, and shuffle-into-Deck materials are not a payment op.",
+      "suggested_text": "Once per turn, when your opponent activates a card or effect (Quick Effect): You can Fusion Summon 1 DARK or Warrior Fusion Monster from your Extra Deck, by shuffling its materials from your hand, field, and/or GY into the Deck."
+    },
+    {
+      "cardId": "EGYPTIAN_GOD_SLIME",
+      "status": "READY",
+      "verdict": "ADD_EFFECT",
+      "missing": null,
+      "suggested_text": "Your opponent's monsters cannot target for attacks, and your opponent cannot target with card effects, any monsters you control, except Egyptian God Slime."
+    },
+    {
+      "cardId": "ELEMENTAL_HERO_NEOS_KLUGER",
+      "status": "BLOCKED",
+      "verdict": "ADD_EFFECT",
+      "missing": "HAND_OR_DECK: SK_SPECIAL_SUMMON takes one source pile (hand or Deck), and two steps would summon up to two Neos Wiseman.",
+      "suggested_text": "If this face-up card is destroyed by battle, or leaves the field because of an opponent's card effect while its owner controls it: You can Special Summon 1 Neos Wiseman from your hand or Deck, ignoring its Summoning conditions. You can only use this effect of Elemental HERO Neos Kluger once per turn."
+    },
+    {
+      "cardId": "FUSION_DESTINY",
+      "status": "BLOCKED",
+      "verdict": "KEEP",
+      "missing": "DECK_MATERIAL_FOR_FUSION: SK_FUSION_SUMMON cannot use Deck materials (only HAND, FIELD, GRAVEYARD); also no op for a destroy at the next turn's End Phase.",
+      "suggested_text": "Fusion Summon 1 Fusion Monster from your Extra Deck that lists a Destiny HERO monster as material, using monsters from your hand or Deck as Fusion Material, but destroy it during the End Phase of the next turn; for the rest of this turn after this card resolves, you cannot Special Summon monsters, except DARK HERO monsters."
+    },
+    {
+      "cardId": "GATE_GUARDIANS_COMBINED",
+      "status": "BLOCKED",
+      "verdict": "CHANGE",
+      "missing": "OPP_ACTIVATE_TARGETS_ME: ON_OPP_ACTIVATE has no 'targets a card you control' condition, no 3-per-turn count, and no op to destroy the activated card.",
+      "suggested_text": "When your opponent activates a card or effect that targets a card(s) you control (Quick Effect): You can negate that effect, and if you do, destroy that card. You can only use this effect of Gate Guardians Combined thrice per turn."
+    },
+    {
+      "cardId": "GUARDIAN_DREADSCYTHE",
+      "status": "BLOCKED",
+      "verdict": "SPLIT",
+      "missing": "GY_TRIGGER_AND_IGNITION: no monster trigger for 'sent from the field to the GY' that runs from the GY, and no GY activation (IGNITION is the field menu only).",
+      "suggested_text": "If this card is sent from the field to the Graveyard: Send 1 card from your hand to the Graveyard, and if you do, Special Summon this card from the Graveyard."
+    },
+    {
+      "cardId": "HARPIE_LADY_PHOENIX_FORMATION",
+      "status": "BLOCKED",
+      "verdict": "KEEP",
+      "missing": "HARPIE_COUNT_REQUIRE: no REQUIRE key counts Harpie Lady monsters; SK_DESTROY count cannot follow the controller's Harpie count; and the damage needs the highest destroyed ATK (LAST CARD keeps only the last card).",
+      "suggested_text": "If you control 3 or more Harpie Lady and/or Harpie Lady Sisters: Target as many monsters your opponent controls as possible, but not more than the total number of Harpie Lady and Harpie Lady Sisters you control; destroy those targets, and if you do, inflict damage to your opponent equal to the highest original ATK among those destroyed monsters."
+    },
+    {
+      "cardId": "LEGEND_OF_HEART",
+      "status": "BLOCKED",
+      "verdict": "ADD_EFFECT",
+      "missing": "BANISH_FROM_HAND_DIFFERENT_NAMES: SK_BANISH cannot banish from the hand, and there is no different-name rule or a Special Summon count that follows the banish count.",
+      "suggested_text": "Pay 2000 LP and Tribute 1 Warrior monster; banish up to 3 Legendary Dragon Spells with different names from your hand and/or GY, and if you do, Special Summon that many Legendary Knight monsters with different names from your hand, Deck, and/or GY. You can only activate 1 Legend of Heart per turn."
+    },
+    {
+      "cardId": "LEGENDARY_KNIGHT_CRITIAS",
+      "status": "READY",
+      "verdict": "CHANGE",
+      "missing": null,
+      "suggested_text": "When this card is Special Summoned: You can target 1 face-up Spell/Trap on the field; banish that target."
+    },
+    {
+      "cardId": "LEGENDARY_KNIGHT_HERMOS",
+      "status": "READY",
+      "verdict": "CHANGE",
+      "missing": null,
+      "suggested_text": "When this card is Special Summoned: You can target 1 face-up Spell/Trap on the field; banish that target."
+    },
+    {
+      "cardId": "LEGENDARY_KNIGHT_TIMAEUS",
+      "status": "READY",
+      "verdict": "CHANGE",
+      "missing": null,
+      "suggested_text": "When this card is Special Summoned: You can target 1 face-up Spell/Trap on the field; banish that target."
+    },
+    {
+      "cardId": "LORD_OF_THE_RED",
+      "status": "BLOCKED",
+      "verdict": "CHANGE",
+      "missing": "ANY_ACTIVATION_TRIGGER: the skeleton has no trigger for any card or effect activation (ON_ANY_SPELL is Spells only; ON_OPP_ACTIVATE is opponent Spells only).",
+      "suggested_text": "Once per turn, during either player's turn, when a card or effect is activated, except Lord of the Red: You can target 1 monster on the field; destroy it."
+    },
+    {
+      "cardId": "MASTER_PEACE_THE_TRUE_DRACOSLAYING_KING",
+      "status": "BLOCKED",
+      "verdict": "CHANGE",
+      "missing": "TRIBUTE_SUMMONED_AND_CONTINUOUS_FILTER: no filter key for Continuous Spell/Trap cards, and no condition 'this card was Tribute Summoned' (SK_REQUIRE has no key for it).",
+      "suggested_text": "Once per turn, during either player's turn, if you control this Tribute Summoned monster: You can banish 1 Continuous Spell/Trap Card from your Graveyard, then target 1 other card on the field; destroy it."
+    },
+    {
+      "cardId": "MIRROR_FORCE_DRAGON",
+      "status": "BLOCKED",
+      "verdict": "ADD_EFFECT",
+      "missing": "TARGETED_MY_MONSTER: no trigger for a monster you control being targeted by an opponent's card effect; ON_ATTACKED covers only this card being attacked, not any of your monsters.",
+      "suggested_text": "When a monster(s) you control is targeted for an attack or by an opponent's card effect (except during the Damage Step): You can destroy all cards your opponent controls."
+    },
+    {
+      "cardId": "NEO_BLUE_EYES_ULTIMATE_DRAGON",
+      "status": "BLOCKED",
+      "verdict": "SPLIT",
+      "missing": "DAMAGE_STEP_END_TRIGGER_AND_EXTRA_DECK_COST: no trigger at the end of the Damage Step, and no op sends a card from the Extra Deck as a cost (the EXTRA_ATTACK flag exists, but the trigger and cost do not).",
+      "suggested_text": "At the end of the Damage Step, if this is the only face-up card you control, and this Fusion Summoned card attacked: You can send 1 Blue-Eyes Fusion Monster from your Extra Deck to the Graveyard; this card can attack again in a row."
+    },
+    {
+      "cardId": "NIBIRU_THE_PRIMAL_BEING",
+      "status": "BLOCKED",
+      "verdict": "KEEP",
+      "missing": "TRIG_HAND_ACTIVATE: the effect is a Quick Effect from the hand; also OPP_SUMMON_COUNT: no key counts the opponent's summons this turn.",
+      "suggested_text": "During the Main Phase, if your opponent Normal or Special Summoned 5 or more monsters this turn (Quick Effect): You can Tribute as many face-up monsters on the field as possible, and if you do, Special Summon this card from your hand, then Special Summon 1 Primal Being Token to your opponent's field."
+    },
+    {
+      "cardId": "ORICHALCOS_SHUNOROS",
+      "status": "READY",
+      "verdict": "SPLIT",
+      "missing": null,
+      "suggested_text": "This card gains 1000 ATK for each monster your opponent controls."
+    },
+    {
+      "cardId": "RED_EYES_BLACK_DRAGON_SWORD",
+      "status": "BLOCKED",
+      "verdict": "ADD_EFFECT",
+      "missing": "MONSTER_EQUIP: SK_EQUIP is a Spell-only step; a monster ON_SUMMON row cannot equip itself to a monster, and no op counts Dragons in both fields and GYs.",
+      "suggested_text": "If this card is Special Summoned: Target 1 other face-up monster on the field; equip this card to it. It gains 1000 ATK, and 500 ATK/DEF for each Dragon monster on the field and in the GYs."
+    },
+    {
+      "cardId": "RED_EYES_DARK_DRAGOON",
+      "status": "BLOCKED",
+      "verdict": "ADD_EFFECT",
+      "missing": "PER_TURN_USE_COUNT: IGNITION is once per turn (opt) or unlimited (opt false); the printed per-turn use count is the number of Normal Monsters used as Fusion Material, which no key holds.",
+      "suggested_text": "During your Main Phase: You can destroy 1 monster your opponent controls, and if you do, inflict damage to your opponent equal to that monster's original ATK. You can use this effect a number of times per turn up to the number of Normal Monsters used as Fusion Material for this card."
+    },
+    {
+      "cardId": "THUNDER_DRAGON_COLOSSUS",
+      "status": "BLOCKED",
+      "verdict": "ADD_EFFECT",
+      "missing": "DESTROY_REPLACEMENT: no op or trigger replaces a destruction with a banish from the GY (SK_DESTROY and the destroy triggers have no replacement step).",
+      "suggested_text": "If this card would be destroyed by battle or card effect, you can banish 1 Thunder monster from your GY instead."
+    },
+    {
+      "cardId": "THUNDER_DRAGON_TITAN",
+      "status": "READY",
+      "verdict": "KEEP",
+      "missing": null,
+      "suggested_text": "You can destroy 1 card on the field."
+    },
+    {
+      "cardId": "TIMAEUS_THE_KNIGHT_OF_DESTINY",
+      "status": "BLOCKED",
+      "verdict": "KEEP",
+      "missing": "ATK_TO_FIELD_HIGHEST: no op sets a monster's ATK and DEF to the highest ATK on the field (SK_STAGE takes a fixed amount, and SK_ATK_SCALE only doubles, halves or adds DEF).",
+      "suggested_text": "Once per battle, if this card battles, during damage calculation (in either player's turn): You can make this card's ATK and DEF become equal to the ATK of the monster on the field with the highest ATK (your choice, if tied)."
+    },
+    {
+      "cardId": "TIME_MAGIC_HAMMER",
+      "status": "BLOCKED",
+      "verdict": "ADD_EFFECT",
+      "missing": "MONSTER_EQUIP: SK_EQUIP is a Spell-only step (ACTIVATE SPELL with stays_on_field) and no op links a monster to another monster; the die roll also has no op (SK_COIN is a 50% toss only).",
+      "suggested_text": "If this card is Special Summoned: Target 1 other face-up monster on the field; equip this card to it."
+    },
+    {
+      "cardId": "TYRANT_BURST_DRAGON",
+      "status": "BLOCKED",
+      "verdict": "ADD_EFFECT",
+      "missing": "EXTRA_ATTACK_ALL_MONSTERS: no RULE flag gives one attack per opponent monster (EXTRA_ATTACK gives one extra attack, EXTRA_ATTACK_MONSTERS_ONLY only the second attack).",
+      "suggested_text": "This card can attack all your opponent's monsters, once each."
+    },
+    {
+      "cardId": "TYRANT_WING",
+      "status": "BLOCKED",
+      "verdict": "ADD_EFFECT",
+      "missing": "TRAP_MANUAL_ACTIVATE: a Trap ACTIVATE row is not reachable from the Set zone, and SK_EQUIP is Spell-only, so the equip cannot be written for a Trap.",
+      "suggested_text": "Target 1 Dragon monster on the field; equip this card to it. It gains 400 ATK/DEF, also it can make up to 2 attacks on monsters during each Battle Phase."
+    },
+    {
+      "cardId": "VISION_FUSION",
+      "status": "READY",
+      "verdict": "KEEP",
+      "missing": null,
+      "suggested_text": "Fusion Summon 1 HERO Fusion Monster from your Extra Deck, using monsters from your hand or field as Fusion Material. You can only activate 1 Vision Fusion per turn."
+    },
+    {
+      "cardId": "VISION_HERO_FARIS",
+      "status": "READY",
+      "verdict": "KEEP",
+      "missing": null,
+      "suggested_text": "Once per turn: You can add 1 other Vision HERO monster from your Deck to your hand."
+    },
+    {
+      "cardId": "VISION_HERO_GRAVITO",
+      "status": "BLOCKED",
+      "verdict": "CHANGE",
+      "missing": "ADD_FROM_BANISHED: SK_ADD_FROM_GY reads the GY only, and no op adds a card from the banishment to the hand.",
+      "suggested_text": "If this card is Normal or Special Summoned: You can target 1 of your banished HERO monsters; add it to your hand. You can only use each effect of Vision HERO Gravito once per turn."
+    },
+    {
+      "cardId": "VISION_HERO_INCREASE",
+      "status": "DONE",
+      "verdict": "KEEP",
+      "missing": null,
+      "suggested_text": "Once per turn: You can Special Summon 1 Level 4 or lower \"Vision HERO\" monster from your Deck."
+    },
+    {
+      "cardId": "VISION_HERO_MINIMUM_RAY",
+      "status": "BLOCKED",
+      "verdict": "ADD_EFFECT",
+      "missing": "BACKROW_TO_MONSTER_ZONE: no op places a card from the GY into the S/T Zone as a Continuous Trap, and no trigger fires on a Special Summon from the S/T Zone (ON_SUMMON fires on every summon).",
+      "suggested_text": "If this card is Special Summoned from the Spell & Trap Zone: You can destroy 1 Level 4 or lower monster your opponent controls. You can only use this effect of Vision HERO Minimum Ray once per turn."
+    },
+    {
+      "cardId": "VISION_HERO_MULTIPLY_GUY",
+      "status": "BLOCKED",
+      "verdict": "ADD_EFFECT",
+      "missing": "BACKROW_TO_MONSTER_ZONE: no op places a card from the GY into the S/T Zone as a Continuous Trap, and no trigger fires on a Special Summon from the S/T Zone.",
+      "suggested_text": "If this card is Special Summoned from the Spell & Trap Zone: You can make 1 face-up monster on the field gain 800 ATK. You can only use this effect of Vision HERO Multiply Guy once per turn."
+    },
+    {
+      "cardId": "VISION_HERO_POISONER",
+      "status": "BLOCKED",
+      "verdict": "ADD_EFFECT",
+      "missing": "BACKROW_TO_MONSTER_ZONE: no op places a card from the GY into the S/T Zone as a Continuous Trap, and no trigger fires on a Special Summon from the S/T Zone.",
+      "suggested_text": "If this card is Special Summoned from the Spell & Trap Zone: You can halve the ATK of 1 face-up monster on the field. You can only use this effect of Vision HERO Poisoner once per turn."
+    },
+    {
+      "cardId": "VISION_RELEASE",
+      "status": "BLOCKED",
+      "verdict": "ADD_EFFECT",
+      "missing": "SS_FROM_SPELL_TRAP: SK_SPECIAL_SUMMON takes its source from HAND, DECK or GRAVEYARD only, so no step summons a face-up card from the S/T Zone.",
+      "suggested_text": "Target 1 Vision HERO Monster Card in your Spell & Trap Zone; Special Summon it."
+    },
+    {
+      "cardId": "VISION_HERO_WITCH_RAIDER",
+      "status": "BLOCKED",
+      "verdict": "ADD_EFFECT",
+      "missing": "UNTIL_END_OF_TURN: the rest-of-turn Special Summon lock (except HERO) has no op or flag, and ON_SUMMON fires on every summon (no Normal-only key).",
+      "suggested_text": "When this card is Normal Summoned: You can destroy all Spells and Traps your opponent controls. You cannot Special Summon monsters during the turn you activate this effect, except HERO monsters."
+    },
+    {
+      "cardId": "AROMA_BLEND",
+      "status": "BLOCKED",
+      "verdict": "KEEP",
+      "missing": "PLACE_BACKROW: no op places a card from the hand or Deck face-up into the Spell & Trap Zone (SK_RETURN_TO_DECK and SK_SEARCH move cards the other way).",
+      "suggested_text": "Discard 1 card; place 1 Humid Winds, Dried Winds, or Blessed Winds from your hand or Deck, face-up in your Spell & Trap Zone."
+    },
+    {
+      "cardId": "AROMAGE_LAUREL",
+      "status": "BLOCKED",
+      "verdict": "SPLIT",
+      "missing": "LEAVE_FIELD_TRIGGER: no skeleton trigger fires when a monster is sent to the GY by any route (ON_DESTROYED covers destruction only).",
+      "suggested_text": "If this card is sent to the GY: You can gain 500 LP."
+    },
+    {
+      "cardId": "AROMALILITH_MAGNOLIA",
+      "status": "BLOCKED",
+      "verdict": "SPLIT",
+      "missing": "COUNT_FROM_FIELD: SK_BANISH takes a fixed count or ALL; no key sets the count to the number of Winds traps you control.",
+      "suggested_text": "Once per turn: You can pay 2000 LP; banish cards on the field equal to the number of Humid Winds, Dried Winds, and Blessed Winds you control."
+    },
+    {
+      "cardId": "AROMALILITH_ROSALINA",
+      "status": "BLOCKED",
+      "verdict": "CHANGE",
+      "missing": "TUNER_FILTER: a skeleton filter has no non-Tuner key (the code checks Card_IsTuner), and the rest-of-turn Special Summon lock also needs UNTIL_END_OF_TURN.",
+      "suggested_text": "If this card is Normal or Special Summoned: You can Special Summon 1 non-Tuner Aroma monster from your Deck, also you cannot Special Summon for the rest of this turn, except Plant monsters."
+    },
+    {
+      "cardId": "AROMALILITH_ROSEMARY",
+      "status": "READY",
+      "verdict": "CHANGE",
+      "missing": null,
+      "suggested_text": "If this card is Special Summoned: You can add 1 Aroma card from your Deck to your hand."
+    },
+    {
+      "cardId": "AROMASERAPHY_JASMINE",
+      "status": "BLOCKED",
+      "verdict": "SPLIT",
+      "missing": "SS_POSITION: SK_SPECIAL_SUMMON cannot summon in Defense Position (the code uses DEF), and the tribute cannot be limited to linked monsters (no link-arrow key).",
+      "suggested_text": "You can Tribute 1 monster this card points to; Special Summon 1 Plant monster from your Deck in Defense Position. You can only use this effect of Aromaseraphy Jasmine once per turn."
+    },
+    {
+      "cardId": "AROMASERAPHY_ROSEMARY",
+      "status": "BLOCKED",
+      "verdict": "SPLIT",
+      "missing": "LP_GAIN_TRIGGER: no skeleton trigger fires on an LP gain, and no op negates a face-up card's effects until the End Phase.",
+      "suggested_text": "Once per turn, if you gain LP: Target 1 face-up card your opponent controls; that face-up card has its effects negated until the end of this turn."
+    },
+    {
+      "cardId": "AROMASERAPHY_SWEET_MARJORAM",
+      "status": "BLOCKED",
+      "verdict": "CHANGE",
+      "missing": "NAME_OR_FILTER: SK_SEARCH's name_contains takes one substring, so Humid, Dried and Blessed Winds cannot be matched without also matching Spirit of the Winds.",
+      "suggested_text": "If this card is Synchro Summoned: You can add 1 Humid Winds, Dried Winds, or Blessed Winds from your Deck to your hand."
+    },
+    {
+      "cardId": "BLUE_EYES_JET_DRAGON",
+      "status": "BLOCKED",
+      "verdict": "SPLIT",
+      "missing": "OTHER_CARD_DESTROYED: no trigger fires when another card on the field is destroyed (ON_DESTROYED is this card only, and the sent-to-GY trigger is Trap-only).",
+      "suggested_text": "If a card(s) on the field is destroyed by battle or card effect: You can Special Summon this card from the GY (if it was there when the card was destroyed) or hand (even if not)."
+    },
+    {
+      "cardId": "BLUE_EYES_SOLID_DRAGON",
+      "status": "BLOCKED",
+      "verdict": "CHANGE",
+      "missing": "NEGATE_MONSTER: no op negates the effects of a face-up monster (SK_NEGATE works only on an opponent's Spell activation).",
+      "suggested_text": "If this card is Normal or Special Summoned: You can target 1 face-up monster your opponent controls; negate its effects."
+    },
+    {
+      "cardId": "BLUE_EYES_TYRANT_DRAGON",
+      "status": "BLOCKED",
+      "verdict": "CHANGE",
+      "missing": "SET_FROM_GRAVEYARD: no op sets a Trap from the GY into the Spell & Trap Zone (the ops move cards to the GY, hand, Deck or banishment only).",
+      "suggested_text": "Once per turn, at the end of the Damage Step, if this card battled: You can target 1 Trap in your GY; Set it to your Spell & Trap Zone."
+    },
+    {
+      "cardId": "BLUE_EYES_ULTIMATE_SPIRIT_DRAGON",
+      "status": "BLOCKED",
+      "verdict": "CHANGE",
+      "missing": "ANY_ACTIVATION_TRIGGER: no trigger fires on a Trap or monster-effect activation (ON_OPP_ACTIVATE is Spell-only), so the negate cannot cover 'a card or effect on the field'.",
+      "suggested_text": "When a card or effect is activated on the field (Quick Effect): You can negate the activation, and if you do, this card gains 1000 ATK until the end of this turn."
+    },
+    {
+      "cardId": "BLUE_EYES_SPIRIT_DRAGON",
+      "status": "BLOCKED",
+      "verdict": "CHANGE",
+      "missing": "EXTRA_DECK_SUMMON: SK_SPECIAL_SUMMON cannot take its source from the Extra Deck (the code takes it from the Deck, which is not the printed source).",
+      "suggested_text": "During either player's turn: You can Tribute this Synchro Summoned card; Special Summon 1 LIGHT Dragon-Type Synchro Monster from your Extra Deck in Defense Position, except Blue-Eyes Spirit Dragon, but destroy it during the End Phase of this turn."
+    },
+    {
+      "cardId": "CYBER_SLASH_HARPIE_LADY",
+      "status": "BLOCKED",
+      "verdict": "KEEP",
+      "missing": "ANY_TRAP_ACTIVATE: no trigger fires when a Trap is activated by either duelist (ON_ANY_SPELL and ON_OPP_ACTIVATE cover Spells only).",
+      "suggested_text": "When a Spell/Trap Card or effect is activated (except during the Damage Step) (Quick Effect): You can target 1 monster your opponent controls or 1 Harpie monster you control; return it to the hand."
+    },
+    {
+      "cardId": "DARK_BURNING_ATTACK",
+      "status": "READY",
+      "verdict": "KEEP",
+      "missing": null,
+      "suggested_text": "If you control a Dark Magician Girl monster: Destroy all face-up monsters your opponent controls."
+    },
+    {
+      "cardId": "DARK_BURNING_MAGIC",
+      "status": "READY",
+      "verdict": "KEEP",
+      "missing": null,
+      "suggested_text": "If you control monsters whose original names are Dark Magician and Dark Magician Girl: Destroy all cards your opponent controls."
+    },
+    {
+      "cardId": "DARK_MAGICIAN_OF_DESTRUCTION",
+      "status": "BLOCKED",
+      "verdict": "KEEP",
+      "missing": "MENTION_FILTER: no filter key matches 'a card that mentions Dark Magician' (the code uses a hand-written list of 21 IDs).",
+      "suggested_text": "If this card is Special Summoned: You can add 1 Dark Magician or 1 card that mentions it from your Deck to your hand."
+    },
+    {
+      "cardId": "DARK_MAGICIAN_THE_MAGICIAN_OF_BLACK_MAGIC",
+      "status": "BLOCKED",
+      "verdict": "SPLIT",
+      "missing": "SET_FROM_DECK: no op sets a Spell/Trap from the Deck (the Level 5 field test also has no SK_REQUIRE key).",
+      "suggested_text": "If this card is destroyed by card effect and a Level 5 or higher monster is on the field: You can Special Summon this card, then you can Set 1 Spell/Trap from your Deck that mentions Dark Magician."
+    },
+    {
+      "cardId": "DARK_SUPREMACY",
+      "status": "BLOCKED",
+      "verdict": "ADD_EFFECT",
+      "missing": "TRAP_MANUAL_ACTIVATE: a Trap ACTIVATE row is not reachable from the Set zone (the card is wired to nothing). The negate of N cards also needs an op that negates face-up cards (none).",
+      "suggested_text": "Target face-up cards your opponent controls, up to the number of Dark Fusion and Spells that mention it in your GY; negate their effects until the end of this turn."
+    },
+    {
+      "cardId": "DESTINED_RIVALS",
+      "status": "BLOCKED",
+      "verdict": "ADD_EFFECT",
+      "missing": "TRAP_MANUAL_ACTIVATE: a Trap ACTIVATE row is not reachable from the Set zone (the card is wired to nothing). The negate-all-monsters-until-End-Phase also has no op.",
+      "suggested_text": "If you control Blue-Eyes White Dragon or Dark Magician: Negate the effects of all face-up monsters your opponent currently controls, until the end of this turn."
+    },
+    {
+      "cardId": "DRAGON_MASTER_MAGIA",
+      "status": "BLOCKED",
+      "verdict": "ADD_EFFECT",
+      "missing": "OPP_ANY_ACTIVATE_TRIGGER: ON_OPP_ACTIVATE fires for Spell activations only (no trigger covers an opponent's Trap or monster-effect activation), and it has no once-per-card-type limit.",
+      "suggested_text": "When your opponent activates a card or effect (Quick Effect): You can negate the activation, and if you do, destroy that card. You can only use this effect of Dragon Master Magia in response to each card type (Monster, Spell, or Trap) once per turn."
+    },
+    {
+      "cardId": "EL_SHADDOLL_APKALLONE",
+      "status": "BLOCKED",
+      "verdict": "SPLIT",
+      "missing": "NEGATE_FACE_UP_CARD: no op negates the effects of a face-up card on the field (SK_NEGATE is only for an opponent's Spell activation).",
+      "suggested_text": "If this card is Special Summoned: You can target 1 face-up card on the field; negate its effects."
+    },
+    {
+      "cardId": "EL_SHADDOLL_MESHAHRAIL",
+      "status": "BLOCKED",
+      "verdict": "KEEP",
+      "missing": "NAME_OR_FILTER: SK_SEARCH's name_contains takes one substring, so 'Shaddoll card or Void Spell/Trap' cannot be one filter (two steps would add two cards).",
+      "suggested_text": "Once per turn: You can pay 800 LP; add 1 Shaddoll card or Void Spell/Trap from your Deck to your hand."
+    },
+    {
+      "cardId": "EVIL_ASSAULT",
+      "status": "BLOCKED",
+      "verdict": "SPLIT",
+      "missing": "UNTIL_END_OF_TURN: the rest-of-turn Extra Deck summon lock (except HERO) has no op or flag, and the add-or-Special-Summon choice is not expressible (SK_SEARCH only adds).",
+      "suggested_text": "Discard 1 card; take 1 Level 4 or lower Evil HERO monster from your Deck and either add it to your hand or Special Summon it, also for the rest of this turn after this card resolves, you cannot Special Summon from the Extra Deck, except HERO monsters."
+    },
+    {
+      "cardId": "EVIL_HERO_ADUSTED_GOLD",
+      "status": "BLOCKED",
+      "verdict": "KEEP",
+      "missing": "TRIG_HAND_ACTIVATE: no skeleton trigger activates a monster from the hand (monster IGNITION is field-only, and the discard-self cost is not a skeleton cost).",
+      "suggested_text": "You can discard this card; add 1 Dark Fusion, or 1 card that specifically lists Dark Fusion in its text, from your Deck to your hand, except Evil HERO Adusted Gold. You can only use this effect of Evil HERO Adusted Gold once per turn."
+    },
+    {
+      "cardId": "EVIL_HERO_DARKEST_KNIGHT",
+      "status": "BLOCKED",
+      "verdict": "SPLIT",
+      "missing": "LEAVE_FIELD_TRIGGER: no skeleton trigger fires when a monster leaves the field by an opponent's card (ON_DESTROYED covers destruction only), and the GY target needs a Special Summon in DEF.",
+      "suggested_text": "If this face-up Special Summoned card in its owner's control leaves the field by an opponent's card: You can target 1 Fiend or Warrior monster in your GY; Special Summon it in Defense Position."
+    },
+    {
+      "cardId": "EVIL_HERO_DEAD_END_PRISON",
+      "status": "BLOCKED",
+      "verdict": "KEEP",
+      "missing": "DECK_TO_GY_PICK: no SK_ op sends a chosen card from the Deck to the GY (SK_MILL takes the top cards only).",
+      "suggested_text": "You can send 1 HERO monster from your Deck to the GY. You can only use this effect of Evil HERO Dead-End Prison once per turn."
+    },
+    {
+      "cardId": "EVIL_HERO_INFERNAL_RIDER",
+      "status": "BLOCKED",
+      "verdict": "SPLIT",
+      "missing": "DECK_OR_GY_SEARCH: no SK_ op adds a card from the Deck or the GY together (SK_SEARCH is Deck only; SK_ADD_FROM_GY is GY only). A Deck-only version changes the text.",
+      "suggested_text": "If this card is Normal or Special Summoned: You can add 1 Dark Fusion from your Deck or GY to your hand. You can only use this effect of Evil HERO Infernal Rider once per turn."
+    },
+    {
+      "cardId": "EVIL_HERO_INFERNO_WING_BACKFIRE",
+      "status": "BLOCKED",
+      "verdict": "SPLIT",
+      "missing": "BATTLE_DESTROY_BY_OTHER_MONSTER: no trigger fires when a different monster you control destroys a monster by battle (ON_BATTLE_DESTROYS is for this card as the destroyer only).",
+      "suggested_text": "If a HERO monster you control destroys an opponent's monster by battle: Inflict 2100 damage to your opponent. You can only use this effect of Evil HERO Inferno Wing - Backfire once per turn."
+    },
+    {
+      "cardId": "EVIL_HERO_MALICIOUS_BANE",
+      "status": "BLOCKED",
+      "verdict": "KEEP",
+      "missing": "DESTROY_ATK_LE_SELF: SK_DESTROY filters use fixed ATK bounds (atk_min / atk_max); none compares to this card's current ATK.",
+      "suggested_text": "During your Main Phase: You can destroy all monsters your opponent controls with ATK less than or equal to this card's ATK. This card gains 500 ATK for each monster destroyed this way. You can only use this effect of Evil HERO Malicious Bane once per turn."
+    },
+    {
+      "cardId": "EVIL_HERO_NEOS_LORD",
+      "status": "BLOCKED",
+      "verdict": "KEEP",
+      "missing": "TAKE_CONTROL: no SK_ op changes which duelist controls a monster.",
+      "suggested_text": "If this card is Special Summoned: You can target 1 face-up monster your opponent controls; take control of it. You can only use this effect of Evil HERO Neos Lord once per turn."
+    },
+    {
+      "cardId": "EVIL_HERO_SINISTER_NECROM",
+      "status": "BLOCKED",
+      "verdict": "KEEP",
+      "missing": "GY_IGNITION: the IGNITION trigger is a field-monster effect; no trigger activates an effect from the Graveyard.",
+      "suggested_text": "You can banish this card from your GY; Special Summon 1 Evil HERO monster from your hand or Deck, except Evil HERO Sinister Necrom. You can only use this effect of Evil HERO Sinister Necrom once per turn."
+    },
+    {
+      "cardId": "EVIL_HERO_TOXIC_BUBBLE",
+      "status": "BLOCKED",
+      "verdict": "KEEP",
+      "missing": "REQUIRE_FIELD_CARD_SET: SK_REQUIRE checks one card constant on the field (card_on_field), not 'a face-up Fusion Monster whose name contains Evil HERO'.",
+      "suggested_text": "If this card is Special Summoned, and you control a Fusion Monster that must be Special Summoned with Dark Fusion: You can draw 2 cards. You can only use this effect of Evil HERO Toxic Bubble once per turn."
+    },
+    {
+      "cardId": "EVIL_HERO_VICIOUS_CLAWS",
+      "status": "BLOCKED",
+      "verdict": "SPLIT",
+      "missing": "GY_WATCH_TRIGGER: no trigger fires from the Graveyard when another monster you control is destroyed (ON_DESTROYED covers only the card itself on the field).",
+      "suggested_text": "If a monster(s) you control is destroyed by battle or card effect, while this card is in your GY: You can Special Summon this card. You can only use this effect of Evil HERO Vicious Claws once per turn."
+    },
+    {
+      "cardId": "EVIL_MIND",
+      "status": "BLOCKED",
+      "verdict": "KEEP",
+      "missing": "CHOOSE_ONE_MODE: the activation picks one of three tiered modes; the skeleton has no choose-one menu, and SK_REQUIRE cannot check 'control a Fiend' (type) or sum the modes.",
+      "suggested_text": "If you control a Fiend monster: Activate 1 of these effects, based on the number of monsters in your opponent's GY; 1+: Draw 1 card. 4+: Add 1 HERO monster or 1 Dark Fusion from your Deck to your hand. 10+: Add 1 Polymerization Spell or 1 Fusion Spell from your Deck to your hand. You can only activate 1 Evil Mind per turn."
+    },
+    {
+      "cardId": "FUSION_DEPLOYMENT",
+      "status": "BLOCKED",
+      "verdict": "KEEP",
+      "missing": "CARD_SET_FILTER: the material is one of the Fusion's listed cards, chosen after a reveal; a filter cannot take a per-reveal card set.",
+      "suggested_text": "Reveal 1 Fusion Monster in your Extra Deck and Special Summon, from your hand or Deck, 1 of the Fusion Materials whose name is specifically listed on that card, also you cannot Special Summon monsters from the Extra Deck, except Fusion Monsters, the turn you activate this card. You can only activate 1 Fusion Deployment per turn."
+    },
+    {
+      "cardId": "GANDORA_G_THE_DRAGON_OF_DESTRUCTION",
+      "status": "BLOCKED",
+      "verdict": "KEEP",
+      "missing": "CARD_SET_FILTER: 'mentions Shining Sarcophagus' is a list of card IDs (sShiningSarcophagusMentions); a filter takes one card_id or one name substring.",
+      "suggested_text": "You can pay half your LP; banish all other cards on the field, then Special Summon 1 Level 7 or lower monster that mentions Shining Sarcophagus from your Deck. You can only use this effect of Gandora-G the Dragon of Destruction once per turn."
+    },
+    {
+      "cardId": "GANDORA_X_THE_DRAGON_OF_DEMOLITION",
+      "status": "BLOCKED",
+      "verdict": "SPLIT",
+      "missing": "HIGHEST_ORIGINAL_ATK_DAMAGE: SK_CHANGE_LP from LAST_CARD reads the last card destroyed, not the highest original ATK; SK_DESTROY highest_atk compares final ATK, not original.",
+      "suggested_text": "When this card is Normal or Special Summoned from your hand: You can destroy as many other monsters on the field as possible, and if you do, inflict damage to your opponent equal to the highest original ATK among those destroyed monsters."
+    },
+    {
+      "cardId": "HARPIE_CONDUCTOR",
+      "status": "BLOCKED",
+      "verdict": "SPLIT",
+      "missing": "RETURN_TO_HAND_TRIGGER: no trigger fires when another monster you control returns to hand (ON_LEAVE_FIELD is C-only; no skeleton trigger).",
+      "suggested_text": "If another face-up Harpie monster you control returns to your hand (except during the Damage Step): You can target 1 Special Summoned monster your opponent controls; return it to the hand. You can only use this effect of Harpie Conductor once per turn."
+    },
+    {
+      "cardId": "HARPIE_LADY_ELEGANCE",
+      "status": "BLOCKED",
+      "verdict": "KEEP",
+      "missing": "TRAP_MANUAL_ACTIVATE: a Trap ACTIVATE row cannot be reached from the Set zone; no TRAP_ON_* trigger matches the text (the card has no event trigger).",
+      "suggested_text": "Shuffle 1 Harpie Lady Sisters from your Monster Zone into the Deck, then you can Special Summon 3 Harpie monsters with different original names, 1 each from your hand, Deck, and GY. For the rest of this turn after this card resolves, you cannot Special Summon monsters, except WIND monsters."
+    },
+    {
+      "cardId": "HARPIE_ORACLE",
+      "status": "BLOCKED",
+      "verdict": "KEEP",
+      "missing": "CARD_SET_FILTER: the Spell/Trap set that lists Harpie Lady Sisters is 8 hard-coded IDs; one filter cannot match a set.",
+      "suggested_text": "If this card is Normal or Special Summoned: You can add 1 Spell/Trap from your GY to your hand, that specifically lists the card Harpie Lady Sisters in its text, during the End Phase of this turn."
+    },
+    {
+      "cardId": "HARPIE_PERFUMER",
+      "status": "BLOCKED",
+      "verdict": "KEEP",
+      "missing": "CARD_SET_FILTER: the Spell/Trap set that lists Harpie Lady Sisters is 8 hard-coded IDs; one filter cannot match a set.",
+      "suggested_text": "If this card is Normal or Special Summoned: You can add 1 Spell/Trap from your Deck to your hand that specifically lists the card Harpie Lady Sisters in its text. If you controlled a Level 5 or higher Harpie monster when you activated this effect, you can also add a second such card, with a different name from the first. You can only use this effect of Harpie Perfumer once per turn."
+    },
+    {
+      "cardId": "HARPIES_FEATHER_REST",
+      "status": "BLOCKED",
+      "verdict": "KEEP",
+      "missing": "GY_TO_DECK_PICK: no SK_ op shuffles a chosen GY card into the Deck (SK_RETURN_TO_DECK takes hand cards only).",
+      "suggested_text": "Target 3 Harpie Lady and/or Harpie Lady Sisters in your GY; shuffle them into the Deck, then draw 1 card. If you controlled a Level 5 or higher Harpie monster when you activated this effect, draw 2 cards instead. For the rest of this turn after this card resolves, you cannot Special Summon monsters, except WIND monsters. You can only activate 1 Harpie's Feather Rest per turn."
+    },
+    {
+      "cardId": "HARPIES_FEATHER_STORM",
+      "status": "BLOCKED",
+      "verdict": "SPLIT",
+      "missing": "OPP_MONSTER_EFFECT_NEGATE: no trigger fires on an opponent's monster effect activation; ON_OPP_ACTIVATE and TRAP_ON_OPP_SPELL are Spell-only and SK_NEGATE is allowed only there. The Trap activation from the Set zone is also a TRAP_MANUAL_ACTIVATE block.",
+      "suggested_text": "If you control a WIND Winged Beast monster: Until the end of this turn, negate any monster effects your opponent activates."
+    },
+    {
+      "cardId": "HELSHADDOLL_HOLLOW",
+      "status": "BLOCKED",
+      "verdict": "CHANGE",
+      "missing": "EXTRA_DECK_COST: no SK_ cost sends a chosen Extra Deck card to the GY (SK_TRIBUTE is field only).",
+      "suggested_text": "FLIP: You can target 1 face-up monster your opponent controls; send 1 Shaddoll monster with its same Attribute from your Extra Deck to the GY, and if you do, banish that monster."
+    },
+    {
+      "cardId": "ILLUSION_MAGIC",
+      "status": "BLOCKED",
+      "verdict": "KEEP",
+      "missing": "DECK_OR_GY_SEARCH: no SK_ op adds up to N cards from the Deck and GY as one pool (SK_SEARCH is Deck only; SK_ADD_FROM_GY is GY only).",
+      "suggested_text": "Tribute 1 Spellcaster monster; add up to 2 copies of Dark Magician from your Deck and/or GY to your hand. You can only activate 1 Illusion Magic per turn."
+    },
+    {
+      "cardId": "ILLUSION_OF_CHAOS",
+      "status": "BLOCKED",
+      "verdict": "KEEP",
+      "missing": "TRIG_HAND_ACTIVATE: no skeleton trigger activates a monster effect from the hand (reveal).",
+      "suggested_text": "You can reveal this card in your hand; add 1 Dark Magician, or 1 non-Ritual Monster that mentions it, from your Deck to your hand, then place 1 card from your hand on top of the Deck. You can only use this effect of Illusion of Chaos once per turn."
+    },
+    {
+      "cardId": "KEEPER_OF_DRAGON_MAGIC",
+      "status": "BLOCKED",
+      "verdict": "CHANGE",
+      "missing": "CARD_SET_FILTER: 'Polymerization Normal Spell or Fusion Normal Spell' is two card IDs; one filter cannot match both, and SK_DISCARD is not optional (no 'you can' cost).",
+      "suggested_text": "If this card is Normal or Special Summoned: You can discard 1 card; add 1 Polymerization Normal Spell or Fusion Normal Spell from your Deck to your hand. You can only use this effect of Keeper of Dragon Magic once per turn."
+    },
+    {
+      "cardId": "LEGENDARY_MAJU_GARZETT",
+      "status": "BLOCKED",
+      "verdict": "ADD_EFFECT",
+      "missing": "PIERCING_DEF_ONLY: RULE PIERCING has no condition on the defender's position; the printed clause is Defense Position only.",
+      "suggested_text": "If this card attacks a Defense Position monster, inflict piercing battle damage."
+    },
+    {
+      "cardId": "LEV_SHADDOLL_FUSION",
+      "status": "BLOCKED",
+      "verdict": "KEEP",
+      "missing": "EXTRA_DECK_COST: no SK_ op sends a chosen Extra Deck card to the GY.",
+      "suggested_text": "When this card is activated: Send 1 Fusion Monster from your Extra Deck to the GY."
+    },
+    {
+      "cardId": "MAGICIANS_COMBINATION",
+      "status": "BLOCKED",
+      "verdict": "CHANGE",
+      "missing": "ANY_ACTIVATION_NEGATE: no trigger fires on a monster effect or Trap activation; the Trap triggers that negate (TRAP_ON_OPP_SPELL) are Spell-only.",
+      "suggested_text": "Once per turn, when a card or effect is activated (except during the Damage Step): You can Tribute 1 Dark Magician or 1 Dark Magician Girl; Special Summon 1 Dark Magician or 1 Dark Magician Girl from your hand or GY, with a different name from the Tributed monster, and if you do, negate that activated effect."
+    },
+    {
+      "cardId": "MAGICIANS_SOULS",
+      "status": "BLOCKED",
+      "verdict": "KEEP",
+      "missing": "SEND_SPELL_TRAP_TO_GY: no SK_ op sends chosen Spells/Traps from hand or field to the GY; SK_DESTROY destroys them, and SK_DISCARD is hand-only and random.",
+      "suggested_text": "You can send up to 2 Spells/Traps from your hand and/or field to the GY; draw that many cards. You can only use each effect of Magicians' Souls once per turn."
+    },
+    {
+      "cardId": "MASTER_OF_CHAOS",
+      "status": "READY",
+      "verdict": "SPLIT",
+      "missing": null,
+      "suggested_text": "You can Tribute 1 LIGHT and 1 DARK monster; banish all monsters your opponent controls. You can only use this effect of Master of Chaos once per turn."
+    },
+    {
+      "cardId": "METAVERSE",
+      "status": "BLOCKED",
+      "verdict": "KEEP",
+      "missing": "TRAP_MANUAL_ACTIVATE: a Trap ACTIVATE row cannot be reached from the Set zone, and no TRAP_ON_* trigger matches an activation effect. Field Spell activation is also not a skeleton op.",
+      "suggested_text": "Take 1 Field Spell from your Deck, and either activate it or add it to your hand."
+    },
+    {
+      "cardId": "MILLENNIUM_EYES_RESTRICT",
+      "status": "BLOCKED",
+      "verdict": "CHANGE",
+      "missing": "OPP_MONSTER_EFFECT_TRIGGER: no trigger fires on an opponent's monster effect activation (ON_OPP_ACTIVATE and TRAP_ON_OPP_SPELL are Spell-only).",
+      "suggested_text": "Once per turn, when your opponent activates a monster effect (Quick Effect): You can target 1 Effect Monster your opponent controls or in their GY; equip that target to this card you control. This card gains ATK/DEF equal to that equipped monster's."
+    },
+    {
+      "cardId": "NAELSHADDOLL_ARIEL",
+      "status": "BLOCKED",
+      "verdict": "CHANGE",
+      "missing": "PER_DUELIST_COUNT: SK_BANISH count applies to each duelist of who, so who BOTH banishes up to 3 from each GY (6 total), not up to 3 in all.",
+      "suggested_text": "If this card is sent to the GY by a card effect: You can target up to 3 cards in the GY(s); banish them. You can only use 1 Naelshaddoll Ariel effect per turn, and only once that turn."
+    },
+    {
+      "cardId": "NEHSHADDOLL_GENIUS",
+      "status": "BLOCKED",
+      "verdict": "CHANGE",
+      "missing": "UNAFFECTED_BY_MONSTER_EFFECTS: no RULE flag or bound rule makes a monster unaffected by other monsters' effects.",
+      "suggested_text": "FLIP: You can target 1 Shaddoll monster you control; that face-up monster is unaffected by monster effects this turn, except its own."
+    },
+    {
+      "cardId": "PREDAPLANT_VERTE_ANACONDA",
+      "status": "BLOCKED",
+      "verdict": "CHANGE",
+      "missing": "ATTRIBUTE_CHANGE: no op changes a monster's attribute until the end of the turn.",
+      "suggested_text": "You can target 1 face-up monster on the field; it becomes DARK until the end of this turn. You can only use each effect of Predaplant Verte Anaconda once per turn."
+    },
+    {
+      "cardId": "QADSHADDOLL_KEIOS",
+      "status": "BLOCKED",
+      "verdict": "CHANGE",
+      "missing": "SS_DEFENSE_POSITION: SK_SPECIAL_SUMMON has no Defense Position or face-down mode key; it uses the default summon mode.",
+      "suggested_text": "FLIP: You can Special Summon 1 Shaddoll monster from your hand in face-up or face-down Defense Position."
+    },
+    {
+      "cardId": "REESHADDOLL_WENDI",
+      "status": "BLOCKED",
+      "verdict": "CHANGE",
+      "missing": "SS_DEFENSE_POSITION: SK_SPECIAL_SUMMON has no Defense Position or face-down mode key; it uses the default summon mode.",
+      "suggested_text": "FLIP: You can Special Summon 1 Shaddoll monster from your Deck in face-up or face-down Defense Position, except Reeshaddoll Wendi."
+    },
+    {
+      "cardId": "REESHADDOLL_WENDIKURUHU",
+      "status": "BLOCKED",
+      "verdict": "CHANGE",
+      "missing": "FLIP_FACE_DOWN_MONSTERS: no op flips a face-down monster face-up (SK_CHANGE_POSITION is face-up only).",
+      "suggested_text": "Quick Effect: You can change any number of face-down monsters on the field to face-up Defense Position, then you can change other face-up monsters on the field to face-down Defense Position up to the number of Flip monsters flipped face-up. You can only use this effect of Reeshaddoll Wendikurhu once per turn."
+    },
+    {
+      "cardId": "REPTILIANNE_ECHIDNA",
+      "status": "BLOCKED",
+      "verdict": "CHANGE",
+      "missing": "ATK_TO_ZERO: no op sets a chosen monster's ATK to 0 (SK_ATK_SCALE factor ZERO only for the attacker in TRAP_ON_ATTACK).",
+      "suggested_text": "If this card is Link Summoned: You can target 1 face-up monster your opponent controls; change its ATK to 0. You can only use each effect of Reptilianne Echidna once per turn."
+    },
+    {
+      "cardId": "REPTILIANNE_LAMIA",
+      "status": "BLOCKED",
+      "verdict": "KEEP",
+      "missing": "TRIG_HAND_ACTIVATE: no skeleton trigger activates an effect from the hand (the Special Summon is a hand effect).",
+      "suggested_text": "If this card is in your hand and all monsters you control are face-up Reptile monsters (min. 1): You can target 1 face-up monster your opponent controls; change its ATK to 0, and if you do, Special Summon this card, then take damage equal to that monster's original ATK. You can only use 1 Reptilianne Lamia effect per turn, and only once that turn."
+    },
+    {
+      "cardId": "RISE_OF_THE_SNAKE_DEITY",
+      "status": "BLOCKED",
+      "verdict": "KEEP",
+      "missing": "BATTLE_CAUSE_FILTER: TRAP_ON_CARD_SENT_TO_GY fires on any leave to the GY, including battle destruction; the event carries no destroy cause.",
+      "suggested_text": "When a face-up Vennominon the King of Poisonous Snakes you control is destroyed, except by battle: Special Summon 1 Vennominaga the Deity of Poisonous Snakes from your hand or Deck."
+    },
+    {
+      "cardId": "SECRETS_OF_DARK_MAGIC",
+      "status": "BLOCKED",
+      "verdict": "SPLIT",
+      "missing": "REQUIRE_MATERIAL_CARD: SK_FUSION_SUMMON has no 'the recipe must include card X' rule; the Dark Magician / Dark Magician Girl requirement is not expressible.",
+      "suggested_text": "Fusion Summon 1 Fusion Monster from your Extra Deck, using monsters from your hand or field, including Dark Magician or Dark Magician Girl."
+    },
+    {
+      "cardId": "SERPENT_SUPPRESSION",
+      "status": "BLOCKED",
+      "verdict": "KEEP",
+      "missing": "BATTLE_PROTECT_BY_ATTACKER_AND_ATK: the battle protection needs a 0-ATK defender and a Reptilianne attacker; no flag or bind rule has those conditions.",
+      "suggested_text": "Face-up Attack Position monsters with 0 ATK your opponent controls cannot be destroyed by battle with Reptilianne monsters."
+    },
+    {
+      "cardId": "SNAKE_DEITYS_COMMAND",
+      "status": "BLOCKED",
+      "verdict": "KEEP",
+      "missing": "REVEAL_HAND_FILTER: SK_REQUIRE counts hand cards only and cannot require a Venom monster in hand; the destroy of the activated Spell has no target op either.",
+      "suggested_text": "Activate by showing your opponent 1 Venom monster in your hand. Negate the activation and effect of an opponent's Spell Card, and destroy it."
+    },
+    {
+      "cardId": "SOUL_SERVANT",
+      "status": "BLOCKED",
+      "verdict": "SPLIT",
+      "missing": "DYNAMIC_DRAW_COUNT: SK_DRAW takes a fixed count or a hand size, not the number of distinct Dark Magician-named cards on the field and in the GYs; the banish-this-card cost also has no GY-self op.",
+      "suggested_text": "Once per turn, during your Main Phase: You can banish this card from your GY; draw 1 card for each different-named Palladium, Dark Magician and/or Dark Magician Girl card on the field and in the GYs."
+    },
+    {
+      "cardId": "THE_GAZE_OF_TIMAEUS",
+      "status": "BLOCKED",
+      "verdict": "KEEP",
+      "missing": "FUSION_MATERIAL_SHUFFLE_MENTION: SK_FUSION_SUMMON cannot shuffle materials into the Deck and cannot require the Fusion to use the targeted monster; the next-turn End Phase banish (DELAYED_BANISH) has no op either.",
+      "suggested_text": "Target 1 Dark Magician or Dark Magician Girl in your field or GY; Fusion Summon 1 Fusion Monster from your Extra Deck that mentions that monster as material, by shuffling it into the Deck as material, but banish it during the End Phase of the next turn. You can only activate 1 The Gaze of Timaeus per turn."
+    },
+    {
+      "cardId": "TIMEAEUS_THE_UNITED_MAGICAL_DRAGON",
+      "status": "BLOCKED",
+      "verdict": "CHANGE",
+      "missing": "QUICK_EFFECT_OPP_TURN: no trigger for an optional monster effect used in the opponent's turn (IGNITION is the Effect menu, which runs on the controller's own turn); PERMANENT rows never ask the player.",
+      "suggested_text": "During your opponent's turn (Quick Effect): You can target 1 Spell/Trap your opponent controls; destroy it. You can only use this effect of Timaeus the United Magical Dragon once per turn."
+    },
+    {
+      "cardId": "TIMEAUS_THE_UNITED_DRAGON",
+      "status": "BLOCKED",
+      "verdict": "ADD_EFFECT",
+      "missing": "FUSION_MONSTER_EFFECT: SK_FUSION_SUMMON is refused on a monster IGNITION (Spell ACTIVATE only), and the Spellcaster-material requirement has no key.",
+      "suggested_text": "During your Main Phase: You can Fusion Summon 1 Fusion Monster from your Extra Deck, using monsters from your hand or field as material, including a Spellcaster monster. You can only use this effect of Timaeus the United Dragon once per turn."
+    },
+    {
+      "cardId": "TRAP_TRICK",
+      "status": "BLOCKED",
+      "verdict": "ADD_EFFECT",
+      "missing": "TRAP_MANUAL_ACTIVATE: a Trap ACTIVATE row is not reachable from the Set zone (trap ACTIVATE rows are not reachable); also no SET_FROM_DECK or BANISH_FROM_DECK op exists.",
+      "suggested_text": "Banish 1 Normal Trap from your Deck, except Trap Trick, and Set 1 card with the same name directly from your Deck. You can only activate 1 Trap Trick per turn."
+    },
+    {
+      "cardId": "ULTRA_POLYMERIZATION",
+      "status": "BLOCKED",
+      "verdict": "KEEP",
+      "missing": "FUSION_MATERIAL_COUNT: SK_FUSION_SUMMON has no key to limit the recipe to 2 materials; the printed 2-monster rule would widen to any recipe.",
+      "suggested_text": "Pay 2000 LP; Fusion Summon 1 Fusion Monster from your Extra Deck, using 2 monsters you control as Fusion Materials."
+    },
+    {
+      "cardId": "ARCANA_FORCE_THE_CHAOS_RULER",
+      "status": "BLOCKED",
+      "verdict": "KEEP",
+      "missing": "COIN_TAILS_BRANCH: SK_COIN runs the next step on heads only, so a Heads/Tails pair (heads summon, tails add) cannot be written in one entry.",
+      "suggested_text": "When this card is Special Summoned: Toss a coin. Heads: Special Summon 1 Level 10 Arcana Force monster from your hand or Deck, ignoring its Summoning conditions. Tails: Add 1 card from your Deck to your hand that has a coin tossing effect."
+    },
+    {
+      "cardId": "ARCANA_FORCE_V_THE_HIEROPHANT",
+      "status": "BLOCKED",
+      "verdict": "SPLIT",
+      "missing": "COIN_TAILS_BRANCH: SK_COIN runs a step only on heads, so the tails Special Summon has no form.",
+      "suggested_text": "When this card is Summoned: Toss a coin. Heads: Special Summon 1 Level 4 or lower Arcana Force monster from your Deck with a different name from the monsters you control and in your GY. Tails: Special Summon 1 Arcana Force monster from your Deck to your opponent's field."
+    },
+    {
+      "cardId": "ARCANA_FORCE_VIII_THE_STRENGTH",
+      "status": "BLOCKED",
+      "verdict": "KEEP",
+      "missing": "COIN_TAILS_BRANCH: SK_COIN runs a step only on heads; a control swap also needs a TAKE_CONTROL op, which does not exist.",
+      "suggested_text": "When this card is Summoned: Toss a coin. Heads: Take control of 1 face-up monster your opponent controls. Tails: Your opponent takes control of 1 monster you control (except this card)."
+    },
+    {
+      "cardId": "ARCANA_FORCE_XII_THE_HANGMAN",
+      "status": "BLOCKED",
+      "verdict": "SPLIT",
+      "missing": "COIN_TAILS_BRANCH: SK_COIN runs a step only on heads; the tails destroy and damage have no form.",
+      "suggested_text": "When this card is Summoned: Toss a coin. Heads: Destroy 1 monster you control, and if you do, take damage equal to its original ATK. Tails: Destroy 1 monster your opponent controls, and if you do, inflict damage to your opponent equal to its original ATK."
+    },
+    {
+      "cardId": "ARCANA_FORCE_XIX_THE_SUN",
+      "status": "BLOCKED",
+      "verdict": "SPLIT",
+      "missing": "COIN_TAILS_BRANCH: SK_COIN runs a step only on heads; the tails destroy has no form. SET_FROM_DECK is also missing for the heads Set.",
+      "suggested_text": "When this card is Summoned: Toss a coin. Heads: Set 1 Spell from your Deck that has a coin tossing effect. Tails: Destroy all cards in the Spell & Trap Zones."
+    },
+    {
+      "cardId": "ARCANA_FORCE_XV_THE_FIEND",
+      "status": "BLOCKED",
+      "verdict": "SPLIT",
+      "missing": "TRIG_HAND_ACTIVATE: a hand discard that adds a card from the Deck is a hand activation, and the skeleton has no trigger for a card activated from the hand.",
+      "suggested_text": "You can discard this card; add 1 Light Barrier from your Deck or GY to your hand."
+    },
+    {
+      "cardId": "ARCANA_READING",
+      "status": "BLOCKED",
+      "verdict": "SPLIT",
+      "missing": "COIN_TAILS_BRANCH: SK_COIN runs a step only on heads; the tails step (the opponent adds a card) has no form.",
+      "suggested_text": "Toss a coin and apply this effect. Heads: Add 1 card from your Deck to your hand that has a coin tossing effect, except Arcana Reading. Tails: Your opponent adds 1 card from their Deck to their hand."
+    },
+    {
+      "cardId": "ARCANA_SPREAD",
+      "status": "BLOCKED",
+      "verdict": "SPLIT",
+      "missing": "COIN_TAILS_BRANCH: SK_COIN runs a step only on heads; the tails Special Summon from the GY has no form.",
+      "suggested_text": "Toss a coin and apply this effect. If Light Barrier is in your Field Zone, you can choose the effect instead. Heads: Special Summon 1 Level 4 or lower Arcana Force monster from your Deck. Tails: Special Summon 1 monster that has a coin tossing effect from your GY."
+    },
+    {
+      "cardId": "ARMED_NEOS",
+      "status": "BLOCKED",
+      "verdict": "SPLIT",
+      "missing": "LEVEL_FROM_GY_CARD: the destroy's Level ceiling comes from a Dragon chosen in the GY, and SK_DESTROY's filter only takes a fixed level_max.",
+      "suggested_text": "When this card is Special Summoned: You can choose 1 Dragon monster in your GY and destroy all monsters your opponent controls with an equal or lower Level than it."
+    },
+    {
+      "cardId": "CONTACT_GATE",
+      "status": "BLOCKED",
+      "verdict": "SPLIT",
+      "missing": "DIFFERENT_NAME_COUNT: banish 2 and summon 2 must have different names, and no skeleton op counts distinct names. The Extra Deck SS lock (EXTRA_DECK_SS_LOCK) has no op either.",
+      "suggested_text": "Banish 2 Neo-Spacian monsters with different names from your GY; Special Summon 2 Neo-Spacian monsters with different names from your hand, Deck, and/or GY, also, for the rest of this turn you cannot Special Summon monsters from the Extra Deck, except Fusion Monsters. You can only activate 1 Contact Gate per turn."
+    },
+    {
+      "cardId": "CURIOUS_THE_LIGHTSWORN_DOMINION",
+      "status": "BLOCKED",
+      "verdict": "SPLIT",
+      "missing": "LEAVE_FIELD_CAUSE: ON_DESTROYED fires for any destroy, not for a non-destroy leave by an opponent's effect, and it cannot check the cause (own effect vs opponent's).",
+      "suggested_text": "If this face-up card is destroyed by battle, or leaves the field because of an opponent's card effect while its owner controls it: You can target 1 card in your GY; add it to your hand. You can only use this effect of Curious, the Lightsworn Dominion once per turn."
+    },
+    {
+      "cardId": "ELEMENTAL_HERO_BRAVE_NEOS",
+      "status": "BLOCKED",
+      "verdict": "SPLIT",
+      "missing": "DESIGNER_DECISION: rounding +100 ATK per card to one 500 stage per card is a 5x buff (the per-count total grows with the GY); kept out of the conversion until the designer decides.",
+      "suggested_text": "This card gains 500 ATK for each Neo-Spacian and HERO monster in your GY."
+    },
+    {
+      "cardId": "ELEMENTAL_HERO_COSMO_NEOS",
+      "status": "BLOCKED",
+      "verdict": "SPLIT",
+      "missing": "SHUFFLE_SELF_TO_EXTRA: no op shuffles the owning card into the Extra Deck as a cost (SK_SEND_SELF_TO_GY sends to the GY, not the Extra Deck).",
+      "suggested_text": "Once per turn, during the End Phase: Shuffle this card into the Extra Deck, and if you do, destroy all cards your opponent controls."
+    },
+    {
+      "cardId": "ELEMENTAL_HERO_MARINE_NEOS",
+      "status": "READY",
+      "verdict": "KEEP",
+      "missing": null,
+      "suggested_text": "Once per turn: You can destroy 1 random card in your opponent's hand."
+    },
+    {
+      "cardId": "ELEMENTAL_HERO_SHINING_NEOS_WINGMAN",
+      "status": "READY",
+      "verdict": "CHANGE",
+      "missing": null,
+      "suggested_text": "If this card destroys a monster by battle: Inflict damage to your opponent equal to that monster's original ATK."
+    },
+    {
+      "cardId": "ELEMENTAL_HERO_SPIRIT_OF_NEOS",
+      "status": "BLOCKED",
+      "verdict": "SPLIT",
+      "missing": "SUMMON_MODE_FILTER: ON_SUMMON has no Special-Summon-only filter (it fires on Normal Summons too), and SK_SEARCH's filter cannot OR 'Polymerization' with an Elemental HERO name.",
+      "suggested_text": "If this card is Special Summoned: You can add from your Deck to your hand 1 Polymerization or 1 Spell/Trap that mentions an Elemental HERO monster's card name."
+    },
+    {
+      "cardId": "EN_ENGAGE_NEO_SPACE",
+      "status": "BLOCKED",
+      "verdict": "KEEP",
+      "missing": "SEND_FROM_DECK_BY_FILTER: no op sends a chosen card from the Deck to the GY; SK_SPECIAL_SUMMON cannot OR 'Neo-Spacian or Level 5+ E-HERO'; the Extra Deck SS lock has no op.",
+      "suggested_text": "Send 1 Neo-Spacian monster and 1 Elemental HERO monster (1 from your hand and 1 from your Deck) to the GY; Special Summon 1 Neo-Spacian monster or 1 Level 5 or higher Elemental HERO monster from your Deck, and if you do, add 1 Polymerization from your Deck or GY to your hand. You cannot Special Summon monsters from the Extra Deck, except Fusion Monsters, the turn you activate this card. You can only activate 1 EN - Engage Neo Space per turn."
+    },
+    {
+      "cardId": "EN_SHUFFLE",
+      "status": "BLOCKED",
+      "verdict": "SPLIT",
+      "missing": "SHUFFLE_FIELD_OR_GY_TO_DECK: SK_RETURN_TO_DECK takes hand cards only; no op shuffles a field or GY card into the Deck. The different-name rule also has no op.",
+      "suggested_text": "Shuffle 1 Elemental HERO or Neo-Spacian monster you control into the Deck, and if you do, Special Summon 1 Elemental HERO or Neo-Spacian monster with a different name from your Deck. You can only use each effect of EN Shuffle once per turn."
+    },
+    {
+      "cardId": "EN_WAVE",
+      "status": "BLOCKED",
+      "verdict": "ADD_EFFECT",
+      "missing": "FUSION_MATERIAL_TRIGGER: no trigger fires when a monster is used as Fusion material and sent to the GY or banished; the leave events carry no material provenance.",
+      "suggested_text": "If your Elemental HERO monster is used as material for a Fusion Summon, and sent to the GY or banished (except during the Damage Step): You can Special Summon 1 Neo-Spacian monster or 1 Elemental HERO Neos from your Deck."
+    },
+    {
+      "cardId": "ENLIGHTENMENT_DRAGON",
+      "status": "READY",
+      "verdict": "SPLIT",
+      "missing": null,
+      "suggested_text": "Once per turn: You can pay 2000 LP; banish all other cards on the field and in the GYs."
+    },
+    {
+      "cardId": "FAVOURITE_CONTACT",
+      "status": "BLOCKED",
+      "verdict": "ADD_EFFECT",
+      "missing": "EXTRA_DECK_SPECIAL_SUMMON: SK_SPECIAL_SUMMON takes HAND, DECK or GRAVEYARD only (no Extra Deck), and no op places materials on the bottom of the Deck.",
+      "suggested_text": "Special Summon 1 Fusion Monster from your Extra Deck that mentions a HERO monster as material, ignoring its Summoning conditions, by placing the Fusion Materials mentioned on it on the bottom of the Deck in any order, from among cards in your hand, field, GY, and/or your banished cards. You can only activate 1 Favorite Contact per turn."
+    },
+    {
+      "cardId": "FLAVIAN_COLOSSEUM_OF_THE_GLADIATOR_BEASTS",
+      "status": "BLOCKED",
+      "verdict": "SPLIT",
+      "missing": "OPP_ATTACK_DECLARED_SPELL: no trigger fires when an opponent's monster declares an attack for a Spell; ON_ATTACK_DECLARED covers only this card's own attacks.",
+      "suggested_text": "When an opponent's monster declares an attack: You can Special Summon 1 Gladiator Beast monster from your Deck, and it cannot be destroyed by battle. You can only use this effect of Flavian - Colosseum of the Gladiator Beasts once per turn."
+    },
+    {
+      "cardId": "GENERATION_NEXT",
+      "status": "BLOCKED",
+      "verdict": "KEEP",
+      "missing": "DYNAMIC_ATK_CAP: the ATK cap is the LP difference (and the gate is 'your LP lower than theirs'), which SK_REQUIRE cannot compare; add-or-summon is a choose-one menu, which the skeleton does not offer.",
+      "suggested_text": "If your LP are lower than your opponent's: Add to your hand, or Special Summon, 1 Elemental HERO monster, Kuriboh monster, or Neo-Spacian monster from your Deck or GY, with ATK less than or equal to the difference in LPs. You can only activate 1 Generation Next per turn."
+    },
+    {
+      "cardId": "GLADIATOR_BEAST_CLAUDIUS",
+      "status": "BLOCKED",
+      "verdict": "CHANGE",
+      "missing": "OPP_MONSTER_EFFECT_TRIGGER: no trigger fires when the opponent activates a monster effect (ON_OPP_ACTIVATE and TRAP_ON_OPP_SPELL are Spell-only), and SK_NEGATE only works there too.",
+      "suggested_text": "Once per turn, if your opponent activates a monster effect (except during the Damage Step): Special Summon 1 Gladiator Beast monster from your Deck. (Opponent's turn: Special Summon 1 Level 11 or lower Gladiator Beast monster from your Extra Deck, ignoring its Summoning conditions.)"
+    },
+    {
+      "cardId": "GLADIATOR_BEAST_DAREIOS",
+      "status": "BLOCKED",
+      "verdict": "CHANGE",
+      "missing": "LINK_SUMMON_TRIGGER: ON_SUMMON fires for every summon mode with no Link-only filter, and the 'if the opponent controls a monster, from the Deck instead' branch has no conditional op.",
+      "suggested_text": "If this card is Link Summoned: You can Special Summon 1 Level 4 or lower Gladiator Beast monster from your hand or GY, or if your opponent controls a monster, you can Special Summon 1 Gladiator Beast monster from your Deck instead. You can only use this effect of Gladiator Beast Dareios once per turn."
+    },
+    {
+      "cardId": "GLADIATOR_BEAST_DOMITIANUS",
+      "status": "BLOCKED",
+      "verdict": "CHANGE",
+      "missing": "OPP_MONSTER_EFFECT_TRIGGER: no trigger fires when the opponent activates a monster effect, and SK_NEGATE is refused outside ON_OPP_ACTIVATE and TRAP_ON_OPP_SPELL.",
+      "suggested_text": "Once per turn, when your opponent activates a monster effect (Quick Effect): You can negate the activation, and if you do, destroy it."
+    },
+    {
+      "cardId": "GLADIATOR_BEAST_DRAGASES",
+      "status": "BLOCKED",
+      "verdict": "CHANGE",
+      "missing": "SHUFFLE_SELF_TO_EXTRA: no op returns the owning card to the Extra Deck; END_OF_BATTLE_PHASE_TRIGGER also has no row.",
+      "suggested_text": "At the end of the Battle Phase, if this card battled: You can return this card to the Extra Deck; Special Summon 2 Gladiator Beast monsters with different names from your Deck. You can only use this effect of Gladiator Beast Dragases once per turn."
+    },
+    {
+      "cardId": "GLADIATOR_BEAST_GISTEL",
+      "status": "BLOCKED",
+      "verdict": "SPLIT",
+      "missing": "SUMMON_BY_EFFECT_TRIGGER: ON_SUMMON fires on every summon, with no 'by a Gladiator Beast effect' filter.",
+      "suggested_text": "If this card is Special Summoned by the effect of a Gladiator Beast monster: You can add 1 Gladiator Spell/Trap from your Deck to your hand. You can only use this effect of Gladiator Beast Gistel once per turn."
+    },
+    {
+      "cardId": "GLADIATOR_BEAST_LANISTA",
+      "status": "BLOCKED",
+      "verdict": "SPLIT",
+      "missing": "COPY_NAME: no op copies a banished card's name onto the owning card until the End Phase; SUMMON_BY_EFFECT_TRIGGER also has no row.",
+      "suggested_text": "When this card is Special Summoned by the effect of a Gladiator Beast monster: Target 1 Gladiator Beast monster in your Graveyard; banish that target, and this card's name becomes the target's name until the End Phase."
+    },
+    {
+      "cardId": "GLADIATOR_BEAST_TAMER_EDITOR",
+      "status": "BLOCKED",
+      "verdict": "CHANGE",
+      "missing": "EXTRA_DECK_SPECIAL_SUMMON: SK_SPECIAL_SUMMON takes HAND, DECK or GRAVEYARD only, so a Fusion from the Extra Deck has no form.",
+      "suggested_text": "Once per turn: You can Special Summon 1 Gladiator Beast Fusion Monster from your Extra Deck, except Gladiator Beast Tamer Editor, ignoring its Summoning conditions."
+    },
+    {
+      "cardId": "GLADIATOR_BEAST_VESPASIUS",
+      "status": "BLOCKED",
+      "verdict": "CHANGE",
+      "missing": "SHUFFLE_SELF_TO_DECK: no op shuffles the owning card into the Deck as a cost; END_OF_BATTLE_PHASE_TRIGGER also has no row.",
+      "suggested_text": "At the end of the Battle Phase, if this card battled: You can shuffle this card into the Deck; Special Summon 1 Gladiator Beast monster from your Deck, except Gladiator Beast Vespasius."
+    },
+    {
+      "cardId": "GLADIATOR_BEASTS_MEDUSA_SHIELD",
+      "status": "BLOCKED",
+      "verdict": "ADD_EFFECT",
+      "missing": "CANNOT_BE_DESTROYED_BY_EFFECT: no RULE flag or grant gives card-effect destroy protection (only CANNOT_BE_DESTROYED_BY_BATTLE exists); the trap's window also has no opponent-monster-effect trigger.",
+      "suggested_text": "Target 1 Gladiator Beast you control; it cannot be destroyed by card effects."
+    },
+    {
+      "cardId": "GLADIATOR_BEASTS_VALOR",
+      "status": "BLOCKED",
+      "verdict": "KEEP",
+      "missing": "ATTACK_LOCK_EXCEPT_TARGET: CANNOT_ATTACK (the grant flag) has no exception for attacks on Gladiator Beasts.",
+      "suggested_text": "Activate only if you control a Gladiator Beast monster. Opponent's monsters cannot attack, except to attack Gladiator Beast monsters."
+    },
+    {
+      "cardId": "GLADIATOR_NAUMACHIA",
+      "status": "BLOCKED",
+      "verdict": "SPLIT",
+      "missing": "MUST_ATTACK_LOCK: no RULE flag or grant forces a monster to attack when able (MUST_BE_ATTACKED picks a target, not an attack).",
+      "suggested_text": "While you control a Gladiator Beast monster, all monsters your opponent controls must attack, if able."
+    },
+    {
+      "cardId": "INSTANT_CONTACT",
+      "status": "BLOCKED",
+      "verdict": "KEEP",
+      "missing": "EXTRA_DECK_SPECIAL_SUMMON: SK_SPECIAL_SUMMON takes HAND, DECK or GRAVEYARD only; the Extra Deck summon and its no-attack / negate / return restriction have no op.",
+      "suggested_text": "Pay 1000 LP; Special Summon 1 Level 7 or lower Elemental HERO or Neo-Spacian monster from your Extra Deck, ignoring its Summoning conditions. While Elemental HERO Neos is neither on your field nor in your GY, the Summoned monster cannot attack, its effects are negated, also it returns to the Extra Deck during the End Phase. You can only activate 1 Instant Contact per turn."
+    },
+    {
+      "cardId": "JAIN_TWILIGHTSWORN_GENERAL",
+      "status": "BLOCKED",
+      "verdict": "KEEP",
+      "missing": "HAND_OR_GY_BANISH_COST: SK_BANISH has no hand zone, and the stat change depends on the banished card's Level (SK_STAGE takes a fixed amount or PER_PRIOR_COUNT only).",
+      "suggested_text": "Once per turn: You can banish 1 Lightsworn monster from your hand or GY, then target 1 face-up monster on the field; it loses ATK and DEF equal to the banished monster's Level x 300, until the end of this turn."
+    },
+    {
+      "cardId": "JUDGMENT_THE_DRAGON_OF_HEAVEN",
+      "status": "BLOCKED",
+      "verdict": "KEEP",
+      "missing": "TUNER_NAME_GATE: SK_REQUIRE counts all GY cards, not 4 Tuners with different names; the Special Summon restriction and the End Phase banish have no ops either.",
+      "suggested_text": "Once per turn, if you have 4 or more Tuners with different names in your GY and control this Synchro Summoned card: You can pay half your LP; destroy all other cards on the field, also, you cannot Special Summon monsters for the rest of this turn, except Dragon monsters."
+    },
+    {
+      "cardId": "LIGHTSWORN_AEGIS",
+      "status": "BLOCKED",
+      "verdict": "ADD_EFFECT",
+      "missing": "TRAP_MANUAL_ACTIVATE: a Trap's ACTIVATE row is not reachable from the Set zone, and no op negates chosen face-up cards' effects until the end of the turn.",
+      "suggested_text": "Target face-up cards your opponent controls, up to the number of Lightsworn monsters you control; negate their effects until the end of this turn."
+    },
+    {
+      "cardId": "LIGHTSWORN_DRAGONLING",
+      "status": "READY",
+      "verdict": "SPLIT",
+      "missing": null,
+      "suggested_text": "If this card is sent to the GY: You can add 1 Dragon monster with 3000 ATK/2600 DEF from your Deck to your hand. You can only use each effect of Lightsworn Dragonling once per turn."
+    },
+    {
+      "cardId": "LIGHTSWORN_JUDGEMENT",
+      "status": "BLOCKED",
+      "verdict": "ADD_EFFECT",
+      "missing": "DECK_TO_GY_TRIGGER: no trigger fires when a card is sent from the Deck to the GY; TRAP_ON_CARD_SENT_TO_GY covers field zones only.",
+      "suggested_text": "If this card is sent from the Deck to the GY by a Lightsworn monster's effect: You can add 1 Judgment Dragon from your Deck to your hand."
+    },
+    {
+      "cardId": "LUMINA_TWILIGHTSWORN_SHAMAN",
+      "status": "BLOCKED",
+      "verdict": "KEEP",
+      "missing": "HAND_OR_GY_BANISH_COST: the banish cost can come from the hand (SK_BANISH has no hand zone), and SK_SPECIAL_SUMMON has no banished source.",
+      "suggested_text": "Once per turn: You can banish 1 Lightsworn monster from your hand or GY, then target 1 of your banished Lightsworn monsters, except Lumina, Twilightsworn Shaman; Special Summon it."
+    },
+    {
+      "cardId": "LYLA_TWILIGHTSWORN_ENCHANTRESS",
+      "status": "BLOCKED",
+      "verdict": "KEEP",
+      "missing": "HAND_OR_GY_BANISH_COST: the banish cost can come from the hand (SK_BANISH has no hand zone); the Quick Effect on any activation also has no trigger.",
+      "suggested_text": "Once per turn, when a Spell/Trap Card or effect is activated (Quick Effect): You can banish 1 Lightsworn monster from your hand or GY, then target 1 face-up Spell/Trap on the field; destroy it."
+    },
+    {
+      "cardId": "MARCH_OF_THE_DARK_BRIGADE",
+      "status": "BLOCKED",
+      "verdict": "KEEP",
+      "missing": "BANISH_DECK_BY_LEVEL: SK_BANISH has no Deck zone (field and GY only), and no count reads the Level of the card the previous step added.",
+      "suggested_text": "Target 1 Lightsworn monster in your GY that has a Level; add it to your hand, then banish a number of cards from the top of your Deck equal to the original Level of that monster in your hand. You can only activate 1 March of the Dark Brigade per turn."
+    },
+    {
+      "cardId": "MINERVA_THE_ATHENIAN_LIGHTSWORN",
+      "status": "BLOCKED",
+      "verdict": "SPLIT",
+      "missing": "MILL_BY_PRIOR_COUNT: SK_MILL takes a fixed count, and PER_PRIOR_COUNT is only for SK_STAGE, so the mill cannot match the number banished.",
+      "suggested_text": "You can banish up to 4 Lightsworn monsters from your GY; send that many cards from the top of your Deck to the GY."
+    },
+    {
+      "cardId": "NEO_SPACIAN_MARINE_DOLPHIN",
+      "status": "BLOCKED",
+      "verdict": "KEEP",
+      "missing": "OPP_HAND_CARD_TARGET: no op destroys a card in the opponent's hand, and no ATK comparison against the own field exists.",
+      "suggested_text": "Once per turn, you can discard 1 card to look at your opponent's hand and select 1 Monster Card in it. If you control a monster with ATK greater than or equal to the selected monster's, destroy the selected monster and inflict 500 damage to your opponent."
+    },
+    {
+      "cardId": "NEO_SPACIAN_TWINKLE_MOSS",
+      "status": "BLOCKED",
+      "verdict": "KEEP",
+      "missing": "REVEAL_BY_TYPE_BRANCH: the effect branches on the drawn card's type (end the Battle Phase, direct attack, change to Defense), and no op does this.",
+      "suggested_text": "When this card attacks or is attacked, draw 1 card. Reveal that card, and based on its type apply the proper effect: Monster: End the Battle Phase. Spell: You can change this card's attack to a direct attack. Trap: This monster is changed to Defense Position."
+    },
+    {
+      "cardId": "PUNISHMENT_DRAGON",
+      "status": "BLOCKED",
+      "verdict": "KEEP",
+      "missing": "GY_BANISHED_TO_DECK: SK_RETURN_TO_DECK takes the hand only, so GY and banished cards cannot be shuffled into the Decks.",
+      "suggested_text": "Once per turn (Quick Effect): You can pay 1000 LP; shuffle into the Decks, all cards in the GYs and all face-up banished cards, except Lightsworn monsters."
+    },
+    {
+      "cardId": "RYKO_TWILIGHTSWORN_FIGHTER",
+      "status": "BLOCKED",
+      "verdict": "CHANGE",
+      "missing": "HAND_OR_GY_BANISH_COST: the cost banishes a Lightsworn from the hand or GY, and SK_BANISH has no hand zone.",
+      "suggested_text": "If this card is Normal Summoned or flipped face-up: You can banish 1 Lightsworn monster from your hand or GY; banish 1 card on the field. You can only use each effect of Twilightsworn Ryko once per turn."
+    },
+    {
+      "cardId": "TEST_BEAR",
+      "status": "BLOCKED",
+      "verdict": "KEEP",
+      "missing": "FIELD_MONSTER_TO_DECK: SK_RETURN_TO_DECK covers the hand only, so shuffling a face-up field monster into the Deck has no op.",
+      "suggested_text": "You can Tribute this card, then shuffle 1 Gladiator Beast monster from your hand or face-up field into the Deck/Extra Deck; Special Summon up to 2 Gladiator Beast monsters from your Deck. (This is treated as a Special Summon by a Gladiator Beast monster's effect.) You can only use this effect of Test Bear once per turn."
+    },
+    {
+      "cardId": "TEST_PANTHER",
+      "status": "READY",
+      "verdict": "SPLIT",
+      "missing": null,
+      "suggested_text": "If this card is Link Summoned: You can add 1 Gladiator Beast card from your Deck to your hand. You can only use this effect of Test Panther once per turn."
+    },
+    {
+      "cardId": "TEST_TIGER",
+      "status": "BLOCKED",
+      "verdict": "KEEP",
+      "missing": "FIELD_MONSTER_TO_DECK: SK_RETURN_TO_DECK covers the hand only, so shuffling a face-up field monster into the Deck has no op.",
+      "suggested_text": "You can Tribute this card to target 1 face-up Gladiator Beast monster you control; shuffle that target into the Deck, then Special Summon 1 Gladiator Beast from your Deck, and treat it as if it was Special Summoned by the effect of a Gladiator Beast monster."
+    },
+    {
+      "cardId": "TWILIGHT_CLOTH",
+      "status": "BLOCKED",
+      "verdict": "ADD_EFFECT",
+      "missing": "TRAP_MANUAL_ACTIVATE: a Trap's ACTIVATE row is not reachable from the Set zone, so a normal Trap cannot be written as a skeleton.",
+      "suggested_text": "Target 1 face-up monster you control; banish any number of Lightsworn monsters from your GY, and if you do, that monster gains 200 ATK and DEF for each monster banished by this effect, until the end of this turn."
+    },
+    {
+      "cardId": "TWILIGHT_ERASER",
+      "status": "BLOCKED",
+      "verdict": "ADD_EFFECT",
+      "missing": "TRAP_MANUAL_ACTIVATE: a Trap's ACTIVATE row is not reachable from the Set zone; the same-Type, different-name gate also has no key.",
+      "suggested_text": "If you control 2 or more Lightsworn monsters with the same Type but different names: Banish 2 Lightsworn monsters from your GY, then target 2 cards on the field; banish them."
+    },
+    {
+      "cardId": "WEISS_LIGHTSWORN_ARCHFIEND",
+      "status": "BLOCKED",
+      "verdict": "KEEP",
+      "missing": "DECK_TO_GY_TRIGGER: no trigger fires when a card is sent from the Deck to the GY (only the mill hook in duel_helpers.c:692 does); the 'except Weiss' GY filter also has no key.",
+      "suggested_text": "If this card is sent from the Deck to the GY: You can target 1 Lightsworn monster in your GY, except Weiss, Lightsworn Archfiend; Special Summon it. You can only use each effect of Weiss, Lightsworn Archfiend once per turn."
+    },
+    {
+      "cardId": "ANCIENT_GEAR_ADVANCE",
+      "status": "READY",
+      "verdict": "SPLIT",
+      "missing": null,
+      "suggested_text": "When this card is activated: Add 1 Ancient Gear Spell/Trap from your Deck to your hand, except Ancient Gear Advance."
+    },
+    {
+      "cardId": "ANCIENT_GEAR_COMMANDER",
+      "status": "BLOCKED",
+      "verdict": "KEEP",
+      "missing": "HAND_OR_DECK_SEND_COST: the Golem cost comes from the hand or Deck, and no op Normal Summons (SK_SPECIAL_SUMMON only).",
+      "suggested_text": "You can send 1 Ancient Gear Golem from your hand, Deck, or face-up Monster Zone to the GY; immediately after this effect resolves, Normal Summon 1 Ancient Gear monster. You can only use each effect of Ancient Gear Commander once per turn."
+    },
+    {
+      "cardId": "ANCIENT_GEAR_DARK_GOLEM",
+      "status": "BLOCKED",
+      "verdict": "CHANGE",
+      "missing": "CANNOT_SET_THIS_TURN: no op or flag stops Set actions for the turn (the only such flag is Ancient Gear Advance's); Geartown also needs a union filter with the name filter.",
+      "suggested_text": "If this card is Normal or Special Summoned: You can add up to 2 cards (Ancient Gear cards and/or Geartown) from your Deck to your hand, except Ancient Gear Dark Golem, then discard 1 card, also you cannot Set cards for the rest of this turn. You can only use this effect of Ancient Gear Dark Golem once per turn."
+    },
+    {
+      "cardId": "ANCIENT_GEAR_DRAGON",
+      "status": "BLOCKED",
+      "verdict": "ADD_EFFECT",
+      "missing": "HAND_OR_DECK_SEND_COST: the cost sends a Machine from the hand or an Ancient Gear Golem from the Deck, and SK_TRIBUTE reaches the field only.",
+      "suggested_text": "When your opponent activates a Spell/Trap Card or effect (Quick Effect): You can send to the GY, 1 Machine monster from your hand or face-up field, or 1 Ancient Gear Golem from your Deck; negate that effect. You can only use this effect of Ancient Gear Dragon once per turn."
+    },
+    {
+      "cardId": "ANCIENT_GEAR_DUEL",
+      "status": "BLOCKED",
+      "verdict": "ADD_EFFECT",
+      "missing": "EXTRA_DECK_SPECIAL_SUMMON: SK_FUSION_SUMMON is Spell-only, and SK_SPECIAL_SUMMON cannot take a monster from the Extra Deck; the 'opponent controls a monster' gate has no key.",
+      "suggested_text": "If your opponent controls a monster: You can Fusion Summon 1 Fusion Monster that mentions Ancient Gear Golem from your Extra Deck, by banishing monsters from your field or GY as material, including Ancient Gear Golem you control; it can make up to 3 attacks during each Battle Phase."
+    },
+    {
+      "cardId": "ANCIENT_GEAR_MEGATON_GOLEM",
+      "status": "BLOCKED",
+      "verdict": "SPLIT",
+      "missing": "EXTRA_DECK_SPECIAL_SUMMON: SK_SPECIAL_SUMMON reads HAND, DECK or GRAVEYARD only, and no trigger tests 'left the field because of an opponent's card effect'.",
+      "suggested_text": "If this face-up Fusion Summoned card in its owner's control leaves the field because of an opponent's card effect: You can Special Summon 1 Ultimate Ancient Gear Golem from your Extra Deck, ignoring its Summoning conditions."
+    },
+    {
+      "cardId": "ANCIENT_GEAR_TANKER",
+      "status": "READY",
+      "verdict": "CHANGE",
+      "missing": null,
+      "suggested_text": "If this card is Normal or Special Summoned: You can Special Summon 1 Ancient Gear monster from your hand, except Ancient Gear Tanker, ignoring its Summoning conditions. You can only use each effect of Ancient Gear Tanker once per turn."
+    },
+    {
+      "cardId": "CRIMSON_DRAGON",
+      "status": "READY",
+      "verdict": "SPLIT",
+      "missing": null,
+      "suggested_text": "If this card is Special Summoned: You can add 1 Spell/Trap that mentions Crimson Dragon from your Deck to your hand. You can only use each effect of Crimson Dragon once per turn."
+    },
+    {
+      "cardId": "CYBER_SLASH_HARPY_LADY",
+      "status": "BLOCKED",
+      "verdict": "KEEP",
+      "missing": "ANY_SPELL_TRAP_TRIGGER: no trigger fires on a Spell or Trap activation by either player (ON_ANY_SPELL is Spell-only, ON_OPP_ACTIVATE is the opponent's only).",
+      "suggested_text": "When a Spell/Trap Card or effect is activated (except during the Damage Step) (Quick Effect): You can target 1 monster your opponent controls or 1 Harpie monster you control; return it to the hand. You can only use this effect of Cyber Slash Harpie Lady once per turn."
+    },
+    {
+      "cardId": "DARK_MAGICIAN_GIRL_THE_MAGICIANS_APPRENTICE",
+      "status": "READY",
+      "verdict": "KEEP",
+      "missing": null,
+      "suggested_text": "If this card is Normal or Special Summoned: You can add 1 Shining Sarcophagus from your Deck to your hand. You can only use this effect of Dark Magician Girl the Magician's Apprentice once per turn."
+    },
+    {
+      "cardId": "DARK_MAGICIAN_THE_MAGICIAN_OF_BLACK_CHAOS",
+      "status": "BLOCKED",
+      "verdict": "KEEP",
+      "missing": "SET_FROM_DECK: no op sets a Spell/Trap face-down from the Deck, and SK_REQUIRE has no 'Level 5+ monster on the field' key.",
+      "suggested_text": "If this card is destroyed by card effect and a Level 5 or higher monster is on the field: You can Special Summon this card, then you can Set 1 Spell/Trap from your Deck that mentions Dark Magician. You can only use this effect of Dark Magician the Magician of Black Chaos once per turn."
+    },
+    {
+      "cardId": "GANDORA_X_THE_DRAGON_OF_DESTRUCTION",
+      "status": "BLOCKED",
+      "verdict": "CHANGE",
+      "missing": "DAMAGE_FROM_DESTROYED_ATK: no step deals damage equal to the highest original ATK of the monsters it destroyed (SK_CHANGE_LP LAST_CARD reads only the last card), and no step sets a monster's ATK to that damage.",
+      "suggested_text": "When this card is Normal or Special Summoned from the hand: You can destroy as many other monsters on the field as possible, and if you do, inflict damage to your opponent equal to the highest original ATK on the field among those destroyed monsters (your choice, if tied). This card's ATK becomes equal to the damage inflicted to your opponent by this effect. Once per turn, during your End Phase: Halve your LP."
+    },
+    {
+      "cardId": "POWER_TOOL_BRAVER_DRAGON",
+      "status": "READY",
+      "verdict": "KEEP",
+      "missing": null,
+      "suggested_text": "Once per turn: You can target 1 face-up Effect Monster on the field; change its battle position."
+    },
+    {
+      "cardId": "ROAD_SYNCHRON",
+      "status": "BLOCKED",
+      "verdict": "ADD_EFFECT",
+      "missing": "LEVEL_CHANGE: no op changes a monster's Level, and the attack trigger fires at declaration (the printed timing is the end of the Damage Step).",
+      "suggested_text": "If this card attacks, at the end of the Damage Step: Increase its Level by 1 until the end of this turn."
+    },
+    {
+      "cardId": "SIMORGH_BIRD_OF_ANCESTRY",
+      "status": "BLOCKED",
+      "verdict": "CHANGE",
+      "missing": "TRIBUTE_ONLY_WIND_GATE: ON_SUMMON has no key for 'Tribute Summoned by Tributing only WIND monsters'.",
+      "suggested_text": "If you Tribute Summon this card by Tributing only WIND monsters: return up to 2 cards your opponent controls to their owner's hand."
+    },
+    {
+      "cardId": "TIME_THIEF_REDOER",
+      "status": "BLOCKED",
+      "verdict": "ADD_EFFECT",
+      "missing": "XYZ_MATERIAL_DETACH: no op detaches Xyz materials or applies an effect by the type detached; the Standby attach (XYZ_MATERIAL_ATTACH) also has no op.",
+      "suggested_text": "(Quick Effect): You can detach up to 3 different types of materials from this card, then apply the following effect(s) depending on what was detached. Monster: Banish this card until the End Phase. Spell: Draw 1 card. Trap: Place 1 face-up card your opponent controls on the top of the Deck. You can only use this effect of Time Thief Redoer once per turn."
+    },
+    {
+      "cardId": "AMAZONESS_AUGUSTA",
+      "status": "READY",
+      "verdict": "SPLIT",
+      "missing": null,
+      "suggested_text": "If this card is Fusion Summoned: You can Special Summon 1 Amazoness monster from your Deck. You can only use this effect of Amazoness Augusta once per turn."
+    },
+    {
+      "cardId": "AMAZONESS_EMPRESS",
+      "status": "BLOCKED",
+      "verdict": "SPLIT",
+      "missing": "LEAVE_FIELD_TRIGGER: no trigger matches 'destroyed by battle, or left the field because of the opponent's card effect' (ON_DESTROYED covers destroys only), and SK_SPECIAL_SUMMON takes one zone per step, so 'hand, Deck, or GY' (first match) cannot be expressed. A piercing grant (RULE PIERCING on Amazonesses) is expressible on paper but is not the card's iconic effect.",
+      "suggested_text": "If this face-up Fusion Summoned card is destroyed by battle, or leaves the field because of an opponent's card effect while its owner controls it: You can Special Summon 1 Amazoness Queen from your hand, Deck, or GY."
+    },
+    {
+      "cardId": "AMAZONESS_PET_LIGER_KING",
+      "status": "BLOCKED",
+      "verdict": "KEEP",
+      "missing": "SELF_CANNOT_ATTACK_THIS_TURN: no op sets a self attack lock until the end of the turn (RULE CANNOT_ATTACK is permanent; SK_BIND until END_OF_TURN is for TRAP_ON_ATTACK only).",
+      "suggested_text": "You can target 1 Amazoness card you control and 1 Amazoness Warrior monster in your GY; destroy that card on the field, and if you do, Special Summon that other monster from the GY. This card cannot attack the turn this effect is activated. You can only use this effect of Amazoness Pet Liger King once per turn."
+    },
+    {
+      "cardId": "AMAZONESS_PRINCESS",
+      "status": "READY",
+      "verdict": "SPLIT",
+      "missing": null,
+      "suggested_text": "If this card is Normal or Special Summoned: You can add 1 Amazoness Spell/Trap from your Deck to your hand. You can only use this effect of Amazoness Princess once per turn."
+    },
+    {
+      "cardId": "AMAZONESS_QUEEN",
+      "status": "READY",
+      "verdict": "KEEP",
+      "missing": null,
+      "suggested_text": "Amazoness monsters you control cannot be destroyed by battle."
+    },
+    {
+      "cardId": "ALECTOR_SOVEREIGN_OF_BIRDS",
+      "status": "BLOCKED",
+      "verdict": "ADD_EFFECT",
+      "missing": "NEGATE_CHOSEN_CARD_EFFECTS: SK_NEGATE answers only an activation (ON_OPP_ACTIVATE, TRAP_ON_OPP_SPELL), and no op negates a chosen face-up card's effects until the end of the turn.",
+      "suggested_text": "Once per turn: You can target 1 face-up card on the field; that target's effects are negated during this turn."
+    },
+    {
+      "cardId": "AMAZONESS_CALL",
+      "status": "READY",
+      "verdict": "SPLIT",
+      "missing": null,
+      "suggested_text": "Activate this card to add 1 Amazoness card from your Deck to your hand, except Amazoness Call."
+    },
+    {
+      "cardId": "AMAZONESS_HEIRLOOM",
+      "status": "BLOCKED",
+      "verdict": "SPLIT",
+      "missing": "EQUIP_ATTACK_DESTROY: SK_EQUIP only gives stages and zone rules; the 'after damage calculation, destroy the attacked monster' effect of the equipped monster needs a battle-destroy hook that no op or trigger provides.",
+      "suggested_text": "Equip only to an Amazoness monster. After damage calculation, if the equipped monster attacks a monster: Destroy the attacked monster."
+    },
+    {
+      "cardId": "AMAZONESS_SECRET_ARTS",
+      "status": "READY",
+      "verdict": "SPLIT",
+      "missing": null,
+      "suggested_text": "Fusion Summon 1 Amazoness Fusion Monster from your Extra Deck, using monsters from your hand or field as Fusion Material. You can only activate 1 Amazoness Secret Arts per turn."
+    },
+    {
+      "cardId": "AEGIS_OF_THE_OCEAN_DRAGON_LORD",
+      "status": "BLOCKED",
+      "verdict": "CHANGE",
+      "missing": "TRAP_MANUAL_ACTIVATE: an ACTIVATE row for a Trap is not reachable from the Set zone, and no TRAP_ON_* trigger fits. UNTIL_END_OF_TURN: no temporary protection flag, and no op for 'cannot be destroyed by card effects'.",
+      "suggested_text": "Until the End Phase, face-up Level 3 or lower WATER monsters you control cannot be destroyed by battle or by card effects."
+    },
+    {
+      "cardId": "AMAZONESS_HALL",
+      "status": "BLOCKED",
+      "verdict": "KEEP",
+      "missing": "TRAP_MANUAL_ACTIVATE: a Trap's 'when this card is activated' effect is an ACTIVATE row, which is not reachable from the Set zone. The TRAP_ON_* triggers do not fit the text.",
+      "suggested_text": "When this card is activated: You can take 1 Amazoness monster from your GY, and add it to your hand."
+    },
+    {
+      "cardId": "AMAZONESS_HOT_SPRING",
+      "status": "BLOCKED",
+      "verdict": "KEEP",
+      "missing": "TRAP_MANUAL_ACTIVATE: a Trap's 'when this card is activated' effect is an ACTIVATE row, which is not reachable from the Set zone. The LP-gain clause would need an LP amount equal to the damage taken, which SK_CHANGE_LP does not provide.",
+      "suggested_text": "When this card is activated: You can take 1 Amazoness monster from your Deck, and add it to your hand."
+    },
+    {
+      "cardId": "AMAZONESS_ONSLAUGHT",
+      "status": "BLOCKED",
+      "verdict": "CHANGE",
+      "missing": "BATTLE_PHASE_TRIGGER: no trigger fires during the Battle Phase (triggers are Standby, End Phase, summon, attack and damage events). UNTIL_END_OF_TURN: a stage that lasts until the End Phase exists only for SK_STAGE TURN modes on the card's own monsters.",
+      "suggested_text": "Once per turn, during the Battle Phase: You can Special Summon 1 Amazoness monster from your hand, and if you do, it gains 500 ATK until the end of this turn."
+    },
+    {
+      "cardId": "AMAZONESS_SHAMANISM",
+      "status": "BLOCKED",
+      "verdict": "KEEP",
+      "missing": "TRAP_MANUAL_ACTIVATE: a Trap's ACTIVATE row is not reachable from the Set zone and no TRAP_ON_* trigger fits. Also, SK_SPECIAL_SUMMON cannot take its count from the number of monsters destroyed (PRIOR COUNT feeds SK_STAGE only).",
+      "suggested_text": "Destroy all face-up Amazoness monsters you control. Then, you can Special Summon any number of Level 4 or lower Amazoness monsters from your Graveyard in face-up Defense Position, up to the number of monsters destroyed by this effect."
+    },
+    {
+      "cardId": "AMAZONESS_VILLAGE",
+      "status": "BLOCKED",
+      "verdict": "SPLIT",
+      "missing": "SPELL_ON_MONSTER_DESTROYED: no trigger for a Spell reacting to any monster leaving the field (ON_DESTROYED is for the owner only). CONTINUOUS_STAT_AURA: no continuous ATK aura op (a PERM stage would repeat every scan).",
+      "suggested_text": "Once per turn, when an Amazoness monster is destroyed by battle or card effect and sent to the GY: You can Special Summon 1 Amazoness monster from your Deck with a Level less than or equal to that Amazoness monster in the GY."
+    },
+    {
+      "cardId": "AMAZONESS_WILLPOWER",
+      "status": "BLOCKED",
+      "verdict": "KEEP",
+      "missing": "TRAP_MANUAL_ACTIVATE: a Trap's ACTIVATE row is not reachable from the Set zone and no TRAP_ON_* trigger fits. MUST_ATTACK: no RULE flag forces an attack.",
+      "suggested_text": "Select 1 Amazoness monster in your Graveyard and Special Summon it in Attack Position. It cannot change its battle position and must attack if able. When this card is removed from the field, destroy that monster. When that monster is destroyed, destroy this card."
+    },
+    {
+      "cardId": "AMAZONESS_SPIRITUALIST",
+      "status": "READY",
+      "verdict": "KEEP",
+      "missing": null,
+      "suggested_text": "If this card is Special Summoned: You can add 1 Polymerization from your Deck to your hand."
+    },
+    {
+      "cardId": "AMAZONESS_SPY",
+      "status": "BLOCKED",
+      "verdict": "KEEP",
+      "missing": "EXCLUDE_SELF_GY: SK_ADD_FROM_GY cannot exclude the owning card from the GY (exclude_self compares zone pointers and has no effect on GY entries), so the Spy could return itself.",
+      "suggested_text": "When this card is destroyed by battle and sent to the GY: You can target 1 Amazoness monster in your GY, except Amazoness Spy; return it to the hand."
+    },
+    {
+      "cardId": "AMAZONESS_WAR_CHIEF",
+      "status": "BLOCKED",
+      "verdict": "KEEP",
+      "missing": "SET_FROM_DECK: no op sets a card from the Deck face-down into the Spell & Trap zone (SK_SEARCH adds to hand only).",
+      "suggested_text": "If this card is Normal or Special Summoned: You can Set 1 Amazoness Spell/Trap or 1 Polymerization directly from your Deck, also you can only attack with Amazoness monsters for the rest of this turn."
+    },
+    {
+      "cardId": "CELESTIAL_KNIGHTLORD_PARSHATH",
+      "status": "READY",
+      "verdict": "KEEP",
+      "missing": null,
+      "suggested_text": "You can discard 1 card; add 1 The Sanctuary in the Sky from your Deck to your hand. You can only use this effect of Celestial Knightlord Parshath once per turn."
+    },
+    {
+      "cardId": "GRAVEKEEPERS_AMBUSHER",
+      "status": "BLOCKED",
+      "verdict": "CHANGE",
+      "missing": "GY_TO_DECK_BOTTOM: SK_RETURN_TO_DECK takes a HAND zone only, so no op puts a card from the opponent's GY on the bottom of their Deck.",
+      "suggested_text": "When this card is flipped face-up: You can target 1 card in your opponent's GY; place that target on the bottom of their Deck."
+    },
+    {
+      "cardId": "GRAVEKEEPERS_HEADMAN",
+      "status": "READY",
+      "verdict": "KEEP",
+      "missing": null,
+      "suggested_text": "If this card is Summoned: You can target 1 Level 4 Gravekeeper's monster in your GY; Special Summon it in Attack Position. You can only use this effect of Gravekeeper's Headman once per turn."
+    },
+    {
+      "cardId": "GRAVEKEEPERS_HERATIC",
+      "status": "BLOCKED",
+      "verdict": "KEEP",
+      "missing": "EFFECT_IMMUNITY: no RULE flag makes a monster unaffected by card effects; the working version is a hard-coded targeted-only check in card_passives/blue_eyes_chaos_max_dragon.c. Also no while test for Necrovalley on field.",
+      "suggested_text": "This card on the field is unaffected by all other card effects, as long as Necrovalley is also on the field."
+    },
+    {
+      "cardId": "GRAVEKEEPERS_NOBLEMAN",
+      "status": "BLOCKED",
+      "verdict": "KEEP",
+      "missing": "SS_FACE_DOWN_DEFENSE: SK_SPECIAL_SUMMON has no position key; its only mode is face-up Attack, so the printed face-down Defense Position cannot be expressed.",
+      "suggested_text": "When this card you control is destroyed by battle with an opponent's attacking monster and sent to your Graveyard: You can Special Summon 1 Gravekeeper's monster from your Deck in face-down Defense Position, except Gravekeeper's Nobleman."
+    },
+    {
+      "cardId": "GRAVEKEEPERS_ORACLE",
+      "status": "READY",
+      "verdict": "CHANGE",
+      "missing": null,
+      "suggested_text": "When this card is Tribute Summoned: All monsters your opponent currently controls lose 2000 ATK/DEF."
+    },
+    {
+      "cardId": "GRAVEKEEPERS_SPIRITUALIST",
+      "status": "BLOCKED",
+      "verdict": "ADD_EFFECT",
+      "missing": "FUSION_BY_MONSTER: SK_FUSION_SUMMON is only available in an ACTIVATE SPELL entry, not an IGNITION; and CARD_ON_FIELD_WHILE: the while conditions have no 'Necrovalley on field' test (SK_REQUIRE card_on_field is an activation gate only).",
+      "suggested_text": "During your Main Phase, if Necrovalley is on the field: You can Fusion Summon 1 Spellcaster Fusion Monster from your Extra Deck, using this card you control and other monsters from your hand or field as Fusion Material. You can only use this effect once per turn."
+    },
+    {
+      "cardId": "GRAVEKEEPERS_SUPERNATURALIST",
+      "status": "READY",
+      "verdict": "KEEP",
+      "missing": null,
+      "suggested_text": "During your Main Phase: You can add 1 Gravekeeper's monster from your Deck to your hand. You can only use this effect of Gravekeeper's Supernaturalist once per turn."
+    },
+    {
+      "cardId": "IMPERIAL_TOMBS_OF_NECROVALLEY",
+      "status": "BLOCKED",
+      "verdict": "CHANGE",
+      "missing": "REQUIRE_ARCHETYPE_ON_FIELD: SK_REQUIRE card_on_field takes one card constant, not 'a Gravekeeper monster', so the second field test cannot be written. TRAP_ON_OPP_SPELL covers Spells only, not Trap or monster effects.",
+      "suggested_text": "When a Spell Card is activated, while a Gravekeeper's monster and Necrovalley are on the field: Negate the activation, and if you do, destroy it. You can only activate 1 Imperial Tombs of Necrovalley per turn."
+    },
+    {
+      "cardId": "INFINITE_IMPERMANENCE",
+      "status": "BLOCKED",
+      "verdict": "KEEP",
+      "missing": "TRAP_MANUAL_ACTIVATE: a Trap's ACTIVATE row is not reachable from the Set zone and no TRAP_ON_* trigger fits. NEGATE_MONSTER_EFFECTS: no op negates a face-up monster's effects until the End Phase (SK_NEGATE is activation-only).",
+      "suggested_text": "Target 1 face-up monster your opponent controls; negate its effects (until the end of this turn)."
+    },
+    {
+      "cardId": "HIDDEN_TEMPLES_OF_NECROVALLEY",
+      "status": "BLOCKED",
+      "verdict": "KEEP",
+      "missing": "SPECIAL_SUMMON_LOCK: no RULE flag or op bars both players from Special Summoning except a name filter; and the continuous destroy on a field change needs a while on card_on_field (not available).",
+      "suggested_text": "Activate only if both a Gravekeeper's monster and Necrovalley are on the field. Neither player can Special Summon monsters, except Gravekeeper's monsters. If either a Gravekeeper's monster or Necrovalley is not on the field, destroy this card."
+    },
+    {
+      "cardId": "LIGHTNING_STORM",
+      "status": "BLOCKED",
+      "verdict": "KEEP",
+      "missing": "CHOOSE_ONE_MODE: a choose-one menu is not in the skeleton. ATTACK_POSITION_FILTER: no filter key matches Attack Position monsters. NO_FACEUP_REQUIRE: SK_REQUIRE has no test for 'you control no face-up cards'.",
+      "suggested_text": "If you control no face-up cards: Activate 1 of these effects; - Destroy all Attack Position monsters your opponent controls. - Destroy all Spells and Traps your opponent controls. You can only activate 1 Lightning Storm per turn."
+    },
+    {
+      "cardId": "MAGICIANS_LEFT_HAND",
+      "status": "BLOCKED",
+      "verdict": "KEEP",
+      "missing": "NEGATE_OPP_TRAP: no trigger fires on an opponent's Trap activation (ON_OPP_ACTIVATE is Spells only). WHILE_SPELLCASTER: the while conditions have no monster-type test.",
+      "suggested_text": "Negate the effect of your opponent's first Trap Card or effect that resolves each turn while you control a Spellcaster monster, and if you do, destroy that card."
+    },
+    {
+      "cardId": "MAGICIANS_RIGHT_HAND",
+      "status": "BLOCKED",
+      "verdict": "KEEP",
+      "missing": "WHILE_SPELLCASTER: the while conditions have no monster-type test, so 'while you control a face-up Spellcaster' cannot be written.",
+      "suggested_text": "Negate the effect of your opponent's first Spell Card or effect that resolves each turn while you control a Spellcaster monster, and if you do, or if it did not have an effect, destroy that card."
+    },
+    {
+      "cardId": "MAJESTY_HYPERION",
+      "status": "BLOCKED",
+      "verdict": "CHANGE",
+      "missing": "EITHER_GY_ONE_CARD: SK_BANISH count applies per duelist, so 'BOTH' banishes one card from each GY; there is no single target from either GY. Also SK_BANISH has no HAND zone for the Fairy cost.",
+      "suggested_text": "Once per turn: You can banish 1 Fairy monster from your hand or GY, then target 1 card in either GY; banish it."
+    },
+    {
+      "cardId": "MASTERFLARE_HYPERION",
+      "status": "READY",
+      "verdict": "CHANGE",
+      "missing": null,
+      "suggested_text": "When your opponent activates a card or effect (Quick Effect): You can banish 1 Fairy monster from your GY, then target 1 card on the field; banish it. You can only use this effect of Masterflare Hyperion once per turn."
+    },
+    {
+      "cardId": "NECROVALLEY_THRONE",
+      "status": "READY",
+      "verdict": "SPLIT",
+      "missing": null,
+      "suggested_text": "Add 1 Gravekeeper's monster from your Deck to your hand. You can only activate 1 Necrovalley Throne per turn."
+    },
+    {
+      "cardId": "POT_OF_EXTRAVAGANCE",
+      "status": "BLOCKED",
+      "verdict": "CHANGE",
+      "missing": "MAIN_PHASE_1_TRIGGER: no trigger at the start of Main Phase 1. EXTRA_DECK_RANDOM_BANISH: no op banishes random face-down Extra Deck cards. DRAW_LOCK: no card-effect draw lock flag.",
+      "suggested_text": "At the start of your Main Phase 1: Banish 3 or 6 random face-down cards from your Extra Deck, face-down; draw 1 card for every 3 cards banished. For the rest of this turn after this card resolves, you cannot draw any cards by card effects."
+    },
+    {
+      "cardId": "NECROVALLEY_TEMPLE",
+      "status": "BLOCKED",
+      "verdict": "SPLIT",
+      "missing": "CONTINUOUS_STAT_AURA: no continuous -500 ATK/DEF op (SK_STAGE PERM in a PERMANENT entry would add a stage every scan). WHILE_GK_MONSTER_AND_NECRO: the while conditions have no archetype test.",
+      "suggested_text": "While a Gravekeeper's monster(s) and Necrovalley are both on the field, monsters your opponent controls lose 500 ATK/DEF."
+    },
+    {
+      "cardId": "PROTECTOR_OF_THE_AGENTS_MOON",
+      "status": "READY",
+      "verdict": "SPLIT",
+      "missing": null,
+      "suggested_text": "You can Tribute 1 Fairy monster, then target 1 card your opponent controls; destroy it. You can only use this effect of Protector of The Agents - Moon once per turn."
+    },
+    {
+      "cardId": "SHINING_SARCOPHAGUS",
+      "status": "BLOCKED",
+      "verdict": "SPLIT",
+      "missing": "SPELL_ON_OPP_SUMMON: no trigger for a Spell reacting to an opponent's summon (ON_OPP_SUMMON is Monster only). MENTION_FILTER: name_contains cannot match cards whose text mentions Shining Sarcophagus. CANNOT_BE_DESTROYED_BY_EFFECT: no RULE flag for it.",
+      "suggested_text": "If your opponent Special Summons a monster(s) from the GY (except during the Damage Step): You can discard 1 Spell, then target 1 of those monsters; send it to the GY."
+    },
+    {
+      "cardId": "SILENT_SWORDSMAN",
+      "status": "READY",
+      "verdict": "SPLIT",
+      "missing": null,
+      "suggested_text": "Once per turn, during the Standby Phase: This card gains 500 ATK."
+    },
+    {
+      "cardId": "SILENT_SWORDSMAN_ZERO",
+      "status": "READY",
+      "verdict": "CHANGE",
+      "missing": null,
+      "suggested_text": "During the Standby Phase: This card gains 500 ATK. You can only use this effect of Silent Swordsman Zero once per turn."
+    },
+    {
+      "cardId": "THE_AGENT_OF_LIFE_NEPTUNE",
+      "status": "BLOCKED",
+      "verdict": "KEEP",
+      "missing": "TRIG_HAND_ACTIVATE: no trigger activates a monster effect from the hand (discarding itself). ON_BANISHED is missing for the banished clause.",
+      "suggested_text": "You can discard this card; Special Summon 1 The Agent monster from your hand or GY, except The Agent of Life - Neptune. You can only use each effect of The Agent of Life - Neptune once per turn."
+    },
+    {
+      "cardId": "SUMMONERS_ART",
+      "status": "READY",
+      "verdict": "KEEP",
+      "missing": null,
+      "suggested_text": "Add 1 Level 5 or higher Normal Monster from your Deck to your hand."
+    },
+    {
+      "cardId": "THE_EXECUTOR_OF_THE_UNDERWORLD_PLUTO",
+      "status": "BLOCKED",
+      "verdict": "KEEP",
+      "missing": "FLIP_FACE_DOWN: no op turns a face-up monster face-down (SK_CHANGE_POSITION sets Attack or Defense, face-up). The GY banish and the target are otherwise expressible.",
+      "suggested_text": "Once per turn: You can banish 1 monster from your GY, then target 1 Effect Monster on the field; change it to face-down Defense Position."
+    }
+  ]
+}
