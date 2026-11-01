@@ -48,13 +48,3 @@ void TryApplyJenisEndPhase(void)
   }
 }
 
-unsigned char ShouldActivateJENIS_LIGHTSWORN_MENDER(void)
-{
-  /* Printed remainder omitted by this ruleset.
-   * EP burn/heal via TryApplyJenisEndPhase. */
-  return FALSE;
-}
-
-void ActivateJENIS_LIGHTSWORN_MENDER(void)
-{
-}

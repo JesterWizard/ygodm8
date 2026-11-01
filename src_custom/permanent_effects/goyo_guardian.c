@@ -130,12 +130,3 @@ void ResolveGoyoGuardianBattleEffect(void)
   Duel_SpecialSummonMonsterId(controllerTurnDuelist, cardId, opts);
 }
 
-unsigned char ShouldActivateGOYO_GUARDIAN(void)
-{
-  (void)gActiveEffect;
-  return FALSE;
-}
-
-void ActivateGOYO_GUARDIAN(void)
-{
-}

@@ -35,14 +35,3 @@ void TryApplyEvilHeroInfernalProdigyEndPhase(void)
   }
 }
 
-unsigned char ShouldActivateEVIL_HERO_INFERNAL_PRODIGY(void)
-{
-  /* Empty-field hand SS is FromHand activated; End-Phase tribute draw via
-   * TryApplyEvilHeroInfernalProdigyEndPhase. */
-  (void)gActiveEffect;
-  return FALSE;
-}
-
-void ActivateEVIL_HERO_INFERNAL_PRODIGY(void)
-{
-}

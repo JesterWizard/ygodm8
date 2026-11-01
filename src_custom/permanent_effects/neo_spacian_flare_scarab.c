@@ -53,17 +53,6 @@ u8 NeoSpacianFlareScarab_ApplyDynamicZoneStats(struct DuelCard *zone)
   return TRUE;
 }
 
-unsigned char ShouldActivateNEO_SPACIAN_FLARE_SCARAB(void)
-{
-  /* Continuous ATK via NeoSpacianFlareScarab_ApplyDynamicZoneStats. */
-  (void)gActiveEffect;
-  return FALSE;
-}
-
-void ActivateNEO_SPACIAN_FLARE_SCARAB(void)
-{
-}
-
 #if defined(DUEL_HELPERS_SELF_CHECK)
 void NeoSpacianFlareScarab_SelfCheck(void)
 {

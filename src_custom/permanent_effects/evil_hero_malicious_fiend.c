@@ -39,13 +39,3 @@ u8 EvilHeroMaliciousFiend_CanAttackMonsterZone(struct DuelCard *zone)
       Duel_FixedDuelistForMonsterRow(fixedRow)) == NULL;
 }
 
-unsigned char ShouldActivateEVIL_HERO_MALICIOUS_FIEND(void)
-{
-  /* Printed remainder omitted by this ruleset. */
-  (void)gActiveEffect;
-  return FALSE;
-}
-
-void ActivateEVIL_HERO_MALICIOUS_FIEND(void)
-{
-}

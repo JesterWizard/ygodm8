@@ -28,14 +28,3 @@ void ActivateEvilHeroInfernalSniperTurnEffect(void)
                                EVIL_HERO_INFERNAL_SNIPER, 9, TRUE);
 }
 
-unsigned char ShouldActivateEVIL_HERO_INFERNAL_SNIPER(void)
-{
-  /* Spell destroy immunity via EvilHeroInfernalSniper_PreventsDestroy;
-   * Standby burn via ActivateEvilHeroInfernalSniperTurnEffect. */
-  (void)gActiveEffect;
-  return FALSE;
-}
-
-void ActivateEVIL_HERO_INFERNAL_SNIPER(void)
-{
-}

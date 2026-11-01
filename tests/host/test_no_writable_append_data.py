@@ -4,7 +4,7 @@
 APPEND_DATA places a variable in cartridge ROM, so every write to it is lost. Per-duel and per-effect state belongs in
 EWRAM (asm/ram_map_ewram.s, see documentation/ram-map.md). The only writable APPEND_DATA left is an allowlisted set:
 one-time "EnsureInit" latches whose only job is to guard an EffectEvent_Subscribe (which ignores duplicates), a pointer
-that is never reassigned, a never-written variable, and the dead permanent-override index (a follow-up task removes it).
+that is never reassigned, and a never-written variable.
 Any new writable APPEND_DATA fails this test, and so does an allowlist entry that no longer exists.
 """
 
@@ -48,12 +48,6 @@ ALLOWLIST = {
     "src_custom/activated_effects/harpie_conductor.c:sHarpieConductorInit": LATCH,
     "src_custom/effect_system/effect_events.c:sEffectEventsInited":
         "EffectEvent_EnsureInit latch: subscribe-only, plus nested EnsureInit calls that are themselves subscribe-only",
-    "src_custom/permanent_effect_hooks.c:sPermanentOverrideByCard":
-        "lookup index is dead (ROM); being replaced by a direct binary search of sPermanentEffectOverrides in a follow-up task",
-    "src_custom/permanent_effect_hooks.c:sPermanentOverrideIndexCount":
-        "lookup index is dead (ROM); being replaced by a direct binary search of sPermanentEffectOverrides in a follow-up task",
-    "src_custom/permanent_effect_hooks.c:sPermanentOverrideIndexReady":
-        "lookup index is dead (ROM); being replaced by a direct binary search of sPermanentEffectOverrides in a follow-up task",
     "src_custom/card_sort_hooks.c:gSortableEntries":
         "pointer to gExpandedSortableEntries, set by the initialiser and never reassigned",
     "src_custom/spell_effects/morphtronic_converter.c:sMorphConverterExcludeId":

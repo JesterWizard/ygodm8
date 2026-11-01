@@ -41,17 +41,6 @@ u8 ElementalHeroFlareNeos_ApplyDynamicZoneStats(struct DuelCard *zone)
   return TRUE;
 }
 
-unsigned char ShouldActivateELEMENTAL_HERO_FLARE_NEOS(void)
-{
-  /* End Phase Extra return is live via TryReturnContactFusionsAtEndPhase. */
-  (void)gActiveEffect;
-  return FALSE;
-}
-
-void ActivateELEMENTAL_HERO_FLARE_NEOS(void)
-{
-}
-
 #if defined(DUEL_HELPERS_SELF_CHECK)
 void ElementalHeroFlareNeos_SelfCheck(void)
 {

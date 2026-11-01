@@ -98,14 +98,3 @@ void ApplyEvilHeroInfernoWingBattleEffect(void)
   }
 }
 
-unsigned char ShouldActivateEVIL_HERO_INFERNO_WING(void)
-{
-  /* Pierce via ApplySimplePiercersBattleEffect;
-   * battle-destroy burn via ApplyEvilHeroInfernoWingBattleEffect. */
-  (void)gActiveEffect;
-  return FALSE;
-}
-
-void ActivateEVIL_HERO_INFERNO_WING(void)
-{
-}

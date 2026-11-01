@@ -1305,3 +1305,95 @@ const struct TimedDuelLayout sScreenshotLayout_DestinyHeroMalicious APPEND_RODAT
   CARD_NONE,
   { DESTINY_HERO_MALICIOUS },
 };
+
+/* SANGAN (--layout 50): Sangan is face-up in Attack Position in the player's monster row (board row 2, col 0), ATK 1000. The
+ * opponent has Dark Magician (ATK 2500, no effect) face-up in Attack Position (board row 1, col 0). Both hands are empty and
+ * both graveyards are empty. playerDeckTop: Dark Magician on top, then Kuriboh (index 0 is the top card). The Sangan override
+ * (graveyard_draw_on_destroy.c) draws the top card; the card text asks for a monster with 1500 or less ATK, so a draw of Dark
+ * Magician would show the override has no ATK filter. turnNumber 2: the layout starts on the player's turn. Inputs: wait 900,
+ * A (banner), UP UP to the player's monster row, A on Sangan, A (Attack), A on Dark Magician (battle: Sangan is destroyed,
+ * the player takes 1500: 8000 -> 6500). The Sangan draw resolves after the battle (A through the popups). Expect Sangan in the
+ * player's Graveyard and one card in the player's hand (hand count 0 -> 1). */
+const struct TimedDuelLayout sScreenshotLayout_Sangan APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(DARK_MAGICIAN), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(SANGAN), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+  { DARK_MAGICIAN, KURIBOH },
+};
+
+/* YOWIE (--layout 51): Yowie (Level 3, no tribute, ATK 500) is face-up in the player's hand (hand col 0; TD_FACEUP, so
+ * placing it on a monster zone Summons it face-up). Both boards are empty, so Yowie is the only monster the player controls.
+ * turnNumber 2: the layout starts on the player's turn. Inputs: wait 900, A (banner), A on Yowie in the hand (the cursor moves to
+ * the player's monster row), A on that zone (col 0): Yowie is Summoned face-up. Yowie's Summon effect (ShouldActivateYOWIE, only monster on the row) sets the
+ * opponent's next Draw Phase to be skipped. Then B, DOWN, A (Turn end) and A through the AI's turn. Expect the AI's Draw Phase
+ * skipped: "Yowie was activated" and "...next Draw Phase" popups at the AI's draw step, and its Deck still 35 (35 -> 35) at the
+ * player's next turn (without Yowie the AI Deck drops to 34). The player's own draws are skipped by the mechanics layout. */
+const struct TimedDuelLayout sScreenshotLayout_Yowie APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_FACEUP(YOWIE), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+};
+
+/* ARCANA FORCE I (--layout 52): Arcana Force I - The Magician (Level 4, no tribute, ATK 1100) is face-up in the player's hand (hand
+ * col 0, TD_FACEUP). Both boards are empty. turnNumber 2: the layout starts on the player's turn. Inputs: wait 900, A (banner), A on
+ * Arcana Force I in the hand, then A on the monster zone (col 0): Summoned face-up. Its summon coin toss
+ * (arcana_force_i_the_magician.c, run from
+ * TryArcanaForceOnSummonCoinHooks). Heads: the card gets one temp stage (+500 ATK and DEF: 1100 -> 1600). Tails: the opponent
+ * gains 500 LP (8000 -> 8500). The result comes from the RNG; every run tried (about 12 idle-time and input variants) gave Heads,
+ * so Tails was not reached. No coin popup text was visible in the frames at summon time. */
+const struct TimedDuelLayout sScreenshotLayout_ArcanaForceI APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_FACEUP(ARCANA_FORCE_I_THE_MAGICIAN), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+};

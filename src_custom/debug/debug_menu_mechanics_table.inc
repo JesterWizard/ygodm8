@@ -96,3 +96,9 @@
                            sShot_Title_DarklordMarie, NULL, NULL, CARD_NONE)
   MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_DestinyHeroMalicious, DUELIST_TRISTAN_092,
                            sShot_Title_DestinyHeroMalicious, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_Sangan, DUELIST_TRISTAN_092,
+                           sShot_Title_Sangan, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_Yowie, DUELIST_TRISTAN_092,
+                           sShot_Title_Yowie, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_ArcanaForceI, DUELIST_TRISTAN_092,
+                           sShot_Title_ArcanaForceI, NULL, NULL, CARD_NONE)

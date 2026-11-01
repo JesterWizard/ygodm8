@@ -124,16 +124,6 @@ void TryApplyHarpiesPetPhantasmalDragonEndPhase(void)
   XyzOverlays_DetachToGraveyard(fixed, col, turn);
 }
 
-unsigned char ShouldActivateHARPIES_PET_PHANTASMAL_DRAGON(void)
-{
-  (void)gActiveEffect;
-  return FALSE;
-}
-
-void ActivateHARPIES_PET_PHANTASMAL_DRAGON(void)
-{
-}
-
 #if defined(DUEL_HELPERS_SELF_CHECK)
 void HarpiesPetPhantasmalDragon_SelfCheck(void)
 {

@@ -51,17 +51,6 @@ u8 VennominonTheKingOfPoisonousSnakes_ApplyDynamicZoneStats(struct DuelCard *zon
   return TRUE;
 }
 
-unsigned char ShouldActivateVENNOMINON_THE_KING_OF_POISONOUS_SNAKES(void)
-{
-  /* ATK overlay live; battle-destroy SS via ApplyVennominonBattleDestroySs. */
-  (void)gActiveEffect;
-  return FALSE;
-}
-
-void ActivateVENNOMINON_THE_KING_OF_POISONOUS_SNAKES(void)
-{
-}
-
 #define FLAG_GRAVEYARD_PLAYER 1
 #define FLAG_GRAVEYARD_OPPONENT 2
 

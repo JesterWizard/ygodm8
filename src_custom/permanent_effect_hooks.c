@@ -90,12 +90,6 @@ unsigned char IsSkillDrainActiveOnField(void);
 unsigned char TryActivateSkillDrainAndNegateCardId(u16 negatedCardId);
 unsigned char ShouldActivateARMAGEDDON_KNIGHT(void);
 void ActivateARMAGEDDON_KNIGHT(void);
-unsigned char ShouldActivateCANNONBALL_SPEAR_SHELLFISH(void);
-void ActivateCANNONBALL_SPEAR_SHELLFISH(void);
-unsigned char ShouldActivateCYBER_KIRIN(void);
-void ActivateCYBER_KIRIN(void);
-unsigned char ShouldActivateDARKLORD_NURSE_REFICULE(void);
-void ActivateDARKLORD_NURSE_REFICULE(void);
 unsigned char ShouldActivateDESPAIR_FROM_THE_DARK(void);
 void ActivateDESPAIR_FROM_THE_DARK(void);
 unsigned char ShouldActivateDESTINY_HERO_DOGMA(void);
@@ -106,16 +100,8 @@ unsigned char ShouldActivateDESTINY_HERO_DRAWHAND(void);
 void ActivateDESTINY_HERO_DRAWHAND(void);
 unsigned char ShouldActivateDESTINY_HERO_DREADMASTER(void);
 void ActivateDESTINY_HERO_DREADMASTER(void);
-unsigned char ShouldActivateHORUS_THE_BLACK_FLAME_DRAGON_LV4(void);
-void ActivateHORUS_THE_BLACK_FLAME_DRAGON_LV4(void);
-unsigned char ShouldActivateLIGHT_AND_DARKNESS_DRAGON(void);
-void ActivateLIGHT_AND_DARKNESS_DRAGON(void);
-unsigned char ShouldActivateTHUNDER_DRAGON_COLOSSUS(void);
-void ActivateTHUNDER_DRAGON_COLOSSUS(void);
 unsigned char ShouldActivateDEEP_EYES_WHITE_DRAGON(void);
 void ActivateDEEP_EYES_WHITE_DRAGON(void);
-unsigned char ShouldActivateDRAGON_MASTER_MAGIA(void);
-void ActivateDRAGON_MASTER_MAGIA(void);
 
 unsigned char ShouldActivateEL_SHADDOLL_ANOYATYLLIS(void);
 void ActivateEL_SHADDOLL_ANOYATYLLIS(void);
@@ -129,30 +115,14 @@ unsigned char ShouldActivateEL_SHADDOLL_SHEKHINAGA(void);
 void ActivateEL_SHADDOLL_SHEKHINAGA(void);
 unsigned char ShouldActivateEL_SHADDOLL_WINDA(void);
 void ActivateEL_SHADDOLL_WINDA(void);
-unsigned char ShouldActivateEVIL_HERO_INFERNAL_PRODIGY(void);
-void ActivateEVIL_HERO_INFERNAL_PRODIGY(void);
-unsigned char ShouldActivateEVIL_HERO_INFERNAL_SNIPER(void);
-void ActivateEVIL_HERO_INFERNAL_SNIPER(void);
-unsigned char ShouldActivateEVIL_HERO_INFERNO_WING(void);
-void ActivateEVIL_HERO_INFERNO_WING(void);
 unsigned char ShouldActivateEVIL_HERO_INFERNO_WING_BACKFIRE(void);
 void ActivateEVIL_HERO_INFERNO_WING_BACKFIRE(void);
-unsigned char ShouldActivateEVIL_HERO_MALICIOUS_FIEND(void);
-void ActivateEVIL_HERO_MALICIOUS_FIEND(void);
 unsigned char ShouldActivateGANDORA_X_THE_DRAGON_OF_DEMOLITION(void);
 void ActivateGANDORA_X_THE_DRAGON_OF_DEMOLITION(void);
-unsigned char ShouldActivateGOYO_GUARDIAN(void);
-void ActivateGOYO_GUARDIAN(void);
-unsigned char ShouldActivateGRINDER_GOLEM(void);
-void ActivateGRINDER_GOLEM(void);
 unsigned char ShouldActivateHARPIE_PERFUMER(void);
 void ActivateHARPIE_PERFUMER(void);
-unsigned char ShouldActivateHARPIES_PET_PHANTASMAL_DRAGON(void);
-void ActivateHARPIES_PET_PHANTASMAL_DRAGON(void);
 unsigned char ShouldActivateJUNK_WARRIOR(void);
 void ActivateJUNK_WARRIOR(void);
-unsigned char ShouldActivateLEGENDARY_MAJU_GARZETT(void);
-void ActivateLEGENDARY_MAJU_GARZETT(void);
 unsigned char ShouldActivateMAGICIAN_OF_DARK_ILLUSION(void);
 void ActivateMAGICIAN_OF_DARK_ILLUSION(void);
 unsigned char ShouldActivateREPTILIANNE_HYDRA(void);
@@ -165,8 +135,6 @@ unsigned char ShouldActivateTHE_DARK_MAGICIANS(void);
 void ActivateTHE_DARK_MAGICIANS(void);
 unsigned char ShouldActivateTIMEAEUS_THE_UNITED_MAGICAL_DRAGON(void);
 void ActivateTIMEAEUS_THE_UNITED_MAGICAL_DRAGON(void);
-unsigned char ShouldActivateVENNOMINON_THE_KING_OF_POISONOUS_SNAKES(void);
-void ActivateVENNOMINON_THE_KING_OF_POISONOUS_SNAKES(void);
 unsigned char ShouldActivateYOWIE(void);
 void ActivateYOWIE(void);
 unsigned char ShouldActivateARCANA_FORCE_0_THE_FOOL(void);
@@ -189,34 +157,16 @@ unsigned char ShouldActivateARCANA_FORCE_XVIII_THE_MOON(void);
 void ActivateARCANA_FORCE_XVIII_THE_MOON(void);
 unsigned char ShouldActivateARCANA_FORCE_XXI_THE_WORLD(void);
 void ActivateARCANA_FORCE_XXI_THE_WORLD(void);
-unsigned char ShouldActivateELEMENTAL_HERO_AIR_NEOS(void);
-void ActivateELEMENTAL_HERO_AIR_NEOS(void);
-unsigned char ShouldActivateELEMENTAL_HERO_FLARE_NEOS(void);
-void ActivateELEMENTAL_HERO_FLARE_NEOS(void);
 unsigned char ShouldActivateGAROTH_LIGHTSWORN_WARRIOR(void);
 void ActivateGAROTH_LIGHTSWORN_WARRIOR(void);
-unsigned char ShouldActivateGLADIATOR_BEAST_ALEXANDER(void);
-void ActivateGLADIATOR_BEAST_ALEXANDER(void);
-unsigned char ShouldActivateGLADIATOR_BEAST_DIMACARI(void);
-void ActivateGLADIATOR_BEAST_DIMACARI(void);
-unsigned char ShouldActivateGLADIATOR_BEAST_ESSEDARII(void);
-void ActivateGLADIATOR_BEAST_ESSEDARII(void);
 unsigned char ShouldActivateGLADIATOR_BEAST_OCTAVIUS(void);
 void ActivateGLADIATOR_BEAST_OCTAVIUS(void);
 unsigned char ShouldActivateGLADIATOR_BEAST_RETIARI(void);
 void ActivateGLADIATOR_BEAST_RETIARI(void);
-unsigned char ShouldActivateGLADIATOR_BEAST_SECUTOR(void);
-void ActivateGLADIATOR_BEAST_SECUTOR(void);
-unsigned char ShouldActivateGLADIATOR_BEAST_TORAX(void);
-void ActivateGLADIATOR_BEAST_TORAX(void);
 unsigned char ShouldActivateGLADIATOR_BEAST_TYGERIUS(void);
 void ActivateGLADIATOR_BEAST_TYGERIUS(void);
-unsigned char ShouldActivateJENIS_LIGHTSWORN_MENDER(void);
-void ActivateJENIS_LIGHTSWORN_MENDER(void);
 unsigned char ShouldActivateKNIGHT_OF_PENTACLES(void);
 void ActivateKNIGHT_OF_PENTACLES(void);
-unsigned char ShouldActivateNEO_SPACIAN_FLARE_SCARAB(void);
-void ActivateNEO_SPACIAN_FLARE_SCARAB(void);
 static const PermanentEffectOverride sPermanentEffectOverrides[] __attribute__((section(".text"))) = {
   {
     .cardId = MILUS_RADIANT,
@@ -257,11 +207,6 @@ static const PermanentEffectOverride sPermanentEffectOverrides[] __attribute__((
     .cardId = DARK_MAGICIAN_KNIGHT,
     .shouldActivate = ShouldActivateDarkMagicianKnight,
     .activate = ActivateDarkMagicianKnight,
-  },
-  {
-    .cardId = ELEMENTAL_HERO_CORE,
-    .shouldActivate = ShouldActivateElementalHeroCore,
-    .activate = ActivateElementalHeroCore,
   },
   {
     .cardId = MOISTER_CREATURE,
@@ -349,21 +294,6 @@ static const PermanentEffectOverride sPermanentEffectOverrides[] __attribute__((
     .activate = ActivateARMAGEDDON_KNIGHT,
   },
   {
-    .cardId = CANNONBALL_SPEAR_SHELLFISH,
-    .shouldActivate = ShouldActivateCANNONBALL_SPEAR_SHELLFISH,
-    .activate = ActivateCANNONBALL_SPEAR_SHELLFISH,
-  },
-  {
-    .cardId = CYBER_KIRIN,
-    .shouldActivate = ShouldActivateCYBER_KIRIN,
-    .activate = ActivateCYBER_KIRIN,
-  },
-  {
-    .cardId = DARKLORD_NURSE_REFICULE,
-    .shouldActivate = ShouldActivateDARKLORD_NURSE_REFICULE,
-    .activate = ActivateDARKLORD_NURSE_REFICULE,
-  },
-  {
     .cardId = DESPAIR_FROM_THE_DARK,
     .shouldActivate = ShouldActivateDESPAIR_FROM_THE_DARK,
     .activate = ActivateDESPAIR_FROM_THE_DARK,
@@ -389,29 +319,9 @@ static const PermanentEffectOverride sPermanentEffectOverrides[] __attribute__((
     .activate = ActivateDESTINY_HERO_DREADMASTER,
   },
   {
-    .cardId = HORUS_THE_BLACK_FLAME_DRAGON_LV4,
-    .shouldActivate = ShouldActivateHORUS_THE_BLACK_FLAME_DRAGON_LV4,
-    .activate = ActivateHORUS_THE_BLACK_FLAME_DRAGON_LV4,
-  },
-  {
-    .cardId = LIGHT_AND_DARKNESS_DRAGON,
-    .shouldActivate = ShouldActivateLIGHT_AND_DARKNESS_DRAGON,
-    .activate = ActivateLIGHT_AND_DARKNESS_DRAGON,
-  },
-  {
-    .cardId = THUNDER_DRAGON_COLOSSUS,
-    .shouldActivate = ShouldActivateTHUNDER_DRAGON_COLOSSUS,
-    .activate = ActivateTHUNDER_DRAGON_COLOSSUS,
-  },
-  {
     .cardId = DEEP_EYES_WHITE_DRAGON,
     .shouldActivate = ShouldActivateDEEP_EYES_WHITE_DRAGON,
     .activate = ActivateDEEP_EYES_WHITE_DRAGON,
-  },
-  {
-    .cardId = DRAGON_MASTER_MAGIA,
-    .shouldActivate = ShouldActivateDRAGON_MASTER_MAGIA,
-    .activate = ActivateDRAGON_MASTER_MAGIA,
   },
     {
     .cardId = EL_SHADDOLL_ANOYATYLLIS,
@@ -444,29 +354,9 @@ static const PermanentEffectOverride sPermanentEffectOverrides[] __attribute__((
     .activate = ActivateEL_SHADDOLL_WINDA,
   },
   {
-    .cardId = EVIL_HERO_INFERNAL_PRODIGY,
-    .shouldActivate = ShouldActivateEVIL_HERO_INFERNAL_PRODIGY,
-    .activate = ActivateEVIL_HERO_INFERNAL_PRODIGY,
-  },
-  {
-    .cardId = EVIL_HERO_INFERNAL_SNIPER,
-    .shouldActivate = ShouldActivateEVIL_HERO_INFERNAL_SNIPER,
-    .activate = ActivateEVIL_HERO_INFERNAL_SNIPER,
-  },
-  {
-    .cardId = EVIL_HERO_INFERNO_WING,
-    .shouldActivate = ShouldActivateEVIL_HERO_INFERNO_WING,
-    .activate = ActivateEVIL_HERO_INFERNO_WING,
-  },
-  {
     .cardId = EVIL_HERO_INFERNO_WING_BACKFIRE,
     .shouldActivate = ShouldActivateEVIL_HERO_INFERNO_WING_BACKFIRE,
     .activate = ActivateEVIL_HERO_INFERNO_WING_BACKFIRE,
-  },
-  {
-    .cardId = EVIL_HERO_MALICIOUS_FIEND,
-    .shouldActivate = ShouldActivateEVIL_HERO_MALICIOUS_FIEND,
-    .activate = ActivateEVIL_HERO_MALICIOUS_FIEND,
   },
   {
     .cardId = GANDORA_X_THE_DRAGON_OF_DEMOLITION,
@@ -474,34 +364,14 @@ static const PermanentEffectOverride sPermanentEffectOverrides[] __attribute__((
     .activate = ActivateGANDORA_X_THE_DRAGON_OF_DEMOLITION,
   },
   {
-    .cardId = GOYO_GUARDIAN,
-    .shouldActivate = ShouldActivateGOYO_GUARDIAN,
-    .activate = ActivateGOYO_GUARDIAN,
-  },
-  {
-    .cardId = GRINDER_GOLEM,
-    .shouldActivate = ShouldActivateGRINDER_GOLEM,
-    .activate = ActivateGRINDER_GOLEM,
-  },
-  {
     .cardId = HARPIE_PERFUMER,
     .shouldActivate = ShouldActivateHARPIE_PERFUMER,
     .activate = ActivateHARPIE_PERFUMER,
   },
   {
-    .cardId = HARPIES_PET_PHANTASMAL_DRAGON,
-    .shouldActivate = ShouldActivateHARPIES_PET_PHANTASMAL_DRAGON,
-    .activate = ActivateHARPIES_PET_PHANTASMAL_DRAGON,
-  },
-  {
     .cardId = JUNK_WARRIOR,
     .shouldActivate = ShouldActivateJUNK_WARRIOR,
     .activate = ActivateJUNK_WARRIOR,
-  },
-  {
-    .cardId = LEGENDARY_MAJU_GARZETT,
-    .shouldActivate = ShouldActivateLEGENDARY_MAJU_GARZETT,
-    .activate = ActivateLEGENDARY_MAJU_GARZETT,
   },
   {
     .cardId = MAGICIAN_OF_DARK_ILLUSION,
@@ -532,11 +402,6 @@ static const PermanentEffectOverride sPermanentEffectOverrides[] __attribute__((
     .cardId = TIMEAEUS_THE_UNITED_MAGICAL_DRAGON,
     .shouldActivate = ShouldActivateTIMEAEUS_THE_UNITED_MAGICAL_DRAGON,
     .activate = ActivateTIMEAEUS_THE_UNITED_MAGICAL_DRAGON,
-  },
-  {
-    .cardId = VENNOMINON_THE_KING_OF_POISONOUS_SNAKES,
-    .shouldActivate = ShouldActivateVENNOMINON_THE_KING_OF_POISONOUS_SNAKES,
-    .activate = ActivateVENNOMINON_THE_KING_OF_POISONOUS_SNAKES,
   },
   {
     .cardId = YOWIE,
@@ -594,34 +459,9 @@ static const PermanentEffectOverride sPermanentEffectOverrides[] __attribute__((
     .activate = ActivateARCANA_FORCE_XXI_THE_WORLD,
   },
   {
-    .cardId = ELEMENTAL_HERO_AIR_NEOS,
-    .shouldActivate = ShouldActivateELEMENTAL_HERO_AIR_NEOS,
-    .activate = ActivateELEMENTAL_HERO_AIR_NEOS,
-  },
-  {
-    .cardId = ELEMENTAL_HERO_FLARE_NEOS,
-    .shouldActivate = ShouldActivateELEMENTAL_HERO_FLARE_NEOS,
-    .activate = ActivateELEMENTAL_HERO_FLARE_NEOS,
-  },
-  {
     .cardId = GAROTH_LIGHTSWORN_WARRIOR,
     .shouldActivate = ShouldActivateGAROTH_LIGHTSWORN_WARRIOR,
     .activate = ActivateGAROTH_LIGHTSWORN_WARRIOR,
-  },
-  {
-    .cardId = GLADIATOR_BEAST_ALEXANDER,
-    .shouldActivate = ShouldActivateGLADIATOR_BEAST_ALEXANDER,
-    .activate = ActivateGLADIATOR_BEAST_ALEXANDER,
-  },
-  {
-    .cardId = GLADIATOR_BEAST_DIMACARI,
-    .shouldActivate = ShouldActivateGLADIATOR_BEAST_DIMACARI,
-    .activate = ActivateGLADIATOR_BEAST_DIMACARI,
-  },
-  {
-    .cardId = GLADIATOR_BEAST_ESSEDARII,
-    .shouldActivate = ShouldActivateGLADIATOR_BEAST_ESSEDARII,
-    .activate = ActivateGLADIATOR_BEAST_ESSEDARII,
   },
   {
     .cardId = GLADIATOR_BEAST_OCTAVIUS,
@@ -634,88 +474,29 @@ static const PermanentEffectOverride sPermanentEffectOverrides[] __attribute__((
     .activate = ActivateGLADIATOR_BEAST_RETIARI,
   },
   {
-    .cardId = GLADIATOR_BEAST_SECUTOR,
-    .shouldActivate = ShouldActivateGLADIATOR_BEAST_SECUTOR,
-    .activate = ActivateGLADIATOR_BEAST_SECUTOR,
-  },
-  {
-    .cardId = GLADIATOR_BEAST_TORAX,
-    .shouldActivate = ShouldActivateGLADIATOR_BEAST_TORAX,
-    .activate = ActivateGLADIATOR_BEAST_TORAX,
-  },
-  {
     .cardId = GLADIATOR_BEAST_TYGERIUS,
     .shouldActivate = ShouldActivateGLADIATOR_BEAST_TYGERIUS,
     .activate = ActivateGLADIATOR_BEAST_TYGERIUS,
-  },
-  {
-    .cardId = JENIS_LIGHTSWORN_MENDER,
-    .shouldActivate = ShouldActivateJENIS_LIGHTSWORN_MENDER,
-    .activate = ActivateJENIS_LIGHTSWORN_MENDER,
   },
   {
     .cardId = KNIGHT_OF_PENTACLES,
     .shouldActivate = ShouldActivateKNIGHT_OF_PENTACLES,
     .activate = ActivateKNIGHT_OF_PENTACLES,
   },
-  {
-    .cardId = NEO_SPACIAN_FLARE_SCARAB,
-    .shouldActivate = ShouldActivateNEO_SPACIAN_FLARE_SCARAB,
-    .activate = ActivateNEO_SPACIAN_FLARE_SCARAB,
-  },
 /* END PERMANENT EFFECT OVERRIDES */
 };
 
-static const PermanentEffectOverride *sPermanentOverrideByCard[
-    ARRAY_COUNT(sPermanentEffectOverrides)] APPEND_DATA = {0};
-static u16 sPermanentOverrideIndexCount APPEND_DATA = {0};
-static u8 sPermanentOverrideIndexReady APPEND_DATA = {0};
-
-static void EnsurePermanentOverrideIndex(void)
-{
-  u16 i;
-
-  if (sPermanentOverrideIndexReady)
-    return;
-
-  for (i = 0; i < ARRAY_COUNT(sPermanentEffectOverrides); i++)
-    sPermanentOverrideByCard[i] = &sPermanentEffectOverrides[i];
-  sPermanentOverrideIndexCount = ARRAY_COUNT(sPermanentEffectOverrides);
-
-  /* Insertion sort by cardId — table is ~140. */
-  for (i = 1; i < sPermanentOverrideIndexCount; i++) {
-    const PermanentEffectOverride *key = sPermanentOverrideByCard[i];
-    s16 j = (s16)i - 1;
-
-    while (j >= 0 && sPermanentOverrideByCard[j]->cardId > key->cardId) {
-      sPermanentOverrideByCard[j + 1] = sPermanentOverrideByCard[j];
-      j--;
-    }
-    sPermanentOverrideByCard[j + 1] = key;
-  }
-  sPermanentOverrideIndexReady = TRUE;
-}
-
+/* Linear search: the table is ~60 rows and is not sorted (wire_card_effect.py appends). Writable APPEND_DATA is ROM,
+ * so no lookup index may be kept in a variable. */
 static const PermanentEffectOverride *GetPermanentEffectOverride(u16 cardId) {
-  u16 lo;
-  u16 hi;
+  u16 i;
 
   if (cardId == CARD_NONE)
     return NULL;
 
-  EnsurePermanentOverrideIndex();
-  lo = 0;
-  hi = sPermanentOverrideIndexCount;
-  while (lo < hi) {
-    u16 mid = (u16)((lo + hi) / 2);
-    u16 midId = sPermanentOverrideByCard[mid]->cardId;
-
-    if (midId < cardId)
-      lo = (u16)(mid + 1);
-    else if (midId > cardId)
-      hi = mid;
-    else
-      return sPermanentOverrideByCard[mid];
+  for (i = 0; i < ARRAY_COUNT(sPermanentEffectOverrides); i++) {
+    if (sPermanentEffectOverrides[i].cardId == cardId)
+      return &sPermanentEffectOverrides[i];
   }
 
   return NULL;
