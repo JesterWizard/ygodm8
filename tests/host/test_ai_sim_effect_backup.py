@@ -1,0 +1,135 @@
+#!/usr/bin/env python3
+"""The AI simulation effect-table backup (src_custom/ai_sim_effect_backup.c).
+
+Parses the module source, the ram map and the header to check that every effect table the simulation can change is saved
+and restored (same order, same sizes as the ram map), that the buffer size is the sum of those sizes, and that the AI
+replacement calls Save and Restore.
+"""
+
+import re
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+MODULE = ROOT / "src_custom" / "ai_sim_effect_backup.c"
+HEADER = ROOT / "include" / "ai_sim_effect_backup.h"
+RAM_MAP = ROOT / "asm" / "ram_map_ewram.s"
+HOOKS = ROOT / "src_custom" / "ai_simulation_hooks.c"
+
+# (table symbol, size constant used in the module, ram map size token) in backup order.
+EXPECTED_TABLES = [
+    ("gEffectZoneCounters", "AI_SIM_SIZE_ZONE_COUNTERS", "gEffectZoneCounters"),
+    ("gEffectBindings", "AI_SIM_SIZE_BINDINGS", "gEffectBindings"),
+    ("gEffectDelayedDestroyIds", "AI_SIM_SIZE_DELAYED_DESTROY_IDS", "gEffectDelayedDestroyIds"),
+    ("gEffectSpecialSummoned", "AI_SIM_SIZE_SPECIAL_SUMMONED", "gEffectSpecialSummoned"),
+    ("gEffectAtkScaleDelta", "AI_SIM_SIZE_ATK_SCALE_DELTA", "gEffectAtkScaleDelta"),
+    ("gEffectAtkTrapIds", "AI_SIM_SIZE_ATK_TRAP_IDS", "gEffectAtkTrapIds"),
+    ("gEffectAtkTrapAmounts", "AI_SIM_SIZE_ATK_TRAP_AMOUNTS", "gEffectAtkTrapAmounts"),
+    ("gEffectAtkBattleOnly", "AI_SIM_SIZE_ATK_BATTLE_ONLY", "gEffectAtkBattleOnly"),
+    ("gEffectOptUsedIds", "AI_SIM_SIZE_OPT_USED_IDS", "gEffectOptUsedIds"),
+    ("gEffectOptUsedCount", "AI_SIM_SIZE_OPT_USED_COUNT", "gEffectOptUsedCount"),
+    ("gDynamicEquipLinks", "AI_SIM_SIZE_DYNAMIC_EQUIP_LINKS", "gDynamicEquipLinks"),
+    ("gRemovedFromPlay", "AI_SIM_SIZE_REMOVED_FROM_PLAY", "gRemovedFromPlay"),
+]
+
+CALL_RE = re.compile(r"b = AiSimEffectBackup(Out|In)\(b, (&?\w+), (\w+)\);")
+RAM_ALLOC_RE = re.compile(r"^_kernel_malloc_ewram(_array)?\s+(\w+),\s*(\S+)")
+DEFINE_RE = re.compile(r"^#define\s+(\w+)\s+(0x[0-9A-Fa-f]+|\d+)\s*$", re.MULTILINE)
+SET_RE = re.compile(r"^\.set\s+(\w+),\s*(0x[0-9A-Fa-f]+|\d+)\s*$", re.MULTILINE)
+
+
+def _read(path: Path) -> str:
+    return path.read_text(encoding="utf-8")
+
+
+def _function_body(text: str, signature: str) -> str:
+    start = text.index(signature)
+    open_brace = text.index("{", start)
+    end = text.index("\n}", open_brace)
+    return text[open_brace + 1 : end]
+
+
+def _int(token: str) -> int:
+    return int(token, 16) if token.lower().startswith("0x") else int(token, 10)
+
+
+def _ram_map_sizes(text: str) -> dict[str, int]:
+    consts = {name: _int(value) for name, value in SET_RE.findall(text)}
+    sizes: dict[str, int] = {}
+    for line in text.splitlines():
+        stripped = line.split("@", 1)[0].strip()
+        match = RAM_ALLOC_RE.match(stripped)
+        if not match:
+            continue
+        _, name, token = match.groups()
+        if token in consts:
+            sizes[name] = consts[token]
+        elif re.fullmatch(r"0x[0-9A-Fa-f]+|\d+", token):
+            sizes[name] = _int(token)
+    return sizes
+
+
+class AiSimEffectBackupTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.module = _read(MODULE)
+        cls.header = _read(HEADER)
+        cls.ram_map = _read(RAM_MAP)
+        cls.hooks = _read(HOOKS)
+        cls.save_body = _function_body(cls.module, "void AiSimEffectBackup_Save(void)")
+        cls.restore_body = _function_body(cls.module, "void AiSimEffectBackup_Restore(void)")
+        cls.ram_sizes = _ram_map_sizes(cls.ram_map)
+        cls.module_sizes = {name: _int(value) for name, value in DEFINE_RE.findall(cls.module)}
+        cls.header_sizes = {name: _int(value) for name, value in DEFINE_RE.findall(cls.header)}
+        cls.ram_consts = {name: _int(value) for name, value in SET_RE.findall(cls.ram_map)}
+
+    def _calls(self, body: str):
+        return [(direction, table, size) for direction, table, size in CALL_RE.findall(body)]
+
+    def test_save_visits_every_table_in_order(self):
+        calls = self._calls(self.save_body)
+        self.assertEqual(
+            [(table.lstrip("&"), size) for _, table, size in calls],
+            [(table, size) for table, size, _ in EXPECTED_TABLES],
+        )
+        self.assertTrue(all(direction == "Out" for direction, _, _ in calls))
+
+    def test_restore_visits_every_table_in_the_same_order(self):
+        calls = self._calls(self.restore_body)
+        self.assertEqual(
+            [(table.lstrip("&"), size) for _, table, size in calls],
+            [(table, size) for table, size, _ in EXPECTED_TABLES],
+        )
+        self.assertTrue(all(direction == "In" for direction, _, _ in calls))
+
+    def test_every_table_is_in_the_ram_map(self):
+        for table, _, ram_name in EXPECTED_TABLES:
+            with self.subTest(table=table):
+                self.assertIn(ram_name, self.ram_sizes)
+
+    def test_module_size_constants_match_ram_map(self):
+        for table, size_const, ram_name in EXPECTED_TABLES:
+            with self.subTest(table=table):
+                self.assertIn(size_const, self.module_sizes)
+                self.assertEqual(self.module_sizes[size_const], self.ram_sizes[ram_name])
+
+    def test_buffer_size_is_sum_of_table_sizes(self):
+        total = sum(self.ram_sizes[ram_name] for _, _, ram_name in EXPECTED_TABLES)
+        self.assertEqual(total, 547)
+        self.assertEqual(self.header_sizes["AI_SIM_EFFECT_BACKUP_BYTES"], total)
+        self.assertEqual(self.ram_consts["AI_SIM_EFFECT_BACKUP_BYTES"], total)
+        self.assertEqual(self.ram_sizes["gAiSimEffectBackup"], total)
+
+    def test_buffer_is_allocated_at_end_of_ewram_map(self):
+        names = [m.group(2) for m in (RAM_ALLOC_RE.match(l.split("@", 1)[0].strip()) for l in self.ram_map.splitlines()) if m]
+        self.assertEqual(names[-1], "gAiSimEffectBackup")
+
+    def test_sim_replacement_calls_save_and_restore(self):
+        save_fn = _function_body(self.hooks, "void sub_800EE24__Replacement(void)")
+        restore_fn = _function_body(self.hooks, "void sub_800EE94__Replacement(void)")
+        self.assertEqual(save_fn.count("AiSimEffectBackup_Save();"), 1)
+        self.assertEqual(restore_fn.count("AiSimEffectBackup_Restore();"), 1)
+
+
+if __name__ == "__main__":
+    unittest.main()

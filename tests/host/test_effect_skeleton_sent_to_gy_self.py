@@ -207,7 +207,8 @@ class Part2CSide(unittest.TestCase):
 
     def test_ram_byte_is_appended_after_the_last_entry(self):
         ram = _read(RAM_EWRAM)
-        self.assertTrue(ram.rstrip().endswith("_kernel_malloc_ewram gSentToGyPendingCause, 1"))
+        self.assertTrue(ram.rstrip().endswith("_kernel_malloc_ewram_array gAiSimEffectBackup, AI_SIM_EFFECT_BACKUP_BYTES"))  # AI sim backup (ai_sim_effect_backup.c) is appended after
+        self.assertLess(ram.index("_kernel_malloc_ewram gSentToGyPendingCause, 1"), ram.index("gAiSimEffectBackup,"))
 
     def test_generator_refuses_a_destroy_trigger_on_the_same_card(self):
         g = _read(GENERATOR)

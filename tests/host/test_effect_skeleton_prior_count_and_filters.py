@@ -277,7 +277,7 @@ class CSideTests(unittest.TestCase):
         ram = _read(RAM_EWRAM)
         self.assertIn("_kernel_malloc_ewram_array gEffectSpecialSummoned, 0xA", ram)
         self.assertIn("_kernel_malloc_ewram gSentToGyPendingCause, 1", ram)  # STG1: appended after gEffectSpecialSummoned
-        self.assertTrue(ram.rstrip().endswith("_kernel_malloc_ewram gSentToGyPendingCause, 1"),
+        self.assertLess(ram.index("_kernel_malloc_ewram gSentToGyPendingCause, 1"), ram.index("gAiSimEffectBackup,"),
                         "the new RAM entry is appended, so existing addresses do not move")
 
     def test_set_sites_are_the_summon_placement_and_the_hand_placement(self):

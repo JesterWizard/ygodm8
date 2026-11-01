@@ -640,3 +640,13 @@ _kernel_malloc_ewram_array gEffectSpecialSummoned, 0xA
 @ The cause of the ClearZone send in progress (EFFECT_EVENT_SENT_BY_BATTLE 0x10 / _BY_EFFECT 0x20; effect_events.c). Set
 @ right before a sender's ClearZone and read and cleared by EffectEvent_EmitSentToGraveyard (1 byte, 0 = no known cause).
 _kernel_malloc_ewram gSentToGyPendingCause, 1
+
+@ -- AI simulation effect-table backup (src_custom/ai_sim_effect_backup.c) ----------
+@ Saved by sub_800EE24__Replacement and restored by sub_800EE94__Replacement, once per candidate, so a simulated
+@ effect run does not change the real duel's effect tables. Layout (byte offsets in this order):
+@   gEffectZoneCounters 0xA, gEffectBindings 0x64, gEffectDelayedDestroyIds 0x14, gEffectSpecialSummoned 0xA,
+@   gEffectAtkScaleDelta 0x14, gEffectAtkTrapIds 0x14, gEffectAtkTrapAmounts 0x14, gEffectAtkBattleOnly 0xA,
+@   gEffectOptUsedIds 0x60, gEffectOptUsedCount 1, gDynamicEquipLinks 0x50, gRemovedFromPlay 0xA0.
+@ Total 0x223 = 547 bytes; the module asserts each size against these constants (tests/host).
+.set AI_SIM_EFFECT_BACKUP_BYTES, 0x223
+_kernel_malloc_ewram_array gAiSimEffectBackup, AI_SIM_EFFECT_BACKUP_BYTES

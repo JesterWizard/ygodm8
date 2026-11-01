@@ -1,6 +1,7 @@
 #include "global.h"
 #include "common-chax.h"
 #include "ai_sim.h"
+#include "ai_sim_effect_backup.h"
 #include "coffin_seller.h"
 #include "call_of_the_haunted.h"
 #include "configs/runtime.h"
@@ -110,6 +111,7 @@ void sub_800EE24__Replacement(void)
             GraveyardExpand_GetCardAt(i, count - 1);
     }
   }
+  AiSimEffectBackup_Save();
 }
 
 LYN_REPLACE_CHECK(sub_800EE94);
@@ -140,5 +142,6 @@ void sub_800EE94__Replacement(void)
   gTheWickedAvatarLockFixedDuelist = gAiSimSavedTheWickedAvatarLockFixedDuelist;
   gTheWickedAvatarLockTurnsRemaining = gAiSimSavedTheWickedAvatarLockTurnsRemaining;
   gCyberBarrierDragonUsedMask = gAiSimSavedCyberBarrierDragonUsedMask;
+  AiSimEffectBackup_Restore();
   ClearCoffinSellerPending();
 }
