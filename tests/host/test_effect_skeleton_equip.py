@@ -255,9 +255,9 @@ class GladiusLegacyRemovedTests(unittest.TestCase):
     def test_tally_row_is_removed_and_total_is_952(self):
         tally = _read(TALLY_MD)
         self.assertNotIn("gladiator_beasts_battle_gladius.c", tally)
-        self.assertIn("- `911` effects", tally)  # SSP2 removes three rows (916 - 3); V4 removes seven rows (938 - 7)  # V3 removes seven rows (945 - 7)  # V2 removes seven rows (952 - 7)  # V1 removes seven rows (959 - 7)
+        self.assertIn("- `906` effects", tally)  # CF1 removes five Chrysalis rows (911 - 5); SSP2 removes three rows (916 - 3); V4 removes seven rows (938 - 7)  # V3 removes seven rows (945 - 7)  # V2 removes seven rows (952 - 7)  # V1 removes seven rows (959 - 7)
         rows = [line for line in tally.splitlines() if line.startswith("| `")]
-        self.assertEqual(len(rows), 911)  # SSP2 removes three rows (916 - 3); V4 removes seven rows (938 - 7)  # V3 removes seven rows (945 - 7)  # V2 removes seven rows
+        self.assertEqual(len(rows), 906)  # SSP2 removes three rows (916 - 3); V4 removes seven rows (938 - 7)  # V3 removes seven rows (945 - 7)  # V2 removes seven rows
 
     def test_card_text_is_the_approved_text(self):
         cards = json.loads(_read(CARD_MANIFEST))["cards"]

@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `911` effects
+- `906` effects
 
 ## Tally
 
@@ -535,11 +535,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Armed Neos` | `src_custom/activated_effects/armed_neos.c` |
 | `activated_effects` | `Celestia Lightsworn Angel` | `src_custom/activated_effects/celestia_lightsworn_angel.c` |
 | `spell_effects` | `Charge Of The Light Brigade` | `src_custom/spell_effects/charge_of_the_light_brigade.c` |
-| `activated_effects` | `Chrysalis Chicky` | `src_custom/activated_effects/chrysalis_chicky.c` |
-| `activated_effects` | `Chrysalis Dolphin` | `src_custom/activated_effects/chrysalis_dolphin.c` |
-| `activated_effects` | `Chrysalis Mole` | `src_custom/activated_effects/chrysalis_mole.c` |
-| `activated_effects` | `Chrysalis Pantail` | `src_custom/activated_effects/chrysalis_pantail.c` |
-| `activated_effects` | `Chrysalis Pinny` | `src_custom/activated_effects/chrysalis_pinny.c` |
 | `spell_effects` | `Cocoon Party` | `src_custom/spell_effects/cocoon_party.c` |
 | `spell_effects` | `Cocoon Rebirth` | `src_custom/spell_effects/cocoon_rebirth.c` |
 | `spell_effects` | `Colosseum Cage Of The Gladiator Beasts` | `src_custom/spell_effects/colosseum_cage_of_the_gladiator_beasts.c` |

@@ -116,7 +116,7 @@ enum EffectScriptStepOp {
   /* No args. Sends the owning card (run->source) from the field to its controller's graveyard, without the destroy
    * events (ON_DESTROY). The gate needs the owning card on the field. */
   EFFECT_SCRIPT_SK_SEND_SELF_TO_GY,
-  /* Gate only; does nothing at resolve. a0 = who (EFFECT_WHO_SELF / OPP), a1 = EFFECT_REQ_* (effect_skeleton.h),
+  /* Gate only; does nothing at resolve. a0 = who (EFFECT_WHO_SELF / OPP; BOTH with CARD_ON_FIELD only), a1 = EFFECT_REQ_* (effect_skeleton.h),
    * s0 = the value (a card id for EFFECT_REQ_CARD_ON_FIELD). One C step per condition; the gate AND-s them. */
   EFFECT_SCRIPT_SK_REQUIRE,
   /* Changes the battle position of face-up field monsters of who (a0), up to a2 per duelist (EFFECT_COUNT_ALL = every

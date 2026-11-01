@@ -146,6 +146,7 @@ enum EffectLastStat {
 /* a1 of SK_REQUIRE (gate only; the generator emits one step per condition, see _require_entries). a0 is the
  * duelist (SELF / OPP), s0 the value. LP_MIN / LP_MAX: that duelist's LP. HAND_MIN / HAND_MAX: cards in its hand.
  * GY_MIN: cards in its graveyard. CARD_ON_FIELD: a face-up copy of card id s0 in its monster or backrow.
+ * With CARD_ON_FIELD only, a0 may be EFFECT_WHO_BOTH: a copy on either duelist's field.
  * The gate fails when any condition of the entry fails. */
 enum EffectRequireKind {
   EFFECT_REQ_LP_MIN = 0,

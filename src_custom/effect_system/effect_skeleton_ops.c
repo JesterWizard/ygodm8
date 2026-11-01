@@ -213,6 +213,10 @@ static u8 SlotMatches(u16 cardId, const struct DuelCard *zone, u8 filter,
       return FALSE;
     if (Duel_CardCannotBeSpecialSummoned(cardId))
       return FALSE;
+    /* Archlord Kristya's Special Summon lock (non-Fairy monsters): a candidate it blocks is no target, so the
+     * gate and the pick both skip it (the runtime summon refuses it too, duel_helpers.c). */
+    if (ArchlordKristya_BlocksSpecialSummon(cardId))
+      return FALSE;
   }
   return EffectFilter_MatchCard(filter, cardId, zone, run);
 }
@@ -2341,12 +2345,17 @@ static u8 CardOnFieldFor(u8 turnDuelist, u16 cardId)
 }
 
 /* SK_REQUIRE (gate only): one condition, for the duelist a0 names (SELF or OPP, relative to the controller). The
- * generator emits one step per condition, so each call tests one. */
+ * generator emits one step per condition, so each call tests one. a0 = EFFECT_WHO_BOTH is a card_on_field presence test
+ * on either duelist (the generator allows BOTH for card_on_field alone). */
 static u8 RequireHolds(const struct EffectScriptStep *step, const struct EffectRunCtx *run)
 {
   u8 duelist;
   s32 lp;
 
+  if (step->a0 == EFFECT_WHO_BOTH)
+    return step->a1 == EFFECT_REQ_CARD_ON_FIELD
+        && (CardOnFieldFor(run->controller, (u16)step->s0)
+            || CardOnFieldFor(OtherDuelist(run->controller), (u16)step->s0));
   if (step->a0 > EFFECT_WHO_OPP)
     return FALSE;
 

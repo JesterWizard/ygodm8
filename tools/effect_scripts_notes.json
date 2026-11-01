@@ -1913,6 +1913,36 @@
         "entry": "ON_SUMMON",
         "note": "'Mentions Crimson Dragon' is matched by name (name_contains 'Crimson Dragon'), as the legacy code does, so Spell/Trap cards that mention it without the name are missed."
       }
+    ],
+    "CHRYSALIS_CHICKY": [
+      {
+        "entry": "IGNITION",
+        "note": "Deviation: \"Tribute this card\" is SK_SEND_SELF_TO_GY (sent to the GY as the cost; not a Tribute). The Neo-Spacian is taken from the hand first, then the Deck (the first zone with a match), as the legacy C did; it is not a player choice. The gate needs Neo Space face-up on either side of the field (card_on_field, who BOTH) and a summon target in the hand or Deck; the zone this card frees counts for the summon. The legacy C had no once-per-turn limit, and the real card has none, so the entry sets \"opt\": false. The cost sends this card itself, so each copy acts once."
+      }
+    ],
+    "CHRYSALIS_DOLPHIN": [
+      {
+        "entry": "IGNITION",
+        "note": "Deviation: \"Tribute this card\" is SK_SEND_SELF_TO_GY (sent to the GY as the cost; not a Tribute). The Neo-Spacian is taken from the hand first, then the Deck (the first zone with a match), as the legacy C did; it is not a player choice. The gate needs Neo Space face-up on either side of the field (card_on_field, who BOTH) and a summon target in the hand or Deck; the zone this card frees counts for the summon. The legacy C had no once-per-turn limit, and the real card has none, so the entry sets \"opt\": false. The cost sends this card itself, so each copy acts once."
+      }
+    ],
+    "CHRYSALIS_MOLE": [
+      {
+        "entry": "IGNITION",
+        "note": "Deviation: \"Tribute this card\" is SK_SEND_SELF_TO_GY (sent to the GY as the cost; not a Tribute). The Neo-Spacian is taken from the hand first, then the Deck (the first zone with a match), as the legacy C did; it is not a player choice. The gate needs Neo Space face-up on either side of the field (card_on_field, who BOTH) and a summon target in the hand or Deck; the zone this card frees counts for the summon. The legacy C had no once-per-turn limit, and the real card has none, so the entry sets \"opt\": false. The cost sends this card itself, so each copy acts once."
+      }
+    ],
+    "CHRYSALIS_PANTAIL": [
+      {
+        "entry": "IGNITION",
+        "note": "Deviation: \"Tribute this card\" is SK_SEND_SELF_TO_GY (sent to the GY as the cost; not a Tribute). The Neo-Spacian is taken from the hand first, then the Deck (the first zone with a match), as the legacy C did; it is not a player choice. The gate needs Neo Space face-up on either side of the field (card_on_field, who BOTH) and a summon target in the hand or Deck; the zone this card frees counts for the summon. The legacy C had no once-per-turn limit, and the real card has none, so the entry sets \"opt\": false. The cost sends this card itself, so each copy acts once."
+      }
+    ],
+    "CHRYSALIS_PINNY": [
+      {
+        "entry": "IGNITION",
+        "note": "Deviation: \"Tribute this card\" is SK_SEND_SELF_TO_GY (sent to the GY as the cost; not a Tribute). The Neo-Spacian is taken from the hand first, then the Deck (the first zone with a match), as the legacy C did; it is not a player choice. The gate needs Neo Space face-up on either side of the field (card_on_field, who BOTH) and a summon target in the hand or Deck; the zone this card frees counts for the summon. The legacy C had no once-per-turn limit, and the real card has none, so the entry sets \"opt\": false. The cost sends this card itself, so each copy acts once."
+      }
     ]
   }
 }

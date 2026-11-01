@@ -1006,8 +1006,13 @@ def _require_entries(step: dict, card_id: str, filters: FilterTable,
         raise SystemExit(f"{where}: missing keys ['who'] (needed by {who_keys})")
     if "who" in step and not who_keys:
         raise SystemExit(f"{where}: who is not used without one of {sorted(REQUIRE_WHO_KEYS)}")
-    if "who" in step and step["who"] not in ("SELF", "OPP"):
-        raise SystemExit(f"{where}: who must be SELF or OPP (BOTH is not a single count), got {step['who']!r}")
+    # BOTH (either duelist) is a presence test, so it is allowed only for card_on_field alone. A count
+    # (hand_min, hand_max, gy_min) needs one duelist, so BOTH is refused there.
+    if "who" in step and step["who"] == "BOTH" and conditions != ["card_on_field"]:
+        raise SystemExit(f"{where}: who must be SELF or OPP (BOTH is only allowed with card_on_field alone, "
+                         f"not with {conditions}), got 'BOTH'")
+    if "who" in step and step["who"] not in ("SELF", "OPP", "BOTH"):
+        raise SystemExit(f"{where}: who must be SELF, OPP or BOTH, got {step['who']!r}")
 
     entries: list[tuple[str, str, str]] = []
     for key in conditions:
@@ -3066,6 +3071,41 @@ def check_position_token_rejections() -> None:
     print(f"position/token rejections ok ({len(POSITION_TOKEN_REJECTS)} cases)")
 
 
+# SK_REQUIRE who BOTH: accepted only for card_on_field alone (the card is on either duelist's field). Each case
+# is rendered alone; the rejected ones must raise with the fragment.
+REQUIRE_BOTH_REJECTS = [
+    ({**_SPELL_ACTIVATE, "steps": [{"op": "SK_REQUIRE", "who": "BOTH", "hand_min": 1}]},
+     "who must be SELF or OPP"),
+    ({**_SPELL_ACTIVATE, "steps": [{"op": "SK_REQUIRE", "who": "BOTH", "gy_min": 1}]},
+     "who must be SELF or OPP"),
+    ({**_SPELL_ACTIVATE, "steps": [{"op": "SK_REQUIRE", "who": "BOTH", "hand_max": 3}]},
+     "who must be SELF or OPP"),
+    ({**_SPELL_ACTIVATE, "steps": [{"op": "SK_REQUIRE", "who": "BOTH", "card_on_field": "NEO_SPACE",
+                                    "hand_min": 1}]},
+     "who must be SELF or OPP"),
+    ({**_SPELL_ACTIVATE, "steps": [{"op": "SK_REQUIRE", "who": "BOTH", "card_on_field": "NOT_A_CARD"}]},
+     "card_on_field 'NOT_A_CARD' is not a card id"),
+]
+
+
+def check_require_both() -> None:
+    """SK_REQUIRE who BOTH + card_on_field renders as EFFECT_WHO_BOTH (either duelist); the count keys refuse it."""
+    text = render_scripts_table([{**_SPELL_ACTIVATE, "steps": [{"op": "SK_REQUIRE", "who": "BOTH",
+                                                                "card_on_field": "NEO_SPACE"}]}],
+                                "in-memory require both sample")
+    if "{ EFFECT_SCRIPT_SK_REQUIRE, EFFECT_WHO_BOTH, EFFECT_REQ_CARD_ON_FIELD," not in text:
+        raise SystemExit("SK_REQUIRE BOTH + card_on_field did not render as EFFECT_WHO_BOTH")
+    for entry, fragment in REQUIRE_BOTH_REJECTS:
+        try:
+            render_scripts_table([dict(entry)], "in-memory require both rejection")
+        except SystemExit as exc:
+            if fragment not in str(exc):
+                raise SystemExit(f"require BOTH rejection {entry['steps']}: message {exc} lacks {fragment!r}")
+            continue
+        raise SystemExit(f"require BOTH {entry['steps']} was accepted; it must be rejected")
+    print(f"require BOTH ok (1 accepted shape, {len(REQUIRE_BOTH_REJECTS)} rejected)")
+
+
 def check_cost_rejections() -> None:
     """Every rejected cost / SK_REQUIRE shape must raise with its fragment; the valid shapes are in the samples."""
     for entry, fragment in COST_REJECTS:
@@ -3619,6 +3659,7 @@ def check_skeleton_sample() -> int:
     check_include_face_down_rejections()
     check_turn_stage_and_gate_rules()
     check_cost_rejections()
+    check_require_both()
     check_position_token_rejections()
     check_counter_rejections()
     check_bind_rejections()
