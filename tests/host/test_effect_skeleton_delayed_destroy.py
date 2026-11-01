@@ -98,10 +98,10 @@ class TestGeneratorOp(unittest.TestCase):
         self.assertLess(names.index("EFFECT_SCRIPT_SK_DESTROY_AT_END_PHASE"),
                         names.index("EFFECT_SCRIPT_SK_DESTROY_SELF"))
         # EffectSkeleton_IsSkeletonOp is a range check from SK_DRAW to SK_NEGATE; the new op must sit in it.
-        self.assertEqual(names[-7:-3], ["EFFECT_SCRIPT_SK_ATK_SCALE", "EFFECT_SCRIPT_SK_COIN", "EFFECT_SCRIPT_SK_RETURN_TO_DECK", "EFFECT_SCRIPT_SK_CHANGE_LP_PER_COUNT"])  # B2 appends SK_EQUIP after SK_FUSION_SUMMON (B1 appended that one)
-        self.assertEqual(names[-3], "EFFECT_SCRIPT_SK_FUSION_SUMMON")  # B1 appends SK_FUSION_SUMMON
-        self.assertEqual(names[-2], "EFFECT_SCRIPT_SK_EQUIP")
-        self.assertEqual(names[-1], "EFFECT_SCRIPT_SK_SKIP_DRAW_PHASE")  # SDP1 appends SK_SKIP_DRAW_PHASE last  # B2 appends SK_EQUIP
+        self.assertEqual(names[-9:-5], ["EFFECT_SCRIPT_SK_ATK_SCALE", "EFFECT_SCRIPT_SK_COIN", "EFFECT_SCRIPT_SK_RETURN_TO_DECK", "EFFECT_SCRIPT_SK_CHANGE_LP_PER_COUNT"])  # B2 appends SK_EQUIP after SK_FUSION_SUMMON (B1 appended that one)
+        self.assertEqual(names[-5], "EFFECT_SCRIPT_SK_FUSION_SUMMON")  # B1 appends SK_FUSION_SUMMON
+        self.assertEqual(names[-4], "EFFECT_SCRIPT_SK_EQUIP")
+        self.assertEqual(names[-3], "EFFECT_SCRIPT_SK_SKIP_DRAW_PHASE")  # SDP1 appends SK_SKIP_DRAW_PHASE last  # B2 appends SK_EQUIP
 
     def test_row_renders_with_who_and_no_zone_count_or_pick(self):
         script = {"cardId": "DARK_MAGICIAN", "kind": "SPELL",
@@ -274,7 +274,7 @@ class TestOverlayRefresh(unittest.TestCase):
         # S4b adds ChangePositionOp (SK_CHANGE_POSITION), which refreshes once after a change.
         # S5b adds AtkScaleOp and AtkScaleAttacker (effect_skeleton_ops.c), each refreshing once after a change.
         # S7b adds AtkScalePickOne (SK_ATK_SCALE with pick), which refreshes once after a change.
-        self.assertEqual(text.count("Duel_RefreshMonsterStatOverlays();"), 9)
+        self.assertEqual(text.count("Duel_RefreshMonsterStatOverlays();"), 10)  # TAKE_CONTROL (batch-aware) and SWAP_CONTROL
 
     def test_every_stage_mode_goes_through_the_op(self):
         text = _read(SKELETON_OPS_C)

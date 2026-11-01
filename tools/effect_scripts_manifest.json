@@ -1733,7 +1733,10 @@
     {"cardId": "THE_WHITE_STONE_OF_LEGEND", "trigger": "ON_SENT_TO_GY", "steps": [{"op": "SK_SEARCH", "count": 1, "filter": {"card_id": "BLUE_EYES_WHITE_DRAGON"}}]},
     {"cardId": "BURNING_ALGAE", "trigger": "ON_SENT_TO_GY", "steps": [{"op": "SK_CHANGE_LP", "who": "OPP", "amount": 1000}]},
     {"cardId": "LIGHT_SERPENT", "trigger": "ON_SENT_TO_GY", "from": "HAND", "steps": [{"op": "SK_SPECIAL_SUMMON", "from": "GRAVEYARD", "count": 1, "filter": {"card_id": "LIGHT_SERPENT"}}]},
-    {"cardId": "WULF_LIGHTSWORN_BEAST", "trigger": "ON_SENT_TO_GY", "from": "DECK", "steps": [{"op": "SK_SPECIAL_SUMMON", "from": "GRAVEYARD", "count": 1, "filter": {"card_id": "WULF_LIGHTSWORN_BEAST"}}]}
+    {"cardId": "WULF_LIGHTSWORN_BEAST", "trigger": "ON_SENT_TO_GY", "from": "DECK", "steps": [{"op": "SK_SPECIAL_SUMMON", "from": "GRAVEYARD", "count": 1, "filter": {"card_id": "WULF_LIGHTSWORN_BEAST"}}]},
+    {"cardId": "POSSESSED_DARK_SOUL", "trigger": "IGNITION", "opt": false, "steps": [{"op": "SK_SEND_SELF_TO_GY"}, {"op": "SK_TAKE_CONTROL", "who": "OPP", "count": "ALL", "until": "PERMANENT", "filter": {"card_kind": "MONSTER", "level_max": 3}}]},
+    {"cardId": "INVADER_OF_THE_THRONE", "trigger": "ON_FLIP", "steps": [{"op": "SK_SWAP_CONTROL", "mine": "SELF", "pick": true}]},
+    {"cardId": "EVIL_HERO_NEOS_LORD", "trigger": "ON_SUMMON", "summon_mode": "SPECIAL", "opt": true, "steps": [{"op": "SK_TAKE_CONTROL", "who": "OPP", "count": 1, "pick": true, "until": "PERMANENT"}]}
   ],
   "effects": [
     {"cardId": "CARD_NONE", "kind": "SPELL", "type": "CONTINUOUS", "code": "ON_DAMAGE_CALC",

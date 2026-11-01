@@ -397,6 +397,7 @@ void TryActivatingTurnEffects__Replacement(void) {
   }
   DestroyKarateManAtEndOfTurn();
   EffectSkeleton_RunDelayedDestroys();
+  EffectSkeleton_RunControlReturns();
   SasukeSamurai2_ClearInactiveBackrowTrapBlock();
   if (IsDuelOver() == 1)
     return;

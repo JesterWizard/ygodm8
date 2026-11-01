@@ -19,6 +19,8 @@
 #include "expanded_graveyard.h"
 #include "god_card.h"
 #include "spell_effects.h"
+#include "ameba.h"
+#include "card_passives.h"
 
 void UpdateDuelGfxExceptField(void);
 
@@ -47,6 +49,12 @@ void UpdateDuelGfxExceptField(void);
 #define SK_FLAG_SPELL_TARGETABLE 0x08
 /* SK_EQUIP picks: face-up, not a god, spell-targetable (the same monsters the legacy Equip Spells pick). */
 #define SK_EQUIP_FLAGS (SK_FLAG_FACE_UP | SK_FLAG_SKIP_GODS | SK_FLAG_SPELL_TARGETABLE)
+/* Control change (SK_TAKE_CONTROL, SK_SWAP_CONTROL): a monster that IsImmuneToControlSwitch does not block (Lyrilusc). */
+#define SK_FLAG_CONTROL_SWITCHABLE 0x10
+/* SK_TAKE_CONTROL targets: face-up, not a god, switchable. SK_SWAP_CONTROL targets: not a god, switchable (the printed
+ * Invader of the Throne and Creature Swap do not ask for face-up). */
+#define SK_TAKE_FLAGS (SK_FLAG_FACE_UP | SK_FLAG_SKIP_GODS | SK_FLAG_CONTROL_SWITCHABLE)
+#define SK_SWAP_FLAGS (SK_FLAG_SKIP_GODS | SK_FLAG_CONTROL_SWITCHABLE)
 
 enum SkZoneAct {
   SK_ACT_DESTROY = 0,
@@ -207,6 +215,9 @@ static u8 SlotMatches(u16 cardId, const struct DuelCard *zone, u8 filter,
   if ((flags & SK_FLAG_FACE_UP) && !EffectZone_IsFaceUpForEffects(zone))
     return FALSE;
   if ((flags & SK_FLAG_SKIP_GODS) && IsGodCard(cardId))
+    return FALSE;
+  if ((flags & SK_FLAG_CONTROL_SWITCHABLE)
+      && (GetTypeGroup(cardId) != TYPE_GROUP_MONSTER || IsImmuneToControlSwitch(cardId)))
     return FALSE;
   if ((flags & SK_FLAG_SPELL_TARGETABLE) && zone != NULL
       && !Duel_SpellMayTargetMonsterZone((struct DuelCard *)zone))
@@ -2460,6 +2471,47 @@ static u8 SummonStepHasTarget(const struct EffectScriptStep *step, u8 fromTurn, 
   return FALSE;
 }
 
+/* ---- control change (SK_TAKE_CONTROL, SK_SWAP_CONTROL) -------------------------------------- */
+
+/* The owning card stands in one of the controller's monster zones. */
+static u8 SourceInMonsterRow(const struct EffectRunCtx *run)
+{
+  u8 col;
+
+  if (run->source == NULL || run->source->id == CARD_NONE || !IsValidTurnDuelist(run->controller))
+    return FALSE;
+  for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
+    if (gTurnZones[MonsterRowOf(run->controller)][col] == run->source)
+      return TRUE;
+  }
+  return FALSE;
+}
+
+/* SK_TAKE_CONTROL gate: a monster of the other side to take, and a free zone in the controller's row (a zone an earlier
+ * step freed counts: monsterZoneFreed). END_OF_TURN also needs a free return slot (not in the AI batch, which records nothing). */
+static u8 TakeControlStepHasTarget(const struct EffectScriptStep *step, const struct EffectRunCtx *run, u8 monsterZoneFreed)
+{
+  if (step->a0 != EFFECT_WHO_OPP)
+    return FALSE;
+  if (!monsterZoneFreed && FirstEmptyZoneInRow(gTurnZones[MonsterRowOf(run->controller)]) < 0)
+    return FALSE;
+  if (step->s0 == EFFECT_TAKE_END_OF_TURN && !gAiSimInBatch && !EffectSkeleton_ControlReturnHasSlot())
+    return FALSE;
+  return CountTargetsForWho(step, run, EFFECT_ZONE_MONSTERS, SK_TAKE_FLAGS) > 0;
+}
+
+/* SK_SWAP_CONTROL gate: one switchable monster on each side (the owning card, or one of the controller's, is the mine side). */
+static u8 SwapControlStepHasTarget(const struct EffectScriptStep *step, const struct EffectRunCtx *run)
+{
+  if (step->a0 != EFFECT_WHO_OPP)
+    return FALSE;
+  if (CountTargetsForWho(step, run, EFFECT_ZONE_MONSTERS, SK_SWAP_FLAGS) == 0)
+    return FALSE;
+  if (step->s0 == EFFECT_SWAP_SELF)
+    return SourceInMonsterRow(run) && SlotMatches(run->source->id, run->source, 0, run, SK_SWAP_FLAGS);
+  return CountZonesFor(run->controller, EFFECT_ZONE_MONSTERS, 0, run, SK_TAKE_FLAGS) > 0;
+}
+
 u8 EffectSkeleton_StepHasTargetAfter(const struct EffectScriptStep *step, const struct EffectRunCtx *run,
                                      u8 monsterZoneFreed)
 {
@@ -2568,6 +2620,13 @@ u8 EffectSkeleton_StepHasTargetAfter(const struct EffectScriptStep *step, const 
     if (plain.a0 > EFFECT_WHO_BOTH)
       return FALSE;
     return CountTargetsForWho(&plain, run, EFFECT_ZONE_MONSTERS, SK_EQUIP_FLAGS) > 0;
+  case EFFECT_SCRIPT_SK_SKIP_DRAW_PHASE:
+    /* No target: the gate always passes (the count is a duelist's skip, not a card). */
+    return TRUE;
+  case EFFECT_SCRIPT_SK_TAKE_CONTROL:
+    return TakeControlStepHasTarget(&plain, run, monsterZoneFreed);
+  case EFFECT_SCRIPT_SK_SWAP_CONTROL:
+    return SwapControlStepHasTarget(&plain, run);
   default:
     return TRUE;
   }
@@ -2668,11 +2727,174 @@ static enum DuelActionResult EquipOneTarget(const struct EffectScriptStep *step,
   return DUEL_ACTION_NO_TARGET;
 }
 
+/* ---- control change run (SK_TAKE_CONTROL, SK_SWAP_CONTROL) -------------------------------------- */
+
+/* One opponent monster taken (Duel_TakeControlZone). END_OF_TURN records it in a return slot first, outside the AI batch. */
+static enum DuelActionResult TakeOneControlZone(const struct EffectScriptStep *step, const struct EffectRunCtx *run,
+                                                struct DuelCard *zone)
+{
+  u8 fixedRow;
+  u8 fixedCol;
+  u8 newRow;
+  u8 newCol;
+  u8 ownerFixed;
+  u16 cardId;
+  struct DuelCard *moved;
+
+  if (!Duel_FindFixedMonsterZone(zone, &fixedRow, &fixedCol))
+    return DUEL_ACTION_NO_TARGET;
+
+  ownerFixed = Duel_FixedDuelistForMonsterRow(fixedRow);
+  cardId = zone->id;
+  moved = Duel_TakeControlZone(zone, run->controller);
+  if (moved == NULL)
+    return DUEL_ACTION_NO_ZONE;
+
+  if (step->s0 == EFFECT_TAKE_END_OF_TURN && !gAiSimInBatch
+      && Duel_FindFixedMonsterZone(moved, &newRow, &newCol))
+    EffectSkeleton_RecordControlReturn(newRow, newCol, cardId, ownerFixed);
+
+  if (IsDuelOver() == TRUE)
+    return DUEL_ACTION_DUEL_OVER;
+  return DUEL_ACTION_OK;
+}
+
+/* SK_TAKE_CONTROL: a0 = OPP, a1 = EFFECT_STEP_PICK (count 1, the human picks by cursor, else the first target by ATK), a2 =
+ * count (1 or EFFECT_COUNT_ALL), s0 = EFFECT_TAKE_*, filter. Stops when the controller's row is full. */
+static enum DuelActionResult TakeControlOp(const struct EffectScriptStep *step, const struct EffectRunCtx *run,
+                                           u8 askPlayer)
+{
+  struct DuelCard *candidates[EFFECT_SKEL_PICK_MAX];
+  struct SkPick picks[SK_MAX_PICKS];
+  struct DuelCard *zone;
+  enum DuelActionResult result;
+  u16 limit;
+  u16 done = 0;
+  u8 n;
+  u8 m;
+  u8 j;
+
+  if (step->a0 != EFFECT_WHO_OPP || !CountLimit(step->a2, &limit))
+    return DUEL_ACTION_INVALID;
+
+  if (askPlayer && step->a2 == 1) {
+    n = CollectPickCandidates(EFFECT_WHO_OPP, EFFECT_ZONE_MONSTERS, step->filter, SK_TAKE_FLAGS, run, candidates);
+    if (n == 0)
+      return DUEL_ACTION_NO_TARGET;
+    zone = EffectSkeleton_PlayerPickZone(candidates, n, run->source);
+    if (zone == NULL)
+      return IsDuelOver() == TRUE ? DUEL_ACTION_DUEL_OVER : DUEL_ACTION_CANCELLED;
+    result = TakeOneControlZone(step, run, zone);
+    if (result == DUEL_ACTION_DUEL_OVER)
+      return result;
+    if (result != DUEL_ACTION_OK)
+      return DUEL_ACTION_NO_TARGET;
+    if (!gAiSimInBatch)
+      UpdateDuelGfxExceptField();
+    return DUEL_ACTION_OK;
+  }
+
+  m = BuildPicks(OtherDuelist(run->controller), EFFECT_ZONE_MONSTERS, picks);
+  for (j = 0; j < m && done < limit; j++) {
+    zone = picks[j].zone;
+    if (!SlotMatches(zone->id, zone, step->filter, run, SK_TAKE_FLAGS))
+      continue;
+    if (step->s0 == EFFECT_TAKE_END_OF_TURN && !gAiSimInBatch && !EffectSkeleton_ControlReturnHasSlot())
+      break;
+    result = TakeOneControlZone(step, run, zone);
+    if (result == DUEL_ACTION_DUEL_OVER)
+      return result;
+    if (result == DUEL_ACTION_NO_ZONE)
+      break;
+    if (result == DUEL_ACTION_OK)
+      done++;
+  }
+
+  if (done == 0)
+    return DUEL_ACTION_NO_TARGET;
+  if (!gAiSimInBatch)
+    UpdateDuelGfxExceptField();
+  return DUEL_ACTION_OK;
+}
+
+/* SK_SWAP_CONTROL: the controller's monster (the owning card for EFFECT_SWAP_SELF, else a face-up monster the human picks, or
+ * the automatic choice) trades control with one opponent monster (a1 EFFECT_STEP_PICK: the cursor, else automatic; filter).
+ * The announcement and the row notifies are the same as Creature Swap's. */
+static enum DuelActionResult SwapControlOp(const struct EffectScriptStep *step, const struct EffectRunCtx *run,
+                                           u8 askPlayer)
+{
+  struct DuelCard *candidates[EFFECT_SKEL_PICK_MAX];
+  struct DuelCard *mine;
+  struct DuelCard *theirs;
+  u16 mineId;
+  u16 theirId;
+  u8 mineRow;
+  u8 mineCol;
+  u8 theirRow;
+  u8 theirCol;
+  u8 n;
+
+  if (step->a0 != EFFECT_WHO_OPP)
+    return DUEL_ACTION_INVALID;
+
+  if (step->s0 == EFFECT_SWAP_SELF) {
+    if (!SourceInMonsterRow(run) || !SlotMatches(run->source->id, run->source, 0, run, SK_SWAP_FLAGS))
+      return DUEL_ACTION_NO_TARGET;
+    mine = run->source;
+  } else if (askPlayer) {
+    n = CollectPickCandidates(EFFECT_WHO_SELF, EFFECT_ZONE_MONSTERS, 0, SK_TAKE_FLAGS, run, candidates);
+    if (n == 0)
+      return DUEL_ACTION_NO_TARGET;
+    mine = EffectSkeleton_PlayerPickZone(candidates, n, run->source);
+    if (mine == NULL)
+      return IsDuelOver() == TRUE ? DUEL_ACTION_DUEL_OVER : DUEL_ACTION_CANCELLED;
+  } else {
+    mine = AutoPickZone(EFFECT_WHO_SELF, EFFECT_ZONE_MONSTERS, 0, SK_TAKE_FLAGS, FALSE, run);
+    if (mine == NULL)
+      return DUEL_ACTION_NO_TARGET;
+  }
+
+  if (askPlayer) {
+    n = CollectPickCandidates(EFFECT_WHO_OPP, EFFECT_ZONE_MONSTERS, step->filter, SK_SWAP_FLAGS, run, candidates);
+    if (n == 0)
+      return DUEL_ACTION_NO_TARGET;
+    theirs = EffectSkeleton_PlayerPickZone(candidates, n, run->source);
+    if (theirs == NULL)
+      return IsDuelOver() == TRUE ? DUEL_ACTION_DUEL_OVER : DUEL_ACTION_CANCELLED;
+  } else {
+    theirs = AutoPickZone(EFFECT_WHO_OPP, EFFECT_ZONE_MONSTERS, step->filter, SK_SWAP_FLAGS, FALSE, run);
+    if (theirs == NULL)
+      return DUEL_ACTION_NO_TARGET;
+  }
+
+  if (!Duel_FindFixedMonsterZone(mine, &mineRow, &mineCol) || !Duel_FindFixedMonsterZone(theirs, &theirRow, &theirCol))
+    return DUEL_ACTION_NO_TARGET;
+
+  mineId = mine->id;
+  theirId = theirs->id;
+  Duel_SwapControlZones(mine, theirs);
+  Duel_NotifyMonsterControlSwitched(mineId, theirRow);
+  if (IsDuelOver() != TRUE)
+    Duel_NotifyMonsterControlSwitched(theirId, mineRow);
+  Duel_NotifyFixedMonsterRowChanged(mineRow);
+  Duel_NotifyFixedMonsterRowChanged(theirRow);
+  Duel_RefreshMonsterStatOverlays();
+  if (!gAiSimInBatch)
+    UpdateDuelGfxExceptField();
+  if (IsDuelOver() == TRUE)
+    return DUEL_ACTION_DUEL_OVER;
+  return DUEL_ACTION_OK;
+}
+
 u8 EffectSkeleton_IsSkeletonOp(u8 op)
 {
-  /* SK_COIN (after ATK_SCALE) is run by the script runner, not here; SK_RETURN_TO_DECK was appended after it, then
-   * SK_CHANGE_LP_PER_COUNT. SK_FUSION_SUMMON (effect_skeleton_fusion.c) and SK_EQUIP were appended after that. */
-  if (op == EFFECT_SCRIPT_SK_FUSION_SUMMON || op == EFFECT_SCRIPT_SK_EQUIP)
+  /* The range DRAW..ATK_SCALE, then the ops appended after it: SK_RETURN_TO_DECK, SK_CHANGE_LP_PER_COUNT, SK_FUSION_SUMMON,
+   * SK_EQUIP, SK_SKIP_DRAW_PHASE, SK_TAKE_CONTROL and SK_SWAP_CONTROL. SK_COIN (between ATK_SCALE and RETURN_TO_DECK) is run
+   * by the script runner, not here, so it is not listed. Every op appended after SK_ATK_SCALE must be listed here, or RunStep
+   * returns DUEL_ACTION_INVALID for it (the bug SK_SKIP_DRAW_PHASE had until this list was extended).
+   * tests/host/test_effect_skeleton_op_dispatch.py checks each enumerator against this function. */
+  if (op == EFFECT_SCRIPT_SK_FUSION_SUMMON || op == EFFECT_SCRIPT_SK_EQUIP || op == EFFECT_SCRIPT_SK_SKIP_DRAW_PHASE
+      || op == EFFECT_SCRIPT_SK_TAKE_CONTROL || op == EFFECT_SCRIPT_SK_SWAP_CONTROL)
     return TRUE;
   return (op >= EFFECT_SCRIPT_SK_DRAW && op <= EFFECT_SCRIPT_SK_ATK_SCALE) || op == EFFECT_SCRIPT_SK_RETURN_TO_DECK
       || op == EFFECT_SCRIPT_SK_CHANGE_LP_PER_COUNT;
@@ -2817,6 +3039,10 @@ static enum DuelActionResult RunStepBody(const struct EffectScriptStep *step, co
   case EFFECT_SCRIPT_SK_NEGATE:
     EffectEvent_RequestActivationNegate();
     return DUEL_ACTION_OK;
+  case EFFECT_SCRIPT_SK_TAKE_CONTROL:
+    return TakeControlOp(step, run, askPlayer);
+  case EFFECT_SCRIPT_SK_SWAP_CONTROL:
+    return SwapControlOp(step, run, askPlayer);
   default:
     return DUEL_ACTION_INVALID;
   }

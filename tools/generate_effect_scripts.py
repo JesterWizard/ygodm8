@@ -110,6 +110,8 @@ OP_ENUM = {
     "SK_FUSION_SUMMON": "EFFECT_SCRIPT_SK_FUSION_SUMMON",
     "SK_EQUIP": "EFFECT_SCRIPT_SK_EQUIP",
     "SK_SKIP_DRAW_PHASE": "EFFECT_SCRIPT_SK_SKIP_DRAW_PHASE",
+    "SK_TAKE_CONTROL": "EFFECT_SCRIPT_SK_TAKE_CONTROL",
+    "SK_SWAP_CONTROL": "EFFECT_SCRIPT_SK_SWAP_CONTROL",
 }
 
 # Legacy ops take only these step keys; skeleton ops take the keys in SKELETON_SPECS.
@@ -393,6 +395,12 @@ SKELETON_SPECS = {
     # Skip the next Draw Phase(s) of one duelist: who SELF or OPP (required), count 1..3 (default 1). No target, no filter.
     # Encoded by _skip_draw_args (a0 = who, a2 = count); effect_skeleton_ops.c adds the count to gEffectSkipDrawCount.
     "SK_SKIP_DRAW_PHASE": {"keys": {"who", "count"}, "required": {"who"}, "filter": False},
+    # Take control of opponent monsters (encoded by _take_control_args): who (OPP only), count (1 or ALL), pick (count 1),
+    # filter (face-up, switchable monsters), until (PERMANENT default, or END_OF_TURN: back at the End Phase). Not in PERMANENT.
+    "SK_TAKE_CONTROL": {"keys": {"who", "count", "pick", "filter", "until"}, "required": set(), "filter": True},
+    # Swap control of one of mine with one of theirs (encoded by _swap_control_args): mine (SELF, the owning card, or PICK, a
+    # face-up monster the human picks; PICK needs pick), pick (the opponent's monster), filter (on that monster). Not in PERMANENT.
+    "SK_SWAP_CONTROL": {"keys": {"mine", "pick", "filter"}, "required": {"mine"}, "filter": True},
 }
 
 # SK_CHANGE_LP_PER_COUNT: who (a0) is one duelist; count_who (a2) is a WHO value (BOTH counts both duelists).
@@ -1684,6 +1692,66 @@ def _check_coin_branches(steps: list[dict], where: str) -> None:
 
 SKIP_DRAW_COUNT_MAX = 3
 
+# SK_TAKE_CONTROL "until": s0 (effect_skeleton.h EFFECT_TAKE_*). SK_SWAP_CONTROL "mine": s0 (EFFECT_SWAP_*).
+TAKE_UNTIL_ENUM = {"PERMANENT": "EFFECT_TAKE_PERMANENT", "END_OF_TURN": "EFFECT_TAKE_END_OF_TURN"}
+SWAP_MINE_ENUM = {"SELF": "EFFECT_SWAP_SELF", "PICK": "EFFECT_SWAP_PICK"}
+
+
+def _take_control_args(step: dict, card_id: str, filters: FilterTable, trigger: Optional[str]) -> tuple[str, str, str, str, str]:
+    """SK_TAKE_CONTROL: a0 = EFFECT_WHO_OPP (the only side), a1 = EFFECT_STEP_PICK or 0, a2 = count (1 or EFFECT_COUNT_ALL), s0 =
+    the until value, filter index. A PERMANENT entry would take on every scan, so it is refused."""
+    where = f"scripts ({card_id}) SK_TAKE_CONTROL"
+    spec = SKELETON_SPECS["SK_TAKE_CONTROL"]
+    unknown = set(step) - {"op"} - spec["keys"]
+    if unknown:
+        raise SystemExit(f"{where}: unknown keys {sorted(unknown)}")
+    if trigger == "PERMANENT":
+        raise SystemExit(f"{where}: not allowed in a PERMANENT entry (it would take control on every scan)")
+    who = step.get("who", "OPP")
+    if who != "OPP":
+        raise SystemExit(f"{where}: who {who!r} is not OPP (the monsters taken are the other duelist's)")
+    count = step.get("count", 1)
+    if count == "ALL":
+        a2 = COUNT_ALL
+    elif type(count) is int and count == 1:
+        a2 = "1"
+    else:
+        raise SystemExit(f"{where}: count must be 1 or ALL, got {count!r}")
+    pick = step.get("pick", False)
+    if not isinstance(pick, bool):
+        raise SystemExit(f"{where}: pick must be true or false")
+    if pick and count != 1:
+        raise SystemExit(f"{where}: pick needs count 1")
+    until = step.get("until", "PERMANENT")
+    if until not in TAKE_UNTIL_ENUM:
+        raise SystemExit(f"{where}: until {until!r} is not one of {sorted(TAKE_UNTIL_ENUM)}")
+    filter_index = str(filters.index_for(step["filter"], card_id)) if "filter" in step else "0"
+    return WHO_ENUM["OPP"], "EFFECT_STEP_PICK" if pick else "0", a2, TAKE_UNTIL_ENUM[until], filter_index
+
+
+def _swap_control_args(step: dict, card_id: str, filters: FilterTable, trigger: Optional[str]) -> tuple[str, str, str, str, str]:
+    """SK_SWAP_CONTROL: a0 = EFFECT_WHO_OPP, a1 = EFFECT_STEP_PICK or 0 (the opponent's monster), a2 = 0, s0 = mine (SELF or
+    PICK), filter index on the opponent's monster. mine PICK needs pick: the human picks the controller's monster first."""
+    where = f"scripts ({card_id}) SK_SWAP_CONTROL"
+    spec = SKELETON_SPECS["SK_SWAP_CONTROL"]
+    unknown = set(step) - {"op"} - spec["keys"]
+    if unknown:
+        raise SystemExit(f"{where}: unknown keys {sorted(unknown)}")
+    if trigger == "PERMANENT":
+        raise SystemExit(f"{where}: not allowed in a PERMANENT entry (it would swap on every scan)")
+    if "mine" not in step:
+        raise SystemExit(f"{where}: missing keys ['mine']")
+    mine = step["mine"]
+    if mine not in SWAP_MINE_ENUM:
+        raise SystemExit(f"{where}: mine {mine!r} is not SELF or PICK")
+    pick = step.get("pick", False)
+    if not isinstance(pick, bool):
+        raise SystemExit(f"{where}: pick must be true or false")
+    if mine == "PICK" and not pick:
+        raise SystemExit(f"{where}: mine PICK needs pick true (the human picks the monster of the controller)")
+    filter_index = str(filters.index_for(step["filter"], card_id)) if "filter" in step else "0"
+    return WHO_ENUM["OPP"], "EFFECT_STEP_PICK" if pick else "0", "0", SWAP_MINE_ENUM[mine], filter_index
+
 
 def _skip_draw_args(step: dict, card_id: str, trigger: Optional[str]) -> tuple[str, str, str, str, str]:
     """SK_SKIP_DRAW_PHASE: a0 = who (SELF or OPP, the duelist whose Draw Phases are skipped), a2 = count (1..3, default 1).
@@ -1710,6 +1778,10 @@ def _skeleton_args(step: dict, card_id: str, filters: FilterTable,
         return _coin_args(step, f"scripts ({card_id}) {op}")
     if op == "SK_SKIP_DRAW_PHASE":
         return _skip_draw_args(step, card_id, trigger)
+    if op == "SK_TAKE_CONTROL":
+        return _take_control_args(step, card_id, filters, trigger)
+    if op == "SK_SWAP_CONTROL":
+        return _swap_control_args(step, card_id, filters, trigger)
     if op == "SK_BIND":
         return _bind_args(step, card_id, filters)
     if op == "SK_TRIBUTE":
@@ -3363,6 +3435,72 @@ def check_skip_draw_rejections() -> None:
     print(f"skip draw phase rejections ok ({len(SKIP_DRAW_REJECTS)} cases)")
 
 
+# SK_TAKE_CONTROL / SK_SWAP_CONTROL: rejection cases (step, fragment of the SystemExit message) and the valid shapes.
+TAKE_CONTROL_REJECTS = [
+    ({"op": "SK_TAKE_CONTROL", "who": "SELF"}, "who 'SELF' is not OPP"),
+    ({"op": "SK_TAKE_CONTROL", "count": 2}, "count must be 1 or ALL, got 2"),
+    ({"op": "SK_TAKE_CONTROL", "count": "ALL", "pick": True}, "pick needs count 1"),
+    ({"op": "SK_TAKE_CONTROL", "pick": "yes"}, "pick must be true or false"),
+    ({"op": "SK_TAKE_CONTROL", "until": "TURN"}, "until 'TURN' is not one of"),
+    ({"op": "SK_TAKE_CONTROL", "zone": "MONSTERS"}, "unknown keys ['zone']"),
+    ({"op": "SK_TAKE_CONTROL", "mine": "SELF"}, "unknown keys ['mine']"),
+]
+SWAP_CONTROL_REJECTS = [
+    ({"op": "SK_SWAP_CONTROL"}, "missing keys ['mine']"),
+    ({"op": "SK_SWAP_CONTROL", "mine": "OPP"}, "mine 'OPP' is not SELF or PICK"),
+    ({"op": "SK_SWAP_CONTROL", "mine": "PICK"}, "mine PICK needs pick true"),
+    ({"op": "SK_SWAP_CONTROL", "mine": "SELF", "pick": "yes"}, "pick must be true or false"),
+    ({"op": "SK_SWAP_CONTROL", "mine": "SELF", "who": "OPP"}, "unknown keys ['who']"),
+    ({"op": "SK_SWAP_CONTROL", "mine": "SELF", "count": 1}, "unknown keys ['count']"),
+]
+# The rendered rows the self-test expects (filter index 0 = no filter).
+TAKE_CONTROL_SAMPLE_ROW = "{ EFFECT_SCRIPT_SK_TAKE_CONTROL, EFFECT_WHO_OPP, 0, 1, EFFECT_TAKE_PERMANENT, 0 }"
+SWAP_CONTROL_SAMPLE_ROW = "{ EFFECT_SCRIPT_SK_SWAP_CONTROL, EFFECT_WHO_OPP, EFFECT_STEP_PICK, 0, EFFECT_SWAP_SELF, 0 }"
+TAKE_CONTROL_SAMPLE = {"cardId": "SKELETON_SAMPLE", "kind": "SPELL", "steps": [{"op": "SK_TAKE_CONTROL"}]}
+SWAP_CONTROL_SAMPLE = {"cardId": "SKELETON_SAMPLE", "kind": "SPELL",
+                       "steps": [{"op": "SK_SWAP_CONTROL", "mine": "SELF", "pick": True}]}
+
+
+def check_control_rejections() -> None:
+    """Every rejected SK_TAKE_CONTROL / SK_SWAP_CONTROL shape must raise with its fragment, a PERMANENT entry must be refused,
+    and the valid shapes must render their rows (default who / count / until, and mine SELF with pick)."""
+    for op_name, rejects in (("SK_TAKE_CONTROL", TAKE_CONTROL_REJECTS), ("SK_SWAP_CONTROL", SWAP_CONTROL_REJECTS)):
+        for step, fragment in rejects:
+            entry = {"cardId": "SKELETON_SAMPLE", "kind": "SPELL", "steps": [step]}
+            try:
+                render_scripts_table([entry], f"in-memory {op_name} rejection")
+            except SystemExit as exc:
+                if fragment not in str(exc):
+                    raise SystemExit(f"{op_name} {step}: message {exc} lacks {fragment!r}")
+                continue
+            raise SystemExit(f"{op_name} {step} was accepted; it must be rejected")
+    for step in ({"op": "SK_TAKE_CONTROL"}, {"op": "SK_SWAP_CONTROL", "mine": "SELF"}):
+        permanent = {"cardId": "SKELETON_SAMPLE", "kind": "SPELL", "trigger": "PERMANENT", "steps": [step]}
+        try:
+            render_scripts_table([permanent], "in-memory control permanent rejection")
+        except SystemExit as exc:
+            if "not allowed in a PERMANENT entry" not in str(exc):
+                raise SystemExit(f"{step['op']} in PERMANENT: message {exc} lacks the PERMANENT fragment")
+        else:
+            raise SystemExit(f"{step['op']} in a PERMANENT entry was accepted; it must be rejected")
+    take = render_scripts_table([TAKE_CONTROL_SAMPLE], "in-memory take control default")
+    if TAKE_CONTROL_SAMPLE_ROW not in take:
+        raise SystemExit("SK_TAKE_CONTROL with no keys must render the OPP / count 1 / PERMANENT row")
+    all_end = {"cardId": "SKELETON_SAMPLE", "kind": "SPELL",
+               "steps": [{"op": "SK_TAKE_CONTROL", "count": "ALL", "until": "END_OF_TURN"}]}
+    if "{ EFFECT_SCRIPT_SK_TAKE_CONTROL, EFFECT_WHO_OPP, 0, EFFECT_COUNT_ALL, EFFECT_TAKE_END_OF_TURN, 0 }" \
+            not in render_scripts_table([all_end], "in-memory take control ALL end of turn"):
+        raise SystemExit("SK_TAKE_CONTROL ALL until END_OF_TURN must render EFFECT_COUNT_ALL and EFFECT_TAKE_END_OF_TURN")
+    picked = {"cardId": "SKELETON_SAMPLE", "kind": "SPELL", "steps": [{"op": "SK_TAKE_CONTROL", "pick": True}]}
+    if "{ EFFECT_SCRIPT_SK_TAKE_CONTROL, EFFECT_WHO_OPP, EFFECT_STEP_PICK, 1, EFFECT_TAKE_PERMANENT, 0 }" \
+            not in render_scripts_table([picked], "in-memory take control pick"):
+        raise SystemExit("SK_TAKE_CONTROL pick must set EFFECT_STEP_PICK in a1")
+    swap = render_scripts_table([SWAP_CONTROL_SAMPLE], "in-memory swap control sample")
+    if SWAP_CONTROL_SAMPLE_ROW not in swap:
+        raise SystemExit("SK_SWAP_CONTROL mine SELF with pick must render EFFECT_STEP_PICK and EFFECT_SWAP_SELF")
+    print(f"control rejections ok ({len(TAKE_CONTROL_REJECTS) + len(SWAP_CONTROL_REJECTS)} cases)")
+
+
 # SK_ADD_COUNTER / SK_REMOVE_COUNTER rejection cases: (step, fragment of the SystemExit message).
 COUNTER_REJECTS = [
     ({"op": "SK_ADD_COUNTER", "count": "ALL"}, "count ALL is not valid for this op"),
@@ -4150,6 +4288,9 @@ def check_skeleton_sample() -> int:
     text += render_scripts_table([EQUIP_TRIGGER_SAMPLE], "in-memory equip sample")
     # Trap window: a continuous TRAP_ON_ATTACK trap with a target ATTACKER step (its own render).
     text += render_scripts_table([TRAP_WINDOW_SAMPLE], "in-memory trap window sample")
+    # SK_TAKE_CONTROL and SK_SWAP_CONTROL: one sample each (check_control_rejections checks the rows).
+    text += render_scripts_table([TAKE_CONTROL_SAMPLE], "in-memory take control sample")
+    text += render_scripts_table([SWAP_CONTROL_SAMPLE], "in-memory swap control sample")
     missing = [c for c in OP_ENUM.values() if c.startswith("EFFECT_SCRIPT_SK_")
                and c not in text]
     if missing:
@@ -4208,6 +4349,7 @@ def check_skeleton_sample() -> int:
     check_summon_mode()
     check_sent_to_gy_self()
     check_skip_draw_rejections()
+    check_control_rejections()
     return 0
 
 

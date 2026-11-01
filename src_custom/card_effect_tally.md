@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `881` effects
+- `878` effects
 
 ## Tally
 
@@ -399,7 +399,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `permanent_effects` | `Evil Hero Inferno Wing Backfire` | `src_custom/permanent_effects/evil_hero_inferno_wing_backfire.c` |
 | `activated_effects` | `Evil Hero Malicious Bane` | `src_custom/activated_effects/evil_hero_malicious_bane.c` |
 | `permanent_effects` | `Evil Hero Malicious Fiend` | `src_custom/permanent_effects/evil_hero_malicious_fiend.c` |
-| `activated_effects` | `Evil Hero Neos Lord` | `src_custom/activated_effects/evil_hero_neos_lord.c` |
 | `activated_effects` | `Evil Hero Sinister Necrom` | `src_custom/activated_effects/evil_hero_sinister_necrom.c` |
 | `activated_effects` | `Evil Hero Toxic Bubble` | `src_custom/activated_effects/evil_hero_toxic_bubble.c` |
 | `activated_effects` | `Evil Hero Vicious Claws` | `src_custom/activated_effects/evil_hero_vicious_claws.c` |
@@ -862,9 +861,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `battle_effects` | `Ghost Knight of Jackal` | `src_custom/battle_effects/ghost_knight_of_jackal.c` |
 | `activated_effects` | `Dice Jar` | `src_custom/activated_effects/dice_jar.c` |
 | `activated_effects` | `Jowls of Dark Demise` | `src_custom/activated_effects/jowls_of_dark_demise.c` |
-| `activated_effects` | `Possessed Dark Soul` | `src_custom/activated_effects/possessed_dark_soul.c` |
 | `spell_effects` | `The Flute of Summoning Dragon` | `src_custom/spell_effects/the_flute_of_summoning_dragon.c` |
-| `activated_effects` | `Invader of the Throne` | `src_custom/activated_effects/invader_of_the_throne.c` |
 | `spell_effects` | `Vengeful Bog Spirit` | `src_custom/spell_effects/vengeful_bog_spirit.c` |
 | `activated_effects` | `Amazoness Archer` | `src_custom/activated_effects/amazoness_archer.c` |
 || `activated_effects` | `Elemental HERO Bubbleman` | `src_custom/activated_effects/elemental_hero_bubbleman.c` |

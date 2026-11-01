@@ -152,7 +152,17 @@ enum EffectScriptStepOp {
   /* Skip the next Draw Phase(s) of a duelist: a0 = who (SELF or OPP, the controller's side), a2 = count (1..3).
    * Adds a2 to the duelist's counter (EffectSkipDraw_Add, effect_skip_draw.c). No target; not written in the AI batch sim.
    * effect_skeleton_ops.c. Appended after SK_EQUIP: never insert it before another op. */
-  EFFECT_SCRIPT_SK_SKIP_DRAW_PHASE
+  EFFECT_SCRIPT_SK_SKIP_DRAW_PHASE,
+  /* Take control of opponent monsters (a0 = EFFECT_WHO_OPP, a1 = EFFECT_STEP_PICK or 0, a2 = count 1..254 or EFFECT_COUNT_ALL,
+   * s0 = EFFECT_TAKE_PERMANENT or EFFECT_TAKE_END_OF_TURN, filter). Targets face-up switchable monsters (not gods, not
+   * IsImmuneToControlSwitch). Runs in effect_skeleton_ops.c; the End Phase return is effect_skeleton_control.c. Appended after
+   * SK_SKIP_DRAW_PHASE: never insert it before another op. */
+  EFFECT_SCRIPT_SK_TAKE_CONTROL,
+  /* Swap control of one monster of the controller with one monster of the other duelist. s0 = EFFECT_SWAP_SELF (the owning
+   * card) or EFFECT_SWAP_PICK (the human picks one of the controller's face-up monsters); a0 = EFFECT_WHO_OPP, a1 =
+   * EFFECT_STEP_PICK (the human picks the opponent's monster, else automatic), filter on that monster. Runs in
+   * effect_skeleton_ops.c through Duel_SwapControlZones. Appended after SK_TAKE_CONTROL. */
+  EFFECT_SCRIPT_SK_SWAP_CONTROL
 };
 
 /* card.h enum ordinals remapped by card_enums.h for FISH/REPTILE — use for wipes. */

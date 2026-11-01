@@ -413,6 +413,7 @@ void InitBoard__Replacement(void) {
   ResetYowieSkipDraw();
   EffectSkipDraw_Reset();
   EffectSkeleton_ResetDelayedDestroys();
+  EffectSkeleton_ResetControlReturns();
   EffectCounters_ResetAll();
   EffectSpecialSummon_ResetAll();
   EffectTurnStages_ResetAll();

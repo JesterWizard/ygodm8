@@ -85,7 +85,7 @@ class Part1ManifestAndGenerated(unittest.TestCase):
 
     def test_registry_has_one_on_sent_to_gy_row_per_converted_card(self):
         registry = _read(REGISTRY_INC)
-        self.assertIn("#define EFFECT_REGISTRY_COUNT 488", registry)
+        self.assertIn("#define EFFECT_REGISTRY_COUNT 491", registry)
         self.assertEqual(registry.count("EffectCond_SkelSelfSentToGy,"), 4)
         self.assertEqual(registry.count("    EFFECT_EVENT_ON_SENT_TO_GY,"), 6)  # the four self rows and the two trap rows (FATAL_ABACUS, SKULL_INVITATION)
         self.assertIn("u8 EffectCond_SkelSelfSentToGy(struct EffectCtx *ctx);", registry)
@@ -103,7 +103,7 @@ class Part1ManifestAndGenerated(unittest.TestCase):
 
     def test_tally_drops_the_four_rows_and_the_total_is_881(self):
         tally = _read(TALLY_MD)
-        self.assertIn("- `881` effects", tally)
+        self.assertIn("- `878` effects", tally)
         for name in ("Burning Algae", "Light Serpent", "The White Stone Of Legend", "Wulf Lightsworn Beast"):
             self.assertNotIn(f"`{name}`", tally)
         self.assertIn("The White Stone Of Ancients", tally)  # a different card, kept

@@ -1183,3 +1183,34 @@ const struct TimedDuelLayout sScreenshotLayout_FirePrincess APPEND_RODATA = {
   2,
   CARD_NONE,
 };
+
+/* INVADER OF THE THRONE (--layout 46): Invader of the Throne is Set face-down in Defense Position in the player's monster row
+ * (board row 2, col 0). Its FLIP effect (ON_FLIP) switches control of it with one opponent monster. The opponent's Summoned Skull
+ * (ATK 2500, face-up, Attack Position) is in its monster row (board row 1, col 0), so the swap is worth seeing: Summoned Skull
+ * should end on the player's side. Book of Taiyou is in the player's hand (hands[0]). turnNumber 2. Inputs: A (banner), A on Book
+ * of Taiyou in the hand (placed face-down in the Spell zone), A on it in the Spell zone (activates; the popup shows), A (close the
+ * popup; the cursor opens over the face-down monster, which is the only candidate: Invader), A (pick Invader). Book of Taiyou turns
+ * Invader face-up in Attack Position (ON_FLIP fires), then the FLIP pick cursor opens on the opponent's side: A (pick Summoned Skull).
+ * Expect Invader face-up on the opponent's side and Summoned Skull face-up on the player's side, both in their monster rows. */
+const struct TimedDuelLayout sScreenshotLayout_InvaderOfTheThrone APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(SUMMONED_SKULL), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_SET_DEF(INVADER_OF_THE_THRONE), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_SET(BOOK_OF_TAIYOU), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+};

@@ -2104,6 +2104,24 @@
         "entry": "ON_SENT_TO_GY",
         "note": "from DECK only: a mill (Duel_MillTopDeckCards emits ON_SENT_TO_GY with FROM_DECK). The Deck-mill hook (TryApplyWulfAfterDeckMill, duel_helpers.c) is removed; the row is the Special Summon from the Graveyard by card_id. The printed Cannot be Normal Summoned/Set text is not part of this row and was not changed here."
       }
+    ],
+    "POSSESSED_DARK_SOUL": [
+      {
+        "entry": "IGNITION",
+        "note": "Tribute this card (SK_SEND_SELF_TO_GY, the cost: it goes to the GY before the take, so its zone is free for the take's gate), then take control of every face-up Level 3 or lower monster the opponent controls, up to the free zones of the row. opt false: the card can only act once anyway, since it is in the GY. The legacy C took monsters into the first empty zones and cleared the source with EffectEvent_ClearZoneNoSend; the take is now Duel_TakeControlZone (keeps the battle position, unlike the old C, which set Attack Position)."
+      }
+    ],
+    "INVADER_OF_THE_THRONE": [
+      {
+        "entry": "ON_FLIP",
+        "note": "FLIP: switch control of this card with 1 monster the opponent controls (SK_SWAP_CONTROL mine SELF, pick). The owning card must stand in the controller's monster row. Gods and Lyrilusc-immune monsters are no target. The printed 'cannot be activated during the Battle Phase' clause is not enforced by the skeleton (no battle-phase while condition); the legacy C did not enforce it either. Swap is Duel_SwapControlZones, the same as Creature Swap."
+      }
+    ],
+    "EVIL_HERO_NEOS_LORD": [
+      {
+        "entry": "ON_SUMMON",
+        "note": "Special Summoned (summon_mode SPECIAL): take control of 1 face-up monster the opponent controls (SK_TAKE_CONTROL, pick, PERMANENT), once per turn (opt). The printed 'or a monster(s) is sent to your opponent's GY' trigger is not in the skeleton (ON_SENT_TO_GY is per card), so only the Special Summon half runs; the Fusion procedure stays in C."
+      }
     ]
   }
 }

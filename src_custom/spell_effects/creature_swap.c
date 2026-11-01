@@ -88,17 +88,6 @@ static int LowestAtkMonInRowExceptGodCards(struct DuelCard **zonePtr)
   return found ? (signed char)zoneIndex : -1;
 }
 
-static void SwapMonsterZones(struct DuelCard *zoneA, struct DuelCard *zoneB)
-{
-  struct DuelCard temp;
-
-  CopyCard(&temp, zoneA);
-  CopyCard(zoneA, zoneB);
-  CopyCard(zoneB, &temp);
-  zoneA->willChangeSides = FALSE;
-  zoneB->willChangeSides = FALSE;
-}
-
 static u8 TargetsAreReady(void)
 {
   return IsSwappableMonsterAt(gCreatureSwapPlayerRow, gCreatureSwapPlayerCol)
@@ -140,7 +129,7 @@ static void CreatureSwap_ResolveBody(void)
     u8 playerRow = gCreatureSwapPlayerRow;
     u8 oppRow = gCreatureSwapOppRow;
 
-    SwapMonsterZones(playerZone, oppZone);
+    Duel_SwapControlZones(playerZone, oppZone);
     Duel_NotifyMonsterControlSwitched(playerCardId, oppRow);
     if (IsDuelOver() != TRUE)
       Duel_NotifyMonsterControlSwitched(oppCardId, playerRow);

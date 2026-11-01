@@ -1,4 +1,6 @@
 #include "global.h"
+#include "ai_sim.h"
+#include "ameba.h"
 #include "effect_trap_window.h"
 #include "common-chax.h"
 #include "card_passives.h"
@@ -2298,6 +2300,66 @@ void Duel_NotifyMonsterZoneChanged(struct DuelCard *zone)
       TurnDuelistToFixed(turnRow == ACTIVE_DUELIST_MONSTER_ROW ? ACTIVE_DUELIST
                                                                : INACTIVE_DUELIST));
   Duel_NotifyFixedMonsterRowChanged(fixedRow);
+}
+
+/* Takes control of one monster zone: the copy goes to the first empty monster zone of newTurnDuelist (its turn row). The
+ * source is cleared with EffectEvent_ClearZoneNoSend (its bindings, turn stages and ATK scale end in ClearZone's
+ * replacement, not here), then the control switch is announced. The copy keeps its battle position (isDefending), and
+ * effectUsedThisTurn / effectExhausted, which CopyCard does not copy. Returns the new zone, or NULL when there is no
+ * source or no free zone. The caller updates the graphics. */
+struct DuelCard *Duel_TakeControlZone(struct DuelCard *src, u8 newTurnDuelist)
+{
+  s8 destCol;
+  struct DuelCard *dst;
+  u16 cardId;
+  u8 newFixedRow;
+  u8 srcFixedRow;
+  u8 srcCol;
+  u8 turnRow;
+
+  if (src == NULL || src->id == CARD_NONE)
+    return NULL;
+
+  turnRow = Duel_TurnMonsterRowForDuelist(newTurnDuelist);
+  destCol = FirstEmptyZoneInRow(gTurnZones[turnRow]);
+  if (destCol < 0)
+    return NULL;
+
+  dst = gTurnZones[turnRow][destCol];
+  cardId = src->id;
+  newFixedRow = Duel_FixedMonsterRowForDuelist(TurnDuelistToFixed(newTurnDuelist));
+  if (!Duel_FindFixedMonsterZone(src, &srcFixedRow, &srcCol))
+    srcFixedRow = 0xFF;
+
+  CopyCard(dst, src);
+  dst->isFaceUp = TRUE;
+  dst->isLocked = FALSE;
+  dst->willChangeSides = FALSE;
+  dst->unkTwo = 0;
+  dst->unk4 = 2;
+  dst->effectExhausted = src->effectExhausted;
+  dst->effectUsedThisTurn = src->effectUsedThisTurn;
+  EffectEvent_ClearZoneNoSend(src);
+  Duel_NotifyMonsterZoneChanged(dst);
+  if (srcFixedRow != 0xFF)
+    Duel_NotifyFixedMonsterRowChanged(srcFixedRow);
+  Duel_NotifyMonsterControlSwitched(cardId, newFixedRow);
+  if (!gAiSimInBatch)
+    Duel_RefreshMonsterStatOverlays();
+  return dst;
+}
+
+/* Swaps two monster zones (the copies of CopyCard, so each card keeps its id, face, lock and battle position) and clears
+ * their willChangeSides. Does not announce the switch: the caller does (Duel_NotifyMonsterControlSwitched). */
+void Duel_SwapControlZones(struct DuelCard *zoneA, struct DuelCard *zoneB)
+{
+  struct DuelCard temp;
+
+  CopyCard(&temp, zoneA);
+  CopyCard(zoneA, zoneB);
+  CopyCard(zoneB, &temp);
+  zoneA->willChangeSides = FALSE;
+  zoneB->willChangeSides = FALSE;
 }
 
 void Duel_SetMonsterBattlePosition(struct DuelCard *zone, u8 defending)

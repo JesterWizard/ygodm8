@@ -103,6 +103,14 @@ enum EffectPosition {
  * unless at least a2 matching cards exist. Without it the step takes what matches, up to a2. */
 #define EFFECT_STEP_EXACT 1
 
+/* s0 of SK_TAKE_CONTROL (until): the monster stays with its new controller, or goes back to the side it was taken from at
+ * the End Phase (effect_skeleton_control.c). */
+#define EFFECT_TAKE_PERMANENT 0
+#define EFFECT_TAKE_END_OF_TURN 1
+/* s0 of SK_SWAP_CONTROL: the monster on the controller's side is the owning card, or a monster the player picks. */
+#define EFFECT_SWAP_SELF 0
+#define EFFECT_SWAP_PICK 1
+
 /* a1 of SK_STAGE: the stage mode. PERM / TEMP change stages on up to count monsters of who (the TEMP ones are wiped by
  * the permanent scan). SELF_PERM / SELF_TEMP change the owning card (who and count are not used). TURN / SELF_TURN are
  * TEMP stages that the permanent scan re-applies until the End Phase (effect_turn_stages.c): TURN is the monsters of
@@ -330,6 +338,19 @@ enum DuelActionResult EffectSkeleton_RecordDelayedDestroy(u8 fixedDuelist, u8 fi
 void EffectSkeleton_RunDelayedDestroys(void);
 /* Clears every slot (duel start). */
 void EffectSkeleton_ResetDelayedDestroys(void);
+/* Control switched until the End Phase (SK_TAKE_CONTROL until END_OF_TURN), effect_skeleton_control.c. Four slots: the fixed
+ * cell the monster now holds, the card id, and the fixed duelist whose side it goes back to. Only a slot whose cell still holds
+ * the id is returned. Slots are EWRAM (asm/ram_map_ewram.s). */
+#define EFFECT_CONTROL_RETURN_SLOTS 4
+extern u16 gEffectControlReturnIds[EFFECT_CONTROL_RETURN_SLOTS];
+extern u16 gEffectControlReturnCells[EFFECT_CONTROL_RETURN_SLOTS]; /* low byte fixed row, high byte fixed column */
+extern u8 gEffectControlReturnOwners[EFFECT_CONTROL_RETURN_SLOTS];
+u8 EffectSkeleton_ControlReturnHasSlot(void);
+u8 EffectSkeleton_RecordControlReturn(u8 fixedRow, u8 fixedCol, u16 cardId, u8 ownerFixed);
+void EffectSkeleton_ResetControlReturns(void);
+/* End Phase: returns each recorded monster that still holds its id to the side it came from (Duel_TakeControlZone); if that
+ * row is full the monster goes to that duelist's graveyard. Clears the slots. */
+void EffectSkeleton_RunControlReturns(void);
 /* Records one fixed monster zone (SK_ATK_SCALE destroy_at_end_phase): its card id, to be destroyed at the End Phase if the
  * zone still holds it. FALSE for a zone that is not a fixed monster cell or is empty. Never blocks. */
 u8 EffectSkeleton_RecordDelayedDestroyZone(const struct DuelCard *zone);

@@ -170,6 +170,10 @@ enum DuelActionResult Duel_EnforceSingleMonsterTypeOnFixedRow(u8 fixedRow, u8 up
 void Duel_EnforceSingleMonsterTypeOnBothMonsterRows(u8 updateGfx);
 void Duel_NotifyFixedMonsterRowChanged(u8 fixedRow);
 void Duel_NotifyMonsterZoneChanged(struct DuelCard *zone);
+/* Control change (duel_helpers.c). Duel_TakeControlZone moves src to the first empty monster zone of newTurnDuelist and returns
+ * the new zone, or NULL when src is empty or that row is full. Duel_SwapControlZones swaps two zones (no announcement). */
+struct DuelCard *Duel_TakeControlZone(struct DuelCard *src, u8 newTurnDuelist);
+void Duel_SwapControlZones(struct DuelCard *zoneA, struct DuelCard *zoneB);
 void Duel_CheckRivalryOfWarlordsAfterFieldChange(void);
 u8 Duel_IsMonsterZoneTarget(u16 cardId);
 u8 Duel_CardIsMonster(u16 cardId);

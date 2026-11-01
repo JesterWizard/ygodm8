@@ -17099,7 +17099,7 @@
       "attribute": "ATTRIBUTE_SHADOW",
       "type": "TYPE_FIEND",
       "color": "EFFECT_CARD",
-      "monsterEffect": "MONSTER_EFFECT_POSSESSED_DARK_SOUL",
+      "monsterEffect": 0,
       "spellEffect": 2,
       "trapEffect": 0,
       "cost": 121,
@@ -17110,8 +17110,7 @@
       },
       "effect_texts": {
         "popup_1": "Tribute this card; take control of all face-up Level 3 or lower monsters your opponent controls."
-      },
-      "effect_usage": "once_per_turn"
+      }
     },
     {
       "card_const": "ROYAL_KNIGHT",
@@ -17298,7 +17297,7 @@
       "attribute": "ATTRIBUTE_EARTH",
       "type": "TYPE_WARRIOR",
       "color": "EFFECT_CARD",
-      "monsterEffect": "MONSTER_EFFECT_INVADER_OF_THE_THRONE",
+      "monsterEffect": 0,
       "spellEffect": 2,
       "trapEffect": 0,
       "cost": 161,
@@ -28465,11 +28464,11 @@
       "password": [1, 3, 7, 0, 8, 8, 8, 8],
       "description": {
         "symbol": "gDescription_EvilHeroNeosLord",
-        "pages": "Elemental HERO Neos (or 1 Fusion Monster that mentions it) + 1 Effect Monster on the field Must be Special Summoned with Dark Fusion. Cannot be destroyed by battle or card effects. If this card is Special Summoned, or a monster(s) is sent to your opponent's GY while this card is on the field: You can target 1 face-up monster your opponent controls; take control of it. You can only use this effect of Evil HERO Neos Lord once per turn."
+        "pages": "Elemental HERO Neos (or 1 Fusion Monster that mentions it) + 1 Effect Monster on the field Must be Special Summoned with Dark Fusion. Cannot be destroyed by battle or card effects. If this card is Special Summoned: You can target 1 face-up monster your opponent controls; take control of it. You can only use this effect of Evil HERO Neos Lord once per turn."
       },
       "effect_texts": {
         "popup_1": "Cannot be destroyed by battle or card effects.",
-        "popup_2": "If this card is Special Summoned, or a monster(s) is sent to your opponent's GY while this card is on the field: You can target 1 face-up monster your opponent controls; take control of it.",
+        "popup_2": "If this card is Special Summoned: You can target 1 face-up monster your opponent controls; take control of it.",
         "popup_3": "You can only use this effect of Evil HERO Neos Lord once per turn."
       }
     },

@@ -27,8 +27,6 @@
 #include "sasuke_samurai_2.h"
 #include "man_thro_tro.h"
 #include "jowls_of_dark_demise.h"
-#include "invader_of_the_throne.h"
-#include "possessed_dark_soul.h"
 #include "levia_dragon_daedalus.h"
 #include "amazoness_archer.h"
 #include "elemental_hero_bubbleman.h"
@@ -241,8 +239,6 @@ unsigned char CanActivateEVIL_HERO_INFERNAL_RIDER(void);
 void ActivateEVIL_HERO_INFERNAL_RIDEREffect(void);
 unsigned char CanActivateEVIL_HERO_MALICIOUS_BANE(void);
 void ActivateEVIL_HERO_MALICIOUS_BANEEffect(void);
-unsigned char CanActivateEVIL_HERO_NEOS_LORD(void);
-void ActivateEVIL_HERO_NEOS_LORDEffect(void);
 unsigned char CanActivateEVIL_HERO_SINISTER_NECROM(void);
 void ActivateEVIL_HERO_SINISTER_NECROMEffect(void);
 unsigned char CanActivateEVIL_HERO_TOXIC_BUBBLE(void);
@@ -924,12 +920,6 @@ unsigned char CanActivateMonsterEffect(void) {
       case MONSTER_EFFECT_JOWLS_OF_DARK_DEMISE:
         canActivate = CanActivateJowlsOfDarkDemise();
         break;
-      case MONSTER_EFFECT_POSSESSED_DARK_SOUL:
-        canActivate = CanActivatePossessedDarkSoul();
-        break;
-      case MONSTER_EFFECT_INVADER_OF_THE_THRONE:
-        canActivate = CanActivateInvaderOfTheThrone();
-        break;
       case MONSTER_EFFECT_LEVIA_DRAGON_DAEDALUS:
         canActivate = CanActivateLeviaDragonDaedalus();
         break;
@@ -1150,16 +1140,6 @@ static void ActivateMonsterEffectBody(struct DuelCard *zone)
 
   if (gCardInfo.monsterEffect == MONSTER_EFFECT_JOWLS_OF_DARK_DEMISE) {
     ActivateJowlsOfDarkDemiseEffect();
-    return;
-  }
-
-  if (gCardInfo.monsterEffect == MONSTER_EFFECT_POSSESSED_DARK_SOUL) {
-    ActivatePossessedDarkSoulEffect();
-    return;
-  }
-
-  if (gCardInfo.monsterEffect == MONSTER_EFFECT_INVADER_OF_THE_THRONE) {
-    ActivateInvaderOfTheThroneEffect();
     return;
   }
 
@@ -1542,7 +1522,6 @@ void MonsterActionMenu__Replacement(void) {
       if (gTurnDuelistBattleState[ACTIVE_DUELIST]->defenseBlocked)
         zone->isDefending = 0;
       if (!isFaceUp || zone->id == CANNON_SOLDIER || zone->id == MAN_THRO_TRO
-          || zone->id == POSSESSED_DARK_SOUL
           || zone->id == AMAZONESS_ARCHER
           || zone->id == HARPIES_PET_BABY_DRAGON
           || zone->id == BLOWBACK_DRAGON
@@ -1672,7 +1651,6 @@ FAILED:
           if (gDuelCursor.state == DUEL_CURSOR_CANNON_SOLDIER_TARGET
               || gDuelCursor.state == DUEL_CURSOR_MAN_THRO_TRO_TARGET
               || gDuelCursor.state == DUEL_CURSOR_JOWLS_OF_DARK_DEMISE_TARGET
-              || gDuelCursor.state == DUEL_CURSOR_INVADER_OF_THE_THRONE_TARGET
               || gDuelCursor.state == DUEL_CURSOR_HARPIES_PET_BABY_DRAGON_TARGET
               || gDuelCursor.state == DUEL_CURSOR_BLOWBACK_DRAGON_TARGET
               || gDuelCursor.state == DUEL_CURSOR_CYBER_LASER_DRAGON_TARGET
@@ -1880,10 +1858,6 @@ FAILED:
   }
   if (gMonEffect.id == EVIL_HERO_MALICIOUS_BANE) {
     ActivateEVIL_HERO_MALICIOUS_BANEEffect();
-    return;
-  }
-  if (gMonEffect.id == EVIL_HERO_NEOS_LORD) {
-    ActivateEVIL_HERO_NEOS_LORDEffect();
     return;
   }
   if (gMonEffect.id == EVIL_HERO_SINISTER_NECROM) {

@@ -313,6 +313,11 @@ _kernel_malloc_ewram gVideoPlayerFrameIndex, 2
 
 @ Skeleton SK_DESTROY_AT_END_PHASE: u16[2][MAX_ZONES_IN_ROW] card ids (0 = empty), row 0 = player monster row.
 _kernel_malloc_ewram_array gEffectDelayedDestroyIds, 0x14
+@ Skeleton SK_TAKE_CONTROL until END_OF_TURN (effect_skeleton_control.c): 4 slots. Ids (CARD_NONE = empty), the fixed cell
+@ each monster holds (low byte row, high byte column), and the fixed duelist whose side it returns to (u8[4]).
+_kernel_malloc_ewram_array gEffectControlReturnIds, 0x8
+_kernel_malloc_ewram_array gEffectControlReturnCells, 0x8
+_kernel_malloc_ewram_array gEffectControlReturnOwners, 0x4
 @ Skeleton Spell Counters (SK_ADD_COUNTER / SK_REMOVE_COUNTER): u8[2][MAX_ZONES_IN_ROW], row 0 = player monster row.
 _kernel_malloc_ewram_array gEffectZoneCounters, 0xA
 @ Skeleton TURN stages (SK_STAGE mode TURN / SELF_TURN, effect_turn_stages.c): card id per fixed monster cell,

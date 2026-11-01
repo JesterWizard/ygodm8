@@ -46,7 +46,6 @@
 #include "vengeful_bog_spirit.h"
 #include "kaiser_colosseum.h"
 #include "jowls_of_dark_demise.h"
-#include "invader_of_the_throne.h"
 #include "harpies_pet_baby_dragon.h"
 #include "blowback_dragon.h"
 #include "cyber_laser_dragon.h"
@@ -1926,9 +1925,6 @@ void HandleAButtonAction__Replacement(void)
     case DUEL_CURSOR_JOWLS_OF_DARK_DEMISE_TARGET:
       TrySelectJowlsOfDarkDemiseTarget();
       break;
-    case DUEL_CURSOR_INVADER_OF_THE_THRONE_TARGET:
-      TrySelectInvaderOfTheThroneTarget();
-      break;
     case DUEL_CURSOR_DARK_MAGICIAN_KNIGHT_TARGET:
       TrySelectDarkMagicianKnightTarget();
       break;
@@ -2021,9 +2017,6 @@ void HandleBButtonAction__Replacement(void)
       break;
     case DUEL_CURSOR_JOWLS_OF_DARK_DEMISE_TARGET:
       CancelJowlsOfDarkDemiseTargeting();
-      break;
-    case DUEL_CURSOR_INVADER_OF_THE_THRONE_TARGET:
-      CancelInvaderOfTheThroneTargeting();
       break;
     case DUEL_CURSOR_DARK_MAGICIAN_KNIGHT_TARGET:
       CancelDarkMagicianKnightTargeting();
