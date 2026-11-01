@@ -16,10 +16,10 @@ void UpdateDuelGfxExceptField(void);
 #define CYBERNETIC_ZONE_BOARD_CELLS 20
 
 /* Pending temporary-banish state (wire TryApply* from turn_effect_hooks). */
-static u16 sCyberneticZoneCardId APPEND_DATA = {0};
-static u8 sCyberneticZoneFixedDuelist APPEND_DATA = {0};
-static u8 sCyberneticZonePhase APPEND_DATA = {0};
-static u16 sCyberneticZoneBoardCell APPEND_DATA = {0};
+extern u16 gCyberneticZoneCardId;
+extern u8 gCyberneticZoneFixedDuelist;
+extern u8 gCyberneticZonePhase;
+extern u16 gCyberneticZoneBoardCell;
 
 static u8 FixedDuelistForTurnDuelist(u8 turnDuelist)
 {
@@ -150,10 +150,10 @@ void ApplyCyberneticZoneAtkBonusToCardInfo(const struct DuelCard *zone)
     return;
 
   cell = GetDuelBoardCellIndex(zone);
-  if (cell == 0xFFFF || cell != sCyberneticZoneBoardCell)
+  if (cell == 0xFFFF || cell != gCyberneticZoneBoardCell)
     return;
-  if (sCyberneticZonePhase != CYBERNETIC_ZONE_PHASE_AWAIT_DESTROY
-      && sCyberneticZonePhase != CYBERNETIC_ZONE_PHASE_BANISHED)
+  if (gCyberneticZonePhase != CYBERNETIC_ZONE_PHASE_AWAIT_DESTROY
+      && gCyberneticZonePhase != CYBERNETIC_ZONE_PHASE_BANISHED)
     return;
 
   atk = (u32)gCardInfo.atk * 2;
@@ -162,10 +162,10 @@ void ApplyCyberneticZoneAtkBonusToCardInfo(const struct DuelCard *zone)
 
 static void ClearCyberneticZoneState(void)
 {
-  sCyberneticZoneCardId = CARD_NONE;
-  sCyberneticZoneFixedDuelist = 0;
-  sCyberneticZonePhase = CYBERNETIC_ZONE_PHASE_IDLE;
-  sCyberneticZoneBoardCell = 0xFFFF;
+  gCyberneticZoneCardId = CARD_NONE;
+  gCyberneticZoneFixedDuelist = 0;
+  gCyberneticZonePhase = CYBERNETIC_ZONE_PHASE_IDLE;
+  gCyberneticZoneBoardCell = 0xFFFF;
 }
 
 /* Wire from turn_effect_hooks near TryApplyPowerBondEndPhaseBurn.
@@ -180,7 +180,7 @@ void TryApplyCyberneticZoneEndPhase(void)
   u8 col;
   struct DuelCard *zone;
 
-  if (sCyberneticZonePhase != CYBERNETIC_ZONE_PHASE_BANISHED)
+  if (gCyberneticZonePhase != CYBERNETIC_ZONE_PHASE_BANISHED)
     return;
 
   if (IsDuelOver() == TRUE) {
@@ -189,11 +189,11 @@ void TryApplyCyberneticZoneEndPhase(void)
   }
 
   /* Controller's turn just ended → INACTIVE is that duelist. */
-  if (FixedDuelistForTurnDuelist(INACTIVE_DUELIST) != sCyberneticZoneFixedDuelist)
+  if (FixedDuelistForTurnDuelist(INACTIVE_DUELIST) != gCyberneticZoneFixedDuelist)
     return;
 
-  cardId = sCyberneticZoneCardId;
-  fixedDuelist = sCyberneticZoneFixedDuelist;
+  cardId = gCyberneticZoneCardId;
+  fixedDuelist = gCyberneticZoneFixedDuelist;
   turnDuelist = TurnDuelistForFixed(fixedDuelist);
 
   if (cardId == CARD_NONE || FirstEmptyZoneInRow(gTurnZones[Duel_TurnMonsterRowForDuelist(turnDuelist)]) < 0) {
@@ -223,13 +223,13 @@ void TryApplyCyberneticZoneEndPhase(void)
 
   if (zone != NULL) {
     DoubleReturnedAtk(zone);
-    sCyberneticZoneBoardCell = GetDuelBoardCellIndex(zone);
+    gCyberneticZoneBoardCell = GetDuelBoardCellIndex(zone);
     Duel_RefreshMonsterStatOverlays();
   } else {
-    sCyberneticZoneBoardCell = 0xFFFF;
+    gCyberneticZoneBoardCell = 0xFFFF;
   }
 
-  sCyberneticZonePhase = CYBERNETIC_ZONE_PHASE_AWAIT_DESTROY;
+  gCyberneticZonePhase = CYBERNETIC_ZONE_PHASE_AWAIT_DESTROY;
   UpdateDuelGfxExceptField();
 }
 
@@ -238,7 +238,7 @@ void TryApplyCyberneticZoneStandby(void)
 {
   struct DuelCard *zone;
 
-  if (sCyberneticZonePhase != CYBERNETIC_ZONE_PHASE_AWAIT_DESTROY)
+  if (gCyberneticZonePhase != CYBERNETIC_ZONE_PHASE_AWAIT_DESTROY)
     return;
 
   if (IsDuelOver() == TRUE) {
@@ -247,14 +247,14 @@ void TryApplyCyberneticZoneStandby(void)
   }
 
   /* Controller's Standby → ACTIVE is that duelist. */
-  if (FixedDuelistForTurnDuelist(ACTIVE_DUELIST) != sCyberneticZoneFixedDuelist)
+  if (FixedDuelistForTurnDuelist(ACTIVE_DUELIST) != gCyberneticZoneFixedDuelist)
     return;
 
-  if (sCyberneticZoneBoardCell < CYBERNETIC_ZONE_BOARD_CELLS) {
+  if (gCyberneticZoneBoardCell < CYBERNETIC_ZONE_BOARD_CELLS) {
     struct DuelCard *base = &gDuel.board[0][0];
 
-    zone = &base[sCyberneticZoneBoardCell];
-    if (zone->id == sCyberneticZoneCardId)
+    zone = &base[gCyberneticZoneBoardCell];
+    if (zone->id == gCyberneticZoneCardId)
       Duel_DestroyZone(zone, ACTIVE_DUELIST, TRUE);
   }
 
@@ -288,10 +288,10 @@ static void ResolveCyberneticZoneTarget(u8 fixedRow, u8 fixedCol)
     }
   }
 
-  sCyberneticZoneCardId = cardId;
-  sCyberneticZoneFixedDuelist = fixedDuelist;
-  sCyberneticZonePhase = CYBERNETIC_ZONE_PHASE_BANISHED;
-  sCyberneticZoneBoardCell = 0xFFFF;
+  gCyberneticZoneCardId = cardId;
+  gCyberneticZoneFixedDuelist = fixedDuelist;
+  gCyberneticZonePhase = CYBERNETIC_ZONE_PHASE_BANISHED;
+  gCyberneticZoneBoardCell = 0xFFFF;
 
   DestroyCyberneticZoneSpellZone();
 
@@ -376,3 +376,13 @@ void CYBERNETIC_ZONE_SelfCheck(void)
       ;
 }
 #endif
+
+/* Per-duel reset of the EWRAM state moved from APPEND_DATA (asm/ram_map_ewram.s). Called from
+ * InitBoard__Replacement (code_803F02C_hooks.c). Values are the old declared initialisers. */
+void CyberneticZone_ResetDuelState(void)
+{
+  gCyberneticZoneCardId = 0;
+  gCyberneticZoneFixedDuelist = 0;
+  gCyberneticZonePhase = CYBERNETIC_ZONE_PHASE_IDLE;
+  gCyberneticZoneBoardCell = 0xFFFF;
+}

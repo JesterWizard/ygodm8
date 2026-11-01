@@ -8,7 +8,7 @@
 
 void UpdateDuelGfxExceptField(void);
 
-static u8 sForbiddenChaliceNegated[MAX_DUEL_BOARD_CELLS] APPEND_DATA = {0};
+extern u8 gForbiddenChaliceNegated[MAX_DUEL_BOARD_CELLS];
 
 static u16 GetForbiddenChaliceBoardIndex(const struct DuelCard *zone)
 {
@@ -24,7 +24,7 @@ u8 ForbiddenChalice_IsNegated(const struct DuelCard *zone)
 {
   u16 index = GetForbiddenChaliceBoardIndex(zone);
 
-  return index < MAX_DUEL_BOARD_CELLS && sForbiddenChaliceNegated[index];
+  return index < MAX_DUEL_BOARD_CELLS && gForbiddenChaliceNegated[index];
 }
 
 void ForbiddenChalice_ClearOnTurnBoundary(void)
@@ -32,7 +32,7 @@ void ForbiddenChalice_ClearOnTurnBoundary(void)
   u8 i;
 
   for (i = 0; i < MAX_DUEL_BOARD_CELLS; i++)
-    sForbiddenChaliceNegated[i] = FALSE;
+    gForbiddenChaliceNegated[i] = FALSE;
 }
 
 /* Attack-position summons keep isFaceUp=0 until end-of-turn flip. */
@@ -100,7 +100,7 @@ static void ApplyForbiddenChaliceBoost(struct DuelCard *zone)
 
   AddRiryokuAtkDelta(zone, FORBIDDEN_CHALICE_ATK_BOOST);
   if (index < MAX_DUEL_BOARD_CELLS)
-    sForbiddenChaliceNegated[index] = TRUE;
+    gForbiddenChaliceNegated[index] = TRUE;
 
   Duel_NotifyMonsterZoneChanged(zone);
   Duel_RefreshMonsterStatOverlays();
@@ -182,3 +182,13 @@ void ForbiddenChalice_SelfCheck(void)
       ;
 }
 #endif
+
+/* Per-duel reset of the EWRAM state moved from APPEND_DATA (asm/ram_map_ewram.s). Called from
+ * InitBoard__Replacement (code_803F02C_hooks.c). Values are the old declared initialisers. */
+void ForbiddenChalice_ResetDuelState(void)
+{
+  u32 i;
+
+  for (i = 0; i < MAX_DUEL_BOARD_CELLS; i++)
+    gForbiddenChaliceNegated[i] = 0;
+}

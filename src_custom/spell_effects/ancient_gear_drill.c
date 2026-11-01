@@ -7,10 +7,10 @@
 #include "expanded_graveyard.h"
 #include "spell_effects.h"
 
-static u8 sDrillLockActive APPEND_DATA = {0};
-static u16 sDrillLockedCardId APPEND_DATA = {0};
-static u8 sDrillLockedFixedRow APPEND_DATA = {0};
-static u8 sDrillLockedFixedCol APPEND_DATA = {0};
+extern u8 gDrillLockActive;
+extern u16 gDrillLockedCardId;
+extern u8 gDrillLockedFixedRow;
+extern u8 gDrillLockedFixedCol;
 
 void UpdateDuelGfxExceptField(void);
 
@@ -84,10 +84,10 @@ static u8 HasEmptyBackrow(void)
 
 void AncientGearDrill_OnTurnBoundary(void)
 {
-  sDrillLockActive = FALSE;
-  sDrillLockedCardId = CARD_NONE;
-  sDrillLockedFixedRow = 0;
-  sDrillLockedFixedCol = 0;
+  gDrillLockActive = FALSE;
+  gDrillLockedCardId = CARD_NONE;
+  gDrillLockedFixedRow = 0;
+  gDrillLockedFixedCol = 0;
 }
 
 u8 AncientGearDrill_BlocksSpellActivation(struct DuelCard *zone)
@@ -95,13 +95,13 @@ u8 AncientGearDrill_BlocksSpellActivation(struct DuelCard *zone)
   u8 row;
   u8 col;
 
-  if (!sDrillLockActive || zone == NULL || zone->id != sDrillLockedCardId)
+  if (!gDrillLockActive || zone == NULL || zone->id != gDrillLockedCardId)
     return FALSE;
 
   if (!Duel_FindFixedZone(zone, &row, &col))
     return FALSE;
 
-  return row == sDrillLockedFixedRow && col == sDrillLockedFixedCol;
+  return row == gDrillLockedFixedRow && col == gDrillLockedFixedCol;
 }
 
 u8 CanActivateANCIENT_GEAR_DRILL(void)
@@ -221,10 +221,10 @@ static u8 SetSpellFromDeckAtIndex(u8 turnDuelist, u8 deckIndex)
   Duel_ShuffleDeckFromDrawn(turnDuelist);
   InitSetBackrowSlot(gTurnZones[ACTIVE_DUELIST_BACKROW][backCol], cardId);
 
-  sDrillLockActive = TRUE;
-  sDrillLockedCardId = cardId;
-  sDrillLockedFixedRow = WhoseTurn() == DUEL_PLAYER ? PLAYER_BACKROW : OPPONENT_BACKROW;
-  sDrillLockedFixedCol = (u8)backCol;
+  gDrillLockActive = TRUE;
+  gDrillLockedCardId = cardId;
+  gDrillLockedFixedRow = WhoseTurn() == DUEL_PLAYER ? PLAYER_BACKROW : OPPONENT_BACKROW;
+  gDrillLockedFixedCol = (u8)backCol;
   return TRUE;
 }
 
@@ -296,3 +296,13 @@ void ANCIENT_GEAR_DRILL_SelfCheck(void)
       ;
 }
 #endif
+
+/* Per-duel reset of the EWRAM state moved from APPEND_DATA (asm/ram_map_ewram.s). Called from
+ * InitBoard__Replacement (code_803F02C_hooks.c). Values are the old declared initialisers. */
+void AncientGearDrill_ResetDuelState(void)
+{
+  gDrillLockActive = 0;
+  gDrillLockedCardId = 0;
+  gDrillLockedFixedRow = 0;
+  gDrillLockedFixedCol = 0;
+}

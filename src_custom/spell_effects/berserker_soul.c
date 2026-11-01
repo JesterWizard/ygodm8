@@ -14,7 +14,7 @@ void UpdateDuelGfxExceptField(void);
 #define BERSERKER_SOUL_DAMAGE 500
 #define BERSERKER_SOUL_MAX_REPEATS 8
 
-static u8 sBerserkerSoulDirectDamageFlag APPEND_DATA = {0};
+extern u8 gBerserkerSoulDirectDamageFlag;
 
 static u8 FixedDuelistForTurnDuelist(u8 turnDuelist)
 {
@@ -56,17 +56,17 @@ static void PlaceCardOnDeckTop(u8 fixedDuelist, u16 cardId)
 void BerserkerSoul_OnDirectDamage(s32 dmg)
 {
   if (dmg > 0 && dmg <= BERSERKER_SOUL_DIRECT_DAMAGE_MAX)
-    sBerserkerSoulDirectDamageFlag = TRUE;
+    gBerserkerSoulDirectDamageFlag = TRUE;
 }
 
 u8 BerserkerSoul_CanActivateFromBattleFlag(void)
 {
-  return sBerserkerSoulDirectDamageFlag;
+  return gBerserkerSoulDirectDamageFlag;
 }
 
 void BerserkerSoul_OnTurnBoundary(void)
 {
-  sBerserkerSoulDirectDamageFlag = FALSE;
+  gBerserkerSoulDirectDamageFlag = FALSE;
 }
 
 u8 CanActivateBERSERKER_SOUL(void)
@@ -138,3 +138,10 @@ void BERSERKER_SOUL_SelfCheck(void)
       ;
 }
 #endif
+
+/* Per-duel reset of the EWRAM state moved from APPEND_DATA (asm/ram_map_ewram.s). Called from
+ * InitBoard__Replacement (code_803F02C_hooks.c). Values are the old declared initialisers. */
+void BerserkerSoul_ResetDuelState(void)
+{
+  gBerserkerSoulDirectDamageFlag = 0;
+}

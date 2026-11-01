@@ -820,6 +820,100 @@ _kernel_malloc_ewram gConductorProtectOptUsed, 1
 
 @ harpie_conductor.c: gConductorProtectBusy (1 byte). Re-entry guard, not backed up.
 _kernel_malloc_ewram gConductorProtectBusy, 1
+@ -- Batch C: spell_effects APPEND_DATA moved to EWRAM (26 files, 45 variables). Each entry names its owner file.
+@ Zero-initialised unless the owner reset (*_ResetDuelState, called from InitBoard__Replacement) says otherwise.
+@ Per-duel reset in each owner file. Entries marked AI backup are in the AI-sim block below.
+@ spell_effects/ancient_gear_drill.c: sDrillLockActive (1 bytes). AI backup.
+_kernel_malloc_ewram gDrillLockActive, 1
+@ spell_effects/ancient_gear_drill.c: sDrillLockedCardId (2 bytes). AI backup.
+_kernel_malloc_ewram gDrillLockedCardId, 2
+@ spell_effects/ancient_gear_drill.c: sDrillLockedFixedRow (1 bytes). AI backup.
+_kernel_malloc_ewram gDrillLockedFixedRow, 1
+@ spell_effects/ancient_gear_drill.c: sDrillLockedFixedCol (1 bytes). AI backup.
+_kernel_malloc_ewram gDrillLockedFixedCol, 1
+@ spell_effects/ancient_gear_factory.c: sAncientGearFactoryRevealId (2 bytes). AI backup.
+_kernel_malloc_ewram gAncientGearFactoryRevealId, 2
+@ spell_effects/aroma_garden.c: sAromaGardenBoostMaskPlayer (1 bytes). AI backup.
+_kernel_malloc_ewram gAromaGardenBoostMaskPlayer, 1
+@ spell_effects/aroma_garden.c: sAromaGardenBoostMaskOpponent (1 bytes). AI backup.
+_kernel_malloc_ewram gAromaGardenBoostMaskOpponent, 1
+@ spell_effects/aroma_garden.c: sAromaGardenBoostTurnsLeft (1 bytes). AI backup.
+_kernel_malloc_ewram gAromaGardenBoostTurnsLeft, 1
+@ spell_effects/aroma_garden.c: sAromaGardenBoostController (1 bytes). AI backup.
+_kernel_malloc_ewram gAromaGardenBoostController, 1
+@ spell_effects/berserker_soul.c: sBerserkerSoulDirectDamageFlag (1 bytes). AI backup.
+_kernel_malloc_ewram gBerserkerSoulDirectDamageFlag, 1
+@ spell_effects/celestial_sword_eatos.c: sCelestialSwordLeaveBanishCount (1 bytes). AI backup.
+_kernel_malloc_ewram gCelestialSwordLeaveBanishCount, 1
+@ spell_effects/celestial_sword_eatos.c: sCelestialSwordLeaveController (1 bytes). AI backup.
+_kernel_malloc_ewram gCelestialSwordLeaveController, 1
+@ spell_effects/chain_summoning.c: sChainSummoningExtraPending (1 bytes). AI backup.
+_kernel_malloc_ewram gChainSummoningExtraPending, 1
+@ spell_effects/chicken_game.c: sChickenGameIgnitionNoResponse (1 bytes). AI backup.
+_kernel_malloc_ewram gChickenGameIgnitionNoResponse, 1
+@ spell_effects/cold_wave.c: sColdWaveLockController (1 bytes). AI backup.
+_kernel_malloc_ewram gColdWaveLockController, 1
+@ spell_effects/cold_wave.c: sColdWaveLockActive (1 bytes). AI backup.
+_kernel_malloc_ewram gColdWaveLockActive, 1
+@ spell_effects/colosseum_cage_of_the_gladiator_beasts.c: sColosseumPendingDeckSummonController (1 bytes). AI backup.
+_kernel_malloc_ewram gColosseumPendingDeckSummonController, 1
+@ spell_effects/contact_gate.c: sContactGateFusionOnlyLock (1 bytes). AI backup.
+_kernel_malloc_ewram gContactGateFusionOnlyLock, 1
+@ spell_effects/contact_gate.c: sContactGateFusionReturnController (1 bytes). AI backup.
+_kernel_malloc_ewram gContactGateFusionReturnController, 1
+@ spell_effects/cybernetic_zone.c: sCyberneticZoneCardId (2 bytes). AI backup.
+_kernel_malloc_ewram gCyberneticZoneCardId, 2
+@ spell_effects/cybernetic_zone.c: sCyberneticZoneFixedDuelist (1 bytes). AI backup.
+_kernel_malloc_ewram gCyberneticZoneFixedDuelist, 1
+@ spell_effects/cybernetic_zone.c: sCyberneticZonePhase (1 bytes). AI backup.
+_kernel_malloc_ewram gCyberneticZonePhase, 1
+@ spell_effects/cybernetic_zone.c: sCyberneticZoneBoardCell (2 bytes). AI backup.
+_kernel_malloc_ewram gCyberneticZoneBoardCell, 2
+@ spell_effects/dark_fusion.c: sDarkFusionProtectedMaskOpponentRow (1 bytes). AI backup.
+_kernel_malloc_ewram gDarkFusionProtectedMaskOpponentRow, 1
+@ spell_effects/dark_fusion.c: sDarkFusionProtectedMaskPlayerRow (1 bytes). AI backup.
+_kernel_malloc_ewram gDarkFusionProtectedMaskPlayerRow, 1
+@ spell_effects/dark_magical_circle.c: sDarkMagicalCircleTriggerOwner (1 bytes). AI backup.
+_kernel_malloc_ewram gDarkMagicalCircleTriggerOwner, 1
+@ spell_effects/dark_magician_circle.c: sDarkMagicianCircleTriggerOwner (1 bytes). AI backup.
+_kernel_malloc_ewram gDarkMagicianCircleTriggerOwner, 1
+@ spell_effects/different_dimension_capsule.c: sCapsuleBanishedCard (20 bytes). AI backup.
+_kernel_malloc_ewram_array gCapsuleBanishedCard, 20
+@ spell_effects/en_engage_neo_space.c: sEnEngageNeoSpaceFusionOnlyLock (1 bytes). AI backup.
+_kernel_malloc_ewram gEnEngageNeoSpaceFusionOnlyLock, 1
+@ spell_effects/en_shuffle.c: sEnShuffleExcludeId (2 bytes). Write-only scratch: set and cleared in the same call, never read. Not backed up.
+_kernel_malloc_ewram gEnShuffleExcludeId, 2
+@ spell_effects/evil_assault.c: sEvilAssaultExtraDeckHeroOnlyLock (1 bytes). AI backup.
+_kernel_malloc_ewram gEvilAssaultExtraDeckHeroOnlyLock, 1
+@ spell_effects/evil_assault.c: sEvilAssaultSentToGyThisTurn (1 bytes). AI backup.
+_kernel_malloc_ewram gEvilAssaultSentToGyThisTurn, 1
+@ spell_effects/evil_assault.c: sEvilAssaultGyUsedThisTurn (1 bytes). AI backup.
+_kernel_malloc_ewram gEvilAssaultGyUsedThisTurn, 1
+@ spell_effects/flavian_colosseum_of_the_gladiator_beasts.c: sFlavianDeckSummonMask (1 bytes). AI backup.
+_kernel_malloc_ewram gFlavianDeckSummonMask, 1
+@ spell_effects/flavian_colosseum_of_the_gladiator_beasts.c: sFlavianBattleProtectedZone (4 bytes). AI backup.
+_kernel_malloc_ewram gFlavianBattleProtectedZone, 4
+@ spell_effects/flavian_colosseum_of_the_gladiator_beasts.c: sFlavianBattleProtectedId (2 bytes). AI backup.
+_kernel_malloc_ewram gFlavianBattleProtectedId, 2
+@ spell_effects/forbidden_chalice.c: sForbiddenChaliceNegated (20 bytes). AI backup.
+_kernel_malloc_ewram_array gForbiddenChaliceNegated, 20
+@ spell_effects/forbidden_dress.c: sForbiddenDressProtection (20 bytes). AI backup.
+_kernel_malloc_ewram_array gForbiddenDressProtection, 20
+@ spell_effects/forbidden_lance.c: sForbiddenLanceSpellTrapImmunity (20 bytes). AI backup.
+_kernel_malloc_ewram_array gForbiddenLanceSpellTrapImmunity, 20
+@ spell_effects/fusion_deployment.c: sFusionDeploymentFusionOnlyLock (1 bytes). AI backup.
+_kernel_malloc_ewram gFusionDeploymentFusionOnlyLock, 1
+@ spell_effects/fusion_destiny.c: sFusionDestinyDestroyStamps (20 bytes). AI backup.
+_kernel_malloc_ewram_array gFusionDestinyDestroyStamps, 20
+@ spell_effects/fusion_destiny.c: sFusionDestinyStampedCardIds (40 bytes). AI backup.
+_kernel_malloc_ewram_array gFusionDestinyStampedCardIds, 40
+@ spell_effects/fusion_destiny.c: sFusionDestinyDarkHeroSpecialSummonLock (1 bytes). AI backup.
+_kernel_malloc_ewram gFusionDestinyDarkHeroSpecialSummonLock, 1
+@ spell_effects/future_fusion.c: sSuppressFutureFusionLink (1 bytes). Re-entry guard: set TRUE around Duel_DestroyZone and cleared in the same call. Not backed up.
+_kernel_malloc_ewram gSuppressFutureFusionLink, 1
+@ spell_effects/gadget_box.c: sGadgetBoxTokenControllers (20 bytes). AI backup.
+_kernel_malloc_ewram_array gGadgetBoxTokenControllers, 20
+
 @ -- AI simulation effect-table backup (src_custom/ai_sim_effect_backup.c) ----------
 @ Saved by sub_800EE24__Replacement and restored by sub_800EE94__Replacement, once per candidate, so a simulated
 @ effect run does not change the real duel's effect tables. Layout (byte offsets in this order):
@@ -841,6 +935,7 @@ _kernel_malloc_ewram gConductorProtectBusy, 1
 @   gBrionacBounceRemaining 1, gArcanaXvMarkOpt 1, gCharmProtectMask 1, gGungnirDestroyRemaining 1,
 @   gCyberSlashPendingController 1, gCyberSlashPendingCardId 2, gCyberSlashPendingFixedRow 1, gCyberSlashPendingCol 1,
 @   gArmedDragonLv7Pending 1, gConductorProtectOptUsed 1.
-@ Total 0x266 = 614 bytes; the module asserts each size against these constants (tests/host).
-.set AI_SIM_EFFECT_BACKUP_BYTES, 0x266
+@   then batch C state (spell_effects, see the batch C block above): gDrillLockActive 1, gDrillLockedCardId 2, gDrillLockedFixedRow 1, gDrillLockedFixedCol 1, gAncientGearFactoryRevealId 2, gAromaGardenBoostMaskPlayer 1, gAromaGardenBoostMaskOpponent 1, gAromaGardenBoostTurnsLeft 1, gAromaGardenBoostController 1, gBerserkerSoulDirectDamageFlag 1, gCelestialSwordLeaveBanishCount 1, gCelestialSwordLeaveController 1, gChainSummoningExtraPending 1, gChickenGameIgnitionNoResponse 1, gColdWaveLockController 1, gColdWaveLockActive 1, gColosseumPendingDeckSummonController 1, gContactGateFusionOnlyLock 1, gContactGateFusionReturnController 1, gCyberneticZoneCardId 2, gCyberneticZoneFixedDuelist 1, gCyberneticZonePhase 1, gCyberneticZoneBoardCell 2, gDarkFusionProtectedMaskOpponentRow 1, gDarkFusionProtectedMaskPlayerRow 1, gDarkMagicalCircleTriggerOwner 1, gDarkMagicianCircleTriggerOwner 1, gCapsuleBanishedCard 20, gEnEngageNeoSpaceFusionOnlyLock 1, gEvilAssaultExtraDeckHeroOnlyLock 1, gEvilAssaultSentToGyThisTurn 1, gEvilAssaultGyUsedThisTurn 1, gFlavianDeckSummonMask 1, gFlavianBattleProtectedZone 4, gFlavianBattleProtectedId 2, gForbiddenChaliceNegated 20, gForbiddenDressProtection 20, gForbiddenLanceSpellTrapImmunity 20, gFusionDeploymentFusionOnlyLock 1, gFusionDestinyDestroyStamps 20, gFusionDestinyStampedCardIds 40, gFusionDestinyDarkHeroSpecialSummonLock 1, gGadgetBoxTokenControllers 20.
+@ Total 0x332 = 818 bytes; the module asserts each size against these constants (tests/host).
+.set AI_SIM_EFFECT_BACKUP_BYTES, 0x332
 _kernel_malloc_ewram_array gAiSimEffectBackup, AI_SIM_EFFECT_BACKUP_BYTES

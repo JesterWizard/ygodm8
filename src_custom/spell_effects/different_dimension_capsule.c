@@ -15,7 +15,7 @@
 void UpdateDuelGfxExceptField(void);
 
 /* Banished card id per fixed backrow cell (opp 0-4, player 5-9). */
-static u16 sCapsuleBanishedCard[MAX_ZONES_IN_ROW * 2] APPEND_DATA = {0};
+extern u16 gCapsuleBanishedCard[MAX_ZONES_IN_ROW * 2];
 
 static const u8 sCapsulePickLabels[] APPEND_RODATA = {
   DECK_MENU_PICK_LABEL_DETAILS,
@@ -72,7 +72,7 @@ static void Capsule_StoreBanishedCard(struct DuelCard *spellZone, u16 cardId)
   if (!CapsuleBackrowCellIndex(spellZone, &cellIndex))
     return;
 
-  sCapsuleBanishedCard[cellIndex] = cardId;
+  gCapsuleBanishedCard[cellIndex] = cardId;
 }
 
 static u16 Capsule_LoadBanishedCard(struct DuelCard *spellZone)
@@ -82,7 +82,7 @@ static u16 Capsule_LoadBanishedCard(struct DuelCard *spellZone)
   if (!CapsuleBackrowCellIndex(spellZone, &cellIndex))
     return CARD_NONE;
 
-  return sCapsuleBanishedCard[cellIndex];
+  return gCapsuleBanishedCard[cellIndex];
 }
 
 static void Capsule_ClearBanishedCard(struct DuelCard *spellZone)
@@ -92,7 +92,7 @@ static void Capsule_ClearBanishedCard(struct DuelCard *spellZone)
   if (!CapsuleBackrowCellIndex(spellZone, &cellIndex))
     return;
 
-  sCapsuleBanishedCard[cellIndex] = CARD_NONE;
+  gCapsuleBanishedCard[cellIndex] = CARD_NONE;
 }
 
 static u8 IsActivatedCapsuleZone(const struct DuelCard *zone)
@@ -290,3 +290,13 @@ void DIFFERENT_DIMENSION_CAPSULE_SelfCheck(void)
       ;
 }
 #endif
+
+/* Per-duel reset of the EWRAM state moved from APPEND_DATA (asm/ram_map_ewram.s). Called from
+ * InitBoard__Replacement (code_803F02C_hooks.c). Values are the old declared initialisers. */
+void DifferentDimensionCapsule_ResetDuelState(void)
+{
+  u32 i;
+
+  for (i = 0; i < MAX_ZONES_IN_ROW * 2; i++)
+    gCapsuleBanishedCard[i] = 0;
+}

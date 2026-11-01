@@ -45,7 +45,7 @@ static const u8 sDmcPickLabels[] APPEND_RODATA = {
   DECK_MENU_PICK_LABEL_SELECT_CARD,
 };
 
-static u8 sDarkMagicianCircleTriggerOwner APPEND_DATA = {0xFF};
+extern u8 gDarkMagicianCircleTriggerOwner;
 
 static u8 FixedDuelistForTurnDuelist(u8 turnDuelist)
 {
@@ -100,10 +100,10 @@ static u8 IsDmcLookTarget(u16 cardId)
 
 static u8 IsDarkMagicianCircleOpponentRow(u8 fixedRow)
 {
-  if (sDarkMagicianCircleTriggerOwner == DUEL_PLAYER)
+  if (gDarkMagicianCircleTriggerOwner == DUEL_PLAYER)
     return fixedRow == OPPONENT_MONSTER_ROW || fixedRow == OPPONENT_BACKROW;
 
-  if (sDarkMagicianCircleTriggerOwner == DUEL_OPPONENT)
+  if (gDarkMagicianCircleTriggerOwner == DUEL_OPPONENT)
     return fixedRow == PLAYER_MONSTER_ROW || fixedRow == PLAYER_BACKROW;
 
   return FALSE;
@@ -139,7 +139,7 @@ static u8 HasDarkMagicianCircleBanishTarget(u8 fixedDuelist)
     return FALSE;
   }
 
-  sDarkMagicianCircleTriggerOwner = fixedDuelist;
+  gDarkMagicianCircleTriggerOwner = fixedDuelist;
   for (rowIndex = 0; rowIndex < ARRAY_COUNT(rows); rowIndex++) {
     for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
       if (IsDarkMagicianCircleBanishTarget(rows[rowIndex], col))
@@ -214,7 +214,7 @@ enum DuelActionResult Op_DarkMagicianCircleOnDarkMagicianSummon(struct EffectCtx
 
   /* EffectOpt is cleared by EffectEvent_OnTurnBoundary. */
   EffectOpt_MarkUsed(DARK_MAGICIAN_CIRCLE);
-  sDarkMagicianCircleTriggerOwner = ctx->event->controller;
+  gDarkMagicianCircleTriggerOwner = ctx->event->controller;
   gDuelCursor.destY = row;
   gDuelCursor.destX = col;
   Duel_SetupPickZone(IsDarkMagicianCircleBanishTarget, ResolveDarkMagicianCircleBanishTarget,
@@ -324,4 +324,11 @@ APPEND_TEXT void EffectDARK_MAGICIAN_CIRCLE(void)
 {
   if (Duel_TryResolveSpellThroughTraps(DARK_MAGICIAN_CIRCLE, DARK_MAGICIAN_CIRCLE_ResolveBody) == DUEL_ACTION_BLOCKED)
     return;
+}
+
+/* Per-duel reset of the EWRAM state moved from APPEND_DATA (asm/ram_map_ewram.s). Called from
+ * InitBoard__Replacement (code_803F02C_hooks.c). Values are the old declared initialisers. */
+void DarkMagicianCircle_ResetDuelState(void)
+{
+  gDarkMagicianCircleTriggerOwner = 0xFF;
 }

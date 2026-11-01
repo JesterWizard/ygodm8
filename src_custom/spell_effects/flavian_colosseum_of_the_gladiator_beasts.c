@@ -22,9 +22,9 @@ static const u8 sFlavianPickLabels[] APPEND_RODATA = {
   DECK_MENU_PICK_LABEL_SELECT_CARD,
 };
 
-static u8 sFlavianDeckSummonMask APPEND_DATA = 0;
-static struct DuelCard *sFlavianBattleProtectedZone APPEND_DATA = NULL;
-static u16 sFlavianBattleProtectedId APPEND_DATA = CARD_NONE;
+extern u8 gFlavianDeckSummonMask;
+extern struct DuelCard *gFlavianBattleProtectedZone;
+extern u16 gFlavianBattleProtectedId;
 
 static u8 AnyHandCard(u16 cardId)
 {
@@ -312,7 +312,7 @@ static u8 SetDeckCardAtIndex(u8 turnDuelist, u8 deckIndex, u8 (*pred)(u16))
 void Flavian_MarkSpecialSummonFromDeck(u8 controllerFixedDuelist)
 {
   if (controllerFixedDuelist == DUEL_PLAYER || controllerFixedDuelist == DUEL_OPPONENT)
-    sFlavianDeckSummonMask |= (1 << controllerFixedDuelist);
+    gFlavianDeckSummonMask |= (1 << controllerFixedDuelist);
 }
 
 u8 Flavian_HasSpecialSummonedFromDeck(u8 controllerFixedDuelist)
@@ -320,19 +320,19 @@ u8 Flavian_HasSpecialSummonedFromDeck(u8 controllerFixedDuelist)
   if (controllerFixedDuelist != DUEL_PLAYER && controllerFixedDuelist != DUEL_OPPONENT)
     return FALSE;
 
-  return sFlavianDeckSummonMask & (1 << controllerFixedDuelist);
+  return gFlavianDeckSummonMask & (1 << controllerFixedDuelist);
 }
 
 u8 Flavian_PreventsBattleDestroy(const struct DuelCard *zone)
 {
-  return zone != NULL && zone == sFlavianBattleProtectedZone && zone->id == sFlavianBattleProtectedId;
+  return zone != NULL && zone == gFlavianBattleProtectedZone && zone->id == gFlavianBattleProtectedId;
 }
 
 void Flavian_ClearBattleDestroyProtection(const struct DuelCard *zone)
 {
-  if (zone == sFlavianBattleProtectedZone) {
-    sFlavianBattleProtectedZone = NULL;
-    sFlavianBattleProtectedId = CARD_NONE;
+  if (zone == gFlavianBattleProtectedZone) {
+    gFlavianBattleProtectedZone = NULL;
+    gFlavianBattleProtectedId = CARD_NONE;
   }
 }
 
@@ -378,8 +378,8 @@ void Flavian_OnAttackDeclare(void)
   if (result != DUEL_ACTION_OK && result != DUEL_ACTION_DUEL_OVER)
     return;
 
-  sFlavianBattleProtectedZone = gTurnZones[Duel_TurnMonsterRowForDuelist(turnDuelist)][monsterCol];
-  sFlavianBattleProtectedId = cardId;
+  gFlavianBattleProtectedZone = gTurnZones[Duel_TurnMonsterRowForDuelist(turnDuelist)][monsterCol];
+  gFlavianBattleProtectedId = cardId;
   Flavian_MarkSpecialSummonFromDeck(controllerFixed);
   EffectOpt_MarkUsed(FLAVIAN_COLOSSEUM_OF_THE_GLADIATOR_BEASTS);
 }
@@ -393,7 +393,7 @@ void TryApplyFlavianEndPhase(void)
   if (!Flavian_HasSpecialSummonedFromDeck(controllerFixed))
     return;
 
-  sFlavianDeckSummonMask &= ~(1 << controllerFixed);
+  gFlavianDeckSummonMask &= ~(1 << controllerFixed);
   if (FindFaceUpFlavian(controllerFixed) == NULL)
     return;
 
@@ -486,3 +486,12 @@ void FLAVIAN_COLOSSEUM_OF_THE_GLADIATOR_BEASTS_SelfCheck(void)
       ;
 }
 #endif
+
+/* Per-duel reset of the EWRAM state moved from APPEND_DATA (asm/ram_map_ewram.s). Called from
+ * InitBoard__Replacement (code_803F02C_hooks.c). Values are the old declared initialisers. */
+void FlavianColosseum_ResetDuelState(void)
+{
+  gFlavianDeckSummonMask = 0;
+  gFlavianBattleProtectedZone = NULL;
+  gFlavianBattleProtectedId = CARD_NONE;
+}

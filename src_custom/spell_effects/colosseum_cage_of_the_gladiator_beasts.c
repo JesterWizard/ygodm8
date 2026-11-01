@@ -12,7 +12,7 @@ void SetDuelFieldGfx(u8 field);
 
 static const char sGladiatorBeastName[] APPEND_RODATA = "Gladiator Beast";
 
-static u8 sColosseumPendingDeckSummonController APPEND_DATA = {0xFF};
+extern u8 gColosseumPendingDeckSummonController;
 
 static u8 IsVanillaTerrainFieldSpell(u16 cardId)
 {
@@ -168,7 +168,7 @@ void ApplyColosseumCageStatForZone(struct DuelCard *zone)
 void ColosseumCage_MarkSpecialSummonFromDeck(u8 controllerFixedDuelist)
 {
   if (controllerFixedDuelist == DUEL_PLAYER || controllerFixedDuelist == DUEL_OPPONENT)
-    sColosseumPendingDeckSummonController = controllerFixedDuelist;
+    gColosseumPendingDeckSummonController = controllerFixedDuelist;
 }
 
 u8 Cond_ColosseumCageOnDeckSpecialSummon(struct EffectCtx *ctx)
@@ -179,7 +179,7 @@ u8 Cond_ColosseumCageOnDeckSpecialSummon(struct EffectCtx *ctx)
     return FALSE;
 
   ev = ctx->event;
-  if (ev->controller != sColosseumPendingDeckSummonController)
+  if (ev->controller != gColosseumPendingDeckSummonController)
     return FALSE;
 
   if (FindFaceUpColosseumCage(ev->controller) == NULL)
@@ -202,7 +202,7 @@ enum DuelActionResult Op_ColosseumCageOnDeckSpecialSummon(struct EffectCtx *ctx)
   if (colosseum->unk4 < 255)
     colosseum->unk4++;
 
-  sColosseumPendingDeckSummonController = 0xFF;
+  gColosseumPendingDeckSummonController = 0xFF;
   RefreshFieldMonsterStatOverlays();
   return DUEL_ACTION_OK;
 }
@@ -277,3 +277,10 @@ void COLOSSEUM_CAGE_OF_THE_GLADIATOR_BEASTS_SelfCheck(void)
       ;
 }
 #endif
+
+/* Per-duel reset of the EWRAM state moved from APPEND_DATA (asm/ram_map_ewram.s). Called from
+ * InitBoard__Replacement (code_803F02C_hooks.c). Values are the old declared initialisers. */
+void ColosseumCageOfTheGladiatorBeasts_ResetDuelState(void)
+{
+  gColosseumPendingDeckSummonController = 0xFF;
+}

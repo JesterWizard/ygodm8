@@ -66,6 +66,50 @@ extern u8 gCyberSlashPendingFixedRow;
 extern u8 gCyberSlashPendingCol;
 extern u8 gArmedDragonLv7Pending;
 extern u8 gConductorProtectOptUsed;
+/* Batch C: spell_effects state moved to EWRAM, backed up in this order. */
+extern u8 gDrillLockActive;
+extern u16 gDrillLockedCardId;
+extern u8 gDrillLockedFixedRow;
+extern u8 gDrillLockedFixedCol;
+extern u16 gAncientGearFactoryRevealId;
+extern u8 gAromaGardenBoostMaskPlayer;
+extern u8 gAromaGardenBoostMaskOpponent;
+extern u8 gAromaGardenBoostTurnsLeft;
+extern u8 gAromaGardenBoostController;
+extern u8 gBerserkerSoulDirectDamageFlag;
+extern u8 gCelestialSwordLeaveBanishCount;
+extern u8 gCelestialSwordLeaveController;
+extern u8 gChainSummoningExtraPending;
+extern u8 gChickenGameIgnitionNoResponse;
+extern u8 gColdWaveLockController;
+extern u8 gColdWaveLockActive;
+extern u8 gColosseumPendingDeckSummonController;
+extern u8 gContactGateFusionOnlyLock;
+extern u8 gContactGateFusionReturnController;
+extern u16 gCyberneticZoneCardId;
+extern u8 gCyberneticZoneFixedDuelist;
+extern u8 gCyberneticZonePhase;
+extern u16 gCyberneticZoneBoardCell;
+extern u8 gDarkFusionProtectedMaskOpponentRow;
+extern u8 gDarkFusionProtectedMaskPlayerRow;
+extern u8 gDarkMagicalCircleTriggerOwner;
+extern u8 gDarkMagicianCircleTriggerOwner;
+extern u16 gCapsuleBanishedCard[];
+extern u8 gEnEngageNeoSpaceFusionOnlyLock;
+extern u8 gEvilAssaultExtraDeckHeroOnlyLock;
+extern u8 gEvilAssaultSentToGyThisTurn;
+extern u8 gEvilAssaultGyUsedThisTurn;
+extern u8 gFlavianDeckSummonMask;
+extern struct DuelCard *gFlavianBattleProtectedZone;
+extern u16 gFlavianBattleProtectedId;
+extern u8 gForbiddenChaliceNegated[];
+extern u8 gForbiddenDressProtection[];
+extern u8 gForbiddenLanceSpellTrapImmunity[];
+extern u8 gFusionDeploymentFusionOnlyLock;
+extern u8 gFusionDestinyDestroyStamps[];
+extern u16 gFusionDestinyStampedCardIds[];
+extern u8 gFusionDestinyDarkHeroSpecialSummonLock;
+extern u8 gGadgetBoxTokenControllers[];
 
 #define AI_SIM_SIZE_ZONE_COUNTERS          0xA
 #define AI_SIM_SIZE_BINDINGS               0x64
@@ -130,6 +174,49 @@ extern u8 gConductorProtectOptUsed;
 #define AI_SIM_SIZE_CYBER_SLASH_COL            0x1
 #define AI_SIM_SIZE_ARMED_DRAGON_LV7_PENDING   0x1
 #define AI_SIM_SIZE_CONDUCTOR_OPT_USED         0x1
+#define AI_SIM_SIZE_DRILL_LOCK_ACTIVE 0x1
+#define AI_SIM_SIZE_DRILL_LOCKED_CARD_ID 0x2
+#define AI_SIM_SIZE_DRILL_LOCKED_FIXED_ROW 0x1
+#define AI_SIM_SIZE_DRILL_LOCKED_FIXED_COL 0x1
+#define AI_SIM_SIZE_ANCIENT_GEAR_FACTORY_REVEAL_ID 0x2
+#define AI_SIM_SIZE_AROMA_GARDEN_BOOST_MASK_PLAYER 0x1
+#define AI_SIM_SIZE_AROMA_GARDEN_BOOST_MASK_OPPONENT 0x1
+#define AI_SIM_SIZE_AROMA_GARDEN_BOOST_TURNS_LEFT 0x1
+#define AI_SIM_SIZE_AROMA_GARDEN_BOOST_CONTROLLER 0x1
+#define AI_SIM_SIZE_BERSERKER_SOUL_DIRECT_DAMAGE_FLAG 0x1
+#define AI_SIM_SIZE_CELESTIAL_SWORD_LEAVE_BANISH_COUNT 0x1
+#define AI_SIM_SIZE_CELESTIAL_SWORD_LEAVE_CONTROLLER 0x1
+#define AI_SIM_SIZE_CHAIN_SUMMONING_EXTRA_PENDING 0x1
+#define AI_SIM_SIZE_CHICKEN_GAME_IGNITION_NO_RESPONSE 0x1
+#define AI_SIM_SIZE_COLD_WAVE_LOCK_CONTROLLER 0x1
+#define AI_SIM_SIZE_COLD_WAVE_LOCK_ACTIVE 0x1
+#define AI_SIM_SIZE_COLOSSEUM_PENDING_DECK_SUMMON_CONTROLLER 0x1
+#define AI_SIM_SIZE_CONTACT_GATE_FUSION_ONLY_LOCK 0x1
+#define AI_SIM_SIZE_CONTACT_GATE_FUSION_RETURN_CONTROLLER 0x1
+#define AI_SIM_SIZE_CYBERNETIC_ZONE_CARD_ID 0x2
+#define AI_SIM_SIZE_CYBERNETIC_ZONE_FIXED_DUELIST 0x1
+#define AI_SIM_SIZE_CYBERNETIC_ZONE_PHASE 0x1
+#define AI_SIM_SIZE_CYBERNETIC_ZONE_BOARD_CELL 0x2
+#define AI_SIM_SIZE_DARK_FUSION_PROTECTED_MASK_OPPONENT_ROW 0x1
+#define AI_SIM_SIZE_DARK_FUSION_PROTECTED_MASK_PLAYER_ROW 0x1
+#define AI_SIM_SIZE_DARK_MAGICAL_CIRCLE_TRIGGER_OWNER 0x1
+#define AI_SIM_SIZE_DARK_MAGICIAN_CIRCLE_TRIGGER_OWNER 0x1
+#define AI_SIM_SIZE_CAPSULE_BANISHED_CARD 0x14
+#define AI_SIM_SIZE_EN_ENGAGE_NEO_SPACE_FUSION_ONLY_LOCK 0x1
+#define AI_SIM_SIZE_EVIL_ASSAULT_EXTRA_DECK_HERO_ONLY_LOCK 0x1
+#define AI_SIM_SIZE_EVIL_ASSAULT_SENT_TO_GY_THIS_TURN 0x1
+#define AI_SIM_SIZE_EVIL_ASSAULT_GY_USED_THIS_TURN 0x1
+#define AI_SIM_SIZE_FLAVIAN_DECK_SUMMON_MASK 0x1
+#define AI_SIM_SIZE_FLAVIAN_BATTLE_PROTECTED_ZONE 0x4
+#define AI_SIM_SIZE_FLAVIAN_BATTLE_PROTECTED_ID 0x2
+#define AI_SIM_SIZE_FORBIDDEN_CHALICE_NEGATED 0x14
+#define AI_SIM_SIZE_FORBIDDEN_DRESS_PROTECTION 0x14
+#define AI_SIM_SIZE_FORBIDDEN_LANCE_SPELL_TRAP_IMMUNITY 0x14
+#define AI_SIM_SIZE_FUSION_DEPLOYMENT_FUSION_ONLY_LOCK 0x1
+#define AI_SIM_SIZE_FUSION_DESTINY_DESTROY_STAMPS 0x14
+#define AI_SIM_SIZE_FUSION_DESTINY_STAMPED_CARD_IDS 0x28
+#define AI_SIM_SIZE_FUSION_DESTINY_DARK_HERO_SPECIAL_SUMMON_LOCK 0x1
+#define AI_SIM_SIZE_GADGET_BOX_TOKEN_CONTROLLERS 0x14
 
 static u8 *AiSimEffectBackupOut(u8 *cursor, const void *table, u32 size)
 {
@@ -185,7 +272,8 @@ void AiSimEffectBackup_Save(void)
   b = AiSimEffectBackupOut(b, &gRevivedMonsterTurnCol, AI_SIM_SIZE_REVIVED_COL);
   b = AiSimEffectBackupOut(b, &gAttackTollAlreadyPaid, AI_SIM_SIZE_TOLL_PAID);
   b = AiSimEffectBackupOut(b, &gAiResimulateAttackerRow, AI_SIM_SIZE_RESIM_ROW);
-  b = AiSimEffectBackupOut(b, &gAiResimulateAttackerCol, AI_SIM_SIZE_RESIM_COL);  b = AiSimEffectBackupOut(b, &gHangmanTargetRow, AI_SIM_SIZE_HANGMAN_TARGET_ROW);
+  b = AiSimEffectBackupOut(b, &gAiResimulateAttackerCol, AI_SIM_SIZE_RESIM_COL);
+  b = AiSimEffectBackupOut(b, &gHangmanTargetRow, AI_SIM_SIZE_HANGMAN_TARGET_ROW);
   b = AiSimEffectBackupOut(b, &gHangmanBurnTarget, AI_SIM_SIZE_HANGMAN_BURN_TARGET);
   b = AiSimEffectBackupOut(b, &gLamiaHandZone, AI_SIM_SIZE_LAMIA_HAND_ZONE);
   b = AiSimEffectBackupOut(b, &gScoutsProtect, AI_SIM_SIZE_SCOUTS_PROTECT);
@@ -217,6 +305,49 @@ void AiSimEffectBackup_Save(void)
   b = AiSimEffectBackupOut(b, &gCyberSlashPendingCol, AI_SIM_SIZE_CYBER_SLASH_COL);
   b = AiSimEffectBackupOut(b, &gArmedDragonLv7Pending, AI_SIM_SIZE_ARMED_DRAGON_LV7_PENDING);
   b = AiSimEffectBackupOut(b, &gConductorProtectOptUsed, AI_SIM_SIZE_CONDUCTOR_OPT_USED);
+  b = AiSimEffectBackupOut(b, &gDrillLockActive, AI_SIM_SIZE_DRILL_LOCK_ACTIVE);
+  b = AiSimEffectBackupOut(b, &gDrillLockedCardId, AI_SIM_SIZE_DRILL_LOCKED_CARD_ID);
+  b = AiSimEffectBackupOut(b, &gDrillLockedFixedRow, AI_SIM_SIZE_DRILL_LOCKED_FIXED_ROW);
+  b = AiSimEffectBackupOut(b, &gDrillLockedFixedCol, AI_SIM_SIZE_DRILL_LOCKED_FIXED_COL);
+  b = AiSimEffectBackupOut(b, &gAncientGearFactoryRevealId, AI_SIM_SIZE_ANCIENT_GEAR_FACTORY_REVEAL_ID);
+  b = AiSimEffectBackupOut(b, &gAromaGardenBoostMaskPlayer, AI_SIM_SIZE_AROMA_GARDEN_BOOST_MASK_PLAYER);
+  b = AiSimEffectBackupOut(b, &gAromaGardenBoostMaskOpponent, AI_SIM_SIZE_AROMA_GARDEN_BOOST_MASK_OPPONENT);
+  b = AiSimEffectBackupOut(b, &gAromaGardenBoostTurnsLeft, AI_SIM_SIZE_AROMA_GARDEN_BOOST_TURNS_LEFT);
+  b = AiSimEffectBackupOut(b, &gAromaGardenBoostController, AI_SIM_SIZE_AROMA_GARDEN_BOOST_CONTROLLER);
+  b = AiSimEffectBackupOut(b, &gBerserkerSoulDirectDamageFlag, AI_SIM_SIZE_BERSERKER_SOUL_DIRECT_DAMAGE_FLAG);
+  b = AiSimEffectBackupOut(b, &gCelestialSwordLeaveBanishCount, AI_SIM_SIZE_CELESTIAL_SWORD_LEAVE_BANISH_COUNT);
+  b = AiSimEffectBackupOut(b, &gCelestialSwordLeaveController, AI_SIM_SIZE_CELESTIAL_SWORD_LEAVE_CONTROLLER);
+  b = AiSimEffectBackupOut(b, &gChainSummoningExtraPending, AI_SIM_SIZE_CHAIN_SUMMONING_EXTRA_PENDING);
+  b = AiSimEffectBackupOut(b, &gChickenGameIgnitionNoResponse, AI_SIM_SIZE_CHICKEN_GAME_IGNITION_NO_RESPONSE);
+  b = AiSimEffectBackupOut(b, &gColdWaveLockController, AI_SIM_SIZE_COLD_WAVE_LOCK_CONTROLLER);
+  b = AiSimEffectBackupOut(b, &gColdWaveLockActive, AI_SIM_SIZE_COLD_WAVE_LOCK_ACTIVE);
+  b = AiSimEffectBackupOut(b, &gColosseumPendingDeckSummonController, AI_SIM_SIZE_COLOSSEUM_PENDING_DECK_SUMMON_CONTROLLER);
+  b = AiSimEffectBackupOut(b, &gContactGateFusionOnlyLock, AI_SIM_SIZE_CONTACT_GATE_FUSION_ONLY_LOCK);
+  b = AiSimEffectBackupOut(b, &gContactGateFusionReturnController, AI_SIM_SIZE_CONTACT_GATE_FUSION_RETURN_CONTROLLER);
+  b = AiSimEffectBackupOut(b, &gCyberneticZoneCardId, AI_SIM_SIZE_CYBERNETIC_ZONE_CARD_ID);
+  b = AiSimEffectBackupOut(b, &gCyberneticZoneFixedDuelist, AI_SIM_SIZE_CYBERNETIC_ZONE_FIXED_DUELIST);
+  b = AiSimEffectBackupOut(b, &gCyberneticZonePhase, AI_SIM_SIZE_CYBERNETIC_ZONE_PHASE);
+  b = AiSimEffectBackupOut(b, &gCyberneticZoneBoardCell, AI_SIM_SIZE_CYBERNETIC_ZONE_BOARD_CELL);
+  b = AiSimEffectBackupOut(b, &gDarkFusionProtectedMaskOpponentRow, AI_SIM_SIZE_DARK_FUSION_PROTECTED_MASK_OPPONENT_ROW);
+  b = AiSimEffectBackupOut(b, &gDarkFusionProtectedMaskPlayerRow, AI_SIM_SIZE_DARK_FUSION_PROTECTED_MASK_PLAYER_ROW);
+  b = AiSimEffectBackupOut(b, &gDarkMagicalCircleTriggerOwner, AI_SIM_SIZE_DARK_MAGICAL_CIRCLE_TRIGGER_OWNER);
+  b = AiSimEffectBackupOut(b, &gDarkMagicianCircleTriggerOwner, AI_SIM_SIZE_DARK_MAGICIAN_CIRCLE_TRIGGER_OWNER);
+  b = AiSimEffectBackupOut(b, gCapsuleBanishedCard, AI_SIM_SIZE_CAPSULE_BANISHED_CARD);
+  b = AiSimEffectBackupOut(b, &gEnEngageNeoSpaceFusionOnlyLock, AI_SIM_SIZE_EN_ENGAGE_NEO_SPACE_FUSION_ONLY_LOCK);
+  b = AiSimEffectBackupOut(b, &gEvilAssaultExtraDeckHeroOnlyLock, AI_SIM_SIZE_EVIL_ASSAULT_EXTRA_DECK_HERO_ONLY_LOCK);
+  b = AiSimEffectBackupOut(b, &gEvilAssaultSentToGyThisTurn, AI_SIM_SIZE_EVIL_ASSAULT_SENT_TO_GY_THIS_TURN);
+  b = AiSimEffectBackupOut(b, &gEvilAssaultGyUsedThisTurn, AI_SIM_SIZE_EVIL_ASSAULT_GY_USED_THIS_TURN);
+  b = AiSimEffectBackupOut(b, &gFlavianDeckSummonMask, AI_SIM_SIZE_FLAVIAN_DECK_SUMMON_MASK);
+  b = AiSimEffectBackupOut(b, &gFlavianBattleProtectedZone, AI_SIM_SIZE_FLAVIAN_BATTLE_PROTECTED_ZONE);
+  b = AiSimEffectBackupOut(b, &gFlavianBattleProtectedId, AI_SIM_SIZE_FLAVIAN_BATTLE_PROTECTED_ID);
+  b = AiSimEffectBackupOut(b, gForbiddenChaliceNegated, AI_SIM_SIZE_FORBIDDEN_CHALICE_NEGATED);
+  b = AiSimEffectBackupOut(b, gForbiddenDressProtection, AI_SIM_SIZE_FORBIDDEN_DRESS_PROTECTION);
+  b = AiSimEffectBackupOut(b, gForbiddenLanceSpellTrapImmunity, AI_SIM_SIZE_FORBIDDEN_LANCE_SPELL_TRAP_IMMUNITY);
+  b = AiSimEffectBackupOut(b, &gFusionDeploymentFusionOnlyLock, AI_SIM_SIZE_FUSION_DEPLOYMENT_FUSION_ONLY_LOCK);
+  b = AiSimEffectBackupOut(b, gFusionDestinyDestroyStamps, AI_SIM_SIZE_FUSION_DESTINY_DESTROY_STAMPS);
+  b = AiSimEffectBackupOut(b, gFusionDestinyStampedCardIds, AI_SIM_SIZE_FUSION_DESTINY_STAMPED_CARD_IDS);
+  b = AiSimEffectBackupOut(b, &gFusionDestinyDarkHeroSpecialSummonLock, AI_SIM_SIZE_FUSION_DESTINY_DARK_HERO_SPECIAL_SUMMON_LOCK);
+  b = AiSimEffectBackupOut(b, gGadgetBoxTokenControllers, AI_SIM_SIZE_GADGET_BOX_TOKEN_CONTROLLERS);
 }
 
 void AiSimEffectBackup_Restore(void)
@@ -253,7 +384,8 @@ void AiSimEffectBackup_Restore(void)
   b = AiSimEffectBackupIn(b, &gRevivedMonsterTurnCol, AI_SIM_SIZE_REVIVED_COL);
   b = AiSimEffectBackupIn(b, &gAttackTollAlreadyPaid, AI_SIM_SIZE_TOLL_PAID);
   b = AiSimEffectBackupIn(b, &gAiResimulateAttackerRow, AI_SIM_SIZE_RESIM_ROW);
-  b = AiSimEffectBackupIn(b, &gAiResimulateAttackerCol, AI_SIM_SIZE_RESIM_COL);  b = AiSimEffectBackupIn(b, &gHangmanTargetRow, AI_SIM_SIZE_HANGMAN_TARGET_ROW);
+  b = AiSimEffectBackupIn(b, &gAiResimulateAttackerCol, AI_SIM_SIZE_RESIM_COL);
+  b = AiSimEffectBackupIn(b, &gHangmanTargetRow, AI_SIM_SIZE_HANGMAN_TARGET_ROW);
   b = AiSimEffectBackupIn(b, &gHangmanBurnTarget, AI_SIM_SIZE_HANGMAN_BURN_TARGET);
   b = AiSimEffectBackupIn(b, &gLamiaHandZone, AI_SIM_SIZE_LAMIA_HAND_ZONE);
   b = AiSimEffectBackupIn(b, &gScoutsProtect, AI_SIM_SIZE_SCOUTS_PROTECT);
@@ -285,4 +417,47 @@ void AiSimEffectBackup_Restore(void)
   b = AiSimEffectBackupIn(b, &gCyberSlashPendingCol, AI_SIM_SIZE_CYBER_SLASH_COL);
   b = AiSimEffectBackupIn(b, &gArmedDragonLv7Pending, AI_SIM_SIZE_ARMED_DRAGON_LV7_PENDING);
   b = AiSimEffectBackupIn(b, &gConductorProtectOptUsed, AI_SIM_SIZE_CONDUCTOR_OPT_USED);
+  b = AiSimEffectBackupIn(b, &gDrillLockActive, AI_SIM_SIZE_DRILL_LOCK_ACTIVE);
+  b = AiSimEffectBackupIn(b, &gDrillLockedCardId, AI_SIM_SIZE_DRILL_LOCKED_CARD_ID);
+  b = AiSimEffectBackupIn(b, &gDrillLockedFixedRow, AI_SIM_SIZE_DRILL_LOCKED_FIXED_ROW);
+  b = AiSimEffectBackupIn(b, &gDrillLockedFixedCol, AI_SIM_SIZE_DRILL_LOCKED_FIXED_COL);
+  b = AiSimEffectBackupIn(b, &gAncientGearFactoryRevealId, AI_SIM_SIZE_ANCIENT_GEAR_FACTORY_REVEAL_ID);
+  b = AiSimEffectBackupIn(b, &gAromaGardenBoostMaskPlayer, AI_SIM_SIZE_AROMA_GARDEN_BOOST_MASK_PLAYER);
+  b = AiSimEffectBackupIn(b, &gAromaGardenBoostMaskOpponent, AI_SIM_SIZE_AROMA_GARDEN_BOOST_MASK_OPPONENT);
+  b = AiSimEffectBackupIn(b, &gAromaGardenBoostTurnsLeft, AI_SIM_SIZE_AROMA_GARDEN_BOOST_TURNS_LEFT);
+  b = AiSimEffectBackupIn(b, &gAromaGardenBoostController, AI_SIM_SIZE_AROMA_GARDEN_BOOST_CONTROLLER);
+  b = AiSimEffectBackupIn(b, &gBerserkerSoulDirectDamageFlag, AI_SIM_SIZE_BERSERKER_SOUL_DIRECT_DAMAGE_FLAG);
+  b = AiSimEffectBackupIn(b, &gCelestialSwordLeaveBanishCount, AI_SIM_SIZE_CELESTIAL_SWORD_LEAVE_BANISH_COUNT);
+  b = AiSimEffectBackupIn(b, &gCelestialSwordLeaveController, AI_SIM_SIZE_CELESTIAL_SWORD_LEAVE_CONTROLLER);
+  b = AiSimEffectBackupIn(b, &gChainSummoningExtraPending, AI_SIM_SIZE_CHAIN_SUMMONING_EXTRA_PENDING);
+  b = AiSimEffectBackupIn(b, &gChickenGameIgnitionNoResponse, AI_SIM_SIZE_CHICKEN_GAME_IGNITION_NO_RESPONSE);
+  b = AiSimEffectBackupIn(b, &gColdWaveLockController, AI_SIM_SIZE_COLD_WAVE_LOCK_CONTROLLER);
+  b = AiSimEffectBackupIn(b, &gColdWaveLockActive, AI_SIM_SIZE_COLD_WAVE_LOCK_ACTIVE);
+  b = AiSimEffectBackupIn(b, &gColosseumPendingDeckSummonController, AI_SIM_SIZE_COLOSSEUM_PENDING_DECK_SUMMON_CONTROLLER);
+  b = AiSimEffectBackupIn(b, &gContactGateFusionOnlyLock, AI_SIM_SIZE_CONTACT_GATE_FUSION_ONLY_LOCK);
+  b = AiSimEffectBackupIn(b, &gContactGateFusionReturnController, AI_SIM_SIZE_CONTACT_GATE_FUSION_RETURN_CONTROLLER);
+  b = AiSimEffectBackupIn(b, &gCyberneticZoneCardId, AI_SIM_SIZE_CYBERNETIC_ZONE_CARD_ID);
+  b = AiSimEffectBackupIn(b, &gCyberneticZoneFixedDuelist, AI_SIM_SIZE_CYBERNETIC_ZONE_FIXED_DUELIST);
+  b = AiSimEffectBackupIn(b, &gCyberneticZonePhase, AI_SIM_SIZE_CYBERNETIC_ZONE_PHASE);
+  b = AiSimEffectBackupIn(b, &gCyberneticZoneBoardCell, AI_SIM_SIZE_CYBERNETIC_ZONE_BOARD_CELL);
+  b = AiSimEffectBackupIn(b, &gDarkFusionProtectedMaskOpponentRow, AI_SIM_SIZE_DARK_FUSION_PROTECTED_MASK_OPPONENT_ROW);
+  b = AiSimEffectBackupIn(b, &gDarkFusionProtectedMaskPlayerRow, AI_SIM_SIZE_DARK_FUSION_PROTECTED_MASK_PLAYER_ROW);
+  b = AiSimEffectBackupIn(b, &gDarkMagicalCircleTriggerOwner, AI_SIM_SIZE_DARK_MAGICAL_CIRCLE_TRIGGER_OWNER);
+  b = AiSimEffectBackupIn(b, &gDarkMagicianCircleTriggerOwner, AI_SIM_SIZE_DARK_MAGICIAN_CIRCLE_TRIGGER_OWNER);
+  b = AiSimEffectBackupIn(b, gCapsuleBanishedCard, AI_SIM_SIZE_CAPSULE_BANISHED_CARD);
+  b = AiSimEffectBackupIn(b, &gEnEngageNeoSpaceFusionOnlyLock, AI_SIM_SIZE_EN_ENGAGE_NEO_SPACE_FUSION_ONLY_LOCK);
+  b = AiSimEffectBackupIn(b, &gEvilAssaultExtraDeckHeroOnlyLock, AI_SIM_SIZE_EVIL_ASSAULT_EXTRA_DECK_HERO_ONLY_LOCK);
+  b = AiSimEffectBackupIn(b, &gEvilAssaultSentToGyThisTurn, AI_SIM_SIZE_EVIL_ASSAULT_SENT_TO_GY_THIS_TURN);
+  b = AiSimEffectBackupIn(b, &gEvilAssaultGyUsedThisTurn, AI_SIM_SIZE_EVIL_ASSAULT_GY_USED_THIS_TURN);
+  b = AiSimEffectBackupIn(b, &gFlavianDeckSummonMask, AI_SIM_SIZE_FLAVIAN_DECK_SUMMON_MASK);
+  b = AiSimEffectBackupIn(b, &gFlavianBattleProtectedZone, AI_SIM_SIZE_FLAVIAN_BATTLE_PROTECTED_ZONE);
+  b = AiSimEffectBackupIn(b, &gFlavianBattleProtectedId, AI_SIM_SIZE_FLAVIAN_BATTLE_PROTECTED_ID);
+  b = AiSimEffectBackupIn(b, gForbiddenChaliceNegated, AI_SIM_SIZE_FORBIDDEN_CHALICE_NEGATED);
+  b = AiSimEffectBackupIn(b, gForbiddenDressProtection, AI_SIM_SIZE_FORBIDDEN_DRESS_PROTECTION);
+  b = AiSimEffectBackupIn(b, gForbiddenLanceSpellTrapImmunity, AI_SIM_SIZE_FORBIDDEN_LANCE_SPELL_TRAP_IMMUNITY);
+  b = AiSimEffectBackupIn(b, &gFusionDeploymentFusionOnlyLock, AI_SIM_SIZE_FUSION_DEPLOYMENT_FUSION_ONLY_LOCK);
+  b = AiSimEffectBackupIn(b, gFusionDestinyDestroyStamps, AI_SIM_SIZE_FUSION_DESTINY_DESTROY_STAMPS);
+  b = AiSimEffectBackupIn(b, gFusionDestinyStampedCardIds, AI_SIM_SIZE_FUSION_DESTINY_STAMPED_CARD_IDS);
+  b = AiSimEffectBackupIn(b, &gFusionDestinyDarkHeroSpecialSummonLock, AI_SIM_SIZE_FUSION_DESTINY_DARK_HERO_SPECIAL_SUMMON_LOCK);
+  b = AiSimEffectBackupIn(b, gGadgetBoxTokenControllers, AI_SIM_SIZE_GADGET_BOX_TOKEN_CONTROLLERS);
 }

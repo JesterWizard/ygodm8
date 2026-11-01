@@ -81,6 +81,49 @@ EXPECTED_TABLES = [
     ("gCyberSlashPendingCol", "AI_SIM_SIZE_CYBER_SLASH_COL", "gCyberSlashPendingCol"),
     ("gArmedDragonLv7Pending", "AI_SIM_SIZE_ARMED_DRAGON_LV7_PENDING", "gArmedDragonLv7Pending"),
     ("gConductorProtectOptUsed", "AI_SIM_SIZE_CONDUCTOR_OPT_USED", "gConductorProtectOptUsed"),
+    ("gDrillLockActive", "AI_SIM_SIZE_DRILL_LOCK_ACTIVE", "gDrillLockActive"),
+    ("gDrillLockedCardId", "AI_SIM_SIZE_DRILL_LOCKED_CARD_ID", "gDrillLockedCardId"),
+    ("gDrillLockedFixedRow", "AI_SIM_SIZE_DRILL_LOCKED_FIXED_ROW", "gDrillLockedFixedRow"),
+    ("gDrillLockedFixedCol", "AI_SIM_SIZE_DRILL_LOCKED_FIXED_COL", "gDrillLockedFixedCol"),
+    ("gAncientGearFactoryRevealId", "AI_SIM_SIZE_ANCIENT_GEAR_FACTORY_REVEAL_ID", "gAncientGearFactoryRevealId"),
+    ("gAromaGardenBoostMaskPlayer", "AI_SIM_SIZE_AROMA_GARDEN_BOOST_MASK_PLAYER", "gAromaGardenBoostMaskPlayer"),
+    ("gAromaGardenBoostMaskOpponent", "AI_SIM_SIZE_AROMA_GARDEN_BOOST_MASK_OPPONENT", "gAromaGardenBoostMaskOpponent"),
+    ("gAromaGardenBoostTurnsLeft", "AI_SIM_SIZE_AROMA_GARDEN_BOOST_TURNS_LEFT", "gAromaGardenBoostTurnsLeft"),
+    ("gAromaGardenBoostController", "AI_SIM_SIZE_AROMA_GARDEN_BOOST_CONTROLLER", "gAromaGardenBoostController"),
+    ("gBerserkerSoulDirectDamageFlag", "AI_SIM_SIZE_BERSERKER_SOUL_DIRECT_DAMAGE_FLAG", "gBerserkerSoulDirectDamageFlag"),
+    ("gCelestialSwordLeaveBanishCount", "AI_SIM_SIZE_CELESTIAL_SWORD_LEAVE_BANISH_COUNT", "gCelestialSwordLeaveBanishCount"),
+    ("gCelestialSwordLeaveController", "AI_SIM_SIZE_CELESTIAL_SWORD_LEAVE_CONTROLLER", "gCelestialSwordLeaveController"),
+    ("gChainSummoningExtraPending", "AI_SIM_SIZE_CHAIN_SUMMONING_EXTRA_PENDING", "gChainSummoningExtraPending"),
+    ("gChickenGameIgnitionNoResponse", "AI_SIM_SIZE_CHICKEN_GAME_IGNITION_NO_RESPONSE", "gChickenGameIgnitionNoResponse"),
+    ("gColdWaveLockController", "AI_SIM_SIZE_COLD_WAVE_LOCK_CONTROLLER", "gColdWaveLockController"),
+    ("gColdWaveLockActive", "AI_SIM_SIZE_COLD_WAVE_LOCK_ACTIVE", "gColdWaveLockActive"),
+    ("gColosseumPendingDeckSummonController", "AI_SIM_SIZE_COLOSSEUM_PENDING_DECK_SUMMON_CONTROLLER", "gColosseumPendingDeckSummonController"),
+    ("gContactGateFusionOnlyLock", "AI_SIM_SIZE_CONTACT_GATE_FUSION_ONLY_LOCK", "gContactGateFusionOnlyLock"),
+    ("gContactGateFusionReturnController", "AI_SIM_SIZE_CONTACT_GATE_FUSION_RETURN_CONTROLLER", "gContactGateFusionReturnController"),
+    ("gCyberneticZoneCardId", "AI_SIM_SIZE_CYBERNETIC_ZONE_CARD_ID", "gCyberneticZoneCardId"),
+    ("gCyberneticZoneFixedDuelist", "AI_SIM_SIZE_CYBERNETIC_ZONE_FIXED_DUELIST", "gCyberneticZoneFixedDuelist"),
+    ("gCyberneticZonePhase", "AI_SIM_SIZE_CYBERNETIC_ZONE_PHASE", "gCyberneticZonePhase"),
+    ("gCyberneticZoneBoardCell", "AI_SIM_SIZE_CYBERNETIC_ZONE_BOARD_CELL", "gCyberneticZoneBoardCell"),
+    ("gDarkFusionProtectedMaskOpponentRow", "AI_SIM_SIZE_DARK_FUSION_PROTECTED_MASK_OPPONENT_ROW", "gDarkFusionProtectedMaskOpponentRow"),
+    ("gDarkFusionProtectedMaskPlayerRow", "AI_SIM_SIZE_DARK_FUSION_PROTECTED_MASK_PLAYER_ROW", "gDarkFusionProtectedMaskPlayerRow"),
+    ("gDarkMagicalCircleTriggerOwner", "AI_SIM_SIZE_DARK_MAGICAL_CIRCLE_TRIGGER_OWNER", "gDarkMagicalCircleTriggerOwner"),
+    ("gDarkMagicianCircleTriggerOwner", "AI_SIM_SIZE_DARK_MAGICIAN_CIRCLE_TRIGGER_OWNER", "gDarkMagicianCircleTriggerOwner"),
+    ("gCapsuleBanishedCard", "AI_SIM_SIZE_CAPSULE_BANISHED_CARD", "gCapsuleBanishedCard"),
+    ("gEnEngageNeoSpaceFusionOnlyLock", "AI_SIM_SIZE_EN_ENGAGE_NEO_SPACE_FUSION_ONLY_LOCK", "gEnEngageNeoSpaceFusionOnlyLock"),
+    ("gEvilAssaultExtraDeckHeroOnlyLock", "AI_SIM_SIZE_EVIL_ASSAULT_EXTRA_DECK_HERO_ONLY_LOCK", "gEvilAssaultExtraDeckHeroOnlyLock"),
+    ("gEvilAssaultSentToGyThisTurn", "AI_SIM_SIZE_EVIL_ASSAULT_SENT_TO_GY_THIS_TURN", "gEvilAssaultSentToGyThisTurn"),
+    ("gEvilAssaultGyUsedThisTurn", "AI_SIM_SIZE_EVIL_ASSAULT_GY_USED_THIS_TURN", "gEvilAssaultGyUsedThisTurn"),
+    ("gFlavianDeckSummonMask", "AI_SIM_SIZE_FLAVIAN_DECK_SUMMON_MASK", "gFlavianDeckSummonMask"),
+    ("gFlavianBattleProtectedZone", "AI_SIM_SIZE_FLAVIAN_BATTLE_PROTECTED_ZONE", "gFlavianBattleProtectedZone"),
+    ("gFlavianBattleProtectedId", "AI_SIM_SIZE_FLAVIAN_BATTLE_PROTECTED_ID", "gFlavianBattleProtectedId"),
+    ("gForbiddenChaliceNegated", "AI_SIM_SIZE_FORBIDDEN_CHALICE_NEGATED", "gForbiddenChaliceNegated"),
+    ("gForbiddenDressProtection", "AI_SIM_SIZE_FORBIDDEN_DRESS_PROTECTION", "gForbiddenDressProtection"),
+    ("gForbiddenLanceSpellTrapImmunity", "AI_SIM_SIZE_FORBIDDEN_LANCE_SPELL_TRAP_IMMUNITY", "gForbiddenLanceSpellTrapImmunity"),
+    ("gFusionDeploymentFusionOnlyLock", "AI_SIM_SIZE_FUSION_DEPLOYMENT_FUSION_ONLY_LOCK", "gFusionDeploymentFusionOnlyLock"),
+    ("gFusionDestinyDestroyStamps", "AI_SIM_SIZE_FUSION_DESTINY_DESTROY_STAMPS", "gFusionDestinyDestroyStamps"),
+    ("gFusionDestinyStampedCardIds", "AI_SIM_SIZE_FUSION_DESTINY_STAMPED_CARD_IDS", "gFusionDestinyStampedCardIds"),
+    ("gFusionDestinyDarkHeroSpecialSummonLock", "AI_SIM_SIZE_FUSION_DESTINY_DARK_HERO_SPECIAL_SUMMON_LOCK", "gFusionDestinyDarkHeroSpecialSummonLock"),
+    ("gGadgetBoxTokenControllers", "AI_SIM_SIZE_GADGET_BOX_TOKEN_CONTROLLERS", "gGadgetBoxTokenControllers"),
 ]
 
 CALL_RE = re.compile(r"b = AiSimEffectBackup(Out|In)\(b, (&?\w+), (\w+)\);")
@@ -166,7 +209,7 @@ class AiSimEffectBackupTests(unittest.TestCase):
 
     def test_buffer_size_is_sum_of_table_sizes(self):
         total = sum(self.ram_sizes[ram_name] for _, _, ram_name in EXPECTED_TABLES)
-        self.assertEqual(total, 614)
+        self.assertEqual(total, 818)
         self.assertEqual(self.header_sizes["AI_SIM_EFFECT_BACKUP_BYTES"], total)
         self.assertEqual(self.ram_consts["AI_SIM_EFFECT_BACKUP_BYTES"], total)
         self.assertEqual(self.ram_sizes["gAiSimEffectBackup"], total)

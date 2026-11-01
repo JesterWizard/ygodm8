@@ -15,7 +15,7 @@ void ClearZone(struct DuelCard *zone);
 void UpdateDuelGfxExceptField(void);
 
 /* OPT via EffectOpt_* — cleared on turn boundary (EffectEvent_OnTurnBoundary). */
-static u16 sEnShuffleExcludeId APPEND_DATA = {0};
+extern u16 gEnShuffleExcludeId;
 
 static const char sNeoSpacianName[] APPEND_RODATA = "Neo-Spacian";
 
@@ -296,9 +296,9 @@ static void FinishEnShuffle(u8 fixedRow, u8 fixedCol)
   if (IsDuelOver() == TRUE)
     return;
 
-  sEnShuffleExcludeId = shuffledId;
+  gEnShuffleExcludeId = shuffledId;
   summonId = PickSummonCardId(shuffledId);
-  sEnShuffleExcludeId = 0;
+  gEnShuffleExcludeId = 0;
 
   DestroyEnShuffleSpellZone();
   if (IsDuelOver() == TRUE)
@@ -435,3 +435,10 @@ void EN_SHUFFLE_SelfCheck(void)
       ;
 }
 #endif
+
+/* Per-duel reset of the EWRAM state moved from APPEND_DATA (asm/ram_map_ewram.s). Called from
+ * InitBoard__Replacement (code_803F02C_hooks.c). Values are the old declared initialisers. */
+void EnShuffle_ResetDuelState(void)
+{
+  gEnShuffleExcludeId = 0;
+}

@@ -10,7 +10,7 @@ void UpdateDuelGfxExceptField(void);
 #define FORBIDDEN_LANCE_ATK_LOSS 800
 
 /* Attack-position summons keep isFaceUp=0 until end-of-turn flip. */
-static u8 sForbiddenLanceSpellTrapImmunity[MAX_DUEL_BOARD_CELLS] APPEND_DATA = {0};
+extern u8 gForbiddenLanceSpellTrapImmunity[MAX_DUEL_BOARD_CELLS];
 
 static u16 GetForbiddenLanceImmunityIndex(const struct DuelCard *zone)
 {
@@ -27,14 +27,14 @@ static void MarkForbiddenLanceSpellTrapImmunity(const struct DuelCard *zone)
   u16 index = GetForbiddenLanceImmunityIndex(zone);
 
   if (index < MAX_DUEL_BOARD_CELLS)
-    sForbiddenLanceSpellTrapImmunity[index] = TRUE;
+    gForbiddenLanceSpellTrapImmunity[index] = TRUE;
 }
 
 u8 ForbiddenLance_IsImmuneToSpellTrapEffects(const struct DuelCard *zone)
 {
   u16 index = GetForbiddenLanceImmunityIndex(zone);
 
-  return index < MAX_DUEL_BOARD_CELLS && sForbiddenLanceSpellTrapImmunity[index];
+  return index < MAX_DUEL_BOARD_CELLS && gForbiddenLanceSpellTrapImmunity[index];
 }
 
 void ForbiddenLance_ClearOnTurnBoundary(void)
@@ -42,7 +42,7 @@ void ForbiddenLance_ClearOnTurnBoundary(void)
   u8 i;
 
   for (i = 0; i < MAX_DUEL_BOARD_CELLS; i++)
-    sForbiddenLanceSpellTrapImmunity[i] = FALSE;
+    gForbiddenLanceSpellTrapImmunity[i] = FALSE;
 }
 
 static u8 MonsterIsFaceUp(struct DuelCard *zone)
@@ -198,3 +198,13 @@ void ForbiddenLance_SelfCheck(void)
       ;
 }
 #endif
+
+/* Per-duel reset of the EWRAM state moved from APPEND_DATA (asm/ram_map_ewram.s). Called from
+ * InitBoard__Replacement (code_803F02C_hooks.c). Values are the old declared initialisers. */
+void ForbiddenLance_ResetDuelState(void)
+{
+  u32 i;
+
+  for (i = 0; i < MAX_DUEL_BOARD_CELLS; i++)
+    gForbiddenLanceSpellTrapImmunity[i] = 0;
+}

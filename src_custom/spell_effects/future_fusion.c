@@ -15,7 +15,7 @@
 #define FUTURE_FUSION_LINKED_STAGE 2
 #define FUTURE_FUSION_PICK_MENU_CAPACITY ((u8)ARRAY_COUNT(gDeckMenu.cards))
 
-static u8 sSuppressFutureFusionLink APPEND_DATA = FALSE;
+extern u8 gSuppressFutureFusionLink;
 
 extern u8 gFutureFusionMaterialCount[];
 
@@ -521,14 +521,14 @@ static void DestroyLinkedMonsterForSpell(struct DuelCard *spellZone)
     return;
 
   graveyardDuelist = Duel_TurnDuelistMatchingWhoseTurn(Duel_FixedDuelistForMonsterRow(fixedRow));
-  sSuppressFutureFusionLink = TRUE;
+  gSuppressFutureFusionLink = TRUE;
   Duel_DestroyZone(monster, graveyardDuelist, TRUE);
-  sSuppressFutureFusionLink = FALSE;
+  gSuppressFutureFusionLink = FALSE;
 }
 
 void FutureFusion_OnZoneCleared(struct DuelCard *zone)
 {
-  if (sSuppressFutureFusionLink || zone == NULL || zone->id != FUTURE_FUSION)
+  if (gSuppressFutureFusionLink || zone == NULL || zone->id != FUTURE_FUSION)
     return;
 
   /* Pending: clearing the spell cancels the delayed summon (unk4/permStage die with zone). */
@@ -547,7 +547,7 @@ void TryApplyFutureFusionOnMonsterLeave(struct DuelCard *zone)
   u8 spellCol;
   u8 graveyardDuelist;
 
-  if (sSuppressFutureFusionLink || zone == NULL)
+  if (gSuppressFutureFusionLink || zone == NULL)
     return;
 
   if (GetTypeGroup(zone->id) != TYPE_GROUP_MONSTER)
@@ -567,9 +567,9 @@ void TryApplyFutureFusionOnMonsterLeave(struct DuelCard *zone)
 
       graveyardDuelist = Duel_TurnDuelistMatchingWhoseTurn(
           (fixedRow == PLAYER_BACKROW) ? DUEL_PLAYER : DUEL_OPPONENT);
-      sSuppressFutureFusionLink = TRUE;
+      gSuppressFutureFusionLink = TRUE;
       Duel_DestroyZone(spellZone, graveyardDuelist, TRUE);
-      sSuppressFutureFusionLink = FALSE;
+      gSuppressFutureFusionLink = FALSE;
     }
   }
 }
@@ -646,3 +646,10 @@ void FutureFusion_SelfCheck(void)
     __builtin_trap();
 }
 #endif
+
+/* Per-duel reset of the EWRAM state moved from APPEND_DATA (asm/ram_map_ewram.s). Called from
+ * InitBoard__Replacement (code_803F02C_hooks.c). Values are the old declared initialisers. */
+void FutureFusion_ResetDuelState(void)
+{
+  gSuppressFutureFusionLink = 0;
+}
