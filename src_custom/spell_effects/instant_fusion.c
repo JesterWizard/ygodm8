@@ -19,7 +19,7 @@
 void UpdateDuelGfxExceptField(void);
 u8 ExtraDeck_TryRemoveCard(u16 cardId);
 
-static u16 sInstantFusionStampedCardIds[INSTANT_FUSION_BOARD_CELLS] APPEND_DATA = {0};
+extern u16 gInstantFusionStampedCardIds[INSTANT_FUSION_BOARD_CELLS];
 
 static const u8 sInstantFusionPickLabels[] APPEND_RODATA = {
   DECK_MENU_PICK_LABEL_DETAILS,
@@ -43,7 +43,7 @@ void InstantFusion_StampSummonedZone(struct DuelCard *zone)
   s8 cell = InstantFusionBoardCellIndex(zone);
 
   if (cell >= 0 && zone->id != CARD_NONE)
-    sInstantFusionStampedCardIds[cell] = zone->id;
+    gInstantFusionStampedCardIds[cell] = zone->id;
 }
 
 void InstantFusion_ClearStampedZone(const struct DuelCard *zone)
@@ -51,14 +51,14 @@ void InstantFusion_ClearStampedZone(const struct DuelCard *zone)
   s8 cell = InstantFusionBoardCellIndex(zone);
 
   if (cell >= 0)
-    sInstantFusionStampedCardIds[cell] = CARD_NONE;
+    gInstantFusionStampedCardIds[cell] = CARD_NONE;
 }
 
 u8 InstantFusion_ShouldDestroyAtEndPhase(const struct DuelCard *zone)
 {
   s8 cell = InstantFusionBoardCellIndex(zone);
 
-  return cell >= 0 && zone->id != CARD_NONE && sInstantFusionStampedCardIds[cell] == zone->id;
+  return cell >= 0 && zone->id != CARD_NONE && gInstantFusionStampedCardIds[cell] == zone->id;
 }
 
 static u16 *ActiveExtraDeck(void)
@@ -307,3 +307,13 @@ void INSTANT_FUSION_SelfCheck(void)
       ;
 }
 #endif
+
+/* Per-duel reset of the EWRAM state moved from APPEND_DATA (asm/ram_map_ewram.s). Called from
+ * InitBoard__Replacement (code_803F02C_hooks.c). Values are the old declared initialisers. */
+void InstantFusion_ResetDuelState(void)
+{
+  u32 i;
+
+  for (i = 0; i < INSTANT_FUSION_BOARD_CELLS; i++)
+    gInstantFusionStampedCardIds[i] = 0;
+}

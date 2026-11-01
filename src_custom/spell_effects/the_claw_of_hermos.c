@@ -39,8 +39,8 @@ static const u8 sHermosPickLabels[] APPEND_RODATA = {
 };
 
 /* OPT via EffectOpt_* — cleared on turn boundary (EffectEvent_OnTurnBoundary). */
-static u16 sHermosChosenFusion APPEND_DATA = {0};
-static u8 sHermosRequiredType APPEND_DATA = {0};
+extern u16 gHermosChosenFusion;
+extern u8 gHermosRequiredType;
 
 static u8 ActiveMonsterFixedRow(void)
 {
@@ -278,7 +278,7 @@ static void DestroyClawSpellZone(void)
 
 static u8 HandMaterialPred(u16 cardId)
 {
-  return IsHermosMaterialMonster(cardId, sHermosRequiredType);
+  return IsHermosMaterialMonster(cardId, gHermosRequiredType);
 }
 
 static void FinishHermosSummon(void)
@@ -286,8 +286,8 @@ static void FinishHermosSummon(void)
   struct DuelSummonOpts opts;
 
   if (gRuntimeConfig.enable_extra_deck
-      && (Duel_BlocksExtraDeckSpecialSummon(sHermosChosenFusion)
-          || !ExtraDeck_TryRemoveCard(sHermosChosenFusion))) {
+      && (Duel_BlocksExtraDeckSpecialSummon(gHermosChosenFusion)
+          || !ExtraDeck_TryRemoveCard(gHermosChosenFusion))) {
     DestroyClawSpellZone();
     return;
   }
@@ -297,7 +297,7 @@ static void FinishHermosSummon(void)
     return;
 
   opts = Duel_DefaultSpecialSummonOpts(TRUE);
-  if (Duel_SpecialSummonMonsterId(ACTIVE_DUELIST, sHermosChosenFusion, opts) != DUEL_ACTION_OK)
+  if (Duel_SpecialSummonMonsterId(ACTIVE_DUELIST, gHermosChosenFusion, opts) != DUEL_ACTION_OK)
     return;
 
   EffectOpt_MarkUsed(THE_CLAW_OF_HERMOS);
@@ -320,7 +320,7 @@ static u8 IsValidHermosFieldTarget(u8 fixedRow, u8 fixedCol)
   if (zone == NULL || zone->id == CARD_NONE)
     return FALSE;
 
-  return IsHermosMaterialMonster(zone->id, sHermosRequiredType);
+  return IsHermosMaterialMonster(zone->id, gHermosRequiredType);
 }
 
 static u8 AiPickHermosFieldTarget(u8 *outRow, u8 *outCol)
@@ -371,8 +371,8 @@ static void BeginHermosFieldPick(void)
 
 static void SendHermosMaterialThenSummon(void)
 {
-  u8 hasField = FieldHasMaterialType(sHermosRequiredType);
-  u8 hasHand = HandHasMaterialType(sHermosRequiredType);
+  u8 hasField = FieldHasMaterialType(gHermosRequiredType);
+  u8 hasHand = HandHasMaterialType(gHermosRequiredType);
   u8 useField;
 
   if (!hasField && !hasHand) {
@@ -426,8 +426,8 @@ static void THE_CLAW_OF_HERMOS_ResolveBody(void)
   if (chosenId == CARD_NONE || HermosRequiredType(chosenId) == 0)
     return;
 
-  sHermosChosenFusion = chosenId;
-  sHermosRequiredType = HermosRequiredType(chosenId);
+  gHermosChosenFusion = chosenId;
+  gHermosRequiredType = HermosRequiredType(chosenId);
   SendHermosMaterialThenSummon();
 }
 
@@ -464,3 +464,11 @@ void THE_CLAW_OF_HERMOS_SelfCheck(void)
       ;
 }
 #endif
+
+/* Per-duel reset of the EWRAM state moved from APPEND_DATA (asm/ram_map_ewram.s). Called from
+ * InitBoard__Replacement (code_803F02C_hooks.c). Values are the old declared initialisers. */
+void TheClawOfHermos_ResetDuelState(void)
+{
+  gHermosChosenFusion = 0;
+  gHermosRequiredType = 0;
+}

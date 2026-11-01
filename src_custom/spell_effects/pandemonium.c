@@ -12,7 +12,7 @@
 void SetDuelFieldGfx(u8 field);
 
 static const char sArchfiendName[] APPEND_RODATA = "Archfiend";
-static u16 sPandemoniumSearchMaxLevel APPEND_DATA = {0};
+extern u16 gPandemoniumSearchMaxLevel;
 
 static u8 IsVanillaTerrainFieldSpell(u16 cardId)
 {
@@ -125,8 +125,8 @@ u8 Cond_PandemoniumOnArchfiendDestroy(struct EffectCtx *ctx)
     return FALSE;
 
   SetCardInfo(ev->cardId);
-  sPandemoniumSearchMaxLevel = gCardInfo.level;
-  return sPandemoniumSearchMaxLevel > 1;
+  gPandemoniumSearchMaxLevel = gCardInfo.level;
+  return gPandemoniumSearchMaxLevel > 1;
 }
 
 enum DuelActionResult Op_PandemoniumOnArchfiendDestroy(struct EffectCtx *ctx)
@@ -158,7 +158,7 @@ enum DuelActionResult Op_PandemoniumOnArchfiendDestroy(struct EffectCtx *ctx)
     if (!Duel_CardNameContains(cardId, sArchfiendName))
       continue;
     SetCardInfo(cardId);
-    if (gCardInfo.level >= sPandemoniumSearchMaxLevel)
+    if (gCardInfo.level >= gPandemoniumSearchMaxLevel)
       continue;
 
     Duel_ShowEffectText(PANDEMONIUM);
@@ -212,3 +212,10 @@ void PANDEMONIUM_SelfCheck(void)
       ;
 }
 #endif
+
+/* Per-duel reset of the EWRAM state moved from APPEND_DATA (asm/ram_map_ewram.s). Called from
+ * InitBoard__Replacement (code_803F02C_hooks.c). Values are the old declared initialisers. */
+void Pandemonium_ResetDuelState(void)
+{
+  gPandemoniumSearchMaxLevel = 0;
+}

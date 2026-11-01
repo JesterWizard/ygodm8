@@ -13,8 +13,8 @@ void UpdateDuelGfxExceptField(void);
 #define WEAPON_CHANGE_LP_COST 700
 #define WEAPON_CHANGE_BOARD_CELLS 20
 
-static u8 sWeaponChangeSwapCells[WEAPON_CHANGE_BOARD_CELLS] APPEND_DATA = {0};
-static u8 sWeaponChangeClearOnEndedFixed APPEND_DATA = {0xFF};
+extern u8 gWeaponChangeSwapCells[WEAPON_CHANGE_BOARD_CELLS];
+extern u8 gWeaponChangeClearOnEndedFixed;
 
 static u8 ActiveMonsterFixedRow(void)
 {
@@ -98,7 +98,7 @@ void ApplyWeaponChangeAtkDefSwapToCardInfo(const struct DuelCard *zone)
     return;
 
   cell = GetDuelBoardCellIndex(zone);
-  if (cell >= WEAPON_CHANGE_BOARD_CELLS || !sWeaponChangeSwapCells[cell])
+  if (cell >= WEAPON_CHANGE_BOARD_CELLS || !gWeaponChangeSwapCells[cell])
     return;
 
   atk = gCardInfo.atk;
@@ -110,14 +110,14 @@ void TryClearWeaponChangeOnOpponentEndPhase(u8 endedFixedDuelist)
 {
   u8 i;
 
-  if (sWeaponChangeClearOnEndedFixed == 0xFF)
+  if (gWeaponChangeClearOnEndedFixed == 0xFF)
     return;
-  if (endedFixedDuelist != sWeaponChangeClearOnEndedFixed)
+  if (endedFixedDuelist != gWeaponChangeClearOnEndedFixed)
     return;
 
   for (i = 0; i < WEAPON_CHANGE_BOARD_CELLS; i++)
-    sWeaponChangeSwapCells[i] = FALSE;
-  sWeaponChangeClearOnEndedFixed = 0xFF;
+    gWeaponChangeSwapCells[i] = FALSE;
+  gWeaponChangeClearOnEndedFixed = 0xFF;
   Duel_RefreshMonsterStatOverlays();
 }
 
@@ -132,9 +132,9 @@ static void MarkWeaponChangeSwap(struct DuelCard *zone)
   if (cell >= WEAPON_CHANGE_BOARD_CELLS)
     return;
 
-  sWeaponChangeSwapCells[cell] = TRUE;
+  gWeaponChangeSwapCells[cell] = TRUE;
   /* Until end of opponent's next turn → clear when that opponent's EP finishes. */
-  sWeaponChangeClearOnEndedFixed =
+  gWeaponChangeClearOnEndedFixed =
       WhoseTurn() == DUEL_PLAYER ? DUEL_OPPONENT : DUEL_PLAYER;
 }
 
@@ -281,3 +281,14 @@ void WEAPON_CHANGE_SelfCheck(void)
       ;
 }
 #endif
+
+/* Per-duel reset of the EWRAM state moved from APPEND_DATA (asm/ram_map_ewram.s). Called from
+ * InitBoard__Replacement (code_803F02C_hooks.c). Values are the old declared initialisers. */
+void WeaponChange_ResetDuelState(void)
+{
+  u32 i;
+
+  for (i = 0; i < WEAPON_CHANGE_BOARD_CELLS; i++)
+    gWeaponChangeSwapCells[i] = 0;
+  gWeaponChangeClearOnEndedFixed = 0xFF;
+}

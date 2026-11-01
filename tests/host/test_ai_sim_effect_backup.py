@@ -124,6 +124,50 @@ EXPECTED_TABLES = [
     ("gFusionDestinyStampedCardIds", "AI_SIM_SIZE_FUSION_DESTINY_STAMPED_CARD_IDS", "gFusionDestinyStampedCardIds"),
     ("gFusionDestinyDarkHeroSpecialSummonLock", "AI_SIM_SIZE_FUSION_DESTINY_DARK_HERO_SPECIAL_SUMMON_LOCK", "gFusionDestinyDarkHeroSpecialSummonLock"),
     ("gGadgetBoxTokenControllers", "AI_SIM_SIZE_GADGET_BOX_TOKEN_CONTROLLERS", "gGadgetBoxTokenControllers"),
+    ("gGenerationNextLockedCardId", "AI_SIM_SIZE_GENERATION_NEXT_LOCKED_CARD_ID", "gGenerationNextLockedCardId"),
+    ("gInscriptionMode", "AI_SIM_SIZE_INSCRIPTION_MODE", "gInscriptionMode"),
+    ("gInscriptionTurnsLeft", "AI_SIM_SIZE_INSCRIPTION_TURNS_LEFT", "gInscriptionTurnsLeft"),
+    ("gPhoenixMaxTargets", "AI_SIM_SIZE_PHOENIX_MAX_TARGETS", "gPhoenixMaxTargets"),
+    ("gPhoenixDestroyed", "AI_SIM_SIZE_PHOENIX_DESTROYED", "gPhoenixDestroyed"),
+    ("gPhoenixHighestAtk", "AI_SIM_SIZE_PHOENIX_HIGHEST_ATK", "gPhoenixHighestAtk"),
+    ("gPhoenixPicking", "AI_SIM_SIZE_PHOENIX_PICKING", "gPhoenixPicking"),
+    ("gHarpiesHuntingGroundSummonController", "AI_SIM_SIZE_HARPIES_HUNTING_GROUND_SUMMON_CONTROLLER", "gHarpiesHuntingGroundSummonController"),
+    ("gHystericSignPendingDuelistMask", "AI_SIM_SIZE_HYSTERIC_SIGN_PENDING_DUELIST_MASK", "gHystericSignPendingDuelistMask"),
+    ("gInfectedMailDirectAttackTarget", "AI_SIM_SIZE_INFECTED_MAIL_DIRECT_ATTACK_TARGET", "gInfectedMailDirectAttackTarget"),
+    ("gInfectedMailDirectAttackTargetId", "AI_SIM_SIZE_INFECTED_MAIL_DIRECT_ATTACK_TARGET_ID", "gInfectedMailDirectAttackTargetId"),
+    ("gInstantContactStampedCardIds", "AI_SIM_SIZE_INSTANT_CONTACT_STAMPED_CARD_IDS", "gInstantContactStampedCardIds"),
+    ("gInstantFusionStampedCardIds", "AI_SIM_SIZE_INSTANT_FUSION_STAMPED_CARD_IDS", "gInstantFusionStampedCardIds"),
+    ("gLevelTuningTarget", "AI_SIM_SIZE_LEVEL_TUNING_TARGET", "gLevelTuningTarget"),
+    ("gLevelTuningTargetId", "AI_SIM_SIZE_LEVEL_TUNING_TARGET_ID", "gLevelTuningTargetId"),
+    ("gLightBarrierNegated", "AI_SIM_SIZE_LIGHT_BARRIER_NEGATED", "gLightBarrierNegated"),
+    ("gLightForceNegated", "AI_SIM_SIZE_LIGHT_FORCE_NEGATED", "gLightForceNegated"),
+    ("gLightForceSpecialSummonLocked", "AI_SIM_SIZE_LIGHT_FORCE_SPECIAL_SUMMON_LOCKED", "gLightForceSpecialSummonLocked"),
+    ("gMoltingEscapeBoostCells", "AI_SIM_SIZE_MOLTING_ESCAPE_BOOST_CELLS", "gMoltingEscapeBoostCells"),
+    ("gNepheReqRow", "AI_SIM_SIZE_NEPHE_REQ_ROW", "gNepheReqRow"),
+    ("gNepheReqCol", "AI_SIM_SIZE_NEPHE_REQ_COL", "gNepheReqCol"),
+    ("gNepheReqSet", "AI_SIM_SIZE_NEPHE_REQ_SET", "gNepheReqSet"),
+    ("gNeutronBlastAttacksUsed", "AI_SIM_SIZE_NEUTRON_BLAST_ATTACKS_USED", "gNeutronBlastAttacksUsed"),
+    ("gNeutronBlastBlockOppEffects", "AI_SIM_SIZE_NEUTRON_BLAST_BLOCK_OPP_EFFECTS", "gNeutronBlastBlockOppEffects"),
+    ("gOverDestinyStampRow", "AI_SIM_SIZE_OVER_DESTINY_STAMP_ROW", "gOverDestinyStampRow"),
+    ("gOverDestinyStampCol", "AI_SIM_SIZE_OVER_DESTINY_STAMP_COL", "gOverDestinyStampCol"),
+    ("gOverDestinyStampId", "AI_SIM_SIZE_OVER_DESTINY_STAMP_ID", "gOverDestinyStampId"),
+    ("gPandemoniumSearchMaxLevel", "AI_SIM_SIZE_PANDEMONIUM_SEARCH_MAX_LEVEL", "gPandemoniumSearchMaxLevel"),
+    ("gParallelWorldFusionSpecialSummonLock", "AI_SIM_SIZE_PARALLEL_WORLD_FUSION_SPECIAL_SUMMON_LOCK", "gParallelWorldFusionSpecialSummonLock"),
+    ("gSecondCoinTossUsedPlayer", "AI_SIM_SIZE_SECOND_COIN_TOSS_USED_PLAYER", "gSecondCoinTossUsedPlayer"),
+    ("gSecondCoinTossUsedOpponent", "AI_SIM_SIZE_SECOND_COIN_TOSS_USED_OPPONENT", "gSecondCoinTossUsedOpponent"),
+    ("gShiningSarcophagusSearchUsed", "AI_SIM_SIZE_SHINING_SARCOPHAGUS_SEARCH_USED", "gShiningSarcophagusSearchUsed"),
+    ("gSupremeKingsCastleBattleUsed", "AI_SIM_SIZE_SUPREME_KINGS_CASTLE_BATTLE_USED", "gSupremeKingsCastleBattleUsed"),
+    ("gHermosChosenFusion", "AI_SIM_SIZE_HERMOS_CHOSEN_FUSION", "gHermosChosenFusion"),
+    ("gHermosRequiredType", "AI_SIM_SIZE_HERMOS_REQUIRED_TYPE", "gHermosRequiredType"),
+    ("gGazeStampRow", "AI_SIM_SIZE_GAZE_STAMP_ROW", "gGazeStampRow"),
+    ("gGazeStampCol", "AI_SIM_SIZE_GAZE_STAMP_COL", "gGazeStampCol"),
+    ("gGazeStampId", "AI_SIM_SIZE_GAZE_STAMP_ID", "gGazeStampId"),
+    ("gGazeStampTurnsLeft", "AI_SIM_SIZE_GAZE_STAMP_TURNS_LEFT", "gGazeStampTurnsLeft"),
+    ("gVipersStampRow", "AI_SIM_SIZE_VIPERS_STAMP_ROW", "gVipersStampRow"),
+    ("gVipersStampCol", "AI_SIM_SIZE_VIPERS_STAMP_COL", "gVipersStampCol"),
+    ("gVipersStampId", "AI_SIM_SIZE_VIPERS_STAMP_ID", "gVipersStampId"),
+    ("gWeaponChangeSwapCells", "AI_SIM_SIZE_WEAPON_CHANGE_SWAP_CELLS", "gWeaponChangeSwapCells"),
+    ("gWeaponChangeClearOnEndedFixed", "AI_SIM_SIZE_WEAPON_CHANGE_CLEAR_ON_ENDED_FIXED", "gWeaponChangeClearOnEndedFixed"),
 ]
 
 CALL_RE = re.compile(r"b = AiSimEffectBackup(Out|In)\(b, (&?\w+), (\w+)\);")
@@ -209,7 +253,7 @@ class AiSimEffectBackupTests(unittest.TestCase):
 
     def test_buffer_size_is_sum_of_table_sizes(self):
         total = sum(self.ram_sizes[ram_name] for _, _, ram_name in EXPECTED_TABLES)
-        self.assertEqual(total, 818)
+        self.assertEqual(total, 996)
         self.assertEqual(self.header_sizes["AI_SIM_EFFECT_BACKUP_BYTES"], total)
         self.assertEqual(self.ram_consts["AI_SIM_EFFECT_BACKUP_BYTES"], total)
         self.assertEqual(self.ram_sizes["gAiSimEffectBackup"], total)

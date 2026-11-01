@@ -26,7 +26,7 @@ static const u8 sSarcPickLabels[] APPEND_RODATA = {
   DECK_MENU_PICK_LABEL_SELECT_CARD,
 };
 
-static u8 sShiningSarcophagusSearchUsed APPEND_DATA = {0};
+extern u8 gShiningSarcophagusSearchUsed;
 
 static u8 FixedDuelistForTurnDuelist(u8 turnDuelist)
 {
@@ -125,7 +125,7 @@ static void TrySearchMentionOnActivate(void)
   u8 savedDeckMenu[sizeof(gDeckMenu)];
   u8 pick;
 
-  if (sShiningSarcophagusSearchUsed)
+  if (gShiningSarcophagusSearchUsed)
     return;
   if (FirstEmptyZoneInRow(gTurnHands[ACTIVE_DUELIST]) < 0)
     return;
@@ -151,7 +151,7 @@ static void TrySearchMentionOnActivate(void)
   DECKMENU_RESTORE();
 
   AddDeckCardToHand(deckIndexMap[pick]);
-  sShiningSarcophagusSearchUsed = TRUE;
+  gShiningSarcophagusSearchUsed = TRUE;
   UpdateDuelGfxExceptField();
 }
 
@@ -246,4 +246,11 @@ APPEND_TEXT void EffectSHINING_SARCOPHAGUS(void)
   if (Duel_TryResolveSpellThroughTraps(SHINING_SARCOPHAGUS, SHINING_SARCOPHAGUS_ResolveBody)
       == DUEL_ACTION_BLOCKED)
     return;
+}
+
+/* Per-duel reset of the EWRAM state moved from APPEND_DATA (asm/ram_map_ewram.s). Called from
+ * InitBoard__Replacement (code_803F02C_hooks.c). Values are the old declared initialisers. */
+void ShiningSarcophagus_ResetDuelState(void)
+{
+  gShiningSarcophagusSearchUsed = 0;
 }

@@ -11,7 +11,7 @@
 void SetDuelFieldGfx(u8 field);
 void UpdateDuelGfxExceptField(void);
 
-static u8 sHarpiesHuntingGroundSummonController APPEND_DATA = {0xFF};
+extern u8 gHarpiesHuntingGroundSummonController;
 
 static u8 IsHarpieLadyOrSisters(u16 cardId)
 {
@@ -183,7 +183,7 @@ enum DuelActionResult Op_HarpiesHuntingGroundOnHarpieSummon(struct EffectCtx *ct
   if (huntingGround == NULL || !Duel_FindFixedZone(huntingGround, &row, &col))
     return DUEL_ACTION_NO_TARGET;
 
-  sHarpiesHuntingGroundSummonController = ctx->event->controller;
+  gHarpiesHuntingGroundSummonController = ctx->event->controller;
   Duel_ShowEffectText(HARPIES_HUNTING_GROUND);
   gDuelCursor.destY = row;
   gDuelCursor.destX = col;
@@ -191,7 +191,7 @@ enum DuelActionResult Op_HarpiesHuntingGroundOnHarpieSummon(struct EffectCtx *ct
                      ResolveHarpiesHuntingGroundDestroyTarget,
                      Duel_ClearPickZone,
                      AiPickHarpiesHuntingGroundDestroyTarget);
-  if (sHarpiesHuntingGroundSummonController == DUEL_PLAYER)
+  if (gHarpiesHuntingGroundSummonController == DUEL_PLAYER)
     Duel_EnterPickZoneTargeting();
   else
     Duel_ResolvePickZoneForAi();
@@ -234,3 +234,10 @@ void HARPIES_HUNTING_GROUND_SelfCheck(void)
       ;
 }
 #endif
+
+/* Per-duel reset of the EWRAM state moved from APPEND_DATA (asm/ram_map_ewram.s). Called from
+ * InitBoard__Replacement (code_803F02C_hooks.c). Values are the old declared initialisers. */
+void HarpiesHuntingGround_ResetDuelState(void)
+{
+  gHarpiesHuntingGroundSummonController = 0xFF;
+}

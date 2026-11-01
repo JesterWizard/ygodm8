@@ -110,6 +110,51 @@ extern u8 gFusionDestinyDestroyStamps[];
 extern u16 gFusionDestinyStampedCardIds[];
 extern u8 gFusionDestinyDarkHeroSpecialSummonLock;
 extern u8 gGadgetBoxTokenControllers[];
+/* Batch D: remaining spell_effects state moved to EWRAM, backed up in this order. */
+extern u16 gGenerationNextLockedCardId;
+extern u8 gInscriptionMode;
+extern u8 gInscriptionTurnsLeft;
+extern u8 gPhoenixMaxTargets;
+extern u8 gPhoenixDestroyed;
+extern u16 gPhoenixHighestAtk;
+extern u8 gPhoenixPicking;
+extern u8 gHarpiesHuntingGroundSummonController;
+extern u8 gHystericSignPendingDuelistMask;
+extern struct DuelCard *gInfectedMailDirectAttackTarget;
+extern u16 gInfectedMailDirectAttackTargetId;
+extern u16 gInstantContactStampedCardIds[20];
+extern u16 gInstantFusionStampedCardIds[20];
+extern struct DuelCard *gLevelTuningTarget;
+extern u16 gLevelTuningTargetId;
+extern u8 gLightBarrierNegated[2];
+extern u8 gLightForceNegated[2];
+extern u8 gLightForceSpecialSummonLocked[2];
+extern u8 gMoltingEscapeBoostCells[20];
+extern u8 gNepheReqRow;
+extern u8 gNepheReqCol;
+extern u8 gNepheReqSet;
+extern u8 gNeutronBlastAttacksUsed;
+extern u8 gNeutronBlastBlockOppEffects;
+extern u8 gOverDestinyStampRow;
+extern u8 gOverDestinyStampCol;
+extern u16 gOverDestinyStampId;
+extern u16 gPandemoniumSearchMaxLevel;
+extern u8 gParallelWorldFusionSpecialSummonLock;
+extern u8 gSecondCoinTossUsedPlayer;
+extern u8 gSecondCoinTossUsedOpponent;
+extern u8 gShiningSarcophagusSearchUsed;
+extern u8 gSupremeKingsCastleBattleUsed;
+extern u16 gHermosChosenFusion;
+extern u8 gHermosRequiredType;
+extern u8 gGazeStampRow;
+extern u8 gGazeStampCol;
+extern u16 gGazeStampId;
+extern u8 gGazeStampTurnsLeft;
+extern u8 gVipersStampRow;
+extern u8 gVipersStampCol;
+extern u16 gVipersStampId;
+extern u8 gWeaponChangeSwapCells[20];
+extern u8 gWeaponChangeClearOnEndedFixed;
 
 #define AI_SIM_SIZE_ZONE_COUNTERS          0xA
 #define AI_SIM_SIZE_BINDINGS               0x64
@@ -217,6 +262,50 @@ extern u8 gGadgetBoxTokenControllers[];
 #define AI_SIM_SIZE_FUSION_DESTINY_STAMPED_CARD_IDS 0x28
 #define AI_SIM_SIZE_FUSION_DESTINY_DARK_HERO_SPECIAL_SUMMON_LOCK 0x1
 #define AI_SIM_SIZE_GADGET_BOX_TOKEN_CONTROLLERS 0x14
+#define AI_SIM_SIZE_GENERATION_NEXT_LOCKED_CARD_ID 0x2
+#define AI_SIM_SIZE_INSCRIPTION_MODE 0x1
+#define AI_SIM_SIZE_INSCRIPTION_TURNS_LEFT 0x1
+#define AI_SIM_SIZE_PHOENIX_MAX_TARGETS 0x1
+#define AI_SIM_SIZE_PHOENIX_DESTROYED 0x1
+#define AI_SIM_SIZE_PHOENIX_HIGHEST_ATK 0x2
+#define AI_SIM_SIZE_PHOENIX_PICKING 0x1
+#define AI_SIM_SIZE_HARPIES_HUNTING_GROUND_SUMMON_CONTROLLER 0x1
+#define AI_SIM_SIZE_HYSTERIC_SIGN_PENDING_DUELIST_MASK 0x1
+#define AI_SIM_SIZE_INFECTED_MAIL_DIRECT_ATTACK_TARGET 0x4
+#define AI_SIM_SIZE_INFECTED_MAIL_DIRECT_ATTACK_TARGET_ID 0x2
+#define AI_SIM_SIZE_INSTANT_CONTACT_STAMPED_CARD_IDS 0x28
+#define AI_SIM_SIZE_INSTANT_FUSION_STAMPED_CARD_IDS 0x28
+#define AI_SIM_SIZE_LEVEL_TUNING_TARGET 0x4
+#define AI_SIM_SIZE_LEVEL_TUNING_TARGET_ID 0x2
+#define AI_SIM_SIZE_LIGHT_BARRIER_NEGATED 0x2
+#define AI_SIM_SIZE_LIGHT_FORCE_NEGATED 0x2
+#define AI_SIM_SIZE_LIGHT_FORCE_SPECIAL_SUMMON_LOCKED 0x2
+#define AI_SIM_SIZE_MOLTING_ESCAPE_BOOST_CELLS 0x14
+#define AI_SIM_SIZE_NEPHE_REQ_ROW 0x1
+#define AI_SIM_SIZE_NEPHE_REQ_COL 0x1
+#define AI_SIM_SIZE_NEPHE_REQ_SET 0x1
+#define AI_SIM_SIZE_NEUTRON_BLAST_ATTACKS_USED 0x1
+#define AI_SIM_SIZE_NEUTRON_BLAST_BLOCK_OPP_EFFECTS 0x1
+#define AI_SIM_SIZE_OVER_DESTINY_STAMP_ROW 0x1
+#define AI_SIM_SIZE_OVER_DESTINY_STAMP_COL 0x1
+#define AI_SIM_SIZE_OVER_DESTINY_STAMP_ID 0x2
+#define AI_SIM_SIZE_PANDEMONIUM_SEARCH_MAX_LEVEL 0x2
+#define AI_SIM_SIZE_PARALLEL_WORLD_FUSION_SPECIAL_SUMMON_LOCK 0x1
+#define AI_SIM_SIZE_SECOND_COIN_TOSS_USED_PLAYER 0x1
+#define AI_SIM_SIZE_SECOND_COIN_TOSS_USED_OPPONENT 0x1
+#define AI_SIM_SIZE_SHINING_SARCOPHAGUS_SEARCH_USED 0x1
+#define AI_SIM_SIZE_SUPREME_KINGS_CASTLE_BATTLE_USED 0x1
+#define AI_SIM_SIZE_HERMOS_CHOSEN_FUSION 0x2
+#define AI_SIM_SIZE_HERMOS_REQUIRED_TYPE 0x1
+#define AI_SIM_SIZE_GAZE_STAMP_ROW 0x1
+#define AI_SIM_SIZE_GAZE_STAMP_COL 0x1
+#define AI_SIM_SIZE_GAZE_STAMP_ID 0x2
+#define AI_SIM_SIZE_GAZE_STAMP_TURNS_LEFT 0x1
+#define AI_SIM_SIZE_VIPERS_STAMP_ROW 0x1
+#define AI_SIM_SIZE_VIPERS_STAMP_COL 0x1
+#define AI_SIM_SIZE_VIPERS_STAMP_ID 0x2
+#define AI_SIM_SIZE_WEAPON_CHANGE_SWAP_CELLS 0x14
+#define AI_SIM_SIZE_WEAPON_CHANGE_CLEAR_ON_ENDED_FIXED 0x1
 
 static u8 *AiSimEffectBackupOut(u8 *cursor, const void *table, u32 size)
 {
@@ -348,6 +437,50 @@ void AiSimEffectBackup_Save(void)
   b = AiSimEffectBackupOut(b, gFusionDestinyStampedCardIds, AI_SIM_SIZE_FUSION_DESTINY_STAMPED_CARD_IDS);
   b = AiSimEffectBackupOut(b, &gFusionDestinyDarkHeroSpecialSummonLock, AI_SIM_SIZE_FUSION_DESTINY_DARK_HERO_SPECIAL_SUMMON_LOCK);
   b = AiSimEffectBackupOut(b, gGadgetBoxTokenControllers, AI_SIM_SIZE_GADGET_BOX_TOKEN_CONTROLLERS);
+  b = AiSimEffectBackupOut(b, &gGenerationNextLockedCardId, AI_SIM_SIZE_GENERATION_NEXT_LOCKED_CARD_ID);
+  b = AiSimEffectBackupOut(b, &gInscriptionMode, AI_SIM_SIZE_INSCRIPTION_MODE);
+  b = AiSimEffectBackupOut(b, &gInscriptionTurnsLeft, AI_SIM_SIZE_INSCRIPTION_TURNS_LEFT);
+  b = AiSimEffectBackupOut(b, &gPhoenixMaxTargets, AI_SIM_SIZE_PHOENIX_MAX_TARGETS);
+  b = AiSimEffectBackupOut(b, &gPhoenixDestroyed, AI_SIM_SIZE_PHOENIX_DESTROYED);
+  b = AiSimEffectBackupOut(b, &gPhoenixHighestAtk, AI_SIM_SIZE_PHOENIX_HIGHEST_ATK);
+  b = AiSimEffectBackupOut(b, &gPhoenixPicking, AI_SIM_SIZE_PHOENIX_PICKING);
+  b = AiSimEffectBackupOut(b, &gHarpiesHuntingGroundSummonController, AI_SIM_SIZE_HARPIES_HUNTING_GROUND_SUMMON_CONTROLLER);
+  b = AiSimEffectBackupOut(b, &gHystericSignPendingDuelistMask, AI_SIM_SIZE_HYSTERIC_SIGN_PENDING_DUELIST_MASK);
+  b = AiSimEffectBackupOut(b, &gInfectedMailDirectAttackTarget, AI_SIM_SIZE_INFECTED_MAIL_DIRECT_ATTACK_TARGET);
+  b = AiSimEffectBackupOut(b, &gInfectedMailDirectAttackTargetId, AI_SIM_SIZE_INFECTED_MAIL_DIRECT_ATTACK_TARGET_ID);
+  b = AiSimEffectBackupOut(b, gInstantContactStampedCardIds, AI_SIM_SIZE_INSTANT_CONTACT_STAMPED_CARD_IDS);
+  b = AiSimEffectBackupOut(b, gInstantFusionStampedCardIds, AI_SIM_SIZE_INSTANT_FUSION_STAMPED_CARD_IDS);
+  b = AiSimEffectBackupOut(b, &gLevelTuningTarget, AI_SIM_SIZE_LEVEL_TUNING_TARGET);
+  b = AiSimEffectBackupOut(b, &gLevelTuningTargetId, AI_SIM_SIZE_LEVEL_TUNING_TARGET_ID);
+  b = AiSimEffectBackupOut(b, gLightBarrierNegated, AI_SIM_SIZE_LIGHT_BARRIER_NEGATED);
+  b = AiSimEffectBackupOut(b, gLightForceNegated, AI_SIM_SIZE_LIGHT_FORCE_NEGATED);
+  b = AiSimEffectBackupOut(b, gLightForceSpecialSummonLocked, AI_SIM_SIZE_LIGHT_FORCE_SPECIAL_SUMMON_LOCKED);
+  b = AiSimEffectBackupOut(b, gMoltingEscapeBoostCells, AI_SIM_SIZE_MOLTING_ESCAPE_BOOST_CELLS);
+  b = AiSimEffectBackupOut(b, &gNepheReqRow, AI_SIM_SIZE_NEPHE_REQ_ROW);
+  b = AiSimEffectBackupOut(b, &gNepheReqCol, AI_SIM_SIZE_NEPHE_REQ_COL);
+  b = AiSimEffectBackupOut(b, &gNepheReqSet, AI_SIM_SIZE_NEPHE_REQ_SET);
+  b = AiSimEffectBackupOut(b, &gNeutronBlastAttacksUsed, AI_SIM_SIZE_NEUTRON_BLAST_ATTACKS_USED);
+  b = AiSimEffectBackupOut(b, &gNeutronBlastBlockOppEffects, AI_SIM_SIZE_NEUTRON_BLAST_BLOCK_OPP_EFFECTS);
+  b = AiSimEffectBackupOut(b, &gOverDestinyStampRow, AI_SIM_SIZE_OVER_DESTINY_STAMP_ROW);
+  b = AiSimEffectBackupOut(b, &gOverDestinyStampCol, AI_SIM_SIZE_OVER_DESTINY_STAMP_COL);
+  b = AiSimEffectBackupOut(b, &gOverDestinyStampId, AI_SIM_SIZE_OVER_DESTINY_STAMP_ID);
+  b = AiSimEffectBackupOut(b, &gPandemoniumSearchMaxLevel, AI_SIM_SIZE_PANDEMONIUM_SEARCH_MAX_LEVEL);
+  b = AiSimEffectBackupOut(b, &gParallelWorldFusionSpecialSummonLock, AI_SIM_SIZE_PARALLEL_WORLD_FUSION_SPECIAL_SUMMON_LOCK);
+  b = AiSimEffectBackupOut(b, &gSecondCoinTossUsedPlayer, AI_SIM_SIZE_SECOND_COIN_TOSS_USED_PLAYER);
+  b = AiSimEffectBackupOut(b, &gSecondCoinTossUsedOpponent, AI_SIM_SIZE_SECOND_COIN_TOSS_USED_OPPONENT);
+  b = AiSimEffectBackupOut(b, &gShiningSarcophagusSearchUsed, AI_SIM_SIZE_SHINING_SARCOPHAGUS_SEARCH_USED);
+  b = AiSimEffectBackupOut(b, &gSupremeKingsCastleBattleUsed, AI_SIM_SIZE_SUPREME_KINGS_CASTLE_BATTLE_USED);
+  b = AiSimEffectBackupOut(b, &gHermosChosenFusion, AI_SIM_SIZE_HERMOS_CHOSEN_FUSION);
+  b = AiSimEffectBackupOut(b, &gHermosRequiredType, AI_SIM_SIZE_HERMOS_REQUIRED_TYPE);
+  b = AiSimEffectBackupOut(b, &gGazeStampRow, AI_SIM_SIZE_GAZE_STAMP_ROW);
+  b = AiSimEffectBackupOut(b, &gGazeStampCol, AI_SIM_SIZE_GAZE_STAMP_COL);
+  b = AiSimEffectBackupOut(b, &gGazeStampId, AI_SIM_SIZE_GAZE_STAMP_ID);
+  b = AiSimEffectBackupOut(b, &gGazeStampTurnsLeft, AI_SIM_SIZE_GAZE_STAMP_TURNS_LEFT);
+  b = AiSimEffectBackupOut(b, &gVipersStampRow, AI_SIM_SIZE_VIPERS_STAMP_ROW);
+  b = AiSimEffectBackupOut(b, &gVipersStampCol, AI_SIM_SIZE_VIPERS_STAMP_COL);
+  b = AiSimEffectBackupOut(b, &gVipersStampId, AI_SIM_SIZE_VIPERS_STAMP_ID);
+  b = AiSimEffectBackupOut(b, gWeaponChangeSwapCells, AI_SIM_SIZE_WEAPON_CHANGE_SWAP_CELLS);
+  b = AiSimEffectBackupOut(b, &gWeaponChangeClearOnEndedFixed, AI_SIM_SIZE_WEAPON_CHANGE_CLEAR_ON_ENDED_FIXED);
 }
 
 void AiSimEffectBackup_Restore(void)
@@ -460,4 +593,48 @@ void AiSimEffectBackup_Restore(void)
   b = AiSimEffectBackupIn(b, gFusionDestinyStampedCardIds, AI_SIM_SIZE_FUSION_DESTINY_STAMPED_CARD_IDS);
   b = AiSimEffectBackupIn(b, &gFusionDestinyDarkHeroSpecialSummonLock, AI_SIM_SIZE_FUSION_DESTINY_DARK_HERO_SPECIAL_SUMMON_LOCK);
   b = AiSimEffectBackupIn(b, gGadgetBoxTokenControllers, AI_SIM_SIZE_GADGET_BOX_TOKEN_CONTROLLERS);
+  b = AiSimEffectBackupIn(b, &gGenerationNextLockedCardId, AI_SIM_SIZE_GENERATION_NEXT_LOCKED_CARD_ID);
+  b = AiSimEffectBackupIn(b, &gInscriptionMode, AI_SIM_SIZE_INSCRIPTION_MODE);
+  b = AiSimEffectBackupIn(b, &gInscriptionTurnsLeft, AI_SIM_SIZE_INSCRIPTION_TURNS_LEFT);
+  b = AiSimEffectBackupIn(b, &gPhoenixMaxTargets, AI_SIM_SIZE_PHOENIX_MAX_TARGETS);
+  b = AiSimEffectBackupIn(b, &gPhoenixDestroyed, AI_SIM_SIZE_PHOENIX_DESTROYED);
+  b = AiSimEffectBackupIn(b, &gPhoenixHighestAtk, AI_SIM_SIZE_PHOENIX_HIGHEST_ATK);
+  b = AiSimEffectBackupIn(b, &gPhoenixPicking, AI_SIM_SIZE_PHOENIX_PICKING);
+  b = AiSimEffectBackupIn(b, &gHarpiesHuntingGroundSummonController, AI_SIM_SIZE_HARPIES_HUNTING_GROUND_SUMMON_CONTROLLER);
+  b = AiSimEffectBackupIn(b, &gHystericSignPendingDuelistMask, AI_SIM_SIZE_HYSTERIC_SIGN_PENDING_DUELIST_MASK);
+  b = AiSimEffectBackupIn(b, &gInfectedMailDirectAttackTarget, AI_SIM_SIZE_INFECTED_MAIL_DIRECT_ATTACK_TARGET);
+  b = AiSimEffectBackupIn(b, &gInfectedMailDirectAttackTargetId, AI_SIM_SIZE_INFECTED_MAIL_DIRECT_ATTACK_TARGET_ID);
+  b = AiSimEffectBackupIn(b, gInstantContactStampedCardIds, AI_SIM_SIZE_INSTANT_CONTACT_STAMPED_CARD_IDS);
+  b = AiSimEffectBackupIn(b, gInstantFusionStampedCardIds, AI_SIM_SIZE_INSTANT_FUSION_STAMPED_CARD_IDS);
+  b = AiSimEffectBackupIn(b, &gLevelTuningTarget, AI_SIM_SIZE_LEVEL_TUNING_TARGET);
+  b = AiSimEffectBackupIn(b, &gLevelTuningTargetId, AI_SIM_SIZE_LEVEL_TUNING_TARGET_ID);
+  b = AiSimEffectBackupIn(b, gLightBarrierNegated, AI_SIM_SIZE_LIGHT_BARRIER_NEGATED);
+  b = AiSimEffectBackupIn(b, gLightForceNegated, AI_SIM_SIZE_LIGHT_FORCE_NEGATED);
+  b = AiSimEffectBackupIn(b, gLightForceSpecialSummonLocked, AI_SIM_SIZE_LIGHT_FORCE_SPECIAL_SUMMON_LOCKED);
+  b = AiSimEffectBackupIn(b, gMoltingEscapeBoostCells, AI_SIM_SIZE_MOLTING_ESCAPE_BOOST_CELLS);
+  b = AiSimEffectBackupIn(b, &gNepheReqRow, AI_SIM_SIZE_NEPHE_REQ_ROW);
+  b = AiSimEffectBackupIn(b, &gNepheReqCol, AI_SIM_SIZE_NEPHE_REQ_COL);
+  b = AiSimEffectBackupIn(b, &gNepheReqSet, AI_SIM_SIZE_NEPHE_REQ_SET);
+  b = AiSimEffectBackupIn(b, &gNeutronBlastAttacksUsed, AI_SIM_SIZE_NEUTRON_BLAST_ATTACKS_USED);
+  b = AiSimEffectBackupIn(b, &gNeutronBlastBlockOppEffects, AI_SIM_SIZE_NEUTRON_BLAST_BLOCK_OPP_EFFECTS);
+  b = AiSimEffectBackupIn(b, &gOverDestinyStampRow, AI_SIM_SIZE_OVER_DESTINY_STAMP_ROW);
+  b = AiSimEffectBackupIn(b, &gOverDestinyStampCol, AI_SIM_SIZE_OVER_DESTINY_STAMP_COL);
+  b = AiSimEffectBackupIn(b, &gOverDestinyStampId, AI_SIM_SIZE_OVER_DESTINY_STAMP_ID);
+  b = AiSimEffectBackupIn(b, &gPandemoniumSearchMaxLevel, AI_SIM_SIZE_PANDEMONIUM_SEARCH_MAX_LEVEL);
+  b = AiSimEffectBackupIn(b, &gParallelWorldFusionSpecialSummonLock, AI_SIM_SIZE_PARALLEL_WORLD_FUSION_SPECIAL_SUMMON_LOCK);
+  b = AiSimEffectBackupIn(b, &gSecondCoinTossUsedPlayer, AI_SIM_SIZE_SECOND_COIN_TOSS_USED_PLAYER);
+  b = AiSimEffectBackupIn(b, &gSecondCoinTossUsedOpponent, AI_SIM_SIZE_SECOND_COIN_TOSS_USED_OPPONENT);
+  b = AiSimEffectBackupIn(b, &gShiningSarcophagusSearchUsed, AI_SIM_SIZE_SHINING_SARCOPHAGUS_SEARCH_USED);
+  b = AiSimEffectBackupIn(b, &gSupremeKingsCastleBattleUsed, AI_SIM_SIZE_SUPREME_KINGS_CASTLE_BATTLE_USED);
+  b = AiSimEffectBackupIn(b, &gHermosChosenFusion, AI_SIM_SIZE_HERMOS_CHOSEN_FUSION);
+  b = AiSimEffectBackupIn(b, &gHermosRequiredType, AI_SIM_SIZE_HERMOS_REQUIRED_TYPE);
+  b = AiSimEffectBackupIn(b, &gGazeStampRow, AI_SIM_SIZE_GAZE_STAMP_ROW);
+  b = AiSimEffectBackupIn(b, &gGazeStampCol, AI_SIM_SIZE_GAZE_STAMP_COL);
+  b = AiSimEffectBackupIn(b, &gGazeStampId, AI_SIM_SIZE_GAZE_STAMP_ID);
+  b = AiSimEffectBackupIn(b, &gGazeStampTurnsLeft, AI_SIM_SIZE_GAZE_STAMP_TURNS_LEFT);
+  b = AiSimEffectBackupIn(b, &gVipersStampRow, AI_SIM_SIZE_VIPERS_STAMP_ROW);
+  b = AiSimEffectBackupIn(b, &gVipersStampCol, AI_SIM_SIZE_VIPERS_STAMP_COL);
+  b = AiSimEffectBackupIn(b, &gVipersStampId, AI_SIM_SIZE_VIPERS_STAMP_ID);
+  b = AiSimEffectBackupIn(b, gWeaponChangeSwapCells, AI_SIM_SIZE_WEAPON_CHANGE_SWAP_CELLS);
+  b = AiSimEffectBackupIn(b, &gWeaponChangeClearOnEndedFixed, AI_SIM_SIZE_WEAPON_CHANGE_CLEAR_ON_ENDED_FIXED);
 }

@@ -12,9 +12,9 @@ extern u16 gNewButtons;
 extern u16 gPressedButtons;
 
 /* 0 = none; 1 = no GY effects; 2 = no GY banish; 3 = no SS from GY. */
-static u8 sInscriptionMode APPEND_DATA = {0};
+extern u8 gInscriptionMode;
 /* Turns remaining after activation (activator turn + opponent turn ≈ 2). */
-static u8 sInscriptionTurnsLeft APPEND_DATA = {0};
+extern u8 gInscriptionTurnsLeft;
 
 #define INSCRIPTION_MODE_NO_GY_EFFECTS 1
 #define INSCRIPTION_MODE_NO_GY_BANISH 2
@@ -63,10 +63,10 @@ static u8 AiChoosesInscriptionMode(void)
 
 u8 GravekeepersInscription_GetActiveMode(void)
 {
-  if (sInscriptionTurnsLeft == 0)
+  if (gInscriptionTurnsLeft == 0)
     return 0;
 
-  return sInscriptionMode;
+  return gInscriptionMode;
 }
 
 u8 GravekeepersInscription_BlocksGraveyardEffects(void)
@@ -87,14 +87,14 @@ u8 GravekeepersInscription_BlocksSpecialSummonFromGraveyard(void)
 /* Wire from turn_effect_hooks End Phase (clear after opponent's turn). */
 void TryClearGravekeepersInscriptionEndPhase(void)
 {
-  if (sInscriptionTurnsLeft == 0)
+  if (gInscriptionTurnsLeft == 0)
     return;
 
-  if (sInscriptionTurnsLeft > 0)
-    sInscriptionTurnsLeft--;
+  if (gInscriptionTurnsLeft > 0)
+    gInscriptionTurnsLeft--;
 
-  if (sInscriptionTurnsLeft == 0)
-    sInscriptionMode = 0;
+  if (gInscriptionTurnsLeft == 0)
+    gInscriptionMode = 0;
 }
 
 static void GRAVEKEEPERS_INSCRIPTION_ResolveBody(void)
@@ -112,8 +112,8 @@ static void GRAVEKEEPERS_INSCRIPTION_ResolveBody(void)
   else
     mode = AiChoosesInscriptionMode();
 
-  sInscriptionMode = mode;
-  sInscriptionTurnsLeft = INSCRIPTION_DURATION_TURNS;
+  gInscriptionMode = mode;
+  gInscriptionTurnsLeft = INSCRIPTION_DURATION_TURNS;
 
   Duel_DestroyZone(spellZone, ACTIVE_DUELIST, TRUE);
 }
@@ -143,3 +143,11 @@ void GRAVEKEEPERS_INSCRIPTION_SelfCheck(void)
       ;
 }
 #endif
+
+/* Per-duel reset of the EWRAM state moved from APPEND_DATA (asm/ram_map_ewram.s). Called from
+ * InitBoard__Replacement (code_803F02C_hooks.c). Values are the old declared initialisers. */
+void GravekeepersInscription_ResetDuelState(void)
+{
+  gInscriptionMode = 0;
+  gInscriptionTurnsLeft = 0;
+}

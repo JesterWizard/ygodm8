@@ -12,7 +12,7 @@ void SetDuelFieldGfx(u8 field);
 extern int NumCardsInDeck(unsigned char);
 extern struct DuelDeck gDuelDecks[2];
 
-static u8 sSupremeKingsCastleBattleUsed APPEND_DATA = {0};
+extern u8 gSupremeKingsCastleBattleUsed;
 
 static const char sEvilHeroArchetypeName[] APPEND_RODATA = "Evil HERO";
 
@@ -128,7 +128,7 @@ u8 SupremeKingsCastle_IsActive(void)
 
 void SupremeKingsCastle_ClearOnTurnBoundary(void)
 {
-  sSupremeKingsCastleBattleUsed = FALSE;
+  gSupremeKingsCastleBattleUsed = FALSE;
 }
 
 static u8 IsEvilHeroMonster(u16 cardId)
@@ -180,7 +180,7 @@ void ApplySupremeKingsCastleBattleAtkBoost(void)
   u8 attackerRow;
   u8 attackerCol;
 
-  if (!SupremeKingsCastle_IsActive() || sSupremeKingsCastleBattleUsed)
+  if (!SupremeKingsCastle_IsActive() || gSupremeKingsCastleBattleUsed)
     return;
   if (!(sActionData.id == 1 || sActionData.id == 2 || sActionData.id == 4
         || sActionData.id == 5 || sActionData.id == 6))
@@ -218,7 +218,7 @@ void ApplySupremeKingsCastleBattleAtkBoost(void)
   *attackerAtk = Duel_ClampStat((u32)*attackerAtk + (u32)gCardInfo.level * 200);
   if (attackerZone != NULL && attackerZone->id == attackerCardId)
     (void)attackerZone;
-  sSupremeKingsCastleBattleUsed = TRUE;
+  gSupremeKingsCastleBattleUsed = TRUE;
   Duel_ShowEffectText(SUPREME_KINGS_CASTLE);
 }
 
@@ -243,3 +243,10 @@ void SUPREME_KINGS_CASTLE_SelfCheck(void)
       ;
 }
 #endif
+
+/* Per-duel reset of the EWRAM state moved from APPEND_DATA (asm/ram_map_ewram.s). Called from
+ * InitBoard__Replacement (code_803F02C_hooks.c). Values are the old declared initialisers. */
+void SupremeKingsCastle_ResetDuelState(void)
+{
+  gSupremeKingsCastleBattleUsed = 0;
+}

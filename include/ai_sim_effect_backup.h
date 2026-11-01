@@ -7,7 +7,7 @@
  * the duel state (sub_800EE24__Replacement) and restores them with it (sub_800EE94__Replacement), so a simulated run
  * leaves the real duel's tables as they were. Sum of the table sizes; the buffer is gAiSimEffectBackup in
  * asm/ram_map_ewram.s. tests/host/test_ai_sim_effect_backup.py pins these values against the ram map. */
-#define AI_SIM_EFFECT_BACKUP_BYTES 0x332
+#define AI_SIM_EFFECT_BACKUP_BYTES 0x3E4
 
 extern u8 gAiSimEffectBackup[AI_SIM_EFFECT_BACKUP_BYTES];
 

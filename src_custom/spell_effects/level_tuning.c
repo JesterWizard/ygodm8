@@ -7,8 +7,8 @@
 
 void UpdateDuelGfxExceptField(void);
 
-static struct DuelCard *sLevelTuningTarget APPEND_DATA = NULL;
-static u16 sLevelTuningTargetId APPEND_DATA = CARD_NONE;
+extern struct DuelCard *gLevelTuningTarget;
+extern u16 gLevelTuningTargetId;
 
 /* Attack-position summons keep isFaceUp=0 until end-of-turn flip. */
 static u8 MonsterIsFaceUp(struct DuelCard *zone)
@@ -35,13 +35,13 @@ void LevelTuning_ApplyToTarget(struct DuelCard *zone)
   if (!LevelTuning_CanTarget(zone))
     return;
 
-  sLevelTuningTarget = zone;
-  sLevelTuningTargetId = zone->id;
+  gLevelTuningTarget = zone;
+  gLevelTuningTargetId = zone->id;
 }
 
 void LevelTuning_ApplyLevelToCardInfo(const struct DuelCard *zone)
 {
-  if (zone != sLevelTuningTarget || zone == NULL || zone->id != sLevelTuningTargetId)
+  if (zone != gLevelTuningTarget || zone == NULL || zone->id != gLevelTuningTargetId)
     return;
 
   if (gCardInfo.level > 1)
@@ -50,8 +50,8 @@ void LevelTuning_ApplyLevelToCardInfo(const struct DuelCard *zone)
 
 void LevelTuning_ClearAtTurnBoundary(void)
 {
-  sLevelTuningTarget = NULL;
-  sLevelTuningTargetId = CARD_NONE;
+  gLevelTuningTarget = NULL;
+  gLevelTuningTargetId = CARD_NONE;
 }
 
 static u8 HasFaceUpMonster(void)
@@ -163,4 +163,12 @@ APPEND_TEXT void EffectLEVEL_TUNING(void)
 
   if (Duel_TryResolveSpellThroughTraps(LEVEL_TUNING, LEVEL_TUNING_ResolveBody) == DUEL_ACTION_BLOCKED)
     return;
+}
+
+/* Per-duel reset of the EWRAM state moved from APPEND_DATA (asm/ram_map_ewram.s). Called from
+ * InitBoard__Replacement (code_803F02C_hooks.c). Values are the old declared initialisers. */
+void LevelTuning_ResetDuelState(void)
+{
+  gLevelTuningTarget = NULL;
+  gLevelTuningTargetId = CARD_NONE;
 }

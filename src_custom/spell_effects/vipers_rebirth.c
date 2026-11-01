@@ -15,9 +15,9 @@ static const u8 sVipersRebirthPickLabels[] APPEND_RODATA = {
   DECK_MENU_PICK_LABEL_SELECT_CARD,
 };
 
-static u8 sVipersStampRow APPEND_DATA = {0xFF};
-static u8 sVipersStampCol APPEND_DATA = {0xFF};
-static u16 sVipersStampId APPEND_DATA = {CARD_NONE};
+extern u8 gVipersStampRow;
+extern u8 gVipersStampCol;
+extern u16 gVipersStampId;
 
 static u8 FixedDuelistForTurnDuelist(u8 turnDuelist)
 {
@@ -250,29 +250,29 @@ void VipersRebirth_StampSummonedZone(struct DuelCard *zone)
   if (!Duel_FindFixedMonsterZone(zone, &fixedRow, &fixedCol))
     return;
 
-  sVipersStampRow = fixedRow;
-  sVipersStampCol = fixedCol;
-  sVipersStampId = zone->id;
+  gVipersStampRow = fixedRow;
+  gVipersStampCol = fixedCol;
+  gVipersStampId = zone->id;
 }
 
 void TryApplyVipersRebirthEndPhase(void)
 {
   struct DuelCard *zone;
 
-  if (sVipersStampRow > PLAYER_MONSTER_ROW || sVipersStampCol >= MAX_ZONES_IN_ROW) {
-    sVipersStampRow = 0xFF;
-    sVipersStampCol = 0xFF;
-    sVipersStampId = CARD_NONE;
+  if (gVipersStampRow > PLAYER_MONSTER_ROW || gVipersStampCol >= MAX_ZONES_IN_ROW) {
+    gVipersStampRow = 0xFF;
+    gVipersStampCol = 0xFF;
+    gVipersStampId = CARD_NONE;
     return;
   }
 
-  zone = gFixedZones[sVipersStampRow][sVipersStampCol];
-  if (zone != NULL && zone->id == sVipersStampId && zone->id != CARD_NONE)
-    Duel_DestroyZone(zone, Duel_FixedDuelistForMonsterRow(sVipersStampRow), TRUE);
+  zone = gFixedZones[gVipersStampRow][gVipersStampCol];
+  if (zone != NULL && zone->id == gVipersStampId && zone->id != CARD_NONE)
+    Duel_DestroyZone(zone, Duel_FixedDuelistForMonsterRow(gVipersStampRow), TRUE);
 
-  sVipersStampRow = 0xFF;
-  sVipersStampCol = 0xFF;
-  sVipersStampId = CARD_NONE;
+  gVipersStampRow = 0xFF;
+  gVipersStampCol = 0xFF;
+  gVipersStampId = CARD_NONE;
 }
 
 APPEND_TEXT void EffectVIPERS_REBIRTH(void)
@@ -286,4 +286,13 @@ APPEND_TEXT void EffectVIPERS_REBIRTH(void)
   if (Duel_TryResolveSpellThroughTraps(VIPERS_REBIRTH, VIPERS_REBIRTH_ResolveBody)
       == DUEL_ACTION_BLOCKED)
     return;
+}
+
+/* Per-duel reset of the EWRAM state moved from APPEND_DATA (asm/ram_map_ewram.s). Called from
+ * InitBoard__Replacement (code_803F02C_hooks.c). Values are the old declared initialisers. */
+void VipersRebirth_ResetDuelState(void)
+{
+  gVipersStampRow = 0xFF;
+  gVipersStampCol = 0xFF;
+  gVipersStampId = CARD_NONE;
 }

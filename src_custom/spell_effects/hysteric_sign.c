@@ -19,7 +19,7 @@ extern u16 gPressedButtons;
 #define HYSTERIC_SIGN_END_PHASE_SEARCH_COUNT 3
 
 static const char sHarpieName[] APPEND_RODATA = "Harpie";
-static u8 sHystericSignPendingDuelistMask APPEND_DATA = {0};
+extern u8 gHystericSignPendingDuelistMask;
 
 static u8 FixedDuelistForTurnDuelist(u8 turnDuelist)
 {
@@ -58,7 +58,7 @@ void HystericSign_NotifySentFromHandOrField(u8 fixedDuelist, u16 cardId)
   if (fixedDuelist > DUEL_OPPONENT || cardId != HYSTERIC_SIGN)
     return;
 
-  sHystericSignPendingDuelistMask |= 1 << fixedDuelist;
+  gHystericSignPendingDuelistMask |= 1 << fixedDuelist;
 }
 
 static u16 FindDifferentHarpieInDeck(u8 fixedDuelist, const u16 *pickedIds, u8 pickedCount)
@@ -107,10 +107,10 @@ void HystericSign_TryResolveEndPhase(void)
   u8 fixedDuelist;
 
   for (fixedDuelist = DUEL_PLAYER; fixedDuelist <= DUEL_OPPONENT; fixedDuelist++) {
-    if (!(sHystericSignPendingDuelistMask & (1 << fixedDuelist)))
+    if (!(gHystericSignPendingDuelistMask & (1 << fixedDuelist)))
       continue;
 
-    sHystericSignPendingDuelistMask &= ~(1 << fixedDuelist);
+    gHystericSignPendingDuelistMask &= ~(1 << fixedDuelist);
     AddDifferentHarpieCardsFromDeck(fixedDuelist);
   }
 
@@ -285,3 +285,10 @@ void HYSTERIC_SIGN_SelfCheck(void)
       ;
 }
 #endif
+
+/* Per-duel reset of the EWRAM state moved from APPEND_DATA (asm/ram_map_ewram.s). Called from
+ * InitBoard__Replacement (code_803F02C_hooks.c). Values are the old declared initialisers. */
+void HystericSign_ResetDuelState(void)
+{
+  gHystericSignPendingDuelistMask = 0;
+}

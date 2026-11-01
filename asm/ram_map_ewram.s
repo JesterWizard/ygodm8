@@ -914,6 +914,100 @@ _kernel_malloc_ewram gSuppressFutureFusionLink, 1
 @ spell_effects/gadget_box.c: sGadgetBoxTokenControllers (20 bytes). AI backup.
 _kernel_malloc_ewram_array gGadgetBoxTokenControllers, 20
 
+@ -- Moved from APPEND_DATA (ROM, writes lost) to EWRAM, batch D: remaining spell_effects. Every entry is
+@ per-duel and reset in InitBoard__Replacement (code_803F02C_hooks.c) through the owning file's *_ResetDuelState.
+@ Old initialisers: the 0xFF controller/stamp sentinels are the only non-zero ones; CARD_NONE, NULL and FALSE
+@ are zero. morphtronic_converter.c sMorphConverterExcludeId stays in APPEND_DATA (never written).
+
+@ spell_effects/generation_next.c: sGenerationNextLockedCardId (2 bytes). AI backup.
+_kernel_malloc_ewram gGenerationNextLockedCardId, 2
+@ spell_effects/gravekeepers_inscription.c: sInscriptionMode (1 bytes). AI backup.
+_kernel_malloc_ewram gInscriptionMode, 1
+@ spell_effects/gravekeepers_inscription.c: sInscriptionTurnsLeft (1 bytes). AI backup.
+_kernel_malloc_ewram gInscriptionTurnsLeft, 1
+@ spell_effects/harpie_lady_phoenix_formation.c: sPhoenixMaxTargets (1 bytes). AI backup.
+_kernel_malloc_ewram gPhoenixMaxTargets, 1
+@ spell_effects/harpie_lady_phoenix_formation.c: sPhoenixDestroyed (1 bytes). AI backup.
+_kernel_malloc_ewram gPhoenixDestroyed, 1
+@ spell_effects/harpie_lady_phoenix_formation.c: sPhoenixHighestAtk (2 bytes). AI backup.
+_kernel_malloc_ewram gPhoenixHighestAtk, 2
+@ spell_effects/harpie_lady_phoenix_formation.c: sPhoenixPicking (1 bytes). AI backup.
+_kernel_malloc_ewram gPhoenixPicking, 1
+@ spell_effects/harpies_hunting_ground.c: sHarpiesHuntingGroundSummonController (1 bytes). AI backup.
+_kernel_malloc_ewram gHarpiesHuntingGroundSummonController, 1
+@ spell_effects/hysteric_sign.c: sHystericSignPendingDuelistMask (1 bytes). AI backup.
+_kernel_malloc_ewram gHystericSignPendingDuelistMask, 1
+@ spell_effects/infected_mail.c: sInfectedMailDirectAttackTarget (4 bytes). AI backup.
+_kernel_malloc_ewram gInfectedMailDirectAttackTarget, 4
+@ spell_effects/infected_mail.c: sInfectedMailDirectAttackTargetId (2 bytes). AI backup.
+_kernel_malloc_ewram gInfectedMailDirectAttackTargetId, 2
+@ spell_effects/instant_contact.c: sInstantContactStampedCardIds[20] (40 bytes). AI backup.
+_kernel_malloc_ewram_array gInstantContactStampedCardIds, 40
+@ spell_effects/instant_fusion.c: sInstantFusionStampedCardIds[20] (40 bytes). AI backup.
+_kernel_malloc_ewram_array gInstantFusionStampedCardIds, 40
+@ spell_effects/level_tuning.c: sLevelTuningTarget (4 bytes). AI backup.
+_kernel_malloc_ewram gLevelTuningTarget, 4
+@ spell_effects/level_tuning.c: sLevelTuningTargetId (2 bytes). AI backup.
+_kernel_malloc_ewram gLevelTuningTargetId, 2
+@ spell_effects/light_barrier.c: sLightBarrierNegated[2] (2 bytes). AI backup.
+_kernel_malloc_ewram_array gLightBarrierNegated, 2
+@ spell_effects/light_force.c: sLightForceNegated[2] (2 bytes). AI backup.
+_kernel_malloc_ewram_array gLightForceNegated, 2
+@ spell_effects/light_force.c: sLightForceSpecialSummonLocked[2] (2 bytes). AI backup.
+_kernel_malloc_ewram_array gLightForceSpecialSummonLocked, 2
+@ spell_effects/molting_escape.c: sMoltingEscapeBoostCells[20] (20 bytes). AI backup.
+_kernel_malloc_ewram_array gMoltingEscapeBoostCells, 20
+@ spell_effects/nephe_shaddoll_fusion.c: sNepheReqRow (1 bytes). AI backup.
+_kernel_malloc_ewram gNepheReqRow, 1
+@ spell_effects/nephe_shaddoll_fusion.c: sNepheReqCol (1 bytes). AI backup.
+_kernel_malloc_ewram gNepheReqCol, 1
+@ spell_effects/nephe_shaddoll_fusion.c: sNepheReqSet (1 bytes). AI backup.
+_kernel_malloc_ewram gNepheReqSet, 1
+@ spell_effects/neutron_blast.c: sNeutronBlastAttacksUsed (1 bytes). AI backup.
+_kernel_malloc_ewram gNeutronBlastAttacksUsed, 1
+@ spell_effects/neutron_blast.c: sNeutronBlastBlockOppEffects (1 bytes). AI backup.
+_kernel_malloc_ewram gNeutronBlastBlockOppEffects, 1
+@ spell_effects/over_destiny.c: sOverDestinyStampRow (1 bytes). AI backup.
+_kernel_malloc_ewram gOverDestinyStampRow, 1
+@ spell_effects/over_destiny.c: sOverDestinyStampCol (1 bytes). AI backup.
+_kernel_malloc_ewram gOverDestinyStampCol, 1
+@ spell_effects/over_destiny.c: sOverDestinyStampId (2 bytes). AI backup.
+_kernel_malloc_ewram gOverDestinyStampId, 2
+@ spell_effects/pandemonium.c: sPandemoniumSearchMaxLevel (2 bytes). AI backup.
+_kernel_malloc_ewram gPandemoniumSearchMaxLevel, 2
+@ spell_effects/parallel_world_fusion.c: sParallelWorldFusionSpecialSummonLock (1 bytes). AI backup.
+_kernel_malloc_ewram gParallelWorldFusionSpecialSummonLock, 1
+@ spell_effects/second_coin_toss.c: sSecondCoinTossUsedPlayer (1 bytes). AI backup.
+_kernel_malloc_ewram gSecondCoinTossUsedPlayer, 1
+@ spell_effects/second_coin_toss.c: sSecondCoinTossUsedOpponent (1 bytes). AI backup.
+_kernel_malloc_ewram gSecondCoinTossUsedOpponent, 1
+@ spell_effects/shining_sarcophagus.c: sShiningSarcophagusSearchUsed (1 bytes). AI backup.
+_kernel_malloc_ewram gShiningSarcophagusSearchUsed, 1
+@ spell_effects/supreme_kings_castle.c: sSupremeKingsCastleBattleUsed (1 bytes). AI backup.
+_kernel_malloc_ewram gSupremeKingsCastleBattleUsed, 1
+@ spell_effects/the_claw_of_hermos.c: sHermosChosenFusion (2 bytes). AI backup.
+_kernel_malloc_ewram gHermosChosenFusion, 2
+@ spell_effects/the_claw_of_hermos.c: sHermosRequiredType (1 bytes). AI backup.
+_kernel_malloc_ewram gHermosRequiredType, 1
+@ spell_effects/the_gaze_of_timaeus.c: sGazeStampRow (1 bytes). AI backup.
+_kernel_malloc_ewram gGazeStampRow, 1
+@ spell_effects/the_gaze_of_timaeus.c: sGazeStampCol (1 bytes). AI backup.
+_kernel_malloc_ewram gGazeStampCol, 1
+@ spell_effects/the_gaze_of_timaeus.c: sGazeStampId (2 bytes). AI backup.
+_kernel_malloc_ewram gGazeStampId, 2
+@ spell_effects/the_gaze_of_timaeus.c: sGazeStampTurnsLeft (1 bytes). AI backup.
+_kernel_malloc_ewram gGazeStampTurnsLeft, 1
+@ spell_effects/vipers_rebirth.c: sVipersStampRow (1 bytes). AI backup.
+_kernel_malloc_ewram gVipersStampRow, 1
+@ spell_effects/vipers_rebirth.c: sVipersStampCol (1 bytes). AI backup.
+_kernel_malloc_ewram gVipersStampCol, 1
+@ spell_effects/vipers_rebirth.c: sVipersStampId (2 bytes). AI backup.
+_kernel_malloc_ewram gVipersStampId, 2
+@ spell_effects/weapon_change.c: sWeaponChangeSwapCells[20] (20 bytes). AI backup.
+_kernel_malloc_ewram_array gWeaponChangeSwapCells, 20
+@ spell_effects/weapon_change.c: sWeaponChangeClearOnEndedFixed (1 bytes). AI backup.
+_kernel_malloc_ewram gWeaponChangeClearOnEndedFixed, 1
+
 @ -- AI simulation effect-table backup (src_custom/ai_sim_effect_backup.c) ----------
 @ Saved by sub_800EE24__Replacement and restored by sub_800EE94__Replacement, once per candidate, so a simulated
 @ effect run does not change the real duel's effect tables. Layout (byte offsets in this order):
@@ -936,6 +1030,7 @@ _kernel_malloc_ewram_array gGadgetBoxTokenControllers, 20
 @   gCyberSlashPendingController 1, gCyberSlashPendingCardId 2, gCyberSlashPendingFixedRow 1, gCyberSlashPendingCol 1,
 @   gArmedDragonLv7Pending 1, gConductorProtectOptUsed 1.
 @   then batch C state (spell_effects, see the batch C block above): gDrillLockActive 1, gDrillLockedCardId 2, gDrillLockedFixedRow 1, gDrillLockedFixedCol 1, gAncientGearFactoryRevealId 2, gAromaGardenBoostMaskPlayer 1, gAromaGardenBoostMaskOpponent 1, gAromaGardenBoostTurnsLeft 1, gAromaGardenBoostController 1, gBerserkerSoulDirectDamageFlag 1, gCelestialSwordLeaveBanishCount 1, gCelestialSwordLeaveController 1, gChainSummoningExtraPending 1, gChickenGameIgnitionNoResponse 1, gColdWaveLockController 1, gColdWaveLockActive 1, gColosseumPendingDeckSummonController 1, gContactGateFusionOnlyLock 1, gContactGateFusionReturnController 1, gCyberneticZoneCardId 2, gCyberneticZoneFixedDuelist 1, gCyberneticZonePhase 1, gCyberneticZoneBoardCell 2, gDarkFusionProtectedMaskOpponentRow 1, gDarkFusionProtectedMaskPlayerRow 1, gDarkMagicalCircleTriggerOwner 1, gDarkMagicianCircleTriggerOwner 1, gCapsuleBanishedCard 20, gEnEngageNeoSpaceFusionOnlyLock 1, gEvilAssaultExtraDeckHeroOnlyLock 1, gEvilAssaultSentToGyThisTurn 1, gEvilAssaultGyUsedThisTurn 1, gFlavianDeckSummonMask 1, gFlavianBattleProtectedZone 4, gFlavianBattleProtectedId 2, gForbiddenChaliceNegated 20, gForbiddenDressProtection 20, gForbiddenLanceSpellTrapImmunity 20, gFusionDeploymentFusionOnlyLock 1, gFusionDestinyDestroyStamps 20, gFusionDestinyStampedCardIds 40, gFusionDestinyDarkHeroSpecialSummonLock 1, gGadgetBoxTokenControllers 20.
-@ Total 0x332 = 818 bytes; the module asserts each size against these constants (tests/host).
-.set AI_SIM_EFFECT_BACKUP_BYTES, 0x332
+@   then batch D state (remaining spell_effects, see the batch D block above): gGenerationNextLockedCardId 2, gInscriptionMode 1, gInscriptionTurnsLeft 1, gPhoenixMaxTargets 1, gPhoenixDestroyed 1, gPhoenixHighestAtk 2, gPhoenixPicking 1, gHarpiesHuntingGroundSummonController 1, gHystericSignPendingDuelistMask 1, gInfectedMailDirectAttackTarget 4, gInfectedMailDirectAttackTargetId 2, gInstantContactStampedCardIds 40, gInstantFusionStampedCardIds 40, gLevelTuningTarget 4, gLevelTuningTargetId 2, gLightBarrierNegated 2, gLightForceNegated 2, gLightForceSpecialSummonLocked 2, gMoltingEscapeBoostCells 20, gNepheReqRow 1, gNepheReqCol 1, gNepheReqSet 1, gNeutronBlastAttacksUsed 1, gNeutronBlastBlockOppEffects 1, gOverDestinyStampRow 1, gOverDestinyStampCol 1, gOverDestinyStampId 2, gPandemoniumSearchMaxLevel 2, gParallelWorldFusionSpecialSummonLock 1, gSecondCoinTossUsedPlayer 1, gSecondCoinTossUsedOpponent 1, gShiningSarcophagusSearchUsed 1, gSupremeKingsCastleBattleUsed 1, gHermosChosenFusion 2, gHermosRequiredType 1, gGazeStampRow 1, gGazeStampCol 1, gGazeStampId 2, gGazeStampTurnsLeft 1, gVipersStampRow 1, gVipersStampCol 1, gVipersStampId 2, gWeaponChangeSwapCells 20, gWeaponChangeClearOnEndedFixed 1.
+@ Total 0x3E4 = 996 bytes; the module asserts each size against these constants (tests/host).
+.set AI_SIM_EFFECT_BACKUP_BYTES, 0x3E4
 _kernel_malloc_ewram_array gAiSimEffectBackup, AI_SIM_EFFECT_BACKUP_BYTES

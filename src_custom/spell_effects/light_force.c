@@ -14,8 +14,8 @@
 void UpdateDuelGfxExceptField(void);
 
 static const char sArcanaForceArchetypeName[] APPEND_RODATA = "Arcana Force";
-static u8 sLightForceNegated[2] APPEND_DATA = {FALSE, FALSE};
-static u8 sLightForceSpecialSummonLocked[2] APPEND_DATA = {FALSE, FALSE};
+extern u8 gLightForceNegated[2];
+extern u8 gLightForceSpecialSummonLocked[2];
 
 static const u8 sLightForcePickLabels[] APPEND_RODATA = {
   DECK_MENU_PICK_LABEL_DETAILS,
@@ -56,7 +56,7 @@ u8 LightForce_IsNegatedForDuelist(u8 fixedDuelist)
   if (fixedDuelist != DUEL_PLAYER && fixedDuelist != DUEL_OPPONENT)
     return FALSE;
 
-  return sLightForceNegated[fixedDuelist];
+  return gLightForceNegated[fixedDuelist];
 }
 
 void LightForce_ResolveStandbyCoin(u8 fixedDuelist, u8 heads)
@@ -65,11 +65,11 @@ void LightForce_ResolveStandbyCoin(u8 fixedDuelist, u8 heads)
     return;
 
   if (Duel_FindBackrowCard(fixedDuelist, LIGHT_BARRIER, TRUE) != NULL) {
-    sLightForceNegated[fixedDuelist] = FALSE;
+    gLightForceNegated[fixedDuelist] = FALSE;
     return;
   }
 
-  sLightForceNegated[fixedDuelist] =
+  gLightForceNegated[fixedDuelist] =
       LightForce_IsActiveForDuelist(fixedDuelist) && !heads;
 }
 
@@ -78,13 +78,13 @@ u8 LightForce_BlocksSpecialSummon(u8 fixedDuelist, u16 cardId)
   if (fixedDuelist != DUEL_PLAYER && fixedDuelist != DUEL_OPPONENT)
     return FALSE;
 
-  return sLightForceSpecialSummonLocked[fixedDuelist] && !IsArcanaForceMonster(cardId);
+  return gLightForceSpecialSummonLocked[fixedDuelist] && !IsArcanaForceMonster(cardId);
 }
 
 void LightForce_ClearTurnState(void)
 {
-  sLightForceSpecialSummonLocked[DUEL_PLAYER] = FALSE;
-  sLightForceSpecialSummonLocked[DUEL_OPPONENT] = FALSE;
+  gLightForceSpecialSummonLocked[DUEL_PLAYER] = FALSE;
+  gLightForceSpecialSummonLocked[DUEL_OPPONENT] = FALSE;
 }
 
 void ApplyLightForceFairyStatBoostForZone(struct DuelCard *zone)
@@ -350,7 +350,7 @@ static void ResolveLightForceIgnition(struct DuelCard *zone)
     return;
 
   SearchTwoArcanaForce();
-  sLightForceSpecialSummonLocked[FixedDuelistForTurnDuelist(ACTIVE_DUELIST)] = TRUE;
+  gLightForceSpecialSummonLocked[FixedDuelistForTurnDuelist(ACTIVE_DUELIST)] = TRUE;
   zone->effectUsedThisTurn = TRUE;
   UpdateDuelGfxExceptField();
 }
@@ -405,3 +405,15 @@ void LIGHT_FORCE_SelfCheck(void)
       ;
 }
 #endif
+
+/* Per-duel reset of the EWRAM state moved from APPEND_DATA (asm/ram_map_ewram.s). Called from
+ * InitBoard__Replacement (code_803F02C_hooks.c). Values are the old declared initialisers. */
+void LightForce_ResetDuelState(void)
+{
+  u32 i;
+
+  for (i = 0; i < 2; i++)
+    gLightForceNegated[i] = FALSE;
+  for (i = 0; i < 2; i++)
+    gLightForceSpecialSummonLocked[i] = FALSE;
+}
