@@ -62,19 +62,19 @@ void ResolveCoffinSellerBattleEffect(void);
 void ResolveYubelAttackedReflectEffect(void);
 void FinishGraveyardDrawBattleResolve(void);
 
-static struct {
+struct CallOfTheHauntedAttackResume {
   u8 valid;
   u8 isDirect;
   u8 attackerRow;
   u8 attackerCol;
   u8 defenderRow;
   u8 defenderCol;
-} sAttackResume APPEND_DATA = {0};
-
-static u8 sRevivedMonsterTurnCol APPEND_DATA = 0xFF;
-static u8 sAttackTollAlreadyPaid APPEND_DATA = FALSE;
-static u8 sAiResimulateAttackerRow APPEND_DATA = 0xFF;
-static u8 sAiResimulateAttackerCol APPEND_DATA = 0xFF;
+};
+extern struct CallOfTheHauntedAttackResume gCallOfTheHauntedAttackResume;
+extern u8 gRevivedMonsterTurnCol;
+extern u8 gAttackTollAlreadyPaid;
+extern u8 gAiResimulateAttackerRow;
+extern u8 gAiResimulateAttackerCol;
 
 void CallOfTheHauntedRequestAiResimulate(void)
 {
@@ -82,19 +82,19 @@ void CallOfTheHauntedRequestAiResimulate(void)
     return;
 
   gAiResimulateAfterCallOfTheHaunted = TRUE;
-  sAiResimulateAttackerRow = sAI_Command.zone1Position >> 4;
-  sAiResimulateAttackerCol = sAI_Command.zone1Position & 0xF;
-  sAttackResume.valid = FALSE;
+  gAiResimulateAttackerRow = sAI_Command.zone1Position >> 4;
+  gAiResimulateAttackerCol = sAI_Command.zone1Position & 0xF;
+  gCallOfTheHauntedAttackResume.valid = FALSE;
 }
 
 void CallOfTheHauntedUnlockAiAttackerAfterTrap(void)
 {
   struct DuelCard *zone;
 
-  if (sAiResimulateAttackerRow != 0xFF) {
-    zone = gTurnZones[sAiResimulateAttackerRow][sAiResimulateAttackerCol];
-    sAiResimulateAttackerRow = 0xFF;
-    sAiResimulateAttackerCol = 0xFF;
+  if (gAiResimulateAttackerRow != 0xFF) {
+    zone = gTurnZones[gAiResimulateAttackerRow][gAiResimulateAttackerCol];
+    gAiResimulateAttackerRow = 0xFF;
+    gAiResimulateAttackerCol = 0xFF;
   } else if (GetTypeGroup(gTrapEffectData.originCardId) == TYPE_GROUP_MONSTER) {
     zone = gTurnZones[gTrapEffectData.originRow][gTrapEffectData.originCol];
   } else {
@@ -106,26 +106,26 @@ void CallOfTheHauntedUnlockAiAttackerAfterTrap(void)
 }
 void MarkCallOfTheHauntedAttackTollPaid(void)
 {
-  sAttackTollAlreadyPaid = TRUE;
+  gAttackTollAlreadyPaid = TRUE;
 }
 
 void NoteCallOfTheHauntedRevivedMonster(u8 turnCol)
 {
-  sRevivedMonsterTurnCol = turnCol;
+  gRevivedMonsterTurnCol = turnCol;
 }
 
 u8 CallOfTheHauntedRedirectsDirectAttack(u8 *defenderFixedCol)
 {
   struct DuelCard *zone;
 
-  if (defenderFixedCol == NULL || sRevivedMonsterTurnCol == 0xFF)
+  if (defenderFixedCol == NULL || gRevivedMonsterTurnCol == 0xFF)
     return FALSE;
 
-  zone = gTurnZones[INACTIVE_DUELIST_MONSTER_ROW][sRevivedMonsterTurnCol];
+  zone = gTurnZones[INACTIVE_DUELIST_MONSTER_ROW][gRevivedMonsterTurnCol];
   if (zone->id == CARD_NONE)
     return FALSE;
 
-  *defenderFixedCol = sRevivedMonsterTurnCol;
+  *defenderFixedCol = gRevivedMonsterTurnCol;
   return TRUE;
 }
 
@@ -161,19 +161,19 @@ void PrepareCallOfTheHauntedAttackResume(struct DuelCard *attacker,
   if (!FindTurnZoneForCard(attacker, &row, &col))
     return;
 
-  sAttackResume.valid = TRUE;
-  sAttackResume.attackerRow = row;
-  sAttackResume.attackerCol = col;
+  gCallOfTheHauntedAttackResume.valid = TRUE;
+  gCallOfTheHauntedAttackResume.attackerRow = row;
+  gCallOfTheHauntedAttackResume.attackerCol = col;
 
   if (defender != NULL && defender->id != CARD_NONE
       && FindTurnZoneForCard(defender, &row, &col)) {
-    sAttackResume.isDirect = FALSE;
-    sAttackResume.defenderRow = row;
-    sAttackResume.defenderCol = col;
+    gCallOfTheHauntedAttackResume.isDirect = FALSE;
+    gCallOfTheHauntedAttackResume.defenderRow = row;
+    gCallOfTheHauntedAttackResume.defenderCol = col;
     return;
   }
 
-  sAttackResume.isDirect = TRUE;
+  gCallOfTheHauntedAttackResume.isDirect = TRUE;
 }
 
 void SaveCallOfTheHauntedAttackResume(void)
@@ -183,15 +183,15 @@ void SaveCallOfTheHauntedAttackResume(void)
   u8 row3;
   u8 col3;
 
-  sAttackResume.valid = TRUE;
-  sAttackResume.attackerRow = gTrapEffectData.originRow;
-  sAttackResume.attackerCol = gTrapEffectData.originCol;
+  gCallOfTheHauntedAttackResume.valid = TRUE;
+  gCallOfTheHauntedAttackResume.attackerRow = gTrapEffectData.originRow;
+  gCallOfTheHauntedAttackResume.attackerCol = gTrapEffectData.originCol;
 
   if (WhoseTurn() == DUEL_PLAYER
       && gTrapEffectData.originRow == gDuelCursor.currentY
       && gTrapEffectData.originCol == gDuelCursor.currentX
       && gDuelCursor.currentY == ACTIVE_DUELIST_MONSTER_ROW) {
-    sAttackResume.isDirect = TRUE;
+    gCallOfTheHauntedAttackResume.isDirect = TRUE;
     return;
   }
 
@@ -199,9 +199,9 @@ void SaveCallOfTheHauntedAttackResume(void)
       && gTrapEffectData.originRow == gDuelCursor.destY
       && gTrapEffectData.originCol == gDuelCursor.destX
       && gDuelCursor.currentY == INACTIVE_DUELIST_MONSTER_ROW) {
-    sAttackResume.isDirect = FALSE;
-    sAttackResume.defenderRow = gDuelCursor.currentY;
-    sAttackResume.defenderCol = gDuelCursor.currentX;
+    gCallOfTheHauntedAttackResume.isDirect = FALSE;
+    gCallOfTheHauntedAttackResume.defenderRow = gDuelCursor.currentY;
+    gCallOfTheHauntedAttackResume.defenderCol = gDuelCursor.currentX;
     return;
   }
 
@@ -214,13 +214,13 @@ void SaveCallOfTheHauntedAttackResume(void)
       && row3 == INACTIVE_DUELIST_MONSTER_ROW
       && col3 < MAX_ZONES_IN_ROW
       && gTurnZones[row3][col3]->id != CARD_NONE) {
-    sAttackResume.isDirect = FALSE;
-    sAttackResume.defenderRow = row3;
-    sAttackResume.defenderCol = col3;
+    gCallOfTheHauntedAttackResume.isDirect = FALSE;
+    gCallOfTheHauntedAttackResume.defenderRow = row3;
+    gCallOfTheHauntedAttackResume.defenderCol = col3;
     return;
   }
 
-  sAttackResume.isDirect = TRUE;
+  gCallOfTheHauntedAttackResume.isDirect = TRUE;
 }
 
 static u8 FixedColForZone(struct DuelCard *zone, u8 fixedRow)
@@ -262,14 +262,14 @@ static u8 SoleMonsterRedirectsAttack(u8 *defenderTurnCol)
 
 static u8 ShouldRedirectToRevivedMonster(u8 *defenderTurnCol)
 {
-  u8 revivedCol = sRevivedMonsterTurnCol;
+  u8 revivedCol = gRevivedMonsterTurnCol;
 
   if (defenderTurnCol == NULL)
     return FALSE;
 
   if (revivedCol != 0xFF
       && gTurnZones[INACTIVE_DUELIST_MONSTER_ROW][revivedCol]->id != CARD_NONE) {
-    if (sAttackResume.isDirect) {
+    if (gCallOfTheHauntedAttackResume.isDirect) {
       *defenderTurnCol = revivedCol;
       return TRUE;
     }
@@ -282,8 +282,8 @@ static u8 ShouldRedirectToRevivedMonster(u8 *defenderTurnCol)
 
 static u8 TryPayResumeAttackToll(void)
 {
-  if (sAttackTollAlreadyPaid) {
-    sAttackTollAlreadyPaid = FALSE;
+  if (gAttackTollAlreadyPaid) {
+    gAttackTollAlreadyPaid = FALSE;
     return IsDuelOver() != TRUE;
   }
 
@@ -309,13 +309,13 @@ void TryResumeInterruptedAttackAfterCallOfTheHaunted(void)
   struct DuelCard *attacker;
   struct DuelCard *defender;
 
-  if (!sAttackResume.valid)
+  if (!gCallOfTheHauntedAttackResume.valid)
     return;
 
   if (IsDuelOver() == TRUE)
     return;
 
-  attacker = gTurnZones[sAttackResume.attackerRow][sAttackResume.attackerCol];
+  attacker = gTurnZones[gCallOfTheHauntedAttackResume.attackerRow][gCallOfTheHauntedAttackResume.attackerCol];
   if (attacker->id == CARD_NONE)
     return;
 
@@ -326,8 +326,8 @@ void TryResumeInterruptedAttackAfterCallOfTheHaunted(void)
   if (!TryPayResumeAttackToll())
     return;
 
-  gTrapEffectData.originRow = sAttackResume.attackerRow;
-  gTrapEffectData.originCol = sAttackResume.attackerCol;
+  gTrapEffectData.originRow = gCallOfTheHauntedAttackResume.attackerRow;
+  gTrapEffectData.originCol = gCallOfTheHauntedAttackResume.attackerCol;
   gTrapEffectData.originCardId = attacker->id;
   if (TryNegateDeclaredAttackWithCyberBarrierDragon()) {
     sub_801BC00();
@@ -335,7 +335,7 @@ void TryResumeInterruptedAttackAfterCallOfTheHaunted(void)
     return;
   }
 
-  isDirect = sAttackResume.isDirect;
+  isDirect = gCallOfTheHauntedAttackResume.isDirect;
 
   if (ShouldRedirectToRevivedMonster(&defenderTurnCol)) {
     defender = gTurnZones[INACTIVE_DUELIST_MONSTER_ROW][defenderTurnCol];
@@ -358,7 +358,7 @@ void TryResumeInterruptedAttackAfterCallOfTheHaunted(void)
         : FixedColForZone(attacker, OPPONENT_MONSTER_ROW);
     PerformDirectAttackOrRedirectToEmbodimentOfApophis(attackerFixedCol);
   } else {
-    defender = gTurnZones[sAttackResume.defenderRow][sAttackResume.defenderCol];
+    defender = gTurnZones[gCallOfTheHauntedAttackResume.defenderRow][gCallOfTheHauntedAttackResume.defenderCol];
     if (defender->id == CARD_NONE)
       return;
 
@@ -377,8 +377,8 @@ void TryResumeInterruptedAttackAfterCallOfTheHaunted(void)
     SetAttackAction(playerCol, opponentCol);
   }
 
-  sAttackResume.valid = FALSE;
-  sRevivedMonsterTurnCol = 0xFF;
+  gCallOfTheHauntedAttackResume.valid = FALSE;
+  gRevivedMonsterTurnCol = 0xFF;
 
   TrapWindow_RunAttackPassThrough();
   TryApplyElementalHeroCoreAtkDouble();
@@ -393,7 +393,7 @@ void TryResumeInterruptedAttackAfterCallOfTheHaunted(void)
   TryUnlockElementalHeroWildedgeForNextAttack(
       attacker,
       isDirect ? NULL
-               : gTurnZones[sAttackResume.defenderRow][sAttackResume.defenderCol]);
+               : gTurnZones[gCallOfTheHauntedAttackResume.defenderRow][gCallOfTheHauntedAttackResume.defenderCol]);
   TryUnlockTyrantWingForSecondAttack(attacker);
   TryUnlockUnk4MarkedExtraAttack(attacker);
   sub_801BC00();
@@ -415,4 +415,14 @@ void TryResumeInterruptedAttackAfterCallOfTheHaunted(void)
   ResolveElementalHeroCoreBattledEffect();
   ResolveElementalHeroIceEdgeBattleEffect();
   ResolveYubelAttackedReflectEffect();
+}
+
+/* Duel start (InitBoard__Replacement): no revived monster, toll, or AI re-simulation is pending. */
+void CallOfTheHaunted_ResetDuelState(void)
+{
+  gCallOfTheHauntedAttackResume.valid = FALSE;
+  gRevivedMonsterTurnCol = 0xFF;
+  gAttackTollAlreadyPaid = FALSE;
+  gAiResimulateAttackerRow = 0xFF;
+  gAiResimulateAttackerCol = 0xFF;
 }

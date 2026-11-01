@@ -283,15 +283,15 @@ static u16 PickFromCandidates(
   return pickedAction;
 }
 
-static u8 sAiWasPlayerTurn APPEND_DATA = TRUE;
+extern u8 gAiWasPlayerTurn;
 
 static void AiDecision_TrackOpponentTurn(void) {
-  if (sAiWasPlayerTurn && WhoseTurn() == DUEL_OPPONENT) {
+  if (gAiWasPlayerTurn && WhoseTurn() == DUEL_OPPONENT) {
     AiMemory_OnOpponentTurnStart();
-    sAiWasPlayerTurn = FALSE;
+    gAiWasPlayerTurn = FALSE;
   }
   if (WhoseTurn() == DUEL_PLAYER)
-    sAiWasPlayerTurn = TRUE;
+    gAiWasPlayerTurn = TRUE;
 }
 
 static void AiDecision_BuildMinimalContext(struct AiDecisionContext *ctx) {
@@ -553,3 +553,9 @@ u16 AiDecision_PickAction(void) {
 }
 
 void AiApplyModifiers(struct AiDecisionContext *ctx);
+
+/* Duel start (InitBoard__Replacement): the duel starts on the player's turn. */
+void AiDecision_ResetDuelState(void)
+{
+  gAiWasPlayerTurn = TRUE;
+}

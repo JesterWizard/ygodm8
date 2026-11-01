@@ -4,7 +4,7 @@
 #include "duel_helpers.h"
 #include "tour_of_doom.h"
 
-static u8 sTourOfDoomPendingBlockFixed APPEND_DATA = {0xFF};
+extern u8 gTourOfDoomPendingBlockFixed;
 
 static void ActivateTOUR_OF_DOOMZone(struct DuelCard *zone)
 {
@@ -28,9 +28,9 @@ void TryApplyTourOfDoomStandby(void)
     return;
 
   /* Pending coin result: block NS/Flip for that controller's turn. */
-  if (sTourOfDoomPendingBlockFixed == WhoseTurn()) {
+  if (gTourOfDoomPendingBlockFixed == WhoseTurn()) {
     gTurnDuelistBattleState[ACTIVE_DUELIST]->summoningBlocked = 1;
-    sTourOfDoomPendingBlockFixed = 0xFF;
+    gTourOfDoomPendingBlockFixed = 0xFF;
   }
 
   for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
@@ -44,12 +44,18 @@ void TryApplyTourOfDoomStandby(void)
 
     if (heads) {
       /* Opp cannot NS/Flip until their EP → block on their next Standby. */
-      sTourOfDoomPendingBlockFixed =
+      gTourOfDoomPendingBlockFixed =
           activeFixed == DUEL_PLAYER ? DUEL_OPPONENT : DUEL_PLAYER;
     } else {
       /* You cannot next turn. */
-      sTourOfDoomPendingBlockFixed = activeFixed;
+      gTourOfDoomPendingBlockFixed = activeFixed;
     }
     return;
   }
+}
+
+/* Duel start (InitBoard__Replacement): no coin result is pending. */
+void TourOfDoom_ResetDuelState(void)
+{
+  gTourOfDoomPendingBlockFixed = 0xFF;
 }

@@ -261,8 +261,8 @@ static u8 HandMatchesCardOrPredicate(u16 handCardId, u16 cardId, HandCardPredica
   return TRUE;
 }
 
-static u16 sSelectHandCardId APPEND_DATA = CARD_NONE;
-static HandCardPredicate sSelectHandPred APPEND_DATA = NULL;
+extern u16 gSelectHandCardId;
+extern HandCardPredicate gSelectHandPred;
 static const char sAmazonessArchetypeName[] APPEND_RODATA = "Amazoness";
 static const char sElementalHeroArchetypeName[] APPEND_RODATA = "Elemental HERO";
 
@@ -273,7 +273,7 @@ static u8 AnyHandCardForSelect(u16 handCardId)
 
 static u8 SelectHandWrapper(u16 handCardId)
 {
-  return HandMatchesCardOrPredicate(handCardId, sSelectHandCardId, sSelectHandPred);
+  return HandMatchesCardOrPredicate(handCardId, gSelectHandCardId, gSelectHandPred);
 }
 
 static s8 FindHandZoneMatching(u8 turnDuelist, u16 cardId, HandCardPredicate pred)
@@ -297,8 +297,8 @@ static s8 SelectHandZone(u8 turnDuelist, u16 cardId, HandCardPredicate pred)
     return -1;
 
   if (WhoseTurn() == DUEL_PLAYER) {
-    sSelectHandCardId = cardId;
-    sSelectHandPred = pred;
+    gSelectHandCardId = cardId;
+    gSelectHandPred = pred;
     return SelectHandCardMatchingPredicate(handRow, SelectHandWrapper);
   }
 
@@ -2388,9 +2388,9 @@ struct FaceUpBackrowCacheEntry {
   u8 fixedRow;
 };
 
-static struct FaceUpBackrowCacheEntry sFaceUpBackrowCache[FACEUP_BACKROW_CACHE_MAX] APPEND_DATA = {{0}};
-static u8 sFaceUpBackrowCacheCount APPEND_DATA = {0};
-static u8 sFaceUpBackrowCacheDepth APPEND_DATA = {0};
+extern struct FaceUpBackrowCacheEntry gFaceUpBackrowCache[FACEUP_BACKROW_CACHE_MAX];
+extern u8 gFaceUpBackrowCacheCount;
+extern u8 gFaceUpBackrowCacheDepth;
 
 void Duel_BeginFaceUpBackrowCache(void)
 {
@@ -2398,8 +2398,8 @@ void Duel_BeginFaceUpBackrowCache(void)
   u8 col;
   u8 n;
 
-  if (sFaceUpBackrowCacheDepth > 0) {
-    sFaceUpBackrowCacheDepth++;
+  if (gFaceUpBackrowCacheDepth > 0) {
+    gFaceUpBackrowCacheDepth++;
     return;
   }
 
@@ -2412,32 +2412,32 @@ void Duel_BeginFaceUpBackrowCache(void)
         continue;
       if (n >= FACEUP_BACKROW_CACHE_MAX)
         break;
-      sFaceUpBackrowCache[n].zone = zone;
-      sFaceUpBackrowCache[n].fixedRow = row;
+      gFaceUpBackrowCache[n].zone = zone;
+      gFaceUpBackrowCache[n].fixedRow = row;
       n++;
     }
   }
-  sFaceUpBackrowCacheCount = n;
-  sFaceUpBackrowCacheDepth = 1;
+  gFaceUpBackrowCacheCount = n;
+  gFaceUpBackrowCacheDepth = 1;
 }
 
 void Duel_EndFaceUpBackrowCache(void)
 {
-  if (sFaceUpBackrowCacheDepth == 0)
+  if (gFaceUpBackrowCacheDepth == 0)
     return;
-  sFaceUpBackrowCacheDepth--;
+  gFaceUpBackrowCacheDepth--;
 }
 
 static struct DuelCard *FindInFaceUpBackrowCache(u8 fixedRowOrFF, u16 cardId)
 {
   u8 i;
 
-  for (i = 0; i < sFaceUpBackrowCacheCount; i++) {
-    if (sFaceUpBackrowCache[i].zone->id != cardId)
+  for (i = 0; i < gFaceUpBackrowCacheCount; i++) {
+    if (gFaceUpBackrowCache[i].zone->id != cardId)
       continue;
-    if (fixedRowOrFF != 0xFF && sFaceUpBackrowCache[i].fixedRow != fixedRowOrFF)
+    if (fixedRowOrFF != 0xFF && gFaceUpBackrowCache[i].fixedRow != fixedRowOrFF)
       continue;
-    return sFaceUpBackrowCache[i].zone;
+    return gFaceUpBackrowCache[i].zone;
   }
   return NULL;
 }
@@ -2446,7 +2446,7 @@ struct DuelCard *Duel_FindFixedZoneById(u8 fixedRow, u16 cardId, u8 requireFaceU
 {
   u8 col;
 
-  if (sFaceUpBackrowCacheDepth > 0 && requireFaceUp
+  if (gFaceUpBackrowCacheDepth > 0 && requireFaceUp
       && (fixedRow == PLAYER_BACKROW || fixedRow == OPPONENT_BACKROW))
     return FindInFaceUpBackrowCache(fixedRow, cardId);
 
@@ -2474,7 +2474,7 @@ struct DuelCard *Duel_FindBackrowCardOnField(u16 cardId, u8 requireFaceUp)
 {
   struct DuelCard *zone;
 
-  if (sFaceUpBackrowCacheDepth > 0 && requireFaceUp)
+  if (gFaceUpBackrowCacheDepth > 0 && requireFaceUp)
     return FindInFaceUpBackrowCache(0xFF, cardId);
 
   zone = Duel_FindBackrowCard(DUEL_OPPONENT, cardId, requireFaceUp);
@@ -3337,39 +3337,39 @@ u16 Duel_BanishGraveyardTopTurn(u8 turnDuelist)
   return Duel_BanishGraveyardAtTurn(turnDuelist, count - 1);
 }
 
-static u8 sSpellEffectResolveDepth APPEND_DATA = 0;
-static u8 sMonsterEffectResolveDepth APPEND_DATA = 0;
+extern u8 gSpellEffectResolveDepth;
+extern u8 gMonsterEffectResolveDepth;
 
 void Duel_BeginSpellEffectResolve(void)
 {
-  sSpellEffectResolveDepth++;
+  gSpellEffectResolveDepth++;
 }
 
 void Duel_EndSpellEffectResolve(void)
 {
-  if (sSpellEffectResolveDepth > 0)
-    sSpellEffectResolveDepth--;
+  if (gSpellEffectResolveDepth > 0)
+    gSpellEffectResolveDepth--;
 }
 
 u8 Duel_IsSpellEffectResolving(void)
 {
-  return sSpellEffectResolveDepth > 0;
+  return gSpellEffectResolveDepth > 0;
 }
 
 void Duel_BeginMonsterEffectResolve(void)
 {
-  sMonsterEffectResolveDepth++;
+  gMonsterEffectResolveDepth++;
 }
 
 void Duel_EndMonsterEffectResolve(void)
 {
-  if (sMonsterEffectResolveDepth > 0)
-    sMonsterEffectResolveDepth--;
+  if (gMonsterEffectResolveDepth > 0)
+    gMonsterEffectResolveDepth--;
 }
 
 u8 Duel_IsMonsterEffectResolving(void)
 {
-  return sMonsterEffectResolveDepth > 0;
+  return gMonsterEffectResolveDepth > 0;
 }
 
 u8 Duel_ZoneIsImmuneToSpellEffects(struct DuelCard *zone)
@@ -3719,3 +3719,15 @@ void DuelHelpers_SelfCheck(void)
   CannotAttackThisTurn_SelfCheck();
 }
 #endif
+
+/* Duel start (InitBoard__Replacement): the hand-select filter, the face-up backrow snapshot and the effect
+ * resolve depths are per duel. A depth left above zero by an unbalanced path must not carry into the next duel. */
+void DuelHelpers_ResetDuelState(void)
+{
+  gSelectHandCardId = CARD_NONE;
+  gSelectHandPred = NULL;
+  gFaceUpBackrowCacheCount = 0;
+  gFaceUpBackrowCacheDepth = 0;
+  gSpellEffectResolveDepth = 0;
+  gMonsterEffectResolveDepth = 0;
+}

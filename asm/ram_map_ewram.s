@@ -647,12 +647,85 @@ _kernel_malloc_ewram gViewerAllowGyIgnition, 1
 @ Graveyard viewer: the fixed duelist (DUEL_PLAYER / DUEL_OPPONENT) whose Graveyard the viewer shows. 1 byte.
 _kernel_malloc_ewram gViewerFixedDuelist, 1
 
+@ -- Moved from APPEND_DATA (ROM, writes lost) to EWRAM. Each entry names its owner file. Zero-initialised unless
+@ the comment says otherwise. Per-duel entries are reset in InitBoard__Replacement (code_803F02C_hooks.c).
+@ AI-sim backed-up entries are listed in the AI backup block below.
+
+@ trap_effects/coffin_seller.c: leave-triggered mask, one bit per fixed monster slot (u16). AI backup.
+_kernel_malloc_ewram gCoffinSellerTriggeredLeaveMask, 2
+@ trap_effects/light_spiral.c: re-entry guard for the Light Spiral mill (1 byte).
+_kernel_malloc_ewram gLightSpiralReentry, 1
+@ trap_effects/exchange_of_the_spirit.c: one-per-duel used flag (1 byte). AI backup.
+_kernel_malloc_ewram gExchangeOfTheSpiritUsed, 1
+@ trap_effects/tour_of_doom.c: pending NS/Flip block for a fixed duelist, 0xFF = none (1 byte). AI backup.
+_kernel_malloc_ewram gTourOfDoomPendingBlockFixed, 1
+@ trap_effects/light_of_destruction.c: re-entry guard for the Light of Destruction mill (1 byte).
+_kernel_malloc_ewram gLightOfDestructionReentry, 1
+@ ai_decision/ai_decision_core.c: TRUE after the player's turn, so the opponent-turn start is noted once. Initialised
+@ to TRUE in InitBoard__Replacement (1 byte).
+_kernel_malloc_ewram gAiWasPlayerTurn, 1
+@ duel_helpers.c: card id and predicate of the hand-select filter (u16 + fn pointer). CARD_NONE is set in InitBoard.
+_kernel_malloc_ewram gSelectHandCardId, 2
+_kernel_malloc_ewram gSelectHandPred, 4
+@ duel_helpers.c: face-up backrow snapshot (FACEUP_BACKROW_CACHE_MAX(8) * 8-byte entries = 0x40), count and depth.
+_kernel_malloc_ewram_array gFaceUpBackrowCache, 0x40
+_kernel_malloc_ewram gFaceUpBackrowCacheCount, 1
+_kernel_malloc_ewram gFaceUpBackrowCacheDepth, 1
+@ duel_helpers.c: spell and monster effect resolve depth counters (1 byte each).
+_kernel_malloc_ewram gSpellEffectResolveDepth, 1
+_kernel_malloc_ewram gMonsterEffectResolveDepth, 1
+@ ai_spell_hooks.c: spell effect id of the card the AI is scoring (1 byte, scratch).
+_kernel_malloc_ewram gAiScoringSpellEffect, 1
+@ battle_effects/gladiator_beast_battled.c: TRUE while the battle phase is active (1 byte). AI backup.
+_kernel_malloc_ewram gGladiatorBeastBattlePhaseActive, 1
+@ permanent_effects/destiny_hero_drawhand_standby.c: bit 0 = player, bit 1 = opponent pending (1 byte). AI backup.
+_kernel_malloc_ewram gDrawhandStandbyPending, 1
+@ permanent_effects/jenis_lightsworn_mender.c: per fixed duelist, milled this turn (2 bytes). AI backup.
+_kernel_malloc_ewram_array gJenisDeckMilledThisTurn, 2
+@ permanent_effects/garoth_lightsworn_warrior.c: re-entry guard for the Garoth mill (1 byte).
+_kernel_malloc_ewram gGarothMillReentry, 1
+@ permanent_effects/horus_end_phase.c: pending destroy bits (1 byte). AI backup.
+_kernel_malloc_ewram gHorusPending, 1
+@ permanent_effects/el_shaddoll_winda.c: Special Summon used this turn, bit 0 = active, bit 1 = inactive (1 byte). AI backup.
+_kernel_malloc_ewram gWindaSsUsed, 1
+@ permanent_effects/harpie_perfumer.c: Oracle GY pending and opt-used bits (1 byte each). AI backup.
+_kernel_malloc_ewram gHarpieOracleGyPending, 1
+_kernel_malloc_ewram gHarpieOracleGyOptUsed, 1
+@ flag_hooks.c: id of the latest SetFlag, 0xFFFF = none (u16). Set to none in InitFlags__Replacement.
+_kernel_malloc_ewram gLatestThoughtBubbleEventFlag, 2
+@ card_passives/chaos_command_magician.c: origin card id of the blocked monster effect, CARD_NONE = none (u16). AI backup.
+_kernel_malloc_ewram gChaosCommandMagicianBlockedOriginMonsterEffectId, 2
+@ card_passives/harpie_lady_elegance_lock.c: Wind-only summon lock turn duelist (0xFF = none) and active flag (1 byte each).
+@ AI backup.
+_kernel_malloc_ewram gWindOnlyLockTurnDuelist, 1
+_kernel_malloc_ewram gWindOnlyLockActive, 1
+@ casino/casino_common.c: play-field darken latch (UI, 1 byte).
+_kernel_malloc_ewram gPlayFieldKeepDark, 1
+@ draining_shield_hooks.c: attack resume record, struct DrainingShieldAttackResume (6 bytes). AI backup.
+_kernel_malloc_ewram gDrainingShieldAttackResume, 6
+@ call_of_the_haunted_hooks.c: attack resume record, struct CallOfTheHauntedAttackResume (6 bytes). AI backup.
+_kernel_malloc_ewram gCallOfTheHauntedAttackResume, 6
+@ call_of_the_haunted_hooks.c: revived monster column (0xFF = none), toll already paid, AI resimulate attacker row and
+@ column (0xFF = none), 1 byte each. AI backup.
+_kernel_malloc_ewram gRevivedMonsterTurnCol, 1
+_kernel_malloc_ewram gAttackTollAlreadyPaid, 1
+_kernel_malloc_ewram gAiResimulateAttackerRow, 1
+_kernel_malloc_ewram gAiResimulateAttackerCol, 1
+@ custom_decks/custom_decks.c: pending card-shop duel record, struct PendingCardShopDuel (3 bytes, UI / overworld).
+_kernel_malloc_ewram gPendingCardShopDuel, 3
+
 @ -- AI simulation effect-table backup (src_custom/ai_sim_effect_backup.c) ----------
 @ Saved by sub_800EE24__Replacement and restored by sub_800EE94__Replacement, once per candidate, so a simulated
 @ effect run does not change the real duel's effect tables. Layout (byte offsets in this order):
 @   gEffectZoneCounters 0xA, gEffectBindings 0x64, gEffectDelayedDestroyIds 0x14, gEffectSpecialSummoned 0xA,
 @   gEffectAtkScaleDelta 0x14, gEffectAtkTrapIds 0x14, gEffectAtkTrapAmounts 0x14, gEffectAtkBattleOnly 0xA,
-@   gEffectOptUsedIds 0x60, gEffectOptUsedCount 1, gDynamicEquipLinks 0x50, gRemovedFromPlay 0xA0.
-@ Total 0x223 = 547 bytes; the module asserts each size against these constants (tests/host).
-.set AI_SIM_EFFECT_BACKUP_BYTES, 0x223
+@   gEffectOptUsedIds 0x60, gEffectOptUsedCount 1, gDynamicEquipLinks 0x50, gRemovedFromPlay 0xA0,
+@   then the APPEND_DATA state moved to EWRAM (game state a simulated activation changes; see the entries above):
+@   gCoffinSellerTriggeredLeaveMask 2, gExchangeOfTheSpiritUsed 1, gTourOfDoomPendingBlockFixed 1,
+@   gGladiatorBeastBattlePhaseActive 1, gDrawhandStandbyPending 1, gJenisDeckMilledThisTurn 2, gHorusPending 1,
+@   gWindaSsUsed 1, gHarpieOracleGyPending 1, gHarpieOracleGyOptUsed 1, gChaosCommandMagicianBlockedOriginMonsterEffectId 2,
+@   gWindOnlyLockTurnDuelist 1, gWindOnlyLockActive 1, gDrainingShieldAttackResume 6, gCallOfTheHauntedAttackResume 6,
+@   gRevivedMonsterTurnCol 1, gAttackTollAlreadyPaid 1, gAiResimulateAttackerRow 1, gAiResimulateAttackerCol 1.
+@ Total 0x243 = 579 bytes; the module asserts each size against these constants (tests/host).
+.set AI_SIM_EFFECT_BACKUP_BYTES, 0x243
 _kernel_malloc_ewram_array gAiSimEffectBackup, AI_SIM_EFFECT_BACKUP_BYTES

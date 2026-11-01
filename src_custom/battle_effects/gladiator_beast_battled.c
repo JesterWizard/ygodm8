@@ -19,7 +19,7 @@ void TryActivatingPermanentEffects(void);
 #define GLADIATOR_BEAST_HOPLOMUS_TAG_DEF 2400
 #define GLADIATOR_BEAST_LAQUARI_TAG_ATK 2100
 
-static u8 sGladiatorBeastBattlePhaseActive APPEND_DATA = {FALSE};
+extern u8 gGladiatorBeastBattlePhaseActive;
 
 static const char sGladiatorBeastName[] APPEND_RODATA = "Gladiator Beast";
 
@@ -73,17 +73,17 @@ static void MarkGladiatorFromBattle(u16 cardId, u8 fixedRow, u8 fixedCol)
 
 u8 GladiatorBeast_InBattlePhase(void)
 {
-  return sGladiatorBeastBattlePhaseActive;
+  return gGladiatorBeastBattlePhaseActive;
 }
 
 void GladiatorBeast_MarkBattlePhaseActive(void)
 {
-  sGladiatorBeastBattlePhaseActive = TRUE;
+  gGladiatorBeastBattlePhaseActive = TRUE;
 }
 
 void GladiatorBeast_ClearBattlePhaseActive(void)
 {
-  sGladiatorBeastBattlePhaseActive = FALSE;
+  gGladiatorBeastBattlePhaseActive = FALSE;
 }
 
 u8 GladiatorBeast_CanActivateTagOutEffect(const struct DuelCard *zone)

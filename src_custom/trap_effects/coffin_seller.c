@@ -12,7 +12,7 @@
 
 extern u8 gSuppressSentToGyEvent;
 
-static u16 sTriggeredLeaveMask APPEND_DATA = 0;
+extern u16 gCoffinSellerTriggeredLeaveMask;
 
 static u8 ZoneWasMonster(const struct DuelCard *zone)
 {
@@ -30,7 +30,7 @@ static u8 LeaveAlreadyTriggered(const struct DuelCard *zone)
   if (bit >= COFFIN_SELLER_MONSTER_SLOTS)
     return FALSE;
 
-  return (sTriggeredLeaveMask & (1 << bit)) != 0;
+  return (gCoffinSellerTriggeredLeaveMask & (1 << bit)) != 0;
 }
 
 static void MarkLeaveTriggered(const struct DuelCard *zone)
@@ -38,7 +38,7 @@ static void MarkLeaveTriggered(const struct DuelCard *zone)
   u8 bit = Duel_FixedMonsterSlotBit(zone);
 
   if (bit < COFFIN_SELLER_MONSTER_SLOTS)
-    sTriggeredLeaveMask |= (1 << bit);
+    gCoffinSellerTriggeredLeaveMask |= (1 << bit);
 }
 
 static void FlipCoffinSellerFaceUp(struct DuelCard *zone)
@@ -56,7 +56,7 @@ void ClearCoffinSellerPending(void)
 {
   gPendingCoffinSellerDamageToPlayer = 0;
   gPendingCoffinSellerDamageToOpponent = 0;
-  sTriggeredLeaveMask = 0;
+  gCoffinSellerTriggeredLeaveMask = 0;
 }
 
 static void ApplyCoffinSellerDamage(u8 targetDuelist)
@@ -92,7 +92,7 @@ void ResolveCoffinSellerBattleEffect(void)
 
   gPendingCoffinSellerDamageToOpponent = 0;
   gPendingCoffinSellerDamageToPlayer = 0;
-  sTriggeredLeaveMask = 0;
+  gCoffinSellerTriggeredLeaveMask = 0;
 
   for (i = 0; i < oppPending; i++) {
     ApplyCoffinSellerDamage(DUEL_OPPONENT);

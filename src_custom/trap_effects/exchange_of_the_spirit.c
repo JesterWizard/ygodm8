@@ -10,7 +10,7 @@ void UpdateDuelGfxExceptField(void);
 #define EXCHANGE_SPIRIT_MIN_GY 15
 #define EXCHANGE_SPIRIT_LP_COST 1000
 
-static u8 sExchangeOfTheSpiritUsed APPEND_DATA = {0};
+extern u8 gExchangeOfTheSpiritUsed;
 
 static u8 GyCount(u8 fixedDuelist)
 {
@@ -70,7 +70,7 @@ APPEND_TEXT void EffectEXCHANGE_OF_THE_SPIRIT(void)
 {
   Duel_ShowTrapResponseText(EXCHANGE_OF_THE_SPIRIT, gTrapEffectData.originCardId);
 
-  if (sExchangeOfTheSpiritUsed
+  if (gExchangeOfTheSpiritUsed
       || GyCount(DUEL_PLAYER) < EXCHANGE_SPIRIT_MIN_GY
       || GyCount(DUEL_OPPONENT) < EXCHANGE_SPIRIT_MIN_GY) {
     Duel_DestroyZone(gTurnZones[INACTIVE_DUELIST_BACKROW][gTrapEffectData.trapZoneCol],
@@ -81,9 +81,15 @@ APPEND_TEXT void EffectEXCHANGE_OF_THE_SPIRIT(void)
   Duel_ChangeLp(INACTIVE_DUELIST, -EXCHANGE_SPIRIT_LP_COST, FALSE);
   SwapDeckAndGraveyard(DUEL_PLAYER);
   SwapDeckAndGraveyard(DUEL_OPPONENT);
-  sExchangeOfTheSpiritUsed = TRUE;
+  gExchangeOfTheSpiritUsed = TRUE;
 
   Duel_DestroyZone(gTurnZones[INACTIVE_DUELIST_BACKROW][gTrapEffectData.trapZoneCol],
                    INACTIVE_DUELIST, FALSE);
   UpdateDuelGfxExceptField();
+}
+
+/* Duel start (InitBoard__Replacement): the one-per-duel flag is per duel. */
+void ExchangeOfTheSpirit_ResetDuelState(void)
+{
+  gExchangeOfTheSpiritUsed = FALSE;
 }

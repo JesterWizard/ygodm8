@@ -61,14 +61,15 @@ void ResolveCoffinSellerBattleEffect(void);
 void ResolveYubelAttackedReflectEffect(void);
 void FinishGraveyardDrawBattleResolve(void);
 
-static struct {
+struct DrainingShieldAttackResume {
   u8 valid;
   u8 isDirect;
   u8 attackerRow;
   u8 attackerCol;
   u8 defenderRow;
   u8 defenderCol;
-} sAttackResume APPEND_DATA = {0};
+};
+extern struct DrainingShieldAttackResume gDrainingShieldAttackResume;
 
 void SaveDrainingShieldAttackResume(void)
 {
@@ -77,16 +78,16 @@ void SaveDrainingShieldAttackResume(void)
   u8 row3;
   u8 col3;
 
-  sAttackResume.valid = TRUE;
-  sAttackResume.attackerRow = gTrapEffectData.originRow;
-  sAttackResume.attackerCol = gTrapEffectData.originCol;
+  gDrainingShieldAttackResume.valid = TRUE;
+  gDrainingShieldAttackResume.attackerRow = gTrapEffectData.originRow;
+  gDrainingShieldAttackResume.attackerCol = gTrapEffectData.originCol;
 
   if (gTrapEffectData.originRow == gDuelCursor.destY
       && gTrapEffectData.originCol == gDuelCursor.destX
       && gDuelCursor.currentY <= 3) {
-    sAttackResume.isDirect = FALSE;
-    sAttackResume.defenderRow = gDuelCursor.currentY;
-    sAttackResume.defenderCol = gDuelCursor.currentX;
+    gDrainingShieldAttackResume.isDirect = FALSE;
+    gDrainingShieldAttackResume.defenderRow = gDuelCursor.currentY;
+    gDrainingShieldAttackResume.defenderCol = gDuelCursor.currentX;
     return;
   }
 
@@ -98,13 +99,13 @@ void SaveDrainingShieldAttackResume(void)
   if (row2 == gTrapEffectData.originRow && col2 == gTrapEffectData.originCol
       && row3 <= 3 && col3 < MAX_ZONES_IN_ROW
       && gTurnZones[row3][col3]->id != CARD_NONE) {
-    sAttackResume.isDirect = FALSE;
-    sAttackResume.defenderRow = row3;
-    sAttackResume.defenderCol = col3;
+    gDrainingShieldAttackResume.isDirect = FALSE;
+    gDrainingShieldAttackResume.defenderRow = row3;
+    gDrainingShieldAttackResume.defenderCol = col3;
     return;
   }
 
-  sAttackResume.isDirect = TRUE;
+  gDrainingShieldAttackResume.isDirect = TRUE;
 }
 
 static u8 FixedColForTurnZone(u8 row, u8 col)
@@ -126,20 +127,20 @@ void TryResumeInterruptedAttackAfterDrainingShield(void)
   u8 defenderFixedCol;
   struct DuelCard *attacker;
 
-  if (!sAttackResume.valid)
+  if (!gDrainingShieldAttackResume.valid)
     return;
 
-  sAttackResume.valid = FALSE;
+  gDrainingShieldAttackResume.valid = FALSE;
 
   if (IsDuelOver() == TRUE)
     return;
 
-  attacker = gTurnZones[sAttackResume.attackerRow][sAttackResume.attackerCol];
+  attacker = gTurnZones[gDrainingShieldAttackResume.attackerRow][gDrainingShieldAttackResume.attackerCol];
   if (attacker->id == CARD_NONE)
     return;
 
   attackerFixedRow = (WhoseTurn() == DUEL_PLAYER) ? PLAYER_MONSTER_ROW : OPPONENT_MONSTER_ROW;
-  attackerFixedCol = FixedColForTurnZone(sAttackResume.attackerRow, sAttackResume.attackerCol);
+  attackerFixedCol = FixedColForTurnZone(gDrainingShieldAttackResume.attackerRow, gDrainingShieldAttackResume.attackerCol);
 
   attacker->isDefending = FALSE;
   attacker->isFaceUp = TRUE;
@@ -148,8 +149,8 @@ void TryResumeInterruptedAttackAfterDrainingShield(void)
   if (!TryPayAttackFieldCosts())
     return;
 
-  gTrapEffectData.originRow = sAttackResume.attackerRow;
-  gTrapEffectData.originCol = sAttackResume.attackerCol;
+  gTrapEffectData.originRow = gDrainingShieldAttackResume.attackerRow;
+  gTrapEffectData.originCol = gDrainingShieldAttackResume.attackerCol;
   gTrapEffectData.originCardId = attacker->id;
   if (TryNegateDeclaredAttackWithCyberBarrierDragon()) {
     sub_801BC00();
@@ -157,19 +158,19 @@ void TryResumeInterruptedAttackAfterDrainingShield(void)
     return;
   }
 
-  if (sAttackResume.isDirect) {
+  if (gDrainingShieldAttackResume.isDirect) {
     PerformDirectAttackOrRedirectToEmbodimentOfApophis(attackerFixedCol);
   } else {
     struct DuelCard *defender;
 
-    defender = gTurnZones[sAttackResume.defenderRow][sAttackResume.defenderCol];
+    defender = gTurnZones[gDrainingShieldAttackResume.defenderRow][gDrainingShieldAttackResume.defenderCol];
     if (defender->id == CARD_NONE)
       return;
 
     EffectEvent_FlipFaceUp(defender);
     TryAromaJarOnFaceUp(defender);
     TryActivateFlipDeckSearchOnFaceUp(defender);
-    defenderFixedCol = FixedColForTurnZone(sAttackResume.defenderRow, sAttackResume.defenderCol);
+    defenderFixedCol = FixedColForTurnZone(gDrainingShieldAttackResume.defenderRow, gDrainingShieldAttackResume.defenderCol);
 
     if (WhoseTurn() == DUEL_PLAYER)
       SetAttackAction(defenderFixedCol, attackerFixedCol);
@@ -189,8 +190,8 @@ void TryResumeInterruptedAttackAfterDrainingShield(void)
   TryUnlockChimeratechOverdragonForNextAttack(attacker);
   TryUnlockElementalHeroWildedgeForNextAttack(
       attacker,
-      sAttackResume.isDirect ? NULL
-                             : gTurnZones[sAttackResume.defenderRow][sAttackResume.defenderCol]);
+      gDrainingShieldAttackResume.isDirect ? NULL
+                             : gTurnZones[gDrainingShieldAttackResume.defenderRow][gDrainingShieldAttackResume.defenderCol]);
   TryUnlockTyrantWingForSecondAttack(attacker);
   TryUnlockUnk4MarkedExtraAttack(attacker);
   sub_801BC00();
@@ -212,4 +213,10 @@ void TryResumeInterruptedAttackAfterDrainingShield(void)
   ResolveElementalHeroCoreBattledEffect();
   ResolveElementalHeroIceEdgeBattleEffect();
   ResolveYubelAttackedReflectEffect();
+}
+
+/* Duel start (InitBoard__Replacement): no attack is waiting to resume. */
+void DrainingShield_ResetDuelState(void)
+{
+  gDrainingShieldAttackResume.valid = FALSE;
 }

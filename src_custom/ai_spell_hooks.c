@@ -34,7 +34,7 @@ struct AiDuelSimulationState {
 #define AI_PRIORITY_PLACE_NORMAL_SPELL 0x7FFFFFF7u
 #define AI_PRIORITY_TERRAIN_FIELD_ACTIVATION 0x7FFFFFF8u
 
-static u8 sAiScoringSpellEffect APPEND_DATA = 0;
+extern u8 gAiScoringSpellEffect;
 
 static u8 FieldForTerrainSpellEffect(u8 spellEffect)
 {
@@ -149,7 +149,7 @@ void sub_80124F8__Replacement(void)
     return;
   }
 
-  sAiScoringSpellEffect = gCardInfo.spellEffect;
+  gAiScoringSpellEffect = gCardInfo.spellEffect;
   g8DFF7F0[gCardInfo.spellEffect]();
 }
 
@@ -160,9 +160,9 @@ void sub_80124D8__Replacement(void)
   u8 targetField;
 
   preField = AI_SIM_PRE_FIELD;
-  targetField = FieldForTerrainSpellEffect(sAiScoringSpellEffect);
+  targetField = FieldForTerrainSpellEffect(gAiScoringSpellEffect);
 
-  g8DFFA48[sAiScoringSpellEffect]();
+  g8DFFA48[gAiScoringSpellEffect]();
 
   if (AI_SIM_PRIORITY != AI_PRIORITY_DISABLE)
     return;

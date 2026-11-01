@@ -6,18 +6,18 @@
 
 #define JENIS_BURN_HEAL 500
 
-static u8 sDeckMilledThisTurn[2] APPEND_DATA = {0, 0};
+extern u8 gJenisDeckMilledThisTurn[2];
 
 void JenisLightswornMender_NoteDeckMill(u8 fixedDuelist)
 {
   if (fixedDuelist <= DUEL_OPPONENT)
-    sDeckMilledThisTurn[fixedDuelist] = TRUE;
+    gJenisDeckMilledThisTurn[fixedDuelist] = TRUE;
 }
 
 void JenisLightswornMender_ClearTurnState(void)
 {
-  sDeckMilledThisTurn[0] = FALSE;
-  sDeckMilledThisTurn[1] = FALSE;
+  gJenisDeckMilledThisTurn[0] = FALSE;
+  gJenisDeckMilledThisTurn[1] = FALSE;
 }
 
 void TryApplyJenisEndPhase(void)
@@ -29,7 +29,7 @@ void TryApplyJenisEndPhase(void)
     u8 row = Duel_FixedMonsterRowForDuelist(fixed);
     u8 burnTarget = fixed == DUEL_PLAYER ? DUEL_OPPONENT : DUEL_PLAYER;
 
-    if (!sDeckMilledThisTurn[fixed])
+    if (!gJenisDeckMilledThisTurn[fixed])
       continue;
 
     for (col = 0; col < MAX_ZONES_IN_ROW; col++) {

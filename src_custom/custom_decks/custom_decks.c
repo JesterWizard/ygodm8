@@ -58,11 +58,12 @@ static const CustomDuelRewardEntry *FindCustomDuelRewardEntry(u8 spriteId, u8 lo
   return NULL;
 }
 
-static struct {
+struct PendingCardShopDuel {
   u8 isActive;
   u8 spriteId;
   u8 locationId;
-} sPendingCardShopDuel APPEND_DATA = {0, 0, 0};
+};
+extern struct PendingCardShopDuel gPendingCardShopDuel;
 
 u8 CustomDecks_IsEnabled(void) {
   return gRuntimeConfig.enable_custom_decks == TRUE;
@@ -92,18 +93,18 @@ const CustomDuelRewardEntry *CustomDecks_FindCardShopDuelRewardEntry(u8 spriteId
 }
 
 void CustomDecks_SetPendingCardShopDuel(u8 spriteId, u8 locationId) {
-  sPendingCardShopDuel.spriteId = spriteId;
-  sPendingCardShopDuel.locationId = locationId;
-  sPendingCardShopDuel.isActive = FindCustomDeckEntry(spriteId, locationId) != NULL;
+  gPendingCardShopDuel.spriteId = spriteId;
+  gPendingCardShopDuel.locationId = locationId;
+  gPendingCardShopDuel.isActive = FindCustomDeckEntry(spriteId, locationId) != NULL;
 }
 
 const u16 *CustomDecks_GetPendingCardShopDuelDeck(void) {
   const CustomDeckEntry *entry;
 
-  if (!sPendingCardShopDuel.isActive)
+  if (!gPendingCardShopDuel.isActive)
     return NULL;
 
-  entry = FindCustomDeckEntry(sPendingCardShopDuel.spriteId, sPendingCardShopDuel.locationId);
+  entry = FindCustomDeckEntry(gPendingCardShopDuel.spriteId, gPendingCardShopDuel.locationId);
   if (entry == NULL)
     return NULL;
   return entry->deck;
@@ -112,21 +113,21 @@ const u16 *CustomDecks_GetPendingCardShopDuelDeck(void) {
 const CustomDuelRewardEntry *CustomDecks_GetPendingCardShopDuelRewardEntry(void) {
   const CustomDuelRewardEntry *entry;
 
-  if (!sPendingCardShopDuel.isActive)
+  if (!gPendingCardShopDuel.isActive)
     return NULL;
 
-  entry = FindCustomDuelRewardEntry(sPendingCardShopDuel.spriteId, sPendingCardShopDuel.locationId);
+  entry = FindCustomDuelRewardEntry(gPendingCardShopDuel.spriteId, gPendingCardShopDuel.locationId);
   if (entry == NULL)
     return NULL;
   return entry;
 }
 
 void CustomDecks_ClearPendingCardShopDuel(void) {
-  sPendingCardShopDuel.isActive = 0;
+  gPendingCardShopDuel.isActive = 0;
 }
 
 u8 CustomDecks_IsPendingCardShopDuel(void) {
-  return sPendingCardShopDuel.isActive;
+  return gPendingCardShopDuel.isActive;
 }
 
 const u8 *CustomDecks_BuildCardShopDuelText(u8 *buffer, unsigned bufferSize, u8 spriteId, u8 locationId) {

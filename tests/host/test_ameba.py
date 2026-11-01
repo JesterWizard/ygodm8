@@ -35,7 +35,7 @@ class TestAmeba(unittest.TestCase):
             gfx.index("RunVanillaUpdateDuelGfxExceptField();"),
             gfx.index("Duel_FlushMonsterControlSwitchEffects();"),
         )
-        self.assertIn("return sSpellEffectResolveDepth > 0;", helpers)
+        self.assertIn("return gSpellEffectResolveDepth > 0;", helpers)
         self.assertNotIn("gTrapEffectData.trapCardId", helpers.split("Duel_IsSpellEffectResolving")[1][:120])
 
     def test_control_switch_hooks_queue_without_extra_gfx(self):

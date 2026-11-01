@@ -20,7 +20,6 @@ void UpdateDuelGfxExceptField(void);
 void TryActivatingPermanentEffects(void);
 void CheckWinConditionExodia(unsigned char);
 
-u16 gChaosCommandMagicianBlockedOriginMonsterEffectId APPEND_DATA = CARD_NONE;
 
 static u16 GetMonsterEffectTargetingOriginId(void)
 {
@@ -193,3 +192,9 @@ void ChaosCommandMagician_SelfCheck(void)
     __builtin_trap();
 }
 #endif
+
+/* Duel start (InitBoard__Replacement): no monster effect is blocked. */
+void ChaosCommandMagician_ResetDuelState(void)
+{
+  gChaosCommandMagicianBlockedOriginMonsterEffectId = CARD_NONE;
+}

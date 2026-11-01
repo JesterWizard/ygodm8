@@ -63,8 +63,8 @@ static u8 FixedDuelistForTurnDuelist(u8 turnDuelist)
   return DUEL_OPPONENT;
 }
 
-static u8 sHarpieOracleGyPending APPEND_DATA = {0};
-static u8 sHarpieOracleGyOptUsed APPEND_DATA = {0};
+extern u8 gHarpieOracleGyPending;
+extern u8 gHarpieOracleGyOptUsed;
 
 u8 Harpie_MentionsHarpieLadySisters(u16 cardId)
 {
@@ -280,17 +280,17 @@ void HarpieOracle_ArmEndPhasePending(u8 turnDuelist)
 {
   u8 optBit = turnDuelist == ACTIVE_DUELIST ? 1 : 2;
 
-  if (sHarpieOracleGyOptUsed & optBit)
+  if (gHarpieOracleGyOptUsed & optBit)
     return;
 
-  sHarpieOracleGyOptUsed |= optBit;
-  sHarpieOracleGyPending |= optBit;
+  gHarpieOracleGyOptUsed |= optBit;
+  gHarpieOracleGyPending |= optBit;
 }
 
 void HarpieOracle_ClearOnTurnBoundary(void)
 {
-  sHarpieOracleGyPending = 0;
-  sHarpieOracleGyOptUsed = 0;
+  gHarpieOracleGyPending = 0;
+  gHarpieOracleGyOptUsed = 0;
 }
 
 void TryApplyHarpieOracleEndPhase(void)
@@ -305,10 +305,10 @@ void TryApplyHarpieOracleEndPhase(void)
     u8 col;
     u8 hasOracle = FALSE;
 
-    if ((sHarpieOracleGyPending & pendingBit) == 0)
+    if ((gHarpieOracleGyPending & pendingBit) == 0)
       continue;
 
-    sHarpieOracleGyPending &= (u8)~pendingBit;
+    gHarpieOracleGyPending &= (u8)~pendingBit;
 
     for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
       struct DuelCard *zone = gTurnZones[monsterRow][col];

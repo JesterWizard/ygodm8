@@ -43,7 +43,7 @@ struct HorusBdActionData {
 };
 
 extern struct HorusBdActionData sActionData;
-static u8 sHorusPending APPEND_DATA = {0};
+extern u8 gHorusPending;
 
 static u8 HandHasHorus(u8 turnDuelist, u16 cardId)
 {
@@ -82,9 +82,9 @@ static const u8 sHorusPendingBits[][2] APPEND_RODATA = {
 static void MarkHorusPendingIfDestroyedOpponent(u16 cardId, u8 entryIndex)
 {
   if (sActionData.playerCardId == cardId && (sActionData.flags & FLAG_GRAVEYARD_OPPONENT))
-    sHorusPending |= sHorusPendingBits[entryIndex][0];
+    gHorusPending |= sHorusPendingBits[entryIndex][0];
   if (sActionData.opponentCardId == cardId && (sActionData.flags & FLAG_GRAVEYARD_PLAYER))
-    sHorusPending |= sHorusPendingBits[entryIndex][1];
+    gHorusPending |= sHorusPendingBits[entryIndex][1];
 }
 
 void ApplyHorusBattleDestroyPending(void)
@@ -114,7 +114,7 @@ void TryApplyHorusEndPhase(void)
   for (i = 0; i < ARRAY_COUNT(sHorusEvolve); i++) {
     u8 evolveBit = sHorusPendingBits[i][side];
 
-    if ((sHorusPending & evolveBit) == 0)
+    if ((gHorusPending & evolveBit) == 0)
       continue;
 
     self = NULL;
@@ -134,7 +134,7 @@ void TryApplyHorusEndPhase(void)
     if (!CanSpecialSummonHorus(turnDuelist, monsterRow, nextId))
       continue;
 
-    sHorusPending &= (u8)~evolveBit;
+    gHorusPending &= (u8)~evolveBit;
     Duel_ShowEffectTextTyped(sHorusEvolve[i].fromId, 9);
     ClearZone(self);
     if (IsDuelOver() == TRUE)
@@ -149,4 +149,10 @@ void TryApplyHorusEndPhase(void)
     UpdateDuelGfxExceptField();
     return;
   }
+}
+
+/* Duel start (InitBoard__Replacement): no Horus destroy is pending. */
+void HorusEndPhase_ResetDuelState(void)
+{
+  gHorusPending = 0;
 }

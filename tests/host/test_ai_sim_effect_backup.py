@@ -30,6 +30,26 @@ EXPECTED_TABLES = [
     ("gEffectOptUsedCount", "AI_SIM_SIZE_OPT_USED_COUNT", "gEffectOptUsedCount"),
     ("gDynamicEquipLinks", "AI_SIM_SIZE_DYNAMIC_EQUIP_LINKS", "gDynamicEquipLinks"),
     ("gRemovedFromPlay", "AI_SIM_SIZE_REMOVED_FROM_PLAY", "gRemovedFromPlay"),
+    ("gCoffinSellerTriggeredLeaveMask", "AI_SIM_SIZE_COFFIN_LEAVE_MASK", "gCoffinSellerTriggeredLeaveMask"),
+    ("gExchangeOfTheSpiritUsed", "AI_SIM_SIZE_EXCHANGE_USED", "gExchangeOfTheSpiritUsed"),
+    ("gTourOfDoomPendingBlockFixed", "AI_SIM_SIZE_TOUR_OF_DOOM_PENDING", "gTourOfDoomPendingBlockFixed"),
+    ("gGladiatorBeastBattlePhaseActive", "AI_SIM_SIZE_GLADIATOR_BATTLE", "gGladiatorBeastBattlePhaseActive"),
+    ("gDrawhandStandbyPending", "AI_SIM_SIZE_DRAWHAND_PENDING", "gDrawhandStandbyPending"),
+    ("gJenisDeckMilledThisTurn", "AI_SIM_SIZE_JENIS_MILLED", "gJenisDeckMilledThisTurn"),
+    ("gHorusPending", "AI_SIM_SIZE_HORUS_PENDING", "gHorusPending"),
+    ("gWindaSsUsed", "AI_SIM_SIZE_WINDA_SS_USED", "gWindaSsUsed"),
+    ("gHarpieOracleGyPending", "AI_SIM_SIZE_HARPIE_ORACLE_PENDING", "gHarpieOracleGyPending"),
+    ("gHarpieOracleGyOptUsed", "AI_SIM_SIZE_HARPIE_ORACLE_OPT", "gHarpieOracleGyOptUsed"),
+    ("gChaosCommandMagicianBlockedOriginMonsterEffectId", "AI_SIM_SIZE_CHAOS_BLOCKED_ID",
+     "gChaosCommandMagicianBlockedOriginMonsterEffectId"),
+    ("gWindOnlyLockTurnDuelist", "AI_SIM_SIZE_WIND_LOCK_DUELIST", "gWindOnlyLockTurnDuelist"),
+    ("gWindOnlyLockActive", "AI_SIM_SIZE_WIND_LOCK_ACTIVE", "gWindOnlyLockActive"),
+    ("gDrainingShieldAttackResume", "AI_SIM_SIZE_DRAINING_RESUME", "gDrainingShieldAttackResume"),
+    ("gCallOfTheHauntedAttackResume", "AI_SIM_SIZE_HAUNTED_RESUME", "gCallOfTheHauntedAttackResume"),
+    ("gRevivedMonsterTurnCol", "AI_SIM_SIZE_REVIVED_COL", "gRevivedMonsterTurnCol"),
+    ("gAttackTollAlreadyPaid", "AI_SIM_SIZE_TOLL_PAID", "gAttackTollAlreadyPaid"),
+    ("gAiResimulateAttackerRow", "AI_SIM_SIZE_RESIM_ROW", "gAiResimulateAttackerRow"),
+    ("gAiResimulateAttackerCol", "AI_SIM_SIZE_RESIM_COL", "gAiResimulateAttackerCol"),
 ]
 
 CALL_RE = re.compile(r"b = AiSimEffectBackup(Out|In)\(b, (&?\w+), (\w+)\);")
@@ -115,7 +135,7 @@ class AiSimEffectBackupTests(unittest.TestCase):
 
     def test_buffer_size_is_sum_of_table_sizes(self):
         total = sum(self.ram_sizes[ram_name] for _, _, ram_name in EXPECTED_TABLES)
-        self.assertEqual(total, 547)
+        self.assertEqual(total, 579)
         self.assertEqual(self.header_sizes["AI_SIM_EFFECT_BACKUP_BYTES"], total)
         self.assertEqual(self.ram_consts["AI_SIM_EFFECT_BACKUP_BYTES"], total)
         self.assertEqual(self.ram_sizes["gAiSimEffectBackup"], total)

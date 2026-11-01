@@ -91,6 +91,9 @@
 #include "monster_effect_usage.h"
 #include "effect_events.h"
 #include "coffin_seller.h"
+#include "el_shaddoll_winda.h"
+#include "harpie_perfumer.h"
+#include "harpie_lady_elegance_lock.h"
 #include "future_fusion.h"
 #include "doppelganger.h"
 
@@ -404,6 +407,17 @@ unsigned char sub_803FBCC__Replacement(unsigned char a, unsigned char b) {
   return 1;
 }
 
+/* Per-duel reset of state that moved from APPEND_DATA (ROM) to EWRAM. Each lives in its owning file. */
+void ExchangeOfTheSpirit_ResetDuelState(void);
+void TourOfDoom_ResetDuelState(void);
+void AiDecision_ResetDuelState(void);
+void DuelHelpers_ResetDuelState(void);
+void DestinyHeroDrawhand_ResetDuelState(void);
+void HorusEndPhase_ResetDuelState(void);
+void ChaosCommandMagician_ResetDuelState(void);
+void DrainingShield_ResetDuelState(void);
+void CallOfTheHaunted_ResetDuelState(void);
+
 LYN_REPLACE_CHECK(InitBoard);
 void InitBoard__Replacement(void) {
   unsigned char i, j;
@@ -485,6 +499,18 @@ void InitBoard__Replacement(void) {
   ClearContinuousDestructionPunchPending();
   ClearAmazonessHeirloomPending();
   ClearCoffinSellerPending();
+  ExchangeOfTheSpirit_ResetDuelState();
+  TourOfDoom_ResetDuelState();
+  AiDecision_ResetDuelState();
+  DuelHelpers_ResetDuelState();
+  DestinyHeroDrawhand_ResetDuelState();
+  HorusEndPhase_ResetDuelState();
+  ElShaddollWinda_ClearTurnState();
+  HarpieOracle_ClearOnTurnBoundary();
+  HarpieLadyElegance_ClearOnTurnBoundary();
+  ChaosCommandMagician_ResetDuelState();
+  DrainingShield_ResetDuelState();
+  CallOfTheHaunted_ResetDuelState();
   Yubel_ClearBattlePending();
   ElementalHeroAbsoluteZero_ResetPendingState();
   gSorlSkipDecrementAfterActivation = FALSE;
