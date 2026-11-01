@@ -24,6 +24,7 @@ every kept card was researched and given a one-effect suggestion, and card effec
   - [Arc-V conversion pass (2026-10-31)](#arc-v-conversion-pass-2026-10-31)
   - [Shared blocks: Fusion Summon and equip (2026-10-31)](#shared-blocks-fusion-summon-and-equip-2026-10-31)
   - [VRAINS-and-later conversion pass (2026-10-31)](#vrains-and-later-conversion-pass-2026-10-31)
+  - [Missing blocks across the remaining cards (2026-11-01)](#missing-blocks-across-the-remaining-cards-2026-11-01)
 - [How the work was checked](#how-the-work-was-checked)
 - [Code Locations](#code-locations)
 - [TODO](#todo)
@@ -877,6 +878,69 @@ The two DONE cards are Blue-Eyes Alternative White Dragon and Vision HERO Increa
 - Elemental HERO Brave Neos is left BLOCKED as a `DESIGNER_DECISION`. Its +100 ATK per card would round to +500 per card under the rounding rule, which is a 5x buff because the total grows with the GY. It needs the designer's answer before it is converted.
 
 **Remaining:** the 196 BLOCKED cards, grouped in the table above. The largest shared block is still the cross-era `TRAP_MANUAL_ACTIVATE`. 16 of the VRAINS cards are blocked on it, and the Arc-V pass already listed it as open.
+
+### Missing blocks across the remaining cards (2026-11-01)
+
+**Asked:** the designer's words were "Make a list of the missing blocks across the 791 cards and starting implementing those blocks".
+
+**Scope:** 791 custom cards still run only on legacy C (no skeleton entry). 791 = 774 blocked + 11 no effect + 5 READY GX Traps + 1. The 774 BLOCKED cards are the ones listed; the 11 NO_EFFECT cards, the 5 READY GX Traps (Level Limit - Area A, Attack Reflector Unit, Arcana Call, Trojan Gladiator Beast, Fossil Excavation, all waiting on `TRAP_MANUAL_ACTIVATE`) and the one card with no status row are not blocked on a missing block.
+
+**Method:** each BLOCKED card's "missing" note was classified against one taxonomy of 39 block ids (in read-only batches, then merged; synonymous `NEW:*` names were folded together). Each card has a `primary` (main gap), `blocks` (every gap the note names) and `detail` (the specific capability). Counts: `any` is the number of cards that name a block, `primary` the number whose main gap it is, and `solo` the number whose only missing block it is. Building a block alone unlocks its solo cards.
+
+**Cards by blocks needed:** 1 block 422, 2 blocks 298, 3 blocks 51, 4 blocks 2, 5 blocks 1.
+
+Families with `any` of 8 or more (computed by `documentation/card_streamlining/missing_blocks.json` build script in the session scratchpad):
+
+| Block | Primary | Any | Solo |
+|---|---:|---:|---:|
+| `FILTER_KEYS` | 57 | 104 | 42 |
+| `STAT_FORMULA` | 54 | 80 | 40 |
+| `REQUIRE_EXTRA` | 28 | 72 | 18 |
+| `LOCK_RULES` | 41 | 58 | 28 |
+| `SUMMON_MODE_TRIGGER` | 32 | 58 | 21 |
+| `DECK_MANIPULATION` | 40 | 57 | 15 |
+| `SPECIAL_SUMMON_OPTIONS` | 41 | 53 | 31 |
+| `COST_EXTRA` | 19 | 40 | 8 |
+| `BATTLE_TIMING_TRIGGER` | 24 | 38 | 7 |
+| `TEMP_UNTIL_EOT` | 10 | 36 | 6 |
+| `EXTRA_DECK_SUMMON` | 30 | 32 | 14 |
+| `ACTIVATION_EVENT_TRIGGER` | 22 | 31 | 9 |
+| `NEGATION` | 14 | 31 | 5 |
+| `PROTECTION_RULES` | 23 | 31 | 10 |
+| `COIN_DICE` | 26 | 30 | 18 |
+| `COUNTERS` | 21 | 28 | 11 |
+| `LEAVE_FIELD_TRIGGER` | 17 | 28 | 10 |
+| `EQUIP_EXTRA` | 25 | 27 | 9 |
+| `HAND_TRIGGER` | 23 | 26 | 10 |
+| `HAND_INTERACTION` | 19 | 25 | 9 |
+| `TRAP_MANUAL_ACTIVATE` | 23 | 25 | 9 |
+| `BATTLE_RULES` | 10 | 19 | 7 |
+| `GY_TRIGGER` | 17 | 19 | 9 |
+| `GY_BANISH_MOVES` | 13 | 17 | 8 |
+| `PHASE_TRIGGER_EXTRA` | 7 | 17 | 1 |
+| `TRAP_TRIGGER_EXTRA` | 16 | 17 | 8 |
+| `LP_DAMAGE_TRIGGER` | 15 | 16 | 7 |
+| `NEW:DYNAMIC_COUNT` | 7 | 16 | 4 |
+| `AURA_GRANT` | 12 | 15 | 4 |
+| `POSITION_FACE_DOWN` | 10 | 15 | 8 |
+| `CHOICE_DECLARE` | 7 | 13 | 2 |
+| `NEW:LP_AMOUNT_FORMULA` | 7 | 11 | 3 |
+| `CONTROL` | 7 | 9 | 7 |
+| `LEVEL_ATTRIBUTE` | 6 | 8 | 1 |
+| `SPELL_IGNITION` | 7 | 8 | 1 |
+| `SUMMON_PROCEDURE_RULES` | 7 | 8 | 5 |
+
+The full list, including the smaller `NEW:*` needs, is in [`missing_blocks.json`](missing_blocks.json): the taxonomy, every family (80 rows), and the 774 cards in era order.
+
+**Build order** (the first five blocks, chosen for the most cards unlocked per unit of work):
+
+1. `TRAP_MANUAL_ACTIVATE` (a Set Trap the player activates freely, 25 cards). Nine need only it: Blasting the Ruins, Deck Destruction Virus, Blessed Winds, Icarus Attack, Offering to the Snake Deity, Magician Navigation, Amazoness Hall, Harpie Lady Elegance, Twilight Cloth. With the 5 READY GX Traps, 14 cards are unlocked.
+2. `SS_POSITION` (part of `SPECIAL_SUMMON_OPTIONS`, Special Summon in Defense or face-down Defense Position). 8 solo cards: Goyo Guardian, Reptilianne Scylla, Gladiator Beast Augustus, Surface, Qadshaddoll Keios, Reeshaddoll Wendi, Gravekeeper's Nobleman, The Shallow Grave.
+3. `SS_MULTI_SOURCE` (part of `SPECIAL_SUMMON_OPTIONS`, one Special Summon from hand, Deck or GY). About 10 solo cards: Chrysalis Chicky, Chrysalis Dolphin, Chrysalis Mole, Chrysalis Pantail, Chrysalis Pinny, Ancient Gear Statue, Armed Dragon LV3, Peten the Dark Clown, Photon Generator Unit, Morphtronic Cameran.
+4. `COIN_TAILS_BRANCH` (part of `COIN_DICE`, a step list for tails as well as heads). About 8 solo cards: Cup of Ace, Pentacle of Ace, Suit of Sword X, Arcana Force the Chaos Ruler, Arcana Force V, Arcana Force XII, Arcana Spread, Arcana Reading.
+5. `FILTER_KEYS` sub-keys: `mentions` (card text names a card: Dark Magic Inheritance, Magician's Rod, Dark Magician of Destruction, Gandora-G); `exclude_self` (Shaddoll Core, Elemental HERO Core, Amazoness Spy, Atlantean Marksman, Vennominon); `name_or` (Negative Energy, Aromaseraphy Sweet Marjoram, El Shaddoll Meshahrail); `position` (Mirror Force, Elemental HERO Plasma Vice); `exclude_tokens` (Man-Thro-Tro).
+
+The larger families (`STAT_FORMULA`, `LOCK_RULES`, `REQUIRE_EXTRA`, `SUMMON_MODE_TRIGGER`, `DECK_MANIPULATION`) are many different small capabilities, and each needs its own split before it can be built.
 
 ---
 
