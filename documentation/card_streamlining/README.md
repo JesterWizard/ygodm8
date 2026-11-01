@@ -25,6 +25,7 @@ every kept card was researched and given a one-effect suggestion, and card effec
   - [Shared blocks: Fusion Summon and equip (2026-10-31)](#shared-blocks-fusion-summon-and-equip-2026-10-31)
   - [VRAINS-and-later conversion pass (2026-10-31)](#vrains-and-later-conversion-pass-2026-10-31)
   - [Missing blocks across the remaining cards (2026-11-01)](#missing-blocks-across-the-remaining-cards-2026-11-01)
+  - [Building blocks pass (2026-11-01)](#building-blocks-pass-2026-11-01)
 - [How the work was checked](#how-the-work-was-checked)
 - [Code Locations](#code-locations)
 - [TODO](#todo)
@@ -942,6 +943,75 @@ The full list, including the smaller `NEW:*` needs, is in [`missing_blocks.json`
 
 The larger families (`STAT_FORMULA`, `LOCK_RULES`, `REQUIRE_EXTRA`, `SUMMON_MODE_TRIGGER`, `DECK_MANIPULATION`) are many different small capabilities, and each needs its own split before it can be built.
 
+### Building blocks pass (2026-11-01)
+
+**Asked:** the designer's words were "Make a list of the missing blocks across the 791 cards and starting implementing those blocks". The list is in the section above. The blocks were then built in build order. Each block got a pilot card that proves it, and then the cards it unlocks were converted. A card was skipped, and left untouched, if any part of its approved text could not be expressed exactly. The pass converted 35 cards with 10 blocks.
+
+**The blocks:**
+
+| Block | Commit | What it adds | Pilot / cards |
+|---|---|---|---|
+| `TRAP_MANUAL_ACTIVATE` | `5f08405` | A Trap's `ACTIVATE` entry is activated by the player from the Set zone, like a Set Spell. | Pilot Icarus Attack (layout 39). Five more Traps in `46bc61f`: Level Limit - Area A, Attack Reflector Unit, Trojan Gladiator Beast, Fossil Excavation and Offering to the Snake Deity. |
+| AI use of manual Traps | `a75b356` | The AI activates a ready Set manual Trap, the same way it activates a Set skeleton Spell. | Layout 40 (the AI activates Icarus Attack). No card of its own. |
+| `SS_POSITION` (`SK_SPECIAL_SUMMON` "position") | `cbfe65e` | Special Summon in Defense Position, or face-down in Defense Position. | Pilot Surface (layout 41). Converted in `bb8d46c`: Gladiator Beast Augustus, Qadshaddoll Keios and The Shallow Grave. |
+| `SS_MULTI_SOURCE` (`SK_SPECIAL_SUMMON` "from" list) | `d54a93a` | One Special Summon from the first zone in HAND, DECK, GRAVEYARD that has a match. The `except_self_name` filter skips the effect's own card in every zone. | Pilots Photon Generator Unit (layout 42) and Amazoness Spy. Converted in `8268c8e`: Armed Dragon LV3 and Atlantean Marksman. |
+| `SK_TRIBUTE` "count" | `d54a93a` | Tribute from 1 to 5 monsters. | No card of its own. Photon Generator Unit uses two Tributes. |
+| `SK_REQUIRE` "who": BOTH | `95c9343` | A card-on-field requirement can apply to both players. Archlord Kristya's lock moves into the Special Summon gate. | Chrysalis Chicky, Chrysalis Dolphin, Chrysalis Mole, Chrysalis Pantail and Chrysalis Pinny (`95c9343`). |
+| `SK_COIN` "heads" / "tails" | `e4ae148` | A step list can run one branch on heads and another on tails. | Cup of Ace, Pentacle of Ace and Suit of Sword X (`e4ae148`). |
+| Filter keys and `attack_only` | `d8df41a` | Filter keys `mentions`, `mentions_or_named`, `coin_toss` and `any_of`, compiled at build time. `attack_only` for attacking monsters. | Dark Magic Inheritance, Mirror Force (layout 43) and Negative Energy (`d8df41a`). |
+| `summon_mode` on ON_SUMMON / ON_OPP_SUMMON | `12f7315` | A summon trigger can say how the monster arrived: NORMAL, TRIBUTE, SPECIAL, FUSION or SYNCHRO. | Zaborg the Thunder Monarch, Black Rose Dragon, Formula Synchron, Harpie Harpist, Magician's Rod, Dark Magician of Destruction and Arcana Force EX - The Chaos Ruler (`12f7315`). Granmarg is fixed in the same commit, not converted. |
+| `SK_SKIP_DRAW_PHASE` | `7d01101` | One per-duelist counter replaces four card bytes. | Fenrir, Time Seal and Reckless Greed. Time Seal now skips the opponent's following Draw Phase. |
+
+**Fixes found on the way (pre-existing bugs):**
+
+- **The AI simulation wrote garbage into the duel** (`a75b356`). Field graphics refreshes during the AI simulation (SK_TRIBUTE and SK_DESTROY sends, and SK_RETURN_TO_DECK) used `gSharedMem`, which holds the simulation's saved `gDuel`. Restoring it wrote garbage into `gDuel` (LP 40598, a placeholder board). A write watchpoint found it. `SendZoneToGraveyard` and `ReturnHandToDeckFor` now skip the refresh while `gAiSimInBatch` is set.
+- **`face_down_only` and `defense_only` were never checked** (`d8df41a`). Paladin of White Dragon, Sasuke Samurai, Granmarg, Uria and Evil HERO Wild Cyclone now behave as printed.
+
+**Result:** the tally (`src_custom/card_effect_tally.md`) went from 923 to 890. 35 cards were converted onto entries. Amazoness Spy and Fenrir keep a tally row for their kept summon procedures, and Armed Dragon LV3 had none.
+
+**Caught in review:**
+
+- The Icarus Attack AI corruption in layout 40 was traced with a watchpoint to the graphics bug above, not to the Trap itself.
+- The once-per-turn rule from Thunder Dragon Titan was applied both ways. Keios and Augustus get the once-per-turn sentence. The Chrysalis cards get `"opt": false`, as printed.
+- `SK_TRIBUTE` had no count. It was added, rather than reshaping the Photon Generator Unit pilot.
+- Kristya's lock was not in the summon gate, so the cost was paid and then the summon was refused. The lock is now in the gate.
+- The `face_down_only` and `defense_only` flags were never checked. Found while converting, fixed, and Mirror Force was checked in the emulator.
+- Workers skipped cards whose approved text could not be expressed exactly, rather than approximating them.
+
+**Skipped cards:**
+
+*Need a designer decision* (the approved text drops an effect that the legacy C implements):
+
+- Elemental HERO Plasma Vice (piercing).
+- Ancient Gear Statue (Special Summon from the hand).
+- Gandora-G (ATK per banished card, Special Summon from the hand, Level).
+- El Shaddoll Meshahrail (Graveyard summon, and the unaffected clause; "Void" matches no card).
+- Aromaseraphy Sweet Marjoram (its attack rule is in shared attack code).
+- Arcana Force XII (Quick Effect from the hand).
+
+*Need another block:*
+
+- Reeshaddoll Wendi (a choice between face-up and face-down, `CHOICE`).
+- Gravekeeper's Nobleman ("destroyed by an opponent's attacking monster").
+- Shaddoll Core ("sent to the GY by a card effect", for itself).
+- Peten the Dark Clown (a sent-to-GY trigger, and a banish-self-from-GY cost).
+- Elemental HERO Core (popup index shared with the kept battle C).
+- Goyo Guardian and Reptilianne Scylla (summon the monster destroyed in battle).
+- Arcana Force V, Arcana Reading and Arcana Spread (a distinct-name filter, "opponent adds", a choice).
+- Yata-Garasu (Spirit return) and Yowie (once per Duel).
+- Man-Thro-Tro (exclude Tokens).
+- Dark Magical Circle (look at the top 3).
+
+**Found, not fixed:**
+
+- A Tribute or send-self cost does not count as freeing a zone for the summon gate (`SK_TRIBUTE`). A full monster row refuses Photon Generator Unit.
+- The AI simulation does not save or restore skeleton EWRAM state (zone counters, bindings, delayed destroys, turn stages), so a simulated run can leak into the real duel. `SK_SKIP_DRAW_PHASE` guards itself with `gAiSimInBatch`.
+- The Makefile does not rebuild `spell_effect_hooks.o` when generated spell dispatch changes. A clean rebuild is needed after a spell file is deleted.
+- The unused EWRAM byte `gAmazonessSpyPendingController` remains.
+- Ancient Gear Golem reads a piercing mark that nothing sets any more (since V3).
+
+**Checks:** each commit was rebuilt from clean twice, and `make` was OK. `make test-host` matched the baseline (16 failures and 1 error, all pre-existing). Emulator regression layouts 15, 30, 35 and 36 were pixel-identical, except one Kaibaman summon-animation frame that shifted once, accepted as timing. The new layouts 39 to 43 were re-run.
+
 ---
 
 ## How the work was checked
@@ -1029,8 +1099,18 @@ Caught in review (selection):
   `NEGATE_MONSTER_EFFECT` (Harpie Lady 2), `TRIG_ON_DRAW` (Appropriate), `TRIG_ON_DISCARD` (Forced Requisition),
   `LP_FROM_EVENT_AMOUNT` (Doppelganger), `ZONE_LOCK` (Ground Collapse, Ojama King), `BIND_BACKROW_TARGET` (Mask of Dispel),
   `TRIG_FROM_HAND` (Gravekeeper's Watcher).
-- [ ] Build `TRAP_MANUAL_ACTIVATE` (a Trap ACTIVATE row is never selected for a manually activated Trap): Deck
-  Destruction Virus and Blasting the Ruins need it.
+- [x] Build `TRAP_MANUAL_ACTIVATE` (a Trap ACTIVATE row is never selected for a manually activated Trap): Deck
+  Destruction Virus and Blasting the Ruins need it. (done 5f08405 / a75b356)
+- [ ] Designer decisions for the skipped cards (the approved text drops an effect the legacy C implements): Elemental HERO
+  Plasma Vice (piercing), Ancient Gear Statue (Special Summon from the hand), Gandora-G (ATK per banish, hand summon, Level),
+  El Shaddoll Meshahrail (Graveyard summon; "Void" matches no card), Aromaseraphy Sweet Marjoram (attack rule in shared
+  code), Arcana Force XII (Quick Effect from the hand).
+- [ ] Count a Tribute or send-self cost as freeing a zone for the `SK_TRIBUTE` summon gate (a full monster row refuses
+  Photon Generator Unit).
+- [ ] Save and restore skeleton EWRAM state (zone counters, bindings, delayed destroys, turn stages) in the AI simulation.
+- [ ] Makefile: rebuild `spell_effect_hooks.o` when generated spell dispatch changes (and after a spell file is deleted).
+- [ ] Remove the unused EWRAM byte `gAmazonessSpyPendingController`.
+- [ ] Ancient Gear Golem reads a piercing mark that nothing sets any more; decide whether to drop the check.
 - [ ] Give King Dragun a summon route (see the limitations).
 - [ ] Add the Ojama, Lamb and Lekunga token cards; tokens use the `MOON_TOKEN` stand-in today.
 - [ ] Move Necrovalley's Graveyard lock into its popup text (the lock stays in C).

@@ -7900,5 +7900,104 @@
       ],
       "detail": "trigger on Deck card sent to GY; exclude Weiss"
     }
-  ]
+  ],
+  "progress": {
+    "updated": "2026-11-01",
+    "built": [
+      {
+        "block": "TRAP_MANUAL_ACTIVATE",
+        "commit": "5f08405",
+        "cards_converted": [
+          "ICARUS_ATTACK",
+          "LEVEL_LIMIT_AREA_A",
+          "ATTACK_REFLECTOR_UNIT",
+          "TROJAN_GLADIATOR_BEAST",
+          "FOSSIL_EXCAVATION",
+          "OFFERING_TO_THE_SNAKE_DEITY"
+        ]
+      },
+      {
+        "block": "AI_MANUAL_TRAP_ACTIVATE",
+        "commit": "a75b356",
+        "cards_converted": []
+      },
+      {
+        "block": "SS_POSITION",
+        "commit": "cbfe65e",
+        "cards_converted": [
+          "SURFACE",
+          "GLADIATOR_BEAST_AUGUSTUS",
+          "QADSHADDOLL_KEIOS",
+          "THE_SHALLOW_GRAVE"
+        ]
+      },
+      {
+        "block": "SS_MULTI_SOURCE",
+        "commit": "d54a93a",
+        "cards_converted": [
+          "PHOTON_GENERATOR_UNIT",
+          "AMAZONESS_SPY",
+          "ARMED_DRAGON_LV3",
+          "ATLANTEAN_MARKSMAN"
+        ]
+      },
+      {
+        "block": "SK_TRIBUTE_COUNT",
+        "commit": "d54a93a",
+        "cards_converted": []
+      },
+      {
+        "block": "SK_REQUIRE_WHO_BOTH",
+        "commit": "95c9343",
+        "cards_converted": [
+          "CHRYSALIS_CHICKY",
+          "CHRYSALIS_DOLPHIN",
+          "CHRYSALIS_MOLE",
+          "CHRYSALIS_PANTAIL",
+          "CHRYSALIS_PINNY"
+        ]
+      },
+      {
+        "block": "SK_COIN_HEADS_TAILS",
+        "commit": "e4ae148",
+        "cards_converted": [
+          "CUP_OF_ACE",
+          "PENTACLE_OF_ACE",
+          "SUIT_OF_SWORD_X"
+        ]
+      },
+      {
+        "block": "FILTER_KEYS",
+        "commit": "d8df41a",
+        "cards_converted": [
+          "DARK_MAGIC_INHERITANCE",
+          "MIRROR_FORCE",
+          "NEGATIVE_ENERGY"
+        ]
+      },
+      {
+        "block": "SUMMON_MODE",
+        "commit": "12f7315",
+        "cards_converted": [
+          "ZABORG_THE_THUNDER_MONARCH",
+          "BLACK_ROSE_DRAGON",
+          "FORMULA_SYNCHRON",
+          "HARPIE_HARPIST",
+          "MAGICIANS_ROD",
+          "DARK_MAGICIAN_OF_DESTRUCTION",
+          "ARCANA_FORCE_THE_CHAOS_RULER"
+        ]
+      },
+      {
+        "block": "SK_SKIP_DRAW_PHASE",
+        "commit": "7d01101",
+        "cards_converted": [
+          "FENRIR",
+          "TIME_SEAL",
+          "RECKLESS_GREED"
+        ]
+      }
+    ],
+    "notes": "The cards listed under a built block are converted, but other cards in that block's family may still be blocked by another block; see the README section \"Building blocks pass (2026-11-01)\"."
+  }
 }
