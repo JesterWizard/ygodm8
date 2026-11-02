@@ -630,8 +630,25 @@ PER_COPY_TRIGGERS = frozenset({"ON_STANDBY", "ON_END_PHASE", "ON_ANY_SPELL", "ON
 # keep their forced OPT.
 OPT_OVERRIDABLE_TRIGGERS = frozenset({"IGNITION", GY_IGNITION_TRIGGER})
 
+# "optional": true (EFFECT_FLAG_OPTIONAL, effect.c EffectOptionalAccepts): the controller may decline the row before its cost.
+# Only the rows that fire on their own are allowed: the ON_* events and the Graveyard / Standby turn triggers. An activation, an
+# IGNITION, a PERMANENT or a Trap window is the player's own choice already, so it is refused (_check_optional_row).
+OPTIONAL_TRIGGERS = frozenset(t for t in TRIGGER_SPECS if t.startswith("ON_")) | GY_TRIGGERS
+
+
+def _check_optional_row(s: dict, trigger: str, where: str) -> None:
+    """"optional" (a trigger entry): must be exactly true, and only on a row in OPTIONAL_TRIGGERS."""
+    if s["optional"] is not True:
+        raise SystemExit(f"{where}: optional must be true (leave the key out for a row that always runs), "
+                         f"got {s['optional']!r}")
+    if trigger not in OPTIONAL_TRIGGERS:
+        raise SystemExit(f"{where}: optional is only for the rows that fire on their own {sorted(OPTIONAL_TRIGGERS)}; "
+                         f"{trigger} is the player's own choice (an activation, IGNITION, PERMANENT or a Trap window) "
+                         f"and cannot be optional")
+
+
 # Keys only a trigger entry may use.
-TRIGGER_ONLY_KEYS = frozenset({"trigger", "opt", "show_text", "stays_on_field", "fires_without_target",
+TRIGGER_ONLY_KEYS = frozenset({"trigger", "opt", "optional", "show_text", "stays_on_field", "fires_without_target",
                                "event_filter", "timing", "while", "summon_mode", "who", "from", "cause",
                                "tributes", "tributed_filter"})
 
@@ -702,7 +719,7 @@ RULE_ENTRY_KEYS = frozenset({"cardId", "trigger", "rules", "grant", "while"})
 GRANT_KEYS = frozenset({"who", "filter"})
 GRANT_WHO = ("SELF", "OPP", "BOTH")
 # Keys a RULE entry may not carry: it is not a script, so these have no meaning on it.
-RULE_FORBIDDEN_KEYS = ("steps", "opt", "show_text", "stays_on_field", "kind", "meta",
+RULE_FORBIDDEN_KEYS = ("steps", "opt", "optional", "show_text", "stays_on_field", "kind", "meta",
                        "canActivate", "afterSteps")
 RULE_ONLY_KEYS = frozenset({"rules", "grant"})
 # Card colors in tools/card_data_manifest.json that cannot take RULE flags.
@@ -2359,6 +2376,8 @@ def _expand_trigger_entry(s: dict, where: str) -> dict:
     if "fires_without_target" in s and trigger not in GATED_TRIGGERS:
         raise SystemExit(f"{where}: fires_without_target is only for the gated triggers {sorted(GATED_TRIGGERS)}; "
                          f"{trigger} has no target gate to skip")
+    if "optional" in s:
+        _check_optional_row(s, trigger, where)
     if "stays_on_field" in s and trigger not in STAYS_ON_FIELD_TRIGGERS:
         raise SystemExit(f"{where}: stays_on_field is only for trigger ACTIVATE, TRAP_ON_ATTACK or a "
                          f"TRAP_ON_* trap event")
@@ -2501,6 +2520,7 @@ def _expand_trigger_entry(s: dict, where: str) -> dict:
         "_who": s.get("who"),
         "_stays": bool(s.get("stays_on_field", False)),
         "_fires": bool(s.get("fires_without_target", False)),
+        "_optional": bool(s.get("optional", False)),
         "_after": s.get("timing") == "AFTER_DAMAGE",
         "_opt": (bool(s.get("opt", spec.opt)) if trigger in OPT_OVERRIDABLE_TRIGGERS
                  else bool(s.get("opt", False)) or spec.opt),
@@ -2868,6 +2888,8 @@ def _script_rows(
                 flag_list.append("EFFECT_FLAG_STAYS_ON_FIELD")
             if s.get("_fires"):
                 flag_list.append("EFFECT_FLAG_FIRES_WITHOUT_TARGET")
+            if s.get("_optional"):
+                flag_list.append("EFFECT_FLAG_OPTIONAL")
             if trigger == "ACTIVATE" and s["kind"] == "TRAP":
                 flag_list.append("EFFECT_FLAG_MANUAL_TRAP")
             if trigger in WINDOW_FLAG_TRIGGERS:

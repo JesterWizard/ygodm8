@@ -197,8 +197,22 @@ Entries without `"trigger"` stay plain ACTIVATE script rows (`EffectCond_ScriptG
 | `from` | `ON_SENT_TO_GY` only | `FIELD`, `HAND` or `DECK` (a name or a list: any of them) where the card was sent from. Stored in the low three bits of `summonMode` (`EFFECT_EVENT_SENT_FROM_*`) |
 | `cause` | `ON_SENT_TO_GY` only | `BATTLE` or `EFFECT` (a name or a list). Stored in bits `0x30` of `summonMode` (`EFFECT_EVENT_SENT_BY_*`). A send with no known cause matches no `cause` row |
 | `fires_without_target` | gated monster and Standby triggers only | `true` skips the target gate: the row fires with no target, as before S4a ([Target gate](#target-gate)) |
+| `optional` | `ON_*` and `GY_STANDBY` / `GY_END_PHASE` triggers only | `true` only (other values are refused). The controller may decline the row before it runs: [Optional rows](#optional-rows) |
 
 In a trigger entry, any other key is rejected. Entries carry no `comment`: design notes (the approved text, why an effect was dropped, deviations) go in [`tools/effect_scripts_notes.json`](../tools/effect_scripts_notes.json) as `"<cardId>": [{"entry": "<trigger or code>", "note": "..."}]`. The generator refuses an entry with `comment`, and `tests/host/test_effect_scripts_notes.py` checks every note still matches a manifest entry. Each skeleton step may carry only its op's keys (table below).
+
+### Optional rows
+
+A trigger row with `"optional": true` fires on its own, but its controller may decline it (the "You can ..." effects). The generator sets `EFFECT_FLAG_OPTIONAL` on the row. It accepts the key on the rows that fire on their own (the `ON_*` events, `GY_STANDBY`, `GY_END_PHASE`). It refuses it, with any value but `true`, on an activation, `IGNITION`, `PERMANENT`, a Trap window or a `RULE` entry, since the player already chooses those.
+
+The check runs in `EffectRunPipeline` after the condition passes and before the cost (`RunPerCopyRow` asks once, before the first copy's cost). It is `EffectOptionalAccepts` in `src_custom/effect_system/effect.c`:
+
+- The player's own row (fixed controller `DUEL_PLAYER`, text not hidden) gets the labeled prompt `Duel_PromptTwoOption` (`src_custom/duel_prompt.c`, `include/duel_prompt.h`): "Activate effect?", "Yes", "No". "No" is the second option and B also returns it. The prompt has no `#2` card name: a name wraps to two lines in the 4-line textbox and pushes the options off it, so the card's name is read from the duel's info bar instead.
+- The AI, and the player while `gHideEffectText` is set (the AI batch simulation), use `EffectOptional_AiAccepts` (`src_custom/effect_system/effect_optional.c`). It declines only when a step would badly hurt its own controller: a `SK_MILL` on `SELF` whose count is at least the controller's remaining Deck size, or a plain `SK_CHANGE_LP` on `SELF` whose loss is at least its current LP. Every other row is accepted.
+
+A decline returns `DUEL_ACTION_NO_TARGET`, not `DUEL_ACTION_BLOCKED`: `BLOCKED` plays the forbidden sound, and a decline is not a refusal. Nothing runs, and OPT is marked only on `DUEL_ACTION_OK`, so a declined row stays available for the next time its trigger fires. The trigger dispatch ignores the result, so the decline is silent.
+
+The duel retry offer (`PromptDuelRetry`) uses the same prompt, with "Retry duel?" and "Yes" / "No".
 
 ### Triggers
 

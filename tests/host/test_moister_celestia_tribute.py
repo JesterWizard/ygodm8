@@ -137,7 +137,7 @@ class GeneratedTests(unittest.TestCase):
     def test_registry_rows_are_on_summon_trigger_rows_with_the_right_flags(self):
         text = _read(REGISTRY_INC)
         for card, flag in (("MOISTER_CREATURE", "EFFECT_FLAG_NONE"),
-                           ("CELESTIA_LIGHTSWORN_ANGEL", "EFFECT_FLAG_FIRES_WITHOUT_TARGET")):
+                           ("CELESTIA_LIGHTSWORN_ANGEL", "EFFECT_FLAG_FIRES_WITHOUT_TARGET | EFFECT_FLAG_OPTIONAL")):
             self.assertRegex(text, r"\{\n    " + card + r",\n    EFFECT_KIND_PERMANENT,\n    EFFECT_TYPE_TRIGGER,\n"
                                    r"    EFFECT_EVENT_ON_SUMMON,\n    EFFECT_META_NONE,\n    " + flag + r",\n"
                                    r"    EffectCond_SkelSelfSummoned,\n", msg=card)
@@ -199,12 +199,12 @@ class TallyAndProgressTests(unittest.TestCase):
 
 class LayoutTests(unittest.TestCase):
     NAMES = ("MoisterCreatureThreeTributes", "MoisterCreatureTwoTributes",
-             "CelestiaLightswornTribute", "CelestiaNonLightswornTribute")
+             "CelestiaLightswornTribute", "CelestiaNonLightswornTribute", "CelestiaLightswornTributeDeclined")
 
-    def test_layouts_59_to_62_are_declared_titled_and_appended(self):
+    def test_layouts_59_to_63_are_declared_titled_and_appended(self):
         names = re.findall(r"MECHANICS_TUTORIAL_ENTRY\((\w+),", _read(MECH_TABLE))
-        self.assertEqual(names[-4:], [f"sScreenshotLayout_{n}" for n in self.NAMES])
-        self.assertEqual(len(names), 62)
+        self.assertEqual(names[-5:], [f"sScreenshotLayout_{n}" for n in self.NAMES])
+        self.assertEqual(len(names), 63)
         for name in self.NAMES:
             self.assertIn(f"extern const struct TimedDuelLayout sScreenshotLayout_{name};", _read(LAYOUTS_H))
             self.assertIn(f"static const u8 sShot_Title_{name}[] APPEND_RODATA", _read(MECH_SCRIPTS))

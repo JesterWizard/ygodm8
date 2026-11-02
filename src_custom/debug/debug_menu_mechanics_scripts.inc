@@ -132,3 +132,4 @@ static const u8 sShot_Title_MoisterCreatureThreeTributes[] APPEND_RODATA = "Mois
 static const u8 sShot_Title_MoisterCreatureTwoTributes[] APPEND_RODATA = "Moister Creature 2 Tributes";
 static const u8 sShot_Title_CelestiaLightswornTribute[] APPEND_RODATA = "Celestia Lightsworn Tribute";
 static const u8 sShot_Title_CelestiaNonLightswornTribute[] APPEND_RODATA = "Celestia Non-Lightsworn Tribute";
+static const u8 sShot_Title_CelestiaLightswornTributeDeclined[] APPEND_RODATA = "Celestia Lightsworn Declined";

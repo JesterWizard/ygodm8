@@ -153,11 +153,12 @@ class Part2CSide(unittest.TestCase):
         self.assertEqual(total, len(rows))
 
     def test_layout_48_is_declared_titled_and_second_to_last(self):
+        # OPT1 appends layout 63 (--layout 63) after the old last entry: from-the-end indices are one further out.
         self.assertIn("extern const struct TimedDuelLayout sScreenshotLayout_DarklordMarie;",
                       _read(ROOT / "include" / "debug_menu_screenshot_layouts.h"))
         entries = re.findall(r"MECHANICS_TUTORIAL_ENTRY\((\w+),", _read(MECH_TABLE))
-        self.assertEqual(entries[-15], "sScreenshotLayout_DarklordMarie")
-        self.assertEqual(entries[-14], "sScreenshotLayout_DestinyHeroMalicious")  # GY_IGNITION: Malicious is --layout 49, the last entry
+        self.assertEqual(entries[-16], "sScreenshotLayout_DarklordMarie")
+        self.assertEqual(entries[-15], "sScreenshotLayout_DestinyHeroMalicious")  # GY_IGNITION: Malicious is --layout 49, the last entry
         layout = _read(LAYOUTS_C)
         self.assertIn("{ DARKLORD_MARIE, KURIBOH, CARD_NONE },", layout)
 

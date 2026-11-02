@@ -276,20 +276,21 @@ class GladiusLegacyRemovedTests(unittest.TestCase):
 
 class EquipLayoutAndDocsTests(unittest.TestCase):
     def test_layout_is_appended_as_38(self):
+        # OPT1 appends layout 63 (--layout 63) after the old last entry: from-the-end indices are one further out.
         entries = re.findall(r"^\s*MECHANICS_TUTORIAL_ENTRY\((\w+),", _read(MECHANICS_TABLE), re.M)
-        self.assertEqual(len(entries), 62)  # TS2 appends layouts 59 to 62 (was 58). C1b appends layouts 55 and 56 (was 54). POS1 appends Book of Moon (--layout 44). Surface appends --layout 41. Icarus Attack (AI) appends --layout 40. B2 appends Gladiator Beast's Battle Gladius (--layout 38)
-        self.assertEqual(entries[-20], "sScreenshotLayout_MirrorForceAi")  # POS1 appends Book of Moon (--layout 44). 
-        self.assertEqual(entries[-19], "sScreenshotLayout_BookOfMoon")  # FK1: MIRROR_FORCE_AI appends --layout 43 (PHOTON_GENERATOR_UNIT is --layout 42)  # --layout 41
-        self.assertEqual(entries[-18], "sScreenshotLayout_FirePrincess")  # LPG1: --layout 45
-        self.assertEqual(entries[-17], "sScreenshotLayout_InvaderOfTheThrone")  # ITT: Invader of the Throne is --layout 46, the last entry
-        self.assertEqual(entries[-16], "sScreenshotLayout_Fenrir")
-        self.assertEqual(entries[-15], "sScreenshotLayout_DarklordMarie")  # GY1: Darklord Marie is --layout 48
-        self.assertEqual(entries[-14], "sScreenshotLayout_DestinyHeroMalicious")  # GY_IGNITION: Destiny HERO - Malicious is --layout 49, the last entry
-        self.assertEqual(entries[-22], "sScreenshotLayout_Surface")  # --layout 41
-        self.assertEqual(entries[-23], "sScreenshotLayout_IcarusAttackAi")  # --layout 40
-        self.assertEqual(entries[-24], "sScreenshotLayout_IcarusAttack")  # --layout 39
-        self.assertEqual(entries[-25], "sScreenshotLayout_GladiatorBeastsBattleGladius")
-        self.assertEqual(entries[-26], "sScreenshotLayout_DragonsMirror")  # --layout 37 keeps its number
+        self.assertEqual(len(entries), 63)  # TS2 appends layouts 59 to 62 (was 58). C1b appends layouts 55 and 56 (was 54). POS1 appends Book of Moon (--layout 44). Surface appends --layout 41. Icarus Attack (AI) appends --layout 40. B2 appends Gladiator Beast's Battle Gladius (--layout 38)
+        self.assertEqual(entries[-21], "sScreenshotLayout_MirrorForceAi")  # POS1 appends Book of Moon (--layout 44). 
+        self.assertEqual(entries[-20], "sScreenshotLayout_BookOfMoon")  # FK1: MIRROR_FORCE_AI appends --layout 43 (PHOTON_GENERATOR_UNIT is --layout 42)  # --layout 41
+        self.assertEqual(entries[-19], "sScreenshotLayout_FirePrincess")  # LPG1: --layout 45
+        self.assertEqual(entries[-18], "sScreenshotLayout_InvaderOfTheThrone")  # ITT: Invader of the Throne is --layout 46, the last entry
+        self.assertEqual(entries[-17], "sScreenshotLayout_Fenrir")
+        self.assertEqual(entries[-16], "sScreenshotLayout_DarklordMarie")  # GY1: Darklord Marie is --layout 48
+        self.assertEqual(entries[-15], "sScreenshotLayout_DestinyHeroMalicious")  # GY_IGNITION: Destiny HERO - Malicious is --layout 49, the last entry
+        self.assertEqual(entries[-23], "sScreenshotLayout_Surface")  # --layout 41
+        self.assertEqual(entries[-24], "sScreenshotLayout_IcarusAttackAi")  # --layout 40
+        self.assertEqual(entries[-25], "sScreenshotLayout_IcarusAttack")  # --layout 39
+        self.assertEqual(entries[-26], "sScreenshotLayout_GladiatorBeastsBattleGladius")
+        self.assertEqual(entries[-27], "sScreenshotLayout_DragonsMirror")  # --layout 37 keeps its number
         self.assertIn("extern const struct TimedDuelLayout sScreenshotLayout_GladiatorBeastsBattleGladius;", _read(LAYOUT_H))
         block = _read(LAYOUT_C)
         body = block[block.index("const struct TimedDuelLayout sScreenshotLayout_GladiatorBeastsBattleGladius"):]

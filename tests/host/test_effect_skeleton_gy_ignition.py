@@ -129,12 +129,13 @@ class ManifestAndTextTests(unittest.TestCase):
             self.assertNotIn(f"| `{name}` |", tally, msg=name)
 
     def test_layout_49_is_the_last_entry_and_sets_the_deck_top(self):
+        # OPT1 appends layout 63 (--layout 63) after the old last entry: from-the-end indices are one further out.
         self.assertIn("extern const struct TimedDuelLayout sScreenshotLayout_DestinyHeroMalicious;", _read(LAYOUTS_H))
         self.assertIn('static const u8 sShot_Title_DestinyHeroMalicious[] APPEND_RODATA = "Destiny HERO - Malicious";',
                       _read(MECH_SCRIPTS))
         entries = re.findall(r"MECHANICS_TUTORIAL_ENTRY\((\w+),", _read(MECH_TABLE))
-        self.assertEqual(entries[-14], "sScreenshotLayout_DestinyHeroMalicious")  # GY2: --layout 49, the last entry
-        self.assertEqual(entries[-15], "sScreenshotLayout_DarklordMarie")
+        self.assertEqual(entries[-15], "sScreenshotLayout_DestinyHeroMalicious")  # GY2: --layout 49, the last entry
+        self.assertEqual(entries[-16], "sScreenshotLayout_DarklordMarie")
         layouts = _read(LAYOUTS_C)
         body = layouts[layouts.index("const struct TimedDuelLayout sScreenshotLayout_DestinyHeroMalicious"):]
         body = body[:body.index("};")]

@@ -64,5 +64,6 @@ extern const struct TimedDuelLayout sScreenshotLayout_MoisterCreatureThreeTribut
 extern const struct TimedDuelLayout sScreenshotLayout_MoisterCreatureTwoTributes;
 extern const struct TimedDuelLayout sScreenshotLayout_CelestiaLightswornTribute;
 extern const struct TimedDuelLayout sScreenshotLayout_CelestiaNonLightswornTribute;
+extern const struct TimedDuelLayout sScreenshotLayout_CelestiaLightswornTributeDeclined;
 
 #endif // GUARD_DEBUG_MENU_SCREENSHOT_LAYOUTS_H

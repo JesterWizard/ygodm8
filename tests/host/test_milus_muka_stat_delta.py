@@ -155,10 +155,11 @@ class TallyAndProgressTests(unittest.TestCase):
 
 class LayoutTests(unittest.TestCase):
     def test_layouts_57_and_58_are_declared_titled_and_appended(self):
+        # OPT1 appends layout 63 (--layout 63) after the old last entry: from-the-end indices are one further out.
         names = re.findall(r"MECHANICS_TUTORIAL_ENTRY\((\w+),", _read(MECH_TABLE))
         # TS2 appends layouts 59 to 62 after them (the last four entries).
-        self.assertEqual(names[-6:-4], ["sScreenshotLayout_MilusRadiant", "sScreenshotLayout_MukaMuka"])
-        self.assertEqual(len(names), 62)  # TS2 appends layouts 59 to 62 (was 58)
+        self.assertEqual(names[-7:-5], ["sScreenshotLayout_MilusRadiant", "sScreenshotLayout_MukaMuka"])
+        self.assertEqual(len(names), 63)  # TS2 appends layouts 59 to 62 (was 58)
         for name in ("MilusRadiant", "MukaMuka"):
             self.assertIn(f"extern const struct TimedDuelLayout sScreenshotLayout_{name};", _read(LAYOUTS_H))
             self.assertIn(f"static const u8 sShot_Title_{name}[] APPEND_RODATA", _read(MECH_SCRIPTS))

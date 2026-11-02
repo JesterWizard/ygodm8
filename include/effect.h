@@ -34,6 +34,7 @@ enum EffectFlag {
   EFFECT_FLAG_NEGATES_ATTACK = 1 << 5, /* TRAP_ON_ATTACK rows with SK_NEGATE_ATTACK: the window cancels the attack. Other window rows run after it goes on */
   EFFECT_FLAG_ATTACK_AFTER_DAMAGE = 1 << 6, /* ON_ATTACKED rows with "timing": "AFTER_DAMAGE": run after the battle, not before it */
   EFFECT_FLAG_MANUAL_TRAP = 1 << 7, /* ACTIVATE row of kind TRAP: the player activates the Set trap from their backrow (TRAP_MANUAL_ACTIVATE); never offered in a trap window */
+  EFFECT_FLAG_OPTIONAL = 1 << 8, /* trigger row with "optional": true (ON_* / GY_* / Standby): the controller may decline it before its cost. The player is asked (Duel_PromptTwoOption); the AI or a hidden text decides (effect_optional.c) */
 };
 
 /* Most copies a per-copy row visits: both backrows and both monster rows of one side (5 + 5 zones). */
@@ -137,7 +138,7 @@ struct Effect {
   u8 type;     /* EFFECT_TYPE_* */
   u8 code;     /* EFFECT_EVENT_* or EFFECT_CODE_ACTIVATE */
   u8 category; /* EFFECT_META_* */
-  u8 flags;    /* EFFECT_FLAG_* */
+  u16 flags;   /* EFFECT_FLAG_* (u16 for bit 8; offset 6 was padding before the function pointers, so the size is unchanged) */
   EffectCheckFn condition;
   EffectCheckFn cost;
   EffectCheckFn target;

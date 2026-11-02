@@ -6,6 +6,7 @@
 #include "effect.h"
 #include "effect_scripts.h"
 #include "effect_skeleton.h"
+#include "effect_optional.h"
 #include "expanded_graveyard.h"
 #include "alluring_mirror_split.h"
 #include "amazoness_village.h"
@@ -546,12 +547,35 @@ static u8 EffectPassesCondition(const struct Effect *e, struct EffectCtx *ctx)
   return TRUE;
 }
 
+/* EFFECT_FLAG_OPTIONAL (an "optional" trigger row): TRUE if the row may run. The controller decides before the row's cost.
+ * The player (fixed controller DUEL_PLAYER, text not hidden) is asked with the labeled prompt. The AI, and the player while
+ * the text is hidden (the AI batch sim), use EffectOptional_AiAccepts. Rows without the flag always run. */
+static u8 EffectOptionalAccepts(const struct Effect *e, struct EffectCtx *ctx)
+{
+  struct DuelCard *zone = NULL;
+  u8 controllerFixed;
+
+  if (!(e->flags & EFFECT_FLAG_OPTIONAL))
+    return TRUE;
+
+  controllerFixed = FixedDuelistOfTurn(ResolveController(ctx, &zone));
+  if (controllerFixed == DUEL_PLAYER && !gHideEffectText)
+    return EffectOptional_PlayerAccepts(ctx->cardId);
+  return EffectOptional_AiAccepts(ScriptForCtx(ctx), controllerFixed);
+}
+
 static enum DuelActionResult EffectRunPipeline(const struct Effect *e, struct EffectCtx *ctx)
 {
   enum DuelActionResult result;
 
   if (!EffectPassesCondition(e, ctx))
     return DUEL_ACTION_BLOCKED;
+
+  /* A declined optional row returns DUEL_ACTION_NO_TARGET, not BLOCKED: BLOCKED plays the forbidden sound (Effect_TryActivate),
+   * and a decline is not a refusal. Nothing ran and nothing is marked (OPT is marked only on DUEL_ACTION_OK below). The
+   * trigger dispatch ignores the result, so the decline is silent. */
+  if (!EffectOptionalAccepts(e, ctx))
+    return DUEL_ACTION_NO_TARGET;
 
   if (e->cost != NULL && !e->cost(ctx))
     return DUEL_ACTION_BLOCKED;
@@ -811,6 +835,8 @@ static void RunPerCopyRow(const struct Effect *e, const struct EffectEvent *ev)
   struct EffectCtx ctx;
   u8 copy;
   u8 ran = FALSE;
+  u8 asked = FALSE;
+  u8 accepted = TRUE;
 
   if ((e->flags & EFFECT_FLAG_OPT) && EffectOpt_IsUsed(EffectOptKey(e)))
     return;
@@ -822,6 +848,16 @@ static void RunPerCopyRow(const struct Effect *e, const struct EffectEvent *ev)
       break;
     if (!EffectPassesWhile(e, &ctx))
       continue;
+    if (e->flags & EFFECT_FLAG_OPTIONAL) {
+      /* Asked once, at the first copy that would run. A decline ends the whole row: no later copy is asked, nothing runs,
+       * and OPT is not marked (ran stays FALSE). */
+      if (!asked) {
+        accepted = EffectOptionalAccepts(e, &ctx);
+        asked = TRUE;
+      }
+      if (!accepted)
+        return;
+    }
     if (e->cost != NULL && !e->cost(&ctx))
       continue;
     if (e->target != NULL && !e->target(&ctx))

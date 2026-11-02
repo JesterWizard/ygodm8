@@ -194,10 +194,11 @@ class DarkMagicianKnightMobiusSummonTests(unittest.TestCase):
         self.assertNotIn("uncommitted (C1a)", _read(MISSING_BLOCKS))
 
     def test_layouts_55_and_56_are_declared_titled_and_appended(self):
+        # OPT1 appends layout 63 (--layout 63) after the old last entry: from-the-end indices are one further out.
         names = re.findall(r"MECHANICS_TUTORIAL_ENTRY\((\w+),", _read(MECH_TABLE))
-        self.assertEqual(names[-8:-4], ["sScreenshotLayout_DarkMagicianKnight", "sScreenshotLayout_MobiusTheFrostMonarch",
+        self.assertEqual(names[-9:-5], ["sScreenshotLayout_DarkMagicianKnight", "sScreenshotLayout_MobiusTheFrostMonarch",
                                       "sScreenshotLayout_MilusRadiant", "sScreenshotLayout_MukaMuka"])
-        self.assertEqual(len(names), 62)  # TS2 appends layouts 59 to 62 (was 58)
+        self.assertEqual(len(names), 63)  # TS2 appends layouts 59 to 62 (was 58)
         for name in ("DarkMagicianKnight", "MobiusTheFrostMonarch"):
             self.assertIn(f"extern const struct TimedDuelLayout sScreenshotLayout_{name};", _read(LAYOUTS_H))
         self.assertIn('sShot_Title_DarkMagicianKnight[] APPEND_RODATA = "Dark Magician Knight";', _read(MECH_SCRIPTS))

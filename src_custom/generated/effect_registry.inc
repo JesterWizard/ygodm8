@@ -4672,7 +4672,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     EFFECT_TYPE_TRIGGER,
     EFFECT_EVENT_ON_SUMMON,
     EFFECT_META_NONE,
-    EFFECT_FLAG_FIRES_WITHOUT_TARGET,
+    EFFECT_FLAG_FIRES_WITHOUT_TARGET | EFFECT_FLAG_OPTIONAL,
     EffectCond_SkelSelfSummoned,
     NULL,
     NULL,

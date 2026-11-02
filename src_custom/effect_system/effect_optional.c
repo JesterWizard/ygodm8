@@ -1,0 +1,66 @@
+#include "global.h"
+#include "configs/runtime.h"
+#include "duel.h"
+#include "duel_prompt.h"
+#include "effect_optional.h"
+#include "effect_scripts.h"
+#include "effect_skeleton.h"
+
+/* The labeled prompt for an optional row: the question, then the two answers. Yes is the first option, No the second (the
+ * decline). No "#2" name here: a card name wraps to two lines in the 4-line textbox and pushes the options off the box. The
+ * card's name is in the duel's info bar (the card that is activating). */
+static const u8 sText_OptionalEffectPrompt[] APPEND_RODATA = "Activate effect?#0  Yes#0  No";
+
+u8 EffectOptional_PlayerAccepts(u16 cardId)
+{
+  /* No: the second option, the default. The prompt returns 0 for Yes. */
+  return Duel_PromptTwoOption(sText_OptionalEffectPrompt, cardId, TRUE) == 0;
+}
+
+/* Cards left in a fixed duelist's Deck (the Deck's size minus the cards already drawn or milled). */
+static u16 DeckCardsLeft(u8 fixedDuelist)
+{
+  s32 left = (s32)NumCardsInDeck(fixedDuelist) - (s32)gDuelDecks[fixedDuelist].cardsDrawn;
+
+  return left > 0 ? (u16)left : 0;
+}
+
+/* A SK_MILL step that puts the controller's whole Deck (or more) in its Graveyard: the Deck-out loss. */
+static u8 MillWouldEmptyDeck(const struct EffectScriptStep *step, u8 controllerFixed)
+{
+  return step->a0 == EFFECT_WHO_SELF && step->a2 > 0 && step->a2 >= DeckCardsLeft(controllerFixed);
+}
+
+/* A SK_CHANGE_LP step that takes the controller's LP to 0 or below. Only a plain amount (s0) counts: the amount modes
+ * (HALF, LAST_CARD, ATTACKER, EVENT) are computed at run time and are not judged here. */
+static u8 LpLossWouldKill(const struct EffectScriptStep *step, u8 controllerFixed)
+{
+  s32 loss;
+
+  if (step->a0 != EFFECT_WHO_SELF)
+    return FALSE;
+  if (step->a1 == EFFECT_LP_HALF || step->a1 == EFFECT_LP_LAST_CARD || step->a1 == EFFECT_LP_ATTACKER
+      || step->a1 == EFFECT_LP_EVENT)
+    return FALSE;
+
+  loss = -(s32)step->s0;
+  return loss > 0 && loss >= (s32)gDuelLifePoints[controllerFixed];
+}
+
+u8 EffectOptional_AiAccepts(const struct EffectScript *script, u8 controllerFixed)
+{
+  u8 i;
+
+  if (script == NULL || controllerFixed > DUEL_OPPONENT)
+    return FALSE;
+
+  for (i = 0; i < script->stepCount; i++) {
+    const struct EffectScriptStep *step = &script->steps[i];
+
+    if (step->op == EFFECT_SCRIPT_SK_MILL && MillWouldEmptyDeck(step, controllerFixed))
+      return FALSE;
+    if (step->op == EFFECT_SCRIPT_SK_CHANGE_LP && LpLossWouldKill(step, controllerFixed))
+      return FALSE;
+  }
+  return TRUE;
+}

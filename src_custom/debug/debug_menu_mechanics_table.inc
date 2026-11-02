@@ -122,3 +122,5 @@
                            sShot_Title_CelestiaLightswornTribute, NULL, NULL, CARD_NONE)
   MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_CelestiaNonLightswornTribute, DUELIST_TRISTAN_092,
                            sShot_Title_CelestiaNonLightswornTribute, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_CelestiaLightswornTributeDeclined, DUELIST_TRISTAN_092,
+                           sShot_Title_CelestiaLightswornTributeDeclined, NULL, NULL, CARD_NONE)

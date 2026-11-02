@@ -1702,3 +1702,31 @@ const struct TimedDuelLayout sScreenshotLayout_CelestiaNonLightswornTribute APPE
   2,
   CARD_NONE,
 };
+
+/* CELESTIA, LIGHTSWORN ANGEL, LIGHTSWORN TRIBUTE, DECLINED (--layout 63): the same board and hand as layout 61. The only
+ * difference is the answer: the optional prompt ("Activate effect?", Yes / No) is answered No. Expect: no mill (the Deck stays
+ * at 35), no destroy (the opponent's Kuriboh, Swords of Revealing Light and Spellbinding Circle all stay), and Celestia's
+ * effect is not marked used (Celestia has no OPT, so it is still offered at the next summon). Inputs (scripts celestia63): as
+ * layout 61, then B on the prompt (B is the second option, No). */
+const struct TimedDuelLayout sScreenshotLayout_CelestiaLightswornTributeDeclined APPEND_RODATA = {
+  {
+    { TD_FACEUP(SWORDS_OF_REVEALING_LIGHT), TD_FACEUP(SPELLBINDING_CIRCLE), TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(KURIBOH), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(AURKUS_LIGHTSWORN_DRUID), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_FACEUP(CELESTIA_LIGHTSWORN_ANGEL), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+};
