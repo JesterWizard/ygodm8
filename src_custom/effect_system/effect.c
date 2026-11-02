@@ -9,6 +9,7 @@
 #include "effect_optional.h"
 #include "duel_prompt.h"
 #include "expanded_graveyard.h"
+#include "expanded_card_hand.h"
 #include "alluring_mirror_split.h"
 #include "amazoness_village.h"
 #include "amazoness_fighting_spirit.h"
@@ -684,8 +685,10 @@ u8 Effect_HasCardKind(u16 cardId, u8 kind)
 
   for (i = CardIndexLowerBound(cardId);
        i < EFFECT_REGISTRY_COUNT && sEffectRegistry[i].cardId == cardId; i++) {
-    /* A GY_IGNITION row is a Graveyard effect: it is not a field effect of the card (see EFFECT_CODE_GY_IGNITION). */
-    if (sEffectRegistry[i].kind == kind && sEffectRegistry[i].code != EFFECT_CODE_GY_IGNITION)
+    /* A GY_IGNITION or HAND_IGNITION row is a Graveyard or hand effect: it is not a field effect of the card (see
+     * EFFECT_CODE_GY_IGNITION and EFFECT_CODE_HAND_IGNITION). */
+    if (sEffectRegistry[i].kind == kind && sEffectRegistry[i].code != EFFECT_CODE_GY_IGNITION
+        && sEffectRegistry[i].code != EFFECT_CODE_HAND_IGNITION)
       return TRUE;
   }
   return FALSE;
@@ -1229,3 +1232,109 @@ u8 Effect_TryActivateGyIgnition(u16 cardId, u8 fixedDuelist, u8 gyIndex)
   return cancelled ? EFFECT_DISPATCH_CANCELLED : EFFECT_DISPATCH_LEGACY;
 }
 
+/* ---- HAND_IGNITION (a card in its owner's hand) ------------------------------------------------------------------------
+ * The rows are the EFFECT_CODE_HAND_IGNITION rows of kind ACTIVATED (the manifest trigger HAND_IGNITION). The position is the
+ * hand zone of the active duelist (the card's DuelCard), set on the context as its zone, so ResolveController takes that zone
+ * (it is not on the field, so the controller stays the active duelist, which is who plays from the hand). */
+
+u8 Effect_HasHandIgnition(u16 cardId)
+{
+  u16 lo = 0;
+  u16 hi = EFFECT_HAND_IGNITION_ROW_COUNT;
+
+  if (cardId == CARD_NONE)
+    return FALSE;
+  while (lo < hi) {
+    u16 mid = (u16)((lo + hi) / 2);
+
+    if (sEffectHandIgnitionRows[mid].cardId < cardId)
+      lo = (u16)(mid + 1);
+    else
+      hi = mid;
+  }
+  return lo < EFFECT_HAND_IGNITION_ROW_COUNT && sEffectHandIgnitionRows[lo].cardId == cardId;
+}
+
+/* TRUE if handZone is a card of the active duelist's hand (the zone holds cardId). */
+static u8 HandZoneIsActiveHandCopy(u16 cardId, struct DuelCard *handZone)
+{
+  struct DuelCard **handRow = gTurnHands[ACTIVE_DUELIST];
+  u8 count = IsSixCardHandEnabled() ? MAX_HAND_ZONES_SIX : MAX_ZONES_IN_ROW;
+  u8 i;
+
+  if (handZone == NULL || handZone->id != cardId)
+    return FALSE;
+  for (i = 0; i < count; i++) {
+    if (SixCardHand_ZoneAtHandRow(handRow, i) == handZone)
+      return TRUE;
+  }
+  return FALSE;
+}
+
+static void InitCtxHandIgnition(struct EffectCtx *ctx, u16 cardId, const struct Effect *e, struct DuelCard *handZone)
+{
+  InitCtxActivate(ctx, cardId, EFFECT_KIND_ACTIVATED, e);
+  ctx->zone = handZone;
+}
+
+u8 Effect_QueryHandIgnition(u16 cardId, struct DuelCard *handZone)
+{
+  u16 i;
+  struct EffectCtx ctx;
+  u8 found = FALSE;
+
+  if (cardId == CARD_NONE)
+    return EFFECT_SHOULD_NO;
+  if (!HandZoneIsActiveHandCopy(cardId, handZone))
+    return EFFECT_SHOULD_NO;
+
+  for (i = CardIndexLowerBound(cardId);
+       i < EFFECT_REGISTRY_COUNT && sEffectRegistry[i].cardId == cardId; i++) {
+    const struct Effect *e = &sEffectRegistry[i];
+
+    if (e->kind != EFFECT_KIND_ACTIVATED || e->type != EFFECT_TYPE_ACTIVATE || e->code != EFFECT_CODE_HAND_IGNITION)
+      continue;
+
+    found = TRUE;
+    InitCtxHandIgnition(&ctx, cardId, e, handZone);
+    if (!EffectPassesCondition(e, &ctx))
+      return EFFECT_SHOULD_NO;
+  }
+
+  return found ? EFFECT_SHOULD_YES : EFFECT_SHOULD_LEGACY;
+}
+
+u8 Effect_TryActivateHandIgnition(u16 cardId, struct DuelCard *handZone)
+{
+  u16 i;
+  u8 ran = FALSE;
+  u8 cancelled = FALSE;
+  struct EffectCtx ctx;
+
+  if (cardId == CARD_NONE)
+    return EFFECT_DISPATCH_LEGACY;
+  if (!HandZoneIsActiveHandCopy(cardId, handZone))
+    return EFFECT_DISPATCH_LEGACY;
+
+  for (i = CardIndexLowerBound(cardId);
+       i < EFFECT_REGISTRY_COUNT && sEffectRegistry[i].cardId == cardId; i++) {
+    const struct Effect *e = &sEffectRegistry[i];
+    enum DuelActionResult result;
+
+    if (e->kind != EFFECT_KIND_ACTIVATED || e->type != EFFECT_TYPE_ACTIVATE || e->code != EFFECT_CODE_HAND_IGNITION)
+      continue;
+
+    InitCtxHandIgnition(&ctx, cardId, e, handZone);
+    result = EffectRunPipeline(e, &ctx);
+    if (result == DUEL_ACTION_OK || result == DUEL_ACTION_DUEL_OVER)
+      ran = TRUE;
+    if (result == DUEL_ACTION_CANCELLED)
+      cancelled = TRUE;
+    if (ran)
+      break; /* one HAND_IGNITION row per hand card: the card left the hand */
+  }
+
+  if (ran)
+    return EFFECT_DISPATCH_HANDLED;
+  return cancelled ? EFFECT_DISPATCH_CANCELLED : EFFECT_DISPATCH_LEGACY;
+}

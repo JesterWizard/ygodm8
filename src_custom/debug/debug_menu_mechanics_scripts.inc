@@ -190,3 +190,6 @@ static const u8 sShot_Title_PG13ManThroNormal[] APPEND_RODATA = "PG13 Man-Thro' 
 static const u8 sShot_Title_PG13ManThroToken[] APPEND_RODATA = "PG13 Man-Thro' Tro': a Token alone is not a tribute, no activation";
 static const u8 sShot_Title_PG13Reload[] APPEND_RODATA = "PG13 Reload: 3 cards in hand go to the Deck and 3 are drawn";
 static const u8 sShot_Title_PG13DoubleSummon[] APPEND_RODATA = "PG13 Double Summon: two Normal Summons this turn";
+static const u8 sShot_Title_PG15WarriorOcean[] APPEND_RODATA = "PG15 Warrior of Atlantis: discard it, add A Legendary Ocean from the Deck";
+static const u8 sShot_Title_PG15WarriorNoOcean[] APPEND_RODATA = "PG15 Warrior of Atlantis: no A Legendary Ocean in the Deck, not offered";
+static const u8 sShot_Title_PG15WarriorOpponent[] APPEND_RODATA = "PG15 Warrior of Atlantis: the AI discards it on its turn";

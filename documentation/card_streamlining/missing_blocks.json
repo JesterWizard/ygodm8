@@ -1628,15 +1628,6 @@
       "detail": "opp monsters with ATK <= LP amount cannot attack"
     },
     {
-      "cardId": "WARRIOR_OF_ATLANTIS",
-      "era": "pregx",
-      "primary": "HAND_TRIGGER",
-      "blocks": [
-        "HAND_TRIGGER"
-      ],
-      "detail": "discard self from hand to activate"
-    },
-    {
       "cardId": "WAVE_MOTION_CANNON",
       "era": "pregx",
       "primary": "COUNTERS",
@@ -8059,6 +8050,15 @@
           "DOUBLE_SUMMON"
         ],
         "note": "SK_EXTRA_NORMAL_SUMMON grants one extra Normal Summon or Set this turn (EnableDoubleSummonForTurn, code_803F02C_hooks.c)."
+      },
+      {
+        "block": "HAND_ACTIVATE",
+        "taxonomy": "HAND_TRIGGER",
+        "commit": "PG15",
+        "cards_converted": [
+          "WARRIOR_OF_ATLANTIS"
+        ],
+        "note": "HAND_IGNITION (a monster's effect activated from its owner's hand; trigger row kind ACTIVATED, code EFFECT_CODE_HAND_IGNITION, OPT by default) plus SK_DISCARD_SELF (the hand cost: the card goes to the Graveyard through the discard path). The player's A press on a hand card runs it (code_8043EF4_hooks.c PLAYER_HAND, hand_ignition.c); the AI runs it in AI_Main (HandIgnition_AiTryOne). Unblocks nothing alone: CHARM_OF_SHABTI (TEMP_UNTIL_EOT grant), GRAVEKEEPERS_WATCHER (destroy the activated Spell, NEW:DESTROY_EVENT_TARGET) and DIVINE_SERPENT_GEH (a hand trigger on another monster's destruction, LEAVE_FIELD_TRIGGER) still need more blocks."
       }
     ],
     "converted": [

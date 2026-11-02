@@ -833,11 +833,11 @@
   },
   {
     "const": "WARRIOR_OF_ATLANTIS",
-    "status": "BLOCKED",
-    "batch": null,
-    "commit": null,
-    "missing": "HAND_ACTIVATE: no trigger fires from the hand, and no cost discards the source card from hand (SK_SEND_SELF_TO_GY works from the field only).",
-    "deviation": null
+    "status": "CONVERTED",
+    "batch": "PG15",
+    "commit": "PG15",
+    "missing": null,
+    "deviation": "none (the hand path discards this card, then SK_SEARCH adds the first A Legendary Ocean in the Deck; no pick)"
   },
   {
     "const": "WARRIOR_OF_ZERA",

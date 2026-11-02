@@ -2448,6 +2448,12 @@
         "entry": "ACTIVATE",
         "note": "PG13: SK_EXTRA_NORMAL_SUMMON calls EnableDoubleSummonForTurn (code_803F02C_hooks.c), the same state as the legacy card and Chain Summoning / Ultimate Offering use."
       }
+    ],
+    "WARRIOR_OF_ATLANTIS": [
+      {
+        "entry": "HAND_IGNITION",
+        "note": "You can discard this card to the Graveyard (the cost, SK_DISCARD_SELF, the first step; the discard path, so it is sent by an effect and the Graveyard send triggers fire); then add 1 A Legendary Ocean from your Deck to your hand (SK_SEARCH, card_id filter, first match). Converted from the legacy hand path (activated_effects/warrior_of_atlantis.c, removed; it ran from the player's hand A press in code_8043EF4_hooks.c only). No once-per-turn sentence in the text, so the entry is opt false. The gate needs the card in the hand and an A Legendary Ocean in the Deck; the AI runs it in its turn (HandIgnition_AiTryOne, ai_main_hooks.c)."
+      }
     ]
   }
 }

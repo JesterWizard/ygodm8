@@ -3233,3 +3233,84 @@ const struct TimedDuelLayout sScreenshotLayout_PG13DoubleSummon APPEND_RODATA = 
   2,
   CARD_NONE,
 };
+
+/* PG15 WARRIOR OF ATLANTIS, OCEAN IN DECK (--layout 121): Warrior of Atlantis in the player's hand, A Legendary Ocean on top of the
+ * player's Deck. A press on the Warrior discards it and adds the Ocean to the hand (the HAND_IGNITION row). */
+const struct TimedDuelLayout sScreenshotLayout_PG15WarriorOcean APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_FACEUP(WARRIOR_OF_ATLANTIS), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+  { A_LEGENDARY_OCEAN, CARD_NONE, CARD_NONE },
+  { CARD_NONE, CARD_NONE, CARD_NONE },
+};
+
+/* PG15 WARRIOR OF ATLANTIS, NO OCEAN (--layout 122): Warrior of Atlantis in the player's hand and no A Legendary Ocean in the
+ * player's Deck (the Deck is the default one). The Warrior is not offered: the gate fails. */
+const struct TimedDuelLayout sScreenshotLayout_PG15WarriorNoOcean APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_FACEUP(WARRIOR_OF_ATLANTIS), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+  { CARD_NONE, CARD_NONE, CARD_NONE },
+  { CARD_NONE, CARD_NONE, CARD_NONE },
+};
+
+/* PG15 WARRIOR OF ATLANTIS, OPPONENT (--layout 123): Warrior of Atlantis in the opponent's hand, A Legendary Ocean in the opponent's
+ * Deck (second from the top: its Draw Phase takes Kuriboh). The player ends the turn; the AI's turn runs the HAND_IGNITION row. */
+const struct TimedDuelLayout sScreenshotLayout_PG15WarriorOpponent APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_FACEUP(WARRIOR_OF_ATLANTIS), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+  { CARD_NONE, CARD_NONE, CARD_NONE },
+  { KURIBOH, A_LEGENDARY_OCEAN, CARD_NONE },
+};

@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `831` effects
+- `830` effects
 
 ## Tally
 
@@ -700,7 +700,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Ultimate Tyranno` | `src_custom/activated_effects/ultimate_tyranno.c` |
 | `spell_effects` | `Unstable Evolution` | `src_custom/spell_effects/unstable_evolution.c` |
 | `trap_effects` | `Urgent Tuning` | `src_custom/trap_effects/urgent_tuning.c` |
-| `activated_effects` | `Warrior Of Atlantis` | `src_custom/activated_effects/warrior_of_atlantis.c` |
 | `spell_effects` | `Waterhazard` | `src_custom/spell_effects/waterhazard.c` |
 | `spell_effects` | `Weapon Change` | `src_custom/spell_effects/weapon_change.c` |
 | `spell_effects` | `Wetlands` | `src_custom/spell_effects/wetlands.c` |

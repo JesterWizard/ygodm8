@@ -176,7 +176,12 @@ enum EffectScriptStepOp {
   EFFECT_SCRIPT_SK_STAT_COPY,
   /* Grants one extra Normal Summon or Set this turn to its controller (the Double Summon mechanism, code_803F02C_hooks.c
    * EnableDoubleSummonForTurn). No arguments. Runs in effect_skeleton_ops.c. Appended after SK_STAT_COPY. */
-  EFFECT_SCRIPT_SK_EXTRA_NORMAL_SUMMON
+  EFFECT_SCRIPT_SK_EXTRA_NORMAL_SUMMON,
+  /* Cost of a HAND_IGNITION entry (the card activates from its owner's hand): discard the owning card from the hand to the
+   * Graveyard (run->source, the hand zone the guard found). No arguments; the first step, at most one. Runs in
+   * effect_skeleton_ops.c (DiscardSelfFromHand), through the discard path (EFFECT_EVENT_SENT_BY_EFFECT). Appended after
+   * SK_EXTRA_NORMAL_SUMMON: never insert it before. */
+  EFFECT_SCRIPT_SK_DISCARD_SELF
 };
 
 /* card.h enum ordinals remapped by card_enums.h for FISH/REPTILE — use for wipes. */

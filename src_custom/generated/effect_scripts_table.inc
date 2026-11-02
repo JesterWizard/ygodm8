@@ -112,9 +112,9 @@ static const char sEffectFilterName150[] __attribute__((section(".text"))) = "At
 static const char sEffectFilterName162[] __attribute__((section(".text"))) = "Arcana Force";
 static const char sEffectFilterName163[] __attribute__((section(".text"))) = "Arcana Force";
 static const char sEffectFilterName171[] __attribute__((section(".text"))) = "Evil HERO";
-static const char sEffectFilterName180[] __attribute__((section(".text"))) = "Amazoness";
+static const char sEffectFilterName181[] __attribute__((section(".text"))) = "Amazoness";
 
-static const struct EffectFilter sEffectFilters[181] __attribute__((section(".text"))) = {
+static const struct EffectFilter sEffectFilters[182] __attribute__((section(".text"))) = {
   { EFFECT_FILTER_KIND_ANY, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 0 */
   { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 1 */
   { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_DEFENSE_ONLY | EFFECT_FILTER_FACE_DOWN_ONLY, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 2 */
@@ -293,18 +293,19 @@ static const struct EffectFilter sEffectFilters[181] __attribute__((section(".te
   { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, PETEN_THE_DARK_CLOWN, 0, 0, NULL }, /* 175 */
   { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_HAS_ATTRIBUTE, 0, ATTRIBUTE_EARTH, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 176 */
   { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_EXCLUDE_TOKEN | EFFECT_FILTER_HAS_COLOR, 0, 0, NORMAL_CARD, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 177 */
-  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_EXCLUDE_SELF | EFFECT_FILTER_HAS_TYPE, TYPE_SPELLCASTER, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 178 */
-  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_FACE_UP_ONLY | EFFECT_FILTER_HAS_TYPES, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, ((1u << TYPE_BEAST) | (1u << TYPE_BEAST_WARRIOR) | (1u << TYPE_WINGED_BEAST)), 0, NULL }, /* 179 */
-  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_EXCLUDE_SELF, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, sEffectFilterName180 }, /* 180 */
+  { EFFECT_FILTER_KIND_ANY, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, A_LEGENDARY_OCEAN, 0, 0, NULL }, /* 178 */
+  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_EXCLUDE_SELF | EFFECT_FILTER_HAS_TYPE, TYPE_SPELLCASTER, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 179 */
+  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_FACE_UP_ONLY | EFFECT_FILTER_HAS_TYPES, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, ((1u << TYPE_BEAST) | (1u << TYPE_BEAST_WARRIOR) | (1u << TYPE_WINGED_BEAST)), 0, NULL }, /* 180 */
+  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_EXCLUDE_SELF, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, sEffectFilterName181 }, /* 181 */
 };
 
 /* RULE grants: one row per grant, in manifest order. Read by EffectGrant_ZoneHasRule (effect_scripts.c). */
 static const struct EffectGrantRow sEffectGrantRows[] __attribute__((section(".text"))) = {
   { GRAVITY_BIND, EFFECT_WHO_BOTH, 33, EFFECT_RULE_CANNOT_ATTACK },
   { DRAGON_S_RAGE, EFFECT_WHO_SELF, 16, EFFECT_RULE_PIERCING },
-  { MAGICIANS_VALKYRIA, EFFECT_WHO_SELF, 178, EFFECT_RULE_CANNOT_BE_ATTACKED },
-  { ENRAGED_BATTLE_OX, EFFECT_WHO_SELF, 179, EFFECT_RULE_PIERCING },
-  { AMAZONESS_PET_LIGER, EFFECT_WHO_SELF, 180, EFFECT_RULE_CANNOT_BE_ATTACKED },
+  { MAGICIANS_VALKYRIA, EFFECT_WHO_SELF, 179, EFFECT_RULE_CANNOT_BE_ATTACKED },
+  { ENRAGED_BATTLE_OX, EFFECT_WHO_SELF, 180, EFFECT_RULE_PIERCING },
+  { AMAZONESS_PET_LIGER, EFFECT_WHO_SELF, 181, EFFECT_RULE_CANNOT_BE_ATTACKED },
   { LADY_OF_D, EFFECT_WHO_SELF, 16, EFFECT_RULE_CANNOT_BE_ATTACKED },
   { EGYPTIAN_GOD_SLIME, EFFECT_WHO_SELF, 61, EFFECT_RULE_UNTARGETABLE_BY_SPELLS | EFFECT_RULE_CANNOT_BE_ATTACKED },
   { AMAZONESS_QUEEN, EFFECT_WHO_SELF, 24, EFFECT_RULE_CANNOT_BE_DESTROYED_BY_BATTLE },
@@ -3565,6 +3566,13 @@ static const struct EffectScriptStep sDOUBLE_SUMMONSteps[] __attribute__((sectio
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_SK_EXTRA_NORMAL_SUMMON, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_SK_DESTROY_SELF, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sWARRIOR_OF_ATLANTISSteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_DISCARD_SELF, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_SEARCH, 0, 0, 1, 0, 178 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
@@ -9478,6 +9486,18 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     EFFECT_KIND_SPELL,
     ARRAY_COUNT(sDOUBLE_SUMMONSteps),
     sDOUBLE_SUMMONSteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+    0,
+    0,
+    0,
+  },
+  {
+    WARRIOR_OF_ATLANTIS,
+    EFFECT_KIND_ACTIVATED,
+    ARRAY_COUNT(sWARRIOR_OF_ATLANTISSteps),
+    sWARRIOR_OF_ATLANTISSteps,
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,

@@ -7,6 +7,7 @@
 #include "elemental_hero_ice_edge.h"
 #include "expanded_graveyard.h"
 #include "gy_ignition.h"
+#include "hand_ignition.h"
 #include "graveyard_effects.h"
 #include "permanent_effect.h"
 #include "yubel.h"
@@ -59,6 +60,11 @@ void AI_Main__Replacement(void)
     /* A Graveyard ignition (GY_IGNITION), at most one per decision step, before the candidate simulation, so the choice sees the
      * board after it. Each one removes a Graveyard card, so the loop still ends. The rest of the step is unchanged. */
     if (GyIgnition_AiTryOne()) {
+      AiRefreshAfterGyIgnition();
+      continue;
+    }
+    /* A hand ignition (HAND_IGNITION, hand_ignition.c): the same step, for a card of the active duelist's hand. */
+    if (HandIgnition_AiTryOne()) {
       AiRefreshAfterGyIgnition();
       continue;
     }

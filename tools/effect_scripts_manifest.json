@@ -1799,7 +1799,8 @@
     {"cardId": "PRECIOUS_CARDS_FROM_BEYOND", "kind": "SPELL", "trigger": "ON_MY_SUMMON", "summon_mode": "TRIBUTE", "tributes_min": 2, "stays_on_field": true, "steps": [{"op": "SK_DRAW", "who": "SELF", "count": 2}]},
     {"cardId": "MAN_THRO_TRO", "trigger": "IGNITION", "opt": false, "steps": [{"op": "SK_TRIBUTE", "count": 1, "pick": true, "filter": {"card_kind": "MONSTER", "color": "NORMAL", "exclude_token": true}}, {"op": "SK_CHANGE_LP", "who": "OPP", "amount": -800}]},
     {"cardId": "RELOAD", "kind": "SPELL", "trigger": "ACTIVATE", "steps": [{"op": "SK_RETURN_TO_DECK", "who": "SELF", "all": true}, {"op": "SK_DRAW", "who": "SELF", "count": "PRIOR"}]},
-    {"cardId": "DOUBLE_SUMMON", "kind": "SPELL", "trigger": "ACTIVATE", "steps": [{"op": "SK_EXTRA_NORMAL_SUMMON"}]}
+    {"cardId": "DOUBLE_SUMMON", "kind": "SPELL", "trigger": "ACTIVATE", "steps": [{"op": "SK_EXTRA_NORMAL_SUMMON"}]},
+    {"cardId": "WARRIOR_OF_ATLANTIS", "trigger": "HAND_IGNITION", "opt": false, "steps": [{"op": "SK_DISCARD_SELF"}, {"op": "SK_SEARCH", "count": 1, "filter": {"card_id": "A_LEGENDARY_OCEAN"}}]}
   ],
   "effects": [
     {"cardId": "CARD_NONE", "kind": "SPELL", "type": "CONTINUOUS", "code": "ON_DAMAGE_CALC",

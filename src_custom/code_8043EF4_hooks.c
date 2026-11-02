@@ -29,6 +29,7 @@
 #include "effect.h"
 #include "effect_system.h"
 #include "six_card_hand.h"
+#include "hand_ignition.h"
 #include "duel_attack_restrictions.h"
 #include "duel_activated_backrow.h"
 #include "sasuke_samurai_2.h"
@@ -213,7 +214,6 @@ u8 TrySpecialSummonSpellStrikerFromHand(u8);
 u8 TrySpecialSummonDarkGrepherFromHand(u8);
 u8 TryActivateMAXX_CFromHand(u8);
 u8 TrySpecialSummonArmedDragonLv10FromHand(u8);
-u8 TryActivateWARRIOR_OF_ATLANTISFromHand(u8);
 u8 TryActivateHARPIE_QUEENFromHand(u8);
 u8 TryActivateCHARM_OF_SHABTIFromHand(u8);
 u8 TryActivateDESTINY_HERO_BLADE_MASTERFromHand(u8);
@@ -542,11 +542,6 @@ void sub_80441D0__Replacement(void)
         TryActivatingPermanentEffects();
       } else if (handCardId == ZERADIAS_HERALD_OF_HEAVEN
           && TryActivateZERADIAS_HERALD_OF_HEAVENFromHand(gDuelCursor.currentX)) {
-        PlayMusic(SFX_PLACE_CARD);
-        UpdateDuelGfxExceptField();
-        TryActivatingPermanentEffects();
-      } else if (handCardId == WARRIOR_OF_ATLANTIS
-          && TryActivateWARRIOR_OF_ATLANTISFromHand(gDuelCursor.currentX)) {
         PlayMusic(SFX_PLACE_CARD);
         UpdateDuelGfxExceptField();
         TryActivatingPermanentEffects();
@@ -1007,6 +1002,11 @@ void sub_80441D0__Replacement(void)
         TryActivatingPermanentEffects();
       } else if (handCardId == GUARDIAN_DREADSCYTHE
           && TrySpecialSummonGuardianDreadscytheFromHand(gDuelCursor.currentX)) {
+        PlayMusic(SFX_PLACE_CARD);
+        UpdateDuelGfxExceptField();
+        TryActivatingPermanentEffects();
+      } else if (HandIgnition_TryAt(handZone)) {
+        /* HAND_IGNITION (hand_ignition.c): the card's hand row ran (its cost, then its steps). A refused gate falls through. */
         PlayMusic(SFX_PLACE_CARD);
         UpdateDuelGfxExceptField();
         TryActivatingPermanentEffects();

@@ -116,6 +116,7 @@ OP_ENUM = {
     "SK_STAT_DELTA": "EFFECT_SCRIPT_SK_STAT_DELTA",
     "SK_STAT_COPY": "EFFECT_SCRIPT_SK_STAT_COPY",
     "SK_EXTRA_NORMAL_SUMMON": "EFFECT_SCRIPT_SK_EXTRA_NORMAL_SUMMON",
+    "SK_DISCARD_SELF": "EFFECT_SCRIPT_SK_DISCARD_SELF",
 }
 
 # Legacy ops take only these step keys; skeleton ops take the keys in SKELETON_SPECS.
@@ -157,6 +158,10 @@ ACTIVATE_CODE_C = "EFFECT_CODE_ACTIVATE"
 GY_IGNITION_TRIGGER = "GY_IGNITION"
 GY_IGNITION_CODE_KEY = "GY_IGNITION"
 GY_IGNITION_CODE_C = "EFFECT_CODE_GY_IGNITION"
+# HAND_IGNITION rows carry EFFECT_CODE_HAND_IGNITION (type ACTIVATE): the code keeps them out of the field menu (effect.c).
+HAND_IGNITION_TRIGGER = "HAND_IGNITION"
+HAND_IGNITION_CODE_KEY = "HAND_IGNITION"
+HAND_IGNITION_CODE_C = "EFFECT_CODE_HAND_IGNITION"
 
 # Shared helpers declared in include/effect.h; never re-prototyped in the registry.
 SHARED_REGISTRY_SYMBOLS = frozenset({"EffectCond_ScriptGate", "EffectOp_RunScript"})
@@ -431,6 +436,9 @@ SKELETON_SPECS = {
     # Cost of a GY_IGNITION entry only (_check_gy_ignition): banish the owning card from its own Graveyard. No arguments; the
     # first step, at most one. Runs in effect_skeleton_ops.c (BanishSelfFromGraveyard).
     "SK_BANISH_SELF_FROM_GY": {"keys": set(), "required": set(), "filter": False},
+    # Cost of a HAND_IGNITION entry only (_check_hand_ignition): discard the owning card from the hand to the Graveyard. No
+    # arguments; the first step, at most one. Runs in effect_skeleton_ops.c (DiscardSelfFromHand).
+    "SK_DISCARD_SELF": {"keys": set(), "required": set(), "filter": False},
     # Signed ATK / DEF change of face-up monsters (encoded by _stat_delta_args; layout in effect_skeleton.h, SK_STAT_DELTA).
     # stat ATK / DEF / BOTH, amount (non-zero, -5000..5000), mode SCAN (PERMANENT entries: re-applied by every scan) or LASTING
     # (other entries: stays until the monster leaves the field). who SELF / OPP / BOTH and filter pick the monsters; this_card
@@ -544,6 +552,11 @@ TRIGGER_SPECS = {
     # IGNITION. A GY_IGNITION entry's cost is SK_BANISH_SELF_FROM_GY (see _check_gy_ignition).
     GY_IGNITION_TRIGGER: TriggerSpec("FORCED", "ACTIVATED", ((ACTIVATE_CODE_KEY, GY_IGNITION_CODE_KEY),),
                                      "EffectCond_SkeletonGate", True),
+    # The card, in its owner's hand, activates from the hand (the A press on the card in the player's hand, hand_ignition.c, or
+    # the AI's turn in AI_Main). One row per card; the gate is the activation gate with ctx.zone set to the hand card
+    # (Effect_QueryHandIgnition). OPT by default, as IGNITION. A HAND_IGNITION entry's cost is SK_DISCARD_SELF (_check_hand_ignition).
+    HAND_IGNITION_TRIGGER: TriggerSpec("FORCED", "ACTIVATED", ((ACTIVATE_CODE_KEY, HAND_IGNITION_CODE_KEY),),
+                                       "EffectCond_SkeletonGate", True),
     "ON_OPP_ACTIVATE": TriggerSpec("MANIFEST", None, (("TRIGGER", "ON_CARD_ACTIVATE"),),
                                    "EffectCond_SkelOppActivate", True),
     # Monster event triggers (MONSTER_EVENT_TRIGGERS): the card must be a monster, and face-up on the field. ON_ANY_SPELL
@@ -671,7 +684,7 @@ PER_COPY_TRIGGERS = frozenset({"ON_STANDBY", "ON_END_PHASE", "ON_ANY_SPELL", "ON
 # Triggers whose "opt" key may be false. IGNITION is once per turn by default; a card whose own cost
 # limits it (Breaker: one counter) sets "opt": false and the row has no EFFECT_FLAG_OPT. Other triggers
 # keep their forced OPT.
-OPT_OVERRIDABLE_TRIGGERS = frozenset({"IGNITION", GY_IGNITION_TRIGGER})
+OPT_OVERRIDABLE_TRIGGERS = frozenset({"IGNITION", GY_IGNITION_TRIGGER, HAND_IGNITION_TRIGGER})
 
 # "optional": true (EFFECT_FLAG_OPTIONAL, effect.c EffectOptionalAccepts): the controller may decline the row before its cost.
 # Only the rows that fire on their own are allowed: the ON_* events and the Graveyard / Standby turn triggers. An activation, an
@@ -2538,7 +2551,7 @@ def _symbol(value: Optional[str], where: str, field: str) -> str:
 
 
 CARD_ACTING_STEP_OPS = frozenset({"SK_DESTROY", "SK_RETURN_TO_HAND", "SK_BANISH", "SK_DISCARD", "SK_TRIBUTE",
-                                  "SK_SEND_SELF_TO_GY", "SK_RETURN_TO_DECK", "SK_BANISH_SELF_FROM_GY"})
+                                  "SK_SEND_SELF_TO_GY", "SK_RETURN_TO_DECK", "SK_BANISH_SELF_FROM_GY", "SK_DISCARD_SELF"})
 
 
 def _check_prior_count_position(steps: list, where: str) -> None:
@@ -2807,6 +2820,8 @@ def _expand_trigger_entry(s: dict, where: str) -> dict:
                              f"(the Spell stays face-up on the monster it equips)")
     if "SK_BANISH_SELF_FROM_GY" in ops or trigger == GY_IGNITION_TRIGGER:
         _check_gy_ignition(s, trigger, steps, where)
+    if "SK_DISCARD_SELF" in ops or trigger == HAND_IGNITION_TRIGGER:
+        _check_hand_ignition(s, trigger, steps, where)
     if "SK_FUSION_SUMMON" in ops:
         if trigger != "ACTIVATE" or kind != "SPELL":
             raise SystemExit(f"{where}: SK_FUSION_SUMMON needs trigger ACTIVATE and kind SPELL")
@@ -2865,6 +2880,50 @@ def _check_gy_ignition(s: dict, trigger: Optional[str], steps: list, where: str)
         raise SystemExit(f"{where}: SK_BANISH_SELF_FROM_GY may appear at most once in a {GY_IGNITION_TRIGGER} entry")
     if banish and banish[0] != 0:
         raise SystemExit(f"{where}: SK_BANISH_SELF_FROM_GY must be the first step of a {GY_IGNITION_TRIGGER} entry (the cost)")
+
+
+def _check_hand_ignition(s: dict, trigger: Optional[str], steps: list, where: str) -> None:
+    """HAND_IGNITION (the card activates from its owner's hand): SK_DISCARD_SELF is its cost, so it is the entry's first step
+    and at most one; it is valid in no other entry."""
+    discard = [i for i, st in enumerate(steps) if st.get("op") == "SK_DISCARD_SELF"]
+    if trigger != HAND_IGNITION_TRIGGER:
+        if discard:
+            raise SystemExit(f"{where}: SK_DISCARD_SELF is only valid in a {HAND_IGNITION_TRIGGER} entry, not {trigger}")
+        return
+    if len(discard) > 1:
+        raise SystemExit(f"{where}: SK_DISCARD_SELF may appear at most once in a {HAND_IGNITION_TRIGGER} entry")
+    if discard and discard[0] != 0:
+        raise SystemExit(f"{where}: SK_DISCARD_SELF must be the first step of a {HAND_IGNITION_TRIGGER} entry (the cost)")
+
+
+def render_hand_ignition_table(scripts: list[dict], card_ids: dict[str, int]) -> list[str]:
+    """Lines for sEffectHandIgnitionRows and EFFECT_HAND_IGNITION_ROW_COUNT: one { cardId } per card with a HAND_IGNITION
+    entry, sorted by cardId (Effect_HasHandIgnition binary-searches it). The rows are the manifest's own entries."""
+    rows: list[tuple[int, str]] = []
+    for idx, s in enumerate(scripts):
+        if s.get("trigger") != HAND_IGNITION_TRIGGER:
+            continue
+        card = s["cardId"]
+        rows.append((_card_value(card, card_ids, f"scripts[{idx}] ({card}) {HAND_IGNITION_TRIGGER}"), card))
+    cards = [c for _, c in rows]
+    if len(set(cards)) != len(cards):
+        raise SystemExit(f"{HAND_IGNITION_TRIGGER}: a card has more than one HAND_IGNITION entry: "
+                         f"{sorted(set(c for c in cards if cards.count(c) > 1))}")
+    rows.sort(key=lambda r: r[0])
+    lines = [
+        "/* HAND_IGNITION rows: one row per card with a HAND_IGNITION entry (it activates from its owner's hand), sorted by cardId. "
+        "Read by Effect_HasHandIgnition (effect.c) and hand_ignition.c. */",
+        "static const struct EffectHandIgnitionRow sEffectHandIgnitionRows[] "
+        "__attribute__((section(\".text\"))) = {",
+    ]
+    if not rows:
+        lines.append("  { CARD_NONE }, /* placeholder: the manifest has no HAND_IGNITION entries */")
+    for value, card in rows:
+        lines.append(f"  {{ {card} }},")
+    lines.append("};")
+    lines.append(f"#define EFFECT_HAND_IGNITION_ROW_COUNT {len(rows)}")
+    lines.append("")
+    return lines
 
 
 def render_gy_ignition_table(scripts: list[dict], card_ids: dict[str, int]) -> list[str]:
@@ -3170,7 +3229,7 @@ def expand_scripts(scripts: list[dict]) -> list[dict]:
 
 # Triggers the player starts from the Effect menu or by playing the card. Two of these on one card
 # would both run from the menu, so a card keeps at most one.
-PLAYER_ACTIVATED_TRIGGERS = frozenset({"ACTIVATE", "IGNITION", GY_IGNITION_TRIGGER})
+PLAYER_ACTIVATED_TRIGGERS = frozenset({"ACTIVATE", "IGNITION", GY_IGNITION_TRIGGER, HAND_IGNITION_TRIGGER})
 MAX_TRIGGER_ENTRIES_PER_CARD = 2
 
 
@@ -3300,7 +3359,8 @@ def _script_rows(
         for type_key, code_key, condition, flags in tuples:
             if type_key == "ACTIVATE":
                 type_c = TYPE_ENUM["ACTIVATE"]
-                code_c = GY_IGNITION_CODE_C if code_key == GY_IGNITION_CODE_KEY else ACTIVATE_CODE_C
+                code_c = (GY_IGNITION_CODE_C if code_key == GY_IGNITION_CODE_KEY
+                          else HAND_IGNITION_CODE_C if code_key == HAND_IGNITION_CODE_KEY else ACTIVATE_CODE_C)
                 is_event = False
                 event_index = None
             else:
@@ -3611,6 +3671,7 @@ def render_registry(manifest_path: Path = MANIFEST) -> str:
     parts.extend(render_rule_table(manifest.get("scripts", []), load_card_ids()))
     parts.extend(render_equip_table(manifest.get("scripts", []), load_card_ids()))
     parts.extend(render_gy_ignition_table(manifest.get("scripts", []), load_card_ids()))
+    parts.extend(render_hand_ignition_table(manifest.get("scripts", []), load_card_ids()))
     return "\n".join(parts)
 
 
@@ -3879,6 +3940,9 @@ SKELETON_TRIGGER_SAMPLES = [
     {"cardId": "LEVEL_LIMIT_AREA_B", "kind": "SPELL", "trigger": "PERMANENT",
      "steps": [{"op": "SK_CHANGE_POSITION", "who": "BOTH", "count": "ALL", "position": "DEFENSE",
                 "filter": {"card_kind": "MONSTER", "level_min": 4}}]},
+    # HAND_IGNITION (PG15, Warrior of Atlantis): the hand cost, then the search; its rejections are check_hand_ignition's.
+    {"cardId": "WARRIOR_OF_ATLANTIS", "trigger": "HAND_IGNITION", "opt": False,
+     "steps": [{"op": "SK_DISCARD_SELF"}, {"op": "SK_SEARCH", "count": 1, "filter": {"card_id": "A_LEGENDARY_OCEAN"}}]},
 ]
 
 # Trap window (TRAP_ON_ATTACK): a continuous attack-window trap that stages the attacker, rendered on its own.
@@ -4341,6 +4405,60 @@ def check_gy_ignition() -> None:
     if "{ DESTINY_HERO_MALICIOUS }" not in table or "EFFECT_GY_IGNITION_ROW_COUNT 1" not in table:
         raise SystemExit(f"GY_IGNITION table must list the sample card once: {table}")
     print(f"gy ignition rules ok ({len(GY_IGNITION_REJECTS)} rejections)")
+
+
+# HAND_IGNITION (SK_DISCARD_SELF): the sample is Warrior of Atlantis (PG15): discard it from the hand, then add 1 A Legendary Ocean
+# from the Deck. OPT is off (the text has no once-per-turn sentence), so the row carries no EFFECT_FLAG_OPT.
+_HAND_SEARCH = {"op": "SK_SEARCH", "count": 1, "filter": {"card_id": "A_LEGENDARY_OCEAN"}}
+HAND_IGNITION_SAMPLE = {"cardId": "WARRIOR_OF_ATLANTIS", "trigger": "HAND_IGNITION", "opt": False,
+                        "steps": [{"op": "SK_DISCARD_SELF"}, _HAND_SEARCH]}
+HAND_IGNITION_REJECTS = [
+    ({"cardId": "WARRIOR_OF_ATLANTIS", "trigger": "IGNITION", "steps": [{"op": "SK_DISCARD_SELF"}, _HAND_SEARCH]},
+     "SK_DISCARD_SELF is only valid in a HAND_IGNITION entry, not IGNITION"),
+    ({"cardId": "WARRIOR_OF_ATLANTIS", "trigger": "GY_IGNITION", "steps": [{"op": "SK_DISCARD_SELF"}, _HAND_SEARCH]},
+     "SK_DISCARD_SELF is only valid in a HAND_IGNITION entry, not GY_IGNITION"),
+    ({"cardId": "WARRIOR_OF_ATLANTIS", "trigger": "HAND_IGNITION", "steps": [_HAND_SEARCH, {"op": "SK_DISCARD_SELF"}]},
+     "SK_DISCARD_SELF must be the first step of a HAND_IGNITION entry"),
+    ({"cardId": "WARRIOR_OF_ATLANTIS", "trigger": "HAND_IGNITION",
+      "steps": [{"op": "SK_DISCARD_SELF"}, {"op": "SK_DISCARD_SELF"}, _HAND_SEARCH]},
+     "SK_DISCARD_SELF may appear at most once in a HAND_IGNITION entry"),
+    ({"cardId": "WARRIOR_OF_ATLANTIS", "trigger": "HAND_IGNITION", "stays_on_field": True,
+      "steps": [{"op": "SK_DISCARD_SELF"}, _HAND_SEARCH]},
+     "stays_on_field is only for trigger"),
+    ({"cardId": "WARRIOR_OF_ATLANTIS", "trigger": "HAND_IGNITION", "fires_without_target": True,
+      "steps": [{"op": "SK_DISCARD_SELF"}, _HAND_SEARCH]},
+     "fires_without_target is only for the gated triggers"),
+]
+
+
+def check_hand_ignition() -> None:
+    """HAND_IGNITION: the rejected shapes raise with their fragment; the sample renders the discard as the first step, the row
+    carries EFFECT_CODE_HAND_IGNITION (kind ACTIVATED, no OPT, no PER_COPY) with the activation gate, and the table lists the card."""
+    for entry, fragment in HAND_IGNITION_REJECTS:
+        try:
+            render_scripts_table([entry], "in-memory HAND_IGNITION rejection")
+        except SystemExit as exc:
+            if fragment not in str(exc):
+                raise SystemExit(f"HAND_IGNITION {entry}: message {exc} lacks {fragment!r}")
+            continue
+        raise SystemExit(f"HAND_IGNITION shape {entry} was accepted; it must be rejected")
+    sample = [HAND_IGNITION_SAMPLE]
+    text = render_scripts_table(sample, "in-memory HAND_IGNITION sample")
+    if "{ EFFECT_SCRIPT_SK_DISCARD_SELF, 0, 0, 0, 0, 0 }" not in text:
+        raise SystemExit("SK_DISCARD_SELF must render with no arguments")
+    rows, _ = build_registry_rows({"scripts": sample, "effects": []})
+    if len(rows) != 1 or rows[0].code != HAND_IGNITION_CODE_C or rows[0].kind != "EFFECT_KIND_ACTIVATED":
+        raise SystemExit(f"HAND_IGNITION row must be EFFECT_CODE_HAND_IGNITION of kind ACTIVATED: {rows[0].code} {rows[0].kind}")
+    if rows[0].type_name != "EFFECT_TYPE_ACTIVATE" or rows[0].condition != "EffectCond_SkeletonGate":
+        raise SystemExit(f"HAND_IGNITION row type/condition {rows[0].type_name} {rows[0].condition}")
+    if "EFFECT_FLAG_OPT" in rows[0].flags or "EFFECT_FLAG_PER_COPY" in rows[0].flags:
+        raise SystemExit(f"HAND_IGNITION row with opt false must carry no OPT and no PER_COPY: {rows[0].flags}")
+    if rows[0].code == ACTIVATE_CODE_C:
+        raise SystemExit("HAND_IGNITION row must not be an EFFECT_CODE_ACTIVATE row (the field menu would run it)")
+    table = "\n".join(render_hand_ignition_table(sample, load_card_ids()))
+    if "{ WARRIOR_OF_ATLANTIS }" not in table or "EFFECT_HAND_IGNITION_ROW_COUNT 1" not in table:
+        raise SystemExit(f"HAND_IGNITION table must list the sample card once: {table}")
+    print(f"hand ignition rules ok ({len(HAND_IGNITION_REJECTS)} rejections)")
 
 
 def check_control_rejections() -> None:
@@ -5362,6 +5480,7 @@ def check_skeleton_sample() -> int:
     check_skip_draw_rejections()
     check_control_rejections()
     check_gy_ignition()
+    check_hand_ignition()
     check_search_lock_name()
     check_stat_delta()
     check_tributed_info()

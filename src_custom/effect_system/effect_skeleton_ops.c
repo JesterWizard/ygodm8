@@ -198,7 +198,8 @@ static u8 IsCardActingOp(u8 op)
 {
   return op == EFFECT_SCRIPT_SK_DESTROY || op == EFFECT_SCRIPT_SK_RETURN_TO_HAND || op == EFFECT_SCRIPT_SK_BANISH
       || op == EFFECT_SCRIPT_SK_DISCARD || op == EFFECT_SCRIPT_SK_TRIBUTE || op == EFFECT_SCRIPT_SK_SEND_SELF_TO_GY
-      || op == EFFECT_SCRIPT_SK_RETURN_TO_DECK || op == EFFECT_SCRIPT_SK_BANISH_SELF_FROM_GY;
+      || op == EFFECT_SCRIPT_SK_RETURN_TO_DECK || op == EFFECT_SCRIPT_SK_BANISH_SELF_FROM_GY
+      || op == EFFECT_SCRIPT_SK_DISCARD_SELF;
 }
 
 /* A step records its first card it acts on (run->last->stepRecorded keeps the later ones out). A step that acts on
@@ -1359,6 +1360,44 @@ static enum DuelActionResult BanishSelfFromGraveyard(const struct EffectRunCtx *
   if (Duel_BanishGraveyardAtFixed(run->gyFixed, run->gyIndex) == CARD_NONE)
     return DUEL_ACTION_NO_TARGET;
   NotePriorMoved(run);
+  return DUEL_ACTION_OK;
+}
+
+/* SK_DISCARD_SELF (HAND_IGNITION cost): the owning card is in the controller's hand (run->source is that hand zone, holding
+ * the card). The active duelist's hand is the one row the guard reads (a hand card activates from its own hand). */
+static u8 SourceInHand(const struct EffectRunCtx *run)
+{
+  struct DuelCard **handRow = gTurnHands[run->controller];
+  u8 count = IsSixCardHandEnabled() ? MAX_HAND_ZONES_SIX : MAX_ZONES_IN_ROW;
+  u8 i;
+
+  if (run->source == NULL || run->source->id != run->cardId)
+    return FALSE;
+  for (i = 0; i < count; i++) {
+    if (SixCardHand_ZoneAtHandRow(handRow, i) == run->source)
+      return TRUE;
+  }
+  return FALSE;
+}
+
+/* The cost sends the card from the hand to the Graveyard through the discard path (as Duel_DiscardFromHand: the send is caused by
+ * an effect), and notes it as LAST CARD. In the AI batch simulation the hand is not moved (as BanishSelfFromGraveyard). */
+static enum DuelActionResult DiscardSelfFromHand(const struct EffectRunCtx *run)
+{
+  struct EffectLastCard snap;
+
+  if (!SourceInHand(run))
+    return DUEL_ACTION_NO_TARGET;
+  if (gAiSimInBatch)
+    return DUEL_ACTION_OK;
+  EffectLastCard_Set(&snap, run->source->id, FixedOf(run->controller));
+  EffectEvent_SetSentToGyCause(EFFECT_EVENT_SENT_BY_EFFECT);
+  ClearZoneAndSendMonToGraveyard(run->source, run->controller);
+  EffectEvent_SetSentToGyCause(0);
+  NoteLastCard(run, &snap);
+  NotePriorMoved(run);
+  if (IsDuelOver() == TRUE)
+    return DUEL_ACTION_DUEL_OVER;
   return DUEL_ACTION_OK;
 }
 
@@ -3354,6 +3393,9 @@ u8 EffectSkeleton_StepHasTargetAfter(const struct EffectScriptStep *step, const 
   case EFFECT_SCRIPT_SK_BANISH_SELF_FROM_GY:
     /* The gate of a GY_IGNITION entry: the owner is still at its Graveyard index and the banish is not blocked. */
     return OwnerAtGraveyardIndex(run) && !GraveyardBanishBlocked();
+  case EFFECT_SCRIPT_SK_DISCARD_SELF:
+    /* The gate of a HAND_IGNITION entry: the owner is still in the hand. */
+    return SourceInHand(run);
   default:
     return TRUE;
   }
@@ -3640,7 +3682,8 @@ u8 EffectSkeleton_IsSkeletonOp(u8 op)
   if (op == EFFECT_SCRIPT_SK_FUSION_SUMMON || op == EFFECT_SCRIPT_SK_EQUIP || op == EFFECT_SCRIPT_SK_SKIP_DRAW_PHASE
       || op == EFFECT_SCRIPT_SK_TAKE_CONTROL || op == EFFECT_SCRIPT_SK_SWAP_CONTROL
       || op == EFFECT_SCRIPT_SK_BANISH_SELF_FROM_GY || op == EFFECT_SCRIPT_SK_STAT_DELTA
-      || op == EFFECT_SCRIPT_SK_STAT_COPY || op == EFFECT_SCRIPT_SK_EXTRA_NORMAL_SUMMON)
+      || op == EFFECT_SCRIPT_SK_STAT_COPY || op == EFFECT_SCRIPT_SK_EXTRA_NORMAL_SUMMON
+      || op == EFFECT_SCRIPT_SK_DISCARD_SELF)
     return TRUE;
   return (op >= EFFECT_SCRIPT_SK_DRAW && op <= EFFECT_SCRIPT_SK_ATK_SCALE) || op == EFFECT_SCRIPT_SK_RETURN_TO_DECK
       || op == EFFECT_SCRIPT_SK_CHANGE_LP_PER_COUNT;
@@ -3797,6 +3840,8 @@ static enum DuelActionResult RunStepBody(const struct EffectScriptStep *step, co
     return SwapControlOp(step, run, askPlayer);
   case EFFECT_SCRIPT_SK_BANISH_SELF_FROM_GY:
     return BanishSelfFromGraveyard(run);
+  case EFFECT_SCRIPT_SK_DISCARD_SELF:
+    return DiscardSelfFromHand(run);
   case EFFECT_SCRIPT_SK_EXTRA_NORMAL_SUMMON:
     /* The controller's one extra Normal Summon or Set this turn (the Double Summon state, code_803F02C_hooks.c). */
     EnableDoubleSummonForTurn();

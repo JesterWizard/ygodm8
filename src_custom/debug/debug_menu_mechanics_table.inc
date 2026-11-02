@@ -238,3 +238,9 @@
                            sShot_Title_PG13Reload, NULL, NULL, CARD_NONE)
   MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG13DoubleSummon, DUELIST_TRISTAN_092,
                            sShot_Title_PG13DoubleSummon, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG15WarriorOcean, DUELIST_TRISTAN_092,
+                           sShot_Title_PG15WarriorOcean, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG15WarriorNoOcean, DUELIST_TRISTAN_092,
+                           sShot_Title_PG15WarriorNoOcean, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG15WarriorOpponent, DUELIST_TRISTAN_092,
+                           sShot_Title_PG15WarriorOpponent, NULL, NULL, CARD_NONE)

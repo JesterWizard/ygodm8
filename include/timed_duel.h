@@ -32,6 +32,9 @@ struct TimedDuelLayout {
    * a positional initializer leaves) writes nothing. Overwrites the cards of the Deck it lands on; the Deck size is
    * unchanged. Last member, so existing initializers stay valid. */
   u16 playerDeckTop[TIMED_DUEL_DECK_TOP_SLOTS];
+  /* The same for the opponent's Deck (index 0 = its top card; the opponent draws the first one in its Draw Phase). PG15 adds it
+   * last, so existing initializers stay valid. */
+  u16 opponentDeckTop[TIMED_DUEL_DECK_TOP_SLOTS];
 };
 
 struct TimedDuelEntry {

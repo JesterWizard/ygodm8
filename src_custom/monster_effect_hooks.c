@@ -552,8 +552,6 @@ unsigned char CanActivateTYRANNO_INFINITY(void);
 void ActivateTYRANNO_INFINITYEffect(void);
 unsigned char CanActivateULTIMATE_TYRANNO(void);
 void ActivateULTIMATE_TYRANNOEffect(void);
-unsigned char CanActivateWARRIOR_OF_ATLANTIS(void);
-void ActivateWARRIOR_OF_ATLANTISEffect(void);
 unsigned char CanActivateA_CAT_OF_ILL_OMEN(void);
 void ActivateA_CAT_OF_ILL_OMENEffect(void);
 unsigned char CanActivateAMAZONESS_BABY_TIGER(void);
@@ -2454,10 +2452,6 @@ FAILED:
   }
   if (gMonEffect.id == ULTIMATE_TYRANNO) {
     ActivateULTIMATE_TYRANNOEffect();
-    return;
-  }
-  if (gMonEffect.id == WARRIOR_OF_ATLANTIS) {
-    ActivateWARRIOR_OF_ATLANTISEffect();
     return;
   }
   if (gMonEffect.id == A_CAT_OF_ILL_OMEN) {

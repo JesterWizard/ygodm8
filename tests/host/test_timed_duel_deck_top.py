@@ -62,10 +62,12 @@ class TestStructField(unittest.TestCase):
     def test_deck_top_slots_constant(self):
         self.assertIn("#define TIMED_DUEL_DECK_TOP_SLOTS 3", _read(TIMED_H))
 
-    def test_field_is_the_last_member_of_the_struct(self):
+    def test_player_field_is_followed_only_by_the_opponent_field_as_the_last_member(self):
+        # PG15 appends opponentDeckTop after playerDeckTop, so existing positional initializers stay valid.
         members = _struct_members(_read(TIMED_H))
-        self.assertEqual(members[-1], "u16 playerDeckTop[TIMED_DUEL_DECK_TOP_SLOTS];")
-        self.assertEqual(members[-2], "u16 rewardCardId;")
+        self.assertEqual(members[-1], "u16 opponentDeckTop[TIMED_DUEL_DECK_TOP_SLOTS];")
+        self.assertEqual(members[-2], "u16 playerDeckTop[TIMED_DUEL_DECK_TOP_SLOTS];")
+        self.assertEqual(members[-3], "u16 rewardCardId;")
 
     def test_card_none_is_zero_so_a_positional_initializer_writes_nothing(self):
         self.assertIn("#define CARD_NONE                                0x0000", _read(CARD_IDS_H))
@@ -76,17 +78,19 @@ class TestStructField(unittest.TestCase):
 
 class TestDeckWrite(unittest.TestCase):
     def setUp(self):
-        self.body = _function_body(_read(TIMED_C), "void TimedDuel_ApplyPlayerDeckTop(const struct TimedDuelLayout *layout)")
+        self.body = _function_body(_read(TIMED_C), "static void TimedDuel_ApplyDeckTop(u8 duelist, const u16 *top)")
 
     def test_writes_into_the_player_deck_from_cards_drawn(self):
-        self.assertIn("deck = &gDuelDecks[DUEL_PLAYER];", self.body)
+        self.assertIn("deck = &gDuelDecks[duelist];", self.body)
         self.assertIn("index = (u8)(deck->cardsDrawn + i);", self.body)
         self.assertIn("deck->cards[index] = cardId;", self.body)
+        wrapper = _function_body(_read(TIMED_C), "void TimedDuel_ApplyPlayerDeckTop(const struct TimedDuelLayout *layout)")
+        self.assertIn("TimedDuel_ApplyDeckTop(DUEL_PLAYER, layout->playerDeckTop);", wrapper)
 
     def test_skips_card_none_and_never_writes_past_the_deck(self):
         self.assertIn("cardId == CARD_NONE", self.body)
         self.assertIn("index >= size", self.body)
-        self.assertIn("size = (u8)NumCardsInDeck(DUEL_PLAYER);", self.body)
+        self.assertIn("size = (u8)NumCardsInDeck(duelist);", self.body)
 
     def test_applied_by_timed_duels_and_mechanics_layouts_after_the_board(self):
         setup = _function_body(_read(TIMED_C), "void TimedDuel_ApplySetupIfActive(void)")
@@ -137,10 +141,12 @@ class TestLayouts(unittest.TestCase):
             "KnightsTitleDarkMagicianKnight",
             "SolemnWishesPotOfGreed",
             "AppropriatePlayerSetAiPot",
+            "PG15WarriorOcean",  # PG15: A Legendary Ocean on top of the player's Deck
         }
         text = _read(LAYOUTS_C)
         names = []
-        for match in re.finditer(r"CARD_NONE,\n  \{ [A-Z_0-9, ]+ \},", text):
+        # An all-CARD_NONE initializer sets no Deck top (PG15's opponent-only layout), so it is not matched.
+        for match in re.finditer(r"CARD_NONE,\n  \{ (?!CARD_NONE, CARD_NONE, CARD_NONE \})[A-Z_0-9, ]+ \},", text):
             layouts = [m for m in re.finditer(r"const struct TimedDuelLayout sScreenshotLayout_(\w+) APPEND_RODATA", text)
                        if m.start() < match.start()]
             names.append(layouts[-1].group(1))

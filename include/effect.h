@@ -16,6 +16,9 @@
 /* GY_IGNITION rows (type ACTIVATE, kind ACTIVATED): a card in its owner's Graveyard activates from the GY viewer. The code keeps
  * them out of the field Effect menu and Effect_TryActivate / Effect_QueryShouldActivate (they read only EFFECT_CODE_ACTIVATE). */
 #define EFFECT_CODE_GY_IGNITION 0xFE
+/* HAND_IGNITION rows (type ACTIVATE, kind ACTIVATED): a card in its owner's hand activates from the hand (hand_ignition.c). The
+ * code keeps them out of the field Effect menu and Effect_HasCardKind, as EFFECT_CODE_GY_IGNITION. */
+#define EFFECT_CODE_HAND_IGNITION 0xFD
 
 enum EffectType {
   EFFECT_TYPE_ACTIVATE = 0, /* creates resolve on play / menu */
@@ -129,6 +132,11 @@ struct EffectGyIgnitionRow {
   u16 cardId;
 };
 
+/* One row of sEffectHandIgnitionRows (generated): a card with a HAND_IGNITION entry, sorted by cardId. */
+struct EffectHandIgnitionRow {
+  u16 cardId;
+};
+
 struct Effect;
 
 struct EffectCtx {
@@ -207,6 +215,15 @@ u8 Effect_QueryGyIgnition(u16 cardId, u8 fixedDuelist, u8 gyIndex);
 /* Runs the GY_IGNITION rows of the copy (same position as Effect_QueryGyIgnition). Returns EFFECT_DISPATCH_HANDLED only when the
  * operation ran (the cost paid, the steps done); CANCELLED when a pick was cancelled; LEGACY when nothing ran. */
 u8 Effect_TryActivateGyIgnition(u16 cardId, u8 fixedDuelist, u8 gyIndex);
+
+/* HAND_IGNITION rows (sEffectHandIgnitionRows, generated): TRUE if cardId has a HAND_IGNITION row. */
+u8 Effect_HasHandIgnition(u16 cardId);
+/* Query for a card of the active duelist's hand: handZone is its DuelCard (the hand zone holds cardId). NO when the zone is not
+ * such a copy. Returns EFFECT_SHOULD_*. */
+u8 Effect_QueryHandIgnition(u16 cardId, struct DuelCard *handZone);
+/* Runs the HAND_IGNITION rows of the copy (same zone as Effect_QueryHandIgnition). Returns EFFECT_DISPATCH_HANDLED only when the
+ * operation ran (the cost paid, the steps done); CANCELLED when a pick was cancelled; LEGACY when nothing ran. */
+u8 Effect_TryActivateHandIgnition(u16 cardId, struct DuelCard *handZone);
 
 /* Event: run TRIGGER + CONTINUOUS effects whose code matches ev->type. */
 void Effect_DispatchEvent(const struct EffectEvent *ev);
