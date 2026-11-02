@@ -5,10 +5,8 @@
 #include "duel_helpers.h"
 #include "yubel.h"
 #include "blowback_dragon.h"
-#include "dark_magician_knight.h"
 #include "harpies_pet_baby_dragon.h"
 #include "jowls_of_dark_demise.h"
-#include "mobius_the_frost_monarch.h"
 #include "elemental_hero_gaia.h"
 #include "elemental_hero_plasma_vice.h"
 #include "elemental_hero_terra_firma.h"
@@ -44,8 +42,6 @@ static u8 IsMonsterEffectTargetingCursorState(u8 state)
 {
   switch (state) {
     case DUEL_CURSOR_JOWLS_OF_DARK_DEMISE_TARGET:
-    case DUEL_CURSOR_DARK_MAGICIAN_KNIGHT_TARGET:
-    case DUEL_CURSOR_MOBIUS_THE_FROST_MONARCH_TARGET:
     case DUEL_CURSOR_HARPIES_PET_BABY_DRAGON_TARGET:
     case DUEL_CURSOR_BLOWBACK_DRAGON_TARGET:
     case DUEL_CURSOR_TERRA_FIRMA_TARGET:

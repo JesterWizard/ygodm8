@@ -124,3 +124,5 @@ static const u8 sShot_Title_Yowie[] APPEND_RODATA = "Yowie";
 static const u8 sShot_Title_ArcanaForceI[] APPEND_RODATA = "Arcana Force I";
 static const u8 sShot_Title_GiantRat[] APPEND_RODATA = "Giant Rat";
 static const u8 sShot_Title_PetenTheDarkClown[] APPEND_RODATA = "Peten the Dark Clown";
+static const u8 sShot_Title_DarkMagicianKnight[] APPEND_RODATA = "Dark Magician Knight";
+static const u8 sShot_Title_MobiusTheFrostMonarch[] APPEND_RODATA = "Mobius the Frost Monarch";

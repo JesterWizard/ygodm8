@@ -1744,7 +1744,9 @@
     {"cardId": "SANGAN", "trigger": "ON_SENT_TO_GY", "from": "FIELD", "opt": true, "steps": [{"op": "SK_SEARCH", "count": 1, "filter": {"card_kind": "MONSTER", "atk_max": 1500}, "lock_name": true}]},
     {"cardId": "WITCH_OF_THE_BLACK_FOREST", "trigger": "ON_SENT_TO_GY", "from": "FIELD", "opt": true, "steps": [{"op": "SK_SEARCH", "count": 1, "filter": {"card_kind": "MONSTER", "def_max": 1500}, "lock_name": true}]},
     {"cardId": "GIANT_RAT", "trigger": "ON_BATTLE_DESTROYED", "steps": [{"op": "SK_SPECIAL_SUMMON", "from": "DECK", "count": 1, "filter": {"card_kind": "MONSTER", "attribute": "EARTH", "atk_max": 1500}, "position": "ATTACK"}]},
-    {"cardId": "PETEN_THE_DARK_CLOWN", "trigger": "ON_SENT_TO_GY", "steps": [{"op": "SK_BANISH", "who": "SELF", "zone": "GRAVEYARD", "count": 1, "exact": true, "filter": {"card_kind": "MONSTER", "card_id": "PETEN_THE_DARK_CLOWN"}}, {"op": "SK_SPECIAL_SUMMON", "from": ["HAND", "DECK"], "count": 1, "filter": {"card_kind": "MONSTER", "card_id": "PETEN_THE_DARK_CLOWN"}}]}
+    {"cardId": "PETEN_THE_DARK_CLOWN", "trigger": "ON_SENT_TO_GY", "steps": [{"op": "SK_BANISH", "who": "SELF", "zone": "GRAVEYARD", "count": 1, "exact": true, "filter": {"card_kind": "MONSTER", "card_id": "PETEN_THE_DARK_CLOWN"}}, {"op": "SK_SPECIAL_SUMMON", "from": ["HAND", "DECK"], "count": 1, "filter": {"card_kind": "MONSTER", "card_id": "PETEN_THE_DARK_CLOWN"}}]},
+    {"cardId": "DARK_MAGICIAN_KNIGHT", "trigger": "ON_SUMMON", "summon_mode": "SPECIAL", "steps": [{"op": "SK_DESTROY", "who": "BOTH", "zone": "FIELD", "count": 1, "pick": true}]},
+    {"cardId": "MOBIUS_THE_FROST_MONARCH", "trigger": "ON_SUMMON", "summon_mode": "TRIBUTE", "steps": [{"op": "SK_DESTROY", "who": "BOTH", "zone": "SPELL_TRAP", "count": 1, "pick": true, "filter": {"card_kind": "SPELL_OR_TRAP"}}, {"op": "SK_DESTROY", "who": "BOTH", "zone": "SPELL_TRAP", "count": 1, "pick": true, "filter": {"card_kind": "SPELL_OR_TRAP"}}]}
   ],
   "effects": [
     {"cardId": "CARD_NONE", "kind": "SPELL", "type": "CONTINUOUS", "code": "ON_DAMAGE_CALC",

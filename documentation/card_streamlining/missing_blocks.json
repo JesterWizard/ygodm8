@@ -8008,12 +8008,20 @@
     ],
     "converted": [
       {
-        "commit": "uncommitted (C1a)",
+        "commit": "6cf7446",
         "cards_converted": [
           "GIANT_RAT",
           "PETEN_THE_DARK_CLOWN"
         ],
         "note": "Converted to ON_BATTLE_DESTROYED (Giant Rat) and ON_SENT_TO_GY (Peten) entries with no new block; the legacy permanent_effects files, override rows and battle-finish defer entries are removed."
+      },
+      {
+        "commit": "C1b",
+        "cards_converted": [
+          "DARK_MAGICIAN_KNIGHT",
+          "MOBIUS_THE_FROST_MONARCH"
+        ],
+        "note": "Converted to ON_SUMMON entries with no new block: Dark Magician Knight (summon_mode SPECIAL, SK_DESTROY any field card, pick) and Mobius the Frost Monarch (summon_mode TRIBUTE, two SK_DESTROY picks on Spell/Trap, the Tornado Bird shape). The Knight's Title summon restriction stays in C. The legacy permanent_effects files, override rows, cursor state and handlers are removed."
       }
     ],
     "notes": "The cards listed under a built block are converted, but other cards in that block's family may still be blocked by another block; see the README section \"Building blocks pass (2026-11-01)\"."

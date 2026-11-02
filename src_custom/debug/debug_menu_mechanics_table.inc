@@ -106,3 +106,7 @@
                            sShot_Title_GiantRat, NULL, NULL, CARD_NONE)
   MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PetenTheDarkClown, DUELIST_TRISTAN_092,
                            sShot_Title_PetenTheDarkClown, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_DarkMagicianKnight, DUELIST_TRISTAN_092,
+                           sShot_Title_DarkMagicianKnight, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_MobiusTheFrostMonarch, DUELIST_TRISTAN_092,
+                           sShot_Title_MobiusTheFrostMonarch, NULL, NULL, CARD_NONE)

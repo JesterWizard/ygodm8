@@ -6,8 +6,6 @@
 #include "yubel.h"
 #include "elemental_hero_flash.h"
 #include "pyramid_of_light.h"
-#include "dark_magician_knight.h"
-#include "mobius_the_frost_monarch.h"
 #include "elemental_hero_core.h"
 #include "moister_creature.h"
 #include "great_maju_garzett.h"
@@ -71,8 +69,6 @@ void ActivateDesFeralImp(void);
 unsigned char ShouldActivateArsenalBug(void);
 void ActivateArsenalBug(void);
 unsigned char ShouldActivateBerserkGorilla(void);
-unsigned char ShouldActivateMobiusTheFrostMonarch(void);
-void ActivateMobiusTheFrostMonarch(void);
 unsigned char ShouldActivateCelestiaLightswornAngelTribute(void);
 void ActivateCelestiaLightswornAngelTribute(void);
 void ActivateBerserkGorilla(void);
@@ -190,11 +186,6 @@ static const PermanentEffectOverride sPermanentEffectOverrides[] __attribute__((
     .activate = ActivateElementalHeroFlash,
   },
   {
-    .cardId = DARK_MAGICIAN_KNIGHT,
-    .shouldActivate = ShouldActivateDarkMagicianKnight,
-    .activate = ActivateDarkMagicianKnight,
-  },
-  {
     .cardId = MOISTER_CREATURE,
     .shouldActivate = ShouldActivateMoisterCreature,
     .activate = ActivateMoisterCreature,
@@ -238,11 +229,6 @@ static const PermanentEffectOverride sPermanentEffectOverrides[] __attribute__((
     .cardId = BERSERK_GORILLA,
     .shouldActivate = ShouldActivateBerserkGorilla,
     .activate = ActivateBerserkGorilla,
-  },
-  {
-    .cardId = MOBIUS_THE_FROST_MONARCH,
-    .shouldActivate = ShouldActivateMobiusTheFrostMonarch,
-    .activate = ActivateMobiusTheFrostMonarch,
   },
   {
     .cardId = CELESTIA_LIGHTSWORN_ANGEL,

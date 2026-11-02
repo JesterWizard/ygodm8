@@ -23,17 +23,21 @@ def _body(name: str) -> str:
 class OverrideLayoutTests(unittest.TestCase):
     def test_layouts_are_declared_titled_and_appended(self):
         names = re.findall(r"MECHANICS_TUTORIAL_ENTRY\((\w+),", _read(MECH_TABLE))
-        self.assertEqual(len(names), 54)
-        self.assertEqual(names[-5:], ["sScreenshotLayout_Sangan", "sScreenshotLayout_Yowie",
+        self.assertEqual(len(names), 56)
+        self.assertEqual(names[-7:], ["sScreenshotLayout_Sangan", "sScreenshotLayout_Yowie",
                                       "sScreenshotLayout_ArcanaForceI", "sScreenshotLayout_GiantRat",
-                                      "sScreenshotLayout_PetenTheDarkClown"])
-        for name in ("Sangan", "Yowie", "ArcanaForceI", "GiantRat", "PetenTheDarkClown"):
+                                      "sScreenshotLayout_PetenTheDarkClown", "sScreenshotLayout_DarkMagicianKnight",
+                                      "sScreenshotLayout_MobiusTheFrostMonarch"])
+        for name in ("Sangan", "Yowie", "ArcanaForceI", "GiantRat", "PetenTheDarkClown", "DarkMagicianKnight",
+                     "MobiusTheFrostMonarch"):
             self.assertIn(f"extern const struct TimedDuelLayout sScreenshotLayout_{name};", _read(LAYOUTS_H))
         self.assertIn('sShot_Title_Sangan[] APPEND_RODATA = "Sangan";', _read(MECH_SCRIPTS))
         self.assertIn('sShot_Title_Yowie[] APPEND_RODATA = "Yowie";', _read(MECH_SCRIPTS))
         self.assertIn('sShot_Title_ArcanaForceI[] APPEND_RODATA = "Arcana Force I";', _read(MECH_SCRIPTS))
         self.assertIn('sShot_Title_GiantRat[] APPEND_RODATA = "Giant Rat";', _read(MECH_SCRIPTS))
         self.assertIn('sShot_Title_PetenTheDarkClown[] APPEND_RODATA = "Peten the Dark Clown";', _read(MECH_SCRIPTS))
+        self.assertIn('sShot_Title_DarkMagicianKnight[] APPEND_RODATA = "Dark Magician Knight";', _read(MECH_SCRIPTS))
+        self.assertIn('sShot_Title_MobiusTheFrostMonarch[] APPEND_RODATA = "Mobius the Frost Monarch";', _read(MECH_SCRIPTS))
 
     def test_sangan_has_face_up_sangan_and_a_stronger_opponent_and_a_deck_top(self):
         body = _body("sScreenshotLayout_Sangan")

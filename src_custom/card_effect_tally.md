@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `870` effects
+- `868` effects
 
 ## Tally
 
@@ -127,7 +127,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `permanent_effects` | `Yamata Dragon` | `src_custom/permanent_effects/yamata_dragon.c` |
 | `activated_effects` | `Monster Tamer` | `src_custom/activated_effects/monster_tamer.c` |
 | `permanent_effects` | `Slifer The Sky Dragon` | `src_custom/permanent_effects/slifer_the_sky_dragon.c` |
-| `permanent_effects` | `Dark Magician Knight` | `src_custom/permanent_effects/dark_magician_knight.c` |
 | `permanent_effects` | `Moister Creature` | `src_custom/permanent_effects/moister_creature.c` |
 | `permanent_effects` | `Great Maju Garzett` | `src_custom/permanent_effects/great_maju_garzett.c` |
 | `permanent_effects` | `Maju Garzett` | `src_custom/permanent_effects/maju_garzett.c` |
@@ -135,7 +134,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `permanent_effects` | `Des Feral Imp` | `src_custom/permanent_effects/des_feral_imp.c` |
 | `permanent_effects` | `Arsenal Bug` | `src_custom/permanent_effects/arsenal_bug.c` |
 | `permanent_effects` | `Berserk Gorilla` | `src_custom/permanent_effects/berserk_gorilla.c` |
-| `permanent_effects` | `Mobius the Frost Monarch` | `src_custom/permanent_effects/mobius_the_frost_monarch.c` |
 | `permanent_effects` | `Gilasaurus` | `src_custom/permanent_effects/gilasaurus.c` |
 | `permanent_effects` | `Fenrir` | `src_custom/permanent_effects/fenrir.c` |
 | `permanent_effects` | `Spirit of the Pot of Greed` | `src_custom/permanent_effects/spirit_of_the_pot_of_greed.c` |

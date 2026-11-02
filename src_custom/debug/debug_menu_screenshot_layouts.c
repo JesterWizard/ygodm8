@@ -1461,3 +1461,67 @@ const struct TimedDuelLayout sScreenshotLayout_PetenTheDarkClown APPEND_RODATA =
   CARD_NONE,
   { PETEN_THE_DARK_CLOWN, KURIBOH },
 };
+
+/* DARK MAGICIAN KNIGHT (--layout 55): Knight's Title (Normal Spell) and Dark Magician Knight are in the player's hand (hands[0]),
+ * both face-up. Dark Magician (ATK 2500, no effect) is face-up in Attack Position in the player's monster row (board row 2, col 0).
+ * The opponent has Kuriboh face-up in Attack Position (board row 1, col 0) and a face-down Mirror Force in its backrow (board row 0,
+ * col 0; the opponent's side is drawn mirrored). turnNumber 2: the layout starts on the player's turn. Inputs (scripts
+ * dmk55_final): wait 900, A (banner), A on Knight's Title in the hand, A to activate it, then A through the popups (about eight
+ * presses). Knight's Title tributes the face-up Dark Magician and Special Summons Dark Magician Knight from the hand into the freed
+ * zone (col 0). The Knight's summon trigger (ON_SUMMON, SPECIAL) then opens the target cursor, which starts on the opponent's
+ * backrow (Mirror Force): DOWN to Kuriboh, then A. Expect Kuriboh destroyed (the opponent's monster row empty), Dark Magician
+ * Knight face-up on the player's monster row, the opponent's Mirror Force still face-down, and the hand empty. */
+const struct TimedDuelLayout sScreenshotLayout_DarkMagicianKnight APPEND_RODATA = {
+  {
+    { TD_SET(MIRROR_FORCE), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(KURIBOH), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(DARK_MAGICIAN), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_FACEUP(KNIGHTS_TITLE), TD_FACEUP(DARK_MAGICIAN_KNIGHT), TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+};
+
+/* MOBIUS THE FROST MONARCH (--layout 56): Mobius (Level 6, so one Tribute, as the game asks: "A single tribute is required.") is
+ * face-up in the player's hand (hands[0]). Kuriboh (the Tribute) is face-up in Attack Position in the player's monster row (board
+ * row 2, col 0). The opponent has two face-down Spell/Traps in its backrow (board row 0, cols 0 and 1): Mirror Force (Trap) and
+ * Monster Reborn (Spell); the opponent's side is drawn mirrored. The opponent has no monster. turnNumber 2: the layout starts on the
+ * player's turn. Inputs (scripts mob56_final): wait 900, A (banner), UP, UP (to Kuriboh), A (its menu), RIGHT (Tribute), A (Kuriboh
+ * is tributed to the Graveyard), DOWN, DOWN (to the hand), A on Mobius (summoned into the zone Kuriboh left, col 0), then A through the
+ * popups. Mobius's Tribute Summon trigger (ON_SUMMON, TRIBUTE) picks the two opponent Spell/Traps in turn: the first cursor
+ * (Monster Reborn), A; the second (Mirror Force), A. Expect both opponent Spell/Traps destroyed (the opponent backrow empty) and
+ * Mobius face-up on the player's monster row. */
+const struct TimedDuelLayout sScreenshotLayout_MobiusTheFrostMonarch APPEND_RODATA = {
+  {
+    { TD_SET(MIRROR_FORCE), TD_SET(MONSTER_REBORN), TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(KURIBOH), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_FACEUP(MOBIUS_THE_FROST_MONARCH), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+};

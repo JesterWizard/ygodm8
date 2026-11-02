@@ -3338,6 +3338,19 @@ static const struct EffectScriptStep sPETEN_THE_DARK_CLOWNSteps[] __attribute__(
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
+static const struct EffectScriptStep sDARK_MAGICIAN_KNIGHTSteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_BOTH, (EFFECT_ZONE_FIELD | EFFECT_STEP_PICK), 1, 0, 0 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sMOBIUS_THE_FROST_MONARCHSteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_BOTH, (EFFECT_ZONE_SPELL_TRAP | EFFECT_STEP_PICK), 1, 0, 44 },
+  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_BOTH, (EFFECT_ZONE_SPELL_TRAP | EFFECT_STEP_PICK), 1, 0, 44 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
 static const struct EffectScript sEffectScripts[] __attribute__((section(".text"))) = {
   {
     ONE_DAY_OF_PEACE,
@@ -8846,5 +8859,29 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     0,
     0,
     0,
+  },
+  {
+    DARK_MAGICIAN_KNIGHT,
+    EFFECT_KIND_PERMANENT,
+    ARRAY_COUNT(sDARK_MAGICIAN_KNIGHTSteps),
+    sDARK_MAGICIAN_KNIGHTSteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+    0,
+    0,
+    4,
+  },
+  {
+    MOBIUS_THE_FROST_MONARCH,
+    EFFECT_KIND_PERMANENT,
+    ARRAY_COUNT(sMOBIUS_THE_FROST_MONARCHSteps),
+    sMOBIUS_THE_FROST_MONARCHSteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+    0,
+    0,
+    2,
   },
 };

@@ -9366,7 +9366,7 @@
         "pages": "Cannot be Normal Summoned/Set. Must be Special Summoned with Knight's Title and cannot be Special Summoned by other ways. When this card is Special Summoned: Target 1 card on the field; destroy that target."
       },
       "effect_texts": {
-        "popup_1": "Target one card on the field and destroy it."
+        "popup_1": "Cannot be Normal Summoned/Set. Must be Special Summoned with Knight's Title and cannot be Special Summoned by other ways. When this card is Special Summoned: Target 1 card on the field; destroy that target."
       }
     },
     {
@@ -17821,7 +17821,7 @@
         "pages": "When this card is Tribute Summoned: You can target up to 2 Spell/Trap Cards on the field; destroy those targets."
       },
       "effect_texts": {
-        "popup_1": "If this card is Tribute Summoned: Destroy up to 2 Spell/Trap Cards."
+        "popup_1": "When this card is Tribute Summoned: You can target up to 2 Spell/Trap Cards on the field; destroy those targets."
       }
     },
     {

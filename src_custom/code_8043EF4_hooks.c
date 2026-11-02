@@ -75,8 +75,6 @@
 #include "amazoness_heirloom.h"
 #include "d_d_warrior.h"
 #include "debug_ruleset.h"
-#include "dark_magician_knight.h"
-#include "mobius_the_frost_monarch.h"
 #include "embodiment_of_apophis.h"
 #include "precious_cards_from_beyond.h"
 #include "the_tripper_mercury.h"
@@ -1925,12 +1923,6 @@ void HandleAButtonAction__Replacement(void)
     case DUEL_CURSOR_JOWLS_OF_DARK_DEMISE_TARGET:
       TrySelectJowlsOfDarkDemiseTarget();
       break;
-    case DUEL_CURSOR_DARK_MAGICIAN_KNIGHT_TARGET:
-      TrySelectDarkMagicianKnightTarget();
-      break;
-    case DUEL_CURSOR_MOBIUS_THE_FROST_MONARCH_TARGET:
-      TrySelectMobiusTheFrostMonarchTarget();
-      break;
     case DUEL_CURSOR_CREATURE_SWAP_OWN:
       TrySelectCreatureSwapOwnTarget();
       break;
@@ -2017,12 +2009,6 @@ void HandleBButtonAction__Replacement(void)
       break;
     case DUEL_CURSOR_JOWLS_OF_DARK_DEMISE_TARGET:
       CancelJowlsOfDarkDemiseTargeting();
-      break;
-    case DUEL_CURSOR_DARK_MAGICIAN_KNIGHT_TARGET:
-      CancelDarkMagicianKnightTargeting();
-      break;
-    case DUEL_CURSOR_MOBIUS_THE_FROST_MONARCH_TARGET:
-      CancelMobiusTheFrostMonarchTargeting();
       break;
     case DUEL_CURSOR_CREATURE_SWAP_OWN:
       CancelCreatureSwapTargeting();

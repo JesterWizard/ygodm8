@@ -2164,6 +2164,18 @@
         "entry": "ON_SENT_TO_GY",
         "note": "C1a: any send of this card to the GY (no from, no cause), not optional, no OPT flag. The cost is the banish from the GY: SK_BANISH who SELF, zone GRAVEYARD, count 1, exact (EFFECT_STEP_EXACT), filter card_id PETEN. The banish takes the topmost matching GY entry (BanishGraveyardFor scans from the top; a send pushes the card on top), which is the copy just sent when it is the newest. Then SK_SPECIAL_SUMMON from HAND and DECK (the hand before the Deck), card_id PETEN. The gate (EffectCond_SkeletonGate) checks every step before anything runs, so with no Peten in the hand or Deck the row does not fire and nothing is banished. Replaces the legacy permanent_effects/peten_the_dark_clown.c, its sPermanentEffectOverrides row and the battle-finish defer."
       }
+    ],
+    "DARK_MAGICIAN_KNIGHT": [
+      {
+        "entry": "ON_SUMMON",
+        "note": "C1b: Special Summoned (summon_mode SPECIAL; Knight's Title is the only way the approved text allows, and that restriction stays in C, knights_title.c). When Special Summoned: SK_DESTROY who BOTH, zone FIELD, count 1, pick. The target is any card on the field, the Knight itself included (no exclude_self), as the text says; the human picks with the cursor, the AI keeps the automatic choice (highest-ATK monster first). Not optional and no OPT flag: the text has no once-per-turn clause. Replaces the legacy permanent_effects/dark_magician_knight.c, its sPermanentEffectOverrides row, the cursor state DUEL_CURSOR_DARK_MAGICIAN_KNIGHT_TARGET and its try/cancel handlers."
+      }
+    ],
+    "MOBIUS_THE_FROST_MONARCH": [
+      {
+        "entry": "ON_SUMMON",
+        "note": "C1b: Tribute Summoned only (summon_mode TRIBUTE). Two SK_DESTROY steps, each who BOTH, zone SPELL_TRAP, count 1, pick, filter SPELL_OR_TRAP (the Tornado Bird two-pick shape). 'Up to 2': each pick can be cancelled (a cancelled pick on a trigger counts as no target, so the second step still runs), and the gate needs a Spell/Trap for each step on the board as it stands, so with one Spell/Trap the first pick destroys it and the second pick finds no target and does nothing; with none the row does not fire. Not optional and no OPT flag: the text has no once-per-turn clause. Replaces the legacy permanent_effects/mobius_the_frost_monarch.c, its sPermanentEffectOverrides row, the cursor state DUEL_CURSOR_MOBIUS_THE_FROST_MONARCH_TARGET and its try/cancel handlers."
+      }
     ]
   }
 }
