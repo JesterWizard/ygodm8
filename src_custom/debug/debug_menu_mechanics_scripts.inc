@@ -164,3 +164,5 @@ static const u8 sShot_Title_GoyoGuardian[] APPEND_RODATA = "Goyo Guardian battle
 static const u8 sShot_Title_Confiscation[] APPEND_RODATA = "Confiscation (1000 LP, pick a card)";
 static const u8 sShot_Title_TheForcefulSentry[] APPEND_RODATA = "The Forceful Sentry (pick to Deck)";
 static const u8 sShot_Title_DelinquentDuo[] APPEND_RODATA = "Delinquent Duo (random, then AI pick)";
+static const u8 sShot_Title_SpellEconomicsConfiscation[] APPEND_RODATA = "Spell Economics: Confiscation costs no LP";
+static const u8 sShot_Title_SpellEconomicsFinalCountdown[] APPEND_RODATA = "Spell Economics: legacy Final Countdown";

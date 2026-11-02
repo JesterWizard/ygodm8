@@ -192,6 +192,10 @@ enum EffectLastStat {
  * (eventParam 0) gives 0 and the step does nothing (NO_TARGET). */
 #define EFFECT_LP_EVENT 4
 
+/* a2 flag of SK_CHANGE_LP (any amount: plain, HALF): the step is a Spell's activation cost ("cost": true, PG9). A Spell whose
+ * controller has NO_SPELL_LP_COST does not pay it (the step does nothing and reports OK). a2 is 0 for the other amount modes. */
+#define EFFECT_LP_COST_FLAG 0x40
+
 /* a1 of SK_REQUIRE (gate only; the generator emits one step per condition, see _require_entries). a0 is the
  * duelist (SELF / OPP), s0 the value. LP_MIN / LP_MAX: that duelist's LP. HAND_MIN / HAND_MAX: cards in its hand.
  * GY_MIN: cards in its graveyard. CARD_ON_FIELD: a face-up copy of card id s0 in its monster or backrow.
@@ -203,7 +207,10 @@ enum EffectRequireKind {
   EFFECT_REQ_HAND_MIN,
   EFFECT_REQ_HAND_MAX,
   EFFECT_REQ_GY_MIN,
-  EFFECT_REQ_CARD_ON_FIELD
+  EFFECT_REQ_CARD_ON_FIELD,
+  /* PG9: LP_MIN of an activation cost ("cost": true). Met when LP >= s0, or when the run is a Spell and its controller has
+   * NO_SPELL_LP_COST (the cost is not paid, so its LP minimum does not apply). */
+  EFFECT_REQ_LP_MIN_COST
 };
 
 enum EffectFilterKind {

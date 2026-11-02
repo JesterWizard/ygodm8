@@ -148,8 +148,8 @@ class B3bManifestTests(unittest.TestCase):
     def test_premature_burial_steps(self):
         (entry,) = _manifest_entries("PREMATURE_BURIAL")
         self.assertEqual(entry["steps"], [
-            {"op": "SK_REQUIRE", "lp_min": 800},
-            {"op": "SK_CHANGE_LP", "who": "SELF", "amount": -800},
+            {"op": "SK_REQUIRE", "lp_min": 800, "cost": True},
+            {"op": "SK_CHANGE_LP", "who": "SELF", "amount": -800, "cost": True},
             {"op": "SK_SPECIAL_SUMMON", "from": "GRAVEYARD", "count": 1, "filter": {"card_kind": "MONSTER"}},
         ])
 

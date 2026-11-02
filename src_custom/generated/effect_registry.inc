@@ -6889,6 +6889,7 @@ static const struct EffectRuleRow sEffectRuleRows[] __attribute__((section(".tex
   { CYBER_TWIN_DRAGON, EFFECT_RULE_EXTRA_ATTACK, 0 },
   { CYBER_END_DRAGON, EFFECT_RULE_PIERCING, 0 },
   { ELEMENTAL_HERO_BLADEDGE, EFFECT_RULE_PIERCING, 0 },
+  { SPELL_ECONOMICS, EFFECT_RULE_NO_SPELL_LP_COST, 0 },
   { ELEMENTAL_HERO_PHOENIX_ENFORCER, EFFECT_RULE_CANNOT_BE_DESTROYED_BY_BATTLE, 0 },
   { ELEMENTAL_HERO_SHINING_PHOENIX_ENFORCER, EFFECT_RULE_CANNOT_BE_DESTROYED_BY_BATTLE, 0 },
   { CANNONBALL_SPEAR_SHELLFISH, EFFECT_RULE_IMMUNE_TO_SPELLS, 1 },
@@ -6914,7 +6915,7 @@ static const struct EffectRuleRow sEffectRuleRows[] __attribute__((section(".tex
   { GRAVEKEEPERS_SPEAR_SOLDIER, EFFECT_RULE_PIERCING, 0 },
   { HELIOS_TRICE_MEGISTUS, EFFECT_RULE_EXTRA_ATTACK_MONSTERS_ONLY, 0 },
 };
-#define EFFECT_RULE_ROW_COUNT 50
+#define EFFECT_RULE_ROW_COUNT 51
 
 /* SK_EQUIP rows: one row per Equip Spell, sorted by cardId. stages = the stat stages it gives the equipped monster, rules = the EFFECT_RULE_* bits it gives. Read by Effect_EquipRowOfCard (effect.c) and dynamic_equip.c. */
 static const struct EffectEquipRow sEffectEquipRows[] __attribute__((section(".text"))) = {

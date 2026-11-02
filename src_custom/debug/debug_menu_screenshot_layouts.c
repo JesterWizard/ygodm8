@@ -2592,3 +2592,60 @@ const struct TimedDuelLayout sScreenshotLayout_DelinquentDuo APPEND_RODATA = {
   2,
   CARD_NONE,
 };
+
+/* PG9 SPELL ECONOMICS + CONFISCATION (--layout 95): Spell Economics is face-up in the player's Spell & Trap row (board row 3,
+ * col 0, PLAYER_BACKROW). Confiscation is in the player's hand (hands[0], col 0); the opponent's hand (hands[1]) is as layout 92
+ * (Baby Dragon, Kuriboh, Mirror Force). Boards otherwise empty, both LP 8000, turnNumber 2. Inputs as layout 92: wait 900, A
+ * (banner), A on Confiscation, A (Activate), RIGHT once to Kuriboh, A to choose it. Expect: the player keeps 8000 LP (the cost
+ * is waived), Kuriboh goes to the opponent's Graveyard, and the opponent's hand keeps Baby Dragon and Mirror Force. Layout 92
+ * (no Spell Economics) is the control: 8000 -> 7000. */
+const struct TimedDuelLayout sScreenshotLayout_SpellEconomicsConfiscation APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_FACEUP(SPELL_ECONOMICS), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_FACEUP(CONFISCATION), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_FACEUP(BABY_DRAGON), TD_FACEUP(KURIBOH), TD_FACEUP(MIRROR_FORCE), TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+};
+
+/* PG9 SPELL ECONOMICS + FINAL COUNTDOWN (--layout 96): the legacy LP-cost Spell path. Spell Economics is face-up in the player's
+ * Spell & Trap row (board row 3, col 0). Final Countdown is in the player's hand (hands[0], col 0). The opponent's hand is empty.
+ * Boards otherwise empty, both LP 8000, turnNumber 2. Inputs: wait 900, A (banner), A on Final Countdown, A (Activate), then A
+ * through the text. Expect: the player keeps 8000 LP (the legacy 2000 LP cost is waived through the same rule), and Final
+ * Countdown is set on the player's Spell & Trap row. Without Spell Economics the cost is 8000 -> 6000. */
+const struct TimedDuelLayout sScreenshotLayout_SpellEconomicsFinalCountdown APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_FACEUP(SPELL_ECONOMICS), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_FACEUP(FINAL_COUNTDOWN), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+};

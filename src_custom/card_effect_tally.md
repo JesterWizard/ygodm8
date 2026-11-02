@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `846` effects
+- `847` effects
 
 ## Tally
 
@@ -866,6 +866,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 | `activated_effects` | `The Tricky` | `src_custom/activated_effects/the_tricky.c` |
 | `permanent_effects` | `The Wicked Dreadroot` | `src_custom/permanent_effects/the_wicked_dreadroot.c` |
+| `spell_effects` | `Spell Economics` | `src_custom/spell_effects/spell_economics.c` |
 
 ## Notes
 

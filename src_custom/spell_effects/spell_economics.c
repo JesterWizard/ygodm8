@@ -3,32 +3,11 @@
 #include "constants/card_ids.h"
 #include "spell_economics.h"
 #include "duel_helpers.h"
-#include "imperial_order.h"
+#include "effect.h"
 
-static u8 CountFaceUpSpellEconomicsForDuelist(u8 duelist)
-{
-  u8 row;
-  u8 i;
-  u8 count = 0;
-  u8 backrow;
-
-  if (IsImperialOrderNegatingSpell(SPELL_ECONOMICS))
-    return 0;
-
-  if (duelist == DUEL_PLAYER)
-    backrow = PLAYER_BACKROW;
-  else
-    backrow = OPPONENT_BACKROW;
-
-  for (i = 0; i < MAX_ZONES_IN_ROW; i++) {
-    struct DuelCard *zone = gFixedZones[backrow][i];
-    if (zone != NULL && zone->id == SPELL_ECONOMICS && zone->isFaceUp == TRUE)
-      count++;
-  }
-
-  return count;
-}
-
+/* PG9: Spell Economics is the NO_SPELL_LP_COST global rule (effect_global_rules.c, the RULE row in the effect scripts manifest).
+ * This is the legacy LP-cost sites' question: does the active duelist's own side have the rule. Imperial Order negation and
+ * the face-up test are in the rule reader. The skeleton Spell costs read the same rule (effect_skeleton_ops.c). */
 u8 IsSpellEconomicsActiveForActiveDuelist(void)
 {
   u8 duelist;
@@ -38,7 +17,7 @@ u8 IsSpellEconomicsActiveForActiveDuelist(void)
   else
     duelist = DUEL_OPPONENT;
 
-  return CountFaceUpSpellEconomicsForDuelist(duelist) > 0;
+  return Effect_GlobalRuleOfDuelist(EFFECT_RULE_NO_SPELL_LP_COST, duelist);
 }
 
 APPEND_TEXT void EffectSpellEconomics(void)

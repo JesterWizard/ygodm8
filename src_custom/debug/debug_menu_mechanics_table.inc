@@ -186,3 +186,7 @@
                            sShot_Title_TheForcefulSentry, NULL, NULL, CARD_NONE)
   MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_DelinquentDuo, DUELIST_TRISTAN_092,
                            sShot_Title_DelinquentDuo, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_SpellEconomicsConfiscation, DUELIST_TRISTAN_092,
+                           sShot_Title_SpellEconomicsConfiscation, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_SpellEconomicsFinalCountdown, DUELIST_TRISTAN_092,
+                           sShot_Title_SpellEconomicsFinalCountdown, NULL, NULL, CARD_NONE)

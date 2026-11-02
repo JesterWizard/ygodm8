@@ -8043,7 +8043,19 @@
         ],
         "known_gaps": [
           "SK_DISCARD and SK_RETURN_TO_DECK with who OPP and \"pick\": true (PG8). picker SELF: the controller chooses (the human with the revealed opponent hand, SelectExchangeHandCard; the AI by the highest base ATK monster, else the first card). picker OPP: the opponent chooses from its own hand (the human with the hand cursor, re-asked after a cancel; the AI takes AutoDiscardZone). SK_RETURN_TO_DECK pick takes no filter.",
-          "Spell Economics (LP costs of Spells waived) is not honoured by SK_CHANGE_LP; the three cards pay 1000 LP even while it is face-up (see the triage deviations)."
+          "PG9 closed the Spell Economics gap: the LP cost and its lp_min of Confiscation, Delinquent Duo and the other marked Spells are waived by RULE_NO_SPELL_LP_COST (see the RULE_NO_SPELL_LP_COST entry)."
+        ]
+      },
+      {
+        "block": "RULE_NO_SPELL_LP_COST",
+        "commit": "PG9",
+        "cards_converted": [
+          "SPELL_ECONOMICS"
+        ],
+        "known_gaps": [
+          "Spell Economics is a global RULE (own side only). The skeleton LP costs marked \"cost\": true (Premature Burial, Autonomous Action Unit, Dark Magic Curtain (HALF), Toon World, Twister, Dark Magic Veil, Confiscation, Delinquent Duo) and their lp_min pay nothing while it is face-up on the controller's side.",
+          "Legacy Spell LP costs (Final Countdown, Ultra Polymerization, Dimension Fusion, A Hero Lives, Cybernetic Fusion Support, Instant Fusion, ...) read the same rule through IsSpellEconomicsActiveForActiveDuelist; they are not skeleton costs and are not marked.",
+          "EffectOptional_AiAccepts still judges a marked cost by its amount (a waived cost is not counted as a kill for the AI)."
         ]
       }
     ],

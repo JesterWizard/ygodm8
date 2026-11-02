@@ -128,8 +128,8 @@ class ManifestEntryTests(unittest.TestCase):
         self.assertEqual((entry["kind"], entry["trigger"]), ("SPELL", "ACTIVATE"))
         self.assertNotIn("stays_on_field", entry)
         self.assertEqual(entry["steps"], [
-            {"op": "SK_REQUIRE", "lp_min": 1500},
-            {"op": "SK_CHANGE_LP", "who": "SELF", "amount": -1500},
+            {"op": "SK_REQUIRE", "lp_min": 1500, "cost": True},
+            {"op": "SK_CHANGE_LP", "who": "SELF", "amount": -1500, "cost": True},
             {"op": "SK_SPECIAL_SUMMON", "from": "GRAVEYARD", "from_who": "OPP", "count": 1,
              "filter": {"card_kind": "MONSTER"}}])
 

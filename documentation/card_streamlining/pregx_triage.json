@@ -997,7 +997,7 @@
     "batch": "PG8",
     "commit": "PG8",
     "missing": null,
-    "deviation": "Spell Economics does not waive the 1000 LP cost on the skeleton (SK_CHANGE_LP ignores it; the legacy row honoured it). An AI activator takes the highest base ATK monster of the opponent's hand (the legacy AI was random); the human picks with the revealed hand."
+    "deviation": "Spell Economics waives the 1000 LP cost and its lp_min (cost marks, PG9). An AI activator takes the highest base ATK monster of the opponent's hand (the legacy AI was random); the human picks with the revealed hand."
   },
   {
     "const": "COST_DOWN",
@@ -1037,7 +1037,7 @@
     "batch": "PG8",
     "commit": "PG8",
     "missing": null,
-    "deviation": "Spell Economics does not waive the 1000 LP cost on the skeleton (see CONFISCATION). The random discard is first; the second is the picked one (picker SELF or OPP: a human opponent picks from its own hand, an AI opponent discards its least valuable card, not random). With 1 card the second step does nothing."
+    "deviation": "Spell Economics waives the 1000 LP cost and its lp_min (cost marks, PG9; see CONFISCATION). The random discard is first; the second is the picked one (picker SELF or OPP: a human opponent picks from its own hand, an AI opponent discards its least valuable card, not random). With 1 card the second step does nothing."
   },
   {
     "const": "DE_FUSION",
@@ -1409,10 +1409,10 @@
   },
   {
     "const": "SPELL_ECONOMICS",
-    "status": "BLOCKED",
-    "batch": null,
-    "commit": null,
-    "missing": "RULE_NO_SPELL_LP_COST: no global rule that waives the LP cost of activating other Spells.",
+    "status": "CONVERTED",
+    "batch": "PG9",
+    "commit": "PG9",
+    "missing": null,
     "deviation": null
   },
   {

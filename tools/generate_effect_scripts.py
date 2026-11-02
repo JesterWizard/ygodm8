@@ -223,6 +223,12 @@ TOKEN_COUNT_MAX = 5
 # "exact": true (cost steps, numeric count, who SELF): the step needs at least count matches, else it does nothing
 # (s0 = EFFECT_STEP_EXACT). Only these ops take it.
 EXACT_OPS = frozenset({"SK_BANISH", "SK_DISCARD"})
+# PG9 "cost": true on SK_CHANGE_LP (who SELF, a negative amount or "HALF") and on SK_REQUIRE lp_min (the LP minimum of the cost
+# step right after it). Only a Spell Card's ACTIVATE entry may carry one. The cost step is encoded as a2 = EFFECT_LP_COST_FLAG; the
+# require's lp_min as a1 = EFFECT_REQ_LP_MIN_COST. Both are waived under NO_SPELL_LP_COST (effect_skeleton_ops.c).
+COST_LP_CHANGE_OP = "SK_CHANGE_LP"
+COST_LP_CHANGE_FLAG_C = "EFFECT_LP_COST_FLAG"
+COST_LP_REQUIRE_C = "EFFECT_REQ_LP_MIN_COST"
 
 # SK_CHANGE_LP "amount": "HALF" (who SELF only): the duelist loses half the LP they have, rounded down.
 # Encoded as a1 = EFFECT_LP_HALF with s0 = 0 (see effect_skeleton.h).
@@ -312,7 +318,8 @@ SKELETON_SPECS = {
     # count N, or to_hand_size N (exactly one; the draw stops when the hand holds N cards). See _skeleton_args.
     "SK_DRAW": {"keys": {"who", "count", "to_hand_size"}, "required": {"who"}, "filter": False},
     # amount is an integer, or "HALF" (who SELF only; see LP_HALF_AMOUNT).
-    "SK_CHANGE_LP": {"keys": {"who", "amount"}, "required": {"who", "amount"}, "filter": False},
+    # cost (PG9): true marks a Spell's activation cost (see COST_LP_CHANGE_OP and _check_cost_steps). Who SELF, negative or HALF.
+    "SK_CHANGE_LP": {"keys": {"who", "amount", "cost"}, "required": {"who", "amount"}, "filter": False},
     "SK_MILL": {"keys": {"who", "count"}, "required": {"who", "count"}, "filter": False},
     # pick (who SELF, or who OPP with picker): the chooser looks at the hand row; the AI discards by the rule in effect_skeleton_ops.c.
     # picker (who OPP with pick only, PG8): SELF = the controller chooses from the opponent's hand, OPP = the opponent chooses from its own.
@@ -378,7 +385,8 @@ SKELETON_SPECS = {
     # Cost: send the owning card (run->source) from the field to its owner's GY. No args (it is not a destroy).
     "SK_SEND_SELF_TO_GY": {"keys": set(), "required": set(), "filter": False},
     # Gate only (no effect at resolve). Keys are the REQUIRE_CONDITIONS names plus "who" (see _require_entries).
-    "SK_REQUIRE": {"keys": set(REQUIRE_CONDITIONS) | {"who"}, "required": set(), "filter": False},
+    # cost (PG9): true on an lp_min condition marks it as the LP minimum of a Spell's activation cost (the next step).
+    "SK_REQUIRE": {"keys": set(REQUIRE_CONDITIONS) | {"who", "cost"}, "required": set(), "filter": False},
     # Field monsters of who (gods skipped). position ATTACK / DEFENSE / TOGGLE: face-up monsters. FACE_DOWN_DEFENSE: face-up
     # monsters, set face-down in Defense. FACE_UP_ATTACK / FACE_UP_DEFENSE: face-down monsters, flipped face-up (ON_FLIP).
     # count N or ALL; pick (count 1). Not in PERMANENT entries except ATTACK / DEFENSE (see POSITION_PERMANENT_REFUSED).
@@ -729,8 +737,10 @@ ZONE_RULE_NAMES = ("PIERCING", "CANNOT_ATTACK", "EXTRA_ATTACK", "DIRECT_ATTACK",
 # Global flags: an activation lock while the card is face-up, for any card kind (no grant, no target).
 # PG5 global rules: a face-up card on either side (monster or backrow) locks for both duelists, or for the opponent of its
 # controller (OPP_*). Read by Effect_GlobalRuleActive / Effect_GlobalRuleAgainstDuelist (effect_global_rules.c).
+# PG9: NO_SPELL_LP_COST (Spell Economics) helps only its controller: the rule is read for the duelist whose side holds the card
+# (Effect_GlobalRuleOfDuelist), not for both sides.
 GLOBAL_RULE_NAMES = ("NO_TRAPS", "NO_SPELLS", "NO_ATTACK_ON_SUMMON_TURN", "OPP_NO_TRAPS_IN_BATTLE_PHASE",
-                     "OPP_DRAW_ONLY_IN_DRAW_PHASE", "NO_TRIBUTES", "ONE_ATTACK_PER_BATTLE_PHASE")
+                     "OPP_DRAW_ONLY_IN_DRAW_PHASE", "NO_TRIBUTES", "ONE_ATTACK_PER_BATTLE_PHASE", "NO_SPELL_LP_COST")
 RULE_FLAG_NAMES = ZONE_RULE_NAMES + GLOBAL_RULE_NAMES
 RULE_ENUM = {name: f"EFFECT_RULE_{name}" for name in RULE_FLAG_NAMES}
 # The flags a "grant" row (a Spell or Trap that gives rules to matching monsters) may carry.
@@ -1365,6 +1375,11 @@ def _require_entries(step: dict, card_id: str, filters: FilterTable,
     conditions = [key for key in REQUIRE_CONDITIONS if key in step]
     if not conditions:
         raise SystemExit(f"{where}: needs at least one condition key {sorted(REQUIRE_CONDITIONS)}")
+    if "cost" in step:
+        if step["cost"] is not True:
+            raise SystemExit(f"{where}: cost must be true (omit the key for a plain gate)")
+        if "lp_min" not in conditions:
+            raise SystemExit(f"{where}: cost marks the lp_min condition, so it needs lp_min")
     who_keys = [key for key in conditions if key in REQUIRE_WHO_KEYS]
     if who_keys and "who" not in step:
         raise SystemExit(f"{where}: missing keys ['who'] (needed by {who_keys})")
@@ -1382,6 +1397,10 @@ def _require_entries(step: dict, card_id: str, filters: FilterTable,
     for key in conditions:
         req, fixed_who, lo, hi = REQUIRE_CONDITIONS[key]
         who = fixed_who if fixed_who is not None else step["who"]
+        if key == "lp_min" and step.get("cost") is True:
+            # PG9: the LP minimum of a Spell's cost; waived with the cost under NO_SPELL_LP_COST (RequireHolds).
+            entries.append((WHO_ENUM[who], COST_LP_REQUIRE_C, str(_int_in(step[key], lo, hi, key, where))))
+            continue
         if key == "card_on_field":
             name = step[key]
             if not isinstance(name, str) or name not in filters.card_ids:
@@ -2174,8 +2193,34 @@ def steps_symbols(scripts: list[dict]) -> list[str]:
     return names
 
 
+def _check_cost_steps(card_id: str, steps: list[dict], trigger: Optional[str]) -> None:
+    """PG9: every "cost": true step is a Spell Card's activation cost. An SK_CHANGE_LP cost is who SELF with a negative
+    amount or HALF; an SK_REQUIRE cost is its lp_min, and the next step must be such a cost SK_CHANGE_LP."""
+    where = f"scripts ({card_id}) cost"
+    for i, step in enumerate(steps):
+        if not isinstance(step, dict) or "cost" not in step:
+            continue
+        if step["cost"] is not True:
+            raise SystemExit(f"{where}: cost must be true (omit the key otherwise)")
+        if _card_color(card_id, where) != "SPELL_CARD" or trigger != "ACTIVATE":
+            raise SystemExit(f"{where}: only a Spell Card's ACTIVATE entry can mark an LP cost")
+        op = step.get("op")
+        if op == COST_LP_CHANGE_OP:
+            amount = step.get("amount")
+            if step.get("who") != "SELF" or not (amount == LP_HALF_AMOUNT or (type(amount) is int and amount < 0)):
+                raise SystemExit(f"{where}: an SK_CHANGE_LP cost needs who SELF and a negative amount or HALF, got "
+                                 f"who {step.get('who')!r} amount {amount!r}")
+        elif op == "SK_REQUIRE":
+            nxt = steps[i + 1] if i + 1 < len(steps) else None
+            if not (isinstance(nxt, dict) and nxt.get("op") == COST_LP_CHANGE_OP and nxt.get("cost") is True):
+                raise SystemExit(f"{where}: an SK_REQUIRE cost must be followed by an SK_CHANGE_LP cost step")
+        else:
+            raise SystemExit(f"{where}: cost is only for SK_CHANGE_LP and SK_REQUIRE, not {op!r}")
+
+
 def emit_steps(card_id: str, symbol: str, steps: list[dict], filters: FilterTable,
                trigger: Optional[str] = None) -> str:
+    _check_cost_steps(card_id, steps, trigger)
     lines = [
         f"static const struct EffectScriptStep {symbol}[] "
         f"__attribute__((section(\".text\"))) = {{"
@@ -2202,6 +2247,11 @@ def emit_steps(card_id: str, symbol: str, steps: list[dict], filters: FilterTabl
             continue
         if op in SKELETON_SPECS:
             a0, a1, a2, s0, filt = _skeleton_args(step, card_id, filters, trigger)
+            if step.get("cost") is True and op == COST_LP_CHANGE_OP:
+                # The plain and HALF amounts have a2 = 0; the flag is the whole a2 (no LAST_CARD stat bits here).
+                if a2 != "0":
+                    raise SystemExit(f"scripts ({card_id}) cost: a cost SK_CHANGE_LP has no a2 bits, got {a2}")
+                a2 = COST_LP_CHANGE_FLAG_C
         else:
             unknown = set(step) - LEGACY_STEP_KEYS
             if unknown:
@@ -4162,6 +4212,21 @@ COST_REJECTS = [
     ({**_SPELL_ACTIVATE, "steps": [{"op": "SK_REQUIRE", "hand_max": 256, "who": "OPP"}]},
      "hand_max must be an integer in 0..255"),
     ({**_SPELL_ACTIVATE, "steps": [{"op": "SK_REQUIRE", "lp_min": 1000, "foo": 1}]}, "unknown keys ['foo']"),
+    # PG9 "cost": true (a Spell's activation LP cost) shapes.
+    ({**_SPELL_ACTIVATE, "steps": [{"op": "SK_CHANGE_LP", "who": "SELF", "amount": 500, "cost": True}]},
+     "an SK_CHANGE_LP cost needs who SELF and a negative amount or HALF"),
+    ({**_SPELL_ACTIVATE, "steps": [{"op": "SK_CHANGE_LP", "who": "OPP", "amount": -500, "cost": True}]},
+     "an SK_CHANGE_LP cost needs who SELF and a negative amount or HALF"),
+    ({**_SPELL_ACTIVATE, "steps": [{"op": "SK_REQUIRE", "lp_min": 500, "cost": True}]},
+     "must be followed by an SK_CHANGE_LP cost step"),
+    ({**_SPELL_ACTIVATE, "steps": [{"op": "SK_REQUIRE", "opp_hand_min": 1, "cost": True},
+                                   {"op": "SK_CHANGE_LP", "who": "SELF", "amount": -500, "cost": True}]},
+     "cost marks the lp_min condition, so it needs lp_min"),
+    ({**_SPELL_ACTIVATE, "steps": [{"op": "SK_DRAW", "who": "SELF", "count": 1, "cost": True}]},
+     "cost is only for SK_CHANGE_LP and SK_REQUIRE"),
+    ({"cardId": "DRAINING_SHIELD", "kind": "TRAP", "trigger": "TRAP_ON_ATTACK",
+      "steps": [{"op": "SK_CHANGE_LP", "who": "SELF", "amount": -500, "cost": True}]},
+     "only a Spell Card's ACTIVATE entry can mark an LP cost"),
 ]
 
 

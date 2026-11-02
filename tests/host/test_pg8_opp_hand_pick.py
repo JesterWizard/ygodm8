@@ -43,8 +43,8 @@ PREGX = ROOT / "documentation" / "card_streamlining" / "pregx_triage.json"
 EFFECT_DOC = ROOT / "documentation" / "effect-data-system.md"
 
 CARDS = ("CONFISCATION", "THE_FORCEFUL_SENTRY", "DELINQUENT_DUO")
-LP_REQUIRE = {"op": "SK_REQUIRE", "lp_min": 1000, "opp_hand_min": 1}
-LP_COST = {"op": "SK_CHANGE_LP", "who": "SELF", "amount": -1000}
+LP_REQUIRE = {"op": "SK_REQUIRE", "lp_min": 1000, "cost": True, "opp_hand_min": 1}  # PG9: the LP minimum is a cost
+LP_COST = {"op": "SK_CHANGE_LP", "who": "SELF", "amount": -1000, "cost": True}  # PG9
 
 EXPECTED_ROWS = {
     "CONFISCATION": {"cardId": "CONFISCATION", "kind": "SPELL", "trigger": "ACTIVATE",

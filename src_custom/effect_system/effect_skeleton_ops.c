@@ -221,6 +221,17 @@ u8 EffectSkeleton_SpellSkipsZone(const struct DuelCard *zone, const struct Effec
   return Duel_ZoneIsImmuneToSpellFrom((struct DuelCard *)zone, FixedOf(run->controller));
 }
 
+/* PG9: a Spell's activation cost ("cost": true) is not paid when the run's controller has NO_SPELL_LP_COST (Spell Economics,
+ * its own face-up card; effect_global_rules.c). The run's card must be a Spell; a Trap or a monster cost is always paid. */
+static u8 SpellLpCostWaived(const struct EffectRunCtx *run)
+{
+  if (run == NULL || run->cardId == CARD_NONE)
+    return FALSE;
+  if (GetTypeGroup(run->cardId) != TYPE_GROUP_SPELL)
+    return FALSE;
+  return Effect_GlobalRuleOfDuelist(EFFECT_RULE_NO_SPELL_LP_COST, FixedOf(run->controller));
+}
+
 /* One card slot (zone may be NULL for deck / graveyard entries) against a filter. */
 static u8 SlotMatches(u16 cardId, const struct DuelCard *zone, u8 filter,
                       const struct EffectRunCtx *run, u8 flags)
@@ -984,6 +995,9 @@ static enum DuelActionResult ChangeLpFor(u8 duelist, const struct EffectScriptSt
 {
   s32 pay;
 
+  /* A Spell's LP cost (EFFECT_LP_COST_FLAG) is waived under NO_SPELL_LP_COST: nothing is paid, and nothing is an LP event. */
+  if ((step->a2 & EFFECT_LP_COST_FLAG) && SpellLpCostWaived(run))
+    return DUEL_ACTION_OK;
   if (step->a1 == EFFECT_LP_HALF) {
     pay = (s32)(gDuelLifePoints[FixedOf(duelist)] / 2);
     if (pay == 0)
@@ -2784,6 +2798,8 @@ static u8 RequireHolds(const struct EffectScriptStep *step, const struct EffectR
   switch (step->a1) {
   case EFFECT_REQ_LP_MIN:
     return lp >= (s32)step->s0;
+  case EFFECT_REQ_LP_MIN_COST:
+    return lp >= (s32)step->s0 || SpellLpCostWaived(run);
   case EFFECT_REQ_LP_MAX:
     return lp <= (s32)step->s0;
   case EFFECT_REQ_HAND_MIN:

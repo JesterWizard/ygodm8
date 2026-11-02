@@ -42,6 +42,16 @@ u8 Effect_GlobalRuleActive(u32 rule)
       || RowHasGlobalRule(PLAYER_MONSTER_ROW, rule) || RowHasGlobalRule(PLAYER_BACKROW, rule);
 }
 
+/* PG9: the rule belongs to the duelist whose side holds the card (Spell Economics helps only its controller). */
+u8 Effect_GlobalRuleOfDuelist(u32 rule, u8 fixedDuelist)
+{
+  if (fixedDuelist == DUEL_PLAYER)
+    return RowHasGlobalRule(PLAYER_BACKROW, rule) || RowHasGlobalRule(PLAYER_MONSTER_ROW, rule);
+  if (fixedDuelist == DUEL_OPPONENT)
+    return RowHasGlobalRule(OPPONENT_BACKROW, rule) || RowHasGlobalRule(OPPONENT_MONSTER_ROW, rule);
+  return FALSE;
+}
+
 /* The rule restricts the victim: its owner is the other duelist (the victim's opponent). */
 u8 Effect_GlobalRuleAgainstDuelist(u32 rule, u8 victimFixedDuelist)
 {

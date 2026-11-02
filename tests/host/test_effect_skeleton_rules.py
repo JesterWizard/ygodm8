@@ -34,7 +34,8 @@ FLAGS = ("PIERCING", "CANNOT_ATTACK", "EXTRA_ATTACK", "DIRECT_ATTACK",
          "NO_TRAPS_ON_YOUR_TURN", "ATTACK_ONLY_IF_ALONE", "EXTRA_ATTACK_MONSTERS_ONLY", "CANNOT_BE_ATTACKED",
          "MUST_BE_ATTACKED", "IMMUNE_TO_SPELLS", "IMMUNE_TO_OPP_SPELLS", "NO_TRAPS", "NO_SPELLS",  # S6b: CANNOT_BE_ATTACKED and MUST_BE_ATTACKED
          "NO_ATTACK_ON_SUMMON_TURN", "OPP_NO_TRAPS_IN_BATTLE_PHASE", "OPP_DRAW_ONLY_IN_DRAW_PHASE", "NO_TRIBUTES",
-         "ONE_ATTACK_PER_BATTLE_PHASE")  # PG5: global rules (bits 16..20)
+         "ONE_ATTACK_PER_BATTLE_PHASE",  # PG5: global rules (bits 16..20)
+         "NO_SPELL_LP_COST")  # PG9: global rule (bit 21), own side only
 
 
 def _load_generator():
@@ -345,6 +346,14 @@ SITES = {
     "ONE_ATTACK_PER_BATTLE_PHASE": [
         ("src_custom/effect_system/effect_global_rules.c",
          r"if \(!Effect_GlobalRuleActive\(EFFECT_RULE_ONE_ATTACK_PER_BATTLE_PHASE\)\)"),
+    ],
+    # PG9: the skeleton cost waiver (a Spell's cost step and its lp_min) and the legacy LP-cost reader, both through the
+    # controller's own side (Effect_GlobalRuleOfDuelist, not the both-sides reader).
+    "NO_SPELL_LP_COST": [
+        ("src_custom/effect_system/effect_skeleton_ops.c",
+         r"Effect_GlobalRuleOfDuelist\(EFFECT_RULE_NO_SPELL_LP_COST, FixedOf\(run->controller\)\)"),
+        ("src_custom/spell_effects/spell_economics.c",
+         r"Effect_GlobalRuleOfDuelist\(EFFECT_RULE_NO_SPELL_LP_COST, duelist\)"),
     ],
 }
 

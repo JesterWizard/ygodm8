@@ -68,6 +68,7 @@ enum EffectRule {
   EFFECT_RULE_OPP_DRAW_ONLY_IN_DRAW_PHASE = 1 << 18, /* the opponent of the card's controller draws only in a Draw Phase (Protector of the Sanctuary) */
   EFFECT_RULE_NO_TRIBUTES = 1 << 19,                /* both players: no card can be Tributed (Mask of Restrict) */
   EFFECT_RULE_ONE_ATTACK_PER_BATTLE_PHASE = 1 << 20, /* both players: only one monster can attack each turn (The Dark Door) */
+  EFFECT_RULE_NO_SPELL_LP_COST = 1 << 21,           /* the controller of the face-up card does not pay LP to activate Spells (Spell Economics); own side only */
 };
 
 /* "while" conditions (manifest "while" key, any scripts entry). sEffectWhileConds (generated, effect_registry.inc) holds
@@ -233,6 +234,10 @@ u8 Effect_GlobalRuleLocks(u32 rule, u16 exceptCardId);
  * victimFixedDuelist (DUEL_PLAYER / DUEL_OPPONENT) counts, so the rule restricts that duelist (the OPP_* flags). */
 u8 Effect_GlobalRuleActive(u32 rule);
 u8 Effect_GlobalRuleAgainstDuelist(u32 rule, u8 victimFixedDuelist);
+
+/* TRUE if a face-up card on fixedDuelist's own side (monster or backrow, its "while" holds) has the global rule. A Spell that
+ * Imperial Order negates does not count. Only the duelist's own cards count (NO_SPELL_LP_COST: "you do not pay"). */
+u8 Effect_GlobalRuleOfDuelist(u32 rule, u8 fixedDuelist);
 
 /* True if cardId has a registry row with EFFECT_FLAG_STAYS_ON_FIELD (a continuous skeleton spell or trap). */
 u8 Effect_CardStaysOnField(u16 cardId);

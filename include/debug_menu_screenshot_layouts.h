@@ -96,5 +96,7 @@ extern const struct TimedDuelLayout sScreenshotLayout_GoyoGuardian;
 extern const struct TimedDuelLayout sScreenshotLayout_Confiscation;
 extern const struct TimedDuelLayout sScreenshotLayout_TheForcefulSentry;
 extern const struct TimedDuelLayout sScreenshotLayout_DelinquentDuo;
+extern const struct TimedDuelLayout sScreenshotLayout_SpellEconomicsConfiscation;
+extern const struct TimedDuelLayout sScreenshotLayout_SpellEconomicsFinalCountdown;
 
 #endif // GUARD_DEBUG_MENU_SCREENSHOT_LAYOUTS_H

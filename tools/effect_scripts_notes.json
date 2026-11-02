@@ -2314,7 +2314,7 @@
     "CONFISCATION": [
       {
         "entry": "ACTIVATE",
-        "note": "PG8: Pay 1000 LP (SK_REQUIRE lp_min 1000, opp_hand_min 1; SK_CHANGE_LP SELF -1000), then the controller picks 1 card of the opponent's hand (SK_DISCARD who OPP, pick, picker SELF) and it goes to the Graveyard. A human controller looks at the revealed hand (SelectExchangeHandCard) and must choose a card, then sees the result. An AI controller takes the highest base ATK monster of that hand, else the first card (AiPickFromCandidates; the legacy AI was random). Known gap: Spell Economics (LP costs of Spells waived) is not honoured, because SK_CHANGE_LP does not check it; the legacy row waived the LP."
+        "note": "PG8: Pay 1000 LP (SK_REQUIRE lp_min 1000, opp_hand_min 1; SK_CHANGE_LP SELF -1000), then the controller picks 1 card of the opponent's hand (SK_DISCARD who OPP, pick, picker SELF) and it goes to the Graveyard. A human controller looks at the revealed hand (SelectExchangeHandCard) and must choose a card, then sees the result. An AI controller takes the highest base ATK monster of that hand, else the first card (AiPickFromCandidates; the legacy AI was random). PG9: the LP cost and its lp_min are marked cost, so Spell Economics waives both; the discard still happens."
       }
     ],
     "THE_FORCEFUL_SENTRY": [
@@ -2326,7 +2326,7 @@
     "DELINQUENT_DUO": [
       {
         "entry": "ACTIVATE",
-        "note": "PG8: Pay 1000 LP (SK_REQUIRE lp_min 1000, opp_hand_min 1; SK_CHANGE_LP SELF -1000). The opponent discards 1 random card (SK_DISCARD who OPP, random), then, if it still holds a card, 1 card of the picker's choice (SK_DISCARD who OPP, pick, picker OPP): a human opponent picks from its own hand with the cursor (asked again after a cancel, the discard is mandatory); an AI opponent discards its least valuable card (AutoDiscardZone: the first non-monster, else the lowest ATK monster). The second step has no effect with an empty hand: the gate checks the board before the run, and an empty hand is NO_TARGET, which does not stop the row. Known gap: Spell Economics (LP costs of Spells waived) is not honoured (as CONFISCATION)."
+        "note": "PG8: Pay 1000 LP (SK_REQUIRE lp_min 1000, opp_hand_min 1; SK_CHANGE_LP SELF -1000). The opponent discards 1 random card (SK_DISCARD who OPP, random), then, if it still holds a card, 1 card of the picker's choice (SK_DISCARD who OPP, pick, picker OPP): a human opponent picks from its own hand with the cursor (asked again after a cancel, the discard is mandatory); an AI opponent discards its least valuable card (AutoDiscardZone: the first non-monster, else the lowest ATK monster). The second step has no effect with an empty hand: the gate checks the board before the run, and an empty hand is NO_TARGET, which does not stop the row. PG9: the LP cost and its lp_min are marked cost, so Spell Economics waives both (as CONFISCATION)."
       }
     ]
   }
