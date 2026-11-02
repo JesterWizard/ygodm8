@@ -173,7 +173,10 @@ enum EffectScriptStepOp {
   EFFECT_SCRIPT_SK_STAT_DELTA,
   /* Copies or swaps the original ATK / DEF of monsters (layout and modes: effect_skeleton.h, SK_STAT_COPY). Runs in
    * effect_skeleton_ops.c (StatCopyOp) and stores in effect_stat_delta.c. Appended after SK_STAT_DELTA: never insert it before. */
-  EFFECT_SCRIPT_SK_STAT_COPY
+  EFFECT_SCRIPT_SK_STAT_COPY,
+  /* Grants one extra Normal Summon or Set this turn to its controller (the Double Summon mechanism, code_803F02C_hooks.c
+   * EnableDoubleSummonForTurn). No arguments. Runs in effect_skeleton_ops.c. Appended after SK_STAT_COPY. */
+  EFFECT_SCRIPT_SK_EXTRA_NORMAL_SUMMON
 };
 
 /* card.h enum ordinals remapped by card_enums.h for FISH/REPTILE — use for wipes. */

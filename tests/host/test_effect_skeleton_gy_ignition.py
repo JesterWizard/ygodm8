@@ -211,7 +211,7 @@ class CSideTests(unittest.TestCase):
         self.assertIn("if (gAiSimInBatch)", run)
         self.assertIn("Duel_BanishGraveyardAtFixed(run->gyFixed, run->gyIndex)", run)
         self.assertIn("case EFFECT_SCRIPT_SK_BANISH_SELF_FROM_GY:\n    /* The gate", ops)
-        self.assertIn("|| op == EFFECT_SCRIPT_SK_BANISH_SELF_FROM_GY || op == EFFECT_SCRIPT_SK_STAT_DELTA\n      || op == EFFECT_SCRIPT_SK_STAT_COPY)", ops)  # IsSkeletonOp
+        self.assertIn("|| op == EFFECT_SCRIPT_SK_BANISH_SELF_FROM_GY || op == EFFECT_SCRIPT_SK_STAT_DELTA\n      || op == EFFECT_SCRIPT_SK_STAT_COPY || op == EFFECT_SCRIPT_SK_EXTRA_NORMAL_SUMMON)", ops)  # IsSkeletonOp
         self.assertIn("|| op == EFFECT_SCRIPT_SK_RETURN_TO_DECK || op == EFFECT_SCRIPT_SK_BANISH_SELF_FROM_GY;", ops)
 
     def test_gy_ignition_wrapper_falls_back_to_the_rows_and_has_the_ai_entry(self):

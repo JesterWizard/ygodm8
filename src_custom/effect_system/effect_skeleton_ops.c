@@ -24,6 +24,9 @@
 #include "god_card.h"
 #include "spell_effects.h"
 #include "ameba.h"
+
+/* code_803F02C_hooks.c: the Double Summon extra Normal Summon for this turn (SK_EXTRA_NORMAL_SUMMON). */
+void EnableDoubleSummonForTurn(void);
 #include "card_passives.h"
 
 void UpdateDuelGfxExceptField(void);
@@ -778,6 +781,7 @@ static enum DuelActionResult SummonPassFromZone(u8 bit, const struct EffectScrip
   cardId = GraveyardExpand_RemoveAtTurn(fromTurn, (u8)index);
   if (cardId == CARD_NONE)
     return DUEL_ACTION_NO_TARGET;
+  opts.summonFrom = EFFECT_SUMMON_FROM_GRAVEYARD;
   result = Duel_SpecialSummonMonsterId(summonTurn, cardId, opts);
   if (result != DUEL_ACTION_OK)
     GraveyardExpand_PushTurn(fromTurn, cardId);
@@ -827,6 +831,7 @@ static enum DuelActionResult SpecialSummonEventCard(const struct EffectScriptSte
   cardId = GraveyardExpand_RemoveAtTurn(fromTurn, (u8)index);
   if (cardId == CARD_NONE)
     return DUEL_ACTION_NO_TARGET;
+  opts.summonFrom = EFFECT_SUMMON_FROM_GRAVEYARD;
   result = Duel_SpecialSummonMonsterId(summonTurn, cardId, opts);
   if (result != DUEL_ACTION_OK)
     GraveyardExpand_PushTurn(fromTurn, cardId);
@@ -912,9 +917,17 @@ static enum DuelActionResult SpecialSummonFrom(const struct EffectScriptStep *st
 static enum DuelActionResult DrawFor(u8 duelist, const struct EffectScriptStep *step,
                                      const struct EffectRunCtx *run)
 {
-  (void)run;
   if (step->s0 > 0)
     return Duel_DrawCardsUntilHandSize(duelist, (u8)step->s0, TRUE);
+  /* "count": "PRIOR" (PG13 Reload): draws the cards the run's latest card-acting step moved (ctx->prior). Nothing moved, nothing
+   * drawn (NO_TARGET). The run keeps no prior storage in a gate context, so the gate never reaches this. */
+  if (step->a2 == EFFECT_COUNT_PRIOR) {
+    u16 moved = (run != NULL && run->prior != NULL) ? run->prior->count : 0;
+
+    if (moved == 0)
+      return DUEL_ACTION_NO_TARGET;
+    return Duel_DrawCards(duelist, (u8)moved, TRUE);
+  }
   if (step->a2 == EFFECT_COUNT_ALL || step->a2 == 0)
     return DUEL_ACTION_INVALID;
   return Duel_DrawCards(duelist, step->a2, TRUE);
@@ -3245,6 +3258,10 @@ u8 EffectSkeleton_StepHasTargetAfter(const struct EffectScriptStep *step, const 
   case EFFECT_SCRIPT_SK_RETURN_TO_DECK:
     if (plain.a0 > EFFECT_WHO_BOTH)
       return FALSE;
+    /* "all" (count ALL, PG13 Reload): the activation needs no card in hand, as the legacy card (an empty hand only shows its
+     * text). Nothing returned is NO_TARGET at resolve, and the rest of the run still goes on. */
+    if (plain.a2 == EFFECT_COUNT_ALL)
+      return TRUE;
     return CountTargetsForWho(&plain, run, EFFECT_ZONE_HAND, SK_FLAG_SKIP_GODS) > 0;
   case EFFECT_SCRIPT_SK_BANISH:
     if (plain.a0 > EFFECT_WHO_BOTH)
@@ -3623,7 +3640,7 @@ u8 EffectSkeleton_IsSkeletonOp(u8 op)
   if (op == EFFECT_SCRIPT_SK_FUSION_SUMMON || op == EFFECT_SCRIPT_SK_EQUIP || op == EFFECT_SCRIPT_SK_SKIP_DRAW_PHASE
       || op == EFFECT_SCRIPT_SK_TAKE_CONTROL || op == EFFECT_SCRIPT_SK_SWAP_CONTROL
       || op == EFFECT_SCRIPT_SK_BANISH_SELF_FROM_GY || op == EFFECT_SCRIPT_SK_STAT_DELTA
-      || op == EFFECT_SCRIPT_SK_STAT_COPY)
+      || op == EFFECT_SCRIPT_SK_STAT_COPY || op == EFFECT_SCRIPT_SK_EXTRA_NORMAL_SUMMON)
     return TRUE;
   return (op >= EFFECT_SCRIPT_SK_DRAW && op <= EFFECT_SCRIPT_SK_ATK_SCALE) || op == EFFECT_SCRIPT_SK_RETURN_TO_DECK
       || op == EFFECT_SCRIPT_SK_CHANGE_LP_PER_COUNT;
@@ -3780,6 +3797,10 @@ static enum DuelActionResult RunStepBody(const struct EffectScriptStep *step, co
     return SwapControlOp(step, run, askPlayer);
   case EFFECT_SCRIPT_SK_BANISH_SELF_FROM_GY:
     return BanishSelfFromGraveyard(run);
+  case EFFECT_SCRIPT_SK_EXTRA_NORMAL_SUMMON:
+    /* The controller's one extra Normal Summon or Set this turn (the Double Summon state, code_803F02C_hooks.c). */
+    EnableDoubleSummonForTurn();
+    return DUEL_ACTION_OK;
   default:
     return DUEL_ACTION_INVALID;
   }
@@ -3863,6 +3884,9 @@ u8 EffectFilter_MatchCard(u8 filterIndex, u16 cardId, const struct DuelCard *zon
   if ((filter->flags & EFFECT_FILTER_ATK_MAX_LP) && !AtkAtOrBelowControllerLp(zone))
     return FALSE;
   if ((filter->flags & EFFECT_FILTER_ATTACK_ONLY) && !IsAttackOnlyZone(zone))
+    return FALSE;
+  /* "exclude_token": the Token monsters. MOON_TOKEN is the only Token card (tools/card_data_manifest.json); every token summon uses it. */
+  if ((filter->flags & EFFECT_FILTER_EXCLUDE_TOKEN) && cardId == MOON_TOKEN)
     return FALSE;
   if ((filter->flags & EFFECT_FILTER_FACE_DOWN_ONLY) && !IsFaceDownFieldZone(zone))
     return FALSE;

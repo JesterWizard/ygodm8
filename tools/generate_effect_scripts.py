@@ -115,6 +115,7 @@ OP_ENUM = {
     "SK_BANISH_SELF_FROM_GY": "EFFECT_SCRIPT_SK_BANISH_SELF_FROM_GY",
     "SK_STAT_DELTA": "EFFECT_SCRIPT_SK_STAT_DELTA",
     "SK_STAT_COPY": "EFFECT_SCRIPT_SK_STAT_COPY",
+    "SK_EXTRA_NORMAL_SUMMON": "EFFECT_SCRIPT_SK_EXTRA_NORMAL_SUMMON",
 }
 
 # Legacy ops take only these step keys; skeleton ops take the keys in SKELETON_SPECS.
@@ -281,11 +282,14 @@ FILTER_KIND_ENUM = {
 }
 
 COUNT_ALL = "EFFECT_COUNT_ALL"
+# SK_DRAW "count": "PRIOR" (PG13 Reload): the cards the latest card-acting step moved (EffectPriorCount.count).
+DRAW_PRIOR_COUNT = "PRIOR"
+DRAW_PRIOR_C = "EFFECT_COUNT_PRIOR"
 FILTER_KEYS = frozenset({
     "card_kind", "type", "types", "attribute", "level_min", "level_max", "atk_min", "atk_max",
     "def_min", "def_max", "card_id", "name_contains", "face_up_only", "exclude_self", "atk_max_lp",
     "face_down_only", "defense_only", "color", "special_summoned", "highest_atk", "except_self_name",
-    "attack_only", "mentions", "mentions_or_named", "coin_toss", "any_of",
+    "attack_only", "mentions", "mentions_or_named", "coin_toss", "any_of", "exclude_token",
 })
 # Id-set keys: a filter carries at most one. The generator compiles each into a sorted list of card ids (see FilterTable).
 ID_SET_KEYS = ("mentions", "mentions_or_named", "coin_toss", "any_of")
@@ -334,7 +338,7 @@ SKELETON_SPECS = {
                           "zones": {"MONSTERS", "SPELL_TRAP"}, "filter": True},
     # Hand to Deck (zone HAND only): the cards go to the top of the Deck, which is then shuffled. Automatic choice, or
     # pick (who OPP, count 1, no filter, PG8) with picker SELF / OPP as SK_DISCARD.
-    "SK_RETURN_TO_DECK": {"keys": {"who", "zone", "count", "filter", "pick", "picker"}, "required": {"who", "count"},
+    "SK_RETURN_TO_DECK": {"keys": {"who", "zone", "count", "filter", "pick", "picker", "all"}, "required": {"who"},
                           "zones": {"HAND"}, "filter": True},
     "SK_BANISH": {"keys": {"who", "zone", "count", "filter", "pick", "exact"},
                   "required": {"who", "zone", "count"},
@@ -441,6 +445,8 @@ SKELETON_SPECS = {
     # first is halved), TO_SELF (ON_SUMMON only: one opponent face-up monster that matches filter; this card takes its originals).
     # The picks are the human's cursor or the AI's automatic choice (no pick key).
     "SK_STAT_COPY": {"keys": {"mode", "who", "filter"}, "required": {"mode"}, "filter": True},
+    # Grants one extra Normal Summon or Set this turn (PG13 Double Summon). No keys.
+    "SK_EXTRA_NORMAL_SUMMON": {"keys": set(), "required": set(), "filter": False},
 }
 
 # SK_CHANGE_LP_PER_COUNT: who (a0) is one duelist; count_who (a2) is a WHO value (BOTH counts both duelists).
@@ -551,6 +557,9 @@ TRIGGER_SPECS = {
                                     "EffectCond_SkelBattleDamage", False),
     "ON_OPP_SUMMON": TriggerSpec("MANIFEST", None, (("TRIGGER", "ON_SUMMON"),),
                                  "EffectCond_SkelOppSummon", False),
+    # A Summon by the controller of a face-up Spell or Trap copy (stays_on_field, MY_SUMMON_TRIGGERS). Per copy.
+    "ON_MY_SUMMON": TriggerSpec("MANIFEST", None, (("TRIGGER", "ON_SUMMON"),),
+                                "EffectCond_SkelMySummon", False),
     # A Trap that an opponent's monster's attack declaration opens (the attack window in
     # IsTrapTriggered, trap_effect_hooks.c). One ACTIVATE row of kind TRAP, flagged EFFECT_FLAG_WINDOW_ATTACK.
     "TRAP_ON_ATTACK": TriggerSpec("TRAP", None, (("ACTIVATE", "ACTIVATE"),),
@@ -642,7 +651,7 @@ GY_TRIGGERS = frozenset({"GY_STANDBY", "GY_END_PHASE"})
 # "fires_without_target": true, which gives EFFECT_FLAG_FIRES_WITHOUT_TARGET and skips the gate. PERMANENT and RULE are
 # not here. The gate also lets SK_REQUIRE through on these triggers (REQUIRE_TRIGGERS).
 GATED_TRIGGERS = frozenset({"ON_SUMMON", "ON_FLIP", "ON_STANDBY", "ON_END_PHASE", "ON_BATTLE_DESTROYS", "ON_BATTLE_DAMAGE",
-                            "ON_ANY_SPELL", "ON_OPP_SUMMON", "ON_OPP_ACTIVATE", "ON_DESTROYED",
+                            "ON_ANY_SPELL", "ON_OPP_SUMMON", "ON_MY_SUMMON", "ON_OPP_ACTIVATE", "ON_DESTROYED",
                             "ON_BATTLE_DESTROYED", "ON_ATTACK_DECLARED", "ON_ATTACKED", "ON_LP_GAIN", "ON_EFFECT_DAMAGE",
                             "ON_SENT_TO_GY"}) | GY_TRIGGERS
 REQUIRE_TRIGGERS = REQUIRE_TRIGGERS | GATED_TRIGGERS
@@ -652,11 +661,11 @@ REQUIRE_TRIGGERS = REQUIRE_TRIGGERS | GATED_TRIGGERS
 WINDOW_FLAG_TRIGGERS = {"TRAP_ON_ATTACK": "EFFECT_FLAG_WINDOW_ATTACK"}
 
 # Triggers that take "stays_on_field": true (the trap or spell stays face-up after it resolves).
-STAYS_ON_FIELD_TRIGGERS = frozenset({"ACTIVATE", "TRAP_ON_ATTACK"}) | TRAP_EVENT_TRIGGERS
+STAYS_ON_FIELD_TRIGGERS = frozenset({"ACTIVATE", "TRAP_ON_ATTACK", "ON_MY_SUMMON"}) | TRAP_EVENT_TRIGGERS
 
 # Turn triggers that run once per face-up copy on a side (the Nightmare Wheel loop). The rows get
 # EFFECT_FLAG_PER_COPY; the engine's per-copy loop (effect.c RunPerCopyRow) reads it.
-PER_COPY_TRIGGERS = frozenset({"ON_STANDBY", "ON_END_PHASE", "ON_ANY_SPELL", "ON_OPP_SUMMON", "ON_LP_GAIN",
+PER_COPY_TRIGGERS = frozenset({"ON_STANDBY", "ON_END_PHASE", "ON_ANY_SPELL", "ON_OPP_SUMMON", "ON_MY_SUMMON", "ON_LP_GAIN",
                                "ON_EFFECT_DAMAGE"}) | GY_TRIGGERS | TRAP_EVENT_TRIGGERS
 
 # Triggers whose "opt" key may be false. IGNITION is once per turn by default; a card whose own cost
@@ -687,11 +696,16 @@ def _check_optional_row(s: dict, trigger: str, where: str) -> None:
 # Keys only a trigger entry may use.
 TRIGGER_ONLY_KEYS = frozenset({"trigger", "opt", "optional", "show_text", "stays_on_field", "fires_without_target",
                                "event_filter", "timing", "while", "summon_mode", "who", "from", "cause",
-                               "tributes", "tributed_filter", "copy"})
+                               "tributes", "tributed_filter", "copy", "tributes_min", "summon_from"})
 
 # "summon_mode" (ON_SUMMON and ON_OPP_SUMMON only): the row fires only for a summon of that mode. Each value is an
 # EFFECT_SUMMON_* bit (include/effect_events.h); ev.flags holds the bits of the summon. A row with no key fires for any summon.
-SUMMON_MODE_TRIGGERS = frozenset({"ON_SUMMON", "ON_OPP_SUMMON"})
+SUMMON_MODE_TRIGGERS = frozenset({"ON_SUMMON", "ON_OPP_SUMMON", "ON_MY_SUMMON"})
+# ON_MY_SUMMON (Spell or Trap): the card must be a face-up Spell or Trap that stays on the field (a Continuous card).
+MY_SUMMON_TRIGGERS = frozenset({"ON_MY_SUMMON"})
+# "summon_from" (ON_SUMMON, summon_mode SPECIAL): the zone the Special Summon came from. Stored as the EFFECT_SUMMON_FROM_* bits
+# in the summonMode byte (0xE0; include/effect_events.h). An event with no known source matches no such row.
+SUMMON_FROM_BITS = {"HAND": 0x20, "DECK": 0x40, "GRAVEYARD": 0x80}
 SUMMON_MODE_BITS = {"NORMAL": 0x01, "TRIBUTE": 0x02, "SPECIAL": 0x04, "FUSION": 0x08, "SYNCHRO": 0x10}
 # "tributes" and "tributed_filter" (ON_SUMMON only, with summon_mode TRIBUTE): "tributes" is the exact tribute count 1..3,
 # stored in the summonMode byte's 0xC0 bits (count << 6, so 0 = any count; the mode bits stay in 0x1F). "tributed_filter" is
@@ -1064,6 +1078,11 @@ class FilterTable:
                 if spec.get("defense_only", False) is True:
                     raise SystemExit(f"{where}: attack_only and defense_only are exclusive")
                 flags.insert(0, "EFFECT_FILTER_ATTACK_ONLY")
+        if "exclude_token" in spec:
+            if not isinstance(spec["exclude_token"], bool):
+                raise SystemExit(f"{where}: exclude_token must be true or false")
+            if spec["exclude_token"]:
+                flags.insert(0, "EFFECT_FILTER_EXCLUDE_TOKEN")
         if "atk_max_lp" in spec:
             if not isinstance(spec["atk_max_lp"], bool):
                 raise SystemExit(f"{where}: atk_max_lp must be true or false")
@@ -2121,6 +2140,8 @@ def _skeleton_args(step: dict, card_id: str, filters: FilterTable,
         _event_card_check(step, trigger, where)
         required.discard("count")
     missing = required - set(step)
+    if op == "SK_RETURN_TO_DECK" and "count" not in step and "all" not in step:
+        missing.add("count")
     if missing:
         raise SystemExit(f"{where}: missing keys {sorted(missing)}")
 
@@ -2164,7 +2185,22 @@ def _skeleton_args(step: dict, card_id: str, filters: FilterTable,
     if "count" in step:
         if op in ("SK_DRAW", "SK_MILL", "SK_DISCARD", "SK_ADD_COUNTER", "SK_REMOVE_COUNTER") and step["count"] == "ALL":
             raise SystemExit(f"{where}: count ALL is not valid for this op")
-        a2 = _count_value(step["count"], where)
+        if op == "SK_RETURN_TO_DECK" and step["count"] == "ALL":
+            raise SystemExit(f"{where}: count ALL is not valid for SK_RETURN_TO_DECK; use \"all\": true")
+        if step["count"] == DRAW_PRIOR_COUNT:
+            if op != "SK_DRAW":
+                raise SystemExit(f"{where}: count {DRAW_PRIOR_COUNT} is only for SK_DRAW")
+            a2 = DRAW_PRIOR_C
+        else:
+            a2 = _count_value(step["count"], where)
+    if op == "SK_RETURN_TO_DECK" and "all" in step:
+        if step["all"] is not True:
+            raise SystemExit(f"{where}: all must be true, got {step['all']!r}")
+        if "count" in step:
+            raise SystemExit(f"{where}: all and count are exclusive")
+        if "pick" in step:
+            raise SystemExit(f"{where}: all and pick are exclusive")
+        a2 = COUNT_ALL
     if op == "SK_DRAW" and "to_hand_size" in step:
         # s0 = the hand size the draw stops at; a2 stays 0 (no count).
         s0 = str(_int_in(step["to_hand_size"], 1, TO_HAND_SIZE_MAX, "to_hand_size", where))
@@ -2501,11 +2537,21 @@ def _symbol(value: Optional[str], where: str, field: str) -> str:
     return value
 
 
+CARD_ACTING_STEP_OPS = frozenset({"SK_DESTROY", "SK_RETURN_TO_HAND", "SK_BANISH", "SK_DISCARD", "SK_TRIBUTE",
+                                  "SK_SEND_SELF_TO_GY", "SK_RETURN_TO_DECK", "SK_BANISH_SELF_FROM_GY"})
+
+
 def _check_prior_count_position(steps: list, where: str) -> None:
-    """An SK_STAGE with "amount": "PER_PRIOR_COUNT" needs a step before it (the card-acting step it counts)."""
+    """An SK_STAGE with "amount": "PER_PRIOR_COUNT" needs a step before it (the card-acting step it counts). So does an SK_DRAW
+    with "count": "PRIOR", which draws the cards that step moved."""
     if steps and isinstance(steps[0], dict) and steps[0].get("amount") == PRIOR_COUNT_AMOUNT:
         raise SystemExit(f"{where}: amount PER_PRIOR_COUNT is not allowed on the first step; put a card-acting step "
                          f"(destroy, banish, discard, return or send) before it")
+    for i, st in enumerate(steps):
+        if isinstance(st, dict) and st.get("op") == "SK_DRAW" and st.get("count") == DRAW_PRIOR_COUNT:
+            if not any(isinstance(p, dict) and p.get("op") in CARD_ACTING_STEP_OPS for p in steps[:i]):
+                raise SystemExit(f"{where}: SK_DRAW count PRIOR needs a card-acting step before it (destroy, banish, "
+                                 f"discard, return, tribute or send)")
 
 
 def _check_highest_atk_step(step: dict, card_id: str) -> None:
@@ -2531,8 +2577,8 @@ def _sent_to_gy_bits(value, table: dict, key: str, where: str) -> int:
 
 
 def _summon_tribute_count(s: dict) -> int:
-    """The "tributes" count of an ON_SUMMON row (0 when the row has no "tributes")."""
-    return s.get("tributes", 0)
+    """The 0xC0 count of a summonMode byte: "tributes" (ON_SUMMON, exact) or "tributes_min" (ON_MY_SUMMON, at least); 0 = none."""
+    return s.get("tributes", s.get("tributes_min", 0))
 
 
 def _summon_tribute_info(s: dict, trigger: str, where: str) -> None:
@@ -2557,6 +2603,37 @@ def _summon_tribute_info(s: dict, trigger: str, where: str) -> None:
         if bad:
             raise SystemExit(f"{where}: tributed_filter takes card-data keys only (no zone, owner or id-set keys); "
                              f"{bad} are not allowed. Allowed: {sorted(ANY_OF_KEYS)}")
+
+
+def _summon_min_info(s: dict, trigger: str, where: str) -> None:
+    """"tributes_min" (ON_MY_SUMMON only, summon_mode TRIBUTE): the Tribute Summon must have paid at least N units (1..3). It
+    shares the summonMode 0xC0 bits with "tributes" (which is exact and ON_SUMMON only)."""
+    if trigger not in MY_SUMMON_TRIGGERS:
+        raise SystemExit(f"{where}: tributes_min is only for {sorted(MY_SUMMON_TRIGGERS)}, not {trigger}")
+    if s.get("summon_mode") != "TRIBUTE":
+        raise SystemExit(f"{where}: tributes_min needs summon_mode TRIBUTE (a Tribute Summon), got "
+                         f"{s.get('summon_mode', 'no summon_mode')!r}")
+    count = s["tributes_min"]
+    if isinstance(count, bool) or not isinstance(count, int) or not 1 <= count <= SUMMON_TRIBUTE_MAX:
+        raise SystemExit(f"{where}: tributes_min must be 1, 2 or 3, got {count!r}")
+    if "tributes" in s:
+        raise SystemExit(f"{where}: tributes_min and tributes are exclusive")
+
+
+def _summon_from_info(s: dict, trigger: str, where: str) -> None:
+    """"summon_from" (ON_SUMMON only, summon_mode SPECIAL): one of HAND, DECK or GRAVEYARD (the zone the Special Summon came from).
+    A Special Summon that does not name its source (an unlisted path) matches no row with it."""
+    if trigger != "ON_SUMMON":
+        raise SystemExit(f"{where}: summon_from is only for ON_SUMMON, not {trigger}")
+    if s.get("summon_mode") != "SPECIAL":
+        raise SystemExit(f"{where}: summon_from needs summon_mode SPECIAL, got {s.get('summon_mode', 'no summon_mode')!r}")
+    if s["summon_from"] not in SUMMON_FROM_BITS:
+        raise SystemExit(f"{where}: summon_from must be one of {sorted(SUMMON_FROM_BITS)}, got {s['summon_from']!r}")
+
+
+def _summon_from_bits(s: dict) -> int:
+    """The summonMode 0xE0 bits of an ON_SUMMON row's "summon_from" (0 for a row without the key)."""
+    return SUMMON_FROM_BITS[s["summon_from"]] if "summon_from" in s else 0
 
 
 def _sent_to_gy_mode(s: dict, where: str) -> int:
@@ -2624,6 +2701,10 @@ def _expand_trigger_entry(s: dict, where: str) -> dict:
                          f"trap is face-up)")
     if SUMMON_TRIBUTE_KEYS & set(s):
         _summon_tribute_info(s, trigger, where)
+    if "tributes_min" in s:
+        _summon_min_info(s, trigger, where)
+    if "summon_from" in s:
+        _summon_from_info(s, trigger, where)
     if "summon_mode" in s:
         if trigger not in SUMMON_MODE_TRIGGERS:
             raise SystemExit(f"{where}: summon_mode is only for {sorted(SUMMON_MODE_TRIGGERS)}, not {trigger}")
@@ -2667,6 +2748,10 @@ def _expand_trigger_entry(s: dict, where: str) -> dict:
         if kind not in MANIFEST_TRIGGER_KINDS:
             raise SystemExit(f"{where}: trigger {trigger} takes kind "
                              f"{sorted(MANIFEST_TRIGGER_KINDS)}, got {kind!r}")
+        if trigger in MY_SUMMON_TRIGGERS:
+            if kind not in ("SPELL", "TRAP") or not s.get("stays_on_field", False):
+                raise SystemExit(f"{where}: trigger {trigger} is for a face-up Spell or Trap (kind SPELL or TRAP, "
+                                 f"stays_on_field true), got kind {kind!r}")
         if trigger in MONSTER_EVENT_TRIGGERS:
             color = _card_color(s["cardId"], where)
             if color in NON_MONSTER_COLORS or color == "":
@@ -2753,6 +2838,7 @@ def _expand_trigger_entry(s: dict, where: str) -> dict:
         "_event_filter": s.get("event_filter"),
         "_tributed_filter": s.get("tributed_filter"),
         "_summon_mode": (SUMMON_MODE_BITS[s["summon_mode"]] + (_summon_tribute_count(s) << SUMMON_TRIBUTE_SHIFT)
+                         + _summon_from_bits(s)
                          if "summon_mode" in s
                          else _sent_to_gy_mode(s, where) if trigger == SENT_TO_GY_TRIGGER else 0),
         "_who": s.get("who"),
@@ -3768,6 +3854,8 @@ SKELETON_TRIGGER_SAMPLES = [
      "steps": [{"op": "SK_DRAW", "who": "SELF", "count": 1}]},
     {"cardId": "EXODIA_THE_FORBIDDEN_ONE", "trigger": "ON_BATTLE_DAMAGE",
      "steps": [{"op": "SK_DISCARD", "who": "OPP", "count": 1}]},
+    {"cardId": "PRECIOUS_CARDS_FROM_BEYOND", "kind": "SPELL", "trigger": "ON_MY_SUMMON", "summon_mode": "TRIBUTE",
+     "tributes_min": 2, "stays_on_field": True, "steps": [{"op": "SK_DRAW", "who": "SELF", "count": 2}]},
     {"cardId": "KING_TIGER_WANGHU", "trigger": "ON_OPP_SUMMON",
      "steps": [{"op": "SK_DESTROY", "target": "EVENT",
                 "filter": {"card_kind": "MONSTER", "atk_max": 1400, "face_up_only": True}}]},
@@ -4789,6 +4877,7 @@ MONSTER_EVENT_ROW_WANT = {
     "TRAP_ON_MY_DRAW": ("EFFECT_EVENT_ON_DRAW", True),
     "ON_FLIP": ("EFFECT_EVENT_ON_FLIP", False),
     "ON_SENT_TO_GY": ("EFFECT_EVENT_ON_SENT_TO_GY", False),
+    "ON_MY_SUMMON": ("EFFECT_EVENT_ON_SUMMON", True),
 }
 
 
@@ -5208,6 +5297,9 @@ def check_skeleton_sample() -> int:
     # SK_STAT_DELTA: its accepted shapes (check_stat_delta checks the rows and the rejections).
     for stat_entry, _ in STAT_DELTA_SAMPLES:
         text += render_scripts_table([stat_entry], "in-memory stat delta sample")
+    # PG13 (Reload, Double Summon, Man-Thro' Tro'): their own renders (check_pg13_small_blocks checks the rows and rejections).
+    for pg13_entry, _ in PG13_RENDER_SAMPLES:
+        text += render_scripts_table([pg13_entry], "in-memory PG13 render sample")
     missing = [c for c in OP_ENUM.values() if c.startswith("EFFECT_SCRIPT_SK_")
                and c not in text]
     if missing:
@@ -5273,6 +5365,7 @@ def check_skeleton_sample() -> int:
     check_search_lock_name()
     check_stat_delta()
     check_tributed_info()
+    check_pg13_small_blocks()
     return 0
 
 
@@ -6478,6 +6571,114 @@ TRIBUTE_INFO_REJECTS = [
     ({"cardId": "SUMMONED_SKULL", "trigger": "ON_SUMMON", "summon_mode": "TRIBUTE",
       "tributed_filter": ["MONSTER"], "steps": TRIBUTE_INFO_STEP}, "tributed_filter must be a filter object"),
 ]
+
+
+# PG13 (Molten Zombie, Precious Cards From Beyond, Man-Thro' Tro', Reload, Double Summon): the samples render the new encodings
+# (summon_from bits, tributes_min, the exclude_token filter flag, the PRIOR and "all" forms, SK_EXTRA_NORMAL_SUMMON), and every
+# rejected shape raises with its fragment.
+PG13_SAMPLES = [
+    # (entry, summonMode the row must render, or None to skip)
+    ({"cardId": "MOLTEN_ZOMBIE", "trigger": "ON_SUMMON", "summon_mode": "SPECIAL", "summon_from": "GRAVEYARD",
+      "steps": [{"op": "SK_DRAW", "who": "SELF", "count": 1}]}, 0x04 | 0x80),
+    ({"cardId": "MOLTEN_ZOMBIE", "trigger": "ON_SUMMON", "summon_mode": "SPECIAL", "summon_from": "HAND",
+      "steps": [{"op": "SK_DRAW", "who": "SELF", "count": 1}]}, 0x04 | 0x20),
+    ({"cardId": "MOLTEN_ZOMBIE", "trigger": "ON_SUMMON", "summon_mode": "SPECIAL", "summon_from": "DECK",
+      "steps": [{"op": "SK_DRAW", "who": "SELF", "count": 1}]}, 0x04 | 0x40),
+    ({"cardId": "PRECIOUS_CARDS_FROM_BEYOND", "kind": "SPELL", "trigger": "ON_MY_SUMMON", "summon_mode": "TRIBUTE",
+      "tributes_min": 2, "stays_on_field": True, "steps": [{"op": "SK_DRAW", "who": "SELF", "count": 2}]},
+     0x02 | (2 << 6)),
+    ({"cardId": "PRECIOUS_CARDS_FROM_BEYOND", "kind": "SPELL", "trigger": "ON_MY_SUMMON",
+      "stays_on_field": True, "steps": [{"op": "SK_DRAW", "who": "SELF", "count": 2}]}, 0),
+]
+PG13_REJECTS = [
+    ({"cardId": "MOLTEN_ZOMBIE", "trigger": "ON_SUMMON", "summon_from": "GRAVEYARD",
+      "steps": [{"op": "SK_DRAW", "who": "SELF", "count": 1}]}, "summon_from needs summon_mode SPECIAL"),
+    ({"cardId": "MOLTEN_ZOMBIE", "trigger": "ON_SUMMON", "summon_mode": "NORMAL", "summon_from": "GRAVEYARD",
+      "steps": [{"op": "SK_DRAW", "who": "SELF", "count": 1}]}, "summon_from needs summon_mode SPECIAL"),
+    ({"cardId": "KING_TIGER_WANGHU", "trigger": "ON_OPP_SUMMON", "summon_mode": "SPECIAL", "summon_from": "HAND",
+      "steps": [{"op": "SK_DRAW", "who": "SELF", "count": 1}]}, "summon_from is only for ON_SUMMON"),
+    ({"cardId": "MOLTEN_ZOMBIE", "trigger": "ON_SUMMON", "summon_mode": "SPECIAL", "summon_from": "FIELD",
+      "steps": [{"op": "SK_DRAW", "who": "SELF", "count": 1}]}, "summon_from must be one of"),
+    ({"cardId": "PRECIOUS_CARDS_FROM_BEYOND", "kind": "SPELL", "trigger": "ON_MY_SUMMON", "summon_mode": "TRIBUTE",
+      "tributes_min": 2, "steps": [{"op": "SK_DRAW", "who": "SELF", "count": 2}]},
+     "is for a face-up Spell or Trap"),
+    ({"cardId": "PRECIOUS_CARDS_FROM_BEYOND", "kind": "MONSTER_ONLY", "trigger": "ON_MY_SUMMON", "summon_mode": "TRIBUTE",
+      "tributes_min": 2, "stays_on_field": True, "steps": [{"op": "SK_DRAW", "who": "SELF", "count": 2}]},
+     "takes kind"),
+    ({"cardId": "PRECIOUS_CARDS_FROM_BEYOND", "kind": "SPELL", "trigger": "ON_MY_SUMMON", "summon_mode": "NORMAL",
+      "tributes_min": 2, "stays_on_field": True, "steps": [{"op": "SK_DRAW", "who": "SELF", "count": 2}]},
+     "tributes_min needs summon_mode TRIBUTE"),
+    ({"cardId": "PRECIOUS_CARDS_FROM_BEYOND", "kind": "SPELL", "trigger": "ON_MY_SUMMON", "summon_mode": "TRIBUTE",
+      "tributes_min": 4, "stays_on_field": True, "steps": [{"op": "SK_DRAW", "who": "SELF", "count": 2}]},
+     "tributes_min must be 1, 2 or 3"),
+    ({"cardId": "SUMMONED_SKULL", "trigger": "ON_SUMMON", "summon_mode": "TRIBUTE", "tributes_min": 2,
+      "steps": [{"op": "SK_DRAW", "who": "SELF", "count": 2}]}, "tributes_min is only for"),
+    ({"cardId": "PRECIOUS_CARDS_FROM_BEYOND", "kind": "SPELL", "trigger": "ON_MY_SUMMON", "summon_mode": "TRIBUTE",
+      "tributes_min": 2, "tributes": 2, "stays_on_field": True, "steps": [{"op": "SK_DRAW", "who": "SELF", "count": 2}]},
+     "tributes and tributed_filter are only for ON_SUMMON"),
+    ({"cardId": "RELOAD", "kind": "SPELL", "trigger": "ACTIVATE", "stays_on_field": False,
+      "steps": [{"op": "SK_DRAW", "who": "SELF", "count": "PRIOR"}]}, "needs a card-acting step before it"),
+    ({"cardId": "RELOAD", "kind": "SPELL", "trigger": "ACTIVATE",
+      "steps": [{"op": "SK_RETURN_TO_DECK", "who": "SELF", "all": True}, {"op": "SK_DRAW", "who": "SELF", "count": "PRIOR",
+                                                                             "to_hand_size": 3}]},
+     "needs exactly one of count and to_hand_size"),
+    ({"cardId": "RELOAD", "kind": "SPELL", "trigger": "ACTIVATE",
+      "steps": [{"op": "SK_TRIBUTE", "count": "PRIOR"}]}, "count must be an integer"),
+    ({"cardId": "RELOAD", "kind": "SPELL", "trigger": "ACTIVATE",
+      "steps": [{"op": "SK_RETURN_TO_DECK", "who": "SELF", "count": "ALL"}]}, "count ALL is not valid for SK_RETURN_TO_DECK"),
+    ({"cardId": "RELOAD", "kind": "SPELL", "trigger": "ACTIVATE",
+      "steps": [{"op": "SK_RETURN_TO_DECK", "who": "SELF", "all": True, "count": 1}]}, "all and count are exclusive"),
+    ({"cardId": "RELOAD", "kind": "SPELL", "trigger": "ACTIVATE",
+      "steps": [{"op": "SK_RETURN_TO_DECK", "who": "SELF", "all": False}]}, "all must be true"),
+    ({"cardId": "RELOAD", "kind": "SPELL", "trigger": "ACTIVATE",
+      "steps": [{"op": "SK_RETURN_TO_DECK", "who": "SELF"}]}, "missing keys ['count']"),
+    ({"cardId": "RELOAD", "kind": "SPELL", "trigger": "ACTIVATE",
+      "steps": [{"op": "SK_RETURN_TO_DECK", "who": "OPP", "all": True, "pick": True, "picker": "SELF"}]},
+     "all and pick are exclusive"),
+    ({"cardId": "DOUBLE_SUMMON", "kind": "SPELL", "trigger": "ACTIVATE",
+      "steps": [{"op": "SK_EXTRA_NORMAL_SUMMON", "who": "SELF"}]}, "unknown keys ['who']"),
+    ({"cardId": "MAN_THRO_TRO", "trigger": "IGNITION", "opt": False,
+      "steps": [{"op": "SK_TRIBUTE", "count": 1, "pick": True,
+                 "filter": {"card_kind": "MONSTER", "color": "NORMAL", "exclude_token": "yes"}}]},
+     "exclude_token must be true or false"),
+]
+PG13_RENDER_SAMPLES = [
+    # (entry, text the rendered table must hold)
+    ({"cardId": "RELOAD", "kind": "SPELL", "trigger": "ACTIVATE",
+      "steps": [{"op": "SK_RETURN_TO_DECK", "who": "SELF", "all": True}, {"op": "SK_DRAW", "who": "SELF", "count": "PRIOR"}]},
+     "EFFECT_COUNT_PRIOR"),
+    ({"cardId": "RELOAD", "kind": "SPELL", "trigger": "ACTIVATE",
+      "steps": [{"op": "SK_RETURN_TO_DECK", "who": "SELF", "all": True}]}, "EFFECT_COUNT_ALL"),
+    ({"cardId": "DOUBLE_SUMMON", "kind": "SPELL", "trigger": "ACTIVATE",
+      "steps": [{"op": "SK_EXTRA_NORMAL_SUMMON"}]}, "EFFECT_SCRIPT_SK_EXTRA_NORMAL_SUMMON"),
+    ({"cardId": "MAN_THRO_TRO", "trigger": "IGNITION", "opt": False,
+      "steps": [{"op": "SK_TRIBUTE", "count": 1, "pick": True,
+                 "filter": {"card_kind": "MONSTER", "color": "NORMAL", "exclude_token": True}}]},
+     "EFFECT_FILTER_EXCLUDE_TOKEN"),
+]
+
+
+def check_pg13_small_blocks() -> None:
+    """PG13: the summon_from, tributes_min, exclude_token, PRIOR / all and SK_EXTRA_NORMAL_SUMMON samples render; every rejected
+    shape raises with its fragment."""
+    for entry, mode in PG13_SAMPLES:
+        block = _struct_block(render_scripts_table([entry], "in-memory PG13 sample"), entry["cardId"])
+        if block[-1] != f"    {mode},":
+            raise SystemExit(f"PG13 {entry['cardId']} {entry['trigger']} should render summonMode {mode}, got {block[-1]!r}")
+    for entry, fragment in PG13_REJECTS:
+        try:
+            render_scripts_table([entry], "in-memory PG13 rejection")
+        except SystemExit as exc:
+            if fragment not in str(exc):
+                raise SystemExit(f"PG13 {entry}: message {exc} lacks {fragment!r}")
+            continue
+        raise SystemExit(f"PG13 {entry} was accepted; it must be rejected")
+    for entry, text in PG13_RENDER_SAMPLES:
+        rendered = render_scripts_table([entry], "in-memory PG13 render")
+        if text not in rendered:
+            raise SystemExit(f"PG13 {entry['cardId']} should render {text}")
+    print(f"PG13 small blocks ok ({len(PG13_SAMPLES)} samples, {len(PG13_REJECTS)} rejections, "
+          f"{len(PG13_RENDER_SAMPLES)} renders)")
 
 
 def check_tributed_info() -> None:

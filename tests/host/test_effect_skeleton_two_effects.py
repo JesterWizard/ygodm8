@@ -186,6 +186,8 @@ class TestRealManifestUnchanged(unittest.TestCase):
         # PG6 adds Solemn Wishes (ACTIVATE plus TRAP_ON_MY_DRAW) and Appropriate (two TRAP_ON_OPP_DRAW copies).
         self.assertEqual(dupes, {"BREAKER_THE_MAGICAL_WARRIOR", "NIGHTMARE_WHEEL", "NEEDLE_WALL", "BOTTOMLESS_SHIFTING_SAND",
                                  "SOLEMN_WISHES", "APPROPRIATE",
+                                 # PG13: Precious Cards From Beyond (ACTIVATE plus ON_MY_SUMMON)
+                                 "PRECIOUS_CARDS_FROM_BEYOND",
                                  "BURNING_LAND", "MASK_OF_THE_ACCURSED", "ROYAL_MAGICAL_LIBRARY",
                                  "SKILLED_DARK_MAGICIAN", "SKILLED_WHITE_MAGICIAN", "SILENT_MAGICIAN_LV4",
                                  "MARSHMALLON",

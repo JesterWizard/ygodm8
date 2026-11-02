@@ -26,7 +26,6 @@
 #include "aroma_jar.h"
 #include "spell_effects.h"
 #include "sasuke_samurai_2.h"
-#include "man_thro_tro.h"
 #include "jowls_of_dark_demise.h"
 #include "levia_dragon_daedalus.h"
 #include "elemental_hero_bubbleman.h"
@@ -155,8 +154,6 @@ unsigned char CanActivateMASTER_PEACE_THE_TRUE_DRACOSLAYING_KING(void);
 void ActivateMASTER_PEACE_THE_TRUE_DRACOSLAYING_KINGEffect(void);
 unsigned char CanActivateMIRROR_FORCE_DRAGON(void);
 void ActivateMIRROR_FORCE_DRAGONEffect(void);
-unsigned char CanActivateMOLTEN_ZOMBIE(void);
-void ActivateMOLTEN_ZOMBIEEffect(void);
 unsigned char CanActivateTHE_AGENT_OF_JUDGMENT_SATURN(void);
 void ActivateTHE_AGENT_OF_JUDGMENT_SATURNEffect(void);
 unsigned char CanActivateTIMAEUS_THE_KNIGHT_OF_DESTINY(void);
@@ -901,9 +898,6 @@ unsigned char CanActivateMonsterEffect(void) {
       case MONSTER_EFFECT_SASUKE_SAMURAI_2:
         canActivate = CanActivateSasukeSamurai2();
         break;
-      case MONSTER_EFFECT_MAN_THRO_TRO:
-        canActivate = CanActivateManThroTro();
-        break;
       case MONSTER_EFFECT_JOWLS_OF_DARK_DEMISE:
         canActivate = CanActivateJowlsOfDarkDemise();
         break;
@@ -1107,11 +1101,6 @@ static void ActivateMonsterEffectBody(struct DuelCard *zone)
 
   if (gCardInfo.monsterEffect == MONSTER_EFFECT_SASUKE_SAMURAI_2) {
     ActivateSasukeSamurai2Effect();
-    return;
-  }
-
-  if (gCardInfo.monsterEffect == MONSTER_EFFECT_MAN_THRO_TRO) {
-    ActivateManThroTroEffect();
     return;
   }
 
@@ -1377,10 +1366,6 @@ static void ActivateMonsterEffectBody(struct DuelCard *zone)
     ActivateMIRROR_FORCE_DRAGONEffect();
     return;
   }
-  if (gMonEffect.id == MOLTEN_ZOMBIE) {
-    ActivateMOLTEN_ZOMBIEEffect();
-    return;
-  }
   if (gMonEffect.id == MUCUS_YOLK) {
     ActivateMUCUS_YOLKEffect();
     return;
@@ -1621,7 +1606,6 @@ FAILED:
           if (gTurnDuelistBattleState[ACTIVE_DUELIST]->summoningBlocked)
             LockMonsterCardsInRow(4);
           if (gDuelCursor.state == DUEL_CURSOR_CANNON_SOLDIER_TARGET
-              || gDuelCursor.state == DUEL_CURSOR_MAN_THRO_TRO_TARGET
               || gDuelCursor.state == DUEL_CURSOR_JOWLS_OF_DARK_DEMISE_TARGET
               || gDuelCursor.state == DUEL_CURSOR_HARPIES_PET_BABY_DRAGON_TARGET
               || gDuelCursor.state == DUEL_CURSOR_BLOWBACK_DRAGON_TARGET

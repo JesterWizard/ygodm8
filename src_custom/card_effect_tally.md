@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `837` effects
+- `831` effects
 
 ## Tally
 
@@ -29,20 +29,17 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `spell_effects` | `Pyramid of Light` | `src_custom/spell_effects/pyramid_of_light.c` |
 | `spell_effects` | `Exchange` | `src_custom/spell_effects/exchange.c` |
 | `spell_effects` | `Soul Exchange` | `src_custom/spell_effects/soul_exchange.c` |
-| `spell_effects` | `Double Summon` | `src_custom/spell_effects/double_summon.c` |
 | `spell_effects` | `Cost Down` | `src_custom/spell_effects/cost_down.c` |
 | `spell_effects` | `Goblin Thief` | `src_custom/spell_effects/goblin_thief.c` |
 | `spell_effects` | `Meteor of Destruction` | `src_custom/spell_effects/meteor_of_destruction.c` |
 | `spell_effects` | `Toll` | `src_custom/spell_effects/toll.c` |
 | `spell_effects` | `Rain of Mercy` | `src_custom/spell_effects/rain_of_mercy.c` |
 | `spell_effects` | `Upstart Goblin` | `src_custom/spell_effects/upstart_goblin.c` |
-| `spell_effects` | `Reload` | `src_custom/spell_effects/reload.c` |
 | `spell_effects` | `Kaiser Colosseum` | `src_custom/spell_effects/kaiser_colosseum.c` |
 | `spell_effects` | `Level Limit Area B` | `src_custom/spell_effects/level_limit_area_b.c` |
 | `spell_effects` | `Card Destruction` | `src_custom/spell_effects/card_destruction.c` |
 | `spell_effects` | `Kishido Spirit` | `src_custom/spell_effects/kishido_spirit.c` |
 | `spell_effects` | `Creature Swap` | `src_custom/spell_effects/creature_swap.c` |
-| `spell_effects` | `Precious Cards From Beyond` | `src_custom/spell_effects/precious_cards_from_beyond.c` |
 | `spell_effects` | `Final Countdown` | `src_custom/spell_effects/final_countdown.c` |
 | `spell_effects` | `Burning Land` | `src_custom/spell_effects/burning_land.c` |
 | `spell_effects` | `Dark Snake Syndrome` | `src_custom/spell_effects/dark_snake_syndrome.c` |
@@ -68,7 +65,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Skull Mark Lady Bug` | `src_custom/activated_effects/skull_mark_lady_bug.c` |
 | `activated_effects` | `Fire Reaper` | `src_custom/activated_effects/fire_reaper.c` |
 | `activated_effects` | `Cannon Soldier` | `src_custom/activated_effects/cannon_soldier.c` |
-| `activated_effects` | `Man-Thro' Tro'` | `src_custom/activated_effects/man_thro_tro.c` |
 | `battle_effects` | `Spirit Ryu` | `src_custom/battle_effects/spirit_ryu.c` |
 | `activated_effects` | `Hourglass of Life` | `src_custom/activated_effects/hourglass_of_life.c` |
 | `trap_effects` | `Ultimate Offering` | `src_custom/trap_effects/ultimate_offering.c` |
@@ -245,7 +241,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `trap_effects` | `Magical Hats` | `src_custom/trap_effects/magical_hats.c` |
 | `activated_effects` | `Magical Plant Mandragola` | `src_custom/activated_effects/magical_plant_mandragola.c` |
 | `activated_effects` | `Magical Scientist` | `src_custom/activated_effects/magical_scientist.c` |
-| `activated_effects` | `Man Thro Tro` | `src_custom/activated_effects/man_thro_tro.c` |
 | `spell_effects` | `Mask Of Dispel` | `src_custom/spell_effects/mask_of_dispel.c` |
 | `spell_effects` | `Mausoleum Of The Emperor` | `src_custom/spell_effects/mausoleum_of_the_emperor.c` |
 | `activated_effects` | `Master Peace The True Dracoslaying King` | `src_custom/activated_effects/master_peace_the_true_dracoslaying_king.c` |
@@ -260,7 +255,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `spell_effects` | `Mirage Of Nightmare` | `src_custom/spell_effects/mirage_of_nightmare.c` |
 | `activated_effects` | `Mirror Force Dragon` | `src_custom/activated_effects/mirror_force_dragon.c` |
 | `activated_effects` | `Moisture Creature` | `src_custom/activated_effects/moisture_creature.c` |
-| `activated_effects` | `Molten Zombie` | `src_custom/activated_effects/molten_zombie.c` |
 | `spell_effects` | `Monster Gate` | `src_custom/spell_effects/monster_gate.c` |
 | `spell_effects` | `Monster Recovery` | `src_custom/spell_effects/monster_recovery.c` |
 | `spell_effects` | `Morale Boost` | `src_custom/spell_effects/morale_boost.c` |

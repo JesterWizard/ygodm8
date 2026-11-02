@@ -12,7 +12,6 @@
 #include "dynamic_equip.h"
 #include "athena.h"
 #include "cannon_soldier.h"
-#include "man_thro_tro.h"
 #include "pyramid_of_light.h"
 #include "mask_of_restrict.h"
 #include "soul_exchange.h"
@@ -73,7 +72,6 @@
 #include "d_d_warrior.h"
 #include "debug_ruleset.h"
 #include "embodiment_of_apophis.h"
-#include "precious_cards_from_beyond.h"
 #include "the_tripper_mercury.h"
 #include "the_wicked_dreadroot.h"
 #include "the_wicked_avatar.h"
@@ -1508,10 +1506,6 @@ static void PlaceCursorCardOnField(u8 courtOfJusticeHand)
       TryTheWickedAvatarOnMonsterPlacement(gFixedZones[placedRow][placedCol]);
       TryElementalHeroAbsoluteZeroOnMonsterPlacement(gFixedZones[placedRow][placedCol]);
     }
-    if (placedRow == PLAYER_MONSTER_ROW) {
-      TryApplyPreciousCardsFromBeyondOnTributeSummon(
-          gFixedZones[placedRow][placedCol]->id, WhoseTurn());
-    }
     FinishGreatMajuGarzettTributeSummon(
         gFixedZones[placedRow][placedCol], placedRow, placedCol);
     FinishMajuGarzettTributeSummon(
@@ -1888,9 +1882,6 @@ void HandleAButtonAction__Replacement(void)
     case DUEL_CURSOR_CANNON_SOLDIER_TARGET:
       TrySelectCannonSoldierTarget();
       break;
-    case DUEL_CURSOR_MAN_THRO_TRO_TARGET:
-      TrySelectManThroTroTarget();
-      break;
     case DUEL_CURSOR_JOWLS_OF_DARK_DEMISE_TARGET:
       TrySelectJowlsOfDarkDemiseTarget();
       break;
@@ -1962,7 +1953,6 @@ void HandleBButtonAction__Replacement(void)
       sub_8044A5C();
       break;
     case DUEL_CURSOR_CANNON_SOLDIER_TARGET:
-    case DUEL_CURSOR_MAN_THRO_TRO_TARGET:
     case DUEL_CURSOR_ECTOPLASMER_TARGET:
     case DUEL_CURSOR_YUBEL_TRIBUTE_TARGET:
       PlayMusic(SFX_FORBIDDEN);

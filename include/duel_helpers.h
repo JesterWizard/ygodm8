@@ -40,6 +40,9 @@ struct DuelSummonOpts {
   u8 markSpecialSummon;
   u8 lockMonster;
   u8 summonKind; /* enum DuelSummonKind */
+  /* The zone a Special Summon came from: EFFECT_SUMMON_FROM_* (effect_events.h), set by the Duel_SpecialSummon* helper that
+   * takes the monster. 0 for a Normal Summon and for a summon with no known source (ON_SUMMON's summon_from matches none). */
+  u8 summonFrom;
 };
 
 typedef u8 (*MonsterZonePredicate)(struct DuelCard *zone);

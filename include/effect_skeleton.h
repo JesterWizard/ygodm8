@@ -68,6 +68,9 @@ enum EffectZone {
 /* a2 of SK_SPECIAL_SUMMON with event_card (PG7): the summon takes the ON_BATTLE_DESTROYS event's card (the battle loser) from
  * the loser's Graveyard, its top entry only. 0 is no count (a count is 1..254 or ALL), so the marker cannot be a real count. */
 #define EFFECT_COUNT_EVENT_CARD 0
+/* a2 of SK_DRAW "count": "PRIOR" (PG13 Reload): the number of cards the run's latest card-acting step moved (EffectPriorCount.count).
+ * 0 draws nothing. Only SK_DRAW takes it (the generator refuses it elsewhere). */
+#define EFFECT_COUNT_PRIOR 0xFE
 
 /* Opt-in human target picking ("pick": true in the manifest). OR-ed into a1 of SK_DESTROY,
  * SK_RETURN_TO_HAND, SK_BANISH (field zones) and SK_STAGE (perm / temp). Every read of a1 as
@@ -267,6 +270,8 @@ enum EffectFilterKind {
 /* "attack_only": a face-up monster in a monster zone that is not in Defense Position (isDefending). A zone is needed: a hand,
  * Deck or Graveyard candidate never matches. */
 #define EFFECT_FILTER_ATTACK_ONLY    0x2000
+/* "exclude_token": not a Token monster (the card id is not MOON_TOKEN, the only Token card in the card data). Matches every zone. */
+#define EFFECT_FILTER_EXCLUDE_TOKEN  0x4000
 
 /* One row of sEffectFilters (generated). Index 0 always matches any non-empty card. */
 struct EffectFilter {
@@ -537,6 +542,9 @@ u8 EffectCond_SkelAnySpell(struct EffectCtx *ctx);
 u8 EffectCond_SkelBattleDestroys(struct EffectCtx *ctx);
 u8 EffectCond_SkelBattleDamage(struct EffectCtx *ctx);
 u8 EffectCond_SkelOppSummon(struct EffectCtx *ctx);
+/* ON_MY_SUMMON (Spell or Trap, stays_on_field): a Summon by the controller of a face-up copy of this card (per copy). The summon's
+ * summon_mode, the summoned monster's tributes_min (the tribute record), then the target gate. */
+u8 EffectCond_SkelMySummon(struct EffectCtx *ctx);
 /* Attack triggers (monsters). ON_ATTACK_DECLARED: this card is the attack origin, the event's target matches the row's
  * event_filter (none for a direct attack, which then never matches), then the target gate. ON_ATTACKED: this card is the
  * event's defender, and the event's timing (before the battle or after damage) is the row's. */

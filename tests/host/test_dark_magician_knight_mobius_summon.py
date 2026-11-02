@@ -179,7 +179,8 @@ class DarkMagicianKnightMobiusSummonTests(unittest.TestCase):
         self.assertFalse((ROOT / "src_custom" / "spell_effects" / "knights_title.c").exists())
         helpers = _read(ROOT / "src_custom" / "duel_helpers.c")
         self.assertIn("if (SummonModeIsSpecial(opts->mode)) {", helpers)
-        self.assertIn("return EFFECT_SUMMON_SPECIAL;", helpers)
+        # PG13: the Special Summon mode bits also carry the summon source (summonFrom), so the return reads "| from".
+        self.assertIn("return EFFECT_SUMMON_SPECIAL | from;", helpers)
 
     def test_tally_rows_removed_and_total_is_868(self):
         tally = _read(TALLY_MD)

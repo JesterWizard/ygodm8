@@ -93,7 +93,7 @@ GATED_GUARDS = {
 }
 
 GATED_TRIGGERS = {"ON_SUMMON", "ON_STANDBY", "ON_END_PHASE", "ON_BATTLE_DESTROYS", "ON_BATTLE_DAMAGE", "ON_ANY_SPELL",
-                  "ON_OPP_SUMMON", "ON_OPP_ACTIVATE", "ON_DESTROYED", "ON_BATTLE_DESTROYED",
+                  "ON_OPP_SUMMON", "ON_MY_SUMMON", "ON_OPP_ACTIVATE", "ON_DESTROYED", "ON_BATTLE_DESTROYED",
                   "ON_ATTACK_DECLARED", "ON_ATTACKED", "ON_FLIP",  # S6b: the attack triggers are gated too; S7b: ON_FLIP
                   "ON_LP_GAIN", "ON_EFFECT_DAMAGE",  # LPG1: the LP triggers (the face-up monster or Spell guard)
                   "ON_SENT_TO_GY",  # STG1: the card's own send (the target gate)
@@ -164,6 +164,9 @@ class TestGeneratorGate(unittest.TestCase):
                      "steps": [{"op": "SK_REQUIRE", "lp_min": 1000}]}
             if trigger in GEN.LP_WHO_TRIGGERS:  # LPG1: the LP triggers need who
                 entry["who"] = "SELF"
+            if trigger in GEN.MY_SUMMON_TRIGGERS:  # PG13: ON_MY_SUMMON is a face-up Spell or Trap row
+                entry = {"cardId": "PRECIOUS_CARDS_FROM_BEYOND", "kind": "SPELL", "trigger": trigger,
+                         "stays_on_field": True, "steps": [{"op": "SK_REQUIRE", "lp_min": 1000}]}
             GEN.render_scripts_table([entry], f"require on {trigger}")
 
     def test_require_is_refused_on_the_permanent_and_rule_triggers(self):

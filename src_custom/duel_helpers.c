@@ -115,7 +115,6 @@ extern void UpdateDuelGfxExceptField(void);
 extern void UnlockCardsInRow(unsigned char turnRow);
 extern void CourtOfJustice_RefreshHandUnlocks(void);
 extern void ActivateTrapEffect(u16 lp);
-extern void TryApplyPreciousCardsFromBeyondOnTributeSummon(u16 summonCardId, u8 duelist);
 extern struct DuelCard *gSetFinalStatZone;
 
 /* Forward declarations used by PickZone targeting helpers */
@@ -193,6 +192,7 @@ struct DuelSummonOpts Duel_DefaultSpecialSummonOpts(u8 updateGfx)
   opts.markSpecialSummon = TRUE;
   opts.lockMonster = FALSE;
   opts.summonKind = DUEL_SUMMON_KIND_NONE;
+  opts.summonFrom = 0;
   return opts;
 }
 
@@ -205,6 +205,7 @@ struct DuelSummonOpts Duel_DefaultNormalSummonOpts(u8 updateGfx)
   opts.markSpecialSummon = FALSE;
   opts.lockMonster = FALSE;
   opts.summonKind = DUEL_SUMMON_KIND_NONE;
+  opts.summonFrom = 0;
   return opts;
 }
 
@@ -426,11 +427,13 @@ u8 Duel_BlocksExtraDeckSpecialSummon(u16 cardId)
 static u8 SummonModeBitsFor(const struct DuelSummonOpts *opts)
 {
   if (SummonModeIsSpecial(opts->mode)) {
+    u8 from = opts->summonFrom & EFFECT_SUMMON_FROM_MASK;
+
     if (opts->summonKind == DUEL_SUMMON_KIND_FUSION)
-      return EFFECT_SUMMON_SPECIAL | EFFECT_SUMMON_FUSION;
+      return EFFECT_SUMMON_SPECIAL | EFFECT_SUMMON_FUSION | from;
     if (opts->summonKind == DUEL_SUMMON_KIND_SYNCHRO)
-      return EFFECT_SUMMON_SPECIAL | EFFECT_SUMMON_SYNCHRO;
-    return EFFECT_SUMMON_SPECIAL;
+      return EFFECT_SUMMON_SPECIAL | EFFECT_SUMMON_SYNCHRO | from;
+    return EFFECT_SUMMON_SPECIAL | from;
   }
   if (GetPendingSummonTributeCount() > 0)
     return EFFECT_SUMMON_NORMAL | EFFECT_SUMMON_TRIBUTE;
@@ -3087,6 +3090,7 @@ enum DuelActionResult Duel_SpecialSummonFromHand(u8 duelist, u16 cardId, HandCar
   if (monsterId == ELEMENTAL_HERO_ABSOLUTE_ZERO)
     MarkAbsoluteZeroHandSummonCleanup();
   EffectEvent_ClearZoneNoSend(SixCardHand_ZoneAtHandRow(handRow, handZone));
+  opts.summonFrom = EFFECT_SUMMON_FROM_HAND;
   result = PlaceMonsterFromId(duelist, monsterId, opts);
 
   if (relockHand)
@@ -3132,6 +3136,7 @@ enum DuelActionResult Duel_SpecialSummonFromHandZoneFor(u8 handDuelist, u8 summo
   if (monsterId == ELEMENTAL_HERO_ABSOLUTE_ZERO)
     MarkAbsoluteZeroHandSummonCleanup();
   EffectEvent_ClearZoneNoSend(SixCardHand_ZoneAtHandRow(handRow, handZone));
+  opts.summonFrom = EFFECT_SUMMON_FROM_HAND;
   result = PlaceMonsterFromId(summonDuelist, monsterId, opts);
 
   if (result == DUEL_ACTION_OK && IsDuelOver() == TRUE)
@@ -3168,6 +3173,7 @@ enum DuelActionResult Duel_SpecialSummonFromGrave(u8 duelist, u16 cardId, struct
   if (cardId != CARD_NONE && revivedId != cardId)
     return DUEL_ACTION_NO_TARGET;
 
+  opts.summonFrom = EFFECT_SUMMON_FROM_GRAVEYARD;
   return PlaceMonsterFromId(duelist, revivedId, opts);
 }
 
@@ -3207,6 +3213,7 @@ enum DuelActionResult Duel_SpecialSummonFromDeckFor(u8 deckDuelist, u8 summonDue
   if (result != DUEL_ACTION_OK)
     return result;
 
+  opts.summonFrom = EFFECT_SUMMON_FROM_DECK;
   result = PlaceMonsterFromId(summonDuelist, monsterId, opts);
 
   if (result == DUEL_ACTION_OK && IsDuelOver() == TRUE)
@@ -3275,7 +3282,6 @@ enum DuelActionResult Duel_NormalSummonFromHand(u8 duelist, u16 cardId, HandCard
       return tributeResult;
 
     SetPendingSummonTributeCount((u8)requiredTributes);
-    TryApplyPreciousCardsFromBeyondOnTributeSummon(monsterId, duelist);
   }
 
   if (monsterId == ELEMENTAL_HERO_ABSOLUTE_ZERO)

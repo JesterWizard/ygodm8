@@ -124,7 +124,9 @@ enum {
   MONSTER_EFFECT_STEALTH_BIRD,
   MONSTER_EFFECT_MAGICAL_MERCHANT,
   MONSTER_EFFECT_SASUKE_SAMURAI_2,
-  MONSTER_EFFECT_MAN_THRO_TRO,
+  /* Slot of the removed Man-Thro' Tro' effect (PG13 moved it to a skeleton IGNITION row). Kept so the later enum values, which
+   * index the monster-effect tables, do not move. No card uses it. */
+  MONSTER_EFFECT_UNUSED_MAN_THRO_TRO,
   MONSTER_EFFECT_BREAKER_THE_MAGICAL_WARRIOR,
   MONSTER_EFFECT_DICE_JAR,
   MONSTER_EFFECT_JOWLS_OF_DARK_DEMISE,
@@ -214,8 +216,6 @@ extern unsigned char CanActivateMagicalMerchant(void);
 extern void ActivateMagicalMerchantEffect(void);
 extern unsigned char CanActivateSasukeSamurai2(void);
 extern void ActivateSasukeSamurai2Effect(void);
-extern unsigned char CanActivateManThroTro(void);
-extern void ActivateManThroTroEffect(void);
 extern void ActivateDiceJarEffect(void);
 extern unsigned char CanActivateJowlsOfDarkDemise(void);
 extern void ActivateJowlsOfDarkDemiseEffect(void);

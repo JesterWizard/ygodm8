@@ -194,9 +194,6 @@
     case DOUBLE_SPELL:
       EffectDOUBLE_SPELL();
       return;
-    case DOUBLE_SUMMON:
-      EffectDoubleSummon();
-      return;
     case DOUBLE_TOOL_C_AND_D:
       EffectDOUBLE_TOOL_C_AND_D();
       return;
@@ -527,9 +524,6 @@
     case POWER_FILTER:
       EffectPOWER_FILTER();
       return;
-    case PRECIOUS_CARDS_FROM_BEYOND:
-      EffectPreciousCardsFromBeyond();
-      return;
     case PSEUDO_SPACE:
       EffectPSEUDO_SPACE();
       return;
@@ -544,9 +538,6 @@
       return;
     case REASONING:
       EffectREASONING();
-      return;
-    case RELOAD:
-      EffectReload();
       return;
     case REPTILANNE_RAGE:
       EffectREPTILANNE_RAGE();

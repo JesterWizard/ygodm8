@@ -44,9 +44,9 @@
   "families": [
     {
       "block": "FILTER_KEYS",
-      "primary": 57,
-      "any": 104,
-      "solo": 42
+      "primary": 56,
+      "any": 103,
+      "solo": 41
     },
     {
       "block": "STAT_FORMULA",
@@ -68,9 +68,9 @@
     },
     {
       "block": "SUMMON_MODE_TRIGGER",
-      "primary": 32,
-      "any": 58,
-      "solo": 21
+      "primary": 30,
+      "any": 56,
+      "solo": 19
     },
     {
       "block": "DECK_MANIPULATION",
@@ -206,9 +206,9 @@
     },
     {
       "block": "NEW:DYNAMIC_COUNT",
-      "primary": 7,
-      "any": 16,
-      "solo": 4
+      "primary": 6,
+      "any": 15,
+      "solo": 3
     },
     {
       "block": "AURA_GRANT",
@@ -254,9 +254,9 @@
     },
     {
       "block": "SUMMON_PROCEDURE_RULES",
-      "primary": 7,
-      "any": 8,
-      "solo": 5
+      "primary": 6,
+      "any": 7,
+      "solo": 4
     },
     {
       "block": "COPY",
@@ -883,15 +883,6 @@
       "detail": "activate opp GY Spell effect; Spell discard filter"
     },
     {
-      "cardId": "DOUBLE_SUMMON",
-      "era": "pregx",
-      "primary": "SUMMON_PROCEDURE_RULES",
-      "blocks": [
-        "SUMMON_PROCEDURE_RULES"
-      ],
-      "detail": "one extra Normal Summon or Set this turn"
-    },
-    {
       "cardId": "DROP_OFF",
       "era": "pregx",
       "primary": "TRAP_TRIGGER_EXTRA",
@@ -1212,15 +1203,6 @@
       "detail": "set ATK to summed base ATK of 2 tributes"
     },
     {
-      "cardId": "MAN_THRO_TRO",
-      "era": "pregx",
-      "primary": "FILTER_KEYS",
-      "blocks": [
-        "FILTER_KEYS"
-      ],
-      "detail": "exclude Token cards from target"
-    },
-    {
       "cardId": "MASK_OF_DISPEL",
       "era": "pregx",
       "primary": "NEW:STORED_CARD_TARGET",
@@ -1285,15 +1267,6 @@
         "SUMMON_MODE_TRIGGER"
       ],
       "detail": "trigger only on exactly 3 Tributes"
-    },
-    {
-      "cardId": "MOLTEN_ZOMBIE",
-      "era": "pregx",
-      "primary": "SUMMON_MODE_TRIGGER",
-      "blocks": [
-        "SUMMON_MODE_TRIGGER"
-      ],
-      "detail": "draw only on Special Summon from GY"
     },
     {
       "cardId": "MONSTER_GATE",
@@ -1389,15 +1362,6 @@
       "detail": "take control of opp monsters"
     },
     {
-      "cardId": "PRECIOUS_CARDS_FROM_BEYOND",
-      "era": "pregx",
-      "primary": "SUMMON_MODE_TRIGGER",
-      "blocks": [
-        "SUMMON_MODE_TRIGGER"
-      ],
-      "detail": "trigger on your Tribute Summon with 2+ tributes"
-    },
-    {
       "cardId": "PROTECTOR_OF_THE_SANCTUARY",
       "era": "pregx",
       "primary": "LOCK_RULES",
@@ -1435,15 +1399,6 @@
         "LOCK_RULES"
       ],
       "detail": "skip controller's next two Draw Phases"
-    },
-    {
-      "cardId": "RELOAD",
-      "era": "pregx",
-      "primary": "NEW:DYNAMIC_COUNT",
-      "blocks": [
-        "NEW:DYNAMIC_COUNT"
-      ],
-      "detail": "draw same number as prior discard"
     },
     {
       "cardId": "RIVALRY_OF_WARLORDS",
@@ -8061,6 +8016,52 @@
         "known_gaps": [
           "Read in Duel_CardCannotBeSpecialSummoned and Duel_BlocksExtraDeckSpecialSummon, wider than the legacy check at PlaceMonsterFromId (card-effect and Extra Deck summons are blocked too)."
         ]
+      },
+      {
+        "block": "TRIG_ON_SUMMON_MODE",
+        "commit": "PG13",
+        "cards_converted": [
+          "MOLTEN_ZOMBIE"
+        ],
+        "note": "ON_SUMMON summon_from (GRAVEYARD, HAND, DECK; SPECIAL only): the summon event carries the source zone (EFFECT_SUMMON_FROM_* bits, DuelSummonOpts.summonFrom). Monster Reborn, the Special Summon from the Deck or hand, and SK_SPECIAL_SUMMON set it; other legacy revive paths do not (unknown source matches no row).",
+        "known_gaps": [
+          "Known gap: the summon source is set only by Duel_SpecialSummonFromHand*, Duel_SpecialSummonFromDeck*, Duel_SpecialSummonFromGrave, Monster Reborn and SK_SPECIAL_SUMMON. About 60 legacy callers of Duel_SpecialSummonMonsterId that revive from a Graveyard (Athena, Decoy Dragon, Cocoon Rebirth, Dark Magician Girl and others) carry no source, so Molten Zombie revived by them does not draw (fail closed)."
+        ]
+      },
+      {
+        "block": "TRIG_ON_TRIBUTE_SUMMON",
+        "commit": "PG13",
+        "cards_converted": [
+          "PRECIOUS_CARDS_FROM_BEYOND"
+        ],
+        "note": "ON_MY_SUMMON: a Spell or Trap row (stays_on_field) for the controller's summons, with summon_mode TRIBUTE and tributes_min (the tribute record, units).",
+        "known_gaps": [
+          "ON_MY_SUMMON show_text false: the approved popup is not shown on the draw. A Spell-kind trigger row's SHOW_TEXT ended the run during a monster summon (not traced)."
+        ]
+      },
+      {
+        "block": "FILTER_EXCLUDE_TOKEN",
+        "commit": "PG13",
+        "cards_converted": [
+          "MAN_THRO_TRO"
+        ],
+        "note": "Filter key exclude_token: not a Token monster (MOON_TOKEN, the only Token card)."
+      },
+      {
+        "block": "SK_DRAW_PRIOR_COUNT",
+        "commit": "PG13",
+        "cards_converted": [
+          "RELOAD"
+        ],
+        "note": "SK_DRAW count PRIOR draws the cards the latest card-acting step moved (EffectPriorCount), with SK_RETURN_TO_DECK all true."
+      },
+      {
+        "block": "EXTRA_NORMAL_SUMMON_THIS_TURN",
+        "commit": "PG13",
+        "cards_converted": [
+          "DOUBLE_SUMMON"
+        ],
+        "note": "SK_EXTRA_NORMAL_SUMMON grants one extra Normal Summon or Set this turn (EnableDoubleSummonForTurn, code_803F02C_hooks.c)."
       }
     ],
     "converted": [
@@ -8144,6 +8145,17 @@
           "DELINQUENT_DUO"
         ],
         "note": "Converted to ACTIVATE SPELL rows: Confiscation (LP cost, SK_DISCARD who OPP pick picker SELF), The Forceful Sentry (SK_RETURN_TO_DECK who OPP pick picker SELF), Delinquent Duo (LP cost, random SK_DISCARD who OPP, then SK_DISCARD who OPP pick picker OPP). The OPP_HAND_PICK block is built for the picker key. Their legacy spell_effects files, headers, dispatch cases and trap-response list entries are removed."
+      },
+      {
+        "commit": "PG13",
+        "cards_converted": [
+          "MOLTEN_ZOMBIE",
+          "PRECIOUS_CARDS_FROM_BEYOND",
+          "MAN_THRO_TRO",
+          "RELOAD",
+          "DOUBLE_SUMMON"
+        ],
+        "note": "Skeleton rows: Molten Zombie (ON_SUMMON, summon_from GRAVEYARD, draw 1), Precious Cards From Beyond (ACTIVATE stays_on_field plus ON_MY_SUMMON tributes_min 2, draw 2), Man-Thro' Tro' (IGNITION, opt false, SK_TRIBUTE exclude_token, 800 damage), Reload (SK_RETURN_TO_DECK all, SK_DRAW PRIOR), Double Summon (SK_EXTRA_NORMAL_SUMMON). Legacy files and hooks removed; popup_1 is the approved text."
       }
     ],
     "notes": "The cards listed under a built block are converted, but other cards in that block's family may still be blocked by another block; see the README section \"Building blocks pass (2026-11-01)\"."

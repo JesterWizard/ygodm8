@@ -114,5 +114,13 @@ extern const struct TimedDuelLayout sScreenshotLayout_PG12SanctuaryFairyBattle;
 extern const struct TimedDuelLayout sScreenshotLayout_PG12GravekeepersVassalDirect;
 extern const struct TimedDuelLayout sScreenshotLayout_PG12BarrierStatueNonWind;
 extern const struct TimedDuelLayout sScreenshotLayout_PG12BarrierStatueWind;
+extern const struct TimedDuelLayout sScreenshotLayout_PG13MoltenZombieRevive;
+extern const struct TimedDuelLayout sScreenshotLayout_PG13MoltenZombieNormal;
+extern const struct TimedDuelLayout sScreenshotLayout_PG13PreciousTwoTributes;
+extern const struct TimedDuelLayout sScreenshotLayout_PG13PreciousOneTribute;
+extern const struct TimedDuelLayout sScreenshotLayout_PG13ManThroNormal;
+extern const struct TimedDuelLayout sScreenshotLayout_PG13ManThroToken;
+extern const struct TimedDuelLayout sScreenshotLayout_PG13Reload;
+extern const struct TimedDuelLayout sScreenshotLayout_PG13DoubleSummon;
 
 #endif // GUARD_DEBUG_MENU_SCREENSHOT_LAYOUTS_H

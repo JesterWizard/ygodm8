@@ -11,6 +11,7 @@
 #include "expanded_graveyard.h"
 #include "imperial_order.h"
 #include "world_suppression.h"
+#include "tribute.h"
 
 extern u8 IsSkillDrainActiveOnField(void);
 
@@ -147,14 +148,32 @@ static u8 SummonModeBitsMatch(const struct EffectScript *script, u8 flags)
   return mode == 0 || (flags & mode) != 0;
 }
 
+/* summon_from (ON_SUMMON, SPECIAL only): the row's source bits (0xE0 of summonMode) must include the source the event carries
+ * (ev.flags, EFFECT_SUMMON_FROM_*). A row with no source bits fires for any source. A TRIBUTE row keeps its tribute count in
+ * the same bits, so it is not read here (the generator refuses summon_from with a tribute mode). An unknown source (0) matches
+ * no row that names one. */
+static u8 SummonFromMatches(const struct EffectScript *script, u8 flags)
+{
+  u8 from;
+
+  if (script->summonMode & EFFECT_SUMMON_TRIBUTE)
+    return TRUE;
+  from = script->summonMode & EFFECT_SUMMON_FROM_MASK;
+  return from == 0 || (flags & from) != 0;
+}
+
 /* ON_SUMMON "tributes" and "tributed_filter" (the generator needs summon_mode TRIBUTE for both): the tribute summon record
  * holds the exact tribute units (the 0xC0 bits, 0 = any count), and one recorded card id must match the row's filter
- * (eventFilter, 0 = none). EffectFilter_MatchCard takes no zone or run: the generator allows static card-data keys only. */
+ * (eventFilter, 0 = none). EffectFilter_MatchCard takes no zone or run: the generator allows static card-data keys only.
+ * The 0xC0 bits are read only for a TRIBUTE row (the same bits hold summon_from on a SPECIAL row). */
 static u8 SummonTributeInfoMatches(const struct EffectScript *script)
 {
-  u8 tributes = (script->summonMode & EFFECT_SUMMON_TRIBUTES_MASK) >> EFFECT_SUMMON_TRIBUTES_SHIFT;
+  u8 tributes;
   u8 i;
 
+  if ((script->summonMode & EFFECT_SUMMON_TRIBUTE) == 0)
+    return TRUE;
+  tributes = (script->summonMode & EFFECT_SUMMON_TRIBUTES_MASK) >> EFFECT_SUMMON_TRIBUTES_SHIFT;
   if (tributes != 0 && TributeSummonRecord_Count() != tributes)
     return FALSE;
   if (script->eventFilter == 0)
@@ -190,6 +209,8 @@ u8 EffectCond_SkelSelfSummoned(struct EffectCtx *ctx)
   script = EffectScript_GetByIndex(ctx->effect->scriptIndex);
   if (script != NULL && !SummonModeBitsMatch(script, ctx->event->flags))
     return FALSE;
+  if (script != NULL && !SummonFromMatches(script, ctx->event->flags))
+    return FALSE;
   if (script != NULL && !SummonTributeInfoMatches(script))
     return FALSE;
   return SkelTargetGate(ctx);
@@ -224,6 +245,7 @@ u8 EffectCond_SkelEndPhase(struct EffectCtx *ctx)
 }
 
 static u8 OtherFixedDuelist(u8 fixedDuelist);
+static u8 BackrowOfFixed(u8 fixedDuelist);
 
 /* GY_STANDBY / GY_END_PHASE (ON_TURN_STANDBY, the turn boundary). The owner is in a Graveyard, not on the field, so the guard
  * counts the owner's Graveyard copies of one fixed duelist, bottom to top (GraveyardExpand_GetCardAt, index 0 = bottom). The
@@ -491,6 +513,58 @@ u8 EffectCond_SkelOppSummon(struct EffectCtx *ctx)
 
   skip = ctx->copyIndex;
   zone = FaceUpZoneOnRow(owner, MonsterRowOfFixed(OtherFixedDuelist(ev->controller)), &skip);
+  if (zone == NULL)
+    return FALSE;
+  ctx->zone = zone;
+  return SkelTargetGate(ctx);
+}
+
+/* ON_MY_SUMMON "tributes_min" (the legacy Precious Cards rule, kept): the summoned monster itself requires at least N tributes
+ * (GetNumRequiredTributes, which Double Coston can lower), and the Tribute Summon paid at least N units. A Double Coston paid
+ * for a dark monster adds its bonus unit (GetDoubleCostonDarkBonusPaid) on top of the record. */
+static u8 TributesMinMatches(u16 summonCardId, u8 min)
+{
+  u8 paid = TributeSummonRecord_Count();
+
+  if (GetNumRequiredTributes(summonCardId) < min)
+    return FALSE;
+  if (GetDoubleCostonDarkBonusPaid() > 0 && CardQualifiesForDoubleCostonDarkBonus(summonCardId))
+    paid += GetDoubleCostonDarkBonusPaid();
+  return paid >= min;
+}
+
+/* ON_MY_SUMMON (Spell or Trap rows, stays_on_field): EFFECT_EVENT_ON_SUMMON for a monster the owner's controller summons, while a
+ * face-up copy of the owner is in that controller's backrow (the copyIndex-th, per copy). The summon_mode check, then the
+ * tributes_min check (the 0xC0 bits: the tribute record must hold at least that many units; 0 = any), then the target gate.
+ * The summoned monster must be face-up for effects, as for ON_OPP_SUMMON. */
+u8 EffectCond_SkelMySummon(struct EffectCtx *ctx)
+{
+  const struct EffectEvent *ev = ctx->event;
+  const struct EffectScript *script;
+  u16 owner = ctx->effect != NULL ? ctx->effect->cardId : CARD_NONE;
+  struct DuelCard *zone;
+  u8 tributesMin;
+  u8 skip;
+
+  if (ev == NULL || ev->type != EFFECT_EVENT_ON_SUMMON || owner == CARD_NONE || ev->controller > DUEL_OPPONENT)
+    return FALSE;
+  if (IsImperialOrderNegatingSpell(owner) || IsWorldSuppressionNegatingFieldSpell(owner))
+    return FALSE;
+  if (NameLock_IsLocked(ev->controller, owner))
+    return FALSE;
+  if (ev->cardId == CARD_NONE || ev->zone == NULL || ev->zone->id != ev->cardId)
+    return FALSE;
+  if (!EffectZone_IsFaceUpForEffects(ev->zone))
+    return FALSE;
+  script = EffectScript_GetByIndex(ctx->effect->scriptIndex);
+  if (script == NULL || !SummonModeBitsMatch(script, ev->flags))
+    return FALSE;
+  tributesMin = (script->summonMode & EFFECT_SUMMON_TRIBUTES_MASK) >> EFFECT_SUMMON_TRIBUTES_SHIFT;
+  if (tributesMin != 0 && !TributesMinMatches(ev->cardId, tributesMin))
+    return FALSE;
+
+  skip = ctx->copyIndex;
+  zone = FaceUpZoneOnRow(owner, BackrowOfFixed(ev->controller), &skip);
   if (zone == NULL)
     return FALSE;
   ctx->zone = zone;

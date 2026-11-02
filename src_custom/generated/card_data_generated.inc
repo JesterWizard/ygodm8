@@ -2229,7 +2229,7 @@
     .level = 4,
     .type = TYPE_BEAST_WARRIOR,
     .color = EFFECT_CARD,
-    .monsterEffect = 120,
+    .monsterEffect = 0,
     .spellEffect = 2,
     .trapEffect = 0,
     .password = {4, 3, 7, 1, 4, 8, 9, 0},

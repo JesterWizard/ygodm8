@@ -11,7 +11,6 @@ void TryDestinyHeroDreadmasterOnMonsterPlacement(struct DuelCard *zone);
 void TryDestinyHeroDrawhandOnMonsterPlacement(struct DuelCard *zone);
 void TryQuintetMagicianOnMonsterPlacement(struct DuelCard *zone);
 void TryEvilHeroToxicBubbleOnMonsterPlacement(struct DuelCard *zone);
-void TryMoltenZombieOnMonsterPlacement(struct DuelCard *zone);
 void TryDivinerOfTheHeraldOnMonsterPlacement(struct DuelCard *zone);
 void TryDestinyHeroDystopiaOnMonsterPlacement(struct DuelCard *zone);
 void TryDestinyHeroDiskCommanderOnMonsterPlacement(struct DuelCard *zone);
@@ -53,7 +52,6 @@ void TryOnSummonPlacementHooks(struct DuelCard *zone, enum DuelSummonMode mode)
   TryDestinyHeroDrawhandOnMonsterPlacement(zone);
   TryQuintetMagicianOnMonsterPlacement(zone);
   TryEvilHeroToxicBubbleOnMonsterPlacement(zone);
-  TryMoltenZombieOnMonsterPlacement(zone);
   TryDivinerOfTheHeraldOnMonsterPlacement(zone);
   TryDestinyHeroDystopiaOnMonsterPlacement(zone);
   TryDestinyHeroDiskCommanderOnMonsterPlacement(zone);

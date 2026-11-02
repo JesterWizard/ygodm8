@@ -13719,7 +13719,7 @@
         "pages": "You can conduct 2 Normal Summons/Sets this turn, not just 1."
       },
       "effect_texts": {
-        "popup_1": "You can conduct two normal summons this turn."
+        "popup_1": "You can conduct 2 Normal Summons/Sets this turn, not just 1."
       },
       "big_art": "src_custom/assets/cards/80x80/double_summon.huff",
       "big_palette": "src_custom/assets/cards/80x80/double_summon.gbapal",
@@ -14605,7 +14605,7 @@
         "pages": "Add all cards in your hand to your Deck and shuffle it. Then draw the same number of cards that you added to your Deck."
       },
       "effect_texts": {
-        "popup_1": "Return all cards in your hand to the deck, shuffle and then redraw the same number of cards."
+        "popup_1": "Add all cards in your hand to your Deck and shuffle it. Then draw the same number of cards that you added to your Deck."
       }
     },
     {
@@ -16009,7 +16009,7 @@
         "pages": "When you Tribute Summon a monster using 2 or more Tributes: Draw 2 cards."
       },
       "effect_texts": {
-        "popup_1": "Draw 2 cards when you tribute summon a monster that requires 2 or more tributes."
+        "popup_1": "When you Tribute Summon a monster using 2 or more Tributes: Draw 2 cards."
       }
     },
     {
@@ -16713,7 +16713,7 @@
       "attribute": "ATTRIBUTE_EARTH",
       "type": "TYPE_BEAST_WARRIOR",
       "color": "EFFECT_CARD",
-      "monsterEffect": "MONSTER_EFFECT_MAN_THRO_TRO",
+      "monsterEffect": 0,
       "spellEffect": 2,
       "trapEffect": 0,
       "cost": 150,
@@ -16723,7 +16723,7 @@
         "pages": "By Tributing 1 Normal Monster (except a Token) on your side of the field, inflict 800 points of damage to your opponent's Life Points."
       },
       "effect_texts": {
-        "popup_1": "Tribute 1 Normal Monster and inflict 800 damage to your opponent."
+        "popup_1": "By Tributing 1 Normal Monster (except a Token) on your side of the field, inflict 800 points of damage to your opponent's Life Points."
       },
       "lock_after_activation": false,
       "effect_usage": "multiple_per_turn"

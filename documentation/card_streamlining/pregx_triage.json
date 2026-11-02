@@ -537,11 +537,11 @@
   },
   {
     "const": "MAN_THRO_TRO",
-    "status": "BLOCKED",
-    "batch": null,
-    "commit": null,
-    "missing": "FILTER_EXCLUDE_TOKEN: 'except a Token' cannot be expressed. Token cards carry color NORMAL_CARD (MOON_TOKEN in card_data_manifest.json), so color NORMAL admits tokens and no filter key excludes them. SK_TRIBUTE and SK_CHANGE_LP exist.",
-    "deviation": null
+    "status": "CONVERTED",
+    "batch": "PG13",
+    "commit": "PG13",
+    "missing": null,
+    "deviation": "none (1 Normal Monster, Token excluded by exclude_token = MOON_TOKEN; cost paid through SK_TRIBUTE)"
   },
   {
     "const": "MARAUDING_CAPTAIN",
@@ -593,11 +593,11 @@
   },
   {
     "const": "MOLTEN_ZOMBIE",
-    "status": "BLOCKED",
-    "batch": null,
-    "commit": null,
-    "missing": "TRIG_ON_SUMMON_MODE: the 'Special Summoned from the Graveyard' source condition. ON_SUMMON fires on every summon, so the draw would also happen on hand and Normal Summons (the current code also draws on any placement, molten_zombie.c:28).",
-    "deviation": null
+    "status": "CONVERTED",
+    "batch": "PG13",
+    "commit": "PG13",
+    "missing": null,
+    "deviation": "none (Special Summon from the Graveyard only: the summon-source check, summon_from GRAVEYARD)"
   },
   {
     "const": "MYSTICAL_SHINE_BALL",
@@ -1081,11 +1081,11 @@
   },
   {
     "const": "DOUBLE_SUMMON",
-    "status": "BLOCKED",
-    "batch": null,
-    "commit": null,
-    "missing": "EXTRA_NORMAL_SUMMON_THIS_TURN: no extra-Normal-Summon/Set counter or turn-scoped step.",
-    "deviation": null
+    "status": "CONVERTED",
+    "batch": "PG13",
+    "commit": "PG13",
+    "missing": null,
+    "deviation": "none (one extra Normal Summon or Set this turn, the legacy Double Summon state)"
   },
   {
     "const": "ECTOPLASMER",
@@ -1297,11 +1297,11 @@
   },
   {
     "const": "PRECIOUS_CARDS_FROM_BEYOND",
-    "status": "BLOCKED",
-    "batch": null,
-    "commit": null,
-    "missing": "TRIG_ON_TRIBUTE_SUMMON: no trigger for your monsters' Tribute Summons with 2+ tributes (ON_SUMMON sees only this card, ON_OPP_SUMMON only the opponent's).",
-    "deviation": null
+    "status": "CONVERTED",
+    "batch": "PG13",
+    "commit": "PG13",
+    "missing": null,
+    "deviation": "none (Continuous Spell; the draw follows a Tribute Summon of 2+ tributes, the tribute record; Double Coston counts its units, see the tally)"
   },
   {
     "const": "PYRAMID_OF_LIGHT",
@@ -1321,11 +1321,11 @@
   },
   {
     "const": "RELOAD",
-    "status": "BLOCKED",
-    "batch": null,
-    "commit": null,
-    "missing": "SK_DRAW_PRIOR_COUNT: SK_DRAW takes a fixed count or to_hand_size; the same-number draw needs PRIOR COUNT, which only SK_STAGE accepts.",
-    "deviation": null
+    "status": "CONVERTED",
+    "batch": "PG13",
+    "commit": "PG13",
+    "missing": null,
+    "deviation": "none (all hand cards to the Deck, shuffled; draws the same number, PRIOR COUNT)"
   },
   {
     "const": "RIRYOKU",

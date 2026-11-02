@@ -106,6 +106,15 @@ void EffectEvent_EmitSimple(u8 eventId, u16 cardId, struct DuelCard *zone);
 /* The summonMode byte of an ON_SUMMON row (include/effect_scripts.h): the mode bits above in 0x1F. The "tributes" count of
  * an ON_SUMMON row sits in 0xC0 (1..3 << 6; 0 = any). Only the mode bits are compared with ev.flags. */
 #define EFFECT_SUMMON_MODE_MASK      0x1F
+/* The zone a SPECIAL summon came from (ON_SUMMON's summon_from), OR-ed into ev.flags next to the mode bits. 0 = unknown, which
+ * matches no summon_from row. Set only for a Special Summon (DuelSummonOpts.summonFrom, duel_helpers.c). */
+#define EFFECT_SUMMON_FROM_HAND      0x20
+#define EFFECT_SUMMON_FROM_DECK      0x40
+#define EFFECT_SUMMON_FROM_GRAVEYARD 0x80
+#define EFFECT_SUMMON_FROM_MASK      0xE0
+/* The summonMode byte's 0xC0 bits: on an ON_SUMMON row, the exact tribute count ("tributes", with TRIBUTE); on an
+ * ON_MY_SUMMON row, the minimum ("tributes_min", >= N, with TRIBUTE). The two share the bits, one meaning per trigger. The
+ * same byte's 0xE0 source bits (summon_from) are never set with a tribute count: summon_from is SPECIAL only. */
 #define EFFECT_SUMMON_TRIBUTES_MASK  0xC0
 #define EFFECT_SUMMON_TRIBUTES_SHIFT 6
 void EffectEvent_EmitSummon(u16 cardId, struct DuelCard *zone, u8 modeBits);

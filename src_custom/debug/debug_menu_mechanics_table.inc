@@ -222,3 +222,19 @@
                            sShot_Title_PG12BarrierStatueNonWind, NULL, NULL, CARD_NONE)
   MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG12BarrierStatueWind, DUELIST_TRISTAN_092,
                            sShot_Title_PG12BarrierStatueWind, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG13MoltenZombieRevive, DUELIST_TRISTAN_092,
+                           sShot_Title_PG13MoltenZombieRevive, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG13MoltenZombieNormal, DUELIST_TRISTAN_092,
+                           sShot_Title_PG13MoltenZombieNormal, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG13PreciousTwoTributes, DUELIST_TRISTAN_092,
+                           sShot_Title_PG13PreciousTwoTributes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG13PreciousOneTribute, DUELIST_TRISTAN_092,
+                           sShot_Title_PG13PreciousOneTribute, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG13ManThroNormal, DUELIST_TRISTAN_092,
+                           sShot_Title_PG13ManThroNormal, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG13ManThroToken, DUELIST_TRISTAN_092,
+                           sShot_Title_PG13ManThroToken, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG13Reload, DUELIST_TRISTAN_092,
+                           sShot_Title_PG13Reload, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG13DoubleSummon, DUELIST_TRISTAN_092,
+                           sShot_Title_PG13DoubleSummon, NULL, NULL, CARD_NONE)

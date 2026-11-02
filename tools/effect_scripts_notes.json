@@ -2414,6 +2414,40 @@
         "entry": "RULE",
         "note": "PG12: SS_ONLY_ATTRIBUTE with param WIND (global, both players). Read in Duel_CardCannotBeSpecialSummoned and Duel_BlocksExtraDeckSpecialSummon (duel_helpers.c)."
       }
+    ],
+    "MOLTEN_ZOMBIE": [
+      {
+        "entry": "ON_SUMMON",
+        "note": "PG13: skeleton ON_SUMMON with summon_mode SPECIAL and summon_from GRAVEYARD (the summon event's source bits, EFFECT_SUMMON_FROM_GRAVEYARD, from Monster Reborn, Duel_SpecialSummonFromGrave and SK_SPECIAL_SUMMON). The legacy drew on any placement; a hand or Normal Summon no longer draws. Known gap: the summon source is set only by Duel_SpecialSummonFromHand*, Duel_SpecialSummonFromDeck*, Duel_SpecialSummonFromGrave, Monster Reborn and SK_SPECIAL_SUMMON. About 60 legacy callers of Duel_SpecialSummonMonsterId that revive from a Graveyard (Athena, Decoy Dragon, Cocoon Rebirth, Dark Magician Girl and others) carry no source, so Molten Zombie revived by them does not draw (fail closed)."
+      }
+    ],
+    "PRECIOUS_CARDS_FROM_BEYOND": [
+      {
+        "entry": "ACTIVATE",
+        "note": "PG13: Continuous Spell, stays_on_field, no steps (the activation keeps it face-up)."
+      },
+      {
+        "entry": "ON_MY_SUMMON",
+        "note": "PG13: a face-up copy in the controller's backrow, summon_mode TRIBUTE, tributes_min 2 (the legacy rule: the monster requires 2 tributes, Double Coston's bonus unit added). Draws 2. show_text is false: a Spell-kind trigger row whose SHOW_TEXT ran during a monster summon ended the run before SK_DRAW (verified by emulator: no draw with show_text on, a draw of 2 with it off; the root cause in EffectScript_RunAsCancellable was not traced). The approved popup is therefore not shown on the draw (known gap)."
+      }
+    ],
+    "MAN_THRO_TRO": [
+      {
+        "entry": "IGNITION",
+        "note": "PG13: opt false (no once-per-turn in the text). SK_TRIBUTE pick filter color NORMAL with exclude_token (a Token is MOON_TOKEN, the card's own color is NORMAL_CARD). The legacy did not exclude Tokens. monsterEffect is 0; the enum slot is MONSTER_EFFECT_UNUSED_MAN_THRO_TRO."
+      }
+    ],
+    "RELOAD": [
+      {
+        "entry": "ACTIVATE",
+        "note": "PG13: SK_RETURN_TO_DECK all true (the hand to the top of the Deck, shuffled), then SK_DRAW count PRIOR (the same number). An empty hand is allowed (the legacy card shows its text): the return step is NO_TARGET and the draw nothing."
+      }
+    ],
+    "DOUBLE_SUMMON": [
+      {
+        "entry": "ACTIVATE",
+        "note": "PG13: SK_EXTRA_NORMAL_SUMMON calls EnableDoubleSummonForTurn (code_803F02C_hooks.c), the same state as the legacy card and Chain Summoning / Ultimate Offering use."
+      }
     ]
   }
 }
