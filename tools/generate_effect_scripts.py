@@ -780,9 +780,12 @@ ZONE_RULE_NAMES = ZONE_RULE_NAMES + SELF_ONLY_RULE_NAMES
 # (Effect_GlobalRuleOfDuelist), not for both sides.
 # PG12: BATTLE_IMMUNE_EQUAL_ATK (Kishido Spirit) helps only its controller (OfDuelist reader, like NO_SPELL_LP_COST).
 # BATTLE_DAMAGE_ZERO_FOR_TYPE and SS_ONLY_ATTRIBUTE restrict both players (param readers, effect_global_rules.c).
+# PG16: ATTACK_COST_LP and HAND_PLAY_COST_LP charge both players (the active duelist pays the summed param, effect_cost_rules.c);
+# ATTACK_COST_MILL_OPP is read for the attacker against the side opposite its owner (AgainstDuelist, MaxParamAgainst).
 GLOBAL_RULE_NAMES = ("NO_TRAPS", "NO_SPELLS", "NO_ATTACK_ON_SUMMON_TURN", "OPP_NO_TRAPS_IN_BATTLE_PHASE",
                      "OPP_DRAW_ONLY_IN_DRAW_PHASE", "NO_TRIBUTES", "ONE_ATTACK_PER_BATTLE_PHASE", "NO_SPELL_LP_COST",
-                     "BATTLE_IMMUNE_EQUAL_ATK", "BATTLE_DAMAGE_ZERO_FOR_TYPE", "SS_ONLY_ATTRIBUTE")
+                     "BATTLE_IMMUNE_EQUAL_ATK", "BATTLE_DAMAGE_ZERO_FOR_TYPE", "SS_ONLY_ATTRIBUTE",
+                     "ATTACK_COST_LP", "ATTACK_COST_MILL_OPP", "HAND_PLAY_COST_LP")
 RULE_FLAG_NAMES = ZONE_RULE_NAMES + GLOBAL_RULE_NAMES
 RULE_ENUM = {name: f"EFFECT_RULE_{name}" for name in RULE_FLAG_NAMES}
 # The flags a "grant" row (a Spell or Trap that gives rules to matching monsters) may carry.
@@ -795,7 +798,8 @@ RULE_ENTRY_KEYS = frozenset({"cardId", "trigger", "rules", "grant", "while", "pa
 # "int" = a plain number 1..65535 (an ATK); "TYPE" / "ATTRIBUTE" = a short name (FAIRY, WIND) mapped to the TYPE_* /
 # ATTRIBUTE_* constant in include/constants/card_enums.h. The row emits the C constant (or the number) in its param column.
 PARAM_RULE_KINDS = {"BATTLE_IMMUNE_VS_ATK_MIN": "int", "BATTLE_DAMAGE_ZERO_FOR_TYPE": "TYPE",
-                    "SS_ONLY_ATTRIBUTE": "ATTRIBUTE"}
+                    "SS_ONLY_ATTRIBUTE": "ATTRIBUTE", "ATTACK_COST_LP": "int", "ATTACK_COST_MILL_OPP": "int",
+                    "HAND_PLAY_COST_LP": "int"}
 PARAM_NAMES = {"TYPE": {"FAIRY": "TYPE_FAIRY"}, "ATTRIBUTE": {"WIND": "ATTRIBUTE_WIND"}}
 GRANT_KEYS = frozenset({"who", "filter"})
 GRANT_WHO = ("SELF", "OPP", "BOTH")

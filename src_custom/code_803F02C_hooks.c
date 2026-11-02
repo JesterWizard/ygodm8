@@ -1,5 +1,6 @@
 #include "global.h"
 #include "effect_global_rules.h"
+#include "effect_cost_rules.h"
 #include "configs/runtime.h"
 #include "debug_ai_mode.h"
 #include "debug_ruleset.h"
@@ -188,8 +189,6 @@ struct CheckLoserActionData {
 
 extern struct CheckLoserActionData sActionData;
 
-u8 TryPayChainEnergyCost(void);
-u8 ShouldPayChainEnergyForHandToFieldCopy(const struct DuelCard *dst, const struct DuelCard *src);
 void CopyCard(struct DuelCard *dst, struct DuelCard *src);
 u8 ShouldApplySliferSummonPenalty(struct DuelCard *dst, struct DuelCard *src);
 void MaybeApplySliferSummonPenaltyAfterCopy(struct DuelCard *dst);
@@ -960,8 +959,8 @@ void CopyCard__Replacement(struct DuelCard *dst, struct DuelCard *src)
     markNoAttackOnSummonOnHandSummon = TRUE;
   }
 
-  if (ShouldPayChainEnergyForHandToFieldCopy(dst, src)) {
-    if (!TryPayChainEnergyCost())
+  if (ShouldPayHandPlayLpCostForHandToFieldCopy(dst, src)) {
+    if (!TryPayHandPlayLpCost())
       return;
   }
 

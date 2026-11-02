@@ -38,7 +38,8 @@ FLAGS = ("PIERCING", "CANNOT_ATTACK", "EXTRA_ATTACK", "DIRECT_ATTACK",
          "NO_ATTACK_ON_SUMMON_TURN", "OPP_NO_TRAPS_IN_BATTLE_PHASE", "OPP_DRAW_ONLY_IN_DRAW_PHASE", "NO_TRIBUTES",
          "ONE_ATTACK_PER_BATTLE_PHASE",  # PG5: global rules (bits 16..20)
          "NO_SPELL_LP_COST",  # PG9: global rule (bit 21), own side only
-         "BATTLE_IMMUNE_EQUAL_ATK", "BATTLE_DAMAGE_ZERO_FOR_TYPE", "SS_ONLY_ATTRIBUTE")  # PG12: globals (bits 23, 25, 27)
+         "BATTLE_IMMUNE_EQUAL_ATK", "BATTLE_DAMAGE_ZERO_FOR_TYPE", "SS_ONLY_ATTRIBUTE",  # PG12: globals (bits 23, 25, 27)
+         "ATTACK_COST_LP", "ATTACK_COST_MILL_OPP", "HAND_PLAY_COST_LP")  # PG16: cost rules (bits 28, 29, 30)
 
 
 def _load_generator():
@@ -382,6 +383,17 @@ SITES = {
     "SS_ONLY_ATTRIBUTE": [
         ("src_custom/effect_system/effect_global_rules.c",
          r"Effect_GlobalRuleParamMismatch\(EFFECT_RULE_SS_ONLY_ATTRIBUTE, gCardInfo.attribute\)"),
+    ],
+    # PG16: the cost routines (effect_cost_rules.c) read the three cost flags.
+    "ATTACK_COST_LP": [
+        ("src_custom/effect_system/effect_cost_rules.c", r"Effect_GlobalRuleParamSum\(EFFECT_RULE_ATTACK_COST_LP\)"),
+    ],
+    "ATTACK_COST_MILL_OPP": [
+        ("src_custom/effect_system/effect_cost_rules.c",
+         r"Effect_GlobalRuleAgainstDuelist\(EFFECT_RULE_ATTACK_COST_MILL_OPP, attacker\)"),
+    ],
+    "HAND_PLAY_COST_LP": [
+        ("src_custom/effect_system/effect_cost_rules.c", r"Effect_GlobalRuleParamSum\(EFFECT_RULE_HAND_PLAY_COST_LP\)"),
     ],
 }
 

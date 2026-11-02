@@ -244,3 +244,13 @@
                            sShot_Title_PG15WarriorNoOcean, NULL, NULL, CARD_NONE)
   MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG15WarriorOpponent, DUELIST_TRISTAN_092,
                            sShot_Title_PG15WarriorOpponent, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG16TollDefense, DUELIST_TRISTAN_092,
+                           sShot_Title_PG16TollDefense, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG16TollDirect, DUELIST_TRISTAN_092,
+                           sShot_Title_PG16TollDirect, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG16ServantOpponent, DUELIST_TRISTAN_092,
+                           sShot_Title_PG16ServantOpponent, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG16ChainEnergySummon, DUELIST_TRISTAN_092,
+                           sShot_Title_PG16ChainEnergySummon, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG16TollImperialOrder, DUELIST_TRISTAN_092,
+                           sShot_Title_PG16TollImperialOrder, NULL, NULL, CARD_NONE)

@@ -79,6 +79,10 @@ enum EffectRule {
   EFFECT_RULE_BATTLE_IMMUNE_EQUAL_ATK = 1 << 23,    /* global, own side only: the controller's monsters are not destroyed by battle when both battle ATKs are equal (Kishido Spirit) */
   EFFECT_RULE_BATTLE_DAMAGE_ZERO_FOR_TYPE = 1 << 25, /* global, both players; param = TYPE_*: battle damage to the controller of a monster of that type, from a battle involving it, is 0 (The Sanctuary in the Sky, a Field Spell) */
   EFFECT_RULE_SS_ONLY_ATTRIBUTE = 1 << 27,          /* global, both players; param = ATTRIBUTE_*: no monster may be Special Summoned unless its attribute is param (Barrier Statue of the Stormwinds) */
+  /* PG16 cost rules (u32 bits 28..30). Read by the cost routines in effect_cost_rules.c; param = the amount (LP or cards). */
+  EFFECT_RULE_ATTACK_COST_LP = 1 << 28,             /* global, both players; param = LP: the attacker pays param per source (every face-up copy, either side) to declare an attack (Toll; the sources stack) */
+  EFFECT_RULE_ATTACK_COST_MILL_OPP = 1 << 29,       /* the opponent of the card's controller must mill param cards from the top of its Deck to declare an attack (Gravekeeper's Servant) */
+  EFFECT_RULE_HAND_PLAY_COST_LP = 1 << 30,          /* global, both players; param = LP: the active duelist pays param per source to Normal Summon, Set or activate a card from the hand (Chain Energy; the sources stack) */
 };
 
 /* "while" conditions (manifest "while" key, any scripts entry). sEffectWhileConds (generated, effect_registry.inc) holds
@@ -276,6 +280,12 @@ u8 Effect_GlobalRuleParamMismatch(u32 rule, u16 value);
 /* TRUE if a face-up global SS_ONLY_ATTRIBUTE source (both players) forbids cardId's Special Summon: a monster whose
  * attribute is not the source's param. Duel_CardCannotBeSpecialSummoned and Duel_BlocksExtraDeckSpecialSummon read it. */
 u8 Effect_SpecialSummonBlockedByAttribute(u16 cardId);
+
+/* PG16 param sums over the active global sources (the face-up cards of both sides whose "while" holds, and the active Field
+* Spell): Effect_GlobalRuleParamSum adds the params (one per copy, so the LP costs stack); Effect_GlobalRuleMaxParamAgainst is the
+* largest param of the cards on the side opposite victimFixedDuelist (0 if none; the mill count does not stack). */
+u16 Effect_GlobalRuleParamSum(u32 rule);
+u16 Effect_GlobalRuleMaxParamAgainst(u32 rule, u8 victimFixedDuelist);
 
 /* True if cardId has a registry row with EFFECT_FLAG_STAYS_ON_FIELD (a continuous skeleton spell or trap). */
 u8 Effect_CardStaysOnField(u16 cardId);

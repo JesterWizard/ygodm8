@@ -7073,12 +7073,14 @@ static const struct EffectWhileCond sEffectWhileConds[] __attribute__((section("
 /* RULE entries: one row per card, sorted by cardId; rules are EFFECT_RULE_* bits, while is a sEffectWhileConds index. */
 static const struct EffectRuleRow sEffectRuleRows[] __attribute__((section(".text"))) = {
   { SORCERER_OF_DARK_MAGIC, EFFECT_RULE_NO_TRAPS_ON_YOUR_TURN, 0, 0 },
+  { CHAIN_ENERGY, EFFECT_RULE_HAND_PLAY_COST_LP, 0, 500 },
   { SPELL_CANCELLER, EFFECT_RULE_NO_SPELLS, 0, 0 },
   { OBNOXIOUS_CELTIC_GUARDIAN, EFFECT_RULE_BATTLE_IMMUNE_VS_ATK_MIN, 0, 1900 },
   { MASK_OF_RESTRICT, EFFECT_RULE_NO_TRIBUTES, 0, 0 },
   { SPEAR_DRAGON, EFFECT_RULE_PIERCING, 0, 0 },
   { MAD_SWORD_BEAST, EFFECT_RULE_PIERCING, 0, 0 },
   { HAYABUSA_KNIGHT, EFFECT_RULE_EXTRA_ATTACK, 0, 0 },
+  { TOLL, EFFECT_RULE_ATTACK_COST_LP, 0, 500 },
   { PIRANHA_ARMY, EFFECT_RULE_DOUBLE_DIRECT_BATTLE_DAMAGE, 0, 0 },
   { THE_DARK_DOOR, EFFECT_RULE_ONE_ATTACK_PER_BATTLE_PHASE, 0, 0 },
   { NIGHTMARE_HORSE, EFFECT_RULE_DIRECT_ATTACK, 0, 0 },
@@ -7096,6 +7098,7 @@ static const struct EffectRuleRow sEffectRuleRows[] __attribute__((section(".tex
   { TORPEDO_FISH, EFFECT_RULE_IMMUNE_TO_SPELLS, 1, 0 },
   { SERVANT_OF_CATABOLISM, EFFECT_RULE_DIRECT_ATTACK, 0, 0 },
   { DRILLAGO, EFFECT_RULE_DIRECT_ATTACK, 4, 0 },
+  { GRAVEKEEPERS_SERVANT, EFFECT_RULE_ATTACK_COST_MILL_OPP, 0, 1 },
   { KISHIDO_SPIRIT, EFFECT_RULE_BATTLE_IMMUNE_EQUAL_ATK, 0, 0 },
   { VENGEFUL_BOG_SPIRIT, EFFECT_RULE_NO_ATTACK_ON_SUMMON_TURN, 0, 0 },
   { CYBER_TWIN_DRAGON, EFFECT_RULE_EXTRA_ATTACK, 0, 0 },
@@ -7130,7 +7133,7 @@ static const struct EffectRuleRow sEffectRuleRows[] __attribute__((section(".tex
   { GRAVEKEEPERS_VASSAL, EFFECT_RULE_BATTLE_DAMAGE_AS_EFFECT, 0, 0 },
   { HELIOS_TRICE_MEGISTUS, EFFECT_RULE_EXTRA_ATTACK_MONSTERS_ONLY, 0, 0 },
 };
-#define EFFECT_RULE_ROW_COUNT 57
+#define EFFECT_RULE_ROW_COUNT 60
 
 /* SK_EQUIP rows: one row per Equip Spell, sorted by cardId. stages = the stat stages it gives the equipped monster, rules = the EFFECT_RULE_* bits it gives. Read by Effect_EquipRowOfCard (effect.c) and dynamic_equip.c. */
 static const struct EffectEquipRow sEffectEquipRows[] __attribute__((section(".text"))) = {

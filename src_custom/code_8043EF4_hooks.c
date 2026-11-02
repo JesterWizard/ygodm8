@@ -113,7 +113,7 @@
 #include "h_heated_heart.h"
 #include "de_fusion.h"
 #include "diffusion_wave_motion.h"
-#include "toll.h"
+#include "effect_cost_rules.h"
 #include "call_of_the_haunted.h"
 #include "self_destruct_button.h"
 #include "the_dark_door.h"
@@ -138,9 +138,6 @@
 #include "uria_lord_of_searing_flames.h"
 #include "raviel_lord_of_phantasms.h"
 
-u8 TryPayChainEnergyCost(void);
-u8 IsActivatedChainEnergyZone(const struct DuelCard *zone);
-u8 IsActivatedTollZone(const struct DuelCard *zone);
 u8 IsActivatedTheDarkDoorZone(const struct DuelCard *zone);
 u8 TryConsumeUltimateOfferingExtraSummonPayment(void);
 void TryEnableUltimateOfferingExtraSummonAfterPlacement(void);
@@ -1397,7 +1394,7 @@ static void PlaceCursorCardOnField(u8 courtOfJusticeHand)
   u8 placedRow;
   u8 placedCol;
 
-  if (!TryPayChainEnergyCost()) {
+  if (!TryPayHandPlayLpCost()) {
     PlayMusic(SFX_FORBIDDEN);
     WaitForVBlank();
     return;

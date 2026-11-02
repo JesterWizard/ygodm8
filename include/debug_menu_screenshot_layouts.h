@@ -125,5 +125,10 @@ extern const struct TimedDuelLayout sScreenshotLayout_PG13DoubleSummon;
 extern const struct TimedDuelLayout sScreenshotLayout_PG15WarriorOcean;
 extern const struct TimedDuelLayout sScreenshotLayout_PG15WarriorNoOcean;
 extern const struct TimedDuelLayout sScreenshotLayout_PG15WarriorOpponent;
+extern const struct TimedDuelLayout sScreenshotLayout_PG16TollDefense;
+extern const struct TimedDuelLayout sScreenshotLayout_PG16TollDirect;
+extern const struct TimedDuelLayout sScreenshotLayout_PG16ServantOpponent;
+extern const struct TimedDuelLayout sScreenshotLayout_PG16ChainEnergySummon;
+extern const struct TimedDuelLayout sScreenshotLayout_PG16TollImperialOrder;
 
 #endif // GUARD_DEBUG_MENU_SCREENSHOT_LAYOUTS_H

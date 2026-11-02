@@ -977,11 +977,11 @@
   },
   {
     "const": "CHAIN_ENERGY",
-    "status": "BLOCKED",
-    "batch": null,
-    "commit": null,
-    "missing": "HAND_PLAY_LP_COST: no RULE flag or hook charges LP for both players to Normal Summon, Special Summon, Set or activate a card from hand.",
-    "deviation": null
+    "status": "CONVERTED",
+    "batch": "PG16",
+    "commit": "PG16",
+    "missing": null,
+    "deviation": "The cost is charged for a Normal Summon or Set from the hand (the cursor placement, PlaceCursorCardOnField, and the hand-to-field copy) and for a Spell activated from the hand. Effect Special Summons (no cursor placement) are not charged, as legacy. DEVIATION: two face-up copies stack (500 each per card played); legacy charged 500 once for any number of copies. Imperial Order negation applies."
   },
   {
     "const": "COLD_WAVE",
@@ -1137,11 +1137,11 @@
   },
   {
     "const": "GRAVEKEEPERS_SERVANT",
-    "status": "BLOCKED",
-    "batch": null,
-    "commit": null,
-    "missing": "SPELL_ON_OPP_ATTACK_COST: no Spell or field trigger fires on each opponent attack declaration (direct attacks too) to pay a mill cost; TRAP_ON_ATTACK is Trap-only.",
-    "deviation": null
+    "status": "CONVERTED",
+    "batch": "PG16",
+    "commit": "PG16",
+    "missing": null,
+    "deviation": "The mill is 1 card from the attacker's Deck top, refused when that Deck is empty (legacy). Two Servants mill 1 once (the largest param counts, not the sum; legacy). The popup (the approved text) shows before the mill. Imperial Order negation applies."
   },
   {
     "const": "GROUND_COLLAPSE",
@@ -1465,11 +1465,11 @@
   },
   {
     "const": "TOLL",
-    "status": "BLOCKED",
-    "batch": null,
-    "commit": null,
-    "missing": "ATTACK_DECLARE_LP_COST: no cost paid to declare an attack, for both players.",
-    "deviation": null
+    "status": "CONVERTED",
+    "batch": "PG16",
+    "commit": "PG16",
+    "missing": null,
+    "deviation": "Each attack costs the attacker 500 LP per face-up Toll on either side (the sources stack, as legacy). Charged before the attack resolves, with no effect text. Refused when the attacker's LP is below the cost. Imperial Order negation applies through the rule readers."
   },
   {
     "const": "TOON_WORLD",

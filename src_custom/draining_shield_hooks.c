@@ -24,7 +24,7 @@
 #include "elemental_hero_wildedge.h"
 #include "the_unhappy_maiden.h"
 #include "vampire_baby.h"
-#include "toll.h"
+#include "effect_cost_rules.h"
 #include "the_dark_door.h"
 #include "hamon_lord_of_striking_thunder.h"
 

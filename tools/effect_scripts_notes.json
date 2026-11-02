@@ -2454,6 +2454,24 @@
         "entry": "HAND_IGNITION",
         "note": "You can discard this card to the Graveyard (the cost, SK_DISCARD_SELF, the first step; the discard path, so it is sent by an effect and the Graveyard send triggers fire); then add 1 A Legendary Ocean from your Deck to your hand (SK_SEARCH, card_id filter, first match). Converted from the legacy hand path (activated_effects/warrior_of_atlantis.c, removed; it ran from the player's hand A press in code_8043EF4_hooks.c only). No once-per-turn sentence in the text, so the entry is opt false. The gate needs the card in the hand and an A Legendary Ocean in the Deck; the AI runs it in its turn (HandIgnition_AiTryOne, ai_main_hooks.c)."
       }
+    ],
+    "TOLL": [
+      {
+        "entry": "RULE",
+        "note": "PG16: ATTACK_COST_LP with param 500 (global, both players). The attacker pays 500 LP per face-up copy to declare an attack; the sources stack (EffectRuleRow param summed by Effect_GlobalRuleParamSum). The attack-declaration check, the AI attack check and the attack resumed after a trap window all call TryPayAttackFieldCosts (effect_cost_rules.c). The activation stays in spell_effects/toll.c."
+      }
+    ],
+    "GRAVEKEEPERS_SERVANT": [
+      {
+        "entry": "RULE",
+        "note": "PG16: ATTACK_COST_MILL_OPP with param 1 (the opponent of the controller). The attacker mills 1 card from the top of its Deck to declare an attack; the attack is refused when its Deck is empty (the mill count is the largest param, not summed). Computed in TryPayAttackMillCost (effect_cost_rules.c). The activation stays in spell_effects/gravekeepers_servant.c."
+      }
+    ],
+    "CHAIN_ENERGY": [
+      {
+        "entry": "RULE",
+        "note": "PG16: HAND_PLAY_COST_LP with param 500 (global, both players). The active duelist pays 500 LP per face-up copy for each card it places from its hand (the cursor placement, PlaceCursorCardOnField: Normal Summon and Set; the hand-to-field copy in code_803F02C_hooks.c) or activates from its hand (ActivateSpellEffect). A Special Summon that does not go through the cursor placement (an effect summon) is not charged, as in legacy; a cursor placement is charged whatever its source row (legacy PlaceCursorCardOnField). DEVIATION: two or more face-up copies stack (500 each per card played); the legacy code charged 500 once for any number of copies. TryPayHandPlayLpCost and ShouldPayHandPlayLpCostForHandToFieldCopy (effect_cost_rules.c). The activation stays in spell_effects/chain_energy.c."
+      }
     ]
   }
 }

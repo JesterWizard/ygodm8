@@ -3314,3 +3314,132 @@ const struct TimedDuelLayout sScreenshotLayout_PG15WarriorOpponent APPEND_RODATA
   { CARD_NONE, CARD_NONE, CARD_NONE },
   { KURIBOH, A_LEGENDARY_OCEAN, CARD_NONE },
 };
+
+/* PG16 TOLL, DEFENSE TARGET (--layout 124): Toll is face-up in the player's backrow (board row 3). The player's Baby Dragon
+ * (1200 ATK) is in its monster row (board row 2); the opponent's Baby Dragon is face-down in Defense Position (board row 1, DEF
+ * 700), so the attack destroys it and does no battle damage. Expect the player at 7500 (the Toll cost), the opponent at 8000. */
+const struct TimedDuelLayout sScreenshotLayout_PG16TollDefense APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_SET_DEF(BABY_DRAGON), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(BABY_DRAGON), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_FACEUP(TOLL), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+};
+
+/* PG16 TOLL, DIRECT ATTACK (--layout 125): Toll face-up in the player's backrow, the player's Baby Dragon (1200 ATK) and no
+ * opposing monster. The attack is direct: Toll takes 500 from the player, then 1200 battle damage goes to the opponent. Expect
+ * the player at 7500 and the opponent at 6800. */
+const struct TimedDuelLayout sScreenshotLayout_PG16TollDirect APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(BABY_DRAGON), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_FACEUP(TOLL), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+};
+
+/* PG16 GRAVEKEEPER'S SERVANT, OPPONENT'S CARD (--layout 126): the opponent's Gravekeeper's Servant is face-up in its backrow
+ * (board row 0). The player's Baby Dragon (1200 ATK) attacks directly. The attack mills 1 card from the top of the player's
+ * Deck to the Graveyard first, then 1200 battle damage goes to the opponent (8000 to 6800). */
+const struct TimedDuelLayout sScreenshotLayout_PG16ServantOpponent APPEND_RODATA = {
+  {
+    { TD_FACEUP(GRAVEKEEPERS_SERVANT), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(BABY_DRAGON), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+};
+
+/* PG16 CHAIN ENERGY, SUMMON FROM HAND (--layout 127): Chain Energy is face-up in the player's backrow. Baby Dragon (Level 3) is in
+ * the player's hand, so its Normal Summon needs no Tribute. Expect the summon to cost 500 LP: the player at 7500. */
+const struct TimedDuelLayout sScreenshotLayout_PG16ChainEnergySummon APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_FACEUP(CHAIN_ENERGY), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_FACEUP(BABY_DRAGON), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+};
+
+/* PG16 TOLL NEGATED BY IMPERIAL ORDER (--layout 128): the layout of 124, plus Imperial Order face-up in the opponent's backrow.
+ * Imperial Order negates Spell effects, so Toll gives no rule: the attack into the face-down Baby Dragon costs nothing. Expect
+ * both players at 8000. */
+const struct TimedDuelLayout sScreenshotLayout_PG16TollImperialOrder APPEND_RODATA = {
+  {
+    { TD_FACEUP(IMPERIAL_ORDER), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_SET_DEF(BABY_DRAGON), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(BABY_DRAGON), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_FACEUP(TOLL), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+};

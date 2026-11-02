@@ -691,15 +691,6 @@
       "detail": "discard whole hand; draw same number"
     },
     {
-      "cardId": "CHAIN_ENERGY",
-      "era": "pregx",
-      "primary": "COST_EXTRA",
-      "blocks": [
-        "COST_EXTRA"
-      ],
-      "detail": "LP cost for both players to play from hand"
-    },
-    {
       "cardId": "CHAOS_COMMAND_MAGICIAN",
       "era": "pregx",
       "primary": "ACTIVATION_EVENT_TRIGGER",
@@ -998,15 +989,6 @@
         "TEMP_UNTIL_EOT"
       ],
       "detail": "d6 roll multiplies ATK until EOT"
-    },
-    {
-      "cardId": "GRAVEKEEPERS_SERVANT",
-      "era": "pregx",
-      "primary": "BATTLE_TIMING_TRIGGER",
-      "blocks": [
-        "BATTLE_TIMING_TRIGGER"
-      ],
-      "detail": "Spell trigger on each opp attack declaration"
     },
     {
       "cardId": "GRAVEKEEPERS_WATCHER",
@@ -1552,15 +1534,6 @@
         "LOCK_RULES"
       ],
       "detail": "skip opponent's Draw Phase"
-    },
-    {
-      "cardId": "TOLL",
-      "era": "pregx",
-      "primary": "COST_EXTRA",
-      "blocks": [
-        "COST_EXTRA"
-      ],
-      "detail": "pay LP to declare attack, both players"
     },
     {
       "cardId": "TORNADO_WALL",
@@ -8059,6 +8032,33 @@
           "WARRIOR_OF_ATLANTIS"
         ],
         "note": "HAND_IGNITION (a monster's effect activated from its owner's hand; trigger row kind ACTIVATED, code EFFECT_CODE_HAND_IGNITION, OPT by default) plus SK_DISCARD_SELF (the hand cost: the card goes to the Graveyard through the discard path). The player's A press on a hand card runs it (code_8043EF4_hooks.c PLAYER_HAND, hand_ignition.c); the AI runs it in AI_Main (HandIgnition_AiTryOne). Unblocks nothing alone: CHARM_OF_SHABTI (TEMP_UNTIL_EOT grant), GRAVEKEEPERS_WATCHER (destroy the activated Spell, NEW:DESTROY_EVENT_TARGET) and DIVINE_SERPENT_GEH (a hand trigger on another monster's destruction, LEAVE_FIELD_TRIGGER) still need more blocks."
+      },
+      {
+        "block": "ATTACK_DECLARE_LP_COST",
+        "taxonomy": "COST_EXTRA",
+        "commit": "PG16",
+        "cards_converted": [
+          "TOLL"
+        ],
+        "note": "ATTACK_COST_LP RULE flag (global, both players, param = LP per copy; the sources stack). The attack declaration pays it (TryPayAttackFieldCosts -> TryPayAttackLpCost, effect_cost_rules.c), for the player (code_8043EF4_hooks.c, both attack paths), the AI (ai_attack_hooks.c) and the attacks resumed after a trap window (draining_shield_hooks.c, call_of_the_haunted_hooks.c). The card keeps only its activation (spell_effects/toll.c). Unblocks nothing else alone: the pay-to-attack rule is the same block for any card with an attack-declaration LP cost."
+      },
+      {
+        "block": "ATTACK_DECLARE_COST",
+        "taxonomy": "BATTLE_TIMING_TRIGGER",
+        "commit": "PG16",
+        "cards_converted": [
+          "GRAVEKEEPERS_SERVANT"
+        ],
+        "note": "ATTACK_COST_MILL_OPP RULE flag (the opponent of the controller; param = cards milled from the attacker's Deck top). The attack declaration mills them and is refused when the Deck has fewer (TryPayAttackMillCost, effect_cost_rules.c). The same call sites as ATTACK_DECLARE_LP_COST. The card keeps only its activation (spell_effects/gravekeepers_servant.c)."
+      },
+      {
+        "block": "HAND_PLAY_LP_COST",
+        "taxonomy": "COST_EXTRA",
+        "commit": "PG16",
+        "cards_converted": [
+          "CHAIN_ENERGY"
+        ],
+        "note": "HAND_PLAY_COST_LP RULE flag (global, both players; param = LP per card played from the hand, per copy; the sources stack). Charged by TryPayHandPlayLpCost (effect_cost_rules.c) from the Spell activation from the hand (spell_effect_hooks.c), the hand-to-field copy (code_803F02C_hooks.c, ShouldPayHandPlayLpCostForHandToFieldCopy) and the cursor placement (code_8043EF4_hooks.c, PlaceCursorCardOnField). The card keeps only its activation (spell_effects/chain_energy.c)."
       }
     ],
     "converted": [

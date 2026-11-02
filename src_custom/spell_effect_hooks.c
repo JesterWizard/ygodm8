@@ -13,6 +13,7 @@
 #include "duel_helpers.h"
 #include "effect_system.h"
 #include "effect.h"
+#include "effect_cost_rules.h"
 #include "effect_events.h"
 #include "cyber_slash_harpie_lady.h"
 #include "field_barrier.h"
@@ -29,7 +30,6 @@ extern const u8 gCardSelectableOnce_Hook[];
 void ActivateSpellEffect(void);
 void ActivateTrapEffect(u16 lp);
 unsigned IsTrapTriggered(void);
-u8 TryPayChainEnergyCost(void);
 
 static void SetupSpellTrapOrigin(void)
 {
@@ -103,7 +103,7 @@ static void ActivateSpellEffect__Body(void)
   u8 manualTrap;
 
   if (gSpellEffectData.row1 == ACTIVE_DUELIST_HAND) {
-    if (!TryPayChainEnergyCost())
+    if (!TryPayHandPlayLpCost())
       return;
   }
 

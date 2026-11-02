@@ -120,6 +120,73 @@ u8 Effect_GlobalRuleParamMismatch(u32 rule, u16 value)
       || FieldSpellParamHit(rule, value, FALSE);
 }
 
+/* PG16 param sums: the cost rules (ATTACK_COST_LP, HAND_PLAY_COST_LP) charge param per source, so the sources add up. */
+static u16 ZoneParamForSum(const struct DuelCard *zone, u32 rule)
+{
+  if (!GlobalRuleSourceCounts(zone) || !Effect_ZoneHasRule(zone, rule))
+    return 0;
+  return Effect_CardRuleParam(zone->id);
+}
+
+static u16 RowParamSum(u8 fixedRow, u32 rule)
+{
+  u8 col;
+  u16 sum = 0;
+
+  for (col = 0; col < MAX_ZONES_IN_ROW; col++)
+    sum += ZoneParamForSum(gFixedZones[fixedRow][col], rule);
+  return sum;
+}
+
+static u16 RowParamMax(u8 fixedRow, u32 rule)
+{
+  u8 col;
+  u16 best = 0;
+  u16 param;
+
+  for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
+    param = ZoneParamForSum(gFixedZones[fixedRow][col], rule);
+    if (param > best)
+      best = param;
+  }
+  return best;
+}
+
+u16 Effect_GlobalRuleParamSum(u32 rule)
+{
+  u16 cardId = ActiveFieldSpellRuleCard();
+  u16 sum = RowParamSum(OPPONENT_BACKROW, rule) + RowParamSum(OPPONENT_MONSTER_ROW, rule)
+          + RowParamSum(PLAYER_MONSTER_ROW, rule) + RowParamSum(PLAYER_BACKROW, rule);
+
+  if (FieldSpellGivesGlobalRule(rule))
+    sum += Effect_CardRuleParam(cardId);
+  return sum;
+}
+
+/* The rows of the side that the rule restricts (the opposite side of victimFixedDuelist); the same rows as AgainstDuelist. */
+u16 Effect_GlobalRuleMaxParamAgainst(u32 rule, u8 victimFixedDuelist)
+{
+  u16 best = 0;
+  u16 param;
+
+  if (victimFixedDuelist == DUEL_PLAYER) {
+    param = RowParamMax(OPPONENT_BACKROW, rule);
+    if (param > best)
+      best = param;
+    param = RowParamMax(OPPONENT_MONSTER_ROW, rule);
+    if (param > best)
+      best = param;
+  } else if (victimFixedDuelist == DUEL_OPPONENT) {
+    param = RowParamMax(PLAYER_MONSTER_ROW, rule);
+    if (param > best)
+      best = param;
+    param = RowParamMax(PLAYER_BACKROW, rule);
+    if (param > best)
+      best = param;
+  }
+  return best;
+}
+
 u8 Effect_SpecialSummonBlockedByAttribute(u16 cardId)
 {
   struct CardInfo saved;

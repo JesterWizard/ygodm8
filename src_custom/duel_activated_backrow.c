@@ -2,10 +2,8 @@
 #include "common-chax.h"
 #include "constants/card_ids.h"
 #include "dark_snake_syndrome.h"
-#include "gravekeepers_servant.h"
 #include "kishido_spirit.h"
 #include "duel_activated_backrow.h"
-#include "toll.h"
 #include "the_dark_door.h"
 #include "pyramid_of_light.h"
 #include "mask_of_restrict.h"
@@ -25,7 +23,6 @@
 #include "future_fusion.h"
 #include "divine_sanctuary.h"
 
-u8 IsActivatedChainEnergyZone(const struct DuelCard *zone);
 u8 IsActivatedUltimateOfferingZone(const struct DuelCard *zone);
 
 u8 Duel_ZoneIsNonSelectableActivatedBackrow(const struct DuelCard *zone)
@@ -36,9 +33,8 @@ u8 Duel_ZoneIsNonSelectableActivatedBackrow(const struct DuelCard *zone)
   if (zone->id == SWORDS_OF_REVEALING_LIGHT && zone->isFaceUp == TRUE)
     return TRUE;
 
-  if (IsActivatedChainEnergyZone(zone))
-    return TRUE;
-  if (IsActivatedTollZone(zone))
+  /* PG16: Chain Energy, Toll and Gravekeeper's Servant carry only RULE flags; face-up means activated (not selectable). */
+  if ((zone->id == CHAIN_ENERGY || zone->id == TOLL || zone->id == GRAVEKEEPERS_SERVANT) && zone->isFaceUp == TRUE)
     return TRUE;
   if (IsActivatedTheDarkDoorZone(zone))
     return TRUE;
@@ -63,8 +59,6 @@ u8 Duel_ZoneIsNonSelectableActivatedBackrow(const struct DuelCard *zone)
   if (IsActivatedLevelLimitAreaBZone(zone))
     return TRUE;
   if (IsActivatedDarkSnakeSyndromeZone(zone))
-    return TRUE;
-  if (IsActivatedGravekeepersServantZone(zone))
     return TRUE;
   if (IsActivatedVengefulBogSpiritZone(zone))
     return TRUE;

@@ -25,7 +25,7 @@
 #include "aroma_gardening.h"
 #include "flavian_colosseum_of_the_gladiator_beasts.h"
 #include "lightsworn_barrier.h"
-#include "toll.h"
+#include "effect_cost_rules.h"
 #include "the_dark_door.h"
 #include "harpie_lady_phoenix_formation.h"
 #include "duel_attack_restrictions.h"

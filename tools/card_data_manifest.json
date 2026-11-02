@@ -13366,7 +13366,7 @@
         "pages": "Each player must pay 500 Life Points per card to Normal Summon, Special Summon, Set or activate cards from his/her respective hand."
       },
       "effect_texts": {
-        "popup_1": "Each player must pay 500LP per card to set or play them."
+        "popup_1": "Each player must pay 500 Life Points per card to Normal Summon, Special Summon, Set or activate cards from his/her respective hand."
       },
       "big_art": "src_custom/assets/cards/80x80/chain_energy.huff",
       "big_palette": "src_custom/assets/cards/80x80/chain_energy.gbapal",
@@ -14473,7 +14473,7 @@
         "pages": "Each player must pay 500 Life Points to declare an attack."
       },
       "effect_texts": {
-        "popup_1": "Each player must pay 500LP to declare an attack."
+        "popup_1": "Each player must pay 500 Life Points to declare an attack."
       }
     },
     {
@@ -16993,7 +16993,7 @@
         "pages": "Your opponent must send 1 card from the top of their Deck to the Graveyard to declare an attack."
       },
       "effect_texts": {
-        "popup_1": "The opponent must send 1 card from the top of their Deck to the Graveyard to attack."
+        "popup_1": "Your opponent must send 1 card from the top of their Deck to the Graveyard to declare an attack."
       }
     },
     {
