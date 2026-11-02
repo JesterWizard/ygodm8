@@ -121,9 +121,28 @@ class TestLayouts(unittest.TestCase):
         self.assertNotIn("{ KURIBOH", _layout_initializer("TheinenTheGreatSphinx"))
 
     def test_only_the_silent_and_horus_layouts_set_a_deck_top(self):
-        # B4 adds the Horus LV6 layout (playerDeckTop = Horus LV8). PHOTON_GENERATOR_UNIT (--layout 42) sets Cyber Laser Dragon.
+        # Checked by name, not by count: the layouts that set a Deck top (playerDeckTop, a non-empty trailing
+        # initializer) must be exactly the allowlist below. Silent Swordsman LV5 and Horus LV6 are the two the
+        # Deck-top work added; the others were added later with their own Deck top (see each layout's comment).
+        expected = {
+            "SilentSwordsmanLv5",
+            "HorusTheBlackFlameDragonLv6",
+            "PhotonGeneratorUnit",
+            "DestinyHeroMalicious",
+            "Sangan",
+            "GiantRat",
+            "PetenTheDarkClown",
+            "RedGadgetOptional",
+            "KnightsTitleDarkMagicianKnight",
+        }
         text = _read(LAYOUTS_C)
-        self.assertEqual(len(re.findall(r"CARD_NONE,\n  \{ [A-Z_0-9, ]+ \},", text)), 8)  # OPT2: RED_GADGET_OPTIONAL (--layout 68) sets Yellow Gadget (was 7). C1a: GIANT_RAT (--layout 53) and PETEN (--layout 54) set one too. GY_IGNITION: layout 49 (Malicious) sets playerDeckTop too. SANGAN (--layout 50) sets it (Dark Magician, Kuriboh)
+        names = []
+        for match in re.finditer(r"CARD_NONE,\n  \{ [A-Z_0-9, ]+ \},", text):
+            layouts = [m for m in re.finditer(r"const struct TimedDuelLayout sScreenshotLayout_(\w+) APPEND_RODATA", text)
+                       if m.start() < match.start()]
+            names.append(layouts[-1].group(1))
+        self.assertEqual(set(names), expected)
+        self.assertEqual(len(names), len(set(names)))  # each layout sets its Deck top once
 
     def test_every_layout_still_ends_with_its_reward_card(self):
         for name in re.findall(r"const struct TimedDuelLayout sScreenshotLayout_(\w+) APPEND_RODATA", _read(LAYOUTS_C)):

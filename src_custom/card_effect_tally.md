@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `862` effects
+- `859` effects
 
 ## Tally
 
@@ -47,7 +47,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `spell_effects` | `Level Limit Area B` | `src_custom/spell_effects/level_limit_area_b.c` |
 | `spell_effects` | `The Forceful Sentry` | `src_custom/spell_effects/the_forceful_sentry.c` |
 | `spell_effects` | `Card Destruction` | `src_custom/spell_effects/card_destruction.c` |
-| `spell_effects` | `Knight's Title` | `src_custom/spell_effects/knights_title.c` |
 | `spell_effects` | `Kishido Spirit` | `src_custom/spell_effects/kishido_spirit.c` |
 | `spell_effects` | `Creature Swap` | `src_custom/spell_effects/creature_swap.c` |
 | `spell_effects` | `Precious Cards From Beyond` | `src_custom/spell_effects/precious_cards_from_beyond.c` |
@@ -96,7 +95,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `turn_effects` | `Ectoplasmer` | `src_custom/spell_effects/ectoplasmer.c` |
 | `trap_effects` | `World Suppression` | `src_custom/trap_effects/world_suppression.c` |
 | `trap_effects` | `Self-Destruct Button` | `src_custom/trap_effects/self_destruct_button.c` |
-| `trap_effects` | `Blasting The Ruins` | `src_custom/trap_effects/blasting_the_ruins.c` |
 | `trap_effects` | `Solemn Wishes` | `src_custom/trap_effects/solemn_wishes.c` |
 | `trap_effects` | `Coffin Seller` | `src_custom/trap_effects/coffin_seller.c` |
 | `turn_effects` | `Imperial Order` | `src_custom/trap_effects/imperial_order.c` |
@@ -847,7 +845,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Jowls of Dark Demise` | `src_custom/activated_effects/jowls_of_dark_demise.c` |
 | `spell_effects` | `The Flute of Summoning Dragon` | `src_custom/spell_effects/the_flute_of_summoning_dragon.c` |
 | `spell_effects` | `Vengeful Bog Spirit` | `src_custom/spell_effects/vengeful_bog_spirit.c` |
-| `activated_effects` | `Amazoness Archer` | `src_custom/activated_effects/amazoness_archer.c` |
 || `activated_effects` | `Elemental HERO Bubbleman` | `src_custom/activated_effects/elemental_hero_bubbleman.c` |
 || `card_passives` | `Elemental HERO Wildheart` | `src_custom/card_passives/tyrant_dragon.c` |
 || `battle_effects` | `Harpie Lady 2` | `src_custom/battle_effects/harpie_lady_2.c` |

@@ -8068,6 +8068,15 @@
           "MAD_SWORD_BEAST"
         ],
         "note": "Converted to a RULE entry with PIERCING, no new block: the engine rule (ApplySimplePiercersBattleEffect) already pierces only attacks on defending monsters, so the RULE row is the whole effect. The legacy battle_effects/mad_sword_beast.c, include/mad_sword_beast.h and its battle_damage_hooks.c call are removed; keeping both would deal the piercing damage twice."
+      },
+      {
+        "commit": "uncommitted (PG2)",
+        "cards_converted": [
+          "AMAZONESS_ARCHER",
+          "KNIGHTS_TITLE",
+          "BLASTING_THE_RUINS"
+        ],
+        "note": "Converted with no new block: Amazoness Archer is an IGNITION row (SK_TRIBUTE count 2 pick, then SK_CHANGE_LP OPP -1200; the tribute gate refuses with fewer than 2 monsters, so the COST_EXTRA all-or-nothing block is covered by SK_TRIBUTE's gate). Knight's Title is an ACTIVATE SPELL row (SK_TRIBUTE of a face-up Dark Magician, then SK_SPECIAL_SUMMON from HAND, DECK, GRAVEYARD) on the existing special-summon path; the Dark Magician Knight restriction is not expressed by any block and is not enforced in C today. Blasting the Ruins is an ACTIVATE TRAP row (SK_REQUIRE gy_min 30, then SK_CHANGE_LP OPP -3000) on the manual-Trap path (card data spellEffect 2). The legacy spell_effects/knights_title.c, trap_effects/blasting_the_ruins.c, activated_effects/amazoness_archer.c, their headers, the Archer cursor states and the Blasting turn-start calls are removed."
       }
     ],
     "notes": "The cards listed under a built block are converted, but other cards in that block's family may still be blocked by another block; see the README section \"Building blocks pass (2026-11-01)\"."

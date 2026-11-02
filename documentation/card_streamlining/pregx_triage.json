@@ -9,11 +9,11 @@
  },
  {
   "const": "AMAZONESS_ARCHER",
-  "status": "BLOCKED",
-  "batch": null,
-  "commit": null,
-  "missing": "SK_TRIBUTE_EXACT: an all-or-nothing tribute of 2 monsters. SK_TRIBUTE has no exact form (exact is only on SK_BANISH/SK_DISCARD) and no key counts the monsters you control, so with one monster the first tribute is paid and the 1200 damage still runs.",
-  "deviation": null
+  "status": "CONVERTED",
+  "batch": "PG2",
+  "commit": "PG2",
+  "missing": null,
+  "deviation": "none"
  },
  {
   "const": "AMPHIBIOUS_BUGROTH_MK_3",
@@ -1185,11 +1185,11 @@
  },
  {
   "const": "KNIGHTS_TITLE",
-  "status": "BLOCKED",
-  "batch": null,
-  "commit": null,
-  "missing": "SS_ZONE_FALLBACK: SK_SPECIAL_SUMMON takes one source zone and two steps would summon twice, so the 'hand, else Deck, else Graveyard' priority needs an ordered fallback that does not exist.",
-  "deviation": null
+  "status": "CONVERTED",
+  "batch": "PG2",
+  "commit": "PG2",
+  "missing": null,
+  "deviation": "Dark Magician Knight's 'cannot be Special Summoned by other ways' is not enforced: no C code refuses its other Special Summons (Monster Reborn and similar can still summon it), as before the conversion. Knight's Title itself is the skeleton SK_SPECIAL_SUMMON."
  },
  {
   "const": "MAGE_POWER",
@@ -1545,11 +1545,11 @@
  },
  {
   "const": "BLASTING_THE_RUINS",
-  "status": "BLOCKED",
-  "batch": null,
-  "commit": null,
-  "missing": "TRAP_MANUAL_ACTIVATE: a Trap ACTIVATE row is only dispatched from ActivateTrapEffect__Replacement via IsTrapTriggered; a non-attack Trap row is never selected (trap_effect_hooks.c:70-81, effect.c:437/471). Legacy kept.",
-  "deviation": null
+  "status": "CONVERTED",
+  "batch": "PG2",
+  "commit": "PG2",
+  "missing": null,
+  "deviation": "none"
  },
  {
   "const": "BLAST_HELD_BY_A_TRIBUTE",

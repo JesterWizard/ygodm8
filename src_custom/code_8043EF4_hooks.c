@@ -109,7 +109,6 @@
 #include "chain_summoning.h"
 #include "effect_events.h"
 #include "effect_skeleton.h"
-#include "amazoness_archer.h"
 #include "creature_swap.h"
 #include "tribute_doll.h"
 #include "r_righteous_justice.h"
@@ -1944,10 +1943,6 @@ void HandleAButtonAction__Replacement(void)
     case DUEL_CURSOR_ECTOPLASMER_TARGET:
       TrySelectEctoplasmerTarget();
       break;
-    case DUEL_CURSOR_AMAZONESS_ARCHER_TRIBUTE1:
-    case DUEL_CURSOR_AMAZONESS_ARCHER_TRIBUTE2:
-      TrySelectAmazonessArcherTarget();
-      break;
     case DUEL_CURSOR_HARPIES_PET_BABY_DRAGON_TARGET:
       TrySelectHarpiesPetBabyDragonTarget();
       break;
@@ -2002,8 +1997,6 @@ void HandleBButtonAction__Replacement(void)
     case DUEL_CURSOR_MAN_THRO_TRO_TARGET:
     case DUEL_CURSOR_ECTOPLASMER_TARGET:
     case DUEL_CURSOR_YUBEL_TRIBUTE_TARGET:
-    case DUEL_CURSOR_AMAZONESS_ARCHER_TRIBUTE1:
-    case DUEL_CURSOR_AMAZONESS_ARCHER_TRIBUTE2:
       PlayMusic(SFX_FORBIDDEN);
       WaitForVBlank();
       break;

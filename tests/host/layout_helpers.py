@@ -145,3 +145,44 @@ def rule_rows(text: str) -> list[str]:
     body_end = text.index("};", start)
     body = text[start:body_end]
     return [line for line in body.splitlines() if re.match(r"^\s*\{ (?!CARD_NONE,)\w+,", line)]
+
+
+_FILTER_ROW_LINE_RE = re.compile(r"^\s*\{ (.*) \}, /\* (\d+) \*/\s*$")
+
+
+def filter_rows(table_text: str) -> dict:
+    """The sEffectFilters rows of a generated table: index (from the /* N */ comment) -> the row's 15 fields as text.
+    Fields: 0 cardKind, 1 flags, 2 type, 3 attribute, 4 color, 5 levelMin, 6 levelMax, 7 atkMin, 8 atkMax, 9 defMin,
+    10 defMax, 11 cardId, 12 typeMask, 13 idSet, 14 nameContains (a sEffectFilterName<N> symbol or NULL)."""
+    start = table_text.index("static const struct EffectFilter sEffectFilters[")
+    block = table_text[start:table_text.index("\n};", start)]
+    rows = {}
+    for line in block.split("\n"):
+        match = _FILTER_ROW_LINE_RE.match(line)
+        if match:
+            rows[int(match.group(2))] = [field.strip() for field in match.group(1).split(", ")]
+    return rows
+
+
+def filter_name(table_text: str, row: list) -> str | None:
+    """The nameContains string of a filter row (None when the row has no name)."""
+    symbol = row[14]
+    if symbol == "NULL":
+        return None
+    match = re.search(r'static const char %s\[\][^=]*= "([^"]*)";' % re.escape(symbol), table_text)
+    if match is None:
+        raise AssertionError(f"no string for {symbol}")
+    return match.group(1)
+
+
+def step_filter_index(table_text: str, prefix: str, block: str | None = None) -> int:
+    """The filter index of the single generated step whose text starts with `prefix` (everything up to the filter column).
+    The step's last column is its filter index; prefix must end just before it. With `block` (a steps symbol such as
+    "sMILUS_RADIANTSteps"), only that EffectScriptStep array is searched, for prefixes shared by several cards."""
+    if block is not None:
+        start = table_text.index(f"static const struct EffectScriptStep {block}[]")
+        table_text = table_text[start:table_text.index("};", start)]
+    hits = [line.strip() for line in table_text.split("\n") if line.strip().startswith(prefix)]
+    if len(hits) != 1:
+        raise AssertionError(f"{len(hits)} steps start with {prefix!r}, expected one")
+    return int(hits[0][len(prefix):].split()[0])

@@ -64,7 +64,6 @@ extern u8 CanActivateHARPIE_LADY_PHOENIX_FORMATION(void);
 extern u8 CanActivateILLUSION_MAGIC(void);
 extern u8 CanActivateINFERNO_FIRE_BLAST(void);
 extern u8 CanActivateINSECT_IMITATION(void);
-extern u8 CanActivateKnightsTitle(void);
 extern u8 CanActivateLEVEL_TUNING(void);
 extern u8 CanActivateLIGHTNING_STORM(void);
 extern u8 CanActivateMAGICAL_DIMENSION(void);
@@ -152,7 +151,6 @@ static const struct SpellActivationGateEntry sSpellActivationGates[] __attribute
   { ILLUSION_MAGIC, CanActivateILLUSION_MAGIC, TRUE },
   { INFERNO_FIRE_BLAST, CanActivateINFERNO_FIRE_BLAST, TRUE },
   { INSECT_IMITATION, CanActivateINSECT_IMITATION, TRUE },
-  { KNIGHTS_TITLE, CanActivateKnightsTitle, TRUE },
   { LEVEL_TUNING, CanActivateLEVEL_TUNING, TRUE },
   { LIGHTNING_STORM, CanActivateLIGHTNING_STORM, TRUE },
   { MAGICAL_DIMENSION, CanActivateMAGICAL_DIMENSION, TRUE },

@@ -1446,7 +1446,7 @@
     .type = TYPE_TRAP,
     .color = TRAP_CARD,
     .monsterEffect = 0,
-    .spellEffect = 0,
+    .spellEffect = 2,
     .trapEffect = 0,
     .password = {2, 1, 4, 6, 6, 3, 2, 6},
     .description = gDescription_BlastingTheRuins,

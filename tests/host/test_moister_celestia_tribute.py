@@ -18,6 +18,7 @@ import json
 import re
 import unittest
 from pathlib import Path
+from tests.host.layout_helpers import filter_name, filter_rows, step_filter_index  # noqa: E402
 from tests.host.layout_helpers import (  # noqa: E402
     define_value,
     registry_rows,
@@ -122,7 +123,8 @@ class GeneratedTests(unittest.TestCase):
     def test_moister_steps_are_generated(self):
         text = _read(TABLE_INC)
         self.assertIn("static const struct EffectScriptStep sMOISTER_CREATURESteps[]", text)
-        self.assertIn("{ EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_OPP, EFFECT_ZONE_SPELL_TRAP, EFFECT_COUNT_ALL, 0, 45 },", text)
+        index = step_filter_index(text, "{ EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_OPP, EFFECT_ZONE_SPELL_TRAP, EFFECT_COUNT_ALL, 0, ", "sMOISTER_CREATURESteps")
+        self.assertEqual(filter_rows(text)[index][0], "EFFECT_FILTER_KIND_SPELL_OR_TRAP")
 
     def test_moister_row_renders_summon_mode_tribute_with_three_tributes(self):
         # summonMode = TRIBUTE (0x02) + 3 << 6 = 194; no tributed_filter, so the eventFilter is 0.

@@ -15,6 +15,7 @@ import subprocess
 import sys
 import unittest
 from pathlib import Path
+from tests.host.layout_helpers import filter_name, filter_rows, step_filter_index  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 GENERATOR = ROOT / "tools" / "generate_effect_scripts.py"
@@ -75,9 +76,15 @@ class TestEncoding(unittest.TestCase):
         self.assertIn("{ EFFECT_SCRIPT_SK_CHANGE_LP, EFFECT_WHO_SELF, EFFECT_LP_HALF, 0, 0, 0 },", lines)
 
     def test_tribute_has_count_one_and_optional_pick_and_filter(self):
-        lines = _lines(_activate([{"op": "SK_TRIBUTE", "filter": {"card_kind": "MONSTER"}, "pick": True}]))
-        self.assertEqual([l for l in lines if "SK_TRIBUTE" in l],
-                         ["{ EFFECT_SCRIPT_SK_TRIBUTE, EFFECT_WHO_SELF, EFFECT_STEP_PICK, 1, 0, 1 },"])
+        entry = _activate([{"op": "SK_TRIBUTE", "filter": {"card_kind": "MONSTER"}, "pick": True}])
+        lines = _lines(entry)
+        tributes = [l for l in lines if "SK_TRIBUTE" in l]
+        self.assertEqual(len(tributes), 1)
+        self.assertTrue(tributes[0].startswith("{ EFFECT_SCRIPT_SK_TRIBUTE, EFFECT_WHO_SELF, EFFECT_STEP_PICK, 1, 0, "))
+        # The filter is found in the rendered filter table by its content (MONSTER), not by its number.
+        table = GEN.render_scripts_table([dict(entry)], "costs test")
+        row = filter_rows(table)[step_filter_index(table, "{ EFFECT_SCRIPT_SK_TRIBUTE, EFFECT_WHO_SELF, EFFECT_STEP_PICK, 1, 0, ")]
+        self.assertEqual(row[0], "EFFECT_FILTER_KIND_MONSTER")
         lines = _lines(_activate([{"op": "SK_TRIBUTE"}]))
         self.assertIn("{ EFFECT_SCRIPT_SK_TRIBUTE, EFFECT_WHO_SELF, 0, 1, 0, 0 },", lines)
 

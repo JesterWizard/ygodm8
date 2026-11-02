@@ -20,6 +20,7 @@ import subprocess
 import sys
 import unittest
 from pathlib import Path
+from tests.host.layout_helpers import filter_name, filter_rows, step_filter_index  # noqa: E402
 from tests.host.layout_helpers import (  # noqa: E402
     layout_number,
     tally_rows,
@@ -166,8 +167,8 @@ class GeneratedTableTests(unittest.TestCase):
         self.assertIn("{ EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_OPP, EFFECT_ZONE_DECK, 1, EFFECT_WHO_OPP, ", self.table)
         self.assertIn("{ EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_GRAVEYARD, 1, EFFECT_WHO_OPP, ",
                       self.table)
-        self.assertIn("{ EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_DECK, 1, EFFECT_WHO_SELF, 28 },",
-                      self.table)
+        index = step_filter_index(self.table, "{ EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_DECK, 1, EFFECT_WHO_SELF, ", "sSKILLED_DARK_MAGICIAN_2Steps")
+        self.assertEqual(filter_rows(self.table)[index][11], "DARK_MAGICIAN")  # the filter is the card id DARK_MAGICIAN
 
     def test_registry_rows_use_the_trigger_guards(self):
         expected = {

@@ -1926,3 +1926,145 @@ const struct TimedDuelLayout sScreenshotLayout_MadSwordBeastPiercing APPEND_RODA
   2,
   CARD_NONE,
 };
+
+/* AMAZONESS ARCHER TRIBUTE (--layout 71): Archer (ATK 1400, Level 4) is face-up in the player's monster row (col 0) with
+ * Kuriboh (col 1) and Summoned Skull (col 2). Nothing in either Graveyard or hand. Input: A on the Archer, the Ignition
+ * effect, then the cursor picks two tributes (Kuriboh, then Summoned Skull). Expect both tributes in the player's GY,
+ * the Archer still face-up, and the opponent at 6800 LP (8000 - 1200). */
+const struct TimedDuelLayout sScreenshotLayout_AmazonessArcherTribute APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(AMAZONESS_ARCHER), TD_ATK(KURIBOH), TD_ATK(SUMMONED_SKULL), TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+};
+
+/* AMAZONESS ARCHER ALONE (--layout 75): the Archer is the only monster the player controls, so it cannot be activated: the
+ * Tribute gate needs two monsters and the Archer may not be its own second tribute if it is the only one. Expect the
+ * Ignition effect to be refused (no cursor, no damage, 8000 LP for both). */
+const struct TimedDuelLayout sScreenshotLayout_AmazonessArcherAlone APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(AMAZONESS_ARCHER), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+};
+
+/* KNIGHT'S TITLE (--layout 72): Knight's Title is face-up in the player's hand. A face-up Dark Magician is in the player's
+ * monster row (col 0); Dark Magician Knight is on top of the player's Deck (playerDeckTop). Kuriboh (opponent, col 0) is a
+ * target for the Dark Magician Knight's ON_SUMMON. Input: A on Knight's Title, Activate. Expect Dark Magician sent to the GY
+ * (the tribute), Dark Magician Knight Special Summoned from the Deck into col 0, then its own ON_SUMMON destroy pick (cursor
+ * on the field: Kuriboh or the Knight itself). */
+const struct TimedDuelLayout sScreenshotLayout_KnightsTitleDarkMagicianKnight APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(KURIBOH), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(DARK_MAGICIAN), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_FACEUP(KNIGHTS_TITLE), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+  { DARK_MAGICIAN_KNIGHT, CARD_NONE, CARD_NONE },
+};
+
+/* BLASTING THE RUINS, 30 cards (--layout 73): Blasting the Ruins is Set in the player's backrow (col 0). The player's
+ * Graveyard holds 30 cards (graveyard[0], Kuriboh filler), which meets "30 or more cards in your Graveyard". Input: A on the
+ * Set card, Activate. Expect the opponent at 5000 LP (8000 - 3000). */
+const struct TimedDuelLayout sScreenshotLayout_BlastingTheRuinsGy30 APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_SET(BLASTING_THE_RUINS), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    {
+    KURIBOH, KURIBOH, KURIBOH, KURIBOH, KURIBOH, KURIBOH, KURIBOH, KURIBOH, KURIBOH, KURIBOH,
+    KURIBOH, KURIBOH, KURIBOH, KURIBOH, KURIBOH, KURIBOH, KURIBOH, KURIBOH, KURIBOH, KURIBOH,
+    KURIBOH, KURIBOH, KURIBOH, KURIBOH, KURIBOH, KURIBOH, KURIBOH, KURIBOH, KURIBOH, KURIBOH,
+    },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+};
+
+/* BLASTING THE RUINS, 29 cards (--layout 74): the same board as layout 73 with one card fewer in the player's Graveyard
+ * (29). The activation gate refuses (Blasting cannot be activated with fewer than 30 cards in your GY): expect no LP change. */
+const struct TimedDuelLayout sScreenshotLayout_BlastingTheRuinsGy29 APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_SET(BLASTING_THE_RUINS), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    {
+    KURIBOH, KURIBOH, KURIBOH, KURIBOH, KURIBOH, KURIBOH, KURIBOH, KURIBOH, KURIBOH, KURIBOH,
+    KURIBOH, KURIBOH, KURIBOH, KURIBOH, KURIBOH, KURIBOH, KURIBOH, KURIBOH, KURIBOH, KURIBOH,
+    KURIBOH, KURIBOH, KURIBOH, KURIBOH, KURIBOH, KURIBOH, KURIBOH, KURIBOH, KURIBOH,
+    },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+};
+

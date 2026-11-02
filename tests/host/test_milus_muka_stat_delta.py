@@ -16,6 +16,7 @@ import json
 import re
 import unittest
 from pathlib import Path
+from tests.host.layout_helpers import filter_name, filter_rows, step_filter_index  # noqa: E402
 from tests.host.layout_helpers import (  # noqa: E402
     define_value,
     registry_rows,
@@ -107,8 +108,13 @@ class GeneratedTests(unittest.TestCase):
     def test_milus_steps_are_generated(self):
         text = _read(TABLE_INC)
         self.assertIn("static const struct EffectScriptStep sMILUS_RADIANTSteps[]", text)
-        self.assertIn("{ EFFECT_SCRIPT_SK_STAT_DELTA, EFFECT_WHO_BOTH, EFFECT_STAT_DELTA_ATK, 0, 500, 174 },", text)  # IV1 adds the Arcana Force filter before it (was 173)
-        self.assertIn("{ EFFECT_SCRIPT_SK_STAT_DELTA, EFFECT_WHO_BOTH, EFFECT_STAT_DELTA_ATK, 0, -400, 26 },", text)
+        # Each step's filter is found by its content (MONSTER with the named ATTRIBUTE), not by its table number.
+        for sign, attribute in (("500", "ATTRIBUTE_EARTH"), ("-400", "ATTRIBUTE_WIND")):
+            index = step_filter_index(text, "{ EFFECT_SCRIPT_SK_STAT_DELTA, EFFECT_WHO_BOTH, EFFECT_STAT_DELTA_ATK, 0, %s, " % sign,
+                                      "sMILUS_RADIANTSteps")
+            row = filter_rows(text)[index]
+            self.assertEqual(row[0], "EFFECT_FILTER_KIND_MONSTER")
+            self.assertEqual(row[3], attribute)
 
     def test_muka_steps_are_generated(self):
         text = _read(TABLE_INC)

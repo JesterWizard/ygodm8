@@ -33,7 +33,6 @@ REGISTRY_INC = ROOT / "src_custom" / "generated" / "effect_registry.inc"
 PERM_HOOKS = ROOT / "src_custom" / "permanent_effect_hooks.c"
 CURSOR_HOOKS = ROOT / "src_custom" / "code_8043EF4_hooks.c"
 CHAOS_CMD = ROOT / "src_custom" / "card_passives" / "chaos_command_magician.c"
-KNIGHTS_TITLE = ROOT / "src_custom" / "spell_effects" / "knights_title.c"
 TALLY_MD = ROOT / "src_custom" / "card_effect_tally.md"
 MISSING_BLOCKS = ROOT / "documentation" / "card_streamlining" / "missing_blocks.json"
 MECH_TABLE = ROOT / "src_custom" / "debug" / "debug_menu_mechanics_table.inc"
@@ -174,14 +173,10 @@ class DarkMagicianKnightMobiusSummonTests(unittest.TestCase):
             self.assertNotIn("dark_magician_knight.h", _read(rel))
             self.assertNotIn("mobius_the_frost_monarch.h", _read(rel))
 
-    def test_knights_title_summon_is_special_and_keeps_the_restriction(self):
-        text = _read(KNIGHTS_TITLE)
-        # Every Knight's Title path goes through Duel_DefaultSpecialSummonOpts, whose mode is a special face-up summon,
-        # so PlaceMonsterFromId emits ON_SUMMON with EFFECT_SUMMON_SPECIAL (duel_helpers.c SummonModeBitsFor).
-        self.assertIn("struct DuelSummonOpts opts = Duel_DefaultSpecialSummonOpts(FALSE);", text)
-        self.assertIn("Duel_SpecialSummonFromHand(ACTIVE_DUELIST, DARK_MAGICIAN_KNIGHT, IsDarkMagicianKnight, opts)", text)
-        self.assertIn("Duel_SpecialSummonFromDeck(ACTIVE_DUELIST, DARK_MAGICIAN_KNIGHT, opts)", text)
-        self.assertIn("Duel_SpecialSummonFromGrave(ACTIVE_DUELIST, DARK_MAGICIAN_KNIGHT, opts)", text)
+    def test_knights_title_summon_is_special_and_its_c_is_gone(self):
+        # PG2: Knight's Title is a skeleton row (SK_SPECIAL_SUMMON), so its C file is removed. The summon is still a special
+        # summon (Duel_DefaultSpecialSummonOpts, EFFECT_SUMMON_SPECIAL in duel_helpers.c SummonModeBitsFor).
+        self.assertFalse((ROOT / "src_custom" / "spell_effects" / "knights_title.c").exists())
         helpers = _read(ROOT / "src_custom" / "duel_helpers.c")
         self.assertIn("if (SummonModeIsSpecial(opts->mode)) {", helpers)
         self.assertIn("return EFFECT_SUMMON_SPECIAL;", helpers)

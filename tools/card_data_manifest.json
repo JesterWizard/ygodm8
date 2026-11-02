@@ -15471,7 +15471,7 @@
       "type": "TYPE_TRAP",
       "color": "TRAP_CARD",
       "monsterEffect": 0,
-      "spellEffect": 0,
+      "spellEffect": 2,
       "trapEffect": 0,
       "cost": 150,
       "password": [2, 1, 4, 6, 6, 3, 2, 6],
@@ -15480,10 +15480,7 @@
         "pages": "You can only activate this card if there are 30 or more cards in your Graveyard. Inflict 3000 points of damage to your opponent's Life Points."
       },
       "effect_texts": {
-        "popup_1": [
-          "You have 10 or fewer cards in your deck.",
-          "Your opponent takes 3000 LP damage."
-        ]
+        "popup_1": "You can only activate this card if there are 30 or more cards in your Graveyard. Inflict 3000 points of damage to your opponent's Life Points."
       }
     },
     {
@@ -17043,7 +17040,7 @@
         "pages": "Tribute 1 face-up Dark Magician; Special Summon 1 Dark Magician Knight from your hand, Deck or Graveyard."
       },
       "effect_texts": {
-        "popup_1": "Tribute 1 Dark Magician to Special Summon 1 Dark Magician Knight from your hand, Deck or Graveyard."
+        "popup_1": "Tribute 1 face-up Dark Magician; Special Summon 1 Dark Magician Knight from your hand, Deck or Graveyard."
       }
     },
     {

@@ -128,7 +128,6 @@ extern void EffectINSTANT_NEO_SPACE(void);
 extern void EffectJamBreedingMachine(void);
 extern void EffectKaiserColosseum(void);
 extern void EffectKishidoSpirit(void);
-extern void EffectKnightsTitle(void);
 extern void EffectLEMURIA_THE_FORGOTTEN_CITY(void);
 extern void EffectLevelLimitAreaB(void);
 extern void EffectLEVEL_TUNING(void);

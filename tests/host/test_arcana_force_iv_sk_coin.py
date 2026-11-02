@@ -16,6 +16,7 @@ import json
 import re
 import unittest
 from pathlib import Path
+from tests.host.layout_helpers import filter_name, filter_rows, step_filter_index  # noqa: E402
 from tests.host.layout_helpers import (  # noqa: E402
     symbols_from,
 )
@@ -85,10 +86,14 @@ class GeneratedTests(unittest.TestCase):
         text = _read(TABLE_INC)
         self.assertIn("static const struct EffectScriptStep sARCANA_FORCE_IV_THE_EMPERORSteps[]", text)
         self.assertIn("{ EFFECT_SCRIPT_SK_COIN, 1, 0, 0, 0, 0 },", text)  # tails 1 step, heads 1 step (a1 = 0)
-        self.assertIn("{ EFFECT_SCRIPT_SK_STAT_DELTA, EFFECT_WHO_SELF, EFFECT_STAT_DELTA_ATK | EFFECT_STAT_DELTA_LASTING, 0, 500, 160 },",
-                      text)
-        self.assertIn("{ EFFECT_SCRIPT_SK_STAT_DELTA, EFFECT_WHO_SELF, EFFECT_STAT_DELTA_ATK | EFFECT_STAT_DELTA_LASTING, 0, -500, 160 },",
-                      text)
+        # The filter is found by its content (a MONSTER filter named "Arcana Force"), not by its table number.
+        for sign in ("500", "-500"):
+            index = step_filter_index(text, "{ EFFECT_SCRIPT_SK_STAT_DELTA, EFFECT_WHO_SELF, EFFECT_STAT_DELTA_ATK | "
+                                            "EFFECT_STAT_DELTA_LASTING, 0, %s, " % sign,
+                                            "sARCANA_FORCE_IV_THE_EMPERORSteps")
+            row = filter_rows(text)[index]
+            self.assertEqual(row[0], "EFFECT_FILTER_KIND_MONSTER")
+            self.assertEqual(filter_name(text, row), "Arcana Force")
 
     def test_iv_registry_row_is_an_on_summon_trigger(self):
         text = _read(REGISTRY_INC)

@@ -138,3 +138,13 @@
                            sShot_Title_CyberPhoenixOptionalAi, NULL, NULL, CARD_NONE)
   MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_MadSwordBeastPiercing, DUELIST_TRISTAN_092,
                            sShot_Title_MadSwordBeastPiercing, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_AmazonessArcherTribute, DUELIST_TRISTAN_092,
+                           sShot_Title_AmazonessArcherTribute, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_KnightsTitleDarkMagicianKnight, DUELIST_TRISTAN_092,
+                           sShot_Title_KnightsTitleDarkMagicianKnight, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_BlastingTheRuinsGy30, DUELIST_TRISTAN_092,
+                           sShot_Title_BlastingTheRuinsGy30, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_BlastingTheRuinsGy29, DUELIST_TRISTAN_092,
+                           sShot_Title_BlastingTheRuinsGy29, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_AmazonessArcherAlone, DUELIST_TRISTAN_092,
+                           sShot_Title_AmazonessArcherAlone, NULL, NULL, CARD_NONE)

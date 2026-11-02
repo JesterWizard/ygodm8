@@ -19,7 +19,6 @@
 #include "call_of_the_haunted.h"
 #include "effect_skip_draw.h"
 #include "self_destruct_button.h"
-#include "blasting_the_ruins.h"
 #include "angels_tear.h"
 #include "yata_garasu.h"
 #include "yowie.h"
@@ -235,7 +234,6 @@ static bool8 RunDuelTurnLoop(void) {
     if (!Effect_GlobalRuleLocks(EFFECT_RULE_NO_TRAPS, CARD_NONE)) {
     TryActivateCallOfTheHauntedOnOpponentTurnStart();
     TryActivateSelfDestructButtonOnOpponentTurnStart();
-    TryActivateBlastingTheRuinsOnOpponentTurnStart();
     TryActivateAngelsTearOnOpponentTurnStart();
     }
     if (IsDuelOver() == TRUE)

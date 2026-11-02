@@ -1162,6 +1162,24 @@
         "note": "B3b: during your Standby Phase, inflict 500 damage to your opponent (per face-up copy)."
       }
     ],
+    "AMAZONESS_ARCHER": [
+      {
+        "entry": "IGNITION",
+        "note": "PG2: 'You can Tribute 2 monsters; inflict 1200 damage to your opponent.' An IGNITION monster effect (opt false: the player already chooses to activate it). SK_TRIBUTE count 2 with pick (the cursor picks each tribute; the AI keeps the automatic choice), no filter, so any two monsters the controller controls, the Archer itself included, as the legacy code allowed. The tribute gate needs two tributable monsters, so with fewer the activation is refused and nothing is sent. Then SK_CHANGE_LP who OPP, amount -1200. Replaces the legacy activated_effects/amazoness_archer.c, its include/amazoness_archer.h, the monster_effect_hooks.c dispatch and battle-position exemptions, and the two cursor states DUEL_CURSOR_AMAZONESS_ARCHER_TRIBUTE1/2 with their handlers in code_8043EF4_hooks.c."
+      }
+    ],
+    "KNIGHTS_TITLE": [
+      {
+        "entry": "ACTIVATE",
+        "note": "PG2: 'Tribute 1 face-up Dark Magician; Special Summon 1 Dark Magician Knight from your hand, Deck or Graveyard.' SK_TRIBUTE of a face-up Dark Magician (no pick: the tribute is automatic, the lowest-ATK match as the legacy code took the first column), then SK_SPECIAL_SUMMON of Dark Magician Knight from the HAND, DECK and GRAVEYARD (one zone, in that fixed order; the player does not pick the zone). The gate checks every step before anything runs, so with no face-up Dark Magician, or no Dark Magician Knight in any of those zones, nothing is sent. The Dark Magician Knight 'cannot be Special Summoned by other ways' restriction is not enforced in C today (no code refuses other Special Summons of it); see documentation/card_streamlining/pregx_triage.json. Replaces the legacy spell_effects/knights_title.c EffectKnightsTitle body (its CanActivate gate and tribute/summon helpers)."
+      }
+    ],
+    "BLASTING_THE_RUINS": [
+      {
+        "entry": "ACTIVATE",
+        "note": "PG2: 'You can only activate this card if there are 30 or more cards in your Graveyard. Inflict 3000 points of damage to your opponent's Life Points.' A TRAP ACTIVATE row (card data spellEffect 2, the manual-Trap path). SK_REQUIRE who SELF gy_min 30 is the activation gate (the card cannot be activated with fewer than 30 cards in the controller's Graveyard), then SK_CHANGE_LP who OPP amount -3000. Not optional: the player chooses to activate it. The legacy trap_effects/blasting_the_ruins.c fired automatically when the Deck had 10 or fewer cards and is removed, with its call sites in duel_main_hooks.c and continuous_trap_turn_start.c."
+      }
+    ],
     "MAD_SWORD_BEAST": [
       {
         "entry": "RULE",
@@ -2174,7 +2192,7 @@
     "DARK_MAGICIAN_KNIGHT": [
       {
         "entry": "ON_SUMMON",
-        "note": "C1b: Special Summoned (summon_mode SPECIAL; Knight's Title is the only way the approved text allows, and that restriction stays in C, knights_title.c). When Special Summoned: SK_DESTROY who BOTH, zone FIELD, count 1, pick. The target is any card on the field, the Knight itself included (no exclude_self), as the text says; the human picks with the cursor, the AI keeps the automatic choice (highest-ATK monster first). Not optional and no OPT flag: the text has no once-per-turn clause. Replaces the legacy permanent_effects/dark_magician_knight.c, its sPermanentEffectOverrides row, the cursor state DUEL_CURSOR_DARK_MAGICIAN_KNIGHT_TARGET and its try/cancel handlers."
+        "note": "C1b: Special Summoned (summon_mode SPECIAL; Knight's Title is the only way the approved text allows. The \"only by Knight's Title\" Special Summon restriction is not enforced (open follow-up).) When Special Summoned: SK_DESTROY who BOTH, zone FIELD, count 1, pick. The target is any card on the field, the Knight itself included (no exclude_self), as the text says; the human picks with the cursor, the AI keeps the automatic choice (highest-ATK monster first). Not optional and no OPT flag: the text has no once-per-turn clause. Replaces the legacy permanent_effects/dark_magician_knight.c, its sPermanentEffectOverrides row, the cursor state DUEL_CURSOR_DARK_MAGICIAN_KNIGHT_TARGET and its try/cancel handlers."
       }
     ],
     "MOBIUS_THE_FROST_MONARCH": [

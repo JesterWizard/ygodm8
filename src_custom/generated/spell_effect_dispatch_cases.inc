@@ -386,9 +386,6 @@
     case KISHIDO_SPIRIT:
       EffectKishidoSpirit();
       return;
-    case KNIGHTS_TITLE:
-      EffectKnightsTitle();
-      return;
     case LEMURIA_THE_FORGOTTEN_CITY:
       EffectLEMURIA_THE_FORGOTTEN_CITY();
       return;
