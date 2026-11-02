@@ -711,6 +711,14 @@ Spell Counters are a number kept for each **monster zone**, in EWRAM as `gEffect
 - **Targets.** `TURN` takes `who`, `count`, `filter`, `pick` and `include_face_down` as `TEMP` does, and is accepted on `target: ATTACKER` and `target: EVENT` steps too. `SELF_TURN` takes no `who` or `count`, and no `pick`, as `SELF_TEMP` does.
 - **Not covered.** A card effect that resets one zone's `tempStage` (`ResetTempStage`) drops that boost until the next scan, which re-applies the entry.
 
+#### Flag width (64 bits)
+
+Every RULE mask is a `u64`: the `rules` fields of `EffectRuleRow`, `EffectGrantRow`, `EffectEquipRow` and `EffectBinding`, and the mask parameters of the `Effect_*Rule*` readers. Bits 0..30 stay enum members of `enum EffectRule` (`include/effect.h`), so their names and values are unchanged. Bit 31 and up are `#define EFFECT_RULE_X ((u64)1 << n)` below the enum: ISO C wants an enumerator to fit `int`, and a bit-31 enumerator is negative and sign-extends into the high word (checked with agbcc: `enum { B = 1 << 31 }` read as a `u64` gives `0xFFFFFFFF80000000`). agbcc would accept a 64-bit enumerator, but the define keeps the header standard C. The generator (`check_rule_enum`) checks it: each manifest RULE name must be one of the two forms, enum values must stay below bit 31, and define bits must be 31..63.
+
+Why 64 bits and not a second word: agbcc compiles `unsigned long long` (checked with the project's CFLAGS). Constant masks fold, and only a variable 64-bit shift calls `__ashldi3` from libgcc. A second `rules2` word would have doubled every reader and every row for no gain.
+
+`SK_BIND` and `SK_EQUIP` steps cannot hold the mask in `s0`, which is 32 bits. Their `s0` is an index into the generated `sEffectStepRuleMasks` (a `u64` table in `effect_scripts_table.inc`), and `EffectStep_RuleMask(step)` returns the mask. The generator's `FilterTable` owns that table, like `sEffectFilters`.
+
 ### Target binding
 
 `SK_BIND` (`effect_bind.c`) binds one monster to a continuous spell (the binder). The binder is a Set spell until it resolves; `BindChosenZone` turns it face-up (`Duel_ActivateContinuousZone`) when the binding is recorded.

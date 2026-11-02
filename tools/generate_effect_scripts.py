@@ -1032,6 +1032,15 @@ class FilterTable:
         self.names: dict[int, str] = {}  # index -> C string literal
         # Id sets (1-based; index 0 is "no id set"): (card constants in id order, the key's label).
         self.id_sets: list[tuple[list[str], str]] = []
+        # SK_BIND / SK_EQUIP RULE masks (u64 C expressions). A step's s0 is an index here, because s0 is 32 bits and a
+        # mask may use flags at bit 32 and up. Index 0 is the empty mask. Deduplicated, in first-use order.
+        self.step_masks: list[str] = ["0"]
+
+    def step_mask_index(self, mask: str) -> int:
+        """Index of the u64 RULE mask expression in sEffectStepRuleMasks (EffectStep_RuleMask, effect_scripts.c)."""
+        if mask not in self.step_masks:
+            self.step_masks.append(mask)
+        return self.step_masks.index(mask)
 
     def index_for(self, spec: dict, card_id: str) -> int:
         where = f"scripts ({card_id}) filter"
@@ -1177,6 +1186,12 @@ class FilterTable:
 
     def render(self) -> list[str]:
         lines: list[str] = self.render_id_sets()
+        lines.append(f"static const u64 sEffectStepRuleMasks[{len(self.step_masks)}] "
+                     "__attribute__((section(\".text\"))) = {")
+        for index, mask in enumerate(self.step_masks):
+            lines.append(f"  {mask}, /* {index} */")
+        lines.append("};")
+        lines.append("")
         for index in sorted(self.names):
             # .text like every other table: ldscript.ld discards .rodata, so a name in .rodata
             # leaves sEffectFilters pointing at a discarded section (link error).
@@ -1286,7 +1301,7 @@ def _bind_args(step: dict, card_id: str, filters: FilterTable) -> tuple[str, str
                              f"use one of {list(BIND_RULE_NAMES)}")
     if len(set(rules)) != len(rules):
         raise SystemExit(f"{where}: rules has a repeat")
-    s0 = "(" + " | ".join(RULE_ENUM[n] for n in BIND_RULE_NAMES if n in rules) + ")"
+    s0 = str(filters.step_mask_index("(" + " | ".join(RULE_ENUM[n] for n in BIND_RULE_NAMES if n in rules) + ")"))
 
     filter_index = "0"
     if "filter" in step:
@@ -1805,11 +1820,11 @@ def _equip_mask(rules: list[str]) -> str:
 
 
 def _equip_args(step: dict, card_id: str, filters: FilterTable) -> tuple[str, str, str, str, str]:
-    """SK_EQUIP: a0 = who, a1 = EFFECT_STEP_PICK or 0, a2 = amount (stages), s0 = rule mask, filter index."""
+    """SK_EQUIP: a0 = who, a1 = EFFECT_STEP_PICK or 0, a2 = amount (stages), s0 = index of the rule mask, filter index."""
     who, pick, amount, rules, fspec = _equip_spec(step, card_id)
     a1 = "EFFECT_STEP_PICK" if pick else "0"
     filter_index = str(filters.index_for(fspec, card_id)) if fspec is not None else "0"
-    return WHO_ENUM[who], a1, str(amount), _equip_mask(rules), filter_index
+    return WHO_ENUM[who], a1, str(amount), str(filters.step_mask_index(_equip_mask(rules))), filter_index
 
 
 def _equip_rows(scripts: list[dict], card_ids: dict[str, int]) -> list[tuple[int, str, int, list[str]]]:
@@ -3000,12 +3015,48 @@ def _check_manual_trap_card(card: str, where: str) -> None:
                          f"tools/card_data_manifest.json; {card} has spellEffect {spell_effect!r}")
 
 
+# Flags at bit 31 and up are not enum members (ISO C wants an enumerator to fit int, and one at bit 31 is negative and
+# sign-extends to 64 bits). They are
+# "#define EFFECT_RULE_<name> ((u64)1 << n)" lines in include/effect.h, with 31 <= n <= 63. Enum members stay below bit 31.
+RULE_ENUM_MAX_BIT = 30
+RULE_DEFINE_RE = re.compile(r"#\s*define\s+(EFFECT_RULE_\w+)\s+\(\(u64\)1\s*<<\s*(\d+)\)")
+RULE_ENUM_VALUE_RE = re.compile(r"^1\s*<<\s*(\d+)$")
+
+
+def rule_define_bits(text: str) -> dict[str, int]:
+    """{EFFECT_RULE_* name: bit} for the "#define EFFECT_RULE_<name> ((u64)1 << n)" lines of a header text (comments removed)."""
+    bits: dict[str, int] = {}
+    for name, bit in RULE_DEFINE_RE.findall(_strip_c_comments(text)):
+        if name in bits:
+            raise SystemExit(f"EFFECT_RULE define {name} is repeated")
+        bits[name] = int(bit)
+    return bits
+
+
+def rule_flag_bits(path: Path = EFFECT_H) -> dict[str, int]:
+    """{EFFECT_RULE_* name: bit} for enum EffectRule (bits 0..30) and the bit-31-and-up defines of path."""
+    bits: dict[str, int] = {}
+    for name, value in _enum_items(path, "EffectRule"):
+        m = RULE_ENUM_VALUE_RE.match(value or "")
+        if m is None or int(m.group(1)) > RULE_ENUM_MAX_BIT:
+            raise SystemExit(f"{path.relative_to(ROOT)}: enum EffectRule {name} must be 1 << n with n <= "
+                             f"{RULE_ENUM_MAX_BIT}; bit 31 and up are #define EFFECT_RULE_X ((u64)1 << n)")
+        bits[name] = int(m.group(1))
+    for name, bit in rule_define_bits(path.read_text(encoding="utf-8")).items():
+        if not RULE_ENUM_MAX_BIT < bit <= 63:
+            raise SystemExit(f"{path.relative_to(ROOT)}: {name} is a #define at bit {bit}; defines take 31..63")
+        if name in bits:
+            raise SystemExit(f"{path.relative_to(ROOT)}: {name} is both an enum member and a #define")
+        bits[name] = bit
+    return bits
+
+
 def check_rule_enum(path: Path = EFFECT_H) -> None:
-    """include/effect.h must declare EFFECT_RULE_<name> for every RULE name, and no other."""
-    names = {name for name, _ in _enum_items(path, "EffectRule")}
+    """include/effect.h must declare EFFECT_RULE_<name> for every RULE name, and no other (rule_flag_bits)."""
+    names = set(rule_flag_bits(path))
     want = set(RULE_ENUM.values())
     if names != want:
-        raise SystemExit(f"{path.relative_to(ROOT)}: enum EffectRule is {sorted(names)}, "
+        raise SystemExit(f"{path.relative_to(ROOT)}: EffectRule flags are {sorted(names)}, "
                          f"want {sorted(want)}")
 
 
@@ -5467,6 +5518,7 @@ def check_skeleton_sample() -> int:
     check_monster_event_rows()
     check_two_effect_card()
     check_rule_entries()
+    check_wide_rule_flag()
     check_while_conditions()
     check_grant_entries()
     check_last_card_and_summon_who()
@@ -5919,6 +5971,44 @@ def check_rule_entries() -> None:
             continue
         raise SystemExit(f"{label}: was not rejected")
     print(f"rule entries ok ({len(RULE_SAMPLES)} entries, {len(RULE_REJECTIONS)} rejections)")
+
+
+# Self-test for a flag at bit 32 (check_wide_rule_flag). The flag is in-memory only: this header text stands in for
+# include/effect.h, and the name is added to RULE_ENUM for the duration of the check. No real flag is added.
+WIDE_RULE_SAMPLE_NAME = "SAMPLE_BIT32"
+WIDE_RULE_SAMPLE_C = "EFFECT_RULE_SAMPLE_BIT32"
+WIDE_RULE_SAMPLE_HEADER = "#define EFFECT_RULE_SAMPLE_BIT32 ((u64)1 << 32)\n"
+
+
+def check_wide_rule_flag() -> None:
+    """A flag at bit 32 round-trips through the generator: its define parses to bit 32, a RULE row and an SK_BIND step
+    mask carry its name, the mask reads back as 1 << 32, and the step mask table holds it at the step's index."""
+    if rule_define_bits(WIDE_RULE_SAMPLE_HEADER) != {WIDE_RULE_SAMPLE_C: 32}:
+        raise SystemExit("wide rule sample: the define does not parse to bit 32")
+    global RULE_FLAG_NAMES
+    card_ids = load_card_ids()
+    saved_names = RULE_FLAG_NAMES
+    RULE_FLAG_NAMES = saved_names + (WIDE_RULE_SAMPLE_NAME,)
+    RULE_ENUM[WIDE_RULE_SAMPLE_NAME] = WIDE_RULE_SAMPLE_C
+    try:
+        row_entries = [{"cardId": "DARK_MAGICIAN", "trigger": "RULE", "rules": [WIDE_RULE_SAMPLE_NAME]}]
+        (entry,) = _rule_entries(row_entries, card_ids)
+        mask = " | ".join(RULE_ENUM[name] for name in entry[2])
+        if mask != WIDE_RULE_SAMPLE_C:
+            raise SystemExit(f"wide rule sample: the row mask is {mask!r}")
+        value = 0
+        for token in mask.split("|"):
+            value |= 1 << rule_define_bits(WIDE_RULE_SAMPLE_HEADER)[token.strip()]
+        if value != 1 << 32:
+            raise SystemExit("wide rule sample: the mask does not read back as bit 32")
+        filters = FilterTable(card_ids)
+        index = filters.step_mask_index(f"({mask})")
+        if index == 0 or f"  ({mask}), /* {index} */" not in "\n".join(filters.render()):
+            raise SystemExit("wide rule sample: the step mask table does not hold the mask at its index")
+    finally:
+        del RULE_ENUM[WIDE_RULE_SAMPLE_NAME]
+        RULE_FLAG_NAMES = saved_names
+    print("wide rule flag ok (bit 32 round-trips through the row and the step mask table)")
 
 
 # while conditions in memory: one sample per kind (the three pilots among them), then the rejections. Each rejection must

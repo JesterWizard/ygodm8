@@ -620,8 +620,8 @@ _kernel_malloc_ewram gEffectSkelPickCancelled, 1
 @ before the Attack/Defend preview cleared isDefending. The attack hooks (code_8043EF4_hooks.c) read it for ON_FLIP (1 byte).
 _kernel_malloc_ewram gMonsterMenuWasSet, 1
 @ Skeleton SK_BIND target bindings: [backrow slot][column], slot 0 = PLAYER_BACKROW, 1 = OPPONENT_BACKROW.
-@ Each slot is struct EffectBinding (effect_bind.c): 12 bytes (u32 rules), 2 * MAX_ZONES_IN_ROW(5) = 10 slots = 120 bytes.
-_kernel_malloc_ewram_array gEffectBindings, 0x78
+@ Each slot is struct EffectBinding (effect_bind.c): 16 bytes (u64 rules), 2 * MAX_ZONES_IN_ROW(5) = 10 slots = 160 bytes.
+_kernel_malloc_ewram_array gEffectBindings, 0xA0
 @ Set when Duel_EnterPickZoneTargetingFromRow runs; cleared before each PickZone resolver (1 byte).
 @ Tells a resolver that re-entered targeting apart from one that only recorded a choice.
 _kernel_malloc_ewram gPickZoneReentered, 1
@@ -1039,7 +1039,7 @@ _kernel_malloc_ewram gTributeSummonTributedCount, 1
 @ -- AI simulation effect-table backup (src_custom/ai_sim_effect_backup.c) ----------
 @ Saved by sub_800EE24__Replacement and restored by sub_800EE94__Replacement, once per candidate, so a simulated
 @ effect run does not change the real duel's effect tables. Layout (byte offsets in this order):
-@   gEffectZoneCounters 0xA, gEffectBindings 0x78, gEffectDelayedDestroyIds 0x14, gEffectSpecialSummoned 0xA,
+@   gEffectZoneCounters 0xA, gEffectBindings 0xA0, gEffectDelayedDestroyIds 0x14, gEffectSpecialSummoned 0xA,
 @   gEffectAtkScaleDelta 0x14, gEffectAtkTrapIds 0x14, gEffectAtkTrapAmounts 0x14, gEffectAtkBattleOnly 0xA,
 @   gEffectOptUsedIds 0x60, gEffectOptUsedCount 1, gDynamicEquipLinks 0x50, gRemovedFromPlay 0xA0,
 @   then the APPEND_DATA state moved to EWRAM (game state a simulated activation changes; see the entries above):
@@ -1064,6 +1064,6 @@ _kernel_malloc_ewram gTributeSummonTributedCount, 1
 @   then the stat deltas (see the stat delta block above): gEffectScanAtkDelta 0x14, gEffectScanDefDelta 0x14, gEffectLastingDefDelta 0x14,
 @   gEffectEotAtkDelta 0x14, gEffectEotDefDelta 0x14,
 @   then the tribute summon record (see its block above): gTributeSummonTributedIds 6, gTributeSummonTributedCount 1.
-@ Total 0x46B = 1131 bytes; the module asserts each size against these constants (tests/host).
-.set AI_SIM_EFFECT_BACKUP_BYTES, 0x46B
+@ Total 0x493 = 1171 bytes; the module asserts each size against these constants (tests/host).
+.set AI_SIM_EFFECT_BACKUP_BYTES, 0x493
 _kernel_malloc_ewram_array gAiSimEffectBackup, AI_SIM_EFFECT_BACKUP_BYTES

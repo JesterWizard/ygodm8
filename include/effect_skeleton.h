@@ -365,6 +365,10 @@ struct EffectScriptStep;
 /* Const row of sEffectFilters, or NULL when out of range (effect_scripts.c). */
 const struct EffectFilter *EffectFilter_Get(u8 index);
 
+/* The RULE mask of an SK_BIND / SK_EQUIP step: sEffectStepRuleMasks[step->s0] (generated, effect_scripts_table.inc).
+ * 0 when the index is out of range (effect_scripts.c). */
+u64 EffectStep_RuleMask(const struct EffectScriptStep *step);
+
 /* TRUE when cardId is in the id set setIndex (1-based, sEffectIdSets). A binary search of the sorted ids; 0 or an unknown
  * index is FALSE (effect_scripts.c). */
 u8 EffectIdSet_Contains(u8 setIndex, u16 cardId);
@@ -380,7 +384,7 @@ u8 EffectFilter_MatchCardOwnedBy(u8 filterIndex, u16 cardId, const struct DuelCa
 /* TRUE when a face-up grant row (sEffectGrantRows, generated) gives zone the rule: its Spell or Trap is face-up on the
  * field and not negated, zone is a face-up monster of the grant's who, and the grant's filter matches it. Zone-aware
  * only: a backrow or face-down zone is FALSE. Called by Effect_ZoneHasRule (effect_scripts.c). */
-u8 EffectGrant_ZoneHasRule(const struct DuelCard *zone, u32 rule);
+u8 EffectGrant_ZoneHasRule(const struct DuelCard *zone, u64 rule);
 
 /* SK_EQUIP (effect_skeleton_equip.c): the picked monster target gets the step's stages (a2) and is registered as equipped by
  * run->source (dynamic_equip.c), then the Spell turns face-up. DUEL_ACTION_NO_TARGET when the link cannot be made. */
@@ -388,7 +392,7 @@ enum DuelActionResult EffectSkeleton_EquipTarget(const struct EffectScriptStep *
                                                  struct DuelCard *target);
 /* TRUE when an active, face-up equip link (dynamic_equip.c) gives zone the rule through its Equip Spell's row (Effect_EquipRowOfCard).
  * Called by Effect_ZoneHasRule (effect.c), after the binding reader. */
-u8 EffectEquip_ZoneHasRule(const struct DuelCard *zone, u32 rule);
+u8 EffectEquip_ZoneHasRule(const struct DuelCard *zone, u64 rule);
 
 enum DuelActionResult EffectSkeleton_RunStep(const struct EffectScriptStep *step,
                                              const struct EffectRunCtx *run);
@@ -439,9 +443,9 @@ u8 EffectSkeleton_RecordDelayedDestroyZone(const struct DuelCard *zone);
 
 /* Records a binding from binder (a backrow zone) to target (a fixed monster zone). FALSE if either zone is not
  * a fixed zone of the right kind, or binder is not in a backrow. Does not flip the binder. */
-u8 EffectBind_Record(struct DuelCard *binder, struct DuelCard *target, u32 rules, u8 flags);
+u8 EffectBind_Record(struct DuelCard *binder, struct DuelCard *target, u64 rules, u8 flags);
 /* TRUE if an active binding gives zone the EFFECT_RULE_* bit. Face-down zones count (a bound target). */
-u8 EffectBind_ZoneHasRule(const struct DuelCard *zone, u32 rule);
+u8 EffectBind_ZoneHasRule(const struct DuelCard *zone, u64 rule);
 /* Clears every binding (duel start). */
 void EffectBind_ResetAll(void);
 /* Turn boundary: clears the EFFECT_BIND_UNTIL_END_OF_TURN bindings. */

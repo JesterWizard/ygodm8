@@ -83,11 +83,11 @@ class Pg16FlagTests(unittest.TestCase):
 
     def test_readers_for_the_param_sum_and_the_mill_max_exist(self):
         header = _read(EFFECT_H)
-        self.assertIn("u16 Effect_GlobalRuleParamSum(u32 rule);", header)
-        self.assertIn("u16 Effect_GlobalRuleMaxParamAgainst(u32 rule, u8 victimFixedDuelist);", header)
+        self.assertIn("u16 Effect_GlobalRuleParamSum(u64 rule);", header)
+        self.assertIn("u16 Effect_GlobalRuleMaxParamAgainst(u64 rule, u8 victimFixedDuelist);", header)
         source = _read(GLOBAL_RULES)
-        self.assertIn("u16 Effect_GlobalRuleParamSum(u32 rule)", source)
-        self.assertIn("u16 Effect_GlobalRuleMaxParamAgainst(u32 rule, u8 victimFixedDuelist)", source)
+        self.assertIn("u16 Effect_GlobalRuleParamSum(u64 rule)", source)
+        self.assertIn("u16 Effect_GlobalRuleMaxParamAgainst(u64 rule, u8 victimFixedDuelist)", source)
 
 
 class Pg16RowTests(unittest.TestCase):

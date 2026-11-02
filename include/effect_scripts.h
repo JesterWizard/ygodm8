@@ -99,7 +99,7 @@ enum EffectScriptStepOp {
    * removed per counter removed. */
   EFFECT_SCRIPT_SK_REMOVE_COUNTER,
   /* Target-bound rule (SK_BIND): a0 = who, a1 = EFFECT_STEP_PICK (the human picks, else automatic), a2 =
-   * EFFECT_BIND_DESTROY_SELF or 0, s0 = EFFECT_RULE_* mask, filter. Binds one monster to the owning spell (run->source).
+   * EFFECT_BIND_DESTROY_SELF or 0, s0 = index of the EFFECT_RULE_* mask (sEffectStepRuleMasks), filter. Binds one monster to the owning spell (run->source).
    * With no binding (cancelled or no target) the owning spell is destroyed. Only in an ACTIVATE SPELL entry with
    * stays_on_field. Records via EffectBind_Record (effect_bind.c). */
   EFFECT_SCRIPT_SK_BIND,
@@ -146,7 +146,7 @@ enum EffectScriptStepOp {
    * effect_skeleton_fusion.c. Appended last: never insert it before another op. */
   EFFECT_SCRIPT_SK_FUSION_SUMMON,
   /* Equip Spell (ACTIVATE SPELL, stays_on_field, the only step): a0 = who (the monster's owner), a1 = EFFECT_STEP_PICK or 0,
-   * a2 = stat stages (0..5), s0 = EFFECT_RULE_* mask the monster has while equipped, filter on the target monster.
+   * a2 = stat stages (0..5), s0 = index of the EFFECT_RULE_* mask (sEffectStepRuleMasks) the monster has while equipped, filter on the target monster.
    * effect_skeleton_equip.c. B2 appends SK_EQUIP after SK_FUSION_SUMMON: never insert it before another op. */
   EFFECT_SCRIPT_SK_EQUIP,
   /* Skip the next Draw Phase(s) of a duelist: a0 = who (SELF or OPP, the controller's side), a2 = count (1..3).
@@ -203,7 +203,7 @@ struct EffectScriptStep {
   u8 a0; /* duelist / turnRow / unused */
   u8 a1; /* count / updateGfx high uses */
   u8 a2; /* updateGfx */
-  s32 s0; /* LP delta; also the RULE mask of SK_BIND / SK_EQUIP and the token id (u16 cast) */
+  s32 s0; /* LP delta; also the token id (u16 cast); SK_BIND / SK_EQUIP: index of the RULE mask in sEffectStepRuleMasks */
   u8 filter; /* index into sEffectFilters; 0 = match anything (skeleton ops only) */
 };
 

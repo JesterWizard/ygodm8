@@ -23,7 +23,7 @@ static u8 GlobalRuleSourceCounts(const struct DuelCard *zone)
 }
 
 /* TRUE if a face-up card in one fixed row has the rule (the first one found decides). */
-static u8 RowHasGlobalRule(u8 fixedRow, u32 rule)
+static u8 RowHasGlobalRule(u8 fixedRow, u64 rule)
 {
   u8 col;
 
@@ -54,7 +54,7 @@ static u16 ActiveFieldSpellRuleCard(void)
 }
 
 /* TRUE if the active Field Spell gives the rule (not negated by Imperial Order, like a face-up Spell). */
-static u8 FieldSpellGivesGlobalRule(u32 rule)
+static u8 FieldSpellGivesGlobalRule(u64 rule)
 {
   u16 cardId = ActiveFieldSpellRuleCard();
 
@@ -65,7 +65,7 @@ static u8 FieldSpellGivesGlobalRule(u32 rule)
   return Effect_CardHasRule(cardId, rule);
 }
 
-u8 Effect_GlobalRuleActive(u32 rule)
+u8 Effect_GlobalRuleActive(u64 rule)
 {
   return RowHasGlobalRule(OPPONENT_BACKROW, rule) || RowHasGlobalRule(OPPONENT_MONSTER_ROW, rule)
       || RowHasGlobalRule(PLAYER_MONSTER_ROW, rule) || RowHasGlobalRule(PLAYER_BACKROW, rule)
@@ -74,7 +74,7 @@ u8 Effect_GlobalRuleActive(u32 rule)
 
 /* PG12 param readers. A zone source counts as in the global readers (face-up, its "while" holds, not negated); the value
  * is the card's RULE param. wantMatch: param == value; otherwise param != value. */
-static u8 ZoneParamHit(const struct DuelCard *zone, u32 rule, u16 value, u8 wantMatch)
+static u8 ZoneParamHit(const struct DuelCard *zone, u64 rule, u16 value, u8 wantMatch)
 {
   u16 param;
 
@@ -84,7 +84,7 @@ static u8 ZoneParamHit(const struct DuelCard *zone, u32 rule, u16 value, u8 want
   return wantMatch ? (param == value) : (param != value);
 }
 
-static u8 RowParamHit(u8 fixedRow, u32 rule, u16 value, u8 wantMatch)
+static u8 RowParamHit(u8 fixedRow, u64 rule, u16 value, u8 wantMatch)
 {
   u8 col;
 
@@ -95,7 +95,7 @@ static u8 RowParamHit(u8 fixedRow, u32 rule, u16 value, u8 wantMatch)
   return FALSE;
 }
 
-static u8 FieldSpellParamHit(u32 rule, u16 value, u8 wantMatch)
+static u8 FieldSpellParamHit(u64 rule, u16 value, u8 wantMatch)
 {
   u16 cardId = ActiveFieldSpellRuleCard();
   u16 param;
@@ -106,14 +106,14 @@ static u8 FieldSpellParamHit(u32 rule, u16 value, u8 wantMatch)
   return wantMatch ? (param == value) : (param != value);
 }
 
-u8 Effect_GlobalRuleParamMatch(u32 rule, u16 value)
+u8 Effect_GlobalRuleParamMatch(u64 rule, u16 value)
 {
   return RowParamHit(OPPONENT_BACKROW, rule, value, TRUE) || RowParamHit(OPPONENT_MONSTER_ROW, rule, value, TRUE)
       || RowParamHit(PLAYER_MONSTER_ROW, rule, value, TRUE) || RowParamHit(PLAYER_BACKROW, rule, value, TRUE)
       || FieldSpellParamHit(rule, value, TRUE);
 }
 
-u8 Effect_GlobalRuleParamMismatch(u32 rule, u16 value)
+u8 Effect_GlobalRuleParamMismatch(u64 rule, u16 value)
 {
   return RowParamHit(OPPONENT_BACKROW, rule, value, FALSE) || RowParamHit(OPPONENT_MONSTER_ROW, rule, value, FALSE)
       || RowParamHit(PLAYER_MONSTER_ROW, rule, value, FALSE) || RowParamHit(PLAYER_BACKROW, rule, value, FALSE)
@@ -121,14 +121,14 @@ u8 Effect_GlobalRuleParamMismatch(u32 rule, u16 value)
 }
 
 /* PG16 param sums: the cost rules (ATTACK_COST_LP, HAND_PLAY_COST_LP) charge param per source, so the sources add up. */
-static u16 ZoneParamForSum(const struct DuelCard *zone, u32 rule)
+static u16 ZoneParamForSum(const struct DuelCard *zone, u64 rule)
 {
   if (!GlobalRuleSourceCounts(zone) || !Effect_ZoneHasRule(zone, rule))
     return 0;
   return Effect_CardRuleParam(zone->id);
 }
 
-static u16 RowParamSum(u8 fixedRow, u32 rule)
+static u16 RowParamSum(u8 fixedRow, u64 rule)
 {
   u8 col;
   u16 sum = 0;
@@ -138,7 +138,7 @@ static u16 RowParamSum(u8 fixedRow, u32 rule)
   return sum;
 }
 
-static u16 RowParamMax(u8 fixedRow, u32 rule)
+static u16 RowParamMax(u8 fixedRow, u64 rule)
 {
   u8 col;
   u16 best = 0;
@@ -152,7 +152,7 @@ static u16 RowParamMax(u8 fixedRow, u32 rule)
   return best;
 }
 
-u16 Effect_GlobalRuleParamSum(u32 rule)
+u16 Effect_GlobalRuleParamSum(u64 rule)
 {
   u16 cardId = ActiveFieldSpellRuleCard();
   u16 sum = RowParamSum(OPPONENT_BACKROW, rule) + RowParamSum(OPPONENT_MONSTER_ROW, rule)
@@ -164,7 +164,7 @@ u16 Effect_GlobalRuleParamSum(u32 rule)
 }
 
 /* The rows of the side that the rule restricts (the opposite side of victimFixedDuelist); the same rows as AgainstDuelist. */
-u16 Effect_GlobalRuleMaxParamAgainst(u32 rule, u8 victimFixedDuelist)
+u16 Effect_GlobalRuleMaxParamAgainst(u64 rule, u8 victimFixedDuelist)
 {
   u16 best = 0;
   u16 param;
@@ -206,7 +206,7 @@ u8 Effect_SpecialSummonBlockedByAttribute(u16 cardId)
 }
 
 /* PG9: the rule belongs to the duelist whose side holds the card (Spell Economics helps only its controller). */
-u8 Effect_GlobalRuleOfDuelist(u32 rule, u8 fixedDuelist)
+u8 Effect_GlobalRuleOfDuelist(u64 rule, u8 fixedDuelist)
 {
   if (fixedDuelist == DUEL_PLAYER)
     return RowHasGlobalRule(PLAYER_BACKROW, rule) || RowHasGlobalRule(PLAYER_MONSTER_ROW, rule);
@@ -216,7 +216,7 @@ u8 Effect_GlobalRuleOfDuelist(u32 rule, u8 fixedDuelist)
 }
 
 /* The rule restricts the victim: its owner is the other duelist (the victim's opponent). */
-u8 Effect_GlobalRuleAgainstDuelist(u32 rule, u8 victimFixedDuelist)
+u8 Effect_GlobalRuleAgainstDuelist(u64 rule, u8 victimFixedDuelist)
 {
   if (victimFixedDuelist == DUEL_PLAYER)
     return RowHasGlobalRule(OPPONENT_BACKROW, rule) || RowHasGlobalRule(OPPONENT_MONSTER_ROW, rule);

@@ -145,8 +145,8 @@ class EquipGeneratorTests(unittest.TestCase):
         card_ids = GEN.load_card_ids()
         rules_only = _entry({"op": "SK_EQUIP", "who": "OPP", "pick": False, "rules": ["CANNOT_ATTACK", "PIERCING"]})
         text = GEN.render_scripts_table([rules_only], "test")
-        self.assertIn("{ EFFECT_SCRIPT_SK_EQUIP, EFFECT_WHO_OPP, 0, 0, (EFFECT_RULE_PIERCING | EFFECT_RULE_CANNOT_ATTACK), 0 },",
-                      text)
+        self.assertIn("{ EFFECT_SCRIPT_SK_EQUIP, EFFECT_WHO_OPP, 0, 0, 1, 0 },", text)  # s0 = index of the mask
+        self.assertIn("  (EFFECT_RULE_PIERCING | EFFECT_RULE_CANNOT_ATTACK), /* 1 */", text)
         rows = GEN.render_equip_table([rules_only], card_ids)
         self.assertIn(f"  {{ {PILOT}, 0, (EFFECT_RULE_PIERCING | EFFECT_RULE_CANNOT_ATTACK) }},", rows)
         both = GEN.render_scripts_table([_entry({"op": "SK_EQUIP", "who": "BOTH", "amount": 5})], "test")
@@ -185,11 +185,11 @@ class EquipGeneratedTableTests(unittest.TestCase):
 
     def test_struct_and_lookup_declared(self):
         header = _read(EFFECT_H)
-        self.assertIn("struct EffectEquipRow {\n  u16 cardId;\n  u8 stages;\n  u32 rules;\n};", header)
+        self.assertIn("struct EffectEquipRow {\n  u16 cardId;\n  u8 stages;\n  u64 rules;\n};", header)
         self.assertIn("const struct EffectEquipRow *Effect_EquipRowOfCard(u16 cardId);", header)
         self.assertIn("enum DuelActionResult EffectSkeleton_EquipTarget(const struct EffectScriptStep *step,",
                       _read(SKELETON_H))
-        self.assertIn("u8 EffectEquip_ZoneHasRule(const struct DuelCard *zone, u32 rule);", _read(SKELETON_H))
+        self.assertIn("u8 EffectEquip_ZoneHasRule(const struct DuelCard *zone, u64 rule);", _read(SKELETON_H))
 
 
 class EquipCWiringTests(unittest.TestCase):
@@ -234,7 +234,7 @@ class EquipCWiringTests(unittest.TestCase):
         self.assertIn("return equip->stages;", count)
         self.assertNotIn("MAGE_POWER", count)  # the legacy stage count for Mage Power / United We Stand is gone (PG10)
         self.assertNotIn("case GLADIATOR_BEASTS_BATTLE_GLADIUS:", text)  # the generated lookup covers it now
-        self.assertIn("u8 EffectEquip_ZoneHasRule(const struct DuelCard *zone, u32 rule)", text)
+        self.assertIn("u8 EffectEquip_ZoneHasRule(const struct DuelCard *zone, u64 rule)", text)
         reader = _function_body(text, "u8 EffectEquip_ZoneHasRule(")
         self.assertIn("gDynamicEquipLinks[i]", reader)
         self.assertIn("equip->rules & rule", reader)
@@ -243,7 +243,7 @@ class EquipCWiringTests(unittest.TestCase):
 
     def test_effect_zone_has_rule_calls_the_equip_reader_after_the_binding(self):
         text = _read(EFFECT_C)
-        self.assertIn("u8 Effect_ZoneHasRule(const struct DuelCard *zone, u32 rule)", text)
+        self.assertIn("u8 Effect_ZoneHasRule(const struct DuelCard *zone, u64 rule)", text)
         body = _function_body(text, "u8 Effect_ZoneHasRule(")
         self.assertIn("EffectEquip_ZoneHasRule(zone, rule)", body)
         self.assertLess(body.index("EffectBind_ZoneHasRule"), body.index("EffectEquip_ZoneHasRule"))

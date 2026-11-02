@@ -1690,7 +1690,7 @@ static enum DuelActionResult PickFieldAndActOne(u8 act, u8 zoneKind,
 static enum DuelActionResult BindChosenZone(const struct EffectScriptStep *step,
                                             const struct EffectRunCtx *run, struct DuelCard *target)
 {
-  if (run->source == NULL || !EffectBind_Record(run->source, target, (u32)step->s0, step->a2))
+  if (run->source == NULL || !EffectBind_Record(run->source, target, EffectStep_RuleMask(step), step->a2))
     return DUEL_ACTION_NO_TARGET;
   if (!EffectZone_IsFaceUpForEffects(run->source))
     Duel_ActivateContinuousZone(run->source);

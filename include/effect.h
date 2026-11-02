@@ -45,8 +45,11 @@ enum EffectFlag {
 /* Most copies a per-copy row visits: both backrows and both monster rows of one side (5 + 5 zones). */
 #define EFFECT_PER_COPY_MAX (2 * MAX_ZONES_IN_ROW)
 
-/* Passive rule flags of a monster (manifest "trigger": "RULE" entries). Bits of the u32 rules fields (EffectRuleRow,
- * EffectGrantRow, EffectEquipRow, EffectBinding, and the SK_BIND / SK_EQUIP step s0). Every flag must be < 1 << 32. */
+/* Passive rule flags of a monster (manifest "trigger": "RULE" entries). Bits of the u64 rules fields (EffectRuleRow,
+ * EffectGrantRow, EffectEquipRow, EffectBinding, and the SK_BIND / SK_EQUIP step masks in sEffectStepRuleMasks).
+ * Bits 0..30 are enum members. Bit 31 and up are "#define EFFECT_RULE_X ((u64)1 << n)" below the enum: ISO C wants an
+ * enumerator to fit int, and an enumerator at bit 31 is negative and sign-extends to 64 bits (agbcc does the same).
+ * The generator (check_rule_enum) enforces this split; a new flag needs no other edit beyond its name. */
 enum EffectRule {
   EFFECT_RULE_PIERCING = 1 << 0,                    /* battle damage passes to the opponent */
   EFFECT_RULE_CANNOT_ATTACK = 1 << 1,               /* cannot declare an attack */
@@ -84,6 +87,7 @@ enum EffectRule {
   EFFECT_RULE_ATTACK_COST_MILL_OPP = 1 << 29,       /* the opponent of the card's controller must mill param cards from the top of its Deck to declare an attack (Gravekeeper's Servant) */
   EFFECT_RULE_HAND_PLAY_COST_LP = 1 << 30,          /* global, both players; param = LP: the active duelist pays param per source to Normal Summon, Set or activate a card from the hand (Chain Energy; the sources stack) */
 };
+/* Flags at bit 31 and up (none assigned yet; bit 31 is free). Write them as ((u64)1 << n) so the value is 64-bit. */
 
 /* "while" conditions (manifest "while" key, any scripts entry). sEffectWhileConds (generated, effect_registry.inc) holds
  * one struct EffectWhileCond per distinct condition; index 0 is EFFECT_WHILE_ALWAYS. Evaluated by Effect_WhileHolds.
@@ -109,7 +113,7 @@ struct EffectWhileCond {
  * sEffectWhileConds) that all its bits share. Effect_ZoneHasRule and Effect_CardHasRule read a bit only while it holds. */
 struct EffectRuleRow {
   u16 cardId;
-  u32 rules;
+  u64 rules;
   u8 whileCond;
   u16 param; /* the value of the rules that take one (ATK, TYPE_*, ATTRIBUTE_*); 0 when none. Read by Effect_CardRuleParam. */
 };
@@ -120,7 +124,7 @@ struct EffectGrantRow {
   u16 cardId;
   u8 who;    /* EFFECT_WHO_SELF / OPP / BOTH */
   u8 filter; /* index into sEffectFilters */
-  u32 rules; /* EFFECT_RULE_* bits granted */
+  u64 rules; /* EFFECT_RULE_* bits granted */
 };
 
 /* One row of sEffectEquipRows (generated, SK_EQUIP): an Equip Spell cardId gives the equipped monster stages stat stages
@@ -128,7 +132,7 @@ struct EffectGrantRow {
 struct EffectEquipRow {
   u16 cardId;
   u8 stages;
-  u32 rules;
+  u64 rules;
 };
 
 /* One row of sEffectGyIgnitionRows (generated): a card with a GY_IGNITION entry, sorted by cardId. */
@@ -236,11 +240,11 @@ void Effect_DispatchEvent(const struct EffectEvent *ev);
 u8 Effect_GetCategory(u16 cardId);
 
 /* RULE table: EFFECT_RULE_* bits of cardId (0 if it has none). */
-u32 Effect_CardRules(u16 cardId);
+u64 Effect_CardRules(u16 cardId);
 
 /* True if cardId has the rule. Card-wide: a face-down card still counts. A RULE row with a "while" condition counts only
  * while it holds, judged on the card's field zone (no zone: FALSE). Effect_ZoneHasRule is the zone-aware reader. */
-u8 Effect_CardHasRule(u16 cardId, u32 rule);
+u8 Effect_CardHasRule(u16 cardId, u64 rule);
 
 /* Shared "while" check (effect.c): TRUE if condIndex (a whileCond index) holds for a row whose owner zone is ownerZone
  * (NULL when none) and whose owner is ownerController (turn-relative, ACTIVE_DUELIST / INACTIVE_DUELIST). */
@@ -249,24 +253,24 @@ u8 Effect_WhileHolds(u8 condIndex, const struct DuelCard *ownerZone, u8 ownerCon
 /* True if zone holds a face-up card with the rule, or an active target binding (SK_BIND, effect_bind.c) gives
  * the zone the rule, or a face-up grant (a Spell or Trap row with "grant", effect_scripts.c) covers the zone. NULL,
  * empty and face-down zones are FALSE, except for a bound target (a binding holds a face-down monster too). */
-u8 Effect_ZoneHasRule(const struct DuelCard *zone, u32 rule);
+u8 Effect_ZoneHasRule(const struct DuelCard *zone, u64 rule);
 
 /* The sEffectEquipRows row of an Equip Spell (SK_EQUIP) cardId, or NULL when cardId is not one (effect.c, binary search). */
 const struct EffectEquipRow *Effect_EquipRowOfCard(u16 cardId);
 
 /* TRUE if a face-up card other than exceptCardId has a global lock rule (EFFECT_RULE_NO_TRAPS / NO_SPELLS), on either
  * side of the field. Pass CARD_NONE for exceptCardId when no card is exempt. */
-u8 Effect_GlobalRuleLocks(u32 rule, u16 exceptCardId);
+u8 Effect_GlobalRuleLocks(u64 rule, u16 exceptCardId);
 
 /* TRUE if a face-up card on either side (monster or backrow, its "while" holds) has the global rule. A face-up Spell that
  * Imperial Order negates does not count. Effect_GlobalRuleAgainstDuelist: the same, but only a card of the side opposite
  * victimFixedDuelist (DUEL_PLAYER / DUEL_OPPONENT) counts, so the rule restricts that duelist (the OPP_* flags). */
-u8 Effect_GlobalRuleActive(u32 rule);
-u8 Effect_GlobalRuleAgainstDuelist(u32 rule, u8 victimFixedDuelist);
+u8 Effect_GlobalRuleActive(u64 rule);
+u8 Effect_GlobalRuleAgainstDuelist(u64 rule, u8 victimFixedDuelist);
 
 /* TRUE if a face-up card on fixedDuelist's own side (monster or backrow, its "while" holds) has the global rule. A Spell that
  * Imperial Order negates does not count. Only the duelist's own cards count (NO_SPELL_LP_COST: "you do not pay"). */
-u8 Effect_GlobalRuleOfDuelist(u32 rule, u8 fixedDuelist);
+u8 Effect_GlobalRuleOfDuelist(u64 rule, u8 fixedDuelist);
 
 /* The param of cardId's RULE row (0 when it has no row or no param). */
 u16 Effect_CardRuleParam(u16 cardId);
@@ -274,8 +278,8 @@ u16 Effect_CardRuleParam(u16 cardId);
 /* Param readers over the active global sources (the face-up cards of both sides whose "while" holds, and the active Field
  * Spell): TRUE if some source with rule has param == value (Match), or param != value (Mismatch: the value breaks a
  * requirement of one source). */
-u8 Effect_GlobalRuleParamMatch(u32 rule, u16 value);
-u8 Effect_GlobalRuleParamMismatch(u32 rule, u16 value);
+u8 Effect_GlobalRuleParamMatch(u64 rule, u16 value);
+u8 Effect_GlobalRuleParamMismatch(u64 rule, u16 value);
 
 /* TRUE if a face-up global SS_ONLY_ATTRIBUTE source (both players) forbids cardId's Special Summon: a monster whose
  * attribute is not the source's param. Duel_CardCannotBeSpecialSummoned and Duel_BlocksExtraDeckSpecialSummon read it. */
@@ -284,8 +288,8 @@ u8 Effect_SpecialSummonBlockedByAttribute(u16 cardId);
 /* PG16 param sums over the active global sources (the face-up cards of both sides whose "while" holds, and the active Field
 * Spell): Effect_GlobalRuleParamSum adds the params (one per copy, so the LP costs stack); Effect_GlobalRuleMaxParamAgainst is the
 * largest param of the cards on the side opposite victimFixedDuelist (0 if none; the mill count does not stack). */
-u16 Effect_GlobalRuleParamSum(u32 rule);
-u16 Effect_GlobalRuleMaxParamAgainst(u32 rule, u8 victimFixedDuelist);
+u16 Effect_GlobalRuleParamSum(u64 rule);
+u16 Effect_GlobalRuleMaxParamAgainst(u64 rule, u8 victimFixedDuelist);
 
 /* True if cardId has a registry row with EFFECT_FLAG_STAYS_ON_FIELD (a continuous skeleton spell or trap). */
 u8 Effect_CardStaysOnField(u16 cardId);
@@ -302,6 +306,6 @@ u8 Effect_RunTrapAttackPassThrough(u16 cardId);
 void Effect_OnZoneLeave(struct DuelCard *zone);
 
 /* True if any of the 5 monster zones gTurnZones[turnRow][0..4] holds a face-up card with the rule. */
-u8 Effect_RowHasRule(u8 turnRow, u32 rule);
+u8 Effect_RowHasRule(u8 turnRow, u64 rule);
 
 #endif /* GUARD_EFFECT_H */

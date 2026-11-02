@@ -99,10 +99,10 @@ class TestRuleFlags(unittest.TestCase):
 
     def test_helpers_are_declared_and_defined(self):
         header = _read(EFFECT_H)
-        self.assertIn("u8 Effect_GlobalRuleActive(u32 rule);", header)
-        self.assertIn("u8 Effect_GlobalRuleAgainstDuelist(u32 rule, u8 victimFixedDuelist);", header)
-        self.assertIn("u8 Effect_GlobalRuleActive(u32 rule)", _read(GLOBAL_RULES_C))
-        self.assertIn("u8 Effect_GlobalRuleAgainstDuelist(u32 rule, u8 victimFixedDuelist)", _read(GLOBAL_RULES_C))
+        self.assertIn("u8 Effect_GlobalRuleActive(u64 rule);", header)
+        self.assertIn("u8 Effect_GlobalRuleAgainstDuelist(u64 rule, u8 victimFixedDuelist);", header)
+        self.assertIn("u8 Effect_GlobalRuleActive(u64 rule)", _read(GLOBAL_RULES_C))
+        self.assertIn("u8 Effect_GlobalRuleAgainstDuelist(u64 rule, u8 victimFixedDuelist)", _read(GLOBAL_RULES_C))
 
     def test_per_turn_state_lives_in_the_neutral_home(self):
         header = _read(GLOBAL_RULES_H)

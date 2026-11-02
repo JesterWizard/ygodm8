@@ -147,8 +147,10 @@ class TestGeneratedTables(unittest.TestCase):
         self.assertIn("EFFECT_ATK_ZERO = 2", _read(ROOT / "include" / "effect_skeleton.h"))
 
     def test_until_end_of_turn_bind_sets_its_flag(self):
-        self.assertRegex(self.scripts, r"\{ EFFECT_SCRIPT_SK_BIND, EFFECT_WHO_SELF, EFFECT_STEP_PICK, "
-                                       r"EFFECT_BIND_UNTIL_END_OF_TURN, \(EFFECT_RULE_MUST_BE_ATTACKED\), \d+ \},")
+        m = re.search(r"\{ EFFECT_SCRIPT_SK_BIND, EFFECT_WHO_SELF, EFFECT_STEP_PICK, "
+                      r"EFFECT_BIND_UNTIL_END_OF_TURN, (\d+), \d+ \},", self.scripts)
+        self.assertIsNotNone(m, msg="no until-end-of-turn SK_BIND step")
+        self.assertIn(f"  (EFFECT_RULE_MUST_BE_ATTACKED), /* {m.group(1)} */", self.scripts)
 
     def test_valkyria_grant_row_carries_its_filter_and_flag(self):
         match = re.search(r"\{ MAGICIANS_VALKYRIA, EFFECT_WHO_SELF, (\d+), EFFECT_RULE_CANNOT_BE_ATTACKED \},", self.scripts)

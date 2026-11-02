@@ -125,17 +125,18 @@ class TestSkBindRender(unittest.TestCase):
     def test_wheel_bind_step_encodes_pick_destroy_and_rules(self):
         table = _read(TABLE_INC)
         self.assertIn(
-            "{ EFFECT_SCRIPT_SK_BIND, EFFECT_WHO_OPP, EFFECT_STEP_PICK, EFFECT_BIND_DESTROY_SELF, "
-            "(EFFECT_RULE_CANNOT_ATTACK | EFFECT_RULE_CANNOT_CHANGE_POSITION), 0 },",
+            "{ EFFECT_SCRIPT_SK_BIND, EFFECT_WHO_OPP, EFFECT_STEP_PICK, EFFECT_BIND_DESTROY_SELF, 1, 0 },",
             table,
         )
+        self.assertIn("  (EFFECT_RULE_CANNOT_ATTACK | EFFECT_RULE_CANNOT_CHANGE_POSITION), /* 1 */", table)
 
     def test_bind_without_pick_or_destroy_encodes_zeros(self):
         entry = {"cardId": "NIGHTMARE_WHEEL", "kind": "SPELL", "trigger": "ACTIVATE",
                  "stays_on_field": True,
                  "steps": [{"op": "SK_BIND", "who": "BOTH", "rules": ["CANNOT_ATTACK"]}]}
         text = GEN.render_scripts_table([entry], "test bind plain")
-        self.assertIn("{ EFFECT_SCRIPT_SK_BIND, EFFECT_WHO_BOTH, 0, 0, (EFFECT_RULE_CANNOT_ATTACK), 0 },", text)
+        self.assertIn("{ EFFECT_SCRIPT_SK_BIND, EFFECT_WHO_BOTH, 0, 0, 1, 0 },", text)  # s0 = index of the mask
+        self.assertIn("  (EFFECT_RULE_CANNOT_ATTACK), /* 1 */", text)
 
     def test_stays_on_field_registry_flag_on_the_activate_row_only(self):
         rows = _registry_rows(CARD)
@@ -371,7 +372,7 @@ class TestSharedHelpers(unittest.TestCase):
         self.assertIn("void Effect_OnZoneLeave(struct DuelCard *zone);", _read(EFFECT_H))
         self.assertIn("EFFECT_FLAG_STAYS_ON_FIELD = 1 << 1", _read(EFFECT_H))
         skel = _read(SKELETON_H)
-        self.assertIn("u8 EffectBind_ZoneHasRule(const struct DuelCard *zone, u32 rule);", skel)
+        self.assertIn("u8 EffectBind_ZoneHasRule(const struct DuelCard *zone, u64 rule);", skel)
         self.assertIn("#define EFFECT_BIND_DESTROY_SELF 0x01", skel)
 
     def test_zone_has_rule_consults_bindings_before_the_face_up_test(self):
@@ -385,14 +386,14 @@ class TestSharedHelpers(unittest.TestCase):
 
     def test_ram_map_has_the_binding_array_at_100_bytes(self):
         text = _read(EWRAM_S)
-        self.assertIn("_kernel_malloc_ewram_array gEffectBindings, 0x78", text)
+        self.assertIn("_kernel_malloc_ewram_array gEffectBindings, 0xA0", text)
 
     def test_binding_slots_are_two_backrows_by_five_columns(self):
         text = _read(BIND_C)
         self.assertIn("#define BIND_BACKROWS 2", text)
         self.assertIn("gEffectBindings[BIND_BACKROWS][MAX_ZONES_IN_ROW]", text)
-        # 2 * MAX_ZONES_IN_ROW slots of struct EffectBinding (12 bytes: 2 u16, 1 u32 rules, 3 u8, 1 pad) = 0x78 bytes in EWRAM.
-        self.assertEqual(2 * 5 * 12, 0x78)
+        # 2 * MAX_ZONES_IN_ROW slots of struct EffectBinding (16 bytes: 2 u16, 1 u64 rules, 3 u8, 1 pad) = 0xA0 bytes in EWRAM.
+        self.assertEqual(2 * 5 * 16, 0xA0)
 
 
 class TestWiringAtCallSites(unittest.TestCase):
@@ -455,7 +456,7 @@ class TestSkeletonOpSource(unittest.TestCase):
 
     def test_bind_flips_the_binder_face_up_and_records(self):
         body = _function_body(_read(OPS_C), "static enum DuelActionResult BindChosenZone(")
-        self.assertIn("EffectBind_Record(run->source, target, (u32)step->s0, step->a2)", body)
+        self.assertIn("EffectBind_Record(run->source, target, EffectStep_RuleMask(step), step->a2)", body)
         self.assertIn("Duel_ActivateContinuousZone(run->source)", body)
 
     def test_gods_are_not_skipped_for_the_bind_pick(self):

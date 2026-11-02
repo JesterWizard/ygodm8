@@ -160,7 +160,7 @@ class GeneratorRejectionsTest(unittest.TestCase):
 class RuntimeEntryPointsTest(unittest.TestCase):
     def test_rule_bit_is_bit_21(self):
         self.assertIn("EFFECT_RULE_NO_SPELL_LP_COST = 1 << 21", _read(EFFECT_H))
-        self.assertIn("Effect_GlobalRuleOfDuelist(u32 rule, u8 fixedDuelist)", _read(EFFECT_H))
+        self.assertIn("Effect_GlobalRuleOfDuelist(u64 rule, u8 fixedDuelist)", _read(EFFECT_H))
 
     def test_skeleton_header_constants(self):
         header = _read(SKELETON_H)
@@ -176,7 +176,7 @@ class RuntimeEntryPointsTest(unittest.TestCase):
 
     def test_global_rule_reader(self):
         rules = _read(GLOBAL_RULES)
-        self.assertIn("u8 Effect_GlobalRuleOfDuelist(u32 rule, u8 fixedDuelist)", rules)
+        self.assertIn("u8 Effect_GlobalRuleOfDuelist(u64 rule, u8 fixedDuelist)", rules)
 
     def test_legacy_count_is_gone_and_the_card_effect_stays(self):
         text = _read(SPELL_ECONOMICS_C)

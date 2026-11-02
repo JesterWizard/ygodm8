@@ -29,6 +29,14 @@ const struct EffectFilter *EffectFilter_Get(u8 index)
   return NULL;
 }
 
+/* SK_BIND / SK_EQUIP keep a 64-bit RULE mask in sEffectStepRuleMasks; the step's s0 is its index (s0 is only 32 bits). */
+u64 EffectStep_RuleMask(const struct EffectScriptStep *step)
+{
+  if (step->s0 < 0 || step->s0 >= ARRAY_COUNT(sEffectStepRuleMasks))
+    return 0;
+  return sEffectStepRuleMasks[step->s0];
+}
+
 /* The ids of an id set are sorted (the generator sorts them), so a binary search finds one. */
 u8 EffectIdSet_Contains(u8 setIndex, u16 cardId)
 {
@@ -494,7 +502,7 @@ static u8 MonsterGrantCovers(const struct EffectGrantRow *grant, const struct Du
   return FALSE;
 }
 
-u8 EffectGrant_ZoneHasRule(const struct DuelCard *zone, u32 rule)
+u8 EffectGrant_ZoneHasRule(const struct DuelCard *zone, u64 rule)
 {
   u8 monsterRow;
   u8 monsterCol;

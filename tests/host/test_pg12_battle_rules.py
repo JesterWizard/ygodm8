@@ -140,10 +140,10 @@ class Pg12FlagTests(unittest.TestCase):
 
     def test_param_row_field_is_declared(self):
         text = _read(EFFECT_H)
-        self.assertRegex(text, r"struct EffectRuleRow \{\s*u16 cardId;\s*u32 rules;\s*u8 whileCond;\s*u16 param;[^}]*\};")
+        self.assertRegex(text, r"struct EffectRuleRow \{\s*u16 cardId;\s*u64 rules;\s*u8 whileCond;\s*u16 param;[^}]*\};")
         self.assertRegex(text, r"u16 Effect_CardRuleParam\(u16 cardId\);")
-        self.assertRegex(text, r"u8 Effect_GlobalRuleParamMatch\(u32 rule, u16 value\);")
-        self.assertRegex(text, r"u8 Effect_GlobalRuleParamMismatch\(u32 rule, u16 value\);")
+        self.assertRegex(text, r"u8 Effect_GlobalRuleParamMatch\(u64 rule, u16 value\);")
+        self.assertRegex(text, r"u8 Effect_GlobalRuleParamMismatch\(u64 rule, u16 value\);")
         self.assertRegex(text, r"u8 Effect_SpecialSummonBlockedByAttribute\(u16 cardId\);")
 
 

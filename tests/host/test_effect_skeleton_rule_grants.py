@@ -151,8 +151,10 @@ class TestGeneratedTables(unittest.TestCase):
             self.assertIn(want, self.registry)
 
     def test_twin_swords_bind_step_carries_extra_attack(self):
-        self.assertIn("{ EFFECT_SCRIPT_SK_BIND, EFFECT_WHO_SELF, EFFECT_STEP_PICK, EFFECT_BIND_DESTROY_SELF, "
-                      "(EFFECT_RULE_EXTRA_ATTACK), 0 },", self.scripts)
+        m = re.search(r"\{ EFFECT_SCRIPT_SK_BIND, EFFECT_WHO_SELF, EFFECT_STEP_PICK, EFFECT_BIND_DESTROY_SELF, (\d+), 0 \},",
+                      self.scripts)
+        self.assertIsNotNone(m, msg="no SK_BIND step with the Twin Swords shape")
+        self.assertIn(f"  (EFFECT_RULE_EXTRA_ATTACK), /* {m.group(1)} */", self.scripts)
 
     def test_rule_flag_bits_in_the_header_are_the_generator_names(self):
         header = _read(EFFECT_H)
@@ -236,19 +238,19 @@ class TestReaders(unittest.TestCase):
         self.assertRegex(text, r"row = RuleRowOfCard\(zone->id\); if \(row != NULL && \(row->rules & rule\) != 0 && Effect_WhileHolds\(row->whileCond, zone, ZoneTurnController\(zone\)\)\) return TRUE;.*?return EffectGrant_ZoneHasRule\(zone, rule\); \}")
 
     def test_global_lock_query_is_declared_and_defined(self):
-        self.assertIn("u8 Effect_GlobalRuleLocks(u32 rule, u16 exceptCardId);", _read(EFFECT_H))
-        self.assertIn("u8 Effect_GlobalRuleLocks(u32 rule, u16 exceptCardId)", _read(EFFECT_C))
+        self.assertIn("u8 Effect_GlobalRuleLocks(u64 rule, u16 exceptCardId);", _read(EFFECT_H))
+        self.assertIn("u8 Effect_GlobalRuleLocks(u64 rule, u16 exceptCardId)", _read(EFFECT_C))
 
     def test_grant_reader_checks_source_face_up_negation_and_filter(self):
         text = _squash(_read(EFFECT_SCRIPTS_C))
-        self.assertIn("u8 EffectGrant_ZoneHasRule(const struct DuelCard *zone, u32 rule) {", text)
+        self.assertIn("u8 EffectGrant_ZoneHasRule(const struct DuelCard *zone, u64 rule) {", text)
         self.assertIn("IsImperialOrderNegatingSpell(cardId)", text)
         self.assertIn("EffectZone_IsFaceUpForEffects(source)", text)
         self.assertIn("EffectFilter_MatchCardOwnedBy(grant->filter, zone->id, zone, grant->cardId)", text)
         self.assertIn('#include "imperial_order.h"', _read(EFFECT_SCRIPTS_C))
 
     def test_grant_reader_is_declared_for_effect_c(self):
-        self.assertIn("u8 EffectGrant_ZoneHasRule(const struct DuelCard *zone, u32 rule);", _read(EFFECT_SKELETON_H))
+        self.assertIn("u8 EffectGrant_ZoneHasRule(const struct DuelCard *zone, u64 rule);", _read(EFFECT_SKELETON_H))
 
     def test_activation_locks_read_the_global_check(self):
         text = _squash(_read(DUEL_HELPERS_C))

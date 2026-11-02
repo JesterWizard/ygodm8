@@ -63,6 +63,15 @@ static const struct EffectIdSet sEffectIdSets[5] APPEND_RODATA = {
   { sEffectIdSet4, 35 }, /* 4 */
 };
 
+static const u64 sEffectStepRuleMasks[6] __attribute__((section(".text"))) = {
+  0, /* 0 */
+  (EFFECT_RULE_CANNOT_ATTACK | EFFECT_RULE_CANNOT_CHANGE_POSITION), /* 1 */
+  (EFFECT_RULE_CANNOT_ATTACK), /* 2 */
+  (EFFECT_RULE_EXTRA_ATTACK), /* 3 */
+  (EFFECT_RULE_MUST_BE_ATTACKED), /* 4 */
+  (EFFECT_RULE_CANNOT_BE_DESTROYED_BY_BATTLE), /* 5 */
+};
+
 static const char sEffectFilterName3[] __attribute__((section(".text"))) = "Lightsworn";
 static const char sEffectFilterName6[] __attribute__((section(".text"))) = "Vision HERO";
 static const char sEffectFilterName7[] __attribute__((section(".text"))) = "Reptilianne";
@@ -803,7 +812,7 @@ static const struct EffectScriptStep sBREAKER_THE_MAGICAL_WARRIOR_2Steps[] __att
 
 static const struct EffectScriptStep sNIGHTMARE_WHEELSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_BIND, EFFECT_WHO_OPP, EFFECT_STEP_PICK, EFFECT_BIND_DESTROY_SELF, (EFFECT_RULE_CANNOT_ATTACK | EFFECT_RULE_CANNOT_CHANGE_POSITION), 0 },
+  { EFFECT_SCRIPT_SK_BIND, EFFECT_WHO_OPP, EFFECT_STEP_PICK, EFFECT_BIND_DESTROY_SELF, 1, 0 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
@@ -1029,7 +1038,7 @@ static const struct EffectScriptStep sPREMATURE_BURIALSteps[] __attribute__((sec
 
 static const struct EffectScriptStep sMASK_OF_THE_ACCURSEDSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_BIND, EFFECT_WHO_OPP, EFFECT_STEP_PICK, EFFECT_BIND_DESTROY_SELF, (EFFECT_RULE_CANNOT_ATTACK), 0 },
+  { EFFECT_SCRIPT_SK_BIND, EFFECT_WHO_OPP, EFFECT_STEP_PICK, EFFECT_BIND_DESTROY_SELF, 2, 0 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
@@ -1267,19 +1276,19 @@ static const struct EffectScriptStep sLIMITER_REMOVALSteps[] __attribute__((sect
 
 static const struct EffectScriptStep sTWIN_SWORDS_OF_FLASHING_LIGHT_TRYCESteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_BIND, EFFECT_WHO_SELF, EFFECT_STEP_PICK, EFFECT_BIND_DESTROY_SELF, (EFFECT_RULE_EXTRA_ATTACK), 0 },
+  { EFFECT_SCRIPT_SK_BIND, EFFECT_WHO_SELF, EFFECT_STEP_PICK, EFFECT_BIND_DESTROY_SELF, 3, 0 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
 static const struct EffectScriptStep sRAREGOLD_ARMORSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_BIND, EFFECT_WHO_SELF, EFFECT_STEP_PICK, EFFECT_BIND_DESTROY_SELF, (EFFECT_RULE_MUST_BE_ATTACKED), 0 },
+  { EFFECT_SCRIPT_SK_BIND, EFFECT_WHO_SELF, EFFECT_STEP_PICK, EFFECT_BIND_DESTROY_SELF, 4, 0 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
 static const struct EffectScriptStep sSTAUNCH_DEFENDERSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_BIND, EFFECT_WHO_SELF, EFFECT_STEP_PICK, EFFECT_BIND_UNTIL_END_OF_TURN, (EFFECT_RULE_MUST_BE_ATTACKED), 20 },
+  { EFFECT_SCRIPT_SK_BIND, EFFECT_WHO_SELF, EFFECT_STEP_PICK, EFFECT_BIND_UNTIL_END_OF_TURN, 4, 20 },
   { EFFECT_SCRIPT_SK_DESTROY_SELF, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
@@ -2687,7 +2696,7 @@ static const struct EffectScriptStep sBUBBLE_BLASTERSteps[] __attribute__((secti
 
 static const struct EffectScriptStep sGLADIATOR_BEASTS_BATTLE_MANICASteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
-  { EFFECT_SCRIPT_SK_EQUIP, EFFECT_WHO_SELF, EFFECT_STEP_PICK, 0, (EFFECT_RULE_CANNOT_BE_DESTROYED_BY_BATTLE), 71 },
+  { EFFECT_SCRIPT_SK_EQUIP, EFFECT_WHO_SELF, EFFECT_STEP_PICK, 0, 5, 71 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 

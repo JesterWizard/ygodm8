@@ -221,9 +221,9 @@ class TestEffectHeader(unittest.TestCase):
         self.text = _read(EFFECT_H)
 
     def test_three_query_functions_are_declared(self):
-        self.assertIn("u32 Effect_CardRules(u16 cardId);", self.text)
-        self.assertIn("u8 Effect_CardHasRule(u16 cardId, u32 rule);", self.text)
-        self.assertIn("u8 Effect_ZoneHasRule(const struct DuelCard *zone, u32 rule);", self.text)
+        self.assertIn("u64 Effect_CardRules(u16 cardId);", self.text)
+        self.assertIn("u8 Effect_CardHasRule(u16 cardId, u64 rule);", self.text)
+        self.assertIn("u8 Effect_ZoneHasRule(const struct DuelCard *zone, u64 rule);", self.text)
 
     def test_all_flags_are_in_the_enum(self):
         enum = re.search(r"enum EffectRule \{(.*?)\};", self.text, re.S)
@@ -232,7 +232,7 @@ class TestEffectHeader(unittest.TestCase):
         self.assertEqual(names, [f"EFFECT_RULE_{name}" for name in FLAGS])
 
     def test_row_struct(self):
-        self.assertRegex(self.text, r"struct EffectRuleRow \{\s*u16 cardId;\s*u32 rules;\s*u8 whileCond;\s*u16 param;[^}]*\};")
+        self.assertRegex(self.text, r"struct EffectRuleRow \{\s*u16 cardId;\s*u64 rules;\s*u8 whileCond;\s*u16 param;[^}]*\};")
 
     def test_generator_enum_check_passes(self):
         GEN.check_rule_enum()  # raises SystemExit on drift
@@ -246,9 +246,9 @@ class TestEffectC(unittest.TestCase):
         self.text = _squash(_read(EFFECT_C))
 
     def test_functions_are_defined(self):
-        self.assertIn("u32 Effect_CardRules(u16 cardId) {", self.text)
-        self.assertIn("u8 Effect_CardHasRule(u16 cardId, u32 rule) {", self.text)
-        self.assertIn("u8 Effect_ZoneHasRule(const struct DuelCard *zone, u32 rule) {", self.text)
+        self.assertIn("u64 Effect_CardRules(u16 cardId) {", self.text)
+        self.assertIn("u8 Effect_CardHasRule(u16 cardId, u64 rule) {", self.text)
+        self.assertIn("u8 Effect_ZoneHasRule(const struct DuelCard *zone, u64 rule) {", self.text)
 
     def test_zone_query_requires_a_face_up_card(self):
         # Face-up for effects is the shared helper (attack-position monsters count; see test_effect_skeleton_counters.py).
