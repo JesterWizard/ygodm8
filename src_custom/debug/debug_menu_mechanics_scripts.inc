@@ -137,3 +137,5 @@ static const u8 sShot_Title_ArcanaForceIvLightBarrierNone[] APPEND_RODATA = "Arc
 static const u8 sShot_Title_ArcanaForceIvLightBarrier[] APPEND_RODATA = "Arcana Force IV Light Barrier";
 static const u8 sShot_Title_ArcanaForceIvLightBarrierHeads[] APPEND_RODATA = "Arcana Force IV LB Heads";
 static const u8 sShot_Title_ArcanaForceILightBarrier[] APPEND_RODATA = "Arcana Force I Light Barrier";
+static const u8 sShot_Title_RedGadgetOptional[] APPEND_RODATA = "Red Gadget optional";
+static const u8 sShot_Title_CyberPhoenixOptionalAi[] APPEND_RODATA = "Cyber Phoenix optional (AI)";

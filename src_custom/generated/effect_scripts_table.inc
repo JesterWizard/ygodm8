@@ -6710,7 +6710,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
-    0,
+    1,
   },
   {
     THE_SPLENDID_VENUS,
@@ -7274,7 +7274,7 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
-    0,
+    1,
   },
   {
     GRAVEKEEPERS_DESCENDANT,

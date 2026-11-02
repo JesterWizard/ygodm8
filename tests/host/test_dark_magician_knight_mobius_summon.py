@@ -121,12 +121,14 @@ class DarkMagicianKnightMobiusSummonTests(unittest.TestCase):
         self.assertEqual(tornado["steps"][0]["zone"], pick["zone"])
 
     def test_registry_rows_have_no_opt_flag_and_summon_event(self):
-        for card in ("DARK_MAGICIAN_KNIGHT", "MOBIUS_THE_FROST_MONARCH"):
+        # DARK_MAGICIAN_KNIGHT is mandatory. MOBIUS is "You can target up to 2 ..." (OPT2: optional, so the player may decline).
+        expected_flags = {"DARK_MAGICIAN_KNIGHT": "EFFECT_FLAG_NONE,", "MOBIUS_THE_FROST_MONARCH": "EFFECT_FLAG_OPTIONAL,"}
+        for card, flag in expected_flags.items():
             with self.subTest(card=card):
                 row = _registry_row(card)
                 self.assertIn("EFFECT_EVENT_ON_SUMMON,", row)
-                self.assertIn("EFFECT_FLAG_NONE,", row)
-                self.assertNotIn("EFFECT_FLAG_OPT", row)
+                self.assertIn(flag, row)
+                self.assertNotIn("EFFECT_FLAG_OPT,", row)  # EFFECT_FLAG_OPTIONAL is the new flag, not OPT
 
     def test_generated_steps_and_summon_mode_bits(self):
         dmk = _steps_block("DARK_MAGICIAN_KNIGHT")
@@ -197,9 +199,9 @@ class DarkMagicianKnightMobiusSummonTests(unittest.TestCase):
         # LB1 appends layouts 64 to 67 after the old last entry: from-the-end indices are four further out.
         # OPT1 appends layout 63 (--layout 63) after the old last entry: from-the-end indices are one further out.
         names = re.findall(r"MECHANICS_TUTORIAL_ENTRY\((\w+),", _read(MECH_TABLE))
-        self.assertEqual(names[-13:-9], ["sScreenshotLayout_DarkMagicianKnight", "sScreenshotLayout_MobiusTheFrostMonarch",
+        self.assertEqual(names[-15:-11], ["sScreenshotLayout_DarkMagicianKnight", "sScreenshotLayout_MobiusTheFrostMonarch",
                                       "sScreenshotLayout_MilusRadiant", "sScreenshotLayout_MukaMuka"])
-        self.assertEqual(len(names), 67)  # TS2 appends layouts 59 to 62 (was 58)
+        self.assertEqual(len(names), 69)  # OPT2 appends layouts 68 (Red Gadget) and 69 (Cyber Phoenix, AI). was 67.  # TS2 appends layouts 59 to 62 (was 58)
         for name in ("DarkMagicianKnight", "MobiusTheFrostMonarch"):
             self.assertIn(f"extern const struct TimedDuelLayout sScreenshotLayout_{name};", _read(LAYOUTS_H))
         self.assertIn('sShot_Title_DarkMagicianKnight[] APPEND_RODATA = "Dark Magician Knight";', _read(MECH_SCRIPTS))

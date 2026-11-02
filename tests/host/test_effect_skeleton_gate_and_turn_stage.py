@@ -440,19 +440,19 @@ class TestScreenshotLayouts(unittest.TestCase):
         # LB1 appends layouts 64 to 67 after the old last entry: from-the-end indices are four further out.
         # OPT1 appends layout 63 (--layout 63) after the old last entry: from-the-end indices are one further out.
         names = re.findall(r"MECHANICS_TUTORIAL_ENTRY\((\w+),", _read(MECH_TABLE))
-        self.assertEqual(names[-37:-30], ["sScreenshotLayout_PaladinOfWhiteDragon", "sScreenshotLayout_WhiteHornedDragon", "sScreenshotLayout_WildNaturesRelease", "sScreenshotLayout_TornadoBird", "sScreenshotLayout_MysticalSpaceTyphoon", "sScreenshotLayout_Kaibaman", "sScreenshotLayout_DragonsMirror"])  # B2 appends Gladius (--layout 38): the last entry. B1 appends Dragon's Mirror (--layout 37), after Kaibaman. S6a; S6b; S7a
-        self.assertEqual(names[-30], "sScreenshotLayout_GladiatorBeastsBattleGladius")
-        self.assertEqual(names[-29], "sScreenshotLayout_IcarusAttack")  # --layout 39
-        self.assertEqual(names[-28], "sScreenshotLayout_IcarusAttackAi")  # --layout 40
-        self.assertEqual(names[-27], "sScreenshotLayout_Surface")  # SURFACE appends --layout 41
-        self.assertEqual(names[-25], "sScreenshotLayout_MirrorForceAi")  # POS1 appends Book of Moon (--layout 44). 
-        self.assertEqual(names[-24], "sScreenshotLayout_BookOfMoon")  # FK1: MIRROR_FORCE_AI appends --layout 43 (PHOTON_GENERATOR_UNIT is --layout 42)  # PHOTON_GENERATOR_UNIT appends --layout 42
-        self.assertEqual(names[-23], "sScreenshotLayout_FirePrincess")  # LPG1: --layout 45
-        self.assertEqual(names[-22], "sScreenshotLayout_InvaderOfTheThrone")  # ITT: Invader of the Throne is --layout 46, the last entry
-        self.assertEqual(names[-21], "sScreenshotLayout_Fenrir")
-        self.assertEqual(names[-20], "sScreenshotLayout_DarklordMarie")  # GY1: Darklord Marie is --layout 48
-        self.assertEqual(names[-19], "sScreenshotLayout_DestinyHeroMalicious")  # GY_IGNITION: Destiny HERO - Malicious is --layout 49, the last entry
-        self.assertEqual(len(names), 67)  # TS2 appends layouts 59 to 62 (was 58). C1b appends layouts 55 and 56 (was 54). POS1 appends Book of Moon (--layout 44). FK1 MIRROR_FORCE_AI appends --layout 43.  (was 42)  # Surface appends --layout 41. Icarus Attack (AI) appends --layout 40. B2 appends Gladiator Beast's Battle Gladius (--layout 38). B1 appends Dragon's Mirror (--layout 37). C4b appends MST (--layout 35) and Kaibaman (--layout 36). S8 appends Tornado Bird (--layout 34). S7b: Wild Nature's Release (--layout 33) is the last entry. S7a: White-Horned Dragon (--layout 32). --layout 22 and --layout 23 (S4a); --layout 24 and 25 (S4b); --layout 26 (B4); 27 (S5a); 28 (S5b); 29 and 30 (S6a)
+        self.assertEqual(names[-39:-32], ["sScreenshotLayout_PaladinOfWhiteDragon", "sScreenshotLayout_WhiteHornedDragon", "sScreenshotLayout_WildNaturesRelease", "sScreenshotLayout_TornadoBird", "sScreenshotLayout_MysticalSpaceTyphoon", "sScreenshotLayout_Kaibaman", "sScreenshotLayout_DragonsMirror"])  # B2 appends Gladius (--layout 38): the last entry. B1 appends Dragon's Mirror (--layout 37), after Kaibaman. S6a; S6b; S7a
+        self.assertEqual(names[-32], "sScreenshotLayout_GladiatorBeastsBattleGladius")
+        self.assertEqual(names[-31], "sScreenshotLayout_IcarusAttack")  # --layout 39
+        self.assertEqual(names[-30], "sScreenshotLayout_IcarusAttackAi")  # --layout 40
+        self.assertEqual(names[-29], "sScreenshotLayout_Surface")  # SURFACE appends --layout 41
+        self.assertEqual(names[-27], "sScreenshotLayout_MirrorForceAi")  # POS1 appends Book of Moon (--layout 44). 
+        self.assertEqual(names[-26], "sScreenshotLayout_BookOfMoon")  # FK1: MIRROR_FORCE_AI appends --layout 43 (PHOTON_GENERATOR_UNIT is --layout 42)  # PHOTON_GENERATOR_UNIT appends --layout 42
+        self.assertEqual(names[-25], "sScreenshotLayout_FirePrincess")  # LPG1: --layout 45
+        self.assertEqual(names[-24], "sScreenshotLayout_InvaderOfTheThrone")  # ITT: Invader of the Throne is --layout 46, the last entry
+        self.assertEqual(names[-23], "sScreenshotLayout_Fenrir")
+        self.assertEqual(names[-22], "sScreenshotLayout_DarklordMarie")  # GY1: Darklord Marie is --layout 48
+        self.assertEqual(names[-21], "sScreenshotLayout_DestinyHeroMalicious")  # GY_IGNITION: Destiny HERO - Malicious is --layout 49, the last entry
+        self.assertEqual(len(names), 69)  # OPT2 appends layouts 68 (Red Gadget) and 69 (Cyber Phoenix, AI). was 67.  # TS2 appends layouts 59 to 62 (was 58). C1b appends layouts 55 and 56 (was 54). POS1 appends Book of Moon (--layout 44). FK1 MIRROR_FORCE_AI appends --layout 43.  (was 42)  # Surface appends --layout 41. Icarus Attack (AI) appends --layout 40. B2 appends Gladiator Beast's Battle Gladius (--layout 38). B1 appends Dragon's Mirror (--layout 37). C4b appends MST (--layout 35) and Kaibaman (--layout 36). S8 appends Tornado Bird (--layout 34). S7b: Wild Nature's Release (--layout 33) is the last entry. S7a: White-Horned Dragon (--layout 32). --layout 22 and --layout 23 (S4a); --layout 24 and 25 (S4b); --layout 26 (B4); 27 (S5a); 28 (S5b); 29 and 30 (S6a)
 
     def test_titles_and_declarations(self):
         scripts = _read(MECH_SCRIPTS)

@@ -135,8 +135,8 @@ class ManifestAndTextTests(unittest.TestCase):
         self.assertIn('static const u8 sShot_Title_DestinyHeroMalicious[] APPEND_RODATA = "Destiny HERO - Malicious";',
                       _read(MECH_SCRIPTS))
         entries = re.findall(r"MECHANICS_TUTORIAL_ENTRY\((\w+),", _read(MECH_TABLE))
-        self.assertEqual(entries[-19], "sScreenshotLayout_DestinyHeroMalicious")  # GY2: --layout 49, the last entry
-        self.assertEqual(entries[-20], "sScreenshotLayout_DarklordMarie")
+        self.assertEqual(entries[-21], "sScreenshotLayout_DestinyHeroMalicious")  # GY2: --layout 49, the last entry
+        self.assertEqual(entries[-22], "sScreenshotLayout_DarklordMarie")
         layouts = _read(LAYOUTS_C)
         body = layouts[layouts.index("const struct TimedDuelLayout sScreenshotLayout_DestinyHeroMalicious"):]
         body = body[:body.index("};")]

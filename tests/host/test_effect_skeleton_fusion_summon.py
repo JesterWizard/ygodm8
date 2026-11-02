@@ -216,20 +216,20 @@ class FusionSummonLayoutAndDocsTests(unittest.TestCase):
         # LB1 appends layouts 64 to 67 after the old last entry: from-the-end indices are four further out.
         # OPT1 appends layout 63 (--layout 63) after the old last entry: from-the-end indices are one further out.
         entries = re.findall(r"^\s*MECHANICS_TUTORIAL_ENTRY\((\w+),", _read(MECHANICS_TABLE), re.M)
-        self.assertEqual(len(entries), 67)  # TS2 appends layouts 59 to 62 (was 58). C1b appends layouts 55 (Dark Magician Knight) and 56 (Mobius). POS1 appends Book of Moon (--layout 44). Surface appends --layout 41. Icarus Attack (AI) appends --layout 40. B2 appends Gladiator Beast's Battle Gladius (--layout 38).
-        self.assertEqual(entries[-25], "sScreenshotLayout_MirrorForceAi")  # POS1 appends Book of Moon (--layout 44). 
-        self.assertEqual(entries[-24], "sScreenshotLayout_BookOfMoon")  # FK1: MIRROR_FORCE_AI appends --layout 43 (PHOTON_GENERATOR_UNIT is --layout 42)  # --layout 41
-        self.assertEqual(entries[-23], "sScreenshotLayout_FirePrincess")  # LPG1: --layout 45
-        self.assertEqual(entries[-22], "sScreenshotLayout_InvaderOfTheThrone")  # ITT: Invader of the Throne is --layout 46, the last entry
-        self.assertEqual(entries[-21], "sScreenshotLayout_Fenrir")
-        self.assertEqual(entries[-20], "sScreenshotLayout_DarklordMarie")  # GY1: Darklord Marie is --layout 48
-        self.assertEqual(entries[-19], "sScreenshotLayout_DestinyHeroMalicious")  # GY_IGNITION: Destiny HERO - Malicious is --layout 49, the last entry
-        self.assertEqual(entries[-27], "sScreenshotLayout_Surface")  # --layout 41
-        self.assertEqual(entries[-28], "sScreenshotLayout_IcarusAttackAi")  # --layout 40
-        self.assertEqual(entries[-29], "sScreenshotLayout_IcarusAttack")  # --layout 39
-        self.assertEqual(entries[-30], "sScreenshotLayout_GladiatorBeastsBattleGladius")
-        self.assertEqual(entries[-31], "sScreenshotLayout_DragonsMirror")
-        self.assertEqual(entries[-32], "sScreenshotLayout_Kaibaman")  # existing layouts keep their numbers
+        self.assertEqual(len(entries), 69)  # OPT2 appends layouts 68 (Red Gadget) and 69 (Cyber Phoenix, AI). was 67.  # TS2 appends layouts 59 to 62 (was 58). C1b appends layouts 55 (Dark Magician Knight) and 56 (Mobius). POS1 appends Book of Moon (--layout 44). Surface appends --layout 41. Icarus Attack (AI) appends --layout 40. B2 appends Gladiator Beast's Battle Gladius (--layout 38).
+        self.assertEqual(entries[-27], "sScreenshotLayout_MirrorForceAi")  # POS1 appends Book of Moon (--layout 44). 
+        self.assertEqual(entries[-26], "sScreenshotLayout_BookOfMoon")  # FK1: MIRROR_FORCE_AI appends --layout 43 (PHOTON_GENERATOR_UNIT is --layout 42)  # --layout 41
+        self.assertEqual(entries[-25], "sScreenshotLayout_FirePrincess")  # LPG1: --layout 45
+        self.assertEqual(entries[-24], "sScreenshotLayout_InvaderOfTheThrone")  # ITT: Invader of the Throne is --layout 46, the last entry
+        self.assertEqual(entries[-23], "sScreenshotLayout_Fenrir")
+        self.assertEqual(entries[-22], "sScreenshotLayout_DarklordMarie")  # GY1: Darklord Marie is --layout 48
+        self.assertEqual(entries[-21], "sScreenshotLayout_DestinyHeroMalicious")  # GY_IGNITION: Destiny HERO - Malicious is --layout 49, the last entry
+        self.assertEqual(entries[-29], "sScreenshotLayout_Surface")  # --layout 41
+        self.assertEqual(entries[-30], "sScreenshotLayout_IcarusAttackAi")  # --layout 40
+        self.assertEqual(entries[-31], "sScreenshotLayout_IcarusAttack")  # --layout 39
+        self.assertEqual(entries[-32], "sScreenshotLayout_GladiatorBeastsBattleGladius")
+        self.assertEqual(entries[-33], "sScreenshotLayout_DragonsMirror")
+        self.assertEqual(entries[-34], "sScreenshotLayout_Kaibaman")  # existing layouts keep their numbers
         self.assertIn("extern const struct TimedDuelLayout sScreenshotLayout_DragonsMirror;", _read(LAYOUT_H))
         self.assertIn("const struct TimedDuelLayout sScreenshotLayout_DragonsMirror APPEND_RODATA = {", _read(LAYOUT_C))
         self.assertIn('static const u8 sShot_Title_DragonsMirror[] APPEND_RODATA = "Dragon\'s Mirror";',

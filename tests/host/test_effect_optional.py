@@ -148,13 +148,30 @@ class OptionalFlagAndPipelineTests(unittest.TestCase):
         self.assertLess(body.index("EffectOptionalAccepts(e, &ctx)"), body.index("e->cost(&ctx)"))
         self.assertLess(body.index("if (!accepted)"), body.index("e->cost(&ctx)"))
 
-    def test_gate_splits_player_from_ai_and_hidden_text(self):
+    def test_gate_splits_player_from_ai_by_the_real_decision_test(self):
         body = _function_body(_read(EFFECT_C), "static u8 EffectOptionalAccepts(")
         self.assertIn("EFFECT_FLAG_OPTIONAL", body)
-        self.assertIn("DUEL_PLAYER", body)
-        self.assertIn("!gHideEffectText", body)
+        self.assertIn("Duel_IsRealPlayerDecision(controllerFixed)", body)
+        self.assertNotIn("gHideEffectText", body)
+        self.assertNotIn("WhoseTurn", body)
         self.assertIn("EffectOptional_PlayerAccepts", body)
         self.assertIn("EffectOptional_AiAccepts", body)
+
+    def test_real_player_decision_is_player_and_not_in_a_simulation(self):
+        text = _read(PROMPT_C)
+        body = _function_body(text, "u8 Duel_IsRealPlayerDecision(")
+        self.assertIn("controllerFixed == DUEL_PLAYER && !gAiSimInBatch", body)
+        self.assertNotIn("gHideEffectText", body)
+        self.assertNotIn("WhoseTurn", body)
+        self.assertIn("u8 Duel_IsRealPlayerDecision(u8 controllerFixed);", _read(PROMPT_H))
+
+    def test_player_prompt_shows_through_a_hidden_permanent_scan(self):
+        body = _function_body(_read(OPTIONAL_C), "u8 EffectOptional_PlayerAccepts(")
+        clear = body.index("gHideEffectText = FALSE;")
+        prompt = body.index("Duel_PromptTwoOption(sText_OptionalEffectPrompt, cardId, TRUE)")
+        restore = body.index("gHideEffectText = hideEffectText;")
+        self.assertLess(clear, prompt)
+        self.assertLess(prompt, restore)
 
     def test_celestia_row_carries_the_flag_in_the_registry(self):
         text = _read(REGISTRY_INC)
@@ -162,14 +179,13 @@ class OptionalFlagAndPipelineTests(unittest.TestCase):
                                r"    EFFECT_EVENT_ON_SUMMON,\n    EFFECT_META_NONE,\n"
                                r"    EFFECT_FLAG_FIRES_WITHOUT_TARGET \| EFFECT_FLAG_OPTIONAL,\n")
 
-    def test_celestia_manifest_row_is_optional_and_no_other_row_is(self):
+    def test_celestia_manifest_row_is_optional(self):
         manifest = json.loads(_read(MANIFEST))
         scripts = manifest["scripts"]
         celestia = [s for s in scripts if s.get("cardId") == "CELESTIA_LIGHTSWORN_ANGEL"]
         self.assertEqual(len(celestia), 1)
         self.assertIs(celestia[0].get("optional"), True)
-        others = [s["cardId"] for s in scripts if "optional" in s and s["cardId"] != "CELESTIA_LIGHTSWORN_ANGEL"]
-        self.assertEqual(others, [])
+        # The full set of optional rows is frozen in test_optional_trigger_rows.py.
 
 
 class SharedPromptTests(unittest.TestCase):
@@ -208,7 +224,8 @@ class SharedPromptTests(unittest.TestCase):
     def test_optional_prompt_text_is_a_question_and_two_answers(self):
         text = _read(OPTIONAL_C)
         self.assertIn('"Activate effect?#0  Yes#0  No"', text)
-        self.assertIn("Duel_PromptTwoOption(sText_OptionalEffectPrompt, cardId, TRUE) == 0", text)
+        self.assertIn("answer = Duel_PromptTwoOption(sText_OptionalEffectPrompt, cardId, TRUE);", text)
+        self.assertIn("return answer == 0;", text)
 
 
 class AiRuleTests(unittest.TestCase):

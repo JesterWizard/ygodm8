@@ -1,0 +1,141 @@
+"""OPT2 (part B): the trigger rows whose approved clause starts with "You can" carry "optional": true, so the controller may
+decline them (EFFECT_FLAG_OPTIONAL, effect.c EffectOptionalAccepts).
+
+The list below is frozen on purpose. It is the approved set from the candidate review (candidates.md in the task scratchpad:
+OPTIONAL verdicts plus the already-optional Celestia row). A later edit that adds or removes an optional row must change this
+list in the same commit, so the change is deliberate. The UNSURE rows stay out of the list until the designer decides them.
+"""
+
+from __future__ import annotations
+
+import json
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+MANIFEST = ROOT / "tools" / "effect_scripts_manifest.json"
+REGISTRY_INC = ROOT / "src_custom" / "generated" / "effect_registry.inc"
+
+# (cardId, trigger), sorted. 67 rows: 63 converted in OPT2, GIANT_RAT, PETEN and MORPHTRONIC_MAP (OPT2 revision), plus Celestia, Lightsworn Angel (OPT1).
+APPROVED_OPTIONAL_ROWS = (
+    ("AMAZONESS_AUGUSTA", "ON_SUMMON"),
+    ("AMAZONESS_PRINCESS", "ON_SUMMON"),
+    ("AMAZONESS_SPIRITUALIST", "ON_SUMMON"),
+    ("AMAZONESS_SPY", "ON_BATTLE_DESTROYED"),
+    ("AMULET_DRAGON", "ON_DESTROYED"),
+    ("ANCIENT_GEAR_TANKER", "ON_SUMMON"),
+    ("ANCIENT_SACRED_WYVERN", "ON_BATTLE_DESTROYED"),
+    ("APPRENTICE_ILLUSION_MAGICIAN", "ON_SUMMON"),
+    ("ARMED_DRAGON_LV3", "ON_STANDBY"),
+    ("AROMALILITH_ROSEMARY", "ON_SUMMON"),
+    ("ATLANTEAN_MARKSMAN", "ON_BATTLE_DAMAGE"),
+    ("AZURE_EYES_SILVER_DRAGON", "ON_STANDBY"),
+    ("BLACK_ROSE_DRAGON", "ON_SUMMON"),
+    ("CELESTIA_LIGHTSWORN_ANGEL", "ON_SUMMON"),
+    ("CRIMSON_DRAGON", "ON_SUMMON"),
+    ("CYBER_PHOENIX", "ON_BATTLE_DESTROYED"),
+    ("DARK_BLADE_THE_DRAGON_KNIGHT", "ON_BATTLE_DAMAGE"),
+    ("DARK_HORUS", "ON_OPP_ACTIVATE"),
+    ("DARK_MAGICIAN_GIRL_THE_MAGICIANS_APPRENTICE", "ON_SUMMON"),
+    ("DARK_MAGICIAN_GIRL_THE_MAGICIAN_S_APPRENTICE", "ON_SUMMON"),
+    ("DARK_MAGICIAN_OF_DESTRUCTION", "ON_SUMMON"),
+    ("DEEP_SEA_DIVA", "ON_SUMMON"),
+    ("DESTINY_HERO_CELESTIAL", "ON_ATTACK_DECLARED"),
+    ("DESTINY_HERO_DOMINANCE", "ON_BATTLE_DESTROYS"),
+    ("DESTINY_HERO_DREADNOUGHT_MASTER", "ON_SUMMON"),
+    ("DESTINY_HERO_DREAD_SERVANT", "ON_BATTLE_DESTROYED"),
+    ("DESTINY_HERO_DRILLDARK", "ON_SUMMON"),
+    ("DRAGON_SPIRIT_OF_WHITE", "ON_SUMMON"),
+    ("ELEMENTAL_HERO_BLAZEMAN", "ON_SUMMON"),
+    ("ELEMENTAL_HERO_OCEAN", "ON_STANDBY"),
+    ("ELEMENTAL_HERO_SUNRISE", "ON_SUMMON"),
+    ("ELEMENTAL_HERO_WOODSMAN", "ON_STANDBY"),
+    ("EVIL_HERO_DARK_GAIA", "ON_ATTACK_DECLARED"),
+    ("EVIL_HERO_NEOS_LORD", "ON_SUMMON"),
+    ("FORMULA_SYNCHRON", "ON_SUMMON"),
+    ("GIANT_RAT", "ON_BATTLE_DESTROYED"),
+    ("GLADIATOR_BEAST_GYZARUS", "ON_SUMMON"),
+    ("GLADIATOR_BEAST_SAMNITE", "ON_BATTLE_DESTROYS"),
+    ("GRAVEKEEPERS_HEADMAN", "ON_SUMMON"),
+    ("GREEN_GADGET", "ON_SUMMON"),
+    ("HARPIE_HARPIST", "ON_SUMMON"),
+    ("HERO_KID", "ON_SUMMON"),
+    ("LEGENDARY_KNIGHT_CRITIAS", "ON_SUMMON"),
+    ("LEGENDARY_KNIGHT_HERMOS", "ON_SUMMON"),
+    ("LEGENDARY_KNIGHT_TIMAEUS", "ON_SUMMON"),
+    ("LIGHTSWORN_DRAGONLING", "ON_DESTROYED"),
+    ("LIGHT_END_DRAGON", "ON_ATTACK_DECLARED"),
+    ("LIGHT_SERPENT", "ON_SENT_TO_GY"),
+    ("MAGICIANS_ROD", "ON_SUMMON"),
+    ("MARAUDING_CAPTAIN", "ON_SUMMON"),
+    ("MASTERFLARE_HYPERION", "ON_OPP_ACTIVATE"),
+    ("MOBIUS_THE_FROST_MONARCH", "ON_SUMMON"),
+    ("MORPHTRONIC_MAP", "ON_DESTROYED"),
+    ("NITRO_WARRIOR", "ON_BATTLE_DESTROYS"),
+    ("OSHALEON", "ON_BATTLE_DESTROYED"),
+    ("PETEN_THE_DARK_CLOWN", "ON_SENT_TO_GY"),
+    ("QADSHADDOLL_KEIOS", "ON_FLIP"),
+    ("RED_GADGET", "ON_SUMMON"),
+    ("SHADDOLL_BEAST", "ON_FLIP"),
+    ("SHADDOLL_HEDGEHOG", "ON_FLIP"),
+    ("SHADDOLL_HOUND", "ON_FLIP"),
+    ("SHADDOLL_SQUAMATA", "ON_FLIP"),
+    ("TEST_PANTHER", "ON_SUMMON"),
+    ("THE_AGENT_OF_CREATION_VENUS", "ON_SUMMON"),
+    ("THE_LEGENDARY_EXODIA_INCARNATE", "ON_END_PHASE"),
+    ("THE_THING_IN_THE_CRATER", "ON_DESTROYED"),
+    ("ULTIMATE_ANCIENT_GEAR_GOLEM", "ON_DESTROYED"),
+)
+
+# UNSURE rows (left unchanged, a later task): each row mixes a "You can" clause with a mandatory clause in one row, so it
+# needs a row split before the flag can be set. FAMILIAR_KNIGHT: "each player can" (controller and opponent halves in one row).
+# RYKO_LIGHTSWORN_HUNTER: "You can destroy 1 card" plus a mandatory mill in one row.
+UNSURE_ROWS = (
+    ("FAMILIAR_KNIGHT", "ON_BATTLE_DESTROYED"),
+    ("RYKO_LIGHTSWORN_HUNTER", "ON_FLIP"),
+)
+
+
+def _optional_pairs(scripts):
+    return sorted((s["cardId"], s["trigger"]) for s in scripts if s.get("optional") is True)
+
+
+class OptionalTriggerRowTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.scripts = json.loads(MANIFEST.read_text(encoding="utf-8"))["scripts"]
+
+    def test_frozen_list_is_sorted_and_unique(self):
+        self.assertEqual(list(APPROVED_OPTIONAL_ROWS), sorted(set(APPROVED_OPTIONAL_ROWS)))
+        self.assertEqual(len(APPROVED_OPTIONAL_ROWS), 67)
+
+    def test_optional_rows_equal_the_approved_list(self):
+        self.assertEqual(_optional_pairs(self.scripts), list(APPROVED_OPTIONAL_ROWS))
+
+    def test_every_optional_row_is_on_a_trigger_that_fires_on_its_own(self):
+        for s in self.scripts:
+            if s.get("optional") is True:
+                self.assertTrue(s["trigger"].startswith("ON_") or s["trigger"] in ("GY_STANDBY", "GY_END_PHASE"),
+                                msg=s["cardId"])
+
+    def test_unsure_rows_are_not_optional(self):
+        optional = set(APPROVED_OPTIONAL_ROWS)
+        for pair in UNSURE_ROWS:
+            with self.subTest(row=pair):
+                self.assertNotIn(pair, optional)
+                matches = [s for s in self.scripts if (s["cardId"], s.get("trigger")) == pair]
+                self.assertTrue(matches)
+                for s in matches:
+                    self.assertNotIn("optional", s)
+
+    def test_registry_carries_the_flag_once_per_registered_event(self):
+        # An ON_DESTROYED row is registered twice (EFFECT_EVENT_ON_DESTROY and EFFECT_EVENT_ON_BATTLE_DESTROY). A single
+        # destruction emits only one of them (the battle path emits ON_BATTLE_DESTROY, the effect path ON_DESTROY), so the
+        # player is asked once.
+        text = REGISTRY_INC.read_text(encoding="utf-8")
+        destroyed = sum(1 for _, trigger in APPROVED_OPTIONAL_ROWS if trigger == "ON_DESTROYED")
+        self.assertEqual(text.count("EFFECT_FLAG_OPTIONAL"), len(APPROVED_OPTIONAL_ROWS) + destroyed)
+
+
+if __name__ == "__main__":
+    unittest.main()

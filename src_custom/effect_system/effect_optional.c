@@ -13,8 +13,16 @@ static const u8 sText_OptionalEffectPrompt[] APPEND_RODATA = "Activate effect?#0
 
 u8 EffectOptional_PlayerAccepts(u16 cardId)
 {
-  /* No: the second option, the default. The prompt returns 0 for Yes. */
-  return Duel_PromptTwoOption(sText_OptionalEffectPrompt, cardId, TRUE) == 0;
+  u8 hideEffectText = gHideEffectText;
+  u8 answer;
+
+  /* The caller has already decided this is the real player's choice (Duel_IsRealPlayerDecision). A hidden permanent scan
+   * hides the text, so it is shown for this prompt and the flag is restored after it. No: the second option, the default.
+   * The prompt returns 0 for Yes. */
+  gHideEffectText = FALSE;
+  answer = Duel_PromptTwoOption(sText_OptionalEffectPrompt, cardId, TRUE);
+  gHideEffectText = hideEffectText;
+  return answer == 0;
 }
 
 /* Cards left in a fixed duelist's Deck (the Deck's size minus the cards already drawn or milled). */

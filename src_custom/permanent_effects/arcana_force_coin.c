@@ -54,10 +54,10 @@ u8 ArcanaForce_SummonCoinHeads(u8 controllerFixed, u16 cardId)
   if (!LightBarrier_AllowsArcanaForceCoinChoice(controllerFixed))
     return RandRangeU8(0, 1) == 1;
 
-  /* The player's own choice on the player's turn, outside an AI batch simulation. gHideEffectText is not used as the
-   * test: the permanent scan sets it while the legacy summon coins run (turn_off_visual_scanner, permanent_effect_hooks.c),
-   * and the choice must still be shown then. The prompt is shown with the flag cleared and the flag is restored. */
-  if (controllerFixed == DUEL_PLAYER && !gAiSimInBatch && WhoseTurn() == DUEL_PLAYER) {
+  /* The player's own choice, outside an AI simulation (Duel_IsRealPlayerDecision; not the turn, not gHideEffectText: the
+   * permanent scan hides text in a real duel, turn_off_visual_scanner). The prompt is shown with the flag cleared, then the
+   * flag is restored. */
+  if (Duel_IsRealPlayerDecision(controllerFixed)) {
     hideEffectText = gHideEffectText;
     gHideEffectText = FALSE;
     answer = Duel_PromptTwoOption(sLightBarrierSummonCoinPrompt, cardId, FALSE);

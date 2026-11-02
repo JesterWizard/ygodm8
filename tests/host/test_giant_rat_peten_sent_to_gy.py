@@ -91,14 +91,16 @@ class GiantRatPetenSentToGyTests(unittest.TestCase):
     def test_registry_rows_have_no_opt_flag(self):
         giant = _registry_row("GIANT_RAT")
         self.assertIn("EFFECT_EVENT_ON_BATTLE_DESTROY,", giant)
-        self.assertIn("EFFECT_FLAG_NONE,", giant)
+        # OPT2 REVISE: "You can Special Summon" makes the row optional (EFFECT_FLAG_OPTIONAL), not OPT (no once-per-turn).
+        self.assertIn("EFFECT_FLAG_OPTIONAL,", giant)
         self.assertIn("EffectCond_SkelSelfEvent,", giant)
-        self.assertNotIn("EFFECT_FLAG_OPT", giant)
+        self.assertNotIn("EFFECT_FLAG_OPT,", giant)
         peten = _registry_row("PETEN_THE_DARK_CLOWN")
         self.assertIn("EFFECT_EVENT_ON_SENT_TO_GY,", peten)
-        self.assertIn("EFFECT_FLAG_NONE,", peten)
+        # OPT2 REVISE: "You can banish this card from your Graveyard" makes the row optional (EFFECT_FLAG_OPTIONAL).
+        self.assertIn("EFFECT_FLAG_OPTIONAL,", peten)
         self.assertIn("EffectCond_SkelSelfSentToGy,", peten)
-        self.assertNotIn("EFFECT_FLAG_OPT", peten)
+        self.assertNotIn("EFFECT_FLAG_OPT,", peten)
 
     def test_generated_steps(self):
         giant = _steps_block("GIANT_RAT")

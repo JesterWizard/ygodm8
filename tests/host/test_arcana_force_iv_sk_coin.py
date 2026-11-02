@@ -133,16 +133,20 @@ class TallyAndProgressTests(unittest.TestCase):
 
 
 class LayoutTests(unittest.TestCase):
-    def test_layouts_64_to_67_are_declared_titled_and_appended(self):
+    def test_layouts_64_to_69_are_declared_titled_and_appended(self):
         names = re.findall(r"MECHANICS_TUTORIAL_ENTRY\((\w+),", _read(MECH_TABLE))
-        self.assertEqual(names[-4:], [
+        # OPT2 appends layouts 68 (Red Gadget optional) and 69 (Cyber Phoenix optional on an AI attack) after layout 67.
+        self.assertEqual(names[-6:], [
             "sScreenshotLayout_ArcanaForceIvLightBarrierNone",
             "sScreenshotLayout_ArcanaForceIvLightBarrier",
             "sScreenshotLayout_ArcanaForceIvLightBarrierHeads",
             "sScreenshotLayout_ArcanaForceILightBarrier",
+            "sScreenshotLayout_RedGadgetOptional",
+            "sScreenshotLayout_CyberPhoenixOptionalAi",
         ])
         for name in ("ArcanaForceIvLightBarrierNone", "ArcanaForceIvLightBarrier",
-                     "ArcanaForceIvLightBarrierHeads", "ArcanaForceILightBarrier"):
+                     "ArcanaForceIvLightBarrierHeads", "ArcanaForceILightBarrier",
+                     "RedGadgetOptional", "CyberPhoenixOptionalAi"):
             self.assertIn(f"extern const struct TimedDuelLayout sScreenshotLayout_{name};", _read(LAYOUTS_H))
             self.assertIn(f"static const u8 sShot_Title_{name}[] APPEND_RODATA", _read(MECH_SCRIPTS))
             self.assertIn(f"const struct TimedDuelLayout sScreenshotLayout_{name} APPEND_RODATA", _read(LAYOUTS_C))

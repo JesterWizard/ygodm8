@@ -158,8 +158,8 @@ class LayoutTests(unittest.TestCase):
         # OPT1 appends layout 63 (--layout 63) after the old last entry: from-the-end indices are one further out.
         names = re.findall(r"MECHANICS_TUTORIAL_ENTRY\((\w+),", _read(MECH_TABLE))
         # LB1 appends layouts 64 to 67 (the four Arcana Force IV / Light Barrier entries) after the old last entry.
-        self.assertEqual(names[-11:-9], ["sScreenshotLayout_MilusRadiant", "sScreenshotLayout_MukaMuka"])
-        self.assertEqual(len(names), 67)  # LB1 appends layouts 64 to 67 (was 63)
+        self.assertEqual(names[-13:-11], ["sScreenshotLayout_MilusRadiant", "sScreenshotLayout_MukaMuka"])
+        self.assertEqual(len(names), 69)  # OPT2 appends layouts 68 (Red Gadget) and 69 (Cyber Phoenix, AI). was 67.  # LB1 appends layouts 64 to 67 (was 63)
         for name in ("MilusRadiant", "MukaMuka"):
             self.assertIn(f"extern const struct TimedDuelLayout sScreenshotLayout_{name};", _read(LAYOUTS_H))
             self.assertIn(f"static const u8 sShot_Title_{name}[] APPEND_RODATA", _read(MECH_SCRIPTS))

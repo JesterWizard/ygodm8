@@ -69,9 +69,15 @@ class HelperTests(unittest.TestCase):
         self.assertIn("u8 ArcanaForce_SummonCoinHeads(u8 controllerFixed, u16 cardId) {", text)
         self.assertIn("if (!LightBarrier_AllowsArcanaForceCoinChoice(controllerFixed)) return RandRangeU8(0, 1) == 1;", text)
 
-    def test_player_prompt_gate_is_the_players_own_turn_outside_the_ai_batch(self):
+    def test_player_prompt_gate_is_the_real_player_decision(self):
         text = _squash(_read(COIN_C))
-        self.assertIn("if (controllerFixed == DUEL_PLAYER && !gAiSimInBatch && WhoseTurn() == DUEL_PLAYER) {", text)
+        self.assertIn("if (Duel_IsRealPlayerDecision(controllerFixed)) {", text)
+        # The gate is not the turn and not the hidden-text flag (the permanent scan hides text in a real duel).
+        self.assertNotIn("WhoseTurn", text)
+        helper = text[text.index("u8 ArcanaForce_SummonCoinHeads(u8 controllerFixed, u16 cardId) {"):
+                      text.index("u8 ArcanaForce_SkeletonSummonCoinHeads(")]
+        code = re.sub(r"/\*.*?\*/", "", helper)
+        self.assertNotIn("gHideEffectText", code.split("if (Duel_IsRealPlayerDecision")[0])
         # gHideEffectText is cleared around the prompt (the permanent scan hides text), then restored.
         self.assertIn("hideEffectText = gHideEffectText; gHideEffectText = FALSE;", text)
         self.assertIn("answer = Duel_PromptTwoOption(sLightBarrierSummonCoinPrompt, cardId, FALSE);", text)

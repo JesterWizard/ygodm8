@@ -13,6 +13,11 @@
  * When gHideEffectText is TRUE nothing is drawn or waited for, and defaultSecond is returned. */
 u8 Duel_PromptTwoOption(const u8 *text, u16 cardId, u8 defaultSecond);
 
+/* TRUE when controllerFixed is DUEL_PLAYER and no AI simulation is running (gAiSimInBatch clear): the decision is the real
+ * player's and may be asked. It does not look at gHideEffectText or the turn. Callers that prompt clear gHideEffectText around
+ * Duel_PromptTwoOption, so a hidden permanent scan still shows the prompt. */
+u8 Duel_IsRealPlayerDecision(u8 controllerFixed);
+
 /* Re-enables the VBlank IRQ (IE bit 0) before a WaitForVBlank: the prompt's frame loop and the match fade use it. */
 void Duel_EnsureVBlankInterruptEnabled(void);
 

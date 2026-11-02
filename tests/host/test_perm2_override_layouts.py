@@ -25,8 +25,8 @@ class OverrideLayoutTests(unittest.TestCase):
         # LB1 appends layouts 64 to 67 after the old last entry: from-the-end indices are four further out.
         # OPT1 appends layout 63 (--layout 63) after the old last entry: from-the-end indices are one further out.
         names = re.findall(r"MECHANICS_TUTORIAL_ENTRY\((\w+),", _read(MECH_TABLE))
-        self.assertEqual(len(names), 67)  # TS2 appends layouts 59 to 62 (was 58)
-        self.assertEqual(names[-18:-9], ["sScreenshotLayout_Sangan", "sScreenshotLayout_Yowie",
+        self.assertEqual(len(names), 69)  # OPT2 appends layouts 68 (Red Gadget) and 69 (Cyber Phoenix, AI). was 67.  # TS2 appends layouts 59 to 62 (was 58)
+        self.assertEqual(names[-20:-11], ["sScreenshotLayout_Sangan", "sScreenshotLayout_Yowie",
                                       "sScreenshotLayout_ArcanaForceI", "sScreenshotLayout_GiantRat",
                                       "sScreenshotLayout_PetenTheDarkClown", "sScreenshotLayout_DarkMagicianKnight",
                                       "sScreenshotLayout_MobiusTheFrostMonarch", "sScreenshotLayout_MilusRadiant",

@@ -204,8 +204,8 @@ class LayoutTests(unittest.TestCase):
     def test_layouts_59_to_63_are_declared_titled_and_appended(self):
         names = re.findall(r"MECHANICS_TUTORIAL_ENTRY\((\w+),", _read(MECH_TABLE))
         # LB1 appends layouts 64 to 67 after these five: they sit four entries further from the end.
-        self.assertEqual(names[-9:-4], [f"sScreenshotLayout_{n}" for n in self.NAMES])
-        self.assertEqual(len(names), 67)
+        self.assertEqual(names[-11:-6], [f"sScreenshotLayout_{n}" for n in self.NAMES])
+        self.assertEqual(len(names), 69)
         for name in self.NAMES:
             self.assertIn(f"extern const struct TimedDuelLayout sScreenshotLayout_{name};", _read(LAYOUTS_H))
             self.assertIn(f"static const u8 sShot_Title_{name}[] APPEND_RODATA", _read(MECH_SCRIPTS))

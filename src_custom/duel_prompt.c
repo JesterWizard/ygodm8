@@ -4,6 +4,7 @@
 #include "duel.h"
 #include "duel_textbox.h"
 #include "duel_prompt.h"
+#include "ai_sim.h"
 
 void sub_8041B38(void);
 void sub_8041014(void);
@@ -77,6 +78,15 @@ static void ShowDuelPromptText(const u8 *text, u16 cardId)
   RunTextRenderTask(&textbox);
   RestoreDuelPromptTextboxDisplay();
   sub_8041014();
+}
+
+/* TRUE when a choice is the real player's: the controller is DUEL_PLAYER and no AI simulation is running. Every simulation
+ * (AiSimulateAllCandidateActions, which AiResimulateAllActions also calls, and its single-candidate runs inside it) runs
+ * with gAiSimInBatch set. gHideEffectText is not a test here: the permanent scan hides text for a real duel too
+ * (turn_off_visual_scanner), and a hidden real decision still has to be asked. */
+u8 Duel_IsRealPlayerDecision(u8 controllerFixed)
+{
+  return controllerFixed == DUEL_PLAYER && !gAiSimInBatch;
 }
 
 void Duel_EnsureVBlankInterruptEnabled(void)

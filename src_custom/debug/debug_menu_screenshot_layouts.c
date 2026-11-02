@@ -1837,3 +1837,63 @@ const struct TimedDuelLayout sScreenshotLayout_ArcanaForceILightBarrier APPEND_R
   2,
   CARD_NONE,
 };
+
+/* RED GADGET, OPTIONAL SUMMON (--layout 68): Red Gadget is face-up in the player's hand (hands[0]). Its ON_SUMMON row is
+ * "You can add 1 Yellow Gadget from your Deck to your hand", so it is optional. Yellow Gadget is on top of the player's Deck
+ * (playerDeckTop), so a Yes visibly adds it. No monsters on either side; turnNumber 2, the layout starts on the player's turn.
+ * Inputs (scripts lb1/layout68_no.txt, layout68_yes.txt): UP to the hand, A on Red Gadget, A (Normal Summon), then the prompt
+ * "Activate effect?" with Yes and No. DOWN then A is No; A is Yes. Expect the prompt on the summon; No leaves Yellow Gadget on
+ * the Deck (hand count unchanged), Yes adds it to the hand. */
+const struct TimedDuelLayout sScreenshotLayout_RedGadgetOptional APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_FACEUP(RED_GADGET), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+  { YELLOW_GADGET },
+};
+
+/* CYBER PHOENIX, OPTIONAL ON AN AI ATTACK (--layout 69): Cyber Phoenix (ATK 1200) is face-up in attack position in the player's
+ * monster row (board row 2, col 0). The opponent has Summoned Skull (ATK 2500) face-up in attack position (board row 1, col 0).
+ * Its ON_BATTLE_DESTROYED row is "When this card is destroyed by battle and sent to the Graveyard: You can draw 1 card", so the
+ * prompt comes on the AI's turn, for the player's card. turnNumber 2: the layout starts on the player's turn; the player ends the
+ * turn (scripts lb1/layout69_no.txt, layout69_yes.txt: wait 900, A, wait 400, B, DOWN, A, then A through the AI's turn).
+ * Expect: the AI attacks Cyber Phoenix, it is destroyed by battle, and the prompt "Activate effect?" appears during the AI's
+ * turn. No: no card is drawn. Yes: one card is drawn. */
+const struct TimedDuelLayout sScreenshotLayout_CyberPhoenixOptionalAi APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(SUMMONED_SKULL), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(CYBER_PHOENIX), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+};

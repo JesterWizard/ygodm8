@@ -132,3 +132,7 @@
                            sShot_Title_ArcanaForceIvLightBarrierHeads, NULL, NULL, CARD_NONE)
   MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_ArcanaForceILightBarrier, DUELIST_TRISTAN_092,
                            sShot_Title_ArcanaForceILightBarrier, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_RedGadgetOptional, DUELIST_TRISTAN_092,
+                           sShot_Title_RedGadgetOptional, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_CyberPhoenixOptionalAi, DUELIST_TRISTAN_092,
+                           sShot_Title_CyberPhoenixOptionalAi, NULL, NULL, CARD_NONE)

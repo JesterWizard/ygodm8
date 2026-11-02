@@ -7,6 +7,7 @@
 #include "effect_scripts.h"
 #include "effect_skeleton.h"
 #include "effect_optional.h"
+#include "duel_prompt.h"
 #include "expanded_graveyard.h"
 #include "alluring_mirror_split.h"
 #include "amazoness_village.h"
@@ -551,8 +552,8 @@ static u8 EffectPassesCondition(const struct Effect *e, struct EffectCtx *ctx)
 }
 
 /* EFFECT_FLAG_OPTIONAL (an "optional" trigger row): TRUE if the row may run. The controller decides before the row's cost.
- * The player (fixed controller DUEL_PLAYER, text not hidden) is asked with the labeled prompt. The AI, and the player while
- * the text is hidden (the AI batch sim), use EffectOptional_AiAccepts. Rows without the flag always run. */
+ * The player is asked with the labeled prompt when this is a real decision (Duel_IsRealPlayerDecision: DUEL_PLAYER and no AI
+ * simulation). The AI, and anything inside an AI simulation, use EffectOptional_AiAccepts. Rows without the flag always run. */
 static u8 EffectOptionalAccepts(const struct Effect *e, struct EffectCtx *ctx)
 {
   struct DuelCard *zone = NULL;
@@ -562,7 +563,7 @@ static u8 EffectOptionalAccepts(const struct Effect *e, struct EffectCtx *ctx)
     return TRUE;
 
   controllerFixed = FixedDuelistOfTurn(ResolveController(ctx, &zone));
-  if (controllerFixed == DUEL_PLAYER && !gHideEffectText)
+  if (Duel_IsRealPlayerDecision(controllerFixed))
     return EffectOptional_PlayerAccepts(ctx->cardId);
   return EffectOptional_AiAccepts(ScriptForCtx(ctx), controllerFixed);
 }

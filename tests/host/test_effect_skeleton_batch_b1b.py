@@ -132,7 +132,7 @@ def _code_files() -> list[Path]:
 
 
 REGISTRY_ROW_RE = re.compile(
-    r"  \{\n    (\w+),\n    (\w+),\n    (\w+),\n    (\w+),\n    \w+,\n    (\w+),\n    (\w+),\n"
+    r"  \{\n    (\w+),\n    (\w+),\n    (\w+),\n    (\w+),\n    \w+,\n    ([\w |]+),\n    (\w+),\n"
 )
 
 
@@ -257,7 +257,7 @@ class B1bRegistryTests(unittest.TestCase):
             "GRAVEKEEPERS_CANNONHOLDER": "EFFECT_FLAG_NONE",
             "EMERGENCY_PROVISIONS": "EFFECT_FLAG_NONE",
             "SPELL_ABSORPTION": "EFFECT_FLAG_NONE",
-            "RED_GADGET": "EFFECT_FLAG_FIRES_WITHOUT_TARGET",  # S4a: not OPT; the no-target flag
+            "RED_GADGET": "EFFECT_FLAG_FIRES_WITHOUT_TARGET | EFFECT_FLAG_OPTIONAL",  # S4a: not OPT; no-target; OPT2: optional
         }
         for card, flag in expected.items():
             self.assertEqual(self.flags.get(card), [flag], msg=card)
@@ -395,7 +395,7 @@ class B1bLayoutTests(unittest.TestCase):
         self.assertEqual(names[15], "sScreenshotLayout_RobbinGoblin")
         # Batch B2 appends Des Counterblow and Damage Polarizer at indices 16 and 17 (--layout 17 and 18).
         # S3b appends Raigeki Break at index 18 (--layout 19).
-        self.assertEqual(len(names), 67)  # TS2 appends layouts 59 to 62 (was 58). C1b appends layouts 55 and 56 (was 54). POS1 appends Book of Moon (--layout 44). Surface appends --layout 41. Icarus Attack (AI) appends --layout 40. B2 appends Gladiator Beast's Battle Gladius (--layout 38). B1 appends Dragon's Mirror (--layout 37). C4b appends MST (--layout 35) and Kaibaman (--layout 36). S8 appends Tornado Bird (--layout 34). S7b appends Wild Nature's Release (--layout 33). S7a appends White-Horned Dragon (--layout 32). S6b appends Paladin of White Dragon (--layout 31). S6a appends Gravity Bind (--layout 29) and Mirror Wall (--layout 30). S5b appends Limiter Removal (--layout 28). S5a appends Ring of Destruction (--layout 27). B4 appends Horus LV6 (--layout 26). B3a appends Dark Dust Spirit (--layout 20); B3b appends Royal Magical Library (--layout 21); S4a appends Silent Swordsman LV5 and Theinen (--layout 22 and 23); S4b Ryu-Kishin Clown and Ojama Trio (--layout 24 and 25)
+        self.assertEqual(len(names), 69)  # OPT2 appends layouts 68 (Red Gadget) and 69 (Cyber Phoenix, AI). was 67.  # TS2 appends layouts 59 to 62 (was 58). C1b appends layouts 55 and 56 (was 54). POS1 appends Book of Moon (--layout 44). Surface appends --layout 41. Icarus Attack (AI) appends --layout 40. B2 appends Gladiator Beast's Battle Gladius (--layout 38). B1 appends Dragon's Mirror (--layout 37). C4b appends MST (--layout 35) and Kaibaman (--layout 36). S8 appends Tornado Bird (--layout 34). S7b appends Wild Nature's Release (--layout 33). S7a appends White-Horned Dragon (--layout 32). S6b appends Paladin of White Dragon (--layout 31). S6a appends Gravity Bind (--layout 29) and Mirror Wall (--layout 30). S5b appends Limiter Removal (--layout 28). S5a appends Ring of Destruction (--layout 27). B4 appends Horus LV6 (--layout 26). B3a appends Dark Dust Spirit (--layout 20); B3b appends Royal Magical Library (--layout 21); S4a appends Silent Swordsman LV5 and Theinen (--layout 22 and 23); S4b Ryu-Kishin Clown and Ojama Trio (--layout 24 and 25)
         for key in ("BlackLusterSoldier", "SilentSwordsmanLv7", "AttackGuidanceArmor", "RobbinGoblin"):
             m = re.search(rf"MECHANICS_TUTORIAL_ENTRY\(sScreenshotLayout_{key},[^)]*\)", self.table)
             self.assertIsNotNone(m, msg=key)
