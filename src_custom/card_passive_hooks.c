@@ -59,7 +59,7 @@ static u8 ShouldBlockEffectOnZone(struct DuelCard *zone) {
   if (ShouldBlockHarmfulEffectOnZone(zone))
     return TRUE;
 
-  if (Duel_IsSpellEffectResolving() && Duel_ZoneIsImmuneToSpellEffects(zone))
+  if (Duel_IsSpellEffectResolving() && Duel_ZoneIsImmuneToSpellFrom(zone, Duel_SpellEffectOwnerFixed()))
     return TRUE;
 
   if (Duel_IsMonsterEffectResolving() && !Duel_IsSpellEffectResolving()
@@ -112,7 +112,7 @@ void DecrementPermStage__Replacement(struct DuelCard *zone) {
   if (ShouldBlockHarmfulEffectOnZone(zone))
     return;
 
-  if (Duel_IsSpellEffectResolving() && Duel_ZoneIsImmuneToSpellEffects(zone))
+  if (Duel_IsSpellEffectResolving() && Duel_ZoneIsImmuneToSpellFrom(zone, Duel_SpellEffectOwnerFixed()))
     return;
 
   if (zone->permStage > -128)
@@ -124,7 +124,7 @@ void DecrementTempStage__Replacement(struct DuelCard *zone) {
   if (ShouldBlockHarmfulEffectOnZone(zone))
     return;
 
-  if (Duel_IsSpellEffectResolving() && Duel_ZoneIsImmuneToSpellEffects(zone))
+  if (Duel_IsSpellEffectResolving() && Duel_ZoneIsImmuneToSpellFrom(zone, Duel_SpellEffectOwnerFixed()))
     return;
 
   if (zone->tempStage > -128)

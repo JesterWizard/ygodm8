@@ -354,6 +354,9 @@ u8 EffectEquip_ZoneHasRule(const struct DuelCard *zone, u16 rule);
 enum DuelActionResult EffectSkeleton_RunStep(const struct EffectScriptStep *step,
                                              const struct EffectRunCtx *run);
 u8 EffectSkeleton_IsSkeletonOp(u8 op);
+/* TRUE when the run is a Spell Card's effect and zone is a monster on the field unaffected by Spells (Duel_ZoneIsImmuneToSpellFrom
+ * with the run's fixed controller as the owner). Read by every op that picks, counts or stages a monster (effect_skeleton_ops.c). */
+u8 EffectSkeleton_SpellSkipsZone(const struct DuelCard *zone, const struct EffectRunCtx *run);
 
 /* Delayed destroy (SK_DESTROY_AT_END_PHASE), effect_skeleton_delayed.c. Index 0 = PLAYER_MONSTER_ROW,
  * 1 = OPPONENT_MONSTER_ROW, column = fixed column; CARD_NONE = empty slot. Allocated in

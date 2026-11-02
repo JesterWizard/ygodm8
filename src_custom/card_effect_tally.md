@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `859` effects
+- `857` effects
 
 ## Tally
 
@@ -186,7 +186,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `spell_effects` | `Celestial Sword Eatos` | `src_custom/spell_effects/celestial_sword_eatos.c` |
 | `spell_effects` | `Chaos Form` | `src_custom/spell_effects/chaos_form.c` |
 | `trap_effects` | `Break The Destiny` | `src_custom/trap_effects/break_the_destiny.c` |
-| `permanent_effects` | `Cannonball Spear Shellfish` | `src_custom/permanent_effects/cannonball_spear_shellfish.c` |
 | `spell_effects` | `Chicken Game` | `src_custom/spell_effects/chicken_game.c` |
 | `spell_effects` | `Clock Tower Prison` | `src_custom/spell_effects/clock_tower_prison.c` |
 | `spell_effects` | `Cold Wave` | `src_custom/spell_effects/cold_wave.c` |
@@ -836,7 +835,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Victoria` | `src_custom/activated_effects/victoria.c` |
 | `activated_effects` | `Zeradias Herald Of Heaven` | `src_custom/activated_effects/zeradias_herald_of_heaven.c` |
 | `activated_effects` | `The Agent Of Mysteru Earth` | `src_custom/activated_effects/the_agent_of_mysteru_earth.c` |
-| `card_passives` | `Torpedo Fish` | `src_custom/card_passives/torpedo_fish.c` |
 | `card_passives` | `Thunder Nyan Nyan` | `src_custom/card_passives/thunder_nyan_nyan.c` |
 | `battle_effects` | `D.D. Warrior` | `src_custom/battle_effects/d_d_warrior.c` |
 | `battle_effects` | `Des Kangaroo` | `src_custom/battle_effects/des_kangaroo.c` |

@@ -8020,6 +8020,21 @@
           "MOISTER_CREATURE",
           "CELESTIA_LIGHTSWORN_ANGEL"
         ]
+      },
+      {
+        "block": "IMMUNE_TO_SPELLS",
+        "commit": "PG3",
+        "cards_converted": [
+          "TORPEDO_FISH",
+          "CANNONBALL_SPEAR_SHELLFISH"
+        ]
+      },
+      {
+        "block": "IMMUNE_TO_OPP_SPELLS",
+        "commit": "PG3",
+        "cards_converted": [
+          "SILENT_MAGICIAN_LV8"
+        ]
       }
     ],
     "converted": [
@@ -8077,6 +8092,15 @@
           "BLASTING_THE_RUINS"
         ],
         "note": "Converted with no new block: Amazoness Archer is an IGNITION row (SK_TRIBUTE count 2 pick, then SK_CHANGE_LP OPP -1200; the tribute gate refuses with fewer than 2 monsters, so the COST_EXTRA all-or-nothing block is covered by SK_TRIBUTE's gate). Knight's Title is an ACTIVATE SPELL row (SK_TRIBUTE of a face-up Dark Magician, then SK_SPECIAL_SUMMON from HAND, DECK, GRAVEYARD) on the existing special-summon path; the Dark Magician Knight restriction is not expressed by any block and is not enforced in C today. Blasting the Ruins is an ACTIVATE TRAP row (SK_REQUIRE gy_min 30, then SK_CHANGE_LP OPP -3000) on the manual-Trap path (card data spellEffect 2). The legacy spell_effects/knights_title.c, trap_effects/blasting_the_ruins.c, activated_effects/amazoness_archer.c, their headers, the Archer cursor states and the Blasting turn-start calls are removed."
+      },
+      {
+        "commit": "PG3",
+        "cards_converted": [
+          "TORPEDO_FISH",
+          "CANNONBALL_SPEAR_SHELLFISH",
+          "SILENT_MAGICIAN_LV8"
+        ],
+        "note": "Converted to RULE entries. Torpedo Fish and Cannonball Spear Shellfish carry IMMUNE_TO_SPELLS with while field UMI (the approved text is conditional on Umi). Silent Magician LV8 carries IMMUNE_TO_OPP_SPELLS (unaffected by the opponent's Spells only). The three ids leave the legacy list in card_passives/torpedo_fish.c. SilentMagicianLv8_PreventsDestroy (activated_effects/silent_magician_lv8.c) had no other job than spell immunity, so it and its call are removed. The generic Duel_DestroyZone top check (Duel_ZoneIsImmuneToSpellFrom while a Spell resolves) returns BLOCKED before any event; the destroy-all path is refused in ShouldBlockEffectOnZone. Skeleton Spell rows skip monsters unaffected by Spells in SlotMatches."
       }
     ],
     "notes": "The cards listed under a built block are converted, but other cards in that block's family may still be blocked by another block; see the README section \"Building blocks pass (2026-11-01)\"."

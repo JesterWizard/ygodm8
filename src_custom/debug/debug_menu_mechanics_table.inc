@@ -148,3 +148,13 @@
                            sShot_Title_BlastingTheRuinsGy29, NULL, NULL, CARD_NONE)
   MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_AmazonessArcherAlone, DUELIST_TRISTAN_092,
                            sShot_Title_AmazonessArcherAlone, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_TorpedoFishUmi, DUELIST_TRISTAN_092,
+                           sShot_Title_TorpedoFishUmi, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_TorpedoFishNoUmi, DUELIST_TRISTAN_092,
+                           sShot_Title_TorpedoFishNoUmi, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_SilentMagicianLv8OppSpell, DUELIST_TRISTAN_092,
+                           sShot_Title_SilentMagicianLv8OppSpell, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_TorpedoFishUmiDarkHole, DUELIST_TRISTAN_092,
+                           sShot_Title_TorpedoFishUmiDarkHole, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_SilentMagicianLv8Raigeki, DUELIST_TRISTAN_092,
+                           sShot_Title_SilentMagicianLv8Raigeki, NULL, NULL, CARD_NONE)

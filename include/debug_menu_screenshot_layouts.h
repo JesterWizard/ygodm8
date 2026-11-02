@@ -77,5 +77,10 @@ extern const struct TimedDuelLayout sScreenshotLayout_KnightsTitleDarkMagicianKn
 extern const struct TimedDuelLayout sScreenshotLayout_BlastingTheRuinsGy30;
 extern const struct TimedDuelLayout sScreenshotLayout_BlastingTheRuinsGy29;
 extern const struct TimedDuelLayout sScreenshotLayout_AmazonessArcherAlone;
+extern const struct TimedDuelLayout sScreenshotLayout_TorpedoFishUmi;
+extern const struct TimedDuelLayout sScreenshotLayout_TorpedoFishNoUmi;
+extern const struct TimedDuelLayout sScreenshotLayout_SilentMagicianLv8OppSpell;
+extern const struct TimedDuelLayout sScreenshotLayout_TorpedoFishUmiDarkHole;
+extern const struct TimedDuelLayout sScreenshotLayout_SilentMagicianLv8Raigeki;
 
 #endif // GUARD_DEBUG_MENU_SCREENSHOT_LAYOUTS_H

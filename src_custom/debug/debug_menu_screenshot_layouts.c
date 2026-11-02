@@ -2068,3 +2068,134 @@ const struct TimedDuelLayout sScreenshotLayout_BlastingTheRuinsGy29 APPEND_RODAT
   CARD_NONE,
 };
 
+
+/* TORPEDO FISH WITH UMI (--layout 76): Umi is the field spell. Torpedo Fish is the opponent's monster (row 1, col 0) with
+ * Kuriboh beside it. The player (row 2) has Dark Magician Girl, which Dark Burning Attack needs; the card is in the player's
+ * hand. Input: A on the hand card, Activate. Expect Kuriboh destroyed and Torpedo Fish kept (unaffected by Spell Cards while
+ * Umi is face-up). */
+const struct TimedDuelLayout sScreenshotLayout_TorpedoFishUmi APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(TORPEDO_FISH), TD_ATK(KURIBOH), TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(DARK_MAGICIAN_GIRL), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_FACEUP(DARK_BURNING_ATTACK), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_UMI,
+  0,
+  2,
+  CARD_NONE,
+};
+
+/* TORPEDO FISH WITHOUT UMI (--layout 77): the board of layout 76 with no field spell. Torpedo Fish is not protected, so Dark
+ * Burning Attack destroys it along with Kuriboh. Input: A on the hand card, Activate. */
+const struct TimedDuelLayout sScreenshotLayout_TorpedoFishNoUmi APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(TORPEDO_FISH), TD_ATK(KURIBOH), TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(DARK_MAGICIAN_GIRL), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_FACEUP(DARK_BURNING_ATTACK), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+};
+
+/* SILENT MAGICIAN LV8 AGAINST THE OPPONENT'S SPELL (--layout 78): Silent Magician LV8 is the player's monster (row 2, col 0),
+ * with Kuriboh beside it. The opponent (row 1) has Dark Magician Girl, and Dark Burning Attack is in the opponent's hand. Input:
+ * end the turn and let the AI act. Expect the AI to cast Dark Burning Attack for Kuriboh, and Silent Magician LV8 kept (unaffected
+ * by the opponent's Spell effects). */
+const struct TimedDuelLayout sScreenshotLayout_SilentMagicianLv8OppSpell APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(DARK_MAGICIAN_GIRL), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(SILENT_MAGICIAN_LV8), TD_ATK(KURIBOH), TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_FACEUP(DARK_BURNING_ATTACK), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+};
+
+/* TORPEDO FISH WITH UMI, LEGACY DARK HOLE (--layout 79): Umi is the field spell. Torpedo Fish is the opponent's monster (row 1,
+ * col 0) with Kuriboh beside it. Dark Hole (legacy destroy-all, not a skeleton row) is in the player's hand. Input: A on the hand
+ * card, Activate. Expect Kuriboh destroyed and Torpedo Fish kept (unaffected by Spell effects while Umi is face-up). */
+const struct TimedDuelLayout sScreenshotLayout_TorpedoFishUmiDarkHole APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(TORPEDO_FISH), TD_ATK(KURIBOH), TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_FACEUP(DARK_HOLE), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_UMI,
+  0,
+  2,
+  CARD_NONE,
+};
+
+/* SILENT MAGICIAN LV8 AGAINST THE AI'S RAIGEKI (--layout 80): Silent Magician LV8 is the player's monster (row 2, col 0), with
+ * Kuriboh beside it. Raigeki (legacy, destroys the opponent's monsters through Traps) is in the AI's hand. Input: end the turn and
+ * let the AI act. Expect the AI to cast Raigeki for Kuriboh, and Silent Magician LV8 kept (unaffected by the opponent's Spells). */
+const struct TimedDuelLayout sScreenshotLayout_SilentMagicianLv8Raigeki APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(SILENT_MAGICIAN_LV8), TD_ATK(KURIBOH), TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_FACEUP(RAIGEKI), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+};

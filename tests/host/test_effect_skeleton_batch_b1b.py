@@ -297,7 +297,8 @@ class B1bRemovedLegacyTests(unittest.TestCase):
 
     def test_torpedo_fish_keeps_the_other_silent_swordsmen(self):
         text = _read(ROOT / "src_custom" / "card_passives" / "torpedo_fish.c")
-        self.assertIn("if (cardId == SILENT_MAGICIAN_LV8)", text)
+        # PG3: Silent Magician LV8 left this list for the RULE flag IMMUNE_TO_OPP_SPELLS (effect_scripts_manifest.json).
+        self.assertNotIn("SILENT_MAGICIAN_LV8", text)
         self.assertNotIn("SILENT_SWORDSMAN_LV5", text)
 
     def test_second_attack_unlock_calls_are_gone(self):

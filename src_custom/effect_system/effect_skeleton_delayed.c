@@ -28,6 +28,8 @@ enum DuelActionResult EffectSkeleton_RecordDelayedDestroy(u8 fixedDuelist, u8 fi
 
     if (zone->id == CARD_NONE)
       continue;
+    if (EffectSkeleton_SpellSkipsZone(zone, run))
+      continue;
     if (!EffectFilter_MatchCard(filter, zone->id, zone, run))
       continue;
     gEffectDelayedDestroyIds[slot][col] = zone->id;

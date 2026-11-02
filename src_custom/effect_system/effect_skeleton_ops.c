@@ -208,6 +208,18 @@ static void NoteLastCard(const struct EffectRunCtx *run, const struct EffectLast
 
 /* ---- matching ----------------------------------------------------------------------- */
 
+/* A Spell effect (the running card is a Spell Card, any row kind) does not affect a monster that is unaffected by Spells:
+ * the Spell's fixed owner is the run's controller. Every skeleton op that picks, counts or stages a monster reads it
+ * through SlotMatches, so the check is in one place. Zones that are not monsters on the field are never skipped. */
+u8 EffectSkeleton_SpellSkipsZone(const struct DuelCard *zone, const struct EffectRunCtx *run)
+{
+  if (zone == NULL || zone->id == CARD_NONE || run == NULL || run->cardId == CARD_NONE)
+    return FALSE;
+  if (GetTypeGroup(run->cardId) != TYPE_GROUP_SPELL)
+    return FALSE;
+  return Duel_ZoneIsImmuneToSpellFrom((struct DuelCard *)zone, FixedOf(run->controller));
+}
+
 /* One card slot (zone may be NULL for deck / graveyard entries) against a filter. */
 static u8 SlotMatches(u16 cardId, const struct DuelCard *zone, u8 filter,
                       const struct EffectRunCtx *run, u8 flags)
@@ -215,6 +227,8 @@ static u8 SlotMatches(u16 cardId, const struct DuelCard *zone, u8 filter,
   if (cardId == CARD_NONE)
     return FALSE;
   if ((flags & SK_FLAG_FACE_UP) && !EffectZone_IsFaceUpForEffects(zone))
+    return FALSE;
+  if (EffectSkeleton_SpellSkipsZone(zone, run))
     return FALSE;
   if ((flags & SK_FLAG_SKIP_GODS) && IsGodCard(cardId))
     return FALSE;

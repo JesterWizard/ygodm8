@@ -110,7 +110,7 @@ A card effect is one manifest entry in `tools/effect_scripts_manifest.json` `"sc
 | Registry | Generated at build time (sorted rows, per-event index, kind mask). The old runtime index lived in ROM (`APPEND_DATA`), so every lookup read zeros and no data-driven effect ever ran. |
 | Triggers | ACTIVATE, IGNITION, PERMANENT, ON_SUMMON, ON_DESTROYED, ON_BATTLE_DESTROYED, ON_STANDBY, ON_END_PHASE, ON_OPP_ACTIVATE, RULE |
 | Steps | DRAW, CHANGE_LP, MILL, DISCARD, DESTROY, RETURN_TO_HAND, BANISH, SEARCH, ADD_FROM_GY, SPECIAL_SUMMON, STAGE (incl. `include_face_down`), STAGE_PER_COUNT, NEGATE, DESTROY_AT_END_PHASE, ADD_COUNTER, REMOVE_COUNTER, BIND |
-| RULE flags | PIERCING, CANNOT_ATTACK, EXTRA_ATTACK, DIRECT_ATTACK, CANNOT_BE_DESTROYED_BY_BATTLE, CANNOT_CHANGE_POSITION, UNTARGETABLE_BY_SPELLS, NO_TRAPS_ON_YOUR_TURN — each checked at the one place the engine already checks that rule |
+| RULE flags | PIERCING, CANNOT_ATTACK, EXTRA_ATTACK, DIRECT_ATTACK, CANNOT_BE_DESTROYED_BY_BATTLE, CANNOT_CHANGE_POSITION, UNTARGETABLE_BY_SPELLS, NO_TRAPS_ON_YOUR_TURN, IMMUNE_TO_SPELLS, IMMUNE_TO_OPP_SPELLS — each checked at the one place the engine already checks that rule |
 | Two effects | Max 2 entries per card; at most one player-activated; once-per-turn tracked per entry; ON_STANDBY / ON_END_PHASE run once per face-up copy |
 | Targets | Filters (kind, type, attribute, level, ATK/DEF, card id, name, face-up, exclude self); `"pick": true` opens the cursor for the human; without the cursor a pick takes exactly one target (opponent's side first for harmful steps, own side first for a boost) |
 | Menus and gates | Effect menu and spell gate read the registry (no ID lists); a cancelled IGNITION pick aborts with no cost or OPT |

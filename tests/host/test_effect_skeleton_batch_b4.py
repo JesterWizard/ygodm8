@@ -239,7 +239,8 @@ class TestLegacyWiringRemoved(unittest.TestCase):
 
     def test_torpedo_fish_keeps_the_other_spell_immunities(self):
         text = _read(ROOT / "src_custom" / "card_passives" / "torpedo_fish.c")
-        self.assertIn("if (cardId == SILENT_MAGICIAN_LV8)", text)
+        # PG3: Silent Magician LV8 left this list for the RULE flag IMMUNE_TO_OPP_SPELLS (effect_scripts_manifest.json).
+        self.assertNotIn("SILENT_MAGICIAN_LV8", text)
         self.assertIn("if (cardId == THE_AGENT_OF_FORCE_MARS", text)
 
 

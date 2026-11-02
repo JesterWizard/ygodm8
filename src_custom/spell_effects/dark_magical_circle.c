@@ -117,7 +117,8 @@ static u8 IsDarkMagicalCircleBanishTarget(u8 fixedRow, u8 fixedCol)
     return FALSE;
 
   zone = gFixedZones[fixedRow][fixedCol];
-  if (zone == NULL || zone->id == CARD_NONE || Duel_ZoneIsImmuneToSpellEffects(zone))
+  if (zone == NULL || zone->id == CARD_NONE
+      || Duel_ZoneIsImmuneToSpellFrom(zone, Duel_SpellEffectOwnerFixed()))
     return FALSE;
 
   return !Duel_IsFixedMonsterRow(fixedRow) || Duel_SpellMayTargetMonsterZone(zone);

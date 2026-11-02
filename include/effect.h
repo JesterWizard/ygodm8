@@ -54,6 +54,8 @@ enum EffectRule {
   EFFECT_RULE_EXTRA_ATTACK_MONSTERS_ONLY = 1 << 9,  /* EXTRA_ATTACK whose second attack needs an opposing monster (no direct second attack) */
   EFFECT_RULE_CANNOT_BE_ATTACKED = 1 << 12,         /* not a legal attack target (Effect_ZoneHasRule; read by Duel_CanAttackMonsterZone) */
   EFFECT_RULE_MUST_BE_ATTACKED = 1 << 13,           /* while face-up, the opponent's attacks must target it (a bound target, Duel_MonsterMayBeAttacked) */
+  EFFECT_RULE_IMMUNE_TO_SPELLS = 1 << 14,           /* unaffected by any Spell Card (Spell effects skip it: skeleton candidates, legacy checks) while face-up */
+  EFFECT_RULE_IMMUNE_TO_OPP_SPELLS = 1 << 15,       /* unaffected by the opponent's Spell Cards only (the Spell's fixed owner is not the zone's controller) while face-up */
   EFFECT_RULE_NO_TRAPS = 1 << 10,                   /* global lock: while face-up, no OTHER Trap Card can be activated (both players), any card kind */
   EFFECT_RULE_NO_SPELLS = 1 << 11,                  /* global lock: while face-up, Spell Cards cannot be activated (both players), any card kind */
 };

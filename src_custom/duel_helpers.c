@@ -89,7 +89,6 @@
 #include "jenis_lightsworn_mender.h"
 #include "weiss_lightsworn_archfiend.h"
 #include "garoth_lightsworn_warrior.h"
-#include "silent_magician_lv8.h"
 #include "aromaseraphy_sweet_marjoram.h"
 #include "uria_lord_of_searing_flames.h"
 #include "raviel_lord_of_phantasms.h"
@@ -736,6 +735,12 @@ enum DuelActionResult Duel_DestroyZone(struct DuelCard *zone, u8 graveyardDuelis
   if (zone == NULL || zone->id == CARD_NONE)
     return DUEL_ACTION_NO_TARGET;
 
+  /* A monster unaffected by the Spell now resolving is not destroyed, so no ON_DESTROY / ON_LEAVE_FIELD event fires for
+   * it. The owner is the activator (Duel_SpellEffectOwnerFixed); Dark Hole and Raigeki reach ClearZone without this (see
+   * Duel_DestroyAllMonstersMatching), and ShouldBlockEffectOnZone blocks them there. */
+  if (Duel_IsSpellEffectResolving() && Duel_ZoneIsImmuneToSpellFrom(zone, Duel_SpellEffectOwnerFixed()))
+    return DUEL_ACTION_BLOCKED;
+
   if (ColosseumCage_TryPreventDestroyByCardEffect(zone)
       || GladiatorBeastsMedusaShield_PreventsDestroy(zone)
       || FieldBarrier_PreventsFieldSpellDestroy(zone)
@@ -747,7 +752,6 @@ enum DuelActionResult Duel_DestroyZone(struct DuelCard *zone, u8 graveyardDuelis
       || AromalilithMagnolia_PreventsDestroy(zone)
       || NeosWiseman_PreventsDestroy(zone)
       || EvilHeroInfernalSniper_PreventsDestroy(zone)
-      || SilentMagicianLv8_PreventsDestroy(zone)
       || BlueEyesJetDragon_PreventsDestroy(zone)
       || BlueEyesSolidDragon_PreventsDestroy(zone)
       || HarpieConductor_TryProtectHarpie(zone))
@@ -3380,7 +3384,18 @@ u8 Duel_IsMonsterEffectResolving(void)
   return gMonsterEffectResolveDepth > 0;
 }
 
-u8 Duel_ZoneIsImmuneToSpellEffects(struct DuelCard *zone)
+/* Fixed duelist that owns the Spell whose effect is resolving. The legacy callers (no script run) do not carry the owner,
+ * so this is the turn duelist: the one who activates a Spell in its own turn. A skeleton run passes its controller instead. */
+u8 Duel_SpellEffectOwnerFixed(void)
+{
+  return Duel_FixedDuelistForTurnDuelist(ACTIVE_DUELIST);
+}
+
+/* TRUE when a Spell effect from spellOwnerFixed (DUEL_PLAYER / DUEL_OPPONENT) does not affect zone: the legacy list of
+ * monsters unaffected by Spells (card_passives), Forbidden Lance, the RULE flag IMMUNE_TO_SPELLS (any Spell), or the RULE flag
+ * IMMUNE_TO_OPP_SPELLS when spellOwnerFixed is not the zone's controller. An owner that is not DUEL_PLAYER or DUEL_OPPONENT
+ * grants no opponent-only immunity. */
+u8 Duel_ZoneIsImmuneToSpellFrom(struct DuelCard *zone, u8 spellOwnerFixed)
 {
   u8 turnRow;
   u8 col;
@@ -3391,15 +3406,31 @@ u8 Duel_ZoneIsImmuneToSpellEffects(struct DuelCard *zone)
   if (!Duel_FindTurnMonsterZone(zone, &turnRow, &col))
     return FALSE;
 
-  return IsImmuneToSpellEffectsOnField(zone->id, turnRow)
-      || ForbiddenLance_IsImmuneToSpellTrapEffects(zone);
+  if (IsImmuneToSpellEffectsOnField(zone->id, turnRow)
+      || ForbiddenLance_IsImmuneToSpellTrapEffects(zone))
+    return TRUE;
+
+  if (Effect_ZoneHasRule(zone, EFFECT_RULE_IMMUNE_TO_SPELLS))
+    return TRUE;
+
+  if (spellOwnerFixed <= DUEL_OPPONENT && spellOwnerFixed != GetDuelistForZone(zone)
+      && Effect_ZoneHasRule(zone, EFFECT_RULE_IMMUNE_TO_OPP_SPELLS))
+    return TRUE;
+
+  return FALSE;
+}
+
+/* Spell immunity with no known owner (the zone's own Spells are not immune to the flag IMMUNE_TO_OPP_SPELLS). */
+u8 Duel_ZoneIsImmuneToSpellEffects(struct DuelCard *zone)
+{
+  return Duel_ZoneIsImmuneToSpellFrom(zone, 0xFF);
 }
 
 u8 Duel_SpellMayTargetMonsterZone(struct DuelCard *zone)
 {
   if (Effect_ZoneHasRule(zone, EFFECT_RULE_UNTARGETABLE_BY_SPELLS))
     return FALSE;
-  return !Duel_ZoneIsImmuneToSpellEffects(zone)
+  return !Duel_ZoneIsImmuneToSpellFrom(zone, Duel_SpellEffectOwnerFixed())
       && !ForbiddenDress_IsTargetImmune(zone)
       && !AmazonessScouts_IsTargetImmune(zone)
       && !DivineSerpentGeh_IsTargetImmune(zone)

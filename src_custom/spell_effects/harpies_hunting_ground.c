@@ -109,7 +109,7 @@ static u8 IsHarpiesHuntingGroundDestroyTarget(u8 fixedRow, u8 fixedCol)
     return FALSE;
 
   zone = gFixedZones[fixedRow][fixedCol];
-  return zone != NULL && zone->id != CARD_NONE && !Duel_ZoneIsImmuneToSpellEffects(zone);
+  return zone != NULL && zone->id != CARD_NONE && !Duel_ZoneIsImmuneToSpellFrom(zone, Duel_SpellEffectOwnerFixed());
 }
 
 static u8 HasHarpiesHuntingGroundDestroyTarget(void)

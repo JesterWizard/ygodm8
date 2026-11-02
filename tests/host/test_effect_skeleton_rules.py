@@ -32,7 +32,7 @@ TALLY_MD = ROOT / "src_custom" / "card_effect_tally.md"
 FLAGS = ("PIERCING", "CANNOT_ATTACK", "EXTRA_ATTACK", "DIRECT_ATTACK",
          "CANNOT_BE_DESTROYED_BY_BATTLE", "CANNOT_CHANGE_POSITION", "UNTARGETABLE_BY_SPELLS",
          "NO_TRAPS_ON_YOUR_TURN", "ATTACK_ONLY_IF_ALONE", "EXTRA_ATTACK_MONSTERS_ONLY", "CANNOT_BE_ATTACKED",
-         "MUST_BE_ATTACKED", "NO_TRAPS", "NO_SPELLS")  # S6b: CANNOT_BE_ATTACKED and MUST_BE_ATTACKED
+         "MUST_BE_ATTACKED", "IMMUNE_TO_SPELLS", "IMMUNE_TO_OPP_SPELLS", "NO_TRAPS", "NO_SPELLS")  # S6b: CANNOT_BE_ATTACKED and MUST_BE_ATTACKED
 
 
 def _load_generator():
@@ -293,6 +293,14 @@ SITES = {
     "UNTARGETABLE_BY_SPELLS": [
         ("src_custom/duel_helpers.c",
          r"if \(Effect_ZoneHasRule\(zone, EFFECT_RULE_UNTARGETABLE_BY_SPELLS\)\) return FALSE;"),
+    ],
+    "IMMUNE_TO_SPELLS": [
+        ("src_custom/duel_helpers.c",
+         r"if \(Effect_ZoneHasRule\(zone, EFFECT_RULE_IMMUNE_TO_SPELLS\)\) return TRUE;"),
+    ],
+    "IMMUNE_TO_OPP_SPELLS": [
+        ("src_custom/duel_helpers.c",
+         r"&& Effect_ZoneHasRule\(zone, EFFECT_RULE_IMMUNE_TO_OPP_SPELLS\)\)"),
     ],
     "NO_TRAPS_ON_YOUR_TURN": [
         ("src_custom/duel_helpers.c",

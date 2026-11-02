@@ -259,6 +259,12 @@ u8 Duel_IsSpellEffectResolving(void);
 void Duel_BeginMonsterEffectResolve(void);
 void Duel_EndMonsterEffectResolve(void);
 u8 Duel_IsMonsterEffectResolving(void);
+/* Fixed duelist of the Spell whose effect is resolving (the turn duelist for legacy callers; see duel_helpers.c). */
+u8 Duel_SpellEffectOwnerFixed(void);
+/* TRUE when a Spell effect from spellOwnerFixed (DUEL_PLAYER / DUEL_OPPONENT) does not affect zone (legacy list, IMMUNE_TO_SPELLS,
+ * IMMUNE_TO_OPP_SPELLS). */
+u8 Duel_ZoneIsImmuneToSpellFrom(struct DuelCard *zone, u8 spellOwnerFixed);
+/* As Duel_ZoneIsImmuneToSpellFrom with no known owner: IMMUNE_TO_OPP_SPELLS does not apply. */
 u8 Duel_ZoneIsImmuneToSpellEffects(struct DuelCard *zone);
 u8 Duel_SpellMayTargetMonsterZone(struct DuelCard *zone);
 u8 Duel_IsAnyTrapActivationBlocked(void);

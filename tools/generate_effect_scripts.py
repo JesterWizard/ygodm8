@@ -705,7 +705,7 @@ ZONE_RULE_NAMES = ("PIERCING", "CANNOT_ATTACK", "EXTRA_ATTACK", "DIRECT_ATTACK",
                    "CANNOT_BE_DESTROYED_BY_BATTLE", "CANNOT_CHANGE_POSITION",
                    "UNTARGETABLE_BY_SPELLS", "NO_TRAPS_ON_YOUR_TURN",
                    "ATTACK_ONLY_IF_ALONE", "EXTRA_ATTACK_MONSTERS_ONLY",
-                   "CANNOT_BE_ATTACKED", "MUST_BE_ATTACKED")
+                   "CANNOT_BE_ATTACKED", "MUST_BE_ATTACKED", "IMMUNE_TO_SPELLS", "IMMUNE_TO_OPP_SPELLS")
 # Global flags: an activation lock while the card is face-up, for any card kind (no grant, no target).
 GLOBAL_RULE_NAMES = ("NO_TRAPS", "NO_SPELLS")
 RULE_FLAG_NAMES = ZONE_RULE_NAMES + GLOBAL_RULE_NAMES

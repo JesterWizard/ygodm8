@@ -1216,6 +1216,24 @@
         "note": "Designer decision: Piercing only. The random discard on battle damage is dropped (needs a battle-damage trigger)."
       }
     ],
+    "TORPEDO_FISH": [
+      {
+        "entry": "RULE",
+        "note": "Approved: While Umi is face-up on the field, this card is unaffected by any Spell Cards. Replaces the legacy IsImmuneToSpellEffectsOnField check; the RULE flag IMMUNE_TO_SPELLS is read by Duel_ZoneIsImmuneToSpellFrom (legacy Spell checks) and by the skeleton candidate filter (SlotMatches)."
+      }
+    ],
+    "CANNONBALL_SPEAR_SHELLFISH": [
+      {
+        "entry": "RULE",
+        "note": "Approved: While Umi is face-up on the field, this card is unaffected by any Spell Cards. Same RULE flag and check as Torpedo Fish (IMMUNE_TO_SPELLS, while field UMI). The empty permanent_effects/cannonball_spear_shellfish.c stub is left in place (not removed by this task)."
+      }
+    ],
+    "SILENT_MAGICIAN_LV8": [
+      {
+        "entry": "RULE",
+        "note": "Approved: Unaffected by your opponent's Spell effects. RULE flag IMMUNE_TO_OPP_SPELLS: a Spell whose fixed owner is not this card's controller does not affect it; its own controller's Spells still do. The summon restriction (Normal Summon/Set refused; Special Summon only by Silent Magician LV4) stays in C. The legacy SilentMagicianLv8_PreventsDestroy and the LV8 entry in the legacy spell-immunity list are removed. The legacy caller passes the turn duelist as the Spell owner (Duel_SpellEffectOwnerFixed)."
+      }
+    ],
     "MERMAID_KNIGHT": [
       {
         "entry": "RULE",
