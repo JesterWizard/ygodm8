@@ -60,8 +60,6 @@ static u8 SpellHandlesOwnTrapResponse(u16 spellId, u8 spellEffect)
     case RIRYOKU:
     case WAVE_MOTION_CANNON:
     case GOBLIN_THIEF:
-    case DELINQUENT_DUO:
-    case CONFISCATION:
     case METEOR_OF_DESTRUCTION:
     case H_HEATED_HEART:
     case ELEGANT_EGOTIST:

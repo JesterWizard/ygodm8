@@ -2508,3 +2508,87 @@ const struct TimedDuelLayout sScreenshotLayout_GoyoGuardian APPEND_RODATA = {
   2,
   CARD_NONE,
 };
+
+/* PG8 CONFISCATION (--layout 92): Confiscation is in the player's hand (hands[0], col 0). The opponent's hand (hands[1]) holds
+ * Baby Dragon, Kuriboh and Mirror Force (cols 0-2), face-up in the layout, hidden in the duel. The boards are empty, both LP 8000,
+ * both graveyards empty. turnNumber 2: the layout starts on the player's turn. Inputs: wait 900, A (banner), A on Confiscation in
+ * the hand, A (Activate). The reveal shows the opponent's hand: RIGHT once to Kuriboh (the second card, not the first), A to
+ * choose it. Expect: the player pays 1000 LP (8000 -> 7000), Kuriboh goes to the opponent's Graveyard, the opponent's hand keeps
+ * Baby Dragon and Mirror Force, and the result screen shows, A to close. */
+const struct TimedDuelLayout sScreenshotLayout_Confiscation APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_FACEUP(CONFISCATION), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_FACEUP(BABY_DRAGON), TD_FACEUP(KURIBOH), TD_FACEUP(MIRROR_FORCE), TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+};
+
+/* PG8 THE FORCEFUL SENTRY (--layout 93): The Forceful Sentry is in the player's hand (hands[0], col 0). The opponent's hand is as
+ * layout 92 (Baby Dragon, Kuriboh, Mirror Force). Boards empty, both LP 8000, turnNumber 2. Inputs as layout 92: A (banner), A on
+ * the Sentry, A (Activate), RIGHT once to Kuriboh, A to choose it. Expect: Kuriboh leaves the opponent's hand for the top of the
+ * opponent's Deck, which is then shuffled; the opponent's hand keeps Baby Dragon and Mirror Force; LP unchanged (8000). */
+const struct TimedDuelLayout sScreenshotLayout_TheForcefulSentry APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_FACEUP(THE_FORCEFUL_SENTRY), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_FACEUP(BABY_DRAGON), TD_FACEUP(KURIBOH), TD_FACEUP(MIRROR_FORCE), TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+};
+
+/* PG8 DELINQUENT DUO (--layout 94): Delinquent Duo is in the player's hand (hands[0], col 0). The opponent's hand (hands[1]) holds
+ * Baby Dragon, Kuriboh and Mirror Force (3 cards). Boards empty, both LP 8000, turnNumber 2. Inputs: A (banner), A on Delinquent
+ * Duo, A (Activate). Expect: the player pays 1000 LP (8000 -> 7000); the opponent discards 1 random card, then (2 left) the AI
+ * discards its least valuable card (AutoDiscardZone: the first non-monster by column, else the lowest ATK monster), so the
+ * opponent's hand ends with 1 card. Which card the random step takes is not fixed. Both cards leave to the opponent's Graveyard; the result screen shows, A to close. */
+const struct TimedDuelLayout sScreenshotLayout_DelinquentDuo APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_FACEUP(DELINQUENT_DUO), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_FACEUP(BABY_DRAGON), TD_FACEUP(KURIBOH), TD_FACEUP(MIRROR_FORCE), TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+};

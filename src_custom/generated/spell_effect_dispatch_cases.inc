@@ -128,9 +128,6 @@
     case COLOSSEUM_CAGE_OF_THE_GLADIATOR_BEASTS:
       EffectCOLOSSEUM_CAGE_OF_THE_GLADIATOR_BEASTS();
       return;
-    case CONFISCATION:
-      EffectConfiscation();
-      return;
     case CONTACT:
       EffectCONTACT();
       return;
@@ -178,9 +175,6 @@
       return;
     case DEDICATION_THROUGH_LIGHT_AND_DARKNESS:
       EffectDEDICATION_THROUGH_LIGHT_AND_DARKNESS();
-      return;
-    case DELINQUENT_DUO:
-      EffectDelinquentDuo();
       return;
     case DESTINY_DRAW:
       EffectDESTINY_DRAW();
@@ -652,9 +646,6 @@
       return;
     case THE_FLUTE_OF_SUMMONING_DRAGON:
       EffectTheFluteOfSummoningDragon();
-      return;
-    case THE_FORCEFUL_SENTRY:
-      EffectTheForcefulSentry();
       return;
     case THE_GAZE_OF_TIMAEUS:
       EffectTHE_GAZE_OF_TIMAEUS();

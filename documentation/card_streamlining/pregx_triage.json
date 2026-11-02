@@ -993,11 +993,11 @@
   },
   {
     "const": "CONFISCATION",
-    "status": "BLOCKED",
-    "batch": null,
-    "commit": null,
-    "missing": "DISCARD_PICK_OPP_HAND: SK_DISCARD pick is allowed only for who SELF (generator line ~1174), so the activator cannot choose a card from the opponent's hand; a random discard is a different card.",
-    "deviation": null
+    "status": "CONVERTED",
+    "batch": "PG8",
+    "commit": "PG8",
+    "missing": null,
+    "deviation": "Spell Economics does not waive the 1000 LP cost on the skeleton (SK_CHANGE_LP ignores it; the legacy row honoured it). An AI activator takes the highest base ATK monster of the opponent's hand (the legacy AI was random); the human picks with the revealed hand."
   },
   {
     "const": "COST_DOWN",
@@ -1033,11 +1033,11 @@
   },
   {
     "const": "DELINQUENT_DUO",
-    "status": "BLOCKED",
-    "batch": null,
-    "commit": null,
-    "missing": "DISCARD_PICK_OPP_HAND: SK_DISCARD pick is allowed only for who SELF, so 'of your choice' from the opponent's hand is not expressible; the random second discard alone is a different card.",
-    "deviation": null
+    "status": "CONVERTED",
+    "batch": "PG8",
+    "commit": "PG8",
+    "missing": null,
+    "deviation": "Spell Economics does not waive the 1000 LP cost on the skeleton (see CONFISCATION). The random discard is first; the second is the picked one (picker SELF or OPP: a human opponent picks from its own hand, an AI opponent discards its least valuable card, not random). With 1 card the second step does nothing."
   },
   {
     "const": "DE_FUSION",
@@ -1433,11 +1433,11 @@
   },
   {
     "const": "THE_FORCEFUL_SENTRY",
-    "status": "BLOCKED",
-    "batch": null,
-    "commit": null,
-    "missing": "OPP_HAND_PICK: SK_RETURN_TO_DECK has no pick and no reveal; the text needs the activator to look at the opponent's hand and choose 1 card.",
-    "deviation": null
+    "status": "CONVERTED",
+    "batch": "PG8",
+    "commit": "PG8",
+    "missing": null,
+    "deviation": "An AI activator takes the highest base ATK monster of the opponent's hand (the legacy AI was random). The undrawn Deck is shuffled (PutCardOnTopOfDeck), as before."
   },
   {
     "const": "THE_SANCTUARY_IN_THE_SKY",

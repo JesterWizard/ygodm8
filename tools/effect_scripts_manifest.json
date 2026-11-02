@@ -1774,7 +1774,10 @@
     {"cardId": "MOISTER_CREATURE", "trigger": "ON_SUMMON", "summon_mode": "TRIBUTE", "tributes": 3, "steps": [{"op": "SK_DESTROY", "who": "OPP", "zone": "SPELL_TRAP", "count": "ALL", "filter": {"card_kind": "SPELL_OR_TRAP"}}]},
     {"cardId": "CELESTIA_LIGHTSWORN_ANGEL", "trigger": "ON_SUMMON", "summon_mode": "TRIBUTE", "tributed_filter": {"card_kind": "MONSTER", "name_contains": "Lightsworn"}, "fires_without_target": true, "optional": true, "steps": [{"op": "SK_MILL", "who": "SELF", "count": 4}, {"op": "SK_DESTROY", "who": "OPP", "zone": "FIELD", "count": 1, "pick": true}, {"op": "SK_DESTROY", "who": "OPP", "zone": "FIELD", "count": 1, "pick": true}]},
     {"cardId": "GHOST_KNIGHT_OF_JACKAL", "optional": true, "trigger": "ON_BATTLE_DESTROYS", "steps": [{"op": "SK_SPECIAL_SUMMON", "from": "GRAVEYARD", "from_who": "OPP", "to_who": "SELF", "position": "DEFENSE", "event_card": true}]},
-    {"cardId": "GOYO_GUARDIAN", "optional": true, "trigger": "ON_BATTLE_DESTROYS", "steps": [{"op": "SK_SPECIAL_SUMMON", "from": "GRAVEYARD", "from_who": "OPP", "to_who": "SELF", "position": "DEFENSE", "event_card": true}]}
+    {"cardId": "GOYO_GUARDIAN", "optional": true, "trigger": "ON_BATTLE_DESTROYS", "steps": [{"op": "SK_SPECIAL_SUMMON", "from": "GRAVEYARD", "from_who": "OPP", "to_who": "SELF", "position": "DEFENSE", "event_card": true}]},
+    {"cardId": "CONFISCATION", "kind": "SPELL", "trigger": "ACTIVATE", "steps": [{"op": "SK_REQUIRE", "lp_min": 1000, "opp_hand_min": 1}, {"op": "SK_CHANGE_LP", "who": "SELF", "amount": -1000}, {"op": "SK_DISCARD", "who": "OPP", "count": 1, "pick": true, "picker": "SELF"}]},
+    {"cardId": "THE_FORCEFUL_SENTRY", "kind": "SPELL", "trigger": "ACTIVATE", "steps": [{"op": "SK_RETURN_TO_DECK", "who": "OPP", "count": 1, "pick": true, "picker": "SELF"}]},
+    {"cardId": "DELINQUENT_DUO", "kind": "SPELL", "trigger": "ACTIVATE", "steps": [{"op": "SK_REQUIRE", "lp_min": 1000, "opp_hand_min": 1}, {"op": "SK_CHANGE_LP", "who": "SELF", "amount": -1000}, {"op": "SK_DISCARD", "who": "OPP", "count": 1}, {"op": "SK_DISCARD", "who": "OPP", "count": 1, "pick": true, "picker": "OPP"}]}
   ],
   "effects": [
     {"cardId": "CARD_NONE", "kind": "SPELL", "type": "CONTINUOUS", "code": "ON_DAMAGE_CALC",

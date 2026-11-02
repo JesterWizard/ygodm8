@@ -161,3 +161,6 @@ static const u8 sShot_Title_AppropriatePlayerSetAiPot[] APPEND_RODATA = "Appropr
 static const u8 sShot_Title_CardOfSanctityProtectorFreeze[] APPEND_RODATA = "Card of Sanctity vs Protector";
 static const u8 sShot_Title_GhostKnightOfJackal[] APPEND_RODATA = "Ghost Knight of Jackal battle summon";
 static const u8 sShot_Title_GoyoGuardian[] APPEND_RODATA = "Goyo Guardian battle summon";
+static const u8 sShot_Title_Confiscation[] APPEND_RODATA = "Confiscation (1000 LP, pick a card)";
+static const u8 sShot_Title_TheForcefulSentry[] APPEND_RODATA = "The Forceful Sentry (pick to Deck)";
+static const u8 sShot_Title_DelinquentDuo[] APPEND_RODATA = "Delinquent Duo (random, then AI pick)";

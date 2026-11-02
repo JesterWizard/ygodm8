@@ -32,14 +32,12 @@ extern u8 CanActivateCHAIN_SUMMONING(void);
 extern u8 CanActivateChaosGreed(void);
 extern u8 CanActivateCOCOON_REBIRTH(void);
 extern u8 CanActivateCOLD_WAVE(void);
-extern u8 CanActivateConfiscation(void);
 extern u8 CanActivateCONTACT(void);
 extern u8 CanActivateCONTACT_GATE(void);
 extern u8 CanActivateCONVERT_CONTACT(void);
 extern u8 CanActivateCYBERNETIC_ZONE(void);
 extern u8 CanActivateDARK_MAGIC_ATTACK(void);
 extern u8 CanActivateDedicationThroughLightAndDarkness(void);
-extern u8 CanActivateDelinquentDuo(void);
 extern u8 CanActivateDESTINY_DRAW(void);
 extern u8 CanActivateDE_SYNCHRO(void);
 extern u8 CanActivateDIMENSION_FUSION(void);
@@ -95,7 +93,6 @@ extern u8 CanActivateSNAKE_RAIN(void);
 extern u8 CanActivateSOLAR_RECHARGE(void);
 extern u8 CanActivateTHAT_GRASS_LOOKS_GREENER(void);
 extern u8 CanActivateTheFluteOfSummoningDragon(void);
-extern u8 CanActivateTheForcefulSentry(void);
 extern u8 CanActivateTHE_LAW_OF_THE_NORMAL(void);
 extern u8 CanActivateTradeIn(void);
 extern u8 CanActivateUNSTABLE_EVOLUTION(void);
@@ -119,14 +116,12 @@ static const struct SpellActivationGateEntry sSpellActivationGates[] __attribute
   { CHAOS_GREED, CanActivateChaosGreed, TRUE },
   { COCOON_REBIRTH, CanActivateCOCOON_REBIRTH, TRUE },
   { COLD_WAVE, CanActivateCOLD_WAVE, TRUE },
-  { CONFISCATION, CanActivateConfiscation, TRUE },
   { CONTACT, CanActivateCONTACT, TRUE },
   { CONTACT_GATE, CanActivateCONTACT_GATE, TRUE },
   { CONVERT_CONTACT, CanActivateCONVERT_CONTACT, TRUE },
   { CYBERNETIC_ZONE, CanActivateCYBERNETIC_ZONE, TRUE },
   { DARK_MAGIC_ATTACK, CanActivateDARK_MAGIC_ATTACK, TRUE },
   { DEDICATION_THROUGH_LIGHT_AND_DARKNESS, CanActivateDedicationThroughLightAndDarkness, TRUE },
-  { DELINQUENT_DUO, CanActivateDelinquentDuo, TRUE },
   { DESTINY_DRAW, CanActivateDESTINY_DRAW, TRUE },
   { DE_SYNCHRO, CanActivateDE_SYNCHRO, TRUE },
   { DIMENSION_FUSION, CanActivateDIMENSION_FUSION, TRUE },
@@ -182,7 +177,6 @@ static const struct SpellActivationGateEntry sSpellActivationGates[] __attribute
   { SOLAR_RECHARGE, CanActivateSOLAR_RECHARGE, TRUE },
   { THAT_GRASS_LOOKS_GREENER, CanActivateTHAT_GRASS_LOOKS_GREENER, TRUE },
   { THE_FLUTE_OF_SUMMONING_DRAGON, CanActivateTheFluteOfSummoningDragon, TRUE },
-  { THE_FORCEFUL_SENTRY, CanActivateTheForcefulSentry, TRUE },
   { THE_LAW_OF_THE_NORMAL, CanActivateTHE_LAW_OF_THE_NORMAL, TRUE },
   { TRADE_IN, CanActivateTradeIn, TRUE },
   { UNSTABLE_EVOLUTION, CanActivateUNSTABLE_EVOLUTION, TRUE },

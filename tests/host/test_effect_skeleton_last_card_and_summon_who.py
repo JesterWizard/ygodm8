@@ -294,7 +294,7 @@ class CSourceTests(unittest.TestCase):
         self.assertIn("if (act == SK_ACT_TRIBUTE) {\n    result = ActOnFieldZone(act, turnDuelist, zone);", ops)
         self.assertIn("return ActOnFieldZoneNoting(act, OwnerOfZone(zone, step->a0, run->controller), zone, run);", ops)
         self.assertIn("return DiscardRandomNoting(duelist, step->a2, run);", ops)
-        self.assertIn("return SendZoneToGraveyardNoting(zone, run->controller, run);", ops)
+        self.assertIn("return SendZoneToGraveyardNoting(zone, run->controller, run, TRUE);", ops)
 
     def test_random_discard_keeps_the_engine_picks(self):
         ops = _read(OPS_C)

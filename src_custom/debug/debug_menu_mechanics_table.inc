@@ -180,3 +180,9 @@
                            sShot_Title_GhostKnightOfJackal, NULL, NULL, CARD_NONE)
   MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_GoyoGuardian, DUELIST_TRISTAN_092,
                            sShot_Title_GoyoGuardian, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_Confiscation, DUELIST_TRISTAN_092,
+                           sShot_Title_Confiscation, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_TheForcefulSentry, DUELIST_TRISTAN_092,
+                           sShot_Title_TheForcefulSentry, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_DelinquentDuo, DUELIST_TRISTAN_092,
+                           sShot_Title_DelinquentDuo, NULL, NULL, CARD_NONE)

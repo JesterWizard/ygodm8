@@ -17,6 +17,10 @@ What it does:
   5. Builds tools/emu_shot (make -s -C tools/emu_shot), runs it on the copy with
      --script, and converts every .ppm written to --out into a .png.
 
+Memory peeks: a script line `peek SYMBOL OFFSET LEN NAME` writes <out>/NAME.txt with LEN bytes of an ELF data symbol,
+and `peekcards SYMBOL OFFSET COUNT NAME` writes the card ids behind COUNT DuelCard pointers. Symbols are resolved against
+--elf before the run; the examples are in tools/emu_shot/examples/peek.txt. Scripts without peek lines run unchanged.
+
 --layout is the raw skip_to_duel_layout value: 0 = plain skip-to-duel duel (uses
 --opponent/--hand/--deck-card), N >= 1 = mechanics table entry N-1 (see
 src_custom/debug/debug_menu_mechanics_table.inc). A layout entry sets its own
@@ -75,6 +79,72 @@ def nm_symbol(elf, name, nm_tool):
         if len(parts) == 4 and parts[3] == name:
             return int(parts[0], 16), int(parts[1], 16)
     fail(f"symbol {name} not found in {elf} (rebuild ygodm8 first)")
+
+
+PEEK_COMMANDS = ("peek", "peekcards")
+
+
+def resolve_symbol(elf, name, nm_tool):
+    """(address, size) of an ELF data symbol. The size is None when nm records none (for example gTurnHands), so the
+    caller cannot bounds-check it; the address is still exact."""
+    try:
+        out = subprocess.run([nm_tool, "-S", elf], check=True, capture_output=True, text=True).stdout
+    except FileNotFoundError:
+        fail(f"'{nm_tool}' not found (install arm-none-eabi binutils or pass --nm)")
+    except subprocess.CalledProcessError as exc:
+        fail(f"{nm_tool} failed on {elf}: {exc.stderr.strip()}")
+    for line in out.splitlines():
+        parts = line.split()
+        if len(parts) == 4 and parts[3] == name:
+            return int(parts[0], 16), int(parts[1], 16)
+        if len(parts) == 3 and parts[2] == name:
+            return int(parts[0], 16), None
+    fail(f"symbol {name} not found in {elf} (rebuild ygodm8 first)")
+
+
+def resolve_peek_script(script, elf, nm_tool, out_path):
+    """Write a copy of `script` to out_path with each memory-peek line resolved to a GBA address.
+
+    `peek SYMBOL OFFSET LEN NAME`      -> `dump ADDR LEN NAME [SYMBOL+OFFSET]`   (raw bytes, <out>/NAME.txt)
+    `peekcards SYMBOL OFFSET COUNT NAME` -> `cards ADDR COUNT NAME [SYMBOL+OFFSET]` (DuelCard pointer row, <out>/NAME.txt)
+    SYMBOL is an ELF data symbol (nm -S); OFFSET is in bytes from its start. Other lines are copied unchanged, with the
+    same line numbers, so the harness error messages still point at the right line. Returns the number of peeks."""
+    try:
+        with open(script, encoding="utf-8") as f:
+            lines = f.read().splitlines()
+    except OSError as exc:
+        fail(f"cannot read script {script}: {exc}")
+    out = []
+    peeks = 0
+    for lineno, raw in enumerate(lines, 1):
+        body = raw.split("#", 1)[0].split()
+        if not body or body[0].lower() not in PEEK_COMMANDS:
+            out.append(raw)
+            continue
+        cmd = body[0].lower()
+        if len(body) != 5:
+            fail(f"{script}:{lineno}: usage: {cmd} SYMBOL OFFSET {'COUNT' if cmd == 'peekcards' else 'LEN'} NAME")
+        symbol, off_text, size_text, name = body[1], body[2], body[3], body[4]
+        try:
+            offset = int(off_text, 0)
+            size = int(size_text, 0)
+        except ValueError:
+            fail(f"{script}:{lineno}: OFFSET and {'COUNT' if cmd == 'peekcards' else 'LEN'} must be numbers")
+        if offset < 0 or size <= 0:
+            fail(f"{script}:{lineno}: OFFSET must be >= 0 and the size positive")
+        base, sym_size = resolve_symbol(elf, symbol, nm_tool)
+        span = size * 4 if cmd == "peekcards" else size
+        if sym_size is not None and offset + span > sym_size:
+            fail(f"{script}:{lineno}: {symbol}+0x{offset:x} with {span} bytes lies outside the {sym_size}-byte symbol")
+        label = f"{symbol}+0x{offset:x}"
+        if cmd == "peekcards":
+            out.append(f"cards 0x{base + offset:08x} {size} {name} {label}")
+        else:
+            out.append(f"dump 0x{base + offset:08x} {size} {name} {label}")
+        peeks += 1
+    with open(out_path, "w", encoding="utf-8") as f:
+        f.write("\n".join(out) + "\n")
+    return peeks
 
 
 def host_field_offsets(cc):
@@ -273,7 +343,12 @@ def main(argv=None):
 
         print(f"emu_shot.py: skip_to_duel_layout={args.layout}, gRuntimeConfigRom at ROM offset 0x{rom_off:x}",
               file=sys.stderr)
-        rc = subprocess.run([HARNESS, patched_rom, args.script, args.out]).returncode
+        run_script = args.script
+        peeks = resolve_peek_script(args.script, args.elf, args.nm, os.path.join(tmp, "resolved.txt"))
+        if peeks:
+            run_script = os.path.join(tmp, "resolved.txt")
+            print(f"emu_shot.py: resolved {peeks} peek line(s) against {args.elf}", file=sys.stderr)
+        rc = subprocess.run([HARNESS, patched_rom, run_script, args.out]).returncode
 
     for png in convert_ppms(args.out):
         print(png)

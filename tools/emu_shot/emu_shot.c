@@ -9,6 +9,10 @@
  *   hold KEY[+KEY] N             hold the key combination for N frames
  *   shot NAME                    write <outdir>/NAME.ppm with the current frame
  *   repeat N KEY [hold=] [after=] press KEY N times
+ *   dump ADDR LEN NAME [LABEL]   write <outdir>/NAME.txt: LEN bytes at GBA address ADDR (hex, 16 per row)
+ *   cards ADDR COUNT NAME [LABEL] ADDR holds COUNT DuelCard pointers; write each card id (u16 at the pointer)
+ * The Python wrapper (tools/emu_shot.py) turns the user lines `peek SYMBOL OFFSET LEN NAME` and
+ * `peekcards SYMBOL OFFSET COUNT NAME` into these two commands, with the ELF address resolved (see examples/peek.txt).
  * Keys: A B SELECT START RIGHT LEFT UP DOWN R L (case-insensitive).
  *
  * The whole script is parsed before the ROM runs, so syntax errors fail fast.
@@ -33,7 +37,10 @@
 #define MAX_TOKENS 16
 #define SHOT_NAME_MAX 64
 
-enum OpKind { OP_WAIT, OP_PRESS, OP_HOLD, OP_SHOT, OP_REPEAT };
+enum OpKind { OP_WAIT, OP_PRESS, OP_HOLD, OP_SHOT, OP_REPEAT, OP_DUMP, OP_CARDS };
+
+#define DUMP_MAX 1024
+#define LABEL_MAX 128
 
 struct Op {
   enum OpKind kind;
@@ -43,6 +50,8 @@ struct Op {
   unsigned after;    /* idle frames after release (press/repeat) */
   int line;          /* 1-based script line, for error messages */
   char name[SHOT_NAME_MAX];
+  unsigned addr;     /* dump / cards: GBA address */
+  char label[LABEL_MAX];
 };
 
 struct KeyName {
@@ -170,6 +179,19 @@ static int IsShotNameValid(const char *name) {
   return 1;
 }
 
+static int IsLabelValid(const char *label) {
+  size_t i;
+  size_t len = strlen(label);
+  if (len == 0 || len >= LABEL_MAX)
+    return 0;
+  for (i = 0; i < len; i++) {
+    char c = label[i];
+    if (c <= ' ' || c > '~')
+      return 0;
+  }
+  return 1;
+}
+
 static size_t ParseScript(const char *path, struct Op *ops, size_t maxOps) {
   FILE *f;
   char line[MAX_LINE];
@@ -251,6 +273,32 @@ static size_t ParseScript(const char *path, struct Op *ops, size_t maxOps) {
       op.hold = DEFAULT_HOLD;
       op.after = DEFAULT_AFTER;
       ParseTimingOptions(&op, lineNo, tokens + 3, count - 3);
+    } else if (strcasecmp(tokens[0], "dump") == 0 || strcasecmp(tokens[0], "cards") == 0) {
+      int isCards = strcasecmp(tokens[0], "cards") == 0;
+      unsigned addr;
+      unsigned len;
+      if (count < 4 || count > 5)
+        ScriptError(lineNo, "usage: %s ADDR %s NAME [LABEL]", tokens[0], isCards ? "COUNT" : "LEN");
+      if (!ParseUnsigned(tokens[1], &addr) || !ParseUnsigned(tokens[2], &len) || len == 0)
+        ScriptError(lineNo, "%s needs an address and a positive %s", tokens[0], isCards ? "count" : "length");
+      if (!IsShotNameValid(tokens[3]))
+        ScriptError(lineNo, "%s name must be letters, digits, '_' or '-'", tokens[0]);
+      if (count == 5 && !IsLabelValid(tokens[4]))
+        ScriptError(lineNo, "label must not contain spaces");
+      if (isCards) {
+        if (len > 64)
+          ScriptError(lineNo, "cards COUNT is at most 64");
+        op.kind = OP_CARDS;
+      } else {
+        if (len > DUMP_MAX)
+          ScriptError(lineNo, "dump LEN is at most %d", DUMP_MAX);
+        op.kind = OP_DUMP;
+      }
+      op.addr = addr;
+      op.count = len;
+      strcpy(op.name, tokens[3]);
+      if (count == 5)
+        strcpy(op.label, tokens[4]);
     } else {
       ScriptError(lineNo, "unknown command '%s'", tokens[0]);
     }
@@ -262,6 +310,65 @@ static size_t ParseScript(const char *path, struct Op *ops, size_t maxOps) {
     Die(1, "read error on script '%s'", path);
   fclose(f);
   return nops;
+}
+
+/* Writes <outdir>/<name>.txt: a header (label, GBA address, length, frame) and the bytes, 16 per row. */
+static void WriteDump(struct mCore *core, const char *outdir, const struct Op *op, unsigned long frame) {
+  char path[1024];
+  FILE *f;
+  unsigned i;
+
+  if (snprintf(path, sizeof(path), "%s/%s.txt", outdir, op->name) >= (int)sizeof(path))
+    Die(1, "output path too long");
+  f = fopen(path, "w");
+  if (f == NULL)
+    Die(1, "cannot write '%s': %s", path, strerror(errno));
+  fprintf(f, "# emu_shot dump %s\n", op->name);
+  fprintf(f, "label: %s\n", op->label[0] != '\0' ? op->label : "-");
+  fprintf(f, "address: 0x%08x\n", op->addr);
+  fprintf(f, "length: %u\n", op->count);
+  fprintf(f, "frame: %lu\n", frame);
+  for (i = 0; i < op->count; i++) {
+    if (i % 16 == 0)
+      fprintf(f, "%08x:", op->addr + i);
+    fprintf(f, " %02x", (unsigned)(core->busRead8(core, op->addr + i) & 0xFF));
+    if (i % 16 == 15 || i + 1 == op->count)
+      fputc('\n', f);
+  }
+  if (fclose(f) != 0)
+    Die(1, "cannot finish '%s': %s", path, strerror(errno));
+  fprintf(stderr, "emu_shot: dump %s at frame %lu -> %s\n", op->name, frame, path);
+}
+
+/* Writes <outdir>/<name>.txt for an array of DuelCard pointers: one line per entry (pointer, card id). A null pointer
+ * prints as -. The id is the u16 at offset 0 of the DuelCard (struct DuelCard, include/duel.h). */
+static void WriteCards(struct mCore *core, const char *outdir, const struct Op *op, unsigned long frame) {
+  char path[1024];
+  FILE *f;
+  unsigned i;
+
+  if (snprintf(path, sizeof(path), "%s/%s.txt", outdir, op->name) >= (int)sizeof(path))
+    Die(1, "output path too long");
+  f = fopen(path, "w");
+  if (f == NULL)
+    Die(1, "cannot write '%s': %s", path, strerror(errno));
+  fprintf(f, "# emu_shot cards %s\n", op->name);
+  fprintf(f, "label: %s\n", op->label[0] != '\0' ? op->label : "-");
+  fprintf(f, "address: 0x%08x\n", op->addr);
+  fprintf(f, "count: %u\n", op->count);
+  fprintf(f, "frame: %lu\n", frame);
+  for (i = 0; i < op->count; i++) {
+    unsigned ptr = core->busRead32(core, op->addr + 4 * i);
+    if (ptr == 0) {
+      fprintf(f, "[%u] ptr=0x00000000 id=-\n", i);
+    } else {
+      unsigned id = core->busRead16(core, ptr) & 0xFFFF;
+      fprintf(f, "[%u] ptr=0x%08x id=0x%04x\n", i, ptr, id);
+    }
+  }
+  if (fclose(f) != 0)
+    Die(1, "cannot finish '%s': %s", path, strerror(errno));
+  fprintf(stderr, "emu_shot: cards %s at frame %lu -> %s\n", op->name, frame, path);
 }
 
 /* Runs one frame with the given key mask held. */
@@ -377,6 +484,12 @@ int main(int argc, char **argv) {
     case OP_SHOT:
       WriteShot(outdir, op->name, buf, width, height, frame);
       shots++;
+      break;
+    case OP_DUMP:
+      WriteDump(core, outdir, op, frame);
+      break;
+    case OP_CARDS:
+      WriteCards(core, outdir, op, frame);
       break;
     }
   }

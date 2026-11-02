@@ -14407,10 +14407,7 @@
         "pages": "Pay 1000 LP; your opponent discards 1 random card, and if they have any other cards in their hand, discard 1 more card of their choice."
       },
       "effect_texts": {
-        "popup_1": [
-          "Pay 1000 LP. The opponent discards one card you pick,.",
-          "then one random card if they still have any left."
-        ]
+        "popup_1": "Pay 1000 LP; your opponent discards 1 random card, and if they have any other cards in their hand, discard 1 more card of their choice."
       }
     },
     {
@@ -15076,7 +15073,7 @@
         "pages": "Look at your opponent's hand. Select 1 card among them and return it to his/her Deck. The Deck is then shuffled."
       },
       "effect_texts": {
-        "popup_1": "Select one card in the opponent's hand and return it to their deck, then shuffle."
+        "popup_1": "Look at your opponent's hand. Select 1 card among them and return it to his/her Deck. The Deck is then shuffled."
       },
       "big_art": "src_custom/assets/cards/80x80/the_forceful_sentry.huff",
       "big_palette": "src_custom/assets/cards/80x80/the_forceful_sentry.gbapal",

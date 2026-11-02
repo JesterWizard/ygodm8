@@ -106,6 +106,11 @@ enum EffectPosition {
  * unless at least a2 matching cards exist. Without it the step takes what matches, up to a2. */
 #define EFFECT_STEP_EXACT 1
 
+/* a1 bit of SK_DISCARD and SK_RETURN_TO_DECK with "pick" on who OPP (PG8): the OPPONENT chooses its own card (picker OPP).
+ * Clear, the controller chooses from the opponent's hand (picker SELF). Set with EFFECT_STEP_PICK. 0x40 is clear of the
+ * EFFECT_ZONE_HAND value (3) that SK_RETURN_TO_DECK keeps in a1, and SK_DISCARD keeps no zone in a1. */
+#define EFFECT_STEP_PICKER_OPP 0x40
+
 /* a1 of SK_SEARCH: "lock_name" (generator: _skeleton_args). The card the search adds to the hand cannot be activated, nor its
  * effects, by the controller for the rest of the turn (effect_name_lock.c). The runtime reads it in SearchFromDeck. */
 #define EFFECT_STEP_LOCK_NAME 0x01
@@ -537,5 +542,10 @@ struct DuelCard *EffectSkeleton_PlayerPickZone(struct DuelCard **candidates, u8 
  * returns the chosen hand zone, or NULL when cancelled. Candidates are DUEL_PLAYER hand zones
  * (ExpandedHand_GetPlayerHandZone). Blocks until the pick is finished. */
 struct DuelCard *EffectSkeleton_PlayerPickHandCard(struct DuelCard **candidates, u8 count);
+/* picker SELF on who OPP (PG8): the human looks at the opponent's hand (the revealed hand, SelectExchangeHandCard) and picks one
+ * card of handRow (gTurnHands[the opponent]). Returns the chosen zone; never NULL for a non-empty hand (no cancel). */
+struct DuelCard *EffectSkeleton_PlayerPickOppHand(struct DuelCard **handRow);
+/* The result screen after such a pick (ShowExchangeOpponentHandResult, waits for A). */
+void EffectSkeleton_ShowOppHandResult(void);
 
 #endif /* GUARD_EFFECT_SKELETON_H */

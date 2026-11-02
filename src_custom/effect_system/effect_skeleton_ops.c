@@ -312,7 +312,7 @@ static u8 BuildPicks(u8 turnDuelist, u8 zoneKind, struct SkPick *picks)
  * Duel_DestroyZone does (a hand card does not change the field). The helper can refuse a send (ShouldBlockEffectOnZone):
  * the zone then still holds its card, and the step is BLOCKED, which stops the script. Used by SK_TRIBUTE,
  * SK_SEND_SELF_TO_GY and the SK_DISCARD pick. */
-static enum DuelActionResult SendZoneToGraveyard(struct DuelCard *zone, u8 turnDuelist)
+static enum DuelActionResult SendZoneToGraveyard(struct DuelCard *zone, u8 turnDuelist, u8 updateGfx)
 {
   u16 cardId;
   u8 leavesField;
@@ -330,8 +330,10 @@ static enum DuelActionResult SendZoneToGraveyard(struct DuelCard *zone, u8 turnD
 
   if (leavesField)
     EffectEvent_EmitSimple(EFFECT_EVENT_ON_FIELD_CHANGE, CARD_NONE, NULL);
-  /* No gfx in the AI simulation: the tile refresh uses gSharedMem, which holds the sim's saved gDuel. */
-  if (!gAiSimInBatch)
+  /* No gfx in the AI simulation: the tile refresh uses gSharedMem, which holds the sim's saved gDuel. updateGfx FALSE: the
+   * caller shows its own screen (the revealed opponent hand, PG8 Confiscation), as the legacy destroy with its gfx flag
+   * FALSE did; a board redraw here would cover that screen. */
+  if (updateGfx && !gAiSimInBatch)
     UpdateDuelGfxExceptField();
   if (IsDuelOver() == TRUE)
     return DUEL_ACTION_DUEL_OVER;
@@ -346,7 +348,7 @@ static enum DuelActionResult ActOnFieldZone(u8 act, u8 turnDuelist, struct DuelC
   case SK_ACT_RETURN_TO_HAND:
     return Duel_ReturnMonsterZoneToOwnerHand(zone, TRUE);
   case SK_ACT_TRIBUTE:
-    return SendZoneToGraveyard(zone, turnDuelist);
+    return SendZoneToGraveyard(zone, turnDuelist, TRUE);
   default:
     return Duel_BanishZone(zone, TRUE);
   }
@@ -1093,13 +1095,13 @@ static struct DuelCard *AutoDiscardZone(u8 turnDuelist)
 
 /* SendZoneToGraveyard for a discard: notes the card as LAST CARD when it is sent. */
 static enum DuelActionResult SendZoneToGraveyardNoting(struct DuelCard *zone, u8 turnDuelist,
-                                                       const struct EffectRunCtx *run)
+                                                       const struct EffectRunCtx *run, u8 updateGfx)
 {
   struct EffectLastCard snap;
   enum DuelActionResult result;
 
   EffectLastCard_Set(&snap, zone != NULL ? zone->id : CARD_NONE, FixedOf(turnDuelist));
-  result = SendZoneToGraveyard(zone, turnDuelist);
+  result = SendZoneToGraveyard(zone, turnDuelist, updateGfx);
   if (result == DUEL_ACTION_OK) {
     NoteLastCard(run, &snap);
     NotePriorMoved(run);
@@ -1107,21 +1109,86 @@ static enum DuelActionResult SendZoneToGraveyardNoting(struct DuelCard *zone, u8
   return result;
 }
 
+/* picker SELF on who OPP (PG8): the AI controller's choice of the opponent's card, with no hand-value heuristic to lean on
+ * (the legacy AI took a random card). The highest base ATK monster of the candidates, else the first card by column. */
+static struct DuelCard *AiPickFromCandidates(struct DuelCard **candidates, u8 n)
+{
+  struct DuelCard *best = NULL;
+  u16 bestAtk = 0;
+  u8 i;
+
+  for (i = 0; i < n; i++) {
+    if (GetTypeGroup(candidates[i]->id) != TYPE_GROUP_MONSTER)
+      continue;
+    SetCardInfo(candidates[i]->id);
+    if (best == NULL || gCardInfo.atk > bestAtk) {
+      best = candidates[i];
+      bestAtk = gCardInfo.atk;
+    }
+  }
+  return best != NULL ? best : candidates[0];
+}
+
+/* The card a who OPP pick takes from the candidates (the cards of the opponent's hand, n >= 1). Picker SELF: the controller
+ * chooses, the human with the revealed-hand selection (EffectSkeleton_PlayerPickOppHand, when askPlayer), the AI by
+ * AiPickFromCandidates. Picker OPP: the opponent chooses from its own hand. A human opponent gets the hand cursor and is asked
+ * again after a cancel (the discard is mandatory); an AI opponent takes AutoDiscardZone (its least valuable card). NULL only
+ * when the duel ends. */
+static struct DuelCard *ChooseOppHandCard(const struct EffectScriptStep *step, const struct EffectRunCtx *run,
+                                          u8 target, u8 askPlayer, struct DuelCard **candidates, u8 n)
+{
+  struct DuelCard *zone = NULL;
+
+  (void)run;
+  if (!(step->a1 & EFFECT_STEP_PICKER_OPP)) {
+    if (askPlayer)
+      return EffectSkeleton_PlayerPickOppHand(gTurnHands[target]);
+    return AiPickFromCandidates(candidates, n);
+  }
+  if (FixedOf(target) != DUEL_PLAYER || gHideEffectText)
+    return AutoDiscardZone(target);
+  while (zone == NULL && IsDuelOver() != TRUE)
+    zone = EffectSkeleton_PlayerPickHandCard(candidates, n);
+  return zone;
+}
+
+/* After a picker SELF pick by the human from the opponent's hand: the result screen (the legacy Confiscation's). */
+static void ShowAfterOppPick(const struct EffectScriptStep *step, u8 askPlayer)
+{
+  if (askPlayer && !(step->a1 & EFFECT_STEP_PICKER_OPP))
+    EffectSkeleton_ShowOppHandResult();
+}
+
 /* A cost: the controller discards one hand card. With the cursor the human picks it (a cancel on an IGNITION aborts,
- * as other picks do); otherwise AutoDiscardZone. Sent to the graveyard (SendZoneToGraveyard). */
+ * as other picks do); otherwise AutoDiscardZone. Sent to the graveyard (SendZoneToGraveyard). who OPP (PG8): the card comes
+ * from the opponent's hand, picked as ChooseOppHandCard says (picker SELF or OPP). */
 static enum DuelActionResult DiscardPick(const struct EffectScriptStep *step,
                                          const struct EffectRunCtx *run, u8 askPlayer)
 {
   struct DuelCard *candidates[EFFECT_SKEL_PICK_MAX];
+  enum DuelActionResult result;
   struct DuelCard *zone;
+  u8 target;
   u8 n;
 
-  if (step->a0 != EFFECT_WHO_SELF || step->a2 != 1)
+  if (step->a2 != 1 || (step->a0 != EFFECT_WHO_SELF && step->a0 != EFFECT_WHO_OPP))
     return DUEL_ACTION_INVALID;
 
-  n = HandCandidates(run->controller, candidates);
+  target = WhoDuelistAt(step->a0, 0, run->controller);
+  n = HandCandidates(target, candidates);
   if (n == 0)
     return DUEL_ACTION_NO_TARGET;
+
+  if (step->a0 == EFFECT_WHO_OPP) {
+    zone = ChooseOppHandCard(step, run, target, askPlayer, candidates, n);
+    if (zone == NULL)
+      return IsDuelOver() == TRUE ? DUEL_ACTION_DUEL_OVER : DUEL_ACTION_NO_TARGET;
+    /* The revealed-hand pick (picker SELF, human) keeps its own screen: no board redraw (see SendZoneToGraveyard). */
+    result = SendZoneToGraveyardNoting(zone, target, run, !(askPlayer && !(step->a1 & EFFECT_STEP_PICKER_OPP)));
+    if (result == DUEL_ACTION_OK)
+      ShowAfterOppPick(step, askPlayer);
+    return result;
+  }
 
   if (askPlayer) {
     zone = EffectSkeleton_PlayerPickHandCard(candidates, n);
@@ -1130,7 +1197,7 @@ static enum DuelActionResult DiscardPick(const struct EffectScriptStep *step,
   } else {
     zone = AutoDiscardZone(run->controller);
   }
-  return SendZoneToGraveyardNoting(zone, run->controller, run);
+  return SendZoneToGraveyardNoting(zone, run->controller, run, TRUE);
 }
 
 /* ---- costs: SK_TRIBUTE and SK_SEND_SELF_TO_GY -------------------------------------------- */
@@ -1231,7 +1298,7 @@ static enum DuelActionResult SendSelfToGraveyard(const struct EffectRunCtx *run)
 
   if (!SourceOnField(run))
     return DUEL_ACTION_NO_TARGET;
-  result = SendZoneToGraveyard(run->source, run->controller);
+  result = SendZoneToGraveyard(run->source, run->controller, TRUE);
   if (result == DUEL_ACTION_OK)
     NotePriorMoved(run);
   return result;
@@ -1450,6 +1517,46 @@ static enum DuelActionResult StageSelf(const struct EffectScriptStep *step,
     return DUEL_ACTION_NO_TARGET;
 
   ApplyStages(zone, step->a1, step->s0);
+  return DUEL_ACTION_OK;
+}
+
+/* SK_RETURN_TO_DECK "pick" (who OPP only, count 1, PG8): one matching card of the opponent's hand is chosen as in
+ * ChooseOppHandCard (picker SELF or OPP) and goes to the top of its owner's Deck, which is then shuffled (PutCardOnTopOfDeck).
+ * The generator refuses a filter with pick, so every card in the hand is a candidate (gods are skipped). */
+static enum DuelActionResult ReturnHandToDeckPick(const struct EffectScriptStep *step, const struct EffectRunCtx *run,
+                                                  u8 askPlayer)
+{
+  struct DuelCard *candidates[EFFECT_SKEL_PICK_MAX];
+  struct DuelCard *zone;
+  u16 cardId;
+  u8 target;
+  u8 n = 0;
+  u8 col;
+
+  if (step->a0 != EFFECT_WHO_OPP)
+    return DUEL_ACTION_INVALID;
+
+  target = WhoDuelistAt(step->a0, 0, run->controller);
+  for (col = 0; col < ExpandedHand_MaxSlots() && n < EFFECT_SKEL_PICK_MAX; col++) {
+    zone = ExpandedHand_ZoneAtHandRow(gTurnHands[target], col);
+    if (zone == NULL || zone->id == CARD_NONE || !SlotMatches(zone->id, zone, step->filter, run, SK_FLAG_SKIP_GODS))
+      continue;
+    candidates[n++] = zone;
+  }
+  if (n == 0)
+    return DUEL_ACTION_NO_TARGET;
+
+  zone = ChooseOppHandCard(step, run, target, askPlayer, candidates, n);
+  if (zone == NULL)
+    return IsDuelOver() == TRUE ? DUEL_ACTION_DUEL_OVER : DUEL_ACTION_NO_TARGET;
+
+  cardId = zone->id;
+  EffectEvent_ClearZoneNoSend(zone);
+  PutCardOnTopOfDeck(target, cardId);
+  NotePriorMoved(run);
+  /* No result screen: the legacy The Forceful Sentry ends on UpdateAllDuelGfx, with no ShowExchangeOpponentHandResult. */
+  if (!gAiSimInBatch)
+    UpdateDuelGfxExceptField();
   return DUEL_ACTION_OK;
 }
 
@@ -2821,9 +2928,11 @@ u8 EffectSkeleton_StepHasTargetAfter(const struct EffectScriptStep *step, const 
       return FALSE;
     return SummonStepHasTarget(&plain, fromTurn, run);
   case EFFECT_SCRIPT_SK_DISCARD:
-    if (wantsPick)
-      return plain.a0 == EFFECT_WHO_SELF
-          && CountZonesFor(controller, EFFECT_ZONE_HAND, 0, run, 0) >= plain.a2;
+    if (wantsPick) {
+      if (plain.a0 != EFFECT_WHO_SELF && plain.a0 != EFFECT_WHO_OPP)
+        return FALSE;
+      return CountZonesFor(WhoDuelistAt(plain.a0, 0, controller), EFFECT_ZONE_HAND, 0, run, 0) >= plain.a2;
+    }
     if (plain.a0 > EFFECT_WHO_BOTH)
       return FALSE;
     if (plain.s0 == EFFECT_STEP_EXACT)
@@ -3250,6 +3359,8 @@ static enum DuelActionResult RunStepBody(const struct EffectScriptStep *step, co
       return PickOneField(SK_ACT_RETURN_TO_HAND, step->a1, askPlayer, step, run);
     return ForEachWho(step, run, ReturnFor);
   case EFFECT_SCRIPT_SK_RETURN_TO_DECK:
+    if (wantsPick)
+      return ReturnHandToDeckPick(step, run, askPlayer);
     return ForEachWho(step, run, ReturnHandToDeckFor);
   case EFFECT_SCRIPT_SK_BANISH:
     if (wantsPick && step->a1 != EFFECT_ZONE_GRAVEYARD && step->a1 <= EFFECT_ZONE_FIELD)

@@ -4,6 +4,7 @@
 #include "duel_helpers.h"
 #include "effect_skeleton.h"
 #include "expanded_card_hand.h"
+#include "exchange_hand_selection.h"
 
 void DisplayCardInfoBar(void);
 void sub_8041E70(u8, u8);
@@ -205,4 +206,24 @@ struct DuelCard *EffectSkeleton_PlayerPickHandCard(struct DuelCard **candidates,
   gEffectSkelPickChosen = savedChosen;
   gEffectSkelPickCancelled = savedCancelled;
   return chosen;
+}
+
+/* ---- picker SELF on who OPP (PG8) ----------------------------------------------------------
+ * The human controller looks at the opponent's hand (the same revealed-hand selection the legacy Confiscation and
+ * The Forceful Sentry used) and picks one card. The selection has no cancel: a card must be chosen.
+ */
+
+struct DuelCard *EffectSkeleton_PlayerPickOppHand(struct DuelCard **handRow)
+{
+  s8 col;
+
+  col = SelectExchangeHandCard(handRow);
+  if (col < 0)
+    return NULL;
+  return handRow[(u8)col];
+}
+
+void EffectSkeleton_ShowOppHandResult(void)
+{
+  ShowExchangeOpponentHandResult();
 }

@@ -777,15 +777,6 @@
       "detail": "Spell/Trap play lock until next turn, incl. Set"
     },
     {
-      "cardId": "CONFISCATION",
-      "era": "pregx",
-      "primary": "HAND_INTERACTION",
-      "blocks": [
-        "HAND_INTERACTION"
-      ],
-      "detail": "pick a card from opp hand to discard"
-    },
-    {
       "cardId": "COPYCAT",
       "era": "pregx",
       "primary": "COPY",
@@ -839,15 +830,6 @@
         "TRAP_MANUAL_ACTIVATE"
       ],
       "detail": "Trap ACTIVATE row never selected"
-    },
-    {
-      "cardId": "DELINQUENT_DUO",
-      "era": "pregx",
-      "primary": "HAND_INTERACTION",
-      "blocks": [
-        "HAND_INTERACTION"
-      ],
-      "detail": "discard chosen card from opp hand"
     },
     {
       "cardId": "DES_KANGAROO",
@@ -1693,15 +1675,6 @@
         "REQUIRE_EXTRA"
       ],
       "detail": "Lord of D. on field checked at resolve"
-    },
-    {
-      "cardId": "THE_FORCEFUL_SENTRY",
-      "era": "pregx",
-      "primary": "HAND_INTERACTION",
-      "blocks": [
-        "HAND_INTERACTION"
-      ],
-      "detail": "look at and pick card from opp hand to Deck"
     },
     {
       "cardId": "THE_SHALLOW_GRAVE",
@@ -8059,6 +8032,19 @@
           "SK_SPECIAL_SUMMON event_card (PG7): the summon takes the ON_BATTLE_DESTROYS loser (run eventParam) only when it is the top Graveyard entry of its owner (from_who OPP). A destroyed Token is not separated from real cards: the vanilla send (PlaceMonsterCardInZone) puts any monster-group id in the Graveyard, and no token flag exists, so a battle-destroyed Token would be summoned from the GY (not verified in the emulator).",
           "Reptilianne Scylla is not converted: its summon half would fit this block (ON_BATTLE_DESTROYS, the loser from the GY top, Defense), but the card also needs a 0 ATK condition on the destroyed monster and the 'effects negated' result, which no skeleton key carries."
         ]
+      },
+      {
+        "block": "OPP_HAND_PICK",
+        "commit": "PG8",
+        "cards_converted": [
+          "CONFISCATION",
+          "THE_FORCEFUL_SENTRY",
+          "DELINQUENT_DUO"
+        ],
+        "known_gaps": [
+          "SK_DISCARD and SK_RETURN_TO_DECK with who OPP and \"pick\": true (PG8). picker SELF: the controller chooses (the human with the revealed opponent hand, SelectExchangeHandCard; the AI by the highest base ATK monster, else the first card). picker OPP: the opponent chooses from its own hand (the human with the hand cursor, re-asked after a cancel; the AI takes AutoDiscardZone). SK_RETURN_TO_DECK pick takes no filter.",
+          "Spell Economics (LP costs of Spells waived) is not honoured by SK_CHANGE_LP; the three cards pay 1000 LP even while it is face-up (see the triage deviations)."
+        ]
       }
     ],
     "converted": [
@@ -8133,6 +8119,15 @@
           "GOYO_GUARDIAN"
         ],
         "note": "Converted to ON_BATTLE_DESTROYS entries (optional, SK_SPECIAL_SUMMON event_card: from GRAVEYARD, from_who OPP, to_who SELF, position DEFENSE) with the new SS_LAST_CARD block. The legacy battle-finish hooks (battle_effects/ghost_knight_of_jackal.c, permanent_effects/goyo_guardian.c), their headers, pending globals (asm/ram_map_ewram.s), call sites and the battle-finish defer they set (gDeferGraveyardDrawBattleResolve) are removed. The other graveyard-draw cards keep their own defer."
+      },
+      {
+        "commit": "PG8",
+        "cards_converted": [
+          "CONFISCATION",
+          "THE_FORCEFUL_SENTRY",
+          "DELINQUENT_DUO"
+        ],
+        "note": "Converted to ACTIVATE SPELL rows: Confiscation (LP cost, SK_DISCARD who OPP pick picker SELF), The Forceful Sentry (SK_RETURN_TO_DECK who OPP pick picker SELF), Delinquent Duo (LP cost, random SK_DISCARD who OPP, then SK_DISCARD who OPP pick picker OPP). The OPP_HAND_PICK block is built for the picker key. Their legacy spell_effects files, headers, dispatch cases and trap-response list entries are removed."
       }
     ],
     "notes": "The cards listed under a built block are converted, but other cards in that block's family may still be blocked by another block; see the README section \"Building blocks pass (2026-11-01)\"."

@@ -201,8 +201,9 @@ FACE_DOWN_STAGE_MODES = frozenset({"PERM", "TEMP", "TURN"})
 COUNTER_OPS = frozenset({"SK_ADD_COUNTER", "SK_REMOVE_COUNTER"})
 
 # "pick": true ops. a1 gets EFFECT_STEP_PICK (0x80) OR-ed in; the runtime masks it off.
-# SK_DISCARD (who SELF) picks from the hand row; SK_TRIBUTE picks one of the controller's monsters.
-PICK_OPS = frozenset({"SK_DESTROY", "SK_RETURN_TO_HAND", "SK_BANISH", "SK_STAGE", "SK_DISCARD", "SK_TRIBUTE",
+# SK_DISCARD (who SELF, or who OPP with picker) picks from the hand row; SK_TRIBUTE picks one of the controller's monsters.
+# SK_RETURN_TO_DECK (who OPP with picker, PG8) picks from the opponent's hand.
+PICK_OPS = frozenset({"SK_DESTROY", "SK_RETURN_TO_HAND", "SK_BANISH", "SK_STAGE", "SK_DISCARD", "SK_RETURN_TO_DECK", "SK_TRIBUTE",
                       "SK_CHANGE_POSITION", "SK_ATK_SCALE"})
 # SK_DRAW "to_hand_size" (s0): the hand size the draw stops at (1..TO_HAND_SIZE_MAX).
 TO_HAND_SIZE_MAX = 20
@@ -313,17 +314,19 @@ SKELETON_SPECS = {
     # amount is an integer, or "HALF" (who SELF only; see LP_HALF_AMOUNT).
     "SK_CHANGE_LP": {"keys": {"who", "amount"}, "required": {"who", "amount"}, "filter": False},
     "SK_MILL": {"keys": {"who", "count"}, "required": {"who", "count"}, "filter": False},
-    # pick (who SELF only): the human picks the card from the hand row; the AI discards by the rule in effect_skeleton_ops.c.
+    # pick (who SELF, or who OPP with picker): the chooser looks at the hand row; the AI discards by the rule in effect_skeleton_ops.c.
+    # picker (who OPP with pick only, PG8): SELF = the controller chooses from the opponent's hand, OPP = the opponent chooses from its own.
     # exact (who SELF, numeric count): see EXACT_OPS.
-    "SK_DISCARD": {"keys": {"who", "count", "pick", "exact"}, "required": {"who", "count"}, "filter": False},
+    "SK_DISCARD": {"keys": {"who", "count", "pick", "picker", "exact"}, "required": {"who", "count"}, "filter": False},
     "SK_DESTROY": {"keys": {"who", "zone", "count", "filter", "pick"},
                    "required": {"who", "zone", "count"},
                    "zones": {"MONSTERS", "SPELL_TRAP", "FIELD"}, "filter": True},
     # zone MONSTERS (the default) or SPELL_TRAP (a face-up or Set card goes to its owner's hand).
     "SK_RETURN_TO_HAND": {"keys": {"who", "zone", "count", "filter", "pick"}, "required": {"who", "count"},
                           "zones": {"MONSTERS", "SPELL_TRAP"}, "filter": True},
-    # Hand to Deck (zone HAND only): the cards go to the top of the Deck, which is then shuffled. Automatic choice.
-    "SK_RETURN_TO_DECK": {"keys": {"who", "zone", "count", "filter"}, "required": {"who", "count"},
+    # Hand to Deck (zone HAND only): the cards go to the top of the Deck, which is then shuffled. Automatic choice, or
+    # pick (who OPP, count 1, no filter, PG8) with picker SELF / OPP as SK_DISCARD.
+    "SK_RETURN_TO_DECK": {"keys": {"who", "zone", "count", "filter", "pick", "picker"}, "required": {"who", "count"},
                           "zones": {"HAND"}, "filter": True},
     "SK_BANISH": {"keys": {"who", "zone", "count", "filter", "pick", "exact"},
                   "required": {"who", "zone", "count"},
@@ -1139,6 +1142,24 @@ def _legacy_step_args(step: dict) -> tuple[str, str, str, str]:
     return a0_s, a1_s, a2_s, str(s0)
 
 
+PICKER_VALUES = ("SELF", "OPP")
+PICKER_OPS = frozenset({"SK_DISCARD", "SK_RETURN_TO_DECK"})
+
+
+def _picker_a1(step: dict, a1: str, op: str, where: str) -> str:
+    """Check the "picker" key (PG8). It goes with "pick": true on who OPP only; the encoding (EFFECT_STEP_PICKER_OPP) is set in
+    the pick branch of _skeleton_args. Returns a1 unchanged."""
+    if op not in PICKER_OPS:
+        raise SystemExit(f"{where}: picker is only for SK_DISCARD and SK_RETURN_TO_DECK")
+    if step["picker"] not in PICKER_VALUES:
+        raise SystemExit(f"{where}: picker must be SELF or OPP, got {step['picker']!r}")
+    if step.get("pick") is not True:
+        raise SystemExit(f"{where}: picker needs pick true")
+    if step.get("who") != "OPP":
+        raise SystemExit(f"{where}: picker is only for who OPP (the controller's own hand is picked with no picker)")
+    return a1
+
+
 def _pick_a1(op: str, step: dict, a1: str, where: str) -> str:
     """a1 for a "pick": true step: the zone / mode with EFFECT_STEP_PICK OR-ed in.
 
@@ -1157,6 +1178,9 @@ def _pick_a1(op: str, step: dict, a1: str, where: str) -> str:
         raise SystemExit(f"{where}: pick is not allowed for zone GRAVEYARD")
     if op == "SK_RETURN_TO_HAND" and "zone" not in step:
         a1 = ZONE_ENUM["MONSTERS"]
+    if op == "SK_RETURN_TO_DECK":
+        # Hand only (no zone key): a1 keeps the HAND zone, as the other zone ops do.
+        a1 = ZONE_ENUM["HAND"]
     return f"({a1} | EFFECT_STEP_PICK)"
 
 
@@ -2102,13 +2126,23 @@ def _skeleton_args(step: dict, card_id: str, filters: FilterTable,
                 raise SystemExit(f"{where}: include_face_down cannot be used with pick")
             a0 = f"({a0} | EFFECT_STEP_FACE_DOWN)"
 
+    if "picker" in step:
+        a1 = _picker_a1(step, a1, op, where)
     if "pick" in step:
         if not isinstance(step["pick"], bool):
             raise SystemExit(f"{where}: pick must be true or false")
         if step["pick"]:
-            if op == "SK_DISCARD" and step.get("who") != "SELF":
-                raise SystemExit(f"{where}: pick needs who SELF (the controller's hand)")
+            if op == "SK_RETURN_TO_DECK" and step.get("who") != "OPP":
+                raise SystemExit(f"{where}: pick needs who OPP (the hand the card comes from)")
+            if op == "SK_RETURN_TO_DECK" and "filter" in step:
+                raise SystemExit(f"{where}: pick takes no filter (the chooser sees the whole hand)")
+            if op in ("SK_DISCARD", "SK_RETURN_TO_DECK") and step.get("who") == "OPP" and "picker" not in step:
+                raise SystemExit(f"{where}: pick with who OPP needs picker SELF or OPP")
+            if op == "SK_DISCARD" and step.get("who") not in ("SELF", "OPP"):
+                raise SystemExit(f"{where}: pick needs who SELF or OPP")
             a1 = _pick_a1(op, step, a1, where)
+            if step.get("picker") == "OPP":
+                a1 = f"({a1} | EFFECT_STEP_PICKER_OPP)"
 
     filter_index = "0"
     if "filter" in step:
@@ -4060,7 +4094,30 @@ INCLUDE_FACE_DOWN_REJECTS = [
 _SPELL_ACTIVATE = {"cardId": "MONSTER_REBORN", "kind": "SPELL", "trigger": "ACTIVATE"}
 COST_REJECTS = [
     ({**_SPELL_ACTIVATE, "steps": [{"op": "SK_DISCARD", "who": "OPP", "count": 1, "pick": True}]},
-     "pick needs who SELF"),
+     "pick with who OPP needs picker SELF or OPP"),
+    ({**_SPELL_ACTIVATE, "steps": [{"op": "SK_DISCARD", "who": "SELF", "count": 1, "picker": "OPP", "pick": True}]},
+     "picker is only for who OPP"),
+    ({**_SPELL_ACTIVATE, "steps": [{"op": "SK_DISCARD", "who": "OPP", "count": 1, "picker": "OPP"}]},
+     "picker needs pick true"),
+    ({**_SPELL_ACTIVATE, "steps": [{"op": "SK_DISCARD", "who": "OPP", "count": 1, "pick": True, "picker": "BOTH"}]},
+     "picker must be SELF or OPP"),
+    ({**_SPELL_ACTIVATE, "steps": [{"op": "SK_DISCARD", "who": "OPP", "count": 1, "pick": True, "picker": True}]},
+     "picker must be SELF or OPP"),
+    ({**_SPELL_ACTIVATE, "steps": [{"op": "SK_DISCARD", "who": "OPP", "count": 2, "pick": True, "picker": "SELF"}]},
+     "pick needs count 1"),
+    ({**_SPELL_ACTIVATE, "steps": [{"op": "SK_RETURN_TO_DECK", "who": "OPP", "count": 1, "picker": "SELF"}]},
+     "picker needs pick true"),
+    ({**_SPELL_ACTIVATE, "steps": [{"op": "SK_RETURN_TO_DECK", "who": "OPP", "count": 1, "pick": True}]},
+     "pick with who OPP needs picker SELF or OPP"),
+    ({**_SPELL_ACTIVATE, "steps": [{"op": "SK_RETURN_TO_DECK", "who": "SELF", "count": 1, "pick": True, "picker": "SELF"}]},
+     "picker is only for who OPP"),
+    ({**_SPELL_ACTIVATE, "steps": [{"op": "SK_RETURN_TO_DECK", "who": "SELF", "count": 1, "pick": True}]},
+     "pick needs who OPP"),
+    ({**_SPELL_ACTIVATE, "steps": [{"op": "SK_RETURN_TO_DECK", "who": "OPP", "count": 1, "pick": True, "picker": "OPP",
+                                    "filter": {"card_kind": "MONSTER"}}]},
+     "pick takes no filter"),
+    ({**_SPELL_ACTIVATE, "steps": [{"op": "SK_SEARCH", "count": 1, "picker": "OPP"}]},
+     "unknown keys ['picker']"),
     ({**_SPELL_ACTIVATE, "steps": [{"op": "SK_DISCARD", "who": "SELF", "count": 2, "pick": True}]},
      "pick needs count 1"),
     ({**_SPELL_ACTIVATE, "steps": [{"op": "SK_DISCARD", "who": "SELF", "count": "ALL"}]},
@@ -4238,6 +4295,28 @@ def check_require_both() -> None:
     print(f"require BOTH ok (1 accepted shape, {len(REQUIRE_BOTH_REJECTS)} rejected)")
 
 
+# PG8: the opponent-hand picks. Each accepted shape must render the picker bit it names (and no bit for picker SELF).
+PICKER_SAMPLES = [
+    ({**_SPELL_ACTIVATE, "steps": [{"op": "SK_DISCARD", "who": "OPP", "count": 1, "pick": True, "picker": "SELF"}]},
+     "(0 | EFFECT_STEP_PICK)"),
+    ({**_SPELL_ACTIVATE, "steps": [{"op": "SK_DISCARD", "who": "OPP", "count": 1, "pick": True, "picker": "OPP"}]},
+     "((0 | EFFECT_STEP_PICK) | EFFECT_STEP_PICKER_OPP)"),
+    ({**_SPELL_ACTIVATE, "steps": [{"op": "SK_RETURN_TO_DECK", "who": "OPP", "count": 1, "pick": True, "picker": "SELF"}]},
+     "(EFFECT_ZONE_HAND | EFFECT_STEP_PICK)"),
+    ({**_SPELL_ACTIVATE, "steps": [{"op": "SK_RETURN_TO_DECK", "who": "OPP", "count": 1, "pick": True, "picker": "OPP"}]},
+     "((EFFECT_ZONE_HAND | EFFECT_STEP_PICK) | EFFECT_STEP_PICKER_OPP)"),
+]
+
+
+def check_picker_samples() -> None:
+    """The PG8 picker shapes render with their a1 bits (checked on the rendered text)."""
+    for entry, fragment in PICKER_SAMPLES:
+        text = render_scripts_table([dict(entry)], "in-memory picker sample")
+        if fragment not in text:
+            raise SystemExit(f"picker sample {entry['steps']}: rendering lacks {fragment!r}")
+    print(f"picker samples ok ({len(PICKER_SAMPLES)} cases)")
+
+
 def check_cost_rejections() -> None:
     """Every rejected cost / SK_REQUIRE shape must raise with its fragment; the valid shapes are in the samples."""
     for entry, fragment in COST_REJECTS:
@@ -4249,6 +4328,7 @@ def check_cost_rejections() -> None:
             continue
         raise SystemExit(f"cost rejection {entry['steps']} was accepted; it must be rejected")
     print(f"cost rejections ok ({len(COST_REJECTS)} cases)")
+    check_picker_samples()
 
 
 # SK_STAGE TURN / SELF_TURN (until the End Phase) and the gated monster triggers: rejected shapes, each with a fragment
@@ -5869,7 +5949,8 @@ DECK_DRAW_FLIP_REJECTS = [
       "steps": [{"op": "SK_RETURN_TO_DECK", "who": "OPP", "zone": "MONSTERS", "count": 1}]},
      "zone 'MONSTERS' not allowed"),
     ({"cardId": "MONSTER_REBORN", "kind": "SPELL", "trigger": "ACTIVATE",
-      "steps": [{"op": "SK_RETURN_TO_DECK", "who": "OPP", "count": 1, "pick": True}]}, "pick is not used by this op"),
+      "steps": [{"op": "SK_RETURN_TO_DECK", "who": "OPP", "count": 1, "pick": True}]},
+     "pick with who OPP needs picker SELF or OPP"),
     ({"cardId": "MIRROR_WALL", "kind": "TRAP", "trigger": "TRAP_ON_ATTACK", "stays_on_field": True,
       "steps": [{"op": "SK_ATK_SCALE", "target": "ATTACKER", "factor": "ADD_DEF"}]},
      "factor ADD_DEF is not used with target ATTACKER"),

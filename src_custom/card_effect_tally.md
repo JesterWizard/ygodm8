@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `849` effects
+- `846` effects
 
 ## Tally
 
@@ -35,8 +35,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `spell_effects` | `Cost Down` | `src_custom/spell_effects/cost_down.c` |
 | `spell_effects` | `Riryoku` | `src_custom/spell_effects/riryoku.c` |
 | `spell_effects` | `Goblin Thief` | `src_custom/spell_effects/goblin_thief.c` |
-| `spell_effects` | `Delinquent Duo` | `src_custom/spell_effects/delinquent_duo.c` |
-| `spell_effects` | `Confiscation` | `src_custom/spell_effects/confiscation.c` |
 | `spell_effects` | `Meteor of Destruction` | `src_custom/spell_effects/meteor_of_destruction.c` |
 | `spell_effects` | `Toll` | `src_custom/spell_effects/toll.c` |
 | `spell_effects` | `Rain of Mercy` | `src_custom/spell_effects/rain_of_mercy.c` |
@@ -44,7 +42,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `spell_effects` | `Reload` | `src_custom/spell_effects/reload.c` |
 | `spell_effects` | `Kaiser Colosseum` | `src_custom/spell_effects/kaiser_colosseum.c` |
 | `spell_effects` | `Level Limit Area B` | `src_custom/spell_effects/level_limit_area_b.c` |
-| `spell_effects` | `The Forceful Sentry` | `src_custom/spell_effects/the_forceful_sentry.c` |
 | `spell_effects` | `Card Destruction` | `src_custom/spell_effects/card_destruction.c` |
 | `spell_effects` | `Kishido Spirit` | `src_custom/spell_effects/kishido_spirit.c` |
 | `spell_effects` | `Creature Swap` | `src_custom/spell_effects/creature_swap.c` |
