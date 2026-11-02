@@ -1746,7 +1746,9 @@
     {"cardId": "GIANT_RAT", "trigger": "ON_BATTLE_DESTROYED", "steps": [{"op": "SK_SPECIAL_SUMMON", "from": "DECK", "count": 1, "filter": {"card_kind": "MONSTER", "attribute": "EARTH", "atk_max": 1500}, "position": "ATTACK"}]},
     {"cardId": "PETEN_THE_DARK_CLOWN", "trigger": "ON_SENT_TO_GY", "steps": [{"op": "SK_BANISH", "who": "SELF", "zone": "GRAVEYARD", "count": 1, "exact": true, "filter": {"card_kind": "MONSTER", "card_id": "PETEN_THE_DARK_CLOWN"}}, {"op": "SK_SPECIAL_SUMMON", "from": ["HAND", "DECK"], "count": 1, "filter": {"card_kind": "MONSTER", "card_id": "PETEN_THE_DARK_CLOWN"}}]},
     {"cardId": "DARK_MAGICIAN_KNIGHT", "trigger": "ON_SUMMON", "summon_mode": "SPECIAL", "steps": [{"op": "SK_DESTROY", "who": "BOTH", "zone": "FIELD", "count": 1, "pick": true}]},
-    {"cardId": "MOBIUS_THE_FROST_MONARCH", "trigger": "ON_SUMMON", "summon_mode": "TRIBUTE", "steps": [{"op": "SK_DESTROY", "who": "BOTH", "zone": "SPELL_TRAP", "count": 1, "pick": true, "filter": {"card_kind": "SPELL_OR_TRAP"}}, {"op": "SK_DESTROY", "who": "BOTH", "zone": "SPELL_TRAP", "count": 1, "pick": true, "filter": {"card_kind": "SPELL_OR_TRAP"}}]}
+    {"cardId": "MOBIUS_THE_FROST_MONARCH", "trigger": "ON_SUMMON", "summon_mode": "TRIBUTE", "steps": [{"op": "SK_DESTROY", "who": "BOTH", "zone": "SPELL_TRAP", "count": 1, "pick": true, "filter": {"card_kind": "SPELL_OR_TRAP"}}, {"op": "SK_DESTROY", "who": "BOTH", "zone": "SPELL_TRAP", "count": 1, "pick": true, "filter": {"card_kind": "SPELL_OR_TRAP"}}]},
+    {"cardId": "MILUS_RADIANT", "trigger": "PERMANENT", "steps": [{"op": "SK_STAT_DELTA", "stat": "ATK", "amount": 500, "mode": "SCAN", "who": "BOTH", "filter": {"card_kind": "MONSTER", "attribute": "EARTH"}}, {"op": "SK_STAT_DELTA", "stat": "ATK", "amount": -400, "mode": "SCAN", "who": "BOTH", "filter": {"card_kind": "MONSTER", "attribute": "WIND"}}]},
+    {"cardId": "MUKA_MUKA", "trigger": "PERMANENT", "steps": [{"op": "SK_STAT_DELTA", "stat": "BOTH", "amount": 300, "mode": "SCAN", "this_card": true, "per": {"who": "SELF", "zone": "HAND"}}]}
   ],
   "effects": [
     {"cardId": "CARD_NONE", "kind": "SPELL", "type": "CONTINUOUS", "code": "ON_DAMAGE_CALC",

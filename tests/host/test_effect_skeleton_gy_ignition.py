@@ -59,9 +59,10 @@ class ManifestAndTextTests(unittest.TestCase):
         # appended in this order at the end of the manifest (GY1's DARKLORD_MARIE is the entry before them); NL2 appends
         # Sangan and Witch of the Black Forest (ON_SENT_TO_GY) after them; C1a appends Giant Rat and Peten after those;
         # C1b appends Dark Magician Knight and Mobius the Frost Monarch (ON_SUMMON) last
-        self.assertEqual([s["cardId"] for s in scripts[-9:]],
+        # SD2 appends Milus Radiant and Muka Muka (PERMANENT) last
+        self.assertEqual([s["cardId"] for s in scripts[-11:]],
                          list(THREE) + ["SANGAN", "WITCH_OF_THE_BLACK_FOREST", "GIANT_RAT", "PETEN_THE_DARK_CLOWN",
-                                        "DARK_MAGICIAN_KNIGHT", "MOBIUS_THE_FROST_MONARCH"])
+                                        "DARK_MAGICIAN_KNIGHT", "MOBIUS_THE_FROST_MONARCH", "MILUS_RADIANT", "MUKA_MUKA"])
 
     def test_cost_is_the_first_step_and_summon_filters_are_the_approved_ones(self):
         malicious = _manifest_entries("DESTINY_HERO_MALICIOUS", "GY_IGNITION")[0]
@@ -120,9 +121,9 @@ class ManifestAndTextTests(unittest.TestCase):
 
     def test_tally_drops_three_rows_and_the_total_is_874(self):
         tally = _read(TALLY_MD)
-        self.assertIn("- `868` effects", tally)
+        self.assertIn("- `866` effects", tally)
         rows = [line for line in tally.splitlines() if line.startswith("| `")]
-        self.assertEqual(len(rows), 868)
+        self.assertEqual(len(rows), 866)
         for name in ("Destiny Hero Malicious", "Mezuki", "Evil Hero Sinister Necrom"):
             self.assertNotIn(f"| `{name}` |", tally, msg=name)
 
@@ -131,8 +132,8 @@ class ManifestAndTextTests(unittest.TestCase):
         self.assertIn('static const u8 sShot_Title_DestinyHeroMalicious[] APPEND_RODATA = "Destiny HERO - Malicious";',
                       _read(MECH_SCRIPTS))
         entries = re.findall(r"MECHANICS_TUTORIAL_ENTRY\((\w+),", _read(MECH_TABLE))
-        self.assertEqual(entries[-8], "sScreenshotLayout_DestinyHeroMalicious")  # GY2: --layout 49, the last entry
-        self.assertEqual(entries[-9], "sScreenshotLayout_DarklordMarie")
+        self.assertEqual(entries[-10], "sScreenshotLayout_DestinyHeroMalicious")  # GY2: --layout 49, the last entry
+        self.assertEqual(entries[-11], "sScreenshotLayout_DarklordMarie")
         layouts = _read(LAYOUTS_C)
         body = layouts[layouts.index("const struct TimedDuelLayout sScreenshotLayout_DestinyHeroMalicious"):]
         body = body[:body.index("};")]

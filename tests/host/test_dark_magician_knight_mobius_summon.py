@@ -181,7 +181,7 @@ class DarkMagicianKnightMobiusSummonTests(unittest.TestCase):
 
     def test_tally_rows_removed_and_total_is_868(self):
         tally = _read(TALLY_MD)
-        self.assertIn("- `868` effects", tally)
+        self.assertIn("- `866` effects", tally)
         self.assertIsNone(re.search(r"`Dark Magician Knight`", tally))
         self.assertIsNone(re.search(r"`Mobius the Frost Monarch`", tally))
 
@@ -190,13 +190,14 @@ class DarkMagicianKnightMobiusSummonTests(unittest.TestCase):
         records = progress.get("converted", [])
         by_commit = {r["commit"]: r["cards_converted"] for r in records}
         self.assertEqual(by_commit["6cf7446"], ["GIANT_RAT", "PETEN_THE_DARK_CLOWN"])
-        self.assertEqual(by_commit["C1b"], ["DARK_MAGICIAN_KNIGHT", "MOBIUS_THE_FROST_MONARCH"])
+        self.assertEqual(by_commit["b5d45e1"], ["DARK_MAGICIAN_KNIGHT", "MOBIUS_THE_FROST_MONARCH"])
         self.assertNotIn("uncommitted (C1a)", _read(MISSING_BLOCKS))
 
     def test_layouts_55_and_56_are_declared_titled_and_appended(self):
         names = re.findall(r"MECHANICS_TUTORIAL_ENTRY\((\w+),", _read(MECH_TABLE))
-        self.assertEqual(names[-2:], ["sScreenshotLayout_DarkMagicianKnight", "sScreenshotLayout_MobiusTheFrostMonarch"])
-        self.assertEqual(len(names), 56)
+        self.assertEqual(names[-4:], ["sScreenshotLayout_DarkMagicianKnight", "sScreenshotLayout_MobiusTheFrostMonarch",
+                                      "sScreenshotLayout_MilusRadiant", "sScreenshotLayout_MukaMuka"])
+        self.assertEqual(len(names), 58)
         for name in ("DarkMagicianKnight", "MobiusTheFrostMonarch"):
             self.assertIn(f"extern const struct TimedDuelLayout sScreenshotLayout_{name};", _read(LAYOUTS_H))
         self.assertIn('sShot_Title_DarkMagicianKnight[] APPEND_RODATA = "Dark Magician Knight";', _read(MECH_SCRIPTS))

@@ -23,11 +23,12 @@ def _body(name: str) -> str:
 class OverrideLayoutTests(unittest.TestCase):
     def test_layouts_are_declared_titled_and_appended(self):
         names = re.findall(r"MECHANICS_TUTORIAL_ENTRY\((\w+),", _read(MECH_TABLE))
-        self.assertEqual(len(names), 56)
-        self.assertEqual(names[-7:], ["sScreenshotLayout_Sangan", "sScreenshotLayout_Yowie",
+        self.assertEqual(len(names), 58)
+        self.assertEqual(names[-9:], ["sScreenshotLayout_Sangan", "sScreenshotLayout_Yowie",
                                       "sScreenshotLayout_ArcanaForceI", "sScreenshotLayout_GiantRat",
                                       "sScreenshotLayout_PetenTheDarkClown", "sScreenshotLayout_DarkMagicianKnight",
-                                      "sScreenshotLayout_MobiusTheFrostMonarch"])
+                                      "sScreenshotLayout_MobiusTheFrostMonarch", "sScreenshotLayout_MilusRadiant",
+                                      "sScreenshotLayout_MukaMuka"])
         for name in ("Sangan", "Yowie", "ArcanaForceI", "GiantRat", "PetenTheDarkClown", "DarkMagicianKnight",
                      "MobiusTheFrostMonarch"):
             self.assertIn(f"extern const struct TimedDuelLayout sScreenshotLayout_{name};", _read(LAYOUTS_H))

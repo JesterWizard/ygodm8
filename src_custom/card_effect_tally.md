@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `868` effects
+- `866` effects
 
 ## Tally
 
@@ -109,8 +109,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `turn_effects` | `Deck Destruction Virus` | `src_custom/turn_effects/deck_destruction_virus.c` |
 | `turn_effects` | `Sinister Serpent` | `src_custom/turn_effects/sinister_serpent.c` |
 | `turn_effects` | `Mysterious Puppeteer` | `src_custom/turn_effects/mysterious_puppeteer.c` |
-| `permanent_effects` | `Milus Radiant` | `src_custom/permanent_effects/milus_radiant.c` |
-| `permanent_effects` | `Muka Muka` | `src_custom/permanent_effects/muka_muka.c` |
 | `permanent_effects` | `Ceremonial Bell` | `src_custom/permanent_effects/ceremonial_bell.c` |
 | `permanent_effects` | `Kaiser Sea Horse` | `src_custom/permanent_effects/kaiser_sea_horse.c` |
 | `permanent_effects` | `Maha Vailo` | `src_custom/permanent_effects/maha_vailo.c` |

@@ -156,8 +156,8 @@ class Part2CSide(unittest.TestCase):
         self.assertIn("extern const struct TimedDuelLayout sScreenshotLayout_DarklordMarie;",
                       _read(ROOT / "include" / "debug_menu_screenshot_layouts.h"))
         entries = re.findall(r"MECHANICS_TUTORIAL_ENTRY\((\w+),", _read(MECH_TABLE))
-        self.assertEqual(entries[-9], "sScreenshotLayout_DarklordMarie")
-        self.assertEqual(entries[-8], "sScreenshotLayout_DestinyHeroMalicious")  # GY_IGNITION: Malicious is --layout 49, the last entry
+        self.assertEqual(entries[-11], "sScreenshotLayout_DarklordMarie")
+        self.assertEqual(entries[-10], "sScreenshotLayout_DestinyHeroMalicious")  # GY_IGNITION: Malicious is --layout 49, the last entry
         layout = _read(LAYOUTS_C)
         self.assertIn("{ DARKLORD_MARIE, KURIBOH, CARD_NONE },", layout)
 

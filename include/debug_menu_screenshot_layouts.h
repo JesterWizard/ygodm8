@@ -58,5 +58,7 @@ extern const struct TimedDuelLayout sScreenshotLayout_GiantRat;
 extern const struct TimedDuelLayout sScreenshotLayout_PetenTheDarkClown;
 extern const struct TimedDuelLayout sScreenshotLayout_DarkMagicianKnight;
 extern const struct TimedDuelLayout sScreenshotLayout_MobiusTheFrostMonarch;
+extern const struct TimedDuelLayout sScreenshotLayout_MilusRadiant;
+extern const struct TimedDuelLayout sScreenshotLayout_MukaMuka;
 
 #endif // GUARD_DEBUG_MENU_SCREENSHOT_LAYOUTS_H

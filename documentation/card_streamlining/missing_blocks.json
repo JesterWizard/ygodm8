@@ -8004,6 +8004,14 @@
           "SANGAN",
           "WITCH_OF_THE_BLACK_FOREST"
         ]
+      },
+      {
+        "block": "SK_STAT_DELTA",
+        "commit": "f991ba1",
+        "cards_converted": [
+          "MILUS_RADIANT",
+          "MUKA_MUKA"
+        ]
       }
     ],
     "converted": [
@@ -8016,12 +8024,20 @@
         "note": "Converted to ON_BATTLE_DESTROYED (Giant Rat) and ON_SENT_TO_GY (Peten) entries with no new block; the legacy permanent_effects files, override rows and battle-finish defer entries are removed."
       },
       {
-        "commit": "C1b",
+        "commit": "b5d45e1",
         "cards_converted": [
           "DARK_MAGICIAN_KNIGHT",
           "MOBIUS_THE_FROST_MONARCH"
         ],
         "note": "Converted to ON_SUMMON entries with no new block: Dark Magician Knight (summon_mode SPECIAL, SK_DESTROY any field card, pick) and Mobius the Frost Monarch (summon_mode TRIBUTE, two SK_DESTROY picks on Spell/Trap, the Tornado Bird shape). The Knight's Title summon restriction stays in C. The legacy permanent_effects files, override rows, cursor state and handlers are removed."
+      },
+      {
+        "commit": "uncommitted (SD2)",
+        "cards_converted": [
+          "MILUS_RADIANT",
+          "MUKA_MUKA"
+        ],
+        "note": "Converted to PERMANENT entries (SK_STAT_DELTA SCAN) with no new block: Milus Radiant (EARTH +500 ATK, WIND -400 ATK, both sides) and Muka Muka (this_card, +300 ATK and DEF per card in the controller's hand). The legacy permanent_effects files, override rows and stage shifts are removed. Arcana Force IV - The Emperor is NOT converted (see the SD2 report: SK_COIN does not honour Light Barrier)."
       }
     ],
     "notes": "The cards listed under a built block are converted, but other cards in that block's family may still be blocked by another block; see the README section \"Building blocks pass (2026-11-01)\"."

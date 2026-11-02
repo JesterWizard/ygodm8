@@ -53,10 +53,6 @@ typedef struct {
   PermanentEffectHandler activate;
 } PermanentEffectOverride;
 
-unsigned char ShouldActivateMilusRadiant(void);
-void ActivateMilusRadiant(void);
-unsigned char ShouldActivateMukaMuka(void);
-void ActivateMukaMuka(void);
 unsigned char ShouldActivateCeremonialBell(void);
 void ActivateCeremonialBell(void);
 unsigned char ShouldActivateYamataDragon(void);
@@ -161,16 +157,6 @@ void ActivateGLADIATOR_BEAST_TYGERIUS(void);
 unsigned char ShouldActivateKNIGHT_OF_PENTACLES(void);
 void ActivateKNIGHT_OF_PENTACLES(void);
 static const PermanentEffectOverride sPermanentEffectOverrides[] __attribute__((section(".text"))) = {
-  {
-    .cardId = MILUS_RADIANT,
-    .shouldActivate = ShouldActivateMilusRadiant,
-    .activate = ActivateMilusRadiant,
-  },
-  {
-    .cardId = MUKA_MUKA,
-    .shouldActivate = ShouldActivateMukaMuka,
-    .activate = ActivateMukaMuka,
-  },
   {
     .cardId = CEREMONIAL_BELL,
     .shouldActivate = ShouldActivateCeremonialBell,

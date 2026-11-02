@@ -110,3 +110,7 @@
                            sShot_Title_DarkMagicianKnight, NULL, NULL, CARD_NONE)
   MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_MobiusTheFrostMonarch, DUELIST_TRISTAN_092,
                            sShot_Title_MobiusTheFrostMonarch, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_MilusRadiant, DUELIST_TRISTAN_092,
+                           sShot_Title_MilusRadiant, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_MukaMuka, DUELIST_TRISTAN_092,
+                           sShot_Title_MukaMuka, NULL, NULL, CARD_NONE)

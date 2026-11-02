@@ -1525,3 +1525,63 @@ const struct TimedDuelLayout sScreenshotLayout_MobiusTheFrostMonarch APPEND_RODA
   2,
   CARD_NONE,
 };
+
+/* MILUS RADIANT (--layout 57): Milus Radiant (ATK 300, DEF 250, ATTRIBUTE_FOREST in the card data, so it is not an EARTH
+ * monster) is face-up in Attack Position in the player's monster row (board row 2, col 0). The player's The Wicked Worm Beast
+ * (EARTH, ATK 1400, col 1) and Harpie Lady (WIND, ATK 1300, col 2) are face-up in Attack Position. The opponent has The Wicked
+ * Worm Beast (EARTH, ATK 1400, board row 1, col 0), face-up in Attack Position. turnNumber 2: the layout starts on the player's
+ * turn. Expected with Milus present: the EARTH monsters (both Worm Beasts) gain 500 (1900), Harpie Lady loses 400 (900), Milus
+ * stays 300 and DEF is unchanged everywhere. Inputs (scripts milus57): wait 900, A (banner), A on Milus, A (its menu) to
+ * Attack, A on the opponent's Worm Beast. Milus (300) is destroyed by the 1900 Worm Beast; the aura ends. Expected after: the
+ * Worm Beasts and Harpie Lady back to base (1400 / 1400 / 1300). */
+const struct TimedDuelLayout sScreenshotLayout_MilusRadiant APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(THE_WICKED_WORM_BEAST), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(MILUS_RADIANT), TD_ATK(THE_WICKED_WORM_BEAST), TD_ATK(HARPIE_LADY), TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE, CARD_NONE, CARD_NONE, CARD_NONE, CARD_NONE },
+    { CARD_NONE, CARD_NONE, CARD_NONE, CARD_NONE, CARD_NONE },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+};
+
+/* MUKA MUKA (--layout 58): Muka Muka (ATK 600, DEF 300, EARTH) is face-up in Attack Position in the player's monster row (board
+ * row 2, col 0). Three cards are in the player's hand (hand row 0, cols 0 to 2): Kuriboh, Harpie Lady and Mountain Warrior, all
+ * face-up, so the hand holds 3 cards. The opponent has no monster. turnNumber 2: the layout starts on the player's turn. Expected
+ * with 3 cards in hand: Muka Muka 600 + 3 x 300 = 1500 ATK and 300 + 3 x 300 = 1200 DEF. Inputs (scripts muka58): wait 900, A
+ * (banner), then summon a hand monster to free a card (see the script). After the next scan, Muka Muka drops by 300 for the
+ * card that left the hand. */
+const struct TimedDuelLayout sScreenshotLayout_MukaMuka APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(MUKA_MUKA), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_FACEUP(KURIBOH), TD_FACEUP(HARPIE_LADY), TD_FACEUP(MOUNTAIN_WARRIOR), TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+};
