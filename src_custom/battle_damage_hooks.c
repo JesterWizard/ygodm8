@@ -8,7 +8,6 @@
 #include "elemental_hero_flash.h"
 #include "graveyard_effects.h"
 #include "the_unhappy_maiden.h"
-#include "mad_sword_beast.h"
 #include "yata_garasu.h"
 #include "piranha_army.h"
 #include "vampire_baby.h"
@@ -395,7 +394,6 @@ void CheckGraveyardAndLoserFlags__Replacement(void) {
   ApplyBlueEyesChaosMaxDragonDoublePiercingDamage();
   ApplyAmazonessEmpressPiercingBattleEffect();
   ApplyAncientGearGolemPiercingBattleEffect();
-  ApplyMadSwordBeastBattleEffect();
   ApplySimplePiercersBattleEffect();
   ApplyElementalHeroPlasmaVicePiercingBattleEffect();
   ApplyHHeatedHeartPiercingBattleEffect();

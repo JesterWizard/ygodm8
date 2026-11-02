@@ -136,7 +136,7 @@ class LayoutTests(unittest.TestCase):
     def test_layouts_64_to_69_are_declared_titled_and_appended(self):
         names = re.findall(r"MECHANICS_TUTORIAL_ENTRY\((\w+),", _read(MECH_TABLE))
         # OPT2 appends layouts 68 (Red Gadget optional) and 69 (Cyber Phoenix optional on an AI attack) after layout 67.
-        self.assertEqual(names[-6:], [
+        self.assertEqual(names[-7:-1], [
             "sScreenshotLayout_ArcanaForceIvLightBarrierNone",
             "sScreenshotLayout_ArcanaForceIvLightBarrier",
             "sScreenshotLayout_ArcanaForceIvLightBarrierHeads",

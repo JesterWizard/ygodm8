@@ -6707,6 +6707,7 @@ static const struct EffectRuleRow sEffectRuleRows[] __attribute__((section(".tex
   { SORCERER_OF_DARK_MAGIC, EFFECT_RULE_NO_TRAPS_ON_YOUR_TURN, 0 },
   { SPELL_CANCELLER, EFFECT_RULE_NO_SPELLS, 0 },
   { SPEAR_DRAGON, EFFECT_RULE_PIERCING, 0 },
+  { MAD_SWORD_BEAST, EFFECT_RULE_PIERCING, 0 },
   { HAYABUSA_KNIGHT, EFFECT_RULE_EXTRA_ATTACK, 0 },
   { NIGHTMARE_HORSE, EFFECT_RULE_DIRECT_ATTACK, 0 },
   { MERMAID_KNIGHT, EFFECT_RULE_EXTRA_ATTACK, 1 },
@@ -6746,7 +6747,7 @@ static const struct EffectRuleRow sEffectRuleRows[] __attribute__((section(".tex
   { GRAVEKEEPERS_SPEAR_SOLDIER, EFFECT_RULE_PIERCING, 0 },
   { HELIOS_TRICE_MEGISTUS, EFFECT_RULE_EXTRA_ATTACK_MONSTERS_ONLY, 0 },
 };
-#define EFFECT_RULE_ROW_COUNT 41
+#define EFFECT_RULE_ROW_COUNT 42
 
 /* SK_EQUIP rows: one row per Equip Spell, sorted by cardId. stages = the stat stages it gives the equipped monster, rules = the EFFECT_RULE_* bits it gives. Read by Effect_EquipRowOfCard (effect.c) and dynamic_equip.c. */
 static const struct EffectEquipRow sEffectEquipRows[] __attribute__((section(".text"))) = {

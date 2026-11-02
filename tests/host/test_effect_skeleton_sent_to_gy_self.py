@@ -103,7 +103,7 @@ class Part1ManifestAndGenerated(unittest.TestCase):
 
     def test_tally_drops_the_four_rows_and_the_total_is_881(self):
         tally = _read(TALLY_MD)
-        self.assertIn("- `863` effects", tally)
+        self.assertIn("- `862` effects", tally)
         for name in ("Burning Algae", "Light Serpent", "The White Stone Of Legend", "Wulf Lightsworn Beast"):
             self.assertNotIn(f"`{name}`", tally)
         self.assertIn("The White Stone Of Ancients", tally)  # a different card, kept

@@ -174,11 +174,11 @@ class LegacyRemovedTests(unittest.TestCase):
 class TallyAndProgressTests(unittest.TestCase):
     def test_tally_rows_removed_and_total_is_864(self):
         tally = _read(TALLY_MD)
-        self.assertIn("- `863` effects", tally)
+        self.assertIn("- `862` effects", tally)
         self.assertIsNone(re.search(r"`Moister Creature`", tally))
         self.assertIsNone(re.search(r"`Celestia Lightsworn Angel`", tally))
         rows = [line for line in tally.splitlines() if line.startswith("| `")]
-        self.assertEqual(len(rows), 863)
+        self.assertEqual(len(rows), 862)
 
     def test_missing_blocks_records_the_block_and_the_cards(self):
         progress = json.loads(_read(MISSING_BLOCKS))["progress"]
@@ -204,8 +204,8 @@ class LayoutTests(unittest.TestCase):
     def test_layouts_59_to_63_are_declared_titled_and_appended(self):
         names = re.findall(r"MECHANICS_TUTORIAL_ENTRY\((\w+),", _read(MECH_TABLE))
         # LB1 appends layouts 64 to 67 after these five: they sit four entries further from the end.
-        self.assertEqual(names[-11:-6], [f"sScreenshotLayout_{n}" for n in self.NAMES])
-        self.assertEqual(len(names), 69)
+        self.assertEqual(names[-12:-7], [f"sScreenshotLayout_{n}" for n in self.NAMES])
+        self.assertEqual(len(names), 70)
         for name in self.NAMES:
             self.assertIn(f"extern const struct TimedDuelLayout sScreenshotLayout_{name};", _read(LAYOUTS_H))
             self.assertIn(f"static const u8 sShot_Title_{name}[] APPEND_RODATA", _read(MECH_SCRIPTS))

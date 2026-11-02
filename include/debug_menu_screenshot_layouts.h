@@ -71,5 +71,6 @@ extern const struct TimedDuelLayout sScreenshotLayout_ArcanaForceIvLightBarrierH
 extern const struct TimedDuelLayout sScreenshotLayout_ArcanaForceILightBarrier;
 extern const struct TimedDuelLayout sScreenshotLayout_RedGadgetOptional;
 extern const struct TimedDuelLayout sScreenshotLayout_CyberPhoenixOptionalAi;
+extern const struct TimedDuelLayout sScreenshotLayout_MadSwordBeastPiercing;
 
 #endif // GUARD_DEBUG_MENU_SCREENSHOT_LAYOUTS_H

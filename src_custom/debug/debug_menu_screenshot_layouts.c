@@ -1897,3 +1897,32 @@ const struct TimedDuelLayout sScreenshotLayout_CyberPhoenixOptionalAi APPEND_ROD
   2,
   CARD_NONE,
 };
+
+/* MAD SWORD BEAST, PIERCING (--layout 70): Mad Sword Beast (ATK 1400, DEF 1200, EARTH Beast) is face-up in Attack Position in the
+ * player's monster row (board row 2, col 0). The opponent's Kuriboh (ATK 300, DEF 200) is face-up in Defense Position (board row 1,
+ * col 0). Its piercing is the PIERCING RULE row (tools/effect_scripts_manifest.json), read by ApplySimplePiercersBattleEffect on the
+ * defending-monster attack only. Expect: the attack destroys Kuriboh and the opponent takes 1400 - 200 = 1200 once, so the opponent's
+ * LP reads 6800 (not 5600). Input: wait 900, A (start banner), wait 400, B, B (the duel menu opens and closes), UP, UP (the cursor
+ * reaches Mad Sword Beast in the monster row), A on it, A on Attack (the top entry), then A on the opponent's Kuriboh. */
+const struct TimedDuelLayout sScreenshotLayout_MadSwordBeastPiercing APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_DEF(KURIBOH), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(MAD_SWORD_BEAST), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+};

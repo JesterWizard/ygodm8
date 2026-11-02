@@ -1400,6 +1400,7 @@
     {"cardId": "ZERIEL", "trigger": "PERMANENT", "steps": [{"op": "SK_STAGE", "who": "SELF", "mode": "TEMP", "count": "ALL", "amount": 1, "filter": {"card_kind": "MONSTER", "type": "FAIRY"}}]},
     {"cardId": "ANCIENT_GEAR_GOLEM", "trigger": "RULE", "rules": ["PIERCING"]},
     {"cardId": "CYBER_END_DRAGON", "trigger": "RULE", "rules": ["PIERCING"]},
+    {"cardId": "MAD_SWORD_BEAST", "trigger": "RULE", "rules": ["PIERCING"]},
     {"cardId": "CYBER_TWIN_DRAGON", "trigger": "RULE", "rules": ["EXTRA_ATTACK"]},
     {"cardId": "DESTINY_HERO_DOUBLE_DUDE", "trigger": "RULE", "rules": ["EXTRA_ATTACK"]},
     {"cardId": "ELEMENTAL_HERO_BLADEDGE", "trigger": "RULE", "rules": ["PIERCING"]},

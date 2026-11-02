@@ -136,3 +136,5 @@
                            sShot_Title_RedGadgetOptional, NULL, NULL, CARD_NONE)
   MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_CyberPhoenixOptionalAi, DUELIST_TRISTAN_092,
                            sShot_Title_CyberPhoenixOptionalAi, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_MadSwordBeastPiercing, DUELIST_TRISTAN_092,
+                           sShot_Title_MadSwordBeastPiercing, NULL, NULL, CARD_NONE)

@@ -142,7 +142,7 @@ class LegacyRemovedTests(unittest.TestCase):
 class TallyAndProgressTests(unittest.TestCase):
     def test_tally_rows_removed_and_total_is_863(self):
         tally = _read(TALLY_MD)
-        self.assertIn("- `863` effects", tally)  # LB1 removes the Arcana Force IV tally row (was 864)
+        self.assertIn("- `862` effects", tally)  # LB1 removes the Arcana Force IV tally row (was 864)
         self.assertIsNone(re.search(r"`Milus Radiant`", tally))
         self.assertIsNone(re.search(r"`Muka Muka`", tally))
 
@@ -158,8 +158,8 @@ class LayoutTests(unittest.TestCase):
         # OPT1 appends layout 63 (--layout 63) after the old last entry: from-the-end indices are one further out.
         names = re.findall(r"MECHANICS_TUTORIAL_ENTRY\((\w+),", _read(MECH_TABLE))
         # LB1 appends layouts 64 to 67 (the four Arcana Force IV / Light Barrier entries) after the old last entry.
-        self.assertEqual(names[-13:-11], ["sScreenshotLayout_MilusRadiant", "sScreenshotLayout_MukaMuka"])
-        self.assertEqual(len(names), 69)  # OPT2 appends layouts 68 (Red Gadget) and 69 (Cyber Phoenix, AI). was 67.  # LB1 appends layouts 64 to 67 (was 63)
+        self.assertEqual(names[-14:-12], ["sScreenshotLayout_MilusRadiant", "sScreenshotLayout_MukaMuka"])
+        self.assertEqual(len(names), 70)  # OPT2 appends layouts 68 (Red Gadget) and 69 (Cyber Phoenix, AI). was 67.  # LB1 appends layouts 64 to 67 (was 63)
         for name in ("MilusRadiant", "MukaMuka"):
             self.assertIn(f"extern const struct TimedDuelLayout sScreenshotLayout_{name};", _read(LAYOUTS_H))
             self.assertIn(f"static const u8 sShot_Title_{name}[] APPEND_RODATA", _read(MECH_SCRIPTS))

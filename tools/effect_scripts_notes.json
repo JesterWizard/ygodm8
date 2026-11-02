@@ -1162,6 +1162,12 @@
         "note": "B3b: during your Standby Phase, inflict 500 damage to your opponent (per face-up copy)."
       }
     ],
+    "MAD_SWORD_BEAST": [
+      {
+        "entry": "RULE",
+        "note": "PG1: PIERCING, the same rule as the other RULE PIERCING monsters. The engine (ApplySimplePiercersBattleEffect, simple_piercers.c) reads it for the attacker's zone on the defending-monster actions only (battle action ids 2 and 5, set by SetAttackAction in src/duel/code_803F02C.c when the defender isDefending), so an Attack Position target is not pierced. The damage is ATK minus DEF and is dealt only when the defender goes to the GY (the engine's FLAG_GRAVEYARD gate), as the printed text needs. Replaces the legacy battle_effects/mad_sword_beast.c, which ran the same rule as bespoke C and is removed (it ran before the engine piercing, so the two together would have dealt the damage twice). Popup text stays the card's own popup_1 (the vanilla activation text, as for the other RULE PIERCING cards)."
+      }
+    ],
     "MASTERFLARE_HYPERION": [
       {
         "entry": "ON_OPP_ACTIVATE",

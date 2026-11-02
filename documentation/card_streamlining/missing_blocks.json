@@ -8061,6 +8061,13 @@
           "ARCANA_FORCE_IV_THE_EMPEROR"
         ],
         "note": "Converted to ON_SUMMON (any summon_mode) with no new block: an SK_COIN (heads 1, tails 1) and two SK_STAT_DELTA LASTING steps (ATK +500 / -500, who SELF, filter MONSTER and name_contains Arcana Force). The row's coin goes through the Light Barrier summon-coin path (ArcanaForce_SkeletonSummonCoinHeads). The legacy permanent_effects/arcana_force_iv_the_emperor.c, its override row and its case in arcana_force_coin.c are removed."
+      },
+      {
+        "commit": "uncommitted (PG1)",
+        "cards_converted": [
+          "MAD_SWORD_BEAST"
+        ],
+        "note": "Converted to a RULE entry with PIERCING, no new block: the engine rule (ApplySimplePiercersBattleEffect) already pierces only attacks on defending monsters, so the RULE row is the whole effect. The legacy battle_effects/mad_sword_beast.c, include/mad_sword_beast.h and its battle_damage_hooks.c call are removed; keeping both would deal the piercing damage twice."
       }
     ],
     "notes": "The cards listed under a built block are converted, but other cards in that block's family may still be blocked by another block; see the README section \"Building blocks pass (2026-11-01)\"."

@@ -505,11 +505,11 @@
  },
  {
   "const": "MAD_SWORD_BEAST",
-  "status": "BLOCKED",
-  "batch": null,
-  "commit": null,
-  "missing": "RULE_PIERCING_VS_DEFENSE_ONLY: PIERCING (IsPiercingAttacker, simple_piercers.c:91-101, applied at :137-143) applies to any defender that goes to the GY, including Attack Position monsters; the text limits it to Defense Position targets, which no flag expresses.",
-  "deviation": null
+  "status": "CONVERTED",
+  "batch": "PG1",
+  "commit": "PG1",
+  "missing": null,
+  "deviation": "none"
  },
  {
   "const": "MAGICAL_MERCHANT",
