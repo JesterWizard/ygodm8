@@ -1796,7 +1796,7 @@
     {"cardId": "BARRIER_STATUE_OF_THE_STORMWINDS", "trigger": "RULE", "rules": ["SS_ONLY_ATTRIBUTE"], "param": "WIND"},
     {"cardId": "MOLTEN_ZOMBIE", "trigger": "ON_SUMMON", "summon_mode": "SPECIAL", "summon_from": "GRAVEYARD", "steps": [{"op": "SK_DRAW", "who": "SELF", "count": 1}]},
     {"cardId": "PRECIOUS_CARDS_FROM_BEYOND", "kind": "SPELL", "trigger": "ACTIVATE", "stays_on_field": true, "steps": []},
-    {"cardId": "PRECIOUS_CARDS_FROM_BEYOND", "kind": "SPELL", "trigger": "ON_MY_SUMMON", "summon_mode": "TRIBUTE", "tributes_min": 2, "stays_on_field": true, "show_text": false, "steps": [{"op": "SK_DRAW", "who": "SELF", "count": 2}]},
+    {"cardId": "PRECIOUS_CARDS_FROM_BEYOND", "kind": "SPELL", "trigger": "ON_MY_SUMMON", "summon_mode": "TRIBUTE", "tributes_min": 2, "stays_on_field": true, "steps": [{"op": "SK_DRAW", "who": "SELF", "count": 2}]},
     {"cardId": "MAN_THRO_TRO", "trigger": "IGNITION", "opt": false, "steps": [{"op": "SK_TRIBUTE", "count": 1, "pick": true, "filter": {"card_kind": "MONSTER", "color": "NORMAL", "exclude_token": true}}, {"op": "SK_CHANGE_LP", "who": "OPP", "amount": -800}]},
     {"cardId": "RELOAD", "kind": "SPELL", "trigger": "ACTIVATE", "steps": [{"op": "SK_RETURN_TO_DECK", "who": "SELF", "all": true}, {"op": "SK_DRAW", "who": "SELF", "count": "PRIOR"}]},
     {"cardId": "DOUBLE_SUMMON", "kind": "SPELL", "trigger": "ACTIVATE", "steps": [{"op": "SK_EXTRA_NORMAL_SUMMON"}]}

@@ -2428,7 +2428,7 @@
       },
       {
         "entry": "ON_MY_SUMMON",
-        "note": "PG13: a face-up copy in the controller's backrow, summon_mode TRIBUTE, tributes_min 2 (the legacy rule: the monster requires 2 tributes, Double Coston's bonus unit added). Draws 2. show_text is false: a Spell-kind trigger row whose SHOW_TEXT ran during a monster summon ended the run before SK_DRAW (verified by emulator: no draw with show_text on, a draw of 2 with it off; the root cause in EffectScript_RunAsCancellable was not traced). The approved popup is therefore not shown on the draw (known gap)."
+        "note": "PG13: a face-up copy in the controller's backrow, summon_mode TRIBUTE, tributes_min 2 (the legacy rule: the monster requires 2 tributes, Double Coston's bonus unit added). Draws 2. PG14: the default SHOW_TEXT runs, so the approved popup shows on the draw. The popup waits for the player's A press (RunStep, SHOW_TEXT, returns when the popup closes), then SK_DRAW runs. The PG13 no-draw result was the run still waiting on the popup. EffectScript_RunAsCancellable does not stop on SHOW_TEXT."
       }
     ],
     "MAN_THRO_TRO": [

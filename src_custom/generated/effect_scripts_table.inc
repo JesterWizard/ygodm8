@@ -3541,6 +3541,7 @@ static const struct EffectScriptStep sPRECIOUS_CARDS_FROM_BEYONDSteps[] __attrib
 };
 
 static const struct EffectScriptStep sPRECIOUS_CARDS_FROM_BEYOND_2Steps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_SK_DRAW, EFFECT_WHO_SELF, 0, 2, 0, 0 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };

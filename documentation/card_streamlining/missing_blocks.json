@@ -8034,10 +8034,7 @@
         "cards_converted": [
           "PRECIOUS_CARDS_FROM_BEYOND"
         ],
-        "note": "ON_MY_SUMMON: a Spell or Trap row (stays_on_field) for the controller's summons, with summon_mode TRIBUTE and tributes_min (the tribute record, units).",
-        "known_gaps": [
-          "ON_MY_SUMMON show_text false: the approved popup is not shown on the draw. A Spell-kind trigger row's SHOW_TEXT ended the run during a monster summon (not traced)."
-        ]
+        "note": "ON_MY_SUMMON: a Spell or Trap row (stays_on_field) for the controller's summons, with summon_mode TRIBUTE and tributes_min (the tribute record, units). PG14: the default SHOW_TEXT is back; the approved popup shows and the draw follows the player's A press (the earlier 'run ended at SHOW_TEXT' was the popup still waiting)."
       },
       {
         "block": "FILTER_EXCLUDE_TOKEN",
