@@ -65,6 +65,9 @@ enum EffectZone {
 
 /* a2 "count": every matching card. */
 #define EFFECT_COUNT_ALL 0xFF
+/* a2 of SK_SPECIAL_SUMMON with event_card (PG7): the summon takes the ON_BATTLE_DESTROYS event's card (the battle loser) from
+ * the loser's Graveyard, its top entry only. 0 is no count (a count is 1..254 or ALL), so the marker cannot be a real count. */
+#define EFFECT_COUNT_EVENT_CARD 0
 
 /* Opt-in human target picking ("pick": true in the manifest). OR-ed into a1 of SK_DESTROY,
  * SK_RETURN_TO_HAND, SK_BANISH (field zones) and SK_STAGE (perm / temp). Every read of a1 as

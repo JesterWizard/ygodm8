@@ -336,7 +336,9 @@ SKELETON_SPECS = {
     # from_who / to_who (SELF default, OPP): whose Deck / GY / hand the monster comes from, and whose field it goes to
     # (see _summon_duelist). a0 = to_who, s0 = from_who in the low byte of effect_skeleton.h's s0.
     # position (ATTACK default, DEFENSE, FACE_DOWN_DEFENSE): the high byte of s0 (see _summon_s0).
-    "SK_SPECIAL_SUMMON": {"keys": {"from", "count", "filter", "from_who", "to_who", "position"},
+    # event_card (PG7): ON_BATTLE_DESTROYS only; summons the battle-destroyed monster (the event's card, from the loser's GY,
+    # from_who OPP) and takes no count or filter. See _event_card_check and effect_skeleton_ops.c SpecialSummonEventCard.
+    "SK_SPECIAL_SUMMON": {"keys": {"from", "count", "filter", "from_who", "to_who", "position", "event_card"},
                           "required": {"from", "count"},
                           "from": {"HAND", "DECK", "GRAVEYARD"}, "filter": True},
     # Self modes (2, 3) target the owning card only: who/count are not allowed there.
@@ -1523,6 +1525,25 @@ def _summon_s0(step: dict, where: str) -> str:
     return f"({who} | ({position} << EFFECT_SUMMON_POS_SHIFT))"
 
 
+def _event_card_check(step: dict, trigger: Optional[str], where: str) -> None:
+    """SK_SPECIAL_SUMMON event_card (PG7): the monster summoned is the ON_BATTLE_DESTROYS event's card, the battle loser,
+    taken from its owner's Graveyard (the loser is the opponent of the controller, so from_who must be OPP). Only in an
+    ON_BATTLE_DESTROYS entry; no count (the summon takes the one card) and no filter."""
+    if step["event_card"] is not True:
+        raise SystemExit(f"{where}: event_card must be true, got {step['event_card']!r}")
+    if trigger != "ON_BATTLE_DESTROYS":
+        raise SystemExit(f"{where}: event_card needs trigger ON_BATTLE_DESTROYS, got {trigger!r}")
+    if "count" in step:
+        raise SystemExit(f"{where}: event_card is exclusive with count")
+    if "filter" in step:
+        raise SystemExit(f"{where}: event_card is exclusive with filter")
+    if step.get("from") != "GRAVEYARD":
+        raise SystemExit(f"{where}: event_card needs from GRAVEYARD, got {step.get('from')!r}")
+    if step.get("from_who") != "OPP":
+        raise SystemExit(f"{where}: event_card needs from_who OPP (the battle loser's Graveyard), got "
+                         f"{step.get('from_who')!r}")
+
+
 # SK_TRIBUTE "count": how many monsters are sent (1..TRIBUTE_COUNT_MAX, default 1). Encoded in a2 (the runtime reads it there).
 TRIBUTE_COUNT_MAX = 5
 
@@ -1952,7 +1973,11 @@ def _skeleton_args(step: dict, card_id: str, filters: FilterTable,
     unknown = set(step) - {"op"} - spec["keys"]
     if unknown:
         raise SystemExit(f"{where}: unknown keys {sorted(unknown)}")
-    missing = spec["required"] - set(step)
+    required = set(spec["required"])
+    if op == "SK_SPECIAL_SUMMON" and "event_card" in step:
+        _event_card_check(step, trigger, where)
+        required.discard("count")
+    missing = required - set(step)
     if missing:
         raise SystemExit(f"{where}: missing keys {sorted(missing)}")
 
@@ -2048,6 +2073,9 @@ def _skeleton_args(step: dict, card_id: str, filters: FilterTable,
         # a0 = to_who (the duelist whose field gets the monster), s0 = from_who (whose Deck / GY / hand it comes from).
         a0 = _summon_duelist(step.get("to_who", "SELF"), "to_who", where)
         s0 = _summon_s0(step, where)
+        if step.get("event_card") is True:
+            # The count slot holds the event_card marker (EFFECT_COUNT_EVENT_CARD); a count is never 0.
+            a2 = "EFFECT_COUNT_EVENT_CARD"
     if op == "SK_CHANGE_LP" and step["amount"] == 0:
         raise SystemExit(f"{where}: amount must be non-zero")
     if op == "SK_STAGE" and step["amount"] == 0:
@@ -4886,6 +4914,7 @@ def check_skeleton_sample() -> int:
     check_fusion_summon()
     check_equip_rejections()
     check_summon_list_and_except_self()
+    check_event_card_summon()
     check_tribute_count()
     check_summon_mode()
     check_sent_to_gy_self()
@@ -5668,6 +5697,59 @@ EXCEPT_SELF_NAME_REJECTS = [
     (_fusion_entry({"op": "SK_FUSION_SUMMON", "from": ["FIELD"], "filter": {"except_self_name": True}}),
      "filter flag except_self_name needs the owning card"),
 ]
+
+
+# SK_SPECIAL_SUMMON event_card (PG7): the two approved shapes (Ghost Knight of Jackal, Goyo Guardian) and the rejected shapes.
+def _event_card_entry(trigger: str = "ON_BATTLE_DESTROYS", **step_over) -> dict:
+    step = {"op": "SK_SPECIAL_SUMMON", "from": "GRAVEYARD", "from_who": "OPP", "to_who": "SELF", "position": "DEFENSE",
+            "event_card": True}
+    step.update(step_over)
+    return {"cardId": "GHOST_KNIGHT_OF_JACKAL", "optional": True, "trigger": trigger, "steps": [step]}
+
+
+EVENT_CARD_SAMPLES = [
+    _event_card_entry(),
+    {"cardId": "GOYO_GUARDIAN", "optional": True, "trigger": "ON_BATTLE_DESTROYS",
+     "steps": [{"op": "SK_SPECIAL_SUMMON", "from": "GRAVEYARD", "from_who": "OPP", "to_who": "SELF",
+                "position": "DEFENSE", "event_card": True}]},
+]
+EVENT_CARD_SAMPLE_FRAGMENT = ("{ EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_GRAVEYARD, "
+                              "EFFECT_COUNT_EVENT_CARD, (EFFECT_WHO_OPP | (EFFECT_SUMMON_POS_DEFENSE << "
+                              "EFFECT_SUMMON_POS_SHIFT)), 0 },")
+EVENT_CARD_REJECTS = [
+    (_event_card_entry(trigger="ON_BATTLE_DESTROYED"), "event_card needs trigger ON_BATTLE_DESTROYS, got 'ON_BATTLE_DESTROYED'"),
+    (_event_card_entry(trigger="ON_SENT_TO_GY"), "event_card needs trigger ON_BATTLE_DESTROYS, got 'ON_SENT_TO_GY'"),
+    (_event_card_entry(count=1), "event_card is exclusive with count"),
+    (_event_card_entry(filter={"card_kind": "MONSTER"}), "event_card is exclusive with filter"),
+    (_event_card_entry(**{"from": "DECK"}), "event_card needs from GRAVEYARD, got 'DECK'"),
+    (_event_card_entry(**{"from": ["HAND", "GRAVEYARD"]}), "event_card needs from GRAVEYARD"),
+    (_event_card_entry(from_who="SELF"), "event_card needs from_who OPP"),
+    (_event_card_entry(event_card="yes"), "event_card must be true, got 'yes'"),
+    (_event_card_entry(event_card=False), "event_card must be true, got False"),
+    ({"cardId": "GHOST_KNIGHT_OF_JACKAL", "optional": True, "trigger": "ON_BATTLE_DESTROYS",
+      "steps": [{"op": "SK_DRAW", "who": "SELF", "count": 1, "event_card": True}]},
+     "unknown keys ['event_card']"),
+    ({"cardId": "GHOST_KNIGHT_OF_JACKAL", "optional": True, "trigger": "ON_BATTLE_DESTROYS",
+      "steps": [{"op": "SK_SPECIAL_SUMMON", "from": "GRAVEYARD", "from_who": "OPP", "to_who": "SELF"}]},
+     "missing keys ['count']"),
+]
+
+
+def check_event_card_summon() -> None:
+    """SK_SPECIAL_SUMMON event_card: both approved rows render the event_card marker (EFFECT_COUNT_EVENT_CARD in the count
+    slot, from_who OPP in s0), and every rejected shape raises with its fragment."""
+    text = render_scripts_table(EVENT_CARD_SAMPLES, "in-memory event_card samples")
+    if text.count(EVENT_CARD_SAMPLE_FRAGMENT) != len(EVENT_CARD_SAMPLES):
+        raise SystemExit("event_card samples do not render the EFFECT_COUNT_EVENT_CARD row")
+    for entry, fragment in EVENT_CARD_REJECTS:
+        try:
+            render_scripts_table([dict(entry)], "in-memory event_card rejection")
+        except SystemExit as exc:
+            if fragment not in str(exc):
+                raise SystemExit(f"event_card rejection {entry['steps']}: message {exc} lacks {fragment!r}")
+            continue
+        raise SystemExit(f"event_card rejection {entry['steps']} was accepted; it must be rejected")
+    print(f"event_card ok ({len(EVENT_CARD_SAMPLES)} samples, {len(EVENT_CARD_REJECTS)} rejections)")
 
 
 def check_summon_list_and_except_self() -> None:

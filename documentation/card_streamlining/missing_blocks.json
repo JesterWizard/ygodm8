@@ -1044,15 +1044,6 @@
       "detail": "Fusion from Extra Deck; material-banish cost; terrain zone"
     },
     {
-      "cardId": "GHOST_KNIGHT_OF_JACKAL",
-      "era": "pregx",
-      "primary": "SPECIAL_SUMMON_OPTIONS",
-      "blocks": [
-        "SPECIAL_SUMMON_OPTIONS"
-      ],
-      "detail": "summon battle-destroyed monster from GY in Defense"
-    },
-    {
       "cardId": "GILASAURUS",
       "era": "pregx",
       "primary": "SUMMON_MODE_TRIGGER",
@@ -4305,15 +4296,6 @@
         "SUMMON_MODE_TRIGGER"
       ],
       "detail": "discard Gladiator Beast filter; by-effect summon trigger"
-    },
-    {
-      "cardId": "GOYO_GUARDIAN",
-      "era": "fiveds",
-      "primary": "SPECIAL_SUMMON_OPTIONS",
-      "blocks": [
-        "SPECIAL_SUMMON_OPTIONS"
-      ],
-      "detail": "Special Summon in Defense Position"
     },
     {
       "cardId": "GRAVEKEEPERS_PRIESTESS",
@@ -8065,6 +8047,18 @@
           "Skelengel's FLIP draw (vanilla EffectSkelengel, src/duel/monster_effects.c, live through the vanilla monster table) calls TryDrawingCard directly and emits no ON_DRAW, so Solemn Wishes and Appropriate do not see it.",
           "The opening hand (InitBoard, code_803F02C_hooks.c, TryDrawingCard per slot) emits no ON_DRAW. It is not a draw action in play; deliberately not emitted."
         ]
+      },
+      {
+        "block": "SS_LAST_CARD",
+        "commit": "PG7",
+        "cards_converted": [
+          "GHOST_KNIGHT_OF_JACKAL",
+          "GOYO_GUARDIAN"
+        ],
+        "known_gaps": [
+          "SK_SPECIAL_SUMMON event_card (PG7): the summon takes the ON_BATTLE_DESTROYS loser (run eventParam) only when it is the top Graveyard entry of its owner (from_who OPP). A destroyed Token is not separated from real cards: the vanilla send (PlaceMonsterCardInZone) puts any monster-group id in the Graveyard, and no token flag exists, so a battle-destroyed Token would be summoned from the GY (not verified in the emulator).",
+          "Reptilianne Scylla is not converted: its summon half would fit this block (ON_BATTLE_DESTROYS, the loser from the GY top, Defense), but the card also needs a 0 ATK condition on the destroyed monster and the 'effects negated' result, which no skeleton key carries."
+        ]
       }
     ],
     "converted": [
@@ -8131,6 +8125,14 @@
           "SILENT_MAGICIAN_LV8"
         ],
         "note": "Converted to RULE entries. Torpedo Fish and Cannonball Spear Shellfish carry IMMUNE_TO_SPELLS with while field UMI (the approved text is conditional on Umi). Silent Magician LV8 carries IMMUNE_TO_OPP_SPELLS (unaffected by the opponent's Spells only). The three ids leave the legacy list in card_passives/torpedo_fish.c. SilentMagicianLv8_PreventsDestroy (activated_effects/silent_magician_lv8.c) had no other job than spell immunity, so it and its call are removed. The generic Duel_DestroyZone top check (Duel_ZoneIsImmuneToSpellFrom while a Spell resolves) returns BLOCKED before any event; the destroy-all path is refused in ShouldBlockEffectOnZone. Skeleton Spell rows skip monsters unaffected by Spells in SlotMatches."
+      },
+      {
+        "commit": "PG7",
+        "cards_converted": [
+          "GHOST_KNIGHT_OF_JACKAL",
+          "GOYO_GUARDIAN"
+        ],
+        "note": "Converted to ON_BATTLE_DESTROYS entries (optional, SK_SPECIAL_SUMMON event_card: from GRAVEYARD, from_who OPP, to_who SELF, position DEFENSE) with the new SS_LAST_CARD block. The legacy battle-finish hooks (battle_effects/ghost_knight_of_jackal.c, permanent_effects/goyo_guardian.c), their headers, pending globals (asm/ram_map_ewram.s), call sites and the battle-finish defer they set (gDeferGraveyardDrawBattleResolve) are removed. The other graveyard-draw cards keep their own defer."
       }
     ],
     "notes": "The cards listed under a built block are converted, but other cards in that block's family may still be blocked by another block; see the README section \"Building blocks pass (2026-11-01)\"."

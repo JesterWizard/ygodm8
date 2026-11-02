@@ -3434,6 +3434,18 @@ static const struct EffectScriptStep sCELESTIA_LIGHTSWORN_ANGELSteps[] __attribu
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
+static const struct EffectScriptStep sGHOST_KNIGHT_OF_JACKALSteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_GRAVEYARD, EFFECT_COUNT_EVENT_CARD, (EFFECT_WHO_OPP | (EFFECT_SUMMON_POS_DEFENSE << EFFECT_SUMMON_POS_SHIFT)), 0 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sGOYO_GUARDIANSteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_GRAVEYARD, EFFECT_COUNT_EVENT_CARD, (EFFECT_WHO_OPP | (EFFECT_SUMMON_POS_DEFENSE << EFFECT_SUMMON_POS_SHIFT)), 0 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
 static const struct EffectScript sEffectScripts[] __attribute__((section(".text"))) = {
   {
     ONE_DAY_OF_PEACE,
@@ -9110,5 +9122,29 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     3,
     0,
     2,
+  },
+  {
+    GHOST_KNIGHT_OF_JACKAL,
+    EFFECT_KIND_PERMANENT,
+    ARRAY_COUNT(sGHOST_KNIGHT_OF_JACKALSteps),
+    sGHOST_KNIGHT_OF_JACKALSteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+    0,
+    0,
+    0,
+  },
+  {
+    GOYO_GUARDIAN,
+    EFFECT_KIND_PERMANENT,
+    ARRAY_COUNT(sGOYO_GUARDIANSteps),
+    sGOYO_GUARDIANSteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+    0,
+    0,
+    0,
   },
 };

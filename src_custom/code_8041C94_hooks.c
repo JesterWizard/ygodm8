@@ -17,8 +17,6 @@ static const u8 sTextboxClearSpaces[] APPEND_RODATA =
 #include "graveyard_effects.h"
 #include "the_unhappy_maiden.h"
 #include "vampire_baby.h"
-#include "ghost_knight_of_jackal.h"
-#include "goyo_guardian.h"
 #include "arcana_force_vii_the_chariot.h"
 #include "amazoness_spy.h"
 #include "amazoness_trainee.h"
@@ -343,8 +341,6 @@ void sub_8040EF0__Replacement(void) {
   REG_BLDY = 10;
   ResolveTheUnhappyMaidenBattleEffect();
   ResolveVampireBabyBattleEffect();
-  ResolveGhostKnightOfJackalBattleEffect();
-  ResolveGoyoGuardianBattleEffect();
   ResolveArcanaForceViiChariotBattleEffect();
   ResolveAmazonessTraineeBattleEffect();
   ResolveHyperHammerheadBattleEffect();

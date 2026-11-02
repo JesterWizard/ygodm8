@@ -376,17 +376,10 @@ _kernel_malloc_ewram gAbsoluteZeroHandGyClearPending, 1
 _kernel_malloc_ewram gAbsoluteZeroHandSummonCleanupPending, 1
 @ TRUE while fusion material payment / result summon runs.
 _kernel_malloc_ewram gAbsoluteZeroSuppressLeave, 1
-@ DUEL_PLAYER/DUEL_OPPONENT controller for a pending Ghost Knight of Jackal battle summon, else 0xFF.
-_kernel_malloc_ewram gGhostKnightOfJackalPendingController, 1
-@ Fixed duelist whose graveyard holds the monster Jackal destroyed in battle.
-_kernel_malloc_ewram gGhostKnightOfJackalPendingGraveyardDuelist, 1
 @ Arcana Force VII Heads: controller who steals the destroyed monster, else 0xFF.
 _kernel_malloc_ewram gArcanaForceViiChariotPendingController, 1
 @ Fixed duelist whose GY holds Chariot's battle-destroyed monster.
 _kernel_malloc_ewram gArcanaForceViiChariotPendingGraveyardDuelist, 1
-@ Goyo Guardian battle-steal controller / GY owner, else 0xFF.
-_kernel_malloc_ewram gGoyoGuardianPendingController, 1
-_kernel_malloc_ewram gGoyoGuardianPendingGraveyardDuelist, 1
 @ Amazoness Spy battle-destroy recycle controller, else 0xFF.
 _kernel_malloc_ewram gAmazonessSpyPendingController, 1
 @ Amazoness Trainee: defender returned to deck bottom (row/col), else 0xFF row.

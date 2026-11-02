@@ -329,11 +329,11 @@
   },
   {
     "const": "GHOST_KNIGHT_OF_JACKAL",
-    "status": "BLOCKED",
-    "batch": null,
-    "commit": null,
-    "missing": "SK_SPECIAL_SUMMON_LAST_CARD: summon the battle-destroyed monster (LAST CARD) from its owner's GY to your side in face-up Defense Position; SK_SPECIAL_SUMMON cannot name the destroyed card and has no position key. ON_BATTLE_DESTROYS itself exists.",
-    "deviation": null
+    "status": "CONVERTED",
+    "batch": "PG7",
+    "commit": "PG7",
+    "missing": null,
+    "deviation": "none (the summon is the battle loser taken from the top of its owner's Graveyard, after the send; a card that is not on top is not taken; Tokens: see the SS_LAST_CARD known gap in missing_blocks.json)"
   },
   {
     "const": "GILASAURUS",

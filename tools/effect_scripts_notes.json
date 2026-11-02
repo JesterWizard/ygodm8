@@ -2298,6 +2298,18 @@
         "entry": "RULE",
         "note": "PG5: global rule. While face-up, only one attack per turn (both players). The attack-used flag is gOneAttackPerTurnUsed in effect_global_rules.c; the card keeps only its activation (spell_effects/the_dark_door.c)."
       }
+    ],
+    "GHOST_KNIGHT_OF_JACKAL": [
+      {
+        "entry": "ON_BATTLE_DESTROYS",
+        "note": "PG7: when this card destroys an opponent's monster by battle, the optional Special Summon (SK_SPECIAL_SUMMON event_card: from GRAVEYARD, from_who OPP, to_who SELF, position DEFENSE) takes the battle loser from the top of its owner's Graveyard into this card's side in face-up Defense Position. ON_BATTLE_DESTROYS is emitted after the loser's send (battle_damage_hooks.c), so the loser is the top entry; a card that did not reach the Graveyard (banished, or a Token if the engine sends it) is not on top and nothing is summoned, and an older copy lower down is never taken. Replaces the legacy battle-finish hook (battle_effects/ghost_knight_of_jackal.c, deleted, with its pending globals and the RAM entries)."
+      }
+    ],
+    "GOYO_GUARDIAN": [
+      {
+        "entry": "ON_BATTLE_DESTROYS",
+        "note": "PG7: as Ghost Knight of Jackal: when this card destroys an opponent's monster by battle, the optional Special Summon (SK_SPECIAL_SUMMON event_card, from the loser's Graveyard top entry, Defense Position) to this card's side. The Synchro material line (1 EARTH Tuner + 1 or more non-Tuner) is the summon procedure and stays in C. Replaces the legacy battle-finish hook (permanent_effects/goyo_guardian.c, deleted, with its pending globals and the RAM entries)."
+      }
     ]
   }
 }

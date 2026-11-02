@@ -770,6 +770,55 @@ static enum DuelActionResult SummonPassFromZone(u8 bit, const struct EffectScrip
   return result;
 }
 
+/* SK_SPECIAL_SUMMON event_card (PG7): the event's card is the ON_BATTLE_DESTROYS loser (run->eventParam, owned by the
+ * loser's Graveyard). It is taken only when it is the top Graveyard entry of that duelist, the entry the send just pushed
+ * (ON_BATTLE_DESTROYS is emitted after the send, battle_damage_hooks.c). A card that did not reach the Graveyard is not on
+ * top, and an older copy lower down is never taken. Returns its index, or -1. */
+static s16 EventCardGraveyardIndex(u8 fixedDuelist, u8 filter, const struct EffectRunCtx *run)
+{
+  u8 count;
+  u16 cardId = run->eventParam;
+
+  if (fixedDuelist > DUEL_OPPONENT || cardId == CARD_NONE)
+    return -1;
+  count = GraveyardExpand_GetCount(fixedDuelist);
+  if (count == 0 || GraveyardExpand_GetCardAt(fixedDuelist, count - 1) != cardId)
+    return -1;
+  if (!SlotMatches(cardId, NULL, filter, run, SK_FLAG_SUMMONABLE))
+    return -1;
+  return (s16)(count - 1);
+}
+
+/* SK_SPECIAL_SUMMON event_card: one summon of the event's card from the top of fromTurn's Graveyard to summonTurn's field.
+ * The Graveyard entry leaves only when the summon goes through (a failed summon puts it back). */
+static enum DuelActionResult SpecialSummonEventCard(const struct EffectScriptStep *step,
+                                                    const struct EffectRunCtx *run, u8 summonTurn, u8 fromTurn)
+{
+  u8 fixedDuelist = FixedOf(fromTurn);
+  s16 index;
+  u16 cardId;
+  enum DuelActionResult result;
+  struct DuelSummonOpts opts;
+
+  if (SummonBlockedMask() & EFFECT_ZONE_MULTI_GRAVEYARD)
+    return DUEL_ACTION_BLOCKED;
+  index = EventCardGraveyardIndex(fixedDuelist, step->filter, run);
+  if (index < 0)
+    return DUEL_ACTION_NO_TARGET;
+  if (FirstEmptyZoneInRow(gTurnZones[MonsterRowOf(summonTurn)]) < 0)
+    return DUEL_ACTION_NO_ZONE;
+
+  opts = Duel_DefaultSpecialSummonOpts(TRUE);
+  opts.mode = SummonModeOf(step);
+  cardId = GraveyardExpand_RemoveAtTurn(fromTurn, (u8)index);
+  if (cardId == CARD_NONE)
+    return DUEL_ACTION_NO_TARGET;
+  result = Duel_SpecialSummonMonsterId(summonTurn, cardId, opts);
+  if (result != DUEL_ACTION_OK)
+    GraveyardExpand_PushTurn(fromTurn, cardId);
+  return result;
+}
+
 static enum DuelActionResult SpecialSummonFrom(const struct EffectScriptStep *step,
                                                const struct EffectRunCtx *run)
 {
@@ -791,6 +840,14 @@ static enum DuelActionResult SpecialSummonFrom(const struct EffectScriptStep *st
     return DUEL_ACTION_INVALID;
   if (!SummonWhoOk(step))
     return DUEL_ACTION_INVALID;
+  if (step->a2 == EFFECT_COUNT_EVENT_CARD) {
+    summonTurn = WhoDuelistAt(step->a0, 0, controller);
+    fromTurn = WhoDuelistAt(SummonFromWhoOf(step), 0, controller);
+    result = SpecialSummonEventCard(step, run, summonTurn, fromTurn);
+    if (IsDuelOver() == TRUE)
+      return DUEL_ACTION_DUEL_OVER;
+    return result;
+  }
   if (!CountLimit(step->a2, &limit))
     return DUEL_ACTION_INVALID;
   summonTurn = WhoDuelistAt(step->a0, 0, controller);
@@ -2642,6 +2699,11 @@ static u8 SummonStepHasTarget(const struct EffectScriptStep *step, u8 fromTurn, 
   u8 mask = SummonZoneMaskOf(step->a1);
   u8 open = mask;
 
+  if (step->a2 == EFFECT_COUNT_EVENT_CARD) {
+    if (SummonBlockedMask() & EFFECT_ZONE_MULTI_GRAVEYARD)
+      return FALSE;
+    return EventCardGraveyardIndex(FixedOf(fromTurn), step->filter, run) >= 0;
+  }
   if (mask == 0)
     return FALSE;
   if ((step->a1 & EFFECT_ZONE_MULTI_FLAG) != 0)

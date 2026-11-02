@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `851` effects
+- `849` effects
 
 ## Tally
 
@@ -387,7 +387,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `spell_effects` | `Fusion Deployment` | `src_custom/spell_effects/fusion_deployment.c` |
 | `activated_effects` | `Gandora G The Dragon Of Destruction` | `src_custom/activated_effects/gandora_g_the_dragon_of_destruction.c` |
 | `permanent_effects` | `Gandora X The Dragon Of Demolition` | `src_custom/permanent_effects/gandora_x_the_dragon_of_demolition.c` |
-| `permanent_effects` | `Goyo Guardian` | `src_custom/permanent_effects/goyo_guardian.c` |
 | `permanent_effects` | `Grinder Golem` | `src_custom/permanent_effects/grinder_golem.c` |
 | `activated_effects` | `Harpie Channeler` | `src_custom/activated_effects/harpie_channeler.c` |
 | `activated_effects` | `Harpie Conductor` | `src_custom/activated_effects/harpie_conductor.c` |
@@ -833,7 +832,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `card_passives` | `Thunder Nyan Nyan` | `src_custom/card_passives/thunder_nyan_nyan.c` |
 | `battle_effects` | `D.D. Warrior` | `src_custom/battle_effects/d_d_warrior.c` |
 | `battle_effects` | `Des Kangaroo` | `src_custom/battle_effects/des_kangaroo.c` |
-| `battle_effects` | `Ghost Knight of Jackal` | `src_custom/battle_effects/ghost_knight_of_jackal.c` |
 | `activated_effects` | `Dice Jar` | `src_custom/activated_effects/dice_jar.c` |
 | `activated_effects` | `Jowls of Dark Demise` | `src_custom/activated_effects/jowls_of_dark_demise.c` |
 | `spell_effects` | `The Flute of Summoning Dragon` | `src_custom/spell_effects/the_flute_of_summoning_dragon.c` |

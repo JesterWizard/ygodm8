@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[2]
 MANIFEST = ROOT / "tools" / "effect_scripts_manifest.json"
 REGISTRY_INC = ROOT / "src_custom" / "generated" / "effect_registry.inc"
 
-# (cardId, trigger), sorted. 68 rows: 63 converted in OPT2, GIANT_RAT, PETEN and MORPHTRONIC_MAP (OPT2 revision), plus Celestia, Lightsworn Angel (OPT1),
+# (cardId, trigger), sorted. 70 rows (PG7 adds Ghost Knight of Jackal and Goyo Guardian, ON_BATTLE_DESTROYS): 63 converted in OPT2, GIANT_RAT, PETEN and MORPHTRONIC_MAP (OPT2 revision), plus Celestia, Lightsworn Angel (OPT1),
 # and Appropriate's Set copy (PG6: the player is asked whether to activate it when the opponent draws outside a Draw Phase).
 APPROVED_OPTIONAL_ROWS = (
     ("AMAZONESS_AUGUSTA", "ON_SUMMON"),
@@ -55,9 +55,11 @@ APPROVED_OPTIONAL_ROWS = (
     ("EVIL_HERO_DARK_GAIA", "ON_ATTACK_DECLARED"),
     ("EVIL_HERO_NEOS_LORD", "ON_SUMMON"),
     ("FORMULA_SYNCHRON", "ON_SUMMON"),
+    ("GHOST_KNIGHT_OF_JACKAL", "ON_BATTLE_DESTROYS"),
     ("GIANT_RAT", "ON_BATTLE_DESTROYED"),
     ("GLADIATOR_BEAST_GYZARUS", "ON_SUMMON"),
     ("GLADIATOR_BEAST_SAMNITE", "ON_BATTLE_DESTROYS"),
+    ("GOYO_GUARDIAN", "ON_BATTLE_DESTROYS"),
     ("GRAVEKEEPERS_HEADMAN", "ON_SUMMON"),
     ("GREEN_GADGET", "ON_SUMMON"),
     ("HARPIE_HARPIST", "ON_SUMMON"),
@@ -109,7 +111,7 @@ class OptionalTriggerRowTests(unittest.TestCase):
 
     def test_frozen_list_is_sorted_and_unique(self):
         self.assertEqual(list(APPROVED_OPTIONAL_ROWS), sorted(set(APPROVED_OPTIONAL_ROWS)))
-        self.assertEqual(len(APPROVED_OPTIONAL_ROWS), 68)
+        self.assertEqual(len(APPROVED_OPTIONAL_ROWS), 70)  # 68 + Ghost Knight of Jackal and Goyo Guardian (PG7)
 
     def test_optional_rows_equal_the_approved_list(self):
         self.assertEqual(_optional_pairs(self.scripts), list(APPROVED_OPTIONAL_ROWS))

@@ -91,5 +91,7 @@ extern const struct TimedDuelLayout sScreenshotLayout_MirageDragonNoTrap;
 extern const struct TimedDuelLayout sScreenshotLayout_SolemnWishesPotOfGreed;
 extern const struct TimedDuelLayout sScreenshotLayout_AppropriatePlayerSetAiPot;
 extern const struct TimedDuelLayout sScreenshotLayout_CardOfSanctityProtectorFreeze;
+extern const struct TimedDuelLayout sScreenshotLayout_GhostKnightOfJackal;
+extern const struct TimedDuelLayout sScreenshotLayout_GoyoGuardian;
 
 #endif // GUARD_DEBUG_MENU_SCREENSHOT_LAYOUTS_H

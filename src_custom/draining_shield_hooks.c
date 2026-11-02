@@ -24,8 +24,6 @@
 #include "elemental_hero_wildedge.h"
 #include "the_unhappy_maiden.h"
 #include "vampire_baby.h"
-#include "ghost_knight_of_jackal.h"
-#include "goyo_guardian.h"
 #include "toll.h"
 #include "the_dark_door.h"
 #include "hamon_lord_of_striking_thunder.h"
@@ -50,7 +48,6 @@ void SetAttackAction(s32, s32);
 void UpdateAllDuelGfx(void);
 void ResolveTheUnhappyMaidenBattleEffect(void);
 void ResolveVampireBabyBattleEffect(void);
-void ResolveGhostKnightOfJackalBattleEffect(void);
 void ResolveArcanaForceViiChariotBattleEffect(void);
 void ResolveAmazonessTraineeBattleEffect(void);
 void ResolveHyperHammerheadBattleEffect(void);
@@ -199,8 +196,6 @@ void TryResumeInterruptedAttackAfterDrainingShield(void)
   UpdateAllDuelGfx();
   ResolveTheUnhappyMaidenBattleEffect();
   ResolveVampireBabyBattleEffect();
-  ResolveGhostKnightOfJackalBattleEffect();
-  ResolveGoyoGuardianBattleEffect();
   ResolveArcanaForceViiChariotBattleEffect();
   ResolveAmazonessTraineeBattleEffect();
   ResolveHyperHammerheadBattleEffect();

@@ -2448,3 +2448,63 @@ const struct TimedDuelLayout sScreenshotLayout_CardOfSanctityProtectorFreeze APP
   CARD_NONE,
 };
 
+
+/* PG7 GHOST KNIGHT OF JACKAL (--layout 90): Ghost Knight of Jackal (EARTH, ATK 1700) is face-up in Attack Position in the
+ * player's monster row (board row 2, col 0). The opponent has Kuriboh (ATK 300) face-up in Attack Position (board row 1, col 0).
+ * Both hands and both graveyards are empty. turnNumber 2: the layout starts on the player's turn. Inputs: wait 900, A (banner),
+ * UP to the player's monster row, A on Ghost Knight, A (Attack), A on Kuriboh (battle: Kuriboh is destroyed, the opponent takes
+ * 1400: 8000 -> 6600). The ON_BATTLE_DESTROYS prompt is optional: Yes Special Summons Kuriboh from the opponent's Graveyard into
+ * the player's monster row in Defense Position; No summons nothing. Expect, on Yes: Kuriboh face-up in Defense Position in the
+ * player's row, the opponent's Graveyard empty, the opponent's row empty. On No: the Graveyard keeps Kuriboh and the player's row
+ * keeps only Ghost Knight. */
+const struct TimedDuelLayout sScreenshotLayout_GhostKnightOfJackal APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(KURIBOH), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(GHOST_KNIGHT_OF_JACKAL), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+};
+
+/* PG7 GOYO GUARDIAN (--layout 91): Goyo Guardian (EARTH Synchro, ATK 2800) is face-up in Attack Position in the player's monster
+ * row (board row 2, col 0). The opponent has Kuriboh (ATK 300) face-up in Attack Position (board row 1, col 0). Both hands and both
+ * graveyards are empty. turnNumber 2: the layout starts on the player's turn. Inputs as layout 90 (A on Goyo Guardian, A (Attack),
+ * A on Kuriboh). The ON_BATTLE_DESTROYS prompt is optional: Yes Special Summons Kuriboh from the opponent's Graveyard into the
+ * player's monster row in Defense Position; No summons nothing. Its row has the same shape as Ghost Knight's (ON_BATTLE_DESTROYS,
+ * optional, event_card). */
+const struct TimedDuelLayout sScreenshotLayout_GoyoGuardian APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(KURIBOH), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(GOYO_GUARDIAN), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+};

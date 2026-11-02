@@ -54,8 +54,6 @@
 #include "graveyard_effects.h"
 #include "the_unhappy_maiden.h"
 #include "vampire_baby.h"
-#include "ghost_knight_of_jackal.h"
-#include "goyo_guardian.h"
 #include "arcana_force_vii_the_chariot.h"
 #include "amazoness_spy.h"
 #include "amazoness_trainee.h"
@@ -1704,8 +1702,6 @@ void sub_8044570__Replacement(void)
       UpdateAllDuelGfx();
       ResolveTheUnhappyMaidenBattleEffect();
       ResolveVampireBabyBattleEffect();
-      ResolveGhostKnightOfJackalBattleEffect();
-      ResolveGoyoGuardianBattleEffect();
       ResolveArcanaForceViiChariotBattleEffect();
       ResolveAmazonessTraineeBattleEffect();
       ResolveHyperHammerheadBattleEffect();
@@ -1847,8 +1843,6 @@ void TryAttackWithMonster__Replacement(void)
       UpdateAllDuelGfx();
       ResolveTheUnhappyMaidenBattleEffect();
       ResolveVampireBabyBattleEffect();
-      ResolveGhostKnightOfJackalBattleEffect();
-      ResolveGoyoGuardianBattleEffect();
       ResolveArcanaForceViiChariotBattleEffect();
       ResolveAmazonessTraineeBattleEffect();
       ResolveHyperHammerheadBattleEffect();

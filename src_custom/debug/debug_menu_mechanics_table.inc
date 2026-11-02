@@ -176,3 +176,7 @@
                            sShot_Title_AppropriatePlayerSetAiPot, NULL, NULL, CARD_NONE)
   MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_CardOfSanctityProtectorFreeze, DUELIST_TRISTAN_092,
                            sShot_Title_CardOfSanctityProtectorFreeze, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_GhostKnightOfJackal, DUELIST_TRISTAN_092,
+                           sShot_Title_GhostKnightOfJackal, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_GoyoGuardian, DUELIST_TRISTAN_092,
+                           sShot_Title_GoyoGuardian, NULL, NULL, CARD_NONE)

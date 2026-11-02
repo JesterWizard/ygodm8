@@ -11,7 +11,6 @@
 #include "yata_garasu.h"
 #include "piranha_army.h"
 #include "vampire_baby.h"
-#include "ghost_knight_of_jackal.h"
 #include "light_barrier.h"
 #include "hyper_hammerhead.h"
 #include "neo_spacian_grand_mole.h"
@@ -36,7 +35,6 @@
 #include "el_shaddoll_apkallone.h"
 #include "el_shaddoll_wendigo.h"
 #include "el_shaddoll_construct.h"
-#include "goyo_guardian.h"
 #include "ancient_gear_fist.h"
 #include "double_tool_c_and_d.h"
 #include "dragon_s_rage.h"
@@ -537,8 +535,6 @@ void CheckGraveyardAndLoserFlags__Replacement(void) {
   ApplyElementalHeroVolticBattleEffect();
   ApplyElementalHeroCoreBattleEffect();
   ApplyElementalHeroIceEdgeBattleEffect();
-  ApplyGhostKnightOfJackalBattleEffect();
-  ApplyGoyoGuardianBattleEffect();
   ApplyArcanaForceViiChariotBattleEffect();
   ApplyAncientGearEngineerBattleEffect();
   ApplyYataGarasuBattleEffect();

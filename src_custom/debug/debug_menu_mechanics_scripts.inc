@@ -159,3 +159,5 @@ static const u8 sShot_Title_MirageDragonNoTrap[] APPEND_RODATA = "Mirage Dragon 
 static const u8 sShot_Title_SolemnWishesPotOfGreed[] APPEND_RODATA = "Solemn Wishes Pot of Greed";
 static const u8 sShot_Title_AppropriatePlayerSetAiPot[] APPEND_RODATA = "Appropriate (player) vs AI Pot";
 static const u8 sShot_Title_CardOfSanctityProtectorFreeze[] APPEND_RODATA = "Card of Sanctity vs Protector";
+static const u8 sShot_Title_GhostKnightOfJackal[] APPEND_RODATA = "Ghost Knight of Jackal battle summon";
+static const u8 sShot_Title_GoyoGuardian[] APPEND_RODATA = "Goyo Guardian battle summon";
