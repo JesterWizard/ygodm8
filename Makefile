@@ -335,7 +335,17 @@ $(CARD_ART_STAMP): $(CARD_ART_GENERATOR) $(CARD_DATA_MANIFEST) $(CARD_80_FROM_51
 	python3 $(CARD_ART_GENERATOR) --art-only
 	touch $@
 
-$(CARD_GENERATED_STAMP): $(CARD_DATA_MANIFEST) $(CARD_ART_GENERATOR) configs/runtime.c $(CARD_IDS_GENERATED) $(CARD_ART_STAMP) documentation/card_streamlining/era_classification.json
+# --skip-art bakes in the effect enum values (monsterEffect / spellEffect / customFieldSpell)
+# parsed from these headers, plus cards_data.c colours and the runtime flags. Every value
+# it reads must be listed, or a header edit leaves card data with stale numbers.
+CARD_GENERATED_STAMP_HEADERS := include/constants/monster_effects.h include/constants/spell_effects.h \
+	include/constants/custom_field_spells.h include/constants/custom_field_spells_generated.h
+CARD_GENERATED_STAMP_INPUTS := $(CARD_DATA_MANIFEST) $(CARD_ART_GENERATOR) configs/runtime.c \
+	$(CARD_IDS_GENERATED) $(CARD_ART_STAMP) documentation/card_streamlining/era_classification.json \
+	$(CARD_GENERATED_STAMP_HEADERS) src/data/cards_data.c tools/card_manifest.py \
+	tools/custom_card_keep_list.json
+
+$(CARD_GENERATED_STAMP): $(CARD_GENERATED_STAMP_INPUTS)
 	@mkdir -p $(dir $@)
 	python3 $(CARD_ART_GENERATOR) --skip-art
 	touch $@
@@ -369,25 +379,49 @@ $(NARROW_FONT_GENERATED): $(NARROW_FONT_PNG) $(NARROW_FONT_PERCENT_PNG) $(NARROW
 	@echo "FONT    narrow description"
 	python3 $(NARROW_FONT_GENERATOR) --png $(NARROW_FONT_PNG) --percent-png $(NARROW_FONT_PERCENT_PNG) --out $@
 
-$(SPELL_EFFECT_DISPATCH_STAMP): $(SPELL_EFFECT_SOURCES) $(SPELL_EFFECT_DISPATCH_GENERATOR) | tools-rules
+# The generator scans every spell_effects/*.c and the trap_effects files it reads
+# (TRAP_SPELL_DISPATCH_STEMS). The input list file records the scanned set, so deleting
+# a source reruns the stamp too (a plain wildcard prerequisite would not notice).
+SPELL_EFFECT_TRAP_SOURCES := $(wildcard src_custom/trap_effects/*.c)
+SPELL_EFFECT_INPUT_LIST := $(BUILD_DIR)/.spell_effect_dispatch_inputs.list
+
+.PHONY: FORCE
+FORCE:
+
+$(SPELL_EFFECT_INPUT_LIST): FORCE
+	@mkdir -p $(dir $@)
+	@printf '%s\n' $(SPELL_EFFECT_SOURCES) $(SPELL_EFFECT_TRAP_SOURCES) > $@.tmp
+	@if cmp -s $@.tmp $@; then rm -f $@.tmp; else mv -f $@.tmp $@; fi
+
+$(SPELL_EFFECT_DISPATCH_STAMP): $(SPELL_EFFECT_SOURCES) $(SPELL_EFFECT_TRAP_SOURCES) $(SPELL_EFFECT_INPUT_LIST) $(SPELL_EFFECT_DISPATCH_GENERATOR) | tools-rules
 	@echo "SPELL   effect dispatch tables"
 	python3 $(SPELL_EFFECT_DISPATCH_GENERATOR) --stamp $@
+	@touch $(SPELL_EFFECT_DISPATCH_GENERATED)
 
+# Outputs are written by the stamp recipe (above); touched after it so they are never older than the stamp.
 $(SPELL_EFFECT_DISPATCH_GENERATED): $(SPELL_EFFECT_DISPATCH_STAMP)
 	@test -f $@
-	@test -f $@
 
-$(EFFECT_SCRIPT_OUTPUTS): $(EFFECT_SCRIPTS_MANIFEST) $(EFFECT_SCRIPTS_GENERATOR) include/constants/card_ids.h include/constants/custom_card_removed_stubs.h include/effect_events.h include/effect_system.h | tools-rules
+# Every file tools/generate_effect_scripts.py reads (C enums/#defines it parses, card data, notes).
+EFFECT_SCRIPTS_INPUTS := $(EFFECT_SCRIPTS_MANIFEST) $(EFFECT_SCRIPTS_GENERATOR) \
+	include/constants/card_ids.h include/constants/custom_card_removed_stubs.h \
+	include/effect_events.h include/effect_system.h include/effect.h \
+	include/card.h include/constants/card_enums.h include/constants/duel_fields.h \
+	$(CARD_DATA_MANIFEST) tools/effect_scripts_notes.json
+
+$(EFFECT_SCRIPT_OUTPUTS): $(EFFECT_SCRIPTS_INPUTS) | tools-rules
 	@echo "EFFECT  script + Effect registry tables"
 	python3 $(EFFECT_SCRIPTS_GENERATOR)
 
 $(DUELIST_REWARDS_GENERATED): $(DUELIST_REWARD_MANIFEST) $(DUELIST_REWARD_GENERATOR)
 	@echo "REWARDS $@"
 	python3 $(DUELIST_REWARD_GENERATOR) $(DUELIST_REWARD_MANIFEST) --out $@
+	@touch $@  # generator skips the write when content is unchanged; keep the target newer than its inputs
 
 $(DUELIST_DECKS_GENERATED): $(DUELIST_DECK_MANIFEST) $(DUELIST_DECK_GENERATOR)
 	@echo "DECKS   $@"
 	python3 $(DUELIST_DECK_GENERATOR) $(DUELIST_DECK_MANIFEST) --out $@
+	@touch $@  # generator skips the write when content is unchanged; keep the target newer than its inputs
 
 $(AI_ACTION_TABLE_GENERATED): src/duel/ai.c $(AI_ACTION_TABLE_GENERATOR)
 	@echo "AIACT   $@"
@@ -454,7 +488,7 @@ $(FIELD_SPELL_GFX_GENERATED): $(FIELD_SPELL_GFX_STAMP)
 define compile_c_object_rule
 $1/%.o: $2/%.c $(CARD_IDS_GENERATED) configs/runtime.h | $(CARD_IDS_STAMP) tools/preproc/preproc
 	@echo "CC      $$<"
-	$(CPP) $(CPPFLAGS) $$< -o $1/$$*.i
+	$(CPP) $(CPPFLAGS) -MMD -MP -MT $$@ -MF $1/$$*.d $$< -o $1/$$*.i
 	@$(PREPROC) $1/$$*.i charmap.txt | $(CC1) $(CFLAGS) -o $1/$$*.s
 	@echo ".text\\n\\t.align\\t2, 0\\n" >> $1/$$*.s
 	@echo "AS      $$@"
@@ -471,7 +505,7 @@ $(eval $(call compile_c_object_rule,$(CONFIGS_BUILDDIR),$(CONFIGS_SUBDIR)))
 
 $(C_BUILDDIR)/duel/trap_effects.o: src/duel/trap_effects.c $(CARD_IDS_GENERATED) | $(CARD_IDS_STAMP) tools/preproc/preproc
 	@echo "CC      $<"
-	$(CPP) $(CPPFLAGS) $< -o $(C_BUILDDIR)/duel/trap_effects.i
+	$(CPP) $(CPPFLAGS) -MMD -MP -MT $@ -MF $(C_BUILDDIR)/duel/trap_effects.d $< -o $(C_BUILDDIR)/duel/trap_effects.i
 	@$(PREPROC) $(C_BUILDDIR)/duel/trap_effects.i charmap.txt | $(CC1) $(CFLAGS) -o $(C_BUILDDIR)/duel/trap_effects.s
 	@echo ".text\\n\\t.align\\t2, 0\\n" >> $(C_BUILDDIR)/duel/trap_effects.s
 	@echo "AS      $@"
@@ -520,9 +554,9 @@ $(eval $(call custom_object_dep,debug/debug_menu_scene,$(DEBUG_MENU_SCENE_TABLE)
 $(eval $(call custom_object_dep,timed_duel,src_custom/debug/debug_menu_timed_duel_table.inc include/debug_menu_timed_duel_layouts.h))
 $(eval $(call custom_object_dep,mechanics_tutorial,src_custom/debug/debug_menu_mechanics_table.inc src_custom/debug/debug_menu_mechanics_scripts.inc include/debug_menu_mechanics_layouts.h))
 $(eval $(call custom_object_dep,mechanics_tutorial,include/debug_menu_screenshot_layouts.h))
-$(eval $(call custom_object_dep,spell_effect_hooks,$(SPELL_EFFECT_DISPATCH_STAMP)))
-$(eval $(call custom_object_dep,code_8043EF4_hooks,$(SPELL_EFFECT_DISPATCH_STAMP)))
-$(eval $(call custom_object_dep,generated/spell_activation_gates,$(SPELL_EFFECT_DISPATCH_STAMP)))
+$(eval $(call custom_object_dep,spell_effect_hooks,$(SPELL_EFFECT_DISPATCH_GENERATED)))
+$(eval $(call custom_object_dep,code_8043EF4_hooks,$(SPELL_EFFECT_DISPATCH_GENERATED)))
+$(eval $(call custom_object_dep,generated/spell_activation_gates,$(SPELL_EFFECT_DISPATCH_GENERATED)))
 $(eval $(call custom_object_dep,effect_system/effect_scripts,$(EFFECT_SCRIPT_OUTPUTS)))
 $(eval $(call custom_object_dep,effect_system/effect,$(EFFECT_REGISTRY_GENERATED)))
 $(eval $(call custom_object_dep,effect_system/effect_dispatch,$(EFFECT_REGISTRY_GENERATED)))
@@ -641,7 +675,7 @@ $(METE0_ASM_OBJ): $(METE0_ASM_SRC)
 # Overrides the pattern rule to inject the flag.
 $(C_BUILDDIR_CUSTOM)/video_player.o: src_custom/video_player.c $(METE0_GENERATED) $(CARD_IDS_GENERATED) | $(CARD_IDS_STAMP) tools/preproc/preproc
 	@echo "CC      $<"
-	$(CPP) $(CPPFLAGS) -DMETE0_VIDEO_ENABLED=$(METE0_VIDEO) $< -o $(C_BUILDDIR_CUSTOM)/video_player.i
+	$(CPP) $(CPPFLAGS) -DMETE0_VIDEO_ENABLED=$(METE0_VIDEO) -MMD -MP -MT $@ -MF $(C_BUILDDIR_CUSTOM)/video_player.d $< -o $(C_BUILDDIR_CUSTOM)/video_player.i
 	@$(PREPROC) $(C_BUILDDIR_CUSTOM)/video_player.i charmap.txt | $(CC1) $(CFLAGS) -o $(C_BUILDDIR_CUSTOM)/video_player.s
 	@echo ".text\n\t.align\t2, 0\n" >> $(C_BUILDDIR_CUSTOM)/video_player.s
 	@echo "AS      $@"
@@ -765,3 +799,10 @@ update-goldens:
 	UPDATE_GOLDENS=1 PYTHONPATH=$(CURDIR) python3 -m unittest discover -s tests/host -v
 
 .PHONY: all clean clean-build clean-quick clean-cache clean-tools clean-graphics clean-custom-maps graphics-rules tools-rules validate-lynjump memory-report compare event-extract event-catalog event-compile event-export-c event-test event-validate test test-host test-cards test-cards-build add-card card-cost update-goldens
+
+# Header dependency tracking. The preprocessing step of compile_c_object_rule (and the
+# trap_effects / video_player special rules) writes build/<dir>/<name>.d with -MMD -MP,
+# listing every header the object includes, including generated src_custom/generated/*.inc
+# and include/constants/*.h. Editing any of them rebuilds exactly the objects that use it.
+C_DEPS := $(C_OBJS:.o=.d) $(CUSTOM_OBJS:.o=.d) $(CONFIGS_OBJS:.o=.d)
+-include $(C_DEPS)
