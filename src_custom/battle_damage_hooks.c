@@ -9,7 +9,6 @@
 #include "elemental_hero_flash.h"
 #include "graveyard_effects.h"
 #include "the_unhappy_maiden.h"
-#include "yata_garasu.h"
 #include "vampire_baby.h"
 #include "light_barrier.h"
 #include "neo_spacian_grand_mole.h"
@@ -693,7 +692,6 @@ void CheckGraveyardAndLoserFlags__Replacement(void) {
   ApplyElementalHeroIceEdgeBattleEffect();
   ApplyArcanaForceViiChariotBattleEffect();
   ApplyAncientGearEngineerBattleEffect();
-  ApplyYataGarasuBattleEffect();
   ApplyNeoSpacianGrandMoleBattleEffect();
   ApplyNeoSpacianGlowMossBattleEffect();
   ApplyNeoSpacianTwinkleMossBattleEffect();

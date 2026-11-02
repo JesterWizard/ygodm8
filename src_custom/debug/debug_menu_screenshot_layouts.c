@@ -4065,3 +4065,466 @@ const struct TimedDuelLayout sScreenshotLayout_PG23HarpieLady3 APPEND_RODATA = {
   CARD_NONE,
 };
 
+
+/* PG24 Stealth Bird: face-up Attack Position on your side (700 / 1700). Inputs: its IGNITION (Effect menu) turns it face-down in Defense. Next turn, Flip Summon it from the Monster menu: the opponent takes 1000. An attack flip deals nothing. */
+const struct TimedDuelLayout sScreenshotLayout_PG24StealthBird APPEND_RODATA = {
+  {
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_ATK(STEALTH_BIRD), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  999,
+  0,
+  CARD_NONE,
+};
+
+/* PG24 Arsenal Bug alone: no other Insect on your side. Expect: 1000 ATK and 1000 DEF (printed 2000 / 2000). */
+const struct TimedDuelLayout sScreenshotLayout_PG24ArsenalBugAlone APPEND_RODATA = {
+  {
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_ATK(ARSENAL_BUG), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  999,
+  0,
+  CARD_NONE,
+};
+
+/* PG24 Arsenal Bug with a Basic Insect (500 / 700) on your side. Expect: the printed 2000 / 2000 (no set). */
+const struct TimedDuelLayout sScreenshotLayout_PG24ArsenalBugInsect APPEND_RODATA = {
+  {
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_ATK(ARSENAL_BUG), TD_ATK(BASIC_INSECT), TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  999,
+  0,
+  CARD_NONE,
+};
+
+/* PG24 Berserk Gorilla in face-up Defense Position (2000 / 1000). Expect: destroyed by the next permanent scan. */
+const struct TimedDuelLayout sScreenshotLayout_PG24BerserkDefense APPEND_RODATA = {
+  {
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_DEF(BERSERK_GORILLA), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  999,
+  0,
+  CARD_NONE,
+};
+
+/* PG24 Berserk Gorilla on the AI side in Attack Position, the player side empty. Inputs: end your turn. Expect: the AI attacks with the Gorilla (must attack) and deals 2000 to you. */
+const struct TimedDuelLayout sScreenshotLayout_PG24BerserkAttacks APPEND_RODATA = {
+  {
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_ATK(BERSERK_GORILLA), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  999,
+  0,
+  CARD_NONE,
+};
+
+/* PG24 Yata-Garasu in your hand. Inputs: Normal Summon it, then end your turn. Expect: it returns to your hand in the End Phase. */
+const struct TimedDuelLayout sScreenshotLayout_PG24YataSummon APPEND_RODATA = {
+  {
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_FACEUP(YATA_GARASU), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  999,
+  0,
+  CARD_NONE,
+};
+
+/* PG24 Yata-Garasu on your side, the AI side empty. Inputs: attack. Expect: 200 battle damage; the AI skips its next Draw Phase (peek its cardsDrawn). */
+const struct TimedDuelLayout sScreenshotLayout_PG24YataBattle APPEND_RODATA = {
+  {
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_ATK(YATA_GARASU), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  999,
+  0,
+  CARD_NONE,
+};
+
+/* PG24 Spirit of the Pot of Greed in face-up Attack Position, Pot of Greed in your hand. Inputs: activate Pot of Greed, answer Yes to the prompt. Expect: 3 cards drawn (2 + 1). */
+const struct TimedDuelLayout sScreenshotLayout_PG24SpiritAttack APPEND_RODATA = {
+  {
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_ATK(SPIRIT_OF_THE_POT_OF_GREED), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_FACEUP(POT_OF_GREED), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  999,
+  0,
+  CARD_NONE,
+};
+
+/* PG24 Spirit of the Pot of Greed in face-up Defense Position, Pot of Greed in your hand. Inputs: activate Pot of Greed. Expect: no prompt, 2 cards drawn. */
+const struct TimedDuelLayout sScreenshotLayout_PG24SpiritDefense APPEND_RODATA = {
+  {
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_DEF(SPIRIT_OF_THE_POT_OF_GREED), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_FACEUP(POT_OF_GREED), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  999,
+  0,
+  CARD_NONE,
+};
+
+/* PG24 Stealth Bird Set: a face-down Stealth Bird in Defense Position (not changed this turn, so it can be Flip Summoned).
+ * Inputs: Monster menu on it, then Flip. Expect: the opponent takes 1000 (8000 -> 7000). */
+const struct TimedDuelLayout sScreenshotLayout_PG24StealthBirdSet APPEND_RODATA = {
+  {
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_SET_DEF(STEALTH_BIRD), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  999,
+  0,
+  CARD_NONE,
+};
+
+/* PG24 Stealth Bird (face-down Defense) attacked by a Kuriboh (300 ATK) on the AI side. Inputs: end your turn; the AI attacks. Expect: the bird is flipped by the attack and takes no damage (LP stays 8000). */
+const struct TimedDuelLayout sScreenshotLayout_PG24StealthBirdAttacked APPEND_RODATA = {
+  {
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_ATK(KURIBOH), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_SET_DEF(STEALTH_BIRD), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  999,
+  0,
+  CARD_NONE,
+};
+
+/* PG24 probe: a Kuriboh (no rule) on the AI side, the player side empty (control for the Berserk Gorilla AI attack). */
+const struct TimedDuelLayout sScreenshotLayout_PG24KuribohDirectProbe APPEND_RODATA = {
+  {
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_ATK(KURIBOH), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  999,
+  0,
+  CARD_NONE,
+};
+
+/* PG24 Berserk Gorilla (AI side, Attack Position) and your Kuriboh (300 / 200, Attack Position). Inputs: end your turn; the AI must attack with the Gorilla. Expect: the Gorilla attacks the Kuriboh, 1700 damage to you (LP 8000 -> 6300). */
+const struct TimedDuelLayout sScreenshotLayout_PG24BerserkAttacksMonster APPEND_RODATA = {
+  {
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_ATK(BERSERK_GORILLA), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_ATK(KURIBOH), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  999,
+  0,
+  CARD_NONE,
+};
+
+/* PG24 Berserk Gorilla (AI, Attack Position, 2000 ATK) and your Blue-Eyes White Dragon in face-up Defense (DEF 2500). The AI would not attack this; the Gorilla must. Expect: the AI declares an attack (gMonstersDeclaredAttackThisTurn bit set), no LP change. */
+const struct TimedDuelLayout sScreenshotLayout_PG24BerserkVsDefense APPEND_RODATA = {
+  {
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_ATK(BERSERK_GORILLA), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_DEF(BLUE_EYES_WHITE_DRAGON), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  999,
+  0,
+  CARD_NONE,
+};
+
+/* PG24 control: a Kuriboh (300 ATK, no rule) on the AI side and your Blue-Eyes White Dragon in face-up Defense. Expect: no attack declared. */
+const struct TimedDuelLayout sScreenshotLayout_PG24KuribohVsDefense APPEND_RODATA = {
+  {
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_ATK(KURIBOH), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_DEF(BLUE_EYES_WHITE_DRAGON), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  999,
+  0,
+  CARD_NONE,
+};
+
+/* PG24 Berserk Gorilla on your side (Attack Position, can attack), the AI side empty. Inputs: B menu, Turn end. Expect: refused (forbidden sound), still your turn. */
+const struct TimedDuelLayout sScreenshotLayout_PG24BerserkPlayerTurnEnd APPEND_RODATA = {
+  {
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_ATK(BERSERK_GORILLA), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  999,
+  0,
+  CARD_NONE,
+};
+
+/* PG24 Yata-Garasu (Attack Position) on your side, the AI side empty; the AI Deck top is Blue-Eyes (2 Tributes, so the AI cannot summon it). Inputs: end turn, pass the AI turn, attack. Peek gEffectSkipDrawCount right after the damage and the AI cardsDrawn around its Draw Phase. */
+const struct TimedDuelLayout sScreenshotLayout_PG24YataAttackClean APPEND_RODATA = {
+  {
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_ATK(YATA_GARASU), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  999,
+  0,
+  CARD_NONE,
+  { CARD_NONE },
+  { BLUE_EYES_WHITE_DRAGON },
+};
+
+/* PG24 AI Berserk Gorilla (2000 / 1000, EARTH, Attack Position) vs your Summoned Skull (2500 / 1200, FIEND, Attack Position). Expect: the AI must attack; the Gorilla attacks the Skull and is destroyed; LP unchanged. */
+const struct TimedDuelLayout sScreenshotLayout_PG24MustAttackGorilla APPEND_RODATA = {
+  {
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_ATK(BERSERK_GORILLA), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_ATK(SUMMONED_SKULL), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  999,
+  0,
+  CARD_NONE,
+  { CARD_NONE },
+  { BLUE_EYES_WHITE_DRAGON },
+};
+
+/* PG24 control: AI Boar Soldier (2000 / 500, EARTH, Attack Position, no rule) vs your Summoned Skull (2500 / 1200). Expect: the AI does not attack; the Boar stays on the field. */
+const struct TimedDuelLayout sScreenshotLayout_PG24MustAttackControl APPEND_RODATA = {
+  {
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_ATK(BOAR_SOLDIER), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_ATK(SUMMONED_SKULL), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  999,
+  0,
+  CARD_NONE,
+  { CARD_NONE },
+  { BLUE_EYES_WHITE_DRAGON },
+};

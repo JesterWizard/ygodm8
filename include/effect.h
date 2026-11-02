@@ -40,6 +40,7 @@ enum EffectFlag {
   EFFECT_FLAG_OPTIONAL = 1 << 8, /* trigger row with "optional": true (ON_* / GY_* / Standby): the controller may decline it before its cost. The player is asked (Duel_PromptTwoOption); the AI or a hidden text decides (effect_optional.c) */
   EFFECT_FLAG_SET_COPY_ONLY = 1 << 9, /* TRAP_ON_OPP_DRAW / TRAP_ON_MY_DRAW rows with "copy": "SET": only a Set copy of the trap runs the row */
   EFFECT_FLAG_FACE_UP_COPY_ONLY = 1 << 10, /* TRAP_ON_OPP_DRAW / TRAP_ON_MY_DRAW rows with "copy": "FACE_UP": only a face-up copy runs the row */
+  EFFECT_FLAG_OPTIONAL_EVENT_DECIDER = 1 << 11, /* optional ON_ANY_SPELL row with "decider": "EVENT_CONTROLLER" (PG24): the Spell's activator is asked, not the row's controller */
 };
 
 /* Most copies a per-copy row visits: both backrows and both monster rows of one side (5 + 5 zones). */
@@ -87,7 +88,10 @@ enum EffectRule {
   EFFECT_RULE_ATTACK_COST_MILL_OPP = 1 << 29,       /* the opponent of the card's controller must mill param cards from the top of its Deck to declare an attack (Gravekeeper's Servant) */
   EFFECT_RULE_HAND_PLAY_COST_LP = 1 << 30,          /* global, both players; param = LP: the active duelist pays param per source to Normal Summon, Set or activate a card from the hand (Chain Energy; the sources stack) */
 };
-/* Flags at bit 31 and up (none assigned yet; bit 31 is free). Write them as ((u64)1 << n) so the value is 64-bit. */
+/* Flags at bit 31 and up. Write them as ((u64)1 << n) so the value is 64-bit. */
+/* PG24 Berserk Gorilla: self; the controller must attack with this monster when it can. The player's End Turn is refused while
+ * it can still attack (BMenuMain*, duel_opponent_hand_scroll_hooks.c), and the AI attacks with it first (ai_hooks.c). */
+#define EFFECT_RULE_MUST_ATTACK ((u64)1 << 31)
 
 /* "while" conditions (manifest "while" key, any scripts entry). sEffectWhileConds (generated, effect_registry.inc) holds
  * one struct EffectWhileCond per distinct condition; index 0 is EFFECT_WHILE_ALWAYS. Evaluated by Effect_WhileHolds.
@@ -101,6 +105,8 @@ enum {
   EFFECT_WHILE_OPP_ONLY_FACEUP_ATK_MIN,
   EFFECT_WHILE_SELF_HAND_AND_BACKROW_EMPTY,
   EFFECT_WHILE_OPP_TURN,
+  EFFECT_WHILE_NO_OTHER_OWN_TYPE, /* PG24: param = TYPE_*; no other face-up monster of the owner's side has that type */
+  EFFECT_WHILE_SUMMONED_OR_FLIPPED_THIS_TURN, /* PG24: the owner was Summoned or flipped face-up this turn (effect_global_rules.c) */
 };
 
 struct EffectWhileCond {
@@ -192,6 +198,8 @@ u8 Effect_HasCard(u16 cardId);
 
 /* True if any registered Effect row for cardId has this EFFECT_KIND_* (any type / code). */
 u8 Effect_HasCardKind(u16 cardId, u8 kind);
+/* PG24: TRUE when cardId has an ON_FLIP row with "flip_summon" (its face-down copy is flipped by the Effect command). */
+u8 Effect_HasFlipSummonRow(u16 cardId);
 
 /* Script row and run context (controller, source zone) that EffectOp_RunScript would use for ctx.
  * Lets a condition count targets before the operation runs. Returns FALSE if no script row. */

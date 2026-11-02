@@ -317,12 +317,6 @@ static void InitMonsterZone(struct DuelCard *zone, struct DuelSummonOpts opts)
   zone->effectExhausted = 0;
   zone->effectUsedThisTurn = 0;
 
-  // ponytail: Berserk Gorilla cannot be placed in Defense Position
-  if (zone->id == BERSERK_GORILLA
-      && mode != DUEL_SUMMON_NORMAL_FACE_UP_ATK
-      && mode != DUEL_SUMMON_SPECIAL_FACE_UP_ATK)
-    mode = DUEL_SUMMON_NORMAL_FACE_UP_ATK;
-
   switch (mode) {
   case DUEL_SUMMON_SPECIAL_FACE_UP_DEF:
     zone->isFaceUp = TRUE;
@@ -386,6 +380,7 @@ u8 Duel_CardCannotBeSpecialSummoned(u16 cardId)
       || cardId == THE_WICKED_AVATAR
       || cardId == YUBEL_TERROR_INCARNATE
       || cardId == YUBEL_THE_ULTIMATE_NIGHTMARE
+      || cardId == YATA_GARASU
       || cardId == HAMON_LORD_OF_STRIKING_THUNDER
       || cardId == URIA_LORD_OF_SEARING_FLAMES
       || cardId == RAVIEL_LORD_OF_PHANTASMS

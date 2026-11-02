@@ -302,3 +302,41 @@
                            sShot_Title_PG23HyperHammerhead, NULL, NULL, CARD_NONE)
   MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG23HarpieLady3, DUELIST_TRISTAN_092,
                            sShot_Title_PG23HarpieLady3, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG24StealthBird, DUELIST_TRISTAN_092,
+                           sShot_Title_PG24StealthBird, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG24ArsenalBugAlone, DUELIST_TRISTAN_092,
+                           sShot_Title_PG24ArsenalBugAlone, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG24ArsenalBugInsect, DUELIST_TRISTAN_092,
+                           sShot_Title_PG24ArsenalBugInsect, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG24BerserkDefense, DUELIST_TRISTAN_092,
+                           sShot_Title_PG24BerserkDefense, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG24BerserkAttacks, DUELIST_TRISTAN_092,
+                           sShot_Title_PG24BerserkAttacks, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG24YataSummon, DUELIST_TRISTAN_092,
+                           sShot_Title_PG24YataSummon, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG24YataBattle, DUELIST_TRISTAN_092,
+                           sShot_Title_PG24YataBattle, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG24SpiritAttack, DUELIST_TRISTAN_092,
+                           sShot_Title_PG24SpiritAttack, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG24SpiritDefense, DUELIST_TRISTAN_092,
+                           sShot_Title_PG24SpiritDefense, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG24StealthBirdSet, DUELIST_TRISTAN_092,
+                           sShot_Title_PG24StealthBirdSet, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG24StealthBirdAttacked, DUELIST_TRISTAN_092,
+                           sShot_Title_PG24StealthBirdAttacked, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG24KuribohDirectProbe, DUELIST_TRISTAN_092,
+                           sShot_Title_PG24KuribohDirectProbe, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG24BerserkAttacksMonster, DUELIST_TRISTAN_092,
+                           sShot_Title_PG24BerserkAttacksMonster, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG24BerserkVsDefense, DUELIST_TRISTAN_092,
+                           sShot_Title_PG24BerserkVsDefense, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG24KuribohVsDefense, DUELIST_TRISTAN_092,
+                           sShot_Title_PG24KuribohVsDefense, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG24BerserkPlayerTurnEnd, DUELIST_TRISTAN_092,
+                           sShot_Title_PG24BerserkPlayerTurnEnd, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG24YataAttackClean, DUELIST_TRISTAN_092,
+                           sShot_Title_PG24YataAttackClean, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG24MustAttackGorilla, DUELIST_TRISTAN_092,
+                           sShot_Title_PG24MustAttackGorilla, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG24MustAttackControl, DUELIST_TRISTAN_092,
+                           sShot_Title_PG24MustAttackControl, NULL, NULL, CARD_NONE)

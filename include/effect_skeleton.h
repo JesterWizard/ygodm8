@@ -158,6 +158,9 @@ enum EffectPosition {
 /* a2 of SK_STAT_DELTA with "amount": {"from": "DIE", "mul": N} (PG21, Graceful Dice; one-shot modes only): the change is s0 (mul,
  * signed) times the die result the run's SK_ROLL_DIE rolled (EffectRunCtx.die). No roll gives NO_TARGET. */
 #define EFFECT_STAT_DELTA_AMOUNT_DIE     0x40
+/* a2 of SK_STAT_DELTA with "set_to" (PG24, Arsenal Bug; SCAN, this_card only): s0 is the value the stat becomes. The change is
+ * s0 minus the card's printed ATK / DEF (effect_skeleton_ops.c StatDeltaSetTo), so the other SCAN changes still apply on top. */
+#define EFFECT_STAT_DELTA_SET_TO         0x80
 /* The largest |amount| the manifest may give (the generator); a PER total is clamped to s16 when it is stored (effect_stat_delta.c). */
 #define EFFECT_STAT_DELTA_AMOUNT_MAX 5000
 

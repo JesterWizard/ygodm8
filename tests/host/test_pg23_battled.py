@@ -148,7 +148,7 @@ class Pg23GeneratorAndGuardTests(unittest.TestCase):
     def test_generator_rejects_battled_keys_outside_the_trigger(self):
         gen = _read(GENERATOR)
         self.assertIn("is only for trigger ON_BATTLED, not", gen)
-        self.assertIn("SK_BANISH this_card is only for trigger ON_BATTLED", gen)
+        self.assertIn("this_card is only for trigger", gen)
 
 
 class Pg23ManifestTests(unittest.TestCase):

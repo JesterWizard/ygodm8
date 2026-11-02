@@ -213,7 +213,6 @@ extern void DestroyKarateManAtEndOfTurn(void);
 extern void ActivateSkullMarkLadyBugEffect(void);
 extern unsigned char CanActivateCannonSoldier(void);
 extern void ActivateCannonSoldierEffect(void);
-extern void ActivateStealthBirdEffect(void);
 extern unsigned char CanActivateMagicalMerchant(void);
 extern void ActivateMagicalMerchantEffect(void);
 extern unsigned char CanActivateJowlsOfDarkDemise(void);

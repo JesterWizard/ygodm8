@@ -12,4 +12,11 @@ void EffectBattlePhase_End(void);
 u8 EffectBattlePhase_HasEnded(void);
 void EffectBattlePhase_ClearTurn(void);
 
+/* PG24 MUST_ATTACK (Berserk Gorilla, EFFECT_RULE_MUST_ATTACK): the monster must attack when it can. MustAttackCanAttack: the
+ * zone has the rule, is in Attack Position, has not declared an attack this turn (gMonstersDeclaredAttackThisTurn) and can
+ * declare one now. MustAttackPending: one monster of the turn duelist's row is in that state. The player's End Turn refuses
+ * while it is pending (BMenuMain*, duel_opponent_hand_scroll_hooks.c); the AI attacks with it instead of ending (ai_hooks.c). */
+u8 EffectBattlePhase_MustAttackCanAttack(const struct DuelCard *zone);
+u8 EffectBattlePhase_MustAttackPending(void);
+
 #endif // GUARD_EFFECT_BATTLE_PHASE_H

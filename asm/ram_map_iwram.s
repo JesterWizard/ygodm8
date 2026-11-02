@@ -102,6 +102,11 @@ _kernel_malloc gTributeSummonedMonsterMaskPlayerRow, 1
 _kernel_malloc gNoAttackOnSummonTurnMaskOpponentRow, 1
 _kernel_malloc gNoAttackOnSummonTurnMaskPlayerRow, 1
 
+@ PG24 (Yata-Garasu, the summoned-or-flipped condition): a monster Summoned face-up or flipped face-up this turn, per fixed
+@ monster row (5 cols). Cleared after the turn boundary's End Phase events (EffectEvent_OnTurnBoundary).
+_kernel_malloc gSummonedOrFlippedMaskOpponentRow, 1
+_kernel_malloc gSummonedOrFlippedMaskPlayerRow, 1
+
 @ Extra tribute credit from Double Coston's dark-only bonus (not generic).
 _kernel_malloc gDoubleCostonDarkBonusPaid, 1
 

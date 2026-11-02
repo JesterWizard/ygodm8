@@ -14539,7 +14539,7 @@
         "pages": "This card cannot be Special Summoned. This card returns to its owner's hand during the End Phase of the turn it is Normal Summoned or flipped face-up. When this card inflicts Battle Damage to your opponent, they skip their next Draw Phase."
       },
       "effect_texts": {
-        "popup_1": "The opponent cannot draw next turn after battle damage."
+        "popup_1": "This card cannot be Special Summoned. This card returns to its owner's hand during the End Phase of the turn it is Normal Summoned or flipped face-up. When this card inflicts Battle Damage to your opponent, they skip their next Draw Phase."
       }
     },
     {
@@ -15788,7 +15788,7 @@
         "pages": "Once per turn: You can change this card to face-down Defense Position. When this card is Flip Summoned: Inflict 1000 damage to your opponent."
       },
       "effect_texts": {
-        "popup_1": "1000LP of damage will be dealt to the opponent."
+        "popup_1": "Once per turn: You can change this card to face-down Defense Position. When this card is Flip Summoned: Inflict 1000 damage to your opponent."
       }
     },
     {
@@ -16098,7 +16098,7 @@
         "pages": "If you control no other Insect-Type monsters, this card's ATK and DEF become 1000."
       },
       "effect_texts": {
-        "popup_1": "You control no other Insect-Type so the ATK and DEF of Arsenal Bug become 1000."
+        "popup_1": "If you control no other Insect-Type monsters, this card's ATK and DEF become 1000."
       }
     },
     {
@@ -16337,7 +16337,7 @@
         "pages": "If this card is in face-up Defense Position, destroy this card. This card must attack if able."
       },
       "effect_texts": {
-        "popup_1": "This card cannot be placed in Defense Position."
+        "popup_1": "If this card is in face-up Defense Position, destroy this card. This card must attack if able."
       }
     },
     {
@@ -17207,7 +17207,7 @@
         "pages": "While this card is in face-up Attack Position on the field, if a player activates Pot of Greed, they can draw 1 more card."
       },
       "effect_texts": {
-        "popup_1": "Draw 1 card when a player activates Pot of Greed."
+        "popup_1": "While this card is in face-up Attack Position on the field, if a player activates Pot of Greed, they can draw 1 more card."
       }
     },
     {

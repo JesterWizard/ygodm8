@@ -229,6 +229,10 @@ u8 Effect_GlobalRuleAgainstDuelist(u64 rule, u8 victimFixedDuelist)
  * The marks are set only while the flag is active (a monster summoned before the card came up is not marked), and they
  * follow the monster when it moves zone (NoAttackOnSummonTurn_TransferZoneMark). Cleared at turn setup. */
 
+static void SetSummonedOrFlippedAt(u8 fixedRow, u8 fixedCol);
+static void ClearSummonedOrFlippedAt(u8 fixedRow, u8 fixedCol);
+static u8 SummonedOrFlippedIsSetAt(u8 fixedRow, u8 fixedCol);
+
 static u8 *MaskForMonsterRow(u8 fixedRow)
 {
   if (fixedRow == OPPONENT_MONSTER_ROW)
@@ -316,6 +320,7 @@ void NoAttackOnSummonTurn_ClearZoneMark(struct DuelCard *zone)
     return;
 
   ClearMarkAtFixedMonsterZone(fixedRow, fixedCol);
+  ClearSummonedOrFlippedAt(fixedRow, fixedCol);
 }
 
 void NoAttackOnSummonTurn_TransferZoneMark(struct DuelCard *dst, struct DuelCard *src)
@@ -334,11 +339,80 @@ void NoAttackOnSummonTurn_TransferZoneMark(struct DuelCard *dst, struct DuelCard
   if (!Duel_FindFixedMonsterZone(dst, &dstRow, &dstCol))
     return;
 
+  if (SummonedOrFlippedIsSetAt(srcRow, srcCol)) {
+    ClearSummonedOrFlippedAt(srcRow, srcCol);
+    SetSummonedOrFlippedAt(dstRow, dstCol);
+  }
+
   if (!MarkIsSetAtFixedMonsterZone(srcRow, srcCol))
     return;
 
   ClearMarkAtFixedMonsterZone(srcRow, srcCol);
   SetMarkAtFixedMonsterZone(dstRow, dstCol);
+}
+
+/* PG24: the summoned-or-flipped mark (see effect_global_rules.h). Unlike the NO_ATTACK_ON_SUMMON_TURN marks it is set for every
+ * face-up monster, whatever rule is active. */
+static u8 *SummonedOrFlippedMaskForRow(u8 fixedRow)
+{
+  if (fixedRow == OPPONENT_MONSTER_ROW)
+    return &gSummonedOrFlippedMaskOpponentRow;
+  if (fixedRow == PLAYER_MONSTER_ROW)
+    return &gSummonedOrFlippedMaskPlayerRow;
+  return NULL;
+}
+
+static void SetSummonedOrFlippedAt(u8 fixedRow, u8 fixedCol)
+{
+  u8 *mask = SummonedOrFlippedMaskForRow(fixedRow);
+
+  if (mask != NULL && MaskBitForFixedCol(fixedCol) != 0)
+    *mask |= MaskBitForFixedCol(fixedCol);
+}
+
+static void ClearSummonedOrFlippedAt(u8 fixedRow, u8 fixedCol)
+{
+  u8 *mask = SummonedOrFlippedMaskForRow(fixedRow);
+
+  if (mask != NULL && MaskBitForFixedCol(fixedCol) != 0)
+    *mask &= (u8)~MaskBitForFixedCol(fixedCol);
+}
+
+static u8 SummonedOrFlippedIsSetAt(u8 fixedRow, u8 fixedCol)
+{
+  u8 *mask = SummonedOrFlippedMaskForRow(fixedRow);
+
+  return mask != NULL && (*mask & MaskBitForFixedCol(fixedCol)) != 0;
+}
+
+void EffectMark_SummonedOrFlipped(struct DuelCard *zone)
+{
+  u8 fixedRow;
+  u8 fixedCol;
+
+  if (zone == NULL || zone->id == CARD_NONE)
+    return;
+  if (!Duel_FindFixedMonsterZone(zone, &fixedRow, &fixedCol))
+    return;
+  SetSummonedOrFlippedAt(fixedRow, fixedCol);
+}
+
+u8 EffectMark_IsSummonedOrFlipped(const struct DuelCard *zone)
+{
+  u8 fixedRow;
+  u8 fixedCol;
+
+  if (zone == NULL || zone->id == CARD_NONE)
+    return FALSE;
+  if (!Duel_FindFixedMonsterZone((struct DuelCard *)zone, &fixedRow, &fixedCol))
+    return FALSE;
+  return SummonedOrFlippedIsSetAt(fixedRow, fixedCol);
+}
+
+void EffectMark_ClearSummonedOrFlippedAfterEndPhase(void)
+{
+  gSummonedOrFlippedMaskOpponentRow = 0;
+  gSummonedOrFlippedMaskPlayerRow = 0;
 }
 
 static void MarkZoneIfRuleActive(struct DuelCard *zone)

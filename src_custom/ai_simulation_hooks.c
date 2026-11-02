@@ -28,6 +28,8 @@ extern u8 gAiSimSavedOneAttackPerTurnUsed;
 extern u8 gAiSimSavedResimulateAfterCallOfTheHaunted;
 extern u8 gAiSimSavedNoAttackOnSummonTurnMaskOpponentRow;
 extern u8 gAiSimSavedNoAttackOnSummonTurnMaskPlayerRow;
+extern u8 gAiSimSavedSummonedOrFlippedMaskOpponentRow;
+extern u8 gAiSimSavedSummonedOrFlippedMaskPlayerRow;
 extern u8 gAmebaPendingCount;
 extern u8 gAmebaPendingDamageTarget0;
 extern u8 gAmebaPendingDamageTarget1;
@@ -88,6 +90,8 @@ void sub_800EE24__Replacement(void)
   gAiSimSavedResimulateAfterCallOfTheHaunted = gAiResimulateAfterCallOfTheHaunted;
   gAiSimSavedNoAttackOnSummonTurnMaskOpponentRow = gNoAttackOnSummonTurnMaskOpponentRow;
   gAiSimSavedNoAttackOnSummonTurnMaskPlayerRow = gNoAttackOnSummonTurnMaskPlayerRow;
+  gAiSimSavedSummonedOrFlippedMaskOpponentRow = gSummonedOrFlippedMaskOpponentRow;
+  gAiSimSavedSummonedOrFlippedMaskPlayerRow = gSummonedOrFlippedMaskPlayerRow;
   gAiSimSavedAmebaPendingCount = gAmebaPendingCount;
   gAiSimSavedAmebaPendingDamageTarget0 = gAmebaPendingDamageTarget0;
   gAiSimSavedAmebaPendingDamageTarget1 = gAmebaPendingDamageTarget1;
@@ -136,6 +140,8 @@ void sub_800EE94__Replacement(void)
   gAiResimulateAfterCallOfTheHaunted = gAiSimSavedResimulateAfterCallOfTheHaunted;
   gNoAttackOnSummonTurnMaskOpponentRow = gAiSimSavedNoAttackOnSummonTurnMaskOpponentRow;
   gNoAttackOnSummonTurnMaskPlayerRow = gAiSimSavedNoAttackOnSummonTurnMaskPlayerRow;
+  gSummonedOrFlippedMaskOpponentRow = gAiSimSavedSummonedOrFlippedMaskOpponentRow;
+  gSummonedOrFlippedMaskPlayerRow = gAiSimSavedSummonedOrFlippedMaskPlayerRow;
   gAmebaPendingCount = gAiSimSavedAmebaPendingCount;
   gAmebaPendingDamageTarget0 = gAiSimSavedAmebaPendingDamageTarget0;
   gAmebaPendingDamageTarget1 = gAiSimSavedAmebaPendingDamageTarget1;

@@ -15,7 +15,6 @@
 #include "imperial_order.h"
 #include "effect_system.h"
 #include "effect.h"
-#include "spirit_of_the_pot_of_greed.h"
 #include "card.h"
 #include "constants/spell_effects.h"
 

@@ -234,6 +234,8 @@ _kernel_malloc_ewram gAiSimSavedDebugRulesetTurnAttackUsed, 1
 _kernel_malloc_ewram gAiSimSavedOneAttackPerTurnUsed, 1
 _kernel_malloc_ewram gAiSimSavedNoAttackOnSummonTurnMaskOpponentRow, 1
 _kernel_malloc_ewram gAiSimSavedNoAttackOnSummonTurnMaskPlayerRow, 1
+_kernel_malloc_ewram gAiSimSavedSummonedOrFlippedMaskOpponentRow, 1
+_kernel_malloc_ewram gAiSimSavedSummonedOrFlippedMaskPlayerRow, 1
 _kernel_malloc_ewram gAiSimSavedCyberBarrierDragonUsedMask, 4
 
 @ -- IWRAM bump (mid-EWRAM block; uses _kernel_malloc above) -------------------
@@ -273,8 +275,6 @@ _kernel_malloc_ewram gPlayerDeckSaveRestoreActiveDeck, 0x1
 @ Generic Draw Phase skips (SK_SKIP_DRAW_PHASE, effect_skip_draw.c). Index 0 = DUEL_PLAYER, 1 = DUEL_OPPONENT: the number
 @ of that duelist's next draw phases to skip (0..3).
 _kernel_malloc_ewram_array gEffectSkipDrawCount, 2
-@ DUEL_PLAYER/DUEL_OPPONENT whose next draw phase is skipped by Yata Garasu, else 0xFF.
-_kernel_malloc_ewram gYataGarasuSkipDrawDuelist, 1
 @ Nonzero while the draw-phase normal draw is running (Drop Off gate).
 _kernel_malloc_ewram gDrawPhaseNormalDrawActive, 1
 @ DUEL_PLAYER/DUEL_OPPONENT whose next draw phase is skipped by Yowie, else 0xFF.

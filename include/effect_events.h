@@ -118,6 +118,9 @@ void EffectEvent_EmitSimple(u8 eventId, u16 cardId, struct DuelCard *zone);
 #define EFFECT_SUMMON_SPECIAL 0x04 /* a Special Summon */
 #define EFFECT_SUMMON_FUSION  0x08 /* a Fusion Summon (with SPECIAL) */
 #define EFFECT_SUMMON_SYNCHRO 0x10 /* a Synchro Summon (with SPECIAL) */
+/* ON_FLIP ev.flags: the flip was the player's Flip Summon (EffectEvent_EmitFlipSummon). An ON_FLIP row without "flip_summon"
+ * fires for any flip. */
+#define EFFECT_EVENT_FLIP_SUMMON 0x01
 /* The summonMode byte of an ON_SUMMON row (include/effect_scripts.h): the mode bits above in 0x1F. The "tributes" count of
  * an ON_SUMMON row sits in 0xC0 (1..3 << 6; 0 = any). Only the mode bits are compared with ev.flags. */
 #define EFFECT_SUMMON_MODE_MASK      0x1F
@@ -202,6 +205,9 @@ void EffectEvent_AttackResolved(struct DuelCard *defender);
  * computes it before it sets isFaceUp (zone->isDefending && !zone->isFaceUp). Nothing is emitted when wasSet is FALSE, or in the
  * AI simulation (gHideEffectText). */
 void EffectEvent_EmitFlipped(struct DuelCard *zone, u8 wasSet);
+/* ON_FLIP for the player's own Flip Summon (the Monster menu turns a face-down Defense monster face-up): the same event with
+ * ev.flags EFFECT_EVENT_FLIP_SUMMON, which an ON_FLIP row with "flip_summon" needs (PG24, Stealth Bird). */
+void EffectEvent_EmitFlipSummon(struct DuelCard *zone, u8 wasSet);
 /* Sets zone face-up in a battle or trap flow (a Set defender is turned over), then EffectEvent_EmitFlipped for it. The callers'
  * other face-up work runs after this, as it did with the plain isFaceUp assignment. */
 void EffectEvent_FlipFaceUp(struct DuelCard *zone);

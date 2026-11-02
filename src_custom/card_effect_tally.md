@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `812` effects
+- `807` effects
 
 ## Tally
 
@@ -90,7 +90,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `permanent_effects` | `Maha Vailo` | `src_custom/permanent_effects/maha_vailo.c` |
 | `battle_effects` | `Shinato King of A Higher Plane` | `src_custom/battle_effects/shinato_king_of_a_higher_plane.c` |
 | `battle_effects` | `The Unhappy Maiden` | `src_custom/battle_effects/the_unhappy_maiden.c` |
-| `battle_effects` | `Yata Garasu` | `src_custom/battle_effects/yata_garasu.c` |
 | `card_passives` | `Blue-Eyes Chaos Max Dragon` | `src_custom/card_passives/blue_eyes_chaos_max_dragon.c` |
 | `card_passives` | `Tyrant Dragon` | `src_custom/card_passives/tyrant_dragon.c` |
 | `permanent_effects` | `Blue-Eyes Shining Dragon` | `src_custom/permanent_effects/blue_eyes_shining_dragon.c` |
@@ -102,13 +101,9 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `permanent_effects` | `Maju Garzett` | `src_custom/permanent_effects/maju_garzett.c` |
 | `permanent_effects` | `Gren Maju Da Eiza` | `src_custom/permanent_effects/gren_maju_da_eiza.c` |
 | `permanent_effects` | `Des Feral Imp` | `src_custom/permanent_effects/des_feral_imp.c` |
-| `permanent_effects` | `Arsenal Bug` | `src_custom/permanent_effects/arsenal_bug.c` |
-| `permanent_effects` | `Berserk Gorilla` | `src_custom/permanent_effects/berserk_gorilla.c` |
 | `permanent_effects` | `Gilasaurus` | `src_custom/permanent_effects/gilasaurus.c` |
 | `permanent_effects` | `Fenrir` | `src_custom/permanent_effects/fenrir.c` |
-| `permanent_effects` | `Spirit of the Pot of Greed` | `src_custom/permanent_effects/spirit_of_the_pot_of_greed.c` |
 | `battle_effects` | `Vampire Baby` | `src_custom/battle_effects/vampire_baby.c` |
-| `activated_effects` | `Stealth Bird` | `src_custom/activated_effects/stealth_bird.c` |
 | `activated_effects` | `Magical Merchant` | `src_custom/activated_effects/magical_merchant.c` |
 | `activated_effects` | `Blowback Dragon` | `src_custom/activated_effects/blowback_dragon.c` |
 | `spell_effects` | `Diffusion Wave Motion` | `src_custom/spell_effects/diffusion_wave_motion.c` |

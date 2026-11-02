@@ -20,7 +20,6 @@
 #include "wall_of_revealing_light.h"
 #include "world_suppression.h"
 #include "spell_effects.h"
-#include "berserk_gorilla.h"
 #include "duel_opponent_hand_scroll.h"
 #include "six_card_hand.h"
 #include "removed_from_play.h"
@@ -29,7 +28,6 @@
 #include "duel_attack_restrictions.h"
 #include "effect.h"
 #include "effect_skeleton.h"
-#include "yata_garasu.h"
 #include "yowie.h"
 #include "effect_skip_draw.h"
 #include "effect_name_lock.h"
@@ -495,7 +493,6 @@ void InitBoard__Replacement(void) {
   unsigned char i, j;
 
   Duel_ResetAttackRestrictions();
-  ResetYataGarasuSkipDraw();
   ResetYowieSkipDraw();
   EffectSkipDraw_Reset();
   NameLock_ResetDuelState();
@@ -989,7 +986,6 @@ void CopyCard__Replacement(struct DuelCard *dst, struct DuelCard *src)
 
   if (dst->id != CARD_NONE && GetTypeGroup(dst->id) == TYPE_GROUP_MONSTER) {
     Duel_NotifyMonsterZoneChanged(dst);
-    TryEnforceBerserkGorillaOnMonsterPlacement(dst);
     if (markNoAttackOnSummonOnHandSummon)
       NoAttackOnSummonTurn_OnMonsterPlacement(dst);
     TryAmazonessBabyTigerOnAmazonessPlacement(dst);

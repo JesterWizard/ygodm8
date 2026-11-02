@@ -22,7 +22,6 @@
 #include "effect_skip_draw.h"
 #include "self_destruct_button.h"
 #include "angels_tear.h"
-#include "yata_garasu.h"
 #include "yowie.h"
 #include "life_points.h"
 #include "text.h"
@@ -240,13 +239,7 @@ static bool8 RunDuelTurnLoop(void) {
     }
     if (IsDuelOver() == TRUE)
       return TRUE;
-    if (ShouldSkipDrawPhaseForYataGarasu(turn)) {
-      ConsumeYataGarasuSkipDraw(turn);
-      if (!gHideEffectText) {
-        gCardEffectTextData.cardId = YATA_GARASU;
-        ActivateCardEffectText();
-      }
-    } else if (EffectSkipDraw_ShouldSkip(turn)) {
+    if (EffectSkipDraw_ShouldSkip(turn)) {
       EffectSkipDraw_Consume(turn);
     } else if (ShouldSkipDrawPhaseForYowie(turn)) {
       ConsumeYowieSkipDraw(turn);

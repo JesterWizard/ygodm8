@@ -159,6 +159,9 @@ class TestGeneratedTables(unittest.TestCase):
     def test_rule_flag_bits_in_the_header_are_the_generator_names(self):
         header = _read(EFFECT_H)
         for name in GEN.RULE_FLAG_NAMES:
+            if name == "MUST_ATTACK":  # PG24: bit 31 is written as a #define ((u64)1 << 31), not an enumerator
+                self.assertIn("#define EFFECT_RULE_MUST_ATTACK ((u64)1 << 31)", header)
+                continue
             self.assertIn(f"EFFECT_RULE_{name} = 1 << ", header)
         assert_in_order(GEN.RULE_FLAG_NAMES, ["NO_TRAPS", "NO_SPELLS"])
 

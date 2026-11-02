@@ -18,7 +18,6 @@
       "cardId": "POT_OF_GREED",
       "kind": "SPELL",
       "meta": "DRAW",
-      "afterSteps": "TrySpiritOfThePotOfGreedAfterPotOfGreed",
       "steps": [
         { "op": "SHOW_TEXT" },
         { "op": "DRAW", "a0": "ACTIVE_DUELIST", "a1": 2, "a2": false },
@@ -1823,7 +1822,15 @@
     {"cardId": "D_D_WARRIOR", "trigger": "ON_BATTLED", "steps": [{"op": "SK_BANISH", "target": "EVENT"}, {"op": "SK_BANISH", "this_card": true}]},
     {"cardId": "DES_KANGAROO", "trigger": "ON_BATTLED", "self_attacked": true, "self_defense": true, "opp_atk_lt_self_def": true, "steps": [{"op": "SK_DESTROY", "target": "EVENT"}]},
     {"cardId": "HYPER_HAMMERHEAD", "trigger": "ON_BATTLED", "opp_not_destroyed": true, "steps": [{"op": "SK_RETURN_TO_HAND", "target": "EVENT"}]},
-    {"cardId": "HARPIE_LADY_3", "trigger": "ON_BATTLED", "steps": [{"op": "SK_BIND", "target": "EVENT", "rules": ["CANNOT_ATTACK"], "until": "OPP_NEXT_2_TURNS"}]}
+    {"cardId": "HARPIE_LADY_3", "trigger": "ON_BATTLED", "steps": [{"op": "SK_BIND", "target": "EVENT", "rules": ["CANNOT_ATTACK"], "until": "OPP_NEXT_2_TURNS"}]},
+    {"cardId": "STEALTH_BIRD", "trigger": "IGNITION", "steps": [{"op": "SK_CHANGE_POSITION", "this_card": true, "position": "FACE_DOWN_DEFENSE"}]},
+    {"cardId": "STEALTH_BIRD", "trigger": "ON_FLIP", "flip_summon": true, "steps": [{"op": "SK_CHANGE_LP", "who": "OPP", "amount": -1000}]},
+    {"cardId": "ARSENAL_BUG", "trigger": "PERMANENT", "while": {"no_other_own_type": "INSECT"}, "steps": [{"op": "SK_STAT_DELTA", "stat": "BOTH", "set_to": 1000, "mode": "SCAN", "this_card": true}]},
+    {"cardId": "BERSERK_GORILLA", "trigger": "RULE", "rules": ["MUST_ATTACK"]},
+    {"cardId": "BERSERK_GORILLA", "trigger": "PERMANENT", "while": {"self_position": "DEFENSE"}, "steps": [{"op": "SK_DESTROY", "this_card": true}]},
+    {"cardId": "YATA_GARASU", "trigger": "ON_BATTLE_DAMAGE", "steps": [{"op": "SK_SKIP_DRAW_PHASE", "who": "OPP"}]},
+    {"cardId": "YATA_GARASU", "trigger": "ON_END_PHASE", "while": {"self_summoned_or_flipped_this_turn": true}, "steps": [{"op": "SK_RETURN_TO_HAND", "this_card": true}]},
+    {"cardId": "SPIRIT_OF_THE_POT_OF_GREED", "trigger": "ON_ANY_SPELL", "optional": true, "decider": "EVENT_CONTROLLER", "event_filter": {"card_kind": "SPELL", "card_id": "POT_OF_GREED"}, "while": {"self_position": "ATTACK"}, "steps": [{"op": "SK_DRAW", "who": "EVENT_CONTROLLER", "count": 1}]}
   ],
   "effects": [
     {"cardId": "CARD_NONE", "kind": "SPELL", "type": "CONTINUOUS", "code": "ON_DAMAGE_CALC",

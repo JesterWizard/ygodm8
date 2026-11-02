@@ -175,7 +175,7 @@ class TestEventController(unittest.TestCase):
               "steps": [{"op": "SK_CHANGE_LP", "who": "EVENT_CONTROLLER", "amount": -1000}]}
         self.assertIn("EFFECT_WHO_EVENT_CONTROLLER", _table(ok))
         bad = {"cardId": "KURIBOH", "trigger": "ON_ANY_SPELL",
-               "steps": [{"op": "SK_DRAW", "who": "EVENT_CONTROLLER", "count": 1}]}
+               "steps": [{"op": "SK_MILL", "who": "EVENT_CONTROLLER", "count": 1}]}
         with self.assertRaises(SystemExit) as ctx:
             GEN.render_scripts_table([bad], "who")
         self.assertIn("who EVENT_CONTROLLER is only for SK_CHANGE_LP", str(ctx.exception))

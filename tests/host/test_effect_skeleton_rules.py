@@ -238,7 +238,9 @@ class TestEffectHeader(unittest.TestCase):
         GEN.check_rule_enum()  # raises SystemExit on drift
 
     def test_manifest_flag_names_match_the_generator(self):
-        self.assertEqual(tuple(GEN.RULE_FLAG_NAMES), FLAGS)
+        # PG24: MUST_ATTACK (bit 31) is a #define below the enum (EFFECT_RULE_MUST_ATTACK), so it is not an enumerator.
+        self.assertIn("MUST_ATTACK", GEN.RULE_FLAG_NAMES)
+        self.assertEqual(tuple(n for n in GEN.RULE_FLAG_NAMES if n != "MUST_ATTACK"), FLAGS)
 
 
 class TestEffectC(unittest.TestCase):

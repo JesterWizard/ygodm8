@@ -143,6 +143,9 @@ class TestLayouts(unittest.TestCase):
             "AppropriatePlayerSetAiPot",
             "PG15WarriorOcean",  # PG15: A Legendary Ocean on top of the player's Deck
             "PG18Watapon",  # PG18: Watapon on top of the player's Deck (Sangan's search, layout 132)
+            # PG24: the opponent's Deck top is Blue-Eyes White Dragon (the AI cannot summon it), so its Draw Phase and
+            # summons stay still while the Yata-Garasu and must-attack layouts run
+            "PG24YataAttackClean", "PG24MustAttackGorilla", "PG24MustAttackControl",
         }
         text = _read(LAYOUTS_C)
         names = []

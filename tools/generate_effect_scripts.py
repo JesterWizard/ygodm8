@@ -348,11 +348,11 @@ SKELETON_SPECS = {
     # all (PG20, Card Destruction and Royal Tribute): every hand card matching filter (the card_kind of the filter, or none),
     # instead of a count (see _discard_all_args). count is required unless all is set.
     "SK_DISCARD": {"keys": {"who", "count", "pick", "picker", "exact", "all", "filter"}, "required": {"who"}, "filter": True},
-    "SK_DESTROY": {"keys": {"who", "zone", "count", "filter", "pick"},
+    "SK_DESTROY": {"keys": {"who", "zone", "count", "filter", "pick", "this_card"},
                    "required": {"who", "zone", "count"},
                    "zones": {"MONSTERS", "SPELL_TRAP", "FIELD"}, "filter": True},
     # zone MONSTERS (the default) or SPELL_TRAP (a face-up or Set card goes to its owner's hand).
-    "SK_RETURN_TO_HAND": {"keys": {"who", "zone", "count", "filter", "pick"}, "required": {"who", "count"},
+    "SK_RETURN_TO_HAND": {"keys": {"who", "zone", "count", "filter", "pick", "this_card"}, "required": {"who", "count"},
                           "zones": {"MONSTERS", "SPELL_TRAP"}, "filter": True},
     # Hand to Deck (zone HAND only): the cards go to the top of the Deck, which is then shuffled. Automatic choice, or
     # pick (who OPP, count 1, no filter, PG8) with picker SELF / OPP as SK_DISCARD.
@@ -427,7 +427,7 @@ SKELETON_SPECS = {
     # Field monsters of who (gods skipped). position ATTACK / DEFENSE / TOGGLE: face-up monsters. FACE_DOWN_DEFENSE: face-up
     # monsters, set face-down in Defense. FACE_UP_ATTACK / FACE_UP_DEFENSE: face-down monsters, flipped face-up (ON_FLIP).
     # count N or ALL; pick (count 1). Not in PERMANENT entries except ATTACK / DEFENSE (see POSITION_PERMANENT_REFUSED).
-    "SK_CHANGE_POSITION": {"keys": {"who", "count", "position", "filter", "pick"},
+    "SK_CHANGE_POSITION": {"keys": {"who", "count", "position", "filter", "pick", "this_card"},
                            "required": {"who", "count", "position"}, "filter": True},
     # Summons count tokens (card token) to who's monster row, in position. Not in PERMANENT entries (see _token_args).
     "SK_TOKEN": {"keys": {"who", "count", "token", "position"}, "required": {"who", "count", "token", "position"},
@@ -472,8 +472,8 @@ SKELETON_SPECS = {
     # (true) takes the source monster instead (no who, no filter). per {who, zone, face_up_only}: multiply by that count (SCAN
     # only). per_level (true, SCAN only): multiply by each matched monster's own Level. equipped (true, SCAN only): the monster
     # the source Equip Spell is linked to (no who, filter or this_card).
-    "SK_STAT_DELTA": {"keys": {"stat", "amount", "mode", "who", "filter", "this_card", "per", "per_level", "equipped"},
-                      "required": {"stat", "amount", "mode"}, "filter": True},
+    "SK_STAT_DELTA": {"keys": {"stat", "amount", "set_to", "mode", "who", "filter", "this_card", "per", "per_level", "equipped"},
+                      "required": {"stat", "mode"}, "filter": True},
     # Copies or swaps the original (card data) ATK / DEF of monsters (encoded by _stat_copy_args; layout in effect_skeleton.h).
     # mode SWAP_ORIGINAL_ATK_DEF (who, default BOTH; every face-up match of filter), SWAP_ORIGINAL_ATK_PICKED (one of yours
     # that matches filter, then one of the opponent's), HALVE_AND_GIVE (two face-up monsters, either side; filter on both; the
@@ -517,6 +517,13 @@ TIMED_LOCK_TRIGGERS = frozenset({"ACTIVATE", "IGNITION"})
 BATTLE_POSITION_KEY = "battle_position"
 BATTLE_POSITION_DEFENSE = "DEFENSE"
 BATTLE_POSITION_ROW_BIT = 0x01
+# "flip_summon": true (ON_FLIP only, PG24 Stealth Bird): the row fires only for the player's own Flip Summon (a face-down Defense
+# monster turned face-up by the Monster menu, EFFECT_EVENT_FLIP_SUMMON), not for a flip by an attack or a trap. Stored in the
+# summonMode byte (ON_FLIP has no other use of it).
+FLIP_SUMMON_ROW_BIT = 0x01
+# "decider": "EVENT_CONTROLLER" (ON_ANY_SPELL with optional true, PG24 Spirit of the Pot of Greed): the optional prompt is
+# asked of the duelist that activated the Spell (the event's controller), not of the row's controller.
+DECIDER_EVENT_CONTROLLER = "EVENT_CONTROLLER"
 
 # SK_CHANGE_LP_PER_COUNT: who (a0) is one duelist; count_who (a2) is a WHO value (BOTH counts both duelists).
 LP_PER_COUNT_WHO = ("SELF", "OPP")
@@ -721,7 +728,7 @@ TRAP_EVENT_TRIGGERS = frozenset({"TRAP_ON_OPP_TURN_START", "TRAP_ON_MY_STANDBY",
 DRAW_TRAP_TRIGGERS = frozenset({"TRAP_ON_OPP_DRAW", "TRAP_ON_MY_DRAW"})
 COPY_VALUES = {"SET": "EFFECT_FLAG_SET_COPY_ONLY", "FACE_UP": "EFFECT_FLAG_FACE_UP_COPY_ONLY"}
 # Trigger rows that take "event_filter": the card the event names must match it (the script's eventFilter).
-EVENT_FILTER_TRIGGERS = frozenset({"TRAP_ON_CARD_SENT_TO_GY", "ON_ATTACK_DECLARED"})
+EVENT_FILTER_TRIGGERS = frozenset({"TRAP_ON_CARD_SENT_TO_GY", "ON_ATTACK_DECLARED", "ON_ANY_SPELL"})
 # "target": "ATTACKER" is read from the attack window (TRAP_ON_ATTACK) or from the battle-damage event that names the
 # monster (TRAP_ON_DIRECT_DAMAGE_TAKEN). SK_NEGATE is for an activation: an opponent's Spell (ON_OPP_ACTIVATE, TRAP_ON_OPP_SPELL).
 ATTACKER_TRIGGERS = frozenset({"TRAP_ON_ATTACK", "TRAP_ON_DIRECT_DAMAGE_TAKEN"})
@@ -785,7 +792,7 @@ TRIGGER_ONLY_KEYS = frozenset({"trigger", "opt", "optional", "show_text", "stays
                                "event_filter", "timing", "while", "summon_mode", "who", "from", "cause",
                                "tributes", "tributed_filter", "copy", "tributes_min", "summon_from",
                                "turn", "battle_position", "self_attacked", "self_defense", "opp_not_destroyed",
-                               "opp_atk_lt_self_def"})
+                               "opp_atk_lt_self_def", "flip_summon", "decider"})
 
 # "summon_mode" (ON_SUMMON and ON_OPP_SUMMON only): the row fires only for a summon of that mode. Each value is an
 # EFFECT_SUMMON_* bit (include/effect_events.h); ev.flags holds the bits of the summon. A row with no key fires for any summon.
@@ -823,6 +830,10 @@ WHILE_KIND_OF = {
     "opp_only_faceup_atk_min": "OPP_ONLY_FACEUP_ATK_MIN",
     "self_hand_and_backrow_empty": "SELF_HAND_AND_BACKROW_EMPTY",
     "opp_turn": "OPP_TURN",
+    # PG24: no other face-up monster of the owner's side has the type (no_other_own_type: a TYPE name, e.g. INSECT).
+    "no_other_own_type": "NO_OTHER_OWN_TYPE",
+    # PG24: the owner was Summoned (face-up) or flipped face-up this turn (the marker cleared at the turn boundary).
+    "self_summoned_or_flipped_this_turn": "SUMMONED_OR_FLIPPED_THIS_TURN",
 }
 WHILE_ALWAYS_KIND = "ALWAYS"
 WHILE_ALWAYS = (WHILE_ALWAYS_KIND, "0")
@@ -847,7 +858,8 @@ ZONE_RULE_NAMES = ("PIERCING", "CANNOT_ATTACK", "EXTRA_ATTACK", "DIRECT_ATTACK",
                    "ATTACK_ONLY_IF_ALONE", "EXTRA_ATTACK_MONSTERS_ONLY",
                    "CANNOT_BE_ATTACKED", "MUST_BE_ATTACKED", "IMMUNE_TO_SPELLS", "IMMUNE_TO_OPP_SPELLS")
 # PG12 self-only zone flags: read by battle code on the monster's own zone. They take no grant or bind (the value is per card).
-SELF_ONLY_RULE_NAMES = ("BATTLE_IMMUNE_VS_ATK_MIN", "DOUBLE_DIRECT_BATTLE_DAMAGE", "BATTLE_DAMAGE_AS_EFFECT")
+SELF_ONLY_RULE_NAMES = ("BATTLE_IMMUNE_VS_ATK_MIN", "DOUBLE_DIRECT_BATTLE_DAMAGE", "BATTLE_DAMAGE_AS_EFFECT",
+                        "MUST_ATTACK")
 ZONE_RULE_NAMES = ZONE_RULE_NAMES + SELF_ONLY_RULE_NAMES
 # Global flags: an activation lock while the card is face-up, for any card kind (no grant, no target).
 # PG5 global rules: a face-up card on either side (monster or backrow) locks for both duelists, or for the opponent of its
@@ -1388,18 +1400,34 @@ def _bind_event_args(step: dict, card_id: str, filters: FilterTable, trigger: Op
     return "EFFECT_STEP_EVENT", "0", "EFFECT_BIND_UNTIL_OPP_NEXT_2_TURNS", s0, "0"
 
 
+# "this_card": true (the owning monster acts on itself, a0 = EFFECT_STEP_THIS_CARD; effect_skeleton_ops.c ThisCardStep). Each op
+# has one trigger: SK_BANISH (PG23, D.D. Warrior) ON_BATTLED; SK_DESTROY (PG24, Berserk Gorilla) PERMANENT; SK_RETURN_TO_HAND
+# (PG24, Yata-Garasu) ON_END_PHASE; SK_CHANGE_POSITION (PG24, Stealth Bird) IGNITION, with a position in a1.
+THIS_CARD_OPS = {"SK_BANISH": "ON_BATTLED", "SK_DESTROY": "PERMANENT", "SK_RETURN_TO_HAND": "ON_END_PHASE",
+                 "SK_CHANGE_POSITION": "IGNITION"}
+
+
 def _this_card_banish_args(step: dict, card_id: str, trigger: Optional[str]) -> tuple[str, str, str, str, str]:
-    """SK_BANISH "this_card": true (PG23, D.D. Warrior, ON_BATTLED only): the owning monster banishes itself. a0 =
-    EFFECT_STEP_THIS_CARD (no who), the other fields are unused."""
-    where = f"scripts ({card_id}) SK_BANISH"
+    """SK_BANISH / SK_DESTROY / SK_RETURN_TO_HAND / SK_CHANGE_POSITION "this_card": true: the owning monster acts on itself.
+    a0 = EFFECT_STEP_THIS_CARD (no who, no filter); a1 = the position (SK_CHANGE_POSITION) or 0; a2 = 1."""
+    op = step["op"]
+    where = f"scripts ({card_id}) {op}"
     if step["this_card"] is not True:
         raise SystemExit(f"{where}: this_card must be true, got {step['this_card']!r}")
-    if trigger != "ON_BATTLED":
-        raise SystemExit(f"{where}: this_card needs trigger ON_BATTLED, got {trigger!r}")
-    unknown = set(step) - {"op", "this_card"}
+    if trigger != THIS_CARD_OPS[op]:
+        raise SystemExit(f"{where}: this_card needs trigger {THIS_CARD_OPS[op]}, got {trigger!r}")
+    allowed = {"op", "this_card"} | ({"position"} if op == "SK_CHANGE_POSITION" else set())
+    unknown = set(step) - allowed
     if unknown:
-        raise SystemExit(f"{where}: unknown keys {sorted(unknown)} (with this_card only the op and this_card are allowed)")
-    return "EFFECT_STEP_THIS_CARD", "0", "1", "0", "0"
+        raise SystemExit(f"{where}: unknown keys {sorted(unknown)} (with this_card only the op and this_card are allowed"
+                         f"{', and position' if op == 'SK_CHANGE_POSITION' else ''})")
+    a1 = "0"
+    if op == "SK_CHANGE_POSITION":
+        if step.get("position") not in POSITION_ENUM or step["position"] == "TOGGLE":
+            raise SystemExit(f"{where}: this_card needs position ATTACK, DEFENSE, FACE_DOWN_DEFENSE, FACE_UP_ATTACK or "
+                             f"FACE_UP_DEFENSE, got {step.get('position')!r}")
+        a1 = POSITION_ENUM[step["position"]]
+    return "EFFECT_STEP_THIS_CARD", a1, "1", "0", "0"
 
 
 def _bind_args(step: dict, card_id: str, filters: FilterTable, trigger: Optional[str] = None) -> tuple[str, str, str, str, str]:
@@ -1547,8 +1575,8 @@ def _who_value(who, op: str, trigger: Optional[str], where: str) -> str:
     """a0 for a who key. EVENT_CONTROLLER is SK_CHANGE_LP in a trigger whose event names the activating duelist;
     EVENT_OWNER is SK_CHANGE_LP in a trigger whose event names the card's owner (ON_SENT_TO_GY)."""
     if who == EVENT_WHO:
-        if op != "SK_CHANGE_LP" or trigger not in EVENT_CONTROLLER_TRIGGERS:
-            raise SystemExit(f"{where}: who {EVENT_WHO} is only for SK_CHANGE_LP in an ON_ANY_SPELL or "
+        if op not in ("SK_CHANGE_LP", "SK_DRAW") or trigger not in EVENT_CONTROLLER_TRIGGERS:
+            raise SystemExit(f"{where}: who {EVENT_WHO} is only for SK_CHANGE_LP or SK_DRAW in an ON_ANY_SPELL or "
                              f"TRAP_ON_ANY_SPELL entry")
         return EVENT_WHO_ENUM
     if who == EVENT_OWNER_WHO:
@@ -2210,18 +2238,33 @@ def _stat_delta_args(step: dict, card_id: str, filters: FilterTable,
     missing = spec["required"] - set(step)
     if missing:
         raise SystemExit(f"{where}: missing keys {sorted(missing)}")
+    if ("amount" in step) == ("set_to" in step):
+        raise SystemExit(f"{where}: needs exactly one of amount and set_to")
 
     stat = step["stat"]
     if stat not in STAT_DELTA_STAT:
         raise SystemExit(f"{where}: stat must be one of {sorted(STAT_DELTA_STAT)}, got {stat!r}")
-    amount = step["amount"]
-    die_amount = isinstance(amount, dict)
-    if die_amount:
-        amount = _die_amount(amount, where)
-    elif amount == 0:
-        raise SystemExit(f"{where}: amount must be non-zero")
+    die_amount = False
+    if "set_to" in step:
+        # PG24 (Arsenal Bug): the monster's ATK / DEF become set_to. The runtime turns it into the change from the card's
+        # printed ATK / DEF (effect_skeleton_ops.c StatDeltaSetTo); SCAN on the source monster only.
+        if step["set_to"] is True or step["set_to"] is False or not isinstance(step["set_to"], int) \
+                or not 1 <= step["set_to"] <= STAT_DELTA_AMOUNT_MAX:
+            raise SystemExit(f"{where}: set_to must be an integer 1..{STAT_DELTA_AMOUNT_MAX}, got {step['set_to']!r}")
+        if step.get("mode") != "SCAN" or trigger != "PERMANENT" or step.get("this_card") is not True:
+            raise SystemExit(f"{where}: set_to needs mode SCAN in a PERMANENT entry with this_card true")
+        if "per" in step or step.get("per_level") or step.get("equipped"):
+            raise SystemExit(f"{where}: set_to takes no per, per_level or equipped")
+        amount = step["set_to"]
     else:
-        amount = _int_in(amount, -STAT_DELTA_AMOUNT_MAX, STAT_DELTA_AMOUNT_MAX, "amount", where)
+        amount = step["amount"]
+        die_amount = isinstance(amount, dict)
+        if die_amount:
+            amount = _die_amount(amount, where)
+        elif amount == 0:
+            raise SystemExit(f"{where}: amount must be non-zero")
+        else:
+            amount = _int_in(amount, -STAT_DELTA_AMOUNT_MAX, STAT_DELTA_AMOUNT_MAX, "amount", where)
     mode = step["mode"]
     if mode not in STAT_DELTA_MODES:
         raise SystemExit(f"{where}: mode must be SCAN, LASTING or UNTIL_EOT, got {mode!r}")
@@ -2274,6 +2317,8 @@ def _stat_delta_args(step: dict, card_id: str, filters: FilterTable,
     if equipped:
         a1_parts.append("EFFECT_STAT_DELTA_EQUIPPED")
     a2 = STAT_DELTA_DIE_C if die_amount else "0"
+    if "set_to" in step:
+        a2 = "EFFECT_STAT_DELTA_SET_TO"
     if "per" in step:
         if mode != "SCAN":
             raise SystemExit(f"{where}: per is only for mode SCAN")
@@ -2402,6 +2447,8 @@ def _skeleton_args(step: dict, card_id: str, filters: FilterTable,
                    trigger: Optional[str] = None) -> tuple[str, str, str, str, str]:
     """(a0, a1, a2, s0, filter index) for an SK_ step; enforces the per-op key table."""
     op = step["op"]
+    if "this_card" in step and op in THIS_CARD_OPS:
+        return _this_card_banish_args(step, card_id, trigger)
     if op == "SK_WIN_COUNTDOWN":
         return _win_countdown_args(step, card_id)
     if op in PG20_ACTIVATE_OPS:
@@ -2416,8 +2463,6 @@ def _skeleton_args(step: dict, card_id: str, filters: FilterTable,
         return _swap_control_args(step, card_id, filters, trigger)
     if op == "SK_BIND":
         return _bind_args(step, card_id, filters, trigger)
-    if op == "SK_BANISH" and "this_card" in step:
-        return _this_card_banish_args(step, card_id, trigger)
     if op == "SK_TRIBUTE":
         return _tribute_args(step, card_id, filters, trigger)
     if op == "SK_ROLL_DIE" or op == "SK_DICE_DUEL":
@@ -3042,6 +3087,13 @@ def _expand_trigger_entry(s: dict, where: str) -> dict:
         if s["summon_mode"] not in SUMMON_MODE_BITS:
             raise SystemExit(f"{where}: summon_mode must be one of {sorted(SUMMON_MODE_BITS)}, got "
                              f"{s['summon_mode']!r}")
+    if "flip_summon" in s:
+        if trigger != "ON_FLIP" or s["flip_summon"] is not True:
+            raise SystemExit(f"{where}: flip_summon (true) is only for trigger ON_FLIP, got {trigger!r}")
+    if "decider" in s:
+        if trigger != "ON_ANY_SPELL" or s.get("optional") is not True or s["decider"] != DECIDER_EVENT_CONTROLLER:
+            raise SystemExit(f"{where}: decider {DECIDER_EVENT_CONTROLLER} needs trigger ON_ANY_SPELL with optional true, "
+                             f"got trigger {trigger!r}, decider {s['decider']!r}")
     if SENT_TO_GY_KEYS & set(s):
         if trigger != SENT_TO_GY_TRIGGER:
             raise SystemExit(f"{where}: from / cause are only for {SENT_TO_GY_TRIGGER}, not {trigger}")
@@ -3138,8 +3190,8 @@ def _expand_trigger_entry(s: dict, where: str) -> dict:
         if s[key] is not True:
             raise SystemExit(f"{where}: {key} must be true (leave the key out to ignore it), got {s[key]!r}")
     for st in steps:
-        if st.get("op") == "SK_BANISH" and "this_card" in st and trigger != "ON_BATTLED":
-            raise SystemExit(f"{where}: SK_BANISH this_card is only for trigger ON_BATTLED, not {trigger}")
+        if "this_card" in st and st.get("op") in THIS_CARD_OPS and trigger != THIS_CARD_OPS[st["op"]]:
+            raise SystemExit(f"{where}: {st['op']} this_card is only for trigger {THIS_CARD_OPS[st['op']]}, not {trigger}")
     if "timing" in s:
         if trigger != "ON_ATTACKED":
             raise SystemExit(f"{where}: timing is only for trigger ON_ATTACKED, not {trigger}")
@@ -3217,7 +3269,9 @@ def _expand_trigger_entry(s: dict, where: str) -> dict:
                          if "summon_mode" in s
                          else _sent_to_gy_mode(s, where) if trigger == SENT_TO_GY_TRIGGER
                          else _battled_row_bits(s, trigger) if trigger == "ON_BATTLED"
-                         else BATTLE_POSITION_ROW_BIT if BATTLE_POSITION_KEY in s else 0),
+                         else FLIP_SUMMON_ROW_BIT if s.get("flip_summon") else
+                         BATTLE_POSITION_ROW_BIT if BATTLE_POSITION_KEY in s else 0),
+        "_decider": s.get("decider") == DECIDER_EVENT_CONTROLLER,
         "_who": s.get("who"),
         "_turn": s.get(TURN_KEY),
         "_stays": bool(s.get("stays_on_field", False)),
@@ -3445,9 +3499,21 @@ def _while_value(w, where: str) -> tuple[str, str]:
             raise SystemExit(f"{where}: opp_only_faceup_atk_min ATK out of range: want an integer "
                              f"{WHILE_ATK_MIN}..{WHILE_ATK_MAX}, got {val!r}")
         return kind, str(val)
+    if key == "no_other_own_type":
+        types = _type_names()
+        if not isinstance(val, str) or val not in types:
+            raise SystemExit(f"{where}: no_other_own_type must be a TYPE_ name from include/constants/card_enums.h, "
+                             f"got {val!r}")
+        return kind, f"TYPE_{val}"
     if val is not True:
         raise SystemExit(f"{where}: {key} takes true only, got {val!r}")
     return kind, "0"
+
+
+def _type_names() -> frozenset[str]:
+    """Names (without TYPE_) of the card type defines in include/constants/card_enums.h."""
+    text = _strip_c_comments((ROOT / "include" / "constants" / "card_enums.h").read_text(encoding="utf-8"))
+    return frozenset(re.findall(r"#define\s+TYPE_([A-Z_]+)\s", text))
 
 
 def while_table(scripts: list[dict]) -> tuple[list[tuple[str, str]], dict[tuple[str, str], int]]:
@@ -3737,6 +3803,8 @@ def _script_rows(
                 flag_list.append("EFFECT_FLAG_FIRES_WITHOUT_TARGET")
             if s.get("_optional"):
                 flag_list.append("EFFECT_FLAG_OPTIONAL")
+            if s.get("_decider"):
+                flag_list.append("EFFECT_FLAG_OPTIONAL_EVENT_DECIDER")
             if trigger == "ACTIVATE" and s["kind"] == "TRAP":
                 flag_list.append("EFFECT_FLAG_MANUAL_TRAP")
             if trigger in WINDOW_FLAG_TRIGGERS:
@@ -5353,7 +5421,7 @@ MONSTER_EVENT_REJECTS = [
      "who EVENT_CONTROLLER is only for SK_CHANGE_LP"),
     ({"cardId": "KURIBOH", "trigger": "ON_OPP_SUMMON",
       "steps": [{"op": "SK_CHANGE_LP", "who": "EVENT_CONTROLLER", "amount": -500}]},
-     "who EVENT_CONTROLLER is only for SK_CHANGE_LP in an ON_ANY_SPELL or TRAP_ON_ANY_SPELL entry"),
+     "who EVENT_CONTROLLER is only for SK_CHANGE_LP or SK_DRAW in an ON_ANY_SPELL or TRAP_ON_ANY_SPELL entry"),
     ({"cardId": "NIGHTMARE_WHEEL", "kind": "SPELL", "trigger": "ACTIVATE", "stays_on_field": True,
       "steps": [{"op": "SK_BIND", "who": "EVENT_CONTROLLER", "rules": ["CANNOT_ATTACK"]}]},
      "who 'EVENT_CONTROLLER' is not one of"),
@@ -6391,6 +6459,10 @@ WHILE_SAMPLES = [
      "while": {"self_hand_and_backrow_empty": True}},
     {"cardId": "SORCERER_OF_DARK_MAGIC", "trigger": "IGNITION", "while": {"opp_turn": True},
      "steps": [{"op": "SK_DRAW", "who": "SELF", "count": 1}]},
+    {"cardId": "ARSENAL_BUG", "trigger": "PERMANENT", "while": {"no_other_own_type": "INSECT"},
+     "steps": [{"op": "SK_STAT_DELTA", "stat": "BOTH", "set_to": 1000, "mode": "SCAN", "this_card": True}]},
+    {"cardId": "YATA_GARASU", "trigger": "ON_END_PHASE", "while": {"self_summoned_or_flipped_this_turn": True},
+     "steps": [{"op": "SK_RETURN_TO_HAND", "this_card": True}]},
 ]
 
 WHILE_REJECTS = [
@@ -6466,7 +6538,9 @@ def check_while_conditions() -> None:
                  "  { EFFECT_WHILE_OPP_ONLY_FACEUP_ATK_MIN, 0, 1500 },",
                  "  { EFFECT_WHILE_SELF_HAND_AND_BACKROW_EMPTY, 0, 0 },",
                  "  { EFFECT_WHILE_OPP_TURN, 0, 0 },",
-                 "#define EFFECT_WHILE_COND_COUNT 7"):
+                 "  { EFFECT_WHILE_NO_OTHER_OWN_TYPE, 0, TYPE_INSECT },",
+                 "  { EFFECT_WHILE_SUMMONED_OR_FLIPPED_THIS_TURN, 0, 0 },",
+                 "#define EFFECT_WHILE_COND_COUNT 9"):
         if want not in table_text:
             raise SystemExit(f"while table did not render {want!r}")
     if {kind for kind, _ in while_table(WHILE_SAMPLES)[0]} != set(WHILE_KIND_NAMES):

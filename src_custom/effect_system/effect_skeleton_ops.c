@@ -2757,6 +2757,24 @@ static void StatDeltaApplyTo(struct DuelCard *zone, const struct EffectScriptSte
   }
 }
 
+/* PG24 "set_to" (Arsenal Bug, SCAN, this_card): the change that makes the printed ATK / DEF (card data) become s0. The SCAN store
+ * then adds it on every scan, so the monster reads s0 until other changes (stages, LASTING and UNTIL_EOT deltas) apply on top. */
+static void StatDeltaSetTo(struct DuelCard *zone, const struct EffectScriptStep *step)
+{
+  u8 stat = step->a1 & EFFECT_STAT_DELTA_STAT_MASK;
+  s32 atk = 0;
+  s32 def = 0;
+
+  if (zone == NULL || zone->id >= NUM_TOTAL_CARDS)
+    return;
+  /* The printed stats are the card data (gCardData_NEW, custom ids included), as StatCopyOriginalAtk reads them. */
+  if (stat & EFFECT_STAT_DELTA_ATK)
+    atk = (s32)step->s0 - (s32)gCardData_NEW[zone->id].atk;
+  if (stat & EFFECT_STAT_DELTA_DEF)
+    def = (s32)step->s0 - (s32)gCardData_NEW[zone->id].def;
+  EffectStatDelta_AddScan(zone, atk, def);
+}
+
 /* The face-up monsters of one duelist that match the step's filter get the change. Returns how many matched. */
 static u16 StatDeltaForDuelist(u8 duelist, const struct EffectScriptStep *step, const struct EffectRunCtx *run, s32 total)
 {
@@ -2843,7 +2861,10 @@ static enum DuelActionResult StatDeltaOp(const struct EffectScriptStep *step, co
   } else if (thisCard) {
     zone = StatDeltaSourceMonster(run);
     if (zone != NULL) {
-      StatDeltaApplyTo(zone, step, total);
+      if (step->a2 & EFFECT_STAT_DELTA_SET_TO)
+        StatDeltaSetTo(zone, step);
+      else
+        StatDeltaApplyTo(zone, step, total);
       matched = 1;
     }
   } else {
@@ -3228,17 +3249,30 @@ static u8 EventStepHasTarget(const struct EffectScriptStep *step, const struct E
   }
 }
 
-/* SK_BANISH "this_card": true (a0 has EFFECT_STEP_THIS_CARD, PG23, D.D. Warrior): the owning monster banishes itself, when it is still
- * the card on the field (run->source, face-up for effects). Acts as the card's own zone for LAST CARD and PRIOR COUNT. */
+/* "this_card": true (a0 has EFFECT_STEP_THIS_CARD): the owning monster acts on itself, when it is still the card on the field
+ * (run->source, face-up for effects). SK_BANISH (PG23, D.D. Warrior, ON_BATTLED), SK_DESTROY (PG24, Berserk Gorilla, PERMANENT),
+ * SK_RETURN_TO_HAND (PG24, Yata-Garasu, ON_END_PHASE) and SK_CHANGE_POSITION (PG24, Stealth Bird, IGNITION; a1 = the position).
+ * Acts as the card's own zone for LAST CARD and PRIOR COUNT (the banish). The generator fixes each op's trigger. */
 static enum DuelActionResult ThisCardStep(const struct EffectScriptStep *step, const struct EffectRunCtx *run)
 {
   struct DuelCard *zone = run->source;
 
-  if (step->op != EFFECT_SCRIPT_SK_BANISH)
-    return DUEL_ACTION_INVALID;
   if (zone == NULL || zone->id == CARD_NONE || zone->id != run->cardId || !EffectZone_IsFaceUpForEffects(zone))
     return DUEL_ACTION_NO_TARGET;
-  return ActOnFieldZoneNoting(SK_ACT_BANISH, run->controller, zone, run);
+  switch (step->op) {
+  case EFFECT_SCRIPT_SK_BANISH:
+    return ActOnFieldZoneNoting(SK_ACT_BANISH, run->controller, zone, run);
+  case EFFECT_SCRIPT_SK_DESTROY:
+    return ActOnFieldZoneNoting(SK_ACT_DESTROY, run->controller, zone, run);
+  case EFFECT_SCRIPT_SK_RETURN_TO_HAND:
+    return ActOnFieldZoneNoting(SK_ACT_RETURN_TO_HAND, run->controller, zone, run);
+  case EFFECT_SCRIPT_SK_CHANGE_POSITION:
+    SetTargetPosition(zone, step->a1);
+    Duel_NotifyMonsterZoneChanged(zone);
+    return DUEL_ACTION_OK;
+  default:
+    return DUEL_ACTION_INVALID;
+  }
 }
 
 static u8 ThisCardStepHasTarget(const struct EffectRunCtx *run)
@@ -4115,6 +4149,12 @@ static enum DuelActionResult RunStepBody(const struct EffectScriptStep *step, co
 
   switch (step->op) {
   case EFFECT_SCRIPT_SK_DRAW:
+    /* who EVENT_CONTROLLER (PG24, Spirit of the Pot of Greed): the duelist that activated the event's Spell draws. */
+    if (step->a0 == EFFECT_WHO_EVENT_CONTROLLER) {
+      if (!IsValidTurnDuelist(run->eventDuelist))
+        return DUEL_ACTION_NO_TARGET;
+      return DrawFor(run->eventDuelist, step, run);
+    }
     return ForEachWho(step, run, DrawFor);
   case EFFECT_SCRIPT_SK_CHANGE_LP:
     if (step->a0 == EFFECT_WHO_EVENT_CONTROLLER || step->a0 == EFFECT_WHO_EVENT_OWNER)

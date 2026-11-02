@@ -9,7 +9,6 @@
 #include "imperial_order.h"
 #include "royal_decree.h"
 #include "jar_robber.h"
-#include "spirit_of_the_pot_of_greed.h"
 #include "duel_helpers.h"
 #include "effect_system.h"
 #include "effect.h"

@@ -167,7 +167,6 @@ void CopySelectedCardToZone(struct DuelCard *zone);
 void sub_80449D8(void);
 void TryIofielOnMonsterPlacement(struct DuelCard *zone);
 void TryAthenaOnMonsterPlacement(struct DuelCard *zone);
-void TryEnforceBerserkGorillaOnMonsterPlacement(struct DuelCard *zone);
 signed char FirstEmptyZoneInRow(struct DuelCard **zonePtr);
 void sub_80441D0(void);
 void MonsterActionMenu(void);
@@ -1472,7 +1471,6 @@ static void PlaceCursorCardOnField(u8 courtOfJusticeHand)
     /* Hand placement copies the card without InitMonsterZone: a new monster starts with no Spell Counters. */
     EffectCounters_ResetZone(gFixedZones[placedRow][placedCol]);
     if (placedRow == PLAYER_MONSTER_ROW || placedRow == OPPONENT_MONSTER_ROW) {
-      TryEnforceBerserkGorillaOnMonsterPlacement(gFixedZones[placedRow][placedCol]);
       TryRivalryOfWarlordsOnMonsterPlacement(gFixedZones[placedRow][placedCol]);
       TryAmazonessBabyTigerOnAmazonessPlacement(gFixedZones[placedRow][placedCol]);
       TryMarkBuiltInExtraAttackOnPlacement(gFixedZones[placedRow][placedCol]);

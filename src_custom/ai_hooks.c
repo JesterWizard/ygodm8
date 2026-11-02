@@ -11,6 +11,7 @@
 #include "configs/runtime.h"
 #include "duel.h"
 #include "duel_helpers.h"
+#include "effect_battle_phase.h"
 #include "ai_sim.h"
 #include "ai_spell_targets.h"
 #include "expanded_graveyard.h"
@@ -103,6 +104,40 @@ static u16 AiFindActionIndex(u16 action, u8 zone1, u8 zone2)
     return i;
   }
 
+  return 0;
+}
+
+/* PG24 MUST_ATTACK (Berserk Gorilla): the AI ends its turn only when no must-attack monster can still attack, so when the AI
+ * would end (action 0), this returns the attack for the first pending monster: a direct attack when the opponent has no
+ * monster, else an attack on the first opposing monster (face-down ones with the face-down action). 0 when nothing is pending. */
+static u16 AiForceMustAttackAction(void)
+{
+  u8 col;
+  u8 oppCol;
+  u16 actionIndex;
+
+  for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
+    struct DuelCard *zone = gTurnZones[ACTIVE_DUELIST_MONSTER_ROW][col];
+
+    if (!EffectBattlePhase_MustAttackCanAttack(zone))
+      continue;
+    for (oppCol = 0; oppCol < MAX_ZONES_IN_ROW; oppCol++) {
+      struct DuelCard *target = gTurnZones[INACTIVE_DUELIST_MONSTER_ROW][oppCol];
+      u16 action;
+
+      if (target == NULL || target->id == CARD_NONE)
+        continue;
+      action = (target->isDefending && !target->isFaceUp) ? AI_ACTION_ATTACK_FACE_DOWN_NO_TRAP
+                                                          : AI_ACTION_ATTACK_FACE_UP_NO_TRAP;
+      actionIndex = AiFindActionIndex(action, ZONE_POSITION(ACTIVE_DUELIST_MONSTER_ROW, col),
+                                      ZONE_POSITION(INACTIVE_DUELIST_MONSTER_ROW, oppCol));
+      if (actionIndex != 0)
+        return actionIndex;
+    }
+    actionIndex = AiFindActionIndex(AI_ACTION_DIRECT_ATTACK_NO_TRAP, ZONE_POSITION(ACTIVE_DUELIST_MONSTER_ROW, col), 0);
+    if (actionIndex != 0)
+      return actionIndex;
+  }
   return 0;
 }
 
@@ -352,6 +387,8 @@ u16 sub_800EF0C__Replacement(void) {
     action = AiForceSetNormalSpellActivation();
   if (action == 0)
     action = AiDecision_PickAction();
+  if (action == 0)
+    action = AiForceMustAttackAction();
   if (action == 0)
     DebugRuleset_TryEnforceMustPlayMonsterRule();
 

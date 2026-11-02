@@ -2590,6 +2590,48 @@
         "entry": "ON_BATTLED",
         "note": "PG23. The other monster (the event card, if it survived) cannot declare an attack for its controller's next two turns: SK_BIND target EVENT, until OPP_NEXT_2_TURNS, rules CANNOT_ATTACK, stored as a turn-counted monster lock (gEffectMonsterLocks). The legacy lock covered one turn. The name alias (Harpie support cards) is unchanged."
       }
+    ],
+    "STEALTH_BIRD": [
+      {
+        "entry": "IGNITION",
+        "note": "Once per turn: change this card to face-down Defense (SK_CHANGE_POSITION this_card, FACE_DOWN_DEFENSE; the IGNITION gate needs it face-up)."
+      },
+      {
+        "entry": "ON_FLIP",
+        "note": "When Flip Summoned: 1000 damage to the opponent. flip_summon: only the player's own Flip Summon (EFFECT_EVENT_FLIP_SUMMON from the Monster menu's Effect command on the face-down copy); an attack or trap flip does nothing."
+      }
+    ],
+    "ARSENAL_BUG": [
+      {
+        "entry": "PERMANENT",
+        "note": "ATK and DEF become 1000 while no other face-up Insect is on its side: SK_STAT_DELTA set_to 1000 (SCAN, this_card) with while no_other_own_type INSECT. Face-down monsters are not counted (their type is hidden)."
+      }
+    ],
+    "BERSERK_GORILLA": [
+      {
+        "entry": "RULE",
+        "note": "MUST_ATTACK (bit 31): the player's Turn End is refused while it can attack; the AI attacks with it before it ends its turn (EffectBattlePhase_MustAttackPending, AiForceMustAttackAction)."
+      },
+      {
+        "entry": "PERMANENT",
+        "note": "In face-up Defense Position: destroyed by the permanent scan (SK_DESTROY this_card)."
+      }
+    ],
+    "YATA_GARASU": [
+      {
+        "entry": "ON_BATTLE_DAMAGE",
+        "note": "When this card inflicts battle damage to the opponent: the opponent skips its next Draw Phase (SK_SKIP_DRAW_PHASE who OPP)."
+      },
+      {
+        "entry": "ON_END_PHASE",
+        "note": "Returns to hand at the End Phase of the turn it was face-up Summoned or flipped (while self_summoned_or_flipped_this_turn; SK_RETURN_TO_HAND this_card). The cannot-be-Special-Summoned ban is in Duel_CardCannotBeSpecialSummoned (C)."
+      }
+    ],
+    "SPIRIT_OF_THE_POT_OF_GREED": [
+      {
+        "entry": "ON_ANY_SPELL",
+        "note": "While face-up in Attack Position, when a player activates Pot of Greed: optionally, the activator draws 1 (decider EVENT_CONTROLLER: the activator is asked, not this card's controller)."
+      }
     ]
   }
 }

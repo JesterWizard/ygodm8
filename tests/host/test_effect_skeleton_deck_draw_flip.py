@@ -176,7 +176,7 @@ class EmitSiteTests(unittest.TestCase):
 
     def test_flip_sites_use_the_flip_emitter(self):
         sites = {
-            "monster_effect_hooks.c": "EffectEvent_EmitFlipped(zone, wasSet);",
+            "monster_effect_hooks.c": "EffectEvent_EmitFlipSummon(zone, wasSet);",
             "code_8043EF4_hooks.c": "EffectEvent_FlipFaceUp(gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]);",
             "ai_attack_hooks.c": "EffectEvent_FlipFaceUp(defender);",
             "call_of_the_haunted_hooks.c": "EffectEvent_FlipFaceUp(defender);",

@@ -9,6 +9,7 @@ list in the same commit, so the change is deliberate. The UNSURE rows stay out o
 from __future__ import annotations
 
 import json
+import re
 import unittest
 from pathlib import Path
 
@@ -84,6 +85,7 @@ APPROVED_OPTIONAL_ROWS = (
     ("SHADDOLL_HEDGEHOG", "ON_FLIP"),
     ("SHADDOLL_HOUND", "ON_FLIP"),
     ("SHADDOLL_SQUAMATA", "ON_FLIP"),
+    ("SPIRIT_OF_THE_POT_OF_GREED", "ON_ANY_SPELL"),
     ("TEST_PANTHER", "ON_SUMMON"),
     ("THE_AGENT_OF_CREATION_VENUS", "ON_SUMMON"),
     ("THE_LEGENDARY_EXODIA_INCARNATE", "ON_END_PHASE"),
@@ -112,7 +114,7 @@ class OptionalTriggerRowTests(unittest.TestCase):
 
     def test_frozen_list_is_sorted_and_unique(self):
         self.assertEqual(list(APPROVED_OPTIONAL_ROWS), sorted(set(APPROVED_OPTIONAL_ROWS)))
-        self.assertEqual(len(APPROVED_OPTIONAL_ROWS), 71)  # 68 + Ghost Knight of Jackal and Goyo Guardian (PG7); + Watapon (PG18)
+        self.assertEqual(len(APPROVED_OPTIONAL_ROWS), 72)  # 68 + Ghost Knight of Jackal and Goyo Guardian (PG7); + Watapon (PG18); + Spirit of the Pot of Greed (PG24)
 
     def test_optional_rows_equal_the_approved_list(self):
         self.assertEqual(_optional_pairs(self.scripts), list(APPROVED_OPTIONAL_ROWS))
@@ -141,7 +143,8 @@ class OptionalTriggerRowTests(unittest.TestCase):
         # player is asked once.
         text = REGISTRY_INC.read_text(encoding="utf-8")
         destroyed = sum(1 for _, trigger in APPROVED_OPTIONAL_ROWS if trigger == "ON_DESTROYED")
-        self.assertEqual(text.count("EFFECT_FLAG_OPTIONAL"), len(APPROVED_OPTIONAL_ROWS) + destroyed)
+        # PG24: \b keeps EFFECT_FLAG_OPTIONAL_EVENT_DECIDER (the Spirit's decider flag) out of the count.
+        self.assertEqual(len(re.findall(r"EFFECT_FLAG_OPTIONAL\b", text)), len(APPROVED_OPTIONAL_ROWS) + destroyed)
 
 
 if __name__ == "__main__":

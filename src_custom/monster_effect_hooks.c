@@ -21,7 +21,6 @@
 #include "great_maju_garzett.h"
 #include "maju_garzett.h"
 #include "the_tyrant_neptune.h"
-#include "berserk_gorilla.h"
 #include "level_limit_area_b.h"
 #include "aroma_jar.h"
 #include "spell_effects.h"
@@ -1084,11 +1083,6 @@ static void ActivateMonsterEffectBody(struct DuelCard *zone)
     return;
   }
 
-  if (gCardInfo.monsterEffect == MONSTER_EFFECT_STEALTH_BIRD) {
-    ActivateStealthBirdEffect();
-    return;
-  }
-
   if (gCardInfo.monsterEffect == MONSTER_EFFECT_MAGICAL_MERCHANT) {
     ActivateMagicalMerchantEffect();
     return;
@@ -1402,11 +1396,7 @@ void MonsterActionMenu__Replacement(void) {
       sub_8044570();
       break;
     case 2:
-      if (BerserkGorilla_CannotUseDefensePosition(
-              gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]->id)) {
-        PlayMusic(SFX_FORBIDDEN);
-        gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]->isDefending = 0;
-      } else if (Duel_ZoneCannotChangeBattlePosition(
+      if (Duel_ZoneCannotChangeBattlePosition(
                      gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX])
                  || MorphtronicRepairUnit_PreventsBattlePositionChange(
                      gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX])) {
@@ -1457,6 +1447,21 @@ void MonsterActionMenu__Replacement(void) {
           && (Duel_ZoneCannotChangeBattlePosition(zone)
               || MorphtronicRepairUnit_PreventsBattlePositionChange(zone)))
         goto FAILED;
+
+      /* PG24: the player's Flip Summon of a face-down monster with a "flip_summon" ON_FLIP row (Stealth Bird). Its IGNITION needs
+       * face-up, so the flip is the whole action: no ACTIVATED row runs. The flip is the manual one (EFFECT_EVENT_FLIP_SUMMON). */
+      if (!isFaceUp && Effect_HasFlipSummonRow(effectCardId)) {
+        u8 wasSet = zone->isDefending != 0;
+
+        zone->isDefending = 0;
+        zone->isFaceUp = 1;
+        TryAromaJarOnFaceUp(zone);
+        NoAttackOnSummonTurn_OnFlipSummon(zone);
+        UpdateDuelGfxExceptField();
+        EffectEvent_EmitFlipSummon(zone, wasSet);
+        TryActivatingPermanentEffects();
+        break;
+      }
 
       if (gTurnDuelistBattleState[ACTIVE_DUELIST]->defenseBlocked)
         zone->isDefending = 0;
@@ -1579,7 +1584,8 @@ FAILED:
             TryElementalHeroAbsoluteZeroOnMonsterPlacement(zone);
             UpdateDuelGfxExceptField();
             TryTheWickedDreadrootEffectTextOnMonsterPlacement(zone);
-            EffectEvent_EmitFlipped(zone, wasSet);
+            /* PG24: the player's Flip Summon (ON_FLIP with "flip_summon", Stealth Bird). */
+            EffectEvent_EmitFlipSummon(zone, wasSet);
             /* ponytail: Blazeman is NS/SS only — not Flip Summon. */
           }
           ActivateMonsterEffect();

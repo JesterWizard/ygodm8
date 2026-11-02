@@ -190,6 +190,9 @@ class TestRealManifestUnchanged(unittest.TestCase):
                                  "PRECIOUS_CARDS_FROM_BEYOND",
                                  # PG21: Ectoplasmer (ACTIVATE stay-on-field plus ON_END_PHASE "turn": "BOTH")
                                  "ECTOPLASMER",
+                                 # PG24: Stealth Bird (IGNITION plus ON_FLIP "flip_summon"), Berserk Gorilla (RULE plus PERMANENT),
+                                 # Yata-Garasu (ON_BATTLE_DAMAGE plus ON_END_PHASE)
+                                 "STEALTH_BIRD", "BERSERK_GORILLA", "YATA_GARASU",
                                  "BURNING_LAND", "MASK_OF_THE_ACCURSED", "ROYAL_MAGICAL_LIBRARY",
                                  "SKILLED_DARK_MAGICIAN", "SKILLED_WHITE_MAGICIAN", "SILENT_MAGICIAN_LV4",
                                  "MARSHMALLON",

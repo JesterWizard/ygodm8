@@ -777,6 +777,51 @@ banishes the owning monster (`EFFECT_STEP_THIS_CARD`, a0 bit 3).
   turns are locked and the third is free. The lock ends when the monster leaves its cell. `EffectBind_ZoneHasRule` reads it (CANNOT_ATTACK
   stops the attack), `EffectBind_HasMonsterTurnLock` tells the AI's attack priority that a lock exists.
 
+### PG24: self-condition monsters
+
+Five pre-GX monsters whose effect depends on their own state or the state of their side. Rows (tools/effect_scripts_manifest.json):
+
+- **Stealth Bird.** `IGNITION` `SK_CHANGE_POSITION` with `"this_card": true`, `"position": "FACE_DOWN_DEFENSE"` (once per turn, the
+  IGNITION default). `ON_FLIP` with `"flip_summon": true`: `SK_CHANGE_LP` `OPP` -1000. `flip_summon` stores `FLIP_SUMMON_ROW_BIT` (0x01) in the
+  row's summonMode byte (ON_FLIP never used it). The Monster menu's manual flip emits `EffectEvent_EmitFlipSummon` (ev.flags
+  `EFFECT_EVENT_FLIP_SUMMON`, monster_effect_hooks.c). Its IGNITION needs face-up, so the Monster menu's Effect command on a
+  face-down copy is the Flip Summon for a monster with a flip_summon row (`Effect_HasFlipSummonRow`, case 4 of the Effect command); the
+  flip is the whole action and no ACTIVATED row runs. A battle, trap or AI flip emits plain `EffectEvent_EmitFlipped` and does not match.
+  Deviation from the brief's ON_SUMMON bit: the summonMode byte has no free bit (0x1F modes, 0xE0 sources), so the flip is an ON_FLIP key.
+- **Arsenal Bug.** `PERMANENT` `SK_STAT_DELTA` `"stat": "BOTH"`, `"set_to": 1000`, `"mode": "SCAN"`, `"this_card": true`, with
+  `"while": {"no_other_own_type": "INSECT"}`. `set_to` (a2 bit `EFFECT_STAT_DELTA_SET_TO` 0x80; SCAN and this_card only) stores the change
+  1000 minus the card's printed ATK / DEF (`StatDeltaSetTo`, effect_skeleton_ops.c), so later SCAN, stage and LASTING changes still apply.
+  `EFFECT_WHILE_NO_OTHER_OWN_TYPE` (param `TYPE_*`) holds when no other face-up monster of the owner's side has the type (`WhileNoOtherOwnType`,
+  effect.c). A face-down monster's type is hidden, so it is not counted.
+- **Berserk Gorilla.** `RULE` `["MUST_ATTACK"]` (`EFFECT_RULE_MUST_ATTACK`, `((u64)1 << 31)` in effect.h, a self-only flag) and `PERMANENT`
+  `"while": {"self_position": "DEFENSE"}` with `SK_DESTROY` `"this_card": true` (ThisCardStep, destroy). The destroy runs in the next
+  permanent scan. MUST_ATTACK is enforced at two sites: the player's **B-menu Turn End** (`BMenuMain`, both variants in
+  duel_opponent_hand_scroll_hooks.c) plays the forbidden sound and closes the menu while `EffectBattlePhase_MustAttackPending()` (a face-up
+  monster of the turn duelist that is in Attack Position, has not declared an attack this turn (`gMonstersDeclaredAttackThisTurn`) and can
+  declare one now); and the **AI's end-turn decision** (`sub_800EF0C__Replacement`, ai_hooks.c) returns `AiForceMustAttackAction()` when
+  the AI would end its turn with a pending monster (a direct attack, or an attack on the first opposing monster, face-down with the
+  face-down action).
+- **Yata-Garasu.** `ON_BATTLE_DAMAGE` `SK_SKIP_DRAW_PHASE` `"who": "OPP"` (the existing skip, effect_skip_draw.c). `ON_END_PHASE`
+  `"while": {"self_summoned_or_flipped_this_turn": true}` with `SK_RETURN_TO_HAND` `"this_card": true`. The mark
+  (`EFFECT_WHILE_SUMMONED_OR_FLIPPED_THIS_TURN`, `EffectMark_IsSummonedOrFlipped`, effect_global_rules.c) is a per-cell byte in
+  `gSummonedOrFlippedMaskOpponentRow` / `...PlayerRow` (asm/ram_map_iwram.s), set by a face-up Summon (`EffectEvent_EmitSummon`) and by any
+  flip to face-up (`EmitFlippedWithFlags`), moved with the monster (`NoAttackOnSummonTurn_TransferZoneMark`), cleared by the monster leaving its
+  cell, and saved and restored around the AI simulation. It is cleared at the END of `EffectEvent_OnTurnBoundary`, after the End Phase rows
+  have run (the boundary runs at the start of the next turn). The "cannot be Special Summoned" part stays in C:
+  `Duel_CardCannotBeSpecialSummoned` (duel_helpers.c) lists YATA_GARASU. Not yet emulator-checked: a flip during the opponent's turn
+  (ON_END_PHASE fires for the duelist whose turn ended, so the return timing for that case is unverified).
+- **Spirit of the Pot of Greed.** `ON_ANY_SPELL` (monster kind PERMANENT, `"optional": true`, `"decider": "EVENT_CONTROLLER"`),
+  `"event_filter": {"card_kind": "SPELL", "card_id": "POT_OF_GREED"}` (ON_ANY_SPELL now takes event_filter; `EventFilterMatchesRow`),
+  `"while": {"self_position": "ATTACK"}`, `SK_DRAW` `"who": "EVENT_CONTROLLER"` `"count": 1` (the activator; `DrawFor(run->eventDuelist)`).
+  `decider` sets `EFFECT_FLAG_OPTIONAL_EVENT_DECIDER` (1 << 11): `EffectOptionalAccepts` asks the event's controller (the activator's fixed
+  duelist, `EffectEvent_EmitCardActivate`), not the row's controller. The activation event is emitted before the Pot resolves.
+  The legacy `afterSteps` hook of Pot of Greed is removed.
+
+Other keys and encodings added here: `this_card` now also on SK_DESTROY (PERMANENT), SK_RETURN_TO_HAND (ON_END_PHASE) and
+SK_CHANGE_POSITION (IGNITION), with the trigger fixed per op (`THIS_CARD_OPS` in generate_effect_scripts.py; a1 = the position for
+SK_CHANGE_POSITION). `while` keys `no_other_own_type` (a TYPE name) and `self_summoned_or_flipped_this_turn` (true). The
+`EFFECT_FLAG_OPTIONAL_EVENT_DECIDER` flag is bit 11, `EFFECT_WHILE_*` kinds are appended after OPP_TURN (the enum order is kept).
+
 ### Continuous skeleton spells
 
 An ACTIVATE SPELL entry with `"stays_on_field": true` does not destroy itself after it resolves (no `SK_DESTROY_SELF`). It stays face-up, and three places treat it as activated and not as a fresh Set:

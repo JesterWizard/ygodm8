@@ -17,8 +17,6 @@
 #include "effect_skeleton.h"
 #include "effect_stat_delta.h"
 #include "effect_system.h"
-#include "arsenal_bug.h"
-#include "berserk_gorilla.h"
 #include "level_limit_area_b.h"
 #include "duel_helpers.h"
 #include "constants/card_ids.h"
@@ -62,10 +60,6 @@ unsigned char ShouldActivateGrenMajuDaEiza(void);
 void ActivateGrenMajuDaEiza(void);
 unsigned char ShouldActivateDesFeralImp(void);
 void ActivateDesFeralImp(void);
-unsigned char ShouldActivateArsenalBug(void);
-void ActivateArsenalBug(void);
-unsigned char ShouldActivateBerserkGorilla(void);
-void ActivateBerserkGorilla(void);
 unsigned char ShouldActivateElementalHeroCaptainGold(void);
 void ActivateElementalHeroCaptainGold(void);
 unsigned char ShouldActivateTheWickedAvatar(void);
@@ -196,16 +190,6 @@ static const PermanentEffectOverride sPermanentEffectOverrides[] __attribute__((
     .cardId = DES_FERAL_IMP,
     .shouldActivate = ShouldActivateDesFeralImp,
     .activate = ActivateDesFeralImp,
-  },
-  {
-    .cardId = ARSENAL_BUG,
-    .shouldActivate = ShouldActivateArsenalBug,
-    .activate = ActivateArsenalBug,
-  },
-  {
-    .cardId = BERSERK_GORILLA,
-    .shouldActivate = ShouldActivateBerserkGorilla,
-    .activate = ActivateBerserkGorilla,
   },
   {
     .cardId = ELEMENTAL_HERO_CAPTAIN_GOLD,

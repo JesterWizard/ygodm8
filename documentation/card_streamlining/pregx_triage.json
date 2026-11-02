@@ -65,11 +65,11 @@
   },
   {
     "const": "ARSENAL_BUG",
-    "status": "BLOCKED",
-    "batch": null,
-    "commit": null,
-    "missing": "STAT_IF_NO_OTHER_MATCH: SK_STAGE has no condition key, and the -2 stage applies only while no other Insect is on your side.",
-    "deviation": null
+    "status": "CONVERTED",
+    "batch": "PG24",
+    "commit": "PG24",
+    "missing": null,
+    "deviation": "ATK and DEF become 1000 as a SCAN change of 1000 minus the printed ATK / DEF (SK_STAT_DELTA set_to), while no other face-up Insect is on its side; a face-down monster's type is hidden, so it is not counted"
   },
   {
     "const": "A_CAT_OF_ILL_OMEN",
@@ -97,11 +97,11 @@
   },
   {
     "const": "BERSERK_GORILLA",
-    "status": "BLOCKED",
-    "batch": null,
-    "commit": null,
-    "missing": "RULE_NO_DEFENSE_POSITION: CANNOT_CHANGE_POSITION only blocks the switch command; nothing stops placing or setting it in Defense Position.",
-    "deviation": null
+    "status": "CONVERTED",
+    "batch": "PG24",
+    "commit": "PG24",
+    "missing": null,
+    "deviation": "destroyed by the next permanent scan once it is in face-up Defense (the Monster menu may still switch it there); MUST_ATTACK refuses the player's End Turn while it can attack, and the AI attacks with it before it ends its turn"
   },
   {
     "const": "BIRDFACE",
@@ -745,11 +745,11 @@
   },
   {
     "const": "SPIRIT_OF_THE_POT_OF_GREED",
-    "status": "BLOCKED",
-    "batch": null,
-    "commit": null,
-    "missing": "SK_DRAW_EVENT_CONTROLLER: SK_DRAW cannot target the Spell's activator (EVENT_CONTROLLER exists only for SK_CHANGE_LP); ON_ANY_SPELL also cannot filter to Pot of Greed alone, and there is no Attack Position condition (POSITION_CONDITION).",
-    "deviation": null
+    "status": "CONVERTED",
+    "batch": "PG24",
+    "commit": "PG24",
+    "missing": null,
+    "deviation": "the optional draw is for the duelist that activated Pot of Greed (decider EVENT_CONTROLLER: that duelist is asked, and draws 1); the row runs before the Pot's own draw, and only in face-up Attack Position"
   },
   {
     "const": "SPIRIT_RYU",
@@ -761,11 +761,11 @@
   },
   {
     "const": "STEALTH_BIRD",
-    "status": "BLOCKED",
-    "batch": null,
-    "commit": null,
-    "missing": "ON_FLIP_SUMMON_ONLY: ON_FLIP also fires when a Set monster is flipped by battle or an attack flow, and no filter separates a Flip Summon; the damage would apply in those extra cases.",
-    "deviation": null
+    "status": "CONVERTED",
+    "batch": "PG24",
+    "commit": "PG24",
+    "missing": null,
+    "deviation": "the 1000 damage is dealt only by the player's own Flip Summon (ON_FLIP with flip_summon: the Monster menu turns a face-down Defense monster face-up); a flip by an attack or a trap deals none. Change to face-down Defense is an IGNITION row (once per turn, this card only)"
   },
   {
     "const": "ST_JOAN",
@@ -873,11 +873,11 @@
   },
   {
     "const": "YATA_GARASU",
-    "status": "BLOCKED",
-    "batch": null,
-    "commit": null,
-    "missing": "SK_SKIP_DRAW_PHASE: no op makes a duelist skip their next Draw Phase (the ON_BATTLE_DAMAGE trigger exists).",
-    "deviation": null
+    "status": "CONVERTED",
+    "batch": "PG24",
+    "commit": "PG24",
+    "missing": null,
+    "deviation": "returns to hand at the End Phase of the turn it was face-up Summoned or flipped by the duelist whose End Phase it is (the summoned-or-flipped mark is cleared at the next turn boundary); the Special Summon ban stays in Duel_CardCannotBeSpecialSummoned (duel_helpers.c)"
   },
   {
     "const": "ZABORG_THE_THUNDER_MONARCH",

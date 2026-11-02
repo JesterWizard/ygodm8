@@ -431,12 +431,26 @@ static struct DuelCard *FaceUpMonsterCopyAnySide(u16 cardId, u8 copyIndex)
 }
 
 /* ON_ANY_SPELL: a Spell activation by either duelist (EFFECT_EVENT_ACTIVATE_SPELL). Every face-up copy fires (per copy). */
+/* The row's event_filter (its script's eventFilter, 0 = any) against the event's card: the card the event names, in the zone it
+ * was activated from (EffectFilter_MatchCardOwnedBy, as the other event filters). */
+static u8 EventFilterMatchesRow(const struct EffectCtx *ctx)
+{
+  const struct EffectScript *script = ctx->effect != NULL ? EffectScript_GetByIndex(ctx->effect->scriptIndex) : NULL;
+
+  if (script == NULL || script->eventFilter == 0)
+    return TRUE;
+  return EffectFilter_MatchCardOwnedBy(script->eventFilter, ctx->event->cardId, ctx->event->zone, ctx->effect->cardId);
+}
+
 u8 EffectCond_SkelAnySpell(struct EffectCtx *ctx)
 {
   const struct EffectEvent *ev = ctx->event;
   struct DuelCard *zone;
 
   if (ev == NULL || ctx->effect == NULL || !(ev->flags & EFFECT_EVENT_ACTIVATE_SPELL))
+    return FALSE;
+  /* PG24 event_filter (Spirit of the Pot of Greed: card_id POT_OF_GREED): the activated card must match the row's filter. */
+  if (!EventFilterMatchesRow(ctx))
     return FALSE;
   zone = FaceUpMonsterCopyAnySide(ctx->effect->cardId, ctx->copyIndex);
   if (zone == NULL)
@@ -531,6 +545,16 @@ u8 EffectCond_SkelBattleDamage(struct EffectCtx *ctx)
 
 /* ON_FLIP: the event names this card (a Set turned face-up, EffectEvent_EmitFlipped), and it is face-up for effects now. Then
  * the target gate, as the other monster triggers. ctx->zone is the monster. */
+/* PG24: TRUE when the ON_FLIP row is a "flip_summon" row (the generator stores FLIP_SUMMON_ROW_BIT in its summonMode byte). */
+#define FLIP_SUMMON_ROW_BIT 0x01
+
+static u8 FlipSummonRowNeedsFlipSummon(const struct EffectCtx *ctx)
+{
+  const struct EffectScript *script = ctx->effect != NULL ? EffectScript_GetByIndex(ctx->effect->scriptIndex) : NULL;
+
+  return script != NULL && (script->summonMode & FLIP_SUMMON_ROW_BIT) != 0;
+}
+
 u8 EffectCond_SkelSelfFlipped(struct EffectCtx *ctx)
 {
   const struct EffectEvent *ev = ctx->event;
@@ -541,6 +565,9 @@ u8 EffectCond_SkelSelfFlipped(struct EffectCtx *ctx)
   if (ev->cardId != owner || ev->zone == NULL || ev->zone->id != owner)
     return FALSE;
   if (!EffectZone_IsFaceUpForEffects(ev->zone))
+    return FALSE;
+  /* PG24 "flip_summon" (summonMode bit FLIP_SUMMON_ROW_BIT): only the player's own Flip Summon (EFFECT_EVENT_FLIP_SUMMON). */
+  if (FlipSummonRowNeedsFlipSummon(ctx) && (ev->flags & EFFECT_EVENT_FLIP_SUMMON) == 0)
     return FALSE;
   ctx->zone = ev->zone;
   return SkelTargetGate(ctx);

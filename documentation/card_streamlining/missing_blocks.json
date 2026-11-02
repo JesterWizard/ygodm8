@@ -8144,6 +8144,90 @@
         "cards_converted": [
           "HARPIE_LADY_3"
         ]
+      },
+      {
+        "block": "FLIP_SUMMON_TRIGGER",
+        "commit": "PG24",
+        "cards_converted": [
+          "STEALTH_BIRD"
+        ]
+      },
+      {
+        "block": "THIS_CARD_CHANGE_POSITION",
+        "commit": "PG24",
+        "cards_converted": [
+          "STEALTH_BIRD"
+        ]
+      },
+      {
+        "block": "STAT_SET_SCAN",
+        "commit": "PG24",
+        "cards_converted": [
+          "ARSENAL_BUG"
+        ]
+      },
+      {
+        "block": "NO_OTHER_OWN_TYPE_WHILE",
+        "commit": "PG24",
+        "cards_converted": [
+          "ARSENAL_BUG"
+        ]
+      },
+      {
+        "block": "MUST_ATTACK_RULE",
+        "commit": "PG24",
+        "cards_converted": [
+          "BERSERK_GORILLA"
+        ]
+      },
+      {
+        "block": "THIS_CARD_DESTROY_PERMANENT",
+        "commit": "PG24",
+        "cards_converted": [
+          "BERSERK_GORILLA"
+        ]
+      },
+      {
+        "block": "SKIP_DRAW_ON_BATTLE_DAMAGE",
+        "commit": "PG24",
+        "cards_converted": [
+          "YATA_GARASU"
+        ]
+      },
+      {
+        "block": "SUMMONED_OR_FLIPPED_THIS_TURN_WHILE",
+        "commit": "PG24",
+        "cards_converted": [
+          "YATA_GARASU"
+        ]
+      },
+      {
+        "block": "THIS_CARD_RETURN_TO_HAND_END_PHASE",
+        "commit": "PG24",
+        "cards_converted": [
+          "YATA_GARASU"
+        ]
+      },
+      {
+        "block": "DRAW_EVENT_CONTROLLER",
+        "commit": "PG24",
+        "cards_converted": [
+          "SPIRIT_OF_THE_POT_OF_GREED"
+        ]
+      },
+      {
+        "block": "ANY_SPELL_EVENT_FILTER",
+        "commit": "PG24",
+        "cards_converted": [
+          "SPIRIT_OF_THE_POT_OF_GREED"
+        ]
+      },
+      {
+        "block": "OPTIONAL_DECIDER_EVENT_CONTROLLER",
+        "commit": "PG24",
+        "cards_converted": [
+          "SPIRIT_OF_THE_POT_OF_GREED"
+        ]
       }
     ],
     "converted": [

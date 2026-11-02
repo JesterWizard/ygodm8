@@ -15,6 +15,7 @@
 #include "dynamic_equip.h"
 #include "en_engage_neo_space.h"
 #include "effect_events.h"
+#include "effect_global_rules.h"
 #include "ai_sim.h"
 #include "effect.h"
 #include "effect_skeleton.h"
@@ -212,6 +213,9 @@ void EffectEvent_EmitSimple(u8 eventId, u16 cardId, struct DuelCard *zone)
 
 void EffectEvent_EmitSummon(u16 cardId, struct DuelCard *zone, u8 modeBits)
 {
+  /* PG24: a face-up summon marks the monster (Yata-Garasu's SUMMONED_OR_FLIPPED_THIS_TURN). A Set is not marked. */
+  if (zone != NULL && zone->id == cardId && EffectZone_IsFaceUpForEffects(zone))
+    EffectMark_SummonedOrFlipped(zone);
   EmitWithFlags(EFFECT_EVENT_ON_SUMMON, cardId, zone, modeBits);
 }
 
@@ -554,15 +558,20 @@ void EffectEvent_EmitSentToGraveyardId(u16 cardId, u8 fixedDuelist, u8 flags)
 /* ON_FLIP: the zone is a monster that was a Set before this flip (wasSet, read by the caller before isFaceUp is set). The
  * event's controller is the monster's duelist. Nothing is emitted for an attack-position monster whose isFaceUp was only 0
  * until the End Phase, or in the AI simulation. */
-void EffectEvent_EmitFlipped(struct DuelCard *zone, u8 wasSet)
+static void EmitFlippedWithFlags(struct DuelCard *zone, u8 wasSet, u8 flags)
 {
   struct EffectEvent ev;
   u8 fixedRow;
   u8 col;
 
-  if (!wasSet || gHideEffectText)
+  if (!wasSet)
     return;
   if (zone == NULL || zone->id == CARD_NONE || !Duel_FindFixedMonsterZone(zone, &fixedRow, &col))
+    return;
+
+  /* PG24: a flip to face-up marks the monster as flipped this turn (before the AI-simulation check, so the mark is kept there). */
+  EffectMark_SummonedOrFlipped(zone);
+  if (gHideEffectText)
     return;
 
   ev.type = EFFECT_EVENT_ON_FLIP;
@@ -570,10 +579,20 @@ void EffectEvent_EmitFlipped(struct DuelCard *zone, u8 wasSet)
   ev.fixedRow = fixedRow;
   ev.col = col;
   ev.controller = Duel_FixedDuelistForMonsterRow(fixedRow);
-  ev.flags = 0;
+  ev.flags = flags;
   ev.param = 0;
   ev.zone = zone;
   EffectEvent_Emit(&ev);
+}
+
+void EffectEvent_EmitFlipped(struct DuelCard *zone, u8 wasSet)
+{
+  EmitFlippedWithFlags(zone, wasSet, 0);
+}
+
+void EffectEvent_EmitFlipSummon(struct DuelCard *zone, u8 wasSet)
+{
+  EmitFlippedWithFlags(zone, wasSet, EFFECT_EVENT_FLIP_SUMMON);
 }
 
 void EffectEvent_FlipFaceUp(struct DuelCard *zone)
@@ -682,4 +701,6 @@ void EffectEvent_OnTurnBoundary(void)
   ev.param = 0;
   ev.zone = NULL;
   EffectEvent_Emit(&ev);
+  /* PG24: the summoned-or-flipped marks serve the End Phase rows of the turn that just ended (emitted above); clear them now. */
+  EffectMark_ClearSummonedOrFlippedAfterEndPhase();
 }

@@ -6,6 +6,7 @@
 #include "effect.h"
 #include "effect_scripts.h"
 #include "effect_skeleton.h"
+#include "effect_global_rules.h"
 #include "effect_optional.h"
 #include "duel_prompt.h"
 #include "expanded_graveyard.h"
@@ -469,6 +470,28 @@ static u8 WhileSelfHandAndBackrowEmpty(u8 ownFixed)
   return Duel_CountCardsInHand(gTurnHands[TurnDuelistOfFixed(ownFixed)]) == 0;
 }
 
+/* EFFECT_WHILE_NO_OTHER_OWN_TYPE (PG24, Arsenal Bug): no other face-up monster of the owner's side (ownFixed) has type. The
+ * owner's own cell is skipped, so a face-down copy of another card of the type is not seen (its type is hidden); the count is
+ * the face-up monsters the engine can see. SetCardInfo overwrites gCardInfo, as the other card-data reads in this file do. */
+static u8 WhileNoOtherOwnType(u8 ownFixed, const struct DuelCard *ownerZone, u16 type)
+{
+  u8 row = Duel_FixedMonsterRowForDuelist(ownFixed);
+  u8 col;
+
+  for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
+    const struct DuelCard *zone = gFixedZones[row][col];
+
+    if (zone == NULL || zone == ownerZone || zone->id == CARD_NONE)
+      continue;
+    if (!EffectZone_IsFaceUpForEffects(zone))
+      continue;
+    SetCardInfo(zone->id);
+    if (gCardInfo.type == type)
+      return FALSE;
+  }
+  return TRUE;
+}
+
 u8 Effect_WhileHolds(u8 condIndex, const struct DuelCard *ownerZone, u8 ownerController)
 {
   const struct EffectWhileCond *cond;
@@ -487,9 +510,12 @@ u8 Effect_WhileHolds(u8 condIndex, const struct DuelCard *ownerZone, u8 ownerCon
     return ownerController != ACTIVE_DUELIST;
   case EFFECT_WHILE_SELF_POSITION:
     return WhileSelfPosition(ownerZone, cond->param);
+  case EFFECT_WHILE_SUMMONED_OR_FLIPPED_THIS_TURN:
+    return EffectMark_IsSummonedOrFlipped(ownerZone);
   case EFFECT_WHILE_OPP_ONLY_DEFENSE:
   case EFFECT_WHILE_OPP_ONLY_FACEUP_ATK_MIN:
   case EFFECT_WHILE_SELF_HAND_AND_BACKROW_EMPTY:
+  case EFFECT_WHILE_NO_OTHER_OWN_TYPE:
     if (!WhileOwnerFixedDuelist(ownerZone, ownerController, &ownFixed))
       return FALSE;
     break;
@@ -504,6 +530,8 @@ u8 Effect_WhileHolds(u8 condIndex, const struct DuelCard *ownerZone, u8 ownerCon
     return WhileOppOnlyFaceUpAtkMin(ownFixed == DUEL_PLAYER ? DUEL_OPPONENT : DUEL_PLAYER, cond->param);
   case EFFECT_WHILE_SELF_HAND_AND_BACKROW_EMPTY:
     return WhileSelfHandAndBackrowEmpty(ownFixed);
+  case EFFECT_WHILE_NO_OTHER_OWN_TYPE:
+    return WhileNoOtherOwnType(ownFixed, ownerZone, cond->param);
   default:
     return FALSE;
   }
@@ -584,6 +612,10 @@ static u8 EffectOptionalAccepts(const struct Effect *e, struct EffectCtx *ctx)
     return TRUE;
 
   controllerFixed = FixedDuelistOfTurn(ResolveController(ctx, &zone));
+  /* PG24 "decider": "EVENT_CONTROLLER" (Spirit of the Pot of Greed): the duelist that activated the Spell decides, not the row's
+   * controller. The event's controller is the activator's fixed duelist (EffectEvent_EmitCardActivate). */
+  if ((e->flags & EFFECT_FLAG_OPTIONAL_EVENT_DECIDER) && ctx->event != NULL && ctx->event->controller <= DUEL_OPPONENT)
+    controllerFixed = ctx->event->controller;
   if (Duel_IsRealPlayerDecision(controllerFixed))
     return EffectOptional_PlayerAccepts(ctx->cardId);
   return EffectOptional_AiAccepts(ScriptForCtx(ctx), controllerFixed);
@@ -679,6 +711,25 @@ u8 Effect_HasCard(u16 cardId)
 
   i = CardIndexLowerBound(cardId);
   return i < EFFECT_REGISTRY_COUNT && sEffectRegistry[i].cardId == cardId;
+}
+
+/* PG24: TRUE when cardId has an ON_FLIP row with "flip_summon" (summonMode FLIP_SUMMON_ROW_BIT 0x01, Stealth Bird). The Monster
+ * menu's Effect command on its face-down copy is then the player's Flip Summon (monster_effect_hooks.c, case 4), since the
+ * card's IGNITION needs it face-up. */
+u8 Effect_HasFlipSummonRow(u16 cardId)
+{
+  u16 i;
+
+  if (cardId == CARD_NONE)
+    return FALSE;
+
+  for (i = CardIndexLowerBound(cardId); i < EFFECT_REGISTRY_COUNT && sEffectRegistry[i].cardId == cardId; i++) {
+    const struct EffectScript *script = EffectScript_GetByIndex(sEffectRegistry[i].scriptIndex);
+
+    if (sEffectRegistry[i].code == EFFECT_EVENT_ON_FLIP && script != NULL && (script->summonMode & 0x01) != 0)
+      return TRUE;
+  }
+  return FALSE;
 }
 
 u8 Effect_HasCardKind(u16 cardId, u8 kind)
