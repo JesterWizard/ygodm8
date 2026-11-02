@@ -2188,6 +2188,18 @@
         "entry": "PERMANENT",
         "note": "SD2: This card gains 300 ATK and DEF for each card in your hand. One SCAN SK_STAT_DELTA step, stat BOTH, amount 300, this_card true, per {who SELF, zone HAND}. The per count uses the step's filter, which is none here (filter 0, any card), so it counts every card in the controller's hand, the card itself excluded (it is on the field). A SCAN change is rebuilt on every permanent scan, so a change in the hand shows after the next scan. Replaces the legacy permanent_effects/muka_muka.c (+1 stage per 2 cards) and its sPermanentEffectOverrides row."
       }
+    ],
+    "MOISTER_CREATURE": [
+      {
+        "entry": "ON_SUMMON",
+        "note": "TS2: Tribute Summoned with exactly 3 tributes (summon_mode TRIBUTE, tributes 3; the count is exact, so a 2-tribute summon does not fire). Then SK_DESTROY who OPP, zone SPELL_TRAP, count ALL, filter SPELL_OR_TRAP: every Spell and Trap the opponent controls. The 3-tribute option is the vanilla player path (the Tribute monster action in src/duel/code_8043EF4.c raises the count above the 2 Moister needs; the summon records it through RecordPendingSummonTributeCount and TributeSummonRecord) and stays in C. Not optional and no OPT flag: the text has no once-per-turn clause. Replaces the legacy permanent_effects/moister_creature.c, its sPermanentEffectOverrides row and include/moister_creature.h."
+      }
+    ],
+    "CELESTIA_LIGHTSWORN_ANGEL": [
+      {
+        "entry": "ON_SUMMON",
+        "note": "TS2: Tribute Summoned by tributing a Lightsworn monster (summon_mode TRIBUTE, tributed_filter card_kind MONSTER and name_contains Lightsworn; the match is a case-sensitive substring of the card name, so Twilightsworn names do not match). Celestia needs 1 tribute (level 5), so no tributes count is set. Steps: SK_MILL who SELF count 4, then two SK_DESTROY who OPP, zone FIELD, count 1, pick (the Mobius two-pick shape for up to 2). fires_without_target: the mill is not gated, so with no opponent card the row still mills 4 and the picks find no target, as the text allows 'up to 2'. If the Deck has fewer than 4 cards, SK_MILL runs the vanilla Duel_MillTopDeckCards, which declares the owner the loser when the Deck runs out (DUEL_ACTION_DUEL_OVER), so the picks never run; the legacy body did the same. The text says 'You can send', but the skeleton has no optional-step flag, so the mill is mandatory here (as in the legacy body). Replaces the legacy activated_effects/celestia_lightsworn_angel.c, its sPermanentEffectOverrides row, its monster_effect_hooks.c dispatch and stubs."
+      }
     ]
   }
 }

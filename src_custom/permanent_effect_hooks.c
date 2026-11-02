@@ -7,7 +7,6 @@
 #include "elemental_hero_flash.h"
 #include "pyramid_of_light.h"
 #include "elemental_hero_core.h"
-#include "moister_creature.h"
 #include "great_maju_garzett.h"
 #include "maju_garzett.h"
 #include "the_tyrant_neptune.h"
@@ -66,8 +65,6 @@ void ActivateDesFeralImp(void);
 unsigned char ShouldActivateArsenalBug(void);
 void ActivateArsenalBug(void);
 unsigned char ShouldActivateBerserkGorilla(void);
-unsigned char ShouldActivateCelestiaLightswornAngelTribute(void);
-void ActivateCelestiaLightswornAngelTribute(void);
 void ActivateBerserkGorilla(void);
 unsigned char ShouldActivateElementalHeroCaptainGold(void);
 void ActivateElementalHeroCaptainGold(void);
@@ -173,11 +170,6 @@ static const PermanentEffectOverride sPermanentEffectOverrides[] __attribute__((
     .activate = ActivateElementalHeroFlash,
   },
   {
-    .cardId = MOISTER_CREATURE,
-    .shouldActivate = ShouldActivateMoisterCreature,
-    .activate = ActivateMoisterCreature,
-  },
-  {
     .cardId = GREAT_MAJU_GARZETT,
     .shouldActivate = ShouldActivateGreatMajuGarzett,
     .activate = ActivateGreatMajuGarzett,
@@ -216,11 +208,6 @@ static const PermanentEffectOverride sPermanentEffectOverrides[] __attribute__((
     .cardId = BERSERK_GORILLA,
     .shouldActivate = ShouldActivateBerserkGorilla,
     .activate = ActivateBerserkGorilla,
-  },
-  {
-    .cardId = CELESTIA_LIGHTSWORN_ANGEL,
-    .shouldActivate = ShouldActivateCelestiaLightswornAngelTribute,
-    .activate = ActivateCelestiaLightswornAngelTribute,
   },
   {
     .cardId = ELEMENTAL_HERO_CAPTAIN_GOLD,

@@ -128,3 +128,7 @@ static const u8 sShot_Title_DarkMagicianKnight[] APPEND_RODATA = "Dark Magician 
 static const u8 sShot_Title_MobiusTheFrostMonarch[] APPEND_RODATA = "Mobius the Frost Monarch";
 static const u8 sShot_Title_MilusRadiant[] APPEND_RODATA = "Milus Radiant";
 static const u8 sShot_Title_MukaMuka[] APPEND_RODATA = "Muka Muka";
+static const u8 sShot_Title_MoisterCreatureThreeTributes[] APPEND_RODATA = "Moister Creature 3 Tributes";
+static const u8 sShot_Title_MoisterCreatureTwoTributes[] APPEND_RODATA = "Moister Creature 2 Tributes";
+static const u8 sShot_Title_CelestiaLightswornTribute[] APPEND_RODATA = "Celestia Lightsworn Tribute";
+static const u8 sShot_Title_CelestiaNonLightswornTribute[] APPEND_RODATA = "Celestia Non-Lightsworn Tribute";

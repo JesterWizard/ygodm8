@@ -1748,7 +1748,9 @@
     {"cardId": "DARK_MAGICIAN_KNIGHT", "trigger": "ON_SUMMON", "summon_mode": "SPECIAL", "steps": [{"op": "SK_DESTROY", "who": "BOTH", "zone": "FIELD", "count": 1, "pick": true}]},
     {"cardId": "MOBIUS_THE_FROST_MONARCH", "trigger": "ON_SUMMON", "summon_mode": "TRIBUTE", "steps": [{"op": "SK_DESTROY", "who": "BOTH", "zone": "SPELL_TRAP", "count": 1, "pick": true, "filter": {"card_kind": "SPELL_OR_TRAP"}}, {"op": "SK_DESTROY", "who": "BOTH", "zone": "SPELL_TRAP", "count": 1, "pick": true, "filter": {"card_kind": "SPELL_OR_TRAP"}}]},
     {"cardId": "MILUS_RADIANT", "trigger": "PERMANENT", "steps": [{"op": "SK_STAT_DELTA", "stat": "ATK", "amount": 500, "mode": "SCAN", "who": "BOTH", "filter": {"card_kind": "MONSTER", "attribute": "EARTH"}}, {"op": "SK_STAT_DELTA", "stat": "ATK", "amount": -400, "mode": "SCAN", "who": "BOTH", "filter": {"card_kind": "MONSTER", "attribute": "WIND"}}]},
-    {"cardId": "MUKA_MUKA", "trigger": "PERMANENT", "steps": [{"op": "SK_STAT_DELTA", "stat": "BOTH", "amount": 300, "mode": "SCAN", "this_card": true, "per": {"who": "SELF", "zone": "HAND"}}]}
+    {"cardId": "MUKA_MUKA", "trigger": "PERMANENT", "steps": [{"op": "SK_STAT_DELTA", "stat": "BOTH", "amount": 300, "mode": "SCAN", "this_card": true, "per": {"who": "SELF", "zone": "HAND"}}]},
+    {"cardId": "MOISTER_CREATURE", "trigger": "ON_SUMMON", "summon_mode": "TRIBUTE", "tributes": 3, "steps": [{"op": "SK_DESTROY", "who": "OPP", "zone": "SPELL_TRAP", "count": "ALL", "filter": {"card_kind": "SPELL_OR_TRAP"}}]},
+    {"cardId": "CELESTIA_LIGHTSWORN_ANGEL", "trigger": "ON_SUMMON", "summon_mode": "TRIBUTE", "tributed_filter": {"card_kind": "MONSTER", "name_contains": "Lightsworn"}, "fires_without_target": true, "steps": [{"op": "SK_MILL", "who": "SELF", "count": 4}, {"op": "SK_DESTROY", "who": "OPP", "zone": "FIELD", "count": 1, "pick": true}, {"op": "SK_DESTROY", "who": "OPP", "zone": "FIELD", "count": 1, "pick": true}]}
   ],
   "effects": [
     {"cardId": "CARD_NONE", "kind": "SPELL", "type": "CONTINUOUS", "code": "ON_DAMAGE_CALC",

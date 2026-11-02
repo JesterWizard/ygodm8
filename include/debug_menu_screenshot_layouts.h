@@ -60,5 +60,9 @@ extern const struct TimedDuelLayout sScreenshotLayout_DarkMagicianKnight;
 extern const struct TimedDuelLayout sScreenshotLayout_MobiusTheFrostMonarch;
 extern const struct TimedDuelLayout sScreenshotLayout_MilusRadiant;
 extern const struct TimedDuelLayout sScreenshotLayout_MukaMuka;
+extern const struct TimedDuelLayout sScreenshotLayout_MoisterCreatureThreeTributes;
+extern const struct TimedDuelLayout sScreenshotLayout_MoisterCreatureTwoTributes;
+extern const struct TimedDuelLayout sScreenshotLayout_CelestiaLightswornTribute;
+extern const struct TimedDuelLayout sScreenshotLayout_CelestiaNonLightswornTribute;
 
 #endif // GUARD_DEBUG_MENU_SCREENSHOT_LAYOUTS_H

@@ -114,3 +114,11 @@
                            sShot_Title_MilusRadiant, NULL, NULL, CARD_NONE)
   MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_MukaMuka, DUELIST_TRISTAN_092,
                            sShot_Title_MukaMuka, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_MoisterCreatureThreeTributes, DUELIST_TRISTAN_092,
+                           sShot_Title_MoisterCreatureThreeTributes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_MoisterCreatureTwoTributes, DUELIST_TRISTAN_092,
+                           sShot_Title_MoisterCreatureTwoTributes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_CelestiaLightswornTribute, DUELIST_TRISTAN_092,
+                           sShot_Title_CelestiaLightswornTribute, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_CelestiaNonLightswornTribute, DUELIST_TRISTAN_092,
+                           sShot_Title_CelestiaNonLightswornTribute, NULL, NULL, CARD_NONE)

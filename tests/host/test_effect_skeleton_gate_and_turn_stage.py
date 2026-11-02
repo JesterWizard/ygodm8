@@ -97,7 +97,8 @@ GATED_TRIGGERS = {"ON_SUMMON", "ON_STANDBY", "ON_END_PHASE", "ON_BATTLE_DESTROYS
 # Existing manifest rows that fire with no target (the gate would refuse them; their behaviour before S4a was the popup).
 FIRES_WITHOUT_TARGET = {"DOOM_VIRUS_DRAGON", "REPTILIANNE_GARDNA", "GRAVEKEEPERS_CHIEF", "YELLOW_GADGET", "RED_GADGET",
                         "KAISER_GLIDER", "DARK_MAGICIAN_OF_CHAOS", "DARK_DUST_SPIRIT", "KING_TIGER_WANGHU",
-                        "REAPER_ON_THE_NIGHTMARE", "FAMILIAR_KNIGHT", "GREEN_GADGET", "RYKO_LIGHTSWORN_HUNTER"}
+                        "REAPER_ON_THE_NIGHTMARE", "FAMILIAR_KNIGHT", "GREEN_GADGET", "RYKO_LIGHTSWORN_HUNTER",
+                        "CELESTIA_LIGHTSWORN_ANGEL"}
 
 
 class TestTargetGateWiring(unittest.TestCase):
@@ -210,7 +211,7 @@ class TestManifestAudit(unittest.TestCase):
         registry = _read(ROOT / "src_custom" / "generated" / "effect_registry.inc")
         for card in FIRES_WITHOUT_TARGET:
             self.assertIn(f"    {card},", registry, msg=card)
-        self.assertEqual(registry.count("EFFECT_FLAG_FIRES_WITHOUT_TARGET"), 15)  # C2 adds FAMILIAR_KNIGHT; C3 adds GREEN_GADGET; G6 adds RYKO_LIGHTSWORN_HUNTER
+        self.assertEqual(registry.count("EFFECT_FLAG_FIRES_WITHOUT_TARGET"), 16)  # TS2 adds CELESTIA_LIGHTSWORN_ANGEL; C2 adds FAMILIAR_KNIGHT; C3 adds GREEN_GADGET; G6 adds RYKO_LIGHTSWORN_HUNTER
 
 
 class TestTurnStageGenerator(unittest.TestCase):
@@ -437,19 +438,19 @@ class TestPilotLegacyRemoved(unittest.TestCase):
 class TestScreenshotLayouts(unittest.TestCase):
     def test_two_layouts_are_the_last_two_table_entries(self):
         names = re.findall(r"MECHANICS_TUTORIAL_ENTRY\((\w+),", _read(MECH_TABLE))
-        self.assertEqual(names[-28:-21], ["sScreenshotLayout_PaladinOfWhiteDragon", "sScreenshotLayout_WhiteHornedDragon", "sScreenshotLayout_WildNaturesRelease", "sScreenshotLayout_TornadoBird", "sScreenshotLayout_MysticalSpaceTyphoon", "sScreenshotLayout_Kaibaman", "sScreenshotLayout_DragonsMirror"])  # B2 appends Gladius (--layout 38): the last entry. B1 appends Dragon's Mirror (--layout 37), after Kaibaman. S6a; S6b; S7a
-        self.assertEqual(names[-21], "sScreenshotLayout_GladiatorBeastsBattleGladius")
-        self.assertEqual(names[-20], "sScreenshotLayout_IcarusAttack")  # --layout 39
-        self.assertEqual(names[-19], "sScreenshotLayout_IcarusAttackAi")  # --layout 40
-        self.assertEqual(names[-18], "sScreenshotLayout_Surface")  # SURFACE appends --layout 41
-        self.assertEqual(names[-16], "sScreenshotLayout_MirrorForceAi")  # POS1 appends Book of Moon (--layout 44). 
-        self.assertEqual(names[-15], "sScreenshotLayout_BookOfMoon")  # FK1: MIRROR_FORCE_AI appends --layout 43 (PHOTON_GENERATOR_UNIT is --layout 42)  # PHOTON_GENERATOR_UNIT appends --layout 42
-        self.assertEqual(names[-14], "sScreenshotLayout_FirePrincess")  # LPG1: --layout 45
-        self.assertEqual(names[-13], "sScreenshotLayout_InvaderOfTheThrone")  # ITT: Invader of the Throne is --layout 46, the last entry
-        self.assertEqual(names[-12], "sScreenshotLayout_Fenrir")
-        self.assertEqual(names[-11], "sScreenshotLayout_DarklordMarie")  # GY1: Darklord Marie is --layout 48
-        self.assertEqual(names[-10], "sScreenshotLayout_DestinyHeroMalicious")  # GY_IGNITION: Destiny HERO - Malicious is --layout 49, the last entry
-        self.assertEqual(len(names), 58)  # C1b appends layouts 55 and 56 (was 54). POS1 appends Book of Moon (--layout 44). FK1 MIRROR_FORCE_AI appends --layout 43.  (was 42)  # Surface appends --layout 41. Icarus Attack (AI) appends --layout 40. B2 appends Gladiator Beast's Battle Gladius (--layout 38). B1 appends Dragon's Mirror (--layout 37). C4b appends MST (--layout 35) and Kaibaman (--layout 36). S8 appends Tornado Bird (--layout 34). S7b: Wild Nature's Release (--layout 33) is the last entry. S7a: White-Horned Dragon (--layout 32). --layout 22 and --layout 23 (S4a); --layout 24 and 25 (S4b); --layout 26 (B4); 27 (S5a); 28 (S5b); 29 and 30 (S6a)
+        self.assertEqual(names[-32:-25], ["sScreenshotLayout_PaladinOfWhiteDragon", "sScreenshotLayout_WhiteHornedDragon", "sScreenshotLayout_WildNaturesRelease", "sScreenshotLayout_TornadoBird", "sScreenshotLayout_MysticalSpaceTyphoon", "sScreenshotLayout_Kaibaman", "sScreenshotLayout_DragonsMirror"])  # B2 appends Gladius (--layout 38): the last entry. B1 appends Dragon's Mirror (--layout 37), after Kaibaman. S6a; S6b; S7a
+        self.assertEqual(names[-25], "sScreenshotLayout_GladiatorBeastsBattleGladius")
+        self.assertEqual(names[-24], "sScreenshotLayout_IcarusAttack")  # --layout 39
+        self.assertEqual(names[-23], "sScreenshotLayout_IcarusAttackAi")  # --layout 40
+        self.assertEqual(names[-22], "sScreenshotLayout_Surface")  # SURFACE appends --layout 41
+        self.assertEqual(names[-20], "sScreenshotLayout_MirrorForceAi")  # POS1 appends Book of Moon (--layout 44). 
+        self.assertEqual(names[-19], "sScreenshotLayout_BookOfMoon")  # FK1: MIRROR_FORCE_AI appends --layout 43 (PHOTON_GENERATOR_UNIT is --layout 42)  # PHOTON_GENERATOR_UNIT appends --layout 42
+        self.assertEqual(names[-18], "sScreenshotLayout_FirePrincess")  # LPG1: --layout 45
+        self.assertEqual(names[-17], "sScreenshotLayout_InvaderOfTheThrone")  # ITT: Invader of the Throne is --layout 46, the last entry
+        self.assertEqual(names[-16], "sScreenshotLayout_Fenrir")
+        self.assertEqual(names[-15], "sScreenshotLayout_DarklordMarie")  # GY1: Darklord Marie is --layout 48
+        self.assertEqual(names[-14], "sScreenshotLayout_DestinyHeroMalicious")  # GY_IGNITION: Destiny HERO - Malicious is --layout 49, the last entry
+        self.assertEqual(len(names), 62)  # TS2 appends layouts 59 to 62 (was 58). C1b appends layouts 55 and 56 (was 54). POS1 appends Book of Moon (--layout 44). FK1 MIRROR_FORCE_AI appends --layout 43.  (was 42)  # Surface appends --layout 41. Icarus Attack (AI) appends --layout 40. B2 appends Gladiator Beast's Battle Gladius (--layout 38). B1 appends Dragon's Mirror (--layout 37). C4b appends MST (--layout 35) and Kaibaman (--layout 36). S8 appends Tornado Bird (--layout 34). S7b: Wild Nature's Release (--layout 33) is the last entry. S7a: White-Horned Dragon (--layout 32). --layout 22 and --layout 23 (S4a); --layout 24 and 25 (S4b); --layout 26 (B4); 27 (S5a); 28 (S5b); 29 and 30 (S6a)
 
     def test_titles_and_declarations(self):
         scripts = _read(MECH_SCRIPTS)

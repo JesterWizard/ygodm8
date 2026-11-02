@@ -8012,6 +8012,14 @@
           "MILUS_RADIANT",
           "MUKA_MUKA"
         ]
+      },
+      {
+        "block": "TRIBUTE_SUMMON_INFO",
+        "commit": "98512da",
+        "cards_converted": [
+          "MOISTER_CREATURE",
+          "CELESTIA_LIGHTSWORN_ANGEL"
+        ]
       }
     ],
     "converted": [
@@ -8032,12 +8040,20 @@
         "note": "Converted to ON_SUMMON entries with no new block: Dark Magician Knight (summon_mode SPECIAL, SK_DESTROY any field card, pick) and Mobius the Frost Monarch (summon_mode TRIBUTE, two SK_DESTROY picks on Spell/Trap, the Tornado Bird shape). The Knight's Title summon restriction stays in C. The legacy permanent_effects files, override rows, cursor state and handlers are removed."
       },
       {
-        "commit": "uncommitted (SD2)",
+        "commit": "bfb6853",
         "cards_converted": [
           "MILUS_RADIANT",
           "MUKA_MUKA"
         ],
         "note": "Converted to PERMANENT entries (SK_STAT_DELTA SCAN) with no new block: Milus Radiant (EARTH +500 ATK, WIND -400 ATK, both sides) and Muka Muka (this_card, +300 ATK and DEF per card in the controller's hand). The legacy permanent_effects files, override rows and stage shifts are removed. Arcana Force IV - The Emperor is NOT converted (see the SD2 report: SK_COIN does not honour Light Barrier)."
+      },
+      {
+        "commit": "uncommitted (TS2)",
+        "cards_converted": [
+          "MOISTER_CREATURE",
+          "CELESTIA_LIGHTSWORN_ANGEL"
+        ],
+        "note": "Converted to ON_SUMMON (summon_mode TRIBUTE) entries on the TRIBUTE_SUMMON_INFO block: Moister Creature (tributes 3 exact, SK_DESTROY every opponent Spell/Trap with count ALL) and Celestia, Lightsworn Angel (tributed_filter name_contains Lightsworn, SK_MILL 4 then the two-pick up-to-2 destroy, fires_without_target). The 3-tribute summon procedure stays in C (the vanilla tribute path). The legacy permanent_effects/moister_creature.c, activated_effects/celestia_lightsworn_angel.c, include/moister_creature.h, override rows and the Celestia dispatch are removed."
       }
     ],
     "notes": "The cards listed under a built block are converted, but other cards in that block's family may still be blocked by another block; see the README section \"Building blocks pass (2026-11-01)\"."

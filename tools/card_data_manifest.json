@@ -14784,7 +14784,7 @@
         "pages": "This damp terror can be summoned with 3 tributes instead of 2 If you do, destroy all your opponent Spells and Traps."
       },
       "effect_texts": {
-        "popup_1": "Destroy all your opponent's Spells and Traps."
+        "popup_1": "This damp terror can be summoned with 3 tributes instead of 2 If you do, destroy all your opponent Spells and Traps."
       }
     },
     {
@@ -31784,7 +31784,7 @@
         "pages": "When you Tribute Summon this card by Tributing a Lightsworn monster: You can send the top 4 cards of your Deck to the GY, then target up to 2 cards your opponent controls; destroy those targets."
       },
       "effect_texts": {
-        "popup_1": "Tribute Summon: mill 4; destroy 2."
+        "popup_1": "When you Tribute Summon this card by Tributing a Lightsworn monster: You can send the top 4 cards of your Deck to the GY, then target up to 2 cards your opponent controls; destroy those targets."
       }
     },
     {

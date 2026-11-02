@@ -258,6 +258,7 @@ A row that must fire with no target keeps its behaviour from before the gate wit
 | DARK_DUST_SPIRIT | ON_SUMMON | no other face-up monster |
 | KING_TIGER_WANGHU | ON_OPP_SUMMON | the summoned monster has more than 1400 ATK |
 | REAPER_ON_THE_NIGHTMARE | ON_BATTLE_DAMAGE | the opponent's hand is empty |
+| CELESTIA_LIGHTSWORN_ANGEL | ON_SUMMON | no card on the opponent's field: the mill of 4 still runs, the two picks find no target |
 
 The other gated entries pass the gate in every state: their steps are LP changes, negates, Spell Counters, or a cost the card always has (BURNING_LAND, MASK_OF_THE_ACCURSED, NIGHTMARE_WHEEL, GRANADORA, BREAKER_THE_MAGICAL_WARRIOR, STARDUST_DRAGON, HORUS_THE_BLACK_FLAME_DRAGON_LV8, SILENT_SWORDSMAN_LV7, ROYAL_MAGICAL_LIBRARY, SKILLED_DARK_MAGICIAN, SKILLED_WHITE_MAGICIAN).
 

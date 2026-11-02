@@ -1585,3 +1585,120 @@ const struct TimedDuelLayout sScreenshotLayout_MukaMuka APPEND_RODATA = {
   2,
   CARD_NONE,
 };
+
+/* MOISTER CREATURE, 3 TRIBUTES (--layout 59): Moister (Level 8, so 2 Tributes are needed) is face-up in the player's hand (hands[0]).
+ * Three monsters are face-up in the player's monster row (board row 2, cols 0 to 2): Kuriboh, Harpie Lady and Mountain Warrior. The
+ * opponent has two Spell/Traps in its backrow (board row 0, cols 0 and 1): Swords of Revealing Light and Spellbinding Circle, both
+ * face-up, so the AI has nothing to chain with. The opponent has no monster. turnNumber 2: the layout starts on the player's turn.
+ * Inputs (scripts moister59): wait 900, A (banner), UP, UP (to the monster row), then tribute all three (A, RIGHT, A on each monster,
+ * the cursor moving one column right after each), DOWN, DOWN, LEFT (to Moister in the hand), A, A (place it in the freed zone), A (its
+ * Attack menu), then A through the popups. Expect: the three monsters in the Graveyard, Moister face-up in the zone Kuriboh left, and
+ * the Tribute count 3 destroying both opponent Spell/Traps (the opponent backrow empty). */
+const struct TimedDuelLayout sScreenshotLayout_MoisterCreatureThreeTributes APPEND_RODATA = {
+  {
+    { TD_FACEUP(SWORDS_OF_REVEALING_LIGHT), TD_FACEUP(SPELLBINDING_CIRCLE), TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(KURIBOH), TD_ATK(HARPIE_LADY), TD_ATK(MOUNTAIN_WARRIOR), TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_FACEUP(MOISTER_CREATURE), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+};
+
+/* MOISTER CREATURE, 2 TRIBUTES (--layout 60): the same board and hand as layout 59. The player tributes two monsters (Kuriboh and
+ * Harpie Lady, A, RIGHT, A on each, then DOWN, DOWN, LEFT to Moister), so the summon has exactly 2 Tributes and the 3-Tribute trigger
+ * does not fire. Expect: Moister face-up on the player's monster row, Mountain Warrior still face-up beside it, and the opponent's
+ * Swords of Revealing Light and Spellbinding Circle still on the field (not destroyed). Inputs (scripts moister60): as layout 59, with
+ * two tributes. */
+const struct TimedDuelLayout sScreenshotLayout_MoisterCreatureTwoTributes APPEND_RODATA = {
+  {
+    { TD_FACEUP(SWORDS_OF_REVEALING_LIGHT), TD_FACEUP(SPELLBINDING_CIRCLE), TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(KURIBOH), TD_ATK(HARPIE_LADY), TD_ATK(MOUNTAIN_WARRIOR), TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_FACEUP(MOISTER_CREATURE), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+};
+
+/* CELESTIA, LIGHTSWORN ANGEL, LIGHTSWORN TRIBUTE (--layout 61): Celestia (Level 5, so 1 Tribute is needed) is face-up in the player's
+ * hand (hands[0]). Aurkus, Lightsworn Druid (a Lightsworn monster, the Tribute) is face-up in the player's monster row (board row 2,
+ * col 0). The opponent has Kuriboh face-up in its monster row (board row 1, col 0) and two face-up Spell/Traps in its backrow (board
+ * row 0, cols 0 and 1): Swords of Revealing Light and Spellbinding Circle. turnNumber 2: the layout starts on the player's turn. The
+ * player's Deck is the default 35 cards (the B menu's DETAILS shows "Deck 35cards"). Inputs (scripts celestia61): wait 900, A
+ * (banner), UP, UP (to Aurkus), A, RIGHT, A (tribute Aurkus), DOWN, DOWN, LEFT (to Celestia in the hand), A, A (place it), then A
+ * through the popups and the two picks (A on the first target, A on the second). Expect: Celestia's trigger (tributed_filter
+ * Lightsworn) mills 4 (the Deck 35 to 31), then the two picked opponent cards are destroyed. */
+const struct TimedDuelLayout sScreenshotLayout_CelestiaLightswornTribute APPEND_RODATA = {
+  {
+    { TD_FACEUP(SWORDS_OF_REVEALING_LIGHT), TD_FACEUP(SPELLBINDING_CIRCLE), TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(KURIBOH), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(AURKUS_LIGHTSWORN_DRUID), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_FACEUP(CELESTIA_LIGHTSWORN_ANGEL), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+};
+
+/* CELESTIA, LIGHTSWORN ANGEL, NON-LIGHTSWORN TRIBUTE (--layout 62): the same board and hand as layout 61, with Harpie Lady (not a
+ * Lightsworn monster) in place of Aurkus as the Tribute. The tributed_filter does not match, so Celestia's trigger does not fire.
+ * Expect: no mill (the Deck stays at 35), and the opponent's Kuriboh, Swords of Revealing Light and Spellbinding Circle all stay.
+ * Inputs (scripts celestia62): as layout 61, tributing Harpie Lady (the monster at board row 2, col 0). */
+const struct TimedDuelLayout sScreenshotLayout_CelestiaNonLightswornTribute APPEND_RODATA = {
+  {
+    { TD_FACEUP(SWORDS_OF_REVEALING_LIGHT), TD_FACEUP(SPELLBINDING_CIRCLE), TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(KURIBOH), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(HARPIE_LADY), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_FACEUP(CELESTIA_LIGHTSWORN_ANGEL), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+};

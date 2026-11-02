@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `866` effects
+- `864` effects
 
 ## Tally
 
@@ -125,7 +125,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `permanent_effects` | `Yamata Dragon` | `src_custom/permanent_effects/yamata_dragon.c` |
 | `activated_effects` | `Monster Tamer` | `src_custom/activated_effects/monster_tamer.c` |
 | `permanent_effects` | `Slifer The Sky Dragon` | `src_custom/permanent_effects/slifer_the_sky_dragon.c` |
-| `permanent_effects` | `Moister Creature` | `src_custom/permanent_effects/moister_creature.c` |
 | `permanent_effects` | `Great Maju Garzett` | `src_custom/permanent_effects/great_maju_garzett.c` |
 | `permanent_effects` | `Maju Garzett` | `src_custom/permanent_effects/maju_garzett.c` |
 | `permanent_effects` | `Gren Maju Da Eiza` | `src_custom/permanent_effects/gren_maju_da_eiza.c` |
@@ -502,7 +501,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `spell_effects` | `Arcana Reading` | `src_custom/spell_effects/arcana_reading.c` |
 | `spell_effects` | `Arcana Spread` | `src_custom/spell_effects/arcana_spread.c` |
 | `activated_effects` | `Armed Neos` | `src_custom/activated_effects/armed_neos.c` |
-| `activated_effects` | `Celestia Lightsworn Angel` | `src_custom/activated_effects/celestia_lightsworn_angel.c` |
 | `spell_effects` | `Charge Of The Light Brigade` | `src_custom/spell_effects/charge_of_the_light_brigade.c` |
 | `spell_effects` | `Cocoon Party` | `src_custom/spell_effects/cocoon_party.c` |
 | `spell_effects` | `Cocoon Rebirth` | `src_custom/spell_effects/cocoon_rebirth.c` |

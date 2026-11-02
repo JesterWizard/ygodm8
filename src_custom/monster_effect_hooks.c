@@ -314,8 +314,6 @@ unsigned char CanActivateARCANA_FORCE_XV_THE_FIEND(void);
 void ActivateARCANA_FORCE_XV_THE_FIENDEffect(void);
 unsigned char CanActivateARMED_NEOS(void);
 void ActivateARMED_NEOSEffect(void);
-unsigned char CanActivateCELESTIA_LIGHTSWORN_ANGEL(void);
-void ActivateCELESTIA_LIGHTSWORN_ANGELEffect(void);
 unsigned char CanActivateCROSS_KEEPER(void);
 void ActivateCROSS_KEEPEREffect(void);
 unsigned char CanActivateCURIOUS_THE_LIGHTSWORN_DOMINION(void);
@@ -2008,10 +2006,6 @@ FAILED:
   }
   if (gMonEffect.id == ARMED_NEOS) {
     ActivateARMED_NEOSEffect();
-    return;
-  }
-  if (gMonEffect.id == CELESTIA_LIGHTSWORN_ANGEL) {
-    ActivateCELESTIA_LIGHTSWORN_ANGELEffect();
     return;
   }
   if (gMonEffect.id == CROSS_KEEPER) {

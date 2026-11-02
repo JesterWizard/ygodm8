@@ -77,8 +77,10 @@ class ManifestTests(unittest.TestCase):
         ])
 
     def test_both_entries_are_the_last_scripts(self):
+        # TS2 appends Moister Creature and Celestia after them (the last two).
         scripts = json.loads(_read(MANIFEST))["scripts"]
-        self.assertEqual([s["cardId"] for s in scripts[-2:]], ["MILUS_RADIANT", "MUKA_MUKA"])
+        self.assertEqual([s["cardId"] for s in scripts[-4:]],
+                         ["MILUS_RADIANT", "MUKA_MUKA", "MOISTER_CREATURE", "CELESTIA_LIGHTSWORN_ANGEL"])
 
     def test_popup_texts_are_the_approved_pages(self):
         cards = {c["card_const"]: c for c in json.loads(_read(CARD_MANIFEST))["cards"]}
@@ -97,7 +99,7 @@ class GeneratedTests(unittest.TestCase):
         text = _read(TABLE_INC)
         self.assertIn("static const struct EffectScriptStep sMILUS_RADIANTSteps[]", text)
         self.assertIn("{ EFFECT_SCRIPT_SK_STAT_DELTA, EFFECT_WHO_BOTH, EFFECT_STAT_DELTA_ATK, 0, 500, 173 },", text)
-        self.assertIn("{ EFFECT_SCRIPT_SK_STAT_DELTA, EFFECT_WHO_BOTH, EFFECT_STAT_DELTA_ATK, 0, -400, 25 },", text)
+        self.assertIn("{ EFFECT_SCRIPT_SK_STAT_DELTA, EFFECT_WHO_BOTH, EFFECT_STAT_DELTA_ATK, 0, -400, 26 },", text)
 
     def test_muka_steps_are_generated(self):
         text = _read(TABLE_INC)
@@ -113,7 +115,7 @@ class GeneratedTests(unittest.TestCase):
                                    r"    EffectCond_SkelPermanent,\n", msg=card)
 
     def test_registry_count_includes_both(self):
-        self.assertIn("#define EFFECT_REGISTRY_COUNT 503", _read(REGISTRY_INC))
+        self.assertIn("#define EFFECT_REGISTRY_COUNT 505", _read(REGISTRY_INC))
 
 
 class LegacyRemovedTests(unittest.TestCase):
@@ -138,9 +140,9 @@ class LegacyRemovedTests(unittest.TestCase):
 
 
 class TallyAndProgressTests(unittest.TestCase):
-    def test_tally_rows_removed_and_total_is_866(self):
+    def test_tally_rows_removed_and_total_is_864(self):
         tally = _read(TALLY_MD)
-        self.assertIn("- `866` effects", tally)
+        self.assertIn("- `864` effects", tally)
         self.assertIsNone(re.search(r"`Milus Radiant`", tally))
         self.assertIsNone(re.search(r"`Muka Muka`", tally))
 
@@ -154,8 +156,9 @@ class TallyAndProgressTests(unittest.TestCase):
 class LayoutTests(unittest.TestCase):
     def test_layouts_57_and_58_are_declared_titled_and_appended(self):
         names = re.findall(r"MECHANICS_TUTORIAL_ENTRY\((\w+),", _read(MECH_TABLE))
-        self.assertEqual(names[-2:], ["sScreenshotLayout_MilusRadiant", "sScreenshotLayout_MukaMuka"])
-        self.assertEqual(len(names), 58)
+        # TS2 appends layouts 59 to 62 after them (the last four entries).
+        self.assertEqual(names[-6:-4], ["sScreenshotLayout_MilusRadiant", "sScreenshotLayout_MukaMuka"])
+        self.assertEqual(len(names), 62)  # TS2 appends layouts 59 to 62 (was 58)
         for name in ("MilusRadiant", "MukaMuka"):
             self.assertIn(f"extern const struct TimedDuelLayout sScreenshotLayout_{name};", _read(LAYOUTS_H))
             self.assertIn(f"static const u8 sShot_Title_{name}[] APPEND_RODATA", _read(MECH_SCRIPTS))

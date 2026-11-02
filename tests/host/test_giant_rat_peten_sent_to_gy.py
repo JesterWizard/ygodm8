@@ -146,7 +146,7 @@ class GiantRatPetenSentToGyTests(unittest.TestCase):
 
     def test_tally_rows_removed_and_total_is_868(self):
         tally = _read(TALLY_MD)
-        self.assertIn("- `866` effects", tally)
+        self.assertIn("- `864` effects", tally)
         self.assertIsNone(re.search(r"`Giant Rat`", tally))
         self.assertIsNone(re.search(r"`Peten The Dark Clown`", tally))
 
