@@ -158,7 +158,7 @@ class FusionSummonCTests(unittest.TestCase):
         self.assertIsNotNone(match)
         body = re.sub(r"/\*.*?\*/", "", match.group(1), flags=re.S)
         names = re.findall(r"\b(EFFECT_SCRIPT_[A-Z0-9_]+)\b", body)
-        self.assertEqual(names[-7:-5], ["EFFECT_SCRIPT_SK_CHANGE_LP_PER_COUNT", "EFFECT_SCRIPT_SK_FUSION_SUMMON"])  # B2 appends SK_EQUIP last
+        self.assertEqual(names[-8:-6], ["EFFECT_SCRIPT_SK_CHANGE_LP_PER_COUNT", "EFFECT_SCRIPT_SK_FUSION_SUMMON"])  # B2 appends SK_EQUIP last
         self.assertEqual(names.count("EFFECT_SCRIPT_SK_FUSION_SUMMON"), 1)
 
     def test_c_op_case_exists_and_is_wired(self):

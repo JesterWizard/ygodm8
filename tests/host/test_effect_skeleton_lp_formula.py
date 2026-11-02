@@ -196,12 +196,12 @@ class TestCSourceAndHeaders(unittest.TestCase):
         names = [line.strip().rstrip(",").split("=")[0].strip() for line in enum.splitlines()
                  if line.strip() and not line.strip().startswith("/*") and not line.strip().startswith("*")]
         names = [n for n in names if n.startswith("EFFECT_SCRIPT_")]
-        self.assertEqual(names[-4], "EFFECT_SCRIPT_SK_SKIP_DRAW_PHASE")
-        self.assertEqual(names[-3:-1], ["EFFECT_SCRIPT_SK_TAKE_CONTROL", "EFFECT_SCRIPT_SK_SWAP_CONTROL"])  # SDP1 appends SK_SKIP_DRAW_PHASE (last)
-        self.assertEqual(names[-5], "EFFECT_SCRIPT_SK_EQUIP")  # B1 appends SK_FUSION_SUMMON: now second to last
-        self.assertEqual(names[-6], "EFFECT_SCRIPT_SK_FUSION_SUMMON")  # B2: one op later (SK_EQUIP appended)
-        self.assertEqual(names[-7], "EFFECT_SCRIPT_SK_CHANGE_LP_PER_COUNT")
-        self.assertEqual(names[-8], "EFFECT_SCRIPT_SK_RETURN_TO_DECK")  # B2: one op later (SK_EQUIP appended)
+        self.assertEqual(names[-5], "EFFECT_SCRIPT_SK_SKIP_DRAW_PHASE")
+        self.assertEqual(names[-4:-2], ["EFFECT_SCRIPT_SK_TAKE_CONTROL", "EFFECT_SCRIPT_SK_SWAP_CONTROL"])  # SDP1 appends SK_SKIP_DRAW_PHASE (last)
+        self.assertEqual(names[-6], "EFFECT_SCRIPT_SK_EQUIP")  # B1 appends SK_FUSION_SUMMON: now second to last
+        self.assertEqual(names[-7], "EFFECT_SCRIPT_SK_FUSION_SUMMON")  # B2: one op later (SK_EQUIP appended)
+        self.assertEqual(names[-8], "EFFECT_SCRIPT_SK_CHANGE_LP_PER_COUNT")
+        self.assertEqual(names[-9], "EFFECT_SCRIPT_SK_RETURN_TO_DECK")  # B2: one op later (SK_EQUIP appended)
 
     def test_lp_attacker_constant_is_defined_after_last_card(self):
         text = _read(SKELETON_H)

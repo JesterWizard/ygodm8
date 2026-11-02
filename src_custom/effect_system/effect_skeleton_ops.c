@@ -6,6 +6,7 @@
 #include "duel_helpers.h"
 #include "duel_status.h"
 #include "effect_atk_scale.h"
+#include "effect_stat_delta.h"
 #include "effect_events.h"
 #include "effect_name_lock.h"
 #include "effect_skip_draw.h"
@@ -2172,6 +2173,137 @@ static enum DuelActionResult AttackerStep(const struct EffectScriptStep *step, c
   }
 }
 
+/* The ATK scale helpers (defined in the ATK scale section below) that the stat delta op also uses. */
+static u8 AtkScaleTargetMatches(const struct DuelCard *zone, const struct EffectScriptStep *step,
+                                const struct EffectRunCtx *run);
+static u16 CountAtkScaleTargetsForWho(const struct EffectScriptStep *step, const struct EffectRunCtx *run);
+
+/* ---- stat delta (SK_STAT_DELTA) ---------------------------------------------------------- */
+
+/* this_card: the source, when it is a face-up monster on the field (a monster cell). NULL otherwise. Counts only. */
+static struct DuelCard *StatDeltaSourceMonster(const struct EffectRunCtx *run)
+{
+  struct DuelCard *source = run->source;
+
+  if (source == NULL || source->id == CARD_NONE || source->id != run->cardId)
+    return NULL;
+  if (GetTypeGroup(source->id) != TYPE_GROUP_MONSTER || !SourceOnField(run))
+    return NULL;
+  if (!EffectZone_IsFaceUpForEffects(source) || !EffectStatDelta_IsMonsterCell(source))
+    return NULL;
+  return source;
+}
+
+/* The amount of one change: s0, times the count of the PER zone (SCAN only, counted when the scan runs). */
+static s32 StatDeltaTotal(const struct EffectScriptStep *step, const struct EffectRunCtx *run)
+{
+  s32 total = step->s0;
+  u16 count = 0;
+  u8 who = step->a2 & EFFECT_STAT_DELTA_PER_WHO_MASK;
+  u8 zone = (step->a2 >> EFFECT_STAT_DELTA_PER_ZONE_SHIFT) & 0x07;
+  u8 n;
+  u8 i;
+
+  if (!(step->a1 & EFFECT_STAT_DELTA_PER))
+    return total;
+  n = WhoCount(who);
+  for (i = 0; i < n; i++)
+    count += CountZonesFor(WhoDuelistAt(who, i, run->controller), zone, step->filter, run, 0);
+  return total * (s32)count;
+}
+
+/* Stores one change on zone: SCAN into the scan arrays, LASTING ATK into the ATK scale store and LASTING DEF into its own. */
+static void StatDeltaApplyTo(struct DuelCard *zone, const struct EffectScriptStep *step, s32 total)
+{
+  u8 stat = step->a1 & EFFECT_STAT_DELTA_STAT_MASK;
+  s32 atk = (stat & EFFECT_STAT_DELTA_ATK) ? total : 0;
+  s32 def = (stat & EFFECT_STAT_DELTA_DEF) ? total : 0;
+
+  if (step->a1 & EFFECT_STAT_DELTA_LASTING) {
+    EffectAtkScale_AddDelta(zone, atk);
+    EffectStatDelta_AddLastingDef(zone, def);
+  } else {
+    EffectStatDelta_AddScan(zone, atk, def);
+  }
+}
+
+/* The face-up monsters of one duelist that match the step's filter get the change. Returns how many matched. */
+static u16 StatDeltaForDuelist(u8 duelist, const struct EffectScriptStep *step, const struct EffectRunCtx *run, s32 total)
+{
+  struct SkPick picks[SK_MAX_PICKS];
+  u16 matched = 0;
+  u8 n;
+  u8 i;
+
+  n = BuildPicks(duelist, EFFECT_ZONE_MONSTERS, picks);
+  for (i = 0; i < n; i++) {
+    if (!AtkScaleTargetMatches(picks[i].zone, step, run))
+      continue;
+    StatDeltaApplyTo(picks[i].zone, step, total);
+    matched++;
+  }
+  return matched;
+}
+
+/* SK_STAT_DELTA (layout: effect_skeleton.h). A SCAN step always passes (it re-runs in every permanent scan, so an empty
+ * target is simply a zero delta). A LASTING step with no matching monster is NO_TARGET. Refreshes the stat overlays once; the
+ * gfx only for LASTING (a SCAN runs inside the permanent scan, which updates the gfx itself). */
+static enum DuelActionResult StatDeltaOp(const struct EffectScriptStep *step, const struct EffectRunCtx *run)
+{
+  u8 stat = step->a1 & EFFECT_STAT_DELTA_STAT_MASK;
+  u8 lasting = (step->a1 & EFFECT_STAT_DELTA_LASTING) != 0;
+  u8 thisCard = (step->a1 & EFFECT_STAT_DELTA_THIS_CARD) != 0;
+  u8 perCount = (step->a1 & EFFECT_STAT_DELTA_PER) != 0;
+  u8 perWho = step->a2 & EFFECT_STAT_DELTA_PER_WHO_MASK;
+  u8 perZone = (step->a2 >> EFFECT_STAT_DELTA_PER_ZONE_SHIFT) & 0x07;
+  s32 total;
+  u16 matched = 0;
+  u8 i;
+  struct DuelCard *zone;
+
+  if (stat == 0 || step->s0 == 0 || step->s0 < -EFFECT_STAT_DELTA_AMOUNT_MAX || step->s0 > EFFECT_STAT_DELTA_AMOUNT_MAX)
+    return DUEL_ACTION_INVALID;
+  if (perCount && lasting)
+    return DUEL_ACTION_INVALID;
+  if (perCount && (perWho > EFFECT_WHO_BOTH || perZone > EFFECT_ZONE_GRAVEYARD || perZone == EFFECT_ZONE_DECK))
+    return DUEL_ACTION_INVALID;
+  if (thisCard && step->a0 != EFFECT_WHO_SELF)
+    return DUEL_ACTION_INVALID;
+  if (!thisCard && step->a0 > EFFECT_WHO_BOTH)
+    return DUEL_ACTION_INVALID;
+
+  total = StatDeltaTotal(step, run);
+  if (thisCard) {
+    zone = StatDeltaSourceMonster(run);
+    if (zone != NULL) {
+      StatDeltaApplyTo(zone, step, total);
+      matched = 1;
+    }
+  } else {
+    for (i = 0; i < WhoCount(step->a0); i++)
+      matched += StatDeltaForDuelist(WhoDuelistAt(step->a0, i, run->controller), step, run, total);
+  }
+
+  Duel_RefreshMonsterStatOverlays();
+  if (lasting && !gAiSimInBatch)
+    UpdateDuelGfxExceptField();
+  if (lasting && matched == 0)
+    return DUEL_ACTION_NO_TARGET;
+  return DUEL_ACTION_OK;
+}
+
+/* Gate of SK_STAT_DELTA. SCAN always passes. LASTING needs a face-up monster to change: the source (this_card) or a match of who. */
+static u8 StatDeltaStepHasTarget(const struct EffectScriptStep *step, const struct EffectRunCtx *run)
+{
+  if (!(step->a1 & EFFECT_STAT_DELTA_LASTING))
+    return TRUE;
+  if (step->a1 & EFFECT_STAT_DELTA_THIS_CARD)
+    return StatDeltaSourceMonster(run) != NULL;
+  if (step->a0 > EFFECT_WHO_BOTH)
+    return FALSE;
+  return CountAtkScaleTargetsForWho(step, run) > 0;
+}
+
 /* ---- "target": "EVENT" (ON_OPP_SUMMON entries) -------------------------------------- */
 
 /* The monster the event names (run->eventZone), while it still holds the card the event named. NULL otherwise, so a
@@ -2643,6 +2775,8 @@ u8 EffectSkeleton_StepHasTargetAfter(const struct EffectScriptStep *step, const 
     if (plain.a0 > EFFECT_WHO_BOTH)
       return FALSE;
     return CountAtkScaleTargetsForWho(&plain, run) > 0;
+  case EFFECT_SCRIPT_SK_STAT_DELTA:
+    return StatDeltaStepHasTarget(&plain, run);
   case EFFECT_SCRIPT_SK_CHANGE_LP_PER_COUNT:
     /* A row fires only with at least one counted card (the same count the step makes). */
     if (plain.a0 > EFFECT_WHO_OPP || plain.a2 > EFFECT_WHO_BOTH)
@@ -2943,13 +3077,13 @@ static enum DuelActionResult SwapControlOp(const struct EffectScriptStep *step, 
 u8 EffectSkeleton_IsSkeletonOp(u8 op)
 {
   /* The range DRAW..ATK_SCALE, then the ops appended after it: SK_RETURN_TO_DECK, SK_CHANGE_LP_PER_COUNT, SK_FUSION_SUMMON,
-   * SK_EQUIP, SK_SKIP_DRAW_PHASE, SK_TAKE_CONTROL, SK_SWAP_CONTROL and SK_BANISH_SELF_FROM_GY. SK_COIN (between ATK_SCALE and RETURN_TO_DECK) is run
+   * SK_EQUIP, SK_SKIP_DRAW_PHASE, SK_TAKE_CONTROL, SK_SWAP_CONTROL, SK_BANISH_SELF_FROM_GY and SK_STAT_DELTA. SK_COIN (between ATK_SCALE and RETURN_TO_DECK) is run
    * by the script runner, not here, so it is not listed. Every op appended after SK_ATK_SCALE must be listed here, or RunStep
    * returns DUEL_ACTION_INVALID for it (the bug SK_SKIP_DRAW_PHASE had until this list was extended).
    * tests/host/test_effect_skeleton_op_dispatch.py checks each enumerator against this function. */
   if (op == EFFECT_SCRIPT_SK_FUSION_SUMMON || op == EFFECT_SCRIPT_SK_EQUIP || op == EFFECT_SCRIPT_SK_SKIP_DRAW_PHASE
       || op == EFFECT_SCRIPT_SK_TAKE_CONTROL || op == EFFECT_SCRIPT_SK_SWAP_CONTROL
-      || op == EFFECT_SCRIPT_SK_BANISH_SELF_FROM_GY)
+      || op == EFFECT_SCRIPT_SK_BANISH_SELF_FROM_GY || op == EFFECT_SCRIPT_SK_STAT_DELTA)
     return TRUE;
   return (op >= EFFECT_SCRIPT_SK_DRAW && op <= EFFECT_SCRIPT_SK_ATK_SCALE) || op == EFFECT_SCRIPT_SK_RETURN_TO_DECK
       || op == EFFECT_SCRIPT_SK_CHANGE_LP_PER_COUNT;
@@ -3068,6 +3202,8 @@ static enum DuelActionResult RunStepBody(const struct EffectScriptStep *step, co
     if (wantsPick)
       return AtkScalePickOne(step, run, askPlayer);
     return AtkScaleOp(step, run);
+  case EFFECT_SCRIPT_SK_STAT_DELTA:
+    return StatDeltaOp(step, run);
   case EFFECT_SCRIPT_SK_NEGATE_ATTACK: {
     /* The attack was cancelled when its window opened (IsTrapTriggered TRUE, effect_trap_window.h). A negated attack uses up
      * the attacker's attack for the turn, so the attacker alone is locked for the rest of the turn (not its whole row, as the

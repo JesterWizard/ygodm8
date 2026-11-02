@@ -1020,6 +1020,15 @@ _kernel_malloc_ewram gHangmanSelf, 4
 @ each turn boundary (NameLock_OnTurnBoundary) and at duel start (NameLock_ResetDuelState). AI-backed (+4 bytes).
 _kernel_malloc_ewram_array gNameLockCardId, 4
 
+@ -- Stat deltas (SK_STAT_DELTA, src_custom/effect_system/effect_stat_delta.c) ------------------------------------------
+@ SCAN deltas: s16[2][MAX_ZONES_IN_ROW] per fixed monster cell, index 0 = PLAYER_MONSTER_ROW. Rebuilt by every permanent scan;
+@ zeroed where the scan clears its tempStages (EffectStatDelta_ResetScan) and when the cell is cleared. AI-backed (+0x28 bytes).
+_kernel_malloc_ewram_array gEffectScanAtkDelta, 0x14
+_kernel_malloc_ewram_array gEffectScanDefDelta, 0x14
+@ LASTING DEF deltas: s16[2][MAX_ZONES_IN_ROW] per fixed monster cell, cleared with the cell (LASTING ATK uses gEffectAtkScaleDelta).
+@ AI-backed (+0x14 bytes).
+_kernel_malloc_ewram_array gEffectLastingDefDelta, 0x14
+
 @ -- AI simulation effect-table backup (src_custom/ai_sim_effect_backup.c) ----------
 @ Saved by sub_800EE24__Replacement and restored by sub_800EE94__Replacement, once per candidate, so a simulated
 @ effect run does not change the real duel's effect tables. Layout (byte offsets in this order):
@@ -1045,6 +1054,7 @@ _kernel_malloc_ewram_array gNameLockCardId, 4
 @   then batch D state (remaining spell_effects, see the batch D block above): gGenerationNextLockedCardId 2, gInscriptionMode 1, gInscriptionTurnsLeft 1, gPhoenixMaxTargets 1, gPhoenixDestroyed 1, gPhoenixHighestAtk 2, gPhoenixPicking 1, gHarpiesHuntingGroundSummonController 1, gHystericSignPendingDuelistMask 1, gInfectedMailDirectAttackTarget 4, gInfectedMailDirectAttackTargetId 2, gInstantContactStampedCardIds 40, gInstantFusionStampedCardIds 40, gLevelTuningTarget 4, gLevelTuningTargetId 2, gLightBarrierNegated 2, gLightForceNegated 2, gLightForceSpecialSummonLocked 2, gMoltingEscapeBoostCells 20, gNepheReqRow 1, gNepheReqCol 1, gNepheReqSet 1, gNeutronBlastAttacksUsed 1, gNeutronBlastBlockOppEffects 1, gOverDestinyStampRow 1, gOverDestinyStampCol 1, gOverDestinyStampId 2, gPandemoniumSearchMaxLevel 2, gParallelWorldFusionSpecialSummonLock 1, gSecondCoinTossUsedPlayer 1, gSecondCoinTossUsedOpponent 1, gShiningSarcophagusSearchUsed 1, gSupremeKingsCastleBattleUsed 1, gHermosChosenFusion 2, gHermosRequiredType 1, gGazeStampRow 1, gGazeStampCol 1, gGazeStampId 2, gGazeStampTurnsLeft 1, gVipersStampRow 1, gVipersStampCol 1, gVipersStampId 2, gWeaponChangeSwapCells 20, gWeaponChangeClearOnEndedFixed 1.
 @   then batch E state (see the batch E block above): gHangmanSelf 4.
 @   then the name lock (see the name lock block above): gNameLockCardId 4.
-@ Total 0x3EC = 1004 bytes; the module asserts each size against these constants (tests/host).
-.set AI_SIM_EFFECT_BACKUP_BYTES, 0x3EC
+@   then the stat deltas (see the stat delta block above): gEffectScanAtkDelta 0x14, gEffectScanDefDelta 0x14, gEffectLastingDefDelta 0x14.
+@ Total 0x428 = 1064 bytes; the module asserts each size against these constants (tests/host).
+.set AI_SIM_EFFECT_BACKUP_BYTES, 0x428
 _kernel_malloc_ewram_array gAiSimEffectBackup, AI_SIM_EFFECT_BACKUP_BYTES

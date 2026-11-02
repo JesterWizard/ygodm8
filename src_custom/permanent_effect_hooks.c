@@ -16,6 +16,7 @@
 #include "imperial_order.h"
 #include "effect.h"
 #include "effect_skeleton.h"
+#include "effect_stat_delta.h"
 #include "effect_system.h"
 #include "arsenal_bug.h"
 #include "berserk_gorilla.h"
@@ -765,6 +766,7 @@ static void TryActivatingPermanentEffectsPostBoardScan(u8 aiSim)
       || TryAutoSummonTheWingedDragonOfRaSphereMode() == TRUE) {
     if (!aiSim)
       UpdateDuelGfxExceptField();
+    EffectStatDelta_ResetScan();
     ResetTempStagesForAllCards();
     EffectTurnStages_Reapply();
     CheckBoardForPermanentEffects__Hook(FALSE);
@@ -798,6 +800,7 @@ void TryActivatingPermanentEffects__Replacement(void) {
     if (HasActiveDynamicEquips())
       RecalculateAllDynamicEquips();
     gActiveEffect.turn = WhoseTurn();
+    EffectStatDelta_ResetScan();
     ResetTempStagesForFieldCards();
     EffectTurnStages_Reapply();
     needsRescan = AiSimFieldNeedsPermanentRescan();
@@ -823,6 +826,7 @@ void TryActivatingPermanentEffects__Replacement(void) {
     sub_80408BC();
     sub_802ADA4();
   }
+  EffectStatDelta_ResetScan();
   ResetTempStagesForAllCards();
   EffectTurnStages_Reapply();
   if (showScanner)

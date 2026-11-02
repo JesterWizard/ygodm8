@@ -166,7 +166,11 @@ enum EffectScriptStepOp {
   /* Cost of a GY_IGNITION entry: banish the owning card from its own Graveyard (run->gyFixed / run->gyIndex, the position the
    * guard found). No arguments. Fails (no target) when the card is no longer there or Necrovalley / Gravekeeper's Inscription
    * blocks the banish. Runs in effect_skeleton_ops.c (Duel_BanishGraveyardAtFixed). Appended after SK_SWAP_CONTROL. */
-  EFFECT_SCRIPT_SK_BANISH_SELF_FROM_GY
+  EFFECT_SCRIPT_SK_BANISH_SELF_FROM_GY,
+  /* Changes the ATK and/or DEF of face-up monsters by a signed amount (layout: effect_skeleton.h, SK_STAT_DELTA). SCAN
+   * (PERMANENT entries) is re-applied by every permanent scan; LASTING stays on the monster's cell until it leaves the field.
+   * Runs in effect_skeleton_ops.c (StatDeltaOp), stores in effect_stat_delta.c. Appended after SK_BANISH_SELF_FROM_GY. */
+  EFFECT_SCRIPT_SK_STAT_DELTA
 };
 
 /* card.h enum ordinals remapped by card_enums.h for FISH/REPTILE — use for wipes. */

@@ -159,6 +159,10 @@ extern u8 gWeaponChangeClearOnEndedFixed;
 extern struct DuelCard *gHangmanSelf;
 /* Name lock (effect_name_lock.c): one card id per fixed duelist, 4 bytes. */
 extern u16 gNameLockCardId[2];
+/* Stat deltas (SK_STAT_DELTA, effect_stat_delta.c): s16[2][MAX_ZONES_IN_ROW] each. */
+extern s16 gEffectScanAtkDelta[2][MAX_ZONES_IN_ROW];
+extern s16 gEffectScanDefDelta[2][MAX_ZONES_IN_ROW];
+extern s16 gEffectLastingDefDelta[2][MAX_ZONES_IN_ROW];
 
 #define AI_SIM_SIZE_ZONE_COUNTERS          0xA
 #define AI_SIM_SIZE_BINDINGS               0x64
@@ -312,6 +316,9 @@ extern u16 gNameLockCardId[2];
 #define AI_SIM_SIZE_WEAPON_CHANGE_CLEAR_ON_ENDED_FIXED 0x1
 #define AI_SIM_SIZE_HANGMAN_SELF 0x4
 #define AI_SIM_SIZE_NAME_LOCK_CARD_ID 0x4
+#define AI_SIM_SIZE_EFFECT_SCAN_ATK_DELTA 0x14
+#define AI_SIM_SIZE_EFFECT_SCAN_DEF_DELTA 0x14
+#define AI_SIM_SIZE_EFFECT_LASTING_DEF_DELTA 0x14
 
 static u8 *AiSimEffectBackupOut(u8 *cursor, const void *table, u32 size)
 {
@@ -489,6 +496,9 @@ void AiSimEffectBackup_Save(void)
   b = AiSimEffectBackupOut(b, &gWeaponChangeClearOnEndedFixed, AI_SIM_SIZE_WEAPON_CHANGE_CLEAR_ON_ENDED_FIXED);
   b = AiSimEffectBackupOut(b, &gHangmanSelf, AI_SIM_SIZE_HANGMAN_SELF);
   b = AiSimEffectBackupOut(b, gNameLockCardId, AI_SIM_SIZE_NAME_LOCK_CARD_ID);
+  b = AiSimEffectBackupOut(b, gEffectScanAtkDelta, AI_SIM_SIZE_EFFECT_SCAN_ATK_DELTA);
+  b = AiSimEffectBackupOut(b, gEffectScanDefDelta, AI_SIM_SIZE_EFFECT_SCAN_DEF_DELTA);
+  b = AiSimEffectBackupOut(b, gEffectLastingDefDelta, AI_SIM_SIZE_EFFECT_LASTING_DEF_DELTA);
 }
 
 void AiSimEffectBackup_Restore(void)
@@ -647,4 +657,7 @@ void AiSimEffectBackup_Restore(void)
   b = AiSimEffectBackupIn(b, &gWeaponChangeClearOnEndedFixed, AI_SIM_SIZE_WEAPON_CHANGE_CLEAR_ON_ENDED_FIXED);
   b = AiSimEffectBackupIn(b, &gHangmanSelf, AI_SIM_SIZE_HANGMAN_SELF);
   b = AiSimEffectBackupIn(b, gNameLockCardId, AI_SIM_SIZE_NAME_LOCK_CARD_ID);
+  b = AiSimEffectBackupIn(b, gEffectScanAtkDelta, AI_SIM_SIZE_EFFECT_SCAN_ATK_DELTA);
+  b = AiSimEffectBackupIn(b, gEffectScanDefDelta, AI_SIM_SIZE_EFFECT_SCAN_DEF_DELTA);
+  b = AiSimEffectBackupIn(b, gEffectLastingDefDelta, AI_SIM_SIZE_EFFECT_LASTING_DEF_DELTA);
 }

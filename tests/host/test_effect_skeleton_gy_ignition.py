@@ -165,8 +165,9 @@ class GeneratedTableTests(unittest.TestCase):
     def test_op_enum_appends_sk_banish_self_from_gy_last(self):
         names = [line.strip().rstrip(",") for line in _read(EFFECT_SCRIPTS_H).split("\n")
                  if line.strip().startswith("EFFECT_SCRIPT_SK_")]
-        self.assertEqual(names[-1], "EFFECT_SCRIPT_SK_BANISH_SELF_FROM_GY")
-        self.assertEqual(names[-2], "EFFECT_SCRIPT_SK_SWAP_CONTROL")
+        self.assertEqual(names[-1], "EFFECT_SCRIPT_SK_STAT_DELTA")  # SK_STAT_DELTA is appended after SK_BANISH_SELF_FROM_GY
+        self.assertEqual(names[-2], "EFFECT_SCRIPT_SK_BANISH_SELF_FROM_GY")
+        self.assertEqual(names[-3], "EFFECT_SCRIPT_SK_SWAP_CONTROL")
 
 
 class CSideTests(unittest.TestCase):
@@ -200,7 +201,7 @@ class CSideTests(unittest.TestCase):
         self.assertIn("if (gAiSimInBatch)", run)
         self.assertIn("Duel_BanishGraveyardAtFixed(run->gyFixed, run->gyIndex)", run)
         self.assertIn("case EFFECT_SCRIPT_SK_BANISH_SELF_FROM_GY:\n    /* The gate", ops)
-        self.assertIn("|| op == EFFECT_SCRIPT_SK_BANISH_SELF_FROM_GY)", ops)  # IsSkeletonOp
+        self.assertIn("|| op == EFFECT_SCRIPT_SK_BANISH_SELF_FROM_GY || op == EFFECT_SCRIPT_SK_STAT_DELTA)", ops)  # IsSkeletonOp
         self.assertIn("|| op == EFFECT_SCRIPT_SK_RETURN_TO_DECK || op == EFFECT_SCRIPT_SK_BANISH_SELF_FROM_GY;", ops)
 
     def test_gy_ignition_wrapper_falls_back_to_the_rows_and_has_the_ai_entry(self):

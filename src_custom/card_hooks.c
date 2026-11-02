@@ -22,6 +22,7 @@
 #include "h_heated_heart.h"
 #include "lemuria_the_forgotten_city.h"
 #include "effect_atk_scale.h"
+#include "effect_stat_delta.h"
 #include "necrovalley_temple.h"
 #include "the_a_forces.h"
 #include "unstable_evolution.h"
@@ -604,6 +605,7 @@ void ApplyFieldZoneStatsToCardInfo(struct DuelCard *zone)
     ApplyEvilHeroDarkestKnightOppAtkPenalty(zone);
     ApplyTheGrandJupiterEquipAtkBonus(zone);
     ApplyTheDespairUranusAtkBoost(zone);
+    ApplyEffectStatDeltasToCardInfo(zone);
     gSetFinalStatZone = NULL;
     Duel_EndFaceUpBackrowCache();
     return;
@@ -637,6 +639,7 @@ void ApplyFieldZoneStatsToCardInfo(struct DuelCard *zone)
 
   ApplyRiryokuAtkDeltaToCardInfo(zone);
   ApplyEffectAtkScaleToCardInfo(zone);
+  ApplyEffectStatDeltasToCardInfo(zone);
   ApplyPowerBondAtkBonusToCardInfo(zone);
   ApplyHeatedHeartAtkBonusToCardInfo(zone);
   ApplyGreatTornadoStatHalving(zone);
@@ -801,6 +804,7 @@ void SetFinalStat__Replacement(struct StatMod *ptr) {
     Duel_BeginFaceUpBackrowCache();
     ApplyRiryokuAtkDeltaToCardInfo(gSetFinalStatZone);
     ApplyEffectAtkScaleToCardInfo(gSetFinalStatZone);
+    ApplyEffectStatDeltasToCardInfo(gSetFinalStatZone);
     ApplyPowerBondAtkBonusToCardInfo(gSetFinalStatZone);
     ApplyHeatedHeartAtkBonusToCardInfo(gSetFinalStatZone);
     ApplyGreatTornadoStatHalving(gSetFinalStatZone);

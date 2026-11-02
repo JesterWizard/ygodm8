@@ -107,6 +107,25 @@ enum EffectPosition {
  * effects, by the controller for the rest of the turn (effect_name_lock.c). The runtime reads it in SearchFromDeck. */
 #define EFFECT_STEP_LOCK_NAME 0x01
 
+/* SK_STAT_DELTA layout (generator: _stat_delta_args; runtime: effect_skeleton_ops.c StatDeltaOp):
+ *   a0 = who (EFFECT_WHO_SELF / OPP / BOTH) of the monsters changed; ignored with THIS_CARD.
+ *   a1 = the stat (ATK, DEF or BOTH, bits 0-1) | LASTING (bit 2; clear = SCAN) | THIS_CARD (bit 3) | PER (bit 4).
+ *   a2 = with PER only: the counted duelist (a WHO value, bits 0-1) | the counted zone (EFFECT_ZONE_*, bits 2-4).
+ *   s0 = amount, signed (non-zero). filter = the step's filter index (the monsters changed; the counted cards with PER).
+ * SCAN: a continuous delta, rebuilt by every permanent scan (PERMANENT entries only). LASTING: a one-shot delta that stays on
+ * the monster's cell until it leaves the field (ClearZone). */
+#define EFFECT_STAT_DELTA_ATK        0x01
+#define EFFECT_STAT_DELTA_DEF        0x02
+#define EFFECT_STAT_DELTA_BOTH       0x03
+#define EFFECT_STAT_DELTA_STAT_MASK  0x03
+#define EFFECT_STAT_DELTA_LASTING    0x04
+#define EFFECT_STAT_DELTA_THIS_CARD  0x08
+#define EFFECT_STAT_DELTA_PER        0x10
+#define EFFECT_STAT_DELTA_PER_ZONE_SHIFT 2
+#define EFFECT_STAT_DELTA_PER_WHO_MASK   0x03
+/* The largest |amount| the manifest may give (the generator); a PER total is clamped to s16 when it is stored (effect_stat_delta.c). */
+#define EFFECT_STAT_DELTA_AMOUNT_MAX 5000
+
 /* s0 of SK_TAKE_CONTROL (until): the monster stays with its new controller, or goes back to the side it was taken from at
  * the End Phase (effect_skeleton_control.c). */
 #define EFFECT_TAKE_PERMANENT 0

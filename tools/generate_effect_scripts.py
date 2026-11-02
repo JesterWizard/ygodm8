@@ -113,6 +113,7 @@ OP_ENUM = {
     "SK_TAKE_CONTROL": "EFFECT_SCRIPT_SK_TAKE_CONTROL",
     "SK_SWAP_CONTROL": "EFFECT_SCRIPT_SK_SWAP_CONTROL",
     "SK_BANISH_SELF_FROM_GY": "EFFECT_SCRIPT_SK_BANISH_SELF_FROM_GY",
+    "SK_STAT_DELTA": "EFFECT_SCRIPT_SK_STAT_DELTA",
 }
 
 # Legacy ops take only these step keys; skeleton ops take the keys in SKELETON_SPECS.
@@ -412,6 +413,12 @@ SKELETON_SPECS = {
     # Cost of a GY_IGNITION entry only (_check_gy_ignition): banish the owning card from its own Graveyard. No arguments; the
     # first step, at most one. Runs in effect_skeleton_ops.c (BanishSelfFromGraveyard).
     "SK_BANISH_SELF_FROM_GY": {"keys": set(), "required": set(), "filter": False},
+    # Signed ATK / DEF change of face-up monsters (encoded by _stat_delta_args; layout in effect_skeleton.h, SK_STAT_DELTA).
+    # stat ATK / DEF / BOTH, amount (non-zero, -5000..5000), mode SCAN (PERMANENT entries: re-applied by every scan) or LASTING
+    # (other entries: stays until the monster leaves the field). who SELF / OPP / BOTH and filter pick the monsters; this_card
+    # (true) takes the source monster instead (no who, no filter). per {who, zone}: multiply by that count (SCAN only).
+    "SK_STAT_DELTA": {"keys": {"stat", "amount", "mode", "who", "filter", "this_card", "per"},
+                      "required": {"stat", "amount", "mode"}, "filter": True},
 }
 
 # SK_CHANGE_LP_PER_COUNT: who (a0) is one duelist; count_who (a2) is a WHO value (BOTH counts both duelists).
@@ -1796,6 +1803,77 @@ def _skip_draw_args(step: dict, card_id: str, trigger: Optional[str]) -> tuple[s
     return _enum_value(WHO_ENUM, step["who"], "who", where), "0", str(count), "0", "0"
 
 
+# SK_STAT_DELTA (layout in effect_skeleton.h): stat, mode and per are names here; the numbers are the C flags.
+STAT_DELTA_STAT = {"ATK": "EFFECT_STAT_DELTA_ATK", "DEF": "EFFECT_STAT_DELTA_DEF", "BOTH": "EFFECT_STAT_DELTA_BOTH"}
+STAT_DELTA_MODES = ("SCAN", "LASTING")
+STAT_DELTA_WHO = ("SELF", "OPP", "BOTH")
+STAT_DELTA_PER_ZONES = ("MONSTERS", "SPELL_TRAP", "FIELD", "HAND", "GRAVEYARD")
+STAT_DELTA_AMOUNT_MAX = 5000
+
+
+def _stat_delta_args(step: dict, card_id: str, filters: FilterTable,
+                     trigger: Optional[str]) -> tuple[str, str, str, str, str]:
+    """(a0, a1, a2, s0, filter index) of SK_STAT_DELTA. The mode is checked against the entry: SCAN only in a PERMANENT entry
+    (re-applied by every scan), LASTING only in any other (a one-shot). per is SCAN only."""
+    where = f"scripts ({card_id}) SK_STAT_DELTA"
+    spec = SKELETON_SPECS["SK_STAT_DELTA"]
+    unknown = set(step) - {"op"} - spec["keys"]
+    if unknown:
+        raise SystemExit(f"{where}: unknown keys {sorted(unknown)}")
+    missing = spec["required"] - set(step)
+    if missing:
+        raise SystemExit(f"{where}: missing keys {sorted(missing)}")
+
+    stat = step["stat"]
+    if stat not in STAT_DELTA_STAT:
+        raise SystemExit(f"{where}: stat must be one of {sorted(STAT_DELTA_STAT)}, got {stat!r}")
+    amount = step["amount"]
+    if amount == 0:
+        raise SystemExit(f"{where}: amount must be non-zero")
+    amount = _int_in(amount, -STAT_DELTA_AMOUNT_MAX, STAT_DELTA_AMOUNT_MAX, "amount", where)
+    mode = step["mode"]
+    if mode not in STAT_DELTA_MODES:
+        raise SystemExit(f"{where}: mode must be SCAN or LASTING, got {mode!r}")
+    if mode == "SCAN" and trigger != "PERMANENT":
+        raise SystemExit(f"{where}: mode SCAN is only valid in a PERMANENT entry (it is re-applied by every scan); "
+                         f"use LASTING here")
+    if mode == "LASTING" and trigger == "PERMANENT":
+        raise SystemExit(f"{where}: mode LASTING is not valid in a PERMANENT entry (it would apply on every scan); "
+                         f"use SCAN here")
+    this_card = step.get("this_card", False)
+    if not isinstance(this_card, bool):
+        raise SystemExit(f"{where}: this_card must be true or false")
+    if this_card and ("who" in step or "filter" in step):
+        raise SystemExit(f"{where}: this_card takes no who or filter (it changes the source monster only)")
+    who = step.get("who", "SELF")
+    if not this_card and who not in STAT_DELTA_WHO:
+        raise SystemExit(f"{where}: who must be one of {list(STAT_DELTA_WHO)}, got {who!r}")
+
+    a1_parts = [STAT_DELTA_STAT[stat]]
+    if mode == "LASTING":
+        a1_parts.append("EFFECT_STAT_DELTA_LASTING")
+    if this_card:
+        a1_parts.append("EFFECT_STAT_DELTA_THIS_CARD")
+    a2 = "0"
+    if "per" in step:
+        if mode != "SCAN":
+            raise SystemExit(f"{where}: per is only for mode SCAN")
+        per = step["per"]
+        if not isinstance(per, dict) or set(per) != {"who", "zone"}:
+            raise SystemExit(f"{where}: per must be an object with exactly who and zone")
+        if per["who"] not in STAT_DELTA_WHO:
+            raise SystemExit(f"{where}: per who must be one of {list(STAT_DELTA_WHO)}, got {per['who']!r}")
+        if per["zone"] not in STAT_DELTA_PER_ZONES:
+            raise SystemExit(f"{where}: per zone must be one of {list(STAT_DELTA_PER_ZONES)}, got {per['zone']!r}")
+        a1_parts.append("EFFECT_STAT_DELTA_PER")
+        a2 = (f"({WHO_ENUM[per['who']]} | ({ZONE_ENUM[per['zone']]} << EFFECT_STAT_DELTA_PER_ZONE_SHIFT))")
+    a0 = WHO_ENUM[who] if not this_card else WHO_ENUM["SELF"]
+    filter_index = "0"
+    if "filter" in step and not this_card:
+        filter_index = str(filters.index_for(step["filter"], card_id))
+    return a0, " | ".join(a1_parts), a2, str(amount), filter_index
+
+
 def _skeleton_args(step: dict, card_id: str, filters: FilterTable,
                    trigger: Optional[str] = None) -> tuple[str, str, str, str, str]:
     """(a0, a1, a2, s0, filter index) for an SK_ step; enforces the per-op key table."""
@@ -1816,6 +1894,8 @@ def _skeleton_args(step: dict, card_id: str, filters: FilterTable,
         return _token_args(step, card_id, filters, trigger)
     if op == "SK_CHANGE_LP_PER_COUNT":
         return _change_lp_per_count_args(step, card_id, filters)
+    if op == "SK_STAT_DELTA":
+        return _stat_delta_args(step, card_id, filters, trigger)
     if op == "SK_FUSION_SUMMON":
         return _fusion_summon_args(step, card_id, filters)
     if op == "SK_EQUIP":
@@ -3606,6 +3686,91 @@ SEARCH_LOCK_REJECTS = [
 ]
 
 
+# SK_STAT_DELTA rejections: (entry, fragment of the SystemExit message).
+STAT_DELTA_REJECTS = [
+    ({"cardId": "SKELETON_SAMPLE", "kind": "SPELL",
+      "steps": [{"op": "SK_STAT_DELTA", "stat": "ATK", "amount": 500, "mode": "SCAN"}]},
+     "mode SCAN is only valid in a PERMANENT entry"),
+    ({"cardId": "SKELETON_SAMPLE", "kind": "SPELL", "trigger": "PERMANENT",
+      "steps": [{"op": "SK_STAT_DELTA", "stat": "DEF", "amount": -300, "mode": "LASTING"}]},
+     "mode LASTING is not valid in a PERMANENT entry"),
+    ({"cardId": "SKELETON_SAMPLE", "kind": "SPELL",
+      "steps": [{"op": "SK_STAT_DELTA", "stat": "ATK", "amount": 500, "mode": "LASTING",
+                 "per": {"who": "SELF", "zone": "HAND"}}]},
+     "per is only for mode SCAN"),
+    ({"cardId": "SKELETON_SAMPLE", "kind": "SPELL", "trigger": "PERMANENT",
+      "steps": [{"op": "SK_STAT_DELTA", "stat": "ATK", "amount": 500, "mode": "SCAN", "this_card": True,
+                 "who": "OPP"}]},
+     "this_card takes no who or filter"),
+    ({"cardId": "SKELETON_SAMPLE", "kind": "SPELL",
+      "steps": [{"op": "SK_STAT_DELTA", "stat": "ATK", "amount": 500, "mode": "LASTING", "this_card": True,
+                 "filter": {"card_kind": "MONSTER"}}]},
+     "this_card takes no who or filter"),
+    ({"cardId": "SKELETON_SAMPLE", "kind": "SPELL",
+      "steps": [{"op": "SK_STAT_DELTA", "stat": "ATK", "amount": 0, "mode": "LASTING"}]},
+     "amount must be non-zero"),
+    ({"cardId": "SKELETON_SAMPLE", "kind": "SPELL",
+      "steps": [{"op": "SK_STAT_DELTA", "stat": "ATK", "amount": 5001, "mode": "LASTING"}]},
+     "amount must be an integer in -5000..5000"),
+    ({"cardId": "SKELETON_SAMPLE", "kind": "SPELL",
+      "steps": [{"op": "SK_STAT_DELTA", "stat": "HP", "amount": 500, "mode": "LASTING"}]},
+     "stat must be one of"),
+    ({"cardId": "SKELETON_SAMPLE", "kind": "SPELL",
+      "steps": [{"op": "SK_STAT_DELTA", "stat": "ATK", "amount": 500, "mode": "TURN"}]},
+     "mode must be SCAN or LASTING"),
+    ({"cardId": "SKELETON_SAMPLE", "kind": "SPELL",
+      "steps": [{"op": "SK_STAT_DELTA", "stat": "ATK", "amount": 500, "mode": "LASTING", "who": "MINE"}]},
+     "who must be one of"),
+    ({"cardId": "SKELETON_SAMPLE", "kind": "SPELL", "trigger": "PERMANENT",
+      "steps": [{"op": "SK_STAT_DELTA", "stat": "ATK", "amount": 500, "mode": "SCAN",
+                 "per": {"who": "SELF", "zone": "DECK"}}]},
+     "per zone must be one of"),
+    ({"cardId": "SKELETON_SAMPLE", "kind": "SPELL",
+      "steps": [{"op": "SK_STAT_DELTA", "stat": "ATK", "amount": 500}]},
+     "missing keys ['mode']"),
+    ({"cardId": "MIRROR_WALL", "kind": "TRAP", "trigger": "TRAP_ON_ATTACK", "stays_on_field": True,
+      "steps": [{"op": "SK_STAT_DELTA", "stat": "ATK", "amount": 500, "mode": "LASTING", "target": "ATTACKER"}]},
+     "unknown keys ['target']"),
+]
+
+# SK_STAT_DELTA accepted shapes and the C row each renders to (a substring of the rendered table).
+STAT_DELTA_SAMPLES = [
+    ({"cardId": "SKELETON_SAMPLE", "kind": "SPELL", "trigger": "PERMANENT",
+      "steps": [{"op": "SK_STAT_DELTA", "stat": "BOTH", "amount": 500, "mode": "SCAN", "who": "BOTH",
+                 "filter": {"card_kind": "MONSTER"}}]},
+     "{ EFFECT_SCRIPT_SK_STAT_DELTA, EFFECT_WHO_BOTH, EFFECT_STAT_DELTA_BOTH, 0, 500, "),
+    ({"cardId": "SKELETON_SAMPLE", "kind": "SPELL", "trigger": "PERMANENT",
+      "steps": [{"op": "SK_STAT_DELTA", "stat": "ATK", "amount": -100, "mode": "SCAN",
+                 "per": {"who": "SELF", "zone": "HAND"}}]},
+     "{ EFFECT_SCRIPT_SK_STAT_DELTA, EFFECT_WHO_SELF, EFFECT_STAT_DELTA_ATK | EFFECT_STAT_DELTA_PER, "
+     "(EFFECT_WHO_SELF | (EFFECT_ZONE_HAND << EFFECT_STAT_DELTA_PER_ZONE_SHIFT)), -100, 0 }"),
+    ({"cardId": "SKELETON_SAMPLE", "kind": "SPELL",
+      "steps": [{"op": "SK_STAT_DELTA", "stat": "DEF", "amount": 300, "mode": "LASTING", "this_card": True}]},
+     "{ EFFECT_SCRIPT_SK_STAT_DELTA, EFFECT_WHO_SELF, EFFECT_STAT_DELTA_DEF | EFFECT_STAT_DELTA_LASTING | "
+     "EFFECT_STAT_DELTA_THIS_CARD, 0, 300, 0 }"),
+    ({"cardId": "SKELETON_SAMPLE", "kind": "SPELL",
+      "steps": [{"op": "SK_STAT_DELTA", "stat": "ATK", "amount": -500, "mode": "LASTING", "who": "OPP"}]},
+     "{ EFFECT_SCRIPT_SK_STAT_DELTA, EFFECT_WHO_OPP, EFFECT_STAT_DELTA_ATK | EFFECT_STAT_DELTA_LASTING, 0, -500, 0 }"),
+]
+
+
+def check_stat_delta() -> None:
+    """SK_STAT_DELTA: every rejected shape raises with its fragment; each accepted sample renders its C row."""
+    for entry, fragment in STAT_DELTA_REJECTS:
+        try:
+            render_scripts_table([entry], "in-memory SK_STAT_DELTA rejection")
+        except SystemExit as exc:
+            if fragment not in str(exc):
+                raise SystemExit(f"SK_STAT_DELTA {entry['steps']}: message {exc} lacks {fragment!r}")
+            continue
+        raise SystemExit(f"SK_STAT_DELTA {entry['steps']} was accepted; it must be rejected")
+    for entry, row in STAT_DELTA_SAMPLES:
+        text = render_scripts_table([entry], "in-memory SK_STAT_DELTA sample")
+        if row not in text:
+            raise SystemExit(f"SK_STAT_DELTA sample did not render {row!r}")
+    print(f"SK_STAT_DELTA ok ({len(STAT_DELTA_REJECTS)} rejections, {len(STAT_DELTA_SAMPLES)} samples)")
+
+
 def check_search_lock_name() -> None:
     """SK_SEARCH "lock_name": true renders the EFFECT_STEP_LOCK_NAME flag in a1; every other value or op is refused."""
     valid = {"cardId": "SKELETON_SAMPLE", "kind": "SPELL",
@@ -4546,6 +4711,9 @@ def check_skeleton_sample() -> int:
     # SK_TAKE_CONTROL and SK_SWAP_CONTROL: one sample each (check_control_rejections checks the rows).
     text += render_scripts_table([TAKE_CONTROL_SAMPLE], "in-memory take control sample")
     text += render_scripts_table([SWAP_CONTROL_SAMPLE], "in-memory swap control sample")
+    # SK_STAT_DELTA: its accepted shapes (check_stat_delta checks the rows and the rejections).
+    for stat_entry, _ in STAT_DELTA_SAMPLES:
+        text += render_scripts_table([stat_entry], "in-memory stat delta sample")
     missing = [c for c in OP_ENUM.values() if c.startswith("EFFECT_SCRIPT_SK_")
                and c not in text]
     if missing:
@@ -4608,6 +4776,7 @@ def check_skeleton_sample() -> int:
     check_control_rejections()
     check_gy_ignition()
     check_search_lock_name()
+    check_stat_delta()
     return 0
 
 
