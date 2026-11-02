@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `853` effects
+- `851` effects
 
 ## Tally
 
@@ -93,7 +93,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `turn_effects` | `Ectoplasmer` | `src_custom/spell_effects/ectoplasmer.c` |
 | `trap_effects` | `World Suppression` | `src_custom/trap_effects/world_suppression.c` |
 | `trap_effects` | `Self-Destruct Button` | `src_custom/trap_effects/self_destruct_button.c` |
-| `trap_effects` | `Solemn Wishes` | `src_custom/trap_effects/solemn_wishes.c` |
 | `trap_effects` | `Coffin Seller` | `src_custom/trap_effects/coffin_seller.c` |
 | `turn_effects` | `Imperial Order` | `src_custom/trap_effects/imperial_order.c` |
 | `trap_effects` | `Imperial Order` | `src_custom/trap_effects/imperial_order.c` |
@@ -168,7 +167,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `spell_effects` | `Allure Of Darkness` | `src_custom/spell_effects/allure_of_darkness.c` |
 | `activated_effects` | `Andro Sphinx` | `src_custom/activated_effects/andro_sphinx.c` |
 | `trap_effects` | `Anti Spell Fragrance` | `src_custom/trap_effects/anti_spell_fragrance.c` |
-| `trap_effects` | `Appropriate` | `src_custom/trap_effects/appropriate.c` |
 | `activated_effects` | `Apprentice Illusion Magician` | `src_custom/activated_effects/apprentice_illusion_magician.c` |
 | `trap_effects` | `Backfire` | `src_custom/trap_effects/backfire.c` |
 | `spell_effects` | `Backup Squad` | `src_custom/spell_effects/backup_squad.c` |

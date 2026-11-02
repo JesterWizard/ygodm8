@@ -2358,3 +2358,93 @@ const struct TimedDuelLayout sScreenshotLayout_MirageDragonNoTrap APPEND_RODATA 
   CARD_NONE,
 };
 
+/* PG6 Solemn Wishes (--layout 87): Solemn Wishes is Set in the player's backrow (board row 3, col 0). Pot of Greed is in the
+ * player's hand (hands[0], col 0). The player's Deck top is KURIBOH, then DARK_MAGICIAN (playerDeckTop). The player's Draw Phase
+ * is skipped in a layout, so Pot of Greed's two cards are the only draw. Both players at 8000 LP.
+ * Inputs: wait for the board; A closes the turn text; UP selects Solemn Wishes, A activates it at once (it stays face-up; A closes
+ * its text); DOWN to Pot of Greed, A activates it; A closes the texts. Expect Solemn Wishes face-up, the two cards (KURIBOH and
+ * DARK_MAGICIAN) in the hand, and 8000 -> 8500 once: Pot of Greed draws 2 cards in one draw action, so the gain is 500 once. */
+const struct TimedDuelLayout sScreenshotLayout_SolemnWishesPotOfGreed APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_SET(SOLEMN_WISHES), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_FACEUP(POT_OF_GREED), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+  { KURIBOH, DARK_MAGICIAN, CARD_NONE },
+};
+
+/* PG6 Appropriate, player side (--layout 88): Appropriate is Set in the player's backrow (board row 3, col 0). The AI has two Pot of
+ * Greed in its hand (hands[1], cols 0 and 1), no monsters, both players at 8000 LP. The player's Deck top is KURIBOH, then
+ * DARK_MAGICIAN (playerDeckTop), so an Appropriate draw shows in the player's hand. The player's Draw Phase is skipped in a layout.
+ * Inputs: end the turn (the keys the AI layouts use), then A through the AI turn. The AI's first Pot of Greed is an opponent's draw
+ * outside a Draw Phase: the player is asked "Activate effect?" (A on Yes) and Appropriate turns face-up without drawing ("Appropriate
+ * was activated."). The AI's second Pot of Greed is another such draw: Appropriate (face-up) draws the player 2 cards, KURIBOH and
+ * DARK_MAGICIAN, which are in the hand on the player's next turn. The AI's own Ameba then attacks for 300 (the player 8000 -> 7700),
+ * which the AI does on its own turn in every run. Declining the first prompt (DOWN, A) keeps Appropriate Set; the next draw asks again. */
+const struct TimedDuelLayout sScreenshotLayout_AppropriatePlayerSetAiPot APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_SET(APPROPRIATE), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_FACEUP(POT_OF_GREED), TD_FACEUP(POT_OF_GREED), TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+  { KURIBOH, DARK_MAGICIAN, CARD_NONE },
+};
+
+/* PG6 hand-refill freeze check (--layout 89): Protector of the Sanctuary is face-up in the player's monster row (board row 2, col 0),
+ * so the AI's draws outside its Draw Phase are refused (OPP_DRAW_ONLY_IN_DRAW_PHASE). The player has Card of Sanctity in hand; the AI
+ * has one card (KURIBOH). Both at 8000 LP. Inputs: A on Card of Sanctity to activate it. Card of Sanctity draws each side up to 5: the
+ * player's draws happen; the AI's refill is refused, so the AI's hand never grows. Expect the duel to go on (no freeze): the player's
+ * hand refills to 5 and the AI keeps its single card. */
+const struct TimedDuelLayout sScreenshotLayout_CardOfSanctityProtectorFreeze APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(PROTECTOR_OF_THE_SANCTUARY), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_FACEUP(CARD_OF_SANCTITY), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_FACEUP(KURIBOH), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+};
+

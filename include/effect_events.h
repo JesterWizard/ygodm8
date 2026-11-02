@@ -44,6 +44,11 @@ enum EffectEventId {
   /* A face-down (Set) monster was turned face-up: cardId / zone / fixedRow / col = the monster; controller = its duelist (fixed).
    * Emitted once per flip, after the flip (EffectEvent_EmitFlipped). Not in the AI simulation. */
   EFFECT_EVENT_ON_FLIP,
+  /* A player drew cards: one event per draw action, after the cards reached the hand (EffectEvent_EmitDraw). Emitted by
+   * Duel_DrawCards / Duel_DrawCardsUntilHandSize, the Draw Phase draw (duel_main_hooks.c) and Tethys (tethys_goddess_of_light.c).
+   * controller = the drawing duelist (fixed); param = cards drawn; cardId CARD_NONE, zone NULL. flags: EFFECT_EVENT_DRAW_IN_DRAW_PHASE.
+   * Not emitted in the AI simulation. */
+  EFFECT_EVENT_ON_DRAW,
   EFFECT_EVENT_COUNT
 };
 
@@ -69,6 +74,8 @@ enum EffectEventId {
 /* EFFECT_EVENT_ON_LP_LOSS / ON_LP_GAIN flags: the change was an effect's (a card effect's damage or gain, or a cost paid
  * through Duel_ChangeLp), not battle damage. Set for the loss of an effect damage action (ids 8 and 9). */
 #define EFFECT_EVENT_LP_EFFECT 0x01
+/* EFFECT_EVENT_ON_DRAW flags: the draw was the Draw Phase normal draw (a draw outside it does not have this bit). */
+#define EFFECT_EVENT_DRAW_IN_DRAW_PHASE 0x01
 
 #define EFFECT_EVENT_MAX_SUBSCRIBERS 32
 #define EFFECT_OPT_MAX_CARDS 48
@@ -106,6 +113,13 @@ void EffectEvent_EmitSummon(u16 cardId, struct DuelCard *zone, u8 modeBits);
  * fixed duelist whose LP changed; delta = the change (positive gain, negative loss); flags = EFFECT_EVENT_LP_EFFECT for an
  * effect loss. Not emitted in the AI simulation. */
 void EffectEvent_EmitLpChange(u8 fixedDuelist, s32 delta, u8 flags);
+/* ON_DRAW for one draw action of drawerFixedDuelist (count cards reached its hand). Nothing when count is 0, and not in the
+ * AI simulation. flags: EFFECT_EVENT_DRAW_IN_DRAW_PHASE for the Draw Phase normal draw. */
+void EffectEvent_EmitDraw(u8 drawerFixedDuelist, u8 count, u8 flags);
+/* Depth of skeleton ON_DRAW trigger runs (EffectOp_RunScript), and the card whose run is at that depth. The TRAP_ON_OPP_DRAW /
+ * TRAP_ON_MY_DRAW guards refuse at depth 2 or more, and when the trigger's own card is gDrawEventSourceCard. */
+extern u8 gDrawEventDepth;
+extern u16 gDrawEventSourceCard;
 /* Depth of skeleton LP trigger runs (EffectOp_RunScript), and the card whose run is at the current depth. The ON_LP_GAIN and
  * ON_EFFECT_DAMAGE guards refuse at depth 2 or more, and when the trigger's own card is gLpEventSourceCard. */
 extern u8 gLpEventDepth;

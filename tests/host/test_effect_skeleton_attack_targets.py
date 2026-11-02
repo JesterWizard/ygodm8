@@ -360,11 +360,11 @@ class TestAttackSourceChecks(unittest.TestCase):
                         hits.append(f"{rel}: {name}")
         self.assertEqual(hits, [])
 
-    def test_event_handler_reservation_covers_sixteen_events(self):
+    def test_event_handler_reservation_covers_seventeen_events(self):
         ram = _read(RAM_MAP)
-        self.assertIn("_kernel_malloc_ewram_array gEffectEventHandlers, 0x800", ram)  # S7b adds ON_FLIP (16 events)
-        self.assertIn("_kernel_malloc_ewram_array gEffectEventHandlerCounts, 16", ram)
-        self.assertIn("EFFECT_EVENT_COUNT(16) * EFFECT_EVENT_MAX_SUBSCRIBERS(32) * 4 = 2048", ram)
+        self.assertIn("_kernel_malloc_ewram_array gEffectEventHandlers, 0x880", ram)  # PG6 adds ON_DRAW (17 events)
+        self.assertIn("_kernel_malloc_ewram_array gEffectEventHandlerCounts, 17", ram)
+        self.assertIn("EFFECT_EVENT_COUNT(17) * EFFECT_EVENT_MAX_SUBSCRIBERS(32) * 4 = 2176", ram)
         self.assertIn("gEffectAtkBattleOnly, 0xA", ram)
 
 

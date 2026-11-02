@@ -412,8 +412,6 @@ unsigned IsTrapTriggered__Replacement(void) {
 
 /* ANTI_SPELL_FRAGRANCE trap effect */
   /* TODO: wire ANTI_SPELL_FRAGRANCE in trap dispatcher */
-/* APPROPRIATE trap effect */
-  /* TODO: wire APPROPRIATE in trap dispatcher */
 /* BACKFIRE trap effect */
   /* TODO: wire BACKFIRE in trap dispatcher */
 /* BREAK_THE_DESTINY trap effect */

@@ -35,6 +35,8 @@ enum EffectFlag {
   EFFECT_FLAG_ATTACK_AFTER_DAMAGE = 1 << 6, /* ON_ATTACKED rows with "timing": "AFTER_DAMAGE": run after the battle, not before it */
   EFFECT_FLAG_MANUAL_TRAP = 1 << 7, /* ACTIVATE row of kind TRAP: the player activates the Set trap from their backrow (TRAP_MANUAL_ACTIVATE); never offered in a trap window */
   EFFECT_FLAG_OPTIONAL = 1 << 8, /* trigger row with "optional": true (ON_* / GY_* / Standby): the controller may decline it before its cost. The player is asked (Duel_PromptTwoOption); the AI or a hidden text decides (effect_optional.c) */
+  EFFECT_FLAG_SET_COPY_ONLY = 1 << 9, /* TRAP_ON_OPP_DRAW / TRAP_ON_MY_DRAW rows with "copy": "SET": only a Set copy of the trap runs the row */
+  EFFECT_FLAG_FACE_UP_COPY_ONLY = 1 << 10, /* TRAP_ON_OPP_DRAW / TRAP_ON_MY_DRAW rows with "copy": "FACE_UP": only a face-up copy runs the row */
 };
 
 /* Most copies a per-copy row visits: both backrows and both monster rows of one side (5 + 5 zones). */

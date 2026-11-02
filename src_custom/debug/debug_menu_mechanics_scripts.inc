@@ -156,3 +156,6 @@ static const u8 sShot_Title_MaskOfRestrictSummon[] APPEND_RODATA = "Mask of Rest
 static const u8 sShot_Title_MaskOfRestrictArcherTribute[] APPEND_RODATA = "Mask of Restrict Archer tribute";
 static const u8 sShot_Title_MirageDragonAiMirrorForce[] APPEND_RODATA = "Mirage Dragon vs AI Mirror Force";
 static const u8 sShot_Title_MirageDragonNoTrap[] APPEND_RODATA = "Mirage Dragon control";
+static const u8 sShot_Title_SolemnWishesPotOfGreed[] APPEND_RODATA = "Solemn Wishes Pot of Greed";
+static const u8 sShot_Title_AppropriatePlayerSetAiPot[] APPEND_RODATA = "Appropriate (player) vs AI Pot";
+static const u8 sShot_Title_CardOfSanctityProtectorFreeze[] APPEND_RODATA = "Card of Sanctity vs Protector";

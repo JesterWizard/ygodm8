@@ -689,6 +689,82 @@ u8 EffectCond_SkelTrapDirectDamageTaken(struct EffectCtx *ctx)
   return TrapEventFor(ctx, ev->controller, FALSE);
 }
 
+/* ---- draw triggers (TRAP_ON_OPP_DRAW, TRAP_ON_MY_DRAW; ON_DRAW, EffectEvent_EmitDraw) ----------------------------
+ * One event per draw action; controller = the drawing duelist. The row's "copy" picks the copies it may run for: a SET row
+ * (EFFECT_FLAG_SET_COPY_ONLY) only a Set copy, a FACE_UP row (EFFECT_FLAG_FACE_UP_COPY_ONLY) only a face-up copy. The generator
+ * puts a FACE_UP row before a SET row of the same trigger, so a copy that the SET row turns face-up in this event is not counted
+ * by the FACE_UP row. The latch (gDrawEventDepth, gDrawEventSourceCard) refuses at depth 2 or more, and for the trap's own run. */
+static struct DuelCard *TrapDrawCopy(const struct Effect *e, u16 owner, u8 fixedDuelist, u8 copyIndex)
+{
+  u8 skip = copyIndex;
+  u8 col;
+  u8 row;
+
+  if (owner == CARD_NONE || fixedDuelist > DUEL_OPPONENT || Duel_IsCardActivationBlockedFor(fixedDuelist, owner))
+    return NULL;
+  row = BackrowTurnRowOf(fixedDuelist);
+  for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
+    struct DuelCard *zone = gTurnZones[row][col];
+    u8 faceUp;
+
+    if (zone == NULL || zone->id != owner)
+      continue;
+    faceUp = EffectZone_IsFaceUpForEffects(zone) ? TRUE : FALSE;
+    if ((e->flags & EFFECT_FLAG_SET_COPY_ONLY) && faceUp)
+      continue;
+    if ((e->flags & EFFECT_FLAG_FACE_UP_COPY_ONLY) && !faceUp)
+      continue;
+    if (skip == 0)
+      return zone;
+    skip--;
+  }
+  return NULL;
+}
+
+/* The trap copy a draw row runs for (the copy's zone, and the latch), or NULL. The guard runs the skeleton gate on it. */
+static struct DuelCard *TrapDrawZone(struct EffectCtx *ctx, u8 fixedDuelist)
+{
+  u16 owner = ctx->effect->cardId;
+
+  if (gDrawEventDepth >= 2)
+    return NULL;
+  if (gDrawEventDepth > 0 && owner == gDrawEventSourceCard)
+    return NULL;
+  return TrapDrawCopy(ctx->effect, owner, fixedDuelist, ctx->copyIndex);
+}
+
+/* TRAP_ON_OPP_DRAW: the opponent of the trap's controller drew outside a Draw Phase (the event has no DRAW_IN_DRAW_PHASE bit). */
+u8 EffectCond_SkelTrapOppDraw(struct EffectCtx *ctx)
+{
+  const struct EffectEvent *ev = ctx->event;
+  struct DuelCard *zone;
+
+  if (ev == NULL || ctx->effect == NULL || ev->type != EFFECT_EVENT_ON_DRAW || ev->controller > DUEL_OPPONENT)
+    return FALSE;
+  if (ev->flags & EFFECT_EVENT_DRAW_IN_DRAW_PHASE)
+    return FALSE;
+  zone = TrapDrawZone(ctx, OtherFixedDuelist(ev->controller));
+  if (zone == NULL)
+    return FALSE;
+  ctx->zone = zone;
+  return EffectCond_SkeletonGate(ctx);
+}
+
+/* TRAP_ON_MY_DRAW: the trap's controller drew, in any phase (the Draw Phase draw included). */
+u8 EffectCond_SkelTrapMyDraw(struct EffectCtx *ctx)
+{
+  const struct EffectEvent *ev = ctx->event;
+  struct DuelCard *zone;
+
+  if (ev == NULL || ctx->effect == NULL || ev->type != EFFECT_EVENT_ON_DRAW || ev->controller > DUEL_OPPONENT)
+    return FALSE;
+  zone = TrapDrawZone(ctx, ev->controller);
+  if (zone == NULL)
+    return FALSE;
+  ctx->zone = zone;
+  return EffectCond_SkeletonGate(ctx);
+}
+
 /* ---- LP triggers (ON_LP_GAIN, ON_EFFECT_DAMAGE) ----------------------------------------------
  * "who" (the generator picks the guard): the duelist whose LP changed, relative to the card's controller. SELF: the
  * controller's LP changed; OPP: the opponent's. So the card's side is the changed duelist (SELF) or the other one (OPP).

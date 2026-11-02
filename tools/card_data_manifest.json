@@ -15760,7 +15760,7 @@
       "type": "TYPE_TRAP",
       "color": "TRAP_CARD",
       "monsterEffect": 0,
-      "spellEffect": 0,
+      "spellEffect": 2,
       "trapEffect": 0,
       "cost": 150,
       "password": [3, 5, 3, 4, 6, 9, 6, 8],
@@ -15769,7 +15769,7 @@
         "pages": "Increase your Life Points by 500 points each time you draw a card (or cards)."
       },
       "effect_texts": {
-        "popup_1": "Each time you draw a card, gain 500 Life Points."
+        "popup_1": "Increase your Life Points by 500 points each time you draw a card (or cards)."
       }
     },
     {

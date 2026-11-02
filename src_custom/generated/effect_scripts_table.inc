@@ -1227,6 +1227,28 @@ static const struct EffectScriptStep sFATAL_ABACUSSteps[] __attribute__((section
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
+static const struct EffectScriptStep sSOLEMN_WISHESSteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sSOLEMN_WISHES_2Steps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_CHANGE_LP, EFFECT_WHO_SELF, 0, 0, 500, 0 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sAPPROPRIATESteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_DRAW, EFFECT_WHO_SELF, 0, 2, 0, 0 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sAPPROPRIATE_2Steps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
 static const struct EffectScriptStep sMIRROR_WALLSteps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_SK_ATK_SCALE, EFFECT_STEP_ATTACKER, EFFECT_ATK_HALF, 1, 0, 0 },
@@ -5102,6 +5124,54 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     NULL,
     1,
+    0,
+    0,
+  },
+  {
+    SOLEMN_WISHES,
+    EFFECT_KIND_TRAP,
+    ARRAY_COUNT(sSOLEMN_WISHESSteps),
+    sSOLEMN_WISHESSteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+    0,
+    0,
+    0,
+  },
+  {
+    SOLEMN_WISHES,
+    EFFECT_KIND_TRAP,
+    ARRAY_COUNT(sSOLEMN_WISHES_2Steps),
+    sSOLEMN_WISHES_2Steps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+    0,
+    0,
+    0,
+  },
+  {
+    APPROPRIATE,
+    EFFECT_KIND_TRAP,
+    ARRAY_COUNT(sAPPROPRIATESteps),
+    sAPPROPRIATESteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+    0,
+    0,
+    0,
+  },
+  {
+    APPROPRIATE,
+    EFFECT_KIND_TRAP,
+    ARRAY_COUNT(sAPPROPRIATE_2Steps),
+    sAPPROPRIATE_2Steps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+    0,
     0,
     0,
   },

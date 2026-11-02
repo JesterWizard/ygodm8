@@ -563,15 +563,6 @@
       "detail": "place Deck card on top after pick; Field subtype"
     },
     {
-      "cardId": "APPROPRIATE",
-      "era": "pregx",
-      "primary": "TRAP_TRIGGER_EXTRA",
-      "blocks": [
-        "TRAP_TRIGGER_EXTRA"
-      ],
-      "detail": "Trap on opp draw outside Draw Phase"
-    },
-    {
       "cardId": "ARMED_DRAGON_LV3",
       "era": "pregx",
       "primary": "SPECIAL_SUMMON_OPTIONS",
@@ -1654,15 +1645,6 @@
         "PROTECTION_RULES"
       ],
       "detail": "unaffected by opp Spell effects"
-    },
-    {
-      "cardId": "SOLEMN_WISHES",
-      "era": "pregx",
-      "primary": "TRAP_TRIGGER_EXTRA",
-      "blocks": [
-        "TRAP_TRIGGER_EXTRA"
-      ],
-      "detail": "trap on own draw"
     },
     {
       "cardId": "SOUL_EXCHANGE",
@@ -8070,6 +8052,18 @@
         "commit": "PG5",
         "cards_converted": [
           "THE_DARK_DOOR"
+        ]
+      },
+      {
+        "block": "TRAP_ON_DRAW",
+        "commit": "PG6",
+        "cards_converted": [
+          "APPROPRIATE",
+          "SOLEMN_WISHES"
+        ],
+        "known_gaps": [
+          "Skelengel's FLIP draw (vanilla EffectSkelengel, src/duel/monster_effects.c, live through the vanilla monster table) calls TryDrawingCard directly and emits no ON_DRAW, so Solemn Wishes and Appropriate do not see it.",
+          "The opening hand (InitBoard, code_803F02C_hooks.c, TryDrawingCard per slot) emits no ON_DRAW. It is not a draw action in play; deliberately not emitted."
         ]
       }
     ],

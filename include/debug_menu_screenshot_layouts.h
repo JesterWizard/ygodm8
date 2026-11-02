@@ -88,5 +88,8 @@ extern const struct TimedDuelLayout sScreenshotLayout_MaskOfRestrictSummon;
 extern const struct TimedDuelLayout sScreenshotLayout_MaskOfRestrictArcherTribute;
 extern const struct TimedDuelLayout sScreenshotLayout_MirageDragonAiMirrorForce;
 extern const struct TimedDuelLayout sScreenshotLayout_MirageDragonNoTrap;
+extern const struct TimedDuelLayout sScreenshotLayout_SolemnWishesPotOfGreed;
+extern const struct TimedDuelLayout sScreenshotLayout_AppropriatePlayerSetAiPot;
+extern const struct TimedDuelLayout sScreenshotLayout_CardOfSanctityProtectorFreeze;
 
 #endif // GUARD_DEBUG_MENU_SCREENSHOT_LAYOUTS_H

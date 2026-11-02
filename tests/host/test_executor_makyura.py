@@ -56,7 +56,6 @@ class TestExecutorMakyura(unittest.TestCase):
         source = read("src_custom/permanent_effects/executor_makyura.c")
         self.assertIn("ActivateJarOfGreedFromZone(originZone, ACTIVE_DUELIST)", source)
         self.assertIn("ActivateMakyuraContinuousTrap", source)
-        self.assertIn("case SOLEMN_WISHES:", source)
 
     def test_turn_state_reset(self):
         turn_hooks = read("src_custom/turn_effect_hooks.c")

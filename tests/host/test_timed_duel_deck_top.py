@@ -120,10 +120,11 @@ class TestLayouts(unittest.TestCase):
         self.assertNotIn("playerDeckTop", _layout_initializer("TheinenTheGreatSphinx"))
         self.assertNotIn("{ KURIBOH", _layout_initializer("TheinenTheGreatSphinx"))
 
-    def test_only_the_silent_and_horus_layouts_set_a_deck_top(self):
+    def test_only_the_allowlisted_layouts_set_a_deck_top(self):
         # Checked by name, not by count: the layouts that set a Deck top (playerDeckTop, a non-empty trailing
         # initializer) must be exactly the allowlist below. Silent Swordsman LV5 and Horus LV6 are the two the
         # Deck-top work added; the others were added later with their own Deck top (see each layout's comment).
+        # PG6: Solemn Wishes (Pot of Greed draws KURIBOH, DARK_MAGICIAN) and Appropriate (the same two cards).
         expected = {
             "SilentSwordsmanLv5",
             "HorusTheBlackFlameDragonLv6",
@@ -134,6 +135,8 @@ class TestLayouts(unittest.TestCase):
             "PetenTheDarkClown",
             "RedGadgetOptional",
             "KnightsTitleDarkMagicianKnight",
+            "SolemnWishesPotOfGreed",
+            "AppropriatePlayerSetAiPot",
         }
         text = _read(LAYOUTS_C)
         names = []

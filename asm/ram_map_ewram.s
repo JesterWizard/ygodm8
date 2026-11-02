@@ -495,6 +495,15 @@ _kernel_malloc_ewram gLpEventDepth, 1
 @ card is the trigger's own: a card never answers its own LP change.
 _kernel_malloc_ewram gLpEventSourceCard, 2
 
+@ -- Draw event latch (effect skeleton) -------------------------------------------
+
+@ Depth of skeleton ON_DRAW trigger runs (EffectOp_RunScript: a trigger on an ON_DRAW event holding its steps). The
+@ TRAP_ON_OPP_DRAW / TRAP_ON_MY_DRAW guards refuse at depth 2 or more.
+_kernel_malloc_ewram gDrawEventDepth, 1
+@ Card whose ON_DRAW trigger run is the one at the current depth (saved and restored around each run). The guards refuse when
+@ that card is the trigger's own: a card never answers the draws its own run made.
+_kernel_malloc_ewram gDrawEventSourceCard, 2
+
 @ -- Maju Garzett tribute capture ------------------------------------------------
 
 @ Great Maju Garzett tribute capture + per-cell atk/def/active (10 cells, 0x32 total).
@@ -606,9 +615,9 @@ _kernel_malloc_ewram gBuyShopPackView, 1
 _kernel_malloc_ewram_array gBuyShopPackStock, 16
 
 @ Effect data system Phase 3+: event subscribers + generic OPT card ids.
-@ Handlers: EFFECT_EVENT_COUNT(16) * EFFECT_EVENT_MAX_SUBSCRIBERS(32) * 4 = 2048
-_kernel_malloc_ewram_array gEffectEventHandlers, 0x800
-_kernel_malloc_ewram_array gEffectEventHandlerCounts, 16
+@ Handlers: EFFECT_EVENT_COUNT(17) * EFFECT_EVENT_MAX_SUBSCRIBERS(32) * 4 = 2176
+_kernel_malloc_ewram_array gEffectEventHandlers, 0x880
+_kernel_malloc_ewram_array gEffectEventHandlerCounts, 17
 @ OPT: EFFECT_OPT_MAX_CARDS(48) * u16 = 96
 _kernel_malloc_ewram_array gEffectOptUsedIds, 96
 _kernel_malloc_ewram gEffectOptUsedCount, 1

@@ -163,8 +163,8 @@ class EnumAndReservationTests(unittest.TestCase):
 
     def test_event_handler_reservation_covers_every_event(self):
         ram = RAM_MAP.read_text(encoding="utf-8")
-        self.assertRegex(ram, r"gEffectEventHandlers, 0x800\b")
-        self.assertRegex(ram, r"gEffectEventHandlerCounts, 16\b")
+        self.assertRegex(ram, r"gEffectEventHandlers, 0x880\b")
+        self.assertRegex(ram, r"gEffectEventHandlerCounts, 17\b")
 
     def test_registry_event_start_table_covers_the_new_event(self):
         registry = (ROOT / "src_custom" / "generated" / "effect_registry.inc").read_text(encoding="utf-8")

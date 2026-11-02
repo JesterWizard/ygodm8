@@ -1628,7 +1628,7 @@
     .type = TYPE_TRAP,
     .color = TRAP_CARD,
     .monsterEffect = 0,
-    .spellEffect = 0,
+    .spellEffect = 2,
     .trapEffect = 0,
     .password = {3, 5, 3, 4, 6, 9, 6, 8},
     .description = gDescription_SolemnWishes,

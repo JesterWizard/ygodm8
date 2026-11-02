@@ -123,7 +123,6 @@ static u8 TrapNeedsMakyuraContinuousFlip(u16 trapId)
 {
   switch (trapId) {
   case ROYAL_DECREE:
-  case SOLEMN_WISHES:
   case SKILL_DRAIN:
   case MASK_OF_RESTRICT:
   case ULTIMATE_OFFERING:

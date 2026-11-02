@@ -170,3 +170,9 @@
                            sShot_Title_MirageDragonAiMirrorForce, NULL, NULL, CARD_NONE)
   MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_MirageDragonNoTrap, DUELIST_TRISTAN_092,
                            sShot_Title_MirageDragonNoTrap, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_SolemnWishesPotOfGreed, DUELIST_TRISTAN_092,
+                           sShot_Title_SolemnWishesPotOfGreed, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_AppropriatePlayerSetAiPot, DUELIST_TRISTAN_092,
+                           sShot_Title_AppropriatePlayerSetAiPot, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_CardOfSanctityProtectorFreeze, DUELIST_TRISTAN_092,
+                           sShot_Title_CardOfSanctityProtectorFreeze, NULL, NULL, CARD_NONE)

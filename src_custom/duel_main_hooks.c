@@ -203,6 +203,7 @@ static bool8 RunDuelTurnLoop(void) {
 
   while (1) {
     unsigned char turn;
+    u8 drawnThisPhase = 0;
 
     BeginDuelBoardTurn();
     turn = WhoseTurn();
@@ -257,11 +258,16 @@ static bool8 RunDuelTurnLoop(void) {
     } else if (SixCardHand_HasDrawRoom(turn)
                || NumEmptyZonesInRow(gTurnZones[ACTIVE_DUELIST_HAND]) > 0) {
       BeginDrawPhaseNormalDraws();
-      if (SixCardHand_HasDrawRoom(turn))
+      if (SixCardHand_HasDrawRoom(turn)) {
+        u8 drawnBefore = gDuelDecks[turn].cardsDrawn;
+
         TryDrawingCard(turn);
+        drawnThisPhase = (u8)(gDuelDecks[turn].cardsDrawn - drawnBefore);
+      }
       EndDrawPhaseNormalDraws();
       if (IsDuelOver() == TRUE)
         return TRUE;
+      EffectEvent_EmitDraw(turn, drawnThisPhase, EFFECT_EVENT_DRAW_IN_DRAW_PHASE);
       PlayMusic(SFX_DRAW_CARD);
       if (turn == DUEL_PLAYER && gRuntimeConfig.move_cursor_to_hand_on_draw == TRUE) {
         gDuelCursor.currentY = PLAYER_HAND;

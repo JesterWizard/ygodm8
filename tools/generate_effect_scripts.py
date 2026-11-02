@@ -555,6 +555,12 @@ TRIGGER_SPECS = {
     # picks the cards (the row's eventFilter). A copy never reacts to its own leaving.
     "TRAP_ON_CARD_SENT_TO_GY": TriggerSpec("TRAP", None, (("TRIGGER", "ON_SENT_TO_GY"),),
                                            "EffectCond_SkelTrapCardSentToGy", False),
+    # A draw action (EFFECT_EVENT_ON_DRAW, EffectEvent_EmitDraw): TRAP_ON_OPP_DRAW is the opponent's draw outside a Draw Phase,
+    # TRAP_ON_MY_DRAW the controller's draw in any phase. Both need stays_on_field and "copy" (DRAW_TRAP_TRIGGERS).
+    "TRAP_ON_OPP_DRAW": TriggerSpec("TRAP", None, (("TRIGGER", "ON_DRAW"),),
+                                    "EffectCond_SkelTrapOppDraw", False),
+    "TRAP_ON_MY_DRAW": TriggerSpec("TRAP", None, (("TRIGGER", "ON_DRAW"),),
+                                   "EffectCond_SkelTrapMyDraw", False),
     # Attack triggers (monsters): ON_ATTACK_DECLARED fires for the attacker, "event_filter" matches the attack target and
     # "target": "EVENT" is that target. ON_ATTACKED fires for the attacked monster; "timing" BEFORE (default) or AFTER_DAMAGE.
     "ON_ATTACK_DECLARED": TriggerSpec("MANIFEST", None, (("TRIGGER", "ON_ATTACK_DECLARED"),),
@@ -589,7 +595,13 @@ ATTACK_TIMINGS = ("BEFORE", "AFTER_DAMAGE")
 # only while the trap is face-up, so it needs stays_on_field.
 TRAP_EVENT_TRIGGERS = frozenset({"TRAP_ON_OPP_TURN_START", "TRAP_ON_MY_STANDBY", "TRAP_ON_OPP_SPELL",
                                  "TRAP_ON_BATTLE_DAMAGE_DEALT", "TRAP_ON_DIRECT_DAMAGE_TAKEN",
-                                 "TRAP_ON_DAMAGE_TAKEN", "TRAP_ON_ANY_SPELL", "TRAP_ON_CARD_SENT_TO_GY"})
+                                 "TRAP_ON_DAMAGE_TAKEN", "TRAP_ON_ANY_SPELL", "TRAP_ON_CARD_SENT_TO_GY",
+                                 "TRAP_ON_OPP_DRAW", "TRAP_ON_MY_DRAW"})
+# Draw trap triggers (ON_DRAW). "copy" is required: "SET" runs the row for a Set copy only (the activation, which turns the copy
+# face-up and keeps it, stays_on_field), "FACE_UP" for a face-up copy only (the reaction). A trigger may appear twice on one card
+# only with the two copies, and the FACE_UP entry must come first (check_draw_copies).
+DRAW_TRAP_TRIGGERS = frozenset({"TRAP_ON_OPP_DRAW", "TRAP_ON_MY_DRAW"})
+COPY_VALUES = {"SET": "EFFECT_FLAG_SET_COPY_ONLY", "FACE_UP": "EFFECT_FLAG_FACE_UP_COPY_ONLY"}
 # Trigger rows that take "event_filter": the card the event names must match it (the script's eventFilter).
 EVENT_FILTER_TRIGGERS = frozenset({"TRAP_ON_CARD_SENT_TO_GY", "ON_ATTACK_DECLARED"})
 # "target": "ATTACKER" is read from the attack window (TRAP_ON_ATTACK) or from the battle-damage event that names the
@@ -637,10 +649,13 @@ OPTIONAL_TRIGGERS = frozenset(t for t in TRIGGER_SPECS if t.startswith("ON_")) |
 
 
 def _check_optional_row(s: dict, trigger: str, where: str) -> None:
-    """"optional" (a trigger entry): must be exactly true, and only on a row in OPTIONAL_TRIGGERS."""
+    """"optional" (a trigger entry): must be exactly true, and only on a row in OPTIONAL_TRIGGERS, or on the SET copy of a draw
+    trap (the Set Trap's activation: the player is asked, as an ON_* row is)."""
     if s["optional"] is not True:
         raise SystemExit(f"{where}: optional must be true (leave the key out for a row that always runs), "
                          f"got {s['optional']!r}")
+    if trigger in DRAW_TRAP_TRIGGERS and s.get("copy") == "SET":
+        return
     if trigger not in OPTIONAL_TRIGGERS:
         raise SystemExit(f"{where}: optional is only for the rows that fire on their own {sorted(OPTIONAL_TRIGGERS)}; "
                          f"{trigger} is the player's own choice (an activation, IGNITION, PERMANENT or a Trap window) "
@@ -650,7 +665,7 @@ def _check_optional_row(s: dict, trigger: str, where: str) -> None:
 # Keys only a trigger entry may use.
 TRIGGER_ONLY_KEYS = frozenset({"trigger", "opt", "optional", "show_text", "stays_on_field", "fires_without_target",
                                "event_filter", "timing", "while", "summon_mode", "who", "from", "cause",
-                               "tributes", "tributed_filter"})
+                               "tributes", "tributed_filter", "copy"})
 
 # "summon_mode" (ON_SUMMON and ON_OPP_SUMMON only): the row fires only for a summon of that mode. Each value is an
 # EFFECT_SUMMON_* bit (include/effect_events.h); ev.flags holds the bits of the summon. A row with no key fires for any summon.
@@ -2384,6 +2399,14 @@ def _expand_trigger_entry(s: dict, where: str) -> dict:
     if "stays_on_field" in s and trigger not in STAYS_ON_FIELD_TRIGGERS:
         raise SystemExit(f"{where}: stays_on_field is only for trigger ACTIVATE, TRAP_ON_ATTACK or a "
                          f"TRAP_ON_* trap event")
+    if "copy" in s and trigger not in DRAW_TRAP_TRIGGERS:
+        raise SystemExit(f"{where}: copy is only for {sorted(DRAW_TRAP_TRIGGERS)}, not {trigger}")
+    if trigger in DRAW_TRAP_TRIGGERS:
+        if s.get("copy") not in COPY_VALUES:
+            raise SystemExit(f"{where}: trigger {trigger} needs copy SET or FACE_UP (which copy of the trap runs the row), "
+                             f"got {s.get('copy')!r}")
+        if not s.get("stays_on_field", False):
+            raise SystemExit(f"{where}: trigger {trigger} needs stays_on_field true (the trap stays face-up after a draw)")
     if trigger == "TRAP_ON_MY_STANDBY" and not s.get("stays_on_field", False):
         raise SystemExit(f"{where}: TRAP_ON_MY_STANDBY needs stays_on_field true (it fires only while the "
                          f"trap is face-up)")
@@ -2524,6 +2547,7 @@ def _expand_trigger_entry(s: dict, where: str) -> dict:
         "_stays": bool(s.get("stays_on_field", False)),
         "_fires": bool(s.get("fires_without_target", False)),
         "_optional": bool(s.get("optional", False)),
+        "_copy": s.get("copy"),
         "_after": s.get("timing") == "AFTER_DAMAGE",
         "_opt": (bool(s.get("opt", spec.opt)) if trigger in OPT_OVERRIDABLE_TRIGGERS
                  else bool(s.get("opt", False)) or spec.opt),
@@ -2824,6 +2848,21 @@ PLAYER_ACTIVATED_TRIGGERS = frozenset({"ACTIVATE", "IGNITION", GY_IGNITION_TRIGG
 MAX_TRIGGER_ENTRIES_PER_CARD = 2
 
 
+def check_draw_copies(card: str, triggered: list[dict]) -> None:
+    """The draw traps of one card: a draw trigger appears at most twice, once per copy (SET, FACE_UP), and the FACE_UP entry
+    comes before the SET entry. Entries run in manifest order (the registry is sorted by card, then manifest order), so a
+    copy the SET entry turns face-up in an event is not counted by the FACE_UP entry in that same event."""
+    for trigger in sorted(DRAW_TRAP_TRIGGERS):
+        copies = [s["_copy"] for s in triggered if s["_trigger"] == trigger]
+        if not copies:
+            continue
+        if len(copies) > 2 or len(set(copies)) != len(copies):
+            raise SystemExit(f"scripts ({card}): trigger {trigger} may appear once per copy (SET and FACE_UP), got {copies}")
+        if copies == ["SET", "FACE_UP"]:
+            raise SystemExit(f"scripts ({card}): the FACE_UP {trigger} entry must come before the SET one (a copy the SET "
+                             f"entry turns face-up in this event would otherwise be counted by the FACE_UP entry)")
+
+
 def check_card_entries(expanded: list[dict]) -> None:
     """Rules for several script entries of one card (one per effect). Raises SystemExit."""
     by_card: dict[str, list[dict]] = {}
@@ -2848,9 +2887,12 @@ def check_card_entries(expanded: list[dict]) -> None:
         if names.count(RULE_TRIGGER) > 1:
             raise SystemExit(f"scripts ({card}): two RULE entries; list all of the card's flags in one")
         for name in names:
+            if name in DRAW_TRAP_TRIGGERS:
+                continue  # its copies are checked by check_draw_copies
             if names.count(name) > 1:
                 raise SystemExit(f"scripts ({card}): two entries with trigger {name}; "
                                  f"each trigger may appear once per card")
+        check_draw_copies(card, triggered)
         if SENT_TO_GY_TRIGGER in names and SENT_TO_GY_DOUBLE_FIRE & set(names):
             raise SystemExit(f"scripts ({card}): ON_SENT_TO_GY and a destroy trigger on one card would both fire for the "
                              f"same destruction; use one of them")
@@ -2897,6 +2939,8 @@ def _script_rows(
                 flag_list.append("EFFECT_FLAG_MANUAL_TRAP")
             if trigger in WINDOW_FLAG_TRIGGERS:
                 flag_list.append(WINDOW_FLAG_TRIGGERS[trigger])
+            if trigger in DRAW_TRAP_TRIGGERS:
+                flag_list.append(COPY_VALUES[s["_copy"]])
             if trigger == "ON_ATTACKED" and s.get("_after"):
                 flag_list.append("EFFECT_FLAG_ATTACK_AFTER_DAMAGE")
             if trigger == "TRAP_ON_ATTACK" and any(st.get("op") == "SK_NEGATE_ATTACK" for st in s["steps"]):
@@ -3471,6 +3515,10 @@ SKELETON_TRIGGER_SAMPLES = [
                 "filter": {"card_kind": "MONSTER", "atk_max": 1400, "face_up_only": True}}]},
     {"cardId": "CURSE_OF_DARKNESS", "kind": "TRAP", "trigger": "TRAP_ON_ANY_SPELL", "stays_on_field": True,
      "steps": [{"op": "SK_CHANGE_LP", "who": "EVENT_CONTROLLER", "amount": -1000}]},
+    {"cardId": "APPROPRIATE", "kind": "TRAP", "trigger": "TRAP_ON_OPP_DRAW", "copy": "FACE_UP", "stays_on_field": True,
+     "steps": [{"op": "SK_DRAW", "who": "SELF", "count": 2}]},
+    {"cardId": "SOLEMN_WISHES", "kind": "TRAP", "trigger": "TRAP_ON_MY_DRAW", "copy": "FACE_UP", "stays_on_field": True,
+     "steps": [{"op": "SK_CHANGE_LP", "who": "SELF", "amount": 500}]},
     {"cardId": "FATAL_ABACUS", "kind": "TRAP", "trigger": "TRAP_ON_CARD_SENT_TO_GY", "stays_on_field": True,
      "event_filter": {"card_kind": "MONSTER"},
      "steps": [{"op": "SK_CHANGE_LP", "who": "EVENT_OWNER", "amount": -500}]},
@@ -4362,6 +4410,8 @@ MONSTER_EVENT_ROW_WANT = {
     "ON_OPP_SUMMON": ("EFFECT_EVENT_ON_SUMMON", True),
     "TRAP_ON_ANY_SPELL": ("EFFECT_EVENT_ON_CARD_ACTIVATE", True),
     "TRAP_ON_CARD_SENT_TO_GY": ("EFFECT_EVENT_ON_SENT_TO_GY", True),
+    "TRAP_ON_OPP_DRAW": ("EFFECT_EVENT_ON_DRAW", True),
+    "TRAP_ON_MY_DRAW": ("EFFECT_EVENT_ON_DRAW", True),
     "ON_FLIP": ("EFFECT_EVENT_ON_FLIP", False),
     "ON_SENT_TO_GY": ("EFFECT_EVENT_ON_SENT_TO_GY", False),
 }

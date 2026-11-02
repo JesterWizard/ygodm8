@@ -250,6 +250,25 @@ void EffectEvent_EmitLpChange(u8 fixedDuelist, s32 delta, u8 flags)
   EffectEvent_Emit(&ev);
 }
 
+/* ON_DRAW (see effect_events.h): one event per draw action, the drawer's fixed duelist. Not in the AI simulation. */
+void EffectEvent_EmitDraw(u8 drawerFixedDuelist, u8 count, u8 flags)
+{
+  struct EffectEvent ev;
+
+  if (count == 0 || drawerFixedDuelist > DUEL_OPPONENT || gAiSimInBatch)
+    return;
+
+  ev.type = EFFECT_EVENT_ON_DRAW;
+  ev.cardId = CARD_NONE;
+  ev.fixedRow = 0xFF;
+  ev.col = 0xFF;
+  ev.controller = drawerFixedDuelist;
+  ev.flags = flags;
+  ev.param = count;
+  ev.zone = NULL;
+  EffectEvent_Emit(&ev);
+}
+
 /* ON_ATTACK_DECLARED / ON_ATTACKED (see effect_events.h). The event names the defender; the attacker is the attack origin. */
 static void EmitAttackedEvent(struct DuelCard *defender, u8 flags)
 {

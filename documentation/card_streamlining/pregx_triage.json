@@ -1537,11 +1537,11 @@
   },
   {
     "const": "APPROPRIATE",
-    "status": "BLOCKED",
-    "batch": null,
-    "commit": null,
-    "missing": "TRAP_ON_OPP_DRAW: no trigger for an opponent's draw outside the Draw Phase (legacy also notes the continuous-trap preamble destroys the zone).",
-    "deviation": null
+    "status": "CONVERTED",
+    "batch": "PG6",
+    "commit": "PG6",
+    "missing": null,
+    "deviation": "Activation: the first outside-Draw-Phase draw while Set asks the controller (Yes / No; the AI accepts) and gives nothing; the trap stays face-up. Each later outside-Draw-Phase draw of the opponent draws the controller 2 cards. A Tethys draw during the Draw Phase is not counted as outside the Draw Phase."
   },
   {
     "const": "BLASTING_THE_RUINS",
@@ -1785,11 +1785,11 @@
   },
   {
     "const": "SOLEMN_WISHES",
-    "status": "BLOCKED",
-    "batch": null,
-    "commit": null,
-    "missing": "TRAP_ON_DRAW: no trap trigger for a draw by the trap owner (the TRAP_* events cover spells, battle damage, LP loss, zone exit, turn start and Standby).",
-    "deviation": null
+    "status": "CONVERTED",
+    "batch": "PG6",
+    "commit": "PG6",
+    "missing": null,
+    "deviation": "Continuous Trap activated from the backrow by the player (spellEffect 2 in card data, was 0). While face-up: +500 LP once per draw action (a 2-card draw gives 500 once), in any phase. A drawn Solemn Wishes no longer auto-places or flips for a draw (the legacy first-5-draws quirk is dropped, as the printed text does not say it). Executor Makyura can no longer flip it from hand (its case is removed)."
   },
   {
     "const": "STRONGHOLD_THE_MOVING_FORTRESS",

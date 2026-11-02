@@ -7,8 +7,6 @@
 #include "custom_decks/custom_decks.h"
 #include "dynamic_equip.h"
 #include "embodiment_of_apophis.h"
-#include "solemn_wishes.h"
-#include "appropriate.h"
 #include "drop_off.h"
 #include "shard_of_greed.h"
 #include "tethys_goddess_of_light.h"
@@ -350,9 +348,7 @@ void TryDrawingCard__Replacement(unsigned turn) {
     }
     if (cardDrawn != CARD_NONE) {
       gDuel.hands[turn_u8][i].id = cardDrawn;
-      TryApplySolemnWishesOnDraw(turn_u8, cardDrawn, i);
       TryApplyTethysGoddessOfLightOnDraw(turn_u8, cardDrawn, i);
-      TryApplyAppropriateOnDraw(turn_u8);
       if (gDrawPhaseNormalDrawActive) {
         TryApplyDropOffOnDrawPhaseDraw(turn_u8, i);
         ShardOfGreed_OnNormalDraw(turn_u8);
@@ -376,9 +372,7 @@ void TryDrawingCard__Replacement(unsigned turn) {
         u8 handSlot = HAND_SLOT_FIRST_EXTRA + i;
 
         gHandExtraSlots[turn_u8][i].id = cardDrawn;
-        TryApplySolemnWishesOnDraw(turn_u8, cardDrawn, handSlot);
         TryApplyTethysGoddessOfLightOnDraw(turn_u8, cardDrawn, handSlot);
-        TryApplyAppropriateOnDraw(turn_u8);
         if (gDrawPhaseNormalDrawActive) {
           TryApplyDropOffOnDrawPhaseDraw(turn_u8, handSlot);
           ShardOfGreed_OnNormalDraw(turn_u8);

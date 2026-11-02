@@ -644,11 +644,16 @@ u8 Duel_CountCardsInHand(struct DuelCard **handRow)
   return count;
 }
 
-enum DuelActionResult Duel_DrawCards(u8 duelist, u8 count, u8 updateGfx)
+/* One draw action's cards, without the ON_DRAW event (the caller emits it once for the whole action). Returns DUEL_ACTION_OK
+ * with *outDrawn 0 when the OPP_DRAW_ONLY_IN_DRAW_PHASE rule (Protector of the Sanctuary) refuses the draw. *outDrawn counts the
+ * cards that reached the hand (a full hand takes none). */
+static enum DuelActionResult DrawCardsNoEmit(u8 duelist, u8 count, u8 *outDrawn)
 {
   u8 i;
   u8 fixedDuelist = TurnDuelistToFixed(duelist);
+  u16 before = gDuelDecks[fixedDuelist].cardsDrawn;
 
+  *outDrawn = 0;
   /* OPP_DRAW_ONLY_IN_DRAW_PHASE (Protector of the Sanctuary): the drawing duelist's opponent has the rule, outside a Draw Phase
    * draw (gDrawPhaseNormalDrawActive) the draw does not happen. */
   if (!gDrawPhaseNormalDrawActive
@@ -658,15 +663,37 @@ enum DuelActionResult Duel_DrawCards(u8 duelist, u8 count, u8 updateGfx)
   for (i = 0; i < count; i++) {
     if (gDuelDecks[fixedDuelist].cardsDrawn >= NumCardsInDeck(fixedDuelist)) {
       DeclareLoser(fixedDuelist);
+      *outDrawn = (u8)(gDuelDecks[fixedDuelist].cardsDrawn - before);
       return DUEL_ACTION_DUEL_OVER;
     }
 
     TryDrawingCard(TurnDuelistToFixed(duelist));
 
-    if (IsDuelOver() == TRUE)
+    if (IsDuelOver() == TRUE) {
+      *outDrawn = (u8)(gDuelDecks[fixedDuelist].cardsDrawn - before);
       return DUEL_ACTION_DUEL_OVER;
+    }
   }
 
+  *outDrawn = (u8)(gDuelDecks[fixedDuelist].cardsDrawn - before);
+  return DUEL_ACTION_OK;
+}
+
+/* ON_DRAW for a draw action that drew drawn cards. Only the Draw Phase normal draw (duel_main_hooks.c) carries
+ * EFFECT_EVENT_DRAW_IN_DRAW_PHASE; an effect's draw, even one made during the Draw Phase, does not. */
+static void EmitDrawAction(u8 duelist, u8 drawn)
+{
+  EffectEvent_EmitDraw(TurnDuelistToFixed(duelist), drawn, 0);
+}
+
+enum DuelActionResult Duel_DrawCards(u8 duelist, u8 count, u8 updateGfx)
+{
+  u8 drawn;
+
+  if (DrawCardsNoEmit(duelist, count, &drawn) == DUEL_ACTION_DUEL_OVER)
+    return DUEL_ACTION_DUEL_OVER;
+
+  EmitDrawAction(duelist, drawn);
   MaybeUpdateGfx(updateGfx);
   return DUEL_ACTION_OK;
 }
@@ -674,14 +701,29 @@ enum DuelActionResult Duel_DrawCards(u8 duelist, u8 count, u8 updateGfx)
 enum DuelActionResult Duel_DrawCardsUntilHandSize(u8 turnDuelist, u8 targetHandSize, u8 updateGfx)
 {
   u8 maxHand = ExpandedHand_MaxSlots();
+  u8 drawn = 0;
+  u8 attempts = 0;
+  u8 oneDrawn;
 
+  /* One draw action for the whole loop: the ON_DRAW event is emitted once, for the cards this loop drew. The loop is bounded:
+   * it stops at a full hand, at targetHandSize attempts, or when a draw adds no card (a refused draw: Protector of the Sanctuary's
+   * OPP_DRAW_ONLY_IN_DRAW_PHASE, a full hand row). Without that stop a refused draw never grows the hand and the loop never ends. */
   while (Duel_CountCardsInHand(gTurnHands[turnDuelist]) < targetHandSize) {
     if (Duel_CountCardsInHand(gTurnHands[turnDuelist]) >= maxHand)
       break;
-    if (Duel_DrawCards(turnDuelist, 1, FALSE) == DUEL_ACTION_DUEL_OVER)
+    if (attempts >= targetHandSize)
+      break;
+    attempts++;
+    if (DrawCardsNoEmit(turnDuelist, 1, &oneDrawn) == DUEL_ACTION_DUEL_OVER) {
+      drawn = (u8)(drawn + oneDrawn);
       return DUEL_ACTION_DUEL_OVER;
+    }
+    if (oneDrawn == 0)
+      break;
+    drawn = (u8)(drawn + oneDrawn);
   }
 
+  EmitDrawAction(turnDuelist, drawn);
   MaybeUpdateGfx(updateGfx);
   return DUEL_ACTION_OK;
 }

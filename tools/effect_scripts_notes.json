@@ -126,6 +126,16 @@
         "note": "The C is once per turn; the printed search has no limit, so the entry has no OPT."
       }
     ],
+    "APPROPRIATE": [
+      {
+        "entry": "TRAP_ON_OPP_DRAW",
+        "note": "PG6 (copy SET): while Set, when your opponent draws outside a Draw Phase, you are asked whether to activate it (Yes / No; the AI accepts). The activation gives nothing and the trap stays face-up (stays_on_field). Its prompt is the only optional row of a draw trap."
+      },
+      {
+        "entry": "TRAP_ON_OPP_DRAW",
+        "note": "PG6 (copy FACE_UP): while face-up, each time your opponent draws a card outside a Draw Phase, draw 2 cards. The draw that activated it does not give the 2 cards (the SET row runs after this row in the same event, so the copy it turns face-up is not counted)."
+      }
+    ],
     "ARMED_DRAGON_LV3": [
       {
         "entry": "ON_STANDBY",
@@ -1662,6 +1672,16 @@
       {
         "entry": "TRAP_ON_OPP_TURN_START",
         "note": "Approved: Inflict 600 damage to your opponent's Life Points for each face-up LIGHT monster you control. Fires at the opponent's turn start, as the legacy trap did."
+      }
+    ],
+    "SOLEMN_WISHES": [
+      {
+        "entry": "ACTIVATE",
+        "note": "PG6: a Set Solemn Wishes is activated by the player from the backrow, like other continuous Traps. It stays face-up and does nothing by itself. Card data spellEffect is 2 (was 0) so the manual Trap path accepts it."
+      },
+      {
+        "entry": "TRAP_ON_MY_DRAW",
+        "note": "PG6: while face-up, each time you draw a card or cards (any phase, the Draw Phase draw included), gain 500 LP once per draw action: a 2-card draw gives 500 once."
       }
     ],
     "SOLEMN_JUDGMENT": [

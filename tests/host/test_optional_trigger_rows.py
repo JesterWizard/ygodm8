@@ -16,7 +16,8 @@ ROOT = Path(__file__).resolve().parents[2]
 MANIFEST = ROOT / "tools" / "effect_scripts_manifest.json"
 REGISTRY_INC = ROOT / "src_custom" / "generated" / "effect_registry.inc"
 
-# (cardId, trigger), sorted. 67 rows: 63 converted in OPT2, GIANT_RAT, PETEN and MORPHTRONIC_MAP (OPT2 revision), plus Celestia, Lightsworn Angel (OPT1).
+# (cardId, trigger), sorted. 68 rows: 63 converted in OPT2, GIANT_RAT, PETEN and MORPHTRONIC_MAP (OPT2 revision), plus Celestia, Lightsworn Angel (OPT1),
+# and Appropriate's Set copy (PG6: the player is asked whether to activate it when the opponent draws outside a Draw Phase).
 APPROVED_OPTIONAL_ROWS = (
     ("AMAZONESS_AUGUSTA", "ON_SUMMON"),
     ("AMAZONESS_PRINCESS", "ON_SUMMON"),
@@ -26,6 +27,7 @@ APPROVED_OPTIONAL_ROWS = (
     ("ANCIENT_GEAR_TANKER", "ON_SUMMON"),
     ("ANCIENT_SACRED_WYVERN", "ON_BATTLE_DESTROYED"),
     ("APPRENTICE_ILLUSION_MAGICIAN", "ON_SUMMON"),
+    ("APPROPRIATE", "TRAP_ON_OPP_DRAW"),
     ("ARMED_DRAGON_LV3", "ON_STANDBY"),
     ("AROMALILITH_ROSEMARY", "ON_SUMMON"),
     ("ATLANTEAN_MARKSMAN", "ON_BATTLE_DAMAGE"),
@@ -107,7 +109,7 @@ class OptionalTriggerRowTests(unittest.TestCase):
 
     def test_frozen_list_is_sorted_and_unique(self):
         self.assertEqual(list(APPROVED_OPTIONAL_ROWS), sorted(set(APPROVED_OPTIONAL_ROWS)))
-        self.assertEqual(len(APPROVED_OPTIONAL_ROWS), 67)
+        self.assertEqual(len(APPROVED_OPTIONAL_ROWS), 68)
 
     def test_optional_rows_equal_the_approved_list(self):
         self.assertEqual(_optional_pairs(self.scripts), list(APPROVED_OPTIONAL_ROWS))
@@ -115,8 +117,10 @@ class OptionalTriggerRowTests(unittest.TestCase):
     def test_every_optional_row_is_on_a_trigger_that_fires_on_its_own(self):
         for s in self.scripts:
             if s.get("optional") is True:
-                self.assertTrue(s["trigger"].startswith("ON_") or s["trigger"] in ("GY_STANDBY", "GY_END_PHASE"),
-                                msg=s["cardId"])
+                # PG6: the Set copy of a draw trap (TRAP_ON_OPP_DRAW, "copy": "SET") is the player's activation, asked as a prompt.
+                draw_set = s["trigger"] in ("TRAP_ON_OPP_DRAW", "TRAP_ON_MY_DRAW") and s.get("copy") == "SET"
+                self.assertTrue(s["trigger"].startswith("ON_") or s["trigger"] in ("GY_STANDBY", "GY_END_PHASE")
+                                or draw_set, msg=s["cardId"])
 
     def test_unsure_rows_are_not_optional(self):
         optional = set(APPROVED_OPTIONAL_ROWS)

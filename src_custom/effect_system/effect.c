@@ -271,9 +271,12 @@ enum DuelActionResult EffectOp_RunScript(struct EffectCtx *ctx)
   struct EffectPriorCount prior;
   u8 cancelled = FALSE;
   u8 lpLatch;
+  u8 drawLatch;
   u8 ran;
   u8 savedLpDepth = 0;
   u16 savedLpSource = CARD_NONE;
+  u8 savedDrawDepth = 0;
+  u16 savedDrawSource = CARD_NONE;
 
   if (ctx == NULL)
     return DUEL_ACTION_INVALID;
@@ -315,7 +318,19 @@ enum DuelActionResult EffectOp_RunScript(struct EffectCtx *ctx)
     gLpEventDepth = (u8)(savedLpDepth + 1);
     gLpEventSourceCard = script->cardId;
   }
+  /* A run on an ON_DRAW event sets the draw latch the same way (gDrawEventDepth, gDrawEventSourceCard). */
+  drawLatch = ctx->event != NULL && ctx->event->type == EFFECT_EVENT_ON_DRAW;
+  if (drawLatch) {
+    savedDrawDepth = gDrawEventDepth;
+    savedDrawSource = gDrawEventSourceCard;
+    gDrawEventDepth = (u8)(savedDrawDepth + 1);
+    gDrawEventSourceCard = script->cardId;
+  }
   ran = EffectScript_RunAsCancellable(script, &run, &cancelled);
+  if (drawLatch) {
+    gDrawEventDepth = savedDrawDepth;
+    gDrawEventSourceCard = savedDrawSource;
+  }
   if (lpLatch) {
     gLpEventDepth = savedLpDepth;
     gLpEventSourceCard = savedLpSource;
