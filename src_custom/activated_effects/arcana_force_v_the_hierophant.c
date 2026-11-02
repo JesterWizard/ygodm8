@@ -102,7 +102,7 @@ unsigned char CanActivateARCANA_FORCE_V_THE_HIEROPHANT(void)
       || FindArcanaForceInDeck(0, FALSE) != CARD_NONE;
 }
 
-static u8 ResolveArcanaForceVTheHierophantCoin(struct DuelCard *self, u8 turnDuelist)
+static u8 ResolveArcanaForceVTheHierophantCoin(struct DuelCard *self, u8 turnDuelist, u8 summonFixed)
 {
   struct DuelSummonOpts opts;
   u16 cardId;
@@ -119,7 +119,12 @@ static u8 ResolveArcanaForceVTheHierophantCoin(struct DuelCard *self, u8 turnDue
           : INACTIVE_DUELIST_MONSTER_ROW]) < 0)
     return FALSE;
 
-  heads = RandRangeU8(0, 1) == 1;
+  /* summonFixed: the summoning duelist for the "If this card is Summoned" coin (Light Barrier may choose it); 0xFF for the
+   * OPT coin, which is a plain toss. */
+  if (summonFixed <= DUEL_OPPONENT)
+    heads = ArcanaForce_SummonCoinHeads(summonFixed, ARCANA_FORCE_V_THE_HIEROPHANT);
+  else
+    heads = RandRangeU8(0, 1) == 1;
   ArcanaForce_AnnounceCoinResult(ARCANA_FORCE_V_THE_HIEROPHANT, heads);
 
   if (heads)
@@ -150,7 +155,7 @@ void ActivateARCANA_FORCE_V_THE_HIEROPHANTEffect(void)
   if (EffectOpt_IsUsed(ARCANA_FORCE_V_THE_HIEROPHANT))
     return;
 
-  if (!ResolveArcanaForceVTheHierophantCoin(self, ACTIVE_DUELIST))
+  if (!ResolveArcanaForceVTheHierophantCoin(self, ACTIVE_DUELIST, 0xFF))
     return;
 
   EffectOpt_MarkUsed(ARCANA_FORCE_V_THE_HIEROPHANT);
@@ -174,7 +179,7 @@ void TryArcanaForceVTheHierophantOnMonsterPlacement(struct DuelCard *zone)
       : INACTIVE_DUELIST;
 
   Duel_ShowEffectTextTyped(ARCANA_FORCE_V_THE_HIEROPHANT, 2);
-  (void)ResolveArcanaForceVTheHierophantCoin(zone, turnDuelist);
+  (void)ResolveArcanaForceVTheHierophantCoin(zone, turnDuelist, fixedDuelist);
 }
 
 u8 CanActivateArcanaForceVTheHierophantFromHand(u8 handZone)

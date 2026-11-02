@@ -1730,3 +1730,110 @@ const struct TimedDuelLayout sScreenshotLayout_CelestiaLightswornTributeDeclined
   2,
   CARD_NONE,
 };
+
+/* ARCANA FORCE IV, NO LIGHT BARRIER (--layout 64): Arcana Force EX - The Dark Ruler (Level 10, ATK 4000) is face-up on the
+ * player's monster zone (col 0); placed face-up by the layout, so it has no summon event and no coin. Arcana Force IV - The
+ * Emperor (Level 4, ATK 1400) is face-up in the player's hand (hand col 0). Both boards otherwise empty; turnNumber 2: the
+ * layout starts on the player's turn. Inputs (scripts lb1/layout64.txt): A on IV in the hand, RIGHT to col 1, A: Summoned
+ * face-up. Its ON_SUMMON row toss (SK_COIN) gives every Arcana Force monster you control +500 ATK (Heads) or -500 ATK (Tails);
+ * DEF is unchanged. No Light Barrier, so the coin is a plain toss and the result popup shows. */
+const struct TimedDuelLayout sScreenshotLayout_ArcanaForceIvLightBarrierNone APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_FACEUP(ARCANA_FORCE_EX_THE_DARK_RULER), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_FACEUP(ARCANA_FORCE_IV_THE_EMPEROR), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+};
+
+/* ARCANA FORCE IV WITH LIGHT BARRIER (--layout 65): as layout 64, and Light Barrier is face-up in the player's Spell & Trap
+ * zone (board row 3, col 0). Not negated (no Standby toss has run), so IV's summon coin is a choice: a prompt "Light Barrier:
+ * choose the result." with Heads and Tails. Scripts lb1/layout65_tails.txt: Tails (DOWN, A). */
+const struct TimedDuelLayout sScreenshotLayout_ArcanaForceIvLightBarrier APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_FACEUP(ARCANA_FORCE_EX_THE_DARK_RULER), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_FACEUP(LIGHT_BARRIER), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_FACEUP(ARCANA_FORCE_IV_THE_EMPEROR), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+};
+
+/* ARCANA FORCE IV WITH LIGHT BARRIER, HEADS (--layout 66): the same board as layout 65, kept as its own entry so the Heads
+ * answer runs from a separate layout. Scripts lb1/layout66_heads.txt: A (Heads). */
+const struct TimedDuelLayout sScreenshotLayout_ArcanaForceIvLightBarrierHeads APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_FACEUP(ARCANA_FORCE_EX_THE_DARK_RULER), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_FACEUP(LIGHT_BARRIER), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_FACEUP(ARCANA_FORCE_IV_THE_EMPEROR), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+};
+
+/* ARCANA FORCE I WITH LIGHT BARRIER (--layout 67): the layout 52 board (Arcana Force I in the player's hand, both monster
+ * zones empty) plus Light Barrier face-up in the player's Spell & Trap zone. Its summon coin is the legacy permanent
+ * (arcana_force_i_the_magician.c) through ArcanaForce_SummonCoinHeads: a prompt instead of a toss. Compare with layout 52
+ * (no Light Barrier, a plain toss). Inputs (scripts lb1/layout67): as layout 52, then the prompt. */
+const struct TimedDuelLayout sScreenshotLayout_ArcanaForceILightBarrier APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_FACEUP(LIGHT_BARRIER), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_FACEUP(ARCANA_FORCE_I_THE_MAGICIAN), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+};

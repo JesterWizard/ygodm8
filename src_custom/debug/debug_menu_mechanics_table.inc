@@ -124,3 +124,11 @@
                            sShot_Title_CelestiaNonLightswornTribute, NULL, NULL, CARD_NONE)
   MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_CelestiaLightswornTributeDeclined, DUELIST_TRISTAN_092,
                            sShot_Title_CelestiaLightswornTributeDeclined, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_ArcanaForceIvLightBarrierNone, DUELIST_TRISTAN_092,
+                           sShot_Title_ArcanaForceIvLightBarrierNone, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_ArcanaForceIvLightBarrier, DUELIST_TRISTAN_092,
+                           sShot_Title_ArcanaForceIvLightBarrier, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_ArcanaForceIvLightBarrierHeads, DUELIST_TRISTAN_092,
+                           sShot_Title_ArcanaForceIvLightBarrierHeads, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_ArcanaForceILightBarrier, DUELIST_TRISTAN_092,
+                           sShot_Title_ArcanaForceILightBarrier, NULL, NULL, CARD_NONE)

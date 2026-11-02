@@ -98,7 +98,7 @@ class GeneratedTests(unittest.TestCase):
     def test_milus_steps_are_generated(self):
         text = _read(TABLE_INC)
         self.assertIn("static const struct EffectScriptStep sMILUS_RADIANTSteps[]", text)
-        self.assertIn("{ EFFECT_SCRIPT_SK_STAT_DELTA, EFFECT_WHO_BOTH, EFFECT_STAT_DELTA_ATK, 0, 500, 173 },", text)
+        self.assertIn("{ EFFECT_SCRIPT_SK_STAT_DELTA, EFFECT_WHO_BOTH, EFFECT_STAT_DELTA_ATK, 0, 500, 174 },", text)  # IV1 adds the Arcana Force filter before it (was 173)
         self.assertIn("{ EFFECT_SCRIPT_SK_STAT_DELTA, EFFECT_WHO_BOTH, EFFECT_STAT_DELTA_ATK, 0, -400, 26 },", text)
 
     def test_muka_steps_are_generated(self):
@@ -115,7 +115,7 @@ class GeneratedTests(unittest.TestCase):
                                    r"    EffectCond_SkelPermanent,\n", msg=card)
 
     def test_registry_count_includes_both(self):
-        self.assertIn("#define EFFECT_REGISTRY_COUNT 505", _read(REGISTRY_INC))
+        self.assertIn("#define EFFECT_REGISTRY_COUNT 506", _read(REGISTRY_INC))  # IV1 adds one row (was 505)
 
 
 class LegacyRemovedTests(unittest.TestCase):
@@ -140,9 +140,9 @@ class LegacyRemovedTests(unittest.TestCase):
 
 
 class TallyAndProgressTests(unittest.TestCase):
-    def test_tally_rows_removed_and_total_is_864(self):
+    def test_tally_rows_removed_and_total_is_863(self):
         tally = _read(TALLY_MD)
-        self.assertIn("- `864` effects", tally)
+        self.assertIn("- `863` effects", tally)  # LB1 removes the Arcana Force IV tally row (was 864)
         self.assertIsNone(re.search(r"`Milus Radiant`", tally))
         self.assertIsNone(re.search(r"`Muka Muka`", tally))
 
@@ -157,9 +157,9 @@ class LayoutTests(unittest.TestCase):
     def test_layouts_57_and_58_are_declared_titled_and_appended(self):
         # OPT1 appends layout 63 (--layout 63) after the old last entry: from-the-end indices are one further out.
         names = re.findall(r"MECHANICS_TUTORIAL_ENTRY\((\w+),", _read(MECH_TABLE))
-        # TS2 appends layouts 59 to 62 after them (the last four entries).
-        self.assertEqual(names[-7:-5], ["sScreenshotLayout_MilusRadiant", "sScreenshotLayout_MukaMuka"])
-        self.assertEqual(len(names), 63)  # TS2 appends layouts 59 to 62 (was 58)
+        # LB1 appends layouts 64 to 67 (the four Arcana Force IV / Light Barrier entries) after the old last entry.
+        self.assertEqual(names[-11:-9], ["sScreenshotLayout_MilusRadiant", "sScreenshotLayout_MukaMuka"])
+        self.assertEqual(len(names), 67)  # LB1 appends layouts 64 to 67 (was 63)
         for name in ("MilusRadiant", "MukaMuka"):
             self.assertIn(f"extern const struct TimedDuelLayout sScreenshotLayout_{name};", _read(LAYOUTS_H))
             self.assertIn(f"static const u8 sShot_Title_{name}[] APPEND_RODATA", _read(MECH_SCRIPTS))

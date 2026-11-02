@@ -8048,12 +8048,19 @@
         "note": "Converted to PERMANENT entries (SK_STAT_DELTA SCAN) with no new block: Milus Radiant (EARTH +500 ATK, WIND -400 ATK, both sides) and Muka Muka (this_card, +300 ATK and DEF per card in the controller's hand). The legacy permanent_effects files, override rows and stage shifts are removed. Arcana Force IV - The Emperor is NOT converted (see the SD2 report: SK_COIN does not honour Light Barrier)."
       },
       {
-        "commit": "uncommitted (TS2)",
+        "commit": "b42bd7f",
         "cards_converted": [
           "MOISTER_CREATURE",
           "CELESTIA_LIGHTSWORN_ANGEL"
         ],
         "note": "Converted to ON_SUMMON (summon_mode TRIBUTE) entries on the TRIBUTE_SUMMON_INFO block: Moister Creature (tributes 3 exact, SK_DESTROY every opponent Spell/Trap with count ALL) and Celestia, Lightsworn Angel (tributed_filter name_contains Lightsworn, SK_MILL 4 then the two-pick up-to-2 destroy, fires_without_target). The 3-tribute summon procedure stays in C (the vanilla tribute path). The legacy permanent_effects/moister_creature.c, activated_effects/celestia_lightsworn_angel.c, include/moister_creature.h, override rows and the Celestia dispatch are removed."
+      },
+      {
+        "commit": "uncommitted (LB1)",
+        "cards_converted": [
+          "ARCANA_FORCE_IV_THE_EMPEROR"
+        ],
+        "note": "Converted to ON_SUMMON (any summon_mode) with no new block: an SK_COIN (heads 1, tails 1) and two SK_STAT_DELTA LASTING steps (ATK +500 / -500, who SELF, filter MONSTER and name_contains Arcana Force). The row's coin goes through the Light Barrier summon-coin path (ArcanaForce_SkeletonSummonCoinHeads). The legacy permanent_effects/arcana_force_iv_the_emperor.c, its override row and its case in arcana_force_coin.c are removed."
       }
     ],
     "notes": "The cards listed under a built block are converted, but other cards in that block's family may still be blocked by another block; see the README section \"Building blocks pass (2026-11-01)\"."

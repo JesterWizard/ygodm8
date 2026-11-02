@@ -86,14 +86,19 @@ unsigned char CanActivateARCANA_FORCE_XIX_THE_SUN(void)
   return TRUE;
 }
 
-static u8 ResolveArcanaForceXixTheSunCoin(void)
+static u8 ResolveArcanaForceXixTheSunCoin(u8 summonFixed)
 {
   u8 heads;
 
   if (IsDuelOver() == TRUE)
     return FALSE;
 
-  heads = RandRangeU8(0, 1) == 1;
+  /* summonFixed: the summoning duelist for the "When this card is Summoned" coin (Light Barrier may choose it); 0xFF for the
+   * OPT coin, which is a plain toss. */
+  if (summonFixed <= DUEL_OPPONENT)
+    heads = ArcanaForce_SummonCoinHeads(summonFixed, ARCANA_FORCE_XIX_THE_SUN);
+  else
+    heads = RandRangeU8(0, 1) == 1;
   ArcanaForce_AnnounceCoinResult(ARCANA_FORCE_XIX_THE_SUN, heads);
 
   if (heads)
@@ -115,7 +120,7 @@ void ActivateARCANA_FORCE_XIX_THE_SUNEffect(void)
 
   Duel_ShowEffectTextTyped(ARCANA_FORCE_XIX_THE_SUN, 2);
 
-  if (!ResolveArcanaForceXixTheSunCoin())
+  if (!ResolveArcanaForceXixTheSunCoin(0xFF))
     return;
 
   MarkMonsterEffectUsed(self);
@@ -127,7 +132,7 @@ void TryArcanaForceXixTheSunOnMonsterPlacement(struct DuelCard *zone)
     return;
 
   Duel_ShowEffectTextTyped(ARCANA_FORCE_XIX_THE_SUN, 2);
-  (void)ResolveArcanaForceXixTheSunCoin();
+  (void)ResolveArcanaForceXixTheSunCoin(GetDuelistForZone(zone));
 }
 
 u8 CanSpecialSummonArcanaForceXixTheSunFromHand(u8 handZone)

@@ -3397,6 +3397,7 @@ u8 EffectFilter_MatchCardOwnedBy(u8 filterIndex, u16 cardId, const struct DuelCa
   run.eventCardId = CARD_NONE;
   run.eventDuelist = 0xFF;
   run.eventParam = 0;
+  run.summonFixed = 0xFF;
   run.last = NULL;
   run.prior = NULL;
   run.gyFixed = 0xFF;

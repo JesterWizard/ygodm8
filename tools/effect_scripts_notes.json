@@ -2200,6 +2200,12 @@
         "entry": "ON_SUMMON",
         "note": "TS2: Tribute Summoned by tributing a Lightsworn monster (summon_mode TRIBUTE, tributed_filter card_kind MONSTER and name_contains Lightsworn; the match is a case-sensitive substring of the card name, so Twilightsworn names do not match). Celestia needs 1 tribute (level 5), so no tributes count is set. Steps: SK_MILL who SELF count 4, then two SK_DESTROY who OPP, zone FIELD, count 1, pick (the Mobius two-pick shape for up to 2). fires_without_target: the mill is not gated, so with no opponent card the row still mills 4 and the picks find no target, as the text allows 'up to 2'. If the Deck has fewer than 4 cards, SK_MILL runs the vanilla Duel_MillTopDeckCards, which declares the owner the loser when the Deck runs out (DUEL_ACTION_DUEL_OVER), so the picks never run; the legacy body did the same. The text says 'You can send', but the skeleton has no optional-step flag, so the mill is mandatory here (as in the legacy body). Replaces the legacy activated_effects/celestia_lightsworn_angel.c, its sPermanentEffectOverrides row, its monster_effect_hooks.c dispatch and stubs."
       }
+    ],
+    "ARCANA_FORCE_IV_THE_EMPEROR": [
+      {
+        "entry": "ON_SUMMON",
+        "note": "LB1: 'When this card is Summoned, toss a coin: Heads: all Arcana Force monsters you control gain 500 ATK. Tails: they lose 500 ATK.' An ON_SUMMON row (any summon_mode) with SK_COIN heads 1 / tails 1 and two SK_STAT_DELTA LASTING steps (ATK +500 / -500, who SELF, filter card_kind MONSTER and name_contains Arcana Force; the card itself is included). The coin is a Light Barrier summon coin: effect_scripts.c routes this row through ArcanaForce_SkeletonSummonCoinHeads (arcana_force_coin.c), so Light Barrier lets the controller choose the result. Replaces the legacy permanent_effects/arcana_force_iv_the_emperor.c, its override row and its case in arcana_force_coin.c."
+      }
     ]
   }
 }

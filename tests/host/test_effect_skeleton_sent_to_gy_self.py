@@ -85,7 +85,7 @@ class Part1ManifestAndGenerated(unittest.TestCase):
 
     def test_registry_has_one_on_sent_to_gy_row_per_converted_card(self):
         registry = _read(REGISTRY_INC)
-        self.assertIn("#define EFFECT_REGISTRY_COUNT 505", registry)  # TS2: Moister Creature and Celestia rows (was 503); SD2: Milus Radiant and Muka Muka rows (was 501); C1b: Dark Magician Knight and Mobius rows (was 499); C1a: Giant Rat and Peten rows (was 497); NL2: Sangan and Witch rows (was 495)
+        self.assertIn("#define EFFECT_REGISTRY_COUNT 506", registry)  # IV1: Arcana Force IV ON_SUMMON row (was 505); TS2: Moister Creature and Celestia rows (was 503); SD2: Milus Radiant and Muka Muka rows (was 501); C1b: Dark Magician Knight and Mobius rows (was 499); C1a: Giant Rat and Peten rows (was 497); NL2: Sangan and Witch rows (was 495)
         self.assertEqual(registry.count("EffectCond_SkelSelfSentToGy,"), 7)  # C1a: + Peten (was 6); NL2: + Sangan and Witch (was 4)
         self.assertEqual(registry.count("    EFFECT_EVENT_ON_SENT_TO_GY,"), 9)  # the seven self rows and the two trap rows (FATAL_ABACUS, SKULL_INVITATION); C1a: + Peten (was 8); NL2: + Sangan and Witch (was 6)
         self.assertIn("u8 EffectCond_SkelSelfSentToGy(struct EffectCtx *ctx);", registry)
@@ -103,7 +103,7 @@ class Part1ManifestAndGenerated(unittest.TestCase):
 
     def test_tally_drops_the_four_rows_and_the_total_is_881(self):
         tally = _read(TALLY_MD)
-        self.assertIn("- `864` effects", tally)
+        self.assertIn("- `863` effects", tally)
         for name in ("Burning Algae", "Light Serpent", "The White Stone Of Legend", "Wulf Lightsworn Beast"):
             self.assertNotIn(f"`{name}`", tally)
         self.assertIn("The White Stone Of Ancients", tally)  # a different card, kept

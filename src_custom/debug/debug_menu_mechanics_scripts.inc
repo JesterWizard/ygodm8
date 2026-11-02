@@ -133,3 +133,7 @@ static const u8 sShot_Title_MoisterCreatureTwoTributes[] APPEND_RODATA = "Moiste
 static const u8 sShot_Title_CelestiaLightswornTribute[] APPEND_RODATA = "Celestia Lightsworn Tribute";
 static const u8 sShot_Title_CelestiaNonLightswornTribute[] APPEND_RODATA = "Celestia Non-Lightsworn Tribute";
 static const u8 sShot_Title_CelestiaLightswornTributeDeclined[] APPEND_RODATA = "Celestia Lightsworn Declined";
+static const u8 sShot_Title_ArcanaForceIvLightBarrierNone[] APPEND_RODATA = "Arcana Force IV";
+static const u8 sShot_Title_ArcanaForceIvLightBarrier[] APPEND_RODATA = "Arcana Force IV Light Barrier";
+static const u8 sShot_Title_ArcanaForceIvLightBarrierHeads[] APPEND_RODATA = "Arcana Force IV LB Heads";
+static const u8 sShot_Title_ArcanaForceILightBarrier[] APPEND_RODATA = "Arcana Force I Light Barrier";

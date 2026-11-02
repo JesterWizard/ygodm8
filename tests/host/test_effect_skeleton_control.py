@@ -172,7 +172,7 @@ class ControlCardsManifestTests(unittest.TestCase):
 
     def test_tally_drops_the_three_rows_and_the_total_is_878(self):
         tally = _read(TALLY_MD)
-        self.assertIn("- `864` effects", tally)
+        self.assertIn("- `863` effects", tally)
         for name in ("Possessed Dark Soul", "Invader of the Throne", "Evil HERO Neos Lord"):
             self.assertNotIn(f"| `activated_effects` | `{name}`", tally)
 

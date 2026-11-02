@@ -65,5 +65,9 @@ extern const struct TimedDuelLayout sScreenshotLayout_MoisterCreatureTwoTributes
 extern const struct TimedDuelLayout sScreenshotLayout_CelestiaLightswornTribute;
 extern const struct TimedDuelLayout sScreenshotLayout_CelestiaNonLightswornTribute;
 extern const struct TimedDuelLayout sScreenshotLayout_CelestiaLightswornTributeDeclined;
+extern const struct TimedDuelLayout sScreenshotLayout_ArcanaForceIvLightBarrierNone;
+extern const struct TimedDuelLayout sScreenshotLayout_ArcanaForceIvLightBarrier;
+extern const struct TimedDuelLayout sScreenshotLayout_ArcanaForceIvLightBarrierHeads;
+extern const struct TimedDuelLayout sScreenshotLayout_ArcanaForceILightBarrier;
 
 #endif // GUARD_DEBUG_MENU_SCREENSHOT_LAYOUTS_H

@@ -129,8 +129,6 @@ unsigned char ShouldActivateARCANA_FORCE_I_THE_MAGICIAN(void);
 void ActivateARCANA_FORCE_I_THE_MAGICIAN(void);
 unsigned char ShouldActivateARCANA_FORCE_III_THE_EMPRESS(void);
 void ActivateARCANA_FORCE_III_THE_EMPRESS(void);
-unsigned char ShouldActivateARCANA_FORCE_IV_THE_EMPEROR(void);
-void ActivateARCANA_FORCE_IV_THE_EMPEROR(void);
 unsigned char ShouldActivateARCANA_FORCE_VI_THE_LOVERS(void);
 void ActivateARCANA_FORCE_VI_THE_LOVERS(void);
 unsigned char ShouldActivateARCANA_FORCE_VII_THE_CHARIOT(void);
@@ -358,11 +356,6 @@ static const PermanentEffectOverride sPermanentEffectOverrides[] __attribute__((
     .cardId = ARCANA_FORCE_III_THE_EMPRESS,
     .shouldActivate = ShouldActivateARCANA_FORCE_III_THE_EMPRESS,
     .activate = ActivateARCANA_FORCE_III_THE_EMPRESS,
-  },
-  {
-    .cardId = ARCANA_FORCE_IV_THE_EMPEROR,
-    .shouldActivate = ShouldActivateARCANA_FORCE_IV_THE_EMPEROR,
-    .activate = ActivateARCANA_FORCE_IV_THE_EMPEROR,
   },
   {
     .cardId = ARCANA_FORCE_VI_THE_LOVERS,

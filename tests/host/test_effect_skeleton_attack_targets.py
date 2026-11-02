@@ -304,7 +304,8 @@ class TestAttackSourceChecks(unittest.TestCase):
     def test_coin_op_is_run_by_the_script_runner_before_each_step(self):
         text = _squash(_read(EFFECT_SCRIPTS_C))
         self.assertIn("if (script->steps[i].op == EFFECT_SCRIPT_SK_COIN)", text)
-        self.assertIn("if (RandRangeU8(0, 1) != 0) {", text)
+        self.assertIn("tailsRoll = RandRangeU8(0, 1);", text)  # the plain toss; an Arcana Force ON_SUMMON row takes the Light Barrier path
+        self.assertIn("if (tailsRoll != 0) {", text)
         self.assertIn("if (i >= skipFrom && i < skipTo)", text)
 
     def test_zero_factor_is_battle_only_and_undone_after_damage(self):
@@ -367,7 +368,7 @@ class TestScreenshotLayoutAndTally(unittest.TestCase):
         self.assertIn('static const u8 sShot_Title_PaladinOfWhiteDragon[] APPEND_RODATA = "Paladin of White Dragon";',
                       _read(MECH_SCRIPTS))
         names = re.findall(r"MECHANICS_TUTORIAL_ENTRY\((\w+),", _read(MECH_TABLE))
-        self.assertEqual(len(names), 63)  # TS2 appends layouts 59 to 62 (was 58). C1b appends layouts 55 and 56 (was 54). POS1 appends Book of Moon (--layout 44). Surface appends --layout 41. Icarus Attack (AI) appends --layout 40. B2 appends Gladiator Beast's Battle Gladius (--layout 38). B1 appends Dragon's Mirror (--layout 37). C4b appends MST (--layout 35) and Kaibaman (--layout 36). S8 appends Tornado Bird (--layout 34). S7a appends White-Horned Dragon (--layout 32); S7b appends Wild Nature's Release (--layout 33)
+        self.assertEqual(len(names), 67)  # TS2 appends layouts 59 to 62 (was 58). C1b appends layouts 55 and 56 (was 54). POS1 appends Book of Moon (--layout 44). Surface appends --layout 41. Icarus Attack (AI) appends --layout 40. B2 appends Gladiator Beast's Battle Gladius (--layout 38). B1 appends Dragon's Mirror (--layout 37). C4b appends MST (--layout 35) and Kaibaman (--layout 36). S8 appends Tornado Bird (--layout 34). S7a appends White-Horned Dragon (--layout 32); S7b appends Wild Nature's Release (--layout 33)
         self.assertEqual(names[30], "sScreenshotLayout_PaladinOfWhiteDragon")  # --layout 31
 
     def test_paladin_layout_has_a_face_up_attacker_and_a_face_down_defense_target(self):

@@ -3,6 +3,7 @@
 #include "common-chax.h"
 #include "ameba.h"
 #include "arcana_force_coin.h"
+#include "dynamic_equip.h"
 #include "constants/card_ids.h"
 #include "duel_helpers.h"
 #include "god_card.h"
@@ -336,7 +337,7 @@ void ActivateARCANA_FORCE_VIII_THE_STRENGTH(void)
   if (zone == NULL || !ArcanaForce_CoinPending(zone))
     return;
 
-  heads = RandRangeU8(0, 1) == 1;
+  heads = ArcanaForce_SummonCoinHeads(GetDuelistForZone(zone), zone->id);
   ArcanaForce_SetCoin(zone, heads);
 
   if (heads) {

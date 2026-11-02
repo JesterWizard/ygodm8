@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `864` effects
+- `863` effects
 
 ## Tally
 
@@ -487,7 +487,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `permanent_effects` | `Arcana Force 0 The Fool` | `src_custom/permanent_effects/arcana_force_0_the_fool.c` |
 | `permanent_effects` | `Arcana Force I The Magician` | `src_custom/permanent_effects/arcana_force_i_the_magician.c` |
 | `permanent_effects` | `Arcana Force Iii The Empress` | `src_custom/permanent_effects/arcana_force_iii_the_empress.c` |
-| `permanent_effects` | `Arcana Force Iv The Emperor` | `src_custom/permanent_effects/arcana_force_iv_the_emperor.c` |
 | `activated_effects` | `Arcana Force V The Hierophant` | `src_custom/activated_effects/arcana_force_v_the_hierophant.c` |
 | `permanent_effects` | `Arcana Force Vi The Lovers` | `src_custom/permanent_effects/arcana_force_vi_the_lovers.c` |
 | `permanent_effects` | `Arcana Force Vii The Chariot` | `src_custom/permanent_effects/arcana_force_vii_the_chariot.c` |

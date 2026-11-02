@@ -88,7 +88,7 @@ class Part2CSide(unittest.TestCase):
         effect_h = _read(EFFECT_H)
         self.assertRegex(effect_h, r"struct EffectCtx \{[^}]*u8 gyFixed;\s*u8 gyIndex;")
         skeleton_h = _read(SKELETON_H)
-        self.assertRegex(skeleton_h, r"struct EffectRunCtx \{[\s\S]*?u8 gyFixed;\s*u8 gyIndex;\s*\};")
+        self.assertRegex(skeleton_h, r"struct EffectRunCtx \{[\s\S]*?u8 gyFixed;\s*u8 gyIndex;[\s\S]*?u8 summonFixed;\s*\};")
 
     def test_init_helpers_set_0xff(self):
         text = _read(EFFECT_C)
@@ -153,12 +153,13 @@ class Part2CSide(unittest.TestCase):
         self.assertEqual(total, len(rows))
 
     def test_layout_48_is_declared_titled_and_second_to_last(self):
+        # LB1 appends layouts 64 to 67 after the old last entry: from-the-end indices are four further out.
         # OPT1 appends layout 63 (--layout 63) after the old last entry: from-the-end indices are one further out.
         self.assertIn("extern const struct TimedDuelLayout sScreenshotLayout_DarklordMarie;",
                       _read(ROOT / "include" / "debug_menu_screenshot_layouts.h"))
         entries = re.findall(r"MECHANICS_TUTORIAL_ENTRY\((\w+),", _read(MECH_TABLE))
-        self.assertEqual(entries[-16], "sScreenshotLayout_DarklordMarie")
-        self.assertEqual(entries[-15], "sScreenshotLayout_DestinyHeroMalicious")  # GY_IGNITION: Malicious is --layout 49, the last entry
+        self.assertEqual(entries[-20], "sScreenshotLayout_DarklordMarie")
+        self.assertEqual(entries[-19], "sScreenshotLayout_DestinyHeroMalicious")  # GY_IGNITION: Malicious is --layout 49, the last entry
         layout = _read(LAYOUTS_C)
         self.assertIn("{ DARKLORD_MARIE, KURIBOH, CARD_NONE },", layout)
 

@@ -285,7 +285,7 @@ void TryArcanaForceXvTheFiendOnMonsterPlacement(struct DuelCard *zone)
     return;
 
   {
-    u8 heads = RandRangeU8(0, 1) == 1;
+    u8 heads = ArcanaForce_SummonCoinHeads(GetDuelistForZone(zone), ARCANA_FORCE_XV_THE_FIEND);
 
     ArcanaForce_AnnounceCoinResult(ARCANA_FORCE_XV_THE_FIEND, heads);
     if (heads) {

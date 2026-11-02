@@ -3,6 +3,7 @@
 #include "constants/card_ids.h"
 #include "constants/music_ids.h"
 #include "duel.h"
+#include "arcana_force_coin.h"
 #include "duel_helpers.h"
 #include "dynamic_equip.h"
 #include "effect_conditions.h"
@@ -355,8 +356,17 @@ u8 EffectScript_RunAsCancellable(const struct EffectScript *script, const struct
        * Heads skips the tails steps, tails skips the heads steps. The generator checks the steps exist and hold no coin. */
       u8 heads = (u8)(script->steps[i].a1 + 1);
       u8 tails = script->steps[i].a0;
+      u8 tailsRoll;
 
-      if (RandRangeU8(0, 1) != 0) {
+      /* An ON_SUMMON row of an Arcana Force card, summoned by its own owner: Light Barrier may choose the result
+       * (ArcanaForce_SummonCoinHeads, arcana_force_coin.c). The result is announced. Any other coin is a plain toss. */
+      if (run->summonFixed <= DUEL_OPPONENT && run->eventCardId == run->cardId
+          && ArcanaForce_IsArcanaForceCard(run->cardId))
+        tailsRoll = !ArcanaForce_SkeletonSummonCoinHeads(run->summonFixed, run->cardId);
+      else
+        tailsRoll = RandRangeU8(0, 1);
+
+      if (tailsRoll != 0) {
         skipFrom = (u8)(i + 1);
         skipTo = (u8)(i + 1 + heads);
       } else {
@@ -418,6 +428,7 @@ u8 EffectScript_Run(const struct EffectScript *script)
   run.eventCardId = CARD_NONE;
   run.eventDuelist = 0xFF;
   run.eventParam = 0;
+  run.summonFixed = 0xFF;
   run.gyFixed = 0xFF;
   run.gyIndex = 0xFF;
   EffectLastCard_Clear(&last);

@@ -309,6 +309,9 @@ struct EffectRunCtx {
    * Graveyard trigger. */
   u8 gyFixed;
   u8 gyIndex;
+  /* The fixed controller of the ON_SUMMON event that started the run, when that event is the owner's own summon (the
+   * event's cardId is cardId), else 0xFF. SK_COIN reads it for the Light Barrier summon-coin choice (arcana_force_coin.c). */
+  u8 summonFixed;
 };
 
 /* Clears last to "no card". */

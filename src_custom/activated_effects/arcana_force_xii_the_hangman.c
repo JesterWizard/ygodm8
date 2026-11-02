@@ -172,14 +172,19 @@ static void SetCursorAtZone(struct DuelCard *zone)
   }
 }
 
-static u8 ResolveArcanaForceXiiTheHangmanCoin(struct DuelCard *self, u8 blockingPick)
+static u8 ResolveArcanaForceXiiTheHangmanCoin(struct DuelCard *self, u8 blockingPick, u8 summonFixed)
 {
   u8 heads;
 
   if (IsDuelOver() == TRUE)
     return FALSE;
 
-  heads = RandRangeU8(0, 1) == 1;
+  /* summonFixed: the summoning duelist for the "When this card is Summoned" coin (Light Barrier may choose it); 0xFF for the
+   * OPT coin, which is a plain toss. */
+  if (summonFixed <= DUEL_OPPONENT)
+    heads = ArcanaForce_SummonCoinHeads(summonFixed, ARCANA_FORCE_XII_THE_HANGMAN);
+  else
+    heads = RandRangeU8(0, 1) == 1;
   ArcanaForce_AnnounceCoinResult(ARCANA_FORCE_XII_THE_HANGMAN, heads);
 
   if (heads) {
@@ -265,7 +270,7 @@ void ActivateARCANA_FORCE_XII_THE_HANGMANEffect(void)
 
   Duel_ShowEffectTextTyped(ARCANA_FORCE_XII_THE_HANGMAN, 2);
 
-  (void)ResolveArcanaForceXiiTheHangmanCoin(self, FALSE);
+  (void)ResolveArcanaForceXiiTheHangmanCoin(self, FALSE, 0xFF);
 }
 
 void TryArcanaForceXiiTheHangmanOnMonsterPlacement(struct DuelCard *zone)
@@ -274,7 +279,7 @@ void TryArcanaForceXiiTheHangmanOnMonsterPlacement(struct DuelCard *zone)
     return;
 
   Duel_ShowEffectTextTyped(ARCANA_FORCE_XII_THE_HANGMAN, 2);
-  (void)ResolveArcanaForceXiiTheHangmanCoin(NULL, TRUE);
+  (void)ResolveArcanaForceXiiTheHangmanCoin(NULL, TRUE, GetDuelistForZone(zone));
 }
 
 u8 CanActivateArcanaForceXiiTheHangmanFromHand(u8 handZone)
