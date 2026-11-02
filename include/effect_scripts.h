@@ -192,7 +192,7 @@ struct EffectScriptStep {
   u8 a0; /* duelist / turnRow / unused */
   u8 a1; /* count / updateGfx high uses */
   u8 a2; /* updateGfx */
-  s16 s0; /* LP delta */
+  s32 s0; /* LP delta; also the RULE mask of SK_BIND / SK_EQUIP and the token id (u16 cast) */
   u8 filter; /* index into sEffectFilters; 0 = match anything (skeleton ops only) */
 };
 

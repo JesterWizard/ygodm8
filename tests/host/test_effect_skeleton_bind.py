@@ -371,7 +371,7 @@ class TestSharedHelpers(unittest.TestCase):
         self.assertIn("void Effect_OnZoneLeave(struct DuelCard *zone);", _read(EFFECT_H))
         self.assertIn("EFFECT_FLAG_STAYS_ON_FIELD = 1 << 1", _read(EFFECT_H))
         skel = _read(SKELETON_H)
-        self.assertIn("u8 EffectBind_ZoneHasRule(const struct DuelCard *zone, u16 rule);", skel)
+        self.assertIn("u8 EffectBind_ZoneHasRule(const struct DuelCard *zone, u32 rule);", skel)
         self.assertIn("#define EFFECT_BIND_DESTROY_SELF 0x01", skel)
 
     def test_zone_has_rule_consults_bindings_before_the_face_up_test(self):
@@ -385,14 +385,14 @@ class TestSharedHelpers(unittest.TestCase):
 
     def test_ram_map_has_the_binding_array_at_100_bytes(self):
         text = _read(EWRAM_S)
-        self.assertIn("_kernel_malloc_ewram_array gEffectBindings, 0x64", text)
+        self.assertIn("_kernel_malloc_ewram_array gEffectBindings, 0x78", text)
 
     def test_binding_slots_are_two_backrows_by_five_columns(self):
         text = _read(BIND_C)
         self.assertIn("#define BIND_BACKROWS 2", text)
         self.assertIn("gEffectBindings[BIND_BACKROWS][MAX_ZONES_IN_ROW]", text)
-        # 2 * MAX_ZONES_IN_ROW slots of struct EffectBinding (10 bytes: 3 u16, 3 u8, 1 pad) = 0x64 bytes in EWRAM.
-        self.assertEqual(2 * 5 * 10, 0x64)
+        # 2 * MAX_ZONES_IN_ROW slots of struct EffectBinding (12 bytes: 2 u16, 1 u32 rules, 3 u8, 1 pad) = 0x78 bytes in EWRAM.
+        self.assertEqual(2 * 5 * 12, 0x78)
 
 
 class TestWiringAtCallSites(unittest.TestCase):
@@ -455,7 +455,7 @@ class TestSkeletonOpSource(unittest.TestCase):
 
     def test_bind_flips_the_binder_face_up_and_records(self):
         body = _function_body(_read(OPS_C), "static enum DuelActionResult BindChosenZone(")
-        self.assertIn("EffectBind_Record(run->source, target, (u16)step->s0, step->a2)", body)
+        self.assertIn("EffectBind_Record(run->source, target, (u32)step->s0, step->a2)", body)
         self.assertIn("Duel_ActivateContinuousZone(run->source)", body)
 
     def test_gods_are_not_skipped_for_the_bind_pick(self):

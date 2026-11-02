@@ -232,19 +232,19 @@ class TestReaders(unittest.TestCase):
         self.assertRegex(text, r"row = RuleRowOfCard\(zone->id\); if \(row != NULL && \(row->rules & rule\) != 0 && Effect_WhileHolds\(row->whileCond, zone, ZoneTurnController\(zone\)\)\) return TRUE;.*?return EffectGrant_ZoneHasRule\(zone, rule\); \}")
 
     def test_global_lock_query_is_declared_and_defined(self):
-        self.assertIn("u8 Effect_GlobalRuleLocks(u16 rule, u16 exceptCardId);", _read(EFFECT_H))
-        self.assertIn("u8 Effect_GlobalRuleLocks(u16 rule, u16 exceptCardId)", _read(EFFECT_C))
+        self.assertIn("u8 Effect_GlobalRuleLocks(u32 rule, u16 exceptCardId);", _read(EFFECT_H))
+        self.assertIn("u8 Effect_GlobalRuleLocks(u32 rule, u16 exceptCardId)", _read(EFFECT_C))
 
     def test_grant_reader_checks_source_face_up_negation_and_filter(self):
         text = _squash(_read(EFFECT_SCRIPTS_C))
-        self.assertIn("u8 EffectGrant_ZoneHasRule(const struct DuelCard *zone, u16 rule) {", text)
+        self.assertIn("u8 EffectGrant_ZoneHasRule(const struct DuelCard *zone, u32 rule) {", text)
         self.assertIn("IsImperialOrderNegatingSpell(cardId)", text)
         self.assertIn("EffectZone_IsFaceUpForEffects(source)", text)
         self.assertIn("EffectFilter_MatchCardOwnedBy(grant->filter, zone->id, zone, grant->cardId)", text)
         self.assertIn('#include "imperial_order.h"', _read(EFFECT_SCRIPTS_C))
 
     def test_grant_reader_is_declared_for_effect_c(self):
-        self.assertIn("u8 EffectGrant_ZoneHasRule(const struct DuelCard *zone, u16 rule);", _read(EFFECT_SKELETON_H))
+        self.assertIn("u8 EffectGrant_ZoneHasRule(const struct DuelCard *zone, u32 rule);", _read(EFFECT_SKELETON_H))
 
     def test_activation_locks_read_the_global_check(self):
         text = _squash(_read(DUEL_HELPERS_C))

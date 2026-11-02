@@ -21,7 +21,7 @@
 struct EffectBinding {
   u16 binderId;  /* card id of the binder when bound; CARD_NONE = empty slot */
   u16 targetId;  /* card id of the target when bound */
-  u16 rules;     /* EFFECT_RULE_* mask the target gets */
+  u32 rules;     /* EFFECT_RULE_* mask the target gets */
   u8 targetRow;  /* fixed monster row of the target (BIND_NO_ROW if none) */
   u8 targetCol;
   u8 flags;      /* EFFECT_BIND_* */
@@ -85,7 +85,7 @@ static u8 SlotIsActive(u8 slotRow, u8 col)
   return target != NULL && target->id == slot->targetId && target->id != CARD_NONE;
 }
 
-u8 EffectBind_Record(struct DuelCard *binder, struct DuelCard *target, u16 rules, u8 flags)
+u8 EffectBind_Record(struct DuelCard *binder, struct DuelCard *target, u32 rules, u8 flags)
 {
   u8 binderRow;
   u8 binderCol;
@@ -110,7 +110,7 @@ u8 EffectBind_Record(struct DuelCard *binder, struct DuelCard *target, u16 rules
   return TRUE;
 }
 
-u8 EffectBind_ZoneHasRule(const struct DuelCard *zone, u16 rule)
+u8 EffectBind_ZoneHasRule(const struct DuelCard *zone, u32 rule)
 {
   u8 fixedRow;
   u8 fixedCol;

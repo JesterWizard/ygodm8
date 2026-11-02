@@ -168,7 +168,7 @@ extern u16 gTributeSummonTributedIds[3];
 extern u8 gTributeSummonTributedCount;
 
 #define AI_SIM_SIZE_ZONE_COUNTERS          0xA
-#define AI_SIM_SIZE_BINDINGS               0x64
+#define AI_SIM_SIZE_BINDINGS               0x78
 #define AI_SIM_SIZE_DELAYED_DESTROY_IDS    0x14
 #define AI_SIM_SIZE_SPECIAL_SUMMONED       0xA
 #define AI_SIM_SIZE_ATK_SCALE_DELTA        0x14

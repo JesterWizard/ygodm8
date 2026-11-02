@@ -182,11 +182,11 @@ class EquipGeneratedTableTests(unittest.TestCase):
 
     def test_struct_and_lookup_declared(self):
         header = _read(EFFECT_H)
-        self.assertIn("struct EffectEquipRow {\n  u16 cardId;\n  u8 stages;\n  u16 rules;\n};", header)
+        self.assertIn("struct EffectEquipRow {\n  u16 cardId;\n  u8 stages;\n  u32 rules;\n};", header)
         self.assertIn("const struct EffectEquipRow *Effect_EquipRowOfCard(u16 cardId);", header)
         self.assertIn("enum DuelActionResult EffectSkeleton_EquipTarget(const struct EffectScriptStep *step,",
                       _read(SKELETON_H))
-        self.assertIn("u8 EffectEquip_ZoneHasRule(const struct DuelCard *zone, u16 rule);", _read(SKELETON_H))
+        self.assertIn("u8 EffectEquip_ZoneHasRule(const struct DuelCard *zone, u32 rule);", _read(SKELETON_H))
 
 
 class EquipCWiringTests(unittest.TestCase):
@@ -231,7 +231,7 @@ class EquipCWiringTests(unittest.TestCase):
         self.assertIn("return equip->stages;", count)
         self.assertLess(count.index("return equip->stages;"), count.index("MAGE_POWER"))
         self.assertNotIn("case GLADIATOR_BEASTS_BATTLE_GLADIUS:", text)  # the generated lookup covers it now
-        self.assertIn("u8 EffectEquip_ZoneHasRule(const struct DuelCard *zone, u16 rule)", text)
+        self.assertIn("u8 EffectEquip_ZoneHasRule(const struct DuelCard *zone, u32 rule)", text)
         reader = _function_body(text, "u8 EffectEquip_ZoneHasRule(")
         self.assertIn("gDynamicEquipLinks[i]", reader)
         self.assertIn("equip->rules & rule", reader)
@@ -240,7 +240,7 @@ class EquipCWiringTests(unittest.TestCase):
 
     def test_effect_zone_has_rule_calls_the_equip_reader_after_the_binding(self):
         text = _read(EFFECT_C)
-        self.assertIn("u8 Effect_ZoneHasRule(const struct DuelCard *zone, u16 rule)", text)
+        self.assertIn("u8 Effect_ZoneHasRule(const struct DuelCard *zone, u32 rule)", text)
         body = _function_body(text, "u8 Effect_ZoneHasRule(")
         self.assertIn("EffectEquip_ZoneHasRule(zone, rule)", body)
         self.assertLess(body.index("EffectBind_ZoneHasRule"), body.index("EffectEquip_ZoneHasRule"))

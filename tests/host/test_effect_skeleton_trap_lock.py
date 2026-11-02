@@ -144,12 +144,12 @@ class TestManifestAndGeneratedTable(unittest.TestCase):
 
 class TestEffectRowHasRuleHelper(unittest.TestCase):
     def test_header_declares_the_helper(self):
-        self.assertIn("u8 Effect_RowHasRule(u8 turnRow, u16 rule);", _read(EFFECT_H))
+        self.assertIn("u8 Effect_RowHasRule(u8 turnRow, u32 rule);", _read(EFFECT_H))
 
     def test_helper_is_defined_over_the_five_zones(self):
         text = _squash(_read(EFFECT_C))
         self.assertIn(
-            "u8 Effect_RowHasRule(u8 turnRow, u16 rule) { u8 i; "
+            "u8 Effect_RowHasRule(u8 turnRow, u32 rule) { u8 i; "
             "for (i = 0; i < MAX_ZONES_IN_ROW; i++) { "
             "if (Effect_ZoneHasRule(gTurnZones[turnRow][i], rule)) return TRUE; } return FALSE; }",
             text)

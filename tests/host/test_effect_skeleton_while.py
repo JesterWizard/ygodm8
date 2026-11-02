@@ -209,7 +209,7 @@ class WhileEngineTests(unittest.TestCase):
                      "EFFECT_WHILE_SELF_HAND_AND_BACKROW_EMPTY,", "EFFECT_WHILE_OPP_TURN,"):
             self.assertIn(kind, text)
         self.assertRegex(text, r"struct EffectWhileCond \{.*?u8 kind;.*?u8 pad;.*?u16 param;.*?\};")
-        self.assertIn("struct EffectRuleRow { u16 cardId; u16 rules; u8 whileCond; };", text)
+        self.assertIn("struct EffectRuleRow { u16 cardId; u32 rules; u8 whileCond; };", text)
         self.assertIn("u8 Effect_WhileHolds(u8 condIndex, const struct DuelCard *ownerZone, u8 ownerController);", text)
 
     def test_script_struct_appends_whilecond_after_eventfilter(self):

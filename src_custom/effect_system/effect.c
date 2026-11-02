@@ -958,14 +958,14 @@ const struct EffectEquipRow *Effect_EquipRowOfCard(u16 cardId)
 
 /* The EFFECT_RULE_* bits of the card's RULE row, whatever its "while" says (Effect_ZoneHasRule and Effect_CardHasRule
  * check the while). */
-u16 Effect_CardRules(u16 cardId)
+u32 Effect_CardRules(u16 cardId)
 {
   const struct EffectRuleRow *row = RuleRowOfCard(cardId);
 
   return row != NULL ? row->rules : 0;
 }
 
-u8 Effect_CardHasRule(u16 cardId, u16 rule)
+u8 Effect_CardHasRule(u16 cardId, u32 rule)
 {
   const struct EffectRuleRow *row = RuleRowOfCard(cardId);
   const struct DuelCard *zone;
@@ -1046,7 +1046,7 @@ u8 Effect_RunTrapAttackPassThrough(u16 cardId)
   return ran;
 }
 
-u8 Effect_ZoneHasRule(const struct DuelCard *zone, u16 rule)
+u8 Effect_ZoneHasRule(const struct DuelCard *zone, u32 rule)
 {
   const struct EffectRuleRow *row;
 
@@ -1070,7 +1070,7 @@ u8 Effect_ZoneHasRule(const struct DuelCard *zone, u16 rule)
   return EffectGrant_ZoneHasRule(zone, rule);
 }
 
-u8 Effect_GlobalRuleLocks(u16 rule, u16 exceptCardId)
+u8 Effect_GlobalRuleLocks(u32 rule, u16 exceptCardId)
 {
   u8 fixedRow;
   u8 col;
@@ -1093,7 +1093,7 @@ u8 Effect_GlobalRuleLocks(u16 rule, u16 exceptCardId)
   return FALSE;
 }
 
-u8 Effect_RowHasRule(u8 turnRow, u16 rule)
+u8 Effect_RowHasRule(u8 turnRow, u32 rule)
 {
   u8 i;
 

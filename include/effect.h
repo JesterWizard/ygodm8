@@ -40,7 +40,8 @@ enum EffectFlag {
 /* Most copies a per-copy row visits: both backrows and both monster rows of one side (5 + 5 zones). */
 #define EFFECT_PER_COPY_MAX (2 * MAX_ZONES_IN_ROW)
 
-/* Passive rule flags of a monster (manifest "trigger": "RULE" entries). Bits of EffectRuleRow.rules. */
+/* Passive rule flags of a monster (manifest "trigger": "RULE" entries). Bits of the u32 rules fields (EffectRuleRow,
+ * EffectGrantRow, EffectEquipRow, EffectBinding, and the SK_BIND / SK_EQUIP step s0). Every flag must be < 1 << 32. */
 enum EffectRule {
   EFFECT_RULE_PIERCING = 1 << 0,                    /* battle damage passes to the opponent */
   EFFECT_RULE_CANNOT_ATTACK = 1 << 1,               /* cannot declare an attack */
@@ -84,7 +85,7 @@ struct EffectWhileCond {
  * sEffectWhileConds) that all its bits share. Effect_ZoneHasRule and Effect_CardHasRule read a bit only while it holds. */
 struct EffectRuleRow {
   u16 cardId;
-  u16 rules;
+  u32 rules;
   u8 whileCond;
 };
 
@@ -94,7 +95,7 @@ struct EffectGrantRow {
   u16 cardId;
   u8 who;    /* EFFECT_WHO_SELF / OPP / BOTH */
   u8 filter; /* index into sEffectFilters */
-  u16 rules; /* EFFECT_RULE_* bits granted */
+  u32 rules; /* EFFECT_RULE_* bits granted */
 };
 
 /* One row of sEffectEquipRows (generated, SK_EQUIP): an Equip Spell cardId gives the equipped monster stages stat stages
@@ -102,7 +103,7 @@ struct EffectGrantRow {
 struct EffectEquipRow {
   u16 cardId;
   u8 stages;
-  u16 rules;
+  u32 rules;
 };
 
 /* One row of sEffectGyIgnitionRows (generated): a card with a GY_IGNITION entry, sorted by cardId. */
@@ -196,11 +197,11 @@ void Effect_DispatchEvent(const struct EffectEvent *ev);
 u8 Effect_GetCategory(u16 cardId);
 
 /* RULE table: EFFECT_RULE_* bits of cardId (0 if it has none). */
-u16 Effect_CardRules(u16 cardId);
+u32 Effect_CardRules(u16 cardId);
 
 /* True if cardId has the rule. Card-wide: a face-down card still counts. A RULE row with a "while" condition counts only
  * while it holds, judged on the card's field zone (no zone: FALSE). Effect_ZoneHasRule is the zone-aware reader. */
-u8 Effect_CardHasRule(u16 cardId, u16 rule);
+u8 Effect_CardHasRule(u16 cardId, u32 rule);
 
 /* Shared "while" check (effect.c): TRUE if condIndex (a whileCond index) holds for a row whose owner zone is ownerZone
  * (NULL when none) and whose owner is ownerController (turn-relative, ACTIVE_DUELIST / INACTIVE_DUELIST). */
@@ -209,14 +210,14 @@ u8 Effect_WhileHolds(u8 condIndex, const struct DuelCard *ownerZone, u8 ownerCon
 /* True if zone holds a face-up card with the rule, or an active target binding (SK_BIND, effect_bind.c) gives
  * the zone the rule, or a face-up grant (a Spell or Trap row with "grant", effect_scripts.c) covers the zone. NULL,
  * empty and face-down zones are FALSE, except for a bound target (a binding holds a face-down monster too). */
-u8 Effect_ZoneHasRule(const struct DuelCard *zone, u16 rule);
+u8 Effect_ZoneHasRule(const struct DuelCard *zone, u32 rule);
 
 /* The sEffectEquipRows row of an Equip Spell (SK_EQUIP) cardId, or NULL when cardId is not one (effect.c, binary search). */
 const struct EffectEquipRow *Effect_EquipRowOfCard(u16 cardId);
 
 /* TRUE if a face-up card other than exceptCardId has a global lock rule (EFFECT_RULE_NO_TRAPS / NO_SPELLS), on either
  * side of the field. Pass CARD_NONE for exceptCardId when no card is exempt. */
-u8 Effect_GlobalRuleLocks(u16 rule, u16 exceptCardId);
+u8 Effect_GlobalRuleLocks(u32 rule, u16 exceptCardId);
 
 /* True if cardId has a registry row with EFFECT_FLAG_STAYS_ON_FIELD (a continuous skeleton spell or trap). */
 u8 Effect_CardStaysOnField(u16 cardId);
@@ -233,6 +234,6 @@ u8 Effect_RunTrapAttackPassThrough(u16 cardId);
 void Effect_OnZoneLeave(struct DuelCard *zone);
 
 /* True if any of the 5 monster zones gTurnZones[turnRow][0..4] holds a face-up card with the rule. */
-u8 Effect_RowHasRule(u8 turnRow, u16 rule);
+u8 Effect_RowHasRule(u8 turnRow, u32 rule);
 
 #endif /* GUARD_EFFECT_H */

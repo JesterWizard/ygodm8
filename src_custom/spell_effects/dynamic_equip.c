@@ -465,7 +465,7 @@ u8 IsActiveDynamicEquipSpellZone(const struct DuelCard *zone)
 
 /* SK_EQUIP rules (Effect_ZoneHasRule, effect.c): the rule bits of the equip row of each active link to this monster, while
  * its Spell is an active equip. Walks the five links only. */
-u8 EffectEquip_ZoneHasRule(const struct DuelCard *zone, u16 rule)
+u8 EffectEquip_ZoneHasRule(const struct DuelCard *zone, u32 rule)
 {
   u8 row;
   u8 col;

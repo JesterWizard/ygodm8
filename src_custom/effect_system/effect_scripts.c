@@ -494,7 +494,7 @@ static u8 MonsterGrantCovers(const struct EffectGrantRow *grant, const struct Du
   return FALSE;
 }
 
-u8 EffectGrant_ZoneHasRule(const struct DuelCard *zone, u16 rule)
+u8 EffectGrant_ZoneHasRule(const struct DuelCard *zone, u32 rule)
 {
   u8 monsterRow;
   u8 monsterCol;
