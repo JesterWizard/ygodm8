@@ -1,4 +1,5 @@
 #include "global.h"
+#include "effect_global_rules.h"
 #include "effect_trap_window.h"
 #include "effect_events.h"
 #include "ancient_gear_attack_lock.h"
@@ -43,7 +44,6 @@
 #include "summon_animations.h"
 #include "elemental_hero_absolute_zero.h"
 #include "blast_held_by_a_tribute.h"
-#include "vengeful_bog_spirit.h"
 #include "kaiser_colosseum.h"
 #include "jowls_of_dark_demise.h"
 #include "harpies_pet_baby_dragon.h"
@@ -1023,7 +1023,7 @@ void sub_80441D0__Replacement(void)
             gDuelCursor.currentX,
             handCardId);
         if (numTributes && !courtIgnitionSlot) {
-          if (IsMaskOfRestrictActiveOnField()) {
+          if (Effect_GlobalRuleActive(EFFECT_RULE_NO_TRIBUTES)) {
             PlayMusic(SFX_FORBIDDEN);
             WaitForVBlank();
           } else {
@@ -1520,7 +1520,7 @@ static void PlaceCursorCardOnField(u8 courtOfJusticeHand)
       TryAmazonessBabyTigerOnAmazonessPlacement(gFixedZones[placedRow][placedCol]);
       TryMarkBuiltInExtraAttackOnPlacement(gFixedZones[placedRow][placedCol]);
       TryBlastHeldByATributeOnMonsterPlacement(gFixedZones[placedRow][placedCol]);
-      TryVengefulBogSpiritOnMonsterPlacement(gFixedZones[placedRow][placedCol]);
+      NoAttackOnSummonTurn_OnMonsterPlacement(gFixedZones[placedRow][placedCol]);
       TryElementalHeroGreatTornadoOnMonsterPlacement(gFixedZones[placedRow][placedCol]);
       TryTheWickedDreadrootOnMonsterPlacement(gFixedZones[placedRow][placedCol]);
       TryTheWickedAvatarOnMonsterPlacement(gFixedZones[placedRow][placedCol]);
@@ -1586,12 +1586,12 @@ void sub_8044570__Replacement(void)
     PlayMusic(SFX_FORBIDDEN);
     gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]->isLocked = 1;
     UpdateDuelGfxExceptField();
-  } else if (!DebugRuleset_CanAttackThisTurn() || !TheDarkDoor_CanAttackThisTurn()
+  } else if (!DebugRuleset_CanAttackThisTurn() || !OneAttackPerTurn_CanAttack()
       || HarpieLadyPhoenixFormation_CannotConductBattlePhase()) {
     PlayMusic(SFX_FORBIDDEN);
     gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]->isLocked = 1;
     UpdateDuelGfxExceptField();
-  } else if (!VengefulBogSpirit_CanMonsterAttack(
+  } else if (!NoAttackOnSummonTurn_CanMonsterAttack(
       gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX])) {
     PlayMusic(SFX_FORBIDDEN);
     UpdateDuelGfxExceptField();
@@ -1684,7 +1684,7 @@ void sub_8044570__Replacement(void)
       TryApplySpiritRyuToPendingAction();
       HandleAtkAndLifePointsAction();
       DebugRuleset_MarkAttackUsed();
-      TheDarkDoor_MarkAttackUsed();
+      OneAttackPerTurn_MarkUsed();
       CheckGraveyardAndLoserFlags();
       EffectEvent_AttackResolved(NULL);
       TryUnlockTheTripperMercuryForSecondAttack(
@@ -1766,7 +1766,7 @@ void TryAttackWithMonster__Replacement(void)
   } else if (gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]->id == CARD_NONE) {
     PlayMusic(SFX_FORBIDDEN);
     WaitForVBlank();
-  } else if (!DebugRuleset_CanAttackThisTurn() || !TheDarkDoor_CanAttackThisTurn()
+  } else if (!DebugRuleset_CanAttackThisTurn() || !OneAttackPerTurn_CanAttack()
       || HarpieLadyPhoenixFormation_CannotConductBattlePhase()
       || !Duel_CanMonsterDeclareAttack(
           gFixedZones[gDuelCursor.destY][gDuelCursor.destX])
@@ -1825,7 +1825,7 @@ void TryAttackWithMonster__Replacement(void)
         Duel_NotifyMonsterZoneChanged(gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]);
       }
       DebugRuleset_MarkAttackUsed();
-      TheDarkDoor_MarkAttackUsed();
+      OneAttackPerTurn_MarkUsed();
       CheckGraveyardAndLoserFlags();
       EffectEvent_AttackResolved(gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]);
       TryUnlockTheTripperMercuryForSecondAttack(

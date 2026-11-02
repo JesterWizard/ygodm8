@@ -2,6 +2,7 @@
 #include "common-chax.h"
 #include "constants/card_ids.h"
 #include "duel_helpers.h"
+#include "effect.h"
 #include "mask_of_restrict.h"
 
 void UpdateDuelGfxExceptField(void);
@@ -21,21 +22,6 @@ u8 IsActivatedMaskOfRestrictZone(const struct DuelCard *zone)
   return ZoneIsFaceUpMaskOfRestrict(zone);
 }
 
-u8 IsMaskOfRestrictActiveOnField(void)
-{
-  u8 row;
-  u8 i;
-
-  for (row = OPPONENT_BACKROW; row <= PLAYER_BACKROW; row++) {
-    for (i = 0; i < MAX_ZONES_IN_ROW; i++) {
-      if (ZoneIsFaceUpMaskOfRestrict(gFixedZones[row][i]))
-        return TRUE;
-    }
-  }
-
-  return FALSE;
-}
-
 static struct DuelCard *FindSetMaskOfRestrictOnField(void)
 {
   u8 row;
@@ -53,22 +39,19 @@ static struct DuelCard *FindSetMaskOfRestrictOnField(void)
   return NULL;
 }
 
-u8 MaskOfRestrictOnField(void)
-{
-  return IsMaskOfRestrictActiveOnField() || FindSetMaskOfRestrictOnField() != NULL;
-}
-
 static void ActivateMaskOfRestrictZone(struct DuelCard *zone)
 {
   Duel_ActivateContinuousZone(zone);
   Duel_ShowEffectTextTyped(MASK_OF_RESTRICT, 9);
 }
 
+/* A tribute attempt while the Mask is face-down: the set Mask is activated in response (it is a Trap, so this is its chain), and
+ * the tribute is refused. Once face-up, the NO_TRIBUTES global rule refuses every tribute (tribute_hooks.c, duel_helpers.c). */
 u8 TryBlockTributeWithMaskOfRestrict(void)
 {
   struct DuelCard *setZone;
 
-  if (!MaskOfRestrictOnField())
+  if (!Effect_GlobalRuleActive(EFFECT_RULE_NO_TRIBUTES) && FindSetMaskOfRestrictOnField() == NULL)
     return FALSE;
 
   setZone = FindSetMaskOfRestrictOnField();

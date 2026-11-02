@@ -1,4 +1,5 @@
 #include "global.h"
+#include "effect_global_rules.h"
 #include "effect_events.h"
 #include "ancient_gear_attack_lock.h"
 #include "common-chax.h"
@@ -179,7 +180,7 @@ static void AiAttackDirect(struct DuelCard *attacker) {
   if (!DebugRuleset_AllowDirectAttacks())
     return;
 
-  if (!DebugRuleset_CanAttackThisTurn() || !TheDarkDoor_CanAttackThisTurn()
+  if (!DebugRuleset_CanAttackThisTurn() || !OneAttackPerTurn_CanAttack()
       || HarpieLadyPhoenixFormation_CannotConductBattlePhase()
       || !Duel_CanMonsterDeclareAttack(attacker)
       || Duel_ForcedAttackBlocksDirect(
@@ -235,7 +236,7 @@ static void AiAttackDirect(struct DuelCard *attacker) {
   TryApplySpiritRyuToPendingAction();
   HandleAtkAndLifePointsAction();
   DebugRuleset_MarkAttackUsed();
-  TheDarkDoor_MarkAttackUsed();
+  OneAttackPerTurn_MarkUsed();
   CheckGraveyardAndLoserFlags();
   EffectEvent_AttackResolved(NULL);
   ResolveDDWarriorBattleEffect();
@@ -252,7 +253,7 @@ static void AiAttackMonster(struct DuelCard *attacker, struct DuelCard *defender
   u8 opponentCol;
   u8 attackerWasSet;
 
-  if (!DebugRuleset_CanAttackThisTurn() || !TheDarkDoor_CanAttackThisTurn()
+  if (!DebugRuleset_CanAttackThisTurn() || !OneAttackPerTurn_CanAttack()
       || HarpieLadyPhoenixFormation_CannotConductBattlePhase()
       || !Duel_CanMonsterDeclareAttack(attacker)
       || !Duel_CanAttackMonsterZone(defender)
@@ -299,7 +300,7 @@ static void AiAttackMonster(struct DuelCard *attacker, struct DuelCard *defender
     TryAromaJarOnFaceUp(defender);
     TryActivateFlipDeckSearchOnFaceUp(defender);
   DebugRuleset_MarkAttackUsed();
-  TheDarkDoor_MarkAttackUsed();
+  OneAttackPerTurn_MarkUsed();
   CheckGraveyardAndLoserFlags();
   EffectEvent_AttackResolved(defender);
   ResolveDDWarriorBattleEffect();

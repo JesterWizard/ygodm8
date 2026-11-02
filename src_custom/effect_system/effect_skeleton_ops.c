@@ -1,4 +1,5 @@
 #include "global.h"
+#include "effect.h"
 #include "common-chax.h"
 #include "constants/card_ids.h"
 #include "card.h"
@@ -1113,6 +1114,8 @@ static enum DuelActionResult TributeOne(const struct EffectScriptStep *step, con
   struct DuelCard *zone;
   enum DuelActionResult result;
 
+  if (Effect_GlobalRuleActive(EFFECT_RULE_NO_TRIBUTES))
+    return DUEL_ACTION_BLOCKED;
   if (askPlayer)
     return PickFieldAndActOne(SK_ACT_TRIBUTE, EFFECT_ZONE_MONSTERS, step, run);
 
@@ -2765,6 +2768,9 @@ u8 EffectSkeleton_StepHasTargetAfter(const struct EffectScriptStep *step, const 
       return CountTargetsForWho(&plain, run, EFFECT_ZONE_HAND, 0) >= plain.a2;
     return CountTargetsForWho(&plain, run, EFFECT_ZONE_HAND, 0) > 0;
   case EFFECT_SCRIPT_SK_TRIBUTE:
+    /* NO_TRIBUTES (Mask of Restrict): no tribute cost can be paid, so the gate refuses before anything is sent. */
+    if (Effect_GlobalRuleActive(EFFECT_RULE_NO_TRIBUTES))
+      return FALSE;
     /* count monsters (a2, 1 by default) must be tributable; with fewer the activation is refused, nothing is sent. */
     return CountTargetsForWho(&plain, run, EFFECT_ZONE_MONSTERS, SK_FLAG_SKIP_GODS)
         >= (plain.a2 == 0 ? 1 : plain.a2);
@@ -2830,6 +2836,9 @@ u8 EffectSkeleton_StepHasTarget(const struct EffectScriptStep *step, const struc
 static u8 TributeFreesMonsterZone(const struct EffectScriptStep *step, const struct EffectRunCtx *run)
 {
   u16 want = step->a2 == 0 ? 1 : step->a2;
+
+  if (Effect_GlobalRuleActive(EFFECT_RULE_NO_TRIBUTES))
+    return FALSE;
 
   return CountZonesFor(run->controller, EFFECT_ZONE_MONSTERS, step->filter, run, SK_FLAG_SKIP_GODS) >= want;
 }

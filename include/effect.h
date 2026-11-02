@@ -59,6 +59,13 @@ enum EffectRule {
   EFFECT_RULE_IMMUNE_TO_OPP_SPELLS = 1 << 15,       /* unaffected by the opponent's Spell Cards only (the Spell's fixed owner is not the zone's controller) while face-up */
   EFFECT_RULE_NO_TRAPS = 1 << 10,                   /* global lock: while face-up, no OTHER Trap Card can be activated (both players), any card kind */
   EFFECT_RULE_NO_SPELLS = 1 << 11,                  /* global lock: while face-up, Spell Cards cannot be activated (both players), any card kind */
+  /* PG5 global rules (u32 bits 16..20). Read by Effect_GlobalRuleActive / Effect_GlobalRuleAgainstDuelist (effect_global_rules.c);
+   * a card on either side (monster or backrow) counts while it is face-up and its "while" holds. */
+  EFFECT_RULE_NO_ATTACK_ON_SUMMON_TURN = 1 << 16,   /* both players: a monster cannot attack the turn it was Summoned (Vengeful Bog Spirit) */
+  EFFECT_RULE_OPP_NO_TRAPS_IN_BATTLE_PHASE = 1 << 17, /* the opponent of the card's controller cannot activate Traps in the Battle Phase (Mirage Dragon) */
+  EFFECT_RULE_OPP_DRAW_ONLY_IN_DRAW_PHASE = 1 << 18, /* the opponent of the card's controller draws only in a Draw Phase (Protector of the Sanctuary) */
+  EFFECT_RULE_NO_TRIBUTES = 1 << 19,                /* both players: no card can be Tributed (Mask of Restrict) */
+  EFFECT_RULE_ONE_ATTACK_PER_BATTLE_PHASE = 1 << 20, /* both players: only one monster can attack each turn (The Dark Door) */
 };
 
 /* "while" conditions (manifest "while" key, any scripts entry). sEffectWhileConds (generated, effect_registry.inc) holds
@@ -218,6 +225,12 @@ const struct EffectEquipRow *Effect_EquipRowOfCard(u16 cardId);
 /* TRUE if a face-up card other than exceptCardId has a global lock rule (EFFECT_RULE_NO_TRAPS / NO_SPELLS), on either
  * side of the field. Pass CARD_NONE for exceptCardId when no card is exempt. */
 u8 Effect_GlobalRuleLocks(u32 rule, u16 exceptCardId);
+
+/* TRUE if a face-up card on either side (monster or backrow, its "while" holds) has the global rule. A face-up Spell that
+ * Imperial Order negates does not count. Effect_GlobalRuleAgainstDuelist: the same, but only a card of the side opposite
+ * victimFixedDuelist (DUEL_PLAYER / DUEL_OPPONENT) counts, so the rule restricts that duelist (the OPP_* flags). */
+u8 Effect_GlobalRuleActive(u32 rule);
+u8 Effect_GlobalRuleAgainstDuelist(u32 rule, u8 victimFixedDuelist);
 
 /* True if cardId has a registry row with EFFECT_FLAG_STAYS_ON_FIELD (a continuous skeleton spell or trap). */
 u8 Effect_CardStaysOnField(u16 cardId);

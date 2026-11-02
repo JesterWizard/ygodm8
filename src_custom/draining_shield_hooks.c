@@ -1,4 +1,5 @@
 #include "global.h"
+#include "effect_global_rules.h"
 #include "effect_events.h"
 #include "ancient_gear_attack_lock.h"
 #include "common-chax.h"
@@ -184,7 +185,7 @@ void TryResumeInterruptedAttackAfterDrainingShield(void)
   TryApplySpiritRyuToPendingAction();
   HandleAtkAndLifePointsAction();
   DebugRuleset_MarkAttackUsed();
-  TheDarkDoor_MarkAttackUsed();
+  OneAttackPerTurn_MarkUsed();
   CheckGraveyardAndLoserFlags();
   TryUnlockTheTripperMercuryForSecondAttack(attacker);
   TryUnlockChimeratechOverdragonForNextAttack(attacker);

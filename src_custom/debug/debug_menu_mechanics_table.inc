@@ -158,3 +158,15 @@
                            sShot_Title_TorpedoFishUmiDarkHole, NULL, NULL, CARD_NONE)
   MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_SilentMagicianLv8Raigeki, DUELIST_TRISTAN_092,
                            sShot_Title_SilentMagicianLv8Raigeki, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_VengefulBogSpiritSummonTurn, DUELIST_TRISTAN_092,
+                           sShot_Title_VengefulBogSpiritSummonTurn, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_TheDarkDoorTwoAttackers, DUELIST_TRISTAN_092,
+                           sShot_Title_TheDarkDoorTwoAttackers, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_MaskOfRestrictSummon, DUELIST_TRISTAN_092,
+                           sShot_Title_MaskOfRestrictSummon, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_MaskOfRestrictArcherTribute, DUELIST_TRISTAN_092,
+                           sShot_Title_MaskOfRestrictArcherTribute, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_MirageDragonAiMirrorForce, DUELIST_TRISTAN_092,
+                           sShot_Title_MirageDragonAiMirrorForce, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_MirageDragonNoTrap, DUELIST_TRISTAN_092,
+                           sShot_Title_MirageDragonNoTrap, NULL, NULL, CARD_NONE)

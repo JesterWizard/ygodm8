@@ -549,7 +549,9 @@ static struct DuelCard *TrapEventCopy(u16 owner, u8 fixedDuelist, u8 copyIndex, 
 {
   u8 skip = copyIndex;
 
-  if (owner == CARD_NONE || fixedDuelist > DUEL_OPPONENT || Duel_IsCardActivationBlocked(owner))
+  /* The lock is the copy's own duelist's (fixedDuelist), not the turn player's: an opponent's Trap in the attack window is
+   * checked against its controller (Mirage Dragon's OPP_NO_TRAPS_IN_BATTLE_PHASE). */
+  if (owner == CARD_NONE || fixedDuelist > DUEL_OPPONENT || Duel_IsCardActivationBlockedFor(fixedDuelist, owner))
     return NULL;
   return TrapCopyOnRow(owner, BackrowTurnRowOf(fixedDuelist), Effect_CardStaysOnField(owner), faceUpOnly, &skip, NULL);
 }
@@ -561,11 +563,15 @@ static struct DuelCard *TrapEventCopyAnySideExcept(u16 owner, u8 copyIndex, cons
   u8 stays;
   struct DuelCard *zone;
 
-  if (owner == CARD_NONE || Duel_IsCardActivationBlocked(owner))
+  if (owner == CARD_NONE)
     return NULL;
   stays = Effect_CardStaysOnField(owner);
-  zone = TrapCopyOnRow(owner, ACTIVE_DUELIST_BACKROW, stays, FALSE, &skip, exclude);
-  if (zone == NULL)
+  /* Each backrow's copies are checked against that row's own duelist (see TrapEventCopy). */
+  if (!Duel_IsCardActivationBlockedFor(Duel_FixedDuelistForTurnDuelist(ACTIVE_DUELIST), owner))
+    zone = TrapCopyOnRow(owner, ACTIVE_DUELIST_BACKROW, stays, FALSE, &skip, exclude);
+  else
+    zone = NULL;
+  if (zone == NULL && !Duel_IsCardActivationBlockedFor(Duel_FixedDuelistForTurnDuelist(INACTIVE_DUELIST), owner))
     zone = TrapCopyOnRow(owner, INACTIVE_DUELIST_BACKROW, stays, FALSE, &skip, exclude);
   return zone;
 }

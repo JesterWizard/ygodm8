@@ -97,13 +97,13 @@ class TestFlagEnumAndGenerator(unittest.TestCase):
         with self.assertRaises(SystemExit) as ctx:
             GEN.render_rule_table([bad], IDS)
         # S6a: a Spell may carry NO_TRAPS / NO_SPELLS or a grant; a monster-only flag without a grant is refused.
-        self.assertIn("without a grant its RULE flags are NO_TRAPS or NO_SPELLS", str(ctx.exception))
+        self.assertIn("without a grant its RULE flags are global locks", str(ctx.exception))
 
     def test_trap_card_is_rejected(self):
         bad = {"cardId": "MIRROR_WALL", "trigger": "RULE", "rules": [FLAG]}
         with self.assertRaises(SystemExit) as ctx:
             GEN.render_rule_table([bad], IDS)
-        self.assertIn("without a grant its RULE flags are NO_TRAPS or NO_SPELLS", str(ctx.exception))
+        self.assertIn("without a grant its RULE flags are global locks", str(ctx.exception))
 
     def test_steps_on_the_flag_entry_are_rejected(self):
         bad = dict(ENTRY, steps=[{"op": "SK_DRAW", "who": "SELF", "count": 1}])

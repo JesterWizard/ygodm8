@@ -98,8 +98,8 @@ _kernel_malloc gTributeSummonedMonsterMaskOpponentRow, 1
 _kernel_malloc gTributeSummonedMonsterMaskPlayerRow, 1
 
 @ Vengeful Bog Spirit: same-turn summon marks per fixed monster row (5 cols each).
-_kernel_malloc gVengefulBogSpiritSummonedMaskOpponentRow, 1
-_kernel_malloc gVengefulBogSpiritSummonedMaskPlayerRow, 1
+_kernel_malloc gNoAttackOnSummonTurnMaskOpponentRow, 1
+_kernel_malloc gNoAttackOnSummonTurnMaskPlayerRow, 1
 
 @ Extra tribute credit from Double Coston's dark-only bonus (not generic).
 _kernel_malloc gDoubleCostonDarkBonusPaid, 1

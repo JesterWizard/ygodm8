@@ -707,7 +707,10 @@ ZONE_RULE_NAMES = ("PIERCING", "CANNOT_ATTACK", "EXTRA_ATTACK", "DIRECT_ATTACK",
                    "ATTACK_ONLY_IF_ALONE", "EXTRA_ATTACK_MONSTERS_ONLY",
                    "CANNOT_BE_ATTACKED", "MUST_BE_ATTACKED", "IMMUNE_TO_SPELLS", "IMMUNE_TO_OPP_SPELLS")
 # Global flags: an activation lock while the card is face-up, for any card kind (no grant, no target).
-GLOBAL_RULE_NAMES = ("NO_TRAPS", "NO_SPELLS")
+# PG5 global rules: a face-up card on either side (monster or backrow) locks for both duelists, or for the opponent of its
+# controller (OPP_*). Read by Effect_GlobalRuleActive / Effect_GlobalRuleAgainstDuelist (effect_global_rules.c).
+GLOBAL_RULE_NAMES = ("NO_TRAPS", "NO_SPELLS", "NO_ATTACK_ON_SUMMON_TURN", "OPP_NO_TRAPS_IN_BATTLE_PHASE",
+                     "OPP_DRAW_ONLY_IN_DRAW_PHASE", "NO_TRIBUTES", "ONE_ATTACK_PER_BATTLE_PHASE")
 RULE_FLAG_NAMES = ZONE_RULE_NAMES + GLOBAL_RULE_NAMES
 RULE_ENUM = {name: f"EFFECT_RULE_{name}" for name in RULE_FLAG_NAMES}
 # The flags a "grant" row (a Spell or Trap that gives rules to matching monsters) may carry.
@@ -2727,13 +2730,13 @@ def _expand_rule_entry(s: dict, where: str) -> dict:
     if while_key is not None and grant is not None:
         raise SystemExit(f"{where}: a grant takes no while; the grant rows are not conditional")
     if color in NON_MONSTER_COLORS:
-        # A Spell or Trap: either an activation lock on itself (NO_TRAPS / NO_SPELLS), or a grant of
+        # A Spell or Trap: either a global lock on itself (GLOBAL_RULE_NAMES), or a grant of
         # monster flags to the matching monsters while it is face-up. Never both.
         if grant is None:
             bad = [n for n in rules if n not in GLOBAL_RULE_NAMES]
             if bad:
                 raise SystemExit(f"{where}: {card} is a {color} card; without a grant its RULE flags are "
-                                 f"NO_TRAPS or NO_SPELLS, not {bad}. Use a grant for monster flags")
+                                 f"global locks {list(GLOBAL_RULE_NAMES)}, not {bad}. Use a grant for monster flags")
         else:
             bad = [n for n in rules if n not in GRANT_RULE_NAMES]
             if bad:
@@ -5165,7 +5168,7 @@ RULE_REJECTIONS = [
      "rules must be a non-empty list"),
     ("spell card, monster flag, no grant",
      [{"cardId": "MONSTER_REBORN", "trigger": "RULE", "rules": ["PIERCING"]}],
-     "without a grant its RULE flags are NO_TRAPS or NO_SPELLS"),
+     "without a grant its RULE flags are global locks"),
     ("monster grant with a global flag",
      [{"cardId": "SUMMONED_SKULL", "trigger": "RULE", "rules": ["NO_TRAPS"],
        "grant": {"who": "SELF", "filter": {"card_kind": "MONSTER"}}}],
@@ -5198,7 +5201,7 @@ RULE_REJECTIONS = [
      "at most 2"),
     ("NO_TRAPS_ON_YOUR_TURN on a spell card",
      [{"cardId": "MONSTER_REBORN", "trigger": "RULE", "rules": ["NO_TRAPS_ON_YOUR_TURN"]}],
-     "without a grant its RULE flags are NO_TRAPS or NO_SPELLS"),
+     "without a grant its RULE flags are global locks"),
     ("NO_TRAPS_ON_YOUR_TURN in lower case",
      [{"cardId": "SORCERER_OF_DARK_MAGIC", "trigger": "RULE", "rules": ["no_traps_on_your_turn"]}],
      "unknown rule 'no_traps_on_your_turn'"),

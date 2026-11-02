@@ -9,7 +9,6 @@
 #include "world_suppression.h"
 #include "imperial_order.h"
 #include "royal_decree.h"
-#include "mirage_dragon.h"
 #include "sasuke_samurai_2.h"
 #include "seven_tools_of_the_bandit.h"
 #include "blast_held_by_a_tribute.h"
@@ -89,7 +88,7 @@ void TrapWindow_RunAttackPassThrough(void)
 {
   u8 col;
 
-  if (!SasukeSamurai2_AreInactiveBackrowTrapsBlocked() && !MirageDragon_BlocksActiveTrapInBattlePhase()) {
+  if (!SasukeSamurai2_AreInactiveBackrowTrapsBlocked()) {
     for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
       struct DuelCard *zone = gTurnZones[INACTIVE_DUELIST_BACKROW][col];
 
@@ -106,9 +105,6 @@ void TrapWindow_RunAttackPassThrough(void)
 
 static bool8 CheckTrapActivationConditions__Hook(u16 id) {
   unsigned char ret;
-
-  if (MirageDragon_BlocksActiveTrapInBattlePhase())
-    return FALSE;
 
   if (Duel_IsCardActivationBlockedFor(Duel_FixedDuelistForTurnDuelist(INACTIVE_DUELIST), id))
     return FALSE;

@@ -1,4 +1,5 @@
 #include "global.h"
+#include "effect_global_rules.h"
 #include "configs/runtime.h"
 #include "debug_ai_mode.h"
 #include "debug_ruleset.h"
@@ -12,7 +13,6 @@
 #include "level_limit_area_b.h"
 #include "amazoness_baby_tiger.h"
 #include "blast_held_by_a_tribute.h"
-#include "vengeful_bog_spirit.h"
 #include "kaiser_colosseum.h"
 #include "wall_of_revealing_light.h"
 #include "world_suppression.h"
@@ -516,7 +516,7 @@ void InitBoard__Replacement(void) {
   CourtOfJustice_ResetTurnState();
   ResetExecutorMakyuraTurnState();
   BlastHeldByATribute_ClearAllMarks();
-  VengefulBogSpirit_ClearAllMarks();
+  NoAttackOnSummonTurn_ClearAllMarks();
   WallOfRevealingLight_ClearThreshold();
   WorldSuppression_ClearNegation();
   ResetDynamicEquips();
@@ -827,8 +827,8 @@ void UnblockTurnSummoning__Replacement(unsigned char currPlayer) {
   gDoubleSummonExtraSummonPending = FALSE;
   gDoubleSummonExtraSummonUsed = FALSE;
   DebugRuleset_ResetTurnAttack();
-  TheDarkDoor_ResetTurnAttack();
-  VengefulBogSpirit_ClearAllMarks();
+  OneAttackPerTurn_ResetTurn();
+  NoAttackOnSummonTurn_ClearAllMarks();
   WorldSuppression_ClearNegation();
 }
 
@@ -942,7 +942,7 @@ void ClearZone__Replacement(struct DuelCard *zone) {
   ClearChimeratechOverdragonBoardStatsForZone(zone);
   EvilHeroDarkGaia_ClearBoardStatsForZone(zone);
   BlastHeldByATribute_ClearZoneMark(zone);
-  VengefulBogSpirit_ClearZoneMark(zone);
+  NoAttackOnSummonTurn_ClearZoneMark(zone);
   RecalculateAllDynamicEquips();
   SixCardHand_OnZoneCleared(zone);
   if (gUnk2023EA0.unk18 == 0 && !gHideEffectText)
@@ -953,7 +953,7 @@ LYN_REPLACE_CHECK(CopyCard);
 void CopyCard__Replacement(struct DuelCard *dst, struct DuelCard *src)
 {
   u8 checkSliferSummonPenalty = ShouldApplySliferSummonPenalty(dst, src);
-  u8 markVengefulBogOnHandSummon = FALSE;
+  u8 markNoAttackOnSummonOnHandSummon = FALSE;
   u8 dstFixedRow;
   u8 dstFixedCol;
 
@@ -963,7 +963,7 @@ void CopyCard__Replacement(struct DuelCard *dst, struct DuelCard *src)
       && Duel_FindFixedMonsterZone(dst, &dstFixedRow, &dstFixedCol)) {
     if (!KaiserColosseum_AllowsMonsterPlacement(dstFixedRow))
       return;
-    markVengefulBogOnHandSummon = TRUE;
+    markNoAttackOnSummonOnHandSummon = TRUE;
   }
 
   if (ShouldPayChainEnergyForHandToFieldCopy(dst, src)) {
@@ -987,7 +987,7 @@ void CopyCard__Replacement(struct DuelCard *dst, struct DuelCard *src)
   dst->effectExhausted = src->effectExhausted;
   dst->effectUsedThisTurn = src->effectUsedThisTurn;
   BlastHeldByATribute_TransferZoneMark(dst, src);
-  VengefulBogSpirit_TransferZoneMark(dst, src);
+  NoAttackOnSummonTurn_TransferZoneMark(dst, src);
   RecalculateAllDynamicEquips();
 
   if (checkSliferSummonPenalty)
@@ -996,8 +996,8 @@ void CopyCard__Replacement(struct DuelCard *dst, struct DuelCard *src)
   if (dst->id != CARD_NONE && GetTypeGroup(dst->id) == TYPE_GROUP_MONSTER) {
     Duel_NotifyMonsterZoneChanged(dst);
     TryEnforceBerserkGorillaOnMonsterPlacement(dst);
-    if (markVengefulBogOnHandSummon)
-      TryVengefulBogSpiritOnMonsterPlacement(dst);
+    if (markNoAttackOnSummonOnHandSummon)
+      NoAttackOnSummonTurn_OnMonsterPlacement(dst);
     TryAmazonessBabyTigerOnAmazonessPlacement(dst);
     TryElementalHeroGreatTornadoOnMonsterPlacement(dst);
     TryTheWickedDreadrootOnMonsterPlacement(dst);

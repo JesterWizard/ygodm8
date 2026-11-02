@@ -271,6 +271,8 @@ u8 Duel_IsAnyTrapActivationBlocked(void);
 u8 Duel_IsCardActivationBlocked(u16 cardId);
 /* As Duel_IsCardActivationBlocked, for the fixed duelist's own activations (trap responses): that duelist's name lock. */
 u8 Duel_IsCardActivationBlockedFor(u8 fixedDuelist, u16 cardId);
+/* TRUE when the fixed duelist's Traps are locked in the Battle Phase by OPP_NO_TRAPS_IN_BATTLE_PHASE (Mirage Dragon). */
+u8 Duel_TrapsLockedInBattlePhaseFor(u8 fixedDuelist);
 u8 Duel_DuelistActivationsProtectedFromNegation(u8 fixedDuelist);
 /* True when gTrapEffectData.origin is a spell/trap activation protected from negation. */
 u8 Duel_IsOriginActivationProtectedFromNegation(void);

@@ -32,7 +32,9 @@ TALLY_MD = ROOT / "src_custom" / "card_effect_tally.md"
 FLAGS = ("PIERCING", "CANNOT_ATTACK", "EXTRA_ATTACK", "DIRECT_ATTACK",
          "CANNOT_BE_DESTROYED_BY_BATTLE", "CANNOT_CHANGE_POSITION", "UNTARGETABLE_BY_SPELLS",
          "NO_TRAPS_ON_YOUR_TURN", "ATTACK_ONLY_IF_ALONE", "EXTRA_ATTACK_MONSTERS_ONLY", "CANNOT_BE_ATTACKED",
-         "MUST_BE_ATTACKED", "IMMUNE_TO_SPELLS", "IMMUNE_TO_OPP_SPELLS", "NO_TRAPS", "NO_SPELLS")  # S6b: CANNOT_BE_ATTACKED and MUST_BE_ATTACKED
+         "MUST_BE_ATTACKED", "IMMUNE_TO_SPELLS", "IMMUNE_TO_OPP_SPELLS", "NO_TRAPS", "NO_SPELLS",  # S6b: CANNOT_BE_ATTACKED and MUST_BE_ATTACKED
+         "NO_ATTACK_ON_SUMMON_TURN", "OPP_NO_TRAPS_IN_BATTLE_PHASE", "OPP_DRAW_ONLY_IN_DRAW_PHASE", "NO_TRIBUTES",
+         "ONE_ATTACK_PER_BATTLE_PHASE")  # PG5: global rules (bits 16..20)
 
 
 def _load_generator():
@@ -321,6 +323,28 @@ SITES = {
     "NO_SPELLS": [
         ("src_custom/duel_helpers.c",
          r"Effect_GlobalRuleLocks\(EFFECT_RULE_NO_SPELLS, cardId\)"),
+    ],
+    "NO_ATTACK_ON_SUMMON_TURN": [
+        ("src_custom/duel_attack_restrictions.c",
+         r"if \(Effect_GlobalRuleActive\(EFFECT_RULE_NO_ATTACK_ON_SUMMON_TURN\)\)"),
+        ("src_custom/effect_system/effect_global_rules.c",
+         r"if \(!Effect_GlobalRuleActive\(EFFECT_RULE_NO_ATTACK_ON_SUMMON_TURN\)\) return TRUE;"),
+    ],
+    "OPP_NO_TRAPS_IN_BATTLE_PHASE": [
+        ("src_custom/duel_helpers.c",
+         r"Effect_GlobalRuleAgainstDuelist\(EFFECT_RULE_OPP_NO_TRAPS_IN_BATTLE_PHASE, fixedDuelist\)"),
+    ],
+    "OPP_DRAW_ONLY_IN_DRAW_PHASE": [
+        ("src_custom/duel_helpers.c",
+         r"Effect_GlobalRuleAgainstDuelist\(EFFECT_RULE_OPP_DRAW_ONLY_IN_DRAW_PHASE, fixedDuelist\)"),
+    ],
+    "NO_TRIBUTES": [
+        ("src_custom/tribute_hooks.c",
+         r"Effect_GlobalRuleActive\(EFFECT_RULE_NO_TRIBUTES\)"),
+    ],
+    "ONE_ATTACK_PER_BATTLE_PHASE": [
+        ("src_custom/effect_system/effect_global_rules.c",
+         r"if \(!Effect_GlobalRuleActive\(EFFECT_RULE_ONE_ATTACK_PER_BATTLE_PHASE\)\)"),
     ],
 }
 

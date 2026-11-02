@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `857` effects
+- `853` effects
 
 ## Tally
 
@@ -42,7 +42,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `spell_effects` | `Rain of Mercy` | `src_custom/spell_effects/rain_of_mercy.c` |
 | `spell_effects` | `Upstart Goblin` | `src_custom/spell_effects/upstart_goblin.c` |
 | `spell_effects` | `Reload` | `src_custom/spell_effects/reload.c` |
-| `spell_effects` | `The Dark Door` | `src_custom/spell_effects/the_dark_door.c` |
 | `spell_effects` | `Kaiser Colosseum` | `src_custom/spell_effects/kaiser_colosseum.c` |
 | `spell_effects` | `Level Limit Area B` | `src_custom/spell_effects/level_limit_area_b.c` |
 | `spell_effects` | `The Forceful Sentry` | `src_custom/spell_effects/the_forceful_sentry.c` |
@@ -79,7 +78,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Man-Thro' Tro'` | `src_custom/activated_effects/man_thro_tro.c` |
 | `battle_effects` | `Spirit Ryu` | `src_custom/battle_effects/spirit_ryu.c` |
 | `activated_effects` | `Hourglass of Life` | `src_custom/activated_effects/hourglass_of_life.c` |
-| `trap_effects` | `Mask of Restrict` | `src_custom/trap_effects/mask_of_restrict.c` |
 | `trap_effects` | `Ultimate Offering` | `src_custom/trap_effects/ultimate_offering.c` |
 | `turn_effects` | `Ultimate Offering` | `src_custom/trap_effects/ultimate_offering.c` |
 | `trap_effects` | `Dust Tornado` | `src_custom/trap_effects/dust_tornado.c` |
@@ -672,7 +670,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Life Stream Dragon` | `src_custom/activated_effects/life_stream_dragon.c` |
 | `trap_effects` | `Macro Cosmos` | `src_custom/trap_effects/macro_cosmos.c` |
 | `trap_effects` | `Magical Arm Shield` | `src_custom/trap_effects/magical_arm_shield.c` |
-| `activated_effects` | `Mirage Dragon` | `src_custom/activated_effects/mirage_dragon.c` |
 | `activated_effects` | `Montage Dragon` | `src_custom/activated_effects/montage_dragon.c` |
 | `trap_effects` | `Morphtronic Bind` | `src_custom/trap_effects/morphtronic_bind.c` |
 | `activated_effects` | `Morphtronic Boarden` | `src_custom/activated_effects/morphtronic_boarden.c` |
@@ -842,7 +839,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Dice Jar` | `src_custom/activated_effects/dice_jar.c` |
 | `activated_effects` | `Jowls of Dark Demise` | `src_custom/activated_effects/jowls_of_dark_demise.c` |
 | `spell_effects` | `The Flute of Summoning Dragon` | `src_custom/spell_effects/the_flute_of_summoning_dragon.c` |
-| `spell_effects` | `Vengeful Bog Spirit` | `src_custom/spell_effects/vengeful_bog_spirit.c` |
 || `activated_effects` | `Elemental HERO Bubbleman` | `src_custom/activated_effects/elemental_hero_bubbleman.c` |
 || `card_passives` | `Elemental HERO Wildheart` | `src_custom/card_passives/tyrant_dragon.c` |
 || `battle_effects` | `Harpie Lady 2` | `src_custom/battle_effects/harpie_lady_2.c` |

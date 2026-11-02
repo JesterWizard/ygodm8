@@ -156,19 +156,19 @@ class NameLockGateTests(unittest.TestCase):
         text = _read(DUEL_HELPERS_C)
         body = _function_body(text, "u8 Duel_IsCardActivationBlocked(u16 cardId)")
         self.assertIn("NameLock_IsLocked(TurnDuelistToFixed(ACTIVE_DUELIST), cardId)", body)
-        self.assertIn("IsCardActivationBlockedById(cardId)", body)
+        self.assertIn("IsCardActivationBlockedById(cardId, TurnDuelistToFixed(ACTIVE_DUELIST))", body)
 
     def test_fixed_duelist_variant_is_declared_and_applies_its_own_lock(self):
         text = _read(DUEL_HELPERS_C)
         self.assertIn("u8 Duel_IsCardActivationBlockedFor(u8 fixedDuelist, u16 cardId)", _read(DUEL_HELPERS_H))
         body = _function_body(text, "u8 Duel_IsCardActivationBlockedFor(u8 fixedDuelist, u16 cardId)")
         self.assertIn("NameLock_IsLocked(fixedDuelist, cardId)", body)
-        self.assertIn("IsCardActivationBlockedById(cardId)", body)
+        self.assertIn("IsCardActivationBlockedById(cardId, fixedDuelist)", body)
 
     def test_card_checks_are_one_static_helper(self):
         text = _read(DUEL_HELPERS_C)
-        self.assertIn("static u8 IsCardActivationBlockedById(u16 cardId)", text)
-        self.assertNotIn("NameLock", _function_body(text, "static u8 IsCardActivationBlockedById(u16 cardId)"))
+        self.assertIn("static u8 IsCardActivationBlockedById(u16 cardId, u8 fixedDuelist)", text)
+        self.assertNotIn("NameLock", _function_body(text, "static u8 IsCardActivationBlockedById(u16 cardId, u8 fixedDuelist)"))
 
     def test_inactive_backrow_trap_responses_use_the_fixed_variant(self):
         for path, count in ((TRAP_EFFECTS_HOOKS_C, 2), (TRAP_EFFECT_HOOKS_C, 3)):

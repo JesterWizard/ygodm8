@@ -2248,6 +2248,36 @@
         "entry": "ON_SUMMON",
         "note": "LB1: 'When this card is Summoned, toss a coin: Heads: all Arcana Force monsters you control gain 500 ATK. Tails: they lose 500 ATK.' An ON_SUMMON row (any summon_mode) with SK_COIN heads 1 / tails 1 and two SK_STAT_DELTA LASTING steps (ATK +500 / -500, who SELF, filter card_kind MONSTER and name_contains Arcana Force; the card itself is included). The coin is a Light Barrier summon coin: effect_scripts.c routes this row through ArcanaForce_SkeletonSummonCoinHeads (arcana_force_coin.c), so Light Barrier lets the controller choose the result. Replaces the legacy permanent_effects/arcana_force_iv_the_emperor.c, its override row and its case in arcana_force_coin.c."
       }
+    ],
+    "VENGEFUL_BOG_SPIRIT": [
+      {
+        "entry": "RULE",
+        "note": "PG5: global rule. While this card is face-up, a monster cannot attack the turn it was Summoned (both players). Per-turn marks in effect_global_rules.c; the card keeps only its activation (spell_effects/vengeful_bog_spirit.c)."
+      }
+    ],
+    "MIRAGE_DRAGON": [
+      {
+        "entry": "RULE",
+        "note": "PG5: monster global rule. While face-up on either side, the opponent of its controller cannot activate Trap Cards during the Battle Phase (Effect_GlobalRuleAgainstDuelist, duel_helpers.c). The monster effect stub was removed."
+      }
+    ],
+    "PROTECTOR_OF_THE_SANCTUARY": [
+      {
+        "entry": "RULE",
+        "note": "PG5: monster global rule. While face-up on either side, the opponent of its controller draws only in a Draw Phase draw (Duel_DrawCards, duel_helpers.c). The monster effect stub was removed."
+      }
+    ],
+    "MASK_OF_RESTRICT": [
+      {
+        "entry": "RULE",
+        "note": "PG5: global rule. While face-up, neither player can Tribute (tribute_hooks.c, code_8043EF4_hooks.c, duel_helpers.c PayTributesFromMonsterRow, effect_skeleton_ops.c SK_TRIBUTE gate). A face-down Mask still activates in response to a tribute attempt (trap_effects/mask_of_restrict.c)."
+      }
+    ],
+    "THE_DARK_DOOR": [
+      {
+        "entry": "RULE",
+        "note": "PG5: global rule. While face-up, only one attack per turn (both players). The attack-used flag is gOneAttackPerTurnUsed in effect_global_rules.c; the card keeps only its activation (spell_effects/the_dark_door.c)."
+      }
     ]
   }
 }

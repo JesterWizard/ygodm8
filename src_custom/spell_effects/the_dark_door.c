@@ -6,8 +6,8 @@
 #include "the_dark_door.h"
 #include "imperial_order.h"
 
-extern u8 gTheDarkDoorTurnAttackUsed;
-
+/* The Dark Door's text is the ONE_ATTACK_PER_BATTLE_PHASE global rule (effect_global_rules.c). IsTheDarkDoorActiveOnField stays
+ * for the cards that read the Dark Door's presence on the field themselves (Tyrant Wing, Chimeratech Overdragon, ...). */
 u8 IsActivatedTheDarkDoorZone(const struct DuelCard *zone)
 {
   return zone != NULL && zone->id == THE_DARK_DOOR && zone->isFaceUp == TRUE;
@@ -29,25 +29,6 @@ u8 IsTheDarkDoorActiveOnField(void)
   }
 
   return FALSE;
-}
-
-u8 TheDarkDoor_CanAttackThisTurn(void)
-{
-  if (!IsTheDarkDoorActiveOnField())
-    return TRUE;
-
-  return !gTheDarkDoorTurnAttackUsed;
-}
-
-void TheDarkDoor_MarkAttackUsed(void)
-{
-  if (IsTheDarkDoorActiveOnField())
-    gTheDarkDoorTurnAttackUsed = TRUE;
-}
-
-void TheDarkDoor_ResetTurnAttack(void)
-{
-  gTheDarkDoorTurnAttackUsed = FALSE;
 }
 
 APPEND_TEXT void EffectTheDarkDoor(void)

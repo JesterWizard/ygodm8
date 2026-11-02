@@ -1,4 +1,5 @@
 #include "global.h"
+#include "effect_global_rules.h"
 #include "effect.h"
 #include "common-chax.h"
 #include "configs/runtime.h"
@@ -26,7 +27,6 @@
 #include "text.h"
 #include "summon_tribute.h"
 #include "duel_attack_restrictions.h"
-#include "vengeful_bog_spirit.h"
 #include "world_suppression.h"
 #include "timed_duel.h"
 #include "mechanics_tutorial.h"
@@ -307,7 +307,7 @@ static bool8 RunDuelTurnLoop(void) {
     TheWickedAvatar_TryDecrementLockAtTurnEnd();
     UnlockCardsInRow(ACTIVE_DUELIST_MONSTER_ROW);
     UnlockCardsInRow(ACTIVE_DUELIST_HAND);
-    VengefulBogSpirit_ClearAllMarks();
+    NoAttackOnSummonTurn_ClearAllMarks();
     GladiatorBeast_ClearBattlePhaseActive();
     WorldSuppression_ClearNegation();
   }

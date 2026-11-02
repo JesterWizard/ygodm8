@@ -1,4 +1,5 @@
 #include "global.h"
+#include "effect_global_rules.h"
 #include "effect_events.h"
 #include "common-chax.h"
 #include "forbidden_chalice.h"
@@ -22,7 +23,6 @@
 #include "the_tyrant_neptune.h"
 #include "berserk_gorilla.h"
 #include "level_limit_area_b.h"
-#include "vengeful_bog_spirit.h"
 #include "aroma_jar.h"
 #include "spell_effects.h"
 #include "sasuke_samurai_2.h"
@@ -69,8 +69,6 @@ void ActivateNEOS_WISEMANEffect(void);
 unsigned char CanActivateNIBIRU_THE_PRIMAL_BEING(void);
 void ActivateNIBIRU_THE_PRIMAL_BEINGEffect(void);
 void ActivateOJAMA_KINGEffect(void);
-unsigned char CanActivatePROTECTOR_OF_THE_SANCTUARY(void);
-void ActivatePROTECTOR_OF_THE_SANCTUARYEffect(void);
 unsigned char CanActivateQUINTET_MAGICIAN(void);
 void ActivateQUINTET_MAGICIANEffect(void);
 void sub_8044570(void);
@@ -497,8 +495,6 @@ unsigned char CanActivateLEVIAIR_THE_SEA_DRAGON(void);
 void ActivateLEVIAIR_THE_SEA_DRAGONEffect(void);
 unsigned char CanActivateLIFE_STREAM_DRAGON(void);
 void ActivateLIFE_STREAM_DRAGONEffect(void);
-unsigned char CanActivateMIRAGE_DRAGON(void);
-void ActivateMIRAGE_DRAGONEffect(void);
 unsigned char CanActivateMONTAGE_DRAGON(void);
 void ActivateMONTAGE_DRAGONEffect(void);
 unsigned char CanActivateMORPHTRONIC_BOARDEN(void);
@@ -1414,10 +1410,6 @@ static void ActivateMonsterEffectBody(struct DuelCard *zone)
     ActivateOJAMA_KINGEffect();
     return;
   }
-  if (gMonEffect.id == PROTECTOR_OF_THE_SANCTUARY) {
-    ActivatePROTECTOR_OF_THE_SANCTUARYEffect();
-    return;
-  }
   if (gMonEffect.id == QUINTET_MAGICIAN) {
     ActivateQUINTET_MAGICIANEffect();
     return;
@@ -1625,7 +1617,7 @@ FAILED:
             zone->isDefending = 0;
             zone->isFaceUp = 1;
             TryAromaJarOnFaceUp(zone);
-            TryVengefulBogSpiritOnFlipSummon(zone);
+            NoAttackOnSummonTurn_OnFlipSummon(zone);
             TryElementalHeroGreatTornadoOnMonsterPlacement(zone);
             TryTheWickedDreadrootOnMonsterPlacement(zone);
             TryElementalHeroAbsoluteZeroOnMonsterPlacement(zone);
@@ -2367,10 +2359,6 @@ FAILED:
   }
   if (gMonEffect.id == LIFE_STREAM_DRAGON) {
     ActivateLIFE_STREAM_DRAGONEffect();
-    return;
-  }
-  if (gMonEffect.id == MIRAGE_DRAGON) {
-    ActivateMIRAGE_DRAGONEffect();
     return;
   }
   if (gMonEffect.id == MONTAGE_DRAGON) {

@@ -1,4 +1,5 @@
 #include "global.h"
+#include "effect.h"
 #include "common-chax.h"
 #include "archlord_kristya.h"
 #include "constants/card_enums.h"
@@ -69,6 +70,9 @@ static u8 PayThreeWaterTributes(void)
   u8 col;
   u8 paid = 0;
   u8 fixedDuelist = FixedDuelistForActive();
+
+  if (Effect_GlobalRuleActive(EFFECT_RULE_NO_TRIBUTES))
+    return FALSE;
 
   for (col = 0; col < MAX_ZONES_IN_ROW && paid < POSEIDRA_TRIBUTE_COUNT; col++) {
     struct DuelCard *zone = gTurnZones[ACTIVE_DUELIST_MONSTER_ROW][col];

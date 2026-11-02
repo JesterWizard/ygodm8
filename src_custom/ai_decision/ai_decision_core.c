@@ -1,4 +1,5 @@
 #include "global.h"
+#include "effect_global_rules.h"
 #include "common-chax.h"
 #include "ai_actions.h"
 #include "ai_decision.h"
@@ -450,7 +451,7 @@ static u8 AiDecision_AttackPriorityFixesNeeded(void)
 {
   u8 i;
 
-  if (!DebugRuleset_CanAttackThisTurn() || !TheDarkDoor_CanAttackThisTurn()
+  if (!DebugRuleset_CanAttackThisTurn() || !OneAttackPerTurn_CanAttack()
       || HarpieLadyPhoenixFormation_CannotConductBattlePhase())
     return TRUE;
   if (AiDecision_FieldHasIndestructibleFaceUpTarget())
@@ -473,7 +474,7 @@ static u8 AiDecision_AttackPriorityFixesNeeded(void)
 static void AiDecision_ApplyVanillaPriorityFixes(struct AiDecisionContext *ctx) {
   u16 i;
   u8 globalAttackAllowed =
-      DebugRuleset_CanAttackThisTurn() && TheDarkDoor_CanAttackThisTurn()
+      DebugRuleset_CanAttackThisTurn() && OneAttackPerTurn_CanAttack()
       && !HarpieLadyPhoenixFormation_CannotConductBattlePhase();
   u8 boostIndestructibleLines = AiDecision_FieldHasIndestructibleFaceUpTarget();
 

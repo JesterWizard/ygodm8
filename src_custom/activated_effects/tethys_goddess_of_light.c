@@ -1,4 +1,6 @@
 #include "global.h"
+#include "drop_off.h"
+#include "effect.h"
 #include "common-chax.h"
 #include "constants/card_ids.h"
 #include "duel.h"
@@ -75,6 +77,11 @@ void TryApplyTethysGoddessOfLightOnDraw(u8 duelist, u16 cardDrawn, u8 handSlot)
   drawnCard->isFaceUp = TRUE;
 
   if (!HasEmptyHandSlot(duelist))
+    return;
+
+  /* OPP_DRAW_ONLY_IN_DRAW_PHASE (Protector of the Sanctuary): the same gate Duel_DrawCards applies. */
+  if (!gDrawPhaseNormalDrawActive
+      && Effect_GlobalRuleAgainstDuelist(EFFECT_RULE_OPP_DRAW_ONLY_IN_DRAW_PHASE, Duel_FixedDuelistForTurnDuelist(duelist)))
     return;
 
   TryDrawingCard(duelist);

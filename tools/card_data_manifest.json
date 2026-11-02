@@ -13769,7 +13769,7 @@
         "pages": "Neither player can Tribute cards."
       },
       "effect_texts": {
-        "popup_1": "Neither player can tribute summon while it is active."
+        "popup_1": "Neither player can Tribute cards."
       },
       "big_art": "src_custom/assets/cards/80x80/mask_of_restrict.huff",
       "big_palette": "src_custom/assets/cards/80x80/mask_of_restrict.gbapal",
@@ -14941,7 +14941,7 @@
         "pages": "Only 1 monster can attack during each Battle Phase."
       },
       "effect_texts": {
-        "popup_1": "Only one monster may attack each turn."
+        "popup_1": "Only 1 monster can attack during each Battle Phase."
       },
       "big_art": "src_custom/assets/cards/80x80/the_dark_door.huff",
       "big_palette": "src_custom/assets/cards/80x80/the_dark_door.gbapal",

@@ -2199,3 +2199,162 @@ const struct TimedDuelLayout sScreenshotLayout_SilentMagicianLv8Raigeki APPEND_R
   2,
   CARD_NONE,
 };
+
+/* VENGEFUL BOG SPIRIT, SUMMON TURN (--layout 81): Vengeful Bog Spirit is face-up in the player's backrow (col 0). Dark Magician Girl
+ * (ATK 2000) is an older monster in the player's monster row (col 0), free to attack. The opponent has Kuriboh (col 0) as a target.
+ * Kuriboh is in the player's hand. Inputs: A on Kuriboh, Summon; then A on Kuriboh, Attack (refused: no attack on the summon turn);
+ * then A on Dark Magician Girl, Attack (allowed). Expect the summoned Kuriboh refused and Dark Magician Girl to attack. */
+const struct TimedDuelLayout sScreenshotLayout_VengefulBogSpiritSummonTurn APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(KURIBOH), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(DARK_MAGICIAN_GIRL), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_FACEUP(VENGEFUL_BOG_SPIRIT), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_FACEUP(KURIBOH), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+};
+
+/* THE DARK DOOR, TWO ATTACKERS (--layout 82): The Dark Door is face-up in the player's backrow (col 0). Dark Magician Girl (ATK
+ * 2000, col 0) and Kuriboh (ATK 300, col 1) are face-up in the player's monster row, both able to attack. The opponent has
+ * Mystical Elf (DEF 2000) as a target. Inputs: A on Dark Magician Girl, Attack, target Mystical Elf; then A on Kuriboh, Attack
+ * (refused: only one monster can attack each Battle Phase). Expect the second attack refused. */
+const struct TimedDuelLayout sScreenshotLayout_TheDarkDoorTwoAttackers APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_DEF(MYSTICAL_ELF), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(DARK_MAGICIAN_GIRL), TD_ATK(KURIBOH), TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_FACEUP(THE_DARK_DOOR), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+};
+
+/* MASK OF RESTRICT, TRIBUTE SUMMON REFUSED (--layout 83): Mask of Restrict is face-up in the player's backrow (col 0). Kuriboh is
+ * face-up in the player's monster row (col 0) as the only possible tribute. Summoned Skull (Level 6, one Tribute) is face-up in
+ * the player's hand. Inputs: A on Summoned Skull, Summon, then the cursor on Kuriboh. Expect the Tribute Summon refused (the
+ * forbidden sound and no Summoned Skull on the field). */
+const struct TimedDuelLayout sScreenshotLayout_MaskOfRestrictSummon APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(KURIBOH), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_FACEUP(MASK_OF_RESTRICT), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_FACEUP(SUMMONED_SKULL), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+};
+
+/* MASK OF RESTRICT, SKELETON TRIBUTE COST REFUSED (--layout 84): The layout 71 board (Amazoness Archer at col 0 with Kuriboh and
+ * Summoned Skull beside it) with Mask of Restrict face-up in the player's backrow. Inputs: A on the Archer, the Ignition effect.
+ * Expect the Ignition effect refused: no tribute is sent, the opponent stays at 8000 LP, and the Archer stays on the field. */
+const struct TimedDuelLayout sScreenshotLayout_MaskOfRestrictArcherTribute APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(AMAZONESS_ARCHER), TD_ATK(KURIBOH), TD_ATK(SUMMONED_SKULL), TD_EMPTY, TD_EMPTY },
+    { TD_FACEUP(MASK_OF_RESTRICT), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+};
+
+/* MIRAGE DRAGON VERSUS THE AI'S MIRROR FORCE (--layout 85): Mirage Dragon (ATK 1600) is face-up in the player's monster row (col 0),
+ * so the opponent cannot activate Trap Cards in the Battle Phase. The AI has Mirror Force Set in its backrow (col 0) and Kuriboh
+ * (ATK 300) in its monster row (col 0). Inputs: A on Mirage Dragon, Attack, target Kuriboh. Expect Kuriboh destroyed, Mirror Force
+ * still Set (the AI does not activate it), and Mirage Dragon face-up. */
+const struct TimedDuelLayout sScreenshotLayout_MirageDragonAiMirrorForce APPEND_RODATA = {
+  {
+    { TD_SET(MIRROR_FORCE), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(MYSTICAL_ELF), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(MIRAGE_DRAGON), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+};
+
+/* PG5 control (--layout 86): layout 85 with no Trap on the AI side. */
+const struct TimedDuelLayout sScreenshotLayout_MirageDragonNoTrap APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(MYSTICAL_ELF), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(MIRAGE_DRAGON), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+};
+

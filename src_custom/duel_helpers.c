@@ -1,4 +1,6 @@
 #include "global.h"
+#include "effect_global_rules.h"
+#include "drop_off.h"
 #include "ai_sim.h"
 #include "ameba.h"
 #include "effect_trap_window.h"
@@ -35,7 +37,6 @@
 #include "gladiator_beasts_valor.h"
 #include "blast_held_by_a_tribute.h"
 #include "effect_skeleton.h"
-#include "vengeful_bog_spirit.h"
 #include "tribute.h"
 #include "imperial_order.h"
 #include "royal_decree.h"
@@ -78,8 +79,6 @@
 #include "shining_sarcophagus.h"
 #include "el_shaddoll_winda.h"
 #include "el_shaddoll_anoyatyllis.h"
-#include "mirage_dragon.h"
-#include "protector_of_the_sanctuary.h"
 #include "amazoness_scouts.h"
 #include "harpie_conductor.h"
 #include "aromalilith_magnolia.h"
@@ -494,7 +493,7 @@ static enum DuelActionResult PlaceMonsterFromId(u8 turnDuelist, u16 monsterId, s
         Duel_FixedMonsterRowForDuelist(TurnDuelistToFixed(turnDuelist)),
         (u8)monsterZone);
     TryBlastHeldByATributeOnMonsterPlacement(summonZone);
-    TryVengefulBogSpiritOnMonsterPlacement(summonZone);
+    NoAttackOnSummonTurn_OnMonsterPlacement(summonZone);
     TryElementalHeroGreatTornadoOnMonsterPlacement(summonZone);
     TryTheWickedDreadrootOnMonsterPlacement(summonZone);
     TryTheWickedAvatarOnMonsterPlacement(summonZone);
@@ -597,6 +596,10 @@ static enum DuelActionResult PayTributesFromMonsterRow(u8 turnDuelist, u8 count,
   u8 paid = 0;
   u8 col;
 
+  /* NO_TRIBUTES (Mask of Restrict): no tribute is paid, for a summon or any other cost that routes here. */
+  if (Effect_GlobalRuleActive(EFFECT_RULE_NO_TRIBUTES))
+    return DUEL_ACTION_BLOCKED;
+
   for (col = 0; col < MAX_ZONES_IN_ROW && paid < count; col++) {
     struct DuelCard *zone = gTurnZones[row][col];
 
@@ -646,7 +649,10 @@ enum DuelActionResult Duel_DrawCards(u8 duelist, u8 count, u8 updateGfx)
   u8 i;
   u8 fixedDuelist = TurnDuelistToFixed(duelist);
 
-  if (ProtectorOfTheSanctuary_BlocksDraw(duelist))
+  /* OPP_DRAW_ONLY_IN_DRAW_PHASE (Protector of the Sanctuary): the drawing duelist's opponent has the rule, outside a Draw Phase
+   * draw (gDrawPhaseNormalDrawActive) the draw does not happen. */
+  if (!gDrawPhaseNormalDrawActive
+      && Effect_GlobalRuleAgainstDuelist(EFFECT_RULE_OPP_DRAW_ONLY_IN_DRAW_PHASE, fixedDuelist))
     return DUEL_ACTION_OK;
 
   for (i = 0; i < count; i++) {
@@ -3437,6 +3443,17 @@ u8 Duel_SpellMayTargetMonsterZone(struct DuelCard *zone)
       && !HarpiesPetPhantasmalDragon_IsTargetImmune(zone);
 }
 
+/* OPP_NO_TRAPS_IN_BATTLE_PHASE (Mirage Dragon): the fixed duelist's Traps cannot be activated in the Battle Phase while the
+ * other side has a face-up card with the rule. */
+u8 Duel_TrapsLockedInBattlePhaseFor(u8 fixedDuelist)
+{
+  /* The Battle phase flag (GladiatorBeast_MarkBattlePhaseActive) is set after the attack window, so the attack window itself
+   * (gTrapWindowKind TRAP_WINDOW_ATTACK, open while an attack is declared) counts as the Battle Phase. */
+  if (!GladiatorBeast_InBattlePhase() && gTrapWindowKind != TRAP_WINDOW_ATTACK)
+    return FALSE;
+  return Effect_GlobalRuleAgainstDuelist(EFFECT_RULE_OPP_NO_TRAPS_IN_BATTLE_PHASE, fixedDuelist);
+}
+
 u8 Duel_IsAnyTrapActivationBlocked(void)
 {
   if (Effect_GlobalRuleLocks(EFFECT_RULE_NO_TRAPS, CARD_NONE))
@@ -3447,7 +3464,7 @@ u8 Duel_IsAnyTrapActivationBlocked(void)
 }
 
 /* The card-based activation checks (everything except the name lock). Shared by the turn-player and fixed-duelist variants. */
-static u8 IsCardActivationBlockedById(u16 cardId)
+static u8 IsCardActivationBlockedById(u16 cardId, u8 fixedDuelist)
 {
   u8 typeGroup;
 
@@ -3479,8 +3496,7 @@ static u8 IsCardActivationBlockedById(u16 cardId)
       return TRUE;
     if (Effect_RowHasRule(ACTIVE_DUELIST_MONSTER_ROW, EFFECT_RULE_NO_TRAPS_ON_YOUR_TURN))
       return TRUE;
-    if (MirageDragon_BlocksInactiveTrapInBattlePhase()
-        || MirageDragon_BlocksActiveTrapInBattlePhase())
+    if (Duel_TrapsLockedInBattlePhaseFor(fixedDuelist))
       return TRUE;
     return FALSE;
   }
@@ -3493,7 +3509,7 @@ u8 Duel_IsCardActivationBlocked(u16 cardId)
 {
   if (NameLock_IsLocked(TurnDuelistToFixed(ACTIVE_DUELIST), cardId))
     return TRUE;
-  return IsCardActivationBlockedById(cardId);
+  return IsCardActivationBlockedById(cardId, TurnDuelistToFixed(ACTIVE_DUELIST));
 }
 
 /* A fixed duelist's activations (trap responses on the inactive backrow): that duelist's name lock, then the same card checks.
@@ -3502,7 +3518,7 @@ u8 Duel_IsCardActivationBlockedFor(u8 fixedDuelist, u16 cardId)
 {
   if (NameLock_IsLocked(fixedDuelist, cardId))
     return TRUE;
-  return IsCardActivationBlockedById(cardId);
+  return IsCardActivationBlockedById(cardId, fixedDuelist);
 }
 
 u8 Duel_ZoneCannotChangeBattlePosition(const struct DuelCard *zone)

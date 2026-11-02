@@ -230,7 +230,7 @@ _kernel_malloc_ewram_array gMillenniumItemsOwned, 7
 _kernel_malloc_ewram gDebugRulesetTurnAttackUsed, 1
 
 @ The Dark Door: active duelist already attacked this turn while it is on the field.
-_kernel_malloc_ewram gTheDarkDoorTurnAttackUsed, 1
+_kernel_malloc_ewram gOneAttackPerTurnUsed, 1
 
 @ TRUE while AiSimulateAllCandidateActions runs; must be EWRAM (not APPEND_DATA/ROM).
 _kernel_malloc_ewram gAiSimInBatch, 1
@@ -240,9 +240,9 @@ _kernel_malloc_ewram gAiSimBoard, 8
 
 @ AI simulation: saved per-turn attack flags while vanilla AI save/restore runs.
 _kernel_malloc_ewram gAiSimSavedDebugRulesetTurnAttackUsed, 1
-_kernel_malloc_ewram gAiSimSavedTheDarkDoorTurnAttackUsed, 1
-_kernel_malloc_ewram gAiSimSavedVengefulBogSpiritMaskOpponentRow, 1
-_kernel_malloc_ewram gAiSimSavedVengefulBogSpiritMaskPlayerRow, 1
+_kernel_malloc_ewram gAiSimSavedOneAttackPerTurnUsed, 1
+_kernel_malloc_ewram gAiSimSavedNoAttackOnSummonTurnMaskOpponentRow, 1
+_kernel_malloc_ewram gAiSimSavedNoAttackOnSummonTurnMaskPlayerRow, 1
 _kernel_malloc_ewram gAiSimSavedCyberBarrierDragonUsedMask, 4
 
 @ -- IWRAM bump (mid-EWRAM block; uses _kernel_malloc above) -------------------

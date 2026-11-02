@@ -8,7 +8,7 @@ enum DuelAttackRestrictionBit {
   DUEL_ATTACK_RESTRICT_SORL = 1 << 0,
   /* bit 1 was Gravity Bind; it is a RULE grant now (effect_scripts.c) */
   DUEL_ATTACK_RESTRICT_LEVEL_LIMIT_AREA_B = 1 << 2,
-  DUEL_ATTACK_RESTRICT_VENGEFUL_BOG_SPIRIT = 1 << 3,
+  DUEL_ATTACK_RESTRICT_NO_ATTACK_ON_SUMMON_TURN = 1 << 3, /* NO_ATTACK_ON_SUMMON_TURN global rule (Vengeful Bog Spirit) */
   DUEL_ATTACK_RESTRICT_WALL_OF_REVEALING_LIGHT = 1 << 4,
 };
 

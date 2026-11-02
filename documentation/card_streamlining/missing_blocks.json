@@ -7902,7 +7902,7 @@
     }
   ],
   "progress": {
-    "updated": "2026-11-01",
+    "updated": "2026-11-02",
     "built": [
       {
         "block": "TRAP_MANUAL_ACTIVATE",
@@ -8034,6 +8034,42 @@
         "commit": "PG3",
         "cards_converted": [
           "SILENT_MAGICIAN_LV8"
+        ]
+      },
+      {
+        "block": "NO_ATTACK_ON_SUMMON_TURN",
+        "commit": "PG5",
+        "cards_converted": [
+          "VENGEFUL_BOG_SPIRIT"
+        ]
+      },
+      {
+        "block": "OPP_NO_TRAPS_IN_BATTLE_PHASE",
+        "commit": "PG5",
+        "cards_converted": [
+          "MIRAGE_DRAGON"
+        ]
+      },
+      {
+        "block": "OPP_DRAW_ONLY_IN_DRAW_PHASE",
+        "commit": "PG5",
+        "cards_converted": [
+          "PROTECTOR_OF_THE_SANCTUARY"
+        ]
+      },
+      {
+        "block": "NO_TRIBUTES",
+        "commit": "PG5",
+        "cards_converted": [
+          "MASK_OF_RESTRICT"
+        ],
+        "note": "covers Tribute Summon gates, PayTributesFromMonsterRow, Poseidra, and SK_TRIBUTE; legacy card-specific tribute costs (Ectoplasmer, Man-Thro-Tro, Cannon Soldier, Silent Swordsman, Ancient Gear Commander and others) are NOT covered yet"
+      },
+      {
+        "block": "ONE_ATTACK_PER_BATTLE_PHASE",
+        "commit": "PG5",
+        "cards_converted": [
+          "THE_DARK_DOOR"
         ]
       }
     ],

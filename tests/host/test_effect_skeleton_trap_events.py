@@ -302,7 +302,7 @@ class TestResolvePath(unittest.TestCase):
         text = _read(TRIGGERS_C)
         self.assertIn("static struct DuelCard *TrapEventCopy(u16 owner, u8 fixedDuelist, u8 copyIndex, u8 faceUpOnly)",
                       text)
-        self.assertIn("if (owner == CARD_NONE || fixedDuelist > DUEL_OPPONENT || Duel_IsCardActivationBlocked(owner))",
+        self.assertIn("if (owner == CARD_NONE || fixedDuelist > DUEL_OPPONENT || Duel_IsCardActivationBlockedFor(fixedDuelist, owner))",
                       text)
         self.assertIn("Effect_CardStaysOnField(owner)", text)
 

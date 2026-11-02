@@ -82,5 +82,11 @@ extern const struct TimedDuelLayout sScreenshotLayout_TorpedoFishNoUmi;
 extern const struct TimedDuelLayout sScreenshotLayout_SilentMagicianLv8OppSpell;
 extern const struct TimedDuelLayout sScreenshotLayout_TorpedoFishUmiDarkHole;
 extern const struct TimedDuelLayout sScreenshotLayout_SilentMagicianLv8Raigeki;
+extern const struct TimedDuelLayout sScreenshotLayout_VengefulBogSpiritSummonTurn;
+extern const struct TimedDuelLayout sScreenshotLayout_TheDarkDoorTwoAttackers;
+extern const struct TimedDuelLayout sScreenshotLayout_MaskOfRestrictSummon;
+extern const struct TimedDuelLayout sScreenshotLayout_MaskOfRestrictArcherTribute;
+extern const struct TimedDuelLayout sScreenshotLayout_MirageDragonAiMirrorForce;
+extern const struct TimedDuelLayout sScreenshotLayout_MirageDragonNoTrap;
 
 #endif // GUARD_DEBUG_MENU_SCREENSHOT_LAYOUTS_H

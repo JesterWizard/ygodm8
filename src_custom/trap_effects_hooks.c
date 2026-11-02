@@ -1,4 +1,5 @@
 #include "global.h"
+#include "effect.h"
 #include "common-chax.h"
 #include "draining_shield.h"
 #include "call_of_the_haunted.h"
@@ -15,7 +16,6 @@
 #include "seven_tools_of_the_bandit.h"
 #include "blast_held_by_a_tribute.h"
 #include "a_hero_emerges.h"
-#include "mirage_dragon.h"
 #include "cyber_slash_harpie_lady.h"
 
 #define TRAP_NONE 0
@@ -163,7 +163,7 @@ void ActivateTrapEffect__Replacement(u16 lp)
     return;
   }
 
-  if (MirageDragon_BlocksInactiveTrapInBattlePhase()) {
+  if (Duel_TrapsLockedInBattlePhaseFor(Duel_FixedDuelistForTurnDuelist(INACTIVE_DUELIST))) {
     if (!gHideEffectText)
       PlayMusic(SFX_FORBIDDEN);
     if (GetTypeGroup(gTrapEffectData.originCardId) == TYPE_GROUP_MONSTER) {

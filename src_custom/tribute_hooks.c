@@ -1,4 +1,5 @@
 #include "global.h"
+#include "effect.h"
 #include "common-chax.h"
 #include "constants/card_ids.h"
 #include "mask_of_restrict.h"
@@ -270,7 +271,7 @@ static int SubtractPaidTributesForCard(int requiredTributes, u16 summonCardId)
   if (requiredTributes < 0)
     requiredTributes = 0;
 
-  if (requiredTributes > 0 && IsMaskOfRestrictActiveOnField())
+  if (requiredTributes > 0 && Effect_GlobalRuleActive(EFFECT_RULE_NO_TRIBUTES))
     return MASK_OF_RESTRICT_TRIBUTE_BLOCK;
 
   return (unsigned char)requiredTributes;

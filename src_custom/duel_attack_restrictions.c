@@ -6,7 +6,7 @@
 #include "effect.h"
 #include "expanded_card_hand.h"
 #include "level_limit_area_b.h"
-#include "vengeful_bog_spirit.h"
+#include "effect_global_rules.h"
 #include "wall_of_revealing_light.h"
 #include "harpie_lady_3.h"
 #include "morphtronic_bind.h"
@@ -42,8 +42,8 @@ void Duel_RefreshAttackRestrictions(void)
   if (IsLevelLimitAreaBActiveOnField())
     flags |= DUEL_ATTACK_RESTRICT_LEVEL_LIMIT_AREA_B;
 
-  if (IsVengefulBogSpiritActiveOnField())
-    flags |= DUEL_ATTACK_RESTRICT_VENGEFUL_BOG_SPIRIT;
+  if (Effect_GlobalRuleActive(EFFECT_RULE_NO_ATTACK_ON_SUMMON_TURN))
+    flags |= DUEL_ATTACK_RESTRICT_NO_ATTACK_ON_SUMMON_TURN;
 
   if (IsWallOfRevealingLightActiveOnField())
     flags |= DUEL_ATTACK_RESTRICT_WALL_OF_REVEALING_LIGHT;
@@ -121,8 +121,8 @@ u8 Duel_CanMonsterDeclareAttackWithCachedRestrictions(const struct DuelCard *zon
       && !LevelLimitAreaB_CanMonsterAttack(zone))
     return FALSE;
 
-  if ((gDuelAttackRestrictionsActive & DUEL_ATTACK_RESTRICT_VENGEFUL_BOG_SPIRIT)
-      && !VengefulBogSpirit_CanMonsterAttack(zone))
+  if ((gDuelAttackRestrictionsActive & DUEL_ATTACK_RESTRICT_NO_ATTACK_ON_SUMMON_TURN)
+      && !NoAttackOnSummonTurn_CanMonsterAttack(zone))
     return FALSE;
 
   if ((gDuelAttackRestrictionsActive & DUEL_ATTACK_RESTRICT_WALL_OF_REVEALING_LIGHT)
