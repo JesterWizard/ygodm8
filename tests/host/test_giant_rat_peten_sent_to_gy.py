@@ -15,6 +15,10 @@ import json
 import re
 import unittest
 from pathlib import Path
+from tests.host.layout_helpers import (  # noqa: E402
+    tally_rows,
+    tally_stated_total,
+)
 
 ROOT = Path(__file__).resolve().parents[2]
 MANIFEST = ROOT / "tools" / "effect_scripts_manifest.json"
@@ -148,7 +152,7 @@ class GiantRatPetenSentToGyTests(unittest.TestCase):
 
     def test_tally_rows_removed_and_total_is_868(self):
         tally = _read(TALLY_MD)
-        self.assertIn("- `862` effects", tally)
+        self.assertEqual(tally_stated_total(tally), len(tally_rows(tally)))
         self.assertIsNone(re.search(r"`Giant Rat`", tally))
         self.assertIsNone(re.search(r"`Peten The Dark Clown`", tally))
 

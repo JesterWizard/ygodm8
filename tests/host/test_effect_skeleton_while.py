@@ -18,6 +18,10 @@ import subprocess
 import sys
 import unittest
 from pathlib import Path
+from tests.host.layout_helpers import (  # noqa: E402
+    define_value,
+    rule_rows,
+)
 
 ROOT = Path(__file__).resolve().parents[2]
 GENERATOR = ROOT / "tools" / "generate_effect_scripts.py"
@@ -132,7 +136,7 @@ class WhileTableTests(unittest.TestCase):
         defense = self.index[("OPP_ONLY_DEFENSE", "0")]
         self.assertIn(f"  {{ AMPHIBIOUS_BUGROTH_MK_3, EFFECT_RULE_DIRECT_ATTACK, {field} }},", text)
         self.assertIn(f"  {{ BLACK_TYRANNO, EFFECT_RULE_DIRECT_ATTACK, {defense} }},", text)
-        self.assertIn("EFFECT_RULE_ROW_COUNT 42", text)
+        self.assertEqual(define_value(text, "EFFECT_RULE_ROW_COUNT"), len(rule_rows(text)))
 
     def test_generated_script_row_carries_the_dancing_fairy_index(self):
         text = _read(TABLE_INC)

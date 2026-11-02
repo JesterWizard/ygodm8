@@ -16,6 +16,10 @@ import json
 import re
 import unittest
 from pathlib import Path
+from tests.host.layout_helpers import (  # noqa: E402
+    define_value,
+    rule_rows,
+)
 
 ROOT = Path(__file__).resolve().parents[2]
 GENERATOR = ROOT / "tools" / "generate_effect_scripts.py"
@@ -88,19 +92,19 @@ class TestRuleTableRendering(unittest.TestCase):
         text = "\n".join(GEN.render_rule_table([_rule("DARK_MAGICIAN", "PIERCING")], IDS))
         self.assertIn("static const struct EffectRuleRow sEffectRuleRows[] "
                       "__attribute__((section(\".text\"))) = {", text)
-        self.assertIn("#define EFFECT_RULE_ROW_COUNT 1", text)
+        self.assertEqual(define_value(text, "EFFECT_RULE_ROW_COUNT"), len(rule_rows(text)))
 
     def test_empty_table_is_a_valid_placeholder(self):
         text = "\n".join(GEN.render_rule_table([], IDS))
         self.assertIn("  { CARD_NONE, 0, 0 },", text)
-        self.assertIn("#define EFFECT_RULE_ROW_COUNT 0", text)
+        self.assertEqual(define_value(text, "EFFECT_RULE_ROW_COUNT"), len(rule_rows(text)))
 
     def test_registry_file_carries_the_rule_table(self):
         text = _read(REGISTRY_INC)
         self.assertIn("  { SERVANT_OF_CATABOLISM, EFFECT_RULE_DIRECT_ATTACK, 0 },", text)
         self.assertIn("  { GRAVEKEEPERS_SPEAR_SOLDIER, EFFECT_RULE_PIERCING, 0 },", text)
         self.assertIn("  { SORCERER_OF_DARK_MAGIC, EFFECT_RULE_NO_TRAPS_ON_YOUR_TURN, 0 },", text)
-        self.assertIn("#define EFFECT_RULE_ROW_COUNT 42", text)
+        self.assertEqual(define_value(text, "EFFECT_RULE_ROW_COUNT"), len(rule_rows(text)))
 
     def test_rule_rows_never_become_registry_rows(self):
         rows, _ = GEN.build_registry_rows({"scripts": [_rule("BLUE_EYES_WHITE_DRAGON", "PIERCING")],

@@ -12,6 +12,9 @@ import json
 import re
 import unittest
 from pathlib import Path
+from tests.host.layout_helpers import (  # noqa: E402
+    assert_in_order,
+)
 
 ROOT = Path(__file__).resolve().parents[2]
 GENERATOR = ROOT / "tools" / "generate_effect_scripts.py"
@@ -194,10 +197,7 @@ class TestNegateAttack(unittest.TestCase):
         self.assertLess(names.index("EFFECT_SCRIPT_SK_DESTROY_SELF"), names.index("EFFECT_SCRIPT_SK_NEGATE_ATTACK"))
         self.assertLess(names.index("EFFECT_SCRIPT_SK_NEGATE_ATTACK"), names.index("EFFECT_SCRIPT_SK_NEGATE"))
         self.assertLess(names.index("EFFECT_SCRIPT_SK_NEGATE"), names.index("EFFECT_SCRIPT_SK_ATK_SCALE"))  # S5b
-        self.assertEqual(names[-11:-7], ["EFFECT_SCRIPT_SK_ATK_SCALE", "EFFECT_SCRIPT_SK_COIN", "EFFECT_SCRIPT_SK_RETURN_TO_DECK", "EFFECT_SCRIPT_SK_CHANGE_LP_PER_COUNT"])  # B2 appends SK_EQUIP after SK_FUSION_SUMMON (B1 appended that one)
-        self.assertEqual(names[-7], "EFFECT_SCRIPT_SK_FUSION_SUMMON")  # B1 appends SK_FUSION_SUMMON
-        self.assertEqual(names[-6], "EFFECT_SCRIPT_SK_EQUIP")
-        self.assertEqual(names[-5], "EFFECT_SCRIPT_SK_SKIP_DRAW_PHASE")  # SDP1 appends SK_SKIP_DRAW_PHASE last  # B2 appends SK_EQUIP
+        assert_in_order(names, ["EFFECT_SCRIPT_SK_ATK_SCALE", "EFFECT_SCRIPT_SK_COIN", "EFFECT_SCRIPT_SK_RETURN_TO_DECK", "EFFECT_SCRIPT_SK_CHANGE_LP_PER_COUNT", "EFFECT_SCRIPT_SK_FUSION_SUMMON", "EFFECT_SCRIPT_SK_EQUIP", "EFFECT_SCRIPT_SK_SKIP_DRAW_PHASE"])
 
     def test_op_map_and_no_argument_spec(self):
         self.assertEqual(GEN.OP_ENUM["SK_NEGATE_ATTACK"], "EFFECT_SCRIPT_SK_NEGATE_ATTACK")

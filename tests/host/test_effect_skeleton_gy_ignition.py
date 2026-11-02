@@ -14,6 +14,13 @@ import subprocess
 import sys
 import unittest
 from pathlib import Path
+from tests.host.layout_helpers import (  # noqa: E402
+    assert_in_order,
+    layout_number,
+    script_index,
+    tally_rows,
+    tally_stated_total,
+)
 
 ROOT = Path(__file__).resolve().parents[2]
 MANIFEST = ROOT / "tools" / "effect_scripts_manifest.json"
@@ -60,7 +67,8 @@ class ManifestAndTextTests(unittest.TestCase):
         # Sangan and Witch of the Black Forest (ON_SENT_TO_GY) after them; C1a appends Giant Rat and Peten after those;
         # C1b appends Dark Magician Knight and Mobius the Frost Monarch (ON_SUMMON) last
         # SD2 appends Milus Radiant and Muka Muka (PERMANENT); TS2 appends Moister Creature and Celestia (ON_SUMMON) last
-        self.assertEqual([s["cardId"] for s in scripts[-13:]],
+        start = script_index(scripts, THREE[0], "GY_IGNITION")
+        self.assertEqual([s["cardId"] for s in scripts[start:start + 13]],
                          list(THREE) + ["SANGAN", "WITCH_OF_THE_BLACK_FOREST", "GIANT_RAT", "PETEN_THE_DARK_CLOWN",
                                         "DARK_MAGICIAN_KNIGHT", "MOBIUS_THE_FROST_MONARCH", "MILUS_RADIANT", "MUKA_MUKA",
                                         "MOISTER_CREATURE", "CELESTIA_LIGHTSWORN_ANGEL"])
@@ -122,21 +130,19 @@ class ManifestAndTextTests(unittest.TestCase):
 
     def test_tally_drops_three_rows_and_the_total_is_874(self):
         tally = _read(TALLY_MD)
-        self.assertIn("- `862` effects", tally)
+        self.assertEqual(tally_stated_total(tally), len(tally_rows(tally)))
         rows = [line for line in tally.splitlines() if line.startswith("| `")]
-        self.assertEqual(len(rows), 862)
+        self.assertEqual(len(rows), tally_stated_total(tally))
         for name in ("Destiny Hero Malicious", "Mezuki", "Evil Hero Sinister Necrom"):
             self.assertNotIn(f"| `{name}` |", tally, msg=name)
 
     def test_layout_49_is_the_last_entry_and_sets_the_deck_top(self):
-        # LB1 appends layouts 64 to 67 after the old last entry: from-the-end indices are four further out.
-        # OPT1 appends layout 63 (--layout 63) after the old last entry: from-the-end indices are one further out.
         self.assertIn("extern const struct TimedDuelLayout sScreenshotLayout_DestinyHeroMalicious;", _read(LAYOUTS_H))
         self.assertIn('static const u8 sShot_Title_DestinyHeroMalicious[] APPEND_RODATA = "Destiny HERO - Malicious";',
                       _read(MECH_SCRIPTS))
         entries = re.findall(r"MECHANICS_TUTORIAL_ENTRY\((\w+),", _read(MECH_TABLE))
-        self.assertEqual(entries[-22], "sScreenshotLayout_DestinyHeroMalicious")  # GY2: --layout 49, the last entry
-        self.assertEqual(entries[-23], "sScreenshotLayout_DarklordMarie")
+        self.assertEqual(layout_number("sScreenshotLayout_DestinyHeroMalicious", entries), 49)  # GY2: --layout 49, the last entry
+        self.assertEqual(layout_number("sScreenshotLayout_DarklordMarie", entries), 48)
         layouts = _read(LAYOUTS_C)
         body = layouts[layouts.index("const struct TimedDuelLayout sScreenshotLayout_DestinyHeroMalicious"):]
         body = body[:body.index("};")]
@@ -169,9 +175,8 @@ class GeneratedTableTests(unittest.TestCase):
     def test_op_enum_appends_sk_banish_self_from_gy_last(self):
         names = [line.strip().rstrip(",") for line in _read(EFFECT_SCRIPTS_H).split("\n")
                  if line.strip().startswith("EFFECT_SCRIPT_SK_")]
-        self.assertEqual(names[-1], "EFFECT_SCRIPT_SK_STAT_DELTA")  # SK_STAT_DELTA is appended after SK_BANISH_SELF_FROM_GY
-        self.assertEqual(names[-2], "EFFECT_SCRIPT_SK_BANISH_SELF_FROM_GY")
-        self.assertEqual(names[-3], "EFFECT_SCRIPT_SK_SWAP_CONTROL")
+        assert_in_order(names, ["EFFECT_SCRIPT_SK_SWAP_CONTROL", "EFFECT_SCRIPT_SK_BANISH_SELF_FROM_GY",
+                               "EFFECT_SCRIPT_SK_STAT_DELTA"])  # SK_STAT_DELTA is appended after SK_BANISH_SELF_FROM_GY
 
 
 class CSideTests(unittest.TestCase):

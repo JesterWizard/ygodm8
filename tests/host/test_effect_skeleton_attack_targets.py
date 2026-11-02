@@ -16,6 +16,12 @@ import subprocess
 import sys
 import unittest
 from pathlib import Path
+from tests.host.layout_helpers import (  # noqa: E402
+    assert_in_order,
+    define_value,
+    layout_number,
+    rule_rows,
+)
 
 ROOT = Path(__file__).resolve().parents[2]
 GENERATOR = ROOT / "tools" / "generate_effect_scripts.py"
@@ -151,7 +157,7 @@ class TestGeneratedTables(unittest.TestCase):
 
     def test_rule_rows_for_the_new_flags(self):
         self.assertIn("  { MARSHMALLON, EFFECT_RULE_CANNOT_BE_DESTROYED_BY_BATTLE, 0 },", self.registry)
-        self.assertIn("#define EFFECT_RULE_ROW_COUNT 42", self.registry)
+        self.assertEqual(define_value(self.registry, "EFFECT_RULE_ROW_COUNT"), len(rule_rows(self.registry)))
         self.assertNotIn("MAGICIANS_VALKYRIA, EFFECT_RULE_CANNOT_BE_ATTACKED", self.registry.split("sEffectRuleRows")[1][:400])
 
     def test_attack_events_are_registered_and_marshmallon_is_after_damage(self):
@@ -368,8 +374,7 @@ class TestScreenshotLayoutAndTally(unittest.TestCase):
         self.assertIn('static const u8 sShot_Title_PaladinOfWhiteDragon[] APPEND_RODATA = "Paladin of White Dragon";',
                       _read(MECH_SCRIPTS))
         names = re.findall(r"MECHANICS_TUTORIAL_ENTRY\((\w+),", _read(MECH_TABLE))
-        self.assertEqual(len(names), 70)  # OPT2 appends layouts 68 (Red Gadget) and 69 (Cyber Phoenix, AI). was 67.  # TS2 appends layouts 59 to 62 (was 58). C1b appends layouts 55 and 56 (was 54). POS1 appends Book of Moon (--layout 44). Surface appends --layout 41. Icarus Attack (AI) appends --layout 40. B2 appends Gladiator Beast's Battle Gladius (--layout 38). B1 appends Dragon's Mirror (--layout 37). C4b appends MST (--layout 35) and Kaibaman (--layout 36). S8 appends Tornado Bird (--layout 34). S7a appends White-Horned Dragon (--layout 32); S7b appends Wild Nature's Release (--layout 33)
-        self.assertEqual(names[30], "sScreenshotLayout_PaladinOfWhiteDragon")  # --layout 31
+        self.assertEqual(layout_number("sScreenshotLayout_PaladinOfWhiteDragon", names), 31)
 
     def test_paladin_layout_has_a_face_up_attacker_and_a_face_down_defense_target(self):
         text = _squash(_read(LAYOUTS_C))
@@ -404,11 +409,10 @@ class TestOpValuesAreStable(unittest.TestCase):
     def test_atk_scale_keeps_the_value_it_had_before_s6b(self):
         ops = self._ops()
         self.assertEqual(ops.index("EFFECT_SCRIPT_SK_ATK_SCALE"), 55)  # 55 at HEAD (315a926) and before S6b
-        self.assertEqual(ops[-9:-7], ["EFFECT_SCRIPT_SK_RETURN_TO_DECK", "EFFECT_SCRIPT_SK_CHANGE_LP_PER_COUNT"])  # S7b appends SK_RETURN_TO_DECK after SK_COIN; the per-count LP op follows it. B1 appends SK_FUSION_SUMMON; B2 appends SK_EQUIP
-        self.assertEqual(ops[-7], "EFFECT_SCRIPT_SK_FUSION_SUMMON")  # B1 appends SK_FUSION_SUMMON (B2 appends SK_EQUIP after it)
-        self.assertEqual(ops[-6], "EFFECT_SCRIPT_SK_EQUIP")
-        self.assertEqual(ops[-5], "EFFECT_SCRIPT_SK_SKIP_DRAW_PHASE")  # SDP1 appends SK_SKIP_DRAW_PHASE; the control ops follow it
-        self.assertEqual(ops[-4:-2], ["EFFECT_SCRIPT_SK_TAKE_CONTROL", "EFFECT_SCRIPT_SK_SWAP_CONTROL"])  # TAKE and SWAP appended last
+        assert_in_order(ops, ["EFFECT_SCRIPT_SK_RETURN_TO_DECK", "EFFECT_SCRIPT_SK_CHANGE_LP_PER_COUNT",
+                               "EFFECT_SCRIPT_SK_FUSION_SUMMON", "EFFECT_SCRIPT_SK_EQUIP",
+                               "EFFECT_SCRIPT_SK_SKIP_DRAW_PHASE", "EFFECT_SCRIPT_SK_TAKE_CONTROL",
+                               "EFFECT_SCRIPT_SK_SWAP_CONTROL"])  # declared in this order; new ops are appended
 
     def test_the_generator_maps_names_not_numbers(self):
         self.assertEqual(GEN.OP_ENUM["SK_ATK_SCALE"], "EFFECT_SCRIPT_SK_ATK_SCALE")

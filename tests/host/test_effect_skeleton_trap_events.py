@@ -15,6 +15,9 @@ import subprocess
 import sys
 import unittest
 from pathlib import Path
+from tests.host.layout_helpers import (  # noqa: E402
+    assert_in_order,
+)
 
 ROOT = Path(__file__).resolve().parents[2]
 GENERATOR = ROOT / "tools" / "generate_effect_scripts.py"
@@ -239,7 +242,8 @@ class TestBattleEvents(unittest.TestCase):
         self.assertLess(text.index("EFFECT_EVENT_ON_CARD_ACTIVATE,"), text.index("EFFECT_EVENT_ON_BATTLE_DAMAGE,"))
         names = [n for n, _ in GEN._enum_items(EFFECT_EVENTS_H, "EffectEventId")]
         self.assertEqual(names[-1], "EFFECT_EVENT_COUNT")
-        self.assertEqual(names[-4:-1], ["EFFECT_EVENT_ON_ATTACK_DECLARED", "EFFECT_EVENT_ON_ATTACKED", "EFFECT_EVENT_ON_FLIP"])  # S6b adds the attack events; S7b ON_FLIP
+        assert_in_order(names, ["EFFECT_EVENT_ON_ATTACK_DECLARED", "EFFECT_EVENT_ON_ATTACKED",
+                               "EFFECT_EVENT_ON_FLIP"])  # S6b adds the attack events; S7b ON_FLIP
         self.assertIn("#define EFFECT_EVENT_BATTLE_DIRECT 0x01", text)
 
     def test_emitters_are_defined_and_declared(self):

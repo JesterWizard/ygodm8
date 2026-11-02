@@ -16,6 +16,9 @@ import subprocess
 import sys
 import unittest
 from pathlib import Path
+from tests.host.layout_helpers import (  # noqa: E402
+    layout_number,
+)
 
 ROOT = Path(__file__).resolve().parents[2]
 MANIFEST = ROOT / "tools" / "effect_scripts_manifest.json"
@@ -153,13 +156,11 @@ class Part2CSide(unittest.TestCase):
         self.assertEqual(total, len(rows))
 
     def test_layout_48_is_declared_titled_and_second_to_last(self):
-        # LB1 appends layouts 64 to 67 after the old last entry: from-the-end indices are four further out.
-        # OPT1 appends layout 63 (--layout 63) after the old last entry: from-the-end indices are one further out.
         self.assertIn("extern const struct TimedDuelLayout sScreenshotLayout_DarklordMarie;",
                       _read(ROOT / "include" / "debug_menu_screenshot_layouts.h"))
         entries = re.findall(r"MECHANICS_TUTORIAL_ENTRY\((\w+),", _read(MECH_TABLE))
-        self.assertEqual(entries[-23], "sScreenshotLayout_DarklordMarie")
-        self.assertEqual(entries[-22], "sScreenshotLayout_DestinyHeroMalicious")  # GY_IGNITION: Malicious is --layout 49, the last entry
+        self.assertEqual(layout_number("sScreenshotLayout_DarklordMarie", entries), 48)
+        self.assertEqual(layout_number("sScreenshotLayout_DestinyHeroMalicious", entries), 49)  # GY_IGNITION: Malicious is --layout 49, the last entry
         layout = _read(LAYOUTS_C)
         self.assertIn("{ DARKLORD_MARIE, KURIBOH, CARD_NONE },", layout)
 

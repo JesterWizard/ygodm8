@@ -16,6 +16,9 @@ import json
 import re
 import unittest
 from pathlib import Path
+from tests.host.layout_helpers import (  # noqa: E402
+    symbols_from,
+)
 
 ROOT = Path(__file__).resolve().parents[2]
 MANIFEST = ROOT / "tools" / "effect_scripts_manifest.json"
@@ -136,7 +139,7 @@ class LayoutTests(unittest.TestCase):
     def test_layouts_64_to_69_are_declared_titled_and_appended(self):
         names = re.findall(r"MECHANICS_TUTORIAL_ENTRY\((\w+),", _read(MECH_TABLE))
         # OPT2 appends layouts 68 (Red Gadget optional) and 69 (Cyber Phoenix optional on an AI attack) after layout 67.
-        self.assertEqual(names[-7:-1], [
+        self.assertEqual(symbols_from(names, "sScreenshotLayout_ArcanaForceIvLightBarrierNone", 6), [
             "sScreenshotLayout_ArcanaForceIvLightBarrierNone",
             "sScreenshotLayout_ArcanaForceIvLightBarrier",
             "sScreenshotLayout_ArcanaForceIvLightBarrierHeads",

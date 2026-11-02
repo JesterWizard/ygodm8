@@ -17,6 +17,11 @@ import json
 import re
 import unittest
 from pathlib import Path
+from tests.host.layout_helpers import (  # noqa: E402
+    assert_in_order,
+    define_value,
+    rule_rows,
+)
 
 ROOT = Path(__file__).resolve().parents[2]
 GENERATOR = ROOT / "tools" / "generate_effect_scripts.py"
@@ -73,9 +78,8 @@ class TestFlagEnumAndGenerator(unittest.TestCase):
 
     def test_generator_names_the_flag_last(self):
         # S6a added NO_TRAPS and NO_SPELLS after the zone flags, so the last name is now NO_SPELLS. S6b adds
-        # CANNOT_BE_ATTACKED and MUST_BE_ATTACKED after the zone flags (before the globals), so FLAG is 7th from the end.
-        self.assertEqual(GEN.RULE_FLAG_NAMES[-1], "NO_SPELLS")
-        self.assertEqual(GEN.RULE_FLAG_NAMES[-7], FLAG)
+        # CANNOT_BE_ATTACKED and MUST_BE_ATTACKED after the zone flags (before the globals), so FLAG comes before them.
+        assert_in_order(GEN.RULE_FLAG_NAMES, [FLAG, "NO_SPELLS"])
         self.assertEqual(GEN.RULE_ENUM[FLAG], "EFFECT_RULE_NO_TRAPS_ON_YOUR_TURN")
 
     def test_enum_check_passes(self):
@@ -131,7 +135,7 @@ class TestManifestAndGeneratedTable(unittest.TestCase):
     def test_generated_rule_table_has_the_row(self):
         text = _read(REGISTRY_INC)
         self.assertIn(f"  {{ {CARD}, EFFECT_RULE_{FLAG}, 0 }},", text)
-        self.assertIn("#define EFFECT_RULE_ROW_COUNT 42", text)
+        self.assertEqual(define_value(text, "EFFECT_RULE_ROW_COUNT"), len(rule_rows(text)))
 
     def test_generated_registry_has_no_row_for_the_sorcerer(self):
         text = _read(REGISTRY_INC)

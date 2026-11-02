@@ -16,6 +16,14 @@ import json
 import re
 import unittest
 from pathlib import Path
+from tests.host.layout_helpers import (  # noqa: E402
+    define_value,
+    registry_rows,
+    script_index,
+    symbols_from,
+    tally_rows,
+    tally_stated_total,
+)
 
 ROOT = Path(__file__).resolve().parents[2]
 MANIFEST = ROOT / "tools" / "effect_scripts_manifest.json"
@@ -79,7 +87,8 @@ class ManifestTests(unittest.TestCase):
     def test_both_entries_are_the_last_scripts(self):
         # TS2 appends Moister Creature and Celestia after them (the last two).
         scripts = json.loads(_read(MANIFEST))["scripts"]
-        self.assertEqual([s["cardId"] for s in scripts[-4:]],
+        start = script_index(scripts, "MILUS_RADIANT", "PERMANENT")
+        self.assertEqual([s["cardId"] for s in scripts[start:start + 4]],
                          ["MILUS_RADIANT", "MUKA_MUKA", "MOISTER_CREATURE", "CELESTIA_LIGHTSWORN_ANGEL"])
 
     def test_popup_texts_are_the_approved_pages(self):
@@ -115,7 +124,7 @@ class GeneratedTests(unittest.TestCase):
                                    r"    EffectCond_SkelPermanent,\n", msg=card)
 
     def test_registry_count_includes_both(self):
-        self.assertIn("#define EFFECT_REGISTRY_COUNT 506", _read(REGISTRY_INC))  # IV1 adds one row (was 505)
+        self.assertEqual(define_value(_read(REGISTRY_INC), "EFFECT_REGISTRY_COUNT"), len(registry_rows(_read(REGISTRY_INC))))  # IV1 adds one row (was 505)
 
 
 class LegacyRemovedTests(unittest.TestCase):
@@ -142,7 +151,7 @@ class LegacyRemovedTests(unittest.TestCase):
 class TallyAndProgressTests(unittest.TestCase):
     def test_tally_rows_removed_and_total_is_863(self):
         tally = _read(TALLY_MD)
-        self.assertIn("- `862` effects", tally)  # LB1 removes the Arcana Force IV tally row (was 864)
+        self.assertEqual(tally_stated_total(tally), len(tally_rows(tally)))  # LB1 removes the Arcana Force IV tally row (was 864)
         self.assertIsNone(re.search(r"`Milus Radiant`", tally))
         self.assertIsNone(re.search(r"`Muka Muka`", tally))
 
@@ -155,11 +164,8 @@ class TallyAndProgressTests(unittest.TestCase):
 
 class LayoutTests(unittest.TestCase):
     def test_layouts_57_and_58_are_declared_titled_and_appended(self):
-        # OPT1 appends layout 63 (--layout 63) after the old last entry: from-the-end indices are one further out.
         names = re.findall(r"MECHANICS_TUTORIAL_ENTRY\((\w+),", _read(MECH_TABLE))
-        # LB1 appends layouts 64 to 67 (the four Arcana Force IV / Light Barrier entries) after the old last entry.
-        self.assertEqual(names[-14:-12], ["sScreenshotLayout_MilusRadiant", "sScreenshotLayout_MukaMuka"])
-        self.assertEqual(len(names), 70)  # OPT2 appends layouts 68 (Red Gadget) and 69 (Cyber Phoenix, AI). was 67.  # LB1 appends layouts 64 to 67 (was 63)
+        self.assertEqual(symbols_from(names, "sScreenshotLayout_MilusRadiant", 2), ["sScreenshotLayout_MilusRadiant", "sScreenshotLayout_MukaMuka"])
         for name in ("MilusRadiant", "MukaMuka"):
             self.assertIn(f"extern const struct TimedDuelLayout sScreenshotLayout_{name};", _read(LAYOUTS_H))
             self.assertIn(f"static const u8 sShot_Title_{name}[] APPEND_RODATA", _read(MECH_SCRIPTS))

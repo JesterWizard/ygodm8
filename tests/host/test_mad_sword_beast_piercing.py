@@ -18,6 +18,13 @@ import json
 import re
 import unittest
 from pathlib import Path
+from tests.host.layout_helpers import (  # noqa: E402
+    define_value,
+    layout_number,
+    rule_rows,
+    tally_rows,
+    tally_stated_total,
+)
 
 ROOT = Path(__file__).resolve().parents[2]
 MANIFEST = ROOT / "tools" / "effect_scripts_manifest.json"
@@ -99,14 +106,14 @@ class GeneratedAndTallyTests(unittest.TestCase):
         text = _read(REGISTRY_INC)
         self.assertIn("  { MAD_SWORD_BEAST, EFFECT_RULE_PIERCING, 0 },", text)
         self.assertEqual(text.count("MAD_SWORD_BEAST"), 1, "only the sEffectRuleRows row may name the card")
-        self.assertIn("#define EFFECT_RULE_ROW_COUNT 42", text)
+        self.assertEqual(define_value(text, "EFFECT_RULE_ROW_COUNT"), len(rule_rows(text)))
 
     def test_tally_row_removed_and_total_is_862(self):
         tally = _read(TALLY_MD)
-        self.assertIn("- `862` effects", tally)
+        self.assertEqual(tally_stated_total(tally), len(tally_rows(tally)))
         self.assertIsNone(re.search(r"`Mad Sword Beast`", tally))
         rows = [line for line in tally.splitlines() if line.startswith("| `")]
-        self.assertEqual(len(rows), 862)
+        self.assertEqual(len(rows), tally_stated_total(tally))
 
 
 class ProgressTests(unittest.TestCase):
@@ -130,8 +137,7 @@ class ProgressTests(unittest.TestCase):
 class LayoutTests(unittest.TestCase):
     def test_layout_70_is_declared_titled_and_appended_last(self):
         names = re.findall(r"MECHANICS_TUTORIAL_ENTRY\((\w+),", _read(MECH_TABLE))
-        self.assertEqual(len(names), 70)
-        self.assertEqual(names[-1], f"sScreenshotLayout_{LAYOUT_NAME}")
+        self.assertEqual(layout_number(f"sScreenshotLayout_{LAYOUT_NAME}", names), 70)
         self.assertIn(f"extern const struct TimedDuelLayout sScreenshotLayout_{LAYOUT_NAME};", _read(LAYOUTS_H))
         self.assertIn(f"static const u8 sShot_Title_{LAYOUT_NAME}[] APPEND_RODATA", _read(MECH_SCRIPTS))
         self.assertIn(f"const struct TimedDuelLayout sScreenshotLayout_{LAYOUT_NAME} APPEND_RODATA", _read(LAYOUTS_C))

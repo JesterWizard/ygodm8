@@ -11,6 +11,9 @@ import importlib.util
 import re
 import unittest
 from pathlib import Path
+from tests.host.layout_helpers import (  # noqa: E402
+    assert_in_order,
+)
 
 ROOT = Path(__file__).resolve().parents[2]
 GENERATOR = ROOT / "tools" / "generate_effect_scripts.py"
@@ -62,8 +65,7 @@ class StatDeltaGeneratorTests(unittest.TestCase):
 
     def test_op_is_appended_after_banish_self_from_gy(self):
         names = re.findall(r"\bEFFECT_SCRIPT_SK_[A-Z_]+\b", _read(EFFECT_SCRIPTS_H))
-        self.assertEqual(names[-1], "EFFECT_SCRIPT_SK_STAT_DELTA")
-        self.assertEqual(names[-2], "EFFECT_SCRIPT_SK_BANISH_SELF_FROM_GY")
+        assert_in_order(names, ["EFFECT_SCRIPT_SK_BANISH_SELF_FROM_GY", "EFFECT_SCRIPT_SK_STAT_DELTA"])
 
     def test_every_rejection_raises_its_fragment(self):
         self.assertGreaterEqual(len(GEN.STAT_DELTA_REJECTS), 10)

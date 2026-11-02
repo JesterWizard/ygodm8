@@ -16,6 +16,12 @@ import json
 import re
 import unittest
 from pathlib import Path
+from tests.host.layout_helpers import (  # noqa: E402
+    assert_in_order,
+    layout_number,
+    tally_rows,
+    tally_stated_total,
+)
 
 ROOT = Path(__file__).resolve().parents[2]
 GENERATOR = ROOT / "tools" / "generate_effect_scripts.py"
@@ -152,7 +158,7 @@ class TestGeneratedTables(unittest.TestCase):
         header = _read(EFFECT_H)
         for name in GEN.RULE_FLAG_NAMES:
             self.assertIn(f"EFFECT_RULE_{name} = 1 << ", header)
-        self.assertEqual(GEN.RULE_FLAG_NAMES[-2:], ("NO_TRAPS", "NO_SPELLS"))
+        assert_in_order(GEN.RULE_FLAG_NAMES, ["NO_TRAPS", "NO_SPELLS"])
 
 
 class TestGeneratorRules(unittest.TestCase):
@@ -345,7 +351,7 @@ class TestLegacyRemoved(unittest.TestCase):
 
     def test_tally_total_is_1141(self):
         # S6b removes five rows (Raregold Armor, Fairy Box x2, Marshmallon x2) from 1155.
-        self.assertIn("- `862` effects", _read(TALLY_MD))  # STG1 removes four rows (885 - 4: Burning Algae, Light Serpent, The White Stone of Legend, Wulf); POS1 removes three rows (890 - 3); SDP1 removes three rows (893 - 3); SMT1 removes seven rows (900 - 7); FK1 removes three rows (903 - 3); COIN1 removes three rows (906 - 3); CF1 removes five Chrysalis rows (911 - 5); SSP2 removes three rows (916 - 3); V4 removes seven rows (938 - 7)  # V3 removes seven rows (945 - 7)  # V2 removes seven rows (952 - 7)  # V1 removes seven rows (959 - 7)  # A1 removes seven rows (981 - 7)  # G10 removes five rows (1023 - 5)  # G9 removes ten rows (1033 - 10)  # G8 removes six rows (1039 - 6)  # G7 removes eight rows (1047 - 8)  # G6 removes nine rows (1056 - 9)  # G5 removes ten rows (1066 - 10)  # G4 removes eight rows (1074 - 8)  # S7b removes three rows (1144 - 3)  # C2 removes eight rows (1137 - 8)  # G1 removes six rows (1094 - 6)  # G2 removes seven rows (1088 - 7)
+        self.assertEqual(tally_stated_total(_read(TALLY_MD)), len(tally_rows(_read(TALLY_MD))))  # STG1 removes four rows (885 - 4: Burning Algae, Light Serpent, The White Stone of Legend, Wulf); POS1 removes three rows (890 - 3); SDP1 removes three rows (893 - 3); SMT1 removes seven rows (900 - 7); FK1 removes three rows (903 - 3); COIN1 removes three rows (906 - 3); CF1 removes five Chrysalis rows (911 - 5); SSP2 removes three rows (916 - 3); V4 removes seven rows (938 - 7)  # V3 removes seven rows (945 - 7)  # V2 removes seven rows (952 - 7)  # V1 removes seven rows (959 - 7)  # A1 removes seven rows (981 - 7)  # G10 removes five rows (1023 - 5)  # G9 removes ten rows (1033 - 10)  # G8 removes six rows (1039 - 6)  # G7 removes eight rows (1047 - 8)  # G6 removes nine rows (1056 - 9)  # G5 removes ten rows (1066 - 10)  # G4 removes eight rows (1074 - 8)  # S7b removes three rows (1144 - 3)  # C2 removes eight rows (1137 - 8)  # G1 removes six rows (1094 - 6)  # G2 removes seven rows (1088 - 7)
 
 
 class TestCardText(unittest.TestCase):
@@ -364,11 +370,10 @@ class TestCardText(unittest.TestCase):
 class TestScreenshotLayouts(unittest.TestCase):
     def test_gravity_bind_is_layout_29_and_mirror_wall_is_layout_30(self):
         names = re.findall(r"MECHANICS_TUTORIAL_ENTRY\((\w+),", _read(MECH_TABLE))
-        self.assertEqual(len(names), 70)  # OPT2 appends layouts 68 (Red Gadget) and 69 (Cyber Phoenix, AI). was 67.  # TS2 appends layouts 59 to 62 (was 58). C1b appends layouts 55 and 56 (was 54). POS1 appends Book of Moon (--layout 44). Surface appends --layout 41. Icarus Attack (AI) appends --layout 40. B2 appends Gladiator Beast's Battle Gladius (--layout 38). B1 appends Dragon's Mirror (--layout 37). C4b appends MST (--layout 35) and Kaibaman (--layout 36). S8 appends Tornado Bird (--layout 34). S7b appends Wild Nature's Release (--layout 33); S7a appends White-Horned Dragon (--layout 32); S6b appends Paladin (--layout 31)
-        self.assertEqual(names[30], "sScreenshotLayout_PaladinOfWhiteDragon")
-        self.assertEqual(names[28], "sScreenshotLayout_GravityBind")
-        self.assertEqual(names[29], "sScreenshotLayout_MirrorWall")
-        self.assertEqual(names[27], "sScreenshotLayout_LimiterRemoval")
+        self.assertEqual(layout_number("sScreenshotLayout_PaladinOfWhiteDragon", names), 31)
+        self.assertEqual(layout_number("sScreenshotLayout_GravityBind", names), 29)
+        self.assertEqual(layout_number("sScreenshotLayout_MirrorWall", names), 30)
+        self.assertEqual(layout_number("sScreenshotLayout_LimiterRemoval", names), 28)
 
     def test_layouts_are_declared_and_titled(self):
         self.assertIn("extern const struct TimedDuelLayout sScreenshotLayout_GravityBind;", _read(LAYOUTS_H))

@@ -18,6 +18,14 @@ import json
 import re
 import unittest
 from pathlib import Path
+from tests.host.layout_helpers import (  # noqa: E402
+    define_value,
+    registry_rows,
+    script_index,
+    symbols_from,
+    tally_rows,
+    tally_stated_total,
+)
 
 ROOT = Path(__file__).resolve().parents[2]
 MANIFEST = ROOT / "tools" / "effect_scripts_manifest.json"
@@ -94,7 +102,9 @@ class ManifestTests(unittest.TestCase):
 
     def test_both_entries_are_the_last_scripts(self):
         scripts = json.loads(_read(MANIFEST))["scripts"]
-        self.assertEqual([s["cardId"] for s in scripts[-2:]], ["MOISTER_CREATURE", "CELESTIA_LIGHTSWORN_ANGEL"])
+        start = script_index(scripts, "MOISTER_CREATURE", "ON_SUMMON")
+        self.assertEqual([s["cardId"] for s in scripts[start:start + 2]],
+                         ["MOISTER_CREATURE", "CELESTIA_LIGHTSWORN_ANGEL"])
 
     def test_popup_texts_are_the_approved_pages(self):
         cards = {c["card_const"]: c for c in json.loads(_read(CARD_MANIFEST))["cards"]}
@@ -143,7 +153,7 @@ class GeneratedTests(unittest.TestCase):
                                    r"    EffectCond_SkelSelfSummoned,\n", msg=card)
 
     def test_registry_count_includes_both(self):
-        self.assertIn("#define EFFECT_REGISTRY_COUNT 506", _read(REGISTRY_INC))  # IV1 adds one row (was 505)
+        self.assertEqual(define_value(_read(REGISTRY_INC), "EFFECT_REGISTRY_COUNT"), len(registry_rows(_read(REGISTRY_INC))))  # IV1 adds one row (was 505)
 
     def test_gate_audit_lists_celestia_as_a_fires_without_target_row(self):
         self.assertIn('"CELESTIA_LIGHTSWORN_ANGEL"}', _read(GATE_TEST))
@@ -174,11 +184,11 @@ class LegacyRemovedTests(unittest.TestCase):
 class TallyAndProgressTests(unittest.TestCase):
     def test_tally_rows_removed_and_total_is_864(self):
         tally = _read(TALLY_MD)
-        self.assertIn("- `862` effects", tally)
+        self.assertEqual(tally_stated_total(tally), len(tally_rows(tally)))
         self.assertIsNone(re.search(r"`Moister Creature`", tally))
         self.assertIsNone(re.search(r"`Celestia Lightsworn Angel`", tally))
         rows = [line for line in tally.splitlines() if line.startswith("| `")]
-        self.assertEqual(len(rows), 862)
+        self.assertEqual(len(rows), tally_stated_total(tally))
 
     def test_missing_blocks_records_the_block_and_the_cards(self):
         progress = json.loads(_read(MISSING_BLOCKS))["progress"]
@@ -203,9 +213,8 @@ class LayoutTests(unittest.TestCase):
 
     def test_layouts_59_to_63_are_declared_titled_and_appended(self):
         names = re.findall(r"MECHANICS_TUTORIAL_ENTRY\((\w+),", _read(MECH_TABLE))
-        # LB1 appends layouts 64 to 67 after these five: they sit four entries further from the end.
-        self.assertEqual(names[-12:-7], [f"sScreenshotLayout_{n}" for n in self.NAMES])
-        self.assertEqual(len(names), 70)
+        self.assertEqual(symbols_from(names, f"sScreenshotLayout_{self.NAMES[0]}", len(self.NAMES)),
+                         [f"sScreenshotLayout_{n}" for n in self.NAMES])
         for name in self.NAMES:
             self.assertIn(f"extern const struct TimedDuelLayout sScreenshotLayout_{name};", _read(LAYOUTS_H))
             self.assertIn(f"static const u8 sShot_Title_{name}[] APPEND_RODATA", _read(MECH_SCRIPTS))

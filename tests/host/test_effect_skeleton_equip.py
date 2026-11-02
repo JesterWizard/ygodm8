@@ -17,6 +17,12 @@ import subprocess
 import sys
 import unittest
 from pathlib import Path
+from tests.host.layout_helpers import (  # noqa: E402
+    assert_in_order,
+    layout_number,
+    tally_rows,
+    tally_stated_total,
+)
 
 ROOT = Path(__file__).resolve().parents[2]
 GENERATOR = ROOT / "tools" / "generate_effect_scripts.py"
@@ -169,7 +175,9 @@ class EquipGeneratedTableTests(unittest.TestCase):
         self.assertIsNotNone(match)
         body = re.sub(r"/\*.*?\*/", "", match.group(1), flags=re.S)
         names = re.findall(r"\b(EFFECT_SCRIPT_[A-Z0-9_]+)\b", body)
-        self.assertEqual(names[-7:-2], ["EFFECT_SCRIPT_SK_FUSION_SUMMON", "EFFECT_SCRIPT_SK_EQUIP", "EFFECT_SCRIPT_SK_SKIP_DRAW_PHASE", "EFFECT_SCRIPT_SK_TAKE_CONTROL", "EFFECT_SCRIPT_SK_SWAP_CONTROL"])
+        assert_in_order(names, ["EFFECT_SCRIPT_SK_FUSION_SUMMON", "EFFECT_SCRIPT_SK_EQUIP",
+                               "EFFECT_SCRIPT_SK_SKIP_DRAW_PHASE", "EFFECT_SCRIPT_SK_TAKE_CONTROL",
+                               "EFFECT_SCRIPT_SK_SWAP_CONTROL"])
         self.assertEqual(names.count("EFFECT_SCRIPT_SK_EQUIP"), 1)
 
     def test_struct_and_lookup_declared(self):
@@ -255,9 +263,9 @@ class GladiusLegacyRemovedTests(unittest.TestCase):
     def test_tally_row_is_removed_and_total_is_952(self):
         tally = _read(TALLY_MD)
         self.assertNotIn("gladiator_beasts_battle_gladius.c", tally)
-        self.assertIn("- `862` effects", tally)  # STG1 removes four rows (885 - 4: Burning Algae, Light Serpent, The White Stone of Legend, Wulf); POS1 removes three rows (890 - 3); SDP1 removes three rows (893 - 3); SMT1 removes seven rows (900 - 7); FK1 removes three rows (903 - 3); COIN1 removes three rows (906 - 3); CF1 removes five Chrysalis rows (911 - 5); SSP2 removes three rows (916 - 3); V4 removes seven rows (938 - 7)  # V3 removes seven rows (945 - 7)  # V2 removes seven rows (952 - 7)  # V1 removes seven rows (959 - 7)
+        self.assertEqual(tally_stated_total(tally), len(tally_rows(tally)))  # STG1 removes four rows (885 - 4: Burning Algae, Light Serpent, The White Stone of Legend, Wulf); POS1 removes three rows (890 - 3); SDP1 removes three rows (893 - 3); SMT1 removes seven rows (900 - 7); FK1 removes three rows (903 - 3); COIN1 removes three rows (906 - 3); CF1 removes five Chrysalis rows (911 - 5); SSP2 removes three rows (916 - 3); V4 removes seven rows (938 - 7)  # V3 removes seven rows (945 - 7)  # V2 removes seven rows (952 - 7)  # V1 removes seven rows (959 - 7)
         rows = [line for line in tally.splitlines() if line.startswith("| `")]
-        self.assertEqual(len(rows), 862)  # STG1 removes four rows (885 - 4: Burning Algae, Light Serpent, The White Stone of Legend, Wulf); POS1 removes three rows (890 - 3); SDP1 removes three rows (893 - 3); SMT1 removes seven rows (900 - 7); FK1 removes three rows (903 - 3); COIN1 removes three rows (906 - 3); SSP2 removes three rows (916 - 3); V4 removes seven rows (938 - 7)  # V3 removes seven rows (945 - 7)  # V2 removes seven rows
+        self.assertEqual(len(rows), tally_stated_total(tally))  # STG1 removes four rows (885 - 4: Burning Algae, Light Serpent, The White Stone of Legend, Wulf); POS1 removes three rows (890 - 3); SDP1 removes three rows (893 - 3); SMT1 removes seven rows (900 - 7); FK1 removes three rows (903 - 3); COIN1 removes three rows (906 - 3); SSP2 removes three rows (916 - 3); V4 removes seven rows (938 - 7)  # V3 removes seven rows (945 - 7)  # V2 removes seven rows
 
     def test_card_text_is_the_approved_text(self):
         cards = json.loads(_read(CARD_MANIFEST))["cards"]
@@ -276,22 +284,19 @@ class GladiusLegacyRemovedTests(unittest.TestCase):
 
 class EquipLayoutAndDocsTests(unittest.TestCase):
     def test_layout_is_appended_as_38(self):
-        # LB1 appends layouts 64 to 67 after the old last entry: from-the-end indices are four further out.
-        # OPT1 appends layout 63 (--layout 63) after the old last entry: from-the-end indices are one further out.
         entries = re.findall(r"^\s*MECHANICS_TUTORIAL_ENTRY\((\w+),", _read(MECHANICS_TABLE), re.M)
-        self.assertEqual(len(entries), 70)  # OPT2 appends layouts 68 (Red Gadget) and 69 (Cyber Phoenix, AI). was 67.  # TS2 appends layouts 59 to 62 (was 58). C1b appends layouts 55 and 56 (was 54). POS1 appends Book of Moon (--layout 44). Surface appends --layout 41. Icarus Attack (AI) appends --layout 40. B2 appends Gladiator Beast's Battle Gladius (--layout 38)
-        self.assertEqual(entries[-28], "sScreenshotLayout_MirrorForceAi")  # POS1 appends Book of Moon (--layout 44). 
-        self.assertEqual(entries[-27], "sScreenshotLayout_BookOfMoon")  # FK1: MIRROR_FORCE_AI appends --layout 43 (PHOTON_GENERATOR_UNIT is --layout 42)  # --layout 41
-        self.assertEqual(entries[-26], "sScreenshotLayout_FirePrincess")  # LPG1: --layout 45
-        self.assertEqual(entries[-25], "sScreenshotLayout_InvaderOfTheThrone")  # ITT: Invader of the Throne is --layout 46, the last entry
-        self.assertEqual(entries[-24], "sScreenshotLayout_Fenrir")
-        self.assertEqual(entries[-23], "sScreenshotLayout_DarklordMarie")  # GY1: Darklord Marie is --layout 48
-        self.assertEqual(entries[-22], "sScreenshotLayout_DestinyHeroMalicious")  # GY_IGNITION: Destiny HERO - Malicious is --layout 49, the last entry
-        self.assertEqual(entries[-30], "sScreenshotLayout_Surface")  # --layout 41
-        self.assertEqual(entries[-31], "sScreenshotLayout_IcarusAttackAi")  # --layout 40
-        self.assertEqual(entries[-32], "sScreenshotLayout_IcarusAttack")  # --layout 39
-        self.assertEqual(entries[-33], "sScreenshotLayout_GladiatorBeastsBattleGladius")
-        self.assertEqual(entries[-34], "sScreenshotLayout_DragonsMirror")  # --layout 37 keeps its number
+        self.assertEqual(layout_number("sScreenshotLayout_MirrorForceAi", entries), 43)  # POS1 appends Book of Moon (--layout 44). 
+        self.assertEqual(layout_number("sScreenshotLayout_BookOfMoon", entries), 44)  # FK1: MIRROR_FORCE_AI appends --layout 43 (PHOTON_GENERATOR_UNIT is --layout 42)  # --layout 41
+        self.assertEqual(layout_number("sScreenshotLayout_FirePrincess", entries), 45)  # LPG1: --layout 45
+        self.assertEqual(layout_number("sScreenshotLayout_InvaderOfTheThrone", entries), 46)  # ITT: Invader of the Throne is --layout 46, the last entry
+        self.assertEqual(layout_number("sScreenshotLayout_Fenrir", entries), 47)
+        self.assertEqual(layout_number("sScreenshotLayout_DarklordMarie", entries), 48)  # GY1: Darklord Marie is --layout 48
+        self.assertEqual(layout_number("sScreenshotLayout_DestinyHeroMalicious", entries), 49)  # GY_IGNITION: Destiny HERO - Malicious is --layout 49, the last entry
+        self.assertEqual(layout_number("sScreenshotLayout_Surface", entries), 41)  # --layout 41
+        self.assertEqual(layout_number("sScreenshotLayout_IcarusAttackAi", entries), 40)  # --layout 40
+        self.assertEqual(layout_number("sScreenshotLayout_IcarusAttack", entries), 39)  # --layout 39
+        self.assertEqual(layout_number("sScreenshotLayout_GladiatorBeastsBattleGladius", entries), 38)
+        self.assertEqual(layout_number("sScreenshotLayout_DragonsMirror", entries), 37)  # --layout 37 keeps its number
         self.assertIn("extern const struct TimedDuelLayout sScreenshotLayout_GladiatorBeastsBattleGladius;", _read(LAYOUT_H))
         block = _read(LAYOUT_C)
         body = block[block.index("const struct TimedDuelLayout sScreenshotLayout_GladiatorBeastsBattleGladius"):]

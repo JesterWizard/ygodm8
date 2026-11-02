@@ -15,6 +15,11 @@ import json
 import re
 import unittest
 from pathlib import Path
+from tests.host.layout_helpers import (  # noqa: E402
+    entries_between,
+    layout_number,
+    mechanics_symbols,
+)
 
 ROOT = Path(__file__).resolve().parents[2]
 MANIFEST = ROOT / "tools" / "effect_scripts_manifest.json"
@@ -284,23 +289,19 @@ class TestScreenshotLayout(unittest.TestCase):
         self.assertTrue(body.rstrip().endswith("{ HORUS_THE_BLACK_FLAME_DRAGON_LV8, CARD_NONE, CARD_NONE },\n};"))
 
     def test_horus_lv6_layout_is_declared_titled_and_last(self):
-        # LB1 appends layouts 64 to 67 after the old last entry: the slice drops four more (was [:-32]).
-        # OPT1 appends layout 63 (--layout 63) after the old last entry: the slice drops one more entry, the indices below stay.
         self.assertIn("extern const struct TimedDuelLayout sScreenshotLayout_HorusTheBlackFlameDragonLv6;",
                       _read(LAYOUTS_H))
         self.assertIn('static const u8 sShot_Title_HorusTheBlackFlameDragonLv6[] APPEND_RODATA = "Horus the Black Flame Dragon LV6";',
                       _read(MECH_SCRIPTS))
         # S7a appends White-Horned Dragon, S7b Wild Nature's Release, S8 Tornado Bird; this test checks the entries before them.
-        entries = re.findall(r"MECHANICS_TUTORIAL_ENTRY\((\w+),", _read(MECH_TABLE))[:-39]  # PG1 appends Mad Sword Beast (was [:-38]). OPT2 appends Red Gadget and Cyber Phoenix (two more; was [:-36]). TS2 appends 4 more (was [:-27])  # SD2: Milus Radiant and Muka Muka (two more after the old last). C1a: Giant Rat (53) and Peten (54) are two more entries after it. GY_IGNITION: Destiny HERO - Malicious (--layout 49) is one more entry after it. FIX1: Fenrir (--layout 47) is one more entry after the old last. ITT: Invader of the Throne (--layout 46) is one more entry after the old last; LPG1: one more entry (FIRE_PRINCESS). POS1 appends Book of Moon (--layout 44). FK1 Mirror Force (AI) (--layout 43): strip it too. Surface (--layout 41): strip it too. Icarus Attack (AI) (--layout 40): strip it too. B2 appends Gladius (--layout 38): strip it too; B1 appends Dragon's Mirror (--layout 37): strip it too
-        self.assertEqual(entries[-6], "sScreenshotLayout_HorusTheBlackFlameDragonLv6")  # S5a appended Ring, S5b Limiter Removal (S6a/S6b after)
-        self.assertEqual(entries[-5], "sScreenshotLayout_RingOfDestruction")
-        self.assertEqual(entries[-4], "sScreenshotLayout_LimiterRemoval")
-        # C4b: [:-5] strips MST and Kaibaman too.
-        # S6a appended Gravity Bind (--layout 29) and Mirror Wall (--layout 30)
-        self.assertEqual(entries[-3], "sScreenshotLayout_GravityBind")
-        self.assertEqual(entries[-2], "sScreenshotLayout_MirrorWall")
-        self.assertEqual(entries[-1], "sScreenshotLayout_PaladinOfWhiteDragon")  # S6b, --layout 31
-        self.assertEqual(len(entries), 31)  # --layout 26 (Horus LV6), --layout 27 (Ring of Destruction, S5a), 28 (Limiter, S5b), 29 and 30 (S6a), 31 (S6b)
+        entries = mechanics_symbols()
+        self.assertEqual(entries_between(entries, "sScreenshotLayout_HorusTheBlackFlameDragonLv6",
+                                          "sScreenshotLayout_PaladinOfWhiteDragon"),
+                         ["sScreenshotLayout_HorusTheBlackFlameDragonLv6", "sScreenshotLayout_RingOfDestruction",
+                          "sScreenshotLayout_LimiterRemoval", "sScreenshotLayout_GravityBind",
+                          "sScreenshotLayout_MirrorWall", "sScreenshotLayout_PaladinOfWhiteDragon"])
+        self.assertEqual(layout_number("sScreenshotLayout_HorusTheBlackFlameDragonLv6", entries), 26)
+        self.assertEqual(layout_number("sScreenshotLayout_PaladinOfWhiteDragon", entries), 31)  # S6b, --layout 31
 
 
 class TestGuardsRespectNegation(unittest.TestCase):

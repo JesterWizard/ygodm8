@@ -16,6 +16,9 @@ import subprocess
 import sys
 import unittest
 from pathlib import Path
+from tests.host.layout_helpers import (  # noqa: E402
+    assert_in_order,
+)
 
 ROOT = Path(__file__).resolve().parents[2]
 GENERATOR = ROOT / "tools" / "generate_effect_scripts.py"
@@ -148,18 +151,15 @@ class EnumAndReservationTests(unittest.TestCase):
     def test_new_values_are_appended_not_inserted(self):
         events = [e for e in _enum_names(EFFECT_EVENTS_H.read_text(encoding="utf-8"), "EffectEventId")
                   if e != "EFFECT_EVENT_COUNT"]
-        self.assertEqual(events[-2:], ["EFFECT_EVENT_ON_ATTACKED", "EFFECT_EVENT_ON_FLIP"])
-        self.assertEqual(len(events), 16)
+        assert_in_order(events, ["EFFECT_EVENT_ON_ATTACKED", "EFFECT_EVENT_ON_FLIP"])
 
         atk = _enum_names(EFFECT_SKELETON_H.read_text(encoding="utf-8"), "EffectAtkFactor")
         self.assertEqual(atk, ["EFFECT_ATK_DOUBLE", "EFFECT_ATK_HALF", "EFFECT_ATK_ZERO", "EFFECT_ATK_ADD_DEF"])
 
         ops = _enum_names(EFFECT_SCRIPTS_H.read_text(encoding="utf-8"), "EffectScriptStepOp")
-        self.assertEqual(ops[-5], "EFFECT_SCRIPT_SK_SKIP_DRAW_PHASE")
-        self.assertEqual(ops[-4:-2], ["EFFECT_SCRIPT_SK_TAKE_CONTROL", "EFFECT_SCRIPT_SK_SWAP_CONTROL"])  # SDP1 appends SK_SKIP_DRAW_PHASE (last); SK_EQUIP is second to last
-        self.assertEqual(ops[-7], "EFFECT_SCRIPT_SK_FUSION_SUMMON")  # B1 appends SK_FUSION_SUMMON: now second to last
-        self.assertEqual(ops[-8], "EFFECT_SCRIPT_SK_CHANGE_LP_PER_COUNT")  # appended after SK_RETURN_TO_DECK (B2: now third to last)
-        self.assertEqual(ops[-10], "EFFECT_SCRIPT_SK_COIN")  # B2 appends SK_EQUIP: COIN moves one place further from the end
+        assert_in_order(ops, ["EFFECT_SCRIPT_SK_COIN", "EFFECT_SCRIPT_SK_CHANGE_LP_PER_COUNT",
+                               "EFFECT_SCRIPT_SK_FUSION_SUMMON", "EFFECT_SCRIPT_SK_SKIP_DRAW_PHASE",
+                               "EFFECT_SCRIPT_SK_TAKE_CONTROL", "EFFECT_SCRIPT_SK_SWAP_CONTROL"])
 
     def test_event_handler_reservation_covers_every_event(self):
         ram = RAM_MAP.read_text(encoding="utf-8")

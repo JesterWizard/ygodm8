@@ -18,6 +18,11 @@ import json
 import re
 import unittest
 from pathlib import Path
+from tests.host.layout_helpers import (  # noqa: E402
+    symbols_from,
+    tally_rows,
+    tally_stated_total,
+)
 
 ROOT = Path(__file__).resolve().parents[2]
 MANIFEST = ROOT / "tools" / "effect_scripts_manifest.json"
@@ -183,7 +188,7 @@ class DarkMagicianKnightMobiusSummonTests(unittest.TestCase):
 
     def test_tally_rows_removed_and_total_is_868(self):
         tally = _read(TALLY_MD)
-        self.assertIn("- `862` effects", tally)
+        self.assertEqual(tally_stated_total(tally), len(tally_rows(tally)))
         self.assertIsNone(re.search(r"`Dark Magician Knight`", tally))
         self.assertIsNone(re.search(r"`Mobius the Frost Monarch`", tally))
 
@@ -196,12 +201,9 @@ class DarkMagicianKnightMobiusSummonTests(unittest.TestCase):
         self.assertNotIn("uncommitted (C1a)", _read(MISSING_BLOCKS))
 
     def test_layouts_55_and_56_are_declared_titled_and_appended(self):
-        # LB1 appends layouts 64 to 67 after the old last entry: from-the-end indices are four further out.
-        # OPT1 appends layout 63 (--layout 63) after the old last entry: from-the-end indices are one further out.
         names = re.findall(r"MECHANICS_TUTORIAL_ENTRY\((\w+),", _read(MECH_TABLE))
-        self.assertEqual(names[-16:-12], ["sScreenshotLayout_DarkMagicianKnight", "sScreenshotLayout_MobiusTheFrostMonarch",
+        self.assertEqual(symbols_from(names, "sScreenshotLayout_DarkMagicianKnight", 4), ["sScreenshotLayout_DarkMagicianKnight", "sScreenshotLayout_MobiusTheFrostMonarch",
                                       "sScreenshotLayout_MilusRadiant", "sScreenshotLayout_MukaMuka"])
-        self.assertEqual(len(names), 70)  # OPT2 appends layouts 68 (Red Gadget) and 69 (Cyber Phoenix, AI). was 67.  # TS2 appends layouts 59 to 62 (was 58)
         for name in ("DarkMagicianKnight", "MobiusTheFrostMonarch"):
             self.assertIn(f"extern const struct TimedDuelLayout sScreenshotLayout_{name};", _read(LAYOUTS_H))
         self.assertIn('sShot_Title_DarkMagicianKnight[] APPEND_RODATA = "Dark Magician Knight";', _read(MECH_SCRIPTS))

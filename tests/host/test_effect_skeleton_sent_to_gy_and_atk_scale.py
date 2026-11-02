@@ -16,6 +16,10 @@ import subprocess
 import sys
 import unittest
 from pathlib import Path
+from tests.host.layout_helpers import (  # noqa: E402
+    layout_number,
+    mechanics_symbols,
+)
 
 ROOT = Path(__file__).resolve().parents[2]
 MANIFEST = ROOT / "tools" / "effect_scripts_manifest.json"
@@ -224,9 +228,7 @@ class RemovedLegacyTests(unittest.TestCase):
     def test_limiter_removal_layout_is_entry_28(self):
         self.assertIn("sScreenshotLayout_LimiterRemoval", _read(LAYOUTS_H))
         self.assertIn("sScreenshotLayout_LimiterRemoval APPEND_RODATA", _read(LAYOUTS_C))
-        entries = [line for line in _read(MECH_TABLE).split("\n") if "MECHANICS_TUTORIAL_ENTRY(" in line]
-        self.assertEqual(len(entries), 70)  # OPT2 appends layouts 68 (Red Gadget) and 69 (Cyber Phoenix, AI). was 67.  # TS2 appends layouts 59 to 62 (was 58). C1b appends layouts 55 and 56 (was 54). POS1 appends Book of Moon (--layout 44). Surface appends --layout 41. Icarus Attack (AI) appends --layout 40. B2 appends Gladiator Beast's Battle Gladius (--layout 38). B1 appends Dragon's Mirror (--layout 37). C4b appends MST (--layout 35) and Kaibaman (--layout 36). S8 appends Tornado Bird (--layout 34). S7b appends Wild Nature's Release (--layout 33). S7a appends White-Horned Dragon (--layout 32). S6a appends Gravity Bind and Mirror Wall after Limiter Removal; S6b appends Paladin
-        self.assertIn("sScreenshotLayout_LimiterRemoval", entries[27])  # --layout 28
+        self.assertEqual(layout_number("sScreenshotLayout_LimiterRemoval", mechanics_symbols()), 28)
         self.assertIn("sShot_Title_LimiterRemoval", _read(MECH_SCRIPTS))
 
 

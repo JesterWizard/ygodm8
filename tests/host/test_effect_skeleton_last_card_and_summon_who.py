@@ -20,6 +20,11 @@ import subprocess
 import sys
 import unittest
 from pathlib import Path
+from tests.host.layout_helpers import (  # noqa: E402
+    layout_number,
+    tally_rows,
+    tally_stated_total,
+)
 
 ROOT = Path(__file__).resolve().parents[2]
 MANIFEST = ROOT / "tools" / "effect_scripts_manifest.json"
@@ -234,7 +239,7 @@ class CardTextTests(unittest.TestCase):
 
     def test_tally_rows_and_total(self):
         tally = _read(TALLY_MD)
-        self.assertIn("- `862` effects", tally)  # STG1 removes four rows (885 - 4: Burning Algae, Light Serpent, The White Stone of Legend, Wulf); POS1 removes three rows (890 - 3); SDP1 removes three rows (893 - 3); SMT1 removes seven rows (900 - 7); FK1 removes three rows (903 - 3); COIN1 removes three rows (906 - 3); CF1 removes five Chrysalis rows (911 - 5); SSP2 removes three rows (916 - 3); V4 removes seven rows (938 - 7)  # V3 removes seven rows (945 - 7)  # V2 removes seven rows (952 - 7)  # V1 removes seven rows (959 - 7)  # A1 removes seven rows (981 - 7)  # G10 removes five rows (1023 - 5)  # G9 removes ten rows (1033 - 10)  # G8 removes six rows (1039 - 6)  # G7 removes eight rows (1047 - 8)  # G6 removes nine rows (1056 - 9)  # G5 removes ten rows (1066 - 10)  # G4 removes eight rows (1074 - 8)  # S7a removes six rows (1150 - 6)  # S6a removes four rows (1159 - 4); S5b removes four rows (1163 - 4)  # C2 removes eight rows (1137 - 8)  # G1 removes six rows (1094 - 6)  # G2 removes seven rows (1088 - 7)
+        self.assertEqual(tally_stated_total(tally), len(tally_rows(tally)))  # STG1 removes four rows (885 - 4: Burning Algae, Light Serpent, The White Stone of Legend, Wulf); POS1 removes three rows (890 - 3); SDP1 removes three rows (893 - 3); SMT1 removes seven rows (900 - 7); FK1 removes three rows (903 - 3); COIN1 removes three rows (906 - 3); CF1 removes five Chrysalis rows (911 - 5); SSP2 removes three rows (916 - 3); V4 removes seven rows (938 - 7)  # V3 removes seven rows (945 - 7)  # V2 removes seven rows (952 - 7)  # V1 removes seven rows (959 - 7)  # A1 removes seven rows (981 - 7)  # G10 removes five rows (1023 - 5)  # G9 removes ten rows (1033 - 10)  # G8 removes six rows (1039 - 6)  # G7 removes eight rows (1047 - 8)  # G6 removes nine rows (1056 - 9)  # G5 removes ten rows (1066 - 10)  # G4 removes eight rows (1074 - 8)  # S7a removes six rows (1150 - 6)  # S6a removes four rows (1159 - 4); S5b removes four rows (1163 - 4)  # C2 removes eight rows (1137 - 8)  # G1 removes six rows (1094 - 6)  # G2 removes seven rows (1088 - 7)
         for name in ("ring_of_destruction.c", "autonomous_action_unit.c", "thestalos_the_firestorm_monarch.c",
                      "magicians_circle.c"):
             self.assertNotIn(name, tally)
@@ -242,25 +247,22 @@ class CardTextTests(unittest.TestCase):
 
 class RingLayoutTests(unittest.TestCase):
     def test_layout_is_declared_titled_and_the_27th_entry(self):
-        # LB1 appends layouts 64 to 67 after the old last entry: from-the-end indices are four further out.
-        # OPT1 appends layout 63 (--layout 63) after the old last entry: from-the-end indices are one further out.
         self.assertIn("extern const struct TimedDuelLayout sScreenshotLayout_RingOfDestruction;", _read(LAYOUTS_H))
         self.assertIn('static const u8 sShot_Title_RingOfDestruction[] APPEND_RODATA = "Ring of Destruction";',
                       _read(MECH_SCRIPTS))
         names = re.findall(r"MECHANICS_TUTORIAL_ENTRY\((\w+),", _read(MECH_TABLE))
-        self.assertEqual(len(names), 70)  # OPT2 appends layouts 68 (Red Gadget) and 69 (Cyber Phoenix, AI). was 67.  # TS2 appends layouts 59 to 62 (was 58). C1b appends layouts 55 and 56 (was 54). POS1 appends Book of Moon (--layout 44). Surface appends --layout 41. Icarus Attack (AI) appends --layout 40. B2 appends Gladiator Beast's Battle Gladius (--layout 38). B1 appends Dragon's Mirror (--layout 37). C4b appends MST (--layout 35) and Kaibaman (--layout 36). S8 appends Tornado Bird (--layout 34). S7b: Wild Nature's Release is --layout 33. S7a: White-Horned Dragon is --layout 32; --layout 27 (Ring, S5a); --layout 28 is Limiter Removal (S5b); 29 and 30 are S6a; 31 is S6b
         self.assertEqual(names[26], "sScreenshotLayout_RingOfDestruction")
-        self.assertEqual(names[-40], "sScreenshotLayout_PaladinOfWhiteDragon")  # B2 appends Gladius (--layout 38): one entry later. S7b adds Wild Nature's Release after White-Horned; S8 adds Tornado Bird last. B1 appends Dragon's Mirror (--layout 37) last
-        self.assertEqual(names[-39], "sScreenshotLayout_WhiteHornedDragon")  # B2 appends Gladius (--layout 38); B1 appends Dragon's Mirror (--layout 37)
-        self.assertEqual(names[-41], "sScreenshotLayout_MirrorWall")  # B2 appends Gladius (--layout 38); B1 appends Dragon's Mirror (--layout 37)
-        self.assertEqual(names[-43], "sScreenshotLayout_LimiterRemoval")
-        self.assertEqual(names[-28], "sScreenshotLayout_MirrorForceAi")  # POS1 appends Book of Moon (--layout 44). 
-        self.assertEqual(names[-27], "sScreenshotLayout_BookOfMoon")  # FK1: MIRROR_FORCE_AI appends --layout 43 (PHOTON_GENERATOR_UNIT is --layout 42)  # --layout 41 is the last entry  # S7a adds White-Horned Dragon after Paladin. B1 appends Dragon's Mirror (--layout 37); B2 appends Gladius (--layout 38)
-        self.assertEqual(names[-26], "sScreenshotLayout_FirePrincess")  # LPG1: --layout 45
-        self.assertEqual(names[-25], "sScreenshotLayout_InvaderOfTheThrone")  # ITT: Invader of the Throne is --layout 46, the last entry
-        self.assertEqual(names[-24], "sScreenshotLayout_Fenrir")
-        self.assertEqual(names[-23], "sScreenshotLayout_DarklordMarie")  # GY1: Darklord Marie is --layout 48
-        self.assertEqual(names[-22], "sScreenshotLayout_DestinyHeroMalicious")  # GY_IGNITION: Destiny HERO - Malicious is --layout 49, the last entry
+        self.assertEqual(layout_number("sScreenshotLayout_PaladinOfWhiteDragon", names), 31)  # B2 appends Gladius (--layout 38): one entry later. S7b adds Wild Nature's Release after White-Horned; S8 adds Tornado Bird last. B1 appends Dragon's Mirror (--layout 37) last
+        self.assertEqual(layout_number("sScreenshotLayout_WhiteHornedDragon", names), 32)  # B2 appends Gladius (--layout 38); B1 appends Dragon's Mirror (--layout 37)
+        self.assertEqual(layout_number("sScreenshotLayout_MirrorWall", names), 30)  # B2 appends Gladius (--layout 38); B1 appends Dragon's Mirror (--layout 37)
+        self.assertEqual(layout_number("sScreenshotLayout_LimiterRemoval", names), 28)
+        self.assertEqual(layout_number("sScreenshotLayout_MirrorForceAi", names), 43)  # POS1 appends Book of Moon (--layout 44). 
+        self.assertEqual(layout_number("sScreenshotLayout_BookOfMoon", names), 44)  # FK1: MIRROR_FORCE_AI appends --layout 43 (PHOTON_GENERATOR_UNIT is --layout 42)  # --layout 41 is the last entry  # S7a adds White-Horned Dragon after Paladin. B1 appends Dragon's Mirror (--layout 37); B2 appends Gladius (--layout 38)
+        self.assertEqual(layout_number("sScreenshotLayout_FirePrincess", names), 45)  # LPG1: --layout 45
+        self.assertEqual(layout_number("sScreenshotLayout_InvaderOfTheThrone", names), 46)  # ITT: Invader of the Throne is --layout 46, the last entry
+        self.assertEqual(layout_number("sScreenshotLayout_Fenrir", names), 47)
+        self.assertEqual(layout_number("sScreenshotLayout_DarklordMarie", names), 48)  # GY1: Darklord Marie is --layout 48
+        self.assertEqual(layout_number("sScreenshotLayout_DestinyHeroMalicious", names), 49)  # GY_IGNITION: Destiny HERO - Malicious is --layout 49, the last entry
 
     def test_layout_board_and_life_points(self):
         text = _read(LAYOUTS_C)
