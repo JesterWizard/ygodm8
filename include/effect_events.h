@@ -96,6 +96,11 @@ void EffectEvent_EmitSimple(u8 eventId, u16 cardId, struct DuelCard *zone);
 #define EFFECT_SUMMON_SPECIAL 0x04 /* a Special Summon */
 #define EFFECT_SUMMON_FUSION  0x08 /* a Fusion Summon (with SPECIAL) */
 #define EFFECT_SUMMON_SYNCHRO 0x10 /* a Synchro Summon (with SPECIAL) */
+/* The summonMode byte of an ON_SUMMON row (include/effect_scripts.h): the mode bits above in 0x1F. The "tributes" count of
+ * an ON_SUMMON row sits in 0xC0 (1..3 << 6; 0 = any). Only the mode bits are compared with ev.flags. */
+#define EFFECT_SUMMON_MODE_MASK      0x1F
+#define EFFECT_SUMMON_TRIBUTES_MASK  0xC0
+#define EFFECT_SUMMON_TRIBUTES_SHIFT 6
 void EffectEvent_EmitSummon(u16 cardId, struct DuelCard *zone, u8 modeBits);
 /* ON_LP_GAIN / ON_LP_LOSS for an LP change CheckLoserFlags has just applied (code_803F02C_hooks.c): controller = the
  * fixed duelist whose LP changed; delta = the change (positive gain, negative loss); flags = EFFECT_EVENT_LP_EFFECT for an

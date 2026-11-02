@@ -173,6 +173,8 @@ EXPECTED_TABLES = [
     ("gEffectScanAtkDelta", "AI_SIM_SIZE_EFFECT_SCAN_ATK_DELTA", "gEffectScanAtkDelta"),
     ("gEffectScanDefDelta", "AI_SIM_SIZE_EFFECT_SCAN_DEF_DELTA", "gEffectScanDefDelta"),
     ("gEffectLastingDefDelta", "AI_SIM_SIZE_EFFECT_LASTING_DEF_DELTA", "gEffectLastingDefDelta"),
+    ("gTributeSummonTributedIds", "AI_SIM_SIZE_TRIBUTE_SUMMON_IDS", "gTributeSummonTributedIds"),
+    ("gTributeSummonTributedCount", "AI_SIM_SIZE_TRIBUTE_SUMMON_COUNT", "gTributeSummonTributedCount"),
 ]
 
 CALL_RE = re.compile(r"b = AiSimEffectBackup(Out|In)\(b, (&?\w+), (\w+)\);")
@@ -258,7 +260,7 @@ class AiSimEffectBackupTests(unittest.TestCase):
 
     def test_buffer_size_is_sum_of_table_sizes(self):
         total = sum(self.ram_sizes[ram_name] for _, _, ram_name in EXPECTED_TABLES)
-        self.assertEqual(total, 1064)
+        self.assertEqual(total, 1071)
         self.assertEqual(self.header_sizes["AI_SIM_EFFECT_BACKUP_BYTES"], total)
         self.assertEqual(self.ram_consts["AI_SIM_EFFECT_BACKUP_BYTES"], total)
         self.assertEqual(self.ram_sizes["gAiSimEffectBackup"], total)

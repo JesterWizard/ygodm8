@@ -163,6 +163,9 @@ extern u16 gNameLockCardId[2];
 extern s16 gEffectScanAtkDelta[2][MAX_ZONES_IN_ROW];
 extern s16 gEffectScanDefDelta[2][MAX_ZONES_IN_ROW];
 extern s16 gEffectLastingDefDelta[2][MAX_ZONES_IN_ROW];
+/* Tribute summon record (summon_tribute.c): 3 card ids and the tribute units paid, 7 bytes. */
+extern u16 gTributeSummonTributedIds[3];
+extern u8 gTributeSummonTributedCount;
 
 #define AI_SIM_SIZE_ZONE_COUNTERS          0xA
 #define AI_SIM_SIZE_BINDINGS               0x64
@@ -319,6 +322,8 @@ extern s16 gEffectLastingDefDelta[2][MAX_ZONES_IN_ROW];
 #define AI_SIM_SIZE_EFFECT_SCAN_ATK_DELTA 0x14
 #define AI_SIM_SIZE_EFFECT_SCAN_DEF_DELTA 0x14
 #define AI_SIM_SIZE_EFFECT_LASTING_DEF_DELTA 0x14
+#define AI_SIM_SIZE_TRIBUTE_SUMMON_IDS 0x6
+#define AI_SIM_SIZE_TRIBUTE_SUMMON_COUNT 0x1
 
 static u8 *AiSimEffectBackupOut(u8 *cursor, const void *table, u32 size)
 {
@@ -499,6 +504,8 @@ void AiSimEffectBackup_Save(void)
   b = AiSimEffectBackupOut(b, gEffectScanAtkDelta, AI_SIM_SIZE_EFFECT_SCAN_ATK_DELTA);
   b = AiSimEffectBackupOut(b, gEffectScanDefDelta, AI_SIM_SIZE_EFFECT_SCAN_DEF_DELTA);
   b = AiSimEffectBackupOut(b, gEffectLastingDefDelta, AI_SIM_SIZE_EFFECT_LASTING_DEF_DELTA);
+  b = AiSimEffectBackupOut(b, gTributeSummonTributedIds, AI_SIM_SIZE_TRIBUTE_SUMMON_IDS);
+  b = AiSimEffectBackupOut(b, &gTributeSummonTributedCount, AI_SIM_SIZE_TRIBUTE_SUMMON_COUNT);
 }
 
 void AiSimEffectBackup_Restore(void)
@@ -660,4 +667,6 @@ void AiSimEffectBackup_Restore(void)
   b = AiSimEffectBackupIn(b, gEffectScanAtkDelta, AI_SIM_SIZE_EFFECT_SCAN_ATK_DELTA);
   b = AiSimEffectBackupIn(b, gEffectScanDefDelta, AI_SIM_SIZE_EFFECT_SCAN_DEF_DELTA);
   b = AiSimEffectBackupIn(b, gEffectLastingDefDelta, AI_SIM_SIZE_EFFECT_LASTING_DEF_DELTA);
+  b = AiSimEffectBackupIn(b, gTributeSummonTributedIds, AI_SIM_SIZE_TRIBUTE_SUMMON_IDS);
+  b = AiSimEffectBackupIn(b, &gTributeSummonTributedCount, AI_SIM_SIZE_TRIBUTE_SUMMON_COUNT);
 }

@@ -4,6 +4,7 @@
 #include "great_maju_garzett.h"
 #include "maju_garzett.h"
 #include "the_tyrant_neptune.h"
+#include "summon_tribute.h"
 
 void UpdateDuelGfxExceptField(void);
 void TryActivatingPermanentEffects(void);
@@ -59,6 +60,7 @@ void ApplyMonsterTributeFromFixedRow(struct DuelCard *zone, u8 fixedMonsterRow)
 
   if (wasSoulExchangeOpponent) {
     GrantSoulExchangeTributeCredit();
+    TributeSummonRecord_Add(zone->id, 1);
   } else {
     TryCaptureGreatMajuGarzettTributeFromZone(zone);
     TryCaptureMajuGarzettTributeFromZone(zone);

@@ -7,6 +7,7 @@
 #include "effect_name_lock.h"
 #include "effect_scripts.h"
 #include "effect_skeleton.h"
+#include "summon_tribute.h"
 #include "expanded_graveyard.h"
 #include "imperial_order.h"
 #include "world_suppression.h"
@@ -137,8 +138,37 @@ u8 EffectCond_SkelSelfSentToGy(struct EffectCtx *ctx)
   return SkelTargetGate(ctx);
 }
 
+/* The summon_mode check of an ON_SUMMON / ON_OPP_SUMMON row: any one of the row's mode bits (0x1F) in ev.flags. A row with no
+ * mode bits fires for any summon. */
+static u8 SummonModeBitsMatch(const struct EffectScript *script, u8 flags)
+{
+  u8 mode = script->summonMode & EFFECT_SUMMON_MODE_MASK;
+
+  return mode == 0 || (flags & mode) != 0;
+}
+
+/* ON_SUMMON "tributes" and "tributed_filter" (the generator needs summon_mode TRIBUTE for both): the tribute summon record
+ * holds the exact tribute units (the 0xC0 bits, 0 = any count), and one recorded card id must match the row's filter
+ * (eventFilter, 0 = none). EffectFilter_MatchCard takes no zone or run: the generator allows static card-data keys only. */
+static u8 SummonTributeInfoMatches(const struct EffectScript *script)
+{
+  u8 tributes = (script->summonMode & EFFECT_SUMMON_TRIBUTES_MASK) >> EFFECT_SUMMON_TRIBUTES_SHIFT;
+  u8 i;
+
+  if (tributes != 0 && TributeSummonRecord_Count() != tributes)
+    return FALSE;
+  if (script->eventFilter == 0)
+    return TRUE;
+  for (i = 0; i < TRIBUTE_SUMMON_RECORD_MAX; i++) {
+    if (EffectFilter_MatchCard(script->eventFilter, TributeSummonRecord_CardId(i), NULL, NULL))
+      return TRUE;
+  }
+  return FALSE;
+}
+
 /* ON_SUMMON: as SelfEvent, and the summoned card must be face-up. A face-down Set does not fire its
- * summon effect (the summon emit sites also run for Sets). */
+ * summon effect (the summon emit sites also run for Sets). The summon_mode check, then the tribute checks (rows with
+ * neither key behave as before). */
 u8 EffectCond_SkelSelfSummoned(struct EffectCtx *ctx)
 {
   const struct EffectScript *script;
@@ -158,7 +188,9 @@ u8 EffectCond_SkelSelfSummoned(struct EffectCtx *ctx)
   if (!EffectZone_IsFaceUpForEffects(ctx->event->zone))
     return FALSE;
   script = EffectScript_GetByIndex(ctx->effect->scriptIndex);
-  if (script != NULL && script->summonMode && !(ctx->event->flags & script->summonMode))
+  if (script != NULL && !SummonModeBitsMatch(script, ctx->event->flags))
+    return FALSE;
+  if (script != NULL && !SummonTributeInfoMatches(script))
     return FALSE;
   return SkelTargetGate(ctx);
 }
@@ -454,7 +486,7 @@ u8 EffectCond_SkelOppSummon(struct EffectCtx *ctx)
   if (!EffectZone_IsFaceUpForEffects(ev->zone))
     return FALSE;
   script = EffectScript_GetByIndex(ctx->effect->scriptIndex);
-  if (script != NULL && script->summonMode && !(ev->flags & script->summonMode))
+  if (script != NULL && !SummonModeBitsMatch(script, ev->flags))
     return FALSE;
 
   skip = ctx->copyIndex;

@@ -57,6 +57,8 @@ unsigned char GetKaiserSeaHorseTributeCount(u16 cardId) {
 void AddTributeCredit(u16 tributeCardId)
 {
   gNumTributes += GetKaiserSeaHorseTributeCount(tributeCardId);
+  /* The tribute summon record mirrors gNumTributes (same units), with the card id. */
+  TributeSummonRecord_Add(tributeCardId, GetKaiserSeaHorseTributeCount(tributeCardId));
 
   if (tributeCardId == DOUBLE_COSTON && HandHasDarkMonsterNeedingTwoTributes())
     RecordDoubleCostonDarkBonusPaid(1);

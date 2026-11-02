@@ -216,7 +216,9 @@ struct EffectScript {
   u8 whileCond;
   /* ON_SUMMON / ON_OPP_SUMMON "summon_mode": the EFFECT_SUMMON_* bits the event's ev.flags must hold (any one of them).
    * 0 = any summon. ON_SENT_TO_GY reuses the byte for its "from" bits (EFFECT_EVENT_SENT_FROM_MASK) and "cause" bits
-   * (EFFECT_EVENT_SENT_BY_MASK): each group present must hold one of its bits in ev.flags. */
+   * (EFFECT_EVENT_SENT_BY_MASK): each group present must hold one of its bits in ev.flags.
+   * ON_SUMMON only, with "tributes": the exact tribute count (1..3) in 0xC0 (EFFECT_SUMMON_TRIBUTES_MASK). The row's
+   * eventFilter then holds "tributed_filter" (one recorded tributed card must match it). */
   u8 summonMode;
 };
 

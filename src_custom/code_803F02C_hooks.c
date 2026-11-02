@@ -6,6 +6,7 @@
 #include "timed_duel.h"
 #include "mechanics_tutorial.h"
 #include "duel_helpers.h"
+#include "summon_tribute.h"
 #include "gladiator_beast_battled.h"
 #include "the_dark_door.h"
 #include "level_limit_area_b.h"
@@ -502,6 +503,7 @@ void InitBoard__Replacement(void) {
   ResetYowieSkipDraw();
   EffectSkipDraw_Reset();
   NameLock_ResetDuelState();
+  TributeSummonRecord_Reset();
   EffectSkeleton_ResetDelayedDestroys();
   EffectSkeleton_ResetControlReturns();
   EffectCounters_ResetAll();

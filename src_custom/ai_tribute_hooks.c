@@ -122,6 +122,33 @@ static void RecordAiSummonTributeCount(void)
   }
 }
 
+/* The AI's tribute cards (sub_800E1C4 and the N-tribute handlers in src/duel/ai.c): zone2 is the first tribute, zone3 the
+ * second, zone4 the third. Double Coston's one-card payment records 2 units. Read before the vanilla action clears them. */
+static void RecordAiTributeSummonTributes(void)
+{
+  u8 pos;
+  u8 count;
+  u8 i;
+  u16 cardId;
+
+  if (!IsAiTributeSummonAction(sAI_Command.action))
+    return;
+
+  TributeSummonRecord_Reset();
+  count = GetPendingSummonTributeCount();
+  if (AiUsesDoubleCostonForOneTributeDarkSummon()) {
+    pos = sAI_Command.zone2Position;
+    cardId = gTurnZones[pos >> 4][pos & 0xF]->id;
+    TributeSummonRecord_Add(cardId, count);
+    return;
+  }
+  for (i = 0; i < count && i < TRIBUTE_SUMMON_RECORD_MAX; i++) {
+    pos = (i == 0) ? sAI_Command.zone2Position : (i == 1) ? sAI_Command.zone3Position : sAI_Command.zone4Position;
+    cardId = gTurnZones[pos >> 4][pos & 0xF]->id;
+    TributeSummonRecord_Add(cardId, 1);
+  }
+}
+
 static void AiTempoMaybeDelayBeforeAction(void)
 {
   u8 i;
@@ -177,6 +204,7 @@ void sub_800E0D4__Replacement(void)
   AiTempoMaybeDelayBeforeAction();
   RecordPendingAiTributeSummonCard();
   RecordAiSummonTributeCount();
+  RecordAiTributeSummonTributes();
   TryCaptureGreatMajuGarzettAiTribute();
   TryCaptureMajuGarzettAiTribute();
   TryCaptureTheTyrantNeptuneAiTribute();

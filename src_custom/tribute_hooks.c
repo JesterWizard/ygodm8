@@ -213,6 +213,7 @@ LYN_REPLACE_CHECK(ResetNumTributes);
 void ResetNumTributes__Replacement(void)
 {
   gNumTributes = 0;
+  TributeSummonRecord_Reset();
   ClearDoubleCostonDarkBonusPaid();
   ClearSoulExchangeTributeCredit();
   ClearSoulExchange();

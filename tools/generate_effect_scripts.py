@@ -632,12 +632,20 @@ OPT_OVERRIDABLE_TRIGGERS = frozenset({"IGNITION", GY_IGNITION_TRIGGER})
 
 # Keys only a trigger entry may use.
 TRIGGER_ONLY_KEYS = frozenset({"trigger", "opt", "show_text", "stays_on_field", "fires_without_target",
-                               "event_filter", "timing", "while", "summon_mode", "who", "from", "cause"})
+                               "event_filter", "timing", "while", "summon_mode", "who", "from", "cause",
+                               "tributes", "tributed_filter"})
 
 # "summon_mode" (ON_SUMMON and ON_OPP_SUMMON only): the row fires only for a summon of that mode. Each value is an
 # EFFECT_SUMMON_* bit (include/effect_events.h); ev.flags holds the bits of the summon. A row with no key fires for any summon.
 SUMMON_MODE_TRIGGERS = frozenset({"ON_SUMMON", "ON_OPP_SUMMON"})
 SUMMON_MODE_BITS = {"NORMAL": 0x01, "TRIBUTE": 0x02, "SPECIAL": 0x04, "FUSION": 0x08, "SYNCHRO": 0x10}
+# "tributes" and "tributed_filter" (ON_SUMMON only, with summon_mode TRIBUTE): "tributes" is the exact tribute count 1..3,
+# stored in the summonMode byte's 0xC0 bits (count << 6, so 0 = any count; the mode bits stay in 0x1F). "tributed_filter" is
+# a card-data filter that one card paid as a tribute must match; it is stored in the row's eventFilter (ON_SUMMON has no
+# event_filter), so no table column is added. The runtime reads the record in EffectCond_SkelSelfSummoned.
+SUMMON_TRIBUTE_KEYS = frozenset({"tributes", "tributed_filter"})
+SUMMON_TRIBUTE_MAX = 3
+SUMMON_TRIBUTE_SHIFT = 6
 
 # "from" and "cause" (ON_SENT_TO_GY only): the row fires only for a send that holds one of the named bits (a list is any of
 # them). The bits are the EFFECT_EVENT_SENT_* flags (include/effect_events.h); a row stores the from bits in the low three
@@ -2275,6 +2283,35 @@ def _sent_to_gy_bits(value, table: dict, key: str, where: str) -> int:
     return bits
 
 
+def _summon_tribute_count(s: dict) -> int:
+    """The "tributes" count of an ON_SUMMON row (0 when the row has no "tributes")."""
+    return s.get("tributes", 0)
+
+
+def _summon_tribute_info(s: dict, trigger: str, where: str) -> None:
+    """"tributes" / "tributed_filter": ON_SUMMON only, with summon_mode TRIBUTE; the count is 1..3 and the filter takes
+    static card-data keys only (the ANY_OF_KEYS of an any_of sub-filter: no zone, owner or id-set keys)."""
+    if trigger != "ON_SUMMON":
+        raise SystemExit(f"{where}: tributes and tributed_filter are only for ON_SUMMON, not {trigger}")
+    if s.get("summon_mode") != "TRIBUTE":
+        raise SystemExit(f"{where}: tributes and tributed_filter needs summon_mode TRIBUTE (a Tribute Summon), got "
+                         f"{s.get('summon_mode', 'no summon_mode')!r}")
+    if "tributes" in s:
+        count = s["tributes"]
+        if isinstance(count, bool) or not isinstance(count, int) or not 1 <= count <= SUMMON_TRIBUTE_MAX:
+            raise SystemExit(f"{where}: tributes must be 1, 2 or 3, got {count!r}")
+    if "tributed_filter" in s:
+        filt = s["tributed_filter"]
+        if not isinstance(filt, dict):
+            raise SystemExit(f"{where}: tributed_filter must be a filter object, got {filt!r}")
+        if not filt:
+            raise SystemExit(f"{where}: tributed_filter must name at least one card-data key")
+        bad = sorted(set(filt) - ANY_OF_KEYS)
+        if bad:
+            raise SystemExit(f"{where}: tributed_filter takes card-data keys only (no zone, owner or id-set keys); "
+                             f"{bad} are not allowed. Allowed: {sorted(ANY_OF_KEYS)}")
+
+
 def _sent_to_gy_mode(s: dict, where: str) -> int:
     """The summonMode byte of an ON_SENT_TO_GY row: from bits | cause bits (0 for a row with neither key)."""
     mode = 0
@@ -2328,6 +2365,8 @@ def _expand_trigger_entry(s: dict, where: str) -> dict:
     if trigger == "TRAP_ON_MY_STANDBY" and not s.get("stays_on_field", False):
         raise SystemExit(f"{where}: TRAP_ON_MY_STANDBY needs stays_on_field true (it fires only while the "
                          f"trap is face-up)")
+    if SUMMON_TRIBUTE_KEYS & set(s):
+        _summon_tribute_info(s, trigger, where)
     if "summon_mode" in s:
         if trigger not in SUMMON_MODE_TRIGGERS:
             raise SystemExit(f"{where}: summon_mode is only for {sorted(SUMMON_MODE_TRIGGERS)}, not {trigger}")
@@ -2455,7 +2494,9 @@ def _expand_trigger_entry(s: dict, where: str) -> dict:
         "_while": _while_value(s["while"], where) if "while" in s else None,
         "_trigger": trigger,
         "_event_filter": s.get("event_filter"),
-        "_summon_mode": (SUMMON_MODE_BITS[s["summon_mode"]] if "summon_mode" in s
+        "_tributed_filter": s.get("tributed_filter"),
+        "_summon_mode": (SUMMON_MODE_BITS[s["summon_mode"]] + (_summon_tribute_count(s) << SUMMON_TRIBUTE_SHIFT)
+                         if "summon_mode" in s
                          else _sent_to_gy_mode(s, where) if trigger == SENT_TO_GY_TRIGGER else 0),
         "_who": s.get("who"),
         "_stays": bool(s.get("stays_on_field", False)),
@@ -3189,7 +3230,8 @@ def render_scripts_table(scripts: list[dict], source_label: str,
     filters = FilterTable(card_table)
     symbols = steps_symbols(scripts)
     # EffectScript.eventFilter: the filter index of "event_filter" (0 = none). Indexed before the filter table renders.
-    event_filters = [filters.index_for(s["_event_filter"], s["cardId"]) if s.get("_event_filter") else 0
+    event_filters = [filters.index_for(s["_event_filter"] or s["_tributed_filter"], s["cardId"])
+                     if (s.get("_event_filter") or s.get("_tributed_filter")) else 0
                      for s in scripts]
     step_blocks = [emit_steps(s["cardId"], sym, s["steps"], filters, s["_trigger"])
                    for s, sym in zip(scripts, symbols)]
@@ -4777,6 +4819,7 @@ def check_skeleton_sample() -> int:
     check_gy_ignition()
     check_search_lock_name()
     check_stat_delta()
+    check_tributed_info()
     return 0
 
 
@@ -5854,6 +5897,87 @@ def check_summon_mode() -> None:
     else:
         raise SystemExit("unknown summon_mode was accepted; it must be rejected")
     print(f"summon_mode ok ({len(SUMMON_MODE_OK)} values)")
+
+
+# "tributes" / "tributed_filter" (ON_SUMMON with summon_mode TRIBUTE): the samples render the count in 0xC0 of summonMode
+# (TRIBUTE 0x02 + count << 6: 66, 130, 194) and a non-zero eventFilter; every bad shape is refused with its fragment.
+TRIBUTE_INFO_STEP = [{"op": "SK_CHANGE_LP", "who": "OPP", "amount": -500}]
+TRIBUTE_INFO_FILTER = {"card_kind": "MONSTER", "name_contains": "Lightsworn"}
+TRIBUTE_INFO_SAMPLES = [
+    ({"cardId": "SUMMONED_SKULL", "trigger": "ON_SUMMON", "summon_mode": "TRIBUTE", "tributes": 1,
+      "steps": TRIBUTE_INFO_STEP}, 66),
+    ({"cardId": "SUMMONED_SKULL", "trigger": "ON_SUMMON", "summon_mode": "TRIBUTE", "tributes": 2,
+      "steps": TRIBUTE_INFO_STEP}, 130),
+    ({"cardId": "SUMMONED_SKULL", "trigger": "ON_SUMMON", "summon_mode": "TRIBUTE", "tributes": 3,
+      "steps": TRIBUTE_INFO_STEP}, 194),
+    ({"cardId": "SUMMONED_SKULL", "trigger": "ON_SUMMON", "summon_mode": "TRIBUTE",
+      "tributed_filter": TRIBUTE_INFO_FILTER, "steps": TRIBUTE_INFO_STEP}, 2),
+]
+TRIBUTE_INFO_REJECTS = [
+    ({"cardId": "SUMMONED_SKULL", "trigger": "ON_SUMMON", "tributes": 3, "steps": TRIBUTE_INFO_STEP},
+     "tributes and tributed_filter needs summon_mode TRIBUTE"),
+    ({"cardId": "SUMMONED_SKULL", "trigger": "ON_SUMMON", "summon_mode": "NORMAL", "tributes": 3,
+      "steps": TRIBUTE_INFO_STEP}, "tributes and tributed_filter needs summon_mode TRIBUTE"),
+    ({"cardId": "SUMMONED_SKULL", "trigger": "ON_SUMMON", "summon_mode": "SPECIAL",
+      "tributed_filter": TRIBUTE_INFO_FILTER, "steps": TRIBUTE_INFO_STEP},
+     "tributes and tributed_filter needs summon_mode TRIBUTE"),
+    ({"cardId": "SUMMONED_SKULL", "trigger": "ON_SUMMON", "summon_mode": "TRIBUTE", "tributes": 0,
+      "steps": TRIBUTE_INFO_STEP}, "tributes must be 1, 2 or 3"),
+    ({"cardId": "SUMMONED_SKULL", "trigger": "ON_SUMMON", "summon_mode": "TRIBUTE", "tributes": 4,
+      "steps": TRIBUTE_INFO_STEP}, "tributes must be 1, 2 or 3"),
+    ({"cardId": "SUMMONED_SKULL", "trigger": "ON_SUMMON", "summon_mode": "TRIBUTE", "tributes": True,
+      "steps": TRIBUTE_INFO_STEP}, "tributes must be 1, 2 or 3"),
+    ({"cardId": "SUMMONED_SKULL", "trigger": "ON_SUMMON", "summon_mode": "TRIBUTE", "tributes": "2",
+      "steps": TRIBUTE_INFO_STEP}, "tributes must be 1, 2 or 3"),
+    ({"cardId": "KING_TIGER_WANGHU", "trigger": "ON_OPP_SUMMON", "summon_mode": "TRIBUTE", "tributes": 2,
+      "steps": [{"op": "SK_DESTROY", "target": "EVENT", "filter": {"card_kind": "MONSTER", "face_up_only": True}}]},
+     "tributes and tributed_filter are only for ON_SUMMON"),
+    ({"cardId": "THE_WHITE_STONE_OF_LEGEND", "trigger": "ON_SENT_TO_GY", "summon_mode": "TRIBUTE",
+      "tributed_filter": TRIBUTE_INFO_FILTER, "steps": TRIBUTE_INFO_STEP},
+     "tributes and tributed_filter are only for ON_SUMMON"),
+    ({"cardId": "SUMMONED_SKULL", "trigger": "ON_SUMMON", "summon_mode": "TRIBUTE",
+      "tributed_filter": {"card_kind": "MONSTER", "face_up_only": True}, "steps": TRIBUTE_INFO_STEP},
+     "tributed_filter takes card-data keys only"),
+    ({"cardId": "SUMMONED_SKULL", "trigger": "ON_SUMMON", "summon_mode": "TRIBUTE",
+      "tributed_filter": {"mentions": "Dark Magician"}, "steps": TRIBUTE_INFO_STEP},
+     "tributed_filter takes card-data keys only"),
+    ({"cardId": "SUMMONED_SKULL", "trigger": "ON_SUMMON", "summon_mode": "TRIBUTE",
+      "tributed_filter": {"any_of": [{"card_kind": "SPELL"}, {"card_kind": "TRAP"}]}, "steps": TRIBUTE_INFO_STEP},
+     "tributed_filter takes card-data keys only"),
+    ({"cardId": "SUMMONED_SKULL", "trigger": "ON_SUMMON", "summon_mode": "TRIBUTE",
+      "tributed_filter": {}, "steps": TRIBUTE_INFO_STEP}, "tributed_filter must name at least one card-data key"),
+    ({"cardId": "SUMMONED_SKULL", "trigger": "ON_SUMMON", "summon_mode": "TRIBUTE",
+      "tributed_filter": ["MONSTER"], "steps": TRIBUTE_INFO_STEP}, "tributed_filter must be a filter object"),
+]
+
+
+def check_tributed_info() -> None:
+    """ON_SUMMON "tributes" / "tributed_filter": the samples render their summonMode count and eventFilter, a row with
+    neither key renders the old values, and every rejected shape raises with its fragment."""
+    for entry, fragment in TRIBUTE_INFO_REJECTS:
+        try:
+            render_scripts_table([entry], "in-memory tributes rejection")
+        except SystemExit as exc:
+            if fragment not in str(exc):
+                raise SystemExit(f"tributes {entry}: message {exc} lacks {fragment!r}")
+            continue
+        raise SystemExit(f"tributes {entry} was accepted; it must be rejected")
+    for entry, mode in TRIBUTE_INFO_SAMPLES:
+        block = _struct_block(render_scripts_table([entry], "in-memory tributes sample"), "SUMMONED_SKULL")
+        if block[-1] != f"    {mode},":
+            raise SystemExit(f"tributes sample should render summonMode {mode}, got {block[-1]!r}")
+        if "tributed_filter" in entry:
+            if block[-3] == "    0,":
+                raise SystemExit("tributed_filter should render a non-zero eventFilter")
+        elif block[-3] != "    0,":
+            raise SystemExit(f"a tributes sample without tributed_filter should render eventFilter 0, got {block[-3]!r}")
+    plain = _struct_block(render_scripts_table([{"cardId": "SUMMONED_SKULL", "trigger": "ON_SUMMON",
+                                                 "summon_mode": "TRIBUTE",
+                                                 "steps": TRIBUTE_INFO_STEP}], "in-memory TRIBUTE only"),
+                          "SUMMONED_SKULL")
+    if plain[-1] != "    2," or plain[-3] != "    0,":
+        raise SystemExit(f"summon_mode TRIBUTE alone should render 2 and eventFilter 0, got {plain[-3:]!r}")
+    print(f"ON_SUMMON tributes ok ({len(TRIBUTE_INFO_SAMPLES)} samples, {len(TRIBUTE_INFO_REJECTS)} rejections)")
 
 
 # ON_SENT_TO_GY (the card's own send): from / cause narrow the send; a bad value, a from or cause on another trigger, and a

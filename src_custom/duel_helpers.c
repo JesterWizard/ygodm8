@@ -604,6 +604,7 @@ static enum DuelActionResult PayTributesFromMonsterRow(u8 turnDuelist, u8 count,
     if (zone->id == CARD_NONE || zone->id == avoidCardId)
       continue;
 
+    TributeSummonRecord_Add(zone->id, 1);
     ClearZoneAndSendMonToGraveyard2(zone, fixedDuelist);
     paid++;
 
@@ -3221,6 +3222,7 @@ enum DuelActionResult Duel_NormalSummonFromHand(u8 duelist, u16 cardId, HandCard
       return DUEL_ACTION_NO_TARGET;
 
     SetPendingTributeSummonCardId(monsterId);
+    TributeSummonRecord_Reset();
     tributeResult = PayTributesFromMonsterRow(duelist, (u8)requiredTributes, CARD_NONE);
     if (tributeResult != DUEL_ACTION_OK)
       return tributeResult;
