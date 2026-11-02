@@ -3474,6 +3474,33 @@ static const struct EffectScriptStep sDELINQUENT_DUOSteps[] __attribute__((secti
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
+static const struct EffectScriptStep sBURDEN_OF_THE_MIGHTYSteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SK_STAT_DELTA, EFFECT_WHO_OPP, EFFECT_STAT_DELTA_ATK | EFFECT_STAT_DELTA_PER_LEVEL, 0, -100, 20 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sUNITED_WE_STANDSteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_EQUIP, EFFECT_WHO_SELF, EFFECT_STEP_PICK, 0, 0, 0 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sUNITED_WE_STAND_2Steps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SK_STAT_DELTA, EFFECT_WHO_SELF, EFFECT_STAT_DELTA_BOTH | EFFECT_STAT_DELTA_EQUIPPED | EFFECT_STAT_DELTA_PER, (EFFECT_WHO_SELF | (EFFECT_ZONE_MONSTERS << EFFECT_STAT_DELTA_PER_ZONE_SHIFT)) | EFFECT_STAT_DELTA_PER_FACE_UP, 800, 0 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sMAGE_POWERSteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_EQUIP, EFFECT_WHO_SELF, EFFECT_STEP_PICK, 0, 0, 0 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sMAGE_POWER_2Steps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SK_STAT_DELTA, EFFECT_WHO_SELF, EFFECT_STAT_DELTA_BOTH | EFFECT_STAT_DELTA_EQUIPPED | EFFECT_STAT_DELTA_PER, (EFFECT_WHO_SELF | (EFFECT_ZONE_SPELL_TRAP << EFFECT_STAT_DELTA_PER_ZONE_SHIFT)), 500, 0 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
 static const struct EffectScript sEffectScripts[] __attribute__((section(".text"))) = {
   {
     ONE_DAY_OF_PEACE,
@@ -9204,6 +9231,66 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     EFFECT_KIND_SPELL,
     ARRAY_COUNT(sDELINQUENT_DUOSteps),
     sDELINQUENT_DUOSteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+    0,
+    0,
+    0,
+  },
+  {
+    BURDEN_OF_THE_MIGHTY,
+    EFFECT_KIND_PERMANENT,
+    ARRAY_COUNT(sBURDEN_OF_THE_MIGHTYSteps),
+    sBURDEN_OF_THE_MIGHTYSteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+    0,
+    0,
+    0,
+  },
+  {
+    UNITED_WE_STAND,
+    EFFECT_KIND_SPELL,
+    ARRAY_COUNT(sUNITED_WE_STANDSteps),
+    sUNITED_WE_STANDSteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+    0,
+    0,
+    0,
+  },
+  {
+    UNITED_WE_STAND,
+    EFFECT_KIND_PERMANENT,
+    ARRAY_COUNT(sUNITED_WE_STAND_2Steps),
+    sUNITED_WE_STAND_2Steps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+    0,
+    0,
+    0,
+  },
+  {
+    MAGE_POWER,
+    EFFECT_KIND_SPELL,
+    ARRAY_COUNT(sMAGE_POWERSteps),
+    sMAGE_POWERSteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+    0,
+    0,
+    0,
+  },
+  {
+    MAGE_POWER,
+    EFFECT_KIND_PERMANENT,
+    ARRAY_COUNT(sMAGE_POWER_2Steps),
+    sMAGE_POWER_2Steps,
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,

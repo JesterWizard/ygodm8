@@ -167,7 +167,10 @@ class EquipGeneratedTableTests(unittest.TestCase):
         self.assertIn("  { BUBBLE_BLASTER, 2, 0 },", text)
         self.assertIn("  { GLADIATOR_BEASTS_BATTLE_MANICA, 0, (EFFECT_RULE_CANNOT_BE_DESTROYED_BY_BATTLE) },", text)
         self.assertIn("  { LIGHTSWORN_SABRE, 1, 0 },", text)
-        self.assertIn("#define EFFECT_EQUIP_ROW_COUNT 4", text)
+        # PG10 appends United We Stand and Mage Power (0 stages, no rule: their stats come from the PERMANENT stat row).
+        self.assertIn("  { UNITED_WE_STAND, 0, 0 },", text)
+        self.assertIn("  { MAGE_POWER, 0, 0 },", text)
+        self.assertIn("#define EFFECT_EQUIP_ROW_COUNT 6", text)
 
     def test_enum_value_is_appended_last(self):
         text = _read(SCRIPTS_H)
@@ -229,7 +232,7 @@ class EquipCWiringTests(unittest.TestCase):
         count = _function_body(text, "static u8 CountStagesForSpell(")
         self.assertIn("Effect_EquipRowOfCard(spellId)", count)
         self.assertIn("return equip->stages;", count)
-        self.assertLess(count.index("return equip->stages;"), count.index("MAGE_POWER"))
+        self.assertNotIn("MAGE_POWER", count)  # the legacy stage count for Mage Power / United We Stand is gone (PG10)
         self.assertNotIn("case GLADIATOR_BEASTS_BATTLE_GLADIUS:", text)  # the generated lookup covers it now
         self.assertIn("u8 EffectEquip_ZoneHasRule(const struct DuelCard *zone, u32 rule)", text)
         reader = _function_body(text, "u8 EffectEquip_ZoneHasRule(")

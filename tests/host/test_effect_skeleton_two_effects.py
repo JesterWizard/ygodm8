@@ -195,7 +195,9 @@ class TestRealManifestUnchanged(unittest.TestCase):
                                  "DARK_ROOM_OF_NIGHTMARE",
                                  # G3: Legendary Flame Lord (counter + IGNITION), Magical Marionette (counter + IGNITION),
                                  # Chainsaw Insect (ON_ATTACK_DECLARED + ON_ATTACKED)
-                                 "LEGENDARY_FLAME_LORD", "MAGICAL_MARIONETTE", "CHAINSAW_INSECT"})  # S6b: ON_ATTACKED plus its battle-indestructible RULE
+                                 "LEGENDARY_FLAME_LORD", "MAGICAL_MARIONETTE", "CHAINSAW_INSECT",
+                                 # PG10: United We Stand and Mage Power (stays-on-field ACTIVATE equip plus PERMANENT stat row)
+                                 "UNITED_WE_STAND", "MAGE_POWER"})  # S6b: ON_ATTACKED plus its battle-indestructible RULE
 
 
 if __name__ == "__main__":

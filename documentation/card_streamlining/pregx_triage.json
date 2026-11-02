@@ -945,11 +945,11 @@
   },
   {
     "const": "BURDEN_OF_THE_MIGHTY",
-    "status": "BLOCKED",
-    "batch": null,
-    "commit": null,
-    "missing": "ATK_PER_LEVEL_CONTINUOUS: stat changes are 500-point stages (SK_STAGE) or doubling/halving (SK_ATK_SCALE); no continuous 100 x Level ATK loss on the opponent's monsters.",
-    "deviation": null
+    "status": "CONVERTED",
+    "batch": "PG10",
+    "commit": "PG10",
+    "missing": null,
+    "deviation": "none (-100 x Level ATK on each face-up opposing monster, as a PERMANENT SCAN row with per_level; the printed text. The legacy hook also applied it to the opponent's monsters only, so the same set; a 0-Level monster loses 0). Burden's popup is not shown on activation (a PERMANENT row has no SHOW_TEXT, as Level Limit Area B)."
   },
   {
     "const": "CALL_OF_THE_MUMMY",
@@ -1193,11 +1193,11 @@
   },
   {
     "const": "MAGE_POWER",
-    "status": "BLOCKED",
-    "batch": null,
-    "commit": null,
-    "missing": "EQUIP_LINK: an equip Spell cannot attach to a monster, so the buff cannot target the equipped monster (STAGE_PER_COUNT only stages the Spell itself).",
-    "deviation": null
+    "status": "CONVERTED",
+    "batch": "PG10",
+    "commit": "PG10",
+    "missing": null,
+    "deviation": "The equipped monster is the target of the Equip link (ACTIVATE SK_EQUIP stat_row, the Spell's PERMANENT row SK_STAT_DELTA equipped BOTH 500 per Spell/Trap card you control, SCAN). The count is the printed one: Set cards and Mage Power itself are counted."
   },
   {
     "const": "MAGICAL_DIMENSION",
@@ -1497,11 +1497,11 @@
   },
   {
     "const": "UNITED_WE_STAND",
-    "status": "BLOCKED",
-    "batch": null,
-    "commit": null,
-    "missing": "EQUIP_LINK: no way to target the monster equipped by an Equip Spell (SELF_* stage modes act on the spell itself).",
-    "deviation": null
+    "status": "CONVERTED",
+    "batch": "PG10",
+    "commit": "PG10",
+    "missing": null,
+    "deviation": "The equipped monster is the target of the Equip link (ACTIVATE SK_EQUIP stat_row, the Spell's PERMANENT row SK_STAT_DELTA equipped BOTH 800 per face-up monster you control, SCAN). Deviation from the legacy count, to the printed text: face-up monsters only (legacy counted face-down monsters too)."
   },
   {
     "const": "VENGEFUL_BOG_SPIRIT",

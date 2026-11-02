@@ -55,8 +55,6 @@ static u8 SpellHandlesOwnTrapResponse(u16 spellId, u8 spellEffect)
     return TRUE;
 
   switch (spellId) {
-    case MAGE_POWER:
-    case UNITED_WE_STAND:
     case RIRYOKU:
     case WAVE_MOTION_CANNON:
     case GOBLIN_THIEF:

@@ -413,7 +413,7 @@ SKELETON_SPECS = {
     "SK_FUSION_SUMMON": {"keys": {"from", "materials", "filter"}, "required": {"from"}, "filter": True},
     # Equip Spell (ACTIVATE SPELL, stays_on_field, the entry's only step): the picked monster of who gets "amount" stages
     # (1 stage = 500 ATK and DEF, 0..5) and the zone "rules". Keys are checked by _equip_spec. effect_skeleton_equip.c.
-    "SK_EQUIP": {"keys": {"who", "filter", "pick", "amount", "rules"}, "required": set(), "filter": True},
+    "SK_EQUIP": {"keys": {"who", "filter", "pick", "amount", "rules", "stat_row"}, "required": set(), "filter": True},
     # Skip the next Draw Phase(s) of one duelist: who SELF or OPP (required), count 1..3 (default 1). No target, no filter.
     # Encoded by _skip_draw_args (a0 = who, a2 = count); effect_skeleton_ops.c adds the count to gEffectSkipDrawCount.
     "SK_SKIP_DRAW_PHASE": {"keys": {"who", "count"}, "required": {"who"}, "filter": False},
@@ -429,8 +429,10 @@ SKELETON_SPECS = {
     # Signed ATK / DEF change of face-up monsters (encoded by _stat_delta_args; layout in effect_skeleton.h, SK_STAT_DELTA).
     # stat ATK / DEF / BOTH, amount (non-zero, -5000..5000), mode SCAN (PERMANENT entries: re-applied by every scan) or LASTING
     # (other entries: stays until the monster leaves the field). who SELF / OPP / BOTH and filter pick the monsters; this_card
-    # (true) takes the source monster instead (no who, no filter). per {who, zone}: multiply by that count (SCAN only).
-    "SK_STAT_DELTA": {"keys": {"stat", "amount", "mode", "who", "filter", "this_card", "per"},
+    # (true) takes the source monster instead (no who, no filter). per {who, zone, face_up_only}: multiply by that count (SCAN
+    # only). per_level (true, SCAN only): multiply by each matched monster's own Level. equipped (true, SCAN only): the monster
+    # the source Equip Spell is linked to (no who, filter or this_card).
+    "SK_STAT_DELTA": {"keys": {"stat", "amount", "mode", "who", "filter", "this_card", "per", "per_level", "equipped"},
                       "required": {"stat", "amount", "mode"}, "filter": True},
 }
 
@@ -1720,6 +1722,9 @@ def _equip_spec(step: dict, card_id: str) -> tuple[str, bool, int, list[str], Op
     amount = step.get("amount", 0)
     if type(amount) is not int or not 0 <= amount <= EQUIP_MAX_STAGES:
         raise SystemExit(f"{where}: amount must be an integer 0..{EQUIP_MAX_STAGES} (1 stage = 500 ATK and DEF)")
+    stat_row = step.get("stat_row", False)
+    if not isinstance(stat_row, bool):
+        raise SystemExit(f"{where}: stat_row must be true or false")
     rules = step.get("rules", [])
     if "rules" in step and (not isinstance(rules, list) or not rules):
         raise SystemExit(f"{where}: rules must be a non-empty list of {list(BIND_RULE_NAMES)}")
@@ -1728,8 +1733,9 @@ def _equip_spec(step: dict, card_id: str) -> tuple[str, bool, int, list[str], Op
             raise SystemExit(f"{where}: rule {name!r} is not wired to equips; use one of {list(BIND_RULE_NAMES)}")
     if len(set(rules)) != len(rules):
         raise SystemExit(f"{where}: rules has a repeat")
-    if amount == 0 and not rules:
-        raise SystemExit(f"{where}: needs amount above 0 or rules (an Equip Spell must change something)")
+    if amount == 0 and not rules and not stat_row:
+        raise SystemExit(f"{where}: needs amount above 0 or rules (an Equip Spell must change something; "
+                         f"stat_row takes its stats from the card's equipped SK_STAT_DELTA row instead)")
     fspec = step.get("filter")
     if fspec is not None:
         if not isinstance(fspec, dict):
@@ -1950,10 +1956,26 @@ def _stat_delta_args(step: dict, card_id: str, filters: FilterTable,
     this_card = step.get("this_card", False)
     if not isinstance(this_card, bool):
         raise SystemExit(f"{where}: this_card must be true or false")
+    equipped = step.get("equipped", False)
+    if not isinstance(equipped, bool):
+        raise SystemExit(f"{where}: equipped must be true or false")
+    per_level = step.get("per_level", False)
+    if not isinstance(per_level, bool):
+        raise SystemExit(f"{where}: per_level must be true or false")
     if this_card and ("who" in step or "filter" in step):
         raise SystemExit(f"{where}: this_card takes no who or filter (it changes the source monster only)")
+    if equipped and this_card:
+        raise SystemExit(f"{where}: equipped and this_card are exclusive (one is the linked monster, one the source)")
+    if equipped and ("who" in step or "filter" in step):
+        raise SystemExit(f"{where}: equipped takes no who or filter (the target is the linked monster)")
+    if equipped and mode != "SCAN":
+        raise SystemExit(f"{where}: equipped is only for mode SCAN (the link is read by every permanent scan)")
+    if per_level and mode != "SCAN":
+        raise SystemExit(f"{where}: per_level is only for mode SCAN")
+    if per_level and ("per" in step or this_card):
+        raise SystemExit(f"{where}: per_level is exclusive with per and this_card")
     who = step.get("who", "SELF")
-    if not this_card and who not in STAT_DELTA_WHO:
+    if not this_card and not equipped and who not in STAT_DELTA_WHO:
         raise SystemExit(f"{where}: who must be one of {list(STAT_DELTA_WHO)}, got {who!r}")
 
     a1_parts = [STAT_DELTA_STAT[stat]]
@@ -1961,20 +1983,29 @@ def _stat_delta_args(step: dict, card_id: str, filters: FilterTable,
         a1_parts.append("EFFECT_STAT_DELTA_LASTING")
     if this_card:
         a1_parts.append("EFFECT_STAT_DELTA_THIS_CARD")
+    if per_level:
+        a1_parts.append("EFFECT_STAT_DELTA_PER_LEVEL")
+    if equipped:
+        a1_parts.append("EFFECT_STAT_DELTA_EQUIPPED")
     a2 = "0"
     if "per" in step:
         if mode != "SCAN":
             raise SystemExit(f"{where}: per is only for mode SCAN")
         per = step["per"]
-        if not isinstance(per, dict) or set(per) != {"who", "zone"}:
-            raise SystemExit(f"{where}: per must be an object with exactly who and zone")
+        if not isinstance(per, dict) or not {"who", "zone"} <= set(per) <= {"who", "zone", "face_up_only"}:
+            raise SystemExit(f"{where}: per must be an object with who and zone (face_up_only optional)")
         if per["who"] not in STAT_DELTA_WHO:
             raise SystemExit(f"{where}: per who must be one of {list(STAT_DELTA_WHO)}, got {per['who']!r}")
         if per["zone"] not in STAT_DELTA_PER_ZONES:
             raise SystemExit(f"{where}: per zone must be one of {list(STAT_DELTA_PER_ZONES)}, got {per['zone']!r}")
+        face_up = per.get("face_up_only", False)
+        if not isinstance(face_up, bool):
+            raise SystemExit(f"{where}: per face_up_only must be true or false")
         a1_parts.append("EFFECT_STAT_DELTA_PER")
         a2 = (f"({WHO_ENUM[per['who']]} | ({ZONE_ENUM[per['zone']]} << EFFECT_STAT_DELTA_PER_ZONE_SHIFT))")
-    a0 = WHO_ENUM[who] if not this_card else WHO_ENUM["SELF"]
+        if face_up:
+            a2 += " | EFFECT_STAT_DELTA_PER_FACE_UP"
+    a0 = WHO_ENUM[who] if not this_card and not equipped else WHO_ENUM["SELF"]
     filter_index = "0"
     if "filter" in step and not this_card:
         filter_index = str(filters.index_for(step["filter"], card_id))
@@ -2975,6 +3006,23 @@ def check_draw_copies(card: str, triggered: list[dict]) -> None:
                              f"entry turns face-up in this event would otherwise be counted by the FACE_UP entry)")
 
 
+def _has_step(entries: list[dict], op: str, pred=lambda st: True) -> bool:
+    return any(st.get("op") == op and pred(st) for s in entries for st in s.get("steps", []))
+
+
+def check_equip_stat_rows(card: str, entries: list[dict]) -> None:
+    """An Equip Spell's stats can come from its own PERMANENT row (SK_STAT_DELTA equipped, SCAN). Both halves must be on the
+    same card: an equipped row needs the card's SK_EQUIP (the link it reads), and SK_EQUIP stat_row needs that row."""
+    permanent = [s for s in entries if s.get("_trigger") == "PERMANENT"]
+    equipped_row = _has_step(permanent, "SK_STAT_DELTA", lambda st: st.get("equipped") is True)
+    equip_row = _has_step(entries, "SK_EQUIP")
+    stat_row = _has_step(entries, "SK_EQUIP", lambda st: st.get("stat_row") is True)
+    if equipped_row and not equip_row:
+        raise SystemExit(f"scripts ({card}): SK_STAT_DELTA equipped needs an SK_EQUIP entry on the same card (the link it reads)")
+    if stat_row and not equipped_row:
+        raise SystemExit(f"scripts ({card}): SK_EQUIP stat_row needs a PERMANENT entry with SK_STAT_DELTA equipped on the same card")
+
+
 def check_card_entries(expanded: list[dict]) -> None:
     """Rules for several script entries of one card (one per effect). Raises SystemExit."""
     by_card: dict[str, list[dict]] = {}
@@ -2984,6 +3032,7 @@ def check_card_entries(expanded: list[dict]) -> None:
     for card, entries in by_card.items():
         triggered = [s for s in entries if s["_trigger"] is not None]
         plain = [s for s in entries if s["_trigger"] is None]
+        check_equip_stat_rows(card, entries)
 
         if len(triggered) > MAX_TRIGGER_ENTRIES_PER_CARD:
             raise SystemExit(f"scripts ({card}): {len(triggered)} trigger entries; "
@@ -3955,6 +4004,16 @@ STAT_DELTA_REJECTS = [
     ({"cardId": "SKELETON_SAMPLE", "kind": "SPELL",
       "steps": [{"op": "SK_STAT_DELTA", "stat": "ATK", "amount": 500}]},
      "missing keys ['mode']"),
+    ({"cardId": "SKELETON_SAMPLE", "kind": "SPELL", "trigger": "PERMANENT",
+      "steps": [{"op": "SK_STAT_DELTA", "stat": "ATK", "amount": -100, "mode": "SCAN", "who": "OPP", "per_level": True,
+                 "per": {"who": "SELF", "zone": "HAND"}}]},
+     "per_level is exclusive with per and this_card"),
+    ({"cardId": "SKELETON_SAMPLE", "kind": "SPELL",
+      "steps": [{"op": "SK_STAT_DELTA", "stat": "BOTH", "amount": 500, "mode": "LASTING", "equipped": True}]},
+     "equipped is only for mode SCAN"),
+    ({"cardId": "SKELETON_SAMPLE", "kind": "SPELL", "trigger": "PERMANENT",
+      "steps": [{"op": "SK_STAT_DELTA", "stat": "BOTH", "amount": 500, "mode": "SCAN", "equipped": True}]},
+     "equipped needs an SK_EQUIP entry on the same card"),
     ({"cardId": "MIRROR_WALL", "kind": "TRAP", "trigger": "TRAP_ON_ATTACK", "stays_on_field": True,
       "steps": [{"op": "SK_STAT_DELTA", "stat": "ATK", "amount": 500, "mode": "LASTING", "target": "ATTACKER"}]},
      "unknown keys ['target']"),
@@ -4866,6 +4925,8 @@ EQUIP_REJECTS = [
     (_equip_entry({"op": "SK_EQUIP", "amount": 1, "rules": []}), "rules must be a non-empty list"),
     (_equip_entry({"op": "SK_EQUIP", "amount": 1, "rules": ["CANNOT_ATTACK", "CANNOT_ATTACK"]}), "rules has a repeat"),
     (_equip_entry({"op": "SK_EQUIP", "rules": ["NO_TRAPS"]}), "is not wired to equips"),
+    (_equip_entry({"op": "SK_EQUIP", "stat_row": True}), "SK_EQUIP stat_row needs a PERMANENT entry"),
+    (_equip_entry({"op": "SK_EQUIP", "stat_row": "yes", "amount": 1}), "stat_row must be true or false"),
     (_equip_entry({"op": "SK_EQUIP", "rules": ["NO_SPELLS"]}), "is not wired to equips"),
     (_equip_entry({"op": "SK_EQUIP", "amount": 1, "count": 1}), "unknown keys ['count']"),
     (_equip_entry({"op": "SK_EQUIP", "amount": 1, "zone": "MONSTERS"}), "unknown keys ['zone']"),

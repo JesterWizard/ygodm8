@@ -3749,19 +3749,6 @@ void Duel_ResolvePickZoneForAi(void)
   gPickZoneState.resolver(targetRow, targetCol);
 }
 
-void Duel_ResolveEquipStatBoost(struct DuelCard *target, struct DuelCard *spellZone,
-                                u16 spellId, u8 stages)
-{
-  if (stages > MAX_ZONES_IN_ROW)
-    stages = MAX_ZONES_IN_ROW;
-
-  ApplyDynamicEquipStages(target, stages);
-  RegisterDynamicEquip(spellZone, target, spellId, stages);
-  Duel_ActivateContinuousZone(spellZone);
-  NotifyDynamicEquipFieldChanged();
-  Duel_ShowEffectText(spellId);
-}
-
 #if defined(DUEL_HELPERS_SELF_CHECK)
 void DuelHelpers_SelfCheck(void)
 {

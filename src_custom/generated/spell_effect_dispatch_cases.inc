@@ -77,9 +77,6 @@
     case BOND_BETWEEN_TEACHER_AND_STUDENT:
       EffectBOND_BETWEEN_TEACHER_AND_STUDENT();
       return;
-    case BURDEN_OF_THE_MIGHTY:
-      EffectBURDEN_OF_THE_MIGHTY();
-      return;
     case BURNING_LAND:
       EffectBurningLand();
       return;
@@ -404,9 +401,6 @@
     case LIGHT_FORCE:
       EffectLIGHT_FORCE();
       return;
-    case MAGE_POWER:
-      EffectMagePower();
-      return;
     case MAGICAL_DIMENSION:
       EffectMAGICAL_DIMENSION();
       return;
@@ -670,9 +664,6 @@
       return;
     case ULTRA_POLYMERIZATION:
       EffectULTRA_POLYMERIZATION();
-      return;
-    case UNITED_WE_STAND:
-      EffectUnitedWeStand();
       return;
     case UNSTABLE_EVOLUTION:
       EffectUNSTABLE_EVOLUTION();

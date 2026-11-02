@@ -7,7 +7,6 @@
 #include "a_legendary_ocean.h"
 #include "amazoness_village.h"
 #include "ancient_gear_castle.h"
-#include "burden_of_the_mighty.h"
 #include "colosseum_cage_of_the_gladiator_beasts.h"
 #include "gladiator_beast_battled.h"
 #include "cybernetic_zone.h"
@@ -653,7 +652,6 @@ void ApplyFieldZoneStatsToCardInfo(struct DuelCard *zone)
   ApplyAmazonessVillageFieldStatBoostForZone(zone);
   ApplyLightForceFairyStatBoostForZone(zone);
   ApplyAncientGearCastleAtkBoostForZone(zone);
-  ApplyBurdenOfTheMightyStatForZone(zone);
   ApplyColosseumCageStatForZone(zone);
   ApplyDivineSanctuaryFieldStatPenaltyForZone(zone);
   ApplyTheTripperMercuryOpponentAtkDrain(zone);
@@ -818,7 +816,6 @@ void SetFinalStat__Replacement(struct StatMod *ptr) {
     ApplyAmazonessVillageFieldStatBoostForZone(gSetFinalStatZone);
     ApplyLightForceFairyStatBoostForZone(gSetFinalStatZone);
     ApplyAncientGearCastleAtkBoostForZone(gSetFinalStatZone);
-    ApplyBurdenOfTheMightyStatForZone(gSetFinalStatZone);
     ApplyColosseumCageStatForZone(gSetFinalStatZone);
     ApplyDoubleToolCAndDAtkBonusToCardInfo(gSetFinalStatZone);
     ApplyTheTripperMercuryOpponentAtkDrain(gSetFinalStatZone);

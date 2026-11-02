@@ -6,6 +6,7 @@
 #include "duel.h"
 #include "duel_helpers.h"
 #include "duel_status.h"
+#include "dynamic_equip.h"
 #include "effect_atk_scale.h"
 #include "effect_stat_delta.h"
 #include "effect_events.h"
@@ -2389,13 +2390,15 @@ static struct DuelCard *StatDeltaSourceMonster(const struct EffectRunCtx *run)
   return source;
 }
 
-/* The amount of one change: s0, times the count of the PER zone (SCAN only, counted when the scan runs). */
+/* The amount of one change: s0, times the count of the PER zone (SCAN only, counted when the scan runs). PER_FACE_UP counts
+ * face-up cards only. */
 static s32 StatDeltaTotal(const struct EffectScriptStep *step, const struct EffectRunCtx *run)
 {
   s32 total = step->s0;
   u16 count = 0;
   u8 who = step->a2 & EFFECT_STAT_DELTA_PER_WHO_MASK;
   u8 zone = (step->a2 >> EFFECT_STAT_DELTA_PER_ZONE_SHIFT) & 0x07;
+  u8 flags = (step->a2 & EFFECT_STAT_DELTA_PER_FACE_UP) ? SK_FLAG_FACE_UP : 0;
   u8 n;
   u8 i;
 
@@ -2403,16 +2406,30 @@ static s32 StatDeltaTotal(const struct EffectScriptStep *step, const struct Effe
     return total;
   n = WhoCount(who);
   for (i = 0; i < n; i++)
-    count += CountZonesFor(WhoDuelistAt(who, i, run->controller), zone, step->filter, run, 0);
+    count += CountZonesFor(WhoDuelistAt(who, i, run->controller), zone, step->filter, run, flags);
   return total * (s32)count;
 }
 
-/* Stores one change on zone: SCAN into the scan arrays, LASTING ATK into the ATK scale store and LASTING DEF into its own. */
+/* The printed Level of a monster card (card data); 0 for a card without one. */
+static s32 StatDeltaLevelOf(const struct DuelCard *zone)
+{
+  if (zone == NULL || zone->id == CARD_NONE || zone->id >= NUM_TOTAL_CARDS)
+    return 0;
+  return gCardData_NEW[zone->id].level;
+}
+
+/* Stores one change on zone: SCAN into the scan arrays, LASTING ATK into the ATK scale store and LASTING DEF into its own.
+ * PER_LEVEL multiplies the amount by the zone's own Level first. */
 static void StatDeltaApplyTo(struct DuelCard *zone, const struct EffectScriptStep *step, s32 total)
 {
   u8 stat = step->a1 & EFFECT_STAT_DELTA_STAT_MASK;
-  s32 atk = (stat & EFFECT_STAT_DELTA_ATK) ? total : 0;
-  s32 def = (stat & EFFECT_STAT_DELTA_DEF) ? total : 0;
+  s32 atk;
+  s32 def;
+
+  if (step->a1 & EFFECT_STAT_DELTA_PER_LEVEL)
+    total *= StatDeltaLevelOf(zone);
+  atk = (stat & EFFECT_STAT_DELTA_ATK) ? total : 0;
+  def = (stat & EFFECT_STAT_DELTA_DEF) ? total : 0;
 
   if (step->a1 & EFFECT_STAT_DELTA_LASTING) {
     EffectAtkScale_AddDelta(zone, atk);
@@ -2440,6 +2457,22 @@ static u16 StatDeltaForDuelist(u8 duelist, const struct EffectScriptStep *step, 
   return matched;
 }
 
+/* The monster an EQUIPPED step changes: the target of the source Equip Spell's active link (dynamic_equip.c), when it is a
+ * face-up monster on the field. NULL otherwise (no link, or a face-down target). */
+static struct DuelCard *StatDeltaEquippedTarget(const struct EffectRunCtx *run)
+{
+  struct DuelCard *target;
+
+  if (!SourceOnField(run))
+    return NULL;
+  target = DynamicEquip_TargetOfSpellZone(run->source);
+  if (target == NULL || GetTypeGroup(target->id) != TYPE_GROUP_MONSTER)
+    return NULL;
+  if (!EffectZone_IsFaceUpForEffects(target) || !EffectStatDelta_IsMonsterCell(target))
+    return NULL;
+  return target;
+}
+
 /* SK_STAT_DELTA (layout: effect_skeleton.h). A SCAN step always passes (it re-runs in every permanent scan, so an empty
  * target is simply a zero delta). A LASTING step with no matching monster is NO_TARGET. Refreshes the stat overlays once; the
  * gfx only for LASTING (a SCAN runs inside the permanent scan, which updates the gfx itself). */
@@ -2449,6 +2482,8 @@ static enum DuelActionResult StatDeltaOp(const struct EffectScriptStep *step, co
   u8 lasting = (step->a1 & EFFECT_STAT_DELTA_LASTING) != 0;
   u8 thisCard = (step->a1 & EFFECT_STAT_DELTA_THIS_CARD) != 0;
   u8 perCount = (step->a1 & EFFECT_STAT_DELTA_PER) != 0;
+  u8 perLevel = (step->a1 & EFFECT_STAT_DELTA_PER_LEVEL) != 0;
+  u8 equipped = (step->a1 & EFFECT_STAT_DELTA_EQUIPPED) != 0;
   u8 perWho = step->a2 & EFFECT_STAT_DELTA_PER_WHO_MASK;
   u8 perZone = (step->a2 >> EFFECT_STAT_DELTA_PER_ZONE_SHIFT) & 0x07;
   s32 total;
@@ -2464,11 +2499,24 @@ static enum DuelActionResult StatDeltaOp(const struct EffectScriptStep *step, co
     return DUEL_ACTION_INVALID;
   if (thisCard && step->a0 != EFFECT_WHO_SELF)
     return DUEL_ACTION_INVALID;
-  if (!thisCard && step->a0 > EFFECT_WHO_BOTH)
+  if (!thisCard && !equipped && step->a0 > EFFECT_WHO_BOTH)
+    return DUEL_ACTION_INVALID;
+  /* PER_LEVEL is SCAN only and exclusive with PER and THIS_CARD; EQUIPPED is SCAN only and exclusive with THIS_CARD. */
+  if (perLevel && (perCount || thisCard || lasting))
+    return DUEL_ACTION_INVALID;
+  if (equipped && (lasting || thisCard))
+    return DUEL_ACTION_INVALID;
+  if ((step->a2 & EFFECT_STAT_DELTA_PER_FACE_UP) && !perCount)
     return DUEL_ACTION_INVALID;
 
   total = StatDeltaTotal(step, run);
-  if (thisCard) {
+  if (equipped) {
+    zone = StatDeltaEquippedTarget(run);
+    if (zone != NULL) {
+      StatDeltaApplyTo(zone, step, total);
+      matched = 1;
+    }
+  } else if (thisCard) {
     zone = StatDeltaSourceMonster(run);
     if (zone != NULL) {
       StatDeltaApplyTo(zone, step, total);

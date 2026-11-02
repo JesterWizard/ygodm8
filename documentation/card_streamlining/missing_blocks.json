@@ -50,9 +50,9 @@
     },
     {
       "block": "STAT_FORMULA",
-      "primary": 54,
-      "any": 80,
-      "solo": 40
+      "primary": 53,
+      "any": 79,
+      "solo": 39
     },
     {
       "block": "REQUIRE_EXTRA",
@@ -146,9 +146,9 @@
     },
     {
       "block": "EQUIP_EXTRA",
-      "primary": 25,
-      "any": 27,
-      "solo": 9
+      "primary": 23,
+      "any": 25,
+      "solo": 7
     },
     {
       "block": "HAND_TRIGGER",
@@ -661,15 +661,6 @@
         "POSITION_FACE_DOWN"
       ],
       "detail": "turn face-down monster face-up"
-    },
-    {
-      "cardId": "BURDEN_OF_THE_MIGHTY",
-      "era": "pregx",
-      "primary": "STAT_FORMULA",
-      "blocks": [
-        "STAT_FORMULA"
-      ],
-      "detail": "continuous -100 x Level ATK on opp monsters"
     },
     {
       "cardId": "BURNING_ALGAE",
@@ -1222,15 +1213,6 @@
       "detail": "piercing only vs Defense Position targets"
     },
     {
-      "cardId": "MAGE_POWER",
-      "era": "pregx",
-      "primary": "EQUIP_EXTRA",
-      "blocks": [
-        "EQUIP_EXTRA"
-      ],
-      "detail": "equip Spell buffs the equipped monster"
-    },
-    {
       "cardId": "MAGICAL_DIMENSION",
       "era": "pregx",
       "primary": "REQUIRE_EXTRA",
@@ -1740,15 +1722,6 @@
         "SUMMON_PROCEDURE_RULES"
       ],
       "detail": "one extra Normal Summon this turn"
-    },
-    {
-      "cardId": "UNITED_WE_STAND",
-      "era": "pregx",
-      "primary": "EQUIP_EXTRA",
-      "blocks": [
-        "EQUIP_EXTRA"
-      ],
-      "detail": "target the monster equipped by Equip Spell"
     },
     {
       "cardId": "VAMPIRE_BABY",
@@ -8057,6 +8030,23 @@
           "Legacy Spell LP costs (Final Countdown, Ultra Polymerization, Dimension Fusion, A Hero Lives, Cybernetic Fusion Support, Instant Fusion, ...) read the same rule through IsSpellEconomicsActiveForActiveDuelist; they are not skeleton costs and are not marked.",
           "EffectOptional_AiAccepts still judges a marked cost by its amount (a waived cost is not counted as a kill for the AI)."
         ]
+      },
+      {
+        "block": "STAT_DELTA_PER_LEVEL",
+        "commit": "PG10",
+        "cards_converted": [
+          "BURDEN_OF_THE_MIGHTY"
+        ],
+        "note": "SK_STAT_DELTA per_level (SCAN): each matched monster gets amount x its own card-data Level. Burden is a PERMANENT row (who OPP, face-up monsters)."
+      },
+      {
+        "block": "EQUIP_PER_COUNT",
+        "commit": "PG10",
+        "cards_converted": [
+          "UNITED_WE_STAND",
+          "MAGE_POWER"
+        ],
+        "note": "SK_STAT_DELTA equipped (SCAN, the monster the Equip link names) with per {who, zone[, face_up_only]}; the Equip Spell's ACTIVATE row is SK_EQUIP stat_row (no stages). Mage Power counts Spell/Trap cards you control (Set cards and itself); United We Stand counts face-up monsters you control."
       }
     ],
     "converted": [

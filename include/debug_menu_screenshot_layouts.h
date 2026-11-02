@@ -98,5 +98,10 @@ extern const struct TimedDuelLayout sScreenshotLayout_TheForcefulSentry;
 extern const struct TimedDuelLayout sScreenshotLayout_DelinquentDuo;
 extern const struct TimedDuelLayout sScreenshotLayout_SpellEconomicsConfiscation;
 extern const struct TimedDuelLayout sScreenshotLayout_SpellEconomicsFinalCountdown;
+extern const struct TimedDuelLayout sScreenshotLayout_PG10BurdenOfTheMighty;
+extern const struct TimedDuelLayout sScreenshotLayout_PG10UnitedWeStand;
+extern const struct TimedDuelLayout sScreenshotLayout_PG10MagePower;
+extern const struct TimedDuelLayout sScreenshotLayout_PG10MagePowerFour;
+extern const struct TimedDuelLayout sScreenshotLayout_PG10UnitedWeStandTwo;
 
 #endif // GUARD_DEBUG_MENU_SCREENSHOT_LAYOUTS_H

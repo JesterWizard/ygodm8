@@ -209,9 +209,6 @@ enum DuelActionResult Duel_TryResolveDestroyActiveMonstersBurnPerThroughTraps(u1
 enum DuelActionResult Duel_MillDeckDifferenceToMatchOpponent(u8 updateGfx);
 void Duel_ShowTrapResponseText(u16 trapId, u16 originCardId);
 
-void Duel_ResolveEquipStatBoost(struct DuelCard *target, struct DuelCard *spellZone,
-                                u16 spellId, u8 stages);
-
 void Duel_ShowEffectText(u16 cardId);
 void Duel_ShowEffectTextTyped(u16 cardId, u8 textType);
 /* Popup for one of a card's manifest effect_texts (see card_effect_texts.h). */

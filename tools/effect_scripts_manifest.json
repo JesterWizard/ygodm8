@@ -1778,7 +1778,12 @@
     {"cardId": "GOYO_GUARDIAN", "optional": true, "trigger": "ON_BATTLE_DESTROYS", "steps": [{"op": "SK_SPECIAL_SUMMON", "from": "GRAVEYARD", "from_who": "OPP", "to_who": "SELF", "position": "DEFENSE", "event_card": true}]},
     {"cardId": "CONFISCATION", "kind": "SPELL", "trigger": "ACTIVATE", "steps": [{"op": "SK_REQUIRE", "lp_min": 1000, "cost": true, "opp_hand_min": 1}, {"op": "SK_CHANGE_LP", "who": "SELF", "amount": -1000, "cost": true}, {"op": "SK_DISCARD", "who": "OPP", "count": 1, "pick": true, "picker": "SELF"}]},
     {"cardId": "THE_FORCEFUL_SENTRY", "kind": "SPELL", "trigger": "ACTIVATE", "steps": [{"op": "SK_RETURN_TO_DECK", "who": "OPP", "count": 1, "pick": true, "picker": "SELF"}]},
-    {"cardId": "DELINQUENT_DUO", "kind": "SPELL", "trigger": "ACTIVATE", "steps": [{"op": "SK_REQUIRE", "lp_min": 1000, "cost": true, "opp_hand_min": 1}, {"op": "SK_CHANGE_LP", "who": "SELF", "amount": -1000, "cost": true}, {"op": "SK_DISCARD", "who": "OPP", "count": 1}, {"op": "SK_DISCARD", "who": "OPP", "count": 1, "pick": true, "picker": "OPP"}]}
+    {"cardId": "DELINQUENT_DUO", "kind": "SPELL", "trigger": "ACTIVATE", "steps": [{"op": "SK_REQUIRE", "lp_min": 1000, "cost": true, "opp_hand_min": 1}, {"op": "SK_CHANGE_LP", "who": "SELF", "amount": -1000, "cost": true}, {"op": "SK_DISCARD", "who": "OPP", "count": 1}, {"op": "SK_DISCARD", "who": "OPP", "count": 1, "pick": true, "picker": "OPP"}]},
+    {"cardId": "BURDEN_OF_THE_MIGHTY", "kind": "SPELL", "trigger": "PERMANENT", "steps": [{"op": "SK_STAT_DELTA", "stat": "ATK", "amount": -100, "mode": "SCAN", "who": "OPP", "per_level": true, "filter": {"card_kind": "MONSTER", "face_up_only": true}}]},
+    {"cardId": "UNITED_WE_STAND", "kind": "SPELL", "trigger": "ACTIVATE", "stays_on_field": true, "steps": [{"op": "SK_EQUIP", "stat_row": true}]},
+    {"cardId": "UNITED_WE_STAND", "kind": "SPELL", "trigger": "PERMANENT", "steps": [{"op": "SK_STAT_DELTA", "stat": "BOTH", "amount": 800, "mode": "SCAN", "equipped": true, "per": {"who": "SELF", "zone": "MONSTERS", "face_up_only": true}}]},
+    {"cardId": "MAGE_POWER", "kind": "SPELL", "trigger": "ACTIVATE", "stays_on_field": true, "steps": [{"op": "SK_EQUIP", "stat_row": true}]},
+    {"cardId": "MAGE_POWER", "kind": "SPELL", "trigger": "PERMANENT", "steps": [{"op": "SK_STAT_DELTA", "stat": "BOTH", "amount": 500, "mode": "SCAN", "equipped": true, "per": {"who": "SELF", "zone": "SPELL_TRAP"}}]}
   ],
   "effects": [
     {"cardId": "CARD_NONE", "kind": "SPELL", "type": "CONTINUOUS", "code": "ON_DAMAGE_CALC",

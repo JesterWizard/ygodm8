@@ -190,3 +190,13 @@
                            sShot_Title_SpellEconomicsConfiscation, NULL, NULL, CARD_NONE)
   MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_SpellEconomicsFinalCountdown, DUELIST_TRISTAN_092,
                            sShot_Title_SpellEconomicsFinalCountdown, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG10BurdenOfTheMighty, DUELIST_TRISTAN_092,
+                           sShot_Title_PG10BurdenOfTheMighty, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG10UnitedWeStand, DUELIST_TRISTAN_092,
+                           sShot_Title_PG10UnitedWeStand, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG10MagePower, DUELIST_TRISTAN_092,
+                           sShot_Title_PG10MagePower, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG10MagePowerFour, DUELIST_TRISTAN_092,
+                           sShot_Title_PG10MagePowerFour, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG10UnitedWeStandTwo, DUELIST_TRISTAN_092,
+                           sShot_Title_PG10UnitedWeStandTwo, NULL, NULL, CARD_NONE)

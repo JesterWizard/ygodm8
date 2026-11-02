@@ -117,9 +117,13 @@ enum EffectPosition {
 
 /* SK_STAT_DELTA layout (generator: _stat_delta_args; runtime: effect_skeleton_ops.c StatDeltaOp):
  *   a0 = who (EFFECT_WHO_SELF / OPP / BOTH) of the monsters changed; ignored with THIS_CARD.
- *   a1 = the stat (ATK, DEF or BOTH, bits 0-1) | LASTING (bit 2; clear = SCAN) | THIS_CARD (bit 3) | PER (bit 4).
- *   a2 = with PER only: the counted duelist (a WHO value, bits 0-1) | the counted zone (EFFECT_ZONE_*, bits 2-4).
+ *   a1 = the stat (ATK, DEF or BOTH, bits 0-1) | LASTING (bit 2; clear = SCAN) | THIS_CARD (bit 3) | PER (bit 4) |
+ *        PER_LEVEL (bit 5) | EQUIPPED (bit 6).
+ *   a2 = with PER only: the counted duelist (a WHO value, bits 0-1) | the counted zone (EFFECT_ZONE_*, bits 2-4) |
+ *        PER_FACE_UP (bit 5: the count takes face-up cards only).
  *   s0 = amount, signed (non-zero). filter = the step's filter index (the monsters changed; the counted cards with PER).
+ * PER_LEVEL: the amount is multiplied by each matched monster's own printed Level (SCAN only; no PER, no THIS_CARD).
+ * EQUIPPED: the target is the monster the source Equip Spell is linked to (dynamic_equip.c); no who, filter or THIS_CARD.
  * SCAN: a continuous delta, rebuilt by every permanent scan (PERMANENT entries only). LASTING: a one-shot delta that stays on
  * the monster's cell until it leaves the field (ClearZone). */
 #define EFFECT_STAT_DELTA_ATK        0x01
@@ -129,8 +133,11 @@ enum EffectPosition {
 #define EFFECT_STAT_DELTA_LASTING    0x04
 #define EFFECT_STAT_DELTA_THIS_CARD  0x08
 #define EFFECT_STAT_DELTA_PER        0x10
+#define EFFECT_STAT_DELTA_PER_LEVEL  0x20
+#define EFFECT_STAT_DELTA_EQUIPPED   0x40
 #define EFFECT_STAT_DELTA_PER_ZONE_SHIFT 2
 #define EFFECT_STAT_DELTA_PER_WHO_MASK   0x03
+#define EFFECT_STAT_DELTA_PER_FACE_UP    0x20
 /* The largest |amount| the manifest may give (the generator); a PER total is clamped to s16 when it is stored (effect_stat_delta.c). */
 #define EFFECT_STAT_DELTA_AMOUNT_MAX 5000
 

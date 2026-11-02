@@ -2328,6 +2328,32 @@
         "entry": "ACTIVATE",
         "note": "PG8: Pay 1000 LP (SK_REQUIRE lp_min 1000, opp_hand_min 1; SK_CHANGE_LP SELF -1000). The opponent discards 1 random card (SK_DISCARD who OPP, random), then, if it still holds a card, 1 card of the picker's choice (SK_DISCARD who OPP, pick, picker OPP): a human opponent picks from its own hand with the cursor (asked again after a cancel, the discard is mandatory); an AI opponent discards its least valuable card (AutoDiscardZone: the first non-monster, else the lowest ATK monster). The second step has no effect with an empty hand: the gate checks the board before the run, and an empty hand is NO_TARGET, which does not stop the row. PG9: the LP cost and its lp_min are marked cost, so Spell Economics waives both (as CONFISCATION)."
       }
+    ],
+    "BURDEN_OF_THE_MIGHTY": [
+      {
+        "entry": "PERMANENT",
+        "note": "PG10: While this card is face-up on the field: one SCAN SK_STAT_DELTA step, stat ATK, amount -100, who OPP, per_level true (each matched monster loses 100 x its own card-data Level; a monster with no Level loses 0), filter card_kind MONSTER with face_up_only. Re-applied by every permanent scan. The legacy stat hook (ApplyBurdenOfTheMightyStatForZone) and spell_effects/burden_of_the_mighty.c are removed. Burden's popup is not shown on activation (a PERMANENT row has no SHOW_TEXT)."
+      }
+    ],
+    "UNITED_WE_STAND": [
+      {
+        "entry": "ACTIVATE",
+        "note": "PG10: SK_EQUIP stat_row (no stages, no rules; who SELF, pick: the player chooses a face-up monster, the AI the first one). The link is the Equip link (dynamic_equip.c); the stats come from the PERMANENT row."
+      },
+      {
+        "entry": "PERMANENT",
+        "note": "PG10: one SCAN SK_STAT_DELTA step, stat BOTH, amount 800, equipped true (the monster the link names; a face-down target gets nothing), per {who SELF, zone MONSTERS, face_up_only true}: 800 ATK and DEF for each face-up monster you control, the equipped one included. Re-applied by every permanent scan."
+      }
+    ],
+    "MAGE_POWER": [
+      {
+        "entry": "ACTIVATE",
+        "note": "PG10: SK_EQUIP stat_row (no stages, no rules), as United We Stand."
+      },
+      {
+        "entry": "PERMANENT",
+        "note": "PG10: one SCAN SK_STAT_DELTA step, stat BOTH, amount 500, equipped true, per {who SELF, zone SPELL_TRAP}: 500 ATK and DEF for each Spell/Trap card you control, Set cards and Mage Power itself included (the backrow row; a Field Spell in the Spell/Trap cells is counted as a Spell card, read from the code and not verified on screen)."
+      }
     ]
   }
 }
