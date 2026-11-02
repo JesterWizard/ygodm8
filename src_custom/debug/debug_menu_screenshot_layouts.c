@@ -2860,3 +2860,184 @@ const struct TimedDuelLayout sScreenshotLayout_PG11Copycat APPEND_RODATA = {
   4,
   CARD_NONE,
 };
+
+/* PG12 OBNOXIOUS CELTIC GUARDIAN (--layout 106): the opponent's Celtic Guardian (1400 ATK, row 1) is attacked by the player's
+ * Dark Magician (2500, row 2). The 1900+ rule keeps the Celtic on the field. The battle damage is still 2500 - 1400 = 1100, so the
+ * opponent's LP is 6900. Input: cursor on Dark Magician, A (attack menu), A (attack), A (target). */
+const struct TimedDuelLayout sScreenshotLayout_PG12CelticGuardianAttacked APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(OBNOXIOUS_CELTIC_GUARDIAN), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(DARK_MAGICIAN), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+};
+
+/* PG12 KISHIDO SPIRIT (--layout 107): the player's Continuous Spell Kishido Spirit (row 3) is face-up. Both Celtic Guardians are
+ * 1400 ATK. The player's Celtic (row 2) attacks the opponent's (row 1): the equal-ATK battle destroys only the opponent's
+ * Celtic, and the player's Celtic survives. No battle damage (equal ATK). Input: as layout 106, attacking the Celtic in row 1. */
+const struct TimedDuelLayout sScreenshotLayout_PG12KishidoSpiritEqualAtk APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(OBNOXIOUS_CELTIC_GUARDIAN), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(OBNOXIOUS_CELTIC_GUARDIAN), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_FACEUP(KISHIDO_SPIRIT), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+};
+
+/* PG12 PIRANHA ARMY (--layout 108): the player's Piranha Army (800 ATK, row 2) attacks directly into an empty opponent field.
+ * The direct damage is doubled: 1600, so the opponent's LP is 6400 (8000 without the rule). Input: attack directly. */
+const struct TimedDuelLayout sScreenshotLayout_PG12PiranhaArmyDirect APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(PIRANHA_ARMY), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+};
+
+/* PG12 THE SANCTUARY IN THE SKY (--layout 109): the player has The Sanctuary in the Sky in hand (A on it, Activate). Dark Magician
+ * (2500, player row 2) attacks the opponent's Happy Lover (800 ATK, a FAIRY, row 1). Without the Sanctuary the opponent takes 1700
+ * (LP 6300). With it, the Fairy's controller takes 0: the opponent's LP stays 8000. */
+const struct TimedDuelLayout sScreenshotLayout_PG12SanctuaryFairyBattle APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(HAPPY_LOVER), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(DARK_MAGICIAN), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_FACEUP(THE_SANCTUARY_IN_THE_SKY), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+};
+
+/* PG12 GRAVEKEEPER'S VASSAL (--layout 110): the player's Vassal (700 ATK, row 2) attacks directly. Its battle damage is effect
+ * damage: the opponent's LP falls by 700 (7300). Robbin Goblin is set in the player's backrow (row 3): a battle-damage trap would
+ * prompt on battle damage, and a prompt does not come up here (the trap does not fire). The opponent holds one card (Kuriboh) to
+ * show a discard would happen. */
+const struct TimedDuelLayout sScreenshotLayout_PG12GravekeepersVassalDirect APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(GRAVEKEEPERS_VASSAL), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_SET(ROBBIN_GOBLIN), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_FACEUP(KURIBOH), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+};
+
+/* PG12 BARRIER STATUE OF THE STORMWINDS, NON-WIND (--layout 111): Barrier Statue (WIND, 1000 ATK, row 2) is face-up. Monster Reborn
+ * (hand) can revive the opponent's graveyard Dark Magician (DARK, not WIND; Monster Reborn revives from the inactive duelist's graveyard): the
+ * Special Summon is refused, so no monster appears in the player's row. Input: A on Monster Reborn, Activate; pick the only target. */
+const struct TimedDuelLayout sScreenshotLayout_PG12BarrierStatueNonWind APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(BARRIER_STATUE_OF_THE_STORMWINDS), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_FACEUP(MONSTER_REBORN), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { DARK_MAGICIAN },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+};
+
+/* PG12 BARRIER STATUE OF THE STORMWINDS, WIND (--layout 112): as layout 111, but the opponent's graveyard holds Harpie Lady (WIND).
+ * The Special Summon is allowed: Harpie Lady appears in the player's monster row. */
+const struct TimedDuelLayout sScreenshotLayout_PG12BarrierStatueWind APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(BARRIER_STATUE_OF_THE_STORMWINDS), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_FACEUP(MONSTER_REBORN), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { HARPIE_LADY },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+};

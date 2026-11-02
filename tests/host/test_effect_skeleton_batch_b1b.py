@@ -267,7 +267,7 @@ class B1bRegistryTests(unittest.TestCase):
             self.assertEqual(self.flags.get(card), [flag], msg=card)
 
     def test_rule_row_is_in_the_rule_table_and_the_count_is_nine(self):
-        self.assertIn("  { SPIRIT_REAPER, EFFECT_RULE_CANNOT_BE_DESTROYED_BY_BATTLE, 0 },", self.text)
+        self.assertIn("  { SPIRIT_REAPER, EFFECT_RULE_CANNOT_BE_DESTROYED_BY_BATTLE, 0, 0 },", self.text)
         self.assertEqual(define_value(self.text, "EFFECT_RULE_ROW_COUNT"), len(rule_rows(self.text)))
         self.assertNotIn("SPIRIT_REAPER,\n    EFFECT_KIND", self.text)
 

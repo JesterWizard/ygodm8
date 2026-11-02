@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `841` effects
+- `837` effects
 
 ## Tally
 
@@ -101,10 +101,8 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `permanent_effects` | `Kaiser Sea Horse` | `src_custom/permanent_effects/kaiser_sea_horse.c` |
 | `permanent_effects` | `Maha Vailo` | `src_custom/permanent_effects/maha_vailo.c` |
 | `battle_effects` | `Shinato King of A Higher Plane` | `src_custom/battle_effects/shinato_king_of_a_higher_plane.c` |
-| `battle_effects` | `Obnoxious Celtic Guardian` | `src_custom/battle_effects/obnoxious_celtic_guardian.c` |
 | `battle_effects` | `The Unhappy Maiden` | `src_custom/battle_effects/the_unhappy_maiden.c` |
 | `battle_effects` | `Yata Garasu` | `src_custom/battle_effects/yata_garasu.c` |
-| `battle_effects` | `Piranha Army` | `src_custom/battle_effects/piranha_army.c` |
 | `card_passives` | `Blue-Eyes Chaos Max Dragon` | `src_custom/card_passives/blue_eyes_chaos_max_dragon.c` |
 | `card_passives` | `Tyrant Dragon` | `src_custom/card_passives/tyrant_dragon.c` |
 | `permanent_effects` | `Blue-Eyes Shining Dragon` | `src_custom/permanent_effects/blue_eyes_shining_dragon.c` |
@@ -620,7 +618,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Arcana Knight Joker` | `src_custom/activated_effects/arcana_knight_joker.c` |
 | `spell_effects` | `Arcane Barrier` | `src_custom/spell_effects/arcane_barrier.c` |
 | `activated_effects` | `Babycerasaurus` | `src_custom/activated_effects/babycerasaurus.c` |
-| `activated_effects` | `Barrier Statue Of The Stormwinds` | `src_custom/activated_effects/barrier_statue_of_the_stormwinds.c` |
 | `spell_effects` | `Big Evolution Pill` | `src_custom/spell_effects/big_evolution_pill.c` |
 | `activated_effects` | `Black Winged Dragon` | `src_custom/activated_effects/black_winged_dragon.c` |
 | `activated_effects` | `Beast Machine King Barbaros Ur` | `src_custom/activated_effects/beast_machine_king_barbaros_ur.c` |
@@ -762,7 +759,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Gravekeepers Spiritualist` | `src_custom/activated_effects/gravekeepers_spiritualist.c` |
 | `spell_effects` | `Gravekeepers Stele` | `src_custom/spell_effects/gravekeepers_stele.c` |
 | `trap_effects` | `Gravekeepers Trap` | `src_custom/trap_effects/gravekeepers_trap.c` |
-| `activated_effects` | `Gravekeepers Vassal` | `src_custom/activated_effects/gravekeepers_vassal.c` |
 | `trap_effects` | `Half Counter` | `src_custom/trap_effects/half_counter.c` |
 | `trap_effects` | `Imperial Tombs Of Necrovalley` | `src_custom/trap_effects/imperial_tombs_of_necrovalley.c` |
 | `trap_effects` | `Infinite Impermanence` | `src_custom/trap_effects/infinite_impermanence.c` |

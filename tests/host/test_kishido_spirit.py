@@ -49,7 +49,7 @@ class KishidoSpiritTests(unittest.TestCase):
     def test_battle_protection_via_destroy_api(self):
         helpers = DUEL_HELPERS.read_text()
         damage = BATTLE_DAMAGE.read_text()
-        self.assertIn("IsKishidoSpiritActiveForDuelist", helpers)
+        self.assertIn("Effect_GlobalRuleOfDuelist(EFFECT_RULE_BATTLE_IMMUNE_EQUAL_ATK", helpers)
         self.assertIn("CanMonsterBeDestroyedByBattle", helpers)
         self.assertIn("Duel_ApplyBattleDestroyProtection", helpers)
         self.assertIn("Duel_ApplyBattleDestroyProtection();", damage)

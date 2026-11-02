@@ -76,7 +76,7 @@ class TestManifestRows(unittest.TestCase):
     def test_generated_registry_has_each_row(self):
         text = _read(REGISTRY_INC)
         for card, flag in PG5_ROWS:
-            self.assertIn(f"{{ {card}, EFFECT_RULE_{flag}, 0 }},", text, msg=card)
+            self.assertIn(f"{{ {card}, EFFECT_RULE_{flag}, 0, 0 }},", text, msg=card)
 
     def test_popup_text_is_the_approved_text(self):
         manifest = json.loads(_read(CARD_MANIFEST))

@@ -455,8 +455,6 @@ unsigned char CanActivateARCANA_KNIGHT_JOKER(void);
 void ActivateARCANA_KNIGHT_JOKEREffect(void);
 unsigned char CanActivateBABYCERASAURUS(void);
 void ActivateBABYCERASAURUSEffect(void);
-unsigned char CanActivateBARRIER_STATUE_OF_THE_STORMWINDS(void);
-void ActivateBARRIER_STATUE_OF_THE_STORMWINDSEffect(void);
 unsigned char CanActivateBLACK_WINGED_DRAGON(void);
 void ActivateBLACK_WINGED_DRAGONEffect(void);
 unsigned char CanActivateBEAST_MACHINE_KING_BARBAROS_UR(void);
@@ -627,8 +625,6 @@ unsigned char CanActivateGRAVEKEEPERS_SHAMAN(void);
 void ActivateGRAVEKEEPERS_SHAMANEffect(void);
 unsigned char CanActivateGRAVEKEEPERS_SPIRITUALIST(void);
 void ActivateGRAVEKEEPERS_SPIRITUALISTEffect(void);
-unsigned char CanActivateGRAVEKEEPERS_VASSAL(void);
-void ActivateGRAVEKEEPERS_VASSALEffect(void);
 unsigned char CanActivateHELIOS_DUO_MEGISTUS(void);
 void ActivateHELIOS_DUO_MEGISTUSEffect(void);
 unsigned char CanActivateHELIOS_THE_PRIMORDIAL_SUN(void);
@@ -2274,10 +2270,6 @@ FAILED:
     ActivateBABYCERASAURUSEffect();
     return;
   }
-  if (gMonEffect.id == BARRIER_STATUE_OF_THE_STORMWINDS) {
-    ActivateBARRIER_STATUE_OF_THE_STORMWINDSEffect();
-    return;
-  }
   if (gMonEffect.id == BLACK_WINGED_DRAGON) {
     ActivateBLACK_WINGED_DRAGONEffect();
     return;
@@ -2619,10 +2611,6 @@ FAILED:
   }
   if (gMonEffect.id == GRAVEKEEPERS_SPIRITUALIST) {
     ActivateGRAVEKEEPERS_SPIRITUALISTEffect();
-    return;
-  }
-  if (gMonEffect.id == GRAVEKEEPERS_VASSAL) {
-    ActivateGRAVEKEEPERS_VASSALEffect();
     return;
   }
   if (gMonEffect.id == HELIOS_DUO_MEGISTUS) {

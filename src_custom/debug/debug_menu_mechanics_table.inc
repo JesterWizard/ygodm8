@@ -208,3 +208,17 @@
                            sShot_Title_PG11Riryoku, NULL, NULL, CARD_NONE)
   MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG11Copycat, DUELIST_TRISTAN_092,
                            sShot_Title_PG11Copycat, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG12CelticGuardianAttacked, DUELIST_TRISTAN_092,
+                           sShot_Title_PG12CelticGuardianAttacked, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG12KishidoSpiritEqualAtk, DUELIST_TRISTAN_092,
+                           sShot_Title_PG12KishidoSpiritEqualAtk, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG12PiranhaArmyDirect, DUELIST_TRISTAN_092,
+                           sShot_Title_PG12PiranhaArmyDirect, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG12SanctuaryFairyBattle, DUELIST_TRISTAN_092,
+                           sShot_Title_PG12SanctuaryFairyBattle, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG12GravekeepersVassalDirect, DUELIST_TRISTAN_092,
+                           sShot_Title_PG12GravekeepersVassalDirect, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG12BarrierStatueNonWind, DUELIST_TRISTAN_092,
+                           sShot_Title_PG12BarrierStatueNonWind, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG12BarrierStatueWind, DUELIST_TRISTAN_092,
+                           sShot_Title_PG12BarrierStatueWind, NULL, NULL, CARD_NONE)

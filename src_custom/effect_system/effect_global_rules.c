@@ -5,6 +5,8 @@
 #include "effect.h"
 #include "effect_global_rules.h"
 #include "imperial_order.h"
+#include "custom_field_spell.h"
+#include "constants/custom_field_spells.h"
 
 /* PG5 global RULE flags: the readers and the per-turn state of the five flags that a face-up card on the field gives
  * (NO_ATTACK_ON_SUMMON_TURN, OPP_NO_TRAPS_IN_BATTLE_PHASE, OPP_DRAW_ONLY_IN_DRAW_PHASE, NO_TRIBUTES,
@@ -36,10 +38,104 @@ static u8 RowHasGlobalRule(u8 fixedRow, u32 rule)
   return FALSE;
 }
 
+/* PG12: a Field Spell is not on a zone (its activation sets gActiveCustomFieldSpellId and it goes to the Graveyard), so the
+ * zone readers cannot see it. Each Field Spell that carries RULE flags is a case here (custom id -> card id); the active one
+ * counts as a source for the both-players readers (Effect_GlobalRuleActive, Effect_GlobalRuleParam*). The card's own RULE
+ * row decides the flags and the param (Effect_CardHasRule, Effect_CardRuleParam). A switch, not a table: agbcc drops
+ * const data outside .text. */
+static u16 ActiveFieldSpellRuleCard(void)
+{
+  switch (gActiveCustomFieldSpellId) {
+  case CUSTOM_FIELD_SPELL_SANCTUARY_IN_THE_SKY:
+    return THE_SANCTUARY_IN_THE_SKY;
+  default:
+    return CARD_NONE;
+  }
+}
+
+/* TRUE if the active Field Spell gives the rule (not negated by Imperial Order, like a face-up Spell). */
+static u8 FieldSpellGivesGlobalRule(u32 rule)
+{
+  u16 cardId = ActiveFieldSpellRuleCard();
+
+  if (cardId == CARD_NONE)
+    return FALSE;
+  if (IsImperialOrderNegatingSpell(cardId))
+    return FALSE;
+  return Effect_CardHasRule(cardId, rule);
+}
+
 u8 Effect_GlobalRuleActive(u32 rule)
 {
   return RowHasGlobalRule(OPPONENT_BACKROW, rule) || RowHasGlobalRule(OPPONENT_MONSTER_ROW, rule)
-      || RowHasGlobalRule(PLAYER_MONSTER_ROW, rule) || RowHasGlobalRule(PLAYER_BACKROW, rule);
+      || RowHasGlobalRule(PLAYER_MONSTER_ROW, rule) || RowHasGlobalRule(PLAYER_BACKROW, rule)
+      || FieldSpellGivesGlobalRule(rule);
+}
+
+/* PG12 param readers. A zone source counts as in the global readers (face-up, its "while" holds, not negated); the value
+ * is the card's RULE param. wantMatch: param == value; otherwise param != value. */
+static u8 ZoneParamHit(const struct DuelCard *zone, u32 rule, u16 value, u8 wantMatch)
+{
+  u16 param;
+
+  if (!GlobalRuleSourceCounts(zone) || !Effect_ZoneHasRule(zone, rule))
+    return FALSE;
+  param = Effect_CardRuleParam(zone->id);
+  return wantMatch ? (param == value) : (param != value);
+}
+
+static u8 RowParamHit(u8 fixedRow, u32 rule, u16 value, u8 wantMatch)
+{
+  u8 col;
+
+  for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
+    if (ZoneParamHit(gFixedZones[fixedRow][col], rule, value, wantMatch))
+      return TRUE;
+  }
+  return FALSE;
+}
+
+static u8 FieldSpellParamHit(u32 rule, u16 value, u8 wantMatch)
+{
+  u16 cardId = ActiveFieldSpellRuleCard();
+  u16 param;
+
+  if (!FieldSpellGivesGlobalRule(rule))
+    return FALSE;
+  param = Effect_CardRuleParam(cardId);
+  return wantMatch ? (param == value) : (param != value);
+}
+
+u8 Effect_GlobalRuleParamMatch(u32 rule, u16 value)
+{
+  return RowParamHit(OPPONENT_BACKROW, rule, value, TRUE) || RowParamHit(OPPONENT_MONSTER_ROW, rule, value, TRUE)
+      || RowParamHit(PLAYER_MONSTER_ROW, rule, value, TRUE) || RowParamHit(PLAYER_BACKROW, rule, value, TRUE)
+      || FieldSpellParamHit(rule, value, TRUE);
+}
+
+u8 Effect_GlobalRuleParamMismatch(u32 rule, u16 value)
+{
+  return RowParamHit(OPPONENT_BACKROW, rule, value, FALSE) || RowParamHit(OPPONENT_MONSTER_ROW, rule, value, FALSE)
+      || RowParamHit(PLAYER_MONSTER_ROW, rule, value, FALSE) || RowParamHit(PLAYER_BACKROW, rule, value, FALSE)
+      || FieldSpellParamHit(rule, value, FALSE);
+}
+
+u8 Effect_SpecialSummonBlockedByAttribute(u16 cardId)
+{
+  struct CardInfo saved;
+  u8 blocked;
+
+  if (cardId == CARD_NONE || GetTypeGroup(cardId) != TYPE_GROUP_MONSTER)
+    return FALSE;
+  if (!Effect_GlobalRuleActive(EFFECT_RULE_SS_ONLY_ATTRIBUTE))
+    return FALSE;
+
+  /* SetCardInfo fills the shared gCardInfo; the summon code reads it after this check, so keep the caller's copy. */
+  saved = gCardInfo;
+  SetCardInfo(cardId);
+  blocked = Effect_GlobalRuleParamMismatch(EFFECT_RULE_SS_ONLY_ATTRIBUTE, gCardInfo.attribute);
+  gCardInfo = saved;
+  return blocked;
 }
 
 /* PG9: the rule belongs to the duelist whose side holds the card (Spell Economics helps only its controller). */

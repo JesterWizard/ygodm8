@@ -40,7 +40,6 @@
 #include "tribute.h"
 #include "imperial_order.h"
 #include "royal_decree.h"
-#include "kishido_spirit.h"
 #include "harpies_pet_phantasmal_dragon.h"
 #include "light_of_destruction.h"
 #include "light_spiral.h"
@@ -103,7 +102,6 @@
 #include "on_summon_hooks.h"
 #include "arcana_force_coin.h"
 #include "junk_synchron.h"
-#include "barrier_statue_wind_lock.h"
 #include "card_name_overrides.h"
 #include "dark_magician_the_dragon_knight.h"
 #include "divine_serpent_geh.h"
@@ -379,7 +377,8 @@ u8 Duel_CardCannotBeSpecialSummoned(u16 cardId)
   if (Yubel_IsEvolutionForm(cardId) && gYubelOwnEffectSummon)
     return FALSE;
 
-  return cardId == DARK_DUST_SPIRIT || cardId == THE_TYRANT_NEPTUNE
+  return Effect_SpecialSummonBlockedByAttribute(cardId)
+      || cardId == DARK_DUST_SPIRIT || cardId == THE_TYRANT_NEPTUNE
       || cardId == BEAST_KING_BARBAROS
       || cardId == THE_BIG_SATURN || cardId == THE_SUPREMACY_SUN
       || cardId == THE_WICKED_DREADROOT || cardId == THE_WICKED_ERASER
@@ -396,7 +395,8 @@ u8 Duel_CardCannotBeSpecialSummoned(u16 cardId)
 
 u8 Duel_BlocksExtraDeckSpecialSummon(u16 cardId)
 {
-  if (ContactGate_BlocksExtraDeckSpecialSummon(cardId)
+  if (Effect_SpecialSummonBlockedByAttribute(cardId)
+      || ContactGate_BlocksExtraDeckSpecialSummon(cardId)
       || EvilAssault_BlocksExtraDeckSpecialSummon(cardId)
       || FusionDestiny_BlocksSpecialSummon(cardId)
       || GadgetBox_BlocksExtraDeckSpecialSummon(WhoseTurn(), cardId)
@@ -454,10 +454,6 @@ static enum DuelActionResult PlaceMonsterFromId(u8 turnDuelist, u16 monsterId, s
     return DUEL_ACTION_BLOCKED;
 
   if (SummonModeIsSpecial(opts.mode) && ArchlordKristya_BlocksSpecialSummon(monsterId))
-    return DUEL_ACTION_BLOCKED;
-
-  if (SummonModeIsSpecial(opts.mode)
-      && BarrierStatueOfTheStormwinds_BlocksSpecialSummon(monsterId))
     return DUEL_ACTION_BLOCKED;
 
   if (SummonModeIsSpecial(opts.mode)
@@ -2041,10 +2037,10 @@ static void ApplyKishidoSpiritEqualAtkProtection(void)
           sActionData.opponentCardAtkOrLifePointsMod))
     return;
 
-  if (IsKishidoSpiritActiveForDuelist(DUEL_PLAYER))
+  if (Effect_GlobalRuleOfDuelist(EFFECT_RULE_BATTLE_IMMUNE_EQUAL_ATK, DUEL_PLAYER))
     sActionData.flags &= ~1u;
 
-  if (IsKishidoSpiritActiveForDuelist(DUEL_OPPONENT))
+  if (Effect_GlobalRuleOfDuelist(EFFECT_RULE_BATTLE_IMMUNE_EQUAL_ATK, DUEL_OPPONENT))
     sActionData.flags &= ~2u;
 }
 

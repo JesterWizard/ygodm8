@@ -156,7 +156,7 @@ class TestGeneratedTables(unittest.TestCase):
         self.assertIn("#define EFFECT_GRANT_ROW_COUNT 8", self.scripts)  # V4 adds AMAZONESS_QUEEN; V2 adds EGYPTIAN_GOD_SLIME
 
     def test_rule_rows_for_the_new_flags(self):
-        self.assertIn("  { MARSHMALLON, EFFECT_RULE_CANNOT_BE_DESTROYED_BY_BATTLE, 0 },", self.registry)
+        self.assertIn("  { MARSHMALLON, EFFECT_RULE_CANNOT_BE_DESTROYED_BY_BATTLE, 0, 0 },", self.registry)
         self.assertEqual(define_value(self.registry, "EFFECT_RULE_ROW_COUNT"), len(rule_rows(self.registry)))
         self.assertNotIn("MAGICIANS_VALKYRIA, EFFECT_RULE_CANNOT_BE_ATTACKED", self.registry.split("sEffectRuleRows")[1][:400])
 

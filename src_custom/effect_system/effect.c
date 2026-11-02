@@ -980,6 +980,14 @@ u32 Effect_CardRules(u16 cardId)
   return row != NULL ? row->rules : 0;
 }
 
+/* PG12: the param of the RULE row (the value the flags with a value read: ATK, TYPE_*, ATTRIBUTE_*). 0 for no row. */
+u16 Effect_CardRuleParam(u16 cardId)
+{
+  const struct EffectRuleRow *row = RuleRowOfCard(cardId);
+
+  return row != NULL ? row->param : 0;
+}
+
 u8 Effect_CardHasRule(u16 cardId, u32 rule)
 {
   const struct EffectRuleRow *row = RuleRowOfCard(cardId);

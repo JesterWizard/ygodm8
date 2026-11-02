@@ -59,6 +59,10 @@ enum EffectRule {
   EFFECT_RULE_MUST_BE_ATTACKED = 1 << 13,           /* while face-up, the opponent's attacks must target it (a bound target, Duel_MonsterMayBeAttacked) */
   EFFECT_RULE_IMMUNE_TO_SPELLS = 1 << 14,           /* unaffected by any Spell Card (Spell effects skip it: skeleton candidates, legacy checks) while face-up */
   EFFECT_RULE_IMMUNE_TO_OPP_SPELLS = 1 << 15,       /* unaffected by the opponent's Spell Cards only (the Spell's fixed owner is not the zone's controller) while face-up */
+  /* PG12 battle and summon rules (u32 bits 22..27). Flags with a value read EffectRuleRow.param (see Effect_CardRuleParam). */
+  EFFECT_RULE_BATTLE_IMMUNE_VS_ATK_MIN = 1 << 22,   /* self; param = ATK: not destroyed by battle when the opposing battle monster's final ATK >= param (Obnoxious Celtic Guardian) */
+  EFFECT_RULE_DOUBLE_DIRECT_BATTLE_DAMAGE = 1 << 24, /* self: battle damage this monster inflicts by a direct attack is doubled (Piranha Army) */
+  EFFECT_RULE_BATTLE_DAMAGE_AS_EFFECT = 1 << 26,    /* self: battle damage this monster inflicts is effect damage (LP loss flagged EFFECT_EVENT_LP_EFFECT, no ON_BATTLE_DAMAGE) (Gravekeeper's Vassal) */
   EFFECT_RULE_NO_TRAPS = 1 << 10,                   /* global lock: while face-up, no OTHER Trap Card can be activated (both players), any card kind */
   EFFECT_RULE_NO_SPELLS = 1 << 11,                  /* global lock: while face-up, Spell Cards cannot be activated (both players), any card kind */
   /* PG5 global rules (u32 bits 16..20). Read by Effect_GlobalRuleActive / Effect_GlobalRuleAgainstDuelist (effect_global_rules.c);
@@ -69,6 +73,9 @@ enum EffectRule {
   EFFECT_RULE_NO_TRIBUTES = 1 << 19,                /* both players: no card can be Tributed (Mask of Restrict) */
   EFFECT_RULE_ONE_ATTACK_PER_BATTLE_PHASE = 1 << 20, /* both players: only one monster can attack each turn (The Dark Door) */
   EFFECT_RULE_NO_SPELL_LP_COST = 1 << 21,           /* the controller of the face-up card does not pay LP to activate Spells (Spell Economics); own side only */
+  EFFECT_RULE_BATTLE_IMMUNE_EQUAL_ATK = 1 << 23,    /* global, own side only: the controller's monsters are not destroyed by battle when both battle ATKs are equal (Kishido Spirit) */
+  EFFECT_RULE_BATTLE_DAMAGE_ZERO_FOR_TYPE = 1 << 25, /* global, both players; param = TYPE_*: battle damage to the controller of a monster of that type, from a battle involving it, is 0 (The Sanctuary in the Sky, a Field Spell) */
+  EFFECT_RULE_SS_ONLY_ATTRIBUTE = 1 << 27,          /* global, both players; param = ATTRIBUTE_*: no monster may be Special Summoned unless its attribute is param (Barrier Statue of the Stormwinds) */
 };
 
 /* "while" conditions (manifest "while" key, any scripts entry). sEffectWhileConds (generated, effect_registry.inc) holds
@@ -97,6 +104,7 @@ struct EffectRuleRow {
   u16 cardId;
   u32 rules;
   u8 whileCond;
+  u16 param; /* the value of the rules that take one (ATK, TYPE_*, ATTRIBUTE_*); 0 when none. Read by Effect_CardRuleParam. */
 };
 
 /* One row of sEffectGrantRows (generated): a face-up Spell or Trap cardId gives rules to the face-up monsters of who
@@ -238,6 +246,19 @@ u8 Effect_GlobalRuleAgainstDuelist(u32 rule, u8 victimFixedDuelist);
 /* TRUE if a face-up card on fixedDuelist's own side (monster or backrow, its "while" holds) has the global rule. A Spell that
  * Imperial Order negates does not count. Only the duelist's own cards count (NO_SPELL_LP_COST: "you do not pay"). */
 u8 Effect_GlobalRuleOfDuelist(u32 rule, u8 fixedDuelist);
+
+/* The param of cardId's RULE row (0 when it has no row or no param). */
+u16 Effect_CardRuleParam(u16 cardId);
+
+/* Param readers over the active global sources (the face-up cards of both sides whose "while" holds, and the active Field
+ * Spell): TRUE if some source with rule has param == value (Match), or param != value (Mismatch: the value breaks a
+ * requirement of one source). */
+u8 Effect_GlobalRuleParamMatch(u32 rule, u16 value);
+u8 Effect_GlobalRuleParamMismatch(u32 rule, u16 value);
+
+/* TRUE if a face-up global SS_ONLY_ATTRIBUTE source (both players) forbids cardId's Special Summon: a monster whose
+ * attribute is not the source's param. Duel_CardCannotBeSpecialSummoned and Duel_BlocksExtraDeckSpecialSummon read it. */
+u8 Effect_SpecialSummonBlockedByAttribute(u16 cardId);
 
 /* True if cardId has a registry row with EFFECT_FLAG_STAYS_ON_FIELD (a continuous skeleton spell or trap). */
 u8 Effect_CardStaysOnField(u16 cardId);

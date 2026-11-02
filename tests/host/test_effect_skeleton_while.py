@@ -134,8 +134,8 @@ class WhileTableTests(unittest.TestCase):
         self.assertIn(f"#define EFFECT_WHILE_COND_COUNT {len(self.table)}", text)
         field = self.index[("FIELD", "FIELD_UMI")]
         defense = self.index[("OPP_ONLY_DEFENSE", "0")]
-        self.assertIn(f"  {{ AMPHIBIOUS_BUGROTH_MK_3, EFFECT_RULE_DIRECT_ATTACK, {field} }},", text)
-        self.assertIn(f"  {{ BLACK_TYRANNO, EFFECT_RULE_DIRECT_ATTACK, {defense} }},", text)
+        self.assertIn(f"  {{ AMPHIBIOUS_BUGROTH_MK_3, EFFECT_RULE_DIRECT_ATTACK, {field}, 0 }},", text)
+        self.assertIn(f"  {{ BLACK_TYRANNO, EFFECT_RULE_DIRECT_ATTACK, {defense}, 0 }},", text)
         self.assertEqual(define_value(text, "EFFECT_RULE_ROW_COUNT"), len(rule_rows(text)))
 
     def test_generated_script_row_carries_the_dancing_fairy_index(self):
@@ -209,7 +209,7 @@ class WhileEngineTests(unittest.TestCase):
                      "EFFECT_WHILE_SELF_HAND_AND_BACKROW_EMPTY,", "EFFECT_WHILE_OPP_TURN,"):
             self.assertIn(kind, text)
         self.assertRegex(text, r"struct EffectWhileCond \{.*?u8 kind;.*?u8 pad;.*?u16 param;.*?\};")
-        self.assertIn("struct EffectRuleRow { u16 cardId; u32 rules; u8 whileCond; };", text)
+        self.assertRegex(text, r"struct EffectRuleRow \{\s*u16 cardId;\s*u32 rules;\s*u8 whileCond;\s*u16 param;[^}]*\};")
         self.assertIn("u8 Effect_WhileHolds(u8 condIndex, const struct DuelCard *ownerZone, u8 ownerController);", text)
 
     def test_script_struct_appends_whilecond_after_eventfilter(self):

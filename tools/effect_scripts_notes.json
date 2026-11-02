@@ -2378,6 +2378,42 @@
         "entry": "ACTIVATE",
         "note": "PG11: SK_STAT_COPY SWAP_ORIGINAL_ATK_DEF over every face-up monster on the field (who BOTH). Each monster's ATK becomes its original DEF and its DEF its original ATK, through UNTIL_EOT changes that end at the End Phase. Monsters summoned after the Spell resolves are not switched. The legacy flag swapped every monster's stats for the whole turn, including later summons."
       }
+    ],
+    "OBNOXIOUS_CELTIC_GUARDIAN": [
+      {
+        "entry": "RULE",
+        "note": "PG12: BATTLE_IMMUNE_VS_ATK_MIN with param 1900. Not destroyed by battle with a monster whose battle ATK is 1900 or more (ApplyBattleImmuneVsAtkMinProtection, battle_damage_hooks.c)."
+      }
+    ],
+    "KISHIDO_SPIRIT": [
+      {
+        "entry": "RULE",
+        "note": "PG12: BATTLE_IMMUNE_EQUAL_ATK (own side, global). Equal-ATK battles do not destroy the controller's monsters (ApplyKishidoSpiritEqualAtkProtection, duel_helpers.c). The Continuous Spell's activation stays in spell_effects/kishido_spirit.c."
+      }
+    ],
+    "PIRANHA_ARMY": [
+      {
+        "entry": "RULE",
+        "note": "PG12: DOUBLE_DIRECT_BATTLE_DAMAGE (self). The direct damage is applied a second time (ApplyDoubleDirectBattleDamage, battle_damage_hooks.c)."
+      }
+    ],
+    "THE_SANCTUARY_IN_THE_SKY": [
+      {
+        "entry": "RULE",
+        "note": "PG12: BATTLE_DAMAGE_ZERO_FOR_TYPE with param FAIRY (global, both players). The active Field Spell counts through ActiveFieldSpellRuleCard (effect_global_rules.c). Its field-spell activation stays in field_spell_effects/sanctuary_in_the_sky.c."
+      }
+    ],
+    "GRAVEKEEPERS_VASSAL": [
+      {
+        "entry": "RULE",
+        "note": "PG12: BATTLE_DAMAGE_AS_EFFECT (self). Its battle damage is an effect LP loss (ON_LP_LOSS, EFFECT_EVENT_LP_EFFECT), not ON_BATTLE_DAMAGE (EmitBattleDamageFor, battle_damage_hooks.c)."
+      }
+    ],
+    "BARRIER_STATUE_OF_THE_STORMWINDS": [
+      {
+        "entry": "RULE",
+        "note": "PG12: SS_ONLY_ATTRIBUTE with param WIND (global, both players). Read in Duel_CardCannotBeSpecialSummoned and Duel_BlocksExtraDeckSpecialSummon (duel_helpers.c)."
+      }
     ]
   }
 }

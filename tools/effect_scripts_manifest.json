@@ -1787,7 +1787,13 @@
     {"cardId": "SHIELD_AND_SWORD", "kind": "SPELL", "trigger": "ACTIVATE", "steps": [{"op": "SK_STAT_COPY", "mode": "SWAP_ORIGINAL_ATK_DEF", "who": "BOTH", "filter": {"card_kind": "MONSTER", "face_up_only": true}}]},
     {"cardId": "AMAZONESS_SPELLCASTER", "kind": "SPELL", "trigger": "ACTIVATE", "steps": [{"op": "SK_STAT_COPY", "mode": "SWAP_ORIGINAL_ATK_PICKED", "filter": {"card_kind": "MONSTER", "name_contains": "Amazoness"}}]},
     {"cardId": "RIRYOKU", "kind": "SPELL", "trigger": "ACTIVATE", "steps": [{"op": "SK_STAT_COPY", "mode": "HALVE_AND_GIVE"}]},
-    {"cardId": "COPYCAT", "trigger": "ON_SUMMON", "steps": [{"op": "SK_STAT_COPY", "mode": "TO_SELF"}]}
+    {"cardId": "COPYCAT", "trigger": "ON_SUMMON", "steps": [{"op": "SK_STAT_COPY", "mode": "TO_SELF"}]},
+    {"cardId": "OBNOXIOUS_CELTIC_GUARDIAN", "trigger": "RULE", "rules": ["BATTLE_IMMUNE_VS_ATK_MIN"], "param": 1900},
+    {"cardId": "KISHIDO_SPIRIT", "trigger": "RULE", "rules": ["BATTLE_IMMUNE_EQUAL_ATK"]},
+    {"cardId": "PIRANHA_ARMY", "trigger": "RULE", "rules": ["DOUBLE_DIRECT_BATTLE_DAMAGE"]},
+    {"cardId": "THE_SANCTUARY_IN_THE_SKY", "trigger": "RULE", "rules": ["BATTLE_DAMAGE_ZERO_FOR_TYPE"], "param": "FAIRY"},
+    {"cardId": "GRAVEKEEPERS_VASSAL", "trigger": "RULE", "rules": ["BATTLE_DAMAGE_AS_EFFECT"]},
+    {"cardId": "BARRIER_STATUE_OF_THE_STORMWINDS", "trigger": "RULE", "rules": ["SS_ONLY_ATTRIBUTE"], "param": "WIND"}
   ],
   "effects": [
     {"cardId": "CARD_NONE", "kind": "SPELL", "type": "CONTINUOUS", "code": "ON_DAMAGE_CALC",

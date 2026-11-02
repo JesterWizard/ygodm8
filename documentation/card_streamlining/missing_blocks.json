@@ -598,15 +598,6 @@
       "detail": "Trap places Deck card on top after pick"
     },
     {
-      "cardId": "BARRIER_STATUE_OF_THE_STORMWINDS",
-      "era": "pregx",
-      "primary": "LOCK_RULES",
-      "blocks": [
-        "LOCK_RULES"
-      ],
-      "detail": "Special Summon lock except WIND"
-    },
-    {
       "cardId": "BERSERK_GORILLA",
       "era": "pregx",
       "primary": "LOCK_RULES",
@@ -1027,15 +1018,6 @@
       "detail": "Spell trigger on each opp attack declaration"
     },
     {
-      "cardId": "GRAVEKEEPERS_VASSAL",
-      "era": "pregx",
-      "primary": "NEW:BATTLE_DAMAGE_AS_EFFECT",
-      "blocks": [
-        "NEW:BATTLE_DAMAGE_AS_EFFECT"
-      ],
-      "detail": "battle damage counts as effect damage"
-    },
-    {
       "cardId": "GRAVEKEEPERS_WATCHER",
       "era": "pregx",
       "primary": "HAND_TRIGGER",
@@ -1155,16 +1137,6 @@
         "REQUIRE_EXTRA"
       ],
       "detail": "summon lock comparing monster counts"
-    },
-    {
-      "cardId": "KISHIDO_SPIRIT",
-      "era": "pregx",
-      "primary": "PROTECTION_RULES",
-      "blocks": [
-        "PROTECTION_RULES",
-        "REQUIRE_EXTRA"
-      ],
-      "detail": "battle indestructible only if ATKs equal"
     },
     {
       "cardId": "KNIGHTS_TITLE",
@@ -1380,16 +1352,6 @@
       "detail": "DARK attribute OR FIEND type"
     },
     {
-      "cardId": "OBNOXIOUS_CELTIC_GUARDIAN",
-      "era": "pregx",
-      "primary": "PROTECTION_RULES",
-      "blocks": [
-        "PROTECTION_RULES",
-        "REQUIRE_EXTRA"
-      ],
-      "detail": "battle immunity only vs opp ATK 1900+"
-    },
-    {
       "cardId": "OJAMA_KING",
       "era": "pregx",
       "primary": "LOCK_RULES",
@@ -1416,17 +1378,6 @@
         "SPECIAL_SUMMON_OPTIONS"
       ],
       "detail": "one summon from hand or Deck"
-    },
-    {
-      "cardId": "PIRANHA_ARMY",
-      "era": "pregx",
-      "primary": "BATTLE_RULES",
-      "blocks": [
-        "BATTLE_RULES",
-        "FILTER_KEYS",
-        "NEW:LP_AMOUNT_FORMULA"
-      ],
-      "detail": "double battle damage; LP change by damage; direct-attack filter"
     },
     {
       "cardId": "POSSESSED_DARK_SOUL",
@@ -8050,6 +8001,66 @@
           "COPYCAT"
         ],
         "note": "SK_STAT_COPY TO_SELF (ON_SUMMON): the monster's ATK and DEF become one picked opposing monster's originals; LASTING, so it stays until the monster leaves the field."
+      },
+      {
+        "block": "RULE_BATTLE_IMMUNE_VS_ATK_MIN",
+        "commit": "PG12",
+        "cards_converted": [
+          "OBNOXIOUS_CELTIC_GUARDIAN"
+        ],
+        "known_gaps": [
+          "Self RULE with a param (ATK 1900). Reads the opposing monster's final ATK from the battle action only."
+        ]
+      },
+      {
+        "block": "RULE_BATTLE_IMMUNE_EQUAL_ATK",
+        "commit": "PG12",
+        "cards_converted": [
+          "KISHIDO_SPIRIT"
+        ],
+        "known_gaps": [
+          "Own-side global RULE; compares the two battle ATKs (action ids 1, 2, 3, 5 only, as the legacy code did)."
+        ]
+      },
+      {
+        "block": "RULE_DOUBLE_DIRECT_BATTLE_DAMAGE",
+        "commit": "PG12",
+        "cards_converted": [
+          "PIRANHA_ARMY"
+        ],
+        "known_gaps": [
+          "Second application of the direct damage (legacy mechanism), not a single 2x application."
+        ]
+      },
+      {
+        "block": "RULE_BATTLE_DAMAGE_ZERO_FOR_TYPE",
+        "commit": "PG12",
+        "cards_converted": [
+          "THE_SANCTUARY_IN_THE_SKY"
+        ],
+        "known_gaps": [
+          "Field Spell source through ActiveFieldSpellRuleCard (a switch in effect_global_rules.c): a new Field Spell with RULE flags adds a case there."
+        ]
+      },
+      {
+        "block": "RULE_BATTLE_DAMAGE_AS_EFFECT",
+        "commit": "PG12",
+        "cards_converted": [
+          "GRAVEKEEPERS_VASSAL"
+        ],
+        "known_gaps": [
+          "Battle damage becomes ON_LP_LOSS with EFFECT_EVENT_LP_EFFECT and no ON_BATTLE_DAMAGE. The Vassal's damage to a side with no monster is handled the same way."
+        ]
+      },
+      {
+        "block": "RULE_SS_ONLY_ATTRIBUTE",
+        "commit": "PG12",
+        "cards_converted": [
+          "BARRIER_STATUE_OF_THE_STORMWINDS"
+        ],
+        "known_gaps": [
+          "Read in Duel_CardCannotBeSpecialSummoned and Duel_BlocksExtraDeckSpecialSummon, wider than the legacy check at PlaceMonsterFromId (card-effect and Extra Deck summons are blocked too)."
+        ]
       }
     ],
     "converted": [

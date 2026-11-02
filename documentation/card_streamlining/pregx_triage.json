@@ -81,11 +81,11 @@
   },
   {
     "const": "BARRIER_STATUE_OF_THE_STORMWINDS",
-    "status": "BLOCKED",
-    "batch": null,
-    "commit": null,
-    "missing": "SUMMON_LOCK_ATTRIBUTE: no RULE flag or global lock stops every Special Summon except WIND monsters while this card is face-up.",
-    "deviation": null
+    "status": "CONVERTED",
+    "batch": "PG12",
+    "commit": "PG12",
+    "missing": null,
+    "deviation": "Applies to every Special Summon that asks Duel_CardCannotBeSpecialSummoned or Duel_BlocksExtraDeckSpecialSummon, so card-effect and Extra Deck summons are blocked too (wider than the legacy PlaceMonsterFromId check)."
   },
   {
     "const": "BATTLE_FOOTBALLER",
@@ -361,11 +361,11 @@
   },
   {
     "const": "GRAVEKEEPERS_VASSAL",
-    "status": "BLOCKED",
-    "batch": null,
-    "commit": null,
-    "missing": "RULE_EFFECT_DAMAGE_FROM_BATTLE: no zone rule makes battle damage count as effect damage; the damage model has no battle/effect class (gravekeepers_vassal.c is a stub).",
-    "deviation": null
+    "status": "CONVERTED",
+    "batch": "PG12",
+    "commit": "PG12",
+    "missing": null,
+    "deviation": "Its battle damage is an effect loss (ON_LP_LOSS with EFFECT_EVENT_LP_EFFECT, TRAP_ON_DAMAGE_TAKEN) and fires no ON_BATTLE_DAMAGE; the LP loss is unchanged."
   },
   {
     "const": "GRAVEKEEPERS_WATCHER",
@@ -625,11 +625,11 @@
   },
   {
     "const": "OBNOXIOUS_CELTIC_GUARDIAN",
-    "status": "BLOCKED",
-    "batch": null,
-    "commit": null,
-    "missing": "CONDITIONAL_BATTLE_IMMUNITY: CANNOT_BE_DESTROYED_BY_BATTLE is unconditional, and no flag or gate tests the opposing monster's ATK (1900 or more); the plain flag would make the card immune to every battle.",
-    "deviation": null
+    "status": "CONVERTED",
+    "batch": "PG12",
+    "commit": "PG12",
+    "missing": null,
+    "deviation": "The 1900 ATK test reads the opposing monster's final ATK in the battle (its RULE param is 1900). Immune only to monsters at or above the param."
   },
   {
     "const": "OJAMA_KING",
@@ -649,11 +649,11 @@
   },
   {
     "const": "PIRANHA_ARMY",
-    "status": "BLOCKED",
-    "batch": null,
-    "commit": null,
-    "missing": "BATTLE_DAMAGE_DOUBLE: no damage-modifier flag, and no op changes LP by the battle damage just dealt (LAST_CARD uses base stats, not the damage); ON_BATTLE_DAMAGE also has no direct-attack filter.",
-    "deviation": null
+    "status": "CONVERTED",
+    "batch": "PG12",
+    "commit": "PG12",
+    "missing": null,
+    "deviation": "The doubling is a second application of the same direct damage (legacy mechanism), so ON_BATTLE_DAMAGE and the LP loss see the doubled amount once. Direct attacks only."
   },
   {
     "const": "POSSESSED_DARK_SOUL",
@@ -1177,11 +1177,11 @@
   },
   {
     "const": "KISHIDO_SPIRIT",
-    "status": "BLOCKED",
-    "batch": null,
-    "commit": null,
-    "missing": "CONDITIONAL_BATTLE_INDESTRUCTIBLE: CANNOT_BE_DESTROYED_BY_BATTLE is unconditional, and the text needs 'only if the ATKs are equal' (a field-wide ATK comparison).",
-    "deviation": null
+    "status": "CONVERTED",
+    "batch": "PG12",
+    "commit": "PG12",
+    "missing": null,
+    "deviation": "Applies to every monster-vs-monster battle of the controller's side with equal ATK (legacy behaviour kept); read through the BATTLE_IMMUNE_EQUAL_ATK RULE row (own side); Imperial Order negation applies."
   },
   {
     "const": "KNIGHTS_TITLE",
@@ -1441,11 +1441,11 @@
   },
   {
     "const": "THE_SANCTUARY_IN_THE_SKY",
-    "status": "BLOCKED",
-    "batch": null,
-    "commit": null,
-    "missing": "BATTLE_DAMAGE_PREVENT_BY_TYPE: no rule makes battle damage to the controller of a given monster type become 0.",
-    "deviation": null
+    "status": "CONVERTED",
+    "batch": "PG12",
+    "commit": "PG12",
+    "missing": null,
+    "deviation": "Field Spell source: the active Sanctuary is read through ActiveFieldSpellRuleCard (effect_global_rules.c); the Fairy must be the damaged side's monster (legacy)."
   },
   {
     "const": "THE_SHALLOW_GRAVE",

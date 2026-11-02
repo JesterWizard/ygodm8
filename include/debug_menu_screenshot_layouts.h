@@ -107,5 +107,12 @@ extern const struct TimedDuelLayout sScreenshotLayout_PG11ShieldAndSword;
 extern const struct TimedDuelLayout sScreenshotLayout_PG11AmazonessSpellcaster;
 extern const struct TimedDuelLayout sScreenshotLayout_PG11Riryoku;
 extern const struct TimedDuelLayout sScreenshotLayout_PG11Copycat;
+extern const struct TimedDuelLayout sScreenshotLayout_PG12CelticGuardianAttacked;
+extern const struct TimedDuelLayout sScreenshotLayout_PG12KishidoSpiritEqualAtk;
+extern const struct TimedDuelLayout sScreenshotLayout_PG12PiranhaArmyDirect;
+extern const struct TimedDuelLayout sScreenshotLayout_PG12SanctuaryFairyBattle;
+extern const struct TimedDuelLayout sScreenshotLayout_PG12GravekeepersVassalDirect;
+extern const struct TimedDuelLayout sScreenshotLayout_PG12BarrierStatueNonWind;
+extern const struct TimedDuelLayout sScreenshotLayout_PG12BarrierStatueWind;
 
 #endif // GUARD_DEBUG_MENU_SCREENSHOT_LAYOUTS_H

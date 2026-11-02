@@ -104,7 +104,7 @@ class LegacyRemovedTests(unittest.TestCase):
 class GeneratedAndTallyTests(unittest.TestCase):
     def test_registry_has_the_piercing_rule_row(self):
         text = _read(REGISTRY_INC)
-        self.assertIn("  { MAD_SWORD_BEAST, EFFECT_RULE_PIERCING, 0 },", text)
+        self.assertIn("  { MAD_SWORD_BEAST, EFFECT_RULE_PIERCING, 0, 0 },", text)
         self.assertEqual(text.count("MAD_SWORD_BEAST"), 1, "only the sEffectRuleRows row may name the card")
         self.assertEqual(define_value(text, "EFFECT_RULE_ROW_COUNT"), len(rule_rows(text)))
 

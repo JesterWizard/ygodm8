@@ -3,13 +3,13 @@
 #include "configs/runtime.h"
 #include "card_passives.h"
 #include "duel_helpers.h"
+#include "effect.h"
 #include "effect_events.h"
 #include "card.h"
 #include "elemental_hero_flash.h"
 #include "graveyard_effects.h"
 #include "the_unhappy_maiden.h"
 #include "yata_garasu.h"
-#include "piranha_army.h"
 #include "vampire_baby.h"
 #include "light_barrier.h"
 #include "hyper_hammerhead.h"
@@ -130,14 +130,16 @@ struct StoneUnk2023E80 {
 extern struct StoneUnk2023E80 sActionData;
 
 void ApplyShinatoKingOfAHigherPlaneBattleEffect(void);
-void ApplyObnoxiousCelticGuardianBattleProtection(void);
 
-static void ApplySanctuaryInTheSkyBattleDamageProtection(void)
+/* PG12 BATTLE_DAMAGE_ZERO_FOR_TYPE (both players; param = TYPE_*): battle damage to the controller of a monster of the
+ * param type, from a battle involving that monster, becomes 0. The source is any active global row (The Sanctuary in the
+ * Sky is a Field Spell, read through effect_global_rules.c). Restores the LP the battle took. */
+static void ApplyBattleDamageZeroForTypeProtection(void)
 {
   u16 playerDamage;
   u16 opponentDamage;
 
-  if (gActiveCustomFieldSpellId != CUSTOM_FIELD_SPELL_SANCTUARY_IN_THE_SKY)
+  if (!Effect_GlobalRuleActive(EFFECT_RULE_BATTLE_DAMAGE_ZERO_FOR_TYPE))
     return;
   if (sActionData.id != 1 && sActionData.id != 2 && sActionData.id != 5 && sActionData.id != 6)
     return;
@@ -147,7 +149,7 @@ static void ApplySanctuaryInTheSkyBattleDamageProtection(void)
 
   if (playerDamage > 0 && sActionData.playerCardId != CARD_NONE) {
     SetCardInfo(sActionData.playerCardId);
-    if (gCardInfo.type == TYPE_FAIRY) {
+    if (Effect_GlobalRuleParamMatch(EFFECT_RULE_BATTLE_DAMAGE_ZERO_FOR_TYPE, gCardInfo.type)) {
       gDuelLifePoints[DUEL_PLAYER] = gUnk2023EA0.unk0[0].initialLifePoints;
       gUnk2023EA0.unk0[0].lifePointsAfterDamage = gDuelLifePoints[DUEL_PLAYER];
       if (opponentDamage == 0 && playerDamage >= gDuelLifePoints[DUEL_OPPONENT])
@@ -157,7 +159,7 @@ static void ApplySanctuaryInTheSkyBattleDamageProtection(void)
 
   if (opponentDamage > 0 && sActionData.opponentCardId != CARD_NONE) {
     SetCardInfo(sActionData.opponentCardId);
-    if (gCardInfo.type == TYPE_FAIRY) {
+    if (Effect_GlobalRuleParamMatch(EFFECT_RULE_BATTLE_DAMAGE_ZERO_FOR_TYPE, gCardInfo.type)) {
       gDuelLifePoints[DUEL_OPPONENT] = gUnk2023EA0.unk0[1].initialLifePoints;
       gUnk2023EA0.unk0[1].lifePointsAfterDamage = gDuelLifePoints[DUEL_OPPONENT];
       if (playerDamage == 0 && opponentDamage >= gDuelLifePoints[DUEL_PLAYER])
@@ -167,6 +169,29 @@ static void ApplySanctuaryInTheSkyBattleDamageProtection(void)
 
   sActionData.playerLifePoints = gDuelLifePoints[DUEL_PLAYER];
   sActionData.opponentLifePoints = gDuelLifePoints[DUEL_OPPONENT];
+}
+
+/* PG12 BATTLE_IMMUNE_VS_ATK_MIN (self; param = ATK): a monster with the rule is not destroyed by battle when the opposing
+ * battle monster's ATK (its final ATK in this battle) is at least the param. Clears the destroy flag of that side. */
+static void ApplyBattleImmuneVsAtkMinProtection(void)
+{
+  struct DuelCard *zone;
+
+  if (sActionData.flags & FLAG_GRAVEYARD_PLAYER) {
+    zone = gFixedZones[sActionData.playerMonsterRow][sActionData.unkA];
+    if (zone != NULL && zone->id != CARD_NONE
+        && Effect_ZoneHasRule(zone, EFFECT_RULE_BATTLE_IMMUNE_VS_ATK_MIN)
+        && sActionData.opponentCardAtkOrLifePointsMod >= Effect_CardRuleParam(zone->id))
+      sActionData.flags &= (u8)~FLAG_GRAVEYARD_PLAYER;
+  }
+
+  if (sActionData.flags & FLAG_GRAVEYARD_OPPONENT) {
+    zone = gFixedZones[sActionData.opponentMonsterRow][sActionData.unk16];
+    if (zone != NULL && zone->id != CARD_NONE
+        && Effect_ZoneHasRule(zone, EFFECT_RULE_BATTLE_IMMUNE_VS_ATK_MIN)
+        && sActionData.playerCardAtkOrLifePointsMod >= Effect_CardRuleParam(zone->id))
+      sActionData.flags &= (u8)~FLAG_GRAVEYARD_OPPONENT;
+  }
 }
 
 static void ApplyAmazonessSwordsWomanBattleDamageRedirect(void) {
@@ -212,6 +237,67 @@ static void ApplyAmazonessSwordsWomanBattleDamageRedirect(void) {
   sActionData.opponentLifePoints = gDuelLifePoints[DUEL_OPPONENT];
 }
 
+/* PG12 DOUBLE_DIRECT_BATTLE_DAMAGE (self): the direct attack of a monster with the rule deals its damage twice. The second
+ * application is made here, so the one event (ON_BATTLE_DAMAGE) and the LP loss both see the doubled amount. */
+static void ApplyDirectDamageToOpponent(u16 damage)
+{
+  if (damage == 0)
+    return;
+
+  if (gDuelLifePoints[DUEL_OPPONENT] <= damage) {
+    gDuelLifePoints[DUEL_OPPONENT] = 0;
+    sActionData.flags |= FLAG_LOSER_OPPONENT;
+  } else {
+    gDuelLifePoints[DUEL_OPPONENT] -= damage;
+  }
+
+  gUnk2023EA0.unk0[1].lifePointsAfterDamage = gDuelLifePoints[DUEL_OPPONENT];
+  sActionData.opponentLifePoints = gDuelLifePoints[DUEL_OPPONENT];
+}
+
+static void ApplyDirectDamageToPlayer(u16 damage)
+{
+  if (damage == 0)
+    return;
+
+  if (gDuelLifePoints[DUEL_PLAYER] <= damage) {
+    gDuelLifePoints[DUEL_PLAYER] = 0;
+    sActionData.flags |= FLAG_LOSER_PLAYER;
+  } else {
+    gDuelLifePoints[DUEL_PLAYER] -= damage;
+  }
+
+  gUnk2023EA0.unk0[0].lifePointsAfterDamage = gDuelLifePoints[DUEL_PLAYER];
+  sActionData.playerLifePoints = gDuelLifePoints[DUEL_PLAYER];
+}
+
+static void ApplyDoubleDirectBattleDamage(void)
+{
+  struct DuelCard *zone;
+  u16 damage;
+
+  if (sActionData.id == 4) {
+    zone = gFixedZones[sActionData.playerMonsterRow][sActionData.unkA];
+    if (zone == NULL || zone->id != sActionData.playerCardId
+        || !Effect_ZoneHasRule(zone, EFFECT_RULE_DOUBLE_DIRECT_BATTLE_DAMAGE))
+      return;
+    damage = gUnk2023EA0.unk0[1].initialLifePoints - gDuelLifePoints[DUEL_OPPONENT];
+    if (damage > 0)
+      ApplyDirectDamageToOpponent(sActionData.playerCardAtkOrLifePointsMod);
+    return;
+  }
+
+  if (sActionData.id == 6) {
+    zone = gFixedZones[sActionData.opponentMonsterRow][sActionData.unk16];
+    if (zone == NULL || zone->id != sActionData.opponentCardId
+        || !Effect_ZoneHasRule(zone, EFFECT_RULE_DOUBLE_DIRECT_BATTLE_DAMAGE))
+      return;
+    damage = gUnk2023EA0.unk0[0].initialLifePoints - gDuelLifePoints[DUEL_PLAYER];
+    if (damage > 0)
+      ApplyDirectDamageToPlayer(sActionData.opponentCardAtkOrLifePointsMod);
+  }
+}
+
 /* ON_BATTLE_DAMAGE for one duelist that lost LP in this battle, with the final loss (after the damage blocks). The dealer
  * is the other side's monster. DIRECT when the damaged side had no monster. Skipped when the loss ends the duel (as
  * Duel_ChangeLp does for effect damage). */
@@ -235,6 +321,13 @@ static void EmitBattleDamageFor(u8 damagedDuelist)
 
   if (loss <= 0 || gDuelLifePoints[damagedDuelist] == 0)
     return;
+  /* PG12 BATTLE_DAMAGE_AS_EFFECT (Gravekeeper's Vassal): this damage is effect damage. No ON_BATTLE_DAMAGE (so no battle-damage
+   * trigger); the LP loss goes out as an effect loss (ON_LP_LOSS with EFFECT_EVENT_LP_EFFECT, TRAP_ON_DAMAGE_TAKEN). */
+  if (dealer != NULL && dealer->id != CARD_NONE
+      && Effect_ZoneHasRule(dealer, EFFECT_RULE_BATTLE_DAMAGE_AS_EFFECT)) {
+    EffectEvent_EmitLpChange(damagedDuelist, -loss, EFFECT_EVENT_LP_EFFECT);
+    return;
+  }
   if (dealer == NULL || dealer->id == CARD_NONE)
     EffectEvent_EmitBattleDamage(damagedDuelist, loss, CARD_NONE, NULL, flags);
   else
@@ -256,7 +349,7 @@ void CheckGraveyardAndLoserFlags__Replacement(void) {
   u8 playerGraveyardDestroy;
   u8 opponentGraveyardDestroy;
 
-  ApplySanctuaryInTheSkyBattleDamageProtection();
+  ApplyBattleDamageZeroForTypeProtection();
   ApplyAmazonessSwordsWomanBattleDamageRedirect();
   ApplyYubelBattleEffects();
   ApplyBeastMachineKingBarbarosUrNoOppBattleDamage();
@@ -295,7 +388,7 @@ void CheckGraveyardAndLoserFlags__Replacement(void) {
 
   ApplyElShaddollConstructBattleEffect();
   ApplyShinatoKingOfAHigherPlaneBattleEffect();
-  ApplyObnoxiousCelticGuardianBattleProtection();
+  ApplyBattleImmuneVsAtkMinProtection();
   ApplyAmazonessHeirloomBattleProtection();
   Duel_ApplyBattleDestroyProtection();
   if (sActionData.flags & FLAG_GRAVEYARD_PLAYER) {
@@ -388,7 +481,7 @@ void CheckGraveyardAndLoserFlags__Replacement(void) {
   MorphtronicLantron_MarkDefDestroyed();
   playerGraveyardDestroy = (sActionData.flags & FLAG_GRAVEYARD_PLAYER) != 0;
   opponentGraveyardDestroy = (sActionData.flags & FLAG_GRAVEYARD_OPPONENT) != 0;
-  ApplyPiranhaArmyDoubleDirectDamage();
+  ApplyDoubleDirectBattleDamage();
   ApplyBlueEyesChaosMaxDragonDoublePiercingDamage();
   ApplyAmazonessEmpressPiercingBattleEffect();
   ApplyAncientGearGolemPiercingBattleEffect();

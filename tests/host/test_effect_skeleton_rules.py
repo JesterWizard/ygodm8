@@ -32,10 +32,13 @@ TALLY_MD = ROOT / "src_custom" / "card_effect_tally.md"
 FLAGS = ("PIERCING", "CANNOT_ATTACK", "EXTRA_ATTACK", "DIRECT_ATTACK",
          "CANNOT_BE_DESTROYED_BY_BATTLE", "CANNOT_CHANGE_POSITION", "UNTARGETABLE_BY_SPELLS",
          "NO_TRAPS_ON_YOUR_TURN", "ATTACK_ONLY_IF_ALONE", "EXTRA_ATTACK_MONSTERS_ONLY", "CANNOT_BE_ATTACKED",
-         "MUST_BE_ATTACKED", "IMMUNE_TO_SPELLS", "IMMUNE_TO_OPP_SPELLS", "NO_TRAPS", "NO_SPELLS",  # S6b: CANNOT_BE_ATTACKED and MUST_BE_ATTACKED
+         "MUST_BE_ATTACKED", "IMMUNE_TO_SPELLS", "IMMUNE_TO_OPP_SPELLS",
+         "BATTLE_IMMUNE_VS_ATK_MIN", "DOUBLE_DIRECT_BATTLE_DAMAGE", "BATTLE_DAMAGE_AS_EFFECT",  # PG12: self-only (bits 22, 24, 26)
+         "NO_TRAPS", "NO_SPELLS",  # S6b: CANNOT_BE_ATTACKED and MUST_BE_ATTACKED
          "NO_ATTACK_ON_SUMMON_TURN", "OPP_NO_TRAPS_IN_BATTLE_PHASE", "OPP_DRAW_ONLY_IN_DRAW_PHASE", "NO_TRIBUTES",
          "ONE_ATTACK_PER_BATTLE_PHASE",  # PG5: global rules (bits 16..20)
-         "NO_SPELL_LP_COST")  # PG9: global rule (bit 21), own side only
+         "NO_SPELL_LP_COST",  # PG9: global rule (bit 21), own side only
+         "BATTLE_IMMUNE_EQUAL_ATK", "BATTLE_DAMAGE_ZERO_FOR_TYPE", "SS_ONLY_ATTRIBUTE")  # PG12: globals (bits 23, 25, 27)
 
 
 def _load_generator():
@@ -81,15 +84,15 @@ class TestRuleTableRendering(unittest.TestCase):
         cards = ["BLUE_EYES_WHITE_DRAGON", "DARK_MAGICIAN", "SUMMONED_SKULL"]
         expected_order = sorted(cards, key=lambda c: IDS[c])
         self.assertEqual([line.split()[1].rstrip(",") for line in lines], expected_order)
-        self.assertIn("  { BLUE_EYES_WHITE_DRAGON, EFFECT_RULE_PIERCING | EFFECT_RULE_DIRECT_ATTACK, 0 },",
+        self.assertIn("  { BLUE_EYES_WHITE_DRAGON, EFFECT_RULE_PIERCING | EFFECT_RULE_DIRECT_ATTACK, 0, 0 },",
                       lines)
-        self.assertIn("  { DARK_MAGICIAN, EFFECT_RULE_CANNOT_ATTACK, 0 },", lines)
+        self.assertIn("  { DARK_MAGICIAN, EFFECT_RULE_CANNOT_ATTACK, 0, 0 },", lines)
         self.assertIn("  { SUMMONED_SKULL, EFFECT_RULE_EXTRA_ATTACK | EFFECT_RULE_CANNOT_CHANGE_POSITION"
-                      " | EFFECT_RULE_UNTARGETABLE_BY_SPELLS, 0 },", lines)
+                      " | EFFECT_RULE_UNTARGETABLE_BY_SPELLS, 0, 0 },", lines)
 
     def test_mask_follows_enum_order_not_manifest_order(self):
         lines = _rule_lines([_rule("BLUE_EYES_WHITE_DRAGON", "DIRECT_ATTACK", "PIERCING")])
-        self.assertEqual(lines, ["  { BLUE_EYES_WHITE_DRAGON, EFFECT_RULE_PIERCING | EFFECT_RULE_DIRECT_ATTACK, 0 },"])
+        self.assertEqual(lines, ["  { BLUE_EYES_WHITE_DRAGON, EFFECT_RULE_PIERCING | EFFECT_RULE_DIRECT_ATTACK, 0, 0 },"])
 
     def test_count_macro_and_table_declaration(self):
         text = "\n".join(GEN.render_rule_table([_rule("DARK_MAGICIAN", "PIERCING")], IDS))
@@ -99,14 +102,14 @@ class TestRuleTableRendering(unittest.TestCase):
 
     def test_empty_table_is_a_valid_placeholder(self):
         text = "\n".join(GEN.render_rule_table([], IDS))
-        self.assertIn("  { CARD_NONE, 0, 0 },", text)
+        self.assertIn("  { CARD_NONE, 0, 0, 0 },", text)
         self.assertEqual(define_value(text, "EFFECT_RULE_ROW_COUNT"), len(rule_rows(text)))
 
     def test_registry_file_carries_the_rule_table(self):
         text = _read(REGISTRY_INC)
-        self.assertIn("  { SERVANT_OF_CATABOLISM, EFFECT_RULE_DIRECT_ATTACK, 0 },", text)
-        self.assertIn("  { GRAVEKEEPERS_SPEAR_SOLDIER, EFFECT_RULE_PIERCING, 0 },", text)
-        self.assertIn("  { SORCERER_OF_DARK_MAGIC, EFFECT_RULE_NO_TRAPS_ON_YOUR_TURN, 0 },", text)
+        self.assertIn("  { SERVANT_OF_CATABOLISM, EFFECT_RULE_DIRECT_ATTACK, 0, 0 },", text)
+        self.assertIn("  { GRAVEKEEPERS_SPEAR_SOLDIER, EFFECT_RULE_PIERCING, 0, 0 },", text)
+        self.assertIn("  { SORCERER_OF_DARK_MAGIC, EFFECT_RULE_NO_TRAPS_ON_YOUR_TURN, 0, 0 },", text)
         self.assertEqual(define_value(text, "EFFECT_RULE_ROW_COUNT"), len(rule_rows(text)))
 
     def test_rule_rows_never_become_registry_rows(self):
@@ -128,7 +131,7 @@ class TestRuleEntriesWithOtherEntries(unittest.TestCase):
         mine = [r for r in rows if r.card == "DARK_MAGICIAN"]
         self.assertEqual([r.kind for r in mine], ["EFFECT_KIND_ACTIVATED"])
         self.assertEqual([r.script_index for r in mine], [0])
-        self.assertIn("  { DARK_MAGICIAN, EFFECT_RULE_CANNOT_ATTACK, 0 },",
+        self.assertIn("  { DARK_MAGICIAN, EFFECT_RULE_CANNOT_ATTACK, 0, 0 },",
                       GEN.render_rule_table(scripts, IDS))
 
     def test_rule_counts_toward_the_two_entry_limit(self):
@@ -228,7 +231,7 @@ class TestEffectHeader(unittest.TestCase):
         self.assertEqual(names, [f"EFFECT_RULE_{name}" for name in FLAGS])
 
     def test_row_struct(self):
-        self.assertRegex(self.text, r"struct EffectRuleRow \{\s*u16 cardId;\s*u32 rules;\s*u8 whileCond;\s*\};")
+        self.assertRegex(self.text, r"struct EffectRuleRow \{\s*u16 cardId;\s*u32 rules;\s*u8 whileCond;\s*u16 param;[^}]*\};")
 
     def test_generator_enum_check_passes(self):
         GEN.check_rule_enum()  # raises SystemExit on drift
@@ -354,6 +357,31 @@ SITES = {
          r"Effect_GlobalRuleOfDuelist\(EFFECT_RULE_NO_SPELL_LP_COST, FixedOf\(run->controller\)\)"),
         ("src_custom/spell_effects/spell_economics.c",
          r"Effect_GlobalRuleOfDuelist\(EFFECT_RULE_NO_SPELL_LP_COST, duelist\)"),
+    ],
+    # PG12: the battle and summon check sites (battle_damage_hooks.c, duel_helpers.c, effect_global_rules.c).
+    "BATTLE_IMMUNE_VS_ATK_MIN": [
+        ("src_custom/battle_damage_hooks.c",
+         r"Effect_ZoneHasRule\(zone, EFFECT_RULE_BATTLE_IMMUNE_VS_ATK_MIN\)"),
+    ],
+    "BATTLE_IMMUNE_EQUAL_ATK": [
+        ("src_custom/duel_helpers.c",
+         r"Effect_GlobalRuleOfDuelist\(EFFECT_RULE_BATTLE_IMMUNE_EQUAL_ATK, DUEL_PLAYER\)"),
+    ],
+    "DOUBLE_DIRECT_BATTLE_DAMAGE": [
+        ("src_custom/battle_damage_hooks.c",
+         r"Effect_ZoneHasRule\(zone, EFFECT_RULE_DOUBLE_DIRECT_BATTLE_DAMAGE\)"),
+    ],
+    "BATTLE_DAMAGE_ZERO_FOR_TYPE": [
+        ("src_custom/battle_damage_hooks.c",
+         r"Effect_GlobalRuleParamMatch\(EFFECT_RULE_BATTLE_DAMAGE_ZERO_FOR_TYPE, gCardInfo.type\)"),
+    ],
+    "BATTLE_DAMAGE_AS_EFFECT": [
+        ("src_custom/battle_damage_hooks.c",
+         r"Effect_ZoneHasRule\(dealer, EFFECT_RULE_BATTLE_DAMAGE_AS_EFFECT\)"),
+    ],
+    "SS_ONLY_ATTRIBUTE": [
+        ("src_custom/effect_system/effect_global_rules.c",
+         r"Effect_GlobalRuleParamMismatch\(EFFECT_RULE_SS_ONLY_ATTRIBUTE, gCardInfo.attribute\)"),
     ],
 }
 

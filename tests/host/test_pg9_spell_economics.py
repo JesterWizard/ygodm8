@@ -118,7 +118,7 @@ class GeneratedOutputTest(unittest.TestCase):
 
     def test_registry_row(self):
         registry = _read(REGISTRY_INC)
-        self.assertIn("{ SPELL_ECONOMICS, EFFECT_RULE_NO_SPELL_LP_COST, 0 },", registry)
+        self.assertIn("{ SPELL_ECONOMICS, EFFECT_RULE_NO_SPELL_LP_COST, 0, 0 },", registry)
 
 
 class GeneratorRejectionsTest(unittest.TestCase):

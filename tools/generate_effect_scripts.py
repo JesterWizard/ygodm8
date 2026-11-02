@@ -743,21 +743,33 @@ ZONE_RULE_NAMES = ("PIERCING", "CANNOT_ATTACK", "EXTRA_ATTACK", "DIRECT_ATTACK",
                    "UNTARGETABLE_BY_SPELLS", "NO_TRAPS_ON_YOUR_TURN",
                    "ATTACK_ONLY_IF_ALONE", "EXTRA_ATTACK_MONSTERS_ONLY",
                    "CANNOT_BE_ATTACKED", "MUST_BE_ATTACKED", "IMMUNE_TO_SPELLS", "IMMUNE_TO_OPP_SPELLS")
+# PG12 self-only zone flags: read by battle code on the monster's own zone. They take no grant or bind (the value is per card).
+SELF_ONLY_RULE_NAMES = ("BATTLE_IMMUNE_VS_ATK_MIN", "DOUBLE_DIRECT_BATTLE_DAMAGE", "BATTLE_DAMAGE_AS_EFFECT")
+ZONE_RULE_NAMES = ZONE_RULE_NAMES + SELF_ONLY_RULE_NAMES
 # Global flags: an activation lock while the card is face-up, for any card kind (no grant, no target).
 # PG5 global rules: a face-up card on either side (monster or backrow) locks for both duelists, or for the opponent of its
 # controller (OPP_*). Read by Effect_GlobalRuleActive / Effect_GlobalRuleAgainstDuelist (effect_global_rules.c).
 # PG9: NO_SPELL_LP_COST (Spell Economics) helps only its controller: the rule is read for the duelist whose side holds the card
 # (Effect_GlobalRuleOfDuelist), not for both sides.
+# PG12: BATTLE_IMMUNE_EQUAL_ATK (Kishido Spirit) helps only its controller (OfDuelist reader, like NO_SPELL_LP_COST).
+# BATTLE_DAMAGE_ZERO_FOR_TYPE and SS_ONLY_ATTRIBUTE restrict both players (param readers, effect_global_rules.c).
 GLOBAL_RULE_NAMES = ("NO_TRAPS", "NO_SPELLS", "NO_ATTACK_ON_SUMMON_TURN", "OPP_NO_TRAPS_IN_BATTLE_PHASE",
-                     "OPP_DRAW_ONLY_IN_DRAW_PHASE", "NO_TRIBUTES", "ONE_ATTACK_PER_BATTLE_PHASE", "NO_SPELL_LP_COST")
+                     "OPP_DRAW_ONLY_IN_DRAW_PHASE", "NO_TRIBUTES", "ONE_ATTACK_PER_BATTLE_PHASE", "NO_SPELL_LP_COST",
+                     "BATTLE_IMMUNE_EQUAL_ATK", "BATTLE_DAMAGE_ZERO_FOR_TYPE", "SS_ONLY_ATTRIBUTE")
 RULE_FLAG_NAMES = ZONE_RULE_NAMES + GLOBAL_RULE_NAMES
 RULE_ENUM = {name: f"EFFECT_RULE_{name}" for name in RULE_FLAG_NAMES}
 # The flags a "grant" row (a Spell or Trap that gives rules to matching monsters) may carry.
-GRANT_RULE_NAMES = ZONE_RULE_NAMES
+GRANT_RULE_NAMES = tuple(n for n in ZONE_RULE_NAMES if n not in SELF_ONLY_RULE_NAMES)
 # SK_BIND rules: the zone flags a binding reaches (Effect_ZoneHasRule reads the binding in every zone-aware
 # reader). The global activation locks (NO_TRAPS, NO_SPELLS) are not per monster, so they are refused here.
-BIND_RULE_NAMES = ZONE_RULE_NAMES
-RULE_ENTRY_KEYS = frozenset({"cardId", "trigger", "rules", "grant", "while"})
+BIND_RULE_NAMES = tuple(n for n in ZONE_RULE_NAMES if n not in SELF_ONLY_RULE_NAMES)
+RULE_ENTRY_KEYS = frozenset({"cardId", "trigger", "rules", "grant", "while", "param"})
+# PG12: the flags that read the RULE row's "param" (one per card), and how the param is written in the manifest:
+# "int" = a plain number 1..65535 (an ATK); "TYPE" / "ATTRIBUTE" = a short name (FAIRY, WIND) mapped to the TYPE_* /
+# ATTRIBUTE_* constant in include/constants/card_enums.h. The row emits the C constant (or the number) in its param column.
+PARAM_RULE_KINDS = {"BATTLE_IMMUNE_VS_ATK_MIN": "int", "BATTLE_DAMAGE_ZERO_FOR_TYPE": "TYPE",
+                    "SS_ONLY_ATTRIBUTE": "ATTRIBUTE"}
+PARAM_NAMES = {"TYPE": {"FAIRY": "TYPE_FAIRY"}, "ATTRIBUTE": {"WIND": "ATTRIBUTE_WIND"}}
 GRANT_KEYS = frozenset({"who", "filter"})
 GRANT_WHO = ("SELF", "OPP", "BOTH")
 # Keys a RULE entry may not carry: it is not a script, so these have no meaning on it.
@@ -2953,6 +2965,9 @@ def _expand_rule_entry(s: dict, where: str) -> dict:
     while_key = _while_value(s["while"], where) if "while" in s else None
     if while_key is not None and grant is not None:
         raise SystemExit(f"{where}: a grant takes no while; the grant rows are not conditional")
+    param_expr = _param_value(s, rules, where)
+    if param_expr != "0" and grant is not None:
+        raise SystemExit(f"{where}: a grant takes no param; the param flags are self-only")
     if color in NON_MONSTER_COLORS:
         # A Spell or Trap: either a global lock on itself (GLOBAL_RULE_NAMES), or a grant of
         # monster flags to the matching monsters while it is face-up. Never both.
@@ -2987,10 +3002,35 @@ def _expand_rule_entry(s: dict, where: str) -> dict:
         "_opt": False,
         # The while of the self flags (all of them share it). A grant card has none (refused above).
         "_while": while_key,
+        "_param": param_expr,
         # Self flags (the card's own sEffectRuleRows bits). A grant card's flags are only in its grant.
         "_rules": tuple(n for n in RULE_FLAG_NAMES if n in rules) if grant is None else (),
         "_grant": None if grant is None else {**grant, "rules": tuple(n for n in RULE_FLAG_NAMES if n in rules)},
     }
+
+
+def _param_value(s: dict, rules: list, where: str) -> str:
+    """The C expression of the RULE row's param: "0" when the entry has none. A param-taking flag needs one; a param
+    with no such flag is refused; a card has at most one param-taking flag (the row has one param column)."""
+    takers = [n for n in rules if n in PARAM_RULE_KINDS]
+    if "param" not in s:
+        if takers:
+            raise SystemExit(f"{where}: {takers[0]} needs a \"param\" (the value it reads)")
+        return "0"
+    if not takers:
+        raise SystemExit(f"{where}: \"param\" is only for {sorted(PARAM_RULE_KINDS)}, not {list(rules)}")
+    if len(takers) > 1:
+        raise SystemExit(f"{where}: one param per card; {takers} all read it, so use one such flag")
+    kind = PARAM_RULE_KINDS[takers[0]]
+    value = s["param"]
+    if kind == "int":
+        if isinstance(value, bool) or not isinstance(value, int) or not 1 <= value <= 0xFFFF:
+            raise SystemExit(f"{where}: param for {takers[0]} must be an integer 1..65535, not {value!r}")
+        return str(value)
+    names = PARAM_NAMES[kind]
+    if not isinstance(value, str) or value not in names:
+        raise SystemExit(f"{where}: param for {takers[0]} must be one of {sorted(names)}, not {value!r}")
+    return names[value]
 
 
 def _grant_shape(grant, card: str, where: str) -> dict:
@@ -3317,14 +3357,14 @@ def check_roles(rows: list[Row]) -> None:
         raise SystemExit(f"symbol used as both condition and operation: {sorted(clash)}")
 
 
-def _rule_entries(scripts: list[dict], card_ids: dict[str, int]) -> list[tuple[int, str, tuple[str, ...], tuple[str, str]]]:
-    """(card value, card macro, rule names, while key) for each RULE entry, sorted by card value."""
+def _rule_entries(scripts: list[dict], card_ids: dict[str, int]) -> list[tuple[int, str, tuple[str, ...], tuple[str, str], str]]:
+    """(card value, card macro, rule names, while key, param C expression) for each RULE entry, sorted by card value."""
     entries = []
     for s in _expand_all(scripts):
         if s["_trigger"] == RULE_TRIGGER and s["_rules"]:
             card = s["cardId"]
             entries.append((_card_value(card, card_ids, f"scripts ({card}) RULE"), card, s["_rules"],
-                            s.get("_while") or WHILE_ALWAYS))
+                            s.get("_while") or WHILE_ALWAYS, s.get("_param", "0")))
     return sorted(entries, key=lambda e: e[0])
 
 
@@ -3372,10 +3412,10 @@ def render_rule_table(scripts: list[dict], card_ids: dict[str, int]) -> list[str
         "__attribute__((section(\".text\"))) = {",
     ]
     if not entries:
-        lines.append("  { CARD_NONE, 0, 0 }, /* placeholder: the manifest has no RULE entries */")
-    for _, card, rules, wkey in entries:
+        lines.append("  { CARD_NONE, 0, 0, 0 }, /* placeholder: the manifest has no RULE entries */")
+    for _, card, rules, wkey, param in entries:
         mask = " | ".join(RULE_ENUM[name] for name in rules)
-        lines.append(f"  {{ {card}, {mask}, {while_index[wkey]} }},")
+        lines.append(f"  {{ {card}, {mask}, {while_index[wkey]}, {param} }},")
     lines.append("};")
     lines.append(f"#define EFFECT_RULE_ROW_COUNT {len(entries)}")
     lines.append("")
@@ -5561,6 +5601,28 @@ RULE_REJECTIONS = [
      [{"cardId": "SUMMONED_SKULL", "trigger": "RULE", "rules": ["NO_TRAPS"],
        "grant": {"who": "SELF", "filter": {"card_kind": "MONSTER"}}}],
      "a monster grant gives"),
+    ("self-only flag in a monster grant",
+     [{"cardId": "SUMMONED_SKULL", "trigger": "RULE", "rules": ["DOUBLE_DIRECT_BATTLE_DAMAGE"],
+       "grant": {"who": "SELF", "filter": {"card_kind": "MONSTER"}}}],
+     "a monster grant gives"),
+    ("param without a param flag",
+     [{"cardId": "SUMMONED_SKULL", "trigger": "RULE", "rules": ["PIERCING"], "param": 5}],
+     "is only for"),
+    ("param flag without a param",
+     [{"cardId": "OBNOXIOUS_CELTIC_GUARDIAN", "trigger": "RULE", "rules": ["BATTLE_IMMUNE_VS_ATK_MIN"]}],
+     "needs a \"param\""),
+    ("ATK param out of range",
+     [{"cardId": "OBNOXIOUS_CELTIC_GUARDIAN", "trigger": "RULE", "rules": ["BATTLE_IMMUNE_VS_ATK_MIN"],
+       "param": 0}],
+     "must be an integer 1..65535"),
+    ("unknown type name for a type param",
+     [{"cardId": "THE_SANCTUARY_IN_THE_SKY", "trigger": "RULE", "rules": ["BATTLE_DAMAGE_ZERO_FOR_TYPE"],
+       "param": "DRAGON"}],
+     "must be one of"),
+    ("two param flags on one card",
+     [{"cardId": "SUMMONED_SKULL", "trigger": "RULE", "rules": ["SS_ONLY_ATTRIBUTE", "BATTLE_DAMAGE_ZERO_FOR_TYPE"],
+       "param": "WIND"}],
+     "one param per card"),
     ("grant with a non-monster filter",
      [{"cardId": "MIRROR_WALL", "trigger": "RULE", "rules": ["PIERCING"],
        "grant": {"who": "SELF", "filter": {"card_kind": "SPELL"}}}],
@@ -5604,9 +5666,9 @@ def check_rule_entries() -> None:
     """RULE rows render sorted with the right masks; the bad cases raise SystemExit."""
     card_ids = load_card_ids()
     text = "\n".join(render_rule_table(RULE_SAMPLES, card_ids))
-    for want in ("  { BLUE_EYES_WHITE_DRAGON, EFFECT_RULE_PIERCING | EFFECT_RULE_DIRECT_ATTACK, 0 },",
-                 "  { DARK_MAGICIAN, EFFECT_RULE_CANNOT_ATTACK, 0 },",
-                 "  { SORCERER_OF_DARK_MAGIC, EFFECT_RULE_NO_TRAPS_ON_YOUR_TURN, 0 },",
+    for want in ("  { BLUE_EYES_WHITE_DRAGON, EFFECT_RULE_PIERCING | EFFECT_RULE_DIRECT_ATTACK, 0, 0 },",
+                 "  { DARK_MAGICIAN, EFFECT_RULE_CANNOT_ATTACK, 0, 0 },",
+                 "  { SORCERER_OF_DARK_MAGIC, EFFECT_RULE_NO_TRAPS_ON_YOUR_TURN, 0, 0 },",
                  "#define EFFECT_RULE_ROW_COUNT 3"):
         if want not in text:
             raise SystemExit(f"rule table did not render {want!r}")
@@ -5627,7 +5689,7 @@ def check_rule_entries() -> None:
         raise SystemExit("RULE entry added a registry row")
 
     empty = "\n".join(render_rule_table([], card_ids))
-    if "{ CARD_NONE, 0, 0 }" not in empty or "#define EFFECT_RULE_ROW_COUNT 0" not in empty:
+    if "{ CARD_NONE, 0, 0, 0 }" not in empty or "#define EFFECT_RULE_ROW_COUNT 0" not in empty:
         raise SystemExit("empty rule table has no valid placeholder form")
 
     for label, entries, fragment in RULE_REJECTIONS:
@@ -5738,10 +5800,10 @@ def check_while_conditions() -> None:
         raise SystemExit("while samples do not cover every while kind")
 
     rule_text = "\n".join(render_rule_table(WHILE_SAMPLES, card_ids))
-    for want in ("  { AMPHIBIOUS_BUGROTH_MK_3, EFFECT_RULE_DIRECT_ATTACK, 1 },",
-                 "  { BLACK_TYRANNO, EFFECT_RULE_DIRECT_ATTACK, 2 },",
-                 "  { SUMMONED_SKULL, EFFECT_RULE_PIERCING, 4 },",
-                 "  { DARK_MAGICIAN, EFFECT_RULE_CANNOT_ATTACK, 5 },"):
+    for want in ("  { AMPHIBIOUS_BUGROTH_MK_3, EFFECT_RULE_DIRECT_ATTACK, 1, 0 },",
+                 "  { BLACK_TYRANNO, EFFECT_RULE_DIRECT_ATTACK, 2, 0 },",
+                 "  { SUMMONED_SKULL, EFFECT_RULE_PIERCING, 4, 0 },",
+                 "  { DARK_MAGICIAN, EFFECT_RULE_CANNOT_ATTACK, 5, 0 },"):
         if want not in rule_text:
             raise SystemExit(f"rule table did not render {want!r}")
 
@@ -5795,8 +5857,8 @@ def check_grant_entries() -> None:
     rule_text = "\n".join(render_rule_table(GRANT_SAMPLES, card_ids))
     if "GRAVITY_BIND" in rule_text or "DRAGON_S_RAGE" in rule_text:
         raise SystemExit("a grant card has self rule bits")
-    for want in ("  { ROYAL_DECREE, EFFECT_RULE_NO_TRAPS, 0 },", "  { SPELL_CANCELLER, EFFECT_RULE_NO_SPELLS, 0 },",
-                 "  { ULTIMATE_OBEDIENT_FIEND, EFFECT_RULE_ATTACK_ONLY_IF_ALONE, 0 },",
+    for want in ("  { ROYAL_DECREE, EFFECT_RULE_NO_TRAPS, 0, 0 },", "  { SPELL_CANCELLER, EFFECT_RULE_NO_SPELLS, 0, 0 },",
+                 "  { ULTIMATE_OBEDIENT_FIEND, EFFECT_RULE_ATTACK_ONLY_IF_ALONE, 0, 0 },",
                  "#define EFFECT_RULE_ROW_COUNT 3"):
         if want not in rule_text:
             raise SystemExit(f"rule table did not render {want!r}")

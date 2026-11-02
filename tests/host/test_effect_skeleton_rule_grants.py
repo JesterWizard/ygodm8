@@ -144,10 +144,10 @@ class TestGeneratedTables(unittest.TestCase):
         self.assertNotIn("DRAGON_S_RAGE", rules.group(1))
 
     def test_global_and_monster_rule_rows_are_in_the_rule_table(self):
-        for want in ("  { ROYAL_DECREE, EFFECT_RULE_NO_TRAPS, 0 },",
-                     "  { SPELL_CANCELLER, EFFECT_RULE_NO_SPELLS, 0 },",
-                     "  { TYRANT_DRAGON, EFFECT_RULE_EXTRA_ATTACK_MONSTERS_ONLY, 0 },",
-                     "  { ULTIMATE_OBEDIENT_FIEND, EFFECT_RULE_ATTACK_ONLY_IF_ALONE, 0 },"):
+        for want in ("  { ROYAL_DECREE, EFFECT_RULE_NO_TRAPS, 0, 0 },",
+                     "  { SPELL_CANCELLER, EFFECT_RULE_NO_SPELLS, 0, 0 },",
+                     "  { TYRANT_DRAGON, EFFECT_RULE_EXTRA_ATTACK_MONSTERS_ONLY, 0, 0 },",
+                     "  { ULTIMATE_OBEDIENT_FIEND, EFFECT_RULE_ATTACK_ONLY_IF_ALONE, 0, 0 },"):
             self.assertIn(want, self.registry)
 
     def test_twin_swords_bind_step_carries_extra_attack(self):
@@ -194,13 +194,17 @@ class TestGeneratorRules(unittest.TestCase):
         self.assertEqual(rows, [])
         lines = [line for line in GEN.render_rule_table([{"cardId": "MONSTER_REBORN", "trigger": "RULE",
                                                           "rules": ["NO_TRAPS"]}], IDS) if line.startswith("  { ")]
-        self.assertEqual(lines, ["  { MONSTER_REBORN, EFFECT_RULE_NO_TRAPS, 0 },"])
+        self.assertEqual(lines, ["  { MONSTER_REBORN, EFFECT_RULE_NO_TRAPS, 0, 0 },"])
 
     def test_bind_accepts_every_zone_flag_and_refuses_the_global_locks(self):
-        for name in GEN.ZONE_RULE_NAMES:
+        for name in GEN.BIND_RULE_NAMES:
             entry = {"cardId": "NIGHTMARE_WHEEL", "kind": "SPELL", "trigger": "ACTIVATE", "stays_on_field": True,
                      "steps": [{"op": "SK_BIND", "who": "OPP", "rules": [name]}]}
             GEN.render_scripts_table([entry], "test")  # must not raise
+        # PG12: the self-only flags (they carry a per-card param) are not bindable.
+        self._rejects([{"cardId": "NIGHTMARE_WHEEL", "kind": "SPELL", "trigger": "ACTIVATE", "stays_on_field": True,
+                        "steps": [{"op": "SK_BIND", "who": "OPP", "rules": ["DOUBLE_DIRECT_BATTLE_DAMAGE"]}]}],
+                      "bind rule 'DOUBLE_DIRECT_BATTLE_DAMAGE' is not wired to bindings")
         self._rejects([{"cardId": "NIGHTMARE_WHEEL", "kind": "SPELL", "trigger": "ACTIVATE", "stays_on_field": True,
                         "steps": [{"op": "SK_BIND", "who": "OPP", "rules": ["NO_SPELLS"]}]}],
                       "bind rule 'NO_SPELLS' is not wired to bindings")
