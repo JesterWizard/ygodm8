@@ -13,7 +13,6 @@
 #include "athena.h"
 #include "cannon_soldier.h"
 #include "man_thro_tro.h"
-#include "riryoku.h"
 #include "pyramid_of_light.h"
 #include "mask_of_restrict.h"
 #include "soul_exchange.h"
@@ -1102,21 +1101,6 @@ void HandlePlayerBackrowAction__Replacement(void) {
     return;
   }
 
-  if (IsRiryokuCard(id)) {
-    if (!FieldHasRiryokuTarget(gDuelCursor.currentY, gDuelCursor.currentX)) {
-      PlayMusic(SFX_FORBIDDEN);
-      gDuelCursor.state = 0;
-      DisplayCardInfoBar();
-      sub_8041E70(gDuelCursor.destY, gDuelCursor.currentY);
-      return;
-    }
-
-    BeginRiryokuTargeting(gDuelCursor.currentY, gDuelCursor.currentX);
-    DisplayCardInfoBar();
-    sub_8041E70(gDuelCursor.destY, gDuelCursor.currentY);
-    return;
-  }
-
   if (IsCreatureSwapCard(id)) {
     if (!FieldHasCreatureSwapTarget(gDuelCursor.currentY, gDuelCursor.currentX)) {
       PlayMusic(SFX_FORBIDDEN);
@@ -1898,12 +1882,6 @@ void HandleAButtonAction__Replacement(void)
     case 2:
       TrySelectSpellTarget();
       break;
-    case DUEL_CURSOR_RIRYOKU_SOURCE:
-      TrySelectRiryokuSourceTarget();
-      break;
-    case DUEL_CURSOR_RIRYOKU_RECIPIENT:
-      TrySelectRiryokuRecipientTarget();
-      break;
     case 4:
       TryAttackWithMonster();
       break;
@@ -1982,10 +1960,6 @@ void HandleBButtonAction__Replacement(void)
       break;
     case 2:
       sub_8044A5C();
-      break;
-    case DUEL_CURSOR_RIRYOKU_SOURCE:
-    case DUEL_CURSOR_RIRYOKU_RECIPIENT:
-      CancelRiryokuTargeting();
       break;
     case DUEL_CURSOR_CANNON_SOLDIER_TARGET:
     case DUEL_CURSOR_MAN_THRO_TRO_TARGET:

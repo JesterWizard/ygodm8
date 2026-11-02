@@ -2764,3 +2764,99 @@ const struct TimedDuelLayout sScreenshotLayout_PG10UnitedWeStandTwo APPEND_RODAT
   2,
   CARD_NONE,
 };
+
+/* PG11 Shield and Sword (layout 102): Dark Magician (ATK 2500, DEF 2100) on the player's row, Gearfried (1800 / 1600) opposite. Shield and Sword and Mystical Elf are in hand. Expected after the Spell: Dark Magician 2100 ATK, Gearfried 1600 ATK. A Mystical Elf summoned after it stays 800 / 2000. */
+const struct TimedDuelLayout sScreenshotLayout_PG11ShieldAndSword APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_FACEUP(GEARFRIED_THE_IRON_KNIGHT), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_FACEUP(DARK_MAGICIAN), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_SET(SHIELD_AND_SWORD), TD_FACEUP(MYSTICAL_ELF), TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  4,
+  CARD_NONE,
+};
+
+/* PG11 Amazoness Spellcaster (layout 103): Amazoness Archer (1400 / 1000) on the player's row, Gearfried (1800 / 1600) opposite. Amazoness Spellcaster is in hand. Expected after the Spell: Archer 1800 ATK, Gearfried 1400 ATK (the original ATKs switch). */
+const struct TimedDuelLayout sScreenshotLayout_PG11AmazonessSpellcaster APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_FACEUP(GEARFRIED_THE_IRON_KNIGHT), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_FACEUP(AMAZONESS_ARCHER), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_SET(AMAZONESS_SPELLCASTER), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  4,
+  CARD_NONE,
+};
+
+/* PG11 Riryoku (layout 104): Curse of Dragon (2000 / 1500) on the player's row, Mystical Elf (800 / 2000) opposite. Riryoku is in hand. Expected after the Spell: the first pick (Curse of Dragon) 1000 ATK, Mystical Elf 1800 ATK. */
+const struct TimedDuelLayout sScreenshotLayout_PG11Riryoku APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_FACEUP(MYSTICAL_ELF), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_FACEUP(CURSE_OF_DRAGON), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_SET(RIRYOKU), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  4,
+  CARD_NONE,
+};
+
+/* PG11 Copycat (layout 105): Dark Magician (2500 / 2100) face-up opposite; Copycat (Level 1) is in hand. Summon it: expected 2500 / 2100 on Copycat, and it keeps those values into the next turn. */
+const struct TimedDuelLayout sScreenshotLayout_PG11Copycat APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_FACEUP(DARK_MAGICIAN), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_FACEUP(COPYCAT), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  4,
+  CARD_NONE,
+};

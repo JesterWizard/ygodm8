@@ -50,8 +50,8 @@
     },
     {
       "block": "STAT_FORMULA",
-      "primary": 53,
-      "any": 79,
+      "primary": 51,
+      "any": 77,
       "solo": 39
     },
     {
@@ -99,7 +99,7 @@
     {
       "block": "TEMP_UNTIL_EOT",
       "primary": 10,
-      "any": 36,
+      "any": 34,
       "solo": 6
     },
     {
@@ -260,9 +260,9 @@
     },
     {
       "block": "COPY",
-      "primary": 5,
-      "any": 6,
-      "solo": 2
+      "primary": 4,
+      "any": 5,
+      "solo": 1
     },
     {
       "block": "NEW:DISTINCT_NAME_COUNT",
@@ -534,16 +534,6 @@
       "detail": "exact 2-monster tribute, all or nothing"
     },
     {
-      "cardId": "AMAZONESS_SPELLCASTER",
-      "era": "pregx",
-      "primary": "STAT_FORMULA",
-      "blocks": [
-        "STAT_FORMULA",
-        "TEMP_UNTIL_EOT"
-      ],
-      "detail": "swap ATK of two monsters until End Phase"
-    },
-    {
       "cardId": "ANDRO_SPHINX",
       "era": "pregx",
       "primary": "FILTER_KEYS",
@@ -766,15 +756,6 @@
         "TEMP_UNTIL_EOT"
       ],
       "detail": "Spell/Trap play lock until next turn, incl. Set"
-    },
-    {
-      "cardId": "COPYCAT",
-      "era": "pregx",
-      "primary": "COPY",
-      "blocks": [
-        "COPY"
-      ],
-      "detail": "copy another monster's ATK and DEF while face-up"
     },
     {
       "cardId": "COST_DOWN",
@@ -1512,16 +1493,6 @@
         "NEW:DYNAMIC_COUNT"
       ],
       "detail": "draw same number as prior discard"
-    },
-    {
-      "cardId": "RIRYOKU",
-      "era": "pregx",
-      "primary": "STAT_FORMULA",
-      "blocks": [
-        "STAT_FORMULA",
-        "TEMP_UNTIL_EOT"
-      ],
-      "detail": "halve ATK and transfer lost ATK until End Phase"
     },
     {
       "cardId": "RIVALRY_OF_WARLORDS",
@@ -8047,6 +8018,38 @@
           "MAGE_POWER"
         ],
         "note": "SK_STAT_DELTA equipped (SCAN, the monster the Equip link names) with per {who, zone[, face_up_only]}; the Equip Spell's ACTIVATE row is SK_EQUIP stat_row (no stages). Mage Power counts Spell/Trap cards you control (Set cards and itself); United We Stand counts face-up monsters you control."
+      },
+      {
+        "block": "SK_SWAP_ATK_DEF",
+        "commit": "PG11",
+        "cards_converted": [
+          "SHIELD_AND_SWORD"
+        ],
+        "note": "SK_STAT_COPY SWAP_ORIGINAL_ATK_DEF: every face-up monster on the field swaps its original ATK and DEF through UNTIL_EOT changes (the new End Phase store, gEffectEotAtkDelta / gEffectEotDefDelta)."
+      },
+      {
+        "block": "SK_SWAP_ATK",
+        "commit": "PG11",
+        "cards_converted": [
+          "AMAZONESS_SPELLCASTER"
+        ],
+        "note": "SK_STAT_COPY SWAP_ORIGINAL_ATK_PICKED: one of your monsters (filter) and one opposing face-up monster switch their original ATK, UNTIL_EOT."
+      },
+      {
+        "block": "SK_ATK_TRANSFER",
+        "commit": "PG11",
+        "cards_converted": [
+          "RIRYOKU"
+        ],
+        "note": "SK_STAT_COPY HALVE_AND_GIVE: the first of two picked face-up monsters loses floor(current ATK / 2) and the other gains it, UNTIL_EOT."
+      },
+      {
+        "block": "SK_COPY_ATK_DEF",
+        "commit": "PG11",
+        "cards_converted": [
+          "COPYCAT"
+        ],
+        "note": "SK_STAT_COPY TO_SELF (ON_SUMMON): the monster's ATK and DEF become one picked opposing monster's originals; LASTING, so it stays until the monster leaves the field."
       }
     ],
     "converted": [

@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `844` effects
+- `841` effects
 
 ## Tally
 
@@ -31,7 +31,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `spell_effects` | `Soul Exchange` | `src_custom/spell_effects/soul_exchange.c` |
 | `spell_effects` | `Double Summon` | `src_custom/spell_effects/double_summon.c` |
 | `spell_effects` | `Cost Down` | `src_custom/spell_effects/cost_down.c` |
-| `spell_effects` | `Riryoku` | `src_custom/spell_effects/riryoku.c` |
 | `spell_effects` | `Goblin Thief` | `src_custom/spell_effects/goblin_thief.c` |
 | `spell_effects` | `Meteor of Destruction` | `src_custom/spell_effects/meteor_of_destruction.c` |
 | `spell_effects` | `Toll` | `src_custom/spell_effects/toll.c` |
@@ -68,7 +67,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Karate Man` | `src_custom/activated_effects/karate_man.c` |
 | `activated_effects` | `Skull Mark Lady Bug` | `src_custom/activated_effects/skull_mark_lady_bug.c` |
 | `activated_effects` | `Fire Reaper` | `src_custom/activated_effects/fire_reaper.c` |
-| `activated_effects` | `Copycat` | `src_custom/activated_effects/copycat.c` |
 | `activated_effects` | `Cannon Soldier` | `src_custom/activated_effects/cannon_soldier.c` |
 | `activated_effects` | `Man-Thro' Tro'` | `src_custom/activated_effects/man_thro_tro.c` |
 | `battle_effects` | `Spirit Ryu` | `src_custom/battle_effects/spirit_ryu.c` |
@@ -729,7 +727,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `trap_effects` | `Amazoness Hot Spring` | `src_custom/trap_effects/amazoness_hot_spring.c` |
 | `trap_effects` | `Amazoness Onslaught` | `src_custom/trap_effects/amazoness_onslaught.c` |
 | `trap_effects` | `Amazoness Shamanism` | `src_custom/trap_effects/amazoness_shamanism.c` |
-| `spell_effects` | `Amazoness Spellcaster` | `src_custom/spell_effects/amazoness_spellcaster.c` |
 | `spell_effects` | `Amazoness Village` | `src_custom/spell_effects/amazoness_village.c` |
 | `spell_effects` | `Ante` | `src_custom/spell_effects/ante.c` |
 | `trap_effects` | `Amazoness Willpower` | `src_custom/trap_effects/amazoness_willpower.c` |

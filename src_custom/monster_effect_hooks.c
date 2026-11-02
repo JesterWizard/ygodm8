@@ -1089,11 +1089,6 @@ static void ActivateMonsterEffectBody(struct DuelCard *zone)
     return;
   }
 
-  if (gCardInfo.monsterEffect == MONSTER_EFFECT_COPYCAT) {
-    ActivateCopycatEffect();
-    return;
-  }
-
   if (gCardInfo.monsterEffect == MONSTER_EFFECT_MONSTER_TAMER) {
     ActivateMonsterTamerEffect();
     return;

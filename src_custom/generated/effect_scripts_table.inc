@@ -3501,6 +3501,33 @@ static const struct EffectScriptStep sMAGE_POWER_2Steps[] __attribute__((section
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
+static const struct EffectScriptStep sSHIELD_AND_SWORDSteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_STAT_COPY, EFFECT_WHO_BOTH, EFFECT_STAT_COPY_SWAP_ORIGINAL_ATK_DEF, 0, 0, 20 },
+  { EFFECT_SCRIPT_SK_DESTROY_SELF, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sAMAZONESS_SPELLCASTERSteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_STAT_COPY, EFFECT_WHO_SELF, EFFECT_STAT_COPY_SWAP_ORIGINAL_ATK_PICKED, 0, 0, 24 },
+  { EFFECT_SCRIPT_SK_DESTROY_SELF, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sRIRYOKUSteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_STAT_COPY, EFFECT_WHO_BOTH, EFFECT_STAT_COPY_HALVE_AND_GIVE, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_DESTROY_SELF, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sCOPYCATSteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_STAT_COPY, EFFECT_WHO_OPP, EFFECT_STAT_COPY_TO_SELF, 0, 0, 0 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
 static const struct EffectScript sEffectScripts[] __attribute__((section(".text"))) = {
   {
     ONE_DAY_OF_PEACE,
@@ -9291,6 +9318,54 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     EFFECT_KIND_PERMANENT,
     ARRAY_COUNT(sMAGE_POWER_2Steps),
     sMAGE_POWER_2Steps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+    0,
+    0,
+    0,
+  },
+  {
+    SHIELD_AND_SWORD,
+    EFFECT_KIND_SPELL,
+    ARRAY_COUNT(sSHIELD_AND_SWORDSteps),
+    sSHIELD_AND_SWORDSteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+    0,
+    0,
+    0,
+  },
+  {
+    AMAZONESS_SPELLCASTER,
+    EFFECT_KIND_SPELL,
+    ARRAY_COUNT(sAMAZONESS_SPELLCASTERSteps),
+    sAMAZONESS_SPELLCASTERSteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+    0,
+    0,
+    0,
+  },
+  {
+    RIRYOKU,
+    EFFECT_KIND_SPELL,
+    ARRAY_COUNT(sRIRYOKUSteps),
+    sRIRYOKUSteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+    0,
+    0,
+    0,
+  },
+  {
+    COPYCAT,
+    EFFECT_KIND_PERMANENT,
+    ARRAY_COUNT(sCOPYCATSteps),
+    sCOPYCATSteps,
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,

@@ -275,7 +275,7 @@ class TestOverlayRefresh(unittest.TestCase):
         # S5b adds AtkScaleOp and AtkScaleAttacker (effect_skeleton_ops.c), each refreshing once after a change.
         # S7b adds AtkScalePickOne (SK_ATK_SCALE with pick), which refreshes once after a change.
         # SD1 adds StatDeltaOp (SK_STAT_DELTA), which refreshes once after a change.
-        self.assertEqual(text.count("Duel_RefreshMonsterStatOverlays();"), 11)  # TAKE_CONTROL (batch-aware) and SWAP_CONTROL
+        self.assertEqual(text.count("Duel_RefreshMonsterStatOverlays();"), 12)  # TAKE_CONTROL (batch-aware), SWAP_CONTROL and PG11 StatCopyRefresh
 
     def test_every_stage_mode_goes_through_the_op(self):
         text = _read(SKELETON_OPS_C)

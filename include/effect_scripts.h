@@ -170,7 +170,10 @@ enum EffectScriptStepOp {
   /* Changes the ATK and/or DEF of face-up monsters by a signed amount (layout: effect_skeleton.h, SK_STAT_DELTA). SCAN
    * (PERMANENT entries) is re-applied by every permanent scan; LASTING stays on the monster's cell until it leaves the field.
    * Runs in effect_skeleton_ops.c (StatDeltaOp), stores in effect_stat_delta.c. Appended after SK_BANISH_SELF_FROM_GY. */
-  EFFECT_SCRIPT_SK_STAT_DELTA
+  EFFECT_SCRIPT_SK_STAT_DELTA,
+  /* Copies or swaps the original ATK / DEF of monsters (layout and modes: effect_skeleton.h, SK_STAT_COPY). Runs in
+   * effect_skeleton_ops.c (StatCopyOp) and stores in effect_stat_delta.c. Appended after SK_STAT_DELTA: never insert it before. */
+  EFFECT_SCRIPT_SK_STAT_COPY
 };
 
 /* card.h enum ordinals remapped by card_enums.h for FISH/REPTILE — use for wipes. */

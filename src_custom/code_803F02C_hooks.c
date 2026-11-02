@@ -30,7 +30,6 @@
 #include "yowie.h"
 #include "effect_skip_draw.h"
 #include "effect_name_lock.h"
-#include "copycat.h"
 #include "great_maju_garzett.h"
 #include "maju_garzett.h"
 #include "the_tyrant_neptune.h"
@@ -930,7 +929,6 @@ void ClearZone__Replacement(struct DuelCard *zone) {
   ResetTempStage(zone);
   zone->unk4 = 0;
   zone->willChangeSides = 0;
-  ClearCopycatBoardStatsForZone(zone);
   ElementalHeroNeosAlius_ClearZone(zone);
   ClearGreatMajuGarzettBoardStatsForZone(zone);
   ClearMajuGarzettBoardStatsForZone(zone);

@@ -387,7 +387,7 @@ class TestCancelledPick(unittest.TestCase):
     def test_cursor_cancel_reports_cancelled_for_field_and_stage_picks(self):
         text = _read(SKELETON_OPS_C)
         # S4b: ChangePositionOp (SK_CHANGE_POSITION pick) is the fourth cancellable pick.
-        self.assertEqual(text.count(": DUEL_ACTION_CANCELLED;"), 8)  # S7b: AtkScalePickOne is the fifth; TAKE_CONTROL and SWAP_CONTROL picks add three
+        self.assertEqual(text.count(": DUEL_ACTION_CANCELLED;"), 9)  # S7b: AtkScalePickOne is the fifth; TAKE_CONTROL and SWAP_CONTROL picks add three; PG11 StatCopyCancelled is the ninth
 
     def test_runner_stops_only_activated_scripts_and_skips_after_steps(self):
         body = _function_text(ROOT / "src_custom" / "effect_system" / "effect_scripts.c",

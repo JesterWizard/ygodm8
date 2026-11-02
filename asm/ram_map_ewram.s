@@ -51,17 +51,8 @@ _kernel_malloc_ewram gCostDownActive, 1
 @ DUEL_PLAYER or DUEL_OPPONENT; set when Cost Down resolves.
 _kernel_malloc_ewram gCostDownTargetDuelist, 1
 
-@ Per-board-cell Copycat stats copied on activation (20 cells x 5 bytes).
-_kernel_malloc_ewram_array gCopycatBoardStats, 0x64
-
 @ Active Mage Power / United We Stand equip links (5 slots x 16 bytes).
 _kernel_malloc_ewram_array gDynamicEquipLinks, 0x50
-
-@ Riryoku pending target zones during two-step activation.
-_kernel_malloc_ewram gRiryokuSourceRow, 1
-_kernel_malloc_ewram gRiryokuSourceCol, 1
-_kernel_malloc_ewram gRiryokuRecipientRow, 1
-_kernel_malloc_ewram gRiryokuRecipientCol, 1
 
 @ Creature Swap pending target zones during activation.
 _kernel_malloc_ewram gCreatureSwapPlayerRow, 1
@@ -1030,6 +1021,11 @@ _kernel_malloc_ewram_array gEffectScanDefDelta, 0x14
 @ LASTING DEF deltas: s16[2][MAX_ZONES_IN_ROW] per fixed monster cell, cleared with the cell (LASTING ATK uses gEffectAtkScaleDelta).
 @ AI-backed (+0x14 bytes).
 _kernel_malloc_ewram_array gEffectLastingDefDelta, 0x14
+@ UNTIL_EOT deltas: s16[2][MAX_ZONES_IN_ROW] per fixed monster cell, index 0 = PLAYER_MONSTER_ROW. SK_STAT_DELTA "UNTIL_EOT",
+@ SK_STAT_COPY and the Riryoku halving write them; cleared by EffectStatDelta_ClearEot at the turn boundary
+@ (TryActivatingTurnEffects__Replacement), with the cell (EffectStatDelta_OnZoneCleared) and at duel start. AI-backed (+0x28 bytes).
+_kernel_malloc_ewram_array gEffectEotAtkDelta, 0x14
+_kernel_malloc_ewram_array gEffectEotDefDelta, 0x14
 
 @ -- Tribute summon record (src_custom/summon_tribute.c) ---------------------------------------------------------------
 @ The cards paid as tributes for the current Tribute Summon, in payment order (CARD_NONE = unused slot), and the tribute
@@ -1066,7 +1062,8 @@ _kernel_malloc_ewram gTributeSummonTributedCount, 1
 @   then batch E state (see the batch E block above): gHangmanSelf 4.
 @   then the name lock (see the name lock block above): gNameLockCardId 4.
 @   then the stat deltas (see the stat delta block above): gEffectScanAtkDelta 0x14, gEffectScanDefDelta 0x14, gEffectLastingDefDelta 0x14,
+@   gEffectEotAtkDelta 0x14, gEffectEotDefDelta 0x14,
 @   then the tribute summon record (see its block above): gTributeSummonTributedIds 6, gTributeSummonTributedCount 1.
-@ Total 0x443 = 1091 bytes; the module asserts each size against these constants (tests/host).
-.set AI_SIM_EFFECT_BACKUP_BYTES, 0x443
+@ Total 0x46B = 1131 bytes; the module asserts each size against these constants (tests/host).
+.set AI_SIM_EFFECT_BACKUP_BYTES, 0x46B
 _kernel_malloc_ewram_array gAiSimEffectBackup, AI_SIM_EFFECT_BACKUP_BYTES

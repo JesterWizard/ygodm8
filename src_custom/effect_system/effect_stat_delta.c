@@ -78,6 +78,32 @@ void EffectStatDelta_AddLastingDef(struct DuelCard *zone, s32 defDelta)
   AddS16Clamped(&gEffectLastingDefDelta[slot][col], defDelta);
 }
 
+void EffectStatDelta_AddEot(struct DuelCard *zone, s32 atkDelta, s32 defDelta)
+{
+  u8 slot;
+  u8 col;
+
+  if (!StatDeltaCellOf(zone, &slot, &col))
+    return;
+  if (atkDelta != 0)
+    AddS16Clamped(&gEffectEotAtkDelta[slot][col], atkDelta);
+  if (defDelta != 0)
+    AddS16Clamped(&gEffectEotDefDelta[slot][col], defDelta);
+}
+
+void EffectStatDelta_ClearEot(void)
+{
+  u8 slot;
+  u8 col;
+
+  for (slot = 0; slot < STAT_DELTA_ROW_COUNT; slot++) {
+    for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
+      gEffectEotAtkDelta[slot][col] = 0;
+      gEffectEotDefDelta[slot][col] = 0;
+    }
+  }
+}
+
 void EffectStatDelta_ResetScan(void)
 {
   u8 slot;
@@ -101,11 +127,14 @@ void EffectStatDelta_OnZoneCleared(const struct DuelCard *zone)
   gEffectScanAtkDelta[slot][col] = 0;
   gEffectScanDefDelta[slot][col] = 0;
   gEffectLastingDefDelta[slot][col] = 0;
+  gEffectEotAtkDelta[slot][col] = 0;
+  gEffectEotDefDelta[slot][col] = 0;
 }
 
 void EffectStatDelta_ResetAll(void)
 {
   EffectStatDelta_ResetScan();
+  EffectStatDelta_ClearEot();
   {
     u8 slot;
     u8 col;
@@ -138,6 +167,7 @@ void ApplyEffectStatDeltasToCardInfo(const struct DuelCard *zone)
 
   if (!StatDeltaCellOf(zone, &slot, &col))
     return;
-  ApplyDeltaToStat(&gCardInfo.atk, gEffectScanAtkDelta[slot][col]);
-  ApplyDeltaToStat(&gCardInfo.def, (s32)gEffectScanDefDelta[slot][col] + (s32)gEffectLastingDefDelta[slot][col]);
+  ApplyDeltaToStat(&gCardInfo.atk, (s32)gEffectScanAtkDelta[slot][col] + (s32)gEffectEotAtkDelta[slot][col]);
+  ApplyDeltaToStat(&gCardInfo.def, (s32)gEffectScanDefDelta[slot][col] + (s32)gEffectLastingDefDelta[slot][col]
+                                       + (s32)gEffectEotDefDelta[slot][col]);
 }

@@ -88,8 +88,9 @@ static u8 AiPickFieldTarget(u8 *outRow, u8 *outCol)
   return FindFixedZone(gEffectSkelPickCandidates[0], outRow, outCol);
 }
 
-struct DuelCard *EffectSkeleton_PlayerPickZone(struct DuelCard **candidates, u8 count,
-                                               struct DuelCard *origin)
+/* One field pick. startOnFirst: the cursor starts on candidates[0] (the own-side first candidate of a two-pick mode); otherwise
+ * Duel_EnterPickZoneTargeting starts it on the first valid target in row order. */
+static struct DuelCard *PickZoneRun(struct DuelCard **candidates, u8 count, struct DuelCard *origin, u8 startOnFirst)
 {
   struct DuelCard *savedChosen = gEffectSkelPickChosen;
   struct DuelCard *chosen;
@@ -116,6 +117,15 @@ struct DuelCard *EffectSkeleton_PlayerPickZone(struct DuelCard **candidates, u8 
 
   Duel_SetupPickZone(IsPickFieldTarget, ResolvePickFieldTarget, CancelPickFieldTarget,
                      AiPickFieldTarget);
+  if (startOnFirst && FindFixedZone(candidates[0], &startRow, &startCol)) {
+    /* The loop does not enter targeting when the state is already PICK_ZONE, so the cursor stays where it is put here. */
+    PlayMusic(SFX_SELECT);
+    gDuelCursor.state = DUEL_CURSOR_PICK_ZONE;
+    gPickZoneReentered = TRUE;
+    gDuelCursor.currentY = startRow;
+    gDuelCursor.currentX = startCol;
+    DisplayCardInfoBar();
+  }
   Duel_RunPickZoneInputLoop();
   /* Callers that block on the loop must not leave their callbacks registered: an end-of-turn
    * pass would otherwise re-enter targeting with a stale validator. */
@@ -127,6 +137,16 @@ struct DuelCard *EffectSkeleton_PlayerPickZone(struct DuelCard **candidates, u8 
   gEffectSkelPickChosen = savedChosen;
   gEffectSkelPickCancelled = savedCancelled;
   return chosen;
+}
+
+struct DuelCard *EffectSkeleton_PlayerPickZone(struct DuelCard **candidates, u8 count, struct DuelCard *origin)
+{
+  return PickZoneRun(candidates, count, origin, FALSE);
+}
+
+struct DuelCard *EffectSkeleton_PlayerPickZoneOwnFirst(struct DuelCard **candidates, u8 count, struct DuelCard *origin)
+{
+  return PickZoneRun(candidates, count, origin, TRUE);
 }
 
 /* ---- hand row (SK_DISCARD "pick") ----------------------------------------------------------

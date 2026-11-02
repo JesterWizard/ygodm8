@@ -1,25 +1,14 @@
 #ifndef GUARD_RIRYOKU_H
 #define GUARD_RIRYOKU_H
 
-#define DUEL_CURSOR_RIRYOKU_SOURCE 6
-#define DUEL_CURSOR_RIRYOKU_RECIPIENT 7
-
 #define MAX_DUEL_BOARD_CELLS (4 * MAX_ZONES_IN_ROW)
 
+/* The per-board-cell ATK store of AddRiryokuAtkDelta (src_custom/effect_system/riryoku_atk_delta.c). Riryoku itself uses the
+ * UNTIL_EOT store (effect_stat_delta.h). */
 extern s16 gRiryokuAtkDelta[MAX_DUEL_BOARD_CELLS];
+/* The monster whose final stats SetFinalStat is computing (card_hooks.c); declared here for the files that read it. */
 extern struct DuelCard *gSetFinalStatZone;
-extern u8 gRiryokuSourceRow;
-extern u8 gRiryokuSourceCol;
-extern u8 gRiryokuRecipientRow;
-extern u8 gRiryokuRecipientCol;
 
-u8 IsRiryokuCard(u16 cardId);
-u8 FieldHasRiryokuTarget(u8 originFixedRow, u8 originFixedCol);
-void BeginRiryokuTargeting(u8 originFixedRow, u8 originFixedCol);
-void TrySelectRiryokuSourceTarget(void);
-void TrySelectRiryokuRecipientTarget(void);
-void CancelRiryokuTargeting(void);
-void EffectRiryoku(void);
 void ClearRiryokuAtkDeltaForZone(const struct DuelCard *zone);
 void ClearAllRiryokuAtkDeltas(void);
 void AddRiryokuAtkDelta(struct DuelCard *zone, s16 amount);

@@ -14,9 +14,6 @@
     case AMAZONESS_HEIRLOOM:
       EffectAMAZONESS_HEIRLOOM();
       return;
-    case AMAZONESS_SPELLCASTER:
-      EffectAMAZONESS_SPELLCASTER();
-      return;
     case AMAZONESS_VILLAGE:
       EffectAMAZONESS_VILLAGE();
       return;
@@ -560,9 +557,6 @@
     case REPTILIANNE_SPAWN:
       EffectREPTILIANNE_SPAWN();
       return;
-    case RIRYOKU:
-      EffectRiryoku();
-      return;
     case ROYAL_TRIBUTE:
       EffectROYAL_TRIBUTE();
       return;
@@ -586,9 +580,6 @@
       return;
     case SHARD_OF_GREED:
       EffectSHARD_OF_GREED();
-      return;
-    case SHIELD_AND_SWORD:
-      EffectShieldAndSword();
       return;
     case SHINING_SARCOPHAGUS:
       EffectSHINING_SARCOPHAGUS();

@@ -171,3 +171,7 @@ static const u8 sShot_Title_PG10UnitedWeStand[] APPEND_RODATA = "PG10 United We 
 static const u8 sShot_Title_PG10MagePower[] APPEND_RODATA = "PG10 Mage Power: count Spell/Trap cards you control";
 static const u8 sShot_Title_PG10MagePowerFour[] APPEND_RODATA = "PG10 Mage Power: four Spell/Trap cards you control";
 static const u8 sShot_Title_PG10UnitedWeStandTwo[] APPEND_RODATA = "PG10 United We Stand: two face-up monsters";
+static const u8 sShot_Title_PG11ShieldAndSword[] APPEND_RODATA = "PG11 Shield and Sword: swap the original ATK and DEF of both monsters; a later summon is not swapped";
+static const u8 sShot_Title_PG11AmazonessSpellcaster[] APPEND_RODATA = "PG11 Amazoness Spellcaster: swap the original ATK of Amazoness Archer and Gearfried";
+static const u8 sShot_Title_PG11Riryoku[] APPEND_RODATA = "PG11 Riryoku: halve Curse of Dragon (2000) and give the lost ATK to Mystical Elf";
+static const u8 sShot_Title_PG11Copycat[] APPEND_RODATA = "PG11 Copycat: summoned against Dark Magician (2500 / 2100); copies it and keeps it next turn";

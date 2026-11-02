@@ -2354,6 +2354,30 @@
         "entry": "PERMANENT",
         "note": "PG10: one SCAN SK_STAT_DELTA step, stat BOTH, amount 500, equipped true, per {who SELF, zone SPELL_TRAP}: 500 ATK and DEF for each Spell/Trap card you control, Set cards and Mage Power itself included (the backrow row; a Field Spell in the Spell/Trap cells is counted as a Spell card, read from the code and not verified on screen)."
       }
+    ],
+    "COPYCAT": [
+      {
+        "entry": "ON_SUMMON",
+        "note": "PG11: the copy is SK_STAT_COPY TO_SELF with one pick of the opponent's face-up monsters (the human by cursor; the AI takes the strongest). Mandatory, as the printed text has no 'You can'. The copy is LASTING: this card's ATK and DEF become the picked monster's original ATK and DEF until it leaves the field (the change is the difference from this card's own originals). The legacy copied the strongest opponent's final stats with no pick."
+      }
+    ],
+    "AMAZONESS_SPELLCASTER": [
+      {
+        "entry": "ACTIVATE",
+        "note": "PG11: SK_STAT_COPY SWAP_ORIGINAL_ATK_PICKED. The first pick is one of your face-up monsters whose name contains 'Amazoness' (the filter applies to that pick only); the second is one face-up monster of the opponent. Their original ATKs switch through UNTIL_EOT changes. The picks are face-up only (the skeleton pick rule), not gods."
+      }
+    ],
+    "RIRYOKU": [
+      {
+        "entry": "ACTIVATE",
+        "note": "PG11: SK_STAT_COPY HALVE_AND_GIVE. Two distinct face-up monsters on either side. The FIRST pick is the one halved (the activator orders the picks): it loses floor(current ATK / 2) and the second gains that amount, both UNTIL_EOT. The AI halves the opponent's first monster and gives the amount to its own first monster."
+      }
+    ],
+    "SHIELD_AND_SWORD": [
+      {
+        "entry": "ACTIVATE",
+        "note": "PG11: SK_STAT_COPY SWAP_ORIGINAL_ATK_DEF over every face-up monster on the field (who BOTH). Each monster's ATK becomes its original DEF and its DEF its original ATK, through UNTIL_EOT changes that end at the End Phase. Monsters summoned after the Spell resolves are not switched. The legacy flag swapped every monster's stats for the whole turn, including later summons."
+      }
     ]
   }
 }

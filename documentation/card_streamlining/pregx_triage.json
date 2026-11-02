@@ -177,11 +177,11 @@
   },
   {
     "const": "COPYCAT",
-    "status": "BLOCKED",
-    "batch": null,
-    "commit": null,
-    "missing": "SK_COPY_ATK_DEF: no step copies another monster's current ATK and DEF onto this card for as long as it stays on the field.",
-    "deviation": null
+    "status": "CONVERTED",
+    "batch": "PG11",
+    "commit": "PG11",
+    "missing": null,
+    "deviation": "none. Mandatory ON_SUMMON. The copy is LASTING: this card's ATK and DEF become the picked opposing monster's original ATK and DEF until it leaves the field (the legacy copied the strongest opponent's final stats with no pick)."
   },
   {
     "const": "CURE_MERMAID",
@@ -889,11 +889,11 @@
   },
   {
     "const": "AMAZONESS_SPELLCASTER",
-    "status": "BLOCKED",
-    "batch": null,
-    "commit": null,
-    "missing": "SK_SWAP_ATK: no op swaps ATK between two monsters until the End Phase; the card also needs two targets (your Amazoness and an opponent monster) in one step.",
-    "deviation": null
+    "status": "CONVERTED",
+    "batch": "PG11",
+    "commit": "PG11",
+    "missing": null,
+    "deviation": "Deviation: the first target is any face-up monster you control that matches the Amazoness name filter (the skeleton pick is face-up only); the second is a face-up opposing monster. The originals switch through UNTIL_EOT changes."
   },
   {
     "const": "ANCIENT_RULES",
@@ -1329,11 +1329,11 @@
   },
   {
     "const": "RIRYOKU",
-    "status": "BLOCKED",
-    "batch": null,
-    "commit": null,
-    "missing": "SK_ATK_TRANSFER_UNTIL_END_PHASE: SK_ATK_SCALE halves but cannot move the lost ATK to another monster, and its change lasts while the monster stays, not until the End Phase.",
-    "deviation": null
+    "status": "CONVERTED",
+    "batch": "PG11",
+    "commit": "PG11",
+    "missing": null,
+    "deviation": "Deviation: the printed text does not say which target is halved. The first pick is halved (the activator orders the picks); the amount is floor(current ATK / 2), and the other pick gains it. Both changes are UNTIL_EOT."
   },
   {
     "const": "ROYAL_TRIBUTE",
@@ -1385,11 +1385,11 @@
   },
   {
     "const": "SHIELD_AND_SWORD",
-    "status": "BLOCKED",
-    "batch": null,
-    "commit": null,
-    "missing": "SK_SWAP_ATK_DEF: no op switches ATK and DEF, and no until-end-of-turn duration for it.",
-    "deviation": null
+    "status": "CONVERTED",
+    "batch": "PG11",
+    "commit": "PG11",
+    "missing": null,
+    "deviation": "none. Every face-up monster on the field swaps its original ATK and DEF through UNTIL_EOT changes that end at the End Phase; a monster summoned after the Spell resolves is not switched (the legacy flag changed every monster for the whole turn, including later summons)."
   },
   {
     "const": "SOUL_EXCHANGE",

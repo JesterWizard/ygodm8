@@ -2418,7 +2418,8 @@ static s32 StatDeltaLevelOf(const struct DuelCard *zone)
   return gCardData_NEW[zone->id].level;
 }
 
-/* Stores one change on zone: SCAN into the scan arrays, LASTING ATK into the ATK scale store and LASTING DEF into its own.
+/* Stores one change on zone: SCAN into the scan arrays, LASTING ATK into the ATK scale store and LASTING DEF into its own,
+ * UNTIL_EOT into the End Phase store (effect_stat_delta.c).
  * PER_LEVEL multiplies the amount by the zone's own Level first. */
 static void StatDeltaApplyTo(struct DuelCard *zone, const struct EffectScriptStep *step, s32 total)
 {
@@ -2431,7 +2432,9 @@ static void StatDeltaApplyTo(struct DuelCard *zone, const struct EffectScriptSte
   atk = (stat & EFFECT_STAT_DELTA_ATK) ? total : 0;
   def = (stat & EFFECT_STAT_DELTA_DEF) ? total : 0;
 
-  if (step->a1 & EFFECT_STAT_DELTA_LASTING) {
+  if (step->a1 & EFFECT_STAT_DELTA_UNTIL_EOT) {
+    EffectStatDelta_AddEot(zone, atk, def);
+  } else if (step->a1 & EFFECT_STAT_DELTA_LASTING) {
     EffectAtkScale_AddDelta(zone, atk);
     EffectStatDelta_AddLastingDef(zone, def);
   } else {
@@ -2480,6 +2483,8 @@ static enum DuelActionResult StatDeltaOp(const struct EffectScriptStep *step, co
 {
   u8 stat = step->a1 & EFFECT_STAT_DELTA_STAT_MASK;
   u8 lasting = (step->a1 & EFFECT_STAT_DELTA_LASTING) != 0;
+  u8 untilEot = (step->a1 & EFFECT_STAT_DELTA_UNTIL_EOT) != 0;
+  u8 oneShot = lasting || untilEot;
   u8 thisCard = (step->a1 & EFFECT_STAT_DELTA_THIS_CARD) != 0;
   u8 perCount = (step->a1 & EFFECT_STAT_DELTA_PER) != 0;
   u8 perLevel = (step->a1 & EFFECT_STAT_DELTA_PER_LEVEL) != 0;
@@ -2493,7 +2498,9 @@ static enum DuelActionResult StatDeltaOp(const struct EffectScriptStep *step, co
 
   if (stat == 0 || step->s0 == 0 || step->s0 < -EFFECT_STAT_DELTA_AMOUNT_MAX || step->s0 > EFFECT_STAT_DELTA_AMOUNT_MAX)
     return DUEL_ACTION_INVALID;
-  if (perCount && lasting)
+  if (lasting && untilEot)
+    return DUEL_ACTION_INVALID;
+  if (perCount && oneShot)
     return DUEL_ACTION_INVALID;
   if (perCount && (perWho > EFFECT_WHO_BOTH || perZone > EFFECT_ZONE_GRAVEYARD || perZone == EFFECT_ZONE_DECK))
     return DUEL_ACTION_INVALID;
@@ -2502,9 +2509,9 @@ static enum DuelActionResult StatDeltaOp(const struct EffectScriptStep *step, co
   if (!thisCard && !equipped && step->a0 > EFFECT_WHO_BOTH)
     return DUEL_ACTION_INVALID;
   /* PER_LEVEL is SCAN only and exclusive with PER and THIS_CARD; EQUIPPED is SCAN only and exclusive with THIS_CARD. */
-  if (perLevel && (perCount || thisCard || lasting))
+  if (perLevel && (perCount || thisCard || oneShot))
     return DUEL_ACTION_INVALID;
-  if (equipped && (lasting || thisCard))
+  if (equipped && (oneShot || thisCard))
     return DUEL_ACTION_INVALID;
   if ((step->a2 & EFFECT_STAT_DELTA_PER_FACE_UP) && !perCount)
     return DUEL_ACTION_INVALID;
@@ -2528,23 +2535,295 @@ static enum DuelActionResult StatDeltaOp(const struct EffectScriptStep *step, co
   }
 
   Duel_RefreshMonsterStatOverlays();
-  if (lasting && !gAiSimInBatch)
+  if (oneShot && !gAiSimInBatch)
     UpdateDuelGfxExceptField();
-  if (lasting && matched == 0)
+  if (oneShot && matched == 0)
     return DUEL_ACTION_NO_TARGET;
   return DUEL_ACTION_OK;
 }
 
-/* Gate of SK_STAT_DELTA. SCAN always passes. LASTING needs a face-up monster to change: the source (this_card) or a match of who. */
+/* Gate of SK_STAT_DELTA. SCAN always passes. LASTING and UNTIL_EOT need a face-up monster to change: the source (this_card) or a
+ * match of who. */
 static u8 StatDeltaStepHasTarget(const struct EffectScriptStep *step, const struct EffectRunCtx *run)
 {
-  if (!(step->a1 & EFFECT_STAT_DELTA_LASTING))
+  if (!(step->a1 & (EFFECT_STAT_DELTA_LASTING | EFFECT_STAT_DELTA_UNTIL_EOT)))
     return TRUE;
   if (step->a1 & EFFECT_STAT_DELTA_THIS_CARD)
     return StatDeltaSourceMonster(run) != NULL;
   if (step->a0 > EFFECT_WHO_BOTH)
     return FALSE;
   return CountAtkScaleTargetsForWho(step, run) > 0;
+}
+
+/* ---- stat copy (SK_STAT_COPY) ------------------------------------------------------------- */
+
+/* Pick candidates of the copy modes: face-up monsters, not gods (the targeting every skeleton pick uses). */
+#define STAT_COPY_PICK_FLAGS (SK_FLAG_FACE_UP | SK_FLAG_SKIP_GODS)
+
+/* The printed (original) ATK / DEF of a monster: the card data, not its final stats. */
+static s32 StatCopyOriginalAtk(const struct DuelCard *zone)
+{
+  return gCardData_NEW[zone->id].atk;
+}
+
+static s32 StatCopyOriginalDef(const struct DuelCard *zone)
+{
+  return gCardData_NEW[zone->id].def;
+}
+
+/* Face-up monsters of who that match the filter, in the automatic order (the first is the AI's choice). */
+static u8 StatCopyCandidates(u8 who, u8 filter, const struct EffectRunCtx *run, struct DuelCard **out)
+{
+  return CollectPickCandidates(who, EFFECT_ZONE_MONSTERS, filter, STAT_COPY_PICK_FLAGS, run, out);
+}
+
+/* Drops zone from candidates (keeps the order). Returns the new count. */
+static u8 StatCopyWithout(struct DuelCard **candidates, u8 n, const struct DuelCard *zone)
+{
+  u8 i;
+  u8 out = 0;
+
+  for (i = 0; i < n; i++) {
+    if (candidates[i] != zone)
+      candidates[out++] = candidates[i];
+  }
+  return out;
+}
+
+/* The player picks by cursor here (the same condition as ShouldAskPlayer: a human controller, outside the AI). */
+static u8 StatCopyAsksPlayer(const struct EffectRunCtx *run)
+{
+  if (FixedOf(run->controller) != DUEL_PLAYER)
+    return FALSE;
+  return !gHideEffectText;
+}
+
+/* Refreshes the stat overlays after a copy (the gfx only outside the AI batch simulation). */
+static void StatCopyRefresh(void)
+{
+  Duel_RefreshMonsterStatOverlays();
+  if (!gAiSimInBatch)
+    UpdateDuelGfxExceptField();
+}
+
+/* A cancelled pick: the duel ended under it, or the player backed out. */
+static enum DuelActionResult StatCopyCancelled(void)
+{
+  return IsDuelOver() == TRUE ? DUEL_ACTION_DUEL_OVER : DUEL_ACTION_CANCELLED;
+}
+
+/* SWAP_ORIGINAL_ATK_DEF: every face-up monster of who that matches the filter. Each gets UNTIL_EOT changes that make its ATK
+ * the original DEF and its DEF the original ATK. Each change depends only on that monster's originals, so the set is taken
+ * as it stands at resolution (a monster summoned later is not in it). */
+static enum DuelActionResult StatCopySwapAll(const struct EffectScriptStep *step, const struct EffectRunCtx *run)
+{
+  u8 i;
+  u16 matched = 0;
+
+  if (step->a0 > EFFECT_WHO_BOTH)
+    return DUEL_ACTION_INVALID;
+
+  for (i = 0; i < WhoCount(step->a0); i++) {
+    struct SkPick picks[SK_MAX_PICKS];
+    u8 n = BuildPicks(WhoDuelistAt(step->a0, i, run->controller), EFFECT_ZONE_MONSTERS, picks);
+    u8 j;
+
+    for (j = 0; j < n; j++) {
+      struct DuelCard *zone = picks[j].zone;
+      s32 origAtk;
+      s32 origDef;
+
+      if (!AtkScaleTargetMatches(zone, step, run))
+        continue;
+      origAtk = StatCopyOriginalAtk(zone);
+      origDef = StatCopyOriginalDef(zone);
+      EffectStatDelta_AddEot(zone, origDef - origAtk, origAtk - origDef);
+      matched++;
+    }
+  }
+
+  if (matched == 0)
+    return DUEL_ACTION_NO_TARGET;
+  StatCopyRefresh();
+  return DUEL_ACTION_OK;
+}
+
+/* SWAP_ORIGINAL_ATK_PICKED: pick A (one of your face-up monsters that matches the filter), then B (one face-up monster of the
+ * opponent). A's ATK becomes B's original ATK and B's becomes A's, through UNTIL_EOT changes. The filter applies to A only. */
+static enum DuelActionResult StatCopySwapPicked(const struct EffectScriptStep *step, const struct EffectRunCtx *run)
+{
+  struct DuelCard *candidatesA[EFFECT_SKEL_PICK_MAX];
+  struct DuelCard *candidatesB[EFFECT_SKEL_PICK_MAX];
+  struct DuelCard *a;
+  struct DuelCard *b;
+  u8 nA;
+  u8 nB;
+  u8 askPlayer = StatCopyAsksPlayer(run);
+  s32 origA;
+  s32 origB;
+
+  nA = CollectPickCandidates(EFFECT_WHO_SELF, EFFECT_ZONE_MONSTERS, step->filter, STAT_COPY_PICK_FLAGS, run, candidatesA);
+  nB = CollectPickCandidates(EFFECT_WHO_OPP, EFFECT_ZONE_MONSTERS, 0, STAT_COPY_PICK_FLAGS, run, candidatesB);
+  if (nA == 0 || nB == 0)
+    return DUEL_ACTION_NO_TARGET;
+
+  if (askPlayer)
+    a = EffectSkeleton_PlayerPickZone(candidatesA, nA, run->source);
+  else
+    a = candidatesA[0];
+  if (a == NULL)
+    return StatCopyCancelled();
+
+  if (askPlayer)
+    b = EffectSkeleton_PlayerPickZone(candidatesB, nB, run->source);
+  else
+    b = candidatesB[0];
+  if (b == NULL)
+    return StatCopyCancelled();
+
+  origA = StatCopyOriginalAtk(a);
+  origB = StatCopyOriginalAtk(b);
+  EffectStatDelta_AddEot(a, origB - origA, 0);
+  EffectStatDelta_AddEot(b, origA - origB, 0);
+  StatCopyRefresh();
+  return DUEL_ACTION_OK;
+}
+
+/* HALVE_AND_GIVE: pick X, then Y (another face-up monster, either side). X loses floor(current ATK / 2) and Y gains that
+ * amount, through UNTIL_EOT changes. The first pick is the one halved (the activator orders the picks). The AI halves the
+ * opponent's first monster and gives the amount to its own first monster (or, failing that, the next one). */
+static enum DuelActionResult StatCopyHalveAndGive(const struct EffectScriptStep *step, const struct EffectRunCtx *run)
+{
+  struct DuelCard *candidates[EFFECT_SKEL_PICK_MAX];
+  struct DuelCard *rest[EFFECT_SKEL_PICK_MAX];
+  struct DuelCard *x;
+  struct DuelCard *y;
+  u8 n;
+  u8 nRest;
+  u8 i;
+  u8 askPlayer = StatCopyAsksPlayer(run);
+  u16 lost;
+
+  n = StatCopyCandidates(EFFECT_WHO_BOTH, step->filter, run, candidates);
+  if (n < 2)
+    return DUEL_ACTION_NO_TARGET;
+
+  if (askPlayer) {
+    /* The cursor starts on the first candidate: the controller's own monsters come first (the same set as BOTH). */
+    struct DuelCard *own[EFFECT_SKEL_PICK_MAX];
+    struct DuelCard *opp[EFFECT_SKEL_PICK_MAX];
+    u8 nOwn = StatCopyCandidates(EFFECT_WHO_SELF, step->filter, run, own);
+    u8 nOpp = StatCopyCandidates(EFFECT_WHO_OPP, step->filter, run, opp);
+
+    for (i = 0; i < nOwn; i++)
+      candidates[i] = own[i];
+    for (i = 0; i < nOpp; i++)
+      candidates[nOwn + i] = opp[i];
+    x = EffectSkeleton_PlayerPickZoneOwnFirst(candidates, n, run->source);
+    if (x == NULL)
+      return StatCopyCancelled();
+    for (i = 0; i < n; i++)
+      rest[i] = candidates[i];
+    nRest = StatCopyWithout(rest, n, x);
+    y = EffectSkeleton_PlayerPickZone(rest, nRest, run->source);
+    if (y == NULL)
+      return StatCopyCancelled();
+  } else {
+    struct DuelCard *opp[EFFECT_SKEL_PICK_MAX];
+    struct DuelCard *own[EFFECT_SKEL_PICK_MAX];
+    u8 nOpp = StatCopyCandidates(EFFECT_WHO_OPP, step->filter, run, opp);
+    u8 nOwn = StatCopyCandidates(EFFECT_WHO_SELF, step->filter, run, own);
+
+    x = nOpp > 0 ? opp[0] : candidates[0];
+    y = NULL;
+    for (i = 0; i < nOwn && y == NULL; i++) {
+      if (own[i] != x)
+        y = own[i];
+    }
+    for (i = 0; i < n && y == NULL; i++) {
+      if (candidates[i] != x)
+        y = candidates[i];
+    }
+    if (y == NULL)
+      return DUEL_ACTION_NO_TARGET;
+  }
+
+  lost = (u16)(Duel_GetZoneFinalAtk(x) / 2);
+  if (lost > 0) {
+    EffectStatDelta_AddEot(x, -(s32)lost, 0);
+    EffectStatDelta_AddEot(y, (s32)lost, 0);
+  }
+  StatCopyRefresh();
+  return DUEL_ACTION_OK;
+}
+
+/* TO_SELF: the source monster takes the original ATK and DEF of one face-up opponent monster that the player picks (the
+ * AI takes the first one). LASTING, so it stays with the monster until the monster leaves its cell. The change is the
+ * difference from the source's own originals, so the final stats equal the target's originals. */
+static enum DuelActionResult StatCopyToSelf(const struct EffectScriptStep *step, const struct EffectRunCtx *run)
+{
+  struct DuelCard *candidates[EFFECT_SKEL_PICK_MAX];
+  struct DuelCard *self;
+  struct DuelCard *target;
+  u8 n;
+  u8 askPlayer = StatCopyAsksPlayer(run);
+
+  self = StatDeltaSourceMonster(run);
+  if (self == NULL)
+    return DUEL_ACTION_NO_TARGET;
+  n = StatCopyCandidates(EFFECT_WHO_OPP, step->filter, run, candidates);
+  if (n == 0)
+    return DUEL_ACTION_NO_TARGET;
+
+  if (askPlayer)
+    target = EffectSkeleton_PlayerPickZone(candidates, n, run->source);
+  else
+    target = candidates[0];
+  if (target == NULL)
+    return StatCopyCancelled();
+
+  EffectAtkScale_AddDelta(self, StatCopyOriginalAtk(target) - StatCopyOriginalAtk(self));
+  EffectStatDelta_AddLastingDef(self, StatCopyOriginalDef(target) - StatCopyOriginalDef(self));
+  StatCopyRefresh();
+  return DUEL_ACTION_OK;
+}
+
+/* SK_STAT_COPY (layout: effect_skeleton.h). Each mode picks its own monsters (see the functions above). */
+static enum DuelActionResult StatCopyOp(const struct EffectScriptStep *step, const struct EffectRunCtx *run)
+{
+  switch (step->a1) {
+  case EFFECT_STAT_COPY_SWAP_ORIGINAL_ATK_DEF:
+    return StatCopySwapAll(step, run);
+  case EFFECT_STAT_COPY_SWAP_ORIGINAL_ATK_PICKED:
+    return StatCopySwapPicked(step, run);
+  case EFFECT_STAT_COPY_HALVE_AND_GIVE:
+    return StatCopyHalveAndGive(step, run);
+  case EFFECT_STAT_COPY_TO_SELF:
+    return StatCopyToSelf(step, run);
+  default:
+    return DUEL_ACTION_INVALID;
+  }
+}
+
+/* Gate of SK_STAT_COPY: the row fires only when every pick of its mode has a candidate. */
+static u8 StatCopyStepHasTarget(const struct EffectScriptStep *step, const struct EffectRunCtx *run)
+{
+  struct DuelCard *candidates[EFFECT_SKEL_PICK_MAX];
+
+  switch (step->a1) {
+  case EFFECT_STAT_COPY_SWAP_ORIGINAL_ATK_DEF:
+    return step->a0 <= EFFECT_WHO_BOTH && CountAtkScaleTargetsForWho(step, run) > 0;
+  case EFFECT_STAT_COPY_SWAP_ORIGINAL_ATK_PICKED:
+    return CollectPickCandidates(EFFECT_WHO_SELF, EFFECT_ZONE_MONSTERS, step->filter, STAT_COPY_PICK_FLAGS, run,
+                                 candidates) > 0
+           && CollectPickCandidates(EFFECT_WHO_OPP, EFFECT_ZONE_MONSTERS, 0, STAT_COPY_PICK_FLAGS, run, candidates) > 0;
+  case EFFECT_STAT_COPY_HALVE_AND_GIVE:
+    return StatCopyCandidates(EFFECT_WHO_BOTH, step->filter, run, candidates) >= 2;
+  case EFFECT_STAT_COPY_TO_SELF:
+    return StatDeltaSourceMonster(run) != NULL && StatCopyCandidates(EFFECT_WHO_OPP, step->filter, run, candidates) > 0;
+  default:
+    return FALSE;
+  }
 }
 
 /* ---- "target": "EVENT" (ON_OPP_SUMMON entries) -------------------------------------- */
@@ -3032,6 +3311,8 @@ u8 EffectSkeleton_StepHasTargetAfter(const struct EffectScriptStep *step, const 
     return CountAtkScaleTargetsForWho(&plain, run) > 0;
   case EFFECT_SCRIPT_SK_STAT_DELTA:
     return StatDeltaStepHasTarget(&plain, run);
+  case EFFECT_SCRIPT_SK_STAT_COPY:
+    return StatCopyStepHasTarget(&plain, run);
   case EFFECT_SCRIPT_SK_CHANGE_LP_PER_COUNT:
     /* A row fires only with at least one counted card (the same count the step makes). */
     if (plain.a0 > EFFECT_WHO_OPP || plain.a2 > EFFECT_WHO_BOTH)
@@ -3335,13 +3616,14 @@ static enum DuelActionResult SwapControlOp(const struct EffectScriptStep *step, 
 u8 EffectSkeleton_IsSkeletonOp(u8 op)
 {
   /* The range DRAW..ATK_SCALE, then the ops appended after it: SK_RETURN_TO_DECK, SK_CHANGE_LP_PER_COUNT, SK_FUSION_SUMMON,
-   * SK_EQUIP, SK_SKIP_DRAW_PHASE, SK_TAKE_CONTROL, SK_SWAP_CONTROL, SK_BANISH_SELF_FROM_GY and SK_STAT_DELTA. SK_COIN (between ATK_SCALE and RETURN_TO_DECK) is run
+   * SK_EQUIP, SK_SKIP_DRAW_PHASE, SK_TAKE_CONTROL, SK_SWAP_CONTROL, SK_BANISH_SELF_FROM_GY, SK_STAT_DELTA and SK_STAT_COPY. SK_COIN (between ATK_SCALE and RETURN_TO_DECK) is run
    * by the script runner, not here, so it is not listed. Every op appended after SK_ATK_SCALE must be listed here, or RunStep
    * returns DUEL_ACTION_INVALID for it (the bug SK_SKIP_DRAW_PHASE had until this list was extended).
    * tests/host/test_effect_skeleton_op_dispatch.py checks each enumerator against this function. */
   if (op == EFFECT_SCRIPT_SK_FUSION_SUMMON || op == EFFECT_SCRIPT_SK_EQUIP || op == EFFECT_SCRIPT_SK_SKIP_DRAW_PHASE
       || op == EFFECT_SCRIPT_SK_TAKE_CONTROL || op == EFFECT_SCRIPT_SK_SWAP_CONTROL
-      || op == EFFECT_SCRIPT_SK_BANISH_SELF_FROM_GY || op == EFFECT_SCRIPT_SK_STAT_DELTA)
+      || op == EFFECT_SCRIPT_SK_BANISH_SELF_FROM_GY || op == EFFECT_SCRIPT_SK_STAT_DELTA
+      || op == EFFECT_SCRIPT_SK_STAT_COPY)
     return TRUE;
   return (op >= EFFECT_SCRIPT_SK_DRAW && op <= EFFECT_SCRIPT_SK_ATK_SCALE) || op == EFFECT_SCRIPT_SK_RETURN_TO_DECK
       || op == EFFECT_SCRIPT_SK_CHANGE_LP_PER_COUNT;
@@ -3464,6 +3746,8 @@ static enum DuelActionResult RunStepBody(const struct EffectScriptStep *step, co
     return AtkScaleOp(step, run);
   case EFFECT_SCRIPT_SK_STAT_DELTA:
     return StatDeltaOp(step, run);
+  case EFFECT_SCRIPT_SK_STAT_COPY:
+    return StatCopyOp(step, run);
   case EFFECT_SCRIPT_SK_NEGATE_ATTACK: {
     /* The attack was cancelled when its window opened (IsTrapTriggered TRUE, effect_trap_window.h). A negated attack uses up
      * the attacker's attack for the turn, so the attacker alone is locked for the rest of the turn (not its whole row, as the

@@ -529,7 +529,6 @@ static u8 SpellTrapOriginUsesRow2(u16 spellId)
 
   switch (spellId) {
   case DUST_TORNADO:
-  case RIRYOKU:
     return TRUE;
   default:
     return FALSE;

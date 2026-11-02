@@ -213,7 +213,7 @@
     .level = 1,
     .type = TYPE_SPELLCASTER,
     .color = EFFECT_CARD,
-    .monsterEffect = 110,
+    .monsterEffect = 0,
     .spellEffect = 2,
     .trapEffect = 0,
     .password = {2, 6, 3, 7, 6, 3, 9, 0},

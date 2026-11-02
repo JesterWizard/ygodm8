@@ -25,8 +25,9 @@ SET_DATA MixerBuffer, 0x03001BF8
 @ Randomized card costs (one u16 per card ID).
 _kernel_malloc sRandomizedCardCosts, CARD_COST_TABLE_BYTES
 
-@ Reentrancy guard while Copycat resolves copied stats.
-_kernel_malloc gComputingCopycatStats, 1
+@ ponytail: 1-byte pad where the Copycat reentrancy guard was (removed with the Copycat card). Keeps the IWRAM u16
+@ allocations after it 2-byte aligned, so the layout does not move.
+_kernel_malloc gComputingCopycatStatsPad, 1
 @ Reentrancy guard while Neos Alius patches display name from SetCardInfo.
 _kernel_malloc gApplyingNeosAliusCardInfo, 1
 @ ponytail: pad so following IWRAM u16 allocations stay 2-byte aligned.

@@ -128,7 +128,7 @@ class StatDeltaRuntimeWiringTests(unittest.TestCase):
 
     def test_scan_gate_always_passes_and_lasting_needs_a_match(self):
         body = _function_body(self.ops, "static u8 StatDeltaStepHasTarget(")
-        self.assertIn("if (!(step->a1 & EFFECT_STAT_DELTA_LASTING))\n    return TRUE;", body)
+        self.assertIn("if (!(step->a1 & (EFFECT_STAT_DELTA_LASTING | EFFECT_STAT_DELTA_UNTIL_EOT)))\n    return TRUE;", body)
         self.assertIn("CountAtkScaleTargetsForWho(step, run) > 0", body)
 
     def test_op_refreshes_the_overlays_once(self):
@@ -163,7 +163,7 @@ class StatDeltaStoreTests(unittest.TestCase):
 
     def test_apply_adds_scan_atk_and_scan_plus_lasting_def(self):
         body = _function_body(_read(STAT_DELTA_C), "void ApplyEffectStatDeltasToCardInfo(")
-        self.assertIn("ApplyDeltaToStat(&gCardInfo.atk, gEffectScanAtkDelta[slot][col]);", body)
+        self.assertIn("ApplyDeltaToStat(&gCardInfo.atk, (s32)gEffectScanAtkDelta[slot][col] + (s32)gEffectEotAtkDelta[slot][col]);", body)
         self.assertIn("gEffectScanDefDelta[slot][col] + (s32)gEffectLastingDefDelta[slot][col]", body)
 
     def test_reset_all_clears_every_store(self):
@@ -238,8 +238,8 @@ class StatDeltaRamMapTests(unittest.TestCase):
             self.assertLess(pos, backup_block)
 
     def test_ai_backup_total_is_the_sum_with_the_stat_delta_stores(self):
-        self.assertIn(".set AI_SIM_EFFECT_BACKUP_BYTES, 0x443", self.ram)
-        self.assertIn("0x443", _read(ROOT / "include" / "ai_sim_effect_backup.h"))
+        self.assertIn(".set AI_SIM_EFFECT_BACKUP_BYTES, 0x46B", self.ram)
+        self.assertIn("0x46B", _read(ROOT / "include" / "ai_sim_effect_backup.h"))
 
 
 class StatDeltaAiBackupTests(unittest.TestCase):

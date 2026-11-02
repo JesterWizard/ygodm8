@@ -2,7 +2,6 @@
 #include "common-chax.h"
 #include "configs/runtime.h"
 #include "player_decks.h"
-#include "copycat.h"
 #include "cost_down.h"
 #include "a_legendary_ocean.h"
 #include "amazoness_village.h"
@@ -155,7 +154,6 @@ static u8 GetCardEffectDispatchOverride(u16 id) {
   return gUnk8094CC3[id];
 }
 
-#define gShieldAndSwordActive (*(u8 *)0x02022EBC)
 #define CARD_COST_TABLE_COUNT NUM_TOTAL_CARDS
 #define COST_SEED_MAGIC_0 'C'
 #define COST_SEED_MAGIC_1 'S'
@@ -610,13 +608,6 @@ void ApplyFieldZoneStatsToCardInfo(struct DuelCard *zone)
     return;
   }
 
-  if (zone->id == COPYCAT && gComputingCopycatStats == FALSE) {
-    ApplyCopycatStatsToCardInfo(&statMod);
-    gSetFinalStatZone = NULL;
-    Duel_EndFaceUpBackrowCache();
-    return;
-  }
-
   if (!ZoneShowsCombatStats(zone)) {
     gSetFinalStatZone = NULL;
     Duel_EndFaceUpBackrowCache();
@@ -629,12 +620,6 @@ void ApplyFieldZoneStatsToCardInfo(struct DuelCard *zone)
       GetFieldModifiedStat_Hook(gCardInfo.atk, fieldMod), stage);
   gCardInfo.def = GetStageModifiedStat_Hook(
       GetFieldModifiedStat_Hook(gCardInfo.def, fieldMod), stage);
-
-  if (gShieldAndSwordActive == TRUE && CardUsesMonsterCombatStats(zone->id)) {
-    u16 atk = gCardInfo.atk;
-    gCardInfo.atk = gCardInfo.def;
-    gCardInfo.def = atk;
-  }
 
   ApplyRiryokuAtkDeltaToCardInfo(zone);
   ApplyEffectAtkScaleToCardInfo(zone);
@@ -759,9 +744,7 @@ void SetFinalStat__Replacement(struct StatMod *ptr) {
     ElementalHeroNeosAlius_ApplyCardInfoOverrides(cursorZone);
   ApplyEmbodimentOfApophisCardInfoOverridesForStatMod(ptr);
 
-  if (ptr->card == COPYCAT && gComputingCopycatStats == FALSE)
-    ApplyCopycatStatsToCardInfo(ptr);
-  else if (Duel_TryApplyDynamicStatMod(ptr)) {
+  if (Duel_TryApplyDynamicStatMod(ptr)) {
     s8 stage = ptr->stage;
 
     if (gSetFinalStatZone != NULL && gSetFinalStatZone->id == ptr->card)
@@ -789,12 +772,6 @@ void SetFinalStat__Replacement(struct StatMod *ptr) {
 
   if (CardUsesMonsterCombatStats(gCardInfo.id))
     gCardInfo.level = GetLegendaryOceanAdjustedLevel(gCardInfo.id, gCardInfo.level);
-
-  if (gShieldAndSwordActive == TRUE && CardUsesMonsterCombatStats(gCardInfo.id)) {
-    u16 atk = gCardInfo.atk;
-    gCardInfo.atk = gCardInfo.def;
-    gCardInfo.def = atk;
-  }
 
   if (gSetFinalStatZone != NULL
       && gSetFinalStatZone->id == ptr->card

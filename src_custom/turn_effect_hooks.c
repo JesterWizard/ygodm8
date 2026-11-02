@@ -3,6 +3,7 @@
 #include "cost_down.h"
 #include "riryoku.h"
 #include "effect_skeleton.h"
+#include "effect_stat_delta.h"
 #include "imperial_order.h"
 #include "royal_decree.h"
 #include "dark_snake_syndrome.h"
@@ -70,8 +71,6 @@
 void TryApplyElementalHeroNebulaNeosEndPhase(void);
 void TryApplyElementalHeroCosmoNeosEndPhase(void);
 void TryApplyElementalHeroChaosNeosEndPhase(void);
-
-#define gShieldAndSwordActive (*(u8 *)0x02022EBC)
 
 extern void (*g8E0C940[])(void);
 extern unsigned char (*g8E0CA80[])(void);
@@ -366,7 +365,6 @@ void TryActivatingTurnEffects__Replacement(void) {
   u8 coinHeads;
 
   gActiveEffect.turn = WhoseTurn();
-  gShieldAndSwordActive = FALSE;
   /* Previous turn's End Phase just finished; WhoseTurn is the new turn player. */
   endedFixedDuelist = WhoseTurn() == DUEL_PLAYER ? DUEL_OPPONENT : DUEL_PLAYER;
   BigEvolutionPill_OnOpponentEndPhase(endedFixedDuelist);
@@ -535,6 +533,7 @@ void TryActivatingTurnEffects__Replacement(void) {
   AromaGarden_ReapplyTempBoostAfterReset();
   AromaGarden_OnEndPhase();
   ClearAllRiryokuAtkDeltas();
+  EffectStatDelta_ClearEot();
   TheSupremacySun_AgeStandbyFlags();
   TheSupremacySun_TryResolveStandbyRevive();
   if (IsDuelOver() == 1)

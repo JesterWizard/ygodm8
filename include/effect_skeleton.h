@@ -118,14 +118,15 @@ enum EffectPosition {
 /* SK_STAT_DELTA layout (generator: _stat_delta_args; runtime: effect_skeleton_ops.c StatDeltaOp):
  *   a0 = who (EFFECT_WHO_SELF / OPP / BOTH) of the monsters changed; ignored with THIS_CARD.
  *   a1 = the stat (ATK, DEF or BOTH, bits 0-1) | LASTING (bit 2; clear = SCAN) | THIS_CARD (bit 3) | PER (bit 4) |
- *        PER_LEVEL (bit 5) | EQUIPPED (bit 6).
+ *        PER_LEVEL (bit 5) | EQUIPPED (bit 6) | UNTIL_EOT (bit 7).
  *   a2 = with PER only: the counted duelist (a WHO value, bits 0-1) | the counted zone (EFFECT_ZONE_*, bits 2-4) |
  *        PER_FACE_UP (bit 5: the count takes face-up cards only).
  *   s0 = amount, signed (non-zero). filter = the step's filter index (the monsters changed; the counted cards with PER).
  * PER_LEVEL: the amount is multiplied by each matched monster's own printed Level (SCAN only; no PER, no THIS_CARD).
  * EQUIPPED: the target is the monster the source Equip Spell is linked to (dynamic_equip.c); no who, filter or THIS_CARD.
  * SCAN: a continuous delta, rebuilt by every permanent scan (PERMANENT entries only). LASTING: a one-shot delta that stays on
- * the monster's cell until it leaves the field (ClearZone). */
+ * the monster's cell until it leaves the field (ClearZone). UNTIL_EOT (bit 7, not with LASTING): a one-shot delta that the
+ * End Phase clears (EffectStatDelta_ClearEot, at the turn boundary); the store is gEffectEotAtkDelta / gEffectEotDefDelta. */
 #define EFFECT_STAT_DELTA_ATK        0x01
 #define EFFECT_STAT_DELTA_DEF        0x02
 #define EFFECT_STAT_DELTA_BOTH       0x03
@@ -135,11 +136,22 @@ enum EffectPosition {
 #define EFFECT_STAT_DELTA_PER        0x10
 #define EFFECT_STAT_DELTA_PER_LEVEL  0x20
 #define EFFECT_STAT_DELTA_EQUIPPED   0x40
+#define EFFECT_STAT_DELTA_UNTIL_EOT  0x80
 #define EFFECT_STAT_DELTA_PER_ZONE_SHIFT 2
 #define EFFECT_STAT_DELTA_PER_WHO_MASK   0x03
 #define EFFECT_STAT_DELTA_PER_FACE_UP    0x20
 /* The largest |amount| the manifest may give (the generator); a PER total is clamped to s16 when it is stored (effect_stat_delta.c). */
 #define EFFECT_STAT_DELTA_AMOUNT_MAX 5000
+
+/* SK_STAT_COPY layout (generator: _stat_copy_args; runtime: effect_skeleton_ops.c StatCopyOp): a1 = the mode below, a0 = the
+ * duelist side the modes read (SWAP_ORIGINAL_ATK_DEF: who; SWAP_ORIGINAL_ATK_PICKED: SELF then OPP; HALVE_AND_GIVE: BOTH;
+ * TO_SELF: OPP), filter = the step's filter index (the monsters matched, or the first pick), s0 = 0. Every change is UNTIL_EOT
+ * (the store above) except TO_SELF, which is LASTING (it stays with the copying monster, as Copycat's copy does).
+ * "original" is the card data ATK / DEF (gCardData_NEW); "current" is Duel_GetZoneFinalAtk. */
+#define EFFECT_STAT_COPY_SWAP_ORIGINAL_ATK_DEF 0 /* every matched face-up monster: ATK and DEF switch to the original other one */
+#define EFFECT_STAT_COPY_SWAP_ORIGINAL_ATK_PICKED 1 /* pick 1 of yours (filter), pick 2 of the opponent's: ATK originals switch */
+#define EFFECT_STAT_COPY_HALVE_AND_GIVE 2 /* pick X, then Y (distinct, either side): X loses floor(current ATK / 2), Y gains it */
+#define EFFECT_STAT_COPY_TO_SELF 3 /* pick 1 of the opponent's: the source monster's ATK / DEF become its originals */
 
 /* s0 of SK_TAKE_CONTROL (until): the monster stays with its new controller, or goes back to the side it was taken from at
  * the End Phase (effect_skeleton_control.c). */
@@ -552,6 +564,9 @@ u8 EffectCond_SkelTrapAnySpell(struct EffectCtx *ctx);
  * when the player cancels. Blocks until the pick is finished. */
 struct DuelCard *EffectSkeleton_PlayerPickZone(struct DuelCard **candidates, u8 count,
                                                struct DuelCard *origin);
+/* As EffectSkeleton_PlayerPickZone, but the cursor starts on candidates[0] (the first candidate is the controller's own monster
+ * in HALVE_AND_GIVE, so the first pick is theirs by default). */
+struct DuelCard *EffectSkeleton_PlayerPickZoneOwnFirst(struct DuelCard **candidates, u8 count, struct DuelCard *origin);
 /* The same for the human's hand row (PLAYER_HAND, fixed row 4): the cursor starts on the first candidate and
  * returns the chosen hand zone, or NULL when cancelled. Candidates are DUEL_PLAYER hand zones
  * (ExpandedHand_GetPlayerHandZone). Blocks until the pick is finished. */

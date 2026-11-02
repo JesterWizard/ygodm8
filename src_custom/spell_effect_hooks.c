@@ -55,7 +55,6 @@ static u8 SpellHandlesOwnTrapResponse(u16 spellId, u8 spellEffect)
     return TRUE;
 
   switch (spellId) {
-    case RIRYOKU:
     case WAVE_MOTION_CANNON:
     case GOBLIN_THIEF:
     case METEOR_OF_DESTRUCTION:

@@ -1783,7 +1783,11 @@
     {"cardId": "UNITED_WE_STAND", "kind": "SPELL", "trigger": "ACTIVATE", "stays_on_field": true, "steps": [{"op": "SK_EQUIP", "stat_row": true}]},
     {"cardId": "UNITED_WE_STAND", "kind": "SPELL", "trigger": "PERMANENT", "steps": [{"op": "SK_STAT_DELTA", "stat": "BOTH", "amount": 800, "mode": "SCAN", "equipped": true, "per": {"who": "SELF", "zone": "MONSTERS", "face_up_only": true}}]},
     {"cardId": "MAGE_POWER", "kind": "SPELL", "trigger": "ACTIVATE", "stays_on_field": true, "steps": [{"op": "SK_EQUIP", "stat_row": true}]},
-    {"cardId": "MAGE_POWER", "kind": "SPELL", "trigger": "PERMANENT", "steps": [{"op": "SK_STAT_DELTA", "stat": "BOTH", "amount": 500, "mode": "SCAN", "equipped": true, "per": {"who": "SELF", "zone": "SPELL_TRAP"}}]}
+    {"cardId": "MAGE_POWER", "kind": "SPELL", "trigger": "PERMANENT", "steps": [{"op": "SK_STAT_DELTA", "stat": "BOTH", "amount": 500, "mode": "SCAN", "equipped": true, "per": {"who": "SELF", "zone": "SPELL_TRAP"}}]},
+    {"cardId": "SHIELD_AND_SWORD", "kind": "SPELL", "trigger": "ACTIVATE", "steps": [{"op": "SK_STAT_COPY", "mode": "SWAP_ORIGINAL_ATK_DEF", "who": "BOTH", "filter": {"card_kind": "MONSTER", "face_up_only": true}}]},
+    {"cardId": "AMAZONESS_SPELLCASTER", "kind": "SPELL", "trigger": "ACTIVATE", "steps": [{"op": "SK_STAT_COPY", "mode": "SWAP_ORIGINAL_ATK_PICKED", "filter": {"card_kind": "MONSTER", "name_contains": "Amazoness"}}]},
+    {"cardId": "RIRYOKU", "kind": "SPELL", "trigger": "ACTIVATE", "steps": [{"op": "SK_STAT_COPY", "mode": "HALVE_AND_GIVE"}]},
+    {"cardId": "COPYCAT", "trigger": "ON_SUMMON", "steps": [{"op": "SK_STAT_COPY", "mode": "TO_SELF"}]}
   ],
   "effects": [
     {"cardId": "CARD_NONE", "kind": "SPELL", "type": "CONTINUOUS", "code": "ON_DAMAGE_CALC",

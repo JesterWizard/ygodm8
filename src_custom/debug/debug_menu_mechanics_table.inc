@@ -200,3 +200,11 @@
                            sShot_Title_PG10MagePowerFour, NULL, NULL, CARD_NONE)
   MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG10UnitedWeStandTwo, DUELIST_TRISTAN_092,
                            sShot_Title_PG10UnitedWeStandTwo, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG11ShieldAndSword, DUELIST_TRISTAN_092,
+                           sShot_Title_PG11ShieldAndSword, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG11AmazonessSpellcaster, DUELIST_TRISTAN_092,
+                           sShot_Title_PG11AmazonessSpellcaster, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG11Riryoku, DUELIST_TRISTAN_092,
+                           sShot_Title_PG11Riryoku, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG11Copycat, DUELIST_TRISTAN_092,
+                           sShot_Title_PG11Copycat, NULL, NULL, CARD_NONE)

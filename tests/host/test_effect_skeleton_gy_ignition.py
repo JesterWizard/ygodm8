@@ -67,6 +67,7 @@ class ManifestAndTextTests(unittest.TestCase):
         # Sangan and Witch of the Black Forest (ON_SENT_TO_GY) after them; C1a appends Giant Rat and Peten after those;
         # C1b appends Dark Magician Knight and Mobius the Frost Monarch (ON_SUMMON) last
         # SD2 appends Milus Radiant and Muka Muka (PERMANENT); TS2 appends Moister Creature and Celestia (ON_SUMMON) last
+        # PG11 appends Shield and Sword, Amazoness Spellcaster, Riryoku and Copycat after the last row (Mage Power); the slice ends at Celestia
         start = script_index(scripts, THREE[0], "GY_IGNITION")
         self.assertEqual([s["cardId"] for s in scripts[start:start + 13]],
                          list(THREE) + ["SANGAN", "WITCH_OF_THE_BLACK_FOREST", "GIANT_RAT", "PETEN_THE_DARK_CLOWN",
@@ -210,7 +211,7 @@ class CSideTests(unittest.TestCase):
         self.assertIn("if (gAiSimInBatch)", run)
         self.assertIn("Duel_BanishGraveyardAtFixed(run->gyFixed, run->gyIndex)", run)
         self.assertIn("case EFFECT_SCRIPT_SK_BANISH_SELF_FROM_GY:\n    /* The gate", ops)
-        self.assertIn("|| op == EFFECT_SCRIPT_SK_BANISH_SELF_FROM_GY || op == EFFECT_SCRIPT_SK_STAT_DELTA)", ops)  # IsSkeletonOp
+        self.assertIn("|| op == EFFECT_SCRIPT_SK_BANISH_SELF_FROM_GY || op == EFFECT_SCRIPT_SK_STAT_DELTA\n      || op == EFFECT_SCRIPT_SK_STAT_COPY)", ops)  # IsSkeletonOp
         self.assertIn("|| op == EFFECT_SCRIPT_SK_RETURN_TO_DECK || op == EFFECT_SCRIPT_SK_BANISH_SELF_FROM_GY;", ops)
 
     def test_gy_ignition_wrapper_falls_back_to_the_rows_and_has_the_ai_entry(self):

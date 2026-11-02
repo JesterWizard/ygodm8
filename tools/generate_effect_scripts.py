@@ -114,6 +114,7 @@ OP_ENUM = {
     "SK_SWAP_CONTROL": "EFFECT_SCRIPT_SK_SWAP_CONTROL",
     "SK_BANISH_SELF_FROM_GY": "EFFECT_SCRIPT_SK_BANISH_SELF_FROM_GY",
     "SK_STAT_DELTA": "EFFECT_SCRIPT_SK_STAT_DELTA",
+    "SK_STAT_COPY": "EFFECT_SCRIPT_SK_STAT_COPY",
 }
 
 # Legacy ops take only these step keys; skeleton ops take the keys in SKELETON_SPECS.
@@ -434,6 +435,12 @@ SKELETON_SPECS = {
     # the source Equip Spell is linked to (no who, filter or this_card).
     "SK_STAT_DELTA": {"keys": {"stat", "amount", "mode", "who", "filter", "this_card", "per", "per_level", "equipped"},
                       "required": {"stat", "amount", "mode"}, "filter": True},
+    # Copies or swaps the original (card data) ATK / DEF of monsters (encoded by _stat_copy_args; layout in effect_skeleton.h).
+    # mode SWAP_ORIGINAL_ATK_DEF (who, default BOTH; every face-up match of filter), SWAP_ORIGINAL_ATK_PICKED (one of yours
+    # that matches filter, then one of the opponent's), HALVE_AND_GIVE (two face-up monsters, either side; filter on both; the
+    # first is halved), TO_SELF (ON_SUMMON only: one opponent face-up monster that matches filter; this card takes its originals).
+    # The picks are the human's cursor or the AI's automatic choice (no pick key).
+    "SK_STAT_COPY": {"keys": {"mode", "who", "filter"}, "required": {"mode"}, "filter": True},
 }
 
 # SK_CHANGE_LP_PER_COUNT: who (a0) is one duelist; count_who (a2) is a WHO value (BOTH counts both duelists).
@@ -1918,7 +1925,7 @@ def _skip_draw_args(step: dict, card_id: str, trigger: Optional[str]) -> tuple[s
 
 # SK_STAT_DELTA (layout in effect_skeleton.h): stat, mode and per are names here; the numbers are the C flags.
 STAT_DELTA_STAT = {"ATK": "EFFECT_STAT_DELTA_ATK", "DEF": "EFFECT_STAT_DELTA_DEF", "BOTH": "EFFECT_STAT_DELTA_BOTH"}
-STAT_DELTA_MODES = ("SCAN", "LASTING")
+STAT_DELTA_MODES = ("SCAN", "LASTING", "UNTIL_EOT")
 STAT_DELTA_WHO = ("SELF", "OPP", "BOTH")
 STAT_DELTA_PER_ZONES = ("MONSTERS", "SPELL_TRAP", "FIELD", "HAND", "GRAVEYARD")
 STAT_DELTA_AMOUNT_MAX = 5000
@@ -1946,12 +1953,12 @@ def _stat_delta_args(step: dict, card_id: str, filters: FilterTable,
     amount = _int_in(amount, -STAT_DELTA_AMOUNT_MAX, STAT_DELTA_AMOUNT_MAX, "amount", where)
     mode = step["mode"]
     if mode not in STAT_DELTA_MODES:
-        raise SystemExit(f"{where}: mode must be SCAN or LASTING, got {mode!r}")
+        raise SystemExit(f"{where}: mode must be SCAN, LASTING or UNTIL_EOT, got {mode!r}")
     if mode == "SCAN" and trigger != "PERMANENT":
         raise SystemExit(f"{where}: mode SCAN is only valid in a PERMANENT entry (it is re-applied by every scan); "
-                         f"use LASTING here")
-    if mode == "LASTING" and trigger == "PERMANENT":
-        raise SystemExit(f"{where}: mode LASTING is not valid in a PERMANENT entry (it would apply on every scan); "
+                         f"use LASTING or UNTIL_EOT here")
+    if mode in ("LASTING", "UNTIL_EOT") and trigger == "PERMANENT":
+        raise SystemExit(f"{where}: mode {mode} is not valid in a PERMANENT entry (it would apply on every scan); "
                          f"use SCAN here")
     this_card = step.get("this_card", False)
     if not isinstance(this_card, bool):
@@ -1981,6 +1988,8 @@ def _stat_delta_args(step: dict, card_id: str, filters: FilterTable,
     a1_parts = [STAT_DELTA_STAT[stat]]
     if mode == "LASTING":
         a1_parts.append("EFFECT_STAT_DELTA_LASTING")
+    if mode == "UNTIL_EOT":
+        a1_parts.append("EFFECT_STAT_DELTA_UNTIL_EOT")
     if this_card:
         a1_parts.append("EFFECT_STAT_DELTA_THIS_CARD")
     if per_level:
@@ -2012,6 +2021,52 @@ def _stat_delta_args(step: dict, card_id: str, filters: FilterTable,
     return a0, " | ".join(a1_parts), a2, str(amount), filter_index
 
 
+# SK_STAT_COPY (layout in effect_skeleton.h): mode names and their C values.
+STAT_COPY_MODES = {
+    "SWAP_ORIGINAL_ATK_DEF": "EFFECT_STAT_COPY_SWAP_ORIGINAL_ATK_DEF",
+    "SWAP_ORIGINAL_ATK_PICKED": "EFFECT_STAT_COPY_SWAP_ORIGINAL_ATK_PICKED",
+    "HALVE_AND_GIVE": "EFFECT_STAT_COPY_HALVE_AND_GIVE",
+    "TO_SELF": "EFFECT_STAT_COPY_TO_SELF",
+}
+# The side a0 of a mode fixes (the picking modes); SWAP_ORIGINAL_ATK_DEF takes who instead.
+STAT_COPY_FIXED_SIDE = {"SWAP_ORIGINAL_ATK_PICKED": "SELF", "HALVE_AND_GIVE": "BOTH", "TO_SELF": "OPP"}
+STAT_COPY_ACTIVATE_MODES = frozenset({"SWAP_ORIGINAL_ATK_DEF", "SWAP_ORIGINAL_ATK_PICKED", "HALVE_AND_GIVE"})
+
+
+def _stat_copy_args(step: dict, card_id: str, filters: FilterTable,
+                    trigger: Optional[str]) -> tuple[str, str, str, str, str]:
+    """(a0, a1, a2, s0, filter index) of SK_STAT_COPY. The modes that swap or halve are ACTIVATE only; TO_SELF is ON_SUMMON
+    only (the monster copies on its own Summon). Keys: mode, who (SWAP_ORIGINAL_ATK_DEF only) and filter."""
+    where = f"scripts ({card_id}) SK_STAT_COPY"
+    spec = SKELETON_SPECS["SK_STAT_COPY"]
+    unknown = set(step) - {"op"} - spec["keys"]
+    if unknown:
+        raise SystemExit(f"{where}: unknown keys {sorted(unknown)}")
+    missing = spec["required"] - set(step)
+    if missing:
+        raise SystemExit(f"{where}: missing keys {sorted(missing)}")
+    mode = step["mode"]
+    if mode not in STAT_COPY_MODES:
+        raise SystemExit(f"{where}: mode must be one of {list(STAT_COPY_MODES)}, got {mode!r}")
+    if mode in STAT_COPY_ACTIVATE_MODES and trigger != "ACTIVATE":
+        raise SystemExit(f"{where}: mode {mode} is only valid in an ACTIVATE SPELL entry")
+    if mode == "TO_SELF" and trigger != "ON_SUMMON":
+        raise SystemExit(f"{where}: mode TO_SELF is only valid in an ON_SUMMON entry (the monster copies on its own Summon)")
+    if mode == "SWAP_ORIGINAL_ATK_DEF":
+        who = step.get("who", "BOTH")
+        if who not in STAT_DELTA_WHO:
+            raise SystemExit(f"{where}: who must be one of {list(STAT_DELTA_WHO)}, got {who!r}")
+        a0 = WHO_ENUM[who]
+    else:
+        if "who" in step:
+            raise SystemExit(f"{where}: mode {mode} takes no who (its side is fixed to {STAT_COPY_FIXED_SIDE[mode]})")
+        a0 = WHO_ENUM[STAT_COPY_FIXED_SIDE[mode]]
+    filter_index = "0"
+    if "filter" in step:
+        filter_index = str(filters.index_for(step["filter"], card_id))
+    return a0, STAT_COPY_MODES[mode], "0", "0", filter_index
+
+
 def _skeleton_args(step: dict, card_id: str, filters: FilterTable,
                    trigger: Optional[str] = None) -> tuple[str, str, str, str, str]:
     """(a0, a1, a2, s0, filter index) for an SK_ step; enforces the per-op key table."""
@@ -2034,6 +2089,8 @@ def _skeleton_args(step: dict, card_id: str, filters: FilterTable,
         return _change_lp_per_count_args(step, card_id, filters)
     if op == "SK_STAT_DELTA":
         return _stat_delta_args(step, card_id, filters, trigger)
+    if op == "SK_STAT_COPY":
+        return _stat_copy_args(step, card_id, filters, trigger)
     if op == "SK_FUSION_SUMMON":
         return _fusion_summon_args(step, card_id, filters)
     if op == "SK_EQUIP":
@@ -3965,6 +4022,40 @@ SEARCH_LOCK_REJECTS = [
 # SK_STAT_DELTA rejections: (entry, fragment of the SystemExit message).
 STAT_DELTA_REJECTS = [
     ({"cardId": "SKELETON_SAMPLE", "kind": "SPELL",
+      "steps": [{"op": "SK_STAT_DELTA", "stat": "ATK", "amount": 500, "mode": "TURN"}]},
+     "mode must be SCAN, LASTING or UNTIL_EOT"),
+    ({"cardId": "SKELETON_SAMPLE", "kind": "SPELL", "trigger": "PERMANENT",
+      "steps": [{"op": "SK_STAT_DELTA", "stat": "ATK", "amount": 500, "mode": "UNTIL_EOT"}]},
+     "mode UNTIL_EOT is not valid in a PERMANENT entry"),
+    ({"cardId": "SKELETON_SAMPLE", "kind": "SPELL",
+      "steps": [{"op": "SK_STAT_DELTA", "stat": "ATK", "amount": 500, "mode": "UNTIL_EOT",
+                 "per": {"who": "SELF", "zone": "HAND"}}]},
+     "per is only for mode SCAN"),
+    ({"cardId": "SKELETON_SAMPLE", "kind": "SPELL",
+      "steps": [{"op": "SK_STAT_COPY", "mode": "HALVE_AND_GIVE", "pick": True}]},
+     "unknown keys"),
+    ({"cardId": "SKELETON_SAMPLE", "kind": "SPELL", "trigger": "ACTIVATE",
+      "steps": [{"op": "SK_STAT_COPY", "mode": "COPY_ALL"}]},
+     "mode must be one of"),
+    ({"cardId": "SKELETON_SAMPLE", "kind": "SPELL",
+      "steps": [{"op": "SK_STAT_COPY"}]},
+     "missing keys ['mode']"),
+    ({"cardId": "SKELETON_SAMPLE", "kind": "SPELL", "trigger": "ACTIVATE",
+      "steps": [{"op": "SK_STAT_COPY", "mode": "SWAP_ORIGINAL_ATK_PICKED", "who": "OPP"}]},
+     "takes no who"),
+    ({"cardId": "SKELETON_SAMPLE", "kind": "SPELL", "trigger": "ACTIVATE",
+      "steps": [{"op": "SK_STAT_COPY", "mode": "HALVE_AND_GIVE", "who": "BOTH"}]},
+     "takes no who"),
+    ({"cardId": "SKELETON_SAMPLE", "kind": "SPELL", "trigger": "PERMANENT",
+      "steps": [{"op": "SK_STAT_COPY", "mode": "SWAP_ORIGINAL_ATK_DEF"}]},
+     "is only valid in an ACTIVATE SPELL entry"),
+    ({"cardId": "SKELETON_SAMPLE", "kind": "SPELL", "trigger": "ACTIVATE",
+      "steps": [{"op": "SK_STAT_COPY", "mode": "TO_SELF"}]},
+     "mode TO_SELF is only valid in an ON_SUMMON entry"),
+    ({"cardId": "SKELETON_SAMPLE", "kind": "SPELL", "trigger": "PERMANENT",
+      "steps": [{"op": "SK_STAT_COPY", "mode": "TO_SELF"}]},
+     "mode TO_SELF is only valid in an ON_SUMMON entry"),
+    ({"cardId": "SKELETON_SAMPLE", "kind": "SPELL",
       "steps": [{"op": "SK_STAT_DELTA", "stat": "ATK", "amount": 500, "mode": "SCAN"}]},
      "mode SCAN is only valid in a PERMANENT entry"),
     ({"cardId": "SKELETON_SAMPLE", "kind": "SPELL", "trigger": "PERMANENT",
@@ -3992,9 +4083,6 @@ STAT_DELTA_REJECTS = [
       "steps": [{"op": "SK_STAT_DELTA", "stat": "HP", "amount": 500, "mode": "LASTING"}]},
      "stat must be one of"),
     ({"cardId": "SKELETON_SAMPLE", "kind": "SPELL",
-      "steps": [{"op": "SK_STAT_DELTA", "stat": "ATK", "amount": 500, "mode": "TURN"}]},
-     "mode must be SCAN or LASTING"),
-    ({"cardId": "SKELETON_SAMPLE", "kind": "SPELL",
       "steps": [{"op": "SK_STAT_DELTA", "stat": "ATK", "amount": 500, "mode": "LASTING", "who": "MINE"}]},
      "who must be one of"),
     ({"cardId": "SKELETON_SAMPLE", "kind": "SPELL", "trigger": "PERMANENT",
@@ -4021,6 +4109,21 @@ STAT_DELTA_REJECTS = [
 
 # SK_STAT_DELTA accepted shapes and the C row each renders to (a substring of the rendered table).
 STAT_DELTA_SAMPLES = [
+    ({"cardId": "SKELETON_SAMPLE", "kind": "SPELL",
+      "steps": [{"op": "SK_STAT_DELTA", "stat": "ATK", "amount": -500, "mode": "UNTIL_EOT", "who": "OPP"}]},
+     "{ EFFECT_SCRIPT_SK_STAT_DELTA, EFFECT_WHO_OPP, EFFECT_STAT_DELTA_ATK | EFFECT_STAT_DELTA_UNTIL_EOT, 0, -500, 0 }"),
+    ({"cardId": "SKELETON_SAMPLE", "kind": "SPELL", "trigger": "ACTIVATE",
+      "steps": [{"op": "SK_STAT_COPY", "mode": "SWAP_ORIGINAL_ATK_DEF"}]},
+     "{ EFFECT_SCRIPT_SK_STAT_COPY, EFFECT_WHO_BOTH, EFFECT_STAT_COPY_SWAP_ORIGINAL_ATK_DEF, 0, 0, 0 }"),
+    ({"cardId": "SKELETON_SAMPLE", "kind": "SPELL", "trigger": "ACTIVATE",
+      "steps": [{"op": "SK_STAT_COPY", "mode": "SWAP_ORIGINAL_ATK_PICKED", "filter": {"card_kind": "MONSTER", "name_contains": "Amazoness"}}]},
+     "{ EFFECT_SCRIPT_SK_STAT_COPY, EFFECT_WHO_SELF, EFFECT_STAT_COPY_SWAP_ORIGINAL_ATK_PICKED, 0, 0, "),
+    ({"cardId": "SKELETON_SAMPLE", "kind": "SPELL", "trigger": "ACTIVATE",
+      "steps": [{"op": "SK_STAT_COPY", "mode": "HALVE_AND_GIVE"}]},
+     "{ EFFECT_SCRIPT_SK_STAT_COPY, EFFECT_WHO_BOTH, EFFECT_STAT_COPY_HALVE_AND_GIVE, 0, 0, 0 }"),
+    ({"cardId": "SKELETON_SAMPLE", "trigger": "ON_SUMMON",
+      "steps": [{"op": "SK_STAT_COPY", "mode": "TO_SELF", "filter": {"card_kind": "MONSTER", "face_up_only": True}}]},
+     "{ EFFECT_SCRIPT_SK_STAT_COPY, EFFECT_WHO_OPP, EFFECT_STAT_COPY_TO_SELF, 0, 0, "),
     ({"cardId": "SKELETON_SAMPLE", "kind": "SPELL", "trigger": "PERMANENT",
       "steps": [{"op": "SK_STAT_DELTA", "stat": "BOTH", "amount": 500, "mode": "SCAN", "who": "BOTH",
                  "filter": {"card_kind": "MONSTER"}}]},

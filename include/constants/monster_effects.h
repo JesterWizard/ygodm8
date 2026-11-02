@@ -112,7 +112,9 @@ enum {
   MONSTER_EFFECT_AMAZON_CHAIN_MASTER,
   MONSTER_EFFECT_PENGUIN_SOLDIER,
   MONSTER_EFFECT_KARATE_MAN,
-  MONSTER_EFFECT_COPYCAT,
+  /* Slot of the removed Copycat effect (PG11 moved Copycat to a skeleton row). Kept so the later enum values, which index the
+   * monster-effect tables, do not move. No card uses it. */
+  MONSTER_EFFECT_UNUSED_COPYCAT,
   MONSTER_EFFECT_KAIBAMAN,
   MONSTER_EFFECT_NEEDLE_WORM,
   MONSTER_EFFECT_CANNON_SOLDIER,
@@ -205,7 +207,6 @@ extern unsigned char CanActivateKarateMan(void);
 extern void ActivateKarateManEffect(void);
 extern void DestroyKarateManAtEndOfTurn(void);
 extern void ActivateSkullMarkLadyBugEffect(void);
-extern void ActivateCopycatEffect(void);
 extern unsigned char CanActivateCannonSoldier(void);
 extern void ActivateCannonSoldierEffect(void);
 extern void ActivateStealthBirdEffect(void);

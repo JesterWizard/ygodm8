@@ -9,11 +9,16 @@
  *     clears them where it clears the tempStages, then each SCAN row adds its change again.
  *   gEffectLastingDefDelta: LASTING DEF. A one-shot change that stays until the cell is cleared. LASTING ATK is stored in
  *     gEffectAtkScaleDelta (effect_atk_scale.c), which is cleared the same way.
+ *   gEffectEotAtkDelta / gEffectEotDefDelta: UNTIL_EOT deltas (SK_STAT_DELTA "UNTIL_EOT", SK_STAT_COPY and the Riryoku
+ *     halving). A one-shot change that ends at the End Phase (EffectStatDelta_ClearEot, at the turn boundary), or when the
+ *     cell is cleared.
  * The stat pipeline adds these to the monster's ATK / DEF with ApplyEffectStatDeltasToCardInfo. */
 
 extern s16 gEffectScanAtkDelta[2][MAX_ZONES_IN_ROW];
 extern s16 gEffectScanDefDelta[2][MAX_ZONES_IN_ROW];
 extern s16 gEffectLastingDefDelta[2][MAX_ZONES_IN_ROW];
+extern s16 gEffectEotAtkDelta[2][MAX_ZONES_IN_ROW];
+extern s16 gEffectEotDefDelta[2][MAX_ZONES_IN_ROW];
 
 /* TRUE when zone is a fixed monster cell (one of the stores' cells). */
 u8 EffectStatDelta_IsMonsterCell(const struct DuelCard *zone);
@@ -21,14 +26,18 @@ u8 EffectStatDelta_IsMonsterCell(const struct DuelCard *zone);
 void EffectStatDelta_AddScan(struct DuelCard *zone, s32 atkDelta, s32 defDelta);
 /* Adds a LASTING DEF change to the monster on zone (a fixed monster cell; ignored for any other zone). */
 void EffectStatDelta_AddLastingDef(struct DuelCard *zone, s32 defDelta);
+/* Adds an UNTIL_EOT change to the monster on zone (a fixed monster cell; ignored for any other zone). */
+void EffectStatDelta_AddEot(struct DuelCard *zone, s32 atkDelta, s32 defDelta);
+/* The turn boundary (TryActivatingTurnEffects__Replacement): clears the UNTIL_EOT deltas of every cell. */
+void EffectStatDelta_ClearEot(void);
 /* The permanent scan's reset: clears the SCAN deltas of every cell (next to ResetTempStagesForAllCards). */
 void EffectStatDelta_ResetScan(void);
-/* ClearZone: a monster cell that is cleared loses its SCAN and LASTING DEF deltas. Other zones: nothing. */
+/* ClearZone: a monster cell that is cleared loses its SCAN, LASTING DEF and UNTIL_EOT deltas. Other zones: nothing. */
 void EffectStatDelta_OnZoneCleared(const struct DuelCard *zone);
 /* Duel start: clears every store. */
 void EffectStatDelta_ResetAll(void);
-/* Stat pipeline: adds the SCAN ATK / DEF and the LASTING DEF of zone's cell to gCardInfo.atk / def, clamped and floored at 0
- * (card_hooks.c, next to ApplyEffectAtkScaleToCardInfo). */
+/* Stat pipeline: adds the SCAN ATK / DEF, the LASTING DEF and the UNTIL_EOT ATK / DEF of zone's cell to gCardInfo.atk / def,
+ * clamped and floored at 0 (card_hooks.c, next to ApplyEffectAtkScaleToCardInfo). */
 void ApplyEffectStatDeltasToCardInfo(const struct DuelCard *zone);
 
 #endif /* GUARD_EFFECT_STAT_DELTA_H */
