@@ -35,7 +35,6 @@
 #include "sasuke_samurai_2.h"
 #include "rivalry_of_warlords.h"
 #include "level_limit_area_b.h"
-#include "dust_tornado.h"
 #include "ectoplasmer.h"
 #include "yubel.h"
 #include "amazoness_baby_tiger.h"
@@ -1171,21 +1170,6 @@ void HandlePlayerBackrowAction__Replacement(void) {
     return;
   }
 
-  if (IsDustTornadoCard(id)) {
-    if (!FieldHasDustTornadoTarget(gDuelCursor.currentY, gDuelCursor.currentX)) {
-      PlayMusic(SFX_FORBIDDEN);
-      gDuelCursor.state = 0;
-      DisplayCardInfoBar();
-      sub_8041E70(gDuelCursor.destY, gDuelCursor.currentY);
-      return;
-    }
-
-    BeginDustTornadoTargeting(gDuelCursor.currentY, gDuelCursor.currentX);
-    DisplayCardInfoBar();
-    sub_8041E70(gDuelCursor.destY, gDuelCursor.currentY);
-    return;
-  }
-
   if (!zone->isLocked && FieldBarrier_IsFieldSpellCard(id)
       && FieldBarrier_BlocksNewFieldSpellActivation(WhoseTurn())) {
     PlayMusic(SFX_FORBIDDEN);
@@ -1897,9 +1881,6 @@ void HandleAButtonAction__Replacement(void)
     case DUEL_CURSOR_DIFFUSION_WAVE_MOTION_TARGET:
       TrySelectDiffusionWaveMotionTarget();
       break;
-    case DUEL_CURSOR_DUST_TORNADO_TARGET:
-      TrySelectDustTornadoTarget();
-      break;
     case DUEL_CURSOR_ECTOPLASMER_TARGET:
       TrySelectEctoplasmerTarget();
       break;
@@ -1972,9 +1953,6 @@ void HandleBButtonAction__Replacement(void)
       break;
     case DUEL_CURSOR_DIFFUSION_WAVE_MOTION_TARGET:
       CancelDiffusionWaveMotionTargeting();
-      break;
-    case DUEL_CURSOR_DUST_TORNADO_TARGET:
-      CancelDustTornadoTargeting();
       break;
     case DUEL_CURSOR_HARPIES_PET_BABY_DRAGON_TARGET:
       CancelHarpiesPetBabyDragonTargeting();

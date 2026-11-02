@@ -961,11 +961,11 @@
   },
   {
     "const": "CARD_DESTRUCTION",
-    "status": "BLOCKED",
-    "batch": null,
-    "commit": null,
-    "missing": "DISCARD_ALL_DRAW_SAME: SK_DISCARD rejects count ALL (generator line ~1097) and SK_DRAW cannot draw the number a prior step discarded.",
-    "deviation": null
+    "status": "CONVERTED",
+    "batch": "PG20",
+    "commit": "PG20",
+    "missing": null,
+    "deviation": "SK_DISCARD \"all\" (who BOTH, no filter) discards both hands whole, then SK_DRAW \"count\": \"PRIOR\" (who BOTH) draws each duelist the number it discarded (per-duelist PRIOR counts). No gate: an empty hand only shows the text, as the legacy card did."
   },
   {
     "const": "CARD_OF_SANCTITY",
@@ -1097,11 +1097,11 @@
   },
   {
     "const": "EXCHANGE",
-    "status": "BLOCKED",
-    "batch": null,
-    "commit": null,
-    "missing": "HAND_TRANSFER_PICK: no op takes a chosen card from the opponent's hand into your own.",
-    "deviation": null
+    "status": "CONVERTED",
+    "batch": "PG20",
+    "commit": "PG20",
+    "missing": null,
+    "deviation": "SK_HAND_EXCHANGE: both hands are revealed; the human takes one card of the AI's hand (the revealed-hand pick), the AI takes its highest-ATK monster of the human's hand (AI heuristic); both move at once into the slots they leave. Gate: both hands non-empty. Deviation: the legacy card also needed an empty zone in the activator's hand; a simultaneous swap does not."
   },
   {
     "const": "FINAL_COUNTDOWN",
@@ -1281,11 +1281,11 @@
   },
   {
     "const": "PAINFUL_CHOICE",
-    "status": "BLOCKED",
-    "batch": null,
-    "commit": null,
-    "missing": "DECK_SELECT_N_OPP_PICK: no menu to select 5 cards from the Deck, and no opponent choice of 1 of the revealed cards.",
-    "deviation": null
+    "status": "CONVERTED",
+    "batch": "PG20",
+    "commit": "PG20",
+    "missing": null,
+    "deviation": "SK_DECK_SELECT_OPP_PICK count 5: the human selects 5 Deck cards from the Deck menu (a cancel takes the top cards, as the legacy card), the AI takes its best 5 by heuristic; the opponent picks one of the five (the human gets the Deck menu, the AI takes its lowest-ATK monster; the legacy AI took the first card). The chosen card goes to hand, the other four to the Graveyard. Gate: 5 undrawn Deck cards and a free hand slot."
   },
   {
     "const": "POLYMERIZATION",
@@ -1337,11 +1337,11 @@
   },
   {
     "const": "ROYAL_TRIBUTE",
-    "status": "BLOCKED",
-    "batch": null,
-    "commit": null,
-    "missing": "SK_DISCARD_ALL_FILTERED: SK_DISCARD has no filter and refuses count ALL, so 'discard any monsters' cannot be expressed.",
-    "deviation": null
+    "status": "CONVERTED",
+    "batch": "PG20",
+    "commit": "PG20",
+    "missing": null,
+    "deviation": "SK_REQUIRE card_on_field NECROVALLEY (who SELF: a face-up copy in the Spell & Trap row) gates the activation, then SK_DISCARD all (who BOTH, filter MONSTER) discards the monsters of both hands. Without Necrovalley, or with it Set face-down, the spell is refused (forbidden sound) and stays face-up in the backrow, the same as any refused hand Spell (layouts 138 and 142). The legacy check accepted a Set Necrovalley; the face-up test refuses it."
   },
   {
     "const": "SAGES_STONE",
@@ -1609,11 +1609,11 @@
   },
   {
     "const": "DUST_TORNADO",
-    "status": "BLOCKED",
-    "batch": null,
-    "commit": null,
-    "missing": "SK_SET_FROM_HAND: no op to Set a Spell or Trap from hand into an empty backrow zone; the destroy half (SK_DESTROY, OPP, SPELL_TRAP, pick) is buildable but the optional Set would be dropped.",
-    "deviation": null
+    "status": "CONVERTED",
+    "batch": "PG20",
+    "commit": "PG20",
+    "missing": null,
+    "deviation": "Manual Trap (TRAP_MANUAL_ACTIVATE): SK_DESTROY (who OPP, Spell/Trap, pick) then SK_SET_FROM_HAND (Spell or Trap in hand; the human picks with a cancel that declines, the AI sets the first match by column). Deviation: the Dust Tornado zone is still occupied while the Set runs, so with the Spell & Trap row full the Set is not offered (the legacy card freed its zone first)."
   },
   {
     "const": "EXCHANGE_OF_THE_SPIRIT",

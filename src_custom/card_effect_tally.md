@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `826` effects
+- `821` effects
 
 ## Tally
 
@@ -27,7 +27,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `spell_effects` | `Chain Energy` | `src_custom/spell_effects/chain_energy.c` |
 | `spell_effects` | `Wave Motion Cannon` | `src_custom/spell_effects/wave_motion_cannon.c` |
 | `spell_effects` | `Pyramid of Light` | `src_custom/spell_effects/pyramid_of_light.c` |
-| `spell_effects` | `Exchange` | `src_custom/spell_effects/exchange.c` |
 | `spell_effects` | `Soul Exchange` | `src_custom/spell_effects/soul_exchange.c` |
 | `spell_effects` | `Cost Down` | `src_custom/spell_effects/cost_down.c` |
 | `spell_effects` | `Goblin Thief` | `src_custom/spell_effects/goblin_thief.c` |
@@ -37,7 +36,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `spell_effects` | `Upstart Goblin` | `src_custom/spell_effects/upstart_goblin.c` |
 | `spell_effects` | `Kaiser Colosseum` | `src_custom/spell_effects/kaiser_colosseum.c` |
 | `spell_effects` | `Level Limit Area B` | `src_custom/spell_effects/level_limit_area_b.c` |
-| `spell_effects` | `Card Destruction` | `src_custom/spell_effects/card_destruction.c` |
 | `spell_effects` | `Kishido Spirit` | `src_custom/spell_effects/kishido_spirit.c` |
 | `spell_effects` | `Creature Swap` | `src_custom/spell_effects/creature_swap.c` |
 | `spell_effects` | `Burning Land` | `src_custom/spell_effects/burning_land.c` |
@@ -68,7 +66,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Hourglass of Life` | `src_custom/activated_effects/hourglass_of_life.c` |
 | `trap_effects` | `Ultimate Offering` | `src_custom/trap_effects/ultimate_offering.c` |
 | `turn_effects` | `Ultimate Offering` | `src_custom/trap_effects/ultimate_offering.c` |
-| `trap_effects` | `Dust Tornado` | `src_custom/trap_effects/dust_tornado.c` |
 | `trap_effects` | `Seven Tools of the Bandit` | `src_custom/trap_effects/seven_tools_of_the_bandit.c` |
 | `trap_effects` | `Rivalry of Warlords` | `src_custom/trap_effects/rivalry_of_warlords.c` |
 | `trap_effects` | `Call of the Haunted` | `src_custom/trap_effects/call_of_the_haunted.c` |
@@ -266,7 +263,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Ojama King` | `src_custom/activated_effects/ojama_king.c` |
 | `activated_effects` | `Orichalcos Shunoros` | `src_custom/activated_effects/orichalcos_shunoros.c` |
 | `spell_effects` | `Over Destiny` | `src_custom/spell_effects/over_destiny.c` |
-| `spell_effects` | `Painful Choice` | `src_custom/spell_effects/painful_choice.c` |
 | `spell_effects` | `Pandemonium` | `src_custom/spell_effects/pandemonium.c` |
 | `spell_effects` | `Parallel World Fusion` | `src_custom/spell_effects/parallel_world_fusion.c` |
 | `spell_effects` | `Poison Of The Old Man` | `src_custom/spell_effects/poison_of_the_old_man.c` |
@@ -785,7 +781,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `spell_effects` | `Obliterate Blaze` | `src_custom/spell_effects/obliterate_blaze.c` |
 | `trap_effects` | `Queens Pawn` | `src_custom/trap_effects/queens_pawn.c` |
 | `trap_effects` | `Soul Levy` | `src_custom/trap_effects/soul_levy.c` |
-| `spell_effects` | `Royal Tribute` | `src_custom/spell_effects/royal_tribute.c` |
 | `spell_effects` | `Shard Of Greed` | `src_custom/spell_effects/shard_of_greed.c` |
 | `spell_effects` | `Shining Sarcophagus` | `src_custom/spell_effects/shining_sarcophagus.c` |
 | `activated_effects` | `Silent Swordsman` | `src_custom/activated_effects/silent_swordsman.c` |

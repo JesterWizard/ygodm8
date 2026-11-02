@@ -72,6 +72,10 @@ enum EffectZone {
  * 0 draws nothing. Only SK_DRAW takes it (the generator refuses it elsewhere). */
 #define EFFECT_COUNT_PRIOR 0xFE
 
+/* a2 of SK_DISCARD "all" (PG20, Card Destruction and Royal Tribute): every matching card of the hand (filter), not a count. The
+ * same value as a count ALL; SK_DISCARD takes no count ALL from the manifest, only "all": true. */
+#define EFFECT_DISCARD_ALL EFFECT_COUNT_ALL
+
 /* Opt-in human target picking ("pick": true in the manifest). OR-ed into a1 of SK_DESTROY,
  * SK_RETURN_TO_HAND, SK_BANISH (field zones) and SK_STAGE (perm / temp). Every read of a1 as
  * zone or mode must mask with EFFECT_STEP_A1_MASK first. See effect_skeleton_pick.c.
@@ -319,6 +323,10 @@ struct EffectLastCard {
 struct EffectPriorCount {
   u16 count;     /* cards moved by the latest card-acting step of the run */
   u16 stepMoved; /* cards moved so far by the current step */
+  /* PG20: the same two counts per turn duelist (index ACTIVE_DUELIST / INACTIVE_DUELIST), so "count": "PRIOR" with who BOTH
+   * draws each duelist its own number (Card Destruction). Set by the card-acting steps that name the duelist they move from. */
+  u16 countFor[2];
+  u16 stepMovedFor[2];
 };
 
 /* Run context for one script execution (stack only — no RAM globals). */
@@ -593,5 +601,23 @@ s16 EffectSkeleton_PlayerPickGraveyardIndex(u8 fixedDuelist, const u8 *indices, 
 struct DuelCard *EffectSkeleton_PlayerPickOppHand(struct DuelCard **handRow);
 /* The result screen after such a pick (ShowExchangeOpponentHandResult, waits for A). */
 void EffectSkeleton_ShowOppHandResult(void);
+
+/* The AI's pick from candidates (n >= 1, the cards of one hand or Deck menu): the highest base ATK monster, else the first card by
+ * column (effect_skeleton_ops.c). Shared by the AI side of the PG20 hand and Deck picks. */
+struct DuelCard *AiPickFromCandidates(struct DuelCard **candidates, u8 n);
+
+/* ---- PG20 hand and Deck blocks (effect_skeleton_hand.c, effect_skeleton_deck_pick.c) ---- */
+/* SK_SET_FROM_HAND (Dust Tornado): the controller may Set one hand card matching step->filter to the first empty Spell & Trap
+ * zone. The human picks it (a cancel declines: NO_TARGET); the AI sets the first match by column. */
+enum DuelActionResult EffectSkeleton_SetFromHand(const struct EffectScriptStep *step, const struct EffectRunCtx *run);
+/* SK_HAND_EXCHANGE (Exchange): both hands hold a card. Gate only. */
+u8 EffectSkeleton_HandExchangeHasTarget(const struct EffectRunCtx *run);
+/* SK_HAND_EXCHANGE: the human takes one card of the AI's hand (the revealed-hand pick), the AI takes its best card of the human's
+ * hand (AiPickFromCandidates); both move at once. */
+enum DuelActionResult EffectSkeleton_HandExchange(const struct EffectRunCtx *run);
+/* SK_DECK_SELECT_OPP_PICK (Painful Choice): a2 cards from the controller's Deck, the Deck menu for the human and the AI's best
+ * by heuristic for the AI. Gate: a2 undrawn cards and a free hand zone. */
+u8 EffectSkeleton_DeckSelectOppPickHasTarget(const struct EffectScriptStep *step, const struct EffectRunCtx *run);
+enum DuelActionResult EffectSkeleton_DeckSelectOppPick(const struct EffectScriptStep *step, const struct EffectRunCtx *run);
 
 #endif /* GUARD_EFFECT_SKELETON_H */

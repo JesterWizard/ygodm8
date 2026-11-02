@@ -251,10 +251,12 @@ class CSideTests(unittest.TestCase):
 
     def test_every_card_move_site_counts_one(self):
         ops = _read(OPS_C)
-        self.assertIn("static void NotePriorMoved(const struct EffectRunCtx *run)", ops)
+        self.assertIn("static void NotePriorMoved(const struct EffectRunCtx *run, u8 turnDuelist)", ops)
         # destroy / return / banish / tribute (ActOnFieldZoneNoting), graveyard banish, random discard, discard pick,
         # send self to the GY, automatic tribute.
-        self.assertGreaterEqual(ops.count("NotePriorMoved(run);"), 7)
+        # PG20: each site passes the turn duelist it moved from (the per-duelist count that "PRIOR" with who BOTH reads).
+        self.assertGreaterEqual(ops.count("NotePriorMoved(run, "), 7)
+        self.assertNotIn("NotePriorMoved(run);", ops)
         self.assertIn("if (act == SK_ACT_TRIBUTE) {\n    result = ActOnFieldZone(act, turnDuelist, zone);", ops)
 
     def test_highest_atk_destroy_takes_one_threshold_before_any_destroy(self):

@@ -119,6 +119,9 @@ OP_ENUM = {
     "SK_DISCARD_SELF": "EFFECT_SCRIPT_SK_DISCARD_SELF",
     "SK_END_BATTLE_PHASE": "EFFECT_SCRIPT_SK_END_BATTLE_PHASE",
     "SK_WIN_COUNTDOWN": "EFFECT_SCRIPT_SK_WIN_COUNTDOWN",
+    "SK_SET_FROM_HAND": "EFFECT_SCRIPT_SK_SET_FROM_HAND",
+    "SK_HAND_EXCHANGE": "EFFECT_SCRIPT_SK_HAND_EXCHANGE",
+    "SK_DECK_SELECT_OPP_PICK": "EFFECT_SCRIPT_SK_DECK_SELECT_OPP_PICK",
 }
 
 # Legacy ops take only these step keys; skeleton ops take the keys in SKELETON_SPECS.
@@ -339,7 +342,9 @@ SKELETON_SPECS = {
     # pick (who SELF, or who OPP with picker): the chooser looks at the hand row; the AI discards by the rule in effect_skeleton_ops.c.
     # picker (who OPP with pick only, PG8): SELF = the controller chooses from the opponent's hand, OPP = the opponent chooses from its own.
     # exact (who SELF, numeric count): see EXACT_OPS.
-    "SK_DISCARD": {"keys": {"who", "count", "pick", "picker", "exact"}, "required": {"who", "count"}, "filter": False},
+    # all (PG20, Card Destruction and Royal Tribute): every hand card matching filter (the card_kind of the filter, or none),
+    # instead of a count (see _discard_all_args). count is required unless all is set.
+    "SK_DISCARD": {"keys": {"who", "count", "pick", "picker", "exact", "all", "filter"}, "required": {"who"}, "filter": True},
     "SK_DESTROY": {"keys": {"who", "zone", "count", "filter", "pick"},
                    "required": {"who", "zone", "count"},
                    "zones": {"MONSTERS", "SPELL_TRAP", "FIELD"}, "filter": True},
@@ -365,6 +370,13 @@ SKELETON_SPECS = {
     # turns (PG18, Final Countdown): 1..255. Records a countdown for the controller that wins the Duel when it ends. Only in an
     # ACTIVATE SPELL entry (see _check_win_countdown).
     "SK_WIN_COUNTDOWN": {"keys": {"turns"}, "required": {"turns"}, "filter": False},
+    # PG20 (Dust Tornado): the controller may Set one hand card matching filter to a Spell & Trap zone (a cancel declines). ACTIVATE
+    # only (see PG20_ACTIVATE_OPS).
+    "SK_SET_FROM_HAND": {"keys": {"filter"}, "required": {"filter"}, "filter": True},
+    # PG20 (Exchange): no keys. Both hands are revealed and each side takes one card of the other (see effect_skeleton_hand.c).
+    "SK_HAND_EXCHANGE": {"keys": set(), "required": set(), "filter": False},
+    # PG20 (Painful Choice): count 5 only. The controller selects that many Deck cards, the opponent keeps one of them.
+    "SK_DECK_SELECT_OPP_PICK": {"keys": {"count"}, "required": {"count"}, "filter": False},
     # from_who / to_who (SELF default, OPP): whose Deck / GY / hand the monster comes from, and whose field it goes to
     # (see _summon_duelist). a0 = to_who, s0 = from_who in the low byte of effect_skeleton.h's s0.
     # position (ATTACK default, DEFENSE, FACE_DOWN_DEFENSE): the high byte of s0 (see _summon_s0).
@@ -2169,12 +2181,53 @@ def _win_countdown_args(step: dict, card_id: str) -> tuple[str, str, str, str, s
     return "0", "0", str(turns), "0", "0"
 
 
+# PG20 ops: the Dust Tornado Set, the Exchange hand swap and the Painful Choice Deck pick.
+PG20_ACTIVATE_OPS = frozenset({"SK_SET_FROM_HAND", "SK_HAND_EXCHANGE", "SK_DECK_SELECT_OPP_PICK"})
+DECK_SELECT_COUNT = 5
+
+
+def _discard_all_args(step: dict, card_id: str, where_op: str) -> str:
+    """SK_DISCARD "all" (PG20): every matching card of who's hand (a2 = COUNT_ALL, the runtime's EFFECT_DISCARD_ALL). It is
+    exclusive with count, pick, picker and exact; the filter is the step's own filter key."""
+    if step["all"] is not True:
+        raise SystemExit(f"{where_op}: all must be true, got {step['all']!r}")
+    if "count" in step:
+        raise SystemExit(f"{where_op}: all and count are exclusive")
+    for key in ("pick", "picker", "exact"):
+        if key in step:
+            raise SystemExit(f"{where_op}: all and {key} are exclusive")
+    return COUNT_ALL
+
+
+def _pg20_args(step: dict, card_id: str, filters: FilterTable) -> tuple[str, str, str, str, str]:
+    """a0 / a2 / filter of the PG20 ops. SK_SET_FROM_HAND: a0 SELF, filter (on the hand card). SK_HAND_EXCHANGE: nothing.
+    SK_DECK_SELECT_OPP_PICK: a2 = 5 (the cards the controller selects; the count is fixed by the card)."""
+    op = step["op"]
+    where = f"scripts ({card_id}) {op}"
+    unknown = set(step) - {"op"} - SKELETON_SPECS[op]["keys"]
+    if unknown:
+        raise SystemExit(f"{where}: unknown keys {sorted(unknown)}")
+    if op == "SK_SET_FROM_HAND":
+        if "filter" not in step:
+            raise SystemExit(f"{where}: missing keys ['filter']")
+        if not isinstance(step["filter"], dict):
+            raise SystemExit(f"{where}: filter must be a filter object")
+        return "EFFECT_WHO_SELF", "0", "0", "0", str(filters.index_for(step["filter"], card_id))
+    if op == "SK_DECK_SELECT_OPP_PICK":
+        if "count" not in step or type(step["count"]) is not int or step["count"] != DECK_SELECT_COUNT:
+            raise SystemExit(f"{where}: count must be {DECK_SELECT_COUNT} (the cards the controller selects)")
+        return "0", "0", str(DECK_SELECT_COUNT), "0", "0"
+    return "0", "0", "0", "0", "0"
+
+
 def _skeleton_args(step: dict, card_id: str, filters: FilterTable,
                    trigger: Optional[str] = None) -> tuple[str, str, str, str, str]:
     """(a0, a1, a2, s0, filter index) for an SK_ step; enforces the per-op key table."""
     op = step["op"]
     if op == "SK_WIN_COUNTDOWN":
         return _win_countdown_args(step, card_id)
+    if op in PG20_ACTIVATE_OPS:
+        return _pg20_args(step, card_id, filters)
     if op == "SK_COIN":
         return _coin_args(step, f"scripts ({card_id}) {op}")
     if op == "SK_SKIP_DRAW_PHASE":
@@ -2214,6 +2267,8 @@ def _skeleton_args(step: dict, card_id: str, filters: FilterTable,
         required.discard("count")
     missing = required - set(step)
     if op == "SK_RETURN_TO_DECK" and "count" not in step and "all" not in step:
+        missing.add("count")
+    if op == "SK_DISCARD" and "count" not in step and "all" not in step:
         missing.add("count")
     if missing:
         raise SystemExit(f"{where}: missing keys {sorted(missing)}")
@@ -2266,6 +2321,10 @@ def _skeleton_args(step: dict, card_id: str, filters: FilterTable,
             a2 = DRAW_PRIOR_C
         else:
             a2 = _count_value(step["count"], where)
+    if op == "SK_DISCARD" and "all" in step:
+        a2 = _discard_all_args(step, card_id, where_op=f"scripts ({card_id}) {op}")
+    if op == "SK_DISCARD" and "filter" in step and "all" not in step:
+        raise SystemExit(f"scripts ({card_id}) SK_DISCARD: filter needs \"all\": true (a count takes the random cards)")
     if op == "SK_RETURN_TO_DECK" and "all" in step:
         if step["all"] is not True:
             raise SystemExit(f"{where}: all must be true, got {step['all']!r}")
@@ -2843,6 +2902,9 @@ def _expand_trigger_entry(s: dict, where: str) -> dict:
         raise SystemExit(f"{where}: SK_NEGATE_ATTACK is only valid in a TRAP_ON_ATTACK entry")
     if "SK_WIN_COUNTDOWN" in ops and not (trigger == "ACTIVATE" and kind == "SPELL"):
         raise SystemExit(f"{where}: SK_WIN_COUNTDOWN is only valid in an ACTIVATE SPELL entry")
+    for pg20_op in sorted(PG20_ACTIVATE_OPS.intersection(ops)):
+        if trigger != "ACTIVATE":
+            raise SystemExit(f"{where}: {pg20_op} is only valid in an ACTIVATE entry (a Spell or a manual Trap)")
     if trigger in GY_TRIGGERS:
         _check_graveyard_trigger_steps(steps, trigger, where)
     for st in steps:
@@ -5513,6 +5575,9 @@ def check_skeleton_sample() -> int:
     # PG18 (Negate Attack, Final Countdown, Salvage, Watapon, Inferno Fire Blast): the renders check_pg18_small_blocks checks.
     for pg18_entry, _ in PG18_RENDER_SAMPLES:
         text += render_scripts_table([pg18_entry], "in-memory PG18 render sample")
+    # PG20 (the hand and Deck blocks): the renders check_pg20_hand_blocks checks.
+    for pg20_entry, _ in PG20_RENDER_SAMPLES:
+        text += render_scripts_table([pg20_entry], "in-memory PG20 render sample")
     # SK_EQUIP is only legal in a stays_on_field ACTIVATE SPELL entry with one step, so it has its own sample (check_equip_rejections).
     text += render_scripts_table([EQUIP_TRIGGER_SAMPLE], "in-memory equip sample")
     # Trap window: a continuous TRAP_ON_ATTACK trap with a target ATTACKER step (its own render).
@@ -5595,6 +5660,7 @@ def check_skeleton_sample() -> int:
     check_tributed_info()
     check_pg13_small_blocks()
     check_pg18_small_blocks()
+    check_pg20_hand_blocks()
     return 0
 
 
@@ -7005,6 +7071,63 @@ def check_pg18_small_blocks() -> None:
             continue
         raise SystemExit(f"PG18 {entry['cardId']} was accepted; it must be rejected")
     print(f"PG18 small blocks ok ({len(PG18_RENDER_SAMPLES)} renders, {len(PG18_REJECTS)} rejections)")
+
+
+# PG20 (Card Destruction, Royal Tribute, Dust Tornado, Exchange, Painful Choice): the renders and rejections of the hand and
+# Deck blocks. Each render is a shape the card's manifest entry uses (the same entries, here in memory).
+PG20_RENDER_SAMPLES = [
+    ({"cardId": "CARD_DESTRUCTION", "kind": "SPELL", "trigger": "ACTIVATE",
+      "steps": [{"op": "SK_DISCARD", "who": "BOTH", "all": True}, {"op": "SK_DRAW", "who": "BOTH", "count": "PRIOR"}]},
+     "EFFECT_COUNT_PRIOR"),
+    ({"cardId": "ROYAL_TRIBUTE", "kind": "SPELL", "trigger": "ACTIVATE",
+      "steps": [{"op": "SK_REQUIRE", "who": "SELF", "card_on_field": "NECROVALLEY"},
+                {"op": "SK_DISCARD", "who": "BOTH", "all": True, "filter": {"card_kind": "MONSTER"}}]},
+     "EFFECT_COUNT_ALL"),
+    ({"cardId": "DUST_TORNADO", "kind": "TRAP", "trigger": "ACTIVATE",
+      "steps": [{"op": "SK_DESTROY", "who": "OPP", "zone": "SPELL_TRAP", "count": 1, "pick": True},
+                {"op": "SK_SET_FROM_HAND", "filter": {"card_kind": "SPELL_OR_TRAP"}}]},
+     "EFFECT_SCRIPT_SK_SET_FROM_HAND"),
+    ({"cardId": "EXCHANGE", "kind": "SPELL", "trigger": "ACTIVATE", "steps": [{"op": "SK_HAND_EXCHANGE"}]},
+     "EFFECT_SCRIPT_SK_HAND_EXCHANGE"),
+    ({"cardId": "PAINFUL_CHOICE", "kind": "SPELL", "trigger": "ACTIVATE",
+      "steps": [{"op": "SK_DECK_SELECT_OPP_PICK", "count": 5}]}, "EFFECT_SCRIPT_SK_DECK_SELECT_OPP_PICK"),
+]
+# PG20 rejections: (entry, fragment of the SystemExit message).
+PG20_REJECTS = [
+    ({"cardId": "NEGATE_ATTACK", "kind": "TRAP", "trigger": "TRAP_ON_ATTACK",
+      "steps": [{"op": "SK_HAND_EXCHANGE"}]}, "SK_HAND_EXCHANGE is only valid in an ACTIVATE entry"),
+    ({"cardId": "CARD_DESTRUCTION", "kind": "SPELL", "trigger": "ACTIVATE",
+      "steps": [{"op": "SK_DISCARD", "who": "BOTH", "all": True, "count": 1}]}, "all and count are exclusive"),
+    ({"cardId": "CARD_DESTRUCTION", "kind": "SPELL", "trigger": "ACTIVATE",
+      "steps": [{"op": "SK_DISCARD", "who": "SELF", "count": 1, "filter": {"card_kind": "MONSTER"}}]},
+     "filter needs \"all\": true"),
+    ({"cardId": "CARD_DESTRUCTION", "kind": "SPELL", "trigger": "ACTIVATE",
+      "steps": [{"op": "SK_DISCARD", "who": "BOTH", "all": True, "pick": True}]}, "all and pick are exclusive"),
+    ({"cardId": "PAINFUL_CHOICE", "kind": "SPELL", "trigger": "ACTIVATE",
+      "steps": [{"op": "SK_DECK_SELECT_OPP_PICK", "count": 4}]}, "count must be 5"),
+    ({"cardId": "DUST_TORNADO", "kind": "TRAP", "trigger": "ACTIVATE",
+      "steps": [{"op": "SK_SET_FROM_HAND"}]}, "missing keys ['filter']"),
+    ({"cardId": "EXCHANGE", "kind": "SPELL", "trigger": "ACTIVATE",
+      "steps": [{"op": "SK_HAND_EXCHANGE", "who": "OPP"}]}, "unknown keys ['who']"),
+]
+
+
+def check_pg20_hand_blocks() -> None:
+    """PG20: the Card Destruction, Royal Tribute, Dust Tornado, Exchange and Painful Choice shapes render; every rejected shape
+    raises with its fragment."""
+    for entry, text in PG20_RENDER_SAMPLES:
+        rendered = render_scripts_table([entry], "in-memory PG20 render")
+        if text not in rendered:
+            raise SystemExit(f"PG20 {entry['cardId']} should render {text}")
+    for entry, fragment in PG20_REJECTS:
+        try:
+            render_scripts_table([entry], "in-memory PG20 rejection")
+        except SystemExit as exc:
+            if fragment not in str(exc):
+                raise SystemExit(f"PG20 {entry['cardId']}: message {exc} lacks {fragment!r}")
+            continue
+        raise SystemExit(f"PG20 {entry['cardId']} was accepted; it must be rejected")
+    print(f"PG20 hand blocks ok ({len(PG20_RENDER_SAMPLES)} renders, {len(PG20_REJECTS)} rejections)")
 
 
 def check_tributed_info() -> None:

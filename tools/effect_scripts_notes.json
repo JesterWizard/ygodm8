@@ -2502,6 +2502,36 @@
         "entry": "ACTIVATE",
         "note": "PG18: the approved text. SK_BIND (pick, filter card_id RED_EYES_B_DRAGON, face_up_only) binds one Red-Eyes B. Dragon you control with CANNOT_ATTACK until END_OF_TURN (the bind outlives the Spell, as a Trap's END_OF_TURN bind does; it ends at the turn boundary). The bind also notes the monster as LAST CARD, and SK_CHANGE_LP OPP takes sign -1 times its LAST CARD ATK (the base ATK from card data: 2400). The target is picked without moving it (the cursor for the player, the first match for the AI). The Spell goes to the Graveyard after it resolves (automatic SK_DESTROY_SELF). Legacy inferno_fire_blast.c is removed."
       }
+    ],
+    "CARD_DESTRUCTION": [
+      {
+        "entry": "ACTIVATE",
+        "note": "SK_DISCARD all (who BOTH, both hands whole), then SK_DRAW PRIOR who BOTH: each duelist draws the number it discarded (per-duelist PRIOR counts). No gate (an empty hand only shows the text)."
+      }
+    ],
+    "ROYAL_TRIBUTE": [
+      {
+        "entry": "ACTIVATE",
+        "note": "SK_REQUIRE card_on_field NECROVALLEY (who SELF, a face-up copy in the Spell & Trap row) then SK_DISCARD all (who BOTH, filter MONSTER). Refused without it, or with it Set: the spell stays face-up in the backrow (layouts 138, 142)."
+      }
+    ],
+    "DUST_TORNADO": [
+      {
+        "entry": "ACTIVATE",
+        "note": "Manual Trap: SK_DESTROY who OPP SPELL_TRAP pick, then SK_SET_FROM_HAND (filter SPELL_OR_TRAP). The Set is optional: a cancel on the hand row declines, the AI sets the first match."
+      }
+    ],
+    "EXCHANGE": [
+      {
+        "entry": "ACTIVATE",
+        "note": "SK_HAND_EXCHANGE: both hands revealed; the human picks one card of the AI's hand, the AI takes its best (highest-ATK monster) of the human's hand; both move at once. Gate: both hands non-empty."
+      }
+    ],
+    "PAINFUL_CHOICE": [
+      {
+        "entry": "ACTIVATE",
+        "note": "SK_DECK_SELECT_OPP_PICK count 5: the controller selects 5 Deck cards (Deck menu; the AI its best 5), the opponent keeps one (Deck menu for the human; the AI its lowest-ATK monster), the kept card goes to hand and the rest to the Graveyard. Gate: 5 undrawn Deck cards and a free hand slot."
+      }
     ]
   }
 }

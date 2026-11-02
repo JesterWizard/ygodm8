@@ -523,15 +523,7 @@ static enum DuelActionResult PlaceMonsterFromId(u8 turnDuelist, u16 monsterId, s
 
 static u8 SpellTrapOriginUsesRow2(u16 spellId)
 {
-  if (GetSpellType(spellId) == SPELL_TYPE_EQUIP)
-    return TRUE;
-
-  switch (spellId) {
-  case DUST_TORNADO:
-    return TRUE;
-  default:
-    return FALSE;
-  }
+  return GetSpellType(spellId) == SPELL_TYPE_EQUIP;
 }
 
 static void SetupSpellTrapOrigin(void)

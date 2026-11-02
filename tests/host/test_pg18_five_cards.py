@@ -154,7 +154,7 @@ class Pg18GeneratorAndEnumTests(unittest.TestCase):
     def test_two_new_ops_are_appended_after_discard_self(self):
         header = _read(EFFECT_SCRIPTS_H)
         self.assertIsNotNone(re.search(r"EFFECT_SCRIPT_SK_DISCARD_SELF,.*?EFFECT_SCRIPT_SK_END_BATTLE_PHASE,", header, re.S))
-        self.assertIsNotNone(re.search(r"EFFECT_SCRIPT_SK_END_BATTLE_PHASE,.*?EFFECT_SCRIPT_SK_WIN_COUNTDOWN\n\};", header, re.S))
+        self.assertIsNotNone(re.search(r"EFFECT_SCRIPT_SK_END_BATTLE_PHASE,.*?EFFECT_SCRIPT_SK_WIN_COUNTDOWN,", header, re.S))
 
     def test_generator_maps_the_new_ops_and_keys(self):
         gen = _read(GENERATOR)
@@ -260,7 +260,7 @@ class Pg18BehaviourWiringTests(unittest.TestCase):
         self.assertIn("static enum DuelActionResult BindNotingLastCard(", ops)
         self.assertIn("case EFFECT_SCRIPT_SK_END_BATTLE_PHASE:", ops)
         self.assertIn("case EFFECT_SCRIPT_SK_WIN_COUNTDOWN:", ops)
-        self.assertIn("|| op == EFFECT_SCRIPT_SK_WIN_COUNTDOWN)", ops)
+        self.assertIn("|| op == EFFECT_SCRIPT_SK_WIN_COUNTDOWN || op == EFFECT_SCRIPT_SK_SET_FROM_HAND", ops)
 
 
 class Pg18DebrisTests(unittest.TestCase):

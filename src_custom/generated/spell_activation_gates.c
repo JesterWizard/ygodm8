@@ -80,12 +80,10 @@ extern u8 CanActivateNEUTRON_BLAST(void);
 extern u8 CanActivateNEX(void);
 extern u8 CanActivateOIL(void);
 extern u8 CanActivateOVER_DESTINY(void);
-extern u8 CanActivatePAINFUL_CHOICE(void);
 extern u8 CanActivateREASONING(void);
 extern u8 CanActivateREPTILANNE_RAGE(void);
 extern u8 CanActivateREPTILIANNE_POISON(void);
 extern u8 CanActivateREPTILIANNE_SPAWN(void);
-extern u8 CanActivateROYAL_TRIBUTE(void);
 extern u8 CanActivateSNAKE_RAIN(void);
 extern u8 CanActivateSOLAR_RECHARGE(void);
 extern u8 CanActivateTHAT_GRASS_LOOKS_GREENER(void);
@@ -161,12 +159,10 @@ static const struct SpellActivationGateEntry sSpellActivationGates[] __attribute
   { NEX, CanActivateNEX, TRUE },
   { OIL, CanActivateOIL, TRUE },
   { OVER_DESTINY, CanActivateOVER_DESTINY, TRUE },
-  { PAINFUL_CHOICE, CanActivatePAINFUL_CHOICE, TRUE },
   { REASONING, CanActivateREASONING, TRUE },
   { REPTILANNE_RAGE, CanActivateREPTILANNE_RAGE, TRUE },
   { REPTILIANNE_POISON, CanActivateREPTILIANNE_POISON, TRUE },
   { REPTILIANNE_SPAWN, CanActivateREPTILIANNE_SPAWN, TRUE },
-  { ROYAL_TRIBUTE, CanActivateROYAL_TRIBUTE, TRUE },
   { SNAKE_RAIN, CanActivateSNAKE_RAIN, TRUE },
   { SOLAR_RECHARGE, CanActivateSOLAR_RECHARGE, TRUE },
   { THAT_GRASS_LOOKS_GREENER, CanActivateTHAT_GRASS_LOOKS_GREENER, TRUE },

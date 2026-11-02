@@ -187,7 +187,18 @@ enum EffectScriptStepOp {
   EFFECT_SCRIPT_SK_END_BATTLE_PHASE,
   /* a2 = turns (1..255; the activation turn is the 1st): starts a countdown for the controller, who wins the Duel when it ends
    * (effect_countdown.c). Only in an ACTIVATE SPELL entry (PG18, Final Countdown). Appended after SK_END_BATTLE_PHASE. */
-  EFFECT_SCRIPT_SK_WIN_COUNTDOWN
+  EFFECT_SCRIPT_SK_WIN_COUNTDOWN,
+  /* PG20 (Dust Tornado): a Set from the controller's hand to an empty Spell & Trap zone, filter the card matched. The human
+   * picks the card (a cancel declines the Set); the AI sets the first matching card by column. Only in an ACTIVATE entry
+   * (SK_SET_FROM_HAND, effect_skeleton_hand.c). Appended after SK_WIN_COUNTDOWN: never insert it before. */
+  EFFECT_SCRIPT_SK_SET_FROM_HAND,
+  /* PG20 (Exchange): both hands are revealed; the controller takes one card of the opponent's hand and the opponent takes one
+   * of the controller's, both moved at once (effect_skeleton_hand.c). No arguments. Appended after SK_SET_FROM_HAND. */
+  EFFECT_SCRIPT_SK_HAND_EXCHANGE,
+  /* PG20 (Painful Choice): a2 = 5 cards. The controller picks a2 Deck cards (the Deck menu; the AI takes its best), the opponent
+   * picks one of them (the picker menu, or the AI its worst), that one goes to the controller's hand and the rest to the
+   * Graveyard (effect_skeleton_deck_pick.c). Appended after SK_HAND_EXCHANGE. */
+  EFFECT_SCRIPT_SK_DECK_SELECT_OPP_PICK
 };
 
 /* card.h enum ordinals remapped by card_enums.h for FISH/REPTILE — use for wipes. */

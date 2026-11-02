@@ -268,3 +268,17 @@
                            sShot_Title_PG18Inferno, NULL, NULL, CARD_NONE)
   MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG18FinalCountdownLong, DUELIST_TRISTAN_092,
                            sShot_Title_PG18FinalCountdownLong, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG20CardDestruction, DUELIST_TRISTAN_092,
+                           sShot_Title_PG20CardDestruction, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG20RoyalTribute, DUELIST_TRISTAN_092,
+                           sShot_Title_PG20RoyalTribute, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG20RoyalTributeNone, DUELIST_TRISTAN_092,
+                           sShot_Title_PG20RoyalTributeNone, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG20DustTornado, DUELIST_TRISTAN_092,
+                           sShot_Title_PG20DustTornado, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG20Exchange, DUELIST_TRISTAN_092,
+                           sShot_Title_PG20Exchange, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG20PainfulChoice, DUELIST_TRISTAN_092,
+                           sShot_Title_PG20PainfulChoice, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG20RoyalTributeSet, DUELIST_TRISTAN_092,
+                           sShot_Title_PG20RoyalTributeSet, NULL, NULL, CARD_NONE)

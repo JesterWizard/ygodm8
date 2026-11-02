@@ -3626,6 +3626,44 @@ static const struct EffectScriptStep sINFERNO_FIRE_BLASTSteps[] __attribute__((s
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
+static const struct EffectScriptStep sCARD_DESTRUCTIONSteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_DISCARD, EFFECT_WHO_BOTH, 0, EFFECT_COUNT_ALL, 0, 0 },
+  { EFFECT_SCRIPT_SK_DRAW, EFFECT_WHO_BOTH, 0, EFFECT_COUNT_PRIOR, 0, 0 },
+  { EFFECT_SCRIPT_SK_DESTROY_SELF, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sROYAL_TRIBUTESteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_REQUIRE, EFFECT_WHO_SELF, EFFECT_REQ_CARD_ON_FIELD, 0, 1303, 0 },
+  { EFFECT_SCRIPT_SK_DISCARD, EFFECT_WHO_BOTH, 0, EFFECT_COUNT_ALL, 0, 1 },
+  { EFFECT_SCRIPT_SK_DESTROY_SELF, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sDUST_TORNADOSteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_OPP, (EFFECT_ZONE_SPELL_TRAP | EFFECT_STEP_PICK), 1, 0, 0 },
+  { EFFECT_SCRIPT_SK_SET_FROM_HAND, EFFECT_WHO_SELF, 0, 0, 0, 45 },
+  { EFFECT_SCRIPT_SK_DESTROY_SELF, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sEXCHANGESteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_HAND_EXCHANGE, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_DESTROY_SELF, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sPAINFUL_CHOICESteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_DECK_SELECT_OPP_PICK, 0, 0, 5, 0, 0 },
+  { EFFECT_SCRIPT_SK_DESTROY_SELF, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
 static const struct EffectScript sEffectScripts[] __attribute__((section(".text"))) = {
   {
     ONE_DAY_OF_PEACE,
@@ -9608,6 +9646,66 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     EFFECT_KIND_SPELL,
     ARRAY_COUNT(sINFERNO_FIRE_BLASTSteps),
     sINFERNO_FIRE_BLASTSteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+    0,
+    0,
+    0,
+  },
+  {
+    CARD_DESTRUCTION,
+    EFFECT_KIND_SPELL,
+    ARRAY_COUNT(sCARD_DESTRUCTIONSteps),
+    sCARD_DESTRUCTIONSteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+    0,
+    0,
+    0,
+  },
+  {
+    ROYAL_TRIBUTE,
+    EFFECT_KIND_SPELL,
+    ARRAY_COUNT(sROYAL_TRIBUTESteps),
+    sROYAL_TRIBUTESteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+    0,
+    0,
+    0,
+  },
+  {
+    DUST_TORNADO,
+    EFFECT_KIND_TRAP,
+    ARRAY_COUNT(sDUST_TORNADOSteps),
+    sDUST_TORNADOSteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+    0,
+    0,
+    0,
+  },
+  {
+    EXCHANGE,
+    EFFECT_KIND_SPELL,
+    ARRAY_COUNT(sEXCHANGESteps),
+    sEXCHANGESteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+    0,
+    0,
+    0,
+  },
+  {
+    PAINFUL_CHOICE,
+    EFFECT_KIND_SPELL,
+    ARRAY_COUNT(sPAINFUL_CHOICESteps),
+    sPAINFUL_CHOICESteps,
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,

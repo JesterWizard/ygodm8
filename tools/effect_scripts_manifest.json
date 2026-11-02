@@ -1808,7 +1808,12 @@
     {"cardId": "NEGATE_ATTACK", "kind": "TRAP", "trigger": "TRAP_ON_ATTACK", "steps": [{"op": "SK_NEGATE_ATTACK"}, {"op": "SK_END_BATTLE_PHASE"}]},
     {"cardId": "WATAPON", "trigger": "ON_ADDED_TO_HAND_FROM_DECK", "optional": true, "steps": [{"op": "SK_SPECIAL_SUMMON", "from": "HAND", "count": 1, "filter": {"card_id": "WATAPON"}}]},
     {"cardId": "FINAL_COUNTDOWN", "kind": "SPELL", "trigger": "ACTIVATE", "steps": [{"op": "SK_REQUIRE", "lp_min": 2000, "cost": true}, {"op": "SK_CHANGE_LP", "who": "SELF", "amount": -2000, "cost": true}, {"op": "SK_WIN_COUNTDOWN", "turns": 20}]},
-    {"cardId": "INFERNO_FIRE_BLAST", "kind": "SPELL", "trigger": "ACTIVATE", "steps": [{"op": "SK_BIND", "who": "SELF", "pick": true, "filter": {"card_id": "RED_EYES_B_DRAGON", "face_up_only": true}, "rules": ["CANNOT_ATTACK"], "until": "END_OF_TURN"}, {"op": "SK_CHANGE_LP", "who": "OPP", "amount": {"from": "LAST_CARD", "stat": "ATK", "sign": -1}}]}
+    {"cardId": "INFERNO_FIRE_BLAST", "kind": "SPELL", "trigger": "ACTIVATE", "steps": [{"op": "SK_BIND", "who": "SELF", "pick": true, "filter": {"card_id": "RED_EYES_B_DRAGON", "face_up_only": true}, "rules": ["CANNOT_ATTACK"], "until": "END_OF_TURN"}, {"op": "SK_CHANGE_LP", "who": "OPP", "amount": {"from": "LAST_CARD", "stat": "ATK", "sign": -1}}]},
+    {"cardId": "CARD_DESTRUCTION", "kind": "SPELL", "trigger": "ACTIVATE", "steps": [{"op": "SK_DISCARD", "who": "BOTH", "all": true}, {"op": "SK_DRAW", "who": "BOTH", "count": "PRIOR"}]},
+    {"cardId": "ROYAL_TRIBUTE", "kind": "SPELL", "trigger": "ACTIVATE", "steps": [{"op": "SK_REQUIRE", "who": "SELF", "card_on_field": "NECROVALLEY"}, {"op": "SK_DISCARD", "who": "BOTH", "all": true, "filter": {"card_kind": "MONSTER"}}]},
+    {"cardId": "DUST_TORNADO", "kind": "TRAP", "trigger": "ACTIVATE", "steps": [{"op": "SK_DESTROY", "who": "OPP", "zone": "SPELL_TRAP", "count": 1, "pick": true}, {"op": "SK_SET_FROM_HAND", "filter": {"card_kind": "SPELL_OR_TRAP"}}]},
+    {"cardId": "EXCHANGE", "kind": "SPELL", "trigger": "ACTIVATE", "steps": [{"op": "SK_HAND_EXCHANGE"}]},
+    {"cardId": "PAINFUL_CHOICE", "kind": "SPELL", "trigger": "ACTIVATE", "steps": [{"op": "SK_DECK_SELECT_OPP_PICK", "count": 5}]}
   ],
   "effects": [
     {"cardId": "CARD_NONE", "kind": "SPELL", "type": "CONTINUOUS", "code": "ON_DAMAGE_CALC",

@@ -186,13 +186,21 @@ void EffectPriorCount_Clear(struct EffectPriorCount *prior)
     return;
   prior->count = 0;
   prior->stepMoved = 0;
+  prior->countFor[ACTIVE_DUELIST] = 0;
+  prior->countFor[INACTIVE_DUELIST] = 0;
+  prior->stepMovedFor[ACTIVE_DUELIST] = 0;
+  prior->stepMovedFor[INACTIVE_DUELIST] = 0;
 }
 
-/* One card moved by the current step (a card-acting op). Counted only when the run keeps PRIOR COUNT storage. */
-static void NotePriorMoved(const struct EffectRunCtx *run)
+/* One card moved by the current step (a card-acting op) from turnDuelist's side. Counted only when the run keeps PRIOR COUNT
+ * storage. The per-duelist count (PG20) is what "count": "PRIOR" with who BOTH draws. */
+static void NotePriorMoved(const struct EffectRunCtx *run, u8 turnDuelist)
 {
-  if (run != NULL && run->prior != NULL)
-    run->prior->stepMoved++;
+  if (run == NULL || run->prior == NULL)
+    return;
+  run->prior->stepMoved++;
+  if (turnDuelist <= INACTIVE_DUELIST)
+    run->prior->stepMovedFor[turnDuelist]++;
 }
 
 /* Card-acting ops: the ones whose moved count becomes PRIOR COUNT after the step (see EffectSkeleton_RunStep). */
@@ -383,7 +391,7 @@ static enum DuelActionResult ActOnFieldZoneNoting(u8 act, u8 turnDuelist, struct
   if (act == SK_ACT_TRIBUTE) {
     result = ActOnFieldZone(act, turnDuelist, zone);
     if (result == DUEL_ACTION_OK)
-      NotePriorMoved(run);
+      NotePriorMoved(run, turnDuelist);
     return result;
   }
 
@@ -391,7 +399,7 @@ static enum DuelActionResult ActOnFieldZoneNoting(u8 act, u8 turnDuelist, struct
   result = ActOnFieldZone(act, turnDuelist, zone);
   if (result == DUEL_ACTION_OK) {
     NoteLastCard(run, &snap);
-    NotePriorMoved(run);
+    NotePriorMoved(run, turnDuelist);
   }
   return result;
 }
@@ -553,7 +561,7 @@ static enum DuelActionResult BanishGraveyardFor(u8 turnDuelist, const struct Eff
       continue;
     if (Duel_BanishGraveyardAtTurn(turnDuelist, i - 1) != CARD_NONE) {
       done++;
-      NotePriorMoved(run);
+      NotePriorMoved(run, turnDuelist);
     }
   }
 
@@ -1048,7 +1056,15 @@ static enum DuelActionResult DrawFor(u8 duelist, const struct EffectScriptStep *
   /* "count": "PRIOR" (PG13 Reload): draws the cards the run's latest card-acting step moved (ctx->prior). Nothing moved, nothing
    * drawn (NO_TARGET). The run keeps no prior storage in a gate context, so the gate never reaches this. */
   if (step->a2 == EFFECT_COUNT_PRIOR) {
-    u16 moved = (run != NULL && run->prior != NULL) ? run->prior->count : 0;
+    u16 moved = 0;
+
+    if (run != NULL && run->prior != NULL) {
+      /* who BOTH (PG20, Card Destruction): each duelist draws the number of its own cards the prior step moved. */
+      if (step->a0 == EFFECT_WHO_BOTH)
+        moved = run->prior->countFor[duelist <= INACTIVE_DUELIST ? duelist : ACTIVE_DUELIST];
+      else
+        moved = run->prior->count;
+    }
 
     if (moved == 0)
       return DUEL_ACTION_NO_TARGET;
@@ -1184,7 +1200,7 @@ static enum DuelActionResult DiscardRandomNoting(u8 duelist, u8 count, const str
     EffectLastCard_Set(&snap, slot->id, FixedOf(duelist));
     ClearZoneAndSendMonToGraveyard(slot, duelist);
     NoteLastCard(run, &snap);
-    NotePriorMoved(run);
+    NotePriorMoved(run, duelist);
 
     if (IsDuelOver() == TRUE)
       return DUEL_ACTION_DUEL_OVER;
@@ -1195,9 +1211,44 @@ static enum DuelActionResult DiscardRandomNoting(u8 duelist, u8 count, const str
   return DUEL_ACTION_OK;
 }
 
+/* SK_DISCARD "all" (PG20, Card Destruction, Royal Tribute): every card of duelist's hand that matches the filter. Slots are read in
+ * order and a sent slot stays where it was (ClearZone leaves a hole), so the walk is safe. Nothing matching is NO_TARGET. */
+static enum DuelActionResult DiscardAllFor(u8 duelist, const struct EffectScriptStep *step,
+                                           const struct EffectRunCtx *run)
+{
+  struct EffectLastCard snap;
+  struct DuelCard *slot;
+  u8 any = FALSE;
+  u8 i;
+
+  for (i = 0; i < ExpandedHand_MaxSlots(); i++) {
+    slot = ExpandedHand_ZoneAtHandRow(gTurnHands[duelist], i);
+    if (slot == NULL || slot->id == CARD_NONE)
+      continue;
+    if (!EffectFilter_MatchCard(step->filter, slot->id, slot, run))
+      continue;
+
+    EffectLastCard_Set(&snap, slot->id, FixedOf(duelist));
+    ClearZoneAndSendMonToGraveyard(slot, duelist);
+    NoteLastCard(run, &snap);
+    NotePriorMoved(run, duelist);
+    any = TRUE;
+    if (IsDuelOver() == TRUE)
+      return DUEL_ACTION_DUEL_OVER;
+  }
+
+  if (!any)
+    return DUEL_ACTION_NO_TARGET;
+  if (!gHideEffectText)
+    UpdateDuelGfxExceptField();
+  return DUEL_ACTION_OK;
+}
+
 static enum DuelActionResult DiscardFor(u8 duelist, const struct EffectScriptStep *step,
                                         const struct EffectRunCtx *run)
 {
+  if (step->a2 == EFFECT_DISCARD_ALL)
+    return DiscardAllFor(duelist, step, run);
   if (step->a2 == EFFECT_COUNT_ALL || step->a2 == 0)
     return DUEL_ACTION_INVALID;
   /* exact (a cost): all or nothing, so a short hand is no discard at all. */
@@ -1258,14 +1309,14 @@ static enum DuelActionResult SendZoneToGraveyardNoting(struct DuelCard *zone, u8
   result = SendZoneToGraveyard(zone, turnDuelist, updateGfx);
   if (result == DUEL_ACTION_OK) {
     NoteLastCard(run, &snap);
-    NotePriorMoved(run);
+    NotePriorMoved(run, turnDuelist);
   }
   return result;
 }
 
 /* picker SELF on who OPP (PG8): the AI controller's choice of the opponent's card, with no hand-value heuristic to lean on
  * (the legacy AI took a random card). The highest base ATK monster of the candidates, else the first card by column. */
-static struct DuelCard *AiPickFromCandidates(struct DuelCard **candidates, u8 n)
+struct DuelCard *AiPickFromCandidates(struct DuelCard **candidates, u8 n)
 {
   struct DuelCard *best = NULL;
   u16 bestAtk = 0;
@@ -1402,7 +1453,7 @@ static enum DuelActionResult TributeOne(const struct EffectScriptStep *step, con
     return DUEL_ACTION_NO_TARGET;
   result = ActOnFieldZone(SK_ACT_TRIBUTE, run->controller, zone);
   if (result == DUEL_ACTION_OK)
-    NotePriorMoved(run);
+    NotePriorMoved(run, run->controller);
   return result;
 }
 
@@ -1454,7 +1505,7 @@ static enum DuelActionResult SendSelfToGraveyard(const struct EffectRunCtx *run)
     return DUEL_ACTION_NO_TARGET;
   result = SendZoneToGraveyard(run->source, run->controller, TRUE);
   if (result == DUEL_ACTION_OK)
-    NotePriorMoved(run);
+    NotePriorMoved(run, run->controller);
   return result;
 }
 
@@ -1484,7 +1535,7 @@ static enum DuelActionResult BanishSelfFromGraveyard(const struct EffectRunCtx *
     return DUEL_ACTION_OK;
   if (Duel_BanishGraveyardAtFixed(run->gyFixed, run->gyIndex) == CARD_NONE)
     return DUEL_ACTION_NO_TARGET;
-  NotePriorMoved(run);
+  NotePriorMoved(run, run->controller);
   return DUEL_ACTION_OK;
 }
 
@@ -1520,7 +1571,7 @@ static enum DuelActionResult DiscardSelfFromHand(const struct EffectRunCtx *run)
   ClearZoneAndSendMonToGraveyard(run->source, run->controller);
   EffectEvent_SetSentToGyCause(0);
   NoteLastCard(run, &snap);
-  NotePriorMoved(run);
+  NotePriorMoved(run, run->controller);
   if (IsDuelOver() == TRUE)
     return DUEL_ACTION_DUEL_OVER;
   return DUEL_ACTION_OK;
@@ -1591,7 +1642,7 @@ static enum DuelActionResult ReturnHandToDeckFor(u8 duelist, const struct Effect
     cardId = zone->id;
     EffectEvent_ClearZoneNoSend(zone);
     PutCardOnTopOfDeck(duelist, cardId);
-    NotePriorMoved(run);
+    NotePriorMoved(run, duelist);
     done++;
   }
   if (!gAiSimInBatch)
@@ -1745,7 +1796,7 @@ static enum DuelActionResult ReturnHandToDeckPick(const struct EffectScriptStep 
   cardId = zone->id;
   EffectEvent_ClearZoneNoSend(zone);
   PutCardOnTopOfDeck(target, cardId);
-  NotePriorMoved(run);
+  NotePriorMoved(run, target);
   /* No result screen: the legacy The Forceful Sentry ends on UpdateAllDuelGfx, with no ShowExchangeOpponentHandResult. */
   if (!gAiSimInBatch)
     UpdateDuelGfxExceptField();
@@ -3471,6 +3522,9 @@ u8 EffectSkeleton_StepHasTargetAfter(const struct EffectScriptStep *step, const 
       return FALSE;
     return SummonStepHasTarget(&plain, fromTurn, run);
   case EFFECT_SCRIPT_SK_DISCARD:
+    /* "all" (PG20): no card in hand is needed; an empty hand only shows the text, as the legacy card (see SK_RETURN_TO_DECK). */
+    if (plain.a2 == EFFECT_DISCARD_ALL)
+      return TRUE;
     if (wantsPick) {
       if (plain.a0 != EFFECT_WHO_SELF && plain.a0 != EFFECT_WHO_OPP)
         return FALSE;
@@ -3540,6 +3594,12 @@ u8 EffectSkeleton_StepHasTargetAfter(const struct EffectScriptStep *step, const 
   case EFFECT_SCRIPT_SK_DISCARD_SELF:
     /* The gate of a HAND_IGNITION entry: the owner is still in the hand. */
     return SourceInHand(run);
+  case EFFECT_SCRIPT_SK_HAND_EXCHANGE:
+    /* PG20 (Exchange): both hands hold a card (effect_skeleton_hand.c). */
+    return EffectSkeleton_HandExchangeHasTarget(run);
+  case EFFECT_SCRIPT_SK_DECK_SELECT_OPP_PICK:
+    /* PG20 (Painful Choice): the controller's Deck has plies to show and its hand has room (effect_skeleton_deck_pick.c). */
+    return EffectSkeleton_DeckSelectOppPickHasTarget(&plain, run);
   default:
     return TRUE;
   }
@@ -3828,7 +3888,8 @@ u8 EffectSkeleton_IsSkeletonOp(u8 op)
       || op == EFFECT_SCRIPT_SK_BANISH_SELF_FROM_GY || op == EFFECT_SCRIPT_SK_STAT_DELTA
       || op == EFFECT_SCRIPT_SK_STAT_COPY || op == EFFECT_SCRIPT_SK_EXTRA_NORMAL_SUMMON
       || op == EFFECT_SCRIPT_SK_DISCARD_SELF || op == EFFECT_SCRIPT_SK_END_BATTLE_PHASE
-      || op == EFFECT_SCRIPT_SK_WIN_COUNTDOWN)
+      || op == EFFECT_SCRIPT_SK_WIN_COUNTDOWN || op == EFFECT_SCRIPT_SK_SET_FROM_HAND
+      || op == EFFECT_SCRIPT_SK_HAND_EXCHANGE || op == EFFECT_SCRIPT_SK_DECK_SELECT_OPP_PICK)
     return TRUE;
   return (op >= EFFECT_SCRIPT_SK_DRAW && op <= EFFECT_SCRIPT_SK_ATK_SCALE) || op == EFFECT_SCRIPT_SK_RETURN_TO_DECK
       || op == EFFECT_SCRIPT_SK_CHANGE_LP_PER_COUNT;
@@ -3843,11 +3904,17 @@ enum DuelActionResult EffectSkeleton_RunStep(const struct EffectScriptStep *step
 {
   enum DuelActionResult result;
 
-  if (run != NULL && run->prior != NULL)
+  if (run != NULL && run->prior != NULL) {
     run->prior->stepMoved = 0;
+    run->prior->stepMovedFor[ACTIVE_DUELIST] = 0;
+    run->prior->stepMovedFor[INACTIVE_DUELIST] = 0;
+  }
   result = RunStepBody(step, run);
-  if (step != NULL && run != NULL && run->prior != NULL && IsCardActingOp(step->op))
+  if (step != NULL && run != NULL && run->prior != NULL && IsCardActingOp(step->op)) {
     run->prior->count = run->prior->stepMoved;
+    run->prior->countFor[ACTIVE_DUELIST] = run->prior->stepMovedFor[ACTIVE_DUELIST];
+    run->prior->countFor[INACTIVE_DUELIST] = run->prior->stepMovedFor[INACTIVE_DUELIST];
+  }
   return result;
 }
 
@@ -3964,6 +4031,13 @@ static enum DuelActionResult RunStepBody(const struct EffectScriptStep *step, co
     if (!EffectCountdown_Start(FixedOf(run->controller), (u8)step->a2))
       return DUEL_ACTION_NO_ZONE;
     return DUEL_ACTION_OK;
+  case EFFECT_SCRIPT_SK_SET_FROM_HAND:
+    /* PG20 (Dust Tornado): the optional Set of a Spell or Trap from the hand (effect_skeleton_hand.c). */
+    return EffectSkeleton_SetFromHand(step, run);
+  case EFFECT_SCRIPT_SK_HAND_EXCHANGE:
+    return EffectSkeleton_HandExchange(run);
+  case EFFECT_SCRIPT_SK_DECK_SELECT_OPP_PICK:
+    return EffectSkeleton_DeckSelectOppPick(step, run);
   case EFFECT_SCRIPT_SK_NEGATE_ATTACK: {
     /* The attack was cancelled when its window opened (IsTrapTriggered TRUE, effect_trap_window.h). A negated attack uses up
      * the attacker's attack for the turn, so the attacker alone is locked for the rest of the turn (not its whole row, as the

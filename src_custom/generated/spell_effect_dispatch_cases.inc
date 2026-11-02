@@ -80,9 +80,6 @@
     case CALL_OF_THE_MUMMY:
       EffectCALL_OF_THE_MUMMY();
       return;
-    case CARD_DESTRUCTION:
-      EffectCardDestruction();
-      return;
     case CARD_OF_SANCTITY:
       EffectCardOfSanctity();
       return;
@@ -203,9 +200,6 @@
     case DRAGON_SHRINE:
       EffectDRAGON_SHRINE();
       return;
-    case DUST_TORNADO:
-      EffectDustTornado();
-      return;
     case ECTOPLASMER:
       EffectEctoplasmer();
       return;
@@ -229,9 +223,6 @@
       return;
     case EVIL_MIND:
       EffectEVIL_MIND();
-      return;
-    case EXCHANGE:
-      EffectExchange();
       return;
     case FACTORY_OF_ONE_HUNDRED_MACHINES:
       EffectFACTORY_OF_ONE_HUNDRED_MACHINES();
@@ -491,9 +482,6 @@
     case OVER_DESTINY:
       EffectOVER_DESTINY();
       return;
-    case PAINFUL_CHOICE:
-      EffectPAINFUL_CHOICE();
-      return;
     case PANDEMONIUM:
       EffectPANDEMONIUM();
       return;
@@ -541,9 +529,6 @@
       return;
     case REPTILIANNE_SPAWN:
       EffectREPTILIANNE_SPAWN();
-      return;
-    case ROYAL_TRIBUTE:
-      EffectROYAL_TRIBUTE();
       return;
     case R_RIGHTEOUS_JUSTICE:
       EffectRRighteousJustice();

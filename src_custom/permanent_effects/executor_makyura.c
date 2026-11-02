@@ -3,7 +3,6 @@
 #include "constants/card_effect_texts.h"
 #include "constants/card_ids.h"
 #include "constants/music_ids.h"
-#include "dust_tornado.h"
 #include "duel_helpers.h"
 #include "executor_makyura.h"
 #include "expanded_graveyard.h"
@@ -107,7 +106,6 @@ static u8 TrapEffectAllowsMakyuraManualActivation(u8 trapEffect)
 static u8 TrapHasImmediateSpellEffectHandler(u16 trapId)
 {
   switch (trapId) {
-    case DUST_TORNADO:
     case JAR_OF_GREED:
     case COFFIN_SELLER:
     case LEVEL_LIMIT_AREA_A:
@@ -153,21 +151,6 @@ u8 CanPlayTrapFromHandViaMakyura(u16 trapId)
     return TRUE;
 
   return TrapHasImmediateSpellEffectHandler(trapId);
-}
-
-static u8 BeginMakyuraTrapTargeting(u16 trapId, u8 originFixedRow, u8 originFixedCol)
-{
-  if (trapId == DUST_TORNADO) {
-    if (!FieldHasDustTornadoTarget(originFixedRow, originFixedCol))
-      return FALSE;
-
-    BeginDustTornadoTargeting(originFixedRow, originFixedCol);
-    DisplayCardInfoBar();
-    sub_8041E70(gDuelCursor.destY, gDuelCursor.currentY);
-    return TRUE;
-  }
-
-  return FALSE;
 }
 
 static void ActivateMakyuraContinuousTrap(struct DuelCard *zone, u16 trapId)
@@ -220,9 +203,6 @@ static u8 TryActivateExecutorMakyuraTrapFromZone(u8 originFixedRow, u8 originFix
 
   if (!CanPlayTrapFromHandViaMakyura(trapId))
     return FALSE;
-
-  if (BeginMakyuraTrapTargeting(trapId, originFixedRow, originFixedCol))
-    return TRUE;
 
   FinishMakyuraTrapActivation(trapId, originFixedRow, originFixedCol);
   return TRUE;

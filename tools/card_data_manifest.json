@@ -13416,7 +13416,7 @@
         "pages": "Both players reveal their hands and add 1 card from each other's hand to their hand."
       },
       "effect_texts": {
-        "popup_1": "Both players take one card from each other's hands."
+        "popup_1": "Both players reveal their hands and add 1 card from each other's hand to their hand."
       },
       "big_art": "src_custom/assets/cards/80x80/exchange.huff",
       "big_palette": "src_custom/assets/cards/80x80/exchange.gbapal",
@@ -15543,7 +15543,7 @@
         "pages": "Both players discard as many cards as possible from their hands, then each player draws the same number of cards they discarded."
       },
       "effect_texts": {
-        "popup_1": "Both players discard their hands and draw that many cards."
+        "popup_1": "Both players discard as many cards as possible from their hands, then each player draws the same number of cards they discarded."
       }
     },
     {
@@ -17591,7 +17591,7 @@
         "pages": "Target 1 Spell/Trap your opponent controls; destroy that target, then you can Set 1 Spell/Trap from your hand."
       },
       "effect_texts": {
-        "popup_1": "Target one Spell/Trap your opponent controls, destroy it, then set one Spell/Trap from your hand."
+        "popup_1": "Target 1 Spell/Trap your opponent controls; destroy that target, then you can Set 1 Spell/Trap from your hand."
       }
     },
     {
@@ -24675,7 +24675,7 @@
         "pages": "Select 5 cards from your Deck and show them to your opponent. Your opponent selects 1 card among them. Add that card to your hand and discard the remaining cards to the Graveyard."
       },
       "effect_texts": {
-        "popup_1": "Select 5 cards from your Deck and show them to your opponent.",
+        "popup_1": "Select 5 cards from your Deck and show them to your opponent. Your opponent selects 1 card among them. Add that card to your hand and discard the remaining cards to the Graveyard.",
         "popup_2": "Your opponent selects 1 card among them.",
         "popup_3": "Add that card to your hand and discard the remaining cards to the Graveyard."
       }

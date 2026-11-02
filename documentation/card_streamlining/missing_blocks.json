@@ -681,16 +681,6 @@
       "detail": "unaffected by any Spell while Umi face-up"
     },
     {
-      "cardId": "CARD_DESTRUCTION",
-      "era": "pregx",
-      "primary": "HAND_INTERACTION",
-      "blocks": [
-        "HAND_INTERACTION",
-        "NEW:DYNAMIC_COUNT"
-      ],
-      "detail": "discard whole hand; draw same number"
-    },
-    {
       "cardId": "CHAOS_COMMAND_MAGICIAN",
       "era": "pregx",
       "primary": "ACTIVATION_EVENT_TRIGGER",
@@ -884,15 +874,6 @@
       "detail": "opp Draw Phase draw trap; discard the drawn card"
     },
     {
-      "cardId": "DUST_TORNADO",
-      "era": "pregx",
-      "primary": "POSITION_FACE_DOWN",
-      "blocks": [
-        "POSITION_FACE_DOWN"
-      ],
-      "detail": "optional Set Spell/Trap from hand"
-    },
-    {
       "cardId": "D_D_WARRIOR",
       "era": "pregx",
       "primary": "BATTLE_TIMING_TRIGGER",
@@ -911,15 +892,6 @@
         "NEW:TRIBUTE_LAST_CARD"
       ],
       "detail": "forced tribute of turn player's monster; LAST CARD"
-    },
-    {
-      "cardId": "EXCHANGE",
-      "era": "pregx",
-      "primary": "HAND_INTERACTION",
-      "blocks": [
-        "HAND_INTERACTION"
-      ],
-      "detail": "take chosen card from opp hand"
     },
     {
       "cardId": "EXCHANGE_OF_THE_SPIRIT",
@@ -1289,16 +1261,6 @@
       "detail": "lock chosen opp Monster Zones while face-up"
     },
     {
-      "cardId": "PAINFUL_CHOICE",
-      "era": "pregx",
-      "primary": "DECK_MANIPULATION",
-      "blocks": [
-        "CHOICE_DECLARE",
-        "DECK_MANIPULATION"
-      ],
-      "detail": "select 5 from Deck; opp picks one"
-    },
-    {
       "cardId": "PETEN_THE_DARK_CLOWN",
       "era": "pregx",
       "primary": "SPECIAL_SUMMON_OPTIONS",
@@ -1364,16 +1326,6 @@
         "LOCK_RULES"
       ],
       "detail": "one monster Type per row; type-not filter"
-    },
-    {
-      "cardId": "ROYAL_TRIBUTE",
-      "era": "pregx",
-      "primary": "HAND_INTERACTION",
-      "blocks": [
-        "FILTER_KEYS",
-        "HAND_INTERACTION"
-      ],
-      "detail": "discard any monsters; no filter, no count ALL"
     },
     {
       "cardId": "SASUKE_SAMURAI_2",
@@ -8068,6 +8020,43 @@
           "INFERNO_FIRE_BLAST"
         ],
         "note": "SK_BIND until END_OF_TURN is now allowed in an ACTIVATE SPELL entry without stays_on_field (the binder goes to the Graveyard; the bind lasts to the turn boundary, as a Trap's END_OF_TURN bind does). SK_BIND also notes the bound monster as LAST CARD, so SK_CHANGE_LP can take its original ATK (\"amount\": {\"from\": \"LAST_CARD\", \"stat\": \"ATK\"}). Unblocks the same shape for any Spell that locks a chosen monster until the End Phase."
+      },
+      {
+        "block": "SK_DISCARD_ALL",
+        "taxonomy": "HAND_INTERACTION",
+        "commit": "PG20",
+        "cards_converted": [
+          "CARD_DESTRUCTION",
+          "ROYAL_TRIBUTE"
+        ],
+        "note": "SK_DISCARD \"all\": true discards every hand card of who (filter optional) and notes each for PRIOR COUNT per duelist; with SK_DRAW \"count\": \"PRIOR\" and who BOTH, each duelist draws its own count (EffectPriorCount.countFor). Gate passes with an empty hand (as SK_RETURN_TO_DECK all). Royal Tribute adds SK_REQUIRE card_on_field NECROVALLEY (who SELF) and filter MONSTER."
+      },
+      {
+        "block": "SK_SET_FROM_HAND",
+        "taxonomy": "POSITION_FACE_DOWN",
+        "commit": "PG20",
+        "cards_converted": [
+          "DUST_TORNADO"
+        ],
+        "note": "SK_SET_FROM_HAND (filter on the hand card; ACTIVATE only): the controller Sets one matching hand card face-down in the first empty Spell & Trap zone. The human picks with the hand row (a cancel declines), the AI sets the first match. Gate passes (an optional step)."
+      },
+      {
+        "block": "HAND_TRANSFER_PICK",
+        "taxonomy": "HAND_INTERACTION",
+        "commit": "PG20",
+        "cards_converted": [
+          "EXCHANGE"
+        ],
+        "note": "SK_HAND_EXCHANGE: both hands are revealed; the human picks one card of the AI's hand (EffectSkeleton_PlayerPickOppHand), the AI takes its highest-ATK monster of the human's hand (AiPickFromCandidates); both move at once. Gate: both hands non-empty. AI simulation uses the AI pick only (gHideEffectText)."
+      },
+      {
+        "block": "DECK_SELECT_N_OPP_PICK",
+        "taxonomy": "DECK_MANIPULATION",
+        "commit": "PG20",
+        "cards_converted": [
+          "PAINFUL_CHOICE"
+        ],
+        "note": "SK_DECK_SELECT_OPP_PICK count 5: the controller selects 5 undrawn Deck cards (the Deck menu for the human, its best 5 for the AI), the opponent keeps one (the revealed Deck menu for the human, its lowest-ATK monster for the AI), the kept card goes to hand and the rest to the Graveyard. The Deck menu code of the legacy card moved into effect_skeleton_deck_pick.c."
       }
     ],
     "converted": [
@@ -8162,6 +8151,17 @@
           "DOUBLE_SUMMON"
         ],
         "note": "Skeleton rows: Molten Zombie (ON_SUMMON, summon_from GRAVEYARD, draw 1), Precious Cards From Beyond (ACTIVATE stays_on_field plus ON_MY_SUMMON tributes_min 2, draw 2), Man-Thro' Tro' (IGNITION, opt false, SK_TRIBUTE exclude_token, 800 damage), Reload (SK_RETURN_TO_DECK all, SK_DRAW PRIOR), Double Summon (SK_EXTRA_NORMAL_SUMMON). Legacy files and hooks removed; popup_1 is the approved text."
+      },
+      {
+        "commit": "PG20",
+        "cards_converted": [
+          "CARD_DESTRUCTION",
+          "ROYAL_TRIBUTE",
+          "DUST_TORNADO",
+          "EXCHANGE",
+          "PAINFUL_CHOICE"
+        ],
+        "note": "Converted to the four PG20 blocks (SK_DISCARD_ALL, SK_SET_FROM_HAND, HAND_TRANSFER_PICK, DECK_SELECT_N_OPP_PICK) and the per-duelist PRIOR count. Royal Tribute's refusal without Necrovalley is shown in layouts 138 (no Necrovalley) and 142 (Necrovalley Set)."
       }
     ],
     "notes": "The cards listed under a built block are converted, but other cards in that block's family may still be blocked by another block; see the README section \"Building blocks pass (2026-11-01)\"."

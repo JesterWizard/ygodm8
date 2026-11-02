@@ -3629,3 +3629,178 @@ const struct TimedDuelLayout sScreenshotLayout_PG18FinalCountdownLong APPEND_ROD
   2,
   CARD_NONE,
 };
+
+/* PG20 CardDestruction: both hands discarded (3 / 2), then each draws the same count.
+ * Inputs: A on Card Destruction, Activate. Expect: player hand 3 -> 0 then 3 new, opponent hand 2 -> 0 then 2 new. */
+const struct TimedDuelLayout sScreenshotLayout_PG20CardDestruction APPEND_RODATA = {
+  {
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_FACEUP(CARD_DESTRUCTION), TD_FACEUP(BLUE_EYES_WHITE_DRAGON), TD_FACEUP(SALVAGE), TD_FACEUP(NEGATE_ATTACK), TD_EMPTY },
+    { TD_FACEUP(BLUE_EYES_WHITE_DRAGON), TD_FACEUP(SALVAGE), TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+};
+
+/* PG20 RoyalTribute: monsters leave both hands (Necrovalley face-up).
+ * Inputs: A on Royal Tribute, Activate. Expect: Blue-Eyes and Red-Eyes leave their hands, Salvage and Dark Hole stay. */
+const struct TimedDuelLayout sScreenshotLayout_PG20RoyalTribute APPEND_RODATA = {
+  {
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_FACEUP(NECROVALLEY), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_FACEUP(ROYAL_TRIBUTE), TD_FACEUP(BLUE_EYES_WHITE_DRAGON), TD_FACEUP(SALVAGE), TD_EMPTY, TD_EMPTY },
+    { TD_FACEUP(RED_EYES_B_DRAGON), TD_FACEUP(SALVAGE), TD_FACEUP(DARK_HOLE), TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+};
+
+/* PG20 RoyalTributeNone: refused, no Necrovalley on your side (the Field Spell is face-up when it is on the field).
+ * Inputs: A on Royal Tribute, then A. Expect: no activation (forbidden sound), both hands unchanged. */
+const struct TimedDuelLayout sScreenshotLayout_PG20RoyalTributeNone APPEND_RODATA = {
+  {
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_FACEUP(ROYAL_TRIBUTE), TD_FACEUP(BLUE_EYES_WHITE_DRAGON), TD_FACEUP(SALVAGE), TD_EMPTY, TD_EMPTY },
+    { TD_FACEUP(RED_EYES_B_DRAGON), TD_FACEUP(SALVAGE), TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+};
+
+/* PG20 RoyalTributeSet: refused, Necrovalley only Set (face-down) in your Spell & Trap row.
+ * Inputs: A on Royal Tribute, then A. Expect: no activation (forbidden sound), both hands unchanged. */
+const struct TimedDuelLayout sScreenshotLayout_PG20RoyalTributeSet APPEND_RODATA = {
+  {
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_SET(NECROVALLEY), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_FACEUP(ROYAL_TRIBUTE), TD_FACEUP(BLUE_EYES_WHITE_DRAGON), TD_FACEUP(SALVAGE), TD_EMPTY, TD_EMPTY },
+    { TD_FACEUP(RED_EYES_B_DRAGON), TD_FACEUP(SALVAGE), TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+};
+
+/* PG20 DustTornado: opponent Spell/Trap destroyed, then a Spell set from hand.
+ * Inputs: A on the set Dust Tornado, Activate, pick the opponent Trap, then A on Salvage (or B to decline). Expect: the opponent Trap goes to its Graveyard, Salvage is Set face-down; a monster is not offered. */
+const struct TimedDuelLayout sScreenshotLayout_PG20DustTornado APPEND_RODATA = {
+  {
+      { TD_SET(NEGATE_ATTACK), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_SET(DUST_TORNADO), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_FACEUP(BLUE_EYES_WHITE_DRAGON), TD_FACEUP(SALVAGE), TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+};
+
+/* PG20 Exchange: one card swapped each way.
+ * Inputs: A on Exchange, Activate, then pick a card of the revealed opponent hand. Expect: the AI takes Blue-Eyes (its best monster), you take the card you picked. */
+const struct TimedDuelLayout sScreenshotLayout_PG20Exchange APPEND_RODATA = {
+  {
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_FACEUP(EXCHANGE), TD_FACEUP(BLUE_EYES_WHITE_DRAGON), TD_FACEUP(SALVAGE), TD_EMPTY, TD_EMPTY },
+    { TD_FACEUP(RED_EYES_B_DRAGON), TD_FACEUP(NEGATE_ATTACK), TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+};
+
+/* PG20 PainfulChoice: five Deck cards, one to hand, four to the Graveyard.
+ * Inputs: A on Painful Choice, Activate, pick five Deck cards, the AI keeps one. Expect: hand +1, Graveyard +4, Deck -5. */
+const struct TimedDuelLayout sScreenshotLayout_PG20PainfulChoice APPEND_RODATA = {
+  {
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_FACEUP(PAINFUL_CHOICE), TD_FACEUP(SALVAGE), TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+};

@@ -137,5 +137,12 @@ extern const struct TimedDuelLayout sScreenshotLayout_PG18Watapon;
 extern const struct TimedDuelLayout sScreenshotLayout_PG18FinalCountdown;
 extern const struct TimedDuelLayout sScreenshotLayout_PG18Inferno;
 extern const struct TimedDuelLayout sScreenshotLayout_PG18FinalCountdownLong;
+extern const struct TimedDuelLayout sScreenshotLayout_PG20CardDestruction;
+extern const struct TimedDuelLayout sScreenshotLayout_PG20RoyalTribute;
+extern const struct TimedDuelLayout sScreenshotLayout_PG20RoyalTributeNone;
+extern const struct TimedDuelLayout sScreenshotLayout_PG20RoyalTributeSet;
+extern const struct TimedDuelLayout sScreenshotLayout_PG20DustTornado;
+extern const struct TimedDuelLayout sScreenshotLayout_PG20Exchange;
+extern const struct TimedDuelLayout sScreenshotLayout_PG20PainfulChoice;
 
 #endif // GUARD_DEBUG_MENU_SCREENSHOT_LAYOUTS_H

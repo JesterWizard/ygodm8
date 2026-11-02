@@ -162,7 +162,7 @@ class RuntimeTests(unittest.TestCase):
         ops = _read(OPS_C)
         self.assertIn("case EFFECT_SCRIPT_SK_STAT_COPY:\n    return StatCopyStepHasTarget(&plain, run);", ops)
         self.assertIn("case EFFECT_SCRIPT_SK_STAT_COPY:\n    return StatCopyOp(step, run);", ops)
-        self.assertIn("|| op == EFFECT_SCRIPT_SK_STAT_COPY || op == EFFECT_SCRIPT_SK_EXTRA_NORMAL_SUMMON\n      || op == EFFECT_SCRIPT_SK_DISCARD_SELF || op == EFFECT_SCRIPT_SK_END_BATTLE_PHASE\n      || op == EFFECT_SCRIPT_SK_WIN_COUNTDOWN)", ops)
+        self.assertIn("|| op == EFFECT_SCRIPT_SK_STAT_COPY || op == EFFECT_SCRIPT_SK_EXTRA_NORMAL_SUMMON\n      || op == EFFECT_SCRIPT_SK_DISCARD_SELF || op == EFFECT_SCRIPT_SK_END_BATTLE_PHASE\n      || op == EFFECT_SCRIPT_SK_WIN_COUNTDOWN || op == EFFECT_SCRIPT_SK_SET_FROM_HAND\n      || op == EFFECT_SCRIPT_SK_HAND_EXCHANGE || op == EFFECT_SCRIPT_SK_DECK_SELECT_OPP_PICK)", ops)
 
     def test_halve_halves_the_first_pick_and_gives_the_lost_amount(self):
         body = _function_body(_read(OPS_C), "static enum DuelActionResult StatCopyHalveAndGive(")
