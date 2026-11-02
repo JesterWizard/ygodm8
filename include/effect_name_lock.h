@@ -10,6 +10,8 @@
 
 /* Locks cardId for fixedDuelist until the turn boundary. */
 void NameLock_Set(u8 fixedDuelist, u16 cardId);
+/* The card id locked for fixedDuelist (CARD_NONE when none). Used to restore a lock a failed search must not have changed. */
+u16 NameLock_LockedCardId(u8 fixedDuelist);
 /* TRUE while fixedDuelist cannot activate cardId. FALSE for CARD_NONE or a fixedDuelist above DUEL_OPPONENT. */
 u8 NameLock_IsLocked(u8 fixedDuelist, u16 cardId);
 /* Turn boundary (TryActivatingTurnEffects): clears both duelists' locks. */

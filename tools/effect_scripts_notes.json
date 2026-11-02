@@ -2472,6 +2472,36 @@
         "entry": "RULE",
         "note": "PG16: HAND_PLAY_COST_LP with param 500 (global, both players). The active duelist pays 500 LP per face-up copy for each card it places from its hand (the cursor placement, PlaceCursorCardOnField: Normal Summon and Set; the hand-to-field copy in code_803F02C_hooks.c) or activates from its hand (ActivateSpellEffect). A Special Summon that does not go through the cursor placement (an effect summon) is not charged, as in legacy; a cursor placement is charged whatever its source row (legacy PlaceCursorCardOnField). DEVIATION: two or more face-up copies stack (500 each per card played); the legacy code charged 500 once for any number of copies. TryPayHandPlayLpCost and ShouldPayHandPlayLpCostForHandToFieldCopy (effect_cost_rules.c). The activation stays in spell_effects/chain_energy.c."
       }
+    ],
+    "SALVAGE": [
+      {
+        "entry": "ACTIVATE",
+        "note": "PG18: SK_ADD_FROM_GY with count 2, pick and exact (the approved text: target 2 WATER monsters with 1500 or less ATK in your Graveyard; add them to your hand). The player picks both from the Graveyard menu (the legacy Salvage menu, now EffectSkeleton_PlayerPickGraveyardIndex); the AI takes the first two matches, newest first. Exact: the gate needs 2 matches and 2 empty hand slots, and nothing moves unless both are chosen. No who key: the op always acts on the controller."
+      }
+    ],
+    "NEGATE_ATTACK": [
+      {
+        "entry": "TRAP_ON_ATTACK",
+        "note": "PG18: the approved text (Target the attacking monster; negate the attack, then end the Battle Phase). SK_NEGATE_ATTACK locks the attacker for the turn (isLocked on its zone); SK_END_BATTLE_PHASE ends the turn duelist's Battle Phase (effect_battle_phase.c): no attack declaration by that duelist for the rest of the turn, for the player and the AI. Automatic, like Mirror Force (no stays_on_field: the row resolves and the card goes to the Graveyard). The legacy negate_attack.c locked the whole monster row and only showed the text; it is removed."
+      }
+    ],
+    "WATAPON": [
+      {
+        "entry": "ON_ADDED_TO_HAND_FROM_DECK",
+        "note": "PG18: the approved text (added from your Deck to your hand by a card effect: you can Special Summon this card). Event ON_ADDED_FROM_DECK, emitted by Duel_AddDeckCardToHand (a search, SK_SEARCH and the legacy card effects; a normal draw does not emit it). The row is optional and summons the first Watapon in the hand (the cards are identical, so the first match is this card). The gate needs a free monster zone."
+      }
+    ],
+    "FINAL_COUNTDOWN": [
+      {
+        "entry": "ACTIVATE",
+        "note": "PG18: the approved text (pay 2000 LP; after 20 turns, counting the activation turn as the 1st, you win). Cost: SK_REQUIRE lp_min 2000 and SK_CHANGE_LP -2000, both cost (Spell Economics waives them, as legacy). SK_WIN_COUNTDOWN 20 records the countdown in gEffectCountdownTurns (effect_countdown.c, AI-backed, reset per duel); each turn start takes one off (the call the legacy card aged from), and at 0 the other duelist loses. So the win comes at the start of the 21st turn, after the 20th, as legacy. DEVIATION (rules): the Spell is no longer a face-up continuous card; it goes to the Graveyard when it resolves and the countdown does not depend on it. Imperial Order stops the count (legacy)."
+      }
+    ],
+    "INFERNO_FIRE_BLAST": [
+      {
+        "entry": "ACTIVATE",
+        "note": "PG18: the approved text. SK_BIND (pick, filter card_id RED_EYES_B_DRAGON, face_up_only) binds one Red-Eyes B. Dragon you control with CANNOT_ATTACK until END_OF_TURN (the bind outlives the Spell, as a Trap's END_OF_TURN bind does; it ends at the turn boundary). The bind also notes the monster as LAST CARD, and SK_CHANGE_LP OPP takes sign -1 times its LAST CARD ATK (the base ATK from card data: 2400). The target is picked without moving it (the cursor for the player, the first match for the AI). The Spell goes to the Graveyard after it resolves (automatic SK_DESTROY_SELF). Legacy inferno_fire_blast.c is removed."
+      }
     ]
   }
 }

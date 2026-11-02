@@ -3443,3 +3443,189 @@ const struct TimedDuelLayout sScreenshotLayout_PG16TollImperialOrder APPEND_RODA
   2,
   CARD_NONE,
 };
+
+/* PG18 SALVAGE, TWO MATCHES (--layout 129): Salvage in the player's hand, and the player's Graveyard holds ROOT_WATER and DORON
+ * (WATER, 1500 or less ATK) with FLAME_MANIPULATOR (FIRE) between them. Boards empty, both LP 8000. Expect: the player picks two
+ * (the menu lists ROOT_WATER and DORON only); both go to the hand, the Salvage goes to the Graveyard. */
+const struct TimedDuelLayout sScreenshotLayout_PG18SalvageTwo APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_FACEUP(SALVAGE), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { FLAME_MANIPULATOR, ROOT_WATER, DORON, CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+};
+
+/* PG18 SALVAGE, ONE MATCH (--layout 130): as --layout 129, but the Graveyard holds one WATER monster of 1500 or less ATK
+ * (ROOT_WATER) and KURIBOH (SHADOW). Expect: Salvage cannot be activated (the forbidden sound, nothing moves). */
+const struct TimedDuelLayout sScreenshotLayout_PG18SalvageOne APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_FACEUP(SALVAGE), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { KURIBOH, ROOT_WATER, CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+};
+
+/* PG18 NEGATE ATTACK (--layout 131): Negate Attack set in the player's backrow (column 0), no monsters on the player's side. The
+ * opponent has BABY_DRAGON (1200 ATK) in column 0 and KURIBOH (300 ATK) in column 1. Both LP 8000, turnNumber 2. Inputs: end the
+ * player's turn; the AI attacks with its monsters. Expect: the first attack is negated (the Trap goes to the Graveyard), the AI's
+ * Battle Phase ends and KURIBOH does not attack: the player stays at 8000 LP. */
+const struct TimedDuelLayout sScreenshotLayout_PG18NegateAttack APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(BABY_DRAGON), TD_ATK(KURIBOH), TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_SET(NEGATE_ATTACK), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+};
+
+/* PG18 WATAPON (--layout 132): SANGAN face-up in the player's monster row, DARK_HOLE in the player's hand, WATAPON on top of the
+ * player's Deck. Boards otherwise empty, both LP 8000, turnNumber 2. Inputs: activate Dark Hole. Sangan is sent from the field, so
+ * its search (optional, "Activate effect?" yes) adds WATAPON and locks the name for the turn. Expect: WATAPON in the player's hand,
+ * and no prompt for WATAPON's own effect (the Sangan name lock refuses it, as the approved Sangan text says). */
+const struct TimedDuelLayout sScreenshotLayout_PG18Watapon APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_FACEUP(SANGAN), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_FACEUP(DARK_HOLE), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+  { WATAPON, CARD_NONE, CARD_NONE },
+  { CARD_NONE, CARD_NONE, CARD_NONE },
+};
+
+/* PG18 FINAL COUNTDOWN (--layout 133): FINAL_COUNTDOWN in the player's hand, both boards empty, LP 8000, turnNumber 2. Inputs: A on
+ * Final Countdown, Activate. Expect: LP 8000 -> 6000 (the cost), and the countdown slot (gEffectCountdownTurns) reads 20; each turn
+ * start takes one off. */
+const struct TimedDuelLayout sScreenshotLayout_PG18FinalCountdown APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_FACEUP(FINAL_COUNTDOWN), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+};
+
+/* PG18 INFERNO FIRE BLAST (--layout 134): RED_EYES_B_DRAGON (2400 ATK) face-up in the player's monster row (column 0), INFERNO_FIRE_BLAST
+ * in the player's hand, both LP 8000, turnNumber 2. Inputs: A on Inferno, Activate, then the cursor on the Red-Eyes. Expect: the
+ * opponent goes 8000 -> 5600 (the original ATK), and Red-Eyes cannot attack this turn. */
+const struct TimedDuelLayout sScreenshotLayout_PG18Inferno APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(RED_EYES_B_DRAGON), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_FACEUP(INFERNO_FIRE_BLAST), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+};
+
+/* PG18 FINAL COUNTDOWN, LONG (--layout 135): as --layout 133, but the player has 30000 LP, so the 20 turns can run out without
+ * the duel ending on LP. Both boards empty, turnNumber 2. Inputs: A on Final Countdown, Activate; then end turns. Expect: the
+ * countdown slot reads 20 on activation and goes down by one each turn start; at the 20th turn start after activation (the
+ * start of the 21st turn) the opponent loses the Duel. */
+const struct TimedDuelLayout sScreenshotLayout_PG18FinalCountdownLong APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_FACEUP(FINAL_COUNTDOWN), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  30000,
+  8000,
+  FIELD_NONE,
+  0,
+  2,
+  CARD_NONE,
+};

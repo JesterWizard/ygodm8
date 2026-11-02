@@ -3052,7 +3052,11 @@ enum DuelActionResult Duel_AddDeckCardToHand(u8 duelist, u16 cardId, u8 updateGf
 
   /* Removing from the deck and shuffling it leave the hand untouched, so the slot found
    * above is still the first empty one. */
-  return Duel_AddCardIdToHand(duelist, foundId, updateGfx);
+  result = Duel_AddCardIdToHand(duelist, foundId, updateGfx);
+  /* ON_ADDED_FROM_DECK (PG18, Watapon): a card effect took the card from the Deck to the hand. A normal draw does not come here. */
+  if (result == DUEL_ACTION_OK)
+    EffectEvent_EmitAddedFromDeck(fixedDuelist, foundId);
+  return result;
 }
 
 enum DuelActionResult Duel_SpecialSummonFromHand(u8 duelist, u16 cardId, HandCardPredicate pred,

@@ -3,7 +3,6 @@
 #include "card_passives.h"
 #include "embodiment_of_apophis.h"
 #include "call_of_the_haunted.h"
-#include "negate_attack.h"
 #include "gravity_bind.h"
 #include "wall_of_revealing_light.h"
 #include "world_suppression.h"
@@ -303,11 +302,6 @@ static bool8 CheckTrapActivationConditions__Hook(u16 id) {
         gTrapEffectData.trapCardId = TRAP_EMBODIMENT_OF_APOPHIS;
         ret = TRUE;
       }
-      break;
-    case TRAP_NEGATE_ATTACK:
-      ret = GetTypeGroup(gTrapEffectData.originCardId) == TYPE_GROUP_MONSTER;
-      if (ret)
-        gTrapEffectData.trapCardId = TRAP_NEGATE_ATTACK;
       break;
     case TRAP_CALL_OF_THE_HAUNTED:
       ret = FALSE;

@@ -49,6 +49,11 @@ enum EffectEventId {
    * controller = the drawing duelist (fixed); param = cards drawn; cardId CARD_NONE, zone NULL. flags: EFFECT_EVENT_DRAW_IN_DRAW_PHASE.
    * Not emitted in the AI simulation. */
   EFFECT_EVENT_ON_DRAW,
+  /* A card was added from the controller's Deck to its hand by a card effect (EffectEvent_EmitAddedFromDeck, from
+   * Duel_AddDeckCardToHand: a search, SK_SEARCH, or a legacy add; a normal draw is ON_DRAW, not this): controller = the
+   * duelist whose Deck it came from (fixed); cardId = the card (now in the hand); zone NULL; param 0. Not in the AI simulation.
+   * Appended after ON_DRAW: never insert it before another event. */
+  EFFECT_EVENT_ON_ADDED_FROM_DECK,
   EFFECT_EVENT_COUNT
 };
 
@@ -125,6 +130,8 @@ void EffectEvent_EmitLpChange(u8 fixedDuelist, s32 delta, u8 flags);
 /* ON_DRAW for one draw action of drawerFixedDuelist (count cards reached its hand). Nothing when count is 0, and not in the
  * AI simulation. flags: EFFECT_EVENT_DRAW_IN_DRAW_PHASE for the Draw Phase normal draw. */
 void EffectEvent_EmitDraw(u8 drawerFixedDuelist, u8 count, u8 flags);
+/* ON_ADDED_FROM_DECK (see the event enum): the card reached the hand from the duelist's Deck. Not in the AI simulation. */
+void EffectEvent_EmitAddedFromDeck(u8 fixedDuelist, u16 cardId);
 /* Depth of skeleton ON_DRAW trigger runs (EffectOp_RunScript), and the card whose run is at that depth. The TRAP_ON_OPP_DRAW /
  * TRAP_ON_MY_DRAW guards refuse at depth 2 or more, and when the trigger's own card is gDrawEventSourceCard. */
 extern u8 gDrawEventDepth;

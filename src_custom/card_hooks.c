@@ -467,7 +467,6 @@ int GetSpellType__Replacement(u16 cardId) {
       || cardId == THE_DARK_DOOR
       || cardId == WAVE_MOTION_CANNON || cardId == PYRAMID_OF_LIGHT
       || cardId == SWORDS_OF_REVEALING_LIGHT
-      || cardId == FINAL_COUNTDOWN
       || cardId == BURNING_LAND || cardId == LEVEL_LIMIT_AREA_B
       || cardId == VENGEFUL_BOG_SPIRIT
       || cardId == KAISER_COLOSSEUM

@@ -849,11 +849,11 @@
   },
   {
     "const": "WATAPON",
-    "status": "BLOCKED",
-    "batch": null,
-    "commit": null,
-    "missing": "TRIG_ON_ADDED_FROM_DECK: no trigger for 'added from Deck to hand by a card effect' (readme_not_converted is true). Input card_id 1388 differs from WATAPON 0x0452 in card_ids.h.",
-    "deviation": null
+    "status": "CONVERTED",
+    "batch": "PG18",
+    "commit": "PG18",
+    "missing": null,
+    "deviation": "Added to hand from the Deck by a card effect (a search, SK_SEARCH or a legacy add): the optional row summons this card (the first Watapon in hand, identical cards). A normal draw does not trigger it. DEVIATION: a search by Sangan or Witch of the Black Forest locks the card's name for the turn (their approved text), so the Watapon row is refused for that add, as the name lock says."
   },
   {
     "const": "WEATHER_REPORT",
@@ -1105,11 +1105,11 @@
   },
   {
     "const": "FINAL_COUNTDOWN",
-    "status": "BLOCKED",
-    "batch": null,
-    "commit": null,
-    "missing": "TURN_COUNTER_WIN: no persistent turn counter and no WIN_DUEL outcome op (readme_not_converted).",
-    "deviation": null
+    "status": "CONVERTED",
+    "batch": "PG18",
+    "commit": "PG18",
+    "missing": null,
+    "deviation": "Pay 2000 LP (waived by Spell Economics), then a 20-turn countdown (gEffectCountdownTurns, AI-backed, reset per duel). Each turn start takes one off, and the other duelist loses at 0: the win is at the start of the 21st turn, after the 20th, as the legacy card (the activation turn is the 1st). DEVIATION: the Spell is no longer a face-up continuous card; it goes to the Graveyard when it resolves, and the countdown does not depend on it. Imperial Order stops the count."
   },
   {
     "const": "FUSION_GATE",
@@ -1153,11 +1153,11 @@
   },
   {
     "const": "INFERNO_FIRE_BLAST",
-    "status": "BLOCKED",
-    "batch": null,
-    "commit": null,
-    "missing": "UNTIL_END_OF_TURN_CANNOT_ATTACK: the attack lock lands on another monster and must last until End Phase; SK_BIND's until END_OF_TURN is only for TRAP_ON_ATTACK, and a bind on an ACTIVATE Spell lasts only while that Spell stays face-up.",
-    "deviation": null
+    "status": "CONVERTED",
+    "batch": "PG18",
+    "commit": "PG18",
+    "missing": null,
+    "deviation": "Picks one face-up Red-Eyes B. Dragon you control (the target is not moved), binds it with CANNOT_ATTACK until the end of the turn (the bind outlives the Spell), and the opponent loses its original ATK (the LAST CARD ATK from card data: 2400). No deviation in the damage or the attack lock."
   },
   {
     "const": "INSECT_IMITATION",
@@ -1353,11 +1353,11 @@
   },
   {
     "const": "SALVAGE",
-    "status": "BLOCKED",
-    "batch": null,
-    "commit": null,
-    "missing": "DISTINCT_NAME_FILTER: 'Add 2 different ...' needs distinct names; SK_ADD_FROM_GY takes the first 2 matches, so two copies of one monster can both be added (the choice is also automatic, not the player's).",
-    "deviation": null
+    "status": "CONVERTED",
+    "batch": "PG18",
+    "commit": "PG18",
+    "missing": null,
+    "deviation": "Two WATER monsters of 1500 or less ATK from the Graveyard are picked (the player's Graveyard menu; the AI takes the first two matches, newest first) and added to the hand. Exact: the activation needs two matches and two empty hand slots, and nothing moves unless both are chosen. The legacy card needed the expanded Graveyard; the Graveyard storage is the same."
   },
   {
     "const": "SCAPEGOAT",
@@ -1721,11 +1721,11 @@
   },
   {
     "const": "NEGATE_ATTACK",
-    "status": "BLOCKED",
-    "batch": null,
-    "commit": null,
-    "missing": "SK_END_BATTLE_PHASE: no op to end the Battle Phase; SK_NEGATE_ATTACK itself is buildable in a TRAP_ON_ATTACK entry.",
-    "deviation": null
+    "status": "CONVERTED",
+    "batch": "PG18",
+    "commit": "PG18",
+    "missing": null,
+    "deviation": "Automatic trap (as Mirror Force): the attack is negated and the attacker is locked for the turn (SK_NEGATE_ATTACK), and the turn duelist's Battle Phase ends (SK_END_BATTLE_PHASE: no attack declaration by that duelist for the rest of the turn, for the player and the AI). The legacy card locked the whole monster row. The card data trapEffect is 0 (as Mirror Force), so the skeleton trap window runs it."
   },
   {
     "const": "RECKLESS_GREED",

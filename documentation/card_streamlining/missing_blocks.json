@@ -942,15 +942,6 @@
       "detail": "opponent skips next Draw Phase"
     },
     {
-      "cardId": "FINAL_COUNTDOWN",
-      "era": "pregx",
-      "primary": "WIN_TURN",
-      "blocks": [
-        "WIN_TURN"
-      ],
-      "detail": "turn counter; win duel after set turns"
-    },
-    {
       "cardId": "FIRE_PRINCESS",
       "era": "pregx",
       "primary": "LP_DAMAGE_TRIGGER",
@@ -1054,15 +1045,6 @@
         "NEGATION"
       ],
       "detail": "negate ongoing Spell effects field-wide"
-    },
-    {
-      "cardId": "INFERNO_FIRE_BLAST",
-      "era": "pregx",
-      "primary": "TEMP_UNTIL_EOT",
-      "blocks": [
-        "TEMP_UNTIL_EOT"
-      ],
-      "detail": "attack lock on another monster until End Phase"
     },
     {
       "cardId": "INSECT_IMITATION",
@@ -1289,15 +1271,6 @@
       "detail": "LP gain from tributed monster's final ATK"
     },
     {
-      "cardId": "NEGATE_ATTACK",
-      "era": "pregx",
-      "primary": "NEW:END_BATTLE_PHASE",
-      "blocks": [
-        "NEW:END_BATTLE_PHASE"
-      ],
-      "detail": "end the Battle Phase"
-    },
-    {
       "cardId": "NEGATIVE_ENERGY",
       "era": "pregx",
       "primary": "FILTER_KEYS",
@@ -1401,15 +1374,6 @@
         "HAND_INTERACTION"
       ],
       "detail": "discard any monsters; no filter, no count ALL"
-    },
-    {
-      "cardId": "SALVAGE",
-      "era": "pregx",
-      "primary": "FILTER_KEYS",
-      "blocks": [
-        "FILTER_KEYS"
-      ],
-      "detail": "add 2 different-name monsters from GY"
     },
     {
       "cardId": "SASUKE_SAMURAI_2",
@@ -8059,6 +8023,51 @@
           "CHAIN_ENERGY"
         ],
         "note": "HAND_PLAY_COST_LP RULE flag (global, both players; param = LP per card played from the hand, per copy; the sources stack). Charged by TryPayHandPlayLpCost (effect_cost_rules.c) from the Spell activation from the hand (spell_effect_hooks.c), the hand-to-field copy (code_803F02C_hooks.c, ShouldPayHandPlayLpCostForHandToFieldCopy) and the cursor placement (code_8043EF4_hooks.c, PlaceCursorCardOnField). The card keeps only its activation (spell_effects/chain_energy.c)."
+      },
+      {
+        "block": "GY_EXACT_COUNT",
+        "taxonomy": "FILTER_KEYS",
+        "commit": "PG18",
+        "cards_converted": [
+          "SALVAGE"
+        ],
+        "note": "SK_ADD_FROM_GY \"exact\": true (all-or-nothing: count matches and count empty hand slots, else nothing moves) and \"pick\": true (the player picks count Graveyard cards from the Graveyard menu, EffectSkeleton_PlayerPickGraveyardIndex; the AI takes the first matches, newest first). The gate and the run both read the exact count. Unblocks any Graveyard add that needs a fixed number of distinct picks."
+      },
+      {
+        "block": "END_BATTLE_PHASE",
+        "taxonomy": "NEW:END_BATTLE_PHASE",
+        "commit": "PG18",
+        "cards_converted": [
+          "NEGATE_ATTACK"
+        ],
+        "note": "SK_END_BATTLE_PHASE (effect_battle_phase.c): sets gEffectBattlePhaseEnded (EWRAM, AI-backed, cleared at each turn switch and at duel start). Duel_CanMonsterDeclareAttackWithCachedRestrictions refuses every attack declaration by the turn duelist for the rest of the turn (the player's attack menu and the AI's attack checks both reach it)."
+      },
+      {
+        "block": "TRIG_ON_ADDED_FROM_DECK",
+        "taxonomy": "HAND_TRIGGER",
+        "commit": "PG18",
+        "cards_converted": [
+          "WATAPON"
+        ],
+        "note": "ON_ADDED_TO_HAND_FROM_DECK (a hand row for the card itself, optional): EFFECT_EVENT_ON_ADDED_FROM_DECK, emitted by Duel_AddDeckCardToHand (every card-effect add from the Deck: searches, SK_SEARCH and the legacy adds; not a normal draw). Guard EffectCond_SkelAddedFromDeck (the owner's name lock refuses it, the target gate runs). The name lock of SK_SEARCH lock_name is now set before the card moves, so the card's own add trigger sees it."
+      },
+      {
+        "block": "WIN_TURN",
+        "taxonomy": "WIN_TURN",
+        "commit": "PG18",
+        "cards_converted": [
+          "FINAL_COUNTDOWN"
+        ],
+        "note": "SK_WIN_COUNTDOWN turns N (1..255): records a countdown for the controller in gEffectCountdownTurns / gEffectCountdownOwners (4 slots, AI-backed, reset per duel). EffectCountdown_TurnStart runs at each turn start (where the legacy card aged) and takes one off; at 0 the other duelist loses (DeclareLoser). Imperial Order stops the count."
+      },
+      {
+        "block": "BIND_UNTIL_EOT_SPELL",
+        "taxonomy": "TEMP_UNTIL_EOT",
+        "commit": "PG18",
+        "cards_converted": [
+          "INFERNO_FIRE_BLAST"
+        ],
+        "note": "SK_BIND until END_OF_TURN is now allowed in an ACTIVATE SPELL entry without stays_on_field (the binder goes to the Graveyard; the bind lasts to the turn boundary, as a Trap's END_OF_TURN bind does). SK_BIND also notes the bound monster as LAST CARD, so SK_CHANGE_LP can take its original ATK (\"amount\": {\"from\": \"LAST_CARD\", \"stat\": \"ATK\"}). Unblocks the same shape for any Spell that locks a chosen monster until the End Phase."
       }
     ],
     "converted": [

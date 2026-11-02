@@ -181,7 +181,13 @@ enum EffectScriptStepOp {
    * Graveyard (run->source, the hand zone the guard found). No arguments; the first step, at most one. Runs in
    * effect_skeleton_ops.c (DiscardSelfFromHand), through the discard path (EFFECT_EVENT_SENT_BY_EFFECT). Appended after
    * SK_EXTRA_NORMAL_SUMMON: never insert it before. */
-  EFFECT_SCRIPT_SK_DISCARD_SELF
+  EFFECT_SCRIPT_SK_DISCARD_SELF,
+  /* No arguments (PG18, Negate Attack): ends the Battle Phase of the turn duelist for the rest of the turn (effect_battle_phase.c);
+   * no attack declaration by that duelist is allowed after it. Its gate always passes. Appended after SK_DISCARD_SELF. */
+  EFFECT_SCRIPT_SK_END_BATTLE_PHASE,
+  /* a2 = turns (1..255; the activation turn is the 1st): starts a countdown for the controller, who wins the Duel when it ends
+   * (effect_countdown.c). Only in an ACTIVATE SPELL entry (PG18, Final Countdown). Appended after SK_END_BATTLE_PHASE. */
+  EFFECT_SCRIPT_SK_WIN_COUNTDOWN
 };
 
 /* card.h enum ordinals remapped by card_enums.h for FISH/REPTILE — use for wipes. */

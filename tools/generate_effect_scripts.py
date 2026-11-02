@@ -117,6 +117,8 @@ OP_ENUM = {
     "SK_STAT_COPY": "EFFECT_SCRIPT_SK_STAT_COPY",
     "SK_EXTRA_NORMAL_SUMMON": "EFFECT_SCRIPT_SK_EXTRA_NORMAL_SUMMON",
     "SK_DISCARD_SELF": "EFFECT_SCRIPT_SK_DISCARD_SELF",
+    "SK_END_BATTLE_PHASE": "EFFECT_SCRIPT_SK_END_BATTLE_PHASE",
+    "SK_WIN_COUNTDOWN": "EFFECT_SCRIPT_SK_WIN_COUNTDOWN",
 }
 
 # Legacy ops take only these step keys; skeleton ops take the keys in SKELETON_SPECS.
@@ -211,7 +213,7 @@ COUNTER_OPS = frozenset({"SK_ADD_COUNTER", "SK_REMOVE_COUNTER"})
 # SK_DISCARD (who SELF, or who OPP with picker) picks from the hand row; SK_TRIBUTE picks one of the controller's monsters.
 # SK_RETURN_TO_DECK (who OPP with picker, PG8) picks from the opponent's hand.
 PICK_OPS = frozenset({"SK_DESTROY", "SK_RETURN_TO_HAND", "SK_BANISH", "SK_STAGE", "SK_DISCARD", "SK_RETURN_TO_DECK", "SK_TRIBUTE",
-                      "SK_CHANGE_POSITION", "SK_ATK_SCALE"})
+                      "SK_CHANGE_POSITION", "SK_ATK_SCALE", "SK_ADD_FROM_GY"})
 # SK_DRAW "to_hand_size" (s0): the hand size the draw stops at (1..TO_HAND_SIZE_MAX).
 TO_HAND_SIZE_MAX = 20
 
@@ -229,7 +231,10 @@ TOKEN_POSITION_ENUM = {"ATTACK": "EFFECT_POS_ATTACK", "DEFENSE": "EFFECT_POS_DEF
 TOKEN_COUNT_MAX = 5
 # "exact": true (cost steps, numeric count, who SELF): the step needs at least count matches, else it does nothing
 # (s0 = EFFECT_STEP_EXACT). Only these ops take it.
-EXACT_OPS = frozenset({"SK_BANISH", "SK_DISCARD"})
+# SK_ADD_FROM_GY (PG18, Salvage) is exact too: it has no who, so its gate is the controller's Graveyard and hand room.
+EXACT_OPS = frozenset({"SK_BANISH", "SK_DISCARD", "SK_ADD_FROM_GY"})
+# SK_ADD_FROM_GY pick: the most cards one pick step chooses (effect_skeleton_ops.c SK_ADD_FROM_GY_CHOICE_MAX).
+ADD_FROM_GY_PICK_MAX = 5
 # PG9 "cost": true on SK_CHANGE_LP (who SELF, a negative amount or "HALF") and on SK_REQUIRE lp_min (the LP minimum of the cost
 # step right after it). Only a Spell Card's ACTIVATE entry may carry one. The cost step is encoded as a2 = EFFECT_LP_COST_FLAG; the
 # require's lp_min as a1 = EFFECT_REQ_LP_MIN_COST. Both are waived under NO_SPELL_LP_COST (effect_skeleton_ops.c).
@@ -352,7 +357,14 @@ SKELETON_SPECS = {
     # for the rest of the turn (Sangan, Witch of the Black Forest). Encoded in a1 as EFFECT_STEP_LOCK_NAME (_skeleton_args);
     # read by SearchFromDeck (effect_skeleton_ops.c), which calls NameLock_Set (effect_name_lock.c).
     "SK_SEARCH": {"keys": {"count", "filter", "lock_name"}, "required": {"count"}, "filter": True},
-    "SK_ADD_FROM_GY": {"keys": {"count", "filter"}, "required": {"count"}, "filter": True},
+    # pick (PG18, Salvage): the player picks count cards from the Graveyard menu, one after another (the AI takes the first
+    # matches, newest first). exact (PG18): all-or-nothing: the gate needs count matches and count empty hand slots.
+    "SK_ADD_FROM_GY": {"keys": {"count", "filter", "pick", "exact"}, "required": {"count"}, "filter": True},
+    # No arguments (PG18, Negate Attack): ends the Battle Phase of the turn duelist. Its gate always passes.
+    "SK_END_BATTLE_PHASE": {"keys": set(), "required": set(), "filter": False},
+    # turns (PG18, Final Countdown): 1..255. Records a countdown for the controller that wins the Duel when it ends. Only in an
+    # ACTIVATE SPELL entry (see _check_win_countdown).
+    "SK_WIN_COUNTDOWN": {"keys": {"turns"}, "required": {"turns"}, "filter": False},
     # from_who / to_who (SELF default, OPP): whose Deck / GY / hand the monster comes from, and whose field it goes to
     # (see _summon_duelist). a0 = to_who, s0 = from_who in the low byte of effect_skeleton.h's s0.
     # position (ATTACK default, DEFENSE, FACE_DOWN_DEFENSE): the high byte of s0 (see _summon_s0).
@@ -536,6 +548,12 @@ TRIGGER_SPECS = {
     # fire it. ON_DESTROYED and ON_BATTLE_DESTROYED may not share the card (the same send would fire both).
     "ON_SENT_TO_GY": TriggerSpec("MANIFEST", None, (("TRIGGER", "ON_SENT_TO_GY"),),
                                  "EffectCond_SkelSelfSentToGy", False),
+    # The card, in its owner's hand, was added there from its Deck by a card effect (EFFECT_EVENT_ON_ADDED_FROM_DECK,
+    # Duel_AddDeckCardToHand: a search, a skeleton SK_SEARCH or a legacy add; not a draw). The guard names the owner (the event
+    # card) and runs the target gate. The row is optional (the player may decline it, as an ON_* row). The card stays in the hand
+    # (the row acts on it there, so no zone is set; the duelist is the event's fixed duelist).
+    "ON_ADDED_TO_HAND_FROM_DECK": TriggerSpec("MANIFEST", None, (("TRIGGER", "ON_ADDED_FROM_DECK"),),
+                                              "EffectCond_SkelAddedFromDeck", False),
     "ON_STANDBY": TriggerSpec("MANIFEST", None, (("TRIGGER", "ON_TURN_STANDBY"),),
                               "EffectCond_SkelStandby", False),
     "ON_END_PHASE": TriggerSpec("MANIFEST", None, (("TRIGGER", "ON_TURN_STANDBY"),),
@@ -666,7 +684,7 @@ GY_TRIGGERS = frozenset({"GY_STANDBY", "GY_END_PHASE"})
 GATED_TRIGGERS = frozenset({"ON_SUMMON", "ON_FLIP", "ON_STANDBY", "ON_END_PHASE", "ON_BATTLE_DESTROYS", "ON_BATTLE_DAMAGE",
                             "ON_ANY_SPELL", "ON_OPP_SUMMON", "ON_MY_SUMMON", "ON_OPP_ACTIVATE", "ON_DESTROYED",
                             "ON_BATTLE_DESTROYED", "ON_ATTACK_DECLARED", "ON_ATTACKED", "ON_LP_GAIN", "ON_EFFECT_DAMAGE",
-                            "ON_SENT_TO_GY"}) | GY_TRIGGERS
+                            "ON_SENT_TO_GY", "ON_ADDED_TO_HAND_FROM_DECK"}) | GY_TRIGGERS
 REQUIRE_TRIGGERS = REQUIRE_TRIGGERS | GATED_TRIGGERS
 
 # Trigger rows that carry a trap-window flag. The window check (Effect_TrapAttackWindowShouldActivate) reads
@@ -1252,6 +1270,12 @@ def _pick_a1(op: str, step: dict, a1: str, where: str) -> str:
         raise SystemExit(f"{where}: pick is not allowed for mode {step['mode']}")
     if op == "SK_TRIBUTE":
         # Each tribute is picked one at a time, so count (1..TRIBUTE_COUNT_MAX) is allowed with pick.
+        return f"({a1} | EFFECT_STEP_PICK)"
+    if op == "SK_ADD_FROM_GY":
+        # PG18 (Salvage): each Graveyard card is picked one at a time; count 1..ADD_FROM_GY_PICK_MAX (the C choice array).
+        count = step.get("count")
+        if type(count) is not int or not 1 <= count <= ADD_FROM_GY_PICK_MAX:
+            raise SystemExit(f"{where}: pick needs count 1..{ADD_FROM_GY_PICK_MAX} (the Graveyard cards chosen)")
         return f"({a1} | EFFECT_STEP_PICK)"
     count = step.get("count")
     if type(count) is not int or count != 1:
@@ -2130,10 +2154,27 @@ def _stat_copy_args(step: dict, card_id: str, filters: FilterTable,
     return a0, STAT_COPY_MODES[mode], "0", "0", filter_index
 
 
+WIN_COUNTDOWN_TURNS_MAX = 255
+
+
+def _win_countdown_args(step: dict, card_id: str) -> tuple[str, str, str, str, str]:
+    """SK_WIN_COUNTDOWN (PG18): a2 = the turns to count (1..255; the activation turn is the 1st). Nothing else is encoded."""
+    where = f"scripts ({card_id}) SK_WIN_COUNTDOWN"
+    unknown = set(step) - {"op"} - SKELETON_SPECS["SK_WIN_COUNTDOWN"]["keys"]
+    if unknown:
+        raise SystemExit(f"{where}: unknown keys {sorted(unknown)}")
+    turns = step["turns"]
+    if type(turns) is not int or not 1 <= turns <= WIN_COUNTDOWN_TURNS_MAX:
+        raise SystemExit(f"{where}: turns must be an integer in 1..{WIN_COUNTDOWN_TURNS_MAX}, got {turns!r}")
+    return "0", "0", str(turns), "0", "0"
+
+
 def _skeleton_args(step: dict, card_id: str, filters: FilterTable,
                    trigger: Optional[str] = None) -> tuple[str, str, str, str, str]:
     """(a0, a1, a2, s0, filter index) for an SK_ step; enforces the per-op key table."""
     op = step["op"]
+    if op == "SK_WIN_COUNTDOWN":
+        return _win_countdown_args(step, card_id)
     if op == "SK_COIN":
         return _coin_args(step, f"scripts ({card_id}) {op}")
     if op == "SK_SKIP_DRAW_PHASE":
@@ -2298,7 +2339,7 @@ def _skeleton_args(step: dict, card_id: str, filters: FilterTable,
         if step["exact"]:
             if type(step.get("count")) is not int:
                 raise SystemExit(f"{where}: exact needs a numeric count (not ALL)")
-            if step.get("who") != "SELF":
+            if op != "SK_ADD_FROM_GY" and step.get("who") != "SELF":
                 raise SystemExit(f"{where}: exact needs who SELF (a cost paid by the controller)")
             s0 = "EFFECT_STEP_EXACT"
 
@@ -2800,6 +2841,8 @@ def _expand_trigger_entry(s: dict, where: str) -> dict:
         raise SystemExit(f"{where}: END is appended by the generator; remove it")
     if "SK_NEGATE_ATTACK" in ops and trigger != "TRAP_ON_ATTACK":
         raise SystemExit(f"{where}: SK_NEGATE_ATTACK is only valid in a TRAP_ON_ATTACK entry")
+    if "SK_WIN_COUNTDOWN" in ops and not (trigger == "ACTIVATE" and kind == "SPELL"):
+        raise SystemExit(f"{where}: SK_WIN_COUNTDOWN is only valid in an ACTIVATE SPELL entry")
     if trigger in GY_TRIGGERS:
         _check_graveyard_trigger_steps(steps, trigger, where)
     for st in steps:
@@ -2826,6 +2869,9 @@ def _expand_trigger_entry(s: dict, where: str) -> dict:
                 raise SystemExit(f"{where}: SK_BIND until must be END_OF_TURN")
         if binds and all("until" in st for st in binds) and trigger == "TRAP_ON_ATTACK":
             pass  # a Trap binder that resolves: its END_OF_TURN binding outlives it (EffectBind_OnTurnBoundary)
+        elif (binds and all("until" in st for st in binds) and trigger == "ACTIVATE" and kind == "SPELL"
+              and not s.get("stays_on_field", False)):
+            pass  # PG18 (Inferno Fire Blast): a Spell binder that resolves; its END_OF_TURN binding outlives it, as a Trap's does
         elif trigger != "ACTIVATE" or not s.get("stays_on_field", False):
             raise SystemExit(f"{where}: SK_BIND needs trigger ACTIVATE with stays_on_field true "
                              f"(the binder stays face-up), or trigger TRAP_ON_ATTACK with until END_OF_TURN")
@@ -3911,6 +3957,9 @@ SKELETON_SAMPLE_SCRIPT = {
 SKELETON_TRIGGER_SAMPLES = [
     {"cardId": "THE_WHITE_STONE_OF_LEGEND", "trigger": "ON_SENT_TO_GY", "from": ["FIELD", "HAND"], "cause": "EFFECT",
      "steps": [{"op": "SK_SEARCH", "count": 1, "filter": {"card_id": "BLUE_EYES_WHITE_DRAGON"}}]},
+    # PG18 (Watapon): a hand row for the card added from its owner's Deck by a card effect (EFFECT_EVENT_ON_ADDED_FROM_DECK).
+    {"cardId": "WATAPON", "trigger": "ON_ADDED_TO_HAND_FROM_DECK", "optional": True,
+     "steps": [{"op": "SK_SPECIAL_SUMMON", "from": "HAND", "count": 1, "filter": {"card_id": "WATAPON"}}]},
     {"cardId": "FIRE_PRINCESS", "trigger": "ON_LP_GAIN", "who": "SELF",
      "steps": [{"op": "SK_CHANGE_LP", "who": "OPP", "amount": {"from": "EVENT", "sign": -1, "mul": 1}}]},
     {"cardId": "DARK_ROOM_OF_NIGHTMARE", "kind": "SPELL", "trigger": "ON_EFFECT_DAMAGE", "who": "OPP",
@@ -5051,6 +5100,7 @@ MONSTER_EVENT_ROW_WANT = {
     "ON_FLIP": ("EFFECT_EVENT_ON_FLIP", False),
     "ON_SENT_TO_GY": ("EFFECT_EVENT_ON_SENT_TO_GY", False),
     "ON_MY_SUMMON": ("EFFECT_EVENT_ON_SUMMON", True),
+    "ON_ADDED_TO_HAND_FROM_DECK": ("EFFECT_EVENT_ON_ADDED_FROM_DECK", False),
 }
 
 
@@ -5460,6 +5510,9 @@ def check_skeleton_sample() -> int:
     text += render_scripts_table([BIND_TRIGGER_SAMPLE], "in-memory bind sample")
     # SK_FUSION_SUMMON is only legal in an ACTIVATE SPELL entry, so it has its own sample (check_fusion_summon).
     text += render_scripts_table([FUSION_SUMMON_SAMPLE], "in-memory fusion summon sample")
+    # PG18 (Negate Attack, Final Countdown, Salvage, Watapon, Inferno Fire Blast): the renders check_pg18_small_blocks checks.
+    for pg18_entry, _ in PG18_RENDER_SAMPLES:
+        text += render_scripts_table([pg18_entry], "in-memory PG18 render sample")
     # SK_EQUIP is only legal in a stays_on_field ACTIVATE SPELL entry with one step, so it has its own sample (check_equip_rejections).
     text += render_scripts_table([EQUIP_TRIGGER_SAMPLE], "in-memory equip sample")
     # Trap window: a continuous TRAP_ON_ATTACK trap with a target ATTACKER step (its own render).
@@ -5541,6 +5594,7 @@ def check_skeleton_sample() -> int:
     check_stat_delta()
     check_tributed_info()
     check_pg13_small_blocks()
+    check_pg18_small_blocks()
     return 0
 
 
@@ -6892,6 +6946,65 @@ def check_pg13_small_blocks() -> None:
             raise SystemExit(f"PG13 {entry['cardId']} should render {text}")
     print(f"PG13 small blocks ok ({len(PG13_SAMPLES)} samples, {len(PG13_REJECTS)} rejections, "
           f"{len(PG13_RENDER_SAMPLES)} renders)")
+
+
+# PG18 (Negate Attack, Final Countdown, Salvage, Watapon, Inferno Fire Blast): (entry, text the rendered table must hold).
+PG18_RENDER_SAMPLES = [
+    ({"cardId": "NEGATE_ATTACK", "kind": "TRAP", "trigger": "TRAP_ON_ATTACK",
+      "steps": [{"op": "SK_NEGATE_ATTACK"}, {"op": "SK_END_BATTLE_PHASE"}]}, "EFFECT_SCRIPT_SK_END_BATTLE_PHASE"),
+    ({"cardId": "FINAL_COUNTDOWN", "kind": "SPELL", "trigger": "ACTIVATE",
+      "steps": [{"op": "SK_REQUIRE", "lp_min": 2000, "cost": True}, {"op": "SK_CHANGE_LP", "who": "SELF", "amount": -2000, "cost": True},
+                {"op": "SK_WIN_COUNTDOWN", "turns": 20}]}, "EFFECT_SCRIPT_SK_WIN_COUNTDOWN"),
+    ({"cardId": "SALVAGE", "kind": "SPELL", "trigger": "ACTIVATE",
+      "steps": [{"op": "SK_ADD_FROM_GY", "count": 2, "pick": True, "exact": True,
+                 "filter": {"card_kind": "MONSTER", "attribute": "AQUA", "atk_max": 1500}}]}, "EFFECT_STEP_EXACT"),
+    ({"cardId": "WATAPON", "trigger": "ON_ADDED_TO_HAND_FROM_DECK", "optional": True,
+      "steps": [{"op": "SK_SPECIAL_SUMMON", "from": "HAND", "count": 1, "filter": {"card_id": "WATAPON"}}]},
+     "EFFECT_SCRIPT_SK_SPECIAL_SUMMON"),
+    ({"cardId": "INFERNO_FIRE_BLAST", "kind": "SPELL", "trigger": "ACTIVATE",
+      "steps": [{"op": "SK_BIND", "who": "SELF", "pick": True, "filter": {"card_id": "RED_EYES_B_DRAGON", "face_up_only": True},
+                 "rules": ["CANNOT_ATTACK"], "until": "END_OF_TURN"},
+                {"op": "SK_CHANGE_LP", "who": "OPP", "amount": {"from": "LAST_CARD", "stat": "ATK", "sign": -1}}]},
+     "EFFECT_LP_LAST_CARD"),
+]
+# PG18 rejections: (entry, fragment of the SystemExit message).
+PG18_REJECTS = [
+    ({"cardId": "NEGATE_ATTACK", "kind": "TRAP", "trigger": "TRAP_ON_ATTACK",
+      "steps": [{"op": "SK_WIN_COUNTDOWN", "turns": 20}]}, "SK_WIN_COUNTDOWN is only valid in an ACTIVATE SPELL entry"),
+    ({"cardId": "FINAL_COUNTDOWN", "kind": "SPELL", "trigger": "ACTIVATE",
+      "steps": [{"op": "SK_WIN_COUNTDOWN", "turns": 0}]}, "turns must be an integer in 1..255"),
+    ({"cardId": "SALVAGE", "kind": "SPELL", "trigger": "ACTIVATE",
+      "steps": [{"op": "SK_ADD_FROM_GY", "count": 6, "pick": True, "filter": {"card_kind": "MONSTER"}}]},
+     "pick needs count 1..5"),
+    ({"cardId": "SALVAGE", "kind": "SPELL", "trigger": "ACTIVATE",
+      "steps": [{"op": "SK_ADD_FROM_GY", "count": 2, "exact": True, "who": "OPP", "filter": {"card_kind": "MONSTER"}}]},
+     "unknown keys ['who']"),
+    ({"cardId": "WATAPON", "trigger": "ON_ADDED_TO_HAND_FROM_DECK", "optional": False,
+      "steps": [{"op": "SK_SPECIAL_SUMMON", "from": "HAND", "count": 1, "filter": {"card_id": "WATAPON"}}]},
+     "optional must be true"),
+]
+
+
+def check_pg18_small_blocks() -> None:
+    """PG18: the Negate Attack, Final Countdown, Salvage, Watapon and Inferno samples render; every rejected shape raises."""
+    for entry, text in PG18_RENDER_SAMPLES:
+        rendered = render_scripts_table([entry], "in-memory PG18 render")
+        if text not in rendered:
+            raise SystemExit(f"PG18 {entry['cardId']} should render {text}")
+    # The Watapon row is a registry row: the event code and the guard (the registry names the guard, not the table).
+    watapon = next(e for e, _ in PG18_RENDER_SAMPLES if e["cardId"] == "WATAPON")
+    rows, _ = build_registry_rows({"scripts": [watapon], "effects": []})
+    if [r.code for r in rows] != ["EFFECT_EVENT_ON_ADDED_FROM_DECK"]:
+        raise SystemExit(f"PG18 WATAPON should register one ON_ADDED_FROM_DECK row, got {[r.code for r in rows]}")
+    for entry, fragment in PG18_REJECTS:
+        try:
+            render_scripts_table([entry], "in-memory PG18 rejection")
+        except SystemExit as exc:
+            if fragment not in str(exc):
+                raise SystemExit(f"PG18 {entry['cardId']}: message {exc} lacks {fragment!r}")
+            continue
+        raise SystemExit(f"PG18 {entry['cardId']} was accepted; it must be rejected")
+    print(f"PG18 small blocks ok ({len(PG18_RENDER_SAMPLES)} renders, {len(PG18_REJECTS)} rejections)")
 
 
 def check_tributed_info() -> None:

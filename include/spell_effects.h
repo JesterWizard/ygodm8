@@ -88,7 +88,6 @@ extern u8 NepheShaddollFusion_GetDeclaredAttribute(const struct DuelCard *monste
 extern u8 CanActivateILLUSION_MAGIC(void);
 extern u8 CanInfectedMailMonsterAttackDirectly(const struct DuelCard *zone);
 extern void InfectedMail_SendTargetToGraveyardAtBattlePhaseEnd(void);
-extern u8 CanActivateINFERNO_FIRE_BLAST(void);
 extern u8 LevelTuning_CanTarget(const struct DuelCard *zone);
 extern void LevelTuning_ApplyToTarget(struct DuelCard *zone);
 extern void LevelTuning_ApplyLevelToCardInfo(const struct DuelCard *zone);

@@ -533,6 +533,7 @@ u8 EffectCond_SkelSelfEvent(struct EffectCtx *ctx);
 u8 EffectCond_SkelSelfSummoned(struct EffectCtx *ctx);
 u8 EffectCond_SkelSelfSentToGy(struct EffectCtx *ctx);
 u8 EffectCond_SkelStandby(struct EffectCtx *ctx);
+u8 EffectCond_SkelAddedFromDeck(struct EffectCtx *ctx);
 u8 EffectCond_SkelEndPhase(struct EffectCtx *ctx);
 /* Graveyard triggers (GY_STANDBY, GY_END_PHASE): the owner is in a Graveyard; the per-copy index is the copy's Graveyard
  * position. ON_TURN_STANDBY events only. Set ctx->gyFixed / gyIndex and run the target gate. */
@@ -583,6 +584,10 @@ struct DuelCard *EffectSkeleton_PlayerPickZoneOwnFirst(struct DuelCard **candida
  * returns the chosen hand zone, or NULL when cancelled. Candidates are DUEL_PLAYER hand zones
  * (ExpandedHand_GetPlayerHandZone). Blocks until the pick is finished. */
 struct DuelCard *EffectSkeleton_PlayerPickHandCard(struct DuelCard **candidates, u8 count);
+/* SK_ADD_FROM_GY pick (PG18, Salvage): the player picks one of the Graveyard indices (0 = bottom) in indices[0..count-1] from the
+ * Graveyard menu. Returns the chosen index, or -1 when the player cancels. A single candidate is taken without the menu.
+ * effect_skeleton_pick.c. */
+s16 EffectSkeleton_PlayerPickGraveyardIndex(u8 fixedDuelist, const u8 *indices, u8 count);
 /* picker SELF on who OPP (PG8): the human looks at the opponent's hand (the revealed hand, SelectExchangeHandCard) and picks one
  * card of handRow (gTurnHands[the opponent]). Returns the chosen zone; never NULL for a non-empty hand (no cancel). */
 struct DuelCard *EffectSkeleton_PlayerPickOppHand(struct DuelCard **handRow);

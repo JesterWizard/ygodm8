@@ -3,7 +3,6 @@
 #include "common-chax.h"
 #include "draining_shield.h"
 #include "call_of_the_haunted.h"
-#include "negate_attack.h"
 #include "gravity_bind.h"
 #include "wall_of_revealing_light.h"
 #include "world_suppression.h"
@@ -220,13 +219,6 @@ void ActivateTrapEffect__Replacement(u16 lp)
     ResetCardEffectTextData();
     SetCardEffectTextType(3);
     EffectEmbodimentOfApophis();
-    return;
-  }
-
-  if (gTrapEffectData.trapCardId == TRAP_NEGATE_ATTACK) {
-    ResetCardEffectTextData();
-    SetCardEffectTextType(3);
-    EffectNegateAttack();
     return;
   }
 

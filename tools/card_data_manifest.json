@@ -14575,7 +14575,7 @@
       "color": "TRAP_CARD",
       "monsterEffect": 0,
       "spellEffect": 0,
-      "trapEffect": 25,
+      "trapEffect": 0,
       "cost": 150,
       "password": [1, 4, 3, 1, 5, 5, 7, 3],
       "description": {
@@ -14583,7 +14583,7 @@
         "pages": "When an opponent's monster declares an attack: Target the attacking monster; negate the attack, then end the Battle Phase."
       },
       "effect_texts": {
-        "popup_1": "Negate the attack and end the opponent's battle phase."
+        "popup_1": "When an opponent's monster declares an attack: Target the attacking monster; negate the attack, then end the Battle Phase."
       }
     },
     {
@@ -16054,10 +16054,7 @@
         "pages": "Pay 2000 Life Points. After 20 turns have passed (counting the turn you activate this card as the 1st turn), you win the Duel."
       },
       "effect_texts": {
-        "popup_1": [
-          "Pay 2000 Life Points.",
-          "Win the Duel after 20 turns."
-        ]
+        "popup_1": "Pay 2000 Life Points. After 20 turns have passed (counting the turn you activate this card as the 1st turn), you win the Duel."
       }
     },
     {

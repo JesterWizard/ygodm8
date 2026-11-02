@@ -106,6 +106,32 @@ u8 EffectCond_SkelSelfEvent(struct EffectCtx *ctx)
  * the Deck, for a mill) when the trigger runs, so its controller is the event's owner (ResolveController). The row's
  * summonMode byte carries the "from" bits and the "cause" bits (include/effect_scripts.h): a group the row names must hold one
  * of its bits in ev->flags. The target gate then runs, as the other monster triggers. */
+/* ON_ADDED_TO_HAND_FROM_DECK (PG18, Watapon): the event names the owner, which a card effect just added from its owner's Deck to
+ * its hand. The owner is in the hand, so there is no zone; the duelist is the event's fixed duelist (gyFixed, as the Graveyard
+ * triggers do). The target gate then runs (the Special Summon needs a monster zone). */
+u8 EffectCond_SkelAddedFromDeck(struct EffectCtx *ctx)
+{
+  const struct EffectEvent *ev;
+  u16 owner;
+
+  if (ctx->effect == NULL || ctx->event == NULL)
+    return FALSE;
+  ev = ctx->event;
+  owner = ctx->effect->cardId;
+  if (ev->type != EFFECT_EVENT_ON_ADDED_FROM_DECK || owner == CARD_NONE || ev->cardId != owner)
+    return FALSE;
+  if (ev->controller > DUEL_OPPONENT)
+    return FALSE;
+  /* Name lock: the duelist (the event's controller) cannot use this card's effects this turn. */
+  if (NameLock_IsLocked(ev->controller, owner))
+    return FALSE;
+
+  ctx->zone = NULL;
+  ctx->gyFixed = ev->controller;
+  ctx->gyIndex = 0xFF;
+  return SkelTargetGate(ctx);
+}
+
 u8 EffectCond_SkelSelfSentToGy(struct EffectCtx *ctx)
 {
   const struct EffectScript *script;

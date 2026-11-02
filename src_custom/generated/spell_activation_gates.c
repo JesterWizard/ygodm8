@@ -47,7 +47,6 @@ extern u8 CanActivateELEGANT_EGOTIST(void);
 extern u8 CanActivateEN_ENGAGE_NEO_SPACE(void);
 extern u8 CanActivateEVIL_MIND(void);
 extern u8 CanActivateFACTORY_OF_ONE_HUNDRED_MACHINES(void);
-extern u8 CanActivateFinalCountdown(void);
 extern u8 CanActivateFORBIDDEN_CHALICE(void);
 extern u8 CanActivateFORBIDDEN_DRESS(void);
 extern u8 CanActivateFORBIDDEN_LANCE(void);
@@ -59,7 +58,6 @@ extern u8 CanActivateGRAND_CONVERGENCE(void);
 extern u8 CanActivateGROUND_COLLAPSE(void);
 extern u8 CanActivateHARPIE_LADY_PHOENIX_FORMATION(void);
 extern u8 CanActivateILLUSION_MAGIC(void);
-extern u8 CanActivateINFERNO_FIRE_BLAST(void);
 extern u8 CanActivateINSECT_IMITATION(void);
 extern u8 CanActivateLEVEL_TUNING(void);
 extern u8 CanActivateLIGHTNING_STORM(void);
@@ -130,7 +128,6 @@ static const struct SpellActivationGateEntry sSpellActivationGates[] __attribute
   { EN_ENGAGE_NEO_SPACE, CanActivateEN_ENGAGE_NEO_SPACE, TRUE },
   { EVIL_MIND, CanActivateEVIL_MIND, TRUE },
   { FACTORY_OF_ONE_HUNDRED_MACHINES, CanActivateFACTORY_OF_ONE_HUNDRED_MACHINES, TRUE },
-  { FINAL_COUNTDOWN, CanActivateFinalCountdown, TRUE },
   { FORBIDDEN_CHALICE, CanActivateFORBIDDEN_CHALICE, TRUE },
   { FORBIDDEN_DRESS, CanActivateFORBIDDEN_DRESS, TRUE },
   { FORBIDDEN_LANCE, CanActivateFORBIDDEN_LANCE, TRUE },
@@ -142,7 +139,6 @@ static const struct SpellActivationGateEntry sSpellActivationGates[] __attribute
   { GROUND_COLLAPSE, CanActivateGROUND_COLLAPSE, TRUE },
   { HARPIE_LADY_PHOENIX_FORMATION, CanActivateHARPIE_LADY_PHOENIX_FORMATION, TRUE },
   { ILLUSION_MAGIC, CanActivateILLUSION_MAGIC, TRUE },
-  { INFERNO_FIRE_BLAST, CanActivateINFERNO_FIRE_BLAST, TRUE },
   { INSECT_IMITATION, CanActivateINSECT_IMITATION, TRUE },
   { LEVEL_TUNING, CanActivateLEVEL_TUNING, TRUE },
   { LIGHTNING_STORM, CanActivateLIGHTNING_STORM, TRUE },

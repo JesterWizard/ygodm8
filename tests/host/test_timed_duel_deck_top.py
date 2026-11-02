@@ -142,6 +142,7 @@ class TestLayouts(unittest.TestCase):
             "SolemnWishesPotOfGreed",
             "AppropriatePlayerSetAiPot",
             "PG15WarriorOcean",  # PG15: A Legendary Ocean on top of the player's Deck
+            "PG18Watapon",  # PG18: Watapon on top of the player's Deck (Sangan's search, layout 132)
         }
         text = _read(LAYOUTS_C)
         names = []

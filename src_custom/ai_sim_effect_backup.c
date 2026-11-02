@@ -169,6 +169,9 @@ extern s16 gEffectEotDefDelta[2][MAX_ZONES_IN_ROW];
 /* Tribute summon record (summon_tribute.c): 3 card ids and the tribute units paid, 7 bytes. */
 extern u16 gTributeSummonTributedIds[3];
 extern u8 gTributeSummonTributedCount;
+extern u8 gEffectCountdownTurns[4];        /* effect_countdown.c (SK_WIN_COUNTDOWN) */
+extern u8 gEffectCountdownOwners[4];
+extern u8 gEffectBattlePhaseEnded;         /* effect_battle_phase.c (SK_END_BATTLE_PHASE) */
 
 #define AI_SIM_SIZE_ZONE_COUNTERS          0xA
 #define AI_SIM_SIZE_BINDINGS               0xA0
@@ -329,6 +332,9 @@ extern u8 gTributeSummonTributedCount;
 #define AI_SIM_SIZE_EFFECT_EOT_DEF_DELTA 0x14
 #define AI_SIM_SIZE_TRIBUTE_SUMMON_IDS 0x6
 #define AI_SIM_SIZE_TRIBUTE_SUMMON_COUNT 0x1
+#define AI_SIM_SIZE_COUNTDOWN_TURNS 0x4
+#define AI_SIM_SIZE_COUNTDOWN_OWNERS 0x4
+#define AI_SIM_SIZE_BATTLE_PHASE_ENDED 0x1
 
 static u8 *AiSimEffectBackupOut(u8 *cursor, const void *table, u32 size)
 {
@@ -513,6 +519,9 @@ void AiSimEffectBackup_Save(void)
   b = AiSimEffectBackupOut(b, gEffectEotDefDelta, AI_SIM_SIZE_EFFECT_EOT_DEF_DELTA);
   b = AiSimEffectBackupOut(b, gTributeSummonTributedIds, AI_SIM_SIZE_TRIBUTE_SUMMON_IDS);
   b = AiSimEffectBackupOut(b, &gTributeSummonTributedCount, AI_SIM_SIZE_TRIBUTE_SUMMON_COUNT);
+  b = AiSimEffectBackupOut(b, gEffectCountdownTurns, AI_SIM_SIZE_COUNTDOWN_TURNS);
+  b = AiSimEffectBackupOut(b, gEffectCountdownOwners, AI_SIM_SIZE_COUNTDOWN_OWNERS);
+  b = AiSimEffectBackupOut(b, &gEffectBattlePhaseEnded, AI_SIM_SIZE_BATTLE_PHASE_ENDED);
 }
 
 void AiSimEffectBackup_Restore(void)
@@ -678,4 +687,7 @@ void AiSimEffectBackup_Restore(void)
   b = AiSimEffectBackupIn(b, gEffectEotDefDelta, AI_SIM_SIZE_EFFECT_EOT_DEF_DELTA);
   b = AiSimEffectBackupIn(b, gTributeSummonTributedIds, AI_SIM_SIZE_TRIBUTE_SUMMON_IDS);
   b = AiSimEffectBackupIn(b, &gTributeSummonTributedCount, AI_SIM_SIZE_TRIBUTE_SUMMON_COUNT);
+  b = AiSimEffectBackupIn(b, gEffectCountdownTurns, AI_SIM_SIZE_COUNTDOWN_TURNS);
+  b = AiSimEffectBackupIn(b, gEffectCountdownOwners, AI_SIM_SIZE_COUNTDOWN_OWNERS);
+  b = AiSimEffectBackupIn(b, &gEffectBattlePhaseEnded, AI_SIM_SIZE_BATTLE_PHASE_ENDED);
 }

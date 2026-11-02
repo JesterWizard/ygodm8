@@ -13,6 +13,14 @@ void NameLock_Set(u8 fixedDuelist, u16 cardId)
   gNameLockCardId[fixedDuelist] = cardId;
 }
 
+u16 NameLock_LockedCardId(u8 fixedDuelist)
+{
+  if (fixedDuelist > DUEL_OPPONENT)
+    return CARD_NONE;
+
+  return gNameLockCardId[fixedDuelist];
+}
+
 u8 NameLock_IsLocked(u8 fixedDuelist, u16 cardId)
 {
   if (cardId == CARD_NONE || fixedDuelist > DUEL_OPPONENT)

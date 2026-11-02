@@ -269,6 +269,25 @@ void EffectEvent_EmitDraw(u8 drawerFixedDuelist, u8 count, u8 flags)
   EffectEvent_Emit(&ev);
 }
 
+/* ON_ADDED_FROM_DECK (see effect_events.h): a card effect added cardId from fixedDuelist's Deck to its hand. */
+void EffectEvent_EmitAddedFromDeck(u8 fixedDuelist, u16 cardId)
+{
+  struct EffectEvent ev;
+
+  if (fixedDuelist > DUEL_OPPONENT || cardId == CARD_NONE || gAiSimInBatch)
+    return;
+
+  ev.type = EFFECT_EVENT_ON_ADDED_FROM_DECK;
+  ev.cardId = cardId;
+  ev.fixedRow = 0xFF;
+  ev.col = 0xFF;
+  ev.controller = fixedDuelist;
+  ev.flags = 0;
+  ev.param = 0;
+  ev.zone = NULL;
+  EffectEvent_Emit(&ev);
+}
+
 /* ON_ATTACK_DECLARED / ON_ATTACKED (see effect_events.h). The event names the defender; the attacker is the attack origin. */
 static void EmitAttackedEvent(struct DuelCard *defender, u8 flags)
 {

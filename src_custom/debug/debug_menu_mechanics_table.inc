@@ -254,3 +254,17 @@
                            sShot_Title_PG16ChainEnergySummon, NULL, NULL, CARD_NONE)
   MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG16TollImperialOrder, DUELIST_TRISTAN_092,
                            sShot_Title_PG16TollImperialOrder, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG18SalvageTwo, DUELIST_TRISTAN_092,
+                           sShot_Title_PG18SalvageTwo, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG18SalvageOne, DUELIST_TRISTAN_092,
+                           sShot_Title_PG18SalvageOne, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG18NegateAttack, DUELIST_TRISTAN_092,
+                           sShot_Title_PG18NegateAttack, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG18Watapon, DUELIST_TRISTAN_092,
+                           sShot_Title_PG18Watapon, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG18FinalCountdown, DUELIST_TRISTAN_092,
+                           sShot_Title_PG18FinalCountdown, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG18Inferno, DUELIST_TRISTAN_092,
+                           sShot_Title_PG18Inferno, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG18FinalCountdownLong, DUELIST_TRISTAN_092,
+                           sShot_Title_PG18FinalCountdownLong, NULL, NULL, CARD_NONE)

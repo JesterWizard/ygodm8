@@ -11,7 +11,6 @@
 #include "gravity_bind.h"
 #include "self_destruct_button.h"
 #include "coffin_seller.h"
-#include "final_countdown.h"
 #include "dynamic_equip.h"
 #include "level_limit_area_b.h"
 #include "vengeful_bog_spirit.h"
@@ -53,8 +52,6 @@ u8 Duel_ZoneIsNonSelectableActivatedBackrow(const struct DuelCard *zone)
   if (IsActivatedSelfDestructButtonZone(zone))
     return TRUE;
   if (IsNonSelectableCoffinSellerZone(zone))
-    return TRUE;
-  if (IsActivatedFinalCountdownZone(zone))
     return TRUE;
   if (IsActivatedLevelLimitAreaBZone(zone))
     return TRUE;

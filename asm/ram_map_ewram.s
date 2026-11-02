@@ -1035,6 +1035,13 @@ _kernel_malloc_ewram_array gEffectEotDefDelta, 0x14
 @ start, and by ClearPendingTributeSummonCardId (after the summon event). AI-backed (+7 bytes).
 _kernel_malloc_ewram_array gTributeSummonTributedIds, 6
 _kernel_malloc_ewram gTributeSummonTributedCount, 1
+@ Skeleton SK_WIN_COUNTDOWN (Final Countdown, effect_countdown.c): 4 slots. Turns still to count (0 = empty; each turn start takes
+@ one off, and the other duelist loses when it reaches 0), and the fixed duelist who activated the card. Reset at duel start.
+_kernel_malloc_ewram_array gEffectCountdownTurns, 4
+_kernel_malloc_ewram_array gEffectCountdownOwners, 4
+@ Skeleton SK_END_BATTLE_PHASE (Negate Attack, effect_battle_phase.c): nonzero once the turn duelist's Battle Phase has ended this
+@ turn (no more attack declarations by that duelist). Cleared at every turn switch and at duel start.
+_kernel_malloc_ewram gEffectBattlePhaseEnded, 1
 
 @ -- AI simulation effect-table backup (src_custom/ai_sim_effect_backup.c) ----------
 @ Saved by sub_800EE24__Replacement and restored by sub_800EE94__Replacement, once per candidate, so a simulated
@@ -1063,7 +1070,8 @@ _kernel_malloc_ewram gTributeSummonTributedCount, 1
 @   then the name lock (see the name lock block above): gNameLockCardId 4.
 @   then the stat deltas (see the stat delta block above): gEffectScanAtkDelta 0x14, gEffectScanDefDelta 0x14, gEffectLastingDefDelta 0x14,
 @   gEffectEotAtkDelta 0x14, gEffectEotDefDelta 0x14,
-@   then the tribute summon record (see its block above): gTributeSummonTributedIds 6, gTributeSummonTributedCount 1.
-@ Total 0x493 = 1171 bytes; the module asserts each size against these constants (tests/host).
-.set AI_SIM_EFFECT_BACKUP_BYTES, 0x493
+@   then the tribute summon record (see its block above): gTributeSummonTributedIds 6, gTributeSummonTributedCount 1,
+@   then the PG18 state (see their blocks above): gEffectCountdownTurns 4, gEffectCountdownOwners 4, gEffectBattlePhaseEnded 1.
+@ Total 0x49C = 1180 bytes; the module asserts each size against these constants (tests/host).
+.set AI_SIM_EFFECT_BACKUP_BYTES, 0x49C
 _kernel_malloc_ewram_array gAiSimEffectBackup, AI_SIM_EFFECT_BACKUP_BYTES

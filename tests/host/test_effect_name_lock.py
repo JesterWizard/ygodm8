@@ -223,8 +223,11 @@ class NameLockResetAndSearchTests(unittest.TestCase):
     def test_search_sets_the_lock_only_for_the_added_card(self):
         text = _read(SKELETON_OPS_C)
         body = _function_body(text, "static enum DuelActionResult SearchFromDeck(const struct EffectScriptStep *step,")
-        self.assertIn("if (step->a1 & EFFECT_STEP_LOCK_NAME)\n      NameLock_Set(fixedDuelist, cardId);", body)
-        self.assertLess(body.index("result != DUEL_ACTION_OK"), body.index("NameLock_Set("))
+        # PG18: the lock is set before the card moves (so the card's own add trigger sees it), and a failed add puts the
+        # earlier lock back. The lock is not set after the add any more.
+        self.assertIn("NameLock_Set(fixedDuelist, cardId);", body)
+        self.assertLess(body.index("NameLock_Set(fixedDuelist, cardId);"), body.index("Duel_AddDeckCardToHand(controller, cardId, TRUE)"))
+        self.assertLess(body.index("Duel_AddDeckCardToHand(controller, cardId, TRUE)"), body.index("NameLock_Set(fixedDuelist, previousLock)"))
 
     def test_step_flag_is_defined_in_the_skeleton_header(self):
         self.assertIn("#define EFFECT_STEP_LOCK_NAME 0x01", _read(SKELETON_H))

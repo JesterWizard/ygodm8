@@ -12,6 +12,8 @@
 #include "effect_events.h"
 #include "effect_name_lock.h"
 #include "effect_skip_draw.h"
+#include "effect_battle_phase.h"
+#include "effect_countdown.h"
 #include "effect_scripts.h"
 #include "effect_skeleton.h"
 #include "expanded_card_hand.h"
@@ -600,6 +602,7 @@ static enum DuelActionResult SearchFromDeck(const struct EffectScriptStep *step,
   u16 limit;
   u16 done = 0;
   u16 cardId;
+  u16 previousLock = CARD_NONE;
   s16 index;
 
   if (!CountLimit(step->a2, &limit))
@@ -611,22 +614,144 @@ static enum DuelActionResult SearchFromDeck(const struct EffectScriptStep *step,
       break;
 
     cardId = gDuelDecks[fixedDuelist].cards[index];
+    /* "lock_name" (a1 EFFECT_STEP_LOCK_NAME): the added card's name is locked for the controller this turn. The lock is set before
+     * the card moves (PG18), so the card's own trigger on being added (Watapon, ON_ADDED_FROM_DECK) sees it and does not run. A
+     * search that fails puts the earlier lock back. One card id per duelist, so a later lock overwrites an earlier one. */
+    if (step->a1 & EFFECT_STEP_LOCK_NAME)
+      previousLock = NameLock_LockedCardId(fixedDuelist);
+    if (step->a1 & EFFECT_STEP_LOCK_NAME)
+      NameLock_Set(fixedDuelist, cardId);
     result = Duel_AddDeckCardToHand(controller, cardId, TRUE);
     if (result == DUEL_ACTION_DUEL_OVER)
       return result;
     if (result != DUEL_ACTION_OK) {
+      if (step->a1 & EFFECT_STEP_LOCK_NAME)
+        NameLock_Set(fixedDuelist, previousLock);
       lastErr = result;
       break;
     }
-    /* "lock_name" (a1 EFFECT_STEP_LOCK_NAME): the added card's name is locked for the controller this turn. Only a card that
-     * reached the hand locks; one card id per duelist, so a later lock overwrites an earlier one (effect_name_lock.c). */
-    if (step->a1 & EFFECT_STEP_LOCK_NAME)
-      NameLock_Set(fixedDuelist, cardId);
     done++;
   }
 
   if (IsDuelOver() == TRUE)
     return DUEL_ACTION_DUEL_OVER;
+  return FinishPicks(done, lastErr);
+}
+
+/* Empty hand slots of a duelist, over the expanded hand (the slots FindHandZone reads). */
+static u8 CountEmptyHandZones(u8 turnDuelist)
+{
+  u8 col;
+  u8 count = 0;
+  struct DuelCard *zone;
+
+  for (col = 0; col < ExpandedHand_MaxSlots(); col++) {
+    zone = ExpandedHand_ZoneAtHandRow(gTurnHands[turnDuelist], col);
+    if (zone != NULL && zone->id == CARD_NONE)
+      count++;
+  }
+  return count;
+}
+
+/* The Graveyard index (0 = bottom) that a "pick" / "exact" Graveyard step takes next: the player's choice among the matches that
+ * are not already chosen (the menu lists them, newest first), or the first such match for the AI. -1 when nothing matches or the
+ * player cancels. The chosen indices are only read here: nothing moves until every pick is made (AddChosenFromGraveyard). */
+static s16 PickGraveyardIndex(u8 fixedDuelist, u8 filter, const struct EffectRunCtx *run, u8 askPlayer,
+                              const s16 *taken, u8 takenCount)
+{
+  u8 count = GraveyardExpand_GetCount(fixedDuelist);
+  u8 indices[EXPANDED_GRAVEYARD_CAPACITY];
+  u8 n = 0;
+  u8 i;
+  u8 t;
+
+  for (i = count; i > 0; i--) {
+    u8 gyIndex = i - 1;
+    u8 used = FALSE;
+
+    for (t = 0; t < takenCount; t++) {
+      if (taken[t] == gyIndex)
+        used = TRUE;
+    }
+    if (used)
+      continue;
+    if (SlotMatches(GraveyardExpand_GetCardAt(fixedDuelist, gyIndex), NULL, filter, run, 0))
+      indices[n++] = gyIndex;
+  }
+
+  if (n == 0)
+    return -1;
+  if (!askPlayer)
+    return (s16)indices[0];
+  return EffectSkeleton_PlayerPickGraveyardIndex(fixedDuelist, indices, n);
+}
+
+/* SK_ADD_FROM_GY with "pick" and/or "exact" (PG18, Salvage). Every card is chosen first (the player's Graveyard menu, or the
+ * AI's first matches), then moved, so an exact step that cannot take them all moves nothing. The moves go from the top index
+ * down, so the indices still to move stay valid. A pick that is cancelled ends the choice: an exact step then does nothing. */
+#define SK_ADD_FROM_GY_CHOICE_MAX 5
+
+static enum DuelActionResult AddChosenFromGraveyard(const struct EffectScriptStep *step,
+                                                    const struct EffectRunCtx *run, u8 askPlayer)
+{
+  u8 controller = run->controller;
+  u8 fixedDuelist = FixedOf(controller);
+  u8 exact = step->s0 == EFFECT_STEP_EXACT;
+  s16 chosen[SK_ADD_FROM_GY_CHOICE_MAX];
+  enum DuelActionResult result;
+  enum DuelActionResult lastErr = DUEL_ACTION_NO_TARGET;
+  u16 limit;
+  u16 want;
+  u16 done = 0;
+  u8 n = 0;
+  u8 i;
+  u8 j;
+
+  if (!CountLimit(step->a2, &limit))
+    return DUEL_ACTION_INVALID;
+  if (limit > SK_ADD_FROM_GY_CHOICE_MAX)
+    return DUEL_ACTION_INVALID;
+  if (Necrovalley_BlocksGraveyardMove())
+    return DUEL_ACTION_BLOCKED;
+
+  want = exact ? limit : 1;
+  if (exact && (CountZonesFor(controller, EFFECT_ZONE_GRAVEYARD, step->filter, run, 0) < limit
+                || CountEmptyHandZones(controller) < limit))
+    return DUEL_ACTION_NO_TARGET;
+
+  while (n < limit) {
+    s16 index = PickGraveyardIndex(fixedDuelist, step->filter, run, askPlayer, chosen, n);
+
+    if (index < 0)
+      break;
+    chosen[n++] = index;
+  }
+  if (n == 0 || (exact && n < want))
+    return DUEL_ACTION_NO_TARGET;
+
+  /* Sort the chosen indices from the top down (insertion sort; at most SK_ADD_FROM_GY_CHOICE_MAX). */
+  for (i = 1; i < n; i++) {
+    s16 v = chosen[i];
+
+    for (j = i; j > 0 && chosen[j - 1] < v; j--)
+      chosen[j] = chosen[j - 1];
+    chosen[j] = v;
+  }
+
+  for (i = 0; i < n; i++) {
+    u16 cardId = GraveyardExpand_RemoveAtTurn(controller, (u8)chosen[i]);
+
+    if (cardId == CARD_NONE)
+      continue;
+    result = Duel_AddCardIdToHand(controller, cardId, TRUE);
+    if (result != DUEL_ACTION_OK) {
+      GraveyardExpand_PushTurn(controller, cardId);
+      lastErr = result;
+      break;
+    }
+    done++;
+  }
+
   return FinishPicks(done, lastErr);
 }
 
@@ -1698,11 +1823,26 @@ static enum DuelActionResult BindChosenZone(const struct EffectScriptStep *step,
 }
 
 /* The chosen zone gets the act: a field act on its owner (turn duelist), or the binding, or the equip. */
+/* SK_BIND notes the bound monster as LAST CARD when the bind is recorded (PG18, Inferno Fire Blast: the LP loss is its original
+ * ATK, read as LAST CARD ATK). Its base ATK and DEF are the card data, as for the other LAST CARD reads. */
+static enum DuelActionResult BindNotingLastCard(const struct EffectScriptStep *step, const struct EffectRunCtx *run,
+                                                struct DuelCard *zone)
+{
+  struct EffectLastCard snap;
+  enum DuelActionResult result;
+
+  EffectLastCard_Set(&snap, zone->id, FixedOf(OwnerOfZone(zone, step->a0, run->controller)));
+  result = BindChosenZone(step, run, zone);
+  if (result == DUEL_ACTION_OK)
+    NoteLastCard(run, &snap);
+  return result;
+}
+
 static enum DuelActionResult ActOnChosenZone(u8 act, const struct EffectScriptStep *step,
                                              const struct EffectRunCtx *run, struct DuelCard *zone)
 {
   if (act == SK_ACT_BIND)
-    return BindChosenZone(step, run, zone);
+    return BindNotingLastCard(step, run, zone);
   if (act == SK_ACT_EQUIP)
     return EffectSkeleton_EquipTarget(step, run, zone);
   return ActOnFieldZoneNoting(act, OwnerOfZone(zone, step->a0, run->controller), zone, run);
@@ -3315,6 +3455,10 @@ u8 EffectSkeleton_StepHasTargetAfter(const struct EffectScriptStep *step, const 
   case EFFECT_SCRIPT_SK_SEARCH:
     return CountDeckFor(controller, plain.filter, run, 0) > 0;
   case EFFECT_SCRIPT_SK_ADD_FROM_GY:
+    /* exact (PG18, Salvage): the activation needs count matches in the Graveyard and count empty hand slots, else nothing. */
+    if (plain.s0 == EFFECT_STEP_EXACT)
+      return CountZonesFor(controller, EFFECT_ZONE_GRAVEYARD, plain.filter, run, 0) >= plain.a2
+          && CountEmptyHandZones(controller) >= plain.a2;
     return CountZonesFor(controller, EFFECT_ZONE_GRAVEYARD, plain.filter, run, 0) > 0;
   case EFFECT_SCRIPT_SK_SPECIAL_SUMMON:
     if (!SummonWhoOk(&plain))
@@ -3683,7 +3827,8 @@ u8 EffectSkeleton_IsSkeletonOp(u8 op)
       || op == EFFECT_SCRIPT_SK_TAKE_CONTROL || op == EFFECT_SCRIPT_SK_SWAP_CONTROL
       || op == EFFECT_SCRIPT_SK_BANISH_SELF_FROM_GY || op == EFFECT_SCRIPT_SK_STAT_DELTA
       || op == EFFECT_SCRIPT_SK_STAT_COPY || op == EFFECT_SCRIPT_SK_EXTRA_NORMAL_SUMMON
-      || op == EFFECT_SCRIPT_SK_DISCARD_SELF)
+      || op == EFFECT_SCRIPT_SK_DISCARD_SELF || op == EFFECT_SCRIPT_SK_END_BATTLE_PHASE
+      || op == EFFECT_SCRIPT_SK_WIN_COUNTDOWN)
     return TRUE;
   return (op >= EFFECT_SCRIPT_SK_DRAW && op <= EFFECT_SCRIPT_SK_ATK_SCALE) || op == EFFECT_SCRIPT_SK_RETURN_TO_DECK
       || op == EFFECT_SCRIPT_SK_CHANGE_LP_PER_COUNT;
@@ -3775,6 +3920,8 @@ static enum DuelActionResult RunStepBody(const struct EffectScriptStep *step, co
   case EFFECT_SCRIPT_SK_SEARCH:
     return SearchFromDeck(step, run);
   case EFFECT_SCRIPT_SK_ADD_FROM_GY:
+    if (wantsPick || step->s0 == EFFECT_STEP_EXACT)
+      return AddChosenFromGraveyard(step, run, askPlayer && wantsPick);
     return AddFromGraveyard(step, run);
   case EFFECT_SCRIPT_SK_SPECIAL_SUMMON:
     return SpecialSummonFrom(step, run);
@@ -3808,6 +3955,15 @@ static enum DuelActionResult RunStepBody(const struct EffectScriptStep *step, co
     return StatDeltaOp(step, run);
   case EFFECT_SCRIPT_SK_STAT_COPY:
     return StatCopyOp(step, run);
+  case EFFECT_SCRIPT_SK_END_BATTLE_PHASE:
+    /* PG18 (Negate Attack): the turn duelist's Battle Phase ends; Duel_CanMonsterDeclareAttackWithCachedRestrictions refuses the rest. */
+    EffectBattlePhase_End();
+    return DUEL_ACTION_OK;
+  case EFFECT_SCRIPT_SK_WIN_COUNTDOWN:
+    /* PG18 (Final Countdown): a countdown of a2 turns for the controller (the activation turn is the 1st). No free slot: nothing. */
+    if (!EffectCountdown_Start(FixedOf(run->controller), (u8)step->a2))
+      return DUEL_ACTION_NO_ZONE;
+    return DUEL_ACTION_OK;
   case EFFECT_SCRIPT_SK_NEGATE_ATTACK: {
     /* The attack was cancelled when its window opened (IsTrapTriggered TRUE, effect_trap_window.h). A negated attack uses up
      * the attacker's attack for the turn, so the attacker alone is locked for the rest of the turn (not its whole row, as the

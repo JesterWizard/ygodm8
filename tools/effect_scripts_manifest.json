@@ -1803,7 +1803,12 @@
     {"cardId": "MAN_THRO_TRO", "trigger": "IGNITION", "opt": false, "steps": [{"op": "SK_TRIBUTE", "count": 1, "pick": true, "filter": {"card_kind": "MONSTER", "color": "NORMAL", "exclude_token": true}}, {"op": "SK_CHANGE_LP", "who": "OPP", "amount": -800}]},
     {"cardId": "RELOAD", "kind": "SPELL", "trigger": "ACTIVATE", "steps": [{"op": "SK_RETURN_TO_DECK", "who": "SELF", "all": true}, {"op": "SK_DRAW", "who": "SELF", "count": "PRIOR"}]},
     {"cardId": "DOUBLE_SUMMON", "kind": "SPELL", "trigger": "ACTIVATE", "steps": [{"op": "SK_EXTRA_NORMAL_SUMMON"}]},
-    {"cardId": "WARRIOR_OF_ATLANTIS", "trigger": "HAND_IGNITION", "opt": false, "steps": [{"op": "SK_DISCARD_SELF"}, {"op": "SK_SEARCH", "count": 1, "filter": {"card_id": "A_LEGENDARY_OCEAN"}}]}
+    {"cardId": "WARRIOR_OF_ATLANTIS", "trigger": "HAND_IGNITION", "opt": false, "steps": [{"op": "SK_DISCARD_SELF"}, {"op": "SK_SEARCH", "count": 1, "filter": {"card_id": "A_LEGENDARY_OCEAN"}}]},
+    {"cardId": "SALVAGE", "kind": "SPELL", "trigger": "ACTIVATE", "steps": [{"op": "SK_ADD_FROM_GY", "count": 2, "pick": true, "exact": true, "filter": {"card_kind": "MONSTER", "attribute": "AQUA", "atk_max": 1500}}]},
+    {"cardId": "NEGATE_ATTACK", "kind": "TRAP", "trigger": "TRAP_ON_ATTACK", "steps": [{"op": "SK_NEGATE_ATTACK"}, {"op": "SK_END_BATTLE_PHASE"}]},
+    {"cardId": "WATAPON", "trigger": "ON_ADDED_TO_HAND_FROM_DECK", "optional": true, "steps": [{"op": "SK_SPECIAL_SUMMON", "from": "HAND", "count": 1, "filter": {"card_id": "WATAPON"}}]},
+    {"cardId": "FINAL_COUNTDOWN", "kind": "SPELL", "trigger": "ACTIVATE", "steps": [{"op": "SK_REQUIRE", "lp_min": 2000, "cost": true}, {"op": "SK_CHANGE_LP", "who": "SELF", "amount": -2000, "cost": true}, {"op": "SK_WIN_COUNTDOWN", "turns": 20}]},
+    {"cardId": "INFERNO_FIRE_BLAST", "kind": "SPELL", "trigger": "ACTIVATE", "steps": [{"op": "SK_BIND", "who": "SELF", "pick": true, "filter": {"card_id": "RED_EYES_B_DRAGON", "face_up_only": true}, "rules": ["CANNOT_ATTACK"], "until": "END_OF_TURN"}, {"op": "SK_CHANGE_LP", "who": "OPP", "amount": {"from": "LAST_CARD", "stat": "ATK", "sign": -1}}]}
   ],
   "effects": [
     {"cardId": "CARD_NONE", "kind": "SPELL", "type": "CONTINUOUS", "code": "ON_DAMAGE_CALC",

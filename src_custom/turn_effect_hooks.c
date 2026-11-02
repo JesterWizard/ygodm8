@@ -89,7 +89,7 @@ void AgeUltimateOfferingSetFlags(void);
 unsigned char ShouldActivateUltimateOfferingTurnEffect(void);
 void ActivateUltimateOfferingTurnEffect(void);
 void AgeWaveMotionCannonTurns(void);
-void AgeFinalCountdownTurns(void);
+void EffectCountdown_TurnStart(void);
 u8 ShouldActivateDestinyHeroFearMongerTurnEffect(void);
 void ActivateDestinyHeroFearMongerTurnEffect(void);
 u8 ShouldActivateTheWhiteStoneOfAncientsTurnEffect(void);
@@ -384,7 +384,7 @@ void TryActivatingTurnEffects__Replacement(void) {
   AgeUltimateOfferingSetFlags();
   ClearCyberBarrierDragonTurnState();
   AgeWaveMotionCannonTurns();
-  AgeFinalCountdownTurns();
+  EffectCountdown_TurnStart();
   TryApplyDarkSnakeSyndromeStandbyDamage();
   TryApplyMaskOfDispelStandbyDamage();
   TryApplyFutureFusionStandby();

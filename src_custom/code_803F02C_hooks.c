@@ -1,4 +1,6 @@
 #include "global.h"
+#include "effect_battle_phase.h"
+#include "effect_countdown.h"
 #include "effect_global_rules.h"
 #include "effect_cost_rules.h"
 #include "configs/runtime.h"
@@ -548,6 +550,8 @@ void InitBoard__Replacement(void) {
   ClearArcanaForceViiChariotPending();
   ClearAmazonessTraineePending();
   GladiatorBeast_ClearBattlePhaseActive();
+  EffectBattlePhase_ClearTurn();
+  EffectCountdown_ResetAll();
   ClearElementalHeroCoreBattledPending();
   ClearCyberBarrierDragonTurnState();
   ClearElementalHeroIceEdgeBattledPending();

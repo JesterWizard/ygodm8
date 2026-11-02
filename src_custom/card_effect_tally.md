@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `830` effects
+- `826` effects
 
 ## Tally
 
@@ -40,7 +40,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `spell_effects` | `Card Destruction` | `src_custom/spell_effects/card_destruction.c` |
 | `spell_effects` | `Kishido Spirit` | `src_custom/spell_effects/kishido_spirit.c` |
 | `spell_effects` | `Creature Swap` | `src_custom/spell_effects/creature_swap.c` |
-| `spell_effects` | `Final Countdown` | `src_custom/spell_effects/final_countdown.c` |
 | `spell_effects` | `Burning Land` | `src_custom/spell_effects/burning_land.c` |
 | `spell_effects` | `Dark Snake Syndrome` | `src_custom/spell_effects/dark_snake_syndrome.c` |
 | `spell_effects` | `Graceful Dice` | `src_custom/spell_effects/graceful_dice.c` |
@@ -72,7 +71,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `trap_effects` | `Dust Tornado` | `src_custom/trap_effects/dust_tornado.c` |
 | `trap_effects` | `Seven Tools of the Bandit` | `src_custom/trap_effects/seven_tools_of_the_bandit.c` |
 | `trap_effects` | `Rivalry of Warlords` | `src_custom/trap_effects/rivalry_of_warlords.c` |
-| `trap_effects` | `Negate Attack` | `src_custom/trap_effects/negate_attack.c` |
 | `trap_effects` | `Call of the Haunted` | `src_custom/trap_effects/call_of_the_haunted.c` |
 | `trap_effects` | `Embodiment of Apophis` | `src_custom/trap_effects/embodiment_of_apophis.c` |
 | `trap_effects` | `Jar of Greed` | `src_custom/trap_effects/jar_of_greed.c` |
@@ -757,7 +755,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `trap_effects` | `Infinite Impermanence` | `src_custom/trap_effects/infinite_impermanence.c` |
 | `spell_effects` | `Hidden Temples Of Necrovalley` | `src_custom/spell_effects/hidden_temples_of_necrovalley.c` |
 | `spell_effects` | `Infected Mail` | `src_custom/spell_effects/infected_mail.c` |
-| `spell_effects` | `Inferno Fire Blast` | `src_custom/spell_effects/inferno_fire_blast.c` |
 | `spell_effects` | `Inferno Tempest` | `src_custom/spell_effects/inferno_tempest.c` |
 | `spell_effects` | `Lemuria The Forgotten City` | `src_custom/spell_effects/lemuria_the_forgotten_city.c` |
 | `spell_effects` | `Lightning Storm` | `src_custom/spell_effects/lightning_storm.c` |
@@ -789,7 +786,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `trap_effects` | `Queens Pawn` | `src_custom/trap_effects/queens_pawn.c` |
 | `trap_effects` | `Soul Levy` | `src_custom/trap_effects/soul_levy.c` |
 | `spell_effects` | `Royal Tribute` | `src_custom/spell_effects/royal_tribute.c` |
-| `spell_effects` | `Salvage` | `src_custom/spell_effects/salvage.c` |
 | `spell_effects` | `Shard Of Greed` | `src_custom/spell_effects/shard_of_greed.c` |
 | `spell_effects` | `Shining Sarcophagus` | `src_custom/spell_effects/shining_sarcophagus.c` |
 | `activated_effects` | `Silent Swordsman` | `src_custom/activated_effects/silent_swordsman.c` |

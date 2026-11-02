@@ -1,10 +1,13 @@
 #include "global.h"
+#include "common-chax.h"
 #include "constants/music_ids.h"
 #include "duel.h"
 #include "duel_helpers.h"
 #include "effect_skeleton.h"
 #include "expanded_card_hand.h"
 #include "exchange_hand_selection.h"
+#include "deck_menu.h"
+#include "expanded_graveyard.h"
 
 void DisplayCardInfoBar(void);
 void sub_8041E70(u8, u8);
@@ -246,4 +249,53 @@ struct DuelCard *EffectSkeleton_PlayerPickOppHand(struct DuelCard **handRow)
 void EffectSkeleton_ShowOppHandResult(void)
 {
   ShowExchangeOpponentHandResult();
+}
+
+/* ---- Graveyard pick (SK_ADD_FROM_GY "pick", PG18 Salvage) ---------------------------------- */
+
+/* The player's choice of one Graveyard card: the menu lists the cards at indices (newest first, as the caller built them). One
+ * candidate needs no menu. Cancel gives -1. The deck menu state is saved and restored, as the legacy Salvage pick did. */
+s16 EffectSkeleton_PlayerPickGraveyardIndex(u8 fixedDuelist, const u8 *indices, u8 count)
+{
+  static const u8 labels[] APPEND_RODATA = {
+    DECK_MENU_PICK_LABEL_DETAILS,
+    DECK_MENU_PICK_LABEL_SELECT_CARD,
+  };
+  u8 savedDeckMenu[sizeof(gDeckMenu)];
+  u8 i;
+  s16 chosen;
+
+  if (count == 0 || count > EXPANDED_GRAVEYARD_CAPACITY)
+    return -1;
+
+  DECKMENU_SAVE();
+
+  for (i = 0; i < EXPANDED_GRAVEYARD_CAPACITY; i++)
+    gDeckMenu.cards[i] = CARD_NONE;
+  for (i = 0; i < count; i++)
+    gDeckMenu.cards[i] = GraveyardExpand_GetCardAt(fixedDuelist, indices[i]);
+
+  gDeckMenu.cost = 0;
+  gDeckMenu.currentPos = 0;
+  gDeckMenu.sortMode = 0;
+  gDeckMenu.displayMode = 1;
+  gDeckMenu.cardCount = count;
+
+  if (count == 1) {
+    chosen = (s16)indices[0];
+    DECKMENU_RESTORE();
+    return chosen;
+  }
+
+  DeckMenu_BeginDuelTrunkView();
+  if (!DeckMenuMainPickConfirmWithLabels(labels, ARRAY_COUNT(labels))) {
+    DECKMENU_RESTORE();
+    DeckMenu_EndDuelTrunkView();
+    return -1;
+  }
+
+  chosen = (s16)indices[gDeckMenu.currentPos];
+  DECKMENU_RESTORE();
+  DeckMenu_EndDuelTrunkView();
+  return chosen;
 }

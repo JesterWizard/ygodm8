@@ -2,6 +2,7 @@
 #include "common-chax.h"
 #include "constants/card_ids.h"
 #include "duel_attack_restrictions.h"
+#include "effect_battle_phase.h"
 #include "duel_helpers.h"
 #include "effect.h"
 #include "expanded_card_hand.h"
@@ -86,6 +87,10 @@ u8 Duel_CanMonsterDeclareAttackWithCachedRestrictions(const struct DuelCard *zon
   u8 fixedCol;
 
   if (zone == NULL || zone->id == CARD_NONE)
+    return FALSE;
+
+  /* SK_END_BATTLE_PHASE (Negate Attack): the turn duelist's Battle Phase has ended, so no attack is declared this turn. */
+  if (EffectBattlePhase_HasEnded())
     return FALSE;
 
   if (Duel_FindFixedMonsterZone((struct DuelCard *)zone, &fixedRow, &fixedCol)

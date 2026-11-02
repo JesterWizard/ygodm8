@@ -239,9 +239,6 @@
     case FIELD_BARRIER:
       EffectFIELD_BARRIER();
       return;
-    case FINAL_COUNTDOWN:
-      EffectFinalCountdown();
-      return;
     case FLAVIAN_COLOSSEUM_OF_THE_GLADIATOR_BEASTS:
       EffectFLAVIAN_COLOSSEUM_OF_THE_GLADIATOR_BEASTS();
       return;
@@ -343,9 +340,6 @@
       return;
     case INFECTED_MAIL:
       EffectINFECTED_MAIL();
-      return;
-    case INFERNO_FIRE_BLAST:
-      EffectINFERNO_FIRE_BLAST();
       return;
     case INFERNO_TEMPEST:
       EffectINFERNO_TEMPEST();
@@ -553,9 +547,6 @@
       return;
     case R_RIGHTEOUS_JUSTICE:
       EffectRRighteousJustice();
-      return;
-    case SALVAGE:
-      EffectSALVAGE();
       return;
     case SCAPEGOAT:
       EffectSCAPEGOAT();

@@ -1,4 +1,5 @@
 #include "global.h"
+#include "effect_battle_phase.h"
 #include "effect_global_rules.h"
 #include "effect.h"
 #include "common-chax.h"
@@ -315,6 +316,7 @@ static bool8 RunDuelTurnLoop(void) {
     UnlockCardsInRow(ACTIVE_DUELIST_HAND);
     NoAttackOnSummonTurn_ClearAllMarks();
     GladiatorBeast_ClearBattlePhaseActive();
+    EffectBattlePhase_ClearTurn();
     WorldSuppression_ClearNegation();
   }
 }
