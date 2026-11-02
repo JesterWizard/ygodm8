@@ -152,4 +152,9 @@ extern const struct TimedDuelLayout sScreenshotLayout_PG21Sasuke;
 extern const struct TimedDuelLayout sScreenshotLayout_PG21AndroDefense;
 extern const struct TimedDuelLayout sScreenshotLayout_PG21AndroAttack;
 
+extern const struct TimedDuelLayout sScreenshotLayout_PG23DDWarrior;
+extern const struct TimedDuelLayout sScreenshotLayout_PG23DesKangaroo;
+extern const struct TimedDuelLayout sScreenshotLayout_PG23HyperHammerhead;
+extern const struct TimedDuelLayout sScreenshotLayout_PG23HarpieLady3;
+
 #endif // GUARD_DEBUG_MENU_SCREENSHOT_LAYOUTS_H

@@ -22,11 +22,8 @@ static const u8 sTextboxClearSpaces[] APPEND_RODATA =
 #include "amazoness_trainee.h"
 #include "elemental_hero_core.h"
 #include "elemental_hero_ice_edge.h"
-#include "hyper_hammerhead.h"
-#include "des_kangaroo.h"
 #include "continuous_destruction_punch.h"
 #include "amazoness_heirloom.h"
-#include "d_d_warrior.h"
 #include "coffin_seller.h"
 #include "yubel.h"
 #include "hamon_lord_of_striking_thunder.h"
@@ -343,9 +340,6 @@ void sub_8040EF0__Replacement(void) {
   ResolveVampireBabyBattleEffect();
   ResolveArcanaForceViiChariotBattleEffect();
   ResolveAmazonessTraineeBattleEffect();
-  ResolveHyperHammerheadBattleEffect();
-  ResolveDDWarriorBattleEffect();
-  ResolveDesKangarooBattleEffect();
   ResolveContinuousDestructionPunchBattleEffect();
   ResolveAmazonessHeirloomBattleEffect();
   ResolveCoffinSellerBattleEffect();

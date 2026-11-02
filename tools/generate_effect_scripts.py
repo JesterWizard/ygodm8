@@ -542,7 +542,7 @@ EVENT_OPS = {
     "SK_BANISH": frozenset({"filter"}),
     "SK_STAGE": frozenset({"mode", "amount", "filter"}),  # SK_STAGE also needs mode and amount
 }
-EVENT_TRIGGERS = frozenset({"ON_OPP_SUMMON", "ON_ATTACK_DECLARED"})
+EVENT_TRIGGERS = frozenset({"ON_OPP_SUMMON", "ON_ATTACK_DECLARED", "ON_BATTLED"})
 # who "EVENT_CONTROLLER": the duelist the event names (its activator). SK_CHANGE_LP only, in a trigger whose event
 # carries the activating duelist (EFFECT_EVENT_ON_CARD_ACTIVATE).
 EVENT_WHO = "EVENT_CONTROLLER"
@@ -601,6 +601,10 @@ TRIGGER_SPECS = {
     # Duel_AddDeckCardToHand: a search, a skeleton SK_SEARCH or a legacy add; not a draw). The guard names the owner (the event
     # card) and runs the target gate. The row is optional (the player may decline it, as an ON_* row). The card stays in the hand
     # (the row acts on it there, so no zone is set; the duelist is the event's fixed duelist).
+    # PG23 (ON_BATTLED): a monster that is still on the field after a monster-against-monster battle (after damage calculation).
+    # The row's summonMode bits (BATTLED_KEY_BITS) narrow it; the other monster is the event card ("target": "EVENT").
+    "ON_BATTLED": TriggerSpec("MANIFEST", None, (("TRIGGER", "ON_BATTLED"),),
+                              "EffectCond_SkelBattled", False),
     "ON_ADDED_TO_HAND_FROM_DECK": TriggerSpec("MANIFEST", None, (("TRIGGER", "ON_ADDED_FROM_DECK"),),
                                               "EffectCond_SkelAddedFromDeck", False),
     "ON_STANDBY": TriggerSpec("MANIFEST", None, (("TRIGGER", "ON_TURN_STANDBY"),),
@@ -698,7 +702,10 @@ LP_WHO_VALUES = ("SELF", "OPP")
 
 # Monster event triggers: the card must be a monster (not a Spell or Trap card).
 MONSTER_EVENT_TRIGGERS = frozenset({"ON_ANY_SPELL", "ON_BATTLE_DESTROYS", "ON_BATTLE_DAMAGE", "ON_OPP_SUMMON",
-                                    "ON_ATTACK_DECLARED", "ON_ATTACKED", "ON_FLIP"})
+                                    "ON_ATTACK_DECLARED", "ON_ATTACKED", "ON_FLIP", "ON_BATTLED"})
+# ON_BATTLED row conditions (PG23): each key is a summonMode bit of the row, read by EffectCond_SkelBattled (effect_skeleton_triggers.c).
+# The event's flags are EFFECT_EVENT_BATTLED_* (include/effect_events.h); the bit values are BATTLED_ROW_* in effect_skeleton_triggers.c.
+BATTLED_KEY_BITS = {"self_attacked": 0x01, "self_defense": 0x02, "opp_not_destroyed": 0x04, "opp_atk_lt_self_def": 0x08}
 # "timing" (ON_ATTACKED only): BEFORE (the battle, default) or AFTER_DAMAGE (EFFECT_FLAG_ATTACK_AFTER_DAMAGE).
 ATTACK_TIMINGS = ("BEFORE", "AFTER_DAMAGE")
 
@@ -732,7 +739,7 @@ GY_TRIGGERS = frozenset({"GY_STANDBY", "GY_END_PHASE"})
 # not here. The gate also lets SK_REQUIRE through on these triggers (REQUIRE_TRIGGERS).
 GATED_TRIGGERS = frozenset({"ON_SUMMON", "ON_FLIP", "ON_STANDBY", "ON_END_PHASE", "ON_BATTLE_DESTROYS", "ON_BATTLE_DAMAGE",
                             "ON_ANY_SPELL", "ON_OPP_SUMMON", "ON_MY_SUMMON", "ON_OPP_ACTIVATE", "ON_DESTROYED",
-                            "ON_BATTLE_DESTROYED", "ON_ATTACK_DECLARED", "ON_ATTACKED", "ON_LP_GAIN", "ON_EFFECT_DAMAGE",
+                            "ON_BATTLE_DESTROYED", "ON_ATTACK_DECLARED", "ON_ATTACKED", "ON_LP_GAIN", "ON_EFFECT_DAMAGE", "ON_BATTLED",
                             "ON_SENT_TO_GY", "ON_ADDED_TO_HAND_FROM_DECK"}) | GY_TRIGGERS
 REQUIRE_TRIGGERS = REQUIRE_TRIGGERS | GATED_TRIGGERS
 
@@ -777,7 +784,8 @@ def _check_optional_row(s: dict, trigger: str, where: str) -> None:
 TRIGGER_ONLY_KEYS = frozenset({"trigger", "opt", "optional", "show_text", "stays_on_field", "fires_without_target",
                                "event_filter", "timing", "while", "summon_mode", "who", "from", "cause",
                                "tributes", "tributed_filter", "copy", "tributes_min", "summon_from",
-                               "turn", "battle_position"})
+                               "turn", "battle_position", "self_attacked", "self_defense", "opp_not_destroyed",
+                               "opp_atk_lt_self_def"})
 
 # "summon_mode" (ON_SUMMON and ON_OPP_SUMMON only): the row fires only for a summon of that mode. Each value is an
 # EFFECT_SUMMON_* bit (include/effect_events.h); ev.flags holds the bits of the summon. A row with no key fires for any summon.
@@ -1340,9 +1348,66 @@ def _pick_a1(op: str, step: dict, a1: str, where: str) -> str:
     return f"({a1} | EFFECT_STEP_PICK)"
 
 
-def _bind_args(step: dict, card_id: str, filters: FilterTable) -> tuple[str, str, str, str, str]:
-    """SK_BIND: a0 = who, a1 = EFFECT_STEP_PICK or 0, a2 = EFFECT_BIND_DESTROY_SELF or 0, s0 = rule mask."""
+def _battled_row_bits(s: dict, trigger: Optional[str]) -> int:
+    """summonMode bits of an ON_BATTLED row: one per BATTLED_KEY_BITS key the entry sets (true; checked by the caller)."""
+    return sum(bit for key, bit in BATTLED_KEY_BITS.items() if s.get(key) is True) if trigger == "ON_BATTLED" else 0
+
+
+def _bind_rules_s0(step: dict, card_id: str, filters: FilterTable, where: str) -> str:
+    """The RULE mask index (s0) of an SK_BIND step's "rules" key (checked against BIND_RULE_NAMES)."""
+    rules = step["rules"]
+    if not isinstance(rules, list) or not rules:
+        raise SystemExit(f"{where}: rules must be a non-empty list of {list(BIND_RULE_NAMES)}")
+    for name in rules:
+        if name not in BIND_RULE_NAMES:
+            raise SystemExit(f"{where}: bind rule {name!r} is not wired to bindings; "
+                             f"use one of {list(BIND_RULE_NAMES)}")
+    if len(set(rules)) != len(rules):
+        raise SystemExit(f"{where}: rules has a repeat")
+    return str(filters.step_mask_index("(" + " | ".join(RULE_ENUM[n] for n in BIND_RULE_NAMES if n in rules) + ")"))
+
+
+# SK_BIND "until": "OPP_NEXT_2_TURNS" with "target": "EVENT" (PG23, Harpie Lady #3, ON_BATTLED only): the event card (the other
+# monster) cannot have the rules for its controller's next two turns. The lock is a monster lock (EffectBind_RecordMonsterLock),
+# so the step has no who, pick, filter or destroy key. a2 = EFFECT_BIND_UNTIL_OPP_NEXT_2_TURNS.
+BIND_EVENT_UNTIL = "OPP_NEXT_2_TURNS"
+
+
+def _bind_event_args(step: dict, card_id: str, filters: FilterTable, trigger: Optional[str]) -> tuple[str, str, str, str, str]:
     where = f"scripts ({card_id}) SK_BIND"
+    if step["target"] != EVENT_TARGET:
+        raise SystemExit(f"{where}: target {step['target']!r} is not {EVENT_TARGET}")
+    if trigger != "ON_BATTLED":
+        raise SystemExit(f"{where}: target {EVENT_TARGET} needs trigger ON_BATTLED, got {trigger!r}")
+    unknown = set(step) - {"op", "target", "rules", "until"}
+    if unknown:
+        raise SystemExit(f"{where}: unknown keys {sorted(unknown)} (with target {EVENT_TARGET} only rules and until)")
+    if step.get("until") != BIND_EVENT_UNTIL:
+        raise SystemExit(f"{where}: with target {EVENT_TARGET} until must be {BIND_EVENT_UNTIL}, got {step.get('until')!r}")
+    s0 = _bind_rules_s0(step, card_id, filters, where)
+    return "EFFECT_STEP_EVENT", "0", "EFFECT_BIND_UNTIL_OPP_NEXT_2_TURNS", s0, "0"
+
+
+def _this_card_banish_args(step: dict, card_id: str, trigger: Optional[str]) -> tuple[str, str, str, str, str]:
+    """SK_BANISH "this_card": true (PG23, D.D. Warrior, ON_BATTLED only): the owning monster banishes itself. a0 =
+    EFFECT_STEP_THIS_CARD (no who), the other fields are unused."""
+    where = f"scripts ({card_id}) SK_BANISH"
+    if step["this_card"] is not True:
+        raise SystemExit(f"{where}: this_card must be true, got {step['this_card']!r}")
+    if trigger != "ON_BATTLED":
+        raise SystemExit(f"{where}: this_card needs trigger ON_BATTLED, got {trigger!r}")
+    unknown = set(step) - {"op", "this_card"}
+    if unknown:
+        raise SystemExit(f"{where}: unknown keys {sorted(unknown)} (with this_card only the op and this_card are allowed)")
+    return "EFFECT_STEP_THIS_CARD", "0", "1", "0", "0"
+
+
+def _bind_args(step: dict, card_id: str, filters: FilterTable, trigger: Optional[str] = None) -> tuple[str, str, str, str, str]:
+    """SK_BIND: a0 = who, a1 = EFFECT_STEP_PICK or 0, a2 = EFFECT_BIND_DESTROY_SELF or 0, s0 = rule mask. With target EVENT
+    (ON_BATTLED): see _bind_event_args."""
+    where = f"scripts ({card_id}) SK_BIND"
+    if "target" in step:
+        return _bind_event_args(step, card_id, filters, trigger)
     unknown = set(step) - {"op"} - SKELETON_SPECS["SK_BIND"]["keys"]
     if unknown:
         raise SystemExit(f"{where}: unknown keys {sorted(unknown)}")
@@ -1507,7 +1572,8 @@ def _check_target_for_trigger(step: dict, trigger: Optional[str], where: str) ->
         raise SystemExit(f"{where}: a step with target ATTACKER is only valid in a TRAP_ON_ATTACK or "
                          f"TRAP_ON_DIRECT_DAMAGE_TAKEN entry")
     if target == EVENT_TARGET and trigger not in EVENT_TRIGGERS:
-        raise SystemExit(f"{where}: a step with target EVENT is only valid in an ON_OPP_SUMMON or ON_ATTACK_DECLARED entry")
+        raise SystemExit(f"{where}: a step with target EVENT is only valid in an ON_OPP_SUMMON or ON_ATTACK_DECLARED entry "
+                         f"(or an ON_BATTLED entry)")
 
 
 def _require_entries(step: dict, card_id: str, filters: FilterTable,
@@ -2349,7 +2415,9 @@ def _skeleton_args(step: dict, card_id: str, filters: FilterTable,
     if op == "SK_SWAP_CONTROL":
         return _swap_control_args(step, card_id, filters, trigger)
     if op == "SK_BIND":
-        return _bind_args(step, card_id, filters)
+        return _bind_args(step, card_id, filters, trigger)
+    if op == "SK_BANISH" and "this_card" in step:
+        return _this_card_banish_args(step, card_id, trigger)
     if op == "SK_TRIBUTE":
         return _tribute_args(step, card_id, filters, trigger)
     if op == "SK_ROLL_DIE" or op == "SK_DICE_DUEL":
@@ -3063,6 +3131,15 @@ def _expand_trigger_entry(s: dict, where: str) -> dict:
             if not s.get("stays_on_field", False):
                 raise SystemExit(f"{where}: SK_ATK_SCALE with target {ATTACKER_TARGET} needs stays_on_field true "
                                  f"(the change ends when this card leaves the field)")
+    battled_keys = [k for k in BATTLED_KEY_BITS if k in s]
+    for key in battled_keys:
+        if trigger != "ON_BATTLED":
+            raise SystemExit(f"{where}: {key} is only for trigger ON_BATTLED, not {trigger}")
+        if s[key] is not True:
+            raise SystemExit(f"{where}: {key} must be true (leave the key out to ignore it), got {s[key]!r}")
+    for st in steps:
+        if st.get("op") == "SK_BANISH" and "this_card" in st and trigger != "ON_BATTLED":
+            raise SystemExit(f"{where}: SK_BANISH this_card is only for trigger ON_BATTLED, not {trigger}")
     if "timing" in s:
         if trigger != "ON_ATTACKED":
             raise SystemExit(f"{where}: timing is only for trigger ON_ATTACKED, not {trigger}")
@@ -3073,10 +3150,19 @@ def _expand_trigger_entry(s: dict, where: str) -> dict:
             raise SystemExit(f"{where}: factor ZERO is only for target {ATK_ZERO_TARGET} (the battle's attacker)")
     if "SK_BIND" in ops:
         binds = [st for st in steps if st.get("op") == "SK_BIND"]
-        if any("until" in st for st in binds):
+        event_binds = [st for st in binds if EVENT_TARGET in st.values()]
+        if event_binds and len(event_binds) != len(binds):
+            raise SystemExit(f"{where}: an SK_BIND with target {EVENT_TARGET} cannot share an entry with a binder bind")
+        if event_binds:
+            # PG23 (Harpie Lady #3): the event card's monster lock; no binder card, so no stays_on_field and no kind.
+            if trigger != "ON_BATTLED" or len(binds) != 1:
+                raise SystemExit(f"{where}: SK_BIND target {EVENT_TARGET} needs trigger ON_BATTLED and one SK_BIND step")
+        elif any("until" in st for st in binds):
             if any(st.get("until") != "END_OF_TURN" for st in binds if "until" in st):
                 raise SystemExit(f"{where}: SK_BIND until must be END_OF_TURN")
-        if binds and all("until" in st for st in binds) and trigger == "TRAP_ON_ATTACK":
+        if event_binds:
+            pass
+        elif binds and all("until" in st for st in binds) and trigger == "TRAP_ON_ATTACK":
             pass  # a Trap binder that resolves: its END_OF_TURN binding outlives it (EffectBind_OnTurnBoundary)
         elif (binds and all("until" in st for st in binds) and trigger == "ACTIVATE" and kind == "SPELL"
               and not s.get("stays_on_field", False)):
@@ -3130,6 +3216,7 @@ def _expand_trigger_entry(s: dict, where: str) -> dict:
                          + _summon_from_bits(s)
                          if "summon_mode" in s
                          else _sent_to_gy_mode(s, where) if trigger == SENT_TO_GY_TRIGGER
+                         else _battled_row_bits(s, trigger) if trigger == "ON_BATTLED"
                          else BATTLE_POSITION_ROW_BIT if BATTLE_POSITION_KEY in s else 0),
         "_who": s.get("who"),
         "_turn": s.get(TURN_KEY),
@@ -4234,6 +4321,9 @@ SKELETON_TRIGGER_SAMPLES = [
      "steps": [{"op": "SK_DISCARD", "who": "OPP", "count": 1}]},
     {"cardId": "PRECIOUS_CARDS_FROM_BEYOND", "kind": "SPELL", "trigger": "ON_MY_SUMMON", "summon_mode": "TRIBUTE",
      "tributes_min": 2, "stays_on_field": True, "steps": [{"op": "SK_DRAW", "who": "SELF", "count": 2}]},
+    # PG23 (ON_BATTLED): the surviving monster's row; the other monster is the event card (target EVENT).
+    {"cardId": "DES_KANGAROO", "trigger": "ON_BATTLED", "self_attacked": True, "self_defense": True,
+     "opp_atk_lt_self_def": True, "steps": [{"op": "SK_DESTROY", "target": "EVENT"}]},
     {"cardId": "KING_TIGER_WANGHU", "trigger": "ON_OPP_SUMMON",
      "steps": [{"op": "SK_DESTROY", "target": "EVENT",
                 "filter": {"card_kind": "MONSTER", "atk_max": 1400, "face_up_only": True}}]},
@@ -5314,6 +5404,7 @@ MONSTER_EVENT_ROW_WANT = {
     "ON_SENT_TO_GY": ("EFFECT_EVENT_ON_SENT_TO_GY", False),
     "ON_MY_SUMMON": ("EFFECT_EVENT_ON_SUMMON", True),
     "ON_ADDED_TO_HAND_FROM_DECK": ("EFFECT_EVENT_ON_ADDED_FROM_DECK", False),
+    "ON_BATTLED": ("EFFECT_EVENT_ON_BATTLED", False),
 }
 
 
@@ -5802,6 +5893,7 @@ def check_skeleton_sample() -> int:
     check_equip_rejections()
     check_summon_list_and_except_self()
     check_event_card_summon()
+    check_battled_rows()
     check_tribute_count()
     check_summon_mode()
     check_sent_to_gy_self()
@@ -6685,6 +6777,55 @@ EVENT_CARD_REJECTS = [
       "steps": [{"op": "SK_SPECIAL_SUMMON", "from": "GRAVEYARD", "from_who": "OPP", "to_who": "SELF"}]},
      "missing keys ['count']"),
 ]
+
+
+# PG23 ON_BATTLED samples (Harpie Lady #3's bind, D.D. Warrior's this_card banish) and the rejected shapes: (entry, fragment).
+BATTLED_SAMPLES = [
+    {"cardId": "D_D_WARRIOR", "trigger": "ON_BATTLED",
+     "steps": [{"op": "SK_BANISH", "target": "EVENT"}, {"op": "SK_BANISH", "this_card": True}]},
+    {"cardId": "HARPIE_LADY_3", "trigger": "ON_BATTLED",
+     "steps": [{"op": "SK_BIND", "target": "EVENT", "rules": ["CANNOT_ATTACK"], "until": "OPP_NEXT_2_TURNS"}]},
+    {"cardId": "HYPER_HAMMERHEAD", "trigger": "ON_BATTLED", "opp_not_destroyed": True,
+     "steps": [{"op": "SK_RETURN_TO_HAND", "target": "EVENT"}]},
+]
+BATTLED_BIND_SAMPLE_FRAGMENT = "EFFECT_BIND_UNTIL_OPP_NEXT_2_TURNS"
+BATTLED_REJECTS = [
+    ({"cardId": "DES_KANGAROO", "trigger": "ON_BATTLE_DESTROYS", "self_attacked": True,
+      "steps": [{"op": "SK_DRAW", "who": "SELF", "count": 1}]}, "self_attacked is only for trigger ON_BATTLED"),
+    ({"cardId": "DES_KANGAROO", "trigger": "ON_BATTLED", "self_attacked": "yes",
+      "steps": [{"op": "SK_DESTROY", "target": "EVENT"}]}, "self_attacked must be true"),
+    ({"cardId": "D_D_WARRIOR", "trigger": "ON_BATTLE_DESTROYS",
+      "steps": [{"op": "SK_BANISH", "this_card": True}]}, "this_card"),
+    ({"cardId": "D_D_WARRIOR", "trigger": "ON_BATTLED",
+      "steps": [{"op": "SK_BANISH", "this_card": True, "who": "SELF"}]}, "unknown keys"),
+    ({"cardId": "HARPIE_LADY_3", "trigger": "ON_BATTLED",
+      "steps": [{"op": "SK_BIND", "target": "EVENT", "rules": ["CANNOT_ATTACK"], "until": "END_OF_TURN"}]},
+     "until must be OPP_NEXT_2_TURNS"),
+    ({"cardId": "HARPIE_LADY_3", "trigger": "ON_BATTLE_DESTROYS",
+      "steps": [{"op": "SK_BIND", "target": "EVENT", "rules": ["CANNOT_ATTACK"], "until": "OPP_NEXT_2_TURNS"}]},
+     "a step with target EVENT is only valid"),
+    ({"cardId": "HARPIE_LADY_3", "trigger": "ON_BATTLED",
+      "steps": [{"op": "SK_BIND", "target": "EVENT", "rules": ["CANNOT_ATTACK"]}]}, "until must be OPP_NEXT_2_TURNS"),
+]
+
+
+def check_battled_rows() -> None:
+    """ON_BATTLED (PG23): the samples render (the bind carries its turn-count flag, the this_card banish its EFFECT_STEP_THIS_CARD), and
+    every rejected shape raises with its fragment."""
+    text = render_scripts_table(BATTLED_SAMPLES, "in-memory ON_BATTLED samples")
+    if BATTLED_BIND_SAMPLE_FRAGMENT not in text:
+        raise SystemExit("ON_BATTLED samples do not render the bind's turn-count flag")
+    if "EFFECT_STEP_THIS_CARD" not in text or "EFFECT_STEP_EVENT" not in text:
+        raise SystemExit("ON_BATTLED samples do not render the this_card step and the event-card steps")
+    for entry, fragment in BATTLED_REJECTS:
+        try:
+            render_scripts_table([dict(entry)], "in-memory ON_BATTLED rejection")
+        except SystemExit as exc:
+            if fragment not in str(exc):
+                raise SystemExit(f"ON_BATTLED rejection {entry['steps']}: message {exc} lacks {fragment!r}")
+            continue
+        raise SystemExit(f"ON_BATTLED rejection {entry['steps']} was accepted; it must be rejected")
+    print(f"ON_BATTLED ok ({len(BATTLED_SAMPLES)} samples, {len(BATTLED_REJECTS)} rejections)")
 
 
 def check_event_card_summon() -> None:

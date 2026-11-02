@@ -429,6 +429,34 @@ void EffectEvent_EmitBattleDestroys(u8 winnerDuelist, u16 cardId, struct DuelCar
   EffectEvent_Emit(&ev);
 }
 
+/* ON_BATTLED (PG23): the surviving monster the event names (the owner's zone), or NULL. The trigger guards read it through here. */
+struct DuelCard *EffectEvent_BattledPartnerZone(const struct EffectEvent *ev)
+{
+  if (ev == NULL || ev->type != EFFECT_EVENT_ON_BATTLED || ev->partnerRow >= 5 || ev->partnerCol >= MAX_ZONES_IN_ROW)
+    return NULL;
+  return gFixedZones[ev->partnerRow][ev->partnerCol];
+}
+
+/* ON_BATTLED (PG23): the event card is the other monster; the owner is the surviving monster at ownerRow / ownerCol. The
+ * controller is the event card's fixed duelist (the one its Graveyard holds when destroyed, for "target": "EVENT" steps). */
+void EffectEvent_EmitBattled(u16 eventCardId, struct DuelCard *eventZone, u8 eventRow, u8 eventCol, u8 ownerRow, u8 ownerCol,
+                             u8 flags, u16 eventAtk)
+{
+  struct EffectEvent ev;
+
+  ev.type = EFFECT_EVENT_ON_BATTLED;
+  ev.cardId = eventCardId;
+  ev.fixedRow = eventRow;
+  ev.col = eventCol;
+  ev.controller = Duel_FixedDuelistForMonsterRow(eventRow);
+  ev.flags = flags;
+  ev.param = eventAtk;
+  ev.zone = eventZone;
+  ev.partnerRow = ownerRow;
+  ev.partnerCol = ownerCol;
+  EffectEvent_Emit(&ev);
+}
+
 /* ON_SENT_TO_GY. The detection is the one the legacy Skull Invitation hook used (ClearZone of a field zone): a copy that
  * goes to or from a hand slot is not a send (EffectEvent_ShouldSuppressSentToGyOnCopy sets gSuppressSentToGyEvent in
  * CopyCard), and the AI simulation (gHideEffectText) reports nothing. The flag is read and cleared on every ClearZone, as

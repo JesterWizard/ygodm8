@@ -174,7 +174,9 @@ enum {
   MONSTER_EFFECT_CYBER_ELTANIN,
   MONSTER_EFFECT_CYBER_PHOENIX,
   MONSTER_EFFECT_CYBER_VALLEY,
-  MONSTER_EFFECT_D_D_WARRIOR,
+  /* Slot of the removed D.D. Warrior effect (PG23 moved it to a skeleton ON_BATTLED row). Kept so the later enum values, which
+   * index the monster-effect tables, do not move. No card uses it. */
+  MONSTER_EFFECT_UNUSED_D_D_WARRIOR,
   MONSTER_EFFECT_DARK_BLADE_THE_DRAGON_KNIGHT,
   MONSTER_EFFECT_DARK_GREPHER,
   MONSTER_EFFECT_DARK_MAGICIAN_GIRL_THE_DRAGON_KNIGHT,
@@ -248,8 +250,6 @@ extern unsigned char CanActivateCHIMERATECH_RAMPAGE_DRAGON(void);
 extern void ActivateCHIMERATECH_RAMPAGE_DRAGONEffect(void);
 extern unsigned char CanActivateCYBER_VALLEY(void);
 extern void ActivateCYBER_VALLEYEffect(void);
-extern unsigned char CanActivateD_D_WARRIOR(void);
-extern void ActivateD_D_WARRIOREffect(void);
 extern unsigned char CanActivateDARK_GREPHER(void);
 extern void ActivateDARK_GREPHEREffect(void);
 extern unsigned char CanActivateDARK_MAGICIAN_THE_DRAGON_KNIGHT(void);

@@ -219,3 +219,8 @@ static const u8 sShot_Title_PG21Ectoplasmer[] APPEND_RODATA = "PG21 Ectoplasmer:
 static const u8 sShot_Title_PG21Sasuke[] APPEND_RODATA = "PG21 Sasuke Samurai #2: pay 800, Spells and Traps locked";
 static const u8 sShot_Title_PG21AndroDefense[] APPEND_RODATA = "PG21 Andro Sphinx: destroys a Defense monster, burn half its ATK";
 static const u8 sShot_Title_PG21AndroAttack[] APPEND_RODATA = "PG21 Andro Sphinx: destroys an Attack monster, no burn";
+
+static const u8 sShot_Title_PG23DDWarrior[] APPEND_RODATA = "PG23 D.D. Warrior: battles a monster, both banished";
+static const u8 sShot_Title_PG23DesKangaroo[] APPEND_RODATA = "PG23 Des Kangaroo: weaker attacker in Defense is destroyed";
+static const u8 sShot_Title_PG23HyperHammerhead[] APPEND_RODATA = "PG23 Hyper Hammerhead: surviving monster returns to hand";
+static const u8 sShot_Title_PG23HarpieLady3[] APPEND_RODATA = "PG23 Harpie Lady #3: battled monster cannot attack 2 turns";

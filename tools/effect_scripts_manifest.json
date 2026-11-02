@@ -1819,7 +1819,11 @@
     {"cardId": "ROYAL_TRIBUTE", "kind": "SPELL", "trigger": "ACTIVATE", "steps": [{"op": "SK_REQUIRE", "who": "SELF", "card_on_field": "NECROVALLEY"}, {"op": "SK_DISCARD", "who": "BOTH", "all": true, "filter": {"card_kind": "MONSTER"}}]},
     {"cardId": "DUST_TORNADO", "kind": "TRAP", "trigger": "ACTIVATE", "steps": [{"op": "SK_DESTROY", "who": "OPP", "zone": "SPELL_TRAP", "count": 1, "pick": true}, {"op": "SK_SET_FROM_HAND", "filter": {"card_kind": "SPELL_OR_TRAP"}}]},
     {"cardId": "EXCHANGE", "kind": "SPELL", "trigger": "ACTIVATE", "steps": [{"op": "SK_HAND_EXCHANGE"}]},
-    {"cardId": "PAINFUL_CHOICE", "kind": "SPELL", "trigger": "ACTIVATE", "steps": [{"op": "SK_DECK_SELECT_OPP_PICK", "count": 5}]}
+    {"cardId": "PAINFUL_CHOICE", "kind": "SPELL", "trigger": "ACTIVATE", "steps": [{"op": "SK_DECK_SELECT_OPP_PICK", "count": 5}]},
+    {"cardId": "D_D_WARRIOR", "trigger": "ON_BATTLED", "steps": [{"op": "SK_BANISH", "target": "EVENT"}, {"op": "SK_BANISH", "this_card": true}]},
+    {"cardId": "DES_KANGAROO", "trigger": "ON_BATTLED", "self_attacked": true, "self_defense": true, "opp_atk_lt_self_def": true, "steps": [{"op": "SK_DESTROY", "target": "EVENT"}]},
+    {"cardId": "HYPER_HAMMERHEAD", "trigger": "ON_BATTLED", "opp_not_destroyed": true, "steps": [{"op": "SK_RETURN_TO_HAND", "target": "EVENT"}]},
+    {"cardId": "HARPIE_LADY_3", "trigger": "ON_BATTLED", "steps": [{"op": "SK_BIND", "target": "EVENT", "rules": ["CANNOT_ATTACK"], "until": "OPP_NEXT_2_TURNS"}]}
   ],
   "effects": [
     {"cardId": "CARD_NONE", "kind": "SPELL", "type": "CONTINUOUS", "code": "ON_DAMAGE_CALC",

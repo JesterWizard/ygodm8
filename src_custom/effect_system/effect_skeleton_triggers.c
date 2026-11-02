@@ -475,6 +475,43 @@ u8 EffectCond_SkelBattleDestroys(struct EffectCtx *ctx)
   return SkelTargetGate(ctx);
 }
 
+/* summonMode bits of an ON_BATTLED row (generator BATTLED_ROW_BITS): the event's flags the row needs. */
+#define BATTLED_ROW_SELF_ATTACKED    0x01 /* "self_attacked": this monster was the attacked one */
+#define BATTLED_ROW_SELF_DEFENSE     0x02 /* "self_defense": this monster was in Defense Position at the battle */
+#define BATTLED_ROW_OPP_NOT_DESTROYED 0x04 /* "opp_not_destroyed": the other monster survived the battle */
+#define BATTLED_ROW_OPP_ATK_LT_SELF_DEF 0x08 /* "opp_atk_lt_self_def": the other monster's ATK is below this one's DEF */
+
+/* ON_BATTLED (PG23): the event names the surviving monster (partnerRow / partnerCol, the owner): this card, face-up for effects,
+ * and the event flags match the row's bits (BATTLED_ROW_*). The other monster is the event card (ev->cardId; ev->zone NULL when the
+ * battle destroyed it), so a "target": "EVENT" step reads it. Then the target gate. ctx->zone is the monster. */
+u8 EffectCond_SkelBattled(struct EffectCtx *ctx)
+{
+  const struct EffectEvent *ev = ctx->event;
+  const struct EffectScript *script;
+  struct DuelCard *zone;
+  u16 owner = ctx->effect != NULL ? ctx->effect->cardId : CARD_NONE;
+  u8 bits;
+
+  if (ev == NULL || ev->type != EFFECT_EVENT_ON_BATTLED || owner == CARD_NONE)
+    return FALSE;
+  zone = EffectEvent_BattledPartnerZone(ev);
+  if (zone == NULL || zone->id != owner || !EffectZone_IsFaceUpForEffects(zone))
+    return FALSE;
+
+  script = EffectScript_GetByIndex(ctx->effect->scriptIndex);
+  bits = script != NULL ? script->summonMode : 0;
+  if ((bits & BATTLED_ROW_SELF_ATTACKED) && !(ev->flags & EFFECT_EVENT_BATTLED_SELF_ATTACKED))
+    return FALSE;
+  if ((bits & BATTLED_ROW_SELF_DEFENSE) && !(ev->flags & EFFECT_EVENT_BATTLED_SELF_DEFENSE))
+    return FALSE;
+  if ((bits & BATTLED_ROW_OPP_NOT_DESTROYED) && (ev->flags & EFFECT_EVENT_BATTLED_OPP_DESTROYED))
+    return FALSE;
+  if ((bits & BATTLED_ROW_OPP_ATK_LT_SELF_DEF) && !(ev->flags & EFFECT_EVENT_BATTLED_OPP_ATK_LT_SELF_DEF))
+    return FALSE;
+  ctx->zone = zone;
+  return SkelTargetGate(ctx);
+}
+
 /* ON_BATTLE_DAMAGE: the event names this card as the dealer (ev->zone is its zone). The damaged duelist is then the
  * opponent, which the event carries. */
 u8 EffectCond_SkelBattleDamage(struct EffectCtx *ctx)

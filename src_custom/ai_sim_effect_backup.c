@@ -173,6 +173,7 @@ extern u8 gEffectCountdownTurns[4];        /* effect_countdown.c (SK_WIN_COUNTDO
 extern u8 gEffectCountdownOwners[4];
 extern u8 gEffectBattlePhaseEnded;         /* effect_battle_phase.c (SK_END_BATTLE_PHASE) */
 extern u64 gEffectTimedRuleLocks;          /* effect_timed_locks.c (SK_TIMED_LOCK, PG21) */
+extern u8 gEffectMonsterLocks[];           /* struct EffectMonsterLock[2][MAX_ZONES_IN_ROW], effect_bind.c (PG23) */
 
 #define AI_SIM_SIZE_ZONE_COUNTERS          0xA
 #define AI_SIM_SIZE_BINDINGS               0xA0
@@ -337,6 +338,7 @@ extern u64 gEffectTimedRuleLocks;          /* effect_timed_locks.c (SK_TIMED_LOC
 #define AI_SIM_SIZE_COUNTDOWN_OWNERS 0x4
 #define AI_SIM_SIZE_BATTLE_PHASE_ENDED 0x1
 #define AI_SIM_SIZE_TIMED_RULE_LOCKS 0x8
+#define AI_SIM_SIZE_MONSTER_LOCKS 0xA0
 
 static u8 *AiSimEffectBackupOut(u8 *cursor, const void *table, u32 size)
 {
@@ -525,6 +527,7 @@ void AiSimEffectBackup_Save(void)
   b = AiSimEffectBackupOut(b, gEffectCountdownOwners, AI_SIM_SIZE_COUNTDOWN_OWNERS);
   b = AiSimEffectBackupOut(b, &gEffectBattlePhaseEnded, AI_SIM_SIZE_BATTLE_PHASE_ENDED);
   b = AiSimEffectBackupOut(b, &gEffectTimedRuleLocks, AI_SIM_SIZE_TIMED_RULE_LOCKS);
+  b = AiSimEffectBackupOut(b, gEffectMonsterLocks, AI_SIM_SIZE_MONSTER_LOCKS);
 }
 
 void AiSimEffectBackup_Restore(void)
@@ -694,4 +697,5 @@ void AiSimEffectBackup_Restore(void)
   b = AiSimEffectBackupIn(b, gEffectCountdownOwners, AI_SIM_SIZE_COUNTDOWN_OWNERS);
   b = AiSimEffectBackupIn(b, &gEffectBattlePhaseEnded, AI_SIM_SIZE_BATTLE_PHASE_ENDED);
   b = AiSimEffectBackupIn(b, &gEffectTimedRuleLocks, AI_SIM_SIZE_TIMED_RULE_LOCKS);
+  b = AiSimEffectBackupIn(b, gEffectMonsterLocks, AI_SIM_SIZE_MONSTER_LOCKS);
 }

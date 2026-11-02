@@ -437,6 +437,7 @@ u8 EffectScript_Run(const struct EffectScript *script)
   run.eventCardId = CARD_NONE;
   run.eventDuelist = 0xFF;
   run.eventParam = 0;
+  run.eventBattled = FALSE;
   run.summonFixed = 0xFF;
   run.gyFixed = 0xFF;
   run.gyIndex = 0xFF;

@@ -58,17 +58,14 @@
 #include "flip_deck_search.h"
 #include "elemental_hero_core.h"
 #include "the_suppression_pluto.h"
-#include "hyper_hammerhead.h"
 #include "neo_spacian_grand_mole.h"
 #include "neo_spacian_glow_moss.h"
 #include "neo_spacian_twinkle_moss.h"
 #include "reptilianne_gorgon.h"
 #include "red_dragon_archfiend.h"
 #include "reptilianne_scylla.h"
-#include "des_kangaroo.h"
 #include "continuous_destruction_punch.h"
 #include "amazoness_heirloom.h"
-#include "d_d_warrior.h"
 #include "debug_ruleset.h"
 #include "embodiment_of_apophis.h"
 #include "the_tripper_mercury.h"
@@ -1662,15 +1659,12 @@ void sub_8044570__Replacement(void)
       ResolveVampireBabyBattleEffect();
       ResolveArcanaForceViiChariotBattleEffect();
       ResolveAmazonessTraineeBattleEffect();
-      ResolveHyperHammerheadBattleEffect();
       ResolveNeoSpacianGrandMoleBattleEffect();
       ResolveNeoSpacianGlowMossBattleEffect();
       ResolveNeoSpacianTwinkleMossBattleEffect();
       ResolveReptilianneGorgonBattleEffect();
       ResolveRedDragonArchfiendBattleEffect();
       ResolveReptilianneScyllaBattleEffect();
-      ResolveDDWarriorBattleEffect();
-      ResolveDesKangarooBattleEffect();
       ResolveContinuousDestructionPunchBattleEffect();
       ResolveAmazonessHeirloomBattleEffect();
       ResolveCoffinSellerBattleEffect();
@@ -1803,15 +1797,12 @@ void TryAttackWithMonster__Replacement(void)
       ResolveVampireBabyBattleEffect();
       ResolveArcanaForceViiChariotBattleEffect();
       ResolveAmazonessTraineeBattleEffect();
-      ResolveHyperHammerheadBattleEffect();
       ResolveNeoSpacianGrandMoleBattleEffect();
       ResolveNeoSpacianGlowMossBattleEffect();
       ResolveNeoSpacianTwinkleMossBattleEffect();
       ResolveReptilianneGorgonBattleEffect();
       ResolveRedDragonArchfiendBattleEffect();
       ResolveReptilianneScyllaBattleEffect();
-      ResolveDDWarriorBattleEffect();
-      ResolveDesKangarooBattleEffect();
       ResolveContinuousDestructionPunchBattleEffect();
       ResolveAmazonessHeirloomBattleEffect();
       ResolveCoffinSellerBattleEffect();

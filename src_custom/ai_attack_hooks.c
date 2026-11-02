@@ -45,7 +45,6 @@
 #include "duel_helpers.h"
 #include "gladiator_beast_battled.h"
 #include "spell_effects.h"
-#include "d_d_warrior.h"
 #include "sasuke_samurai_2.h"
 
 struct AI_Command {
@@ -239,7 +238,6 @@ static void AiAttackDirect(struct DuelCard *attacker) {
   OneAttackPerTurn_MarkUsed();
   CheckGraveyardAndLoserFlags();
   EffectEvent_AttackResolved(NULL);
-  ResolveDDWarriorBattleEffect();
   TryUnlockTheTripperMercuryForSecondAttack(attacker);
   TryUnlockChimeratechOverdragonForNextAttack(attacker);
   TryUnlockElementalHeroWildedgeForNextAttack(attacker, NULL);
@@ -303,7 +301,6 @@ static void AiAttackMonster(struct DuelCard *attacker, struct DuelCard *defender
   OneAttackPerTurn_MarkUsed();
   CheckGraveyardAndLoserFlags();
   EffectEvent_AttackResolved(defender);
-  ResolveDDWarriorBattleEffect();
   TryUnlockTheTripperMercuryForSecondAttack(attacker);
   TryUnlockChimeratechOverdragonForNextAttack(attacker);
   TryUnlockElementalHeroWildedgeForNextAttack(attacker, defender);

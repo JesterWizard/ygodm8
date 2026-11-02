@@ -101,6 +101,9 @@ enum EffectZone {
 /* a0 bit of a field step that acts on the event's monster ("target": "EVENT", ON_OPP_SUMMON entries only): the zone is
  * the monster the event names (EffectRunCtx.eventZone), not a who. Checked before who is read, as ATTACKER is. */
 #define EFFECT_STEP_EVENT 0x10
+/* a0 bit of a field step that acts on the owning card's own zone ("this_card": true, SK_BANISH; PG23, Darkness-style self banish of
+ * D.D. Warrior). Checked before who is read, like ATTACKER and EVENT. Bit 3 is clear of every who value (0..6). */
+#define EFFECT_STEP_THIS_CARD 0x08
 
 /* a1 of SK_CHANGE_POSITION and SK_TOKEN: the battle position. TOGGLE (SK_CHANGE_POSITION only) flips each monster.
  * SK_CHANGE_POSITION only, 3..5: FACE_DOWN_DEFENSE sets a face-up monster face-down in Defense (a Set), and FACE_UP_ATTACK /
@@ -356,6 +359,9 @@ struct EffectRunCtx {
   struct DuelCard *eventZone;
   u16 eventCardId;
   u8 eventDuelist;
+  /* TRUE when the event is EFFECT_EVENT_ON_BATTLED (PG23): a "target": "EVENT" step whose event card is gone from the field
+   * (zone NULL) is then the card the battle sent to its owner's Graveyard (SK_BANISH takes it from there). */
+  u8 eventBattled;
   /* The event's param (for an LP event, the LP change, |delta|). 0 with no event. Read by SK_CHANGE_LP "amount": EVENT. */
   u16 eventParam;
   /* LAST CARD storage, owned by the run (EffectOp_RunScript / EffectScript_RunAs keep it on the stack). NULL in a context
@@ -478,12 +484,22 @@ u8 EffectSkeleton_RecordDelayedDestroyZone(const struct DuelCard *zone);
 /* SK_BIND a2 ("until": "END_OF_TURN"): the binding lasts until the turn boundary, whether or not the binder is still on the
  * field (a Trap that resolves and goes to the Graveyard keeps its binding). Cleared by EffectBind_OnTurnBoundary. */
 #define EFFECT_BIND_UNTIL_END_OF_TURN 0x02
+/* SK_BIND a2 ("until": "OPP_NEXT_2_TURNS", PG23, Harpie Lady #3): the target cannot have the rules during the next two turns of its
+ * controller (the controller's End Phases count them down). Stored in gEffectMonsterLocks (not in gEffectBindings: the binder is a
+ * monster, not a backrow card). Only with a target EVENT step. */
+#define EFFECT_BIND_UNTIL_OPP_NEXT_2_TURNS 0x04
 
 /* Records a binding from binder (a backrow zone) to target (a fixed monster zone). FALSE if either zone is not
  * a fixed zone of the right kind, or binder is not in a backrow. Does not flip the binder. */
 u8 EffectBind_Record(struct DuelCard *binder, struct DuelCard *target, u64 rules, u8 flags);
 /* TRUE if an active binding gives zone the EFFECT_RULE_* bit. Face-down zones count (a bound target). */
 u8 EffectBind_ZoneHasRule(const struct DuelCard *zone, u64 rule);
+/* ON_BATTLED SK_BIND (EFFECT_BIND_UNTIL_OPP_NEXT_2_TURNS): the target zone (a fixed monster cell) gets the rules for the next two turns of its
+ * controller. Recorded during that controller's own turn it counts that turn's End Phase too (three), so the two turns are the
+ * controller's next two. FALSE when the zone is not a fixed monster cell or is empty. */
+u8 EffectBind_RecordMonsterLock(struct DuelCard *target, u64 rules, u8 flags);
+/* TRUE while any turn-counted monster lock is active (AI attack-priority check). */
+u8 EffectBind_HasMonsterTurnLock(void);
 /* Clears every binding (duel start). */
 void EffectBind_ResetAll(void);
 /* Turn boundary: clears the EFFECT_BIND_UNTIL_END_OF_TURN bindings. */
@@ -585,6 +601,10 @@ u8 EffectCond_SkelPermanent(struct EffectCtx *ctx);
  * won, the battle damage this card dealt, and the opponent's summon (per copy, ON_OPP_SUMMON). Counts only. */
 u8 EffectCond_SkelAnySpell(struct EffectCtx *ctx);
 u8 EffectCond_SkelBattleDestroys(struct EffectCtx *ctx);
+/* ON_BATTLED (PG23): the event names this card as the surviving monster (partnerRow / partnerCol), it is face-up for effects, the
+ * event's flags match the row's summonMode bits (self_attacked, self_defense, opp_not_destroyed, opp_atk_lt_self_def), then the
+ * target gate. ctx->zone is the monster. */
+u8 EffectCond_SkelBattled(struct EffectCtx *ctx);
 u8 EffectCond_SkelBattleDamage(struct EffectCtx *ctx);
 u8 EffectCond_SkelOppSummon(struct EffectCtx *ctx);
 /* ON_MY_SUMMON (Spell or Trap, stays_on_field): a Summon by the controller of a face-up copy of this card (per copy). The summon's

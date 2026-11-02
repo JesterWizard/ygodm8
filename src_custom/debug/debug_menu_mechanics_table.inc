@@ -294,3 +294,11 @@
                            sShot_Title_PG21AndroDefense, NULL, NULL, CARD_NONE)
   MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG21AndroAttack, DUELIST_TRISTAN_092,
                            sShot_Title_PG21AndroAttack, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG23DDWarrior, DUELIST_TRISTAN_092,
+                           sShot_Title_PG23DDWarrior, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG23DesKangaroo, DUELIST_TRISTAN_092,
+                           sShot_Title_PG23DesKangaroo, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG23HyperHammerhead, DUELIST_TRISTAN_092,
+                           sShot_Title_PG23HyperHammerhead, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG23HarpieLady3, DUELIST_TRISTAN_092,
+                           sShot_Title_PG23HarpieLady3, NULL, NULL, CARD_NONE)

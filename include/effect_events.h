@@ -54,6 +54,12 @@ enum EffectEventId {
    * duelist whose Deck it came from (fixed); cardId = the card (now in the hand); zone NULL; param 0. Not in the AI simulation.
    * Appended after ON_DRAW: never insert it before another event. */
   EFFECT_EVENT_ON_ADDED_FROM_DECK,
+  /* A monster that was in a battle (monster against monster, ids 1, 2 and 5) and is still on the field after damage
+   * calculation (PG23, battle_damage_hooks.c EmitBattledEvents). One event per surviving participant: cardId / zone / fixedRow /
+   * col = the OTHER monster (the event card; zone NULL when the battle destroyed it), controller = its fixed duelist,
+   * param = its battle ATK, partnerRow / partnerCol = the surviving monster (the owner of the row). flags: the
+   * EFFECT_EVENT_BATTLED_* bits. Not emitted in the AI simulation. Appended after ON_ADDED_FROM_DECK: never insert it before. */
+  EFFECT_EVENT_ON_BATTLED,
   EFFECT_EVENT_COUNT
 };
 
@@ -94,6 +100,10 @@ struct EffectEvent {
   u8 flags;
   u16 param; /* LP |delta|, or misc */
   struct DuelCard *zone;
+  /* ON_BATTLED only (EffectEvent_EmitBattled): the surviving monster's fixed row / column (the owner of the row). Other
+   * events leave them unset. */
+  u8 partnerRow;
+  u8 partnerCol;
 };
 
 typedef void (*EffectEventHandler)(const struct EffectEvent *ev);
@@ -148,10 +158,24 @@ void EffectEvent_EmitBattleDamage(u8 damagedDuelist, s32 damage, u16 cardId, str
  * Defense Position (EFFECT_EVENT_BATTLE_LOSER_DEFENSE). */
 void EffectEvent_EmitBattleDestroys(u8 winnerDuelist, u16 cardId, struct DuelCard *zone, u16 loserCardId,
                                     u8 loserDuelist, u8 loserDefense);
+/* ON_BATTLED (PG23, see the event enum): the other monster of a battle (eventCardId, eventZone, at eventRow / eventCol, NULL zone
+ * when destroyed) as seen by the surviving monster at ownerRow / ownerCol. eventAtk is its battle ATK; flags the EFFECT_EVENT_BATTLED_*
+ * bits. */
+void EffectEvent_EmitBattled(u16 eventCardId, struct DuelCard *eventZone, u8 eventRow, u8 eventCol, u8 ownerRow, u8 ownerCol,
+                             u8 flags, u16 eventAtk);
+/* The surviving monster an ON_BATTLED event names (its zone, still holding the owner), or NULL for another event. */
+struct DuelCard *EffectEvent_BattledPartnerZone(const struct EffectEvent *ev);
 /* ON_BATTLE_DESTROYS flags (PG21): bit 0 is the loser's fixed duelist (as before); EFFECT_EVENT_BATTLE_LOSER_DEFENSE is set when
  * the loser was in Defense Position (face-up or a Set) when it was destroyed. Read by EffectCond_SkelBattleDestroys for a row with
  * "battle_position": "DEFENSE" (Andro Sphinx). */
 #define EFFECT_EVENT_BATTLE_LOSER_DEFENSE 0x02
+/* EFFECT_EVENT_ON_BATTLED flags (PG23), from the surviving monster's side: it was the attacked monster (the other side attacked
+ * it); it was in Defense Position at the battle; the other monster was destroyed by the battle; the other monster's battle ATK
+ * is lower than this monster's battle DEF (Des Kangaroo's compare). Read by EffectCond_SkelBattled (the row's summonMode bits). */
+#define EFFECT_EVENT_BATTLED_SELF_ATTACKED    0x01
+#define EFFECT_EVENT_BATTLED_SELF_DEFENSE     0x02
+#define EFFECT_EVENT_BATTLED_OPP_DESTROYED    0x04
+#define EFFECT_EVENT_BATTLED_OPP_ATK_LT_SELF_DEF 0x08
 /* ON_SENT_TO_GY, from ClearZone (before the zone is cleared). The zone's fixed row gives FROM_FIELD or FROM_HAND (the
  * player's hand; an opponent's hand is not a fixed zone, so its cards report nothing). The pending cause (below) gives BY_*.
  * A copy to or from a hand slot (CopyCard) and a zone cleared with EffectEvent_ClearZoneNoSend report nothing. */

@@ -151,9 +151,11 @@ static void SetRunEvent(struct EffectRunCtx *run, const struct EffectCtx *ctx)
   run->eventCardId = CARD_NONE;
   run->eventDuelist = 0xFF;
   run->eventParam = 0;
+  run->eventBattled = FALSE;
   run->summonFixed = 0xFF;
   if (ev == NULL)
     return;
+  run->eventBattled = ev->type == EFFECT_EVENT_ON_BATTLED;
   if (ev->type == EFFECT_EVENT_ON_SUMMON && ev->cardId == run->cardId && ev->controller <= DUEL_OPPONENT)
     run->summonFixed = ev->controller;
   run->eventParam = ev->param;

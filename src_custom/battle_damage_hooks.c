@@ -12,15 +12,12 @@
 #include "yata_garasu.h"
 #include "vampire_baby.h"
 #include "light_barrier.h"
-#include "hyper_hammerhead.h"
 #include "neo_spacian_grand_mole.h"
 #include "neo_spacian_glow_moss.h"
 #include "neo_spacian_twinkle_moss.h"
 #include "reptilianne_gorgon.h"
 #include "red_dragon_archfiend.h"
 #include "reptilianne_scylla.h"
-#include "d_d_warrior.h"
-#include "des_kangaroo.h"
 #include "continuous_destruction_punch.h"
 #include "arcana_force_0_the_fool.h"
 #include "arcana_force_vii_the_chariot.h"
@@ -80,7 +77,6 @@
 #include "the_supremacy_sun.h"
 #include "elemental_hero_ice_edge.h"
 #include "harpie_lady_2.h"
-#include "harpie_lady_3.h"
 #include "hamon_lord_of_striking_thunder.h"
 #include "constants/card_ids.h"
 #include "spell_effects.h"
@@ -343,6 +339,69 @@ static void EmitBattleDestroysFor(u8 winnerDuelist, struct DuelCard *winner, u16
   EffectEvent_EmitBattleDestroys(winnerDuelist, winner->id, winner, loserCardId, loserDuelist, loserDefense);
 }
 
+/* ON_BATTLED (PG23): after damage calculation, for each monster of a monster-against-monster battle that is still on the field.
+ * The other monster is the event card (zone NULL when the battle destroyed it). Flags and the other monster's ATK are read
+ * from the battle record: id 2 is the player attacking a Defense monster, 5 the opponent attacking a Defense monster, 1 an
+ * attack against an attack (the turn duelist attacks). Not emitted when the duel has ended. */
+static void EmitBattledEvents(void)
+{
+  struct DuelCard *playerZone;
+  struct DuelCard *opponentZone;
+  u8 playerAttacked;
+  u8 opponentAttacked;
+  u8 playerDefense;
+  u8 opponentDefense;
+  u8 playerSurvives;
+  u8 opponentSurvives;
+  u8 flags;
+
+  if (sActionData.playerCardId == CARD_NONE || sActionData.opponentCardId == CARD_NONE)
+    return;
+  if (sActionData.id != 1 && sActionData.id != 2 && sActionData.id != 5)
+    return;
+  if (gDuelLifePoints[DUEL_PLAYER] == 0 || gDuelLifePoints[DUEL_OPPONENT] == 0)
+    return;
+
+  playerZone = gFixedZones[sActionData.playerMonsterRow][sActionData.unkA];
+  opponentZone = gFixedZones[sActionData.opponentMonsterRow][sActionData.unk16];
+  playerSurvives = playerZone != NULL && playerZone->id == sActionData.playerCardId;
+  opponentSurvives = opponentZone != NULL && opponentZone->id == sActionData.opponentCardId;
+
+  playerDefense = sActionData.id == 5;
+  opponentDefense = sActionData.id == 2;
+  playerAttacked = sActionData.id == 5 || (sActionData.id == 1 && WhoseTurn() == DUEL_OPPONENT);
+  opponentAttacked = sActionData.id == 2 || (sActionData.id == 1 && WhoseTurn() == DUEL_PLAYER);
+
+  if (playerSurvives) {
+    flags = 0;
+    if (playerAttacked)
+      flags |= EFFECT_EVENT_BATTLED_SELF_ATTACKED;
+    if (playerDefense)
+      flags |= EFFECT_EVENT_BATTLED_SELF_DEFENSE;
+    if (!opponentSurvives)
+      flags |= EFFECT_EVENT_BATTLED_OPP_DESTROYED;
+    if (sActionData.opponentCardAtkOrLifePointsMod < sActionData.playerCardDefense)
+      flags |= EFFECT_EVENT_BATTLED_OPP_ATK_LT_SELF_DEF;
+    EffectEvent_EmitBattled(sActionData.opponentCardId, opponentSurvives ? opponentZone : NULL,
+                            sActionData.opponentMonsterRow, sActionData.unk16, sActionData.playerMonsterRow,
+                            sActionData.unkA, flags, sActionData.opponentCardAtkOrLifePointsMod);
+  }
+  if (opponentSurvives) {
+    flags = 0;
+    if (opponentAttacked)
+      flags |= EFFECT_EVENT_BATTLED_SELF_ATTACKED;
+    if (opponentDefense)
+      flags |= EFFECT_EVENT_BATTLED_SELF_DEFENSE;
+    if (!playerSurvives)
+      flags |= EFFECT_EVENT_BATTLED_OPP_DESTROYED;
+    if (sActionData.playerCardAtkOrLifePointsMod < sActionData.opponentCardDefense)
+      flags |= EFFECT_EVENT_BATTLED_OPP_ATK_LT_SELF_DEF;
+    EffectEvent_EmitBattled(sActionData.playerCardId, playerSurvives ? playerZone : NULL,
+                            sActionData.playerMonsterRow, sActionData.unkA, sActionData.opponentMonsterRow,
+                            sActionData.unk16, flags, sActionData.playerCardAtkOrLifePointsMod);
+  }
+}
+
 LYN_REPLACE_CHECK(CheckGraveyardAndLoserFlags);
 void CheckGraveyardAndLoserFlags__Replacement(void) {
   u16 damage;
@@ -489,8 +548,6 @@ void CheckGraveyardAndLoserFlags__Replacement(void) {
   ApplyElementalHeroPlasmaVicePiercingBattleEffect();
   ApplyHHeatedHeartPiercingBattleEffect();
   ApplyMeteorainPiercingBattleEffect();
-  ApplyDDWarriorBattleEffect();
-  ApplyDesKangarooBattleEffect();
   ApplyContinuousDestructionPunchBattleEffect();
   ApplyAmazonessHeirloomBattleEffect();
   ApplyAncientGearFistBattleEffect();
@@ -617,6 +674,7 @@ void CheckGraveyardAndLoserFlags__Replacement(void) {
   if (!gHideEffectText) {
     EmitBattleDamageFor(DUEL_PLAYER);
     EmitBattleDamageFor(DUEL_OPPONENT);
+    EmitBattledEvents();
   }
 
   MarkVampireBabyBattleDestruction(
@@ -636,7 +694,6 @@ void CheckGraveyardAndLoserFlags__Replacement(void) {
   ApplyArcanaForceViiChariotBattleEffect();
   ApplyAncientGearEngineerBattleEffect();
   ApplyYataGarasuBattleEffect();
-  ApplyHyperHammerheadBattleEffect();
   ApplyNeoSpacianGrandMoleBattleEffect();
   ApplyNeoSpacianGlowMossBattleEffect();
   ApplyNeoSpacianTwinkleMossBattleEffect();
@@ -645,7 +702,6 @@ void CheckGraveyardAndLoserFlags__Replacement(void) {
   ApplyRedDragonArchfiendBattleEffect();
   ApplyReptilianneScyllaBattleEffect();
   ApplyHarpieLady2FlipNegation();
-  ApplyHarpieLady3AttackLock();
 
   if ((sActionData.flags & (FLAG_GRAVEYARD_PLAYER | FLAG_GRAVEYARD_OPPONENT)) != 0) {
     if (CardDefersGraveyardEffectUntilBattleFinish(gDuel.duelistbattleState[DUEL_PLAYER].graveyard)

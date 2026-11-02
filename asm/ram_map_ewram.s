@@ -425,10 +425,6 @@ _kernel_malloc_ewram gYubelTributeOwner, 1
 _kernel_malloc_ewram gYubelEndPhaseResolvedThisTurn, 1
 @ TRUE when base Yubel reflected attack damage; popup_2 runs after battle anim.
 _kernel_malloc_ewram gYubelAttackedReflectPending, 1
-@ Fixed monster row for a pending Hyper Hammerhead bounce, else 0xFF.
-_kernel_malloc_ewram gPendingHyperHammerheadRow, 1
-@ Fixed monster column for a pending Hyper Hammerhead bounce.
-_kernel_malloc_ewram gPendingHyperHammerheadCol, 1
 @ Fixed monster rows/cols for pending Neo-Spacian Grand Mole dual bounce, else 0xFF.
 _kernel_malloc_ewram gPendingNeoSpacianGrandMoleRow0, 1
 _kernel_malloc_ewram gPendingNeoSpacianGrandMoleCol0, 1
@@ -452,14 +448,6 @@ _kernel_malloc_ewram gWhiteStoneSentToGyPrevTurn, 1
 @ Controller/graveyard duelists for pending Reptilianne Scylla revive, else 0xFF.
 _kernel_malloc_ewram gPendingReptilianneScyllaController, 1
 _kernel_malloc_ewram gPendingReptilianneScyllaGraveyardDuelist, 1
-@ Fixed monster row/col for pending D.D. Warrior banish (warrior + battled monster), else 0xFF.
-_kernel_malloc_ewram gPendingDDWarriorWarriorRow, 1
-_kernel_malloc_ewram gPendingDDWarriorWarriorCol, 1
-_kernel_malloc_ewram gPendingDDWarriorOtherRow, 1
-_kernel_malloc_ewram gPendingDDWarriorOtherCol, 1
-@ Fixed monster row/col for a pending Des Kangaroo attacker destroy, else 0xFF.
-_kernel_malloc_ewram gPendingDesKangarooAttackerRow, 1
-_kernel_malloc_ewram gPendingDesKangarooAttackerCol, 1
 @ Continuous Destruction Punch pending attacker destroy (same shape as Des Kangaroo).
 _kernel_malloc_ewram gPendingContinuousDestructionPunchAttackerRow, 1
 _kernel_malloc_ewram gPendingContinuousDestructionPunchAttackerCol, 1
@@ -538,9 +526,6 @@ _kernel_malloc_ewram_array gFutureFusionMaterialCount, 0xA
 _kernel_malloc_ewram gSavedDebugMenuBg0Cnt, 2
 @ Card ID whose GY effect is negated by Harpie Lady 2, else CARD_NONE.
 _kernel_malloc_ewram gHarpieLady2NegatedCardId, 2
-@ Per-column turns remaining for Harpie Lady 3 attack lock (player row, opponent row).
-_kernel_malloc_ewram gHarpieLady3RestrictTurns, 0xA
-_kernel_malloc_ewram gHarpieLady3LastProcessedTurn, 1
 @ PickZone targeting callbacks for Duel_BeginPickZone (4 function pointers = 16 bytes).
 _kernel_malloc_ewram gPickZoneState, 0x10
 
@@ -1045,6 +1030,11 @@ _kernel_malloc_ewram gEffectBattlePhaseEnded, 1
 @ PG21 timed rule locks (effect_timed_locks.c): the global RULE locks that SK_TIMED_LOCK sets (NO_SPELLS / NO_TRAPS, both players)
 @ until the turn boundary (Sasuke Samurai #2). Cleared at every turn boundary and at duel start. AI-backed (+0x08 bytes).
 _kernel_malloc_ewram gEffectTimedRuleLocks, 8
+@ PG23 turn-counted monster locks (effect_bind.c, SK_BIND "until": "OPP_NEXT_2_TURNS", Harpie Lady #3): [duelist][column], each
+@ struct EffectMonsterLock (12 bytes with agbcc's 4-byte u64 alignment: u16 targetId, u8 turnsLeft, u8 unused, u64 rules).
+@ 2 * MAX_ZONES_IN_ROW(5) slots = 120 bytes used; the 0xA0 allocation keeps 40 bytes spare.
+@ Cleared at the duel start; a lock ends when its target leaves its cell or its turns run out. AI-backed (+0xA0 bytes).
+_kernel_malloc_ewram_array gEffectMonsterLocks, 0xA0
 
 @ -- AI simulation effect-table backup (src_custom/ai_sim_effect_backup.c) ----------
 @ Saved by sub_800EE24__Replacement and restored by sub_800EE94__Replacement, once per candidate, so a simulated
@@ -1075,7 +1065,8 @@ _kernel_malloc_ewram gEffectTimedRuleLocks, 8
 @   gEffectEotAtkDelta 0x14, gEffectEotDefDelta 0x14,
 @   then the tribute summon record (see its block above): gTributeSummonTributedIds 6, gTributeSummonTributedCount 1,
 @   then the PG18 state (see their blocks above): gEffectCountdownTurns 4, gEffectCountdownOwners 4, gEffectBattlePhaseEnded 1,
-@   then the PG21 timed rule locks: gEffectTimedRuleLocks 8.
-@ Total 0x4A4 = 1188 bytes; the module asserts each size against these constants (tests/host).
-.set AI_SIM_EFFECT_BACKUP_BYTES, 0x4A4
+@   then the PG21 timed rule locks: gEffectTimedRuleLocks 8,
+@   then the PG23 monster locks: gEffectMonsterLocks 0xA0.
+@ Total 0x544 = 1348 bytes; the module asserts each size against these constants (tests/host).
+.set AI_SIM_EFFECT_BACKUP_BYTES, 0x544
 _kernel_malloc_ewram_array gAiSimEffectBackup, AI_SIM_EFFECT_BACKUP_BYTES

@@ -225,11 +225,11 @@
   },
   {
     "const": "DES_KANGAROO",
-    "status": "BLOCKED",
-    "batch": null,
-    "commit": null,
-    "missing": "ON_ATTACKED_TARGET_ATTACKER: ON_ATTACKED has no attacker target for SK_DESTROY, and no condition compares the attacker's ATK with this card's DEF.",
-    "deviation": null
+    "status": "CONVERTED",
+    "batch": "PG23",
+    "commit": "PG23",
+    "missing": null,
+    "deviation": "none (the destroy is of the attacking monster when it survives the battle, as the legacy did; the ATK compare uses the battle ATK and DEF)"
   },
   {
     "const": "DES_KOALA",
@@ -281,11 +281,11 @@
   },
   {
     "const": "D_D_WARRIOR",
-    "status": "BLOCKED",
-    "batch": null,
-    "commit": null,
-    "missing": "TRIG_AFTER_BATTLE: no trigger fires after any battle regardless of result (ON_BATTLE_DESTROYED and ON_BATTLE_DESTROYS need a destroy), and no SK_BANISH target names the monster this card just battled.",
-    "deviation": null
+    "status": "CONVERTED",
+    "batch": "PG23",
+    "commit": "PG23",
+    "missing": null,
+    "deviation": "the banish of the battled monster also covers one destroyed by the battle (taken from its Graveyard, the top entry); the battle's destruction is not cancelled (the legacy cancelled it), so a D.D. Warrior that loses the battle is destroyed and its effect does not run"
   },
   {
     "const": "EBON_MAGICIAN_CURRAN",
@@ -417,11 +417,11 @@
   },
   {
     "const": "HARPIE_LADY_3",
-    "status": "BLOCKED",
-    "batch": null,
-    "commit": null,
-    "missing": "TRIG_ON_BATTLED: a trigger for a monster that battles this card (ON_BATTLE_DAMAGE covers only damage dealt, ON_ATTACKED only this card being attacked); also needs a multi-turn attack lock (CANNOT_ATTACK is self-only with no turn counter).",
-    "deviation": null
+    "status": "CONVERTED",
+    "batch": "PG23",
+    "commit": "PG23",
+    "missing": null,
+    "deviation": "the bound monster cannot attack for its controller's next two turns (the legacy lock was one turn); the lock is a turn-counted monster lock, not a continuous-spell binding"
   },
   {
     "const": "HAYABUSA_KNIGHT",
@@ -441,11 +441,11 @@
   },
   {
     "const": "HYPER_HAMMERHEAD",
-    "status": "BLOCKED",
-    "batch": null,
-    "commit": null,
-    "missing": "ATTACKER_TARGET_ON_ATTACKED: 'target': 'ATTACKER' (the monster that attacked this card) is accepted only on TRAP_ON_ATTACK and TRAP_ON_DIRECT_DAMAGE_TAKEN, so ON_ATTACKED cannot name the attacker to return it.",
-    "deviation": null
+    "status": "CONVERTED",
+    "batch": "PG23",
+    "commit": "PG23",
+    "missing": null,
+    "deviation": "the return runs for any monster battle in which the other monster survives (Hyper Hammerhead's text), not only attacks into Defense Position as the legacy did"
   },
   {
     "const": "INVADER_OF_THE_THRONE",

@@ -2566,6 +2566,30 @@
         "entry": "ON_BATTLE_DESTROYS",
         "note": "Approved text: if this card destroys a Defense Position monster by battle, inflict damage equal to half the destroyed monster's ATK. battle_position DEFENSE (the loser's position is read before it leaves the field; EFFECT_EVENT_BATTLE_LOSER_DEFENSE). The amount is SK_CHANGE_LP OPP from LAST CARD (printed ATK / 2, the legacy value), not the final ATK at destruction. The summon procedure, the GY summon ban and the attack lock stay in C (activated_effects/andro_sphinx.c)."
       }
+    ],
+    "D_D_WARRIOR": [
+      {
+        "entry": "ON_BATTLED",
+        "note": "PG23. Mandatory. The battled monster is the event card: SK_BANISH target EVENT banishes it from the field, or, when the battle destroyed it, from the top of its owner's Graveyard (the send the battle just made). Then SK_BANISH this_card banishes this card. The legacy cancelled the battle's destruction of both monsters; the battle now resolves normally, so a D.D. Warrior that loses the battle is destroyed and its effect does not run (it is no longer on the field)."
+      }
+    ],
+    "DES_KANGAROO": [
+      {
+        "entry": "ON_BATTLED",
+        "note": "PG23. Self attacked and self defense (the attacker is the attacking monster in battle), and the attacker's battle ATK below this card's battle DEF (opp_atk_lt_self_def). SK_DESTROY target EVENT destroys the attacker when it survived the battle; the damage calculation is unchanged."
+      }
+    ],
+    "HYPER_HAMMERHEAD": [
+      {
+        "entry": "ON_BATTLED",
+        "note": "PG23. Opp_not_destroyed: the other monster survived the battle (any monster battle, attacking or attacked). SK_RETURN_TO_HAND target EVENT returns it to its owner's hand (the hand-space gate of the return applies). The legacy ran only for attacks into Defense Position monsters."
+      }
+    ],
+    "HARPIE_LADY_3": [
+      {
+        "entry": "ON_BATTLED",
+        "note": "PG23. The other monster (the event card, if it survived) cannot declare an attack for its controller's next two turns: SK_BIND target EVENT, until OPP_NEXT_2_TURNS, rules CANNOT_ATTACK, stored as a turn-counted monster lock (gEffectMonsterLocks). The legacy lock covered one turn. The name alias (Harpie support cards) is unchanged."
+      }
     ]
   }
 }

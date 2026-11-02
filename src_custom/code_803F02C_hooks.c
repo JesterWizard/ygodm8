@@ -71,14 +71,12 @@
 #include "amazoness_heirloom.h"
 #include "elemental_hero_necroshade.h"
 #include "elemental_hero_neos_alius.h"
-#include "hyper_hammerhead.h"
 #include "neo_spacian_grand_mole.h"
 #include "neo_spacian_glow_moss.h"
 #include "neo_spacian_twinkle_moss.h"
 #include "reptilianne_gorgon.h"
 #include "red_dragon_archfiend.h"
 #include "reptilianne_scylla.h"
-#include "des_kangaroo.h"
 #include "riryoku.h"
 #include "effect_atk_scale.h"
 #include "effect_stat_delta.h"
@@ -566,14 +564,12 @@ void InitBoard__Replacement(void) {
   ClearElementalHeroWildedgeState();
   JenisLightswornMender_ClearTurnState();
   ClearChimeratechOverdragonState();
-  ClearHyperHammerheadPending();
   ClearNeoSpacianGrandMolePending();
   gPendingNeoSpacianGlowMossDraw = FALSE;
   gPendingNeoSpacianTwinkleMossDraw = FALSE;
   gPendingReptilianneGorgonZeroAtk = FALSE;
   ClearRedDragonArchfiendPending();
   ClearReptilianneScyllaPending();
-  ClearDesKangarooPending();
   ClearContinuousDestructionPunchPending();
   ClearAmazonessHeirloomPending();
   ClearCoffinSellerPending();

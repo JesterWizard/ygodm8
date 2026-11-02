@@ -165,7 +165,7 @@ class Pg18GeneratorAndEnumTests(unittest.TestCase):
 
     def test_event_enum_has_the_added_from_deck_event_before_count(self):
         header = _read(EFFECT_EVENTS_H)
-        self.assertIsNotNone(re.search(r"EFFECT_EVENT_ON_DRAW,.*?EFFECT_EVENT_ON_ADDED_FROM_DECK,\s*EFFECT_EVENT_COUNT", header, re.S))
+        self.assertIsNotNone(re.search(r"EFFECT_EVENT_ON_DRAW,.*?EFFECT_EVENT_ON_ADDED_FROM_DECK,[\s\S]*?EFFECT_EVENT_ON_BATTLED,[\s\S]*?EFFECT_EVENT_COUNT", header, re.S))
         self.assertLess(header.index("EFFECT_EVENT_ON_ADDED_FROM_DECK,"), header.index("EFFECT_EVENT_COUNT"))
 
     def test_generated_table_has_the_new_ops_and_rows(self):
@@ -206,7 +206,7 @@ class Pg18RamAndBackupTests(unittest.TestCase):
         for name in ("gEffectCountdownTurns", "gEffectCountdownOwners", "gEffectBattlePhaseEnded"):
             self.assertIn(f"AiSimEffectBackupOut(b, {'&' if name.endswith('Ended') else ''}{name}", backup)
             self.assertIn(f"AiSimEffectBackupIn(b, {'&' if name.endswith('Ended') else ''}{name}", backup)
-        self.assertIn("#define AI_SIM_EFFECT_BACKUP_BYTES 0x4A4", _read(AI_BACKUP_H))
+        self.assertIn("#define AI_SIM_EFFECT_BACKUP_BYTES 0x544", _read(AI_BACKUP_H))
 
     def test_no_c_file_hard_codes_the_addresses(self):
         for path in (BATTLE_PHASE_C, COUNTDOWN_C):

@@ -3705,6 +3705,31 @@ static const struct EffectScriptStep sPAINFUL_CHOICESteps[] __attribute__((secti
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
+static const struct EffectScriptStep sD_D_WARRIORSteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_BANISH, EFFECT_STEP_EVENT, 0, 1, 0, 0 },
+  { EFFECT_SCRIPT_SK_BANISH, EFFECT_STEP_THIS_CARD, 0, 1, 0, 0 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sDES_KANGAROOSteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_STEP_EVENT, 0, 1, 0, 0 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sHYPER_HAMMERHEADSteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_RETURN_TO_HAND, EFFECT_STEP_EVENT, 0, 1, 0, 0 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sHARPIE_LADY_3Steps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_BIND, EFFECT_STEP_EVENT, 0, EFFECT_BIND_UNTIL_OPP_NEXT_2_TURNS, 2, 0 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
 static const struct EffectScript sEffectScripts[] __attribute__((section(".text"))) = {
   {
     ONE_DAY_OF_PEACE,
@@ -9819,6 +9844,54 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     EFFECT_KIND_SPELL,
     ARRAY_COUNT(sPAINFUL_CHOICESteps),
     sPAINFUL_CHOICESteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+    0,
+    0,
+    0,
+  },
+  {
+    D_D_WARRIOR,
+    EFFECT_KIND_PERMANENT,
+    ARRAY_COUNT(sD_D_WARRIORSteps),
+    sD_D_WARRIORSteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+    0,
+    0,
+    0,
+  },
+  {
+    DES_KANGAROO,
+    EFFECT_KIND_PERMANENT,
+    ARRAY_COUNT(sDES_KANGAROOSteps),
+    sDES_KANGAROOSteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+    0,
+    0,
+    11,
+  },
+  {
+    HYPER_HAMMERHEAD,
+    EFFECT_KIND_PERMANENT,
+    ARRAY_COUNT(sHYPER_HAMMERHEADSteps),
+    sHYPER_HAMMERHEADSteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+    0,
+    0,
+    4,
+  },
+  {
+    HARPIE_LADY_3,
+    EFFECT_KIND_PERMANENT,
+    ARRAY_COUNT(sHARPIE_LADY_3Steps),
+    sHARPIE_LADY_3Steps,
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,

@@ -236,6 +236,7 @@ The duel retry offer (`PromptDuelRetry`) uses the same prompt, with "Retry duel?
 | `ON_ANY_SPELL` | Monster only | A Spell is activated by either duelist (`EFFECT_EVENT_ON_CARD_ACTIVATE`, `EFFECT_EVENT_ACTIVATE_SPELL`). Every face-up copy fires | `EffectCond_SkelAnySpell`: a face-up copy on either monster row (per copy), then the target gate (`SkelTargetGate`, [Target gate](#target-gate)) | 1 `TRIGGER ON_CARD_ACTIVATE`, per copy | only with `opt` |
 | `ON_BATTLE_DESTROYS` | Monster only | This card destroyed a monster by battle and survived (`EFFECT_EVENT_ON_BATTLE_DESTROYS`, the event's zone is this card). With `"battle_position": "DEFENSE"` (PG21, Andro Sphinx): only when the loser was in Defense Position | `EffectCond_SkelBattleDestroys`: the event names this card, and it is face-up, then (PG21) the loser's position when `battle_position` is set (`EFFECT_EVENT_BATTLE_LOSER_DEFENSE`, [Event position](#pg21-dice-timed-locks-and-the-turn-player)), then the target gate (`SkelTargetGate`, [Target gate](#target-gate)) | 1 `TRIGGER ON_BATTLE_DESTROYS` | only with `opt` |
 | `ON_BATTLE_DAMAGE` | Monster only | This card inflicted battle damage (`EFFECT_EVENT_ON_BATTLE_DAMAGE`, the event's zone is this card) | `EffectCond_SkelBattleDamage`: the event names this card, and it is face-up, then the target gate (`SkelTargetGate`, [Target gate](#target-gate)) | 1 `TRIGGER ON_BATTLE_DAMAGE` | only with `opt` |
+| `ON_BATTLED` | Monster only | After damage calculation, for each monster of a monster-against-monster battle that is still on the field (`EmitBattledEvents` in `battle_damage_hooks.c`, `EffectEvent_EmitBattled`, `EFFECT_EVENT_ON_BATTLED`). The other monster is the event card: `"target": "EVENT"` names it (its zone is NULL when the battle destroyed it). Row keys (PG23, [ON_BATTLED](#pg23-on_battled)) narrow it | `EffectCond_SkelBattled`: the surviving monster (the event's partner) is this card and face-up for effects, then the row's `self_attacked` / `self_defense` / `opp_not_destroyed` / `opp_atk_lt_self_def` bits against the event flags, then the target gate (`SkelTargetGate`, [Target gate](#target-gate)) | 1 `TRIGGER ON_BATTLED` | only with `opt` |
 | `ON_OPP_SUMMON` | Monster only | The opponent Normal or Special Summons a face-up monster (`EFFECT_EVENT_ON_SUMMON`, the summoner is the other duelist). The summoned monster is the `"target": "EVENT"` | `EffectCond_SkelOppSummon`: the summoned card is still in its zone and face-up, and a face-up copy of this card is on the other side (per copy), then the `summon_mode` check (if any), then the target gate (`SkelTargetGate`, [Target gate](#target-gate)) | 1 `TRIGGER ON_SUMMON`, per copy | only with `opt` |
 | `ON_MY_SUMMON` | Spell or Trap (kind SPELL or TRAP, `stays_on_field` required) | The controller of a face-up copy of the card summons a monster (`EFFECT_EVENT_ON_SUMMON`, the event's controller is the copy's side). `summon_mode` and `tributes_min` (the tribute record, [Tribute summon record](#tribute-summon-record-tributes-tributed_filter)) narrow it | `EffectCond_SkelMySummon`: the summoned monster is face-up for effects, then the `summon_mode` check, then `tributes_min` (the record holds at least that many units; 0 = any), then a face-up copy of this card in the summoner's backrow (per copy, `FaceUpZoneOnRow`), then the target gate (`SkelTargetGate`, [Target gate](#target-gate)). Imperial Order, World Suppression and the name lock refuse it, as for the other triggers | 1 `TRIGGER ON_SUMMON`, per copy (PG13: Precious Cards From Beyond; PG14: the default `SHOW_TEXT` runs. The popup waits for the player's A press before the draw, as for every trigger's SHOW_TEXT) | only with `opt` |
 | `TRAP_ON_ATTACK` | Trap only | An opponent's monster declares an attack (the attack window, `TrapWindow_IsTriggered`) | `EffectCond_SkeletonGate`, as ACTIVATE (targets are checked). Only a row with `SK_NEGATE_ATTACK` opens the window (and cancels the attack); other rows run after the attack goes on ([Attack window](#attack-window)) | 1 `ACTIVATE` with `EFFECT_FLAG_WINDOW_ATTACK` (and `EFFECT_FLAG_NEGATES_ATTACK` when it negates) | only with `opt` |
@@ -752,6 +753,29 @@ Why 64 bits and not a second word: agbcc compiles `unsigned long long` (checked 
 - **Leave handling.** `Effect_OnZoneLeave`, called from `ClearZone` (`code_803F02C_hooks.c`) before the zone is cleared. When the binder leaves, its slot is cleared. When the target leaves, every binding on it ends. A binder that has `destroy_self_when_target_leaves` (`EFFECT_BIND_DESTROY_SELF`) is destroyed with it, with `Duel_DestroyZone`. That destroy is skipped during the AI simulation.
 - **Binder destroyed when the bind fails.** `BindOneTarget` destroys the binder when the pick finds no monster or the cursor is cancelled (`DestroyUnboundBinder`). A face-up binder therefore always has a live binding.
 - **Targets.** `SK_BIND` may pick any monster of `who`, gods and face-down monsters included (the legacy Nightmare Wheel rule). Its gate counts the same set.
+
+### PG23: ON_BATTLED
+
+`ON_BATTLED` runs after damage calculation for each monster of a monster-against-monster battle (battle ids 1, 2 and 5) that is still on
+the field, once per survivor. The event (`EffectEvent_EmitBattled`, `battle_damage_hooks.c`, after the ON_BATTLE_DAMAGE events and before
+the duel can end) names the other monster as its event card (`cardId`, `zone`, `fixedRow` / `col`, `controller`, `param` = its battle
+ATK) and the survivor as its partner (`partnerRow` / `partnerCol`, read by `EffectEvent_BattledPartnerZone`). Flags:
+`EFFECT_EVENT_BATTLED_SELF_ATTACKED` (the survivor was the attacked monster), `..._SELF_DEFENSE` (in Defense Position at the battle),
+`..._OPP_DESTROYED` (the battle destroyed the other one), `..._OPP_ATK_LT_SELF_DEF` (its battle ATK is below this monster's battle DEF).
+
+Row keys, each true or left out (the summonMode bits `BATTLED_ROW_*` in `effect_skeleton_triggers.c`): `self_attacked`, `self_defense`,
+`opp_not_destroyed`, `opp_atk_lt_self_def`. A row with none of them runs for every such battle.
+
+Steps can name the event card: `"target": "EVENT"` on SK_DESTROY, SK_RETURN_TO_HAND, SK_BANISH and SK_BIND (`EventStep`). With the card gone from
+the field, SK_BANISH takes it from the top of its owner's Graveyard (the send the battle just made). `"this_card": true` on SK_BANISH
+banishes the owning monster (`EFFECT_STEP_THIS_CARD`, a0 bit 3).
+
+- `SK_BIND` with `"target": "EVENT"`, `"rules"` and `"until": "OPP_NEXT_2_TURNS"`: the event card (the other monster) gets the rules for
+  its controller's next two turns (`EffectBind_RecordMonsterLock`, `EFFECT_BIND_UNTIL_OPP_NEXT_2_TURNS`). It has no binder card, so it needs no
+  `stays_on_field` and no kind. The count is kept per fixed duelist and column in `gEffectMonsterLocks` (asm/ram_map_ewram.s). A lock recorded
+  in the controller's own turn counts three, otherwise two; each End Phase of the controller takes one off, so the controller's two next
+  turns are locked and the third is free. The lock ends when the monster leaves its cell. `EffectBind_ZoneHasRule` reads it (CANNOT_ATTACK
+  stops the attack), `EffectBind_HasMonsterTurnLock` tells the AI's attack priority that a lock exists.
 
 ### Continuous skeleton spells
 

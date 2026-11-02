@@ -16271,7 +16271,7 @@
         "pages": "At the end of the Damage Step, if an opponent's monster that battled this card is not destroyed: Return that opponent's monster to the hand."
       },
       "effect_texts": {
-        "popup_1": "If the opponent's monster this battled wasn't destroyed: return it to the hand."
+        "popup_1": "At the end of the Damage Step, if an opponent's monster that battled this card is not destroyed: Return that opponent's monster to the hand."
       }
     },
     {
@@ -16822,7 +16822,7 @@
       "attribute": "ATTRIBUTE_EARTH",
       "type": "TYPE_WARRIOR",
       "color": "EFFECT_CARD",
-      "monsterEffect": 168,
+      "monsterEffect": 0,
       "spellEffect": 2,
       "trapEffect": 0,
       "cost": 121,
@@ -16832,7 +16832,7 @@
         "pages": "After damage calculation, when this card battles a monster: Banish that monster, also banish this card."
       },
       "effect_texts": {
-        "popup_1": "After damage calculation, banish the battled monster and this card."
+        "popup_1": "After damage calculation, when this card battles a monster: Banish that monster, also banish this card."
       }
     },
     {
@@ -16899,7 +16899,7 @@
         "pages": "If the ATK of a monster that attacks this monster in Defense Position is lower than the DEF of this card, destroy the attacking monster. (Damage calculation is applied normally.)"
       },
       "effect_texts": {
-        "popup_1": "Destroy the attacking monster if its ATK is lower than this card's DEF."
+        "popup_1": "If the ATK of a monster that attacks this monster in Defense Position is lower than the DEF of this card, destroy the attacking monster. (Damage calculation is applied normally.)"
       }
     },
     {
@@ -18085,7 +18085,7 @@
         "pages": "(This card's name is always treated as Harpie Lady.) An opponent's monster that battles this card cannot declare an attack during your opponent's next 2 turns."
       },
       "effect_texts": {
-        "popup_1": "(This card's name is always treated as Harpie Lady.) An opponent's monster that battles this card cannot declare an attack during opponent's next 2 turns."
+        "popup_1": "(This card's name is always treated as Harpie Lady.) An opponent's monster that battles this card cannot declare an attack during your opponent's next 2 turns."
       }
     },
     {

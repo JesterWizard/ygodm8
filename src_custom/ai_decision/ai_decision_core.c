@@ -1,4 +1,5 @@
 #include "global.h"
+#include "effect_skeleton.h"
 #include "effect_global_rules.h"
 #include "common-chax.h"
 #include "ai_actions.h"
@@ -11,7 +12,6 @@
 #include "configs/runtime.h"
 #include "duel_helpers.h"
 #include "effect.h"
-#include "harpie_lady_3.h"
 
 extern u16 RandRangeU16(u16 min, u16 max);
 
@@ -449,8 +449,6 @@ static u8 AiDecision_ActionDealsFaceUpBattleDamage(
 
 static u8 AiDecision_AttackPriorityFixesNeeded(void)
 {
-  u8 i;
-
   if (!DebugRuleset_CanAttackThisTurn() || !OneAttackPerTurn_CanAttack()
       || HarpieLadyPhoenixFormation_CannotConductBattlePhase())
     return TRUE;
@@ -463,10 +461,9 @@ static u8 AiDecision_AttackPriorityFixesNeeded(void)
   if (gDuelAttackRestrictionsActive != 0)
     return TRUE;
 
-  for (i = 0; i < 10; i++) {
-    if (gHarpieLady3RestrictTurns[i] > 0)
-      return TRUE;
-  }
+  /* A monster attack lock of a turn count (SK_BIND "until": "OPP_NEXT_2_TURNS", Harpie Lady #3) also needs the fixes. */
+  if (EffectBind_HasMonsterTurnLock())
+    return TRUE;
 
   return FALSE;
 }

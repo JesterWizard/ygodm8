@@ -3169,18 +3169,83 @@ static u8 EventStepMatches(const struct EffectScriptStep *step, const struct Eff
   return SlotMatches(zone->id, zone, step->filter, run, flags);
 }
 
+/* ON_BATTLED (PG23): the event card left the field in the battle, so it is the top Graveyard entry of its owner (the send the
+ * battle just made, as ON_BATTLE_DESTROYS). Returns its Graveyard index, or -1. Only for an ON_BATTLED run whose event zone is NULL. */
+static s16 BattledEventCardGraveyardIndex(const struct EffectScriptStep *step, const struct EffectRunCtx *run)
+{
+  u8 fixedDuelist;
+  u8 count;
+
+  if (run == NULL || !run->eventBattled || run->eventZone != NULL || run->eventCardId == CARD_NONE)
+    return -1;
+  if (!IsValidTurnDuelist(run->eventDuelist))
+    return -1;
+  fixedDuelist = FixedOf(run->eventDuelist);
+  count = GraveyardExpand_GetCount(fixedDuelist);
+  if (count == 0 || GraveyardExpand_GetCardAt(fixedDuelist, count - 1) != run->eventCardId)
+    return -1;
+  if (!SlotMatches(run->eventCardId, NULL, step->filter, run, SK_FLAG_SKIP_GODS))
+    return -1;
+  return (s16)(count - 1);
+}
+
+/* SK_BANISH "target": "EVENT" with the event card in its Graveyard (ON_BATTLED after a battle destroyed it): banished from there. */
+static enum DuelActionResult BanishBattledEventCardFromGraveyard(const struct EffectScriptStep *step,
+                                                                  const struct EffectRunCtx *run)
+{
+  s16 index = BattledEventCardGraveyardIndex(step, run);
+  struct EffectLastCard snap;
+  u8 fixedDuelist;
+
+  if (index < 0 || GraveyardBanishBlocked())
+    return DUEL_ACTION_NO_TARGET;
+  if (gAiSimInBatch)
+    return DUEL_ACTION_OK;
+  fixedDuelist = FixedOf(run->eventDuelist);
+  EffectLastCard_Set(&snap, run->eventCardId, fixedDuelist);
+  if (Duel_BanishGraveyardAtFixed(fixedDuelist, (u8)index) == CARD_NONE)
+    return DUEL_ACTION_NO_TARGET;
+  NoteLastCard(run, &snap);
+  NotePriorMoved(run, run->eventDuelist);
+  return DUEL_ACTION_OK;
+}
+
 static u8 EventStepHasTarget(const struct EffectScriptStep *step, const struct EffectRunCtx *run)
 {
   switch (step->op) {
   case EFFECT_SCRIPT_SK_DESTROY:
   case EFFECT_SCRIPT_SK_RETURN_TO_HAND:
-  case EFFECT_SCRIPT_SK_BANISH:
     return EventStepMatches(step, run, SK_FLAG_SKIP_GODS);
+  case EFFECT_SCRIPT_SK_BANISH:
+    if (EventStepMatches(step, run, SK_FLAG_SKIP_GODS))
+      return TRUE;
+    return BattledEventCardGraveyardIndex(step, run) >= 0;
   case EFFECT_SCRIPT_SK_STAGE:
+  case EFFECT_SCRIPT_SK_BIND:
     return EventStepMatches(step, run, 0);
   default:
     return FALSE;
   }
+}
+
+/* SK_BANISH "this_card": true (a0 has EFFECT_STEP_THIS_CARD, PG23, D.D. Warrior): the owning monster banishes itself, when it is still
+ * the card on the field (run->source, face-up for effects). Acts as the card's own zone for LAST CARD and PRIOR COUNT. */
+static enum DuelActionResult ThisCardStep(const struct EffectScriptStep *step, const struct EffectRunCtx *run)
+{
+  struct DuelCard *zone = run->source;
+
+  if (step->op != EFFECT_SCRIPT_SK_BANISH)
+    return DUEL_ACTION_INVALID;
+  if (zone == NULL || zone->id == CARD_NONE || zone->id != run->cardId || !EffectZone_IsFaceUpForEffects(zone))
+    return DUEL_ACTION_NO_TARGET;
+  return ActOnFieldZoneNoting(SK_ACT_BANISH, run->controller, zone, run);
+}
+
+static u8 ThisCardStepHasTarget(const struct EffectRunCtx *run)
+{
+  struct DuelCard *zone = run->source;
+
+  return zone != NULL && zone->id != CARD_NONE && zone->id == run->cardId && EffectZone_IsFaceUpForEffects(zone);
 }
 
 /* Runs an EVENT step (a0 has EFFECT_STEP_EVENT). The acting duelist is the event's (the summoner, for ON_OPP_SUMMON), so
@@ -3192,10 +3257,21 @@ static enum DuelActionResult EventStep(const struct EffectScriptStep *step, cons
 
   if (!IsValidTurnDuelist(run->eventDuelist))
     return DUEL_ACTION_INVALID;
-  if (zone == NULL)
+  if (zone == NULL) {
+    if (step->op == EFFECT_SCRIPT_SK_BANISH)
+      return BanishBattledEventCardFromGraveyard(step, run);
     return DUEL_ACTION_NO_TARGET;
+  }
 
   switch (step->op) {
+  case EFFECT_SCRIPT_SK_BIND:
+    /* ON_BATTLED (Harpie Lady #3): the event card cannot have the rules for its controller's next two turns. The binder is the
+     * owning monster (run->source), not a backrow card, so the lock is a monster lock (EffectBind_RecordMonsterLock). */
+    if (!EventStepMatches(step, run, 0))
+      return DUEL_ACTION_NO_TARGET;
+    if (!EffectBind_RecordMonsterLock(zone, EffectStep_RuleMask(step), step->a2))
+      return DUEL_ACTION_NO_TARGET;
+    return DUEL_ACTION_OK;
   case EFFECT_SCRIPT_SK_DESTROY:
   case EFFECT_SCRIPT_SK_RETURN_TO_HAND:
   case EFFECT_SCRIPT_SK_BANISH:
@@ -3550,6 +3626,8 @@ u8 EffectSkeleton_StepHasTargetAfter(const struct EffectScriptStep *step, const 
 
   if (plain.a0 & EFFECT_STEP_ATTACKER)
     return AttackerStepHasTarget(&plain, run);
+  if (plain.a0 & EFFECT_STEP_THIS_CARD)
+    return ThisCardStepHasTarget(run);
   if (plain.a0 & EFFECT_STEP_EVENT)
     return EventStepHasTarget(&plain, run);
 
@@ -4030,6 +4108,8 @@ static enum DuelActionResult RunStepBody(const struct EffectScriptStep *step, co
 
   if (step->a0 & EFFECT_STEP_ATTACKER)
     return AttackerStep(step, run);
+  if (step->a0 & EFFECT_STEP_THIS_CARD)
+    return ThisCardStep(step, run);
   if (step->a0 & EFFECT_STEP_EVENT)
     return EventStep(step, run);
 
@@ -4332,6 +4412,7 @@ u8 EffectFilter_MatchCardOwnedBy(u8 filterIndex, u16 cardId, const struct DuelCa
   run.eventCardId = CARD_NONE;
   run.eventDuelist = 0xFF;
   run.eventParam = 0;
+  run.eventBattled = FALSE;
   run.summonFixed = 0xFF;
   run.last = NULL;
   run.prior = NULL;

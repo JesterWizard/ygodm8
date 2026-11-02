@@ -8092,6 +8092,58 @@
         "cards_converted": [
           "ANDRO_SPHINX"
         ]
+      },
+      {
+        "block": "TRIG_ON_BATTLED",
+        "commit": "PG23",
+        "cards_converted": [
+          "D_D_WARRIOR",
+          "DES_KANGAROO",
+          "HYPER_HAMMERHEAD",
+          "HARPIE_LADY_3"
+        ]
+      },
+      {
+        "block": "TRIG_AFTER_BATTLE",
+        "commit": "PG23",
+        "cards_converted": [
+          "D_D_WARRIOR"
+        ]
+      },
+      {
+        "block": "ON_ATTACKED_TARGET_ATTACKER",
+        "commit": "PG23",
+        "cards_converted": [
+          "DES_KANGAROO"
+        ]
+      },
+      {
+        "block": "REQUIRE_ATTACKER_ATK_LT_SELF_DEF",
+        "commit": "PG23",
+        "cards_converted": [
+          "DES_KANGAROO"
+        ]
+      },
+      {
+        "block": "BATTLED_AFTER_DAMAGE_EITHER_SIDE",
+        "commit": "PG23",
+        "cards_converted": [
+          "HYPER_HAMMERHEAD"
+        ]
+      },
+      {
+        "block": "ATTACKER_TARGET_ON_ATTACKED",
+        "commit": "PG23",
+        "cards_converted": [
+          "HYPER_HAMMERHEAD"
+        ]
+      },
+      {
+        "block": "ATTACK_LOCK_TURNS",
+        "commit": "PG23",
+        "cards_converted": [
+          "HARPIE_LADY_3"
+        ]
       }
     ],
     "converted": [

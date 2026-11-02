@@ -96,6 +96,7 @@ GATED_TRIGGERS = {"ON_SUMMON", "ON_STANDBY", "ON_END_PHASE", "ON_BATTLE_DESTROYS
                   "ON_OPP_SUMMON", "ON_MY_SUMMON", "ON_OPP_ACTIVATE", "ON_DESTROYED", "ON_BATTLE_DESTROYED",
                   "ON_ATTACK_DECLARED", "ON_ATTACKED", "ON_FLIP",  # S6b: the attack triggers are gated too; S7b: ON_FLIP
                   "ON_LP_GAIN", "ON_EFFECT_DAMAGE", "ON_ADDED_TO_HAND_FROM_DECK",  # PG18: Watapon's hand row
+                  "ON_BATTLED",  # PG23: the surviving monster's battle (D.D. Warrior, Des Kangaroo, Hyper Hammerhead, Harpie Lady #3)
                   # LPG1: the LP triggers (the face-up monster or Spell guard)
                   "ON_SENT_TO_GY",  # STG1: the card's own send (the target gate)
                   "GY_STANDBY", "GY_END_PHASE"}  # GY1: the Graveyard turn triggers (the target gate, per copy)

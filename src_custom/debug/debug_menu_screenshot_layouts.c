@@ -3959,3 +3959,109 @@ const struct TimedDuelLayout sScreenshotLayout_PG21AndroAttack APPEND_RODATA = {
   0,
   CARD_NONE,
 };
+
+/* PG23 D.D. Warrior: your D.D. Warrior (1200 / 1000, Attack Position) and the AI's Kuriboh (300 / 200, Attack Position).
+ * Inputs: attack the Kuriboh. Expect: it is destroyed; after damage calculation both monsters are banished (the Graveyard's top
+ * entry is banished too, so the Graveyard is empty). */
+const struct TimedDuelLayout sScreenshotLayout_PG23DDWarrior APPEND_RODATA = {
+  {
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_ATK(KURIBOH), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_ATK(D_D_WARRIOR), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  999,
+  0,
+  CARD_NONE,
+};
+
+/* PG23 Des Kangaroo: your Des Kangaroo (1500 / 1700, face-down in Defense Position) and the AI's Kuriboh (300 / 200, Attack Position).
+ * Inputs: the AI's turn; the Kuriboh attacks the set Kangaroo. Expect: the Kangaroo's effect destroys the attacking Kuriboh (its ATK 300
+ * is below the Kangaroo's DEF 1700); the Kangaroo stays. Attributes: SHADOW against DARK (no matrix advantage). */
+const struct TimedDuelLayout sScreenshotLayout_PG23DesKangaroo APPEND_RODATA = {
+  {
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_ATK(KURIBOH), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_SET_DEF(DES_KANGAROO), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  999,
+  0,
+  CARD_NONE,
+};
+
+/* PG23 Hyper Hammerhead: your Hyper Hammerhead (1500 / 1200, face-down in Defense Position) and the AI's Kuriboh (300 / 200, Attack
+ * Position). Inputs: the AI's turn; the Kuriboh attacks the set Hammerhead. Expect: the Kuriboh survives (300 < 1200) and, at the end of
+ * the Damage Step, returns to the AI's hand (the AI's hand gains one card; its row loses the Kuriboh). Attributes: EARTH against DARK. */
+const struct TimedDuelLayout sScreenshotLayout_PG23HyperHammerhead APPEND_RODATA = {
+  {
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_ATK(KURIBOH), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_SET_DEF(HYPER_HAMMERHEAD), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  999,
+  0,
+  CARD_NONE,
+};
+
+/* PG23 Harpie Lady #3: your Harpie Lady 3 (1300 / 1400, face-down in Defense Position) and the AI's Kuriboh (300 / 200, Attack
+ * Position). Inputs: the AI's turn; the Kuriboh attacks the set Harpie. Expect: the Kuriboh survives (300 < 1400) and cannot attack during
+ * the AI's next two turns (gEffectMonsterLocks: 2 after its first turn, 1 after the next, cleared after the one after that). Attributes: WIND
+ * against DARK. */
+const struct TimedDuelLayout sScreenshotLayout_PG23HarpieLady3 APPEND_RODATA = {
+  {
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_ATK(KURIBOH), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_SET_DEF(HARPIE_LADY_3), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  999,
+  0,
+  CARD_NONE,
+};
+
