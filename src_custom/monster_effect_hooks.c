@@ -893,9 +893,6 @@ unsigned char CanActivateMonsterEffect(void) {
       case MONSTER_EFFECT_MAGICAL_MERCHANT:
         canActivate = CanActivateMagicalMerchant();
         break;
-      case MONSTER_EFFECT_SASUKE_SAMURAI_2:
-        canActivate = CanActivateSasukeSamurai2();
-        break;
       case MONSTER_EFFECT_JOWLS_OF_DARK_DEMISE:
         canActivate = CanActivateJowlsOfDarkDemise();
         break;
@@ -1094,16 +1091,6 @@ static void ActivateMonsterEffectBody(struct DuelCard *zone)
 
   if (gCardInfo.monsterEffect == MONSTER_EFFECT_MAGICAL_MERCHANT) {
     ActivateMagicalMerchantEffect();
-    return;
-  }
-
-  if (gCardInfo.monsterEffect == MONSTER_EFFECT_SASUKE_SAMURAI_2) {
-    ActivateSasukeSamurai2Effect();
-    return;
-  }
-
-  if (gCardInfo.monsterEffect == MONSTER_EFFECT_DICE_JAR) {
-    ActivateDiceJarEffect();
     return;
   }
 
@@ -1567,7 +1554,6 @@ void MonsterActionMenu__Replacement(void) {
           || zone->id == DIVINE_SERPENT_GEH
           || zone->id == GUARDIAN_DREADSCYTHE
           || effectCardId != zone->id
-          || SasukeSamurai2_AllowsFaceUpEffectActivation(effectCardId)
           || Effect_HasCardKind(effectCardId, EFFECT_KIND_ACTIVATED)) {
         gMonEffect.id = effectCardId;
         SetCardInfo(gMonEffect.id);

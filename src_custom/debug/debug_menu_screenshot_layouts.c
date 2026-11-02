@@ -3804,3 +3804,158 @@ const struct TimedDuelLayout sScreenshotLayout_PG20PainfulChoice APPEND_RODATA =
   2,
   CARD_NONE,
 };
+
+/* PG21 GracefulDice: two face-up monsters of yours (Dark Magician 2500 / 2100, Mystical Elf 800 / 2000) and Graceful Dice in hand.
+ * Inputs: A on Graceful Dice, Activate. Expect: each monster +roll x 100 ATK and DEF (gEffectEotAtkDelta / gEffectEotDefDelta), gone after the turn boundary. */
+const struct TimedDuelLayout sScreenshotLayout_PG21GracefulDice APPEND_RODATA = {
+  {
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_ATK(DARK_MAGICIAN), TD_ATK(MYSTICAL_ELF), TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_FACEUP(GRACEFUL_DICE), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  999,
+  0,
+  CARD_NONE,
+};
+
+/* PG21 DiceJar: your face-down Dice Jar (Defense Position) and the AI's Dark Magician (Attack Position, 2500).
+ * Inputs: end your turn; the AI attacks the Set Dice Jar, which flips (ON_FLIP). Expect: both roll (ties again); the loser takes the
+ * winner's roll x 500, or 6000 when the winner rolled a 6; the Dark Magician then destroys the flipped Dice Jar (no battle damage). */
+const struct TimedDuelLayout sScreenshotLayout_PG21DiceJar APPEND_RODATA = {
+  {
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_ATK(DARK_MAGICIAN), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_SET_DEF(DICE_JAR), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  999,
+  0,
+  CARD_NONE,
+};
+
+/* PG21 Ectoplasmer: Ectoplasmer in your hand, your Dark Magician (2500) and the AI's Kuriboh (300, Defense Position).
+ * Inputs: activate Ectoplasmer on turn 1 (it is then face-up), end your turn: pick the Dark Magician for the tribute (you tribute it, the AI
+ * takes 1250); the AI's End Phase: it tributes Kuriboh, you take 150. The layout starts without Ectoplasmer on the field, so the duel's first
+ * turn boundary (which has no End Phase) does not fire it. */
+const struct TimedDuelLayout sScreenshotLayout_PG21Ectoplasmer APPEND_RODATA = {
+  {
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_DEF(KURIBOH), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_ATK(DARK_MAGICIAN), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_FACEUP(ECTOPLASMER), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  999,
+  0,
+  CARD_NONE,
+};
+
+/* PG21 Sasuke Samurai #2: your Sasuke (200 / 300, Defense Position so the AI's summons cannot kill it) and Dark Magician (2500, the attacker),
+ * and the AI's Mirror Force set in its Spell & Trap row. Turn 1 is your first turn (no attacks): end it, then on turn 2 pay Sasuke's
+ * Effect (800), and attack the AI with the Dark Magician. Expect: Mirror Force does not activate; the AI takes 2500 (no monster to stop it).
+ * gEffectTimedRuleLocks holds NO_SPELLS | NO_TRAPS until the turn boundary, then 0. */
+const struct TimedDuelLayout sScreenshotLayout_PG21Sasuke APPEND_RODATA = {
+  {
+      { TD_SET(MIRROR_FORCE), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_DEF(SASUKE_SAMURAI_2), TD_ATK(DARK_MAGICIAN), TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  999,
+  0,
+  CARD_NONE,
+};
+
+/* PG21 Andro Sphinx: your Andro Sphinx (3000 / 2500, Attack Position) and the AI's Dark Magician in Defense Position (2100 DEF).
+ * Inputs: attack the Dark Magician. Expect: it is destroyed and the AI loses half its ATK (1250). */
+const struct TimedDuelLayout sScreenshotLayout_PG21AndroDefense APPEND_RODATA = {
+  {
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_DEF(DARK_MAGICIAN), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_ATK(ANDRO_SPHINX), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  999,
+  0,
+  CARD_NONE,
+};
+
+/* PG21 Andro Sphinx (attack): your Andro Sphinx (3000 / 2500) and the AI's Kuriboh (300 / 200) in Attack Position.
+ * Inputs: attack the Kuriboh. Expect: it is destroyed and the AI takes no burn (LP unchanged apart from nothing). */
+const struct TimedDuelLayout sScreenshotLayout_PG21AndroAttack APPEND_RODATA = {
+  {
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_ATK(KURIBOH), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_ATK(ANDRO_SPHINX), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  999,
+  0,
+  CARD_NONE,
+};

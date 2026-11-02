@@ -212,3 +212,10 @@ static const u8 sShot_Title_PG20RoyalTributeSet[] APPEND_RODATA = "PG20 Royal Tr
 static const u8 sShot_Title_PG20DustTornado[] APPEND_RODATA = "PG20 Dust Tornado: opponent Spell/Trap destroyed, then a Spell set from hand";
 static const u8 sShot_Title_PG20Exchange[] APPEND_RODATA = "PG20 Exchange: one card swapped each way";
 static const u8 sShot_Title_PG20PainfulChoice[] APPEND_RODATA = "PG20 Painful Choice: five Deck cards, one to hand, four to the Graveyard";
+
+static const u8 sShot_Title_PG21GracefulDice[] APPEND_RODATA = "PG21 Graceful Dice: two monsters +roll x100 ATK/DEF until end of turn";
+static const u8 sShot_Title_PG21DiceJar[] APPEND_RODATA = "PG21 Dice Jar: flipped, both roll, loser takes the damage";
+static const u8 sShot_Title_PG21Ectoplasmer[] APPEND_RODATA = "PG21 Ectoplasmer: End Phase tribute on each side";
+static const u8 sShot_Title_PG21Sasuke[] APPEND_RODATA = "PG21 Sasuke Samurai #2: pay 800, Spells and Traps locked";
+static const u8 sShot_Title_PG21AndroDefense[] APPEND_RODATA = "PG21 Andro Sphinx: destroys a Defense monster, burn half its ATK";
+static const u8 sShot_Title_PG21AndroAttack[] APPEND_RODATA = "PG21 Andro Sphinx: destroys an Attack monster, no burn";

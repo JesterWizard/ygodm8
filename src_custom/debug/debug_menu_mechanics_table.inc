@@ -282,3 +282,15 @@
                            sShot_Title_PG20PainfulChoice, NULL, NULL, CARD_NONE)
   MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG20RoyalTributeSet, DUELIST_TRISTAN_092,
                            sShot_Title_PG20RoyalTributeSet, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG21GracefulDice, DUELIST_TRISTAN_092,
+                           sShot_Title_PG21GracefulDice, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG21DiceJar, DUELIST_TRISTAN_092,
+                           sShot_Title_PG21DiceJar, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG21Ectoplasmer, DUELIST_TRISTAN_092,
+                           sShot_Title_PG21Ectoplasmer, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG21Sasuke, DUELIST_TRISTAN_092,
+                           sShot_Title_PG21Sasuke, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG21AndroDefense, DUELIST_TRISTAN_092,
+                           sShot_Title_PG21AndroDefense, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG21AndroAttack, DUELIST_TRISTAN_092,
+                           sShot_Title_PG21AndroAttack, NULL, NULL, CARD_NONE)

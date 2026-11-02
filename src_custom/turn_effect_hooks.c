@@ -25,7 +25,6 @@
 #include "contact_fusion_end_phase.h"
 #include "weapon_change.h"
 #include "cyber_barrier_dragon.h"
-#include "ectoplasmer.h"
 #include "future_fusion.h"
 #include "cybernetic_zone.h"
 #include "different_dimension_capsule.h"
@@ -415,10 +414,8 @@ void TryActivatingTurnEffects__Replacement(void) {
   DestroyKarateManAtEndOfTurn();
   EffectSkeleton_RunDelayedDestroys();
   EffectSkeleton_RunControlReturns();
-  SasukeSamurai2_ClearInactiveBackrowTrapBlock();
   if (IsDuelOver() == 1)
     return;
-  TryApplyEctoplasmerEndPhaseEffect();
   ClearGladiatorBeastBattledMarks();
   if (IsDuelOver() == 1)
     return;

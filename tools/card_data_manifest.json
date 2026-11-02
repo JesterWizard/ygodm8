@@ -16315,7 +16315,7 @@
         "pages": "Roll a six-sided die. All monsters you currently control gain ATK/DEF equal to the result x 100, until the end of this turn."
       },
       "effect_texts": {
-        "popup_1": "Roll 1 die. Your monsters with 500 or less ATK are multiplied by the roll until end of turn."
+        "popup_1": "Roll a six-sided die. All monsters you currently control gain ATK/DEF equal to the result x 100, until the end of this turn."
       }
     },
     {
@@ -16639,7 +16639,7 @@
       "attribute": "ATTRIBUTE_WIND",
       "type": "TYPE_WARRIOR",
       "color": "EFFECT_CARD",
-      "monsterEffect": "MONSTER_EFFECT_SASUKE_SAMURAI_2",
+      "monsterEffect": 0,
       "spellEffect": 2,
       "trapEffect": 0,
       "cost": 150,
@@ -16649,10 +16649,7 @@
         "pages": "Once per turn, during your Main Phase, you can pay 800 Life Points. If you do this, until the End Phase, Spell and Trap Cards cannot be activated."
       },
       "effect_texts": {
-        "popup_1": [
-          "Pay 800 Life Points. Until the End Phase,.",
-          "your opponent's Trap Cards cannot be activated."
-        ]
+        "popup_1": "Once per turn, during your Main Phase, you can pay 800 Life Points. If you do this, until the End Phase, Spell and Trap Cards cannot be activated."
       },
       "lock_after_activation": false,
       "effect_usage": "once_per_turn"
@@ -17002,7 +16999,7 @@
       "attribute": "ATTRIBUTE_LIGHT",
       "type": "TYPE_ROCK",
       "color": "EFFECT_CARD",
-      "monsterEffect": "MONSTER_EFFECT_DICE_JAR",
+      "monsterEffect": 0,
       "spellEffect": 2,
       "trapEffect": 0,
       "cost": 15,
@@ -17012,7 +17009,7 @@
         "pages": "FLIP: Both players roll a six-sided die. The player with the lower result takes damage equal to their opponent's roll x 500. However, if the winner rolled a 6, the loser takes 6000 damage. If the rolls are the same, both players roll again."
       },
       "effect_texts": {
-        "popup_1": "Both players roll a die. The lower roll takes damage from the winner's roll."
+        "popup_1": "FLIP: Both players roll a six-sided die. The player with the lower result takes damage equal to their opponent's roll x 500. However, if the winner rolled a 6, the loser takes 6000 damage. If the rolls are the same, both players roll again."
       }
     },
     {
@@ -17613,7 +17610,7 @@
         "pages": "Once per turn, during each player's End Phase: The turn player must Tribute 1 face-up monster, and if they do, inflict damage to their opponent equal to half the original ATK of the Tributed monster."
       },
       "effect_texts": {
-        "popup_1": "The current player must tribute 1 face-up monster to inflict half its original ATK as damage."
+        "popup_1": "Once per turn, during each player's End Phase: The turn player must Tribute 1 face-up monster, and if they do, inflict damage to their opponent equal to half the original ATK of the Tributed monster."
       }
     },
     {
@@ -20697,7 +20694,7 @@
         "pages": "You can pay 500 Life Points to Special Summon this card when Pyramid of Light is on the field. This card cannot attack during the turn that it is Normal Summoned or Special Summoned. This card cannot be Special Summoned from the Graveyard. If this card destroys a Defense Position monster as a result of battle, inflict damage to your opponent's Life Points equal to half of the ATK of the destroyed monster."
       },
       "effect_texts": {
-        "popup_1": "You can pay 500 Life Points to Special Summon this card when Pyramid of Light is on the field.",
+        "popup_1": "You can pay 500 Life Points to Special Summon this card when Pyramid of Light is on the field. This card cannot attack during the turn that it is Normal Summoned or Special Summoned. This card cannot be Special Summoned from the Graveyard. If this card destroys a Defense Position monster as a result of battle, inflict damage to your opponent's Life Points equal to half of the ATK of the destroyed monster.",
         "popup_2": "This card cannot attack during the turn that it is Normal Summoned or Special Summoned.",
         "popup_3": "If this card destroys a Defense Position monster as a result of battle, inflict damage to your opponent's Life Points equal to half of the ATK of the destroyed monster."
       }

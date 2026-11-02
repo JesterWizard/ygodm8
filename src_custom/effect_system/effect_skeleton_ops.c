@@ -121,6 +121,20 @@ static u8 WhoCount(u8 who)
   return who == EFFECT_WHO_BOTH ? 2 : 1;
 }
 
+/* PG21: the turn-ending duelist and its opponent (EFFECT_WHO_TURN_PLAYER / OPP_OF_TURN_PLAYER, ON_END_PHASE "turn": "BOTH" rows
+ * only, see the generator). At the turn boundary the new turn player is ACTIVE_DUELIST, so the duelist whose turn just ended is
+ * INACTIVE_DUELIST. Both are single duelists. */
+static u8 IsTurnPlayerWho(u8 who)
+{
+  return who == EFFECT_WHO_TURN_PLAYER || who == EFFECT_WHO_OPP_OF_TURN_PLAYER;
+}
+
+/* A who value a step may hold: the three duelist values, or the two turn-player values. */
+static u8 WhoInRange(u8 who)
+{
+  return who <= EFFECT_WHO_BOTH || IsTurnPlayerWho(who);
+}
+
 /* who SELF = controller, OPP = other duelist, BOTH = controller (index 0), then other. */
 static u8 WhoDuelistAt(u8 who, u8 index, u8 controller)
 {
@@ -128,6 +142,10 @@ static u8 WhoDuelistAt(u8 who, u8 index, u8 controller)
     return controller;
   if (who == EFFECT_WHO_OPP)
     return OtherDuelist(controller);
+  if (who == EFFECT_WHO_TURN_PLAYER)
+    return INACTIVE_DUELIST;
+  if (who == EFFECT_WHO_OPP_OF_TURN_PLAYER)
+    return ACTIVE_DUELIST;
   return index == 0 ? controller : OtherDuelist(controller);
 }
 
@@ -1130,6 +1148,20 @@ static enum DuelActionResult ChangeLpAttacker(u8 duelist, const struct EffectScr
   return Duel_ChangeLp(duelist, amount, TRUE);
 }
 
+/* a1 = EFFECT_LP_DIE (PG21): amount = s0 (sign * mul) * the run's die result (SK_ROLL_DIE). No roll is NO_TARGET. */
+static enum DuelActionResult ChangeLpDie(u8 duelist, const struct EffectScriptStep *step,
+                                         const struct EffectRunCtx *run)
+{
+  s32 amount;
+
+  if (run->die == NULL || *run->die == 0)
+    return DUEL_ACTION_NO_TARGET;
+  amount = (s32)step->s0 * (s32)*run->die;
+  if (amount == 0)
+    return DUEL_ACTION_NO_TARGET;
+  return Duel_ChangeLp(duelist, amount, TRUE);
+}
+
 /* a1 = EFFECT_LP_EVENT (SK_CHANGE_LP, ON_LP_GAIN / ON_EFFECT_DAMAGE): amount = s0 (sign * mul) * the event's LP change. No
  * event amount (eventParam 0) or a zero amount is NO_TARGET. */
 static enum DuelActionResult ChangeLpEvent(u8 duelist, const struct EffectScriptStep *step,
@@ -1166,6 +1198,8 @@ static enum DuelActionResult ChangeLpFor(u8 duelist, const struct EffectScriptSt
     return ChangeLpAttacker(duelist, step, run);
   if (step->a1 == EFFECT_LP_EVENT)
     return ChangeLpEvent(duelist, step, run);
+  if (step->a1 == EFFECT_LP_DIE)
+    return ChangeLpDie(duelist, step, run);
   return Duel_ChangeLp(duelist, step->s0, TRUE);
 }
 
@@ -1418,7 +1452,7 @@ static struct DuelCard *AutoTributeZone(const struct EffectScriptStep *step, con
   u8 m;
   u8 j;
 
-  m = BuildPicks(run->controller, EFFECT_ZONE_MONSTERS, picks);
+  m = BuildPicks(WhoDuelistAt(step->a0, 0, run->controller), EFFECT_ZONE_MONSTERS, picks);
   for (j = 0; j < m; j++) {
     zone = picks[j].zone;
     if (!SlotMatches(zone->id, zone, step->filter, run, SK_FLAG_SKIP_GODS))
@@ -1435,6 +1469,22 @@ static enum DuelActionResult PickFieldAndActOne(u8 act, u8 zoneKind,
                                                 const struct EffectScriptStep *step,
                                                 const struct EffectRunCtx *run);
 
+/* PG21: a tribute by a turn-player who (Ectoplasmer) notes the tributed monster as LAST CARD (its base ATK is the original ATK), so
+ * a later SK_CHANGE_LP "amount" LAST_CARD can use it. The other tributes note nothing (a tribute is a cost, see ActOnFieldZoneNoting). */
+static enum DuelActionResult TributeNotingLastCard(u8 duelist, struct DuelCard *zone, const struct EffectRunCtx *run)
+{
+  struct EffectLastCard snap;
+  enum DuelActionResult result;
+
+  EffectLastCard_Set(&snap, zone->id, FixedOf(duelist));
+  result = ActOnFieldZone(SK_ACT_TRIBUTE, duelist, zone);
+  if (result == DUEL_ACTION_OK) {
+    NoteLastCard(run, &snap);
+    NotePriorMoved(run, duelist);
+  }
+  return result;
+}
+
 /* SK_TRIBUTE: one monster of the controller is sent to the graveyard. Pick: the cursor (PickFieldAndActOne), else the
  * automatic choice. A cancelled pick returns DUEL_ACTION_CANCELLED through PickFieldAndActOne. */
 static enum DuelActionResult TributeOne(const struct EffectScriptStep *step, const struct EffectRunCtx *run,
@@ -1442,18 +1492,28 @@ static enum DuelActionResult TributeOne(const struct EffectScriptStep *step, con
 {
   struct DuelCard *zone;
   enum DuelActionResult result;
+  u8 duelist;
 
   if (Effect_GlobalRuleActive(EFFECT_RULE_NO_TRIBUTES))
     return DUEL_ACTION_BLOCKED;
-  if (askPlayer)
-    return PickFieldAndActOne(SK_ACT_TRIBUTE, EFFECT_ZONE_MONSTERS, step, run);
+  if (askPlayer) {
+    result = PickFieldAndActOne(SK_ACT_TRIBUTE, EFFECT_ZONE_MONSTERS, step, run);
+    /* PG21: the turn-player tribute is mandatory ("the turn player must Tribute 1 face-up monster"), so a cancelled cursor
+     * re-opens the pick, as the picker OPP discard does (ba0f53d). Only a duel end stops it. */
+    while (result == DUEL_ACTION_CANCELLED && IsTurnPlayerWho(step->a0) && IsDuelOver() != TRUE)
+      result = PickFieldAndActOne(SK_ACT_TRIBUTE, EFFECT_ZONE_MONSTERS, step, run);
+    return result;
+  }
 
+  duelist = WhoDuelistAt(step->a0, 0, run->controller);
   zone = AutoTributeZone(step, run);
   if (zone == NULL)
     return DUEL_ACTION_NO_TARGET;
-  result = ActOnFieldZone(SK_ACT_TRIBUTE, run->controller, zone);
+  if (IsTurnPlayerWho(step->a0))
+    return TributeNotingLastCard(duelist, zone, run);
+  result = ActOnFieldZone(SK_ACT_TRIBUTE, duelist, zone);
   if (result == DUEL_ACTION_OK)
-    NotePriorMoved(run, run->controller);
+    NotePriorMoved(run, duelist);
   return result;
 }
 
@@ -1810,9 +1870,15 @@ static enum DuelActionResult ReturnHandToDeckPick(const struct EffectScriptStep 
  * controller's hand, so they read the same zones on either turn. */
 static u8 ShouldAskPlayer(const struct EffectScriptStep *step, const struct EffectRunCtx *run)
 {
+  u8 duelist = run->controller;
+
   if (!(step->a1 & EFFECT_STEP_PICK))
     return FALSE;
-  if (FixedOf(run->controller) != DUEL_PLAYER)
+  /* PG21: a turn-player pick (Ectoplasmer's tribute) asks the player when the turn-ending duelist is the human, as the legacy
+   * End Phase did; the AI's own turn-player tribute is automatic. */
+  if (IsTurnPlayerWho(step->a0))
+    duelist = WhoDuelistAt(step->a0, 0, run->controller);
+  if (FixedOf(duelist) != DUEL_PLAYER)
     return FALSE;
   return !gHideEffectText;
 }
@@ -1896,6 +1962,9 @@ static enum DuelActionResult ActOnChosenZone(u8 act, const struct EffectScriptSt
     return BindNotingLastCard(step, run, zone);
   if (act == SK_ACT_EQUIP)
     return EffectSkeleton_EquipTarget(step, run, zone);
+  /* PG21: the turn-player tribute (Ectoplasmer) notes LAST CARD on the cursor path as well as the automatic one. */
+  if (act == SK_ACT_TRIBUTE && IsTurnPlayerWho(step->a0))
+    return TributeNotingLastCard(OwnerOfZone(zone, step->a0, run->controller), zone, run);
   return ActOnFieldZoneNoting(act, OwnerOfZone(zone, step->a0, run->controller), zone, run);
 }
 
@@ -2001,7 +2070,7 @@ static enum DuelActionResult PickFieldAndActOne(u8 act, u8 zoneKind,
   enum DuelActionResult result;
   u8 n;
 
-  if (step->a0 > EFFECT_WHO_BOTH)
+  if (!WhoInRange(step->a0))
     return DUEL_ACTION_INVALID;
 
   if (act == SK_ACT_EQUIP)
@@ -2364,7 +2433,7 @@ static enum DuelActionResult ForEachWho(const struct EffectScriptStep *step,
   u8 n;
   u8 i;
 
-  if (who > EFFECT_WHO_BOTH)
+  if (!WhoInRange(who))
     return DUEL_ACTION_INVALID;
 
   n = WhoCount(who);
@@ -2645,6 +2714,9 @@ static s32 StatDeltaTotal(const struct EffectScriptStep *step, const struct Effe
   u8 n;
   u8 i;
 
+  /* PG21: "amount": {"from": "DIE"} (a2 EFFECT_STAT_DELTA_AMOUNT_DIE): s0 (sign * mul) times the run's die result. */
+  if (step->a2 & EFFECT_STAT_DELTA_AMOUNT_DIE)
+    return (run->die == NULL) ? 0 : total * (s32)*run->die;
   if (!(step->a1 & EFFECT_STAT_DELTA_PER))
     return total;
   n = WhoCount(who);
@@ -2760,6 +2832,8 @@ static enum DuelActionResult StatDeltaOp(const struct EffectScriptStep *step, co
     return DUEL_ACTION_INVALID;
 
   total = StatDeltaTotal(step, run);
+  if ((step->a2 & EFFECT_STAT_DELTA_AMOUNT_DIE) && total == 0)
+    return DUEL_ACTION_NO_TARGET;
   if (equipped) {
     zone = StatDeltaEquippedTarget(run);
     if (zone != NULL) {
@@ -3468,7 +3542,10 @@ u8 EffectSkeleton_StepHasTargetAfter(const struct EffectScriptStep *step, const 
 
   wantsPick = (step->a1 & EFFECT_STEP_PICK) != 0;
   plain = *step;
-  plain.a1 &= EFFECT_STEP_A1_MASK;
+  /* SK_STAT_DELTA's a1 holds EFFECT_STAT_DELTA_UNTIL_EOT (0x80), the bit EFFECT_STEP_PICK uses for the other ops: it is not a pick
+   * there, so the mask must not strip it (PG21: Graceful Dice's one-shot change was read as a scan without it). */
+  if (plain.op != EFFECT_SCRIPT_SK_STAT_DELTA)
+    plain.a1 &= EFFECT_STEP_A1_MASK;
   controller = run->controller;
 
   if (plain.a0 & EFFECT_STEP_ATTACKER)
@@ -3619,7 +3696,8 @@ static u8 TributeFreesMonsterZone(const struct EffectScriptStep *step, const str
   if (Effect_GlobalRuleActive(EFFECT_RULE_NO_TRIBUTES))
     return FALSE;
 
-  return CountZonesFor(run->controller, EFFECT_ZONE_MONSTERS, step->filter, run, SK_FLAG_SKIP_GODS) >= want;
+  return CountZonesFor(WhoDuelistAt(step->a0, 0, run->controller), EFFECT_ZONE_MONSTERS, step->filter, run, SK_FLAG_SKIP_GODS)
+         >= want;
 }
 
 /* A step that leaves a zone of the controller's row free for a later step of the same entry (the model is boolean: at
@@ -3889,7 +3967,8 @@ u8 EffectSkeleton_IsSkeletonOp(u8 op)
       || op == EFFECT_SCRIPT_SK_STAT_COPY || op == EFFECT_SCRIPT_SK_EXTRA_NORMAL_SUMMON
       || op == EFFECT_SCRIPT_SK_DISCARD_SELF || op == EFFECT_SCRIPT_SK_END_BATTLE_PHASE
       || op == EFFECT_SCRIPT_SK_WIN_COUNTDOWN || op == EFFECT_SCRIPT_SK_SET_FROM_HAND
-      || op == EFFECT_SCRIPT_SK_HAND_EXCHANGE || op == EFFECT_SCRIPT_SK_DECK_SELECT_OPP_PICK)
+      || op == EFFECT_SCRIPT_SK_HAND_EXCHANGE || op == EFFECT_SCRIPT_SK_DECK_SELECT_OPP_PICK
+      || op == EFFECT_SCRIPT_SK_ROLL_DIE || op == EFFECT_SCRIPT_SK_DICE_DUEL || op == EFFECT_SCRIPT_SK_TIMED_LOCK)
     return TRUE;
   return (op >= EFFECT_SCRIPT_SK_DRAW && op <= EFFECT_SCRIPT_SK_ATK_SCALE) || op == EFFECT_SCRIPT_SK_RETURN_TO_DECK
       || op == EFFECT_SCRIPT_SK_CHANGE_LP_PER_COUNT;
@@ -3936,7 +4015,10 @@ static enum DuelActionResult RunStepBody(const struct EffectScriptStep *step, co
   wantsPick = (step->a1 & EFFECT_STEP_PICK) != 0;
   askPlayer = ShouldAskPlayer(step, run);
   plain = *step;
-  plain.a1 &= EFFECT_STEP_A1_MASK;
+  /* SK_STAT_DELTA's a1 holds EFFECT_STAT_DELTA_UNTIL_EOT (0x80), the bit EFFECT_STEP_PICK uses for the other ops: it is not a pick
+   * there, so the mask must not strip it (PG21: Graceful Dice's one-shot change was read as a scan without it). */
+  if (plain.op != EFFECT_SCRIPT_SK_STAT_DELTA)
+    plain.a1 &= EFFECT_STEP_A1_MASK;
   step = &plain;
 
   /* "amount": "PER_PRIOR_COUNT" (SK_STAGE): the stage amount is the run's prior count. Zero moved is NO_TARGET. */
@@ -4038,6 +4120,16 @@ static enum DuelActionResult RunStepBody(const struct EffectScriptStep *step, co
     return EffectSkeleton_HandExchange(run);
   case EFFECT_SCRIPT_SK_DECK_SELECT_OPP_PICK:
     return EffectSkeleton_DeckSelectOppPick(step, run);
+  case EFFECT_SCRIPT_SK_ROLL_DIE:
+    return EffectSkeleton_RollDie(run);
+  case EFFECT_SCRIPT_SK_DICE_DUEL:
+    return EffectSkeleton_DiceDuel(run);
+  case EFFECT_SCRIPT_SK_TIMED_LOCK:
+    /* PG21 (Sasuke Samurai #2): the rules (step s0 mask) are locked for both duelists until the turn boundary. */
+    if (EffectStep_RuleMask(step) == 0)
+      return DUEL_ACTION_INVALID;
+    EffectTimedLocks_Add(EffectStep_RuleMask(step));
+    return DUEL_ACTION_OK;
   case EFFECT_SCRIPT_SK_NEGATE_ATTACK: {
     /* The attack was cancelled when its window opened (IsTrapTriggered TRUE, effect_trap_window.h). A negated attack uses up
      * the attacker's attack for the turn, so the attacker alone is locked for the rest of the turn (not its whole row, as the
@@ -4243,6 +4335,7 @@ u8 EffectFilter_MatchCardOwnedBy(u8 filterIndex, u16 cardId, const struct DuelCa
   run.summonFixed = 0xFF;
   run.last = NULL;
   run.prior = NULL;
+  run.die = NULL;
   run.gyFixed = 0xFF;
   run.gyIndex = 0xFF;
   return EffectFilter_MatchCard(filterIndex, cardId, zone, &run);

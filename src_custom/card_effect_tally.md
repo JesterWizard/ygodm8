@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `821` effects
+- `815` effects
 
 ## Tally
 
@@ -40,7 +40,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `spell_effects` | `Creature Swap` | `src_custom/spell_effects/creature_swap.c` |
 | `spell_effects` | `Burning Land` | `src_custom/spell_effects/burning_land.c` |
 | `spell_effects` | `Dark Snake Syndrome` | `src_custom/spell_effects/dark_snake_syndrome.c` |
-| `spell_effects` | `Graceful Dice` | `src_custom/spell_effects/graceful_dice.c` |
 | `spell_effects` | `Gravekeeper's Servant` | `src_custom/spell_effects/gravekeepers_servant.c` |
 | `spell_effects` | `Chaos Greed` | `src_custom/spell_effects/chaos_greed.c` |
 | `trap_effects` | `Jar Robber` | `src_custom/trap_effects/jar_robber.c` |
@@ -73,8 +72,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `trap_effects` | `Jar of Greed` | `src_custom/trap_effects/jar_of_greed.c` |
 | `trap_effects` | `Gravity Bind` | `src_custom/trap_effects/gravity_bind.c` |
 | `trap_effects` | `Wall of Revealing Light` | `src_custom/trap_effects/wall_of_revealing_light.c` |
-| `spell_effects` | `Ectoplasmer` | `src_custom/spell_effects/ectoplasmer.c` |
-| `turn_effects` | `Ectoplasmer` | `src_custom/spell_effects/ectoplasmer.c` |
 | `trap_effects` | `World Suppression` | `src_custom/trap_effects/world_suppression.c` |
 | `trap_effects` | `Self-Destruct Button` | `src_custom/trap_effects/self_destruct_button.c` |
 | `trap_effects` | `Coffin Seller` | `src_custom/trap_effects/coffin_seller.c` |
@@ -113,7 +110,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `battle_effects` | `Vampire Baby` | `src_custom/battle_effects/vampire_baby.c` |
 | `battle_effects` | `Hyper Hammerhead` | `src_custom/battle_effects/hyper_hammerhead.c` |
 | `activated_effects` | `Stealth Bird` | `src_custom/activated_effects/stealth_bird.c` |
-| `activated_effects` | `Sasuke Samurai #2` | `src_custom/activated_effects/sasuke_samurai_2.c` |
 | `activated_effects` | `Magical Merchant` | `src_custom/activated_effects/magical_merchant.c` |
 | `activated_effects` | `Blowback Dragon` | `src_custom/activated_effects/blowback_dragon.c` |
 | `spell_effects` | `Diffusion Wave Motion` | `src_custom/spell_effects/diffusion_wave_motion.c` |
@@ -147,7 +143,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `trap_effects` | `A Hero Emerges` | `src_custom/trap_effects/a_hero_emerges.c` |
 | `spell_effects` | `A Hero Lives` | `src_custom/spell_effects/a_hero_lives.c` |
 | `spell_effects` | `Allure Of Darkness` | `src_custom/spell_effects/allure_of_darkness.c` |
-| `activated_effects` | `Andro Sphinx` | `src_custom/activated_effects/andro_sphinx.c` |
 | `trap_effects` | `Anti Spell Fragrance` | `src_custom/trap_effects/anti_spell_fragrance.c` |
 | `activated_effects` | `Apprentice Illusion Magician` | `src_custom/activated_effects/apprentice_illusion_magician.c` |
 | `trap_effects` | `Backfire` | `src_custom/trap_effects/backfire.c` |
@@ -803,7 +798,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `card_passives` | `Thunder Nyan Nyan` | `src_custom/card_passives/thunder_nyan_nyan.c` |
 | `battle_effects` | `D.D. Warrior` | `src_custom/battle_effects/d_d_warrior.c` |
 | `battle_effects` | `Des Kangaroo` | `src_custom/battle_effects/des_kangaroo.c` |
-| `activated_effects` | `Dice Jar` | `src_custom/activated_effects/dice_jar.c` |
 | `activated_effects` | `Jowls of Dark Demise` | `src_custom/activated_effects/jowls_of_dark_demise.c` |
 | `spell_effects` | `The Flute of Summoning Dragon` | `src_custom/spell_effects/the_flute_of_summoning_dragon.c` |
 || `activated_effects` | `Elemental HERO Bubbleman` | `src_custom/activated_effects/elemental_hero_bubbleman.c` |

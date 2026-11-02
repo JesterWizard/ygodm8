@@ -122,6 +122,9 @@ OP_ENUM = {
     "SK_SET_FROM_HAND": "EFFECT_SCRIPT_SK_SET_FROM_HAND",
     "SK_HAND_EXCHANGE": "EFFECT_SCRIPT_SK_HAND_EXCHANGE",
     "SK_DECK_SELECT_OPP_PICK": "EFFECT_SCRIPT_SK_DECK_SELECT_OPP_PICK",
+    "SK_ROLL_DIE": "EFFECT_SCRIPT_SK_ROLL_DIE",
+    "SK_DICE_DUEL": "EFFECT_SCRIPT_SK_DICE_DUEL",
+    "SK_TIMED_LOCK": "EFFECT_SCRIPT_SK_TIMED_LOCK",
 }
 
 # Legacy ops take only these step keys; skeleton ops take the keys in SKELETON_SPECS.
@@ -479,7 +482,41 @@ SKELETON_SPECS = {
     "SK_STAT_COPY": {"keys": {"mode", "who", "filter"}, "required": {"mode"}, "filter": True},
     # Grants one extra Normal Summon or Set this turn (PG13 Double Summon). No keys.
     "SK_EXTRA_NORMAL_SUMMON": {"keys": set(), "required": set(), "filter": False},
+    # PG21 (Graceful Dice): one roll of a six-sided die into the run (its result is "amount": {"from": "DIE"}). No keys.
+    "SK_ROLL_DIE": {"keys": set(), "required": set(), "filter": False},
+    # PG21 (Dice Jar): both duelists roll, ties again; the loser takes the winner's roll x 500 (6000 on a 6). No keys.
+    "SK_DICE_DUEL": {"keys": set(), "required": set(), "filter": False},
+    # PG21 (Sasuke Samurai #2): the rules (NO_SPELLS / NO_TRAPS) locked for both duelists until the End Phase (the turn boundary).
+    "SK_TIMED_LOCK": {"keys": {"rules", "until"}, "required": {"rules", "until"}, "filter": False},
 }
+
+# PG21 constants (dice, timed locks, the End Phase turn-player rows, the battle-position key).
+# SK_CHANGE_LP / SK_TRIBUTE "who" TURN_PLAYER (the duelist whose turn just ended) and OPP_OF_TURN_PLAYER: only in an ON_END_PHASE
+# row with "turn": "BOTH" (a face-up Spell or Trap on either side, fired at each End Phase). Encoded as EFFECT_WHO_TURN_PLAYER /
+# EFFECT_WHO_OPP_OF_TURN_PLAYER (include/effect_skeleton.h).
+TURN_PLAYER_WHO = {"TURN_PLAYER": "EFFECT_WHO_TURN_PLAYER", "OPP_OF_TURN_PLAYER": "EFFECT_WHO_OPP_OF_TURN_PLAYER"}
+TURN_PLAYER_OPS = frozenset({"SK_CHANGE_LP", "SK_TRIBUTE"})
+TURN_KEY = "turn"
+TURN_BOTH = "BOTH"
+TURN_CONDITION_C = "EffectCond_SkelEndPhaseBoth"
+# "amount": {"from": "DIE", "mul": 1..100, "sign": -1|1 (default 1)}: sign * mul * the run's die result (SK_ROLL_DIE). SK_CHANGE_LP
+# encodes it as a1 = EFFECT_LP_DIE, s0 = sign * mul; SK_STAT_DELTA as a2 = EFFECT_STAT_DELTA_AMOUNT_DIE, s0 = sign * mul (one-shot
+# modes only, no per / per_level). A DIE amount needs an SK_ROLL_DIE earlier in the same entry.
+DIE_AMOUNT_FROM = "DIE"
+DIE_AMOUNT_KEYS = frozenset({"from", "mul", "sign"})
+DIE_MUL_MAX = 100
+LP_DIE_C = "EFFECT_LP_DIE"
+STAT_DELTA_DIE_C = "EFFECT_STAT_DELTA_AMOUNT_DIE"
+# SK_TIMED_LOCK: "rules" (NO_SPELLS, NO_TRAPS; a non-empty list, no repeats) and "until" END_PHASE, in an ACTIVATE or IGNITION entry.
+# s0 = the rule mask index (filters.step_mask_index). The lock is EWRAM gEffectTimedRuleLocks (effect_timed_locks.c).
+TIMED_LOCK_RULE_NAMES = ("NO_SPELLS", "NO_TRAPS")
+TIMED_LOCK_UNTIL = "END_PHASE"
+TIMED_LOCK_TRIGGERS = frozenset({"ACTIVATE", "IGNITION"})
+# ON_BATTLE_DESTROYS "battle_position": "DEFENSE" (Andro Sphinx): the row fires only when the battle loser was in Defense Position.
+# Stored in the row's summonMode byte (bit EFFECT_EVENT_BATTLE_LOSER_DEFENSE's row twin, 0x01), read by EffectCond_SkelBattleDestroys.
+BATTLE_POSITION_KEY = "battle_position"
+BATTLE_POSITION_DEFENSE = "DEFENSE"
+BATTLE_POSITION_ROW_BIT = 0x01
 
 # SK_CHANGE_LP_PER_COUNT: who (a0) is one duelist; count_who (a2) is a WHO value (BOTH counts both duelists).
 LP_PER_COUNT_WHO = ("SELF", "OPP")
@@ -739,7 +776,8 @@ def _check_optional_row(s: dict, trigger: str, where: str) -> None:
 # Keys only a trigger entry may use.
 TRIGGER_ONLY_KEYS = frozenset({"trigger", "opt", "optional", "show_text", "stays_on_field", "fires_without_target",
                                "event_filter", "timing", "while", "summon_mode", "who", "from", "cause",
-                               "tributes", "tributed_filter", "copy", "tributes_min", "summon_from"})
+                               "tributes", "tributed_filter", "copy", "tributes_min", "summon_from",
+                               "turn", "battle_position"})
 
 # "summon_mode" (ON_SUMMON and ON_OPP_SUMMON only): the row fires only for a summon of that mode. Each value is an
 # EFFECT_SUMMON_* bit (include/effect_events.h); ev.flags holds the bits of the summon. A row with no key fires for any summon.
@@ -1453,6 +1491,11 @@ def _who_value(who, op: str, trigger: Optional[str], where: str) -> str:
             raise SystemExit(f"{where}: who {EVENT_OWNER_WHO} is only for SK_CHANGE_LP in a TRAP_ON_CARD_SENT_TO_GY "
                              f"entry")
         return EVENT_OWNER_ENUM
+    if who in TURN_PLAYER_WHO:
+        # The row-level check (ON_END_PHASE "turn": "BOTH") is in _expand_trigger_entry, which sees the entry.
+        if op not in TURN_PLAYER_OPS or trigger != "ON_END_PHASE":
+            raise SystemExit(f"{where}: who {who} is only for SK_CHANGE_LP or SK_TRIBUTE in an ON_END_PHASE entry")
+        return TURN_PLAYER_WHO[who]
     return _enum_value(WHO_ENUM, who, "who", where)
 
 
@@ -1518,6 +1561,59 @@ def _require_entries(step: dict, card_id: str, filters: FilterTable,
             value = str(_int_in(step[key], lo, hi, key, where))
         entries.append((WHO_ENUM[who], req, value))
     return entries
+
+
+def _die_amount(amount: dict, where: str) -> str:
+    """The "amount" object from DIE (PG21): s0 = sign * mul, the die result multiplies it when the step runs."""
+    unknown = set(amount) - DIE_AMOUNT_KEYS
+    if unknown:
+        raise SystemExit(f"{where}: amount keys {sorted(unknown)} are not allowed; use {sorted(DIE_AMOUNT_KEYS)}")
+    if amount.get("from") != DIE_AMOUNT_FROM:
+        raise SystemExit(f"{where}: amount from must be {DIE_AMOUNT_FROM}, got {amount.get('from')!r}")
+    if "mul" not in amount:
+        raise SystemExit(f"{where}: amount DIE needs mul (1..{DIE_MUL_MAX})")
+    mul = amount["mul"]
+    if type(mul) is not int or not 1 <= mul <= DIE_MUL_MAX:
+        raise SystemExit(f"{where}: amount mul must be an integer in 1..{DIE_MUL_MAX}, got {mul!r}")
+    sign = amount.get("sign", 1)
+    if type(sign) is not int or sign not in (-1, 1):
+        raise SystemExit(f"{where}: amount sign must be -1 or 1, got {sign!r}")
+    return str(sign * mul)
+
+
+def _no_arg_op_args(step: dict, card_id: str, op: str) -> tuple[str, str, str, str, str]:
+    """A PG21 op with no keys (SK_ROLL_DIE, SK_DICE_DUEL): every field is 0."""
+    where = f"scripts ({card_id}) {op}"
+    unknown = set(step) - {"op"}
+    if unknown:
+        raise SystemExit(f"{where}: unknown keys {sorted(unknown)} (the op takes none)")
+    return "0", "0", "0", "0", "0"
+
+
+def _timed_lock_args(step: dict, card_id: str, filters: FilterTable, trigger: Optional[str]) -> tuple[str, str, str, str, str]:
+    """SK_TIMED_LOCK (PG21): s0 = the rule mask (NO_SPELLS / NO_TRAPS), until END_PHASE only. Needs an ACTIVATE or IGNITION entry."""
+    where = f"scripts ({card_id}) SK_TIMED_LOCK"
+    spec = SKELETON_SPECS["SK_TIMED_LOCK"]
+    unknown = set(step) - {"op"} - spec["keys"]
+    if unknown:
+        raise SystemExit(f"{where}: unknown keys {sorted(unknown)}")
+    missing = spec["required"] - set(step)
+    if missing:
+        raise SystemExit(f"{where}: missing keys {sorted(missing)}")
+    if trigger not in TIMED_LOCK_TRIGGERS:
+        raise SystemExit(f"{where}: SK_TIMED_LOCK is only for an ACTIVATE or IGNITION entry, not {trigger}")
+    if step["until"] != TIMED_LOCK_UNTIL:
+        raise SystemExit(f"{where}: until must be {TIMED_LOCK_UNTIL}, got {step['until']!r}")
+    rules = step["rules"]
+    if not isinstance(rules, list) or not rules:
+        raise SystemExit(f"{where}: rules must be a non-empty list of {list(TIMED_LOCK_RULE_NAMES)}")
+    for name in rules:
+        if name not in TIMED_LOCK_RULE_NAMES:
+            raise SystemExit(f"{where}: rule {name!r} is not a timed lock; use one of {list(TIMED_LOCK_RULE_NAMES)}")
+    if len(set(rules)) != len(rules):
+        raise SystemExit(f"{where}: rules has a repeat")
+    s0 = str(filters.step_mask_index("(" + " | ".join(RULE_ENUM[n] for n in TIMED_LOCK_RULE_NAMES if n in rules) + ")"))
+    return "0", "0", "0", s0, "0"
 
 
 def _last_card_amount(amount: dict, where: str) -> tuple[str, str]:
@@ -1699,13 +1795,19 @@ def _event_card_check(step: dict, trigger: Optional[str], where: str) -> None:
 TRIBUTE_COUNT_MAX = 5
 
 
-def _tribute_args(step: dict, card_id: str, filters: FilterTable) -> tuple[str, str, str, str, str]:
-    """SK_TRIBUTE: a0 = SELF (the controller's monsters), a1 = EFFECT_STEP_PICK or 0, a2 = count (default 1), filter."""
+def _tribute_args(step: dict, card_id: str, filters: FilterTable, trigger: Optional[str] = None) -> tuple[str, str, str, str, str]:
+    """SK_TRIBUTE: a0 = SELF (the controller's monsters, the default) or TURN_PLAYER / OPP_OF_TURN_PLAYER (PG21, Ectoplasmer),
+    a1 = EFFECT_STEP_PICK or 0, a2 = count (default 1), filter."""
     where = f"scripts ({card_id}) SK_TRIBUTE"
     spec = SKELETON_SPECS["SK_TRIBUTE"]
-    unknown = set(step) - {"op"} - spec["keys"]
+    # PG21: "who" is a key only as TURN_PLAYER or OPP_OF_TURN_PLAYER (the Ectoplasmer End Phase tribute); any other who is unknown.
+    turn_who = {"who"} if step.get("who") in TURN_PLAYER_WHO else set()
+    unknown = set(step) - {"op"} - spec["keys"] - turn_who
     if unknown:
         raise SystemExit(f"{where}: unknown keys {sorted(unknown)}")
+    a0 = "EFFECT_WHO_SELF"
+    if turn_who:
+        a0 = _who_value(step["who"], "SK_TRIBUTE", trigger, where)
     a1 = "0"
     if "pick" in step:
         if not isinstance(step["pick"], bool):
@@ -1718,7 +1820,7 @@ def _tribute_args(step: dict, card_id: str, filters: FilterTable) -> tuple[str, 
     filter_index = "0"
     if "filter" in step:
         filter_index = str(filters.index_for(step["filter"], card_id))
-    return "EFFECT_WHO_SELF", a1, str(count), "0", filter_index
+    return a0, a1, str(count), "0", filter_index
 
 
 def _token_args(step: dict, card_id: str, filters: FilterTable, trigger: Optional[str]) -> tuple[str, str, str, str, str]:
@@ -2047,12 +2149,22 @@ def _stat_delta_args(step: dict, card_id: str, filters: FilterTable,
     if stat not in STAT_DELTA_STAT:
         raise SystemExit(f"{where}: stat must be one of {sorted(STAT_DELTA_STAT)}, got {stat!r}")
     amount = step["amount"]
-    if amount == 0:
+    die_amount = isinstance(amount, dict)
+    if die_amount:
+        amount = _die_amount(amount, where)
+    elif amount == 0:
         raise SystemExit(f"{where}: amount must be non-zero")
-    amount = _int_in(amount, -STAT_DELTA_AMOUNT_MAX, STAT_DELTA_AMOUNT_MAX, "amount", where)
+    else:
+        amount = _int_in(amount, -STAT_DELTA_AMOUNT_MAX, STAT_DELTA_AMOUNT_MAX, "amount", where)
     mode = step["mode"]
     if mode not in STAT_DELTA_MODES:
         raise SystemExit(f"{where}: mode must be SCAN, LASTING or UNTIL_EOT, got {mode!r}")
+    if die_amount:
+        # PG21: a die amount is a one-shot change (the roll is the run's), never a permanent scan.
+        if mode == "SCAN":
+            raise SystemExit(f"{where}: amount DIE is not for mode SCAN (a scan re-applies every turn, with no roll)")
+        if "per" in step or step.get("per_level") or step.get("equipped"):
+            raise SystemExit(f"{where}: amount DIE takes no per, per_level or equipped")
     if mode == "SCAN" and trigger != "PERMANENT":
         raise SystemExit(f"{where}: mode SCAN is only valid in a PERMANENT entry (it is re-applied by every scan); "
                          f"use LASTING or UNTIL_EOT here")
@@ -2095,7 +2207,7 @@ def _stat_delta_args(step: dict, card_id: str, filters: FilterTable,
         a1_parts.append("EFFECT_STAT_DELTA_PER_LEVEL")
     if equipped:
         a1_parts.append("EFFECT_STAT_DELTA_EQUIPPED")
-    a2 = "0"
+    a2 = STAT_DELTA_DIE_C if die_amount else "0"
     if "per" in step:
         if mode != "SCAN":
             raise SystemExit(f"{where}: per is only for mode SCAN")
@@ -2239,7 +2351,11 @@ def _skeleton_args(step: dict, card_id: str, filters: FilterTable,
     if op == "SK_BIND":
         return _bind_args(step, card_id, filters)
     if op == "SK_TRIBUTE":
-        return _tribute_args(step, card_id, filters)
+        return _tribute_args(step, card_id, filters, trigger)
+    if op == "SK_ROLL_DIE" or op == "SK_DICE_DUEL":
+        return _no_arg_op_args(step, card_id, op)
+    if op == "SK_TIMED_LOCK":
+        return _timed_lock_args(step, card_id, filters, trigger)
     if op == "SK_TOKEN":
         return _token_args(step, card_id, filters, trigger)
     if op == "SK_CHANGE_LP_PER_COUNT":
@@ -2345,7 +2461,11 @@ def _skeleton_args(step: dict, card_id: str, filters: FilterTable,
         if isinstance(step["amount"], dict):
             if op != "SK_CHANGE_LP":
                 raise SystemExit(f"{where}: an amount object is only for SK_CHANGE_LP")
-            if step["amount"].get("from") == ATTACKER_AMOUNT_FROM:
+            if step["amount"].get("from") == DIE_AMOUNT_FROM:
+                a1 = LP_DIE_C
+                a2 = "0"
+                s0 = _die_amount(step["amount"], where)
+            elif step["amount"].get("from") == ATTACKER_AMOUNT_FROM:
                 a1, a2, s0 = _attacker_amount(step["amount"], where, trigger)
             elif step["amount"].get("from") == LP_EVENT_AMOUNT_FROM:
                 a1 = LP_EVENT_C
@@ -2817,6 +2937,17 @@ def _expand_trigger_entry(s: dict, where: str) -> dict:
                          f"{trigger} has no target gate to skip")
     if "optional" in s:
         _check_optional_row(s, trigger, where)
+    if TURN_KEY in s:
+        # PG21: "turn": "BOTH" (Ectoplasmer) fires the End Phase row on either side: the owner is a face-up Spell or Trap on
+        # either backrow (the row's own card stays on the field, from its ACTIVATE entry).
+        if trigger != "ON_END_PHASE" or s[TURN_KEY] != TURN_BOTH:
+            raise SystemExit(f"{where}: turn BOTH is only for trigger ON_END_PHASE, got {s[TURN_KEY]!r} on {trigger}")
+        if s.get("kind") not in ("SPELL", "TRAP"):
+            raise SystemExit(f"{where}: turn BOTH needs kind SPELL or TRAP (a face-up copy on either backrow)")
+    if BATTLE_POSITION_KEY in s:
+        if trigger != "ON_BATTLE_DESTROYS" or s[BATTLE_POSITION_KEY] != BATTLE_POSITION_DEFENSE:
+            raise SystemExit(f"{where}: battle_position DEFENSE is only for trigger ON_BATTLE_DESTROYS, got "
+                             f"{s[BATTLE_POSITION_KEY]!r} on {trigger}")
     if "stays_on_field" in s and trigger not in STAYS_ON_FIELD_TRIGGERS:
         raise SystemExit(f"{where}: stays_on_field is only for trigger ACTIVATE, TRAP_ON_ATTACK or a "
                          f"TRAP_ON_* trap event")
@@ -2893,6 +3024,22 @@ def _expand_trigger_entry(s: dict, where: str) -> dict:
     steps = s.get("steps", [])
     if not isinstance(steps, list) or not all(isinstance(st, dict) for st in steps):
         raise SystemExit(f"{where}: steps must be a list of objects")
+    # PG21: the turn-player values need the row's "turn": "BOTH" (an End Phase row on either side).
+    for st in steps:
+        if st.get("who") in TURN_PLAYER_WHO:
+            if st.get("op") not in TURN_PLAYER_OPS or trigger != "ON_END_PHASE" or s.get(TURN_KEY) != TURN_BOTH:
+                raise SystemExit(f"{where}: who {st['who']} needs an ON_END_PHASE entry with turn BOTH and SK_CHANGE_LP or "
+                                 f"SK_TRIBUTE")
+        if st.get("op") == "SK_TIMED_LOCK" and trigger not in TIMED_LOCK_TRIGGERS:
+            raise SystemExit(f"{where}: SK_TIMED_LOCK is only for an ACTIVATE or IGNITION entry, not {trigger}")
+    # PG21: a DIE amount reads the run's roll, so an SK_ROLL_DIE must come first in the entry.
+    rolled = False
+    for st in steps:
+        if st.get("op") == "SK_ROLL_DIE":
+            rolled = True
+        amount = st.get("amount")
+        if isinstance(amount, dict) and amount.get("from") == DIE_AMOUNT_FROM and not rolled:
+            raise SystemExit(f"{where}: amount DIE needs an SK_ROLL_DIE step before it in the same entry")
     _check_prior_count_position(steps, where)
     _check_coin_branches(steps, where)
     ops = [st.get("op") for st in steps]
@@ -2982,8 +3129,10 @@ def _expand_trigger_entry(s: dict, where: str) -> dict:
         "_summon_mode": (SUMMON_MODE_BITS[s["summon_mode"]] + (_summon_tribute_count(s) << SUMMON_TRIBUTE_SHIFT)
                          + _summon_from_bits(s)
                          if "summon_mode" in s
-                         else _sent_to_gy_mode(s, where) if trigger == SENT_TO_GY_TRIGGER else 0),
+                         else _sent_to_gy_mode(s, where) if trigger == SENT_TO_GY_TRIGGER
+                         else BATTLE_POSITION_ROW_BIT if BATTLE_POSITION_KEY in s else 0),
         "_who": s.get("who"),
+        "_turn": s.get(TURN_KEY),
         "_stays": bool(s.get("stays_on_field", False)),
         "_fires": bool(s.get("fires_without_target", False)),
         "_optional": bool(s.get("optional", False)),
@@ -3517,6 +3666,8 @@ def _script_rows(
             condition = spec.condition
             if trigger in LP_WHO_TRIGGERS:
                 condition += "Self" if s["_who"] == "SELF" else "Opp"
+            if trigger == "ON_END_PHASE" and s.get("_turn") == TURN_BOTH:
+                condition = TURN_CONDITION_C
             tuples = [(type_key, code_key, condition, flags) for type_key, code_key in spec.rows]
 
         for type_key, code_key, condition, flags in tuples:
@@ -5591,6 +5742,9 @@ def check_skeleton_sample() -> int:
     # PG13 (Reload, Double Summon, Man-Thro' Tro'): their own renders (check_pg13_small_blocks checks the rows and rejections).
     for pg13_entry, _ in PG13_RENDER_SAMPLES:
         text += render_scripts_table([pg13_entry], "in-memory PG13 render sample")
+    # PG21 (dice, timed locks, the End Phase turn-player rows): the renders check_pg21_dice_locks checks.
+    for pg21_entry, _ in PG21_RENDER_SAMPLES:
+        text += render_scripts_table([pg21_entry], "in-memory PG21 render sample")
     missing = [c for c in OP_ENUM.values() if c.startswith("EFFECT_SCRIPT_SK_")
                and c not in text]
     if missing:
@@ -5661,6 +5815,7 @@ def check_skeleton_sample() -> int:
     check_pg13_small_blocks()
     check_pg18_small_blocks()
     check_pg20_hand_blocks()
+    check_pg21_dice_locks()
     return 0
 
 
@@ -7214,6 +7369,106 @@ def check_sent_to_gy_self() -> None:
     else:
         raise SystemExit("ON_SENT_TO_GY with ON_DESTROYED on one card was accepted; it must be rejected")
     print(f"sent to GY ok ({len(SENT_TO_GY_REJECTS)} rejects)")
+
+
+# PG21 (Graceful Dice, Dice Jar, Ectoplasmer, Sasuke Samurai #2, Andro Sphinx): the dice ops and the DIE amount, the turn-player
+# End Phase row, SK_TIMED_LOCK and the battle-position row. Each render is a shape the manifest uses (the same entries, in memory).
+PG21_RENDER_SAMPLES = [
+    ({"cardId": "GRACEFUL_DICE", "kind": "SPELL", "trigger": "ACTIVATE",
+      "steps": [{"op": "SK_ROLL_DIE"}, {"op": "SK_STAT_DELTA", "stat": "BOTH", "amount": {"from": "DIE", "mul": 100},
+                                        "mode": "UNTIL_EOT", "who": "SELF", "filter": {"card_kind": "MONSTER", "face_up_only": True}}]},
+     "{ EFFECT_SCRIPT_SK_STAT_DELTA, EFFECT_WHO_SELF, EFFECT_STAT_DELTA_BOTH | EFFECT_STAT_DELTA_UNTIL_EOT, EFFECT_STAT_DELTA_AMOUNT_DIE, 100,"),
+    ({"cardId": "DICE_JAR", "trigger": "ON_FLIP", "steps": [{"op": "SK_DICE_DUEL"}]},
+     "{ EFFECT_SCRIPT_SK_DICE_DUEL, 0, 0, 0, 0, 0 }"),
+    ({"cardId": "ECTOPLASMER", "kind": "SPELL", "trigger": "ON_END_PHASE", "turn": "BOTH",
+      "steps": [{"op": "SK_TRIBUTE", "who": "TURN_PLAYER", "filter": {"card_kind": "MONSTER", "face_up_only": True}, "pick": True},
+                {"op": "SK_CHANGE_LP", "who": "OPP_OF_TURN_PLAYER", "amount": {"from": "LAST_CARD", "stat": "ATK", "sign": -1, "div": 2}}]},
+     "{ EFFECT_SCRIPT_SK_TRIBUTE, EFFECT_WHO_TURN_PLAYER, EFFECT_STEP_PICK, 1, 0, "),
+    ({"cardId": "SASUKE_SAMURAI_2", "trigger": "IGNITION", "opt": True,
+      "steps": [{"op": "SK_REQUIRE", "lp_min": 800}, {"op": "SK_CHANGE_LP", "who": "SELF", "amount": -800},
+                {"op": "SK_TIMED_LOCK", "rules": ["NO_SPELLS", "NO_TRAPS"], "until": "END_PHASE"}]},
+     "{ EFFECT_SCRIPT_SK_TIMED_LOCK, 0, 0, 0, "),
+    # The DIE amount on SK_CHANGE_LP (no manifest card uses it yet; the shape is checked here).
+    ({"cardId": "SKELETON_SAMPLE", "kind": "SPELL", "trigger": "ACTIVATE",
+      "steps": [{"op": "SK_ROLL_DIE"}, {"op": "SK_CHANGE_LP", "who": "OPP", "amount": {"from": "DIE", "mul": 100, "sign": -1}}]},
+     "{ EFFECT_SCRIPT_SK_CHANGE_LP, EFFECT_WHO_OPP, EFFECT_LP_DIE, 0, -100, 0 },"),
+    ({"cardId": "ANDRO_SPHINX", "trigger": "ON_BATTLE_DESTROYS", "battle_position": "DEFENSE",
+      "steps": [{"op": "SK_CHANGE_LP", "who": "OPP", "amount": {"from": "LAST_CARD", "stat": "ATK", "sign": -1, "div": 2}}]},
+     "{ EFFECT_SCRIPT_SK_CHANGE_LP, EFFECT_WHO_OPP, EFFECT_LP_LAST_CARD, EFFECT_LAST_ATK | EFFECT_LAST_DIV_2, -1, 0 }"),
+]
+
+
+def _pg21_entry(**over) -> dict:
+    """A rejection sample: a Spell ACTIVATE with the steps given (over replaces keys; kind None drops the key)."""
+    entry = {"cardId": "SKELETON_SAMPLE", "kind": "SPELL", "trigger": "ACTIVATE", "steps": []}
+    entry.update(over)
+    if entry.get("kind") is None:
+        entry.pop("kind", None)
+    return entry
+
+
+PG21_REJECTS = [
+    (_pg21_entry(steps=[{"op": "SK_TRIBUTE", "who": "TURN_PLAYER"}]), "needs an ON_END_PHASE entry with turn BOTH"),
+    (_pg21_entry(steps=[{"op": "SK_CHANGE_LP", "who": "OPP_OF_TURN_PLAYER", "amount": -500}]),
+     "needs an ON_END_PHASE entry with turn BOTH"),
+    (_pg21_entry(steps=[{"op": "SK_TRIBUTE", "who": "SELF"}]), "unknown keys ['who']"),
+    (_pg21_entry(trigger="ON_END_PHASE", turn="ANY", steps=[{"op": "SK_DRAW", "who": "SELF", "count": 1}]),
+     "turn BOTH is only for trigger ON_END_PHASE"),
+    (_pg21_entry(trigger="ON_STANDBY", turn="BOTH", steps=[{"op": "SK_DRAW", "who": "SELF", "count": 1}]),
+     "turn BOTH is only for trigger ON_END_PHASE"),
+    (_pg21_entry(kind="PERMANENT", trigger="ON_END_PHASE", turn="BOTH", steps=[{"op": "SK_DRAW", "who": "SELF", "count": 1}]),
+     "turn BOTH needs kind SPELL or TRAP"),
+    (_pg21_entry(cardId="DES_KOALA", kind=None, trigger="ON_BATTLE_DESTROYS", battle_position="ATTACK",
+                 steps=[{"op": "SK_DRAW", "who": "SELF", "count": 1}]),
+     "battle_position DEFENSE is only for trigger ON_BATTLE_DESTROYS"),
+    (_pg21_entry(cardId="DES_KOALA", kind=None, trigger="ON_END_PHASE", battle_position="DEFENSE",
+                 steps=[{"op": "SK_DRAW", "who": "SELF", "count": 1}]),
+     "battle_position DEFENSE is only for trigger ON_BATTLE_DESTROYS"),
+    (_pg21_entry(steps=[{"op": "SK_ROLL_DIE", "who": "SELF"}]), "the op takes none"),
+    (_pg21_entry(steps=[{"op": "SK_STAT_DELTA", "stat": "ATK", "amount": {"from": "DIE", "mul": 100}, "mode": "UNTIL_EOT"}]),
+     "amount DIE needs an SK_ROLL_DIE step before it"),
+    (_pg21_entry(steps=[{"op": "SK_ROLL_DIE"}, {"op": "SK_CHANGE_LP", "who": "OPP", "amount": {"from": "DIE", "mul": 0}}]),
+     "amount mul must be an integer in 1..100"),
+    (_pg21_entry(steps=[{"op": "SK_ROLL_DIE"}, {"op": "SK_STAT_DELTA", "stat": "ATK", "amount": {"from": "DIE", "mul": 101},
+                                              "mode": "UNTIL_EOT"}]),
+     "amount mul must be an integer in 1..100"),
+    (_pg21_entry(steps=[{"op": "SK_ROLL_DIE"}, {"op": "SK_CHANGE_LP", "who": "OPP", "amount": {"from": "DIE", "mul": 5, "div": 2}}]),
+     "amount keys"),
+    (_pg21_entry(steps=[{"op": "SK_ROLL_DIE"}, {"op": "SK_STAT_DELTA", "stat": "ATK", "amount": {"from": "DIE", "mul": 100},
+                                              "mode": "UNTIL_EOT", "per": {"who": "SELF", "zone": "MONSTERS"}}]),
+     "amount DIE takes no per"),
+    (_pg21_entry(steps=[{"op": "SK_ROLL_DIE"}, {"op": "SK_STAT_DELTA", "stat": "ATK", "amount": {"from": "DIE", "mul": 100},
+                                              "mode": "UNTIL_EOT", "per_level": True}]),
+     "amount DIE takes no per"),
+    (_pg21_entry(steps=[{"op": "SK_ROLL_DIE"}, {"op": "SK_STAT_DELTA", "stat": "ATK", "amount": {"from": "DIE", "mul": 100},
+                                              "mode": "SCAN"}]),
+     "amount DIE is not for mode SCAN"),
+    (_pg21_entry(cardId="DES_KOALA", kind=None, trigger="ON_FLIP",
+                 steps=[{"op": "SK_TIMED_LOCK", "rules": ["NO_SPELLS"], "until": "END_PHASE"}]),
+     "SK_TIMED_LOCK is only for an ACTIVATE or IGNITION entry"),
+    (_pg21_entry(steps=[{"op": "SK_TIMED_LOCK", "rules": ["NO_SPELLS"], "until": "ANY"}]), "until must be END_PHASE"),
+    (_pg21_entry(steps=[{"op": "SK_TIMED_LOCK", "rules": ["NO_ATTACK"], "until": "END_PHASE"}]), "is not a timed lock"),
+    (_pg21_entry(steps=[{"op": "SK_TIMED_LOCK", "rules": ["NO_SPELLS", "NO_SPELLS"], "until": "END_PHASE"}]), "has a repeat"),
+    (_pg21_entry(steps=[{"op": "SK_TIMED_LOCK", "until": "END_PHASE"}]), "missing keys"),
+    (_pg21_entry(steps=[{"op": "SK_DICE_DUEL", "who": "SELF"}]), "the op takes none"),
+]
+
+
+def check_pg21_dice_locks() -> None:
+    """PG21: the dice, timed lock and End Phase turn-player shapes render; every rejected shape raises with its fragment."""
+    for entry, text in PG21_RENDER_SAMPLES:
+        rendered = render_scripts_table([entry], "in-memory PG21 render")
+        if text not in rendered:
+            raise SystemExit(f"PG21 {entry['cardId']} should render {text}")
+    for entry, fragment in PG21_REJECTS:
+        try:
+            render_scripts_table([entry], "in-memory PG21 rejection")
+        except SystemExit as exc:
+            if fragment not in str(exc):
+                raise SystemExit(f"PG21 {entry['steps']}: message {exc} lacks {fragment!r}")
+            continue
+        raise SystemExit(f"PG21 {entry['steps']} was accepted; it must be rejected")
+    print(f"PG21 dice and locks ok ({len(PG21_RENDER_SAMPLES)} renders, {len(PG21_REJECTS)} rejections)")
 
 
 def main() -> int:

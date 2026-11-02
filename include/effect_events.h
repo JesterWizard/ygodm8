@@ -144,9 +144,14 @@ void EffectEvent_EmitCardActivate(u16 cardId, struct DuelCard *zone, u8 activate
 /* Battle events (battle_damage_hooks.c). damage is the final LP loss (clamped to u16). */
 void EffectEvent_EmitBattleDamage(u8 damagedDuelist, s32 damage, u16 cardId, struct DuelCard *zone, u8 flags);
 /* ON_BATTLE_DESTROYS: the winner (fixed duelist winnerDuelist, card cardId in zone) and the loser (card loserCardId, owned by
- * the fixed duelist loserDuelist; the loser is cleared before the event is emitted). */
+ * the fixed duelist loserDuelist; the loser is cleared before the event is emitted). loserDefense: the loser was in
+ * Defense Position (EFFECT_EVENT_BATTLE_LOSER_DEFENSE). */
 void EffectEvent_EmitBattleDestroys(u8 winnerDuelist, u16 cardId, struct DuelCard *zone, u16 loserCardId,
-                                    u8 loserDuelist);
+                                    u8 loserDuelist, u8 loserDefense);
+/* ON_BATTLE_DESTROYS flags (PG21): bit 0 is the loser's fixed duelist (as before); EFFECT_EVENT_BATTLE_LOSER_DEFENSE is set when
+ * the loser was in Defense Position (face-up or a Set) when it was destroyed. Read by EffectCond_SkelBattleDestroys for a row with
+ * "battle_position": "DEFENSE" (Andro Sphinx). */
+#define EFFECT_EVENT_BATTLE_LOSER_DEFENSE 0x02
 /* ON_SENT_TO_GY, from ClearZone (before the zone is cleared). The zone's fixed row gives FROM_FIELD or FROM_HAND (the
  * player's hand; an opponent's hand is not a fixed zone, so its cards report nothing). The pending cause (below) gives BY_*.
  * A copy to or from a hand slot (CopyCard) and a zone cleared with EffectEvent_ClearZoneNoSend report nothing. */

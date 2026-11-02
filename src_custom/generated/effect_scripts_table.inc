@@ -63,13 +63,14 @@ static const struct EffectIdSet sEffectIdSets[5] APPEND_RODATA = {
   { sEffectIdSet4, 35 }, /* 4 */
 };
 
-static const u64 sEffectStepRuleMasks[6] __attribute__((section(".text"))) = {
+static const u64 sEffectStepRuleMasks[7] __attribute__((section(".text"))) = {
   0, /* 0 */
   (EFFECT_RULE_CANNOT_ATTACK | EFFECT_RULE_CANNOT_CHANGE_POSITION), /* 1 */
   (EFFECT_RULE_CANNOT_ATTACK), /* 2 */
   (EFFECT_RULE_EXTRA_ATTACK), /* 3 */
   (EFFECT_RULE_MUST_BE_ATTACKED), /* 4 */
   (EFFECT_RULE_CANNOT_BE_DESTROYED_BY_BATTLE), /* 5 */
+  (EFFECT_RULE_NO_SPELLS | EFFECT_RULE_NO_TRAPS), /* 6 */
 };
 
 static const char sEffectFilterName3[] __attribute__((section(".text"))) = "Lightsworn";
@@ -3312,6 +3313,46 @@ static const struct EffectScriptStep sDARK_ROOM_OF_NIGHTMARESteps[] __attribute_
 static const struct EffectScriptStep sDARK_ROOM_OF_NIGHTMARE_2Steps[] __attribute__((section(".text"))) = {
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_SK_CHANGE_LP, EFFECT_WHO_OPP, 0, 0, -300, 0 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sGRACEFUL_DICESteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_ROLL_DIE, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_STAT_DELTA, EFFECT_WHO_SELF, EFFECT_STAT_DELTA_BOTH | EFFECT_STAT_DELTA_UNTIL_EOT, EFFECT_STAT_DELTA_AMOUNT_DIE, 100, 20 },
+  { EFFECT_SCRIPT_SK_DESTROY_SELF, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sDICE_JARSteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_DICE_DUEL, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sECTOPLASMERSteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sECTOPLASMER_2Steps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_TRIBUTE, EFFECT_WHO_TURN_PLAYER, EFFECT_STEP_PICK, 1, 0, 20 },
+  { EFFECT_SCRIPT_SK_CHANGE_LP, EFFECT_WHO_OPP_OF_TURN_PLAYER, EFFECT_LP_LAST_CARD, EFFECT_LAST_ATK | EFFECT_LAST_DIV_2, -1, 0 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sSASUKE_SAMURAI_2Steps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_REQUIRE, EFFECT_WHO_SELF, EFFECT_REQ_LP_MIN, 0, 800, 0 },
+  { EFFECT_SCRIPT_SK_CHANGE_LP, EFFECT_WHO_SELF, 0, 0, -800, 0 },
+  { EFFECT_SCRIPT_SK_TIMED_LOCK, 0, 0, 0, 6, 0 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sANDRO_SPHINXSteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_CHANGE_LP, EFFECT_WHO_OPP, EFFECT_LP_LAST_CARD, EFFECT_LAST_ATK | EFFECT_LAST_DIV_2, -1, 0 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
@@ -9088,6 +9129,78 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     0,
     0,
     0,
+  },
+  {
+    GRACEFUL_DICE,
+    EFFECT_KIND_SPELL,
+    ARRAY_COUNT(sGRACEFUL_DICESteps),
+    sGRACEFUL_DICESteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+    0,
+    0,
+    0,
+  },
+  {
+    DICE_JAR,
+    EFFECT_KIND_PERMANENT,
+    ARRAY_COUNT(sDICE_JARSteps),
+    sDICE_JARSteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+    0,
+    0,
+    0,
+  },
+  {
+    ECTOPLASMER,
+    EFFECT_KIND_SPELL,
+    ARRAY_COUNT(sECTOPLASMERSteps),
+    sECTOPLASMERSteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+    0,
+    0,
+    0,
+  },
+  {
+    ECTOPLASMER,
+    EFFECT_KIND_SPELL,
+    ARRAY_COUNT(sECTOPLASMER_2Steps),
+    sECTOPLASMER_2Steps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+    0,
+    0,
+    0,
+  },
+  {
+    SASUKE_SAMURAI_2,
+    EFFECT_KIND_ACTIVATED,
+    ARRAY_COUNT(sSASUKE_SAMURAI_2Steps),
+    sSASUKE_SAMURAI_2Steps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+    0,
+    0,
+    0,
+  },
+  {
+    ANDRO_SPHINX,
+    EFFECT_KIND_PERMANENT,
+    ARRAY_COUNT(sANDRO_SPHINXSteps),
+    sANDRO_SPHINXSteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+    0,
+    0,
+    1,
   },
   {
     THE_WHITE_STONE_OF_LEGEND,

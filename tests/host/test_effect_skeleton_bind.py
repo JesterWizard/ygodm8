@@ -270,8 +270,9 @@ class TestPerCopyTurnRows(unittest.TestCase):
         # V2 adds The Unstoppable Exodia Incarnate (ON_STANDBY).
         # V5 adds Silent Swordsman and Silent Swordsman Zero (ON_STANDBY).
         # ARMED_DRAGON_LV3 converts from a turn_effects row to an ON_STANDBY row (SSM2).
+        # PG21 adds Ectoplasmer (ON_END_PHASE, "turn": "BOTH": each End Phase, either side).
         self.assertEqual(sorted(s["cardId"] for s in turn),
-                         ["ARMED_DRAGON_LV3", "AURKUS_LIGHTSWORN_DRUID", "AZURE_EYES_SILVER_DRAGON", "BOWGANIAN", "BURNING_LAND", "BURNING_LAND", "CURE_MERMAID", "DANCING_FAIRY", "DESTINY_HERO_DEFENDER", "EBON_MAGICIAN_CURRAN",
+                         ["ARMED_DRAGON_LV3", "AURKUS_LIGHTSWORN_DRUID", "AZURE_EYES_SILVER_DRAGON", "BOWGANIAN", "BURNING_LAND", "BURNING_LAND", "CURE_MERMAID", "DANCING_FAIRY", "DESTINY_HERO_DEFENDER", "EBON_MAGICIAN_CURRAN", "ECTOPLASMER",
                           "EHREN_LIGHTSWORN_MONK", "ELEMENTAL_HERO_LADY_HEAT", "ELEMENTAL_HERO_OCEAN", "ELEMENTAL_HERO_WOODSMAN", "EVIL_DRAGON_ANANTA",
                           "JAIN_LIGHTSWORN_PALADIN", "MASK_OF_THE_ACCURSED", "MIRAGE_OF_NIGHTMARE", "NIGHTMARE_WHEEL", "SHIRE_LIGHTSWORN_SPIRIT",
                           "SILENT_MAGICIAN_LV4", "SILENT_SWORDSMAN", "SILENT_SWORDSMAN_LV3", "SILENT_SWORDSMAN_LV5", "SILENT_SWORDSMAN_ZERO",

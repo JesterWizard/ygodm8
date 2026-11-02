@@ -257,6 +257,30 @@ u8 EffectCond_SkelStandby(struct EffectCtx *ctx)
   return SkelTargetGate(ctx);
 }
 
+/* PG21 (ON_END_PHASE "turn": "BOTH", Ectoplasmer): a face-up copy of the owner in either backrow, at each End Phase (the copy's
+ * controller is the card's own side). Imperial Order and World Suppression negate it as the others. Counts copies across both
+ * backrows (ACTIVE first, then INACTIVE), so copyIndex is per copy as the per-copy row needs. */
+static struct DuelCard *FaceUpOwnerAnySideBackrow(u16 cardId, u8 copyIndex)
+{
+  u8 skip = copyIndex;
+  struct DuelCard *zone = FaceUpZoneOnRow(cardId, ACTIVE_DUELIST_BACKROW, &skip);
+
+  if (zone == NULL)
+    zone = FaceUpZoneOnRow(cardId, INACTIVE_DUELIST_BACKROW, &skip);
+  return zone;
+}
+
+u8 EffectCond_SkelEndPhaseBoth(struct EffectCtx *ctx)
+{
+  struct DuelCard *zone = FaceUpOwnerAnySideBackrow(ctx->effect->cardId, ctx->copyIndex);
+
+  if (zone == NULL || IsImperialOrderNegatingSpell(ctx->effect->cardId)
+      || IsWorldSuppressionNegatingFieldSpell(ctx->effect->cardId))
+    return FALSE;
+  ctx->zone = zone;
+  return SkelTargetGate(ctx);
+}
+
 /* ON_TURN_STANDBY: the owner must belong to the duelist whose turn just ended (and not be negated, as above). */
 u8 EffectCond_SkelEndPhase(struct EffectCtx *ctx)
 {
@@ -421,7 +445,19 @@ u8 EffectCond_SkelAnySpell(struct EffectCtx *ctx)
   return SkelTargetGate(ctx);
 }
 
-/* ON_BATTLE_DESTROYS: the event names this card as the battle winner (ev->zone is its zone, ev->cardId its id). */
+/* summonMode bit of an ON_BATTLE_DESTROYS row with "battle_position": "DEFENSE" (generator BATTLE_POSITION_ROW_BIT). */
+#define BATTLE_POSITION_ROW_DEFENSE 0x01
+
+/* TRUE when the row is a "battle_position": "DEFENSE" row (its EffectScript summonMode carries the bit). */
+static u8 BattlePositionRowIsDefense(struct EffectCtx *ctx)
+{
+  const struct EffectScript *script = EffectScript_GetByIndex(ctx->effect->scriptIndex);
+
+  return script != NULL && (script->summonMode & BATTLE_POSITION_ROW_DEFENSE) != 0;
+}
+
+/* ON_BATTLE_DESTROYS: the event names this card as the battle winner (ev->zone is its zone, ev->cardId its id). A row with
+ * "battle_position": "DEFENSE" (PG21, Andro Sphinx) also needs the loser to have been in Defense Position (EFFECT_EVENT_BATTLE_LOSER_DEFENSE). */
 u8 EffectCond_SkelBattleDestroys(struct EffectCtx *ctx)
 {
   const struct EffectEvent *ev = ctx->event;
@@ -430,6 +466,8 @@ u8 EffectCond_SkelBattleDestroys(struct EffectCtx *ctx)
   if (ev == NULL || ev->type != EFFECT_EVENT_ON_BATTLE_DESTROYS || owner == CARD_NONE)
     return FALSE;
   if (ev->cardId != owner || ev->zone == NULL || ev->zone->id != owner)
+    return FALSE;
+  if (!(ev->flags & EFFECT_EVENT_BATTLE_LOSER_DEFENSE) && BattlePositionRowIsDefense(ctx))
     return FALSE;
   if (!EffectZone_IsFaceUpForEffects(ev->zone))
     return FALSE;

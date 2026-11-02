@@ -403,7 +403,7 @@ void EffectEvent_EmitBattleDamage(u8 damagedDuelist, s32 damage, u16 cardId, str
 
 /* ON_BATTLE_DESTROYS: controller is the winner's duelist (fixed); cardId / zone are the winning monster. */
 void EffectEvent_EmitBattleDestroys(u8 winnerDuelist, u16 cardId, struct DuelCard *zone, u16 loserCardId,
-                                   u8 loserDuelist)
+                                   u8 loserDuelist, u8 loserDefense)
 {
   struct EffectEvent ev;
   u8 fixedRow;
@@ -416,6 +416,9 @@ void EffectEvent_EmitBattleDestroys(u8 winnerDuelist, u16 cardId, struct DuelCar
   ev.controller = winnerDuelist;
   /* flags: the loser's fixed duelist, param: the loser's card id (the LAST CARD of the run, see SetRunLastCard). */
   ev.flags = loserDuelist;
+  /* PG21: bit EFFECT_EVENT_BATTLE_LOSER_DEFENSE (0x02) when the loser was in Defense Position. */
+  if (loserDefense)
+    ev.flags |= EFFECT_EVENT_BATTLE_LOSER_DEFENSE;
   ev.param = loserCardId;
   ev.zone = zone;
 
@@ -607,6 +610,7 @@ void EffectEvent_OnTurnBoundary(void)
 
   EffectOpt_ClearAll();
   EffectTurnStages_ResetAll();
+  EffectTimedLocks_OnTurnBoundary();
   EffectBind_OnTurnBoundary();
   AncientGearDrill_OnTurnBoundary();
   AncientGearFactory_OnTurnBoundary();

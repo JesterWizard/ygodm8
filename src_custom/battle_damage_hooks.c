@@ -54,7 +54,6 @@
 #include "mucus_yolk.h"
 #include "beast_machine_king_barbaros_ur.h"
 #include "neos_wiseman.h"
-#include "andro_sphinx.h"
 #include "elemental_hero_brave_neos.h"
 #include "destiny_hero_dreamer.h"
 #include "destiny_hero_dynatag.h"
@@ -336,11 +335,12 @@ static void EmitBattleDamageFor(u8 damagedDuelist)
 
 /* ON_BATTLE_DESTROYS for the monster that survived a battle which destroyed the other one. The loser's card id and
  * fixed duelist go in the event (the loser is cleared from the field before the event, so the id is read first). */
-static void EmitBattleDestroysFor(u8 winnerDuelist, struct DuelCard *winner, u16 loserCardId, u8 loserDuelist)
+static void EmitBattleDestroysFor(u8 winnerDuelist, struct DuelCard *winner, u16 loserCardId, u8 loserDuelist,
+                                  u8 loserDefense)
 {
   if (winner == NULL || winner->id == CARD_NONE)
     return;
-  EffectEvent_EmitBattleDestroys(winnerDuelist, winner->id, winner, loserCardId, loserDuelist);
+  EffectEvent_EmitBattleDestroys(winnerDuelist, winner->id, winner, loserCardId, loserDuelist, loserDefense);
 }
 
 LYN_REPLACE_CHECK(CheckGraveyardAndLoserFlags);
@@ -501,7 +501,6 @@ void CheckGraveyardAndLoserFlags__Replacement(void) {
   ApplyEvilHeroInfernoWingBattleEffect();
   ApplyMucusYolkBattleEffect();
   ApplyNeosWisemanBattleEffect();
-  ApplyAndroSphinxBattleEffect();
   ApplyElementalHeroBraveNeosBattleEffect();
   ApplyCrimsonBladerBattleEffect();
   ApplyHeliosDuoMegistusBattleDestroyPending();
@@ -561,6 +560,9 @@ void CheckGraveyardAndLoserFlags__Replacement(void) {
 
     /* ponytail: expanded graveyard keeps every push; skip if zone already cleared. */
     if (zone != NULL && zone->id != CARD_NONE) {
+      /* PG21: the loser's position is read before it leaves the field (Defense Position, face-up or a Set). */
+      u8 loserDefense = zone->isDefending ? TRUE : FALSE;
+
       destroyedId = zone->id;
       if (CardDefersGraveyardEffectUntilBattleFinish(zone->id))
         gDeferGraveyardDrawBattleResolve = TRUE;
@@ -574,7 +576,7 @@ void CheckGraveyardAndLoserFlags__Replacement(void) {
       EffectEvent_SetSentToGyCause(0);
       if ((sActionData.flags & 2) == 0)
         EmitBattleDestroysFor(DUEL_OPPONENT, gFixedZones[sActionData.opponentMonsterRow][sActionData.unk16],
-                              destroyedId, DUEL_PLAYER);
+                              destroyedId, DUEL_PLAYER, loserDefense);
       TryOrichalcosShunorosSsAfterNormalMonsterBd(DUEL_PLAYER, destroyedId);
       fieldChanged = TRUE;
     }
@@ -584,6 +586,9 @@ void CheckGraveyardAndLoserFlags__Replacement(void) {
     u16 destroyedId = CARD_NONE;
 
     if (zone != NULL && zone->id != CARD_NONE) {
+      /* PG21: the loser's position is read before it leaves the field (Defense Position, face-up or a Set). */
+      u8 loserDefense = zone->isDefending ? TRUE : FALSE;
+
       destroyedId = zone->id;
       if (CardDefersGraveyardEffectUntilBattleFinish(zone->id))
         gDeferGraveyardDrawBattleResolve = TRUE;
@@ -597,7 +602,7 @@ void CheckGraveyardAndLoserFlags__Replacement(void) {
       EffectEvent_SetSentToGyCause(0);
       if ((sActionData.flags & 1) == 0)
         EmitBattleDestroysFor(DUEL_PLAYER, gFixedZones[sActionData.playerMonsterRow][sActionData.unkA],
-                              destroyedId, DUEL_OPPONENT);
+                              destroyedId, DUEL_OPPONENT, loserDefense);
       TryOrichalcosShunorosSsAfterNormalMonsterBd(DUEL_OPPONENT, destroyedId);
       fieldChanged = TRUE;
     }

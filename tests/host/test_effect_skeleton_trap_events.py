@@ -279,7 +279,7 @@ class TestBattleEvents(unittest.TestCase):
         text = _read(BATTLE_HOOKS_C)
         self.assertIn("if ((sActionData.flags & 2) == 0)\n        EmitBattleDestroysFor(DUEL_OPPONENT,", text)
         self.assertIn("if ((sActionData.flags & 1) == 0)\n        EmitBattleDestroysFor(DUEL_PLAYER,", text)
-        self.assertIn("EffectEvent_EmitBattleDestroys(winnerDuelist, winner->id, winner, loserCardId, loserDuelist);", text)
+        self.assertIn("EffectEvent_EmitBattleDestroys(winnerDuelist, winner->id, winner, loserCardId, loserDuelist, loserDefense);", text)
 
 
 class TestResolvePath(unittest.TestCase):

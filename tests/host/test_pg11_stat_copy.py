@@ -162,7 +162,7 @@ class RuntimeTests(unittest.TestCase):
         ops = _read(OPS_C)
         self.assertIn("case EFFECT_SCRIPT_SK_STAT_COPY:\n    return StatCopyStepHasTarget(&plain, run);", ops)
         self.assertIn("case EFFECT_SCRIPT_SK_STAT_COPY:\n    return StatCopyOp(step, run);", ops)
-        self.assertIn("|| op == EFFECT_SCRIPT_SK_STAT_COPY || op == EFFECT_SCRIPT_SK_EXTRA_NORMAL_SUMMON\n      || op == EFFECT_SCRIPT_SK_DISCARD_SELF || op == EFFECT_SCRIPT_SK_END_BATTLE_PHASE\n      || op == EFFECT_SCRIPT_SK_WIN_COUNTDOWN || op == EFFECT_SCRIPT_SK_SET_FROM_HAND\n      || op == EFFECT_SCRIPT_SK_HAND_EXCHANGE || op == EFFECT_SCRIPT_SK_DECK_SELECT_OPP_PICK)", ops)
+        self.assertIn("|| op == EFFECT_SCRIPT_SK_STAT_COPY || op == EFFECT_SCRIPT_SK_EXTRA_NORMAL_SUMMON\n      || op == EFFECT_SCRIPT_SK_DISCARD_SELF || op == EFFECT_SCRIPT_SK_END_BATTLE_PHASE\n      || op == EFFECT_SCRIPT_SK_WIN_COUNTDOWN || op == EFFECT_SCRIPT_SK_SET_FROM_HAND\n      || op == EFFECT_SCRIPT_SK_HAND_EXCHANGE || op == EFFECT_SCRIPT_SK_DECK_SELECT_OPP_PICK\n      || op == EFFECT_SCRIPT_SK_ROLL_DIE || op == EFFECT_SCRIPT_SK_DICE_DUEL || op == EFFECT_SCRIPT_SK_TIMED_LOCK)", ops)
 
     def test_halve_halves_the_first_pick_and_gives_the_lost_amount(self):
         body = _function_body(_read(OPS_C), "static enum DuelActionResult StatCopyHalveAndGive(")
@@ -224,8 +224,8 @@ class RamMapTests(unittest.TestCase):
         self.assertIn("AiSimEffectBackupIn(b, gEffectEotDefDelta, AI_SIM_SIZE_EFFECT_EOT_DEF_DELTA);", backup)
 
     def test_backup_total_includes_the_two_stores(self):
-        self.assertIn(".set AI_SIM_EFFECT_BACKUP_BYTES, 0x49C", _read(RAM_EWRAM))
-        self.assertIn("#define AI_SIM_EFFECT_BACKUP_BYTES 0x49C", _read(AI_BACKUP_H))
+        self.assertIn(".set AI_SIM_EFFECT_BACKUP_BYTES, 0x4A4", _read(RAM_EWRAM))
+        self.assertIn("#define AI_SIM_EFFECT_BACKUP_BYTES 0x4A4", _read(AI_BACKUP_H))
 
     def test_legacy_copycat_guard_and_riryoku_cursor_ram_are_gone(self):
         self.assertIsNone(re.search(r"\bgComputingCopycatStats\b", _read(RAM_IWRAM)))

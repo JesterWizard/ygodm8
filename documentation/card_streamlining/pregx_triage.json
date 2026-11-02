@@ -25,11 +25,11 @@
   },
   {
     "const": "ANDRO_SPHINX",
-    "status": "BLOCKED",
-    "batch": null,
-    "commit": null,
-    "missing": "EVENT_FILTER_BATTLE_POSITION: ON_BATTLE_DESTROYS has no filter on the destroyed monster's battle position, so an Attack Position kill would also deal damage (SPHINX_TELEIA dropped this check; the approved text keeps it).",
-    "deviation": null
+    "status": "CONVERTED",
+    "batch": "PG21",
+    "commit": "PG21",
+    "missing": null,
+    "deviation": "the burn is half the printed ATK of the destroyed monster through LAST CARD (the legacy value); the final ATK at destruction is not used. The summon procedure, the GY summon ban and the attack lock stay in C"
   },
   {
     "const": "AN_OWL_OF_LUCK",
@@ -241,11 +241,11 @@
   },
   {
     "const": "DICE_JAR",
-    "status": "BLOCKED",
-    "batch": null,
-    "commit": null,
-    "missing": "SK_ROLL_DIE: no die roll step (with a reroll on ties) and no damage that depends on the roll.",
-    "deviation": null
+    "status": "CONVERTED",
+    "batch": "PG21",
+    "commit": "PG21",
+    "missing": null,
+    "deviation": "none (both rolls are announced; the contest, reroll on ties and damage are the legacy maths)"
   },
   {
     "const": "DIVINE_SERPENT_GEH",
@@ -697,11 +697,11 @@
   },
   {
     "const": "SASUKE_SAMURAI_2",
-    "status": "BLOCKED",
-    "batch": null,
-    "commit": null,
-    "missing": "UNTIL_END_PHASE_ACTIVATION_LOCK: NO_SPELLS and NO_TRAPS last only while the card is face-up; no duration lock on Spell and Trap activations until the End Phase. Also no Main Phase condition.",
-    "deviation": null
+    "status": "CONVERTED",
+    "batch": "PG21",
+    "commit": "PG21",
+    "missing": null,
+    "deviation": "the Trap and Spell lock applies to both duelists (as printed); it clears at the turn boundary (the End Phase), not when the card leaves the field"
   },
   {
     "const": "SASUKE_SAMURAI_3",
@@ -1089,11 +1089,11 @@
   },
   {
     "const": "ECTOPLASMER",
-    "status": "BLOCKED",
-    "batch": null,
-    "commit": null,
-    "missing": "TRIBUTE_TURN_PLAYER_LAST_CARD: the forced tribute is of the turn player's monster (not the controller's), and a tribute does not set LAST CARD, so the half-original-ATK damage cannot be read.",
-    "deviation": null
+    "status": "CONVERTED",
+    "batch": "PG21",
+    "commit": "PG21",
+    "missing": null,
+    "deviation": "the AI's forced tribute is the lowest final ATK monster (legacy: highest original ATK); the human's cursor may cancel the tribute (legacy had no cancel), which then deals no damage; the tribute sends the monster to the Graveyard (legacy destroyed it, no ON_DESTROY); LAST CARD ATK is the printed ATK (the original ATK)"
   },
   {
     "const": "EXCHANGE",
@@ -1129,11 +1129,11 @@
   },
   {
     "const": "GRACEFUL_DICE",
-    "status": "BLOCKED",
-    "batch": null,
-    "commit": null,
-    "missing": "DICE_ROLL_ATK_MULT_UNTIL_EOT: no d6 roll op, and SK_ATK_SCALE only doubles or halves (no multiply by a roll), with no until-end-of-turn duration on it.",
-    "deviation": null
+    "status": "CONVERTED",
+    "batch": "PG21",
+    "commit": "PG21",
+    "missing": null,
+    "deviation": "none (the roll is one number for all your monsters: ATK and DEF both change, face-up monsters only, until the End Phase; the legacy ATK-only C is removed)"
   },
   {
     "const": "GRAVEKEEPERS_SERVANT",

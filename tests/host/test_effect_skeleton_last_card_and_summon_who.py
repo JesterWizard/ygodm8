@@ -361,10 +361,10 @@ class CSourceTests(unittest.TestCase):
     def test_battle_event_carries_the_loser(self):
         hooks = _read(BATTLE_HOOKS_C)
         self.assertIn("EmitBattleDestroysFor(DUEL_OPPONENT, gFixedZones[sActionData.opponentMonsterRow][sActionData.unk16],\n"
-                      "                              destroyedId, DUEL_PLAYER);", hooks)
+                      "                              destroyedId, DUEL_PLAYER, loserDefense);", hooks)
         self.assertIn("EmitBattleDestroysFor(DUEL_PLAYER, gFixedZones[sActionData.playerMonsterRow][sActionData.unkA],\n"
-                      "                              destroyedId, DUEL_OPPONENT);", hooks)
-        self.assertIn("EffectEvent_EmitBattleDestroys(winnerDuelist, winner->id, winner, loserCardId, loserDuelist);", hooks)
+                      "                              destroyedId, DUEL_OPPONENT, loserDefense);", hooks)
+        self.assertIn("EffectEvent_EmitBattleDestroys(winnerDuelist, winner->id, winner, loserCardId, loserDuelist, loserDefense);", hooks)
         events = _read(EVENTS_C)
         self.assertIn("ev.flags = loserDuelist;", events)
         self.assertIn("ev.param = loserCardId;", events)

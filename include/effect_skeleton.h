@@ -17,7 +17,12 @@ enum EffectWho {
   EFFECT_WHO_EVENT_CONTROLLER = 3,
   /* SK_CHANGE_LP only: the owner of the card the event names (ON_SENT_TO_GY). It is the event's duelist, the same
    * EffectRunCtx.eventDuelist that EVENT_CONTROLLER reads, kept apart so the manifest names what it means. */
-  EFFECT_WHO_EVENT_OWNER = 4
+  EFFECT_WHO_EVENT_OWNER = 4,
+  /* PG21 (Ectoplasmer, ON_END_PHASE rows with "turn": "BOTH"): the duelist whose turn just ended (the turn-relative INACTIVE
+   * duelist at the turn boundary, see EffectWhoTurnPlayer) and its opponent (ACTIVE). Only SK_CHANGE_LP and SK_TRIBUTE take
+   * them, in such a row. Read by WhoDuelistAt, so the pick and the automatic paths follow the same duelist. */
+  EFFECT_WHO_TURN_PLAYER = 5,
+  EFFECT_WHO_OPP_OF_TURN_PLAYER = 6
 };
 
 /* a1 of SK_ATK_SCALE: DOUBLE adds the monster's current final ATK; HALF adds minus half of it (rounded down). ZERO (the ATTACKER
@@ -147,6 +152,9 @@ enum EffectPosition {
 #define EFFECT_STAT_DELTA_PER_ZONE_SHIFT 2
 #define EFFECT_STAT_DELTA_PER_WHO_MASK   0x03
 #define EFFECT_STAT_DELTA_PER_FACE_UP    0x20
+/* a2 of SK_STAT_DELTA with "amount": {"from": "DIE", "mul": N} (PG21, Graceful Dice; one-shot modes only): the change is s0 (mul,
+ * signed) times the die result the run's SK_ROLL_DIE rolled (EffectRunCtx.die). No roll gives NO_TARGET. */
+#define EFFECT_STAT_DELTA_AMOUNT_DIE     0x40
 /* The largest |amount| the manifest may give (the generator); a PER total is clamped to s16 when it is stored (effect_stat_delta.c). */
 #define EFFECT_STAT_DELTA_AMOUNT_MAX 5000
 
@@ -217,6 +225,10 @@ enum EffectLastStat {
  * amount = s0 (sign * mul) * the event's LP change (EffectRunCtx.eventParam, the |delta| of the event). No event amount
  * (eventParam 0) gives 0 and the step does nothing (NO_TARGET). */
 #define EFFECT_LP_EVENT 4
+
+/* a1 of SK_CHANGE_LP ("amount": {"from": "DIE", "mul": 1..100, "sign": -1 | 1}, PG21): amount = s0 (sign * mul) * the die result
+ * the run's latest SK_ROLL_DIE rolled (EffectRunCtx.die). No roll (0) gives 0 and the step does nothing (NO_TARGET). */
+#define EFFECT_LP_DIE 5
 
 /* a2 flag of SK_CHANGE_LP (any amount: plain, HALF): the step is a Spell's activation cost ("cost": true, PG9). A Spell whose
  * controller has NO_SPELL_LP_COST does not pay it (the step does nothing and reports OK). a2 is 0 for the other amount modes. */
@@ -359,6 +371,9 @@ struct EffectRunCtx {
   /* The fixed controller of the ON_SUMMON event that started the run, when that event is the owner's own summon (the
    * event's cardId is cardId), else 0xFF. SK_COIN reads it for the Light Barrier summon-coin choice (arcana_force_coin.c). */
   u8 summonFixed;
+  /* DIE result (PG21): the latest SK_ROLL_DIE of the run (1..6), 0 before any roll. Owned by the run like last and prior (the
+   * script runner keeps the byte on its stack); NULL in a context that only counts (the target gate, the filter match). */
+  u8 *die;
 };
 
 /* Clears last to "no card". */
@@ -367,6 +382,21 @@ void EffectLastCard_Clear(struct EffectLastCard *last);
 void EffectLastCard_Set(struct EffectLastCard *last, u16 cardId, u8 fixedOwner);
 /* Clears prior to 0 and 0. */
 void EffectPriorCount_Clear(struct EffectPriorCount *prior);
+
+/* PG21 dice (effect_skeleton_dice.c). SK_ROLL_DIE: one roll of a six-sided die (1..6) into run->die and the popup "Die result: N"
+ * (hidden in an AI simulation). Gate always passes. SK_DICE_DUEL (Dice Jar): both duelists roll (the active then the inactive),
+ * ties roll again, and the loser takes the winner's roll x 500, or 6000 when the winner rolled a 6. Its gate always passes. */
+enum DuelActionResult EffectSkeleton_RollDie(const struct EffectRunCtx *run);
+enum DuelActionResult EffectSkeleton_DiceDuel(const struct EffectRunCtx *run);
+
+/* PG21 timed rule locks (effect_timed_locks.c): SK_TIMED_LOCK sets the global RULE locks (NO_SPELLS, NO_TRAPS: both players) until
+ * the turn boundary, which ends the End Phase of the turn it was set in. Stored in EWRAM gEffectTimedRuleLocks (AI-backed). Read by
+ * Effect_GlobalRuleLocks (effect.c). Cleared by EffectTimedLocks_OnTurnBoundary and EffectTimedLocks_ResetAll (duel start). */
+extern u64 gEffectTimedRuleLocks;
+void EffectTimedLocks_Add(u64 rules);
+u8 EffectTimedLocks_Has(u64 rule);
+void EffectTimedLocks_OnTurnBoundary(void);
+void EffectTimedLocks_ResetAll(void);
 
 struct EffectScriptStep;
 
@@ -543,6 +573,8 @@ u8 EffectCond_SkelSelfSentToGy(struct EffectCtx *ctx);
 u8 EffectCond_SkelStandby(struct EffectCtx *ctx);
 u8 EffectCond_SkelAddedFromDeck(struct EffectCtx *ctx);
 u8 EffectCond_SkelEndPhase(struct EffectCtx *ctx);
+/* ON_END_PHASE with "turn": "BOTH" (PG21, Ectoplasmer): a face-up copy on either side, at each End Phase. */
+u8 EffectCond_SkelEndPhaseBoth(struct EffectCtx *ctx);
 /* Graveyard triggers (GY_STANDBY, GY_END_PHASE): the owner is in a Graveyard; the per-copy index is the copy's Graveyard
  * position. ON_TURN_STANDBY events only. Set ctx->gyFixed / gyIndex and run the target gate. */
 u8 EffectCond_SkelGyStandby(struct EffectCtx *ctx);

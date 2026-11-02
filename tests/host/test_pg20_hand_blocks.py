@@ -152,7 +152,7 @@ class Pg20EnumAndGeneratorTests(unittest.TestCase):
         header = _read(EFFECT_SCRIPTS_H)
         self.assertIsNotNone(re.search(
             r"EFFECT_SCRIPT_SK_WIN_COUNTDOWN,.*?EFFECT_SCRIPT_SK_SET_FROM_HAND,.*?EFFECT_SCRIPT_SK_HAND_EXCHANGE,"
-            r".*?EFFECT_SCRIPT_SK_DECK_SELECT_OPP_PICK\n\};", header, re.S))
+            r".*?EFFECT_SCRIPT_SK_DECK_SELECT_OPP_PICK,", header, re.S))
 
     def test_generated_table_uses_the_new_ops(self):
         table = _read(TABLE_INC)

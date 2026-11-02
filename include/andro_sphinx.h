@@ -3,6 +3,5 @@
 
 unsigned char CanActivateANDRO_SPHINX(void);
 void ActivateANDRO_SPHINXEffect(void);
-void ApplyAndroSphinxBattleEffect(void);
 
 #endif /* GUARD_ANDRO_SPHINX_H */

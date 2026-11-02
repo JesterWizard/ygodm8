@@ -8057,6 +8057,41 @@
           "PAINFUL_CHOICE"
         ],
         "note": "SK_DECK_SELECT_OPP_PICK count 5: the controller selects 5 undrawn Deck cards (the Deck menu for the human, its best 5 for the AI), the opponent keeps one (the revealed Deck menu for the human, its lowest-ATK monster for the AI), the kept card goes to hand and the rest to the Graveyard. The Deck menu code of the legacy card moved into effect_skeleton_deck_pick.c."
+      },
+      {
+        "block": "SK_ROLL_DIE",
+        "commit": "PG21",
+        "cards_converted": [
+          "GRACEFUL_DICE"
+        ]
+      },
+      {
+        "block": "DICE_ROLL_ATK_MULT_UNTIL_EOT",
+        "commit": "PG21",
+        "cards_converted": [
+          "GRACEFUL_DICE"
+        ]
+      },
+      {
+        "block": "UNTIL_END_PHASE_ACTIVATION_LOCK",
+        "commit": "PG21",
+        "cards_converted": [
+          "SASUKE_SAMURAI_2"
+        ]
+      },
+      {
+        "block": "TRIBUTE_TURN_PLAYER_LAST_CARD",
+        "commit": "PG21",
+        "cards_converted": [
+          "ECTOPLASMER"
+        ]
+      },
+      {
+        "block": "EVENT_FILTER_BATTLE_POSITION",
+        "commit": "PG21",
+        "cards_converted": [
+          "ANDRO_SPHINX"
+        ]
       }
     ],
     "converted": [

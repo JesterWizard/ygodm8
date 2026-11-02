@@ -188,6 +188,8 @@ class TestRealManifestUnchanged(unittest.TestCase):
                                  "SOLEMN_WISHES", "APPROPRIATE",
                                  # PG13: Precious Cards From Beyond (ACTIVATE plus ON_MY_SUMMON)
                                  "PRECIOUS_CARDS_FROM_BEYOND",
+                                 # PG21: Ectoplasmer (ACTIVATE stay-on-field plus ON_END_PHASE "turn": "BOTH")
+                                 "ECTOPLASMER",
                                  "BURNING_LAND", "MASK_OF_THE_ACCURSED", "ROYAL_MAGICAL_LIBRARY",
                                  "SKILLED_DARK_MAGICIAN", "SKILLED_WHITE_MAGICIAN", "SILENT_MAGICIAN_LV4",
                                  "MARSHMALLON",

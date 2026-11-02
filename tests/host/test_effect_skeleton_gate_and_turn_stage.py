@@ -144,7 +144,7 @@ class TestTargetGateWiring(unittest.TestCase):
         self.assertIn("if (step->op == EFFECT_SCRIPT_SK_TRIBUTE)", body)
         self.assertIn("return TributeFreesMonsterZone(step, run);", body)
         helper = _function_body(ops, "static u8 TributeFreesMonsterZone(")
-        self.assertIn("CountZonesFor(run->controller, EFFECT_ZONE_MONSTERS, step->filter, run, SK_FLAG_SKIP_GODS) >= want",
+        self.assertIn("CountZonesFor(WhoDuelistAt(step->a0, 0, run->controller), EFFECT_ZONE_MONSTERS, step->filter, run, SK_FLAG_SKIP_GODS)",
                       helper)
         self.assertIn("u16 want = step->a2 == 0 ? 1 : step->a2;", helper)
         self.assertIn("if (!(monsterZoneFreed && summonTurn == controller)", _function_body(

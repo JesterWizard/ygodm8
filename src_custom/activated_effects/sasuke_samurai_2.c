@@ -2,46 +2,14 @@
 #include "common-chax.h"
 #include "constants/card_ids.h"
 #include "duel_helpers.h"
+#include "effect.h"
+#include "effect_skeleton.h"
 #include "sasuke_samurai_2.h"
 
+/* PG21: Sasuke Samurai #2 is a skeleton IGNITION row (tools/effect_scripts_manifest.json): SK_REQUIRE 800 LP, SK_CHANGE_LP -800,
+ * then SK_TIMED_LOCK (NO_SPELLS and NO_TRAPS, both players) until the End Phase. The lock lives in effect_timed_locks.c and is
+ * cleared at the turn boundary. The name below is kept because the activation checks read it: TRUE while the Trap lock holds. */
 u8 SasukeSamurai2_AreInactiveBackrowTrapsBlocked(void)
 {
-  return gSasukeSamurai2InactiveBackrowTrapBlock != 0;
-}
-
-void SasukeSamurai2_ClearInactiveBackrowTrapBlock(void)
-{
-  gSasukeSamurai2InactiveBackrowTrapBlock = 0;
-}
-
-u8 SasukeSamurai2_AllowsFaceUpEffectActivation(u16 cardId)
-{
-  return cardId == SASUKE_SAMURAI_2;
-}
-
-unsigned char CanActivateSasukeSamurai2(void)
-{
-  if (gMonEffect.id != SASUKE_SAMURAI_2)
-    return FALSE;
-
-  if (WhoseTurn() == DUEL_PLAYER)
-    return gDuelLifePoints[DUEL_PLAYER] >= SASUKE_SAMURAI_2_LP_COST;
-
-  return gDuelLifePoints[DUEL_OPPONENT] >= SASUKE_SAMURAI_2_LP_COST;
-}
-
-void ActivateSasukeSamurai2Effect(void)
-{
-  gSasukeSamurai2InactiveBackrowTrapBlock = 1;
-
-  Duel_ShowEffectTextTyped(SASUKE_SAMURAI_2, 2);
-  if (IsDuelOver() == TRUE) {
-    SasukeSamurai2_ClearInactiveBackrowTrapBlock();
-    return;
-  }
-
-  if (Duel_ChangeLp(WhoseTurn(), -SASUKE_SAMURAI_2_LP_COST, TRUE) == DUEL_ACTION_DUEL_OVER) {
-    SasukeSamurai2_ClearInactiveBackrowTrapBlock();
-    return;
-  }
+  return EffectTimedLocks_Has(EFFECT_RULE_NO_TRAPS);
 }

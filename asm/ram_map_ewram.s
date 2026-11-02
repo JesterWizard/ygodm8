@@ -1042,6 +1042,9 @@ _kernel_malloc_ewram_array gEffectCountdownOwners, 4
 @ Skeleton SK_END_BATTLE_PHASE (Negate Attack, effect_battle_phase.c): nonzero once the turn duelist's Battle Phase has ended this
 @ turn (no more attack declarations by that duelist). Cleared at every turn switch and at duel start.
 _kernel_malloc_ewram gEffectBattlePhaseEnded, 1
+@ PG21 timed rule locks (effect_timed_locks.c): the global RULE locks that SK_TIMED_LOCK sets (NO_SPELLS / NO_TRAPS, both players)
+@ until the turn boundary (Sasuke Samurai #2). Cleared at every turn boundary and at duel start. AI-backed (+0x08 bytes).
+_kernel_malloc_ewram gEffectTimedRuleLocks, 8
 
 @ -- AI simulation effect-table backup (src_custom/ai_sim_effect_backup.c) ----------
 @ Saved by sub_800EE24__Replacement and restored by sub_800EE94__Replacement, once per candidate, so a simulated
@@ -1071,7 +1074,8 @@ _kernel_malloc_ewram gEffectBattlePhaseEnded, 1
 @   then the stat deltas (see the stat delta block above): gEffectScanAtkDelta 0x14, gEffectScanDefDelta 0x14, gEffectLastingDefDelta 0x14,
 @   gEffectEotAtkDelta 0x14, gEffectEotDefDelta 0x14,
 @   then the tribute summon record (see its block above): gTributeSummonTributedIds 6, gTributeSummonTributedCount 1,
-@   then the PG18 state (see their blocks above): gEffectCountdownTurns 4, gEffectCountdownOwners 4, gEffectBattlePhaseEnded 1.
-@ Total 0x49C = 1180 bytes; the module asserts each size against these constants (tests/host).
-.set AI_SIM_EFFECT_BACKUP_BYTES, 0x49C
+@   then the PG18 state (see their blocks above): gEffectCountdownTurns 4, gEffectCountdownOwners 4, gEffectBattlePhaseEnded 1,
+@   then the PG21 timed rule locks: gEffectTimedRuleLocks 8.
+@ Total 0x4A4 = 1188 bytes; the module asserts each size against these constants (tests/host).
+.set AI_SIM_EFFECT_BACKUP_BYTES, 0x4A4
 _kernel_malloc_ewram_array gAiSimEffectBackup, AI_SIM_EFFECT_BACKUP_BYTES

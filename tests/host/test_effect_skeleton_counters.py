@@ -323,7 +323,7 @@ class TestAutoPickWithoutCursor(unittest.TestCase):
     def test_should_ask_player_does_not_depend_on_the_turn(self):
         body = _function_body(_read(SKELETON_OPS_C), "static u8 ShouldAskPlayer(")
         self.assertIn("if (!(step->a1 & EFFECT_STEP_PICK))", body)
-        self.assertIn("if (FixedOf(run->controller) != DUEL_PLAYER)", body)
+        self.assertIn("if (FixedOf(duelist) != DUEL_PLAYER)", body)
         self.assertIn("return !gHideEffectText;", body)
         self.assertNotIn("WhoseTurn()", body)
 

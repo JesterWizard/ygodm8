@@ -508,6 +508,7 @@ void InitBoard__Replacement(void) {
   EffectSpecialSummon_ResetAll();
   EffectTurnStages_ResetAll();
   EffectBind_ResetAll();
+  EffectTimedLocks_ResetAll();
   EffectAtkScale_ResetAll();
   EffectStatDelta_ResetAll();
   ResetUltimateOfferingTurnState();

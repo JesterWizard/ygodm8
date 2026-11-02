@@ -2532,6 +2532,40 @@
         "entry": "ACTIVATE",
         "note": "SK_DECK_SELECT_OPP_PICK count 5: the controller selects 5 Deck cards (Deck menu; the AI its best 5), the opponent keeps one (Deck menu for the human; the AI its lowest-ATK monster), the kept card goes to hand and the rest to the Graveyard. Gate: 5 undrawn Deck cards and a free hand slot."
       }
+    ],
+    "GRACEFUL_DICE": [
+      {
+        "entry": "ACTIVATE",
+        "note": "Approved text: roll a six-sided die; all monsters you control gain ATK/DEF equal to the result x 100 until the end of this turn. SK_ROLL_DIE then SK_STAT_DELTA (BOTH, UNTIL_EOT, face-up monsters of SELF, amount DIE x 100). The legacy ATK-only x(roll-1) on ATK <= 500 monsters is removed."
+      }
+    ],
+    "DICE_JAR": [
+      {
+        "entry": "ON_FLIP",
+        "note": "Approved text (FLIP). SK_DICE_DUEL: both duelists roll (ties roll again); the loser takes the winner's roll x 500, or 6000 when the winner rolled a 6. The legacy maths is unchanged; the flip is the only trigger (as before)."
+      }
+    ],
+    "ECTOPLASMER": [
+      {
+        "entry": "ACTIVATE",
+        "note": "Continuous Spell: stays on the field (steps none). The End Phase effect is the ON_END_PHASE row."
+      },
+      {
+        "entry": "ON_END_PHASE",
+        "note": "Approved text (once per turn, each player's End Phase). \"turn\": \"BOTH\" fires the row for a face-up copy on either side, at every End Phase. SK_TRIBUTE who TURN_PLAYER (the duelist whose turn just ended; the human gets the cursor, the AI the lowest final ATK monster) then SK_CHANGE_LP who OPP_OF_TURN_PLAYER for half the tributed monster's printed ATK (LAST CARD). No tribute, no damage. Deviations: the legacy AI picked the highest original ATK; the legacy tribute destroyed the monster, this one sends it to the Graveyard; the human cursor can cancel (no damage)."
+      }
+    ],
+    "SASUKE_SAMURAI_2": [
+      {
+        "entry": "IGNITION",
+        "note": "Approved text: once per turn, Main Phase, pay 800 LP; until the End Phase, Spell and Trap Cards cannot be activated (both players). SK_REQUIRE lp_min 800, SK_CHANGE_LP SELF -800, SK_TIMED_LOCK NO_SPELLS and NO_TRAPS until END_PHASE (EWRAM gEffectTimedRuleLocks, cleared at the turn boundary). The legacy Trap-only block on inactive backrow and the Spell gap are removed."
+      }
+    ],
+    "ANDRO_SPHINX": [
+      {
+        "entry": "ON_BATTLE_DESTROYS",
+        "note": "Approved text: if this card destroys a Defense Position monster by battle, inflict damage equal to half the destroyed monster's ATK. battle_position DEFENSE (the loser's position is read before it leaves the field; EFFECT_EVENT_BATTLE_LOSER_DEFENSE). The amount is SK_CHANGE_LP OPP from LAST CARD (printed ATK / 2, the legacy value), not the final ATK at destruction. The summon procedure, the GY summon ban and the attack lock stay in C (activated_effects/andro_sphinx.c)."
+      }
     ]
   }
 }

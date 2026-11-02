@@ -198,7 +198,17 @@ enum EffectScriptStepOp {
   /* PG20 (Painful Choice): a2 = 5 cards. The controller picks a2 Deck cards (the Deck menu; the AI takes its best), the opponent
    * picks one of them (the picker menu, or the AI its worst), that one goes to the controller's hand and the rest to the
    * Graveyard (effect_skeleton_deck_pick.c). Appended after SK_HAND_EXCHANGE. */
-  EFFECT_SCRIPT_SK_DECK_SELECT_OPP_PICK
+  EFFECT_SCRIPT_SK_DECK_SELECT_OPP_PICK,
+  /* PG21 (Graceful Dice): rolls one six-sided die into the run (EffectRunCtx.die, 1..6) and announces it. No arguments. Its
+   * result is read by a DIE amount (from DIE) of SK_STAT_DELTA and SK_CHANGE_LP. effect_skeleton_dice.c. Appended after
+   * SK_DECK_SELECT_OPP_PICK: never insert it before another op. */
+  EFFECT_SCRIPT_SK_ROLL_DIE,
+  /* PG21 (Dice Jar): the dice contest. Both duelists roll (reroll ties); the loser takes the winner's roll x 500, or 6000 on a
+   * 6. No arguments. effect_skeleton_dice.c. Appended after SK_ROLL_DIE. */
+  EFFECT_SCRIPT_SK_DICE_DUEL,
+  /* PG21 (Sasuke Samurai #2): locks the rules in s0 (an EffectStep_RuleMask index, NO_SPELLS / NO_TRAPS) for both duelists until the
+   * turn boundary (effect_timed_locks.c). Appended after SK_DICE_DUEL. */
+  EFFECT_SCRIPT_SK_TIMED_LOCK
 };
 
 /* card.h enum ordinals remapped by card_enums.h for FISH/REPTILE — use for wipes. */

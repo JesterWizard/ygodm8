@@ -200,9 +200,6 @@
     case DRAGON_SHRINE:
       EffectDRAGON_SHRINE();
       return;
-    case ECTOPLASMER:
-      EffectEctoplasmer();
-      return;
     case ELEGANT_EGOTIST:
       EffectELEGANT_EGOTIST();
       return;
@@ -277,9 +274,6 @@
       return;
     case GOBLIN_THIEF:
       EffectGoblinThief();
-      return;
-    case GRACEFUL_DICE:
-      EffectGracefulDice();
       return;
     case GRAND_CONVERGENCE:
       EffectGRAND_CONVERGENCE();

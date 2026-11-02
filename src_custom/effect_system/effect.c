@@ -255,6 +255,7 @@ u8 Effect_ScriptRunFor(struct EffectCtx *ctx, const struct EffectScript **outScr
   run->source = zone;
   run->last = NULL;
   run->prior = NULL;
+  run->die = NULL;
   run->gyFixed = ctx->gyFixed;
   run->gyIndex = ctx->gyIndex;
   SetRunAttackerFromEvent(run, ctx);
@@ -270,6 +271,7 @@ enum DuelActionResult EffectOp_RunScript(struct EffectCtx *ctx)
   struct EffectRunCtx run;
   struct EffectLastCard last;
   struct EffectPriorCount prior;
+  u8 dieResult = 0;
   u8 cancelled = FALSE;
   u8 lpLatch;
   u8 drawLatch;
@@ -292,6 +294,7 @@ enum DuelActionResult EffectOp_RunScript(struct EffectCtx *ctx)
   run.last = &last;
   EffectPriorCount_Clear(&prior);
   run.prior = &prior;
+  run.die = &dieResult;
   run.gyFixed = ctx->gyFixed;
   run.gyIndex = ctx->gyIndex;
   SetRunAttackerFromEvent(&run, ctx);
@@ -1101,6 +1104,9 @@ u8 Effect_GlobalRuleLocks(u64 rule, u16 exceptCardId)
   u8 fixedRow;
   u8 col;
 
+  /* PG21: a timed lock (SK_TIMED_LOCK, until the turn boundary) holds for either duelist; no card is exempt from it. */
+  if (EffectTimedLocks_Has(rule))
+    return TRUE;
   for (fixedRow = OPPONENT_BACKROW; fixedRow <= PLAYER_BACKROW; fixedRow++) {
     for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
       const struct DuelCard *zone = gFixedZones[fixedRow][col];

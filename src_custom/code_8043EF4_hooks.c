@@ -35,7 +35,6 @@
 #include "sasuke_samurai_2.h"
 #include "rivalry_of_warlords.h"
 #include "level_limit_area_b.h"
-#include "ectoplasmer.h"
 #include "yubel.h"
 #include "amazoness_baby_tiger.h"
 #include "elemental_hero_great_tornado.h"
@@ -1881,9 +1880,6 @@ void HandleAButtonAction__Replacement(void)
     case DUEL_CURSOR_DIFFUSION_WAVE_MOTION_TARGET:
       TrySelectDiffusionWaveMotionTarget();
       break;
-    case DUEL_CURSOR_ECTOPLASMER_TARGET:
-      TrySelectEctoplasmerTarget();
-      break;
     case DUEL_CURSOR_HARPIES_PET_BABY_DRAGON_TARGET:
       TrySelectHarpiesPetBabyDragonTarget();
       break;
@@ -1931,7 +1927,6 @@ void HandleBButtonAction__Replacement(void)
       sub_8044A5C();
       break;
     case DUEL_CURSOR_CANNON_SOLDIER_TARGET:
-    case DUEL_CURSOR_ECTOPLASMER_TARGET:
     case DUEL_CURSOR_YUBEL_TRIBUTE_TARGET:
       PlayMusic(SFX_FORBIDDEN);
       WaitForVBlank();

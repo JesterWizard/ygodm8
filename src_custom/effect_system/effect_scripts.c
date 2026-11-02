@@ -426,6 +426,7 @@ u8 EffectScript_Run(const struct EffectScript *script)
   struct EffectRunCtx run;
   struct EffectLastCard last;
   struct EffectPriorCount prior;
+  u8 dieResult = 0;
 
   run.controller = ACTIVE_DUELIST;
   run.cardId = script != NULL ? script->cardId : CARD_NONE;
@@ -443,6 +444,7 @@ u8 EffectScript_Run(const struct EffectScript *script)
   run.last = &last;
   EffectPriorCount_Clear(&prior);
   run.prior = &prior;
+  run.die = &dieResult;
   return EffectScript_RunAs(script, &run);
 }
 
