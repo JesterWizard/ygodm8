@@ -185,7 +185,7 @@ class CSideTests(unittest.TestCase):
         header = _read(EFFECT_H)
         self.assertIn("#define EFFECT_CODE_GY_IGNITION 0xFE", header)
         effect_c = _read(EFFECT_C)
-        query = effect_c[effect_c.index("u8 Effect_QueryShouldActivate(u16 cardId, u8 kind)"):]
+        query = effect_c[effect_c.index("u8 Effect_QueryShouldActivateAt(u16 cardId, u8 kind, struct DuelCard *zone)"):]
         query = query[:query.index("u8 Effect_HasManualTrap")]
         self.assertIn("e->code != EFFECT_CODE_ACTIVATE", query)
         has_kind = effect_c[effect_c.index("u8 Effect_HasCardKind(u16 cardId, u8 kind)"):]

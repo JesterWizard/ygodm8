@@ -788,7 +788,10 @@ u8 Effect_TryActivate(u16 cardId, u8 kind)
   return cancelled ? EFFECT_DISPATCH_CANCELLED : EFFECT_DISPATCH_HANDLED;
 }
 
-u8 Effect_QueryShouldActivate(u16 cardId, u8 kind)
+/* zone (when not NULL) is the card's own zone for the query: a hand slot before a Spell leaves the hand, or the Spell zone it
+ * sits in. NULL reads the Spell zone from gSpellEffectData (Effect_QueryShouldActivate), which is stale before the activation
+ * sets it. ResolveController takes ctx.zone first, so the gate's source (run->source) is this zone. */
+u8 Effect_QueryShouldActivateAt(u16 cardId, u8 kind, struct DuelCard *zone)
 {
   u16 i;
   struct EffectCtx ctx;
@@ -812,11 +815,17 @@ u8 Effect_QueryShouldActivate(u16 cardId, u8 kind)
 
     found = TRUE;
     InitCtxActivate(&ctx, cardId, kind, e);
+    ctx.zone = zone;
     if (!EffectPassesCondition(e, &ctx))
       return EFFECT_SHOULD_NO;
   }
 
   return found ? EFFECT_SHOULD_YES : EFFECT_SHOULD_LEGACY;
+}
+
+u8 Effect_QueryShouldActivate(u16 cardId, u8 kind)
+{
+  return Effect_QueryShouldActivateAt(cardId, kind, NULL);
 }
 
 u8 Effect_HasManualTrap(u16 cardId)

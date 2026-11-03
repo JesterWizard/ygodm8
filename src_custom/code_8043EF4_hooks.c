@@ -1162,9 +1162,10 @@ void HandlePlayerBackrowAction__Replacement(void) {
   if (TryRejectSpellActivationGate(id))
     return;
 
-  /* Registry spells (skeleton ACTIVATE rows): refuse when the targeting steps have no target. */
+  /* Registry spells (skeleton ACTIVATE rows): refuse when the targeting steps have no target. The Spell's own zone is named
+   * (gSpellEffectData is only set below), so the gate's source is this card. */
   if (Effect_HasCardKind(id, EFFECT_KIND_SPELL)
-      && Effect_QueryShouldActivate(id, EFFECT_KIND_SPELL) == EFFECT_SHOULD_NO) {
+      && Effect_QueryShouldActivateAt(id, EFFECT_KIND_SPELL, zone) == EFFECT_SHOULD_NO) {
     PlayMusic(SFX_FORBIDDEN);
     gDuelCursor.state = 0;
     DisplayCardInfoBar();

@@ -3896,6 +3896,39 @@ static u8 TakeControlStepHasTarget(const struct EffectScriptStep *step, const st
   return CountTargetsForWho(step, run, EFFECT_ZONE_MONSTERS, SK_TAKE_FLAGS) > 0;
 }
 
+/* True if zone is a slot of turnDuelist's hand. */
+static u8 ZoneInHandOf(u8 turnDuelist, const struct DuelCard *zone)
+{
+  u8 col;
+
+  for (col = 0; col < ExpandedHand_MaxSlots(); col++) {
+    if (ExpandedHand_ZoneAtHandRow(gTurnHands[turnDuelist], col) == zone)
+      return TRUE;
+  }
+  return FALSE;
+}
+
+/* Hand-zone gates (SK_BANISH HAND, SK_DISCARD, SK_RETURN_TO_DECK HAND): the matching cards in each hand the step names, not
+ * counting the run's source when the source is still in that hand (a HAND_IGNITION card). A Spell is Set from the hand with no
+ * gate; its activation gate runs on the backrow card, where the source is no longer in the hand and the exclusion is a no-op. */
+static u16 CountHandGateTargets(u8 who, u8 filter, const struct EffectRunCtx *run, u8 flags)
+{
+  u16 total = 0;
+  u8 n = WhoCount(who);
+  u8 i;
+
+  for (i = 0; i < n; i++) {
+    u8 duelist = WhoDuelistAt(who, i, run->controller);
+
+    total += CountZonesFor(duelist, EFFECT_ZONE_HAND, filter, run, flags);
+    /* The source is counted above when it matches; take it out again (it is the card in this hand, not one of the others). */
+    if (run->source != NULL && run->source->id != CARD_NONE && ZoneInHandOf(duelist, run->source)
+        && SlotMatches(run->source->id, run->source, filter, run, flags))
+      total--;
+  }
+  return total;
+}
+
 /* SK_SWAP_CONTROL gate: one switchable monster on each side (the owning card, or one of the controller's, is the mine side). */
 static u8 SwapControlStepHasTarget(const struct EffectScriptStep *step, const struct EffectRunCtx *run)
 {
@@ -3954,7 +3987,7 @@ u8 EffectSkeleton_StepHasTargetAfter(const struct EffectScriptStep *step, const 
      * text). Nothing returned is NO_TARGET at resolve, and the rest of the run still goes on. */
     if (plain.a2 == EFFECT_COUNT_ALL)
       return TRUE;
-    return CountTargetsForWho(&plain, run, EFFECT_ZONE_HAND, SK_FLAG_SKIP_GODS) > 0;
+    return CountHandGateTargets(plain.a0, plain.filter, run, SK_FLAG_SKIP_GODS) > 0;
   case EFFECT_SCRIPT_SK_BANISH:
     if (plain.a0 > EFFECT_WHO_BOTH)
       return FALSE;
@@ -3962,8 +3995,15 @@ u8 EffectSkeleton_StepHasTargetAfter(const struct EffectScriptStep *step, const 
     if (zone != EFFECT_ZONE_MONSTERS && zone != EFFECT_ZONE_SPELL_TRAP
         && zone != EFFECT_ZONE_FIELD && zone != EFFECT_ZONE_GRAVEYARD && zone != EFFECT_ZONE_HAND)
       return FALSE;
-    if (plain.s0 == EFFECT_STEP_EXACT)
-      return CountTargetsForWho(&plain, run, zone, SK_FLAG_SKIP_GODS) >= plain.a2;
+    if (plain.s0 == EFFECT_STEP_EXACT) {
+      /* the hand count leaves the source out (CountHandGateTargets): a Spell that banishes "other" hand cards needs them. */
+      u16 banishable = zone == EFFECT_ZONE_HAND
+          ? CountHandGateTargets(plain.a0, plain.filter, run, SK_FLAG_SKIP_GODS)
+          : CountTargetsForWho(&plain, run, zone, SK_FLAG_SKIP_GODS);
+      return banishable >= plain.a2;
+    }
+    if (zone == EFFECT_ZONE_HAND)
+      return CountHandGateTargets(plain.a0, plain.filter, run, SK_FLAG_SKIP_GODS) > 0;
     return CountTargetsForWho(&plain, run, zone, SK_FLAG_SKIP_GODS) > 0;
   case EFFECT_SCRIPT_SK_SET_LP:
     return TRUE;
@@ -3992,13 +4032,13 @@ u8 EffectSkeleton_StepHasTargetAfter(const struct EffectScriptStep *step, const 
     if (wantsPick) {
       if (plain.a0 != EFFECT_WHO_SELF && plain.a0 != EFFECT_WHO_OPP)
         return FALSE;
-      return CountZonesFor(WhoDuelistAt(plain.a0, 0, controller), EFFECT_ZONE_HAND, 0, run, 0) >= plain.a2;
+      return CountHandGateTargets(plain.a0, 0, run, 0) >= plain.a2;
     }
     if (plain.a0 > EFFECT_WHO_BOTH)
       return FALSE;
     if (plain.s0 == EFFECT_STEP_EXACT)
-      return CountTargetsForWho(&plain, run, EFFECT_ZONE_HAND, 0) >= plain.a2;
-    return CountTargetsForWho(&plain, run, EFFECT_ZONE_HAND, 0) > 0;
+      return CountHandGateTargets(plain.a0, plain.filter, run, 0) >= plain.a2;
+    return CountHandGateTargets(plain.a0, plain.filter, run, 0) > 0;
   case EFFECT_SCRIPT_SK_TRIBUTE:
     /* NO_TRIBUTES (Mask of Restrict): no tribute cost can be paid, so the gate refuses before anything is sent. */
     if (Effect_GlobalRuleActive(EFFECT_RULE_NO_TRIBUTES))

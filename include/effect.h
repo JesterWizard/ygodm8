@@ -222,6 +222,8 @@ u8 Effect_QueryManualTrap(u16 cardId, struct DuelCard *zone);
 
 /* Query: YES/NO/LEGACY for menu / shouldActivate. */
 u8 Effect_QueryShouldActivate(u16 cardId, u8 kind);
+/* The same query with the card's own zone named (a hand slot before the Spell leaves the hand, or its Spell zone). NULL = as above. */
+u8 Effect_QueryShouldActivateAt(u16 cardId, u8 kind, struct DuelCard *zone);
 
 /* GY_IGNITION rows (sEffectGyIgnitionRows, generated): TRUE if cardId has a GY_IGNITION row. */
 u8 Effect_HasGyIgnition(u16 cardId);

@@ -142,5 +142,53 @@ class LayoutTests(unittest.TestCase):
             self.assertIn("const struct TimedDuelLayout sScreenshotLayout_" + name, read_text(LAYOUTS))
 
 
+class HandGateSourceTests(unittest.TestCase):
+    """PG27: a Spell's hand-zone gate leaves the source out of the hand count, and a hand Spell is gated before it leaves the hand."""
+
+    def test_hand_zone_gates_count_through_the_source_exclusion(self):
+        ops = read_text(OPS)
+        self.assertIn("static u8 ZoneInHandOf(u8 turnDuelist, const struct DuelCard *zone)", ops)
+        self.assertIn("static u16 CountHandGateTargets(u8 who, u8 filter, const struct EffectRunCtx *run, u8 flags)", ops)
+        helper = ops[ops.index("static u16 CountHandGateTargets("):]
+        helper = helper[:helper.index("\n}\n")]
+        self.assertIn("ZoneInHandOf(duelist, run->source)", helper)
+        self.assertIn("total--;", helper)
+        banish = ops[ops.index("  case EFFECT_SCRIPT_SK_BANISH:\n    if (plain.a0 > EFFECT_WHO_BOTH)"):]
+        banish = banish[:banish.index("case EFFECT_SCRIPT_SK_SET_LP:")]
+        self.assertIn("CountHandGateTargets(plain.a0, plain.filter, run, SK_FLAG_SKIP_GODS)", banish)
+        discard = ops[ops.index("  case EFFECT_SCRIPT_SK_DISCARD:\n    /* \"all\" (PG20)"):]
+        discard = discard[:discard.index("case EFFECT_SCRIPT_SK_TRIBUTE:")]
+        self.assertIn("CountHandGateTargets(plain.a0, plain.filter, run, 0) > 0", discard)
+        self.assertNotIn("CountTargetsForWho(&plain, run, EFFECT_ZONE_HAND, 0)", discard)
+
+    def test_the_source_is_not_counted_in_the_hand_so_a_lone_card_of_sanctity_is_refused(self):
+        ops = read_text(OPS)
+        banish = ops[ops.index("  case EFFECT_SCRIPT_SK_BANISH:\n    if (plain.a0 > EFFECT_WHO_BOTH)"):]
+        banish = banish[:banish.index("case EFFECT_SCRIPT_SK_SET_LP:")]
+        self.assertIn("if (zone == EFFECT_ZONE_HAND)", banish)
+
+    def test_effect_query_takes_the_card_zone_and_the_zone_wins_in_resolve(self):
+        effect_c = read_text(ROOT / "src_custom" / "effect_system" / "effect.c")
+        self.assertIn("u8 Effect_QueryShouldActivateAt(u16 cardId, u8 kind, struct DuelCard *zone)", effect_c)
+        at = effect_c[effect_c.index("u8 Effect_QueryShouldActivateAt("):]
+        at = at[:at.index("u8 Effect_QueryShouldActivate(u16 cardId, u8 kind)")]
+        self.assertIn("ctx.zone = zone;", at)
+        self.assertIn("e->code != EFFECT_CODE_ACTIVATE", at)
+        wrapper = effect_c[effect_c.index("u8 Effect_QueryShouldActivate(u16 cardId, u8 kind)"):]
+        self.assertIn("return Effect_QueryShouldActivateAt(cardId, kind, NULL);", wrapper[:200])
+        self.assertIn("u8 Effect_QueryShouldActivateAt(u16 cardId, u8 kind, struct DuelCard *zone);",
+                      read_text(ROOT / "include" / "effect.h"))
+
+    def test_backrow_gate_names_the_spell_zone_and_placement_is_not_gated(self):
+        # A hand Spell is Set on placement (no gate there: it may be Set before it can be activated). The refusal is at the
+        # activation, on the backrow card, with its own zone as the gate's source.
+        hooks = read_text(ROOT / "src_custom" / "code_8043EF4_hooks.c")
+        self.assertIn("Effect_QueryShouldActivateAt(id, EFFECT_KIND_SPELL, zone) == EFFECT_SHOULD_NO", hooks)
+        self.assertNotIn("HandSpellPlacementRefused", hooks)
+        place = hooks[hooks.index("static void TryPlaceSelectedCardOnField_Local(void)"):]
+        place = place[:place.index("default:")]
+        self.assertNotIn("Effect_QueryShouldActivateAt", place)
+
+
 if __name__ == "__main__":
     unittest.main()
