@@ -1,5 +1,5 @@
 {
-  "comment": "Missing-block list for the 791 custom cards that still run only on legacy C (no skeleton entry yet), built on 2026-11-01 from the research files (pregx_triage.json and the five *_research_status.json). Of the 791, 774 are BLOCKED and are listed in this file; 11 are NO_EFFECT, 5 are GX READY Traps waiting on TRAP_MANUAL_ACTIVATE, and 1 has no status row, so they are not listed. Method: each BLOCKED card's \"missing\" note was classified against the taxonomy below in read-only batches and merged; synonymous NEW:* names were folded together. Each card has \"primary\" (its main gap), \"blocks\" (every gap the note names) and \"detail\" (the specific capability). \"any\" counts the cards that name a block; \"primary\" counts the cards whose main gap it is; \"solo\" means the card's ONLY missing block is this one, so building that block alone unlocks the card. NEW:* names are not in the taxonomy and are not defined there.",
+  "comment": "Missing-block list for the 791 custom cards that still run only on legacy C (no skeleton entry yet), built on 2026-11-01 from the research files (pregx_triage.json and the five *_research_status.json). Of the 791, 774 are BLOCKED and are listed in this file; 11 are NO_EFFECT, 5 are GX READY Traps waiting on TRAP_MANUAL_ACTIVATE, and 1 has no status row, so they are not listed. Method: each BLOCKED card's \"missing\" note was classified against the taxonomy below in read-only batches and merged; synonymous NEW:* names were folded together. Each card has \"primary\" (its main gap), \"blocks\" (every gap the note names) and \"detail\" (the specific capability). \"any\" counts the cards that name a block; \"primary\" counts the cards whose main gap it is; \"solo\" means the card's ONLY missing block is this one, so building that block alone unlocks the card. NEW:* names are not in the taxonomy and are not defined there. PG25 built five of the listed cards (MAGICAL_MERCHANT, MONSTER_GATE, INSECT_IMITATION, TRIBUTE_DOLL, JOWLS_OF_DARK_DEMISE; see pregx_triage.json, batch PG25). Their rows stay in \"cards\" as the pre-PG25 list; the \"built\" key records the blocks that now exist. The \"families\" counts are not recomputed.",
   "taxonomy": {
     "TRAP_MANUAL_ACTIVATE": "a Trap the player activates freely (no triggering event), e.g. \"Activate: destroy 1 card\" with no \"When...\" clause; or a Trap with \"Once per turn\" Continuous ignition.",
     "TRAP_TRIGGER_EXTRA": "a Trap that needs an event the TRAP_ON_* family lacks (on draw, on opp summon/special summon, on opp Trap, on LP gain, on damage taken, on mill, on monster effect, on own summon, on card sent to GY...).",
@@ -8336,5 +8336,49 @@
       }
     ],
     "notes": "The cards listed under a built block are converted, but other cards in that block's family may still be blocked by another block; see the README section \"Building blocks pass (2026-11-01)\"."
-  }
+  },
+  "built": [
+    {
+      "block": "SK_EXCAVATE_UNTIL",
+      "batch": "PG25",
+      "encoding": "op SK_EXCAVATE_UNTIL (EFFECT_SCRIPT_SK_EXCAVATE_UNTIL): a1 = EFFECT_EXCAVATE_HAND / EFFECT_EXCAVATE_SUMMON, a0 = EFFECT_WHO_SELF, the filter index; ExcavateUntilOp in effect_skeleton_ops.c",
+      "cards": [
+        "MAGICAL_MERCHANT",
+        "MONSTER_GATE"
+      ]
+    },
+    {
+      "block": "FILTER_NORMAL_SUMMONABLE",
+      "batch": "PG25",
+      "encoding": "filter key normal_summonable: true (card_kind MONSTER): flag EFFECT_FILTER_NORMAL_SUMMONABLE 0x8000; color NORMAL or EFFECT and not CardRequiresSpecialSummonOnly",
+      "cards": [
+        "MONSTER_GATE",
+        "TRIBUTE_DOLL"
+      ]
+    },
+    {
+      "block": "RELATIVE_LEVEL_FILTER",
+      "batch": "PG25",
+      "encoding": "filter key level_rel_last N (-12..12): flags2 EFFECT_FILTER2_LEVEL_REL_LAST, levelRel = N, against LAST CARD's base Level; filter key deck_level_rel {sub-filter}: flags2 EFFECT_FILTER2_DECK_LEVEL_REL, subFilter = the sub-filter index (a tribute candidate needs a Deck match at its Level + N). LAST CARD for a tribute (EFFECT_TRIBUTE_NOTE_LAST, set by the generator) and for a Special Summon (zone kept, EffectLastCard.zone)",
+      "cards": [
+        "INSECT_IMITATION"
+      ]
+    },
+    {
+      "block": "SS_CANNOT_ATTACK_THIS_TURN",
+      "batch": "PG25",
+      "encoding": "not a new block: SK_BIND rules [CANNOT_ATTACK] until END_OF_TURN on the LAST CARD (target LAST_CARD, EFFECT_BIND_LAST_CARD) of an ACTIVATE SPELL",
+      "cards": [
+        "TRIBUTE_DOLL"
+      ]
+    },
+    {
+      "block": "TAKEN_MONSTER_DIRECT_ATTACK",
+      "batch": "PG25",
+      "encoding": "SK_TAKE_CONTROL direct_attack: true (until END_OF_TURN only): s0 bit EFFECT_TAKE_DIRECT_ATTACK 0x100; the return slot's owner byte gets EFFECT_CONTROL_DIRECT_BIT 0x80; EffectSkeleton_TakenMonsterAttacksDirectly is read by the player's and the AI's direct-attack checks. willChangeSides is not used (vanilla ReturnMonstersToOwner would return it too)",
+      "cards": [
+        "JOWLS_OF_DARK_DEMISE"
+      ]
+    }
+  ]
 }

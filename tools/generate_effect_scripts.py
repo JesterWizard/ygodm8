@@ -125,6 +125,7 @@ OP_ENUM = {
     "SK_ROLL_DIE": "EFFECT_SCRIPT_SK_ROLL_DIE",
     "SK_DICE_DUEL": "EFFECT_SCRIPT_SK_DICE_DUEL",
     "SK_TIMED_LOCK": "EFFECT_SCRIPT_SK_TIMED_LOCK",
+    "SK_EXCAVATE_UNTIL": "EFFECT_SCRIPT_SK_EXCAVATE_UNTIL",
 }
 
 # Legacy ops take only these step keys; skeleton ops take the keys in SKELETON_SPECS.
@@ -218,7 +219,7 @@ COUNTER_OPS = frozenset({"SK_ADD_COUNTER", "SK_REMOVE_COUNTER"})
 # "pick": true ops. a1 gets EFFECT_STEP_PICK (0x80) OR-ed in; the runtime masks it off.
 # SK_DISCARD (who SELF, or who OPP with picker) picks from the hand row; SK_TRIBUTE picks one of the controller's monsters.
 # SK_RETURN_TO_DECK (who OPP with picker, PG8) picks from the opponent's hand.
-PICK_OPS = frozenset({"SK_DESTROY", "SK_RETURN_TO_HAND", "SK_BANISH", "SK_STAGE", "SK_DISCARD", "SK_RETURN_TO_DECK", "SK_TRIBUTE",
+PICK_OPS = frozenset({"SK_DESTROY", "SK_RETURN_TO_HAND", "SK_BANISH", "SK_STAGE", "SK_DISCARD", "SK_RETURN_TO_DECK", "SK_TRIBUTE", "SK_SPECIAL_SUMMON",
                       "SK_CHANGE_POSITION", "SK_ATK_SCALE", "SK_ADD_FROM_GY"})
 # SK_DRAW "to_hand_size" (s0): the hand size the draw stops at (1..TO_HAND_SIZE_MAX).
 TO_HAND_SIZE_MAX = 20
@@ -306,6 +307,7 @@ FILTER_KEYS = frozenset({
     "def_min", "def_max", "card_id", "name_contains", "face_up_only", "exclude_self", "atk_max_lp",
     "face_down_only", "defense_only", "color", "special_summoned", "highest_atk", "except_self_name",
     "attack_only", "mentions", "mentions_or_named", "coin_toss", "any_of", "exclude_token",
+    "normal_summonable", "level_rel_last", "deck_level_rel",
 })
 # Id-set keys: a filter carries at most one. The generator compiles each into a sorted list of card ids (see FilterTable).
 ID_SET_KEYS = ("mentions", "mentions_or_named", "coin_toss", "any_of")
@@ -318,8 +320,10 @@ ANY_OF_MAX = 4
 ID_SET_LOG: list[tuple[str, list[int], list[str]]] = []
 # "color" (filter): the card data color, as the *_CARD constants of card_enums.h.
 FILTER_COLOR = {"RITUAL": "RITUAL_CARD", "FUSION": "FUSION_CARD", "NORMAL": "NORMAL_CARD", "EFFECT": "EFFECT_CARD"}
-FILTER_EMPTY_KEY = ("EFFECT_FILTER_KIND_ANY", "0", "0", "0", "0", "0", "0xFF", "0", "0xFFFF",
-                    "0", "0xFFFF", "CARD_NONE", "0", "0", "NULL")
+FILTER_EMPTY_KEY = ("EFFECT_FILTER_KIND_ANY", "0", "0", "0", "0", "0", "0xFF", "0", "0xFFFF", "0", "0xFFFF",
+                    "CARD_NONE", "0", "0", "NULL", "0", "0", "0")
+# PG25: the trailing fields (flags2, levelRel, subFilter) are written only on a row that uses one; the others keep their old text.
+FILTER_TRAILING_EMPTY = ("0", "0", "0")
 
 
 def _type_mask(values, where: str) -> str:
@@ -385,7 +389,7 @@ SKELETON_SPECS = {
     # position (ATTACK default, DEFENSE, FACE_DOWN_DEFENSE): the high byte of s0 (see _summon_s0).
     # event_card (PG7): ON_BATTLE_DESTROYS only; summons the battle-destroyed monster (the event's card, from the loser's GY,
     # from_who OPP) and takes no count or filter. See _event_card_check and effect_skeleton_ops.c SpecialSummonEventCard.
-    "SK_SPECIAL_SUMMON": {"keys": {"from", "count", "filter", "from_who", "to_who", "position", "event_card"},
+    "SK_SPECIAL_SUMMON": {"keys": {"from", "count", "filter", "from_who", "to_who", "position", "event_card", "pick"},
                           "required": {"from", "count"},
                           "from": {"HAND", "DECK", "GRAVEYARD"}, "filter": True},
     # Self modes (2, 3) target the owning card only: who/count are not allowed there.
@@ -403,7 +407,7 @@ SKELETON_SPECS = {
     "SK_ADD_COUNTER": {"keys": {"count", "max", "stages"}, "required": {"count"}, "filter": False},
     "SK_REMOVE_COUNTER": {"keys": {"count", "stages"}, "required": {"count"}, "filter": False},
     # Target-bound rules (see _bind_args): the keys are checked there, not by the generic key table.
-    "SK_BIND": {"keys": {"who", "filter", "pick", "rules", "destroy_self_when_target_leaves", "until"},
+    "SK_BIND": {"keys": {"who", "filter", "pick", "rules", "destroy_self_when_target_leaves", "until", "target"},
                 "required": {"who", "rules"}, "filter": True},
     # No arguments. SK_NEGATE is only legal in an ON_OPP_ACTIVATE or TRAP_ON_OPP_SPELL entry (see emit_steps).
     "SK_DESTROY_SELF": {"keys": set(), "required": set(), "filter": False},
@@ -456,7 +460,9 @@ SKELETON_SPECS = {
     "SK_SKIP_DRAW_PHASE": {"keys": {"who", "count"}, "required": {"who"}, "filter": False},
     # Take control of opponent monsters (encoded by _take_control_args): who (OPP only), count (1 or ALL), pick (count 1),
     # filter (face-up, switchable monsters), until (PERMANENT default, or END_OF_TURN: back at the End Phase). Not in PERMANENT.
-    "SK_TAKE_CONTROL": {"keys": {"who", "count", "pick", "filter", "until"}, "required": set(), "filter": True},
+    "SK_TAKE_CONTROL": {"keys": {"who", "count", "pick", "filter", "until", "direct_attack"}, "required": set(), "filter": True},
+    # PG25 (Magical Merchant, Monster Gate): excavate the top of the Deck until a card matches; "dest" HAND or SUMMON.
+    "SK_EXCAVATE_UNTIL": {"keys": {"who", "filter", "dest"}, "required": {"filter", "dest"}, "filter": True},
     # Swap control of one of mine with one of theirs (encoded by _swap_control_args): mine (SELF, the owning card, or PICK, a
     # face-up monster the human picks; PICK needs pick), pick (the opponent's monster), filter (on that monster). Not in PERMANENT.
     "SK_SWAP_CONTROL": {"keys": {"mine", "pick", "filter"}, "required": {"mine"}, "filter": True},
@@ -1202,6 +1208,35 @@ class FilterTable:
                 raise SystemExit(f"{where}: atk_max_lp must be true or false")
             if spec["atk_max_lp"]:
                 flags.insert(0, "EFFECT_FILTER_ATK_MAX_LP")
+        # PG25 keys. normal_summonable: a monster that can be Normal Summoned or Set (the color and the placement lock, see
+        # EFFECT_FILTER_NORMAL_SUMMONABLE). level_rel_last: the Level is LAST CARD's Level + N. deck_level_rel: a tribute candidate
+        # whose Level L has a Deck card matching the sub-filter with Level L + its level_rel_last (the sub-filter's own key).
+        if "normal_summonable" in spec:
+            if spec["normal_summonable"] is not True:
+                raise SystemExit(f"{where}: normal_summonable must be true, got {spec['normal_summonable']!r}")
+            if spec.get("card_kind") != "MONSTER":
+                raise SystemExit(f"{where}: normal_summonable needs card_kind MONSTER")
+            flags.insert(0, "EFFECT_FILTER_NORMAL_SUMMONABLE")
+        rel_c = "0"
+        flags2: list[str] = []
+        if "level_rel_last" in spec:
+            rel = spec["level_rel_last"]
+            if type(rel) is not int or not -12 <= rel <= 12:
+                raise SystemExit(f"{where}: level_rel_last must be an integer from -12 to 12, got {rel!r}")
+            if kind != "EFFECT_FILTER_KIND_MONSTER":
+                raise SystemExit(f"{where}: level_rel_last needs card_kind MONSTER")
+            rel_c = str(rel)
+            flags2.append("EFFECT_FILTER2_LEVEL_REL_LAST")
+        sub_c = "0"
+        if "deck_level_rel" in spec:
+            sub = spec["deck_level_rel"]
+            if not isinstance(sub, dict) or "level_rel_last" not in sub:
+                raise SystemExit(f"{where}: deck_level_rel must be a filter object with level_rel_last")
+            if "deck_level_rel" in sub:
+                raise SystemExit(f"{where}: deck_level_rel cannot nest")
+            sub_c = str(self.index_for(sub, card_id))
+            flags2.append("EFFECT_FILTER2_DECK_LEVEL_REL")
+        f2_c = " | ".join(flags2) if flags2 else "0"
         flag_c = " | ".join(flags) if flags else "0"
 
         # Max fields print as the sentinel spelling (0xFF / 0xFFFF) when unbounded, so that
@@ -1233,7 +1268,8 @@ class FilterTable:
             flags.append("EFFECT_FILTER_HAS_ID_SET")
             flag_c = " | ".join(flags)
 
-        key = (kind, flag_c, type_c, attr_c, color_c, lmin, lmax, amin, amax, dmin, dmax, cid_c, mask_c, set_c, name_c)
+        key = (kind, flag_c, type_c, attr_c, color_c, lmin, lmax, amin, amax, dmin, dmax, cid_c, mask_c,
+               set_c, name_c, f2_c, rel_c, sub_c)
         if key in self.keys:
             return self.keys.index(key)
         self.keys.append(key)
@@ -1292,9 +1328,12 @@ class FilterTable:
             "__attribute__((section(\".text\"))) = {"
         )
         for index, key in enumerate(self.keys):
-            fields = list(key)
-            if fields[-1] != "NULL":
-                fields[-1] = f"sEffectFilterName{index}"
+            # The 15 base fields, then the PG25 trailing fields when the row uses one (flags2, levelRel, subFilter).
+            fields = list(key[:15])
+            if fields[14] != "NULL":
+                fields[14] = f"sEffectFilterName{index}"
+            if tuple(key[15:]) != FILTER_TRAILING_EMPTY:
+                fields += list(key[15:])
             lines.append("  { " + ", ".join(fields) + f" }}, /* {index} */")
         lines.append("};")
         lines.append("")
@@ -1430,10 +1469,28 @@ def _this_card_banish_args(step: dict, card_id: str, trigger: Optional[str]) -> 
     return "EFFECT_STEP_THIS_CARD", a1, "1", "0", "0"
 
 
+# PG25 (Tribute Doll): SK_BIND "target": "LAST_CARD" binds the monster the run's Special Summon put out (EffectLastCard.zone). Its
+# only keys are the rules and until END_OF_TURN; the entry must summon first (checked with the entry's steps).
+LAST_CARD_TARGET = "LAST_CARD"
+
+
+def _bind_last_card_args(step: dict, card_id: str, filters: FilterTable) -> tuple[str, str, str, str, str]:
+    where = f"scripts ({card_id}) SK_BIND"
+    unknown = set(step) - {"op", "target", "rules", "until"}
+    if unknown:
+        raise SystemExit(f"{where}: unknown keys {sorted(unknown)} (with target {LAST_CARD_TARGET} only rules and until)")
+    if step.get("until") != "END_OF_TURN":
+        raise SystemExit(f"{where}: with target {LAST_CARD_TARGET} until must be END_OF_TURN, got {step.get('until')!r}")
+    s0 = _bind_rules_s0(step, card_id, filters, where)
+    return "EFFECT_WHO_SELF", "0", "EFFECT_BIND_LAST_CARD | EFFECT_BIND_UNTIL_END_OF_TURN", s0, "0"
+
+
 def _bind_args(step: dict, card_id: str, filters: FilterTable, trigger: Optional[str] = None) -> tuple[str, str, str, str, str]:
     """SK_BIND: a0 = who, a1 = EFFECT_STEP_PICK or 0, a2 = EFFECT_BIND_DESTROY_SELF or 0, s0 = rule mask. With target EVENT
     (ON_BATTLED): see _bind_event_args."""
     where = f"scripts ({card_id}) SK_BIND"
+    if "target" in step and step["target"] == LAST_CARD_TARGET:
+        return _bind_last_card_args(step, card_id, filters)
     if "target" in step:
         return _bind_event_args(step, card_id, filters, trigger)
     unknown = set(step) - {"op"} - SKELETON_SPECS["SK_BIND"]["keys"]
@@ -1908,6 +1965,9 @@ def _tribute_args(step: dict, card_id: str, filters: FilterTable, trigger: Optio
             raise SystemExit(f"{where}: pick must be true or false")
         if step["pick"]:
             a1 = "EFFECT_STEP_PICK"
+    # PG25: a tribute whose filter names a Deck summon by level (deck_level_rel) notes LAST CARD for that summon (Insect Imitation).
+    if isinstance(step.get("filter"), dict) and "deck_level_rel" in step["filter"]:
+        a1 = "EFFECT_TRIBUTE_NOTE_LAST" if a1 == "0" else f"{a1} | EFFECT_TRIBUTE_NOTE_LAST"
     count = 1
     if "count" in step:
         count = _int_in(step["count"], 1, TRIBUTE_COUNT_MAX, "count", where)
@@ -2173,8 +2233,60 @@ def _take_control_args(step: dict, card_id: str, filters: FilterTable, trigger: 
     until = step.get("until", "PERMANENT")
     if until not in TAKE_UNTIL_ENUM:
         raise SystemExit(f"{where}: until {until!r} is not one of {sorted(TAKE_UNTIL_ENUM)}")
+    # PG25 "direct_attack": the taken monster may attack the opponent directly this turn (Jowls of Dark Demise). END_OF_TURN only:
+    # the flag is set on the taken monster and cleared when it goes back (effect_skeleton_control.c).
+    s0 = TAKE_UNTIL_ENUM[until]
+    if "direct_attack" in step:
+        if step["direct_attack"] is not True:
+            raise SystemExit(f"{where}: direct_attack must be true, got {step['direct_attack']!r}")
+        if until != "END_OF_TURN":
+            raise SystemExit(f"{where}: direct_attack needs until END_OF_TURN, got {until!r}")
+        s0 = f"{s0} | EFFECT_TAKE_DIRECT_ATTACK"
     filter_index = str(filters.index_for(step["filter"], card_id)) if "filter" in step else "0"
-    return WHO_ENUM["OPP"], "EFFECT_STEP_PICK" if pick else "0", a2, TAKE_UNTIL_ENUM[until], filter_index
+    return WHO_ENUM["OPP"], "EFFECT_STEP_PICK" if pick else "0", a2, s0, filter_index
+
+
+def _pg25_filter_context(step: dict, op: str, card_id: str, where: str) -> None:
+    """PG25: the filter keys that only make sense in one op. level_rel_last reads LAST CARD, so it is a Special Summon from the Deck
+    (its tribute comes first, see _pg25_entry_order). deck_level_rel is a tribute candidate's check (SK_TRIBUTE only)."""
+    filt = step.get("filter")
+    if not isinstance(filt, dict):
+        return
+    if "level_rel_last" in filt and not (op == "SK_SPECIAL_SUMMON" and step.get("from") == "DECK"):
+        raise SystemExit(f"{where}: level_rel_last is only for SK_SPECIAL_SUMMON from DECK (it reads the LAST CARD tributed before it)")
+    if "deck_level_rel" in filt and op != "SK_TRIBUTE":
+        raise SystemExit(f"{where}: deck_level_rel is only for SK_TRIBUTE (a tribute candidate needs a summon target in the Deck)")
+
+
+def _pg25_entry_order(steps: list, where: str) -> None:
+    """PG25: the step order a LAST CARD step needs. A level_rel_last summon follows the SK_TRIBUTE that sets its LAST CARD; a
+    bind with target LAST_CARD follows a Special Summon that sets it."""
+    for index, st in enumerate(steps):
+        if st.get("op") == "SK_SPECIAL_SUMMON" and isinstance(st.get("filter"), dict) and "level_rel_last" in st["filter"]:
+            if index == 0 or steps[index - 1].get("op") != "SK_TRIBUTE":
+                raise SystemExit(f"{where}: a level_rel_last summon needs the SK_TRIBUTE right before it")
+        if st.get("op") == "SK_BIND" and st.get("target") == LAST_CARD_TARGET:
+            if not any(prev.get("op") == "SK_SPECIAL_SUMMON" for prev in steps[:index]):
+                raise SystemExit(f"{where}: SK_BIND target {LAST_CARD_TARGET} needs an SK_SPECIAL_SUMMON before it")
+
+
+def _excavate_args(step: dict, card_id: str, filters: FilterTable) -> tuple[str, str, str, str, str]:
+    """PG25 SK_EXCAVATE_UNTIL: a0 = EFFECT_WHO_SELF (the controller's Deck; who may only be SELF), a1 = EFFECT_EXCAVATE_HAND or
+    EFFECT_EXCAVATE_SUMMON ("dest"), a2 = 0, s0 = 0, filter index (required: the match)."""
+    where = f"scripts ({card_id}) SK_EXCAVATE_UNTIL"
+    spec = SKELETON_SPECS["SK_EXCAVATE_UNTIL"]
+    unknown = set(step) - {"op"} - spec["keys"]
+    if unknown:
+        raise SystemExit(f"{where}: unknown keys {sorted(unknown)}")
+    missing = spec["required"] - set(step)
+    if missing:
+        raise SystemExit(f"{where}: missing keys {sorted(missing)}")
+    if step.get("who", "SELF") != "SELF":
+        raise SystemExit(f"{where}: who {step.get('who')!r} is not SELF (the controller's Deck)")
+    dest = {"HAND": "EFFECT_EXCAVATE_HAND", "SUMMON": "EFFECT_EXCAVATE_SUMMON"}.get(step["dest"])
+    if dest is None:
+        raise SystemExit(f"{where}: dest {step['dest']!r} is not HAND or SUMMON")
+    return "EFFECT_WHO_SELF", dest, "0", "0", str(filters.index_for(step["filter"], card_id))
 
 
 def _swap_control_args(step: dict, card_id: str, filters: FilterTable, trigger: Optional[str]) -> tuple[str, str, str, str, str]:
@@ -2465,6 +2577,8 @@ def _skeleton_args(step: dict, card_id: str, filters: FilterTable,
         return _bind_args(step, card_id, filters, trigger)
     if op == "SK_TRIBUTE":
         return _tribute_args(step, card_id, filters, trigger)
+    if op == "SK_EXCAVATE_UNTIL":
+        return _excavate_args(step, card_id, filters)
     if op == "SK_ROLL_DIE" or op == "SK_DICE_DUEL":
         return _no_arg_op_args(step, card_id, op)
     if op == "SK_TIMED_LOCK":
@@ -2617,9 +2731,17 @@ def _skeleton_args(step: dict, card_id: str, filters: FilterTable,
         # a0 = to_who (the duelist whose field gets the monster), s0 = from_who (whose Deck / GY / hand it comes from).
         a0 = _summon_duelist(step.get("to_who", "SELF"), "to_who", where)
         s0 = _summon_s0(step, where)
+        if "pick" in step:
+            # PG25 (Tribute Doll): the controller picks the hand card (from HAND, count 1). The generic pick bit (PICK_OPS) is in a1;
+            # the zone mask ignores it (SummonZoneMaskOf).
+            if not isinstance(step["pick"], bool):
+                raise SystemExit(f"{where}: pick must be true or false")
+            if step["pick"] and (step.get("from") != "HAND" or step.get("count") != 1):
+                raise SystemExit(f"{where}: pick needs from HAND and count 1")
         if step.get("event_card") is True:
             # The count slot holds the event_card marker (EFFECT_COUNT_EVENT_CARD); a count is never 0.
             a2 = "EFFECT_COUNT_EVENT_CARD"
+    _pg25_filter_context(step, op, card_id, where)
     if op == "SK_CHANGE_LP" and step["amount"] == 0:
         raise SystemExit(f"{where}: amount must be non-zero")
     if op == "SK_STAGE" and step["amount"] == 0:
@@ -3152,6 +3274,7 @@ def _expand_trigger_entry(s: dict, where: str) -> dict:
                                  f"SK_TRIBUTE")
         if st.get("op") == "SK_TIMED_LOCK" and trigger not in TIMED_LOCK_TRIGGERS:
             raise SystemExit(f"{where}: SK_TIMED_LOCK is only for an ACTIVATE or IGNITION entry, not {trigger}")
+    _pg25_entry_order(steps, where)
     # PG21: a DIE amount reads the run's roll, so an SK_ROLL_DIE must come first in the entry.
     rolled = False
     for st in steps:
@@ -5904,6 +6027,8 @@ def check_skeleton_sample() -> int:
     # PG21 (dice, timed locks, the End Phase turn-player rows): the renders check_pg21_dice_locks checks.
     for pg21_entry, _ in PG21_RENDER_SAMPLES:
         text += render_scripts_table([pg21_entry], "in-memory PG21 render sample")
+    for pg25_entry, _ in PG25_RENDER_SAMPLES:
+        text += render_scripts_table([pg25_entry], "in-memory PG25 render sample")
     missing = [c for c in OP_ENUM.values() if c.startswith("EFFECT_SCRIPT_SK_")
                and c not in text]
     if missing:
@@ -5976,6 +6101,7 @@ def check_skeleton_sample() -> int:
     check_pg18_small_blocks()
     check_pg20_hand_blocks()
     check_pg21_dice_locks()
+    check_pg25_excavate_control()
     return 0
 
 
@@ -7667,6 +7793,103 @@ PG21_REJECTS = [
     (_pg21_entry(steps=[{"op": "SK_TIMED_LOCK", "until": "END_PHASE"}]), "missing keys"),
     (_pg21_entry(steps=[{"op": "SK_DICE_DUEL", "who": "SELF"}]), "the op takes none"),
 ]
+
+
+# PG25 (Magical Merchant, Monster Gate, Insect Imitation, Tribute Doll, Jowls of Dark Demise): the renders the new ops and keys
+# produce, and the rejections. The five cards' own entries are in tools/effect_scripts_manifest.json.
+PG25_RENDER_SAMPLES = [
+    ({"cardId": "MAGICAL_MERCHANT", "trigger": "ON_FLIP",
+      "steps": [{"op": "SK_EXCAVATE_UNTIL", "filter": {"card_kind": "SPELL_OR_TRAP"}, "dest": "HAND"}]},
+     "{ EFFECT_SCRIPT_SK_EXCAVATE_UNTIL, EFFECT_WHO_SELF, EFFECT_EXCAVATE_HAND, 0, 0, "),
+    ({"cardId": "MONSTER_GATE", "kind": "SPELL", "trigger": "ACTIVATE",
+      "steps": [{"op": "SK_TRIBUTE", "pick": True},
+                {"op": "SK_EXCAVATE_UNTIL", "filter": {"card_kind": "MONSTER", "normal_summonable": True}, "dest": "SUMMON"}]},
+     "{ EFFECT_SCRIPT_SK_EXCAVATE_UNTIL, EFFECT_WHO_SELF, EFFECT_EXCAVATE_SUMMON, 0, 0, "),
+    ({"cardId": "INSECT_IMITATION", "kind": "SPELL", "trigger": "ACTIVATE",
+      "steps": [{"op": "SK_TRIBUTE", "pick": True,
+                 "filter": {"card_kind": "MONSTER", "deck_level_rel": {"card_kind": "MONSTER", "type": "INSECT", "level_rel_last": 1}}},
+                {"op": "SK_SPECIAL_SUMMON", "from": "DECK", "count": 1,
+                 "filter": {"card_kind": "MONSTER", "type": "INSECT", "level_rel_last": 1}}]},
+     "{ EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_DECK, 1, EFFECT_WHO_SELF, "),
+    ({"cardId": "TRIBUTE_DOLL", "kind": "SPELL", "trigger": "ACTIVATE",
+      "steps": [{"op": "SK_TRIBUTE", "pick": True, "filter": {"card_kind": "MONSTER"}},
+                {"op": "SK_SPECIAL_SUMMON", "from": "HAND", "count": 1, "pick": True,
+                 "filter": {"card_kind": "MONSTER", "level_min": 7, "level_max": 7, "normal_summonable": True}},
+                {"op": "SK_BIND", "target": "LAST_CARD", "rules": ["CANNOT_ATTACK"], "until": "END_OF_TURN"}]},
+     "{ EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, (EFFECT_ZONE_HAND | EFFECT_STEP_PICK), 1, EFFECT_WHO_SELF, "),
+    ({"cardId": "JOWLS_OF_DARK_DEMISE", "trigger": "ON_FLIP",
+      "steps": [{"op": "SK_TAKE_CONTROL", "pick": True, "until": "END_OF_TURN", "direct_attack": True}]},
+     "{ EFFECT_SCRIPT_SK_TAKE_CONTROL, EFFECT_WHO_OPP, EFFECT_STEP_PICK, 1, EFFECT_TAKE_END_OF_TURN | EFFECT_TAKE_DIRECT_ATTACK, 0 }"),
+]
+
+
+def _pg25_entry(**over) -> dict:
+    """A rejection sample: a Spell ACTIVATE with the steps given (over replaces keys; kind None drops the key)."""
+    entry = {"cardId": "SKELETON_SAMPLE", "kind": "SPELL", "trigger": "ACTIVATE", "steps": []}
+    entry.update(over)
+    if entry.get("kind") is None:
+        entry.pop("kind", None)
+    return entry
+
+
+PG25_REJECTS = [
+    (_pg25_entry(steps=[{"op": "SK_EXCAVATE_UNTIL", "who": "OPP", "filter": {"card_kind": "MONSTER"}, "dest": "HAND"}]),
+     "who 'OPP' is not SELF"),
+    (_pg25_entry(steps=[{"op": "SK_EXCAVATE_UNTIL", "filter": {"card_kind": "MONSTER"}, "dest": "DECK"}]),
+     "dest 'DECK' is not HAND or SUMMON"),
+    (_pg25_entry(steps=[{"op": "SK_EXCAVATE_UNTIL", "dest": "HAND"}]), "missing keys ['filter']"),
+    (_pg25_entry(steps=[{"op": "SK_EXCAVATE_UNTIL", "filter": {"card_kind": "MONSTER"}, "dest": "HAND", "count": 2}]),
+     "unknown keys ['count']"),
+    (_pg25_entry(steps=[{"op": "SK_TAKE_CONTROL", "direct_attack": True}]), "direct_attack needs until END_OF_TURN"),
+    (_pg25_entry(steps=[{"op": "SK_TAKE_CONTROL", "until": "END_OF_TURN", "direct_attack": "yes"}]),
+     "direct_attack must be true"),
+    (_pg25_entry(steps=[{"op": "SK_SPECIAL_SUMMON", "from": "DECK", "count": 1, "pick": True,
+                         "filter": {"card_kind": "MONSTER"}}]), "pick needs from HAND and count 1"),
+    (_pg25_entry(steps=[{"op": "SK_SEARCH", "count": 1, "filter": {"card_kind": "MONSTER", "level_rel_last": 1}}]),
+     "level_rel_last is only for SK_SPECIAL_SUMMON from DECK"),
+    (_pg25_entry(steps=[{"op": "SK_SPECIAL_SUMMON", "from": "DECK", "count": 1,
+                         "filter": {"card_kind": "MONSTER", "deck_level_rel": {"card_kind": "MONSTER", "level_rel_last": 1}}}]),
+     "deck_level_rel is only for SK_TRIBUTE"),
+    (_pg25_entry(steps=[{"op": "SK_SPECIAL_SUMMON", "from": "DECK", "count": 1,
+                         "filter": {"card_kind": "MONSTER", "level_rel_last": 1}}]),
+     "a level_rel_last summon needs the SK_TRIBUTE right before it"),
+    (_pg25_entry(steps=[{"op": "SK_TRIBUTE"}, {"op": "SK_SPECIAL_SUMMON", "from": "DECK", "count": 1,
+                         "filter": {"card_kind": "MONSTER", "level_rel_last": 13}}]),
+     "level_rel_last must be an integer from -12 to 12"),
+    (_pg25_entry(steps=[{"op": "SK_SPECIAL_SUMMON", "from": "HAND", "count": 1,
+                         "filter": {"card_kind": "MONSTER", "normal_summonable": False}}]),
+     "normal_summonable must be true"),
+    (_pg25_entry(steps=[{"op": "SK_SPECIAL_SUMMON", "from": "HAND", "count": 1,
+                         "filter": {"card_kind": "SPELL", "normal_summonable": True}}]),
+     "normal_summonable needs card_kind MONSTER"),
+    (_pg25_entry(steps=[{"op": "SK_BIND", "target": "LAST_CARD", "rules": ["CANNOT_ATTACK"], "until": "END_OF_TURN"}]),
+     "SK_BIND target LAST_CARD needs an SK_SPECIAL_SUMMON before it"),
+    (_pg25_entry(stays_on_field=True, steps=[{"op": "SK_SPECIAL_SUMMON", "from": "HAND", "count": 1, "filter": {"card_kind": "MONSTER"}},
+                        {"op": "SK_BIND", "target": "LAST_CARD", "rules": ["CANNOT_ATTACK"]}]),
+     "with target LAST_CARD until must be END_OF_TURN"),
+    (_pg25_entry(steps=[{"op": "SK_SPECIAL_SUMMON", "from": "HAND", "count": 1, "filter": {"card_kind": "MONSTER"}},
+                        {"op": "SK_BIND", "target": "LAST_CARD", "rules": ["CANNOT_ATTACK"], "until": "END_OF_TURN",
+                         "who": "SELF"}]),
+     "with target LAST_CARD only rules and until"),
+]
+
+
+def check_pg25_excavate_control() -> None:
+    """PG25: the excavate, LAST CARD tribute, level-relative, normal-summonable, pick and direct-attack shapes render; every rejected
+    shape raises with its fragment."""
+    for entry, text in PG25_RENDER_SAMPLES:
+        rendered = render_scripts_table([entry], "in-memory PG25 render")
+        if text not in rendered:
+            raise SystemExit(f"PG25 {entry['cardId']} should render {text}")
+    for entry, fragment in PG25_REJECTS:
+        try:
+            render_scripts_table([entry], "in-memory PG25 rejection")
+        except SystemExit as exc:
+            if fragment not in str(exc):
+                raise SystemExit(f"PG25 {entry['steps']}: message {exc} lacks {fragment!r}")
+            continue
+        raise SystemExit(f"PG25 {entry['steps']} was accepted; it must be rejected")
+    print(f"PG25 excavate and control ok ({len(PG25_RENDER_SAMPLES)} renders, {len(PG25_REJECTS)} rejections)")
 
 
 def check_pg21_dice_locks() -> None:

@@ -2632,6 +2632,36 @@
         "entry": "ON_ANY_SPELL",
         "note": "While face-up in Attack Position, when a player activates Pot of Greed: optionally, the activator draws 1 (decider EVENT_CONTROLLER: the activator is asked, not this card's controller)."
       }
+    ],
+    "MAGICAL_MERCHANT": [
+      {
+        "entry": "ON_FLIP",
+        "note": "FLIP: excavate the top of the Deck until a Spell/Trap is found (SK_EXCAVATE_UNTIL, dest HAND): the match is added to the hand (Duel_AddDeckCardToHand), the cards above it go to the GY. With no Spell/Trap in the Deck the whole Deck goes to the GY (legacy). Mandatory, no OPT. Legacy used Duel_DrawCards (a draw), so the card is now an add from the Deck (ON_ADDED_FROM_DECK)."
+      }
+    ],
+    "MONSTER_GATE": [
+      {
+        "entry": "ACTIVATE",
+        "note": "Tribute 1 monster (pick), then excavate until a monster that can be Normal Summoned or Set (the color NORMAL or EFFECT and CardRequiresSpecialSummonOnly is not set). The match is Special Summoned face-up in Attack Position; the other excavated cards go to the GY. The gate needs a free monster zone after the tribute, and a Deck card. Legacy Monster Gate checked the color only, and allowed the activation with no match; the placement lock is the one addition."
+      }
+    ],
+    "INSECT_IMITATION": [
+      {
+        "entry": "ACTIVATE",
+        "note": "Tribute 1 monster whose Level + 1 Insect is in the Deck (deck_level_rel on the tribute filter: the candidate is the LAST CARD of that Deck match). The tribute is the LAST CARD (TributeNotingLastCard), and SK_SPECIAL_SUMMON takes the first Insect in the Deck with Level = LAST CARD Level + 1 (level_rel_last). Legacy let the player pick among the matches from the Deck menu; the skeleton takes the first match in Deck order (open gap: no Deck pick for SK_SPECIAL_SUMMON)."
+      }
+    ],
+    "TRIBUTE_DOLL": [
+      {
+        "entry": "ACTIVATE",
+        "note": "Tribute 1 monster (pick); Special Summon 1 Level 7 monster from the hand that can be Normal Summoned or Set (pick on the hand row; the AI takes the first match). The summoned monster is the LAST CARD with its zone, and SK_BIND target LAST_CARD binds it with CANNOT_ATTACK until the End Phase (the Spell is used up, the binding is kept: until END_OF_TURN)."
+      }
+    ],
+    "JOWLS_OF_DARK_DEMISE": [
+      {
+        "entry": "ON_FLIP",
+        "note": "FLIP: take control of 1 opponent monster (pick) until the End Phase; direct_attack sets EFFECT_CONTROL_DIRECT_BIT in the return slot (not willChangeSides: the vanilla turn-end return reads that), read by EffectSkeleton_TakenMonsterAttacksDirectly at the player's and the AI's direct-attack checks. The monster goes back at the End Phase (EFFECT_TAKE_END_OF_TURN return slot)."
+      }
     ]
   }
 }

@@ -340,3 +340,17 @@
                            sShot_Title_PG24MustAttackGorilla, NULL, NULL, CARD_NONE)
   MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG24MustAttackControl, DUELIST_TRISTAN_092,
                            sShot_Title_PG24MustAttackControl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG25MagicalMerchant, DUELIST_TRISTAN_092,
+                           sShot_Title_PG25MagicalMerchant, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG25MonsterGate, DUELIST_TRISTAN_092,
+                           sShot_Title_PG25MonsterGate, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG25InsectImitation, DUELIST_TRISTAN_092,
+                           sShot_Title_PG25InsectImitation, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG25TributeDoll, DUELIST_TRISTAN_092,
+                           sShot_Title_PG25TributeDoll, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG25JowlsFlip, DUELIST_TRISTAN_092,
+                           sShot_Title_PG25JowlsFlip, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG25JowlsDirect, DUELIST_TRISTAN_092,
+                           sShot_Title_PG25JowlsDirect, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG25JowlsDirectSwords, DUELIST_TRISTAN_092,
+                           sShot_Title_PG25JowlsDirectSwords, NULL, NULL, CARD_NONE)

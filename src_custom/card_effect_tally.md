@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `807` effects
+- `802` effects
 
 ## Tally
 
@@ -104,7 +104,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `permanent_effects` | `Gilasaurus` | `src_custom/permanent_effects/gilasaurus.c` |
 | `permanent_effects` | `Fenrir` | `src_custom/permanent_effects/fenrir.c` |
 | `battle_effects` | `Vampire Baby` | `src_custom/battle_effects/vampire_baby.c` |
-| `activated_effects` | `Magical Merchant` | `src_custom/activated_effects/magical_merchant.c` |
 | `activated_effects` | `Blowback Dragon` | `src_custom/activated_effects/blowback_dragon.c` |
 | `spell_effects` | `Diffusion Wave Motion` | `src_custom/spell_effects/diffusion_wave_motion.c` |
 | `activated_effects` | `Elemental Hero Rampart Blaster` | `src_custom/activated_effects/elemental_hero_rampart_blaster.c` |
@@ -130,7 +129,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `turn_effects` | `The Supremacy Sun` | `src_custom/turn_effects/the_supremacy_sun.c` |
 | `spell_effects` | `Court Of Justice` | `src_custom/spell_effects/court_of_justice.c` |
 | `permanent_effects` | `The Wicked Avatar` | `src_custom/permanent_effects/the_wicked_avatar.c` |
-| `spell_effects` | `Tribute Doll` | `src_custom/spell_effects/tribute_doll.c` |
 | `spell_effects` | `Trade In` | `src_custom/spell_effects/trade_in.c` |
 | `permanent_effects` | `Cyber Barrier Dragon` | `src_custom/permanent_effects/cyber_barrier_dragon.c` |
 | `activated_effects` | `Dark Armed Dragon` | `src_custom/activated_effects/dark_armed_dragon.c` |
@@ -212,7 +210,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Guardian Dreadscythe` | `src_custom/activated_effects/guardian_dreadscythe.c` |
 | `spell_effects` | `Harpie Lady Phoenix Formation` | `src_custom/spell_effects/harpie_lady_phoenix_formation.c` |
 | `spell_effects` | `Hero Flash` | `src_custom/spell_effects/hero_flash.c` |
-| `spell_effects` | `Insect Imitation` | `src_custom/spell_effects/insect_imitation.c` |
 | `spell_effects` | `Instant Fusion` | `src_custom/spell_effects/instant_fusion.c` |
 | `activated_effects` | `Guardian Eatos` | `src_custom/activated_effects/guardian_eatos.c` |
 | `activated_effects` | `Herald Of Creation` | `src_custom/activated_effects/herald_of_creation.c` |
@@ -239,7 +236,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `spell_effects` | `Mirage Of Nightmare` | `src_custom/spell_effects/mirage_of_nightmare.c` |
 | `activated_effects` | `Mirror Force Dragon` | `src_custom/activated_effects/mirror_force_dragon.c` |
 | `activated_effects` | `Moisture Creature` | `src_custom/activated_effects/moisture_creature.c` |
-| `spell_effects` | `Monster Gate` | `src_custom/spell_effects/monster_gate.c` |
 | `spell_effects` | `Monster Recovery` | `src_custom/spell_effects/monster_recovery.c` |
 | `spell_effects` | `Morale Boost` | `src_custom/spell_effects/morale_boost.c` |
 | `activated_effects` | `Mucus Yolk` | `src_custom/activated_effects/mucus_yolk.c` |
@@ -790,7 +786,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Zeradias Herald Of Heaven` | `src_custom/activated_effects/zeradias_herald_of_heaven.c` |
 | `activated_effects` | `The Agent Of Mysteru Earth` | `src_custom/activated_effects/the_agent_of_mysteru_earth.c` |
 | `card_passives` | `Thunder Nyan Nyan` | `src_custom/card_passives/thunder_nyan_nyan.c` |
-| `activated_effects` | `Jowls of Dark Demise` | `src_custom/activated_effects/jowls_of_dark_demise.c` |
 | `spell_effects` | `The Flute of Summoning Dragon` | `src_custom/spell_effects/the_flute_of_summoning_dragon.c` |
 || `activated_effects` | `Elemental HERO Bubbleman` | `src_custom/activated_effects/elemental_hero_bubbleman.c` |
 || `card_passives` | `Elemental HERO Wildheart` | `src_custom/card_passives/tyrant_dragon.c` |

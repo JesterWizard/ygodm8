@@ -16459,7 +16459,7 @@
       "attribute": "ATTRIBUTE_LIGHT",
       "type": "TYPE_INSECT",
       "color": "EFFECT_CARD",
-      "monsterEffect": "MONSTER_EFFECT_MAGICAL_MERCHANT",
+      "monsterEffect": 0,
       "spellEffect": 2,
       "trapEffect": 0,
       "cost": 121,
@@ -16469,12 +16469,8 @@
         "pages": "FLIP: Excavate cards from the top of your Deck until you excavate a Spell/Trap, then add that card to your hand, also send the remaining cards to the GY."
       },
       "effect_texts": {
-        "popup_1": [
-          "Excavate your Deck until a Spell/Trap is found.",
-          "Add it to your hand and send the rest to the GY."
-        ]
-      },
-      "effect_usage": "once"
+        "popup_1": "FLIP: Excavate cards from the top of your Deck until you excavate a Spell/Trap, then add that card to your hand, also send the remaining cards to the GY."
+      }
     },
     {
       "card_const": "RAREGOLD_ARMOR",
@@ -17043,7 +17039,7 @@
       "attribute": "ATTRIBUTE_WATER",
       "type": "TYPE_FIEND",
       "color": "EFFECT_CARD",
-      "monsterEffect": "MONSTER_EFFECT_JOWLS_OF_DARK_DEMISE",
+      "monsterEffect": 0,
       "spellEffect": 2,
       "trapEffect": 0,
       "cost": 29,
@@ -17053,7 +17049,7 @@
         "pages": "FLIP: Take control of 1 monster on your opponent's side of the field until the end of the turn that this card's effect is activated. When the controlled monster attacks, it can attack your opponent's Life Points directly."
       },
       "effect_texts": {
-        "popup_1": "Target 1 opponent monster; gain control until the End Phase."
+        "popup_1": "FLIP: Take control of 1 monster on your opponent's side of the field until the end of the turn that this card's effect is activated. When the controlled monster attacks, it can attack your opponent's Life Points directly."
       }
     },
     {
@@ -20426,7 +20422,7 @@
         "pages": "Tribute 1 monster; Special Summon 1 Level 7 monster from your hand that can be Normal Summoned/Set. It cannot attack this turn."
       },
       "effect_texts": {
-        "popup_1": "Tribute 1 monster; Special Summon 1 Level 7 monster from your hand. It cannot attack this turn."
+        "popup_1": "Tribute 1 monster; Special Summon 1 Level 7 monster from your hand that can be Normal Summoned/Set. It cannot attack this turn."
       }
     },
     {
@@ -23400,7 +23396,7 @@
         "pages": "Tribute 1 monster. Special Summon 1 Insect-Type monster from your Deck whose Level is 1 higher than the Tributed monster's."
       },
       "effect_texts": {
-        "popup_1": "Tribute 1 monster.",
+        "popup_1": "Tribute 1 monster. Special Summon 1 Insect-Type monster from your Deck whose Level is 1 higher than the Tributed monster's.",
         "popup_2": "Special Summon 1 Insect-Type monster from your Deck whose Level is 1 higher than the Tributed monster's."
       }
     },
@@ -24360,7 +24356,7 @@
         "pages": "Tribute 1 monster; excavate cards from the top of your Deck until you excavate a monster that can be Normal Summoned/Set. Special Summon it, also send the other excavated cards to the GY."
       },
       "effect_texts": {
-        "popup_1": "Tribute 1 monster. Excavate until a Normal Summonable monster found. Special Summon it, send rest to GY."
+        "popup_1": "Tribute 1 monster; excavate cards from the top of your Deck until you excavate a monster that can be Normal Summoned/Set. Special Summon it, also send the other excavated cards to the GY."
       }
     },
     {

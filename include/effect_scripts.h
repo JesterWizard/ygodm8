@@ -208,7 +208,11 @@ enum EffectScriptStepOp {
   EFFECT_SCRIPT_SK_DICE_DUEL,
   /* PG21 (Sasuke Samurai #2): locks the rules in s0 (an EffectStep_RuleMask index, NO_SPELLS / NO_TRAPS) for both duelists until the
    * turn boundary (effect_timed_locks.c). Appended after SK_DICE_DUEL. */
-  EFFECT_SCRIPT_SK_TIMED_LOCK
+  EFFECT_SCRIPT_SK_TIMED_LOCK,
+  /* PG25 (Magical Merchant, Monster Gate): excavates the top of the controller's Deck until a card matches the filter; the match goes
+   * to the hand (a1 = EFFECT_EXCAVATE_HAND) or is Special Summoned (EFFECT_EXCAVATE_SUMMON), the cards above it to the GY.
+   * effect_skeleton_ops.c (ExcavateUntilOp). Appended after SK_TIMED_LOCK: never insert it before another op. */
+  EFFECT_SCRIPT_SK_EXCAVATE_UNTIL
 };
 
 /* card.h enum ordinals remapped by card_enums.h for FISH/REPTILE — use for wipes. */

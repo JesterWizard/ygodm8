@@ -1830,7 +1830,12 @@
     {"cardId": "BERSERK_GORILLA", "trigger": "PERMANENT", "while": {"self_position": "DEFENSE"}, "steps": [{"op": "SK_DESTROY", "this_card": true}]},
     {"cardId": "YATA_GARASU", "trigger": "ON_BATTLE_DAMAGE", "steps": [{"op": "SK_SKIP_DRAW_PHASE", "who": "OPP"}]},
     {"cardId": "YATA_GARASU", "trigger": "ON_END_PHASE", "while": {"self_summoned_or_flipped_this_turn": true}, "steps": [{"op": "SK_RETURN_TO_HAND", "this_card": true}]},
-    {"cardId": "SPIRIT_OF_THE_POT_OF_GREED", "trigger": "ON_ANY_SPELL", "optional": true, "decider": "EVENT_CONTROLLER", "event_filter": {"card_kind": "SPELL", "card_id": "POT_OF_GREED"}, "while": {"self_position": "ATTACK"}, "steps": [{"op": "SK_DRAW", "who": "EVENT_CONTROLLER", "count": 1}]}
+    {"cardId": "SPIRIT_OF_THE_POT_OF_GREED", "trigger": "ON_ANY_SPELL", "optional": true, "decider": "EVENT_CONTROLLER", "event_filter": {"card_kind": "SPELL", "card_id": "POT_OF_GREED"}, "while": {"self_position": "ATTACK"}, "steps": [{"op": "SK_DRAW", "who": "EVENT_CONTROLLER", "count": 1}]},
+    {"cardId": "MAGICAL_MERCHANT", "trigger": "ON_FLIP", "steps": [{"op": "SK_EXCAVATE_UNTIL", "filter": {"card_kind": "SPELL_OR_TRAP"}, "dest": "HAND"}]},
+    {"cardId": "MONSTER_GATE", "kind": "SPELL", "trigger": "ACTIVATE", "steps": [{"op": "SK_TRIBUTE", "count": 1, "pick": true}, {"op": "SK_EXCAVATE_UNTIL", "filter": {"card_kind": "MONSTER", "normal_summonable": true}, "dest": "SUMMON"}]},
+    {"cardId": "INSECT_IMITATION", "kind": "SPELL", "trigger": "ACTIVATE", "steps": [{"op": "SK_TRIBUTE", "count": 1, "pick": true, "filter": {"card_kind": "MONSTER", "deck_level_rel": {"card_kind": "MONSTER", "type": "INSECT", "level_rel_last": 1}}}, {"op": "SK_SPECIAL_SUMMON", "from": "DECK", "count": 1, "filter": {"card_kind": "MONSTER", "type": "INSECT", "level_rel_last": 1}}]},
+    {"cardId": "TRIBUTE_DOLL", "kind": "SPELL", "trigger": "ACTIVATE", "steps": [{"op": "SK_TRIBUTE", "count": 1, "pick": true, "filter": {"card_kind": "MONSTER"}}, {"op": "SK_SPECIAL_SUMMON", "from": "HAND", "count": 1, "pick": true, "filter": {"card_kind": "MONSTER", "level_min": 7, "level_max": 7, "normal_summonable": true}}, {"op": "SK_BIND", "target": "LAST_CARD", "rules": ["CANNOT_ATTACK"], "until": "END_OF_TURN"}]},
+    {"cardId": "JOWLS_OF_DARK_DEMISE", "trigger": "ON_FLIP", "steps": [{"op": "SK_TAKE_CONTROL", "pick": true, "until": "END_OF_TURN", "direct_attack": true}]}
   ],
   "effects": [
     {"cardId": "CARD_NONE", "kind": "SPELL", "type": "CONTINUOUS", "code": "ON_DAMAGE_CALC",

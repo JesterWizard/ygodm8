@@ -146,6 +146,9 @@ class TestLayouts(unittest.TestCase):
             # PG24: the opponent's Deck top is Blue-Eyes White Dragon (the AI cannot summon it), so its Draw Phase and
             # summons stay still while the Yata-Garasu and must-attack layouts run
             "PG24YataAttackClean", "PG24MustAttackGorilla", "PG24MustAttackControl",
+            # PG25: the Deck tops of the Magical Merchant (Boar, Kuriboh, Dark Hole), Monster Gate (Divine Serpent, Fusion, Summoned
+            # Skull) and Insect Imitation (Hunter Spider, Soldier Ari, Killer Needle) layouts
+            "PG25MagicalMerchant", "PG25MonsterGate", "PG25InsectImitation",
         }
         text = _read(LAYOUTS_C)
         names = []

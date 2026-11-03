@@ -178,6 +178,11 @@ enum EffectPosition {
  * the End Phase (effect_skeleton_control.c). */
 #define EFFECT_TAKE_PERMANENT 0
 #define EFFECT_TAKE_END_OF_TURN 1
+/* PG25: s0 bit of SK_TAKE_CONTROL ("direct_attack": true, END_OF_TURN only): the taken monster may attack the opponent directly while
+ * it is controlled (Jowls of Dark Demise). The until is s0 & 0xFF. Read by EffectSkeleton_TakenMonsterAttacksDirectly. */
+#define EFFECT_TAKE_DIRECT_ATTACK 0x100
+/* PG25: bit of a control-return slot's owner byte (gEffectControlReturnOwners): the taken monster may attack directly. */
+#define EFFECT_CONTROL_DIRECT_BIT 0x80
 /* s0 of SK_SWAP_CONTROL: the monster on the controller's side is the owning card, or a monster the player picks. */
 #define EFFECT_SWAP_SELF 0
 #define EFFECT_SWAP_PICK 1
@@ -294,6 +299,16 @@ enum EffectFilterKind {
 #define EFFECT_FILTER_ATTACK_ONLY    0x2000
 /* "exclude_token": not a Token monster (the card id is not MOON_TOKEN, the only Token card in the card data). Matches every zone. */
 #define EFFECT_FILTER_EXCLUDE_TOKEN  0x4000
+/* PG25 "normal_summonable": a monster that can be Normal Summoned or Set: its color is NORMAL or EFFECT, and
+ * CardRequiresSpecialSummonOnly (code_8043EF4_hooks.c, the hand-placement lock) does not name it. */
+#define EFFECT_FILTER_NORMAL_SUMMONABLE 0x8000
+/* PG25 flags2 (EffectFilter.flags2, the trailing fields; a row without them keeps its old text). "level_rel_last": the card's base
+ * Level is LAST CARD's base Level + levelRel. Needs a monster LAST CARD (run->last); with no LAST CARD it matches nothing (the
+ * Special Summon gate reads it through LevelRelSummonGateHolds). */
+#define EFFECT_FILTER2_LEVEL_REL_LAST 0x01
+/* PG25 flags2 "deck_level_rel" (a tribute candidate, Insect Imitation): the candidate's base Level L has a card in the controller's
+ * Deck that matches sub-filter subFilter with its Level equal to L + its level_rel_last (the candidate is LAST CARD for that match). */
+#define EFFECT_FILTER2_DECK_LEVEL_REL 0x02
 
 /* One row of sEffectFilters (generated). Index 0 always matches any non-empty card. */
 struct EffectFilter {
@@ -312,6 +327,10 @@ struct EffectFilter {
   u32 typeMask;  /* HAS_TYPES: bit (1 << TYPE_*) for each allowed type; 0 otherwise */
   u8 idSet;      /* HAS_ID_SET: 1-based index into sEffectIdSets; 0 = none */
   const char *nameContains; /* NULL = any; matched with Duel_CardNameContains */
+  /* PG25 trailing fields: a row that does not use them is written with the fields above only (the rest are zero). */
+  u8 flags2;     /* EFFECT_FILTER2_* */
+  s8 levelRel;   /* LEVEL_REL_LAST: the offset from LAST CARD's Level (signed) */
+  u8 subFilter;  /* DECK_LEVEL_REL: the index of the Deck sub-filter (sEffectFilters) */
 };
 
 /* One row of sEffectIdSets (generated): the sorted card ids of an id-set filter key, and how many. Row 0 is {NULL, 0}. */
@@ -325,6 +344,9 @@ struct EffectIdSet {
  * ON_BATTLE_DESTROYS run starts with the battle loser. stepRecorded is TRUE once the current step recorded its first card,
  * so a step that acts on several cards keeps the first; EffectSkeleton_RunStep clears it at the start of every step. */
 struct EffectLastCard {
+  /* PG25: the monster zone the card was Special Summoned to (SK_SPECIAL_SUMMON), so SK_BIND "target": "LAST_CARD" binds that
+   * monster and no other copy of the same card. NULL for every other LAST CARD. Valid only while the card holds cardId. */
+  struct DuelCard *zone;
   u16 cardId;      /* CARD_NONE = no last card */
   u8 owner;        /* fixed duelist that owned the card (DUEL_PLAYER / DUEL_OPPONENT); 0xFF with no card */
   u8 isMonster;    /* TRUE for a monster card */
@@ -491,6 +513,21 @@ u8 EffectSkeleton_RecordDelayedDestroyZone(const struct DuelCard *zone);
  * controller (the controller's End Phases count them down). Stored in gEffectMonsterLocks (not in gEffectBindings: the binder is a
  * monster, not a backrow card). Only with a target EVENT step. */
 #define EFFECT_BIND_UNTIL_OPP_NEXT_2_TURNS 0x04
+/* PG25 SK_BIND a2 ("target": "LAST_CARD"): the bound monster is the LAST CARD's zone (EffectLastCard.zone, the monster the run
+ * Special Summoned). Tribute Doll binds the monster it summons. */
+#define EFFECT_BIND_LAST_CARD 0x08
+/* PG25 a1 bit of SK_TRIBUTE ("deck_level_rel" on its filter, Insect Imitation): the tributed monster is LAST CARD, so the Special
+ * Summon after it can read its Level. Set by the generator only; 0x40 is clear of EFFECT_STEP_PICK (0x80) for a1. */
+#define EFFECT_TRIBUTE_NOTE_LAST 0x40
+/* PG25 SK_EXCAVATE_UNTIL a1 (EFFECT_STEP_A1_MASK): where the matched card goes. */
+#define EFFECT_EXCAVATE_HAND   0 /* added to the controller's hand */
+#define EFFECT_EXCAVATE_SUMMON 1 /* Special Summoned face-up in Attack Position */
+/* PG25: TRUE for a monster that the hand placement refuses as special-summon-only (the list in code_8043EF4_hooks.c). Read by
+ * EFFECT_FILTER_NORMAL_SUMMONABLE. */
+u8 CardRequiresSpecialSummonOnly(u16 cardId);
+/* PG25: TRUE when a face-up monster may attack the opponent directly because an END_OF_TURN SK_TAKE_CONTROL with "direct_attack" took
+ * it (effect_skeleton_control.c). The player's and the AI's direct-attack checks both read it. */
+u8 EffectSkeleton_TakenMonsterAttacksDirectly(const struct DuelCard *zone);
 
 /* Records a binding from binder (a backrow zone) to target (a fixed monster zone). FALSE if either zone is not
  * a fixed zone of the right kind, or binder is not in a backrow. Does not flip the binder. */

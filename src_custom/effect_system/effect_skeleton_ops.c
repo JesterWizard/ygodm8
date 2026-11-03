@@ -86,6 +86,10 @@ static u16 CountZonesFor(u8 turnDuelist, u8 zoneKind, u8 filter, const struct Ef
 static enum DuelActionResult ForEachWho(const struct EffectScriptStep *step, const struct EffectRunCtx *run,
                                         SkDuelistFn fn);
 static struct DuelCard *AttackerZone(const struct EffectRunCtx *run);
+static enum DuelActionResult SpecialSummonPickHand(const struct EffectScriptStep *step, const struct EffectRunCtx *run);
+static u8 LevelRelSummonGateHolds(const struct EffectScriptStep *step, const struct EffectRunCtx *run);
+static enum DuelActionResult ExcavateUntilOp(const struct EffectScriptStep *step, const struct EffectRunCtx *run);
+static u8 ExcavateStepHasTarget(const struct EffectScriptStep *step, const struct EffectRunCtx *run, u8 monsterZoneFreed);
 
 /* ---- duelist helpers ---------------------------------------------------------------- */
 
@@ -170,6 +174,7 @@ void EffectLastCard_Clear(struct EffectLastCard *last)
 {
   if (last == NULL)
     return;
+  last->zone = NULL;
   last->cardId = CARD_NONE;
   last->owner = 0xFF;
   last->isMonster = FALSE;
@@ -263,6 +268,12 @@ static u8 SpellLpCostWaived(const struct EffectRunCtx *run)
   if (GetTypeGroup(run->cardId) != TYPE_GROUP_SPELL)
     return FALSE;
   return Effect_GlobalRuleOfDuelist(EFFECT_RULE_NO_SPELL_LP_COST, FixedOf(run->controller));
+}
+
+/* PG25: the until of SK_TAKE_CONTROL (s0 low byte; EFFECT_TAKE_DIRECT_ATTACK is the bit above it). */
+static u8 TakeUntil(const struct EffectScriptStep *step)
+{
+  return (u8)(step->s0 & 0xFF);
 }
 
 /* One card slot (zone may be NULL for deck / graveyard entries) against a filter. */
@@ -863,6 +874,7 @@ static u8 SummonWhoOk(const struct EffectScriptStep *step)
  * zones (effect_skeleton.h). Returns the mask of the zones the step names, or 0 for a1 that names none. */
 static u8 SummonZoneMaskOf(u8 a1)
 {
+  a1 &= EFFECT_STEP_A1_MASK; /* PG25: EFFECT_STEP_PICK (0x80) may be set for a hand pick */
   if (a1 == EFFECT_ZONE_HAND)
     return EFFECT_ZONE_MULTI_HAND;
   if (a1 == EFFECT_ZONE_DECK)
@@ -990,6 +1002,24 @@ static enum DuelActionResult SpecialSummonEventCard(const struct EffectScriptSte
   return result;
 }
 
+/* PG25: LAST CARD for a Special Summon: the monster that now stands in cell (the first empty monster zone before the summon, where
+ * PlaceMonsterFromId puts it). The zone is kept, so SK_BIND "target": "LAST_CARD" binds this monster. */
+static void NoteSummonedLast(const struct EffectRunCtx *run, u8 summonTurn, s8 cell)
+{
+  struct DuelCard *zone;
+  struct EffectLastCard snap;
+
+  if (cell < 0)
+    return;
+  zone = gTurnZones[MonsterRowOf(summonTurn)][cell];
+  if (zone == NULL || zone->id == CARD_NONE)
+    return;
+  EffectLastCard_Set(&snap, zone->id, FixedOf(summonTurn));
+  snap.zone = zone;
+  NoteLastCard(run, &snap);
+}
+
+
 static enum DuelActionResult SpecialSummonFrom(const struct EffectScriptStep *step,
                                                const struct EffectRunCtx *run)
 {
@@ -1024,6 +1054,11 @@ static enum DuelActionResult SpecialSummonFrom(const struct EffectScriptStep *st
   summonTurn = WhoDuelistAt(step->a0, 0, controller);
   fromTurn = WhoDuelistAt(SummonFromWhoOf(step), 0, controller);
   fixedDuelist = FixedOf(fromTurn);
+  if ((step->a1 & EFFECT_STEP_PICK) != 0) {
+    if ((step->a1 & EFFECT_STEP_A1_MASK) != EFFECT_ZONE_HAND)
+      return DUEL_ACTION_INVALID;
+    return SpecialSummonPickHand(step, run);
+  }
 
   /* Same gates as Duel_SpecialSummonFromHand / FromDeck / FromGrave, checked before any removal. A listed zone whose gate
    * blocks is skipped; BLOCKED only when every listed zone is blocked. */
@@ -1034,6 +1069,8 @@ static enum DuelActionResult SpecialSummonFrom(const struct EffectScriptStep *st
   opts = Duel_DefaultSpecialSummonOpts(TRUE);
   opts.mode = SummonModeOf(step);
   while (done < limit) {
+    s16 cell;
+
     if (FirstEmptyZoneInRow(gTurnZones[MonsterRowOf(summonTurn)]) < 0) {
       lastErr = DUEL_ACTION_NO_ZONE;
       break;
@@ -1041,6 +1078,7 @@ static enum DuelActionResult SpecialSummonFrom(const struct EffectScriptStep *st
 
     found = FALSE;
     result = DUEL_ACTION_NO_TARGET;
+    cell = FirstEmptyZoneInRow(gTurnZones[MonsterRowOf(summonTurn)]);
     for (i = 0; i < 3 && !found; i++) {
       if ((open & SummonZoneOrderAt(i)) != 0)
         result = SummonPassFromZone(SummonZoneOrderAt(i), step, run, fromTurn, summonTurn, fixedDuelist, opts, &found);
@@ -1054,6 +1092,7 @@ static enum DuelActionResult SpecialSummonFrom(const struct EffectScriptStep *st
       lastErr = result;
       break;
     }
+    NoteSummonedLast(run, summonTurn, cell);
     done++;
   }
 
@@ -1509,7 +1548,9 @@ static enum DuelActionResult TributeOne(const struct EffectScriptStep *step, con
   zone = AutoTributeZone(step, run);
   if (zone == NULL)
     return DUEL_ACTION_NO_TARGET;
-  if (IsTurnPlayerWho(step->a0))
+  /* A tribute notes LAST CARD for the turn player (PG21) or when the generator set EFFECT_TRIBUTE_NOTE_LAST (PG25: a level_rel_last
+   * Special Summon reads its Level). Any other tribute notes nothing, as before. */
+  if (IsTurnPlayerWho(step->a0) || (step->a1 & EFFECT_TRIBUTE_NOTE_LAST) != 0)
     return TributeNotingLastCard(duelist, zone, run);
   result = ActOnFieldZone(SK_ACT_TRIBUTE, duelist, zone);
   if (result == DUEL_ACTION_OK)
@@ -1883,6 +1924,66 @@ static u8 ShouldAskPlayer(const struct EffectScriptStep *step, const struct Effe
   return !gHideEffectText;
 }
 
+/* PG25 (Tribute Doll): SK_SPECIAL_SUMMON "pick" from the controller's hand, count 1. The candidates are the hand cards that match
+ * (SK_FLAG_SUMMONABLE). The human picks on the hand row (the summon is mandatory, so a cancel asks again); the AI takes the first
+ * match by column. The summon is a Special Summon, face-up Attack Position. */
+static enum DuelActionResult SpecialSummonPickHand(const struct EffectScriptStep *step, const struct EffectRunCtx *run)
+{
+  struct DuelCard *candidates[EFFECT_SKEL_PICK_MAX];
+  struct DuelCard *zone = NULL;
+  struct DuelSummonOpts opts;
+  enum DuelActionResult result;
+  u8 askPlayer = ShouldAskPlayer(step, run);
+  u8 summonTurn = WhoDuelistAt(step->a0, 0, run->controller);
+  u8 fromTurn = WhoDuelistAt(SummonFromWhoOf(step), 0, run->controller);
+  u8 n = 0;
+  s8 col;
+  s8 pickedCol = -1;
+  s8 cell;
+
+  if (step->a2 != 1)
+    return DUEL_ACTION_INVALID;
+  for (col = 0; col < ExpandedHand_MaxSlots() && n < EFFECT_SKEL_PICK_MAX; col++) {
+    struct DuelCard *handZone = ExpandedHand_ZoneAtHandRow(gTurnHands[fromTurn], col);
+
+    if (handZone != NULL && handZone->id != CARD_NONE
+        && SlotMatches(handZone->id, handZone, step->filter, run, SK_FLAG_SUMMONABLE))
+      candidates[n++] = handZone;
+  }
+  if (n == 0)
+    return DUEL_ACTION_NO_TARGET;
+
+  if (askPlayer) {
+    while (zone == NULL && IsDuelOver() != TRUE)
+      zone = EffectSkeleton_PlayerPickHandCard(candidates, n);
+    if (zone == NULL)
+      return DUEL_ACTION_DUEL_OVER;
+  } else {
+    zone = AiPickFromCandidates(candidates, n);
+  }
+  for (col = 0; col < ExpandedHand_MaxSlots(); col++) {
+    if (ExpandedHand_ZoneAtHandRow(gTurnHands[fromTurn], col) == zone) {
+      pickedCol = col;
+      break;
+    }
+  }
+  if (pickedCol < 0)
+    return DUEL_ACTION_NO_TARGET;
+
+  cell = FirstEmptyZoneInRow(gTurnZones[MonsterRowOf(summonTurn)]);
+  if (cell < 0)
+    return DUEL_ACTION_NO_ZONE;
+  opts = Duel_DefaultSpecialSummonOpts(TRUE);
+  opts.mode = SummonModeOf(step);
+  result = Duel_SpecialSummonFromHandZoneFor(fromTurn, summonTurn, pickedCol, opts);
+  if (IsDuelOver() == TRUE)
+    return DUEL_ACTION_DUEL_OVER;
+  if (result != DUEL_ACTION_OK)
+    return result;
+  NoteSummonedLast(run, summonTurn, cell);
+  return DUEL_ACTION_OK;
+}
+
 /* Matching zones for one pick, duelist by duelist in who order, in the automatic path's order. */
 static u8 CollectPickCandidates(u8 who, u8 zoneKind, u8 filter, u8 flags,
                                 const struct EffectRunCtx *run, struct DuelCard **out)
@@ -1962,8 +2063,8 @@ static enum DuelActionResult ActOnChosenZone(u8 act, const struct EffectScriptSt
     return BindNotingLastCard(step, run, zone);
   if (act == SK_ACT_EQUIP)
     return EffectSkeleton_EquipTarget(step, run, zone);
-  /* PG21: the turn-player tribute (Ectoplasmer) notes LAST CARD on the cursor path as well as the automatic one. */
-  if (act == SK_ACT_TRIBUTE && IsTurnPlayerWho(step->a0))
+  /* PG21 / PG25: a tribute notes LAST CARD on the cursor path as well as the automatic one (the turn player, or EFFECT_TRIBUTE_NOTE_LAST). */
+  if (act == SK_ACT_TRIBUTE && (IsTurnPlayerWho(step->a0) || (step->a1 & EFFECT_TRIBUTE_NOTE_LAST) != 0))
     return TributeNotingLastCard(OwnerOfZone(zone, step->a0, run->controller), zone, run);
   return ActOnFieldZoneNoting(act, OwnerOfZone(zone, step->a0, run->controller), zone, run);
 }
@@ -3576,6 +3677,12 @@ static u8 SummonStepHasTarget(const struct EffectScriptStep *step, u8 fromTurn, 
   u8 mask = SummonZoneMaskOf(step->a1);
   u8 open = mask;
 
+  /* PG25: a level_rel_last summon before its tribute has no LAST CARD in the gate (see LevelRelSummonGateHolds). */
+  if (EffectFilter_Get(step->filter) != NULL
+      && (EffectFilter_Get(step->filter)->flags2 & EFFECT_FILTER2_LEVEL_REL_LAST) != 0
+      && (run->last == NULL || run->last->cardId == CARD_NONE))
+    return mask == EFFECT_ZONE_MULTI_DECK && LevelRelSummonGateHolds(step, run);
+
   if (step->a2 == EFFECT_COUNT_EVENT_CARD) {
     if (SummonBlockedMask() & EFFECT_ZONE_MULTI_GRAVEYARD)
       return FALSE;
@@ -3620,7 +3727,7 @@ static u8 TakeControlStepHasTarget(const struct EffectScriptStep *step, const st
     return FALSE;
   if (!monsterZoneFreed && FirstEmptyZoneInRow(gTurnZones[MonsterRowOf(run->controller)]) < 0)
     return FALSE;
-  if (step->s0 == EFFECT_TAKE_END_OF_TURN && !gAiSimInBatch && !EffectSkeleton_ControlReturnHasSlot())
+  if (TakeUntil(step) == EFFECT_TAKE_END_OF_TURN && !gAiSimInBatch && !EffectSkeleton_ControlReturnHasSlot())
     return FALSE;
   return CountTargetsForWho(step, run, EFFECT_ZONE_MONSTERS, SK_TAKE_FLAGS) > 0;
 }
@@ -3738,6 +3845,10 @@ u8 EffectSkeleton_StepHasTargetAfter(const struct EffectScriptStep *step, const 
   case EFFECT_SCRIPT_SK_BIND:
     if (plain.a0 > EFFECT_WHO_BOTH)
       return FALSE;
+    /* PG25 LAST_CARD: the monster is the one the run's Special Summon (an earlier step) puts out, so this gate passes; the
+     * summon's own gate decides whether there is a monster to bind. */
+    if ((plain.a2 & EFFECT_BIND_LAST_CARD) != 0)
+      return TRUE;
     return CountTargetsForWho(&plain, run, EFFECT_ZONE_MONSTERS, 0) > 0;
   case EFFECT_SCRIPT_SK_REMOVE_COUNTER:
     /* Needs count counters on the owning card, so the Effect menu refuses it with none. */
@@ -3775,6 +3886,9 @@ u8 EffectSkeleton_StepHasTargetAfter(const struct EffectScriptStep *step, const 
     return TRUE;
   case EFFECT_SCRIPT_SK_TAKE_CONTROL:
     return TakeControlStepHasTarget(&plain, run, monsterZoneFreed);
+  case EFFECT_SCRIPT_SK_EXCAVATE_UNTIL:
+    /* PG25 (Magical Merchant, Monster Gate): the Deck has a card and the destination has room (ExcavateStepHasTarget). */
+    return ExcavateStepHasTarget(&plain, run, monsterZoneFreed);
   case EFFECT_SCRIPT_SK_SWAP_CONTROL:
     return SwapControlStepHasTarget(&plain, run);
   case EFFECT_SCRIPT_SK_BANISH_SELF_FROM_GY:
@@ -3881,10 +3995,35 @@ static enum DuelActionResult DestroyUnboundBinder(const struct EffectRunCtx *run
 
 /* One monster bound (cursor or automatic). Any result but OK ends the binder: a cancel or no target
  * destroys it, so a face-up binder always has a live binding. */
+/* PG25 SK_BIND "target": "LAST_CARD": the monster the run last Special Summoned (LAST CARD's zone), if it still holds the card. */
+static struct DuelCard *LastCardMonsterZone(const struct EffectRunCtx *run)
+{
+  struct DuelCard *zone;
+  u8 fixedRow;
+  u8 fixedCol;
+
+  if (run == NULL || run->last == NULL || run->last->cardId == CARD_NONE)
+    return NULL;
+  zone = run->last->zone;
+  if (zone == NULL || zone->id == CARD_NONE || zone->id != run->last->cardId)
+    return NULL;
+  if (!Duel_FindFixedMonsterZone(zone, &fixedRow, &fixedCol))
+    return NULL;
+  return zone;
+}
+
 static enum DuelActionResult BindOneTarget(const struct EffectScriptStep *step,
                                            const struct EffectRunCtx *run, u8 askPlayer)
 {
-  enum DuelActionResult result = PickOneField(SK_ACT_BIND, EFFECT_ZONE_MONSTERS, askPlayer, step, run);
+  enum DuelActionResult result;
+  struct DuelCard *lastZone;
+
+  if ((step->a2 & EFFECT_BIND_LAST_CARD) != 0) {
+    lastZone = LastCardMonsterZone(run);
+    result = lastZone == NULL ? DUEL_ACTION_NO_TARGET : BindNotingLastCard(step, run, lastZone);
+  } else {
+    result = PickOneField(SK_ACT_BIND, EFFECT_ZONE_MONSTERS, askPlayer, step, run);
+  }
 
   if (result == DUEL_ACTION_OK || result == DUEL_ACTION_DUEL_OVER || result == DUEL_ACTION_INVALID)
     return result;
@@ -3930,9 +4069,12 @@ static enum DuelActionResult TakeOneControlZone(const struct EffectScriptStep *s
   if (moved == NULL)
     return DUEL_ACTION_NO_ZONE;
 
-  if (step->s0 == EFFECT_TAKE_END_OF_TURN && !gAiSimInBatch
+  /* PG25: a direct_attack take marks its return slot (EFFECT_CONTROL_DIRECT_BIT), which EffectSkeleton_TakenMonsterAttacksDirectly reads.
+   * willChangeSides and unkTwo are left alone: the vanilla turn-end return reads willChangeSides. */
+  if (TakeUntil(step) == EFFECT_TAKE_END_OF_TURN && !gAiSimInBatch
       && Duel_FindFixedMonsterZone(moved, &newRow, &newCol))
-    EffectSkeleton_RecordControlReturn(newRow, newCol, cardId, ownerFixed);
+    EffectSkeleton_RecordControlReturn(newRow, newCol, cardId,
+        (u8)(ownerFixed | (((step->s0 & EFFECT_TAKE_DIRECT_ATTACK) != 0) ? EFFECT_CONTROL_DIRECT_BIT : 0)));
 
   if (IsDuelOver() == TRUE)
     return DUEL_ACTION_DUEL_OVER;
@@ -3979,7 +4121,7 @@ static enum DuelActionResult TakeControlOp(const struct EffectScriptStep *step, 
     zone = picks[j].zone;
     if (!SlotMatches(zone->id, zone, step->filter, run, SK_TAKE_FLAGS))
       continue;
-    if (step->s0 == EFFECT_TAKE_END_OF_TURN && !gAiSimInBatch && !EffectSkeleton_ControlReturnHasSlot())
+    if (TakeUntil(step) == EFFECT_TAKE_END_OF_TURN && !gAiSimInBatch && !EffectSkeleton_ControlReturnHasSlot())
       break;
     result = TakeOneControlZone(step, run, zone);
     if (result == DUEL_ACTION_DUEL_OVER)
@@ -4066,6 +4208,105 @@ static enum DuelActionResult SwapControlOp(const struct EffectScriptStep *step, 
   return DUEL_ACTION_OK;
 }
 
+/* ---- PG25: SK_EXCAVATE_UNTIL (Magical Merchant, Monster Gate) ---------------------------------------- */
+
+/* The controller's undrawn Deck cards (the Deck's top is the first undrawn card). */
+static u16 UndrawnDeckCount(u8 turnDuelist)
+{
+  u8 fixed = FixedOf(turnDuelist);
+  u8 size = NumCardsInDeck(fixed);
+
+  if (size <= gDuelDecks[fixed].cardsDrawn)
+    return 0;
+  return (u16)(size - gDuelDecks[fixed].cardsDrawn);
+}
+
+/* The excavate gate: the Deck holds a card. A HAND destination needs a free hand slot when a match exists (the match is added to the
+ * hand); a SUMMON destination needs a free monster zone (monsterZoneFreed counts a zone an earlier SK_TRIBUTE frees). Without a match
+ * the excavated cards all go to the Graveyard (the legacy Magical Merchant and Monster Gate), so no match passes the gate. */
+static u8 ExcavateStepHasTarget(const struct EffectScriptStep *step, const struct EffectRunCtx *run, u8 monsterZoneFreed)
+{
+  u8 turnDuelist;
+  u8 dest = step->a1 & EFFECT_STEP_A1_MASK;
+
+  if (step->a0 != EFFECT_WHO_SELF || !IsValidTurnDuelist(run->controller))
+    return FALSE;
+  turnDuelist = WhoDuelistAt(EFFECT_WHO_SELF, 0, run->controller);
+  if (UndrawnDeckCount(turnDuelist) == 0)
+    return FALSE;
+  if (dest == EFFECT_EXCAVATE_SUMMON)
+    return monsterZoneFreed || FirstEmptyZoneInRow(gTurnZones[MonsterRowOf(turnDuelist)]) >= 0;
+  if (dest == EFFECT_EXCAVATE_HAND)
+    return FindDeckIndex(turnDuelist, step->filter, run, 0) < 0 || CountEmptyHandZones(turnDuelist) > 0;
+  return FALSE;
+}
+
+/* SK_EXCAVATE_UNTIL: the top of the controller's Deck is excavated until the first card that matches filter. Every card above the match
+ * goes to the Graveyard (the mill), and the match goes to the hand (dest HAND) or is Special Summoned face-up in Attack Position
+ * (dest SUMMON). With no match, the whole Deck goes to the Graveyard and nothing is added. The match is noted as LAST CARD. */
+static enum DuelActionResult ExcavateUntilOp(const struct EffectScriptStep *step, const struct EffectRunCtx *run)
+{
+  struct EffectLastCard snap;
+  struct DuelSummonOpts opts;
+  enum DuelActionResult result;
+  u8 dest = step->a1 & EFFECT_STEP_A1_MASK;
+  u8 turnDuelist;
+  u8 fixed;
+  u8 flags;
+  u16 undrawn;
+  u16 above;
+  u16 cardId;
+  s16 index;
+
+  if (step->a0 != EFFECT_WHO_SELF || !IsValidTurnDuelist(run->controller))
+    return DUEL_ACTION_INVALID;
+  if (dest != EFFECT_EXCAVATE_HAND && dest != EFFECT_EXCAVATE_SUMMON)
+    return DUEL_ACTION_INVALID;
+  turnDuelist = WhoDuelistAt(EFFECT_WHO_SELF, 0, run->controller);
+  fixed = FixedOf(turnDuelist);
+  undrawn = UndrawnDeckCount(turnDuelist);
+  if (undrawn == 0)
+    return DUEL_ACTION_NO_TARGET;
+
+  flags = dest == EFFECT_EXCAVATE_SUMMON ? SK_FLAG_SUMMONABLE : 0;
+  index = FindDeckIndex(turnDuelist, step->filter, run, flags);
+  above = index < 0 ? undrawn : (u16)(index - gDuelDecks[fixed].cardsDrawn);
+  if (above > 0) {
+    u16 i;
+
+    result = Duel_MillTopDeckCards(turnDuelist, (u8)above, TRUE);
+    if (result == DUEL_ACTION_DUEL_OVER || IsDuelOver() == TRUE)
+      return DUEL_ACTION_DUEL_OVER;
+    if (result != DUEL_ACTION_OK)
+      return result;
+    for (i = 0; i < above; i++)
+      NotePriorMoved(run, turnDuelist);
+  }
+  if (index < 0) {
+    if (!gAiSimInBatch)
+      UpdateDuelGfxExceptField();
+    return DUEL_ACTION_OK;
+  }
+
+  cardId = gDuelDecks[fixed].cards[gDuelDecks[fixed].cardsDrawn];
+  if (dest == EFFECT_EXCAVATE_HAND) {
+    result = Duel_AddDeckCardToHand(turnDuelist, cardId, TRUE);
+  } else {
+    opts = Duel_DefaultSpecialSummonOpts(TRUE);
+    result = Duel_SpecialSummonFromDeckFor(turnDuelist, turnDuelist, cardId, opts);
+  }
+  if (IsDuelOver() == TRUE)
+    return DUEL_ACTION_DUEL_OVER;
+  if (result != DUEL_ACTION_OK)
+    return result;
+  NotePriorMoved(run, turnDuelist);
+  EffectLastCard_Set(&snap, cardId, fixed);
+  NoteLastCard(run, &snap);
+  if (!gAiSimInBatch)
+    UpdateDuelGfxExceptField();
+  return DUEL_ACTION_OK;
+}
+
 u8 EffectSkeleton_IsSkeletonOp(u8 op)
 {
   /* The range DRAW..ATK_SCALE, then the ops appended after it: SK_RETURN_TO_DECK, SK_CHANGE_LP_PER_COUNT, SK_FUSION_SUMMON,
@@ -4081,6 +4322,9 @@ u8 EffectSkeleton_IsSkeletonOp(u8 op)
       || op == EFFECT_SCRIPT_SK_WIN_COUNTDOWN || op == EFFECT_SCRIPT_SK_SET_FROM_HAND
       || op == EFFECT_SCRIPT_SK_HAND_EXCHANGE || op == EFFECT_SCRIPT_SK_DECK_SELECT_OPP_PICK
       || op == EFFECT_SCRIPT_SK_ROLL_DIE || op == EFFECT_SCRIPT_SK_DICE_DUEL || op == EFFECT_SCRIPT_SK_TIMED_LOCK)
+    return TRUE;
+  /* PG25 (appended after SK_TIMED_LOCK, so the list above keeps its text). */
+  if (op == EFFECT_SCRIPT_SK_EXCAVATE_UNTIL)
     return TRUE;
   return (op >= EFFECT_SCRIPT_SK_DRAW && op <= EFFECT_SCRIPT_SK_ATK_SCALE) || op == EFFECT_SCRIPT_SK_RETURN_TO_DECK
       || op == EFFECT_SCRIPT_SK_CHANGE_LP_PER_COUNT;
@@ -4244,6 +4488,8 @@ static enum DuelActionResult RunStepBody(const struct EffectScriptStep *step, co
     return EffectSkeleton_RollDie(run);
   case EFFECT_SCRIPT_SK_DICE_DUEL:
     return EffectSkeleton_DiceDuel(run);
+  case EFFECT_SCRIPT_SK_EXCAVATE_UNTIL:
+    return ExcavateUntilOp(step, run);
   case EFFECT_SCRIPT_SK_TIMED_LOCK:
     /* PG21 (Sasuke Samurai #2): the rules (step s0 mask) are locked for both duelists until the turn boundary. */
     if (EffectStep_RuleMask(step) == 0)
@@ -4348,6 +4594,64 @@ static u8 IsDefenseMonsterZone(const struct DuelCard *zone)
   return zone->isDefending != 0;
 }
 
+/* PG25 "normal_summonable": a monster that can be Normal Summoned or Set: color NORMAL or EFFECT, and not a card the hand
+ * placement refuses as special-summon-only (CardRequiresSpecialSummonOnly, code_8043EF4_hooks.c, the same list the player's and
+ * the AI's placement use). */
+static u8 IsNormalSummonableCard(u16 cardId)
+{
+  if (GetTypeGroup(cardId) != TYPE_GROUP_MONSTER)
+    return FALSE;
+  SetCardInfo(cardId);
+  if (gCardInfo.color != COLOR_NORMAL && gCardInfo.color != COLOR_EFFECT)
+    return FALSE;
+  return !CardRequiresSpecialSummonOnly(cardId);
+}
+
+/* PG25 "level_rel_last": the card is a monster whose base Level is LAST CARD's base Level + levelRel. No monster LAST CARD: FALSE. */
+static u8 LevelRelLastHolds(const struct EffectFilter *filter, u16 cardId, const struct EffectRunCtx *run)
+{
+  if (run == NULL || run->last == NULL || run->last->cardId == CARD_NONE || !run->last->isMonster)
+    return FALSE;
+  if (GetTypeGroup(cardId) != TYPE_GROUP_MONSTER)
+    return FALSE;
+  SetCardInfo(cardId);
+  return (s32)gCardInfo.level == (s32)run->last->level + (s32)filter->levelRel;
+}
+
+/* PG25: TRUE when the controller's Deck holds a card that matches filterIndex, with lastCardId as LAST CARD (the level relation of
+ * the filter reads it). Used for a tribute candidate (deck_level_rel), and for the Special Summon gate of level_rel_last, which has
+ * no LAST CARD yet: each monster of the controller stands in for the tributed one. */
+static u8 DeckHoldsWithLast(u8 filterIndex, u16 lastCardId, const struct EffectRunCtx *run)
+{
+  struct EffectRunCtx probe;
+  struct EffectLastCard fake;
+
+  if (run == NULL || !IsValidTurnDuelist(run->controller) || lastCardId == CARD_NONE)
+    return FALSE;
+  probe = *run;
+  EffectLastCard_Set(&fake, lastCardId, FixedOf(run->controller));
+  probe.last = &fake;
+  return FindDeckIndex(run->controller, filterIndex, &probe, SK_FLAG_SUMMONABLE) >= 0;
+}
+
+/* PG25 (Insect Imitation): the summon gate of a level_rel_last Special Summon with no LAST CARD yet. The tribute (an earlier
+ * SK_TRIBUTE, with the same deck_level_rel check) takes one of the controller's monsters, so the gate holds when some monster of
+ * the controller has a Deck match at its Level + levelRel. The tribute gate is still needed (it AND-s with this one). */
+static u8 LevelRelSummonGateHolds(const struct EffectScriptStep *step, const struct EffectRunCtx *run)
+{
+  struct DuelCard *zone;
+  u8 col;
+
+  if (!IsValidTurnDuelist(run->controller))
+    return FALSE;
+  for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
+    zone = gTurnZones[MonsterRowOf(run->controller)][col];
+    if (zone != NULL && zone->id != CARD_NONE && DeckHoldsWithLast(step->filter, zone->id, run))
+      return TRUE;
+  }
+  return FALSE;
+}
+
 u8 EffectFilter_MatchCard(u8 filterIndex, u16 cardId, const struct DuelCard *zone,
                           const struct EffectRunCtx *run)
 {
@@ -4434,6 +4738,13 @@ u8 EffectFilter_MatchCard(u8 filterIndex, u16 cardId, const struct DuelCard *zon
   }
 
   if (filter->nameContains != NULL && !Duel_CardNameContains(cardId, filter->nameContains))
+    return FALSE;
+  /* PG25 keys (after the static checks, so the card data is loaded for the level and color reads). */
+  if ((filter->flags & EFFECT_FILTER_NORMAL_SUMMONABLE) && !IsNormalSummonableCard(cardId))
+    return FALSE;
+  if ((filter->flags2 & EFFECT_FILTER2_LEVEL_REL_LAST) && !LevelRelLastHolds(filter, cardId, run))
+    return FALSE;
+  if ((filter->flags2 & EFFECT_FILTER2_DECK_LEVEL_REL) && !DeckHoldsWithLast(filter->subFilter, cardId, run))
     return FALSE;
 
   return TRUE;

@@ -180,5 +180,12 @@ extern const struct TimedDuelLayout sScreenshotLayout_PG24StealthBirdAttacked;
 extern const struct TimedDuelLayout sScreenshotLayout_PG24YataAttackClean;
 extern const struct TimedDuelLayout sScreenshotLayout_PG24MustAttackGorilla;
 extern const struct TimedDuelLayout sScreenshotLayout_PG24MustAttackControl;
+extern const struct TimedDuelLayout sScreenshotLayout_PG25MagicalMerchant;
+extern const struct TimedDuelLayout sScreenshotLayout_PG25MonsterGate;
+extern const struct TimedDuelLayout sScreenshotLayout_PG25InsectImitation;
+extern const struct TimedDuelLayout sScreenshotLayout_PG25TributeDoll;
+extern const struct TimedDuelLayout sScreenshotLayout_PG25JowlsFlip;
+extern const struct TimedDuelLayout sScreenshotLayout_PG25JowlsDirect;
+extern const struct TimedDuelLayout sScreenshotLayout_PG25JowlsDirectSwords;
 
 #endif // GUARD_DEBUG_MENU_SCREENSHOT_LAYOUTS_H

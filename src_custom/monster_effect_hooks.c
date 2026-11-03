@@ -889,12 +889,6 @@ unsigned char CanActivateMonsterEffect(void) {
       case MONSTER_EFFECT_CANNON_SOLDIER:
         canActivate = CanActivateCannonSoldier();
         break;
-      case MONSTER_EFFECT_MAGICAL_MERCHANT:
-        canActivate = CanActivateMagicalMerchant();
-        break;
-      case MONSTER_EFFECT_JOWLS_OF_DARK_DEMISE:
-        canActivate = CanActivateJowlsOfDarkDemise();
-        break;
       case MONSTER_EFFECT_LEVIA_DRAGON_DAEDALUS:
         canActivate = CanActivateLeviaDragonDaedalus();
         break;
@@ -1080,16 +1074,6 @@ static void ActivateMonsterEffectBody(struct DuelCard *zone)
 
   if (gCardInfo.monsterEffect == MONSTER_EFFECT_CANNON_SOLDIER) {
     ActivateCannonSoldierEffect();
-    return;
-  }
-
-  if (gCardInfo.monsterEffect == MONSTER_EFFECT_MAGICAL_MERCHANT) {
-    ActivateMagicalMerchantEffect();
-    return;
-  }
-
-  if (gCardInfo.monsterEffect == MONSTER_EFFECT_JOWLS_OF_DARK_DEMISE) {
-    ActivateJowlsOfDarkDemiseEffect();
     return;
   }
 

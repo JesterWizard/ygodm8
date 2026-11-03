@@ -1,4 +1,5 @@
 #include "global.h"
+#include "effect_skeleton.h"
 #include "effect_global_rules.h"
 #include "effect_trap_window.h"
 #include "effect_events.h"
@@ -101,7 +102,6 @@
 #include "effect_events.h"
 #include "effect_skeleton.h"
 #include "creature_swap.h"
-#include "tribute_doll.h"
 #include "r_righteous_justice.h"
 #include "valhalla_hall_of_the_fallen.h"
 #include "court_of_justice.h"
@@ -298,7 +298,7 @@ unsigned char GetLastNonEmptyMonZoneId(struct DuelCard *zone[]);
 s32 NumEmptyZonesInRow(struct DuelCard **row);
 unsigned char GetDuelistStatus(unsigned char);
 
-static u8 CardRequiresSpecialSummonOnly(u16 cardId)
+u8 CardRequiresSpecialSummonOnly(u16 cardId)
 {
   return cardId == RARE_METAL_DRAGON || cardId == FENRIR
       || cardId == CHAOS_EMPEROR_DRAGON_ENVOY_OF_THE_END
@@ -1105,21 +1105,6 @@ void HandlePlayerBackrowAction__Replacement(void) {
     return;
   }
 
-  if (id == TRIBUTE_DOLL && WhoseTurn() == DUEL_PLAYER) {
-    if (!CanActivateTributeDoll()) {
-      PlayMusic(SFX_FORBIDDEN);
-      gDuelCursor.state = 0;
-      DisplayCardInfoBar();
-      sub_8041E70(gDuelCursor.destY, gDuelCursor.currentY);
-      return;
-    }
-
-    BeginTributeDollTargeting(gDuelCursor.currentY, gDuelCursor.currentX);
-    DisplayCardInfoBar();
-    sub_8041E70(gDuelCursor.destY, gDuelCursor.currentY);
-    return;
-  }
-
   if (IsHHeatedHeartCard(id)) {
     if (!FieldHasHHeatedHeartTarget(gDuelCursor.currentY, gDuelCursor.currentX)) {
       PlayMusic(SFX_FORBIDDEN);
@@ -1564,7 +1549,7 @@ void sub_8044570__Replacement(void)
           gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX])
       || CanNeoSpacianGlowMossAttackDirectly(
           gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX])
-      || CanJowlsControlledMonsterAttackDirectly(
+      || EffectSkeleton_TakenMonsterAttacksDirectly(
           gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX])
       || HeroFlash_CanMonsterAttackDirectly(
           gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX])
@@ -1851,14 +1836,8 @@ void HandleAButtonAction__Replacement(void)
     case DUEL_CURSOR_CANNON_SOLDIER_TARGET:
       TrySelectCannonSoldierTarget();
       break;
-    case DUEL_CURSOR_JOWLS_OF_DARK_DEMISE_TARGET:
-      TrySelectJowlsOfDarkDemiseTarget();
-      break;
     case DUEL_CURSOR_CREATURE_SWAP_OWN:
       TrySelectCreatureSwapOwnTarget();
-      break;
-    case DUEL_CURSOR_TRIBUTE_DOLL_TARGET:
-      TrySelectTributeDollTarget();
       break;
     case DUEL_CURSOR_H_HEATED_HEART_TARGET:
       TrySelectHHeatedHeartTarget();
@@ -1920,14 +1899,8 @@ void HandleBButtonAction__Replacement(void)
       PlayMusic(SFX_FORBIDDEN);
       WaitForVBlank();
       break;
-    case DUEL_CURSOR_JOWLS_OF_DARK_DEMISE_TARGET:
-      CancelJowlsOfDarkDemiseTargeting();
-      break;
     case DUEL_CURSOR_CREATURE_SWAP_OWN:
       CancelCreatureSwapTargeting();
-      break;
-    case DUEL_CURSOR_TRIBUTE_DOLL_TARGET:
-      CancelTributeDollTargeting();
       break;
     case DUEL_CURSOR_H_HEATED_HEART_TARGET:
       CancelHHeatedHeartTargeting();

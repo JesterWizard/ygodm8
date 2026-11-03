@@ -18,6 +18,28 @@ u16 gEffectControlReturnIds[EFFECT_CONTROL_RETURN_SLOTS];
 u16 gEffectControlReturnCells[EFFECT_CONTROL_RETURN_SLOTS];
 u8 gEffectControlReturnOwners[EFFECT_CONTROL_RETURN_SLOTS];
 
+/* PG25: a monster taken by an END_OF_TURN SK_TAKE_CONTROL with "direct_attack". The mark is the EFFECT_CONTROL_DIRECT_BIT of its return
+ * slot (gEffectControlReturnOwners), found by its card id and fixed cell. willChangeSides is NOT used: the vanilla ReturnMonstersToOwner
+ * (src/duel/return_monster.c) returns every willChangeSides monster at the turn boundary, so a second return flag would move the monster
+ * twice. Only this skeleton return (EffectSkeleton_RunControlReturns) gives the monster back. */
+u8 EffectSkeleton_TakenMonsterAttacksDirectly(const struct DuelCard *zone)
+{
+  u8 fixedRow;
+  u8 fixedCol;
+  u8 slot;
+  u16 cell;
+
+  if (zone == NULL || zone->id == CARD_NONE || !Duel_FindFixedMonsterZone((struct DuelCard *)zone, &fixedRow, &fixedCol))
+    return FALSE;
+  cell = (u16)(fixedRow | (fixedCol << 8));
+  for (slot = 0; slot < EFFECT_CONTROL_RETURN_SLOTS; slot++) {
+    if (gEffectControlReturnIds[slot] == zone->id && gEffectControlReturnCells[slot] == cell
+        && (gEffectControlReturnOwners[slot] & EFFECT_CONTROL_DIRECT_BIT) != 0)
+      return TRUE;
+  }
+  return FALSE;
+}
+
 u8 EffectSkeleton_ControlReturnHasSlot(void)
 {
   u8 slot;
@@ -86,7 +108,7 @@ void EffectSkeleton_RunControlReturns(void)
     if (zone == NULL || zone->id != cardId)
       continue;
 
-    ownerTurn = Duel_TurnDuelistForFixedDuelist(gEffectControlReturnOwners[slot]);
+    ownerTurn = Duel_TurnDuelistForFixedDuelist(gEffectControlReturnOwners[slot] & ~EFFECT_CONTROL_DIRECT_BIT);
     if (Duel_TakeControlZone(zone, ownerTurn) == NULL) {
       ClearZoneAndSendMonToGraveyard(zone, ownerTurn);
       Duel_NotifyFixedMonsterRowChanged(fixedRow);

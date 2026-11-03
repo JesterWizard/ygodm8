@@ -457,11 +457,11 @@
   },
   {
     "const": "JOWLS_OF_DARK_DEMISE",
-    "status": "BLOCKED",
-    "batch": null,
-    "commit": null,
-    "missing": "SK_TAKE_CONTROL_UNTIL_END_TURN: take control of 1 opponent monster until the End Phase, then return it. No control-change op with a turn end exists (ON_FLIP itself now exists).",
-    "deviation": null
+    "status": "CONVERTED",
+    "batch": "PG25",
+    "commit": "PG25",
+    "missing": null,
+    "deviation": "the controlled monster may attack the opponent directly this turn (direct_attack); the flag is cleared when it goes back at the End Phase. The emulator run shows the take and the return; a direct attack in the same turn is not reached (the AI attacks the Set Jowls on its turn)"
   },
   {
     "const": "KAIBAMAN",
@@ -513,11 +513,11 @@
   },
   {
     "const": "MAGICAL_MERCHANT",
-    "status": "BLOCKED",
-    "batch": null,
-    "commit": null,
-    "missing": "SK_EXCAVATE_UNTIL: excavate the Deck until the first Spell/Trap, add it to hand and send the cards above it to the GY. SK_SEARCH takes only the match and nothing sends the cards above it. ON_FLIP exists.",
-    "deviation": null
+    "status": "CONVERTED",
+    "batch": "PG25",
+    "commit": "PG25",
+    "missing": null,
+    "deviation": "none (the match is added from the Deck, not drawn: ON_ADDED_FROM_DECK fires; the Deck-empty and no-match cases send the whole Deck to the GY, as legacy)"
   },
   {
     "const": "MAGICAL_SCIENTIST",
@@ -1161,11 +1161,11 @@
   },
   {
     "const": "INSECT_IMITATION",
-    "status": "BLOCKED",
-    "batch": null,
-    "commit": null,
-    "missing": "RELATIVE_LEVEL_FILTER: tribute sets no LAST CARD and filter levels are fixed numbers, so 'Level one higher than the tributed monster' cannot be written.",
-    "deviation": null
+    "status": "CONVERTED",
+    "batch": "PG25",
+    "commit": "PG25",
+    "missing": null,
+    "deviation": "the summon takes the first Insect in Deck order at Level + 1; legacy showed the Deck menu when several matched (open gap)"
   },
   {
     "const": "KAISER_COLOSSEUM",
@@ -1233,11 +1233,11 @@
   },
   {
     "const": "MONSTER_GATE",
-    "status": "BLOCKED",
-    "batch": null,
-    "commit": null,
-    "missing": "EXCAVATE_UNTIL_MATCH: SK_MILL takes a fixed count, with no reveal-until-match op and no 'Normal Summonable/Set' filter key.",
-    "deviation": null
+    "status": "CONVERTED",
+    "batch": "PG25",
+    "commit": "PG25",
+    "missing": null,
+    "deviation": "the Normal Summonable check adds the placement lock (CardRequiresSpecialSummonOnly: Divine Serpent Geh and the rest of that list are not matches); the tribute is picked; no match sends the Deck to the GY (legacy allowed the activation with no match too)"
   },
   {
     "const": "MONSTER_RECOVERY",
@@ -1481,11 +1481,11 @@
   },
   {
     "const": "TRIBUTE_DOLL",
-    "status": "BLOCKED",
-    "batch": null,
-    "commit": null,
-    "missing": "COLOR_OR_FILTER + UNTIL_END_OF_TURN_CANNOT_ATTACK: filter color takes one value (Normal or Effect cannot be expressed), and the cannot-attack must last only this turn (RULE CANNOT_ATTACK is permanent).",
-    "deviation": null
+    "status": "CONVERTED",
+    "batch": "PG25",
+    "commit": "PG25",
+    "missing": null,
+    "deviation": "the summon is picked on the hand row (no Deck or Graveyard); the cannot-attack bind lasts until the End Phase (RULE CANNOT_ATTACK is permanent in the legacy); the Level 7 check adds the placement lock"
   },
   {
     "const": "TWISTER",

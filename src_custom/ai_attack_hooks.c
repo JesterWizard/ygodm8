@@ -1,4 +1,5 @@
 #include "global.h"
+#include "effect_skeleton.h"
 #include "effect_global_rules.h"
 #include "effect_events.h"
 #include "ancient_gear_attack_lock.h"
@@ -193,7 +194,7 @@ static void AiAttackDirect(struct DuelCard *attacker) {
     return;
 
   if (NumEmptyZonesInRow(gTurnZones[INACTIVE_DUELIST_MONSTER_ROW]) != MAX_ZONES_IN_ROW
-      && !CanJowlsControlledMonsterAttackDirectly(attacker)
+      && !EffectSkeleton_TakenMonsterAttacksDirectly(attacker)
       && !CanElementalHeroMarinerAttackDirectly(attacker->id)
       && !CanElementalHeroKnospeAttackDirectly(attacker->id)
       && !CanElementalHeroIceEdgeAttackDirectly(attacker)

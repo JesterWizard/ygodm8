@@ -164,7 +164,8 @@ class TestEffectSkeletonOps(unittest.TestCase):
         bad = [
             {"op": "SK_DRAW", "who": "SELF", "count": 1, "pick": True},
             {"op": "SK_SEARCH", "count": 1, "pick": True},
-            {"op": "SK_SPECIAL_SUMMON", "from": "HAND", "count": 1, "pick": True},
+            # PG25: a hand pick is allowed (Tribute Doll); a Deck pick is still refused.
+            {"op": "SK_SPECIAL_SUMMON", "from": "DECK", "count": 1, "pick": True},
             {"op": "SK_STAGE_PER_COUNT", "who": "SELF", "zone": "GRAVEYARD", "amount": 1,
              "pick": True},
             {"op": "SK_BANISH", "who": "SELF", "zone": "GRAVEYARD", "count": 1, "pick": True},

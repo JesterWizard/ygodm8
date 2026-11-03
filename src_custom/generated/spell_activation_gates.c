@@ -58,7 +58,6 @@ extern u8 CanActivateGRAND_CONVERGENCE(void);
 extern u8 CanActivateGROUND_COLLAPSE(void);
 extern u8 CanActivateHARPIE_LADY_PHOENIX_FORMATION(void);
 extern u8 CanActivateILLUSION_MAGIC(void);
-extern u8 CanActivateINSECT_IMITATION(void);
 extern u8 CanActivateLEVEL_TUNING(void);
 extern u8 CanActivateLIGHTNING_STORM(void);
 extern u8 CanActivateMAGICAL_DIMENSION(void);
@@ -67,7 +66,6 @@ extern u8 CanActivateMASK_OF_DISPEL(void);
 extern u8 CanActivateMETAMORPHOSIS(void);
 extern u8 CanActivateMeteorOfDestruction(void);
 extern u8 CanActivateMOLTING_ESCAPE(void);
-extern u8 CanActivateMONSTER_GATE(void);
 extern u8 CanActivateMonsterReborn(void);
 extern u8 CanActivateMONSTER_RECOVERY(void);
 extern u8 CanActivateMORAY_OF_GREED(void);
@@ -137,7 +135,6 @@ static const struct SpellActivationGateEntry sSpellActivationGates[] __attribute
   { GROUND_COLLAPSE, CanActivateGROUND_COLLAPSE, TRUE },
   { HARPIE_LADY_PHOENIX_FORMATION, CanActivateHARPIE_LADY_PHOENIX_FORMATION, TRUE },
   { ILLUSION_MAGIC, CanActivateILLUSION_MAGIC, TRUE },
-  { INSECT_IMITATION, CanActivateINSECT_IMITATION, TRUE },
   { LEVEL_TUNING, CanActivateLEVEL_TUNING, TRUE },
   { LIGHTNING_STORM, CanActivateLIGHTNING_STORM, TRUE },
   { MAGICAL_DIMENSION, CanActivateMAGICAL_DIMENSION, TRUE },
@@ -146,7 +143,6 @@ static const struct SpellActivationGateEntry sSpellActivationGates[] __attribute
   { METAMORPHOSIS, CanActivateMETAMORPHOSIS, TRUE },
   { METEOR_OF_DESTRUCTION, CanActivateMeteorOfDestruction, TRUE },
   { MOLTING_ESCAPE, CanActivateMOLTING_ESCAPE, TRUE },
-  { MONSTER_GATE, CanActivateMONSTER_GATE, TRUE },
   { MONSTER_REBORN, CanActivateMonsterReborn, TRUE },
   { MONSTER_RECOVERY, CanActivateMONSTER_RECOVERY, TRUE },
   { MORAY_OF_GREED, CanActivateMORAY_OF_GREED, TRUE },

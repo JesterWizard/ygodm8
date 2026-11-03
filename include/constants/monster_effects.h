@@ -122,14 +122,17 @@ enum {
   MONSTER_EFFECT_WEATHER_REPORT,
   MONSTER_EFFECT_THE_AGENT_OF_CREATION_VENUS,
   MONSTER_EFFECT_STEALTH_BIRD,
-  MONSTER_EFFECT_MAGICAL_MERCHANT,
+  /* Slot of the removed Magical Merchant effect (PG25 moved it to a skeleton ON_FLIP row). Kept so the later enum values, which index
+   * the monster-effect tables, do not move. No card uses it. */
+  MONSTER_EFFECT_UNUSED_MAGICAL_MERCHANT,
   MONSTER_EFFECT_SASUKE_SAMURAI_2,
   /* Slot of the removed Man-Thro' Tro' effect (PG13 moved it to a skeleton IGNITION row). Kept so the later enum values, which
    * index the monster-effect tables, do not move. No card uses it. */
   MONSTER_EFFECT_UNUSED_MAN_THRO_TRO,
   MONSTER_EFFECT_BREAKER_THE_MAGICAL_WARRIOR,
   MONSTER_EFFECT_DICE_JAR,
-  MONSTER_EFFECT_JOWLS_OF_DARK_DEMISE,
+  /* Slot of the removed Jowls of Dark Demise effect (PG25 moved it to a skeleton ON_FLIP row). Kept for the enum order. */
+  MONSTER_EFFECT_UNUSED_JOWLS_OF_DARK_DEMISE,
   MONSTER_EFFECT_POSSESSED_DARK_SOUL,
   MONSTER_EFFECT_INVADER_OF_THE_THRONE,
   MONSTER_EFFECT_SPIRIT_CALLER,
@@ -213,10 +216,6 @@ extern void DestroyKarateManAtEndOfTurn(void);
 extern void ActivateSkullMarkLadyBugEffect(void);
 extern unsigned char CanActivateCannonSoldier(void);
 extern void ActivateCannonSoldierEffect(void);
-extern unsigned char CanActivateMagicalMerchant(void);
-extern void ActivateMagicalMerchantEffect(void);
-extern unsigned char CanActivateJowlsOfDarkDemise(void);
-extern void ActivateJowlsOfDarkDemiseEffect(void);
 extern unsigned char CanActivateLeviaDragonDaedalus(void);
 extern void ActivateLeviaDragonDaedalusEffect(void);
 extern unsigned char CanActivateBLOWBACK_DRAGON(void);

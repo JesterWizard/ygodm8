@@ -329,9 +329,6 @@
     case INFERNO_TEMPEST:
       EffectINFERNO_TEMPEST();
       return;
-    case INSECT_IMITATION:
-      EffectINSECT_IMITATION();
-      return;
     case INSTANT_CONTACT:
       EffectINSTANT_CONTACT();
       return;
@@ -406,9 +403,6 @@
       return;
     case MOLTING_ESCAPE:
       EffectMOLTING_ESCAPE();
-      return;
-    case MONSTER_GATE:
-      EffectMONSTER_GATE();
       return;
     case MONSTER_REBORN:
       EffectMonsterReborn();
@@ -610,9 +604,6 @@
       return;
     case TRADE_IN:
       EffectTRADE_IN();
-      return;
-    case TRIBUTE_DOLL:
-      EffectTRIBUTE_DOLL();
       return;
     case ULTRA_POLYMERIZATION:
       EffectULTRA_POLYMERIZATION();

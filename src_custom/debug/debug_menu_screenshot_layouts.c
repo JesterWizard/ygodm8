@@ -4528,3 +4528,196 @@ const struct TimedDuelLayout sScreenshotLayout_PG24MustAttackControl APPEND_RODA
   { CARD_NONE },
   { BLUE_EYES_WHITE_DRAGON },
 };
+
+/* PG25 Magical Merchant (Set, our side) vs AI Kuriboh (300 ATK). The Deck top is Boar Soldier, Kuriboh, then Dark Hole. The AI attacks
+ * the face-down Merchant on its turn: the battle turns it up (ON_FLIP), so Dark Hole goes to the hand and the two monsters to the GY. */
+const struct TimedDuelLayout sScreenshotLayout_PG25MagicalMerchant APPEND_RODATA = {
+  {
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_ATK(KURIBOH), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_SET_DEF(MAGICAL_MERCHANT), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  999,
+  0,
+  CARD_NONE,
+  { BOAR_SOLDIER, KURIBOH, DARK_HOLE },
+  { KURIBOH, KURIBOH, KURIBOH },
+};
+
+/* PG25 Monster Gate: Monster Gate in hand, Boar Soldier (Level 4) on your side to Tribute. The Deck top is Divine Serpent Geh (cannot be
+ * Normal Summoned), Blue-Eyes Ultimate Dragon (Fusion), Summoned Skull (Normal). Expect: Summoned Skull on the field; the other two in the GY. */
+const struct TimedDuelLayout sScreenshotLayout_PG25MonsterGate APPEND_RODATA = {
+  {
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_ATK(BOAR_SOLDIER), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_ATK(MONSTER_GATE), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  999,
+  0,
+  CARD_NONE,
+  { DIVINE_SERPENT_GEH, BLUE_EYES_ULTIMATE_DRAGON, SUMMONED_SKULL },
+  { CARD_NONE },
+};
+
+/* PG25 Insect Imitation: Insect Imitation in hand, Giant Soldier of Stone (Level 3, not an Insect) on your side to Tribute. The Deck top is
+ * Hunter Spider (Insect, Level 5), Soldier Ari (Insect, Level 3), Killer Needle (Insect, Level 4). Expect: Killer Needle on the field. */
+const struct TimedDuelLayout sScreenshotLayout_PG25InsectImitation APPEND_RODATA = {
+  {
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_ATK(GIANT_SOLDIER_OF_STONE), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_ATK(INSECT_IMITATION), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  999,
+  0,
+  CARD_NONE,
+  { HUNTER_SPIDER, SOLDIER_ARI, KILLER_NEEDLE },
+  { CARD_NONE },
+};
+
+/* PG25 Tribute Doll: Tribute Doll in hand, Boar Soldier (Level 4) on your side to Tribute, Dark Magician (Level 7, Normal) in hand. Expect:
+ * Dark Magician on the field, bound CANNOT_ATTACK until the End Phase. */
+const struct TimedDuelLayout sScreenshotLayout_PG25TributeDoll APPEND_RODATA = {
+  {
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_ATK(BOAR_SOLDIER), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_ATK(TRIBUTE_DOLL), TD_ATK(DARK_MAGICIAN), TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  999,
+  0,
+  CARD_NONE,
+  { CARD_NONE, CARD_NONE, CARD_NONE },
+  { CARD_NONE, CARD_NONE, CARD_NONE },
+};
+
+/* PG25 Jowls of Dark Demise (Set, our side) vs AI Boar Soldier and AI Kuriboh, both in Defense. The AI turn flips the Set Jowls (the
+ * Jowls effect runs: the pick takes the AI Kuriboh, which returns at the End Phase of that turn). A direct attack by the taken monster
+ * needs a turn of its own, which this layout does not reach (the AI attacks the Jowls on its turn). */
+const struct TimedDuelLayout sScreenshotLayout_PG25JowlsFlip APPEND_RODATA = {
+  {
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_DEF(BOAR_SOLDIER), TD_DEF(KURIBOH), TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_SET_DEF(JOWLS_OF_DARK_DEMISE), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  999,
+  0,
+  CARD_NONE,
+  { CARD_NONE, CARD_NONE, CARD_NONE },
+  { CARD_NONE, CARD_NONE, CARD_NONE },
+};
+
+/* PG25 Jowls direct attack on the player's turn (layout 177). Your Set Jowls (face-down Defense) and a Set Negate Attack. The AI has Boar
+ * Soldier (2000) and Kuriboh (300), both face-up Attack Position, an empty hand, and Blue-Eyes Ultimate Dragon (Fusion) on top of its Deck,
+ * which it cannot Summon. Turn 1: pass. Turn 2: the AI attacks the Set Jowls, Negate Attack negates it. Turn 3: Flip Summon Jowls, take Boar
+ * Soldier, and attack the AI directly with it while the AI still has Kuriboh. */
+const struct TimedDuelLayout sScreenshotLayout_PG25JowlsDirect APPEND_RODATA = {
+  {
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_ATK(BOAR_SOLDIER), TD_ATK(KURIBOH), TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_SET_DEF(JOWLS_OF_DARK_DEMISE), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_SET(NEGATE_ATTACK), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  999,
+  0,
+  CARD_NONE,
+  { CARD_NONE, CARD_NONE, CARD_NONE },
+  { BLUE_EYES_ULTIMATE_DRAGON, BLUE_EYES_ULTIMATE_DRAGON, BLUE_EYES_ULTIMATE_DRAGON },
+};
+
+/* PG25 Jowls direct attack on the player's turn (layout 178, Ojama Trio variant). Your Set Jowls (face-down Defense). The AI has Boar Soldier
+ * (2000) and Ojama Trio (0 ATK), face-up Attack Position, an empty hand, and Blue-Eyes Ultimate Dragon (Fusion) on top of its Deck. Turn 3:
+ * Flip Summon Jowls, take Boar Soldier, and attack directly while the AI still has Ojama Trio. */
+const struct TimedDuelLayout sScreenshotLayout_PG25JowlsDirectSwords APPEND_RODATA = {
+  {
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_ATK(BOAR_SOLDIER), TD_ATK(OJAMA_TRIO), TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_SET_DEF(JOWLS_OF_DARK_DEMISE), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  999,
+  0,
+  CARD_NONE,
+  { CARD_NONE, CARD_NONE, CARD_NONE },
+  { BLUE_EYES_ULTIMATE_DRAGON, BLUE_EYES_ULTIMATE_DRAGON, BLUE_EYES_ULTIMATE_DRAGON },
+};
