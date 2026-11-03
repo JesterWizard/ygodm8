@@ -248,7 +248,11 @@ enum EffectScriptStepOp {
   EFFECT_SCRIPT_SK_LEVEL_DELTA_HAND_TURN,
   /* PG37 (Levia-Dragon - Daedalus, an IGNITION cost): send one face-up card the controller controls (a monster or Spell & Trap,
    * filter) to the Graveyard. Appended after SK_LEVEL_DELTA_HAND_TURN (effect_skeleton_ops.c SendFieldCardToGraveyard). */
-  EFFECT_SCRIPT_SK_SEND_FIELD_CARD_TO_GY
+  EFFECT_SCRIPT_SK_SEND_FIELD_CARD_TO_GY,
+  /* PG38 (Chaos Emperor Dragon - Envoy of the End, an IGNITION cost): sends every card in both hands and monster / Spell & Trap
+   * zones to its owner's Graveyard, except the owning card and God cards (effect_skeleton_ops.c, SendAllToGraveyard). Appended after
+   * SK_SEND_FIELD_CARD_TO_GY: never insert it before another op. */
+  EFFECT_SCRIPT_SK_SEND_ALL_TO_GY
 };
 
 /* card.h enum ordinals remapped by card_enums.h for FISH/REPTILE — use for wipes. */

@@ -3545,7 +3545,7 @@
     .level = 8,
     .type = TYPE_DRAGON,
     .color = EFFECT_CARD,
-    .monsterEffect = 137,
+    .monsterEffect = 0,
     .spellEffect = 2,
     .trapEffect = 0,
     .password = {8, 2, 3, 0, 1, 9, 0, 4},

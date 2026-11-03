@@ -10,6 +10,7 @@
 #include "effect.h"
 #include "effect_system.h"
 #include "effect_name_lock.h"
+#include "effect_skeleton.h"
 #include "synchro_duel.h"
 #include "xyz_duel.h"
 #include "constants/monster_effects.h"
@@ -42,7 +43,6 @@
 #include "elemental_hero_terra_firma.h"
 #include "elemental_hero_ice_edge.h"
 #include "chiron_the_mage.h"
-#include "chaos_emperor_dragon_envoy_of_the_end.h"
 #include "lyrilusc_independent_nightingale.h"
 #include "the_grand_jupiter.h"
 #include "athena.h"
@@ -678,6 +678,10 @@ unsigned char CanActivateMonsterEffect(void) {
           Duel_FixedDuelistForMonsterRow(gMonEffect.row)))
     return FALSE;
 
+  /* PG38 (Chaos Emperor Dragon): the controller's own NO_ACTIVATIONS timed lock refuses its other monster effects this turn. */
+  if (EffectTimedLocks_HasFor(Duel_FixedDuelistForMonsterRow(gMonEffect.row), EFFECT_RULE_NO_ACTIVATIONS))
+    return FALSE;
+
   if (NameLock_IsLocked(Duel_FixedDuelistForMonsterRow(gMonEffect.row), zone->id))
     return FALSE;
 
@@ -916,9 +920,6 @@ unsigned char CanActivateMonsterEffect(void) {
       case MONSTER_EFFECT_ELEMENTAL_HERO_ICE_EDGE:
         canActivate = CanActivateElementalHeroIceEdge();
         break;
-      case MONSTER_EFFECT_CHAOS_EMPEROR_DRAGON_ENVOY_OF_THE_END:
-        canActivate = CanActivateChaosEmperorDragonEnvoyOfTheEnd();
-        break;
       case MONSTER_EFFECT_THE_WINGED_DRAGON_OF_RA_SPHERE_MODE:
         canActivate = CanActivateTheWingedDragonOfRaSphereMode();
         break;
@@ -1122,11 +1123,6 @@ static void ActivateMonsterEffectBody(struct DuelCard *zone)
 
   if (gCardInfo.monsterEffect == MONSTER_EFFECT_ELEMENTAL_HERO_ICE_EDGE) {
     ActivateElementalHeroIceEdgeEffect();
-    return;
-  }
-
-  if (gCardInfo.monsterEffect == MONSTER_EFFECT_CHAOS_EMPEROR_DRAGON_ENVOY_OF_THE_END) {
-    ActivateChaosEmperorDragonEnvoyOfTheEndEffect();
     return;
   }
 
@@ -1439,7 +1435,6 @@ void MonsterActionMenu__Replacement(void) {
           || zone->id == ELEMENTAL_HERO_NEOS_ALIUS
           || zone->id == JUNK_SYNCHRON
           || zone->id == ELEMENTAL_HERO_ICE_EDGE
-          || zone->id == CHAOS_EMPEROR_DRAGON_ENVOY_OF_THE_END
           || zone->id == THE_WINGED_DRAGON_OF_RA_SPHERE_MODE
           || zone->id == LYRILUSC_INDEPENDENT_NIGHTINGALE
           || zone->id == THE_GRAND_JUPITER

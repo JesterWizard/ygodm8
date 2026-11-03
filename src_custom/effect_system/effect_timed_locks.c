@@ -9,6 +9,9 @@
  * clears them too (InitBoard). The AI batch simulation restores the table with the rest of the effect tables (ai_sim_effect_backup.c). */
 
 u64 gEffectTimedRuleLocks;
+/* PG38 (Chaos Emperor Dragon - Envoy of the End): the timed locks of one duelist only, per fixed duelist (SK_TIMED_LOCK "who" SELF).
+ * Same clearing as gEffectTimedRuleLocks; asm/ram_map_ewram.s holds it (AI-backed). */
+u64 gEffectTimedSelfLocks[2];
 
 void EffectTimedLocks_Add(u64 rules)
 {
@@ -20,14 +23,33 @@ u8 EffectTimedLocks_Has(u64 rule)
   return (gEffectTimedRuleLocks & rule) != 0;
 }
 
+void EffectTimedLocks_AddFor(u8 fixedDuelist, u64 rules)
+{
+  if (fixedDuelist > DUEL_OPPONENT)
+    return;
+  gEffectTimedSelfLocks[fixedDuelist] |= rules;
+}
+
+/* TRUE if the fixed duelist's own timed lock holds the rule (the locks of the other duelist do not count). */
+u8 EffectTimedLocks_HasFor(u8 fixedDuelist, u64 rule)
+{
+  if (fixedDuelist > DUEL_OPPONENT)
+    return FALSE;
+  return (gEffectTimedSelfLocks[fixedDuelist] & rule) != 0;
+}
+
 void EffectTimedLocks_OnTurnBoundary(void)
 {
   gEffectTimedRuleLocks = 0;
+  gEffectTimedSelfLocks[DUEL_PLAYER] = 0;
+  gEffectTimedSelfLocks[DUEL_OPPONENT] = 0;
   EffectTimedGrants_ResetAll();
 }
 
 void EffectTimedLocks_ResetAll(void)
 {
   gEffectTimedRuleLocks = 0;
+  gEffectTimedSelfLocks[DUEL_PLAYER] = 0;
+  gEffectTimedSelfLocks[DUEL_OPPONENT] = 0;
   EffectTimedGrants_ResetAll();
 }

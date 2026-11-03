@@ -602,3 +602,22 @@
   MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG37MajuNoTributeControl, DUELIST_TRISTAN_092,
                            sShot_Title_PG37MajuNoTributeControl, NULL, NULL, CARD_NONE)
 
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG38CedWipeYes, DUELIST_TRISTAN_092,
+                           sShot_Title_PG38CedWipeYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG38CedWipeControl, DUELIST_TRISTAN_092,
+                           sShot_Title_PG38CedWipeControl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG38GilasaurusHandYes, DUELIST_TRISTAN_092,
+                           sShot_Title_PG38GilasaurusHandYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG38GilasaurusNormalControl, DUELIST_TRISTAN_092,
+                           sShot_Title_PG38GilasaurusNormalControl, NULL, NULL, CARD_NONE)
+
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG38CedLockYes, DUELIST_TRISTAN_092,
+                           sShot_Title_PG38CedLockYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG38CedLockControl, DUELIST_TRISTAN_092,
+                           sShot_Title_PG38CedLockControl, NULL, NULL, CARD_NONE)
+
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG38GilasaurusAiPrompt, DUELIST_TRISTAN_092,
+                           sShot_Title_PG38GilasaurusAiPrompt, NULL, NULL, CARD_NONE)
+
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG38GyProbeMezuki, DUELIST_TRISTAN_092,
+                           sShot_Title_PG38GyProbeMezuki, NULL, NULL, CARD_NONE)

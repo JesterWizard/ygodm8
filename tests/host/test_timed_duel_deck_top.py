@@ -137,6 +137,16 @@ class TestLayouts(unittest.TestCase):
             "PG37ArmedEndPhaseControl",
             "PG37HorusEndPhaseYes",
             "PG37HorusEndPhaseControl",
+            # PG38: the Chaos Emperor lock layouts set a Graveyard card and a Deck top (Destiny HERO - Malicious); the Gilasaurus
+            # layouts set the opponent's Graveyard or the AI's hand. Only the Deck tops are listed here.
+            "PG38CedWipeYes",
+            "PG38CedWipeControl",
+            "PG38GilasaurusHandYes",
+            "PG38GilasaurusNormalControl",
+            "PG38CedLockYes",
+            "PG38CedLockControl",
+            "PG38GilasaurusAiPrompt",
+            "PG38GyProbeMezuki",
             # PG28: Reasoning sets its own hand (Reasoning, Dark Magician, Monster Reborn) and Deck tops for the excavate
             "PG28Reasoning",
             "PG28ReasoningAiActs",

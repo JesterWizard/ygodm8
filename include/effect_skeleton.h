@@ -277,6 +277,14 @@ enum EffectLastStat {
  * amount is NO_TARGET. */
 #define EFFECT_LP_THIS_COUNTER 6
 
+/* a1 of SK_CHANGE_LP ("amount": {"from": "PRIOR_OPP", "sign": -1 | 1, "mul": 1..1000}, who OPP, PG38): amount = s0 (sign * mul) *
+ * the cards the run's latest card-acting step moved that the opponent owned (EffectPriorCount.countFor, per duelist). Zero is
+ * NO_TARGET. Chaos Emperor Dragon - Envoy of the End: 300 per opponent-owned card sent to the Graveyard. */
+#define EFFECT_LP_PRIOR_OPP 7
+
+/* SK_TIMED_LOCK a1 (PG38): the lock is the controller's own (gEffectTimedSelfLocks), not both duelists'. */
+#define EFFECT_TIMED_LOCK_SELF 1
+
 /* a2 flag of SK_CHANGE_LP (any amount: plain, HALF): the step is a Spell's activation cost ("cost": true, PG9). A Spell whose
  * controller has NO_SPELL_LP_COST does not pay it (the step does nothing and reports OK). a2 is 0 for the other amount modes. */
 #define EFFECT_LP_COST_FLAG 0x40
@@ -501,6 +509,9 @@ enum DuelActionResult EffectSkeleton_DiceDuel(const struct EffectRunCtx *run);
 extern u64 gEffectTimedRuleLocks;
 void EffectTimedLocks_Add(u64 rules);
 u8 EffectTimedLocks_Has(u64 rule);
+/* PG38: the timed locks of one fixed duelist (SK_TIMED_LOCK "who" SELF, gEffectTimedSelfLocks). */
+void EffectTimedLocks_AddFor(u8 fixedDuelist, u64 rules);
+u8 EffectTimedLocks_HasFor(u8 fixedDuelist, u64 rule);
 void EffectTimedLocks_OnTurnBoundary(void);
 void EffectTimedLocks_ResetAll(void);
 

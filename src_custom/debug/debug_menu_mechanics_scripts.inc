@@ -397,3 +397,14 @@ static const u8 sShot_Title_PG37LeviaNoUmiRefused[] APPEND_RODATA = "PG37 Levia 
 static const u8 sShot_Title_PG37MajuTribute[] APPEND_RODATA = "PG37 Maju Garzett: Tribute Summon with 1800 and 1200";
 static const u8 sShot_Title_PG37MajuNoTributeControl[] APPEND_RODATA = "PG37 Maju Garzett control: no Tribute";
 
+static const u8 sShot_Title_PG38CedWipeYes[] APPEND_RODATA = "PG38 CED wipe: AI-owned sent = 3, AI loses 900";
+static const u8 sShot_Title_PG38CedWipeControl[] APPEND_RODATA = "PG38 CED wipe control: no CED";
+static const u8 sShot_Title_PG38GilasaurusHandYes[] APPEND_RODATA = "PG38 Gilasaurus from hand: AI summons Flame Swordsman";
+static const u8 sShot_Title_PG38GilasaurusNormalControl[] APPEND_RODATA = "PG38 Gilasaurus on field, no summon: no AI summon";
+
+static const u8 sShot_Title_PG38CedLockYes[] APPEND_RODATA = "PG38 CED lock: GY ignition refused after CED";
+static const u8 sShot_Title_PG38CedLockControl[] APPEND_RODATA = "PG38 CED lock control: GY ignition works";
+
+static const u8 sShot_Title_PG38GilasaurusAiPrompt[] APPEND_RODATA = "PG38 Gilasaurus: the AI summons, the player is asked";
+
+static const u8 sShot_Title_PG38GyProbeMezuki[] APPEND_RODATA = "PG38 GY ignition probe: Mezuki";

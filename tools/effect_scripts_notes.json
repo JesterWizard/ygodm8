@@ -2892,6 +2892,18 @@
         "entry": "ON_SUMMON",
         "note": "PG37 (approved text, popup_1). A Tribute Summon of exactly 2 (tributes 2): SK_STAT_DELTA this_card ATK, LASTING, set_to TRIBUTED_ORIGINAL_ATK_SUM: the ATK becomes the printed (card data) ATK sum of the two tribute cards in the tribute record, kept while face-up (LASTING delta, gEffectAtkScaleDelta). Deviation: the legacy captured the tributes' FINAL ATK (SetFinalStat); the approved text says original ATK, so this follows the text. The two agree when neither tribute has stages. The LASTING delta is applied on top of stages (the legacy stored an absolute value)."
       }
+    ],
+    "CHAOS_EMPEROR_DRAGON_ENVOY_OF_THE_END": [
+      {
+        "entry": "IGNITION",
+        "note": "PG38 (approved text, popup_1 and popup_2). The IGNITION row: SK_REQUIRE lp_min 1000 and SK_CHANGE_LP SELF -1000 (the cost; no cost flag, which is a Spell's), SK_SEND_ALL_TO_GY (who BOTH, zone HAND and FIELD: every hand card and every monster and Spell & Trap card of both sides, except this card and God cards, the legacy wipe), SK_CHANGE_LP OPP from PRIOR_OPP (300 per card of the opponent's that the wipe sent, the approved 'opponent's GY' count), SK_TIMED_LOCK who SELF NO_ACTIVATIONS until END_PHASE (no other card or effect of the controller this turn). Deviations from the legacy: the damage counts only the opponent-owned cards (the legacy counted all of them); the lock is new (the legacy had none). The summon procedure (1 LIGHT and 1 DARK banished from the GY) stays in C (activated_effects/chaos_emperor_dragon_envoy_of_the_end.c)."
+      }
+    ],
+    "GILASAURUS": [
+      {
+        "entry": "ON_SUMMON",
+        "note": "PG38 (approved text). The hand Special Summon procedure stays in C (permanent_effects/gilasaurus.c; its activation text shows before the summon, as before). The ON_SUMMON row is summon_mode SPECIAL with summon_from HAND, optional, decider OPP ('your opponent can'), show_text off: the AI opponent accepts by its rule, a human opponent is asked. SK_SPECIAL_SUMMON from the opponent's GRAVEYARD to the opponent's row in Defense Position, one monster (the first match, as the legacy top card; no GY pick menu). The AI's own Special Summon from its hand does not run the row (the legacy effect also ran only from the player's procedure)."
+      }
     ]
   }
 }

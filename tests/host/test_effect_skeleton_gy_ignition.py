@@ -212,7 +212,7 @@ class CSideTests(unittest.TestCase):
         self.assertIn("Duel_BanishGraveyardAtFixed(run->gyFixed, run->gyIndex)", run)
         self.assertIn("case EFFECT_SCRIPT_SK_BANISH_SELF_FROM_GY:\n    /* The gate", ops)
         self.assertIn("|| op == EFFECT_SCRIPT_SK_BANISH_SELF_FROM_GY || op == EFFECT_SCRIPT_SK_STAT_DELTA\n      || op == EFFECT_SCRIPT_SK_STAT_COPY || op == EFFECT_SCRIPT_SK_EXTRA_NORMAL_SUMMON\n      || op == EFFECT_SCRIPT_SK_DISCARD_SELF || op == EFFECT_SCRIPT_SK_END_BATTLE_PHASE\n      || op == EFFECT_SCRIPT_SK_WIN_COUNTDOWN || op == EFFECT_SCRIPT_SK_SET_FROM_HAND\n      || op == EFFECT_SCRIPT_SK_HAND_EXCHANGE || op == EFFECT_SCRIPT_SK_DECK_SELECT_OPP_PICK\n      || op == EFFECT_SCRIPT_SK_ROLL_DIE || op == EFFECT_SCRIPT_SK_DICE_DUEL || op == EFFECT_SCRIPT_SK_TIMED_LOCK)", ops)  # IsSkeletonOp (PG15 appends SK_DISCARD_SELF)
-        self.assertIn("|| op == EFFECT_SCRIPT_SK_RETURN_TO_DECK || op == EFFECT_SCRIPT_SK_BANISH_SELF_FROM_GY\n      || op == EFFECT_SCRIPT_SK_DISCARD_SELF || op == EFFECT_SCRIPT_SK_SEND_FIELD_CARD_TO_GY;", ops)
+        self.assertIn("|| op == EFFECT_SCRIPT_SK_RETURN_TO_DECK || op == EFFECT_SCRIPT_SK_BANISH_SELF_FROM_GY\n      || op == EFFECT_SCRIPT_SK_DISCARD_SELF || op == EFFECT_SCRIPT_SK_SEND_FIELD_CARD_TO_GY\n      || op == EFFECT_SCRIPT_SK_SEND_ALL_TO_GY;", ops)
 
     def test_gy_ignition_wrapper_falls_back_to_the_rows_and_has_the_ai_entry(self):
         gy = _read(GY_IGNITION_C)

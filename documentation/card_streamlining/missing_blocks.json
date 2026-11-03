@@ -8752,6 +8752,38 @@
       "cards": [
         "MAJU_GARZETT"
       ]
+    },
+    {
+      "block": "SK_SEND_ALL_TO_GY",
+      "batch": "PG38",
+      "encoding": "op EFFECT_SCRIPT_SK_SEND_ALL_TO_GY (appended after SK_SEND_FIELD_CARD_TO_GY): a0 = EFFECT_WHO_BOTH, a1 = a2 = s0 = 0; IGNITION or ACTIVATE only; SendAllToGraveyard in effect_skeleton_ops.c sends every hand card (controller's, then the opponent's) and every monster and Spell & Trap card of the turn-relative rows, except the owning card and God cards; Duel_DestroyZone (legacy path); notes PRIOR per owner",
+      "cards": [
+        "CHAOS_EMPEROR_DRAGON_ENVOY_OF_THE_END"
+      ]
+    },
+    {
+      "block": "SK_CHANGE_LP amount PRIOR_OPP",
+      "batch": "PG38",
+      "encoding": "a1 = EFFECT_LP_PRIOR_OPP (7), a2 = 0, s0 = sign x mul (mul 1..1000), who OPP only, after a card-acting step; amount = s0 x EffectPriorCount.countFor[opponent]; zero is NO_TARGET (ChangeLpPriorOpp)",
+      "cards": [
+        "CHAOS_EMPEROR_DRAGON_ENVOY_OF_THE_END"
+      ]
+    },
+    {
+      "block": "SK_TIMED_LOCK who SELF (NO_ACTIVATIONS)",
+      "batch": "PG38",
+      "encoding": "rule EFFECT_RULE_NO_ACTIVATIONS = (u64)1 << 36; a1 = EFFECT_TIMED_LOCK_SELF (1), s0 = the rule mask; the lock is per fixed duelist (gEffectTimedSelfLocks[2], AI-backed, cleared at the turn boundary and at duel start); checks: IsCardActivationBlockedById (Spells, Traps), EffectPassesCondition (all rows except a PERMANENT scan), CanActivateMonsterEffect (monster effects)",
+      "cards": [
+        "CHAOS_EMPEROR_DRAGON_ENVOY_OF_THE_END"
+      ]
+    },
+    {
+      "block": "ON_SUMMON decider OPP",
+      "batch": "PG38",
+      "encoding": "\"decider\": \"OPP\" on an optional ON_SUMMON row: flag EFFECT_FLAG_OPTIONAL_OPP_DECIDER (1 << 15); EffectOptionalAccepts asks the opponent of the row's controller (the player's prompt, or EffectOptional_AiAccepts for the AI)",
+      "cards": [
+        "GILASAURUS"
+      ]
     }
   ]
 }

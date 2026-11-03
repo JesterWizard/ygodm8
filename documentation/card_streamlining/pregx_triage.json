@@ -161,11 +161,11 @@
   },
   {
     "const": "CHAOS_EMPEROR_DRAGON_ENVOY_OF_THE_END",
-    "status": "BLOCKED",
-    "batch": null,
-    "commit": null,
-    "missing": "CHANGE_LP_PER_COUNT: the 300 damage is per card sent to the opponent's GY, and SK_CHANGE_LP takes one fixed amount. SK_DISCARD also refuses count ALL for the hand wipe.",
-    "deviation": null
+    "status": "CONVERTED",
+    "batch": "PG38",
+    "commit": "PG38",
+    "missing": null,
+    "deviation": "Damage counts only opponent-owned cards sent (approved text); the legacy counted every card sent, both owners. The wipe keeps the owning card and God cards (legacy). The sweep is turn-relative (controller's hand, then the opponent's; the controller's field, then the opponent's), not the legacy fixed-row order. The NO_ACTIVATIONS lock is new (the text's 'cannot activate other cards or effects'; legacy had none), for the controller only, until the End Phase: Spells, Traps, monster effects and the card triggers. The summon procedure stays C. The 1000 LP cost is not a Spell cost (no cost flag)."
   },
   {
     "const": "CHARM_OF_SHABTI",
@@ -337,11 +337,11 @@
   },
   {
     "const": "GILASAURUS",
-    "status": "BLOCKED",
-    "batch": null,
-    "commit": null,
-    "missing": "TRIG_ON_SUMMON_MODE: ON_SUMMON has no summon-mode or source-zone key (the text needs Special Summon from hand); it would also fire on Normal Summon, giving the opponent a free Special Summon in the common case. SK_SPECIAL_SUMMON to_who OPP exists.",
-    "deviation": null
+    "status": "CONVERTED",
+    "batch": "PG38",
+    "commit": "PG38",
+    "missing": null,
+    "deviation": "The legacy summoned the opponent's top Graveyard monster with no prompt and no 'can'. The row is optional with decider OPP ('your opponent can'): the AI opponent accepts by its rule, a human opponent is asked. The monster is the first match of the opponent's Graveyard (no GY pick menu in the skeleton, as the legacy took the top card). The procedure keeps its activation text before the summon (show_text off on the row, as the legacy timing). The AI's own hand Special Summon does not run the row (as the legacy: only the player's procedure ran it). The Special Summon is in Defense Position (legacy)."
   },
   {
     "const": "GRANMARG_THE_ROCK_MONARCH",
@@ -753,10 +753,10 @@
   },
   {
     "const": "SPIRIT_RYU",
-    "status": "BLOCKED",
-    "batch": null,
+    "status": "DEFERRED",
+    "batch": "PG38",
     "commit": null,
-    "missing": "SK_DISCARD_FILTER: SK_DISCARD has no filter key, so the discard cost cannot be limited to a Dragon monster (and the random/pick rules do not cover it). Also UNTIL_END_OF_BATTLE_PHASE: TURN stages last until the End Phase, not the end of the Battle Phase.",
+    "missing": "Not converted (PG38, kept as legacy). Legacy is a passive +1000 ATK, with no discard and no prompt, against any non-Dragon battler, for both duelists (battle_effects/spirit_ryu.c). The approved text needs a Dragon discard (a cost the AI cannot pay with no Dragon in hand, so the AI would lose the boost) and adds DEF and a Battle Step window. Converting would be worse than the legacy for the AI, so the legacy stays.",
     "deviation": null
   },
   {
@@ -1585,10 +1585,10 @@
   },
   {
     "const": "DOPPELGANGER",
-    "status": "BLOCKED",
-    "batch": null,
+    "status": "DEFERRED",
+    "batch": "PG38",
     "commit": null,
-    "missing": "TRAP_ON_EFFECT_DAMAGE_TAKEN: TRAP_ON_DAMAGE_TAKEN also fires on battle damage and cannot require an opponent monster's effect as the source; also CHANGE_LP_EVENT_AMOUNT: SK_CHANGE_LP amount cannot be the damage just taken (integer, HALF or LAST_CARD stat only).",
+    "missing": "Not converted (PG38, kept as legacy). The approved text reacts to effect damage from a monster the opponent controls. The LP-loss event carries no damage source (EFFECT_EVENT_ON_LP_LOSS), and effect LP changes are made at about 135 Duel_ChangeLp sites with no source. A source-less ON_LP_LOSS row would react to Spell burn and to the trap controller's own costs, which the text does not, so the clause could not be kept. The legacy (code_803F02C_hooks.c CheckLoserFlags, any effect loss) stays.",
     "deviation": null
   },
   {

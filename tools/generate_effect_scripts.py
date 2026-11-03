@@ -137,6 +137,7 @@ OP_ENUM = {
     "SK_LOCK_ZONES": "EFFECT_SCRIPT_SK_LOCK_ZONES",
     "SK_LEVEL_DELTA_HAND_TURN": "EFFECT_SCRIPT_SK_LEVEL_DELTA_HAND_TURN",
     "SK_SEND_FIELD_CARD_TO_GY": "EFFECT_SCRIPT_SK_SEND_FIELD_CARD_TO_GY",
+    "SK_SEND_ALL_TO_GY": "EFFECT_SCRIPT_SK_SEND_ALL_TO_GY",
 }
 
 # Legacy ops take only these step keys; skeleton ops take the keys in SKELETON_SPECS.
@@ -522,6 +523,9 @@ SKELETON_SPECS = {
     # PG37 (Levia-Dragon - Daedalus): the IGNITION cost sends one face-up card the controller controls that matches filter to the
     # Graveyard. or_field "UMI": with no match, a Umi field is paid for by reverting the field (see _send_field_card_args).
     "SK_SEND_FIELD_CARD_TO_GY": {"keys": {"filter", "or_field"}, "required": {"filter"}, "filter": True},
+    # PG38 (Chaos Emperor Dragon - Envoy of the End): the IGNITION cost sends every card in both hands and monster / Spell & Trap
+    # zones to its owner's Graveyard, except the owning card and God cards (_send_all_args). who BOTH, zone HAND and FIELD.
+    "SK_SEND_ALL_TO_GY": {"keys": {"who", "zone"}, "required": {"who", "zone"}, "filter": False},
     # Swap control of one of mine with one of theirs (encoded by _swap_control_args): mine (SELF, the owning card, or PICK, a
     # face-up monster the human picks; PICK needs pick), pick (the opponent's monster), filter (on that monster). Not in PERMANENT.
     "SK_SWAP_CONTROL": {"keys": {"mine", "pick", "filter"}, "required": {"mine"}, "filter": True},
@@ -552,7 +556,7 @@ SKELETON_SPECS = {
     # PG21 (Dice Jar): both duelists roll, ties again; the loser takes the winner's roll x 500 (6000 on a 6). No keys.
     "SK_DICE_DUEL": {"keys": set(), "required": set(), "filter": False},
     # PG21 (Sasuke Samurai #2): the rules (NO_SPELLS / NO_TRAPS) locked for both duelists until the End Phase (the turn boundary).
-    "SK_TIMED_LOCK": {"keys": {"rules", "until"}, "required": {"rules", "until"}, "filter": False},
+    "SK_TIMED_LOCK": {"keys": {"rules", "until", "who"}, "required": {"rules", "until"}, "filter": False},
 }
 
 # PG21 constants (dice, timed locks, the End Phase turn-player rows, the battle-position key).
@@ -574,8 +578,14 @@ LP_DIE_C = "EFFECT_LP_DIE"
 STAT_DELTA_DIE_C = "EFFECT_STAT_DELTA_AMOUNT_DIE"
 # SK_TIMED_LOCK: "rules" (NO_SPELLS, NO_TRAPS; a non-empty list, no repeats) and "until" END_PHASE, in an ACTIVATE or IGNITION entry.
 # s0 = the rule mask index (filters.step_mask_index). The lock is EWRAM gEffectTimedRuleLocks (effect_timed_locks.c).
-TIMED_LOCK_RULE_NAMES = ("NO_SPELLS", "NO_TRAPS")
+TIMED_LOCK_RULE_NAMES = ("NO_SPELLS", "NO_TRAPS", "NO_ACTIVATIONS")
+# PG38: the rule that a "who" SELF lock may carry (the controller's own cards and effects; gEffectTimedSelfLocks). Global locks
+# (no "who") take NO_SPELLS / NO_TRAPS only. The C name is EFFECT_RULE_NO_ACTIVATIONS (include/effect.h).
+TIMED_LOCK_SELF_RULE_NAMES = ("NO_ACTIVATIONS",)
+TIMED_LOCK_ENUM = {"NO_SPELLS": "EFFECT_RULE_NO_SPELLS", "NO_TRAPS": "EFFECT_RULE_NO_TRAPS",
+                   "NO_ACTIVATIONS": "EFFECT_RULE_NO_ACTIVATIONS"}
 TIMED_LOCK_UNTIL = "END_PHASE"
+EFFECT_TIMED_LOCK_SELF_C = "EFFECT_TIMED_LOCK_SELF"
 TIMED_LOCK_TRIGGERS = frozenset({"ACTIVATE", "IGNITION"})
 # ON_BATTLE_DESTROYS "battle_position": "DEFENSE" (Andro Sphinx): the row fires only when the battle loser was in Defense Position.
 # Stored in the row's summonMode byte (bit EFFECT_EVENT_BATTLE_LOSER_DEFENSE's row twin, 0x01), read by EffectCond_SkelBattleDestroys.
@@ -589,6 +599,9 @@ FLIP_SUMMON_ROW_BIT = 0x01
 # "decider": "EVENT_CONTROLLER" (ON_ANY_SPELL with optional true, PG24 Spirit of the Pot of Greed): the optional prompt is
 # asked of the duelist that activated the Spell (the event's controller), not of the row's controller.
 DECIDER_EVENT_CONTROLLER = "EVENT_CONTROLLER"
+# "decider": "OPP" (ON_SUMMON with optional true, PG38 Gilasaurus: "your opponent can"): the optional prompt is asked of the
+# duelist the row's controller opposes (the player's prompt, or the AI's EffectOptional_AiAccepts). Flag EFFECT_FLAG_OPTIONAL_OPP_DECIDER.
+DECIDER_OPP = "OPP"
 
 # SK_CHANGE_LP_PER_COUNT: who (a0) is one duelist; count_who (a2) is a WHO value (BOTH counts both duelists).
 LP_PER_COUNT_WHO = ("SELF", "OPP")
@@ -1966,7 +1979,16 @@ def _timed_lock_args(step: dict, card_id: str, filters: FilterTable, trigger: Op
             raise SystemExit(f"{where}: rule {name!r} is not a timed lock; use one of {list(TIMED_LOCK_RULE_NAMES)}")
     if len(set(rules)) != len(rules):
         raise SystemExit(f"{where}: rules has a repeat")
-    s0 = str(filters.step_mask_index("(" + " | ".join(RULE_ENUM[n] for n in TIMED_LOCK_RULE_NAMES if n in rules) + ")"))
+    if "who" in step:
+        if step["who"] != "SELF":
+            raise SystemExit(f"{where}: who must be SELF (the controller's own cards and effects), got {step['who']!r}")
+        if rules != list(TIMED_LOCK_SELF_RULE_NAMES):
+            raise SystemExit(f"{where}: a who SELF lock takes rules {list(TIMED_LOCK_SELF_RULE_NAMES)} only")
+        s0 = str(filters.step_mask_index("(" + " | ".join(TIMED_LOCK_ENUM[n] for n in rules) + ")"))
+        return "0", EFFECT_TIMED_LOCK_SELF_C, "0", s0, "0"
+    if "NO_ACTIVATIONS" in rules:
+        raise SystemExit(f"{where}: NO_ACTIVATIONS is a who SELF lock only (add \"who\": \"SELF\")")
+    s0 = str(filters.step_mask_index("(" + " | ".join(TIMED_LOCK_ENUM[n] for n in TIMED_LOCK_RULE_NAMES if n in rules) + ")"))
     return "0", "0", "0", s0, "0"
 
 
@@ -2034,6 +2056,32 @@ def _event_amount(amount: dict, where: str, trigger: Optional[str]) -> str:
 # PG31 (Wave-Motion Cannon): SK_CHANGE_LP "amount": {"from": "THIS_COUNTER", "sign": -1|1, "mul": 1..1000} (SPELL_IGNITION entries
 # only): amount = sign * mul * the owning Spell's counter (its permStage, the Standby Phases counted by the ON_STANDBY row).
 # a1 = EFFECT_LP_THIS_COUNTER, a2 = 0, s0 = sign * mul. No counter (0) is NO_TARGET at run time.
+# PG38 (Chaos Emperor Dragon): SK_CHANGE_LP "amount": {"from": "PRIOR_OPP", "sign": -1|1, "mul": 1..1000} with who OPP, after a
+# card-acting step: sign * mul times the cards that step moved which the opponent owned (EffectPriorCount.countFor). a1 =
+# EFFECT_LP_PRIOR_OPP, a2 = 0, s0 = sign * mul.
+PRIOR_OPP_AMOUNT_FROM = "PRIOR_OPP"
+PRIOR_OPP_AMOUNT_KEYS = frozenset({"from", "sign", "mul"})
+PRIOR_OPP_LP_C = "EFFECT_LP_PRIOR_OPP"
+PRIOR_OPP_MUL_MAX = 1000
+
+
+def _prior_opp_amount(amount: dict, where: str) -> str:
+    """SK_CHANGE_LP "amount" from PRIOR_OPP: s0 = sign * mul (the sign and mul keys are both required)."""
+    unknown = set(amount) - PRIOR_OPP_AMOUNT_KEYS
+    if unknown:
+        raise SystemExit(f"{where}: amount keys {sorted(unknown)} are not allowed; use {sorted(PRIOR_OPP_AMOUNT_KEYS)}")
+    missing = PRIOR_OPP_AMOUNT_KEYS - set(amount)
+    if missing:
+        raise SystemExit(f"{where}: amount missing keys {sorted(missing)}")
+    sign = amount["sign"]
+    if type(sign) is not int or sign not in (-1, 1):
+        raise SystemExit(f"{where}: amount sign must be -1 or 1, got {sign!r}")
+    mul = amount["mul"]
+    if type(mul) is not int or not 1 <= mul <= PRIOR_OPP_MUL_MAX:
+        raise SystemExit(f"{where}: amount mul must be an integer in 1..{PRIOR_OPP_MUL_MAX}, got {mul!r}")
+    return str(_int_in(sign * mul, -PRIOR_OPP_MUL_MAX, PRIOR_OPP_MUL_MAX, "amount sign * mul", where))
+
+
 THIS_COUNTER_AMOUNT_FROM = "THIS_COUNTER"
 THIS_COUNTER_AMOUNT_KEYS = frozenset({"from", "sign", "mul"})
 THIS_COUNTER_C = "EFFECT_LP_THIS_COUNTER"
@@ -3022,6 +3070,23 @@ def _send_field_card_args(step: dict, card_id: str, filters: FilterTable,
     return WHO_ENUM["SELF"], a1, "1", s0, str(filters.index_for(step["filter"], card_id))
 
 
+def _send_all_args(step: dict, card_id: str, trigger: Optional[str]) -> tuple[str, str, str, str, str]:
+    """PG38 SK_SEND_ALL_TO_GY (Chaos Emperor Dragon): an IGNITION or ACTIVATE cost. who BOTH; zone exactly HAND and FIELD. The
+    runtime sends every hand and field card (not the owning card, not God cards) to its owner's Graveyard and notes PRIOR per
+    owner (a0 = EFFECT_WHO_BOTH, the rest 0)."""
+    where = f"scripts ({card_id}) SK_SEND_ALL_TO_GY"
+    if trigger not in ("IGNITION", "ACTIVATE"):
+        raise SystemExit(f"{where}: only an IGNITION or ACTIVATE entry, not {trigger}")
+    unknown = set(step) - {"op"} - SKELETON_SPECS["SK_SEND_ALL_TO_GY"]["keys"]
+    if unknown:
+        raise SystemExit(f"{where}: unknown keys {sorted(unknown)}")
+    if step["who"] != "BOTH":
+        raise SystemExit(f"{where}: who must be BOTH, got {step['who']!r}")
+    if sorted(step["zone"]) != ["FIELD", "HAND"]:
+        raise SystemExit(f"{where}: zone must be HAND and FIELD, got {step['zone']!r}")
+    return WHO_ENUM["BOTH"], "0", "0", "0", "0"
+
+
 def _skeleton_args(step: dict, card_id: str, filters: FilterTable,
                    trigger: Optional[str] = None) -> tuple[str, str, str, str, str]:
     """(a0, a1, a2, s0, filter index) for an SK_ step; enforces the per-op key table."""
@@ -3062,6 +3127,8 @@ def _skeleton_args(step: dict, card_id: str, filters: FilterTable,
         return _lock_zones_args(step, card_id, trigger)
     if op == "SK_SEND_FIELD_CARD_TO_GY":
         return _send_field_card_args(step, card_id, filters, trigger)
+    if op == "SK_SEND_ALL_TO_GY":
+        return _send_all_args(step, card_id, trigger)
     if op == "SK_LEVEL_DELTA_HAND_TURN":
         return _level_delta_args(step, card_id, trigger)
     if op == "SK_TOKEN":
@@ -3192,7 +3259,13 @@ def _skeleton_args(step: dict, card_id: str, filters: FilterTable,
         if isinstance(step["amount"], dict):
             if op != "SK_CHANGE_LP":
                 raise SystemExit(f"{where}: an amount object is only for SK_CHANGE_LP")
-            if step["amount"].get("from") == DIE_AMOUNT_FROM:
+            if step["amount"].get("from") == PRIOR_OPP_AMOUNT_FROM:
+                if op != "SK_CHANGE_LP" or step.get("who") != "OPP":
+                    raise SystemExit(f"{where}: amount PRIOR_OPP needs SK_CHANGE_LP with who OPP")
+                a1 = PRIOR_OPP_LP_C
+                a2 = "0"
+                s0 = _prior_opp_amount(step["amount"], where)
+            elif step["amount"].get("from") == DIE_AMOUNT_FROM:
                 a1 = LP_DIE_C
                 a2 = "0"
                 s0 = _die_amount(step["amount"], where)
@@ -3583,12 +3656,18 @@ def _symbol(value: Optional[str], where: str, field: str) -> str:
 
 CARD_ACTING_STEP_OPS = frozenset({"SK_DESTROY", "SK_RETURN_TO_HAND", "SK_BANISH", "SK_DISCARD", "SK_TRIBUTE",
                                   "SK_SEND_SELF_TO_GY", "SK_RETURN_TO_DECK", "SK_BANISH_SELF_FROM_GY", "SK_DISCARD_SELF",
-                                  "SK_SEND_FIELD_CARD_TO_GY"})
+                                  "SK_SEND_FIELD_CARD_TO_GY", "SK_SEND_ALL_TO_GY"})
 
 
 def _check_prior_count_position(steps: list, where: str) -> None:
     """An SK_STAGE with "amount": "PER_PRIOR_COUNT" needs a step before it (the card-acting step it counts). So does an SK_DRAW
-    with "count": "PRIOR", which draws the cards that step moved."""
+    with "count": "PRIOR", which draws the cards that step moved. So does an SK_CHANGE_LP "amount" PRIOR_OPP (PG38)."""
+    for i, st in enumerate(steps):
+        if (isinstance(st, dict) and st.get("op") == "SK_CHANGE_LP" and isinstance(st.get("amount"), dict)
+                and st["amount"].get("from") == PRIOR_OPP_AMOUNT_FROM
+                and not any(isinstance(p, dict) and p.get("op") in CARD_ACTING_STEP_OPS for p in steps[:i])):
+            raise SystemExit(f"{where}: amount PRIOR_OPP needs a card-acting step before it (destroy, banish, discard, return, "
+                             f"tribute or send)")
     if steps and isinstance(steps[0], dict) and steps[0].get("amount") == PRIOR_COUNT_AMOUNT:
         raise SystemExit(f"{where}: amount PER_PRIOR_COUNT is not allowed on the first step; put a card-acting step "
                          f"(destroy, banish, discard, return or send) before it")
@@ -3786,7 +3865,11 @@ def _expand_trigger_entry(s: dict, where: str) -> dict:
         if trigger != "ON_FLIP" or s["flip_summon"] is not True:
             raise SystemExit(f"{where}: flip_summon (true) is only for trigger ON_FLIP, got {trigger!r}")
     if "decider" in s:
-        if trigger != "ON_ANY_SPELL" or s.get("optional") is not True or s["decider"] != DECIDER_EVENT_CONTROLLER:
+        if s["decider"] == DECIDER_OPP:
+            if trigger != "ON_SUMMON" or s.get("optional") is not True:
+                raise SystemExit(f"{where}: decider {DECIDER_OPP} needs trigger ON_SUMMON with optional true, "
+                                 f"got trigger {trigger!r}")
+        elif trigger != "ON_ANY_SPELL" or s.get("optional") is not True or s["decider"] != DECIDER_EVENT_CONTROLLER:
             raise SystemExit(f"{where}: decider {DECIDER_EVENT_CONTROLLER} needs trigger ON_ANY_SPELL with optional true, "
                              f"got trigger {trigger!r}, decider {s['decider']!r}")
     if "to_opp_gy" in s:
@@ -3978,6 +4061,7 @@ def _expand_trigger_entry(s: dict, where: str) -> dict:
                          FLIP_SUMMON_ROW_BIT if s.get("flip_summon") else
                          BATTLE_POSITION_ROW_BIT if BATTLE_POSITION_KEY in s else 0),
         "_decider": s.get("decider") == DECIDER_EVENT_CONTROLLER,
+        "_decider_opp": s.get("decider") == DECIDER_OPP,
         "_who": s.get("who"),
         "_turn": s.get(TURN_KEY),
         "_stays": bool(s.get("stays_on_field", False)),
@@ -4163,7 +4247,7 @@ def rule_flag_bits(path: Path = EFFECT_H) -> dict[str, int]:
 def check_rule_enum(path: Path = EFFECT_H) -> None:
     """include/effect.h must declare EFFECT_RULE_<name> for every RULE name, and no other (rule_flag_bits)."""
     names = set(rule_flag_bits(path))
-    want = set(RULE_ENUM.values())
+    want = set(RULE_ENUM.values()) | {"EFFECT_RULE_NO_ACTIVATIONS"}  # PG38: the timed-lock-only flag (TIMED_LOCK_ENUM)
     if names != want:
         raise SystemExit(f"{path.relative_to(ROOT)}: EffectRule flags are {sorted(names)}, "
                          f"want {sorted(want)}")
@@ -4528,6 +4612,8 @@ def _script_rows(
                 flag_list.append("EFFECT_FLAG_ONCE_PER_DUEL")
             if s.get("_decider"):
                 flag_list.append("EFFECT_FLAG_OPTIONAL_EVENT_DECIDER")
+            if s.get("_decider_opp"):
+                flag_list.append("EFFECT_FLAG_OPTIONAL_OPP_DECIDER")
             if trigger == "ACTIVATE" and s["kind"] == "TRAP":
                 flag_list.append("EFFECT_FLAG_MANUAL_TRAP")
             if trigger in WINDOW_FLAG_TRIGGERS:
@@ -6671,6 +6757,9 @@ def check_skeleton_sample() -> int:
     for pg37_entry, _ in PG37_RENDER_SAMPLES:
         if pg37_entry["trigger"] != "RULE":
             text += render_scripts_table([pg37_entry], "in-memory PG37 render sample")
+    for pg38_entry, _ in PG38_RENDER_SAMPLES:
+        if pg38_entry["trigger"] != "RULE":
+            text += render_scripts_table([pg38_entry], "in-memory PG38 render sample")
     missing = [c for c in OP_ENUM.values() if c.startswith("EFFECT_SCRIPT_SK_")
                and c not in text]
     if missing:
@@ -6752,6 +6841,7 @@ def check_skeleton_sample() -> int:
     check_pg32_four_cards()
     check_pg33_two_cards()
     check_pg37_four_cards()
+    check_pg38_four_cards()
     check_pg35_call_of_the_mummy()
     check_pg36_attack_window()
     return 0
@@ -9071,6 +9161,90 @@ PG37_REJECTS = [
       "grant": {"who": "SELF", "filter": {"card_kind": "MONSTER"}}},
      "not ['CANNOT_SWITCH_CONTROL']"),
 ]
+
+
+# PG38 (Gilasaurus, Chaos Emperor Dragon - Envoy of the End): the ON_SUMMON row with summon_from HAND and decider OPP, the
+# SK_SEND_ALL_TO_GY IGNITION cost, the PRIOR_OPP LP amount and the who SELF NO_ACTIVATIONS timed lock. Every rejected shape raises.
+PG38_RENDER_SAMPLES = [
+    (_pg25_entry(cardId="GILASAURUS", kind=None, trigger="ON_SUMMON", optional=True, decider="OPP", summon_mode="SPECIAL",
+                 summon_from="HAND", show_text=False,
+                 steps=[{"op": "SK_SPECIAL_SUMMON", "from": "GRAVEYARD", "from_who": "OPP", "to_who": "OPP",
+                         "position": "DEFENSE", "count": 1, "filter": {"card_kind": "MONSTER"}}]),
+     "EFFECT_FLAG_OPTIONAL_OPP_DECIDER"),
+    (_pg25_entry(cardId="CHAOS_EMPEROR_DRAGON_ENVOY_OF_THE_END", kind=None, trigger="IGNITION", opt=True,
+                 steps=[{"op": "SK_SEND_ALL_TO_GY", "who": "BOTH", "zone": ["HAND", "FIELD"]},
+                        {"op": "SK_CHANGE_LP", "who": "OPP", "amount": {"from": "PRIOR_OPP", "sign": -1, "mul": 300}},
+                        {"op": "SK_TIMED_LOCK", "who": "SELF", "rules": ["NO_ACTIVATIONS"], "until": "END_PHASE"}]),
+     "{ EFFECT_SCRIPT_SK_SEND_ALL_TO_GY, EFFECT_WHO_BOTH, 0, 0, 0"),
+    (_pg25_entry(cardId="CHAOS_EMPEROR_DRAGON_ENVOY_OF_THE_END", kind=None, trigger="IGNITION", opt=True,
+                 steps=[{"op": "SK_SEND_ALL_TO_GY", "who": "BOTH", "zone": ["HAND", "FIELD"]},
+                        {"op": "SK_CHANGE_LP", "who": "OPP", "amount": {"from": "PRIOR_OPP", "sign": -1, "mul": 300}}]),
+     "EFFECT_LP_PRIOR_OPP"),
+    (_pg25_entry(cardId="CHAOS_EMPEROR_DRAGON_ENVOY_OF_THE_END", kind=None, trigger="IGNITION", opt=True,
+                 steps=[{"op": "SK_TIMED_LOCK", "who": "SELF", "rules": ["NO_ACTIVATIONS"], "until": "END_PHASE"}]),
+     "EFFECT_TIMED_LOCK_SELF"),
+]
+PG38_REJECTS = [
+    (_pg25_entry(cardId="GILASAURUS", kind=None, trigger="ON_SUMMON", decider="OPP", summon_mode="SPECIAL", summon_from="HAND",
+                 steps=[{"op": "SK_SPECIAL_SUMMON", "from": "GRAVEYARD", "from_who": "OPP", "to_who": "OPP", "count": 1}]),
+     "decider OPP needs trigger ON_SUMMON with optional true"),
+    (_pg25_entry(cardId="GILASAURUS", kind=None, trigger="ON_SUMMON", optional=True, decider="OPP", summon_from="HAND", steps=[
+        {"op": "SK_SPECIAL_SUMMON", "from": "GRAVEYARD", "from_who": "OPP", "to_who": "OPP", "count": 1}]),
+     "summon_from needs summon_mode SPECIAL"),
+    (_pg25_entry(cardId="CHAOS_EMPEROR_DRAGON_ENVOY_OF_THE_END", kind=None, trigger="IGNITION", opt=True,
+                 steps=[{"op": "SK_SEND_ALL_TO_GY", "who": "OPP", "zone": ["HAND", "FIELD"]}]),
+     "who must be BOTH"),
+    (_pg25_entry(cardId="CHAOS_EMPEROR_DRAGON_ENVOY_OF_THE_END", kind=None, trigger="IGNITION", opt=True,
+                 steps=[{"op": "SK_SEND_ALL_TO_GY", "who": "BOTH", "zone": ["HAND"]}]),
+     "zone must be HAND and FIELD"),
+    (_pg25_entry(cardId="CHAOS_EMPEROR_DRAGON_ENVOY_OF_THE_END", kind=None, trigger="IGNITION", opt=True,
+                 steps=[{"op": "SK_CHANGE_LP", "who": "OPP", "amount": {"from": "PRIOR_OPP", "sign": -1, "mul": 300}}]),
+     "needs a card-acting step before it"),
+    (_pg25_entry(cardId="CHAOS_EMPEROR_DRAGON_ENVOY_OF_THE_END", kind=None, trigger="IGNITION", opt=True,
+                 steps=[{"op": "SK_SEND_ALL_TO_GY", "who": "BOTH", "zone": ["HAND", "FIELD"]},
+                        {"op": "SK_CHANGE_LP", "who": "SELF", "amount": {"from": "PRIOR_OPP", "sign": -1, "mul": 300}}]),
+     "amount PRIOR_OPP needs SK_CHANGE_LP with who OPP"),
+    (_pg25_entry(cardId="CHAOS_EMPEROR_DRAGON_ENVOY_OF_THE_END", kind=None, trigger="IGNITION", opt=True,
+                 steps=[{"op": "SK_TIMED_LOCK", "rules": ["NO_ACTIVATIONS"], "until": "END_PHASE"}]),
+     "NO_ACTIVATIONS is a who SELF lock only"),
+    (_pg25_entry(cardId="CHAOS_EMPEROR_DRAGON_ENVOY_OF_THE_END", kind=None, trigger="IGNITION", opt=True,
+                 steps=[{"op": "SK_TIMED_LOCK", "who": "SELF", "rules": ["NO_SPELLS"], "until": "END_PHASE"}]),
+     "a who SELF lock takes rules"),
+]
+
+
+def render_registry_for_entry(entry: dict) -> str:
+    """The registry rows the manifest entry would emit (its effect flags), with the table's manifest context."""
+    tmp = ROOT / "build" / "pg38_registry_probe.json"
+    tmp.parent.mkdir(parents=True, exist_ok=True)
+    tmp.write_text(json.dumps({"scripts": [entry], "effects": []}), encoding="utf-8")
+    try:
+        return render_registry(tmp)
+    finally:
+        tmp.unlink(missing_ok=True)
+
+
+def check_pg38_four_cards() -> None:
+    """PG38: the Gilasaurus opponent-choice row, the Chaos Emperor Dragon send-all cost, the PRIOR_OPP amount and the self lock
+    render; every rejected shape raises with its fragment."""
+    for entry, text in PG38_RENDER_SAMPLES:
+        if entry["trigger"] == "RULE":
+            rendered = "\n".join(render_rule_table([entry], {entry["cardId"]: 1}))
+        elif text.startswith("EFFECT_FLAG_"):
+            rendered = render_registry_for_entry(entry)
+        else:
+            rendered = render_scripts_table([entry], "in-memory PG38 render")
+        if text not in rendered and text not in str(while_table([entry])[0]):
+            raise SystemExit(f"PG38 {entry['cardId']} should render {text!r}")
+    for entry, fragment in PG38_REJECTS:
+        try:
+            render_scripts_table([entry], "in-memory PG38 rejection")
+        except SystemExit as exc:
+            if fragment not in str(exc):
+                raise SystemExit(f"PG38 {entry['cardId']}: message {exc} lacks {fragment!r}")
+            continue
+        raise SystemExit(f"PG38 {entry['cardId']} {fragment!r} was accepted; it must be rejected")
+    print(f"PG38 four cards ok ({len(PG38_RENDER_SAMPLES)} renders, {len(PG38_REJECTS)} rejections)")
 
 
 def check_pg37_four_cards() -> None:

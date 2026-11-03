@@ -608,6 +608,16 @@ static u8 EffectPassesCondition(const struct Effect *e, struct EffectCtx *ctx)
       return FALSE;
   }
 
+  /* PG38 (Chaos Emperor Dragon): the controller's own NO_ACTIVATIONS timed lock refuses its other cards and effects this turn:
+   * Spells, Traps, monster effects and the triggers of its cards. A PERMANENT row (a continuous scan, not an activation) is not
+   * refused, and neither is the other duelist's row. */
+  if (!(e->kind == EFFECT_KIND_PERMANENT && e->type == EFFECT_TYPE_ACTIVATE)) {
+    struct DuelCard *lockZone = NULL;
+
+    if (EffectTimedLocks_HasFor(FixedDuelistOfTurn(ResolveController(ctx, &lockZone)), EFFECT_RULE_NO_ACTIVATIONS))
+      return FALSE;
+  }
+
   /* PG31 (once_per_duel): the controller has not run this row before in the Duel. */
   if (e->flags & EFFECT_FLAG_ONCE_PER_DUEL) {
     struct DuelCard *onceZone = NULL;
@@ -642,6 +652,9 @@ static u8 EffectOptionalAccepts(const struct Effect *e, struct EffectCtx *ctx)
    * controller. The event's controller is the activator's fixed duelist (EffectEvent_EmitCardActivate). */
   if ((e->flags & EFFECT_FLAG_OPTIONAL_EVENT_DECIDER) && ctx->event != NULL && ctx->event->controller <= DUEL_OPPONENT)
     controllerFixed = ctx->event->controller;
+  /* PG38 "decider": "OPP" (Gilasaurus, "your opponent can"): the opponent of the row's controller decides. */
+  if (e->flags & EFFECT_FLAG_OPTIONAL_OPP_DECIDER)
+    controllerFixed = controllerFixed == DUEL_PLAYER ? DUEL_OPPONENT : DUEL_PLAYER;
   if (Duel_IsRealPlayerDecision(controllerFixed))
     return EffectOptional_PlayerAccepts(ctx->cardId);
   return EffectOptional_AiAccepts(ScriptForCtx(ctx), controllerFixed);

@@ -63,7 +63,7 @@ static const struct EffectIdSet sEffectIdSets[5] APPEND_RODATA = {
   { sEffectIdSet4, 35 }, /* 4 */
 };
 
-static const u64 sEffectStepRuleMasks[7] __attribute__((section(".text"))) = {
+static const u64 sEffectStepRuleMasks[8] __attribute__((section(".text"))) = {
   0, /* 0 */
   (EFFECT_RULE_CANNOT_ATTACK | EFFECT_RULE_CANNOT_CHANGE_POSITION), /* 1 */
   (EFFECT_RULE_CANNOT_ATTACK), /* 2 */
@@ -71,6 +71,7 @@ static const u64 sEffectStepRuleMasks[7] __attribute__((section(".text"))) = {
   (EFFECT_RULE_MUST_BE_ATTACKED), /* 4 */
   (EFFECT_RULE_CANNOT_BE_DESTROYED_BY_BATTLE), /* 5 */
   (EFFECT_RULE_NO_SPELLS | EFFECT_RULE_NO_TRAPS), /* 6 */
+  (EFFECT_RULE_NO_ACTIVATIONS), /* 7 */
 };
 
 static const char sEffectFilterName3[] __attribute__((section(".text"))) = "Lightsworn";
@@ -4082,6 +4083,21 @@ static const struct EffectScriptStep sCALL_OF_THE_MUMMY_2Steps[] __attribute__((
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_SK_REQUIRE, EFFECT_WHO_SELF, EFFECT_REQ_NO_OWN_MONSTER, 0, 0, 0 },
   { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, (EFFECT_ZONE_HAND | EFFECT_STEP_PICK), 1, EFFECT_WHO_SELF, 58 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sGILASAURUSSteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_OPP, EFFECT_ZONE_GRAVEYARD, 1, (EFFECT_WHO_OPP | (EFFECT_SUMMON_POS_DEFENSE << EFFECT_SUMMON_POS_SHIFT)), 1 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sCHAOS_EMPEROR_DRAGON_ENVOY_OF_THE_ENDSteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_REQUIRE, EFFECT_WHO_SELF, EFFECT_REQ_LP_MIN, 0, 1000, 0 },
+  { EFFECT_SCRIPT_SK_CHANGE_LP, EFFECT_WHO_SELF, 0, 0, -1000, 0 },
+  { EFFECT_SCRIPT_SK_SEND_ALL_TO_GY, EFFECT_WHO_BOTH, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_CHANGE_LP, EFFECT_WHO_OPP, EFFECT_LP_PRIOR_OPP, 0, -300, 0 },
+  { EFFECT_SCRIPT_SK_TIMED_LOCK, 0, EFFECT_TIMED_LOCK_SELF, 0, 7, 0 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
@@ -10859,6 +10875,30 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     EFFECT_KIND_SPELL,
     ARRAY_COUNT(sCALL_OF_THE_MUMMY_2Steps),
     sCALL_OF_THE_MUMMY_2Steps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+    0,
+    0,
+    0,
+  },
+  {
+    GILASAURUS,
+    EFFECT_KIND_PERMANENT,
+    ARRAY_COUNT(sGILASAURUSSteps),
+    sGILASAURUSSteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+    0,
+    0,
+    36,
+  },
+  {
+    CHAOS_EMPEROR_DRAGON_ENVOY_OF_THE_END,
+    EFFECT_KIND_ACTIVATED,
+    ARRAY_COUNT(sCHAOS_EMPEROR_DRAGON_ENVOY_OF_THE_ENDSteps),
+    sCHAOS_EMPEROR_DRAGON_ENVOY_OF_THE_ENDSteps,
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,

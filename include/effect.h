@@ -47,6 +47,7 @@ enum EffectFlag {
   EFFECT_FLAG_ONCE_PER_DUEL = 1 << 12, /* ACTIVATE row with "once_per_duel": true (PG31): each duelist may run it once per Duel (effect_once_per_duel.c) */
   EFFECT_FLAG_WINDOW_PROMPT = 1 << 13, /* PG36: TRAP_ON_ATTACK row with "prompt": true and no negation: run after the attack goes on (Effect_RunTrapAttackPassThrough), the controller is asked (EffectOptionalAccepts) */
   EFFECT_FLAG_ATTACKER_TRIBUTE = 1 << 14, /* PG36: TRAP_ON_ATTACK row with "attacker_tribute_summoned": true: the window opens only when the attacker was Tribute Summoned (tribute_summon_marks.c) */
+  EFFECT_FLAG_OPTIONAL_OPP_DECIDER = 1 << 15, /* PG38 (Gilasaurus): optional ON_SUMMON row with "decider": "OPP": the row's controller's opponent is asked (EffectOptionalAccepts) */
 };
 
 /* Most copies a per-copy row visits: both backrows and both monster rows of one side (5 + 5 zones). */
@@ -112,6 +113,10 @@ enum EffectRule {
 /* PG37 Horus the Black Flame Dragon LV4: self (zone flag); while this monster is face-up, control of it cannot switch: Brain Control,
  * Change of Heart, Creature Swap and the skeleton control-change ops refuse it (IsZoneImmuneToControlSwitch, card_passives/mataza_the_zapper.c). */
 #define EFFECT_RULE_CANNOT_SWITCH_CONTROL ((u64)1 << 35)
+/* PG38 Chaos Emperor Dragon - Envoy of the End: an SK_TIMED_LOCK "who" SELF lock (gEffectTimedSelfLocks). While it holds, the
+ * controller activates no other card or effect (Spells, Traps, monster effects and the effect triggers of its cards): the checks in
+ * IsCardActivationBlockedById, EffectPassesCondition and CanActivateMonsterEffect. Not a RULE flag on a card. */
+#define EFFECT_RULE_NO_ACTIVATIONS ((u64)1 << 36)
 
 /* "while" conditions (manifest "while" key, any scripts entry). sEffectWhileConds (generated, effect_registry.inc) holds
  * one struct EffectWhileCond per distinct condition; index 0 is EFFECT_WHILE_ALWAYS. Evaluated by Effect_WhileHolds.

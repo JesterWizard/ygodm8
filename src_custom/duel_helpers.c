@@ -3520,6 +3520,10 @@ static u8 IsCardActivationBlockedById(u16 cardId, u8 fixedDuelist)
     return TRUE;
 
   typeGroup = GetTypeGroup(cardId);
+  /* PG38 (Chaos Emperor Dragon): the fixed duelist's own NO_ACTIVATIONS timed lock refuses its Spells and Traps this turn. */
+  if ((typeGroup == TYPE_GROUP_SPELL || typeGroup == TYPE_GROUP_RITUAL || typeGroup == TYPE_GROUP_TRAP)
+      && EffectTimedLocks_HasFor(fixedDuelist, EFFECT_RULE_NO_ACTIVATIONS))
+    return TRUE;
   if (typeGroup == TYPE_GROUP_SPELL || typeGroup == TYPE_GROUP_RITUAL) {
     if (ColdWave_IsSpellTrapPlayOrSetLocked())
       return TRUE;

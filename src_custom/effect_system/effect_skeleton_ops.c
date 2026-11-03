@@ -248,7 +248,8 @@ static u8 IsCardActingOp(u8 op)
   return op == EFFECT_SCRIPT_SK_DESTROY || op == EFFECT_SCRIPT_SK_RETURN_TO_HAND || op == EFFECT_SCRIPT_SK_BANISH
       || op == EFFECT_SCRIPT_SK_DISCARD || op == EFFECT_SCRIPT_SK_TRIBUTE || op == EFFECT_SCRIPT_SK_SEND_SELF_TO_GY
       || op == EFFECT_SCRIPT_SK_RETURN_TO_DECK || op == EFFECT_SCRIPT_SK_BANISH_SELF_FROM_GY
-      || op == EFFECT_SCRIPT_SK_DISCARD_SELF || op == EFFECT_SCRIPT_SK_SEND_FIELD_CARD_TO_GY;
+      || op == EFFECT_SCRIPT_SK_DISCARD_SELF || op == EFFECT_SCRIPT_SK_SEND_FIELD_CARD_TO_GY
+      || op == EFFECT_SCRIPT_SK_SEND_ALL_TO_GY;
 }
 
 /* A step records its first card it acts on (run->last->stepRecorded keeps the later ones out). A step that acts on
@@ -1332,6 +1333,9 @@ static enum DuelActionResult ChangeLpAttacker(u8 duelist, const struct EffectScr
   return Duel_ChangeLp(duelist, amount, TRUE);
 }
 
+static enum DuelActionResult ChangeLpPriorOpp(u8 duelist, const struct EffectScriptStep *step,
+                                              const struct EffectRunCtx *run);
+
 /* a1 = EFFECT_LP_THIS_COUNTER (PG31, Wave-Motion Cannon): amount = s0 (sign * mul) * the owning card's counter (permStage). A zero
  * counter, no owning card or a zero amount is NO_TARGET. */
 static enum DuelActionResult ChangeLpThisCounter(u8 duelist, const struct EffectScriptStep *step,
@@ -1401,6 +1405,8 @@ static enum DuelActionResult ChangeLpFor(u8 duelist, const struct EffectScriptSt
     return ChangeLpDie(duelist, step, run);
   if (step->a1 == EFFECT_LP_THIS_COUNTER)
     return ChangeLpThisCounter(duelist, step, run);
+  if (step->a1 == EFFECT_LP_PRIOR_OPP)
+    return ChangeLpPriorOpp(duelist, step, run);
   return Duel_ChangeLp(duelist, step->s0, TRUE);
 }
 
@@ -1875,6 +1881,80 @@ static u8 SendFieldCardGateHolds(const struct EffectScriptStep *step, const stru
   if (FaceUpFieldCardMatching(step, run) != NULL)
     return TRUE;
   return OrFieldPays(step);
+}
+
+/* ---- PG38 SK_SEND_ALL_TO_GY (Chaos Emperor Dragon - Envoy of the End, an IGNITION cost) ----------------------------------
+ * The legacy board wipe: every card in both duelists' hands and monster / Spell & Trap zones goes to its owner's Graveyard. The
+ * turn player's hand first, then the other duelist's; then the turn player's monster and Spell & Trap zones, then the other's. The
+ * owning card and God cards stay on the field, as the legacy wipe kept them. Each send is Duel_DestroyZone with no gfx, as the
+ * legacy wipe did, and one update follows. Each card notes PRIOR for its owner (turn duelist), so SK_CHANGE_LP "PRIOR_OPP" reads
+ * the opponent-owned count (countFor). Turn-relative rows only (the skeleton ops read no fixed rows). */
+static enum DuelActionResult SendAllToGraveyard(const struct EffectRunCtx *run)
+{
+  u8 any = FALSE;
+  u8 duelist;
+  u8 i;
+  u8 col;
+
+  for (duelist = ACTIVE_DUELIST; duelist <= INACTIVE_DUELIST; duelist++) {
+    for (i = 0; i < ExpandedHand_MaxSlots(); i++) {
+      struct DuelCard *slot = ExpandedHand_ZoneAtHandRow(gTurnHands[duelist], i);
+
+      if (slot == NULL || slot->id == CARD_NONE)
+        continue;
+      Duel_DestroyZone(slot, duelist, FALSE);
+      if (slot->id == CARD_NONE) {
+        any = TRUE;
+        NotePriorMoved(run, duelist);
+      }
+      if (IsDuelOver() == TRUE)
+        return DUEL_ACTION_DUEL_OVER;
+    }
+  }
+
+  for (duelist = ACTIVE_DUELIST; duelist <= INACTIVE_DUELIST; duelist++) {
+    u8 rows[2];
+
+    rows[0] = MonsterRowOf(duelist);
+    rows[1] = BackrowOf(duelist);
+    for (i = 0; i < 2; i++) {
+      for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
+        struct DuelCard *zone = gTurnZones[rows[i]][col];
+
+        if (zone == NULL || zone == run->source || zone->id == CARD_NONE || IsGodCard(zone->id))
+          continue;
+        Duel_DestroyZone(zone, duelist, FALSE);
+        if (zone->id == CARD_NONE) {
+          any = TRUE;
+          NotePriorMoved(run, duelist);
+        }
+        if (IsDuelOver() == TRUE)
+          return DUEL_ACTION_DUEL_OVER;
+      }
+    }
+  }
+
+  if (!any)
+    return DUEL_ACTION_NO_TARGET;
+  NotifyDynamicEquipFieldChanged();
+  if (!gHideEffectText)
+    UpdateDuelGfxExceptField();
+  return DUEL_ACTION_OK;
+}
+
+/* a1 = EFFECT_LP_PRIOR_OPP (PG38): amount = s0 (sign * mul) * the cards the latest card-acting step moved that the duelist (the
+ * opponent, who must be OPP) owned. No such card, or a zero amount, is NO_TARGET. */
+static enum DuelActionResult ChangeLpPriorOpp(u8 duelist, const struct EffectScriptStep *step,
+                                              const struct EffectRunCtx *run)
+{
+  s32 amount;
+
+  if (run->prior == NULL || duelist > INACTIVE_DUELIST)
+    return DUEL_ACTION_NO_TARGET;
+  amount = (s32)step->s0 * (s32)run->prior->countFor[duelist];
+  if (amount == 0)
+    return DUEL_ACTION_NO_TARGET;
+  return Duel_ChangeLp(duelist, amount, TRUE);
 }
 
 /* SK_SEND_FIELD_CARD_TO_GY: sends the first matching face-up card the controller controls to its Graveyard (a cost; the card is
@@ -4482,6 +4562,9 @@ u8 EffectSkeleton_StepHasTargetAfter(const struct EffectScriptStep *step, const 
     return SourceOnField(run);
   case EFFECT_SCRIPT_SK_SEND_FIELD_CARD_TO_GY:
     return SendFieldCardGateHolds(&plain, run);
+  case EFFECT_SCRIPT_SK_SEND_ALL_TO_GY:
+    /* PG38: no target is needed (the wipe may send nothing; the cost is still paid, as the legacy wipe). */
+    return TRUE;
   case EFFECT_SCRIPT_SK_REQUIRE:
     return RequireHolds(&plain, run);
   case EFFECT_SCRIPT_SK_BIND:
@@ -5057,6 +5140,9 @@ u8 EffectSkeleton_IsSkeletonOp(u8 op)
   /* PG37 (Levia-Dragon - Daedalus). */
   if (op == EFFECT_SCRIPT_SK_SEND_FIELD_CARD_TO_GY)
     return TRUE;
+  /* PG38 (Chaos Emperor Dragon - Envoy of the End). */
+  if (op == EFFECT_SCRIPT_SK_SEND_ALL_TO_GY)
+    return TRUE;
   /* PG29 (appended after SK_NOTE_BATTLE_KILL). */
   if (op == EFFECT_SCRIPT_SK_DECK_TO_TOP || op == EFFECT_SCRIPT_SK_SWAP_ATK_DEF)
     return TRUE;
@@ -5250,7 +5336,11 @@ static enum DuelActionResult RunStepBody(const struct EffectScriptStep *step, co
     /* PG21 (Sasuke Samurai #2): the rules (step s0 mask) are locked for both duelists until the turn boundary. */
     if (EffectStep_RuleMask(step) == 0)
       return DUEL_ACTION_INVALID;
-    EffectTimedLocks_Add(EffectStep_RuleMask(step));
+    /* PG38: "who" SELF (a1 EFFECT_TIMED_LOCK_SELF) locks only the controller's own cards and effects (gEffectTimedSelfLocks). */
+    if (step->a1 == EFFECT_TIMED_LOCK_SELF)
+      EffectTimedLocks_AddFor(Duel_FixedDuelistForTurnDuelist(run->controller), EffectStep_RuleMask(step));
+    else
+      EffectTimedLocks_Add(EffectStep_RuleMask(step));
     return DUEL_ACTION_OK;
   case EFFECT_SCRIPT_SK_NEGATE_ATTACK: {
     /* The attack was cancelled when its window opened (IsTrapTriggered TRUE, effect_trap_window.h). A negated attack uses up
@@ -5268,6 +5358,8 @@ static enum DuelActionResult RunStepBody(const struct EffectScriptStep *step, co
     return SendSelfToGraveyard(run);
   case EFFECT_SCRIPT_SK_SEND_FIELD_CARD_TO_GY:
     return SendFieldCardToGraveyard(step, run);
+  case EFFECT_SCRIPT_SK_SEND_ALL_TO_GY:
+    return SendAllToGraveyard(run);
   case EFFECT_SCRIPT_SK_REQUIRE:
     /* Gate only: EffectSkeleton_StepHasTarget checks it before any step runs. */
     return DUEL_ACTION_OK;
