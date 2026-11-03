@@ -30,6 +30,7 @@ APPROVED_OPTIONAL_ROWS = (
     ("APPRENTICE_ILLUSION_MAGICIAN", "ON_SUMMON"),
     ("APPROPRIATE", "TRAP_ON_OPP_DRAW"),
     ("ARMED_DRAGON_LV3", "ON_STANDBY"),
+    ("ARMED_DRAGON_LV5", "ON_END_PHASE"),  # PG37: optional "You can" End Phase row
     ("AROMALILITH_ROSEMARY", "ON_SUMMON"),
     ("ATLANTEAN_MARKSMAN", "ON_BATTLE_DAMAGE"),
     ("AZURE_EYES_SILVER_DRAGON", "ON_STANDBY"),
@@ -65,6 +66,7 @@ APPROVED_OPTIONAL_ROWS = (
     ("GREEN_GADGET", "ON_SUMMON"),
     ("HARPIE_HARPIST", "ON_SUMMON"),
     ("HERO_KID", "ON_SUMMON"),
+    ("HORUS_THE_BLACK_FLAME_DRAGON_LV4", "ON_END_PHASE"),  # PG37: optional "You can" End Phase row
     ("LEGENDARY_KNIGHT_CRITIAS", "ON_SUMMON"),
     ("LEGENDARY_KNIGHT_HERMOS", "ON_SUMMON"),
     ("LEGENDARY_KNIGHT_TIMAEUS", "ON_SUMMON"),
@@ -116,7 +118,7 @@ class OptionalTriggerRowTests(unittest.TestCase):
 
     def test_frozen_list_is_sorted_and_unique(self):
         self.assertEqual(list(APPROVED_OPTIONAL_ROWS), sorted(set(APPROVED_OPTIONAL_ROWS)))
-        self.assertEqual(len(APPROVED_OPTIONAL_ROWS), 74)  # 68 + Ghost Knight of Jackal and Goyo Guardian (PG7); + Watapon (PG18); + Spirit of the Pot of Greed (PG24); + Vampire Baby (PG28); + Weapon Change (PG29)
+        self.assertEqual(len(APPROVED_OPTIONAL_ROWS), 76)  # PG37: + Armed Dragon LV5 and Horus LV4 (End Phase). 68 + Ghost Knight of Jackal and Goyo Guardian (PG7); + Watapon (PG18); + Spirit of the Pot of Greed (PG24); + Vampire Baby (PG28); + Weapon Change (PG29)
 
     def test_optional_rows_equal_the_approved_list(self):
         self.assertEqual(_optional_pairs(self.scripts), list(APPROVED_OPTIONAL_ROWS))

@@ -46,9 +46,7 @@
 #include "the_gaze_of_timaeus.h"
 #include "vipers_rebirth.h"
 #include "red_dragon_archfiend.h"
-#include "armed_dragon_lv5.h"
 #include "armed_dragon_lv7.h"
-#include "horus_end_phase.h"
 #include "gladiator_beast_battled.h"
 #include "gandora_x.h"
 #include "judgment_the_dragon_of_heaven.h"
@@ -457,13 +455,7 @@ void TryActivatingTurnEffects__Replacement(void) {
   TryApplyAromaJarEndPhase();
   if (IsDuelOver() == 1)
     return;
-  TryApplyArmedDragonLv5EndPhase();
-  if (IsDuelOver() == 1)
-    return;
   TryApplyArmedDragonLv7EndPhase();
-  if (IsDuelOver() == 1)
-    return;
-  TryApplyHorusEndPhase();
   if (IsDuelOver() == 1)
     return;
   TryApplyJudgmentEndPhase();

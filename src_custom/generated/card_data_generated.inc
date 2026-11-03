@@ -2803,7 +2803,7 @@
     .level = 4,
     .type = TYPE_SEA_SERPENT,
     .color = EFFECT_CARD,
-    .monsterEffect = 129,
+    .monsterEffect = 0,
     .spellEffect = 2,
     .trapEffect = 0,
     .password = {9, 4, 6, 2, 0, 4, 1, 9},

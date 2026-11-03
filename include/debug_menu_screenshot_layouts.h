@@ -312,4 +312,18 @@ extern const struct TimedDuelLayout sScreenshotLayout_PG36BewdFaceUpAi;
 
 extern const struct TimedDuelLayout sScreenshotLayout_PG36BlastTributeAi;
 
+extern const struct TimedDuelLayout sScreenshotLayout_PG37ArmedIgnitionYes;
+extern const struct TimedDuelLayout sScreenshotLayout_PG37ArmedIgnitionRefused;
+extern const struct TimedDuelLayout sScreenshotLayout_PG37ArmedEndPhaseYes;
+extern const struct TimedDuelLayout sScreenshotLayout_PG37ArmedEndPhaseControl;
+extern const struct TimedDuelLayout sScreenshotLayout_PG37HorusEndPhaseYes;
+extern const struct TimedDuelLayout sScreenshotLayout_PG37HorusEndPhaseControl;
+extern const struct TimedDuelLayout sScreenshotLayout_PG37HorusChangeOfHeartRefused;
+extern const struct TimedDuelLayout sScreenshotLayout_PG37HorusChangeOfHeartControl;
+extern const struct TimedDuelLayout sScreenshotLayout_PG37LeviaUmiYes;
+extern const struct TimedDuelLayout sScreenshotLayout_PG37LeviaNoUmiRefused;
+extern const struct TimedDuelLayout sScreenshotLayout_PG37MajuTribute;
+extern const struct TimedDuelLayout sScreenshotLayout_PG37MajuNoTributeControl;
+
+
 #endif // GUARD_DEBUG_MENU_SCREENSHOT_LAYOUTS_H

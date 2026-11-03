@@ -187,6 +187,8 @@ class TestRealManifestUnchanged(unittest.TestCase):
         # Batch B4 adds Silent Magician LV4 (ON_ANY_SPELL counter plus ON_STANDBY evolve).
         # PG6 adds Solemn Wishes (ACTIVATE plus TRAP_ON_MY_DRAW) and Appropriate (two TRAP_ON_OPP_DRAW copies).
         self.assertEqual(dupes, {"BREAKER_THE_MAGICAL_WARRIOR", "NIGHTMARE_WHEEL", "NEEDLE_WALL", "BOTTOMLESS_SHIFTING_SAND",
+                                 # PG37: Armed Dragon LV5 (IGNITION plus ON_END_PHASE) and Horus LV4 (RULE plus ON_END_PHASE)
+                                 "ARMED_DRAGON_LV5", "HORUS_THE_BLACK_FLAME_DRAGON_LV4",
                                  "SOLEMN_WISHES", "APPROPRIATE",
                                  # PG35: Call of the Mummy (ACTIVATE stays_on_field, SPELL_IGNITION)
                                  "CALL_OF_THE_MUMMY",

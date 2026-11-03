@@ -180,7 +180,7 @@ int HighestAtkMonInRowExceptGodCards__Replacement(struct DuelCard **zonePtr) {
       zonePtr++;
       continue;
     }
-    if (IsGodCard((*zonePtr)->id) == 1 || IsImmuneToControlSwitch((*zonePtr)->id)) {
+    if (IsGodCard((*zonePtr)->id) == 1 || IsZoneImmuneToControlSwitch(*zonePtr)) {
       zonePtr++;
       continue;
     }

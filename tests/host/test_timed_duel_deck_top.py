@@ -132,6 +132,11 @@ class TestLayouts(unittest.TestCase):
         expected = {
             "SilentSwordsmanLv5",
             "HorusTheBlackFlameDragonLv6",
+            # PG37: the End Phase layouts (Armed Dragon LV5 and Horus LV4) set the Deck top for the summon (LV7 / LV6).
+            "PG37ArmedEndPhaseYes",
+            "PG37ArmedEndPhaseControl",
+            "PG37HorusEndPhaseYes",
+            "PG37HorusEndPhaseControl",
             # PG28: Reasoning sets its own hand (Reasoning, Dark Magician, Monster Reborn) and Deck tops for the excavate
             "PG28Reasoning",
             "PG28ReasoningAiActs",

@@ -576,3 +576,29 @@
 
   MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG36BlastTributeAi, DUELIST_TRISTAN_092,
                            sShot_Title_PG36BlastTributeAi, NULL, NULL, CARD_NONE)
+
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG37ArmedIgnitionYes, DUELIST_TRISTAN_092,
+                           sShot_Title_PG37ArmedIgnitionYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG37ArmedIgnitionRefused, DUELIST_TRISTAN_092,
+                           sShot_Title_PG37ArmedIgnitionRefused, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG37ArmedEndPhaseYes, DUELIST_TRISTAN_092,
+                           sShot_Title_PG37ArmedEndPhaseYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG37ArmedEndPhaseControl, DUELIST_TRISTAN_092,
+                           sShot_Title_PG37ArmedEndPhaseControl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG37HorusEndPhaseYes, DUELIST_TRISTAN_092,
+                           sShot_Title_PG37HorusEndPhaseYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG37HorusEndPhaseControl, DUELIST_TRISTAN_092,
+                           sShot_Title_PG37HorusEndPhaseControl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG37HorusChangeOfHeartRefused, DUELIST_TRISTAN_092,
+                           sShot_Title_PG37HorusChangeOfHeartRefused, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG37HorusChangeOfHeartControl, DUELIST_TRISTAN_092,
+                           sShot_Title_PG37HorusChangeOfHeartControl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG37LeviaUmiYes, DUELIST_TRISTAN_092,
+                           sShot_Title_PG37LeviaUmiYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG37LeviaNoUmiRefused, DUELIST_TRISTAN_092,
+                           sShot_Title_PG37LeviaNoUmiRefused, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG37MajuTribute, DUELIST_TRISTAN_092,
+                           sShot_Title_PG37MajuTribute, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG37MajuNoTributeControl, DUELIST_TRISTAN_092,
+                           sShot_Title_PG37MajuNoTributeControl, NULL, NULL, CARD_NONE)
+

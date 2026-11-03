@@ -179,9 +179,9 @@ class TributeRecordRamTests(unittest.TestCase):
         self.assertLess(count, backup)
 
     def test_backup_size_is_bumped_by_seven_bytes(self):
-        self.assertIn(".set AI_SIM_EFFECT_BACKUP_BYTES, 0x58A", self.ram)
-        self.assertIn("0x58A", _read(AI_BACKUP_H))
-        self.assertIn("Total 0x58A = 1418 bytes", self.ram)
+        self.assertIn(".set AI_SIM_EFFECT_BACKUP_BYTES, 0x592", self.ram)
+        self.assertIn("0x592", _read(AI_BACKUP_H))
+        self.assertIn("Total 0x592 = 1426 bytes", self.ram)
 
     def test_ram_doc_has_the_row(self):
         text = _read(RAM_DOC)

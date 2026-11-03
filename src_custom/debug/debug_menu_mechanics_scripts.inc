@@ -383,3 +383,17 @@ static const u8 sShot_Title_PG36JinzoFaceUpAi[] APPEND_RODATA = "PG36 experiment
 static const u8 sShot_Title_PG36BewdFaceUpAi[] APPEND_RODATA = "PG36 experiment: AI's face-up Blue-Eyes attacks";
 
 static const u8 sShot_Title_PG36BlastTributeAi[] APPEND_RODATA = "PG36 experiment: AI tribute summons Blue-Eyes White Dragon";
+
+static const u8 sShot_Title_PG37ArmedIgnitionYes[] APPEND_RODATA = "PG37 Armed Dragon LV5 ignition: discard 2000, destroy 1800";
+static const u8 sShot_Title_PG37ArmedIgnitionRefused[] APPEND_RODATA = "PG37 Armed Dragon LV5 ignition refused: only stronger AI monsters";
+static const u8 sShot_Title_PG37ArmedEndPhaseYes[] APPEND_RODATA = "PG37 Armed Dragon LV5 End Phase: battle kill then LV7 from Deck";
+static const u8 sShot_Title_PG37ArmedEndPhaseControl[] APPEND_RODATA = "PG37 Armed Dragon LV5 End Phase control: no battle kill";
+static const u8 sShot_Title_PG37HorusEndPhaseYes[] APPEND_RODATA = "PG37 Horus LV4 End Phase: battle kill then LV6 from Deck";
+static const u8 sShot_Title_PG37HorusEndPhaseControl[] APPEND_RODATA = "PG37 Horus LV4 End Phase control: no battle kill";
+static const u8 sShot_Title_PG37HorusChangeOfHeartRefused[] APPEND_RODATA = "PG37 Horus LV4 control refused: Change of Heart";
+static const u8 sShot_Title_PG37HorusChangeOfHeartControl[] APPEND_RODATA = "PG37 Change of Heart control: takes Flame Swordsman";
+static const u8 sShot_Title_PG37LeviaUmiYes[] APPEND_RODATA = "PG37 Levia: send Umi, destroy all other cards";
+static const u8 sShot_Title_PG37LeviaNoUmiRefused[] APPEND_RODATA = "PG37 Levia refused: no Umi";
+static const u8 sShot_Title_PG37MajuTribute[] APPEND_RODATA = "PG37 Maju Garzett: Tribute Summon with 1800 and 1200";
+static const u8 sShot_Title_PG37MajuNoTributeControl[] APPEND_RODATA = "PG37 Maju Garzett control: no Tribute";
+

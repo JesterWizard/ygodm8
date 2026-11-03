@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `778` effects
+- `774` effects
 
 ## Tally
 
@@ -17,7 +17,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `permanent_effects` | `The Winged Dragon Of Ra Sphere Mode` | `src_custom/activated_effects/the_winged_dragon_of_ra_sphere_mode.c` |
 | `activated_effects` | `Harpies Pet Baby Dragon` | `src_custom/activated_effects/harpies_pet_baby_dragon.c` |
 | `card_passives` | `Chaos Command Magician` | `src_custom/card_passives/chaos_command_magician.c` |
-| `activated_effects` | `Levia Dragon Daedalus` | `src_custom/activated_effects/levia_dragon_daedalus.c` |
 | `spell_effects` | `Sparks` | `src_custom/spell_effects/sparks.c` |
 | `spell_effects` | `Hinotama` | `src_custom/spell_effects/hinotama.c` |
 | `spell_effects` | `Final Flame` | `src_custom/spell_effects/final_flame.c` |
@@ -90,7 +89,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Monster Tamer` | `src_custom/activated_effects/monster_tamer.c` |
 | `permanent_effects` | `Slifer The Sky Dragon` | `src_custom/permanent_effects/slifer_the_sky_dragon.c` |
 | `permanent_effects` | `Great Maju Garzett` | `src_custom/permanent_effects/great_maju_garzett.c` |
-| `permanent_effects` | `Maju Garzett` | `src_custom/permanent_effects/maju_garzett.c` |
 | `permanent_effects` | `Gren Maju Da Eiza` | `src_custom/permanent_effects/gren_maju_da_eiza.c` |
 | `permanent_effects` | `Des Feral Imp` | `src_custom/permanent_effects/des_feral_imp.c` |
 | `permanent_effects` | `Gilasaurus` | `src_custom/permanent_effects/gilasaurus.c` |
@@ -132,7 +130,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `spell_effects` | `Backup Squad` | `src_custom/spell_effects/backup_squad.c` |
 | `permanent_effects` | `Armageddon Knight` | `src_custom/permanent_effects/armageddon_knight.c` |
 | `turn_effects` | `Armed Dragon Lv3` | `src_custom/turn_effects/armed_dragon_lv3.c` |
-| `activated_effects` | `Armed Dragon Lv5` | `src_custom/activated_effects/armed_dragon_lv5.c` |
 | `activated_effects` | `Armed Dragon Lv7` | `src_custom/activated_effects/armed_dragon_lv7.c` |
 | `activated_effects` | `Armed Dragon Lv10` | `src_custom/activated_effects/armed_dragon_lv10.c` |
 | `trap_effects` | `Backfire` | `src_custom/trap_effects/backfire.c` |
@@ -203,7 +200,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Guardian Eatos` | `src_custom/activated_effects/guardian_eatos.c` |
 | `activated_effects` | `Herald Of Creation` | `src_custom/activated_effects/herald_of_creation.c` |
 | `activated_effects` | `Holactie The Creator Of Light` | `src_custom/activated_effects/holactie_the_creator_of_light.c` |
-| `permanent_effects` | `Horus The Black Flame Dragon Lv4` | `src_custom/permanent_effects/horus_the_black_flame_dragon_lv4.c` |
 | `permanent_effects` | `Light And Darkness Dragon` | `src_custom/permanent_effects/light_and_darkness_dragon.c` |
 | `activated_effects` | `Lord Of The Red` | `src_custom/activated_effects/lord_of_the_red.c` |
 | `activated_effects` | `Ma At` | `src_custom/activated_effects/ma_at.c` |

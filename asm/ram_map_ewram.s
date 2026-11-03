@@ -476,13 +476,6 @@ _kernel_malloc_ewram_array gGreatMajuGarzettBoardDef, 0x14
 _kernel_malloc_ewram_array gGreatMajuGarzettBoardActive, 0xA
 _kernel_malloc_ewram_array gGreatMajuGarzettTributeTotals, 0x4
 _kernel_malloc_ewram gGreatMajuGarzettPendingSummon, 1
-@ Maju Garzett tribute capture + per-cell atk/active (10 cells, 0x1E total).
-_kernel_malloc_ewram_array gMajuGarzettBoardAtk, 0x14
-_kernel_malloc_ewram_array gMajuGarzettBoardActive, 0xA
-@ ponytail: pad keeps gMajuGarzettTributeAtk on an even EWRAM address.
-_kernel_malloc_ewram gMajuGarzettTributeAtk_Align, 1
-_kernel_malloc_ewram_array gMajuGarzettTributeAtk, 0x2
-_kernel_malloc_ewram gMajuGarzettPendingSummon, 1
 
 @ The Tyrant Neptune tribute capture + per-cell atk/def/active/copy (10 cells).
 _kernel_malloc_ewram_array gTheTyrantNeptuneBoardAtk, 0x14
@@ -653,8 +646,6 @@ _kernel_malloc_ewram gDrawhandStandbyPending, 1
 _kernel_malloc_ewram_array gJenisDeckMilledThisTurn, 2
 @ permanent_effects/garoth_lightsworn_warrior.c: re-entry guard for the Garoth mill (1 byte).
 _kernel_malloc_ewram gGarothMillReentry, 1
-@ permanent_effects/horus_end_phase.c: pending destroy bits (1 byte). AI backup.
-_kernel_malloc_ewram gHorusPending, 1
 @ permanent_effects/el_shaddoll_winda.c: Special Summon used this turn, bit 0 = active, bit 1 = inactive (1 byte). AI backup.
 _kernel_malloc_ewram gWindaSsUsed, 1
 @ permanent_effects/harpie_perfumer.c: Oracle GY pending and opt-used bits (1 byte each). AI backup.
@@ -708,9 +699,6 @@ _kernel_malloc_ewram gCrimsonLockArmed, 1
 
 @ weiss_lightsworn_archfiend.c: gWeissMillReentry (1 byte). Re-entry guard, not backed up.
 _kernel_malloc_ewram gWeissMillReentry, 1
-
-@ armed_dragon_lv5.c: gArmedDragonLv5Pending (1 byte). AI backup.
-_kernel_malloc_ewram gArmedDragonLv5Pending, 1
 
 @ morphtronic_lantron.c: gLantronNoDamageDuelist (1 byte). AI backup.
 _kernel_malloc_ewram gLantronNoDamageDuelist, 1
@@ -1039,6 +1027,10 @@ _kernel_malloc_ewram_array gEffectMonsterLocks, 0xA0
 @ entries of two bytes (little-endian card id) per fixed duelist: [0..1] DUEL_PLAYER, [2..3] DUEL_OPPONENT; 0 = none. Set by
 @ SK_NOTE_BATTLE_KILL, read at the Battle Phase end, cleared at every turn boundary and at duel start. AI-backed (+0x04 bytes).
 _kernel_malloc_ewram_array gEffectBattleKillCardIds, 4
+@ PG37 (effect_cell_battle_kill.c): u8[2][MAX_ZONES_IN_ROW], row 0 = player monster row. 1 = the monster in that cell destroyed a
+@ monster by battle this turn (while self_battle_killed_this_turn: Armed Dragon LV5, Horus LV4). Set by the ON_BATTLE_DESTROYS event,
+@ cleared after the turn-standby event (the End Phase rows run first) and at duel start. AI-backed (+0x0A bytes).
+_kernel_malloc_ewram_array gEffectCellBattleKill, 0xA
 
 @ -- AI simulation effect-table backup (src_custom/ai_sim_effect_backup.c) ----------
 @ Saved by sub_800EE24__Replacement and restored by sub_800EE94__Replacement, once per candidate, so a simulated
@@ -1048,12 +1040,12 @@ _kernel_malloc_ewram_array gEffectBattleKillCardIds, 4
 @   gEffectOptUsedIds 0x60, gEffectOptUsedCount 1, gDynamicEquipLinks 0x50, gRemovedFromPlay 0xA0,
 @   then the APPEND_DATA state moved to EWRAM (game state a simulated activation changes; see the entries above):
 @   gEffectOncePerDuelUsed 1, gTourOfDoomPendingBlockFixed 1,
-@   gGladiatorBeastBattlePhaseActive 1, gDrawhandStandbyPending 1, gJenisDeckMilledThisTurn 2, gHorusPending 1,
+@   gGladiatorBeastBattlePhaseActive 1, gDrawhandStandbyPending 1, gJenisDeckMilledThisTurn 2, 
 @   gWindaSsUsed 1, gHarpieOracleGyPending 1, gHarpieOracleGyOptUsed 1, gChaosCommandMagicianBlockedOriginMonsterEffectId 2,
 @   gWindOnlyLockTurnDuelist 1, gWindOnlyLockActive 1, gDrainingShieldAttackResume 6, gCallOfTheHauntedAttackResume 6,
 @   gRevivedMonsterTurnCol 1, gAttackTollAlreadyPaid 1, gAiResimulateAttackerRow 1, gAiResimulateAttackerCol 1,
 @   then the batch B state (activated effects, see the block above): gHangmanTargetRow 1, gHangmanBurnTarget 1,
-@   gLamiaHandZone 1, gScoutsProtect 1, gCrimsonLockFixed 1, gCrimsonLockArmed 1, gArmedDragonLv5Pending 1,
+@   gLamiaHandZone 1, gScoutsProtect 1, gCrimsonLockFixed 1, gCrimsonLockArmed 1,
 @   gLantronNoDamageDuelist 1, gDoomLordReturnCardId 2, gDoomLordReturnOppFixed 1, gDoomLordReturnOwnerFixed 1,
 @   gDoomLordReturnStandbys 1, gDreamerPendingBanish 1, gCaptainTenaciousBattleDestroyPending 1,
 @   gCuriousPendingController 1, gHeliosDuoPending 1, gDeciderEpPending 1, gDynatagMonRow 1,
@@ -1075,7 +1067,8 @@ _kernel_malloc_ewram_array gEffectBattleKillCardIds, 4
 @   then the PG30 timed grants (effect_timed_grants.c): gEffectTimedGrantRules 0x10, gEffectTimedGrantFilter 0x2.
 @   then the PG32 marks (effect_mark_target.c): gEffectMarkCell 0xA, gEffectMarkCardId 0x14,
 @   then the PG32 zone locks (effect_zone_lock.c): gEffectZoneLockCells 0x14,
-@   then the PG33 hand Level reductions (effect_hand_level_delta.c): gHandLevelDeltaTurn 0x2.
-@ Total 0x58A = 1418 bytes (PG32: the Coffin Seller leave mask (2 bytes) is removed with its legacy trap; the Mask of Dispel marks (0x1E bytes) and the Ground Collapse locks (0x14 bytes) are added; PG33: the Cost Down reductions (2 bytes) replace the two legacy Cost Down bytes, which were not backed up, and add 2 backed bytes); the module asserts each size against these constants (tests/host).
-.set AI_SIM_EFFECT_BACKUP_BYTES, 0x58A
+@   then the PG33 hand Level reductions (effect_hand_level_delta.c): gHandLevelDeltaTurn 0x2,
+@   then the PG37 battle kills this turn (effect_cell_battle_kill.c): gEffectCellBattleKill 0xA.
+@ Total 0x592 = 1426 bytes (PG37: the battle-kill cells (0xA bytes) are added; the Horus LV4 and Armed Dragon LV5 pending bytes (2) are removed). Before PG37, 0x58A = 1418 bytes (PG32: the Coffin Seller leave mask (2 bytes) is removed with its legacy trap; the Mask of Dispel marks (0x1E bytes) and the Ground Collapse locks (0x14 bytes) are added; PG33: the Cost Down reductions (2 bytes) replace the two legacy Cost Down bytes, which were not backed up, and add 2 backed bytes); the module asserts each size against these constants (tests/host).
+.set AI_SIM_EFFECT_BACKUP_BYTES, 0x592
 _kernel_malloc_ewram_array gAiSimEffectBackup, AI_SIM_EFFECT_BACKUP_BYTES

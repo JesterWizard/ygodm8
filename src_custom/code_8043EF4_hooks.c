@@ -118,7 +118,6 @@
 #include "elemental_hero_knospe.h"
 #include "elemental_hero_ice_edge.h"
 #include "great_maju_garzett.h"
-#include "maju_garzett.h"
 #include "the_tyrant_neptune.h"
 #include "the_tripper_mercury.h"
 #include "the_wicked_dreadroot.h"
@@ -1009,7 +1008,6 @@ void sub_80441D0__Replacement(void)
             WaitForVBlank();
           } else {
             SetGreatMajuGarzettPendingSummon(handCardId == GREAT_MAJU_GARZETT);
-            SetMajuGarzettPendingSummon(handCardId == MAJU_GARZETT);
             /* Clear then arm so a fresh tribute list is used for this summon. */
             SetTheTyrantNeptunePendingSummon(FALSE);
             SetTheTyrantNeptunePendingSummon(handCardId == THE_TYRANT_NEPTUNE);
@@ -1021,8 +1019,6 @@ void sub_80441D0__Replacement(void)
         } else {
           if (handCardId != GREAT_MAJU_GARZETT)
             SetGreatMajuGarzettPendingSummon(FALSE);
-          if (handCardId != MAJU_GARZETT)
-            SetMajuGarzettPendingSummon(FALSE);
           if (handCardId != THE_TYRANT_NEPTUNE)
             SetTheTyrantNeptunePendingSummon(FALSE);
           PlayMusic(SFX_SELECT);
@@ -1322,7 +1318,6 @@ void sub_80442AC__Replacement(void) {
   id = zone->id;
 
   SetGreatMajuGarzettPendingSummon(id == GREAT_MAJU_GARZETT);
-  SetMajuGarzettPendingSummon(id == MAJU_GARZETT);
   SetTheTyrantNeptunePendingSummon(id == THE_TYRANT_NEPTUNE);
   if (!PendingTributeSummonStillUnpaid())
     SetPendingTributeSummonCardId(id);
@@ -1463,8 +1458,6 @@ static void PlaceCursorCardOnField(u8 courtOfJusticeHand)
       TryElementalHeroAbsoluteZeroOnMonsterPlacement(gFixedZones[placedRow][placedCol]);
     }
     FinishGreatMajuGarzettTributeSummon(
-        gFixedZones[placedRow][placedCol], placedRow, placedCol);
-    FinishMajuGarzettTributeSummon(
         gFixedZones[placedRow][placedCol], placedRow, placedCol);
     FinishTheTyrantNeptuneTributeSummon(
         gFixedZones[placedRow][placedCol], placedRow, placedCol);

@@ -109,6 +109,9 @@ enum EffectRule {
  * battle monster's original ATK counts as 200 in the damage calculation (stages and the field modifier apply on top). Read by
  * TryApplyOppBattlerOriginalAtk200ToPendingAction (src_custom/effect_system/effect_opp_battler_atk.c) through Effect_ZoneHasRule. */
 #define EFFECT_RULE_OPP_BATTLER_ORIGINAL_ATK_200 ((u64)1 << 34)
+/* PG37 Horus the Black Flame Dragon LV4: self (zone flag); while this monster is face-up, control of it cannot switch: Brain Control,
+ * Change of Heart, Creature Swap and the skeleton control-change ops refuse it (IsZoneImmuneToControlSwitch, card_passives/mataza_the_zapper.c). */
+#define EFFECT_RULE_CANNOT_SWITCH_CONTROL ((u64)1 << 35)
 
 /* "while" conditions (manifest "while" key, any scripts entry). sEffectWhileConds (generated, effect_registry.inc) holds
  * one struct EffectWhileCond per distinct condition; index 0 is EFFECT_WHILE_ALWAYS. Evaluated by Effect_WhileHolds.
@@ -126,6 +129,7 @@ enum {
   EFFECT_WHILE_SUMMONED_OR_FLIPPED_THIS_TURN, /* PG24: the owner was Summoned or flipped face-up this turn (effect_global_rules.c) */
   EFFECT_WHILE_UMI_ON_FIELD, /* PG30 (Tornado Wall): Umi is on the field (the legacy FieldHasUmi test). param 1 = negated (not on the field) */
   EFFECT_WHILE_MARKED_GONE, /* PG32 (Mask of Dispel): the card the Mask marked is no longer in its cell (effect_mark_target.c); param 0 = gone */
+  EFFECT_WHILE_BATTLE_KILLED_THIS_TURN, /* PG37 (Armed Dragon LV5, Horus LV4): the owner destroyed a monster by battle this turn (effect_cell_battle_kill.c) */
 };
 
 struct EffectWhileCond {

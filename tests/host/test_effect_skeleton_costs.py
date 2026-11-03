@@ -292,10 +292,10 @@ class TestPilotEntries(unittest.TestCase):
         self.assertNotIn("solemn_judgment.c", tally)
 
     def test_armed_dragon_lv5_keeps_its_working_ignition(self):
-        # Skipped by S3: its ignition is a working C path (the ATK limit follows the sent card), which a skeleton
-        # entry cannot express. The manifest must not carry a skeleton entry for it.
-        self.assertEqual(_manifest_scripts("ARMED_DRAGON_LV5"), [])
-        self.assertTrue((ROOT / "src_custom" / "activated_effects" / "armed_dragon_lv5.c").exists())
+        # PG37: converted. The ignition is a skeleton row (SK_DISCARD pick, SK_DESTROY with atk_le_last) and the End Phase
+        # evolution is a second row; the legacy C file is removed.
+        self.assertEqual([s["trigger"] for s in _manifest_scripts("ARMED_DRAGON_LV5")], ["IGNITION", "ON_END_PHASE"])
+        self.assertFalse((ROOT / "src_custom" / "activated_effects" / "armed_dragon_lv5.c").exists())
 
 
 if __name__ == "__main__":

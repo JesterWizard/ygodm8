@@ -35,7 +35,6 @@ EXPECTED_TABLES = [
     ("gGladiatorBeastBattlePhaseActive", "AI_SIM_SIZE_GLADIATOR_BATTLE", "gGladiatorBeastBattlePhaseActive"),
     ("gDrawhandStandbyPending", "AI_SIM_SIZE_DRAWHAND_PENDING", "gDrawhandStandbyPending"),
     ("gJenisDeckMilledThisTurn", "AI_SIM_SIZE_JENIS_MILLED", "gJenisDeckMilledThisTurn"),
-    ("gHorusPending", "AI_SIM_SIZE_HORUS_PENDING", "gHorusPending"),
     ("gWindaSsUsed", "AI_SIM_SIZE_WINDA_SS_USED", "gWindaSsUsed"),
     ("gHarpieOracleGyPending", "AI_SIM_SIZE_HARPIE_ORACLE_PENDING", "gHarpieOracleGyPending"),
     ("gHarpieOracleGyOptUsed", "AI_SIM_SIZE_HARPIE_ORACLE_OPT", "gHarpieOracleGyOptUsed"),
@@ -54,7 +53,6 @@ EXPECTED_TABLES = [
     ("gScoutsProtect", "AI_SIM_SIZE_SCOUTS_PROTECT", "gScoutsProtect"),
     ("gCrimsonLockFixed", "AI_SIM_SIZE_CRIMSON_LOCK_FIXED", "gCrimsonLockFixed"),
     ("gCrimsonLockArmed", "AI_SIM_SIZE_CRIMSON_LOCK_ARMED", "gCrimsonLockArmed"),
-    ("gArmedDragonLv5Pending", "AI_SIM_SIZE_ARMED_DRAGON_LV5_PENDING", "gArmedDragonLv5Pending"),
     ("gLantronNoDamageDuelist", "AI_SIM_SIZE_LANTRON_NO_DAMAGE", "gLantronNoDamageDuelist"),
     ("gDoomLordReturnCardId", "AI_SIM_SIZE_DOOM_LORD_CARD_ID", "gDoomLordReturnCardId"),
     ("gDoomLordReturnOppFixed", "AI_SIM_SIZE_DOOM_LORD_OPP_FIXED", "gDoomLordReturnOppFixed"),
@@ -188,6 +186,7 @@ EXPECTED_TABLES = [
     ("gEffectMarkCardId", "AI_SIM_SIZE_MARK_CARD_ID", "gEffectMarkCardId"),
     ("gEffectZoneLockCells", "AI_SIM_SIZE_ZONE_LOCK_CELLS", "gEffectZoneLockCells"),
     ("gHandLevelDeltaTurn", "AI_SIM_SIZE_HAND_LEVEL_DELTA_TURN", "gHandLevelDeltaTurn"),  # PG33 (Cost Down)
+    ("gEffectCellBattleKill", "AI_SIM_SIZE_CELL_BATTLE_KILL", "gEffectCellBattleKill"),  # PG37 (battle kill this turn)
 ]
 
 CALL_RE = re.compile(r"b = AiSimEffectBackup(Out|In)\(b, (&?\w+), (\w+)\);")
@@ -273,7 +272,7 @@ class AiSimEffectBackupTests(unittest.TestCase):
 
     def test_buffer_size_is_sum_of_table_sizes(self):
         total = sum(self.ram_sizes[ram_name] for _, _, ram_name in EXPECTED_TABLES)
-        self.assertEqual(total, 1418)  # PG33: 0x58A (PG32 was 1416 = 0x588)
+        self.assertEqual(total, 1426)  # PG37: 0x592 (PG33 was 1418 = 0x58A; PG37 adds 0xA, drops the Horus and Armed Dragon LV5 bytes)
         self.assertEqual(self.header_sizes["AI_SIM_EFFECT_BACKUP_BYTES"], total)
         self.assertEqual(self.ram_consts["AI_SIM_EFFECT_BACKUP_BYTES"], total)
         self.assertEqual(self.ram_sizes["gAiSimEffectBackup"], total)

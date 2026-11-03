@@ -2860,6 +2860,38 @@
         "entry": "RULE",
         "note": "PG33 (converted from legacy battle_effects/cats_ear_tribe.c). RULE OPP_BATTLER_ORIGINAL_ATK_200 (EFFECT_RULE_OPP_BATTLER_ORIGINAL_ATK_200, bit 34, a zone flag, self only). While this face-up monster is on the field and the battle is in the opponent's turn, the opposing battle monster's original ATK is 200 in the damage calculation (the stage and field modifier apply on top). Read by TryApplyOppBattlerOriginalAtk200ToPendingAction (effect_opp_battler_atk.c) through Effect_ZoneHasRule and WhoseTurn. Difference from legacy: the legacy hook applied it in either turn (no turn check); the approved text says 'during his/her turn', so it now applies only in the opponent's turn."
       }
+    ],
+    "ARMED_DRAGON_LV5": [
+      {
+        "entry": "IGNITION",
+        "note": "PG37 (approved text, popup_1). Row: SK_DISCARD (SELF, pick, a monster from the hand, LAST CARD = its base ATK) then SK_DESTROY (OPP, pick, a monster with base ATK <= LAST CARD's, atk_le_last). The gate needs a hand monster AND an opponent monster it can match (any pairing, AtkLeLastGateHolds); the legacy gate was only a hand monster, so a discard with no target is no longer paid. The AI discards its highest-ATK matching monster (the legacy AI choice). The target may be face-down (the text names any monster you control; the legacy skipped face-down Defense monsters). Once per turn as the legacy (IGNITION opt)."
+      },
+      {
+        "entry": "ON_END_PHASE",
+        "note": "PG37 (approved text, popup_2). Optional. While self_battle_killed_this_turn (EffectCellBattleKill, set by the ON_BATTLE_DESTROYS event for the winner's cell, cleared after the turn-standby event). SK_SEND_SELF_TO_GY then SK_SPECIAL_SUMMON LV7 from HAND, DECK (hand first, as the legacy). The legacy summoned without a prompt; the text says 'You can', so the controller is asked (the AI accepts)."
+      }
+    ],
+    "HORUS_THE_BLACK_FLAME_DRAGON_LV4": [
+      {
+        "entry": "RULE",
+        "note": "PG37 (approved text, popup_1): CANNOT_SWITCH_CONTROL (bit 35, a self zone flag). Read by IsZoneImmuneToControlSwitch (card_passives/mataza_the_zapper.c) at every control-change site: SK_TAKE_CONTROL / SK_SWAP_CONTROL (SK_FLAG_CONTROL_SWITCHABLE), Brain Control and Change of Heart (HighestAtkMonInRowExceptGodCards, RowHasControlSwitchableMonster guard), Creature Swap. Face-up only (Effect_ZoneHasRule)."
+      },
+      {
+        "entry": "ON_END_PHASE",
+        "note": "PG37 (approved text, popup_2). Optional. While self_battle_killed_this_turn. SK_SEND_SELF_TO_GY then SK_SPECIAL_SUMMON LV6 from HAND, DECK. The legacy LV4 route lived in permanent_effects/horus_end_phase.c (shared only with this LV4 entry); that file is removed."
+      }
+    ],
+    "LEVIA_DRAGON_DAEDALUS": [
+      {
+        "entry": "IGNITION",
+        "note": "PG37 (approved text, popup_1). SK_SEND_FIELD_CARD_TO_GY (SELF, face-up Umi in the monster or Spell & Trap zones; or_field UMI: with no Umi card, the Umi field itself pays, reverted to the Arena as the legacy cost did; this covers A Legendary Ocean's Umi field) then SK_DESTROY (BOTH, FIELD, ALL, exclude_self, may_be_empty so the row fires with nothing to destroy, as the legacy). Gods are skipped (as the legacy IsGodCard). Once per turn (IGNITION opt; the card data usage is now NONE)."
+      }
+    ],
+    "MAJU_GARZETT": [
+      {
+        "entry": "ON_SUMMON",
+        "note": "PG37 (approved text, popup_1). A Tribute Summon of exactly 2 (tributes 2): SK_STAT_DELTA this_card ATK, LASTING, set_to TRIBUTED_ORIGINAL_ATK_SUM: the ATK becomes the printed (card data) ATK sum of the two tribute cards in the tribute record, kept while face-up (LASTING delta, gEffectAtkScaleDelta). Deviation: the legacy captured the tributes' FINAL ATK (SetFinalStat); the approved text says original ATK, so this follows the text. The two agree when neither tribute has stages. The LASTING delta is applied on top of stages (the legacy stored an absolute value)."
+      }
     ]
   }
 }

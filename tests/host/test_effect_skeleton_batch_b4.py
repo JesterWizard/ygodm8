@@ -65,8 +65,8 @@ REMOVED_NAMES = (
 KEPT_REFERENCES = {
     # The summon procedure (Special Summon from hand by tributing a Warrior of Zera) is not an effect.
     "MAZERA_DEVILLE": {"src_custom/code_8043EF4_hooks.c", "src_custom/activated_effects/mazera_deville.c"},
-    # LV4 evolves into LV6 at the End Phase; LV6 is the target of that route.
-    "HORUS_THE_BLACK_FLAME_DRAGON_LV6": {"src_custom/permanent_effects/horus_end_phase.c"},
+    # PG37: the LV4 End Phase route to LV6 is a skeleton row in the manifest; horus_end_phase.c is removed (no C reference).
+    "HORUS_THE_BLACK_FLAME_DRAGON_LV6": set(),
     # Harpie Perfumer's list of Spells and Traps that name Harpie Lady Sisters (archetype support).
     "TRIANGLE_ECSTASY_SPARK": {"src_custom/permanent_effects/harpie_perfumer.c"},
     "SILENT_MAGICIAN_LV4": set(),
@@ -224,11 +224,13 @@ class TestLegacyWiringRemoved(unittest.TestCase):
             self.assertEqual(found, allowed, msg=card)
 
     def test_horus_lv6_route_is_gone_but_lv4_route_stays(self):
-        text = _read(ROOT / "src_custom" / "permanent_effects" / "horus_end_phase.c")
-        self.assertIn("{ HORUS_THE_BLACK_FLAME_DRAGON_LV4, HORUS_THE_BLACK_FLAME_DRAGON_LV6 },", text)
-        self.assertNotIn("HORUS_THE_BLACK_FLAME_DRAGON_LV8", text)
-        self.assertNotIn("{ 4, 8 }", text)
-        self.assertIn("MarkHorusPendingIfDestroyedOpponent(HORUS_THE_BLACK_FLAME_DRAGON_LV4, 0);", text)
+        # PG37: the LV4 -> LV6 End Phase route is the LV4 manifest row (ON_END_PHASE, summons LV6); the legacy C file is removed.
+        self.assertFalse((ROOT / "src_custom" / "permanent_effects" / "horus_end_phase.c").exists())
+        lv4 = [s for s in json.loads(_read(ROOT / "tools" / "effect_scripts_manifest.json"))["scripts"]
+               if s.get("cardId") == "HORUS_THE_BLACK_FLAME_DRAGON_LV4" and s.get("trigger") == "ON_END_PHASE"]
+        self.assertEqual(len(lv4), 1)
+        self.assertIn("HORUS_THE_BLACK_FLAME_DRAGON_LV6", json.dumps(lv4[0]))
+        self.assertNotIn("HORUS_THE_BLACK_FLAME_DRAGON_LV8", json.dumps(lv4[0]))
 
     def test_mazera_summon_procedure_is_still_wired(self):
         hooks = _read(ROOT / "src_custom" / "code_8043EF4_hooks.c")

@@ -136,6 +136,7 @@ OP_ENUM = {
     "SK_MARK_TARGET": "EFFECT_SCRIPT_SK_MARK_TARGET",
     "SK_LOCK_ZONES": "EFFECT_SCRIPT_SK_LOCK_ZONES",
     "SK_LEVEL_DELTA_HAND_TURN": "EFFECT_SCRIPT_SK_LEVEL_DELTA_HAND_TURN",
+    "SK_SEND_FIELD_CARD_TO_GY": "EFFECT_SCRIPT_SK_SEND_FIELD_CARD_TO_GY",
 }
 
 # Legacy ops take only these step keys; skeleton ops take the keys in SKELETON_SPECS.
@@ -334,7 +335,7 @@ FILTER_KEYS = frozenset({
     "def_min", "def_max", "card_id", "name_contains", "face_up_only", "exclude_self", "atk_max_lp",
     "face_down_only", "defense_only", "color", "special_summoned", "highest_atk", "except_self_name",
     "attack_only", "mentions", "mentions_or_named", "coin_toss", "any_of", "exclude_token",
-    "normal_summonable", "level_rel_last", "deck_level_rel", "owned_by_self", "spell_kind",
+    "normal_summonable", "level_rel_last", "deck_level_rel", "owned_by_self", "spell_kind", "atk_le_last",
 })
 # Id-set keys: a filter carries at most one. The generator compiles each into a sorted list of card ids (see FilterTable).
 ID_SET_KEYS = ("mentions", "mentions_or_named", "coin_toss", "any_of")
@@ -381,7 +382,7 @@ SKELETON_SPECS = {
     # event_card (PG28, Drop Off): the card the trigger's event names (the drawn card, TRAP_ON_OPP_DRAW with normal_draw), discarded
     # from the drawing duelist's hand (who OPP). Count is implied 1 and no filter, pick, picker, exact or all.
     "SK_DISCARD": {"keys": {"who", "count", "pick", "picker", "exact", "all", "filter", "event_card"}, "required": {"who"}, "filter": True},
-    "SK_DESTROY": {"keys": {"who", "zone", "count", "filter", "pick", "this_card", "optional_step"},
+    "SK_DESTROY": {"keys": {"who", "zone", "count", "filter", "pick", "this_card", "optional_step", "may_be_empty"},
                    "required": {"who", "zone", "count"},
                    "zones": {"MONSTERS", "SPELL_TRAP", "FIELD"}, "filter": True},
     # zone MONSTERS (the default) or SPELL_TRAP (a face-up or Set card goes to its owner's hand).
@@ -518,6 +519,9 @@ SKELETON_SPECS = {
     # PG33 (Cost Down, ACTIVATE SPELL): the controller's hand Levels drop by the amount (1..9) for the rest of the turn
     # (_level_delta_args; effect_hand_level_delta.c). who SELF only.
     "SK_LEVEL_DELTA_HAND_TURN": {"keys": {"who", "amount"}, "required": {"who", "amount"}, "filter": False},
+    # PG37 (Levia-Dragon - Daedalus): the IGNITION cost sends one face-up card the controller controls that matches filter to the
+    # Graveyard. or_field "UMI": with no match, a Umi field is paid for by reverting the field (see _send_field_card_args).
+    "SK_SEND_FIELD_CARD_TO_GY": {"keys": {"filter", "or_field"}, "required": {"filter"}, "filter": True},
     # Swap control of one of mine with one of theirs (encoded by _swap_control_args): mine (SELF, the owning card, or PICK, a
     # face-up monster the human picks; PICK needs pick), pick (the opponent's monster), filter (on that monster). Not in PERMANENT.
     "SK_SWAP_CONTROL": {"keys": {"mine", "pick", "filter"}, "required": {"mine"}, "filter": True},
@@ -958,6 +962,8 @@ WHILE_KIND_OF = {
     "umi_on_field": "UMI_ON_FIELD",
     # PG32 (Mask of Dispel): the card the Mask marked is gone from its cell (true); false is the negation (param 1).
     "marked_gone": "MARKED_GONE",
+    # PG37 (Armed Dragon LV5, Horus LV4): the owner destroyed a monster by battle this turn (true only).
+    "self_battle_killed_this_turn": "BATTLE_KILLED_THIS_TURN",
 }
 WHILE_ALWAYS_KIND = "ALWAYS"
 WHILE_ALWAYS = (WHILE_ALWAYS_KIND, "0")
@@ -984,7 +990,7 @@ ZONE_RULE_NAMES = ("PIERCING", "CANNOT_ATTACK", "EXTRA_ATTACK", "DIRECT_ATTACK",
 # PG12 self-only zone flags: read by battle code on the monster's own zone. They take no grant or bind (the value is per card).
 # PG33 Cat's Ear Tribe: self only too (no grant, no bind); the battle reads it in effect_opp_battler_atk.c.
 SELF_ONLY_RULE_NAMES = ("BATTLE_IMMUNE_VS_ATK_MIN", "DOUBLE_DIRECT_BATTLE_DAMAGE", "BATTLE_DAMAGE_AS_EFFECT",
-                        "MUST_ATTACK", "OPP_BATTLER_ORIGINAL_ATK_200")
+                        "MUST_ATTACK", "OPP_BATTLER_ORIGINAL_ATK_200", "CANNOT_SWITCH_CONTROL")
 ZONE_RULE_NAMES = ZONE_RULE_NAMES + SELF_ONLY_RULE_NAMES
 # Global flags: an activation lock while the card is face-up, for any card kind (no grant, no target).
 # PG5 global rules: a face-up card on either side (monster or backrow) locks for both duelists, or for the opponent of its
@@ -1371,6 +1377,13 @@ class FilterTable:
             if spec.get("card_kind") != "SPELL":
                 raise SystemExit(f"{where}: spell_kind needs card_kind SPELL")
             flags2.append("EFFECT_FILTER2_FIELD_SPELL")
+        # PG37 atk_le_last (Armed Dragon LV5): a monster whose base ATK is at or below LAST CARD's base ATK (SK_DESTROY only).
+        if "atk_le_last" in spec:
+            if spec["atk_le_last"] is not True:
+                raise SystemExit(f"{where}: atk_le_last must be true, got {spec['atk_le_last']!r}")
+            if spec.get("card_kind") != "MONSTER":
+                raise SystemExit(f"{where}: atk_le_last needs card_kind MONSTER")
+            flags2.append("EFFECT_FILTER2_ATK_LE_LAST")
         f2_c = " | ".join(flags2) if flags2 else "0"
         flag_c = " | ".join(flags) if flags else "0"
 
@@ -2655,6 +2668,22 @@ def _pg25_filter_context(step: dict, op: str, card_id: str, where: str) -> None:
         raise SystemExit(f"{where}: deck_level_rel is only for SK_TRIBUTE (a tribute candidate needs a summon target in the Deck)")
 
 
+def _pg37_entry_order(steps: list, where: str) -> None:
+    """PG37: an atk_le_last destroy needs an SK_DISCARD before it (the card that sets LAST CARD)."""
+    for index, st in enumerate(steps):
+        filt = st.get("filter")
+        if st.get("op") == "SK_DESTROY" and isinstance(filt, dict) and "atk_le_last" in filt:
+            if not any(prev.get("op") == "SK_DISCARD" for prev in steps[:index]):
+                raise SystemExit(f"{where}: an atk_le_last destroy needs an SK_DISCARD before it")
+
+
+def _pg37_filter_context(step: dict, op: str, card_id: str, where: str) -> None:
+    """PG37: atk_le_last reads LAST CARD, so it is an SK_DESTROY filter (the monster the discard sent is LAST CARD)."""
+    filt = step.get("filter")
+    if isinstance(filt, dict) and "atk_le_last" in filt and op != "SK_DESTROY":
+        raise SystemExit(f"{where}: atk_le_last is only for SK_DESTROY (it reads the LAST CARD sent before it)")
+
+
 def _pg25_entry_order(steps: list, where: str) -> None:
     """PG25: the step order a LAST CARD step needs. A level_rel_last summon follows the SK_TRIBUTE that sets its LAST CARD; a
     bind with target LAST_CARD follows a Special Summon that sets it."""
@@ -2754,6 +2783,17 @@ def _stat_delta_args(step: dict, card_id: str, filters: FilterTable,
     stat = step["stat"]
     if stat not in STAT_DELTA_STAT:
         raise SystemExit(f"{where}: stat must be one of {sorted(STAT_DELTA_STAT)}, got {stat!r}")
+    if isinstance(step.get("set_to"), dict):
+        # PG37 (Maju Garzett): ATK becomes the printed ATK sum of the monsters the Tribute Summon paid (the tribute record). A LASTING
+        # change of this card on its ON_SUMMON row (summon_mode TRIBUTE), so it holds while the monster is face-up.
+        if step["set_to"] != {"from": "TRIBUTED_ORIGINAL_ATK_SUM"}:
+            raise SystemExit(f"{where}: set_to object must be {{\"from\": \"TRIBUTED_ORIGINAL_ATK_SUM\"}}, got {step['set_to']!r}")
+        if stat != "ATK" or step.get("mode") != "LASTING" or trigger != "ON_SUMMON" or step.get("this_card") is not True:
+            raise SystemExit(f"{where}: the tribute ATK sum needs stat ATK, mode LASTING, this_card true, on an ON_SUMMON entry")
+        if {"who", "filter", "per", "per_level", "equipped"} & set(step):
+            raise SystemExit(f"{where}: the tribute ATK sum takes no who, filter, per, per_level or equipped")
+        return (WHO_ENUM["SELF"], f"{STAT_DELTA_STAT[stat]} | EFFECT_STAT_DELTA_LASTING | EFFECT_STAT_DELTA_THIS_CARD",
+                "EFFECT_STAT_DELTA_SET_TO | EFFECT_STAT_DELTA_TRIBUTE_SUM", "1", "0")
     die_amount = False
     if "set_to" in step:
         # PG24 (Arsenal Bug): the monster's ATK / DEF become set_to. The runtime turns it into the change from the card's
@@ -2953,6 +2993,35 @@ def _pg20_args(step: dict, card_id: str, filters: FilterTable) -> tuple[str, str
     return "0", "0", "0", "0", "0"
 
 
+def _send_field_card_args(step: dict, card_id: str, filters: FilterTable,
+                          trigger: Optional[str] = None) -> tuple[str, str, str, str, str]:
+    """PG37 SK_SEND_FIELD_CARD_TO_GY (Levia-Dragon - Daedalus): the IGNITION cost. who is SELF (the controller's field cards: monster
+    and Spell & Trap zones), count 1, a filter (face-up is checked at run time). or_field "UMI": with no matching card, a Umi field
+    (the Umi card's field or A Legendary Ocean's) is paid for by reverting the field to the Arena (the legacy cost). a0 = SELF,
+    a1 = EFFECT_STEP_OR_FIELD or 0, a2 = 1, s0 = FIELD_UMI or 0, filter index."""
+    where = f"scripts ({card_id}) SK_SEND_FIELD_CARD_TO_GY"
+    if trigger != "IGNITION":
+        raise SystemExit(f"{where}: only an IGNITION entry (the monster's effect cost)")
+    unknown = set(step) - {"op"} - SKELETON_SPECS["SK_SEND_FIELD_CARD_TO_GY"]["keys"]
+    if unknown:
+        raise SystemExit(f"{where}: unknown keys {sorted(unknown)}")
+    if "who" in step and step["who"] != "SELF":
+        raise SystemExit(f"{where}: who is SELF only (the controller's own field cards)")
+    a1 = "0"
+    s0 = "0"
+    if "or_field" in step:
+        field = step["or_field"]
+        if field != "UMI":
+            raise SystemExit(f"{where}: or_field must be UMI, got {field!r}")
+        if step["filter"].get("card_id") != "UMI":
+            raise SystemExit(f"{where}: or_field UMI needs the filter card_id UMI (the card it can stand in for)")
+        a1 = "EFFECT_STEP_OR_FIELD"
+        s0 = "FIELD_UMI"
+    if "filter" not in step:
+        raise SystemExit(f"{where}: missing keys ['filter']")
+    return WHO_ENUM["SELF"], a1, "1", s0, str(filters.index_for(step["filter"], card_id))
+
+
 def _skeleton_args(step: dict, card_id: str, filters: FilterTable,
                    trigger: Optional[str] = None) -> tuple[str, str, str, str, str]:
     """(a0, a1, a2, s0, filter index) for an SK_ step; enforces the per-op key table."""
@@ -2991,6 +3060,8 @@ def _skeleton_args(step: dict, card_id: str, filters: FilterTable,
         return _mark_target_args(step, card_id, filters, trigger)
     if op == "SK_LOCK_ZONES":
         return _lock_zones_args(step, card_id, trigger)
+    if op == "SK_SEND_FIELD_CARD_TO_GY":
+        return _send_field_card_args(step, card_id, filters, trigger)
     if op == "SK_LEVEL_DELTA_HAND_TURN":
         return _level_delta_args(step, card_id, trigger)
     if op == "SK_TOKEN":
@@ -3094,8 +3165,11 @@ def _skeleton_args(step: dict, card_id: str, filters: FilterTable,
         a2 = "1"
     if op == "SK_DISCARD" and "all" in step:
         a2 = _discard_all_args(step, card_id, where_op=f"scripts ({card_id}) {op}")
-    if op == "SK_DISCARD" and "filter" in step and "all" not in step:
-        raise SystemExit(f"scripts ({card_id}) SK_DISCARD: filter needs \"all\": true (a count takes the random cards)")
+    if op == "SK_DISCARD" and "filter" in step and "all" not in step and not (
+            "pick" in step and step.get("who") == "SELF" and step.get("count") == 1):
+        # PG37 (Armed Dragon LV5): a picked SELF discard of one card may take a filter (the candidates are the matches).
+        raise SystemExit(f"scripts ({card_id}) SK_DISCARD: filter needs \"all\": true, or pick with who SELF and count 1 "
+                         f"(a count takes the random cards)")
     if op == "SK_RETURN_TO_DECK" and "all" in step:
         if step["all"] is not True:
             raise SystemExit(f"{where}: all must be true, got {step['all']!r}")
@@ -3179,6 +3253,7 @@ def _skeleton_args(step: dict, card_id: str, filters: FilterTable,
             # PG28 (Vampire Baby): the count slot holds the remembered-kill marker (EFFECT_COUNT_REMEMBERED_KILL).
             a2 = REMEMBERED_KILL_A2
     _pg25_filter_context(step, op, card_id, where)
+    _pg37_filter_context(step, op, card_id, where)
     if op == "SK_CHANGE_LP" and step["amount"] == 0:
         raise SystemExit(f"{where}: amount must be non-zero")
     if op == "SK_STAGE" and step["amount"] == 0:
@@ -3239,6 +3314,15 @@ def _skeleton_args(step: dict, card_id: str, filters: FilterTable,
         if trigger not in ("ACTIVATE", "IGNITION"):
             raise SystemExit(f"{where}: optional_step is for an ACTIVATE or IGNITION entry, got {trigger!r}")
         s0 = "EFFECT_STEP_OPTIONAL"
+    if "may_be_empty" in step:
+        # PG37 (Levia-Dragon - Daedalus): the destroy of the whole field needs no target for the row to fire (the cost is the gate).
+        if op != "SK_DESTROY" or "optional_step" in step:
+            raise SystemExit(f"{where}: may_be_empty is only for SK_DESTROY (and not with optional_step)")
+        if step["may_be_empty"] is not True:
+            raise SystemExit(f"{where}: may_be_empty must be true, got {step['may_be_empty']!r}")
+        if trigger not in ("ACTIVATE", "IGNITION"):
+            raise SystemExit(f"{where}: may_be_empty is for an ACTIVATE or IGNITION entry, got {trigger!r}")
+        s0 = "EFFECT_STEP_MAY_BE_EMPTY"
     filter_index = "0"
     if "filter" in step:
         if not spec["filter"]:
@@ -3498,7 +3582,8 @@ def _symbol(value: Optional[str], where: str, field: str) -> str:
 
 
 CARD_ACTING_STEP_OPS = frozenset({"SK_DESTROY", "SK_RETURN_TO_HAND", "SK_BANISH", "SK_DISCARD", "SK_TRIBUTE",
-                                  "SK_SEND_SELF_TO_GY", "SK_RETURN_TO_DECK", "SK_BANISH_SELF_FROM_GY", "SK_DISCARD_SELF"})
+                                  "SK_SEND_SELF_TO_GY", "SK_RETURN_TO_DECK", "SK_BANISH_SELF_FROM_GY", "SK_DISCARD_SELF",
+                                  "SK_SEND_FIELD_CARD_TO_GY"})
 
 
 def _check_prior_count_position(steps: list, where: str) -> None:
@@ -3771,6 +3856,7 @@ def _expand_trigger_entry(s: dict, where: str) -> dict:
         if st.get("op") == "SK_TIMED_LOCK" and trigger not in TIMED_LOCK_TRIGGERS:
             raise SystemExit(f"{where}: SK_TIMED_LOCK is only for an ACTIVATE or IGNITION entry, not {trigger}")
     _pg25_entry_order(steps, where)
+    _pg37_entry_order(steps, where)
     # PG21: a DIE amount reads the run's roll, so an SK_ROLL_DIE must come first in the entry.
     rolled = False
     for st in steps:
@@ -6582,6 +6668,9 @@ def check_skeleton_sample() -> int:
     for pg33_entry, _ in PG33_RENDER_SAMPLES:
         if pg33_entry["trigger"] != "RULE":
             text += render_scripts_table([pg33_entry], "in-memory PG33 render sample")
+    for pg37_entry, _ in PG37_RENDER_SAMPLES:
+        if pg37_entry["trigger"] != "RULE":
+            text += render_scripts_table([pg37_entry], "in-memory PG37 render sample")
     missing = [c for c in OP_ENUM.values() if c.startswith("EFFECT_SCRIPT_SK_")
                and c not in text]
     if missing:
@@ -6662,6 +6751,7 @@ def check_skeleton_sample() -> int:
     check_pg31_four_cards()
     check_pg32_four_cards()
     check_pg33_two_cards()
+    check_pg37_four_cards()
     check_pg35_call_of_the_mummy()
     check_pg36_attack_window()
     return 0
@@ -7167,6 +7257,9 @@ WHILE_SAMPLES = [
     {"cardId": "GAIA_THE_FIERCE_KNIGHT", "trigger": "RULE", "rules": ["CANNOT_ATTACK"], "while": {"marked_gone": False}},
     {"cardId": "TORNADO_WALL", "trigger": "PERMANENT", "while": {"umi_on_field": False},
      "steps": [{"op": "SK_DESTROY", "this_card": True}]},
+    # PG37 (Armed Dragon LV5 End Phase, Horus LV4 End Phase): the owner destroyed a monster by battle this turn (true only).
+    {"cardId": "ARMED_DRAGON_LV5", "optional": True, "trigger": "ON_END_PHASE", "while": {"self_battle_killed_this_turn": True},
+     "steps": [{"op": "SK_SEND_SELF_TO_GY"}]},
 ]
 
 WHILE_REJECTS = [
@@ -7248,7 +7341,8 @@ def check_while_conditions() -> None:
                  "  { EFFECT_WHILE_UMI_ON_FIELD, 0, 1 },",
                  "  { EFFECT_WHILE_MARKED_GONE, 0, 0 },",
                  "  { EFFECT_WHILE_MARKED_GONE, 0, 1 },",
-                 "#define EFFECT_WHILE_COND_COUNT 13"):
+                 "  { EFFECT_WHILE_BATTLE_KILLED_THIS_TURN, 0, 0 },",
+                 "#define EFFECT_WHILE_COND_COUNT 14"):
         if want not in table_text:
             raise SystemExit(f"while table did not render {want!r}")
     if {kind for kind, _ in while_table(WHILE_SAMPLES)[0]} != set(WHILE_KIND_NAMES):
@@ -8911,6 +9005,96 @@ def check_pg33_two_cards() -> None:
             continue
         raise SystemExit(f"PG33 {entry['cardId']} {fragment!r} was accepted; it must be rejected")
     print(f"PG33 two cards ok ({len(PG33_RENDER_SAMPLES)} renders, {len(PG33_REJECTS)} rejections)")
+
+
+# PG37 (Armed Dragon LV5, Horus LV4, Levia-Dragon - Daedalus, Maju Garzett): the picked SELF discard with a filter, the atk_le_last
+# destroy, the battle-kill "while", the field-card cost and may_be_empty, the CANNOT_SWITCH_CONTROL rule and the tribute ATK sum.
+PG37_RENDER_SAMPLES = [
+    (_pg25_entry(cardId="LEVIA_DRAGON_DAEDALUS", kind=None, trigger="IGNITION",
+                 steps=[{"op": "SK_SEND_FIELD_CARD_TO_GY", "or_field": "UMI",
+                         "filter": {"card_kind": "SPELL", "card_id": "UMI"}},
+                        {"op": "SK_DESTROY", "who": "BOTH", "zone": "FIELD", "count": "ALL", "may_be_empty": True,
+                         "filter": {"exclude_self": True}}]),
+     "EFFECT_SCRIPT_SK_SEND_FIELD_CARD_TO_GY, EFFECT_WHO_SELF, EFFECT_STEP_OR_FIELD, 1, FIELD_UMI"),
+    (_pg25_entry(cardId="ARMED_DRAGON_LV5", kind=None, trigger="IGNITION",
+                 steps=[{"op": "SK_DISCARD", "who": "SELF", "count": 1, "pick": True, "filter": {"card_kind": "MONSTER"}},
+                        {"op": "SK_DESTROY", "who": "OPP", "zone": "MONSTERS", "count": 1, "pick": True,
+                         "filter": {"card_kind": "MONSTER", "atk_le_last": True}}]),
+     "EFFECT_FILTER2_ATK_LE_LAST"),
+    (_pg25_entry(cardId="ARMED_DRAGON_LV5", kind=None, trigger="ON_END_PHASE", optional=True,
+                 **{"while": {"self_battle_killed_this_turn": True}},
+                 steps=[{"op": "SK_SEND_SELF_TO_GY"}]),
+     "BATTLE_KILLED_THIS_TURN"),
+    ({"cardId": "HORUS_THE_BLACK_FLAME_DRAGON_LV4", "trigger": "RULE", "rules": ["CANNOT_SWITCH_CONTROL"]},
+     "EFFECT_RULE_CANNOT_SWITCH_CONTROL"),
+    (_pg25_entry(cardId="MAJU_GARZETT", kind=None, trigger="ON_SUMMON", summon_mode="TRIBUTE", tributes=2,
+                 steps=[{"op": "SK_STAT_DELTA", "stat": "ATK", "mode": "LASTING", "this_card": True,
+                         "set_to": {"from": "TRIBUTED_ORIGINAL_ATK_SUM"}}]),
+     "EFFECT_STAT_DELTA_TRIBUTE_SUM"),
+]
+PG37_REJECTS = [
+    (_pg25_entry(cardId="LEVIA_DRAGON_DAEDALUS", kind=None, trigger="ON_STANDBY",
+                 steps=[{"op": "SK_SEND_FIELD_CARD_TO_GY", "filter": {"card_kind": "SPELL", "card_id": "UMI"}}]),
+     "only an IGNITION entry"),
+    (_pg25_entry(cardId="LEVIA_DRAGON_DAEDALUS", kind=None, trigger="IGNITION",
+                 steps=[{"op": "SK_SEND_FIELD_CARD_TO_GY", "or_field": "OPP",
+                         "filter": {"card_kind": "SPELL", "card_id": "UMI"}}]),
+     "or_field must be UMI"),
+    (_pg25_entry(cardId="LEVIA_DRAGON_DAEDALUS", kind=None, trigger="IGNITION",
+                 steps=[{"op": "SK_SEND_FIELD_CARD_TO_GY", "or_field": "UMI",
+                         "filter": {"card_kind": "SPELL"}}]),
+     "needs the filter card_id UMI"),
+    (_pg25_entry(cardId="ARMED_DRAGON_LV5", kind=None, trigger="IGNITION",
+                 steps=[{"op": "SK_SPECIAL_SUMMON", "from": "HAND", "count": 1,
+                         "filter": {"card_kind": "MONSTER", "atk_le_last": True}}]),
+     "atk_le_last is only for SK_DESTROY"),
+    (_pg25_entry(cardId="ARMED_DRAGON_LV5", kind=None, trigger="IGNITION",
+                 steps=[{"op": "SK_DESTROY", "who": "OPP", "zone": "MONSTERS", "count": 1, "pick": True,
+                         "filter": {"card_kind": "MONSTER", "atk_le_last": True}}]),
+     "needs an SK_DISCARD before it"),
+    (_pg25_entry(cardId="ARMED_DRAGON_LV5", kind=None, trigger="IGNITION",
+                 steps=[{"op": "SK_DISCARD", "who": "SELF", "count": 2, "pick": True, "filter": {"card_kind": "MONSTER"}}]),
+     "filter needs"),
+    (_pg25_entry(cardId="ARMED_DRAGON_LV5", kind=None, trigger="ON_END_PHASE", optional=True,
+                 **{"while": {"self_battle_killed_this_turn": False}},
+                 steps=[{"op": "SK_SEND_SELF_TO_GY"}]),
+     "takes true only"),
+    (_pg25_entry(cardId="LEVIA_DRAGON_DAEDALUS", kind=None, trigger="IGNITION",
+                 steps=[{"op": "SK_SPECIAL_SUMMON", "from": "HAND", "count": 1, "may_be_empty": True,
+                         "filter": {"card_kind": "MONSTER"}}]),
+     "unknown keys ['may_be_empty']"),
+    (_pg25_entry(cardId="MAJU_GARZETT", kind=None, trigger="ON_STANDBY",
+                 steps=[{"op": "SK_STAT_DELTA", "stat": "ATK", "mode": "LASTING", "this_card": True,
+                         "set_to": {"from": "TRIBUTED_ORIGINAL_ATK_SUM"}}]),
+     "needs stat ATK, mode LASTING, this_card true, on an ON_SUMMON entry"),
+    ({"cardId": "HORUS_THE_BLACK_FLAME_DRAGON_LV4", "trigger": "RULE", "rules": ["CANNOT_SWITCH_CONTROL"],
+      "grant": {"who": "SELF", "filter": {"card_kind": "MONSTER"}}},
+     "not ['CANNOT_SWITCH_CONTROL']"),
+]
+
+
+def check_pg37_four_cards() -> None:
+    """PG37: the Levia field-card cost, the Armed Dragon atk_le_last destroy and battle-kill row, the Horus rule and the Maju tribute
+    ATK sum render; every rejected shape raises with its fragment."""
+    for entry, text in PG37_RENDER_SAMPLES:
+        if entry["trigger"] == "RULE":
+            rendered = "\n".join(render_rule_table([entry], {entry["cardId"]: 1}))
+        else:
+            rendered = render_scripts_table([entry], "in-memory PG37 render")
+        if text not in rendered and text not in str(while_table([entry])[0]):
+            raise SystemExit(f"PG37 {entry['cardId']} should render {text!r}")
+    for entry, fragment in PG37_REJECTS:
+        try:
+            if entry["trigger"] == "RULE":
+                render_rule_table([entry], {entry["cardId"]: 1})
+            else:
+                render_scripts_table([entry], "in-memory PG37 rejection")
+        except SystemExit as exc:
+            if fragment not in str(exc):
+                raise SystemExit(f"PG37 {entry['cardId']}: message {exc} lacks {fragment!r}")
+            continue
+        raise SystemExit(f"PG37 {entry['cardId']} {fragment!r} was accepted; it must be rejected")
+    print(f"PG37 four cards ok ({len(PG37_RENDER_SAMPLES)} renders, {len(PG37_REJECTS)} rejections)")
 
 
 # PG35 (Call of the Mummy): the Spell ACTIVATE gate and the SPELL_IGNITION row, and the no_own_monster rejections.

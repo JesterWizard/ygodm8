@@ -1,7 +1,7 @@
 """PG33: Cat's Ear Tribe and Cost Down converted to skeleton rows; World Suppression and Rivalry of Warlords deferred (legacy kept).
 
 Pins the RULE bit 34 (OPP_BATTLER_ORIGINAL_ATK_200), the SK_LEVEL_DELTA_HAND_TURN op and its generator checks, the Cost Down
-rows, the hand Level state (gHandLevelDeltaTurn, AI-backed, the backup size 0x58A), the legacy files and symbols removed for the
+rows, the hand Level state (gHandLevelDeltaTurn, AI-backed, the backup size 0x592), the legacy files and symbols removed for the
 two converted cards, the legacy files kept for the two deferred ones, the triage and missing-block records, the notes, the
 approved popup_1 texts and the two debug layouts. Counts and end positions are not pinned (see layout_helpers.py).
 """
@@ -76,7 +76,7 @@ class RuleFlagTests(unittest.TestCase):
     def test_generator_names_the_flag_as_self_only(self):
         gen = read_text(GENERATOR)
         self.assertIn('"OPP_BATTLER_ORIGINAL_ATK_200"', gen)
-        self.assertRegex(gen, r'SELF_ONLY_RULE_NAMES = \([^)]*"OPP_BATTLER_ORIGINAL_ATK_200"\)')
+        self.assertRegex(gen, r'SELF_ONLY_RULE_NAMES = \([^)]*"OPP_BATTLER_ORIGINAL_ATK_200", "CANNOT_SWITCH_CONTROL"\)')
 
     def test_cats_ear_tribe_row_is_a_rule_row(self):
         rows = _manifest_rows("CATS_EAR_TRIBE", "RULE")
@@ -109,7 +109,8 @@ class CostDownRowTests(unittest.TestCase):
 
     def test_op_is_appended_after_lock_zones(self):
         enum = read_text(EFFECT_SCRIPTS_H)
-        self.assertRegex(enum, re.compile(r"EFFECT_SCRIPT_SK_LOCK_ZONES,\s*/\*.*?\*/\s*EFFECT_SCRIPT_SK_LEVEL_DELTA_HAND_TURN\s*\n\};", re.S))
+        # PG37: the enum now ends with SK_SEND_FIELD_CARD_TO_GY (appended after SK_LEVEL_DELTA_HAND_TURN).
+        self.assertRegex(enum, re.compile(r"EFFECT_SCRIPT_SK_LEVEL_DELTA_HAND_TURN,\s*/\*.*?\*/\s*EFFECT_SCRIPT_SK_SEND_FIELD_CARD_TO_GY\s*\n\};", re.S))
 
     def test_op_is_wired_in_the_runtime(self):
         ops = read_text(OPS_C)
@@ -122,9 +123,9 @@ class HandLevelStateTests(unittest.TestCase):
     def test_state_is_declared_in_the_ram_map_and_backed_up(self):
         ram = read_text(RAM_MAP)
         self.assertIn("_kernel_malloc_ewram_array gHandLevelDeltaTurn, 2", ram)
-        self.assertRegex(ram, r"\.set AI_SIM_EFFECT_BACKUP_BYTES, 0x58A")
-        self.assertIn("Total 0x58A = 1418 bytes", ram)
-        self.assertIn("#define AI_SIM_EFFECT_BACKUP_BYTES 0x58A", read_text(AI_BACKUP_H))
+        self.assertRegex(ram, r"\.set AI_SIM_EFFECT_BACKUP_BYTES, 0x592")
+        self.assertIn("Total 0x592 = 1426 bytes", ram)
+        self.assertIn("#define AI_SIM_EFFECT_BACKUP_BYTES 0x592", read_text(AI_BACKUP_H))
         backup = read_text(AI_BACKUP_C)
         self.assertIn("AiSimEffectBackupOut(b, gHandLevelDeltaTurn, AI_SIM_SIZE_HAND_LEVEL_DELTA_TURN)", backup)
         self.assertIn("AiSimEffectBackupIn(b, gHandLevelDeltaTurn, AI_SIM_SIZE_HAND_LEVEL_DELTA_TURN)", backup)

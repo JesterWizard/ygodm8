@@ -21,6 +21,7 @@
 #include "expanded_card_hand.h"
 #include "effect_skeleton.h"
 #include "effect_battle_phase.h"
+#include "effect_cell_battle_kill.h"
 #include "amazoness_empress.h"
 #include "evil_assault.h"
 #include "forbidden_chalice.h"
@@ -486,6 +487,8 @@ void EffectEvent_EmitBattleDestroys(u8 winnerDuelist, u16 cardId, struct DuelCar
     ev.flags |= EFFECT_EVENT_BATTLE_LOSER_DEFENSE;
   ev.param = loserCardId;
   ev.zone = zone;
+  /* PG37: the winner's cell remembers the battle kill for the rest of the turn (its End Phase rows read it). */
+  EffectCellBattleKill_Set(zone);
 
   if (zone != NULL && Duel_FindFixedZone(zone, &fixedRow, &col)) {
     ev.fixedRow = fixedRow;
@@ -784,4 +787,6 @@ void EffectEvent_OnTurnBoundary(void)
   EffectEvent_Emit(&ev);
   /* PG24: the summoned-or-flipped marks serve the End Phase rows of the turn that just ended (emitted above); clear them now. */
   EffectMark_ClearSummonedOrFlippedAfterEndPhase();
+  /* PG37: the End Phase rows of the turn that just ended have run (emitted above); clear the battle-kill marks now. */
+  EffectCellBattleKill_ResetAll();
 }

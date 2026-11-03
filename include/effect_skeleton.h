@@ -135,6 +135,9 @@ enum EffectPosition {
  * step before it runs, when it has a target (the human is asked Yes / No; the AI accepts, as the legacy card). The gate does not
  * need a target for this step. Read by EffectStep_IsOptional (effect_optional.c). */
 #define EFFECT_STEP_OPTIONAL 1
+/* s0 of SK_DESTROY with "may_be_empty": true (PG37, Levia-Dragon - Daedalus "destroy all other cards"): the step does not need a
+ * target for the row to fire (the gate passes); with no target the run goes on with NO_TARGET, as the legacy card did. */
+#define EFFECT_STEP_MAY_BE_EMPTY 0x10
 
 /* s0 of SK_TRIBUTE with "cancel_ends_row": true (PG29, Magical Dimension): a cancelled tribute pick on a Spell's ACTIVATE row ends
  * the row's steps before its last step (the Spell's own Graveyard send still runs). Read by EffectScript_RunAsCancellable. */
@@ -148,6 +151,8 @@ enum EffectPosition {
 /* a1 of SK_SEARCH: "lock_name" (generator: _skeleton_args). The card the search adds to the hand cannot be activated, nor its
  * effects, by the controller for the rest of the turn (effect_name_lock.c). The runtime reads it in SearchFromDeck. */
 #define EFFECT_STEP_LOCK_NAME 0x01
+/* SK_SEND_FIELD_CARD_TO_GY a1 (PG37): "or_field" (a Umi field that the cost may revert, s0 = FIELD_*; see SendFieldCardToGraveyard). */
+#define EFFECT_STEP_OR_FIELD  0x02
 
 /* SK_STAT_DELTA layout (generator: _stat_delta_args; runtime: effect_skeleton_ops.c StatDeltaOp):
  *   a0 = who (EFFECT_WHO_SELF / OPP / BOTH) of the monsters changed; ignored with THIS_CARD.
@@ -180,6 +185,10 @@ enum EffectPosition {
 /* a2 of SK_STAT_DELTA with "set_to" (PG24, Arsenal Bug; SCAN, this_card only): s0 is the value the stat becomes. The change is
  * s0 minus the card's printed ATK / DEF (effect_skeleton_ops.c StatDeltaSetTo), so the other SCAN changes still apply on top. */
 #define EFFECT_STAT_DELTA_SET_TO         0x80
+/* a2 bit with SET_TO (PG37, Maju Garzett): the value is the sum of the printed (original) ATK of the monsters the Tribute Summon
+ * paid (the tribute record, summon_tribute.c), not s0. Only with SET_TO and no PER (the PER bits of a2 are not read then); the
+ * step's s0 is a placeholder 1 (the generator writes it). A LASTING this_card change, read by StatDeltaTotal. */
+#define EFFECT_STAT_DELTA_TRIBUTE_SUM    0x01
 /* The largest |amount| the manifest may give (the generator); a PER total is clamped to s16 when it is stored (effect_stat_delta.c). */
 #define EFFECT_STAT_DELTA_AMOUNT_MAX 5000
 
@@ -358,6 +367,9 @@ enum EffectFilterKind {
 #define EFFECT_FILTER2_OWNED_BY_SELF 0x04
 /* PG29 flags2 "spell_kind": "FIELD" (An Owl of Luck): a Field Spell card (FieldBarrier_IsFieldSpellCard), with card_kind SPELL. */
 #define EFFECT_FILTER2_FIELD_SPELL 0x08
+/* PG37 flags2 "atk_le_last" (Armed Dragon LV5): the card's base ATK is at or below LAST CARD's base ATK (a monster LAST CARD). With no
+ * LAST CARD it matches nothing; the SK_DESTROY gate reads it through AtkLeLastGateHolds (a probe per hand monster). */
+#define EFFECT_FILTER2_ATK_LE_LAST 0x10
 /* PG29 SK_DECK_TO_TOP a1 (or_hand_if): the hand option holds while the card named by s0 is face-up in a backrow (either side). */
 #define EFFECT_DECK_TO_TOP_HAND_IF_CARD_ON_FIELD 0x01
 /* PG29 SK_DECK_TO_TOP: the controller's pick of a card for the top of its Deck (or its hand, with or_hand_if). effect_skeleton_deck_top.c. */

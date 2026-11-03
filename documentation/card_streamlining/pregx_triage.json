@@ -49,11 +49,11 @@
   },
   {
     "const": "ARMED_DRAGON_LV5",
-    "status": "BLOCKED",
-    "batch": null,
-    "commit": null,
-    "missing": "SK_DESTROY_ATK_LE_LAST_CARD: the destroy filter takes a fixed atk_max; it cannot compare to the ATK of the monster just sent from hand (LAST_CARD only feeds SK_CHANGE_LP). readme_not_converted is true, so it stays BLOCKED for that reason too.",
-    "deviation": null
+    "status": "CONVERTED",
+    "batch": "PG37",
+    "commit": "PG37",
+    "missing": null,
+    "deviation": "Ignition gate: a hand monster AND an opponent monster it can match (any pairing); the legacy gate was the hand monster only, so a discard with no target is refused. The AI discards its highest-ATK matching monster and the target may be face-down (the text says any monster; the legacy skipped face-down Defense monsters). The End Phase evolution is an optional prompt (the text says 'You can'; the legacy was automatic). The End Phase kill memory is per monster cell (EffectCellBattleKill). Armed Dragon LV7's own effect is untouched (pending designer ruling)."
   },
   {
     "const": "ARMED_DRAGON_LV7",
@@ -433,11 +433,11 @@
   },
   {
     "const": "HORUS_THE_BLACK_FLAME_DRAGON_LV4",
-    "status": "BLOCKED",
-    "batch": null,
-    "commit": null,
-    "missing": "SK_REQUIRE_DESTROYED_BY_BATTLE: a gate on 'this card destroyed a monster by battle this turn'; SK_REQUIRE has no such key. ON_END_PHASE and SK_SEND_SELF_TO_GY exist; the 'from hand, otherwise Deck' fallback is a second problem (two SK_SPECIAL_SUMMON steps would summon two).",
-    "deviation": null
+    "status": "CONVERTED",
+    "batch": "PG37",
+    "commit": "PG37",
+    "missing": null,
+    "deviation": "CANNOT_SWITCH_CONTROL (RULE bit 35): Brain Control, Change of Heart, Creature Swap and the skeleton control ops refuse it (zone-aware; Change of Heart and Brain Control also check the row holds a switchable monster, so the highest-ATK fallback no longer takes an immune card). The End Phase evolution to LV6 is an optional prompt (the text says 'You can'; the legacy was automatic). horus_end_phase.c is removed; the route is the LV4 manifest row."
   },
   {
     "const": "HYPER_HAMMERHEAD",
@@ -489,11 +489,11 @@
   },
   {
     "const": "LEVIA_DRAGON_DAEDALUS",
-    "status": "BLOCKED",
-    "batch": null,
-    "commit": null,
-    "missing": "SK_SEND_FIELD_CARD_TO_GY: cost of sending 1 face-up card you control (here Umi, a Spell) to the GY. SK_SEND_SELF_TO_GY sends only the owning card and SK_TRIBUTE takes monsters only.",
-    "deviation": null
+    "status": "CONVERTED",
+    "batch": "PG37",
+    "commit": "PG37",
+    "missing": null,
+    "deviation": "Cost: a face-up Umi you control goes to the GY (the Umi field, as from A Legendary Ocean, pays by reverting to the Arena when no Umi card is out, as the legacy did). Destroys every other card on the field, both sides, gods skipped (may_be_empty: the row fires with nothing to destroy, as the legacy). Once per turn as the legacy. Card data monsterEffect 129 -> 0 (the effect is a skeleton row); popup_1 is the approved text."
   },
   {
     "const": "LUSTER_DRAGON",
@@ -529,11 +529,11 @@
   },
   {
     "const": "MAJU_GARZETT",
-    "status": "BLOCKED",
-    "batch": null,
-    "commit": null,
-    "missing": "SK_SET_STATS_FROM_TRIBUTE (ATK only): set ATK to the summed base ATK of the 2 monsters tributed for its Summon. Needs captured tribute stats; STAGE is fixed at 500 per step.",
-    "deviation": null
+    "status": "CONVERTED",
+    "batch": "PG37",
+    "commit": "PG37",
+    "missing": null,
+    "deviation": "Tribute Summon of exactly two monsters: ATK = the sum of the two tributes' ORIGINAL (card data) ATK, per the approved text, as a LASTING change kept while face-up. The legacy stored the tributes' FINAL ATK (SetFinalStat); the two agree unless a tribute has stages. The LASTING change applies on top of later stages (the legacy stored an absolute value). Great Maju Garzett keeps its legacy code. popup_1 is the approved text."
   },
   {
     "const": "MAN_THRO_TRO",

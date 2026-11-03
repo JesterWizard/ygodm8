@@ -7,6 +7,7 @@
 #include "effect.h"
 #include "effect_scripts.h"
 #include "effect_skeleton.h"
+#include "effect_cell_battle_kill.h"
 #include "effect_global_rules.h"
 #include "effect_optional.h"
 #include "effect_once_per_duel.h"
@@ -522,6 +523,9 @@ u8 Effect_WhileHolds(u8 condIndex, const struct DuelCard *ownerZone, u8 ownerCon
   case EFFECT_WHILE_MARKED_GONE:
     /* PG32 (Mask of Dispel): param 0 = the marked card is gone; param 1 = its negation (still in its cell). */
     return EffectMarkTarget_Gone(ownerZone) == (cond->param == 0);
+  case EFFECT_WHILE_BATTLE_KILLED_THIS_TURN:
+    /* PG37: the owner's cell destroyed a monster by battle this turn (the mark is cleared after the turn-standby event). */
+    return EffectCellBattleKill_Get(ownerZone);
   case EFFECT_WHILE_UMI_ON_FIELD:
     /* PG30: param 0 = Umi is on the field; param 1 = it is not (the Tornado Wall destroy row). */
     return EffectUmi_OnField() == (cond->param == 0);

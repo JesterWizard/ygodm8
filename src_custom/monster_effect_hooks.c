@@ -19,14 +19,12 @@
 #include "soul_exchange.h"
 #include "tribute.h"
 #include "great_maju_garzett.h"
-#include "maju_garzett.h"
 #include "the_tyrant_neptune.h"
 #include "level_limit_area_b.h"
 #include "aroma_jar.h"
 #include "spell_effects.h"
 #include "sasuke_samurai_2.h"
 #include "jowls_of_dark_demise.h"
-#include "levia_dragon_daedalus.h"
 #include "elemental_hero_bubbleman.h"
 #include "harpies_pet_baby_dragon.h"
 #include "blowback_dragon.h"
@@ -50,7 +48,6 @@
 #include "athena.h"
 #include "yubel.h"
 #include "andro_sphinx.h"
-#include "armed_dragon_lv5.h"
 #include "armed_dragon_lv7.h"
 #include "uria_lord_of_searing_flames.h"
 #include "raviel_lord_of_phantasms.h"
@@ -883,9 +880,6 @@ unsigned char CanActivateMonsterEffect(void) {
       case MONSTER_EFFECT_CANNON_SOLDIER:
         canActivate = CanActivateCannonSoldier();
         break;
-      case MONSTER_EFFECT_LEVIA_DRAGON_DAEDALUS:
-        canActivate = CanActivateLeviaDragonDaedalus();
-        break;
       case MONSTER_EFFECT_BUBBLEMAN:
         canActivate = CanActivateElementalHeroBubbleman();
         break;
@@ -1071,11 +1065,6 @@ static void ActivateMonsterEffectBody(struct DuelCard *zone)
     return;
   }
 
-  if (gCardInfo.monsterEffect == MONSTER_EFFECT_LEVIA_DRAGON_DAEDALUS) {
-    ActivateLeviaDragonDaedalusEffect();
-    return;
-  }
-
   if (gCardInfo.monsterEffect == MONSTER_EFFECT_BUBBLEMAN) {
     ActivateElementalHeroBubblemanEffect();
     return;
@@ -1183,10 +1172,6 @@ static void ActivateMonsterEffectBody(struct DuelCard *zone)
   /* stub activated monster effect dispatches */
   if (gMonEffect.id == ANDRO_SPHINX) {
     ActivateANDRO_SPHINXEffect();
-    return;
-  }
-  if (gMonEffect.id == ARMED_DRAGON_LV5) {
-    ActivateARMED_DRAGON_LV5Effect();
     return;
   }
   if (gMonEffect.id == ARMED_DRAGON_LV7) {
@@ -1403,8 +1388,6 @@ void MonsterActionMenu__Replacement(void) {
             gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX], OPPONENT_MONSTER_ROW);
       } else {
         TryCaptureGreatMajuGarzettTributeFromZone(
-            gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]);
-        TryCaptureMajuGarzettTributeFromZone(
             gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]);
         TryCaptureTheTyrantNeptuneTributeFromZone(
             gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]);

@@ -171,6 +171,9 @@ class TestGeneratedTables(unittest.TestCase):
             if name == "OPP_BATTLER_ORIGINAL_ATK_200":  # PG33: bit 34, a #define as well
                 self.assertIn("#define EFFECT_RULE_OPP_BATTLER_ORIGINAL_ATK_200 ((u64)1 << 34)", header)
                 continue
+            if name == "CANNOT_SWITCH_CONTROL":  # PG37: bit 35, a #define as well
+                self.assertIn("#define EFFECT_RULE_CANNOT_SWITCH_CONTROL ((u64)1 << 35)", header)
+                continue
             self.assertIn(f"EFFECT_RULE_{name} = 1 << ", header)
         assert_in_order(GEN.RULE_FLAG_NAMES, ["NO_TRAPS", "NO_SPELLS"])
 

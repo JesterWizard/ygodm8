@@ -17556,10 +17556,7 @@
         "pages": "The ATK of this card becomes equal to the combined original ATK of the 2 monsters you Tributed for the Tribute Summon of this card."
       },
       "effect_texts": {
-        "popup_1": [
-          "This card's ATK becomes the combined.",
-          "original ATK of its 2 Tributes."
-        ]
+        "popup_1": "The ATK of this card becomes equal to the combined original ATK of the 2 monsters you Tributed for the Tribute Summon of this card."
       }
     },
     {
@@ -17615,7 +17612,7 @@
       "attribute": "ATTRIBUTE_WATER",
       "type": "TYPE_SEA_SERPENT",
       "color": "EFFECT_CARD",
-      "monsterEffect": "MONSTER_EFFECT_LEVIA_DRAGON_DAEDALUS",
+      "monsterEffect": 0,
       "spellEffect": 2,
       "trapEffect": 0,
       "cost": 150,
@@ -17625,7 +17622,7 @@
         "pages": "You can send 1 face-up Umi you control to the GY; destroy all other cards on the field."
       },
       "effect_texts": {
-        "popup_1": "Revert Umi terrain to Arena, then destroy all other cards on the field."
+        "popup_1": "You can send 1 face-up Umi you control to the GY; destroy all other cards on the field."
       }
     },
     {

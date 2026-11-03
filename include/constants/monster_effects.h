@@ -138,7 +138,7 @@ enum {
   MONSTER_EFFECT_SPIRIT_CALLER,
   MONSTER_EFFECT_RYU_KISHIN_CLOWN,
   MONSTER_EFFECT_DARK_DUST_SPIRIT,
-  MONSTER_EFFECT_LEVIA_DRAGON_DAEDALUS,
+  MONSTER_EFFECT_UNUSED_LEVIA_DRAGON_DAEDALUS, /* PG37: converted to a skeleton row (slot kept) */
   MONSTER_EFFECT_BUBBLEMAN,
   MONSTER_EFFECT_HARPIES_PET_BABY_DRAGON,
   MONSTER_EFFECT_BLOWBACK_DRAGON,
@@ -216,8 +216,6 @@ extern void DestroyKarateManAtEndOfTurn(void);
 extern void ActivateSkullMarkLadyBugEffect(void);
 extern unsigned char CanActivateCannonSoldier(void);
 extern void ActivateCannonSoldierEffect(void);
-extern unsigned char CanActivateLeviaDragonDaedalus(void);
-extern void ActivateLeviaDragonDaedalusEffect(void);
 extern unsigned char CanActivateBLOWBACK_DRAGON(void);
 extern void ActivateBLOWBACK_DRAGONEffect(void);
 extern unsigned char CanActivateElementalHeroRampartBlaster(void);

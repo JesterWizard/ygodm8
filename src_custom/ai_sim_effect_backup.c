@@ -21,7 +21,6 @@ extern u8 gTourOfDoomPendingBlockFixed;
 extern u8 gGladiatorBeastBattlePhaseActive;
 extern u8 gDrawhandStandbyPending;
 extern u8 gJenisDeckMilledThisTurn[2];
-extern u8 gHorusPending;
 extern u8 gWindaSsUsed;
 extern u8 gHarpieOracleGyPending;
 extern u8 gHarpieOracleGyOptUsed;
@@ -41,7 +40,6 @@ extern u8 gLamiaHandZone;
 extern u8 gScoutsProtect;
 extern u8 gCrimsonLockFixed;
 extern u8 gCrimsonLockArmed;
-extern u8 gArmedDragonLv5Pending;
 extern u8 gLantronNoDamageDuelist;
 extern u16 gDoomLordReturnCardId;
 extern u8 gDoomLordReturnOppFixed;
@@ -179,6 +177,7 @@ extern u8 gEffectTimedGrantFilter[2];      /* PG30: SK_TIMED_GRANT filter index 
 extern u8 gEffectMarkCell[2][MAX_ZONES_IN_ROW];    /* PG32: Mask of Dispel marked cell + 1 per backrow Spell, effect_mark_target.c */
 extern u16 gEffectMarkCardId[2][MAX_ZONES_IN_ROW]; /* PG32: the card id each backrow Spell marked */
 extern u8 gEffectZoneLockCells[2][MAX_ZONES_IN_ROW][2]; /* PG32: Ground Collapse locked cells + 1, effect_zone_lock.c */
+extern u8 gEffectCellBattleKill[2][MAX_ZONES_IN_ROW]; /* PG37: battle kill this turn per fixed monster cell, effect_cell_battle_kill.c */
 extern u8 gHandLevelDeltaTurn[2];          /* PG33: Cost Down hand Level reduction per fixed duelist, effect_hand_level_delta.c */
 
 #define AI_SIM_SIZE_ZONE_COUNTERS          0xA
@@ -198,7 +197,6 @@ extern u8 gHandLevelDeltaTurn[2];          /* PG33: Cost Down hand Level reducti
 #define AI_SIM_SIZE_GLADIATOR_BATTLE       0x1
 #define AI_SIM_SIZE_DRAWHAND_PENDING       0x1
 #define AI_SIM_SIZE_JENIS_MILLED           0x2
-#define AI_SIM_SIZE_HORUS_PENDING          0x1
 #define AI_SIM_SIZE_WINDA_SS_USED          0x1
 #define AI_SIM_SIZE_HARPIE_ORACLE_PENDING  0x1
 #define AI_SIM_SIZE_HARPIE_ORACLE_OPT      0x1
@@ -217,7 +215,6 @@ extern u8 gHandLevelDeltaTurn[2];          /* PG33: Cost Down hand Level reducti
 #define AI_SIM_SIZE_SCOUTS_PROTECT             0x1
 #define AI_SIM_SIZE_CRIMSON_LOCK_FIXED         0x1
 #define AI_SIM_SIZE_CRIMSON_LOCK_ARMED         0x1
-#define AI_SIM_SIZE_ARMED_DRAGON_LV5_PENDING   0x1
 #define AI_SIM_SIZE_LANTRON_NO_DAMAGE          0x1
 #define AI_SIM_SIZE_DOOM_LORD_CARD_ID          0x2
 #define AI_SIM_SIZE_DOOM_LORD_OPP_FIXED        0x1
@@ -349,6 +346,7 @@ extern u8 gHandLevelDeltaTurn[2];          /* PG33: Cost Down hand Level reducti
 #define AI_SIM_SIZE_MARK_CARD_ID 0x14
 #define AI_SIM_SIZE_ZONE_LOCK_CELLS 0x14
 #define AI_SIM_SIZE_HAND_LEVEL_DELTA_TURN 0x2
+#define AI_SIM_SIZE_CELL_BATTLE_KILL 0xA
 
 static u8 *AiSimEffectBackupOut(u8 *cursor, const void *table, u32 size)
 {
@@ -391,7 +389,6 @@ void AiSimEffectBackup_Save(void)
   b = AiSimEffectBackupOut(b, &gGladiatorBeastBattlePhaseActive, AI_SIM_SIZE_GLADIATOR_BATTLE);
   b = AiSimEffectBackupOut(b, &gDrawhandStandbyPending, AI_SIM_SIZE_DRAWHAND_PENDING);
   b = AiSimEffectBackupOut(b, gJenisDeckMilledThisTurn, AI_SIM_SIZE_JENIS_MILLED);
-  b = AiSimEffectBackupOut(b, &gHorusPending, AI_SIM_SIZE_HORUS_PENDING);
   b = AiSimEffectBackupOut(b, &gWindaSsUsed, AI_SIM_SIZE_WINDA_SS_USED);
   b = AiSimEffectBackupOut(b, &gHarpieOracleGyPending, AI_SIM_SIZE_HARPIE_ORACLE_PENDING);
   b = AiSimEffectBackupOut(b, &gHarpieOracleGyOptUsed, AI_SIM_SIZE_HARPIE_ORACLE_OPT);
@@ -410,7 +407,6 @@ void AiSimEffectBackup_Save(void)
   b = AiSimEffectBackupOut(b, &gScoutsProtect, AI_SIM_SIZE_SCOUTS_PROTECT);
   b = AiSimEffectBackupOut(b, &gCrimsonLockFixed, AI_SIM_SIZE_CRIMSON_LOCK_FIXED);
   b = AiSimEffectBackupOut(b, &gCrimsonLockArmed, AI_SIM_SIZE_CRIMSON_LOCK_ARMED);
-  b = AiSimEffectBackupOut(b, &gArmedDragonLv5Pending, AI_SIM_SIZE_ARMED_DRAGON_LV5_PENDING);
   b = AiSimEffectBackupOut(b, &gLantronNoDamageDuelist, AI_SIM_SIZE_LANTRON_NO_DAMAGE);
   b = AiSimEffectBackupOut(b, &gDoomLordReturnCardId, AI_SIM_SIZE_DOOM_LORD_CARD_ID);
   b = AiSimEffectBackupOut(b, &gDoomLordReturnOppFixed, AI_SIM_SIZE_DOOM_LORD_OPP_FIXED);
@@ -542,6 +538,7 @@ void AiSimEffectBackup_Save(void)
   b = AiSimEffectBackupOut(b, gEffectMarkCardId, AI_SIM_SIZE_MARK_CARD_ID);
   b = AiSimEffectBackupOut(b, gEffectZoneLockCells, AI_SIM_SIZE_ZONE_LOCK_CELLS);
   b = AiSimEffectBackupOut(b, gHandLevelDeltaTurn, AI_SIM_SIZE_HAND_LEVEL_DELTA_TURN);
+  b = AiSimEffectBackupOut(b, gEffectCellBattleKill, AI_SIM_SIZE_CELL_BATTLE_KILL);
 }
 
 void AiSimEffectBackup_Restore(void)
@@ -565,7 +562,6 @@ void AiSimEffectBackup_Restore(void)
   b = AiSimEffectBackupIn(b, &gGladiatorBeastBattlePhaseActive, AI_SIM_SIZE_GLADIATOR_BATTLE);
   b = AiSimEffectBackupIn(b, &gDrawhandStandbyPending, AI_SIM_SIZE_DRAWHAND_PENDING);
   b = AiSimEffectBackupIn(b, gJenisDeckMilledThisTurn, AI_SIM_SIZE_JENIS_MILLED);
-  b = AiSimEffectBackupIn(b, &gHorusPending, AI_SIM_SIZE_HORUS_PENDING);
   b = AiSimEffectBackupIn(b, &gWindaSsUsed, AI_SIM_SIZE_WINDA_SS_USED);
   b = AiSimEffectBackupIn(b, &gHarpieOracleGyPending, AI_SIM_SIZE_HARPIE_ORACLE_PENDING);
   b = AiSimEffectBackupIn(b, &gHarpieOracleGyOptUsed, AI_SIM_SIZE_HARPIE_ORACLE_OPT);
@@ -584,7 +580,6 @@ void AiSimEffectBackup_Restore(void)
   b = AiSimEffectBackupIn(b, &gScoutsProtect, AI_SIM_SIZE_SCOUTS_PROTECT);
   b = AiSimEffectBackupIn(b, &gCrimsonLockFixed, AI_SIM_SIZE_CRIMSON_LOCK_FIXED);
   b = AiSimEffectBackupIn(b, &gCrimsonLockArmed, AI_SIM_SIZE_CRIMSON_LOCK_ARMED);
-  b = AiSimEffectBackupIn(b, &gArmedDragonLv5Pending, AI_SIM_SIZE_ARMED_DRAGON_LV5_PENDING);
   b = AiSimEffectBackupIn(b, &gLantronNoDamageDuelist, AI_SIM_SIZE_LANTRON_NO_DAMAGE);
   b = AiSimEffectBackupIn(b, &gDoomLordReturnCardId, AI_SIM_SIZE_DOOM_LORD_CARD_ID);
   b = AiSimEffectBackupIn(b, &gDoomLordReturnOppFixed, AI_SIM_SIZE_DOOM_LORD_OPP_FIXED);
@@ -716,4 +711,5 @@ void AiSimEffectBackup_Restore(void)
   b = AiSimEffectBackupIn(b, gEffectMarkCardId, AI_SIM_SIZE_MARK_CARD_ID);
   b = AiSimEffectBackupIn(b, gEffectZoneLockCells, AI_SIM_SIZE_ZONE_LOCK_CELLS);
   b = AiSimEffectBackupIn(b, gHandLevelDeltaTurn, AI_SIM_SIZE_HAND_LEVEL_DELTA_TURN);
+  b = AiSimEffectBackupIn(b, gEffectCellBattleKill, AI_SIM_SIZE_CELL_BATTLE_KILL);
 }

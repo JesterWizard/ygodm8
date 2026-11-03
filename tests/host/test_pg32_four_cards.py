@@ -224,10 +224,10 @@ class TestRemovedLegacy(unittest.TestCase):
                      "gCoffinSellerTriggeredLeaveMask"):
             with self.subTest(name=name):
                 self.assertNotIn(name, ram)
-        self.assertIn(".set AI_SIM_EFFECT_BACKUP_BYTES, 0x58A", ram)
+        self.assertIn(".set AI_SIM_EFFECT_BACKUP_BYTES, 0x592", ram)
 
     def test_ai_backup_size_and_new_entries(self):
-        self.assertIn("#define AI_SIM_EFFECT_BACKUP_BYTES 0x58A", read_text(AI_BACKUP_H))
+        self.assertIn("#define AI_SIM_EFFECT_BACKUP_BYTES 0x592", read_text(AI_BACKUP_H))
         backup = read_text(AI_BACKUP_C)
         self.assertIn("gEffectMarkCell", backup)
         self.assertIn("gEffectMarkCardId", backup)
@@ -245,7 +245,7 @@ class TestTallyTriageAndRecords(unittest.TestCase):
         for name in ("Ground Collapse", "Kaiser Colosseum", "Mask Of Dispel", "Coffin Seller"):
             with self.subTest(name=name):
                 self.assertFalse(any(f"`{name}`" in row for row in tally_rows(text)))
-        self.assertIn("- `778` effects", text)  # PG36: Blast removed (779 -> 778). PG35: Call of the Mummy removed (780 -> 779)
+        self.assertIn("- `774` effects", text)  # PG37: four rows removed (778 -> 774). PG36: Blast removed (779 -> 778). PG35: Call of the Mummy removed (780 -> 779)
 
     def test_triage_records_pg32(self):
         triage = {item["const"]: item for item in json.loads(read_text(TRIAGE))}

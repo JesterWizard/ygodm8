@@ -7,7 +7,6 @@
 #include "mask_of_restrict.h"
 #include "summon_tribute.h"
 #include "great_maju_garzett.h"
-#include "maju_garzett.h"
 #include "the_tyrant_neptune.h"
 #include "tribute_summon_marks.h"
 #include "elemental_hero_necroshade.h"
@@ -205,7 +204,6 @@ void sub_800E0D4__Replacement(void)
   RecordAiSummonTributeCount();
   RecordAiTributeSummonTributes();
   TryCaptureGreatMajuGarzettAiTribute();
-  TryCaptureMajuGarzettAiTribute();
   TryCaptureTheTyrantNeptuneAiTribute();
   sub_803FD14();
   {

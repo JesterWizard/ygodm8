@@ -28,7 +28,7 @@ static u8 IsSwappableMonsterAt(u8 fixedRow, u8 fixedCol)
   if (GetTypeGroup(zone->id) != TYPE_GROUP_MONSTER)
     return FALSE;
 
-  if (IsGodCard(zone->id) || IsImmuneToControlSwitch(zone->id))
+  if (IsGodCard(zone->id) || IsZoneImmuneToControlSwitch(zone))
     return FALSE;
 
   return TRUE;
@@ -69,7 +69,7 @@ static int LowestAtkMonInRowExceptGodCards(struct DuelCard **zonePtr)
       zonePtr++;
       continue;
     }
-    if (IsGodCard((*zonePtr)->id) || IsImmuneToControlSwitch((*zonePtr)->id)) {
+    if (IsGodCard((*zonePtr)->id) || IsZoneImmuneToControlSwitch(*zonePtr)) {
       zonePtr++;
       continue;
     }

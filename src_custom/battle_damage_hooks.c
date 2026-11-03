@@ -34,9 +34,7 @@
 #include "double_tool_c_and_d.h"
 #include "dragon_s_rage.h"
 #include "meteorain.h"
-#include "armed_dragon_lv5.h"
 #include "armed_dragon_lv7.h"
-#include "horus_end_phase.h"
 #include "destiny_hero_dusktopia.h"
 #include "aromage_marjoram.h"
 #include "aromage_jasmine.h"
@@ -554,9 +552,7 @@ void CheckGraveyardAndLoserFlags__Replacement(void) {
   ApplyElementalHeroBraveNeosBattleEffect();
   ApplyCrimsonBladerBattleEffect();
   ApplyHeliosDuoMegistusBattleDestroyPending();
-  ApplyArmedDragonLv5BattleDestroyPending();
   ApplyArmedDragonLv7BattleDestroyPending();
-  ApplyHorusBattleDestroyPending();
   ApplyGladiatorBeastBattledMarks();
   ApplyArmedNeosBattleDestroyGrant();
   ApplyEvilHeroInfernoWingBackfireBattleBurn();

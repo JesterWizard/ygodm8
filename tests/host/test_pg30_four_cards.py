@@ -181,8 +181,8 @@ class TestRemovedLegacy(unittest.TestCase):
         self.assertIn("gSuppressSentToGyEvent", ram)
 
     def test_ai_backup_size_and_entries(self):
-        self.assertIn("#define AI_SIM_EFFECT_BACKUP_BYTES 0x58A", read_text(AI_BACKUP_H))
-        self.assertIn(".set AI_SIM_EFFECT_BACKUP_BYTES, 0x58A", read_text(RAM_MAP))
+        self.assertIn("#define AI_SIM_EFFECT_BACKUP_BYTES 0x592", read_text(AI_BACKUP_H))
+        self.assertIn(".set AI_SIM_EFFECT_BACKUP_BYTES, 0x592", read_text(RAM_MAP))
         backup = read_text(AI_BACKUP_C)
         self.assertIn("gEffectTimedGrantRules, AI_SIM_SIZE_TIMED_GRANT_RULES", backup)
         self.assertIn("gEffectTimedGrantFilter, AI_SIM_SIZE_TIMED_GRANT_FILTER", backup)
@@ -206,7 +206,7 @@ class TestTallyTriageAndLayouts(unittest.TestCase):
         for name in ("Morale Boost", "Tornado Wall", "Charm Of Shabti"):
             self.assertNotIn(f"| `{name}` |", text)
         self.assertNotIn("| `trap_effects` | `Coffin Seller` |", text)  # PG32: converted, legacy row removed
-        self.assertIn("- `778` effects", text)  # PG36: Blast removed (779 -> 778). PG35: Call of the Mummy removed; PG31: four rows removed; PG32: four more (see test_pg32_four_cards)
+        self.assertIn("- `774` effects", text)  # PG37: four rows removed (778 -> 774). PG36: Blast removed (779 -> 778). PG35: Call of the Mummy removed; PG31: four rows removed; PG32: four more (see test_pg32_four_cards)
 
     def test_triage_records_pg30(self):
         triage = {item["const"]: item for item in json.loads(read_text(TRIAGE))}

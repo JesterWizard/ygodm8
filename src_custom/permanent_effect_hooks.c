@@ -8,7 +8,6 @@
 #include "pyramid_of_light.h"
 #include "elemental_hero_core.h"
 #include "great_maju_garzett.h"
-#include "maju_garzett.h"
 #include "the_tyrant_neptune.h"
 #include "the_tripper_mercury.h"
 #include "the_wicked_avatar.h"
@@ -165,11 +164,6 @@ static const PermanentEffectOverride sPermanentEffectOverrides[] __attribute__((
     .cardId = GREAT_MAJU_GARZETT,
     .shouldActivate = ShouldActivateGreatMajuGarzett,
     .activate = ActivateGreatMajuGarzett,
-  },
-  {
-    .cardId = MAJU_GARZETT,
-    .shouldActivate = ShouldActivateMajuGarzett,
-    .activate = ActivateMajuGarzett,
   },
   {
     .cardId = THE_TYRANT_NEPTUNE,

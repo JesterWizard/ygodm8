@@ -8695,6 +8695,63 @@
         "CALL_OF_THE_MUMMY"
       ],
       "note": "PG35; legacy spell_effects/call_of_the_mummy.c removed. The first activation no longer summons (the ignition does)."
+    },
+    {
+      "block": "SK_SEND_FIELD_CARD_TO_GY",
+      "batch": "PG37",
+      "encoding": "op EFFECT_SCRIPT_SK_SEND_FIELD_CARD_TO_GY (appended after SK_LEVEL_DELTA_HAND_TURN): a0 = EFFECT_WHO_SELF, a1 = EFFECT_STEP_OR_FIELD or 0, a2 = 1, s0 = FIELD_UMI or 0, the filter index; IGNITION only; SendFieldCardToGraveyard in effect_skeleton_ops.c",
+      "cards": [
+        "LEVIA_DRAGON_DAEDALUS"
+      ]
+    },
+    {
+      "block": "SK_DESTROY may_be_empty",
+      "batch": "PG37",
+      "encoding": "s0 = EFFECT_STEP_MAY_BE_EMPTY (0x10) on SK_DESTROY in an ACTIVATE or IGNITION entry: the gate passes with no target; the run goes on with NO_TARGET",
+      "cards": [
+        "LEVIA_DRAGON_DAEDALUS"
+      ]
+    },
+    {
+      "block": "FILTER atk_le_last (SK_DESTROY)",
+      "batch": "PG37",
+      "encoding": "flags2 EFFECT_FILTER2_ATK_LE_LAST (0x10): base ATK <= LAST CARD's base ATK (AtkLeLastHolds); the SK_DESTROY gate probes each hand monster as LAST CARD (AtkLeLastGateHolds)",
+      "cards": [
+        "ARMED_DRAGON_LV5"
+      ]
+    },
+    {
+      "block": "SK_DISCARD pick with filter",
+      "batch": "PG37",
+      "encoding": "a picked SELF discard of one card (count 1) takes a filter: FilterHandCandidates; the AI takes the highest-ATK matching monster (HighestAtkMonsterCandidate)",
+      "cards": [
+        "ARMED_DRAGON_LV5"
+      ]
+    },
+    {
+      "block": "WHILE self_battle_killed_this_turn",
+      "batch": "PG37",
+      "encoding": "while key self_battle_killed_this_turn -> EFFECT_WHILE_BATTLE_KILLED_THIS_TURN (after MARKED_GONE); EffectCellBattleKill_Get(ownerZone); RAM gEffectCellBattleKill[2][5] (0xA), set by the ON_BATTLE_DESTROYS event, cleared after the turn-standby event",
+      "cards": [
+        "ARMED_DRAGON_LV5",
+        "HORUS_THE_BLACK_FLAME_DRAGON_LV4"
+      ]
+    },
+    {
+      "block": "RULE CANNOT_SWITCH_CONTROL",
+      "batch": "PG37",
+      "encoding": "#define EFFECT_RULE_CANNOT_SWITCH_CONTROL ((u64)1 << 35) (self zone flag); IsZoneImmuneToControlSwitch and RowHasControlSwitchableMonster in src_custom/card_passives/mataza_the_zapper.c",
+      "cards": [
+        "HORUS_THE_BLACK_FLAME_DRAGON_LV4"
+      ]
+    },
+    {
+      "block": "SK_STAT_DELTA set_to TRIBUTED_ORIGINAL_ATK_SUM",
+      "batch": "PG37",
+      "encoding": "set_to {\"from\": \"TRIBUTED_ORIGINAL_ATK_SUM\"} in a LASTING this_card ATK change of an ON_SUMMON TRIBUTE entry: a2 = EFFECT_STAT_DELTA_SET_TO | EFFECT_STAT_DELTA_TRIBUTE_SUM (0x01), s0 = 1 placeholder; StatDeltaTotal = the tribute record's printed ATK sum minus the source's printed ATK",
+      "cards": [
+        "MAJU_GARZETT"
+      ]
     }
   ]
 }

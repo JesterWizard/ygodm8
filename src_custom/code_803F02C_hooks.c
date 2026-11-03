@@ -30,11 +30,11 @@
 #include "duel_attack_restrictions.h"
 #include "effect.h"
 #include "effect_skeleton.h"
+#include "effect_cell_battle_kill.h"
 #include "yowie.h"
 #include "effect_skip_draw.h"
 #include "effect_name_lock.h"
 #include "great_maju_garzett.h"
-#include "maju_garzett.h"
 #include "the_tyrant_neptune.h"
 #include "the_grand_jupiter.h"
 #include "the_wicked_avatar.h"
@@ -410,7 +410,6 @@ void TourOfDoom_ResetDuelState(void);
 void AiDecision_ResetDuelState(void);
 void DuelHelpers_ResetDuelState(void);
 void DestinyHeroDrawhand_ResetDuelState(void);
-void HorusEndPhase_ResetDuelState(void);
 void ChaosCommandMagician_ResetDuelState(void);
 void DrainingShield_ResetDuelState(void);
 void CallOfTheHaunted_ResetDuelState(void);
@@ -419,7 +418,6 @@ void ReptilianneLamia_ResetDuelState(void);
 void AmazonessScouts_ResetDuelState(void);
 void CrimsonBlader_ResetDuelState(void);
 void WeissLightsworn_ResetDuelState(void);
-void ArmedDragonLv5_ResetDuelState(void);
 void MorphtronicLantron_ResetDuelState(void);
 void DestinyHeroDoomLordStandby_ResetDuelState(void);
 void DestinyHeroDreamer_ResetDuelState(void);
@@ -500,6 +498,7 @@ void InitBoard__Replacement(void) {
   EffectSkeleton_ResetControlReturns();
   EffectCounters_ResetAll();
   EffectSpecialSummon_ResetAll();
+  EffectCellBattleKill_ResetAll();
   EffectTurnStages_ResetAll();
   EffectBind_ResetAll();
   EffectTimedLocks_ResetAll();
@@ -575,7 +574,6 @@ void InitBoard__Replacement(void) {
   AiDecision_ResetDuelState();
   DuelHelpers_ResetDuelState();
   DestinyHeroDrawhand_ResetDuelState();
-  HorusEndPhase_ResetDuelState();
   ElShaddollWinda_ClearTurnState();
   HarpieOracle_ClearOnTurnBoundary();
   HarpieLadyElegance_ClearOnTurnBoundary();
@@ -587,7 +585,6 @@ void InitBoard__Replacement(void) {
   AmazonessScouts_ResetDuelState();
   CrimsonBlader_ResetDuelState();
   WeissLightsworn_ResetDuelState();
-  ArmedDragonLv5_ResetDuelState();
   MorphtronicLantron_ResetDuelState();
   DestinyHeroDoomLordStandby_ResetDuelState();
   DestinyHeroDreamer_ResetDuelState();
@@ -928,7 +925,6 @@ void ClearZone__Replacement(struct DuelCard *zone) {
   zone->willChangeSides = 0;
   ElementalHeroNeosAlius_ClearZone(zone);
   ClearGreatMajuGarzettBoardStatsForZone(zone);
-  ClearMajuGarzettBoardStatsForZone(zone);
   ClearTheTyrantNeptuneBoardStatsForZone(zone);
   ClearChimeratechOverdragonBoardStatsForZone(zone);
   EvilHeroDarkGaia_ClearBoardStatsForZone(zone);

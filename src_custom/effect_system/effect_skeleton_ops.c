@@ -19,6 +19,10 @@
 #include "effect_countdown.h"
 #include "effect_scripts.h"
 #include "effect_skeleton.h"
+#include "custom_field_spell.h"
+#include "summon_tribute.h"
+
+void SetDuelFieldGfx(u8 field);
 #include "effect_atk_def_swap.h"
 #include "effect_hand_level_delta.h"
 #include "field_barrier.h"
@@ -244,7 +248,7 @@ static u8 IsCardActingOp(u8 op)
   return op == EFFECT_SCRIPT_SK_DESTROY || op == EFFECT_SCRIPT_SK_RETURN_TO_HAND || op == EFFECT_SCRIPT_SK_BANISH
       || op == EFFECT_SCRIPT_SK_DISCARD || op == EFFECT_SCRIPT_SK_TRIBUTE || op == EFFECT_SCRIPT_SK_SEND_SELF_TO_GY
       || op == EFFECT_SCRIPT_SK_RETURN_TO_DECK || op == EFFECT_SCRIPT_SK_BANISH_SELF_FROM_GY
-      || op == EFFECT_SCRIPT_SK_DISCARD_SELF;
+      || op == EFFECT_SCRIPT_SK_DISCARD_SELF || op == EFFECT_SCRIPT_SK_SEND_FIELD_CARD_TO_GY;
 }
 
 /* A step records its first card it acts on (run->last->stepRecorded keeps the later ones out). A step that acts on
@@ -289,6 +293,8 @@ static u8 TakeUntil(const struct EffectScriptStep *step)
 }
 
 /* One card slot (zone may be NULL for deck / graveyard entries) against a filter. */
+static u8 AtkLeLastHolds(u16 cardId, const struct EffectRunCtx *run); /* PG37, defined with the LAST CARD filters */
+static u8 AtkLeLastGateHolds(const struct EffectScriptStep *step, const struct EffectRunCtx *run);
 static u8 SlotMatches(u16 cardId, const struct DuelCard *zone, u8 filter,
                       const struct EffectRunCtx *run, u8 flags)
 {
@@ -301,7 +307,8 @@ static u8 SlotMatches(u16 cardId, const struct DuelCard *zone, u8 filter,
   if ((flags & SK_FLAG_SKIP_GODS) && IsGodCard(cardId))
     return FALSE;
   if ((flags & SK_FLAG_CONTROL_SWITCHABLE)
-      && (GetTypeGroup(cardId) != TYPE_GROUP_MONSTER || IsImmuneToControlSwitch(cardId)))
+      && (GetTypeGroup(cardId) != TYPE_GROUP_MONSTER || IsImmuneToControlSwitch(cardId)
+          || IsZoneImmuneToControlSwitch((struct DuelCard *)zone)))
     return FALSE;
   if ((flags & SK_FLAG_SPELL_TARGETABLE) && zone != NULL
       && !Duel_SpellMayTargetMonsterZone((struct DuelCard *)zone))
@@ -1502,6 +1509,39 @@ static u8 HandCandidates(u8 turnDuelist, struct DuelCard **out)
   return n;
 }
 
+/* PG37: the hand candidates that match a picked discard's filter (in place; returns the new count). */
+static u8 FilterHandCandidates(struct DuelCard **candidates, u8 n, const struct EffectScriptStep *step,
+                              const struct EffectRunCtx *run)
+{
+  u8 kept = 0;
+  u8 i;
+
+  for (i = 0; i < n; i++) {
+    if (SlotMatches(candidates[i]->id, candidates[i], step->filter, run, 0))
+      candidates[kept++] = candidates[i];
+  }
+  return kept;
+}
+
+/* PG37: the automatic pick of a filtered discard: the monster of highest base ATK, else the first candidate (the legacy AI
+ * discarded the highest-ATK monster of the matches for Armed Dragon LV5). */
+static struct DuelCard *HighestAtkMonsterCandidate(struct DuelCard **candidates, u8 n)
+{
+  struct DuelCard *best = NULL;
+  u16 bestAtk = 0;
+  u8 i;
+
+  for (i = 0; i < n; i++) {
+    if (GetTypeGroup(candidates[i]->id) != TYPE_GROUP_MONSTER)
+      continue;
+    if (best == NULL || gCardData_NEW[candidates[i]->id].atk > bestAtk) {
+      best = candidates[i];
+      bestAtk = gCardData_NEW[candidates[i]->id].atk;
+    }
+  }
+  return best != NULL ? best : (n > 0 ? candidates[0] : NULL);
+}
+
 /* The automatic discard (AI, opponent's turn, AI simulation): the first non-monster by column. With only monsters in
  * hand, the one of lowest base ATK (card data), the lowest column on a tie. NULL for an empty hand. */
 static struct DuelCard *AutoDiscardZone(u8 turnDuelist)
@@ -1624,6 +1664,9 @@ static enum DuelActionResult DiscardPick(const struct EffectScriptStep *step,
 
   target = WhoDuelistAt(step->a0, 0, run->controller);
   n = HandCandidates(target, candidates);
+  /* PG37 (Armed Dragon LV5): a picked SELF discard may take a filter; only the matching hand cards are candidates. */
+  if (step->filter != 0 && step->a0 == EFFECT_WHO_SELF)
+    n = FilterHandCandidates(candidates, n, step, run);
   if (n == 0)
     return DUEL_ACTION_NO_TARGET;
 
@@ -1642,6 +1685,8 @@ static enum DuelActionResult DiscardPick(const struct EffectScriptStep *step,
     zone = EffectSkeleton_PlayerPickHandCard(candidates, n);
     if (zone == NULL)
       return IsDuelOver() == TRUE ? DUEL_ACTION_DUEL_OVER : DUEL_ACTION_CANCELLED;
+  } else if (step->filter != 0 && step->a0 == EFFECT_WHO_SELF) {
+    zone = HighestAtkMonsterCandidate(candidates, n);
   } else {
     zone = AutoDiscardZone(run->controller);
   }
@@ -1781,6 +1826,77 @@ static enum DuelActionResult SendSelfToGraveyard(const struct EffectRunCtx *run)
   if (result == DUEL_ACTION_OK)
     NotePriorMoved(run, run->controller);
   return result;
+}
+
+/* ---- PG37 SK_SEND_FIELD_CARD_TO_GY (Levia-Dragon - Daedalus, an IGNITION cost) ------------------------------------------ */
+
+/* The first face-up card the controller controls (a monster or Spell & Trap zone) that matches the step's filter. */
+static struct DuelCard *FaceUpFieldCardMatching(const struct EffectScriptStep *step, const struct EffectRunCtx *run)
+{
+  struct SkPick picks[SK_MAX_PICKS];
+  u8 n;
+  u8 i;
+
+  n = BuildPicks(run->controller, EFFECT_ZONE_FIELD, picks);
+  for (i = 0; i < n; i++) {
+    if (SlotMatches(picks[i].zone->id, picks[i].zone, step->filter, run, SK_FLAG_FACE_UP | SK_FLAG_SKIP_GODS))
+      return picks[i].zone;
+  }
+  return NULL;
+}
+
+/* or_field (EFFECT_STEP_OR_FIELD): the field is the one the step may stand in for (s0). */
+static u8 OrFieldPays(const struct EffectScriptStep *step)
+{
+  return (step->a1 & EFFECT_STEP_OR_FIELD) != 0 && gDuel.field == (u8)step->s0;
+}
+
+/* The legacy Umi cost revert (levia_dragon_daedalus.c ResetFieldToArenaAfterUmiCost): the Umi field goes back to the Arena. */
+static void RevertFieldToArenaForCost(void)
+{
+  RevertCustomFieldToArena();
+
+  if (gDuel.field == FIELD_ARENA)
+    return;
+
+  gDuel.field = FIELD_ARENA;
+
+  if (!gHideEffectText)
+    SetDuelFieldGfx(gDuel.field);
+
+  EffectEvent_EmitSimple(EFFECT_EVENT_ON_FIELD_CHANGE, CARD_NONE, NULL);
+}
+
+/* The cost gate: a matching face-up card, or (or_field) the Umi field itself. */
+static u8 SendFieldCardGateHolds(const struct EffectScriptStep *step, const struct EffectRunCtx *run)
+{
+  if (!IsValidTurnDuelist(run->controller))
+    return FALSE;
+  if (FaceUpFieldCardMatching(step, run) != NULL)
+    return TRUE;
+  return OrFieldPays(step);
+}
+
+/* SK_SEND_FIELD_CARD_TO_GY: sends the first matching face-up card the controller controls to its Graveyard (a cost; the card is
+ * noted as LAST CARD). An or_field Umi with no matching card is paid by reverting the Umi field instead. A send of the card with
+ * the Umi field up reverts the field too (the legacy Umi cost did both). */
+static enum DuelActionResult SendFieldCardToGraveyard(const struct EffectScriptStep *step, const struct EffectRunCtx *run)
+{
+  struct DuelCard *zone = FaceUpFieldCardMatching(step, run);
+  u8 umiField = OrFieldPays(step);
+
+  if (zone != NULL) {
+    if (SendZoneToGraveyardNoting(zone, run->controller, run, TRUE) != DUEL_ACTION_OK)
+      return DUEL_ACTION_NO_TARGET;
+    if (umiField)
+      RevertFieldToArenaForCost();
+    return DUEL_ACTION_OK;
+  }
+  if (umiField) {
+    RevertFieldToArenaForCost();
+    return DUEL_ACTION_OK;
+  }
+  return DUEL_ACTION_NO_TARGET;
 }
 
 /* SK_BANISH_SELF_FROM_GY (GY_IGNITION cost): the owning card is still at the Graveyard index the guard found (run->gyFixed /
@@ -3177,6 +3293,21 @@ static struct DuelCard *StatDeltaSourceMonster(const struct EffectRunCtx *run)
 
 /* The amount of one change: s0, times the count of the PER zone (SCAN only, counted when the scan runs). PER_FACE_UP counts
  * face-up cards only. */
+/* PG37 (Maju Garzett): the sum of the printed (original) ATK of the monsters the Tribute Summon paid (the tribute record). */
+static s32 TributeSummonOriginalAtkSum(void)
+{
+  s32 sum = 0;
+  u8 i;
+
+  for (i = 0; i < TRIBUTE_SUMMON_RECORD_MAX; i++) {
+    u16 cardId = TributeSummonRecord_CardId(i);
+
+    if (cardId != CARD_NONE && cardId < NUM_TOTAL_CARDS)
+      sum += (s32)gCardData_NEW[cardId].atk;
+  }
+  return sum;
+}
+
 static s32 StatDeltaTotal(const struct EffectScriptStep *step, const struct EffectRunCtx *run)
 {
   s32 total = step->s0;
@@ -3186,6 +3317,13 @@ static s32 StatDeltaTotal(const struct EffectScriptStep *step, const struct Effe
   u8 flags = (step->a2 & EFFECT_STAT_DELTA_PER_FACE_UP) ? SK_FLAG_FACE_UP : 0;
   u8 n;
   u8 i;
+
+  /* PG37 (Maju Garzett): set_to the tribute ATK sum is a change of the source: the sum minus its printed ATK. */
+  if ((step->a2 & EFFECT_STAT_DELTA_SET_TO) && (step->a2 & EFFECT_STAT_DELTA_TRIBUTE_SUM)) {
+    if (run->source == NULL || run->source->id >= NUM_TOTAL_CARDS)
+      return 0;
+    return TributeSummonOriginalAtkSum() - (s32)gCardData_NEW[run->source->id].atk;
+  }
 
   /* PG21: "amount": {"from": "DIE"} (a2 EFFECT_STAT_DELTA_AMOUNT_DIE): s0 (sign * mul) times the run's die result. */
   if (step->a2 & EFFECT_STAT_DELTA_AMOUNT_DIE)
@@ -3304,6 +3442,8 @@ static enum DuelActionResult StatDeltaOp(const struct EffectScriptStep *step, co
 
   if (stat == 0 || step->s0 == 0 || step->s0 < -EFFECT_STAT_DELTA_AMOUNT_MAX || step->s0 > EFFECT_STAT_DELTA_AMOUNT_MAX)
     return DUEL_ACTION_INVALID;
+  if ((step->a2 & EFFECT_STAT_DELTA_TRIBUTE_SUM) && !(step->a2 & EFFECT_STAT_DELTA_SET_TO))
+    return DUEL_ACTION_INVALID;
   if (lasting && untilEot)
     return DUEL_ACTION_INVALID;
   if (perCount && oneShot)
@@ -3334,7 +3474,7 @@ static enum DuelActionResult StatDeltaOp(const struct EffectScriptStep *step, co
   } else if (thisCard) {
     zone = StatDeltaSourceMonster(run);
     if (zone != NULL) {
-      if (step->a2 & EFFECT_STAT_DELTA_SET_TO)
+      if ((step->a2 & EFFECT_STAT_DELTA_SET_TO) && !(step->a2 & EFFECT_STAT_DELTA_TRIBUTE_SUM))
         StatDeltaSetTo(zone, step);
       else
         StatDeltaApplyTo(zone, step, total);
@@ -4236,6 +4376,13 @@ u8 EffectSkeleton_StepHasTargetAfter(const struct EffectScriptStep *step, const 
   case EFFECT_SCRIPT_SK_DESTROY:
     if (plain.a0 > EFFECT_WHO_BOTH || plain.a1 > EFFECT_ZONE_FIELD)
       return FALSE;
+    /* PG37 may_be_empty (Levia-Dragon - Daedalus): the row fires with no target (the destroy of the field may match nothing). */
+    if (plain.s0 & EFFECT_STEP_MAY_BE_EMPTY)
+      return TRUE;
+    /* PG37 atk_le_last: no LAST CARD in the gate, so the pairing of the discard and the destroy is probed (AtkLeLastGateHolds). */
+    if (EffectFilter_Get(plain.filter) != NULL && (EffectFilter_Get(plain.filter)->flags2 & EFFECT_FILTER2_ATK_LE_LAST) != 0
+        && (run->last == NULL || run->last->cardId == CARD_NONE))
+      return AtkLeLastGateHolds(&plain, run);
     return CountTargetsForWho(&plain, run, plain.a1, SK_FLAG_SKIP_GODS) > 0;
   case EFFECT_SCRIPT_SK_RETURN_TO_HAND:
     if (plain.a0 > EFFECT_WHO_BOTH || plain.a1 > EFFECT_ZONE_SPELL_TRAP)
@@ -4316,7 +4463,8 @@ u8 EffectSkeleton_StepHasTargetAfter(const struct EffectScriptStep *step, const 
     if (wantsPick) {
       if (plain.a0 != EFFECT_WHO_SELF && plain.a0 != EFFECT_WHO_OPP)
         return FALSE;
-      return CountHandGateTargets(plain.a0, 0, run, 0) >= plain.a2;
+      /* PG37: a picked SELF discard counts the hand cards its filter matches (the candidates of DiscardPick). */
+      return CountHandGateTargets(plain.a0, plain.a0 == EFFECT_WHO_SELF ? plain.filter : 0, run, 0) >= plain.a2;
     }
     if (plain.a0 > EFFECT_WHO_BOTH)
       return FALSE;
@@ -4332,6 +4480,8 @@ u8 EffectSkeleton_StepHasTargetAfter(const struct EffectScriptStep *step, const 
         >= (plain.a2 == 0 ? 1 : plain.a2);
   case EFFECT_SCRIPT_SK_SEND_SELF_TO_GY:
     return SourceOnField(run);
+  case EFFECT_SCRIPT_SK_SEND_FIELD_CARD_TO_GY:
+    return SendFieldCardGateHolds(&plain, run);
   case EFFECT_SCRIPT_SK_REQUIRE:
     return RequireHolds(&plain, run);
   case EFFECT_SCRIPT_SK_BIND:
@@ -4904,6 +5054,9 @@ u8 EffectSkeleton_IsSkeletonOp(u8 op)
   /* PG33 (Cost Down). */
   if (op == EFFECT_SCRIPT_SK_LEVEL_DELTA_HAND_TURN)
     return TRUE;
+  /* PG37 (Levia-Dragon - Daedalus). */
+  if (op == EFFECT_SCRIPT_SK_SEND_FIELD_CARD_TO_GY)
+    return TRUE;
   /* PG29 (appended after SK_NOTE_BATTLE_KILL). */
   if (op == EFFECT_SCRIPT_SK_DECK_TO_TOP || op == EFFECT_SCRIPT_SK_SWAP_ATK_DEF)
     return TRUE;
@@ -5113,6 +5266,8 @@ static enum DuelActionResult RunStepBody(const struct EffectScriptStep *step, co
     return TributeCount(step, run, askPlayer);
   case EFFECT_SCRIPT_SK_SEND_SELF_TO_GY:
     return SendSelfToGraveyard(run);
+  case EFFECT_SCRIPT_SK_SEND_FIELD_CARD_TO_GY:
+    return SendFieldCardToGraveyard(step, run);
   case EFFECT_SCRIPT_SK_REQUIRE:
     /* Gate only: EffectSkeleton_StepHasTarget checks it before any step runs. */
     return DUEL_ACTION_OK;
@@ -5218,6 +5373,41 @@ static u8 IsNormalSummonableCard(u16 cardId)
   if (gCardInfo.color != COLOR_NORMAL && gCardInfo.color != COLOR_EFFECT)
     return FALSE;
   return !CardRequiresSpecialSummonOnly(cardId);
+}
+
+/* PG37 "atk_le_last" (Armed Dragon LV5): the card is a monster whose base ATK is at or below LAST CARD's base ATK (a monster LAST
+ * CARD). No monster LAST CARD: FALSE. The base ATK is the card data, as the legacy destroy read it. */
+static u8 AtkLeLastHolds(u16 cardId, const struct EffectRunCtx *run)
+{
+  if (run == NULL || run->last == NULL || run->last->cardId == CARD_NONE || !run->last->isMonster)
+    return FALSE;
+  if (GetTypeGroup(cardId) != TYPE_GROUP_MONSTER)
+    return FALSE;
+  return gCardData_NEW[cardId].atk <= run->last->atk;
+}
+
+/* PG37 atk_le_last gate (SK_DESTROY, no LAST CARD yet): the gate holds when some monster in the controller's hand, taken as the
+ * LAST CARD of the discard before it, has a target of the rest of the filter. One probe run per hand monster. */
+static u8 AtkLeLastGateHolds(const struct EffectScriptStep *step, const struct EffectRunCtx *run)
+{
+  u8 col;
+
+  if (!IsValidTurnDuelist(run->controller))
+    return FALSE;
+  for (col = 0; col < ExpandedHand_MaxSlots(); col++) {
+    struct DuelCard *zone = ExpandedHand_ZoneAtHandRow(gTurnHands[run->controller], col);
+    struct EffectRunCtx probe;
+    struct EffectLastCard fake;
+
+    if (zone == NULL || zone->id == CARD_NONE || GetTypeGroup(zone->id) != TYPE_GROUP_MONSTER)
+      continue;
+    probe = *run;
+    EffectLastCard_Set(&fake, zone->id, FixedOf(run->controller));
+    probe.last = &fake;
+    if (CountTargetsForWho(step, &probe, EFFECT_ZONE_MONSTERS, SK_FLAG_SKIP_GODS) > 0)
+      return TRUE;
+  }
+  return FALSE;
 }
 
 /* PG25 "level_rel_last": the card is a monster whose base Level is LAST CARD's base Level + levelRel. No monster LAST CARD: FALSE. */
@@ -5358,6 +5548,8 @@ u8 EffectFilter_MatchCard(u8 filterIndex, u16 cardId, const struct DuelCard *zon
   if ((filter->flags & EFFECT_FILTER_NORMAL_SUMMONABLE) && !IsNormalSummonableCard(cardId))
     return FALSE;
   if ((filter->flags2 & EFFECT_FILTER2_LEVEL_REL_LAST) && !LevelRelLastHolds(filter, cardId, run))
+    return FALSE;
+  if ((filter->flags2 & EFFECT_FILTER2_ATK_LE_LAST) && !AtkLeLastHolds(cardId, run))
     return FALSE;
   if ((filter->flags2 & EFFECT_FILTER2_DECK_LEVEL_REL) && !DeckHoldsWithLast(filter->subFilter, cardId, run))
     return FALSE;

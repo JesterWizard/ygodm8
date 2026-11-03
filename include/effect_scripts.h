@@ -245,7 +245,10 @@ enum EffectScriptStepOp {
   EFFECT_SCRIPT_SK_LOCK_ZONES,
   /* PG33 (Cost Down, ACTIVATE, SPELL): the controller's monsters in hand get a Level reduction (a2) for the rest of the turn
    * (effect_hand_level_delta.c, LevelDeltaHandTurnOp). Appended after SK_LOCK_ZONES. */
-  EFFECT_SCRIPT_SK_LEVEL_DELTA_HAND_TURN
+  EFFECT_SCRIPT_SK_LEVEL_DELTA_HAND_TURN,
+  /* PG37 (Levia-Dragon - Daedalus, an IGNITION cost): send one face-up card the controller controls (a monster or Spell & Trap,
+   * filter) to the Graveyard. Appended after SK_LEVEL_DELTA_HAND_TURN (effect_skeleton_ops.c SendFieldCardToGraveyard). */
+  EFFECT_SCRIPT_SK_SEND_FIELD_CARD_TO_GY
 };
 
 /* card.h enum ordinals remapped by card_enums.h for FISH/REPTILE — use for wipes. */
