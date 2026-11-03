@@ -425,3 +425,9 @@ static const u8 sShot_Title_PG40MsLowLp[] APPEND_RODATA = "PG40 MS LP gate: 900 
 static const u8 sShot_Title_PG40MsDirectControl[] APPEND_RODATA = "PG40 MS control: Gaia attacks directly";
 
 static const u8 sShot_Title_PG40MsTurn2[] APPEND_RODATA = "PG40 MS turn 2: Gaia cannot attack directly";
+
+static const u8 sShot_Title_PG41ExAi[] APPEND_RODATA = "PG41 AI Exchange: AI activates it";
+static const u8 sShot_Title_PG41ExAiControl[] APPEND_RODATA = "PG41 AI Exchange control: no card";
+
+static const u8 sShot_Title_PG41CothTiming[] APPEND_RODATA = "PG41 legacy CotH: response to AI attack";
+static const u8 sShot_Title_PG41CothTimingControl[] APPEND_RODATA = "PG41 CotH timing control: no Call";

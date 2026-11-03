@@ -1562,9 +1562,9 @@
   {
     "const": "CALL_OF_THE_HAUNTED",
     "status": "DEFERRED",
-    "batch": "PG39",
+    "batch": "PG41",
     "commit": null,
-    "missing": "Not converted (PG39, kept as legacy). The legacy is an automatic activation at the opponent's turn start (continuous_trap_turn_start.c, duel_main_hooks.c): it revives the Graveyard monster, destroys the trap, and links the monster through NoteCallOfTheHauntedRevivedMonster; the AI attack hooks (resimulate, attack toll, direct-attack redirect in ai_attack_hooks.c and embodiment_of_apophis_hooks.c) depend on that. The approved text is a continuous trap activated by targeting a Graveyard monster, with a leave-field link and a destroyed-monster link. Its activation would be a manual Trap (TRAP_MANUAL_ACTIVATE, whose AI support is pending, TMA2), so the AI would lose the card's use. Legacy stays.",
+    "missing": "Not converted (PG39, re-checked in PG41, kept as legacy). PG41 converts the activation to a manual Trap in the approved design: the AI part is proven (the AI activates a Set manual Trap, PG41 layouts 301/302), so the old AI-support reason is stale. The blocker is timing: the legacy Call answers an opponent monster in the trap window (IsTrapTriggered, TRAP_CALL_OF_THE_HAUNTED, trap_effect_hooks.c), and a manual Trap never opens a trap window (ACTIVATION_EVENT_TRIGGER). Converting would drop that response, which is worse than the legacy, so the card stays legacy. The legacy also runs an automatic turn-start flip (continuous_trap_turn_start.c, duel_main_hooks.c) with the revival and the NoteCallOfTheHauntedRevivedMonster link, and the AI attack hooks (resimulate, attack toll, direct-attack redirect in ai_attack_hooks.c and embodiment_of_apophis_hooks.c) depend on that. The approved leave-field and destroyed links are not in the legacy either. Legacy stays.",
     "deviation": null
   },
   {

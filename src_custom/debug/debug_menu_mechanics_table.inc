@@ -651,3 +651,13 @@
 
   MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG40MsTurn2, DUELIST_TRISTAN_092,
                            sShot_Title_PG40MsTurn2, NULL, NULL, CARD_NONE)
+
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG41ExAi, DUELIST_TRISTAN_092,
+                           sShot_Title_PG41ExAi, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG41ExAiControl, DUELIST_TRISTAN_092,
+                           sShot_Title_PG41ExAiControl, NULL, NULL, CARD_NONE)
+
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG41CothTiming, DUELIST_TRISTAN_092,
+                           sShot_Title_PG41CothTiming, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG41CothTimingControl, DUELIST_TRISTAN_092,
+                           sShot_Title_PG41CothTimingControl, NULL, NULL, CARD_NONE)

@@ -150,6 +150,12 @@ class TestLayouts(unittest.TestCase):
             "PG38CedLockControl",
             "PG38GilasaurusAiPrompt",
             "PG38GyProbeMezuki",
+            # PG41: the AI Exchange of the Spirit layouts (301, 302) and the legacy Call of the Haunted probe (303, 304) set the
+            # AI's or your Deck top to Blue-Eyes Ultimate Dragon (a quiet AI turn).
+            "PG41ExAi",
+            "PG41ExAiControl",
+            "PG41CothTiming",
+            "PG41CothTimingControl",
             # PG28: Reasoning sets its own hand (Reasoning, Dark Magician, Monster Reborn) and Deck tops for the excavate
             "PG28Reasoning",
             "PG28ReasoningAiActs",

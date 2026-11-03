@@ -660,7 +660,7 @@
         "ACTIVATION_EVENT_TRIGGER",
         "SPECIAL_SUMMON_OPTIONS"
       ],
-      "detail": "Trap window on opp monster effect; Attack Position summon"
+      "detail": "Trap window on opp monster effect; Attack Position summon. PG41: still deferred; a manual Trap (TRAP_MANUAL_ACTIVATE) never opens a trap window, so ACTIVATION_EVENT_TRIGGER stays open"
     },
     {
       "cardId": "CANNONBALL_SPEAR_SHELLFISH",

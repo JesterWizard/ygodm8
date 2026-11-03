@@ -161,8 +161,9 @@ class Pg39CardTextAndRecords(unittest.TestCase):
         for const in ("SCAPEGOAT", "CALL_OF_THE_HAUNTED"):
             row = _triage(const)
             self.assertEqual(row["status"], "DEFERRED", const)
-            self.assertEqual(row["batch"], "PG39", const)
-            self.assertIn("PG39", row["missing"])
+            # PG41 re-checked Call of the Haunted (batch PG41); Scapegoat stays PG39.
+            self.assertEqual(row["batch"], "PG41" if const == "CALL_OF_THE_HAUNTED" else "PG39", const)
+            self.assertIn("PG39" if const == "SCAPEGOAT" else "PG41", row["missing"])
 
     def test_missing_blocks_built_records(self):
         built = json.loads(_read(MISSING))["built"]
@@ -195,7 +196,7 @@ class Pg39Layouts(unittest.TestCase):
             self.assertIn("sScreenshotLayout_" + name + " APPEND_RODATA", layouts)
             self.assertIn("extern const struct TimedDuelLayout sScreenshotLayout_" + name + ";", header)
             self.assertIn("sScreenshotLayout_" + name + ",", table)
-        self.assertEqual(len(re.findall(r"MECHANICS_TUTORIAL_ENTRY\(", table)), 300)  # PG40 appends layouts 294 to 300
+        self.assertEqual(len(re.findall(r"MECHANICS_TUTORIAL_ENTRY\(", table)), 304)  # PG40 appends layouts 294 to 300, PG41 301 to 304
 
 
 if __name__ == "__main__":
