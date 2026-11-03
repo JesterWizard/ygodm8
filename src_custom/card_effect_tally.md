@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `763` effects
+- `761` effects
 
 ## Tally
 
@@ -176,7 +176,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Divine Serpent Geh` | `src_custom/activated_effects/divine_serpent_geh.c` |
 | `spell_effects` | `Doctor D` | `src_custom/spell_effects/doctor_d.c` |
 | `trap_effects` | `Doppelganger` | `src_custom/trap_effects/doppelganger.c` |
-| `spell_effects` | `Double Spell` | `src_custom/spell_effects/double_spell.c` |
 | `trap_effects` | `Dragon S Rage` | `src_custom/trap_effects/dragon_s_rage.c` |
 | `activated_effects` | `Destiny Hero Destroy Dogma` | `src_custom/activated_effects/destiny_hero_destroy_dogma.c` |
 | `spell_effects` | `Doctor D` | `src_custom/spell_effects/doctor_d.c` |
@@ -216,7 +215,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Ojama King` | `src_custom/activated_effects/ojama_king.c` |
 | `activated_effects` | `Orichalcos Shunoros` | `src_custom/activated_effects/orichalcos_shunoros.c` |
 | `spell_effects` | `Over Destiny` | `src_custom/spell_effects/over_destiny.c` |
-| `spell_effects` | `Pandemonium` | `src_custom/spell_effects/pandemonium.c` |
 | `spell_effects` | `Parallel World Fusion` | `src_custom/spell_effects/parallel_world_fusion.c` |
 | `spell_effects` | `Poison Of The Old Man` | `src_custom/spell_effects/poison_of_the_old_man.c` |
 | `trap_effects` | `Prophecy` | `src_custom/trap_effects/prophecy.c` |

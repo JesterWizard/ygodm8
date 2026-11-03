@@ -120,7 +120,7 @@ class EnumAndEncodingTests(unittest.TestCase):
     def test_the_new_ops_are_appended_after_the_last_op(self):
         header = _read(SCRIPTS_H)
         self.assertRegex(header, r"EFFECT_SCRIPT_SK_SPECIAL_SUMMON_MATERIALS,[\s\S]*?EFFECT_SCRIPT_SK_SEND_LINKED_EQUIP_TO_GY,"
-                                 r"[\s\S]*?EFFECT_SCRIPT_SK_TIMED_WATCH,[\s\S]*?EFFECT_SCRIPT_SK_PAY_OR_DESTROY_SELF\s*\n\};")
+                                 r"[\s\S]*?EFFECT_SCRIPT_SK_TIMED_WATCH,[\s\S]*?EFFECT_SCRIPT_SK_PAY_OR_DESTROY_SELF,[\s\S]*?EFFECT_SCRIPT_SK_COPY_SPELL_FROM_OPP_GY\s*\n\};")
 
     def test_the_count_marker_and_the_stat_flag_are_defined(self):
         skeleton = _read(SKELETON_H)
@@ -161,8 +161,8 @@ class TimedWatchTests(unittest.TestCase):
     def test_the_watch_ram_is_declared_and_backed_up(self):
         ram = _read(RAM_MAP)
         self.assertIn("_kernel_malloc_ewram_array gEffectDrawWatch, 0x12", ram)
-        self.assertIn(".set AI_SIM_EFFECT_BACKUP_BYTES, 0x5C8", ram)
-        self.assertIn("#define AI_SIM_EFFECT_BACKUP_BYTES 0x5C8", _read(AI_BACKUP_H))
+        self.assertIn(".set AI_SIM_EFFECT_BACKUP_BYTES, 0x5C6", ram)
+        self.assertIn("#define AI_SIM_EFFECT_BACKUP_BYTES 0x5C6", _read(AI_BACKUP_H))
         self.assertIn("gEffectDrawWatch, AI_SIM_SIZE_DRAW_WATCH", _read(AI_BACKUP_C))
 
     def test_the_watch_hooks_are_in_place(self):

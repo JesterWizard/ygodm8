@@ -267,7 +267,14 @@ enum EffectScriptStepOp {
   EFFECT_SCRIPT_SK_TIMED_WATCH,
   /* PG43 (Imperial Order, ON_STANDBY): the controller pays a0 = SELF's amount in s0 LP when its LP covers it, else the owning card is
    * destroyed (no prompt). effect_skeleton_ops.c (PayOrDestroySelfOp). Appended after SK_TIMED_WATCH: never insert it before. */
-  EFFECT_SCRIPT_SK_PAY_OR_DESTROY_SELF
+  EFFECT_SCRIPT_SK_PAY_OR_DESTROY_SELF,
+  /* PG44 (Pandemonium, ACTIVATE): the Field Spell revert after the other Field Spells are destroyed (the legacy
+   * ResetActiveFieldTerrain): the field goes back to the Arena (effect_skeleton_ops.c, RevertFieldOp). Appended after
+   * SK_PAY_OR_DESTROY_SELF: never insert it before. */
+  EFFECT_SCRIPT_SK_REVERT_FIELD,
+  /* PG44 (Double Spell, ACTIVATE): the controller picks a Spell in the opponent's Graveyard, it is placed in this Spell zone and its
+   * effect is run as if the controller used it (effect_copy_spell.c, EffectSkeleton_CopySpellFromOppGy). Appended after SK_REVERT_FIELD. */
+  EFFECT_SCRIPT_SK_COPY_SPELL_FROM_OPP_GY
 };
 
 /* card.h enum ordinals remapped by card_enums.h for FISH/REPTILE — use for wipes. */

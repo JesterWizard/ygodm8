@@ -181,8 +181,8 @@ class TestRemovedLegacy(unittest.TestCase):
         self.assertIn("gSuppressSentToGyEvent", ram)
 
     def test_ai_backup_size_and_entries(self):
-        self.assertIn("#define AI_SIM_EFFECT_BACKUP_BYTES 0x5C8", read_text(AI_BACKUP_H))
-        self.assertIn(".set AI_SIM_EFFECT_BACKUP_BYTES, 0x5C8", read_text(RAM_MAP))
+        self.assertIn("#define AI_SIM_EFFECT_BACKUP_BYTES 0x5C6", read_text(AI_BACKUP_H))
+        self.assertIn(".set AI_SIM_EFFECT_BACKUP_BYTES, 0x5C6", read_text(RAM_MAP))
         backup = read_text(AI_BACKUP_C)
         self.assertIn("gEffectTimedGrantRules, AI_SIM_SIZE_TIMED_GRANT_RULES", backup)
         self.assertIn("gEffectTimedGrantFilter, AI_SIM_SIZE_TIMED_GRANT_FILTER", backup)
@@ -206,7 +206,7 @@ class TestTallyTriageAndLayouts(unittest.TestCase):
         for name in ("Morale Boost", "Tornado Wall", "Charm Of Shabti"):
             self.assertNotIn(f"| `{name}` |", text)
         self.assertNotIn("| `trap_effects` | `Coffin Seller` |", text)  # PG32: converted, legacy row removed
-        self.assertIn("- `763` effects", text)  # PG43 (Imperial Order rows dropped, 765 -> 763). PG42 (Deck Destruction Virus, Guardian Eatos rows removed: 767 -> 765). PG40: De-Fusion and Magical Scientist rows removed (770 -> 767). PG39: Dimension Fusion and Metamorphosis rows removed (772 -> 770). PG38: Gilasaurus and Chaos Emperor rows removed (774 -> 772). PG37: four rows removed (778 -> 774). PG36: Blast removed (779 -> 778). PG35: Call of the Mummy removed; PG31: four rows removed; PG32: four more (see test_pg32_four_cards)
+        self.assertIn("- `761` effects", text)  # PG44 (Double Spell and Pandemonium rows dropped, 763 -> 761). PG43 (Imperial Order rows dropped, 765 -> 763). PG42 (Deck Destruction Virus, Guardian Eatos rows removed: 767 -> 765). PG40: De-Fusion and Magical Scientist rows removed (770 -> 767). PG39: Dimension Fusion and Metamorphosis rows removed (772 -> 770). PG38: Gilasaurus and Chaos Emperor rows removed (774 -> 772). PG37: four rows removed (778 -> 774). PG36: Blast removed (779 -> 778). PG35: Call of the Mummy removed; PG31: four rows removed; PG32: four more (see test_pg32_four_cards)
 
     def test_triage_records_pg30(self):
         triage = {item["const"]: item for item in json.loads(read_text(TRIAGE))}

@@ -2960,6 +2960,26 @@
         "entry": "ON_STANDBY",
         "note": "PG43: the upkeep, once per turn at the Standby Phase of the controller (the duelist whose turn starts, face-up copy in the active backrow). SK_PAY_OR_DESTROY_SELF 700: the controller pays 700 LP when it can, else the card is destroyed. Not optional, no prompt (the AI and the player alike). Legacy turn_effect_hooks.c entry removed."
       }
+    ],
+    "PANDEMONIUM": [
+      {
+        "entry": "RULE",
+        "note": "PG44: NO_ARCHFIEND_UPKEEP (bit 38, global, Field Spell). No reader: the engine charges no Standby LP to any Archfiend, so the printed waiver holds with nothing to waive (the legacy waiver had no callers). Not a waiver proof in the emulator."
+      },
+      {
+        "entry": "ACTIVATE",
+        "note": "PG44: destroys every other Field Spell on either side (face-up or Set, not itself: the legacy zone test), then SK_REVERT_FIELD (the legacy ResetActiveFieldTerrain). The text is shown first (skeleton order); the legacy showed it after the destruction."
+      },
+      {
+        "entry": "ON_ANY_SENT_TO_GY",
+        "note": "PG44: an Archfiend monster (name 'Archfiend', card_kind MONSTER) sent from the field by an effect (cause EFFECT; a battle send is not). Optional; decider EVENT_OWNER (the sent card's owner). The owner adds the first Archfiend in the Deck whose Level is below the sent card's (level_lt_last, LAST CARD = the sent card; deck order). The legacy added it without a prompt and also matched Spells with 'Archfiend' in the name (Gladiator Beast's Battle Archfiend Shield); the printed text says Archfiend monster."
+      }
+    ],
+    "DOUBLE_SPELL": [
+      {
+        "entry": "ACTIVATE",
+        "note": "PG44: SK_DISCARD (SELF, pick, filter SPELL) then SK_COPY_SPELL_FROM_OPP_GY: the opponent's Graveyard Spell is placed in this Spell zone (the Double Spell goes to the Graveyard first) and ActivateSpellEffect runs it as the controller's, as the legacy did. The Double Spell's SK_DESTROY_SELF does nothing once the zone holds the copy (DestroySelfZone checks the zone's id)."
+      }
     ]
   }
 }

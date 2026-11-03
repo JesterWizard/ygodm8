@@ -402,6 +402,9 @@ enum EffectFilterKind {
  * active Extra Deck that matches sub-filter subFilter with its Level equal to L + its level_rel_last (the candidate is LAST CARD for
  * that match). Same shape as DECK_LEVEL_REL, over the Extra Deck (ExtraHoldsWithLast, effect_skeleton_extra.c). */
 #define EFFECT_FILTER2_EXTRA_LEVEL_REL 0x20
+/* PG44 flags2 "level_lt_last" (Pandemonium's search): a monster whose base Level is below LAST CARD's base Level (a monster LAST CARD).
+ * With no LAST CARD it matches nothing. Read by LevelBelowLastHolds (effect_skeleton_ops.c). */
+#define EFFECT_FILTER2_LEVEL_LT_LAST 0x40
 /* PG29 SK_DECK_TO_TOP a1 (or_hand_if): the hand option holds while the card named by s0 is face-up in a backrow (either side). */
 #define EFFECT_DECK_TO_TOP_HAND_IF_CARD_ON_FIELD 0x01
 /* PG29 SK_DECK_TO_TOP: the controller's pick of a card for the top of its Deck (or its hand, with or_hand_if). effect_skeleton_deck_top.c. */
@@ -792,6 +795,7 @@ u8 EffectCond_SkelPermanent(struct EffectCtx *ctx);
 /* Monster event triggers (monsters only; a face-up copy on the field): any Spell activation (per copy), the battle this card
  * won, the battle damage this card dealt, and the opponent's summon (per copy, ON_OPP_SUMMON). Counts only. */
 u8 EffectCond_SkelAnySpell(struct EffectCtx *ctx);
+u8 EffectCond_SkelAnySentToGy(struct EffectCtx *ctx);  /* PG44 (Pandemonium) */
 u8 EffectCond_SkelBattleDestroys(struct EffectCtx *ctx);
 /* PG28 (Vampire Baby): ON_END_OF_BATTLE_PHASE, the card is a face-up monster of the turn duelist and that duelist has a remembered
  * battle kill (EffectBattlePhase_RememberedKill). ctx->zone is the monster. Then the target gate. */

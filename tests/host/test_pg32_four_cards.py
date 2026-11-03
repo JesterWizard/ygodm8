@@ -224,10 +224,10 @@ class TestRemovedLegacy(unittest.TestCase):
                      "gCoffinSellerTriggeredLeaveMask"):
             with self.subTest(name=name):
                 self.assertNotIn(name, ram)
-        self.assertIn(".set AI_SIM_EFFECT_BACKUP_BYTES, 0x5C8", ram)
+        self.assertIn(".set AI_SIM_EFFECT_BACKUP_BYTES, 0x5C6", ram)
 
     def test_ai_backup_size_and_new_entries(self):
-        self.assertIn("#define AI_SIM_EFFECT_BACKUP_BYTES 0x5C8", read_text(AI_BACKUP_H))
+        self.assertIn("#define AI_SIM_EFFECT_BACKUP_BYTES 0x5C6", read_text(AI_BACKUP_H))
         backup = read_text(AI_BACKUP_C)
         self.assertIn("gEffectMarkCell", backup)
         self.assertIn("gEffectMarkCardId", backup)
@@ -245,7 +245,7 @@ class TestTallyTriageAndRecords(unittest.TestCase):
         for name in ("Ground Collapse", "Kaiser Colosseum", "Mask Of Dispel", "Coffin Seller"):
             with self.subTest(name=name):
                 self.assertFalse(any(f"`{name}`" in row for row in tally_rows(text)))
-        self.assertIn("- `763` effects", text)  # PG43 (Imperial Order rows dropped, 765 -> 763). PG42 (Deck Destruction Virus, Guardian Eatos rows removed: 767 -> 765). PG40: De-Fusion and Magical Scientist rows removed (770 -> 767). PG39: Dimension Fusion and Metamorphosis rows removed (772 -> 770). PG38: 774 -> 772. PG37: four rows removed (778 -> 774). PG36: Blast removed (779 -> 778). PG35: Call of the Mummy removed (780 -> 779)
+        self.assertIn("- `761` effects", text)  # PG44 (Double Spell and Pandemonium rows dropped, 763 -> 761). PG43 (Imperial Order rows dropped, 765 -> 763). PG42 (Deck Destruction Virus, Guardian Eatos rows removed: 767 -> 765). PG40: De-Fusion and Magical Scientist rows removed (770 -> 767). PG39: Dimension Fusion and Metamorphosis rows removed (772 -> 770). PG38: 774 -> 772. PG37: four rows removed (778 -> 774). PG36: Blast removed (779 -> 778). PG35: Call of the Mummy removed (780 -> 779)
 
     def test_triage_records_pg32(self):
         triage = {item["const"]: item for item in json.loads(read_text(TRIAGE))}

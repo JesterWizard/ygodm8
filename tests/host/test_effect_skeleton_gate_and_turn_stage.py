@@ -100,6 +100,7 @@ GATED_TRIGGERS = {"ON_SUMMON", "ON_STANDBY", "ON_END_PHASE", "ON_BATTLE_DESTROYS
                   "ON_END_OF_BATTLE_PHASE",  # PG28: Vampire Baby's Battle Phase end (the target gate; the summon needs a target)
                   # LPG1: the LP triggers (the face-up monster or Spell guard)
                   "ON_SENT_TO_GY",  # STG1: the card's own send (the target gate)
+                  "ON_ANY_SENT_TO_GY",  # PG44: a Field Spell row on any card's send (the target gate: the Archfiend search)
                   "GY_STANDBY", "GY_END_PHASE"}  # GY1: the Graveyard turn triggers (the target gate, per copy)
 
 # Existing manifest rows that fire with no target (the gate would refuse them; their behaviour before S4a was the popup).
@@ -170,6 +171,9 @@ class TestGeneratorGate(unittest.TestCase):
             if trigger in GEN.MY_SUMMON_TRIGGERS:  # PG13: ON_MY_SUMMON is a face-up Spell or Trap row
                 entry = {"cardId": "PRECIOUS_CARDS_FROM_BEYOND", "kind": "SPELL", "trigger": trigger,
                          "stays_on_field": True, "steps": [{"op": "SK_REQUIRE", "lp_min": 1000}]}
+            if trigger == "ON_ANY_SENT_TO_GY":  # PG44: a Field Spell row (kind SPELL)
+                entry = {"cardId": "PANDEMONIUM", "kind": "SPELL", "trigger": trigger,
+                         "steps": [{"op": "SK_REQUIRE", "lp_min": 1000}]}
             GEN.render_scripts_table([entry], f"require on {trigger}")
 
     def test_require_is_refused_on_the_permanent_and_rule_triggers(self):

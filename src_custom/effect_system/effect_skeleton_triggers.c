@@ -443,6 +443,52 @@ static u8 EventFilterMatchesRow(const struct EffectCtx *ctx)
   return EffectFilter_MatchCardOwnedBy(script->eventFilter, ctx->event->cardId, ctx->event->zone, ctx->effect->cardId);
 }
 
+/* PG44 (Pandemonium, ON_ANY_SENT_TO_GY): the face-up copy of the owner in either backrow (a Field Spell: one copy at a time). */
+static struct DuelCard *FaceUpBackrowCopyAnySide(u16 cardId)
+{
+  u8 skip = 0;
+  struct DuelCard *zone = FaceUpZoneOnRow(cardId, ACTIVE_DUELIST_BACKROW, &skip);
+
+  if (zone == NULL)
+    zone = FaceUpZoneOnRow(cardId, INACTIVE_DUELIST_BACKROW, &skip);
+  return zone;
+}
+
+/* PG44 ON_ANY_SENT_TO_GY: a card left the field for the Graveyard (EFFECT_EVENT_ON_SENT_TO_GY, sent from the field). The row's
+ * "from" and "cause" bits (summonMode) and its event_filter (the sent card) must match. The context zone is the zone the card left,
+ * so the row's controller is the sent card's owner: the duelist the optional prompt is asked of (EVENT_OWNER). A copy never reacts
+ * to its own leaving. Then the owner's face-up Field Spell copy and the skeleton gate. */
+u8 EffectCond_SkelAnySentToGy(struct EffectCtx *ctx)
+{
+  const struct EffectScript *script;
+  const struct EffectEvent *ev;
+  struct DuelCard *zone;
+  u8 mode;
+
+  if (ctx->effect == NULL || ctx->event == NULL)
+    return FALSE;
+  ev = ctx->event;
+  if (ev->type != EFFECT_EVENT_ON_SENT_TO_GY || ev->cardId == CARD_NONE || ev->controller > DUEL_OPPONENT)
+    return FALSE;
+  if (ev->cardId == ctx->effect->cardId || ev->zone == NULL || (ev->flags & EFFECT_EVENT_SENT_FROM_FIELD) == 0)
+    return FALSE;
+  script = EffectScript_GetByIndex(ctx->effect->scriptIndex);
+  if (script != NULL) {
+    mode = script->summonMode;
+    if ((mode & EFFECT_EVENT_SENT_FROM_MASK) && !(ev->flags & (mode & EFFECT_EVENT_SENT_FROM_MASK)))
+      return FALSE;
+    if ((mode & EFFECT_EVENT_SENT_BY_MASK) && !(ev->flags & (mode & EFFECT_EVENT_SENT_BY_MASK)))
+      return FALSE;
+  }
+  if (!EventFilterMatchesRow(ctx))
+    return FALSE;
+  if (FaceUpBackrowCopyAnySide(ctx->effect->cardId) == NULL)
+    return FALSE;
+  zone = ev->zone;
+  ctx->zone = zone;
+  return SkelTargetGate(ctx);
+}
+
 u8 EffectCond_SkelAnySpell(struct EffectCtx *ctx)
 {
   const struct EffectEvent *ev = ctx->event;

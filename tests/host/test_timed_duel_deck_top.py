@@ -203,6 +203,10 @@ class TestLayouts(unittest.TestCase):
             # PG43: the Imperial Order layouts (311 to 322): the AI's Blue-Eyes Ultimate Dragon as both Deck tops.
             "PG43IoEquipYes", "PG43IoEquipCtl", "PG43IoDhYes", "PG43IoDhCtl", "PG43IoAiYes", "PG43IoAiCtl",
             "PG43IoStbYes", "PG43IoStbCtl", "PG43IoPoorYes", "PG43IoPoorCtl", "PG43IoAiTurnYes", "PG43IoAiTurnCtl",
+            # PG44: the Pandemonium layouts (323 to 326 and 329, 330: the Archfiend's Deck top Weiss, the AI's Blue-Eyes) and the Double Spell
+            # layouts (327 and 328: Blue-Eyes on both Deck tops).
+            "PG44PdSearchYes", "PG44PdSearchCtl", "PG44PdBattleYes", "PG44PdBattleCtl", "PG44DsCopy", "PG44DsCtl", "PG44PdAiDh", "PG44PdAiDhCtl",
+            "PG44PdActYes", "PG44PdActCtl", "PG44PdNoField",
         }
         text = _read(LAYOUTS_C)
         names = []

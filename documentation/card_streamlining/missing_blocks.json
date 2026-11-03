@@ -811,9 +811,10 @@
       "primary": "HAND_TRIGGER",
       "blocks": [
         "HAND_TRIGGER",
-        "LEAVE_FIELD_TRIGGER"
+        "NEW:DAMAGE_STEP_NEGATE_HALF_ATK",
+        "NEW:ONCE_PER_BATTLE_QUICK_ATK_TO_HIGHEST"
       ],
-      "detail": "hand trigger when another monster destroyed"
+      "detail": "PG44 (DEFERRED, legacy kept): TRIG_HAND_ACTIVATE (hand Special Summon when a monster you control is destroyed by an opponent's attack or card effect); Damage Step negation of the attacked monster with ATK halved; once-per-battle quick effect in damage calculation (ATK becomes the highest original ATK on the field). Legacy implements the summon without the trigger and the target immunity."
     },
     {
       "cardId": "DOPPELGANGER",
@@ -824,16 +825,6 @@
         "NEW:LP_AMOUNT_FORMULA"
       ],
       "detail": "effect damage only; LP gain equal to damage taken"
-    },
-    {
-      "cardId": "DOUBLE_SPELL",
-      "era": "pregx",
-      "primary": "COPY",
-      "blocks": [
-        "COPY",
-        "COST_EXTRA"
-      ],
-      "detail": "activate opp GY Spell effect; Spell discard filter"
     },
     {
       "cardId": "DROP_OFF",
@@ -8878,6 +8869,15 @@
       "encoding": "RULE NEGATE_SPELL_EFFECTS (effect.h bit 37, GLOBAL_RULE_NAMES, Trap only; Effect_SpellNegationOnField in effect_global_rules.c is the card-row form used by the rule readers); TRAP_ON_OPP_SPELL with stays_on_field and no steps (the activation); ON_STANDBY SK_PAY_OR_DESTROY_SELF (op EFFECT_SCRIPT_SK_PAY_OR_DESTROY_SELF, appended after SK_TIMED_WATCH; s0 = amount; PayOrDestroySelfOp in effect_skeleton_ops.c). The legacy src_custom/trap_effects/imperial_order.c and include/imperial_order.h are removed.",
       "cards": [
         "IMPERIAL_ORDER"
+      ]
+    },
+    {
+      "block": "COPY_SPELL_FROM_OPP_GY (Double Spell: discard a Spell, take a Spell from the opponent's Graveyard and run it as yours) and FIELD_SPELL_SEARCH (Pandemonium: ON_ANY_SENT_TO_GY optional search with level_lt_last, and SK_REVERT_FIELD)",
+      "batch": "PG44",
+      "encoding": "SK_COPY_SPELL_FROM_OPP_GY (ACTIVATE SPELL, after a picked SK_DISCARD; effect_copy_spell.c, appended after SK_REVERT_FIELD); SK_REVERT_FIELD (ACTIVATE SPELL; RevertFieldOp, appended after SK_PAY_OR_DESTROY_SELF); trigger ON_ANY_SENT_TO_GY (Spell kind, EffectCond_SkelAnySentToGy, from/cause/event_filter, decider EVENT_OWNER); filter key level_lt_last (EFFECT_FILTER2_LEVEL_LT_LAST 0x40, SK_SEARCH only); RULE NO_ARCHFIEND_UPKEEP (bit 38, no reader yet). The legacy spell_effects/double_spell.c and spell_effects/pandemonium.c, include/pandemonium.h and the Pandemonium RAM are removed.",
+      "cards": [
+        "DOUBLE_SPELL",
+        "PANDEMONIUM"
       ]
     }
   ]

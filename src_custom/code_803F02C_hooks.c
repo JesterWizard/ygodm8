@@ -475,7 +475,6 @@ void MoltingEscape_ResetDuelState(void);
 void NepheShaddollFusion_ResetDuelState(void);
 void NeutronBlast_ResetDuelState(void);
 void OverDestiny_ResetDuelState(void);
-void Pandemonium_ResetDuelState(void);
 void ParallelWorldFusion_ResetDuelState(void);
 void SecondCoinToss_ResetDuelState(void);
 void ShiningSarcophagus_ResetDuelState(void);
@@ -644,7 +643,6 @@ void InitBoard__Replacement(void) {
   NepheShaddollFusion_ResetDuelState();
   NeutronBlast_ResetDuelState();
   OverDestiny_ResetDuelState();
-  Pandemonium_ResetDuelState();
   ParallelWorldFusion_ResetDuelState();
   SecondCoinToss_ResetDuelState();
   ShiningSarcophagus_ResetDuelState();

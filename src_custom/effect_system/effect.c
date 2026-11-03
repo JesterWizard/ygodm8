@@ -34,7 +34,6 @@
 #include "geartown.h"
 #include "morphtronic_monitron.h"
 #include "harpies_hunting_ground.h"
-#include "pandemonium.h"
 #include "skyscraper.h"
 #include "soul_levy.h"
 #include "supreme_kings_castle.h"
@@ -243,6 +242,11 @@ static void SetRunLastCard(struct EffectRunCtx *run, const struct EffectCtx *ctx
   EffectLastCard_Clear(run->last);
   if (ev != NULL && ev->type == EFFECT_EVENT_ON_BATTLE_DESTROYS && ev->param != CARD_NONE)
     EffectLastCard_Set(run->last, ev->param, ev->flags);
+  /* PG44 (Pandemonium, ON_ANY_SENT_TO_GY): a send's run starts with the sent card (the owner is the event's fixed duelist), so its
+   * level_lt_last search reads that card's Level. The run's own card is not the sent card (a card's own send keeps no LAST CARD). */
+  if (ev != NULL && ev->type == EFFECT_EVENT_ON_SENT_TO_GY && ev->cardId != CARD_NONE && ev->cardId != run->cardId
+      && ev->controller <= DUEL_OPPONENT)
+    EffectLastCard_Set(run->last, ev->cardId, ev->controller);
 }
 
 u8 Effect_ScriptRunFor(struct EffectCtx *ctx, const struct EffectScript **outScript,
@@ -316,6 +320,11 @@ enum DuelActionResult EffectOp_RunScript(struct EffectCtx *ctx)
    * trap then stays face-up (Duel_ActivateContinuousZone); any other is flipped here and sent to the graveyard by
    * the SK_DESTROY_SELF the generator adds. Only the trap's own activation row gets here (the gate and OPT have
    * passed), so a refused trap stays Set. */
+  /* PG44: a stays_on_field Spell that resolves from its backrow stays face-up (Duel_ActivateContinuousZone), as the legacy Pandemonium
+   * did; a Set Spell otherwise stayed face-down, and its later triggers (the face-up copy guard) never ran. */
+  if (ctx->kind == EFFECT_KIND_SPELL && ctx->effect != NULL && (ctx->effect->flags & EFFECT_FLAG_STAYS_ON_FIELD)
+      && zone != NULL && IsBackrowZone(zone) && !EffectZone_IsFaceUpForEffects(zone))
+    Duel_ActivateContinuousZone(zone);
   if (ctx->kind == EFFECT_KIND_TRAP && ctx->effect != NULL && zone != NULL && IsBackrowZone(zone)
       && !EffectZone_IsFaceUpForEffects(zone)) {
     if (ctx->effect->flags & EFFECT_FLAG_STAYS_ON_FIELD)

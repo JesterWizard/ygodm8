@@ -136,7 +136,6 @@ extern u8 gNeutronBlastBlockOppEffects;
 extern u8 gOverDestinyStampRow;
 extern u8 gOverDestinyStampCol;
 extern u16 gOverDestinyStampId;
-extern u16 gPandemoniumSearchMaxLevel;
 extern u8 gParallelWorldFusionSpecialSummonLock;
 extern u8 gSecondCoinTossUsedPlayer;
 extern u8 gSecondCoinTossUsedOpponent;
@@ -312,7 +311,6 @@ extern u8 gHandLevelDeltaTurn[2];          /* PG33: Cost Down hand Level reducti
 #define AI_SIM_SIZE_OVER_DESTINY_STAMP_ROW 0x1
 #define AI_SIM_SIZE_OVER_DESTINY_STAMP_COL 0x1
 #define AI_SIM_SIZE_OVER_DESTINY_STAMP_ID 0x2
-#define AI_SIM_SIZE_PANDEMONIUM_SEARCH_MAX_LEVEL 0x2
 #define AI_SIM_SIZE_PARALLEL_WORLD_FUSION_SPECIAL_SUMMON_LOCK 0x1
 #define AI_SIM_SIZE_SECOND_COIN_TOSS_USED_PLAYER 0x1
 #define AI_SIM_SIZE_SECOND_COIN_TOSS_USED_OPPONENT 0x1
@@ -510,7 +508,6 @@ void AiSimEffectBackup_Save(void)
   b = AiSimEffectBackupOut(b, &gOverDestinyStampRow, AI_SIM_SIZE_OVER_DESTINY_STAMP_ROW);
   b = AiSimEffectBackupOut(b, &gOverDestinyStampCol, AI_SIM_SIZE_OVER_DESTINY_STAMP_COL);
   b = AiSimEffectBackupOut(b, &gOverDestinyStampId, AI_SIM_SIZE_OVER_DESTINY_STAMP_ID);
-  b = AiSimEffectBackupOut(b, &gPandemoniumSearchMaxLevel, AI_SIM_SIZE_PANDEMONIUM_SEARCH_MAX_LEVEL);
   b = AiSimEffectBackupOut(b, &gParallelWorldFusionSpecialSummonLock, AI_SIM_SIZE_PARALLEL_WORLD_FUSION_SPECIAL_SUMMON_LOCK);
   b = AiSimEffectBackupOut(b, &gSecondCoinTossUsedPlayer, AI_SIM_SIZE_SECOND_COIN_TOSS_USED_PLAYER);
   b = AiSimEffectBackupOut(b, &gSecondCoinTossUsedOpponent, AI_SIM_SIZE_SECOND_COIN_TOSS_USED_OPPONENT);
@@ -686,7 +683,6 @@ void AiSimEffectBackup_Restore(void)
   b = AiSimEffectBackupIn(b, &gOverDestinyStampRow, AI_SIM_SIZE_OVER_DESTINY_STAMP_ROW);
   b = AiSimEffectBackupIn(b, &gOverDestinyStampCol, AI_SIM_SIZE_OVER_DESTINY_STAMP_COL);
   b = AiSimEffectBackupIn(b, &gOverDestinyStampId, AI_SIM_SIZE_OVER_DESTINY_STAMP_ID);
-  b = AiSimEffectBackupIn(b, &gPandemoniumSearchMaxLevel, AI_SIM_SIZE_PANDEMONIUM_SEARCH_MAX_LEVEL);
   b = AiSimEffectBackupIn(b, &gParallelWorldFusionSpecialSummonLock, AI_SIM_SIZE_PARALLEL_WORLD_FUSION_SPECIAL_SUMMON_LOCK);
   b = AiSimEffectBackupIn(b, &gSecondCoinTossUsedPlayer, AI_SIM_SIZE_SECOND_COIN_TOSS_USED_PLAYER);
   b = AiSimEffectBackupIn(b, &gSecondCoinTossUsedOpponent, AI_SIM_SIZE_SECOND_COIN_TOSS_USED_OPPONENT);

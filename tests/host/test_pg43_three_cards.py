@@ -66,7 +66,7 @@ class Pg43RuleFlag(unittest.TestCase):
 
     def test_generator_names_the_flag_as_a_global_rule(self):
         text = _read(GENERATOR)
-        self.assertIn('"NEGATE_SPELL_EFFECTS")', text)
+        self.assertIn('"NEGATE_SPELL_EFFECTS",', text)  # PG44: NO_ARCHFIEND_UPKEEP is appended after it
         self.assertIn("NEGATE_SPELL_EFFECTS is a global flag of a Spell or Trap card", text)
 
     def test_only_the_imperial_order_row_carries_the_flag(self):
@@ -75,15 +75,16 @@ class Pg43RuleFlag(unittest.TestCase):
         self.assertEqual(holders, ["IMPERIAL_ORDER"])
 
     def test_bits_38_and_39_are_not_taken_by_pg43(self):
-        # Skill Drain (deferred) would have been NEGATE_MONSTER_EFFECTS at bit 38: it is not added.
+        # Skill Drain (deferred) would have been NEGATE_MONSTER_EFFECTS at bit 38: it is not added. PG44 takes bit 38
+        # (NO_ARCHFIEND_UPKEEP, Pandemonium), so only the NEGATE_MONSTER_EFFECTS name stays absent here.
         self.assertNotIn("NEGATE_MONSTER_EFFECTS", _read(EFFECT_H))
-        self.assertNotIn("(u64)1 << 38", _read(EFFECT_H))
+        self.assertIn("#define EFFECT_RULE_NO_ARCHFIEND_UPKEEP ((u64)1 << 38)", _read(EFFECT_H))
 
 
 class Pg43Op(unittest.TestCase):
     def test_op_is_appended_last_and_named_in_the_generator(self):
         header = _read(SCRIPTS_H)
-        self.assertRegex(header, r"EFFECT_SCRIPT_SK_TIMED_WATCH,[\s\S]*?EFFECT_SCRIPT_SK_PAY_OR_DESTROY_SELF\s*\n\};")
+        self.assertRegex(header, r"EFFECT_SCRIPT_SK_TIMED_WATCH,[\s\S]*?EFFECT_SCRIPT_SK_PAY_OR_DESTROY_SELF,[\s\S]*?EFFECT_SCRIPT_SK_COPY_SPELL_FROM_OPP_GY\s*\n\};")  # PG44: REVERT_FIELD and COPY are appended after it
         self.assertIn('"SK_PAY_OR_DESTROY_SELF": "EFFECT_SCRIPT_SK_PAY_OR_DESTROY_SELF"', _read(GENERATOR))
 
     def test_op_is_dispatched_and_listed(self):
@@ -205,7 +206,7 @@ class Pg43Deferred(unittest.TestCase):
     def test_tally_has_no_imperial_order_row(self):
         text = _read(TALLY)
         self.assertNotIn("imperial_order.c", text)
-        self.assertIn("- `763` effects", text)
+        self.assertIn("- `761` effects", text)  # PG44 (two rows dropped, 763 -> 761)
 
 
 class Pg43Layouts(unittest.TestCase):

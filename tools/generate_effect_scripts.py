@@ -145,6 +145,8 @@ OP_ENUM = {
     "SK_SEND_LINKED_EQUIP_TO_GY": "EFFECT_SCRIPT_SK_SEND_LINKED_EQUIP_TO_GY",
     "SK_TIMED_WATCH": "EFFECT_SCRIPT_SK_TIMED_WATCH",
     "SK_PAY_OR_DESTROY_SELF": "EFFECT_SCRIPT_SK_PAY_OR_DESTROY_SELF",
+    "SK_REVERT_FIELD": "EFFECT_SCRIPT_SK_REVERT_FIELD",
+    "SK_COPY_SPELL_FROM_OPP_GY": "EFFECT_SCRIPT_SK_COPY_SPELL_FROM_OPP_GY",
 }
 
 # Legacy ops take only these step keys; skeleton ops take the keys in SKELETON_SPECS.
@@ -347,6 +349,7 @@ FILTER_KEYS = frozenset({
     "face_down_only", "defense_only", "color", "special_summoned", "highest_atk", "except_self_name",
     "attack_only", "mentions", "mentions_or_named", "coin_toss", "any_of", "exclude_token",
     "normal_summonable", "level_rel_last", "deck_level_rel", "extra_level_rel", "owned_by_self", "spell_kind", "atk_le_last",
+    "level_lt_last",
 })
 # Id-set keys: a filter carries at most one. The generator compiles each into a sorted list of card ids (see FilterTable).
 ID_SET_KEYS = ("mentions", "mentions_or_named", "coin_toss", "any_of")
@@ -549,6 +552,10 @@ SKELETON_SPECS = {
     "SK_TIMED_WATCH": {"keys": {"who", "turns", "atk_max"}, "required": {"who", "turns", "atk_max"}, "filter": False},
     # PG43 (Imperial Order, ON_STANDBY): the controller pays "amount" LP if it can, else the owning card is destroyed (not optional).
     "SK_PAY_OR_DESTROY_SELF": {"keys": {"who", "amount"}, "required": {"who", "amount"}, "filter": False},
+    # PG44 (Pandemonium, ACTIVATE SPELL): the field goes back to the Arena (no keys). PG44 (Double Spell, ACTIVATE SPELL): the
+    # controller takes a Spell from the opponent's Graveyard and runs its effect (no keys; the discard before it is the cost).
+    "SK_REVERT_FIELD": {"keys": set(), "required": set(), "filter": False},
+    "SK_COPY_SPELL_FROM_OPP_GY": {"keys": set(), "required": set(), "filter": False},
     # PG40 (De-Fusion, ACTIVATE SPELL, after SK_RETURN_TO_EXTRA_DECK): Special Summons the recorded Fusion Materials from the
     # controller's Graveyard, only when all of them are there. optional_step: the controller may decline (s0 EFFECT_STEP_OPTIONAL).
     "SK_SPECIAL_SUMMON_MATERIALS": {"keys": {"optional_step"}, "required": set(), "filter": False},
@@ -628,6 +635,8 @@ DECIDER_EVENT_CONTROLLER = "EVENT_CONTROLLER"
 # "decider": "OPP" (ON_SUMMON with optional true, PG38 Gilasaurus: "your opponent can"): the optional prompt is asked of the
 # duelist the row's controller opposes (the player's prompt, or the AI's EffectOptional_AiAccepts). Flag EFFECT_FLAG_OPTIONAL_OPP_DECIDER.
 DECIDER_OPP = "OPP"
+# PG44 (Pandemonium): the event's controller (the owner of the sent card) decides an optional ON_ANY_SENT_TO_GY row.
+DECIDER_EVENT_OWNER = "EVENT_OWNER"
 
 # SK_CHANGE_LP_PER_COUNT: who (a0) is one duelist; count_who (a2) is a WHO value (BOTH counts both duelists).
 LP_PER_COUNT_WHO = ("SELF", "OPP")
@@ -711,6 +720,12 @@ TRIGGER_SPECS = {
     # fire it. ON_DESTROYED and ON_BATTLE_DESTROYED may not share the card (the same send would fire both).
     "ON_SENT_TO_GY": TriggerSpec("MANIFEST", None, (("TRIGGER", "ON_SENT_TO_GY"),),
                                  "EffectCond_SkelSelfSentToGy", False),
+    # PG44 (Pandemonium, a face-up Field Spell in either backrow): a card of any side was sent from the field to the Graveyard
+    # (EFFECT_EVENT_ON_SENT_TO_GY; the event names the card and its owner). The row's "event_filter" picks the card, "from" and "cause"
+    # narrow the send, and the guard runs the target gate. The row's controller is the sent card's owner (the guard sets the event's
+    # zone as the context zone), so "decider": "EVENT_OWNER" asks that duelist. One face-up copy at a time (a Field Spell).
+    "ON_ANY_SENT_TO_GY": TriggerSpec("MANIFEST", None, (("TRIGGER", "ON_SENT_TO_GY"),),
+                                     "EffectCond_SkelAnySentToGy", False),
     # The card, in its owner's hand, was added there from its Deck by a card effect (EFFECT_EVENT_ON_ADDED_FROM_DECK,
     # Duel_AddDeckCardToHand: a search, a skeleton SK_SEARCH or a legacy add; not a draw). The guard names the owner (the event
     # card) and runs the target gate. The row is optional (the player may decline it, as an ON_* row). The card stays in the hand
@@ -860,7 +875,8 @@ DRAW_TRAP_TRIGGERS = frozenset({"TRAP_ON_OPP_DRAW", "TRAP_ON_MY_DRAW"})
 DROP_OFF_NORMAL_DRAW_CONDITION = "EffectCond_SkelTrapOppNormalDraw"
 COPY_VALUES = {"SET": "EFFECT_FLAG_SET_COPY_ONLY", "FACE_UP": "EFFECT_FLAG_FACE_UP_COPY_ONLY"}
 # Trigger rows that take "event_filter": the card the event names must match it (the script's eventFilter).
-EVENT_FILTER_TRIGGERS = frozenset({"TRAP_ON_CARD_SENT_TO_GY", "ON_ATTACK_DECLARED", "ON_ANY_SPELL", "TRAP_ON_OPP_SPELL"})
+EVENT_FILTER_TRIGGERS = frozenset({"TRAP_ON_CARD_SENT_TO_GY", "ON_ATTACK_DECLARED", "ON_ANY_SPELL", "TRAP_ON_OPP_SPELL",
+                                   "ON_ANY_SENT_TO_GY"})
 # "target": "ATTACKER" is read from the attack window (TRAP_ON_ATTACK) or from the battle-damage event that names the
 # monster (TRAP_ON_DIRECT_DAMAGE_TAKEN). SK_NEGATE is for an activation: an opponent's Spell (ON_OPP_ACTIVATE, TRAP_ON_OPP_SPELL).
 ATTACKER_TRIGGERS = frozenset({"TRAP_ON_ATTACK", "TRAP_ON_DIRECT_DAMAGE_TAKEN"})
@@ -880,7 +896,7 @@ GY_TRIGGERS = frozenset({"GY_STANDBY", "GY_END_PHASE"})
 GATED_TRIGGERS = frozenset({"ON_SUMMON", "ON_FLIP", "ON_STANDBY", "ON_END_PHASE", "ON_BATTLE_DESTROYS", "ON_BATTLE_DAMAGE",
                             "ON_ANY_SPELL", "ON_OPP_SUMMON", "ON_MY_SUMMON", "ON_OPP_ACTIVATE", "ON_DESTROYED",
                             "ON_BATTLE_DESTROYED", "ON_ATTACK_DECLARED", "ON_ATTACKED", "ON_LP_GAIN", "ON_EFFECT_DAMAGE", "ON_BATTLED",
-                            "ON_SENT_TO_GY", "ON_ADDED_TO_HAND_FROM_DECK", "ON_END_OF_BATTLE_PHASE"}) | GY_TRIGGERS
+                            "ON_SENT_TO_GY", "ON_ANY_SENT_TO_GY", "ON_ADDED_TO_HAND_FROM_DECK", "ON_END_OF_BATTLE_PHASE"}) | GY_TRIGGERS
 REQUIRE_TRIGGERS = REQUIRE_TRIGGERS | GATED_TRIGGERS
 
 # Trigger rows that carry a trap-window flag. The window check (Effect_TrapAttackWindowShouldActivate) reads
@@ -980,6 +996,8 @@ SUMMON_TRIBUTE_SHIFT = 6
 # them). The bits are the EFFECT_EVENT_SENT_* flags (include/effect_events.h); a row stores the from bits in the low three
 # bits of its summonMode byte and the cause bits in 0x30, so no table column is added.
 SENT_TO_GY_TRIGGER = "ON_SENT_TO_GY"
+# PG44: the Field Spell row that reads any card's send (ON_ANY_SENT_TO_GY) takes from / cause like ON_SENT_TO_GY.
+SENT_TO_GY_TRIGGERS = frozenset({"ON_SENT_TO_GY", "ON_ANY_SENT_TO_GY"})
 SENT_TO_GY_FROM_BITS = {"FIELD": 0x01, "HAND": 0x02, "DECK": 0x04}
 SENT_TO_GY_CAUSE_BITS = {"BATTLE": 0x10, "EFFECT": 0x20}
 SENT_TO_GY_KEYS = frozenset({"from", "cause"})
@@ -1053,7 +1071,9 @@ GLOBAL_RULE_NAMES = ("NO_TRAPS", "NO_SPELLS", "NO_ATTACK_ON_SUMMON_TURN", "OPP_N
                      # PG32 (Kaiser Colosseum): the controller's monster cap on the opponent's placements (effect_global_rules.c).
                      "OPP_MONSTER_CAP_BY_MINE",
                      # PG43 (Imperial Order): every Spell's effect is negated while a face-up card with this flag stands.
-                     "NEGATE_SPELL_EFFECTS")
+                     "NEGATE_SPELL_EFFECTS",
+                     # PG44 (Pandemonium, a Field Spell): no LP is paid in a Standby Phase for an Archfiend monster (both sides).
+                     "NO_ARCHFIEND_UPKEEP")
 RULE_FLAG_NAMES = ZONE_RULE_NAMES + GLOBAL_RULE_NAMES
 RULE_ENUM = {name: f"EFFECT_RULE_{name}" for name in RULE_FLAG_NAMES}
 # The flags a "grant" row (a Spell or Trap that gives rules to matching monsters) may carry.
@@ -1441,6 +1461,15 @@ class FilterTable:
             if spec.get("card_kind") != "MONSTER":
                 raise SystemExit(f"{where}: atk_le_last needs card_kind MONSTER")
             flags2.append("EFFECT_FILTER2_ATK_LE_LAST")
+        # PG44 level_lt_last (Pandemonium's search): a monster whose base Level is below LAST CARD's (the sent Archfiend).
+        if "level_lt_last" in spec:
+            if spec["level_lt_last"] is not True:
+                raise SystemExit(f"{where}: level_lt_last must be true, got {spec['level_lt_last']!r}")
+            if kind != "EFFECT_FILTER_KIND_MONSTER":
+                raise SystemExit(f"{where}: level_lt_last needs card_kind MONSTER")
+            if "level_rel_last" in spec:
+                raise SystemExit(f"{where}: level_lt_last and level_rel_last cannot be used together")
+            flags2.append("EFFECT_FILTER2_LEVEL_LT_LAST")
         f2_c = " | ".join(flags2) if flags2 else "0"
         flag_c = " | ".join(flags) if flags else "0"
 
@@ -2912,6 +2941,25 @@ def _pg25_filter_context(step: dict, op: str, card_id: str, where: str) -> None:
         raise SystemExit(f"{where}: extra_level_rel is only for SK_TRIBUTE (a tribute candidate needs a summon target in the Extra Deck)")
 
 
+# PG44 (Pandemonium, Double Spell): the ACTIVATE SPELL steps. SK_COPY_SPELL_FROM_OPP_GY copies only after the Double Spell's own discard.
+PG44_ACTIVATE_SPELL_OPS = ("SK_REVERT_FIELD", "SK_COPY_SPELL_FROM_OPP_GY")
+PG44_SENT_ANY_KIND = "SPELL"
+
+
+def _pg44_entry_checks(s: dict, trigger: str, steps: list, where: str) -> None:
+    """PG44: SK_REVERT_FIELD and SK_COPY_SPELL_FROM_OPP_GY need an ACTIVATE entry of a Spell. SK_COPY needs a picked SK_DISCARD of one
+    card before it (the Double Spell's discard, the cost of its copy). ON_ANY_SENT_TO_GY is a Field Spell row (kind SPELL)."""
+    if trigger == "ON_ANY_SENT_TO_GY" and s.get("kind") != PG44_SENT_ANY_KIND:
+        raise SystemExit(f"{where}: ON_ANY_SENT_TO_GY needs kind SPELL (a Field Spell), got {s.get('kind')!r}")
+    for index, st in enumerate(steps):
+        op = st.get("op")
+        if op in PG44_ACTIVATE_SPELL_OPS and (trigger != "ACTIVATE" or s.get("kind") != "SPELL"):
+            raise SystemExit(f"{where}: {op} needs an ACTIVATE SPELL entry, got {trigger} on {s.get('kind')!r}")
+        if op == "SK_COPY_SPELL_FROM_OPP_GY":
+            if not any(p.get("op") == "SK_DISCARD" and p.get("count") == 1 and p.get("pick") is True for p in steps[:index]):
+                raise SystemExit(f"{where}: SK_COPY_SPELL_FROM_OPP_GY needs a picked SK_DISCARD (count 1) before it")
+
+
 def _pg37_entry_order(steps: list, where: str) -> None:
     """PG37: an atk_le_last destroy needs an SK_DISCARD before it (the card that sets LAST CARD)."""
     for index, st in enumerate(steps):
@@ -3597,6 +3645,10 @@ def _skeleton_args(step: dict, card_id: str, filters: FilterTable,
             a2 = REMEMBERED_KILL_A2
     _pg25_filter_context(step, op, card_id, where)
     _pg37_filter_context(step, op, card_id, where)
+    if isinstance(step.get("filter"), dict) and "level_lt_last" in step["filter"]:
+        # PG44: LAST CARD is the sent card of an ON_ANY_SENT_TO_GY run (effect.c SetRunLastCard), so only that row's SK_SEARCH reads it.
+        if op != "SK_SEARCH" or trigger != "ON_ANY_SENT_TO_GY":
+            raise SystemExit(f"{where}: level_lt_last is only for SK_SEARCH in an ON_ANY_SENT_TO_GY entry (it reads the sent card)")
     if op == "SK_CHANGE_LP" and step["amount"] == 0:
         raise SystemExit(f"{where}: amount must be non-zero")
     if op == "SK_STAGE" and step["amount"] == 0:
@@ -4166,6 +4218,11 @@ def _expand_trigger_entry(s: dict, where: str) -> dict:
             if trigger != "ON_SUMMON" or s.get("optional") is not True:
                 raise SystemExit(f"{where}: decider {DECIDER_OPP} needs trigger ON_SUMMON with optional true, "
                                  f"got trigger {trigger!r}")
+        elif s["decider"] == DECIDER_EVENT_OWNER:
+            # PG44 (Pandemonium): the owner of the sent card (the event's controller) is asked whether to add the Archfiend.
+            if trigger != "ON_ANY_SENT_TO_GY" or s.get("optional") is not True:
+                raise SystemExit(f"{where}: decider {DECIDER_EVENT_OWNER} needs trigger ON_ANY_SENT_TO_GY with optional true, "
+                                 f"got trigger {trigger!r}")
         elif trigger != "ON_ANY_SPELL" or s.get("optional") is not True or s["decider"] != DECIDER_EVENT_CONTROLLER:
             raise SystemExit(f"{where}: decider {DECIDER_EVENT_CONTROLLER} needs trigger ON_ANY_SPELL with optional true, "
                              f"got trigger {trigger!r}, decider {s['decider']!r}")
@@ -4174,8 +4231,8 @@ def _expand_trigger_entry(s: dict, where: str) -> dict:
         if trigger != "TRAP_ON_CARD_SENT_TO_GY" or s["to_opp_gy"] is not True:
             raise SystemExit(f"{where}: to_opp_gy takes true, on TRAP_ON_CARD_SENT_TO_GY only, got {s['to_opp_gy']!r} on {trigger}")
     if SENT_TO_GY_KEYS & set(s):
-        if trigger != SENT_TO_GY_TRIGGER:
-            raise SystemExit(f"{where}: from / cause are only for {SENT_TO_GY_TRIGGER}, not {trigger}")
+        if trigger not in SENT_TO_GY_TRIGGERS:
+            raise SystemExit(f"{where}: from / cause are only for {SENT_TO_GY_TRIGGER} (and ON_ANY_SENT_TO_GY), not {trigger}")
         _sent_to_gy_mode(s, where)
     if "who" in s and trigger not in LP_WHO_TRIGGERS:
         raise SystemExit(f"{where}: who (a trigger key) is only for {sorted(LP_WHO_TRIGGERS)}, not {trigger}")
@@ -4237,6 +4294,7 @@ def _expand_trigger_entry(s: dict, where: str) -> dict:
             raise SystemExit(f"{where}: SK_TIMED_LOCK is only for an ACTIVATE or IGNITION entry, not {trigger}")
     _pg25_entry_order(steps, where)
     _pg37_entry_order(steps, where)
+    _pg44_entry_checks(s, trigger, steps, where)
     # PG21: a DIE amount reads the run's roll, so an SK_ROLL_DIE must come first in the entry.
     rolled = False
     for st in steps:
@@ -4355,12 +4413,12 @@ def _expand_trigger_entry(s: dict, where: str) -> dict:
         "_summon_mode": (SUMMON_MODE_BITS[s["summon_mode"]] + (_summon_tribute_count(s) << SUMMON_TRIBUTE_SHIFT)
                          + _summon_from_bits(s)
                          if "summon_mode" in s
-                         else _sent_to_gy_mode(s, where) if trigger == SENT_TO_GY_TRIGGER
+                         else _sent_to_gy_mode(s, where) if trigger in SENT_TO_GY_TRIGGERS
                          else _battled_row_bits(s, trigger) if trigger == "ON_BATTLED"
                          else TO_OPP_GY_ROW_BIT if s.get("to_opp_gy") else
                          FLIP_SUMMON_ROW_BIT if s.get("flip_summon") else
                          BATTLE_POSITION_ROW_BIT if BATTLE_POSITION_KEY in s else 0),
-        "_decider": s.get("decider") == DECIDER_EVENT_CONTROLLER,
+        "_decider": s.get("decider") in (DECIDER_EVENT_CONTROLLER, DECIDER_EVENT_OWNER),
         "_decider_opp": s.get("decider") == DECIDER_OPP,
         "_who": s.get("who"),
         "_turn": s.get(TURN_KEY),
@@ -4707,6 +4765,9 @@ def _expand_rule_entry(s: dict, where: str) -> dict:
     if "NEGATE_SPELL_EFFECTS" in rules and color not in NON_MONSTER_COLORS:
         # PG43 (Imperial Order): the field-wide Spell negation is a Trap's (or Spell's) flag; a monster never carries it.
         raise SystemExit(f"{where}: NEGATE_SPELL_EFFECTS is a global flag of a Spell or Trap card, not of {card} (a monster)")
+    if "NO_ARCHFIEND_UPKEEP" in rules and color not in NON_MONSTER_COLORS:
+        # PG44 (Pandemonium): the Field Spell's Archfiend Standby waiver is a global flag of a Spell card; a monster never carries it.
+        raise SystemExit(f"{where}: NO_ARCHFIEND_UPKEEP is a global flag of a Spell card, not of {card} (a monster)")
     return {
         "cardId": card,
         "kind": None,
@@ -5443,6 +5504,10 @@ SKELETON_SAMPLE_SCRIPT = {
 
 # One in-memory trigger entry per trigger (card ids are real; nothing is written to disk).
 SKELETON_TRIGGER_SAMPLES = [
+    # PG44 (Pandemonium): a Field Spell row on any card's send from the field by an effect (the owner decides; the search level is LAST CARD).
+    {"cardId": "PANDEMONIUM", "kind": "SPELL", "trigger": "ON_ANY_SENT_TO_GY", "from": "FIELD", "cause": "EFFECT", "optional": True,
+     "decider": "EVENT_OWNER", "event_filter": {"card_kind": "MONSTER", "name_contains": "Archfiend"},
+     "steps": [{"op": "SK_SEARCH", "count": 1, "filter": {"card_kind": "MONSTER", "name_contains": "Archfiend", "level_lt_last": True}}]},
     # PG42 (Forced Requisition): the controller's discard runs the face-up Trap (stays_on_field); the opponent discards the event's count.
     {"cardId": "FORCED_REQUISITION", "kind": "TRAP", "trigger": "TRAP_ON_MY_DISCARD", "stays_on_field": True,
      "steps": [{"op": "SK_DISCARD", "who": "OPP", "count": "EVENT", "pick": True, "picker": "OPP"}]},
@@ -7073,6 +7138,8 @@ def check_skeleton_sample() -> int:
         text += render_scripts_table([pg42_entry], "in-memory PG42 render sample")
     for pg43_entry, _ in PG43_RENDER_SAMPLES:
         text += render_scripts_table([pg43_entry], "in-memory PG43 render sample")
+    for pg44_entry, _ in PG44_RENDER_SAMPLES:
+        text += render_scripts_table([pg44_entry], "in-memory PG44 render sample")
     missing = [c for c in OP_ENUM.values() if c.startswith("EFFECT_SCRIPT_SK_")
                and c not in text]
     if missing:
@@ -7159,6 +7226,7 @@ def check_skeleton_sample() -> int:
     check_pg40_defusion_magsci()
     check_pg42_four_cards()
     check_pg43_shapes()
+    check_pg44_shapes()
     check_pg35_call_of_the_mummy()
     check_pg36_attack_window()
     return 0
@@ -10089,6 +10157,100 @@ def check_pg43_shapes() -> None:
     else:
         raise SystemExit("PG43 NEGATE_SPELL_EFFECTS on a monster was accepted; it must be rejected")
     print(f"PG43 Imperial Order ok ({len(PG43_RENDER_SAMPLES)} renders, {len(PG43_REJECTS)} rejections)")
+
+
+# PG44 (Pandemonium, Double Spell): the RULE row, the ON_ANY_SENT_TO_GY row (event_filter, from / cause, decider EVENT_OWNER, level_lt_last),
+# the two ACTIVATE steps (SK_REVERT_FIELD, SK_COPY_SPELL_FROM_OPP_GY) and the SK_DISCARD before the copy.
+PG44_RENDER_SAMPLES = [
+    ({"cardId": "PANDEMONIUM", "kind": "SPELL", "trigger": "ACTIVATE", "stays_on_field": True,
+      "steps": [{"op": "SK_DESTROY", "who": "BOTH", "zone": "SPELL_TRAP", "count": "ALL",
+                 "filter": {"card_kind": "SPELL", "spell_kind": "FIELD", "exclude_self": True}}, {"op": "SK_REVERT_FIELD"}]},
+     "{ EFFECT_SCRIPT_SK_REVERT_FIELD, 0, 0, 0, 0, 0 }"),
+    ({"cardId": "PANDEMONIUM", "kind": "SPELL", "trigger": "ON_ANY_SENT_TO_GY", "from": "FIELD", "cause": "EFFECT", "optional": True,
+      "decider": "EVENT_OWNER", "event_filter": {"card_kind": "MONSTER", "name_contains": "Archfiend"},
+      "steps": [{"op": "SK_SEARCH", "count": 1, "filter": {"card_kind": "MONSTER", "name_contains": "Archfiend", "level_lt_last": True}}]},
+     "EFFECT_SCRIPT_SK_SEARCH"),
+    ({"cardId": "DOUBLE_SPELL", "kind": "SPELL", "trigger": "ACTIVATE",
+      "steps": [{"op": "SK_DISCARD", "who": "SELF", "count": 1, "pick": True, "filter": {"card_kind": "SPELL"}},
+                {"op": "SK_COPY_SPELL_FROM_OPP_GY"}]},
+     "{ EFFECT_SCRIPT_SK_COPY_SPELL_FROM_OPP_GY, 0, 0, 0, 0, 0 }"),
+]
+
+PG44_REJECTS = [
+    ({"cardId": "PANDEMONIUM", "kind": "SPELL", "trigger": "ON_STANDBY", "steps": [{"op": "SK_REVERT_FIELD"}]},
+     "SK_REVERT_FIELD needs an ACTIVATE SPELL entry"),
+    ({"cardId": "PANDEMONIUM", "kind": "SPELL", "trigger": "ACTIVATE", "steps": [{"op": "SK_REVERT_FIELD", "who": "SELF"}]},
+     "unknown keys"),
+    ({"cardId": "DOUBLE_SPELL", "kind": "SPELL", "trigger": "ACTIVATE", "steps": [{"op": "SK_COPY_SPELL_FROM_OPP_GY"}]},
+     "needs a picked SK_DISCARD (count 1) before it"),
+    ({"cardId": "DOUBLE_SPELL", "kind": "SPELL", "trigger": "ACTIVATE",
+      "steps": [{"op": "SK_DISCARD", "who": "SELF", "count": 1, "filter": {"card_kind": "SPELL"}}, {"op": "SK_COPY_SPELL_FROM_OPP_GY"}]},
+     "needs a picked SK_DISCARD (count 1) before it"),
+    ({"cardId": "DOUBLE_SPELL", "kind": "TRAP", "trigger": "ACTIVATE",
+      "steps": [{"op": "SK_DISCARD", "who": "SELF", "count": 1, "pick": True, "filter": {"card_kind": "SPELL"}},
+                {"op": "SK_COPY_SPELL_FROM_OPP_GY"}]},
+     "needs an ACTIVATE SPELL entry"),
+    ({"cardId": "PANDEMONIUM", "kind": "TRAP", "trigger": "ON_ANY_SENT_TO_GY", "optional": True, "decider": "EVENT_OWNER",
+      "steps": [{"op": "SK_SEARCH", "count": 1, "filter": {"card_kind": "MONSTER", "level_lt_last": True}}]},
+     "ON_ANY_SENT_TO_GY needs kind SPELL"),
+    ({"cardId": "PANDEMONIUM", "kind": "SPELL", "trigger": "ON_ANY_SENT_TO_GY", "decider": "EVENT_OWNER",
+      "steps": [{"op": "SK_SEARCH", "count": 1, "filter": {"card_kind": "MONSTER", "level_lt_last": True}}]},
+     "decider EVENT_OWNER needs trigger ON_ANY_SENT_TO_GY with optional true"),
+    ({"cardId": "PANDEMONIUM", "kind": "SPELL", "trigger": "ON_SENT_TO_GY", "optional": True, "decider": "EVENT_OWNER",
+      "steps": [{"op": "SK_SEARCH", "count": 1, "filter": {"card_kind": "MONSTER"}}]},
+     "decider EVENT_OWNER needs trigger ON_ANY_SENT_TO_GY"),
+    ({"cardId": "PANDEMONIUM", "kind": "SPELL", "trigger": "ON_ANY_SENT_TO_GY", "cause": "EFFECT", "optional": True,
+      "steps": [{"op": "SK_DESTROY", "who": "OPP", "zone": "MONSTERS", "count": 1, "filter": {"card_kind": "MONSTER", "level_lt_last": True}}]},
+     "level_lt_last is only for SK_SEARCH"),
+    ({"cardId": "PANDEMONIUM", "kind": "SPELL", "trigger": "ON_ANY_SENT_TO_GY",
+      "steps": [{"op": "SK_SEARCH", "count": 1, "filter": {"card_kind": "SPELL", "level_lt_last": True}}]},
+     "level_lt_last needs card_kind MONSTER"),
+    ({"cardId": "PANDEMONIUM", "kind": "SPELL", "trigger": "ON_ANY_SENT_TO_GY",
+      "steps": [{"op": "SK_SEARCH", "count": 1, "filter": {"card_kind": "MONSTER", "level_lt_last": False}}]},
+     "level_lt_last must be true"),
+    ({"cardId": "PANDEMONIUM", "kind": "SPELL", "trigger": "ON_ANY_SENT_TO_GY",
+      "steps": [{"op": "SK_SEARCH", "count": 1, "filter": {"card_kind": "MONSTER", "level_lt_last": True, "level_rel_last": 1}}]},
+     "level_rel_last is only for SK_SPECIAL_SUMMON"),
+    ({"cardId": "PANDEMONIUM", "kind": "SPELL", "trigger": "ON_ANY_SPELL", "from": "FIELD",
+      "steps": [{"op": "SK_SEARCH", "count": 1, "filter": {"card_kind": "MONSTER"}}]},
+     "from / cause are only for"),
+]
+
+
+def check_pg44_shapes() -> None:
+    """PG44: the Pandemonium and Double Spell rows render (the RULE flag, the sent-to-GY row, the copy op); each rejected shape raises
+    with its fragment; NO_ARCHFIEND_UPKEEP is a global flag of a Spell or Trap, refused on a monster."""
+    for entry, text in PG44_RENDER_SAMPLES:
+        rendered = render_scripts_table([entry], "in-memory PG44 render")
+        if text not in rendered:
+            raise SystemExit(f"PG44 {entry['cardId']} should render {text!r}")
+    for entry, fragment in PG44_REJECTS:
+        try:
+            render_scripts_table([entry], "in-memory PG44 rejection")
+        except SystemExit as exc:
+            if fragment not in str(exc):
+                raise SystemExit(f"PG44 {entry['cardId']}: message {exc} lacks {fragment!r}")
+            continue
+        raise SystemExit(f"PG44 {entry['cardId']} was accepted; it must be rejected: {entry['steps']}")
+    rows, _ = build_registry_rows({"scripts": [{"cardId": "PANDEMONIUM", "kind": "SPELL", "trigger": "ON_ANY_SENT_TO_GY",
+                                                "from": "FIELD", "cause": "EFFECT", "optional": True, "decider": "EVENT_OWNER",
+                                                "steps": [{"op": "SK_SEARCH", "count": 1,
+                                                           "filter": {"card_kind": "MONSTER", "level_lt_last": True}}]}],
+                                   "effects": []})
+    if len(rows) != 1 or rows[0].code != "EFFECT_EVENT_ON_SENT_TO_GY" or "EFFECT_FLAG_OPTIONAL_EVENT_DECIDER" not in rows[0].flags \
+            or "EFFECT_FLAG_OPTIONAL" not in rows[0].flags:
+        raise SystemExit(f"PG44 Pandemonium search row is wrong: {[(r.code, r.flags) for r in rows]}")
+    rule = render_rule_table([{"cardId": "PANDEMONIUM", "trigger": "RULE", "rules": ["NO_ARCHFIEND_UPKEEP"]}], {"PANDEMONIUM": 1})
+    if "EFFECT_RULE_NO_ARCHFIEND_UPKEEP" not in "\n".join(rule):
+        raise SystemExit(f"PG44 NO_ARCHFIEND_UPKEEP row not rendered: {rule}")
+    try:
+        render_rule_table([{"cardId": "SUMMONED_SKULL", "trigger": "RULE", "rules": ["NO_ARCHFIEND_UPKEEP"]}], {"SUMMONED_SKULL": 2})
+    except SystemExit as exc:
+        if "global" not in str(exc) and "NO_ARCHFIEND_UPKEEP" not in str(exc):
+            raise SystemExit(f"PG44 monster NO_ARCHFIEND_UPKEEP message lacks its reason: {exc}")
+    else:
+        raise SystemExit("PG44 NO_ARCHFIEND_UPKEEP on a monster was accepted; it must be rejected")
+    print(f"PG44 Pandemonium and Double Spell ok ({len(PG44_RENDER_SAMPLES)} renders, {len(PG44_REJECTS)} rejections)")
 
 
 if __name__ == "__main__":

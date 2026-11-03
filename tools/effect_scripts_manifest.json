@@ -1902,7 +1902,11 @@
     {"cardId": "DECK_DESTRUCTION_VIRUS", "kind": "TRAP", "trigger": "ACTIVATE", "steps": [{"op": "SK_TRIBUTE", "count": 1, "pick": true, "filter": {"card_kind": "MONSTER", "attribute": "SHADOW", "atk_min": 2000}}, {"op": "SK_DESTROY", "who": "OPP", "zone": "MONSTERS", "count": "ALL", "may_be_empty": true, "filter": {"card_kind": "MONSTER", "atk_max": 1500}}, {"op": "SK_DESTROY", "who": "OPP", "zone": "HAND", "count": "ALL", "may_be_empty": true, "filter": {"card_kind": "MONSTER", "atk_max": 1500}}, {"op": "SK_TIMED_WATCH", "who": "OPP", "turns": 3, "atk_max": 1500}]},
     {"cardId": "IMPERIAL_ORDER", "trigger": "RULE", "rules": ["NEGATE_SPELL_EFFECTS"]},
     {"cardId": "IMPERIAL_ORDER", "kind": "TRAP", "trigger": "TRAP_ON_OPP_SPELL", "stays_on_field": true, "steps": []},
-    {"cardId": "IMPERIAL_ORDER", "kind": "TRAP", "trigger": "ON_STANDBY", "steps": [{"op": "SK_PAY_OR_DESTROY_SELF", "who": "SELF", "amount": 700}]}
+    {"cardId": "IMPERIAL_ORDER", "kind": "TRAP", "trigger": "ON_STANDBY", "steps": [{"op": "SK_PAY_OR_DESTROY_SELF", "who": "SELF", "amount": 700}]},
+    {"cardId": "PANDEMONIUM", "trigger": "RULE", "rules": ["NO_ARCHFIEND_UPKEEP"]},
+    {"cardId": "PANDEMONIUM", "kind": "SPELL", "trigger": "ACTIVATE", "stays_on_field": true, "steps": [{"op": "SK_DESTROY", "who": "BOTH", "zone": "SPELL_TRAP", "count": "ALL", "may_be_empty": true, "filter": {"card_kind": "SPELL", "spell_kind": "FIELD", "exclude_self": true}}, {"op": "SK_REVERT_FIELD"}]},
+    {"cardId": "PANDEMONIUM", "kind": "SPELL", "trigger": "ON_ANY_SENT_TO_GY", "from": "FIELD", "cause": "EFFECT", "optional": true, "decider": "EVENT_OWNER", "event_filter": {"card_kind": "MONSTER", "name_contains": "Archfiend"}, "steps": [{"op": "SK_SEARCH", "count": 1, "filter": {"card_kind": "MONSTER", "name_contains": "Archfiend", "level_lt_last": true}}]},
+    {"cardId": "DOUBLE_SPELL", "kind": "SPELL", "trigger": "ACTIVATE", "steps": [{"op": "SK_DISCARD", "who": "SELF", "count": 1, "pick": true, "filter": {"card_kind": "SPELL"}}, {"op": "SK_COPY_SPELL_FROM_OPP_GY"}]}
   ],
   "effects": [
     {"cardId": "CARD_NONE", "kind": "SPELL", "type": "CONTINUOUS", "code": "ON_DAMAGE_CALC",
@@ -1971,9 +1975,6 @@
     {"cardId": "HARPIES_HUNTING_GROUND", "kind": "SPELL", "type": "TRIGGER", "code": "ON_SUMMON",
      "meta": "NONE", "flags": [], "condition": "Cond_HarpiesHuntingGroundOnHarpieSummon",
      "cost": null, "target": null, "operation": "Op_HarpiesHuntingGroundOnHarpieSummon"},
-    {"cardId": "PANDEMONIUM", "kind": "SPELL", "type": "TRIGGER", "code": "ON_DESTROY",
-     "meta": "NONE", "flags": [], "condition": "Cond_PandemoniumOnArchfiendDestroy",
-     "cost": null, "target": null, "operation": "Op_PandemoniumOnArchfiendDestroy"},
     {"cardId": "COLOSSEUM_CAGE_OF_THE_GLADIATOR_BEASTS", "kind": "SPELL", "type": "TRIGGER", "code": "ON_SUMMON",
      "meta": "NONE", "flags": [], "condition": "Cond_ColosseumCageOnDeckSpecialSummon",
      "cost": null, "target": null, "operation": "Op_ColosseumCageOnDeckSpecialSummon"},

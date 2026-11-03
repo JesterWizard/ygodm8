@@ -451,3 +451,19 @@ static const u8 sShot_Title_PG43IoPoorYes[] APPEND_RODATA = "PG43 IO Standby: de
 static const u8 sShot_Title_PG43IoPoorCtl[] APPEND_RODATA = "PG43 IO control: 500 LP, no card";
 static const u8 sShot_Title_PG43IoAiTurnYes[] APPEND_RODATA = "PG43 IO: AI pays at its Standby";
 static const u8 sShot_Title_PG43IoAiTurnCtl[] APPEND_RODATA = "PG43 IO control: AI does not pay";
+
+static const u8 sShot_Title_PG44PdSearchYes[] APPEND_RODATA = "PG44 Pandemonium: search prompt";
+static const u8 sShot_Title_PG44PdSearchCtl[] APPEND_RODATA = "PG44 Pandemonium control: no search";
+static const u8 sShot_Title_PG44PdBattleYes[] APPEND_RODATA = "PG44 Pandemonium: battle, no prompt";
+static const u8 sShot_Title_PG44PdBattleCtl[] APPEND_RODATA = "PG44 Pandemonium battle control";
+static const u8 sShot_Title_PG44DsCopy[] APPEND_RODATA = "PG44 Double Spell: copies Dark Hole";
+static const u8 sShot_Title_PG44DsCtl[] APPEND_RODATA = "PG44 Double Spell control";
+
+static const u8 sShot_Title_PG44PdAiDh[] APPEND_RODATA = "PG44 Pandemonium: the AI's Dark Hole";
+
+static const u8 sShot_Title_PG44PdAiDhCtl[] APPEND_RODATA = "PG44 Pandemonium control: AI Dark Hole, no search";
+
+static const u8 sShot_Title_PG44PdActYes[] APPEND_RODATA = "PG44 Pandemonium: activate over Umi";
+static const u8 sShot_Title_PG44PdActCtl[] APPEND_RODATA = "PG44 Pandemonium control: Umi stays";
+
+static const u8 sShot_Title_PG44PdNoField[] APPEND_RODATA = "PG44 Pandemonium: no other Field Spell";

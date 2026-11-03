@@ -189,6 +189,8 @@ class TestRealManifestUnchanged(unittest.TestCase):
         self.assertEqual(dupes, {"BREAKER_THE_MAGICAL_WARRIOR", "NIGHTMARE_WHEEL", "NEEDLE_WALL", "BOTTOMLESS_SHIFTING_SAND",
                                  # PG43: Imperial Order (RULE, the activation row and the Standby upkeep)
                                  "IMPERIAL_ORDER",
+                                 # PG44: Pandemonium (RULE, the activation row and the ON_ANY_SENT_TO_GY search: three entries)
+                                 "PANDEMONIUM",
                                  # PG37: Armed Dragon LV5 (IGNITION plus ON_END_PHASE) and Horus LV4 (RULE plus ON_END_PHASE)
                                  "ARMED_DRAGON_LV5", "HORUS_THE_BLACK_FLAME_DRAGON_LV4",
                                  "SOLEMN_WISHES", "APPROPRIATE",

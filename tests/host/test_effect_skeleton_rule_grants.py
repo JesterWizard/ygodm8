@@ -177,6 +177,9 @@ class TestGeneratedTables(unittest.TestCase):
             if name == "NEGATE_SPELL_EFFECTS":  # PG43: bit 37, a #define as well
                 self.assertIn("#define EFFECT_RULE_NEGATE_SPELL_EFFECTS ((u64)1 << 37)", header)
                 continue
+            if name == "NO_ARCHFIEND_UPKEEP":  # PG44: bit 38, a #define as well
+                self.assertIn("#define EFFECT_RULE_NO_ARCHFIEND_UPKEEP ((u64)1 << 38)", header)
+                continue
             self.assertIn(f"EFFECT_RULE_{name} = 1 << ", header)
         assert_in_order(GEN.RULE_FLAG_NAMES, ["NO_TRAPS", "NO_SPELLS"])
 

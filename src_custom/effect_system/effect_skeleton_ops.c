@@ -20,6 +20,7 @@
 #include "effect_countdown.h"
 #include "effect_scripts.h"
 #include "effect_skeleton.h"
+#include "effect_copy_spell.h"
 #include "custom_field_spell.h"
 #include "summon_tribute.h"
 
@@ -2012,6 +2013,23 @@ static u8 SendFieldCardGateHolds(const struct EffectScriptStep *step, const stru
   if (FaceUpFieldCardMatching(step, run) != NULL)
     return TRUE;
   return OrFieldPays(step);
+}
+
+/* ---- PG44 SK_REVERT_FIELD (Pandemonium, ACTIVATE) ----------------------------------------------------------------------
+ * The legacy ResetActiveFieldTerrain: after the other Field Spells are destroyed, the field goes back to the Arena (a custom field
+ * is reverted, a vanilla terrain is cleared). Unlike the Umi cost revert, no ON_FIELD_CHANGE is emitted, as the legacy did not. */
+static enum DuelActionResult RevertFieldOp(void)
+{
+  RevertCustomFieldToArena();
+
+  if (gDuel.field == FIELD_ARENA)
+    return DUEL_ACTION_OK;
+
+  gDuel.field = FIELD_ARENA;
+
+  if (!gHideEffectText)
+    SetDuelFieldGfx(gDuel.field);
+  return DUEL_ACTION_OK;
 }
 
 /* ---- PG38 SK_SEND_ALL_TO_GY (Chaos Emperor Dragon - Envoy of the End, an IGNITION cost) ----------------------------------
@@ -4586,6 +4604,25 @@ static u8 SwapControlStepHasTarget(const struct EffectScriptStep *step, const st
   return CountZonesFor(run->controller, EFFECT_ZONE_MONSTERS, 0, run, SK_TAKE_FLAGS) > 0;
 }
 
+/* PG44 SK_SEARCH gate: a level_lt_last search needs LAST CARD, which a gate context does not store (run->last is NULL). The sent card
+ * of an ON_ANY_SENT_TO_GY run (the event's card) stands in for it, so the gate counts the same matches the search takes. Other filters
+ * count as before. */
+static u8 SearchGateHolds(u8 controller, const struct EffectScriptStep *step, const struct EffectRunCtx *run)
+{
+  struct EffectLastCard fake;
+  struct EffectRunCtx probe;
+  const struct EffectFilter *filter = EffectFilter_Get(step->filter);
+
+  if (filter == NULL || (filter->flags2 & EFFECT_FILTER2_LEVEL_LT_LAST) == 0)
+    return CountDeckFor(controller, step->filter, run, 0) > 0;
+  if (run->eventCardId == CARD_NONE)
+    return FALSE;
+  probe = *run;
+  EffectLastCard_Set(&fake, run->eventCardId, run->eventDuelist == 0xFF ? 0 : FixedOf(run->eventDuelist));
+  probe.last = &fake;
+  return CountDeckFor(controller, step->filter, &probe, 0) > 0;
+}
+
 u8 EffectSkeleton_StepHasTargetAfter(const struct EffectScriptStep *step, const struct EffectRunCtx *run,
                                      u8 monsterZoneFreed)
 {
@@ -4695,7 +4732,11 @@ u8 EffectSkeleton_StepHasTargetAfter(const struct EffectScriptStep *step, const 
   case EFFECT_SCRIPT_SK_SPECIAL_SUMMON_MATERIALS:
     return EffectSkeleton_SummonMaterialsHasTarget(&plain, run);
   case EFFECT_SCRIPT_SK_SEARCH:
-    return CountDeckFor(controller, plain.filter, run, 0) > 0;
+    return SearchGateHolds(controller, &plain, run);
+  case EFFECT_SCRIPT_SK_REVERT_FIELD:
+    return TRUE;
+  case EFFECT_SCRIPT_SK_COPY_SPELL_FROM_OPP_GY:
+    return EffectSkeleton_CopySpellFromOppGyHolds(run);
   case EFFECT_SCRIPT_SK_ADD_FROM_GY:
     /* exact (PG18, Salvage): the activation needs count matches in the Graveyard and count empty hand slots, else nothing. */
     if (plain.s0 == EFFECT_STEP_EXACT)
@@ -4871,7 +4912,8 @@ static enum DuelActionResult DestroySelfZone(const struct EffectRunCtx *run)
 {
   enum DuelActionResult result;
 
-  if (run->source == NULL || run->source->id == CARD_NONE)
+  /* PG44: a zone that holds another card now (a Double Spell copy took its zone) is not this card: nothing to destroy. */
+  if (run->source == NULL || run->source->id == CARD_NONE || run->source->id != run->cardId)
     return DUEL_ACTION_OK;
 
   result = Duel_DestroyZone(run->source, run->controller, TRUE);
@@ -5316,6 +5358,9 @@ u8 EffectSkeleton_IsSkeletonOp(u8 op)
   /* PG43 (appended after SK_TIMED_WATCH). */
   if (op == EFFECT_SCRIPT_SK_PAY_OR_DESTROY_SELF)
     return TRUE;
+  /* PG44 (appended after SK_PAY_OR_DESTROY_SELF). */
+  if (op == EFFECT_SCRIPT_SK_REVERT_FIELD || op == EFFECT_SCRIPT_SK_COPY_SPELL_FROM_OPP_GY)
+    return TRUE;
   /* PG30 (appended after SK_SWAP_ATK_DEF). */
   if (op == EFFECT_SCRIPT_SK_TIMED_GRANT)
     return TRUE;
@@ -5598,6 +5643,10 @@ static enum DuelActionResult RunStepBody(const struct EffectScriptStep *step, co
     return SetLpOp(step, run);
   case EFFECT_SCRIPT_SK_PAY_OR_DESTROY_SELF:
     return PayOrDestroySelfOp(step, run);
+  case EFFECT_SCRIPT_SK_REVERT_FIELD:
+    return RevertFieldOp();
+  case EFFECT_SCRIPT_SK_COPY_SPELL_FROM_OPP_GY:
+    return EffectSkeleton_CopySpellFromOppGy(run);
   case EFFECT_SCRIPT_SK_SWAP_DECK_GRAVEYARD:
     return EffectSkeleton_SwapDeckGraveyard(step, run);
   case EFFECT_SCRIPT_SK_MARK_TARGET:
@@ -5737,6 +5786,18 @@ static u8 LevelRelLastHolds(const struct EffectFilter *filter, u16 cardId, const
   return (s32)gCardInfo.level == (s32)run->last->level + (s32)filter->levelRel;
 }
 
+/* PG44 "level_lt_last" (Pandemonium's search): the card is a monster whose base Level is below LAST CARD's base Level. No monster LAST
+ * CARD: FALSE. */
+static u8 LevelBelowLastHolds(u16 cardId, const struct EffectRunCtx *run)
+{
+  if (run == NULL || run->last == NULL || run->last->cardId == CARD_NONE || !run->last->isMonster)
+    return FALSE;
+  if (GetTypeGroup(cardId) != TYPE_GROUP_MONSTER)
+    return FALSE;
+  SetCardInfo(cardId);
+  return (s32)gCardInfo.level < (s32)run->last->level;
+}
+
 /* PG25: TRUE when the controller's Deck holds a card that matches filterIndex, with lastCardId as LAST CARD (the level relation of
  * the filter reads it). Used for a tribute candidate (deck_level_rel), and for the Special Summon gate of level_rel_last, which has
  * no LAST CARD yet: each monster of the controller stands in for the tributed one. */
@@ -5866,6 +5927,8 @@ u8 EffectFilter_MatchCard(u8 filterIndex, u16 cardId, const struct DuelCard *zon
   if ((filter->flags2 & EFFECT_FILTER2_LEVEL_REL_LAST) && !LevelRelLastHolds(filter, cardId, run))
     return FALSE;
   if ((filter->flags2 & EFFECT_FILTER2_ATK_LE_LAST) && !AtkLeLastHolds(cardId, run))
+    return FALSE;
+  if ((filter->flags2 & EFFECT_FILTER2_LEVEL_LT_LAST) && !LevelBelowLastHolds(cardId, run))
     return FALSE;
   if ((filter->flags2 & EFFECT_FILTER2_DECK_LEVEL_REL) && !DeckHoldsWithLast(filter->subFilter, cardId, run))
     return FALSE;

@@ -81,6 +81,7 @@ APPROVED_OPTIONAL_ROWS = (
     ("MORPHTRONIC_MAP", "ON_DESTROYED"),
     ("NITRO_WARRIOR", "ON_BATTLE_DESTROYS"),
     ("OSHALEON", "ON_BATTLE_DESTROYED"),
+    ("PANDEMONIUM", "ON_ANY_SENT_TO_GY"),  # PG44: the Field Spell search row (optional, decider EVENT_OWNER)
     ("PETEN_THE_DARK_CLOWN", "ON_SENT_TO_GY"),
     ("QADSHADDOLL_KEIOS", "ON_FLIP"),
     ("RED_GADGET", "ON_SUMMON"),
@@ -119,7 +120,7 @@ class OptionalTriggerRowTests(unittest.TestCase):
 
     def test_frozen_list_is_sorted_and_unique(self):
         self.assertEqual(list(APPROVED_OPTIONAL_ROWS), sorted(set(APPROVED_OPTIONAL_ROWS)))
-        self.assertEqual(len(APPROVED_OPTIONAL_ROWS), 77)  # PG38: + Gilasaurus (ON_SUMMON, decider OPP). PG37: + Armed Dragon LV5 and Horus LV4 (End Phase). 68 + Ghost Knight of Jackal and Goyo Guardian (PG7); + Watapon (PG18); + Spirit of the Pot of Greed (PG24); + Vampire Baby (PG28); + Weapon Change (PG29)
+        self.assertEqual(len(APPROVED_OPTIONAL_ROWS), 78)  # PG44: + Pandemonium (ON_ANY_SENT_TO_GY). PG38: + Gilasaurus (ON_SUMMON, decider OPP). PG37: + Armed Dragon LV5 and Horus LV4 (End Phase). 68 + Ghost Knight of Jackal and Goyo Guardian (PG7); + Watapon (PG18); + Spirit of the Pot of Greed (PG24); + Vampire Baby (PG28); + Weapon Change (PG29)
 
     def test_optional_rows_equal_the_approved_list(self):
         self.assertEqual(_optional_pairs(self.scripts), list(APPROVED_OPTIONAL_ROWS))

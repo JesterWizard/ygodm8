@@ -3,13 +3,16 @@
 #include "constants/card_ids.h"
 #include "deck_menu.h"
 #include "duel_helpers.h"
+#include "effect_copy_spell.h"
+#include "effect_skeleton.h"
 #include "expanded_graveyard.h"
-#include "spell_effects.h"
+#include "spell_effect.h"
 
-void UpdateDuelGfxExceptField(void);
-void ActivateSpellEffect(void);
+/* PG44 SK_COPY_SPELL_FROM_OPP_GY (Double Spell, ACTIVATE): the controller takes one Spell from the opponent's Graveyard and places it in
+ * the Spell zone of the Double Spell, then runs its effect as if the controller had used it. The logic is the legacy double_spell.c
+ * (the same pick menu, the same zone swap and the same ActivateSpellEffect call). The Double Spell's own discard is an earlier step. */
 
-static const u8 sDoubleSpellPickLabels[] APPEND_RODATA = {
+static const u8 sCopySpellPickLabels[] APPEND_RODATA = {
   DECK_MENU_PICK_LABEL_DETAILS,
   DECK_MENU_PICK_LABEL_SELECT_CARD,
 };
@@ -27,16 +30,10 @@ static u8 IsSpellCard(u16 cardId)
   return cardId != CARD_NONE && GetTypeGroup(cardId) == TYPE_GROUP_SPELL;
 }
 
-static u8 HandHasSpell(struct DuelCard **handRow)
+/* The opponent of the controller (a Spell is always used by the active duelist, so the opponent is the inactive one). */
+static u8 OppFixedDuelist(const struct EffectRunCtx *run)
 {
-  u8 i;
-
-  for (i = 0; i < MAX_ZONES_IN_ROW; i++) {
-    if (IsSpellCard(handRow[i]->id))
-      return TRUE;
-  }
-
-  return FALSE;
+  return FixedDuelistForTurnDuelist(run->controller == ACTIVE_DUELIST ? INACTIVE_DUELIST : ACTIVE_DUELIST);
 }
 
 static u8 OppGyHasSpell(u8 fixedDuelist)
@@ -145,8 +142,7 @@ static s8 PlayerPickSpellGyIndex(u8 fixedDuelist)
   }
 
   DeckMenu_BeginDuelTrunkView();
-  if (!DeckMenuMainPickConfirmWithLabels(sDoubleSpellPickLabels,
-                                         ARRAY_COUNT(sDoubleSpellPickLabels))) {
+  if (!DeckMenuMainPickConfirmWithLabels(sCopySpellPickLabels, ARRAY_COUNT(sCopySpellPickLabels))) {
     DECKMENU_RESTORE();
     DeckMenu_EndDuelTrunkView();
     return -1;
@@ -194,36 +190,24 @@ static void InitBackrowSlotFromCard(struct DuelCard *zone, u16 cardId)
   ResetTempStage(zone);
 }
 
-u8 CanActivateDOUBLE_SPELL(void)
+/* The Double Spell's zone is sent to the Graveyard, the copied Spell takes it, and the copy is activated from it. The Double Spell's own
+ * row then finds the zone holding another card, so its SK_DESTROY_SELF does nothing (effect_skeleton_ops.c, DestroySelfZone). */
+static void PlaceAndActivateCopiedSpell(struct DuelCard *spellZone, u16 cardId)
 {
-  u8 oppFixed = FixedDuelistForTurnDuelist(INACTIVE_DUELIST);
-
-  return HandHasSpell(gTurnHands[ACTIVE_DUELIST]) && OppGyHasSpell(oppFixed);
-}
-
-static void DestroyDoubleSpellZone(void)
-{
-  struct DuelCard *spellZone = gTurnZones[gSpellEffectData.row1][gSpellEffectData.col1];
-
-  if (spellZone != NULL && spellZone->id == DOUBLE_SPELL)
-    Duel_DestroyZone(spellZone, ACTIVE_DUELIST, TRUE);
-  else
-    UpdateDuelGfxExceptField();
-}
-
-static void PlaceAndActivateCopiedSpell(u16 cardId)
-{
-  struct DuelCard *spellZone = gTurnZones[gSpellEffectData.row1][gSpellEffectData.col1];
-  u8 row = gSpellEffectData.row1;
-  u8 col = gSpellEffectData.col1;
   u16 savedId;
   u8 savedRow;
   u8 savedCol;
+  u8 row;
+  u8 col;
 
   if (spellZone == NULL || cardId == CARD_NONE)
     return;
 
-  /* Free Double Spell's zone (send to GY), then place the copied spell there. */
+  row = gSpellEffectData.row1;
+  col = gSpellEffectData.col1;
+  if (gTurnZones[row][col] != spellZone)
+    return;
+
   ClearZoneAndSendMonToGraveyard(spellZone, ACTIVE_DUELIST);
   InitBackrowSlotFromCard(gTurnZones[row][col], cardId);
 
@@ -239,27 +223,25 @@ static void PlaceAndActivateCopiedSpell(u16 cardId)
   gSpellEffectData.col1 = savedCol;
 }
 
-static void DOUBLE_SPELL_ResolveBody(void)
+u8 EffectSkeleton_CopySpellFromOppGyHolds(const struct EffectRunCtx *run)
 {
-  u8 oppFixed = FixedDuelistForTurnDuelist(INACTIVE_DUELIST);
+  if (run == NULL || run->controller > INACTIVE_DUELIST)
+    return FALSE;
+  return OppGyHasSpell(OppFixedDuelist(run));
+}
+
+enum DuelActionResult EffectSkeleton_CopySpellFromOppGy(const struct EffectRunCtx *run)
+{
+  u8 oppFixed;
   s8 gyIndex;
   u16 cardId;
 
-  Duel_ShowEffectText(DOUBLE_SPELL);
+  if (run == NULL || run->controller > INACTIVE_DUELIST || run->source == NULL)
+    return DUEL_ACTION_NO_TARGET;
 
-  if (IsDuelOver() == TRUE || !CanActivateDOUBLE_SPELL())
-    return;
-
-  if (Duel_DiscardFromHand(ACTIVE_DUELIST, 1, IsSpellCard, TRUE) != DUEL_ACTION_OK)
-    return;
-
-  if (IsDuelOver() == TRUE)
-    return;
-
-  if (!OppGyHasSpell(oppFixed)) {
-    DestroyDoubleSpellZone();
-    return;
-  }
+  oppFixed = OppFixedDuelist(run);
+  if (!OppGyHasSpell(oppFixed))
+    return DUEL_ACTION_NO_TARGET;
 
   if (!GraveyardExpand_IsEnabled()) {
     gyIndex = 0;
@@ -269,44 +251,13 @@ static void DOUBLE_SPELL_ResolveBody(void)
     gyIndex = FindFirstSpellGyIndex(oppFixed);
   }
 
-  if (gyIndex < 0) {
-    DestroyDoubleSpellZone();
-    return;
-  }
+  if (gyIndex < 0)
+    return DUEL_ACTION_NO_TARGET;
 
   cardId = TakeSpellFromOppGy(oppFixed, (u8)gyIndex);
-  if (cardId == CARD_NONE) {
-    DestroyDoubleSpellZone();
-    return;
-  }
+  if (cardId == CARD_NONE)
+    return DUEL_ACTION_NO_TARGET;
 
-  PlaceAndActivateCopiedSpell(cardId);
+  PlaceAndActivateCopiedSpell(run->source, cardId);
+  return DUEL_ACTION_OK;
 }
-
-APPEND_TEXT void EffectDOUBLE_SPELL(void)
-{
-  if (!CanActivateDOUBLE_SPELL()) {
-    if (!gHideEffectText)
-      PlayMusic(SFX_FORBIDDEN);
-    return;
-  }
-
-  if (Duel_TryResolveSpellThroughTraps(DOUBLE_SPELL, DOUBLE_SPELL_ResolveBody)
-      == DUEL_ACTION_BLOCKED)
-    return;
-}
-
-#if defined(DUEL_HELPERS_SELF_CHECK)
-void DOUBLE_SPELL_SelfCheck(void)
-{
-  if (!IsSpellCard(POT_OF_GREED))
-    while (1)
-      ;
-  if (!IsSpellCard(DOUBLE_SPELL))
-    while (1)
-      ;
-  if (IsSpellCard(BLUE_EYES_WHITE_DRAGON))
-    while (1)
-      ;
-}
-#endif

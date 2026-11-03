@@ -249,10 +249,10 @@
   },
   {
     "const": "DIVINE_SERPENT_GEH",
-    "status": "BLOCKED",
+    "status": "DEFERRED",
     "batch": null,
     "commit": null,
-    "missing": "TRIG_HAND_ACTIVATE: the trigger fires from the hand when a different monster you control is destroyed; no trigger runs from the hand, and no ON_ALLY_DESTROYED trigger exists.",
+    "missing": "Not converted (PG44). The legacy (activated_effects/divine_serpent_geh.c) implements the hand Special Summon (pay half LP, cursor placement, with no destruction condition) and Cannot be targeted (DivineSerpentGeh_IsTargetImmune). Converting the summon needs a hand trigger on an ally's destruction by an opponent's attack or card effect (TRIG_HAND_ACTIVATE, missing), so the summon would lose its timing or become unconditional. Also missing and not in the legacy: the Damage Step negation of the attacked monster with its ATK halved (NEW:DAMAGE_STEP_NEGATE_HALF_ATK), and the once-per-battle quick effect in damage calculation that sets ATK to the highest original ATK on the field (NEW:ONCE_PER_BATTLE_QUICK_ATK_TO_HIGHEST). The legacy stays.",
     "deviation": null
   },
   {
@@ -638,6 +638,14 @@
     "commit": null,
     "missing": "ZONE_LOCK: no op or rule flag locks chosen opponent Monster Zones persistently while this card is face-up (readme_not_converted is true).",
     "deviation": null
+  },
+  {
+    "const": "PANDEMONIUM",
+    "status": "CONVERTED",
+    "batch": "PG44",
+    "commit": "PG44",
+    "missing": null,
+    "deviation": "Field Spell (TYPE_SPELL, spellEffect 2, the approved popup_1 and popup_2). RULE NO_ARCHFIEND_UPKEEP (bit 38, global): no reader, because the engine has no Archfiend Standby cost to waive (the legacy waiver had no callers); the printed waiver holds vacuously and the emulator shows no cost either way. ACTIVATE (stays_on_field): SK_DESTROY of every other Field Spell on either side (the legacy FieldBarrier list), then SK_REVERT_FIELD (new op: the legacy ResetActiveFieldTerrain). ON_ANY_SENT_TO_GY (new trigger, optional, decider EVENT_OWNER): an Archfiend monster (card_kind MONSTER) sent from the field by an effect; the owner adds the first Archfiend in its Deck with a lower Level (new filter key level_lt_last, LAST CARD = the sent card). Deviations: a prompt before the search (the legacy added it without asking); MONSTER-only test (the legacy also matched the Spell Gladiator Beast's Battle Archfiend Shield); text shown before the destruction (the legacy after). Legacy spell_effects/pandemonium.c, include/pandemonium.h, the ON_DESTROY effects row, the Pandemonium_ResetDuelState hook and gPandemoniumSearchMaxLevel (2 bytes) removed."
   },
   {
     "const": "PETEN_THE_DARK_CLOWN",
@@ -1073,11 +1081,11 @@
   },
   {
     "const": "DOUBLE_SPELL",
-    "status": "BLOCKED",
-    "batch": null,
-    "commit": null,
-    "missing": "COPY_SPELL_FROM_GY: no op activates an opponent's Graveyard Spell's effect as if it were used; the Spell-only discard cost also needs a filter on SK_DISCARD, which has no filter key.",
-    "deviation": null
+    "status": "CONVERTED",
+    "batch": "PG44",
+    "commit": "PG44",
+    "missing": null,
+    "deviation": "Spell (TYPE_SPELL, spellEffect 2, the approved popup_1). ACTIVATE rows: SK_DISCARD (SELF, count 1, pick, filter SPELL; the player picks the Spell, the AI takes its first Spell where the legacy AI took a random card and refused when it was not a Spell), then SK_COPY_SPELL_FROM_OPP_GY (new op): the opponent's Graveyard Spell (the legacy menu for two or more, the first otherwise) takes this Spell zone, the Double Spell goes to the Graveyard first, and ActivateSpellEffect runs the copy as the controller's, as the legacy did. The Double Spell's own SK_DESTROY_SELF does nothing once the zone holds the copy (DestroySelfZone checks the zone's id). The copy needs the Double Spell's discard before it (generator). Legacy spell_effects/double_spell.c removed. The gates (an opponent Graveyard Spell for the copy, a Spell in hand for the discard) are the SK_COPY and SK_DISCARD pick gates; the refusal with no opponent Graveyard Spell is not emulator-proven."
   },
   {
     "const": "DOUBLE_SUMMON",
@@ -1794,10 +1802,10 @@
   },
   {
     "const": "STRONGHOLD_THE_MOVING_FORTRESS",
-    "status": "BLOCKED",
+    "status": "DEFERRED",
     "batch": null,
     "commit": null,
-    "missing": "PERMANENT_REQUIRE: SK_REQUIRE is refused in PERMANENT entries (REQUIRE_TRIGGERS), so the 'you control Green, Red and Yellow Gadget' condition cannot gate the self ATK grant (SK_STAGE SELF_TEMP).",
+    "missing": "Not converted (PG44). No legacy exists, so nothing was removed. The Trap-monster mechanism is per card: the only one is Embodiment of Apophis (embodiment_of_apophis_hooks.c, about 20 hook sites: the monster-zone id copy, the stat init, the link registration, the awakened flag). No skeleton op can put a Trap-typed card in a monster zone, and the card stays TYPE_TRAP for every type check. The ATK gate also needs PERMANENT_REQUIRE (SK_REQUIRE is refused in PERMANENT entries; control_all is not in the generator). Left as it was.",
     "deviation": null
   },
   {

@@ -170,9 +170,6 @@
     case DOCTOR_D:
       EffectDOCTOR_D();
       return;
-    case DOUBLE_SPELL:
-      EffectDOUBLE_SPELL();
-      return;
     case DOUBLE_TOOL_C_AND_D:
       EffectDOUBLE_TOOL_C_AND_D();
       return;
@@ -427,9 +424,6 @@
       return;
     case OVER_DESTINY:
       EffectOVER_DESTINY();
-      return;
-    case PANDEMONIUM:
-      EffectPANDEMONIUM();
       return;
     case PARALLEL_WORLD_FUSION:
       EffectPARALLEL_WORLD_FUSION();
