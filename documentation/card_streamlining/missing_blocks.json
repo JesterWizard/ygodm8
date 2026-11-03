@@ -1024,7 +1024,7 @@
         "BATTLE_TIMING_TRIGGER",
         "NEW:SUMMON_SPELL_TRAP_AS_MONSTER"
       ],
-      "detail": "summon Spell/Trap as 0 ATK monsters; destroy at Battle Phase end"
+      "detail": "PG45 (DEFERRED, legacy kept): summon the chosen Spell/Trap cards as 0/0 face-down Defense monsters (NEW:SUMMON_SPELL_TRAP_AS_MONSTER), a trigger in the opponent's Battle Phase (BATTLE_TIMING_TRIGGER), and destroy the summoned cards at the end of the Battle Phase (NEW:END_OF_BATTLE_PHASE_DESTROY)."
     },
     {
       "cardId": "MAGICAL_MERCHANT",
@@ -7434,6 +7434,29 @@
         "LEAVE_FIELD_TRIGGER"
       ],
       "detail": "trigger on Deck card sent to GY; exclude Weiss"
+    },
+    {
+      "cardId": "A_LEGENDARY_OCEAN",
+      "era": "pregx",
+      "primary": "NEW:FIELD_SPELL_HOST",
+      "blocks": [
+        "NEW:FIELD_SPELL_HOST",
+        "LEVEL_ATTRIBUTE"
+      ],
+      "detail": "PG45 (DEFERRED, legacy kept): a Field Spell stat row (WATER +200 ATK/DEF, both sides) and a continuous Level -1 for WATER monsters in both hands and on the field; the Field Spell has no host for either. Keep the Umi name alias."
+    },
+    {
+      "cardId": "SEAL_OF_ORICHALCOS",
+      "era": "pregx",
+      "primary": "NEW:FIELD_SPELL_HOST",
+      "blocks": [
+        "NEW:FIELD_SPELL_HOST",
+        "PROTECTION_RULES",
+        "BATTLE_RULES",
+        "NEW:DESTROY_SPECIAL_SUMMONED_FILTER",
+        "SUMMON_PROCEDURE_RULES"
+      ],
+      "detail": "PG45 (DEFERRED, legacy kept): a Field Spell stat row (+500 ATK for the controller's monsters); once per turn no card-effect destruction; no lowest-ATK attack target while 2 or more face-up Attack Position monsters; activation destroys the Special Summoned monsters; no Extra Deck Special Summon. The legacy is only the stat (both sides, debug) and the field."
     }
   ],
   "progress": {

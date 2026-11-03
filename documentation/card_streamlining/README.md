@@ -217,7 +217,7 @@ Converted cards lost their bespoke C files and the effects the suggestion droppe
 | Pyramid of Light | One-off: destroys God monsters (`SK_DESTROY` skips them by design) | Works |
 | Soul Exchange | One-off: Tribute an opponent's monster this turn | Partly works (window cleared early) |
 | Mask of Restrict | One-off: global tribute ban | Partly works (summons only) |
-| Seal of Orichalcos | Missing: `FIELD_SPELL_HOST` | Works |
+| Seal of Orichalcos | Missing: `FIELD_SPELL_HOST` (PG45: deferred, legacy kept) | Works (stat only, both sides) |
 | Skill Drain | One-off: global monster-effect negation with an LP cost | Works (skeleton ignores it) |
 | Imperial Order | One-off: global Spell negation | Works |
 | Final Countdown | One-off: duel win after 20 turns | Works |
@@ -225,7 +225,7 @@ Converted cards lost their bespoke C files and the effects the suggestion droppe
 | Harpie Lady 2 | Missing: `NEGATE_MONSTER_EFFECT` | Not recorded |
 | Harpie Lady 3 | One-off: any-battle trigger and a timed attack lock | Partly works (lock covers one turn) |
 | The Sanctuary in the Sky | One-off: field-wide battle-damage rule on a field spell | Broken (card goes to the GY) |
-| A Legendary Ocean | Missing: `FIELD_SPELL_HOST` | Works |
+| A Legendary Ocean | Missing: `FIELD_SPELL_HOST` (PG45: deferred, legacy kept) | Works |
 | Appropriate | Missing: `TRIG_ON_DRAW` | Not recorded |
 | Armed Dragon LV5 | One-off: send a monster from hand, destroy by ATK | Works |
 | Different Dimension Capsule | One-off: face-down banish from the Deck with a Deck menu | Works (return dropped; designer to confirm) |

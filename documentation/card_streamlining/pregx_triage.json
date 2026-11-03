@@ -913,10 +913,10 @@
   },
   {
     "const": "A_LEGENDARY_OCEAN",
-    "status": "BLOCKED",
-    "batch": null,
+    "status": "DEFERRED",
+    "batch": "PG45",
     "commit": null,
-    "missing": "FIELD_SPELL_HOST: a field spell has no field-zone host for a PERMANENT row (annotations.json).",
+    "missing": "Not converted (PG45, legacy kept). Needs a Field Spell host, NEW:FIELD_SPELL_HOST, for two rows the skeleton cannot yet read. (1) The +200 ATK/DEF for WATER monsters on the field, both sides: a PERMANENT SK_STAT_DELTA on the active Field Spell, but a Field Spell is on no zone, so the permanent scan and the stat-delta sources never visit it (legacy ApplyLegendaryOceanFieldStatBoostForZone, card_hooks.c:632 and 788). (2) The Level -1 for WATER monsters in both hands and on the field, read by the level readers of the summon, tribute and Necroshade paths (card_hooks.c:565 and 771, tribute_hooks.c:136 and 190, elemental_hero_necroshade.c:61 and 72): no continuous Field Spell level source exists (SK_LEVEL_DELTA_HAND_TURN is a turn-scoped hand delta for the controller only). The Umi name alias (IsLegendaryOceanActive: card_hooks.c:362, effect_global_rules.c EffectUmi_OnField) must stay with any conversion.",
     "deviation": null
   },
   {
@@ -1377,10 +1377,10 @@
   },
   {
     "const": "SEAL_OF_ORICHALCOS",
-    "status": "BLOCKED",
-    "batch": null,
+    "status": "DEFERRED",
+    "batch": "PG45",
     "commit": null,
-    "missing": "FIELD_SPELL_HOST: field spell; no field-zone host for a PERMANENT row (README not-converted list).",
+    "missing": "Not converted (PG45, legacy kept). The legacy has one working clause: ComputeFinalStage (code_803F02C_hooks.c) adds one stage (+500 ATK) to every monster on the field while the Seal is active, on both sides, because the controller-guarded check is commented out ('debugging'). The activation only sets the field (field_spell_effects/seal_of_orichalcos.c). The printed clauses have no implementation to keep, and converting them needs: (1) NEW:FIELD_SPELL_HOST for the +500 ATK on the controller's monsters only (the same host as A Legendary Ocean); (2) a once-per-turn 'cannot be destroyed by card effects' for a Field Spell (no RULE flag with a per-turn limit); (3) the opponent may not target the lowest-ATK monster(s) for an attack while you control 2 or more face-up Attack Position monsters (no targeting-restriction flag); (4) the activation destroy of every Special Summoned monster you control (SK_DESTROY has no Special Summoned filter key); (5) the Extra Deck Special Summon ban for the controller (a field-host RULE). Converting only the stat would change behaviour (the legacy also boosts the opponent's monsters).",
     "deviation": null
   },
   {
@@ -1689,10 +1689,10 @@
   },
   {
     "const": "MAGICAL_HATS",
-    "status": "BLOCKED",
-    "batch": null,
+    "status": "DEFERRED",
+    "batch": "PG45",
     "commit": null,
-    "missing": "SK_SUMMON_SPELL_TRAP_AS_MONSTER: no op to Special Summon Spell or Trap cards as 0 ATK monsters, and no delayed destroy at the end of the Battle Phase (no Battle Phase trigger either).",
+    "missing": "Not converted (PG45, legacy kept). Missing: (1) NEW:SUMMON_SPELL_TRAP_AS_MONSTER: Special Summon the Spell/Trap cards chosen from the owner's Deck as 0 ATK / 0 DEF monsters in face-down Defense Position, and set the chosen monster (no such op). (2) BATTLE_TIMING_TRIGGER: the trap must fire in the opponent's Battle Phase; no TRAP_ON_* event covers it, and ON_END_OF_BATTLE_PHASE (PG28) is monster-only. (3) NEW:END_OF_BATTLE_PHASE_DESTROY for the summoned Spell/Trap monsters (the legacy's unk4 mark, destroyed at the end of the Battle Phase; no mark-and-destroy row for them). The legacy also picks the monster as the first monster in the row (no choice), so a pick row would change behaviour. Legacy kept (trap_effects/magical_hats.c).",
     "deviation": null
   },
   {
