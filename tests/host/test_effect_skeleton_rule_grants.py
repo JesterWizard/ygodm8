@@ -174,6 +174,9 @@ class TestGeneratedTables(unittest.TestCase):
             if name == "CANNOT_SWITCH_CONTROL":  # PG37: bit 35, a #define as well
                 self.assertIn("#define EFFECT_RULE_CANNOT_SWITCH_CONTROL ((u64)1 << 35)", header)
                 continue
+            if name == "NEGATE_SPELL_EFFECTS":  # PG43: bit 37, a #define as well
+                self.assertIn("#define EFFECT_RULE_NEGATE_SPELL_EFFECTS ((u64)1 << 37)", header)
+                continue
             self.assertIn(f"EFFECT_RULE_{name} = 1 << ", header)
         assert_in_order(GEN.RULE_FLAG_NAMES, ["NO_TRAPS", "NO_SPELLS"])
 
@@ -259,10 +262,10 @@ class TestReaders(unittest.TestCase):
     def test_grant_reader_checks_source_face_up_negation_and_filter(self):
         text = _squash(_read(EFFECT_SCRIPTS_C))
         self.assertIn("u8 EffectGrant_ZoneHasRule(const struct DuelCard *zone, u64 rule) {", text)
-        self.assertIn("IsImperialOrderNegatingSpell(cardId)", text)
+        self.assertIn("Effect_GlobalRuleActive(EFFECT_RULE_NEGATE_SPELL_EFFECTS)", text)  # PG43: the rule, not the card id
         self.assertIn("EffectZone_IsFaceUpForEffects(source)", text)
         self.assertIn("EffectFilter_MatchCardOwnedBy(grant->filter, zone->id, zone, grant->cardId)", text)
-        self.assertIn('#include "imperial_order.h"', _read(EFFECT_SCRIPTS_C))
+        self.assertNotIn('#include "imperial_order.h"', _read(EFFECT_SCRIPTS_C))  # PG43: the legacy header is removed
 
     def test_grant_reader_is_declared_for_effect_c(self):
         self.assertIn("u8 EffectGrant_ZoneHasRule(const struct DuelCard *zone, u64 rule);", _read(EFFECT_SKELETON_H))

@@ -6,7 +6,6 @@
 #include "gravity_bind.h"
 #include "wall_of_revealing_light.h"
 #include "world_suppression.h"
-#include "imperial_order.h"
 #include "royal_decree.h"
 #include "duel_helpers.h"
 #include "effect_system.h"
@@ -244,13 +243,6 @@ void ActivateTrapEffect__Replacement(u16 lp)
     ResetCardEffectTextData();
     SetCardEffectTextType(3);
     EffectWorldSuppression();
-    return;
-  }
-
-  if (gTrapEffectData.trapCardId == TRAP_IMPERIAL_ORDER) {
-    ResetCardEffectTextData();
-    SetCardEffectTextType(3);
-    EffectImperialOrder();
     return;
   }
 

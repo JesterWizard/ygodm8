@@ -674,3 +674,28 @@
                            sShot_Title_PG42DdvYes, NULL, NULL, CARD_NONE)
   MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG42DdvControl, DUELIST_TRISTAN_092,
                            sShot_Title_PG42DdvControl, NULL, NULL, CARD_NONE)
+
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG43IoEquipYes, DUELIST_TRISTAN_092,
+                           sShot_Title_PG43IoEquipYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG43IoEquipCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_PG43IoEquipCtl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG43IoDhYes, DUELIST_TRISTAN_092,
+                           sShot_Title_PG43IoDhYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG43IoDhCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_PG43IoDhCtl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG43IoAiYes, DUELIST_TRISTAN_092,
+                           sShot_Title_PG43IoAiYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG43IoAiCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_PG43IoAiCtl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG43IoStbYes, DUELIST_TRISTAN_092,
+                           sShot_Title_PG43IoStbYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG43IoStbCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_PG43IoStbCtl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG43IoPoorYes, DUELIST_TRISTAN_092,
+                           sShot_Title_PG43IoPoorYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG43IoPoorCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_PG43IoPoorCtl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG43IoAiTurnYes, DUELIST_TRISTAN_092,
+                           sShot_Title_PG43IoAiTurnYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG43IoAiTurnCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_PG43IoAiTurnCtl, NULL, NULL, CARD_NONE)

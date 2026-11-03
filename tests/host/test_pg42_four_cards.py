@@ -120,7 +120,7 @@ class EnumAndEncodingTests(unittest.TestCase):
     def test_the_new_ops_are_appended_after_the_last_op(self):
         header = _read(SCRIPTS_H)
         self.assertRegex(header, r"EFFECT_SCRIPT_SK_SPECIAL_SUMMON_MATERIALS,[\s\S]*?EFFECT_SCRIPT_SK_SEND_LINKED_EQUIP_TO_GY,"
-                                 r"[\s\S]*?EFFECT_SCRIPT_SK_TIMED_WATCH\s*\n\};")
+                                 r"[\s\S]*?EFFECT_SCRIPT_SK_TIMED_WATCH,[\s\S]*?EFFECT_SCRIPT_SK_PAY_OR_DESTROY_SELF\s*\n\};")
 
     def test_the_count_marker_and_the_stat_flag_are_defined(self):
         skeleton = _read(SKELETON_H)

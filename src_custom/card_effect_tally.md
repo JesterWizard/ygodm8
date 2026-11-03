@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `765` effects
+- `763` effects
 
 ## Tally
 
@@ -67,8 +67,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `trap_effects` | `Wall of Revealing Light` | `src_custom/trap_effects/wall_of_revealing_light.c` |
 | `trap_effects` | `World Suppression` | `src_custom/trap_effects/world_suppression.c` |
 | `trap_effects` | `Self-Destruct Button` | `src_custom/trap_effects/self_destruct_button.c` |
-| `turn_effects` | `Imperial Order` | `src_custom/trap_effects/imperial_order.c` |
-| `trap_effects` | `Imperial Order` | `src_custom/trap_effects/imperial_order.c` |
 | `trap_effects` | `Royal Decree` | `src_custom/trap_effects/royal_decree.c` |
 | `field_spell_effects` | `Divine Sanctuary` | `src_custom/field_spell_effects/divine_sanctuary.c` |
 | `trap_effects` | `Angel's Tear` | `src_custom/trap_effects/angels_tear.c` |

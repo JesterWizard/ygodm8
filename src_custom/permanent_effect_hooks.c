@@ -11,7 +11,6 @@
 #include "the_tyrant_neptune.h"
 #include "the_tripper_mercury.h"
 #include "the_wicked_avatar.h"
-#include "imperial_order.h"
 #include "effect.h"
 #include "effect_skeleton.h"
 #include "effect_stat_delta.h"
@@ -544,7 +543,7 @@ static unsigned char ShouldActivatePermanentEffect__Hook(void) {
   if ((gActiveEffect.turnRow == 1 || gActiveEffect.turnRow == 2) && IsSkillDrainActiveOnField())
     return FALSE;
 
-  if (IsImperialOrderNegatingSpell(gActiveEffect.cardId))
+  if ((GetTypeGroup(gActiveEffect.cardId) == TYPE_GROUP_SPELL && Effect_GlobalRuleActive(EFFECT_RULE_NEGATE_SPELL_EFFECTS)))
     return FALSE;
 
   /* Name lock (Sangan, Witch of the Black Forest): the controller cannot use this card's effects this turn. */

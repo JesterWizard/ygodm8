@@ -1,9 +1,9 @@
 #include "global.h"
+#include "effect.h"
 #include "common-chax.h"
 #include "duel_helpers.h"
 #include "god_card.h"
 #include "pyramid_of_light.h"
-#include "imperial_order.h"
 #include "spell_effects.h"
 
 static u8 ZoneHasActivePyramidOfLight(const struct DuelCard *zone)
@@ -24,7 +24,7 @@ u8 IsPyramidOfLightActiveOnField(void)
   u8 row;
   u8 i;
 
-  if (IsImperialOrderNegatingSpell(PYRAMID_OF_LIGHT))
+  if ((GetTypeGroup(PYRAMID_OF_LIGHT) == TYPE_GROUP_SPELL && Effect_GlobalRuleActive(EFFECT_RULE_NEGATE_SPELL_EFFECTS)))
     return FALSE;
 
   for (row = OPPONENT_BACKROW; row <= PLAYER_BACKROW; row++) {

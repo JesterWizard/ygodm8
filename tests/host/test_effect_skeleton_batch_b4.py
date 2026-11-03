@@ -321,7 +321,7 @@ class TestGuardsRespectNegation(unittest.TestCase):
     )
 
     def test_helpers_are_declared_where_the_guards_include_them(self):
-        self.assertIn("u8 IsImperialOrderNegatingSpell(u16 cardId);", _read(IMPERIAL_H))
+        self.assertFalse(IMPERIAL_H.exists())  # PG43: the legacy Imperial Order header is removed (the RULE flag replaces it)
         self.assertIn("u8 IsWorldSuppressionNegatingFieldSpell(u16 cardId);", _read(WORLD_H))
         self.assertIn('#include "world_suppression.h"', _read(TRIGGERS_C))
 
@@ -329,9 +329,9 @@ class TestGuardsRespectNegation(unittest.TestCase):
         text = _read(TRIGGERS_C)
         for signature in self.SPELL_ROW_GUARDS:
             body = _function_body(text, signature)
-            self.assertIn("IsImperialOrderNegatingSpell(", body, msg=signature)
+            self.assertIn("EFFECT_RULE_NEGATE_SPELL_EFFECTS", body, msg=signature)
             self.assertIn("IsWorldSuppressionNegatingFieldSpell(", body, msg=signature)
-            io_at = body.index("IsImperialOrderNegatingSpell(")
+            io_at = body.index("EFFECT_RULE_NEGATE_SPELL_EFFECTS")
             ws_at = body.index("IsWorldSuppressionNegatingFieldSpell(")
             for at in (io_at, ws_at):
                 self.assertIn("return FALSE;", body[at:at + 200], msg=signature)
@@ -342,12 +342,12 @@ class TestGuardsRespectNegation(unittest.TestCase):
     def test_standby_and_end_phase_keep_the_imperial_order_literal(self):
         text = _read(TRIGGERS_C)
         for signature in ("u8 EffectCond_SkelStandby(", "u8 EffectCond_SkelEndPhase("):
-            self.assertIn("IsImperialOrderNegatingSpell(ctx->effect->cardId)", _function_body(text, signature))
+            self.assertIn("Effect_GlobalRuleActive(EFFECT_RULE_NEGATE_SPELL_EFFECTS)", _function_body(text, signature))
             self.assertIn("IsWorldSuppressionNegatingFieldSpell(ctx->effect->cardId)", _function_body(text, signature))
 
     def test_activate_gate_is_unchanged(self):
         body = _function_body(_read(TRIGGERS_C), "u8 EffectCond_SkeletonGate(")
-        self.assertNotIn("IsImperialOrderNegatingSpell", body)
+        self.assertNotIn("EFFECT_RULE_NEGATE_SPELL_EFFECTS", body)
         self.assertNotIn("IsWorldSuppressionNegatingFieldSpell", body)
 
     def test_monster_event_and_trap_guards_do_not_check_negation(self):
@@ -356,7 +356,7 @@ class TestGuardsRespectNegation(unittest.TestCase):
                           "u8 EffectCond_SkelBattleDamage(", "u8 EffectCond_SkelOppSummon(",
                           "u8 EffectCond_SkelTrapOppSpell(", "u8 EffectCond_SkelTrapAnySpell("):
             body = _function_body(text, signature)
-            self.assertNotIn("IsImperialOrderNegatingSpell", body, msg=signature)
+            self.assertNotIn("EFFECT_RULE_NEGATE_SPELL_EFFECTS", body, msg=signature)
             self.assertNotIn("IsWorldSuppressionNegatingFieldSpell", body, msg=signature)
 
 

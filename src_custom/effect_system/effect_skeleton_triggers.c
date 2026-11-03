@@ -11,7 +11,6 @@
 #include "effect_optional.h"
 #include "summon_tribute.h"
 #include "expanded_graveyard.h"
-#include "imperial_order.h"
 #include "world_suppression.h"
 #include "tribute.h"
 
@@ -92,7 +91,7 @@ u8 EffectCond_SkelSelfEvent(struct EffectCtx *ctx)
 
   if (owner == CARD_NONE || ctx->event == NULL)
     return FALSE;
-  if (IsImperialOrderNegatingSpell(owner) || IsWorldSuppressionNegatingFieldSpell(owner))
+  if ((GetTypeGroup(owner) == TYPE_GROUP_SPELL && Effect_GlobalRuleActive(EFFECT_RULE_NEGATE_SPELL_EFFECTS)) || IsWorldSuppressionNegatingFieldSpell(owner))
     return FALSE;
   /* Name lock: the event's controller (fixed duelist) cannot use this card's effects this turn. */
   if (NameLock_IsLocked(ctx->event->controller, owner))
@@ -149,7 +148,7 @@ u8 EffectCond_SkelSelfSentToGy(struct EffectCtx *ctx)
     return FALSE;
   if (ev->controller > DUEL_OPPONENT)
     return FALSE;
-  if (IsImperialOrderNegatingSpell(owner) || IsWorldSuppressionNegatingFieldSpell(owner))
+  if ((GetTypeGroup(owner) == TYPE_GROUP_SPELL && Effect_GlobalRuleActive(EFFECT_RULE_NEGATE_SPELL_EFFECTS)) || IsWorldSuppressionNegatingFieldSpell(owner))
     return FALSE;
   /* Name lock: the owner's duelist (the event's controller, fixed) cannot use this card's effects this turn. */
   if (NameLock_IsLocked(ev->controller, owner))
@@ -222,7 +221,7 @@ u8 EffectCond_SkelSelfSummoned(struct EffectCtx *ctx)
 
   if (ctx->effect == NULL || ctx->effect->cardId == CARD_NONE || ctx->event == NULL)
     return FALSE;
-  if (IsImperialOrderNegatingSpell(ctx->effect->cardId)
+  if ((GetTypeGroup(ctx->effect->cardId) == TYPE_GROUP_SPELL && Effect_GlobalRuleActive(EFFECT_RULE_NEGATE_SPELL_EFFECTS))
       || IsWorldSuppressionNegatingFieldSpell(ctx->effect->cardId))
     return FALSE;
   /* Name lock: the event's controller (fixed duelist) cannot use this card's effects this turn. */
@@ -252,7 +251,7 @@ u8 EffectCond_SkelStandby(struct EffectCtx *ctx)
   struct DuelCard *zone = FaceUpOwnerOnSide(ctx->effect->cardId, ACTIVE_DUELIST_MONSTER_ROW,
                                             ACTIVE_DUELIST_BACKROW, ctx->copyIndex);
 
-  if (zone == NULL || IsImperialOrderNegatingSpell(ctx->effect->cardId)
+  if (zone == NULL || (GetTypeGroup(ctx->effect->cardId) == TYPE_GROUP_SPELL && Effect_GlobalRuleActive(EFFECT_RULE_NEGATE_SPELL_EFFECTS))
       || IsWorldSuppressionNegatingFieldSpell(ctx->effect->cardId))
     return FALSE;
   ctx->zone = zone;
@@ -276,7 +275,7 @@ u8 EffectCond_SkelEndPhaseBoth(struct EffectCtx *ctx)
 {
   struct DuelCard *zone = FaceUpOwnerAnySideBackrow(ctx->effect->cardId, ctx->copyIndex);
 
-  if (zone == NULL || IsImperialOrderNegatingSpell(ctx->effect->cardId)
+  if (zone == NULL || (GetTypeGroup(ctx->effect->cardId) == TYPE_GROUP_SPELL && Effect_GlobalRuleActive(EFFECT_RULE_NEGATE_SPELL_EFFECTS))
       || IsWorldSuppressionNegatingFieldSpell(ctx->effect->cardId))
     return FALSE;
   ctx->zone = zone;
@@ -289,7 +288,7 @@ u8 EffectCond_SkelEndPhase(struct EffectCtx *ctx)
   struct DuelCard *zone = FaceUpOwnerOnSide(ctx->effect->cardId, INACTIVE_DUELIST_MONSTER_ROW,
                                             INACTIVE_DUELIST_BACKROW, ctx->copyIndex);
 
-  if (zone == NULL || IsImperialOrderNegatingSpell(ctx->effect->cardId)
+  if (zone == NULL || (GetTypeGroup(ctx->effect->cardId) == TYPE_GROUP_SPELL && Effect_GlobalRuleActive(EFFECT_RULE_NEGATE_SPELL_EFFECTS))
       || IsWorldSuppressionNegatingFieldSpell(ctx->effect->cardId))
     return FALSE;
   ctx->zone = zone;
@@ -358,7 +357,7 @@ u8 EffectCond_SkelOppActivate(struct EffectCtx *ctx)
     return FALSE;
   if (!(ev->flags & (EFFECT_EVENT_ACTIVATE_SPELL | EFFECT_EVENT_ACTIVATE_TRAP)))
     return FALSE;
-  if (IsImperialOrderNegatingSpell(ctx->effect->cardId)
+  if ((GetTypeGroup(ctx->effect->cardId) == TYPE_GROUP_SPELL && Effect_GlobalRuleActive(EFFECT_RULE_NEGATE_SPELL_EFFECTS))
       || IsWorldSuppressionNegatingFieldSpell(ctx->effect->cardId))
     return FALSE;
 
@@ -393,7 +392,7 @@ u8 EffectCond_SkelPermanent(struct EffectCtx *ctx)
   zone = gTurnZones[row][col];
   if (zone == NULL || zone->id != ctx->effect->cardId || !EffectZone_IsFaceUpForEffects(zone))
     return FALSE;
-  if (IsImperialOrderNegatingSpell(ctx->effect->cardId)
+  if ((GetTypeGroup(ctx->effect->cardId) == TYPE_GROUP_SPELL && Effect_GlobalRuleActive(EFFECT_RULE_NEGATE_SPELL_EFFECTS))
       || IsWorldSuppressionNegatingFieldSpell(ctx->effect->cardId))
     return FALSE;
 
@@ -697,7 +696,7 @@ u8 EffectCond_SkelMySummon(struct EffectCtx *ctx)
 
   if (ev == NULL || ev->type != EFFECT_EVENT_ON_SUMMON || owner == CARD_NONE || ev->controller > DUEL_OPPONENT)
     return FALSE;
-  if (IsImperialOrderNegatingSpell(owner) || IsWorldSuppressionNegatingFieldSpell(owner))
+  if ((GetTypeGroup(owner) == TYPE_GROUP_SPELL && Effect_GlobalRuleActive(EFFECT_RULE_NEGATE_SPELL_EFFECTS)) || IsWorldSuppressionNegatingFieldSpell(owner))
     return FALSE;
   if (NameLock_IsLocked(ev->controller, owner))
     return FALSE;
@@ -1131,7 +1130,7 @@ static struct DuelCard *LpTriggerZone(struct EffectCtx *ctx, u8 changedDuelist, 
     return IsSkillDrainActiveOnField() ? NULL : zone;
 
   zone = FaceUpZoneOnRow(owner, BackrowOfFixed(side), &skip);
-  if (zone != NULL && IsImperialOrderNegatingSpell(owner))
+  if (zone != NULL && (GetTypeGroup(owner) == TYPE_GROUP_SPELL && Effect_GlobalRuleActive(EFFECT_RULE_NEGATE_SPELL_EFFECTS)))
     return NULL;
   return zone;
 }

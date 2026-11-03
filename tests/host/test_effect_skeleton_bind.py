@@ -279,7 +279,7 @@ class TestPerCopyTurnRows(unittest.TestCase):
         self.assertEqual(sorted(s["cardId"] for s in turn),
                          ["ARMED_DRAGON_LV3", "ARMED_DRAGON_LV5", "AURKUS_LIGHTSWORN_DRUID", "AZURE_EYES_SILVER_DRAGON", "BOWGANIAN", "BURNING_LAND", "BURNING_LAND", "CURE_MERMAID", "DANCING_FAIRY", "DESTINY_HERO_DEFENDER", "EBON_MAGICIAN_CURRAN", "ECTOPLASMER",
                           "EHREN_LIGHTSWORN_MONK", "ELEMENTAL_HERO_LADY_HEAT", "ELEMENTAL_HERO_OCEAN", "ELEMENTAL_HERO_WOODSMAN", "EVIL_DRAGON_ANANTA", "HORUS_THE_BLACK_FLAME_DRAGON_LV4",
-                          "JAIN_LIGHTSWORN_PALADIN", "MASK_OF_DISPEL", "MASK_OF_THE_ACCURSED", "MIRAGE_OF_NIGHTMARE", "NIGHTMARE_WHEEL", "SHIRE_LIGHTSWORN_SPIRIT",
+                          "IMPERIAL_ORDER", "JAIN_LIGHTSWORN_PALADIN", "MASK_OF_DISPEL", "MASK_OF_THE_ACCURSED", "MIRAGE_OF_NIGHTMARE", "NIGHTMARE_WHEEL", "SHIRE_LIGHTSWORN_SPIRIT",
                           "SILENT_MAGICIAN_LV4", "SILENT_SWORDSMAN", "SILENT_SWORDSMAN_LV3", "SILENT_SWORDSMAN_LV5", "SILENT_SWORDSMAN_ZERO",
                           "SOLAR_FLARE_DRAGON",
                           "SPIRIT_OF_THE_BREEZE", "THE_AGENT_OF_WISDOM_MERCURY", "THE_LEGENDARY_EXODIA_INCARNATE", "THE_UNSTOPPABLE_EXODIA_INCARNATE", "WAVE_MOTION_CANNON", "WEAPON_CHANGE", "WHITE_MAGICIAN_PIKERU", "YATA_GARASU", "YUBEL_TERROR_INCARNATE"])
@@ -326,7 +326,7 @@ class TestPerCopyTurnRows(unittest.TestCase):
     def test_imperial_order_guard_still_per_copy(self):
         text = _read(TRIGGERS_C)
         for name in ("u8 EffectCond_SkelStandby(", "u8 EffectCond_SkelEndPhase("):
-            self.assertIn("IsImperialOrderNegatingSpell(ctx->effect->cardId)", _function_body(text, name))
+            self.assertIn("Effect_GlobalRuleActive(EFFECT_RULE_NEGATE_SPELL_EFFECTS)", _function_body(text, name))
 
 
 class TestLegacyWiringRemoved(unittest.TestCase):
@@ -474,7 +474,7 @@ class TestSkeletonOpSource(unittest.TestCase):
     def test_standby_and_end_phase_guards_check_imperial_order(self):
         text = _read(TRIGGERS_C)
         for name in ("u8 EffectCond_SkelStandby(", "u8 EffectCond_SkelEndPhase("):
-            self.assertIn("IsImperialOrderNegatingSpell(ctx->effect->cardId)", _function_body(text, name))
+            self.assertIn("Effect_GlobalRuleActive(EFFECT_RULE_NEGATE_SPELL_EFFECTS)", _function_body(text, name))
 
 
 class TestPickCursorForSpells(unittest.TestCase):

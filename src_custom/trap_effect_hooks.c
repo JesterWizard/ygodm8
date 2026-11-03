@@ -6,7 +6,6 @@
 #include "gravity_bind.h"
 #include "wall_of_revealing_light.h"
 #include "world_suppression.h"
-#include "imperial_order.h"
 #include "royal_decree.h"
 #include "sasuke_samurai_2.h"
 #include "a_hero_emerges.h"
@@ -271,14 +270,6 @@ static bool8 CheckTrapActivationConditions__Hook(u16 id) {
     case TRAP_DRAGON_CAPTURE_JAR:
       ret = FALSE;
       break;
-    case TRAP_IMPERIAL_ORDER:
-      ret = FALSE;
-      if (GetTypeGroup(gTrapEffectData.originCardId) == TYPE_GROUP_SPELL
-          && gTurnZones[INACTIVE_DUELIST_BACKROW][gTrapEffectData.trapZoneCol]->isFaceUp == FALSE) {
-        gTrapEffectData.trapCardId = TRAP_IMPERIAL_ORDER;
-        ret = TRUE;
-      }
-      break;
     case TRAP_EMBODIMENT_OF_APOPHIS:
       ret = FALSE;
       if (GetTypeGroup(gTrapEffectData.originCardId) == TYPE_GROUP_MONSTER
@@ -374,8 +365,6 @@ unsigned IsTrapTriggered__Replacement(void) {
     if (gHideEffectText && !zone->isFaceUp)
       continue;
     if (CheckTrapActivationConditions__Hook(trapId) == TRUE) {
-      if (gTrapEffectData.trapCardId == TRAP_IMPERIAL_ORDER)
-        continue;
       if (gTrapEffectData.trapCardId == TRAP_ROYAL_DECREE)
         continue;
       if (gTrapEffectData.trapCardId != TRAP_EMBODIMENT_OF_APOPHIS)

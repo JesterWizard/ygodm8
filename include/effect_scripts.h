@@ -264,7 +264,10 @@ enum EffectScriptStepOp {
   EFFECT_SCRIPT_SK_SEND_LINKED_EQUIP_TO_GY,
   /* PG42 (Deck Destruction Virus): the timed draw watch on the opponent (effect_timed_watch.c): a0 = who OPP, s0 = the turns, a2 = the
    * ATK at or below which a drawn monster goes to the Graveyard. Appended after SK_SEND_LINKED_EQUIP_TO_GY: never insert it before. */
-  EFFECT_SCRIPT_SK_TIMED_WATCH
+  EFFECT_SCRIPT_SK_TIMED_WATCH,
+  /* PG43 (Imperial Order, ON_STANDBY): the controller pays a0 = SELF's amount in s0 LP when its LP covers it, else the owning card is
+   * destroyed (no prompt). effect_skeleton_ops.c (PayOrDestroySelfOp). Appended after SK_TIMED_WATCH: never insert it before. */
+  EFFECT_SCRIPT_SK_PAY_OR_DESTROY_SELF
 };
 
 /* card.h enum ordinals remapped by card_enums.h for FISH/REPTILE — use for wipes. */

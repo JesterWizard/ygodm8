@@ -5,7 +5,6 @@
 #include "constants/spell_effects.h"
 #include "custom_field_spell.h"
 #include "spell_effects.h"
-#include "imperial_order.h"
 #include "royal_decree.h"
 #include "duel_helpers.h"
 #include "effect_system.h"
@@ -147,8 +146,6 @@ static void ActivateSpellEffect__Body(void)
     return;
   }
 
-  TryActivateImperialOrderOnSpellChain();
-
   if (Duel_IsCardActivationBlocked(gSpellEffectData.id)) {
     if (!gHideEffectText)
       PlayMusic(SFX_FORBIDDEN);
@@ -207,6 +204,13 @@ static void ActivateSpellEffect__Body(void)
         PlayMusic(SFX_FORBIDDEN);
       if (actZone != NULL && actZone->id == gSpellEffectData.id)
         Duel_DestroyZone(actZone, ACTIVE_DUELIST, TRUE);
+      return;
+    }
+    /* PG43: a Set Imperial Order turns face-up in response to this activation (its TRAP_ON_OPP_SPELL row, above). Once it stands,
+     * no Spell can be activated (IsCardActivationBlockedById), so the activation is refused here, as the legacy chain did before it. */
+    if (Duel_IsCardActivationBlocked(gSpellEffectData.id)) {
+      if (!gHideEffectText)
+        PlayMusic(SFX_FORBIDDEN);
       return;
     }
   }

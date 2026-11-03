@@ -2946,6 +2946,20 @@
         "entry": "ACTIVATE",
         "note": "Tribute 1 DARK monster with 2000 or more ATK; look at your opponent's hand, all monsters they control, and all cards they draw until the end of their 3rd turn after this card's activation, and destroy all those monsters with 1500 or less ATK. A manual Trap (the card data is TYPE_TRAP). Hand monsters go to the Graveyard (SK_DESTROY zone HAND); the draw watch (SK_TIMED_WATCH) lasts the opponent's next 3 End Phases."
       }
+    ],
+    "IMPERIAL_ORDER": [
+      {
+        "entry": "RULE",
+        "note": "PG43: NEGATE_SPELL_EFFECTS (bit 37, global, face-up Trap). While face-up, every Spell's effect is negated for both duelists. The Spell checks read Effect_GlobalRuleActive(EFFECT_RULE_NEGATE_SPELL_EFFECTS) with the Spell's type. Legacy IsImperialOrderNegatingSpell removed."
+      },
+      {
+        "entry": "TRAP_ON_OPP_SPELL",
+        "note": "PG43: the activation. A Set Imperial Order turns face-up in response to the opponent's Spell activation (ON_CARD_ACTIVATE, the Spell path, spell_effect_hooks.c). No steps; stays_on_field keeps it face-up. Approved text in popup_1."
+      },
+      {
+        "entry": "ON_STANDBY",
+        "note": "PG43: the upkeep, once per turn at the Standby Phase of the controller (the duelist whose turn starts, face-up copy in the active backrow). SK_PAY_OR_DESTROY_SELF 700: the controller pays 700 LP when it can, else the card is destroyed. Not optional, no prompt (the AI and the player alike). Legacy turn_effect_hooks.c entry removed."
+      }
     ]
   }
 }

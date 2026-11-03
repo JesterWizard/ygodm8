@@ -1393,10 +1393,10 @@
   },
   {
     "const": "SOUL_EXCHANGE",
-    "status": "BLOCKED",
+    "status": "DEFERRED",
     "batch": null,
     "commit": null,
-    "missing": "TRIBUTE_SUBSTITUTE_THIS_TURN: no turn-limited permission to Tribute an opponent's monster in place of your own.",
+    "missing": "Not converted (PG43). The legacy is a turn-long field state (gSoulExchangeActive) that lets the player tribute any unlocked opponent monster from the field cursor (PerformSoulExchangeOpponentTribute, code_8043EF4_hooks.c). The approved clause needs the target kept for the whole turn after the Spell has gone to the Graveyard. SK_MARK_TARGET stores its mark per Spell backrow zone (effect_mark_target.c), which is cleared when the Spell leaves, and monsters are not markable. A new turn-long monster mark would be new state, not an existing skeleton op, so the legacy stays.",
     "deviation": null
   },
   {
@@ -1641,11 +1641,11 @@
   },
   {
     "const": "IMPERIAL_ORDER",
-    "status": "BLOCKED",
-    "batch": null,
-    "commit": null,
-    "missing": "NEGATE_ONGOING_SPELL_EFFECTS: no field-wide negation of ongoing Spell effects; RULE NO_SPELLS covers only the activation lock, and the Imperial Order negation exists only as per-check engine code (EffectCond_SkelPermanent and individual C checks).",
-    "deviation": null
+    "status": "CONVERTED",
+    "batch": "PG43",
+    "commit": "PG43",
+    "missing": null,
+    "deviation": "Trap (TYPE_TRAP, continuous; trapEffect 0 now, the legacy trap id 28 retired). RULE NEGATE_SPELL_EFFECTS (bit 37, global, face-up Trap): while face-up, every Spell's effect is negated for both duelists; the Spell checks read Effect_GlobalRuleActive(EFFECT_RULE_NEGATE_SPELL_EFFECTS), and the activation gate (IsCardActivationBlockedById) refuses every Spell while it stands, as the legacy did. A Set copy turns face-up in response to the opponent's Spell activation (TRAP_ON_OPP_SPELL, stays_on_field, no steps). Timing: the row runs at the activation event, after the Trap windows; the legacy flipped it before them, so a Spell that a Trap window stops does not flip it. The Spell's activation is re-checked after the response (spell_effect_hooks.c), so it is refused once the Order stands, as the legacy did. Upkeep: ON_STANDBY, SK_PAY_OR_DESTROY_SELF 700 (new op): the controller pays 700 when its LP covers it, else the card is destroyed; not optional, no prompt, the same for the AI and the player. It runs at the start of turn 1 too. The Makyura hand-flip list keeps IMPERIAL_ORDER. Approved popup_1 text."
   },
   {
     "const": "JAR_OF_GREED",
@@ -1770,10 +1770,10 @@
   },
   {
     "const": "SKILL_DRAIN",
-    "status": "BLOCKED",
+    "status": "DEFERRED",
     "batch": null,
     "commit": null,
-    "missing": "NEGATE_MONSTER_EFFECTS_CONTINUOUS: no field-wide continuous negation of face-up monsters' effects (RULE flags do not negate, and ON_OPP_ACTIVATE negates one activation); the 1000 LP cost is buildable as a SK_CHANGE_LP cost.",
+    "missing": "Not converted (PG43). Legacy: a face-down Skill Drain is flipped by the first monster-effect attempt (ActivateMonsterEffect__Replacement, monster_effect_hooks.c) and by a permanent scan of a monster (TryActivatingPermanentEffect__Hook, permanent_effect_hooks.c), paying 1000 LP as it turns face-up, and the monster's effect is then negated. That response has no trigger in the skeleton (no trap window for monster effects; TRAP_ON_OPP_SPELL is Spells only). A RULE NEGATE_MONSTER_EFFECTS row would keep only the face-up negation and lose the response, so the legacy stays (IsSkillDrainActiveOnField, TryActivateSkillDrainAndNegateCardId and the monster hooks unchanged).",
     "deviation": null
   },
   {

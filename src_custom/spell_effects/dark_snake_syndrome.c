@@ -1,4 +1,5 @@
 #include "global.h"
+#include "effect.h"
 #include "common-chax.h"
 #include "constants/card_ids.h"
 #include "dark_snake_syndrome.h"
@@ -6,7 +7,6 @@
 #include "dynamic_equip.h"
 #include "effect_scripts.h"
 #include "effect_system.h"
-#include "imperial_order.h"
 #include "spell_effects.h"
 
 #define DARK_SNAKE_BASE_DAMAGE 200
@@ -35,7 +35,7 @@ void TryApplyDarkSnakeSyndromeStandbyDamage(void)
   struct DuelCard *zone;
   u16 damage;
 
-  if (IsDuelOver() == TRUE || IsImperialOrderNegatingSpell(DARK_SNAKE_SYNDROME))
+  if (IsDuelOver() == TRUE || (GetTypeGroup(DARK_SNAKE_SYNDROME) == TYPE_GROUP_SPELL && Effect_GlobalRuleActive(EFFECT_RULE_NEGATE_SPELL_EFFECTS)))
     return;
 
   for (row = OPPONENT_BACKROW; row <= PLAYER_BACKROW; row++) {

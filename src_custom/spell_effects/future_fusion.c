@@ -1,4 +1,5 @@
 #include "global.h"
+#include "effect.h"
 #include "common-chax.h"
 #include "constants/card_ids.h"
 #include "constants/music_ids.h"
@@ -7,7 +8,6 @@
 #include "expanded_graveyard.h"
 #include "fusion_duel.h"
 #include "future_fusion.h"
-#include "imperial_order.h"
 #include "spell_effects.h"
 
 #define FUTURE_FUSION_STANDBY_TURNS 2
@@ -481,7 +481,7 @@ void TryApplyFutureFusionStandby(void)
   u8 i;
   struct DuelCard *spellZone;
 
-  if (IsDuelOver() == TRUE || IsImperialOrderNegatingSpell(FUTURE_FUSION))
+  if (IsDuelOver() == TRUE || (GetTypeGroup(FUTURE_FUSION) == TYPE_GROUP_SPELL && Effect_GlobalRuleActive(EFFECT_RULE_NEGATE_SPELL_EFFECTS)))
     return;
 
   for (i = 0; i < MAX_ZONES_IN_ROW; i++) {

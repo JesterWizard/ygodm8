@@ -13,7 +13,6 @@
 #include "effect_scripts.h"
 #include "effect_selectors.h"
 #include "effect_skeleton.h"
-#include "imperial_order.h"
 #include "effect_system.h"
 #include "effect.h"
 #include "card.h"
@@ -480,7 +479,7 @@ static u8 GrantSourceIsInPlay(u16 cardId, u8 fixedRow)
 {
   u8 col;
 
-  if (GetTypeGroup(cardId) == TYPE_GROUP_SPELL && IsImperialOrderNegatingSpell(cardId))
+  if ((GetTypeGroup(cardId) == TYPE_GROUP_SPELL && Effect_GlobalRuleActive(EFFECT_RULE_NEGATE_SPELL_EFFECTS)))
     return FALSE;
 
   for (col = 0; col < MAX_ZONES_IN_ROW; col++) {

@@ -35,6 +35,10 @@ u8 Effect_ControllerTakesNoBattleDamage(u8 fixedDuelist);
  * placements are capped at the controller's monster count while the controller has one or more). Read by the placement sites. */
 u8 Effect_OppMonsterCapAllows(u8 fixedMonsterRow);
 
+/* PG43 (Imperial Order): TRUE while a face-up card on either side has NEGATE_SPELL_EFFECTS (card rows only, no bindings). The
+ * readers in effect_global_rules.c use it; the Spell checks elsewhere use Effect_GlobalRuleActive(EFFECT_RULE_NEGATE_SPELL_EFFECTS). */
+u8 Effect_SpellNegationOnField(void);
+
 u8 OneAttackPerTurn_CanAttack(void);
 void OneAttackPerTurn_MarkUsed(void);
 void OneAttackPerTurn_ResetTurn(void);

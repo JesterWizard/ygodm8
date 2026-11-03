@@ -15842,8 +15842,8 @@
       "type": "TYPE_TRAP",
       "color": "TRAP_CARD",
       "monsterEffect": 0,
-      "spellEffect": 0,
-      "trapEffect": 28,
+      "spellEffect": 2,
+      "trapEffect": 0,
       "cost": 150,
       "password": [6, 1, 7, 4, 0, 6, 7, 3],
       "description": {
@@ -15851,7 +15851,7 @@
         "pages": "Negate all Spell effects on the field. Once per turn, during the Standby Phase, you must pay 700 LP (this is not optional), or this card is destroyed."
       },
       "effect_texts": {
-        "popup_1": "Negates all spell card effects on the field while active."
+        "popup_1": "Negate all Spell effects on the field. Once per turn, during the Standby Phase, you must pay 700 LP (this is not optional), or this card is destroyed."
       }
     },
     {

@@ -5,7 +5,6 @@
 #include "duel_helpers.h"
 #include "effect.h"
 #include "effect_skeleton.h"
-#include "imperial_order.h"
 
 /* Target-bound rules (SK_BIND). A binder is a continuous spell on a backrow zone, or a TRAP_ON_ATTACK trap row whose
  * bind is EFFECT_BIND_UNTIL_END_OF_TURN (it lasts after the trap leaves, until the turn boundary clears it). A binder
@@ -112,7 +111,7 @@ static u8 SlotIsActive(u8 slotRow, u8 col)
       return FALSE;
     if (!EffectZone_IsFaceUpForEffects(binder))
       return FALSE;
-    if (IsImperialOrderNegatingSpell(slot->binderId))
+    if ((GetTypeGroup(slot->binderId) == TYPE_GROUP_SPELL && Effect_GlobalRuleActive(EFFECT_RULE_NEGATE_SPELL_EFFECTS)))
       return FALSE;
   }
 

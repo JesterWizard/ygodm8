@@ -438,3 +438,16 @@ static const u8 sShot_Title_PG42GeYes[] APPEND_RODATA = "PG42 Guardian Eatos: ba
 static const u8 sShot_Title_PG42GeControl[] APPEND_RODATA = "PG42 Guardian Eatos control: no Equip";
 static const u8 sShot_Title_PG42DdvYes[] APPEND_RODATA = "PG42 Deck Destruction Virus: destroy and draw";
 static const u8 sShot_Title_PG42DdvControl[] APPEND_RODATA = "PG42 DDV control: no Virus";
+
+static const u8 sShot_Title_PG43IoEquipYes[] APPEND_RODATA = "PG43 IO: Morale Boost negated";
+static const u8 sShot_Title_PG43IoEquipCtl[] APPEND_RODATA = "PG43 IO control: Morale Boost gives LP";
+static const u8 sShot_Title_PG43IoDhYes[] APPEND_RODATA = "PG43 IO: Dark Hole negated";
+static const u8 sShot_Title_PG43IoDhCtl[] APPEND_RODATA = "PG43 IO control: Dark Hole destroys";
+static const u8 sShot_Title_PG43IoAiYes[] APPEND_RODATA = "PG43 IO: AI Set responds";
+static const u8 sShot_Title_PG43IoAiCtl[] APPEND_RODATA = "PG43 IO control: AI row empty";
+static const u8 sShot_Title_PG43IoStbYes[] APPEND_RODATA = "PG43 IO Standby: pay 700";
+static const u8 sShot_Title_PG43IoStbCtl[] APPEND_RODATA = "PG43 IO Standby control";
+static const u8 sShot_Title_PG43IoPoorYes[] APPEND_RODATA = "PG43 IO Standby: destroyed at 500 LP";
+static const u8 sShot_Title_PG43IoPoorCtl[] APPEND_RODATA = "PG43 IO control: 500 LP, no card";
+static const u8 sShot_Title_PG43IoAiTurnYes[] APPEND_RODATA = "PG43 IO: AI pays at its Standby";
+static const u8 sShot_Title_PG43IoAiTurnCtl[] APPEND_RODATA = "PG43 IO control: AI does not pay";

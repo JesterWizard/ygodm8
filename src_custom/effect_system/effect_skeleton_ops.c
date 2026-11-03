@@ -2322,6 +2322,27 @@ static enum DuelActionResult BanishFor(u8 duelist, const struct EffectScriptStep
   return PickFieldAndAct(duelist, step->a1, SK_ACT_BANISH, step, run);
 }
 
+/* PG43 SK_PAY_OR_DESTROY_SELF (Imperial Order, ON_STANDBY): the controller pays s0 LP when its LP covers it (the payment shows
+ * the LP change, as the legacy upkeep did); otherwise the owning card is destroyed and nothing is paid. Not optional. */
+static enum DuelActionResult PayOrDestroySelfOp(const struct EffectScriptStep *step, const struct EffectRunCtx *run)
+{
+  enum DuelActionResult result;
+  u8 duelist;
+
+  if (step->a0 != EFFECT_WHO_SELF || step->s0 <= 0)
+    return DUEL_ACTION_INVALID;
+
+  duelist = WhoDuelistAt(EFFECT_WHO_SELF, 0, run->controller);
+  if (gDuelLifePoints[FixedOf(duelist)] >= step->s0) {
+    result = Duel_ChangeLp(duelist, -step->s0, TRUE);
+    return result == DUEL_ACTION_DUEL_OVER ? result : DUEL_ACTION_OK;
+  }
+  if (run->source == NULL || run->source->id == CARD_NONE)
+    return DUEL_ACTION_OK;
+  result = Duel_DestroyZone(run->source, run->controller, FALSE);
+  return result == DUEL_ACTION_DUEL_OVER ? result : DUEL_ACTION_OK;
+}
+
 /* PG26 SK_SET_LP (Self-Destruct Button): every duelist of who loses all its LP (amount 0; who BOTH: the controller first). Both
  * are changed even when the first change ends the Duel, so neither keeps its LP. */
 static enum DuelActionResult SetLpOp(const struct EffectScriptStep *step, const struct EffectRunCtx *run)
@@ -5292,6 +5313,9 @@ u8 EffectSkeleton_IsSkeletonOp(u8 op)
   /* PG26 (appended after SK_EXCAVATE_UNTIL). */
   if (op == EFFECT_SCRIPT_SK_SET_LP)
     return TRUE;
+  /* PG43 (appended after SK_TIMED_WATCH). */
+  if (op == EFFECT_SCRIPT_SK_PAY_OR_DESTROY_SELF)
+    return TRUE;
   /* PG30 (appended after SK_SWAP_ATK_DEF). */
   if (op == EFFECT_SCRIPT_SK_TIMED_GRANT)
     return TRUE;
@@ -5572,6 +5596,8 @@ static enum DuelActionResult RunStepBody(const struct EffectScriptStep *step, co
     return DUEL_ACTION_OK;
   case EFFECT_SCRIPT_SK_SET_LP:
     return SetLpOp(step, run);
+  case EFFECT_SCRIPT_SK_PAY_OR_DESTROY_SELF:
+    return PayOrDestroySelfOp(step, run);
   case EFFECT_SCRIPT_SK_SWAP_DECK_GRAVEYARD:
     return EffectSkeleton_SwapDeckGraveyard(step, run);
   case EFFECT_SCRIPT_SK_MARK_TARGET:

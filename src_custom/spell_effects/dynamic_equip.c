@@ -6,7 +6,6 @@
 #include "duel_helpers.h"
 #include "effect.h"
 #include "effect_skeleton.h"
-#include "imperial_order.h"
 #include "reptilanne_rage.h"
 #include "spell_effects.h"
 
@@ -405,7 +404,7 @@ u8 IsActiveDynamicEquipSpellZone(const struct DuelCard *zone)
 
   /* SK_EQUIP Spells (the generated sEffectEquipRows) are equip Spells too: the same face-up and not-negated test. */
   if (Effect_EquipRowOfCard(zone->id) != NULL)
-    return zone->isFaceUp == TRUE && zone->isLocked == TRUE && !IsImperialOrderNegatingSpell(zone->id);
+    return zone->isFaceUp == TRUE && zone->isLocked == TRUE && !(GetTypeGroup(zone->id) == TYPE_GROUP_SPELL && Effect_GlobalRuleActive(EFFECT_RULE_NEGATE_SPELL_EFFECTS));
 
   switch (zone->id) {
     case H_HEATED_HEART:
@@ -423,7 +422,7 @@ u8 IsActiveDynamicEquipSpellZone(const struct DuelCard *zone)
     case REPTILANNE_RAGE:
     case UNSTABLE_EVOLUTION:
       return zone->isFaceUp == TRUE && zone->isLocked == TRUE
-          && !IsImperialOrderNegatingSpell(zone->id);
+          && !(GetTypeGroup(zone->id) == TYPE_GROUP_SPELL && Effect_GlobalRuleActive(EFFECT_RULE_NEGATE_SPELL_EFFECTS));
     default:
       return FALSE;
   }

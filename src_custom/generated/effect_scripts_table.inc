@@ -4163,6 +4163,17 @@ static const struct EffectScriptStep sDECK_DESTRUCTION_VIRUSSteps[] __attribute_
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
+static const struct EffectScriptStep sIMPERIAL_ORDERSteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sIMPERIAL_ORDER_2Steps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_PAY_OR_DESTROY_SELF, EFFECT_WHO_SELF, 0, 0, 700, 0 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
 static const struct EffectScript sEffectScripts[] __attribute__((section(".text"))) = {
   {
     ONE_DAY_OF_PEACE,
@@ -11045,6 +11056,30 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     EFFECT_KIND_TRAP,
     ARRAY_COUNT(sDECK_DESTRUCTION_VIRUSSteps),
     sDECK_DESTRUCTION_VIRUSSteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+    0,
+    0,
+    0,
+  },
+  {
+    IMPERIAL_ORDER,
+    EFFECT_KIND_TRAP,
+    ARRAY_COUNT(sIMPERIAL_ORDERSteps),
+    sIMPERIAL_ORDERSteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+    0,
+    0,
+    0,
+  },
+  {
+    IMPERIAL_ORDER,
+    EFFECT_KIND_TRAP,
+    ARRAY_COUNT(sIMPERIAL_ORDER_2Steps),
+    sIMPERIAL_ORDER_2Steps,
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,

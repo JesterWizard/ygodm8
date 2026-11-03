@@ -144,6 +144,7 @@ OP_ENUM = {
     # PG42 (Guardian Eatos, Deck Destruction Virus): appended after SK_SPECIAL_SUMMON_MATERIALS.
     "SK_SEND_LINKED_EQUIP_TO_GY": "EFFECT_SCRIPT_SK_SEND_LINKED_EQUIP_TO_GY",
     "SK_TIMED_WATCH": "EFFECT_SCRIPT_SK_TIMED_WATCH",
+    "SK_PAY_OR_DESTROY_SELF": "EFFECT_SCRIPT_SK_PAY_OR_DESTROY_SELF",
 }
 
 # Legacy ops take only these step keys; skeleton ops take the keys in SKELETON_SPECS.
@@ -546,6 +547,8 @@ SKELETON_SPECS = {
     # PG42 (Deck Destruction Virus, ACTIVATE): who OPP only. turns 1..255 (the watched duelist's End Phases), atk_max 1..5000: a
     # monster it draws with ATK at or below atk_max goes to its Graveyard during those turns (effect_timed_watch.c).
     "SK_TIMED_WATCH": {"keys": {"who", "turns", "atk_max"}, "required": {"who", "turns", "atk_max"}, "filter": False},
+    # PG43 (Imperial Order, ON_STANDBY): the controller pays "amount" LP if it can, else the owning card is destroyed (not optional).
+    "SK_PAY_OR_DESTROY_SELF": {"keys": {"who", "amount"}, "required": {"who", "amount"}, "filter": False},
     # PG40 (De-Fusion, ACTIVATE SPELL, after SK_RETURN_TO_EXTRA_DECK): Special Summons the recorded Fusion Materials from the
     # controller's Graveyard, only when all of them are there. optional_step: the controller may decline (s0 EFFECT_STEP_OPTIONAL).
     "SK_SPECIAL_SUMMON_MATERIALS": {"keys": {"optional_step"}, "required": set(), "filter": False},
@@ -1048,7 +1051,9 @@ GLOBAL_RULE_NAMES = ("NO_TRAPS", "NO_SPELLS", "NO_ATTACK_ON_SUMMON_TURN", "OPP_N
                      # PG30 (Tornado Wall): the controller of a face-up card with this flag takes no battle damage (own side only).
                      "NO_BATTLE_DAMAGE_TO_CONTROLLER",
                      # PG32 (Kaiser Colosseum): the controller's monster cap on the opponent's placements (effect_global_rules.c).
-                     "OPP_MONSTER_CAP_BY_MINE")
+                     "OPP_MONSTER_CAP_BY_MINE",
+                     # PG43 (Imperial Order): every Spell's effect is negated while a face-up card with this flag stands.
+                     "NEGATE_SPELL_EFFECTS")
 RULE_FLAG_NAMES = ZONE_RULE_NAMES + GLOBAL_RULE_NAMES
 RULE_ENUM = {name: f"EFFECT_RULE_{name}" for name in RULE_FLAG_NAMES}
 # The flags a "grant" row (a Spell or Trap that gives rules to matching monsters) may carry.
@@ -1975,6 +1980,30 @@ def _send_linked_equip_args(step: dict, card_id: str, trigger: str):
     if extra:
         raise SystemExit(f"{where}: unknown keys {sorted(extra)}")
     return ("0", "0", "0", "0", "0")
+
+
+PAY_OR_DESTROY_MAX = 32767
+
+
+def _pay_or_destroy_args(step: dict, card_id: str, trigger: Optional[str]):
+    """PG43 SK_PAY_OR_DESTROY_SELF (Imperial Order): ON_STANDBY only, who SELF, amount 1..32767 LP. Encoded as
+    (a0 = SELF, a1 = 0, a2 = 0, s0 = amount, filter 0). The runtime (effect_skeleton_ops.c, PayOrDestroySelfOp) pays the
+    amount when the controller's LP covers it, else destroys the owning card. Not optional: no prompt, no decline."""
+    where = f"scripts ({card_id}) SK_PAY_OR_DESTROY_SELF"
+    if trigger != "ON_STANDBY":
+        raise SystemExit(f"{where}: needs trigger ON_STANDBY, got {trigger!r}")
+    unknown = set(step) - {"op"} - SKELETON_SPECS["SK_PAY_OR_DESTROY_SELF"]["keys"]
+    if unknown:
+        raise SystemExit(f"{where}: unknown keys {sorted(unknown)}")
+    missing = SKELETON_SPECS["SK_PAY_OR_DESTROY_SELF"]["required"] - set(step)
+    if missing:
+        raise SystemExit(f"{where}: missing keys {sorted(missing)}")
+    if step["who"] != "SELF":
+        raise SystemExit(f"{where}: who must be SELF (the controller pays, the owning card is destroyed), got {step['who']!r}")
+    amount = step["amount"]
+    if type(amount) is not int or not 1 <= amount <= PAY_OR_DESTROY_MAX:
+        raise SystemExit(f"{where}: amount must be an integer in 1..{PAY_OR_DESTROY_MAX}, got {amount!r}")
+    return (WHO_ENUM["SELF"], "0", "0", str(amount), "0")
 
 
 def _timed_watch_args(step: dict, card_id: str, trigger: str):
@@ -3342,6 +3371,8 @@ def _skeleton_args(step: dict, card_id: str, filters: FilterTable,
         return _send_linked_equip_args(step, card_id, trigger)
     if op == "SK_TIMED_WATCH":
         return _timed_watch_args(step, card_id, trigger)
+    if op == "SK_PAY_OR_DESTROY_SELF":
+        return _pay_or_destroy_args(step, card_id, trigger)
     if op == "SK_SEND_FIELD_CARD_TO_GY":
         return _send_field_card_args(step, card_id, filters, trigger)
     if op == "SK_SEND_ALL_TO_GY":
@@ -4673,6 +4704,9 @@ def _expand_rule_entry(s: dict, where: str) -> dict:
             "_trigger": RULE_TRIGGER, "_opt": False, "_rules": (), "_while": None,
             "_grant": {**grant, "rules": tuple(n for n in RULE_FLAG_NAMES if n in rules)},
         }
+    if "NEGATE_SPELL_EFFECTS" in rules and color not in NON_MONSTER_COLORS:
+        # PG43 (Imperial Order): the field-wide Spell negation is a Trap's (or Spell's) flag; a monster never carries it.
+        raise SystemExit(f"{where}: NEGATE_SPELL_EFFECTS is a global flag of a Spell or Trap card, not of {card} (a monster)")
     return {
         "cardId": card,
         "kind": None,
@@ -7037,6 +7071,8 @@ def check_skeleton_sample() -> int:
         text += render_scripts_table([pg40_entry], "in-memory PG40 render sample")
     for pg42_entry, _ in PG42_RENDER_SAMPLES:
         text += render_scripts_table([pg42_entry], "in-memory PG42 render sample")
+    for pg43_entry, _ in PG43_RENDER_SAMPLES:
+        text += render_scripts_table([pg43_entry], "in-memory PG43 render sample")
     missing = [c for c in OP_ENUM.values() if c.startswith("EFFECT_SCRIPT_SK_")
                and c not in text]
     if missing:
@@ -7122,6 +7158,7 @@ def check_skeleton_sample() -> int:
     check_pg39_four_cards()
     check_pg40_defusion_magsci()
     check_pg42_four_cards()
+    check_pg43_shapes()
     check_pg35_call_of_the_mummy()
     check_pg36_attack_window()
     return 0
@@ -9985,6 +10022,73 @@ def check_pg42_four_cards() -> None:
             or "EFFECT_FLAG_STAYS_ON_FIELD" not in rows[0].flags:
         raise SystemExit(f"PG42 discard trap row is wrong: {[(r.code, r.flags) for r in rows]}")
     print(f"PG42 four cards ok ({len(PG42_RENDER_SAMPLES)} renders, {len(PG42_REJECTS)} rejections)")
+
+
+# PG43 (Imperial Order): the ON_STANDBY upkeep (SK_PAY_OR_DESTROY_SELF), the TRAP_ON_OPP_SPELL activation (stays_on_field, no steps)
+# and the NEGATE_SPELL_EFFECTS RULE row. Skill Drain (deferred) and Soul Exchange have no shapes here.
+PG43_RENDER_SAMPLES = [
+    ({"cardId": "IMPERIAL_ORDER", "kind": "TRAP", "trigger": "ON_STANDBY",
+      "steps": [{"op": "SK_PAY_OR_DESTROY_SELF", "who": "SELF", "amount": 700}]},
+     "{ EFFECT_SCRIPT_SK_PAY_OR_DESTROY_SELF, EFFECT_WHO_SELF, 0, 0, 700, 0 }"),
+]
+
+PG43_REJECTS = [
+    ({"cardId": "IMPERIAL_ORDER", "kind": "TRAP", "trigger": "ACTIVATE",
+      "steps": [{"op": "SK_PAY_OR_DESTROY_SELF", "who": "SELF", "amount": 700}]},
+     "needs trigger ON_STANDBY"),
+    ({"cardId": "IMPERIAL_ORDER", "kind": "TRAP", "trigger": "ON_STANDBY",
+      "steps": [{"op": "SK_PAY_OR_DESTROY_SELF", "who": "OPP", "amount": 700}]},
+     "who must be SELF"),
+    ({"cardId": "IMPERIAL_ORDER", "kind": "TRAP", "trigger": "ON_STANDBY",
+      "steps": [{"op": "SK_PAY_OR_DESTROY_SELF", "who": "SELF", "amount": 0}]},
+     "amount must be an integer in 1..32767"),
+    ({"cardId": "IMPERIAL_ORDER", "kind": "TRAP", "trigger": "ON_STANDBY",
+      "steps": [{"op": "SK_PAY_OR_DESTROY_SELF", "who": "SELF", "amount": 40000}]},
+     "amount must be an integer in 1..32767"),
+    ({"cardId": "IMPERIAL_ORDER", "kind": "TRAP", "trigger": "ON_STANDBY",
+      "steps": [{"op": "SK_PAY_OR_DESTROY_SELF", "who": "SELF", "amount": 700, "optional": True}]},
+     "unknown keys"),
+    ({"cardId": "IMPERIAL_ORDER", "kind": "TRAP", "trigger": "ON_STANDBY",
+      "steps": [{"op": "SK_PAY_OR_DESTROY_SELF", "who": "SELF"}]},
+     "missing keys"),
+    ({"cardId": "IMPERIAL_ORDER", "kind": "TRAP", "trigger": "TRAP_ON_OPP_SPELL",
+      "steps": [{"op": "SK_PAY_OR_DESTROY_SELF", "who": "SELF", "amount": 700}]},
+     "needs trigger ON_STANDBY"),
+]
+
+
+def check_pg43_shapes() -> None:
+    """PG43: the Imperial Order shapes render their rows; each rejected shape raises with its fragment; the NEGATE_SPELL_EFFECTS
+    flag is a global flag of a Trap (no grant) and is refused on a monster."""
+    for entry, text in PG43_RENDER_SAMPLES:
+        rendered = render_scripts_table([entry], "in-memory PG43 render")
+        if text not in rendered:
+            raise SystemExit(f"PG43 render lacks {text!r}")
+    for entry, fragment in PG43_REJECTS:
+        try:
+            render_scripts_table([entry], "in-memory PG43 rejection")
+        except SystemExit as exc:
+            if fragment not in str(exc):
+                raise SystemExit(f"PG43 {entry['cardId']}: message {exc} lacks {fragment!r}")
+            continue
+        raise SystemExit(f"PG43 {entry['cardId']} was accepted; it must be rejected: {entry['steps']}")
+    rows, _ = build_registry_rows({"scripts": [{"cardId": "IMPERIAL_ORDER", "kind": "TRAP", "trigger": "TRAP_ON_OPP_SPELL",
+                                                "stays_on_field": True, "steps": []}], "effects": []})
+    if len(rows) != 1 or rows[0].code != "EFFECT_EVENT_ON_CARD_ACTIVATE" or "EFFECT_FLAG_STAYS_ON_FIELD" not in rows[0].flags:
+        raise SystemExit(f"PG43 Imperial Order activation row is wrong: {[(r.code, r.flags) for r in rows]}")
+    rule = render_rule_table([{"cardId": "IMPERIAL_ORDER", "trigger": "RULE", "rules": ["NEGATE_SPELL_EFFECTS"]}],
+                             {"IMPERIAL_ORDER": 1})
+    if "EFFECT_RULE_NEGATE_SPELL_EFFECTS" not in "\n".join(rule):
+        raise SystemExit(f"PG43 NEGATE_SPELL_EFFECTS row not rendered: {rule}")
+    try:
+        render_rule_table([{"cardId": "SUMMONED_SKULL", "trigger": "RULE", "rules": ["NEGATE_SPELL_EFFECTS"]}],
+                          {"SUMMONED_SKULL": 2})
+    except SystemExit as exc:
+        if "NEGATE_SPELL_EFFECTS" not in str(exc) and "global" not in str(exc):
+            raise SystemExit(f"PG43 monster NEGATE message lacks its reason: {exc}")
+    else:
+        raise SystemExit("PG43 NEGATE_SPELL_EFFECTS on a monster was accepted; it must be rejected")
+    print(f"PG43 Imperial Order ok ({len(PG43_RENDER_SAMPLES)} renders, {len(PG43_REJECTS)} rejections)")
 
 
 if __name__ == "__main__":

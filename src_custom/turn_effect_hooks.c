@@ -4,7 +4,6 @@
 #include "riryoku.h"
 #include "effect_skeleton.h"
 #include "effect_stat_delta.h"
-#include "imperial_order.h"
 #include "royal_decree.h"
 #include "dark_snake_syndrome.h"
 #include "duel_helpers.h"
@@ -170,7 +169,6 @@ static const TurnEffectOverride sTurnEffectOverrides[] __attribute__((section(".
   { MYSTERIOUS_PUPPETEER, MatchActiveDuelistMonsterRow, ShouldActivateMysteriousPuppeteerTurnEffect, ActivateMysteriousPuppeteerTurnEffect },
   { THE_UNHAPPY_MAIDEN, MatchGraveyardRows, NeverActivateTurnEffect, NULL },
   { ULTIMATE_OFFERING, MatchActiveDuelistBackrow, ShouldActivateUltimateOfferingTurnEffect, ActivateUltimateOfferingTurnEffect },
-  { IMPERIAL_ORDER, MatchActiveDuelistBackrow, ShouldActivateImperialOrderUpkeep, ActivateImperialOrderUpkeep },
   { DESTINY_HERO_FEAR_MONGER, MatchActiveDuelistGraveyard, ShouldActivateDestinyHeroFearMongerTurnEffect, ActivateDestinyHeroFearMongerTurnEffect },
   { TREEBORN_FROG, MatchActiveDuelistGraveyard, ShouldActivateTreebornFrogTurnEffect, ActivateTreebornFrogTurnEffect },
   { THE_WHITE_STONE_OF_ANCIENTS, MatchActiveDuelistGraveyard, ShouldActivateTheWhiteStoneOfAncientsTurnEffect, ActivateTheWhiteStoneOfAncientsTurnEffect },

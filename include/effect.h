@@ -117,6 +117,10 @@ enum EffectRule {
  * controller activates no other card or effect (Spells, Traps, monster effects and the effect triggers of its cards): the checks in
  * IsCardActivationBlockedById, EffectPassesCondition and CanActivateMonsterEffect. Not a RULE flag on a card. */
 #define EFFECT_RULE_NO_ACTIVATIONS ((u64)1 << 36)
+/* PG43 Imperial Order: global (both sides, any face-up card); a Trap grants it. While face-up, every Spell Card's effect is
+ * negated: the Spell checks call Effect_GlobalRuleActive(EFFECT_RULE_NEGATE_SPELL_EFFECTS) with the Spell's type (effect_global_rules.c,
+ * Effect_SpellNegationOnField is the non-recursive form the rule readers use). A face-down copy does not count. */
+#define EFFECT_RULE_NEGATE_SPELL_EFFECTS ((u64)1 << 37)
 
 /* "while" conditions (manifest "while" key, any scripts entry). sEffectWhileConds (generated, effect_registry.inc) holds
  * one struct EffectWhileCond per distinct condition; index 0 is EFFECT_WHILE_ALWAYS. Evaluated by Effect_WhileHolds.

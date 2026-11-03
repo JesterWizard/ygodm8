@@ -38,7 +38,6 @@
 #include "tribute_summon_marks.h"
 #include "effect_skeleton.h"
 #include "tribute.h"
-#include "imperial_order.h"
 #include "royal_decree.h"
 #include "harpies_pet_phantasmal_dragon.h"
 #include "light_of_destruction.h"
@@ -3563,7 +3562,7 @@ static u8 IsCardActivationBlockedById(u16 cardId, u8 fixedDuelist)
       return TRUE;
     if (Effect_GlobalRuleLocks(EFFECT_RULE_NO_SPELLS, cardId))
       return TRUE;
-    if (IsImperialOrderNegatingSpell(cardId))
+    if ((GetTypeGroup(cardId) == TYPE_GROUP_SPELL && Effect_GlobalRuleActive(EFFECT_RULE_NEGATE_SPELL_EFFECTS)))
       return TRUE;
     return FALSE;
   }

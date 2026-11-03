@@ -1,9 +1,9 @@
 #include "global.h"
+#include "effect.h"
 #include "constants/card_ids.h"
 #include "duel.h"
 #include "duel_status.h"
 #include "effect_countdown.h"
-#include "imperial_order.h"
 
 /* SK_WIN_COUNTDOWN and its turn-start tick (see effect_countdown.h). Slots are EWRAM (asm/ram_map_ewram.s). */
 
@@ -32,7 +32,7 @@ void EffectCountdown_TurnStart(void)
 {
   u8 i;
 
-  if (IsImperialOrderNegatingSpell(FINAL_COUNTDOWN))
+  if ((GetTypeGroup(FINAL_COUNTDOWN) == TYPE_GROUP_SPELL && Effect_GlobalRuleActive(EFFECT_RULE_NEGATE_SPELL_EFFECTS)))
     return;
 
   for (i = 0; i < EFFECT_COUNTDOWN_SLOTS; i++) {

@@ -7,7 +7,6 @@
 #include "executor_makyura.h"
 #include "expanded_graveyard.h"
 #include "gravity_bind.h"
-#include "imperial_order.h"
 #include "jar_of_greed.h"
 #include "royal_decree.h"
 #include "world_suppression.h"
@@ -94,7 +93,6 @@ static u8 TrapEffectAllowsMakyuraManualActivation(u8 trapEffect)
 
   switch (trapEffect) {
   case TRAP_ROYAL_DECREE:
-  case TRAP_IMPERIAL_ORDER:
   case TRAP_GRAVITY_BIND:
   case TRAP_WORLD_SUPPRESSION:
     return TRUE;

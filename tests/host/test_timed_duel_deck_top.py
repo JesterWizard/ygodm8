@@ -200,6 +200,9 @@ class TestLayouts(unittest.TestCase):
             # PG40: the De-Fusion layouts (De-Fusion or Pot of Greed in hand; the AI's Blue-Eyes Ultimate Dragon as its Deck top) and
             # the Magical Scientist layouts (the same Deck tops; the Extra Deck is set by playerExtraDeck, not by the Deck top).
             "PG40DfYes", "PG40DfControl", "PG40MsYes", "PG40MsDefense", "PG40MsLowLp", "PG40MsDirectControl", "PG40MsTurn2",
+            # PG43: the Imperial Order layouts (311 to 322): the AI's Blue-Eyes Ultimate Dragon as both Deck tops.
+            "PG43IoEquipYes", "PG43IoEquipCtl", "PG43IoDhYes", "PG43IoDhCtl", "PG43IoAiYes", "PG43IoAiCtl",
+            "PG43IoStbYes", "PG43IoStbCtl", "PG43IoPoorYes", "PG43IoPoorCtl", "PG43IoAiTurnYes", "PG43IoAiTurnCtl",
         }
         text = _read(LAYOUTS_C)
         names = []

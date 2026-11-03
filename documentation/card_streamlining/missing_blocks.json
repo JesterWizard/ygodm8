@@ -962,15 +962,6 @@
       "detail": "on attacked: target the attacking monster"
     },
     {
-      "cardId": "IMPERIAL_ORDER",
-      "era": "pregx",
-      "primary": "NEGATION",
-      "blocks": [
-        "NEGATION"
-      ],
-      "detail": "negate ongoing Spell effects field-wide"
-    },
-    {
       "cardId": "INSECT_IMITATION",
       "era": "pregx",
       "primary": "FILTER_KEYS",
@@ -8879,6 +8870,14 @@
       "encoding": "op EFFECT_SCRIPT_SK_TIMED_WATCH (appended last); a0 = WHO_OPP, a2 = turns (1..255), s0 = atk_max (1..5000). TimedWatchOp -> EffectTimedWatch_Start (effect_timed_watch.c; 3 slots of struct EffectDrawWatch {fixedDuelist, turns, atkMax, cardId}, gEffectDrawWatch 0x12 bytes, AI-backed). Draw hook: TryDrawingCard__Replacement (duel_util_hooks.c) calls EffectTimedWatch_OnCardDrawn for the main and the extra hand slots (a monster with ATK <= atkMax goes to the Graveyard, SENT_BY_EFFECT, not in the AI sim). End Phase hook: TryActivatingTurnEffects__Replacement (turn_effect_hooks.c) calls EffectTimedWatch_OnEndPhase(ended duelist). Reset: EffectTimedWatch_ResetAll at duel start (code_803F02C_hooks.c). Generator: _timed_watch_args (ACTIVATE only, who OPP).",
       "cards": [
         "DECK_DESTRUCTION_VIRUS"
+      ]
+    },
+    {
+      "block": "NEGATE_ONGOING_SPELL_EFFECTS (Imperial Order: field-wide Spell negation, a RULE flag, and the Standby upkeep)",
+      "batch": "PG43",
+      "encoding": "RULE NEGATE_SPELL_EFFECTS (effect.h bit 37, GLOBAL_RULE_NAMES, Trap only; Effect_SpellNegationOnField in effect_global_rules.c is the card-row form used by the rule readers); TRAP_ON_OPP_SPELL with stays_on_field and no steps (the activation); ON_STANDBY SK_PAY_OR_DESTROY_SELF (op EFFECT_SCRIPT_SK_PAY_OR_DESTROY_SELF, appended after SK_TIMED_WATCH; s0 = amount; PayOrDestroySelfOp in effect_skeleton_ops.c). The legacy src_custom/trap_effects/imperial_order.c and include/imperial_order.h are removed.",
+      "cards": [
+        "IMPERIAL_ORDER"
       ]
     }
   ]

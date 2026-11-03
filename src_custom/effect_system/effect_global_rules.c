@@ -4,7 +4,7 @@
 #include "duel_helpers.h"
 #include "effect.h"
 #include "effect_global_rules.h"
-#include "imperial_order.h"
+#include "effect_skeleton.h"
 #include "a_legendary_ocean.h"
 #include "custom_field_spell.h"
 #include "constants/custom_field_spells.h"
@@ -13,12 +13,37 @@
  * (NO_ATTACK_ON_SUMMON_TURN, OPP_NO_TRAPS_IN_BATTLE_PHASE, OPP_DRAW_ONLY_IN_DRAW_PHASE, NO_TRIBUTES,
  * ONE_ATTACK_PER_BATTLE_PHASE). The check sites ask the flag; the per-turn state lives here, not in the card files. */
 
+/* PG43 (Imperial Order, NEGATE_SPELL_EFFECTS): TRUE while a face-up card on either side has the flag (its own RULE row, its
+ * "while" holds). It reads the card rows, not the zone readers, so the rule readers below may call it without recursing
+ * (Effect_ZoneHasRule and the bindings call back into the negation check). The Spell checks outside this file call
+ * Effect_GlobalRuleActive(EFFECT_RULE_NEGATE_SPELL_EFFECTS), which gives the same answer. */
+static u8 NegateSpellsRowHasCard(u8 fixedRow)
+{
+  u8 col;
+
+  for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
+    const struct DuelCard *zone = gFixedZones[fixedRow][col];
+
+    if (zone == NULL || zone->id == CARD_NONE || !EffectZone_IsFaceUpForEffects(zone))
+      continue;
+    if (Effect_CardHasRule(zone->id, EFFECT_RULE_NEGATE_SPELL_EFFECTS))
+      return TRUE;
+  }
+  return FALSE;
+}
+
+u8 Effect_SpellNegationOnField(void)
+{
+  return NegateSpellsRowHasCard(OPPONENT_BACKROW) || NegateSpellsRowHasCard(PLAYER_BACKROW)
+      || NegateSpellsRowHasCard(OPPONENT_MONSTER_ROW) || NegateSpellsRowHasCard(PLAYER_MONSTER_ROW);
+}
+
 /* A face-up Spell that Imperial Order negates gives no rule (the same negation the legacy card checks applied). */
 static u8 GlobalRuleSourceCounts(const struct DuelCard *zone)
 {
   if (zone == NULL || zone->id == CARD_NONE)
     return FALSE;
-  if (GetTypeGroup(zone->id) == TYPE_GROUP_SPELL && IsImperialOrderNegatingSpell(zone->id))
+  if (GetTypeGroup(zone->id) == TYPE_GROUP_SPELL && Effect_SpellNegationOnField())
     return FALSE;
   return TRUE;
 }
@@ -61,7 +86,7 @@ static u8 FieldSpellGivesGlobalRule(u64 rule)
 
   if (cardId == CARD_NONE)
     return FALSE;
-  if (IsImperialOrderNegatingSpell(cardId))
+  if (GetTypeGroup(cardId) == TYPE_GROUP_SPELL && Effect_SpellNegationOnField())
     return FALSE;
   return Effect_CardHasRule(cardId, rule);
 }

@@ -46,7 +46,6 @@
 #include "evil_hero_dark_gaia.h"
 #include "cybernetic_fusion_support.h"
 #include "power_bond.h"
-#include "imperial_order.h"
 #include "instant_contact.h"
 #include "instant_fusion.h"
 #include "dynamic_equip.h"
@@ -248,7 +247,7 @@ static struct DuelCard *FindActiveSorlZone(void)
 
       if (zone->id == SWORDS_OF_REVEALING_LIGHT
           && zone->isFaceUp == TRUE
-          && !IsImperialOrderNegatingSpell(SWORDS_OF_REVEALING_LIGHT))
+          && !(GetTypeGroup(SWORDS_OF_REVEALING_LIGHT) == TYPE_GROUP_SPELL && Effect_GlobalRuleActive(EFFECT_RULE_NEGATE_SPELL_EFFECTS)))
         return zone;
     }
   }

@@ -1,10 +1,10 @@
 #include "global.h"
+#include "effect.h"
 #include "common-chax.h"
 #include "constants/card_ids.h"
 #include "duel_helpers.h"
 #include "spell_effects.h"
 #include "the_dark_door.h"
-#include "imperial_order.h"
 
 /* The Dark Door's text is the ONE_ATTACK_PER_BATTLE_PHASE global rule (effect_global_rules.c). IsTheDarkDoorActiveOnField stays
  * for the cards that read the Dark Door's presence on the field themselves (Tyrant Wing, Chimeratech Overdragon, ...). */
@@ -18,7 +18,7 @@ u8 IsTheDarkDoorActiveOnField(void)
   u8 row;
   u8 i;
 
-  if (IsImperialOrderNegatingSpell(THE_DARK_DOOR))
+  if ((GetTypeGroup(THE_DARK_DOOR) == TYPE_GROUP_SPELL && Effect_GlobalRuleActive(EFFECT_RULE_NEGATE_SPELL_EFFECTS)))
     return FALSE;
 
   for (row = OPPONENT_BACKROW; row <= PLAYER_BACKROW; row++) {

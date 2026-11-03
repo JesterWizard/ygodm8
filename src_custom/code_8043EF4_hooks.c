@@ -20,7 +20,6 @@
 #include "cyber_barrier_dragon.h"
 #include "neo_spacian_glow_moss.h"
 #include "red_dragon_archfiend.h"
-#include "imperial_order.h"
 #include "royal_decree.h"
 #include "card_passives.h"
 #include "duel_helpers.h"
