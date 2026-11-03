@@ -249,6 +249,52 @@ u8 Effect_GlobalRuleAgainstDuelist(u64 rule, u8 victimFixedDuelist)
   return FALSE;
 }
 
+/* PG32 (Kaiser Colosseum, OPP_MONSTER_CAP_BY_MINE): the controller of the first face-up backrow card with the rule in one backrow
+ * (the opponent's backrow first, then the player's, columns in order: the order the legacy card used). */
+static u8 MonsterCapControllerAt(u8 fixedRow, u8 *controller)
+{
+  u8 col;
+
+  for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
+    const struct DuelCard *zone = gFixedZones[fixedRow][col];
+
+    if (!GlobalRuleSourceCounts(zone))
+      continue;
+    if (Effect_ZoneHasRule(zone, EFFECT_RULE_OPP_MONSTER_CAP_BY_MINE)) {
+      *controller = fixedRow == OPPONENT_BACKROW ? DUEL_OPPONENT : DUEL_PLAYER;
+      return TRUE;
+    }
+  }
+  return FALSE;
+}
+
+/* PG32 (Kaiser Colosseum): TRUE when a monster may be placed in fixedMonsterRow. While the rule's controller has 1 or more monsters,
+ * the opponent may not place a monster that would make its monster count exceed the controller's. The controller's own placements
+ * and the cards already on the field are not checked (the placement sites ask this before they place). */
+u8 Effect_OppMonsterCapAllows(u8 fixedMonsterRow)
+{
+  u8 controller;
+  u8 placingDuelist;
+  u8 controllerCount;
+  u8 placingCount;
+
+  if (!Duel_IsFixedMonsterRow(fixedMonsterRow))
+    return TRUE;
+  if (!MonsterCapControllerAt(OPPONENT_BACKROW, &controller) && !MonsterCapControllerAt(PLAYER_BACKROW, &controller))
+    return TRUE;
+
+  placingDuelist = Duel_FixedDuelistForMonsterRow(fixedMonsterRow);
+  if (placingDuelist == controller)
+    return TRUE;
+
+  controllerCount = Duel_CountMonstersOnFixedRow(Duel_FixedMonsterRowForDuelist(controller));
+  if (controllerCount == 0)
+    return TRUE;
+
+  placingCount = Duel_CountMonstersOnFixedRow(fixedMonsterRow);
+  return placingCount + 1 <= controllerCount;
+}
+
 /* ---- NO_ATTACK_ON_SUMMON_TURN: a monster placed or flipped this turn is marked; the mark is per fixed monster cell. ----
  * The marks are set only while the flag is active (a monster summoned before the card came up is not marked), and they
  * follow the monster when it moves zone (NoAttackOnSummonTurn_TransferZoneMark). Cleared at turn setup. */

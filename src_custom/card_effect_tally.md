@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `786` effects
+- `781` effects
 
 ## Tally
 
@@ -33,7 +33,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `spell_effects` | `Toll` | `src_custom/spell_effects/toll.c` |
 | `spell_effects` | `Rain of Mercy` | `src_custom/spell_effects/rain_of_mercy.c` |
 | `spell_effects` | `Upstart Goblin` | `src_custom/spell_effects/upstart_goblin.c` |
-| `spell_effects` | `Kaiser Colosseum` | `src_custom/spell_effects/kaiser_colosseum.c` |
 | `spell_effects` | `Level Limit Area B` | `src_custom/spell_effects/level_limit_area_b.c` |
 | `spell_effects` | `Kishido Spirit` | `src_custom/spell_effects/kishido_spirit.c` |
 | `spell_effects` | `Creature Swap` | `src_custom/spell_effects/creature_swap.c` |
@@ -71,7 +70,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `trap_effects` | `Wall of Revealing Light` | `src_custom/trap_effects/wall_of_revealing_light.c` |
 | `trap_effects` | `World Suppression` | `src_custom/trap_effects/world_suppression.c` |
 | `trap_effects` | `Self-Destruct Button` | `src_custom/trap_effects/self_destruct_button.c` |
-| `trap_effects` | `Coffin Seller` | `src_custom/trap_effects/coffin_seller.c` |
 | `turn_effects` | `Imperial Order` | `src_custom/trap_effects/imperial_order.c` |
 | `trap_effects` | `Imperial Order` | `src_custom/trap_effects/imperial_order.c` |
 | `trap_effects` | `Royal Decree` | `src_custom/trap_effects/royal_decree.c` |
@@ -198,7 +196,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `trap_effects` | `Doppelganger` | `src_custom/trap_effects/doppelganger.c` |
 | `spell_effects` | `Fusion Destiny` | `src_custom/spell_effects/fusion_destiny.c` |
 | `spell_effects` | `Fusion Gate` | `src_custom/spell_effects/fusion_gate.c` |
-| `spell_effects` | `Ground Collapse` | `src_custom/spell_effects/ground_collapse.c` |
 | `activated_effects` | `Gate Guardians Combined` | `src_custom/activated_effects/gate_guardians_combined.c` |
 | `activated_effects` | `Goddess Bow` | `src_custom/activated_effects/goddess_bow.c` |
 | `activated_effects` | `Gorz The Emissary Of Darkness` | `src_custom/activated_effects/gorz_the_emissary_of_darkness.c` |
@@ -216,11 +213,9 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `trap_effects` | `Magical Hats` | `src_custom/trap_effects/magical_hats.c` |
 | `activated_effects` | `Magical Plant Mandragola` | `src_custom/activated_effects/magical_plant_mandragola.c` |
 | `activated_effects` | `Magical Scientist` | `src_custom/activated_effects/magical_scientist.c` |
-| `spell_effects` | `Mask Of Dispel` | `src_custom/spell_effects/mask_of_dispel.c` |
 | `spell_effects` | `Mausoleum Of The Emperor` | `src_custom/spell_effects/mausoleum_of_the_emperor.c` |
 | `activated_effects` | `Master Peace The True Dracoslaying King` | `src_custom/activated_effects/master_peace_the_true_dracoslaying_king.c` |
 | `activated_effects` | `Magical Scientist` | `src_custom/activated_effects/magical_scientist.c` |
-| `spell_effects` | `Mask Of Dispel` | `src_custom/spell_effects/mask_of_dispel.c` |
 | `activated_effects` | `Master Peace The True Dracoslaying King` | `src_custom/activated_effects/master_peace_the_true_dracoslaying_king.c` |
 | `spell_effects` | `Mausoleum Of The Emperor` | `src_custom/spell_effects/mausoleum_of_the_emperor.c` |
 | `spell_effects` | `Mausoleum Of The Emperor` | `src_custom/spell_effects/mausoleum_of_the_emperor.c` |

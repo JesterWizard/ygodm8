@@ -383,7 +383,6 @@ void TryActivatingTurnEffects__Replacement(void) {
   ClearCyberBarrierDragonTurnState();
   EffectCountdown_TurnStart();
   TryApplyDarkSnakeSyndromeStandbyDamage();
-  TryApplyMaskOfDispelStandbyDamage();
   TryApplyFutureFusionStandby();
   TryApplyMorphtronicEngineStandby();
   standbyFixedDuelist = WhoseTurn();

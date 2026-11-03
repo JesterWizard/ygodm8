@@ -1,5 +1,6 @@
 #include "global.h"
 #include "board_placement.h"
+#include "effect_zone_lock.h"
 #include "duel.h"
 
 static u8 Board_ActiveFixedBackrowRow(void) {
@@ -22,14 +23,15 @@ u8 Board_PreferredEmptyFixedCol(u8 fixedRow) {
   s8 fixedCol;
   u8 fromRight = Board_IsMirroredFixedRow(fixedRow);
 
+  /* PG32 (Ground Collapse): a locked monster zone is never the preferred empty zone. */
   if (fromRight) {
     for (fixedCol = MAX_ZONES_IN_ROW - 1; fixedCol >= 0; fixedCol--) {
-      if (gFixedZones[fixedRow][fixedCol]->id == CARD_NONE)
+      if (gFixedZones[fixedRow][fixedCol]->id == CARD_NONE && !Effect_ZoneLocked(fixedRow, (u8)fixedCol))
         return (u8)fixedCol;
     }
   } else {
     for (fixedCol = 0; fixedCol < MAX_ZONES_IN_ROW; fixedCol++) {
-      if (gFixedZones[fixedRow][fixedCol]->id == CARD_NONE)
+      if (gFixedZones[fixedRow][fixedCol]->id == CARD_NONE && !Effect_ZoneLocked(fixedRow, (u8)fixedCol))
         return (u8)fixedCol;
     }
   }

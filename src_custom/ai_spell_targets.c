@@ -51,6 +51,11 @@ u8 AiSpellZoneCanActivate(struct DuelCard *zone)
 {
   if (zone == NULL || zone->id == CARD_NONE)
     return FALSE;
+  /* PG32: a face-up Spell in a backrow zone is already activated (a Set Spell is face-down until it activates). Only a
+   * SPELL_IGNITION row (a second activation of the same card) is offered from a face-up zone; any other face-up Spell (a
+   * stays_on_field Continuous Spell such as Morale Boost) would be re-offered every turn, and its activation does nothing. */
+  if (zone->isFaceUp != FALSE && !Effect_HasSpellIgnition(zone->id))
+    return FALSE;
   if (Effect_HasSpellIgnition(zone->id))
     return Effect_QueryShouldActivateAt(zone->id, EFFECT_KIND_SPELL, zone) == EFFECT_SHOULD_YES;
   return AiNormalSpellHasActivationTargets(zone->id);

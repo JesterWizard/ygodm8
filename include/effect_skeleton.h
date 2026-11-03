@@ -22,7 +22,10 @@ enum EffectWho {
    * duelist at the turn boundary, see EffectWhoTurnPlayer) and its opponent (ACTIVE). Only SK_CHANGE_LP and SK_TRIBUTE take
    * them, in such a row. Read by WhoDuelistAt, so the pick and the automatic paths follow the same duelist. */
   EFFECT_WHO_TURN_PLAYER = 5,
-  EFFECT_WHO_OPP_OF_TURN_PLAYER = 6
+  EFFECT_WHO_OPP_OF_TURN_PLAYER = 6,
+  /* PG32 (Mask of Dispel, ON_STANDBY): SK_CHANGE_LP only. The controller of the Spell that the Mask marked (the duelist whose
+   * backrow holds the marked cell, EffectMarkTarget_ControllerOf). Read through EffectRunCtx.source (effect_mark_target.c). */
+  EFFECT_WHO_MARKED_CONTROLLER = 7
 };
 
 /* a1 of SK_ATK_SCALE: DOUBLE adds the monster's current final ATK; HALF adds minus half of it (rounded down). ZERO (the ATTACKER

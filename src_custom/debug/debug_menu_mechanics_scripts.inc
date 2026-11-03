@@ -319,3 +319,45 @@ static const u8 sShot_Title_PG31WaveMotionCannonAi[] APPEND_RODATA = "PG31 Wave-
 static const u8 sShot_Title_PG31WaveMotionCannonUncharged[] APPEND_RODATA = "PG31 Wave-Motion Cannon: placed from the hand, not charged";
 
 static const u8 sShot_Title_PG31SevenToolsPlayer[] APPEND_RODATA = "PG31 Seven Tools: your Seven Tools negates the AI's Dust Tornado";
+
+static const u8 sShot_Title_PG32CoffinAiMonsterControl[] APPEND_RODATA = "PG32 Coffin Seller control for 202: no trap, same attack";
+
+static const u8 sShot_Title_PG32CoffinAiMonsterQuietControl[] APPEND_RODATA = "PG32 Coffin Seller quiet control: no trap, quiet AI turn";
+static const u8 sShot_Title_PG32CoffinAiMonsterQuiet[] APPEND_RODATA = "PG32 Coffin Seller, the AI's monster, quiet";
+
+static const u8 sShot_Title_PG32CoffinDarkHoleControl[] APPEND_RODATA = "PG32 Coffin Seller control: Dark Hole, no trap";
+static const u8 sShot_Title_PG32CoffinDarkHole[] APPEND_RODATA = "PG32 Coffin Seller: Dark Hole sends the AI's Kuriboh to its Graveyard";
+
+static const u8 sShot_Title_PG32CoffinAiMonsterQuietPlayerTop[] APPEND_RODATA = "PG32 Coffin Seller quiet control, both Deck tops set";
+
+static const u8 sShot_Title_PG32BlueEyesAloneQuiet[] APPEND_RODATA = "PG32 Blue-Eyes alone, quiet AI turn";
+
+static const u8 sShot_Title_PG32CoffinAiKuribohFaceUp[] APPEND_RODATA = "PG32 Coffin Seller, the AI's face-up Kuriboh, quiet";
+
+static const u8 sShot_Title_PG32MaskControl[] APPEND_RODATA = "PG32 Mask of Dispel control: no Mask, the AI loses nothing";
+static const u8 sShot_Title_PG32Mask[] APPEND_RODATA = "PG32 Mask of Dispel: the AI loses 500 at each of your Standbys; MST ends it";
+
+static const u8 sShot_Title_PG32MaskTollTest[] APPEND_RODATA = "PG32 Mask of Dispel test with the AI's Toll";
+
+static const u8 sShot_Title_PG32MaskChainEnergy[] APPEND_RODATA = "PG32 Mask of Dispel test, the AI's CHAIN_ENERGY";
+static const u8 sShot_Title_PG32MaskBurningLand[] APPEND_RODATA = "PG32 Mask of Dispel test, the AI's BURNING_LAND";
+
+static const u8 sShot_Title_PG32MaskMoraleAiTrap[] APPEND_RODATA = "PG32 Mask of Dispel test, the AI holds a Trap";
+
+static const u8 sShot_Title_PG32MaskOwnTargetControl[] APPEND_RODATA = "PG32 Mask of Dispel control: your Morale Boost, no Mask";
+static const u8 sShot_Title_PG32MaskOwnTarget[] APPEND_RODATA = "PG32 Mask of Dispel: your Morale Boost loses you 500 at each Standby; MST ends it";
+
+static const u8 sShot_Title_PG32KaiserControl[] APPEND_RODATA = "PG32 Kaiser Colosseum control: the AI summons a second monster";
+static const u8 sShot_Title_PG32Kaiser[] APPEND_RODATA = "PG32 Kaiser Colosseum: the AI cannot place a second monster";
+
+static const u8 sShot_Title_PG32KaiserGaiaControl[] APPEND_RODATA = "PG32 Kaiser Colosseum control, Gaia: the AI summons";
+static const u8 sShot_Title_PG32KaiserGaia[] APPEND_RODATA = "PG32 Kaiser Colosseum, Gaia: the AI cannot place a second monster";
+
+static const u8 sShot_Title_PG32GroundCollapseControl[] APPEND_RODATA = "PG32 Ground Collapse control: the AI summons into its first empty zone";
+static const u8 sShot_Title_PG32GroundCollapse[] APPEND_RODATA = "PG32 Ground Collapse: the AI never summons into the locked zone";
+static const u8 sShot_Title_PG32AiMorale[] APPEND_RODATA = "PG32 AI face-up Morale Boost: the AI turn ends";
+static const u8 sShot_Title_PG32AiKaiser[] APPEND_RODATA = "PG32 AI face-up Kaiser Colosseum: the AI turn ends";
+static const u8 sShot_Title_PG32AiGroundCollapse[] APPEND_RODATA = "PG32 AI face-up Ground Collapse: the AI turn ends";
+static const u8 sShot_Title_PG32AiMask[] APPEND_RODATA = "PG32 AI face-up Mask of Dispel: the AI turn ends";
+static const u8 sShot_Title_PG32MakyuraCoffin[] APPEND_RODATA = "PG32 Makyura: the Coffin Seller is played face-up; the AI takes 300";
+static const u8 sShot_Title_PG32MakyuraCoffinControl[] APPEND_RODATA = "PG32 control: Makyura and Dark Hole, no Coffin Seller";

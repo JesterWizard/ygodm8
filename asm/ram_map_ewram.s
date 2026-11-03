@@ -450,9 +450,6 @@ _kernel_malloc_ewram gPendingContinuousDestructionPunchAttackerCol, 1
 @ Amazoness Heirloom pending defender destroy after damage calc.
 _kernel_malloc_ewram gPendingAmazonessHeirloomDefenderRow, 1
 _kernel_malloc_ewram gPendingAmazonessHeirloomDefenderCol, 1
-@ Pending Coffin Seller 300LP hits deferred until battle UI closes.
-_kernel_malloc_ewram gPendingCoffinSellerDamageToPlayer, 1
-_kernel_malloc_ewram gPendingCoffinSellerDamageToOpponent, 1
 
 @ -- LP event latch (effect skeleton) ----------------------------------------------
 
@@ -625,8 +622,6 @@ _kernel_malloc_ewram gViewerFixedDuelist, 1
 @ the comment says otherwise. Per-duel entries are reset in InitBoard__Replacement (code_803F02C_hooks.c).
 @ AI-sim backed-up entries are listed in the AI backup block below.
 
-@ trap_effects/coffin_seller.c: leave-triggered mask, one bit per fixed monster slot (u16). AI backup.
-_kernel_malloc_ewram gCoffinSellerTriggeredLeaveMask, 2
 @ trap_effects/light_spiral.c: re-entry guard for the Light Spiral mill (1 byte).
 _kernel_malloc_ewram gLightSpiralReentry, 1
 @ effect_system/effect_once_per_duel.c (PG31): once-per-Duel mark, one bit per fixed duelist (bit 0 player, bit 1 opponent). Reset at
@@ -1027,6 +1022,15 @@ _kernel_malloc_ewram gEffectTimedRuleLocks, 8
 @ index of the monsters it reaches. Cleared at every turn boundary and at duel start. AI-backed (+0x12 bytes).
 _kernel_malloc_ewram gEffectTimedGrantRules, 16
 _kernel_malloc_ewram_array gEffectTimedGrantFilter, 2
+@ PG32 (Mask of Dispel, effect_mark_target.c): the card each backrow Spell marked, per backrow row (0 opponent, 1 player) and column:
+@ the marked cell + 1 (u8, 0 = none; gEffectMarkCell 10 bytes) and the marked card id (u16; gEffectMarkCardId 20 bytes). Cleared at
+@ duel start and when the Spell's zone is cleared. AI-backed (+0x1E bytes).
+_kernel_malloc_ewram_array gEffectMarkCell, 10
+_kernel_malloc_ewram_array gEffectMarkCardId, 20
+@ PG32 (Ground Collapse, effect_zone_lock.c): the two monster cells each backrow Spell locks, per backrow row (0 opponent, 1 player),
+@ column and slot: ((fixedRow << 4) | col) + 1 (0 = none). Read by Effect_ZoneLocked while the Spell is face-up. Cleared at duel start
+@ and when the Spell's zone is cleared. AI-backed (+0x14 bytes).
+_kernel_malloc_ewram_array gEffectZoneLockCells, 20
 @ PG23 turn-counted monster locks (effect_bind.c, SK_BIND "until": "OPP_NEXT_2_TURNS", Harpie Lady #3): [duelist][column], each
 @ struct EffectMonsterLock (12 bytes with agbcc's 4-byte u64 alignment: u16 targetId, u8 turnsLeft, u8 unused, u64 rules).
 @ 2 * MAX_ZONES_IN_ROW(5) slots = 120 bytes used; the 0xA0 allocation keeps 40 bytes spare.
@@ -1044,7 +1048,7 @@ _kernel_malloc_ewram_array gEffectBattleKillCardIds, 4
 @   gEffectAtkScaleDelta 0x14, gEffectAtkTrapIds 0x14, gEffectAtkTrapAmounts 0x14, gEffectAtkBattleOnly 0xA,
 @   gEffectOptUsedIds 0x60, gEffectOptUsedCount 1, gDynamicEquipLinks 0x50, gRemovedFromPlay 0xA0,
 @   then the APPEND_DATA state moved to EWRAM (game state a simulated activation changes; see the entries above):
-@   gCoffinSellerTriggeredLeaveMask 2, gEffectOncePerDuelUsed 1, gTourOfDoomPendingBlockFixed 1,
+@   gEffectOncePerDuelUsed 1, gTourOfDoomPendingBlockFixed 1,
 @   gGladiatorBeastBattlePhaseActive 1, gDrawhandStandbyPending 1, gJenisDeckMilledThisTurn 2, gHorusPending 1,
 @   gWindaSsUsed 1, gHarpieOracleGyPending 1, gHarpieOracleGyOptUsed 1, gChaosCommandMagicianBlockedOriginMonsterEffectId 2,
 @   gWindOnlyLockTurnDuelist 1, gWindOnlyLockActive 1, gDrainingShieldAttackResume 6, gCallOfTheHauntedAttackResume 6,
@@ -1070,6 +1074,8 @@ _kernel_malloc_ewram_array gEffectBattleKillCardIds, 4
 @   then the PG23 monster locks: gEffectMonsterLocks 0xA0,
 @   then the PG28 Vampire Baby kills: gEffectBattleKillCardIds 4,
 @   then the PG30 timed grants (effect_timed_grants.c): gEffectTimedGrantRules 0x10, gEffectTimedGrantFilter 0x2.
-@ Total 0x558 = 1368 bytes (PG30: Charm of Shabti 1 removed; timed grants 0x12 added; Coffin Seller 2 restored to the legacy leave mask); the module asserts each size against these constants (tests/host).
-.set AI_SIM_EFFECT_BACKUP_BYTES, 0x558
+@   then the PG32 marks (effect_mark_target.c): gEffectMarkCell 0xA, gEffectMarkCardId 0x14,
+@   then the PG32 zone locks (effect_zone_lock.c): gEffectZoneLockCells 0x14.
+@ Total 0x588 = 1416 bytes (PG32: the Coffin Seller leave mask (2 bytes) is removed with its legacy trap; the Mask of Dispel marks (0x1E bytes) and the Ground Collapse locks (0x14 bytes) are added); the module asserts each size against these constants (tests/host).
+.set AI_SIM_EFFECT_BACKUP_BYTES, 0x588
 _kernel_malloc_ewram_array gAiSimEffectBackup, AI_SIM_EFFECT_BACKUP_BYTES

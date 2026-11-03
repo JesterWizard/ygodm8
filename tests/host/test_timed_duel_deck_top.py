@@ -159,6 +159,8 @@ class TestLayouts(unittest.TestCase):
             "PG29AnOwl", "PG29AnOwlNecro", "PG29ACat", "PG29ACatNecro",
             # PG31: the Deck tops of Jar Robber (your Blue-Eyes White Dragon) and its control (the AI's Blue-Eyes Ultimate Dragon x3)
             "PG31JarRobber", "PG31JarRobberControl",
+            # PG32: the quiet AI turn of the Coffin Seller proof (the AI's Blue-Eyes Ultimate Dragon as its Deck top)
+            "PG32CoffinAiMonsterQuietPlayerTop",
         }
         text = _read(LAYOUTS_C)
         names = []

@@ -10,11 +10,9 @@
 #include "rivalry_of_warlords.h"
 #include "gravity_bind.h"
 #include "self_destruct_button.h"
-#include "coffin_seller.h"
 #include "dynamic_equip.h"
 #include "level_limit_area_b.h"
 #include "vengeful_bog_spirit.h"
-#include "kaiser_colosseum.h"
 #include "wall_of_revealing_light.h"
 #include "effect.h"
 #include "effect_skeleton.h"
@@ -51,15 +49,11 @@ u8 Duel_ZoneIsNonSelectableActivatedBackrow(const struct DuelCard *zone)
     return TRUE;
   if (IsActivatedSelfDestructButtonZone(zone))
     return TRUE;
-  if (IsNonSelectableCoffinSellerZone(zone))
-    return TRUE;
   if (IsActivatedLevelLimitAreaBZone(zone))
     return TRUE;
   if (IsActivatedDarkSnakeSyndromeZone(zone))
     return TRUE;
   if (IsActivatedVengefulBogSpiritZone(zone))
-    return TRUE;
-  if (IsActivatedKaiserColosseumZone(zone))
     return TRUE;
   if (IsActivatedWallOfRevealingLightZone(zone))
     return TRUE;

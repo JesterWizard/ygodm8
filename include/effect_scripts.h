@@ -236,7 +236,13 @@ enum EffectScriptStepOp {
   EFFECT_SCRIPT_SK_TIMED_GRANT,
   /* PG31 (Exchange of the Spirit, TRAP): each duelist's Graveyard becomes its Deck and its undrawn Deck cards become its Graveyard,
    * then the new Deck is shuffled (effect_skeleton_deck_gy.c). Appended after SK_TIMED_GRANT. */
-  EFFECT_SCRIPT_SK_SWAP_DECK_GRAVEYARD
+  EFFECT_SCRIPT_SK_SWAP_DECK_GRAVEYARD,
+  /* PG32 (Mask of Dispel, ACTIVATE, SPELL): pick one face-up Spell Card on either side (not this card) and mark it for the Spell
+   * that runs the step (effect_mark_target.c). Appended after SK_SWAP_DECK_GRAVEYARD. */
+  EFFECT_SCRIPT_SK_MARK_TARGET,
+  /* PG32 (Ground Collapse, ACTIVATE, SPELL): two empty Main Monster Zones are picked (both sides may be asked) and locked for both
+   * players while this Spell is face-up (effect_zone_lock.c). Appended after SK_MARK_TARGET. */
+  EFFECT_SCRIPT_SK_LOCK_ZONES
 };
 
 /* card.h enum ordinals remapped by card_enums.h for FISH/REPTILE — use for wipes. */

@@ -15518,7 +15518,7 @@
         "pages": "Each time a monster(s) is sent to your opponent's GY: Inflict 300 damage to your opponent."
       },
       "effect_texts": {
-        "popup_1": "Each opponent monster leaving deals 300LP damage."
+        "popup_1": "Each time a monster(s) is sent to your opponent's GY: Inflict 300 damage to your opponent."
       }
     },
     {
@@ -17490,7 +17490,7 @@
         "pages": "If there is 1 or more monster(s) on the field of the controller of this card, his/her opponent cannot place a monster on the field if his/her number of monsters would exceed the number of monsters that are on the field of this card's controller. The cards that are already on the field before this card's activation are unaffected by this effect."
       },
       "effect_texts": {
-        "popup_1": "Opponent summons are capped at your current monster count."
+        "popup_1": "If there is 1 or more monster(s) on the field of the controller of this card, his/her opponent cannot place a monster on the field if his/her number of monsters would exceed the number of monsters that are on the field of this card's controller. The cards that are already on the field before this card's activation are unaffected by this effect."
       }
     },
     {
@@ -23301,7 +23301,7 @@
         "pages": "Select 2 Main Monster Zones on the field. Neither player can use the selected zones. You cannot select a zone that is occupied by a Monster Card."
       },
       "effect_texts": {
-        "popup_1": "Select 2 unused Monster Zones. Neither player can use those zones while this remains face-up."
+        "popup_1": "Select 2 Main Monster Zones on the field. Neither player can use the selected zones. You cannot select a zone that is occupied by a Monster Card."
       }
     },
     {
@@ -24131,8 +24131,7 @@
         "pages": "Select 1 face-up Spell Card on the field. The controller of the Spell Card takes 500 points of damage during each of your Standby Phases. When the selected card is removed from the field, destroy this card."
       },
       "effect_texts": {
-        "popup_1": "Select 1 face-up Spell Card on the field. The controller of the Spell Card takes 500 points of damage during each of your Standby Phases.",
-        "popup_2": "When the selected card is removed from the field, destroy this card."
+        "popup_1": "Select 1 face-up Spell Card on the field. The controller of the Spell Card takes 500 points of damage during each of your Standby Phases. When the selected card is removed from the field, destroy this card."
       }
     },
     {

@@ -5,6 +5,9 @@
 #include "card.h"
 #include "duel.h"
 #include "duel_helpers.h"
+#include "embodiment_of_apophis.h"
+#include "effect_mark_target.h"
+#include "effect_zone_lock.h"
 #include "duel_status.h"
 #include "dynamic_equip.h"
 #include "effect_atk_scale.h"
@@ -76,6 +79,7 @@ enum SkZoneAct {
   SK_ACT_TRIBUTE, /* SK_TRIBUTE: sends the monster to its controller's graveyard (SendZoneToGraveyard) */
   SK_ACT_EQUIP, /* SK_EQUIP: the monster is equipped by run->source (effect_skeleton_equip.c) */
   SK_ACT_RETURN_TO_DECK, /* PG26 SK_RETURN_TO_DECK zone MONSTERS: the monster goes to the top of its owner's Deck */
+  SK_ACT_MARK, /* PG32 SK_MARK_TARGET: the chosen Spell is marked by run->source (effect_mark_target.c) */
   SK_ACT_SWAP_ATK_DEF /* PG29 SK_SWAP_ATK_DEF: the monster's ATK and DEF are switched (effect_atk_def_swap.c) */
 };
 
@@ -2319,6 +2323,15 @@ static enum DuelActionResult ActOnChosenZone(u8 act, const struct EffectScriptSt
   }
   if (act == SK_ACT_BIND)
     return BindNotingLastCard(step, run, zone);
+  if (act == SK_ACT_MARK) {
+    /* The Spell is a Set card until its pick is made: it turns face-up here and stays (as the binder does, BindChosenZone). */
+    if (run->source == NULL)
+      return DUEL_ACTION_NO_TARGET;
+    EffectMarkTarget_Set(run->source, zone);
+    if (!EffectZone_IsFaceUpForEffects(run->source))
+      Duel_ActivateContinuousZone(run->source);
+    return DUEL_ACTION_OK;
+  }
   if (act == SK_ACT_EQUIP)
     return EffectSkeleton_EquipTarget(step, run, zone);
   /* PG21 / PG25: a tribute notes LAST CARD on the cursor path as well as the automatic one (the turn player, or EFFECT_TRIBUTE_NOTE_LAST). */
@@ -2381,6 +2394,9 @@ static enum DuelActionResult AutoPickFieldAndAct(u8 act, u8 zoneKind,
     zone = AutoPickZone(step->a0, zoneKind, step->filter, 0, FALSE, run);
   else if (act == SK_ACT_EQUIP)
     zone = AutoPickZone(step->a0, zoneKind, step->filter, SK_EQUIP_FLAGS, FALSE, run);
+  else if (act == SK_ACT_MARK)
+    /* PG32 (Mask of Dispel): the automatic choice takes the controller's own Spells first, as the legacy AI did. */
+    zone = AutoPickZone(step->a0, zoneKind, step->filter, SK_FLAG_SKIP_GODS, TRUE, run);
   else
     zone = AutoPickZone(step->a0, zoneKind, step->filter, SK_FLAG_SKIP_GODS, FALSE, run);
   if (zone == NULL)
@@ -2417,6 +2433,56 @@ static enum DuelActionResult PickOneField(u8 act, u8 zoneKind, u8 askPlayer,
   if (askPlayer)
     return PickFieldAndActOne(act, zoneKind, step, run);
   return AutoPickFieldAndAct(act, zoneKind, step, run);
+}
+
+/* PG32 SK_LOCK_ZONES (Ground Collapse): two empty Main Monster Zones are chosen and recorded for run->source (effect_zone_lock.c).
+ * The human picks the first with the cursor, then the second from the rest; the AI takes the first two (the same order). A cancelled
+ * pick returns CANCELLED (the Spell then does not lock). */
+static enum DuelActionResult LockZonesOp(const struct EffectScriptStep *step, const struct EffectRunCtx *run, u8 askPlayer)
+{
+  struct DuelCard *candidates[EFFECT_SKEL_PICK_MAX];
+  struct DuelCard *rest[EFFECT_SKEL_PICK_MAX];
+  struct DuelCard *first;
+  struct DuelCard *second;
+  u8 n;
+  u8 m;
+  u8 i;
+
+  (void)step;
+  n = EffectZoneLock_CollectEmptyMonsterZones(candidates);
+  if (n < 2)
+    return DUEL_ACTION_NO_TARGET;
+
+  if (askPlayer) {
+    first = EffectSkeleton_PlayerPickZone(candidates, n, run->source);
+    if (first == NULL)
+      return IsDuelOver() == TRUE ? DUEL_ACTION_DUEL_OVER : DUEL_ACTION_CANCELLED;
+    m = 0;
+    for (i = 0; i < n; i++) {
+      if (candidates[i] != first)
+        rest[m++] = candidates[i];
+    }
+    second = EffectSkeleton_PlayerPickZone(rest, m, run->source);
+    if (second == NULL)
+      return IsDuelOver() == TRUE ? DUEL_ACTION_DUEL_OVER : DUEL_ACTION_CANCELLED;
+  } else {
+    first = candidates[0];
+    second = candidates[1];
+  }
+  if (run->source == NULL)
+    return DUEL_ACTION_NO_TARGET;
+  EffectZoneLock_Set(run->source, first, second);
+  /* The Spell turns face-up here and stays: the lock holds while it is face-up (as the binder and the Mask do). */
+  if (!EffectZone_IsFaceUpForEffects(run->source))
+    Duel_ActivateContinuousZone(run->source);
+  return DUEL_ACTION_OK;
+}
+
+/* PG32 SK_MARK_TARGET (Mask of Dispel): one face-up Spell on either side is marked for run->source (the cursor, or the automatic
+ * choice). The filter excludes the Mask itself (exclude_self). */
+static enum DuelActionResult MarkTargetOp(const struct EffectScriptStep *step, const struct EffectRunCtx *run, u8 askPlayer)
+{
+  return PickOneField(SK_ACT_MARK, EFFECT_ZONE_SPELL_TRAP, askPlayer, step, run);
 }
 
 /* Destroy / return / banish the one field zone the player picks from the candidates of who. */
@@ -3723,6 +3789,18 @@ static enum DuelActionResult EventStep(const struct EffectScriptStep *step, cons
   }
 }
 
+/* PG32 who MARKED_CONTROLLER (SK_CHANGE_LP, ON_STANDBY of Mask of Dispel): the controller of the Spell the Mask marked. The mark
+ * stores a fixed duelist; ChangeLpFor takes the turn-relative one. No mark (or the marked Spell left): no target. */
+static enum DuelActionResult ChangeLpMarkedController(const struct EffectScriptStep *step,
+                                                      const struct EffectRunCtx *run)
+{
+  u8 fixedDuelist;
+
+  if (!EffectMarkTarget_ControllerOf(run->source, &fixedDuelist))
+    return DUEL_ACTION_NO_TARGET;
+  return ChangeLpFor(Duel_TurnDuelistMatchingWhoseTurn(fixedDuelist), step, run);
+}
+
 /* who EVENT_CONTROLLER (SK_CHANGE_LP): the duelist the event names. */
 static enum DuelActionResult ChangeLpEventController(const struct EffectScriptStep *step,
                                                      const struct EffectRunCtx *run)
@@ -4167,6 +4245,15 @@ u8 EffectSkeleton_StepHasTargetAfter(const struct EffectScriptStep *step, const 
     return TRUE;
   case EFFECT_SCRIPT_SK_SWAP_DECK_GRAVEYARD:
     return TRUE;
+  case EFFECT_SCRIPT_SK_MARK_TARGET:
+    /* PG32 (Mask of Dispel): a face-up Spell on either side, not the Mask (the filter's exclude_self). */
+    return CountTargetsForWho(&plain, run, EFFECT_ZONE_SPELL_TRAP, SK_FLAG_SKIP_GODS) > 0;
+  case EFFECT_SCRIPT_SK_LOCK_ZONES: {
+    /* PG32 (Ground Collapse): two empty Main Monster Zones (either side) to lock. */
+    struct DuelCard *empties[EFFECT_SKEL_PICK_MAX];
+
+    return EffectZoneLock_CollectEmptyMonsterZones(empties) >= 2;
+  }
   case EFFECT_SCRIPT_SK_NOTE_BATTLE_KILL:
     /* PG28 (Vampire Baby): the event's param is the battle-destroyed monster (the loser's card id). */
     return run->eventParam != CARD_NONE;
@@ -4778,6 +4865,12 @@ u8 EffectSkeleton_IsSkeletonOp(u8 op)
   /* PG31 (appended after SK_TIMED_GRANT). */
   if (op == EFFECT_SCRIPT_SK_SWAP_DECK_GRAVEYARD)
     return TRUE;
+  /* PG32 (Mask of Dispel). */
+  if (op == EFFECT_SCRIPT_SK_MARK_TARGET)
+    return TRUE;
+  /* PG32 (Ground Collapse). */
+  if (op == EFFECT_SCRIPT_SK_LOCK_ZONES)
+    return TRUE;
   /* PG29 (appended after SK_NOTE_BATTLE_KILL). */
   if (op == EFFECT_SCRIPT_SK_DECK_TO_TOP || op == EFFECT_SCRIPT_SK_SWAP_ATK_DEF)
     return TRUE;
@@ -4856,6 +4949,8 @@ static enum DuelActionResult RunStepBody(const struct EffectScriptStep *step, co
     }
     return ForEachWho(step, run, DrawFor);
   case EFFECT_SCRIPT_SK_CHANGE_LP:
+    if (step->a0 == EFFECT_WHO_MARKED_CONTROLLER)
+      return ChangeLpMarkedController(step, run);
     if (step->a0 == EFFECT_WHO_EVENT_CONTROLLER || step->a0 == EFFECT_WHO_EVENT_OWNER)
       return ChangeLpEventController(step, run);
     return ForEachWho(step, run, ChangeLpFor);
@@ -5001,6 +5096,10 @@ static enum DuelActionResult RunStepBody(const struct EffectScriptStep *step, co
     return SetLpOp(step, run);
   case EFFECT_SCRIPT_SK_SWAP_DECK_GRAVEYARD:
     return EffectSkeleton_SwapDeckGraveyard(step, run);
+  case EFFECT_SCRIPT_SK_MARK_TARGET:
+    return MarkTargetOp(step, run, askPlayer);
+  case EFFECT_SCRIPT_SK_LOCK_ZONES:
+    return LockZonesOp(step, run, askPlayer);
   case EFFECT_SCRIPT_SK_TAKE_CONTROL:
     return TakeControlOp(step, run, askPlayer);
   case EFFECT_SCRIPT_SK_SWAP_CONTROL:
@@ -5173,7 +5272,9 @@ u8 EffectFilter_MatchCard(u8 filterIndex, u16 cardId, const struct DuelCard *zon
   case EFFECT_FILTER_KIND_ANY:
     break;
   case EFFECT_FILTER_KIND_MONSTER:
-    if (group != TYPE_GROUP_MONSTER)
+    /* PG32: a Trap in monster form (Embodiment of Apophis) is a monster on the field (the legacy Coffin Seller counted it). */
+    if (group != TYPE_GROUP_MONSTER && !(zone != NULL && zone->id == EMBODIMENT_OF_APOPHIS
+                                         && EmbodimentOfApophisZoneIsMonsterForm(zone)))
       return FALSE;
     break;
   case EFFECT_FILTER_KIND_SPELL:

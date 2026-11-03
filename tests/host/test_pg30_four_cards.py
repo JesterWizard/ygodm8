@@ -1,7 +1,6 @@
 """PG30: Tornado Wall, Morale Boost and Charm of Shabti as skeleton entries (three entries per card allowed).
 
-Coffin Seller is DEFERRED: its PG30 row damaged the controller for its own monster (layout 202), so it is back on the legacy
-(trap_effects/coffin_seller.c, the ClearZone hooks, the legacy RAM). Its skeleton row is gone; the generic to_opp_gy block stays built.
+Coffin Seller was DEFERRED in PG30 and is converted in PG32 (see test_pg32_four_cards.py); its checks moved there.
 
 Pins the manifest shapes, the new encodings (the umi_on_field while, the NO_BATTLE_DAMAGE_TO_CONTROLLER RULE bit, the equip events,
 to_opp_gy, copy SET on the turn-start trap, SK_TIMED_GRANT with HAND_IGNITION), the legacy files and hook calls gone, the timed grant
@@ -38,13 +37,11 @@ AI_BACKUP_H = ROOT / "include" / "ai_sim_effect_backup.h"
 MECH_SCRIPTS = ROOT / "src_custom" / "debug" / "debug_menu_mechanics_scripts.inc"
 
 CARDS = ("TORNADO_WALL", "MORALE_BOOST", "CHARM_OF_SHABTI")
-COFFIN = "COFFIN_SELLER"
 LEGACY_FILES = [
     "src_custom/trap_effects/tornado_wall.c", "include/tornado_wall.h",
     "src_custom/spell_effects/morale_boost.c",
     "src_custom/activated_effects/charm_of_shabti.c", "include/charm_of_shabti.h",
 ]
-COFFIN_LEGACY_FILES = ["src_custom/trap_effects/coffin_seller.c", "include/coffin_seller.h"]
 LEGACY_SYMBOLS = ["TornadoWall_ShouldBlockBattleDamage", "TornadoWall_CheckAfterFieldChange", "MoraleBoost_OnEquipSpellEquipped",
                   "MoraleBoost_OnEquipSpellSentFromField",
                   "CharmOfShabti_PreventsBattleDestroy", "TryActivateCHARM_OF_SHABTIFromHand", "gCharmProtectMask"]
@@ -81,23 +78,6 @@ class TestManifestRows(unittest.TestCase):
         loss = next(r for r in rows if r["trigger"] == "ON_ANY_EQUIP_LEAVE")
         self.assertEqual(gain["steps"], [{"op": "SK_CHANGE_LP", "who": "EVENT_CONTROLLER", "amount": 1000}])
         self.assertEqual(loss["steps"], [{"op": "SK_CHANGE_LP", "who": "EVENT_CONTROLLER", "amount": -1000}])
-
-    def test_coffin_seller_has_no_skeleton_row(self):
-        # DEFERRED (layout 202): no manifest row and no generated step table; the legacy trap is the implementation.
-        self.assertEqual(_manifest_rows(COFFIN), [])
-        generated = read_text(ROOT / "src_custom" / "generated" / "effect_scripts_table.inc")
-        self.assertNotIn("sCOFFIN_SELLERSteps", generated)
-        self.assertNotIn(COFFIN, read_text(ROOT / "src_custom" / "generated" / "effect_registry.inc"))
-
-    def test_coffin_seller_legacy_is_back(self):
-        for rel in COFFIN_LEGACY_FILES:
-            with self.subTest(file=rel):
-                self.assertTrue((ROOT / rel).exists())
-        hooks = read_text(ROOT / "src_custom" / "code_803F02C_hooks.c")
-        self.assertIn("TryApplyCoffinSellerOnFieldLeave(zone);", hooks)
-        self.assertIn("ResolveCoffinSellerBattleEffect();", hooks)
-        self.assertIn("ClearCoffinSellerPending();", hooks)
-        self.assertIn("case COFFIN_SELLER:", read_text(ROOT / "src_custom" / "permanent_effects" / "executor_makyura.c"))
 
     def test_charm_row(self):
         rows = _manifest_rows("CHARM_OF_SHABTI")
@@ -200,21 +180,14 @@ class TestRemovedLegacy(unittest.TestCase):
         self.assertNotIn("gCharmProtectMask", ram)
         self.assertIn("gSuppressSentToGyEvent", ram)
 
-    def test_ram_map_keeps_the_coffin_seller_legacy_stores(self):
-        ram = read_text(RAM_MAP)
-        for name in ("gPendingCoffinSellerDamageToPlayer", "gPendingCoffinSellerDamageToOpponent",
-                     "gCoffinSellerTriggeredLeaveMask"):
-            with self.subTest(name=name):
-                self.assertIn(f"_kernel_malloc_ewram {name}", ram)
-
     def test_ai_backup_size_and_entries(self):
-        self.assertIn("#define AI_SIM_EFFECT_BACKUP_BYTES 0x558", read_text(AI_BACKUP_H))
-        self.assertIn(".set AI_SIM_EFFECT_BACKUP_BYTES, 0x558", read_text(RAM_MAP))
+        self.assertIn("#define AI_SIM_EFFECT_BACKUP_BYTES 0x588", read_text(AI_BACKUP_H))
+        self.assertIn(".set AI_SIM_EFFECT_BACKUP_BYTES, 0x588", read_text(RAM_MAP))
         backup = read_text(AI_BACKUP_C)
         self.assertIn("gEffectTimedGrantRules, AI_SIM_SIZE_TIMED_GRANT_RULES", backup)
         self.assertIn("gEffectTimedGrantFilter, AI_SIM_SIZE_TIMED_GRANT_FILTER", backup)
         self.assertNotIn("gCharmProtectMask", backup)
-        self.assertIn("&gCoffinSellerTriggeredLeaveMask, AI_SIM_SIZE_COFFIN_LEAVE_MASK", backup)
+        self.assertNotIn("gCoffinSellerTriggeredLeaveMask", backup)
 
 
 class TestPaintfulChoicePicker(unittest.TestCase):
@@ -232,8 +205,8 @@ class TestTallyTriageAndLayouts(unittest.TestCase):
         text = read_text(TALLY_MD)
         for name in ("Morale Boost", "Tornado Wall", "Charm Of Shabti"):
             self.assertNotIn(f"| `{name}` |", text)
-        self.assertIn("| `trap_effects` | `Coffin Seller` | `src_custom/trap_effects/coffin_seller.c` |", text)
-        self.assertIn("- `786` effects", text)  # PG31: four rows removed (Jar Robber, Seven Tools, Exchange, Wave-Motion Cannon)
+        self.assertNotIn("| `trap_effects` | `Coffin Seller` |", text)  # PG32: converted, legacy row removed
+        self.assertIn("- `781` effects", text)  # PG31: four rows removed; PG32: four more (see test_pg32_four_cards)
 
     def test_triage_records_pg30(self):
         triage = {item["const"]: item for item in json.loads(read_text(TRIAGE))}
@@ -242,21 +215,15 @@ class TestTallyTriageAndLayouts(unittest.TestCase):
                 self.assertEqual(triage[card]["status"], "CONVERTED")
                 self.assertEqual(triage[card]["batch"], "PG30")
                 self.assertEqual(triage[card]["commit"], "PG30")
-        self.assertEqual(triage[COFFIN]["status"], "BLOCKED")
-        self.assertIsNone(triage[COFFIN]["batch"])
-        self.assertEqual(triage[COFFIN]["note"],
-                         "PG30: deferred - converted row damaged the controller for its own monster (layout 202)")
 
     def test_missing_blocks_drop_the_cards_and_record_the_blocks(self):
         missing = json.loads(read_text(MISSING))
         self.assertFalse(any(c.get("cardId") in CARDS for c in missing["cards"]))
-        self.assertIn(COFFIN, [c.get("cardId") for c in missing["cards"]])
         built = [b for b in missing["progress"]["built"] if b.get("commit") == "PG30"]
         self.assertEqual(sorted({c for b in built for c in b["cards_converted"]}), sorted(CARDS))
         unused = [b for b in built if b["block"] == "SENT_TO_OPP_GY_FILTER"]
         self.assertEqual(len(unused), 1)
         self.assertEqual(unused[0]["cards_converted"], [])
-        self.assertIn("DEFERRED", unused[0]["note"])
 
     def test_notes_name_each_pg30_entry(self):
         notes = json.loads(read_text(NOTES))["notes"]
@@ -265,7 +232,6 @@ class TestTallyTriageAndLayouts(unittest.TestCase):
         for card in CARDS:
             with self.subTest(card=card):
                 self.assertIn(card, notes)
-        self.assertNotIn(COFFIN, notes)
         for card in CARDS:
             for entry in notes[card]:
                 self.assertNotIn("comment", entry)
@@ -286,26 +252,6 @@ class TestTallyTriageAndLayouts(unittest.TestCase):
         titles = read_text(MECH_SCRIPTS)
         for name in LAYOUT_NAMES:
             self.assertIn(f"sShot_Title_{name}[] APPEND_RODATA", titles)
-
-
-MAKYURA_C = ROOT / "src_custom" / "permanent_effects" / "executor_makyura.c"
-
-
-class MakyuraCoffinSellerTests(unittest.TestCase):
-    """PG30 review, reverted with Coffin Seller: the Makyura immediate-spell list routes COFFIN_SELLER to ActivateSpellEffect,
-    and the legacy spell dispatch has the Coffin handler again (generated from TRAP_SPELL_DISPATCH_STEMS), so the case stays."""
-
-    def test_makyura_immediate_list_has_coffin_seller(self):
-        text = read_text(MAKYURA_C)
-        body = re.search(r"static u8 TrapHasImmediateSpellEffectHandler\(u16 trapId\)\s*\{(.*?)\n\}", text, re.S)
-        self.assertIsNotNone(body)
-        self.assertIn("case COFFIN_SELLER:", body.group(1))
-        self.assertIn("JAR_OF_GREED", body.group(1))
-
-    def test_coffin_seller_spell_dispatch_is_back(self):
-        dispatch = ROOT / "src_custom" / "generated" / "spell_effect_dispatch_cases.inc"
-        self.assertIn("case COFFIN_SELLER:", read_text(dispatch))
-        self.assertIn("EffectCoffinSeller();", read_text(dispatch))
 
 
 if __name__ == "__main__":

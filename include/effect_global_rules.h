@@ -31,6 +31,9 @@ u8 EffectUmi_OnField(void);
 /* PG30: TRUE when a face-up card of the duelist's own side (its monster or Spell & Trap row) has NO_BATTLE_DAMAGE_TO_CONTROLLER: the
  * duelist takes no battle damage (battle_damage_hooks.c). */
 u8 Effect_ControllerTakesNoBattleDamage(u8 fixedDuelist);
+/* PG32 (Kaiser Colosseum): TRUE when the monster placement into fixedMonsterRow is allowed by OPP_MONSTER_CAP_BY_MINE (the opponent's
+ * placements are capped at the controller's monster count while the controller has one or more). Read by the placement sites. */
+u8 Effect_OppMonsterCapAllows(u8 fixedMonsterRow);
 
 u8 OneAttackPerTurn_CanAttack(void);
 void OneAttackPerTurn_MarkUsed(void);

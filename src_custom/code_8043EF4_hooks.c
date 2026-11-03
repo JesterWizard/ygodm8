@@ -1,6 +1,7 @@
 #include "global.h"
 #include "effect_skeleton.h"
 #include "effect_global_rules.h"
+#include "effect_zone_lock.h"
 #include "effect_trap_window.h"
 #include "effect_events.h"
 #include "ancient_gear_attack_lock.h"
@@ -42,7 +43,6 @@
 #include "summon_animations.h"
 #include "elemental_hero_absolute_zero.h"
 #include "blast_held_by_a_tribute.h"
-#include "kaiser_colosseum.h"
 #include "jowls_of_dark_demise.h"
 #include "harpies_pet_baby_dragon.h"
 #include "blowback_dragon.h"
@@ -113,7 +113,6 @@
 #include "harpie_lady_phoenix_formation.h"
 #include "harpies_feather_storm.h"
 #include "gravity_bind.h"
-#include "coffin_seller.h"
 #include "thunder_nyan_nyan.h"
 #include "elemental_hero_mariner.h"
 #include "elemental_hero_knospe.h"
@@ -367,6 +366,10 @@ static void TryPlaceSelectedCardOnField_Local(void)
       break;
     default:
       if (gDuelCursor.currentY != 2) {
+        PlayMusic(SFX_FORBIDDEN);
+        WaitForVBlank();
+      } else if (Effect_ZoneLocked(PLAYER_MONSTER_ROW, gDuelCursor.currentX)) {
+        /* PG32 (Ground Collapse): the zone is locked for both players. */
         PlayMusic(SFX_FORBIDDEN);
         WaitForVBlank();
       } else if (CourtOfJustice_HandSlotMayIgnition(gDuelCursor.destX)) {
@@ -1422,7 +1425,7 @@ static void PlaceCursorCardOnField(u8 courtOfJusticeHand)
   }
 
   if ((placedRow == PLAYER_MONSTER_ROW || placedRow == OPPONENT_MONSTER_ROW)
-      && !KaiserColosseum_AllowsMonsterPlacement(placedRow)) {
+      && (!Effect_OppMonsterCapAllows(placedRow) || Effect_ZoneLocked(placedRow, placedCol))) {
     PlayMusic(SFX_FORBIDDEN);
     WaitForVBlank();
     return;
@@ -1642,7 +1645,6 @@ void sub_8044570__Replacement(void)
       ResolveReptilianneScyllaBattleEffect();
       ResolveContinuousDestructionPunchBattleEffect();
       ResolveAmazonessHeirloomBattleEffect();
-      ResolveCoffinSellerBattleEffect();
       sub_8022080();
       FinishGraveyardDrawBattleResolve();
     } else {
@@ -1778,7 +1780,6 @@ void TryAttackWithMonster__Replacement(void)
       ResolveReptilianneScyllaBattleEffect();
       ResolveContinuousDestructionPunchBattleEffect();
       ResolveAmazonessHeirloomBattleEffect();
-      ResolveCoffinSellerBattleEffect();
       sub_8022080();
       FinishGraveyardDrawBattleResolve();
     } else {

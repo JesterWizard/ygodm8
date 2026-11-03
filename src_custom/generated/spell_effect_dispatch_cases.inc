@@ -107,9 +107,6 @@
     case COCOON_REBIRTH:
       EffectCOCOON_REBIRTH();
       return;
-    case COFFIN_SELLER:
-      EffectCoffinSeller();
-      return;
     case COLD_WAVE:
       EffectCOLD_WAVE();
       return;
@@ -284,9 +281,6 @@
     case GRAVEKEEPERS_STELE:
       EffectGRAVEKEEPERS_STELE();
       return;
-    case GROUND_COLLAPSE:
-      EffectGROUND_COLLAPSE();
-      return;
     case HARPIES_FEATHER_REST:
       EffectHARPIES_FEATHER_REST();
       return;
@@ -338,9 +332,6 @@
     case JAM_BREEDING_MACHINE:
       EffectJamBreedingMachine();
       return;
-    case KAISER_COLOSSEUM:
-      EffectKaiserColosseum();
-      return;
     case KISHIDO_SPIRIT:
       EffectKishidoSpirit();
       return;
@@ -376,9 +367,6 @@
       return;
     case MARCH_OF_THE_DARK_BRIGADE:
       EffectMARCH_OF_THE_DARK_BRIGADE();
-      return;
-    case MASK_OF_DISPEL:
-      EffectMASK_OF_DISPEL();
       return;
     case MAUSOLEUM_OF_THE_EMPEROR:
       EffectMAUSOLEUM_OF_THE_EMPEROR();

@@ -30,7 +30,6 @@ EXPECTED_TABLES = [
     ("gEffectOptUsedCount", "AI_SIM_SIZE_OPT_USED_COUNT", "gEffectOptUsedCount"),
     ("gDynamicEquipLinks", "AI_SIM_SIZE_DYNAMIC_EQUIP_LINKS", "gDynamicEquipLinks"),
     ("gRemovedFromPlay", "AI_SIM_SIZE_REMOVED_FROM_PLAY", "gRemovedFromPlay"),
-    ("gCoffinSellerTriggeredLeaveMask", "AI_SIM_SIZE_COFFIN_LEAVE_MASK", "gCoffinSellerTriggeredLeaveMask"),
     ("gEffectOncePerDuelUsed", "AI_SIM_SIZE_ONCE_PER_DUEL", "gEffectOncePerDuelUsed"),
     ("gTourOfDoomPendingBlockFixed", "AI_SIM_SIZE_TOUR_OF_DOOM_PENDING", "gTourOfDoomPendingBlockFixed"),
     ("gGladiatorBeastBattlePhaseActive", "AI_SIM_SIZE_GLADIATOR_BATTLE", "gGladiatorBeastBattlePhaseActive"),
@@ -184,6 +183,10 @@ EXPECTED_TABLES = [
     # PG30 (SK_TIMED_GRANT, effect_timed_grants.c)
     ("gEffectTimedGrantRules", "AI_SIM_SIZE_TIMED_GRANT_RULES", "gEffectTimedGrantRules"),
     ("gEffectTimedGrantFilter", "AI_SIM_SIZE_TIMED_GRANT_FILTER", "gEffectTimedGrantFilter"),
+    # PG32 (Mask of Dispel marks, effect_mark_target.c; Ground Collapse locks, effect_zone_lock.c)
+    ("gEffectMarkCell", "AI_SIM_SIZE_MARK_CELL", "gEffectMarkCell"),
+    ("gEffectMarkCardId", "AI_SIM_SIZE_MARK_CARD_ID", "gEffectMarkCardId"),
+    ("gEffectZoneLockCells", "AI_SIM_SIZE_ZONE_LOCK_CELLS", "gEffectZoneLockCells"),
 ]
 
 CALL_RE = re.compile(r"b = AiSimEffectBackup(Out|In)\(b, (&?\w+), (\w+)\);")
@@ -269,7 +272,7 @@ class AiSimEffectBackupTests(unittest.TestCase):
 
     def test_buffer_size_is_sum_of_table_sizes(self):
         total = sum(self.ram_sizes[ram_name] for _, _, ram_name in EXPECTED_TABLES)
-        self.assertEqual(total, 1368)
+        self.assertEqual(total, 1416)  # PG32: 0x588
         self.assertEqual(self.header_sizes["AI_SIM_EFFECT_BACKUP_BYTES"], total)
         self.assertEqual(self.ram_consts["AI_SIM_EFFECT_BACKUP_BYTES"], total)
         self.assertEqual(self.ram_sizes["gAiSimEffectBackup"], total)

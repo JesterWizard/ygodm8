@@ -1,4 +1,6 @@
 #include "global.h"
+#include "effect_mark_target.h"
+#include "effect_zone_lock.h"
 #include "effect_battle_phase.h"
 #include "effect_countdown.h"
 #include "effect_once_per_duel.h"
@@ -17,7 +19,6 @@
 #include "level_limit_area_b.h"
 #include "amazoness_baby_tiger.h"
 #include "blast_held_by_a_tribute.h"
-#include "kaiser_colosseum.h"
 #include "wall_of_revealing_light.h"
 #include "world_suppression.h"
 #include "spell_effects.h"
@@ -89,7 +90,6 @@
 #include "elemental_hero_the_shining.h"
 #include "monster_effect_usage.h"
 #include "effect_events.h"
-#include "coffin_seller.h"
 #include "el_shaddoll_winda.h"
 #include "harpie_perfumer.h"
 #include "harpie_lady_elegance_lock.h"
@@ -568,8 +568,9 @@ void InitBoard__Replacement(void) {
   ClearReptilianneScyllaPending();
   ClearContinuousDestructionPunchPending();
   ClearAmazonessHeirloomPending();
-  ClearCoffinSellerPending();
   EffectOncePerDuel_ResetDuelState();
+  EffectMarkTarget_ResetDuelState();
+  EffectZoneLock_ResetDuelState();
   TourOfDoom_ResetDuelState();
   AiDecision_ResetDuelState();
   DuelHelpers_ResetDuelState();
@@ -868,11 +869,11 @@ void DecrementSorlTurns__Replacement(unsigned char currPlayer) {
 LYN_REPLACE_CHECK(ClearZone);
 void ClearZone__Replacement(struct DuelCard *zone) {
   EffectEvent_EmitSentToGraveyard(zone);
-  TryApplyCoffinSellerOnFieldLeave(zone);
   Effect_OnZoneLeave(zone);
   EffectTurnStages_OnZoneLeave(zone);
   EffectSpecialSummon_Set(zone, FALSE);
-  MaskOfDispel_OnTargetLeave(zone);
+  EffectMarkTarget_OnZoneLeave(zone);
+  EffectZoneLock_OnZoneLeave(zone);
   TryApplyFutureFusionOnMonsterLeave(zone);
   FutureFusion_OnZoneCleared(zone);
   OnCustomFieldSpellZoneCleared(zone);
@@ -935,8 +936,6 @@ void ClearZone__Replacement(struct DuelCard *zone) {
   NoAttackOnSummonTurn_ClearZoneMark(zone);
   RecalculateAllDynamicEquips();
   SixCardHand_OnZoneCleared(zone);
-  if (gUnk2023EA0.unk18 == 0 && !gHideEffectText)
-    ResolveCoffinSellerBattleEffect();
 }
 
 LYN_REPLACE_CHECK(CopyCard);
@@ -951,7 +950,7 @@ void CopyCard__Replacement(struct DuelCard *dst, struct DuelCard *src)
       && GetTypeGroup(src->id) == TYPE_GROUP_MONSTER
       && Duel_ZoneIsHandSlot(src)
       && Duel_FindFixedMonsterZone(dst, &dstFixedRow, &dstFixedCol)) {
-    if (!KaiserColosseum_AllowsMonsterPlacement(dstFixedRow))
+    if (!Effect_OppMonsterCapAllows(dstFixedRow) || Effect_ZoneLocked(dstFixedRow, dstFixedCol))
       return;
     markNoAttackOnSummonOnHandSummon = TRUE;
   }

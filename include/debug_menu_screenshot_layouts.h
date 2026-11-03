@@ -247,4 +247,47 @@ extern const struct TimedDuelLayout sScreenshotLayout_PG31WaveMotionCannonNoStan
 extern const struct TimedDuelLayout sScreenshotLayout_PG31WaveMotionCannonAi;
 extern const struct TimedDuelLayout sScreenshotLayout_PG31WaveMotionCannonUncharged;
 extern const struct TimedDuelLayout sScreenshotLayout_PG31SevenToolsPlayer;
+extern const struct TimedDuelLayout sScreenshotLayout_PG32CoffinAiMonsterControl;
+
+extern const struct TimedDuelLayout sScreenshotLayout_PG32CoffinAiMonsterQuietControl;
+extern const struct TimedDuelLayout sScreenshotLayout_PG32CoffinAiMonsterQuiet;
+
+
+extern const struct TimedDuelLayout sScreenshotLayout_PG32CoffinDarkHoleControl;
+extern const struct TimedDuelLayout sScreenshotLayout_PG32CoffinDarkHole;
+
+extern const struct TimedDuelLayout sScreenshotLayout_PG32CoffinAiMonsterQuietPlayerTop;
+
+extern const struct TimedDuelLayout sScreenshotLayout_PG32BlueEyesAloneQuiet;
+
+extern const struct TimedDuelLayout sScreenshotLayout_PG32CoffinAiKuribohFaceUp;
+
+extern const struct TimedDuelLayout sScreenshotLayout_PG32MaskControl;
+extern const struct TimedDuelLayout sScreenshotLayout_PG32Mask;
+
+extern const struct TimedDuelLayout sScreenshotLayout_PG32MaskTollTest;
+
+extern const struct TimedDuelLayout sScreenshotLayout_PG32MaskChainEnergy;
+extern const struct TimedDuelLayout sScreenshotLayout_PG32MaskBurningLand;
+
+extern const struct TimedDuelLayout sScreenshotLayout_PG32MaskMoraleAiTrap;
+
+extern const struct TimedDuelLayout sScreenshotLayout_PG32MaskOwnTargetControl;
+extern const struct TimedDuelLayout sScreenshotLayout_PG32MaskOwnTarget;
+
+extern const struct TimedDuelLayout sScreenshotLayout_PG32KaiserControl;
+extern const struct TimedDuelLayout sScreenshotLayout_PG32Kaiser;
+
+extern const struct TimedDuelLayout sScreenshotLayout_PG32KaiserGaiaControl;
+extern const struct TimedDuelLayout sScreenshotLayout_PG32KaiserGaia;
+
+extern const struct TimedDuelLayout sScreenshotLayout_PG32GroundCollapseControl;
+extern const struct TimedDuelLayout sScreenshotLayout_PG32GroundCollapse;
+extern const struct TimedDuelLayout sScreenshotLayout_PG32AiMorale;
+extern const struct TimedDuelLayout sScreenshotLayout_PG32AiKaiser;
+extern const struct TimedDuelLayout sScreenshotLayout_PG32AiGroundCollapse;
+extern const struct TimedDuelLayout sScreenshotLayout_PG32AiMask;
+extern const struct TimedDuelLayout sScreenshotLayout_PG32MakyuraCoffin;
+extern const struct TimedDuelLayout sScreenshotLayout_PG32MakyuraCoffinControl;
+
 #endif // GUARD_DEBUG_MENU_SCREENSHOT_LAYOUTS_H

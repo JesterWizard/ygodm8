@@ -2469,7 +2469,6 @@ static const u8 *const sCardEffectTextById[NUM_CARD_EFFECT_TEXTS] APPEND_RODATA 
   [CARD_EFFECT_TEXT_MARSHMALLON_POPUP_1] = gActivationDescription_Marshmallon_Popup1,
   [CARD_EFFECT_TEXT_MARSHMALLON_POPUP_2] = gActivationDescription_Marshmallon_Popup2,
   [CARD_EFFECT_TEXT_MASK_OF_DISPEL_POPUP_1] = gActivationDescription_MaskOfDispel_Popup1,
-  [CARD_EFFECT_TEXT_MASK_OF_DISPEL_POPUP_2] = gActivationDescription_MaskOfDispel_Popup2,
   [CARD_EFFECT_TEXT_MASTER_PEACE_THE_TRUE_DRACOSLAYING_KING_POPUP_1] = gActivationDescription_MasterPeaceTheTrueDracoslayingKing_Popup1,
   [CARD_EFFECT_TEXT_MASTER_PEACE_THE_TRUE_DRACOSLAYING_KING_POPUP_2] = gActivationDescription_MasterPeaceTheTrueDracoslayingKing_Popup2,
   [CARD_EFFECT_TEXT_MASK_OF_THE_ACCURSED_POPUP_1] = gActivationDescription_MaskOfTheAccursed_Popup1,

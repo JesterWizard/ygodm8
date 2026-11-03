@@ -107,7 +107,6 @@ static u8 TrapHasImmediateSpellEffectHandler(u16 trapId)
 {
   switch (trapId) {
     case JAR_OF_GREED:
-    case COFFIN_SELLER:
     case LEVEL_LIMIT_AREA_A:
     case LEVEL_LIMIT_AREA_B:
     case R_RIGHTEOUS_JUSTICE:
@@ -125,6 +124,7 @@ static u8 TrapNeedsMakyuraContinuousFlip(u16 trapId)
   case MASK_OF_RESTRICT:
   case ULTIMATE_OFFERING:
   case IMPERIAL_ORDER:
+  case COFFIN_SELLER:
     return TRUE;
   default:
     return FALSE;

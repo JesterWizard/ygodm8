@@ -470,3 +470,73 @@
 
   MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG31SevenToolsPlayer, DUELIST_TRISTAN_092,
                            sShot_Title_PG31SevenToolsPlayer, NULL, NULL, CARD_NONE)
+
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG32CoffinAiMonsterControl, DUELIST_TRISTAN_092,
+                           sShot_Title_PG32CoffinAiMonsterControl, NULL, NULL, CARD_NONE)
+
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG32CoffinAiMonsterQuietControl, DUELIST_TRISTAN_092,
+                           sShot_Title_PG32CoffinAiMonsterQuietControl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG32CoffinAiMonsterQuiet, DUELIST_TRISTAN_092,
+                           sShot_Title_PG32CoffinAiMonsterQuiet, NULL, NULL, CARD_NONE)
+
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG32CoffinDarkHoleControl, DUELIST_TRISTAN_092,
+                           sShot_Title_PG32CoffinDarkHoleControl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG32CoffinDarkHole, DUELIST_TRISTAN_092,
+                           sShot_Title_PG32CoffinDarkHole, NULL, NULL, CARD_NONE)
+
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG32CoffinAiMonsterQuietPlayerTop, DUELIST_TRISTAN_092,
+                           sShot_Title_PG32CoffinAiMonsterQuietPlayerTop, NULL, NULL, CARD_NONE)
+
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG32BlueEyesAloneQuiet, DUELIST_TRISTAN_092,
+                           sShot_Title_PG32BlueEyesAloneQuiet, NULL, NULL, CARD_NONE)
+
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG32CoffinAiKuribohFaceUp, DUELIST_TRISTAN_092,
+                           sShot_Title_PG32CoffinAiKuribohFaceUp, NULL, NULL, CARD_NONE)
+
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG32MaskControl, DUELIST_TRISTAN_092,
+                           sShot_Title_PG32MaskControl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG32Mask, DUELIST_TRISTAN_092,
+                           sShot_Title_PG32Mask, NULL, NULL, CARD_NONE)
+
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG32MaskTollTest, DUELIST_TRISTAN_092,
+                           sShot_Title_PG32MaskTollTest, NULL, NULL, CARD_NONE)
+
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG32MaskChainEnergy, DUELIST_TRISTAN_092,
+                           sShot_Title_PG32MaskChainEnergy, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG32MaskBurningLand, DUELIST_TRISTAN_092,
+                           sShot_Title_PG32MaskBurningLand, NULL, NULL, CARD_NONE)
+
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG32MaskMoraleAiTrap, DUELIST_TRISTAN_092,
+                           sShot_Title_PG32MaskMoraleAiTrap, NULL, NULL, CARD_NONE)
+
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG32MaskOwnTargetControl, DUELIST_TRISTAN_092,
+                           sShot_Title_PG32MaskOwnTargetControl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG32MaskOwnTarget, DUELIST_TRISTAN_092,
+                           sShot_Title_PG32MaskOwnTarget, NULL, NULL, CARD_NONE)
+
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG32KaiserControl, DUELIST_TRISTAN_092,
+                           sShot_Title_PG32KaiserControl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG32Kaiser, DUELIST_TRISTAN_092,
+                           sShot_Title_PG32Kaiser, NULL, NULL, CARD_NONE)
+
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG32KaiserGaiaControl, DUELIST_TRISTAN_092,
+                           sShot_Title_PG32KaiserGaiaControl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG32KaiserGaia, DUELIST_TRISTAN_092,
+                           sShot_Title_PG32KaiserGaia, NULL, NULL, CARD_NONE)
+
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG32GroundCollapseControl, DUELIST_TRISTAN_092,
+                           sShot_Title_PG32GroundCollapseControl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG32GroundCollapse, DUELIST_TRISTAN_092,
+                           sShot_Title_PG32GroundCollapse, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG32AiMorale, DUELIST_TRISTAN_092,
+                           sShot_Title_PG32AiMorale, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG32AiKaiser, DUELIST_TRISTAN_092,
+                           sShot_Title_PG32AiKaiser, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG32AiGroundCollapse, DUELIST_TRISTAN_092,
+                           sShot_Title_PG32AiGroundCollapse, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG32AiMask, DUELIST_TRISTAN_092,
+                           sShot_Title_PG32AiMask, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG32MakyuraCoffin, DUELIST_TRISTAN_092,
+                           sShot_Title_PG32MakyuraCoffin, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG32MakyuraCoffinControl, DUELIST_TRISTAN_092,
+                           sShot_Title_PG32MakyuraCoffinControl, NULL, NULL, CARD_NONE)

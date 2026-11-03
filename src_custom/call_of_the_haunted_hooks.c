@@ -50,7 +50,6 @@ void ResolveArcanaForceViiChariotBattleEffect(void);
 void ResolveAmazonessTraineeBattleEffect(void);
 void ResolveContinuousDestructionPunchBattleEffect(void);
 void ResolveAmazonessHeirloomBattleEffect(void);
-void ResolveCoffinSellerBattleEffect(void);
 void ResolveYubelAttackedReflectEffect(void);
 void FinishGraveyardDrawBattleResolve(void);
 
@@ -393,7 +392,6 @@ void TryResumeInterruptedAttackAfterCallOfTheHaunted(void)
   ResolveAmazonessTraineeBattleEffect();
   ResolveContinuousDestructionPunchBattleEffect();
   ResolveAmazonessHeirloomBattleEffect();
-  ResolveCoffinSellerBattleEffect();
   sub_8022080();
   FinishGraveyardDrawBattleResolve();
   ResolveElementalHeroCoreBattledEffect();

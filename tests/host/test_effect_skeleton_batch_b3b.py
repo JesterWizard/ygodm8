@@ -278,7 +278,7 @@ class B3bRemovedWiringTests(unittest.TestCase):
         text = _read(TURN_HOOKS)
         self.assertNotIn("TryApplyBurningLandStandbyDamage", text)
         self.assertNotIn("TryApplyMaskOfTheAccursedStandbyDamage", text)
-        self.assertIn("TryApplyMaskOfDispelStandbyDamage", text)
+        self.assertNotIn("TryApplyMaskOfDispelStandbyDamage", text)  # PG32: Mask of Dispel is a skeleton ON_STANDBY row
 
     def test_generated_dispatch_drops_removed_spell_cases(self):
         cases = _read(DISPATCH_CASES)

@@ -2796,6 +2796,42 @@
         "entry": "SPELL_IGNITION",
         "note": "PG31. A charged, face-up copy is activated again from its backrow (the player's A press, or the AI's Main Phase through ActivateSpellEffect): SK_CHANGE_LP OPP -1000 x the counter (THIS_COUNTER, 0 is no damage), then SK_SEND_SELF_TO_GY. A zero counter is no target (the gate refuses the activation: no fire at 0 Standby Phases). The counter digits are drawn by wave_motion_cannon_ui.c from permStage."
       }
+    ],
+    "COFFIN_SELLER": [
+      {
+        "entry": "TRAP_ON_CARD_SENT_TO_GY",
+        "note": "PG32 (converted from legacy trap_effects/coffin_seller.c). Each time a monster is sent to the opponent's Graveyard (to_opp_gy: the copy's opponent's GY, either backrow copy): the opponent takes 300 (SK_CHANGE_LP OPP -300). card_kind MONSTER is checked on the sent card; a Trap in monster form (Embodiment of Apophis) counts as a monster (EffectFilter_MatchCard). One trigger per send event (the legacy deduplicated a monster per batch with a leave mask)."
+      }
+    ],
+    "MASK_OF_DISPEL": [
+      {
+        "entry": "ACTIVATE",
+        "note": "PG32 (converted from legacy spell_effects/mask_of_dispel.c). Picks one face-up Spell on either side (not this card) with the cursor (the AI: the first candidate, its own side first, as the legacy AI did) and marks it for this Mask (SK_MARK_TARGET, effect_mark_target.c: the Mask's backrow cell -> the target cell and card id). Gate: a face-up Spell other than this card exists."
+      },
+      {
+        "entry": "ON_STANDBY",
+        "note": "PG32. The Mask controller's own Standby: the controller of the marked Spell takes 500 (who MARKED_CONTROLLER, the duelist of the marked cell). Nothing when no Spell is marked."
+      },
+      {
+        "entry": "PERMANENT",
+        "note": "PG32. While the marked card is gone from its cell (while marked_gone), this Mask is destroyed (SK_DESTROY this_card). The legacy destroyed it from ClearZone (MaskOfDispel_OnTargetLeave)."
+      }
+    ],
+    "GROUND_COLLAPSE": [
+      {
+        "entry": "ACTIVATE",
+        "note": "PG32 (converted from legacy spell_effects/ground_collapse.c). Two empty Main Monster Zones are picked with the cursor (SK_LOCK_ZONES count 2; the AI picks as the legacy did), both sides allowed; the Spell is flipped face-up and the cells are stored per backrow Spell (effect_zone_lock.c). Gate: at least 2 empty Main Monster Zones. Neither player can place or summon into a locked cell (Effect_ZoneLocked at the placement and summon sites; the AI's zone choice skips locked cells). The lock ends when the Spell leaves the field (EffectZoneLock_OnZoneLeave)."
+      }
+    ],
+    "KAISER_COLOSSEUM": [
+      {
+        "entry": "ACTIVATE",
+        "note": "PG32 (converted from legacy spell_effects/kaiser_colosseum.c). ACTIVATE stays_on_field with no steps: the card is on the field and its effect is the RULE row."
+      },
+      {
+        "entry": "RULE",
+        "note": "PG32. RULE OPP_MONSTER_CAP_BY_MINE (EFFECT_RULE_OPP_MONSTER_CAP_BY_MINE, bit 33, a #define): while the controller of this card controls at least 1 monster, the opponent cannot place or summon a monster that would make their count exceed the controller's count (Effect_OppMonsterCapAllows at the placement and summon sites, both sides). Cards already on the field are not affected."
+      }
     ]
   }
 }

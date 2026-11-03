@@ -1,5 +1,6 @@
 #include "global.h"
 #include "effect_global_rules.h"
+#include "effect_zone_lock.h"
 #include "ai_sim.h"
 #include "ameba.h"
 #include "effect_trap_window.h"
@@ -42,7 +43,6 @@
 #include "harpies_pet_phantasmal_dragon.h"
 #include "light_of_destruction.h"
 #include "light_spiral.h"
-#include "kaiser_colosseum.h"
 #include "six_card_hand.h"
 #include "elemental_hero_tempest.h"
 #include "elemental_hero_neos_alius.h"
@@ -469,12 +469,26 @@ static enum DuelActionResult PlaceMonsterFromId(u8 turnDuelist, u16 monsterId, s
     return DUEL_ACTION_BLOCKED;
 
 
-  if (!KaiserColosseum_AllowsMonsterPlacement(Duel_FixedMonsterRowForDuelist(TurnDuelistToFixed(turnDuelist))))
+  if (!Effect_OppMonsterCapAllows(Duel_FixedMonsterRowForDuelist(TurnDuelistToFixed(turnDuelist))))
     return DUEL_ACTION_BLOCKED;
 
   monsterZone = FirstEmptyZoneInRow(gTurnZones[monsterRow]);
   if (monsterZone < 0)
     return DUEL_ACTION_NO_ZONE;
+  /* PG32 (Ground Collapse): a locked zone is not a place to summon; the first empty unlocked zone is used, or none. */
+  if (gTurnZones[monsterRow][monsterZone]->id == CARD_NONE) {
+    u8 lockFixedRow;
+    u8 lockFixedCol;
+
+    if (Duel_FindFixedZone(gTurnZones[monsterRow][monsterZone], &lockFixedRow, &lockFixedCol)
+        && Effect_ZoneLocked(lockFixedRow, lockFixedCol)) {
+      s8 unlocked = EffectZoneLock_FirstEmptyUnlockedTurnCol(monsterRow);
+
+      if (unlocked < 0)
+        return DUEL_ACTION_NO_ZONE;
+      monsterZone = unlocked;
+    }
+  }
 
   summonZone = gTurnZones[monsterRow][monsterZone];
   {

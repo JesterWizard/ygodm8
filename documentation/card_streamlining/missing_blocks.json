@@ -701,15 +701,6 @@
       "detail": "300 LP per card in opp GY; discard all hand"
     },
     {
-      "cardId": "COFFIN_SELLER",
-      "era": "pregx",
-      "primary": "FILTER_KEYS",
-      "blocks": [
-        "FILTER_KEYS"
-      ],
-      "detail": "sent-to-GY trigger limited to opp-owned monsters"
-    },
-    {
       "cardId": "COLD_WAVE",
       "era": "pregx",
       "primary": "LOCK_RULES",
@@ -961,15 +952,6 @@
       "detail": "stages equal to cards drawn divided by 3"
     },
     {
-      "cardId": "GROUND_COLLAPSE",
-      "era": "pregx",
-      "primary": "LOCK_RULES",
-      "blocks": [
-        "LOCK_RULES"
-      ],
-      "detail": "block summons into chosen monster zones both sides"
-    },
-    {
       "cardId": "HORUS_THE_BLACK_FLAME_DRAGON_LV4",
       "era": "pregx",
       "primary": "REQUIRE_EXTRA",
@@ -1024,16 +1006,6 @@
         "CONTROL"
       ],
       "detail": "take control of opp monster until End Phase"
-    },
-    {
-      "cardId": "KAISER_COLOSSEUM",
-      "era": "pregx",
-      "primary": "LOCK_RULES",
-      "blocks": [
-        "LOCK_RULES",
-        "REQUIRE_EXTRA"
-      ],
-      "detail": "summon lock comparing monster counts"
     },
     {
       "cardId": "KNIGHTS_TITLE",
@@ -1107,15 +1079,6 @@
         "STAT_FORMULA"
       ],
       "detail": "set ATK to summed base ATK of 2 tributes"
-    },
-    {
-      "cardId": "MASK_OF_DISPEL",
-      "era": "pregx",
-      "primary": "NEW:STORED_CARD_TARGET",
-      "blocks": [
-        "NEW:STORED_CARD_TARGET"
-      ],
-      "detail": "remember chosen Spell for Standby LP loss"
     },
     {
       "cardId": "MASK_OF_RESTRICT",
@@ -8197,7 +8160,7 @@
         "block": "SENT_TO_OPP_GY_FILTER",
         "commit": "PG30",
         "cards_converted": [],
-        "note": "BUILT BUT UNUSED. TRAP_ON_CARD_SENT_TO_GY with to_opp_gy true (summonMode 0x40, EFFECT_EVENT_SENT_TO_OPP_GY_ROW): the copy must be on the side the send's owner opposes. The PG30 Coffin Seller row built on it damaged the controller for its own monster (layout 202; cause not proven yet, the filter is the first suspect), so Coffin Seller was reverted to the legacy (trap_effects/coffin_seller.c) and is DEFERRED. Keep the block for the redo; no card uses it yet."
+        "note": "BUILT BUT UNUSED. TRAP_ON_CARD_SENT_TO_GY with to_opp_gy true (summonMode 0x40, EFFECT_EVENT_SENT_TO_OPP_GY_ROW): the copy must be on the side the send's owner opposes. The PG30 Coffin Seller row built on it damaged the controller for its own monster (layout 202; cause not proven yet, the filter is the first suspect), so Coffin Seller was reverted to the legacy (trap_effects/coffin_seller.c) and is DEFERRED. Keep the block for the redo; no card uses it yet. (PG32: now used by Coffin Seller.)"
       },
       {
         "block": "TIMED_GRANT_HAND",
@@ -8270,6 +8233,46 @@
           "WAVE_MOTION_CANNON"
         ],
         "note": "SK_STAGE SELF_PERM on a face-up Spell (StageSelf, effect_skeleton_ops.c): the charged Spell's own permStage is its counter (ON_STANDBY, show_text false); an uncharged face-up copy does not count. Monster-only before PG31; other Spell and Trap stages stay NO_TARGET."
+      },
+      {
+        "block": "SK_MARK_TARGET_SPELL",
+        "commit": "PG32",
+        "cards_converted": [
+          "MASK_OF_DISPEL"
+        ],
+        "note": "PG32 SK_MARK_TARGET (ACTIVATE, SPELL): one face-up Spell on either side (not this card) is picked and marked per backrow zone (effect_mark_target.c, AI backed); the mark's controller is the MARKED_CONTROLLER who (ON_STANDBY) and the marked_gone WHILE (PERMANENT). The Spell turns face-up on its pick."
+      },
+      {
+        "block": "STORED_SPELL_TARGET",
+        "commit": "PG32",
+        "cards_converted": [
+          "MASK_OF_DISPEL"
+        ],
+        "note": "PG32 the stored mark (SK_MARK_TARGET) read by who MARKED_CONTROLLER (SK_CHANGE_LP, ON_STANDBY only) and the WHILE marked_gone."
+      },
+      {
+        "block": "ZONE_LOCK",
+        "commit": "PG32",
+        "cards_converted": [
+          "GROUND_COLLAPSE"
+        ],
+        "note": "PG32 SK_LOCK_ZONES (count 2, ACTIVATE): two empty Main Monster Zones are picked (both sides) and stored per backrow Spell (effect_zone_lock.c, AI backed); Effect_ZoneLocked is read by the player's hand placement, the cursor placement, the copy and summon helpers, Board_PreferredEmptyFixedCol and the AI action priorities while the Spell is face-up."
+      },
+      {
+        "block": "SUMMON_LIMIT_BY_MONSTER_COUNT",
+        "commit": "PG32",
+        "cards_converted": [
+          "KAISER_COLOSSEUM"
+        ],
+        "note": "PG32 RULE OPP_MONSTER_CAP_BY_MINE (bit 33, a #define): Effect_OppMonsterCapAllows at the placement sites (hand, cursor, the copy and summon helpers). Cards on the field before the activation are not affected."
+      },
+      {
+        "block": "SENT_TO_OPP_GY_FILTER",
+        "commit": "PG32",
+        "cards_converted": [
+          "COFFIN_SELLER"
+        ],
+        "note": "PG32 (the PG30 built block, now used): TRAP_ON_CARD_SENT_TO_GY with to_opp_gy: the copy's opponent's Graveyard only (EFFECT_EVENT_SENT_TO_OPP_GY_ROW), with event_filter card_kind MONSTER."
       }
     ],
     "converted": [
@@ -8384,6 +8387,16 @@
           "CHARM_OF_SHABTI"
         ],
         "note": "Three PG30 conversions (Coffin Seller reverted to legacy, deferred). Entry limit 3 per card (MAX_TRIGGER_ENTRIES_PER_CARD). Painful Choice picker fix (card-id mapping) is in the PG30 commit, not a conversion."
+      },
+      {
+        "commit": "PG32",
+        "cards_converted": [
+          "GROUND_COLLAPSE",
+          "KAISER_COLOSSEUM",
+          "MASK_OF_DISPEL",
+          "COFFIN_SELLER"
+        ],
+        "note": "PG32 four conversions: Ground Collapse (SK_LOCK_ZONES count 2), Kaiser Colosseum (RULE OPP_MONSTER_CAP_BY_MINE), Mask of Dispel (SK_MARK_TARGET, ON_STANDBY SK_CHANGE_LP MARKED_CONTROLLER -500, WHILE marked_gone SK_DESTROY), Coffin Seller (TRAP_ON_CARD_SENT_TO_GY to_opp_gy, SK_CHANGE_LP OPP -300). Legacy files, headers, hooks and RAM removed."
       }
     ],
     "notes": "The cards listed under a built block are converted, but other cards in that block's family may still be blocked by another block; see the README section \"Building blocks pass (2026-11-01)\"."

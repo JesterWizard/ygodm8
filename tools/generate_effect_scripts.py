@@ -133,6 +133,8 @@ OP_ENUM = {
     "SK_SWAP_ATK_DEF": "EFFECT_SCRIPT_SK_SWAP_ATK_DEF",
     "SK_TIMED_GRANT": "EFFECT_SCRIPT_SK_TIMED_GRANT",
     "SK_SWAP_DECK_GRAVEYARD": "EFFECT_SCRIPT_SK_SWAP_DECK_GRAVEYARD",
+    "SK_MARK_TARGET": "EFFECT_SCRIPT_SK_MARK_TARGET",
+    "SK_LOCK_ZONES": "EFFECT_SCRIPT_SK_LOCK_ZONES",
 }
 
 # Legacy ops take only these step keys; skeleton ops take the keys in SKELETON_SPECS.
@@ -505,6 +507,11 @@ SKELETON_SPECS = {
     "SK_TIMED_GRANT": {"keys": {"rules", "until", "who", "filter"}, "required": {"rules", "until", "who", "filter"}, "filter": True},
     # PG31 (Exchange of the Spirit, ACTIVATE): each duelist's Graveyard and undrawn Deck swap places (who BOTH only; _swap_deck_gy_args).
     "SK_SWAP_DECK_GRAVEYARD": {"keys": {"who"}, "required": {"who"}, "filter": False},
+    # PG32 (Mask of Dispel, ACTIVATE): pick one face-up Spell Card on either side (not this card) and mark it (who BOTH, pick true,
+    # a filter with card_kind SPELL, face_up_only and exclude_self; _mark_target_args). The mark is effect_mark_target.c.
+    "SK_MARK_TARGET": {"keys": {"who", "pick", "filter"}, "required": {"who", "pick", "filter"}, "filter": True},
+    # PG32 (Ground Collapse, ACTIVATE): count 2 empty Main Monster Zones are locked for both players (_lock_zones_args).
+    "SK_LOCK_ZONES": {"keys": {"count"}, "required": {"count"}, "filter": False},
     # Swap control of one of mine with one of theirs (encoded by _swap_control_args): mine (SELF, the owning card, or PICK, a
     # face-up monster the human picks; PICK needs pick), pick (the opponent's monster), filter (on that monster). Not in PERMANENT.
     "SK_SWAP_CONTROL": {"keys": {"mine", "pick", "filter"}, "required": {"mine"}, "filter": True},
@@ -606,6 +613,9 @@ EVENT_CONTROLLER_TRIGGERS = frozenset({"ON_ANY_SPELL", "TRAP_ON_ANY_SPELL", "ON_
 # who "EVENT_OWNER": the owner of the card the event names (ON_SENT_TO_GY). SK_CHANGE_LP only, as EVENT_CONTROLLER.
 EVENT_OWNER_WHO = "EVENT_OWNER"
 EVENT_OWNER_ENUM = "EFFECT_WHO_EVENT_OWNER"
+# PG32 (Mask of Dispel): who "MARKED_CONTROLLER", SK_CHANGE_LP in an ON_STANDBY entry (the marked Spell's controller).
+MARKED_CONTROLLER_WHO = "MARKED_CONTROLLER"
+MARKED_CONTROLLER_ENUM = "EFFECT_WHO_MARKED_CONTROLLER"
 EVENT_OWNER_TRIGGERS = frozenset({"TRAP_ON_CARD_SENT_TO_GY"})
 
 # SK_ATK_SCALE "factor" (a1, EFFECT_ATK_* in effect_skeleton.h). ATTACKER form (target ATTACKER): TRAP_ON_ATTACK only, and
@@ -912,6 +922,8 @@ WHILE_KIND_OF = {
     "self_summoned_or_flipped_this_turn": "SUMMONED_OR_FLIPPED_THIS_TURN",
     # PG30 (Tornado Wall): Umi is on the field (the legacy FieldHasUmi test). true: on; false: the negation (param 1).
     "umi_on_field": "UMI_ON_FIELD",
+    # PG32 (Mask of Dispel): the card the Mask marked is gone from its cell (true); false is the negation (param 1).
+    "marked_gone": "MARKED_GONE",
 }
 WHILE_ALWAYS_KIND = "ALWAYS"
 WHILE_ALWAYS = (WHILE_ALWAYS_KIND, "0")
@@ -953,7 +965,9 @@ GLOBAL_RULE_NAMES = ("NO_TRAPS", "NO_SPELLS", "NO_ATTACK_ON_SUMMON_TURN", "OPP_N
                      "BATTLE_IMMUNE_EQUAL_ATK", "BATTLE_DAMAGE_ZERO_FOR_TYPE", "SS_ONLY_ATTRIBUTE",
                      "ATTACK_COST_LP", "ATTACK_COST_MILL_OPP", "HAND_PLAY_COST_LP",
                      # PG30 (Tornado Wall): the controller of a face-up card with this flag takes no battle damage (own side only).
-                     "NO_BATTLE_DAMAGE_TO_CONTROLLER")
+                     "NO_BATTLE_DAMAGE_TO_CONTROLLER",
+                     # PG32 (Kaiser Colosseum): the controller's monster cap on the opponent's placements (effect_global_rules.c).
+                     "OPP_MONSTER_CAP_BY_MINE")
 RULE_FLAG_NAMES = ZONE_RULE_NAMES + GLOBAL_RULE_NAMES
 RULE_ENUM = {name: f"EFFECT_RULE_{name}" for name in RULE_FLAG_NAMES}
 # The flags a "grant" row (a Spell or Trap that gives rules to matching monsters) may carry.
@@ -1727,6 +1741,11 @@ def _who_value(who, op: str, trigger: Optional[str], where: str) -> str:
             raise SystemExit(f"{where}: who {EVENT_OWNER_WHO} is only for SK_CHANGE_LP in a TRAP_ON_CARD_SENT_TO_GY "
                              f"entry")
         return EVENT_OWNER_ENUM
+    if who == MARKED_CONTROLLER_WHO:
+        # PG32 (Mask of Dispel): the controller of the Spell the Mask marked, on the Mask's own Standby only.
+        if op != "SK_CHANGE_LP" or trigger != "ON_STANDBY":
+            raise SystemExit(f"{where}: who {MARKED_CONTROLLER_WHO} is only for SK_CHANGE_LP in an ON_STANDBY entry")
+        return MARKED_CONTROLLER_ENUM
     if who in TURN_PLAYER_WHO:
         # The row-level check (ON_END_PHASE "turn": "BOTH") is in _expand_trigger_entry, which sees the entry.
         if op not in TURN_PLAYER_OPS or trigger != "ON_END_PHASE":
@@ -2166,6 +2185,46 @@ def _swap_deck_gy_args(step: dict, card_id: str, trigger: Optional[str]) -> tupl
     if step.get("who") != "BOTH":
         raise SystemExit(f"{where}: who must be BOTH (each duelist swaps its Graveyard and Deck), got {step.get('who')!r}")
     return WHO_ENUM["BOTH"], "0", "0", "0", "0"
+
+
+def _mark_target_args(step: dict, card_id: str, filters: FilterTable, trigger: Optional[str]) -> tuple[str, str, str, str, str]:
+    """PG32 SK_MARK_TARGET (Mask of Dispel): an ACTIVATE entry only, who BOTH, pick true, and a filter for a face-up Spell
+    (card_kind SPELL, face_up_only true, exclude_self true: the Mask does not mark itself). a0 = BOTH, a1 = EFFECT_STEP_PICK,
+    a2 = 0, s0 = 0, filter = the candidate filter. The mark is kept per Spell zone (effect_mark_target.c)."""
+    where = f"scripts ({card_id}) SK_MARK_TARGET"
+    spec = SKELETON_SPECS["SK_MARK_TARGET"]
+    unknown = set(step) - {"op"} - spec["keys"]
+    if unknown:
+        raise SystemExit(f"{where}: unknown keys {sorted(unknown)}")
+    missing = spec["required"] - set(step)
+    if missing:
+        raise SystemExit(f"{where}: missing keys {sorted(missing)}")
+    if trigger != "ACTIVATE":
+        raise SystemExit(f"{where}: SK_MARK_TARGET is only for an ACTIVATE entry, got {trigger!r}")
+    if step["who"] != "BOTH":
+        raise SystemExit(f"{where}: who must be BOTH (either side's Spell), got {step['who']!r}")
+    if step["pick"] is not True:
+        raise SystemExit(f"{where}: pick must be true (the controller chooses the Spell)")
+    flt = step["filter"]
+    if (not isinstance(flt, dict) or flt.get("card_kind") != "SPELL" or flt.get("face_up_only") is not True
+            or flt.get("exclude_self") is not True):
+        raise SystemExit(f"{where}: filter needs card_kind SPELL, face_up_only true and exclude_self true")
+    return WHO_ENUM["BOTH"], "EFFECT_STEP_PICK", "0", "0", str(filters.index_for(flt, card_id))
+
+
+def _lock_zones_args(step: dict, card_id: str, trigger: Optional[str]) -> tuple[str, str, str, str, str]:
+    """PG32 SK_LOCK_ZONES (Ground Collapse): an ACTIVATE entry only, count 2 (the two zones), no other keys. a0 = BOTH (either side may be
+    asked for a zone), a2 = 2. The zones are picked among the empty Main Monster Zones (effect_skeleton_ops.c)."""
+    where = f"scripts ({card_id}) SK_LOCK_ZONES"
+    spec = SKELETON_SPECS["SK_LOCK_ZONES"]
+    unknown = set(step) - {"op"} - spec["keys"]
+    if unknown:
+        raise SystemExit(f"{where}: unknown keys {sorted(unknown)}")
+    if trigger != "ACTIVATE":
+        raise SystemExit(f"{where}: SK_LOCK_ZONES is only for an ACTIVATE entry, got {trigger!r}")
+    if step["count"] != 2:
+        raise SystemExit(f"{where}: count must be 2 (the two locked Main Monster Zones), got {step['count']!r}")
+    return WHO_ENUM["BOTH"], "EFFECT_STEP_PICK", "2", "0", "0"
 
 
 def _swap_atk_def_args(step: dict, card_id: str, filters: FilterTable, trigger: Optional[str]) -> tuple[str, str, str, str, str]:
@@ -2870,6 +2929,10 @@ def _skeleton_args(step: dict, card_id: str, filters: FilterTable,
         return _timed_grant_args(step, card_id, filters, trigger)
     if op == "SK_SWAP_DECK_GRAVEYARD":
         return _swap_deck_gy_args(step, card_id, trigger)
+    if op == "SK_MARK_TARGET":
+        return _mark_target_args(step, card_id, filters, trigger)
+    if op == "SK_LOCK_ZONES":
+        return _lock_zones_args(step, card_id, trigger)
     if op == "SK_TOKEN":
         return _token_args(step, card_id, filters, trigger)
     if op == "SK_CHANGE_LP_PER_COUNT":
@@ -4001,6 +4064,10 @@ def _while_value(w, where: str) -> tuple[str, str]:
     if key == "umi_on_field":
         if val is not True and val is not False:
             raise SystemExit(f"{where}: umi_on_field takes true or false, got {val!r}")
+        return kind, "0" if val is True else "1"
+    if key == "marked_gone":
+        if val is not True and val is not False:
+            raise SystemExit(f"{where}: marked_gone takes true or false, got {val!r}")
         return kind, "0" if val is True else "1"
     if val is not True:
         raise SystemExit(f"{where}: {key} takes true only, got {val!r}")
@@ -6435,6 +6502,9 @@ def check_skeleton_sample() -> int:
         text += render_scripts_table([pg30_entry], "in-memory PG30 render sample")
     for pg31_entry, _ in PG31_RENDER_SAMPLES:
         text += render_scripts_table([pg31_entry], "in-memory PG31 render sample")
+    for pg32_entry, _ in PG32_RENDER_SAMPLES:
+        if pg32_entry["trigger"] != "RULE":
+            text += render_scripts_table([pg32_entry], "in-memory PG32 render sample")
     missing = [c for c in OP_ENUM.values() if c.startswith("EFFECT_SCRIPT_SK_")
                and c not in text]
     if missing:
@@ -6513,6 +6583,7 @@ def check_skeleton_sample() -> int:
     check_pg29_five_cards()
     check_pg30_four_cards()
     check_pg31_four_cards()
+    check_pg32_four_cards()
     return 0
 
 
@@ -7011,6 +7082,9 @@ WHILE_SAMPLES = [
      "steps": [{"op": "SK_RETURN_TO_HAND", "this_card": True}]},
     # PG30 (Tornado Wall): umi_on_field true (the RULE, param 0) and false (the destroy row, param 1, the negation).
     {"cardId": "TORNADO_WALL", "trigger": "RULE", "rules": ["NO_BATTLE_DAMAGE_TO_CONTROLLER"], "while": {"umi_on_field": True}},
+    # PG32 (Mask of Dispel): marked_gone true (the destroy row, param 0) and false (the negation, param 1).
+    {"cardId": "MASK_OF_DISPEL", "trigger": "PERMANENT", "while": {"marked_gone": True}, "steps": [{"op": "SK_DESTROY", "this_card": True}]},
+    {"cardId": "GAIA_THE_FIERCE_KNIGHT", "trigger": "RULE", "rules": ["CANNOT_ATTACK"], "while": {"marked_gone": False}},
     {"cardId": "TORNADO_WALL", "trigger": "PERMANENT", "while": {"umi_on_field": False},
      "steps": [{"op": "SK_DESTROY", "this_card": True}]},
 ]
@@ -7092,7 +7166,9 @@ def check_while_conditions() -> None:
                  "  { EFFECT_WHILE_SUMMONED_OR_FLIPPED_THIS_TURN, 0, 0 },",
                  "  { EFFECT_WHILE_UMI_ON_FIELD, 0, 0 },",
                  "  { EFFECT_WHILE_UMI_ON_FIELD, 0, 1 },",
-                 "#define EFFECT_WHILE_COND_COUNT 11"):
+                 "  { EFFECT_WHILE_MARKED_GONE, 0, 0 },",
+                 "  { EFFECT_WHILE_MARKED_GONE, 0, 1 },",
+                 "#define EFFECT_WHILE_COND_COUNT 13"):
         if want not in table_text:
             raise SystemExit(f"while table did not render {want!r}")
     if {kind for kind, _ in while_table(WHILE_SAMPLES)[0]} != set(WHILE_KIND_NAMES):
@@ -8619,6 +8695,82 @@ PG31_REJECTS = [
                  steps=[{"op": "SK_CHANGE_LP", "who": "OPP", "amount": {"from": "THIS_COUNTER", "sign": -1, "mul": 1000}}]),
      "a THIS_COUNTER amount is only valid in a SPELL_IGNITION entry"),
 ]
+
+
+# PG32 (Mask of Dispel, Ground Collapse, Kaiser Colosseum, Coffin Seller): SK_MARK_TARGET (who BOTH, pick, a SPELL filter with
+# exclude_self), MARKED_CONTROLLER (SK_CHANGE_LP on ON_STANDBY), the marked_gone WHILE, SK_LOCK_ZONES (count 2, a pick), and the
+# OPP_MONSTER_CAP_BY_MINE RULE. Each render is checked for its fragment; each rejected shape raises with its fragment.
+PG32_RENDER_SAMPLES = [
+    (_pg25_entry(cardId="MASK_OF_DISPEL", kind="SPELL", trigger="ACTIVATE", stays_on_field=True,
+                 steps=[{"op": "SK_MARK_TARGET", "who": "BOTH", "pick": True,
+                         "filter": {"card_kind": "SPELL", "face_up_only": True, "exclude_self": True}}]),
+     "EFFECT_SCRIPT_SK_MARK_TARGET, EFFECT_WHO_BOTH, EFFECT_STEP_PICK"),
+    (_pg25_entry(cardId="MASK_OF_DISPEL", kind="SPELL", trigger="ON_STANDBY",
+                 steps=[{"op": "SK_CHANGE_LP", "who": "MARKED_CONTROLLER", "amount": -500}]),
+     "EFFECT_WHO_MARKED_CONTROLLER"),
+    (_pg25_entry(cardId="MASK_OF_DISPEL", kind=None, trigger="PERMANENT", steps=[{"op": "SK_DESTROY", "this_card": True}],
+                 **{"while": {"marked_gone": True}}),
+     "('MARKED_GONE', '0')"),
+    (_pg25_entry(cardId="GROUND_COLLAPSE", kind="SPELL", trigger="ACTIVATE", stays_on_field=True,
+                 steps=[{"op": "SK_LOCK_ZONES", "count": 2}]),
+     "EFFECT_SCRIPT_SK_LOCK_ZONES, EFFECT_WHO_BOTH, EFFECT_STEP_PICK, 2"),
+    ({"cardId": "KAISER_COLOSSEUM", "trigger": "RULE", "rules": ["OPP_MONSTER_CAP_BY_MINE"]},
+     "EFFECT_RULE_OPP_MONSTER_CAP_BY_MINE"),
+]
+PG32_REJECTS = [
+    (_pg25_entry(cardId="MASK_OF_DISPEL", kind="SPELL", trigger="ON_STANDBY",
+                 steps=[{"op": "SK_MARK_TARGET", "who": "BOTH", "pick": True,
+                         "filter": {"card_kind": "SPELL", "face_up_only": True, "exclude_self": True}}]),
+     "SK_MARK_TARGET is only for an ACTIVATE entry"),
+    (_pg25_entry(cardId="MASK_OF_DISPEL", kind="SPELL", trigger="ACTIVATE", stays_on_field=True,
+                 steps=[{"op": "SK_MARK_TARGET", "who": "OPP", "pick": True,
+                         "filter": {"card_kind": "SPELL", "face_up_only": True, "exclude_self": True}}]),
+     "who must be BOTH"),
+    (_pg25_entry(cardId="MASK_OF_DISPEL", kind="SPELL", trigger="ACTIVATE", stays_on_field=True,
+                 steps=[{"op": "SK_MARK_TARGET", "who": "BOTH", "pick": True,
+                         "filter": {"card_kind": "SPELL", "face_up_only": True}}]),
+     "filter needs card_kind SPELL, face_up_only true and exclude_self true"),
+    (_pg25_entry(cardId="GROUND_COLLAPSE", kind="SPELL", trigger="ACTIVATE", stays_on_field=True,
+                 steps=[{"op": "SK_LOCK_ZONES", "count": 3}]), "count must be 2"),
+    (_pg25_entry(cardId="GROUND_COLLAPSE", kind="SPELL", trigger="ON_STANDBY",
+                 steps=[{"op": "SK_LOCK_ZONES", "count": 2}]), "SK_LOCK_ZONES is only for an ACTIVATE entry"),
+    (_pg25_entry(cardId="MASK_OF_DISPEL", kind="SPELL", trigger="ACTIVATE", stays_on_field=True,
+                 steps=[{"op": "SK_CHANGE_LP", "who": "MARKED_CONTROLLER", "amount": -500}]),
+     "who MARKED_CONTROLLER is only for SK_CHANGE_LP in an ON_STANDBY entry"),
+    (_pg25_entry(cardId="MASK_OF_DISPEL", kind=None, trigger="PERMANENT", steps=[{"op": "SK_DESTROY", "this_card": True}],
+                 **{"while": {"marked_gone": "yes"}}),
+     "marked_gone takes true or false"),
+    # OPP_MONSTER_CAP_BY_MINE is a RULE-row flag only: a rules key on a PERMANENT (or any non-RULE) row is refused, and a misspelled name is refused
+    ({"cardId": "KAISER_COLOSSEUM", "kind": "SPELL", "trigger": "PERMANENT", "rules": ["OPP_MONSTER_CAP_BY_MINE"], "steps": []},
+     "unknown keys ['rules']"),
+    ({"cardId": "KAISER_COLOSSEUM", "trigger": "RULE", "rules": ["OPP_MONSTER_CAP_BY_MAINE"]},
+     "unknown rule 'OPP_MONSTER_CAP_BY_MAINE'"),
+]
+
+
+def check_pg32_four_cards() -> None:
+    """PG32: the Mask's mark, standby and marked_gone rows, the Ground Collapse lock, and the Kaiser cap render; every rejected
+    shape raises with its fragment."""
+    for entry, text in PG32_RENDER_SAMPLES:
+        if entry["trigger"] == "RULE":
+            rendered = "\n".join(render_rule_table([entry], {entry["cardId"]: 1}))
+        else:
+            rendered = render_scripts_table([entry], "in-memory PG32 render")
+        if text not in rendered and text not in str(while_table([entry])[0]):
+            raise SystemExit(f"PG32 {entry['cardId']} should render {text!r}")
+    for entry, fragment in PG32_REJECTS:
+        try:
+            render_scripts_table([entry], "in-memory PG32 rejection")
+        except SystemExit as exc:
+            if fragment not in str(exc):
+                raise SystemExit(f"PG32 {entry['cardId']}: message {exc} lacks {fragment!r}")
+            continue
+        try:
+            render_scripts_table([entry], "in-memory PG32 rejection")
+        except SystemExit:
+            pass
+        raise SystemExit(f"PG32 {entry['cardId']} {fragment!r} was accepted; it must be rejected")
+    print(f"PG32 four cards ok ({len(PG32_RENDER_SAMPLES)} renders, {len(PG32_REJECTS)} rejections)")
 
 
 def check_pg31_four_cards() -> None:

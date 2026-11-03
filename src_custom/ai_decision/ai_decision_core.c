@@ -1,6 +1,7 @@
 #include "global.h"
 #include "effect_skeleton.h"
 #include "effect_global_rules.h"
+#include "effect_zone_lock.h"
 #include "common-chax.h"
 #include "ai_actions.h"
 #include "ai_decision.h"
@@ -482,6 +483,14 @@ static void AiDecision_ApplyVanillaPriorityFixes(struct AiDecisionContext *ctx) 
     struct DuelCard *defender;
 
     AiDecodeActionIndex(ctx->entries[i].actionIndex, &decoded);
+
+    /* PG32 (Ground Collapse): a summon into a locked monster zone is not a candidate. */
+    if (decoded.category == AI_CATEGORY_SUMMON && decoded.action != AI_ACTION_ACTIVATE_RITUAL_SPELL
+        && decoded.zone1Row == ACTIVE_DUELIST_MONSTER_ROW
+        && Effect_ZoneLocked(Duel_FixedMonsterRowForDuelist(Duel_FixedDuelistForTurnDuelist(ACTIVE_DUELIST)), decoded.zone1Col)) {
+      ctx->entries[i].priority = 0;
+      continue;
+    }
 
     if (AiDecision_ShouldDisableAttackAction(&decoded)) {
       if (!globalAttackAllowed ||

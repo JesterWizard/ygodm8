@@ -9,6 +9,7 @@
 #include "effect_global_rules.h"
 #include "effect_optional.h"
 #include "effect_once_per_duel.h"
+#include "effect_mark_target.h"
 #include "effect_global_rules.h"
 #include "duel_prompt.h"
 #include "expanded_graveyard.h"
@@ -517,6 +518,9 @@ u8 Effect_WhileHolds(u8 condIndex, const struct DuelCard *ownerZone, u8 ownerCon
     return WhileSelfPosition(ownerZone, cond->param);
   case EFFECT_WHILE_SUMMONED_OR_FLIPPED_THIS_TURN:
     return EffectMark_IsSummonedOrFlipped(ownerZone);
+  case EFFECT_WHILE_MARKED_GONE:
+    /* PG32 (Mask of Dispel): param 0 = the marked card is gone; param 1 = its negation (still in its cell). */
+    return EffectMarkTarget_Gone(ownerZone) == (cond->param == 0);
   case EFFECT_WHILE_UMI_ON_FIELD:
     /* PG30: param 0 = Umi is on the field; param 1 = it is not (the Tornado Wall destroy row). */
     return EffectUmi_OnField() == (cond->param == 0);

@@ -3,7 +3,6 @@
 #include "common-chax.h"
 #include "ai_sim.h"
 #include "ai_sim_effect_backup.h"
-#include "coffin_seller.h"
 #include "call_of_the_haunted.h"
 #include "configs/runtime.h"
 #include "debug_ruleset.h"
@@ -149,5 +148,4 @@ void sub_800EE94__Replacement(void)
   gTheWickedAvatarLockTurnsRemaining = gAiSimSavedTheWickedAvatarLockTurnsRemaining;
   gCyberBarrierDragonUsedMask = gAiSimSavedCyberBarrierDragonUsedMask;
   AiSimEffectBackup_Restore();
-  ClearCoffinSellerPending();
 }

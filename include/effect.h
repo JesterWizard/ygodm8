@@ -99,6 +99,10 @@ enum EffectRule {
 /* PG30 Tornado Wall: the controller of a face-up card with this flag takes no battle damage (its own side: the monster and
  * backrow rows of the duelist, Effect_ControllerTakesNoBattleDamage in effect_global_rules.c). A global flag: a Trap (no grant). */
 #define EFFECT_RULE_NO_BATTLE_DAMAGE_TO_CONTROLLER ((u64)1 << 32)
+/* PG32 Kaiser Colosseum: while the controller of a face-up card with this flag controls 1 or more monsters, the opponent cannot place a
+ * monster that would make its monster count exceed the controller's (Effect_OpponentMonsterPlacementAllowed in effect_global_rules.c).
+ * A global flag (both sides' cards), read by the monster placement sites; the cards already on the field are not affected. */
+#define EFFECT_RULE_OPP_MONSTER_CAP_BY_MINE ((u64)1 << 33)
 
 /* "while" conditions (manifest "while" key, any scripts entry). sEffectWhileConds (generated, effect_registry.inc) holds
  * one struct EffectWhileCond per distinct condition; index 0 is EFFECT_WHILE_ALWAYS. Evaluated by Effect_WhileHolds.
@@ -115,6 +119,7 @@ enum {
   EFFECT_WHILE_NO_OTHER_OWN_TYPE, /* PG24: param = TYPE_*; no other face-up monster of the owner's side has that type */
   EFFECT_WHILE_SUMMONED_OR_FLIPPED_THIS_TURN, /* PG24: the owner was Summoned or flipped face-up this turn (effect_global_rules.c) */
   EFFECT_WHILE_UMI_ON_FIELD, /* PG30 (Tornado Wall): Umi is on the field (the legacy FieldHasUmi test). param 1 = negated (not on the field) */
+  EFFECT_WHILE_MARKED_GONE, /* PG32 (Mask of Dispel): the card the Mask marked is no longer in its cell (effect_mark_target.c); param 0 = gone */
 };
 
 struct EffectWhileCond {

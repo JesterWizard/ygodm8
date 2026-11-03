@@ -188,6 +188,8 @@ class TestRealManifestUnchanged(unittest.TestCase):
         # PG6 adds Solemn Wishes (ACTIVATE plus TRAP_ON_MY_DRAW) and Appropriate (two TRAP_ON_OPP_DRAW copies).
         self.assertEqual(dupes, {"BREAKER_THE_MAGICAL_WARRIOR", "NIGHTMARE_WHEEL", "NEEDLE_WALL", "BOTTOMLESS_SHIFTING_SAND",
                                  "SOLEMN_WISHES", "APPROPRIATE",
+                                 # PG32: Mask of Dispel (ACTIVATE, ON_STANDBY, PERMANENT) and Kaiser Colosseum (ACTIVATE, RULE)
+                                 "MASK_OF_DISPEL", "KAISER_COLOSSEUM",
                                  # PG28: Vampire Baby (ON_BATTLE_DESTROYS note plus ON_END_OF_BATTLE_PHASE summon)
                                  "VAMPIRE_BABY",
                                  # PG29: Weapon Change (ACTIVATE placement plus the optional ON_STANDBY swap)

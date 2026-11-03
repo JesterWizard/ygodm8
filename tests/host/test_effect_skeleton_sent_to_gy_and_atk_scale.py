@@ -241,7 +241,8 @@ class CSideTests(unittest.TestCase):
     def test_clear_zone_emits_send_event_first(self):
         text = _read(CLEAR_HOOKS_C)
         body = text[text.index("void ClearZone__Replacement(struct DuelCard *zone) {"):]
-        self.assertLess(body.index("EffectEvent_EmitSentToGraveyard(zone);"), body.index("TryApplyCoffinSellerOnFieldLeave(zone);"))
+        # PG32: the Coffin Seller leave hook is gone (its row is a sent-to-GY trigger); the emit still runs first.
+        self.assertLess(body.index("EffectEvent_EmitSentToGraveyard(zone);"), body.index("Effect_OnZoneLeave(zone);"))
         self.assertIn("EffectAtkScale_OnZoneCleared(zone);", body)
 
     def test_detection_is_the_legacy_one(self):

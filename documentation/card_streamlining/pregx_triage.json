@@ -1145,11 +1145,11 @@
   },
   {
     "const": "GROUND_COLLAPSE",
-    "status": "BLOCKED",
-    "batch": null,
-    "commit": null,
-    "missing": "ZONE_LOCK: no op blocks summons and placements into chosen monster zones for both players while the card is face-up (readme_not_converted).",
-    "deviation": null
+    "status": "CONVERTED",
+    "batch": "PG32",
+    "commit": "PG32",
+    "missing": null,
+    "deviation": "PG32: SK_LOCK_ZONES picks two empty Main Monster Zones (the player with the cursor, one on each side in use; the AI the first two, as the legacy). The Spell is face-up while it locks; a monster placement (hand, cursor, Court of Justice, the copy and summon helpers, the AI's action table and preferred zone) refuses a locked cell. Deviations: cancelling the pick leaves the Spell Set (the legacy destroyed it); the picker refuses the zone directly above the Spell (the player's own monster row, column of the Spell) in this build; special summons through FirstEmptyZoneInRow are routed only where the summon helper reads the first empty zone (duel_helpers.c)."
   },
   {
     "const": "INFERNO_FIRE_BLAST",
@@ -1169,11 +1169,11 @@
   },
   {
     "const": "KAISER_COLOSSEUM",
-    "status": "BLOCKED",
-    "batch": null,
-    "commit": null,
-    "missing": "SUMMON_LIMIT_BY_MONSTER_COUNT: no field-wide summon/Set restriction comparing the opponent's monster count with the controller's; RULE flags act on the card itself only.",
-    "deviation": null
+    "status": "CONVERTED",
+    "batch": "PG32",
+    "commit": "PG32",
+    "missing": null,
+    "deviation": "PG32: RULE OPP_MONSTER_CAP_BY_MINE (bit 33) with the placement reader Effect_OppMonsterCapAllows at the three legacy sites (hand placement, the summon helper, the hand-to-field copy). The cards already on the field are not affected (the legacy text), and Imperial Order negation is kept (GlobalRuleSourceCounts). Only the first face-up backrow source counts (opponent's backrow first, as the legacy)."
   },
   {
     "const": "KISHIDO_SPIRIT",
@@ -1217,11 +1217,11 @@
   },
   {
     "const": "MASK_OF_DISPEL",
-    "status": "BLOCKED",
-    "batch": null,
-    "commit": null,
-    "missing": "STORED_SPELL_TARGET: nothing remembers a Spell chosen on either side for a Standby LP loss to its controller (SK_BIND is monsters only) (readme_not_converted).",
-    "deviation": null
+    "status": "CONVERTED",
+    "batch": "PG32",
+    "commit": "PG32",
+    "missing": null,
+    "deviation": "PG32: SK_MARK_TARGET picks one face-up Spell on either side (not this card) and keeps the mark per backrow zone (AI backed, effect_mark_target.c). ON_STANDBY (the Mask controller's own Standby): SK_CHANGE_LP who MARKED_CONTROLLER -500. PERMANENT while marked_gone: SK_DESTROY this_card. Deviations: cancelling the pick leaves the Spell Set and unmarked (the legacy destroyed it); the AI's automatic choice takes its own Spells first (the legacy AI order). Emulator: the player-owned target is proven (layout 241, Standby 8000 to 7500 to 7000; control 240 stays 8000); the AI-owned target is proven too (layout 235 with the AI's face-up Morale Boost: AI 8000 to 7500 to 7000 over the two Standbys; control 234 stays 8000)."
   },
   {
     "const": "METAMORPHOSIS",
@@ -1569,12 +1569,11 @@
   },
   {
     "const": "COFFIN_SELLER",
-    "status": "BLOCKED",
-    "batch": null,
-    "commit": null,
-    "missing": "EVENT_SIDE_FILTER: TRAP_ON_CARD_SENT_TO_GY's event_filter has only card_kind, so it cannot restrict to monsters owned by the opponent; without it the damage would also hit for monsters sent to the trap owner's own Graveyard.",
-    "deviation": null,
-    "note": "PG30: deferred - converted row damaged the controller for its own monster (layout 202)"
+    "status": "CONVERTED",
+    "batch": "PG32",
+    "commit": "PG32",
+    "missing": null,
+    "deviation": "PG32: TRAP_ON_CARD_SENT_TO_GY (stays_on_field, to_opp_gy: the copy's opponent's Graveyard), card_kind MONSTER, SK_CHANGE_LP OPP -300 per send event. Verified (layouts 229/230): an AI Kuriboh sent to the AI Graveyard by Dark Hole takes 300 (7700), a player monster sent to the player's own Graveyard does not (8000). Deviations: the legacy batched the damage until the battle UI closed (ResolveCoffinSellerBattleEffect) and deduplicated monsters per batch with a leave mask; the row resolves at each send event. A Trap in monster form (Embodiment of Apophis) counts as a monster (EffectFilter_MatchCard). popup_1 is the approved text. Executor Makyura: COFFIN_SELLER is in TrapNeedsMakyuraContinuousFlip (executor_makyura.c), so a Set Coffin Seller played from the backrow after Makyura was sent to the Graveyard this turn is flipped face-up as a continuous Trap (layout 252; Makyura is armed only by its GY send, as the legacy)."
   },
   {
     "const": "DECK_DESTRUCTION_VIRUS",

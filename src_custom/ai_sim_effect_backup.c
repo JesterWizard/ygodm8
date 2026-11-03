@@ -5,6 +5,8 @@
 #include "effect_events.h"
 #include "dynamic_equip.h"
 #include "removed_from_play.h"
+#include "effect_mark_target.h"
+#include "effect_zone_lock.h"
 
 /* Tables of the effect system that the AI simulation can change. Each one is declared here with the size its ram map
  * entry gives (asm/ram_map_ewram.s); gEffectBindings and gRemovedFromPlay have no header declaration this file can use,
@@ -14,7 +16,6 @@ extern u16 gEffectOptUsedIds[EFFECT_OPT_MAX_CARDS];
 extern u8 gEffectOptUsedCount;
 extern u16 gRemovedFromPlay[2][REMOVED_FROM_PLAY_CAPACITY];
 /* APPEND_DATA state moved to EWRAM (asm/ram_map_ewram.s); each is declared here with its ram map size. */
-extern u16 gCoffinSellerTriggeredLeaveMask;
 extern u8 gEffectOncePerDuelUsed;
 extern u8 gTourOfDoomPendingBlockFixed;
 extern u8 gGladiatorBeastBattlePhaseActive;
@@ -175,6 +176,9 @@ extern u8 gEffectMonsterLocks[];           /* struct EffectMonsterLock[2][MAX_ZO
 extern u8 gEffectBattleKillCardIds[4];     /* PG28: Vampire Baby's remembered battle kills, effect_battle_phase.c */
 extern u64 gEffectTimedGrantRules[2];      /* PG30: SK_TIMED_GRANT masks per duelist, effect_timed_grants.c */
 extern u8 gEffectTimedGrantFilter[2];      /* PG30: SK_TIMED_GRANT filter index per duelist */
+extern u8 gEffectMarkCell[2][MAX_ZONES_IN_ROW];    /* PG32: Mask of Dispel marked cell + 1 per backrow Spell, effect_mark_target.c */
+extern u16 gEffectMarkCardId[2][MAX_ZONES_IN_ROW]; /* PG32: the card id each backrow Spell marked */
+extern u8 gEffectZoneLockCells[2][MAX_ZONES_IN_ROW][2]; /* PG32: Ground Collapse locked cells + 1, effect_zone_lock.c */
 
 #define AI_SIM_SIZE_ZONE_COUNTERS          0xA
 #define AI_SIM_SIZE_BINDINGS               0xA0
@@ -188,7 +192,6 @@ extern u8 gEffectTimedGrantFilter[2];      /* PG30: SK_TIMED_GRANT filter index 
 #define AI_SIM_SIZE_OPT_USED_COUNT         0x1
 #define AI_SIM_SIZE_DYNAMIC_EQUIP_LINKS    0x50
 #define AI_SIM_SIZE_REMOVED_FROM_PLAY      0xA0
-#define AI_SIM_SIZE_COFFIN_LEAVE_MASK      0x2
 #define AI_SIM_SIZE_ONCE_PER_DUEL          0x1
 #define AI_SIM_SIZE_TOUR_OF_DOOM_PENDING   0x1
 #define AI_SIM_SIZE_GLADIATOR_BATTLE       0x1
@@ -341,6 +344,9 @@ extern u8 gEffectTimedGrantFilter[2];      /* PG30: SK_TIMED_GRANT filter index 
 #define AI_SIM_SIZE_BATTLE_KILL_CARD_IDS 0x4
 #define AI_SIM_SIZE_TIMED_GRANT_RULES 0x10
 #define AI_SIM_SIZE_TIMED_GRANT_FILTER 0x2
+#define AI_SIM_SIZE_MARK_CELL 0xA
+#define AI_SIM_SIZE_MARK_CARD_ID 0x14
+#define AI_SIM_SIZE_ZONE_LOCK_CELLS 0x14
 
 static u8 *AiSimEffectBackupOut(u8 *cursor, const void *table, u32 size)
 {
@@ -378,7 +384,6 @@ void AiSimEffectBackup_Save(void)
   b = AiSimEffectBackupOut(b, &gEffectOptUsedCount, AI_SIM_SIZE_OPT_USED_COUNT);
   b = AiSimEffectBackupOut(b, gDynamicEquipLinks, AI_SIM_SIZE_DYNAMIC_EQUIP_LINKS);
   b = AiSimEffectBackupOut(b, gRemovedFromPlay, AI_SIM_SIZE_REMOVED_FROM_PLAY);
-  b = AiSimEffectBackupOut(b, &gCoffinSellerTriggeredLeaveMask, AI_SIM_SIZE_COFFIN_LEAVE_MASK);
   b = AiSimEffectBackupOut(b, &gEffectOncePerDuelUsed, AI_SIM_SIZE_ONCE_PER_DUEL);
   b = AiSimEffectBackupOut(b, &gTourOfDoomPendingBlockFixed, AI_SIM_SIZE_TOUR_OF_DOOM_PENDING);
   b = AiSimEffectBackupOut(b, &gGladiatorBeastBattlePhaseActive, AI_SIM_SIZE_GLADIATOR_BATTLE);
@@ -531,6 +536,9 @@ void AiSimEffectBackup_Save(void)
   b = AiSimEffectBackupOut(b, gEffectBattleKillCardIds, AI_SIM_SIZE_BATTLE_KILL_CARD_IDS);
   b = AiSimEffectBackupOut(b, gEffectTimedGrantRules, AI_SIM_SIZE_TIMED_GRANT_RULES);
   b = AiSimEffectBackupOut(b, gEffectTimedGrantFilter, AI_SIM_SIZE_TIMED_GRANT_FILTER);
+  b = AiSimEffectBackupOut(b, gEffectMarkCell, AI_SIM_SIZE_MARK_CELL);
+  b = AiSimEffectBackupOut(b, gEffectMarkCardId, AI_SIM_SIZE_MARK_CARD_ID);
+  b = AiSimEffectBackupOut(b, gEffectZoneLockCells, AI_SIM_SIZE_ZONE_LOCK_CELLS);
 }
 
 void AiSimEffectBackup_Restore(void)
@@ -549,7 +557,6 @@ void AiSimEffectBackup_Restore(void)
   b = AiSimEffectBackupIn(b, &gEffectOptUsedCount, AI_SIM_SIZE_OPT_USED_COUNT);
   b = AiSimEffectBackupIn(b, gDynamicEquipLinks, AI_SIM_SIZE_DYNAMIC_EQUIP_LINKS);
   b = AiSimEffectBackupIn(b, gRemovedFromPlay, AI_SIM_SIZE_REMOVED_FROM_PLAY);
-  b = AiSimEffectBackupIn(b, &gCoffinSellerTriggeredLeaveMask, AI_SIM_SIZE_COFFIN_LEAVE_MASK);
   b = AiSimEffectBackupIn(b, &gEffectOncePerDuelUsed, AI_SIM_SIZE_ONCE_PER_DUEL);
   b = AiSimEffectBackupIn(b, &gTourOfDoomPendingBlockFixed, AI_SIM_SIZE_TOUR_OF_DOOM_PENDING);
   b = AiSimEffectBackupIn(b, &gGladiatorBeastBattlePhaseActive, AI_SIM_SIZE_GLADIATOR_BATTLE);
@@ -702,4 +709,7 @@ void AiSimEffectBackup_Restore(void)
   b = AiSimEffectBackupIn(b, gEffectBattleKillCardIds, AI_SIM_SIZE_BATTLE_KILL_CARD_IDS);
   b = AiSimEffectBackupIn(b, gEffectTimedGrantRules, AI_SIM_SIZE_TIMED_GRANT_RULES);
   b = AiSimEffectBackupIn(b, gEffectTimedGrantFilter, AI_SIM_SIZE_TIMED_GRANT_FILTER);
+  b = AiSimEffectBackupIn(b, gEffectMarkCell, AI_SIM_SIZE_MARK_CELL);
+  b = AiSimEffectBackupIn(b, gEffectMarkCardId, AI_SIM_SIZE_MARK_CARD_ID);
+  b = AiSimEffectBackupIn(b, gEffectZoneLockCells, AI_SIM_SIZE_ZONE_LOCK_CELLS);
 }
