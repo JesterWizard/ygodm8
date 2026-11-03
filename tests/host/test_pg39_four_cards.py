@@ -1,0 +1,202 @@
+"""PG39: Dimension Fusion and Metamorphosis are skeleton rows (the BANISHED and EXTRA_DECK summon sources, who BOTH, the
+extra_level_rel tribute filter); Scapegoat and Call of the Haunted are DEFERRED (legacy kept).
+
+Checks the wiring, not the counts or end positions: the generated rows, the generator rejections, the summon source runtime
+and its dispatch, the legacy files removed, the tally and triage records, the layout fields that set banished monsters and the
+Extra Deck, and the PG39 layouts 288 to 293 in the debug table.
+"""
+
+import importlib.util
+import json
+import re
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+GENERATOR = ROOT / "tools" / "generate_effect_scripts.py"
+MANIFEST = ROOT / "tools" / "effect_scripts_manifest.json"
+CARD_MANIFEST = ROOT / "tools" / "card_data_manifest.json"
+TABLE_INC = ROOT / "src_custom" / "generated" / "effect_scripts_table.inc"
+SKELETON_H = ROOT / "include" / "effect_skeleton.h"
+EXTRA_C = ROOT / "src_custom" / "effect_system" / "effect_skeleton_extra.c"
+OPS_C = ROOT / "src_custom" / "effect_system" / "effect_skeleton_ops.c"
+TIMED_DUEL_H = ROOT / "include" / "timed_duel.h"
+TIMED_DUEL_C = ROOT / "src_custom" / "timed_duel.c"
+MECHANICS_C = ROOT / "src_custom" / "mechanics_tutorial.c"
+LAYOUTS_C = ROOT / "src_custom" / "debug" / "debug_menu_screenshot_layouts.c"
+LAYOUTS_H = ROOT / "include" / "debug_menu_screenshot_layouts.h"
+MECHANICS_TABLE = ROOT / "src_custom" / "debug" / "debug_menu_mechanics_table.inc"
+TALLY = ROOT / "src_custom" / "card_effect_tally.md"
+TRIAGE = ROOT / "documentation" / "card_streamlining" / "pregx_triage.json"
+MISSING = ROOT / "documentation" / "card_streamlining" / "missing_blocks.json"
+EFFECT_DOC = ROOT / "documentation" / "effect-data-system.md"
+
+DIMENSION_FUSION_TEXT = ("Pay 2000 Life Points. Both players Special Summon as many of their removed from play monsters as "
+                         "possible.")
+METAMORPHOSIS_TEXT = ("Tribute 1 monster. Special Summon 1 Fusion Monster from your Extra Deck with the same Level as the "
+                      "Tributed monster.")
+
+LEGACY_FILES = [
+    ROOT / "src_custom" / "spell_effects" / "dimension_fusion.c",
+    ROOT / "src_custom" / "spell_effects" / "metamorphosis.c",
+]
+DEFERRED_LEGACY = [
+    ROOT / "src_custom" / "spell_effects" / "scapegoat.c",
+    ROOT / "src_custom" / "trap_effects" / "call_of_the_haunted.c",
+]
+
+
+def _read(path: Path) -> str:
+    return path.read_text(encoding="utf-8")
+
+
+def _load_generator():
+    spec = importlib.util.spec_from_file_location("generate_effect_scripts", GENERATOR)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def _card(const: str) -> dict:
+    matches = [c for c in json.loads(_read(CARD_MANIFEST))["cards"] if c["card_const"] == const]
+    assert len(matches) == 1, const
+    return matches[0]
+
+
+def _triage(const: str) -> dict:
+    matches = [r for r in json.loads(_read(TRIAGE)) if r.get("const") == const]
+    assert len(matches) == 1, const
+    return matches[0]
+
+
+class Pg39SkeletonRows(unittest.TestCase):
+    def test_manifest_has_the_two_rows(self):
+        scripts = json.loads(_read(MANIFEST))["scripts"]
+        ids = [s["cardId"] for s in scripts]
+        self.assertEqual(ids.count("DIMENSION_FUSION"), 1)
+        self.assertEqual(ids.count("METAMORPHOSIS"), 1)
+        self.assertNotIn("SCAPEGOAT", ids)
+        self.assertNotIn("CALL_OF_THE_HAUNTED", ids)
+
+    def test_generated_table_has_the_banished_and_extra_steps(self):
+        table = _read(TABLE_INC)
+        self.assertIn("sDIMENSION_FUSIONSteps", table)
+        self.assertIn("EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_BOTH, EFFECT_ZONE_BANISHED, EFFECT_COUNT_ALL, EFFECT_WHO_BOTH,",
+                      table)
+        self.assertIn("EFFECT_SCRIPT_SK_TRIBUTE, EFFECT_WHO_SELF, EFFECT_STEP_PICK | EFFECT_TRIBUTE_NOTE_LAST, 1, "
+                      "EFFECT_STEP_CANCEL_ENDS_ROW", table)
+        self.assertIn("EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_EXTRA_DECK, 1, EFFECT_WHO_SELF,", table)
+        self.assertIn("EFFECT_FILTER2_EXTRA_LEVEL_REL", table)
+
+    def test_generator_renders_and_rejects(self):
+        gen = _load_generator()
+        self.assertTrue(hasattr(gen, "check_pg39_four_cards"))
+        gen.check_pg39_four_cards()
+
+    def test_new_zone_and_filter_constants(self):
+        header = _read(SKELETON_H)
+        self.assertRegex(header, r"EFFECT_ZONE_BANISHED")
+        self.assertRegex(header, r"EFFECT_ZONE_EXTRA_DECK")
+        self.assertRegex(header, r"#define EFFECT_ZONE_MULTI_BANISHED\s+0x08")
+        self.assertRegex(header, r"#define EFFECT_ZONE_MULTI_EXTRA\s+0x10")
+        self.assertRegex(header, r"#define EFFECT_ZONE_MULTI_MASK\s+0x1F")
+        self.assertRegex(header, r"#define EFFECT_FILTER2_EXTRA_LEVEL_REL 0x20")
+
+    def test_summon_sources_are_dispatched_before_the_zone_loop(self):
+        ops = _read(OPS_C)
+        extra = _read(EXTRA_C)
+        self.assertIn("EffectSkeleton_SummonIsBanishedOrExtra(step)", ops)
+        self.assertIn("EffectSkeleton_SummonIsBanishedOrExtra(&plain)", ops)
+        self.assertIn("EffectSkeleton_SummonBanishedOrExtraHasTarget(&plain, run)", ops)
+        self.assertIn("ExtraHoldsWithLast(filter->subFilter, cardId, run)", ops)
+        self.assertIn("EFFECT_FILTER2_EXTRA_LEVEL_REL", ops)
+        # The enforcement of the legacy refusals.
+        self.assertIn("RemovedFromPlay_IsEnabled()", extra)
+        self.assertIn("ArchlordKristya_IsSpecialSummonLocked()", extra)
+        self.assertIn("ExtraDeck_TryRemoveCard(chosenId)", extra)
+        self.assertIn("Duel_SpecialSummonMonsterId", extra)
+        self.assertIn("RemovedFromPlay_RemoveAt", extra)
+
+    def test_zone_filter_keys_are_refused_by_the_generator(self):
+        gen = _load_generator()
+        self.assertIn("face_up_only", gen.PG39_ZONE_FILTER_KEYS)
+        self.assertIn("owned_by_self", gen.PG39_ZONE_FILTER_KEYS)
+
+
+class Pg39LegacyRemoved(unittest.TestCase):
+    def test_legacy_files_are_gone(self):
+        for path in LEGACY_FILES:
+            self.assertFalse(path.exists(), path)
+
+    def test_deferred_legacy_files_stay(self):
+        for path in DEFERRED_LEGACY:
+            self.assertTrue(path.exists(), path)
+
+    def test_generated_dispatch_has_no_case(self):
+        for name in ("spell_effect_dispatch_cases.inc", "spell_effect_dispatch_decls.inc", "spell_activation_gates.c"):
+            text = _read(ROOT / "src_custom" / "generated" / name)
+            self.assertNotIn("DIMENSION_FUSION", text, name)
+            self.assertNotIn("METAMORPHOSIS", text, name)
+
+    def test_tally_rows_removed_and_total(self):
+        text = _read(TALLY)
+        self.assertNotIn("`src_custom/spell_effects/dimension_fusion.c`", text)
+        self.assertNotIn("`src_custom/spell_effects/metamorphosis.c`", text)
+        rows = [line for line in text.split("\n") if line.startswith("| `")]
+        self.assertEqual(len(rows), 770)
+        self.assertIn("- `770` effects", text)
+
+
+class Pg39CardTextAndRecords(unittest.TestCase):
+    def test_card_texts_are_the_approved_pages(self):
+        self.assertEqual(_card("DIMENSION_FUSION")["description"]["pages"], DIMENSION_FUSION_TEXT)
+        self.assertEqual(_card("DIMENSION_FUSION")["effect_texts"]["popup_1"], DIMENSION_FUSION_TEXT)
+        self.assertEqual(_card("METAMORPHOSIS")["description"]["pages"], METAMORPHOSIS_TEXT)
+
+    def test_triage_statuses(self):
+        for const in ("DIMENSION_FUSION", "METAMORPHOSIS"):
+            row = _triage(const)
+            self.assertEqual(row["status"], "CONVERTED", const)
+            self.assertEqual(row["batch"], "PG39", const)
+        for const in ("SCAPEGOAT", "CALL_OF_THE_HAUNTED"):
+            row = _triage(const)
+            self.assertEqual(row["status"], "DEFERRED", const)
+            self.assertEqual(row["batch"], "PG39", const)
+            self.assertIn("PG39", row["missing"])
+
+    def test_missing_blocks_built_records(self):
+        built = json.loads(_read(MISSING))["built"]
+        pg39 = [b for b in built if b.get("batch") == "PG39"]
+        self.assertEqual(len(pg39), 2)
+        cards = sorted(c for b in pg39 for c in b["cards"])
+        self.assertEqual(cards, ["DIMENSION_FUSION", "METAMORPHOSIS"])
+
+    def test_effect_doc_has_the_pg39_section(self):
+        self.assertIn("### PG39: Dimension Fusion and Metamorphosis", _read(EFFECT_DOC))
+
+
+class Pg39Layouts(unittest.TestCase):
+    def test_layout_fields_and_apply(self):
+        header = _read(TIMED_DUEL_H)
+        self.assertRegex(header, r"u16 removedFromPlay\[2\]\[TIMED_DUEL_REMOVED_SLOTS\];")
+        self.assertRegex(header, r"u16 playerExtraDeck\[TIMED_DUEL_EXTRA_SLOTS\];")
+        timed = _read(TIMED_DUEL_C)
+        self.assertIn("TimedDuel_ApplyRemovedFromPlay(layout);", timed)
+        self.assertIn("TimedDuel_ApplyPlayerExtraDeck(layout);", timed)
+        mech = _read(MECHANICS_C)
+        self.assertIn("TimedDuel_ApplyRemovedFromPlay(layout);", mech)
+        self.assertIn("TimedDuel_ApplyPlayerExtraDeck(layout);", mech)
+
+    def test_layouts_288_to_293_exist(self):
+        layouts = _read(LAYOUTS_C)
+        header = _read(LAYOUTS_H)
+        table = _read(MECHANICS_TABLE)
+        for name in ("PG39DfYes", "PG39DfControl", "PG39DfLowLp", "PG39MetaYes", "PG39MetaControl", "PG39MetaNoLevel"):
+            self.assertIn("sScreenshotLayout_" + name + " APPEND_RODATA", layouts)
+            self.assertIn("extern const struct TimedDuelLayout sScreenshotLayout_" + name + ";", header)
+            self.assertIn("sScreenshotLayout_" + name + ",", table)
+        self.assertEqual(len(re.findall(r"MECHANICS_TUTORIAL_ENTRY\(", table)), 293)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -42,7 +42,8 @@ EFFECT_DOC = ROOT / "documentation" / "effect-data-system.md"
 
 # The Spell rows whose approved text pays LP to activate (the cost-marked steps, PG9).
 COST_CARDS = ("PREMATURE_BURIAL", "AUTONOMOUS_ACTION_UNIT", "DARK_MAGIC_CURTAIN", "TOON_WORLD", "TWISTER",
-              "DARK_MAGIC_VEIL", "CONFISCATION", "DELINQUENT_DUO", "FINAL_COUNTDOWN")  # PG18: Final Countdown's LP cost
+              "DARK_MAGIC_VEIL", "CONFISCATION", "DELINQUENT_DUO", "FINAL_COUNTDOWN",
+              "DIMENSION_FUSION")  # PG18: Final Countdown's LP cost; PG39: Dimension Fusion's 2000 LP cost (SK_CHANGE_LP cost)
 
 EXPECTED_RULE_ROW = {"cardId": "SPELL_ECONOMICS", "trigger": "RULE", "rules": ["NO_SPELL_LP_COST"]}
 

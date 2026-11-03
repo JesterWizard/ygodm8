@@ -170,9 +170,6 @@
     case DIFFUSION_WAVE_MOTION:
       EffectDiffusionWaveMotion();
       return;
-    case DIMENSION_FUSION:
-      EffectDIMENSION_FUSION();
-      return;
     case DOCTOR_D:
       EffectDOCTOR_D();
       return;
@@ -364,9 +361,6 @@
       return;
     case MAUSOLEUM_OF_THE_EMPEROR:
       EffectMAUSOLEUM_OF_THE_EMPEROR();
-      return;
-    case METAMORPHOSIS:
-      EffectMETAMORPHOSIS();
       return;
     case METEOR_OF_DESTRUCTION:
       EffectMeteorOfDestruction();

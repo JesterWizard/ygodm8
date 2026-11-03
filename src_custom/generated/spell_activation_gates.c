@@ -39,7 +39,6 @@ extern u8 CanActivateDARK_MAGIC_ATTACK(void);
 extern u8 CanActivateDedicationThroughLightAndDarkness(void);
 extern u8 CanActivateDESTINY_DRAW(void);
 extern u8 CanActivateDE_SYNCHRO(void);
-extern u8 CanActivateDIMENSION_FUSION(void);
 extern u8 CanActivateDOUBLE_SPELL(void);
 extern u8 CanActivateDOUBLE_TOOL_C_AND_D(void);
 extern u8 CanActivateDRAGON_SHRINE(void);
@@ -60,7 +59,6 @@ extern u8 CanActivateILLUSION_MAGIC(void);
 extern u8 CanActivateLEVEL_TUNING(void);
 extern u8 CanActivateLIGHTNING_STORM(void);
 extern u8 CanActivateMARCH_OF_THE_DARK_BRIGADE(void);
-extern u8 CanActivateMETAMORPHOSIS(void);
 extern u8 CanActivateMeteorOfDestruction(void);
 extern u8 CanActivateMOLTING_ESCAPE(void);
 extern u8 CanActivateMonsterReborn(void);
@@ -110,7 +108,6 @@ static const struct SpellActivationGateEntry sSpellActivationGates[] __attribute
   { DEDICATION_THROUGH_LIGHT_AND_DARKNESS, CanActivateDedicationThroughLightAndDarkness, TRUE },
   { DESTINY_DRAW, CanActivateDESTINY_DRAW, TRUE },
   { DE_SYNCHRO, CanActivateDE_SYNCHRO, TRUE },
-  { DIMENSION_FUSION, CanActivateDIMENSION_FUSION, TRUE },
   { DOUBLE_SPELL, CanActivateDOUBLE_SPELL, TRUE },
   { DOUBLE_TOOL_C_AND_D, CanActivateDOUBLE_TOOL_C_AND_D, TRUE },
   { DRAGON_SHRINE, CanActivateDRAGON_SHRINE, TRUE },
@@ -131,7 +128,6 @@ static const struct SpellActivationGateEntry sSpellActivationGates[] __attribute
   { LEVEL_TUNING, CanActivateLEVEL_TUNING, TRUE },
   { LIGHTNING_STORM, CanActivateLIGHTNING_STORM, TRUE },
   { MARCH_OF_THE_DARK_BRIGADE, CanActivateMARCH_OF_THE_DARK_BRIGADE, TRUE },
-  { METAMORPHOSIS, CanActivateMETAMORPHOSIS, TRUE },
   { METEOR_OF_DESTRUCTION, CanActivateMeteorOfDestruction, TRUE },
   { MOLTING_ESCAPE, CanActivateMOLTING_ESCAPE, TRUE },
   { MONSTER_REBORN, CanActivateMonsterReborn, TRUE },

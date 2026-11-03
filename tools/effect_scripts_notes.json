@@ -2904,6 +2904,18 @@
         "entry": "ON_SUMMON",
         "note": "PG38 (approved text). The hand Special Summon procedure stays in C (permanent_effects/gilasaurus.c; its activation text shows before the summon, as before). The ON_SUMMON row is summon_mode SPECIAL with summon_from HAND, optional, decider OPP ('your opponent can'), show_text off: the AI opponent accepts by its rule, a human opponent is asked. SK_SPECIAL_SUMMON from the opponent's GRAVEYARD to the opponent's row in Defense Position, one monster (the first match, as the legacy top card; no GY pick menu). The AI's own Special Summon from its hand does not run the row (the legacy effect also ran only from the player's procedure)."
       }
+    ],
+    "DIMENSION_FUSION": [
+      {
+        "entry": "ACTIVATE",
+        "note": "PG39 (approved text, popup_1). SK_REQUIRE lp_min 2000 and SK_CHANGE_LP SELF -2000, both cost (Spell Economics waives both, as the legacy). One SK_SPECIAL_SUMMON from BANISHED, who BOTH, count ALL: the controller's removed-from-play monsters first, then the opponent's, each into its own monster row in Attack Position, in list order (index 0 first); a summon removes the card from the list. Legacy file spell_effects/dimension_fusion.c removed. Archlord Kristya's global lock and the removed-from-play switch refuse the step (legacy CanActivate)."
+      }
+    ],
+    "METAMORPHOSIS": [
+      {
+        "entry": "ACTIVATE",
+        "note": "PG39 (approved text). SK_TRIBUTE count 1 (pick, cancel_ends_row) on monsters with an extra_level_rel candidate (a Level that has an active Extra Deck Fusion; the tribute notes LAST CARD). SK_SPECIAL_SUMMON from EXTRA_DECK, count 1, Fusion monster with level_rel_last 0: one candidate is taken without a menu, several go to the player's Deck menu (mandatory once the Tribute is paid) or the AI's highest ATK; the card leaves the Extra Deck before the summon. Legacy file spell_effects/metamorphosis.c removed."
+      }
     ]
   }
 }

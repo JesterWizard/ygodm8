@@ -65,9 +65,12 @@ class TestStructField(unittest.TestCase):
     def test_player_field_is_followed_only_by_the_opponent_field_as_the_last_member(self):
         # PG15 appends opponentDeckTop after playerDeckTop, so existing positional initializers stay valid.
         members = _struct_members(_read(TIMED_H))
-        self.assertEqual(members[-1], "u16 opponentDeckTop[TIMED_DUEL_DECK_TOP_SLOTS];")
-        self.assertEqual(members[-2], "u16 playerDeckTop[TIMED_DUEL_DECK_TOP_SLOTS];")
-        self.assertEqual(members[-3], "u16 rewardCardId;")
+        # PG39 appends removedFromPlay and playerExtraDeck after opponentDeckTop (the same rule: each new member is last).
+        self.assertEqual(members[-1], "u16 playerExtraDeck[TIMED_DUEL_EXTRA_SLOTS];")
+        self.assertEqual(members[-2], "u16 removedFromPlay[2][TIMED_DUEL_REMOVED_SLOTS];")
+        self.assertEqual(members[-3], "u16 opponentDeckTop[TIMED_DUEL_DECK_TOP_SLOTS];")
+        self.assertEqual(members[-4], "u16 playerDeckTop[TIMED_DUEL_DECK_TOP_SLOTS];")
+        self.assertEqual(members[-5], "u16 rewardCardId;")
 
     def test_card_none_is_zero_so_a_positional_initializer_writes_nothing(self):
         self.assertIn("#define CARD_NONE                                0x0000", _read(CARD_IDS_H))
@@ -176,6 +179,10 @@ class TestLayouts(unittest.TestCase):
             "PG31JarRobber", "PG31JarRobberControl",
             # PG32: the quiet AI turn of the Coffin Seller proof (the AI's Blue-Eyes Ultimate Dragon as its Deck top)
             "PG32CoffinAiMonsterQuietPlayerTop",
+            # PG39: the Deck tops of the Dimension Fusion layouts (Pot of Greed in hand, the AI's Blue-Eyes Ultimate Dragon) and the
+            # Metamorphosis layouts (the Deck top is the AI's Blue-Eyes Ultimate Dragon; the Extra Deck is set by removedFromPlay /
+            # playerExtraDeck, not by the Deck top)
+            "PG39DfYes", "PG39DfControl", "PG39DfLowLp", "PG39MetaYes", "PG39MetaControl", "PG39MetaNoLevel",
         }
         text = _read(LAYOUTS_C)
         names = []

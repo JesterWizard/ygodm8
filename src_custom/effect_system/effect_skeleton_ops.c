@@ -1114,6 +1114,9 @@ static enum DuelActionResult SpecialSummonFrom(const struct EffectScriptStep *st
   u16 limit;
   u16 done = 0;
 
+  /* PG39: the BANISHED and EXTRA_DECK sources (effect_skeleton_extra.c) have their own who and zone rules. */
+  if (EffectSkeleton_SummonIsBanishedOrExtra(step))
+    return EffectSkeleton_SummonBanishedOrExtra(step, run);
   if (mask == 0)
     return DUEL_ACTION_INVALID;
   if (!SummonWhoOk(step))
@@ -4527,6 +4530,9 @@ u8 EffectSkeleton_StepHasTargetAfter(const struct EffectScriptStep *step, const 
           && CountEmptyHandZones(controller) >= plain.a2;
     return CountZonesFor(controller, EFFECT_ZONE_GRAVEYARD, plain.filter, run, 0) > 0;
   case EFFECT_SCRIPT_SK_SPECIAL_SUMMON:
+    /* PG39: the BANISHED and EXTRA_DECK sources (effect_skeleton_extra.c). */
+    if (EffectSkeleton_SummonIsBanishedOrExtra(&plain))
+      return EffectSkeleton_SummonBanishedOrExtraHasTarget(&plain, run);
     if (!SummonWhoOk(&plain))
       return FALSE;
     summonTurn = WhoDuelistAt(plain.a0, 0, controller);
@@ -5644,6 +5650,9 @@ u8 EffectFilter_MatchCard(u8 filterIndex, u16 cardId, const struct DuelCard *zon
   if ((filter->flags2 & EFFECT_FILTER2_ATK_LE_LAST) && !AtkLeLastHolds(cardId, run))
     return FALSE;
   if ((filter->flags2 & EFFECT_FILTER2_DECK_LEVEL_REL) && !DeckHoldsWithLast(filter->subFilter, cardId, run))
+    return FALSE;
+  /* PG39 extra_level_rel (Metamorphosis): the candidate's Level has an active Extra Deck match (effect_skeleton_extra.c). */
+  if ((filter->flags2 & EFFECT_FILTER2_EXTRA_LEVEL_REL) && !ExtraHoldsWithLast(filter->subFilter, cardId, run))
     return FALSE;
   /* PG26 owned_by_self (Monster Recovery): a card the controller holds for the opponent is no match. */
   if ((filter->flags2 & EFFECT_FILTER2_OWNED_BY_SELF) && !EffectSkeleton_ZoneOwnedBySelf(zone))

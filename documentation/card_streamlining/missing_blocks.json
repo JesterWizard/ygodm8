@@ -8784,6 +8784,22 @@
       "cards": [
         "GILASAURUS"
       ]
+    },
+    {
+      "block": "SS_FROM_BANISHED (SK_SPECIAL_SUMMON from BANISHED, who BOTH)",
+      "batch": "PG39",
+      "encoding": "from zone EFFECT_ZONE_BANISHED (enum EffectZone, value 6; mask bit EFFECT_ZONE_MULTI_BANISHED 0x08); a1 = the zone; a0 = to_who and s0 = from_who = EFFECT_WHO_BOTH for who BOTH (each duelist's own list, controller first). count ALL allowed. Gate: a side with a matching monster and an empty row; the Archlord Kristya lock and the removed-from-play switch refuse first. Runtime: effect_skeleton_extra.c (EffectSkeleton_SummonBanishedOrExtra). Generator: _summon_zone_rules. No pick, event_card, remembered or position.",
+      "cards": [
+        "DIMENSION_FUSION"
+      ]
+    },
+    {
+      "block": "SS_FROM_EXTRA_DECK + extra_level_rel (SK_SPECIAL_SUMMON from EXTRA_DECK; SK_TRIBUTE filter extra_level_rel)",
+      "batch": "PG39",
+      "encoding": "from zone EFFECT_ZONE_EXTRA_DECK (enum EffectZone, value 7; mask bit EFFECT_ZONE_MULTI_EXTRA 0x10), count 1, from_who SELF only (the active deck's Extra Deck, read on either turn as the legacy). The level_rel_last filter reads LAST CARD from SK_TRIBUTE (note_last is automatic). Tribute filter flag EFFECT_FILTER2_EXTRA_LEVEL_REL (0x20) with a subFilter: the candidate's Level has an Extra Deck card matching the sub-filter (ExtraHoldsWithLast). Runtime: effect_skeleton_extra.c; the Fusion menu for the player (mandatory once the Tribute is paid), the highest ATK for the AI; ExtraDeck_TryRemoveCard before the summon.",
+      "cards": [
+        "METAMORPHOSIS"
+      ]
     }
   ]
 }

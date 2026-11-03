@@ -2,6 +2,7 @@
 #include "effect_events.h"
 #include "configs/runtime.h"
 #include "timed_duel.h"
+#include "removed_from_play.h"
 #include "debug_menu_timed_duel_layouts.h"
 #include "constants/card_ids.h"
 #include "constants/duel_fields.h"
@@ -169,6 +170,34 @@ static void TimedDuel_ApplyDeckTop(u8 duelist, const u16 *top) {
   }
 }
 
+/* PG39: the removed-from-play monsters of each duelist (RemovedFromPlay_PushFixed ignores them when the zone is off). Called
+ * after RemovedFromPlay_Init, from both the timed duel and the mechanics tutorial setup. */
+void TimedDuel_ApplyRemovedFromPlay(const struct TimedDuelLayout *layout) {
+  u8 fixed;
+  u8 slot;
+
+  if (layout == NULL)
+    return;
+  for (fixed = 0; fixed < 2; fixed++) {
+    for (slot = 0; slot < TIMED_DUEL_REMOVED_SLOTS; slot++) {
+      if (layout->removedFromPlay[fixed][slot] != CARD_NONE)
+        RemovedFromPlay_PushFixed(fixed, layout->removedFromPlay[fixed][slot]);
+    }
+  }
+}
+
+/* PG39: the player's active Extra Deck (gPlayerDeck1ExtraDeck, the default the legacy Metamorphosis reads) gets the layout's cards. */
+void TimedDuel_ApplyPlayerExtraDeck(const struct TimedDuelLayout *layout) {
+  u8 slot;
+
+  if (layout == NULL)
+    return;
+  for (slot = 0; slot < TIMED_DUEL_EXTRA_SLOTS; slot++) {
+    if (layout->playerExtraDeck[slot] != CARD_NONE)
+      gPlayerDeck1ExtraDeck[slot] = layout->playerExtraDeck[slot];
+  }
+}
+
 void TimedDuel_ApplyPlayerDeckTop(const struct TimedDuelLayout *layout) {
   if (layout == NULL)
     return;
@@ -194,6 +223,9 @@ void TimedDuel_ApplySetupIfActive(void) {
     for (col = 0; col < MAX_ZONES_IN_ROW; col++)
       TimedDuel_ApplyCardSlot(&gDuel.board[row][col], &layout->board[row][col]);
   }
+
+  TimedDuel_ApplyRemovedFromPlay(layout);
+  TimedDuel_ApplyPlayerExtraDeck(layout);
 
   for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
     TimedDuel_ApplyCardSlot(&gDuel.hands[DUEL_PLAYER][col], &layout->hands[DUEL_PLAYER][col]);

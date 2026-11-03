@@ -58,7 +58,11 @@ enum EffectZone {
   EFFECT_ZONE_FIELD, /* both rows */
   EFFECT_ZONE_HAND,
   EFFECT_ZONE_DECK,
-  EFFECT_ZONE_GRAVEYARD
+  EFFECT_ZONE_GRAVEYARD,
+  /* PG39: SK_SPECIAL_SUMMON sources only. BANISHED is the controller's removed-from-play list (Dimension Fusion; who BOTH makes
+   * one step over both lists). EXTRA_DECK is the active Extra Deck of the player (Metamorphosis, as the legacy reads it). */
+  EFFECT_ZONE_BANISHED,
+  EFFECT_ZONE_EXTRA_DECK
 };
 
 /* a1 of SK_SPECIAL_SUMMON with "from" as a list of 2 or 3 zones: EFFECT_ZONE_MULTI_FLAG | the mask of the listed zones. Each
@@ -69,7 +73,10 @@ enum EffectZone {
 #define EFFECT_ZONE_MULTI_HAND       0x01
 #define EFFECT_ZONE_MULTI_DECK       0x02
 #define EFFECT_ZONE_MULTI_GRAVEYARD  0x04
-#define EFFECT_ZONE_MULTI_MASK       0x07
+/* PG39: the single-zone sources BANISHED and EXTRA_DECK, as the same mask bits (SummonZoneMaskOf). */
+#define EFFECT_ZONE_MULTI_BANISHED   0x08
+#define EFFECT_ZONE_MULTI_EXTRA      0x10
+#define EFFECT_ZONE_MULTI_MASK       0x1F
 
 /* a2 "count": every matching card. */
 #define EFFECT_COUNT_ALL 0xFF
@@ -378,6 +385,10 @@ enum EffectFilterKind {
 /* PG37 flags2 "atk_le_last" (Armed Dragon LV5): the card's base ATK is at or below LAST CARD's base ATK (a monster LAST CARD). With no
  * LAST CARD it matches nothing; the SK_DESTROY gate reads it through AtkLeLastGateHolds (a probe per hand monster). */
 #define EFFECT_FILTER2_ATK_LE_LAST 0x10
+/* PG39 flags2 "extra_level_rel" (a tribute candidate, Metamorphosis): the candidate's base Level L has a card in the controller's
+ * active Extra Deck that matches sub-filter subFilter with its Level equal to L + its level_rel_last (the candidate is LAST CARD for
+ * that match). Same shape as DECK_LEVEL_REL, over the Extra Deck (ExtraHoldsWithLast, effect_skeleton_extra.c). */
+#define EFFECT_FILTER2_EXTRA_LEVEL_REL 0x20
 /* PG29 SK_DECK_TO_TOP a1 (or_hand_if): the hand option holds while the card named by s0 is face-up in a backrow (either side). */
 #define EFFECT_DECK_TO_TOP_HAND_IF_CARD_ON_FIELD 0x01
 /* PG29 SK_DECK_TO_TOP: the controller's pick of a card for the top of its Deck (or its hand, with or_hand_if). effect_skeleton_deck_top.c. */
@@ -821,5 +832,15 @@ enum DuelActionResult EffectSkeleton_HandExchange(const struct EffectRunCtx *run
  * by heuristic for the AI. Gate: a2 undrawn cards and a free hand zone. */
 u8 EffectSkeleton_DeckSelectOppPickHasTarget(const struct EffectScriptStep *step, const struct EffectRunCtx *run);
 enum DuelActionResult EffectSkeleton_DeckSelectOppPick(const struct EffectScriptStep *step, const struct EffectRunCtx *run);
+
+/* ---- PG39 summon sources (effect_skeleton_extra.c) ---- */
+/* TRUE for a SK_SPECIAL_SUMMON whose "from" is BANISHED or EXTRA_DECK (its own runtime and gate). */
+u8 EffectSkeleton_SummonIsBanishedOrExtra(const struct EffectScriptStep *step);
+/* Gate and runtime of those steps. BANISHED with who BOTH: the controller's list, then the opponent's, each into its own row. */
+u8 EffectSkeleton_SummonBanishedOrExtraHasTarget(const struct EffectScriptStep *step, const struct EffectRunCtx *run);
+enum DuelActionResult EffectSkeleton_SummonBanishedOrExtra(const struct EffectScriptStep *step, const struct EffectRunCtx *run);
+/* extra_level_rel (EFFECT_FILTER2_EXTRA_LEVEL_REL): TRUE when the active Extra Deck holds a card that matches filterIndex with
+ * lastCardId as LAST CARD. Used by the tribute candidate check, through EffectFilter_MatchCard. */
+u8 ExtraHoldsWithLast(u8 filterIndex, u16 lastCardId, const struct EffectRunCtx *run);
 
 #endif /* GUARD_EFFECT_SKELETON_H */

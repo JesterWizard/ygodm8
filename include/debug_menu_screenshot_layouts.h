@@ -338,4 +338,11 @@ extern const struct TimedDuelLayout sScreenshotLayout_PG38GilasaurusAiPrompt;
 
 extern const struct TimedDuelLayout sScreenshotLayout_PG38GyProbeMezuki;
 
+extern const struct TimedDuelLayout sScreenshotLayout_PG39DfYes;
+extern const struct TimedDuelLayout sScreenshotLayout_PG39DfControl;
+extern const struct TimedDuelLayout sScreenshotLayout_PG39DfLowLp;
+extern const struct TimedDuelLayout sScreenshotLayout_PG39MetaYes;
+extern const struct TimedDuelLayout sScreenshotLayout_PG39MetaControl;
+extern const struct TimedDuelLayout sScreenshotLayout_PG39MetaNoLevel;
+
 #endif // GUARD_DEBUG_MENU_SCREENSHOT_LAYOUTS_H

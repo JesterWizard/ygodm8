@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `772` effects
+- `770` effects
 
 ## Tally
 
@@ -178,7 +178,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Destiny Hero Dusktopia` | `src_custom/activated_effects/destiny_hero_dusktopia.c` |
 | `battle_effects` | `D D Warrior` | `src_custom/battle_effects/d_d_warrior.c` |
 | `activated_effects` | `Divine Serpent Geh` | `src_custom/activated_effects/divine_serpent_geh.c` |
-| `spell_effects` | `Dimension Fusion` | `src_custom/spell_effects/dimension_fusion.c` |
 | `spell_effects` | `Doctor D` | `src_custom/spell_effects/doctor_d.c` |
 | `trap_effects` | `Doppelganger` | `src_custom/trap_effects/doppelganger.c` |
 | `spell_effects` | `Double Spell` | `src_custom/spell_effects/double_spell.c` |
@@ -211,7 +210,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `spell_effects` | `Mausoleum Of The Emperor` | `src_custom/spell_effects/mausoleum_of_the_emperor.c` |
 | `spell_effects` | `Mausoleum Of The Emperor` | `src_custom/spell_effects/mausoleum_of_the_emperor.c` |
 | `activated_effects` | `Mazera Deville` | `src_custom/activated_effects/mazera_deville.c` |
-| `spell_effects` | `Metamorphosis` | `src_custom/spell_effects/metamorphosis.c` |
 | `trap_effects` | `Meteorain` | `src_custom/trap_effects/meteorain.c` |
 | `spell_effects` | `Mirage Of Nightmare` | `src_custom/spell_effects/mirage_of_nightmare.c` |
 | `activated_effects` | `Mirror Force Dragon` | `src_custom/activated_effects/mirror_force_dragon.c` |

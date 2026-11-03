@@ -217,6 +217,9 @@ ZONE_ENUM = {
     "HAND": "EFFECT_ZONE_HAND",
     "DECK": "EFFECT_ZONE_DECK",
     "GRAVEYARD": "EFFECT_ZONE_GRAVEYARD",
+    # PG39: the two SK_SPECIAL_SUMMON sources added after GRAVEYARD (effect_skeleton.h, enum EffectZone).
+    "BANISHED": "EFFECT_ZONE_BANISHED",
+    "EXTRA_DECK": "EFFECT_ZONE_EXTRA_DECK",
 }
 
 # a1 of SK_STAGE (effect_skeleton.h EFFECT_STAGE_*). TURN / SELF_TURN are TEMP stages that the permanent scan
@@ -336,7 +339,7 @@ FILTER_KEYS = frozenset({
     "def_min", "def_max", "card_id", "name_contains", "face_up_only", "exclude_self", "atk_max_lp",
     "face_down_only", "defense_only", "color", "special_summoned", "highest_atk", "except_self_name",
     "attack_only", "mentions", "mentions_or_named", "coin_toss", "any_of", "exclude_token",
-    "normal_summonable", "level_rel_last", "deck_level_rel", "owned_by_self", "spell_kind", "atk_le_last",
+    "normal_summonable", "level_rel_last", "deck_level_rel", "extra_level_rel", "owned_by_self", "spell_kind", "atk_le_last",
 })
 # Id-set keys: a filter carries at most one. The generator compiles each into a sorted list of card ids (see FilterTable).
 ID_SET_KEYS = ("mentions", "mentions_or_named", "coin_toss", "any_of")
@@ -420,9 +423,9 @@ SKELETON_SPECS = {
     # position (ATTACK default, DEFENSE, FACE_DOWN_DEFENSE): the high byte of s0 (see _summon_s0).
     # event_card (PG7): ON_BATTLE_DESTROYS only; summons the battle-destroyed monster (the event's card, from the loser's GY,
     # from_who OPP) and takes no count or filter. See _event_card_check and effect_skeleton_ops.c SpecialSummonEventCard.
-    "SK_SPECIAL_SUMMON": {"keys": {"from", "count", "filter", "from_who", "to_who", "position", "event_card", "remembered", "pick"},
+    "SK_SPECIAL_SUMMON": {"keys": {"from", "count", "filter", "from_who", "to_who", "position", "event_card", "remembered", "pick", "who"},
                           "required": {"from", "count"},
-                          "from": {"HAND", "DECK", "GRAVEYARD"}, "filter": True},
+                          "from": {"HAND", "DECK", "GRAVEYARD", "BANISHED", "EXTRA_DECK"}, "filter": True},
     # Self modes (2, 3) target the owning card only: who/count are not allowed there.
     "SK_STAGE": {"keys": {"who", "mode", "count", "amount", "filter", "pick", "include_face_down"},
                  "required": {"mode", "amount"}, "filter": True},
@@ -1378,6 +1381,18 @@ class FilterTable:
                 raise SystemExit(f"{where}: deck_level_rel cannot nest")
             sub_c = str(self.index_for(sub, card_id))
             flags2.append("EFFECT_FILTER2_DECK_LEVEL_REL")
+        # PG39 extra_level_rel (Metamorphosis): a tribute candidate whose Level L has an active Extra Deck card matching the
+        # sub-filter with its Level at L + its level_rel_last (the candidate is LAST CARD for that match). Like deck_level_rel.
+        if "extra_level_rel" in spec:
+            if "deck_level_rel" in spec:
+                raise SystemExit(f"{where}: extra_level_rel and deck_level_rel cannot be used together")
+            sub = spec["extra_level_rel"]
+            if not isinstance(sub, dict) or "level_rel_last" not in sub:
+                raise SystemExit(f"{where}: extra_level_rel must be a filter object with level_rel_last")
+            if "deck_level_rel" in sub or "extra_level_rel" in sub:
+                raise SystemExit(f"{where}: extra_level_rel cannot nest")
+            sub_c = str(self.index_for(sub, card_id))
+            flags2.append("EFFECT_FILTER2_EXTRA_LEVEL_REL")
         # PG26 owned_by_self (Monster Recovery's "owned by you"): a candidate the controller owns (EffectSkeleton_ZoneOwnedBySelf).
         if "owned_by_self" in spec:
             if spec["owned_by_self"] is not True:
@@ -2181,7 +2196,7 @@ def _summon_from_a1(value, where: str) -> str:
     if not SUMMON_FROM_MULTI_MIN <= len(value) <= len(SUMMON_FROM_ORDER):
         raise SystemExit(f"{where}: from list needs 2 or 3 zones, got {len(value)}")
     for zone in value:
-        if not isinstance(zone, str) or zone not in allowed:
+        if not isinstance(zone, str) or zone not in allowed or zone not in SUMMON_FROM_ORDER:
             raise SystemExit(f"{where}: from {zone!r} is not one of {list(SUMMON_FROM_ORDER)}")
     if len(set(value)) != len(value):
         raise SystemExit(f"{where}: from repeats a zone")
@@ -2196,9 +2211,45 @@ SUMMON_POSITION_ENUM = {
 }
 
 
-def _summon_s0(step: dict, where: str) -> str:
-    """SK_SPECIAL_SUMMON s0 = from_who | (position << EFFECT_SUMMON_POS_SHIFT). ATTACK (the default) is the bare from_who."""
-    who = _summon_duelist(step.get("from_who", "SELF"), "from_who", where)
+# PG39: the two new SK_SPECIAL_SUMMON sources. BANISHED = the controller's removed-from-play list (Dimension Fusion); who BOTH
+# makes one step over both duelists' lists. EXTRA_DECK = the active Extra Deck of the player (Metamorphosis, as the legacy reads it).
+PG39_ZONE_FILTER_KEYS = frozenset({"face_up_only", "face_down_only", "exclude_self", "defense_only", "attack_only",
+                                   "special_summoned", "highest_atk", "atk_max_lp", "owned_by_self"})
+
+
+def _summon_zone_rules(step: dict, where: str) -> None:
+    """PG39: the keys the BANISHED and EXTRA_DECK sources take. who is only for BANISHED, and only BOTH. BANISHED takes no pick,
+    event_card or remembered. EXTRA_DECK takes count 1 and no from_who, to_who, who, pick, event_card, remembered or position.
+    Neither takes a position (the summon is face-up Attack Position, as the legacy)."""
+    frm = step.get("from")
+    if frm in ("BANISHED", "EXTRA_DECK") and isinstance(step.get("filter"), dict):
+        # The matched card has no zone (EffectFilter_MatchCard gets NULL): the zone keys would read nothing.
+        zoned = sorted(PG39_ZONE_FILTER_KEYS & set(step["filter"]))
+        if zoned:
+            raise SystemExit(f"{where}: {frm} takes no zone filter keys, got {zoned}")
+    if "who" in step:
+        if frm != "BANISHED":
+            raise SystemExit(f"{where}: who is only for SK_SPECIAL_SUMMON from BANISHED")
+        if step["who"] != "BOTH":
+            raise SystemExit(f"{where}: who must be BOTH, got {step['who']!r}")
+        if "from_who" in step or "to_who" in step:
+            raise SystemExit(f"{where}: who BOTH takes no from_who or to_who")
+    if frm == "BANISHED":
+        for key in ("event_card", "remembered", "pick", "position"):
+            if key in step:
+                raise SystemExit(f"{where}: BANISHED takes no {key}")
+    if frm == "EXTRA_DECK":
+        if step.get("count") != 1:
+            raise SystemExit(f"{where}: EXTRA_DECK needs count 1")
+        for key in ("from_who", "to_who", "pick", "event_card", "remembered", "position"):
+            if key in step:
+                raise SystemExit(f"{where}: EXTRA_DECK takes no {key}")
+
+
+def _summon_s0(step: dict, where: str, from_who: Optional[str] = None) -> str:
+    """SK_SPECIAL_SUMMON s0 = from_who | (position << EFFECT_SUMMON_POS_SHIFT). ATTACK (the default) is the bare from_who.
+    from_who (PG39) overrides the key: the who BOTH encoding is EFFECT_WHO_BOTH."""
+    who = from_who if from_who is not None else _summon_duelist(step.get("from_who", "SELF"), "from_who", where)
     position = _enum_value(SUMMON_POSITION_ENUM, step.get("position", "ATTACK"), "position", where)
     if position == SUMMON_POSITION_ENUM["ATTACK"]:
         return who
@@ -2415,7 +2466,7 @@ def _tribute_args(step: dict, card_id: str, filters: FilterTable, trigger: Optio
             raise SystemExit(f"{where}: note_last must be true, got {step['note_last']!r}")
         a1 = "EFFECT_TRIBUTE_NOTE_LAST" if a1 == "0" else f"{a1} | EFFECT_TRIBUTE_NOTE_LAST"
     # PG25: a tribute whose filter names a Deck summon by level (deck_level_rel) notes LAST CARD for that summon (Insect Imitation).
-    if isinstance(step.get("filter"), dict) and "deck_level_rel" in step["filter"]:
+    if isinstance(step.get("filter"), dict) and ("deck_level_rel" in step["filter"] or "extra_level_rel" in step["filter"]):
         a1 = "EFFECT_TRIBUTE_NOTE_LAST" if a1 == "0" else f"{a1} | EFFECT_TRIBUTE_NOTE_LAST"
     count = 1
     if "count" in step:
@@ -2710,10 +2761,12 @@ def _pg25_filter_context(step: dict, op: str, card_id: str, where: str) -> None:
     filt = step.get("filter")
     if not isinstance(filt, dict):
         return
-    if "level_rel_last" in filt and not (op == "SK_SPECIAL_SUMMON" and step.get("from") == "DECK"):
-        raise SystemExit(f"{where}: level_rel_last is only for SK_SPECIAL_SUMMON from DECK (it reads the LAST CARD tributed before it)")
+    if "level_rel_last" in filt and not (op == "SK_SPECIAL_SUMMON" and step.get("from") in ("DECK", "EXTRA_DECK")):
+        raise SystemExit(f"{where}: level_rel_last is only for SK_SPECIAL_SUMMON from DECK or EXTRA_DECK (it reads the LAST CARD tributed before it)")
     if "deck_level_rel" in filt and op != "SK_TRIBUTE":
         raise SystemExit(f"{where}: deck_level_rel is only for SK_TRIBUTE (a tribute candidate needs a summon target in the Deck)")
+    if "extra_level_rel" in filt and op != "SK_TRIBUTE":
+        raise SystemExit(f"{where}: extra_level_rel is only for SK_TRIBUTE (a tribute candidate needs a summon target in the Extra Deck)")
 
 
 def _pg37_entry_order(steps: list, where: str) -> None:
@@ -3309,9 +3362,15 @@ def _skeleton_args(step: dict, card_id: str, filters: FilterTable,
         if "stages" in step:
             s0 = str(_int_in(step["stages"], 0, 127, "stages", where))
     if op == "SK_SPECIAL_SUMMON":
+        _summon_zone_rules(step, where)
         # a0 = to_who (the duelist whose field gets the monster), s0 = from_who (whose Deck / GY / hand it comes from).
-        a0 = _summon_duelist(step.get("to_who", "SELF"), "to_who", where)
-        s0 = _summon_s0(step, where)
+        if step.get("who") == "BOTH":
+            # PG39 (Dimension Fusion): one step, each duelist Special Summons its own banished monsters (controller first).
+            a0 = WHO_ENUM["BOTH"]
+            s0 = _summon_s0(step, where, from_who=WHO_ENUM["BOTH"])
+        else:
+            a0 = _summon_duelist(step.get("to_who", "SELF"), "to_who", where)
+            s0 = _summon_s0(step, where)
         if "pick" in step:
             # PG25 (Tribute Doll): the controller picks the hand card (from HAND, count 1). The generic pick bit (PICK_OPS) is in a1;
             # the zone mask ignores it (SummonZoneMaskOf).
@@ -6842,6 +6901,7 @@ def check_skeleton_sample() -> int:
     check_pg33_two_cards()
     check_pg37_four_cards()
     check_pg38_four_cards()
+    check_pg39_four_cards()
     check_pg35_call_of_the_mummy()
     check_pg36_attack_window()
     return 0
@@ -9222,6 +9282,84 @@ def render_registry_for_entry(entry: dict) -> str:
         return render_registry(tmp)
     finally:
         tmp.unlink(missing_ok=True)
+
+
+# PG39 (Dimension Fusion, Metamorphosis): the BANISHED source with who BOTH, the EXTRA_DECK source and the extra_level_rel tribute
+# candidate. Scapegoat and Call of the Haunted stay legacy (see documentation/card_streamlining/pregx_triage.json). Every rejected
+# shape raises with its fragment.
+PG39_RENDER_SAMPLES = [
+    (_pg25_entry(cardId="DIMENSION_FUSION", kind="SPELL", trigger="ACTIVATE",
+                 steps=[{"op": "SK_REQUIRE", "lp_min": 2000, "cost": True},
+                        {"op": "SK_CHANGE_LP", "who": "SELF", "amount": -2000, "cost": True},
+                        {"op": "SK_SPECIAL_SUMMON", "from": "BANISHED", "who": "BOTH", "count": "ALL",
+                         "filter": {"card_kind": "MONSTER"}}]),
+     "{ EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_BOTH, EFFECT_ZONE_BANISHED, EFFECT_COUNT_ALL, EFFECT_WHO_BOTH, "),
+    (_pg25_entry(cardId="METAMORPHOSIS", kind="SPELL", trigger="ACTIVATE",
+                 steps=[{"op": "SK_TRIBUTE", "count": 1, "pick": True, "cancel_ends_row": True,
+                         "filter": {"card_kind": "MONSTER",
+                                    "extra_level_rel": {"card_kind": "MONSTER", "color": "FUSION", "level_rel_last": 0}}},
+                        {"op": "SK_SPECIAL_SUMMON", "from": "EXTRA_DECK", "count": 1,
+                         "filter": {"card_kind": "MONSTER", "color": "FUSION", "level_rel_last": 0}}]),
+     "{ EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_EXTRA_DECK, 1, EFFECT_WHO_SELF, "),
+    (_pg25_entry(cardId="METAMORPHOSIS", kind="SPELL", trigger="ACTIVATE",
+                 steps=[{"op": "SK_TRIBUTE", "count": 1, "pick": True, "cancel_ends_row": True,
+                         "filter": {"card_kind": "MONSTER",
+                                    "extra_level_rel": {"card_kind": "MONSTER", "color": "FUSION", "level_rel_last": 0}}},
+                        {"op": "SK_SPECIAL_SUMMON", "from": "EXTRA_DECK", "count": 1,
+                         "filter": {"card_kind": "MONSTER", "color": "FUSION", "level_rel_last": 0}}]),
+     "EFFECT_STEP_CANCEL_ENDS_ROW"),
+]
+
+PG39_REJECTS = [
+    (_pg25_entry(steps=[{"op": "SK_SPECIAL_SUMMON", "from": "BANISHED", "who": "SELF", "count": "ALL",
+                         "filter": {"card_kind": "MONSTER"}}]), "who must be BOTH"),
+    (_pg25_entry(steps=[{"op": "SK_SPECIAL_SUMMON", "from": "DECK", "who": "BOTH", "count": 1,
+                         "filter": {"card_kind": "MONSTER"}}]), "who is only for SK_SPECIAL_SUMMON from BANISHED"),
+    (_pg25_entry(steps=[{"op": "SK_SPECIAL_SUMMON", "from": "BANISHED", "who": "BOTH", "from_who": "OPP", "count": 1,
+                         "filter": {"card_kind": "MONSTER"}}]), "who BOTH takes no from_who or to_who"),
+    (_pg25_entry(steps=[{"op": "SK_SPECIAL_SUMMON", "from": "BANISHED", "count": 1, "pick": True,
+                         "filter": {"card_kind": "MONSTER"}}]), "BANISHED takes no pick"),
+    (_pg25_entry(steps=[{"op": "SK_SPECIAL_SUMMON", "from": "BANISHED", "count": "ALL",
+                         "filter": {"card_kind": "MONSTER", "face_up_only": True}}]), "takes no zone filter keys"),
+    (_pg25_entry(steps=[{"op": "SK_SPECIAL_SUMMON", "from": ["HAND", "BANISHED"], "count": 1,
+                         "filter": {"card_kind": "MONSTER"}}]), "from 'BANISHED' is not one of"),
+    (_pg25_entry(steps=[{"op": "SK_SPECIAL_SUMMON", "from": "EXTRA_DECK", "count": 2,
+                         "filter": {"card_kind": "MONSTER"}}]), "EXTRA_DECK needs count 1"),
+    (_pg25_entry(steps=[{"op": "SK_TRIBUTE"}, {"op": "SK_SPECIAL_SUMMON", "from": "EXTRA_DECK", "count": 1, "from_who": "OPP",
+                         "filter": {"card_kind": "MONSTER", "level_rel_last": 0}}]), "EXTRA_DECK takes no from_who"),
+    (_pg25_entry(steps=[{"op": "SK_TRIBUTE"}, {"op": "SK_SPECIAL_SUMMON", "from": "BANISHED", "count": 1,
+                         "filter": {"card_kind": "MONSTER", "level_rel_last": 0}}]),
+     "level_rel_last is only for SK_SPECIAL_SUMMON from DECK or EXTRA_DECK"),
+    (_pg25_entry(steps=[{"op": "SK_SPECIAL_SUMMON", "from": "EXTRA_DECK", "count": 1,
+                         "filter": {"card_kind": "MONSTER", "level_rel_last": 0}}]),
+     "a level_rel_last summon needs the SK_TRIBUTE right before it"),
+    (_pg25_entry(steps=[{"op": "SK_SEARCH", "count": 1,
+                         "filter": {"card_kind": "MONSTER", "extra_level_rel": {"card_kind": "MONSTER", "level_rel_last": 0}}}]),
+     "extra_level_rel is only for SK_TRIBUTE"),
+    (_pg25_entry(steps=[{"op": "SK_TRIBUTE", "filter": {"card_kind": "MONSTER", "extra_level_rel": {"card_kind": "MONSTER"}}}]),
+     "extra_level_rel must be a filter object with level_rel_last"),
+    (_pg25_entry(steps=[{"op": "SK_TRIBUTE", "filter": {"card_kind": "MONSTER",
+                         "extra_level_rel": {"card_kind": "MONSTER", "level_rel_last": 0},
+                         "deck_level_rel": {"card_kind": "MONSTER", "level_rel_last": 0}}}]),
+     "extra_level_rel and deck_level_rel cannot be used together"),
+]
+
+
+def check_pg39_four_cards() -> None:
+    """PG39: the BANISHED and EXTRA_DECK summon sources, who BOTH and the extra_level_rel tribute render; every rejected shape raises."""
+    for entry, text in PG39_RENDER_SAMPLES:
+        rendered = render_scripts_table([entry], "in-memory PG39 render")
+        if text not in rendered:
+            raise SystemExit(f"PG39 {entry['cardId']} should render {text!r}")
+    for entry, fragment in PG39_REJECTS:
+        try:
+            render_scripts_table([entry], "in-memory PG39 rejection")
+        except SystemExit as exc:
+            if fragment not in str(exc):
+                raise SystemExit(f"PG39 {entry.get('steps', [{}])[0]}: message {exc} lacks {fragment!r}")
+            continue
+        raise SystemExit(f"PG39 {fragment!r} was accepted; it must be rejected")
+    print(f"PG39 two cards ok ({len(PG39_RENDER_SAMPLES)} renders, {len(PG39_REJECTS)} rejections)")
 
 
 def check_pg38_four_cards() -> None:

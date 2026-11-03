@@ -346,7 +346,8 @@ class CSourceTests(unittest.TestCase):
         gen = _read(GENERATOR)
         self.assertIn('a0 = _summon_duelist(step.get("to_who", "SELF"), "to_who", where)', gen)
         self.assertIn("s0 = _summon_s0(step, where)", gen)
-        self.assertIn('who = _summon_duelist(step.get("from_who", "SELF"), "from_who", where)', gen)
+        # PG39: _summon_s0 takes an explicit from_who (who BOTH); the key is read as before.
+        self.assertIn('who = from_who if from_who is not None else _summon_duelist(step.get("from_who", "SELF"), "from_who", where)', gen)
 
     def test_run_starts_with_the_battle_loser(self):
         effect = _read(EFFECT_C)

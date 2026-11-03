@@ -1065,11 +1065,11 @@
   },
   {
     "const": "DIMENSION_FUSION",
-    "status": "BLOCKED",
-    "batch": null,
-    "commit": null,
-    "missing": "SS_FROM_BANISHED: SK_SPECIAL_SUMMON from_who has no banished zone (HAND, DECK, GRAVEYARD only), and 'both players' needs a second summon from the other side.",
-    "deviation": null
+    "status": "CONVERTED",
+    "batch": "PG39",
+    "commit": "PG39",
+    "missing": null,
+    "deviation": "Each duelist's own banished monsters, in list order (the first banished is summoned first), up to the free monster zones; the controller's list first, then the opponent's, as one step (who BOTH). The LP cost is the Spell cost (waived by Spell Economics) and the activation needs 2000 LP, as the legacy. Archlord Kristya's global Special Summon lock and the removed-from-play zone switch are checked before the step, as the legacy did. Popup text is the approved text."
   },
   {
     "const": "DOUBLE_SPELL",
@@ -1225,11 +1225,11 @@
   },
   {
     "const": "METAMORPHOSIS",
-    "status": "BLOCKED",
-    "batch": null,
-    "commit": null,
-    "missing": "SS_FROM_EXTRA_DECK + RELATIVE_LEVEL_FILTER: Special Summon has no Extra Deck source, there is no Fusion-only filter, and the Level must equal the tributed monster's Level (tribute sets no LAST CARD).",
-    "deviation": null
+    "status": "CONVERTED",
+    "batch": "PG39",
+    "commit": "PG39",
+    "missing": null,
+    "deviation": "The Tribute is paid first (the cost), then the Fusion is chosen from the Extra Deck of the active deck. The legacy chose the Fusion before the Tribute, so a cancelled Fusion menu cost nothing; now the Fusion menu is mandatory once the Tribute is paid (a cancel asks again), and cancelling the Tribute cursor still ends the card with nothing paid. The legacy cursor offered any monster and a monster with no matching Fusion wasted the card; the cursor now offers only the monsters whose Level has an Extra Deck Fusion (extra_level_rel), the same gate as the legacy CanActivate. The Extra Deck is the active deck's list on either turn, as the legacy read it."
   },
   {
     "const": "MONSTER_GATE",
@@ -1361,10 +1361,10 @@
   },
   {
     "const": "SCAPEGOAT",
-    "status": "BLOCKED",
-    "batch": null,
+    "status": "DEFERRED",
+    "batch": "PG39",
     "commit": null,
-    "missing": "TOKEN_CANNOT_BE_TRIBUTED + TURN_SUMMON_LOCK: tokens have no cannot-be-Tributed flag and there is no until-end-of-turn summon lock. The Sheep token is also missing (legacy uses MOON_TOKEN).",
+    "missing": "Not converted (PG39, kept as legacy). The approved text summons four Sheep Tokens (Beast/EARTH/Level 1/ATK 0/DEF 0). There is no Sheep token card in the card data (the Sheep cards are Mystical Sheep #1 and #2), and the legacy summons MOON_TOKEN (a Fairy/LIGHT Moon Token), so a skeleton token would summon the wrong monster. A new token card is a card-data change, outside this task. The cannot-be-Tributed token flag and the end-of-turn summon lock (a new RULE for 'you cannot Summon other monsters') are also missing.",
     "deviation": null
   },
   {
@@ -1561,10 +1561,10 @@
   },
   {
     "const": "CALL_OF_THE_HAUNTED",
-    "status": "BLOCKED",
-    "batch": null,
+    "status": "DEFERRED",
+    "batch": "PG39",
     "commit": null,
-    "missing": "TRAP_ON_MONSTER_ACTION: no trap window for an opponent monster's effect activation (TRAP_ON_ATTACK opens only on attack declarations); also SK_SPECIAL_SUMMON_POSITION: SK_SPECIAL_SUMMON has no Attack Position key.",
+    "missing": "Not converted (PG39, kept as legacy). The legacy is an automatic activation at the opponent's turn start (continuous_trap_turn_start.c, duel_main_hooks.c): it revives the Graveyard monster, destroys the trap, and links the monster through NoteCallOfTheHauntedRevivedMonster; the AI attack hooks (resimulate, attack toll, direct-attack redirect in ai_attack_hooks.c and embodiment_of_apophis_hooks.c) depend on that. The approved text is a continuous trap activated by targeting a Graveyard monster, with a leave-field link and a destroyed-monster link. Its activation would be a manual Trap (TRAP_MANUAL_ACTIVATE, whose AI support is pending, TMA2), so the AI would lose the card's use. Legacy stays.",
     "deviation": null
   },
   {

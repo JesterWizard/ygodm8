@@ -408,3 +408,10 @@ static const u8 sShot_Title_PG38CedLockControl[] APPEND_RODATA = "PG38 CED lock 
 static const u8 sShot_Title_PG38GilasaurusAiPrompt[] APPEND_RODATA = "PG38 Gilasaurus: the AI summons, the player is asked";
 
 static const u8 sShot_Title_PG38GyProbeMezuki[] APPEND_RODATA = "PG38 GY ignition probe: Mezuki";
+
+static const u8 sShot_Title_PG39DfYes[] APPEND_RODATA = "PG39 Dimension Fusion: both sides summon";
+static const u8 sShot_Title_PG39DfControl[] APPEND_RODATA = "PG39 DF control: Pot of Greed, no summons";
+static const u8 sShot_Title_PG39DfLowLp[] APPEND_RODATA = "PG39 DF LP gate: 1500 LP refused";
+static const u8 sShot_Title_PG39MetaYes[] APPEND_RODATA = "PG39 Metamorphosis: Barox -> Flame Swordsman";
+static const u8 sShot_Title_PG39MetaControl[] APPEND_RODATA = "PG39 Meta control: Pot of Greed, no tribute";
+static const u8 sShot_Title_PG39MetaNoLevel[] APPEND_RODATA = "PG39 Meta no Level 4 Fusion: refused";

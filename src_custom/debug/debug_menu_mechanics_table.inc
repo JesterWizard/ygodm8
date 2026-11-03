@@ -621,3 +621,16 @@
 
   MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG38GyProbeMezuki, DUELIST_TRISTAN_092,
                            sShot_Title_PG38GyProbeMezuki, NULL, NULL, CARD_NONE)
+
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG39DfYes, DUELIST_TRISTAN_092,
+                           sShot_Title_PG39DfYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG39DfControl, DUELIST_TRISTAN_092,
+                           sShot_Title_PG39DfControl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG39DfLowLp, DUELIST_TRISTAN_092,
+                           sShot_Title_PG39DfLowLp, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG39MetaYes, DUELIST_TRISTAN_092,
+                           sShot_Title_PG39MetaYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG39MetaControl, DUELIST_TRISTAN_092,
+                           sShot_Title_PG39MetaControl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG39MetaNoLevel, DUELIST_TRISTAN_092,
+                           sShot_Title_PG39MetaNoLevel, NULL, NULL, CARD_NONE)
