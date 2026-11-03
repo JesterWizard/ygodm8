@@ -3,6 +3,7 @@
 #include "duel.h"
 #include "duel_helpers.h"
 #include "effect.h"
+#include "effect_battle_phase.h"
 #include "effect_events.h"
 #include "effect_name_lock.h"
 #include "effect_scripts.h"
@@ -489,6 +490,25 @@ u8 EffectCond_SkelBattleDestroys(struct EffectCtx *ctx)
   return SkelTargetGate(ctx);
 }
 
+/* PG28 (Vampire Baby): ON_END_OF_BATTLE_PHASE. The turn duelist (the event's controller) has a remembered battle kill, and this card
+ * is a face-up monster of that side. The kill is the one a Vampire Baby of that duelist set (EffectBattlePhase_RememberKill). */
+u8 EffectCond_SkelEndOfBattlePhase(struct EffectCtx *ctx)
+{
+  const struct EffectEvent *ev = ctx->event;
+  u16 owner = ctx->effect != NULL ? ctx->effect->cardId : CARD_NONE;
+  struct DuelCard *zone;
+
+  if (ev == NULL || ev->type != EFFECT_EVENT_ON_END_OF_BATTLE_PHASE || owner == CARD_NONE || ev->controller > DUEL_OPPONENT)
+    return FALSE;
+  if (EffectBattlePhase_RememberedKill(ev->controller) == CARD_NONE)
+    return FALSE;
+  zone = FaceUpOwnerOnSide(owner, ACTIVE_DUELIST_MONSTER_ROW, ACTIVE_DUELIST_BACKROW, ctx->copyIndex);
+  if (zone == NULL || !EffectZone_IsFaceUpForEffects(zone))
+    return FALSE;
+  ctx->zone = zone;
+  return SkelTargetGate(ctx);
+}
+
 /* summonMode bits of an ON_BATTLED row (generator BATTLED_ROW_BITS): the event's flags the row needs. */
 #define BATTLED_ROW_SELF_ATTACKED    0x01 /* "self_attacked": this monster was the attacked one */
 #define BATTLED_ROW_SELF_DEFENSE     0x02 /* "self_defense": this monster was in Defense Position at the battle */
@@ -944,6 +964,24 @@ u8 EffectCond_SkelTrapOppDraw(struct EffectCtx *ctx)
   if (ev == NULL || ctx->effect == NULL || ev->type != EFFECT_EVENT_ON_DRAW || ev->controller > DUEL_OPPONENT)
     return FALSE;
   if (ev->flags & EFFECT_EVENT_DRAW_IN_DRAW_PHASE)
+    return FALSE;
+  zone = TrapDrawZone(ctx, OtherFixedDuelist(ev->controller));
+  if (zone == NULL)
+    return FALSE;
+  ctx->zone = zone;
+  return EffectCond_SkeletonGate(ctx);
+}
+
+/* TRAP_ON_OPP_DRAW with "normal_draw" (PG28, Drop Off): the opponent's Draw Phase normal draw (EFFECT_EVENT_DRAW_IN_DRAW_PHASE),
+ * and the event names the drawn card (ev->cardId, its hand zone). A draw by an effect in that phase does not count. */
+u8 EffectCond_SkelTrapOppNormalDraw(struct EffectCtx *ctx)
+{
+  const struct EffectEvent *ev = ctx->event;
+  struct DuelCard *zone;
+
+  if (ev == NULL || ctx->effect == NULL || ev->type != EFFECT_EVENT_ON_DRAW || ev->controller > DUEL_OPPONENT)
+    return FALSE;
+  if (!(ev->flags & EFFECT_EVENT_DRAW_IN_DRAW_PHASE) || ev->cardId == CARD_NONE)
     return FALSE;
   zone = TrapDrawZone(ctx, OtherFixedDuelist(ev->controller));
   if (zone == NULL)

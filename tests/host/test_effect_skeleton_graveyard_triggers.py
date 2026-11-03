@@ -91,7 +91,7 @@ class Part2CSide(unittest.TestCase):
         effect_h = _read(EFFECT_H)
         self.assertRegex(effect_h, r"struct EffectCtx \{[^}]*u8 gyFixed;\s*u8 gyIndex;")
         skeleton_h = _read(SKELETON_H)
-        self.assertRegex(skeleton_h, r"struct EffectRunCtx \{[\s\S]*?u8 gyFixed;\s*u8 gyIndex;[\s\S]*?u8 summonFixed;[\s\S]*?u8 \*die;\s*\};")
+        self.assertRegex(skeleton_h, r"struct EffectRunCtx \{[\s\S]*?u8 gyFixed;\s*u8 gyIndex;[\s\S]*?u8 summonFixed;[\s\S]*?u8 \*die;[\s\S]*?\};")
 
     def test_init_helpers_set_0xff(self):
         text = _read(EFFECT_C)

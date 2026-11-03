@@ -91,6 +91,7 @@ APPROVED_OPTIONAL_ROWS = (
     ("THE_LEGENDARY_EXODIA_INCARNATE", "ON_END_PHASE"),
     ("THE_THING_IN_THE_CRATER", "ON_DESTROYED"),
     ("ULTIMATE_ANCIENT_GEAR_GOLEM", "ON_DESTROYED"),
+    ("VAMPIRE_BABY", "ON_END_OF_BATTLE_PHASE"),
     ("WATAPON", "ON_ADDED_TO_HAND_FROM_DECK"),
 )
 
@@ -114,7 +115,7 @@ class OptionalTriggerRowTests(unittest.TestCase):
 
     def test_frozen_list_is_sorted_and_unique(self):
         self.assertEqual(list(APPROVED_OPTIONAL_ROWS), sorted(set(APPROVED_OPTIONAL_ROWS)))
-        self.assertEqual(len(APPROVED_OPTIONAL_ROWS), 72)  # 68 + Ghost Knight of Jackal and Goyo Guardian (PG7); + Watapon (PG18); + Spirit of the Pot of Greed (PG24)
+        self.assertEqual(len(APPROVED_OPTIONAL_ROWS), 73)  # 68 + Ghost Knight of Jackal and Goyo Guardian (PG7); + Watapon (PG18); + Spirit of the Pot of Greed (PG24); + Vampire Baby (PG28)
 
     def test_optional_rows_equal_the_approved_list(self):
         self.assertEqual(_optional_pairs(self.scripts), list(APPROVED_OPTIONAL_ROWS))

@@ -360,3 +360,20 @@
                            sShot_Title_PG26MonsterRecovery, NULL, NULL, CARD_NONE)
   MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG26MystikWok, DUELIST_TRISTAN_092,
                            sShot_Title_PG26MystikWok, NULL, NULL, CARD_NONE)
+
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG28DropOff, DUELIST_TRISTAN_092,
+                           sShot_Title_PG28DropOff, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG28DropOffControl, DUELIST_TRISTAN_092,
+                           sShot_Title_PG28DropOffControl, NULL, NULL, CARD_NONE)
+
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG28Reasoning, DUELIST_TRISTAN_092,
+                           sShot_Title_PG28Reasoning, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG28ReasoningAiActs, DUELIST_TRISTAN_092,
+                           sShot_Title_PG28ReasoningAiActs, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG28ReasoningAiActsDM, DUELIST_TRISTAN_092,
+                           sShot_Title_PG28ReasoningAiActsDM, NULL, NULL, CARD_NONE)
+
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG28VampireBaby, DUELIST_TRISTAN_092,
+                           sShot_Title_PG28VampireBaby, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG28VampireBabyControl, DUELIST_TRISTAN_092,
+                           sShot_Title_PG28VampireBabyControl, NULL, NULL, CARD_NONE)

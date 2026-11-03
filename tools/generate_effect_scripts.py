@@ -127,6 +127,8 @@ OP_ENUM = {
     "SK_TIMED_LOCK": "EFFECT_SCRIPT_SK_TIMED_LOCK",
     "SK_EXCAVATE_UNTIL": "EFFECT_SCRIPT_SK_EXCAVATE_UNTIL",
     "SK_SET_LP": "EFFECT_SCRIPT_SK_SET_LP",
+    "SK_DECLARE_LEVEL": "EFFECT_SCRIPT_SK_DECLARE_LEVEL",
+    "SK_NOTE_BATTLE_KILL": "EFFECT_SCRIPT_SK_NOTE_BATTLE_KILL",
 }
 
 # Legacy ops take only these step keys; skeleton ops take the keys in SKELETON_SPECS.
@@ -357,7 +359,9 @@ SKELETON_SPECS = {
     # exact (who SELF, numeric count): see EXACT_OPS.
     # all (PG20, Card Destruction and Royal Tribute): every hand card matching filter (the card_kind of the filter, or none),
     # instead of a count (see _discard_all_args). count is required unless all is set.
-    "SK_DISCARD": {"keys": {"who", "count", "pick", "picker", "exact", "all", "filter"}, "required": {"who"}, "filter": True},
+    # event_card (PG28, Drop Off): the card the trigger's event names (the drawn card, TRAP_ON_OPP_DRAW with normal_draw), discarded
+    # from the drawing duelist's hand (who OPP). Count is implied 1 and no filter, pick, picker, exact or all.
+    "SK_DISCARD": {"keys": {"who", "count", "pick", "picker", "exact", "all", "filter", "event_card"}, "required": {"who"}, "filter": True},
     "SK_DESTROY": {"keys": {"who", "zone", "count", "filter", "pick", "this_card"},
                    "required": {"who", "zone", "count"},
                    "zones": {"MONSTERS", "SPELL_TRAP", "FIELD"}, "filter": True},
@@ -395,7 +399,7 @@ SKELETON_SPECS = {
     # position (ATTACK default, DEFENSE, FACE_DOWN_DEFENSE): the high byte of s0 (see _summon_s0).
     # event_card (PG7): ON_BATTLE_DESTROYS only; summons the battle-destroyed monster (the event's card, from the loser's GY,
     # from_who OPP) and takes no count or filter. See _event_card_check and effect_skeleton_ops.c SpecialSummonEventCard.
-    "SK_SPECIAL_SUMMON": {"keys": {"from", "count", "filter", "from_who", "to_who", "position", "event_card", "pick"},
+    "SK_SPECIAL_SUMMON": {"keys": {"from", "count", "filter", "from_who", "to_who", "position", "event_card", "remembered", "pick"},
                           "required": {"from", "count"},
                           "from": {"HAND", "DECK", "GRAVEYARD"}, "filter": True},
     # Self modes (2, 3) target the owning card only: who/count are not allowed there.
@@ -470,7 +474,14 @@ SKELETON_SPECS = {
     # filter (face-up, switchable monsters), until (PERMANENT default, or END_OF_TURN: back at the End Phase). Not in PERMANENT.
     "SK_TAKE_CONTROL": {"keys": {"who", "count", "pick", "filter", "until", "direct_attack"}, "required": set(), "filter": True},
     # PG25 (Magical Merchant, Monster Gate): excavate the top of the Deck until a card matches; "dest" HAND or SUMMON.
+    # dest: HAND, SUMMON, or SUMMON_UNLESS_DECLARED (PG28, Reasoning: the match goes to the GY when its Level is the declared one, and
+    # needs an SK_DECLARE_LEVEL earlier in the same entry; see _check_declared_before_excavate).
     "SK_EXCAVATE_UNTIL": {"keys": {"who", "filter", "dest"}, "required": {"filter", "dest"}, "filter": True},
+    # PG28 (Reasoning): who OPP only, no other keys. The declared Level is read by the SK_EXCAVATE_UNTIL SUMMON_UNLESS_DECLARED step.
+    "SK_DECLARE_LEVEL": {"keys": {"who"}, "required": {"who"}, "filter": False},
+    # PG28 (Vampire Baby): ON_BATTLE_DESTROYS only, no keys. Remembers the event's card (the battle-destroyed monster) for the
+    # controller's Battle Phase end (SK_SPECIAL_SUMMON "remembered" in an ON_END_OF_BATTLE_PHASE entry).
+    "SK_NOTE_BATTLE_KILL": {"keys": set(), "required": set(), "filter": False},
     # Swap control of one of mine with one of theirs (encoded by _swap_control_args): mine (SELF, the owning card, or PICK, a
     # face-up monster the human picks; PICK needs pick), pick (the opponent's monster), filter (on that monster). Not in PERMANENT.
     "SK_SWAP_CONTROL": {"keys": {"mine", "pick", "filter"}, "required": {"mine"}, "filter": True},
@@ -624,6 +635,10 @@ TRIGGER_SPECS = {
     # (the row acts on it there, so no zone is set; the duelist is the event's fixed duelist).
     # PG23 (ON_BATTLED): a monster that is still on the field after a monster-against-monster battle (after damage calculation).
     # The row's summonMode bits (BATTLED_KEY_BITS) narrow it; the other monster is the event card ("target": "EVENT").
+    # PG28 (Vampire Baby): the turn duelist's Battle Phase ended (EFFECT_EVENT_ON_END_OF_BATTLE_PHASE, duel_main_hooks.c). The guard
+    # takes a face-up monster of that side whose controller has a remembered battle kill (EffectCond_SkelEndOfBattlePhase).
+    "ON_END_OF_BATTLE_PHASE": TriggerSpec("MANIFEST", None, (("TRIGGER", "ON_END_OF_BATTLE_PHASE"),),
+                                          "EffectCond_SkelEndOfBattlePhase", False),
     "ON_BATTLED": TriggerSpec("MANIFEST", None, (("TRIGGER", "ON_BATTLED"),),
                               "EffectCond_SkelBattled", False),
     "ON_ADDED_TO_HAND_FROM_DECK": TriggerSpec("MANIFEST", None, (("TRIGGER", "ON_ADDED_FROM_DECK"),),
@@ -723,7 +738,7 @@ LP_WHO_VALUES = ("SELF", "OPP")
 
 # Monster event triggers: the card must be a monster (not a Spell or Trap card).
 MONSTER_EVENT_TRIGGERS = frozenset({"ON_ANY_SPELL", "ON_BATTLE_DESTROYS", "ON_BATTLE_DAMAGE", "ON_OPP_SUMMON",
-                                    "ON_ATTACK_DECLARED", "ON_ATTACKED", "ON_FLIP", "ON_BATTLED"})
+                                    "ON_ATTACK_DECLARED", "ON_ATTACKED", "ON_FLIP", "ON_BATTLED", "ON_END_OF_BATTLE_PHASE"})
 # ON_BATTLED row conditions (PG23): each key is a summonMode bit of the row, read by EffectCond_SkelBattled (effect_skeleton_triggers.c).
 # The event's flags are EFFECT_EVENT_BATTLED_* (include/effect_events.h); the bit values are BATTLED_ROW_* in effect_skeleton_triggers.c.
 BATTLED_KEY_BITS = {"self_attacked": 0x01, "self_defense": 0x02, "opp_not_destroyed": 0x04, "opp_atk_lt_self_def": 0x08}
@@ -740,6 +755,8 @@ TRAP_EVENT_TRIGGERS = frozenset({"TRAP_ON_OPP_TURN_START", "TRAP_ON_MY_STANDBY",
 # face-up and keeps it, stays_on_field), "FACE_UP" for a face-up copy only (the reaction). A trigger may appear twice on one card
 # only with the two copies, and the FACE_UP entry must come first (check_draw_copies).
 DRAW_TRAP_TRIGGERS = frozenset({"TRAP_ON_OPP_DRAW", "TRAP_ON_MY_DRAW"})
+# PG28 (Drop Off): TRAP_ON_OPP_DRAW with "normal_draw": true runs only for the opponent's Draw Phase normal draw.
+DROP_OFF_NORMAL_DRAW_CONDITION = "EffectCond_SkelTrapOppNormalDraw"
 COPY_VALUES = {"SET": "EFFECT_FLAG_SET_COPY_ONLY", "FACE_UP": "EFFECT_FLAG_FACE_UP_COPY_ONLY"}
 # Trigger rows that take "event_filter": the card the event names must match it (the script's eventFilter).
 EVENT_FILTER_TRIGGERS = frozenset({"TRAP_ON_CARD_SENT_TO_GY", "ON_ATTACK_DECLARED", "ON_ANY_SPELL"})
@@ -761,7 +778,7 @@ GY_TRIGGERS = frozenset({"GY_STANDBY", "GY_END_PHASE"})
 GATED_TRIGGERS = frozenset({"ON_SUMMON", "ON_FLIP", "ON_STANDBY", "ON_END_PHASE", "ON_BATTLE_DESTROYS", "ON_BATTLE_DAMAGE",
                             "ON_ANY_SPELL", "ON_OPP_SUMMON", "ON_MY_SUMMON", "ON_OPP_ACTIVATE", "ON_DESTROYED",
                             "ON_BATTLE_DESTROYED", "ON_ATTACK_DECLARED", "ON_ATTACKED", "ON_LP_GAIN", "ON_EFFECT_DAMAGE", "ON_BATTLED",
-                            "ON_SENT_TO_GY", "ON_ADDED_TO_HAND_FROM_DECK"}) | GY_TRIGGERS
+                            "ON_SENT_TO_GY", "ON_ADDED_TO_HAND_FROM_DECK", "ON_END_OF_BATTLE_PHASE"}) | GY_TRIGGERS
 REQUIRE_TRIGGERS = REQUIRE_TRIGGERS | GATED_TRIGGERS
 
 # Trigger rows that carry a trap-window flag. The window check (Effect_TrapAttackWindowShouldActivate) reads
@@ -806,7 +823,7 @@ TRIGGER_ONLY_KEYS = frozenset({"trigger", "opt", "optional", "show_text", "stays
                                "event_filter", "timing", "while", "summon_mode", "who", "from", "cause",
                                "tributes", "tributed_filter", "copy", "tributes_min", "summon_from",
                                "turn", "battle_position", "self_attacked", "self_defense", "opp_not_destroyed",
-                               "opp_atk_lt_self_def", "flip_summon", "decider"})
+                               "opp_atk_lt_self_def", "flip_summon", "decider", "normal_draw"})
 
 # "summon_mode" (ON_SUMMON and ON_OPP_SUMMON only): the row fires only for a summon of that mode. Each value is an
 # EFFECT_SUMMON_* bit (include/effect_events.h); ev.flags holds the bits of the summon. A row with no key fires for any summon.
@@ -1963,6 +1980,44 @@ def _event_card_check(step: dict, trigger: Optional[str], where: str) -> None:
                          f"{step.get('from_who')!r}")
 
 
+# PG28 (Drop Off): SK_DISCARD "event_card": true discards the card the event names (the drawn card of a normal draw), from the
+# drawing duelist's hand. a1 bit (effect_skeleton.h EFFECT_DISCARD_EVENT_CARD). Only in a TRAP_ON_OPP_DRAW entry with normal_draw.
+DISCARD_EVENT_CARD_A1 = "EFFECT_DISCARD_EVENT_CARD"
+
+
+def _discard_event_card_check(step: dict, trigger: Optional[str], where: str) -> None:
+    if step["event_card"] is not True:
+        raise SystemExit(f"{where}: event_card must be true, got {step['event_card']!r}")
+    if trigger != "TRAP_ON_OPP_DRAW":
+        raise SystemExit(f"{where}: event_card needs trigger TRAP_ON_OPP_DRAW, got {trigger!r}")
+    if step.get("who") != "OPP":
+        raise SystemExit(f"{where}: event_card needs who OPP (the drawing duelist), got {step.get('who')!r}")
+    if "count" in step:
+        raise SystemExit(f"{where}: event_card is exclusive with count (the drawn card is the one card)")
+    if "filter" in step or "pick" in step or "picker" in step or "exact" in step or "all" in step:
+        raise SystemExit(f"{where}: event_card is exclusive with filter, pick, picker, exact and all")
+
+
+# PG28 (Vampire Baby): SK_SPECIAL_SUMMON "remembered": the card the controller's Vampire Baby remembered (SK_NOTE_BATTLE_KILL), from
+# the other duelist's Graveyard. Only in an ON_END_OF_BATTLE_PHASE entry; exclusive with count, filter, pick and event_card.
+REMEMBERED_KILL_A2 = "EFFECT_COUNT_REMEMBERED_KILL"
+
+
+def _remembered_kill_check(step: dict, trigger: Optional[str], where: str) -> None:
+    if step["remembered"] is not True:
+        raise SystemExit(f"{where}: remembered must be true, got {step['remembered']!r}")
+    if trigger != "ON_END_OF_BATTLE_PHASE":
+        raise SystemExit(f"{where}: remembered needs trigger ON_END_OF_BATTLE_PHASE, got {trigger!r}")
+    if step.get("from") != "GRAVEYARD":
+        raise SystemExit(f"{where}: remembered needs from GRAVEYARD, got {step.get('from')!r}")
+    if step.get("from_who") != "OPP":
+        raise SystemExit(f"{where}: remembered needs from_who OPP (the battle loser's Graveyard), got {step.get('from_who')!r}")
+    if "count" in step:
+        raise SystemExit(f"{where}: remembered is exclusive with count")
+    if "filter" in step or "pick" in step or "event_card" in step:
+        raise SystemExit(f"{where}: remembered is exclusive with filter, pick and event_card")
+
+
 # SK_TRIBUTE "count": how many monsters are sent (1..TRIBUTE_COUNT_MAX, default 1). Encoded in a2 (the runtime reads it there).
 TRIBUTE_COUNT_MAX = 5
 
@@ -2321,9 +2376,10 @@ def _excavate_args(step: dict, card_id: str, filters: FilterTable) -> tuple[str,
         raise SystemExit(f"{where}: missing keys {sorted(missing)}")
     if step.get("who", "SELF") != "SELF":
         raise SystemExit(f"{where}: who {step.get('who')!r} is not SELF (the controller's Deck)")
-    dest = {"HAND": "EFFECT_EXCAVATE_HAND", "SUMMON": "EFFECT_EXCAVATE_SUMMON"}.get(step["dest"])
+    dest = {"HAND": "EFFECT_EXCAVATE_HAND", "SUMMON": "EFFECT_EXCAVATE_SUMMON",
+            "SUMMON_UNLESS_DECLARED": "EFFECT_EXCAVATE_SUMMON_UNLESS_DECLARED"}.get(step["dest"])
     if dest is None:
-        raise SystemExit(f"{where}: dest {step['dest']!r} is not HAND or SUMMON")
+        raise SystemExit(f"{where}: dest {step['dest']!r} is not HAND, SUMMON or SUMMON_UNLESS_DECLARED")
     return "EFFECT_WHO_SELF", dest, "0", "0", str(filters.index_for(step["filter"], card_id))
 
 
@@ -2648,10 +2704,18 @@ def _skeleton_args(step: dict, card_id: str, filters: FilterTable,
     if op == "SK_SPECIAL_SUMMON" and "event_card" in step:
         _event_card_check(step, trigger, where)
         required.discard("count")
+    if op == "SK_SPECIAL_SUMMON" and "remembered" in step:
+        _remembered_kill_check(step, trigger, where)
+        required.discard("count")
+    if op == "SK_NOTE_BATTLE_KILL" and trigger != "ON_BATTLE_DESTROYS":
+        raise SystemExit(f"{where}: SK_NOTE_BATTLE_KILL needs trigger ON_BATTLE_DESTROYS, got {trigger!r}")
+    if op == "SK_DISCARD" and "event_card" in step:
+        _discard_event_card_check(step, trigger, where)
+        required.discard("count")
     missing = required - set(step)
     if op == "SK_RETURN_TO_DECK" and "count" not in step and "all" not in step:
         missing.add("count")
-    if op == "SK_DISCARD" and "count" not in step and "all" not in step:
+    if op == "SK_DISCARD" and "count" not in step and "all" not in step and "event_card" not in step:
         missing.add("count")
     if missing:
         raise SystemExit(f"{where}: missing keys {sorted(missing)}")
@@ -2707,6 +2771,9 @@ def _skeleton_args(step: dict, card_id: str, filters: FilterTable,
             a2 = DRAW_PRIOR_C
         else:
             a2 = _count_value(step["count"], where)
+    if op == "SK_DISCARD" and "event_card" in step:
+        a1 = DISCARD_EVENT_CARD_A1
+        a2 = "1"
     if op == "SK_DISCARD" and "all" in step:
         a2 = _discard_all_args(step, card_id, where_op=f"scripts ({card_id}) {op}")
     if op == "SK_DISCARD" and "filter" in step and "all" not in step:
@@ -2786,6 +2853,9 @@ def _skeleton_args(step: dict, card_id: str, filters: FilterTable,
         if step.get("event_card") is True:
             # The count slot holds the event_card marker (EFFECT_COUNT_EVENT_CARD); a count is never 0.
             a2 = "EFFECT_COUNT_EVENT_CARD"
+        if step.get("remembered") is True:
+            # PG28 (Vampire Baby): the count slot holds the remembered-kill marker (EFFECT_COUNT_REMEMBERED_KILL).
+            a2 = REMEMBERED_KILL_A2
     _pg25_filter_context(step, op, card_id, where)
     if op == "SK_CHANGE_LP" and step["amount"] == 0:
         raise SystemExit(f"{where}: amount must be non-zero")
@@ -2890,9 +2960,24 @@ def _check_cost_steps(card_id: str, steps: list[dict], trigger: Optional[str]) -
             raise SystemExit(f"{where}: cost is only for SK_CHANGE_LP and SK_REQUIRE, not {op!r}")
 
 
+def _check_declared_before_excavate(card_id: str, steps: list[dict]) -> None:
+    """PG28 (Reasoning): SK_EXCAVATE_UNTIL dest SUMMON_UNLESS_DECLARED reads the Level an earlier SK_DECLARE_LEVEL of the same entry
+    declared; an SK_DECLARE_LEVEL is needed before it, and the declaration takes who OPP only."""
+    declared = False
+    for step in steps:
+        op = step.get("op")
+        if op == "SK_DECLARE_LEVEL":
+            if step.get("who") != "OPP":
+                raise SystemExit(f"scripts ({card_id}) SK_DECLARE_LEVEL: who must be OPP, got {step.get('who')!r}")
+            declared = True
+        elif op == "SK_EXCAVATE_UNTIL" and step.get("dest") == "SUMMON_UNLESS_DECLARED" and not declared:
+            raise SystemExit(f"scripts ({card_id}) SK_EXCAVATE_UNTIL: dest SUMMON_UNLESS_DECLARED needs an earlier SK_DECLARE_LEVEL")
+
+
 def emit_steps(card_id: str, symbol: str, steps: list[dict], filters: FilterTable,
                trigger: Optional[str] = None) -> str:
     _check_cost_steps(card_id, steps, trigger)
+    _check_declared_before_excavate(card_id, steps)
     lines = [
         f"static const struct EffectScriptStep {symbol}[] "
         f"__attribute__((section(\".text\"))) = {{"
@@ -3241,8 +3326,10 @@ def _expand_trigger_entry(s: dict, where: str) -> dict:
         if s.get("copy") not in COPY_VALUES:
             raise SystemExit(f"{where}: trigger {trigger} needs copy SET or FACE_UP (which copy of the trap runs the row), "
                              f"got {s.get('copy')!r}")
-        if not s.get("stays_on_field", False):
-            raise SystemExit(f"{where}: trigger {trigger} needs stays_on_field true (the trap stays face-up after a draw)")
+        # PG28 (Drop Off): a SET copy may leave the field after its one run (no stays_on_field): the Set trap is the one-shot.
+        if not s.get("stays_on_field", False) and s.get("copy") != "SET":
+            raise SystemExit(f"{where}: trigger {trigger} needs stays_on_field true (the trap stays face-up after a draw), "
+                             f"or copy SET (a Set trap that leaves the field after its run)")
     if trigger == "TRAP_ON_MY_STANDBY" and not s.get("stays_on_field", False):
         raise SystemExit(f"{where}: TRAP_ON_MY_STANDBY needs stays_on_field true (it fires only while the "
                          f"trap is face-up)")
@@ -3258,6 +3345,10 @@ def _expand_trigger_entry(s: dict, where: str) -> dict:
         if s["summon_mode"] not in SUMMON_MODE_BITS:
             raise SystemExit(f"{where}: summon_mode must be one of {sorted(SUMMON_MODE_BITS)}, got "
                              f"{s['summon_mode']!r}")
+    if "normal_draw" in s:
+        # PG28 (Drop Off): the opponent's Draw Phase normal draw only (the Draw Phase draw, not an effect's draw in that phase).
+        if trigger != "TRAP_ON_OPP_DRAW" or s["normal_draw"] is not True:
+            raise SystemExit(f"{where}: normal_draw (true) is only for trigger TRAP_ON_OPP_DRAW, got {trigger!r}")
     if "flip_summon" in s:
         if trigger != "ON_FLIP" or s["flip_summon"] is not True:
             raise SystemExit(f"{where}: flip_summon (true) is only for trigger ON_FLIP, got {trigger!r}")
@@ -3450,6 +3541,7 @@ def _expand_trigger_entry(s: dict, where: str) -> dict:
         "_fires": bool(s.get("fires_without_target", False)),
         "_optional": bool(s.get("optional", False)),
         "_copy": s.get("copy"),
+        "_normal_draw": bool(s.get("normal_draw", False)),
         "_after": s.get("timing") == "AFTER_DAMAGE",
         "_opt": (bool(s.get("opt", spec.opt)) if trigger in OPT_OVERRIDABLE_TRIGGERS
                  else bool(s.get("opt", False)) or spec.opt),
@@ -3991,6 +4083,8 @@ def _script_rows(
                 flag_list.append("EFFECT_FLAG_PER_COPY")
             flags = " | ".join(flag_list) or "EFFECT_FLAG_NONE"
             condition = spec.condition
+            if s.get("_normal_draw"):
+                condition = DROP_OFF_NORMAL_DRAW_CONDITION
             if trigger in LP_WHO_TRIGGERS:
                 condition += "Self" if s["_who"] == "SELF" else "Opp"
             if trigger == "ON_END_PHASE" and s.get("_turn") == TURN_BOTH:
@@ -4495,6 +4589,9 @@ SKELETON_SAMPLE_SCRIPT = {
 
 # One in-memory trigger entry per trigger (card ids are real; nothing is written to disk).
 SKELETON_TRIGGER_SAMPLES = [
+    # PG28 (Vampire Baby): the Battle Phase end row that summons the remembered battle kill (the note row is ON_BATTLE_DESTROYS).
+    {"cardId": "VAMPIRE_BABY", "trigger": "ON_END_OF_BATTLE_PHASE", "optional": True,
+     "steps": [{"op": "SK_SPECIAL_SUMMON", "from": "GRAVEYARD", "from_who": "OPP", "remembered": True}]},
     {"cardId": "THE_WHITE_STONE_OF_LEGEND", "trigger": "ON_SENT_TO_GY", "from": ["FIELD", "HAND"], "cause": "EFFECT",
      "steps": [{"op": "SK_SEARCH", "count": 1, "filter": {"card_id": "BLUE_EYES_WHITE_DRAGON"}}]},
     # PG18 (Watapon): a hand row for the card added from its owner's Deck by a card effect (EFFECT_EVENT_ON_ADDED_FROM_DECK).
@@ -5645,6 +5742,7 @@ MONSTER_EVENT_ROW_WANT = {
     "ON_MY_SUMMON": ("EFFECT_EVENT_ON_SUMMON", True),
     "ON_ADDED_TO_HAND_FROM_DECK": ("EFFECT_EVENT_ON_ADDED_FROM_DECK", False),
     "ON_BATTLED": ("EFFECT_EVENT_ON_BATTLED", False),
+    "ON_END_OF_BATTLE_PHASE": ("EFFECT_EVENT_ON_END_OF_BATTLE_PHASE", False),
 }
 
 
@@ -6080,6 +6178,8 @@ def check_skeleton_sample() -> int:
         text += render_scripts_table([pg25_entry], "in-memory PG25 render sample")
     for pg26_entry, _ in PG26_RENDER_SAMPLES:
         text += render_scripts_table([pg26_entry], "in-memory PG26 render sample")
+    for pg28_entry, _ in PG28_RENDER_SAMPLES:
+        text += render_scripts_table([pg28_entry], "in-memory PG28 render sample")
     missing = [c for c in OP_ENUM.values() if c.startswith("EFFECT_SCRIPT_SK_")
                and c not in text]
     if missing:
@@ -6154,6 +6254,7 @@ def check_skeleton_sample() -> int:
     check_pg21_dice_locks()
     check_pg25_excavate_control()
     check_pg26_five_cards()
+    check_pg28_drop_off_reasoning()
     return 0
 
 
@@ -7888,7 +7989,7 @@ PG25_REJECTS = [
     (_pg25_entry(steps=[{"op": "SK_EXCAVATE_UNTIL", "who": "OPP", "filter": {"card_kind": "MONSTER"}, "dest": "HAND"}]),
      "who 'OPP' is not SELF"),
     (_pg25_entry(steps=[{"op": "SK_EXCAVATE_UNTIL", "filter": {"card_kind": "MONSTER"}, "dest": "DECK"}]),
-     "dest 'DECK' is not HAND or SUMMON"),
+     "dest 'DECK' is not HAND, SUMMON or SUMMON_UNLESS_DECLARED"),
     (_pg25_entry(steps=[{"op": "SK_EXCAVATE_UNTIL", "dest": "HAND"}]), "missing keys ['filter']"),
     (_pg25_entry(steps=[{"op": "SK_EXCAVATE_UNTIL", "filter": {"card_kind": "MONSTER"}, "dest": "HAND", "count": 2}]),
      "unknown keys ['count']"),
@@ -8004,6 +8105,73 @@ def check_pg26_five_cards() -> None:
             continue
         raise SystemExit(f"PG26 {entry['steps']} was accepted; it must be rejected")
     print(f"PG26 five cards ok ({len(PG26_RENDER_SAMPLES)} renders, {len(PG26_REJECTS)} rejections)")
+
+
+# PG28 (Drop Off, Reasoning, and the skeleton ops they add): the shapes they use and their rejections. The fragments are the rendered
+# C rows (EFFECT_SCRIPT_SK_*) and the messages.
+PG28_RENDER_SAMPLES = [
+    (_pg25_entry(steps=[{"op": "SK_DECLARE_LEVEL", "who": "OPP"}]),
+     "{ EFFECT_SCRIPT_SK_DECLARE_LEVEL, EFFECT_WHO_OPP, 0, 0, 0, "),
+    (_pg25_entry(steps=[{"op": "SK_DECLARE_LEVEL", "who": "OPP"},
+                        {"op": "SK_EXCAVATE_UNTIL", "filter": {"card_kind": "MONSTER", "normal_summonable": True},
+                         "dest": "SUMMON_UNLESS_DECLARED"}]),
+     "{ EFFECT_SCRIPT_SK_EXCAVATE_UNTIL, EFFECT_WHO_SELF, EFFECT_EXCAVATE_SUMMON_UNLESS_DECLARED, "),
+    (_pg25_entry(cardId="DROP_OFF", kind="TRAP", trigger="TRAP_ON_OPP_DRAW", copy="SET", normal_draw=True,
+                 steps=[{"op": "SK_DISCARD", "who": "OPP", "event_card": True}]),
+     "{ EFFECT_SCRIPT_SK_DISCARD, EFFECT_WHO_OPP, EFFECT_DISCARD_EVENT_CARD, 1, "),
+    (_pg25_entry(cardId="VAMPIRE_BABY", kind=None, trigger="ON_BATTLE_DESTROYS", show_text=False,
+                 steps=[{"op": "SK_NOTE_BATTLE_KILL"}]),
+     "{ EFFECT_SCRIPT_SK_NOTE_BATTLE_KILL, 0, 0, 0, 0, 0 },"),
+    (_pg25_entry(cardId="VAMPIRE_BABY", kind=None, trigger="ON_END_OF_BATTLE_PHASE", optional=True,
+                 steps=[{"op": "SK_SPECIAL_SUMMON", "from": "GRAVEYARD", "from_who": "OPP", "remembered": True}]),
+     "{ EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_GRAVEYARD, EFFECT_COUNT_REMEMBERED_KILL, EFFECT_WHO_OPP, 0 },"),
+]
+PG28_REJECTS = [
+    (_pg25_entry(steps=[{"op": "SK_DECLARE_LEVEL", "who": "SELF"}]), "SK_DECLARE_LEVEL: who must be OPP"),
+    (_pg25_entry(steps=[{"op": "SK_EXCAVATE_UNTIL", "filter": {"card_kind": "MONSTER"}, "dest": "SUMMON_UNLESS_DECLARED"}]),
+     "needs an earlier SK_DECLARE_LEVEL"),
+    (_pg25_entry(steps=[{"op": "SK_DECLARE_LEVEL", "who": "OPP"}, {"op": "SK_EXCAVATE_UNTIL", "who": "OPP",
+                        "filter": {"card_kind": "MONSTER"}, "dest": "SUMMON_UNLESS_DECLARED"}]), "is not SELF"),
+    (_pg25_entry(steps=[{"op": "SK_DECLARE_LEVEL", "who": "OPP"}, {"op": "SK_EXCAVATE_UNTIL", "filter": {"card_kind": "MONSTER"},
+                        "dest": "GRAVEYARD"}]), "is not HAND, SUMMON or"),
+    (_pg25_entry(steps=[{"op": "SK_DISCARD", "who": "OPP", "event_card": True}]), "event_card needs trigger TRAP_ON_OPP_DRAW"),
+    (_pg25_entry(cardId="DROP_OFF", kind="TRAP", trigger="TRAP_ON_OPP_DRAW", copy="SET", normal_draw=True,
+                 steps=[{"op": "SK_DISCARD", "who": "SELF", "event_card": True}]), "event_card needs who OPP"),
+    (_pg25_entry(cardId="DROP_OFF", kind="TRAP", trigger="TRAP_ON_OPP_DRAW", copy="SET", normal_draw=True,
+                 steps=[{"op": "SK_DISCARD", "who": "OPP", "count": 1, "event_card": True}]), "exclusive with count"),
+    (_pg25_entry(steps=[{"op": "SK_NOTE_BATTLE_KILL"}]), "SK_NOTE_BATTLE_KILL needs trigger ON_BATTLE_DESTROYS"),
+    (_pg25_entry(cardId="VAMPIRE_BABY", kind=None, trigger="ON_BATTLE_DESTROYS",
+                 steps=[{"op": "SK_SPECIAL_SUMMON", "from": "GRAVEYARD", "from_who": "OPP", "remembered": True}]),
+     "remembered needs trigger ON_END_OF_BATTLE_PHASE"),
+    (_pg25_entry(cardId="VAMPIRE_BABY", kind=None, trigger="ON_END_OF_BATTLE_PHASE",
+                 steps=[{"op": "SK_SPECIAL_SUMMON", "from": "GRAVEYARD", "from_who": "OPP", "count": 1, "remembered": True}]),
+     "remembered is exclusive with count"),
+    (_pg25_entry(cardId="VAMPIRE_BABY", kind=None, trigger="ON_END_OF_BATTLE_PHASE",
+                 steps=[{"op": "SK_SPECIAL_SUMMON", "from": "GRAVEYARD", "from_who": "SELF", "remembered": True}]),
+     "remembered needs from_who OPP"),
+    (_pg25_entry(cardId="VAMPIRE_BABY", kind=None, trigger="ON_END_OF_BATTLE_PHASE",
+                 steps=[{"op": "SK_SPECIAL_SUMMON", "from": "DECK", "from_who": "OPP", "remembered": True}]),
+     "remembered needs from GRAVEYARD"),
+    (_pg25_entry(cardId="APPROPRIATE", kind="TRAP", trigger="TRAP_ON_MY_DRAW", copy="SET", normal_draw=True, stays_on_field=True,
+                 steps=[{"op": "SK_DRAW", "who": "SELF", "count": 1}]), "normal_draw (true) is only"),
+]
+
+
+def check_pg28_drop_off_reasoning() -> None:
+    """PG28: the SK_DECLARE_LEVEL / SUMMON_UNLESS_DECLARED / event_card / normal_draw shapes render; every rejected shape raises."""
+    for entry, text in PG28_RENDER_SAMPLES:
+        rendered = render_scripts_table([entry], "in-memory PG28 render")
+        if text not in rendered:
+            raise SystemExit(f"PG28 {entry['steps']} should render {text}")
+    for entry, fragment in PG28_REJECTS:
+        try:
+            render_scripts_table([entry], "in-memory PG28 rejection")
+        except SystemExit as exc:
+            if fragment not in str(exc):
+                raise SystemExit(f"PG28 {entry['steps']}: message {exc} lacks {fragment!r}")
+            continue
+        raise SystemExit(f"PG28 {entry['steps']} was accepted; it must be rejected")
+    print(f"PG28 Drop Off and Reasoning ok ({len(PG28_RENDER_SAMPLES)} renders, {len(PG28_REJECTS)} rejections)")
 
 
 def check_pg21_dice_locks() -> None:

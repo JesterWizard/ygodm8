@@ -9,7 +9,6 @@
 #include "elemental_hero_flash.h"
 #include "graveyard_effects.h"
 #include "the_unhappy_maiden.h"
-#include "vampire_baby.h"
 #include "light_barrier.h"
 #include "neo_spacian_grand_mole.h"
 #include "neo_spacian_glow_moss.h"
@@ -676,8 +675,6 @@ void CheckGraveyardAndLoserFlags__Replacement(void) {
     EmitBattledEvents();
   }
 
-  MarkVampireBabyBattleDestruction(
-      sActionData.playerCardId, sActionData.opponentCardId, sActionData.flags);
   if (sActionData.flags & 4)
     DeclareLoser(0);
   if (sActionData.flags & 16)

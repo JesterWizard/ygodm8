@@ -51,7 +51,6 @@
 #include "spirit_ryu.h"
 #include "graveyard_effects.h"
 #include "the_unhappy_maiden.h"
-#include "vampire_baby.h"
 #include "arcana_force_vii_the_chariot.h"
 #include "amazoness_spy.h"
 #include "amazoness_trainee.h"
@@ -1640,7 +1639,6 @@ void sub_8044570__Replacement(void)
       sub_801BC00();
       UpdateAllDuelGfx();
       ResolveTheUnhappyMaidenBattleEffect();
-      ResolveVampireBabyBattleEffect();
       ResolveArcanaForceViiChariotBattleEffect();
       ResolveAmazonessTraineeBattleEffect();
       ResolveNeoSpacianGrandMoleBattleEffect();
@@ -1778,7 +1776,6 @@ void TryAttackWithMonster__Replacement(void)
       sub_801BC00();
       UpdateAllDuelGfx();
       ResolveTheUnhappyMaidenBattleEffect();
-      ResolveVampireBabyBattleEffect();
       ResolveArcanaForceViiChariotBattleEffect();
       ResolveAmazonessTraineeBattleEffect();
       ResolveNeoSpacianGrandMoleBattleEffect();

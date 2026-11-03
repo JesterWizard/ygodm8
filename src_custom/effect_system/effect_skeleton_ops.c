@@ -1011,6 +1011,59 @@ static enum DuelActionResult SpecialSummonEventCard(const struct EffectScriptSte
   return result;
 }
 
+/* PG28 (Vampire Baby, SK_SPECIAL_SUMMON "remembered"): the index of the card the run's controller's Vampire Baby remembered
+ * (EffectBattlePhase_RememberedKill) in fromTurn's Graveyard: the last entry with that card id, or -1. */
+static s16 RememberedKillGraveyardIndex(const struct EffectRunCtx *run, u8 fromTurn)
+{
+  u8 controllerFixed = FixedOf(WhoDuelistAt(EFFECT_WHO_SELF, 0, run->controller));
+  u16 cardId = EffectBattlePhase_RememberedKill(controllerFixed);
+  u8 fixedDuelist = FixedOf(fromTurn);
+  u16 count;
+  u16 i;
+
+  if (cardId == CARD_NONE || fixedDuelist > DUEL_OPPONENT)
+    return -1;
+  count = GraveyardExpand_GetCount(fixedDuelist);
+  for (i = count; i > 0; i--) {
+    if (GraveyardExpand_GetCardAt(fixedDuelist, i - 1) == cardId)
+      return (s16)(i - 1);
+  }
+  return -1;
+}
+
+/* PG28 (Vampire Baby): one summon of the remembered card from fromTurn's Graveyard to summonTurn's field. The memory is forgotten
+ * when the summon goes through (a failed summon puts the card back and keeps the memory). */
+static enum DuelActionResult SpecialSummonRemembered(const struct EffectScriptStep *step, const struct EffectRunCtx *run,
+                                                     u8 summonTurn, u8 fromTurn)
+{
+  u8 controllerFixed = FixedOf(WhoDuelistAt(EFFECT_WHO_SELF, 0, run->controller));
+  s16 index;
+  u16 cardId;
+  enum DuelActionResult result;
+  struct DuelSummonOpts opts;
+
+  if (SummonBlockedMask() & EFFECT_ZONE_MULTI_GRAVEYARD)
+    return DUEL_ACTION_BLOCKED;
+  index = RememberedKillGraveyardIndex(run, fromTurn);
+  if (index < 0)
+    return DUEL_ACTION_NO_TARGET;
+  if (FirstEmptyZoneInRow(gTurnZones[MonsterRowOf(summonTurn)]) < 0)
+    return DUEL_ACTION_NO_ZONE;
+
+  opts = Duel_DefaultSpecialSummonOpts(TRUE);
+  opts.mode = SummonModeOf(step);
+  cardId = GraveyardExpand_RemoveAtTurn(fromTurn, (u8)index);
+  if (cardId == CARD_NONE)
+    return DUEL_ACTION_NO_TARGET;
+  opts.summonFrom = EFFECT_SUMMON_FROM_GRAVEYARD;
+  result = Duel_SpecialSummonMonsterId(summonTurn, cardId, opts);
+  if (result != DUEL_ACTION_OK)
+    GraveyardExpand_PushTurn(fromTurn, cardId);
+  else
+    EffectBattlePhase_ForgetKill(controllerFixed);
+  return result;
+}
+
 /* PG25: LAST CARD for a Special Summon: the monster that now stands in cell (the first empty monster zone before the summon, where
  * PlaceMonsterFromId puts it). The zone is kept, so SK_BIND "target": "LAST_CARD" binds this monster. */
 static void NoteSummonedLast(const struct EffectRunCtx *run, u8 summonTurn, s8 cell)
@@ -1054,6 +1107,15 @@ static enum DuelActionResult SpecialSummonFrom(const struct EffectScriptStep *st
     summonTurn = WhoDuelistAt(step->a0, 0, controller);
     fromTurn = WhoDuelistAt(SummonFromWhoOf(step), 0, controller);
     result = SpecialSummonEventCard(step, run, summonTurn, fromTurn);
+    if (IsDuelOver() == TRUE)
+      return DUEL_ACTION_DUEL_OVER;
+    return result;
+  }
+  if (step->a2 == EFFECT_COUNT_REMEMBERED_KILL) {
+    /* PG28 (Vampire Baby): the remembered card, from the other duelist's Graveyard. */
+    summonTurn = WhoDuelistAt(step->a0, 0, controller);
+    fromTurn = WhoDuelistAt(SummonFromWhoOf(step), 0, controller);
+    result = SpecialSummonRemembered(step, run, summonTurn, fromTurn);
     if (IsDuelOver() == TRUE)
       return DUEL_ACTION_DUEL_OVER;
     return result;
@@ -1504,6 +1566,21 @@ static void ShowAfterOppPick(const struct EffectScriptStep *step, u8 askPlayer)
 {
   if (askPlayer && !(step->a1 & EFFECT_STEP_PICKER_OPP))
     EffectSkeleton_ShowOppHandResult();
+}
+
+/* ---- SK_DISCARD "event_card" (PG28, Drop Off): the card the event names, from the drawing duelist's hand ----------------- */
+
+/* The event's hand zone and card (EffectRunCtx eventZone / eventCardId, set by the Draw Phase ON_DRAW event). The zone must still
+ * hold that card. The drawing duelist is the event's (run->eventDuelist). */
+static enum DuelActionResult DiscardEventCard(const struct EffectScriptStep *step, const struct EffectRunCtx *run)
+{
+  struct DuelCard *zone = run->eventZone;
+
+  if (step->a0 != EFFECT_WHO_OPP || step->a2 != 1 || !IsValidTurnDuelist(run->eventDuelist))
+    return DUEL_ACTION_INVALID;
+  if (zone == NULL || run->eventCardId == CARD_NONE || zone->id != run->eventCardId)
+    return DUEL_ACTION_NO_TARGET;
+  return SendZoneToGraveyardNoting(zone, run->eventDuelist, run, TRUE);
 }
 
 /* A cost: the controller discards one hand card. With the cursor the human picks it (a cancel on an IGNITION aborts,
@@ -3852,6 +3929,11 @@ static u8 SummonStepHasTarget(const struct EffectScriptStep *step, u8 fromTurn, 
       return FALSE;
     return EventCardGraveyardIndex(FixedOf(fromTurn), step->filter, run) >= 0;
   }
+  if (step->a2 == EFFECT_COUNT_REMEMBERED_KILL) {
+    if (SummonBlockedMask() & EFFECT_ZONE_MULTI_GRAVEYARD)
+      return FALSE;
+    return RememberedKillGraveyardIndex(run, fromTurn) >= 0;
+  }
   if (mask == 0)
     return FALSE;
   if ((step->a1 & EFFECT_ZONE_MULTI_FLAG) != 0)
@@ -4007,6 +4089,9 @@ u8 EffectSkeleton_StepHasTargetAfter(const struct EffectScriptStep *step, const 
     return CountTargetsForWho(&plain, run, zone, SK_FLAG_SKIP_GODS) > 0;
   case EFFECT_SCRIPT_SK_SET_LP:
     return TRUE;
+  case EFFECT_SCRIPT_SK_NOTE_BATTLE_KILL:
+    /* PG28 (Vampire Baby): the event's param is the battle-destroyed monster (the loser's card id). */
+    return run->eventParam != CARD_NONE;
   case EFFECT_SCRIPT_SK_SEARCH:
     return CountDeckFor(controller, plain.filter, run, 0) > 0;
   case EFFECT_SCRIPT_SK_ADD_FROM_GY:
@@ -4442,11 +4527,61 @@ static u8 ExcavateStepHasTarget(const struct EffectScriptStep *step, const struc
   turnDuelist = WhoDuelistAt(EFFECT_WHO_SELF, 0, run->controller);
   if (UndrawnDeckCount(turnDuelist) == 0)
     return FALSE;
+  /* PG28 (Reasoning): no zone is needed to activate; a match with no room goes to the Graveyard (ExcavateUntilOp). */
+  if (dest == EFFECT_EXCAVATE_SUMMON_UNLESS_DECLARED)
+    return TRUE;
   if (dest == EFFECT_EXCAVATE_SUMMON)
     return monsterZoneFreed || FirstEmptyZoneInRow(gTurnZones[MonsterRowOf(turnDuelist)]) >= 0;
   if (dest == EFFECT_EXCAVATE_HAND)
     return FindDeckIndex(turnDuelist, step->filter, run, 0) < 0 || CountEmptyHandZones(turnDuelist) > 0;
   return FALSE;
+}
+
+/* PG28 (Reasoning): the match goes to the Graveyard, not the field, when its Level is the declared Level (run->declared), or when it
+ * cannot be Special Summoned (no free monster zone of the controller, or ArchlordKristya's lock). The legacy Reasoning did the same. */
+static u8 ExcavateMatchToGraveyard(u8 turnDuelist, u16 cardId, const struct EffectRunCtx *run)
+{
+  u8 declared = run->declared != NULL ? *run->declared : 0;
+
+  if (declared != 0 && gCardData_NEW[cardId].level == declared)
+    return TRUE;
+  if (ArchlordKristya_IsSpecialSummonLocked())
+    return TRUE;
+  return FirstEmptyZoneInRow(gTurnZones[MonsterRowOf(turnDuelist)]) < 0;
+}
+
+/* SK_DECLARE_LEVEL (PG28, Reasoning): a0 = who, OPP only. The declarer is the duelist opposite the controller. The human declares
+ * with the picker when it is the human (the opponent of an activator) and the text is shown; the AI, a hidden text and the AI
+ * simulation take a random Level. The Level is kept in the run (run->declared) for the excavate that follows. */
+static enum DuelActionResult DeclareLevelOp(const struct EffectScriptStep *step, const struct EffectRunCtx *run)
+{
+  u8 declarer;
+  u8 level;
+
+  if (step->a0 != EFFECT_WHO_OPP || !IsValidTurnDuelist(run->controller))
+    return DUEL_ACTION_INVALID;
+  declarer = FixedOf(WhoDuelistAt(EFFECT_WHO_OPP, 0, run->controller));
+  if (declarer == DUEL_PLAYER && !gHideEffectText && !gAiSimInBatch)
+    level = EffectDeclare_PlayerLevel();
+  else
+    level = EffectDeclare_RandomLevel();
+  if (run->declared != NULL)
+    *run->declared = level;
+  return DUEL_ACTION_OK;
+}
+
+/* PG28 (Vampire Baby, SK_NOTE_BATTLE_KILL, ON_BATTLE_DESTROYS): the event's card (the battle-destroyed monster) is remembered for the
+ * controller's Battle Phase end. Mandatory and no text (the Battle Phase end shows it). */
+static enum DuelActionResult NoteBattleKillOp(const struct EffectRunCtx *run)
+{
+  u8 fixedDuelist;
+
+  /* The battle-destroyed monster is the event's param (the loser's card id, EffectEvent_EmitBattleDestroys); eventCardId is the winner. */
+  if (!IsValidTurnDuelist(run->controller) || run->eventParam == CARD_NONE)
+    return DUEL_ACTION_NO_TARGET;
+  fixedDuelist = FixedOf(WhoDuelistAt(EFFECT_WHO_SELF, 0, run->controller));
+  EffectBattlePhase_RememberKill(fixedDuelist, run->eventParam);
+  return DUEL_ACTION_OK;
 }
 
 /* SK_EXCAVATE_UNTIL: the top of the controller's Deck is excavated until the first card that matches filter. Every card above the match
@@ -4468,7 +4603,7 @@ static enum DuelActionResult ExcavateUntilOp(const struct EffectScriptStep *step
 
   if (step->a0 != EFFECT_WHO_SELF || !IsValidTurnDuelist(run->controller))
     return DUEL_ACTION_INVALID;
-  if (dest != EFFECT_EXCAVATE_HAND && dest != EFFECT_EXCAVATE_SUMMON)
+  if (dest != EFFECT_EXCAVATE_HAND && dest != EFFECT_EXCAVATE_SUMMON && dest != EFFECT_EXCAVATE_SUMMON_UNLESS_DECLARED)
     return DUEL_ACTION_INVALID;
   turnDuelist = WhoDuelistAt(EFFECT_WHO_SELF, 0, run->controller);
   fixed = FixedOf(turnDuelist);
@@ -4476,7 +4611,7 @@ static enum DuelActionResult ExcavateUntilOp(const struct EffectScriptStep *step
   if (undrawn == 0)
     return DUEL_ACTION_NO_TARGET;
 
-  flags = dest == EFFECT_EXCAVATE_SUMMON ? SK_FLAG_SUMMONABLE : 0;
+  flags = dest != EFFECT_EXCAVATE_HAND ? SK_FLAG_SUMMONABLE : 0;
   index = FindDeckIndex(turnDuelist, step->filter, run, flags);
   above = index < 0 ? undrawn : (u16)(index - gDuelDecks[fixed].cardsDrawn);
   if (above > 0) {
@@ -4497,6 +4632,18 @@ static enum DuelActionResult ExcavateUntilOp(const struct EffectScriptStep *step
   }
 
   cardId = gDuelDecks[fixed].cards[gDuelDecks[fixed].cardsDrawn];
+  if (dest == EFFECT_EXCAVATE_SUMMON_UNLESS_DECLARED && ExcavateMatchToGraveyard(turnDuelist, cardId, run)) {
+    /* The match is the top undrawn card now (the cards above it were milled): mill it with the rest. */
+    result = Duel_MillTopDeckCards(turnDuelist, 1, TRUE);
+    if (IsDuelOver() == TRUE)
+      return DUEL_ACTION_DUEL_OVER;
+    if (result == DUEL_ACTION_OK) {
+      NotePriorMoved(run, turnDuelist);
+      if (!gAiSimInBatch)
+        UpdateDuelGfxExceptField();
+    }
+    return DUEL_ACTION_OK;
+  }
   if (dest == EFFECT_EXCAVATE_HAND) {
     result = Duel_AddDeckCardToHand(turnDuelist, cardId, TRUE);
   } else {
@@ -4530,6 +4677,12 @@ u8 EffectSkeleton_IsSkeletonOp(u8 op)
       || op == EFFECT_SCRIPT_SK_WIN_COUNTDOWN || op == EFFECT_SCRIPT_SK_SET_FROM_HAND
       || op == EFFECT_SCRIPT_SK_HAND_EXCHANGE || op == EFFECT_SCRIPT_SK_DECK_SELECT_OPP_PICK
       || op == EFFECT_SCRIPT_SK_ROLL_DIE || op == EFFECT_SCRIPT_SK_DICE_DUEL || op == EFFECT_SCRIPT_SK_TIMED_LOCK)
+    return TRUE;
+  /* PG28 (Reasoning, appended after SK_SET_LP). */
+  if (op == EFFECT_SCRIPT_SK_DECLARE_LEVEL)
+    return TRUE;
+  /* PG28 (Vampire Baby, appended after SK_DECLARE_LEVEL). */
+  if (op == EFFECT_SCRIPT_SK_NOTE_BATTLE_KILL)
     return TRUE;
   /* PG25 (appended after SK_TIMED_LOCK, so the list above keeps its text). */
   if (op == EFFECT_SCRIPT_SK_EXCAVATE_UNTIL)
@@ -4618,6 +4771,8 @@ static enum DuelActionResult RunStepBody(const struct EffectScriptStep *step, co
   case EFFECT_SCRIPT_SK_MILL:
     return ForEachWho(step, run, MillFor);
   case EFFECT_SCRIPT_SK_DISCARD:
+    if (step->a1 & EFFECT_DISCARD_EVENT_CARD)
+      return DiscardEventCard(step, run);
     if (wantsPick)
       return DiscardPick(step, run, askPlayer);
     return ForEachWho(step, run, DiscardFor);
@@ -4705,6 +4860,10 @@ static enum DuelActionResult RunStepBody(const struct EffectScriptStep *step, co
     return EffectSkeleton_DiceDuel(run);
   case EFFECT_SCRIPT_SK_EXCAVATE_UNTIL:
     return ExcavateUntilOp(step, run);
+  case EFFECT_SCRIPT_SK_DECLARE_LEVEL:
+    return DeclareLevelOp(step, run);
+  case EFFECT_SCRIPT_SK_NOTE_BATTLE_KILL:
+    return NoteBattleKillOp(run);
   case EFFECT_SCRIPT_SK_TIMED_LOCK:
     /* PG21 (Sasuke Samurai #2): the rules (step s0 mask) are locked for both duelists until the turn boundary. */
     if (EffectStep_RuleMask(step) == 0)
@@ -4988,6 +5147,7 @@ u8 EffectFilter_MatchCardOwnedBy(u8 filterIndex, u16 cardId, const struct DuelCa
   run.last = NULL;
   run.prior = NULL;
   run.die = NULL;
+  run.declared = NULL;
   run.gyFixed = 0xFF;
   run.gyIndex = 0xFF;
   return EffectFilter_MatchCard(filterIndex, cardId, zone, &run);

@@ -35,7 +35,7 @@ EFFECT_H = ROOT / "include" / "effect.h"
 EFFECT_SKELETON_H = ROOT / "include" / "effect_skeleton.h"
 DUEL_HELPERS_C = ROOT / "src_custom" / "duel_helpers.c"
 DUEL_MAIN_HOOKS_C = ROOT / "src_custom" / "duel_main_hooks.c"
-DROP_OFF_C = ROOT / "src_custom" / "trap_effects" / "drop_off.c"
+DROP_OFF_C = ROOT / "src_custom" / "effect_system" / "effect_skeleton_triggers.c"  # PG28: Drop Off is a skeleton row now
 WALL_C = ROOT / "src_custom" / "trap_effects" / "wall_of_revealing_light.c"
 ROYAL_DECREE_C = ROOT / "src_custom" / "trap_effects" / "royal_decree.c"
 SIMPLE_PIERCERS_C = ROOT / "src_custom" / "battle_effects" / "simple_piercers.c"
@@ -265,7 +265,7 @@ class TestReaders(unittest.TestCase):
 
     def test_turn_start_and_trap_drawers_read_the_global_check(self):
         self.assertIn("Effect_GlobalRuleLocks(EFFECT_RULE_NO_TRAPS, CARD_NONE)", _read(DUEL_MAIN_HOOKS_C))
-        self.assertIn("Effect_GlobalRuleLocks(EFFECT_RULE_NO_TRAPS, CARD_NONE)", _read(DROP_OFF_C))
+        self.assertIn("Duel_IsCardActivationBlockedFor(fixedDuelist, owner)", _read(DROP_OFF_C))  # the draw-trap copy gate (NO_TRAPS)
         self.assertIn("Effect_GlobalRuleLocks(EFFECT_RULE_NO_TRAPS, WALL_OF_REVEALING_LIGHT)", _read(WALL_C))
 
     def test_royal_decree_keeps_only_its_chain_activation(self):

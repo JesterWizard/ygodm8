@@ -4809,4 +4809,187 @@ const struct TimedDuelLayout sScreenshotLayout_PG26MystikWok APPEND_RODATA = {
   { CARD_NONE, CARD_NONE, CARD_NONE },
 };
 
+/* PG28 Drop Off (layout 182). Your Set Drop Off (board row 3, col 0). The AI's Deck top is Blue-Eyes White Dragon. Expect: on the AI's Draw Phase normal draw, Blue-Eyes is discarded to the AI's Graveyard and the trap leaves your backrow. */
+const struct TimedDuelLayout sScreenshotLayout_PG28DropOff APPEND_RODATA = {
+  {
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_SET(DROP_OFF), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(KURIBOH), TD_ATK(MONSTER_REBORN), TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  999,
+  0,
+  CARD_NONE,
+  { CARD_NONE, CARD_NONE, CARD_NONE },
+  { BLUE_EYES_WHITE_DRAGON, KURIBOH, BOAR_SOLDIER },
+};
 
+/* PG28 Drop Off control (layout 183). The same board and AI Deck top as layout 182, without the Set Drop Off. Expect: the AI keeps Blue-Eyes White Dragon (hand or field), nothing in its Graveyard from the draw. */
+const struct TimedDuelLayout sScreenshotLayout_PG28DropOffControl APPEND_RODATA = {
+  {
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(KURIBOH), TD_ATK(MONSTER_REBORN), TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  999,
+  0,
+  CARD_NONE,
+  { CARD_NONE, CARD_NONE, CARD_NONE },
+  { BLUE_EYES_WHITE_DRAGON, KURIBOH, BOAR_SOLDIER },
+};
+
+/* PG28 Reasoning, you activate (layout 184). Your hand: Reasoning. Your Deck's top: Monster Reborn, Dark Magician (Level 7), Kuriboh. The AI declares a Level at random (the RNG; see the test). Expect: Dark Magician Special Summoned (unless the AI declared 7), Monster Reborn and the rest to the Graveyard. */
+const struct TimedDuelLayout sScreenshotLayout_PG28Reasoning APPEND_RODATA = {
+  {
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_ATK(REASONING), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  999,
+  0,
+  CARD_NONE,
+  { MONSTER_REBORN, DARK_MAGICIAN, KURIBOH },
+  { BLUE_EYES_WHITE_DRAGON, KURIBOH, BOAR_SOLDIER },
+};
+
+/* PG28 Reasoning, AI activates (layout 185). The AI's hand: Reasoning. The AI's Deck top: Monster Reborn, Boar Soldier (Level 4), Kuriboh. You declare the Level: the picker starts at 4; A confirms. Expect: with 4 declared, Boar Soldier matches, so Monster Reborn, Boar Soldier go to the Graveyard (Kuriboh stays in the Deck). The AI may or may not activate Reasoning on its turn (see the test). */
+const struct TimedDuelLayout sScreenshotLayout_PG28ReasoningAiActs APPEND_RODATA = {
+  {
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(REASONING), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  999,
+  0,
+  CARD_NONE,
+  { BLUE_EYES_WHITE_DRAGON, KURIBOH, BOAR_SOLDIER },
+  { MONSTER_REBORN, BOAR_SOLDIER, KURIBOH },
+};
+
+/* PG28 Reasoning, AI activates, mismatch (layout 186). As 185, but the AI's Deck top is Monster Reborn, Dark Magician (Level 7), Kuriboh. With 4 declared, Dark Magician does not match: it is Special Summoned to the AI's field; Monster Reborn goes to the Graveyard. */
+const struct TimedDuelLayout sScreenshotLayout_PG28ReasoningAiActsDM APPEND_RODATA = {
+  {
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(REASONING), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  999,
+  0,
+  CARD_NONE,
+  { BLUE_EYES_WHITE_DRAGON, KURIBOH, BOAR_SOLDIER },
+  { MONSTER_REBORN, DARK_MAGICIAN, KURIBOH },
+};
+
+/* PG28 Vampire Baby (layouts 187 and 188). The player's Vampire Baby (187) or Boar Soldier (188, the control: no effect) is face-up on
+ * its monster row; the AI's Kuriboh is face-up on its row. The player attacks Kuriboh on its second turn (layout-placed monsters
+ * cannot attack on turn 1). The Baby destroys Kuriboh by battle, and the Battle Phase end (Turn end) offers the summon. */
+/* PG28 Vampire Baby (layout 187). */
+const struct TimedDuelLayout sScreenshotLayout_PG28VampireBaby APPEND_RODATA = {
+  {
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_ATK(KURIBOH), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_ATK(VAMPIRE_BABY), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  999,
+  0,
+  CARD_NONE,
+  { CARD_NONE, CARD_NONE, CARD_NONE },
+  { BLUE_EYES_WHITE_DRAGON, KURIBOH, BOAR_SOLDIER },
+};
+
+/* PG28 Vampire Baby control: Boar Soldier attacks, no effect (layout 188). */
+const struct TimedDuelLayout sScreenshotLayout_PG28VampireBabyControl APPEND_RODATA = {
+  {
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_ATK(KURIBOH), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_ATK(BOAR_SOLDIER), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  999,
+  0,
+  CARD_NONE,
+  { CARD_NONE, CARD_NONE, CARD_NONE },
+  { BLUE_EYES_WHITE_DRAGON, KURIBOH, BOAR_SOLDIER },
+};

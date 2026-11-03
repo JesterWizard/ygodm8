@@ -14,7 +14,6 @@
 #include "duel_main.h"
 #include "expanded_graveyard.h"
 #include "duel_status.h"
-#include "drop_off.h"
 #include "jar_of_greed.h"
 #include "six_card_hand.h"
 #include "royal_decree.h"
@@ -281,6 +280,10 @@ static bool8 RunDuelTurnLoop(void) {
       PlayerTurnMain();
     else
       AI_Main();
+    if (IsDuelOver() == TRUE)
+      return TRUE;
+    /* PG28 (Vampire Baby): the turn's main and battle loop has returned, so the turn duelist's Battle Phase has ended. */
+    EffectEvent_EmitEndOfBattlePhase(turn);
     if (IsDuelOver() == TRUE)
       return TRUE;
     if (TimedDuel_IsActive() == TRUE && turn == DUEL_PLAYER)

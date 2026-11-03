@@ -23,7 +23,6 @@
 #include "chimeratech_overdragon.h"
 #include "elemental_hero_wildedge.h"
 #include "the_unhappy_maiden.h"
-#include "vampire_baby.h"
 #include "effect_cost_rules.h"
 #include "the_dark_door.h"
 #include "hamon_lord_of_striking_thunder.h"
@@ -47,7 +46,6 @@ void HandleAtkAndLifePointsAction(void);
 void SetAttackAction(s32, s32);
 void UpdateAllDuelGfx(void);
 void ResolveTheUnhappyMaidenBattleEffect(void);
-void ResolveVampireBabyBattleEffect(void);
 void ResolveArcanaForceViiChariotBattleEffect(void);
 void ResolveAmazonessTraineeBattleEffect(void);
 void ResolveContinuousDestructionPunchBattleEffect(void);
@@ -192,7 +190,6 @@ void TryResumeInterruptedAttackAfterDrainingShield(void)
   sub_801BC00();
   UpdateAllDuelGfx();
   ResolveTheUnhappyMaidenBattleEffect();
-  ResolveVampireBabyBattleEffect();
   ResolveArcanaForceViiChariotBattleEffect();
   ResolveAmazonessTraineeBattleEffect();
   ResolveContinuousDestructionPunchBattleEffect();

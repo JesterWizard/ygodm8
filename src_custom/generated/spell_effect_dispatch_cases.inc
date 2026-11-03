@@ -497,9 +497,6 @@
     case REALM_OF_LIGHT:
       EffectREALM_OF_LIGHT();
       return;
-    case REASONING:
-      EffectREASONING();
-      return;
     case REPTILANNE_RAGE:
       EffectREPTILANNE_RAGE();
       return;

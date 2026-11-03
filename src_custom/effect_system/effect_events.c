@@ -18,7 +18,9 @@
 #include "effect_global_rules.h"
 #include "ai_sim.h"
 #include "effect.h"
+#include "expanded_card_hand.h"
 #include "effect_skeleton.h"
+#include "effect_battle_phase.h"
 #include "amazoness_empress.h"
 #include "evil_assault.h"
 #include "forbidden_chalice.h"
@@ -254,22 +256,59 @@ void EffectEvent_EmitLpChange(u8 fixedDuelist, s32 delta, u8 flags)
   EffectEvent_Emit(&ev);
 }
 
-/* ON_DRAW (see effect_events.h): one event per draw action, the drawer's fixed duelist. Not in the AI simulation. */
+/* PG28 (Drop Off): the Draw Phase normal draw runs as a window (BeginDrawPhaseNormalDraws .. EndDrawPhaseNormalDraws). Set
+ * while it runs, so a draw that is not the normal draw is not noted (the draw code notes the card with
+ * EffectEvent_NoteDrawPhaseCard, and the Draw Phase event takes it). The note lives in the RAM map (gEffectDrawNote*). */
+/* gDrawPhaseNormalDrawActive, gEffectDrawNoteFixed (0xFF = no note; else the drawn card's fixed duelist) and
+ * gEffectDrawNoteHandSlot are EWRAM in asm/ram_map_ewram.s. */
+extern u8 gEffectDrawNoteFixed;
+extern u8 gEffectDrawNoteHandSlot;
+
+void BeginDrawPhaseNormalDraws(void)
+{
+  gDrawPhaseNormalDrawActive = TRUE;
+  gEffectDrawNoteFixed = 0xFF;
+}
+
+void EndDrawPhaseNormalDraws(void)
+{
+  gDrawPhaseNormalDrawActive = FALSE;
+}
+
+void EffectEvent_NoteDrawPhaseCard(u8 fixedDuelist, u8 handSlot)
+{
+  if (!gDrawPhaseNormalDrawActive || fixedDuelist > DUEL_OPPONENT)
+    return;
+  gEffectDrawNoteFixed = fixedDuelist;
+  gEffectDrawNoteHandSlot = handSlot;
+}
+
+/* ON_DRAW (see effect_events.h): one event per draw action, the drawer's fixed duelist. Not in the AI simulation. A Draw Phase
+ * normal draw also names the drawn card (cardId, zone = its hand zone) when the draw code noted it. */
 void EffectEvent_EmitDraw(u8 drawerFixedDuelist, u8 count, u8 flags)
 {
   struct EffectEvent ev;
+  struct DuelCard *drawnZone = NULL;
+  u16 drawnCardId = CARD_NONE;
+
+  if ((flags & EFFECT_EVENT_DRAW_IN_DRAW_PHASE) && gEffectDrawNoteFixed <= DUEL_OPPONENT) {
+    drawnZone = ExpandedHand_GetFixed(gEffectDrawNoteFixed, gEffectDrawNoteHandSlot);
+    if (drawnZone != NULL)
+      drawnCardId = drawnZone->id;
+  }
+  gEffectDrawNoteFixed = 0xFF;
 
   if (count == 0 || drawerFixedDuelist > DUEL_OPPONENT || gAiSimInBatch)
     return;
 
   ev.type = EFFECT_EVENT_ON_DRAW;
-  ev.cardId = CARD_NONE;
+  ev.cardId = drawnCardId;
   ev.fixedRow = 0xFF;
   ev.col = 0xFF;
   ev.controller = drawerFixedDuelist;
   ev.flags = flags;
   ev.param = count;
-  ev.zone = NULL;
+  ev.zone = drawnCardId == CARD_NONE ? NULL : drawnZone;
   EffectEvent_Emit(&ev);
 }
 
@@ -439,6 +478,26 @@ struct DuelCard *EffectEvent_BattledPartnerZone(const struct EffectEvent *ev)
   if (ev == NULL || ev->type != EFFECT_EVENT_ON_BATTLED || ev->partnerRow >= 5 || ev->partnerCol >= MAX_ZONES_IN_ROW)
     return NULL;
   return gFixedZones[ev->partnerRow][ev->partnerCol];
+}
+
+/* PG28 (Vampire Baby): the turn duelist's Battle Phase ended (see EFFECT_EVENT_ON_END_OF_BATTLE_PHASE). Not in the AI simulation. */
+void EffectEvent_EmitEndOfBattlePhase(u8 turnFixedDuelist)
+{
+  struct EffectEvent ev;
+
+  if (turnFixedDuelist > DUEL_OPPONENT || gAiSimInBatch)
+    return;
+  ev.type = EFFECT_EVENT_ON_END_OF_BATTLE_PHASE;
+  ev.cardId = CARD_NONE;
+  ev.fixedRow = 0xFF;
+  ev.col = 0xFF;
+  ev.controller = turnFixedDuelist;
+  ev.flags = 0;
+  ev.param = 0;
+  ev.zone = NULL;
+  ev.partnerRow = 0xFF;
+  ev.partnerCol = 0xFF;
+  EffectEvent_Emit(&ev);
 }
 
 /* ON_BATTLED (PG23): the event card is the other monster; the owner is the surviving monster at ownerRow / ownerCol. The
@@ -691,6 +750,7 @@ void EffectEvent_OnTurnBoundary(void)
   HarpieLadyElegance_ClearOnTurnBoundary();
   HarpieConductor_ClearOnTurnBoundary();
   HarpieOracle_ClearOnTurnBoundary();
+  EffectBattlePhase_ClearKills();
 
   ev.type = EFFECT_EVENT_ON_TURN_STANDBY;
   ev.cardId = CARD_NONE;

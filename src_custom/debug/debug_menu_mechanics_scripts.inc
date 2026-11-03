@@ -253,3 +253,13 @@ static const u8 sShot_Title_PG25JowlsDirectSwords[] APPEND_RODATA = "PG25 Jowls 
 static const u8 sShot_Title_PG26CardOfSanctity[] APPEND_RODATA = "PG26 Card of Sanctity: 2 field cards and 2 hand cards banished, draw 2";
 static const u8 sShot_Title_PG26MonsterRecovery[] APPEND_RODATA = "PG26 Monster Recovery: Kuriboh and hand to Deck, draw 3";
 static const u8 sShot_Title_PG26MystikWok[] APPEND_RODATA = "PG26 Mystik Wok: tribute Dark Magician, choose DEF";
+
+static const u8 sShot_Title_PG28DropOff[] APPEND_RODATA = "PG28 Drop Off: Set trap; AI Draw Phase draw discarded";
+static const u8 sShot_Title_PG28DropOffControl[] APPEND_RODATA = "PG28 control: no trap; AI Draw Phase draw kept";
+
+static const u8 sShot_Title_PG28Reasoning[] APPEND_RODATA = "PG28 Reasoning: you activate; AI declares; Level differs";
+static const u8 sShot_Title_PG28ReasoningAiActs[] APPEND_RODATA = "PG28 Reasoning: AI activates; you declare (default 4); Boar Soldier matches";
+static const u8 sShot_Title_PG28ReasoningAiActsDM[] APPEND_RODATA = "PG28 Reasoning: AI activates; you declare 4; Dark Magician (7) is summoned";
+
+static const u8 sShot_Title_PG28VampireBaby[] APPEND_RODATA = "PG28 Vampire Baby: destroys Kuriboh; Battle Phase end summons it";
+static const u8 sShot_Title_PG28VampireBabyControl[] APPEND_RODATA = "PG28 control: Boar Soldier destroys Kuriboh; no summon";

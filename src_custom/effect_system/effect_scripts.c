@@ -445,6 +445,7 @@ u8 EffectScript_Run(const struct EffectScript *script)
   EffectPriorCount_Clear(&prior);
   run.prior = &prior;
   run.die = &dieResult;
+  run.declared = NULL;
   return EffectScript_RunAs(script, &run);
 }
 

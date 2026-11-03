@@ -76,7 +76,6 @@ extern u8 CanActivateNEUTRON_BLAST(void);
 extern u8 CanActivateNEX(void);
 extern u8 CanActivateOIL(void);
 extern u8 CanActivateOVER_DESTINY(void);
-extern u8 CanActivateREASONING(void);
 extern u8 CanActivateREPTILANNE_RAGE(void);
 extern u8 CanActivateREPTILIANNE_POISON(void);
 extern u8 CanActivateREPTILIANNE_SPAWN(void);
@@ -151,7 +150,6 @@ static const struct SpellActivationGateEntry sSpellActivationGates[] __attribute
   { NEX, CanActivateNEX, TRUE },
   { OIL, CanActivateOIL, TRUE },
   { OVER_DESTINY, CanActivateOVER_DESTINY, TRUE },
-  { REASONING, CanActivateREASONING, TRUE },
   { REPTILANNE_RAGE, CanActivateREPTILANNE_RAGE, TRUE },
   { REPTILIANNE_POISON, CanActivateREPTILIANNE_POISON, TRUE },
   { REPTILIANNE_SPAWN, CanActivateREPTILIANNE_SPAWN, TRUE },

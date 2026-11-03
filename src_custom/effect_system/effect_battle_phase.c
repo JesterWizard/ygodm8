@@ -25,6 +25,37 @@ void EffectBattlePhase_ClearTurn(void)
   gEffectBattlePhaseEnded = FALSE;
 }
 
+/* PG28 (Vampire Baby): two bytes per fixed duelist (little-endian card id), in asm/ram_map_ewram.s. */
+extern u8 gEffectBattleKillCardIds[4];
+
+void EffectBattlePhase_RememberKill(u8 fixedDuelist, u16 cardId)
+{
+  if (fixedDuelist > DUEL_OPPONENT)
+    return;
+  gEffectBattleKillCardIds[fixedDuelist * 2] = (u8)(cardId & 0xFF);
+  gEffectBattleKillCardIds[fixedDuelist * 2 + 1] = (u8)(cardId >> 8);
+}
+
+u16 EffectBattlePhase_RememberedKill(u8 fixedDuelist)
+{
+  if (fixedDuelist > DUEL_OPPONENT)
+    return CARD_NONE;
+  return (u16)(gEffectBattleKillCardIds[fixedDuelist * 2] | (gEffectBattleKillCardIds[fixedDuelist * 2 + 1] << 8));
+}
+
+void EffectBattlePhase_ForgetKill(u8 fixedDuelist)
+{
+  EffectBattlePhase_RememberKill(fixedDuelist, CARD_NONE);
+}
+
+void EffectBattlePhase_ClearKills(void)
+{
+  u8 i;
+
+  for (i = 0; i < 4; i++)
+    gEffectBattleKillCardIds[i] = 0;
+}
+
 u8 EffectBattlePhase_MustAttackCanAttack(const struct DuelCard *zone)
 {
   u8 fixedRow;

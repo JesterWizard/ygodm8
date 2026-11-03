@@ -19,4 +19,12 @@ void EffectBattlePhase_ClearTurn(void);
 u8 EffectBattlePhase_MustAttackCanAttack(const struct DuelCard *zone);
 u8 EffectBattlePhase_MustAttackPending(void);
 
+/* PG28 (Vampire Baby): the monster card a Vampire Baby of fixedDuelist destroyed by battle this turn (CARD_NONE for none). Set by
+ * SK_NOTE_BATTLE_KILL (ON_BATTLE_DESTROYS), read at the Battle Phase end (EFFECT_EVENT_ON_END_OF_BATTLE_PHASE), forgotten when
+ * SK_SPECIAL_SUMMON "remembered" takes it, and cleared at every turn boundary and at duel start. AI-backed (gEffectBattleKillCardIds). */
+void EffectBattlePhase_RememberKill(u8 fixedDuelist, u16 cardId);
+u16 EffectBattlePhase_RememberedKill(u8 fixedDuelist);
+void EffectBattlePhase_ForgetKill(u8 fixedDuelist);
+void EffectBattlePhase_ClearKills(void);
+
 #endif // GUARD_EFFECT_BATTLE_PHASE_H

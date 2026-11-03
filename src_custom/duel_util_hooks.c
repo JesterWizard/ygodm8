@@ -6,8 +6,8 @@
 #include "configs/runtime.h"
 #include "custom_decks/custom_decks.h"
 #include "dynamic_equip.h"
+#include "effect_events.h"
 #include "embodiment_of_apophis.h"
-#include "drop_off.h"
 #include "shard_of_greed.h"
 #include "tethys_goddess_of_light.h"
 #include "six_card_hand.h"
@@ -350,7 +350,7 @@ void TryDrawingCard__Replacement(unsigned turn) {
       gDuel.hands[turn_u8][i].id = cardDrawn;
       TryApplyTethysGoddessOfLightOnDraw(turn_u8, cardDrawn, i);
       if (gDrawPhaseNormalDrawActive) {
-        TryApplyDropOffOnDrawPhaseDraw(turn_u8, i);
+        EffectEvent_NoteDrawPhaseCard(turn_u8, i);
         ShardOfGreed_OnNormalDraw(turn_u8);
       }
     } else
@@ -374,7 +374,7 @@ void TryDrawingCard__Replacement(unsigned turn) {
         gHandExtraSlots[turn_u8][i].id = cardDrawn;
         TryApplyTethysGoddessOfLightOnDraw(turn_u8, cardDrawn, handSlot);
         if (gDrawPhaseNormalDrawActive) {
-          TryApplyDropOffOnDrawPhaseDraw(turn_u8, handSlot);
+          EffectEvent_NoteDrawPhaseCard(turn_u8, handSlot);
           ShardOfGreed_OnNormalDraw(turn_u8);
         }
       } else

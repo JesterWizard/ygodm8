@@ -182,6 +182,7 @@ EXPECTED_TABLES = [
     ("gEffectBattlePhaseEnded", "AI_SIM_SIZE_BATTLE_PHASE_ENDED", "gEffectBattlePhaseEnded"),
     ("gEffectTimedRuleLocks", "AI_SIM_SIZE_TIMED_RULE_LOCKS", "gEffectTimedRuleLocks"),
     ("gEffectMonsterLocks", "AI_SIM_SIZE_MONSTER_LOCKS", "gEffectMonsterLocks"),
+    ("gEffectBattleKillCardIds", "AI_SIM_SIZE_BATTLE_KILL_CARD_IDS", "gEffectBattleKillCardIds"),
 ]
 
 CALL_RE = re.compile(r"b = AiSimEffectBackup(Out|In)\(b, (&?\w+), (\w+)\);")
@@ -267,7 +268,7 @@ class AiSimEffectBackupTests(unittest.TestCase):
 
     def test_buffer_size_is_sum_of_table_sizes(self):
         total = sum(self.ram_sizes[ram_name] for _, _, ram_name in EXPECTED_TABLES)
-        self.assertEqual(total, 1348)
+        self.assertEqual(total, 1352)
         self.assertEqual(self.header_sizes["AI_SIM_EFFECT_BACKUP_BYTES"], total)
         self.assertEqual(self.ram_consts["AI_SIM_EFFECT_BACKUP_BYTES"], total)
         self.assertEqual(self.ram_sizes["gAiSimEffectBackup"], total)

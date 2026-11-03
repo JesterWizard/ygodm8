@@ -8447,6 +8447,69 @@
       "encoding": "op SK_SET_LP (EFFECT_SCRIPT_SK_SET_LP, appended after SK_EXCAVATE_UNTIL): who SELF / OPP / BOTH, amount 0 only; SetLpOp changes every duelist of who (both, even when the first ends the Duel) by its LP",
       "cards": [],
       "note": "built without a card: no card uses it (Self-Destruct Button deferred, PG26: designer ruling on the draw outcome); covered by host tests"
+    },
+    {
+      "block": "SK_DECLARE_LEVEL",
+      "batch": "PG28",
+      "encoding": "op SK_DECLARE_LEVEL (EFFECT_SCRIPT_SK_DECLARE_LEVEL, appended after SK_SET_LP): who OPP only; the declarer (the activator's opponent) picks 1..12 with the Left/Right/A picker when it is the human and the text is shown, else a random Level; kept in EffectRunCtx.declared (effect_skeleton_declare.c)",
+      "cards": [
+        "REASONING"
+      ],
+      "note": "PG28; the declare picker is the legacy Reasoning picker, moved unchanged"
+    },
+    {
+      "block": "SK_EXCAVATE_UNTIL_SUMMON_UNLESS_DECLARED",
+      "batch": "PG28",
+      "encoding": "SK_EXCAVATE_UNTIL dest SUMMON_UNLESS_DECLARED (EFFECT_EXCAVATE_SUMMON_UNLESS_DECLARED = 2): needs an earlier SK_DECLARE_LEVEL; the match goes to the Graveyard when its Level is the declared one or it cannot be Special Summoned",
+      "cards": [
+        "REASONING"
+      ],
+      "note": "PG28"
+    },
+    {
+      "block": "TRAP_ON_OPP_DRAW_NORMAL",
+      "batch": "PG28",
+      "encoding": "row key normal_draw: true (TRAP_ON_OPP_DRAW only): EffectCond_SkelTrapOppNormalDraw runs the row only on the opponent's Draw Phase normal draw; the draw code notes the drawn card (EffectEvent_NoteDrawPhaseCard) and the ON_DRAW event names it (cardId, zone)",
+      "cards": [
+        "DROP_OFF"
+      ],
+      "note": "PG28"
+    },
+    {
+      "block": "SK_DISCARD_EVENT_CARD",
+      "batch": "PG28",
+      "encoding": "SK_DISCARD event_card: true (who OPP, TRAP_ON_OPP_DRAW only, no count/filter/pick): a1 = EFFECT_DISCARD_EVENT_CARD (0x20); discards the event's card from its hand zone if the zone still holds it",
+      "cards": [
+        "DROP_OFF"
+      ],
+      "note": "PG28"
+    },
+    {
+      "block": "ON_END_OF_BATTLE_PHASE",
+      "batch": "PG28",
+      "encoding": "trigger ON_END_OF_BATTLE_PHASE (EFFECT_EVENT_ON_END_OF_BATTLE_PHASE, appended after ON_BATTLED): emitted by duel_main_hooks.c when the turn duelist's main and battle loop returns (its Battle Phase ends); a face-up monster of that duelist with a remembered battle kill (EffectCond_SkelEndOfBattlePhase); optional",
+      "cards": [
+        "VAMPIRE_BABY"
+      ],
+      "note": "PG28; no per-turn Battle Phase end existed; the turn loop return is the end of the turn's Battle Phase (Turn end ends it)"
+    },
+    {
+      "block": "SK_NOTE_BATTLE_KILL",
+      "batch": "PG28",
+      "encoding": "op SK_NOTE_BATTLE_KILL (EFFECT_SCRIPT_SK_NOTE_BATTLE_KILL, appended after SK_DECLARE_LEVEL): ON_BATTLE_DESTROYS only, no keys; stores the battle-destroyed card (run->eventParam, the loser) for the winner's duelist (EffectBattlePhase_RememberKill, gEffectBattleKillCardIds)",
+      "cards": [
+        "VAMPIRE_BABY"
+      ],
+      "note": "PG28; AI-backed; cleared at every turn boundary and at duel start"
+    },
+    {
+      "block": "SK_SPECIAL_SUMMON_REMEMBERED",
+      "batch": "PG28",
+      "encoding": "SK_SPECIAL_SUMMON remembered: true (ON_END_OF_BATTLE_PHASE only; from GRAVEYARD, from_who OPP, no count/filter/pick/event_card): a2 = EFFECT_COUNT_REMEMBERED_KILL (0xFD); summons the remembered card from the last matching entry of the other duelist's Graveyard; forgets the memory when the summon goes through",
+      "cards": [
+        "VAMPIRE_BABY"
+      ],
+      "note": "PG28"
     }
   ]
 }

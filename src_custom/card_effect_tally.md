@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `800` effects
+- `797` effects
 
 ## Tally
 
@@ -81,7 +81,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `field_spell_effects` | `Divine Sanctuary` | `src_custom/field_spell_effects/divine_sanctuary.c` |
 | `trap_effects` | `Angel's Tear` | `src_custom/trap_effects/angels_tear.c` |
 | `trap_effects` | `Blast Held by a Tribute` | `src_custom/trap_effects/blast_held_by_a_tribute.c` |
-| `trap_effects` | `Drop Off` | `src_custom/trap_effects/drop_off.c` |
 | `turn_effects` | `Deck Destruction Virus` | `src_custom/turn_effects/deck_destruction_virus.c` |
 | `turn_effects` | `Sinister Serpent` | `src_custom/turn_effects/sinister_serpent.c` |
 | `turn_effects` | `Mysterious Puppeteer` | `src_custom/turn_effects/mysterious_puppeteer.c` |
@@ -103,7 +102,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `permanent_effects` | `Des Feral Imp` | `src_custom/permanent_effects/des_feral_imp.c` |
 | `permanent_effects` | `Gilasaurus` | `src_custom/permanent_effects/gilasaurus.c` |
 | `permanent_effects` | `Fenrir` | `src_custom/permanent_effects/fenrir.c` |
-| `battle_effects` | `Vampire Baby` | `src_custom/battle_effects/vampire_baby.c` |
 | `activated_effects` | `Blowback Dragon` | `src_custom/activated_effects/blowback_dragon.c` |
 | `spell_effects` | `Diffusion Wave Motion` | `src_custom/spell_effects/diffusion_wave_motion.c` |
 | `activated_effects` | `Elemental Hero Rampart Blaster` | `src_custom/activated_effects/elemental_hero_rampart_blaster.c` |
@@ -755,7 +753,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `spell_effects` | `One Day Of Peace` | `src_custom/spell_effects/one_day_of_peace.c` |
 | `spell_effects` | `Pot Of Avarice` | `src_custom/spell_effects/pot_of_avarice.c` |
 | `spell_effects` | `Pot Of Extravagance` | `src_custom/spell_effects/pot_of_extravagance.c` |
-| `spell_effects` | `Reasoning` | `src_custom/spell_effects/reasoning.c` |
 | `trap_effects` | `Necrovalley Temple` | `src_custom/trap_effects/necrovalley_temple.c` |
 | `activated_effects` | `Number 39 Utopia` | `src_custom/activated_effects/number_39_utopia.c` |
 | `activated_effects` | `Ocean Dragon Lord Neo Daedalus` | `src_custom/activated_effects/ocean_dragon_lord_neo_daedalus.c` |

@@ -3628,7 +3628,6 @@ static const u8 *const sCardEffectTextById[NUM_CARD_EFFECT_TEXTS] APPEND_RODATA 
   [CARD_EFFECT_TEXT_POT_OF_AVARICE_POPUP_1] = gActivationDescription_PotOfAvarice_Popup1,
   [CARD_EFFECT_TEXT_POT_OF_EXTRAVAGANCE_POPUP_1] = gActivationDescription_PotOfExtravagance_Popup1,
   [CARD_EFFECT_TEXT_REASONING_POPUP_1] = gActivationDescription_Reasoning_Popup1,
-  [CARD_EFFECT_TEXT_REASONING_POPUP_2] = gActivationDescription_Reasoning_Popup2,
   [CARD_EFFECT_TEXT_NECROVALLEY_TEMPLE_POPUP_1] = gActivationDescription_NecrovalleyTemple_Popup1,
   [CARD_EFFECT_TEXT_NUMBER_39_UTOPIA_POPUP_1] = gActivationDescription_Number39Utopia_Popup1,
   [CARD_EFFECT_TEXT_NUMBER_39_UTOPIA_POPUP_2] = gActivationDescription_Number39Utopia_Popup2,

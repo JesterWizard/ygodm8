@@ -161,7 +161,7 @@ class SkeletonRoutingTests(unittest.TestCase):
 
     def test_run_context_carries_the_summon_controller(self):
         skeleton = _squash(_read(SKELETON_H))
-        self.assertRegex(skeleton, r"u8 gyIndex; .*? u8 summonFixed; .*? u8 \*die; \};")
+        self.assertRegex(skeleton, r"u8 gyIndex; .*? u8 summonFixed; .*? u8 \*die; .*?\};")
 
     def test_set_run_event_sets_it_only_for_the_owners_own_summon(self):
         text = _squash(_read(EFFECT_C))

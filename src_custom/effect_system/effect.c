@@ -259,6 +259,7 @@ u8 Effect_ScriptRunFor(struct EffectCtx *ctx, const struct EffectScript **outScr
   run->last = NULL;
   run->prior = NULL;
   run->die = NULL;
+  run->declared = NULL;
   run->gyFixed = ctx->gyFixed;
   run->gyIndex = ctx->gyIndex;
   SetRunAttackerFromEvent(run, ctx);
@@ -275,6 +276,7 @@ enum DuelActionResult EffectOp_RunScript(struct EffectCtx *ctx)
   struct EffectLastCard last;
   struct EffectPriorCount prior;
   u8 dieResult = 0;
+  u8 declaredLevel = 0;
   u8 cancelled = FALSE;
   u8 lpLatch;
   u8 drawLatch;
@@ -298,6 +300,7 @@ enum DuelActionResult EffectOp_RunScript(struct EffectCtx *ctx)
   EffectPriorCount_Clear(&prior);
   run.prior = &prior;
   run.die = &dieResult;
+  run.declared = &declaredLevel;
   run.gyFixed = ctx->gyFixed;
   run.gyIndex = ctx->gyIndex;
   SetRunAttackerFromEvent(&run, ctx);

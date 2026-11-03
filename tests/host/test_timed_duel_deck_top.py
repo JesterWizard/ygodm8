@@ -132,6 +132,10 @@ class TestLayouts(unittest.TestCase):
         expected = {
             "SilentSwordsmanLv5",
             "HorusTheBlackFlameDragonLv6",
+            # PG28: Reasoning sets its own hand (Reasoning, Dark Magician, Monster Reborn) and Deck tops for the excavate
+            "PG28Reasoning",
+            "PG28ReasoningAiActs",
+            "PG28ReasoningAiActsDM",
             "PhotonGeneratorUnit",
             "DestinyHeroMalicious",
             "Sangan",

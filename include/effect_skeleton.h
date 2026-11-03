@@ -76,10 +76,17 @@ enum EffectZone {
 /* a2 of SK_DRAW "count": "PRIOR" (PG13 Reload): the number of cards the run's latest card-acting step moved (EffectPriorCount.count).
  * 0 draws nothing. Only SK_DRAW takes it (the generator refuses it elsewhere). */
 #define EFFECT_COUNT_PRIOR 0xFE
+/* a2 of SK_SPECIAL_SUMMON "remembered" (PG28, Vampire Baby, ON_END_OF_BATTLE_PHASE): the summon takes the card the controller's
+ * Vampire Baby remembered (EffectBattlePhase_RememberedKill) from the other duelist's Graveyard, the last entry with that card id.
+ * A real count is 1..254, so the marker cannot be one. */
+#define EFFECT_COUNT_REMEMBERED_KILL 0xFD
 
 /* a2 of SK_DISCARD "all" (PG20, Card Destruction and Royal Tribute): every matching card of the hand (filter), not a count. The
  * same value as a count ALL; SK_DISCARD takes no count ALL from the manifest, only "all": true. */
 #define EFFECT_DISCARD_ALL EFFECT_COUNT_ALL
+/* a1 bit of SK_DISCARD with "event_card": true (PG28, Drop Off): the discarded card is the card the trigger's event names (the
+ * drawn card of the opponent's Draw Phase normal draw, EFFECT_EVENT_ON_DRAW), taken from the event's hand zone. who OPP only. */
+#define EFFECT_DISCARD_EVENT_CARD 0x20
 
 /* Opt-in human target picking ("pick": true in the manifest). OR-ed into a1 of SK_DESTROY,
  * SK_RETURN_TO_HAND, SK_BANISH (field zones) and SK_STAGE (perm / temp). Every read of a1 as
@@ -418,7 +425,15 @@ struct EffectRunCtx {
   /* DIE result (PG21): the latest SK_ROLL_DIE of the run (1..6), 0 before any roll. Owned by the run like last and prior (the
    * script runner keeps the byte on its stack); NULL in a context that only counts (the target gate, the filter match). */
   u8 *die;
+  /* PG28 (Reasoning): the Level the run's SK_DECLARE_LEVEL declared (1..12), owned by the run like die; NULL, or 0 before the
+   * declaration, in a context that does not declare. */
+  u8 *declared;
 };
+
+/* PG28 (SK_DECLARE_LEVEL, effect_skeleton_declare.c): the Level the opponent declares. The human picks it with the Left / Right / A
+ * picker (EffectDeclare_PlayerLevel); the AI, and any declaration with the text hidden, takes a random Level (EffectDeclare_RandomLevel). */
+u8 EffectDeclare_PlayerLevel(void);
+u8 EffectDeclare_RandomLevel(void);
 
 /* Clears last to "no card". */
 void EffectLastCard_Clear(struct EffectLastCard *last);
@@ -535,6 +550,10 @@ u8 EffectSkeleton_RecordDelayedDestroyZone(const struct DuelCard *zone);
 /* PG25 SK_EXCAVATE_UNTIL a1 (EFFECT_STEP_A1_MASK): where the matched card goes. */
 #define EFFECT_EXCAVATE_HAND   0 /* added to the controller's hand */
 #define EFFECT_EXCAVATE_SUMMON 1 /* Special Summoned face-up in Attack Position */
+/* PG28 (Reasoning): the matched card is Special Summoned face-up in Attack Position, unless the run's declared Level (SK_DECLARE_LEVEL)
+ * is the card's Level: then the matched card goes to the Graveyard too. A card that cannot be Special Summoned (no free monster zone,
+ * or ArchlordKristya's lock) goes to the Graveyard as the legacy Reasoning did. Needs SK_DECLARE_LEVEL before it in the same entry. */
+#define EFFECT_EXCAVATE_SUMMON_UNLESS_DECLARED 2
 /* PG25: TRUE for a monster that the hand placement refuses as special-summon-only (the list in code_8043EF4_hooks.c). Read by
  * EFFECT_FILTER_NORMAL_SUMMONABLE. */
 u8 CardRequiresSpecialSummonOnly(u16 cardId);
@@ -656,6 +675,9 @@ u8 EffectCond_SkelPermanent(struct EffectCtx *ctx);
  * won, the battle damage this card dealt, and the opponent's summon (per copy, ON_OPP_SUMMON). Counts only. */
 u8 EffectCond_SkelAnySpell(struct EffectCtx *ctx);
 u8 EffectCond_SkelBattleDestroys(struct EffectCtx *ctx);
+/* PG28 (Vampire Baby): ON_END_OF_BATTLE_PHASE, the card is a face-up monster of the turn duelist and that duelist has a remembered
+ * battle kill (EffectBattlePhase_RememberedKill). ctx->zone is the monster. Then the target gate. */
+u8 EffectCond_SkelEndOfBattlePhase(struct EffectCtx *ctx);
 /* ON_BATTLED (PG23): the event names this card as the surviving monster (partnerRow / partnerCol), it is face-up for effects, the
  * event's flags match the row's summonMode bits (self_attacked, self_defense, opp_not_destroyed, opp_atk_lt_self_def), then the
  * target gate. ctx->zone is the monster. */
@@ -680,6 +702,7 @@ u8 EffectCond_SkelTrapOppTurnStart(struct EffectCtx *ctx);
 u8 EffectCond_SkelTrapMyStandby(struct EffectCtx *ctx);
 u8 EffectCond_SkelTrapOppSpell(struct EffectCtx *ctx);
 u8 EffectCond_SkelTrapOppDraw(struct EffectCtx *ctx);
+u8 EffectCond_SkelTrapOppNormalDraw(struct EffectCtx *ctx);
 u8 EffectCond_SkelTrapMyDraw(struct EffectCtx *ctx);
 u8 EffectCond_SkelTrapBattleDamageDealt(struct EffectCtx *ctx);
 u8 EffectCond_SkelTrapDirectDamageTaken(struct EffectCtx *ctx);

@@ -60,6 +60,10 @@ enum EffectEventId {
    * param = its battle ATK, partnerRow / partnerCol = the surviving monster (the owner of the row). flags: the
    * EFFECT_EVENT_BATTLED_* bits. Not emitted in the AI simulation. Appended after ON_ADDED_FROM_DECK: never insert it before. */
   EFFECT_EVENT_ON_BATTLED,
+  /* PG28 (Vampire Baby): the turn duelist's Battle Phase ended, i.e. its turn's main and battle loop returned (duel_main_hooks.c).
+   * controller = the turn duelist (fixed); cardId CARD_NONE, zone NULL. Not emitted in the AI simulation. Appended after ON_BATTLED:
+   * never insert it before another event. */
+  EFFECT_EVENT_ON_END_OF_BATTLE_PHASE,
   EFFECT_EVENT_COUNT
 };
 
@@ -141,8 +145,16 @@ void EffectEvent_EmitSummon(u16 cardId, struct DuelCard *zone, u8 modeBits);
  * effect loss. Not emitted in the AI simulation. */
 void EffectEvent_EmitLpChange(u8 fixedDuelist, s32 delta, u8 flags);
 /* ON_DRAW for one draw action of drawerFixedDuelist (count cards reached its hand). Nothing when count is 0, and not in the
- * AI simulation. flags: EFFECT_EVENT_DRAW_IN_DRAW_PHASE for the Draw Phase normal draw. */
+ * AI simulation. flags: EFFECT_EVENT_DRAW_IN_DRAW_PHASE for the Draw Phase normal draw. PG28: that draw also names the card it
+ * noted (EffectEvent_NoteDrawPhaseCard): cardId and zone (its hand zone); otherwise cardId CARD_NONE and zone NULL. */
 void EffectEvent_EmitDraw(u8 drawerFixedDuelist, u8 count, u8 flags);
+/* PG28: the Draw Phase normal draw window (gDrawPhaseNormalDrawActive). Begin clears the note; End only closes the window, so the
+ * Draw Phase event that follows it can read the note. */
+extern u8 gDrawPhaseNormalDrawActive;
+void BeginDrawPhaseNormalDraws(void);
+void EndDrawPhaseNormalDraws(void);
+/* PG28: the draw code notes the hand card of a Draw Phase normal draw (fixed duelist, hand slot) while the window is open. */
+void EffectEvent_NoteDrawPhaseCard(u8 fixedDuelist, u8 handSlot);
 /* ON_ADDED_FROM_DECK (see the event enum): the card reached the hand from the duelist's Deck. Not in the AI simulation. */
 void EffectEvent_EmitAddedFromDeck(u8 fixedDuelist, u16 cardId);
 /* Depth of skeleton ON_DRAW trigger runs (EffectOp_RunScript), and the card whose run is at that depth. The TRAP_ON_OPP_DRAW /
@@ -164,6 +176,8 @@ void EffectEvent_EmitBattleDestroys(u8 winnerDuelist, u16 cardId, struct DuelCar
 /* ON_BATTLED (PG23, see the event enum): the other monster of a battle (eventCardId, eventZone, at eventRow / eventCol, NULL zone
  * when destroyed) as seen by the surviving monster at ownerRow / ownerCol. eventAtk is its battle ATK; flags the EFFECT_EVENT_BATTLED_*
  * bits. */
+/* PG28: EFFECT_EVENT_ON_END_OF_BATTLE_PHASE for the turn duelist turnFixedDuelist (see the event enum). */
+void EffectEvent_EmitEndOfBattlePhase(u8 turnFixedDuelist);
 void EffectEvent_EmitBattled(u16 eventCardId, struct DuelCard *eventZone, u8 eventRow, u8 eventCol, u8 ownerRow, u8 ownerCol,
                              u8 flags, u16 eventAtk);
 /* The surviving monster an ON_BATTLED event names (its zone, still holding the owner), or NULL for another event. */

@@ -409,10 +409,10 @@
   },
   {
     "const": "HARPIE_LADY_2",
-    "status": "BLOCKED",
-    "batch": null,
+    "status": "DEFERRED",
+    "batch": "PG28",
     "commit": null,
-    "missing": "SK_NEGATE_MONSTER: negate the effects of the monster this card just destroyed (LAST CARD). SK_NEGATE only negates Spell or Trap activations. ON_BATTLE_DESTROYS exists; 'Always treated as Harpie Lady' is card data, not an effect.",
+    "missing": "SK_NEGATE_MONSTER (negate the destroyed Flip monster's effects). Deferred: the legacy negation only acts on a Graveyard permanent-effect scan (permanent_effect_hooks.c, turnRow 6/7), and no Flip monster in the card data has such a scan; the Flip effects of the Flip monsters run at the flip, before the battle destroys them, so a battle-destroyed negation has no proven target. Legacy kept (harpie_lady_2.c, shared with Ancient Gear Beast).",
     "deviation": null
   },
   {
@@ -825,11 +825,11 @@
   },
   {
     "const": "VAMPIRE_BABY",
-    "status": "BLOCKED",
-    "batch": null,
+    "status": "CONVERTED",
+    "batch": "PG28",
     "commit": null,
-    "missing": "SK_SPECIAL_SUMMON_LAST_CARD: SK_SPECIAL_SUMMON cannot pick the monster the battle destroyed (EVENT and LAST_CARD exist for destroy, return, banish and stage steps, not summons), so it would summon the newest GY monster, which is not always that monster.",
-    "deviation": null
+    "missing": null,
+    "deviation": "Timing and prompt follow the approved text: the summon is at the end of the turn duelist's Battle Phase (after its turn main loop returns, both players), optional ('You can'), and the remembered card is the last monster a Vampire Baby of that duelist destroyed this turn. Legacy summoned right after the battle, mandatory, and took the top Graveyard card."
   },
   {
     "const": "WARRIOR_OF_ATLANTIS",
@@ -985,10 +985,10 @@
   },
   {
     "const": "COLD_WAVE",
-    "status": "BLOCKED",
-    "batch": null,
+    "status": "DEFERRED",
+    "batch": "PG28",
     "commit": null,
-    "missing": "UNTIL_NEXT_TURN_PLAY_LOCK: no until-your-next-turn duration, and the NO_SPELLS / NO_TRAPS locks only last while a face-up card stands (Cold Wave is a Normal Spell) and do not stop Setting.",
+    "missing": "UNTIL_NEXT_TURN_PLAY_LOCK and a start-of-Main-Phase-1 gate. Deferred: the legacy has no Main Phase 1 gate (CanActivateCOLD_WAVE returns TRUE; ColdWave_CanActivateAtMainPhase1Start is only used by the self-check), and the engine has no start-of-Main-Phase-1 state to test. The lock also needs Set-blocking rule flags and placement checks for the AI. Legacy kept (spell_effects/cold_wave.c).",
     "deviation": null
   },
   {
@@ -1313,11 +1313,11 @@
   },
   {
     "const": "REASONING",
-    "status": "BLOCKED",
-    "batch": null,
+    "status": "CONVERTED",
+    "batch": "PG28",
     "commit": null,
-    "missing": "SK_EXCAVATE_UNTIL_MONSTER: no excavate op; also no OPP_DECLARES_LEVEL choice and no Level comparison.",
-    "deviation": null
+    "missing": null,
+    "deviation": "The AI's declared Level is random (RNG, not peekable); the human declares with the Left/Right/A picker, which starts at 4 (as legacy). A matching monster goes to the Graveyard with the excavated cards; a monster that cannot be Special Summoned goes to the Graveyard (as legacy)."
   },
   {
     "const": "RELOAD",
@@ -1601,11 +1601,11 @@
   },
   {
     "const": "DROP_OFF",
-    "status": "BLOCKED",
-    "batch": null,
+    "status": "CONVERTED",
+    "batch": "PG28",
     "commit": null,
-    "missing": "TRAP_ON_OPP_DRAW_PHASE_DRAW: no trap trigger for the opponent's Draw Phase normal draw (no draw event among the TRAP_* triggers); SK_DISCARD is random and cannot target the card just drawn.",
-    "deviation": null
+    "missing": null,
+    "deviation": "Text is 'discards 1 card they just drew' (approved): the drawn card goes to the Graveyard by a discard, as the legacy destroyed it (both leave it in the Graveyard). The trap is one-shot (Set copy). NO_TRAPS honoured by the trap framework."
   },
   {
     "const": "DUST_TORNADO",

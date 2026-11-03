@@ -275,8 +275,12 @@ _kernel_malloc_ewram gPlayerDeckSaveRestoreActiveDeck, 0x1
 @ Generic Draw Phase skips (SK_SKIP_DRAW_PHASE, effect_skip_draw.c). Index 0 = DUEL_PLAYER, 1 = DUEL_OPPONENT: the number
 @ of that duelist's next draw phases to skip (0..3).
 _kernel_malloc_ewram_array gEffectSkipDrawCount, 2
-@ Nonzero while the draw-phase normal draw is running (Drop Off gate).
+@ Nonzero while the draw-phase normal draw is running (the Drop Off window, effect_events.c).
 _kernel_malloc_ewram gDrawPhaseNormalDrawActive, 1
+@ PG28 (Drop Off): the Draw Phase normal draw's hand card, noted by the draw code and read by EffectEvent_EmitDraw. 0xFF = no note.
+_kernel_malloc_ewram gEffectDrawNoteFixed, 1
+@ PG28: the hand slot of that card (the duelist's hand, ExpandedHand_GetFixed). Transient: no AI-sim backup (no Draw Phase in the AI sim).
+_kernel_malloc_ewram gEffectDrawNoteHandSlot, 1
 @ DUEL_PLAYER/DUEL_OPPONENT whose next draw phase is skipped by Yowie, else 0xFF.
 _kernel_malloc_ewram gYowieSkipDrawDuelist, 1
 
@@ -353,14 +357,6 @@ _kernel_malloc_ewram gElementalHeroFlashBattleDestroyPending, 1
 
 @ Bitmask: DUEL_PLAYER/DUEL_OPPONENT had Giant Rat destroyed in battle.
 _kernel_malloc_ewram gGiantRatBattleDestroyMask, 1
-@ DUEL_PLAYER/DUEL_OPPONENT controller for a pending Vampire Baby battle summon, else 0xFF.
-_kernel_malloc_ewram gVampireBabyPendingController, 1
-@ Fixed duelist whose graveyard holds the destroyed monster for Vampire Baby.
-_kernel_malloc_ewram gVampireBabyPendingGraveyardDuelist, 1
-@ Card ID of the monster Vampire Baby destroyed in battle.
-@ ponytail: pad keeps gVampireBabyPendingCardId on an even EWRAM address.
-_kernel_malloc_ewram gVampireBabyPendingCardId_Align, 1
-_kernel_malloc_ewram gVampireBabyPendingCardId, 2
 @ TRUE when the next hand ClearZone is a graveyard send, not summon cleanup.
 _kernel_malloc_ewram gAbsoluteZeroHandGyClearPending, 1
 @ TRUE while hand ClearZone is summon placement cleanup, not a leave.
@@ -1035,6 +1031,10 @@ _kernel_malloc_ewram gEffectTimedRuleLocks, 8
 @ 2 * MAX_ZONES_IN_ROW(5) slots = 120 bytes used; the 0xA0 allocation keeps 40 bytes spare.
 @ Cleared at the duel start; a lock ends when its target leaves its cell or its turns run out. AI-backed (+0xA0 bytes).
 _kernel_malloc_ewram_array gEffectMonsterLocks, 0xA0
+@ PG28 (Vampire Baby, effect_battle_phase.c): the monster card a Vampire Baby of each duelist destroyed by battle this turn. Two
+@ entries of two bytes (little-endian card id) per fixed duelist: [0..1] DUEL_PLAYER, [2..3] DUEL_OPPONENT; 0 = none. Set by
+@ SK_NOTE_BATTLE_KILL, read at the Battle Phase end, cleared at every turn boundary and at duel start. AI-backed (+0x04 bytes).
+_kernel_malloc_ewram_array gEffectBattleKillCardIds, 4
 
 @ -- AI simulation effect-table backup (src_custom/ai_sim_effect_backup.c) ----------
 @ Saved by sub_800EE24__Replacement and restored by sub_800EE94__Replacement, once per candidate, so a simulated
@@ -1066,7 +1066,8 @@ _kernel_malloc_ewram_array gEffectMonsterLocks, 0xA0
 @   then the tribute summon record (see its block above): gTributeSummonTributedIds 6, gTributeSummonTributedCount 1,
 @   then the PG18 state (see their blocks above): gEffectCountdownTurns 4, gEffectCountdownOwners 4, gEffectBattlePhaseEnded 1,
 @   then the PG21 timed rule locks: gEffectTimedRuleLocks 8,
-@   then the PG23 monster locks: gEffectMonsterLocks 0xA0.
-@ Total 0x544 = 1348 bytes; the module asserts each size against these constants (tests/host).
-.set AI_SIM_EFFECT_BACKUP_BYTES, 0x544
+@   then the PG23 monster locks: gEffectMonsterLocks 0xA0,
+@   then the PG28 Vampire Baby kills: gEffectBattleKillCardIds 4.
+@ Total 0x548 = 1352 bytes; the module asserts each size against these constants (tests/host).
+.set AI_SIM_EFFECT_BACKUP_BYTES, 0x548
 _kernel_malloc_ewram_array gAiSimEffectBackup, AI_SIM_EFFECT_BACKUP_BYTES

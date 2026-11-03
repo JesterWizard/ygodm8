@@ -1,6 +1,5 @@
 #include "global.h"
 #include "effect_global_rules.h"
-#include "drop_off.h"
 #include "ai_sim.h"
 #include "ameba.h"
 #include "effect_trap_window.h"

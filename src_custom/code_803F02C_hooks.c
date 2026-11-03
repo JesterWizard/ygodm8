@@ -56,7 +56,6 @@
 #include "custom_field_spell.h"
 #include "graveyard_effects.h"
 #include "elemental_hero_flash.h"
-#include "vampire_baby.h"
 #include "arcana_force_vii_the_chariot.h"
 #include "amazoness_spy.h"
 #include "amazoness_trainee.h"
@@ -542,7 +541,7 @@ void InitBoard__Replacement(void) {
   gPendingGraveyardDrawFixedDuelist = PENDING_GRAVEYARD_DRAW_NONE;
   gGraveyardSendWasFromField = FALSE;
   ClearElementalHeroFlashBattleDestroyPending();
-  ClearVampireBabyPending();
+  EffectBattlePhase_ClearKills();
   ClearArcanaForceViiChariotPending();
   ClearAmazonessTraineePending();
   GladiatorBeast_ClearBattlePhaseActive();

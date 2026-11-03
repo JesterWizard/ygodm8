@@ -2680,6 +2680,28 @@
         "entry": "ACTIVATE",
         "note": "Approved text: tribute 1 monster; select either its ATK or DEF and gain that many LP. SK_TRIBUTE pick with note_last (the monster is LAST CARD with its FINAL ATK and DEF, read before it leaves, as the legacy card read them). SK_CHANGE_LP amount LAST_CARD stat CHOOSE_ATK_DEF: the player gets a Duel_PromptTwoOption with both values (ATK default); the AI takes the higher."
       }
+    ],
+    "DROP_OFF": [
+      {
+        "entry": "TRAP_ON_OPP_DRAW",
+        "note": "Set trap, one-shot. On the opponent's Draw Phase normal draw (normal_draw), the drawn card is discarded (SK_DISCARD event_card: the event's card from the opponent's hand). Approved text; the legacy destroyed the card (same Graveyard result)."
+      }
+    ],
+    "REASONING": [
+      {
+        "entry": "ACTIVATE",
+        "note": "SK_DECLARE_LEVEL (the opponent declares 1..12: the human picker, or random for the AI) then SK_EXCAVATE_UNTIL dest SUMMON_UNLESS_DECLARED (the first normal-summonable monster: Graveyard when its Level is the declared one, else Special Summon)."
+      }
+    ],
+    "VAMPIRE_BABY": [
+      {
+        "entry": "ON_BATTLE_DESTROYS",
+        "note": "SK_NOTE_BATTLE_KILL: remembers the monster this card destroyed by battle (run->eventParam). Mandatory, no text."
+      },
+      {
+        "entry": "ON_END_OF_BATTLE_PHASE",
+        "note": "At the end of the turn duelist's Battle Phase (its turn main loop returned), optional: SK_SPECIAL_SUMMON remembered takes the remembered monster from the opponent's Graveyard to this side."
+      }
     ]
   }
 }

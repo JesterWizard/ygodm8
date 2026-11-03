@@ -215,7 +215,15 @@ enum EffectScriptStepOp {
   EFFECT_SCRIPT_SK_EXCAVATE_UNTIL,
   /* PG26 (Self-Destruct Button): sets the LP of who to 0 (amount 0 only; both duelists for BOTH, controller first). Both are
    * changed even when the first one ends the Duel. effect_skeleton_ops.c (SetLpOp). Appended after SK_EXCAVATE_UNTIL. */
-  EFFECT_SCRIPT_SK_SET_LP
+  EFFECT_SCRIPT_SK_SET_LP,
+  /* PG28 (Reasoning): the duelist named by who (OPP only) declares a Level from 1 to 12 and the run keeps it (EffectRunCtx.declared).
+   * The human declares with the Left / Right / A picker when it is the opponent of an activator and the text is shown; the AI, and
+   * the human in a hidden text, get a random Level (effect_skeleton_declare.c). Appended after SK_SET_LP. */
+  EFFECT_SCRIPT_SK_DECLARE_LEVEL,
+  /* PG28 (Vampire Baby, ON_BATTLE_DESTROYS): remembers the battle-destroyed card (the event's card) for the controller's Battle Phase
+   * end (effect_battle_phase.c, EffectBattlePhase_RememberKill). No keys; the row needs a target (the event card). Appended after
+   * SK_DECLARE_LEVEL. */
+  EFFECT_SCRIPT_SK_NOTE_BATTLE_KILL
 };
 
 /* card.h enum ordinals remapped by card_enums.h for FISH/REPTILE — use for wipes. */

@@ -165,7 +165,6 @@ extern void EffectPSEUDO_SPACE(void);
 extern void EffectPyramidOfLight(void);
 extern void EffectRainOfMercy(void);
 extern void EffectREALM_OF_LIGHT(void);
-extern void EffectREASONING(void);
 extern void EffectREPTILANNE_RAGE(void);
 extern void EffectREPTILIANNE_POISON(void);
 extern void EffectREPTILIANNE_SPAWN(void);
