@@ -223,7 +223,14 @@ enum EffectScriptStepOp {
   /* PG28 (Vampire Baby, ON_BATTLE_DESTROYS): remembers the battle-destroyed card (the event's card) for the controller's Battle Phase
    * end (effect_battle_phase.c, EffectBattlePhase_RememberKill). No keys; the row needs a target (the event card). Appended after
    * SK_DECLARE_LEVEL. */
-  EFFECT_SCRIPT_SK_NOTE_BATTLE_KILL
+  EFFECT_SCRIPT_SK_NOTE_BATTLE_KILL,
+  /* PG29 (An Owl of Luck, A Cat of Ill Omen, ON_FLIP): the controller picks a card matching the filter from its Deck and places it on
+   * top of the Deck, or adds it to its hand with or_hand_if (effect_skeleton_deck_top.c). Appended after SK_NOTE_BATTLE_KILL. */
+  EFFECT_SCRIPT_SK_DECK_TO_TOP,
+  /* PG29 (Weapon Change, ON_STANDBY): the controller picks one of its Warrior or Machine monsters (a1 EFFECT_STEP_PICK) and its ATK
+   * and DEF are switched until the End Phase of the opponent (the swap is per board cell, effect_atk_def_swap.c). Appended after
+   * SK_DECK_TO_TOP. */
+  EFFECT_SCRIPT_SK_SWAP_ATK_DEF
 };
 
 /* card.h enum ordinals remapped by card_enums.h for FISH/REPTILE — use for wipes. */

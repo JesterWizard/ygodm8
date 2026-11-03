@@ -2702,6 +2702,30 @@
         "entry": "ON_END_OF_BATTLE_PHASE",
         "note": "At the end of the turn duelist's Battle Phase (its turn main loop returned), optional: SK_SPECIAL_SUMMON remembered takes the remembered monster from the opponent's Graveyard to this side."
       }
+    ],
+    "AN_OWL_OF_LUCK": [
+      {
+        "entry": "ON_FLIP",
+        "note": "Approved text: FLIP: Select 1 Field Spell Card from your Deck and place it on top of your Deck. If Necrovalley is on the field, you can add the selected Field Spell Card to your hand instead. SK_DECK_TO_TOP: the owner's Deck menu lists the Field Spells only (filter spell_kind FIELD); the chosen card goes to the top (the other cards keep their order), or to the hand when or_hand_if (Necrovalley face-up on either side) holds and the player answers Yes (the AI and a hidden text take the hand). Legacy card searched the turn duelist's Deck; the printed text names the card's own Deck."
+      }
+    ],
+    "A_CAT_OF_ILL_OMEN": [
+      {
+        "entry": "ON_FLIP",
+        "note": "Approved text: FLIP: Choose 1 Trap from your Deck and place it on top of your Deck, or, if Necrovalley is on the field, you can add that Trap to your hand instead. SK_DECK_TO_TOP with a TRAP filter and the same or_hand_if as An Owl of Luck."
+      }
+    ],
+    "MAGICAL_DIMENSION": [
+      {
+        "entry": "ACTIVATE",
+        "note": "Approved text: If you control a Spellcaster monster: Target 1 monster you control; Tribute that target, then Special Summon 1 Spellcaster monster from your hand, then you can destroy 1 monster on the field. SK_REQUIRE own_monster (SPELLCASTER, face-up or face-down), SK_TRIBUTE pick (cancel_ends_row), SK_SPECIAL_SUMMON from HAND pick, SK_DESTROY BOTH pick with optional_step (the 'you can' Yes / No)."
+      }
+    ],
+    "WEAPON_CHANGE": [
+      {
+        "entry": "ON_STANDBY",
+        "note": "Approved text: Once during each of your Standby Phases: You can pay 700 Life Points, then target 1 Warrior or Machine-Type monster you control; switch the current ATK and DEF of that target until the end of your opponent's next turn. Optional (Yes / No at own Standby), SK_REQUIRE lp_min 700, SK_CHANGE_LP -700, SK_SWAP_ATK_DEF pick (until OPP_NEXT_TURN_END). The ACTIVATE entry is the Spell's placement (stays_on_field)."
+      }
     ]
   }
 }

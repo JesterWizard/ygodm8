@@ -129,6 +129,8 @@ OP_ENUM = {
     "SK_SET_LP": "EFFECT_SCRIPT_SK_SET_LP",
     "SK_DECLARE_LEVEL": "EFFECT_SCRIPT_SK_DECLARE_LEVEL",
     "SK_NOTE_BATTLE_KILL": "EFFECT_SCRIPT_SK_NOTE_BATTLE_KILL",
+    "SK_DECK_TO_TOP": "EFFECT_SCRIPT_SK_DECK_TO_TOP",
+    "SK_SWAP_ATK_DEF": "EFFECT_SCRIPT_SK_SWAP_ATK_DEF",
 }
 
 # Legacy ops take only these step keys; skeleton ops take the keys in SKELETON_SPECS.
@@ -295,6 +297,9 @@ REQUIRE_CONDITIONS = {
     # The opponent's hand, whoever the controller is (fixed OPP, as opp_lp_min is).
     "opp_hand_min": ("EFFECT_REQ_HAND_MIN", "OPP", 0, 255),
     "card_on_field": ("EFFECT_REQ_CARD_ON_FIELD", None, None, None),
+    # PG29 (Magical Dimension): the controller controls a monster matching a filter (face-up or face-down). The value is a
+    # filter object, stored as the step's filter index (not s0).
+    "own_monster": ("EFFECT_REQ_OWN_MONSTER", "SELF", None, None),
 }
 REQUIRE_WHO_KEYS = frozenset({"hand_min", "hand_max", "gy_min", "card_on_field"})
 
@@ -315,7 +320,7 @@ FILTER_KEYS = frozenset({
     "def_min", "def_max", "card_id", "name_contains", "face_up_only", "exclude_self", "atk_max_lp",
     "face_down_only", "defense_only", "color", "special_summoned", "highest_atk", "except_self_name",
     "attack_only", "mentions", "mentions_or_named", "coin_toss", "any_of", "exclude_token",
-    "normal_summonable", "level_rel_last", "deck_level_rel", "owned_by_self",
+    "normal_summonable", "level_rel_last", "deck_level_rel", "owned_by_self", "spell_kind",
 })
 # Id-set keys: a filter carries at most one. The generator compiles each into a sorted list of card ids (see FilterTable).
 ID_SET_KEYS = ("mentions", "mentions_or_named", "coin_toss", "any_of")
@@ -362,7 +367,7 @@ SKELETON_SPECS = {
     # event_card (PG28, Drop Off): the card the trigger's event names (the drawn card, TRAP_ON_OPP_DRAW with normal_draw), discarded
     # from the drawing duelist's hand (who OPP). Count is implied 1 and no filter, pick, picker, exact or all.
     "SK_DISCARD": {"keys": {"who", "count", "pick", "picker", "exact", "all", "filter", "event_card"}, "required": {"who"}, "filter": True},
-    "SK_DESTROY": {"keys": {"who", "zone", "count", "filter", "pick", "this_card"},
+    "SK_DESTROY": {"keys": {"who", "zone", "count", "filter", "pick", "this_card", "optional_step"},
                    "required": {"who", "zone", "count"},
                    "zones": {"MONSTERS", "SPELL_TRAP", "FIELD"}, "filter": True},
     # zone MONSTERS (the default) or SPELL_TRAP (a face-up or Set card goes to its owner's hand).
@@ -432,7 +437,7 @@ SKELETON_SPECS = {
     "SK_NEGATE_ATTACK": {"keys": set(), "required": set(), "filter": False},
     # Cost: tribute one monster the controller controls (a0 = 0, a1 = EFFECT_STEP_PICK or 0, a2 = 1, filter).
     # Matches gods never; pick: the cursor, else the lowest final ATK match. See effect_skeleton_ops.c.
-    "SK_TRIBUTE": {"keys": {"filter", "pick", "count", "note_last"}, "required": set(), "filter": True},
+    "SK_TRIBUTE": {"keys": {"filter", "pick", "count", "note_last", "cancel_ends_row"}, "required": set(), "filter": True},
     # PG26 (Self-Destruct Button): sets the LP of who to 0. amount must be 0 (_set_lp_args). Both duelists for BOTH.
     "SK_SET_LP": {"keys": {"who", "amount"}, "required": {"who", "amount"}, "filter": False},
     # Cost: send the owning card (run->source) from the field to its owner's GY. No args (it is not a destroy).
@@ -482,6 +487,10 @@ SKELETON_SPECS = {
     # PG28 (Vampire Baby): ON_BATTLE_DESTROYS only, no keys. Remembers the event's card (the battle-destroyed monster) for the
     # controller's Battle Phase end (SK_SPECIAL_SUMMON "remembered" in an ON_END_OF_BATTLE_PHASE entry).
     "SK_NOTE_BATTLE_KILL": {"keys": set(), "required": set(), "filter": False},
+    # PG29 (An Owl of Luck, A Cat of Ill Omen): the controller's pick from its Deck to the top (or to the hand, or_hand_if). ON_FLIP only.
+    "SK_DECK_TO_TOP": {"keys": {"filter", "or_hand_if"}, "required": {"filter"}, "filter": True},
+    # PG29 (Weapon Change): the pick of a monster whose ATK and DEF switch until the opponent's End Phase. ON_STANDBY only.
+    "SK_SWAP_ATK_DEF": {"keys": {"who", "pick", "filter", "until"}, "required": {"who", "pick", "filter", "until"}, "filter": True},
     # Swap control of one of mine with one of theirs (encoded by _swap_control_args): mine (SELF, the owning card, or PICK, a
     # face-up monster the human picks; PICK needs pick), pick (the opponent's monster), filter (on that monster). Not in PERMANENT.
     "SK_SWAP_CONTROL": {"keys": {"mine", "pick", "filter"}, "required": {"mine"}, "filter": True},
@@ -1266,6 +1275,13 @@ class FilterTable:
             if spec["owned_by_self"] is not True:
                 raise SystemExit(f"{where}: owned_by_self must be true, got {spec['owned_by_self']!r}")
             flags2.append("EFFECT_FILTER2_OWNED_BY_SELF")
+        # PG29 spell_kind "FIELD" (An Owl of Luck): a Field Spell (card_kind SPELL), FieldBarrier_IsFieldSpellCard at run time.
+        if "spell_kind" in spec:
+            if spec["spell_kind"] != "FIELD":
+                raise SystemExit(f"{where}: spell_kind must be FIELD, got {spec['spell_kind']!r}")
+            if spec.get("card_kind") != "SPELL":
+                raise SystemExit(f"{where}: spell_kind needs card_kind SPELL")
+            flags2.append("EFFECT_FILTER2_FIELD_SPELL")
         f2_c = " | ".join(flags2) if flags2 else "0"
         flag_c = " | ".join(flags) if flags else "0"
 
@@ -1692,7 +1708,7 @@ def _check_target_for_trigger(step: dict, trigger: Optional[str], where: str) ->
 
 
 def _require_entries(step: dict, card_id: str, filters: FilterTable,
-                     trigger: Optional[str]) -> list[tuple[str, str, str]]:
+                     trigger: Optional[str]) -> list[tuple[str, str, str, str]]:
     """SK_REQUIRE: one (a0, a1, s0) per condition key, in REQUIRE_CONDITIONS order. The gate checks every step
     before any step runs, so the keys are AND-ed and their position in the entry does not change the result.
     A step has room for one condition, so each key becomes its own C step. Gate only: no resolve effect."""
@@ -1725,18 +1741,26 @@ def _require_entries(step: dict, card_id: str, filters: FilterTable,
     if "who" in step and step["who"] not in ("SELF", "OPP", "BOTH"):
         raise SystemExit(f"{where}: who must be SELF, OPP or BOTH, got {step['who']!r}")
 
-    entries: list[tuple[str, str, str]] = []
+    entries: list[tuple[str, str, str, str]] = []
     for key in conditions:
         req, fixed_who, lo, hi = REQUIRE_CONDITIONS[key]
         who = fixed_who if fixed_who is not None else step["who"]
+        if key == "own_monster":
+            # PG29: a monster filter (the step's filter index); no who key (always the controller's own monsters).
+            if not isinstance(step[key], dict):
+                raise SystemExit(f"{where}: own_monster must be a filter object, got {step[key]!r}")
+            if step[key].get("card_kind", "MONSTER") != "MONSTER":
+                raise SystemExit(f"{where}: own_monster needs card_kind MONSTER")
+            entries.append((WHO_ENUM[who], req, "0", str(filters.index_for({"card_kind": "MONSTER", **step[key]}, card_id))))
+            continue
         if key == "lp_min" and step.get("cost") is True:
             # PG9: the LP minimum of a Spell's cost; waived with the cost under NO_SPELL_LP_COST (RequireHolds).
-            entries.append((WHO_ENUM[who], COST_LP_REQUIRE_C, str(_int_in(step[key], lo, hi, key, where))))
+            entries.append((WHO_ENUM[who], COST_LP_REQUIRE_C, str(_int_in(step[key], lo, hi, key, where)), "0"))
             continue
         if key == "hand_no_opp_owned":
             if step[key] is not True:
                 raise SystemExit(f"{where}: hand_no_opp_owned must be true, got {step[key]!r}")
-            entries.append((WHO_ENUM[who], req, "0"))
+            entries.append((WHO_ENUM[who], req, "0", "0"))
             continue
         if key == "card_on_field":
             name = step[key]
@@ -1745,7 +1769,7 @@ def _require_entries(step: dict, card_id: str, filters: FilterTable,
             value = str(filters.card_ids[name])
         else:
             value = str(_int_in(step[key], lo, hi, key, where))
-        entries.append((WHO_ENUM[who], req, value))
+        entries.append((WHO_ENUM[who], req, value, "0"))
     return entries
 
 
@@ -2034,6 +2058,50 @@ def _set_lp_args(step: dict, card_id: str, trigger: Optional[str]) -> tuple[str,
     return a0, "0", "0", "0", "0"
 
 
+def _swap_atk_def_args(step: dict, card_id: str, filters: FilterTable, trigger: Optional[str]) -> tuple[str, str, str, str, str]:
+    """PG29 SK_SWAP_ATK_DEF (ON_STANDBY only): who SELF, a picked monster (a1 EFFECT_STEP_PICK, count 1), the filter, and until
+    OPP_NEXT_TURN_END (the swap ends at the opponent's End Phase; the runtime's rule, no s0 value)."""
+    where = f"scripts ({card_id}) SK_SWAP_ATK_DEF"
+    if trigger != "ON_STANDBY":
+        raise SystemExit(f"{where}: SK_SWAP_ATK_DEF is only for an ON_STANDBY entry, got {trigger!r}")
+    if step.get("who") != "SELF":
+        raise SystemExit(f"{where}: who must be SELF (the controller's monster), got {step.get('who')!r}")
+    if step.get("pick") is not True:
+        raise SystemExit(f"{where}: pick must be true")
+    if step.get("until") != "OPP_NEXT_TURN_END":
+        raise SystemExit(f"{where}: until must be OPP_NEXT_TURN_END, got {step.get('until')!r}")
+    if not isinstance(step.get("filter"), dict) or step["filter"].get("card_kind") != "MONSTER":
+        raise SystemExit(f"{where}: filter needs card_kind MONSTER")
+    filter_index = str(filters.index_for(step["filter"], card_id))
+    return "EFFECT_WHO_SELF", "EFFECT_STEP_PICK", "0", "0", filter_index
+
+
+def _deck_to_top_args(step: dict, card_id: str, filters: FilterTable, trigger: Optional[str]) -> tuple[str, str, str, str, str]:
+    """PG29 SK_DECK_TO_TOP (ON_FLIP only): the controller picks the filter's card from its Deck. a0 = SELF, a1 = the or_hand_if flag
+    (EFFECT_DECK_TO_TOP_HAND_IF_CARD_ON_FIELD) or 0, s0 = the or_hand_if card id, filter index."""
+    where = f"scripts ({card_id}) SK_DECK_TO_TOP"
+    if trigger != "ON_FLIP":
+        raise SystemExit(f"{where}: SK_DECK_TO_TOP is only for an ON_FLIP entry, got {trigger!r}")
+    unknown = set(step) - {"op"} - SKELETON_SPECS["SK_DECK_TO_TOP"]["keys"]
+    if unknown:
+        raise SystemExit(f"{where}: unknown keys {sorted(unknown)}")
+    if not isinstance(step.get("filter"), dict) or step["filter"].get("card_kind") not in ("SPELL", "TRAP"):
+        raise SystemExit(f"{where}: filter needs card_kind SPELL or TRAP")
+    a1 = "0"
+    s0 = "0"
+    if "or_hand_if" in step:
+        cond = step["or_hand_if"]
+        if not isinstance(cond, dict) or set(cond) != {"card_on_field"}:
+            raise SystemExit(f"{where}: or_hand_if takes exactly one key, card_on_field (a card constant)")
+        name = cond["card_on_field"]
+        if not isinstance(name, str) or name not in filters.card_ids:
+            raise SystemExit(f"{where}: or_hand_if card_on_field {name!r} is not a card id")
+        a1 = "EFFECT_DECK_TO_TOP_HAND_IF_CARD_ON_FIELD"
+        s0 = str(filters.card_ids[name])
+    filter_index = str(filters.index_for(step["filter"], card_id))
+    return "EFFECT_WHO_SELF", a1, "0", s0, filter_index
+
+
 def _tribute_args(step: dict, card_id: str, filters: FilterTable, trigger: Optional[str] = None) -> tuple[str, str, str, str, str]:
     """SK_TRIBUTE: a0 = SELF (the controller's monsters, the default) or TURN_PLAYER / OPP_OF_TURN_PLAYER (PG21, Ectoplasmer),
     a1 = EFFECT_STEP_PICK or 0, a2 = count (default 1), filter."""
@@ -2064,10 +2132,19 @@ def _tribute_args(step: dict, card_id: str, filters: FilterTable, trigger: Optio
     count = 1
     if "count" in step:
         count = _int_in(step["count"], 1, TRIBUTE_COUNT_MAX, "count", where)
+    # PG29 (Magical Dimension): a cancelled tribute pick ends the row's remaining steps (the Spell's last step still runs). Set
+    # in s0; effect_scripts.c (EffectScript_RunAsCancellable) reads it. Only with a picked tribute.
+    s0 = "0"
+    if "cancel_ends_row" in step:
+        if step["cancel_ends_row"] is not True:
+            raise SystemExit(f"{where}: cancel_ends_row must be true, got {step['cancel_ends_row']!r}")
+        if step.get("pick") is not True:
+            raise SystemExit(f"{where}: cancel_ends_row needs pick true")
+        s0 = "EFFECT_STEP_CANCEL_ENDS_ROW"
     filter_index = "0"
     if "filter" in step:
         filter_index = str(filters.index_for(step["filter"], card_id))
-    return a0, a1, str(count), "0", filter_index
+    return a0, a1, str(count), s0, filter_index
 
 
 def _token_args(step: dict, card_id: str, filters: FilterTable, trigger: Optional[str]) -> tuple[str, str, str, str, str]:
@@ -2695,6 +2772,8 @@ def _skeleton_args(step: dict, card_id: str, filters: FilterTable,
         return _target_args(step, card_id, filters)
     where = f"scripts ({card_id}) {op}"
     spec = SKELETON_SPECS[op]
+    if op == "SK_SWAP_ATK_DEF":
+        return _swap_atk_def_args(step, card_id, filters, trigger)
     if "pick" in step and op not in PICK_OPS:
         raise SystemExit(f"{where}: pick is not used by this op")
     unknown = set(step) - {"op"} - spec["keys"]
@@ -2707,6 +2786,8 @@ def _skeleton_args(step: dict, card_id: str, filters: FilterTable,
     if op == "SK_SPECIAL_SUMMON" and "remembered" in step:
         _remembered_kill_check(step, trigger, where)
         required.discard("count")
+    if op == "SK_DECK_TO_TOP":
+        return _deck_to_top_args(step, card_id, filters, trigger)
     if op == "SK_NOTE_BATTLE_KILL" and trigger != "ON_BATTLE_DESTROYS":
         raise SystemExit(f"{where}: SK_NOTE_BATTLE_KILL needs trigger ON_BATTLE_DESTROYS, got {trigger!r}")
     if op == "SK_DISCARD" and "event_card" in step:
@@ -2905,6 +2986,18 @@ def _skeleton_args(step: dict, card_id: str, filters: FilterTable,
             if step.get("picker") == "OPP":
                 a1 = f"({a1} | EFFECT_STEP_PICKER_OPP)"
 
+    if "optional_step" in step:
+        # PG29 (Magical Dimension): the controller may decline this destroy (EFFECT_STEP_OPTIONAL in s0, effect_optional.c). Only a
+        # picked SK_DESTROY (count 1) takes it; the gate does not need a target for it, the run asks only when it has one.
+        if op != "SK_DESTROY":
+            raise SystemExit(f"{where}: optional_step is only for SK_DESTROY")
+        if step["optional_step"] is not True:
+            raise SystemExit(f"{where}: optional_step must be true, got {step['optional_step']!r}")
+        if step.get("pick") is not True or step.get("count") != 1:
+            raise SystemExit(f"{where}: optional_step needs pick true and count 1")
+        if trigger not in ("ACTIVATE", "IGNITION"):
+            raise SystemExit(f"{where}: optional_step is for an ACTIVATE or IGNITION entry, got {trigger!r}")
+        s0 = "EFFECT_STEP_OPTIONAL"
     filter_index = "0"
     if "filter" in step:
         if not spec["filter"]:
@@ -2999,8 +3092,8 @@ def emit_steps(card_id: str, symbol: str, steps: list[dict], filters: FilterTabl
         if isinstance(step.get("filter"), dict) and step["filter"].get("highest_atk") is True:
             _check_highest_atk_step(step, card_id)
         if op == "SK_REQUIRE":
-            for a0, a1, s0 in _require_entries(step, card_id, filters, trigger):
-                lines.append(f"  {{ {OP_ENUM[op]}, {a0}, {a1}, 0, {s0}, 0 }},")
+            for a0, a1, s0, filt in _require_entries(step, card_id, filters, trigger):
+                lines.append(f"  {{ {OP_ENUM[op]}, {a0}, {a1}, 0, {s0}, {filt} }},")
             continue
         if op in SKELETON_SPECS:
             a0, a1, a2, s0, filt = _skeleton_args(step, card_id, filters, trigger)
@@ -6180,6 +6273,8 @@ def check_skeleton_sample() -> int:
         text += render_scripts_table([pg26_entry], "in-memory PG26 render sample")
     for pg28_entry, _ in PG28_RENDER_SAMPLES:
         text += render_scripts_table([pg28_entry], "in-memory PG28 render sample")
+    for pg29_entry, _ in PG29_RENDER_SAMPLES:
+        text += render_scripts_table([pg29_entry], "in-memory PG29 render sample")
     missing = [c for c in OP_ENUM.values() if c.startswith("EFFECT_SCRIPT_SK_")
                and c not in text]
     if missing:
@@ -6255,6 +6350,7 @@ def check_skeleton_sample() -> int:
     check_pg25_excavate_control()
     check_pg26_five_cards()
     check_pg28_drop_off_reasoning()
+    check_pg29_five_cards()
     return 0
 
 
@@ -8172,6 +8268,100 @@ def check_pg28_drop_off_reasoning() -> None:
             continue
         raise SystemExit(f"PG28 {entry['steps']} was accepted; it must be rejected")
     print(f"PG28 Drop Off and Reasoning ok ({len(PG28_RENDER_SAMPLES)} renders, {len(PG28_REJECTS)} rejections)")
+
+
+# PG29 (An Owl of Luck, A Cat of Ill Omen, Magical Dimension, Weapon Change): the renders and rejections of the new keys and ops.
+PG29_RENDER_SAMPLES = [
+    (_pg25_entry(cardId="AN_OWL_OF_LUCK", kind=None, trigger="ON_FLIP",
+                 steps=[{"op": "SK_DECK_TO_TOP", "filter": {"card_kind": "SPELL", "spell_kind": "FIELD"},
+                         "or_hand_if": {"card_on_field": "NECROVALLEY"}}]),
+     "{ EFFECT_SCRIPT_SK_DECK_TO_TOP, EFFECT_WHO_SELF, EFFECT_DECK_TO_TOP_HAND_IF_CARD_ON_FIELD, "),
+    (_pg25_entry(cardId="A_CAT_OF_ILL_OMEN", kind=None, trigger="ON_FLIP",
+                 steps=[{"op": "SK_DECK_TO_TOP", "filter": {"card_kind": "TRAP"}}]),
+     "{ EFFECT_SCRIPT_SK_DECK_TO_TOP, EFFECT_WHO_SELF, 0, 0, "),
+    (_pg25_entry(cardId="MAGICAL_DIMENSION", steps=[{"op": "SK_REQUIRE", "own_monster": {"type": "SPELLCASTER"}}]),
+     "{ EFFECT_SCRIPT_SK_REQUIRE, EFFECT_WHO_SELF, EFFECT_REQ_OWN_MONSTER, 0, 0, "),
+    (_pg25_entry(cardId="MAGICAL_DIMENSION",
+                 steps=[{"op": "SK_TRIBUTE", "count": 1, "pick": True, "cancel_ends_row": True}]),
+     "{ EFFECT_SCRIPT_SK_TRIBUTE, EFFECT_WHO_SELF, EFFECT_STEP_PICK, 1, EFFECT_STEP_CANCEL_ENDS_ROW, "),
+    (_pg25_entry(cardId="MAGICAL_DIMENSION",
+                 steps=[{"op": "SK_DESTROY", "who": "BOTH", "zone": "MONSTERS", "count": 1, "pick": True,
+                         "optional_step": True}]),
+     "{ EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_BOTH, (EFFECT_ZONE_MONSTERS | EFFECT_STEP_PICK), 1, EFFECT_STEP_OPTIONAL, "),
+    (_pg25_entry(cardId="WEAPON_CHANGE", trigger="ON_STANDBY", optional=True,
+                 steps=[{"op": "SK_SWAP_ATK_DEF", "who": "SELF", "pick": True,
+                         "filter": {"card_kind": "MONSTER", "types": ["WARRIOR", "MACHINE"]},
+                         "until": "OPP_NEXT_TURN_END"}]),
+     "{ EFFECT_SCRIPT_SK_SWAP_ATK_DEF, EFFECT_WHO_SELF, EFFECT_STEP_PICK, 0, 0, "),
+]
+
+PG29_REJECTS = [
+    (_pg25_entry(cardId="AN_OWL_OF_LUCK", steps=[{"op": "SK_DECK_TO_TOP", "filter": {"card_kind": "SPELL"}}]),
+     "SK_DECK_TO_TOP is only for an ON_FLIP entry"),
+    (_pg25_entry(cardId="AN_OWL_OF_LUCK", kind=None, trigger="ON_FLIP",
+                 steps=[{"op": "SK_DECK_TO_TOP", "filter": {"card_kind": "MONSTER"}}]),
+     "filter needs card_kind SPELL or TRAP"),
+    (_pg25_entry(cardId="AN_OWL_OF_LUCK", kind=None, trigger="ON_FLIP",
+                 steps=[{"op": "SK_DECK_TO_TOP", "filter": {"card_kind": "SPELL"},
+                         "or_hand_if": {"card_on_field": "NECROVALLEY", "card_kind": "SPELL"}}]),
+     "or_hand_if takes exactly one key"),
+    (_pg25_entry(cardId="AN_OWL_OF_LUCK", kind=None, trigger="ON_FLIP",
+                 steps=[{"op": "SK_DECK_TO_TOP", "filter": {"card_kind": "SPELL"},
+                         "or_hand_if": {"card_on_field": "NOT_A_CARD"}}]),
+     "is not a card id"),
+    (_pg25_entry(cardId="AN_OWL_OF_LUCK", kind=None, trigger="ON_FLIP",
+                 steps=[{"op": "SK_DECK_TO_TOP", "filter": {"card_kind": "SPELL", "spell_kind": "CONTINUOUS"}}]),
+     "spell_kind must be FIELD"),
+    (_pg25_entry(cardId="AN_OWL_OF_LUCK", kind=None, trigger="ON_FLIP",
+                 steps=[{"op": "SK_DECK_TO_TOP", "filter": {"card_kind": "MONSTER", "spell_kind": "FIELD"}}]),
+     "filter needs card_kind SPELL or TRAP"),
+    (_pg25_entry(cardId="MAGICAL_DIMENSION", steps=[{"op": "SK_REQUIRE", "own_monster": {"card_kind": "SPELL"}}]),
+     "own_monster needs card_kind MONSTER"),
+    (_pg25_entry(cardId="MAGICAL_DIMENSION", steps=[{"op": "SK_TRIBUTE", "count": 1, "cancel_ends_row": True}]),
+     "cancel_ends_row needs pick true"),
+    (_pg25_entry(cardId="MAGICAL_DIMENSION", steps=[{"op": "SK_TRIBUTE", "count": 1, "pick": True, "optional_step": True}]),
+     "unknown keys ['optional_step']"),
+    (_pg25_entry(cardId="MAGICAL_DIMENSION", steps=[{"op": "SK_DESTROY", "who": "BOTH", "zone": "MONSTERS", "count": 1,
+                                                     "optional_step": True}]),
+     "optional_step needs pick true and count 1"),
+    (_pg25_entry(cardId="MAGICAL_DIMENSION", steps=[{"op": "SK_DESTROY", "who": "OPP", "zone": "MONSTERS", "count": 2,
+                                                     "pick": True, "optional_step": True}]),
+     "pick needs count 1"),
+    (_pg25_entry(cardId="WEAPON_CHANGE", trigger="ACTIVATE", steps=[{"op": "SK_SWAP_ATK_DEF", "who": "SELF", "pick": True,
+                                                                  "filter": {"card_kind": "MONSTER"},
+                                                                  "until": "OPP_NEXT_TURN_END"}]),
+     "SK_SWAP_ATK_DEF is only for an ON_STANDBY entry"),
+    (_pg25_entry(cardId="WEAPON_CHANGE", trigger="ON_STANDBY", optional=True,
+                 steps=[{"op": "SK_SWAP_ATK_DEF", "who": "SELF", "pick": True, "filter": {"card_kind": "MONSTER"},
+                         "until": "END_OF_TURN"}]),
+     "until must be OPP_NEXT_TURN_END"),
+    (_pg25_entry(cardId="WEAPON_CHANGE", trigger="ON_STANDBY", optional=True,
+                 steps=[{"op": "SK_SWAP_ATK_DEF", "who": "SELF", "filter": {"card_kind": "MONSTER"},
+                         "until": "OPP_NEXT_TURN_END"}]),
+     "pick must be true"),
+    (_pg25_entry(cardId="WEAPON_CHANGE", trigger="ON_STANDBY", optional=True,
+                 steps=[{"op": "SK_SWAP_ATK_DEF", "who": "OPP", "pick": True, "filter": {"card_kind": "MONSTER"},
+                         "until": "OPP_NEXT_TURN_END"}]),
+     "who must be SELF"),
+]
+
+
+def check_pg29_five_cards() -> None:
+    """PG29: the SK_DECK_TO_TOP / or_hand_if / spell_kind / own_monster / optional_step / cancel_ends_row / SK_SWAP_ATK_DEF shapes
+    render; every rejected shape raises with its fragment."""
+    for entry, text in PG29_RENDER_SAMPLES:
+        rendered = render_scripts_table([entry], "in-memory PG29 render")
+        if text not in rendered:
+            raise SystemExit(f"PG29 {entry['cardId']} should render {text!r}")
+    for entry, fragment in PG29_REJECTS:
+        try:
+            render_scripts_table([entry], "in-memory PG29 rejection")
+        except SystemExit as exc:
+            if fragment not in str(exc):
+                raise SystemExit(f"PG29 {entry['steps']}: message {exc} lacks {fragment!r}")
+            continue
+        raise SystemExit(f"PG29 {entry['steps']} was accepted; it must be rejected")
+    print(f"PG29 five cards ok ({len(PG29_RENDER_SAMPLES)} renders, {len(PG29_REJECTS)} rejections)")
 
 
 def check_pg21_dice_locks() -> None:

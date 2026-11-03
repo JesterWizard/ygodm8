@@ -272,13 +272,14 @@ class TestPerCopyTurnRows(unittest.TestCase):
         # ARMED_DRAGON_LV3 converts from a turn_effects row to an ON_STANDBY row (SSM2).
         # PG21 adds Ectoplasmer (ON_END_PHASE, "turn": "BOTH": each End Phase, either side).
         # PG24 adds Yata-Garasu (ON_END_PHASE return, while self_summoned_or_flipped_this_turn).
+        # PG29 adds Weapon Change (ON_STANDBY, optional, the swap until the opponent's End Phase).
         self.assertEqual(sorted(s["cardId"] for s in turn),
                          ["ARMED_DRAGON_LV3", "AURKUS_LIGHTSWORN_DRUID", "AZURE_EYES_SILVER_DRAGON", "BOWGANIAN", "BURNING_LAND", "BURNING_LAND", "CURE_MERMAID", "DANCING_FAIRY", "DESTINY_HERO_DEFENDER", "EBON_MAGICIAN_CURRAN", "ECTOPLASMER",
                           "EHREN_LIGHTSWORN_MONK", "ELEMENTAL_HERO_LADY_HEAT", "ELEMENTAL_HERO_OCEAN", "ELEMENTAL_HERO_WOODSMAN", "EVIL_DRAGON_ANANTA",
                           "JAIN_LIGHTSWORN_PALADIN", "MASK_OF_THE_ACCURSED", "MIRAGE_OF_NIGHTMARE", "NIGHTMARE_WHEEL", "SHIRE_LIGHTSWORN_SPIRIT",
                           "SILENT_MAGICIAN_LV4", "SILENT_SWORDSMAN", "SILENT_SWORDSMAN_LV3", "SILENT_SWORDSMAN_LV5", "SILENT_SWORDSMAN_ZERO",
                           "SOLAR_FLARE_DRAGON",
-                          "SPIRIT_OF_THE_BREEZE", "THE_AGENT_OF_WISDOM_MERCURY", "THE_LEGENDARY_EXODIA_INCARNATE", "THE_UNSTOPPABLE_EXODIA_INCARNATE", "WHITE_MAGICIAN_PIKERU", "YATA_GARASU", "YUBEL_TERROR_INCARNATE"])
+                          "SPIRIT_OF_THE_BREEZE", "THE_AGENT_OF_WISDOM_MERCURY", "THE_LEGENDARY_EXODIA_INCARNATE", "THE_UNSTOPPABLE_EXODIA_INCARNATE", "WEAPON_CHANGE", "WHITE_MAGICIAN_PIKERU", "YATA_GARASU", "YUBEL_TERROR_INCARNATE"])
         standby = [r for r in _registry_rows(CARD) if "EFFECT_EVENT_ON_TURN_STANDBY" in r]
         self.assertEqual(len(standby), 1)
         self.assertIn("EFFECT_FLAG_PER_COPY", standby[0])

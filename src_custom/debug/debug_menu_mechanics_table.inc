@@ -377,3 +377,25 @@
                            sShot_Title_PG28VampireBaby, NULL, NULL, CARD_NONE)
   MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG28VampireBabyControl, DUELIST_TRISTAN_092,
                            sShot_Title_PG28VampireBabyControl, NULL, NULL, CARD_NONE)
+
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG29MagicalDimension, DUELIST_TRISTAN_092,
+                           sShot_Title_PG29MagicalDimension, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG29MagicalDimensionDecline, DUELIST_TRISTAN_092,
+                           sShot_Title_PG29MagicalDimensionDecline, NULL, NULL, CARD_NONE)
+
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG29AnOwl, DUELIST_TRISTAN_092,
+                           sShot_Title_PG29AnOwl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG29AnOwlNecro, DUELIST_TRISTAN_092,
+                           sShot_Title_PG29AnOwlNecro, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG29ACat, DUELIST_TRISTAN_092,
+                           sShot_Title_PG29ACat, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG29ACatNecro, DUELIST_TRISTAN_092,
+                           sShot_Title_PG29ACatNecro, NULL, NULL, CARD_NONE)
+
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG29WeaponChange, DUELIST_TRISTAN_092,
+                           sShot_Title_PG29WeaponChange, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG29WeaponChangeDecline, DUELIST_TRISTAN_092,
+                           sShot_Title_PG29WeaponChangeDecline, NULL, NULL, CARD_NONE)
+
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG29WeaponChangeAi, DUELIST_TRISTAN_092,
+                           sShot_Title_PG29WeaponChangeAi, NULL, NULL, CARD_NONE)

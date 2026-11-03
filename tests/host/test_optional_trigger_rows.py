@@ -93,6 +93,7 @@ APPROVED_OPTIONAL_ROWS = (
     ("ULTIMATE_ANCIENT_GEAR_GOLEM", "ON_DESTROYED"),
     ("VAMPIRE_BABY", "ON_END_OF_BATTLE_PHASE"),
     ("WATAPON", "ON_ADDED_TO_HAND_FROM_DECK"),
+    ("WEAPON_CHANGE", "ON_STANDBY"),
 )
 
 # UNSURE rows (left unchanged, a later task): each row mixes a "You can" clause with a mandatory clause in one row, so it
@@ -115,7 +116,7 @@ class OptionalTriggerRowTests(unittest.TestCase):
 
     def test_frozen_list_is_sorted_and_unique(self):
         self.assertEqual(list(APPROVED_OPTIONAL_ROWS), sorted(set(APPROVED_OPTIONAL_ROWS)))
-        self.assertEqual(len(APPROVED_OPTIONAL_ROWS), 73)  # 68 + Ghost Knight of Jackal and Goyo Guardian (PG7); + Watapon (PG18); + Spirit of the Pot of Greed (PG24); + Vampire Baby (PG28)
+        self.assertEqual(len(APPROVED_OPTIONAL_ROWS), 74)  # 68 + Ghost Knight of Jackal and Goyo Guardian (PG7); + Watapon (PG18); + Spirit of the Pot of Greed (PG24); + Vampire Baby (PG28); + Weapon Change (PG29)
 
     def test_optional_rows_equal_the_approved_list(self):
         self.assertEqual(_optional_pairs(self.scripts), list(APPROVED_OPTIONAL_ROWS))

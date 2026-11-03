@@ -197,5 +197,14 @@ extern const struct TimedDuelLayout sScreenshotLayout_PG28ReasoningAiActs;
 extern const struct TimedDuelLayout sScreenshotLayout_PG28ReasoningAiActsDM;
 extern const struct TimedDuelLayout sScreenshotLayout_PG28VampireBaby;
 extern const struct TimedDuelLayout sScreenshotLayout_PG28VampireBabyControl;
+extern const struct TimedDuelLayout sScreenshotLayout_PG29MagicalDimension;
+extern const struct TimedDuelLayout sScreenshotLayout_PG29MagicalDimensionDecline;
+extern const struct TimedDuelLayout sScreenshotLayout_PG29AnOwl;
+extern const struct TimedDuelLayout sScreenshotLayout_PG29AnOwlNecro;
+extern const struct TimedDuelLayout sScreenshotLayout_PG29ACat;
+extern const struct TimedDuelLayout sScreenshotLayout_PG29ACatNecro;
+extern const struct TimedDuelLayout sScreenshotLayout_PG29WeaponChange;
+extern const struct TimedDuelLayout sScreenshotLayout_PG29WeaponChangeDecline;
+extern const struct TimedDuelLayout sScreenshotLayout_PG29WeaponChangeAi;
 
 #endif // GUARD_DEBUG_MENU_SCREENSHOT_LAYOUTS_H

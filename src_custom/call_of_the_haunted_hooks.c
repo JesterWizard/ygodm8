@@ -4,7 +4,6 @@
 #include "ancient_gear_attack_lock.h"
 #include "common-chax.h"
 #include "aroma_jar.h"
-#include "flip_deck_search.h"
 #include "call_of_the_haunted.h"
 #include "constants/card_ids.h"
 #include "embodiment_of_apophis.h"
@@ -334,7 +333,6 @@ void TryResumeInterruptedAttackAfterCallOfTheHaunted(void)
     defender = gTurnZones[INACTIVE_DUELIST_MONSTER_ROW][defenderTurnCol];
     EffectEvent_FlipFaceUp(defender);
     TryAromaJarOnFaceUp(defender);
-    TryActivateFlipDeckSearchOnFaceUp(defender);
 
     if (WhoseTurn() == DUEL_PLAYER) {
       playerCol = FixedColForZone(attacker, PLAYER_MONSTER_ROW);
@@ -357,7 +355,6 @@ void TryResumeInterruptedAttackAfterCallOfTheHaunted(void)
 
     EffectEvent_FlipFaceUp(defender);
     TryAromaJarOnFaceUp(defender);
-    TryActivateFlipDeckSearchOnFaceUp(defender);
 
     if (WhoseTurn() == DUEL_PLAYER) {
       playerCol = FixedColForZone(attacker, PLAYER_MONSTER_ROW);

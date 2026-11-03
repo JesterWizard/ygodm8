@@ -166,8 +166,7 @@ EXPECTED_TABLES = [
     ("gVipersStampRow", "AI_SIM_SIZE_VIPERS_STAMP_ROW", "gVipersStampRow"),
     ("gVipersStampCol", "AI_SIM_SIZE_VIPERS_STAMP_COL", "gVipersStampCol"),
     ("gVipersStampId", "AI_SIM_SIZE_VIPERS_STAMP_ID", "gVipersStampId"),
-    ("gWeaponChangeSwapCells", "AI_SIM_SIZE_WEAPON_CHANGE_SWAP_CELLS", "gWeaponChangeSwapCells"),
-    ("gWeaponChangeClearOnEndedFixed", "AI_SIM_SIZE_WEAPON_CHANGE_CLEAR_ON_ENDED_FIXED", "gWeaponChangeClearOnEndedFixed"),
+    ("gEffectAtkDefSwapUntil", "AI_SIM_SIZE_EFFECT_ATK_DEF_SWAP_UNTIL", "gEffectAtkDefSwapUntil"),
     ("gHangmanSelf", "AI_SIM_SIZE_HANGMAN_SELF", "gHangmanSelf"),
     ("gNameLockCardId", "AI_SIM_SIZE_NAME_LOCK_CARD_ID", "gNameLockCardId"),
     ("gEffectScanAtkDelta", "AI_SIM_SIZE_EFFECT_SCAN_ATK_DELTA", "gEffectScanAtkDelta"),
@@ -268,7 +267,7 @@ class AiSimEffectBackupTests(unittest.TestCase):
 
     def test_buffer_size_is_sum_of_table_sizes(self):
         total = sum(self.ram_sizes[ram_name] for _, _, ram_name in EXPECTED_TABLES)
-        self.assertEqual(total, 1352)
+        self.assertEqual(total, 1351)
         self.assertEqual(self.header_sizes["AI_SIM_EFFECT_BACKUP_BYTES"], total)
         self.assertEqual(self.ram_consts["AI_SIM_EFFECT_BACKUP_BYTES"], total)
         self.assertEqual(self.ram_sizes["gAiSimEffectBackup"], total)

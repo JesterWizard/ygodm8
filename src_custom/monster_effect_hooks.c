@@ -551,8 +551,6 @@ unsigned char CanActivateTYRANNO_INFINITY(void);
 void ActivateTYRANNO_INFINITYEffect(void);
 unsigned char CanActivateULTIMATE_TYRANNO(void);
 void ActivateULTIMATE_TYRANNOEffect(void);
-unsigned char CanActivateA_CAT_OF_ILL_OMEN(void);
-void ActivateA_CAT_OF_ILL_OMENEffect(void);
 unsigned char CanActivateAMAZONESS_BABY_TIGER(void);
 void ActivateAMAZONESS_BABY_TIGEREffect(void);
 unsigned char CanActivateAMAZONESS_EMPRESS(void);
@@ -567,8 +565,6 @@ unsigned char CanActivateAMAZONESS_TRAINEE(void);
 void ActivateAMAZONESS_TRAINEEEffect(void);
 unsigned char CanActivateAMAZONESS_WAR_CHIEF(void);
 void ActivateAMAZONESS_WAR_CHIEFEffect(void);
-unsigned char CanActivateAN_OWL_OF_LUCK(void);
-void ActivateAN_OWL_OF_LUCKEffect(void);
 unsigned char CanActivateATLANTEAN_ATTACK_SQUAD(void);
 void ActivateATLANTEAN_ATTACK_SQUADEffect(void);
 unsigned char CanActivateATLANTEAN_DRAGOONS(void);
@@ -2426,10 +2422,6 @@ FAILED:
     ActivateULTIMATE_TYRANNOEffect();
     return;
   }
-  if (gMonEffect.id == A_CAT_OF_ILL_OMEN) {
-    ActivateA_CAT_OF_ILL_OMENEffect();
-    return;
-  }
   if (gMonEffect.id == AMAZONESS_BABY_TIGER) {
     ActivateAMAZONESS_BABY_TIGEREffect();
     return;
@@ -2456,10 +2448,6 @@ FAILED:
   }
   if (gMonEffect.id == AMAZONESS_WAR_CHIEF) {
     ActivateAMAZONESS_WAR_CHIEFEffect();
-    return;
-  }
-  if (gMonEffect.id == AN_OWL_OF_LUCK) {
-    ActivateAN_OWL_OF_LUCKEffect();
     return;
   }
   if (gMonEffect.id == ATLANTEAN_ATTACK_SQUAD) {

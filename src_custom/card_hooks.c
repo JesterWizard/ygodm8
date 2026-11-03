@@ -24,7 +24,7 @@
 #include "necrovalley_temple.h"
 #include "the_a_forces.h"
 #include "unstable_evolution.h"
-#include "weapon_change.h"
+#include "effect_atk_def_swap.h"
 #include "wetlands.h"
 #include "spined_gillman.h"
 #include "morphtronic_radion.h"
@@ -645,7 +645,7 @@ void ApplyFieldZoneStatsToCardInfo(struct DuelCard *zone)
   ApplyHarpiesHuntingGroundStatBonusToCardInfo(zone);
   ApplyCyberneticZoneAtkBonusToCardInfo(zone);
   ApplyUnstableEvolutionAtkToCardInfo(zone);
-  ApplyWeaponChangeAtkDefSwapToCardInfo(zone);
+  EffectAtkDefSwap_ApplyToCardInfo(zone);
   ApplyMorphtronicEngineAtkBonusToCardInfo(zone);
   ApplyMoltingEscapeAtkBonusToCardInfo(zone);
   ApplyNecrovalleyTempleOppStatPenaltyToCardInfo(zone);
@@ -801,7 +801,7 @@ void SetFinalStat__Replacement(struct StatMod *ptr) {
     ApplyHarpiesHuntingGroundStatBonusToCardInfo(gSetFinalStatZone);
     ApplyCyberneticZoneAtkBonusToCardInfo(gSetFinalStatZone);
     ApplyUnstableEvolutionAtkToCardInfo(gSetFinalStatZone);
-    ApplyWeaponChangeAtkDefSwapToCardInfo(gSetFinalStatZone);
+    EffectAtkDefSwap_ApplyToCardInfo(gSetFinalStatZone);
     ApplyMorphtronicEngineAtkBonusToCardInfo(gSetFinalStatZone);
     ApplyMoltingEscapeAtkBonusToCardInfo(gSetFinalStatZone);
     ApplyNecrovalleyTempleOppStatPenaltyToCardInfo(gSetFinalStatZone);

@@ -155,6 +155,8 @@ class TestLayouts(unittest.TestCase):
             "PG25MagicalMerchant", "PG25MonsterGate", "PG25InsectImitation",
             # PG26: the Deck tops of the Card of Sanctity (Blue-Eyes, Kuriboh, Boar) and Monster Recovery (the same three) layouts
             "PG26CardOfSanctity", "PG26MonsterRecovery",
+            # PG29: the Deck tops of An Owl of Luck and A Cat of Ill Omen (Monster Reborn, a Field Spell or Trap pair, a third card)
+            "PG29AnOwl", "PG29AnOwlNecro", "PG29ACat", "PG29ACatNecro",
         }
         text = _read(LAYOUTS_C)
         names = []

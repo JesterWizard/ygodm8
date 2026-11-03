@@ -55,7 +55,6 @@
 #include "amazoness_spy.h"
 #include "amazoness_trainee.h"
 #include "aroma_jar.h"
-#include "flip_deck_search.h"
 #include "elemental_hero_core.h"
 #include "the_suppression_pluto.h"
 #include "neo_spacian_grand_mole.h"
@@ -1751,7 +1750,6 @@ void TryAttackWithMonster__Replacement(void)
       if (gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]->id != CARD_NONE) {
         EffectEvent_FlipFaceUp(gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]);
         TryAromaJarOnFaceUp(gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]);
-        TryActivateFlipDeckSearchOnFaceUp(gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]);
         Duel_NotifyMonsterZoneChanged(gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]);
       }
       DebugRuleset_MarkAttackUsed();

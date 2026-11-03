@@ -4993,3 +4993,237 @@ const struct TimedDuelLayout sScreenshotLayout_PG28VampireBabyControl APPEND_ROD
   { CARD_NONE, CARD_NONE, CARD_NONE },
   { BLUE_EYES_WHITE_DRAGON, KURIBOH, BOAR_SOLDIER },
 };
+
+/* PG29 Magical Dimension, you activate (layout 189). Your field: Dark Magician (Spellcaster) and Kuriboh; your hand: Magical Dimension, Dark Magician Girl. The AI has Blue-Eyes White Dragon. Expect: Kuriboh tributed, Dark Magician Girl Special Summoned, then the prompt destroys Blue-Eyes. */
+const struct TimedDuelLayout sScreenshotLayout_PG29MagicalDimension APPEND_RODATA = {
+  {
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_ATK(BLUE_EYES_WHITE_DRAGON), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_ATK(DARK_MAGICIAN), TD_ATK(KURIBOH), TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_FACEUP(MAGICAL_DIMENSION), TD_FACEUP(DARK_MAGICIAN_GIRL), TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  999,
+  0,
+  CARD_NONE,
+  { CARD_NONE, CARD_NONE, CARD_NONE },
+  { CARD_NONE, CARD_NONE, CARD_NONE },
+};
+
+/* PG29 Magical Dimension, the decline path (layout 190). Same board as 189. Expect: Kuriboh tributed and Dark Magician Girl Special Summoned; the 'Destroy 1 monster?' prompt answered No, so Blue-Eyes stays. */
+const struct TimedDuelLayout sScreenshotLayout_PG29MagicalDimensionDecline APPEND_RODATA = {
+  {
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_ATK(BLUE_EYES_WHITE_DRAGON), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_ATK(DARK_MAGICIAN), TD_ATK(KURIBOH), TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_FACEUP(MAGICAL_DIMENSION), TD_FACEUP(DARK_MAGICIAN_GIRL), TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  999,
+  0,
+  CARD_NONE,
+  { CARD_NONE, CARD_NONE, CARD_NONE },
+  { CARD_NONE, CARD_NONE, CARD_NONE },
+};
+
+/* PG29 An Owl of Luck (layout 191). Your Set Owl (Defense) is attacked by the AI's Blue-Eyes on the AI's turn: the flip picks a Field Spell from your Deck (the menu) and places it on top. Deck top: Monster Reborn, Dragon Ravine, Seal of Orichalcos. */
+const struct TimedDuelLayout sScreenshotLayout_PG29AnOwl APPEND_RODATA = {
+  {
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_ATK(BLUE_EYES_WHITE_DRAGON), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_SET_DEF(AN_OWL_OF_LUCK), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  999,
+  0,
+  CARD_NONE,
+  { MONSTER_REBORN, DRAGON_RAVINE, SEAL_OF_ORICHALCOS },
+  { CARD_NONE },
+};
+
+/* PG29 An Owl of Luck with Necrovalley face-up on your side (layout 192). Same flip; the prompt Add to hand instead? (Yes) puts the chosen Field Spell in your hand. */
+const struct TimedDuelLayout sScreenshotLayout_PG29AnOwlNecro APPEND_RODATA = {
+  {
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_ATK(BLUE_EYES_WHITE_DRAGON), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_SET_DEF(AN_OWL_OF_LUCK), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_FACEUP(NECROVALLEY), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  999,
+  0,
+  CARD_NONE,
+  { MONSTER_REBORN, DRAGON_RAVINE, SEAL_OF_ORICHALCOS },
+  { CARD_NONE },
+};
+
+/* PG29 A Cat of Ill Omen (layout 193). Your Set Cat (Defense) is attacked by the AI's Blue-Eyes on the AI's turn: the flip picks a Trap from your Deck (the menu) and places it on top. Deck top: Monster Reborn, Mirror Force, Tornado Wall. */
+const struct TimedDuelLayout sScreenshotLayout_PG29ACat APPEND_RODATA = {
+  {
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_ATK(BLUE_EYES_WHITE_DRAGON), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_SET_DEF(A_CAT_OF_ILL_OMEN), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  999,
+  0,
+  CARD_NONE,
+  { MONSTER_REBORN, MIRROR_FORCE, TORNADO_WALL },
+  { CARD_NONE },
+};
+
+/* PG29 A Cat of Ill Omen with Necrovalley face-up on your side (layout 194). The prompt Add to hand instead? (Yes) puts the chosen Trap in your hand. */
+const struct TimedDuelLayout sScreenshotLayout_PG29ACatNecro APPEND_RODATA = {
+  {
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_ATK(BLUE_EYES_WHITE_DRAGON), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_SET_DEF(A_CAT_OF_ILL_OMEN), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_FACEUP(NECROVALLEY), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  999,
+  0,
+  CARD_NONE,
+  { MONSTER_REBORN, MIRROR_FORCE, TORNADO_WALL },
+  { CARD_NONE },
+};
+
+/* PG29 Weapon Change (layout 195). Your face-up Weapon Change; your Gaia the Fierce Knight (Warrior) and Cyber Dragon (Machine); the AI's Blue-Eyes. Your Standby: the prompt Yes, pay 700 LP, pick Gaia: ATK and DEF switched until the end of the AI's next turn. */
+const struct TimedDuelLayout sScreenshotLayout_PG29WeaponChange APPEND_RODATA = {
+  {
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_ATK(BLUE_EYES_WHITE_DRAGON), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_ATK(GAIA_THE_FIERCE_KNIGHT), TD_ATK(CYBER_DRAGON), TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_FACEUP(WEAPON_CHANGE), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  999,
+  0,
+  CARD_NONE,
+  { CARD_NONE, CARD_NONE, CARD_NONE },
+  { CARD_NONE, CARD_NONE, CARD_NONE },
+};
+
+/* PG29 Weapon Change, the decline path (layout 196). Same board as 195; the Standby prompt is answered No: no LP paid, no swap. */
+const struct TimedDuelLayout sScreenshotLayout_PG29WeaponChangeDecline APPEND_RODATA = {
+  {
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_ATK(BLUE_EYES_WHITE_DRAGON), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_ATK(GAIA_THE_FIERCE_KNIGHT), TD_ATK(CYBER_DRAGON), TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_FACEUP(WEAPON_CHANGE), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  999,
+  0,
+  CARD_NONE,
+  { CARD_NONE, CARD_NONE, CARD_NONE },
+  { CARD_NONE, CARD_NONE, CARD_NONE },
+};
+
+/* PG29 Weapon Change, the AI's card (layout 197). The AI's face-up Weapon Change (its backrow); the AI's Gaia (Warrior) and Cyber Dragon (Machine) on its row. At the AI's Standby the AI pays 700 and swaps the first Warrior or Machine by fixed column (Cyber Dragon). Until your opponent's End Phase. */
+const struct TimedDuelLayout sScreenshotLayout_PG29WeaponChangeAi APPEND_RODATA = {
+  {
+      { TD_FACEUP(WEAPON_CHANGE), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_ATK(GAIA_THE_FIERCE_KNIGHT), TD_EMPTY, TD_ATK(CYBER_DRAGON), TD_EMPTY, TD_EMPTY },
+      { TD_ATK(KURIBOH), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  999,
+  0,
+  CARD_NONE,
+  { CARD_NONE, CARD_NONE, CARD_NONE },
+  { CARD_NONE, CARD_NONE, CARD_NONE },
+};

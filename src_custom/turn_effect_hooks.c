@@ -23,7 +23,7 @@
 #include "helios_duo_megistus.h"
 #include "aroma_jar.h"
 #include "contact_fusion_end_phase.h"
-#include "weapon_change.h"
+#include "effect_atk_def_swap.h"
 #include "cyber_barrier_dragon.h"
 #include "future_fusion.h"
 #include "cybernetic_zone.h"
@@ -367,7 +367,7 @@ void TryActivatingTurnEffects__Replacement(void) {
   /* Previous turn's End Phase just finished; WhoseTurn is the new turn player. */
   endedFixedDuelist = WhoseTurn() == DUEL_PLAYER ? DUEL_OPPONENT : DUEL_PLAYER;
   BigEvolutionPill_OnOpponentEndPhase(endedFixedDuelist);
-  TryClearWeaponChangeOnOpponentEndPhase(endedFixedDuelist);
+  EffectAtkDefSwap_OnEndPhase(endedFixedDuelist);
   TryClearGravekeepersInscriptionEndPhase();
   EffectEvent_OnTurnBoundary();
   NameLock_OnTurnBoundary();
@@ -397,7 +397,6 @@ void TryActivatingTurnEffects__Replacement(void) {
   }
   TryApplyCyberneticZoneStandby();
   TryApplyDifferentDimensionCapsuleStandby();
-  TryApplyWeaponChangeStandby();
   TryApplyTourOfDoomStandby();
   TryApplyDestinyHeroDrawhandStandby();
   TryApplyDestinyHeroDestroyDogmaStandby();

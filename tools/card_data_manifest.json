@@ -39358,8 +39358,7 @@
         "pages": "FLIP: Select 1 Field Spell Card from your Deck and place it on top of your Deck. If Necrovalley is on the field, you can add the selected Field Spell Card to your hand instead."
       },
       "effect_texts": {
-        "popup_1": "FLIP: Select 1 Field Spell Card from your Deck and place it on top of your Deck.",
-        "popup_2": "If Necrovalley is on the field, you can add the selected Field Spell Card to your hand instead."
+        "popup_1": "FLIP: Select 1 Field Spell Card from your Deck and place it on top of your Deck. If Necrovalley is on the field, you can add the selected Field Spell Card to your hand instead."
       }
     },
     {

@@ -188,6 +188,8 @@ class TestRealManifestUnchanged(unittest.TestCase):
                                  "SOLEMN_WISHES", "APPROPRIATE",
                                  # PG28: Vampire Baby (ON_BATTLE_DESTROYS note plus ON_END_OF_BATTLE_PHASE summon)
                                  "VAMPIRE_BABY",
+                                 # PG29: Weapon Change (ACTIVATE placement plus the optional ON_STANDBY swap)
+                                 "WEAPON_CHANGE",
                                  # PG13: Precious Cards From Beyond (ACTIVATE plus ON_MY_SUMMON)
                                  "PRECIOUS_CARDS_FROM_BEYOND",
                                  # PG21: Ectoplasmer (ACTIVATE stay-on-field plus ON_END_PHASE "turn": "BOTH")

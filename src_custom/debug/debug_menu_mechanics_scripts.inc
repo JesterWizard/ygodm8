@@ -263,3 +263,16 @@ static const u8 sShot_Title_PG28ReasoningAiActsDM[] APPEND_RODATA = "PG28 Reason
 
 static const u8 sShot_Title_PG28VampireBaby[] APPEND_RODATA = "PG28 Vampire Baby: destroys Kuriboh; Battle Phase end summons it";
 static const u8 sShot_Title_PG28VampireBabyControl[] APPEND_RODATA = "PG28 control: Boar Soldier destroys Kuriboh; no summon";
+
+static const u8 sShot_Title_PG29MagicalDimension[] APPEND_RODATA = "PG29 Magical Dimension: tribute Kuriboh, SS Dark Magician Girl, destroy Blue-Eyes";
+static const u8 sShot_Title_PG29MagicalDimensionDecline[] APPEND_RODATA = "PG29 Magical Dimension: decline the optional destroy (No)";
+
+static const u8 sShot_Title_PG29AnOwl[] APPEND_RODATA = "PG29 An Owl of Luck: flip by AI attack, pick a Field Spell to the top";
+static const u8 sShot_Title_PG29AnOwlNecro[] APPEND_RODATA = "PG29 An Owl of Luck: Necrovalley on the field, the Field Spell goes to hand";
+static const u8 sShot_Title_PG29ACat[] APPEND_RODATA = "PG29 A Cat of Ill Omen: flip by AI attack, pick a Trap to the top";
+static const u8 sShot_Title_PG29ACatNecro[] APPEND_RODATA = "PG29 A Cat of Ill Omen: Necrovalley on the field, the Trap goes to hand";
+
+static const u8 sShot_Title_PG29WeaponChange[] APPEND_RODATA = "PG29 Weapon Change: your Standby, pay 700, swap Gaia's ATK/DEF";
+static const u8 sShot_Title_PG29WeaponChangeDecline[] APPEND_RODATA = "PG29 Weapon Change: decline the Standby prompt (No)";
+
+static const u8 sShot_Title_PG29WeaponChangeAi[] APPEND_RODATA = "PG29 Weapon Change: the AI's Standby swaps its lowest-column Warrior or Machine";

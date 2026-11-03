@@ -5,7 +5,6 @@
 #include "ancient_gear_attack_lock.h"
 #include "common-chax.h"
 #include "aroma_jar.h"
-#include "flip_deck_search.h"
 #include "call_of_the_haunted.h"
 #include "constants/card_ids.h"
 #include "debug_ruleset.h"
@@ -149,7 +148,6 @@ static u8 AiTryActivateTrapOnAttack(struct DuelCard *attacker, struct DuelCard *
   if (defender != NULL)
     EffectEvent_FlipFaceUp(defender);
     TryAromaJarOnFaceUp(defender);
-    TryActivateFlipDeckSearchOnFaceUp(defender);
 
   if (gTrapEffectData.trapCardId == TRAP_CALL_OF_THE_HAUNTED)
     CallOfTheHauntedRequestAiResimulate();
@@ -297,7 +295,6 @@ static void AiAttackMonster(struct DuelCard *attacker, struct DuelCard *defender
   if (defender->id != CARD_NONE)
     EffectEvent_FlipFaceUp(defender);
     TryAromaJarOnFaceUp(defender);
-    TryActivateFlipDeckSearchOnFaceUp(defender);
   DebugRuleset_MarkAttackUsed();
   OneAttackPerTurn_MarkUsed();
   CheckGraveyardAndLoserFlags();

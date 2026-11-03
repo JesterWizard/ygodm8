@@ -368,9 +368,6 @@
     case LIGHT_FORCE:
       EffectLIGHT_FORCE();
       return;
-    case MAGICAL_DIMENSION:
-      EffectMAGICAL_DIMENSION();
-      return;
     case MAGICIANS_LEFT_HAND:
       EffectMAGICIANS_LEFT_HAND();
       return;
@@ -622,9 +619,6 @@
       return;
     case WAVE_MOTION_CANNON:
       EffectWaveMotionCannon();
-      return;
-    case WEAPON_CHANGE:
-      EffectWEAPON_CHANGE();
       return;
     case WETLANDS:
       EffectWETLANDS();

@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `797` effects
+- `793` effects
 
 ## Tally
 
@@ -216,7 +216,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `permanent_effects` | `Light And Darkness Dragon` | `src_custom/permanent_effects/light_and_darkness_dragon.c` |
 | `activated_effects` | `Lord Of The Red` | `src_custom/activated_effects/lord_of_the_red.c` |
 | `activated_effects` | `Ma At` | `src_custom/activated_effects/ma_at.c` |
-| `spell_effects` | `Magical Dimension` | `src_custom/spell_effects/magical_dimension.c` |
 | `trap_effects` | `Magical Hats` | `src_custom/trap_effects/magical_hats.c` |
 | `activated_effects` | `Magical Plant Mandragola` | `src_custom/activated_effects/magical_plant_mandragola.c` |
 | `activated_effects` | `Magical Scientist` | `src_custom/activated_effects/magical_scientist.c` |
@@ -676,9 +675,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `spell_effects` | `Unstable Evolution` | `src_custom/spell_effects/unstable_evolution.c` |
 | `trap_effects` | `Urgent Tuning` | `src_custom/trap_effects/urgent_tuning.c` |
 | `spell_effects` | `Waterhazard` | `src_custom/spell_effects/waterhazard.c` |
-| `spell_effects` | `Weapon Change` | `src_custom/spell_effects/weapon_change.c` |
 | `spell_effects` | `Wetlands` | `src_custom/spell_effects/wetlands.c` |
-| `activated_effects` | `A Cat Of Ill Omen` | `src_custom/activated_effects/a_cat_of_ill_omen.c` |
 | `activated_effects` | `Amazoness Baby Tiger` | `src_custom/activated_effects/amazoness_baby_tiger.c` |
 | `activated_effects` | `Amazoness Empress` | `src_custom/activated_effects/amazoness_empress.c` |
 | `activated_effects` | `Amazoness Pet Liger King` | `src_custom/activated_effects/amazoness_pet_liger_king.c` |
@@ -698,7 +695,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Amazoness Spy` | `src_custom/activated_effects/amazoness_spy.c` |
 | `activated_effects` | `Amazoness Trainee` | `src_custom/activated_effects/amazoness_trainee.c` |
 | `activated_effects` | `Amazoness War Chief` | `src_custom/activated_effects/amazoness_war_chief.c` |
-| `activated_effects` | `An Owl Of Luck` | `src_custom/activated_effects/an_owl_of_luck.c` |
 | `activated_effects` | `Atlantean Attack Squad` | `src_custom/activated_effects/atlantean_attack_squad.c` |
 | `activated_effects` | `Atlantean Dragoons` | `src_custom/activated_effects/atlantean_dragoons.c` |
 | `activated_effects` | `Atlantean Heavy Infantry` | `src_custom/activated_effects/atlantean_heavy_infantry.c` |

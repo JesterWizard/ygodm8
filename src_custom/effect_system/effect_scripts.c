@@ -9,6 +9,7 @@
 #include "effect_conditions.h"
 #include "effect_events.h"
 #include "effect_ops.h"
+#include "effect_optional.h"
 #include "effect_scripts.h"
 #include "effect_selectors.h"
 #include "effect_skeleton.h"
@@ -384,6 +385,10 @@ u8 EffectScript_RunAsCancellable(const struct EffectScript *script, const struct
     }
     if (i >= skipFrom && i < skipTo)
       continue;
+    /* PG29: an optional step ("optional_step") runs only when it has a target and the controller says yes. */
+    if (EffectStep_IsOptional(&script->steps[i])
+        && (!EffectSkeleton_StepHasTarget(&script->steps[i], run) || !EffectOptionalStep_Accepts(run)))
+      continue;
 
     result = RunStep(script, &script->steps[i], run);
     if (result == DUEL_ACTION_CANCELLED) {
@@ -392,6 +397,15 @@ u8 EffectScript_RunAsCancellable(const struct EffectScript *script, const struct
       if (script->kind == EFFECT_KIND_ACTIVATED) {
         cancelled = TRUE;
         break;
+      }
+      /* PG29: a cancelled tribute that ends the row: the steps up to the Spell's own Graveyard send are skipped. */
+      if (script->steps[i].op == EFFECT_SCRIPT_SK_TRIBUTE && (script->steps[i].s0 & EFFECT_STEP_CANCEL_ENDS_ROW) != 0) {
+        u8 j;
+
+        for (j = (u8)(i + 1); j < script->stepCount && script->steps[j].op != EFFECT_SCRIPT_SK_DESTROY_SELF; j++)
+          ;
+        skipFrom = (u8)(i + 1);
+        skipTo = j;
       }
       result = DUEL_ACTION_NO_TARGET;
     }

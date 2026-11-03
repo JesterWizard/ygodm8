@@ -8,6 +8,7 @@
 #include "effect_name_lock.h"
 #include "effect_scripts.h"
 #include "effect_skeleton.h"
+#include "effect_optional.h"
 #include "summon_tribute.h"
 #include "expanded_graveyard.h"
 #include "imperial_order.h"
@@ -1152,6 +1153,9 @@ u8 EffectCond_SkeletonGate(struct EffectCtx *ctx)
       i = (u8)(i + heads + tails);
       continue;
     }
+    /* PG29: an optional step (SK_DESTROY "optional_step") does not need a target for the row to fire. */
+    if (EffectStep_IsOptional(&script->steps[i]))
+      continue;
     if (!EffectSkeleton_StepHasTargetAfter(&script->steps[i], &run, monsterZoneFreed))
       return FALSE;
     if (EffectSkeleton_StepFreesMonsterZone(&script->steps[i], &run))

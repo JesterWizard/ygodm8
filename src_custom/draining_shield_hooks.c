@@ -4,7 +4,6 @@
 #include "ancient_gear_attack_lock.h"
 #include "common-chax.h"
 #include "aroma_jar.h"
-#include "flip_deck_search.h"
 #include "configs/runtime.h"
 #include "debug_ruleset.h"
 #include "duel_helpers.h"
@@ -162,7 +161,6 @@ void TryResumeInterruptedAttackAfterDrainingShield(void)
 
     EffectEvent_FlipFaceUp(defender);
     TryAromaJarOnFaceUp(defender);
-    TryActivateFlipDeckSearchOnFaceUp(defender);
     defenderFixedCol = FixedColForTurnZone(gDrainingShieldAttackResume.defenderRow, gDrainingShieldAttackResume.defenderCol);
 
     if (WhoseTurn() == DUEL_PLAYER)

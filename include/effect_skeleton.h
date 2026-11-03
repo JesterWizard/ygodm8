@@ -128,6 +128,15 @@ enum EffectPosition {
  * unless at least a2 matching cards exist. Without it the step takes what matches, up to a2. */
 #define EFFECT_STEP_EXACT 1
 
+/* s0 of SK_DESTROY with "optional_step": true (PG29, Magical Dimension "then you can destroy"): the controller may decline the
+ * step before it runs, when it has a target (the human is asked Yes / No; the AI accepts, as the legacy card). The gate does not
+ * need a target for this step. Read by EffectStep_IsOptional (effect_optional.c). */
+#define EFFECT_STEP_OPTIONAL 1
+
+/* s0 of SK_TRIBUTE with "cancel_ends_row": true (PG29, Magical Dimension): a cancelled tribute pick on a Spell's ACTIVATE row ends
+ * the row's steps before its last step (the Spell's own Graveyard send still runs). Read by EffectScript_RunAsCancellable. */
+#define EFFECT_STEP_CANCEL_ENDS_ROW 2
+
 /* a1 bit of SK_DISCARD and SK_RETURN_TO_DECK with "pick" on who OPP (PG8): the OPPONENT chooses its own card (picker OPP).
  * Clear, the controller chooses from the opponent's hand (picker SELF). Set with EFFECT_STEP_PICK. 0x40 is clear of the
  * EFFECT_ZONE_HAND value (3) that SK_RETURN_TO_DECK keeps in a1, and SK_DISCARD keeps no zone in a1. */
@@ -273,7 +282,10 @@ enum EffectRequireKind {
   /* PG26 (Self-Destruct Button): the controller's LP is lower than the opponent's by at least s0 (SK_REQUIRE lp_behind_by). */
   EFFECT_REQ_LP_BEHIND_BY,
   /* PG26 (Monster Recovery): no card in the controller's hand is owned by the opponent (SK_REQUIRE hand_no_opp_owned). */
-  EFFECT_REQ_HAND_NO_OPP_OWNED
+  EFFECT_REQ_HAND_NO_OPP_OWNED,
+  /* PG29 (Magical Dimension): the controller controls a monster that matches the step's filter (SK_REQUIRE own_monster; the
+   * filter is the step's filter index, face-up or face-down). Appended after HAND_NO_OPP_OWNED. */
+  EFFECT_REQ_OWN_MONSTER
 };
 
 enum EffectFilterKind {
@@ -326,6 +338,11 @@ enum EffectFilterKind {
 /* PG26 "owned_by_self" (Monster Recovery's "owned by you"): not a card the controller holds for the opponent. The card's willChangeSides
  * is clear and no control-return slot (SK_TAKE_CONTROL END_OF_TURN) holds it (EffectSkeleton_ZoneOwnedBySelf). */
 #define EFFECT_FILTER2_OWNED_BY_SELF 0x04
+/* PG29 flags2 "spell_kind": "FIELD" (An Owl of Luck): a Field Spell card (FieldBarrier_IsFieldSpellCard), with card_kind SPELL. */
+#define EFFECT_FILTER2_FIELD_SPELL 0x08
+/* PG29 SK_DECK_TO_TOP a1 (or_hand_if): the hand option holds while the card named by s0 is face-up in a backrow (either side). */
+#define EFFECT_DECK_TO_TOP_HAND_IF_CARD_ON_FIELD 0x01
+/* PG29 SK_DECK_TO_TOP: the controller's pick of a card for the top of its Deck (or its hand, with or_hand_if). effect_skeleton_deck_top.c. */
 
 /* One row of sEffectFilters (generated). Index 0 always matches any non-empty card. */
 struct EffectFilter {
@@ -465,6 +482,8 @@ const struct EffectFilter *EffectFilter_Get(u8 index);
 /* The RULE mask of an SK_BIND / SK_EQUIP step: sEffectStepRuleMasks[step->s0] (generated, effect_scripts_table.inc).
  * 0 when the index is out of range (effect_scripts.c). */
 u64 EffectStep_RuleMask(const struct EffectScriptStep *step);
+u8 EffectSkeleton_DeckToTopHasTarget(const struct EffectScriptStep *step, const struct EffectRunCtx *run);
+enum DuelActionResult EffectSkeleton_DeckToTop(const struct EffectScriptStep *step, const struct EffectRunCtx *run);
 
 /* TRUE when cardId is in the id set setIndex (1-based, sEffectIdSets). A binary search of the sorted ids; 0 or an unknown
  * index is FALSE (effect_scripts.c). */

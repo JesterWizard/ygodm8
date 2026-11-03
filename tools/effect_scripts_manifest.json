@@ -766,6 +766,8 @@
        {"op": "SK_DESTROY", "who": "BOTH", "zone": "SPELL_TRAP", "count": 1, "pick": true},
        {"op": "SK_REMOVE_COUNTER", "count": 1, "stages": 1}
      ]},
+    {"cardId": "WEAPON_CHANGE", "kind": "SPELL", "trigger": "ACTIVATE", "stays_on_field": true, "steps": []},
+    {"cardId": "WEAPON_CHANGE", "kind": "SPELL", "trigger": "ON_STANDBY", "optional": true, "steps": [{"op": "SK_REQUIRE", "lp_min": 700}, {"op": "SK_CHANGE_LP", "who": "SELF", "amount": -700}, {"op": "SK_SWAP_ATK_DEF", "who": "SELF", "pick": true, "filter": {"card_kind": "MONSTER", "types": ["WARRIOR", "MACHINE"]}, "until": "OPP_NEXT_TURN_END"}]},
     {"cardId": "NIGHTMARE_WHEEL", "kind": "SPELL", "trigger": "ACTIVATE", "stays_on_field": true,
      "steps": [
        {"op": "SK_BIND", "who": "OPP", "pick": true, "rules": ["CANNOT_ATTACK", "CANNOT_CHANGE_POSITION"],
@@ -1835,9 +1837,12 @@
     {"cardId": "YATA_GARASU", "trigger": "ON_BATTLE_DAMAGE", "steps": [{"op": "SK_SKIP_DRAW_PHASE", "who": "OPP"}]},
     {"cardId": "YATA_GARASU", "trigger": "ON_END_PHASE", "while": {"self_summoned_or_flipped_this_turn": true}, "steps": [{"op": "SK_RETURN_TO_HAND", "this_card": true}]},
     {"cardId": "SPIRIT_OF_THE_POT_OF_GREED", "trigger": "ON_ANY_SPELL", "optional": true, "decider": "EVENT_CONTROLLER", "event_filter": {"card_kind": "SPELL", "card_id": "POT_OF_GREED"}, "while": {"self_position": "ATTACK"}, "steps": [{"op": "SK_DRAW", "who": "EVENT_CONTROLLER", "count": 1}]},
+    {"cardId": "AN_OWL_OF_LUCK", "trigger": "ON_FLIP", "steps": [{"op": "SK_DECK_TO_TOP", "filter": {"card_kind": "SPELL", "spell_kind": "FIELD"}, "or_hand_if": {"card_on_field": "NECROVALLEY"}}]},
+    {"cardId": "A_CAT_OF_ILL_OMEN", "trigger": "ON_FLIP", "steps": [{"op": "SK_DECK_TO_TOP", "filter": {"card_kind": "TRAP"}, "or_hand_if": {"card_on_field": "NECROVALLEY"}}]},
     {"cardId": "MAGICAL_MERCHANT", "trigger": "ON_FLIP", "steps": [{"op": "SK_EXCAVATE_UNTIL", "filter": {"card_kind": "SPELL_OR_TRAP"}, "dest": "HAND"}]},
     {"cardId": "MONSTER_GATE", "kind": "SPELL", "trigger": "ACTIVATE", "steps": [{"op": "SK_TRIBUTE", "count": 1, "pick": true}, {"op": "SK_EXCAVATE_UNTIL", "filter": {"card_kind": "MONSTER", "normal_summonable": true}, "dest": "SUMMON"}]},
     {"cardId": "INSECT_IMITATION", "kind": "SPELL", "trigger": "ACTIVATE", "steps": [{"op": "SK_TRIBUTE", "count": 1, "pick": true, "filter": {"card_kind": "MONSTER", "deck_level_rel": {"card_kind": "MONSTER", "type": "INSECT", "level_rel_last": 1}}}, {"op": "SK_SPECIAL_SUMMON", "from": "DECK", "count": 1, "filter": {"card_kind": "MONSTER", "type": "INSECT", "level_rel_last": 1}}]},
+    {"cardId": "MAGICAL_DIMENSION", "kind": "SPELL", "trigger": "ACTIVATE", "steps": [{"op": "SK_REQUIRE", "own_monster": {"type": "SPELLCASTER"}}, {"op": "SK_TRIBUTE", "count": 1, "pick": true, "cancel_ends_row": true}, {"op": "SK_SPECIAL_SUMMON", "from": "HAND", "count": 1, "pick": true, "filter": {"card_kind": "MONSTER", "type": "SPELLCASTER"}}, {"op": "SK_DESTROY", "who": "BOTH", "zone": "MONSTERS", "count": 1, "pick": true, "optional_step": true}]},
     {"cardId": "TRIBUTE_DOLL", "kind": "SPELL", "trigger": "ACTIVATE", "steps": [{"op": "SK_TRIBUTE", "count": 1, "pick": true, "filter": {"card_kind": "MONSTER"}}, {"op": "SK_SPECIAL_SUMMON", "from": "HAND", "count": 1, "pick": true, "filter": {"card_kind": "MONSTER", "level_min": 7, "level_max": 7, "normal_summonable": true}}, {"op": "SK_BIND", "target": "LAST_CARD", "rules": ["CANNOT_ATTACK"], "until": "END_OF_TURN"}]},
     {"cardId": "JOWLS_OF_DARK_DEMISE", "trigger": "ON_FLIP", "steps": [{"op": "SK_TAKE_CONTROL", "pick": true, "until": "END_OF_TURN", "direct_attack": true}]},
     {"cardId": "CARD_OF_SANCTITY", "kind": "SPELL", "trigger": "ACTIVATE", "steps": [{"op": "SK_BANISH", "who": "SELF", "zone": "FIELD", "count": "ALL", "filter": {"exclude_self": true}}, {"op": "SK_BANISH", "who": "SELF", "zone": "HAND", "count": "ALL"}, {"op": "SK_DRAW", "who": "SELF", "to_hand_size": 2}]},

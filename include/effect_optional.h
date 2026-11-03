@@ -4,6 +4,7 @@
 #include "global.h"
 
 struct EffectScript;
+struct EffectScriptStep;
 
 /* "optional" trigger rows (EFFECT_FLAG_OPTIONAL, src_custom/effect_system/effect_optional.c). Both answer TRUE to run the row
  * and FALSE to decline it. A decline runs no step and marks no OPT.
@@ -15,5 +16,13 @@ u8 EffectOptional_PlayerAccepts(u16 cardId);
  * FALSE only when a step would badly hurt its own controller: a SELF mill of at least the controller's remaining Deck
  * size, or a SELF plain LP loss of at least its current LP. TRUE otherwise. */
 u8 EffectOptional_AiAccepts(const struct EffectScript *script, u8 controllerFixed);
+
+/* PG29: a step marked "optional_step" (SK_DESTROY, EFFECT_STEP_OPTIONAL). TRUE for such a step. */
+u8 EffectStep_IsOptional(const struct EffectScriptStep *step);
+
+/* PG29: the controller's answer for an optional step that has a target. The human controller is asked Yes / No (Yes is the
+ * first option); an AI controller, or a controller in the AI simulation, accepts (the legacy card destroyed whenever it could). */
+struct EffectRunCtx;
+u8 EffectOptionalStep_Accepts(const struct EffectRunCtx *run);
 
 #endif /* GUARD_EFFECT_OPTIONAL_H */

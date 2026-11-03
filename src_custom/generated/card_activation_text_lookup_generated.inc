@@ -3516,7 +3516,6 @@ static const u8 *const sCardEffectTextById[NUM_CARD_EFFECT_TEXTS] APPEND_RODATA 
   [CARD_EFFECT_TEXT_AMAZONESS_WAR_CHIEF_POPUP_1] = gActivationDescription_AmazonessWarChief_Popup1,
   [CARD_EFFECT_TEXT_AMAZONESS_WAR_CHIEF_POPUP_2] = gActivationDescription_AmazonessWarChief_Popup2,
   [CARD_EFFECT_TEXT_AN_OWL_OF_LUCK_POPUP_1] = gActivationDescription_AnOwlOfLuck_Popup1,
-  [CARD_EFFECT_TEXT_AN_OWL_OF_LUCK_POPUP_2] = gActivationDescription_AnOwlOfLuck_Popup2,
   [CARD_EFFECT_TEXT_ATLANTEAN_ATTACK_SQUAD_POPUP_1] = gActivationDescription_AtlanteanAttackSquad_Popup1,
   [CARD_EFFECT_TEXT_ATLANTEAN_DRAGOONS_POPUP_1] = gActivationDescription_AtlanteanDragoons_Popup1,
   [CARD_EFFECT_TEXT_ATLANTEAN_DRAGOONS_POPUP_2] = gActivationDescription_AtlanteanDragoons_Popup2,

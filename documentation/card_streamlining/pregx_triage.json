@@ -33,11 +33,11 @@
   },
   {
     "const": "AN_OWL_OF_LUCK",
-    "status": "BLOCKED",
-    "batch": null,
-    "commit": null,
-    "missing": "SK_DECK_TO_DECK_TOP: no op places a card from the Deck on top of the Deck after a player pick; the Field Spell filter also has no subtype key.",
-    "deviation": null
+    "status": "CONVERTED",
+    "batch": "PG29",
+    "commit": "PG29",
+    "missing": null,
+    "deviation": "Field Spell pick from the OWNER's Deck through the Deck menu (human; the AI takes the first Field Spell from the top, as the legacy). Field Spell test = FieldBarrier_IsFieldSpellCard (legacy: any spell with no spell type, so Continuous Spells too). The legacy used the turn duelist's Deck (an AI flip of the player's Owl searched the AI's Deck); the owner's Deck is the printed 'your Deck'. Necrovalley (either side's backrow, face-up): 'Add it to your hand instead?' (Yes; the AI and a hidden text take the hand, as the legacy). The hand path reshuffles the Deck, as the legacy search did. ON_FLIP also fires for a Set attacker that flips by attacking (the printed FLIP): the legacy hook ran on defender flips and the player's own attack flip only. Not run in the AI simulation (ON_FLIP)."
   },
   {
     "const": "ARMED_DRAGON_LV3",
@@ -73,11 +73,11 @@
   },
   {
     "const": "A_CAT_OF_ILL_OMEN",
-    "status": "BLOCKED",
-    "batch": null,
-    "commit": null,
-    "missing": "SK_DECK_TO_DECK_TOP: no op places a Trap from the Deck on top of the Deck after a player pick (ON_FLIP itself exists).",
-    "deviation": null
+    "status": "CONVERTED",
+    "batch": "PG29",
+    "commit": "PG29",
+    "missing": null,
+    "deviation": "Trap pick (any Trap, the Deck menu) from the OWNER's Deck, the same rules as An Owl of Luck: the legacy used the turn duelist's Deck, and it ran on defender flips and the player's own attack flip only. Necrovalley: 'Add it to your hand instead?' (Yes; AI and hidden text take the hand). Hand path reshuffles the Deck (legacy too). Not run in the AI simulation (ON_FLIP)."
   },
   {
     "const": "BARRIER_STATUE_OF_THE_STORMWINDS",
@@ -1201,11 +1201,11 @@
   },
   {
     "const": "MAGICAL_DIMENSION",
-    "status": "BLOCKED",
-    "batch": null,
-    "commit": null,
-    "missing": "REQUIRE_MONSTER_TYPE_ON_FIELD: SK_REQUIRE has no 'you control a monster of type X' condition (card_on_field needs a card constant), and the Tribute cost alone (SK_TRIBUTE) does not cover that condition.",
-    "deviation": null
+    "status": "CONVERTED",
+    "batch": "PG29",
+    "commit": "PG29",
+    "missing": null,
+    "deviation": "Tribute is SK_TRIBUTE (a send to the Graveyard, not a destroy: ON_DESTROYED effects of the tributed monster do not run; the legacy used Duel_DestroyZone). The Spell goes to the Graveyard after the steps (legacy: before the tribute). Summon: the human picks the Spellcaster from the hand; the AI takes the first Spellcaster (legacy: the highest ATK). A cancelled tribute pick ends the card (cancel_ends_row), as legacy. 'Then you can destroy 1 monster': a per-step optional (Yes / No, asked only when a monster can be chosen; the AI accepts, as legacy). The gate counts face-down Spellcasters, as the legacy gate did (the brief's face-up wording would have been worse than legacy)."
   },
   {
     "const": "MAGICAL_STONE_EXCAVATION",
@@ -1521,11 +1521,11 @@
   },
   {
     "const": "WEAPON_CHANGE",
-    "status": "BLOCKED",
-    "batch": null,
-    "commit": null,
-    "missing": "SK_SWAP_ATK_DEF + UNTIL_OPP_NEXT_TURN_END: the same missing swap op, and the switch must last until the end of the opponent's next turn.",
-    "deviation": null
+    "status": "CONVERTED",
+    "batch": "PG29",
+    "commit": "PG29",
+    "missing": null,
+    "deviation": "Standby only: the ON_STANDBY row (optional) is the only use. The legacy also let the card be re-activated from the Main Phase once per turn, which the printed text does not allow, so that use is gone. The AI declines when the 700 LP cost would reduce it to 0 (EffectOptional_AiAccepts' LP rule); the legacy paid and could lose. The swap is stored per board cell (gEffectAtkDefSwapUntil: the fixed duelist whose End Phase ends it) and is cleared when the monster leaves its cell (new; the legacy kept the cell). The AI's target is the first matching monster of its own row in fixed-column order (the legacy rule, layout 197 proof: Cyber Dragon in column 2 before Gaia in column 4)."
   },
   {
     "const": "WHITE_DRAGON_RITUAL",
@@ -1810,10 +1810,10 @@
   },
   {
     "const": "TORNADO_WALL",
-    "status": "BLOCKED",
-    "batch": null,
+    "status": "DEFERRED",
+    "batch": "PG29",
     "commit": null,
-    "missing": "NO_BATTLE_DAMAGE_WHILE_UMI: no battle-damage prevention RULE flag, and a RULE entry has no 'while Umi is face-up' condition.",
+    "missing": "Needs three skeleton entries: the Umi-gated activation at the opponent's turn start (TRAP_ON_OPP_TURN_START, as the legacy turn-start activation), a RULE NO_BATTLE_DAMAGE_TO_CONTROLLER while Umi (the controller takes no battle damage), and a PERMANENT destroy while Umi is not on the field. The generator allows two entries per card (MAX_TRIGGER_ENTRIES_PER_CARD = 2, and a RULE entry counts), so one clause would be dropped. Deferred, legacy kept (trap_effects/tornado_wall.c, tornado_wall.h, trap_effect_hooks.c, continuous_trap_turn_start.c, battle_damage_hooks.c, effect_events.c). Decision needed: lift the limit to three for this card, or accept a combined row. The Umi test to mirror when converted: gDuel.field == FIELD_UMI, or A Legendary Ocean active, or Umi / A Legendary Ocean face-up in either backrow (FieldHasUmi). Not verified in the emulator (no row was built).",
     "deviation": null
   },
   {

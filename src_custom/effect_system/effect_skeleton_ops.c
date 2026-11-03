@@ -16,9 +16,10 @@
 #include "effect_countdown.h"
 #include "effect_scripts.h"
 #include "effect_skeleton.h"
+#include "effect_atk_def_swap.h"
+#include "field_barrier.h"
 #include "expanded_card_hand.h"
 #include "aroma_jar.h"
-#include "flip_deck_search.h"
 #include "archlord_kristya.h"
 #include "ai_sim.h"
 #include "el_shaddoll_anoyatyllis.h"
@@ -74,7 +75,8 @@ enum SkZoneAct {
   SK_ACT_BIND, /* SK_BIND: records a target binding from run->source (effect_bind.c) */
   SK_ACT_TRIBUTE, /* SK_TRIBUTE: sends the monster to its controller's graveyard (SendZoneToGraveyard) */
   SK_ACT_EQUIP, /* SK_EQUIP: the monster is equipped by run->source (effect_skeleton_equip.c) */
-  SK_ACT_RETURN_TO_DECK /* PG26 SK_RETURN_TO_DECK zone MONSTERS: the monster goes to the top of its owner's Deck */
+  SK_ACT_RETURN_TO_DECK, /* PG26 SK_RETURN_TO_DECK zone MONSTERS: the monster goes to the top of its owner's Deck */
+  SK_ACT_SWAP_ATK_DEF /* PG29 SK_SWAP_ATK_DEF: the monster's ATK and DEF are switched (effect_atk_def_swap.c) */
 };
 
 struct SkPick {
@@ -2285,6 +2287,11 @@ static enum DuelActionResult BindNotingLastCard(const struct EffectScriptStep *s
 static enum DuelActionResult ActOnChosenZone(u8 act, const struct EffectScriptStep *step,
                                              const struct EffectRunCtx *run, struct DuelCard *zone)
 {
+  if (act == SK_ACT_SWAP_ATK_DEF) {
+    /* PG29 (Weapon Change): the swap lasts until the End Phase of the controller's opponent (its next turn). */
+    EffectAtkDefSwap_Mark(zone, FixedOf(run->controller) == DUEL_PLAYER ? DUEL_OPPONENT : DUEL_PLAYER);
+    return DUEL_ACTION_OK;
+  }
   if (act == SK_ACT_BIND)
     return BindNotingLastCard(step, run, zone);
   if (act == SK_ACT_EQUIP)
@@ -2413,6 +2420,40 @@ static enum DuelActionResult PickFieldAndActOne(u8 act, u8 zoneKind,
     return IsDuelOver() == TRUE ? DUEL_ACTION_DUEL_OVER : DUEL_ACTION_CANCELLED;
 
   result = ActOnChosenZone(act, step, run, zone);
+  if (result == DUEL_ACTION_DUEL_OVER || IsDuelOver() == TRUE)
+    return DUEL_ACTION_DUEL_OVER;
+  return result;
+}
+
+/* ---- SK_SWAP_ATK_DEF (PG29, Weapon Change) ------------------------------------------------------------------------------
+ * The controller picks one of its monsters matching the filter (Warrior or Machine; any face, the legacy card's rule) and its
+ * ATK and DEF are switched until the End Phase of the opponent. The pick is PickFieldAndActOne (the cursor, or the automatic
+ * first candidate for the AI); the swap is ActOnChosenZone's SK_ACT_SWAP_ATK_DEF (effect_atk_def_swap.c). */
+static u8 SwapAtkDefHasTarget(const struct EffectScriptStep *step, const struct EffectRunCtx *run)
+{
+  struct DuelCard *candidates[EFFECT_SKEL_PICK_MAX];
+
+  if (step->a0 != EFFECT_WHO_SELF)
+    return FALSE;
+  return CollectPickCandidates(step->a0, EFFECT_ZONE_MONSTERS, step->filter, SK_FLAG_SKIP_GODS, run, candidates) > 0;
+}
+
+/* askPlayer: the human picks the monster with the cursor; otherwise the automatic target (effect_atk_def_swap.c). The step is the
+ * masked copy, so the pick flag is read by the caller (RunStepBody) and passed in. */
+static enum DuelActionResult SwapAtkDefOp(const struct EffectScriptStep *step, const struct EffectRunCtx *run, u8 askPlayer)
+{
+  struct DuelCard *zone;
+  enum DuelActionResult result;
+
+  if (step->a0 != EFFECT_WHO_SELF)
+    return DUEL_ACTION_INVALID;
+  if (askPlayer)
+    return PickFieldAndActOne(SK_ACT_SWAP_ATK_DEF, EFFECT_ZONE_MONSTERS, step, run);
+
+  zone = EffectAtkDefSwap_AutoTarget(step->filter, run);
+  if (zone == NULL)
+    return DUEL_ACTION_NO_TARGET;
+  result = ActOnChosenZone(SK_ACT_SWAP_ATK_DEF, step, run, zone);
   if (result == DUEL_ACTION_DUEL_OVER || IsDuelOver() == TRUE)
     return DUEL_ACTION_DUEL_OVER;
   return result;
@@ -2552,7 +2593,6 @@ static void FlipSetMonsterFaceUp(struct DuelCard *zone, u8 defending)
   zone->isFaceUp = TRUE;
   EffectEvent_EmitFlipped(zone, wasSet);
   TryAromaJarOnFaceUp(zone);
-  TryActivateFlipDeckSearchOnFaceUp(zone);
   Duel_NotifyMonsterZoneChanged(zone);
 }
 
@@ -3891,6 +3931,9 @@ static u8 RequireHolds(const struct EffectScriptStep *step, const struct EffectR
     return (s32)GraveyardExpand_GetCount(FixedOf(duelist)) >= (s32)step->s0;
   case EFFECT_REQ_CARD_ON_FIELD:
     return CardOnFieldFor(duelist, (u16)step->s0);
+  case EFFECT_REQ_OWN_MONSTER:
+    /* PG29 (Magical Dimension): a monster of the controller matching the step's filter, face-up or face-down. */
+    return CountZonesFor(duelist, EFFECT_ZONE_MONSTERS, step->filter, run, 0) > 0;
   case EFFECT_REQ_LP_BEHIND_BY:
     /* PG26 (Self-Destruct Button): the controller's LP is below the opponent's by at least s0. */
     return lp < (s32)gDuelLifePoints[FixedOf(OtherDuelist(duelist))]
@@ -4092,6 +4135,10 @@ u8 EffectSkeleton_StepHasTargetAfter(const struct EffectScriptStep *step, const 
   case EFFECT_SCRIPT_SK_NOTE_BATTLE_KILL:
     /* PG28 (Vampire Baby): the event's param is the battle-destroyed monster (the loser's card id). */
     return run->eventParam != CARD_NONE;
+  case EFFECT_SCRIPT_SK_DECK_TO_TOP:
+    return EffectSkeleton_DeckToTopHasTarget(&plain, run);
+  case EFFECT_SCRIPT_SK_SWAP_ATK_DEF:
+    return SwapAtkDefHasTarget(&plain, run);
   case EFFECT_SCRIPT_SK_SEARCH:
     return CountDeckFor(controller, plain.filter, run, 0) > 0;
   case EFFECT_SCRIPT_SK_ADD_FROM_GY:
@@ -4690,6 +4737,9 @@ u8 EffectSkeleton_IsSkeletonOp(u8 op)
   /* PG26 (appended after SK_EXCAVATE_UNTIL). */
   if (op == EFFECT_SCRIPT_SK_SET_LP)
     return TRUE;
+  /* PG29 (appended after SK_NOTE_BATTLE_KILL). */
+  if (op == EFFECT_SCRIPT_SK_DECK_TO_TOP || op == EFFECT_SCRIPT_SK_SWAP_ATK_DEF)
+    return TRUE;
   return (op >= EFFECT_SCRIPT_SK_DRAW && op <= EFFECT_SCRIPT_SK_ATK_SCALE) || op == EFFECT_SCRIPT_SK_RETURN_TO_DECK
       || op == EFFECT_SCRIPT_SK_CHANGE_LP_PER_COUNT;
 }
@@ -4864,6 +4914,10 @@ static enum DuelActionResult RunStepBody(const struct EffectScriptStep *step, co
     return DeclareLevelOp(step, run);
   case EFFECT_SCRIPT_SK_NOTE_BATTLE_KILL:
     return NoteBattleKillOp(run);
+  case EFFECT_SCRIPT_SK_DECK_TO_TOP:
+    return EffectSkeleton_DeckToTop(step, run);
+  case EFFECT_SCRIPT_SK_SWAP_ATK_DEF:
+    return SwapAtkDefOp(step, run, askPlayer);
   case EFFECT_SCRIPT_SK_TIMED_LOCK:
     /* PG21 (Sasuke Samurai #2): the rules (step s0 mask) are locked for both duelists until the turn boundary. */
     if (EffectStep_RuleMask(step) == 0)
@@ -5124,6 +5178,9 @@ u8 EffectFilter_MatchCard(u8 filterIndex, u16 cardId, const struct DuelCard *zon
     return FALSE;
   /* PG26 owned_by_self (Monster Recovery): a card the controller holds for the opponent is no match. */
   if ((filter->flags2 & EFFECT_FILTER2_OWNED_BY_SELF) && !EffectSkeleton_ZoneOwnedBySelf(zone))
+    return FALSE;
+  /* PG29 spell_kind FIELD (An Owl of Luck): a Field Spell card, the canonical test (FieldBarrier_IsFieldSpellCard). */
+  if ((filter->flags2 & EFFECT_FILTER2_FIELD_SPELL) && !FieldBarrier_IsFieldSpellCard(cardId))
     return FALSE;
 
   return TRUE;

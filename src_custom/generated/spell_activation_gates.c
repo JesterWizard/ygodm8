@@ -60,7 +60,6 @@ extern u8 CanActivateHARPIE_LADY_PHOENIX_FORMATION(void);
 extern u8 CanActivateILLUSION_MAGIC(void);
 extern u8 CanActivateLEVEL_TUNING(void);
 extern u8 CanActivateLIGHTNING_STORM(void);
-extern u8 CanActivateMAGICAL_DIMENSION(void);
 extern u8 CanActivateMARCH_OF_THE_DARK_BRIGADE(void);
 extern u8 CanActivateMASK_OF_DISPEL(void);
 extern u8 CanActivateMETAMORPHOSIS(void);
@@ -134,7 +133,6 @@ static const struct SpellActivationGateEntry sSpellActivationGates[] __attribute
   { ILLUSION_MAGIC, CanActivateILLUSION_MAGIC, TRUE },
   { LEVEL_TUNING, CanActivateLEVEL_TUNING, TRUE },
   { LIGHTNING_STORM, CanActivateLIGHTNING_STORM, TRUE },
-  { MAGICAL_DIMENSION, CanActivateMAGICAL_DIMENSION, TRUE },
   { MARCH_OF_THE_DARK_BRIGADE, CanActivateMARCH_OF_THE_DARK_BRIGADE, TRUE },
   { MASK_OF_DISPEL, CanActivateMASK_OF_DISPEL, TRUE },
   { METAMORPHOSIS, CanActivateMETAMORPHOSIS, TRUE },

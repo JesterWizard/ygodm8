@@ -8510,6 +8510,61 @@
         "VAMPIRE_BABY"
       ],
       "note": "PG28"
+    },
+    {
+      "block": "SK_DECK_TO_TOP",
+      "batch": "PG29",
+      "encoding": "op SK_DECK_TO_TOP (EFFECT_SCRIPT_SK_DECK_TO_TOP, appended after SK_NOTE_BATTLE_KILL), ON_FLIP only: the controller picks one filter card from its Deck (the Deck menu; the AI takes the first from the top) and places it on top (order of the other cards kept), or adds it to its hand with or_hand_if (a1 EFFECT_DECK_TO_TOP_HAND_IF_CARD_ON_FIELD, s0 the card id, Duel_IsBackrowCardOnField)",
+      "cards": [
+        "AN_OWL_OF_LUCK",
+        "A_CAT_OF_ILL_OMEN"
+      ],
+      "note": "PG29; effect_skeleton_deck_top.c"
+    },
+    {
+      "block": "FILTER_SPELL_KIND_FIELD",
+      "batch": "PG29",
+      "encoding": "filter key spell_kind: \"FIELD\" (card_kind SPELL): flags2 EFFECT_FILTER2_FIELD_SPELL (0x08), a Field Spell by FieldBarrier_IsFieldSpellCard",
+      "cards": [
+        "AN_OWL_OF_LUCK"
+      ],
+      "note": "PG29"
+    },
+    {
+      "block": "SK_REQUIRE_OWN_MONSTER",
+      "batch": "PG29",
+      "encoding": "SK_REQUIRE own_monster {filter} (EFFECT_REQ_OWN_MONSTER, the step's filter index): the controller controls a monster matching the filter, face-up or face-down",
+      "cards": [
+        "MAGICAL_DIMENSION"
+      ],
+      "note": "PG29"
+    },
+    {
+      "block": "SK_DESTROY_OPTIONAL_STEP",
+      "batch": "PG29",
+      "encoding": "SK_DESTROY optional_step: true (pick, count 1; s0 EFFECT_STEP_OPTIONAL): the step is skipped unless it has a target and the controller says yes (human Yes / No; AI accepts); the gate does not need a target for it (effect_optional.c EffectStep_IsOptional, EffectOptionalStep_Accepts)",
+      "cards": [
+        "MAGICAL_DIMENSION"
+      ],
+      "note": "PG29"
+    },
+    {
+      "block": "SK_TRIBUTE_CANCEL_ENDS_ROW",
+      "batch": "PG29",
+      "encoding": "SK_TRIBUTE cancel_ends_row: true (pick; s0 EFFECT_STEP_CANCEL_ENDS_ROW): a cancelled tribute pick on a Spell's ACTIVATE row skips the steps up to the Spell's own Graveyard send",
+      "cards": [
+        "MAGICAL_DIMENSION"
+      ],
+      "note": "PG29; effect_scripts.c"
+    },
+    {
+      "block": "SK_SWAP_ATK_DEF",
+      "batch": "PG29",
+      "encoding": "op SK_SWAP_ATK_DEF (EFFECT_SCRIPT_SK_SWAP_ATK_DEF, appended after SK_DECK_TO_TOP), ON_STANDBY only: who SELF, a picked monster (EFFECT_STEP_PICK, filter), until OPP_NEXT_TURN_END; the ATK and DEF of the board cell are switched until the opponent's End Phase (gEffectAtkDefSwapUntil per board cell, AI-backed; cleared at that End Phase or when the monster leaves its cell)",
+      "cards": [
+        "WEAPON_CHANGE"
+      ],
+      "note": "PG29; effect_atk_def_swap.c, card_hooks.c stat pipeline"
     }
   ]
 }

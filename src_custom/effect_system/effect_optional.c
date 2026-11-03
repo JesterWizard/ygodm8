@@ -72,3 +72,34 @@ u8 EffectOptional_AiAccepts(const struct EffectScript *script, u8 controllerFixe
   }
   return TRUE;
 }
+
+u8 EffectStep_IsOptional(const struct EffectScriptStep *step)
+{
+  return step != NULL && step->op == EFFECT_SCRIPT_SK_DESTROY && (step->s0 & EFFECT_STEP_OPTIONAL) != 0;
+}
+
+/* The labeled prompt for an optional step (no card name: the step's card is in the info bar). */
+static const u8 sText_OptionalStepPrompt[] APPEND_RODATA = "Destroy 1 monster?#0  Yes#0  No";
+
+/* The fixed duelist of a run's turn controller (Duel_IsRealPlayerDecision takes a fixed duelist). */
+static u8 FixedOfRunController(u8 turnDuelist)
+{
+  if (gTurnDuelistBattleState[turnDuelist] == &gDuel.duelistbattleState[DUEL_PLAYER])
+    return DUEL_PLAYER;
+
+  return DUEL_OPPONENT;
+}
+
+u8 EffectOptionalStep_Accepts(const struct EffectRunCtx *run)
+{
+  u8 hideEffectText = gHideEffectText;
+  u8 answer;
+
+  if (run == NULL || !Duel_IsRealPlayerDecision(FixedOfRunController(run->controller)))
+    return TRUE;
+
+  gHideEffectText = FALSE;
+  answer = Duel_PromptTwoOption(sText_OptionalStepPrompt, CARD_NONE, TRUE);
+  gHideEffectText = hideEffectText;
+  return answer == 0;
+}
