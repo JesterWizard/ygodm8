@@ -93,6 +93,9 @@ enum EffectZone {
 /* a2 of SK_DRAW "count": "PRIOR" (PG13 Reload): the number of cards the run's latest card-acting step moved (EffectPriorCount.count).
  * 0 draws nothing. Only SK_DRAW takes it (the generator refuses it elsewhere). */
 #define EFFECT_COUNT_PRIOR 0xFE
+/* a2 of SK_DISCARD "count": "EVENT" with pick and picker OPP (PG42, Forced Requisition): the number of cards the trigger's
+ * ON_DISCARD event names (run->eventParam). The generator refuses a numeric SK_DISCARD count from this marker up. */
+#define EFFECT_COUNT_EVENT 0xFC
 /* a2 of SK_SPECIAL_SUMMON "remembered" (PG28, Vampire Baby, ON_END_OF_BATTLE_PHASE): the summon takes the card the controller's
  * Vampire Baby remembered (EffectBattlePhase_RememberedKill) from the other duelist's Graveyard, the last entry with that card id.
  * A real count is 1..254, so the marker cannot be one. */
@@ -203,6 +206,9 @@ enum EffectPosition {
  * paid (the tribute record, summon_tribute.c), not s0. Only with SET_TO and no PER (the PER bits of a2 are not read then); the
  * step's s0 is a placeholder 1 (the generator writes it). A LASTING this_card change, read by StatDeltaTotal. */
 #define EFFECT_STAT_DELTA_TRIBUTE_SUM    0x01
+/* a2 bit 0x01 without SET_TO (PG42, Guardian Eatos): "amount": {"from": "PRIOR", "mul": N}. The change is s0 (mul, signed) times the
+ * cards the run's latest card-acting step moved (EffectPriorCount.count). Zero moved is NO_TARGET. One-shot modes only. */
+#define EFFECT_STAT_DELTA_AMOUNT_PRIOR   0x01
 /* The largest |amount| the manifest may give (the generator); a PER total is clamped to s16 when it is stored (effect_stat_delta.c). */
 #define EFFECT_STAT_DELTA_AMOUNT_MAX 5000
 
@@ -812,6 +818,7 @@ struct DuelCard *EffectSkeleton_AttackOriginZone(void);
  * stays_on_field (face-up, as TRAP_ON_MY_STANDBY needs). Counts only, no side effects. */
 u8 EffectCond_SkelTrapOppTurnStart(struct EffectCtx *ctx);
 u8 EffectCond_SkelTrapMyStandby(struct EffectCtx *ctx);
+u8 EffectCond_SkelTrapMyDiscard(struct EffectCtx *ctx);
 u8 EffectCond_SkelTrapOppSpell(struct EffectCtx *ctx);
 u8 EffectCond_SkelTrapOppTrap(struct EffectCtx *ctx);
 u8 EffectCond_SkelTrapOppDraw(struct EffectCtx *ctx);

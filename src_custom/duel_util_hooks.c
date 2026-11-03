@@ -7,6 +7,7 @@
 #include "custom_decks/custom_decks.h"
 #include "dynamic_equip.h"
 #include "effect_events.h"
+#include "effect_timed_watch.h"
 #include "embodiment_of_apophis.h"
 #include "shard_of_greed.h"
 #include "tethys_goddess_of_light.h"
@@ -353,6 +354,8 @@ void TryDrawingCard__Replacement(unsigned turn) {
         EffectEvent_NoteDrawPhaseCard(turn_u8, i);
         ShardOfGreed_OnNormalDraw(turn_u8);
       }
+      /* PG42 (Deck Destruction Virus): a draw of a watched duelist may send a monster it drew to the Graveyard. */
+      EffectTimedWatch_OnCardDrawn(turn_u8, &gDuel.hands[turn_u8][i]);
     } else
       DeclareLoser(turn_u8); // deck out
     return;
@@ -377,6 +380,8 @@ void TryDrawingCard__Replacement(unsigned turn) {
           EffectEvent_NoteDrawPhaseCard(turn_u8, handSlot);
           ShardOfGreed_OnNormalDraw(turn_u8);
         }
+        /* PG42 (Deck Destruction Virus): as the main hand slots above. */
+        EffectTimedWatch_OnCardDrawn(turn_u8, &gHandExtraSlots[turn_u8][i]);
       } else
         DeclareLoser(turn_u8);
       return;

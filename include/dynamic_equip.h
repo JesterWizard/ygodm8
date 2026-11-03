@@ -33,5 +33,7 @@ void DynamicEquip_DiscardLinkForSpellZone(const struct DuelCard *zone);
 void DynamicEquip_DiscardLinkForTargetZone(struct DuelCard *zone);
 u8 DynamicEquipTargetsMonsterWithSpell(const struct DuelCard *target, u16 spellId);
 struct DuelCard *DynamicEquip_TargetOfSpellZone(const struct DuelCard *spellZone);
+/* PG42: the Equip Spell of ownerFixed linked to target (NULL when none). See dynamic_equip.c. */
+struct DuelCard *DynamicEquip_SpellOfTargetFor(const struct DuelCard *target, u8 ownerFixed);
 
 #endif // GUARD_DYNAMIC_EQUIP_H

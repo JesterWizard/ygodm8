@@ -34,6 +34,7 @@
 #include "yubel.h"
 #include "effect_system.h"
 #include "effect_events.h"
+#include "effect_timed_watch.h"
 #include "effect_name_lock.h"
 #include "aroma_garden.h"
 #include "big_evolution_pill.h"
@@ -78,7 +79,6 @@ u8 ShouldActivateSinisterSerpentEffect(void);
 void ActivateSinisterSerpentEffect(void);
 unsigned char ShouldActivateMysteriousPuppeteerTurnEffect(void);
 void ActivateMysteriousPuppeteerTurnEffect(void);
-void ActivateDeckDestructionVirusEffect(void);
 void ResetUltimateOfferingTurnState(void);
 void CourtOfJustice_ResetTurnState(void);
 void ResetExecutorMakyuraTurnState(void);
@@ -136,11 +136,6 @@ static unsigned char MatchGraveyardRows(void)
   return gActiveEffect.turnRow == 6 || gActiveEffect.turnRow == 7;
 }
 
-static unsigned char MatchDeckDestructionVirusRow(void)
-{
-  return gActiveEffect.turnRow == 0;
-}
-
 static unsigned char MatchActiveDuelistMonsterRow(void)
 {
   return gActiveEffect.turnRow == ACTIVE_DUELIST_MONSTER_ROW;
@@ -174,7 +169,6 @@ static const TurnEffectOverride sTurnEffectOverrides[] __attribute__((section(".
   { SINISTER_SERPENT, MatchGraveyardRows, ShouldActivateSinisterSerpentEffect, ActivateSinisterSerpentEffect },
   { MYSTERIOUS_PUPPETEER, MatchActiveDuelistMonsterRow, ShouldActivateMysteriousPuppeteerTurnEffect, ActivateMysteriousPuppeteerTurnEffect },
   { THE_UNHAPPY_MAIDEN, MatchGraveyardRows, NeverActivateTurnEffect, NULL },
-  { DECK_DESTRUCTION_VIRUS, MatchDeckDestructionVirusRow, NULL, ActivateDeckDestructionVirusEffect },
   { ULTIMATE_OFFERING, MatchActiveDuelistBackrow, ShouldActivateUltimateOfferingTurnEffect, ActivateUltimateOfferingTurnEffect },
   { IMPERIAL_ORDER, MatchActiveDuelistBackrow, ShouldActivateImperialOrderUpkeep, ActivateImperialOrderUpkeep },
   { DESTINY_HERO_FEAR_MONGER, MatchActiveDuelistGraveyard, ShouldActivateDestinyHeroFearMongerTurnEffect, ActivateDestinyHeroFearMongerTurnEffect },
@@ -364,6 +358,8 @@ void TryActivatingTurnEffects__Replacement(void) {
   /* Previous turn's End Phase just finished; WhoseTurn is the new turn player. */
   endedFixedDuelist = WhoseTurn() == DUEL_PLAYER ? DUEL_OPPONENT : DUEL_PLAYER;
   BigEvolutionPill_OnOpponentEndPhase(endedFixedDuelist);
+  /* PG42 (Deck Destruction Virus): the watched duelist's End Phase ends one of its draw watches' turns. */
+  EffectTimedWatch_OnEndPhase(endedFixedDuelist);
   EffectAtkDefSwap_OnEndPhase(endedFixedDuelist);
   TryClearGravekeepersInscriptionEndPhase();
   EffectEvent_OnTurnBoundary();

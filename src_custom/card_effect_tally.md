@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `767` effects
+- `765` effects
 
 ## Tally
 
@@ -72,7 +72,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `trap_effects` | `Royal Decree` | `src_custom/trap_effects/royal_decree.c` |
 | `field_spell_effects` | `Divine Sanctuary` | `src_custom/field_spell_effects/divine_sanctuary.c` |
 | `trap_effects` | `Angel's Tear` | `src_custom/trap_effects/angels_tear.c` |
-| `turn_effects` | `Deck Destruction Virus` | `src_custom/turn_effects/deck_destruction_virus.c` |
 | `turn_effects` | `Sinister Serpent` | `src_custom/turn_effects/sinister_serpent.c` |
 | `turn_effects` | `Mysterious Puppeteer` | `src_custom/turn_effects/mysterious_puppeteer.c` |
 | `permanent_effects` | `Ceremonial Bell` | `src_custom/permanent_effects/ceremonial_bell.c` |
@@ -193,7 +192,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `spell_effects` | `Harpie Lady Phoenix Formation` | `src_custom/spell_effects/harpie_lady_phoenix_formation.c` |
 | `spell_effects` | `Hero Flash` | `src_custom/spell_effects/hero_flash.c` |
 | `spell_effects` | `Instant Fusion` | `src_custom/spell_effects/instant_fusion.c` |
-| `activated_effects` | `Guardian Eatos` | `src_custom/activated_effects/guardian_eatos.c` |
 | `activated_effects` | `Herald Of Creation` | `src_custom/activated_effects/herald_of_creation.c` |
 | `activated_effects` | `Holactie The Creator Of Light` | `src_custom/activated_effects/holactie_the_creator_of_light.c` |
 | `permanent_effects` | `Light And Darkness Dragon` | `src_custom/permanent_effects/light_and_darkness_dragon.c` |

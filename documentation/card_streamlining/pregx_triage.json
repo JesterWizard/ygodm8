@@ -369,11 +369,11 @@
   },
   {
     "const": "GRAVEKEEPERS_WATCHER",
-    "status": "BLOCKED",
+    "status": "DEFERRED",
     "batch": null,
     "commit": null,
-    "missing": "TRIG_FROM_HAND_ON_OPP_SPELL: a hand-activated trigger with a send-this-card-from-hand cost. ON_OPP_ACTIVATE and SK_SEND_SELF_TO_GY are field-only, and destroying the activated Spell needs an event target (only ON_OPP_SUMMON and ON_ATTACK_DECLARED accept target EVENT).",
-    "deviation": null
+    "missing": "Not converted (PG42). The text needs a hand response window that does not exist: a monster in the hand reacts to the opponent's Spell/Trap activations and to the opponent's monster effects (both turns), and only the Spell/Trap side is covered by ON_OPP_ACTIVATE / TRAP_ON_OPP_SPELL, which are field-only. A 'could make them discard' filter has no card property either. The legacy (activated_effects/gravekeepers_watcher.c) is kept: its only path is the player's own-turn hand action (code_8043EF4_hooks.c, TryActivateGravekeepersWatcherFromHand), which sends the card to the Graveyard with no negation, and the AI never uses it.",
+    "deviation": "Legacy kept unchanged. Converting only the Spell/Trap half would drop the monster-effect clause."
   },
   {
     "const": "GREAT_MAJU_GARZETT",
@@ -1577,11 +1577,11 @@
   },
   {
     "const": "DECK_DESTRUCTION_VIRUS",
-    "status": "BLOCKED",
-    "batch": null,
-    "commit": null,
-    "missing": "TRAP_MANUAL_ACTIVATE: a Trap ACTIVATE row is only dispatched from ActivateTrapEffect__Replacement via IsTrapTriggered; a non-attack Trap row is never selected (trap_effect_hooks.c:70-81, effect.c:437/471). Legacy kept.",
-    "deviation": null
+    "status": "CONVERTED",
+    "batch": "PG42",
+    "commit": "PG42",
+    "missing": null,
+    "deviation": "The card data is a TRAP (TYPE_TRAP, spellEffect 2), so this is a manual Trap (TRAP_MANUAL_ACTIVATE, PG41): the player activates it from the Set position. The brief said Spell; the data was kept. Tribute 1 DARK (SHADOW in this repo) monster with 2000 or more ATK (SK_TRIBUTE, pick). Destroys the opponent's monsters with 1500 or less ATK (SK_DESTROY), and the opponent's hand monsters with 1500 or less ATK, which go to the Graveyard (SK_DESTROY zone HAND, count ALL). A timed draw watch (SK_TIMED_WATCH, effect_timed_watch.c) sends each monster with ATK 1500 or less that the opponent draws to the Graveyard during its next 3 turns; it ends at the End Phase of the opponent's 3rd turn. The draw path is the per-card TryDrawingCard hook (every draw into the hand, Draw Phase included); the watch is not applied in the AI simulation. The legacy turn effect (turn_effects/deck_destruction_virus.c: a 5-card self-mill of the Inactive Duelist, no tribute) was removed."
   },
   {
     "const": "DOPPELGANGER",
@@ -1625,11 +1625,11 @@
   },
   {
     "const": "FORCED_REQUISITION",
-    "status": "BLOCKED",
-    "batch": null,
-    "commit": null,
-    "missing": "TRAP_ON_SELF_DISCARD: no trigger for the trap owner's own discards from hand; SK_DISCARD cannot take a count equal to the cards just discarded, and the opponent's choice is not in the vocabulary (SK_DISCARD is random).",
-    "deviation": null
+    "status": "CONVERTED",
+    "batch": "PG42",
+    "commit": "PG42",
+    "missing": null,
+    "deviation": "Trap (TYPE_TRAP, continuous). TRAP_ON_MY_DISCARD (a Set or face-up copy): the controller's own discard from its hand (EFFECT_EVENT_ON_DISCARD, one event per discard action with its count) runs the row; the opponent then discards the same number, picking the cards (picker OPP: the AI takes its lowest-value cards, the human chooses with the cursor). Counted discards: the skeleton discard (SK_DISCARD, SK_DISCARD_SELF cost), Duel_DiscardFromHand / Duel_DiscardRandomFromHand, and the End Phase hand-limit discard. Vanilla direct hand sends (ClearZone calls in src/duel) are not counted. The opponent's discards never retrigger it (owner check). Timing: the row runs after the discard resolves (as TRAP_ON_CARD_SENT_TO_GY), not in a chain window. No legacy existed (the card did nothing)."
   },
   {
     "const": "GIFT_OF_THE_MYSTICAL_ELF",
@@ -1840,5 +1840,13 @@
     "commit": null,
     "missing": "Legacy is not expressible yet. (1) Turn-long block: IsWorldSuppressionNegatingFieldSpell (spell_effect_hooks.c, field_spell_effect_hooks.c) negates every later Field Spell activation of the turn until ClearNegation at the turn boundary; SK_NEGATE on the Trap would only stop this one. Needs a NO_FIELD_SPELL timed rule and reader (SK_TIMED_LOCK takes NO_SPELLS / NO_TRAPS only). (2) RevertCustomFieldToArena: the face-up Field Spell is reverted to Arena; no skeleton op. (3) Continuous Field Spell effects are suppressed while the flag is up (effect_skeleton_triggers.c). The earlier SPELL_SUBTYPE_FILTER reason is stale: event_filter spell_kind FIELD exists since PG29/PG31. Legacy kept (trap_effects/world_suppression.c).",
     "deviation": null
+  },
+  {
+    "const": "GUARDIAN_EATOS",
+    "status": "CONVERTED",
+    "batch": "PG42",
+    "commit": "PG42",
+    "missing": null,
+    "deviation": "IGNITION (once per turn, as the usage limit of every IGNITION): send 1 of your Equip Spells linked to this monster to the Graveyard (SK_SEND_LINKED_EQUIP_TO_GY, the first link found), target up to 3 monsters in the opponent's Graveyard (SK_BANISH with pick, count 3; a cancel ends the choice; the AI takes the top matches), then ATK +500 per banished monster until the End Phase (SK_STAT_DELTA this_card, amount PRIOR x 500, UNTIL_EOT). The legacy activation (activated_effects/guardian_eatos.c) was never dispatched (no CanActivate reference), so the activation is new behaviour. The hand Special Summon procedure stays C (code_8043EF4_hooks.c, activated_effects/guardian_eatos.c)."
   }
 ]

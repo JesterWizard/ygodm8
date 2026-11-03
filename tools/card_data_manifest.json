@@ -13162,7 +13162,7 @@
         "pages": "Tribute 1 DARK monster with 2000 or more ATK; look at your opponent's hand, all monsters they control, and all cards they draw until the end of their 3rd turn after this card's activation, and destroy all those monsters with 1500 or less ATK."
       },
       "effect_texts": {
-        "popup_1": "It will remove 5 cards from the opponent's deck."
+        "popup_1": "Tribute 1 DARK monster with 2000 or more ATK; look at your opponent's hand, all monsters they control, and all cards they draw until the end of their 3rd turn after this card's activation, and destroy all those monsters with 1500 or less ATK."
       },
       "big_art": "src_custom/assets/cards/80x80/deck_destruction_virus.huff",
       "big_palette": "src_custom/assets/cards/80x80/deck_destruction_virus.gbapal",

@@ -948,6 +948,19 @@ u8 EffectCond_SkelTrapMyStandby(struct EffectCtx *ctx)
   return TrapEventFor(ctx, ev->controller, TRUE);
 }
 
+/* TRAP_ON_MY_DISCARD (PG42, Forced Requisition): ON_DISCARD (EffectEvent_EmitDiscard) for a discard by the trap's own controller.
+ * Per copy: a Set copy (the activation) and a face-up copy (stays_on_field, the continuing effect), like TRAP_ON_OPP_SPELL. The
+ * opponent's discards name the other duelist, so they never run it: that is the recursion guard (the opponent's forced discard
+ * does not retrigger the trap). */
+u8 EffectCond_SkelTrapMyDiscard(struct EffectCtx *ctx)
+{
+  const struct EffectEvent *ev = ctx->event;
+
+  if (ev == NULL || ev->type != EFFECT_EVENT_ON_DISCARD || ev->controller > DUEL_OPPONENT)
+    return FALSE;
+  return TrapEventFor(ctx, ev->controller, FALSE);
+}
+
 /* TRAP_ON_OPP_SPELL: ON_CARD_ACTIVATE for a Spell; the activating duelist is the opponent of the trap's controller. The row's
  * "event_filter" (PG31, Jar Robber: card_id POT_OF_GREED) picks the Spells: the activated card must match it. */
 u8 EffectCond_SkelTrapOppSpell(struct EffectCtx *ctx)

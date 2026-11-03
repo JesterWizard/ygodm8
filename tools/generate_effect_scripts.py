@@ -141,6 +141,9 @@ OP_ENUM = {
     # PG40 (De-Fusion): appended after SK_SEND_ALL_TO_GY.
     "SK_RETURN_TO_EXTRA_DECK": "EFFECT_SCRIPT_SK_RETURN_TO_EXTRA_DECK",
     "SK_SPECIAL_SUMMON_MATERIALS": "EFFECT_SCRIPT_SK_SPECIAL_SUMMON_MATERIALS",
+    # PG42 (Guardian Eatos, Deck Destruction Virus): appended after SK_SPECIAL_SUMMON_MATERIALS.
+    "SK_SEND_LINKED_EQUIP_TO_GY": "EFFECT_SCRIPT_SK_SEND_LINKED_EQUIP_TO_GY",
+    "SK_TIMED_WATCH": "EFFECT_SCRIPT_SK_TIMED_WATCH",
 }
 
 # Legacy ops take only these step keys; skeleton ops take the keys in SKELETON_SPECS.
@@ -389,9 +392,10 @@ SKELETON_SPECS = {
     # event_card (PG28, Drop Off): the card the trigger's event names (the drawn card, TRAP_ON_OPP_DRAW with normal_draw), discarded
     # from the drawing duelist's hand (who OPP). Count is implied 1 and no filter, pick, picker, exact or all.
     "SK_DISCARD": {"keys": {"who", "count", "pick", "picker", "exact", "all", "filter", "event_card"}, "required": {"who"}, "filter": True},
+    # PG42 (Deck Destruction Virus): zone HAND sends the matching hand cards to the Graveyard (count ALL only, no pick).
     "SK_DESTROY": {"keys": {"who", "zone", "count", "filter", "pick", "this_card", "optional_step", "may_be_empty"},
                    "required": {"who", "zone", "count"},
-                   "zones": {"MONSTERS", "SPELL_TRAP", "FIELD"}, "filter": True},
+                   "zones": {"MONSTERS", "SPELL_TRAP", "FIELD", "HAND"}, "filter": True},
     # zone MONSTERS (the default) or SPELL_TRAP (a face-up or Set card goes to its owner's hand).
     "SK_RETURN_TO_HAND": {"keys": {"who", "zone", "count", "filter", "pick", "this_card"}, "required": {"who", "count"},
                           "zones": {"MONSTERS", "SPELL_TRAP"}, "filter": True},
@@ -536,6 +540,12 @@ SKELETON_SPECS = {
     # PG40 (De-Fusion, ACTIVATE SPELL): pick 1 Fusion Monster on either side (who BOTH only, the filter; the pick is always the
     # human's cursor or the AI's automatic choice). Returns it to its owner's Extra Deck (_return_extra_deck_args).
     "SK_RETURN_TO_EXTRA_DECK": {"keys": {"who", "filter"}, "required": {"who", "filter"}, "filter": True},
+    # PG42 (Guardian Eatos, IGNITION only): the cost sends one Equip Spell the controller controls that is equipped to this monster
+    # to the Graveyard (effect_skeleton_ops.c SendLinkedEquipToGraveyard). No keys.
+    "SK_SEND_LINKED_EQUIP_TO_GY": {"keys": set(), "required": set(), "filter": False},
+    # PG42 (Deck Destruction Virus, ACTIVATE): who OPP only. turns 1..255 (the watched duelist's End Phases), atk_max 1..5000: a
+    # monster it draws with ATK at or below atk_max goes to its Graveyard during those turns (effect_timed_watch.c).
+    "SK_TIMED_WATCH": {"keys": {"who", "turns", "atk_max"}, "required": {"who", "turns", "atk_max"}, "filter": False},
     # PG40 (De-Fusion, ACTIVATE SPELL, after SK_RETURN_TO_EXTRA_DECK): Special Summons the recorded Fusion Materials from the
     # controller's Graveyard, only when all of them are there. optional_step: the controller may decline (s0 EFFECT_STEP_OPTIONAL).
     "SK_SPECIAL_SUMMON_MATERIALS": {"keys": {"optional_step"}, "required": set(), "filter": False},
@@ -796,6 +806,10 @@ TRIGGER_SPECS = {
                                     "EffectCond_SkelTrapOppDraw", False),
     "TRAP_ON_MY_DRAW": TriggerSpec("TRAP", None, (("TRIGGER", "ON_DRAW"),),
                                    "EffectCond_SkelTrapMyDraw", False),
+    # PG42 (Forced Requisition): the controller's own discard from its hand (EFFECT_EVENT_ON_DISCARD, EffectEvent_EmitDiscard). Per
+    # copy, Set or face-up (stays_on_field, the continuing effect). The opponent's discards never run it.
+    "TRAP_ON_MY_DISCARD": TriggerSpec("TRAP", None, (("TRIGGER", "ON_DISCARD"),),
+                                      "EffectCond_SkelTrapMyDiscard", False),
     # Attack triggers (monsters): ON_ATTACK_DECLARED fires for the attacker, "event_filter" matches the attack target and
     # "target": "EVENT" is that target. ON_ATTACKED fires for the attacked monster; "timing" BEFORE (default) or AFTER_DAMAGE.
     "ON_ATTACK_DECLARED": TriggerSpec("MANIFEST", None, (("TRIGGER", "ON_ATTACK_DECLARED"),),
@@ -834,7 +848,7 @@ ATTACK_TIMINGS = ("BEFORE", "AFTER_DAMAGE")
 TRAP_EVENT_TRIGGERS = frozenset({"TRAP_ON_OPP_TURN_START", "TRAP_ON_MY_STANDBY", "TRAP_ON_OPP_SPELL", "TRAP_ON_TRAP",
                                  "TRAP_ON_BATTLE_DAMAGE_DEALT", "TRAP_ON_DIRECT_DAMAGE_TAKEN",
                                  "TRAP_ON_DAMAGE_TAKEN", "TRAP_ON_ANY_SPELL", "TRAP_ON_CARD_SENT_TO_GY",
-                                 "TRAP_ON_OPP_DRAW", "TRAP_ON_MY_DRAW"})
+                                 "TRAP_ON_OPP_DRAW", "TRAP_ON_MY_DRAW", "TRAP_ON_MY_DISCARD"})
 # Draw trap triggers (ON_DRAW). "copy" is required: "SET" runs the row for a Set copy only (the activation, which turns the copy
 # face-up and keeps it, stays_on_field), "FACE_UP" for a face-up copy only (the reaction). A trigger may appear twice on one card
 # only with the two copies, and the FACE_UP entry must come first (check_draw_copies).
@@ -1561,6 +1575,17 @@ def _pick_a1(op: str, step: dict, a1: str, where: str) -> str:
     Picks take exactly one target, so count must be 1; the zone must be a field zone (no
     GRAVEYARD); SK_STAGE takes the monster modes only (PERM, TEMP, TURN; self modes target the owning card).
     """
+    # PG42 (Forced Requisition): count EVENT is a pick of the event's count (one pick after another), checked by _discard_event_check.
+    if op == "SK_DISCARD" and step.get("count") == DISCARD_EVENT_COUNT:
+        return f"({a1} | EFFECT_STEP_PICK)"
+    # PG42 (Guardian Eatos): a Graveyard pick takes up to count matches (1..ADD_FROM_GY_PICK_MAX), one after another; a cancel ends it.
+    if op == "SK_BANISH" and step.get("zone") == "GRAVEYARD":
+        count = step.get("count")
+        if type(count) is not int or not 1 <= count <= ADD_FROM_GY_PICK_MAX:
+            raise SystemExit(f"{where}: a Graveyard pick needs count 1..{ADD_FROM_GY_PICK_MAX} (the cards chosen)")
+        if step.get("who") not in ("SELF", "OPP"):
+            raise SystemExit(f"{where}: a Graveyard pick needs who SELF or OPP")
+        return f"({a1} | EFFECT_STEP_PICK)"
     if op == "SK_STAGE" and step["mode"] in SELF_STAGE_MODES:
         raise SystemExit(f"{where}: pick is not allowed for mode {step['mode']}")
     if op == "SK_TRIBUTE":
@@ -1575,7 +1600,7 @@ def _pick_a1(op: str, step: dict, a1: str, where: str) -> str:
     count = step.get("count")
     if type(count) is not int or count != 1:
         raise SystemExit(f"{where}: pick needs count 1")
-    if op == "SK_BANISH" and step["zone"] in ("GRAVEYARD", "HAND"):
+    if op == "SK_BANISH" and step["zone"] == "HAND":
         raise SystemExit(f"{where}: pick is not allowed for zone {step['zone']}")
     if op == "SK_RETURN_TO_HAND" and "zone" not in step:
         a1 = ZONE_ENUM["MONSTERS"]
@@ -1921,6 +1946,58 @@ def _require_entries(step: dict, card_id: str, filters: FilterTable,
             value = str(_int_in(step[key], lo, hi, key, where))
         entries.append((WHO_ENUM[who], req, value, "0"))
     return entries
+
+
+PRIOR_STAT_FROM = "PRIOR"
+STAT_DELTA_PRIOR_C = "EFFECT_STAT_DELTA_AMOUNT_PRIOR"
+STAT_DELTA_PRIOR_MUL_MAX = 1000
+
+
+def _prior_stat_amount(amount: dict, where: str) -> str:
+    """PG42 (Guardian Eatos): the "amount" object from PRIOR: s0 = mul, times the cards the run's latest card-acting step moved."""
+    unknown = set(amount) - {"from", "mul"}
+    if unknown:
+        raise SystemExit(f"{where}: amount keys {sorted(unknown)} are not allowed; use ['from', 'mul']")
+    if "mul" not in amount:
+        raise SystemExit(f"{where}: amount PRIOR needs mul (1..{STAT_DELTA_PRIOR_MUL_MAX})")
+    mul = amount["mul"]
+    if type(mul) is not int or not 1 <= mul <= STAT_DELTA_PRIOR_MUL_MAX:
+        raise SystemExit(f"{where}: amount mul must be an integer in 1..{STAT_DELTA_PRIOR_MUL_MAX}, got {mul!r}")
+    return str(mul)
+
+
+def _send_linked_equip_args(step: dict, card_id: str, trigger: str):
+    """PG42 (Guardian Eatos): the IGNITION cost that sends the Equip Spell linked to this monster. No keys, no arguments."""
+    where = f"scripts ({card_id}) SK_SEND_LINKED_EQUIP_TO_GY"
+    if trigger != "IGNITION":
+        raise SystemExit(f"{where}: needs trigger IGNITION (a monster's cost), got {trigger!r}")
+    extra = set(step) - {"op"}
+    if extra:
+        raise SystemExit(f"{where}: unknown keys {sorted(extra)}")
+    return ("0", "0", "0", "0", "0")
+
+
+def _timed_watch_args(step: dict, card_id: str, trigger: str):
+    """PG42 (Deck Destruction Virus): SK_TIMED_WATCH (ACTIVATE). who OPP, turns 1..255 (a2), atk_max 1..5000 (s0). Encoded as
+    (a0 = who, a1 = 0, a2 = turns, s0 = atk_max, filter 0); effect_timed_watch.c keeps the watch."""
+    where = f"scripts ({card_id}) SK_TIMED_WATCH"
+    if trigger != "ACTIVATE":
+        raise SystemExit(f"{where}: needs trigger ACTIVATE, got {trigger!r}")
+    unknown = set(step) - {"op"} - SKELETON_SPECS["SK_TIMED_WATCH"]["keys"]
+    if unknown:
+        raise SystemExit(f"{where}: unknown keys {sorted(unknown)}")
+    missing = SKELETON_SPECS["SK_TIMED_WATCH"]["required"] - set(step)
+    if missing:
+        raise SystemExit(f"{where}: missing keys {sorted(missing)}")
+    if step["who"] != "OPP":
+        raise SystemExit(f"{where}: who must be OPP (the watched duelist), got {step['who']!r}")
+    turns = step["turns"]
+    if type(turns) is not int or not 1 <= turns <= 255:
+        raise SystemExit(f"{where}: turns must be an integer in 1..255, got {turns!r}")
+    atk_max = step["atk_max"]
+    if type(atk_max) is not int or not 1 <= atk_max <= 5000:
+        raise SystemExit(f"{where}: atk_max must be an integer in 1..5000, got {atk_max!r}")
+    return (WHO_ENUM["OPP"], "0", str(turns), str(atk_max), "0")
 
 
 def _die_amount(amount: dict, where: str) -> str:
@@ -2298,6 +2375,23 @@ def _event_card_check(step: dict, trigger: Optional[str], where: str) -> None:
 # PG28 (Drop Off): SK_DISCARD "event_card": true discards the card the event names (the drawn card of a normal draw), from the
 # drawing duelist's hand. a1 bit (effect_skeleton.h EFFECT_DISCARD_EVENT_CARD). Only in a TRAP_ON_OPP_DRAW entry with normal_draw.
 DISCARD_EVENT_CARD_A1 = "EFFECT_DISCARD_EVENT_CARD"
+# PG42 (Forced Requisition): SK_DISCARD "count": "EVENT" (a pick of the ON_DISCARD event's count, TRAP_ON_MY_DISCARD only): the a2
+# marker EFFECT_COUNT_EVENT (0xFC, include/effect_skeleton.h). Numeric counts stay below its value.
+DISCARD_EVENT_COUNT = "EVENT"
+DISCARD_EVENT_C = "EFFECT_COUNT_EVENT"
+DISCARD_EVENT_C_VALUE = 0xFC
+
+
+def _discard_event_check(step: dict, trigger, where: str) -> None:
+    """PG42 (Forced Requisition): count EVENT is for TRAP_ON_MY_DISCARD only, with who OPP, pick true and picker OPP (the opponent
+    chooses each card it discards, as many as the event's count); no filter, all, exact or event_card."""
+    if trigger != "TRAP_ON_MY_DISCARD":
+        raise SystemExit(f"{where}: count EVENT is only for TRAP_ON_MY_DISCARD, not {trigger}")
+    if step.get("who") != "OPP" or step.get("pick") is not True or step.get("picker") != "OPP":
+        raise SystemExit(f"{where}: count EVENT needs who OPP, pick true and picker OPP")
+    extra = {"filter", "all", "exact", "event_card"} & set(step)
+    if extra:
+        raise SystemExit(f"{where}: count EVENT takes no {sorted(extra)}")
 
 
 def _discard_event_card_check(step: dict, trigger: Optional[str], where: str) -> None:
@@ -2916,6 +3010,7 @@ def _stat_delta_args(step: dict, card_id: str, filters: FilterTable,
         return (WHO_ENUM["SELF"], f"{STAT_DELTA_STAT[stat]} | EFFECT_STAT_DELTA_LASTING | EFFECT_STAT_DELTA_THIS_CARD",
                 "EFFECT_STAT_DELTA_SET_TO | EFFECT_STAT_DELTA_TRIBUTE_SUM", "1", "0")
     die_amount = False
+    prior_amount = False
     if "set_to" in step:
         # PG24 (Arsenal Bug): the monster's ATK / DEF become set_to. The runtime turns it into the change from the card's
         # printed ATK / DEF (effect_skeleton_ops.c StatDeltaSetTo); SCAN on the source monster only.
@@ -2929,9 +3024,13 @@ def _stat_delta_args(step: dict, card_id: str, filters: FilterTable,
         amount = step["set_to"]
     else:
         amount = step["amount"]
-        die_amount = isinstance(amount, dict)
+        # PG42 (Guardian Eatos): "amount": {"from": "PRIOR", "mul": N} is the cards the run's latest card-acting step moved, times N.
+        prior_amount = isinstance(amount, dict) and amount.get("from") == PRIOR_STAT_FROM
+        die_amount = isinstance(amount, dict) and not prior_amount
         if die_amount:
             amount = _die_amount(amount, where)
+        elif prior_amount:
+            amount = _prior_stat_amount(amount, where)
         elif amount == 0:
             raise SystemExit(f"{where}: amount must be non-zero")
         else:
@@ -2939,6 +3038,11 @@ def _stat_delta_args(step: dict, card_id: str, filters: FilterTable,
     mode = step["mode"]
     if mode not in STAT_DELTA_MODES:
         raise SystemExit(f"{where}: mode must be SCAN, LASTING or UNTIL_EOT, got {mode!r}")
+    if prior_amount:
+        if mode == "SCAN":
+            raise SystemExit(f"{where}: amount PRIOR is not for mode SCAN (a scan re-applies every turn, with no moves)")
+        if "per" in step or step.get("per_level") or step.get("equipped"):
+            raise SystemExit(f"{where}: amount PRIOR takes no per, per_level or equipped")
     if die_amount:
         # PG21: a die amount is a one-shot change (the roll is the run's), never a permanent scan.
         if mode == "SCAN":
@@ -2987,7 +3091,7 @@ def _stat_delta_args(step: dict, card_id: str, filters: FilterTable,
         a1_parts.append("EFFECT_STAT_DELTA_PER_LEVEL")
     if equipped:
         a1_parts.append("EFFECT_STAT_DELTA_EQUIPPED")
-    a2 = STAT_DELTA_DIE_C if die_amount else "0"
+    a2 = STAT_DELTA_DIE_C if die_amount else (STAT_DELTA_PRIOR_C if prior_amount else "0")
     if "set_to" in step:
         a2 = "EFFECT_STAT_DELTA_SET_TO"
     if "per" in step:
@@ -3234,6 +3338,10 @@ def _skeleton_args(step: dict, card_id: str, filters: FilterTable,
         return _mark_target_args(step, card_id, filters, trigger)
     if op == "SK_LOCK_ZONES":
         return _lock_zones_args(step, card_id, trigger)
+    if op == "SK_SEND_LINKED_EQUIP_TO_GY":
+        return _send_linked_equip_args(step, card_id, trigger)
+    if op == "SK_TIMED_WATCH":
+        return _timed_watch_args(step, card_id, trigger)
     if op == "SK_SEND_FIELD_CARD_TO_GY":
         return _send_field_card_args(step, card_id, filters, trigger)
     if op == "SK_SEND_ALL_TO_GY":
@@ -3315,6 +3423,9 @@ def _skeleton_args(step: dict, card_id: str, filters: FilterTable,
         zone = step["zone"]
         if zone not in spec.get("zones", set()):
             raise SystemExit(f"{where}: zone {zone!r} not allowed (use {sorted(spec.get('zones', []))})")
+        # PG42 (Deck Destruction Virus): a HAND destroy sends every matching hand card (count ALL, no pick, no this_card).
+        if op == "SK_DESTROY" and zone == "HAND" and (step.get("count") != "ALL" or "pick" in step or "this_card" in step):
+            raise SystemExit(f"{where}: zone HAND needs count ALL and takes no pick or this_card")
         a1 = ZONE_ENUM[zone]
     if op == "SK_RETURN_TO_DECK" and "zone" not in step:
         # PG26: a1 always names the zone (the hand, when no zone key is written): the MONSTERS return branches on it.
@@ -3338,8 +3449,14 @@ def _skeleton_args(step: dict, card_id: str, filters: FilterTable,
             if op != "SK_DRAW":
                 raise SystemExit(f"{where}: count {DRAW_PRIOR_COUNT} is only for SK_DRAW")
             a2 = DRAW_PRIOR_C
+        elif op == "SK_DISCARD" and step["count"] == DISCARD_EVENT_COUNT:
+            _discard_event_check(step, trigger, where)
+            a2 = DISCARD_EVENT_C
         else:
             a2 = _count_value(step["count"], where)
+            # PG42: the SK_DISCARD count marker EFFECT_COUNT_EVENT is 0xFC; a numeric count from it up would be read as the marker.
+            if op == "SK_DISCARD" and int(a2) >= DISCARD_EVENT_C_VALUE:
+                raise SystemExit(f"{where}: an SK_DISCARD count must be below {DISCARD_EVENT_C_VALUE}, got {step['count']}")
     if op == "SK_DISCARD" and "event_card" in step:
         a1 = DISCARD_EVENT_CARD_A1
         a2 = "1"
@@ -3778,7 +3895,7 @@ def _symbol(value: Optional[str], where: str, field: str) -> str:
 
 CARD_ACTING_STEP_OPS = frozenset({"SK_DESTROY", "SK_RETURN_TO_HAND", "SK_BANISH", "SK_DISCARD", "SK_TRIBUTE",
                                   "SK_SEND_SELF_TO_GY", "SK_RETURN_TO_DECK", "SK_BANISH_SELF_FROM_GY", "SK_DISCARD_SELF",
-                                  "SK_SEND_FIELD_CARD_TO_GY", "SK_SEND_ALL_TO_GY"})
+                                  "SK_SEND_FIELD_CARD_TO_GY", "SK_SEND_ALL_TO_GY", "SK_SEND_LINKED_EQUIP_TO_GY"})
 
 
 def _check_defusion_entry(s: dict, op: str, trigger: str, steps: list, card_id: str) -> None:
@@ -3797,11 +3914,22 @@ def _check_defusion_entry(s: dict, op: str, trigger: str, steps: list, card_id: 
 def _check_prior_count_position(steps: list, where: str) -> None:
     """An SK_STAGE with "amount": "PER_PRIOR_COUNT" needs a step before it (the card-acting step it counts). So does an SK_DRAW
     with "count": "PRIOR", which draws the cards that step moved. So does an SK_CHANGE_LP "amount" PRIOR_OPP (PG38)."""
+    # PG42 (Guardian Eatos): the linked-Equip cost is the first step of its entry, and there is at most one.
+    names = [st.get("op") for st in steps if isinstance(st, dict)]
+    if "SK_SEND_LINKED_EQUIP_TO_GY" in names and (names[0] != "SK_SEND_LINKED_EQUIP_TO_GY"
+                                                  or names.count("SK_SEND_LINKED_EQUIP_TO_GY") > 1):
+        raise SystemExit(f"{where}: SK_SEND_LINKED_EQUIP_TO_GY is the first step, at most one")
     for i, st in enumerate(steps):
         if (isinstance(st, dict) and st.get("op") == "SK_CHANGE_LP" and isinstance(st.get("amount"), dict)
                 and st["amount"].get("from") == PRIOR_OPP_AMOUNT_FROM
                 and not any(isinstance(p, dict) and p.get("op") in CARD_ACTING_STEP_OPS for p in steps[:i])):
             raise SystemExit(f"{where}: amount PRIOR_OPP needs a card-acting step before it (destroy, banish, discard, return, "
+                             f"tribute or send)")
+    for i, st in enumerate(steps):
+        if (isinstance(st, dict) and st.get("op") == "SK_STAT_DELTA" and isinstance(st.get("amount"), dict)
+                and st["amount"].get("from") == PRIOR_STAT_FROM
+                and not any(isinstance(p, dict) and p.get("op") in CARD_ACTING_STEP_OPS for p in steps[:i])):
+            raise SystemExit(f"{where}: amount PRIOR needs a card-acting step before it (destroy, banish, discard, return, "
                              f"tribute or send)")
     if steps and isinstance(steps[0], dict) and steps[0].get("amount") == PRIOR_COUNT_AMOUNT:
         raise SystemExit(f"{where}: amount PER_PRIOR_COUNT is not allowed on the first step; put a card-acting step "
@@ -3977,6 +4105,9 @@ def _expand_trigger_entry(s: dict, where: str) -> dict:
         if not s.get("stays_on_field", False) and s.get("copy") != "SET":
             raise SystemExit(f"{where}: trigger {trigger} needs stays_on_field true (the trap stays face-up after a draw), "
                              f"or copy SET (a Set trap that leaves the field after its run)")
+    if trigger == "TRAP_ON_MY_DISCARD" and not s.get("stays_on_field", False):
+        raise SystemExit(f"{where}: TRAP_ON_MY_DISCARD needs stays_on_field true (the trap stays face-up after its first discard, "
+                         f"and every later discard of its controller runs it)")
     if trigger == "TRAP_ON_MY_STANDBY" and not s.get("stays_on_field", False):
         raise SystemExit(f"{where}: TRAP_ON_MY_STANDBY needs stays_on_field true (it fires only while the "
                          f"trap is face-up)")
@@ -5278,6 +5409,9 @@ SKELETON_SAMPLE_SCRIPT = {
 
 # One in-memory trigger entry per trigger (card ids are real; nothing is written to disk).
 SKELETON_TRIGGER_SAMPLES = [
+    # PG42 (Forced Requisition): the controller's discard runs the face-up Trap (stays_on_field); the opponent discards the event's count.
+    {"cardId": "FORCED_REQUISITION", "kind": "TRAP", "trigger": "TRAP_ON_MY_DISCARD", "stays_on_field": True,
+     "steps": [{"op": "SK_DISCARD", "who": "OPP", "count": "EVENT", "pick": True, "picker": "OPP"}]},
     # PG30 (Morale Boost): an Equip Spell registered on (ON_ANY_EQUIP) or left (ON_ANY_EQUIP_LEAVE) its monster; a face-up Spell row.
     {"cardId": "MORALE_BOOST", "kind": "SPELL", "trigger": "ON_ANY_EQUIP", "stays_on_field": True, "show_text": False,
      "steps": [{"op": "SK_CHANGE_LP", "who": "EVENT_CONTROLLER", "amount": 1000}]},
@@ -6437,6 +6571,7 @@ MONSTER_EVENT_ROW_WANT = {
     "TRAP_ON_CARD_SENT_TO_GY": ("EFFECT_EVENT_ON_SENT_TO_GY", True),
     "TRAP_ON_OPP_DRAW": ("EFFECT_EVENT_ON_DRAW", True),
     "TRAP_ON_MY_DRAW": ("EFFECT_EVENT_ON_DRAW", True),
+    "TRAP_ON_MY_DISCARD": ("EFFECT_EVENT_ON_DISCARD", True),
     "ON_FLIP": ("EFFECT_EVENT_ON_FLIP", False),
     "ON_SENT_TO_GY": ("EFFECT_EVENT_ON_SENT_TO_GY", False),
     "ON_MY_SUMMON": ("EFFECT_EVENT_ON_SUMMON", True),
@@ -6900,6 +7035,8 @@ def check_skeleton_sample() -> int:
             text += render_scripts_table([pg38_entry], "in-memory PG38 render sample")
     for pg40_entry, _ in PG40_RENDER_SAMPLES:
         text += render_scripts_table([pg40_entry], "in-memory PG40 render sample")
+    for pg42_entry, _ in PG42_RENDER_SAMPLES:
+        text += render_scripts_table([pg42_entry], "in-memory PG42 render sample")
     missing = [c for c in OP_ENUM.values() if c.startswith("EFFECT_SCRIPT_SK_")
                and c not in text]
     if missing:
@@ -6984,6 +7121,7 @@ def check_skeleton_sample() -> int:
     check_pg38_four_cards()
     check_pg39_four_cards()
     check_pg40_defusion_magsci()
+    check_pg42_four_cards()
     check_pg35_call_of_the_mummy()
     check_pg36_attack_window()
     return 0
@@ -9756,5 +9894,99 @@ def main() -> int:
     return 0
 
 
+
+# PG42 (Forced Requisition, Guardian Eatos, Deck Destruction Virus): the new ops and shapes. Each sample renders the row text that
+# must appear; each rejection raises with its fragment. Gravekeeper's Watcher is deferred (no entry).
+PG42_RENDER_SAMPLES = [
+    ({"cardId": "FORCED_REQUISITION", "kind": "TRAP", "trigger": "TRAP_ON_MY_DISCARD", "stays_on_field": True,
+      "steps": [{"op": "SK_DISCARD", "who": "OPP", "count": "EVENT", "pick": True, "picker": "OPP"}]},
+     "EFFECT_SCRIPT_SK_DISCARD, EFFECT_WHO_OPP, ((0 | EFFECT_STEP_PICK) | EFFECT_STEP_PICKER_OPP), EFFECT_COUNT_EVENT"),
+    ({"cardId": "GUARDIAN_EATOS", "trigger": "IGNITION",
+      "steps": [{"op": "SK_SEND_LINKED_EQUIP_TO_GY"},
+                {"op": "SK_BANISH", "who": "OPP", "zone": "GRAVEYARD", "count": 3, "pick": True,
+                 "filter": {"card_kind": "MONSTER"}},
+                {"op": "SK_STAT_DELTA", "stat": "ATK", "amount": {"from": "PRIOR", "mul": 500}, "mode": "UNTIL_EOT",
+                 "this_card": True}]},
+     "{ EFFECT_SCRIPT_SK_SEND_LINKED_EQUIP_TO_GY, 0, 0, 0, 0, 0 }"),
+    ({"cardId": "DECK_DESTRUCTION_VIRUS", "kind": "TRAP", "trigger": "ACTIVATE",
+      "steps": [{"op": "SK_TRIBUTE", "count": 1, "pick": True,
+                 "filter": {"card_kind": "MONSTER", "attribute": "SHADOW", "atk_min": 2000}},
+                {"op": "SK_DESTROY", "who": "OPP", "zone": "MONSTERS", "count": "ALL", "may_be_empty": True,
+                 "filter": {"card_kind": "MONSTER", "atk_max": 1500}},
+                {"op": "SK_DESTROY", "who": "OPP", "zone": "HAND", "count": "ALL", "may_be_empty": True,
+                 "filter": {"card_kind": "MONSTER", "atk_max": 1500}},
+                {"op": "SK_TIMED_WATCH", "who": "OPP", "turns": 3, "atk_max": 1500}]},
+     "{ EFFECT_SCRIPT_SK_TIMED_WATCH, EFFECT_WHO_OPP, 0, 3, 1500, 0 }"),
+]
+
+PG42_REJECTS = [
+    ({"cardId": "FORCED_REQUISITION", "kind": "TRAP", "trigger": "TRAP_ON_MY_DISCARD", "stays_on_field": True,
+      "steps": [{"op": "SK_DISCARD", "who": "OPP", "count": "EVENT", "pick": True}]},
+     "count EVENT needs who OPP, pick true and picker OPP"),
+    ({"cardId": "FORCED_REQUISITION", "kind": "TRAP", "trigger": "TRAP_ON_MY_DISCARD",
+      "steps": [{"op": "SK_DISCARD", "who": "OPP", "count": "EVENT", "pick": True, "picker": "OPP"}]},
+     "TRAP_ON_MY_DISCARD needs stays_on_field true"),
+    ({"cardId": "FORCED_REQUISITION", "kind": "TRAP", "trigger": "ACTIVATE", "stays_on_field": True,
+      "steps": [{"op": "SK_DISCARD", "who": "OPP", "count": "EVENT", "pick": True, "picker": "OPP"}]},
+     "count EVENT is only for TRAP_ON_MY_DISCARD"),
+    ({"cardId": "FORCED_REQUISITION", "kind": "TRAP", "trigger": "TRAP_ON_MY_DISCARD", "stays_on_field": True,
+      "steps": [{"op": "SK_DISCARD", "who": "OPP", "count": 252, "pick": True, "picker": "OPP"}]},
+     "an SK_DISCARD count must be below 252"),
+    ({"cardId": "GUARDIAN_EATOS", "trigger": "IGNITION",
+      "steps": [{"op": "SK_BANISH", "who": "OPP", "zone": "GRAVEYARD", "count": 6, "pick": True}]},
+     "a Graveyard pick needs count 1..5"),
+    ({"cardId": "GUARDIAN_EATOS", "trigger": "IGNITION",
+      "steps": [{"op": "SK_STAT_DELTA", "stat": "ATK", "amount": {"from": "PRIOR", "mul": 500}, "mode": "UNTIL_EOT",
+                 "this_card": True}]},
+     "amount PRIOR needs a card-acting step before it"),
+    ({"cardId": "GUARDIAN_EATOS", "trigger": "IGNITION",
+      "steps": [{"op": "SK_BANISH", "who": "OPP", "zone": "GRAVEYARD", "count": 1},
+                {"op": "SK_STAT_DELTA", "stat": "ATK", "amount": {"from": "PRIOR", "mul": 500}, "mode": "SCAN",
+                 "this_card": True}]},
+     "amount PRIOR is not for mode SCAN"),
+    ({"cardId": "GUARDIAN_EATOS", "trigger": "IGNITION",
+      "steps": [{"op": "SK_SEND_LINKED_EQUIP_TO_GY"}, {"op": "SK_SEND_LINKED_EQUIP_TO_GY"}]},
+     "first step, at most one"),
+    ({"cardId": "GUARDIAN_EATOS", "kind": "SPELL", "trigger": "ACTIVATE",
+      "steps": [{"op": "SK_SEND_LINKED_EQUIP_TO_GY"}]},
+     "needs trigger IGNITION"),
+    ({"cardId": "DECK_DESTRUCTION_VIRUS", "kind": "TRAP", "trigger": "ACTIVATE",
+      "steps": [{"op": "SK_TIMED_WATCH", "who": "SELF", "turns": 3, "atk_max": 1500}]},
+     "who must be OPP"),
+    ({"cardId": "DECK_DESTRUCTION_VIRUS", "kind": "TRAP", "trigger": "ACTIVATE",
+      "steps": [{"op": "SK_TIMED_WATCH", "who": "OPP", "turns": 0, "atk_max": 1500}]},
+     "turns must be an integer in 1..255"),
+    ({"cardId": "DECK_DESTRUCTION_VIRUS", "kind": "TRAP", "trigger": "ACTIVATE",
+      "steps": [{"op": "SK_DESTROY", "who": "OPP", "zone": "HAND", "count": 1}]},
+     "zone HAND needs count ALL"),
+    ({"cardId": "DECK_DESTRUCTION_VIRUS", "kind": "TRAP", "trigger": "ACTIVATE",
+      "steps": [{"op": "SK_DESTROY", "who": "OPP", "zone": "HAND", "count": "ALL", "pick": True}]},
+     "zone HAND needs count ALL"),
+]
+
+
+def check_pg42_four_cards() -> None:
+    """PG42: the Forced Requisition, Guardian Eatos and Deck Destruction Virus shapes render their rows; each rejected shape raises
+    with its fragment; the discard trigger's row carries the ON_DISCARD event with PER_COPY and STAYS_ON_FIELD."""
+    for entry, text in PG42_RENDER_SAMPLES:
+        rendered = render_scripts_table([entry], "in-memory PG42 render")
+        if text not in rendered:
+            raise SystemExit(f"PG42 {entry['cardId']} should render {text!r}")
+    for entry, fragment in PG42_REJECTS:
+        try:
+            render_scripts_table([entry], "in-memory PG42 rejection")
+        except SystemExit as exc:
+            if fragment not in str(exc):
+                raise SystemExit(f"PG42 {entry['cardId']}: message {exc} lacks {fragment!r}")
+            continue
+        raise SystemExit(f"PG42 {entry['cardId']} was accepted; it must be rejected: {entry['steps']}")
+    rows, _ = build_registry_rows({"scripts": [PG42_RENDER_SAMPLES[0][0]], "effects": []})
+    if len(rows) != 1 or rows[0].code != "EFFECT_EVENT_ON_DISCARD" or "EFFECT_FLAG_PER_COPY" not in rows[0].flags \
+            or "EFFECT_FLAG_STAYS_ON_FIELD" not in rows[0].flags:
+        raise SystemExit(f"PG42 discard trap row is wrong: {[(r.code, r.flags) for r in rows]}")
+    print(f"PG42 four cards ok ({len(PG42_RENDER_SAMPLES)} renders, {len(PG42_REJECTS)} rejections)")
+
+
 if __name__ == "__main__":
     sys.exit(main())
+

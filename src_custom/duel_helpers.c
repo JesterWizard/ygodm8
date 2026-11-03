@@ -1044,7 +1044,9 @@ static u8 HandCardMatchesDiscardPred(u16 cardId, HandCardPredicate pred)
   return pred(cardId);
 }
 
-enum DuelActionResult Duel_DiscardFromHand(u8 duelist, u8 count, HandCardPredicate pred, u8 updateGfx)
+/* PG42: the discard loops. discarded counts the cards this action sent to the Graveyard (also when it ends early), so the caller
+ * can emit one ON_DISCARD for the action. */
+static enum DuelActionResult DiscardFromHandCounted(u8 duelist, u8 count, HandCardPredicate pred, u8 *discarded)
 {
   struct DuelCard **handRow = gTurnHands[duelist];
   u8 i;
@@ -1077,16 +1079,31 @@ enum DuelActionResult Duel_DiscardFromHand(u8 duelist, u8 count, HandCardPredica
     EffectEvent_SetSentToGyCause(EFFECT_EVENT_SENT_BY_EFFECT);
     ClearZoneAndSendMonToGraveyard(slot, duelist);
     EffectEvent_SetSentToGyCause(0);
+    (*discarded)++;
 
     if (IsDuelOver() == TRUE)
       return DUEL_ACTION_DUEL_OVER;
   }
 
+  return DUEL_ACTION_OK;
+}
+
+enum DuelActionResult Duel_DiscardFromHand(u8 duelist, u8 count, HandCardPredicate pred, u8 updateGfx)
+{
+  enum DuelActionResult result;
+  u8 discarded = 0;
+
+  result = DiscardFromHandCounted(duelist, count, pred, &discarded);
+  /* PG42: one ON_DISCARD for the action (its count), for the discarding duelist. A duel that ends in the loop emits nothing. */
+  if (result != DUEL_ACTION_DUEL_OVER)
+    EffectEvent_EmitDiscard(TurnDuelistToFixed(duelist), discarded);
+  if (result != DUEL_ACTION_OK)
+    return result;
   MaybeUpdateGfx(updateGfx);
   return DUEL_ACTION_OK;
 }
 
-enum DuelActionResult Duel_DiscardRandomFromHand(u8 duelist, u8 count, u8 updateGfx)
+static enum DuelActionResult DiscardRandomCounted(u8 duelist, u8 count, u8 *discarded)
 {
   struct DuelCard **handRow = gTurnHands[duelist];
   u8 i;
@@ -1106,12 +1123,27 @@ enum DuelActionResult Duel_DiscardRandomFromHand(u8 duelist, u8 count, u8 update
     EffectEvent_SetSentToGyCause(EFFECT_EVENT_SENT_BY_EFFECT);
     ClearZoneAndSendMonToGraveyard(slot, duelist);
     EffectEvent_SetSentToGyCause(0);
+    (*discarded)++;
 
     if (IsDuelOver() == TRUE)
       return DUEL_ACTION_DUEL_OVER;
   }
 
-    MaybeUpdateGfx(updateGfx);
+  return DUEL_ACTION_OK;
+}
+
+enum DuelActionResult Duel_DiscardRandomFromHand(u8 duelist, u8 count, u8 updateGfx)
+{
+  enum DuelActionResult result;
+  u8 discarded = 0;
+
+  result = DiscardRandomCounted(duelist, count, &discarded);
+  /* PG42: one ON_DISCARD for the action (its count), for the discarding duelist. A duel that ends in the loop emits nothing. */
+  if (result != DUEL_ACTION_DUEL_OVER)
+    EffectEvent_EmitDiscard(TurnDuelistToFixed(duelist), discarded);
+  if (result != DUEL_ACTION_OK)
+    return result;
+  MaybeUpdateGfx(updateGfx);
   return DUEL_ACTION_OK;
 }
 

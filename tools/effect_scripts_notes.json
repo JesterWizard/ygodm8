@@ -2928,6 +2928,24 @@
         "entry": "IGNITION",
         "note": "PG40 (approved text). IGNITION with opt false (not once per turn: the legacy had no usage limit, and the text has none). SK_REQUIRE lp_min 1000 and SK_CHANGE_LP SELF -1000 (a monster's LP is an effect step, as CHAOS_EMPEROR_DRAGON). SK_SPECIAL_SUMMON from EXTRA_DECK, count 1, a Fusion Monster of Level 6 or lower; the player picks Attack or Defense (the AI: Attack, as the legacy); return_to_extra_at_end records the monster in gEffectEndPhaseReturnIds: while recorded it cannot attack the opponent directly (only while the opponent has no monster), and the End Phase returns it to the player's Extra Deck (the AI monster just leaves). The record clears when the monster leaves. The legacy set isLocked on the summoned monster (no attack, no tribute), which the text does not say; that lock is not kept. Legacy file activated_effects/magical_scientist.c removed."
       }
+    ],
+    "FORCED_REQUISITION": [
+      {
+        "entry": "TRAP_ON_MY_DISCARD",
+        "note": "You can activate this card when you discard from your hand. After that, each time you discard from your hand, your opponent must also discard the same number of cards from his/her hand. The row is per copy (Set or face-up, stays_on_field); the opponent's discards never run it. The opponent discards the event's count, picking the cards."
+      }
+    ],
+    "GUARDIAN_EATOS": [
+      {
+        "entry": "IGNITION",
+        "note": "If you have no monsters in your Graveyard, you can Special Summon this card (from your hand) (C, not in the manifest). You can send 1 of your Equip Spell Cards equipped to this card to the Graveyard, then target up to 3 monsters in your opponent's Graveyard; banish those targets, and if you do, this card gains 500 ATK for each monster banished by this effect, until the end of this turn. The equip cost is the first step; the pick is up to 3 (a cancel ends it); the ATK is PRIOR x 500 until the End Phase."
+      }
+    ],
+    "DECK_DESTRUCTION_VIRUS": [
+      {
+        "entry": "ACTIVATE",
+        "note": "Tribute 1 DARK monster with 2000 or more ATK; look at your opponent's hand, all monsters they control, and all cards they draw until the end of their 3rd turn after this card's activation, and destroy all those monsters with 1500 or less ATK. A manual Trap (the card data is TYPE_TRAP). Hand monsters go to the Graveyard (SK_DESTROY zone HAND); the draw watch (SK_TIMED_WATCH) lasts the opponent's next 3 End Phases."
+      }
     ]
   }
 }

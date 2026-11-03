@@ -70,6 +70,11 @@ enum EffectEventId {
   EFFECT_EVENT_ON_EQUIP,
   /* PG30: an Equip Spell left its monster (DiscardDynamicEquipLink, OnDynamicEquipZoneAboutToClear): same payload as ON_EQUIP. */
   EFFECT_EVENT_ON_EQUIP_LEAVE,
+  /* PG42 (Forced Requisition): cards were discarded from a hand by one action (a card effect, a cost, or the End Phase hand
+   * limit): controller = the discarding duelist (fixed); param = the number discarded by that action (1..255). cardId CARD_NONE,
+   * zone NULL. Emitted once per action (EffectEvent_EmitDiscard), not per card. Not in the AI simulation. Appended after
+   * ON_EQUIP_LEAVE: never insert it before another event. */
+  EFFECT_EVENT_ON_DISCARD,
   EFFECT_EVENT_COUNT
 };
 
@@ -177,6 +182,9 @@ void EffectEvent_EmitCardActivate(u16 cardId, struct DuelCard *zone, u8 activate
 /* PG30 (Morale Boost): an Equip Spell was registered on / left its monster. fixedDuelist = the Spell's controller (fixed). */
 void EffectEvent_EmitEquip(u16 cardId, struct DuelCard *zone, u8 fixedDuelist);
 void EffectEvent_EmitEquipLeave(u16 cardId, struct DuelCard *zone, u8 fixedDuelist);
+/* PG42: ON_DISCARD for one discard action of fixedDuelist that moved count cards from its hand to its Graveyard (see the
+ * event enum). Nothing when count is 0, or in the AI simulation. */
+void EffectEvent_EmitDiscard(u8 fixedDuelist, u8 count);
 /* Battle events (battle_damage_hooks.c). damage is the final LP loss (clamped to u16). */
 void EffectEvent_EmitBattleDamage(u8 damagedDuelist, s32 damage, u16 cardId, struct DuelCard *zone, u8 flags);
 /* ON_BATTLE_DESTROYS: the winner (fixed duelist winnerDuelist, card cardId in zone) and the loser (card loserCardId, owned by

@@ -3,6 +3,7 @@
 #include "effect_zone_lock.h"
 #include "effect_battle_phase.h"
 #include "effect_countdown.h"
+#include "effect_timed_watch.h"
 #include "effect_once_per_duel.h"
 #include "effect_global_rules.h"
 #include "effect_cost_rules.h"
@@ -547,6 +548,7 @@ void InitBoard__Replacement(void) {
   GladiatorBeast_ClearBattlePhaseActive();
   EffectBattlePhase_ClearTurn();
   EffectCountdown_ResetAll();
+  EffectTimedWatch_ResetAll();
   ClearElementalHeroCoreBattledPending();
   ClearCyberBarrierDragonTurnState();
   ClearElementalHeroIceEdgeBattledPending();

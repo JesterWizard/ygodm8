@@ -361,4 +361,11 @@ extern const struct TimedDuelLayout sScreenshotLayout_PG41ExAiControl;
 extern const struct TimedDuelLayout sScreenshotLayout_PG41CothTiming;
 extern const struct TimedDuelLayout sScreenshotLayout_PG41CothTimingControl;
 
+extern const struct TimedDuelLayout sScreenshotLayout_PG42FrYes;
+extern const struct TimedDuelLayout sScreenshotLayout_PG42FrControl;
+extern const struct TimedDuelLayout sScreenshotLayout_PG42GeYes;
+extern const struct TimedDuelLayout sScreenshotLayout_PG42GeControl;
+extern const struct TimedDuelLayout sScreenshotLayout_PG42DdvYes;
+extern const struct TimedDuelLayout sScreenshotLayout_PG42DdvControl;
+
 #endif // GUARD_DEBUG_MENU_SCREENSHOT_LAYOUTS_H

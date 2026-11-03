@@ -431,3 +431,10 @@ static const u8 sShot_Title_PG41ExAiControl[] APPEND_RODATA = "PG41 AI Exchange 
 
 static const u8 sShot_Title_PG41CothTiming[] APPEND_RODATA = "PG41 legacy CotH: response to AI attack";
 static const u8 sShot_Title_PG41CothTimingControl[] APPEND_RODATA = "PG41 CotH timing control: no Call";
+
+static const u8 sShot_Title_PG42FrYes[] APPEND_RODATA = "PG42 Forced Requisition: AI discards";
+static const u8 sShot_Title_PG42FrControl[] APPEND_RODATA = "PG42 FR control: no trap";
+static const u8 sShot_Title_PG42GeYes[] APPEND_RODATA = "PG42 Guardian Eatos: banish 2";
+static const u8 sShot_Title_PG42GeControl[] APPEND_RODATA = "PG42 Guardian Eatos control: no Equip";
+static const u8 sShot_Title_PG42DdvYes[] APPEND_RODATA = "PG42 Deck Destruction Virus: destroy and draw";
+static const u8 sShot_Title_PG42DdvControl[] APPEND_RODATA = "PG42 DDV control: no Virus";

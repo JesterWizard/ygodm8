@@ -13,6 +13,7 @@
 #include "effect_atk_scale.h"
 #include "effect_stat_delta.h"
 #include "effect_events.h"
+#include "effect_timed_watch.h"
 #include "effect_name_lock.h"
 #include "effect_skip_draw.h"
 #include "effect_battle_phase.h"
@@ -250,7 +251,7 @@ static u8 IsCardActingOp(u8 op)
       || op == EFFECT_SCRIPT_SK_DISCARD || op == EFFECT_SCRIPT_SK_TRIBUTE || op == EFFECT_SCRIPT_SK_SEND_SELF_TO_GY
       || op == EFFECT_SCRIPT_SK_RETURN_TO_DECK || op == EFFECT_SCRIPT_SK_BANISH_SELF_FROM_GY
       || op == EFFECT_SCRIPT_SK_DISCARD_SELF || op == EFFECT_SCRIPT_SK_SEND_FIELD_CARD_TO_GY
-      || op == EFFECT_SCRIPT_SK_SEND_ALL_TO_GY;
+      || op == EFFECT_SCRIPT_SK_SEND_ALL_TO_GY || op == EFFECT_SCRIPT_SK_SEND_LINKED_EQUIP_TO_GY;
 }
 
 /* A step records its first card it acts on (run->last->stepRecorded keeps the later ones out). A step that acts on
@@ -1705,6 +1706,130 @@ static enum DuelActionResult DiscardPick(const struct EffectScriptStep *step,
   return SendZoneToGraveyardNoting(zone, run->controller, run, TRUE);
 }
 
+static u8 SourceOnField(const struct EffectRunCtx *run);
+
+/* ---- PG42 (Guardian Eatos): SK_SEND_LINKED_EQUIP_TO_GY and the Graveyard pick of SK_BANISH ------------------------------ */
+
+/* The Equip Spell of the controller that is equipped to the source monster (dynamic_equip.c reads the link table). NULL when there is
+ * none. */
+static struct DuelCard *LinkedEquipSpellOfSource(const struct EffectRunCtx *run)
+{
+  if (!SourceOnField(run) || !IsValidTurnDuelist(run->controller))
+    return NULL;
+  return DynamicEquip_SpellOfTargetFor(run->source, FixedOf(run->controller));
+}
+
+/* SK_SEND_LINKED_EQUIP_TO_GY (an IGNITION cost): the linked Equip Spell goes to its owner's Graveyard (a cost, noted as LAST CARD),
+ * and the Equip's stages leave with it (ClearZone). */
+static enum DuelActionResult SendLinkedEquipToGraveyard(const struct EffectRunCtx *run)
+{
+  struct DuelCard *spellZone = LinkedEquipSpellOfSource(run);
+
+  if (spellZone == NULL)
+    return DUEL_ACTION_NO_TARGET;
+  if (SendZoneToGraveyardNoting(spellZone, run->controller, run, TRUE) != DUEL_ACTION_OK)
+    return DUEL_ACTION_NO_TARGET;
+  NotifyDynamicEquipFieldChanged();
+  if (IsDuelOver() == TRUE)
+    return DUEL_ACTION_DUEL_OVER;
+  return DUEL_ACTION_OK;
+}
+
+/* SK_BANISH with "pick" from a Graveyard (PG42, Guardian Eatos "target up to N"): the controller picks up to count matches of who's
+ * Graveyard, one after another (the menu of PickGraveyardIndex, as SK_ADD_FROM_GY's pick; the AI takes the top matches). A cancel
+ * ends the choice. The chosen cards are banished from the top down, so the indices stay valid. Zero chosen is NO_TARGET. */
+static enum DuelActionResult BanishGraveyardPicked(const struct EffectScriptStep *step, const struct EffectRunCtx *run,
+                                                   u8 askPlayer)
+{
+  s16 chosen[SK_ADD_FROM_GY_CHOICE_MAX];
+  u8 turnDuelist;
+  u8 fixedDuelist;
+  u16 limit;
+  u16 done = 0;
+  u8 n = 0;
+  u8 i;
+  u8 j;
+
+  if (step->a0 != EFFECT_WHO_SELF && step->a0 != EFFECT_WHO_OPP)
+    return DUEL_ACTION_INVALID;
+  if (!CountLimit(step->a2, &limit) || limit > SK_ADD_FROM_GY_CHOICE_MAX)
+    return DUEL_ACTION_INVALID;
+  if (Necrovalley_BlocksGraveyardMove())
+    return DUEL_ACTION_BLOCKED;
+
+  turnDuelist = WhoDuelistAt(step->a0, 0, run->controller);
+  fixedDuelist = FixedOf(turnDuelist);
+  while (n < limit) {
+    s16 index = PickGraveyardIndex(fixedDuelist, step->filter, run, askPlayer, chosen, n);
+
+    if (index < 0)
+      break;
+    chosen[n++] = index;
+  }
+  if (n == 0)
+    return DUEL_ACTION_NO_TARGET;
+
+  /* Sort the chosen indices from the top down (insertion sort; at most SK_ADD_FROM_GY_CHOICE_MAX). */
+  for (i = 1; i < n; i++) {
+    s16 v = chosen[i];
+
+    for (j = i; j > 0 && chosen[j - 1] < v; j--)
+      chosen[j] = chosen[j - 1];
+    chosen[j] = v;
+  }
+
+  for (i = 0; i < n; i++) {
+    if (Duel_BanishGraveyardAtTurn(turnDuelist, (u8)chosen[i]) != CARD_NONE) {
+      done++;
+      NotePriorMoved(run, turnDuelist);
+    }
+  }
+
+  if (IsDuelOver() == TRUE)
+    return DUEL_ACTION_DUEL_OVER;
+  return FinishPicks(done, DUEL_ACTION_NO_TARGET);
+}
+
+/* PG42 (Deck Destruction Virus): SK_TIMED_WATCH. who OPP only: the watched duelist's draws of monsters with ATK at or below s0 go
+ * to its Graveyard for a turns (a2) End Phases of its own (effect_timed_watch.c). The card that starts it is the run's card. */
+static enum DuelActionResult TimedWatchOp(const struct EffectScriptStep *step, const struct EffectRunCtx *run)
+{
+  u8 fixed;
+
+  if (step->a0 != EFFECT_WHO_OPP || step->a2 == 0 || step->s0 <= 0 || step->s0 > 0xFFFF)
+    return DUEL_ACTION_INVALID;
+  fixed = FixedOf(WhoDuelistAt(step->a0, 0, run->controller));
+  EffectTimedWatch_Start(fixed, step->a2, (u16)step->s0, run->cardId);
+  return DUEL_ACTION_OK;
+}
+
+/* PG42 (Forced Requisition): SK_DISCARD with pick and count EVENT: the opponent discards the event's count, one pick after another
+ * (DiscardPick, with a count of 1 each). Stops early when the hand runs out (the discard takes as many as it can); a cancelled
+ * pick ends it too. Fails only when nothing was discarded. */
+static enum DuelActionResult DiscardPickEventCount(const struct EffectScriptStep *step, const struct EffectRunCtx *run,
+                                                   u8 askPlayer)
+{
+  struct EffectScriptStep one = *step;
+  enum DuelActionResult result = DUEL_ACTION_NO_TARGET;
+  u16 want = run->eventParam;
+  u16 done = 0;
+
+  if (step->a2 != EFFECT_COUNT_EVENT || want == 0)
+    return DUEL_ACTION_NO_TARGET;
+  one.a2 = 1;
+  while (done < want) {
+    result = DiscardPick(&one, run, askPlayer);
+    if (result != DUEL_ACTION_OK)
+      break;
+    done++;
+    if (IsDuelOver() == TRUE)
+      return DUEL_ACTION_DUEL_OVER;
+  }
+  if (done > 0)
+    return DUEL_ACTION_OK;
+  return result;
+}
+
 /* ---- costs: SK_TRIBUTE and SK_SEND_SELF_TO_GY -------------------------------------------- */
 
 /* The automatic tribute: the controller's monster of lowest final ATK that matches the filter (gods never). Ties go to
@@ -2058,6 +2183,12 @@ static enum DuelActionResult DiscardSelfFromHand(const struct EffectRunCtx *run)
 static enum DuelActionResult DestroyFor(u8 duelist, const struct EffectScriptStep *step,
                                         const struct EffectRunCtx *run)
 {
+  /* PG42 (Deck Destruction Virus): a hand destroy is the send of the matching hand cards to the Graveyard (count ALL). */
+  if (step->a1 == EFFECT_ZONE_HAND) {
+    if (step->a2 != EFFECT_COUNT_ALL)
+      return DUEL_ACTION_INVALID;
+    return DiscardAllFor(duelist, step, run);
+  }
   if (step->a1 > EFFECT_ZONE_FIELD)
     return DUEL_ACTION_INVALID;
   return PickFieldAndAct(duelist, step->a1, SK_ACT_DESTROY, step, run);
@@ -3414,6 +3545,10 @@ static s32 StatDeltaTotal(const struct EffectScriptStep *step, const struct Effe
   /* PG21: "amount": {"from": "DIE"} (a2 EFFECT_STAT_DELTA_AMOUNT_DIE): s0 (sign * mul) times the run's die result. */
   if (step->a2 & EFFECT_STAT_DELTA_AMOUNT_DIE)
     return (run->die == NULL) ? 0 : total * (s32)*run->die;
+  /* PG42 (Guardian Eatos): "amount": {"from": "PRIOR"} (a2 EFFECT_STAT_DELTA_AMOUNT_PRIOR, not with SET_TO): s0 (sign * mul) times
+   * the cards the run's latest card-acting step moved. */
+  if ((step->a2 & EFFECT_STAT_DELTA_AMOUNT_PRIOR) && !(step->a2 & EFFECT_STAT_DELTA_SET_TO))
+    return (run->prior == NULL) ? 0 : total * (s32)run->prior->count;
   if (!(step->a1 & EFFECT_STAT_DELTA_PER))
     return total;
   n = WhoCount(who);
@@ -3528,7 +3663,9 @@ static enum DuelActionResult StatDeltaOp(const struct EffectScriptStep *step, co
 
   if (stat == 0 || step->s0 == 0 || step->s0 < -EFFECT_STAT_DELTA_AMOUNT_MAX || step->s0 > EFFECT_STAT_DELTA_AMOUNT_MAX)
     return DUEL_ACTION_INVALID;
-  if ((step->a2 & EFFECT_STAT_DELTA_TRIBUTE_SUM) && !(step->a2 & EFFECT_STAT_DELTA_SET_TO))
+  /* a2 bit 0x01 is TRIBUTE_SUM with SET_TO and AMOUNT_PRIOR without it: PRIOR never takes SET_TO, DIE or PER. */
+  if ((step->a2 & EFFECT_STAT_DELTA_AMOUNT_PRIOR) && ((step->a2 & EFFECT_STAT_DELTA_SET_TO)
+      || (step->a2 & EFFECT_STAT_DELTA_AMOUNT_DIE) || perCount))
     return DUEL_ACTION_INVALID;
   if (lasting && untilEot)
     return DUEL_ACTION_INVALID;
@@ -3550,6 +3687,8 @@ static enum DuelActionResult StatDeltaOp(const struct EffectScriptStep *step, co
 
   total = StatDeltaTotal(step, run);
   if ((step->a2 & EFFECT_STAT_DELTA_AMOUNT_DIE) && total == 0)
+    return DUEL_ACTION_NO_TARGET;
+  if ((step->a2 & EFFECT_STAT_DELTA_AMOUNT_PRIOR) && !(step->a2 & EFFECT_STAT_DELTA_SET_TO) && total == 0)
     return DUEL_ACTION_NO_TARGET;
   if (equipped) {
     zone = StatDeltaEquippedTarget(run);
@@ -4460,6 +4599,9 @@ u8 EffectSkeleton_StepHasTargetAfter(const struct EffectScriptStep *step, const 
 
   switch (plain.op) {
   case EFFECT_SCRIPT_SK_DESTROY:
+    /* PG42 (Deck Destruction Virus): a HAND destroy sends the matching hand cards to the Graveyard (count ALL, may_be_empty). */
+    if (plain.a1 == EFFECT_ZONE_HAND && plain.a0 <= EFFECT_WHO_BOTH)
+      return (plain.s0 & EFFECT_STEP_MAY_BE_EMPTY) != 0 || CountHandGateTargets(plain.a0, plain.filter, run, 0) > 0;
     if (plain.a0 > EFFECT_WHO_BOTH || plain.a1 > EFFECT_ZONE_FIELD)
       return FALSE;
     /* PG37 may_be_empty (Levia-Dragon - Daedalus): the row fires with no target (the destroy of the field may match nothing). */
@@ -4564,6 +4706,9 @@ u8 EffectSkeleton_StepHasTargetAfter(const struct EffectScriptStep *step, const 
     if (wantsPick) {
       if (plain.a0 != EFFECT_WHO_SELF && plain.a0 != EFFECT_WHO_OPP)
         return FALSE;
+      /* PG42: count EVENT (Forced Requisition) takes what the hand has, one card at least. */
+      if (plain.a2 == EFFECT_COUNT_EVENT)
+        return CountHandGateTargets(plain.a0, 0, run, 0) > 0;
       /* PG37: a picked SELF discard counts the hand cards its filter matches (the candidates of DiscardPick). */
       return CountHandGateTargets(plain.a0, plain.a0 == EFFECT_WHO_SELF ? plain.filter : 0, run, 0) >= plain.a2;
     }
@@ -4583,6 +4728,10 @@ u8 EffectSkeleton_StepHasTargetAfter(const struct EffectScriptStep *step, const 
     return SourceOnField(run);
   case EFFECT_SCRIPT_SK_SEND_FIELD_CARD_TO_GY:
     return SendFieldCardGateHolds(&plain, run);
+  case EFFECT_SCRIPT_SK_SEND_LINKED_EQUIP_TO_GY:
+    return LinkedEquipSpellOfSource(run) != NULL;
+  case EFFECT_SCRIPT_SK_TIMED_WATCH:
+    return TRUE;
   case EFFECT_SCRIPT_SK_SEND_ALL_TO_GY:
     /* PG38: no target is needed (the wipe may send nothing; the cost is still paid, as the legacy wipe). */
     return TRUE;
@@ -5170,6 +5319,9 @@ u8 EffectSkeleton_IsSkeletonOp(u8 op)
   /* PG40 (De-Fusion, appended after SK_SEND_ALL_TO_GY). */
   if (op == EFFECT_SCRIPT_SK_RETURN_TO_EXTRA_DECK || op == EFFECT_SCRIPT_SK_SPECIAL_SUMMON_MATERIALS)
     return TRUE;
+  /* PG42 (Guardian Eatos, Deck Destruction Virus). */
+  if (op == EFFECT_SCRIPT_SK_SEND_LINKED_EQUIP_TO_GY || op == EFFECT_SCRIPT_SK_TIMED_WATCH)
+    return TRUE;
   return (op >= EFFECT_SCRIPT_SK_DRAW && op <= EFFECT_SCRIPT_SK_ATK_SCALE) || op == EFFECT_SCRIPT_SK_RETURN_TO_DECK
       || op == EFFECT_SCRIPT_SK_CHANGE_LP_PER_COUNT;
 }
@@ -5193,6 +5345,13 @@ enum DuelActionResult EffectSkeleton_RunStep(const struct EffectScriptStep *step
     run->prior->count = run->prior->stepMoved;
     run->prior->countFor[ACTIVE_DUELIST] = run->prior->stepMovedFor[ACTIVE_DUELIST];
     run->prior->countFor[INACTIVE_DUELIST] = run->prior->stepMovedFor[INACTIVE_DUELIST];
+  }
+  /* PG42: a discard step (SK_DISCARD, a cost SK_DISCARD_SELF) emits one ON_DISCARD per duelist that lost hand cards to it, with
+   * the cards that step moved (NotePriorMoved counts them per turn duelist). A duel that ended in the step emits nothing. */
+  if (step != NULL && run != NULL && run->prior != NULL
+      && (step->op == EFFECT_SCRIPT_SK_DISCARD || step->op == EFFECT_SCRIPT_SK_DISCARD_SELF) && IsDuelOver() != TRUE) {
+    EffectEvent_EmitDiscard(FixedOf(ACTIVE_DUELIST), run->prior->stepMovedFor[ACTIVE_DUELIST]);
+    EffectEvent_EmitDiscard(FixedOf(INACTIVE_DUELIST), run->prior->stepMovedFor[INACTIVE_DUELIST]);
   }
   return result;
 }
@@ -5255,6 +5414,8 @@ static enum DuelActionResult RunStepBody(const struct EffectScriptStep *step, co
   case EFFECT_SCRIPT_SK_DISCARD:
     if (step->a1 & EFFECT_DISCARD_EVENT_CARD)
       return DiscardEventCard(step, run);
+    if (wantsPick && step->a2 == EFFECT_COUNT_EVENT)
+      return DiscardPickEventCount(step, run, askPlayer);
     if (wantsPick)
       return DiscardPick(step, run, askPlayer);
     return ForEachWho(step, run, DiscardFor);
@@ -5281,7 +5442,13 @@ static enum DuelActionResult RunStepBody(const struct EffectScriptStep *step, co
   case EFFECT_SCRIPT_SK_BANISH:
     if (wantsPick && step->a1 != EFFECT_ZONE_GRAVEYARD && step->a1 <= EFFECT_ZONE_FIELD)
       return PickOneField(SK_ACT_BANISH, step->a1, askPlayer, step, run);
+    if (wantsPick && step->a1 == EFFECT_ZONE_GRAVEYARD)
+      return BanishGraveyardPicked(step, run, askPlayer);
     return ForEachWho(step, run, BanishFor);
+  case EFFECT_SCRIPT_SK_SEND_LINKED_EQUIP_TO_GY:
+    return SendLinkedEquipToGraveyard(run);
+  case EFFECT_SCRIPT_SK_TIMED_WATCH:
+    return TimedWatchOp(step, run);
   case EFFECT_SCRIPT_SK_SEARCH:
     return SearchFromDeck(step, run);
   case EFFECT_SCRIPT_SK_ADD_FROM_GY:

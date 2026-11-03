@@ -156,6 +156,14 @@ class TestLayouts(unittest.TestCase):
             "PG41ExAiControl",
             "PG41CothTiming",
             "PG41CothTimingControl",
+            # PG42: every layout sets a Deck top to Blue-Eyes Ultimate Dragon (a quiet AI turn), except the Deck Destruction Virus
+            # layouts, whose AI top is Kuriboh (drawn on the AI turn, and destroyed by the draw watch in 309).
+            "PG42FrYes",
+            "PG42FrControl",
+            "PG42GeYes",
+            "PG42GeControl",
+            "PG42DdvYes",
+            "PG42DdvControl",
             # PG28: Reasoning sets its own hand (Reasoning, Dark Magician, Monster Reborn) and Deck tops for the excavate
             "PG28Reasoning",
             "PG28ReasoningAiActs",

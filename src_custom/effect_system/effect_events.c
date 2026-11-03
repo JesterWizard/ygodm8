@@ -414,6 +414,25 @@ void EffectEvent_EmitEquipLeave(u16 cardId, struct DuelCard *zone, u8 fixedDueli
   EmitEquipEvent(EFFECT_EVENT_ON_EQUIP_LEAVE, cardId, zone, fixedDuelist);
 }
 
+/* PG42: ON_DISCARD (see the event enum). The discarding duelist is fixed; the count is the action's total. */
+void EffectEvent_EmitDiscard(u8 fixedDuelist, u8 count)
+{
+  struct EffectEvent ev;
+
+  if (count == 0 || fixedDuelist > DUEL_OPPONENT || gAiSimInBatch)
+    return;
+
+  ev.type = EFFECT_EVENT_ON_DISCARD;
+  ev.cardId = CARD_NONE;
+  ev.fixedRow = 0xFF;
+  ev.col = 0xFF;
+  ev.controller = fixedDuelist;
+  ev.flags = 0;
+  ev.param = count;
+  ev.zone = NULL;
+  EffectEvent_Emit(&ev);
+}
+
 void EffectEvent_EmitCardActivate(u16 cardId, struct DuelCard *zone, u8 activateFlags)
 {
   struct EffectEvent ev;

@@ -189,6 +189,7 @@ EXPECTED_TABLES = [
     ("gEffectCellBattleKill", "AI_SIM_SIZE_CELL_BATTLE_KILL", "gEffectCellBattleKill"),  # PG37 (battle kill this turn)
     ("gEffectTimedSelfLocks", "AI_SIM_SIZE_TIMED_SELF_LOCKS", "gEffectTimedSelfLocks"),  # PG38 (per-duelist timed locks)
     ("gEffectEndPhaseReturnIds", "AI_SIM_SIZE_END_PHASE_RETURN_IDS", "gEffectEndPhaseReturnIds"),  # PG40 (End Phase return records)
+    ("gEffectDrawWatch", "AI_SIM_SIZE_DRAW_WATCH", "gEffectDrawWatch"),  # PG42 (Deck Destruction Virus draw watches)
 ]
 
 CALL_RE = re.compile(r"b = AiSimEffectBackup(Out|In)\(b, (&?\w+), (\w+)\);")
@@ -274,7 +275,7 @@ class AiSimEffectBackupTests(unittest.TestCase):
 
     def test_buffer_size_is_sum_of_table_sizes(self):
         total = sum(self.ram_sizes[ram_name] for _, _, ram_name in EXPECTED_TABLES)
-        self.assertEqual(total, 1462)  # PG40: 0x5B6 (PG38 was 0x5A2 = 1442; PG40 adds gEffectEndPhaseReturnIds, 0x14 bytes)
+        self.assertEqual(total, 1480)  # PG42: 0x5C8 (PG40 was 0x5B6 = 1462; PG42 adds gEffectDrawWatch, 0x12 bytes)
         self.assertEqual(self.header_sizes["AI_SIM_EFFECT_BACKUP_BYTES"], total)
         self.assertEqual(self.ram_consts["AI_SIM_EFFECT_BACKUP_BYTES"], total)
         self.assertEqual(self.ram_sizes["gAiSimEffectBackup"], total)

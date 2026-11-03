@@ -548,3 +548,32 @@ void OnDynamicEquipZoneAboutToClear(struct DuelCard *zone)
     return;
   }
 }
+
+/* PG42 (Guardian Eatos): the Equip Spell of ownerFixed that is linked to target (an active link whose target cell is target's, and
+ * whose Spell zone belongs to ownerFixed). The first link in the table. NULL when there is none, or target is not on a fixed cell. */
+struct DuelCard *DynamicEquip_SpellOfTargetFor(const struct DuelCard *target, u8 ownerFixed)
+{
+  u8 targetRow;
+  u8 targetCol;
+  u8 i;
+
+  if (target == NULL || ownerFixed > DUEL_OPPONENT)
+    return NULL;
+  if (!Duel_FindFixedMonsterZone((struct DuelCard *)target, &targetRow, &targetCol))
+    return NULL;
+
+  for (i = 0; i < MAX_DYNAMIC_EQUIP_SLOTS; i++) {
+    struct DynamicEquipLink *link = &gDynamicEquipLinks[i];
+    struct DuelCard *spellZone;
+
+    if (!link->active || link->targetFixedRow != targetRow || link->targetFixedCol != targetCol)
+      continue;
+    spellZone = gFixedZones[link->spellFixedRow][link->spellFixedCol];
+    if (spellZone == NULL || spellZone->id == CARD_NONE)
+      continue;
+    if (GetDuelistForZone(spellZone) != ownerFixed)
+      continue;
+    return spellZone;
+  }
+  return NULL;
+}

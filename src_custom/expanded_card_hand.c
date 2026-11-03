@@ -7,6 +7,7 @@
 #include "exchange_hand_selection.h"
 #include "mini_card.h"
 #include "expanded_card_hand.h"
+#include "effect_events.h"
 
 extern u16 gOamBuffer[];
 extern u16 g8E116BC[];
@@ -387,6 +388,7 @@ void ExpandedHand_EnforceSizeLimit(u8 fixedDuelist)
   u8 turnDuelist;
   u8 count;
   u8 discardCount;
+  u8 discarded;
 
   if (!IsExpandedCardHandEnabled() || fixedDuelist > DUEL_OPPONENT)
     return;
@@ -422,6 +424,8 @@ void ExpandedHand_EnforceSizeLimit(u8 fixedDuelist)
     sub_8041C94(buffer, 0, 0, 0, 0);
   }
 
+  /* PG42: the End Phase discard counts as a discard (EFFECT_EVENT_ON_DISCARD, once for the whole limit discard). */
+  discarded = 0;
   while (ExpandedHand_Count(fixedDuelist) > HAND_SIZE_LIMIT) {
     if (fixedDuelist == DUEL_PLAYER && WhoseTurn() == DUEL_PLAYER) {
       slot = SelectHandCardMatchingPredicate(handRow, AnyHandCard);
@@ -439,11 +443,13 @@ void ExpandedHand_EnforceSizeLimit(u8 fixedDuelist)
       break;
 
     ClearZoneAndSendMonToGraveyard(zone, fixedDuelist);
+    discarded++;
     UpdateDuelGfxExceptField();
 
     if (IsDuelOver() == TRUE)
       return;
   }
+  EffectEvent_EmitDiscard(fixedDuelist, discarded);
 }
 
 u8 ExpandedHand_CursorMaxX(u8 row)

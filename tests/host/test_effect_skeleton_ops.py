@@ -168,7 +168,8 @@ class TestEffectSkeletonOps(unittest.TestCase):
             {"op": "SK_SPECIAL_SUMMON", "from": "DECK", "count": 1, "pick": True},
             {"op": "SK_STAGE_PER_COUNT", "who": "SELF", "zone": "GRAVEYARD", "amount": 1,
              "pick": True},
-            {"op": "SK_BANISH", "who": "SELF", "zone": "GRAVEYARD", "count": 1, "pick": True},
+            # PG42: a Graveyard pick is allowed (Guardian Eatos, up to 5); a HAND pick is still refused.
+            {"op": "SK_BANISH", "who": "SELF", "zone": "HAND", "count": 1, "pick": True},
             {"op": "SK_DESTROY", "who": "OPP", "zone": "MONSTERS", "count": "ALL", "pick": True},
             {"op": "SK_DESTROY", "who": "OPP", "zone": "MONSTERS", "count": 2, "pick": True},
             {"op": "SK_RETURN_TO_HAND", "who": "OPP", "count": "ALL", "pick": True},

@@ -8824,6 +8824,62 @@
       "cards": [
         "MAGICAL_SCIENTIST"
       ]
+    },
+    {
+      "block": "ON_DISCARD event + TRAP_ON_MY_DISCARD (Forced Requisition: the controller's own discard from hand)",
+      "batch": "PG42",
+      "encoding": "EFFECT_EVENT_ON_DISCARD (appended after ON_EQUIP_LEAVE; controller = the discarding fixed duelist, param = the cards that one action discarded, cardId CARD_NONE, zone NULL; not in the AI simulation). Emitted by EffectEvent_EmitDiscard (effect_events.c) once per discard action: Duel_DiscardFromHand and Duel_DiscardRandomFromHand (duel_helpers.c), EffectSkeleton_RunStep for SK_DISCARD and SK_DISCARD_SELF (from the run's PRIOR per-duelist moved counts, effect_skeleton_ops.c), and ExpandedHand_EnforceSizeLimit (End Phase hand limit, expanded_card_hand.c). Not hooked: vanilla direct ClearZoneAndSendMonToGraveyard hand sends in src/duel. Row TRAP_ON_MY_DISCARD: a trap, stays_on_field, per copy (Set or face-up), guard EffectCond_SkelTrapMyDiscard = TrapEventFor(controller of the event), so the opponent's discards never run it.",
+      "cards": [
+        "FORCED_REQUISITION"
+      ]
+    },
+    {
+      "block": "SK_DISCARD count EVENT with pick and picker OPP (the opponent discards the event's count, one pick after another)",
+      "batch": "PG42",
+      "encoding": "a2 = EFFECT_COUNT_EVENT (0xFC, effect_skeleton.h; numeric SK_DISCARD counts are refused from 252 up); a1 = PICK | PICKER_OPP; a0 = WHO_OPP. DiscardPickEventCount (effect_skeleton_ops.c) runs DiscardPick once per card up to run->eventParam, a cancel or an empty hand ends it. Gate: the opponent holds a card (CountHandGateTargets > 0). Generator: _discard_event_check (TRAP_ON_MY_DISCARD only).",
+      "cards": [
+        "FORCED_REQUISITION"
+      ]
+    },
+    {
+      "block": "SK_SEND_LINKED_EQUIP_TO_GY (Guardian Eatos IGNITION cost: the Equip Spell linked to this monster goes to the Graveyard)",
+      "batch": "PG42",
+      "encoding": "op EFFECT_SCRIPT_SK_SEND_LINKED_EQUIP_TO_GY (appended after SK_SPECIAL_SUMMON_MATERIALS); no args. The link reader DynamicEquip_SpellOfTargetFor (dynamic_equip.c) finds an active gDynamicEquipLinks entry whose target cell is the source monster and whose Spell zone belongs to the controller (GetDuelistForZone); the first in the table is taken. Gate: a link exists. Act: SendZoneToGraveyardNoting, then NotifyDynamicEquipFieldChanged. Generator: _send_linked_equip_args (IGNITION only; first step, at most one).",
+      "cards": [
+        "GUARDIAN_EATOS"
+      ]
+    },
+    {
+      "block": "SK_BANISH from the Graveyard with pick (up to N targets; Guardian Eatos)",
+      "batch": "PG42",
+      "encoding": "SK_BANISH zone GRAVEYARD with a1 PICK: BanishGraveyardPicked (effect_skeleton_ops.c) picks up to count (1..5) matches of who's Graveyard through PickGraveyardIndex (the SK_ADD_FROM_GY menu; a cancel ends it), banishes them from the top down (Duel_BanishGraveyardAtTurn), NotePriorMoved per card, FinishPicks. Generator: _pick_a1 (GRAVEYARD picks, count 1..ADD_FROM_GY_PICK_MAX). The non-pick GY banish (automatic, top down) is unchanged.",
+      "cards": [
+        "GUARDIAN_EATOS"
+      ]
+    },
+    {
+      "block": "SK_STAT_DELTA amount PRIOR (Guardian Eatos: ATK per card the latest card-acting step moved)",
+      "batch": "PG42",
+      "encoding": "\"amount\": {\"from\": \"PRIOR\", \"mul\": N} (1..1000): s0 = N; a2 = EFFECT_STAT_DELTA_AMOUNT_PRIOR (0x01, the TRIBUTE_SUM bit, read only without SET_TO); StatDeltaTotal multiplies s0 by run->prior->count; zero moved is NO_TARGET. One-shot modes only (LASTING or UNTIL_EOT), not per, not DIE, not SET_TO. Generator: _prior_stat_amount, _check_prior_count_position (needs a card-acting step before it).",
+      "cards": [
+        "GUARDIAN_EATOS"
+      ]
+    },
+    {
+      "block": "SK_DESTROY zone HAND (Deck Destruction Virus: the opponent's matching hand cards go to the Graveyard)",
+      "batch": "PG42",
+      "encoding": "zone HAND (a1 = EFFECT_ZONE_HAND) with count ALL only, no pick, no this_card; DestroyFor calls DiscardAllFor (the hand walk, filter, LAST CARD noted), which emits no ON_DISCARD (the emit is in the SK_DISCARD path only). Gate: may_be_empty or a matching hand card (CountHandGateTargets). Generator: the SK_DESTROY zones set and the HAND check in the generic zone branch.",
+      "cards": [
+        "DECK_DESTRUCTION_VIRUS"
+      ]
+    },
+    {
+      "block": "SK_TIMED_WATCH (Deck Destruction Virus: the opponent's monsters with ATK <= N drawn for its next turns go to the Graveyard)",
+      "batch": "PG42",
+      "encoding": "op EFFECT_SCRIPT_SK_TIMED_WATCH (appended last); a0 = WHO_OPP, a2 = turns (1..255), s0 = atk_max (1..5000). TimedWatchOp -> EffectTimedWatch_Start (effect_timed_watch.c; 3 slots of struct EffectDrawWatch {fixedDuelist, turns, atkMax, cardId}, gEffectDrawWatch 0x12 bytes, AI-backed). Draw hook: TryDrawingCard__Replacement (duel_util_hooks.c) calls EffectTimedWatch_OnCardDrawn for the main and the extra hand slots (a monster with ATK <= atkMax goes to the Graveyard, SENT_BY_EFFECT, not in the AI sim). End Phase hook: TryActivatingTurnEffects__Replacement (turn_effect_hooks.c) calls EffectTimedWatch_OnEndPhase(ended duelist). Reset: EffectTimedWatch_ResetAll at duel start (code_803F02C_hooks.c). Generator: _timed_watch_args (ACTIVATE only, who OPP).",
+      "cards": [
+        "DECK_DESTRUCTION_VIRUS"
+      ]
     }
   ]
 }

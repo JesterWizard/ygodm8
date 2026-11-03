@@ -661,3 +661,16 @@
                            sShot_Title_PG41CothTiming, NULL, NULL, CARD_NONE)
   MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG41CothTimingControl, DUELIST_TRISTAN_092,
                            sShot_Title_PG41CothTimingControl, NULL, NULL, CARD_NONE)
+
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG42FrYes, DUELIST_TRISTAN_092,
+                           sShot_Title_PG42FrYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG42FrControl, DUELIST_TRISTAN_092,
+                           sShot_Title_PG42FrControl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG42GeYes, DUELIST_TRISTAN_092,
+                           sShot_Title_PG42GeYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG42GeControl, DUELIST_TRISTAN_092,
+                           sShot_Title_PG42GeControl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG42DdvYes, DUELIST_TRISTAN_092,
+                           sShot_Title_PG42DdvYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG42DdvControl, DUELIST_TRISTAN_092,
+                           sShot_Title_PG42DdvControl, NULL, NULL, CARD_NONE)
