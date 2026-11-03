@@ -3,8 +3,7 @@
 
 #include "global.h"
 
-u8 IsChargedWaveMotionCannon(const struct DuelCard *zone);
+/* PG31: the field counter digits of a Wave-Motion Cannon (wave_motion_cannon_ui.c). The effect itself is skeleton rows. */
 void RefreshAllWaveMotionCannonFieldCounters(void);
-void AgeWaveMotionCannonTurns(void);
 
 #endif // GUARD_WAVE_MOTION_CANNON_H

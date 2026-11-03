@@ -260,6 +260,11 @@ enum EffectLastStat {
  * the run's latest SK_ROLL_DIE rolled (EffectRunCtx.die). No roll (0) gives 0 and the step does nothing (NO_TARGET). */
 #define EFFECT_LP_DIE 5
 
+/* a1 of SK_CHANGE_LP ("amount": {"from": "THIS_COUNTER", "sign": -1 | 1, "mul": 1..1000}, SPELL_IGNITION only, PG31): amount = s0
+ * (sign * mul) * the owning Spell's counter (its permStage: the ON_STANDBY row adds one per own Standby Phase). A zero counter or
+ * amount is NO_TARGET. */
+#define EFFECT_LP_THIS_COUNTER 6
+
 /* a2 flag of SK_CHANGE_LP (any amount: plain, HALF): the step is a Spell's activation cost ("cost": true, PG9). A Spell whose
  * controller has NO_SPELL_LP_COST does not pay it (the step does nothing and reports OK). a2 is 0 for the other amount modes. */
 #define EFFECT_LP_COST_FLAG 0x40
@@ -285,7 +290,9 @@ enum EffectRequireKind {
   EFFECT_REQ_HAND_NO_OPP_OWNED,
   /* PG29 (Magical Dimension): the controller controls a monster that matches the step's filter (SK_REQUIRE own_monster; the
    * filter is the step's filter index, face-up or face-down). Appended after HAND_NO_OPP_OWNED. */
-  EFFECT_REQ_OWN_MONSTER
+  EFFECT_REQ_OWN_MONSTER,
+  /* PG31 (Exchange of the Spirit): both duelists' Graveyards hold at least s0 cards (SK_REQUIRE both_gy_min; a0 is SELF). */
+  EFFECT_REQ_BOTH_GY_MIN
 };
 
 enum EffectFilterKind {
@@ -492,6 +499,8 @@ const struct EffectFilter *EffectFilter_Get(u8 index);
  * 0 when the index is out of range (effect_scripts.c). */
 u64 EffectStep_RuleMask(const struct EffectScriptStep *step);
 u8 EffectSkeleton_DeckToTopHasTarget(const struct EffectScriptStep *step, const struct EffectRunCtx *run);
+/* PG31 SK_SWAP_DECK_GRAVEYARD (effect_skeleton_deck_gy.c): always passes the gate; the op needs who BOTH and Graveyard expansion. */
+enum DuelActionResult EffectSkeleton_SwapDeckGraveyard(const struct EffectScriptStep *step, const struct EffectRunCtx *run);
 enum DuelActionResult EffectSkeleton_DeckToTop(const struct EffectScriptStep *step, const struct EffectRunCtx *run);
 
 /* TRUE when cardId is in the id set setIndex (1-based, sEffectIdSets). A binary search of the sorted ids; 0 or an unknown
@@ -729,6 +738,7 @@ struct DuelCard *EffectSkeleton_AttackOriginZone(void);
 u8 EffectCond_SkelTrapOppTurnStart(struct EffectCtx *ctx);
 u8 EffectCond_SkelTrapMyStandby(struct EffectCtx *ctx);
 u8 EffectCond_SkelTrapOppSpell(struct EffectCtx *ctx);
+u8 EffectCond_SkelTrapOppTrap(struct EffectCtx *ctx);
 u8 EffectCond_SkelTrapOppDraw(struct EffectCtx *ctx);
 u8 EffectCond_SkelTrapOppNormalDraw(struct EffectCtx *ctx);
 u8 EffectCond_SkelTrapMyDraw(struct EffectCtx *ctx);

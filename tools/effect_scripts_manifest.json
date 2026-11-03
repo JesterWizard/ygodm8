@@ -1854,7 +1854,13 @@
     {"cardId": "MORALE_BOOST", "kind": "SPELL", "trigger": "ACTIVATE", "stays_on_field": true, "steps": []},
     {"cardId": "MORALE_BOOST", "kind": "SPELL", "trigger": "ON_ANY_EQUIP", "stays_on_field": true, "show_text": false, "steps": [{"op": "SK_CHANGE_LP", "who": "EVENT_CONTROLLER", "amount": 1000}]},
     {"cardId": "MORALE_BOOST", "kind": "SPELL", "trigger": "ON_ANY_EQUIP_LEAVE", "stays_on_field": true, "show_text": false, "steps": [{"op": "SK_CHANGE_LP", "who": "EVENT_CONTROLLER", "amount": -1000}]},
-    {"cardId": "CHARM_OF_SHABTI", "trigger": "HAND_IGNITION", "opt": false, "canActivate": "CanActivateCHARM_OF_SHABTI", "steps": [{"op": "SK_DISCARD_SELF"}, {"op": "SK_TIMED_GRANT", "rules": ["CANNOT_BE_DESTROYED_BY_BATTLE"], "who": "SELF", "until": "END_PHASE", "filter": {"card_kind": "MONSTER", "name_contains": "Gravekeeper's"}}]}
+    {"cardId": "CHARM_OF_SHABTI", "trigger": "HAND_IGNITION", "opt": false, "canActivate": "CanActivateCHARM_OF_SHABTI", "steps": [{"op": "SK_DISCARD_SELF"}, {"op": "SK_TIMED_GRANT", "rules": ["CANNOT_BE_DESTROYED_BY_BATTLE"], "who": "SELF", "until": "END_PHASE", "filter": {"card_kind": "MONSTER", "name_contains": "Gravekeeper's"}}]},
+    {"cardId": "JAR_ROBBER", "kind": "TRAP", "trigger": "TRAP_ON_OPP_SPELL", "event_filter": {"card_kind": "SPELL", "card_id": "POT_OF_GREED"}, "steps": [{"op": "SK_NEGATE"}, {"op": "SK_DRAW", "who": "SELF", "count": 1}]},
+    {"cardId": "SEVEN_TOOLS_OF_THE_BANDIT", "kind": "TRAP", "trigger": "TRAP_ON_TRAP", "steps": [{"op": "SK_REQUIRE", "lp_min": 1000}, {"op": "SK_CHANGE_LP", "who": "SELF", "amount": -1000}, {"op": "SK_NEGATE"}]},
+    {"cardId": "EXCHANGE_OF_THE_SPIRIT", "kind": "TRAP", "trigger": "ACTIVATE", "once_per_duel": true, "steps": [{"op": "SK_REQUIRE", "both_gy_min": 15}, {"op": "SK_REQUIRE", "lp_min": 1000}, {"op": "SK_CHANGE_LP", "who": "SELF", "amount": -1000}, {"op": "SK_SWAP_DECK_GRAVEYARD", "who": "BOTH"}]},
+    {"cardId": "WAVE_MOTION_CANNON", "kind": "SPELL", "trigger": "ACTIVATE", "stays_on_field": true, "steps": []},
+    {"cardId": "WAVE_MOTION_CANNON", "kind": "SPELL", "trigger": "ON_STANDBY", "show_text": false, "steps": [{"op": "SK_STAGE", "mode": "SELF_PERM", "amount": 1}]},
+    {"cardId": "WAVE_MOTION_CANNON", "kind": "SPELL", "trigger": "SPELL_IGNITION", "stays_on_field": true, "steps": [{"op": "SK_CHANGE_LP", "who": "OPP", "amount": {"from": "THIS_COUNTER", "sign": -1, "mul": 1000}}, {"op": "SK_SEND_SELF_TO_GY"}]}
   ],
   "effects": [
     {"cardId": "CARD_NONE", "kind": "SPELL", "type": "CONTINUOUS", "code": "ON_DAMAGE_CALC",

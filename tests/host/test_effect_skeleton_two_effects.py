@@ -192,6 +192,8 @@ class TestRealManifestUnchanged(unittest.TestCase):
                                  "VAMPIRE_BABY",
                                  # PG29: Weapon Change (ACTIVATE placement plus the optional ON_STANDBY swap)
                                  "WEAPON_CHANGE",
+                                 # PG31: Wave-Motion Cannon (ACTIVATE placement, ON_STANDBY counter, SPELL_IGNITION fire): three entries
+                                 "WAVE_MOTION_CANNON",
                                  # PG30: Tornado Wall (TRAP_ON_OPP_TURN_START, RULE, PERMANENT) and Morale Boost (ACTIVATE, ON_ANY_EQUIP,
                                  # ON_ANY_EQUIP_LEAVE): three entries each
                                  "TORNADO_WALL", "MORALE_BOOST",

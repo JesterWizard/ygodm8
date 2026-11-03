@@ -87,7 +87,6 @@ void ResetExecutorMakyuraTurnState(void);
 void AgeUltimateOfferingSetFlags(void);
 unsigned char ShouldActivateUltimateOfferingTurnEffect(void);
 void ActivateUltimateOfferingTurnEffect(void);
-void AgeWaveMotionCannonTurns(void);
 void EffectCountdown_TurnStart(void);
 u8 ShouldActivateDestinyHeroFearMongerTurnEffect(void);
 void ActivateDestinyHeroFearMongerTurnEffect(void);
@@ -382,7 +381,6 @@ void TryActivatingTurnEffects__Replacement(void) {
   ResetExecutorMakyuraTurnState();
   AgeUltimateOfferingSetFlags();
   ClearCyberBarrierDragonTurnState();
-  AgeWaveMotionCannonTurns();
   EffectCountdown_TurnStart();
   TryApplyDarkSnakeSyndromeStandbyDamage();
   TryApplyMaskOfDispelStandbyDamage();

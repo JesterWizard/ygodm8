@@ -1320,6 +1320,21 @@ static enum DuelActionResult ChangeLpAttacker(u8 duelist, const struct EffectScr
   return Duel_ChangeLp(duelist, amount, TRUE);
 }
 
+/* a1 = EFFECT_LP_THIS_COUNTER (PG31, Wave-Motion Cannon): amount = s0 (sign * mul) * the owning card's counter (permStage). A zero
+ * counter, no owning card or a zero amount is NO_TARGET. */
+static enum DuelActionResult ChangeLpThisCounter(u8 duelist, const struct EffectScriptStep *step,
+                                                 const struct EffectRunCtx *run)
+{
+  s32 amount;
+
+  if (run->source == NULL || run->source->permStage <= 0)
+    return DUEL_ACTION_NO_TARGET;
+  amount = (s32)step->s0 * (s32)run->source->permStage;
+  if (amount == 0)
+    return DUEL_ACTION_NO_TARGET;
+  return Duel_ChangeLp(duelist, amount, TRUE);
+}
+
 /* a1 = EFFECT_LP_DIE (PG21): amount = s0 (sign * mul) * the run's die result (SK_ROLL_DIE). No roll is NO_TARGET. */
 static enum DuelActionResult ChangeLpDie(u8 duelist, const struct EffectScriptStep *step,
                                          const struct EffectRunCtx *run)
@@ -1372,6 +1387,8 @@ static enum DuelActionResult ChangeLpFor(u8 duelist, const struct EffectScriptSt
     return ChangeLpEvent(duelist, step, run);
   if (step->a1 == EFFECT_LP_DIE)
     return ChangeLpDie(duelist, step, run);
+  if (step->a1 == EFFECT_LP_THIS_COUNTER)
+    return ChangeLpThisCounter(duelist, step, run);
   return Duel_ChangeLp(duelist, step->s0, TRUE);
 }
 
@@ -2083,8 +2100,16 @@ static enum DuelActionResult StageSelf(const struct EffectScriptStep *step,
 
   if (zone == NULL)
     return DUEL_ACTION_NO_TARGET;
-  if (GetTypeGroup(zone->id) != TYPE_GROUP_MONSTER)
-    return DUEL_ACTION_NO_TARGET;
+  /* PG31 (Wave-Motion Cannon, ON_STANDBY): a charged SPELL_IGNITION Spell's own permanent stages are its counter (one per own
+   * Standby Phase, read by SK_CHANGE_LP "THIS_COUNTER"). A face-up copy that is not charged yet (placed from the hand) does not
+   * count, as the legacy. Other Spell and Trap stages do nothing. */
+  if (GetTypeGroup(zone->id) != TYPE_GROUP_MONSTER) {
+    if (step->a1 != EFFECT_STAGE_SELF_PERM || GetTypeGroup(zone->id) != TYPE_GROUP_SPELL
+        || !Effect_SpellIgnitionCharged(zone))
+      return DUEL_ACTION_NO_TARGET;
+    ApplyStages(zone, step->a1, step->s0);
+    return DUEL_ACTION_OK;
+  }
   if (!SlotMatches(zone->id, zone, step->filter, run, SK_FLAG_FACE_UP))
     return DUEL_ACTION_NO_TARGET;
 
@@ -3929,6 +3954,10 @@ static u8 RequireHolds(const struct EffectScriptStep *step, const struct EffectR
     return (s32)CountZonesFor(duelist, EFFECT_ZONE_HAND, 0, run, 0) <= (s32)step->s0;
   case EFFECT_REQ_GY_MIN:
     return (s32)GraveyardExpand_GetCount(FixedOf(duelist)) >= (s32)step->s0;
+  case EFFECT_REQ_BOTH_GY_MIN:
+    /* PG31 (Exchange of the Spirit): the controller's and the opponent's Graveyards each hold s0 cards. */
+    return (s32)GraveyardExpand_GetCount(DUEL_PLAYER) >= (s32)step->s0
+        && (s32)GraveyardExpand_GetCount(DUEL_OPPONENT) >= (s32)step->s0;
   case EFFECT_REQ_CARD_ON_FIELD:
     return CardOnFieldFor(duelist, (u16)step->s0);
   case EFFECT_REQ_OWN_MONSTER:
@@ -4094,6 +4123,10 @@ u8 EffectSkeleton_StepHasTargetAfter(const struct EffectScriptStep *step, const 
   if (plain.a0 & EFFECT_STEP_EVENT)
     return EventStepHasTarget(&plain, run);
 
+  /* PG31 (Wave-Motion Cannon): "THIS_COUNTER" with a zero counter is no target, so the activation is refused (no fire at 0). */
+  if (plain.op == EFFECT_SCRIPT_SK_CHANGE_LP && plain.a1 == EFFECT_LP_THIS_COUNTER)
+    return run->source != NULL && run->source->permStage > 0;
+
   switch (plain.op) {
   case EFFECT_SCRIPT_SK_DESTROY:
     if (plain.a0 > EFFECT_WHO_BOTH || plain.a1 > EFFECT_ZONE_FIELD)
@@ -4131,6 +4164,8 @@ u8 EffectSkeleton_StepHasTargetAfter(const struct EffectScriptStep *step, const 
       return CountHandGateTargets(plain.a0, plain.filter, run, SK_FLAG_SKIP_GODS) > 0;
     return CountTargetsForWho(&plain, run, zone, SK_FLAG_SKIP_GODS) > 0;
   case EFFECT_SCRIPT_SK_SET_LP:
+    return TRUE;
+  case EFFECT_SCRIPT_SK_SWAP_DECK_GRAVEYARD:
     return TRUE;
   case EFFECT_SCRIPT_SK_NOTE_BATTLE_KILL:
     /* PG28 (Vampire Baby): the event's param is the battle-destroyed monster (the loser's card id). */
@@ -4740,6 +4775,9 @@ u8 EffectSkeleton_IsSkeletonOp(u8 op)
   /* PG30 (appended after SK_SWAP_ATK_DEF). */
   if (op == EFFECT_SCRIPT_SK_TIMED_GRANT)
     return TRUE;
+  /* PG31 (appended after SK_TIMED_GRANT). */
+  if (op == EFFECT_SCRIPT_SK_SWAP_DECK_GRAVEYARD)
+    return TRUE;
   /* PG29 (appended after SK_NOTE_BATTLE_KILL). */
   if (op == EFFECT_SCRIPT_SK_DECK_TO_TOP || op == EFFECT_SCRIPT_SK_SWAP_ATK_DEF)
     return TRUE;
@@ -4961,6 +4999,8 @@ static enum DuelActionResult RunStepBody(const struct EffectScriptStep *step, co
     return DUEL_ACTION_OK;
   case EFFECT_SCRIPT_SK_SET_LP:
     return SetLpOp(step, run);
+  case EFFECT_SCRIPT_SK_SWAP_DECK_GRAVEYARD:
+    return EffectSkeleton_SwapDeckGraveyard(step, run);
   case EFFECT_SCRIPT_SK_TAKE_CONTROL:
     return TakeControlOp(step, run, askPlayer);
   case EFFECT_SCRIPT_SK_SWAP_CONTROL:

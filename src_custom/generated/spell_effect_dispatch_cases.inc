@@ -614,9 +614,6 @@
     case WATERHAZARD:
       EffectWATERHAZARD();
       return;
-    case WAVE_MOTION_CANNON:
-      EffectWaveMotionCannon();
-      return;
     case WETLANDS:
       EffectWETLANDS();
       return;

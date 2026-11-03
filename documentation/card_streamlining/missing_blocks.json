@@ -884,17 +884,6 @@
       "detail": "forced tribute of turn player's monster; LAST CARD"
     },
     {
-      "cardId": "EXCHANGE_OF_THE_SPIRIT",
-      "era": "pregx",
-      "primary": "DECK_MANIPULATION",
-      "blocks": [
-        "DECK_MANIPULATION",
-        "NEW:ONCE_PER_DUEL",
-        "REQUIRE_EXTRA"
-      ],
-      "detail": "swap Deck and GY; 15-card check; once per Duel"
-    },
-    {
       "cardId": "FENRIR",
       "era": "pregx",
       "primary": "LOCK_RULES",
@@ -1026,15 +1015,6 @@
         "CONTROL"
       ],
       "detail": "swap control with one opp monster"
-    },
-    {
-      "cardId": "JAR_ROBBER",
-      "era": "pregx",
-      "primary": "FILTER_KEYS",
-      "blocks": [
-        "FILTER_KEYS"
-      ],
-      "detail": "negate only opp Pot of Greed activation"
     },
     {
       "cardId": "JOWLS_OF_DARK_DEMISE",
@@ -1339,16 +1319,6 @@
       "detail": "both LP set to zero; LP comparison gate"
     },
     {
-      "cardId": "SEVEN_TOOLS_OF_THE_BANDIT",
-      "era": "pregx",
-      "primary": "TRAP_TRIGGER_EXTRA",
-      "blocks": [
-        "COST_EXTRA",
-        "TRAP_TRIGGER_EXTRA"
-      ],
-      "detail": "trigger on opp Trap; optional 1000 LP payment"
-    },
-    {
       "cardId": "SILENT_MAGICIAN_LV8",
       "era": "pregx",
       "primary": "PROTECTION_RULES",
@@ -1486,15 +1456,6 @@
         "LOCK_RULES"
       ],
       "detail": "opp monsters with ATK <= LP amount cannot attack"
-    },
-    {
-      "cardId": "WAVE_MOTION_CANNON",
-      "era": "pregx",
-      "primary": "COUNTERS",
-      "blocks": [
-        "COUNTERS"
-      ],
-      "detail": "count own Standby Phases since activation"
     },
     {
       "cardId": "WEAPON_CHANGE",
@@ -8245,6 +8206,70 @@
           "CHARM_OF_SHABTI"
         ],
         "note": "HAND_IGNITION with SK_DISCARD_SELF, then SK_TIMED_GRANT (CANNOT_BE_DESTROYED_BY_BATTLE, filter, until END_PHASE = the turn boundary; effect_timed_grants.c); canActivate player's turn only."
+      },
+      {
+        "block": "TRAP_ON_TRAP",
+        "commit": "PG31",
+        "cards_converted": [
+          "SEVEN_TOOLS_OF_THE_BANDIT"
+        ],
+        "note": "TRAP_ON_TRAP: an opponent's Trap activation (EFFECT_EVENT_ACTIVATE_TRAP, emitted by ActivateSpellEffect), the copy on the other backrow; SK_NEGATE negates it (the activation path destroys the Trap). Guard EffectCond_SkelTrapOppTrap. The attack-window Trap activation does not emit it (as the legacy)."
+      },
+      {
+        "block": "EVENT_FILTER_SPELL_CARD_ID",
+        "commit": "PG31",
+        "cards_converted": [
+          "JAR_ROBBER"
+        ],
+        "note": "TRAP_ON_OPP_SPELL with event_filter {card_kind SPELL, card_id POT_OF_GREED}: EffectCond_SkelTrapOppSpell runs the row's eventFilter (EffectFilter_MatchCardOwnedBy) before the copy check."
+      },
+      {
+        "block": "SK_SWAP_DECK_GRAVEYARD",
+        "commit": "PG31",
+        "cards_converted": [
+          "EXCHANGE_OF_THE_SPIRIT"
+        ],
+        "note": "SK_SWAP_DECK_GRAVEYARD (EFFECT_SCRIPT_SK_SWAP_DECK_GRAVEYARD, appended after SK_TIMED_GRANT), who BOTH, ACTIVATE only: each duelist's Graveyard becomes its Deck and its undrawn Deck cards become its Graveyard, then the Deck is shuffled (effect_skeleton_deck_gy.c). Gate always passes; no Graveyard expansion = NO_TARGET; the AI batch simulation counts it as done without moving."
+      },
+      {
+        "block": "SK_REQUIRE_BOTH_GY_MIN",
+        "commit": "PG31",
+        "cards_converted": [
+          "EXCHANGE_OF_THE_SPIRIT"
+        ],
+        "note": "SK_REQUIRE both_gy_min N (EFFECT_REQ_BOTH_GY_MIN, appended after OWN_MONSTER): the player's and the opponent's Graveyards each hold N cards (a0 SELF, no who key)."
+      },
+      {
+        "block": "ONCE_PER_DUEL_ROW",
+        "commit": "PG31",
+        "cards_converted": [
+          "EXCHANGE_OF_THE_SPIRIT"
+        ],
+        "note": "once_per_duel: true on an ACTIVATE entry: EFFECT_FLAG_ONCE_PER_DUEL (1 << 12). The controller's fixed-duelist bit in gEffectOncePerDuelUsed (AI-backed, 1 byte) is checked in EffectPassesCondition and set when the row returns OK; reset at duel start (EffectOncePerDuel_ResetDuelState)."
+      },
+      {
+        "block": "SPELL_IGNITION",
+        "commit": "PG31",
+        "cards_converted": [
+          "WAVE_MOTION_CANNON"
+        ],
+        "note": "SPELL_IGNITION (kind SPELL, stays_on_field, code EFFECT_CODE_SPELL_IGNITION 0xFC): the second activation of a charged face-up Spell. Charged = isLocked and face-up for effects (Effect_SpellIgnitionCharged); the placement (first activation) in ActivateSpellEffect sets isLocked (Duel_ActivateContinuousZone) and runs the ACTIVATE row with no steps. Duel_ZoneIsNonSelectableActivatedBackrow lets a SPELL_IGNITION card through (its gate decides)."
+      },
+      {
+        "block": "SK_CHANGE_LP_THIS_COUNTER",
+        "commit": "PG31",
+        "cards_converted": [
+          "WAVE_MOTION_CANNON"
+        ],
+        "note": "SK_CHANGE_LP amount {from THIS_COUNTER, sign, mul 1..1000} (a1 EFFECT_LP_THIS_COUNTER, SPELL_IGNITION only): sign x mul x the owning card's permStage; zero is NO_TARGET."
+      },
+      {
+        "block": "SK_STAGE_SELF_PERM_SPELL",
+        "commit": "PG31",
+        "cards_converted": [
+          "WAVE_MOTION_CANNON"
+        ],
+        "note": "SK_STAGE SELF_PERM on a face-up Spell (StageSelf, effect_skeleton_ops.c): the charged Spell's own permStage is its counter (ON_STANDBY, show_text false); an uncharged face-up copy does not count. Monster-only before PG31; other Spell and Trap stages stay NO_TARGET."
       }
     ],
     "converted": [

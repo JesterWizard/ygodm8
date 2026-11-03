@@ -63,8 +63,9 @@ u8 Duel_ZoneIsNonSelectableActivatedBackrow(const struct DuelCard *zone)
     return TRUE;
   if (IsActivatedWallOfRevealingLightZone(zone))
     return TRUE;
-  /* Continuous skeleton spells (stays_on_field): face-up means activated, so it cannot be picked again. */
-  if (Effect_CardStaysOnField(zone->id) && EffectZone_IsFaceUpForEffects(zone))
+  /* Continuous skeleton spells (stays_on_field): face-up means activated, so it cannot be picked again. A card with a
+   * SPELL_IGNITION row (PG31, Wave-Motion Cannon) is picked again by its own gate (charged or not, effect.c). */
+  if (Effect_CardStaysOnField(zone->id) && EffectZone_IsFaceUpForEffects(zone) && !Effect_HasSpellIgnition(zone->id))
     return TRUE;
   if (IsActivatedKishidoSpiritZone(zone))
     return TRUE;

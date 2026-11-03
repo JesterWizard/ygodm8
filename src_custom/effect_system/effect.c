@@ -8,6 +8,7 @@
 #include "effect_skeleton.h"
 #include "effect_global_rules.h"
 #include "effect_optional.h"
+#include "effect_once_per_duel.h"
 #include "effect_global_rules.h"
 #include "duel_prompt.h"
 #include "expanded_graveyard.h"
@@ -598,6 +599,14 @@ static u8 EffectPassesCondition(const struct Effect *e, struct EffectCtx *ctx)
       return FALSE;
   }
 
+  /* PG31 (once_per_duel): the controller has not run this row before in the Duel. */
+  if (e->flags & EFFECT_FLAG_ONCE_PER_DUEL) {
+    struct DuelCard *onceZone = NULL;
+
+    if (EffectOncePerDuel_IsUsed(FixedDuelistOfTurn(ResolveController(ctx, &onceZone))))
+      return FALSE;
+  }
+
   if (e->condition != NULL && !e->condition(ctx))
     return FALSE;
 
@@ -631,6 +640,7 @@ static u8 EffectOptionalAccepts(const struct Effect *e, struct EffectCtx *ctx)
 static enum DuelActionResult EffectRunPipeline(const struct Effect *e, struct EffectCtx *ctx)
 {
   enum DuelActionResult result;
+  u8 onceFixed = DUEL_PLAYER;
 
   if (!EffectPassesCondition(e, ctx))
     return DUEL_ACTION_BLOCKED;
@@ -650,10 +660,19 @@ static enum DuelActionResult EffectRunPipeline(const struct Effect *e, struct Ef
   if (e->operation == NULL)
     return DUEL_ACTION_INVALID;
 
+  /* The controller is read before the operation: a Trap that destroys itself (SK_DESTROY_SELF) leaves its zone empty. */
+  if (e->flags & EFFECT_FLAG_ONCE_PER_DUEL) {
+    struct DuelCard *onceZone = NULL;
+
+    onceFixed = FixedDuelistOfTurn(ResolveController(ctx, &onceZone));
+  }
+
   result = e->operation(ctx);
 
   if ((e->flags & EFFECT_FLAG_OPT) && result == DUEL_ACTION_OK)
     EffectOpt_MarkUsed(EffectOptKey(e));
+  if ((e->flags & EFFECT_FLAG_ONCE_PER_DUEL) && result == DUEL_ACTION_OK)
+    EffectOncePerDuel_MarkUsed(onceFixed);
 
   return result;
 }
@@ -795,6 +814,97 @@ u8 Effect_TryActivate(u16 cardId, u8 kind)
   return cancelled ? EFFECT_DISPATCH_CANCELLED : EFFECT_DISPATCH_HANDLED;
 }
 
+/* ---- SPELL_IGNITION (PG31, Wave-Motion Cannon) ---------------------------------------------------------------------
+ * The rows are the EFFECT_CODE_SPELL_IGNITION rows of kind SPELL. A Spell with one has two activations: the first places it
+ * (ActivateSpellEffect makes the zone charged, then the ACTIVATE row runs with no steps); a charged face-up copy is activated
+ * again through these rows. Charged = face-up for effects and isLocked (Effect_SpellIgnitionCharged). */
+
+u8 Effect_HasSpellIgnition(u16 cardId)
+{
+  u16 i;
+
+  if (cardId == CARD_NONE)
+    return FALSE;
+  for (i = CardIndexLowerBound(cardId);
+       i < EFFECT_REGISTRY_COUNT && sEffectRegistry[i].cardId == cardId; i++) {
+    if (sEffectRegistry[i].kind == EFFECT_KIND_SPELL && sEffectRegistry[i].type == EFFECT_TYPE_ACTIVATE
+        && sEffectRegistry[i].code == EFFECT_CODE_SPELL_IGNITION)
+      return TRUE;
+  }
+  return FALSE;
+}
+
+u8 Effect_SpellIgnitionCharged(const struct DuelCard *zone)
+{
+  return zone != NULL && zone->id != CARD_NONE && zone->isLocked && EffectZone_IsFaceUpForEffects(zone);
+}
+
+static void InitCtxSpellIgnition(struct EffectCtx *ctx, u16 cardId, const struct Effect *e, struct DuelCard *zone)
+{
+  InitCtxActivate(ctx, cardId, EFFECT_KIND_SPELL, e);
+  ctx->zone = zone;
+}
+
+u8 Effect_QuerySpellIgnition(u16 cardId, struct DuelCard *zone)
+{
+  u16 i;
+  struct EffectCtx ctx;
+  u8 found = FALSE;
+
+  if (cardId == CARD_NONE)
+    return EFFECT_SHOULD_NO;
+
+  for (i = CardIndexLowerBound(cardId);
+       i < EFFECT_REGISTRY_COUNT && sEffectRegistry[i].cardId == cardId; i++) {
+    const struct Effect *e = &sEffectRegistry[i];
+
+    if (e->kind != EFFECT_KIND_SPELL || e->type != EFFECT_TYPE_ACTIVATE || e->code != EFFECT_CODE_SPELL_IGNITION)
+      continue;
+
+    found = TRUE;
+    InitCtxSpellIgnition(&ctx, cardId, e, zone);
+    if (!EffectPassesCondition(e, &ctx))
+      return EFFECT_SHOULD_NO;
+  }
+
+  return found ? EFFECT_SHOULD_YES : EFFECT_SHOULD_LEGACY;
+}
+
+u8 Effect_TryActivateSpellIgnition(u16 cardId, struct DuelCard *zone)
+{
+  u16 i;
+  u8 ran = FALSE;
+  u8 cancelled = FALSE;
+  struct EffectCtx ctx;
+
+  if (cardId == CARD_NONE || !Effect_SpellIgnitionCharged(zone))
+    return EFFECT_DISPATCH_LEGACY;
+
+  for (i = CardIndexLowerBound(cardId);
+       i < EFFECT_REGISTRY_COUNT && sEffectRegistry[i].cardId == cardId; i++) {
+    const struct Effect *e = &sEffectRegistry[i];
+    enum DuelActionResult result;
+
+    if (e->kind != EFFECT_KIND_SPELL || e->type != EFFECT_TYPE_ACTIVATE || e->code != EFFECT_CODE_SPELL_IGNITION)
+      continue;
+
+    InitCtxSpellIgnition(&ctx, cardId, e, zone);
+    result = EffectRunPipeline(e, &ctx);
+    if (result == DUEL_ACTION_OK || result == DUEL_ACTION_DUEL_OVER)
+      ran = TRUE;
+    if (result == DUEL_ACTION_CANCELLED)
+      cancelled = TRUE;
+    if (result == DUEL_ACTION_BLOCKED && !gHideEffectText)
+      PlayMusic(SFX_FORBIDDEN);
+    if (ran)
+      break;
+  }
+
+  if (ran)
+    return EFFECT_DISPATCH_HANDLED;
+  return cancelled ? EFFECT_DISPATCH_CANCELLED : EFFECT_DISPATCH_LEGACY;
+}
+
 /* zone (when not NULL) is the card's own zone for the query: a hand slot before a Spell leaves the hand, or the Spell zone it
  * sits in. NULL reads the Spell zone from gSpellEffectData (Effect_QueryShouldActivate), which is stale before the activation
  * sets it. ResolveController takes ctx.zone first, so the gate's source (run->source) is this zone. */
@@ -808,6 +918,9 @@ u8 Effect_QueryShouldActivateAt(u16 cardId, u8 kind, struct DuelCard *zone)
     return EFFECT_SHOULD_NO;
   if (!KindHasEffects(kind))
     return EFFECT_SHOULD_LEGACY;
+  /* A charged SPELL_IGNITION Spell (PG31) is activated again through its ignition row, not its ACTIVATE row. */
+  if (kind == EFFECT_KIND_SPELL && Effect_SpellIgnitionCharged(zone) && Effect_HasSpellIgnition(cardId))
+    return Effect_QuerySpellIgnition(cardId, zone);
 
   for (i = CardIndexLowerBound(cardId);
        i < EFFECT_REGISTRY_COUNT && sEffectRegistry[i].cardId == cardId; i++) {

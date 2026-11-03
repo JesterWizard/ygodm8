@@ -2764,6 +2764,38 @@
         "entry": "HAND_IGNITION",
         "note": "SK_TIMED_GRANT (CANNOT_BE_DESTROYED_BY_BATTLE, filter name_contains Gravekeeper's, until END_PHASE = the turn boundary): the field-wide form the legacy uses (CharmOfShabti_PreventsBattleDestroy checks the controller's mask at the battle), so monsters summoned later are covered. Legacy cleared the mask at the turn boundary (EffectEvent_OnTurnBoundary); the timed grant clears at the same boundary."
       }
+    ],
+    "JAR_ROBBER": [
+      {
+        "entry": "TRAP_ON_OPP_SPELL",
+        "note": "PG31. Approved text (description.pages): \"You can only activate this card when Pot of Greed is activated. Negate the effect of the Pot of Greed and draw 1 card from your Deck.\" The row reacts to the opponent's Pot of Greed only (the legacy Jar Robber sat in the INACTIVE duelist's backrow). event_filter card_id POT_OF_GREED; the Pot is negated and goes to the Graveyard, the Robber is sent to the Graveyard after the row, and its controller draws 1 (SK_DRAW SELF). Legacy: trap_effects/jar_robber.c, TryJarRobberPotOfGreedCounter (spell_effect_hooks.c), removed."
+      }
+    ],
+    "SEVEN_TOOLS_OF_THE_BANDIT": [
+      {
+        "entry": "TRAP_ON_TRAP",
+        "note": "PG31. Approved text (description.pages): \"When a Trap Card is activated: Pay 1000 LP; negate the activation, and if you do, destroy it.\" The row reacts to an opponent's Trap activation (EFFECT_EVENT_ACTIVATE_TRAP, emitted by ActivateSpellEffect). SK_REQUIRE lp_min 1000 is the 'if you can pay' gate, SK_CHANGE_LP SELF -1000 is the payment, SK_NEGATE negates the activation and the activated Trap is destroyed by the activation path. The legacy card (IsTrapTriggered, window NONE) did not pay the 1000 LP; it is paid now, as the text says. Trap activations that bypass ActivateSpellEffect (the attack window: AiTryActivateTrapOnAttack, the player's attack-window Trap) were not covered by the legacy card and are not covered now."
+      }
+    ],
+    "EXCHANGE_OF_THE_SPIRIT": [
+      {
+        "entry": "ACTIVATE",
+        "note": "PG31. Approved text: \"If both players have 15 or more cards in their Graveyards: Pay 1000 LP; each player swaps the cards in their Graveyard with the cards in their Deck, then shuffles their Deck. You can only activate 1 Exchange of the Spirit per Duel.\" (popup_1 and popup_2 together). A manual Trap (TRAP_MANUAL_ACTIVATE): activated from the controller's backrow on its own turn. The legacy trap (trap_effects/exchange_of_the_spirit.c) was never wired to the trap dispatcher and did nothing. once_per_duel: EFFECT_FLAG_ONCE_PER_DUEL (effect_once_per_duel.c, gEffectOncePerDuelUsed bit per duelist). SK_SWAP_DECK_GRAVEYARD moves the undrawn Deck cards to the Graveyard and the Graveyard into the Deck (cards drawn from the Deck stay where they are)."
+      }
+    ],
+    "WAVE_MOTION_CANNON": [
+      {
+        "entry": "ACTIVATE",
+        "note": "PG31. Approved text (description.pages): \"During your Main Phase: You can send this face-up card to the GY; inflict 1000 damage to your opponent for each of your Standby Phases that have passed since this card was activated.\" The placement (the first activation): the zone is made face-up and charged (isLocked, as the legacy PlaceWaveMotionCannon); this row has no steps."
+      },
+      {
+        "entry": "ON_STANDBY",
+        "note": "PG31. The counter: one permanent stage (the zone's permStage) per own Standby Phase, through SK_STAGE SELF_PERM on a face-up Spell (StageSelf). No text (show_text false). Counts only a charged copy (Effect_SpellIgnitionCharged), as the legacy IsCharged test."
+      },
+      {
+        "entry": "SPELL_IGNITION",
+        "note": "PG31. A charged, face-up copy is activated again from its backrow (the player's A press, or the AI's Main Phase through ActivateSpellEffect): SK_CHANGE_LP OPP -1000 x the counter (THIS_COUNTER, 0 is no damage), then SK_SEND_SELF_TO_GY. A zero counter is no target (the gate refuses the activation: no fire at 0 Standby Phases). The counter digits are drawn by wave_motion_cannon_ui.c from permStage."
+      }
     ]
   }
 }

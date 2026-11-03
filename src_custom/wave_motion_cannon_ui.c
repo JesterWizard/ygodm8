@@ -6,21 +6,18 @@ extern const unsigned char g89A7ADE[][64];
 extern const unsigned char g89A8A1E[];
 extern u16 g8E116BC[];
 
-u8 IsChargedWaveMotionCannon(const struct DuelCard *zone)
-{
-  return zone != NULL
-      && zone->id == WAVE_MOTION_CANNON
-      && zone->isFaceUp == TRUE
-      && zone->isLocked == TRUE;
-}
-
+/* PG31: the counter is the card's permStage (its Standby Phases since activation, added by the ON_STANDBY row). The digits show on
+ * a face-up Wave-Motion Cannon; the card's effect (the SPELL_IGNITION row and the ON_STANDBY row) is in the skeleton manifest. */
 static void DrawWaveMotionCannonCounter(u8 *tileBase, const struct DuelCard *zone)
 {
-  u8 turns = zone->permStage;
+  u8 turns;
   u8 tens;
   u8 ones;
 
-  if (!IsChargedWaveMotionCannon(zone) || turns == 0)
+  if (zone == NULL || zone->id != WAVE_MOTION_CANNON || zone->isFaceUp != TRUE)
+    return;
+  turns = zone->permStage;
+  if (turns == 0)
     return;
 
   if (turns <= 3) {
@@ -53,27 +50,5 @@ void RefreshAllWaveMotionCannonFieldCounters(void)
     DrawWaveMotionCannonCounter(
         gBgVram.cbb0 + 0x10000 + g8E116BC[i + 15] * 32,
         gFixedZones[PLAYER_BACKROW][i]);
-  }
-}
-
-void sub_8057808(void);
-
-void AgeWaveMotionCannonTurns(void)
-{
-  u8 i;
-  u8 changed = FALSE;
-  struct DuelCard *zone;
-
-  for (i = 0; i < MAX_ZONES_IN_ROW; i++) {
-    zone = gTurnZones[ACTIVE_DUELIST_BACKROW][i];
-    if (IsChargedWaveMotionCannon(zone)) {
-      IncrementPermStage(zone);
-      changed = TRUE;
-    }
-  }
-
-  if (changed) {
-    RefreshAllWaveMotionCannonFieldCounters();
-    sub_8057808();
   }
 }

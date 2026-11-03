@@ -1,6 +1,7 @@
 #include "global.h"
 #include "effect_battle_phase.h"
 #include "effect_countdown.h"
+#include "effect_once_per_duel.h"
 #include "effect_global_rules.h"
 #include "effect_cost_rules.h"
 #include "configs/runtime.h"
@@ -405,7 +406,6 @@ unsigned char sub_803FBCC__Replacement(unsigned char a, unsigned char b) {
 }
 
 /* Per-duel reset of state that moved from APPEND_DATA (ROM) to EWRAM. Each lives in its owning file. */
-void ExchangeOfTheSpirit_ResetDuelState(void);
 void TourOfDoom_ResetDuelState(void);
 void AiDecision_ResetDuelState(void);
 void DuelHelpers_ResetDuelState(void);
@@ -569,7 +569,7 @@ void InitBoard__Replacement(void) {
   ClearContinuousDestructionPunchPending();
   ClearAmazonessHeirloomPending();
   ClearCoffinSellerPending();
-  ExchangeOfTheSpirit_ResetDuelState();
+  EffectOncePerDuel_ResetDuelState();
   TourOfDoom_ResetDuelState();
   AiDecision_ResetDuelState();
   DuelHelpers_ResetDuelState();

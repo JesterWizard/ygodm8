@@ -157,6 +157,8 @@ class TestLayouts(unittest.TestCase):
             "PG26CardOfSanctity", "PG26MonsterRecovery",
             # PG29: the Deck tops of An Owl of Luck and A Cat of Ill Omen (Monster Reborn, a Field Spell or Trap pair, a third card)
             "PG29AnOwl", "PG29AnOwlNecro", "PG29ACat", "PG29ACatNecro",
+            # PG31: the Deck tops of Jar Robber (your Blue-Eyes White Dragon) and its control (the AI's Blue-Eyes Ultimate Dragon x3)
+            "PG31JarRobber", "PG31JarRobberControl",
         }
         text = _read(LAYOUTS_C)
         names = []

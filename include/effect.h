@@ -19,6 +19,9 @@
 /* HAND_IGNITION rows (type ACTIVATE, kind ACTIVATED): a card in its owner's hand activates from the hand (hand_ignition.c). The
  * code keeps them out of the field Effect menu and Effect_HasCardKind, as EFFECT_CODE_GY_IGNITION. */
 #define EFFECT_CODE_HAND_IGNITION 0xFD
+/* SPELL_IGNITION rows (type ACTIVATE, kind SPELL, PG31 Wave-Motion Cannon): the second activation of a charged face-up Continuous
+ * Spell (ActivateSpellEffect, spell_effect_hooks.c). The code keeps them out of the ACTIVATE lookups (Effect_TryActivate). */
+#define EFFECT_CODE_SPELL_IGNITION 0xFC
 
 enum EffectType {
   EFFECT_TYPE_ACTIVATE = 0, /* creates resolve on play / menu */
@@ -41,6 +44,7 @@ enum EffectFlag {
   EFFECT_FLAG_SET_COPY_ONLY = 1 << 9, /* TRAP_ON_OPP_DRAW / TRAP_ON_MY_DRAW rows with "copy": "SET": only a Set copy of the trap runs the row */
   EFFECT_FLAG_FACE_UP_COPY_ONLY = 1 << 10, /* TRAP_ON_OPP_DRAW / TRAP_ON_MY_DRAW rows with "copy": "FACE_UP": only a face-up copy runs the row */
   EFFECT_FLAG_OPTIONAL_EVENT_DECIDER = 1 << 11, /* optional ON_ANY_SPELL row with "decider": "EVENT_CONTROLLER" (PG24): the Spell's activator is asked, not the row's controller */
+  EFFECT_FLAG_ONCE_PER_DUEL = 1 << 12, /* ACTIVATE row with "once_per_duel": true (PG31): each duelist may run it once per Duel (effect_once_per_duel.c) */
 };
 
 /* Most copies a per-copy row visits: both backrows and both monster rows of one side (5 + 5 zones). */
@@ -246,6 +250,15 @@ u8 Effect_QueryHandIgnition(u16 cardId, struct DuelCard *handZone);
 /* Runs the HAND_IGNITION rows of the copy (same zone as Effect_QueryHandIgnition). Returns EFFECT_DISPATCH_HANDLED only when the
  * operation ran (the cost paid, the steps done); CANCELLED when a pick was cancelled; LEGACY when nothing ran. */
 u8 Effect_TryActivateHandIgnition(u16 cardId, struct DuelCard *handZone);
+
+/* SPELL_IGNITION rows (PG31): TRUE if cardId has a SPELL_IGNITION row. */
+u8 Effect_HasSpellIgnition(u16 cardId);
+/* "Charged" for a SPELL_IGNITION card (PG31, as the legacy Wave-Motion Cannon): the zone is face-up for effects and was activated
+ * before (isLocked, set by the placement in ActivateSpellEffect). A face-down or newly placed copy is not charged. */
+u8 Effect_SpellIgnitionCharged(const struct DuelCard *zone);
+/* Runs the SPELL_IGNITION rows of a charged backrow copy (zone). Returns EFFECT_DISPATCH_HANDLED when a row ran, CANCELLED when a
+ * pick was cancelled, LEGACY when none ran. */
+u8 Effect_TryActivateSpellIgnition(u16 cardId, struct DuelCard *zone);
 
 /* Event: run TRIGGER + CONTINUOUS effects whose code matches ev->type. */
 void Effect_DispatchEvent(const struct EffectEvent *ev);

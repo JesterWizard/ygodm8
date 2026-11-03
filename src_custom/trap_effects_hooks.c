@@ -12,7 +12,6 @@
 #include "effect_system.h"
 #include "spell_effects.h"
 #include "sasuke_samurai_2.h"
-#include "seven_tools_of_the_bandit.h"
 #include "blast_held_by_a_tribute.h"
 #include "a_hero_emerges.h"
 #include "cyber_slash_harpie_lady.h"
@@ -40,7 +39,6 @@
 #define TRAP_EMBODIMENT_OF_APOPHIS 22
 
 extern void EffectWorldSuppression(void);
-extern void EffectSevenToolsOfTheBandit(void);
 extern void EffectEmbodimentOfApophis(void);
 
 extern void EffectTrapNone(void);
@@ -206,13 +204,6 @@ void ActivateTrapEffect__Replacement(u16 lp)
 
     if (EffectDispatch_TryActivate(trapCardId, EFFECT_KIND_TRAP) == EFFECT_DISPATCH_HANDLED)
       return;
-  }
-
-  if (gTrapEffectData.trapCardId == TRAP_SEVEN_TOOLS_OF_THE_BANDIT) {
-    ResetCardEffectTextData();
-    SetCardEffectTextType(3);
-    EffectSevenToolsOfTheBandit();
-    return;
   }
 
   if (gTrapEffectData.trapCardId == TRAP_EMBODIMENT_OF_APOPHIS) {

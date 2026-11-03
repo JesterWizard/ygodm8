@@ -235,4 +235,16 @@ extern const struct TimedDuelLayout sScreenshotLayout_PG30CoffinSellerControl;
 
 extern const struct TimedDuelLayout sScreenshotLayout_PG30CharmAiHand;
 
+extern const struct TimedDuelLayout sScreenshotLayout_PG31JarRobber;
+extern const struct TimedDuelLayout sScreenshotLayout_PG31JarRobberControl;
+extern const struct TimedDuelLayout sScreenshotLayout_PG31SevenTools;
+extern const struct TimedDuelLayout sScreenshotLayout_PG31SevenToolsControl;
+extern const struct TimedDuelLayout sScreenshotLayout_PG31Exchange;
+extern const struct TimedDuelLayout sScreenshotLayout_PG31ExchangeLowGy;
+extern const struct TimedDuelLayout sScreenshotLayout_PG31WaveMotionCannon;
+extern const struct TimedDuelLayout sScreenshotLayout_PG31WaveMotionCannonNoStandby;
+
+extern const struct TimedDuelLayout sScreenshotLayout_PG31WaveMotionCannonAi;
+extern const struct TimedDuelLayout sScreenshotLayout_PG31WaveMotionCannonUncharged;
+extern const struct TimedDuelLayout sScreenshotLayout_PG31SevenToolsPlayer;
 #endif // GUARD_DEBUG_MENU_SCREENSHOT_LAYOUTS_H

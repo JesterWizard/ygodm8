@@ -9,7 +9,6 @@
 #include "imperial_order.h"
 #include "royal_decree.h"
 #include "sasuke_samurai_2.h"
-#include "seven_tools_of_the_bandit.h"
 #include "blast_held_by_a_tribute.h"
 #include "a_hero_emerges.h"
 #include "double_tool_c_and_d.h"
@@ -51,7 +50,6 @@ static u8 OriginMonsterCanBeHarmfullyTargeted(void) {
 #define TRAP_SPIRIT_MESSAGE_A 18
 #define TRAP_SPIRIT_MESSAGE_L 19
 #define TRAP_DRAGON_CAPTURE_JAR 20
-#define TRAP_JAR_ROBBER 40
 extern s16 gUnk_8E1172C[];
 extern s16 gUnk_8E11738[];
 extern s16 gUnk_8E11744[];
@@ -273,16 +271,6 @@ static bool8 CheckTrapActivationConditions__Hook(u16 id) {
     case TRAP_SPIRIT_MESSAGE_L:
     case TRAP_DRAGON_CAPTURE_JAR:
       ret = FALSE;
-      break;
-    case TRAP_JAR_ROBBER:
-      ret = FALSE;
-      break;
-    case TRAP_SEVEN_TOOLS_OF_THE_BANDIT:
-      ret = FALSE;
-      if (GetTypeGroup(gTrapEffectData.originCardId) == TYPE_GROUP_TRAP) {
-        gTrapEffectData.trapCardId = TRAP_SEVEN_TOOLS_OF_THE_BANDIT;
-        ret = TRUE;
-      }
       break;
     case TRAP_IMPERIAL_ORDER:
       ret = FALSE;
@@ -525,8 +513,6 @@ unsigned IsTrapTriggered__Replacement(void) {
   /* TODO: wire CROSS_DIMENSONAL_DUEL in trap dispatcher */
 /* DAMAGE_EQUALS_REPTILE trap effect */
   /* TODO: wire DAMAGE_EQUALS_REPTILE in trap dispatcher */
-/* EXCHANGE_OF_THE_SPIRIT trap effect */
-  /* TODO: wire EXCHANGE_OF_THE_SPIRIT in trap dispatcher */
 /* HUNTING_INSTINCT trap effect */
   /* TODO: wire HUNTING_INSTINCT in trap dispatcher */
 /* MACRO_COSMOS trap effect */

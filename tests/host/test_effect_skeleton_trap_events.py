@@ -135,11 +135,11 @@ class TestTrapEventSpecs(unittest.TestCase):
         self.assertIn("TRAP_ON_MY_STANDBY needs stays_on_field true", str(ctx.exception))
 
     def test_sk_negate_is_allowed_for_an_opponent_spell_only_among_the_spell_triggers(self):
-        self.assertEqual(GEN.SK_NEGATE_TRIGGERS, frozenset({"ON_OPP_ACTIVATE", "TRAP_ON_OPP_SPELL"}))
+        self.assertEqual(GEN.SK_NEGATE_TRIGGERS, frozenset({"ON_OPP_ACTIVATE", "TRAP_ON_OPP_SPELL", "TRAP_ON_TRAP"}))
         GEN.expand_scripts([_trap("MAGIC_JAMMER", "TRAP_ON_OPP_SPELL", [{"op": "SK_NEGATE"}])])
         with self.assertRaises(SystemExit) as ctx:
             GEN.render_scripts_table([_trap("SIXTH_SENSE", "TRAP_ON_OPP_TURN_START", [{"op": "SK_NEGATE"}])], "t")
-        self.assertIn("SK_NEGATE is only valid in an ON_OPP_ACTIVATE or TRAP_ON_OPP_SPELL entry",
+        self.assertIn("SK_NEGATE is only valid in an ON_OPP_ACTIVATE, TRAP_ON_OPP_SPELL or TRAP_ON_TRAP entry",
                       str(ctx.exception))
 
     def test_target_attacker_is_allowed_on_direct_damage_and_refused_on_the_others(self):
@@ -168,7 +168,7 @@ class TestTrapEventSpecs(unittest.TestCase):
                                 capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, msg=result.stdout + result.stderr)
         self.assertIn("trap event rejections ok (10 cases)", result.stdout)
-        self.assertIn("trigger samples ok (43 triggers", result.stdout)  # S4b adds a PERMANENT sample; S7b adds ON_FLIP; LPG1 adds ON_LP_GAIN and ON_EFFECT_DAMAGE; STG1 adds ON_SENT_TO_GY; PG6 adds the two draw triggers
+        self.assertIn("trigger samples ok (45 triggers", result.stdout)  # S4b adds a PERMANENT sample; S7b adds ON_FLIP; LPG1 adds ON_LP_GAIN and ON_EFFECT_DAMAGE; STG1 adds ON_SENT_TO_GY; PG6 adds the two draw triggers
 
 
 class TestPilotManifest(unittest.TestCase):

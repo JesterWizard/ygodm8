@@ -132,6 +132,7 @@ OP_ENUM = {
     "SK_DECK_TO_TOP": "EFFECT_SCRIPT_SK_DECK_TO_TOP",
     "SK_SWAP_ATK_DEF": "EFFECT_SCRIPT_SK_SWAP_ATK_DEF",
     "SK_TIMED_GRANT": "EFFECT_SCRIPT_SK_TIMED_GRANT",
+    "SK_SWAP_DECK_GRAVEYARD": "EFFECT_SCRIPT_SK_SWAP_DECK_GRAVEYARD",
 }
 
 # Legacy ops take only these step keys; skeleton ops take the keys in SKELETON_SPECS.
@@ -177,6 +178,11 @@ GY_IGNITION_CODE_C = "EFFECT_CODE_GY_IGNITION"
 HAND_IGNITION_TRIGGER = "HAND_IGNITION"
 HAND_IGNITION_CODE_KEY = "HAND_IGNITION"
 HAND_IGNITION_CODE_C = "EFFECT_CODE_HAND_IGNITION"
+# PG31 (Wave-Motion Cannon): SPELL_IGNITION rows (type ACTIVATE, kind SPELL, stays_on_field) run when the face-up Continuous Spell is
+# activated again from its backrow (ActivateSpellEffect, effect.c). The code keeps them out of the ACTIVATE lookups.
+SPELL_IGNITION_TRIGGER = "SPELL_IGNITION"
+SPELL_IGNITION_CODE_KEY = "SPELL_IGNITION"
+SPELL_IGNITION_CODE_C = "EFFECT_CODE_SPELL_IGNITION"
 
 # Shared helpers declared in include/effect.h; never re-prototyped in the registry.
 SHARED_REGISTRY_SYMBOLS = frozenset({"EffectCond_ScriptGate", "EffectOp_RunScript"})
@@ -301,6 +307,8 @@ REQUIRE_CONDITIONS = {
     # PG29 (Magical Dimension): the controller controls a monster matching a filter (face-up or face-down). The value is a
     # filter object, stored as the step's filter index (not s0).
     "own_monster": ("EFFECT_REQ_OWN_MONSTER", "SELF", None, None),
+    # PG31 (Exchange of the Spirit): the controller's and the opponent's Graveyards each hold at least N cards (a0 SELF, no who key).
+    "both_gy_min": ("EFFECT_REQ_BOTH_GY_MIN", "SELF", 1, 255),
 }
 REQUIRE_WHO_KEYS = frozenset({"hand_min", "hand_max", "gy_min", "card_on_field"})
 
@@ -425,7 +433,7 @@ SKELETON_SPECS = {
     # Target-bound rules (see _bind_args): the keys are checked there, not by the generic key table.
     "SK_BIND": {"keys": {"who", "filter", "pick", "rules", "destroy_self_when_target_leaves", "until", "target"},
                 "required": {"who", "rules"}, "filter": True},
-    # No arguments. SK_NEGATE is only legal in an ON_OPP_ACTIVATE or TRAP_ON_OPP_SPELL entry (see emit_steps).
+    # No arguments. SK_NEGATE is only legal in an ON_OPP_ACTIVATE, TRAP_ON_OPP_SPELL or TRAP_ON_TRAP entry (see emit_steps).
     "SK_DESTROY_SELF": {"keys": set(), "required": set(), "filter": False},
     "SK_NEGATE": {"keys": set(), "required": set(), "filter": False},
     # Coin toss (50%, the game's RandRangeU8). The steps after it form two branches: heads (the "heads" count of steps, 1..4,
@@ -495,6 +503,8 @@ SKELETON_SPECS = {
     # PG30 (Charm of Shabti): the controller's monsters that match the filter get the rules (CANNOT_BE_DESTROYED_BY_BATTLE only) until
     # the End Phase (the turn boundary), read by Effect_ZoneHasRule (effect_timed_grants.c). who SELF only.
     "SK_TIMED_GRANT": {"keys": {"rules", "until", "who", "filter"}, "required": {"rules", "until", "who", "filter"}, "filter": True},
+    # PG31 (Exchange of the Spirit, ACTIVATE): each duelist's Graveyard and undrawn Deck swap places (who BOTH only; _swap_deck_gy_args).
+    "SK_SWAP_DECK_GRAVEYARD": {"keys": {"who"}, "required": {"who"}, "filter": False},
     # Swap control of one of mine with one of theirs (encoded by _swap_control_args): mine (SELF, the owning card, or PICK, a
     # face-up monster the human picks; PICK needs pick), pick (the opponent's monster), filter (on that monster). Not in PERMANENT.
     "SK_SWAP_CONTROL": {"keys": {"mine", "pick", "filter"}, "required": {"mine"}, "filter": True},
@@ -682,6 +692,10 @@ TRIGGER_SPECS = {
     # The card, in its owner's hand, activates from the hand (the A press on the card in the player's hand, hand_ignition.c, or
     # the AI's turn in AI_Main). One row per card; the gate is the activation gate with ctx.zone set to the hand card
     # (Effect_QueryHandIgnition). OPT by default, as IGNITION. A HAND_IGNITION entry's cost is SK_DISCARD_SELF (_check_hand_ignition).
+    # PG31 (Wave-Motion Cannon): a face-up Continuous Spell's second activation (its charged state, effect.c). One row per card;
+    # the gate is the activation gate with ctx.zone set to the backrow card. Not OPT (the card's own counter is its limit).
+    SPELL_IGNITION_TRIGGER: TriggerSpec("FORCED", "SPELL", ((ACTIVATE_CODE_KEY, SPELL_IGNITION_CODE_KEY),),
+                                        "EffectCond_SkeletonGate", False),
     HAND_IGNITION_TRIGGER: TriggerSpec("FORCED", "ACTIVATED", ((ACTIVATE_CODE_KEY, HAND_IGNITION_CODE_KEY),),
                                        "EffectCond_SkeletonGate", True),
     "ON_OPP_ACTIVATE": TriggerSpec("MANIFEST", None, (("TRIGGER", "ON_CARD_ACTIVATE"),),
@@ -712,6 +726,10 @@ TRIGGER_SPECS = {
                                       "EffectCond_SkelTrapMyStandby", False),
     "TRAP_ON_OPP_SPELL": TriggerSpec("TRAP", None, (("TRIGGER", "ON_CARD_ACTIVATE"),),
                                      "EffectCond_SkelTrapOppSpell", False),
+    # PG31 (Seven Tools of the Bandit): the opponent activates a Trap (EFFECT_EVENT_ACTIVATE_TRAP, the same ON_CARD_ACTIVATE event
+    # as a Spell). SK_NEGATE negates that activation (ActivateSpellEffect destroys the Trap, as for a Spell).
+    "TRAP_ON_TRAP": TriggerSpec("TRAP", None, (("TRIGGER", "ON_CARD_ACTIVATE"),),
+                                "EffectCond_SkelTrapOppTrap", False),
     "TRAP_ON_BATTLE_DAMAGE_DEALT": TriggerSpec("TRAP", None, (("TRIGGER", "ON_BATTLE_DAMAGE"),),
                                                "EffectCond_SkelTrapBattleDamageDealt", False),
     "TRAP_ON_DIRECT_DAMAGE_TAKEN": TriggerSpec("TRAP", None, (("TRIGGER", "ON_BATTLE_DAMAGE"),),
@@ -767,7 +785,7 @@ ATTACK_TIMINGS = ("BEFORE", "AFTER_DAMAGE")
 
 # The trap event triggers (every TRAP_ON_* except TRAP_ON_ATTACK, which is the attack window). TRAP_ON_MY_STANDBY fires
 # only while the trap is face-up, so it needs stays_on_field.
-TRAP_EVENT_TRIGGERS = frozenset({"TRAP_ON_OPP_TURN_START", "TRAP_ON_MY_STANDBY", "TRAP_ON_OPP_SPELL",
+TRAP_EVENT_TRIGGERS = frozenset({"TRAP_ON_OPP_TURN_START", "TRAP_ON_MY_STANDBY", "TRAP_ON_OPP_SPELL", "TRAP_ON_TRAP",
                                  "TRAP_ON_BATTLE_DAMAGE_DEALT", "TRAP_ON_DIRECT_DAMAGE_TAKEN",
                                  "TRAP_ON_DAMAGE_TAKEN", "TRAP_ON_ANY_SPELL", "TRAP_ON_CARD_SENT_TO_GY",
                                  "TRAP_ON_OPP_DRAW", "TRAP_ON_MY_DRAW"})
@@ -779,11 +797,11 @@ DRAW_TRAP_TRIGGERS = frozenset({"TRAP_ON_OPP_DRAW", "TRAP_ON_MY_DRAW"})
 DROP_OFF_NORMAL_DRAW_CONDITION = "EffectCond_SkelTrapOppNormalDraw"
 COPY_VALUES = {"SET": "EFFECT_FLAG_SET_COPY_ONLY", "FACE_UP": "EFFECT_FLAG_FACE_UP_COPY_ONLY"}
 # Trigger rows that take "event_filter": the card the event names must match it (the script's eventFilter).
-EVENT_FILTER_TRIGGERS = frozenset({"TRAP_ON_CARD_SENT_TO_GY", "ON_ATTACK_DECLARED", "ON_ANY_SPELL"})
+EVENT_FILTER_TRIGGERS = frozenset({"TRAP_ON_CARD_SENT_TO_GY", "ON_ATTACK_DECLARED", "ON_ANY_SPELL", "TRAP_ON_OPP_SPELL"})
 # "target": "ATTACKER" is read from the attack window (TRAP_ON_ATTACK) or from the battle-damage event that names the
 # monster (TRAP_ON_DIRECT_DAMAGE_TAKEN). SK_NEGATE is for an activation: an opponent's Spell (ON_OPP_ACTIVATE, TRAP_ON_OPP_SPELL).
 ATTACKER_TRIGGERS = frozenset({"TRAP_ON_ATTACK", "TRAP_ON_DIRECT_DAMAGE_TAKEN"})
-SK_NEGATE_TRIGGERS = frozenset({"ON_OPP_ACTIVATE", "TRAP_ON_OPP_SPELL"})
+SK_NEGATE_TRIGGERS = frozenset({"ON_OPP_ACTIVATE", "TRAP_ON_OPP_SPELL", "TRAP_ON_TRAP"})
 # Triggers whose guard runs EffectCond_SkeletonGate (the activation gate). SK_REQUIRE is a gate, so only these may use it:
 # anywhere else it would never be checked.
 REQUIRE_TRIGGERS = frozenset({"ACTIVATE", "IGNITION", "TRAP_ON_ATTACK"}) | TRAP_EVENT_TRIGGERS
@@ -806,7 +824,8 @@ REQUIRE_TRIGGERS = REQUIRE_TRIGGERS | GATED_TRIGGERS
 WINDOW_FLAG_TRIGGERS = {"TRAP_ON_ATTACK": "EFFECT_FLAG_WINDOW_ATTACK"}
 
 # Triggers that take "stays_on_field": true (the trap or spell stays face-up after it resolves).
-STAYS_ON_FIELD_TRIGGERS = frozenset({"ACTIVATE", "TRAP_ON_ATTACK", "ON_MY_SUMMON", "ON_ANY_EQUIP", "ON_ANY_EQUIP_LEAVE"}) | TRAP_EVENT_TRIGGERS
+STAYS_ON_FIELD_TRIGGERS = frozenset({"ACTIVATE", "TRAP_ON_ATTACK", "ON_MY_SUMMON", "ON_ANY_EQUIP", "ON_ANY_EQUIP_LEAVE",
+                                     "SPELL_IGNITION"}) | TRAP_EVENT_TRIGGERS
 # PG30: Spell rows on a face-up Continuous Spell (kind SPELL, stays_on_field). Per copy, both backrows.
 SPELL_EQUIP_TRIGGERS = frozenset({"ON_ANY_EQUIP", "ON_ANY_EQUIP_LEAVE"})
 
@@ -842,6 +861,7 @@ def _check_optional_row(s: dict, trigger: str, where: str) -> None:
 
 # Keys only a trigger entry may use.
 TRIGGER_ONLY_KEYS = frozenset({"trigger", "opt", "optional", "show_text", "stays_on_field", "fires_without_target",
+                               "once_per_duel",
                                "event_filter", "timing", "while", "summon_mode", "who", "from", "cause",
                                "tributes", "tributed_filter", "copy", "tributes_min", "summon_from",
                                "turn", "battle_position", "self_attacked", "self_defense", "opp_not_destroyed",
@@ -1939,6 +1959,34 @@ def _event_amount(amount: dict, where: str, trigger: Optional[str]) -> str:
     return str(_int_in(sign * mul, -LP_EVENT_MUL_MAX, LP_EVENT_MUL_MAX, "amount sign * mul", where))
 
 
+# PG31 (Wave-Motion Cannon): SK_CHANGE_LP "amount": {"from": "THIS_COUNTER", "sign": -1|1, "mul": 1..1000} (SPELL_IGNITION entries
+# only): amount = sign * mul * the owning Spell's counter (its permStage, the Standby Phases counted by the ON_STANDBY row).
+# a1 = EFFECT_LP_THIS_COUNTER, a2 = 0, s0 = sign * mul. No counter (0) is NO_TARGET at run time.
+THIS_COUNTER_AMOUNT_FROM = "THIS_COUNTER"
+THIS_COUNTER_AMOUNT_KEYS = frozenset({"from", "sign", "mul"})
+THIS_COUNTER_C = "EFFECT_LP_THIS_COUNTER"
+THIS_COUNTER_MUL_MAX = 1000
+
+
+def _this_counter_amount(amount: dict, where: str, trigger: Optional[str]) -> str:
+    """SK_CHANGE_LP "amount" object from THIS_COUNTER (SPELL_IGNITION only): s0 = sign * mul."""
+    if trigger != SPELL_IGNITION_TRIGGER:
+        raise SystemExit(f"{where}: a THIS_COUNTER amount is only valid in a SPELL_IGNITION entry, not {trigger}")
+    unknown = set(amount) - THIS_COUNTER_AMOUNT_KEYS
+    if unknown:
+        raise SystemExit(f"{where}: amount keys {sorted(unknown)} are not allowed; use {sorted(THIS_COUNTER_AMOUNT_KEYS)}")
+    missing = THIS_COUNTER_AMOUNT_KEYS - set(amount)
+    if missing:
+        raise SystemExit(f"{where}: amount missing keys {sorted(missing)}")
+    sign = amount["sign"]
+    if type(sign) is not int or sign not in (-1, 1):
+        raise SystemExit(f"{where}: amount sign must be -1 or 1, got {sign!r}")
+    mul = amount["mul"]
+    if type(mul) is not int or not 1 <= mul <= THIS_COUNTER_MUL_MAX:
+        raise SystemExit(f"{where}: amount mul must be an integer in 1..{THIS_COUNTER_MUL_MAX}, got {mul!r}")
+    return str(_int_in(sign * mul, -THIS_COUNTER_MUL_MAX, THIS_COUNTER_MUL_MAX, "amount sign * mul", where))
+
+
 def _attacker_amount(amount: dict, where: str, trigger: Optional[str]) -> tuple[str, str, str]:
     """SK_CHANGE_LP "amount" object from ATTACKER (TRAP_ON_ATTACK only): (a1, a2, s0) for the step. The attacker's final ATK,
     times the sign. Validates every key and value."""
@@ -2108,6 +2156,16 @@ def _set_lp_args(step: dict, card_id: str, trigger: Optional[str]) -> tuple[str,
         raise SystemExit(f"{where}: amount must be 0 (the LP becomes 0), got {step['amount']!r}")
     a0 = _who_value(step["who"], "SK_SET_LP", trigger, where)
     return a0, "0", "0", "0", "0"
+
+
+def _swap_deck_gy_args(step: dict, card_id: str, trigger: Optional[str]) -> tuple[str, str, str, str, str]:
+    """PG31 SK_SWAP_DECK_GRAVEYARD (Exchange of the Spirit): who BOTH only, in an ACTIVATE entry (the one activation). No other keys."""
+    where = f"scripts ({card_id}) SK_SWAP_DECK_GRAVEYARD"
+    if trigger != "ACTIVATE":
+        raise SystemExit(f"{where}: SK_SWAP_DECK_GRAVEYARD is only for an ACTIVATE entry, got {trigger!r}")
+    if step.get("who") != "BOTH":
+        raise SystemExit(f"{where}: who must be BOTH (each duelist swaps its Graveyard and Deck), got {step.get('who')!r}")
+    return WHO_ENUM["BOTH"], "0", "0", "0", "0"
 
 
 def _swap_atk_def_args(step: dict, card_id: str, filters: FilterTable, trigger: Optional[str]) -> tuple[str, str, str, str, str]:
@@ -2810,6 +2868,8 @@ def _skeleton_args(step: dict, card_id: str, filters: FilterTable,
         return _timed_lock_args(step, card_id, filters, trigger)
     if op == "SK_TIMED_GRANT":
         return _timed_grant_args(step, card_id, filters, trigger)
+    if op == "SK_SWAP_DECK_GRAVEYARD":
+        return _swap_deck_gy_args(step, card_id, trigger)
     if op == "SK_TOKEN":
         return _token_args(step, card_id, filters, trigger)
     if op == "SK_CHANGE_LP_PER_COUNT":
@@ -2945,6 +3005,10 @@ def _skeleton_args(step: dict, card_id: str, filters: FilterTable,
                 a1 = LP_EVENT_C
                 a2 = "0"
                 s0 = _event_amount(step["amount"], where, trigger)
+            elif step["amount"].get("from") == THIS_COUNTER_AMOUNT_FROM:
+                a1 = THIS_COUNTER_C
+                a2 = "0"
+                s0 = _this_counter_amount(step["amount"], where, trigger)
             else:
                 a1 = LP_LAST_CARD_C
                 a2, s0 = _last_card_amount(step["amount"], where)
@@ -3136,8 +3200,8 @@ def emit_steps(card_id: str, symbol: str, steps: list[dict], filters: FilterTabl
         if op not in OP_ENUM:
             raise SystemExit(f"unknown op {op!r} for {card_id}")
         if op == "SK_NEGATE" and trigger not in SK_NEGATE_TRIGGERS:
-            raise SystemExit(f"scripts ({card_id}): SK_NEGATE is only valid in an ON_OPP_ACTIVATE or "
-                             f"TRAP_ON_OPP_SPELL entry")
+            raise SystemExit(f"scripts ({card_id}): SK_NEGATE is only valid in an ON_OPP_ACTIVATE, "
+                             f"TRAP_ON_OPP_SPELL or TRAP_ON_TRAP entry")
         if op == "SK_NEGATE_ATTACK" and trigger != "TRAP_ON_ATTACK":
             raise SystemExit(f"scripts ({card_id}): SK_NEGATE_ATTACK is only valid in a TRAP_ON_ATTACK entry")
         if op == "SK_FUSION_SUMMON" and trigger != "ACTIVATE":
@@ -3453,6 +3517,12 @@ def _expand_trigger_entry(s: dict, where: str) -> dict:
                          f"{trigger} has no target gate to skip")
     if "optional" in s:
         _check_optional_row(s, trigger, where)
+    # PG31 (Exchange of the Spirit): "once_per_duel" true on an ACTIVATE row: the controller runs it once per Duel
+    # (EFFECT_FLAG_ONCE_PER_DUEL, effect_once_per_duel.c). Only the ACTIVATE row (one activation, not a trigger).
+    if "once_per_duel" in s:
+        if s["once_per_duel"] is not True or trigger != "ACTIVATE":
+            raise SystemExit(f"{where}: once_per_duel must be true, and only on an ACTIVATE entry (got "
+                             f"{s['once_per_duel']!r} on {trigger})")
     if TURN_KEY in s:
         # PG21: "turn": "BOTH" (Ectoplasmer) fires the End Phase row on either side: the owner is a face-up Spell or Trap on
         # either backrow (the row's own card stays on the field, from its ACTIVATE entry).
@@ -3467,6 +3537,8 @@ def _expand_trigger_entry(s: dict, where: str) -> dict:
     if "stays_on_field" in s and trigger not in STAYS_ON_FIELD_TRIGGERS:
         raise SystemExit(f"{where}: stays_on_field is only for trigger ACTIVATE, TRAP_ON_ATTACK or a "
                          f"TRAP_ON_* trap event")
+    if trigger == SPELL_IGNITION_TRIGGER and not s.get("stays_on_field", False):
+        raise SystemExit(f"{where}: SPELL_IGNITION needs stays_on_field true (a face-up Continuous Spell)")
     if "copy" in s and trigger not in DRAW_TRAP_TRIGGERS and not (trigger == "TRAP_ON_OPP_TURN_START" and s.get("copy") == "SET"):
         raise SystemExit(f"{where}: copy is only for {sorted(DRAW_TRAP_TRIGGERS)}, and TRAP_ON_OPP_TURN_START with SET, not {trigger}")
     if trigger in DRAW_TRAP_TRIGGERS:
@@ -3696,6 +3768,7 @@ def _expand_trigger_entry(s: dict, where: str) -> dict:
         "_stays": bool(s.get("stays_on_field", False)),
         "_fires": bool(s.get("fires_without_target", False)),
         "_optional": bool(s.get("optional", False)),
+        "_once": bool(s.get("once_per_duel", False)),
         "_copy": s.get("copy"),
         "_normal_draw": bool(s.get("normal_draw", False)),
         "_after": s.get("timing") == "AFTER_DAMAGE",
@@ -4229,6 +4302,8 @@ def _script_rows(
                 flag_list.append("EFFECT_FLAG_FIRES_WITHOUT_TARGET")
             if s.get("_optional"):
                 flag_list.append("EFFECT_FLAG_OPTIONAL")
+            if s.get("_once"):
+                flag_list.append("EFFECT_FLAG_ONCE_PER_DUEL")
             if s.get("_decider"):
                 flag_list.append("EFFECT_FLAG_OPTIONAL_EVENT_DECIDER")
             if trigger == "ACTIVATE" and s["kind"] == "TRAP":
@@ -4257,7 +4332,8 @@ def _script_rows(
             if type_key == "ACTIVATE":
                 type_c = TYPE_ENUM["ACTIVATE"]
                 code_c = (GY_IGNITION_CODE_C if code_key == GY_IGNITION_CODE_KEY
-                          else HAND_IGNITION_CODE_C if code_key == HAND_IGNITION_CODE_KEY else ACTIVATE_CODE_C)
+                          else HAND_IGNITION_CODE_C if code_key == HAND_IGNITION_CODE_KEY
+                          else SPELL_IGNITION_CODE_C if code_key == SPELL_IGNITION_CODE_KEY else ACTIVATE_CODE_C)
                 is_event = False
                 event_index = None
             else:
@@ -4778,6 +4854,12 @@ SKELETON_TRIGGER_SAMPLES = [
                 "filter": {"card_kind": "SPELL_OR_TRAP"}}]},
     {"cardId": "MONSTER_REBORN", "kind": "SPELL", "trigger": "ACTIVATE", "meta": "DRAW",
      "steps": [{"op": "SK_DRAW", "who": "SELF", "count": 1}]},
+    {"cardId": "SEVEN_TOOLS_OF_THE_BANDIT", "kind": "TRAP", "trigger": "TRAP_ON_TRAP",
+     "steps": [{"op": "SK_REQUIRE", "lp_min": 1000}, {"op": "SK_CHANGE_LP", "who": "SELF", "amount": -1000},
+               {"op": "SK_NEGATE"}]},
+    {"cardId": "WAVE_MOTION_CANNON", "kind": "SPELL", "trigger": "SPELL_IGNITION", "stays_on_field": True,
+     "steps": [{"op": "SK_CHANGE_LP", "who": "OPP", "amount": {"from": "THIS_COUNTER", "sign": -1, "mul": 1000}},
+               {"op": "SK_SEND_SELF_TO_GY"}]},
     {"cardId": "BLUE_EYES_WHITE_DRAGON", "trigger": "IGNITION",
      "steps": [{"op": "SK_DESTROY", "who": "OPP", "zone": "MONSTERS", "count": 1,
                 "filter": {"card_kind": "MONSTER", "face_up_only": True}}]},
@@ -4917,7 +4999,7 @@ TRAP_EVENT_REJECTS = [
     ({"cardId": "SIXTH_SENSE", "kind": "TRAP", "trigger": "TRAP_ON_MY_STANDBY",
       "steps": [{"op": "SK_DRAW", "who": "SELF", "count": 1}]}, "TRAP_ON_MY_STANDBY needs stays_on_field true"),
     ({"cardId": "SIXTH_SENSE", "kind": "TRAP", "trigger": "TRAP_ON_OPP_TURN_START",
-      "steps": [{"op": "SK_NEGATE"}]}, "SK_NEGATE is only valid in an ON_OPP_ACTIVATE or TRAP_ON_OPP_SPELL entry"),
+      "steps": [{"op": "SK_NEGATE"}]}, "SK_NEGATE is only valid in an ON_OPP_ACTIVATE, TRAP_ON_OPP_SPELL or TRAP_ON_TRAP entry"),
     ({"cardId": "SIXTH_SENSE", "kind": "TRAP", "trigger": "TRAP_ON_OPP_TURN_START",
       "steps": [{"op": "SK_DESTROY", "target": "ATTACKER"}]},
      "a step with target ATTACKER is only valid in a TRAP_ON_ATTACK or TRAP_ON_DIRECT_DAMAGE_TAKEN entry"),
@@ -6351,6 +6433,8 @@ def check_skeleton_sample() -> int:
         text += render_scripts_table([pg29_entry], "in-memory PG29 render sample")
     for pg30_entry, _ in PG30_RENDER_SAMPLES:
         text += render_scripts_table([pg30_entry], "in-memory PG30 render sample")
+    for pg31_entry, _ in PG31_RENDER_SAMPLES:
+        text += render_scripts_table([pg31_entry], "in-memory PG31 render sample")
     missing = [c for c in OP_ENUM.values() if c.startswith("EFFECT_SCRIPT_SK_")
                and c not in text]
     if missing:
@@ -6428,6 +6512,7 @@ def check_skeleton_sample() -> int:
     check_pg28_drop_off_reasoning()
     check_pg29_five_cards()
     check_pg30_four_cards()
+    check_pg31_four_cards()
     return 0
 
 
@@ -8498,6 +8583,63 @@ PG30_REJECTS = [
                  steps=[{"op": "SK_CHANGE_LP", "who": "OPP", "amount": -300}]),
      "copy is only for"),
 ]
+
+
+# PG31 (Jar Robber, Seven Tools of the Bandit, Exchange of the Spirit, Wave-Motion Cannon): the TRAP_ON_OPP_SPELL event_filter,
+# TRAP_ON_TRAP with SK_NEGATE, the ACTIVATE once_per_duel row (EFFECT_FLAG_ONCE_PER_DUEL), SK_REQUIRE both_gy_min and the
+# SK_SWAP_DECK_GRAVEYARD op. Each render is checked for its fragment; each rejected shape raises with its fragment.
+PG31_RENDER_SAMPLES = [
+    (_pg25_entry(cardId="EXCHANGE_OF_THE_SPIRIT", kind="TRAP", trigger="ACTIVATE", once_per_duel=True,
+                 steps=[{"op": "SK_REQUIRE", "both_gy_min": 15}, {"op": "SK_REQUIRE", "lp_min": 1000},
+                        {"op": "SK_CHANGE_LP", "who": "SELF", "amount": -1000},
+                        {"op": "SK_SWAP_DECK_GRAVEYARD", "who": "BOTH"}]),
+     "{ EFFECT_SCRIPT_SK_SWAP_DECK_GRAVEYARD, EFFECT_WHO_BOTH, 0, 0, 0, "),
+    (_pg25_entry(cardId="JAR_ROBBER", kind="TRAP", trigger="TRAP_ON_OPP_SPELL",
+                 event_filter={"card_kind": "SPELL", "card_id": "POT_OF_GREED"},
+                 steps=[{"op": "SK_NEGATE"}, {"op": "SK_DRAW", "who": "SELF", "count": 1}]),
+     "{ EFFECT_SCRIPT_SK_DRAW, EFFECT_WHO_SELF, 0, 1, 0, 0 },"),
+]
+PG31_REJECTS = [
+    (_pg25_entry(cardId="SOLEMN_JUDGMENT", kind="TRAP", trigger="TRAP_ON_OPP_SPELL", once_per_duel=True,
+                 steps=[{"op": "SK_NEGATE"}]), "once_per_duel must be true, and only on an ACTIVATE entry"),
+    (_pg25_entry(cardId="EXCHANGE_OF_THE_SPIRIT", kind="TRAP", trigger="ACTIVATE", once_per_duel=True,
+                 steps=[{"op": "SK_SWAP_DECK_GRAVEYARD", "who": "OPP"}]), "who must be BOTH"),
+    (_pg25_entry(cardId="SOLEMN_JUDGMENT", kind="TRAP", trigger="TRAP_ON_OPP_SPELL",
+                 steps=[{"op": "SK_SWAP_DECK_GRAVEYARD", "who": "BOTH"}]), "only for an ACTIVATE entry"),
+    (_pg25_entry(cardId="SEVEN_TOOLS_OF_THE_BANDIT", kind="TRAP", trigger="TRAP_ON_TRAP",
+                 event_filter={"card_kind": "TRAP"}, steps=[{"op": "SK_NEGATE"}]), "event_filter is only for"),
+    (_pg25_entry(cardId="EXCHANGE_OF_THE_SPIRIT", kind="TRAP", trigger="ACTIVATE",
+                 steps=[{"op": "SK_REQUIRE", "both_gy_min": 0}]), "both_gy_min"),
+    (_pg25_entry(cardId="JAR_ROBBER", kind="TRAP", trigger="TRAP_ON_OPP_SPELL",
+                 event_filter={"card_id": "POT_OF_GREED"}, steps=[{"op": "SK_NEGATE"}]),
+     "event_filter must be a filter object with card_kind"),
+    (_pg25_entry(cardId="WAVE_MOTION_CANNON", kind="SPELL", trigger="SPELL_IGNITION",
+                 steps=[{"op": "SK_SEND_SELF_TO_GY"}]), "SPELL_IGNITION needs stays_on_field true"),
+    (_pg25_entry(cardId="WAVE_MOTION_CANNON", kind="SPELL", trigger="ACTIVATE", stays_on_field=True,
+                 steps=[{"op": "SK_CHANGE_LP", "who": "OPP", "amount": {"from": "THIS_COUNTER", "sign": -1, "mul": 1000}}]),
+     "a THIS_COUNTER amount is only valid in a SPELL_IGNITION entry"),
+]
+
+
+def check_pg31_four_cards() -> None:
+    """PG31: the Spell event_filter, the Trap activation negate, once_per_duel, both_gy_min and SK_SWAP_DECK_GRAVEYARD render;
+    every rejected shape raises with its fragment."""
+    for entry, text in PG31_RENDER_SAMPLES:
+        rendered = render_scripts_table([entry], "in-memory PG31 render")
+        if text not in rendered:
+            raise SystemExit(f"PG31 {entry['cardId']} should render {text!r}")
+    once_rows, _ = build_registry_rows({"scripts": [PG31_RENDER_SAMPLES[0][0]], "effects": []})
+    if not any("EFFECT_FLAG_ONCE_PER_DUEL" in r.flags for r in once_rows):
+        raise SystemExit("once_per_duel did not set EFFECT_FLAG_ONCE_PER_DUEL on the ACTIVATE row")
+    for entry, fragment in PG31_REJECTS:
+        try:
+            render_scripts_table([entry], "in-memory PG31 rejection")
+        except SystemExit as exc:
+            if fragment not in str(exc):
+                raise SystemExit(f"PG31 {entry['cardId']}: message {exc} lacks {fragment!r}")
+            continue
+        raise SystemExit(f"PG31 {entry['cardId']} {fragment!r} was accepted; it must be rejected")
+    print(f"PG31 four cards ok ({len(PG31_RENDER_SAMPLES)} renders, {len(PG31_REJECTS)} rejections)")
 
 
 def check_pg30_four_cards() -> None:

@@ -233,7 +233,10 @@ enum EffectScriptStepOp {
   EFFECT_SCRIPT_SK_SWAP_ATK_DEF,
   /* PG30 (Charm of Shabti, HAND_IGNITION): the controller's monsters that match the filter get the rule mask (s0, a RULE mask of
    * sEffectStepRuleMasks, CANNOT_BE_DESTROYED_BY_BATTLE) until the turn boundary (effect_timed_grants.c). Appended after SK_SWAP_ATK_DEF. */
-  EFFECT_SCRIPT_SK_TIMED_GRANT
+  EFFECT_SCRIPT_SK_TIMED_GRANT,
+  /* PG31 (Exchange of the Spirit, TRAP): each duelist's Graveyard becomes its Deck and its undrawn Deck cards become its Graveyard,
+   * then the new Deck is shuffled (effect_skeleton_deck_gy.c). Appended after SK_TIMED_GRANT. */
+  EFFECT_SCRIPT_SK_SWAP_DECK_GRAVEYARD
 };
 
 /* card.h enum ordinals remapped by card_enums.h for FISH/REPTILE — use for wipes. */

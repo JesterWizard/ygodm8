@@ -1513,11 +1513,11 @@
   },
   {
     "const": "WAVE_MOTION_CANNON",
-    "status": "BLOCKED",
-    "batch": null,
-    "commit": null,
-    "missing": "SPELL_TRAP_COUNTER: Spell and Trap zone counters are not built (the text counts your Standby Phases since activation).",
-    "deviation": null
+    "status": "CONVERTED",
+    "batch": "PG31",
+    "commit": "PG31",
+    "missing": null,
+    "deviation": "PG31: the counter is the zone's permStage (as the legacy), one per own Standby Phase (ON_STANDBY, SK_STAGE SELF_PERM on a Spell). The second activation (SPELL_IGNITION) deals 1000 per counted Standby (SK_CHANGE_LP THIS_COUNTER) and sends the card to the Graveyard (SK_SEND_SELF_TO_GY); a zero counter sends it with 0 damage (as the legacy). Deviation: the placement and the fire are now Spell activations that Trap windows can negate (the legacy skipped the window for this card). The counter digits stay in wave_motion_cannon_ui.c. The AI places it and, in the same Main Phase, fires it at a zero counter (observed in layout 223); the legacy AI's choice was not measured."
   },
   {
     "const": "WEAPON_CHANGE",
@@ -1618,11 +1618,11 @@
   },
   {
     "const": "EXCHANGE_OF_THE_SPIRIT",
-    "status": "BLOCKED",
-    "batch": null,
-    "commit": null,
-    "missing": "SK_SWAP_DECK_GRAVEYARD: no op to swap a duelist's Deck with its Graveyard; the 15-card check on both Graveyards and the once-per-Duel limit also have no key.",
-    "deviation": null
+    "status": "CONVERTED",
+    "batch": "PG31",
+    "commit": "PG31",
+    "missing": null,
+    "deviation": "PG31: a manual Trap (TRAP_MANUAL_ACTIVATE, the controller's own turn, as Dust Tornado). The legacy trap was never wired to the trap dispatcher (it did nothing), so the activation mode is new. once_per_duel: one bit per duelist (the legacy had one global flag). The AI does not use manual Traps yet (TMA2), so the AI never activates it (the legacy did not either). popup_1 and popup_2 together are the approved text."
   },
   {
     "const": "FORCED_REQUISITION",
@@ -1658,11 +1658,11 @@
   },
   {
     "const": "JAR_ROBBER",
-    "status": "BLOCKED",
-    "batch": null,
-    "commit": null,
-    "missing": "EVENT_FILTER_SPELL_CARD: TRAP_ON_OPP_SPELL takes no card_id event_filter (event_filter is only on TRAP_ON_CARD_SENT_TO_GY and ON_ATTACK_DECLARED), so SK_NEGATE would hit any opponent Spell, not only Pot of Greed.",
-    "deviation": null
+    "status": "CONVERTED",
+    "batch": "PG31",
+    "commit": "PG31",
+    "missing": null,
+    "deviation": "PG31: reacts to the opponent's Pot of Greed only (as the legacy: the Robber sat in the other duelist's backrow). The Pot is negated and goes to the Graveyard, the Robber goes to the Graveyard, its controller draws 1. Timing: the row is a TRAP_ON_OPP_SPELL event row, so it resolves after the other Spell-activation windows (the legacy hook ran before them). popup_1 is the approved text."
   },
   {
     "const": "JUST_DESERTS",
@@ -1763,11 +1763,11 @@
   },
   {
     "const": "SEVEN_TOOLS_OF_THE_BANDIT",
-    "status": "BLOCKED",
-    "batch": null,
-    "commit": null,
-    "missing": "TRAP_ON_OPP_TRAP: no trigger for an opponent's Trap activation (EFFECT_EVENT_ON_CARD_ACTIVATE is emitted only for Spells); also no pay-or-skip gate, so NEGATE would not depend on the 1000 LP payment.",
-    "deviation": null
+    "status": "CONVERTED",
+    "batch": "PG31",
+    "commit": "PG31",
+    "missing": null,
+    "deviation": "PG31: the controller pays 1000 LP (SK_REQUIRE lp_min 1000, then SK_CHANGE_LP -1000) and negates the opponent's Trap activation; the activated Trap goes to the Graveyard. The legacy card did not pay the LP. Covered: every Trap activation that goes through ActivateSpellEffect (the legacy window's coverage). Not covered, as in the legacy: a Trap activated in the attack window (AiTryActivateTrapOnAttack, the player's attack-window Trap). Tested only with the AI as the controller (the AI pays 1000 and negates the player's Dust Tornado, layout 217). The player-controlled direction is not tested: the AI does not activate a Trap through this path."
   },
   {
     "const": "SKILL_DRAIN",

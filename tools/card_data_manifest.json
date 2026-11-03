@@ -13566,10 +13566,7 @@
         "pages": "During your Main Phase: You can send this face-up card to the GY; inflict 1000 damage to your opponent for each of your Standby Phases that have passed since this card was activated."
       },
       "effect_texts": {
-        "popup_1": [
-          "Each turn on the field adds 1000LP of damage.",
-          "Select it again to send it to the graveyard and deal that damage to your opponent."
-        ]
+        "popup_1": "During your Main Phase: You can send this face-up card to the GY; inflict 1000 damage to your opponent for each of your Standby Phases that have passed since this card was activated."
       },
       "big_art": "src_custom/assets/cards/80x80/wave_motion_cannon.huff",
       "big_palette": "src_custom/assets/cards/80x80/wave_motion_cannon.gbapal",
@@ -16571,7 +16568,7 @@
       "color": "TRAP_CARD",
       "monsterEffect": 0,
       "spellEffect": 2,
-      "trapEffect": 30,
+      "trapEffect": 0,
       "cost": 150,
       "password": [0, 3, 8, 1, 9, 4, 7, 0],
       "description": {
@@ -16579,7 +16576,7 @@
         "pages": "When a Trap Card is activated: Pay 1000 LP; negate the activation, and if you do, destroy it."
       },
       "effect_texts": {
-        "popup_1": "Negate and destroy an opponent's trap activation."
+        "popup_1": "When a Trap Card is activated: Pay 1000 LP; negate the activation, and if you do, destroy it."
       }
     },
     {
@@ -16953,7 +16950,7 @@
       "color": "TRAP_CARD",
       "monsterEffect": 0,
       "spellEffect": 2,
-      "trapEffect": 40,
+      "trapEffect": 0,
       "cost": 150,
       "password": [3, 3, 7, 8, 4, 5, 0, 5],
       "description": {
@@ -16961,7 +16958,7 @@
         "pages": "You can only activate this card when Pot of Greed is activated. Negate the effect of the Pot of Greed and draw 1 card from your Deck."
       },
       "effect_texts": {
-        "popup_1": "Negate Pot of Greed and draw 1 card from your Deck."
+        "popup_1": "You can only activate this card when Pot of Greed is activated. Negate the effect of the Pot of Greed and draw 1 card from your Deck."
       }
     },
     {

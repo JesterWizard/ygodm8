@@ -444,3 +444,29 @@
 
   MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG30CharmAiHand, DUELIST_TRISTAN_092,
                            sShot_Title_PG30CharmAiHand, NULL, NULL, CARD_NONE)
+
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG31JarRobber, DUELIST_TRISTAN_092,
+                           sShot_Title_PG31JarRobber, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG31JarRobberControl, DUELIST_TRISTAN_092,
+                           sShot_Title_PG31JarRobberControl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG31SevenTools, DUELIST_TRISTAN_092,
+                           sShot_Title_PG31SevenTools, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG31SevenToolsControl, DUELIST_TRISTAN_092,
+                           sShot_Title_PG31SevenToolsControl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG31Exchange, DUELIST_TRISTAN_092,
+                           sShot_Title_PG31Exchange, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG31ExchangeLowGy, DUELIST_TRISTAN_092,
+                           sShot_Title_PG31ExchangeLowGy, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG31WaveMotionCannon, DUELIST_TRISTAN_092,
+                           sShot_Title_PG31WaveMotionCannon, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG31WaveMotionCannonNoStandby, DUELIST_TRISTAN_092,
+                           sShot_Title_PG31WaveMotionCannonNoStandby, NULL, NULL, CARD_NONE)
+
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG31WaveMotionCannonAi, DUELIST_TRISTAN_092,
+                           sShot_Title_PG31WaveMotionCannonAi, NULL, NULL, CARD_NONE)
+
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG31WaveMotionCannonUncharged, DUELIST_TRISTAN_092,
+                           sShot_Title_PG31WaveMotionCannonUncharged, NULL, NULL, CARD_NONE)
+
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG31SevenToolsPlayer, DUELIST_TRISTAN_092,
+                           sShot_Title_PG31SevenToolsPlayer, NULL, NULL, CARD_NONE)

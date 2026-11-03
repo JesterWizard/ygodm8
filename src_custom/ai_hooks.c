@@ -230,7 +230,7 @@ static u16 AiForceSetNormalSpellActivation(void)
         continue;
       if (GetSpellType(zone->id) != SPELL_TYPE_NORMAL)
         continue;
-      if (!AiNormalSpellHasActivationTargets(zone->id))
+      if (!AiSpellZoneCanActivate(zone))
         continue;
     }
 

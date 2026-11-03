@@ -31,7 +31,7 @@ EXPECTED_TABLES = [
     ("gDynamicEquipLinks", "AI_SIM_SIZE_DYNAMIC_EQUIP_LINKS", "gDynamicEquipLinks"),
     ("gRemovedFromPlay", "AI_SIM_SIZE_REMOVED_FROM_PLAY", "gRemovedFromPlay"),
     ("gCoffinSellerTriggeredLeaveMask", "AI_SIM_SIZE_COFFIN_LEAVE_MASK", "gCoffinSellerTriggeredLeaveMask"),
-    ("gExchangeOfTheSpiritUsed", "AI_SIM_SIZE_EXCHANGE_USED", "gExchangeOfTheSpiritUsed"),
+    ("gEffectOncePerDuelUsed", "AI_SIM_SIZE_ONCE_PER_DUEL", "gEffectOncePerDuelUsed"),
     ("gTourOfDoomPendingBlockFixed", "AI_SIM_SIZE_TOUR_OF_DOOM_PENDING", "gTourOfDoomPendingBlockFixed"),
     ("gGladiatorBeastBattlePhaseActive", "AI_SIM_SIZE_GLADIATOR_BATTLE", "gGladiatorBeastBattlePhaseActive"),
     ("gDrawhandStandbyPending", "AI_SIM_SIZE_DRAWHAND_PENDING", "gDrawhandStandbyPending"),

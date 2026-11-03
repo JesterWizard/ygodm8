@@ -304,3 +304,18 @@ static const u8 sShot_Title_PG30MoraleBoostGladiusKill[] APPEND_RODATA = "PG30 M
 static const u8 sShot_Title_PG30CoffinSellerControl[] APPEND_RODATA = "PG30 control: Coffin Seller board without the Coffin Seller";
 
 static const u8 sShot_Title_PG30CharmAiHand[] APPEND_RODATA = "PG30 Charm of Shabti: the AI holds it and does not use it (legacy)";
+
+static const u8 sShot_Title_PG31JarRobber[] APPEND_RODATA = "PG31 Jar Robber: the AI's Pot of Greed is negated, you draw 1";
+static const u8 sShot_Title_PG31JarRobberControl[] APPEND_RODATA = "PG31 Jar Robber control: no Robber, the AI's Pot of Greed draws 2";
+static const u8 sShot_Title_PG31SevenTools[] APPEND_RODATA = "PG31 Seven Tools: the AI pays 1000 and negates your Dust Tornado";
+static const u8 sShot_Title_PG31SevenToolsControl[] APPEND_RODATA = "PG31 Seven Tools control: no Seven Tools, Dust Tornado destroys Solemn Judgment (no LP paid)";
+static const u8 sShot_Title_PG31Exchange[] APPEND_RODATA = "PG31 Exchange of the Spirit: both Graveyards become Decks; the second copy is refused";
+static const u8 sShot_Title_PG31ExchangeLowGy[] APPEND_RODATA = "PG31 Exchange of the Spirit control: 14 cards in your Graveyard, refused";
+static const u8 sShot_Title_PG31WaveMotionCannon[] APPEND_RODATA = "PG31 Wave-Motion Cannon: two Standbys, then the Cannon deals 2000";
+static const u8 sShot_Title_PG31WaveMotionCannonNoStandby[] APPEND_RODATA = "PG31 Wave-Motion Cannon control: fired with no Standby, 0 damage";
+
+static const u8 sShot_Title_PG31WaveMotionCannonAi[] APPEND_RODATA = "PG31 Wave-Motion Cannon: the AI's Cannon";
+
+static const u8 sShot_Title_PG31WaveMotionCannonUncharged[] APPEND_RODATA = "PG31 Wave-Motion Cannon: placed from the hand, not charged";
+
+static const u8 sShot_Title_PG31SevenToolsPlayer[] APPEND_RODATA = "PG31 Seven Tools: your Seven Tools negates the AI's Dust Tornado";

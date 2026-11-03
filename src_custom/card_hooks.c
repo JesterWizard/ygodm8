@@ -465,7 +465,7 @@ int GetSpellType__Replacement(u16 cardId) {
    * can fire again while the card stays face-up (Valhalla pattern). */
   if (Effect_CardStaysOnField(cardId) || cardId == JAM_BREEDING_MACHINE || cardId == CHAIN_ENERGY || cardId == TOLL
       || cardId == THE_DARK_DOOR
-      || cardId == WAVE_MOTION_CANNON || cardId == PYRAMID_OF_LIGHT
+      || cardId == PYRAMID_OF_LIGHT
       || cardId == SWORDS_OF_REVEALING_LIGHT
       || cardId == BURNING_LAND || cardId == LEVEL_LIMIT_AREA_B
       || cardId == VENGEFUL_BOG_SPIRIT

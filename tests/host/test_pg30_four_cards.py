@@ -233,7 +233,7 @@ class TestTallyTriageAndLayouts(unittest.TestCase):
         for name in ("Morale Boost", "Tornado Wall", "Charm Of Shabti"):
             self.assertNotIn(f"| `{name}` |", text)
         self.assertIn("| `trap_effects` | `Coffin Seller` | `src_custom/trap_effects/coffin_seller.c` |", text)
-        self.assertIn("- `790` effects", text)
+        self.assertIn("- `786` effects", text)  # PG31: four rows removed (Jar Robber, Seven Tools, Exchange, Wave-Motion Cannon)
 
     def test_triage_records_pg30(self):
         triage = {item["const"]: item for item in json.loads(read_text(TRIAGE))}

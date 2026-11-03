@@ -447,7 +447,7 @@ u8 AiSimQuickReject(u16 i)
     if (cardId != CARD_NONE
         && GetTypeGroup(cardId) == TYPE_GROUP_SPELL
         && GetSpellType(cardId) == SPELL_TYPE_NORMAL
-        && !AiNormalSpellHasActivationTargets(cardId))
+        && !AiSpellZoneCanActivate(row <= ACTIVE_DUELIST_HAND ? gTurnZones[row][col] : NULL))
       return TRUE;
 
     /* TRAP_MANUAL_ACTIVATE: only a face-down manual Trap in the backrow whose gate passes is a candidate. */

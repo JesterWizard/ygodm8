@@ -948,12 +948,32 @@ u8 EffectCond_SkelTrapMyStandby(struct EffectCtx *ctx)
   return TrapEventFor(ctx, ev->controller, TRUE);
 }
 
-/* TRAP_ON_OPP_SPELL: ON_CARD_ACTIVATE for a Spell; the activating duelist is the opponent of the trap's controller. */
+/* TRAP_ON_OPP_SPELL: ON_CARD_ACTIVATE for a Spell; the activating duelist is the opponent of the trap's controller. The row's
+ * "event_filter" (PG31, Jar Robber: card_id POT_OF_GREED) picks the Spells: the activated card must match it. */
 u8 EffectCond_SkelTrapOppSpell(struct EffectCtx *ctx)
 {
   const struct EffectEvent *ev = ctx->event;
+  const struct EffectScript *script;
 
   if (ev == NULL || !(ev->flags & EFFECT_EVENT_ACTIVATE_SPELL) || ev->controller > DUEL_OPPONENT)
+    return FALSE;
+  if (ctx->effect != NULL) {
+    script = EffectScript_GetByIndex(ctx->effect->scriptIndex);
+    if (script != NULL && script->eventFilter != 0
+        && !EffectFilter_MatchCardOwnedBy(script->eventFilter, ev->cardId, ev->zone, ctx->effect->cardId))
+      return FALSE;
+  }
+  return TrapEventFor(ctx, OtherFixedDuelist(ev->controller), FALSE);
+}
+
+/* TRAP_ON_TRAP (PG31, Seven Tools of the Bandit): ON_CARD_ACTIVATE for a Trap (EFFECT_EVENT_ACTIVATE_TRAP, emitted by
+ * ActivateSpellEffect when a Trap is activated), by the opponent of the trap's controller. The activation is negated by the
+ * row's SK_NEGATE; the activated Trap is then destroyed by the activation path (spell_effect_hooks.c). */
+u8 EffectCond_SkelTrapOppTrap(struct EffectCtx *ctx)
+{
+  const struct EffectEvent *ev = ctx->event;
+
+  if (ev == NULL || !(ev->flags & EFFECT_EVENT_ACTIVATE_TRAP) || ev->controller > DUEL_OPPONENT)
     return FALSE;
   return TrapEventFor(ctx, OtherFixedDuelist(ev->controller), FALSE);
 }

@@ -8,7 +8,6 @@
 #include "spell_effects.h"
 #include "imperial_order.h"
 #include "royal_decree.h"
-#include "jar_robber.h"
 #include "duel_helpers.h"
 #include "effect_system.h"
 #include "effect.h"
@@ -53,7 +52,6 @@ static u8 SpellHandlesOwnTrapResponse(u16 spellId, u8 spellEffect)
     return TRUE;
 
   switch (spellId) {
-    case WAVE_MOTION_CANNON:
     case GOBLIN_THIEF:
     case METEOR_OF_DESTRUCTION:
     case H_HEATED_HEART:
@@ -170,9 +168,6 @@ static void ActivateSpellEffect__Body(void)
       return;
   }
 
-  if (TryJarRobberPotOfGreedCounter())
-    return;
-
   if (!manualTrap && !SpellHandlesOwnTrapResponse(gSpellEffectData.id, gCardInfo.spellEffect)) {
     if (!TryResolveSpellActivationThroughTraps(gSpellEffectData.id))
       return;
@@ -236,6 +231,19 @@ static void ActivateSpellEffect__Body(void)
 
     if (manualResult == EFFECT_DISPATCH_HANDLED || manualResult == EFFECT_DISPATCH_CANCELLED)
       return;
+  }
+
+  /* SPELL_IGNITION Spell (PG31, Wave-Motion Cannon): a charged copy runs its ignition row; otherwise this is the placement, which
+   * charges the copy (legacy PlaceWaveMotionCannon: face-up and locked), and the ACTIVATE row below runs with no steps. */
+  if (gSpellEffectData.row1 != ACTIVE_DUELIST_HAND && Effect_HasSpellIgnition(gSpellEffectData.id)) {
+    struct DuelCard *ignitionZone = gTurnZones[gSpellEffectData.row1][gSpellEffectData.col1];
+
+    if (Effect_SpellIgnitionCharged(ignitionZone)) {
+      Effect_TryActivateSpellIgnition(gSpellEffectData.id, ignitionZone);
+      return;
+    }
+    if (ignitionZone != NULL)
+      Duel_ActivateContinuousZone(ignitionZone);
   }
 
   if (EffectDispatch_TryActivate(gSpellEffectData.id, EFFECT_KIND_SPELL) == EFFECT_DISPATCH_HANDLED)

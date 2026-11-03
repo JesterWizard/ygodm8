@@ -629,8 +629,9 @@ _kernel_malloc_ewram gViewerFixedDuelist, 1
 _kernel_malloc_ewram gCoffinSellerTriggeredLeaveMask, 2
 @ trap_effects/light_spiral.c: re-entry guard for the Light Spiral mill (1 byte).
 _kernel_malloc_ewram gLightSpiralReentry, 1
-@ trap_effects/exchange_of_the_spirit.c: one-per-duel used flag (1 byte). AI backup.
-_kernel_malloc_ewram gExchangeOfTheSpiritUsed, 1
+@ effect_system/effect_once_per_duel.c (PG31): once-per-Duel mark, one bit per fixed duelist (bit 0 player, bit 1 opponent). Reset at
+@ duel start. AI backup.
+_kernel_malloc_ewram gEffectOncePerDuelUsed, 1
 @ trap_effects/tour_of_doom.c: pending NS/Flip block for a fixed duelist, 0xFF = none (1 byte). AI backup.
 _kernel_malloc_ewram gTourOfDoomPendingBlockFixed, 1
 @ trap_effects/light_of_destruction.c: re-entry guard for the Light of Destruction mill (1 byte).
@@ -1043,7 +1044,7 @@ _kernel_malloc_ewram_array gEffectBattleKillCardIds, 4
 @   gEffectAtkScaleDelta 0x14, gEffectAtkTrapIds 0x14, gEffectAtkTrapAmounts 0x14, gEffectAtkBattleOnly 0xA,
 @   gEffectOptUsedIds 0x60, gEffectOptUsedCount 1, gDynamicEquipLinks 0x50, gRemovedFromPlay 0xA0,
 @   then the APPEND_DATA state moved to EWRAM (game state a simulated activation changes; see the entries above):
-@   gCoffinSellerTriggeredLeaveMask 2, gExchangeOfTheSpiritUsed 1, gTourOfDoomPendingBlockFixed 1,
+@   gCoffinSellerTriggeredLeaveMask 2, gEffectOncePerDuelUsed 1, gTourOfDoomPendingBlockFixed 1,
 @   gGladiatorBeastBattlePhaseActive 1, gDrawhandStandbyPending 1, gJenisDeckMilledThisTurn 2, gHorusPending 1,
 @   gWindaSsUsed 1, gHarpieOracleGyPending 1, gHarpieOracleGyOptUsed 1, gChaosCommandMagicianBlockedOriginMonsterEffectId 2,
 @   gWindOnlyLockTurnDuelist 1, gWindOnlyLockActive 1, gDrainingShieldAttackResume 6, gCallOfTheHauntedAttackResume 6,

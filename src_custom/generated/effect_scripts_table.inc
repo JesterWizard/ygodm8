@@ -3938,6 +3938,50 @@ static const struct EffectScriptStep sCHARM_OF_SHABTISteps[] __attribute__((sect
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
+static const struct EffectScriptStep sJAR_ROBBERSteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_NEGATE, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_DRAW, EFFECT_WHO_SELF, 0, 1, 0, 0 },
+  { EFFECT_SCRIPT_SK_DESTROY_SELF, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sSEVEN_TOOLS_OF_THE_BANDITSteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_REQUIRE, EFFECT_WHO_SELF, EFFECT_REQ_LP_MIN, 0, 1000, 0 },
+  { EFFECT_SCRIPT_SK_CHANGE_LP, EFFECT_WHO_SELF, 0, 0, -1000, 0 },
+  { EFFECT_SCRIPT_SK_NEGATE, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_DESTROY_SELF, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sEXCHANGE_OF_THE_SPIRITSteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_REQUIRE, EFFECT_WHO_SELF, EFFECT_REQ_BOTH_GY_MIN, 0, 15, 0 },
+  { EFFECT_SCRIPT_SK_REQUIRE, EFFECT_WHO_SELF, EFFECT_REQ_LP_MIN, 0, 1000, 0 },
+  { EFFECT_SCRIPT_SK_CHANGE_LP, EFFECT_WHO_SELF, 0, 0, -1000, 0 },
+  { EFFECT_SCRIPT_SK_SWAP_DECK_GRAVEYARD, EFFECT_WHO_BOTH, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_DESTROY_SELF, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sWAVE_MOTION_CANNONSteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sWAVE_MOTION_CANNON_2Steps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SK_STAGE, 0, 2, 0, 1, 0 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sWAVE_MOTION_CANNON_3Steps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_CHANGE_LP, EFFECT_WHO_OPP, EFFECT_LP_THIS_COUNTER, 0, -1000, 0 },
+  { EFFECT_SCRIPT_SK_SEND_SELF_TO_GY, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
 static const struct EffectScript sEffectScripts[] __attribute__((section(".text"))) = {
   {
     ONE_DAY_OF_PEACE,
@@ -10462,6 +10506,78 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     sCHARM_OF_SHABTISteps,
     { EFFECT_META_NONE, 0, 0 },
     CanActivateCHARM_OF_SHABTI,
+    NULL,
+    0,
+    0,
+    0,
+  },
+  {
+    JAR_ROBBER,
+    EFFECT_KIND_TRAP,
+    ARRAY_COUNT(sJAR_ROBBERSteps),
+    sJAR_ROBBERSteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+    4,
+    0,
+    0,
+  },
+  {
+    SEVEN_TOOLS_OF_THE_BANDIT,
+    EFFECT_KIND_TRAP,
+    ARRAY_COUNT(sSEVEN_TOOLS_OF_THE_BANDITSteps),
+    sSEVEN_TOOLS_OF_THE_BANDITSteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+    0,
+    0,
+    0,
+  },
+  {
+    EXCHANGE_OF_THE_SPIRIT,
+    EFFECT_KIND_TRAP,
+    ARRAY_COUNT(sEXCHANGE_OF_THE_SPIRITSteps),
+    sEXCHANGE_OF_THE_SPIRITSteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+    0,
+    0,
+    0,
+  },
+  {
+    WAVE_MOTION_CANNON,
+    EFFECT_KIND_SPELL,
+    ARRAY_COUNT(sWAVE_MOTION_CANNONSteps),
+    sWAVE_MOTION_CANNONSteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+    0,
+    0,
+    0,
+  },
+  {
+    WAVE_MOTION_CANNON,
+    EFFECT_KIND_SPELL,
+    ARRAY_COUNT(sWAVE_MOTION_CANNON_2Steps),
+    sWAVE_MOTION_CANNON_2Steps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+    0,
+    0,
+    0,
+  },
+  {
+    WAVE_MOTION_CANNON,
+    EFFECT_KIND_SPELL,
+    ARRAY_COUNT(sWAVE_MOTION_CANNON_3Steps),
+    sWAVE_MOTION_CANNON_3Steps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
     NULL,
     0,
     0,

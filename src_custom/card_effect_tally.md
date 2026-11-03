@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `790` effects
+- `786` effects
 
 ## Tally
 
@@ -25,7 +25,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `spell_effects` | `Jam Breeding Machine` | `src_custom/spell_effects/jam_breeding_machine.c` |
 | `spell_effects` | `Swords Of Revealing Light` | `src_custom/spell_effects/swords_of_revealing_light.c` |
 | `spell_effects` | `Chain Energy` | `src_custom/spell_effects/chain_energy.c` |
-| `spell_effects` | `Wave Motion Cannon` | `src_custom/spell_effects/wave_motion_cannon.c` |
 | `spell_effects` | `Pyramid of Light` | `src_custom/spell_effects/pyramid_of_light.c` |
 | `spell_effects` | `Soul Exchange` | `src_custom/spell_effects/soul_exchange.c` |
 | `spell_effects` | `Cost Down` | `src_custom/spell_effects/cost_down.c` |
@@ -42,7 +41,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `spell_effects` | `Dark Snake Syndrome` | `src_custom/spell_effects/dark_snake_syndrome.c` |
 | `spell_effects` | `Gravekeeper's Servant` | `src_custom/spell_effects/gravekeepers_servant.c` |
 | `spell_effects` | `Chaos Greed` | `src_custom/spell_effects/chaos_greed.c` |
-| `trap_effects` | `Jar Robber` | `src_custom/trap_effects/jar_robber.c` |
 | `spell_effects` | `De-Fusion` | `src_custom/spell_effects/de_fusion.c` |
 | `spell_effects` | `Thunder Crash` | `src_custom/spell_effects/thunder_crash.c` |
 | `activated_effects` | `Injection Fairy Lily` | `src_custom/activated_effects/injection_fairy_lily.c` |
@@ -65,7 +63,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Hourglass of Life` | `src_custom/activated_effects/hourglass_of_life.c` |
 | `trap_effects` | `Ultimate Offering` | `src_custom/trap_effects/ultimate_offering.c` |
 | `turn_effects` | `Ultimate Offering` | `src_custom/trap_effects/ultimate_offering.c` |
-| `trap_effects` | `Seven Tools of the Bandit` | `src_custom/trap_effects/seven_tools_of_the_bandit.c` |
 | `trap_effects` | `Rivalry of Warlords` | `src_custom/trap_effects/rivalry_of_warlords.c` |
 | `trap_effects` | `Call of the Haunted` | `src_custom/trap_effects/call_of_the_haunted.c` |
 | `trap_effects` | `Embodiment of Apophis` | `src_custom/trap_effects/embodiment_of_apophis.c` |
@@ -602,7 +599,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `spell_effects` | `Double Tool C And D` | `src_custom/spell_effects/double_tool_c_and_d.c` |
 | `spell_effects` | `End Of The World` | `src_custom/spell_effects/end_of_the_world.c` |
 | `activated_effects` | `Evolzar Dolkka` | `src_custom/activated_effects/evolzar_dolkka.c` |
-| `trap_effects` | `Exchange Of The Spirit` | `src_custom/trap_effects/exchange_of_the_spirit.c` |
 | `spell_effects` | `Factory Of One Hundred Machines` | `src_custom/spell_effects/factory_of_one_hundred_machines.c` |
 | `spell_effects` | `Field Barrier` | `src_custom/spell_effects/field_barrier.c` |
 | `activated_effects` | `Flame Ruler` | `src_custom/activated_effects/flame_ruler.c` |
