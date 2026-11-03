@@ -277,6 +277,8 @@ def main(argv=None):
         fail(f"ELF not found: {args.elf} (run make first)")
 
     entries = count_mechanics_entries(MECHANICS_TABLE)
+    if entries > 0xFFFF:
+        fail(f"mechanics table has {entries} entries; skip_to_duel_layout is u16 (max 65535)")
     if not 0 <= args.layout <= entries:
         fail(f"--layout must be 0..{entries} (0 = plain duel, N = mechanics table entry N-1)")
     if args.layout > 0 and (args.opponent or args.hand):
@@ -309,9 +311,10 @@ def main(argv=None):
     field_offsets = {name: offsets[name] for name in FIELDS}
 
     # name -> (width in bytes, value). Field widths: u8 = 1, u16 = 2 (little-endian on GBA).
+    # skip_to_duel_layout is u16 in configs/runtime.h, so it is always written as 2 bytes.
     values = {
         "skip_to_duel": (1, 1),
-        "skip_to_duel_layout": (1, args.layout),
+        "skip_to_duel_layout": (2, args.layout),
         "instant_win_with_start_button": (1, 0),
     }
     if opponent is not None:

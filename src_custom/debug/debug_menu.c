@@ -314,7 +314,7 @@ void DebugMenuRedraw(u16 scrollTop, u16 marker, u8 view) {
     DebugMenuDrawRuntimeConfig(scrollTop, (u8)marker);
     break;
   case DEBUG_VIEW_MECHANICS:
-    DebugMenuDrawMechanics(scrollTop, (u8)marker);
+    DebugMenuDrawMechanics(scrollTop, marker);
     break;
   case DEBUG_VIEW_CURSOR:
     DebugMenuDrawCursor(scrollTop, (u8)marker);

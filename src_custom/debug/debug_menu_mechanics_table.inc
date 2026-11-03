@@ -545,3 +545,5 @@
                            sShot_Title_PG33CatsEarAiTurn, NULL, NULL, CARD_NONE)
   MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG33CostDown, DUELIST_TRISTAN_092,
                            sShot_Title_PG33CostDown, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG34LayoutCapProbe, DUELIST_TRISTAN_092,
+                           sShot_Title_PG34LayoutCapProbe, NULL, NULL, CARD_NONE)

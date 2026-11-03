@@ -364,3 +364,4 @@ static const u8 sShot_Title_PG32MakyuraCoffinControl[] APPEND_RODATA = "PG32 con
 
 static const u8 sShot_Title_PG33CatsEarAiTurn[] APPEND_RODATA = "PG33 Cat's Ear Tribe: the AI's turn, Blue-Eyes vs Cat's Ear Tribe";
 static const u8 sShot_Title_PG33CostDown[] APPEND_RODATA = "PG33 Cost Down: Level 6 monster needs no Tribute";
+static const u8 sShot_Title_PG34LayoutCapProbe[] APPEND_RODATA = "PG34 Layout cap probe: copy of Cost Down (layout 256)";

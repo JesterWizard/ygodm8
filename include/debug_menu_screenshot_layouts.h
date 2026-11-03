@@ -292,5 +292,6 @@ extern const struct TimedDuelLayout sScreenshotLayout_PG32MakyuraCoffinControl;
 
 extern const struct TimedDuelLayout sScreenshotLayout_PG33CatsEarAiTurn;
 extern const struct TimedDuelLayout sScreenshotLayout_PG33CostDown;
+extern const struct TimedDuelLayout sScreenshotLayout_PG34LayoutCapProbe;
 
 #endif // GUARD_DEBUG_MENU_SCREENSHOT_LAYOUTS_H

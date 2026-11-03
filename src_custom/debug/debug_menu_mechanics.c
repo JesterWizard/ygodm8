@@ -5,7 +5,7 @@
 #include "debug_menu_internal.h"
 #include "mechanics_tutorial.h"
 
-static void DebugMenuFormatMechanicsRow(u8 *out, u8 index, bool8 selected) {
+static void DebugMenuFormatMechanicsRow(u8 *out, u16 index, bool8 selected) {
   u8 title[16];
 
   (void)selected;
@@ -13,12 +13,12 @@ static void DebugMenuFormatMechanicsRow(u8 *out, u8 index, bool8 selected) {
   DebugMenuFormatListRow(out, title, selected);
 }
 
-void DebugMenuDrawMechanics(u8 scrollTop, u8 cursor) {
+void DebugMenuDrawMechanics(u16 scrollTop, u16 cursor) {
   u8 row, buf[2 + DEBUG_CHARS + 1];
-  u8 count = MechanicsTutorial_GetCount();
+  u16 count = MechanicsTutorial_GetCount();
 
   for (row = 0; row < DEBUG_ROWS; row++) {
-    u8 index = scrollTop + row;
+    u16 index = scrollTop + row;
 
     if (index < count) {
       DebugMenuFormatMechanicsRow(buf, index, index == cursor);
@@ -30,8 +30,8 @@ void DebugMenuDrawMechanics(u8 scrollTop, u8 cursor) {
 }
 
 void DebugMechanicsViewer(void) {
-  u8 cursor = 0, scrollTop = 0;
-  const u8 count = MechanicsTutorial_GetCount();
+  u16 cursor = 0, scrollTop = 0;
+  const u16 count = MechanicsTutorial_GetCount();
 
   DebugMenuRedraw(0, 0, DEBUG_VIEW_MECHANICS);
   DebugMenuWaitVBlank();
