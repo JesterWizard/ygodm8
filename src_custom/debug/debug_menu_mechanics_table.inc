@@ -399,3 +399,48 @@
 
   MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG29WeaponChangeAi, DUELIST_TRISTAN_092,
                            sShot_Title_PG29WeaponChangeAi, NULL, NULL, CARD_NONE)
+
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG30TornadoWall, DUELIST_TRISTAN_092,
+                           sShot_Title_PG30TornadoWall, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG30TornadoWallControl, DUELIST_TRISTAN_092,
+                           sShot_Title_PG30TornadoWallControl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG30TornadoWallUmiLeaves, DUELIST_TRISTAN_092,
+                           sShot_Title_PG30TornadoWallUmiLeaves, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG30MoraleBoost, DUELIST_TRISTAN_092,
+                           sShot_Title_PG30MoraleBoost, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG30CoffinSellerAiMonster, DUELIST_TRISTAN_092,
+                           sShot_Title_PG30CoffinSellerAiMonster, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG30CoffinSellerOwnMonster, DUELIST_TRISTAN_092,
+                           sShot_Title_PG30CoffinSellerOwnMonster, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG30CharmOfShabti, DUELIST_TRISTAN_092,
+                           sShot_Title_PG30CharmOfShabti, NULL, NULL, CARD_NONE)
+
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG30TornadoWallNoUmi, DUELIST_TRISTAN_092,
+                           sShot_Title_PG30TornadoWallNoUmi, NULL, NULL, CARD_NONE)
+
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG30MoraleBoostSet, DUELIST_TRISTAN_092,
+                           sShot_Title_PG30MoraleBoostSet, NULL, NULL, CARD_NONE)
+
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG30MoraleBoostGladius, DUELIST_TRISTAN_092,
+                           sShot_Title_PG30MoraleBoostGladius, NULL, NULL, CARD_NONE)
+
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG30EquipOnly, DUELIST_TRISTAN_092,
+                           sShot_Title_PG30EquipOnly, NULL, NULL, CARD_NONE)
+
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG30MoraleBoostAi, DUELIST_TRISTAN_092,
+                           sShot_Title_PG30MoraleBoostAi, NULL, NULL, CARD_NONE)
+
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG30MoraleBoostGladiusHand, DUELIST_TRISTAN_092,
+                           sShot_Title_PG30MoraleBoostGladiusHand, NULL, NULL, CARD_NONE)
+
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG30MoraleBoostGladiusLeave, DUELIST_TRISTAN_092,
+                           sShot_Title_PG30MoraleBoostGladiusLeave, NULL, NULL, CARD_NONE)
+
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG30MoraleBoostGladiusKill, DUELIST_TRISTAN_092,
+                           sShot_Title_PG30MoraleBoostGladiusKill, NULL, NULL, CARD_NONE)
+
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG30CoffinSellerControl, DUELIST_TRISTAN_092,
+                           sShot_Title_PG30CoffinSellerControl, NULL, NULL, CARD_NONE)
+
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG30CharmAiHand, DUELIST_TRISTAN_092,
+                           sShot_Title_PG30CharmAiHand, NULL, NULL, CARD_NONE)

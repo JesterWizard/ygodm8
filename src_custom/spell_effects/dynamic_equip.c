@@ -83,12 +83,18 @@ static void ClearDynamicEquipLink(struct DynamicEquipLink *link)
   link->appliedStages = 0;
 }
 
+/* PG30: the fixed duelist that controls the link's Spell (its Spell row is one of the two backrows). */
+static u8 LinkSpellFixedDuelist(const struct DynamicEquipLink *link)
+{
+  return link->spellFixedRow == PLAYER_BACKROW ? DUEL_PLAYER : DUEL_OPPONENT;
+}
+
 static void DiscardDynamicEquipLink(struct DynamicEquipLink *link)
 {
   struct DuelCard *spellZone = GetZoneFromFixedCoords(link->spellFixedRow, link->spellFixedCol);
   u16 spellId = link->spellId;
 
-  MoraleBoost_OnEquipSpellSentFromField();
+  EffectEvent_EmitEquipLeave(spellId, spellZone, LinkSpellFixedDuelist(link));
   RemoveDynamicEquipStages(link);
   ClearDynamicEquipLink(link);
 
@@ -206,7 +212,7 @@ u8 RegisterDynamicEquip(struct DuelCard *spellZone, struct DuelCard *targetZone,
   link->targetFixedCol = targetCol;
   link->spellId = spellId;
   link->appliedStages = stages;
-  MoraleBoost_OnEquipSpellEquipped();
+  EffectEvent_EmitEquip(spellId, spellZone, GetDuelistForZone(spellZone));
   return TRUE;
 }
 
@@ -523,7 +529,7 @@ void OnDynamicEquipZoneAboutToClear(struct DuelCard *zone)
         controllerFixed = DUEL_PLAYER;
     }
 
-    MoraleBoost_OnEquipSpellSentFromField();
+    EffectEvent_EmitEquipLeave(link->spellId, zone, LinkSpellFixedDuelist(link));
     RemoveDynamicEquipStages(link);
     ClearDynamicEquipLink(link);
 

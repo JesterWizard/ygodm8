@@ -2726,6 +2726,44 @@
         "entry": "ON_STANDBY",
         "note": "Approved text: Once during each of your Standby Phases: You can pay 700 Life Points, then target 1 Warrior or Machine-Type monster you control; switch the current ATK and DEF of that target until the end of your opponent's next turn. Optional (Yes / No at own Standby), SK_REQUIRE lp_min 700, SK_CHANGE_LP -700, SK_SWAP_ATK_DEF pick (until OPP_NEXT_TURN_END). The ACTIVATE entry is the Spell's placement (stays_on_field)."
       }
+    ],
+    "TORNADO_WALL": [
+      {
+        "entry": "TRAP_ON_OPP_TURN_START",
+        "note": "Approved text: Activate only while Umi is on the field. Legacy (continuous_trap_turn_start.c, duel_helpers.c Duel_TryActivateBackrowTrapOnTurnStart): a face-down Wall in the opponent-turn-start row is flipped and then Duel_ActivateContinuousTrapPreamble destroys it at once, so the legacy Wall never blocked damage (emulator layout 198: the Wall is gone and the AI's attack hits). Converted: a Set copy only (copy SET) flips and stays; the while is the legacy FieldHasUmi test (umi_on_field, EffectUmi_OnField). With Umi off the row does nothing (legacy: forbidden sound, Wall left face-down)."
+      },
+      {
+        "entry": "RULE",
+        "note": "Approved text: while Umi is face-up on the field you take no Battle Damage from attacking monsters. NO_BATTLE_DAMAGE_TO_CONTROLLER (EFFECT_RULE bit 32) is read for the Wall's own controller in battle_damage_hooks.c (both players; Effect_ControllerTakesNoBattleDamage). Face-up only, as the legacy FindBackrowCard(TRUE)."
+      },
+      {
+        "entry": "PERMANENT",
+        "note": "Approved text: destroy this card when Umi leaves the field. while umi_on_field false (the negation): a face-up Wall is destroyed through SK_DESTROY this_card. Legacy: TornadoWall_CheckAfterFieldChange."
+      }
+    ],
+    "MORALE_BOOST": [
+      {
+        "entry": "ACTIVATE",
+        "note": "Continuous Spell with no steps: stays face-up. Legacy MORALE_BOOST_ResolveBody (Duel_ActivateContinuousZone, popup)."
+      },
+      {
+        "entry": "ON_ANY_EQUIP",
+        "note": "Approved text: each time a player equips an Equip Spell Card, its controller gains 1000 LP. The event is EFFECT_EVENT_ON_EQUIP from RegisterDynamicEquip (dynamic_equip.c), which the legacy equips and the skeleton SK_EQUIP both reach; the guard takes Spells only. Deviations from legacy: legacy paid the Morale Boost's own controller (not the Spell's), and legacy also paid for a Trap that equips (Tyrant Wing, Spark Blaster). Both follow the approved text here."
+      },
+      {
+        "entry": "ON_ANY_EQUIP_LEAVE",
+        "note": "Approved text: each time an Equip Spell leaves the field, its controller takes 1000 damage (LP loss). EFFECT_EVENT_ON_EQUIP_LEAVE from DiscardDynamicEquipLink and OnDynamicEquipZoneAboutToClear (dynamic_equip.c), as the legacy MoraleBoost_OnEquipSpellSentFromField calls. Same deviations as ON_ANY_EQUIP (the payer is the Spell's controller; Traps excluded)."
+      }
+    ],
+    "CHARM_OF_SHABTI": [
+      {
+        "entry": "HAND_IGNITION",
+        "note": "Approved text says during either player's turn. Legacy (code_8043EF4_hooks.c, CanActivateCHARM_OF_SHABTIFromHand on the active duelist's hand, and monster_effect_hooks.c CanActivateCHARM_OF_SHABTI which returns FALSE) runs only in its owner's own turn from the hand. HAND_IGNITION (the owner's Main Phase) keeps the legacy window; the approved text's opponent-turn window is not in the legacy and is not added. Cost SK_DISCARD_SELF (legacy: Duel_DestroyZone of the hand card). opt false: the text has no once-per-turn limit."
+      },
+      {
+        "entry": "HAND_IGNITION",
+        "note": "SK_TIMED_GRANT (CANNOT_BE_DESTROYED_BY_BATTLE, filter name_contains Gravekeeper's, until END_PHASE = the turn boundary): the field-wide form the legacy uses (CharmOfShabti_PreventsBattleDestroy checks the controller's mask at the battle), so monsters summoned later are covered. Legacy cleared the mask at the turn boundary (EffectEvent_OnTurnBoundary); the timed grant clears at the same boundary."
+      }
     ]
   }
 }

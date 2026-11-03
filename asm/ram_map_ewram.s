@@ -768,9 +768,6 @@ _kernel_malloc_ewram gBrionacBounceRemaining, 1
 @ arcana_force_xv_the_fiend.c: gArcanaXvMarkOpt (1 byte). AI backup.
 _kernel_malloc_ewram gArcanaXvMarkOpt, 1
 
-@ charm_of_shabti.c: gCharmProtectMask (1 byte). AI backup.
-_kernel_malloc_ewram gCharmProtectMask, 1
-
 @ gungnir_dragon_of_the_ice_barrier.c: gGungnirDestroyRemaining (1 byte). AI backup.
 _kernel_malloc_ewram gGungnirDestroyRemaining, 1
 
@@ -1025,6 +1022,10 @@ _kernel_malloc_ewram gEffectBattlePhaseEnded, 1
 @ PG21 timed rule locks (effect_timed_locks.c): the global RULE locks that SK_TIMED_LOCK sets (NO_SPELLS / NO_TRAPS, both players)
 @ until the turn boundary (Sasuke Samurai #2). Cleared at every turn boundary and at duel start. AI-backed (+0x08 bytes).
 _kernel_malloc_ewram gEffectTimedRuleLocks, 8
+@ PG30 timed grants (effect_timed_grants.c, SK_TIMED_GRANT / Charm of Shabti): per fixed duelist, the RULE mask and the filter
+@ index of the monsters it reaches. Cleared at every turn boundary and at duel start. AI-backed (+0x12 bytes).
+_kernel_malloc_ewram gEffectTimedGrantRules, 16
+_kernel_malloc_ewram_array gEffectTimedGrantFilter, 2
 @ PG23 turn-counted monster locks (effect_bind.c, SK_BIND "until": "OPP_NEXT_2_TURNS", Harpie Lady #3): [duelist][column], each
 @ struct EffectMonsterLock (12 bytes with agbcc's 4-byte u64 alignment: u16 targetId, u8 turnsLeft, u8 unused, u64 rules).
 @ 2 * MAX_ZONES_IN_ROW(5) slots = 120 bytes used; the 0xA0 allocation keeps 40 bytes spare.
@@ -1053,7 +1054,7 @@ _kernel_malloc_ewram_array gEffectBattleKillCardIds, 4
 @   gDoomLordReturnStandbys 1, gDreamerPendingBanish 1, gCaptainTenaciousBattleDestroyPending 1,
 @   gCuriousPendingController 1, gHeliosDuoPending 1, gDeciderEpPending 1, gDynatagMonRow 1,
 @   gDreadnoughtServantSummonerFixed 1, gDreadnoughtServantGyIndex 1, gDmPendingCardId 2, gDmPendingController 1,
-@   gBrionacBounceRemaining 1, gArcanaXvMarkOpt 1, gCharmProtectMask 1, gGungnirDestroyRemaining 1,
+@   gBrionacBounceRemaining 1, gArcanaXvMarkOpt 1, gGungnirDestroyRemaining 1,
 @   gCyberSlashPendingController 1, gCyberSlashPendingCardId 2, gCyberSlashPendingFixedRow 1, gCyberSlashPendingCol 1,
 @   gArmedDragonLv7Pending 1, gConductorProtectOptUsed 1.
 @   then batch C state (spell_effects, see the batch C block above): gDrillLockActive 1, gDrillLockedCardId 2, gDrillLockedFixedRow 1, gDrillLockedFixedCol 1, gAncientGearFactoryRevealId 2, gAromaGardenBoostMaskPlayer 1, gAromaGardenBoostMaskOpponent 1, gAromaGardenBoostTurnsLeft 1, gAromaGardenBoostController 1, gBerserkerSoulDirectDamageFlag 1, gCelestialSwordLeaveBanishCount 1, gCelestialSwordLeaveController 1, gChainSummoningExtraPending 1, gChickenGameIgnitionNoResponse 1, gColdWaveLockController 1, gColdWaveLockActive 1, gColosseumPendingDeckSummonController 1, gContactGateFusionOnlyLock 1, gContactGateFusionReturnController 1, gCyberneticZoneCardId 2, gCyberneticZoneFixedDuelist 1, gCyberneticZonePhase 1, gCyberneticZoneBoardCell 2, gDarkFusionProtectedMaskOpponentRow 1, gDarkFusionProtectedMaskPlayerRow 1, gDarkMagicalCircleTriggerOwner 1, gDarkMagicianCircleTriggerOwner 1, gCapsuleBanishedCard 20, gEnEngageNeoSpaceFusionOnlyLock 1, gEvilAssaultExtraDeckHeroOnlyLock 1, gEvilAssaultSentToGyThisTurn 1, gEvilAssaultGyUsedThisTurn 1, gFlavianDeckSummonMask 1, gFlavianBattleProtectedZone 4, gFlavianBattleProtectedId 2, gForbiddenChaliceNegated 20, gForbiddenDressProtection 20, gForbiddenLanceSpellTrapImmunity 20, gFusionDeploymentFusionOnlyLock 1, gFusionDestinyDestroyStamps 20, gFusionDestinyStampedCardIds 40, gFusionDestinyDarkHeroSpecialSummonLock 1, gGadgetBoxTokenControllers 20.
@@ -1066,7 +1067,8 @@ _kernel_malloc_ewram_array gEffectBattleKillCardIds, 4
 @   then the PG18 state (see their blocks above): gEffectCountdownTurns 4, gEffectCountdownOwners 4, gEffectBattlePhaseEnded 1,
 @   then the PG21 timed rule locks: gEffectTimedRuleLocks 8,
 @   then the PG23 monster locks: gEffectMonsterLocks 0xA0,
-@   then the PG28 Vampire Baby kills: gEffectBattleKillCardIds 4.
-@ Total 0x547 = 1351 bytes (PG29: Weapon Change 21 bytes -> gEffectAtkDefSwapUntil 20); the module asserts each size against these constants (tests/host).
-.set AI_SIM_EFFECT_BACKUP_BYTES, 0x547
+@   then the PG28 Vampire Baby kills: gEffectBattleKillCardIds 4,
+@   then the PG30 timed grants (effect_timed_grants.c): gEffectTimedGrantRules 0x10, gEffectTimedGrantFilter 0x2.
+@ Total 0x558 = 1368 bytes (PG30: Charm of Shabti 1 removed; timed grants 0x12 added; Coffin Seller 2 restored to the legacy leave mask); the module asserts each size against these constants (tests/host).
+.set AI_SIM_EFFECT_BACKUP_BYTES, 0x558
 _kernel_malloc_ewram_array gAiSimEffectBackup, AI_SIM_EFFECT_BACKUP_BYTES

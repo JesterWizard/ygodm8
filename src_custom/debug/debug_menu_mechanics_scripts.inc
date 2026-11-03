@@ -276,3 +276,31 @@ static const u8 sShot_Title_PG29WeaponChange[] APPEND_RODATA = "PG29 Weapon Chan
 static const u8 sShot_Title_PG29WeaponChangeDecline[] APPEND_RODATA = "PG29 Weapon Change: decline the Standby prompt (No)";
 
 static const u8 sShot_Title_PG29WeaponChangeAi[] APPEND_RODATA = "PG29 Weapon Change: the AI's Standby swaps its lowest-column Warrior or Machine";
+
+static const u8 sShot_Title_PG30TornadoWall[] APPEND_RODATA = "PG30 Tornado Wall: Umi on the field, the AI's Blue-Eyes attacks you (no LP loss)";
+static const u8 sShot_Title_PG30TornadoWallControl[] APPEND_RODATA = "PG30 Tornado Wall control: no Wall, the AI's Blue-Eyes attack costs 3000 LP";
+static const u8 sShot_Title_PG30TornadoWallUmiLeaves[] APPEND_RODATA = "PG30 Tornado Wall: Forest replaces the Umi field, the Wall is destroyed";
+static const u8 sShot_Title_PG30MoraleBoost[] APPEND_RODATA = "PG30 Morale Boost: equip Bubble Blaster (+1000), then MST it (-1000)";
+static const u8 sShot_Title_PG30CoffinSellerAiMonster[] APPEND_RODATA = "PG30 Coffin Seller: the AI's Kuriboh is destroyed; the AI takes 300";
+static const u8 sShot_Title_PG30CoffinSellerOwnMonster[] APPEND_RODATA = "PG30 Coffin Seller: your Set Gaia goes to your Graveyard (no change)";
+static const u8 sShot_Title_PG30CharmOfShabti[] APPEND_RODATA = "PG30 Charm of Shabti: discard it, your Gravekeeper's Vassal is protected from battle";
+
+static const u8 sShot_Title_PG30TornadoWallNoUmi[] APPEND_RODATA = "PG30 Tornado Wall with no Umi: the Wall is destroyed at the first scan";
+
+static const u8 sShot_Title_PG30MoraleBoostSet[] APPEND_RODATA = "PG30 Morale Boost: Set Bubble Blaster equips Bubbleman (+1000)";
+
+static const u8 sShot_Title_PG30MoraleBoostGladius[] APPEND_RODATA = "PG30 Morale Boost: Set Battle Gladius equips Andal (+1000 LP)";
+
+static const u8 sShot_Title_PG30EquipOnly[] APPEND_RODATA = "PG30 equip check: Set Bubble Blaster on Bubbleman, no Morale Boost";
+
+static const u8 sShot_Title_PG30MoraleBoostAi[] APPEND_RODATA = "PG30 Morale Boost: the AI equips Bubble Blaster (+1000 for the AI)";
+
+static const u8 sShot_Title_PG30MoraleBoostGladiusHand[] APPEND_RODATA = "PG30 Morale Boost: Battle Gladius from hand equips Andal (+1000)";
+
+static const u8 sShot_Title_PG30MoraleBoostGladiusLeave[] APPEND_RODATA = "PG30 Morale Boost: Gladius equips (+1000), Dark Hole kills Andal (-1000)";
+
+static const u8 sShot_Title_PG30MoraleBoostGladiusKill[] APPEND_RODATA = "PG30 Morale Boost: the AI kills the equipped Andal (-1000)";
+
+static const u8 sShot_Title_PG30CoffinSellerControl[] APPEND_RODATA = "PG30 control: Coffin Seller board without the Coffin Seller";
+
+static const u8 sShot_Title_PG30CharmAiHand[] APPEND_RODATA = "PG30 Charm of Shabti: the AI holds it and does not use it (legacy)";

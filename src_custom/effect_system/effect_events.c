@@ -32,7 +32,6 @@
 #include "parallel_world_fusion.h"
 #include "second_coin_toss.h"
 #include "supreme_kings_castle.h"
-#include "tornado_wall.h"
 #include "destined_rivals.h"
 #include "meteorain.h"
 #include "harpies_feather_storm.h"
@@ -42,7 +41,6 @@
 #include "amazoness_scouts.h"
 #include "el_shaddoll_wendigo.h"
 #include "babycerasaurus.h"
-#include "charm_of_shabti.h"
 #include "colossal_fighter.h"
 #include "gravekeepers_nobleman.h"
 #include "morphtronic_cameran.h"
@@ -97,7 +95,6 @@ static void EffectEvent_OnFieldChangeHandler(const struct EffectEvent *ev)
     return;
 
   Duel_CheckRivalryOfWarlordsAfterFieldChange();
-  TornadoWall_CheckAfterFieldChange();
 }
 
 void EffectEvent_EnsureInit(void)
@@ -389,6 +386,31 @@ void EffectEvent_AttackResolved(struct DuelCard *defender)
   if (!gHideEffectText && defender != NULL)
     EmitAttackedEvent(defender, EFFECT_EVENT_ATTACK_AFTER_DAMAGE);
   EffectAtkScale_EndBattle();
+}
+
+static void EmitEquipEvent(u8 eventId, u16 cardId, struct DuelCard *zone, u8 fixedDuelist)
+{
+  struct EffectEvent ev;
+
+  ev.type = eventId;
+  ev.cardId = cardId;
+  ev.fixedRow = 0xFF;
+  ev.col = 0xFF;
+  ev.controller = fixedDuelist;
+  ev.flags = 0;
+  ev.param = 0;
+  ev.zone = zone;
+  EffectEvent_Emit(&ev);
+}
+
+void EffectEvent_EmitEquip(u16 cardId, struct DuelCard *zone, u8 fixedDuelist)
+{
+  EmitEquipEvent(EFFECT_EVENT_ON_EQUIP, cardId, zone, fixedDuelist);
+}
+
+void EffectEvent_EmitEquipLeave(u16 cardId, struct DuelCard *zone, u8 fixedDuelist)
+{
+  EmitEquipEvent(EFFECT_EVENT_ON_EQUIP_LEAVE, cardId, zone, fixedDuelist);
 }
 
 void EffectEvent_EmitCardActivate(u16 cardId, struct DuelCard *zone, u8 activateFlags)
@@ -741,7 +763,6 @@ void EffectEvent_OnTurnBoundary(void)
   ElShaddollWinda_ClearTurnState();
   AmazonessScouts_ClearTurnState();
   ElShaddollWendigo_ClearTurnMarks();
-  CharmOfShabti_ClearOnTurnBoundary();
   DestinedRivals_ClearExhaustedOnTurnBoundary();
   Meteorain_ClearOnTurnBoundary();
   HarpiesFeatherStorm_ClearAtTurnBoundary();

@@ -5,6 +5,7 @@
 #include "duel_helpers.h"
 #include "effect.h"
 #include "effect_events.h"
+#include "effect_global_rules.h"
 #include "card.h"
 #include "elemental_hero_flash.h"
 #include "graveyard_effects.h"
@@ -26,7 +27,6 @@
 #include "amazoness_empress.h"
 #include "ancient_gear_golem.h"
 #include "amazoness_trainee.h"
-#include "charm_of_shabti.h"
 #include "el_shaddoll_apkallone.h"
 #include "el_shaddoll_wendigo.h"
 #include "el_shaddoll_construct.h"
@@ -64,7 +64,6 @@
 #include "berserker_soul.h"
 #include "chicken_game.h"
 #include "clock_tower_prison.h"
-#include "tornado_wall.h"
 #include "arcana_force_xiv_temperance.h"
 #include "h_heated_heart.h"
 #include "elemental_hero_plasma_vice.h"
@@ -471,8 +470,6 @@ void CheckGraveyardAndLoserFlags__Replacement(void) {
       sActionData.flags &= (u8)~FLAG_GRAVEYARD_PLAYER;
     } else if (Substitoad_PreventsBattleDestroy(zone)) {
       sActionData.flags &= (u8)~FLAG_GRAVEYARD_PLAYER;
-    } else if (CharmOfShabti_PreventsBattleDestroy(zone)) {
-      sActionData.flags &= (u8)~FLAG_GRAVEYARD_PLAYER;
     } else if (MorphtronicBoarden_PreventsBattleDestroy(zone)) {
       sActionData.flags &= (u8)~FLAG_GRAVEYARD_PLAYER;
     } else if (AromageJasmine_PreventsBattleDestroy(zone)) {
@@ -513,8 +510,6 @@ void CheckGraveyardAndLoserFlags__Replacement(void) {
     } else if (ElShaddollWendigo_PreventsBattleDestroy(zone)) {
       sActionData.flags &= (u8)~FLAG_GRAVEYARD_OPPONENT;
     } else if (Substitoad_PreventsBattleDestroy(zone)) {
-      sActionData.flags &= (u8)~FLAG_GRAVEYARD_OPPONENT;
-    } else if (CharmOfShabti_PreventsBattleDestroy(zone)) {
       sActionData.flags &= (u8)~FLAG_GRAVEYARD_OPPONENT;
     } else if (MorphtronicBoarden_PreventsBattleDestroy(zone)) {
       sActionData.flags &= (u8)~FLAG_GRAVEYARD_OPPONENT;
@@ -575,7 +570,7 @@ void CheckGraveyardAndLoserFlags__Replacement(void) {
     if (playerDmg > 0) {
       if (ChickenGame_ShouldBlockBattleDamage(DUEL_PLAYER)
           || ClockTowerPrison_ShouldBlockBattleDamage(DUEL_PLAYER)
-          || TornadoWall_ShouldBlockBattleDamage(DUEL_PLAYER)
+          || Effect_ControllerTakesNoBattleDamage(DUEL_PLAYER)
           || ArcanaForceXivTemperance_ShouldBlockBattleDamage(DUEL_PLAYER)) {
         gDuelLifePoints[DUEL_PLAYER] = gUnk2023EA0.unk0[0].initialLifePoints;
         gUnk2023EA0.unk0[0].lifePointsAfterDamage = gDuelLifePoints[DUEL_PLAYER];
@@ -590,7 +585,7 @@ void CheckGraveyardAndLoserFlags__Replacement(void) {
     if (opponentDmg > 0) {
       if (ChickenGame_ShouldBlockBattleDamage(DUEL_OPPONENT)
           || ClockTowerPrison_ShouldBlockBattleDamage(DUEL_OPPONENT)
-          || TornadoWall_ShouldBlockBattleDamage(DUEL_OPPONENT)
+          || Effect_ControllerTakesNoBattleDamage(DUEL_OPPONENT)
           || ArcanaForceXivTemperance_ShouldBlockBattleDamage(DUEL_OPPONENT)) {
         gDuelLifePoints[DUEL_OPPONENT] = gUnk2023EA0.unk0[1].initialLifePoints;
         gUnk2023EA0.unk0[1].lifePointsAfterDamage = gDuelLifePoints[DUEL_OPPONENT];

@@ -92,6 +92,9 @@ enum EffectRule {
 /* PG24 Berserk Gorilla: self; the controller must attack with this monster when it can. The player's End Turn is refused while
  * it can still attack (BMenuMain*, duel_opponent_hand_scroll_hooks.c), and the AI attacks with it first (ai_hooks.c). */
 #define EFFECT_RULE_MUST_ATTACK ((u64)1 << 31)
+/* PG30 Tornado Wall: the controller of a face-up card with this flag takes no battle damage (its own side: the monster and
+ * backrow rows of the duelist, Effect_ControllerTakesNoBattleDamage in effect_global_rules.c). A global flag: a Trap (no grant). */
+#define EFFECT_RULE_NO_BATTLE_DAMAGE_TO_CONTROLLER ((u64)1 << 32)
 
 /* "while" conditions (manifest "while" key, any scripts entry). sEffectWhileConds (generated, effect_registry.inc) holds
  * one struct EffectWhileCond per distinct condition; index 0 is EFFECT_WHILE_ALWAYS. Evaluated by Effect_WhileHolds.
@@ -107,6 +110,7 @@ enum {
   EFFECT_WHILE_OPP_TURN,
   EFFECT_WHILE_NO_OTHER_OWN_TYPE, /* PG24: param = TYPE_*; no other face-up monster of the owner's side has that type */
   EFFECT_WHILE_SUMMONED_OR_FLIPPED_THIS_TURN, /* PG24: the owner was Summoned or flipped face-up this turn (effect_global_rules.c) */
+  EFFECT_WHILE_UMI_ON_FIELD, /* PG30 (Tornado Wall): Umi is on the field (the legacy FieldHasUmi test). param 1 = negated (not on the field) */
 };
 
 struct EffectWhileCond {

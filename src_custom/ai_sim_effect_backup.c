@@ -58,7 +58,6 @@ extern u16 gDmPendingCardId;
 extern u8 gDmPendingController;
 extern u8 gBrionacBounceRemaining;
 extern u8 gArcanaXvMarkOpt;
-extern u8 gCharmProtectMask;
 extern u8 gGungnirDestroyRemaining;
 extern u8 gCyberSlashPendingController;
 extern u16 gCyberSlashPendingCardId;
@@ -174,6 +173,8 @@ extern u8 gEffectBattlePhaseEnded;         /* effect_battle_phase.c (SK_END_BATT
 extern u64 gEffectTimedRuleLocks;          /* effect_timed_locks.c (SK_TIMED_LOCK, PG21) */
 extern u8 gEffectMonsterLocks[];           /* struct EffectMonsterLock[2][MAX_ZONES_IN_ROW], effect_bind.c (PG23) */
 extern u8 gEffectBattleKillCardIds[4];     /* PG28: Vampire Baby's remembered battle kills, effect_battle_phase.c */
+extern u64 gEffectTimedGrantRules[2];      /* PG30: SK_TIMED_GRANT masks per duelist, effect_timed_grants.c */
+extern u8 gEffectTimedGrantFilter[2];      /* PG30: SK_TIMED_GRANT filter index per duelist */
 
 #define AI_SIM_SIZE_ZONE_COUNTERS          0xA
 #define AI_SIM_SIZE_BINDINGS               0xA0
@@ -230,7 +231,6 @@ extern u8 gEffectBattleKillCardIds[4];     /* PG28: Vampire Baby's remembered ba
 #define AI_SIM_SIZE_DM_PENDING_CONTROLLER      0x1
 #define AI_SIM_SIZE_BRIONAC_BOUNCE             0x1
 #define AI_SIM_SIZE_ARCANA_XV_MARK_OPT         0x1
-#define AI_SIM_SIZE_CHARM_PROTECT_MASK         0x1
 #define AI_SIM_SIZE_GUNGNIR_DESTROY            0x1
 #define AI_SIM_SIZE_CYBER_SLASH_CONTROLLER     0x1
 #define AI_SIM_SIZE_CYBER_SLASH_CARD_ID        0x2
@@ -339,6 +339,8 @@ extern u8 gEffectBattleKillCardIds[4];     /* PG28: Vampire Baby's remembered ba
 #define AI_SIM_SIZE_TIMED_RULE_LOCKS 0x8
 #define AI_SIM_SIZE_MONSTER_LOCKS 0xA0
 #define AI_SIM_SIZE_BATTLE_KILL_CARD_IDS 0x4
+#define AI_SIM_SIZE_TIMED_GRANT_RULES 0x10
+#define AI_SIM_SIZE_TIMED_GRANT_FILTER 0x2
 
 static u8 *AiSimEffectBackupOut(u8 *cursor, const void *table, u32 size)
 {
@@ -419,7 +421,6 @@ void AiSimEffectBackup_Save(void)
   b = AiSimEffectBackupOut(b, &gDmPendingController, AI_SIM_SIZE_DM_PENDING_CONTROLLER);
   b = AiSimEffectBackupOut(b, &gBrionacBounceRemaining, AI_SIM_SIZE_BRIONAC_BOUNCE);
   b = AiSimEffectBackupOut(b, &gArcanaXvMarkOpt, AI_SIM_SIZE_ARCANA_XV_MARK_OPT);
-  b = AiSimEffectBackupOut(b, &gCharmProtectMask, AI_SIM_SIZE_CHARM_PROTECT_MASK);
   b = AiSimEffectBackupOut(b, &gGungnirDestroyRemaining, AI_SIM_SIZE_GUNGNIR_DESTROY);
   b = AiSimEffectBackupOut(b, &gCyberSlashPendingController, AI_SIM_SIZE_CYBER_SLASH_CONTROLLER);
   b = AiSimEffectBackupOut(b, &gCyberSlashPendingCardId, AI_SIM_SIZE_CYBER_SLASH_CARD_ID);
@@ -528,6 +529,8 @@ void AiSimEffectBackup_Save(void)
   b = AiSimEffectBackupOut(b, &gEffectTimedRuleLocks, AI_SIM_SIZE_TIMED_RULE_LOCKS);
   b = AiSimEffectBackupOut(b, gEffectMonsterLocks, AI_SIM_SIZE_MONSTER_LOCKS);
   b = AiSimEffectBackupOut(b, gEffectBattleKillCardIds, AI_SIM_SIZE_BATTLE_KILL_CARD_IDS);
+  b = AiSimEffectBackupOut(b, gEffectTimedGrantRules, AI_SIM_SIZE_TIMED_GRANT_RULES);
+  b = AiSimEffectBackupOut(b, gEffectTimedGrantFilter, AI_SIM_SIZE_TIMED_GRANT_FILTER);
 }
 
 void AiSimEffectBackup_Restore(void)
@@ -589,7 +592,6 @@ void AiSimEffectBackup_Restore(void)
   b = AiSimEffectBackupIn(b, &gDmPendingController, AI_SIM_SIZE_DM_PENDING_CONTROLLER);
   b = AiSimEffectBackupIn(b, &gBrionacBounceRemaining, AI_SIM_SIZE_BRIONAC_BOUNCE);
   b = AiSimEffectBackupIn(b, &gArcanaXvMarkOpt, AI_SIM_SIZE_ARCANA_XV_MARK_OPT);
-  b = AiSimEffectBackupIn(b, &gCharmProtectMask, AI_SIM_SIZE_CHARM_PROTECT_MASK);
   b = AiSimEffectBackupIn(b, &gGungnirDestroyRemaining, AI_SIM_SIZE_GUNGNIR_DESTROY);
   b = AiSimEffectBackupIn(b, &gCyberSlashPendingController, AI_SIM_SIZE_CYBER_SLASH_CONTROLLER);
   b = AiSimEffectBackupIn(b, &gCyberSlashPendingCardId, AI_SIM_SIZE_CYBER_SLASH_CARD_ID);
@@ -698,4 +700,6 @@ void AiSimEffectBackup_Restore(void)
   b = AiSimEffectBackupIn(b, &gEffectTimedRuleLocks, AI_SIM_SIZE_TIMED_RULE_LOCKS);
   b = AiSimEffectBackupIn(b, gEffectMonsterLocks, AI_SIM_SIZE_MONSTER_LOCKS);
   b = AiSimEffectBackupIn(b, gEffectBattleKillCardIds, AI_SIM_SIZE_BATTLE_KILL_CARD_IDS);
+  b = AiSimEffectBackupIn(b, gEffectTimedGrantRules, AI_SIM_SIZE_TIMED_GRANT_RULES);
+  b = AiSimEffectBackupIn(b, gEffectTimedGrantFilter, AI_SIM_SIZE_TIMED_GRANT_FILTER);
 }

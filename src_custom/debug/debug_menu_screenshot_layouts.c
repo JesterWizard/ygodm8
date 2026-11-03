@@ -5227,3 +5227,447 @@ const struct TimedDuelLayout sScreenshotLayout_PG29WeaponChangeAi APPEND_RODATA 
   { CARD_NONE, CARD_NONE, CARD_NONE },
   { CARD_NONE, CARD_NONE, CARD_NONE },
 };
+
+/* PG30 Tornado Wall (layout 198). FIELD_UMI. Your Set Tornado Wall; the AI's Blue-Eyes (ATK 3000) face-up on its row. Turn 1 is yours: End Turn. The AI's turn starts: the Wall activates (Umi on the field); its Blue-Eyes attacks you directly. Expect: no LP loss. */
+const struct TimedDuelLayout sScreenshotLayout_PG30TornadoWall APPEND_RODATA = {
+  {
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_ATK(BLUE_EYES_WHITE_DRAGON), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_SET(TORNADO_WALL), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_UMI,
+  999,
+  0,
+  CARD_NONE,
+  { CARD_NONE, CARD_NONE, CARD_NONE },
+  { CARD_NONE, CARD_NONE, CARD_NONE },
+};
+
+/* PG30 Tornado Wall control (layout 199). Same board as 198 with no Wall. Expect: the AI's Blue-Eyes attack takes 3000 from your 8000 LP. */
+const struct TimedDuelLayout sScreenshotLayout_PG30TornadoWallControl APPEND_RODATA = {
+  {
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_ATK(BLUE_EYES_WHITE_DRAGON), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_UMI,
+  999,
+  0,
+  CARD_NONE,
+  { CARD_NONE, CARD_NONE, CARD_NONE },
+  { CARD_NONE, CARD_NONE, CARD_NONE },
+};
+
+/* PG30 Tornado Wall, Umi leaves the field (layout 200). FIELD_UMI; a face-up Tornado Wall in your backrow; the AI's Blue-Eyes on its row.
+ * Your hand: Forest (a Field Spell that sets the field to Forest and goes to the Graveyard). Umi leaves the field when the field
+ * changes (gDuel.field is not reset by the Umi card leaving: legacy FieldHasUmi reads the field). Expect: the Wall is destroyed. */
+const struct TimedDuelLayout sScreenshotLayout_PG30TornadoWallUmiLeaves APPEND_RODATA = {
+  {
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_ATK(BLUE_EYES_WHITE_DRAGON), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_FACEUP(TORNADO_WALL), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_FACEUP(FOREST), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_UMI,
+  999,
+  0,
+  CARD_NONE,
+  { CARD_NONE, CARD_NONE, CARD_NONE },
+  { CARD_NONE, CARD_NONE, CARD_NONE },
+};
+
+/* PG30 Morale Boost (layout 201). Your face-up Morale Boost; your Elemental HERO Bubbleman (ATK, row 2). Your hand: Bubble Blaster (Equip Spell) and Mystical Space Typhoon. Equip Bubble Blaster to Bubbleman: +1000 LP (9000). Then MST on Bubble Blaster: the Equip leaves, -1000 LP (8000). */
+const struct TimedDuelLayout sScreenshotLayout_PG30MoraleBoost APPEND_RODATA = {
+  {
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_ATK(ELEMENTAL_HERO_BUBBLEMAN), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_FACEUP(MORALE_BOOST), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_FACEUP(BUBBLE_BLASTER), TD_FACEUP(MYSTICAL_SPACE_TYPHOON), TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  999,
+  0,
+  CARD_NONE,
+  { CARD_NONE, CARD_NONE, CARD_NONE },
+  { CARD_NONE, CARD_NONE, CARD_NONE },
+};
+
+/* PG30 Coffin Seller, the AI's monster (layout 202). Your Set Coffin Seller; your Blue-Eyes (row 2); the AI's Set Defense Kuriboh. Turn 1 is yours: End Turn. On your next turn, Blue-Eyes attacks the Kuriboh: it is destroyed (no battle damage) and goes to the AI's Graveyard: Coffin Seller inflicts 300 to the AI. Expect AI LP 7700. Coffin Seller is DEFERRED: this layout now runs the legacy trap (trap_effects/coffin_seller.c), not the PG30 row. */
+const struct TimedDuelLayout sScreenshotLayout_PG30CoffinSellerAiMonster APPEND_RODATA = {
+  {
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_SET_DEF(KURIBOH), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_ATK(BLUE_EYES_WHITE_DRAGON), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_SET(COFFIN_SELLER), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  999,
+  0,
+  CARD_NONE,
+  { CARD_NONE, CARD_NONE, CARD_NONE },
+  { CARD_NONE, CARD_NONE, CARD_NONE },
+};
+
+/* PG30 Coffin Seller, your monster (layout 203). Your Set Coffin Seller; your Set Defense Gaia the Fierce Knight (DEF 2100, row 2); the AI's Blue-Eyes (3000). The AI's turn: the Blue-Eyes attacks your Set Gaia: Gaia goes to YOUR Graveyard, no battle damage. Expect: LP 8000 / 8000, no Coffin Seller damage. Coffin Seller is DEFERRED: this layout now runs the legacy trap (trap_effects/coffin_seller.c), not the PG30 row. */
+const struct TimedDuelLayout sScreenshotLayout_PG30CoffinSellerOwnMonster APPEND_RODATA = {
+  {
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_ATK(BLUE_EYES_WHITE_DRAGON), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_SET_DEF(GAIA_THE_FIERCE_KNIGHT), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_SET(COFFIN_SELLER), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  999,
+  0,
+  CARD_NONE,
+  { CARD_NONE, CARD_NONE, CARD_NONE },
+  { CARD_NONE, CARD_NONE, CARD_NONE },
+};
+
+/* PG30 Charm of Shabti (layout 204). Your hand: Charm of Shabti. Your face-up Gravekeeper's Vassal (row 2); the AI's Blue-Eyes (ATK 3000, row 1). Discard the Charm in your Main Phase: until the End Phase your Gravekeeper's monsters cannot be destroyed by battle. */
+const struct TimedDuelLayout sScreenshotLayout_PG30CharmOfShabti APPEND_RODATA = {
+  {
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_ATK(BLUE_EYES_WHITE_DRAGON), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_ATK(GRAVEKEEPERS_VASSAL), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_FACEUP(CHARM_OF_SHABTI), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  999,
+  0,
+  CARD_NONE,
+  { CARD_NONE, CARD_NONE, CARD_NONE },
+  { CARD_NONE, CARD_NONE, CARD_NONE },
+};
+
+/* PG30 Tornado Wall, no Umi anywhere (layout 205). FIELD_NONE; your face-up Wall in the backrow; the Wall's PERMANENT destroy row must fire at the first scan (Umi is off the field). */
+const struct TimedDuelLayout sScreenshotLayout_PG30TornadoWallNoUmi APPEND_RODATA = {
+  {
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_FACEUP(TORNADO_WALL), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  999,
+  0,
+  CARD_NONE,
+  { CARD_NONE, CARD_NONE, CARD_NONE },
+  { CARD_NONE, CARD_NONE, CARD_NONE },
+};
+
+/* PG30 Morale Boost, Set equip (layout 206). Your face-up Morale Boost and your Set Bubble Blaster (backrow); your Bubbleman (row 2). Activate the Set Bubble Blaster on the backrow: equip Bubbleman, +1000 LP (9000). */
+const struct TimedDuelLayout sScreenshotLayout_PG30MoraleBoostSet APPEND_RODATA = {
+  {
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_ATK(ELEMENTAL_HERO_BUBBLEMAN), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_FACEUP(MORALE_BOOST), TD_SET(BUBBLE_BLASTER), TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  999,
+  0,
+  CARD_NONE,
+  { CARD_NONE, CARD_NONE, CARD_NONE },
+  { CARD_NONE, CARD_NONE, CARD_NONE },
+};
+
+/* PG30 Morale Boost, Gladius check (layout 207). Your face-up Morale Boost and Set Battle Gladius (backrow); your Gladiator Beast Andal (row 2). Used to check that an Equip Spell is reachable (the Gladius pilot). */
+const struct TimedDuelLayout sScreenshotLayout_PG30MoraleBoostGladius APPEND_RODATA = {
+  {
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_ATK(GLADIATOR_BEAST_ANDAL), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_FACEUP(MORALE_BOOST), TD_SET(GLADIATOR_BEASTS_BATTLE_GLADIUS), TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  999,
+  0,
+  CARD_NONE,
+  { CARD_NONE, CARD_NONE, CARD_NONE },
+  { CARD_NONE, CARD_NONE, CARD_NONE },
+};
+
+/* PG30 equip check without Morale Boost (layout 208): your Bubbleman (row 2) and a Set Bubble Blaster (backrow). Checks that the Equip Spell's activation reaches its target picker. */
+const struct TimedDuelLayout sScreenshotLayout_PG30EquipOnly APPEND_RODATA = {
+  {
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_ATK(ELEMENTAL_HERO_BUBBLEMAN), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_EMPTY, TD_SET(BUBBLE_BLASTER), TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  999,
+  0,
+  CARD_NONE,
+  { CARD_NONE, CARD_NONE, CARD_NONE },
+  { CARD_NONE, CARD_NONE, CARD_NONE },
+};
+
+/* PG30 Morale Boost, the AI's equip (layout 209). The AI's face-up Morale Boost (its backrow) and its Bubbleman (its row); the AI holds Bubble Blaster. Your turn: End Turn. On the AI's turn it equips Bubble Blaster: the AI's controller gains 1000 (9000). */
+const struct TimedDuelLayout sScreenshotLayout_PG30MoraleBoostAi APPEND_RODATA = {
+  {
+      { TD_FACEUP(MORALE_BOOST), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_ATK(ELEMENTAL_HERO_BUBBLEMAN), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_FACEUP(BUBBLE_BLASTER), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  999,
+  0,
+  CARD_NONE,
+  { CARD_NONE, CARD_NONE, CARD_NONE },
+  { CARD_NONE, CARD_NONE, CARD_NONE },
+};
+
+/* PG30 Morale Boost, Battle Gladius from hand (layout 210). Your face-up Morale Boost (backrow); your Gladiator Beast Andal (ATK, row 2); Battle Gladius set in your hand (the screenshot-harness layout 38 set-up). Activating it and picking Andal: +1000 LP (9000). */
+const struct TimedDuelLayout sScreenshotLayout_PG30MoraleBoostGladiusHand APPEND_RODATA = {
+  {
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_ATK(GLADIATOR_BEAST_ANDAL), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_FACEUP(MORALE_BOOST), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_SET(GLADIATOR_BEASTS_BATTLE_GLADIUS), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  999,
+  0,
+  CARD_NONE,
+  { CARD_NONE, CARD_NONE, CARD_NONE },
+  { CARD_NONE, CARD_NONE, CARD_NONE },
+};
+
+/* PG30 Morale Boost, the Equip leaves (layout 211). As layout 210, plus Dark Hole in your hand (hand: Dark Hole, Gladius). Gladius equips Andal (+1000, 9000); then Dark Hole destroys Andal: the equip ends and the Gladius leaves the field (-1000, 8000). */
+const struct TimedDuelLayout sScreenshotLayout_PG30MoraleBoostGladiusLeave APPEND_RODATA = {
+  {
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_ATK(GLADIATOR_BEAST_ANDAL), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_FACEUP(MORALE_BOOST), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_SET(GLADIATOR_BEASTS_BATTLE_GLADIUS), TD_SET(DARK_HOLE), TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  999,
+  0,
+  CARD_NONE,
+  { CARD_NONE, CARD_NONE, CARD_NONE },
+  { CARD_NONE, CARD_NONE, CARD_NONE },
+};
+
+/* PG30 Morale Boost, the equipped monster dies (layout 212). As layout 210: Battle Gladius from hand equips your Andal (+1000). Your turn ends; the AI's Blue-Eyes (ATK 3000, its row) attacks Andal (2400 with the Gladius) and destroys it: the Equip ends and the Gladius leaves (-1000). Battle damage to you is 600. */
+const struct TimedDuelLayout sScreenshotLayout_PG30MoraleBoostGladiusKill APPEND_RODATA = {
+  {
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_ATK(BLUE_EYES_WHITE_DRAGON), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_ATK(GLADIATOR_BEAST_ANDAL), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_FACEUP(MORALE_BOOST), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_SET(GLADIATOR_BEASTS_BATTLE_GLADIUS), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  999,
+  0,
+  CARD_NONE,
+  { CARD_NONE, CARD_NONE, CARD_NONE },
+  { CARD_NONE, CARD_NONE, CARD_NONE },
+};
+
+/* PG30 Coffin Seller control (layout 213): the board of layout 203 with no Coffin Seller. The AI's turn only. Used to check whether the AI's Blue-Eyes dies by itself on the AI's turn. Coffin Seller is DEFERRED: this layout now runs the legacy trap (trap_effects/coffin_seller.c), not the PG30 row. */
+const struct TimedDuelLayout sScreenshotLayout_PG30CoffinSellerControl APPEND_RODATA = {
+  {
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_ATK(BLUE_EYES_WHITE_DRAGON), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_SET_DEF(GAIA_THE_FIERCE_KNIGHT), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  999,
+  0,
+  CARD_NONE,
+  { CARD_NONE, CARD_NONE, CARD_NONE },
+  { CARD_NONE, CARD_NONE, CARD_NONE },
+};
+
+/* PG30 Charm of Shabti, the AI's hand (layout 215). The AI holds Charm of Shabti and has a Gravekeeper's Vassal (its row 1). Legacy: the AI never used the card. Expect: the Charm stays in the AI's hand through its turn (no grant for the AI). */
+const struct TimedDuelLayout sScreenshotLayout_PG30CharmAiHand APPEND_RODATA = {
+  {
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_ATK(GRAVEKEEPERS_VASSAL), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_FACEUP(CHARM_OF_SHABTI), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  999,
+  0,
+  CARD_NONE,
+  { CARD_NONE, CARD_NONE, CARD_NONE },
+  { CARD_NONE, CARD_NONE, CARD_NONE },
+};

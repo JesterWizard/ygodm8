@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `793` effects
+- `790` effects
 
 ## Tally
 
@@ -233,7 +233,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `spell_effects` | `Mirage Of Nightmare` | `src_custom/spell_effects/mirage_of_nightmare.c` |
 | `activated_effects` | `Mirror Force Dragon` | `src_custom/activated_effects/mirror_force_dragon.c` |
 | `activated_effects` | `Moisture Creature` | `src_custom/activated_effects/moisture_creature.c` |
-| `spell_effects` | `Morale Boost` | `src_custom/spell_effects/morale_boost.c` |
 | `activated_effects` | `Mucus Yolk` | `src_custom/activated_effects/mucus_yolk.c` |
 | `spell_effects` | `Necrovalley` | `src_custom/spell_effects/necrovalley.c` |
 | `activated_effects` | `Neo Blue Eyes Ultimate Dragon` | `src_custom/activated_effects/neo_blue_eyes_ultimate_dragon.c` |
@@ -264,7 +263,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `permanent_effects` | `Thunder Dragon Colossus` | `src_custom/permanent_effects/thunder_dragon_colossus.c` |
 | `activated_effects` | `Timaeus The Knight Of Destiny` | `src_custom/activated_effects/timaeus_the_knight_of_destiny.c` |
 | `activated_effects` | `Time Magic Hammer` | `src_custom/activated_effects/time_magic_hammer.c` |
-| `trap_effects` | `Tornado Wall` | `src_custom/trap_effects/tornado_wall.c` |
 | `trap_effects` | `Tyrant Wing` | `src_custom/trap_effects/tyrant_wing.c` |
 | `activated_effects` | `Tyrant Burst Dragon` | `src_custom/activated_effects/tyrant_burst_dragon.c` |
 | `activated_effects` | `Ultimate Conductor Tyranno` | `src_custom/activated_effects/ultimate_conductor_tyranno.c` |
@@ -699,7 +697,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Atlantean Dragoons` | `src_custom/activated_effects/atlantean_dragoons.c` |
 | `activated_effects` | `Atlantean Heavy Infantry` | `src_custom/activated_effects/atlantean_heavy_infantry.c` |
 | `activated_effects` | `Beast King Barbaros` | `src_custom/activated_effects/beast_king_barbaros.c` |
-| `activated_effects` | `Charm Of Shabti` | `src_custom/activated_effects/charm_of_shabti.c` |
 | `activated_effects` | `Ash Blossom And Joyous Spring` | `src_custom/activated_effects/ash_blossom_and_joyous_spring.c` |
 | `spell_effects` | `Forbidden Chalice` | `src_custom/spell_effects/forbidden_chalice.c` |
 | `spell_effects` | `Forbidden Dress` | `src_custom/spell_effects/forbidden_dress.c` |

@@ -401,9 +401,6 @@
     case MONSTER_REBORN:
       EffectMonsterReborn();
       return;
-    case MORALE_BOOST:
-      EffectMORALE_BOOST();
-      return;
     case MORAY_OF_GREED:
       EffectMORAY_OF_GREED();
       return;

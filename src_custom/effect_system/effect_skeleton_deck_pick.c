@@ -106,6 +106,8 @@ static u8 PickDeckIndexExcluding(u8 turnDuelist, const u8 *exclude, u8 excludeCo
   u8 menuCount;
   u8 savedDeckMenu[sizeof(gDeckMenu)];
   u8 deckIndex;
+  u16 chosenId;
+  u8 i;
 
   DECKMENU_SAVE();
 
@@ -128,9 +130,19 @@ static u8 PickDeckIndexExcluding(u8 turnDuelist, const u8 *exclude, u8 excludeCo
     return 0xFF;
   }
 
-  deckIndex = deckIndexMap[gDeckMenu.currentPos];
+  /* PG30: the menu is shown sorted, so currentPos is a displayed position, not an index into deckIndexMap (Deck order). The chosen
+   * entry is read by its card id (gDeckMenu.cards at currentPos, before the menu is restored) and mapped to the first undrawn Deck
+   * card with that id, as the PG29 picker does (effect_skeleton_deck_top.c PickDeckTopIndex). */
+  chosenId = gDeckMenu.cards[gDeckMenu.currentPos];
   DECKMENU_RESTORE();
   DeckMenu_EndDuelTrunkView();
+  deckIndex = 0xFF;
+  for (i = 0; i < menuCount; i++) {
+    if (gDuelDecks[FixedOfTurn(turnDuelist)].cards[deckIndexMap[i]] == chosenId) {
+      deckIndex = deckIndexMap[i];
+      break;
+    }
+  }
   return deckIndex;
 }
 

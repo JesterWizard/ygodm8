@@ -573,8 +573,6 @@ unsigned char CanActivateATLANTEAN_HEAVY_INFANTRY(void);
 void ActivateATLANTEAN_HEAVY_INFANTRYEffect(void);
 unsigned char CanActivateBEAST_KING_BARBAROS(void);
 void ActivateBEAST_KING_BARBAROSEffect(void);
-unsigned char CanActivateCHARM_OF_SHABTI(void);
-void ActivateCHARM_OF_SHABTIEffect(void);
 unsigned char CanActivateASH_BLOSSOM_AND_JOYOUS_SPRING(void);
 void ActivateASH_BLOSSOM_AND_JOYOUS_SPRINGEffect(void);
 unsigned char CanActivateCLEAR_VICE_DRAGON(void);
@@ -2464,10 +2462,6 @@ FAILED:
   }
   if (gMonEffect.id == BEAST_KING_BARBAROS) {
     ActivateBEAST_KING_BARBAROSEffect();
-    return;
-  }
-  if (gMonEffect.id == CHARM_OF_SHABTI) {
-    ActivateCHARM_OF_SHABTIEffect();
     return;
   }
   if (gMonEffect.id == ASH_BLOSSOM_AND_JOYOUS_SPRING) {

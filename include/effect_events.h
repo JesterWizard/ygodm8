@@ -64,6 +64,12 @@ enum EffectEventId {
    * controller = the turn duelist (fixed); cardId CARD_NONE, zone NULL. Not emitted in the AI simulation. Appended after ON_BATTLED:
    * never insert it before another event. */
   EFFECT_EVENT_ON_END_OF_BATTLE_PHASE,
+  /* PG30 (Morale Boost): an Equip Spell was registered on its monster (RegisterDynamicEquip, dynamic_equip.c; the skeleton SK_EQUIP and
+   * the legacy equips both reach it): controller = the Spell's controller (fixed); cardId = the Spell; zone = its Spell zone. Emitted
+   * for a Trap that equips too (Tyrant Wing); the trigger's guard takes Spells only. Appended after ON_END_OF_BATTLE_PHASE. */
+  EFFECT_EVENT_ON_EQUIP,
+  /* PG30: an Equip Spell left its monster (DiscardDynamicEquipLink, OnDynamicEquipZoneAboutToClear): same payload as ON_EQUIP. */
+  EFFECT_EVENT_ON_EQUIP_LEAVE,
   EFFECT_EVENT_COUNT
 };
 
@@ -85,6 +91,8 @@ enum EffectEventId {
 #define EFFECT_EVENT_SENT_BY_BATTLE  0x10
 #define EFFECT_EVENT_SENT_BY_EFFECT  0x20
 #define EFFECT_EVENT_SENT_FROM_MASK  0x07
+/* PG30: summonMode bit of a TRAP_ON_CARD_SENT_TO_GY row with "to_opp_gy": true (the send went to the GY of the copy's opponent). */
+#define EFFECT_EVENT_SENT_TO_OPP_GY_ROW 0x40
 #define EFFECT_EVENT_SENT_BY_MASK    0x30
 /* EFFECT_EVENT_ON_LP_LOSS / ON_LP_GAIN flags: the change was an effect's (a card effect's damage or gain, or a cost paid
  * through Duel_ChangeLp), not battle damage. Set for the loss of an effect damage action (ids 8 and 9). */
@@ -166,6 +174,9 @@ extern u16 gDrawEventSourceCard;
 extern u8 gLpEventDepth;
 extern u16 gLpEventSourceCard;
 void EffectEvent_EmitCardActivate(u16 cardId, struct DuelCard *zone, u8 activateFlags);
+/* PG30 (Morale Boost): an Equip Spell was registered on / left its monster. fixedDuelist = the Spell's controller (fixed). */
+void EffectEvent_EmitEquip(u16 cardId, struct DuelCard *zone, u8 fixedDuelist);
+void EffectEvent_EmitEquipLeave(u16 cardId, struct DuelCard *zone, u8 fixedDuelist);
 /* Battle events (battle_damage_hooks.c). damage is the final LP loss (clamped to u16). */
 void EffectEvent_EmitBattleDamage(u8 damagedDuelist, s32 damage, u16 cardId, struct DuelCard *zone, u8 flags);
 /* ON_BATTLE_DESTROYS: the winner (fixed duelist winnerDuelist, card cardId in zone) and the loser (card loserCardId, owned by

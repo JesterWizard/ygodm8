@@ -25,6 +25,13 @@ void EffectMark_SummonedOrFlipped(struct DuelCard *zone);
 u8 EffectMark_IsSummonedOrFlipped(const struct DuelCard *zone);
 void EffectMark_ClearSummonedOrFlippedAfterEndPhase(void);
 
+/* PG30 (Tornado Wall): the legacy FieldHasUmi test: gDuel.field is Umi, Legendary Ocean is active, or Umi / A Legendary Ocean is
+ * face-up in either backrow. Read by the WHILE condition UMI_ON_FIELD (effect.c). */
+u8 EffectUmi_OnField(void);
+/* PG30: TRUE when a face-up card of the duelist's own side (its monster or Spell & Trap row) has NO_BATTLE_DAMAGE_TO_CONTROLLER: the
+ * duelist takes no battle damage (battle_damage_hooks.c). */
+u8 Effect_ControllerTakesNoBattleDamage(u8 fixedDuelist);
+
 u8 OneAttackPerTurn_CanAttack(void);
 void OneAttackPerTurn_MarkUsed(void);
 void OneAttackPerTurn_ResetTurn(void);

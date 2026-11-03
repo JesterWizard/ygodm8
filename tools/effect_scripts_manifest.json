@@ -1847,7 +1847,14 @@
     {"cardId": "JOWLS_OF_DARK_DEMISE", "trigger": "ON_FLIP", "steps": [{"op": "SK_TAKE_CONTROL", "pick": true, "until": "END_OF_TURN", "direct_attack": true}]},
     {"cardId": "CARD_OF_SANCTITY", "kind": "SPELL", "trigger": "ACTIVATE", "steps": [{"op": "SK_BANISH", "who": "SELF", "zone": "FIELD", "count": "ALL", "filter": {"exclude_self": true}}, {"op": "SK_BANISH", "who": "SELF", "zone": "HAND", "count": "ALL"}, {"op": "SK_DRAW", "who": "SELF", "to_hand_size": 2}]},
     {"cardId": "MONSTER_RECOVERY", "kind": "SPELL", "trigger": "ACTIVATE", "steps": [{"op": "SK_REQUIRE", "hand_no_opp_owned": true}, {"op": "SK_RETURN_TO_DECK", "who": "SELF", "zone": "MONSTERS", "count": 1, "pick": true, "filter": {"card_kind": "MONSTER", "owned_by_self": true}}, {"op": "SK_RETURN_TO_DECK", "who": "SELF", "zone": "HAND", "all": true}, {"op": "SK_DRAW", "who": "SELF", "count": "PRIOR"}]},
-    {"cardId": "MYSTIK_WOK", "kind": "SPELL", "trigger": "ACTIVATE", "steps": [{"op": "SK_TRIBUTE", "count": 1, "pick": true, "filter": {"card_kind": "MONSTER"}, "note_last": true}, {"op": "SK_CHANGE_LP", "who": "SELF", "amount": {"from": "LAST_CARD", "stat": "CHOOSE_ATK_DEF", "sign": 1}}]}
+    {"cardId": "MYSTIK_WOK", "kind": "SPELL", "trigger": "ACTIVATE", "steps": [{"op": "SK_TRIBUTE", "count": 1, "pick": true, "filter": {"card_kind": "MONSTER"}, "note_last": true}, {"op": "SK_CHANGE_LP", "who": "SELF", "amount": {"from": "LAST_CARD", "stat": "CHOOSE_ATK_DEF", "sign": 1}}]},
+    {"cardId": "TORNADO_WALL", "kind": "TRAP", "trigger": "TRAP_ON_OPP_TURN_START", "copy": "SET", "stays_on_field": true, "while": {"umi_on_field": true}, "steps": []},
+    {"cardId": "TORNADO_WALL", "trigger": "RULE", "rules": ["NO_BATTLE_DAMAGE_TO_CONTROLLER"], "while": {"umi_on_field": true}},
+    {"cardId": "TORNADO_WALL", "trigger": "PERMANENT", "while": {"umi_on_field": false}, "steps": [{"op": "SK_DESTROY", "this_card": true}]},
+    {"cardId": "MORALE_BOOST", "kind": "SPELL", "trigger": "ACTIVATE", "stays_on_field": true, "steps": []},
+    {"cardId": "MORALE_BOOST", "kind": "SPELL", "trigger": "ON_ANY_EQUIP", "stays_on_field": true, "show_text": false, "steps": [{"op": "SK_CHANGE_LP", "who": "EVENT_CONTROLLER", "amount": 1000}]},
+    {"cardId": "MORALE_BOOST", "kind": "SPELL", "trigger": "ON_ANY_EQUIP_LEAVE", "stays_on_field": true, "show_text": false, "steps": [{"op": "SK_CHANGE_LP", "who": "EVENT_CONTROLLER", "amount": -1000}]},
+    {"cardId": "CHARM_OF_SHABTI", "trigger": "HAND_IGNITION", "opt": false, "canActivate": "CanActivateCHARM_OF_SHABTI", "steps": [{"op": "SK_DISCARD_SELF"}, {"op": "SK_TIMED_GRANT", "rules": ["CANNOT_BE_DESTROYED_BY_BATTLE"], "who": "SELF", "until": "END_PHASE", "filter": {"card_kind": "MONSTER", "name_contains": "Gravekeeper's"}}]}
   ],
   "effects": [
     {"cardId": "CARD_NONE", "kind": "SPELL", "type": "CONTINUOUS", "code": "ON_DAMAGE_CALC",

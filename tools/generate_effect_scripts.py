@@ -131,6 +131,7 @@ OP_ENUM = {
     "SK_NOTE_BATTLE_KILL": "EFFECT_SCRIPT_SK_NOTE_BATTLE_KILL",
     "SK_DECK_TO_TOP": "EFFECT_SCRIPT_SK_DECK_TO_TOP",
     "SK_SWAP_ATK_DEF": "EFFECT_SCRIPT_SK_SWAP_ATK_DEF",
+    "SK_TIMED_GRANT": "EFFECT_SCRIPT_SK_TIMED_GRANT",
 }
 
 # Legacy ops take only these step keys; skeleton ops take the keys in SKELETON_SPECS.
@@ -491,6 +492,9 @@ SKELETON_SPECS = {
     "SK_DECK_TO_TOP": {"keys": {"filter", "or_hand_if"}, "required": {"filter"}, "filter": True},
     # PG29 (Weapon Change): the pick of a monster whose ATK and DEF switch until the opponent's End Phase. ON_STANDBY only.
     "SK_SWAP_ATK_DEF": {"keys": {"who", "pick", "filter", "until"}, "required": {"who", "pick", "filter", "until"}, "filter": True},
+    # PG30 (Charm of Shabti): the controller's monsters that match the filter get the rules (CANNOT_BE_DESTROYED_BY_BATTLE only) until
+    # the End Phase (the turn boundary), read by Effect_ZoneHasRule (effect_timed_grants.c). who SELF only.
+    "SK_TIMED_GRANT": {"keys": {"rules", "until", "who", "filter"}, "required": {"rules", "until", "who", "filter"}, "filter": True},
     # Swap control of one of mine with one of theirs (encoded by _swap_control_args): mine (SELF, the owning card, or PICK, a
     # face-up monster the human picks; PICK needs pick), pick (the opponent's monster), filter (on that monster). Not in PERMANENT.
     "SK_SWAP_CONTROL": {"keys": {"mine", "pick", "filter"}, "required": {"mine"}, "filter": True},
@@ -588,7 +592,7 @@ EVENT_TRIGGERS = frozenset({"ON_OPP_SUMMON", "ON_ATTACK_DECLARED", "ON_BATTLED"}
 # carries the activating duelist (EFFECT_EVENT_ON_CARD_ACTIVATE).
 EVENT_WHO = "EVENT_CONTROLLER"
 EVENT_WHO_ENUM = "EFFECT_WHO_EVENT_CONTROLLER"
-EVENT_CONTROLLER_TRIGGERS = frozenset({"ON_ANY_SPELL", "TRAP_ON_ANY_SPELL"})
+EVENT_CONTROLLER_TRIGGERS = frozenset({"ON_ANY_SPELL", "TRAP_ON_ANY_SPELL", "ON_ANY_EQUIP", "ON_ANY_EQUIP_LEAVE"})
 # who "EVENT_OWNER": the owner of the card the event names (ON_SENT_TO_GY). SK_CHANGE_LP only, as EVENT_CONTROLLER.
 EVENT_OWNER_WHO = "EVENT_OWNER"
 EVENT_OWNER_ENUM = "EFFECT_WHO_EVENT_OWNER"
@@ -646,6 +650,13 @@ TRIGGER_SPECS = {
     # The row's summonMode bits (BATTLED_KEY_BITS) narrow it; the other monster is the event card ("target": "EVENT").
     # PG28 (Vampire Baby): the turn duelist's Battle Phase ended (EFFECT_EVENT_ON_END_OF_BATTLE_PHASE, duel_main_hooks.c). The guard
     # takes a face-up monster of that side whose controller has a remembered battle kill (EffectCond_SkelEndOfBattlePhase).
+    # PG30 (Morale Boost): a Spell's Equip (EFFECT_EVENT_ON_EQUIP, emitted where an Equip Spell is registered on its monster) and
+    # its leaving (EFFECT_EVENT_ON_EQUIP_LEAVE). A face-up Continuous Spell row, per copy on either backrow; the guard takes
+    # only Spell cards (a Trap that equips, Tyrant Wing, does not count). Needs kind SPELL and stays_on_field.
+    "ON_ANY_EQUIP": TriggerSpec("MANIFEST", None, (("TRIGGER", "ON_EQUIP"),),
+                                "EffectCond_SkelSpellEquip", False),
+    "ON_ANY_EQUIP_LEAVE": TriggerSpec("MANIFEST", None, (("TRIGGER", "ON_EQUIP_LEAVE"),),
+                                      "EffectCond_SkelSpellEquipLeave", False),
     "ON_END_OF_BATTLE_PHASE": TriggerSpec("MANIFEST", None, (("TRIGGER", "ON_END_OF_BATTLE_PHASE"),),
                                           "EffectCond_SkelEndOfBattlePhase", False),
     "ON_BATTLED": TriggerSpec("MANIFEST", None, (("TRIGGER", "ON_BATTLED"),),
@@ -795,12 +806,14 @@ REQUIRE_TRIGGERS = REQUIRE_TRIGGERS | GATED_TRIGGERS
 WINDOW_FLAG_TRIGGERS = {"TRAP_ON_ATTACK": "EFFECT_FLAG_WINDOW_ATTACK"}
 
 # Triggers that take "stays_on_field": true (the trap or spell stays face-up after it resolves).
-STAYS_ON_FIELD_TRIGGERS = frozenset({"ACTIVATE", "TRAP_ON_ATTACK", "ON_MY_SUMMON"}) | TRAP_EVENT_TRIGGERS
+STAYS_ON_FIELD_TRIGGERS = frozenset({"ACTIVATE", "TRAP_ON_ATTACK", "ON_MY_SUMMON", "ON_ANY_EQUIP", "ON_ANY_EQUIP_LEAVE"}) | TRAP_EVENT_TRIGGERS
+# PG30: Spell rows on a face-up Continuous Spell (kind SPELL, stays_on_field). Per copy, both backrows.
+SPELL_EQUIP_TRIGGERS = frozenset({"ON_ANY_EQUIP", "ON_ANY_EQUIP_LEAVE"})
 
 # Turn triggers that run once per face-up copy on a side (the Nightmare Wheel loop). The rows get
 # EFFECT_FLAG_PER_COPY; the engine's per-copy loop (effect.c RunPerCopyRow) reads it.
 PER_COPY_TRIGGERS = frozenset({"ON_STANDBY", "ON_END_PHASE", "ON_ANY_SPELL", "ON_OPP_SUMMON", "ON_MY_SUMMON", "ON_LP_GAIN",
-                               "ON_EFFECT_DAMAGE"}) | GY_TRIGGERS | TRAP_EVENT_TRIGGERS
+                               "ON_EFFECT_DAMAGE", "ON_ANY_EQUIP", "ON_ANY_EQUIP_LEAVE"}) | GY_TRIGGERS | TRAP_EVENT_TRIGGERS
 
 # Triggers whose "opt" key may be false. IGNITION is once per turn by default; a card whose own cost
 # limits it (Breaker: one counter) sets "opt": false and the row has no EFFECT_FLAG_OPT. Other triggers
@@ -832,7 +845,8 @@ TRIGGER_ONLY_KEYS = frozenset({"trigger", "opt", "optional", "show_text", "stays
                                "event_filter", "timing", "while", "summon_mode", "who", "from", "cause",
                                "tributes", "tributed_filter", "copy", "tributes_min", "summon_from",
                                "turn", "battle_position", "self_attacked", "self_defense", "opp_not_destroyed",
-                               "opp_atk_lt_self_def", "flip_summon", "decider", "normal_draw"})
+                               "opp_atk_lt_self_def", "flip_summon", "decider", "normal_draw", "to_opp_gy",
+                               "steps_per_copy_unused_marker"})
 
 # "summon_mode" (ON_SUMMON and ON_OPP_SUMMON only): the row fires only for a summon of that mode. Each value is an
 # EFFECT_SUMMON_* bit (include/effect_events.h); ev.flags holds the bits of the summon. A row with no key fires for any summon.
@@ -858,6 +872,8 @@ SENT_TO_GY_TRIGGER = "ON_SENT_TO_GY"
 SENT_TO_GY_FROM_BITS = {"FIELD": 0x01, "HAND": 0x02, "DECK": 0x04}
 SENT_TO_GY_CAUSE_BITS = {"BATTLE": 0x10, "EFFECT": 0x20}
 SENT_TO_GY_KEYS = frozenset({"from", "cause"})
+# PG30: summonMode bit of a TRAP_ON_CARD_SENT_TO_GY row with "to_opp_gy": true (the sent card's owner is the copy's opponent).
+TO_OPP_GY_ROW_BIT = 0x40
 # Triggers that fire on the same destruction as ON_SENT_TO_GY: a card may not carry both.
 SENT_TO_GY_DOUBLE_FIRE = frozenset({"ON_DESTROYED", "ON_BATTLE_DESTROYED"})
 
@@ -874,6 +890,8 @@ WHILE_KIND_OF = {
     "no_other_own_type": "NO_OTHER_OWN_TYPE",
     # PG24: the owner was Summoned (face-up) or flipped face-up this turn (the marker cleared at the turn boundary).
     "self_summoned_or_flipped_this_turn": "SUMMONED_OR_FLIPPED_THIS_TURN",
+    # PG30 (Tornado Wall): Umi is on the field (the legacy FieldHasUmi test). true: on; false: the negation (param 1).
+    "umi_on_field": "UMI_ON_FIELD",
 }
 WHILE_ALWAYS_KIND = "ALWAYS"
 WHILE_ALWAYS = (WHILE_ALWAYS_KIND, "0")
@@ -913,7 +931,9 @@ ZONE_RULE_NAMES = ZONE_RULE_NAMES + SELF_ONLY_RULE_NAMES
 GLOBAL_RULE_NAMES = ("NO_TRAPS", "NO_SPELLS", "NO_ATTACK_ON_SUMMON_TURN", "OPP_NO_TRAPS_IN_BATTLE_PHASE",
                      "OPP_DRAW_ONLY_IN_DRAW_PHASE", "NO_TRIBUTES", "ONE_ATTACK_PER_BATTLE_PHASE", "NO_SPELL_LP_COST",
                      "BATTLE_IMMUNE_EQUAL_ATK", "BATTLE_DAMAGE_ZERO_FOR_TYPE", "SS_ONLY_ATTRIBUTE",
-                     "ATTACK_COST_LP", "ATTACK_COST_MILL_OPP", "HAND_PLAY_COST_LP")
+                     "ATTACK_COST_LP", "ATTACK_COST_MILL_OPP", "HAND_PLAY_COST_LP",
+                     # PG30 (Tornado Wall): the controller of a face-up card with this flag takes no battle damage (own side only).
+                     "NO_BATTLE_DAMAGE_TO_CONTROLLER")
 RULE_FLAG_NAMES = ZONE_RULE_NAMES + GLOBAL_RULE_NAMES
 RULE_ENUM = {name: f"EFFECT_RULE_{name}" for name in RULE_FLAG_NAMES}
 # The flags a "grant" row (a Spell or Trap that gives rules to matching monsters) may carry.
@@ -1679,8 +1699,8 @@ def _who_value(who, op: str, trigger: Optional[str], where: str) -> str:
     EVENT_OWNER is SK_CHANGE_LP in a trigger whose event names the card's owner (ON_SENT_TO_GY)."""
     if who == EVENT_WHO:
         if op not in ("SK_CHANGE_LP", "SK_DRAW") or trigger not in EVENT_CONTROLLER_TRIGGERS:
-            raise SystemExit(f"{where}: who {EVENT_WHO} is only for SK_CHANGE_LP or SK_DRAW in an ON_ANY_SPELL or "
-                             f"TRAP_ON_ANY_SPELL entry")
+            raise SystemExit(f"{where}: who {EVENT_WHO} is only for SK_CHANGE_LP or SK_DRAW in an ON_ANY_SPELL, "
+                             f"TRAP_ON_ANY_SPELL, ON_ANY_EQUIP or ON_ANY_EQUIP_LEAVE entry")
         return EVENT_WHO_ENUM
     if who == EVENT_OWNER_WHO:
         if op != "SK_CHANGE_LP" or trigger not in EVENT_OWNER_TRIGGERS:
@@ -1798,6 +1818,38 @@ def _no_arg_op_args(step: dict, card_id: str, op: str) -> tuple[str, str, str, s
     if unknown:
         raise SystemExit(f"{where}: unknown keys {sorted(unknown)} (the op takes none)")
     return "0", "0", "0", "0", "0"
+
+
+# PG30: SK_TIMED_GRANT rules (the zone flags a grant may carry until the End Phase) and the entries it may sit in.
+TIMED_GRANT_RULE_NAMES = ("CANNOT_BE_DESTROYED_BY_BATTLE",)
+TIMED_GRANT_TRIGGERS = frozenset({"ACTIVATE", "IGNITION", HAND_IGNITION_TRIGGER})
+
+
+def _timed_grant_args(step: dict, card_id: str, filters: FilterTable, trigger: Optional[str]) -> tuple[str, str, str, str, str]:
+    """SK_TIMED_GRANT (PG30): a0 = SELF (the controller), s0 = the rule mask (CANNOT_BE_DESTROYED_BY_BATTLE), filter = the monsters
+    it reaches, until END_PHASE only. An ACTIVATE, IGNITION or HAND_IGNITION entry (the card's own use)."""
+    where = f"scripts ({card_id}) SK_TIMED_GRANT"
+    spec = SKELETON_SPECS["SK_TIMED_GRANT"]
+    unknown = set(step) - {"op"} - spec["keys"]
+    if unknown:
+        raise SystemExit(f"{where}: unknown keys {sorted(unknown)}")
+    missing = spec["required"] - set(step)
+    if missing:
+        raise SystemExit(f"{where}: missing keys {sorted(missing)}")
+    if trigger not in TIMED_GRANT_TRIGGERS:
+        raise SystemExit(f"{where}: SK_TIMED_GRANT is for an ACTIVATE, IGNITION or HAND_IGNITION entry, not {trigger}")
+    if step["who"] != "SELF":
+        raise SystemExit(f"{where}: who must be SELF, got {step['who']!r}")
+    if step["until"] != TIMED_LOCK_UNTIL:
+        raise SystemExit(f"{where}: until must be {TIMED_LOCK_UNTIL}, got {step['until']!r}")
+    rules = step["rules"]
+    if rules != list(TIMED_GRANT_RULE_NAMES):
+        raise SystemExit(f"{where}: rules must be {list(TIMED_GRANT_RULE_NAMES)}, got {rules!r}")
+    flt = step["filter"]
+    if not isinstance(flt, dict) or flt.get("card_kind") != "MONSTER":
+        raise SystemExit(f"{where}: filter needs card_kind MONSTER (the monsters you control)")
+    s0 = str(filters.step_mask_index("(" + " | ".join(RULE_ENUM[n] for n in rules) + ")"))
+    return "EFFECT_WHO_SELF", "0", "0", s0, str(filters.index_for(flt, card_id))
 
 
 def _timed_lock_args(step: dict, card_id: str, filters: FilterTable, trigger: Optional[str]) -> tuple[str, str, str, str, str]:
@@ -2756,6 +2808,8 @@ def _skeleton_args(step: dict, card_id: str, filters: FilterTable,
         return _no_arg_op_args(step, card_id, op)
     if op == "SK_TIMED_LOCK":
         return _timed_lock_args(step, card_id, filters, trigger)
+    if op == "SK_TIMED_GRANT":
+        return _timed_grant_args(step, card_id, filters, trigger)
     if op == "SK_TOKEN":
         return _token_args(step, card_id, filters, trigger)
     if op == "SK_CHANGE_LP_PER_COUNT":
@@ -3413,8 +3467,8 @@ def _expand_trigger_entry(s: dict, where: str) -> dict:
     if "stays_on_field" in s and trigger not in STAYS_ON_FIELD_TRIGGERS:
         raise SystemExit(f"{where}: stays_on_field is only for trigger ACTIVATE, TRAP_ON_ATTACK or a "
                          f"TRAP_ON_* trap event")
-    if "copy" in s and trigger not in DRAW_TRAP_TRIGGERS:
-        raise SystemExit(f"{where}: copy is only for {sorted(DRAW_TRAP_TRIGGERS)}, not {trigger}")
+    if "copy" in s and trigger not in DRAW_TRAP_TRIGGERS and not (trigger == "TRAP_ON_OPP_TURN_START" and s.get("copy") == "SET"):
+        raise SystemExit(f"{where}: copy is only for {sorted(DRAW_TRAP_TRIGGERS)}, and TRAP_ON_OPP_TURN_START with SET, not {trigger}")
     if trigger in DRAW_TRAP_TRIGGERS:
         if s.get("copy") not in COPY_VALUES:
             raise SystemExit(f"{where}: trigger {trigger} needs copy SET or FACE_UP (which copy of the trap runs the row), "
@@ -3449,6 +3503,10 @@ def _expand_trigger_entry(s: dict, where: str) -> dict:
         if trigger != "ON_ANY_SPELL" or s.get("optional") is not True or s["decider"] != DECIDER_EVENT_CONTROLLER:
             raise SystemExit(f"{where}: decider {DECIDER_EVENT_CONTROLLER} needs trigger ON_ANY_SPELL with optional true, "
                              f"got trigger {trigger!r}, decider {s['decider']!r}")
+    if "to_opp_gy" in s:
+        # PG30 (Coffin Seller): the send went to the Graveyard of the duelist the copy's controller opposes (the monster's owner).
+        if trigger != "TRAP_ON_CARD_SENT_TO_GY" or s["to_opp_gy"] is not True:
+            raise SystemExit(f"{where}: to_opp_gy takes true, on TRAP_ON_CARD_SENT_TO_GY only, got {s['to_opp_gy']!r} on {trigger}")
     if SENT_TO_GY_KEYS & set(s):
         if trigger != SENT_TO_GY_TRIGGER:
             raise SystemExit(f"{where}: from / cause are only for {SENT_TO_GY_TRIGGER}, not {trigger}")
@@ -3486,6 +3544,10 @@ def _expand_trigger_entry(s: dict, where: str) -> dict:
         if kind not in MANIFEST_TRIGGER_KINDS:
             raise SystemExit(f"{where}: trigger {trigger} takes kind "
                              f"{sorted(MANIFEST_TRIGGER_KINDS)}, got {kind!r}")
+        if trigger in SPELL_EQUIP_TRIGGERS:
+            if kind != "SPELL" or not s.get("stays_on_field", False):
+                raise SystemExit(f"{where}: trigger {trigger} is for a face-up Continuous Spell (kind SPELL, "
+                                 f"stays_on_field true), got kind {kind!r}")
         if trigger in MY_SUMMON_TRIGGERS:
             if kind not in ("SPELL", "TRAP") or not s.get("stays_on_field", False):
                 raise SystemExit(f"{where}: trigger {trigger} is for a face-up Spell or Trap (kind SPELL or TRAP, "
@@ -3625,7 +3687,8 @@ def _expand_trigger_entry(s: dict, where: str) -> dict:
                          if "summon_mode" in s
                          else _sent_to_gy_mode(s, where) if trigger == SENT_TO_GY_TRIGGER
                          else _battled_row_bits(s, trigger) if trigger == "ON_BATTLED"
-                         else FLIP_SUMMON_ROW_BIT if s.get("flip_summon") else
+                         else TO_OPP_GY_ROW_BIT if s.get("to_opp_gy") else
+                         FLIP_SUMMON_ROW_BIT if s.get("flip_summon") else
                          BATTLE_POSITION_ROW_BIT if BATTLE_POSITION_KEY in s else 0),
         "_decider": s.get("decider") == DECIDER_EVENT_CONTROLLER,
         "_who": s.get("who"),
@@ -3862,6 +3925,10 @@ def _while_value(w, where: str) -> tuple[str, str]:
             raise SystemExit(f"{where}: no_other_own_type must be a TYPE_ name from include/constants/card_enums.h, "
                              f"got {val!r}")
         return kind, f"TYPE_{val}"
+    if key == "umi_on_field":
+        if val is not True and val is not False:
+            raise SystemExit(f"{where}: umi_on_field takes true or false, got {val!r}")
+        return kind, "0" if val is True else "1"
     if val is not True:
         raise SystemExit(f"{where}: {key} takes true only, got {val!r}")
     return kind, "0"
@@ -4052,7 +4119,9 @@ def expand_scripts(scripts: list[dict]) -> list[dict]:
 # Triggers the player starts from the Effect menu or by playing the card. Two of these on one card
 # would both run from the menu, so a card keeps at most one.
 PLAYER_ACTIVATED_TRIGGERS = frozenset({"ACTIVATE", "IGNITION", GY_IGNITION_TRIGGER, HAND_IGNITION_TRIGGER})
-MAX_TRIGGER_ENTRIES_PER_CARD = 2
+# PG30: 3 (Tornado Wall: activation, RULE, destroy; Morale Boost: activation, equip, leave). Nothing at runtime keys on the
+# count: OPT marks, optional prompts, registry rows and the popups all key by script entry (scriptIndex), not by card.
+MAX_TRIGGER_ENTRIES_PER_CARD = 3
 
 
 def check_draw_copies(card: str, triggered: list[dict]) -> None:
@@ -4682,6 +4751,11 @@ SKELETON_SAMPLE_SCRIPT = {
 
 # One in-memory trigger entry per trigger (card ids are real; nothing is written to disk).
 SKELETON_TRIGGER_SAMPLES = [
+    # PG30 (Morale Boost): an Equip Spell registered on (ON_ANY_EQUIP) or left (ON_ANY_EQUIP_LEAVE) its monster; a face-up Spell row.
+    {"cardId": "MORALE_BOOST", "kind": "SPELL", "trigger": "ON_ANY_EQUIP", "stays_on_field": True, "show_text": False,
+     "steps": [{"op": "SK_CHANGE_LP", "who": "EVENT_CONTROLLER", "amount": 1000}]},
+    {"cardId": "MORALE_BOOST", "kind": "SPELL", "trigger": "ON_ANY_EQUIP_LEAVE", "stays_on_field": True, "show_text": False,
+     "steps": [{"op": "SK_CHANGE_LP", "who": "EVENT_CONTROLLER", "amount": -1000}]},
     # PG28 (Vampire Baby): the Battle Phase end row that summons the remembered battle kill (the note row is ON_BATTLE_DESTROYS).
     {"cardId": "VAMPIRE_BABY", "trigger": "ON_END_OF_BATTLE_PHASE", "optional": True,
      "steps": [{"op": "SK_SPECIAL_SUMMON", "from": "GRAVEYARD", "from_who": "OPP", "remembered": True}]},
@@ -5783,7 +5857,7 @@ MONSTER_EVENT_REJECTS = [
      "who EVENT_CONTROLLER is only for SK_CHANGE_LP"),
     ({"cardId": "KURIBOH", "trigger": "ON_OPP_SUMMON",
       "steps": [{"op": "SK_CHANGE_LP", "who": "EVENT_CONTROLLER", "amount": -500}]},
-     "who EVENT_CONTROLLER is only for SK_CHANGE_LP or SK_DRAW in an ON_ANY_SPELL or TRAP_ON_ANY_SPELL entry"),
+     "who EVENT_CONTROLLER is only for SK_CHANGE_LP or SK_DRAW in an ON_ANY_SPELL, TRAP_ON_ANY_SPELL, ON_ANY_EQUIP or ON_ANY_EQUIP_LEAVE entry"),
     ({"cardId": "NIGHTMARE_WHEEL", "kind": "SPELL", "trigger": "ACTIVATE", "stays_on_field": True,
       "steps": [{"op": "SK_BIND", "who": "EVENT_CONTROLLER", "rules": ["CANNOT_ATTACK"]}]},
      "who 'EVENT_CONTROLLER' is not one of"),
@@ -6275,6 +6349,8 @@ def check_skeleton_sample() -> int:
         text += render_scripts_table([pg28_entry], "in-memory PG28 render sample")
     for pg29_entry, _ in PG29_RENDER_SAMPLES:
         text += render_scripts_table([pg29_entry], "in-memory PG29 render sample")
+    for pg30_entry, _ in PG30_RENDER_SAMPLES:
+        text += render_scripts_table([pg30_entry], "in-memory PG30 render sample")
     missing = [c for c in OP_ENUM.values() if c.startswith("EFFECT_SCRIPT_SK_")
                and c not in text]
     if missing:
@@ -6351,6 +6427,7 @@ def check_skeleton_sample() -> int:
     check_pg26_five_cards()
     check_pg28_drop_off_reasoning()
     check_pg29_five_cards()
+    check_pg30_four_cards()
     return 0
 
 
@@ -6589,11 +6666,13 @@ TWO_EFFECT_SAMPLE = [
 
 # Each must be rejected by the generator with a message containing the fragment.
 TWO_EFFECT_REJECTIONS = [
-    ("three trigger entries",
+    ("four trigger entries",
      [dict(TWO_EFFECT_SAMPLE[0]), dict(TWO_EFFECT_SAMPLE[1]),
       {"cardId": "BLUE_EYES_WHITE_DRAGON", "trigger": "ON_SUMMON",
+       "steps": [{"op": "SK_DRAW", "who": "SELF", "count": 1}]},
+      {"cardId": "BLUE_EYES_WHITE_DRAGON", "trigger": "ON_ATTACKED",
        "steps": [{"op": "SK_DRAW", "who": "SELF", "count": 1}]}],
-     "at most 2"),
+     "at most 3"),
     ("two IGNITIONs",
      [dict(TWO_EFFECT_SAMPLE[0]), dict(TWO_EFFECT_SAMPLE[0])],
      "two player-activated entries"),
@@ -6631,6 +6710,11 @@ def check_two_effect_card() -> None:
         raise SystemExit("two-effect sample: registry rows do not point at both scripts")
     if sorted(r.kind for r in mine) != ["EFFECT_KIND_ACTIVATED", "EFFECT_KIND_PERMANENT"]:
         raise SystemExit("two-effect sample: wrong kinds on the registry rows")
+
+    three = render_scripts_table(TWO_EFFECT_SAMPLE + [{"cardId": "BLUE_EYES_WHITE_DRAGON", "trigger": "ON_SUMMON",
+                                                       "steps": [{"op": "SK_DRAW", "who": "SELF", "count": 1}]}], "three")
+    if "sBLUE_EYES_WHITE_DRAGON_3Steps[]" not in three:
+        raise SystemExit("three-entry sample did not render sBLUE_EYES_WHITE_DRAGON_3Steps[] (PG30 limit is 3)")
 
     for label, entries, fragment in TWO_EFFECT_REJECTIONS:
         try:
@@ -6720,13 +6804,15 @@ RULE_REJECTIONS = [
      [{"cardId": "SUMMONED_SKULL", "trigger": "RULE", "rules": ["PIERCING"]},
       {"cardId": "SUMMONED_SKULL", "trigger": "RULE", "rules": ["DIRECT_ATTACK"]}],
      "two RULE entries"),
-    ("RULE counts toward the two-entry limit",
+    ("RULE counts toward the three-entry limit",
      [{"cardId": "SUMMONED_SKULL", "trigger": "RULE", "rules": ["PIERCING"]},
       {"cardId": "SUMMONED_SKULL", "trigger": "IGNITION",
        "steps": [{"op": "SK_DRAW", "who": "SELF", "count": 1}]},
       {"cardId": "SUMMONED_SKULL", "trigger": "ON_SUMMON",
+       "steps": [{"op": "SK_DRAW", "who": "SELF", "count": 1}]},
+      {"cardId": "SUMMONED_SKULL", "trigger": "ON_ATTACKED",
        "steps": [{"op": "SK_DRAW", "who": "SELF", "count": 1}]}],
-     "at most 2"),
+     "at most 3"),
     ("NO_TRAPS_ON_YOUR_TURN on a spell card",
      [{"cardId": "MONSTER_REBORN", "trigger": "RULE", "rules": ["NO_TRAPS_ON_YOUR_TURN"]}],
      "without a grant its RULE flags are global locks"),
@@ -6838,6 +6924,10 @@ WHILE_SAMPLES = [
      "steps": [{"op": "SK_STAT_DELTA", "stat": "BOTH", "set_to": 1000, "mode": "SCAN", "this_card": True}]},
     {"cardId": "YATA_GARASU", "trigger": "ON_END_PHASE", "while": {"self_summoned_or_flipped_this_turn": True},
      "steps": [{"op": "SK_RETURN_TO_HAND", "this_card": True}]},
+    # PG30 (Tornado Wall): umi_on_field true (the RULE, param 0) and false (the destroy row, param 1, the negation).
+    {"cardId": "TORNADO_WALL", "trigger": "RULE", "rules": ["NO_BATTLE_DAMAGE_TO_CONTROLLER"], "while": {"umi_on_field": True}},
+    {"cardId": "TORNADO_WALL", "trigger": "PERMANENT", "while": {"umi_on_field": False},
+     "steps": [{"op": "SK_DESTROY", "this_card": True}]},
 ]
 
 WHILE_REJECTS = [
@@ -6915,7 +7005,9 @@ def check_while_conditions() -> None:
                  "  { EFFECT_WHILE_OPP_TURN, 0, 0 },",
                  "  { EFFECT_WHILE_NO_OTHER_OWN_TYPE, 0, TYPE_INSECT },",
                  "  { EFFECT_WHILE_SUMMONED_OR_FLIPPED_THIS_TURN, 0, 0 },",
-                 "#define EFFECT_WHILE_COND_COUNT 9"):
+                 "  { EFFECT_WHILE_UMI_ON_FIELD, 0, 0 },",
+                 "  { EFFECT_WHILE_UMI_ON_FIELD, 0, 1 },",
+                 "#define EFFECT_WHILE_COND_COUNT 11"):
         if want not in table_text:
             raise SystemExit(f"while table did not render {want!r}")
     if {kind for kind, _ in while_table(WHILE_SAMPLES)[0]} != set(WHILE_KIND_NAMES):
@@ -8344,6 +8436,91 @@ PG29_REJECTS = [
                          "until": "OPP_NEXT_TURN_END"}]),
      "who must be SELF"),
 ]
+
+
+# PG30 (Tornado Wall, Morale Boost, Charm of Shabti): the WHILE umi_on_field key (and its negation), the RULE
+# NO_BATTLE_DAMAGE_TO_CONTROLLER on a Trap, the Spell equip triggers with EVENT_CONTROLLER, copy SET on
+# TRAP_ON_OPP_TURN_START, and SK_TIMED_GRANT with HAND_IGNITION. Each render is checked for its fragment.
+# to_opp_gy is checked in memory only: the block is built but unused (Coffin Seller is DEFERRED, its row is not in the manifest).
+PG30_RENDER_SAMPLES = [
+    (_pg25_entry(cardId="TORNADO_WALL", kind="TRAP", trigger="TRAP_ON_OPP_TURN_START", copy="SET", stays_on_field=True,
+                 steps=[], **{"while": {"umi_on_field": True}}),
+     "('UMI_ON_FIELD', '0')"),
+    (_pg25_entry(cardId="TORNADO_WALL", kind=None, trigger="PERMANENT", steps=[{"op": "SK_DESTROY", "this_card": True}],
+                 **{"while": {"umi_on_field": False}}),
+     "('UMI_ON_FIELD', '1')"),
+    ({"cardId": "TORNADO_WALL", "trigger": "RULE", "rules": ["NO_BATTLE_DAMAGE_TO_CONTROLLER"]},
+     "EFFECT_RULE_NO_BATTLE_DAMAGE_TO_CONTROLLER"),
+    (_pg25_entry(cardId="MORALE_BOOST", kind="SPELL", trigger="ON_ANY_EQUIP", stays_on_field=True,
+                 steps=[{"op": "SK_CHANGE_LP", "who": "EVENT_CONTROLLER", "amount": 1000}]),
+     "EFFECT_WHO_EVENT_CONTROLLER"),
+    (_pg25_entry(cardId="MORALE_BOOST", kind="SPELL", trigger="ON_ANY_EQUIP_LEAVE", stays_on_field=True,
+                 steps=[{"op": "SK_CHANGE_LP", "who": "EVENT_CONTROLLER", "amount": -1000}]),
+     "EFFECT_WHO_EVENT_CONTROLLER"),
+    (_pg25_entry(cardId="COFFIN_SELLER", kind="TRAP", trigger="TRAP_ON_CARD_SENT_TO_GY", stays_on_field=True,
+                 to_opp_gy=True, event_filter={"card_kind": "MONSTER"},
+                 steps=[{"op": "SK_CHANGE_LP", "who": "OPP", "amount": -300}]),
+     "EFFECT_WHO_OPP"),
+    (_pg25_entry(cardId="CHARM_OF_SHABTI", kind=None, trigger="HAND_IGNITION", opt=False,
+                 steps=[{"op": "SK_DISCARD_SELF"},
+                        {"op": "SK_TIMED_GRANT", "rules": ["CANNOT_BE_DESTROYED_BY_BATTLE"], "who": "SELF",
+                         "until": "END_PHASE", "filter": {"card_kind": "MONSTER", "name_contains": "Gravekeeper's"}}]),
+     "{ EFFECT_SCRIPT_SK_TIMED_GRANT, EFFECT_WHO_SELF, 0, 0, "),
+]
+
+PG30_REJECTS = [
+    (_pg25_entry(cardId="CHARM_OF_SHABTI", kind=None, trigger="ON_STANDBY",
+                 steps=[{"op": "SK_TIMED_GRANT", "rules": ["CANNOT_BE_DESTROYED_BY_BATTLE"], "who": "SELF",
+                         "until": "END_PHASE", "filter": {"card_kind": "MONSTER"}}]),
+     "SK_TIMED_GRANT is for an ACTIVATE, IGNITION or HAND_IGNITION entry"),
+    (_pg25_entry(cardId="CHARM_OF_SHABTI", kind=None, trigger="HAND_IGNITION", opt=False,
+                 steps=[{"op": "SK_TIMED_GRANT", "rules": ["CANNOT_BE_DESTROYED_BY_BATTLE"], "who": "OPP",
+                         "until": "END_PHASE", "filter": {"card_kind": "MONSTER"}}]),
+     "who must be SELF"),
+    (_pg25_entry(cardId="CHARM_OF_SHABTI", kind=None, trigger="HAND_IGNITION", opt=False,
+                 steps=[{"op": "SK_TIMED_GRANT", "rules": ["NO_SPELLS"], "who": "SELF",
+                         "until": "END_PHASE", "filter": {"card_kind": "MONSTER"}}]),
+     "rules must be"),
+    (_pg25_entry(cardId="CHARM_OF_SHABTI", kind=None, trigger="HAND_IGNITION", opt=False,
+                 steps=[{"op": "SK_TIMED_GRANT", "rules": ["CANNOT_BE_DESTROYED_BY_BATTLE"], "who": "SELF",
+                         "until": "END_PHASE", "filter": {"name_contains": "Gravekeeper's"}}]),
+     "filter needs card_kind MONSTER"),
+    ({"cardId": "BLUE_EYES_WHITE_DRAGON", "trigger": "ON_SUMMON", "to_opp_gy": True,
+      "steps": [{"op": "SK_DRAW", "who": "SELF", "count": 1}]},
+     "to_opp_gy takes true, on TRAP_ON_CARD_SENT_TO_GY only"),
+    (_pg25_entry(cardId="TORNADO_WALL", kind=None, trigger="PERMANENT", steps=[{"op": "SK_DESTROY", "this_card": True}],
+                 **{"while": {"umi_on_field": "yes"}}),
+     "umi_on_field takes true or false"),
+    (_pg25_entry(cardId="MORALE_BOOST", kind="TRAP", trigger="ON_ANY_EQUIP", stays_on_field=True,
+                 steps=[{"op": "SK_CHANGE_LP", "who": "EVENT_CONTROLLER", "amount": 1000}]),
+     "is for a face-up Continuous Spell"),
+    (_pg25_entry(cardId="COFFIN_SELLER", kind="TRAP", trigger="TRAP_ON_CARD_SENT_TO_GY", copy="SET", stays_on_field=True,
+                 steps=[{"op": "SK_CHANGE_LP", "who": "OPP", "amount": -300}]),
+     "copy is only for"),
+]
+
+
+def check_pg30_four_cards() -> None:
+    """PG30: the umi_on_field while, NO_BATTLE_DAMAGE_TO_CONTROLLER, the Spell equip triggers, to_opp_gy, copy SET on the
+    turn-start trap, and SK_TIMED_GRANT render; every rejected shape raises with its fragment."""
+    for entry, text in PG30_RENDER_SAMPLES:
+        if entry["trigger"] == "RULE":
+            # A RULE entry has no step table: its flag is in the RULE row table (sEffectRuleRows).
+            rendered = "\n".join(render_rule_table([entry], {entry["cardId"]: 1}))
+        else:
+            rendered = render_scripts_table([entry], "in-memory PG30 render")
+        # A while condition is numbered in the while table (its (kind, param) pairs), not in the step table.
+        if text not in rendered and text not in str(while_table([entry])[0]):
+            raise SystemExit(f"PG30 {entry['cardId']} should render {text!r}")
+    for entry, fragment in PG30_REJECTS:
+        try:
+            render_scripts_table([entry], "in-memory PG30 rejection")
+        except SystemExit as exc:
+            if fragment not in str(exc):
+                raise SystemExit(f"PG30 {entry['cardId']}: message {exc} lacks {fragment!r}")
+            continue
+        raise SystemExit(f"PG30 {entry['cardId']} {fragment!r} was accepted; it must be rejected")
+    print(f"PG30 four cards ok ({len(PG30_RENDER_SAMPLES)} renders, {len(PG30_REJECTS)} rejections)")
 
 
 def check_pg29_five_cards() -> None:

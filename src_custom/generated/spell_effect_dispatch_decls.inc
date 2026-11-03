@@ -133,7 +133,6 @@ extern void EffectMIRACLE_CONTACT(void);
 extern void EffectMIRAGE_OF_NIGHTMARE(void);
 extern void EffectMOLTING_ESCAPE(void);
 extern void EffectMonsterReborn(void);
-extern void EffectMORALE_BOOST(void);
 extern void EffectMORAY_OF_GREED(void);
 extern void EffectMORPHTRONIC_CONVERTER(void);
 extern void EffectMORPHTRONIC_CORD(void);

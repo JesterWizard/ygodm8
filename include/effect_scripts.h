@@ -230,7 +230,10 @@ enum EffectScriptStepOp {
   /* PG29 (Weapon Change, ON_STANDBY): the controller picks one of its Warrior or Machine monsters (a1 EFFECT_STEP_PICK) and its ATK
    * and DEF are switched until the End Phase of the opponent (the swap is per board cell, effect_atk_def_swap.c). Appended after
    * SK_DECK_TO_TOP. */
-  EFFECT_SCRIPT_SK_SWAP_ATK_DEF
+  EFFECT_SCRIPT_SK_SWAP_ATK_DEF,
+  /* PG30 (Charm of Shabti, HAND_IGNITION): the controller's monsters that match the filter get the rule mask (s0, a RULE mask of
+   * sEffectStepRuleMasks, CANNOT_BE_DESTROYED_BY_BATTLE) until the turn boundary (effect_timed_grants.c). Appended after SK_SWAP_ATK_DEF. */
+  EFFECT_SCRIPT_SK_TIMED_GRANT
 };
 
 /* card.h enum ordinals remapped by card_enums.h for FISH/REPTILE — use for wipes. */

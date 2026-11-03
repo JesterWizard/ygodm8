@@ -5,6 +5,7 @@
 #include "effect.h"
 #include "effect_global_rules.h"
 #include "imperial_order.h"
+#include "a_legendary_ocean.h"
 #include "custom_field_spell.h"
 #include "constants/custom_field_spells.h"
 
@@ -216,6 +217,29 @@ u8 Effect_GlobalRuleOfDuelist(u64 rule, u8 fixedDuelist)
 }
 
 /* The rule restricts the victim: its owner is the other duelist (the victim's opponent). */
+/* PG30 (Tornado Wall). */
+u8 EffectUmi_OnField(void)
+{
+  if (gDuel.field == FIELD_UMI || IsLegendaryOceanActive())
+    return TRUE;
+
+  return Duel_FindBackrowCard(DUEL_PLAYER, UMI, TRUE) != NULL
+      || Duel_FindBackrowCard(DUEL_OPPONENT, UMI, TRUE) != NULL
+      || Duel_FindBackrowCard(DUEL_PLAYER, A_LEGENDARY_OCEAN, TRUE) != NULL
+      || Duel_FindBackrowCard(DUEL_OPPONENT, A_LEGENDARY_OCEAN, TRUE) != NULL;
+}
+
+u8 Effect_ControllerTakesNoBattleDamage(u8 fixedDuelist)
+{
+  if (fixedDuelist == DUEL_PLAYER)
+    return RowHasGlobalRule(PLAYER_BACKROW, EFFECT_RULE_NO_BATTLE_DAMAGE_TO_CONTROLLER)
+        || RowHasGlobalRule(PLAYER_MONSTER_ROW, EFFECT_RULE_NO_BATTLE_DAMAGE_TO_CONTROLLER);
+  if (fixedDuelist == DUEL_OPPONENT)
+    return RowHasGlobalRule(OPPONENT_BACKROW, EFFECT_RULE_NO_BATTLE_DAMAGE_TO_CONTROLLER)
+        || RowHasGlobalRule(OPPONENT_MONSTER_ROW, EFFECT_RULE_NO_BATTLE_DAMAGE_TO_CONTROLLER);
+  return FALSE;
+}
+
 u8 Effect_GlobalRuleAgainstDuelist(u64 rule, u8 victimFixedDuelist)
 {
   if (victimFixedDuelist == DUEL_PLAYER)

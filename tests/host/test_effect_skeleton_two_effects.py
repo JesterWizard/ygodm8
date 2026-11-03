@@ -108,8 +108,10 @@ class TestTwoEntryRejections(unittest.TestCase):
         self.assertIn(CARD, str(ctx.exception))
 
     def test_more_than_two_trigger_entries(self):
-        scripts = _pair() + [{"cardId": CARD, "trigger": "ON_SUMMON", "steps": _draw()}]
-        self.assertRejects(scripts, "at most 2")
+        # PG30: three trigger entries are allowed (Tornado Wall, Morale Boost); a fourth is refused.
+        scripts = _pair() + [{"cardId": CARD, "trigger": "ON_SUMMON", "steps": _draw()},
+                             {"cardId": CARD, "trigger": "ON_ATTACKED", "steps": _draw()}]
+        self.assertRejects(scripts, "at most 3")
 
     def test_two_ignitions_are_rejected(self):
         scripts = [{"cardId": CARD, "trigger": "IGNITION", "steps": _draw()},
@@ -190,6 +192,9 @@ class TestRealManifestUnchanged(unittest.TestCase):
                                  "VAMPIRE_BABY",
                                  # PG29: Weapon Change (ACTIVATE placement plus the optional ON_STANDBY swap)
                                  "WEAPON_CHANGE",
+                                 # PG30: Tornado Wall (TRAP_ON_OPP_TURN_START, RULE, PERMANENT) and Morale Boost (ACTIVATE, ON_ANY_EQUIP,
+                                 # ON_ANY_EQUIP_LEAVE): three entries each
+                                 "TORNADO_WALL", "MORALE_BOOST",
                                  # PG13: Precious Cards From Beyond (ACTIVATE plus ON_MY_SUMMON)
                                  "PRECIOUS_CARDS_FROM_BEYOND",
                                  # PG21: Ectoplasmer (ACTIVATE stay-on-field plus ON_END_PHASE "turn": "BOTH")

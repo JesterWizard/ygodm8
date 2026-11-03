@@ -169,11 +169,11 @@
   },
   {
     "const": "CHARM_OF_SHABTI",
-    "status": "BLOCKED",
-    "batch": null,
-    "commit": null,
-    "missing": "TRIG_HAND_ACTIVATE: no trigger runs from the hand (discard this card as the cost), and no TEMP RULE grant to monsters lasts until the End Phase.",
-    "deviation": null
+    "status": "CONVERTED",
+    "batch": "PG30",
+    "commit": "PG30",
+    "missing": null,
+    "deviation": "HAND_IGNITION (the owner's own turn, from the hand, discard as the cost), as the legacy hand path. The approved text says either player's turn; the legacy had no opponent-turn window, so none is added (canActivate: only the player's turn; the AI never used the card in legacy and does not now). Protection is the field-wide timed grant (SK_TIMED_GRANT, Gravekeeper's monsters you control), cleared at the turn boundary, as legacy CharmOfShabti_ClearOnTurnBoundary."
   },
   {
     "const": "COPYCAT",
@@ -1249,11 +1249,11 @@
   },
   {
     "const": "MORALE_BOOST",
-    "status": "BLOCKED",
-    "batch": null,
-    "commit": null,
-    "missing": "TRIG_ON_EQUIP: no equip trigger exists, and the trigger carries no equip-controller context; ON_ANY_SPELL fires on activation, not on equip.",
-    "deviation": null
+    "status": "CONVERTED",
+    "batch": "PG30",
+    "commit": "PG30",
+    "missing": null,
+    "deviation": "The LP goes to the controller of the Equip Spell (approved text); legacy paid the Morale Boost's controller. Only Spell cards count (a Trap that equips, Tyrant Wing or Spark Blaster, does not; legacy paid for it). Equip and leave emit from RegisterDynamicEquip and the two link-removal sites (dynamic_equip.c), so the skeleton SK_EQUIP and the legacy equips both fire them."
   },
   {
     "const": "MYSTICAL_SPACE_TYPHOON",
@@ -1285,7 +1285,7 @@
     "batch": "PG20",
     "commit": "PG20",
     "missing": null,
-    "deviation": "SK_DECK_SELECT_OPP_PICK count 5: the human selects 5 Deck cards from the Deck menu (a cancel takes the top cards, as the legacy card), the AI takes its best 5 by heuristic; the opponent picks one of the five (the human gets the Deck menu, the AI takes its lowest-ATK monster; the legacy AI took the first card). The chosen card goes to hand, the other four to the Graveyard. Gate: 5 undrawn Deck cards and a free hand slot."
+    "deviation": "SK_DECK_SELECT_OPP_PICK count 5: the human selects 5 Deck cards from the Deck menu (a cancel takes the top cards, as the legacy card), the AI takes its best 5 by heuristic; the opponent picks one of the five (the human gets the Deck menu, the AI takes its lowest-ATK monster; the legacy AI took the first card). The chosen card goes to hand, the other four to the Graveyard. Gate: 5 undrawn Deck cards and a free hand slot. PG30: the picked Deck menu entry is read by card id (gDeckMenu.cards at currentPos, mapped to the first undrawn Deck card with that id), as the PG29 picker; the Deck menu is shown sorted, so the old position-to-Deck-order mapping took the wrong card."
   },
   {
     "const": "POLYMERIZATION",
@@ -1573,7 +1573,8 @@
     "batch": null,
     "commit": null,
     "missing": "EVENT_SIDE_FILTER: TRAP_ON_CARD_SENT_TO_GY's event_filter has only card_kind, so it cannot restrict to monsters owned by the opponent; without it the damage would also hit for monsters sent to the trap owner's own Graveyard.",
-    "deviation": null
+    "deviation": null,
+    "note": "PG30: deferred - converted row damaged the controller for its own monster (layout 202)"
   },
   {
     "const": "DECK_DESTRUCTION_VIRUS",
@@ -1810,11 +1811,11 @@
   },
   {
     "const": "TORNADO_WALL",
-    "status": "DEFERRED",
-    "batch": "PG29",
-    "commit": null,
-    "missing": "Needs three skeleton entries: the Umi-gated activation at the opponent's turn start (TRAP_ON_OPP_TURN_START, as the legacy turn-start activation), a RULE NO_BATTLE_DAMAGE_TO_CONTROLLER while Umi (the controller takes no battle damage), and a PERMANENT destroy while Umi is not on the field. The generator allows two entries per card (MAX_TRIGGER_ENTRIES_PER_CARD = 2, and a RULE entry counts), so one clause would be dropped. Deferred, legacy kept (trap_effects/tornado_wall.c, tornado_wall.h, trap_effect_hooks.c, continuous_trap_turn_start.c, battle_damage_hooks.c, effect_events.c). Decision needed: lift the limit to three for this card, or accept a combined row. The Umi test to mirror when converted: gDuel.field == FIELD_UMI, or A Legendary Ocean active, or Umi / A Legendary Ocean face-up in either backrow (FieldHasUmi). Not verified in the emulator (no row was built).",
-    "deviation": null
+    "status": "CONVERTED",
+    "batch": "PG30",
+    "commit": "PG30",
+    "missing": null,
+    "deviation": "Activation at the opponent's turn start from a Set copy only (copy SET), with the legacy FieldHasUmi test (umi_on_field, EffectUmi_OnField). RULE NO_BATTLE_DAMAGE_TO_CONTROLLER on the controller (both players; battle_damage_hooks.c). PERMANENT destroy while Umi is off the field (checked at each permanent scan, so the Wall goes at the next scan, not at the moment Umi leaves). Legacy: the Wall destroyed itself on activation (Duel_ActivateContinuousTrapPreamble), so it never blocked damage; the converted Wall does what the approved text says."
   },
   {
     "const": "ULTIMATE_OFFERING",

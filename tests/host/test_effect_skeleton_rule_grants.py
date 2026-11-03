@@ -162,6 +162,9 @@ class TestGeneratedTables(unittest.TestCase):
             if name == "MUST_ATTACK":  # PG24: bit 31 is written as a #define ((u64)1 << 31), not an enumerator
                 self.assertIn("#define EFFECT_RULE_MUST_ATTACK ((u64)1 << 31)", header)
                 continue
+            if name == "NO_BATTLE_DAMAGE_TO_CONTROLLER":  # PG30: bit 32, a #define as well
+                self.assertIn("#define EFFECT_RULE_NO_BATTLE_DAMAGE_TO_CONTROLLER ((u64)1 << 32)", header)
+                continue
             self.assertIn(f"EFFECT_RULE_{name} = 1 << ", header)
         assert_in_order(GEN.RULE_FLAG_NAMES, ["NO_TRAPS", "NO_SPELLS"])
 

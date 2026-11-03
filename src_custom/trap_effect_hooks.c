@@ -428,8 +428,6 @@ unsigned IsTrapTriggered__Replacement(void) {
   /* TODO: wire PROPHECY in trap dispatcher */
 /* SPARK_BLASTER trap effect */
   /* TODO: wire SPARK_BLASTER in trap dispatcher */
-/* TORNADO_WALL trap effect */
-  /* TODO: wire TORNADO_WALL in trap dispatcher */
 /* TYRANT_WING trap effect */
   /* TODO: wire TYRANT_WING in trap dispatcher */
 /* AMBUSH_FANGS trap effect */

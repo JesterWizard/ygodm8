@@ -2577,7 +2577,6 @@ static const u8 *const sCardEffectTextById[NUM_CARD_EFFECT_TEXTS] APPEND_RODATA 
   [CARD_EFFECT_TEXT_TIME_MAGIC_HAMMER_POPUP_1] = gActivationDescription_TimeMagicHammer_Popup1,
   [CARD_EFFECT_TEXT_TIME_MAGIC_HAMMER_POPUP_2] = gActivationDescription_TimeMagicHammer_Popup2,
   [CARD_EFFECT_TEXT_TORNADO_WALL_POPUP_1] = gActivationDescription_TornadoWall_Popup1,
-  [CARD_EFFECT_TEXT_TORNADO_WALL_POPUP_2] = gActivationDescription_TornadoWall_Popup2,
   [CARD_EFFECT_TEXT_TOON_WORLD_POPUP_1] = gActivationDescription_ToonWorld_Popup1,
   [CARD_EFFECT_TEXT_TORNADO_BIRD_POPUP_1] = gActivationDescription_TornadoBird_Popup1,
   [CARD_EFFECT_TEXT_TRAP_DUSTSHOOT_POPUP_1] = gActivationDescription_TrapDustshoot_Popup1,

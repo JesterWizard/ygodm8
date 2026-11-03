@@ -204,7 +204,6 @@ u8 TrySpecialSummonDarkGrepherFromHand(u8);
 u8 TryActivateMAXX_CFromHand(u8);
 u8 TrySpecialSummonArmedDragonLv10FromHand(u8);
 u8 TryActivateHARPIE_QUEENFromHand(u8);
-u8 TryActivateCHARM_OF_SHABTIFromHand(u8);
 u8 TryActivateDESTINY_HERO_BLADE_MASTERFromHand(u8);
 u8 TrySpecialSummonAncientGearFromHand(u8);
 u8 TrySpecialSummonAmazonessBabyTigerFromHand(u8);
@@ -536,11 +535,6 @@ void sub_80441D0__Replacement(void)
         TryActivatingPermanentEffects();
       } else if (handCardId == HARPIE_QUEEN
           && TryActivateHARPIE_QUEENFromHand(gDuelCursor.currentX)) {
-        PlayMusic(SFX_PLACE_CARD);
-        UpdateDuelGfxExceptField();
-        TryActivatingPermanentEffects();
-      } else if (handCardId == CHARM_OF_SHABTI
-          && TryActivateCHARM_OF_SHABTIFromHand(gDuelCursor.currentX)) {
         PlayMusic(SFX_PLACE_CARD);
         UpdateDuelGfxExceptField();
         TryActivatingPermanentEffects();

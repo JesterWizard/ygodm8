@@ -41,12 +41,11 @@ LEGACY_FILES = [
     "src_custom/spell_effects/magical_dimension.c",
     "src_custom/spell_effects/weapon_change.c",
     "include/weapon_change.h",
-]
-# Tornado Wall is deferred (two entries per card): its legacy files stay.
-KEPT_FILES = [
+    # PG30: Tornado Wall was converted (three entries, RULE NO_BATTLE_DAMAGE_TO_CONTROLLER); its legacy files are gone.
     "src_custom/trap_effects/tornado_wall.c",
     "include/tornado_wall.h",
 ]
+KEPT_FILES = []
 LEGACY_SYMBOLS = ["TryActivateFlipDeckSearchOnFaceUp", "ActivateAN_OWL_OF_LUCKEffect", "ActivateA_CAT_OF_ILL_OMENEffect",
                   "EffectMAGICAL_DIMENSION", "ApplyWeaponChangeAtkDefSwapToCardInfo", "TryApplyWeaponChangeStandby",
                   "TryClearWeaponChangeOnOpponentEndPhase", "gWeaponChangeSwapCells", "gWeaponChangeClearOnEndedFixed"]
@@ -96,8 +95,9 @@ class TestManifestRows(unittest.TestCase):
              "filter": {"card_kind": "MONSTER", "types": ["WARRIOR", "MACHINE"]}, "until": "OPP_NEXT_TURN_END"},
         ])
 
-    def test_tornado_wall_has_no_row_yet(self):
-        self.assertEqual(_manifest_rows("TORNADO_WALL"), [])
+    def test_tornado_wall_has_its_pg30_rows(self):
+        # PG30 (was deferred in PG29): the activation, the RULE and the destroy rows.
+        self.assertEqual(sorted(s["trigger"] for s in _manifest_rows("TORNADO_WALL")), ["PERMANENT", "RULE", "TRAP_ON_OPP_TURN_START"])
 
     def test_triage_records_the_outcome(self):
         triage = {item["const"]: item for item in json.loads(read_text(TRIAGE))}
@@ -105,8 +105,8 @@ class TestManifestRows(unittest.TestCase):
             with self.subTest(card=card):
                 self.assertEqual(triage[card]["status"], "CONVERTED")
                 self.assertEqual(triage[card]["batch"], "PG29")
-        self.assertEqual(triage["TORNADO_WALL"]["status"], "DEFERRED")
-        self.assertTrue(triage["TORNADO_WALL"]["missing"])
+        self.assertEqual(triage["TORNADO_WALL"]["status"], "CONVERTED")
+        self.assertEqual(triage["TORNADO_WALL"]["batch"], "PG30")
 
     def test_notes_name_each_entry(self):
         notes = json.loads(read_text(NOTES))["notes"]
@@ -194,13 +194,13 @@ class TestRamAndBackup(unittest.TestCase):
         self.assertIn("_kernel_malloc_ewram_array gEffectAtkDefSwapUntil, 20", ram)
         self.assertNotIn("gWeaponChangeSwapCells", ram)
         self.assertNotIn("gWeaponChangeClearOnEndedFixed", ram)
-        self.assertIn(".set AI_SIM_EFFECT_BACKUP_BYTES, 0x547", ram)
+        self.assertIn(".set AI_SIM_EFFECT_BACKUP_BYTES, 0x558", ram)
 
     def test_ai_backup_carries_the_array(self):
         backup = read_text(AI_BACKUP_C)
         self.assertIn("gEffectAtkDefSwapUntil", backup)
         self.assertIn("AI_SIM_SIZE_EFFECT_ATK_DEF_SWAP_UNTIL 0x14", backup)
-        self.assertIn("#define AI_SIM_EFFECT_BACKUP_BYTES 0x547", read_text(AI_BACKUP_H))
+        self.assertIn("#define AI_SIM_EFFECT_BACKUP_BYTES 0x558", read_text(AI_BACKUP_H))
 
 
 class TestLayouts(unittest.TestCase):

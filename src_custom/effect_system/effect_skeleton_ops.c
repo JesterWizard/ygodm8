@@ -4737,6 +4737,9 @@ u8 EffectSkeleton_IsSkeletonOp(u8 op)
   /* PG26 (appended after SK_EXCAVATE_UNTIL). */
   if (op == EFFECT_SCRIPT_SK_SET_LP)
     return TRUE;
+  /* PG30 (appended after SK_SWAP_ATK_DEF). */
+  if (op == EFFECT_SCRIPT_SK_TIMED_GRANT)
+    return TRUE;
   /* PG29 (appended after SK_NOTE_BATTLE_KILL). */
   if (op == EFFECT_SCRIPT_SK_DECK_TO_TOP || op == EFFECT_SCRIPT_SK_SWAP_ATK_DEF)
     return TRUE;
@@ -4918,6 +4921,12 @@ static enum DuelActionResult RunStepBody(const struct EffectScriptStep *step, co
     return EffectSkeleton_DeckToTop(step, run);
   case EFFECT_SCRIPT_SK_SWAP_ATK_DEF:
     return SwapAtkDefOp(step, run, askPlayer);
+  case EFFECT_SCRIPT_SK_TIMED_GRANT:
+    /* PG30 (Charm of Shabti): the controller's monsters that match the filter get the rule mask until the turn boundary. */
+    if (EffectStep_RuleMask(step) == 0)
+      return DUEL_ACTION_INVALID;
+    EffectTimedGrant_Set(Duel_FixedDuelistForTurnDuelist(run->controller), EffectStep_RuleMask(step), step->filter);
+    return DUEL_ACTION_OK;
   case EFFECT_SCRIPT_SK_TIMED_LOCK:
     /* PG21 (Sasuke Samurai #2): the rules (step s0 mask) are locked for both duelists until the turn boundary. */
     if (EffectStep_RuleMask(step) == 0)

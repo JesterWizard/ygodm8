@@ -23,9 +23,11 @@ u8 EffectTimedLocks_Has(u64 rule)
 void EffectTimedLocks_OnTurnBoundary(void)
 {
   gEffectTimedRuleLocks = 0;
+  EffectTimedGrants_ResetAll();
 }
 
 void EffectTimedLocks_ResetAll(void)
 {
   gEffectTimedRuleLocks = 0;
+  EffectTimedGrants_ResetAll();
 }

@@ -207,4 +207,32 @@ extern const struct TimedDuelLayout sScreenshotLayout_PG29WeaponChange;
 extern const struct TimedDuelLayout sScreenshotLayout_PG29WeaponChangeDecline;
 extern const struct TimedDuelLayout sScreenshotLayout_PG29WeaponChangeAi;
 
+extern const struct TimedDuelLayout sScreenshotLayout_PG30TornadoWall;
+extern const struct TimedDuelLayout sScreenshotLayout_PG30TornadoWallControl;
+extern const struct TimedDuelLayout sScreenshotLayout_PG30TornadoWallUmiLeaves;
+extern const struct TimedDuelLayout sScreenshotLayout_PG30MoraleBoost;
+extern const struct TimedDuelLayout sScreenshotLayout_PG30CoffinSellerAiMonster;
+extern const struct TimedDuelLayout sScreenshotLayout_PG30CoffinSellerOwnMonster;
+extern const struct TimedDuelLayout sScreenshotLayout_PG30CharmOfShabti;
+
+extern const struct TimedDuelLayout sScreenshotLayout_PG30TornadoWallNoUmi;
+
+extern const struct TimedDuelLayout sScreenshotLayout_PG30MoraleBoostSet;
+
+extern const struct TimedDuelLayout sScreenshotLayout_PG30MoraleBoostGladius;
+
+extern const struct TimedDuelLayout sScreenshotLayout_PG30EquipOnly;
+
+extern const struct TimedDuelLayout sScreenshotLayout_PG30MoraleBoostAi;
+
+extern const struct TimedDuelLayout sScreenshotLayout_PG30MoraleBoostGladiusHand;
+
+extern const struct TimedDuelLayout sScreenshotLayout_PG30MoraleBoostGladiusLeave;
+
+extern const struct TimedDuelLayout sScreenshotLayout_PG30MoraleBoostGladiusKill;
+
+extern const struct TimedDuelLayout sScreenshotLayout_PG30CoffinSellerControl;
+
+extern const struct TimedDuelLayout sScreenshotLayout_PG30CharmAiHand;
+
 #endif // GUARD_DEBUG_MENU_SCREENSHOT_LAYOUTS_H

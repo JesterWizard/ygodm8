@@ -701,16 +701,6 @@
       "detail": "300 LP per card in opp GY; discard all hand"
     },
     {
-      "cardId": "CHARM_OF_SHABTI",
-      "era": "pregx",
-      "primary": "HAND_TRIGGER",
-      "blocks": [
-        "HAND_TRIGGER",
-        "TEMP_UNTIL_EOT"
-      ],
-      "detail": "discard self from hand; monsters' grant to End Phase"
-    },
-    {
       "cardId": "COFFIN_SELLER",
       "era": "pregx",
       "primary": "FILTER_KEYS",
@@ -1225,15 +1215,6 @@
       "detail": "shuffle monsters into Deck; draw same number"
     },
     {
-      "cardId": "MORALE_BOOST",
-      "era": "pregx",
-      "primary": "EQUIP_EXTRA",
-      "blocks": [
-        "EQUIP_EXTRA"
-      ],
-      "detail": "equip trigger"
-    },
-    {
       "cardId": "MYSTIK_WOK",
       "era": "pregx",
       "primary": "NEW:LP_AMOUNT_FORMULA",
@@ -1450,16 +1431,6 @@
         "LOCK_RULES"
       ],
       "detail": "skip opponent's Draw Phase"
-    },
-    {
-      "cardId": "TORNADO_WALL",
-      "era": "pregx",
-      "primary": "LOCK_RULES",
-      "blocks": [
-        "LOCK_RULES",
-        "REQUIRE_EXTRA"
-      ],
-      "detail": "no battle damage while Umi face-up"
     },
     {
       "cardId": "TORPEDO_FISH",
@@ -8228,6 +8199,52 @@
         "cards_converted": [
           "SPIRIT_OF_THE_POT_OF_GREED"
         ]
+      },
+      {
+        "block": "UMI_ON_FIELD_WHILE",
+        "commit": "PG30",
+        "cards_converted": [
+          "TORNADO_WALL"
+        ],
+        "note": "WHILE umi_on_field (true, false = negation), EffectUmi_OnField = the legacy FieldHasUmi test."
+      },
+      {
+        "block": "NO_BATTLE_DAMAGE_TO_CONTROLLER",
+        "commit": "PG30",
+        "cards_converted": [
+          "TORNADO_WALL"
+        ],
+        "note": "RULE bit 32 on a Trap (global, own side: Effect_ControllerTakesNoBattleDamage), read by battle_damage_hooks.c for both players."
+      },
+      {
+        "block": "TRAP_TURN_START_SET_COPY",
+        "commit": "PG30",
+        "cards_converted": [
+          "TORNADO_WALL"
+        ],
+        "note": "TRAP_ON_OPP_TURN_START with copy SET: runs for a face-down copy only (EFFECT_FLAG_SET_COPY_ONLY)."
+      },
+      {
+        "block": "EQUIP_TRIGGER_SPELL",
+        "commit": "PG30",
+        "cards_converted": [
+          "MORALE_BOOST"
+        ],
+        "note": "ON_ANY_EQUIP / ON_ANY_EQUIP_LEAVE (EFFECT_EVENT_ON_EQUIP / _LEAVE from dynamic_equip.c), Spell cards only, per copy on either backrow; SK_CHANGE_LP who EVENT_CONTROLLER."
+      },
+      {
+        "block": "SENT_TO_OPP_GY_FILTER",
+        "commit": "PG30",
+        "cards_converted": [],
+        "note": "BUILT BUT UNUSED. TRAP_ON_CARD_SENT_TO_GY with to_opp_gy true (summonMode 0x40, EFFECT_EVENT_SENT_TO_OPP_GY_ROW): the copy must be on the side the send's owner opposes. The PG30 Coffin Seller row built on it damaged the controller for its own monster (layout 202; cause not proven yet, the filter is the first suspect), so Coffin Seller was reverted to the legacy (trap_effects/coffin_seller.c) and is DEFERRED. Keep the block for the redo; no card uses it yet."
+      },
+      {
+        "block": "TIMED_GRANT_HAND",
+        "commit": "PG30",
+        "cards_converted": [
+          "CHARM_OF_SHABTI"
+        ],
+        "note": "HAND_IGNITION with SK_DISCARD_SELF, then SK_TIMED_GRANT (CANNOT_BE_DESTROYED_BY_BATTLE, filter, until END_PHASE = the turn boundary; effect_timed_grants.c); canActivate player's turn only."
       }
     ],
     "converted": [
@@ -8333,6 +8350,15 @@
           "PAINFUL_CHOICE"
         ],
         "note": "Converted to the four PG20 blocks (SK_DISCARD_ALL, SK_SET_FROM_HAND, HAND_TRANSFER_PICK, DECK_SELECT_N_OPP_PICK) and the per-duelist PRIOR count. Royal Tribute's refusal without Necrovalley is shown in layouts 138 (no Necrovalley) and 142 (Necrovalley Set)."
+      },
+      {
+        "commit": "PG30",
+        "cards_converted": [
+          "TORNADO_WALL",
+          "MORALE_BOOST",
+          "CHARM_OF_SHABTI"
+        ],
+        "note": "Three PG30 conversions (Coffin Seller reverted to legacy, deferred). Entry limit 3 per card (MAX_TRIGGER_ENTRIES_PER_CARD). Painful Choice picker fix (card-id mapping) is in the PG30 commit, not a conversion."
       }
     ],
     "notes": "The cards listed under a built block are converted, but other cards in that block's family may still be blocked by another block; see the README section \"Building blocks pass (2026-11-01)\"."

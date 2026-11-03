@@ -474,6 +474,15 @@ u8 EffectTimedLocks_Has(u64 rule);
 void EffectTimedLocks_OnTurnBoundary(void);
 void EffectTimedLocks_ResetAll(void);
 
+/* PG30 timed grants (effect_timed_grants.c): SK_TIMED_GRANT (Charm of Shabti, HAND_IGNITION) gives the controller's monsters that
+ * match a filter a RULE mask (CANNOT_BE_DESTROYED_BY_BATTLE) until the turn boundary. Per fixed duelist: the mask and the filter
+ * index (sEffectFilters). Read by Effect_ZoneHasRule (effect.c) for a face-up monster, so the battle check sees it. AI-backed. */
+extern u64 gEffectTimedGrantRules[2];
+extern u8 gEffectTimedGrantFilter[2];
+void EffectTimedGrant_Set(u8 fixedDuelist, u64 rules, u8 filter);
+u8 EffectTimedGrant_ZoneHasRule(const struct DuelCard *zone, u64 rule);
+void EffectTimedGrants_ResetAll(void);
+
 struct EffectScriptStep;
 
 /* Const row of sEffectFilters, or NULL when out of range (effect_scripts.c). */

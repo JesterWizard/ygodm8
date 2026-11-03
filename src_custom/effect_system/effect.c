@@ -8,6 +8,7 @@
 #include "effect_skeleton.h"
 #include "effect_global_rules.h"
 #include "effect_optional.h"
+#include "effect_global_rules.h"
 #include "duel_prompt.h"
 #include "expanded_graveyard.h"
 #include "expanded_card_hand.h"
@@ -515,6 +516,9 @@ u8 Effect_WhileHolds(u8 condIndex, const struct DuelCard *ownerZone, u8 ownerCon
     return WhileSelfPosition(ownerZone, cond->param);
   case EFFECT_WHILE_SUMMONED_OR_FLIPPED_THIS_TURN:
     return EffectMark_IsSummonedOrFlipped(ownerZone);
+  case EFFECT_WHILE_UMI_ON_FIELD:
+    /* PG30: param 0 = Umi is on the field; param 1 = it is not (the Tornado Wall destroy row). */
+    return EffectUmi_OnField() == (cond->param == 0);
   case EFFECT_WHILE_OPP_ONLY_DEFENSE:
   case EFFECT_WHILE_OPP_ONLY_FACEUP_ATK_MIN:
   case EFFECT_WHILE_SELF_HAND_AND_BACKROW_EMPTY:
@@ -1158,6 +1162,10 @@ u8 Effect_ZoneHasRule(const struct DuelCard *zone, u64 rule)
   row = RuleRowOfCard(zone->id);
   if (row != NULL && (row->rules & rule) != 0
       && Effect_WhileHolds(row->whileCond, zone, ZoneTurnController(zone)))
+    return TRUE;
+
+  /* PG30: a timed grant (SK_TIMED_GRANT, until the turn boundary) gives the controller's monsters its rule. */
+  if (EffectTimedGrant_ZoneHasRule(zone, rule))
     return TRUE;
 
   /* A face-up Spell or Trap grant (sEffectGrantRows) gives the monster its rules. Walks the grant rows only. */

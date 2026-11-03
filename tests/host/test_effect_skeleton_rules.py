@@ -40,6 +40,8 @@ FLAGS = ("PIERCING", "CANNOT_ATTACK", "EXTRA_ATTACK", "DIRECT_ATTACK",
          "NO_SPELL_LP_COST",  # PG9: global rule (bit 21), own side only
          "BATTLE_IMMUNE_EQUAL_ATK", "BATTLE_DAMAGE_ZERO_FOR_TYPE", "SS_ONLY_ATTRIBUTE",  # PG12: globals (bits 23, 25, 27)
          "ATTACK_COST_LP", "ATTACK_COST_MILL_OPP", "HAND_PLAY_COST_LP")  # PG16: cost rules (bits 28, 29, 30)
+# PG30: NO_BATTLE_DAMAGE_TO_CONTROLLER (bit 32) is a #define below the enum, like MUST_ATTACK (bit 31): not in FLAGS.
+DEFINE_FLAGS = ("MUST_ATTACK", "NO_BATTLE_DAMAGE_TO_CONTROLLER")
 
 
 def _load_generator():
@@ -136,14 +138,16 @@ class TestRuleEntriesWithOtherEntries(unittest.TestCase):
                       GEN.render_rule_table(scripts, IDS))
 
     def test_rule_counts_toward_the_two_entry_limit(self):
+        # PG30: the limit is three; a RULE entry counts, so a fourth entry is the refusal.
         scripts = [
             _rule("DARK_MAGICIAN", "CANNOT_ATTACK"),
             {"cardId": "DARK_MAGICIAN", "trigger": "IGNITION", "steps": _draw()},
             {"cardId": "DARK_MAGICIAN", "trigger": "ON_SUMMON", "steps": _draw()},
+            {"cardId": "DARK_MAGICIAN", "trigger": "ON_ATTACKED", "steps": _draw()},
         ]
         with self.assertRaises(SystemExit) as ctx:
             GEN.build_registry_rows({"scripts": scripts, "effects": []})
-        self.assertIn("at most 2", str(ctx.exception))
+        self.assertIn("at most 3", str(ctx.exception))
 
     def test_rule_and_a_second_entry_is_allowed(self):
         scripts = [
@@ -240,7 +244,8 @@ class TestEffectHeader(unittest.TestCase):
     def test_manifest_flag_names_match_the_generator(self):
         # PG24: MUST_ATTACK (bit 31) is a #define below the enum (EFFECT_RULE_MUST_ATTACK), so it is not an enumerator.
         self.assertIn("MUST_ATTACK", GEN.RULE_FLAG_NAMES)
-        self.assertEqual(tuple(n for n in GEN.RULE_FLAG_NAMES if n != "MUST_ATTACK"), FLAGS)
+        self.assertIn("NO_BATTLE_DAMAGE_TO_CONTROLLER", GEN.RULE_FLAG_NAMES)
+        self.assertEqual(tuple(n for n in GEN.RULE_FLAG_NAMES if n not in DEFINE_FLAGS), FLAGS)
 
 
 class TestEffectC(unittest.TestCase):
@@ -397,6 +402,10 @@ SITES = {
     "HAND_PLAY_COST_LP": [
         ("src_custom/effect_system/effect_cost_rules.c", r"Effect_GlobalRuleParamSum\(EFFECT_RULE_HAND_PLAY_COST_LP\)"),
     ],
+    # PG30: the controller's battle damage is refused (battle_damage_hooks.c, both players).
+    "NO_BATTLE_DAMAGE_TO_CONTROLLER": [
+        ("src_custom/battle_damage_hooks.c", r"Effect_ControllerTakesNoBattleDamage\(DUEL_PLAYER\)"),
+    ],
 }
 
 
@@ -408,7 +417,7 @@ class TestCheckSites(unittest.TestCase):
                 self.assertRegex(text, pattern, msg=f"{flag} in {rel}")
 
     def test_every_flag_is_checked_somewhere(self):
-        self.assertEqual(sorted(SITES), sorted(FLAGS))
+        self.assertEqual(sorted(SITES), sorted(FLAGS + ("NO_BATTLE_DAMAGE_TO_CONTROLLER",)))  # PG30: a #define flag (bit 32)
 
     def test_each_site_file_includes_effect_h(self):
         for rel in {rel for sites in SITES.values() for rel, _ in sites}:

@@ -73,7 +73,6 @@ EXPECTED_TABLES = [
     ("gDmPendingController", "AI_SIM_SIZE_DM_PENDING_CONTROLLER", "gDmPendingController"),
     ("gBrionacBounceRemaining", "AI_SIM_SIZE_BRIONAC_BOUNCE", "gBrionacBounceRemaining"),
     ("gArcanaXvMarkOpt", "AI_SIM_SIZE_ARCANA_XV_MARK_OPT", "gArcanaXvMarkOpt"),
-    ("gCharmProtectMask", "AI_SIM_SIZE_CHARM_PROTECT_MASK", "gCharmProtectMask"),
     ("gGungnirDestroyRemaining", "AI_SIM_SIZE_GUNGNIR_DESTROY", "gGungnirDestroyRemaining"),
     ("gCyberSlashPendingController", "AI_SIM_SIZE_CYBER_SLASH_CONTROLLER", "gCyberSlashPendingController"),
     ("gCyberSlashPendingCardId", "AI_SIM_SIZE_CYBER_SLASH_CARD_ID", "gCyberSlashPendingCardId"),
@@ -182,6 +181,9 @@ EXPECTED_TABLES = [
     ("gEffectTimedRuleLocks", "AI_SIM_SIZE_TIMED_RULE_LOCKS", "gEffectTimedRuleLocks"),
     ("gEffectMonsterLocks", "AI_SIM_SIZE_MONSTER_LOCKS", "gEffectMonsterLocks"),
     ("gEffectBattleKillCardIds", "AI_SIM_SIZE_BATTLE_KILL_CARD_IDS", "gEffectBattleKillCardIds"),
+    # PG30 (SK_TIMED_GRANT, effect_timed_grants.c)
+    ("gEffectTimedGrantRules", "AI_SIM_SIZE_TIMED_GRANT_RULES", "gEffectTimedGrantRules"),
+    ("gEffectTimedGrantFilter", "AI_SIM_SIZE_TIMED_GRANT_FILTER", "gEffectTimedGrantFilter"),
 ]
 
 CALL_RE = re.compile(r"b = AiSimEffectBackup(Out|In)\(b, (&?\w+), (\w+)\);")
@@ -267,7 +269,7 @@ class AiSimEffectBackupTests(unittest.TestCase):
 
     def test_buffer_size_is_sum_of_table_sizes(self):
         total = sum(self.ram_sizes[ram_name] for _, _, ram_name in EXPECTED_TABLES)
-        self.assertEqual(total, 1351)
+        self.assertEqual(total, 1368)
         self.assertEqual(self.header_sizes["AI_SIM_EFFECT_BACKUP_BYTES"], total)
         self.assertEqual(self.ram_consts["AI_SIM_EFFECT_BACKUP_BYTES"], total)
         self.assertEqual(self.ram_sizes["gAiSimEffectBackup"], total)

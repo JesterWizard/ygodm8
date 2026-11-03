@@ -854,21 +854,88 @@ u8 EffectCond_SkelTrapCardSentToGy(struct EffectCtx *ctx)
   script = EffectScript_GetByIndex(ctx->effect->scriptIndex);
   if (script == NULL || !EffectFilter_MatchCardOwnedBy(script->eventFilter, ev->cardId, ev->zone, ctx->effect->cardId))
     return FALSE;
-  zone = TrapEventCopyAnySideExcept(ctx->effect->cardId, ctx->copyIndex, ev->zone);
+  if (script->summonMode & EFFECT_EVENT_SENT_TO_OPP_GY_ROW) {
+    /* PG30 (Coffin Seller, "to_opp_gy"): the send went to the Graveyard of the duelist the copy opposes. Only that backrow holds
+     * the copies that count, so the copy index is taken on it alone. */
+    zone = TrapEventCopy(ctx->effect->cardId, OtherFixedDuelist(ev->controller), ctx->copyIndex, FALSE);
+  } else {
+    zone = TrapEventCopyAnySideExcept(ctx->effect->cardId, ctx->copyIndex, ev->zone);
+  }
   if (zone == NULL)
     return FALSE;
   ctx->zone = zone;
   return EffectCond_SkeletonGate(ctx);
 }
 
-/* TRAP_ON_OPP_TURN_START: ON_TURN_STANDBY, and the event's duelist (the one whose turn starts) is not the trap's. */
+/* PG30: the copyIndex-th Set (face-down) copy of owner on one backrow row (the copies that a "copy": "SET" row acts on). */
+static struct DuelCard *TrapSetCopyOnRow(u16 owner, u8 row, u8 *skip)
+{
+  u8 col;
+
+  for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
+    struct DuelCard *zone = gTurnZones[row][col];
+
+    if (zone == NULL || zone->id != owner || EffectZone_IsFaceUpForEffects(zone))
+      continue;
+    if (*skip == 0)
+      return zone;
+    (*skip)--;
+  }
+  return NULL;
+}
+
+/* TRAP_ON_OPP_TURN_START: ON_TURN_STANDBY, and the event's duelist (the one whose turn starts) is not the trap's. A row with
+ * EFFECT_FLAG_SET_COPY_ONLY ("copy": "SET", PG30 Tornado Wall) runs for a Set copy only. */
 u8 EffectCond_SkelTrapOppTurnStart(struct EffectCtx *ctx)
 {
   const struct EffectEvent *ev = ctx->event;
+  u8 fixedDuelist;
+  u8 skip;
+  struct DuelCard *zone;
 
   if (ev == NULL || ev->controller > DUEL_OPPONENT)
     return FALSE;
-  return TrapEventFor(ctx, OtherFixedDuelist(ev->controller), FALSE);
+  if (ctx->effect == NULL || (ctx->effect->flags & EFFECT_FLAG_SET_COPY_ONLY) == 0)
+    return TrapEventFor(ctx, OtherFixedDuelist(ev->controller), FALSE);
+
+  fixedDuelist = OtherFixedDuelist(ev->controller);
+  if (ctx->effect->cardId == CARD_NONE || Duel_IsCardActivationBlockedFor(fixedDuelist, ctx->effect->cardId))
+    return FALSE;
+  skip = ctx->copyIndex;
+  zone = TrapSetCopyOnRow(ctx->effect->cardId, BackrowTurnRowOf(fixedDuelist), &skip);
+  if (zone == NULL)
+    return FALSE;
+  ctx->zone = zone;
+  return EffectCond_SkeletonGate(ctx);
+}
+
+/* PG30 (Morale Boost): an Equip Spell was registered on or left its monster (EFFECT_EVENT_ON_EQUIP / _LEAVE). The event's card must be a
+ * Spell (a Trap that equips, Tyrant Wing or Spark Blaster, is not an Equip Spell). Per copy: each face-up copy of the row's card on
+ * either backrow, then the skeleton target gate (the steps have no target of their own). */
+static u8 SpellEquipEventFor(struct EffectCtx *ctx, u8 eventId)
+{
+  const struct EffectEvent *ev = ctx->event;
+  struct DuelCard *zone;
+
+  if (ev == NULL || ctx->effect == NULL || ev->type != eventId)
+    return FALSE;
+  if (ev->cardId == CARD_NONE || GetTypeGroup(ev->cardId) != TYPE_GROUP_SPELL)
+    return FALSE;
+  zone = FaceUpOwnerAnySideBackrow(ctx->effect->cardId, ctx->copyIndex);
+  if (zone == NULL)
+    return FALSE;
+  ctx->zone = zone;
+  return SkelTargetGate(ctx);
+}
+
+u8 EffectCond_SkelSpellEquip(struct EffectCtx *ctx)
+{
+  return SpellEquipEventFor(ctx, EFFECT_EVENT_ON_EQUIP);
+}
+
+u8 EffectCond_SkelSpellEquipLeave(struct EffectCtx *ctx)
+{
+  return SpellEquipEventFor(ctx, EFFECT_EVENT_ON_EQUIP_LEAVE);
 }
 
 /* TRAP_ON_MY_STANDBY: ON_TURN_STANDBY, and the trap's controller is the duelist whose turn starts. Face-up only. */

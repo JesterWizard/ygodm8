@@ -117,8 +117,6 @@ extern void ApplyLightForceFairyStatBoostForZone(struct DuelCard *zone);
 extern u8 CanActivateLIGHTNING_STORM(void);
 extern u8 LightswornSanctuary_IsFaceUp(const struct DuelCard *zone);
 extern u8 LightswornSanctuary_IsLightswornMonster(u16 cardId);
-extern void MoraleBoost_OnEquipSpellEquipped(void);
-extern void MoraleBoost_OnEquipSpellSentFromField(void);
 extern u8 MorphtronicCord_ShouldDestroySpellTrapOnPositionChange(
     const struct DuelCard *zone);
 extern void TryApplyMorphtronicEngineStandby(void);

@@ -27,7 +27,6 @@ void TryActivateSERPENT_SUPPRESSIONOnOpponentTurnStart(void);
 void TryActivateSHADDOLL_SCHISMOnOpponentTurnStart(void);
 void TryActivateSOUL_LEVYOnOpponentTurnStart(void);
 void TryActivateTHUMBS_DOWNOnOpponentTurnStart(void);
-void TryActivateTORNADO_WALLOnOpponentTurnStart(void);
 void TryActivateTOUR_OF_DOOMOnOpponentTurnStart(void);
 
 void TryActivateAngelsTearOnOpponentTurnStart(void);
@@ -62,7 +61,6 @@ void ContinuousTraps_TryActivateOnOpponentTurnStart(void)
   TryActivateSHADDOLL_SCHISMOnOpponentTurnStart();
   TryActivateSOUL_LEVYOnOpponentTurnStart();
   TryActivateTHUMBS_DOWNOnOpponentTurnStart();
-  TryActivateTORNADO_WALLOnOpponentTurnStart();
   TryActivateTOUR_OF_DOOMOnOpponentTurnStart();
 
   TryActivateAngelsTearOnOpponentTurnStart();

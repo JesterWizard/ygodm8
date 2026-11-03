@@ -432,7 +432,6 @@ void DestinyHeroDreadnoughtServant_ResetDuelState(void);
 void DarkMagicianDestroyRevive_ResetDuelState(void);
 void BrionacDragon_ResetDuelState(void);
 void ArcanaForceXv_ResetDuelState(void);
-void CharmOfShabti_ResetDuelState(void);
 void GungnirDragon_ResetDuelState(void);
 void CyberSlashHarpieLady_ResetDuelState(void);
 void ArmedDragonLv7_ResetDuelState(void);
@@ -600,7 +599,6 @@ void InitBoard__Replacement(void) {
   DarkMagicianDestroyRevive_ResetDuelState();
   BrionacDragon_ResetDuelState();
   ArcanaForceXv_ResetDuelState();
-  CharmOfShabti_ResetDuelState();
   GungnirDragon_ResetDuelState();
   CyberSlashHarpieLady_ResetDuelState();
   ArmedDragonLv7_ResetDuelState();
