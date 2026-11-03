@@ -77,9 +77,6 @@
     case BURNING_LAND:
       EffectBurningLand();
       return;
-    case CALL_OF_THE_MUMMY:
-      EffectCALL_OF_THE_MUMMY();
-      return;
     case CELESTIAL_SWORD_EATOS:
       EffectCELESTIAL_SWORD_EATOS();
       return;

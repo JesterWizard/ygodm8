@@ -2783,6 +2783,16 @@
         "note": "PG31. Approved text: \"If both players have 15 or more cards in their Graveyards: Pay 1000 LP; each player swaps the cards in their Graveyard with the cards in their Deck, then shuffles their Deck. You can only activate 1 Exchange of the Spirit per Duel.\" (popup_1 and popup_2 together). A manual Trap (TRAP_MANUAL_ACTIVATE): activated from the controller's backrow on its own turn. The legacy trap (trap_effects/exchange_of_the_spirit.c) was never wired to the trap dispatcher and did nothing. once_per_duel: EFFECT_FLAG_ONCE_PER_DUEL (effect_once_per_duel.c, gEffectOncePerDuelUsed bit per duelist). SK_SWAP_DECK_GRAVEYARD moves the undrawn Deck cards to the Graveyard and the Graveyard into the Deck (cards drawn from the Deck stay where they are)."
       }
     ],
+    "CALL_OF_THE_MUMMY": [
+      {
+        "entry": "ACTIVATE",
+        "note": "PG35. The activation is gated: SK_REQUIRE no_own_monster (the controller controls no monster, face-up or face-down). The card is placed face-up with no effect (stays_on_field). Legacy summoned during the activation; the printed effect is the once-per-turn ignition, so the Zombie is summoned by the SPELL_IGNITION row."
+      },
+      {
+        "entry": "SPELL_IGNITION",
+        "note": "PG35. Once per turn (opt): SK_REQUIRE no_own_monster, then SK_SPECIAL_SUMMON one Zombie from the hand (pick; the AI takes the first match). Repeat use from the face-up card is the second activation (the player's A press, or the AI through ActivateSpellEffect). The opt mark is set only when the summon goes through."
+      }
+    ],
     "WAVE_MOTION_CANNON": [
       {
         "entry": "ACTIVATE",

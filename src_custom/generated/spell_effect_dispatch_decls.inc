@@ -25,7 +25,6 @@ extern void EffectBERSERKER_SOUL(void);
 extern void EffectBIG_EVOLUTION_PILL(void);
 extern void EffectBOND_BETWEEN_TEACHER_AND_STUDENT(void);
 extern void EffectBurningLand(void);
-extern void EffectCALL_OF_THE_MUMMY(void);
 extern void EffectCELESTIAL_SWORD_EATOS(void);
 extern void EffectChainEnergy(void);
 extern void EffectCHAIN_SUMMONING(void);

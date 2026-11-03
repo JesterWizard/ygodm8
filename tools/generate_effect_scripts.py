@@ -312,6 +312,8 @@ REQUIRE_CONDITIONS = {
     "own_monster": ("EFFECT_REQ_OWN_MONSTER", "SELF", None, None),
     # PG31 (Exchange of the Spirit): the controller's and the opponent's Graveyards each hold at least N cards (a0 SELF, no who key).
     "both_gy_min": ("EFFECT_REQ_BOTH_GY_MIN", "SELF", 1, 255),
+    # PG35 (Call of the Mummy): the controller controls no monster, face-up or face-down (value true only; s0 0).
+    "no_own_monster": ("EFFECT_REQ_NO_OWN_MONSTER", "SELF", 0, 0),
 }
 REQUIRE_WHO_KEYS = frozenset({"hand_min", "hand_max", "gy_min", "card_on_field"})
 
@@ -818,7 +820,8 @@ ATTACKER_TRIGGERS = frozenset({"TRAP_ON_ATTACK", "TRAP_ON_DIRECT_DAMAGE_TAKEN"})
 SK_NEGATE_TRIGGERS = frozenset({"ON_OPP_ACTIVATE", "TRAP_ON_OPP_SPELL", "TRAP_ON_TRAP"})
 # Triggers whose guard runs EffectCond_SkeletonGate (the activation gate). SK_REQUIRE is a gate, so only these may use it:
 # anywhere else it would never be checked.
-REQUIRE_TRIGGERS = frozenset({"ACTIVATE", "IGNITION", "TRAP_ON_ATTACK"}) | TRAP_EVENT_TRIGGERS
+# PG35: SPELL_IGNITION runs the same activation gate (EffectCond_SkeletonGate), so it takes SK_REQUIRE too.
+REQUIRE_TRIGGERS = frozenset({"ACTIVATE", "IGNITION", "SPELL_IGNITION", "TRAP_ON_ATTACK"}) | TRAP_EVENT_TRIGGERS
 
 # Graveyard turn triggers (GY_STANDBY, GY_END_PHASE): a card in a Graveyard, per copy, on the turn boundary. A step may not move a
 # Graveyard card (the copies' Graveyard positions would shift); see _check_graveyard_trigger_steps.
@@ -1824,6 +1827,11 @@ def _require_entries(step: dict, card_id: str, filters: FilterTable,
         if key == "hand_no_opp_owned":
             if step[key] is not True:
                 raise SystemExit(f"{where}: hand_no_opp_owned must be true, got {step[key]!r}")
+            entries.append((WHO_ENUM[who], req, "0", "0"))
+            continue
+        if key == "no_own_monster":
+            if step[key] is not True:
+                raise SystemExit(f"{where}: no_own_monster must be true, got {step[key]!r}")
             entries.append((WHO_ENUM[who], req, "0", "0"))
             continue
         if key == "card_on_field":
@@ -6613,6 +6621,7 @@ def check_skeleton_sample() -> int:
     check_pg31_four_cards()
     check_pg32_four_cards()
     check_pg33_two_cards()
+    check_pg35_call_of_the_mummy()
     return 0
 
 
@@ -8860,6 +8869,40 @@ def check_pg33_two_cards() -> None:
             continue
         raise SystemExit(f"PG33 {entry['cardId']} {fragment!r} was accepted; it must be rejected")
     print(f"PG33 two cards ok ({len(PG33_RENDER_SAMPLES)} renders, {len(PG33_REJECTS)} rejections)")
+
+
+# PG35 (Call of the Mummy): the Spell ACTIVATE gate and the SPELL_IGNITION row, and the no_own_monster rejections.
+PG35_RENDER_SAMPLES = [
+    (_pg25_entry(steps=[{"op": "SK_REQUIRE", "no_own_monster": True}]),
+     "{ EFFECT_SCRIPT_SK_REQUIRE, EFFECT_WHO_SELF, EFFECT_REQ_NO_OWN_MONSTER, 0, 0, "),
+    (_pg25_entry(cardId="CALL_OF_THE_MUMMY", trigger="SPELL_IGNITION", stays_on_field=True,
+                 steps=[{"op": "SK_REQUIRE", "no_own_monster": True},
+                        {"op": "SK_SPECIAL_SUMMON", "from": "HAND", "count": 1, "pick": True,
+                         "filter": {"card_kind": "MONSTER", "type": "ZOMBIE"}}]),
+     "{ EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, (EFFECT_ZONE_HAND | EFFECT_STEP_PICK), 1, "),
+]
+PG35_REJECTS = [
+    (_pg25_entry(steps=[{"op": "SK_REQUIRE", "no_own_monster": False}]), "no_own_monster must be true"),
+    (_pg25_entry(steps=[{"op": "SK_REQUIRE", "who": "OPP", "no_own_monster": True}]), "who"),
+    (_pg25_entry(steps=[{"op": "SK_REQUIRE", "who": "BOTH", "no_own_monster": True}]), "who is not used without"),
+]
+
+
+def check_pg35_call_of_the_mummy() -> None:
+    """PG35: the no_own_monster gate and the SPELL_IGNITION shape of Call of the Mummy render; every rejected shape raises."""
+    for entry, text in PG35_RENDER_SAMPLES:
+        rendered = render_scripts_table([entry], "in-memory PG35 render")
+        if text not in rendered:
+            raise SystemExit(f"PG35 {entry['steps']} should render {text}")
+    for entry, fragment in PG35_REJECTS:
+        try:
+            render_scripts_table([entry], "in-memory PG35 rejection")
+        except SystemExit as exc:
+            if fragment not in str(exc):
+                raise SystemExit(f"PG35 {entry['steps']}: message {exc} lacks {fragment!r}")
+            continue
+        raise SystemExit(f"PG35 {entry['steps']} was accepted; it must be rejected")
+    print(f"PG35 call of the mummy ok ({len(PG35_RENDER_SAMPLES)} renders, {len(PG35_REJECTS)} rejections)")
 
 
 def check_pg31_four_cards() -> None:

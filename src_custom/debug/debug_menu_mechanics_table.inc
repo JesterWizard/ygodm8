@@ -547,3 +547,13 @@
                            sShot_Title_PG33CostDown, NULL, NULL, CARD_NONE)
   MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG34LayoutCapProbe, DUELIST_TRISTAN_092,
                            sShot_Title_PG34LayoutCapProbe, NULL, NULL, CARD_NONE)
+
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG35MummyIgnition, DUELIST_TRISTAN_092,
+                           sShot_Title_PG35MummyIgnition, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG35MummyMonsterControl, DUELIST_TRISTAN_092,
+                           sShot_Title_PG35MummyMonsterControl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG35MummyAiTurn, DUELIST_TRISTAN_092,
+                           sShot_Title_PG35MummyAiTurn, NULL, NULL, CARD_NONE)
+
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG35MummyAiControl, DUELIST_TRISTAN_092,
+                           sShot_Title_PG35MummyAiControl, NULL, NULL, CARD_NONE)

@@ -4025,6 +4025,19 @@ static const struct EffectScriptStep sWAVE_MOTION_CANNON_3Steps[] __attribute__(
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
+static const struct EffectScriptStep sCALL_OF_THE_MUMMYSteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_REQUIRE, EFFECT_WHO_SELF, EFFECT_REQ_NO_OWN_MONSTER, 0, 0, 0 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sCALL_OF_THE_MUMMY_2Steps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_REQUIRE, EFFECT_WHO_SELF, EFFECT_REQ_NO_OWN_MONSTER, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, (EFFECT_ZONE_HAND | EFFECT_STEP_PICK), 1, EFFECT_WHO_SELF, 58 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
 static const struct EffectScript sEffectScripts[] __attribute__((section(".text"))) = {
   {
     ONE_DAY_OF_PEACE,
@@ -10703,6 +10716,30 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     EFFECT_KIND_SPELL,
     ARRAY_COUNT(sWAVE_MOTION_CANNON_3Steps),
     sWAVE_MOTION_CANNON_3Steps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+    0,
+    0,
+    0,
+  },
+  {
+    CALL_OF_THE_MUMMY,
+    EFFECT_KIND_SPELL,
+    ARRAY_COUNT(sCALL_OF_THE_MUMMYSteps),
+    sCALL_OF_THE_MUMMYSteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+    0,
+    0,
+    0,
+  },
+  {
+    CALL_OF_THE_MUMMY,
+    EFFECT_KIND_SPELL,
+    ARRAY_COUNT(sCALL_OF_THE_MUMMY_2Steps),
+    sCALL_OF_THE_MUMMY_2Steps,
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,

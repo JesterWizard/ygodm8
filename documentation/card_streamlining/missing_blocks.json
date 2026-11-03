@@ -663,15 +663,6 @@
       "detail": "Trap window on opp monster effect; Attack Position summon"
     },
     {
-      "cardId": "CALL_OF_THE_MUMMY",
-      "era": "pregx",
-      "primary": "REQUIRE_EXTRA",
-      "blocks": [
-        "REQUIRE_EXTRA"
-      ],
-      "detail": "activate only if you control no monsters"
-    },
-    {
       "cardId": "CANNONBALL_SPEAR_SHELLFISH",
       "era": "pregx",
       "primary": "PROTECTION_RULES",
@@ -8661,6 +8652,15 @@
         "COST_DOWN"
       ],
       "note": "PG33; legacy spell_effects/cost_down.c and include/cost_down.h removed; Tribute count, hand Level and Necroshade read the new state"
+    },
+    {
+      "block": "SK_REQUIRE no_own_monster",
+      "batch": "PG35",
+      "encoding": "SK_REQUIRE key no_own_monster (value true): EFFECT_REQ_NO_OWN_MONSTER (appended after EFFECT_REQ_BOTH_GY_MIN, include/effect_skeleton.h). RequireHolds counts the controller's monster row cells that hold a card (face-up or face-down). Also accepted on SPELL_IGNITION (REQUIRE_TRIGGERS).",
+      "cards": [
+        "CALL_OF_THE_MUMMY"
+      ],
+      "note": "PG35; legacy spell_effects/call_of_the_mummy.c removed. The first activation no longer summons (the ignition does)."
     }
   ]
 }

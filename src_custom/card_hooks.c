@@ -473,7 +473,7 @@ int GetSpellType__Replacement(u16 cardId) {
       || cardId == FUTURE_FUSION
       || cardId == VALHALLA_HALL_OF_THE_FALLEN || cardId == COURT_OF_JUSTICE
       || cardId == ARCANE_BARRIER || cardId == AROMA_GARDEN
-      || cardId == CALL_OF_THE_MUMMY || cardId == CHICKEN_GAME
+      || cardId == CHICKEN_GAME
       || cardId == DRAGON_RAVINE
       || cardId == FLAVIAN_COLOSSEUM_OF_THE_GLADIATOR_BEASTS
       || cardId == FUSION_GATE || cardId == INFECTED_MAIL

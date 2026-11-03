@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `780` effects
+- `779` effects
 
 ## Tally
 
@@ -138,7 +138,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Armed Dragon Lv10` | `src_custom/activated_effects/armed_dragon_lv10.c` |
 | `trap_effects` | `Backfire` | `src_custom/trap_effects/backfire.c` |
 | `spell_effects` | `Berserker Soul` | `src_custom/spell_effects/berserker_soul.c` |
-| `spell_effects` | `Call Of The Mummy` | `src_custom/spell_effects/call_of_the_mummy.c` |
 | `spell_effects` | `Celestial Sword Eatos` | `src_custom/spell_effects/celestial_sword_eatos.c` |
 | `spell_effects` | `Chaos Form` | `src_custom/spell_effects/chaos_form.c` |
 | `trap_effects` | `Break The Destiny` | `src_custom/trap_effects/break_the_destiny.c` |

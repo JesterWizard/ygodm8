@@ -4056,6 +4056,18 @@ static u8 RequireHolds(const struct EffectScriptStep *step, const struct EffectR
   case EFFECT_REQ_OWN_MONSTER:
     /* PG29 (Magical Dimension): a monster of the controller matching the step's filter, face-up or face-down. */
     return CountZonesFor(duelist, EFFECT_ZONE_MONSTERS, step->filter, run, 0) > 0;
+  case EFFECT_REQ_NO_OWN_MONSTER:
+    /* PG35 (Call of the Mummy): no monster of the controller, face-up or face-down. Read straight from the row: a Spell's
+     * zone skip (IMMUNE_TO_SPELLS) must not hide a monster from "control no monsters". */
+    {
+      u8 col;
+      for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
+        struct DuelCard *zone = gTurnZones[MonsterRowOf(duelist)][col];
+        if (zone != NULL && zone->id != CARD_NONE)
+          return FALSE;
+      }
+      return TRUE;
+    }
   case EFFECT_REQ_LP_BEHIND_BY:
     /* PG26 (Self-Destruct Button): the controller's LP is below the opponent's by at least s0. */
     return lp < (s32)gDuelLifePoints[FixedOf(OtherDuelist(duelist))]

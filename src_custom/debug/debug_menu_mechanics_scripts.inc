@@ -365,3 +365,9 @@ static const u8 sShot_Title_PG32MakyuraCoffinControl[] APPEND_RODATA = "PG32 con
 static const u8 sShot_Title_PG33CatsEarAiTurn[] APPEND_RODATA = "PG33 Cat's Ear Tribe: the AI's turn, Blue-Eyes vs Cat's Ear Tribe";
 static const u8 sShot_Title_PG33CostDown[] APPEND_RODATA = "PG33 Cost Down: Level 6 monster needs no Tribute";
 static const u8 sShot_Title_PG34LayoutCapProbe[] APPEND_RODATA = "PG34 Layout cap probe: copy of Cost Down (layout 256)";
+
+static const u8 sShot_Title_PG35MummyIgnition[] APPEND_RODATA = "PG35 Call of the Mummy: no monsters, summon a Zombie, once per turn";
+static const u8 sShot_Title_PG35MummyMonsterControl[] APPEND_RODATA = "PG35 Call of the Mummy control: you control a monster, so it is refused";
+static const u8 sShot_Title_PG35MummyAiTurn[] APPEND_RODATA = "PG35 Call of the Mummy: the AI's turn, a Zombie from its hand";
+
+static const u8 sShot_Title_PG35MummyAiControl[] APPEND_RODATA = "PG35 Call of the Mummy AI control: Skull Servant only in the AI's hand";

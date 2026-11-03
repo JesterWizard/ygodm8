@@ -295,7 +295,10 @@ enum EffectRequireKind {
    * filter is the step's filter index, face-up or face-down). Appended after HAND_NO_OPP_OWNED. */
   EFFECT_REQ_OWN_MONSTER,
   /* PG31 (Exchange of the Spirit): both duelists' Graveyards hold at least s0 cards (SK_REQUIRE both_gy_min; a0 is SELF). */
-  EFFECT_REQ_BOTH_GY_MIN
+  EFFECT_REQ_BOTH_GY_MIN,
+  /* PG35 (Call of the Mummy): the controller controls no monster, face-up or face-down (SK_REQUIRE no_own_monster: true).
+   * Appended after BOTH_GY_MIN. */
+  EFFECT_REQ_NO_OWN_MONSTER
 };
 
 enum EffectFilterKind {

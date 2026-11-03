@@ -953,11 +953,11 @@
   },
   {
     "const": "CALL_OF_THE_MUMMY",
-    "status": "BLOCKED",
-    "batch": null,
-    "commit": null,
-    "missing": "REQUIRE_NO_MONSTERS: SK_REQUIRE has no 'you control no monsters' condition (only lp, opp_lp, hand, gy, card_on_field by constant), so the activation and resolve gate cannot be written.",
-    "deviation": null
+    "status": "CONVERTED",
+    "batch": "PG35",
+    "commit": "PG35",
+    "missing": null,
+    "deviation": "PG35: the activation is gated (SK_REQUIRE no_own_monster, the approved 'must control no monsters to activate'; legacy placed it with any board). The first activation places the Spell with no summon; the printed Special Summon is the once-per-turn SPELL_IGNITION row (legacy summoned during the activation). The resolve re-check of the gate is not in the skeleton (the gate is read at activation only)."
   },
   {
     "const": "CARD_DESTRUCTION",
@@ -1057,10 +1057,10 @@
   },
   {
     "const": "DIFFUSION_WAVE_MOTION",
-    "status": "BLOCKED",
-    "batch": null,
+    "status": "DEFERRED",
+    "batch": "PG35",
     "commit": null,
-    "missing": "MUST_ATTACK_EACH_THIS_TURN: no forced attack-on-each-opponent-monster sequence and no until-end-of-turn 'other monsters cannot attack' lock (only SK_BIND with CANNOT_ATTACK, which is not until end of turn for ACTIVATE).",
+    "missing": "Three clauses have no skeleton form. (1) 'Attack all monsters your opponent controls once each' with other monsters blocked: legacy AttackAllOpponentMonstersLikeBerserkDragon is a C routine; the skeleton has only MUST_BE_ATTACKED (one forced target) and no attack-all-once-each rule. (2) 'Other monsters you control cannot attack' until the End of the turn: SK_TIMED_LOCK takes NO_SPELLS / NO_TRAPS only. (3) 'The effects of monsters destroyed by these attacks cannot activate and are negated': no skeleton op negates a monster's effects after a battle destroy (Duel_TryNegateMonsterEffectOnZone is not a step); the legacy does not negate either, so the clause would be new behaviour that cannot be added without approximating. Legacy kept (spell_effects/diffusion_wave_motion.c).",
     "deviation": null
   },
   {
@@ -1553,10 +1553,10 @@
   },
   {
     "const": "BLAST_HELD_BY_A_TRIBUTE",
-    "status": "BLOCKED",
-    "batch": null,
+    "status": "DEFERRED",
+    "batch": "PG35",
     "commit": null,
-    "missing": "ATTACKER_FILTER_TRIBUTE_SUMMONED: TRAP_ON_ATTACK has no attacker filter (no tribute-summoned or Attack Position key), and the 1000 damage depends on whether the destroy found a monster.",
+    "missing": "Legacy is an attack-window Trap whose window prompts the owner (inferred from the vanilla window; not emulator-checked) (CheckTrapActivationConditions, trap_effect_hooks.c: TRAP_BLAST_HELD_BY_A_TRIBUTE). A non-negating TRAP_ON_ATTACK never opens the window (Effect_TrapAttackWindowShouldActivate reads only SK_NEGATE_ATTACK rows), so the converted row would run silently in the attack pass-through and the owner could not keep it Set. Also needed: an attacker filter for 'Tribute Summoned' on TRAP_ON_ATTACK (none exists), an 'if you do' LP gate (no PRIOR-any LP amount), and a move of the legacy tribute mark (gTributeSummonedMonsterMask*, IWRAM, also read by permanent_effects/evil_hero_infernal_prodigy.c) into the effect system. Legacy kept (trap_effects/blast_held_by_a_tribute.c).",
     "deviation": null
   },
   {
@@ -1827,10 +1827,10 @@
   },
   {
     "const": "WALL_OF_REVEALING_LIGHT",
-    "status": "BLOCKED",
-    "batch": null,
+    "status": "DEFERRED",
+    "batch": "PG35",
     "commit": null,
-    "missing": "THRESHOLD_ATTACK_LOCK: no continuous rule that stops opposing monsters with ATK at or below an activation-time LP amount from attacking (RULE flags are fixed; the HALF LP cost is buildable).",
+    "missing": "Legacy is an attack-window Trap whose window prompts the owner (inferred from the vanilla window; not emulator-checked) (TRAP_WALL_OF_REVEALING_LIGHT in the attack window). A non-negating TRAP_ON_ATTACK runs silently in the pass-through, and it would also run on a face-up copy (the pass-through includes face-up copies), so a Set-only guard is needed. The converted card would then pay LP with no choice to decline. Also missing: SK_PAY_LP_MULTIPLE (any multiple of 1000, with a picker), and the RULE for 'opponent monsters with ATK <= the paid amount cannot attack' (bit 35 is free, not added). Legacy kept (trap_effects/wall_of_revealing_light.c, half-LP threshold).",
     "deviation": null
   },
   {
