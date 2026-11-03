@@ -3,9 +3,12 @@
 #include "constants/card_ids.h"
 #include "duel_helpers.h"
 #include "summon_tribute.h"
-#include "blast_held_by_a_tribute.h"
+#include "tribute_summon_marks.h"
 
-#define BLAST_HELD_BY_A_TRIBUTE_DAMAGE 1000
+/* The Tribute-Summoned mark (PG36 moved it out of trap_effects/blast_held_by_a_tribute.c, which the Blast Trap no longer
+ * needs): one bit per fixed monster zone, set when a monster is Tribute Summoned this turn, cleared at the turn boundary
+ * (TributeMark_ClearAll, code_803F02C_hooks.c). Read by TributeMark_WasTributeSummoned (evil_hero_infernal_prodigy.c) and by
+ * the Blast Trap's window row (attacker_tribute_summoned, EFFECT_FLAG_ATTACKER_TRIBUTE, effect.c). */
 
 static u8 *MaskForMonsterRow(u8 fixedRow)
 {
@@ -23,7 +26,7 @@ static u8 MaskBitForFixedCol(u8 fixedCol)
   return (u8)(1 << fixedCol);
 }
 
-void BlastHeldByATribute_ClearAllMarks(void)
+void TributeMark_ClearAll(void)
 {
   gTributeSummonedMonsterMaskOpponentRow = 0;
   gTributeSummonedMonsterMaskPlayerRow = 0;
@@ -57,7 +60,7 @@ static u8 MarkIsSetAtFixedMonsterZone(u8 fixedRow, u8 fixedCol)
   return (*mask & MaskBitForFixedCol(fixedCol)) != 0;
 }
 
-void BlastHeldByATribute_ClearZoneMark(struct DuelCard *zone)
+void TributeMark_ClearZone(struct DuelCard *zone)
 {
   u8 fixedRow;
   u8 fixedCol;
@@ -71,7 +74,7 @@ void BlastHeldByATribute_ClearZoneMark(struct DuelCard *zone)
   ClearMarkAtFixedMonsterZone(fixedRow, fixedCol);
 }
 
-void BlastHeldByATribute_TransferZoneMark(struct DuelCard *dst, struct DuelCard *src)
+void TributeMark_TransferZone(struct DuelCard *dst, struct DuelCard *src)
 {
   u8 srcRow;
   u8 srcCol;
@@ -93,7 +96,7 @@ void BlastHeldByATribute_TransferZoneMark(struct DuelCard *dst, struct DuelCard 
   SetMarkAtFixedMonsterZone(dstRow, dstCol);
 }
 
-void TryBlastHeldByATributeOnMonsterPlacement(struct DuelCard *zone)
+void TributeMark_OnMonsterPlacement(struct DuelCard *zone)
 {
   u8 fixedRow;
   u8 fixedCol;
@@ -113,7 +116,7 @@ void TryBlastHeldByATributeOnMonsterPlacement(struct DuelCard *zone)
   SetMarkAtFixedMonsterZone(fixedRow, fixedCol);
 }
 
-void BlastHeldByATribute_MarkTributeSummonedMonster(u16 cardId)
+void TributeMark_MarkTributeSummonedMonster(u16 cardId)
 {
   u8 col;
   struct DuelCard *zone;
@@ -137,7 +140,7 @@ void BlastHeldByATribute_MarkTributeSummonedMonster(u16 cardId)
   }
 }
 
-u8 BlastHeldByATribute_WasTributeSummoned(struct DuelCard *zone)
+u8 TributeMark_WasTributeSummoned(struct DuelCard *zone)
 {
   u8 fixedRow;
   u8 fixedCol;
@@ -151,7 +154,7 @@ u8 BlastHeldByATribute_WasTributeSummoned(struct DuelCard *zone)
   return MarkIsSetAtFixedMonsterZone(fixedRow, fixedCol);
 }
 
-u8 BlastHeldByATribute_ShouldActivateTrap(void)
+u8 TributeMark_AttackerIsTributeSummoned(void)
 {
   struct DuelCard *attacker;
 
@@ -162,32 +165,5 @@ u8 BlastHeldByATribute_ShouldActivateTrap(void)
   if (attacker == NULL || attacker->id != gTrapEffectData.originCardId)
     return FALSE;
 
-  return BlastHeldByATribute_WasTributeSummoned(attacker);
-}
-
-static u8 IsFaceUpAttackPositionMonster(struct DuelCard *zone)
-{
-  return zone != NULL && zone->id != CARD_NONE && zone->isFaceUp == TRUE
-      && zone->isDefending == FALSE && !IsGodCard(zone->id);
-}
-
-APPEND_TEXT void EffectBlastHeldByATribute(void)
-{
-  enum DuelActionResult destroyResult;
-
-  Duel_ShowTrapResponseText(BLAST_HELD_BY_A_TRIBUTE, gTrapEffectData.originCardId);
-
-  if (IsDuelOver() == TRUE)
-    return;
-
-  destroyResult = Duel_DestroyAllMonstersMatching(
-      ACTIVE_DUELIST_MONSTER_ROW, IsFaceUpAttackPositionMonster, FALSE);
-
-  if (destroyResult == DUEL_ACTION_OK) {
-    if (Duel_ChangeLp(ACTIVE_DUELIST, -BLAST_HELD_BY_A_TRIBUTE_DAMAGE, FALSE) == DUEL_ACTION_DUEL_OVER)
-      return;
-  }
-
-  Duel_DestroyZone(gTurnZones[INACTIVE_DUELIST_BACKROW][gTrapEffectData.trapZoneCol],
-                   INACTIVE_DUELIST, TRUE);
+  return TributeMark_WasTributeSummoned(attacker);
 }

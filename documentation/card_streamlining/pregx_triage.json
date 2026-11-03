@@ -1553,11 +1553,11 @@
   },
   {
     "const": "BLAST_HELD_BY_A_TRIBUTE",
-    "status": "DEFERRED",
-    "batch": "PG35",
-    "commit": null,
-    "missing": "Legacy is an attack-window Trap whose window prompts the owner (inferred from the vanilla window; not emulator-checked) (CheckTrapActivationConditions, trap_effect_hooks.c: TRAP_BLAST_HELD_BY_A_TRIBUTE). A non-negating TRAP_ON_ATTACK never opens the window (Effect_TrapAttackWindowShouldActivate reads only SK_NEGATE_ATTACK rows), so the converted row would run silently in the attack pass-through and the owner could not keep it Set. Also needed: an attacker filter for 'Tribute Summoned' on TRAP_ON_ATTACK (none exists), an 'if you do' LP gate (no PRIOR-any LP amount), and a move of the legacy tribute mark (gTributeSummonedMonsterMask*, IWRAM, also read by permanent_effects/evil_hero_infernal_prodigy.c) into the effect system. Legacy kept (trap_effects/blast_held_by_a_tribute.c).",
-    "deviation": null
+    "status": "CONVERTED",
+    "batch": "PG36",
+    "commit": "PG36",
+    "missing": null,
+    "deviation": "PG36: the Trap is a window row (negates_attack, attacker_tribute_summoned, if_prior LP). The window opens only for a Tribute Summoned attacker and runs the steps in the window, as the legacy did; the attack stops there. No prompt: the legacy trap activated without asking (emulator-checked: the owner's Set Blast activates on the AI's Tribute Summoned attack; a 'Activate effect?' prompt was not shown), so the brief's prompt: true was not added (it would add a decline the legacy never had). The Tribute mark moved from trap_effects/blast_held_by_a_tribute.c to src_custom/tribute_summon_marks.c (same RAM, gTributeSummonedMonsterMask*). Legacy file and header removed."
   },
   {
     "const": "CALL_OF_THE_HAUNTED",
@@ -1828,9 +1828,9 @@
   {
     "const": "WALL_OF_REVEALING_LIGHT",
     "status": "DEFERRED",
-    "batch": "PG35",
+    "batch": "PG36",
     "commit": null,
-    "missing": "Legacy is an attack-window Trap whose window prompts the owner (inferred from the vanilla window; not emulator-checked) (TRAP_WALL_OF_REVEALING_LIGHT in the attack window). A non-negating TRAP_ON_ATTACK runs silently in the pass-through, and it would also run on a face-up copy (the pass-through includes face-up copies), so a Set-only guard is needed. The converted card would then pay LP with no choice to decline. Also missing: SK_PAY_LP_MULTIPLE (any multiple of 1000, with a picker), and the RULE for 'opponent monsters with ATK <= the paid amount cannot attack' (bit 35 is free, not added). Legacy kept (trap_effects/wall_of_revealing_light.c, half-LP threshold).",
+    "missing": "PG36 (emulator-checked): the legacy Wall does not ask. The owner's Set Wall activates automatically when an opponent's monster attacks (layout 261: the B key did not stop it), and it pays exactly half the owner's LP (4000 of 8000), with no choice of amount. It also stops the attack that triggered it (the player's LP stays at 4000, no battle damage). A converted row needs SK_PAY_LP_MULTIPLE (any multiple of 1000 with a picker, which the printed text asks for and the legacy never did) and an AI amount rule. The legacy rule is half the LP, which is not always a multiple of 1000 (for example 7700 -> 3850), so no exact AI equivalent exists, and a picker changes what is paid. Not converted. RULE bit 35 (OPP_ATTACK_LOCK_ATK_LE_PAID) not added. Legacy kept (trap_effects/wall_of_revealing_light.c, half-LP threshold).",
     "deviation": null
   },
   {

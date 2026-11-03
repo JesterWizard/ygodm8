@@ -9,7 +9,7 @@
 #include "great_maju_garzett.h"
 #include "maju_garzett.h"
 #include "the_tyrant_neptune.h"
-#include "blast_held_by_a_tribute.h"
+#include "tribute_summon_marks.h"
 #include "elemental_hero_necroshade.h"
 #include "ancient_gear_castle.h"
 #include "ancient_gear_factory.h"
@@ -226,7 +226,7 @@ void sub_800E0D4__Replacement(void)
       EmitAiSummonOnSummon(aiSummonCardId);
   }
   if (IsAiTributeSummonAction(sAI_Command.action)) {
-    BlastHeldByATribute_MarkTributeSummonedMonster(GetPendingTributeSummonCardId());
+    TributeMark_MarkTributeSummonedMonster(GetPendingTributeSummonCardId());
     ElementalHeroNecroshade_TryConsumeOnNormalSummon(GetPendingTributeSummonCardId());
     AncientGearCastle_TryConsumeOnNormalSummon(GetPendingTributeSummonCardId());
     AncientGearFactory_TryConsumeOnNormalSummon(GetPendingTributeSummonCardId());

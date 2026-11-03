@@ -344,6 +344,7 @@ u8 EffectScript_RunAsCancellable(const struct EffectScript *script, const struct
   u8 cancelled = FALSE;
   u8 skipFrom = 0; /* the steps in [skipFrom, skipTo) are the branch the coin did not land on */
   u8 skipTo = 0;
+  u8 priorOk = FALSE; /* PG36: the previous step ran and returned DUEL_ACTION_OK (SK_CHANGE_LP "if_prior") */
 
   if (outCancelled != NULL)
     *outCancelled = FALSE;
@@ -383,14 +384,24 @@ u8 EffectScript_RunAsCancellable(const struct EffectScript *script, const struct
       }
       continue;
     }
-    if (i >= skipFrom && i < skipTo)
+    if (i >= skipFrom && i < skipTo) {
+      priorOk = FALSE;
       continue;
+    }
     /* PG29: an optional step ("optional_step") runs only when it has a target and the controller says yes. */
     if (EffectStep_IsOptional(&script->steps[i])
         && (!EffectSkeleton_StepHasTarget(&script->steps[i], run) || !EffectOptionalStep_Accepts(run)))
       continue;
 
+    /* PG36 "if_prior": an LP step that runs only when the step before it affected a card. */
+    if (script->steps[i].op == EFFECT_SCRIPT_SK_CHANGE_LP && (script->steps[i].a2 & EFFECT_LP_IF_PRIOR_FLAG) != 0
+        && !priorOk) {
+      priorOk = FALSE;
+      continue;
+    }
+
     result = RunStep(script, &script->steps[i], run);
+    priorOk = (u8)(result == DUEL_ACTION_OK);
     if (result == DUEL_ACTION_CANCELLED) {
       /* A cancelled pick on an activated (IGNITION) effect stops it: the rest does not run, nothing is
        * marked and afterSteps is skipped. Every other kind keeps the old path (the step counts as no target). */

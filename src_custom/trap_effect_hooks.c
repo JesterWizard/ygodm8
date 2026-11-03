@@ -9,7 +9,6 @@
 #include "imperial_order.h"
 #include "royal_decree.h"
 #include "sasuke_samurai_2.h"
-#include "blast_held_by_a_tribute.h"
 #include "a_hero_emerges.h"
 #include "double_tool_c_and_d.h"
 #include "riryoku.h"
@@ -323,11 +322,6 @@ static bool8 CheckTrapActivationConditions__Hook(u16 id) {
       ret = WorldSuppression_ShouldActivateTrapOnFieldSpell(gTrapEffectData.originCardId);
       if (ret)
         gTrapEffectData.trapCardId = TRAP_WORLD_SUPPRESSION;
-      break;
-    case TRAP_BLAST_HELD_BY_A_TRIBUTE:
-      ret = BlastHeldByATribute_ShouldActivateTrap();
-      if (ret)
-        gTrapEffectData.trapCardId = TRAP_BLAST_HELD_BY_A_TRIBUTE;
       break;
     case TRAP_A_HERO_EMERGES:
       ret = FALSE;

@@ -232,6 +232,12 @@
         "note": "Approved: If the only cards your opponent controls are Defense Position monsters, this card can attack directly. Replaces the legacy CanBlackTyrannoAttackDirectly check."
       }
     ],
+    "BLAST_HELD_BY_A_TRIBUTE": [
+      {
+        "entry": "TRAP_ON_ATTACK",
+        "note": "PG36: the window row (negates_attack, attacker_tribute_summoned). The window opens only for an attacker that was Tribute Summoned (the Tribute mark, src_custom/tribute_summon_marks.c). Like the legacy trap it runs in the window with no prompt: the trap is activated automatically (the legacy did not ask either, emulator-checked in PG36). The steps destroy the opponent's face-up Attack Position monsters (SK_DESTROY, count ALL, attack_only), and SK_CHANGE_LP -1000 on OPP runs only if the destroy took a card (if_prior). The attack stops in the window, as in the legacy."
+      }
+    ],
     "BLOCK_ATTACK": [
       {
         "entry": "ACTIVATE",

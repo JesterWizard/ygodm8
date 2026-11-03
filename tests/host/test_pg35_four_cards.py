@@ -33,7 +33,6 @@ MUMMY_POPUP = (
 )
 PG35_LAYOUTS = ["PG35MummyIgnition", "PG35MummyMonsterControl", "PG35MummyAiTurn"]
 DEFERRED_LEGACY = {
-    "BLAST_HELD_BY_A_TRIBUTE": ["src_custom/trap_effects/blast_held_by_a_tribute.c", "include/blast_held_by_a_tribute.h"],
     "WALL_OF_REVEALING_LIGHT": ["src_custom/trap_effects/wall_of_revealing_light.c", "include/wall_of_revealing_light.h"],
     "DIFFUSION_WAVE_MOTION": ["src_custom/spell_effects/diffusion_wave_motion.c", "include/diffusion_wave_motion.h"],
 }
@@ -109,7 +108,7 @@ class DeferredCardsTests(unittest.TestCase):
                 self.assertTrue((ROOT / rel).exists(), f"{const} legacy file {rel} must stay")
             row = _triage_row(const)
             self.assertEqual(row["status"], "DEFERRED", const)
-            self.assertEqual(row["batch"], "PG35", const)
+            self.assertIn(row["batch"], ("PG35", "PG36"), const)  # PG36 re-triaged the Wall (still DEFERRED)
             self.assertTrue(row["missing"], const)
 
 

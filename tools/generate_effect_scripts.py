@@ -371,7 +371,7 @@ SKELETON_SPECS = {
     "SK_DRAW": {"keys": {"who", "count", "to_hand_size"}, "required": {"who"}, "filter": False},
     # amount is an integer, or "HALF" (who SELF only; see LP_HALF_AMOUNT).
     # cost (PG9): true marks a Spell's activation cost (see COST_LP_CHANGE_OP and _check_cost_steps). Who SELF, negative or HALF.
-    "SK_CHANGE_LP": {"keys": {"who", "amount", "cost"}, "required": {"who", "amount"}, "filter": False},
+    "SK_CHANGE_LP": {"keys": {"who", "amount", "cost", "if_prior"}, "required": {"who", "amount"}, "filter": False},
     "SK_MILL": {"keys": {"who", "count"}, "required": {"who", "count"}, "filter": False},
     # pick (who SELF, or who OPP with picker): the chooser looks at the hand row; the AI discards by the rule in effect_skeleton_ops.c.
     # picker (who OPP with pick only, PG8): SELF = the controller chooses from the opponent's hand, OPP = the opponent chooses from its own.
@@ -862,6 +862,32 @@ OPT_OVERRIDABLE_TRIGGERS = frozenset({"IGNITION", GY_IGNITION_TRIGGER, HAND_IGNI
 OPTIONAL_TRIGGERS = frozenset(t for t in TRIGGER_SPECS if t.startswith("ON_")) | GY_TRIGGERS
 
 
+# PG36 attack-window keys (TRAP_ON_ATTACK entries only, each true or absent):
+#   "prompt": a row that does not negate the attack. It runs in the pass-through after the attack goes on, and the controller
+#     is asked (EFFECT_FLAG_WINDOW_PROMPT). It may not carry SK_NEGATE_ATTACK.
+#   "negates_attack": the window opens for a row with no SK_NEGATE_ATTACK step; the trap's steps run in the window and the
+#     attack is stopped there (EFFECT_FLAG_NEGATES_ATTACK). The attacker is not locked (SK_NEGATE_ATTACK is what locks).
+#   "attacker_tribute_summoned": the window opens only when the attacking monster was Tribute Summoned (EFFECT_FLAG_ATTACKER_TRIBUTE).
+ATTACK_WINDOW_KEYS = ("prompt", "negates_attack", "attacker_tribute_summoned")
+
+
+def _check_attack_window_keys(s, trigger, where):
+    for key in ATTACK_WINDOW_KEYS:
+        if key not in s:
+            continue
+        if s[key] is not True:
+            raise SystemExit(f"{where}: {key} must be true, got {s[key]!r}")
+        if trigger != "TRAP_ON_ATTACK":
+            raise SystemExit(f"{where}: {key} is only for TRAP_ON_ATTACK entries, got {trigger}")
+    has_negate_step = any(isinstance(st, dict) and st.get("op") == "SK_NEGATE_ATTACK" for st in s.get("steps", []))
+    if s.get("prompt") and s.get("negates_attack"):
+        raise SystemExit(f"{where}: prompt is for a row that does not negate the attack; negates_attack opens the window")
+    if s.get("prompt") and has_negate_step:
+        raise SystemExit(f"{where}: prompt cannot be used with SK_NEGATE_ATTACK (the window already offers that row)")
+    if s.get("negates_attack") and has_negate_step:
+        raise SystemExit(f"{where}: negates_attack is redundant with SK_NEGATE_ATTACK; drop one")
+
+
 def _check_optional_row(s: dict, trigger: str, where: str) -> None:
     """"optional" (a trigger entry): must be exactly true, and only on a row in OPTIONAL_TRIGGERS, or on the SET copy of a draw
     trap (the Set Trap's activation: the player is asked, as an ON_* row is)."""
@@ -878,6 +904,7 @@ def _check_optional_row(s: dict, trigger: str, where: str) -> None:
 
 # Keys only a trigger entry may use.
 TRIGGER_ONLY_KEYS = frozenset({"trigger", "opt", "optional", "show_text", "stays_on_field", "fires_without_target",
+                               "prompt", "negates_attack", "attacker_tribute_summoned",
                                "once_per_duel",
                                "event_filter", "timing", "while", "summon_mode", "who", "from", "cause",
                                "tributes", "tributed_filter", "copy", "tributes_min", "summon_from",
@@ -3316,6 +3343,11 @@ def emit_steps(card_id: str, symbol: str, steps: list[dict], filters: FilterTabl
                 if a2 != "0":
                     raise SystemExit(f"scripts ({card_id}) cost: a cost SK_CHANGE_LP has no a2 bits, got {a2}")
                 a2 = COST_LP_CHANGE_FLAG_C
+            if "if_prior" in step:
+                # PG36 (Blast Held by a Tribute, "if you do"): the LP step runs only when the step before it returned OK.
+                if step["if_prior"] is not True or op != COST_LP_CHANGE_OP or step.get("cost") is True:
+                    raise SystemExit(f"scripts ({card_id}) {op}: if_prior must be true, on a plain SK_CHANGE_LP (not a cost)")
+                a2 = "EFFECT_LP_IF_PRIOR_FLAG" if a2 == "0" else f"({a2} | EFFECT_LP_IF_PRIOR_FLAG)"
         else:
             unknown = set(step) - LEGACY_STEP_KEYS
             if unknown:
@@ -3613,6 +3645,7 @@ def _expand_trigger_entry(s: dict, where: str) -> dict:
                          f"{trigger} has no target gate to skip")
     if "optional" in s:
         _check_optional_row(s, trigger, where)
+    _check_attack_window_keys(s, trigger, where)
     # PG31 (Exchange of the Spirit): "once_per_duel" true on an ACTIVATE row: the controller runs it once per Duel
     # (EFFECT_FLAG_ONCE_PER_DUEL, effect_once_per_duel.c). Only the ACTIVATE row (one activation, not a trigger).
     if "once_per_duel" in s:
@@ -3864,6 +3897,9 @@ def _expand_trigger_entry(s: dict, where: str) -> dict:
         "_stays": bool(s.get("stays_on_field", False)),
         "_fires": bool(s.get("fires_without_target", False)),
         "_optional": bool(s.get("optional", False)),
+        "_prompt": bool(s.get("prompt", False)),
+        "_negates": bool(s.get("negates_attack", False)),
+        "_attacker_tribute": bool(s.get("attacker_tribute_summoned", False)),
         "_once": bool(s.get("once_per_duel", False)),
         "_copy": s.get("copy"),
         "_normal_draw": bool(s.get("normal_draw", False)),
@@ -4414,8 +4450,13 @@ def _script_rows(
                 flag_list.append(COPY_VALUES[s["_copy"]])
             if trigger == "ON_ATTACKED" and s.get("_after"):
                 flag_list.append("EFFECT_FLAG_ATTACK_AFTER_DAMAGE")
-            if trigger == "TRAP_ON_ATTACK" and any(st.get("op") == "SK_NEGATE_ATTACK" for st in s["steps"]):
+            if trigger == "TRAP_ON_ATTACK" and (s.get("_negates")
+                                                or any(st.get("op") == "SK_NEGATE_ATTACK" for st in s["steps"])):
                 flag_list.append("EFFECT_FLAG_NEGATES_ATTACK")
+            if trigger == "TRAP_ON_ATTACK" and s.get("_prompt"):
+                flag_list.append("EFFECT_FLAG_WINDOW_PROMPT")
+            if trigger == "TRAP_ON_ATTACK" and s.get("_attacker_tribute"):
+                flag_list.append("EFFECT_FLAG_ATTACKER_TRIBUTE")
             if trigger in PER_COPY_TRIGGERS:
                 flag_list.append("EFFECT_FLAG_PER_COPY")
             flags = " | ".join(flag_list) or "EFFECT_FLAG_NONE"
@@ -6622,6 +6663,7 @@ def check_skeleton_sample() -> int:
     check_pg32_four_cards()
     check_pg33_two_cards()
     check_pg35_call_of_the_mummy()
+    check_pg36_attack_window()
     return 0
 
 
@@ -8886,6 +8928,61 @@ PG35_REJECTS = [
     (_pg25_entry(steps=[{"op": "SK_REQUIRE", "who": "OPP", "no_own_monster": True}]), "who"),
     (_pg25_entry(steps=[{"op": "SK_REQUIRE", "who": "BOTH", "no_own_monster": True}]), "who is not used without"),
 ]
+
+
+# PG36 (Blast Held by a Tribute, attack-window keys): "negates_attack" and "attacker_tribute_summoned" open the window (the
+# steps run in it, the attack stops there); "prompt" is a non-negating row that the controller is asked about in the
+# pass-through; "if_prior" is a plain SK_CHANGE_LP that runs only when the step before it returned OK.
+def _pg36_trap(**over) -> dict:
+    entry = {"cardId": "NEGATE_ATTACK", "kind": "TRAP", "trigger": "TRAP_ON_ATTACK",
+             "steps": [{"op": "SK_CHANGE_LP", "who": "OPP", "amount": -1000}]}
+    entry.update(over)
+    return entry
+
+
+PG36_RENDER_FLAGS = [
+    (_pg36_trap(negates_attack=True, attacker_tribute_summoned=True),
+     ("EFFECT_FLAG_WINDOW_ATTACK | EFFECT_FLAG_NEGATES_ATTACK | EFFECT_FLAG_ATTACKER_TRIBUTE",)),
+    (_pg36_trap(prompt=True), ("EFFECT_FLAG_WINDOW_ATTACK | EFFECT_FLAG_WINDOW_PROMPT",)),
+]
+PG36_RENDER_TEXT = [
+    (_pg36_trap(steps=[{"op": "SK_CHANGE_LP", "who": "OPP", "amount": -1000, "if_prior": True}]),
+     "EFFECT_LP_IF_PRIOR_FLAG, -1000"),
+]
+PG36_REJECTS = [
+    (_pg36_trap(prompt=True, negates_attack=True), "prompt is for a row that does not negate"),
+    (_pg36_trap(prompt=True, steps=[{"op": "SK_NEGATE_ATTACK"}]), "prompt cannot be used with SK_NEGATE_ATTACK"),
+    (_pg36_trap(negates_attack=True, steps=[{"op": "SK_NEGATE_ATTACK"}]), "redundant with SK_NEGATE_ATTACK"),
+    (_pg36_trap(prompt=False), "prompt must be true"),
+    (_pg36_trap(attacker_tribute_summoned="yes"), "attacker_tribute_summoned must be true"),
+    (_pg36_trap(kind="SPELL", trigger="ACTIVATE", prompt=True), "prompt is only for TRAP_ON_ATTACK"),
+    (_pg36_trap(trigger="ACTIVATE", kind="TRAP", attacker_tribute_summoned=True), "only for TRAP_ON_ATTACK"),
+    (_pg36_trap(steps=[{"op": "SK_CHANGE_LP", "who": "OPP", "amount": -1000, "if_prior": "yes"}]),
+     "if_prior must be true"),
+    (_pg36_trap(steps=[{"op": "SK_CHANGE_LP", "who": "SELF", "amount": -1000, "cost": True, "if_prior": True}]),
+     "only a Spell Card"),
+]
+
+
+def check_pg36_attack_window() -> None:
+    """PG36: the attack-window keys and if_prior render their flags and encodings; every rejected shape raises."""
+    for entry, flags in PG36_RENDER_FLAGS:
+        rows, _ = build_registry_rows({"scripts": [entry], "effects": []})
+        if len(rows) != 1 or any(flag not in rows[0].flags for flag in flags[0].split(" | ")):
+            raise SystemExit(f"PG36 {entry} should carry {flags[0]}, got {[r.flags for r in rows]}")
+    for entry, text in PG36_RENDER_TEXT:
+        rendered = render_scripts_table([entry], "in-memory PG36 render")
+        if text not in rendered:
+            raise SystemExit(f"PG36 {entry['steps']} should render {text}")
+    for entry, fragment in PG36_REJECTS:
+        try:
+            render_scripts_table([entry], "in-memory PG36 rejection")
+        except SystemExit as exc:
+            if fragment not in str(exc):
+                raise SystemExit(f"PG36 {entry}: message {exc} lacks {fragment!r}")
+            continue
+        raise SystemExit(f"PG36 {entry} was accepted; it must be rejected")
+    print(f"PG36 attack window ok ({len(PG36_RENDER_FLAGS) + len(PG36_RENDER_TEXT)} renders, {len(PG36_REJECTS)} rejections)")
 
 
 def check_pg35_call_of_the_mummy() -> None:

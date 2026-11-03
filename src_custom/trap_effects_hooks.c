@@ -12,7 +12,6 @@
 #include "effect_system.h"
 #include "spell_effects.h"
 #include "sasuke_samurai_2.h"
-#include "blast_held_by_a_tribute.h"
 #include "a_hero_emerges.h"
 #include "cyber_slash_harpie_lady.h"
 
@@ -259,13 +258,6 @@ void ActivateTrapEffect__Replacement(u16 lp)
     ResetCardEffectTextData();
     SetCardEffectTextType(3);
     EffectRoyalDecree();
-    return;
-  }
-
-  if (gTrapEffectData.trapCardId == TRAP_BLAST_HELD_BY_A_TRIBUTE) {
-    ResetCardEffectTextData();
-    SetCardEffectTextType(3);
-    EffectBlastHeldByATribute();
     return;
   }
 

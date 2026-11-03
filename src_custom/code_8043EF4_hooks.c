@@ -42,7 +42,7 @@
 #include "elemental_hero_great_tornado.h"
 #include "summon_animations.h"
 #include "elemental_hero_absolute_zero.h"
-#include "blast_held_by_a_tribute.h"
+#include "tribute_summon_marks.h"
 #include "jowls_of_dark_demise.h"
 #include "harpies_pet_baby_dragon.h"
 #include "blowback_dragon.h"
@@ -1455,7 +1455,7 @@ static void PlaceCursorCardOnField(u8 courtOfJusticeHand)
       TryRivalryOfWarlordsOnMonsterPlacement(gFixedZones[placedRow][placedCol]);
       TryAmazonessBabyTigerOnAmazonessPlacement(gFixedZones[placedRow][placedCol]);
       TryMarkBuiltInExtraAttackOnPlacement(gFixedZones[placedRow][placedCol]);
-      TryBlastHeldByATributeOnMonsterPlacement(gFixedZones[placedRow][placedCol]);
+      TributeMark_OnMonsterPlacement(gFixedZones[placedRow][placedCol]);
       NoAttackOnSummonTurn_OnMonsterPlacement(gFixedZones[placedRow][placedCol]);
       TryElementalHeroGreatTornadoOnMonsterPlacement(gFixedZones[placedRow][placedCol]);
       TryTheWickedDreadrootOnMonsterPlacement(gFixedZones[placedRow][placedCol]);

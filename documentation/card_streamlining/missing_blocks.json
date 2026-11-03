@@ -8278,6 +8278,40 @@
         "cards_converted": [
           "COST_DOWN"
         ]
+      },
+      {
+        "block": "TRAP_ATTACK_TRIBUTE_SUMMONED",
+        "batch": "PG36",
+        "commit": "PG36",
+        "encoding": "TRAP_ON_ATTACK row key attacker_tribute_summoned: true -> EFFECT_FLAG_ATTACKER_TRIBUTE (u16 bit 14); the window (Effect_TrapAttackWindowShouldActivate) and the pass-through check TributeMark_AttackerIsTributeSummoned (src_custom/tribute_summon_marks.c, the Tribute mark of the origin monster)",
+        "cards_converted": [
+          "BLAST_HELD_BY_A_TRIBUTE"
+        ]
+      },
+      {
+        "block": "TRAP_ATTACK_NEGATES_KEY",
+        "batch": "PG36",
+        "commit": "PG36",
+        "encoding": "TRAP_ON_ATTACK row key negates_attack: true -> EFFECT_FLAG_NEGATES_ATTACK without an SK_NEGATE_ATTACK step (the window runs the steps and stops the attack, no attacker lock)",
+        "cards_converted": [
+          "BLAST_HELD_BY_A_TRIBUTE"
+        ]
+      },
+      {
+        "block": "TRAP_ATTACK_WINDOW_PROMPT",
+        "batch": "PG36",
+        "commit": "PG36",
+        "encoding": "TRAP_ON_ATTACK row key prompt: true (no SK_NEGATE_ATTACK) -> EFFECT_FLAG_WINDOW_PROMPT (u16 bit 13): run in the attack pass-through; the controller is asked (EffectOptionalAccepts, Activate effect? Yes/No) or the AI decides by EffectOptional_AiAccepts. Built and emulator-checked on a temporary build; no shipped card uses it yet",
+        "cards_converted": []
+      },
+      {
+        "block": "SK_CHANGE_LP_IF_PRIOR",
+        "batch": "PG36",
+        "commit": "PG36",
+        "encoding": "SK_CHANGE_LP key if_prior: true -> a2 bit EFFECT_LP_IF_PRIOR_FLAG 0x80 (plain amount, not a cost); the runner (effect_scripts.c, RunScriptSteps) skips the step unless the step just before returned DUEL_ACTION_OK",
+        "cards_converted": [
+          "BLAST_HELD_BY_A_TRIBUTE"
+        ]
       }
     ],
     "converted": [

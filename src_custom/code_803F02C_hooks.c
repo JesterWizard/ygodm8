@@ -18,7 +18,7 @@
 #include "the_dark_door.h"
 #include "level_limit_area_b.h"
 #include "amazoness_baby_tiger.h"
-#include "blast_held_by_a_tribute.h"
+#include "tribute_summon_marks.h"
 #include "wall_of_revealing_light.h"
 #include "world_suppression.h"
 #include "spell_effects.h"
@@ -508,7 +508,7 @@ void InitBoard__Replacement(void) {
   ResetUltimateOfferingTurnState();
   CourtOfJustice_ResetTurnState();
   ResetExecutorMakyuraTurnState();
-  BlastHeldByATribute_ClearAllMarks();
+  TributeMark_ClearAll();
   NoAttackOnSummonTurn_ClearAllMarks();
   WallOfRevealingLight_ClearThreshold();
   WorldSuppression_ClearNegation();
@@ -932,7 +932,7 @@ void ClearZone__Replacement(struct DuelCard *zone) {
   ClearTheTyrantNeptuneBoardStatsForZone(zone);
   ClearChimeratechOverdragonBoardStatsForZone(zone);
   EvilHeroDarkGaia_ClearBoardStatsForZone(zone);
-  BlastHeldByATribute_ClearZoneMark(zone);
+  TributeMark_ClearZone(zone);
   NoAttackOnSummonTurn_ClearZoneMark(zone);
   RecalculateAllDynamicEquips();
   SixCardHand_OnZoneCleared(zone);
@@ -975,7 +975,7 @@ void CopyCard__Replacement(struct DuelCard *dst, struct DuelCard *src)
   dst->willChangeSides = src->willChangeSides;
   dst->effectExhausted = src->effectExhausted;
   dst->effectUsedThisTurn = src->effectUsedThisTurn;
-  BlastHeldByATribute_TransferZoneMark(dst, src);
+  TributeMark_TransferZone(dst, src);
   NoAttackOnSummonTurn_TransferZoneMark(dst, src);
   RecalculateAllDynamicEquips();
 

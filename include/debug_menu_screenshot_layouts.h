@@ -300,4 +300,16 @@ extern const struct TimedDuelLayout sScreenshotLayout_PG35MummyAiTurn;
 
 extern const struct TimedDuelLayout sScreenshotLayout_PG35MummyAiControl;
 
+extern const struct TimedDuelLayout sScreenshotLayout_PG36WallLegacyAi;
+extern const struct TimedDuelLayout sScreenshotLayout_PG36WallLegacyControl;
+
+extern const struct TimedDuelLayout sScreenshotLayout_PG36BlastLegacyAi;
+extern const struct TimedDuelLayout sScreenshotLayout_PG36BlastLegacyControl;
+
+extern const struct TimedDuelLayout sScreenshotLayout_PG36JinzoFaceUpAi;
+
+extern const struct TimedDuelLayout sScreenshotLayout_PG36BewdFaceUpAi;
+
+extern const struct TimedDuelLayout sScreenshotLayout_PG36BlastTributeAi;
+
 #endif // GUARD_DEBUG_MENU_SCREENSHOT_LAYOUTS_H

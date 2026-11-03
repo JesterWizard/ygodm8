@@ -272,6 +272,11 @@ enum EffectLastStat {
  * controller has NO_SPELL_LP_COST does not pay it (the step does nothing and reports OK). a2 is 0 for the other amount modes. */
 #define EFFECT_LP_COST_FLAG 0x40
 
+/* a2 flag of SK_CHANGE_LP (plain amount only): "if_prior": true. The step runs only when the step just before it ran and
+ * returned DUEL_ACTION_OK (it affected at least one card, e.g. a destroy that took one). Otherwise it is skipped (PG36, Blast
+ * Held by a Tribute: "if you do"). effect_scripts.c (RunScriptSteps) keeps the flag. */
+#define EFFECT_LP_IF_PRIOR_FLAG 0x80
+
 /* a1 of SK_REQUIRE (gate only; the generator emits one step per condition, see _require_entries). a0 is the
  * duelist (SELF / OPP), s0 the value. LP_MIN / LP_MAX: that duelist's LP. HAND_MIN / HAND_MAX: cards in its hand.
  * GY_MIN: cards in its graveyard. CARD_ON_FIELD: a face-up copy of card id s0 in its monster or backrow.

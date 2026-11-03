@@ -35,7 +35,7 @@
 #include "level_limit_area_b.h"
 #include "amazoness_baby_tiger.h"
 #include "gladiator_beasts_valor.h"
-#include "blast_held_by_a_tribute.h"
+#include "tribute_summon_marks.h"
 #include "effect_skeleton.h"
 #include "tribute.h"
 #include "imperial_order.h"
@@ -499,7 +499,7 @@ static enum DuelActionResult PlaceMonsterFromId(u8 turnDuelist, u16 monsterId, s
         summonZone,
         Duel_FixedMonsterRowForDuelist(TurnDuelistToFixed(turnDuelist)),
         (u8)monsterZone);
-    TryBlastHeldByATributeOnMonsterPlacement(summonZone);
+    TributeMark_OnMonsterPlacement(summonZone);
     NoAttackOnSummonTurn_OnMonsterPlacement(summonZone);
     TryElementalHeroGreatTornadoOnMonsterPlacement(summonZone);
     TryTheWickedDreadrootOnMonsterPlacement(summonZone);

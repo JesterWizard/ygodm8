@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `779` effects
+- `778` effects
 
 ## Tally
 
@@ -74,7 +74,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `trap_effects` | `Royal Decree` | `src_custom/trap_effects/royal_decree.c` |
 | `field_spell_effects` | `Divine Sanctuary` | `src_custom/field_spell_effects/divine_sanctuary.c` |
 | `trap_effects` | `Angel's Tear` | `src_custom/trap_effects/angels_tear.c` |
-| `trap_effects` | `Blast Held by a Tribute` | `src_custom/trap_effects/blast_held_by_a_tribute.c` |
 | `turn_effects` | `Deck Destruction Virus` | `src_custom/turn_effects/deck_destruction_virus.c` |
 | `turn_effects` | `Sinister Serpent` | `src_custom/turn_effects/sinister_serpent.c` |
 | `turn_effects` | `Mysterious Puppeteer` | `src_custom/turn_effects/mysterious_puppeteer.c` |

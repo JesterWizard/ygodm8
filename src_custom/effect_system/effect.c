@@ -1,4 +1,5 @@
 #include "global.h"
+#include "tribute_summon_marks.h"
 #include "common-chax.h"
 #include "constants/card_ids.h"
 #include "constants/music_ids.h"
@@ -628,7 +629,8 @@ static u8 EffectOptionalAccepts(const struct Effect *e, struct EffectCtx *ctx)
   struct DuelCard *zone = NULL;
   u8 controllerFixed;
 
-  if (!(e->flags & EFFECT_FLAG_OPTIONAL))
+  /* PG36: a window row with "prompt" (EFFECT_FLAG_WINDOW_PROMPT, run in the pass-through) is asked the same way. */
+  if (!(e->flags & (EFFECT_FLAG_OPTIONAL | EFFECT_FLAG_WINDOW_PROMPT)))
     return TRUE;
 
   controllerFixed = FixedDuelistOfTurn(ResolveController(ctx, &zone));
@@ -1226,6 +1228,9 @@ u8 Effect_TrapAttackWindowShouldActivate(u16 cardId)
       continue;
     if (!(e->flags & EFFECT_FLAG_WINDOW_ATTACK) || !(e->flags & EFFECT_FLAG_NEGATES_ATTACK))
       continue;
+    /* PG36 (Blast Held by a Tribute): the window opens only for a Tribute Summoned attacker. */
+    if ((e->flags & EFFECT_FLAG_ATTACKER_TRIBUTE) && !TributeMark_AttackerIsTributeSummoned())
+      continue;
 
     InitCtxActivate(&ctx, cardId, EFFECT_KIND_TRAP, e);
     if (EffectPassesCondition(e, &ctx))
@@ -1251,6 +1256,8 @@ u8 Effect_RunTrapAttackPassThrough(u16 cardId)
     if (e->kind != EFFECT_KIND_TRAP || e->type != EFFECT_TYPE_ACTIVATE)
       continue;
     if (!(e->flags & EFFECT_FLAG_WINDOW_ATTACK) || (e->flags & EFFECT_FLAG_NEGATES_ATTACK))
+      continue;
+    if ((e->flags & EFFECT_FLAG_ATTACKER_TRIBUTE) && !TributeMark_AttackerIsTributeSummoned())
       continue;
 
     InitCtxActivate(&ctx, cardId, EFFECT_KIND_TRAP, e);

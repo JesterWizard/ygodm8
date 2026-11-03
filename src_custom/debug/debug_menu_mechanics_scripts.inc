@@ -371,3 +371,15 @@ static const u8 sShot_Title_PG35MummyMonsterControl[] APPEND_RODATA = "PG35 Call
 static const u8 sShot_Title_PG35MummyAiTurn[] APPEND_RODATA = "PG35 Call of the Mummy: the AI's turn, a Zombie from its hand";
 
 static const u8 sShot_Title_PG35MummyAiControl[] APPEND_RODATA = "PG35 Call of the Mummy AI control: Skull Servant only in the AI's hand";
+
+static const u8 sShot_Title_PG36WallLegacyAi[] APPEND_RODATA = "PG36 Wall legacy baseline: AI Flame Swordsman attacks, Set Wall";
+static const u8 sShot_Title_PG36WallLegacyControl[] APPEND_RODATA = "PG36 Wall legacy control: no Wall, direct attack";
+
+static const u8 sShot_Title_PG36BlastLegacyAi[] APPEND_RODATA = "PG36 Blast legacy baseline: AI tribute summons Jinzo and attacks";
+static const u8 sShot_Title_PG36BlastLegacyControl[] APPEND_RODATA = "PG36 Blast control: non-tribute attacker, no Blast";
+
+static const u8 sShot_Title_PG36JinzoFaceUpAi[] APPEND_RODATA = "PG36 experiment: AI's face-up Jinzo attacks";
+
+static const u8 sShot_Title_PG36BewdFaceUpAi[] APPEND_RODATA = "PG36 experiment: AI's face-up Blue-Eyes attacks";
+
+static const u8 sShot_Title_PG36BlastTributeAi[] APPEND_RODATA = "PG36 experiment: AI tribute summons Blue-Eyes White Dragon";

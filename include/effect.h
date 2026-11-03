@@ -45,6 +45,8 @@ enum EffectFlag {
   EFFECT_FLAG_FACE_UP_COPY_ONLY = 1 << 10, /* TRAP_ON_OPP_DRAW / TRAP_ON_MY_DRAW rows with "copy": "FACE_UP": only a face-up copy runs the row */
   EFFECT_FLAG_OPTIONAL_EVENT_DECIDER = 1 << 11, /* optional ON_ANY_SPELL row with "decider": "EVENT_CONTROLLER" (PG24): the Spell's activator is asked, not the row's controller */
   EFFECT_FLAG_ONCE_PER_DUEL = 1 << 12, /* ACTIVATE row with "once_per_duel": true (PG31): each duelist may run it once per Duel (effect_once_per_duel.c) */
+  EFFECT_FLAG_WINDOW_PROMPT = 1 << 13, /* PG36: TRAP_ON_ATTACK row with "prompt": true and no negation: run after the attack goes on (Effect_RunTrapAttackPassThrough), the controller is asked (EffectOptionalAccepts) */
+  EFFECT_FLAG_ATTACKER_TRIBUTE = 1 << 14, /* PG36: TRAP_ON_ATTACK row with "attacker_tribute_summoned": true: the window opens only when the attacker was Tribute Summoned (tribute_summon_marks.c) */
 };
 
 /* Most copies a per-copy row visits: both backrows and both monster rows of one side (5 + 5 zones). */

@@ -245,7 +245,7 @@ class TestTallyTriageAndRecords(unittest.TestCase):
         for name in ("Ground Collapse", "Kaiser Colosseum", "Mask Of Dispel", "Coffin Seller"):
             with self.subTest(name=name):
                 self.assertFalse(any(f"`{name}`" in row for row in tally_rows(text)))
-        self.assertIn("- `779` effects", text)  # PG35: Call of the Mummy removed (780 -> 779)
+        self.assertIn("- `778` effects", text)  # PG36: Blast removed (779 -> 778). PG35: Call of the Mummy removed (780 -> 779)
 
     def test_triage_records_pg32(self):
         triage = {item["const"]: item for item in json.loads(read_text(TRIAGE))}

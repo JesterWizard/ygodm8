@@ -557,3 +557,22 @@
 
   MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG35MummyAiControl, DUELIST_TRISTAN_092,
                            sShot_Title_PG35MummyAiControl, NULL, NULL, CARD_NONE)
+
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG36WallLegacyAi, DUELIST_TRISTAN_092,
+                           sShot_Title_PG36WallLegacyAi, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG36WallLegacyControl, DUELIST_TRISTAN_092,
+                           sShot_Title_PG36WallLegacyControl, NULL, NULL, CARD_NONE)
+
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG36BlastLegacyAi, DUELIST_TRISTAN_092,
+                           sShot_Title_PG36BlastLegacyAi, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG36BlastLegacyControl, DUELIST_TRISTAN_092,
+                           sShot_Title_PG36BlastLegacyControl, NULL, NULL, CARD_NONE)
+
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG36JinzoFaceUpAi, DUELIST_TRISTAN_092,
+                           sShot_Title_PG36JinzoFaceUpAi, NULL, NULL, CARD_NONE)
+
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG36BewdFaceUpAi, DUELIST_TRISTAN_092,
+                           sShot_Title_PG36BewdFaceUpAi, NULL, NULL, CARD_NONE)
+
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG36BlastTributeAi, DUELIST_TRISTAN_092,
+                           sShot_Title_PG36BlastTributeAi, NULL, NULL, CARD_NONE)

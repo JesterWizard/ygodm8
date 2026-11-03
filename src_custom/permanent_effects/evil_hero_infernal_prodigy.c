@@ -1,6 +1,6 @@
 #include "global.h"
 #include "common-chax.h"
-#include "blast_held_by_a_tribute.h"
+#include "tribute_summon_marks.h"
 #include "constants/card_ids.h"
 #include "duel_helpers.h"
 #include "evil_hero_infernal_prodigy.h"
@@ -19,7 +19,7 @@ void TryApplyEvilHeroInfernalProdigyEndPhase(void)
     if (zone == NULL || zone->id != EVIL_HERO_INFERNAL_PRODIGY)
       continue;
 
-    if (!BlastHeldByATribute_WasTributeSummoned(zone))
+    if (!TributeMark_WasTributeSummoned(zone))
       continue;
 
     Duel_ShowEffectTextTyped(EVIL_HERO_INFERNAL_PRODIGY, 9);
