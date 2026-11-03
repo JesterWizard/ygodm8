@@ -7,6 +7,7 @@
 #include "card.h"
 #include "duel.h"
 #include "duel_helpers.h"
+#include "duel_prompt.h"
 #include "archlord_kristya.h"
 #include "deck_menu.h"
 #include "effect_scripts.h"
@@ -198,6 +199,36 @@ static u16 AiPickExtraCard(const u16 *targets, u8 count)
   return chosenId;
 }
 
+/* PG40 (Magical Scientist): the Special Summon position of an EXTRA_DECK step (the high byte of s0). CHOICE is the player's
+ * Attack or Defense pick; the AI takes Attack, as the legacy card. */
+static u8 ExtraSummonPositionOf(const struct EffectScriptStep *step)
+{
+  return (u8)(((u16)step->s0 >> EFFECT_SUMMON_POS_SHIFT) & 0xFF);
+}
+
+static const u8 sText_ExtraSummonPositionPrompt[] APPEND_RODATA = "Special Summon in which position?#0  Attack Position#0  Defense Position";
+
+/* TRUE when the summon goes to Defense Position: the position is DEFENSE, or CHOICE and the player picks its second option. */
+static u8 ExtraSummonIsDefense(const struct EffectScriptStep *step, const struct EffectRunCtx *run)
+{
+  u8 position = ExtraSummonPositionOf(step);
+  u8 hideEffectText;
+  u8 answer;
+
+  if (position == EFFECT_SUMMON_POS_DEFENSE)
+    return TRUE;
+  if (position != EFFECT_SUMMON_POS_CHOICE)
+    return FALSE;
+  if (!Duel_IsRealPlayerDecision(Duel_FixedDuelistForTurnDuelist(run->controller)))
+    return FALSE;
+
+  hideEffectText = gHideEffectText;
+  gHideEffectText = FALSE;
+  answer = Duel_PromptTwoOption(sText_ExtraSummonPositionPrompt, CARD_NONE, FALSE);
+  gHideEffectText = hideEffectText;
+  return answer == 1;
+}
+
 static enum DuelActionResult SummonExtraDeck(const struct EffectScriptStep *step, const struct EffectRunCtx *run)
 {
   u16 targets[EXTRA_DECK_SIZE];
@@ -206,6 +237,7 @@ static enum DuelActionResult SummonExtraDeck(const struct EffectScriptStep *step
   u8 summonTurn = run->controller;
   struct DuelSummonOpts opts = Duel_DefaultSpecialSummonOpts(TRUE);
   enum DuelActionResult result;
+  s8 cell;
 
   count = CollectExtraCandidates(step, run, targets, ARRAY_COUNT(targets));
   if (count == 0)
@@ -225,12 +257,23 @@ static enum DuelActionResult SummonExtraDeck(const struct EffectScriptStep *step
     chosenId = AiPickExtraCard(targets, count);
   }
 
+  /* PG40: the position is asked before the card leaves the Extra Deck (a cancel is not possible: the prompt has two options). */
+  if (ExtraSummonIsDefense(step, run))
+    opts.mode = DUEL_SUMMON_SPECIAL_FACE_UP_DEF;
+
   if (!ExtraDeck_TryRemoveCard(chosenId))
     return DUEL_ACTION_NO_TARGET;
 
+  cell = (s8)FirstEmptyZoneInRow(gTurnZones[Duel_TurnMonsterRowForDuelist(summonTurn)]);
   result = Duel_SpecialSummonMonsterId(summonTurn, chosenId, opts);
   if (IsDuelOver() == TRUE)
     return DUEL_ACTION_DUEL_OVER;
+  if (result == DUEL_ACTION_OK) {
+    /* PG25 / PG40: the monster is LAST CARD (a bind or the End Phase record); PG40 records the return to the Extra Deck. */
+    EffectSkeleton_NoteSummonedLast(run, summonTurn, cell);
+    if ((step->s0 & EFFECT_SUMMON_RETURN_EXTRA_AT_END) != 0 && cell >= 0)
+      EffectSkeleton_RecordEndPhaseReturn(gTurnZones[Duel_TurnMonsterRowForDuelist(summonTurn)][cell]);
+  }
   return result;
 }
 

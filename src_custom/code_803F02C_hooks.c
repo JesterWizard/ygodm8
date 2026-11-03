@@ -495,6 +495,7 @@ void InitBoard__Replacement(void) {
   NameLock_ResetDuelState();
   TributeSummonRecord_Reset();
   EffectSkeleton_ResetDelayedDestroys();
+  EffectSkeleton_ResetEndPhaseReturns();
   EffectSkeleton_ResetControlReturns();
   EffectCounters_ResetAll();
   EffectSpecialSummon_ResetAll();
@@ -869,6 +870,7 @@ void ClearZone__Replacement(struct DuelCard *zone) {
   Effect_OnZoneLeave(zone);
   EffectTurnStages_OnZoneLeave(zone);
   EffectSpecialSummon_Set(zone, FALSE);
+  EffectSkeleton_ForgetEndPhaseReturn(zone);
   EffectMarkTarget_OnZoneLeave(zone);
   EffectZoneLock_OnZoneLeave(zone);
   TryApplyFutureFusionOnMonsterLeave(zone);

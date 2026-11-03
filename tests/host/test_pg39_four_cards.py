@@ -143,8 +143,8 @@ class Pg39LegacyRemoved(unittest.TestCase):
         self.assertNotIn("`src_custom/spell_effects/dimension_fusion.c`", text)
         self.assertNotIn("`src_custom/spell_effects/metamorphosis.c`", text)
         rows = [line for line in text.split("\n") if line.startswith("| `")]
-        self.assertEqual(len(rows), 770)
-        self.assertIn("- `770` effects", text)
+        self.assertEqual(len(rows), 767)  # PG40 (De-Fusion, Magical Scientist) dropped 3 rows: 770 -> 767
+        self.assertIn("- `767` effects", text)
 
 
 class Pg39CardTextAndRecords(unittest.TestCase):
@@ -195,7 +195,7 @@ class Pg39Layouts(unittest.TestCase):
             self.assertIn("sScreenshotLayout_" + name + " APPEND_RODATA", layouts)
             self.assertIn("extern const struct TimedDuelLayout sScreenshotLayout_" + name + ";", header)
             self.assertIn("sScreenshotLayout_" + name + ",", table)
-        self.assertEqual(len(re.findall(r"MECHANICS_TUTORIAL_ENTRY\(", table)), 293)
+        self.assertEqual(len(re.findall(r"MECHANICS_TUTORIAL_ENTRY\(", table)), 300)  # PG40 appends layouts 294 to 300
 
 
 if __name__ == "__main__":

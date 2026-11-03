@@ -49,9 +49,16 @@ enum EffectAtkFactor {
 enum EffectSummonPosition {
   EFFECT_SUMMON_POS_ATTACK = 0,
   EFFECT_SUMMON_POS_DEFENSE = 1,           /* face-up Defense Position */
-  EFFECT_SUMMON_POS_FACE_DOWN_DEFENSE = 2  /* face-down Defense Position (Set) */
+  EFFECT_SUMMON_POS_FACE_DOWN_DEFENSE = 2, /* face-down Defense Position (Set) */
+  /* PG40 (Magical Scientist, SK_SPECIAL_SUMMON from EXTRA_DECK only): the player chooses Attack or Defense (the AI: Attack, as the
+   * legacy). Read by SummonExtraDeck (effect_skeleton_extra.c). */
+  EFFECT_SUMMON_POS_CHOICE = 3
 };
 #define EFFECT_SUMMON_POS_SHIFT 8
+/* s0 bit 16 of SK_SPECIAL_SUMMON from EXTRA_DECK (PG40, Magical Scientist): the monster is recorded to return to its owner's Extra
+ * Deck at the End Phase, and while recorded it cannot attack the opponent directly (effect_skeleton_delayed.c). The bit is above the
+ * u16 that SummonFromWhoOf and SummonPositionOf read, so they do not see it. */
+#define EFFECT_SUMMON_RETURN_EXTRA_AT_END 0x10000
 enum EffectZone {
   EFFECT_ZONE_MONSTERS = 0,
   EFFECT_ZONE_SPELL_TRAP,
@@ -593,6 +600,29 @@ enum DuelActionResult EffectSkeleton_RecordDelayedDestroy(u8 fixedDuelist, u8 fi
 void EffectSkeleton_RunDelayedDestroys(void);
 /* Clears every slot (duel start). */
 void EffectSkeleton_ResetDelayedDestroys(void);
+/* PG40 (Magical Scientist), effect_skeleton_delayed.c: the monsters a SK_SPECIAL_SUMMON return_to_extra_at_end put out. Same layout as
+ * gEffectDelayedDestroyIds (row 0 = player monster row, CARD_NONE = empty). Allocated in asm/ram_map_ewram.s, AI-backed. */
+extern u16 gEffectEndPhaseReturnIds[2][MAX_ZONES_IN_ROW];
+/* Records the monster in zone (a fixed monster cell that the Special Summon just filled) for the End Phase return. */
+void EffectSkeleton_RecordEndPhaseReturn(const struct DuelCard *zone);
+/* TRUE while zone is recorded (the monster cannot attack the opponent directly). The id must still match the cell. */
+u8 EffectSkeleton_EndPhaseReturnHolds(const struct DuelCard *zone);
+/* Called when zone leaves the field (ClearZone, code_803F02C_hooks.c): drops its record. */
+void EffectSkeleton_ForgetEndPhaseReturn(const struct DuelCard *zone);
+/* End Phase: each recorded monster still in its cell goes to its owner's Extra Deck (the player's; the AI has no Extra Deck list,
+ * so its monster just leaves the field), then every record is cleared. Called from TryActivatingTurnEffects__Replacement. */
+void EffectSkeleton_RunEndPhaseReturns(void);
+/* Clears every record (duel start). */
+void EffectSkeleton_ResetEndPhaseReturns(void);
+/* PG40 (De-Fusion), effect_skeleton_fusion_return.c. SK_RETURN_TO_EXTRA_DECK's act on a picked zone: the zone goes to its owner's
+ * Extra Deck (the player's list; an AI monster just leaves the field). Returns DUEL_ACTION_OK when it did. */
+enum DuelActionResult EffectSkeleton_ReturnMonsterToExtraDeck(struct DuelCard *zone);
+/* SK_SPECIAL_SUMMON_MATERIALS gate and op: the Fusion Materials recorded for the run's LAST CARD (its recipe, concrete materials),
+ * all in the controller's Graveyard, summoned together. Gate passes before a LAST CARD exists (the summon's gate decides). */
+u8 EffectSkeleton_SummonMaterialsHasTarget(const struct EffectScriptStep *step, const struct EffectRunCtx *run);
+enum DuelActionResult EffectSkeleton_SummonMaterials(const struct EffectScriptStep *step, const struct EffectRunCtx *run);
+/* PG40 (effect_skeleton_ops.c): LAST CARD note for a monster that stands in the first empty cell of summonTurn (cell < 0: none). */
+void EffectSkeleton_NoteSummonedLast(const struct EffectRunCtx *run, u8 summonTurn, s8 cell);
 /* Control switched until the End Phase (SK_TAKE_CONTROL until END_OF_TURN), effect_skeleton_control.c. Four slots: the fixed
  * cell the monster now holds, the card id, and the fixed duelist whose side it goes back to. Only a slot whose cell still holds
  * the id is returned. Slots are EWRAM (asm/ram_map_ewram.s). */

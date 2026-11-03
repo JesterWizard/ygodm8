@@ -521,11 +521,11 @@
   },
   {
     "const": "MAGICAL_SCIENTIST",
-    "status": "BLOCKED",
-    "batch": null,
-    "commit": null,
-    "missing": "SK_SPECIAL_SUMMON_EXTRA_DECK: an EXTRA_DECK source for SK_SPECIAL_SUMMON (only HAND, DECK, GRAVEYARD exist). The Fusion-only filter is expressible (color FUSION, level_max 6); the source is the gap.",
-    "deviation": null
+    "status": "CONVERTED",
+    "batch": "PG40",
+    "commit": "PG40",
+    "missing": null,
+    "deviation": "Pay 1000 LP is an IGNITION step (not a cost; no once-per-turn: the legacy had no usage limit, opt false). One Fusion of Level 6 or lower from the active Extra Deck (the player's menu for several, the AI's highest ATK), summoned in Attack or Defense (the player is asked; the AI takes Attack). The monster is recorded (return_to_extra_at_end): it cannot attack the opponent directly while the opponent has no monster, and the End Phase returns it to the player's Extra Deck; the record clears when it leaves. The legacy set isLocked (no attack or tribute at all), which the text does not say, so it is not kept. The Extra Deck summon needs a free monster zone before the LP is paid (the legacy check). Popup text is the approved text."
   },
   {
     "const": "MAJU_GARZETT",
@@ -1041,11 +1041,11 @@
   },
   {
     "const": "DE_FUSION",
-    "status": "BLOCKED",
-    "batch": null,
-    "commit": null,
-    "missing": "SK_RETURN_TO_EXTRA_DECK: RETURN_TO_HAND only exists (no Extra Deck return), and the 'materials of the target' filter for the GY summon is missing too.",
-    "deviation": null
+    "status": "CONVERTED",
+    "batch": "PG40",
+    "commit": "PG40",
+    "missing": null,
+    "deviation": "The target returns to its owner's Extra Deck (the approved text; the legacy sent it to the Graveyard). An AI Fusion just leaves the field (no AI Extra Deck list). The target may be face-down (the legacy and the text allow it). Materials are the recipe's concrete materials of the returned card, as the legacy, read from the recipe, not a per-cell record; wildcard materials are not summoned. The Materials are summoned from the Graveyard only when ALL of them are there (and each can be summoned, and the row has a zone for each); the legacy summoned them without a Graveyard check, as many as fit. The optional step asks the player (Yes / No). A target with no room for its materials is still valid (the return happens, the summon does not). Popup text is the approved text."
   },
   {
     "const": "DIFFERENT_DIMENSION_CAPSULE",
@@ -1113,10 +1113,10 @@
   },
   {
     "const": "FUSION_GATE",
-    "status": "BLOCKED",
-    "batch": null,
+    "status": "DEFERRED",
+    "batch": "PG40",
     "commit": null,
-    "missing": "EXTRA_DECK_FUSION_SUMMON: SK_SPECIAL_SUMMON cannot read the Extra Deck, there is no material-banish cost, and a Field Spell terrain zone is not modelled (readme_not_converted).",
+    "missing": "SPELL_IGNITION cannot be used on the opponent's Field Spell. The turn player's re-activation picks only the activating duelist's own backrow (duel_activated_backrow.c, and Effect_TryActivateSpellIgnition takes the zone of the active duelist). The approved text lets the turn player use either Gate. The legacy also used only the controller's own Gate, so own-copy alone would not be worse than the legacy, but the approved text's opponent-Gate clause cannot be expressed without a cursor change in the backrow selection. Deferred under the PG40 rule (a clause dropped from the text is not converted). Legacy spell_effects/fusion_gate.c and include/fusion_gate.h are kept.",
     "deviation": null
   },
   {

@@ -390,7 +390,7 @@ u8 EffectScript_RunAsCancellable(const struct EffectScript *script, const struct
     }
     /* PG29: an optional step ("optional_step") runs only when it has a target and the controller says yes. */
     if (EffectStep_IsOptional(&script->steps[i])
-        && (!EffectSkeleton_StepHasTarget(&script->steps[i], run) || !EffectOptionalStep_Accepts(run)))
+        && (!EffectSkeleton_StepHasTarget(&script->steps[i], run) || !EffectOptionalStep_AcceptsStep(&script->steps[i], run)))
       continue;
 
     /* PG36 "if_prior": an LP step that runs only when the step before it affected a card. */

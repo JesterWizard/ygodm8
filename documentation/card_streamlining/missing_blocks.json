@@ -8800,6 +8800,30 @@
       "cards": [
         "METAMORPHOSIS"
       ]
+    },
+    {
+      "block": "SK_RETURN_TO_EXTRA_DECK (De-Fusion: one Fusion Monster on either side returned to its owner's Extra Deck)",
+      "batch": "PG40",
+      "encoding": "op EFFECT_SCRIPT_SK_RETURN_TO_EXTRA_DECK (enum appended after SK_SEND_ALL_TO_GY); a0 = EFFECT_WHO_BOTH; a1 = EFFECT_ZONE_MONSTERS | EFFECT_STEP_PICK; a2 = 1; filter = card_kind MONSTER and color FUSION only. Act SK_ACT_RETURN_TO_EXTRA_DECK (effect_skeleton_ops.c, PickOneField, LAST CARD noted). Runtime: effect_skeleton_fusion_return.c (EffectSkeleton_ReturnMonsterToExtraDeck: ClearZone without the Graveyard send, the leave events, ExtraDeck_AddCard for the player only). Generator: _return_extra_deck_args, _check_defusion_entry (ACTIVATE SPELL, no stays_on_field).",
+      "cards": [
+        "DE_FUSION"
+      ]
+    },
+    {
+      "block": "SK_SPECIAL_SUMMON_MATERIALS (De-Fusion: the recipe's concrete Materials of the LAST CARD, from the controller's Graveyard, all or nothing)",
+      "batch": "PG40",
+      "encoding": "op EFFECT_SCRIPT_SK_SPECIAL_SUMMON_MATERIALS (appended after SK_RETURN_TO_EXTRA_DECK); a0 = EFFECT_WHO_SELF; a1 = a2 = 0; s0 = EFFECT_STEP_OPTIONAL (optional_step true, asked as 'Special Summon the Materials?') or 0; no filter. The record is the recipe (FusionRecipe_FindByResult, FusionRecipe_MaterialIsConcrete), not a per-cell store. Gate: passes before a LAST CARD exists; else every concrete material is found in the Graveyard (each slot once), summonable, and the row has a zone for each. Runtime: effect_skeleton_fusion_return.c (EffectSkeleton_SummonMaterials, GraveyardExpand_RemoveAtFixed from the highest slot, Duel_SpecialSummonMonsterId face-up Attack, summonFrom GRAVEYARD). Generator: _summon_materials_args, _check_defusion_entry (needs SK_RETURN_TO_EXTRA_DECK before it).",
+      "cards": [
+        "DE_FUSION"
+      ]
+    },
+    {
+      "block": "SS_FROM_EXTRA_DECK position CHOICE + return_to_extra_at_end (Magical Scientist: Attack or Defense by the player, and the End Phase return)",
+      "batch": "PG40",
+      "encoding": "SK_SPECIAL_SUMMON from EXTRA_DECK only: position CHOICE = EFFECT_SUMMON_POS_CHOICE (3) in the high byte of s0; the player answers Duel_PromptTwoOption (Attack Position / Defense Position), the AI takes Attack. return_to_extra_at_end = s0 bit EFFECT_SUMMON_RETURN_EXTRA_AT_END (0x10000, above the u16 that SummonFromWhoOf and SummonPositionOf read). The summoned cell is recorded in gEffectEndPhaseReturnIds (effect_skeleton_delayed.c, AI-backed): it cannot attack the opponent directly while the opponent has no monster (Duel_CanMonsterDeclareAttackWithCachedRestrictions), it returns to the player's Extra Deck at the End Phase (EffectSkeleton_RunEndPhaseReturns, turn_effect_hooks.c), and ClearZone drops the record (code_803F02C_hooks.c). The Extra Deck gate needs a free monster zone unless a step freed one (ops gate). No RULE bit: the record carries the restriction. Generator: _summon_zone_rules, _summon_s0, SUMMON_POSITION_ENUM CHOICE.",
+      "cards": [
+        "MAGICAL_SCIENTIST"
+      ]
     }
   ]
 }

@@ -158,9 +158,6 @@
     case DESTINY_DRAW:
       EffectDESTINY_DRAW();
       return;
-    case DE_FUSION:
-      EffectDeFusion();
-      return;
     case DE_SYNCHRO:
       EffectDE_SYNCHRO();
       return;

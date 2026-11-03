@@ -634,3 +634,20 @@
                            sShot_Title_PG39MetaControl, NULL, NULL, CARD_NONE)
   MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG39MetaNoLevel, DUELIST_TRISTAN_092,
                            sShot_Title_PG39MetaNoLevel, NULL, NULL, CARD_NONE)
+
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG40DfYes, DUELIST_TRISTAN_092,
+                           sShot_Title_PG40DfYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG40DfControl, DUELIST_TRISTAN_092,
+                           sShot_Title_PG40DfControl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG40MsYes, DUELIST_TRISTAN_092,
+                           sShot_Title_PG40MsYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG40MsDefense, DUELIST_TRISTAN_092,
+                           sShot_Title_PG40MsDefense, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG40MsLowLp, DUELIST_TRISTAN_092,
+                           sShot_Title_PG40MsLowLp, NULL, NULL, CARD_NONE)
+
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG40MsDirectControl, DUELIST_TRISTAN_092,
+                           sShot_Title_PG40MsDirectControl, NULL, NULL, CARD_NONE)
+
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG40MsTurn2, DUELIST_TRISTAN_092,
+                           sShot_Title_PG40MsTurn2, NULL, NULL, CARD_NONE)

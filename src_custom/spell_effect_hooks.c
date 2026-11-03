@@ -55,7 +55,6 @@ static u8 SpellHandlesOwnTrapResponse(u16 spellId, u8 spellEffect)
     case METEOR_OF_DESTRUCTION:
     case H_HEATED_HEART:
     case ELEGANT_EGOTIST:
-    case DE_FUSION:
     case DIFFUSION_WAVE_MOTION:
     case CREATURE_SWAP:
     case THUNDER_CRASH:

@@ -138,6 +138,9 @@ OP_ENUM = {
     "SK_LEVEL_DELTA_HAND_TURN": "EFFECT_SCRIPT_SK_LEVEL_DELTA_HAND_TURN",
     "SK_SEND_FIELD_CARD_TO_GY": "EFFECT_SCRIPT_SK_SEND_FIELD_CARD_TO_GY",
     "SK_SEND_ALL_TO_GY": "EFFECT_SCRIPT_SK_SEND_ALL_TO_GY",
+    # PG40 (De-Fusion): appended after SK_SEND_ALL_TO_GY.
+    "SK_RETURN_TO_EXTRA_DECK": "EFFECT_SCRIPT_SK_RETURN_TO_EXTRA_DECK",
+    "SK_SPECIAL_SUMMON_MATERIALS": "EFFECT_SCRIPT_SK_SPECIAL_SUMMON_MATERIALS",
 }
 
 # Legacy ops take only these step keys; skeleton ops take the keys in SKELETON_SPECS.
@@ -423,7 +426,8 @@ SKELETON_SPECS = {
     # position (ATTACK default, DEFENSE, FACE_DOWN_DEFENSE): the high byte of s0 (see _summon_s0).
     # event_card (PG7): ON_BATTLE_DESTROYS only; summons the battle-destroyed monster (the event's card, from the loser's GY,
     # from_who OPP) and takes no count or filter. See _event_card_check and effect_skeleton_ops.c SpecialSummonEventCard.
-    "SK_SPECIAL_SUMMON": {"keys": {"from", "count", "filter", "from_who", "to_who", "position", "event_card", "remembered", "pick", "who"},
+    "SK_SPECIAL_SUMMON": {"keys": {"from", "count", "filter", "from_who", "to_who", "position", "event_card", "remembered", "pick", "who",
+                                   "return_to_extra_at_end"},
                           "required": {"from", "count"},
                           "from": {"HAND", "DECK", "GRAVEYARD", "BANISHED", "EXTRA_DECK"}, "filter": True},
     # Self modes (2, 3) target the owning card only: who/count are not allowed there.
@@ -529,6 +533,12 @@ SKELETON_SPECS = {
     # PG38 (Chaos Emperor Dragon - Envoy of the End): the IGNITION cost sends every card in both hands and monster / Spell & Trap
     # zones to its owner's Graveyard, except the owning card and God cards (_send_all_args). who BOTH, zone HAND and FIELD.
     "SK_SEND_ALL_TO_GY": {"keys": {"who", "zone"}, "required": {"who", "zone"}, "filter": False},
+    # PG40 (De-Fusion, ACTIVATE SPELL): pick 1 Fusion Monster on either side (who BOTH only, the filter; the pick is always the
+    # human's cursor or the AI's automatic choice). Returns it to its owner's Extra Deck (_return_extra_deck_args).
+    "SK_RETURN_TO_EXTRA_DECK": {"keys": {"who", "filter"}, "required": {"who", "filter"}, "filter": True},
+    # PG40 (De-Fusion, ACTIVATE SPELL, after SK_RETURN_TO_EXTRA_DECK): Special Summons the recorded Fusion Materials from the
+    # controller's Graveyard, only when all of them are there. optional_step: the controller may decline (s0 EFFECT_STEP_OPTIONAL).
+    "SK_SPECIAL_SUMMON_MATERIALS": {"keys": {"optional_step"}, "required": set(), "filter": False},
     # Swap control of one of mine with one of theirs (encoded by _swap_control_args): mine (SELF, the owning card, or PICK, a
     # face-up monster the human picks; PICK needs pick), pick (the opponent's monster), filter (on that monster). Not in PERMANENT.
     "SK_SWAP_CONTROL": {"keys": {"mine", "pick", "filter"}, "required": {"mine"}, "filter": True},
@@ -2208,6 +2218,7 @@ SUMMON_POSITION_ENUM = {
     "ATTACK": "EFFECT_SUMMON_POS_ATTACK",
     "DEFENSE": "EFFECT_SUMMON_POS_DEFENSE",
     "FACE_DOWN_DEFENSE": "EFFECT_SUMMON_POS_FACE_DOWN_DEFENSE",
+    "CHOICE": "EFFECT_SUMMON_POS_CHOICE",
 }
 
 
@@ -2241,9 +2252,18 @@ def _summon_zone_rules(step: dict, where: str) -> None:
     if frm == "EXTRA_DECK":
         if step.get("count") != 1:
             raise SystemExit(f"{where}: EXTRA_DECK needs count 1")
-        for key in ("from_who", "to_who", "pick", "event_card", "remembered", "position"):
+        for key in ("from_who", "to_who", "pick", "event_card", "remembered"):
             if key in step:
                 raise SystemExit(f"{where}: EXTRA_DECK takes no {key}")
+        # PG40 (Magical Scientist): position CHOICE is the player's Attack or Defense pick (the AI: Attack, as the legacy).
+        if step.get("position") not in (None, "ATTACK", "CHOICE"):
+            raise SystemExit(f"{where}: EXTRA_DECK position must be ATTACK or CHOICE, got {step.get('position')!r}")
+        if "return_to_extra_at_end" in step and step["return_to_extra_at_end"] is not True:
+            raise SystemExit(f"{where}: return_to_extra_at_end must be true")
+    if step.get("position") == "CHOICE" and frm != "EXTRA_DECK":
+        raise SystemExit(f"{where}: position CHOICE is only for SK_SPECIAL_SUMMON from EXTRA_DECK")
+    if "return_to_extra_at_end" in step and frm != "EXTRA_DECK":
+        raise SystemExit(f"{where}: return_to_extra_at_end is only for SK_SPECIAL_SUMMON from EXTRA_DECK")
 
 
 def _summon_s0(step: dict, where: str, from_who: Optional[str] = None) -> str:
@@ -3140,6 +3160,42 @@ def _send_all_args(step: dict, card_id: str, trigger: Optional[str]) -> tuple[st
     return WHO_ENUM["BOTH"], "0", "0", "0", "0"
 
 
+# PG40 (De-Fusion): SK_RETURN_TO_EXTRA_DECK and SK_SPECIAL_SUMMON_MATERIALS. The Fusion's Materials are read from the recipe of
+# the LAST CARD (FusionRecipe_FindByResult, concrete materials only, as the legacy card), not from a per-cell record.
+RETURN_EXTRA_FILTER_KEYS = frozenset({"card_kind", "color"})
+
+
+def _return_extra_deck_args(step: dict, card_id: str, filters: FilterTable) -> tuple[str, str, str, str, str]:
+    """SK_RETURN_TO_EXTRA_DECK: a0 = BOTH, a1 = EFFECT_ZONE_MONSTERS | EFFECT_STEP_PICK (always a pick), a2 = 1, filter index.
+    The filter is card_kind MONSTER and color FUSION only (the card has no zone to test)."""
+    where = f"scripts ({card_id}) SK_RETURN_TO_EXTRA_DECK"
+    unknown = set(step) - {"op"} - SKELETON_SPECS["SK_RETURN_TO_EXTRA_DECK"]["keys"]
+    if unknown:
+        raise SystemExit(f"{where}: unknown keys {sorted(unknown)}")
+    if step.get("who") != "BOTH":
+        raise SystemExit(f"{where}: who must be BOTH (either side's Fusion Monster), got {step.get('who')!r}")
+    filt = step.get("filter")
+    if not isinstance(filt, dict) or set(filt) != RETURN_EXTRA_FILTER_KEYS:
+        raise SystemExit(f"{where}: filter must be exactly card_kind MONSTER and color FUSION")
+    if filt.get("card_kind") != "MONSTER" or filt.get("color") != "FUSION":
+        raise SystemExit(f"{where}: filter must be card_kind MONSTER and color FUSION")
+    filter_index = str(filters.index_for(filt, card_id))
+    return WHO_ENUM["BOTH"], "(EFFECT_ZONE_MONSTERS | EFFECT_STEP_PICK)", "1", "0", filter_index
+
+
+def _summon_materials_args(step: dict, card_id: str) -> tuple[str, str, str, str, str]:
+    """SK_SPECIAL_SUMMON_MATERIALS: a0 = SELF (the controller's Graveyard and field), a1 = a2 = 0, s0 = EFFECT_STEP_OPTIONAL when
+    optional_step is true (the controller may decline it), filter 0."""
+    where = f"scripts ({card_id}) SK_SPECIAL_SUMMON_MATERIALS"
+    unknown = set(step) - {"op"} - SKELETON_SPECS["SK_SPECIAL_SUMMON_MATERIALS"]["keys"]
+    if unknown:
+        raise SystemExit(f"{where}: unknown keys {sorted(unknown)}")
+    optional = step.get("optional_step", False)
+    if not isinstance(optional, bool):
+        raise SystemExit(f"{where}: optional_step must be true or false")
+    return WHO_ENUM["SELF"], "0", "0", "EFFECT_STEP_OPTIONAL" if optional else "0", "0"
+
+
 def _skeleton_args(step: dict, card_id: str, filters: FilterTable,
                    trigger: Optional[str] = None) -> tuple[str, str, str, str, str]:
     """(a0, a1, a2, s0, filter index) for an SK_ step; enforces the per-op key table."""
@@ -3196,6 +3252,10 @@ def _skeleton_args(step: dict, card_id: str, filters: FilterTable,
         return _fusion_summon_args(step, card_id, filters)
     if op == "SK_EQUIP":
         return _equip_args(step, card_id, filters)
+    if op == "SK_RETURN_TO_EXTRA_DECK":
+        return _return_extra_deck_args(step, card_id, filters)
+    if op == "SK_SPECIAL_SUMMON_MATERIALS":
+        return _summon_materials_args(step, card_id)
     if "target" in step:
         return _target_args(step, card_id, filters)
     where = f"scripts ({card_id}) {op}"
@@ -3371,6 +3431,9 @@ def _skeleton_args(step: dict, card_id: str, filters: FilterTable,
         else:
             a0 = _summon_duelist(step.get("to_who", "SELF"), "to_who", where)
             s0 = _summon_s0(step, where)
+        if step.get("return_to_extra_at_end") is True:
+            # PG40 (Magical Scientist): the monster returns to the Extra Deck at the End Phase (EFFECT_SUMMON_RETURN_EXTRA_AT_END).
+            s0 = f"({s0} | EFFECT_SUMMON_RETURN_EXTRA_AT_END)"
         if "pick" in step:
             # PG25 (Tribute Doll): the controller picks the hand card (from HAND, count 1). The generic pick bit (PICK_OPS) is in a1;
             # the zone mask ignores it (SummonZoneMaskOf).
@@ -3716,6 +3779,19 @@ def _symbol(value: Optional[str], where: str, field: str) -> str:
 CARD_ACTING_STEP_OPS = frozenset({"SK_DESTROY", "SK_RETURN_TO_HAND", "SK_BANISH", "SK_DISCARD", "SK_TRIBUTE",
                                   "SK_SEND_SELF_TO_GY", "SK_RETURN_TO_DECK", "SK_BANISH_SELF_FROM_GY", "SK_DISCARD_SELF",
                                   "SK_SEND_FIELD_CARD_TO_GY", "SK_SEND_ALL_TO_GY"})
+
+
+def _check_defusion_entry(s: dict, op: str, trigger: str, steps: list, card_id: str) -> None:
+    """PG40 (De-Fusion): both ops are for an ACTIVATE SPELL entry that is used up (no stays_on_field). SK_SPECIAL_SUMMON_MATERIALS
+    needs an SK_RETURN_TO_EXTRA_DECK before it in the same entry (its LAST CARD is the returned Fusion Monster)."""
+    where = f"scripts ({card_id}) {op}"
+    if trigger != "ACTIVATE" or s.get("kind") != "SPELL":
+        raise SystemExit(f"{where}: needs trigger ACTIVATE and kind SPELL")
+    if s.get("stays_on_field", False):
+        raise SystemExit(f"{where}: needs no stays_on_field (the Spell is used up)")
+    names = [st.get("op") for st in steps]
+    if op == "SK_SPECIAL_SUMMON_MATERIALS" and "SK_RETURN_TO_EXTRA_DECK" not in names[:names.index(op)]:
+        raise SystemExit(f"{where}: needs an SK_RETURN_TO_EXTRA_DECK step before it")
 
 
 def _check_prior_count_position(steps: list, where: str) -> None:
@@ -4081,6 +4157,9 @@ def _expand_trigger_entry(s: dict, where: str) -> dict:
         _check_gy_ignition(s, trigger, steps, where)
     if "SK_DISCARD_SELF" in ops or trigger == HAND_IGNITION_TRIGGER:
         _check_hand_ignition(s, trigger, steps, where)
+    for defusion_op in ("SK_RETURN_TO_EXTRA_DECK", "SK_SPECIAL_SUMMON_MATERIALS"):
+        if defusion_op in ops:
+            _check_defusion_entry(s, defusion_op, trigger, steps, s["cardId"])
     if "SK_FUSION_SUMMON" in ops:
         if trigger != "ACTIVATE" or kind != "SPELL":
             raise SystemExit(f"{where}: SK_FUSION_SUMMON needs trigger ACTIVATE and kind SPELL")
@@ -6819,6 +6898,8 @@ def check_skeleton_sample() -> int:
     for pg38_entry, _ in PG38_RENDER_SAMPLES:
         if pg38_entry["trigger"] != "RULE":
             text += render_scripts_table([pg38_entry], "in-memory PG38 render sample")
+    for pg40_entry, _ in PG40_RENDER_SAMPLES:
+        text += render_scripts_table([pg40_entry], "in-memory PG40 render sample")
     missing = [c for c in OP_ENUM.values() if c.startswith("EFFECT_SCRIPT_SK_")
                and c not in text]
     if missing:
@@ -6902,6 +6983,7 @@ def check_skeleton_sample() -> int:
     check_pg37_four_cards()
     check_pg38_four_cards()
     check_pg39_four_cards()
+    check_pg40_defusion_magsci()
     check_pg35_call_of_the_mummy()
     check_pg36_attack_window()
     return 0
@@ -9360,6 +9442,89 @@ def check_pg39_four_cards() -> None:
             continue
         raise SystemExit(f"PG39 {fragment!r} was accepted; it must be rejected")
     print(f"PG39 two cards ok ({len(PG39_RENDER_SAMPLES)} renders, {len(PG39_REJECTS)} rejections)")
+
+
+# PG40 (De-Fusion, Magical Scientist): SK_RETURN_TO_EXTRA_DECK and SK_SPECIAL_SUMMON_MATERIALS (De-Fusion), and the EXTRA_DECK summon
+# with position CHOICE and return_to_extra_at_end (Magical Scientist: back to the Extra Deck at the End Phase, and no direct attack).
+_PG40_DF_STEPS = [{"op": "SK_RETURN_TO_EXTRA_DECK", "who": "BOTH", "filter": {"card_kind": "MONSTER", "color": "FUSION"}},
+                  {"op": "SK_SPECIAL_SUMMON_MATERIALS", "optional_step": True}]
+_PG40_MS_STEPS = [{"op": "SK_REQUIRE", "lp_min": 1000},
+                  {"op": "SK_CHANGE_LP", "who": "SELF", "amount": -1000},
+                  {"op": "SK_SPECIAL_SUMMON", "from": "EXTRA_DECK", "count": 1, "position": "CHOICE",
+                   "return_to_extra_at_end": True, "filter": {"card_kind": "MONSTER", "color": "FUSION", "level_max": 6}}]
+PG40_RENDER_SAMPLES = [
+    (_pg25_entry(cardId="DE_FUSION", kind="SPELL", trigger="ACTIVATE", steps=_PG40_DF_STEPS),
+     "{ EFFECT_SCRIPT_SK_RETURN_TO_EXTRA_DECK, EFFECT_WHO_BOTH, (EFFECT_ZONE_MONSTERS | EFFECT_STEP_PICK), 1, 0, "),
+    (_pg25_entry(cardId="DE_FUSION", kind="SPELL", trigger="ACTIVATE", steps=_PG40_DF_STEPS),
+     "{ EFFECT_SCRIPT_SK_SPECIAL_SUMMON_MATERIALS, EFFECT_WHO_SELF, 0, 0, EFFECT_STEP_OPTIONAL, 0 }"),
+    (_pg25_entry(cardId="MAGICAL_SCIENTIST", kind=None, trigger="IGNITION", steps=_PG40_MS_STEPS),
+     "(EFFECT_SUMMON_POS_CHOICE << EFFECT_SUMMON_POS_SHIFT)"),
+    (_pg25_entry(cardId="MAGICAL_SCIENTIST", kind=None, trigger="IGNITION", steps=_PG40_MS_STEPS),
+     "EFFECT_SUMMON_RETURN_EXTRA_AT_END"),
+]
+
+PG40_REJECTS = [
+    (_pg25_entry(cardId="DE_FUSION", kind="SPELL", trigger="ACTIVATE",
+                 steps=[{"op": "SK_RETURN_TO_EXTRA_DECK", "who": "SELF", "filter": {"card_kind": "MONSTER", "color": "FUSION"}}]),
+     "who must be BOTH"),
+    (_pg25_entry(cardId="DE_FUSION", kind="SPELL", trigger="ACTIVATE",
+                 steps=[{"op": "SK_RETURN_TO_EXTRA_DECK", "who": "BOTH", "filter": {"card_kind": "MONSTER"}}]),
+     "filter must be exactly card_kind MONSTER and color FUSION"),
+    (_pg25_entry(cardId="DE_FUSION", kind="SPELL", trigger="ACTIVATE",
+                 steps=[{"op": "SK_RETURN_TO_EXTRA_DECK", "who": "BOTH", "filter": {"card_kind": "MONSTER", "color": "FUSION",
+                                                                                    "face_up_only": True}}]),
+     "filter must be exactly card_kind MONSTER and color FUSION"),
+    (_pg25_entry(cardId="DE_FUSION", kind="SPELL", trigger="ACTIVATE",
+                 steps=[{"op": "SK_RETURN_TO_EXTRA_DECK", "who": "BOTH", "count": 2,
+                         "filter": {"card_kind": "MONSTER", "color": "FUSION"}}]),
+     "unknown keys"),
+    (_pg25_entry(cardId="DE_FUSION", kind="SPELL", trigger="ACTIVATE",
+                 steps=[{"op": "SK_SPECIAL_SUMMON_MATERIALS"}]),
+     "needs an SK_RETURN_TO_EXTRA_DECK step before it"),
+    (_pg25_entry(cardId="DE_FUSION", kind="SPELL", trigger="ACTIVATE", stays_on_field=True,
+                 steps=_PG40_DF_STEPS),
+     "needs no stays_on_field"),
+    (_pg25_entry(cardId="DE_FUSION", kind="SPELL", trigger="IGNITION", steps=_PG40_DF_STEPS),
+     "needs trigger ACTIVATE and kind SPELL"),
+    (_pg25_entry(cardId="DE_FUSION", kind="SPELL", trigger="ACTIVATE",
+                 steps=[{"op": "SK_RETURN_TO_EXTRA_DECK", "who": "BOTH", "filter": {"card_kind": "MONSTER", "color": "FUSION"}},
+                        {"op": "SK_SPECIAL_SUMMON_MATERIALS", "optional_step": 1}]),
+     "optional_step must be true or false"),
+    (_pg25_entry(cardId="MAGICAL_SCIENTIST", kind=None, trigger="IGNITION",
+                 steps=[{"op": "SK_SPECIAL_SUMMON", "from": "HAND", "count": 1, "position": "CHOICE",
+                         "filter": {"card_kind": "MONSTER"}}]),
+     "position CHOICE is only for SK_SPECIAL_SUMMON from EXTRA_DECK"),
+    (_pg25_entry(cardId="MAGICAL_SCIENTIST", kind=None, trigger="IGNITION",
+                 steps=[{"op": "SK_SPECIAL_SUMMON", "from": "EXTRA_DECK", "count": 1, "position": "DEFENSE",
+                         "filter": {"card_kind": "MONSTER", "color": "FUSION"}}]),
+     "EXTRA_DECK position must be ATTACK or CHOICE"),
+    (_pg25_entry(cardId="MAGICAL_SCIENTIST", kind=None, trigger="IGNITION",
+                 steps=[{"op": "SK_SPECIAL_SUMMON", "from": "GRAVEYARD", "count": 1, "return_to_extra_at_end": True,
+                         "filter": {"card_kind": "MONSTER"}}]),
+     "return_to_extra_at_end is only for SK_SPECIAL_SUMMON from EXTRA_DECK"),
+    (_pg25_entry(cardId="MAGICAL_SCIENTIST", kind=None, trigger="IGNITION",
+                 steps=[{"op": "SK_SPECIAL_SUMMON", "from": "EXTRA_DECK", "count": 1, "return_to_extra_at_end": False,
+                         "filter": {"card_kind": "MONSTER", "color": "FUSION"}}]),
+     "return_to_extra_at_end must be true"),
+]
+
+
+def check_pg40_defusion_magsci() -> None:
+    """PG40: the De-Fusion ops, the Magical Scientist summon position and end-phase return, and the CANNOT_ATTACK_DIRECTLY bind
+    on LAST_CARD render; every rejected shape raises with its fragment."""
+    for entry, text in PG40_RENDER_SAMPLES:
+        rendered = render_scripts_table([entry], "in-memory PG40 render")
+        if text not in rendered:
+            raise SystemExit(f"PG40 {entry['cardId']} should render {text!r}")
+    for entry, fragment in PG40_REJECTS:
+        try:
+            render_scripts_table([entry], "in-memory PG40 rejection")
+        except SystemExit as exc:
+            if fragment not in str(exc):
+                raise SystemExit(f"PG40 {entry['cardId']}: message {exc} lacks {fragment!r}")
+            continue
+        raise SystemExit(f"PG40 {entry['cardId']} with {fragment!r} was accepted; it must be rejected")
+    print(f"PG40 De-Fusion and Magical Scientist ok ({len(PG40_RENDER_SAMPLES)} renders, {len(PG40_REJECTS)} rejections)")
 
 
 def check_pg38_four_cards() -> None:

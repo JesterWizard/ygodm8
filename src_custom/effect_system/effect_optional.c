@@ -75,7 +75,9 @@ u8 EffectOptional_AiAccepts(const struct EffectScript *script, u8 controllerFixe
 
 u8 EffectStep_IsOptional(const struct EffectScriptStep *step)
 {
-  return step != NULL && step->op == EFFECT_SCRIPT_SK_DESTROY && (step->s0 & EFFECT_STEP_OPTIONAL) != 0;
+  /* PG40: SK_SPECIAL_SUMMON_MATERIALS (De-Fusion, "you can Special Summon all of them") is optional too. */
+  return step != NULL && (step->op == EFFECT_SCRIPT_SK_DESTROY || step->op == EFFECT_SCRIPT_SK_SPECIAL_SUMMON_MATERIALS)
+      && (step->s0 & EFFECT_STEP_OPTIONAL) != 0;
 }
 
 /* The labeled prompt for an optional step (no card name: the step's card is in the info bar). */
@@ -90,7 +92,10 @@ static u8 FixedOfRunController(u8 turnDuelist)
   return DUEL_OPPONENT;
 }
 
-u8 EffectOptionalStep_Accepts(const struct EffectRunCtx *run)
+/* PG40: the optional Special Summon of De-Fusion's Materials (SK_SPECIAL_SUMMON_MATERIALS). */
+static const u8 sText_OptionalMaterialsPrompt[] APPEND_RODATA = "Special Summon the Materials?#0  Yes#0  No";
+
+static u8 AskOptionalPrompt(const u8 *text, const struct EffectRunCtx *run)
 {
   u8 hideEffectText = gHideEffectText;
   u8 answer;
@@ -99,7 +104,19 @@ u8 EffectOptionalStep_Accepts(const struct EffectRunCtx *run)
     return TRUE;
 
   gHideEffectText = FALSE;
-  answer = Duel_PromptTwoOption(sText_OptionalStepPrompt, CARD_NONE, TRUE);
+  answer = Duel_PromptTwoOption(text, CARD_NONE, TRUE);
   gHideEffectText = hideEffectText;
   return answer == 0;
+}
+
+u8 EffectOptionalStep_Accepts(const struct EffectRunCtx *run)
+{
+  return AskOptionalPrompt(sText_OptionalStepPrompt, run);
+}
+
+u8 EffectOptionalStep_AcceptsStep(const struct EffectScriptStep *step, const struct EffectRunCtx *run)
+{
+  if (step != NULL && step->op == EFFECT_SCRIPT_SK_SPECIAL_SUMMON_MATERIALS)
+    return AskOptionalPrompt(sText_OptionalMaterialsPrompt, run);
+  return AskOptionalPrompt(sText_OptionalStepPrompt, run);
 }

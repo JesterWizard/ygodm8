@@ -144,8 +144,6 @@ unsigned char CanActivateMA_AT(void);
 void ActivateMA_ATEffect(void);
 unsigned char CanActivateMAGICAL_PLANT_MANDRAGOLA(void);
 void ActivateMAGICAL_PLANT_MANDRAGOLAEffect(void);
-unsigned char CanActivateMAGICAL_SCIENTIST(void);
-void ActivateMAGICAL_SCIENTISTEffect(void);
 unsigned char CanActivateMASTER_PEACE_THE_TRUE_DRACOSLAYING_KING(void);
 void ActivateMASTER_PEACE_THE_TRUE_DRACOSLAYING_KINGEffect(void);
 unsigned char CanActivateMIRROR_FORCE_DRAGON(void);
@@ -1286,10 +1284,6 @@ static void ActivateMonsterEffectBody(struct DuelCard *zone)
   }
   if (gMonEffect.id == MAGICAL_PLANT_MANDRAGOLA) {
     ActivateMAGICAL_PLANT_MANDRAGOLAEffect();
-    return;
-  }
-  if (gMonEffect.id == MAGICAL_SCIENTIST) {
-    ActivateMAGICAL_SCIENTISTEffect();
     return;
   }
   if (gMonEffect.id == MASTER_PEACE_THE_TRUE_DRACOSLAYING_KING) {

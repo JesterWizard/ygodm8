@@ -104,7 +104,6 @@
 #include "valhalla_hall_of_the_fallen.h"
 #include "court_of_justice.h"
 #include "h_heated_heart.h"
-#include "de_fusion.h"
 #include "diffusion_wave_motion.h"
 #include "effect_cost_rules.h"
 #include "call_of_the_haunted.h"
@@ -1111,21 +1110,6 @@ void HandlePlayerBackrowAction__Replacement(void) {
     return;
   }
 
-  if (IsDeFusionCard(id)) {
-    if (!FieldHasDeFusionTarget(gDuelCursor.currentY, gDuelCursor.currentX)) {
-      PlayMusic(SFX_FORBIDDEN);
-      gDuelCursor.state = 0;
-      DisplayCardInfoBar();
-      sub_8041E70(gDuelCursor.destY, gDuelCursor.currentY);
-      return;
-    }
-
-    BeginDeFusionTargeting(gDuelCursor.currentY, gDuelCursor.currentX);
-    DisplayCardInfoBar();
-    sub_8041E70(gDuelCursor.destY, gDuelCursor.currentY);
-    return;
-  }
-
   if (IsDiffusionWaveMotionCard(id)) {
     if (!FieldHasDiffusionWaveMotionTarget(gDuelCursor.currentY, gDuelCursor.currentX)) {
       PlayMusic(SFX_FORBIDDEN);
@@ -1826,9 +1810,6 @@ void HandleAButtonAction__Replacement(void)
     case DUEL_CURSOR_H_HEATED_HEART_TARGET:
       TrySelectHHeatedHeartTarget();
       break;
-    case DUEL_CURSOR_DE_FUSION_TARGET:
-      TrySelectDeFusionTarget();
-      break;
     case DUEL_CURSOR_DIFFUSION_WAVE_MOTION_TARGET:
       TrySelectDiffusionWaveMotionTarget();
       break;
@@ -1888,9 +1869,6 @@ void HandleBButtonAction__Replacement(void)
       break;
     case DUEL_CURSOR_H_HEATED_HEART_TARGET:
       CancelHHeatedHeartTargeting();
-      break;
-    case DUEL_CURSOR_DE_FUSION_TARGET:
-      CancelDeFusionTargeting();
       break;
     case DUEL_CURSOR_DIFFUSION_WAVE_MOTION_TARGET:
       CancelDiffusionWaveMotionTargeting();

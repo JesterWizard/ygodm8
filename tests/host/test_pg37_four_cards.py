@@ -126,7 +126,7 @@ class Pg37GeneratorAndEncodings(unittest.TestCase):
 
     def test_new_op_and_flags_are_appended_not_reordered(self):
         enum = _read(SCRIPTS_H)
-        self.assertRegex(enum, r"EFFECT_SCRIPT_SK_LEVEL_DELTA_HAND_TURN,[\s\S]*?EFFECT_SCRIPT_SK_SEND_FIELD_CARD_TO_GY,[\s\S]*?EFFECT_SCRIPT_SK_SEND_ALL_TO_GY\s*\n\};")
+        self.assertRegex(enum, r"EFFECT_SCRIPT_SK_LEVEL_DELTA_HAND_TURN,[\s\S]*?EFFECT_SCRIPT_SK_SEND_FIELD_CARD_TO_GY,[\s\S]*?EFFECT_SCRIPT_SK_SEND_ALL_TO_GY,[\s\S]*?EFFECT_SCRIPT_SK_RETURN_TO_EXTRA_DECK,[\s\S]*?EFFECT_SCRIPT_SK_SPECIAL_SUMMON_MATERIALS\s*\n\};")
         self.assertIn("#define EFFECT_FILTER2_ATK_LE_LAST 0x10", _read(SKELETON_H))
         self.assertIn("#define EFFECT_STEP_MAY_BE_EMPTY 0x10", _read(SKELETON_H))
         self.assertIn("#define EFFECT_STEP_OR_FIELD  0x02", _read(SKELETON_H))
@@ -203,8 +203,8 @@ class Pg37LegacyRemoved(unittest.TestCase):
         self.assertIn("_kernel_malloc_ewram gGreatMajuGarzettPendingSummon, 1", ram)
 
     def test_backup_size_is_the_sum_of_the_tables(self):
-        self.assertIn("#define AI_SIM_EFFECT_BACKUP_BYTES 0x5A2", _read(AI_BACKUP_H))
-        self.assertIn(".set AI_SIM_EFFECT_BACKUP_BYTES, 0x5A2", _read(RAM_MAP))
+        self.assertIn("#define AI_SIM_EFFECT_BACKUP_BYTES 0x5B6", _read(AI_BACKUP_H))
+        self.assertIn(".set AI_SIM_EFFECT_BACKUP_BYTES, 0x5B6", _read(RAM_MAP))
 
     def test_enum_slot_is_kept_as_unused(self):
         consts = _read(ROOT / "include" / "constants" / "monster_effects.h")

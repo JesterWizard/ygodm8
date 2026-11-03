@@ -14,6 +14,7 @@
 #include "destiny_hero_doom_lord.h"
 #include "morphtronic_magnen_bar.h"
 #include "spell_effects.h"
+#include "effect_skeleton.h"
 
 void Duel_ResetAttackRestrictions(void)
 {
@@ -68,6 +69,23 @@ static u8 ControllerHasOnlyThisMonsterAndEmptyHand(const struct DuelCard *zone)
   return ExpandedHand_Count(duelist) == 0;
 }
 
+/* PG40 (Magical Scientist): TRUE when the monster's opponent has no monster, so its attack would be a direct attack. */
+static u8 OpponentMonsterRowEmptyFor(const struct DuelCard *zone)
+{
+  u8 fixedRow;
+  u8 fixedCol;
+  u8 oppRow;
+
+  if (!Duel_FindFixedMonsterZone((struct DuelCard *)zone, &fixedRow, &fixedCol))
+    return FALSE;
+  oppRow = fixedRow == PLAYER_MONSTER_ROW ? OPPONENT_MONSTER_ROW : PLAYER_MONSTER_ROW;
+  for (fixedCol = 0; fixedCol < MAX_ZONES_IN_ROW; fixedCol++) {
+    if (gFixedZones[oppRow][fixedCol] != NULL && gFixedZones[oppRow][fixedCol]->id != CARD_NONE)
+      return FALSE;
+  }
+  return TRUE;
+}
+
 u8 Duel_CanMonsterDeclareAttackWithCachedRestrictions(const struct DuelCard *zone)
 {
   u8 fixedRow;
@@ -97,6 +115,11 @@ u8 Duel_CanMonsterDeclareAttackWithCachedRestrictions(const struct DuelCard *zon
     return FALSE;
 
   if (Effect_ZoneHasRule(zone, EFFECT_RULE_CANNOT_ATTACK))
+    return FALSE;
+
+  /* PG40 (Magical Scientist): a monster recorded for the End Phase return cannot attack the opponent directly (a monster attack is
+   * still allowed when the opponent has a monster). */
+  if (EffectSkeleton_EndPhaseReturnHolds(zone) && OpponentMonsterRowEmptyFor(zone))
     return FALSE;
 
   if (Effect_ZoneHasRule(zone, EFFECT_RULE_ATTACK_ONLY_IF_ALONE)

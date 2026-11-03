@@ -2916,6 +2916,18 @@
         "entry": "ACTIVATE",
         "note": "PG39 (approved text). SK_TRIBUTE count 1 (pick, cancel_ends_row) on monsters with an extra_level_rel candidate (a Level that has an active Extra Deck Fusion; the tribute notes LAST CARD). SK_SPECIAL_SUMMON from EXTRA_DECK, count 1, Fusion monster with level_rel_last 0: one candidate is taken without a menu, several go to the player's Deck menu (mandatory once the Tribute is paid) or the AI's highest ATK; the card leaves the Extra Deck before the summon. Legacy file spell_effects/metamorphosis.c removed."
       }
+    ],
+    "DE_FUSION": [
+      {
+        "entry": "ACTIVATE",
+        "note": "PG40 (approved text, popup_1). SK_RETURN_TO_EXTRA_DECK: one Fusion Monster on either side (who BOTH; the cursor for the human, the AI's first candidate), returned to its owner's Extra Deck (the player's list; an AI monster just leaves the field). Then SK_SPECIAL_SUMMON_MATERIALS (optional_step, 'you can'): the recipe's concrete materials of the returned card (the LAST CARD; the same record the legacy read) are taken from the controller's Graveyard and Special Summoned face-up in Attack Position, only when all of them are there, each can be Special Summoned, and the monster row has a zone for each. A wildcard material names no card and is not summoned, as the legacy. The legacy card sent the target to the Graveyard and summoned the materials without a Graveyard check; both differ from the text now. Legacy file spell_effects/de_fusion.c removed."
+      }
+    ],
+    "MAGICAL_SCIENTIST": [
+      {
+        "entry": "IGNITION",
+        "note": "PG40 (approved text). IGNITION with opt false (not once per turn: the legacy had no usage limit, and the text has none). SK_REQUIRE lp_min 1000 and SK_CHANGE_LP SELF -1000 (a monster's LP is an effect step, as CHAOS_EMPEROR_DRAGON). SK_SPECIAL_SUMMON from EXTRA_DECK, count 1, a Fusion Monster of Level 6 or lower; the player picks Attack or Defense (the AI: Attack, as the legacy); return_to_extra_at_end records the monster in gEffectEndPhaseReturnIds: while recorded it cannot attack the opponent directly (only while the opponent has no monster), and the End Phase returns it to the player's Extra Deck (the AI monster just leaves). The record clears when the monster leaves. The legacy set isLocked on the summoned monster (no attack, no tribute), which the text does not say; that lock is not kept. Legacy file activated_effects/magical_scientist.c removed."
+      }
     ]
   }
 }

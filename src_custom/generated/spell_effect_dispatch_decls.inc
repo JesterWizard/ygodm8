@@ -52,7 +52,6 @@ extern void EffectDARK_MAGIC_ATTACK(void);
 extern void EffectDarkSnakeSyndrome(void);
 extern void EffectDEDICATION_THROUGH_LIGHT_AND_DARKNESS(void);
 extern void EffectDESTINY_DRAW(void);
-extern void EffectDeFusion(void);
 extern void EffectDE_SYNCHRO(void);
 extern void EffectDIFFERENT_DIMENSION_CAPSULE(void);
 extern void EffectDiffusionWaveMotion(void);

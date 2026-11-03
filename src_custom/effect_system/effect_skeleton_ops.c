@@ -85,7 +85,8 @@ enum SkZoneAct {
   SK_ACT_EQUIP, /* SK_EQUIP: the monster is equipped by run->source (effect_skeleton_equip.c) */
   SK_ACT_RETURN_TO_DECK, /* PG26 SK_RETURN_TO_DECK zone MONSTERS: the monster goes to the top of its owner's Deck */
   SK_ACT_MARK, /* PG32 SK_MARK_TARGET: the chosen Spell is marked by run->source (effect_mark_target.c) */
-  SK_ACT_SWAP_ATK_DEF /* PG29 SK_SWAP_ATK_DEF: the monster's ATK and DEF are switched (effect_atk_def_swap.c) */
+  SK_ACT_SWAP_ATK_DEF, /* PG29 SK_SWAP_ATK_DEF: the monster's ATK and DEF are switched (effect_atk_def_swap.c) */
+  SK_ACT_RETURN_TO_EXTRA_DECK /* PG40 SK_RETURN_TO_EXTRA_DECK: the monster goes to its owner's Extra Deck (effect_skeleton_fusion_return.c) */
 };
 
 struct SkPick {
@@ -428,6 +429,8 @@ static enum DuelActionResult ActOnFieldZone(u8 act, u8 turnDuelist, struct DuelC
     return SendZoneToGraveyard(zone, turnDuelist, TRUE);
   case SK_ACT_RETURN_TO_DECK:
     return ReturnFieldZoneToDeck(zone, turnDuelist);
+  case SK_ACT_RETURN_TO_EXTRA_DECK:
+    return EffectSkeleton_ReturnMonsterToExtraDeck(zone);
   default:
     return Duel_BanishZone(zone, TRUE);
   }
@@ -1081,7 +1084,7 @@ static enum DuelActionResult SpecialSummonRemembered(const struct EffectScriptSt
 
 /* PG25: LAST CARD for a Special Summon: the monster that now stands in cell (the first empty monster zone before the summon, where
  * PlaceMonsterFromId puts it). The zone is kept, so SK_BIND "target": "LAST_CARD" binds this monster. */
-static void NoteSummonedLast(const struct EffectRunCtx *run, u8 summonTurn, s8 cell)
+void EffectSkeleton_NoteSummonedLast(const struct EffectRunCtx *run, u8 summonTurn, s8 cell)
 {
   struct DuelCard *zone;
   struct EffectLastCard snap;
@@ -1181,7 +1184,7 @@ static enum DuelActionResult SpecialSummonFrom(const struct EffectScriptStep *st
       lastErr = result;
       break;
     }
-    NoteSummonedLast(run, summonTurn, cell);
+    EffectSkeleton_NoteSummonedLast(run, summonTurn, cell);
     done++;
   }
 
@@ -2451,7 +2454,7 @@ static enum DuelActionResult SpecialSummonPickHand(const struct EffectScriptStep
     return DUEL_ACTION_DUEL_OVER;
   if (result != DUEL_ACTION_OK)
     return result;
-  NoteSummonedLast(run, summonTurn, cell);
+  EffectSkeleton_NoteSummonedLast(run, summonTurn, cell);
   return DUEL_ACTION_OK;
 }
 
@@ -4521,6 +4524,13 @@ u8 EffectSkeleton_StepHasTargetAfter(const struct EffectScriptStep *step, const 
     return EffectSkeleton_DeckToTopHasTarget(&plain, run);
   case EFFECT_SCRIPT_SK_SWAP_ATK_DEF:
     return SwapAtkDefHasTarget(&plain, run);
+  case EFFECT_SCRIPT_SK_RETURN_TO_EXTRA_DECK:
+    /* PG40 (De-Fusion): either side's Fusion Monster (the filter), one pick. */
+    if (plain.a0 != EFFECT_WHO_BOTH)
+      return FALSE;
+    return CountTargetsForWho(&plain, run, EFFECT_ZONE_MONSTERS, SK_FLAG_SKIP_GODS) > 0;
+  case EFFECT_SCRIPT_SK_SPECIAL_SUMMON_MATERIALS:
+    return EffectSkeleton_SummonMaterialsHasTarget(&plain, run);
   case EFFECT_SCRIPT_SK_SEARCH:
     return CountDeckFor(controller, plain.filter, run, 0) > 0;
   case EFFECT_SCRIPT_SK_ADD_FROM_GY:
@@ -4530,9 +4540,14 @@ u8 EffectSkeleton_StepHasTargetAfter(const struct EffectScriptStep *step, const 
           && CountEmptyHandZones(controller) >= plain.a2;
     return CountZonesFor(controller, EFFECT_ZONE_GRAVEYARD, plain.filter, run, 0) > 0;
   case EFFECT_SCRIPT_SK_SPECIAL_SUMMON:
-    /* PG39: the BANISHED and EXTRA_DECK sources (effect_skeleton_extra.c). */
-    if (EffectSkeleton_SummonIsBanishedOrExtra(&plain))
+    /* PG39: the BANISHED and EXTRA_DECK sources (effect_skeleton_extra.c). PG40: an Extra Deck summon needs a free monster zone
+     * (the legacy Magical Scientist refused before it paid), unless an earlier step freed one (Metamorphosis' Tribute). */
+    if (EffectSkeleton_SummonIsBanishedOrExtra(&plain)) {
+      if ((plain.a1 & EFFECT_STEP_A1_MASK) == EFFECT_ZONE_EXTRA_DECK && !monsterZoneFreed
+          && FirstEmptyZoneInRow(gTurnZones[MonsterRowOf(controller)]) < 0)
+        return FALSE;
       return EffectSkeleton_SummonBanishedOrExtraHasTarget(&plain, run);
+    }
     if (!SummonWhoOk(&plain))
       return FALSE;
     summonTurn = WhoDuelistAt(plain.a0, 0, controller);
@@ -5152,6 +5167,9 @@ u8 EffectSkeleton_IsSkeletonOp(u8 op)
   /* PG29 (appended after SK_NOTE_BATTLE_KILL). */
   if (op == EFFECT_SCRIPT_SK_DECK_TO_TOP || op == EFFECT_SCRIPT_SK_SWAP_ATK_DEF)
     return TRUE;
+  /* PG40 (De-Fusion, appended after SK_SEND_ALL_TO_GY). */
+  if (op == EFFECT_SCRIPT_SK_RETURN_TO_EXTRA_DECK || op == EFFECT_SCRIPT_SK_SPECIAL_SUMMON_MATERIALS)
+    return TRUE;
   return (op >= EFFECT_SCRIPT_SK_DRAW && op <= EFFECT_SCRIPT_SK_ATK_SCALE) || op == EFFECT_SCRIPT_SK_RETURN_TO_DECK
       || op == EFFECT_SCRIPT_SK_CHANGE_LP_PER_COUNT;
 }
@@ -5332,6 +5350,13 @@ static enum DuelActionResult RunStepBody(const struct EffectScriptStep *step, co
     return EffectSkeleton_DeckToTop(step, run);
   case EFFECT_SCRIPT_SK_SWAP_ATK_DEF:
     return SwapAtkDefOp(step, run, askPlayer);
+  case EFFECT_SCRIPT_SK_RETURN_TO_EXTRA_DECK:
+    /* PG40 (De-Fusion): the pick is always made (the cursor for the human, the automatic first candidate for the AI). */
+    if (step->a0 != EFFECT_WHO_BOTH)
+      return DUEL_ACTION_INVALID;
+    return PickOneField(SK_ACT_RETURN_TO_EXTRA_DECK, EFFECT_ZONE_MONSTERS, askPlayer, step, run);
+  case EFFECT_SCRIPT_SK_SPECIAL_SUMMON_MATERIALS:
+    return EffectSkeleton_SummonMaterials(step, run);
   case EFFECT_SCRIPT_SK_TIMED_GRANT:
     /* PG30 (Charm of Shabti): the controller's monsters that match the filter get the rule mask until the turn boundary. */
     if (EffectStep_RuleMask(step) == 0)

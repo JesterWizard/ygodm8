@@ -183,6 +183,9 @@ class TestLayouts(unittest.TestCase):
             # Metamorphosis layouts (the Deck top is the AI's Blue-Eyes Ultimate Dragon; the Extra Deck is set by removedFromPlay /
             # playerExtraDeck, not by the Deck top)
             "PG39DfYes", "PG39DfControl", "PG39DfLowLp", "PG39MetaYes", "PG39MetaControl", "PG39MetaNoLevel",
+            # PG40: the De-Fusion layouts (De-Fusion or Pot of Greed in hand; the AI's Blue-Eyes Ultimate Dragon as its Deck top) and
+            # the Magical Scientist layouts (the same Deck tops; the Extra Deck is set by playerExtraDeck, not by the Deck top).
+            "PG40DfYes", "PG40DfControl", "PG40MsYes", "PG40MsDefense", "PG40MsLowLp", "PG40MsDirectControl", "PG40MsTurn2",
         }
         text = _read(LAYOUTS_C)
         names = []

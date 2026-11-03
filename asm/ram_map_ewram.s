@@ -1034,6 +1034,10 @@ _kernel_malloc_ewram_array gEffectCellBattleKill, 0xA
 @ PG38 (effect_timed_locks.c): the timed locks of one fixed duelist (SK_TIMED_LOCK "who" SELF, NO_ACTIVATIONS): u64[2]. Cleared
 @ at every turn boundary and at duel start, as gEffectTimedRuleLocks. AI-backed (+0x10 bytes).
 _kernel_malloc_ewram gEffectTimedSelfLocks, 16
+@ PG40 (Magical Scientist, effect_skeleton_delayed.c): u16[2][MAX_ZONES_IN_ROW] card ids (0 = empty), row 0 = player monster row. A
+@ monster summoned by SK_SPECIAL_SUMMON return_to_extra_at_end is recorded here: it returns to its owner's Extra Deck at the End
+@ Phase, and it cannot attack the opponent directly while recorded. Cleared when the cell is cleared. AI-backed (+0x14 bytes).
+_kernel_malloc_ewram_array gEffectEndPhaseReturnIds, 0x14
 
 @ -- AI simulation effect-table backup (src_custom/ai_sim_effect_backup.c) ----------
 @ Saved by sub_800EE24__Replacement and restored by sub_800EE94__Replacement, once per candidate, so a simulated
@@ -1072,7 +1076,8 @@ _kernel_malloc_ewram gEffectTimedSelfLocks, 16
 @   then the PG32 zone locks (effect_zone_lock.c): gEffectZoneLockCells 0x14,
 @   then the PG33 hand Level reductions (effect_hand_level_delta.c): gHandLevelDeltaTurn 0x2,
 @   then the PG37 battle kills this turn (effect_cell_battle_kill.c): gEffectCellBattleKill 0xA,
-@   then the PG38 per-duelist timed locks (effect_timed_locks.c): gEffectTimedSelfLocks 0x10.
-@ Total 0x5A2 = 1442 bytes (PG38: gEffectTimedSelfLocks (0x10 bytes) is added at the end). Before PG38, 0x592 = 1426 bytes (PG37: the battle-kill cells (0xA bytes) are added; the Horus LV4 and Armed Dragon LV5 pending bytes (2) are removed). Before PG37, 0x58A = 1418 bytes (PG32: the Coffin Seller leave mask (2 bytes) is removed with its legacy trap; the Mask of Dispel marks (0x1E bytes) and the Ground Collapse locks (0x14 bytes) are added; PG33: the Cost Down reductions (2 bytes) replace the two legacy Cost Down bytes, which were not backed up, and add 2 backed bytes); the module asserts each size against these constants (tests/host).
-.set AI_SIM_EFFECT_BACKUP_BYTES, 0x5A2
+@   then the PG38 per-duelist timed locks (effect_timed_locks.c): gEffectTimedSelfLocks 0x10,
+@   then the PG40 end-phase return records (effect_skeleton_delayed.c): gEffectEndPhaseReturnIds 0x14.
+@ Total 0x5B6 = 1462 bytes (PG40: gEffectEndPhaseReturnIds (0x14 bytes) is added at the end). Before PG40, 0x5A2 = 1442 bytes (PG38: gEffectTimedSelfLocks (0x10 bytes) is added at the end). Before PG38, 0x592 = 1426 bytes (PG37: the battle-kill cells (0xA bytes) are added; the Horus LV4 and Armed Dragon LV5 pending bytes (2) are removed). Before PG37, 0x58A = 1418 bytes (PG32: the Coffin Seller leave mask (2 bytes) is removed with its legacy trap; the Mask of Dispel marks (0x1E bytes) and the Ground Collapse locks (0x14 bytes) are added; PG33: the Cost Down reductions (2 bytes) replace the two legacy Cost Down bytes, which were not backed up, and add 2 backed bytes); the module asserts each size against these constants (tests/host).
+.set AI_SIM_EFFECT_BACKUP_BYTES, 0x5B6
 _kernel_malloc_ewram_array gAiSimEffectBackup, AI_SIM_EFFECT_BACKUP_BYTES

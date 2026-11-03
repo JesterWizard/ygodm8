@@ -471,6 +471,10 @@ void TryActivatingTurnEffects__Replacement(void) {
   TryReturnContactFusionsAtEndPhase();
   if (IsDuelOver() == 1)
     return;
+  /* PG40 (Magical Scientist): the monsters that return to the Extra Deck at the End Phase (effect_skeleton_delayed.c). */
+  EffectSkeleton_RunEndPhaseReturns();
+  if (IsDuelOver() == 1)
+    return;
   TryApplyFlavianEndPhase();
   if (IsDuelOver() == 1)
     return;

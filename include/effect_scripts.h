@@ -252,7 +252,13 @@ enum EffectScriptStepOp {
   /* PG38 (Chaos Emperor Dragon - Envoy of the End, an IGNITION cost): sends every card in both hands and monster / Spell & Trap
    * zones to its owner's Graveyard, except the owning card and God cards (effect_skeleton_ops.c, SendAllToGraveyard). Appended after
    * SK_SEND_FIELD_CARD_TO_GY: never insert it before another op. */
-  EFFECT_SCRIPT_SK_SEND_ALL_TO_GY
+  EFFECT_SCRIPT_SK_SEND_ALL_TO_GY,
+  /* PG40 (De-Fusion, ACTIVATE SPELL): pick 1 Fusion Monster on either side and return it to its owner's Extra Deck (LAST CARD).
+   * Appended after SK_SEND_ALL_TO_GY (effect_skeleton_fusion_return.c). */
+  EFFECT_SCRIPT_SK_RETURN_TO_EXTRA_DECK,
+  /* PG40 (De-Fusion, after SK_RETURN_TO_EXTRA_DECK): Special Summons the Fusion Materials recorded for the LAST CARD from the
+   * controller's Graveyard, only when all of them are there (effect_skeleton_fusion_return.c). Appended after SK_RETURN_TO_EXTRA_DECK. */
+  EFFECT_SCRIPT_SK_SPECIAL_SUMMON_MATERIALS
 };
 
 /* card.h enum ordinals remapped by card_enums.h for FISH/REPTILE — use for wipes. */

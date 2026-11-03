@@ -415,3 +415,13 @@ static const u8 sShot_Title_PG39DfLowLp[] APPEND_RODATA = "PG39 DF LP gate: 1500
 static const u8 sShot_Title_PG39MetaYes[] APPEND_RODATA = "PG39 Metamorphosis: Barox -> Flame Swordsman";
 static const u8 sShot_Title_PG39MetaControl[] APPEND_RODATA = "PG39 Meta control: Pot of Greed, no tribute";
 static const u8 sShot_Title_PG39MetaNoLevel[] APPEND_RODATA = "PG39 Meta no Level 4 Fusion: refused";
+
+static const u8 sShot_Title_PG40DfYes[] APPEND_RODATA = "PG40 De-Fusion: materials summoned";
+static const u8 sShot_Title_PG40DfControl[] APPEND_RODATA = "PG40 DF control: one material missing";
+static const u8 sShot_Title_PG40MsYes[] APPEND_RODATA = "PG40 Magical Scientist: Gaia Attack";
+static const u8 sShot_Title_PG40MsDefense[] APPEND_RODATA = "PG40 Magical Scientist: Gaia Defense";
+static const u8 sShot_Title_PG40MsLowLp[] APPEND_RODATA = "PG40 MS LP gate: 900 LP refused";
+
+static const u8 sShot_Title_PG40MsDirectControl[] APPEND_RODATA = "PG40 MS control: Gaia attacks directly";
+
+static const u8 sShot_Title_PG40MsTurn2[] APPEND_RODATA = "PG40 MS turn 2: Gaia cannot attack directly";

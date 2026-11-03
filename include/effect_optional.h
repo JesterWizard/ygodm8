@@ -24,5 +24,7 @@ u8 EffectStep_IsOptional(const struct EffectScriptStep *step);
  * first option); an AI controller, or a controller in the AI simulation, accepts (the legacy card destroyed whenever it could). */
 struct EffectRunCtx;
 u8 EffectOptionalStep_Accepts(const struct EffectRunCtx *run);
+/* PG40: the same answer for the step itself (its prompt text: the Destroy prompt, or the Materials prompt for SK_SPECIAL_SUMMON_MATERIALS). */
+u8 EffectOptionalStep_AcceptsStep(const struct EffectScriptStep *step, const struct EffectRunCtx *run);
 
 #endif /* GUARD_EFFECT_OPTIONAL_H */

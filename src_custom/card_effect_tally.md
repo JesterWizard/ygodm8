@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `770` effects
+- `767` effects
 
 ## Tally
 
@@ -38,7 +38,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `spell_effects` | `Dark Snake Syndrome` | `src_custom/spell_effects/dark_snake_syndrome.c` |
 | `spell_effects` | `Gravekeeper's Servant` | `src_custom/spell_effects/gravekeepers_servant.c` |
 | `spell_effects` | `Chaos Greed` | `src_custom/spell_effects/chaos_greed.c` |
-| `spell_effects` | `De-Fusion` | `src_custom/spell_effects/de_fusion.c` |
 | `spell_effects` | `Thunder Crash` | `src_custom/spell_effects/thunder_crash.c` |
 | `activated_effects` | `Injection Fairy Lily` | `src_custom/activated_effects/injection_fairy_lily.c` |
 | `activated_effects` | `Amazoness Chain Master` | `src_custom/activated_effects/amazoness_chain_master.c` |
@@ -202,10 +201,8 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Ma At` | `src_custom/activated_effects/ma_at.c` |
 | `trap_effects` | `Magical Hats` | `src_custom/trap_effects/magical_hats.c` |
 | `activated_effects` | `Magical Plant Mandragola` | `src_custom/activated_effects/magical_plant_mandragola.c` |
-| `activated_effects` | `Magical Scientist` | `src_custom/activated_effects/magical_scientist.c` |
 | `spell_effects` | `Mausoleum Of The Emperor` | `src_custom/spell_effects/mausoleum_of_the_emperor.c` |
 | `activated_effects` | `Master Peace The True Dracoslaying King` | `src_custom/activated_effects/master_peace_the_true_dracoslaying_king.c` |
-| `activated_effects` | `Magical Scientist` | `src_custom/activated_effects/magical_scientist.c` |
 | `activated_effects` | `Master Peace The True Dracoslaying King` | `src_custom/activated_effects/master_peace_the_true_dracoslaying_king.c` |
 | `spell_effects` | `Mausoleum Of The Emperor` | `src_custom/spell_effects/mausoleum_of_the_emperor.c` |
 | `spell_effects` | `Mausoleum Of The Emperor` | `src_custom/spell_effects/mausoleum_of_the_emperor.c` |

@@ -97,3 +97,95 @@ void EffectSkeleton_RunDelayedDestroys(void)
 
   EffectSkeleton_ResetDelayedDestroys();
 }
+
+/* ---- PG40 (Magical Scientist): the End Phase return records (gEffectEndPhaseReturnIds) -------------------------------------------
+ * A monster that SK_SPECIAL_SUMMON return_to_extra_at_end put out is recorded by its cell. The record lasts while that monster stays
+ * in the cell: ClearZone drops it when the monster leaves, and the End Phase returns the monster to its owner's Extra Deck (the
+ * player's) and clears every record. While recorded the monster cannot attack the opponent directly
+ * (Duel_CanMonsterDeclareAttackWithCachedRestrictions). The record is one cell, so it is found through gFixedZones. */
+
+static u8 FindFixedCellOf(const struct DuelCard *zone, u8 *outSlot, u8 *outCol)
+{
+  u8 slot;
+  u8 col;
+
+  if (zone == NULL)
+    return FALSE;
+  for (slot = 0; slot < DELAYED_DESTROY_ROWS; slot++) {
+    u8 row = slot == 0 ? PLAYER_MONSTER_ROW : OPPONENT_MONSTER_ROW;
+
+    for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
+      if (gFixedZones[row][col] == zone) {
+        *outSlot = slot;
+        *outCol = col;
+        return TRUE;
+      }
+    }
+  }
+  return FALSE;
+}
+
+void EffectSkeleton_RecordEndPhaseReturn(const struct DuelCard *zone)
+{
+  u8 slot;
+  u8 col;
+
+  if (zone == NULL || zone->id == CARD_NONE || !FindFixedCellOf(zone, &slot, &col))
+    return;
+  gEffectEndPhaseReturnIds[slot][col] = zone->id;
+}
+
+u8 EffectSkeleton_EndPhaseReturnHolds(const struct DuelCard *zone)
+{
+  u8 slot;
+  u8 col;
+
+  if (zone == NULL || zone->id == CARD_NONE || !FindFixedCellOf(zone, &slot, &col))
+    return FALSE;
+  return gEffectEndPhaseReturnIds[slot][col] == zone->id;
+}
+
+void EffectSkeleton_ForgetEndPhaseReturn(const struct DuelCard *zone)
+{
+  u8 slot;
+  u8 col;
+
+  if (!FindFixedCellOf(zone, &slot, &col))
+    return;
+  gEffectEndPhaseReturnIds[slot][col] = CARD_NONE;
+}
+
+void EffectSkeleton_ResetEndPhaseReturns(void)
+{
+  u8 slot;
+  u8 col;
+
+  for (slot = 0; slot < DELAYED_DESTROY_ROWS; slot++) {
+    for (col = 0; col < MAX_ZONES_IN_ROW; col++)
+      gEffectEndPhaseReturnIds[slot][col] = CARD_NONE;
+  }
+}
+
+/* End Phase: each recorded monster still in its cell (the same card) goes back to its owner's Extra Deck, as the De-Fusion return
+ * does (EffectSkeleton_ReturnMonsterToExtraDeck). Every record is then cleared. */
+void EffectSkeleton_RunEndPhaseReturns(void)
+{
+  u8 slot;
+  u8 col;
+
+  for (slot = 0; slot < DELAYED_DESTROY_ROWS; slot++) {
+    u8 row = slot == 0 ? PLAYER_MONSTER_ROW : OPPONENT_MONSTER_ROW;
+
+    for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
+      u16 cardId = gEffectEndPhaseReturnIds[slot][col];
+      struct DuelCard *zone;
+
+      if (cardId == CARD_NONE)
+        continue;
+      zone = gFixedZones[row][col];
+      if (zone != NULL && zone->id == cardId)
+        EffectSkeleton_ReturnMonsterToExtraDeck(zone);
+      gEffectEndPhaseReturnIds[slot][col] = CARD_NONE;
+    }
+  }
+}
