@@ -126,6 +126,7 @@ OP_ENUM = {
     "SK_DICE_DUEL": "EFFECT_SCRIPT_SK_DICE_DUEL",
     "SK_TIMED_LOCK": "EFFECT_SCRIPT_SK_TIMED_LOCK",
     "SK_EXCAVATE_UNTIL": "EFFECT_SCRIPT_SK_EXCAVATE_UNTIL",
+    "SK_SET_LP": "EFFECT_SCRIPT_SK_SET_LP",
 }
 
 # Legacy ops take only these step keys; skeleton ops take the keys in SKELETON_SPECS.
@@ -261,7 +262,8 @@ LP_HALF_C = "EFFECT_LP_HALF"
 # EFFECT_LAST_MUL_100 is never set for new output.
 LP_LAST_CARD_AMOUNT_KEYS = frozenset({"from", "stat", "sign", "div", "mul"})
 LP_LAST_CARD_C = "EFFECT_LP_LAST_CARD"
-LAST_CARD_STAT = {"ATK": "EFFECT_LAST_ATK", "DEF": "EFFECT_LAST_DEF", "LEVEL": "EFFECT_LAST_LEVEL"}
+LAST_CARD_STAT = {"ATK": "EFFECT_LAST_ATK", "DEF": "EFFECT_LAST_DEF", "LEVEL": "EFFECT_LAST_LEVEL",
+                  "CHOOSE_ATK_DEF": "EFFECT_LAST_CHOOSE_ATK_DEF"}
 LAST_CARD_DIV_2 = "EFFECT_LAST_DIV_2"
 LAST_CARD_MUL_MAX = 1000
 
@@ -279,6 +281,10 @@ LP_ATTACKER_C = "EFFECT_LP_ATTACKER"
 # key -> (EFFECT_REQ_* enum, fixed who or None (the step's "who" is used), min, max)
 REQUIRE_CONDITIONS = {
     "lp_min": ("EFFECT_REQ_LP_MIN", "SELF", 0, 32767),
+    # PG26 (Self-Destruct Button): the controller is behind the opponent by at least N LP (the difference, not a range check).
+    "lp_behind_by": ("EFFECT_REQ_LP_BEHIND_BY", "SELF", 1, 32767),
+    # PG26 (Monster Recovery): no card in the controller's hand is owned by the opponent (value true only; s0 0).
+    "hand_no_opp_owned": ("EFFECT_REQ_HAND_NO_OPP_OWNED", "SELF", 0, 0),
     "lp_max": ("EFFECT_REQ_LP_MAX", "SELF", 0, 32767),
     "opp_lp_min": ("EFFECT_REQ_LP_MIN", "OPP", 0, 32767),
     "hand_min": ("EFFECT_REQ_HAND_MIN", None, 0, 255),
@@ -307,7 +313,7 @@ FILTER_KEYS = frozenset({
     "def_min", "def_max", "card_id", "name_contains", "face_up_only", "exclude_self", "atk_max_lp",
     "face_down_only", "defense_only", "color", "special_summoned", "highest_atk", "except_self_name",
     "attack_only", "mentions", "mentions_or_named", "coin_toss", "any_of", "exclude_token",
-    "normal_summonable", "level_rel_last", "deck_level_rel",
+    "normal_summonable", "level_rel_last", "deck_level_rel", "owned_by_self",
 })
 # Id-set keys: a filter carries at most one. The generator compiles each into a sorted list of card ids (see FilterTable).
 ID_SET_KEYS = ("mentions", "mentions_or_named", "coin_toss", "any_of")
@@ -361,10 +367,10 @@ SKELETON_SPECS = {
     # Hand to Deck (zone HAND only): the cards go to the top of the Deck, which is then shuffled. Automatic choice, or
     # pick (who OPP, count 1, no filter, PG8) with picker SELF / OPP as SK_DISCARD.
     "SK_RETURN_TO_DECK": {"keys": {"who", "zone", "count", "filter", "pick", "picker", "all"}, "required": {"who"},
-                          "zones": {"HAND"}, "filter": True},
+                          "zones": {"HAND", "MONSTERS"}, "filter": True},
     "SK_BANISH": {"keys": {"who", "zone", "count", "filter", "pick", "exact"},
                   "required": {"who", "zone", "count"},
-                  "zones": {"MONSTERS", "SPELL_TRAP", "FIELD", "GRAVEYARD"}, "filter": True},
+                  "zones": {"MONSTERS", "SPELL_TRAP", "FIELD", "GRAVEYARD", "HAND"}, "filter": True},
     # lock_name (true only; SK_SEARCH only): the card added to the hand cannot be activated, nor its effects, by the controller
     # for the rest of the turn (Sangan, Witch of the Black Forest). Encoded in a1 as EFFECT_STEP_LOCK_NAME (_skeleton_args);
     # read by SearchFromDeck (effect_skeleton_ops.c), which calls NameLock_Set (effect_name_lock.c).
@@ -422,7 +428,9 @@ SKELETON_SPECS = {
     "SK_NEGATE_ATTACK": {"keys": set(), "required": set(), "filter": False},
     # Cost: tribute one monster the controller controls (a0 = 0, a1 = EFFECT_STEP_PICK or 0, a2 = 1, filter).
     # Matches gods never; pick: the cursor, else the lowest final ATK match. See effect_skeleton_ops.c.
-    "SK_TRIBUTE": {"keys": {"filter", "pick", "count"}, "required": set(), "filter": True},
+    "SK_TRIBUTE": {"keys": {"filter", "pick", "count", "note_last"}, "required": set(), "filter": True},
+    # PG26 (Self-Destruct Button): sets the LP of who to 0. amount must be 0 (_set_lp_args). Both duelists for BOTH.
+    "SK_SET_LP": {"keys": {"who", "amount"}, "required": {"who", "amount"}, "filter": False},
     # Cost: send the owning card (run->source) from the field to its owner's GY. No args (it is not a destroy).
     "SK_SEND_SELF_TO_GY": {"keys": set(), "required": set(), "filter": False},
     # Gate only (no effect at resolve). Keys are the REQUIRE_CONDITIONS names plus "who" (see _require_entries).
@@ -1236,6 +1244,11 @@ class FilterTable:
                 raise SystemExit(f"{where}: deck_level_rel cannot nest")
             sub_c = str(self.index_for(sub, card_id))
             flags2.append("EFFECT_FILTER2_DECK_LEVEL_REL")
+        # PG26 owned_by_self (Monster Recovery's "owned by you"): a candidate the controller owns (EffectSkeleton_ZoneOwnedBySelf).
+        if "owned_by_self" in spec:
+            if spec["owned_by_self"] is not True:
+                raise SystemExit(f"{where}: owned_by_self must be true, got {spec['owned_by_self']!r}")
+            flags2.append("EFFECT_FILTER2_OWNED_BY_SELF")
         f2_c = " | ".join(flags2) if flags2 else "0"
         flag_c = " | ".join(flags) if flags else "0"
 
@@ -1389,13 +1402,13 @@ def _pick_a1(op: str, step: dict, a1: str, where: str) -> str:
     count = step.get("count")
     if type(count) is not int or count != 1:
         raise SystemExit(f"{where}: pick needs count 1")
-    if op == "SK_BANISH" and step["zone"] == "GRAVEYARD":
-        raise SystemExit(f"{where}: pick is not allowed for zone GRAVEYARD")
+    if op == "SK_BANISH" and step["zone"] in ("GRAVEYARD", "HAND"):
+        raise SystemExit(f"{where}: pick is not allowed for zone {step['zone']}")
     if op == "SK_RETURN_TO_HAND" and "zone" not in step:
         a1 = ZONE_ENUM["MONSTERS"]
     if op == "SK_RETURN_TO_DECK":
-        # Hand only (no zone key): a1 keeps the HAND zone, as the other zone ops do.
-        a1 = ZONE_ENUM["HAND"]
+        # PG26: the zone is a1 (HAND by default, MONSTERS for Monster Recovery); a pick keeps it.
+        a1 = ZONE_ENUM.get(step.get("zone", "HAND"), ZONE_ENUM["HAND"])
     return f"({a1} | EFFECT_STEP_PICK)"
 
 
@@ -1703,6 +1716,11 @@ def _require_entries(step: dict, card_id: str, filters: FilterTable,
             # PG9: the LP minimum of a Spell's cost; waived with the cost under NO_SPELL_LP_COST (RequireHolds).
             entries.append((WHO_ENUM[who], COST_LP_REQUIRE_C, str(_int_in(step[key], lo, hi, key, where))))
             continue
+        if key == "hand_no_opp_owned":
+            if step[key] is not True:
+                raise SystemExit(f"{where}: hand_no_opp_owned must be true, got {step[key]!r}")
+            entries.append((WHO_ENUM[who], req, "0"))
+            continue
         if key == "card_on_field":
             name = step[key]
             if not isinstance(name, str) or name not in filters.card_ids:
@@ -1789,6 +1807,9 @@ def _last_card_amount(amount: dict, where: str) -> tuple[str, str]:
     mul = amount.get("mul", 1)
     if type(mul) is not int or not 1 <= mul <= LAST_CARD_MUL_MAX:
         raise SystemExit(f"{where}: amount mul must be an integer in 1..{LAST_CARD_MUL_MAX}, got {mul!r}")
+    # PG26 (Mystik Wok): CHOOSE_ATK_DEF is the tributed monster's final ATK or DEF, the player's choice. It takes no sign, div or mul.
+    if stat == "CHOOSE_ATK_DEF" and (sign != 1 or "div" in amount or "mul" in amount):
+        raise SystemExit(f"{where}: CHOOSE_ATK_DEF takes sign 1 with no div or mul")
     a2 = [LAST_CARD_STAT[stat]]
     if div == 2:
         a2.append(LAST_CARD_DIV_2)
@@ -1946,6 +1967,18 @@ def _event_card_check(step: dict, trigger: Optional[str], where: str) -> None:
 TRIBUTE_COUNT_MAX = 5
 
 
+def _set_lp_args(step: dict, card_id: str, trigger: Optional[str]) -> tuple[str, str, str, str, str]:
+    """PG26 SK_SET_LP (Self-Destruct Button): a0 = who (SELF, OPP or BOTH), amount 0 only (the LP becomes 0). No other keys."""
+    where = f"scripts ({card_id}) SK_SET_LP"
+    unknown = set(step) - {"op"} - SKELETON_SPECS["SK_SET_LP"]["keys"]
+    if unknown:
+        raise SystemExit(f"{where}: unknown keys {sorted(unknown)}")
+    if type(step["amount"]) is not int or step["amount"] != 0:
+        raise SystemExit(f"{where}: amount must be 0 (the LP becomes 0), got {step['amount']!r}")
+    a0 = _who_value(step["who"], "SK_SET_LP", trigger, where)
+    return a0, "0", "0", "0", "0"
+
+
 def _tribute_args(step: dict, card_id: str, filters: FilterTable, trigger: Optional[str] = None) -> tuple[str, str, str, str, str]:
     """SK_TRIBUTE: a0 = SELF (the controller's monsters, the default) or TURN_PLAYER / OPP_OF_TURN_PLAYER (PG21, Ectoplasmer),
     a1 = EFFECT_STEP_PICK or 0, a2 = count (default 1), filter."""
@@ -1965,6 +1998,11 @@ def _tribute_args(step: dict, card_id: str, filters: FilterTable, trigger: Optio
             raise SystemExit(f"{where}: pick must be true or false")
         if step["pick"]:
             a1 = "EFFECT_STEP_PICK"
+    if "note_last" in step:
+        # PG26 (Mystik Wok): the tributed monster is noted as LAST CARD with its final ATK / DEF (TributeNotingLastCard).
+        if step["note_last"] is not True:
+            raise SystemExit(f"{where}: note_last must be true, got {step['note_last']!r}")
+        a1 = "EFFECT_TRIBUTE_NOTE_LAST" if a1 == "0" else f"{a1} | EFFECT_TRIBUTE_NOTE_LAST"
     # PG25: a tribute whose filter names a Deck summon by level (deck_level_rel) notes LAST CARD for that summon (Insect Imitation).
     if isinstance(step.get("filter"), dict) and "deck_level_rel" in step["filter"]:
         a1 = "EFFECT_TRIBUTE_NOTE_LAST" if a1 == "0" else f"{a1} | EFFECT_TRIBUTE_NOTE_LAST"
@@ -2569,6 +2607,8 @@ def _skeleton_args(step: dict, card_id: str, filters: FilterTable,
         return _coin_args(step, f"scripts ({card_id}) {op}")
     if op == "SK_SKIP_DRAW_PHASE":
         return _skip_draw_args(step, card_id, trigger)
+    if op == "SK_SET_LP":
+        return _set_lp_args(step, card_id, trigger)
     if op == "SK_TAKE_CONTROL":
         return _take_control_args(step, card_id, filters, trigger)
     if op == "SK_SWAP_CONTROL":
@@ -2643,6 +2683,9 @@ def _skeleton_args(step: dict, card_id: str, filters: FilterTable,
         if zone not in spec.get("zones", set()):
             raise SystemExit(f"{where}: zone {zone!r} not allowed (use {sorted(spec.get('zones', []))})")
         a1 = ZONE_ENUM[zone]
+    if op == "SK_RETURN_TO_DECK" and "zone" not in step:
+        # PG26: a1 always names the zone (the hand, when no zone key is written): the MONSTERS return branches on it.
+        a1 = ZONE_ENUM["HAND"]
     if "from" in step:
         if op == "SK_SPECIAL_SUMMON":
             a1 = _summon_from_a1(step["from"], where)
@@ -2671,6 +2714,8 @@ def _skeleton_args(step: dict, card_id: str, filters: FilterTable,
     if op == "SK_RETURN_TO_DECK" and "all" in step:
         if step["all"] is not True:
             raise SystemExit(f"{where}: all must be true, got {step['all']!r}")
+        if step.get("zone") == "MONSTERS":
+            raise SystemExit(f"{where}: all is for the hand; a MONSTERS return takes a count and a pick")
         if "count" in step:
             raise SystemExit(f"{where}: all and count are exclusive")
         if "pick" in step:
@@ -2774,9 +2819,13 @@ def _skeleton_args(step: dict, card_id: str, filters: FilterTable,
         if not isinstance(step["pick"], bool):
             raise SystemExit(f"{where}: pick must be true or false")
         if step["pick"]:
-            if op == "SK_RETURN_TO_DECK" and step.get("who") != "OPP":
+            # PG26: a field monster pick (zone MONSTERS, Monster Recovery) is the controller's own monster, with a filter.
+            monster_pick = op == "SK_RETURN_TO_DECK" and step.get("zone") == "MONSTERS"
+            if monster_pick and step.get("who") != "SELF":
+                raise SystemExit(f"{where}: a MONSTERS pick needs who SELF (the controller's monster)")
+            if op == "SK_RETURN_TO_DECK" and not monster_pick and step.get("who") != "OPP":
                 raise SystemExit(f"{where}: pick needs who OPP (the hand the card comes from)")
-            if op == "SK_RETURN_TO_DECK" and "filter" in step:
+            if op == "SK_RETURN_TO_DECK" and not monster_pick and "filter" in step:
                 raise SystemExit(f"{where}: pick takes no filter (the chooser sees the whole hand)")
             if op in ("SK_DISCARD", "SK_RETURN_TO_DECK") and step.get("who") == "OPP" and "picker" not in step:
                 raise SystemExit(f"{where}: pick with who OPP needs picker SELF or OPP")
@@ -6029,6 +6078,8 @@ def check_skeleton_sample() -> int:
         text += render_scripts_table([pg21_entry], "in-memory PG21 render sample")
     for pg25_entry, _ in PG25_RENDER_SAMPLES:
         text += render_scripts_table([pg25_entry], "in-memory PG25 render sample")
+    for pg26_entry, _ in PG26_RENDER_SAMPLES:
+        text += render_scripts_table([pg26_entry], "in-memory PG26 render sample")
     missing = [c for c in OP_ENUM.values() if c.startswith("EFFECT_SCRIPT_SK_")
                and c not in text]
     if missing:
@@ -6102,6 +6153,7 @@ def check_skeleton_sample() -> int:
     check_pg20_hand_blocks()
     check_pg21_dice_locks()
     check_pg25_excavate_control()
+    check_pg26_five_cards()
     return 0
 
 
@@ -7159,8 +7211,8 @@ DECK_DRAW_FLIP_REJECTS = [
     ({"cardId": "MONSTER_REBORN", "kind": "SPELL", "trigger": "ACTIVATE",
       "steps": [{"op": "SK_RETURN_TO_HAND", "who": "OPP", "zone": "DECK", "count": 1}]}, "zone 'DECK' not allowed"),
     ({"cardId": "MONSTER_REBORN", "kind": "SPELL", "trigger": "ACTIVATE",
-      "steps": [{"op": "SK_RETURN_TO_DECK", "who": "OPP", "zone": "MONSTERS", "count": 1}]},
-     "zone 'MONSTERS' not allowed"),
+      "steps": [{"op": "SK_RETURN_TO_DECK", "who": "OPP", "zone": "SPELL_TRAP", "count": 1}]},
+     "zone 'SPELL_TRAP' not allowed"),
     ({"cardId": "MONSTER_REBORN", "kind": "SPELL", "trigger": "ACTIVATE",
       "steps": [{"op": "SK_RETURN_TO_DECK", "who": "OPP", "count": 1, "pick": True}]},
      "pick with who OPP needs picker SELF or OPP"),
@@ -7890,6 +7942,68 @@ def check_pg25_excavate_control() -> None:
             continue
         raise SystemExit(f"PG25 {entry['steps']} was accepted; it must be rejected")
     print(f"PG25 excavate and control ok ({len(PG25_RENDER_SAMPLES)} renders, {len(PG25_REJECTS)} rejections)")
+
+
+# PG26 (Card of Sanctity, Monster Recovery, Mystik Wok, Self-Destruct Button, Ultimate Offering): the shapes they use and their
+# rejections. The fragments are the rendered C rows (EFFECT_SCRIPT_SK_*) and the messages.
+PG26_RENDER_SAMPLES = [
+    (_pg25_entry(steps=[{"op": "SK_BANISH", "who": "SELF", "zone": "HAND", "count": "ALL"}]),
+     "{ EFFECT_SCRIPT_SK_BANISH, EFFECT_WHO_SELF, EFFECT_ZONE_HAND, EFFECT_COUNT_ALL, 0, "),
+    (_pg25_entry(steps=[{"op": "SK_SET_LP", "who": "BOTH", "amount": 0}]),
+     "{ EFFECT_SCRIPT_SK_SET_LP, EFFECT_WHO_BOTH, 0, 0, 0, "),
+    (_pg25_entry(steps=[{"op": "SK_REQUIRE", "lp_behind_by": 7000}]),
+     "{ EFFECT_SCRIPT_SK_REQUIRE, EFFECT_WHO_SELF, EFFECT_REQ_LP_BEHIND_BY, 0, 7000, "),
+    (_pg25_entry(steps=[{"op": "SK_REQUIRE", "hand_no_opp_owned": True}]),
+     "{ EFFECT_SCRIPT_SK_REQUIRE, EFFECT_WHO_SELF, EFFECT_REQ_HAND_NO_OPP_OWNED, 0, 0, "),
+    (_pg25_entry(steps=[{"op": "SK_RETURN_TO_DECK", "who": "SELF", "zone": "MONSTERS", "count": 1, "pick": True,
+                         "filter": {"card_kind": "MONSTER", "owned_by_self": True}}]),
+     "{ EFFECT_SCRIPT_SK_RETURN_TO_DECK, EFFECT_WHO_SELF, (EFFECT_ZONE_MONSTERS | EFFECT_STEP_PICK), 1, "),
+    (_pg25_entry(steps=[{"op": "SK_RETURN_TO_DECK", "who": "SELF", "zone": "HAND", "all": True}]),
+     "{ EFFECT_SCRIPT_SK_RETURN_TO_DECK, EFFECT_WHO_SELF, EFFECT_ZONE_HAND, EFFECT_COUNT_ALL, "),
+    (_pg25_entry(steps=[{"op": "SK_TRIBUTE", "count": 1, "pick": True, "filter": {"card_kind": "MONSTER"}, "note_last": True}]),
+     "{ EFFECT_SCRIPT_SK_TRIBUTE, EFFECT_WHO_SELF, EFFECT_STEP_PICK | EFFECT_TRIBUTE_NOTE_LAST, 1, "),
+    (_pg25_entry(steps=[{"op": "SK_CHANGE_LP", "who": "SELF", "amount": {"from": "LAST_CARD", "stat": "CHOOSE_ATK_DEF", "sign": 1}}]),
+     "EFFECT_LP_LAST_CARD, EFFECT_LAST_CHOOSE_ATK_DEF, 1"),
+    (_pg25_entry(cardId="DUST_TORNADO", kind="TRAP", steps=[{"op": "SK_REQUIRE", "lp_behind_by": 7000}, {"op": "SK_SET_LP", "who": "BOTH", "amount": 0}]),
+     "{ EFFECT_SCRIPT_SK_SET_LP, EFFECT_WHO_BOTH, 0, 0, 0, "),
+]
+PG26_REJECTS = [
+    (_pg25_entry(steps=[{"op": "SK_SET_LP", "who": "BOTH", "amount": 1}]), "amount must be 0"),
+    (_pg25_entry(steps=[{"op": "SK_SET_LP", "who": "BOTH", "amount": 0, "count": 1}]), "unknown keys"),
+    (_pg25_entry(steps=[{"op": "SK_REQUIRE", "lp_behind_by": 0}]), "lp_behind_by"),
+    (_pg25_entry(steps=[{"op": "SK_REQUIRE", "hand_no_opp_owned": False}]), "hand_no_opp_owned must be true"),
+    (_pg25_entry(steps=[{"op": "SK_BANISH", "who": "SELF", "zone": "HAND", "count": 1, "pick": True}]),
+     "pick is not allowed for zone HAND"),
+    (_pg25_entry(steps=[{"op": "SK_RETURN_TO_DECK", "who": "OPP", "zone": "MONSTERS", "count": 1, "pick": True}]),
+     "a MONSTERS pick needs who SELF"),
+    (_pg25_entry(steps=[{"op": "SK_RETURN_TO_DECK", "who": "SELF", "zone": "MONSTERS", "all": True}]),
+     "all is for the hand"),
+    (_pg25_entry(steps=[{"op": "SK_TRIBUTE", "count": 1, "note_last": False}]), "note_last must be true"),
+    (_pg25_entry(steps=[{"op": "SK_RETURN_TO_DECK", "who": "SELF", "zone": "MONSTERS", "count": 1, "pick": True,
+                         "filter": {"card_kind": "MONSTER", "owned_by_self": False}}]), "owned_by_self must be true"),
+    (_pg25_entry(steps=[{"op": "SK_CHANGE_LP", "who": "SELF", "amount": {"from": "LAST_CARD", "stat": "CHOOSE_ATK_DEF", "sign": -1}}]),
+     "CHOOSE_ATK_DEF takes sign 1"),
+    (_pg25_entry(steps=[{"op": "SK_CHANGE_LP", "who": "SELF", "amount": {"from": "LAST_CARD", "stat": "CHOOSE_ATK_DEF", "sign": 1, "div": 2}}]),
+     "CHOOSE_ATK_DEF takes sign 1"),
+]
+
+
+def check_pg26_five_cards() -> None:
+    """PG26: the Card of Sanctity, Monster Recovery, Mystik Wok, Self-Destruct Button and Ultimate Offering shapes render; every
+    rejected shape raises with its fragment."""
+    for entry, text in PG26_RENDER_SAMPLES:
+        rendered = render_scripts_table([entry], "in-memory PG26 render")
+        if text not in rendered:
+            raise SystemExit(f"PG26 {entry['steps']} should render {text}")
+    for entry, fragment in PG26_REJECTS:
+        try:
+            render_scripts_table([entry], "in-memory PG26 rejection")
+        except SystemExit as exc:
+            if fragment not in str(exc):
+                raise SystemExit(f"PG26 {entry['steps']}: message {exc} lacks {fragment!r}")
+            continue
+        raise SystemExit(f"PG26 {entry['steps']} was accepted; it must be rejected")
+    print(f"PG26 five cards ok ({len(PG26_RENDER_SAMPLES)} renders, {len(PG26_REJECTS)} rejections)")
 
 
 def check_pg21_dice_locks() -> None:

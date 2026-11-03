@@ -2420,11 +2420,13 @@ const struct TimedDuelLayout sScreenshotLayout_AppropriatePlayerSetAiPot APPEND_
   { KURIBOH, DARK_MAGICIAN, CARD_NONE },
 };
 
-/* PG6 hand-refill freeze check (--layout 89): Protector of the Sanctuary is face-up in the player's monster row (board row 2, col 0),
- * so the AI's draws outside its Draw Phase are refused (OPP_DRAW_ONLY_IN_DRAW_PHASE). The player has Card of Sanctity in hand; the AI
- * has one card (KURIBOH). Both at 8000 LP. Inputs: A on Card of Sanctity to activate it. Card of Sanctity draws each side up to 5: the
- * player's draws happen; the AI's refill is refused, so the AI's hand never grows. Expect the duel to go on (no freeze): the player's
- * hand refills to 5 and the AI keeps its single card. */
+/* PG6 hand-refill freeze check (--layout 89), updated for the approved Card of Sanctity text (PG26): Protector of the Sanctuary is
+ * face-up in the player's monster row (board row 2, col 0). The player's hand holds only Card of Sanctity, the AI has one card
+ * (KURIBOH). Both at 8000 LP. The approved text banishes the other cards you control and in your hand (min. 1 from each) and draws
+ * until you have 2, so with no other card in the player's hand the activation is refused by its gate: nothing is banished and no
+ * one draws. Inputs: A on Card of Sanctity in hand. Expect the activation to be refused (forbidden sound), the player's hand to keep
+ * Card of Sanctity alone, the field to keep Protector, and the AI to keep its single card. The old freeze (the AI's refill refused by
+ * OPP_DRAW_ONLY_IN_DRAW_PHASE) is no longer reached through this layout. */
 const struct TimedDuelLayout sScreenshotLayout_CardOfSanctityProtectorFreeze APPEND_RODATA = {
   {
     { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
@@ -4721,3 +4723,90 @@ const struct TimedDuelLayout sScreenshotLayout_PG25JowlsDirectSwords APPEND_RODA
   { CARD_NONE, CARD_NONE, CARD_NONE },
   { BLUE_EYES_ULTIMATE_DRAGON, BLUE_EYES_ULTIMATE_DRAGON, BLUE_EYES_ULTIMATE_DRAGON },
 };
+
+/* PG26 layouts (179-181). Each is a timer-mode duel (turnNumber 0), so the player's Main Phase comes first. */
+
+/* PG26 Card of Sanctity (layout 179). Your Set Card of Sanctity; two own monsters on the field; two other cards in hand (Dark Magician,
+ * Monster Reborn). Your Deck's top three: Blue-Eyes White Dragon, Kuriboh, Boar Soldier. Expect: the two monsters and the two hand
+ * cards banished, then two cards drawn (Blue-Eyes, Kuriboh), hand size 2. */
+const struct TimedDuelLayout sScreenshotLayout_PG26CardOfSanctity APPEND_RODATA = {
+  {
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_ATK(KURIBOH), TD_ATK(BOAR_SOLDIER), TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_SET(CARD_OF_SANCTITY), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_ATK(DARK_MAGICIAN), TD_ATK(MONSTER_REBORN), TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  999,
+  0,
+  CARD_NONE,
+  { BLUE_EYES_WHITE_DRAGON, KURIBOH, BOAR_SOLDIER },
+  { CARD_NONE, CARD_NONE, CARD_NONE },
+};
+
+/* PG26 Monster Recovery (layout 180). Your Set Monster Recovery; Kuriboh face-up on your field; three other cards in hand (Dark Magician,
+ * Boar Soldier, Monster Reborn). Your Deck's top four: Blue-Eyes White Dragon, Kuriboh, Boar Soldier, Monster Reborn. Expect: Kuriboh and
+ * the three hand cards shuffled into the Deck (Deck +4), then three cards drawn, the hand size 3, Kuriboh gone from the field. */
+const struct TimedDuelLayout sScreenshotLayout_PG26MonsterRecovery APPEND_RODATA = {
+  {
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_ATK(KURIBOH), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_SET(MONSTER_RECOVERY), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_ATK(DARK_MAGICIAN), TD_ATK(BOAR_SOLDIER), TD_ATK(MONSTER_REBORN), TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  999,
+  0,
+  CARD_NONE,
+  { BLUE_EYES_WHITE_DRAGON, KURIBOH, BOAR_SOLDIER },
+  { CARD_NONE, CARD_NONE, CARD_NONE },
+};
+
+/* PG26 Mystik Wok (layout 181). Your Dark Magician (ATK 2500, DEF 2100) on the field and a Set-up Mystik Wok in hand. Expect: the
+ * tribute, then the player's ATK / DEF prompt; DEF gives 8000 + 2100 = 10100 LP (ATK would give 10500). */
+const struct TimedDuelLayout sScreenshotLayout_PG26MystikWok APPEND_RODATA = {
+  {
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_ATK(DARK_MAGICIAN), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+      { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_ATK(MYSTIK_WOK), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  999,
+  0,
+  CARD_NONE,
+  { CARD_NONE, CARD_NONE, CARD_NONE },
+  { CARD_NONE, CARD_NONE, CARD_NONE },
+};
+
+

@@ -80,9 +80,6 @@
     case CALL_OF_THE_MUMMY:
       EffectCALL_OF_THE_MUMMY();
       return;
-    case CARD_OF_SANCTITY:
-      EffectCardOfSanctity();
-      return;
     case CELESTIAL_SWORD_EATOS:
       EffectCELESTIAL_SWORD_EATOS();
       return;
@@ -407,9 +404,6 @@
     case MONSTER_REBORN:
       EffectMonsterReborn();
       return;
-    case MONSTER_RECOVERY:
-      EffectMONSTER_RECOVERY();
-      return;
     case MORALE_BOOST:
       EffectMORALE_BOOST();
       return;
@@ -436,9 +430,6 @@
       return;
     case MYSTIC_MINE:
       EffectMYSTIC_MINE();
-      return;
-    case MYSTIK_WOK:
-      EffectMYSTIK_WOK();
       return;
     case NECROVALLEY:
       EffectNECROVALLEY();

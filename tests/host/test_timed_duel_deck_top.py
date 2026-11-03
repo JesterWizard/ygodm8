@@ -149,6 +149,8 @@ class TestLayouts(unittest.TestCase):
             # PG25: the Deck tops of the Magical Merchant (Boar, Kuriboh, Dark Hole), Monster Gate (Divine Serpent, Fusion, Summoned
             # Skull) and Insect Imitation (Hunter Spider, Soldier Ari, Killer Needle) layouts
             "PG25MagicalMerchant", "PG25MonsterGate", "PG25InsectImitation",
+            # PG26: the Deck tops of the Card of Sanctity (Blue-Eyes, Kuriboh, Boar) and Monster Recovery (the same three) layouts
+            "PG26CardOfSanctity", "PG26MonsterRecovery",
         }
         text = _read(LAYOUTS_C)
         names = []

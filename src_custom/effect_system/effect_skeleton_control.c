@@ -121,3 +121,27 @@ void EffectSkeleton_RunControlReturns(void)
   if (changed && !gAiSimInBatch)
     UpdateDuelGfxExceptField();
 }
+
+/* PG26 (Monster Recovery's "owned by you"): TRUE when the card is not the opponent's. willChangeSides marks a card the vanilla game
+ * returns to its owner; a control-return slot (SK_TAKE_CONTROL END_OF_TURN) marks a monster taken from the other side. A hand card has
+ * no slot, so only willChangeSides applies to it. */
+u8 EffectSkeleton_ZoneOwnedBySelf(const struct DuelCard *zone)
+{
+  u8 fixedRow;
+  u8 fixedCol;
+  u8 slot;
+  u16 cell;
+
+  if (zone == NULL || zone->id == CARD_NONE)
+    return FALSE;
+  if (zone->willChangeSides)
+    return FALSE;
+  if (!Duel_FindFixedMonsterZone((struct DuelCard *)zone, &fixedRow, &fixedCol))
+    return TRUE;
+  cell = (u16)(fixedRow | (fixedCol << 8));
+  for (slot = 0; slot < EFFECT_CONTROL_RETURN_SLOTS; slot++) {
+    if (gEffectControlReturnIds[slot] == zone->id && gEffectControlReturnCells[slot] == cell)
+      return FALSE;
+  }
+  return TRUE;
+}

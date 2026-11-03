@@ -8379,6 +8379,74 @@
       "cards": [
         "JOWLS_OF_DARK_DEMISE"
       ]
+    },
+    {
+      "block": "BANISH_FROM_HAND",
+      "batch": "PG26",
+      "encoding": "SK_BANISH zone HAND (a1 = EFFECT_ZONE_HAND): BanishHandFor (effect_skeleton_ops.c) banishes the matching hand cards of who, count or ALL, each recorded in gRemovedFromPlay for the duelist (RemovedFromPlay_PushFixed); the gate counts the hand",
+      "cards": [
+        "CARD_OF_SANCTITY"
+      ]
+    },
+    {
+      "block": "RETURN_TO_DECK_FIELD",
+      "batch": "PG26",
+      "encoding": "SK_RETURN_TO_DECK zone MONSTERS (a1 = EFFECT_ZONE_MONSTERS; a1 is always the zone now, HAND by default): the monster goes to the top of its owner's Deck (PutCardOnTopOfDeck, then the undrawn part is shuffled), via SK_ACT_RETURN_TO_DECK; a pick is PickOneField, the non-pick form ReturnMonsterToDeckFor; no all form for MONSTERS",
+      "cards": [
+        "MONSTER_RECOVERY"
+      ]
+    },
+    {
+      "block": "OWNED_BY_SELF_FILTER",
+      "batch": "PG26",
+      "encoding": "filter key owned_by_self: true: flags2 EFFECT_FILTER2_OWNED_BY_SELF 0x04; EffectSkeleton_ZoneOwnedBySelf (not willChangeSides, and no control-return slot for the cell)",
+      "cards": [
+        "MONSTER_RECOVERY"
+      ]
+    },
+    {
+      "block": "HAND_NO_OPP_OWNED_REQUIRE",
+      "batch": "PG26",
+      "encoding": "SK_REQUIRE hand_no_opp_owned: true: EFFECT_REQ_HAND_NO_OPP_OWNED (no hand card with willChangeSides); s0 0",
+      "cards": [
+        "MONSTER_RECOVERY"
+      ]
+    },
+    {
+      "block": "LP_FROM_TRIBUTED_ATK",
+      "batch": "PG26",
+      "encoding": "SK_TRIBUTE note_last: true (a1 | EFFECT_TRIBUTE_NOTE_LAST): TributeNotingLastCard also stores the monster's final ATK / DEF in EffectLastCard.finalAtk / finalDef (Duel_GetZoneFinalAtk/Def, read before the send); SK_CHANGE_LP amount LAST_CARD keeps the base stats for the other forms",
+      "cards": [
+        "MYSTIK_WOK"
+      ]
+    },
+    {
+      "block": "CHOICE_ATK_OR_DEF",
+      "batch": "PG26",
+      "encoding": "SK_CHANGE_LP amount {\"from\": \"LAST_CARD\", \"stat\": \"CHOOSE_ATK_DEF\", \"sign\": 1}: a2 = EFFECT_LAST_CHOOSE_ATK_DEF (3); ChangeLpChosenAtkDef: Duel_PromptTwoOption for a real player decision (values in the text, ATK default), the AI takes the higher final stat; no div or mul",
+      "cards": [
+        "MYSTIK_WOK"
+      ]
+    },
+    {
+      "block": "SK_EXTRA_NORMAL_SUMMON",
+      "batch": "PG26",
+      "encoding": "not a new op: the existing SK_EXTRA_NORMAL_SUMMON (Double Summon, EnableDoubleSummonForTurn) is available for a Trap ACTIVATE step; no card uses it yet (Ultimate Offering deferred, PG26: designer ruling)",
+      "cards": []
+    },
+    {
+      "block": "LP_BEHIND_BY_REQUIRE",
+      "batch": "PG26",
+      "encoding": "SK_REQUIRE lp_behind_by N (N 1..32767, SELF): EFFECT_REQ_LP_BEHIND_BY, s0 = N: the controller's LP is below the opponent's by at least N",
+      "cards": [],
+      "note": "built without a card: no card uses it (Self-Destruct Button deferred, PG26: designer ruling on the draw outcome); covered by host tests"
+    },
+    {
+      "block": "CHANGE_LP_SET_TO_ZERO",
+      "batch": "PG26",
+      "encoding": "op SK_SET_LP (EFFECT_SCRIPT_SK_SET_LP, appended after SK_EXCAVATE_UNTIL): who SELF / OPP / BOTH, amount 0 only; SetLpOp changes every duelist of who (both, even when the first ends the Duel) by its LP",
+      "cards": [],
+      "note": "built without a card: no card uses it (Self-Destruct Button deferred, PG26: designer ruling on the draw outcome); covered by host tests"
     }
   ]
 }

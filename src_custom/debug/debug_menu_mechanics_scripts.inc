@@ -250,3 +250,6 @@ static const u8 sShot_Title_PG25TributeDoll[] APPEND_RODATA = "PG25 Tribute Doll
 static const u8 sShot_Title_PG25JowlsFlip[] APPEND_RODATA = "PG25 Jowls flip: AI Boar attacks directly";
 static const u8 sShot_Title_PG25JowlsDirect[] APPEND_RODATA = "PG25 Jowls direct attack on the player turn";
 static const u8 sShot_Title_PG25JowlsDirectSwords[] APPEND_RODATA = "PG25 Jowls direct attack (Swords on turn 1)";
+static const u8 sShot_Title_PG26CardOfSanctity[] APPEND_RODATA = "PG26 Card of Sanctity: 2 field cards and 2 hand cards banished, draw 2";
+static const u8 sShot_Title_PG26MonsterRecovery[] APPEND_RODATA = "PG26 Monster Recovery: Kuriboh and hand to Deck, draw 3";
+static const u8 sShot_Title_PG26MystikWok[] APPEND_RODATA = "PG26 Mystik Wok: tribute Dark Magician, choose DEF";

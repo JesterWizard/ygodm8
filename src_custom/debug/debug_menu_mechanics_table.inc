@@ -354,3 +354,9 @@
                            sShot_Title_PG25JowlsDirect, NULL, NULL, CARD_NONE)
   MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG25JowlsDirectSwords, DUELIST_TRISTAN_092,
                            sShot_Title_PG25JowlsDirectSwords, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG26CardOfSanctity, DUELIST_TRISTAN_092,
+                           sShot_Title_PG26CardOfSanctity, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG26MonsterRecovery, DUELIST_TRISTAN_092,
+                           sShot_Title_PG26MonsterRecovery, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG26MystikWok, DUELIST_TRISTAN_092,
+                           sShot_Title_PG26MystikWok, NULL, NULL, CARD_NONE)

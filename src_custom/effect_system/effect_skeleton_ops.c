@@ -26,6 +26,8 @@
 #include "god_card.h"
 #include "spell_effects.h"
 #include "ameba.h"
+#include "removed_from_play.h"
+#include "duel_prompt.h"
 
 /* code_803F02C_hooks.c: the Double Summon extra Normal Summon for this turn (SK_EXTRA_NORMAL_SUMMON). */
 void EnableDoubleSummonForTurn(void);
@@ -71,7 +73,8 @@ enum SkZoneAct {
   SK_ACT_BANISH,
   SK_ACT_BIND, /* SK_BIND: records a target binding from run->source (effect_bind.c) */
   SK_ACT_TRIBUTE, /* SK_TRIBUTE: sends the monster to its controller's graveyard (SendZoneToGraveyard) */
-  SK_ACT_EQUIP /* SK_EQUIP: the monster is equipped by run->source (effect_skeleton_equip.c) */
+  SK_ACT_EQUIP, /* SK_EQUIP: the monster is equipped by run->source (effect_skeleton_equip.c) */
+  SK_ACT_RETURN_TO_DECK /* PG26 SK_RETURN_TO_DECK zone MONSTERS: the monster goes to the top of its owner's Deck */
 };
 
 struct SkPick {
@@ -182,6 +185,8 @@ void EffectLastCard_Clear(struct EffectLastCard *last)
   last->def = 0;
   last->level = 0;
   last->stepRecorded = FALSE;
+  last->finalAtk = 0;
+  last->finalDef = 0;
 }
 
 /* Base stats come from card data (gCardData_NEW), not the zone, so they are the same before and after the card moves. */
@@ -395,6 +400,8 @@ static enum DuelActionResult SendZoneToGraveyard(struct DuelCard *zone, u8 turnD
   return DUEL_ACTION_OK;
 }
 
+static enum DuelActionResult ReturnFieldZoneToDeck(struct DuelCard *zone, u8 turnDuelist);
+
 static enum DuelActionResult ActOnFieldZone(u8 act, u8 turnDuelist, struct DuelCard *zone)
 {
   switch (act) {
@@ -404,6 +411,8 @@ static enum DuelActionResult ActOnFieldZone(u8 act, u8 turnDuelist, struct DuelC
     return Duel_ReturnMonsterZoneToOwnerHand(zone, TRUE);
   case SK_ACT_TRIBUTE:
     return SendZoneToGraveyard(zone, turnDuelist, TRUE);
+  case SK_ACT_RETURN_TO_DECK:
+    return ReturnFieldZoneToDeck(zone, turnDuelist);
   default:
     return Duel_BanishZone(zone, TRUE);
   }
@@ -1136,6 +1145,64 @@ static enum DuelActionResult DrawFor(u8 duelist, const struct EffectScriptStep *
  * never sets EFFECT_LAST_MUL_100; the flag is read for the old encoding). The halving is applied to the product, so it rounds
  * toward zero as the sign-times-magnitude form does. No last card, or a stat that is not a monster's, gives 0 and nothing
  * changes (NO_TARGET). */
+/* Writes a decimal number at out and returns the position after it. */
+static u8 *WriteDecimal(u8 *out, u16 value)
+{
+  u8 digits[5];
+  u8 n = 0;
+
+  do {
+    digits[n++] = (u8)('0' + value % 10);
+    value /= 10;
+  } while (value != 0);
+  while (n > 0)
+    *out++ = digits[--n];
+  return out;
+}
+
+/* PG26 Mystik Wok: the prompt text, the question and the two options with their values ("#0" ends a line). */
+static void MysticWokPromptText(u8 *text, u16 atk, u16 def)
+{
+  static const u8 sQuestion[] APPEND_RODATA = "Gain LP equal to ATK or DEF?#0  ATK ";
+  static const u8 sDef[] APPEND_RODATA = "#0  DEF ";
+  u8 *out = text;
+  const u8 *in;
+
+  for (in = sQuestion; *in != 0; in++)
+    *out++ = *in;
+  out = WriteDecimal(out, atk);
+  for (in = sDef; *in != 0; in++)
+    *out++ = *in;
+  out = WriteDecimal(out, def);
+  *out = 0;
+}
+
+/* PG26 Mystik Wok (LAST CARD stat EFFECT_LAST_CHOOSE_ATK_DEF): the duelist gains the final ATK or the final DEF of the tributed
+ * monster (TributeNotingLastCard). The player is asked (the prompt shows both values, with the text hidden flag cleared as the
+ * optional-effect prompt does); the AI takes the higher. */
+static enum DuelActionResult ChangeLpChosenAtkDef(u8 duelist, const struct EffectLastCard *last)
+{
+  u8 text[72];
+  u8 chooseDef;
+  u8 hideEffectText;
+  s32 gain;
+
+  if (Duel_IsRealPlayerDecision(FixedOf(duelist))) {
+    MysticWokPromptText(text, last->finalAtk, last->finalDef);
+    hideEffectText = gHideEffectText;
+    gHideEffectText = FALSE;
+    chooseDef = Duel_PromptTwoOption(text, CARD_NONE, FALSE);
+    gHideEffectText = hideEffectText;
+  } else {
+    chooseDef = last->finalDef > last->finalAtk;
+  }
+
+  gain = chooseDef ? (s32)last->finalDef : (s32)last->finalAtk;
+  if (gain == 0)
+    return DUEL_ACTION_NO_TARGET;
+  return Duel_ChangeLp(duelist, gain, TRUE);
+}
+
 static enum DuelActionResult ChangeLpLastCard(u8 duelist, const struct EffectScriptStep *step,
                                               const struct EffectRunCtx *run)
 {
@@ -1145,6 +1212,8 @@ static enum DuelActionResult ChangeLpLastCard(u8 duelist, const struct EffectScr
 
   if (last == NULL || last->cardId == CARD_NONE || !last->isMonster)
     return DUEL_ACTION_NO_TARGET;
+  if ((step->a2 & EFFECT_LAST_STAT_MASK) == EFFECT_LAST_CHOOSE_ATK_DEF)
+    return ChangeLpChosenAtkDef(duelist, last);
 
   switch (step->a2 & EFFECT_LAST_STAT_MASK) {
   case EFFECT_LAST_ATK:
@@ -1516,6 +1585,9 @@ static enum DuelActionResult TributeNotingLastCard(u8 duelist, struct DuelCard *
   enum DuelActionResult result;
 
   EffectLastCard_Set(&snap, zone->id, FixedOf(duelist));
+  /* PG26: the final stats of the monster before it leaves (Mystik Wok's choice reads them). */
+  snap.finalAtk = Duel_GetZoneFinalAtk(zone);
+  snap.finalDef = Duel_GetZoneFinalDef(zone);
   result = ActOnFieldZone(SK_ACT_TRIBUTE, duelist, zone);
   if (result == DUEL_ACTION_OK) {
     NoteLastCard(run, &snap);
@@ -1722,6 +1794,28 @@ static void PutCardOnTopOfDeck(u8 turnDuelist, u16 cardId)
   Duel_ShuffleDeckFromDrawn(turnDuelist);
 }
 
+/* PG26 (Monster Recovery): a monster of turnDuelist's field goes to the top of its Deck, as a hand card does (PutCardOnTopOfDeck
+ * shuffles the undrawn part). The zone is cleared without a send, as a banish is. */
+static enum DuelActionResult ReturnFieldZoneToDeck(struct DuelCard *zone, u8 turnDuelist)
+{
+  u16 cardId = zone->id;
+
+  EffectEvent_ClearZoneNoSend(zone);
+  PutCardOnTopOfDeck(turnDuelist, cardId);
+  if (!gAiSimInBatch)
+    UpdateDuelGfxExceptField();
+  if (IsDuelOver() == TRUE)
+    return DUEL_ACTION_DUEL_OVER;
+  return DUEL_ACTION_OK;
+}
+
+/* PG26 SK_RETURN_TO_DECK zone MONSTERS (no pick here: the pick is PickOneField): the matching monsters of duelist, up to count. */
+static enum DuelActionResult ReturnMonsterToDeckFor(u8 duelist, const struct EffectScriptStep *step,
+                                                    const struct EffectRunCtx *run)
+{
+  return PickFieldAndAct(duelist, EFFECT_ZONE_MONSTERS, SK_ACT_RETURN_TO_DECK, step, run);
+}
+
 /* SK_RETURN_TO_DECK (hand only): up to count matching cards of who's hand go to that duelist's Deck. Automatic choice: the
  * first matching card by column (no pick, no reveal). Gods are skipped. */
 static enum DuelActionResult ReturnHandToDeckFor(u8 duelist, const struct EffectScriptStep *step,
@@ -1751,9 +1845,38 @@ static enum DuelActionResult ReturnHandToDeckFor(u8 duelist, const struct Effect
   return FinishPicks(done, DUEL_ACTION_NO_TARGET);
 }
 
+/* PG26 SK_BANISH zone HAND (Card of Sanctity): up to count matching cards of duelist's hand are banished (ALL for every match).
+ * The banished card is recorded for the duelist here (RemovedFromPlay_PushFixed): a hand slot past the five row slots does not
+ * map to a fixed duelist through the zone pointer. */
+static enum DuelActionResult BanishHandFor(u8 duelist, const struct EffectScriptStep *step,
+                                           const struct EffectRunCtx *run)
+{
+  struct DuelCard *zone;
+  u16 limit;
+  u16 done = 0;
+  u8 col;
+
+  if (!CountLimit(step->a2, &limit))
+    return DUEL_ACTION_INVALID;
+
+  for (col = 0; col < ExpandedHand_MaxSlots() && done < limit; col++) {
+    zone = ExpandedHand_ZoneAtHandRow(gTurnHands[duelist], col);
+    if (zone == NULL || zone->id == CARD_NONE || !SlotMatches(zone->id, zone, step->filter, run, SK_FLAG_SKIP_GODS))
+      continue;
+    RemovedFromPlay_PushFixed(FixedOf(duelist), zone->id);
+    EffectEvent_ClearZoneNoSend(zone);
+    done++;
+  }
+  if (!gAiSimInBatch)
+    UpdateDuelGfxExceptField();
+  return FinishPicks(done, DUEL_ACTION_NO_TARGET);
+}
+
 static enum DuelActionResult BanishFor(u8 duelist, const struct EffectScriptStep *step,
                                        const struct EffectRunCtx *run)
 {
+  if (step->a1 == EFFECT_ZONE_HAND)
+    return BanishHandFor(duelist, step, run);
   if (step->a1 != EFFECT_ZONE_GRAVEYARD && step->a1 > EFFECT_ZONE_FIELD)
     return DUEL_ACTION_INVALID;
   /* exact (a cost): all or nothing, so a short zone banishes none of them. */
@@ -1763,6 +1886,32 @@ static enum DuelActionResult BanishFor(u8 duelist, const struct EffectScriptStep
   if (step->a1 == EFFECT_ZONE_GRAVEYARD)
     return BanishGraveyardFor(duelist, step, run);
   return PickFieldAndAct(duelist, step->a1, SK_ACT_BANISH, step, run);
+}
+
+/* PG26 SK_SET_LP (Self-Destruct Button): every duelist of who loses all its LP (amount 0; who BOTH: the controller first). Both
+ * are changed even when the first change ends the Duel, so neither keeps its LP. */
+static enum DuelActionResult SetLpOp(const struct EffectScriptStep *step, const struct EffectRunCtx *run)
+{
+  enum DuelActionResult result;
+  u8 n;
+  u8 i;
+  u8 over = FALSE;
+
+  if (step->a0 > EFFECT_WHO_BOTH || step->s0 != 0)
+    return DUEL_ACTION_INVALID;
+
+  n = WhoCount(step->a0);
+  for (i = 0; i < n; i++) {
+    u8 duelist = WhoDuelistAt(step->a0, i, run->controller);
+    s32 lp = (s32)gDuelLifePoints[FixedOf(duelist)];
+
+    if (lp == 0)
+      continue;
+    result = Duel_ChangeLp(duelist, -lp, TRUE);
+    if (result == DUEL_ACTION_DUEL_OVER)
+      over = TRUE;
+  }
+  return over ? DUEL_ACTION_DUEL_OVER : DUEL_ACTION_OK;
 }
 
 /* ---- stages ------------------------------------------------------------------------- */
@@ -3665,6 +3814,21 @@ static u8 RequireHolds(const struct EffectScriptStep *step, const struct EffectR
     return (s32)GraveyardExpand_GetCount(FixedOf(duelist)) >= (s32)step->s0;
   case EFFECT_REQ_CARD_ON_FIELD:
     return CardOnFieldFor(duelist, (u16)step->s0);
+  case EFFECT_REQ_LP_BEHIND_BY:
+    /* PG26 (Self-Destruct Button): the controller's LP is below the opponent's by at least s0. */
+    return lp < (s32)gDuelLifePoints[FixedOf(OtherDuelist(duelist))]
+        && (s32)gDuelLifePoints[FixedOf(OtherDuelist(duelist))] - lp >= (s32)step->s0;
+  case EFFECT_REQ_HAND_NO_OPP_OWNED:
+    /* PG26 (Monster Recovery): no hand card is owned by the opponent (the willChangeSides mark, as the legacy card read it). */
+    {
+      u8 col;
+      for (col = 0; col < ExpandedHand_MaxSlots(); col++) {
+        struct DuelCard *zone = ExpandedHand_ZoneAtHandRow(gTurnHands[duelist], col);
+        if (zone != NULL && zone->id != CARD_NONE && zone->willChangeSides)
+          return FALSE;
+      }
+      return TRUE;
+    }
   default:
     return FALSE;
   }
@@ -3784,6 +3948,8 @@ u8 EffectSkeleton_StepHasTargetAfter(const struct EffectScriptStep *step, const 
   case EFFECT_SCRIPT_SK_RETURN_TO_DECK:
     if (plain.a0 > EFFECT_WHO_BOTH)
       return FALSE;
+    if (plain.a1 == EFFECT_ZONE_MONSTERS)
+      return CountTargetsForWho(&plain, run, EFFECT_ZONE_MONSTERS, SK_FLAG_SKIP_GODS) > 0;
     /* "all" (count ALL, PG13 Reload): the activation needs no card in hand, as the legacy card (an empty hand only shows its
      * text). Nothing returned is NO_TARGET at resolve, and the rest of the run still goes on. */
     if (plain.a2 == EFFECT_COUNT_ALL)
@@ -3794,11 +3960,13 @@ u8 EffectSkeleton_StepHasTargetAfter(const struct EffectScriptStep *step, const 
       return FALSE;
     zone = plain.a1;
     if (zone != EFFECT_ZONE_MONSTERS && zone != EFFECT_ZONE_SPELL_TRAP
-        && zone != EFFECT_ZONE_FIELD && zone != EFFECT_ZONE_GRAVEYARD)
+        && zone != EFFECT_ZONE_FIELD && zone != EFFECT_ZONE_GRAVEYARD && zone != EFFECT_ZONE_HAND)
       return FALSE;
     if (plain.s0 == EFFECT_STEP_EXACT)
       return CountTargetsForWho(&plain, run, zone, SK_FLAG_SKIP_GODS) >= plain.a2;
     return CountTargetsForWho(&plain, run, zone, SK_FLAG_SKIP_GODS) > 0;
+  case EFFECT_SCRIPT_SK_SET_LP:
+    return TRUE;
   case EFFECT_SCRIPT_SK_SEARCH:
     return CountDeckFor(controller, plain.filter, run, 0) > 0;
   case EFFECT_SCRIPT_SK_ADD_FROM_GY:
@@ -4326,6 +4494,9 @@ u8 EffectSkeleton_IsSkeletonOp(u8 op)
   /* PG25 (appended after SK_TIMED_LOCK, so the list above keeps its text). */
   if (op == EFFECT_SCRIPT_SK_EXCAVATE_UNTIL)
     return TRUE;
+  /* PG26 (appended after SK_EXCAVATE_UNTIL). */
+  if (op == EFFECT_SCRIPT_SK_SET_LP)
+    return TRUE;
   return (op >= EFFECT_SCRIPT_SK_DRAW && op <= EFFECT_SCRIPT_SK_ATK_SCALE) || op == EFFECT_SCRIPT_SK_RETURN_TO_DECK
       || op == EFFECT_SCRIPT_SK_CHANGE_LP_PER_COUNT;
 }
@@ -4424,7 +4595,11 @@ static enum DuelActionResult RunStepBody(const struct EffectScriptStep *step, co
     return ForEachWho(step, run, ReturnFor);
   case EFFECT_SCRIPT_SK_RETURN_TO_DECK:
     if (wantsPick)
-      return ReturnHandToDeckPick(step, run, askPlayer);
+      return step->a1 == EFFECT_ZONE_MONSTERS
+          ? PickOneField(SK_ACT_RETURN_TO_DECK, EFFECT_ZONE_MONSTERS, askPlayer, step, run)
+          : ReturnHandToDeckPick(step, run, askPlayer);
+    if (step->a1 == EFFECT_ZONE_MONSTERS)
+      return ForEachWho(step, run, ReturnMonsterToDeckFor);
     return ForEachWho(step, run, ReturnHandToDeckFor);
   case EFFECT_SCRIPT_SK_BANISH:
     if (wantsPick && step->a1 != EFFECT_ZONE_GRAVEYARD && step->a1 <= EFFECT_ZONE_FIELD)
@@ -4522,6 +4697,8 @@ static enum DuelActionResult RunStepBody(const struct EffectScriptStep *step, co
   case EFFECT_SCRIPT_SK_NEGATE:
     EffectEvent_RequestActivationNegate();
     return DUEL_ACTION_OK;
+  case EFFECT_SCRIPT_SK_SET_LP:
+    return SetLpOp(step, run);
   case EFFECT_SCRIPT_SK_TAKE_CONTROL:
     return TakeControlOp(step, run, askPlayer);
   case EFFECT_SCRIPT_SK_SWAP_CONTROL:
@@ -4745,6 +4922,9 @@ u8 EffectFilter_MatchCard(u8 filterIndex, u16 cardId, const struct DuelCard *zon
   if ((filter->flags2 & EFFECT_FILTER2_LEVEL_REL_LAST) && !LevelRelLastHolds(filter, cardId, run))
     return FALSE;
   if ((filter->flags2 & EFFECT_FILTER2_DECK_LEVEL_REL) && !DeckHoldsWithLast(filter->subFilter, cardId, run))
+    return FALSE;
+  /* PG26 owned_by_self (Monster Recovery): a card the controller holds for the opponent is no match. */
+  if ((filter->flags2 & EFFECT_FILTER2_OWNED_BY_SELF) && !EffectSkeleton_ZoneOwnedBySelf(zone))
     return FALSE;
 
   return TRUE;

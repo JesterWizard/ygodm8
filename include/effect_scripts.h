@@ -212,7 +212,10 @@ enum EffectScriptStepOp {
   /* PG25 (Magical Merchant, Monster Gate): excavates the top of the controller's Deck until a card matches the filter; the match goes
    * to the hand (a1 = EFFECT_EXCAVATE_HAND) or is Special Summoned (EFFECT_EXCAVATE_SUMMON), the cards above it to the GY.
    * effect_skeleton_ops.c (ExcavateUntilOp). Appended after SK_TIMED_LOCK: never insert it before another op. */
-  EFFECT_SCRIPT_SK_EXCAVATE_UNTIL
+  EFFECT_SCRIPT_SK_EXCAVATE_UNTIL,
+  /* PG26 (Self-Destruct Button): sets the LP of who to 0 (amount 0 only; both duelists for BOTH, controller first). Both are
+   * changed even when the first one ends the Duel. effect_skeleton_ops.c (SetLpOp). Appended after SK_EXCAVATE_UNTIL. */
+  EFFECT_SCRIPT_SK_SET_LP
 };
 
 /* card.h enum ordinals remapped by card_enums.h for FISH/REPTILE — use for wipes. */

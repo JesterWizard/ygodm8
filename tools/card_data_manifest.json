@@ -13288,7 +13288,7 @@
         "pages": "Banish all other cards you control and in your hand (min. 1 from each); draw until you have 2 cards in your hand."
       },
       "effect_texts": {
-        "popup_1": "Both players discard their hands and draw five new cards."
+        "popup_1": "Banish all other cards you control and in your hand (min. 1 from each); draw until you have 2 cards in your hand."
       },
       "big_art": "src_custom/assets/cards/80x80/card_of_sanctity.huff",
       "big_palette": "src_custom/assets/cards/80x80/card_of_sanctity.gbapal",

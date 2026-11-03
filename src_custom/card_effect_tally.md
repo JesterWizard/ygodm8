@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `802` effects
+- `800` effects
 
 ## Tally
 
@@ -236,10 +236,8 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `spell_effects` | `Mirage Of Nightmare` | `src_custom/spell_effects/mirage_of_nightmare.c` |
 | `activated_effects` | `Mirror Force Dragon` | `src_custom/activated_effects/mirror_force_dragon.c` |
 | `activated_effects` | `Moisture Creature` | `src_custom/activated_effects/moisture_creature.c` |
-| `spell_effects` | `Monster Recovery` | `src_custom/spell_effects/monster_recovery.c` |
 | `spell_effects` | `Morale Boost` | `src_custom/spell_effects/morale_boost.c` |
 | `activated_effects` | `Mucus Yolk` | `src_custom/activated_effects/mucus_yolk.c` |
-| `spell_effects` | `Mystik Wok` | `src_custom/spell_effects/mystik_wok.c` |
 | `spell_effects` | `Necrovalley` | `src_custom/spell_effects/necrovalley.c` |
 | `activated_effects` | `Neo Blue Eyes Ultimate Dragon` | `src_custom/activated_effects/neo_blue_eyes_ultimate_dragon.c` |
 | `activated_effects` | `Neos Wiseman` | `src_custom/activated_effects/neos_wiseman.c` |

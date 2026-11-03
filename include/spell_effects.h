@@ -79,7 +79,6 @@ extern u8 GravekeepersInscription_BlocksGraveyardEffects(void);
 extern u8 GravekeepersInscription_BlocksGraveyardBanish(void);
 extern u8 GravekeepersInscription_BlocksSpecialSummonFromGraveyard(void);
 extern void TryClearGravekeepersInscriptionEndPhase(void);
-extern u8 CanActivateMYSTIK_WOK(void);
 extern u8 Necrovalley_IsActive(void);
 extern u8 Necrovalley_IsGravekeeperMonster(u16 cardId);
 extern u8 Necrovalley_BlocksGraveyardBanish(void);

@@ -2662,6 +2662,24 @@
         "entry": "ON_FLIP",
         "note": "FLIP: take control of 1 opponent monster (pick) until the End Phase; direct_attack sets EFFECT_CONTROL_DIRECT_BIT in the return slot (not willChangeSides: the vanilla turn-end return reads that), read by EffectSkeleton_TakenMonsterAttacksDirectly at the player's and the AI's direct-attack checks. The monster goes back at the End Phase (EFFECT_TAKE_END_OF_TURN return slot)."
       }
+    ],
+    "CARD_OF_SANCTITY": [
+      {
+        "entry": "ACTIVATE",
+        "note": "Approved text: banish all other cards you control and in your hand (min. 1 from each); draw until you have 2 cards in your hand. Steps: SK_BANISH FIELD (exclude_self) and SK_BANISH HAND, each ALL; the target gate of each needs a card, which gives the min. 1 from each. SK_DRAW to_hand_size 2. Legacy (removed) destroyed both hands and drew both players to 5; the approved text is the controller's banish only."
+      }
+    ],
+    "MONSTER_RECOVERY": [
+      {
+        "entry": "ACTIVATE",
+        "note": "Approved text: target 1 monster you control that is owned by you; if it is still on the field, shuffle it and your hand into the Deck, then draw as many as you shuffled from your hand. Gate: SK_REQUIRE hand_no_opp_owned (no hand card with willChangeSides, the legacy rule). Target: SK_RETURN_TO_DECK zone MONSTERS, pick, filter owned_by_self (willChangeSides clear and no SK_TAKE_CONTROL END_OF_TURN return slot). The hand step returns every hand card (PRIOR COUNT), then SK_DRAW PRIOR. The monster step is the target, so the hand step runs with it."
+      }
+    ],
+    "MYSTIK_WOK": [
+      {
+        "entry": "ACTIVATE",
+        "note": "Approved text: tribute 1 monster; select either its ATK or DEF and gain that many LP. SK_TRIBUTE pick with note_last (the monster is LAST CARD with its FINAL ATK and DEF, read before it leaves, as the legacy card read them). SK_CHANGE_LP amount LAST_CARD stat CHOOSE_ATK_DEF: the player gets a Duel_PromptTwoOption with both values (ATK default); the AI takes the higher."
+      }
     ]
   }
 }

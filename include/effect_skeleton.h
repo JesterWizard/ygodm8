@@ -221,7 +221,10 @@ enum EffectStageMode {
 enum EffectLastStat {
   EFFECT_LAST_ATK = 0,
   EFFECT_LAST_DEF = 1,
-  EFFECT_LAST_LEVEL = 2
+  EFFECT_LAST_LEVEL = 2,
+  /* PG26 (Mystik Wok): the controller chooses the tributed monster's final ATK or final DEF (a Duel_PromptTwoOption for the
+   * player; the AI takes the higher). Only with sign 1 and mul 1, no div. */
+  EFFECT_LAST_CHOOSE_ATK_DEF = 3
 };
 #define EFFECT_LAST_STAT_MASK 0x03
 #define EFFECT_LAST_MUL_100   0x10
@@ -259,7 +262,11 @@ enum EffectRequireKind {
   EFFECT_REQ_CARD_ON_FIELD,
   /* PG9: LP_MIN of an activation cost ("cost": true). Met when LP >= s0, or when the run is a Spell and its controller has
    * NO_SPELL_LP_COST (the cost is not paid, so its LP minimum does not apply). */
-  EFFECT_REQ_LP_MIN_COST
+  EFFECT_REQ_LP_MIN_COST,
+  /* PG26 (Self-Destruct Button): the controller's LP is lower than the opponent's by at least s0 (SK_REQUIRE lp_behind_by). */
+  EFFECT_REQ_LP_BEHIND_BY,
+  /* PG26 (Monster Recovery): no card in the controller's hand is owned by the opponent (SK_REQUIRE hand_no_opp_owned). */
+  EFFECT_REQ_HAND_NO_OPP_OWNED
 };
 
 enum EffectFilterKind {
@@ -309,6 +316,9 @@ enum EffectFilterKind {
 /* PG25 flags2 "deck_level_rel" (a tribute candidate, Insect Imitation): the candidate's base Level L has a card in the controller's
  * Deck that matches sub-filter subFilter with its Level equal to L + its level_rel_last (the candidate is LAST CARD for that match). */
 #define EFFECT_FILTER2_DECK_LEVEL_REL 0x02
+/* PG26 "owned_by_self" (Monster Recovery's "owned by you"): not a card the controller holds for the opponent. The card's willChangeSides
+ * is clear and no control-return slot (SK_TAKE_CONTROL END_OF_TURN) holds it (EffectSkeleton_ZoneOwnedBySelf). */
+#define EFFECT_FILTER2_OWNED_BY_SELF 0x04
 
 /* One row of sEffectFilters (generated). Index 0 always matches any non-empty card. */
 struct EffectFilter {
@@ -354,6 +364,9 @@ struct EffectLastCard {
   u16 def;         /* base DEF */
   u8 level;        /* base Level */
   u8 stepRecorded; /* TRUE once the current step has recorded its first card */
+  /* PG26: the monster's final ATK / DEF when a tribute noted it (TributeNotingLastCard); 0 for every other LAST CARD. */
+  u16 finalAtk;
+  u16 finalDef;
 };
 
 /* PRIOR COUNT of one script run: how many cards the run's latest card-acting step (destroy, banish, discard, return, send to
@@ -528,6 +541,8 @@ u8 CardRequiresSpecialSummonOnly(u16 cardId);
 /* PG25: TRUE when a face-up monster may attack the opponent directly because an END_OF_TURN SK_TAKE_CONTROL with "direct_attack" took
  * it (effect_skeleton_control.c). The player's and the AI's direct-attack checks both read it. */
 u8 EffectSkeleton_TakenMonsterAttacksDirectly(const struct DuelCard *zone);
+/* PG26: TRUE when the card is owned by its controller (not willChangeSides, not a control-return monster). Monster Recovery's filter. */
+u8 EffectSkeleton_ZoneOwnedBySelf(const struct DuelCard *zone);
 
 /* Records a binding from binder (a backrow zone) to target (a fixed monster zone). FALSE if either zone is not
  * a fixed zone of the right kind, or binder is not in a backrow. Does not flip the binder. */

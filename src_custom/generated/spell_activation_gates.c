@@ -67,13 +67,11 @@ extern u8 CanActivateMETAMORPHOSIS(void);
 extern u8 CanActivateMeteorOfDestruction(void);
 extern u8 CanActivateMOLTING_ESCAPE(void);
 extern u8 CanActivateMonsterReborn(void);
-extern u8 CanActivateMONSTER_RECOVERY(void);
 extern u8 CanActivateMORAY_OF_GREED(void);
 extern u8 CanActivateMORPHTRONIC_CONVERTER(void);
 extern u8 CanActivateMORPHTRONIC_CORD(void);
 extern u8 CanActivateMORPHTRONIC_ENGINE(void);
 extern u8 CanActivateMORPHTRONIC_RUSTY_ENGINE(void);
-extern u8 CanActivateMYSTIK_WOK(void);
 extern u8 CanActivateNEUTRON_BLAST(void);
 extern u8 CanActivateNEX(void);
 extern u8 CanActivateOIL(void);
@@ -144,13 +142,11 @@ static const struct SpellActivationGateEntry sSpellActivationGates[] __attribute
   { METEOR_OF_DESTRUCTION, CanActivateMeteorOfDestruction, TRUE },
   { MOLTING_ESCAPE, CanActivateMOLTING_ESCAPE, TRUE },
   { MONSTER_REBORN, CanActivateMonsterReborn, TRUE },
-  { MONSTER_RECOVERY, CanActivateMONSTER_RECOVERY, TRUE },
   { MORAY_OF_GREED, CanActivateMORAY_OF_GREED, TRUE },
   { MORPHTRONIC_CONVERTER, CanActivateMORPHTRONIC_CONVERTER, TRUE },
   { MORPHTRONIC_CORD, CanActivateMORPHTRONIC_CORD, TRUE },
   { MORPHTRONIC_ENGINE, CanActivateMORPHTRONIC_ENGINE, TRUE },
   { MORPHTRONIC_RUSTY_ENGINE, CanActivateMORPHTRONIC_RUSTY_ENGINE, TRUE },
-  { MYSTIK_WOK, CanActivateMYSTIK_WOK, TRUE },
   { NEUTRON_BLAST, CanActivateNEUTRON_BLAST, TRUE },
   { NEX, CanActivateNEX, TRUE },
   { OIL, CanActivateOIL, TRUE },

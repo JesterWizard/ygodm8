@@ -969,11 +969,11 @@
   },
   {
     "const": "CARD_OF_SANCTITY",
-    "status": "BLOCKED",
-    "batch": null,
-    "commit": null,
-    "missing": "DISCARD_ALL: SK_DISCARD rejects count ALL, and the hand can hold up to 10 cards mid-turn (MAX_HAND_CARDS in include/expanded_card_hand.h), so a fixed count of 6 would leave cards in hand.",
-    "deviation": null
+    "status": "CONVERTED",
+    "batch": "PG26",
+    "commit": "PG26",
+    "missing": null,
+    "deviation": "none for the approved text (banish field except this card and hand, min. 1 from each via the target gate; draw to 2). Legacy destroyed both hands and drew both players to 5: not kept."
   },
   {
     "const": "CHAIN_ENERGY",
@@ -1241,11 +1241,11 @@
   },
   {
     "const": "MONSTER_RECOVERY",
-    "status": "BLOCKED",
-    "batch": null,
-    "commit": null,
-    "missing": "RETURN_TO_DECK_FIELD: SK_RETURN_TO_DECK is hand-only (no monster-to-Deck shuffle), and a draw count equal to the cards just shuffled cannot be written.",
-    "deviation": null
+    "status": "CONVERTED",
+    "batch": "PG26",
+    "commit": "PG26",
+    "missing": null,
+    "deviation": "none for the approved text. \"owned by you\" = willChangeSides clear and no SK_TAKE_CONTROL END_OF_TURN return slot (EffectSkeleton_ZoneOwnedBySelf). The hand-owned gate reads willChangeSides, as the legacy card did."
   },
   {
     "const": "MORALE_BOOST",
@@ -1265,11 +1265,11 @@
   },
   {
     "const": "MYSTIK_WOK",
-    "status": "BLOCKED",
-    "batch": null,
-    "commit": null,
-    "missing": "LP_FROM_TRIBUTED_ATK: SK_CHANGE_LP takes a fixed amount; LAST CARD does not record a tribute and reads base ATK, not the final ATK the text uses.",
-    "deviation": null
+    "status": "CONVERTED",
+    "batch": "PG26",
+    "commit": "PG26",
+    "missing": null,
+    "deviation": "final ATK / DEF at the tribute (legacy read them too); the player picks ATK or DEF with a prompt showing both values; the AI takes the higher."
   },
   {
     "const": "NEGATIVE_ENERGY",
@@ -1757,7 +1757,8 @@
     "batch": null,
     "commit": null,
     "missing": "CHANGE_LP_SET_TO_ZERO: SK_CHANGE_LP takes only a delta or HALF, not set-to-zero for both players; the 'LP 7000 or more lower' gate has no SK_REQUIRE key that compares two LP totals.",
-    "deviation": null
+    "deviation": null,
+    "note": "PG26: deferred - designer ruling (draw outcome / Ultimate Offering windows)"
   },
   {
     "const": "SEVEN_TOOLS_OF_THE_BANDIT",
@@ -1821,7 +1822,8 @@
     "batch": null,
     "commit": null,
     "missing": "SK_EXTRA_NORMAL_SUMMON: no op to allow one more Normal Summon or Set this turn (the 500 LP cost is buildable with SK_CHANGE_LP).",
-    "deviation": null
+    "deviation": null,
+    "note": "PG26: deferred - designer ruling (draw outcome / Ultimate Offering windows)"
   },
   {
     "const": "WALL_OF_REVEALING_LIGHT",
