@@ -179,6 +179,7 @@ extern u8 gEffectTimedGrantFilter[2];      /* PG30: SK_TIMED_GRANT filter index 
 extern u8 gEffectMarkCell[2][MAX_ZONES_IN_ROW];    /* PG32: Mask of Dispel marked cell + 1 per backrow Spell, effect_mark_target.c */
 extern u16 gEffectMarkCardId[2][MAX_ZONES_IN_ROW]; /* PG32: the card id each backrow Spell marked */
 extern u8 gEffectZoneLockCells[2][MAX_ZONES_IN_ROW][2]; /* PG32: Ground Collapse locked cells + 1, effect_zone_lock.c */
+extern u8 gHandLevelDeltaTurn[2];          /* PG33: Cost Down hand Level reduction per fixed duelist, effect_hand_level_delta.c */
 
 #define AI_SIM_SIZE_ZONE_COUNTERS          0xA
 #define AI_SIM_SIZE_BINDINGS               0xA0
@@ -347,6 +348,7 @@ extern u8 gEffectZoneLockCells[2][MAX_ZONES_IN_ROW][2]; /* PG32: Ground Collapse
 #define AI_SIM_SIZE_MARK_CELL 0xA
 #define AI_SIM_SIZE_MARK_CARD_ID 0x14
 #define AI_SIM_SIZE_ZONE_LOCK_CELLS 0x14
+#define AI_SIM_SIZE_HAND_LEVEL_DELTA_TURN 0x2
 
 static u8 *AiSimEffectBackupOut(u8 *cursor, const void *table, u32 size)
 {
@@ -539,6 +541,7 @@ void AiSimEffectBackup_Save(void)
   b = AiSimEffectBackupOut(b, gEffectMarkCell, AI_SIM_SIZE_MARK_CELL);
   b = AiSimEffectBackupOut(b, gEffectMarkCardId, AI_SIM_SIZE_MARK_CARD_ID);
   b = AiSimEffectBackupOut(b, gEffectZoneLockCells, AI_SIM_SIZE_ZONE_LOCK_CELLS);
+  b = AiSimEffectBackupOut(b, gHandLevelDeltaTurn, AI_SIM_SIZE_HAND_LEVEL_DELTA_TURN);
 }
 
 void AiSimEffectBackup_Restore(void)
@@ -712,4 +715,5 @@ void AiSimEffectBackup_Restore(void)
   b = AiSimEffectBackupIn(b, gEffectMarkCell, AI_SIM_SIZE_MARK_CELL);
   b = AiSimEffectBackupIn(b, gEffectMarkCardId, AI_SIM_SIZE_MARK_CARD_ID);
   b = AiSimEffectBackupIn(b, gEffectZoneLockCells, AI_SIM_SIZE_ZONE_LOCK_CELLS);
+  b = AiSimEffectBackupIn(b, gHandLevelDeltaTurn, AI_SIM_SIZE_HAND_LEVEL_DELTA_TURN);
 }

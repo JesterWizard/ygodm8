@@ -13,7 +13,7 @@
 #include "effect_trap_window.h"
 #include "cyber_barrier_dragon.h"
 #include "elemental_hero_core.h"
-#include "cats_ear_tribe.h"
+#include "effect_opp_battler_atk.h"
 #include "spirit_ryu.h"
 #include "embodiment_of_apophis.h"
 #include "the_tripper_mercury.h"
@@ -230,7 +230,7 @@ static void AiAttackDirect(struct DuelCard *attacker) {
   TrapWindow_RunAttackPassThrough();
   EffectEvent_EmitAttackDeclared(NULL);
   TryApplyElementalHeroCoreAtkDouble();
-  TryApplyCatsEarTribeToPendingAction();
+  TryApplyOppBattlerOriginalAtk200ToPendingAction();
   TryApplySpiritRyuToPendingAction();
   HandleAtkAndLifePointsAction();
   DebugRuleset_MarkAttackUsed();
@@ -289,7 +289,7 @@ static void AiAttackMonster(struct DuelCard *attacker, struct DuelCard *defender
   TrapWindow_RunAttackPassThrough();
   EffectEvent_EmitAttackDeclared(defender);
   TryApplyElementalHeroCoreAtkDouble();
-  TryApplyCatsEarTribeToPendingAction();
+  TryApplyOppBattlerOriginalAtk200ToPendingAction();
   TryApplySpiritRyuToPendingAction();
   HandleAtkAndLifePointsAction();
   if (defender->id != CARD_NONE)

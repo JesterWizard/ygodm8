@@ -13816,7 +13816,7 @@
         "pages": "Discard 1 card; for the rest of this turn, reduce the Levels of all monsters in your hand by 2 (even after they are Summoned)."
       },
       "effect_texts": {
-        "popup_1": "All monsters in your hand are reduced by 2 levels until end of turn."
+        "popup_1": "Discard 1 card; for the rest of this turn, reduce the Levels of all monsters in your hand by 2 (even after they are Summoned)."
       },
       "big_art": "src_custom/assets/cards/80x80/cost_down.huff",
       "big_palette": "src_custom/assets/cards/80x80/cost_down.gbapal",
@@ -14084,7 +14084,7 @@
         "pages": "The original ATK of your opponent's monster(s) that battles with this card during his/her turn becomes 200 points during the Damage Step."
       },
       "effect_texts": {
-        "popup_1": "Any monster that battles this card has its original ATK set to 200."
+        "popup_1": "The original ATK of your opponent's monster(s) that battles with this card during his/her turn becomes 200 points during the Damage Step."
       }
     },
     {

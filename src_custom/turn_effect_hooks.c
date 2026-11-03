@@ -1,6 +1,6 @@
 #include "global.h"
 #include "configs/runtime.h"
-#include "cost_down.h"
+#include "effect_hand_level_delta.h"
 #include "riryoku.h"
 #include "effect_skeleton.h"
 #include "effect_stat_delta.h"
@@ -375,7 +375,7 @@ void TryActivatingTurnEffects__Replacement(void) {
   ResetTheGrandJupiterEndPhaseFlags();
   Yubel_ClearTurnState();
   MorphtronicLantron_ClearTurnState();
-  ClearCostDown();
+  HandLevelDelta_ClearTurn();
   ResetUltimateOfferingTurnState();
   CourtOfJustice_ResetTurnState();
   ResetExecutorMakyuraTurnState();

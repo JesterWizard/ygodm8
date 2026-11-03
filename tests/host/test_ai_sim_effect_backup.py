@@ -187,6 +187,7 @@ EXPECTED_TABLES = [
     ("gEffectMarkCell", "AI_SIM_SIZE_MARK_CELL", "gEffectMarkCell"),
     ("gEffectMarkCardId", "AI_SIM_SIZE_MARK_CARD_ID", "gEffectMarkCardId"),
     ("gEffectZoneLockCells", "AI_SIM_SIZE_ZONE_LOCK_CELLS", "gEffectZoneLockCells"),
+    ("gHandLevelDeltaTurn", "AI_SIM_SIZE_HAND_LEVEL_DELTA_TURN", "gHandLevelDeltaTurn"),  # PG33 (Cost Down)
 ]
 
 CALL_RE = re.compile(r"b = AiSimEffectBackup(Out|In)\(b, (&?\w+), (\w+)\);")
@@ -272,7 +273,7 @@ class AiSimEffectBackupTests(unittest.TestCase):
 
     def test_buffer_size_is_sum_of_table_sizes(self):
         total = sum(self.ram_sizes[ram_name] for _, _, ram_name in EXPECTED_TABLES)
-        self.assertEqual(total, 1416)  # PG32: 0x588
+        self.assertEqual(total, 1418)  # PG33: 0x58A (PG32 was 1416 = 0x588)
         self.assertEqual(self.header_sizes["AI_SIM_EFFECT_BACKUP_BYTES"], total)
         self.assertEqual(self.ram_consts["AI_SIM_EFFECT_BACKUP_BYTES"], total)
         self.assertEqual(self.ram_sizes["gAiSimEffectBackup"], total)

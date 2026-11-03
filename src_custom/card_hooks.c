@@ -2,7 +2,7 @@
 #include "common-chax.h"
 #include "configs/runtime.h"
 #include "player_decks.h"
-#include "cost_down.h"
+#include "effect_hand_level_delta.h"
 #include "a_legendary_ocean.h"
 #include "amazoness_village.h"
 #include "ancient_gear_castle.h"
@@ -559,8 +559,8 @@ void ApplyCardInfoBarLevelOverrides(u16 cardId)
     return;
 
   if (gDuelCursor.currentY == PLAYER_HAND
-      && ShouldApplyCostDownForHandSlot(gDuelCursor.currentX, cardId))
-    gCardInfo.level = GetCostDownAdjustedLevel(cardId, gCardInfo.level);
+      && ShouldApplyHandLevelDeltaForHandSlot(gDuelCursor.currentX, cardId))
+    gCardInfo.level = GetHandLevelDeltaAdjustedLevel(cardId, gCardInfo.level);
 
   gCardInfo.level = GetLegendaryOceanAdjustedLevel(cardId, gCardInfo.level);
 }
@@ -764,8 +764,8 @@ void SetFinalStat__Replacement(struct StatMod *ptr) {
   }
 
   if (gDuelCursor.currentY == PLAYER_HAND
-      && ShouldApplyCostDownForHandSlot(gDuelCursor.currentX, gCardInfo.id))
-    gCardInfo.level = GetCostDownAdjustedLevel(gCardInfo.id, gCardInfo.level);
+      && ShouldApplyHandLevelDeltaForHandSlot(gDuelCursor.currentX, gCardInfo.id))
+    gCardInfo.level = GetHandLevelDeltaAdjustedLevel(gCardInfo.id, gCardInfo.level);
 
   if (CardUsesMonsterCombatStats(gCardInfo.id))
     gCardInfo.level = GetLegendaryOceanAdjustedLevel(gCardInfo.id, gCardInfo.level);

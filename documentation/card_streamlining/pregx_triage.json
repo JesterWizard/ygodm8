@@ -145,11 +145,11 @@
   },
   {
     "const": "CATS_EAR_TRIBE",
-    "status": "BLOCKED",
-    "batch": null,
-    "commit": null,
-    "missing": "TRIG_ON_DAMAGE_CALC + SET_BATTLE_ATK: no damage-step trigger, and no step sets a battling monster's ATK to a fixed value during the Damage Step.",
-    "deviation": null
+    "status": "CONVERTED",
+    "batch": "PG33",
+    "commit": "PG33",
+    "missing": null,
+    "deviation": "RULE OPP_BATTLER_ORIGINAL_ATK_200 (bit 34). Narrower than legacy: the approved text says 'during his/her turn', so the 200 applies only in the opponent's turn; legacy (battle_effects/cats_ear_tribe.c) applied it in either turn. Stages and the field modifier apply on top, as in legacy."
   },
   {
     "const": "CHAOS_COMMAND_MAGICIAN",
@@ -1001,11 +1001,11 @@
   },
   {
     "const": "COST_DOWN",
-    "status": "BLOCKED",
-    "batch": null,
-    "commit": null,
-    "missing": "UNTIL_NEXT_TURN_LEVEL_HAND: there is no Level-change op for monsters in hand and no until-start-of-next-turn duration.",
-    "deviation": null
+    "status": "CONVERTED",
+    "batch": "PG33",
+    "commit": "PG33",
+    "missing": null,
+    "deviation": "Partial. SK_LEVEL_DELTA_HAND_TURN covers the hand only, the legacy scope (Tribute count, hand Level, Necroshade, Kaiser Sea Horse). The approved text's 'even after they are Summoned' is not done: a monster Summoned from the hand keeps its Level (no single Level reader exists). The Discard 1 card cost, missing in legacy, is added as a SK_DISCARD step after the hand gate."
   },
   {
     "const": "CREATURE_SWAP",
@@ -1737,10 +1737,10 @@
   },
   {
     "const": "RIVALRY_OF_WARLORDS",
-    "status": "BLOCKED",
+    "status": "DEFERRED",
     "batch": null,
     "commit": null,
-    "missing": "RIVALRY_ONE_TYPE_LOCK: no continuous rule that keeps one monster Type per row and sends the rest to the Graveyard; RULE flags are fixed and filters have no type_not key.",
+    "missing": "Legacy auto-flip has no skeleton trigger. (1) A Set Rivalry turns face-up by itself when a monster row holds two Types (TryFlipRivalryForMonsterRow on EFFECT_EVENT_ON_FIELD_CHANGE, effect_events.c); no trigger for a field change exists, so a Set Rivalry would stay Set. (2) The legacy enforcement is not a refusal: Duel_EnforceSingleMonsterTypeOnFixedRow sends the other-Type monsters of each row to the Graveyard, keeping the Type of that row's leftmost monster (no player choice). A refusal at summon is a different behaviour, and the AI side is not covered. Legacy kept (trap_effects/rivalry_of_warlords.c, duel_helpers.c).",
     "deviation": null
   },
   {
@@ -1835,10 +1835,10 @@
   },
   {
     "const": "WORLD_SUPPRESSION",
-    "status": "BLOCKED",
+    "status": "DEFERRED",
     "batch": null,
     "commit": null,
-    "missing": "SPELL_SUBTYPE_FILTER: no Field Spell filter on TRAP_ON_OPP_SPELL or TRAP_ON_ANY_SPELL (no subtype filter key, and event_filter is not accepted on these triggers), so SK_NEGATE would hit any Spell.",
+    "missing": "Legacy is not expressible yet. (1) Turn-long block: IsWorldSuppressionNegatingFieldSpell (spell_effect_hooks.c, field_spell_effect_hooks.c) negates every later Field Spell activation of the turn until ClearNegation at the turn boundary; SK_NEGATE on the Trap would only stop this one. Needs a NO_FIELD_SPELL timed rule and reader (SK_TIMED_LOCK takes NO_SPELLS / NO_TRAPS only). (2) RevertCustomFieldToArena: the face-up Field Spell is reverted to Arena; no skeleton op. (3) Continuous Field Spell effects are suppressed while the flag is up (effect_skeleton_triggers.c). The earlier SPELL_SUBTYPE_FILTER reason is stale: event_filter spell_kind FIELD exists since PG29/PG31. Legacy kept (trap_effects/world_suppression.c).",
     "deviation": null
   }
 ]

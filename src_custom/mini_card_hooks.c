@@ -9,7 +9,7 @@
 #include "duel_opponent_hand_scroll.h"
 #include "six_card_hand.h"
 #include "wave_motion_cannon.h"
-#include "cost_down.h"
+#include "effect_hand_level_delta.h"
 #include "tribute.h"
 #include "duel_helpers.h"
 
@@ -238,11 +238,11 @@ static int GetMiniCardTributeCount(u16 cardId)
     }
   }
 
-  if (!gCostDownActive)
+  if (!HandLevelDelta_IsActive())
     return GetNumRequiredTributesWithCostDown(cardId);
 
   for (i = 0; i < MAX_ZONES_IN_ROW; i++) {
-    if (ShouldApplyCostDownForHandSlot(i, cardId))
+    if (ShouldApplyHandLevelDeltaForHandSlot(i, cardId))
       return GetNumRequiredTributesForHandSlot(i, cardId);
   }
 

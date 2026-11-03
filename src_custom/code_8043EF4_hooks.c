@@ -47,7 +47,7 @@
 #include "harpies_pet_baby_dragon.h"
 #include "blowback_dragon.h"
 #include "cyber_laser_dragon.h"
-#include "cats_ear_tribe.h"
+#include "effect_opp_battler_atk.h"
 #include "spirit_ryu.h"
 #include "graveyard_effects.h"
 #include "the_unhappy_maiden.h"
@@ -1612,7 +1612,7 @@ void sub_8044570__Replacement(void)
       EffectEvent_EmitAttackDeclared(NULL);
       TryApplyElementalHeroCoreAtkDouble();
       TryApplyElementalHeroCoreAtkDouble();
-      TryApplyCatsEarTribeToPendingAction();
+      TryApplyOppBattlerOriginalAtk200ToPendingAction();
       TryApplySpiritRyuToPendingAction();
       HandleAtkAndLifePointsAction();
       DebugRuleset_MarkAttackUsed();
@@ -1740,7 +1740,7 @@ void TryAttackWithMonster__Replacement(void)
       TrapWindow_RunAttackPassThrough();
       EffectEvent_EmitAttackDeclared(gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]);
       TryApplyElementalHeroCoreAtkDouble();
-      TryApplyCatsEarTribeToPendingAction();
+      TryApplyOppBattlerOriginalAtk200ToPendingAction();
       TryApplySpiritRyuToPendingAction();
       HandleAtkAndLifePointsAction();
       if (gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]->id != CARD_NONE) {

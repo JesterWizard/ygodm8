@@ -41,7 +41,6 @@ extern void EffectCONTACT(void);
 extern void EffectCONTACT_GATE(void);
 extern void EffectCONTINUOUS_DESTRUCTION_PUNCH(void);
 extern void EffectCONVERT_CONTACT(void);
-extern void EffectCostDown(void);
 extern void EffectCourtOfJustice(void);
 extern void EffectCreatureSwap(void);
 extern void EffectCyberneticFusionSupport(void);

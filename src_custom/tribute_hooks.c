@@ -4,7 +4,7 @@
 #include "constants/card_ids.h"
 #include "mask_of_restrict.h"
 #include "soul_exchange.h"
-#include "cost_down.h"
+#include "effect_hand_level_delta.h"
 #include "a_legendary_ocean.h"
 #include "divine_sanctuary.h"
 #include "debug_ruleset.h"
@@ -130,8 +130,8 @@ static int GetBaseRequiredTributes(u16 cardId)
   if (cardId == THE_TYRANT_NEPTUNE)
     return 1;
 
-  if (ShouldApplyCostDownLevelForTribute(cardId))
-    gCardInfo.level = GetCostDownAdjustedLevel(cardId, gCardInfo.level);
+  if (ShouldApplyHandLevelDeltaForTribute(cardId))
+    gCardInfo.level = GetHandLevelDeltaAdjustedLevel(cardId, gCardInfo.level);
 
   gCardInfo.level = GetLegendaryOceanAdjustedLevel(cardId, gCardInfo.level);
 
@@ -184,8 +184,8 @@ int GetNumRequiredTributesForHandSlot(u8 handSlot, u16 cardId)
   if (cardId == THE_TYRANT_NEPTUNE)
     return 1;
 
-  if (ShouldApplyCostDownForHandSlot(handSlot, cardId))
-    gCardInfo.level = GetCostDownAdjustedLevel(cardId, gCardInfo.level);
+  if (ShouldApplyHandLevelDeltaForHandSlot(handSlot, cardId))
+    gCardInfo.level = GetHandLevelDeltaAdjustedLevel(cardId, gCardInfo.level);
 
   gCardInfo.level = GetLegendaryOceanAdjustedLevel(cardId, gCardInfo.level);
 
@@ -292,7 +292,7 @@ int GetMonsterNumRequiredTributesForHandSlot(u8 handSlot, u16 cardId)
   if (GetTypeGroup(cardId) != TYPE_GROUP_MONSTER)
     return 0;
 
-  if (gCostDownActive && ShouldApplyCostDownForHandSlot(handSlot, cardId))
+  if (HandLevelDelta_IsActive() && ShouldApplyHandLevelDeltaForHandSlot(handSlot, cardId))
     requiredTributes = GetNumRequiredTributesForHandSlot(handSlot, cardId);
   else
     requiredTributes = GetNumRequiredTributesWithCostDown(cardId);

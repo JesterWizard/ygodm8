@@ -46,10 +46,9 @@ _kernel_malloc_ewram_array gRemovedFromPlay, 0xA0
 
 @ -- Hand modifiers & board stat overlays --------------------------------------
 
-@ Active while Cost Down reduces monster levels in the active duelist's hand.
-_kernel_malloc_ewram gCostDownActive, 1
-@ DUEL_PLAYER or DUEL_OPPONENT; set when Cost Down resolves.
-_kernel_malloc_ewram gCostDownTargetDuelist, 1
+@ PG33 Cost Down (SK_LEVEL_DELTA_HAND_TURN, effect_hand_level_delta.c): the Level reduction of each fixed duelist's hand for
+@ this turn, [0] DUEL_PLAYER, [1] DUEL_OPPONENT; 0 = none. Set when Cost Down resolves, cleared at every turn boundary. AI-backed.
+_kernel_malloc_ewram_array gHandLevelDeltaTurn, 2
 
 @ Active Mage Power / United We Stand equip links (5 slots x 16 bytes).
 _kernel_malloc_ewram_array gDynamicEquipLinks, 0x50
@@ -1075,7 +1074,8 @@ _kernel_malloc_ewram_array gEffectBattleKillCardIds, 4
 @   then the PG28 Vampire Baby kills: gEffectBattleKillCardIds 4,
 @   then the PG30 timed grants (effect_timed_grants.c): gEffectTimedGrantRules 0x10, gEffectTimedGrantFilter 0x2.
 @   then the PG32 marks (effect_mark_target.c): gEffectMarkCell 0xA, gEffectMarkCardId 0x14,
-@   then the PG32 zone locks (effect_zone_lock.c): gEffectZoneLockCells 0x14.
-@ Total 0x588 = 1416 bytes (PG32: the Coffin Seller leave mask (2 bytes) is removed with its legacy trap; the Mask of Dispel marks (0x1E bytes) and the Ground Collapse locks (0x14 bytes) are added); the module asserts each size against these constants (tests/host).
-.set AI_SIM_EFFECT_BACKUP_BYTES, 0x588
+@   then the PG32 zone locks (effect_zone_lock.c): gEffectZoneLockCells 0x14,
+@   then the PG33 hand Level reductions (effect_hand_level_delta.c): gHandLevelDeltaTurn 0x2.
+@ Total 0x58A = 1418 bytes (PG32: the Coffin Seller leave mask (2 bytes) is removed with its legacy trap; the Mask of Dispel marks (0x1E bytes) and the Ground Collapse locks (0x14 bytes) are added; PG33: the Cost Down reductions (2 bytes) replace the two legacy Cost Down bytes, which were not backed up, and add 2 backed bytes); the module asserts each size against these constants (tests/host).
+.set AI_SIM_EFFECT_BACKUP_BYTES, 0x58A
 _kernel_malloc_ewram_array gAiSimEffectBackup, AI_SIM_EFFECT_BACKUP_BYTES

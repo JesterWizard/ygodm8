@@ -361,3 +361,6 @@ static const u8 sShot_Title_PG32AiGroundCollapse[] APPEND_RODATA = "PG32 AI face
 static const u8 sShot_Title_PG32AiMask[] APPEND_RODATA = "PG32 AI face-up Mask of Dispel: the AI turn ends";
 static const u8 sShot_Title_PG32MakyuraCoffin[] APPEND_RODATA = "PG32 Makyura: the Coffin Seller is played face-up; the AI takes 300";
 static const u8 sShot_Title_PG32MakyuraCoffinControl[] APPEND_RODATA = "PG32 control: Makyura and Dark Hole, no Coffin Seller";
+
+static const u8 sShot_Title_PG33CatsEarAiTurn[] APPEND_RODATA = "PG33 Cat's Ear Tribe: the AI's turn, Blue-Eyes vs Cat's Ear Tribe";
+static const u8 sShot_Title_PG33CostDown[] APPEND_RODATA = "PG33 Cost Down: Level 6 monster needs no Tribute";

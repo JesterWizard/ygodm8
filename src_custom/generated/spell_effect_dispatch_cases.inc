@@ -125,9 +125,6 @@
     case CONVERT_CONTACT:
       EffectCONVERT_CONTACT();
       return;
-    case COST_DOWN:
-      EffectCostDown();
-      return;
     case COURT_OF_JUSTICE:
       EffectCourtOfJustice();
       return;

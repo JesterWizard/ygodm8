@@ -1,7 +1,7 @@
 #include "global.h"
 #include "constants/card_ids.h"
 #include "constants/card_enums.h"
-#include "cost_down.h"
+#include "effect_hand_level_delta.h"
 #include "duel_helpers.h"
 #include "summon_tribute.h"
 #include "tribute.h"

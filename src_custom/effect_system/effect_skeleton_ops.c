@@ -20,6 +20,7 @@
 #include "effect_scripts.h"
 #include "effect_skeleton.h"
 #include "effect_atk_def_swap.h"
+#include "effect_hand_level_delta.h"
 #include "field_barrier.h"
 #include "expanded_card_hand.h"
 #include "aroma_jar.h"
@@ -2012,6 +2013,20 @@ static enum DuelActionResult SetLpOp(const struct EffectScriptStep *step, const 
       over = TRUE;
   }
   return over ? DUEL_ACTION_DUEL_OVER : DUEL_ACTION_OK;
+}
+
+/* PG33 SK_LEVEL_DELTA_HAND_TURN (Cost Down): the controller's hand Levels drop by a2 until the turn boundary. The state is per fixed
+ * duelist (effect_hand_level_delta.c); the same reduction applies to the Tribute count, the hand Level and Necroshade. */
+static enum DuelActionResult LevelDeltaHandTurnOp(const struct EffectScriptStep *step, const struct EffectRunCtx *run)
+{
+  u8 duelist;
+
+  if (step->a0 != EFFECT_WHO_SELF || step->a2 == 0 || step->s0 != 0)
+    return DUEL_ACTION_INVALID;
+
+  duelist = WhoDuelistAt(EFFECT_WHO_SELF, 0, run->controller);
+  HandLevelDelta_SetForDuelist(FixedOf(duelist), step->a2);
+  return DUEL_ACTION_OK;
 }
 
 /* ---- stages ------------------------------------------------------------------------- */
@@ -4254,6 +4269,9 @@ u8 EffectSkeleton_StepHasTargetAfter(const struct EffectScriptStep *step, const 
 
     return EffectZoneLock_CollectEmptyMonsterZones(empties) >= 2;
   }
+  case EFFECT_SCRIPT_SK_LEVEL_DELTA_HAND_TURN:
+    /* PG33 (Cost Down): always runs; the gate is the spell's SK_REQUIRE. */
+    return TRUE;
   case EFFECT_SCRIPT_SK_NOTE_BATTLE_KILL:
     /* PG28 (Vampire Baby): the event's param is the battle-destroyed monster (the loser's card id). */
     return run->eventParam != CARD_NONE;
@@ -4871,6 +4889,9 @@ u8 EffectSkeleton_IsSkeletonOp(u8 op)
   /* PG32 (Ground Collapse). */
   if (op == EFFECT_SCRIPT_SK_LOCK_ZONES)
     return TRUE;
+  /* PG33 (Cost Down). */
+  if (op == EFFECT_SCRIPT_SK_LEVEL_DELTA_HAND_TURN)
+    return TRUE;
   /* PG29 (appended after SK_NOTE_BATTLE_KILL). */
   if (op == EFFECT_SCRIPT_SK_DECK_TO_TOP || op == EFFECT_SCRIPT_SK_SWAP_ATK_DEF)
     return TRUE;
@@ -5100,6 +5121,8 @@ static enum DuelActionResult RunStepBody(const struct EffectScriptStep *step, co
     return MarkTargetOp(step, run, askPlayer);
   case EFFECT_SCRIPT_SK_LOCK_ZONES:
     return LockZonesOp(step, run, askPlayer);
+  case EFFECT_SCRIPT_SK_LEVEL_DELTA_HAND_TURN:
+    return LevelDeltaHandTurnOp(step, run);
   case EFFECT_SCRIPT_SK_TAKE_CONTROL:
     return TakeControlOp(step, run, askPlayer);
   case EFFECT_SCRIPT_SK_SWAP_CONTROL:

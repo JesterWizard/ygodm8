@@ -7464,7 +7464,7 @@
     }
   ],
   "progress": {
-    "updated": "2026-11-02",
+    "updated": "2026-11-03",
     "built": [
       {
         "block": "TRAP_MANUAL_ACTIVATE",
@@ -8273,6 +8273,20 @@
           "COFFIN_SELLER"
         ],
         "note": "PG32 (the PG30 built block, now used): TRAP_ON_CARD_SENT_TO_GY with to_opp_gy: the copy's opponent's Graveyard only (EFFECT_EVENT_SENT_TO_OPP_GY_ROW), with event_filter card_kind MONSTER."
+      },
+      {
+        "block": "RULE OPP_BATTLER_ORIGINAL_ATK_200",
+        "commit": "PG33",
+        "cards_converted": [
+          "CATS_EAR_TRIBE"
+        ]
+      },
+      {
+        "block": "SK_LEVEL_DELTA_HAND_TURN",
+        "commit": "PG33",
+        "cards_converted": [
+          "COST_DOWN"
+        ]
       }
     ],
     "converted": [
@@ -8629,6 +8643,24 @@
         "WEAPON_CHANGE"
       ],
       "note": "PG29; effect_atk_def_swap.c, card_hooks.c stat pipeline"
+    },
+    {
+      "block": "RULE OPP_BATTLER_ORIGINAL_ATK_200",
+      "batch": "PG33",
+      "encoding": "RULE flag EFFECT_RULE_OPP_BATTLER_ORIGINAL_ATK_200 (bit 34, a #define; a self zone flag, no grant or bind): while the monster is face-up and the battle is in the opponent's turn, the opposing battle monster's ATK is 200 base plus stages and the field modifier (TryApplyOppBattlerOriginalAtk200ToPendingAction, effect_opp_battler_atk.c, read through Effect_ZoneHasRule)",
+      "cards": [
+        "CATS_EAR_TRIBE"
+      ],
+      "note": "PG33; the opponent's turn only (approved text); legacy battle_effects/cats_ear_tribe.c removed"
+    },
+    {
+      "block": "SK_LEVEL_DELTA_HAND_TURN",
+      "batch": "PG33",
+      "encoding": "op SK_LEVEL_DELTA_HAND_TURN (EFFECT_SCRIPT_SK_LEVEL_DELTA_HAND_TURN, appended after SK_LOCK_ZONES), ACTIVATE SPELL only: who SELF, amount -1..-9 (a2 = the magnitude); the controller's hand Levels drop for the rest of the turn (gHandLevelDeltaTurn per fixed duelist, AI-backed, effect_hand_level_delta.c, cleared at the turn boundary). Partial: the Level of a Summoned monster is not reduced",
+      "cards": [
+        "COST_DOWN"
+      ],
+      "note": "PG33; legacy spell_effects/cost_down.c and include/cost_down.h removed; Tribute count, hand Level and Necroshade read the new state"
     }
   ]
 }

@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `781` effects
+- `780` effects
 
 ## Tally
 
@@ -27,7 +27,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `spell_effects` | `Chain Energy` | `src_custom/spell_effects/chain_energy.c` |
 | `spell_effects` | `Pyramid of Light` | `src_custom/spell_effects/pyramid_of_light.c` |
 | `spell_effects` | `Soul Exchange` | `src_custom/spell_effects/soul_exchange.c` |
-| `spell_effects` | `Cost Down` | `src_custom/spell_effects/cost_down.c` |
 | `spell_effects` | `Goblin Thief` | `src_custom/spell_effects/goblin_thief.c` |
 | `spell_effects` | `Meteor of Destruction` | `src_custom/spell_effects/meteor_of_destruction.c` |
 | `spell_effects` | `Toll` | `src_custom/spell_effects/toll.c` |

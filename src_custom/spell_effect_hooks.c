@@ -3,7 +3,6 @@
 #include "configs/runtime.h"
 #include "constants/card_ids.h"
 #include "constants/spell_effects.h"
-#include "cost_down.h"
 #include "custom_field_spell.h"
 #include "spell_effects.h"
 #include "imperial_order.h"

@@ -13,7 +13,7 @@
 #include "cyber_barrier_dragon.h"
 #include "elemental_hero_core.h"
 #include "elemental_hero_ice_edge.h"
-#include "cats_ear_tribe.h"
+#include "effect_opp_battler_atk.h"
 #include "spirit_ryu.h"
 #include "graveyard_effects.h"
 #include "tyrant_wing.h"
@@ -170,7 +170,7 @@ void TryResumeInterruptedAttackAfterDrainingShield(void)
 
   TrapWindow_RunAttackPassThrough();
   TryApplyElementalHeroCoreAtkDouble();
-  TryApplyCatsEarTribeToPendingAction();
+  TryApplyOppBattlerOriginalAtk200ToPendingAction();
   TryApplySpiritRyuToPendingAction();
   HandleAtkAndLifePointsAction();
   DebugRuleset_MarkAttackUsed();

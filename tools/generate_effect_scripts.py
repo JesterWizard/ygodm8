@@ -135,6 +135,7 @@ OP_ENUM = {
     "SK_SWAP_DECK_GRAVEYARD": "EFFECT_SCRIPT_SK_SWAP_DECK_GRAVEYARD",
     "SK_MARK_TARGET": "EFFECT_SCRIPT_SK_MARK_TARGET",
     "SK_LOCK_ZONES": "EFFECT_SCRIPT_SK_LOCK_ZONES",
+    "SK_LEVEL_DELTA_HAND_TURN": "EFFECT_SCRIPT_SK_LEVEL_DELTA_HAND_TURN",
 }
 
 # Legacy ops take only these step keys; skeleton ops take the keys in SKELETON_SPECS.
@@ -512,6 +513,9 @@ SKELETON_SPECS = {
     "SK_MARK_TARGET": {"keys": {"who", "pick", "filter"}, "required": {"who", "pick", "filter"}, "filter": True},
     # PG32 (Ground Collapse, ACTIVATE): count 2 empty Main Monster Zones are locked for both players (_lock_zones_args).
     "SK_LOCK_ZONES": {"keys": {"count"}, "required": {"count"}, "filter": False},
+    # PG33 (Cost Down, ACTIVATE SPELL): the controller's hand Levels drop by the amount (1..9) for the rest of the turn
+    # (_level_delta_args; effect_hand_level_delta.c). who SELF only.
+    "SK_LEVEL_DELTA_HAND_TURN": {"keys": {"who", "amount"}, "required": {"who", "amount"}, "filter": False},
     # Swap control of one of mine with one of theirs (encoded by _swap_control_args): mine (SELF, the owning card, or PICK, a
     # face-up monster the human picks; PICK needs pick), pick (the opponent's monster), filter (on that monster). Not in PERMANENT.
     "SK_SWAP_CONTROL": {"keys": {"mine", "pick", "filter"}, "required": {"mine"}, "filter": True},
@@ -948,8 +952,9 @@ ZONE_RULE_NAMES = ("PIERCING", "CANNOT_ATTACK", "EXTRA_ATTACK", "DIRECT_ATTACK",
                    "ATTACK_ONLY_IF_ALONE", "EXTRA_ATTACK_MONSTERS_ONLY",
                    "CANNOT_BE_ATTACKED", "MUST_BE_ATTACKED", "IMMUNE_TO_SPELLS", "IMMUNE_TO_OPP_SPELLS")
 # PG12 self-only zone flags: read by battle code on the monster's own zone. They take no grant or bind (the value is per card).
+# PG33 Cat's Ear Tribe: self only too (no grant, no bind); the battle reads it in effect_opp_battler_atk.c.
 SELF_ONLY_RULE_NAMES = ("BATTLE_IMMUNE_VS_ATK_MIN", "DOUBLE_DIRECT_BATTLE_DAMAGE", "BATTLE_DAMAGE_AS_EFFECT",
-                        "MUST_ATTACK")
+                        "MUST_ATTACK", "OPP_BATTLER_ORIGINAL_ATK_200")
 ZONE_RULE_NAMES = ZONE_RULE_NAMES + SELF_ONLY_RULE_NAMES
 # Global flags: an activation lock while the card is face-up, for any card kind (no grant, no target).
 # PG5 global rules: a face-up card on either side (monster or backrow) locks for both duelists, or for the opponent of its
@@ -2227,6 +2232,24 @@ def _lock_zones_args(step: dict, card_id: str, trigger: Optional[str]) -> tuple[
     return WHO_ENUM["BOTH"], "EFFECT_STEP_PICK", "2", "0", "0"
 
 
+def _level_delta_args(step: dict, card_id: str, trigger: Optional[str]) -> tuple[str, str, str, str, str]:
+    """PG33 SK_LEVEL_DELTA_HAND_TURN (Cost Down): an ACTIVATE entry of a Spell Card only, who SELF only, and an amount from -9 to -1.
+    a0 = SELF, a2 = the reduction (the magnitude; effect_skeleton_ops.c LevelDeltaHandTurnOp). No other keys."""
+    where = f"scripts ({card_id}) SK_LEVEL_DELTA_HAND_TURN"
+    spec = SKELETON_SPECS["SK_LEVEL_DELTA_HAND_TURN"]
+    unknown = set(step) - {"op"} - spec["keys"]
+    if unknown:
+        raise SystemExit(f"{where}: unknown keys {sorted(unknown)}")
+    if trigger != "ACTIVATE" or _card_color(card_id, where) != "SPELL_CARD":
+        raise SystemExit(f"{where}: only for a Spell Card's ACTIVATE entry, got {trigger!r}")
+    if step.get("who") != "SELF":
+        raise SystemExit(f"{where}: who must be SELF (the controller's hand), got {step.get('who')!r}")
+    amount = step.get("amount")
+    if type(amount) is not int or not (-9 <= amount <= -1):
+        raise SystemExit(f"{where}: amount must be an integer from -9 to -1, got {amount!r}")
+    return WHO_ENUM["SELF"], "0", str(-amount), "0", "0"
+
+
 def _swap_atk_def_args(step: dict, card_id: str, filters: FilterTable, trigger: Optional[str]) -> tuple[str, str, str, str, str]:
     """PG29 SK_SWAP_ATK_DEF (ON_STANDBY only): who SELF, a picked monster (a1 EFFECT_STEP_PICK, count 1), the filter, and until
     OPP_NEXT_TURN_END (the swap ends at the opponent's End Phase; the runtime's rule, no s0 value)."""
@@ -2933,6 +2956,8 @@ def _skeleton_args(step: dict, card_id: str, filters: FilterTable,
         return _mark_target_args(step, card_id, filters, trigger)
     if op == "SK_LOCK_ZONES":
         return _lock_zones_args(step, card_id, trigger)
+    if op == "SK_LEVEL_DELTA_HAND_TURN":
+        return _level_delta_args(step, card_id, trigger)
     if op == "SK_TOKEN":
         return _token_args(step, card_id, filters, trigger)
     if op == "SK_CHANGE_LP_PER_COUNT":
@@ -6505,6 +6530,9 @@ def check_skeleton_sample() -> int:
     for pg32_entry, _ in PG32_RENDER_SAMPLES:
         if pg32_entry["trigger"] != "RULE":
             text += render_scripts_table([pg32_entry], "in-memory PG32 render sample")
+    for pg33_entry, _ in PG33_RENDER_SAMPLES:
+        if pg33_entry["trigger"] != "RULE":
+            text += render_scripts_table([pg33_entry], "in-memory PG33 render sample")
     missing = [c for c in OP_ENUM.values() if c.startswith("EFFECT_SCRIPT_SK_")
                and c not in text]
     if missing:
@@ -6584,6 +6612,7 @@ def check_skeleton_sample() -> int:
     check_pg30_four_cards()
     check_pg31_four_cards()
     check_pg32_four_cards()
+    check_pg33_two_cards()
     return 0
 
 
@@ -8771,6 +8800,66 @@ def check_pg32_four_cards() -> None:
             pass
         raise SystemExit(f"PG32 {entry['cardId']} {fragment!r} was accepted; it must be rejected")
     print(f"PG32 four cards ok ({len(PG32_RENDER_SAMPLES)} renders, {len(PG32_REJECTS)} rejections)")
+
+
+# PG33 (Cat's Ear Tribe, Cost Down): the self RULE flag OPP_BATTLER_ORIGINAL_ATK_200 and SK_LEVEL_DELTA_HAND_TURN. Cost Down's
+# steps are the approved row: SK_REQUIRE hand_min 2 (one other card), SK_DISCARD 1, then the hand Level reduction of 2.
+PG33_RENDER_SAMPLES = [
+    ({"cardId": "CATS_EAR_TRIBE", "trigger": "RULE", "rules": ["OPP_BATTLER_ORIGINAL_ATK_200"]},
+     "EFFECT_RULE_OPP_BATTLER_ORIGINAL_ATK_200"),
+    (_pg25_entry(cardId="COST_DOWN", kind="SPELL", trigger="ACTIVATE",
+                 steps=[{"op": "SK_REQUIRE", "who": "SELF", "hand_min": 2},
+                        {"op": "SK_DISCARD", "who": "SELF", "count": 1, "pick": True},
+                        {"op": "SK_LEVEL_DELTA_HAND_TURN", "who": "SELF", "amount": -2}]),
+     "EFFECT_SCRIPT_SK_LEVEL_DELTA_HAND_TURN, EFFECT_WHO_SELF, 0, 2"),
+]
+PG33_REJECTS = [
+    (_pg25_entry(cardId="COST_DOWN", kind="SPELL", trigger="ON_STANDBY",
+                 steps=[{"op": "SK_LEVEL_DELTA_HAND_TURN", "who": "SELF", "amount": -2}]),
+     "only for a Spell Card's ACTIVATE entry"),
+    (_pg25_entry(cardId="COST_DOWN", kind="SPELL", trigger="ACTIVATE",
+                 steps=[{"op": "SK_LEVEL_DELTA_HAND_TURN", "who": "OPP", "amount": -2}]),
+     "who must be SELF"),
+    (_pg25_entry(cardId="COST_DOWN", kind="SPELL", trigger="ACTIVATE",
+                 steps=[{"op": "SK_LEVEL_DELTA_HAND_TURN", "who": "SELF", "amount": -10}]),
+     "amount must be an integer from -9 to -1"),
+    (_pg25_entry(cardId="COST_DOWN", kind="SPELL", trigger="ACTIVATE",
+                 steps=[{"op": "SK_LEVEL_DELTA_HAND_TURN", "who": "SELF", "amount": 2}]),
+     "amount must be an integer from -9 to -1"),
+    (_pg25_entry(cardId="COST_DOWN", kind="SPELL", trigger="ACTIVATE",
+                 steps=[{"op": "SK_LEVEL_DELTA_HAND_TURN", "who": "SELF", "amount": -2, "count": 1}]),
+     "unknown keys ['count']"),
+    ({"cardId": "CATS_EAR_TRIBE", "trigger": "RULE", "rules": ["OPP_BATTLER_ORIGINAL_ATK_200"],
+      "grant": {"who": "SELF", "filter": {"card_kind": "MONSTER"}}},
+     "not ['OPP_BATTLER_ORIGINAL_ATK_200']"),
+    ({"cardId": "COST_DOWN", "trigger": "RULE", "rules": ["OPP_BATTLER_ORIGINAL_ATK_200"]},
+     "its RULE flags are global locks"),
+    ({"cardId": "CATS_EAR_TRIBE", "trigger": "RULE", "rules": ["OPP_BATTLER_ORIGINAL_ATK_20"]},
+     "unknown rule 'OPP_BATTLER_ORIGINAL_ATK_20'"),
+]
+
+
+def check_pg33_two_cards() -> None:
+    """PG33: the Cat's Ear Tribe RULE row and the Cost Down hand Level reduction render; every rejected shape raises with its fragment."""
+    for entry, text in PG33_RENDER_SAMPLES:
+        if entry["trigger"] == "RULE":
+            rendered = "\n".join(render_rule_table([entry], {entry["cardId"]: 1}))
+        else:
+            rendered = render_scripts_table([entry], "in-memory PG33 render")
+        if text not in rendered:
+            raise SystemExit(f"PG33 {entry['cardId']} should render {text!r}")
+    for entry, fragment in PG33_REJECTS:
+        try:
+            if entry["trigger"] == "RULE":
+                render_rule_table([entry], {entry["cardId"]: 1})
+            else:
+                render_scripts_table([entry], "in-memory PG33 rejection")
+        except SystemExit as exc:
+            if fragment not in str(exc):
+                raise SystemExit(f"PG33 {entry['cardId']}: message {exc} lacks {fragment!r}")
+            continue
+        raise SystemExit(f"PG33 {entry['cardId']} {fragment!r} was accepted; it must be rejected")
+    print(f"PG33 two cards ok ({len(PG33_RENDER_SAMPLES)} renders, {len(PG33_REJECTS)} rejections)")
 
 
 def check_pg31_four_cards() -> None:

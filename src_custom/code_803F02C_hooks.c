@@ -54,7 +54,7 @@
 #include "expanded_graveyard.h"
 #include "xyz_duel.h"
 #include "removed_from_play.h"
-#include "cost_down.h"
+#include "effect_hand_level_delta.h"
 #include "custom_field_spell.h"
 #include "graveyard_effects.h"
 #include "elemental_hero_flash.h"
@@ -515,7 +515,7 @@ void InitBoard__Replacement(void) {
   ResetDynamicEquips();
   ResetTheGrandJupiterEquipState();
   ResetApophisLinks();
-  ClearCostDown();
+  HandLevelDelta_ClearTurn();
   ResetCustomFieldSpellState();
   ClearPendingSliferSummonPenalty();
   InitDuelZonePtrs(2);

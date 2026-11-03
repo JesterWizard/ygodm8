@@ -2832,6 +2832,18 @@
         "entry": "RULE",
         "note": "PG32. RULE OPP_MONSTER_CAP_BY_MINE (EFFECT_RULE_OPP_MONSTER_CAP_BY_MINE, bit 33, a #define): while the controller of this card controls at least 1 monster, the opponent cannot place or summon a monster that would make their count exceed the controller's count (Effect_OppMonsterCapAllows at the placement and summon sites, both sides). Cards already on the field are not affected."
       }
+    ],
+    "COST_DOWN": [
+      {
+        "entry": "ACTIVATE",
+        "note": "PG33 (converted from legacy spell_effects/cost_down.c). SK_REQUIRE hand_min 2 (the hand count does not exclude the activating Spell, so this is one other card while the Spell is still in the hand at the gate; not verified in the emulator, no 1-card layout), SK_DISCARD 1 (the controller picks, as the approved text says), then SK_LEVEL_DELTA_HAND_TURN amount -2: the controller's hand Levels drop by 2 until the turn boundary (gHandLevelDeltaTurn per fixed duelist, effect_hand_level_delta.c, AI-backed; cleared in TryActivatingTurnEffects and at duel start). Known partial: the Level of a monster Summoned from the hand is not reduced (the approved text's 'even after they are Summoned'); the scope is the legacy one (the hand Level in the info bar and the Tribute count, Necroshade, Kaiser Sea Horse). The discard is not a flagged cost: it runs after the activation, as the other discard Spells do."
+      }
+    ],
+    "CATS_EAR_TRIBE": [
+      {
+        "entry": "RULE",
+        "note": "PG33 (converted from legacy battle_effects/cats_ear_tribe.c). RULE OPP_BATTLER_ORIGINAL_ATK_200 (EFFECT_RULE_OPP_BATTLER_ORIGINAL_ATK_200, bit 34, a zone flag, self only). While this face-up monster is on the field and the battle is in the opponent's turn, the opposing battle monster's original ATK is 200 in the damage calculation (the stage and field modifier apply on top). Read by TryApplyOppBattlerOriginalAtk200ToPendingAction (effect_opp_battler_atk.c) through Effect_ZoneHasRule and WhoseTurn. Difference from legacy: the legacy hook applied it in either turn (no turn check); the approved text says 'during his/her turn', so it now applies only in the opponent's turn."
+      }
     ]
   }
 }
