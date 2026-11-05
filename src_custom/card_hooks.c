@@ -10,7 +10,6 @@
 #include "gladiator_beast_battled.h"
 #include "cybernetic_zone.h"
 #include "double_tool_c_and_d.h"
-#include "divine_sanctuary.h"
 #include "constants/spell_effects.h"
 #include "custom_field_spell.h"
 #include "embodiment_of_apophis.h"
@@ -635,7 +634,6 @@ void ApplyFieldZoneStatsToCardInfo(struct DuelCard *zone)
   ApplyLightForceFairyStatBoostForZone(zone);
   ApplyAncientGearCastleAtkBoostForZone(zone);
   ApplyColosseumCageStatForZone(zone);
-  ApplyDivineSanctuaryFieldStatPenaltyForZone(zone);
   ApplyTheTripperMercuryOpponentAtkDrain(zone);
   ApplyEvilHeroDarkestKnightOppAtkPenalty(zone);
   ApplyTheGrandJupiterEquipAtkBonus(zone);

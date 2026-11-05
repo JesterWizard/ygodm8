@@ -726,3 +726,28 @@
 
   MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_PG44PdNoField, DUELIST_TRISTAN_092,
                            sShot_Title_PG44PdNoField, NULL, NULL, CARD_NONE)
+
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_E1DedYes, DUELIST_TRISTAN_092,
+                           sShot_Title_E1DedYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_E1DedCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_E1DedCtl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_E1DivYes, DUELIST_TRISTAN_092,
+                           sShot_Title_E1DivYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_E1DivCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_E1DivCtl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_E1VoltYes, DUELIST_TRISTAN_092,
+                           sShot_Title_E1VoltYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_E1VoltCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_E1VoltCtl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_E1GkYes, DUELIST_TRISTAN_092,
+                           sShot_Title_E1GkYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_E1GkCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_E1GkCtl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_E1HecYes, DUELIST_TRISTAN_092,
+                           sShot_Title_E1HecYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_E1HecCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_E1HecCtl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_E1HeraldYes, DUELIST_TRISTAN_092,
+                           sShot_Title_E1HeraldYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_E1HeraldCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_E1HeraldCtl, NULL, NULL, CARD_NONE)

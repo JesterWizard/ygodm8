@@ -467,3 +467,16 @@ static const u8 sShot_Title_PG44PdActYes[] APPEND_RODATA = "PG44 Pandemonium: ac
 static const u8 sShot_Title_PG44PdActCtl[] APPEND_RODATA = "PG44 Pandemonium control: Umi stays";
 
 static const u8 sShot_Title_PG44PdNoField[] APPEND_RODATA = "PG44 Pandemonium: no other Field Spell";
+
+static const u8 sShot_Title_E1DedYes[] APPEND_RODATA = "E1 Dedication: DMoC summoned";
+static const u8 sShot_Title_E1DedCtl[] APPEND_RODATA = "E1 Dedication control: no spell";
+static const u8 sShot_Title_E1DivYes[] APPEND_RODATA = "E1 Divine Sanctuary: Fairy battle damage 0";
+static const u8 sShot_Title_E1DivCtl[] APPEND_RODATA = "E1 Divine Sanctuary control: 1000 damage";
+static const u8 sShot_Title_E1VoltYes[] APPEND_RODATA = "E1 Voltic: banished HERO summoned";
+static const u8 sShot_Title_E1VoltCtl[] APPEND_RODATA = "E1 Voltic control: Kuriboh attacks";
+static const u8 sShot_Title_E1GkYes[] APPEND_RODATA = "E1 Gravekeeper's Commandant: search";
+static const u8 sShot_Title_E1GkCtl[] APPEND_RODATA = "E1 Gravekeeper's Commandant control";
+static const u8 sShot_Title_E1HecYes[] APPEND_RODATA = "E1 Hecatrice: search Valhalla";
+static const u8 sShot_Title_E1HecCtl[] APPEND_RODATA = "E1 Hecatrice control";
+static const u8 sShot_Title_E1HeraldYes[] APPEND_RODATA = "E1 Herald of Creation: add Level 7";
+static const u8 sShot_Title_E1HeraldCtl[] APPEND_RODATA = "E1 Herald of Creation control";

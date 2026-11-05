@@ -1906,7 +1906,13 @@
     {"cardId": "PANDEMONIUM", "trigger": "RULE", "rules": ["NO_ARCHFIEND_UPKEEP"]},
     {"cardId": "PANDEMONIUM", "kind": "SPELL", "trigger": "ACTIVATE", "stays_on_field": true, "steps": [{"op": "SK_DESTROY", "who": "BOTH", "zone": "SPELL_TRAP", "count": "ALL", "may_be_empty": true, "filter": {"card_kind": "SPELL", "spell_kind": "FIELD", "exclude_self": true}}, {"op": "SK_REVERT_FIELD"}]},
     {"cardId": "PANDEMONIUM", "kind": "SPELL", "trigger": "ON_ANY_SENT_TO_GY", "from": "FIELD", "cause": "EFFECT", "optional": true, "decider": "EVENT_OWNER", "event_filter": {"card_kind": "MONSTER", "name_contains": "Archfiend"}, "steps": [{"op": "SK_SEARCH", "count": 1, "filter": {"card_kind": "MONSTER", "name_contains": "Archfiend", "level_lt_last": true}}]},
-    {"cardId": "DOUBLE_SPELL", "kind": "SPELL", "trigger": "ACTIVATE", "steps": [{"op": "SK_DISCARD", "who": "SELF", "count": 1, "pick": true, "filter": {"card_kind": "SPELL"}}, {"op": "SK_COPY_SPELL_FROM_OPP_GY"}]}
+    {"cardId": "DOUBLE_SPELL", "kind": "SPELL", "trigger": "ACTIVATE", "steps": [{"op": "SK_DISCARD", "who": "SELF", "count": 1, "pick": true, "filter": {"card_kind": "SPELL"}}, {"op": "SK_COPY_SPELL_FROM_OPP_GY"}]},
+    {"cardId": "DEDICATION_THROUGH_LIGHT_AND_DARKNESS", "kind": "SPELL", "trigger": "ACTIVATE", "steps": [{"op": "SK_TRIBUTE", "count": 1, "filter": {"card_id": "DARK_MAGICIAN"}}, {"op": "SK_SPECIAL_SUMMON", "from": ["HAND", "DECK", "GRAVEYARD"], "count": 1, "filter": {"card_id": "DARK_MAGICIAN_OF_CHAOS"}}]},
+    {"cardId": "DIVINE_SANCTUARY", "trigger": "RULE", "rules": ["BATTLE_DAMAGE_ZERO_FOR_TYPE"], "param": "FAIRY"},
+    {"cardId": "ELEMENTAL_HERO_VOLTIC", "optional": true, "trigger": "ON_BATTLE_DAMAGE", "steps": [{"op": "SK_SPECIAL_SUMMON", "from": "BANISHED", "count": 1, "filter": {"card_kind": "MONSTER", "name_contains": "Elemental HERO"}}]},
+    {"cardId": "GRAVEKEEPERS_COMMANDANT", "trigger": "HAND_IGNITION", "opt": false, "steps": [{"op": "SK_DISCARD_SELF"}, {"op": "SK_SEARCH", "count": 1, "filter": {"card_id": "NECROVALLEY"}}]},
+    {"cardId": "HECATRICE", "trigger": "HAND_IGNITION", "opt": false, "steps": [{"op": "SK_DISCARD_SELF"}, {"op": "SK_SEARCH", "count": 1, "filter": {"card_id": "VALHALLA_HALL_OF_THE_FALLEN"}}]},
+    {"cardId": "HERALD_OF_CREATION", "trigger": "IGNITION", "steps": [{"op": "SK_DISCARD", "who": "SELF", "count": 1, "pick": true}, {"op": "SK_ADD_FROM_GY", "count": 1, "pick": true, "filter": {"card_kind": "MONSTER", "level_min": 7}}]}
   ],
   "effects": [
     {"cardId": "CARD_NONE", "kind": "SPELL", "type": "CONTINUOUS", "code": "ON_DAMAGE_CALC",

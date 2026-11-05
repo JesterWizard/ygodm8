@@ -53,6 +53,7 @@ APPROVED_OPTIONAL_ROWS = (
     ("ELEMENTAL_HERO_BLAZEMAN", "ON_SUMMON"),
     ("ELEMENTAL_HERO_OCEAN", "ON_STANDBY"),
     ("ELEMENTAL_HERO_SUNRISE", "ON_SUMMON"),
+    ("ELEMENTAL_HERO_VOLTIC", "ON_BATTLE_DAMAGE"),
     ("ELEMENTAL_HERO_WOODSMAN", "ON_STANDBY"),
     ("EVIL_HERO_DARK_GAIA", "ON_ATTACK_DECLARED"),
     ("EVIL_HERO_NEOS_LORD", "ON_SUMMON"),
@@ -120,7 +121,7 @@ class OptionalTriggerRowTests(unittest.TestCase):
 
     def test_frozen_list_is_sorted_and_unique(self):
         self.assertEqual(list(APPROVED_OPTIONAL_ROWS), sorted(set(APPROVED_OPTIONAL_ROWS)))
-        self.assertEqual(len(APPROVED_OPTIONAL_ROWS), 78)  # PG44: + Pandemonium (ON_ANY_SENT_TO_GY). PG38: + Gilasaurus (ON_SUMMON, decider OPP). PG37: + Armed Dragon LV5 and Horus LV4 (End Phase). 68 + Ghost Knight of Jackal and Goyo Guardian (PG7); + Watapon (PG18); + Spirit of the Pot of Greed (PG24); + Vampire Baby (PG28); + Weapon Change (PG29)
+        self.assertEqual(len(APPROVED_OPTIONAL_ROWS), 79)  # E1: + Elemental HERO Voltic (ON_BATTLE_DAMAGE, optional). PG44: + Pandemonium (ON_ANY_SENT_TO_GY). PG38: + Gilasaurus (ON_SUMMON, decider OPP). PG37: + Armed Dragon LV5 and Horus LV4 (End Phase). 68 + Ghost Knight of Jackal and Goyo Guardian (PG7); + Watapon (PG18); + Spirit of the Pot of Greed (PG24); + Vampire Baby (PG28); + Weapon Change (PG29)
 
     def test_optional_rows_equal_the_approved_list(self):
         self.assertEqual(_optional_pairs(self.scripts), list(APPROVED_OPTIONAL_ROWS))

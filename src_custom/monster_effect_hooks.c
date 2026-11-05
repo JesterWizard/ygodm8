@@ -596,8 +596,6 @@ unsigned char CanActivateGORZ_THE_EMISSARY_OF_DARKNESS(void);
 void ActivateGORZ_THE_EMISSARY_OF_DARKNESSEffect(void);
 unsigned char CanActivateGRAVEKEEPERS_AMBUSHER(void);
 void ActivateGRAVEKEEPERS_AMBUSHEREffect(void);
-unsigned char CanActivateGRAVEKEEPERS_COMMANDANT(void);
-void ActivateGRAVEKEEPERS_COMMANDANTEffect(void);
 unsigned char CanActivateGRAVEKEEPERS_HERATIC(void);
 void ActivateGRAVEKEEPERS_HERATICEffect(void);
 unsigned char CanActivateGRAVEKEEPERS_NOBLEMAN(void);
@@ -2491,10 +2489,6 @@ FAILED:
   }
   if (gMonEffect.id == GRAVEKEEPERS_AMBUSHER) {
     ActivateGRAVEKEEPERS_AMBUSHEREffect();
-    return;
-  }
-  if (gMonEffect.id == GRAVEKEEPERS_COMMANDANT) {
-    ActivateGRAVEKEEPERS_COMMANDANTEffect();
     return;
   }
   if (gMonEffect.id == GRAVEKEEPERS_HERATIC) {

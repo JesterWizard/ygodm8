@@ -6,7 +6,6 @@
 #include "soul_exchange.h"
 #include "effect_hand_level_delta.h"
 #include "a_legendary_ocean.h"
-#include "divine_sanctuary.h"
 #include "debug_ruleset.h"
 #include "elemental_hero_necroshade.h"
 #include "ancient_gear_castle.h"
@@ -136,8 +135,7 @@ static int GetBaseRequiredTributes(u16 cardId)
   gCardInfo.level = GetLegendaryOceanAdjustedLevel(cardId, gCardInfo.level);
 
   {
-    int required =
-        ApplyDivineSanctuaryTributeOverride(cardId, LookupRequiredTributes(gCardInfo.level));
+    int required = LookupRequiredTributes(gCardInfo.level);
 
     required = Geartown_ReduceRequiredTributes(cardId, required);
     if (AncientGearCastle_CanSubstituteTributes(cardId, required))
@@ -190,8 +188,7 @@ int GetNumRequiredTributesForHandSlot(u8 handSlot, u16 cardId)
   gCardInfo.level = GetLegendaryOceanAdjustedLevel(cardId, gCardInfo.level);
 
   {
-    int required =
-        ApplyDivineSanctuaryTributeOverride(cardId, LookupRequiredTributes(gCardInfo.level));
+    int required = LookupRequiredTributes(gCardInfo.level);
 
     required = Geartown_ReduceRequiredTributes(cardId, required);
     if (AncientGearCastle_CanSubstituteTributes(cardId, required))

@@ -270,8 +270,8 @@ class B3aRemovedWiringTests(unittest.TestCase):
         # Other cards read these ids; they must stay.
         self.assertIn("HARPIE_LADY_1", _read(ROOT / "src_custom" / "spell_effects" / "harpies_hunting_ground.c"))
         self.assertIn("AMAZONESS_TIGER", _read(ROOT / "src_custom" / "activated_effects" / "amazoness_baby_tiger.c"))
-        self.assertIn("DARK_MAGICIAN_OF_CHAOS", _read(ROOT / "src_custom" / "spell_effects" /
-                                                      "dedication_through_light_and_darkness.c"))
+        # E1: Dedication Through Light And Darkness is a skeleton row now (its legacy file is removed).
+        self.assertIn("DARK_MAGICIAN_OF_CHAOS", _read(ROOT / "tools" / "effect_scripts_manifest.json"))
         # B4 removed the Horus LV6 route (LV6 to LV8 at the End Phase); the LV4 route is a manifest row since PG37.
         self.assertIn("HORUS_THE_BLACK_FLAME_DRAGON_LV4", _read(ROOT / "tools" / "effect_scripts_manifest.json"))
         self.assertIn("gDrawPhaseNormalDrawActive", _read(RAM_MAP))

@@ -20168,7 +20168,7 @@
         "pages": "Battle damage to the controller of a Fairy monster from a battle involving that monster becomes 0."
       },
       "effect_texts": {
-        "popup_1": "Non-Fairy monsters lose 500 ATK. You can normal summon Fairy monsters with one less tribute."
+        "popup_1": "Battle damage to the controller of a Fairy monster from a battle involving that monster becomes 0."
       },
       "customFieldSpell": "CUSTOM_FIELD_SPELL_DIVINE_SANCTUARY"
     },

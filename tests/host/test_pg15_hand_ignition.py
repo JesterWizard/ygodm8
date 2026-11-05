@@ -125,7 +125,9 @@ class GeneratedTableTests(unittest.TestCase):
         match = re.search(r"static const struct EffectHandIgnitionRow sEffectHandIgnitionRows\[\][^=]*= \{(.*?)\};", registry, re.S)
         self.assertIsNotNone(match)
         # PG30: Charm of Shabti is a HAND_IGNITION entry too (its hand discard and timed grant).
-        self.assertEqual(re.findall(r"\{ (\w+) \}", match.group(1)), [CARD, "CHARM_OF_SHABTI"])
+        # E1 adds Hecatrice and Gravekeeper's Commandant (HAND_IGNITION rows).
+        self.assertEqual(re.findall(r"\{ (\w+) \}", match.group(1)),
+                         ["HECATRICE", CARD, "CHARM_OF_SHABTI", "GRAVEKEEPERS_COMMANDANT"])
         self.assertRegex(registry, r"#define EFFECT_HAND_IGNITION_ROW_COUNT \d+")
 
     def test_registry_row_uses_the_hand_ignition_code_and_the_gate(self):

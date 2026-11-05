@@ -207,6 +207,10 @@ class TestLayouts(unittest.TestCase):
             # layouts (327 and 328: Blue-Eyes on both Deck tops).
             "PG44PdSearchYes", "PG44PdSearchCtl", "PG44PdBattleYes", "PG44PdBattleCtl", "PG44DsCopy", "PG44DsCtl", "PG44PdAiDh", "PG44PdAiDhCtl",
             "PG44PdActYes", "PG44PdActCtl", "PG44PdNoField",
+            # E1 (layouts 334 to 345): Blue-Eyes Ultimate Dragon as the Deck tops, except the Commandant's Necrovalley and the
+            # Hecatrice's Valhalla (the Deck top that SK_SEARCH reads).
+            "E1DedYes", "E1DedCtl", "E1DivYes", "E1DivCtl", "E1VoltYes", "E1VoltCtl",
+            "E1GkYes", "E1GkCtl", "E1HecYes", "E1HecCtl", "E1HeraldYes", "E1HeraldCtl",
         }
         text = _read(LAYOUTS_C)
         names = []

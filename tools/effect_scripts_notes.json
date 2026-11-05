@@ -2980,6 +2980,42 @@
         "entry": "ACTIVATE",
         "note": "PG44: SK_DISCARD (SELF, pick, filter SPELL) then SK_COPY_SPELL_FROM_OPP_GY: the opponent's Graveyard Spell is placed in this Spell zone (the Double Spell goes to the Graveyard first) and ActivateSpellEffect runs it as the controller's, as the legacy did. The Double Spell's SK_DESTROY_SELF does nothing once the zone holds the copy (DestroySelfZone checks the zone's id)."
       }
+    ],
+    "DEDICATION_THROUGH_LIGHT_AND_DARKNESS": [
+      {
+        "entry": "ACTIVATE",
+        "note": "Approved: Tribute 1 Dark Magician; Special Summon 1 Dark Magician of Chaos from your hand, Deck, or Graveyard. SK_TRIBUTE (card_id DARK_MAGICIAN) then SK_SPECIAL_SUMMON from HAND, DECK, GRAVEYARD (a multi-zone list; the first zone in that order with a copy). The spell goes to the Graveyard after the steps (the generated SK_DESTROY_SELF), where the legacy destroyed it first. The legacy also needed a free monster zone before the Tribute; the skeleton frees one by the Tribute."
+      }
+    ],
+    "DIVINE_SANCTUARY": [
+      {
+        "entry": "RULE",
+        "note": "Approved (description.pages): battle damage to the controller of a Fairy monster from a battle involving it is 0. RULE BATTLE_DAMAGE_ZERO_FOR_TYPE (param FAIRY), read through ActiveFieldSpellRuleCard (effect_global_rules.c) while the custom Field Spell is active. Legacy divine_sanctuary.c applied a 500 ATK penalty to non-Fairy monsters and a one-less-Tribute override for Fairy monsters; neither is in the approved text, so both are removed (E1 decision)."
+      }
+    ],
+    "ELEMENTAL_HERO_VOLTIC": [
+      {
+        "entry": "ON_BATTLE_DAMAGE",
+        "note": "Approved: when this card inflicts battle damage to your opponent, you can target 1 of your banished Elemental HERO monsters; Special Summon that target. The skeleton takes the first match in the banished list (BANISHED has no pick), as the legacy battle_effects/elemental_hero_voltic.c did (it took the first Elemental HERO by index). The legacy summon was automatic (no prompt); the skeleton row is optional, so the player may decline."
+      }
+    ],
+    "GRAVEKEEPERS_COMMANDANT": [
+      {
+        "entry": "HAND_IGNITION",
+        "note": "Approved: you can discard this card to the Graveyard; add 1 Necrovalley from your Deck to your hand. No once-per-turn sentence, so opt false. SK_DISCARD_SELF is the cost; the hand activation path is the A press on the hand card (HAND_IGNITION), replacing TryActivateGRAVEKEEPERS_COMMANDANTFromHand."
+      }
+    ],
+    "HECATRICE": [
+      {
+        "entry": "HAND_IGNITION",
+        "note": "Approved: you can discard this card to the Graveyard; add 1 Valhalla, Hall of the Fallen from your Deck to your hand. No once-per-turn sentence, so opt false. SK_DISCARD_SELF is the cost; replaces TryActivateHecatriceFromHand. The AI now also uses it from its hand in its own turn (HAND_IGNITION AI path)."
+      }
+    ],
+    "HERALD_OF_CREATION": [
+      {
+        "entry": "IGNITION",
+        "note": "Approved: once per turn, you can discard 1 card, then target 1 Level 7 or higher monster in your Graveyard; add that target to your hand. SK_DISCARD (pick) then SK_ADD_FROM_GY (pick, level_min 7). The legacy activated_effects/herald_of_creation.c was never wired (no monster_effect_hooks case or caller), so the card had no effect before this row. The AI pick is the first match, newest first (SK_ADD_FROM_GY), not the legacy highest-ATK match."
+      }
     ]
   }
 }

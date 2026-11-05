@@ -402,4 +402,17 @@ extern const struct TimedDuelLayout sScreenshotLayout_PG44PdActCtl;
 
 extern const struct TimedDuelLayout sScreenshotLayout_PG44PdNoField;
 
+extern const struct TimedDuelLayout sScreenshotLayout_E1DedYes;
+extern const struct TimedDuelLayout sScreenshotLayout_E1DedCtl;
+extern const struct TimedDuelLayout sScreenshotLayout_E1DivYes;
+extern const struct TimedDuelLayout sScreenshotLayout_E1DivCtl;
+extern const struct TimedDuelLayout sScreenshotLayout_E1VoltYes;
+extern const struct TimedDuelLayout sScreenshotLayout_E1VoltCtl;
+extern const struct TimedDuelLayout sScreenshotLayout_E1GkYes;
+extern const struct TimedDuelLayout sScreenshotLayout_E1GkCtl;
+extern const struct TimedDuelLayout sScreenshotLayout_E1HecYes;
+extern const struct TimedDuelLayout sScreenshotLayout_E1HecCtl;
+extern const struct TimedDuelLayout sScreenshotLayout_E1HeraldYes;
+extern const struct TimedDuelLayout sScreenshotLayout_E1HeraldCtl;
+
 #endif // GUARD_DEBUG_MENU_SCREENSHOT_LAYOUTS_H

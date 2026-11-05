@@ -152,9 +152,6 @@
     case DARK_SNAKE_SYNDROME:
       EffectDarkSnakeSyndrome();
       return;
-    case DEDICATION_THROUGH_LIGHT_AND_DARKNESS:
-      EffectDEDICATION_THROUGH_LIGHT_AND_DARKNESS();
-      return;
     case DESTINY_DRAW:
       EffectDESTINY_DRAW();
       return;

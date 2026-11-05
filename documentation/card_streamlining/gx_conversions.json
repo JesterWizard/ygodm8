@@ -902,6 +902,57 @@
       "kept": "Opponent gains 3000 LP when activated at the start of their turn.",
       "dropped": [],
       "deviation": "Timing is the turn start in both the legacy code and the skeleton (the printed text has no timing)."
+    },
+    {
+      "batch": "E1",
+      "cardId": "DEDICATION_THROUGH_LIGHT_AND_DARKNESS",
+      "approved_text": "Tribute 1 Dark Magician; Special Summon 1 Dark Magician of Chaos from your hand, Deck, or Graveyard.",
+      "kept": "Tribute Dark Magician (card id); Special Summon Dark Magician of Chaos from HAND, DECK, GRAVEYARD (the first zone in that order with a copy).",
+      "dropped": [],
+      "deviation": "The spell goes to the Graveyard after the steps (generated SK_DESTROY_SELF), where the legacy destroyed it first. The legacy also needed a free monster zone before the Tribute; the skeleton frees one by the Tribute."
+    },
+    {
+      "batch": "E1",
+      "cardId": "DIVINE_SANCTUARY",
+      "approved_text": "Battle damage to the controller of a Fairy monster from a battle involving that monster becomes 0.",
+      "kept": "Battle damage to the controller of a Fairy is 0 (RULE BATTLE_DAMAGE_ZERO_FOR_TYPE, param FAIRY, read while the custom Field Spell is active).",
+      "dropped": [
+        "500 ATK penalty on non-Fairy monsters (legacy divine_sanctuary.c)",
+        "One-less-Tribute override for Fairy monsters (legacy tribute_hooks.c)"
+      ],
+      "deviation": "Follows description.pages, not the legacy popup. popup_1 changed to the approved text. The Field Spell activation file (field_spell_effects/divine_sanctuary.c) and the field lifecycle line (field_spell_effect_hooks.c) stay; the activated-zone check is inline in duel_activated_backrow.c."
+    },
+    {
+      "batch": "E1",
+      "cardId": "ELEMENTAL_HERO_VOLTIC",
+      "approved_text": "When this card inflicts battle damage to your opponent: You can target 1 of your banished Elemental HERO monsters; Special Summon that target.",
+      "kept": "Battle damage it inflicts: Special Summon the first banished Elemental HERO (SK_SPECIAL_SUMMON from BANISHED).",
+      "dropped": [],
+      "deviation": "Optional row: the player may decline (legacy summoned automatically). No pick, as the legacy (first match in list order)."
+    },
+    {
+      "batch": "E1",
+      "cardId": "GRAVEKEEPERS_COMMANDANT",
+      "approved_text": "You can discard this card to the Graveyard; add 1 Necrovalley from your Deck to your hand.",
+      "kept": "Hand activation: discard it (cost), add Necrovalley from the Deck.",
+      "dropped": [],
+      "deviation": "HAND_IGNITION (opt false, the text has no once-per-turn sentence). The legacy hook was the player's hand A press only; the AI now uses it in its own turn."
+    },
+    {
+      "batch": "E1",
+      "cardId": "HECATRICE",
+      "approved_text": "You can discard this card to the GY; add 1 Valhalla, Hall of the Fallen from your Deck to your hand.",
+      "kept": "Hand activation: discard it (cost), add Valhalla from the Deck.",
+      "dropped": [],
+      "deviation": "HAND_IGNITION (opt false). The legacy hook was the player's hand A press only; the AI now uses it in its own turn."
+    },
+    {
+      "batch": "E1",
+      "cardId": "HERALD_OF_CREATION",
+      "approved_text": "Once per turn: You can discard 1 card, then target 1 Level 7 or higher monster in your Graveyard; add that target to your hand.",
+      "kept": "Once per turn: discard 1 card (pick), then add a Level 7+ monster from the Graveyard (pick).",
+      "dropped": [],
+      "deviation": "The legacy herald_of_creation.c was never wired (no caller), so the card had no effect before. AI pick: first match, newest first (SK_ADD_FROM_GY); legacy was the highest-ATK match."
     }
   ]
 }

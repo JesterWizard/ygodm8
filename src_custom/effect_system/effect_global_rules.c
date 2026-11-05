@@ -74,6 +74,8 @@ static u16 ActiveFieldSpellRuleCard(void)
   switch (gActiveCustomFieldSpellId) {
   case CUSTOM_FIELD_SPELL_SANCTUARY_IN_THE_SKY:
     return THE_SANCTUARY_IN_THE_SKY;
+  case CUSTOM_FIELD_SPELL_DIVINE_SANCTUARY:
+    return DIVINE_SANCTUARY;
   default:
     return CARD_NONE;
   }

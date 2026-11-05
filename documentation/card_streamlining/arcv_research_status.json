@@ -549,10 +549,12 @@
     },
     {
       "cardId": "ANCIENT_GEAR_STATUE",
-      "status": "BLOCKED",
+      "status": "DEFERRED",
       "verdict": "KEEP",
       "missing": "MULTI_SOURCE_SUMMON: SK_SPECIAL_SUMMON takes one 'from' zone per step and every step must find a card, so 'from your hand or Deck' cannot be expressed.",
-      "suggested_text": "You can Tribute this card; Special Summon from your hand or Deck, 1 Ancient Gear Golem or 1 monster that mentions it, except Ancient Gear Statue, ignoring its Summoning conditions. You can only use this effect of Ancient Gear Statue once per turn."
+      "suggested_text": "You can Tribute this card; Special Summon from your hand or Deck, 1 Ancient Gear Golem or 1 monster that mentions it, except Ancient Gear Statue, ignoring its Summoning conditions. You can only use this effect of Ancient Gear Statue once per turn.",
+      "batch": "E1",
+      "deferred_reason": "Clause 1 (Special Summon this card from the hand while the opponent controls more monsters) is a hand summon of the monster itself; no skeleton trigger covers it. The legacy hand hook (code_8043EF4_hooks.c, CanSpecialSummonAncientGearStatueFromHand) must stay, so the card cannot be converted whole. Clause 2 alone would split it. Legacy kept."
     },
     {
       "cardId": "CHAOS_ANCIENT_GEAR_GIANT",

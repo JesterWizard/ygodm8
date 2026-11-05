@@ -122,10 +122,12 @@
     },
     {
       "cardId": "DEDICATION_THROUGH_LIGHT_AND_DARKNESS",
-      "status": "BLOCKED",
+      "status": "CONVERTED",
       "verdict": "KEEP",
       "missing": "SS_ANY_OF_ZONES: SK_SPECIAL_SUMMON takes one 'from' zone; three steps would summon one copy from each zone that has one, not the first match.",
-      "suggested_text": "Tribute 1 Dark Magician; Special Summon 1 Dark Magician of Chaos from your hand, Deck, or Graveyard."
+      "suggested_text": "Tribute 1 Dark Magician; Special Summon 1 Dark Magician of Chaos from your hand, Deck, or Graveyard.",
+      "batch": "E1",
+      "commit": "E1"
     },
     {
       "cardId": "ELEMENTAL_HERO_STEAM_HEALER",
@@ -297,10 +299,12 @@
     },
     {
       "cardId": "ELEMENTAL_HERO_VOLTIC",
-      "status": "BLOCKED",
+      "status": "CONVERTED",
       "verdict": "KEEP",
       "missing": "SS_FROM_BANISHED: SK_SPECIAL_SUMMON takes its source from HAND, DECK or GRAVEYARD only (checker: \"from 'BANISHED' not allowed\"). No banished-zone source.",
-      "suggested_text": "When this card inflicts battle damage to your opponent: You can target 1 of your banished Elemental HERO monsters; Special Summon that target."
+      "suggested_text": "When this card inflicts battle damage to your opponent: You can target 1 of your banished Elemental HERO monsters; Special Summon that target.",
+      "batch": "E1",
+      "commit": "E1"
     },
     {
       "cardId": "ELEMENTAL_HERO_FLASH",
@@ -521,17 +525,21 @@
     },
     {
       "cardId": "ANGELS_TEAR",
-      "status": "BLOCKED",
+      "status": "DEFERRED",
       "verdict": "KEEP",
       "missing": "SEQUENTIAL_GATE: the activate gate counts each step's targets on the board before any step runs. With exactly 4 Fairies in the GY, the banish gate and the summon gate both pass, the 4 are banished, and the summon then finds nothing. The code needs 5 in total.",
-      "suggested_text": "Banish 4 Fairy-Type monsters from your Graveyard; Special Summon 1 Fairy-Type monster from your Graveyard."
+      "suggested_text": "Banish 4 Fairy-Type monsters from your Graveyard; Special Summon 1 Fairy-Type monster from your Graveyard.",
+      "batch": "E1",
+      "deferred_reason": "SEQUENTIAL_GATE: the ACTIVATE gate counts the banish and summon targets before any step runs. With exactly 4 Fairy-Type monsters in the Graveyard the gate passes, the 4 are banished, and the summon finds nothing. The legacy needs 5 (angels_tear.c: 'need 4 banish targets plus 1 summon target'), so a conversion would behave worse. Legacy kept."
     },
     {
       "cardId": "DIVINE_SANCTUARY",
-      "status": "BLOCKED",
+      "status": "CONVERTED",
       "verdict": "SPLIT",
       "missing": "CUSTOM_FIELD_STATE: the effect depends on the custom field spell (gActiveCustomFieldSpellId), not a face-up field-row card for PERMANENT scans. A non-Fairy filter needs a types list, as with Splendid Venus.",
-      "suggested_text": "Non-Fairy monsters lose 500 ATK."
+      "suggested_text": "Non-Fairy monsters lose 500 ATK.",
+      "batch": "E1",
+      "commit": "E1"
     },
     {
       "cardId": "COURT_OF_JUSTICE",
@@ -542,10 +550,12 @@
     },
     {
       "cardId": "HECATRICE",
-      "status": "BLOCKED",
+      "status": "CONVERTED",
       "verdict": "KEEP",
       "missing": "HAND_ACTIVATED_EFFECT: skeleton monster effects are IGNITION from the field. No trigger activates from hand, and SK_SEND_SELF_TO_GY works only on a field card. (The search part, SK_SEARCH of Valhalla, is expressible.)",
-      "suggested_text": "You can discard this card to the GY; add 1 Valhalla, Hall of the Fallen from your Deck to your hand."
+      "suggested_text": "You can discard this card to the GY; add 1 Valhalla, Hall of the Fallen from your Deck to your hand.",
+      "batch": "E1",
+      "commit": "E1"
     },
     {
       "cardId": "YUBEL",
@@ -1060,10 +1070,12 @@
     },
     {
       "cardId": "HERALD_OF_CREATION",
-      "status": "BLOCKED",
+      "status": "CONVERTED",
       "verdict": "KEEP",
       "missing": "ADD_FROM_GY_PICK: SK_ADD_FROM_GY has no pick key, so the Level 7+ target cannot be chosen by the player.",
-      "suggested_text": "Once per turn: You can discard 1 card, then target 1 Level 7 or higher monster in your Graveyard; add that target to your hand."
+      "suggested_text": "Once per turn: You can discard 1 card, then target 1 Level 7 or higher monster in your Graveyard; add that target to your hand.",
+      "batch": "E1",
+      "commit": "E1"
     },
     {
       "cardId": "HOLACTIE_THE_CREATOR_OF_LIGHT",
@@ -1389,10 +1401,12 @@
     },
     {
       "cardId": "HARPIES_HUNTING_GROUND",
-      "status": "BLOCKED",
+      "status": "DEFERRED",
       "verdict": "TWO_EFFECTS",
       "missing": "FIELD_STAT_AURA: +200 ATK/DEF to all Winged Beast monsters (200 is not a stage multiple). TRIG_ANY_HARPIE_SUMMON: a trigger for a Harpie Lady or Sisters summoned by either side, where the summoner picks the target.",
-      "suggested_text": "All Winged Beast monsters gain 200 ATK/DEF. If any Harpie Lady or Harpie Lady Sisters is Normal or Special Summoned: The player who conducted the Summon targets 1 Spell/Trap on the field; that player destroys that target."
+      "suggested_text": "All Winged Beast monsters gain 200 ATK/DEF. If any Harpie Lady or Harpie Lady Sisters is Normal or Special Summoned: The player who conducted the Summon targets 1 Spell/Trap on the field; that player destroys that target.",
+      "batch": "E1",
+      "deferred_reason": "The +200 ATK/DEF aura is expressible (SK_STAT_DELTA amount is in points), but the summon clause needs a trigger for either side's Harpie Lady summon with the summoner picking the target and destroying it. That needs two summon rows (ON_MY_SUMMON and ON_OPP_SUMMON) plus the aura row, three entries (the limit is two), and SK_DESTROY has no picker key. The old manifest effects row (TRIGGER ON_SUMMON, line ~1975) and its C stay."
     },
     {
       "cardId": "HERALD_OF_PERFECTION",
@@ -2523,10 +2537,12 @@
     },
     {
       "cardId": "FOG_KING",
-      "status": "BLOCKED",
+      "status": "DEFERRED",
       "verdict": "ADD_EFFECT",
       "missing": "GLOBAL_NO_TRIBUTE_LOCK: no RULE flag or Effect_GlobalRuleLocks check for a Tribute lock (RULE globals cover NO_TRAPS and NO_SPELLS only).",
-      "suggested_text": "While this card is face-up on the field, neither player can Tribute cards."
+      "suggested_text": "While this card is face-up on the field, neither player can Tribute cards.",
+      "batch": "E1",
+      "deferred_reason": "Two clauses are missing and the legacy has neither: (1) the 0-or-1-Tribute Normal Summon procedure (a C summon procedure); (2) 'Neither player can Tribute cards': with Fog King face-up the NO_TRIBUTES RULE refuses a Tribute Summon only while its tribute count is above 0, and the field monster menu's Tribute option still tributes a monster (seen on the emulator with Fog King face-up: the Kuriboh was tributed from the field monster menu and Curse of Dragon was Summoned. The two layouts were dropped with the deferral, so that run is not kept in the repo). Legacy stub kept (activated_effects/fog_king.c)."
     },
     {
       "cardId": "GOLDEN_HOMUNCULUS",
@@ -2544,10 +2560,12 @@
     },
     {
       "cardId": "GRAVEKEEPERS_COMMANDANT",
-      "status": "BLOCKED",
+      "status": "CONVERTED",
       "verdict": "KEEP",
       "missing": "TRIG_HAND_ACTIVATE: the skeleton has no trigger for a card activated from the hand (cost is discarding the card itself).",
-      "suggested_text": "You can discard this card to the Graveyard; add 1 Necrovalley from your Deck to your hand."
+      "suggested_text": "You can discard this card to the Graveyard; add 1 Necrovalley from your Deck to your hand.",
+      "batch": "E1",
+      "commit": "E1"
     },
     {
       "cardId": "GRAVEKEEPERS_INSCRIPTION",

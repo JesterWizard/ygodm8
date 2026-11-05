@@ -486,10 +486,12 @@
     },
     {
       "cardId": "BABYCERASAURUS",
-      "status": "BLOCKED",
+      "status": "DEFERRED",
       "verdict": "KEEP",
       "missing": "DESTROY_BY_EFFECT_ONLY: ON_DESTROYED has no 'destroyed by an effect only' gate, and its battle row may also fire (effect-data-system.md Triggers table; not verified).",
-      "suggested_text": "If this card is destroyed by a card effect and sent to the Graveyard: Special Summon 1 Level 4 or lower Dinosaur-Type monster from your Deck."
+      "suggested_text": "If this card is destroyed by a card effect and sent to the Graveyard: Special Summon 1 Level 4 or lower Dinosaur-Type monster from your Deck.",
+      "batch": "E1",
+      "deferred_reason": "ON_SENT_TO_GY (from FIELD, cause EFFECT) also matches an effect Tribute (SK_TRIBUTE, SK_SEND_SELF_TO_GY send with cause EFFECT). The approved text says destroyed by a card effect, and the legacy fires only on Duel_DestroyZone (EFFECT_EVENT_ON_DESTROY). A conversion would trigger on Tributes. Legacy kept."
     },
     {
       "cardId": "CROSS_DIMENSONAL_DUEL",

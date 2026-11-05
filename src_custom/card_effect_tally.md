@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `761` effects
+- `757` effects
 
 ## Tally
 
@@ -91,7 +91,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Blowback Dragon` | `src_custom/activated_effects/blowback_dragon.c` |
 | `spell_effects` | `Diffusion Wave Motion` | `src_custom/spell_effects/diffusion_wave_motion.c` |
 | `activated_effects` | `Elemental Hero Rampart Blaster` | `src_custom/activated_effects/elemental_hero_rampart_blaster.c` |
-| `spell_effects` | `Dedication Through Light And Darkness` | `src_custom/spell_effects/dedication_through_light_and_darkness.c` |
 | `activated_effects` | `Elemental HERO Tempest` | `src_custom/activated_effects/elemental_hero_tempest.c` |
 | `activated_effects` | `Elemental Hero Wildedge` | `src_custom/activated_effects/elemental_hero_wildedge.c` |
 | `activated_effects` | `Elemental Hero Thunder Giant` | `src_custom/activated_effects/elemental_hero_thunder_giant.c` |
@@ -189,7 +188,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `spell_effects` | `Harpie Lady Phoenix Formation` | `src_custom/spell_effects/harpie_lady_phoenix_formation.c` |
 | `spell_effects` | `Hero Flash` | `src_custom/spell_effects/hero_flash.c` |
 | `spell_effects` | `Instant Fusion` | `src_custom/spell_effects/instant_fusion.c` |
-| `activated_effects` | `Herald Of Creation` | `src_custom/activated_effects/herald_of_creation.c` |
 | `activated_effects` | `Holactie The Creator Of Light` | `src_custom/activated_effects/holactie_the_creator_of_light.c` |
 | `permanent_effects` | `Light And Darkness Dragon` | `src_custom/permanent_effects/light_and_darkness_dragon.c` |
 | `activated_effects` | `Lord Of The Red` | `src_custom/activated_effects/lord_of_the_red.c` |
@@ -682,7 +680,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Fusilier Dragon The Dual Mode Beast` | `src_custom/activated_effects/fusilier_dragon_the_dual_mode_beast.c` |
 | `activated_effects` | `Gamecial The Sea Turtle Kaiju` | `src_custom/activated_effects/gamecial_the_sea_turtle_kaiju.c` |
 | `activated_effects` | `Gravekeepers Ambusher` | `src_custom/activated_effects/gravekeepers_ambusher.c` |
-| `activated_effects` | `Gravekeepers Commandant` | `src_custom/activated_effects/gravekeepers_commandant.c` |
 | `activated_effects` | `Gravekeepers Heratic` | `src_custom/activated_effects/gravekeepers_heratic.c` |
 | `spell_effects` | `Gravekeepers Inscription` | `src_custom/spell_effects/gravekeepers_inscription.c` |
 | `activated_effects` | `Gravekeepers Nobleman` | `src_custom/activated_effects/gravekeepers_nobleman.c` |
@@ -762,7 +759,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `battle_effects` | `Elemental HERO Knospe` | `src_custom/battle_effects/elemental_hero_knospe.c` |
 | `permanent_effects` | `Elemental HERO Poison Rose` | `src_custom/permanent_effects/elemental_hero_poison_rose.c` |
 | `battle_effects` | `Elemental HERO Poison Rose` | `src_custom/battle_effects/elemental_hero_poison_rose.c` |
-| `battle_effects` | `Elemental HERO Voltic` | `src_custom/battle_effects/elemental_hero_voltic.c` |
 | `permanent_effects` | `Elemental HERO Absolute Zero` | `src_custom/permanent_effects/elemental_hero_absolute_zero.c` |
 | `battle_effects` | `Elemental HERO Core` | `src_custom/battle_effects/elemental_hero_core.c` |
 | `permanent_effects` | `Elemental HERO Core` | `src_custom/permanent_effects/elemental_hero_core.c` |

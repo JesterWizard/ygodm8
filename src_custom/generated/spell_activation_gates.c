@@ -36,7 +36,6 @@ extern u8 CanActivateCONTACT_GATE(void);
 extern u8 CanActivateCONVERT_CONTACT(void);
 extern u8 CanActivateCYBERNETIC_ZONE(void);
 extern u8 CanActivateDARK_MAGIC_ATTACK(void);
-extern u8 CanActivateDedicationThroughLightAndDarkness(void);
 extern u8 CanActivateDESTINY_DRAW(void);
 extern u8 CanActivateDE_SYNCHRO(void);
 extern u8 CanActivateDOUBLE_TOOL_C_AND_D(void);
@@ -104,7 +103,6 @@ static const struct SpellActivationGateEntry sSpellActivationGates[] __attribute
   { CONVERT_CONTACT, CanActivateCONVERT_CONTACT, TRUE },
   { CYBERNETIC_ZONE, CanActivateCYBERNETIC_ZONE, TRUE },
   { DARK_MAGIC_ATTACK, CanActivateDARK_MAGIC_ATTACK, TRUE },
-  { DEDICATION_THROUGH_LIGHT_AND_DARKNESS, CanActivateDedicationThroughLightAndDarkness, TRUE },
   { DESTINY_DRAW, CanActivateDESTINY_DRAW, TRUE },
   { DE_SYNCHRO, CanActivateDE_SYNCHRO, TRUE },
   { DOUBLE_TOOL_C_AND_D, CanActivateDOUBLE_TOOL_C_AND_D, TRUE },
