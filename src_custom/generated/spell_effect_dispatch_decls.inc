@@ -19,7 +19,6 @@ extern void EffectAROMA_BLEND(void);
 extern void EffectAROMA_GARDEN(void);
 extern void EffectAROMA_GARDENING(void);
 extern void EffectATTACK_PHEROMONES(void);
-extern void EffectA_HERO_LIVES(void);
 extern void EffectBACKUP_SQUAD(void);
 extern void EffectBERSERKER_SOUL(void);
 extern void EffectBIG_EVOLUTION_PILL(void);

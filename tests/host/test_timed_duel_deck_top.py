@@ -136,6 +136,9 @@ class TestLayouts(unittest.TestCase):
         # PG6: Solemn Wishes (Pot of Greed draws KURIBOH, DARK_MAGICIAN) and Appropriate (the same two cards).
         expected = {
             "SilentSwordsmanLv5",
+            # INF8: Brave Neos search layouts (480, 481) and A Hero Lives (482 to 484) set a Deck top.
+            "INF8BraveNeosSearchYes", "INF8BraveNeosSearchCtl", "INF8AHeroLivesYes", "INF8AHeroLivesFaceUpCtl",
+            "INF8AHeroLivesSetCtl",
             # GB1: the Gladiator Beast tag-out layouts (367 to 374) set the Deck top (Blue-Eyes, then the GB to summon).
             "GB1LaqYes", "GB1LaqCtl", "GB1LaqNo", "GB1MurYes", "GB1BesYes", "GB1EqYes", "GB1AiLaq", "GB1HopCtl",
             # GB2: the Gladiator Beast layouts 375 to 386 set a Deck top (Blue-Eyes, then the card under test or the next GB).

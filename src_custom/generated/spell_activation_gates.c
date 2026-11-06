@@ -22,7 +22,6 @@ extern u8 CanActivateANCIENT_GEAR_DRILL(void);
 extern u8 CanActivateANCIENT_GEAR_FIST(void);
 extern u8 CanActivateAncientLeaf(void);
 extern u8 CanActivateANTE(void);
-extern u8 CanActivateA_HERO_LIVES(void);
 extern u8 CanActivateBERSERKER_SOUL(void);
 extern u8 CanActivateBIG_EVOLUTION_PILL(void);
 extern u8 CanActivateBOND_BETWEEN_TEACHER_AND_STUDENT(void);
@@ -84,7 +83,6 @@ static const struct SpellActivationGateEntry sSpellActivationGates[] __attribute
   { ANCIENT_GEAR_FIST, CanActivateANCIENT_GEAR_FIST, TRUE },
   { ANCIENT_LEAF, CanActivateAncientLeaf, TRUE },
   { ANTE, CanActivateANTE, TRUE },
-  { A_HERO_LIVES, CanActivateA_HERO_LIVES, TRUE },
   { BERSERKER_SOUL, CanActivateBERSERKER_SOUL, TRUE },
   { BIG_EVOLUTION_PILL, CanActivateBIG_EVOLUTION_PILL, TRUE },
   { BOND_BETWEEN_TEACHER_AND_STUDENT, CanActivateBOND_BETWEEN_TEACHER_AND_STUDENT, TRUE },

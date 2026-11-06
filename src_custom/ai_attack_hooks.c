@@ -32,7 +32,6 @@
 #include "duel_attack_restrictions.h"
 #include "level_limit_area_b.h"
 #include "thunder_nyan_nyan.h"
-#include "elemental_hero_mariner.h"
 #include "elemental_hero_knospe.h"
 #include "elemental_hero_ice_edge.h"
 #include "hero_flash.h"
@@ -197,7 +196,6 @@ static void AiAttackDirect(struct DuelCard *attacker) {
 
   if (NumEmptyZonesInRow(gTurnZones[INACTIVE_DUELIST_MONSTER_ROW]) != MAX_ZONES_IN_ROW
       && !EffectSkeleton_TakenMonsterAttacksDirectly(attacker)
-      && !CanElementalHeroMarinerAttackDirectly(attacker->id)
       && !CanElementalHeroKnospeAttackDirectly(attacker->id)
       && !CanElementalHeroIceEdgeAttackDirectly(attacker)
       && !CanNeoSpacianGlowMossAttackDirectly(attacker)
@@ -228,7 +226,6 @@ static void AiAttackDirect(struct DuelCard *attacker) {
   LightswornBarrier_OnAttackDeclare(attacker, NULL);
   Flavian_OnAttackDeclare();
   TryShowThunderNyanNyanDirectAttackText(attacker->id);
-  TryShowElementalHeroMarinerDirectAttackText(attacker->id);
   TryShowElementalHeroKnospeDirectAttackText(attacker->id);
   PerformDirectAttackOrRedirectToEmbodimentOfApophis(AiFixedColForZone(attacker, fixedRow));
   TrapWindow_RunAttackPassThrough();

@@ -420,8 +420,6 @@ unsigned char CanActivateCYBER_DRAGON_INFINITY(void);
 void ActivateCYBER_DRAGON_INFINITYEffect(void);
 unsigned char CanActivateCYBER_SLASH_HARPY_LADY(void);
 void ActivateCYBER_SLASH_HARPY_LADYEffect(void);
-unsigned char CanActivateBOOT_UP_SOLDIER_DREAD_DYNAMO(void);
-void ActivateBOOT_UP_SOLDIER_DREAD_DYNAMOEffect(void);
 unsigned char CanActivateCASTEL_THE_SKY_BLASTER_MUSKETEER(void);
 void ActivateCASTEL_THE_SKY_BLASTER_MUSKETEEREffect(void);
 unsigned char CanActivateDARK_MAGICIAN_THE_MAGICIAN_OF_BLACK_CHAOS(void);
@@ -568,8 +566,6 @@ unsigned char CanActivateGRAVEKEEPERS_SHAMAN(void);
 void ActivateGRAVEKEEPERS_SHAMANEffect(void);
 unsigned char CanActivateGRAVEKEEPERS_SPIRITUALIST(void);
 void ActivateGRAVEKEEPERS_SPIRITUALISTEffect(void);
-unsigned char CanActivateELEMENTAL_HERO_BRAVE_NEOS(void);
-void ActivateELEMENTAL_HERO_BRAVE_NEOSEffect(void);
 unsigned char CanActivateHELIOS_DUO_MEGISTUS(void);
 void ActivateHELIOS_DUO_MEGISTUSEffect(void);
 unsigned char CanActivateLEVEL_EATER(void);
@@ -2074,10 +2070,6 @@ FAILED:
     ActivateCYBER_SLASH_HARPY_LADYEffect();
     return;
   }
-  if (gMonEffect.id == BOOT_UP_SOLDIER_DREAD_DYNAMO) {
-    ActivateBOOT_UP_SOLDIER_DREAD_DYNAMOEffect();
-    return;
-  }
   if (gMonEffect.id == CASTEL_THE_SKY_BLASTER_MUSKETEER) {
     ActivateCASTEL_THE_SKY_BLASTER_MUSKETEEREffect();
     return;
@@ -2419,10 +2411,6 @@ FAILED:
   }
   if (gMonEffect.id == MAXX_C) {
     ActivateMAXX_CEffect();
-    return;
-  }
-  if (gMonEffect.id == ELEMENTAL_HERO_BRAVE_NEOS) {
-    ActivateELEMENTAL_HERO_BRAVE_NEOSEffect();
     return;
   }
   if (gMonEffect.id == SOUL_ABSORBING_BONE_TOWER) {

@@ -983,12 +983,12 @@
     },
     {
       "cardId": "ELEMENTAL_HERO_BRAVE_NEOS",
-      "status": "DEFERRED",
+      "status": "CONVERTED",
       "verdict": "SPLIT",
       "missing": "DESIGNER_DECISION: rounding +100 ATK per card to one 500 stage per card is a 5x buff (the per-count total grows with the GY); kept out of the conversion until the designer decides.",
       "suggested_text": "This card gains 500 ATK for each Neo-Spacian and HERO monster in your GY.",
-      "batch": "INF7",
-      "deferred_reason": "INF7: the converted PERMANENT scan (per GRAVEYARD, this_card) read 0 in the emulator (layouts 462/463) with the approved filter, a plain MONSTER filter, a MONSTERS zone and a plain SCAN amount; cause not found. Legacy kept (activated_effects/elemental_hero_brave_neos.c). Retry."
+      "batch": "INF8",
+      "inf8_note": "INF8: PERMANENT GY scan (+100 per Neo-Spacian/HERO in your GY) and ON_BATTLE_DESTROYS optional search; proven in layouts 477-481. The INF7 \"reads 0\" finding was the contact-fusion return at the first turn boundary, not the scan."
     },
     {
       "cardId": "ELEMENTAL_HERO_COSMO_NEOS",

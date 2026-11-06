@@ -152,6 +152,8 @@ enum {
   EFFECT_WHILE_SUMMONED_BY_GB_AND_BATTLED, /* GB2 (self_summoned_by_gb_and_battled): both marks: summoned by a Gladiator Beast effect and battled this turn (Torax, Secutor) */
   EFFECT_WHILE_LP_HIGHER, /* B2 (lp_higher): the owner's controller's LP is above the opponent's (fixed LP slots, Effect_WhileHolds) */
   EFFECT_WHILE_LP_LOWER, /* B2 (lp_lower): the owner's controller's LP is below the opponent's */
+  EFFECT_WHILE_SELF_BACKROW_FACE_DOWN, /* INF8 (self_backrow_face_down): the owner's side has a face-down card in its Spell & Trap zones */
+  EFFECT_WHILE_SELF_CONTROLS_MONSTER, /* INF8 (self_controls_monster): param = filter index; the owner's side controls another monster matching it */
 };
 
 struct EffectWhileCond {

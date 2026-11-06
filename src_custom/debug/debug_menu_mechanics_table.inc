@@ -1030,3 +1030,32 @@
   MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF7VictoriaGrantCtl, DUELIST_TRISTAN_092,
                            sShot_Title_INF7VictoriaGrantCtl, NULL, NULL, CARD_NONE)
 /* INF7 END */
+
+/* INF8 BEGIN (layouts 477+) */
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF8BraveNeosScanYes, DUELIST_TRISTAN_092,
+                           sShot_Title_INF8BraveNeosScanYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF8BraveNeosScanCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_INF8BraveNeosScanCtl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF8AirNeosReturnCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_INF8AirNeosReturnCtl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF8BraveNeosSearchYes, DUELIST_TRISTAN_092,
+                           sShot_Title_INF8BraveNeosSearchYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF8BraveNeosSearchCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_INF8BraveNeosSearchCtl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF8AHeroLivesYes, DUELIST_TRISTAN_092,
+                           sShot_Title_INF8AHeroLivesYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF8AHeroLivesFaceUpCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_INF8AHeroLivesFaceUpCtl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF8AHeroLivesSetCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_INF8AHeroLivesSetCtl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF8MarinerDirectYes, DUELIST_TRISTAN_092,
+                           sShot_Title_INF8MarinerDirectYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF8MarinerDirectCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_INF8MarinerDirectCtl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF8BootUpGadgetYes, DUELIST_TRISTAN_092,
+                           sShot_Title_INF8BootUpGadgetYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF8BootUpGadgetCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_INF8BootUpGadgetCtl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF8BootUpAloneCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_INF8BootUpAloneCtl, NULL, NULL, CARD_NONE)
+/* INF8 END */

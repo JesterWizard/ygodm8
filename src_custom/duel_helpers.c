@@ -127,7 +127,6 @@ u8 GreatMajuGarzett_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 TheTyrantNeptune_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 AmazonessBabyTiger_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 AtlanteanAttackSquad_ApplyDynamicZoneStats(struct DuelCard *zone);
-u8 BootUpSoldierDreadDynamo_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 ColossalFighter_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 CyberEltanin_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 GravekeepersShaman_ApplyDynamicZoneStats(struct DuelCard *zone);
@@ -162,7 +161,6 @@ u8 ElementalHeroTheShining_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 ElementalHeroFlareNeos_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 VennominonTheKingOfPoisonousSnakes_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 ElementalHeroAirNeos_ApplyDynamicZoneStats(struct DuelCard *zone);
-u8 ElementalHeroBraveNeos_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 CyberDragonInfinity_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 GandoraX_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 ChimeratechFortressDragon_ApplyDynamicZoneStats(struct DuelCard *zone);
@@ -1792,7 +1790,6 @@ static const struct DuelDynamicZoneStat sDynamicZoneStats[] __attribute__((secti
   { THE_TYRANT_NEPTUNE, TheTyrantNeptune_ApplyDynamicZoneStats },
   { AMAZONESS_BABY_TIGER, AmazonessBabyTiger_ApplyDynamicZoneStats },
   { ATLANTEAN_ATTACK_SQUAD, AtlanteanAttackSquad_ApplyDynamicZoneStats },
-  { BOOT_UP_SOLDIER_DREAD_DYNAMO, BootUpSoldierDreadDynamo_ApplyDynamicZoneStats },
   { COLOSSAL_FIGHTER, ColossalFighter_ApplyDynamicZoneStats },
   { CYBER_ELTANIN, CyberEltanin_ApplyDynamicZoneStats },
   { GRAVEKEEPERS_SHAMAN, GravekeepersShaman_ApplyDynamicZoneStats },
@@ -1822,7 +1819,6 @@ static const struct DuelDynamicZoneStat sDynamicZoneStats[] __attribute__((secti
   { ELEMENTAL_HERO_FLARE_NEOS, ElementalHeroFlareNeos_ApplyDynamicZoneStats },
   { VENNOMINON_THE_KING_OF_POISONOUS_SNAKES, VennominonTheKingOfPoisonousSnakes_ApplyDynamicZoneStats },
   { ELEMENTAL_HERO_AIR_NEOS, ElementalHeroAirNeos_ApplyDynamicZoneStats },
-  { ELEMENTAL_HERO_BRAVE_NEOS, ElementalHeroBraveNeos_ApplyDynamicZoneStats },
   { CYBER_DRAGON_INFINITY, CyberDragonInfinity_ApplyDynamicZoneStats },
   { GANDORA_X_THE_DRAGON_OF_DESTRUCTION, GandoraX_ApplyDynamicZoneStats },
   { GANDORA_X_THE_DRAGON_OF_DEMOLITION, GandoraX_ApplyDynamicZoneStats },

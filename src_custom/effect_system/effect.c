@@ -406,6 +406,40 @@ static u8 WhileOwnerFixedDuelist(const struct DuelCard *ownerZone, u8 ownerContr
   return TRUE;
 }
 
+/* INF8 (self_backrow_face_down): the fixed duelist has a face-down card in its Spell & Trap zones (a card that is not face-up).
+ * The legacy Elemental HERO Mariner test (CanElementalHeroMarinerAttackDirectly) read the same zones. */
+static u8 WhileSelfBackrowFaceDown(u8 fixedDuelist)
+{
+  u8 row = fixedDuelist == DUEL_PLAYER ? PLAYER_BACKROW : OPPONENT_BACKROW;
+  u8 col;
+
+  for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
+    const struct DuelCard *zone = gFixedZones[row][col];
+
+    if (zone != NULL && zone->id != CARD_NONE && !zone->isFaceUp)
+      return TRUE;
+  }
+  return FALSE;
+}
+
+/* INF8 (self_controls_monster): the fixed duelist controls a monster (other than the owner) that matches the filter index.
+ * Face-down monsters count (the approved text "you control" and the legacy RowHasGadget). The owner is excluded. */
+static u8 WhileSelfControlsMonster(u8 fixedDuelist, const struct DuelCard *ownerZone, u16 filterIndex)
+{
+  u8 row = fixedDuelist == DUEL_PLAYER ? PLAYER_MONSTER_ROW : OPPONENT_MONSTER_ROW;
+  u8 col;
+
+  for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
+    const struct DuelCard *zone = gFixedZones[row][col];
+
+    if (zone == NULL || zone == ownerZone || zone->id == CARD_NONE)
+      continue;
+    if (EffectFilter_MatchCard((u8)filterIndex, zone->id, zone, NULL))
+      return TRUE;
+  }
+  return FALSE;
+}
+
 /* The owner's backrow of a fixed duelist has no card (a Spell & Trap zone counts a Set card too). */
 static u8 WhileBackrowEmpty(u8 fixedDuelist)
 {
@@ -578,6 +612,8 @@ u8 Effect_WhileHolds(u8 condIndex, const struct DuelCard *ownerZone, u8 ownerCon
   case EFFECT_WHILE_NO_OTHER_OWN_TYPE:
   case EFFECT_WHILE_LP_HIGHER:
   case EFFECT_WHILE_LP_LOWER:
+  case EFFECT_WHILE_SELF_BACKROW_FACE_DOWN:
+  case EFFECT_WHILE_SELF_CONTROLS_MONSTER:
     if (!WhileOwnerFixedDuelist(ownerZone, ownerController, &ownFixed))
       return FALSE;
     break;
@@ -598,6 +634,10 @@ u8 Effect_WhileHolds(u8 condIndex, const struct DuelCard *ownerZone, u8 ownerCon
     return WhileLpCompare(ownFixed, TRUE);
   case EFFECT_WHILE_LP_LOWER:
     return WhileLpCompare(ownFixed, FALSE);
+  case EFFECT_WHILE_SELF_BACKROW_FACE_DOWN:
+    return WhileSelfBackrowFaceDown(ownFixed);
+  case EFFECT_WHILE_SELF_CONTROLS_MONSTER:
+    return WhileSelfControlsMonster(ownFixed, ownerZone, cond->param);
   default:
     return FALSE;
   }

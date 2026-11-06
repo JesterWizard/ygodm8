@@ -362,7 +362,9 @@ enum EffectRequireKind {
   EFFECT_REQ_NO_OWN_MONSTER,
   /* INF3 (Viper's Rebirth): every monster in the controller's Graveyard matches the step's filter (SK_REQUIRE gy_all; the filter is the
    * step's filter index, no monster in the Graveyard passes vacuously). Appended after NO_OWN_MONSTER. */
-  EFFECT_REQ_GY_ALL
+  EFFECT_REQ_GY_ALL,
+  /* INF8 (A Hero Lives): the controller controls no face-up monster (SK_REQUIRE no_own_faceup_monster: true). Appended after GY_ALL. */
+  EFFECT_REQ_NO_OWN_FACEUP_MONSTER
 };
 
 enum EffectFilterKind {

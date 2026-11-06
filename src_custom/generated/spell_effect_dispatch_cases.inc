@@ -59,9 +59,6 @@
     case ATTACK_PHEROMONES:
       EffectATTACK_PHEROMONES();
       return;
-    case A_HERO_LIVES:
-      EffectA_HERO_LIVES();
-      return;
     case BACKUP_SQUAD:
       EffectBACKUP_SQUAD();
       return;

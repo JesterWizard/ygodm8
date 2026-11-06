@@ -59,10 +59,12 @@
     },
     {
       "cardId": "A_HERO_LIVES",
-      "status": "BLOCKED",
+      "status": "CONVERTED",
       "verdict": "KEEP",
       "missing": "NO_FACEUP_MONSTER_GATE: the activation needs 'you control no face-up monsters', but SK_REQUIRE has no monster-count key (only LP, hand, GY and card_on_field).",
-      "suggested_text": "If you control no face-up monsters: Pay half your LP; Special Summon 1 Level 4 or lower Elemental HERO monster from your Deck."
+      "suggested_text": "If you control no face-up monsters: Pay half your LP; Special Summon 1 Level 4 or lower Elemental HERO monster from your Deck.",
+      "batch": "INF8",
+      "inf8_note": "INF8: SK_REQUIRE no_own_faceup_monster, SK_CHANGE_LP HALF cost, SK_SPECIAL_SUMMON from the Deck (pick). Proven in layouts 482-484."
     },
     {
       "cardId": "KURIBANDIT",
@@ -257,10 +259,12 @@
     },
     {
       "cardId": "BOOT_UP_SOLDIER_DREAD_DYNAMO",
-      "status": "BLOCKED",
+      "status": "CONVERTED",
       "verdict": "KEEP",
       "missing": "CONTINUOUS_ATK_CONDITION: a permanent ATK gain needs a 'while you control a monster named X' condition; the while keys have field, position and opponent-side tests only, and SK_REQUIRE card_on_field takes one card constant, not a name.",
-      "suggested_text": "While you control a Gadget monster, this card gains 2000 ATK."
+      "suggested_text": "While you control a Gadget monster, this card gains 2000 ATK.",
+      "batch": "INF8",
+      "inf8_note": "INF8: PERMANENT SCAN (+2000 ATK) while self_controls_monster (a Gadget monster on the owner side, the card excluded). Proven in layouts 487-489."
     },
     {
       "cardId": "EVOLZAR_DOLKKA",

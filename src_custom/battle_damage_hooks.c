@@ -47,7 +47,6 @@
 #include "mucus_yolk.h"
 #include "beast_machine_king_barbaros_ur.h"
 #include "neos_wiseman.h"
-#include "elemental_hero_brave_neos.h"
 #include "destiny_hero_dreamer.h"
 #include "destiny_hero_dynatag.h"
 #include "destiny_hero_dreadmaster.h"
@@ -541,7 +540,6 @@ void CheckGraveyardAndLoserFlags__Replacement(void) {
   ApplyEvilHeroInfernoWingBattleEffect();
   ApplyMucusYolkBattleEffect();
   ApplyNeosWisemanBattleEffect();
-  ApplyElementalHeroBraveNeosBattleEffect();
   ApplyCrimsonBladerBattleEffect();
   ApplyHeliosDuoMegistusBattleDestroyPending();
   ApplyArmedDragonLv7BattleDestroyPending();

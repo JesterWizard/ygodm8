@@ -189,6 +189,8 @@ class TestRealManifestUnchanged(unittest.TestCase):
         self.assertEqual(dupes, {"BREAKER_THE_MAGICAL_WARRIOR", "NIGHTMARE_WHEEL", "NEEDLE_WALL", "BOTTOMLESS_SHIFTING_SAND",
                                  # INF7: Victoria (IGNITION plus the RULE grant) and Substitoad (IGNITION plus the RULE grant)
                                  "VICTORIA", "SUBSTITOAD",
+                                 # INF8: Brave Neos (PERMANENT scan plus the ON_BATTLE_DESTROYS search)
+                                 "ELEMENTAL_HERO_BRAVE_NEOS",
                                  # INF4: The A. Forces (ACTIVATE stays_on_field and the PERMANENT ATK scan)
                                  "THE_A_FORCES",
                                  # B2: Aromage Cananga (PERMANENT stat clause plus ON_LP_GAIN) and Aromage Bergamot (RULE grant plus ON_LP_GAIN)

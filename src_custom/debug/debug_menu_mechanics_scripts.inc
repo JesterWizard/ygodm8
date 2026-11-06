@@ -624,3 +624,18 @@ static const u8 sShot_Title_INF7VictoriaGrantYes[] APPEND_RODATA = "INF7 Victori
 static const u8 sShot_Title_INF7VictoriaGrantVictoria[] APPEND_RODATA = "INF7 Victoria grant, Victoria as target";
 static const u8 sShot_Title_INF7VictoriaGrantCtl[] APPEND_RODATA = "INF7 Victoria grant control";
 /* INF7 END */
+/* INF8 BEGIN (layouts 477+) */
+static const u8 sShot_Title_INF8BraveNeosScanYes[] APPEND_RODATA = "INF8 Brave Neos scan";
+static const u8 sShot_Title_INF8BraveNeosScanCtl[] APPEND_RODATA = "INF8 Brave Neos scan control";
+static const u8 sShot_Title_INF8AirNeosReturnCtl[] APPEND_RODATA = "INF8 contact return control";
+static const u8 sShot_Title_INF8BraveNeosSearchYes[] APPEND_RODATA = "INF8 Brave Neos battle search";
+static const u8 sShot_Title_INF8BraveNeosSearchCtl[] APPEND_RODATA = "INF8 Brave Neos battle search control";
+static const u8 sShot_Title_INF8AHeroLivesYes[] APPEND_RODATA = "INF8 A Hero Lives";
+static const u8 sShot_Title_INF8AHeroLivesFaceUpCtl[] APPEND_RODATA = "INF8 A Hero Lives control";
+static const u8 sShot_Title_INF8AHeroLivesSetCtl[] APPEND_RODATA = "INF8 A Hero Lives Set control";
+static const u8 sShot_Title_INF8MarinerDirectYes[] APPEND_RODATA = "INF8 Elemental HERO Mariner direct attack";
+static const u8 sShot_Title_INF8MarinerDirectCtl[] APPEND_RODATA = "INF8 Elemental HERO Mariner control";
+static const u8 sShot_Title_INF8BootUpGadgetYes[] APPEND_RODATA = "INF8 Boot Up Soldier Dread Dynamo";
+static const u8 sShot_Title_INF8BootUpGadgetCtl[] APPEND_RODATA = "INF8 Boot Up Soldier control";
+static const u8 sShot_Title_INF8BootUpAloneCtl[] APPEND_RODATA = "INF8 Boot Up Soldier alone";
+/* INF8 END */

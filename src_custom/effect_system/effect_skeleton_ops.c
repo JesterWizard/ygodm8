@@ -5110,6 +5110,18 @@ static u8 RequireHolds(const struct EffectScriptStep *step, const struct EffectR
       }
       return TRUE;
     }
+  case EFFECT_REQ_NO_OWN_FACEUP_MONSTER:
+    /* INF8 (A Hero Lives): no monster of the controller is face-up for effects (a face-down Set does not count; an Attack Position
+     * summon counts as face-up, as the legacy MonsterIsFaceUp). Read from the row, not the Spell zone skip. */
+    {
+      u8 col;
+      for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
+        struct DuelCard *zone = gTurnZones[MonsterRowOf(duelist)][col];
+        if (zone != NULL && zone->id != CARD_NONE && EffectZone_IsFaceUpForEffects(zone))
+          return FALSE;
+      }
+      return TRUE;
+    }
   case EFFECT_REQ_LP_BEHIND_BY:
     /* PG26 (Self-Destruct Button): the controller's LP is below the opponent's by at least s0. */
     return lp < (s32)gDuelLifePoints[FixedOf(OtherDuelist(duelist))]

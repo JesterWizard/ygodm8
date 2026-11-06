@@ -46,7 +46,6 @@ class ConvertedRows(unittest.TestCase):
         self.assertEqual(rows[1]["steps"][0]["amount"], 500)
 
     def test_deferred_cards_have_no_inf7_row(self):
-        self.assertEqual(_rows("ELEMENTAL_HERO_BRAVE_NEOS"), [])
         self.assertEqual(_rows("INSTANT_FUSION"), [])
         self.assertEqual(_rows("SUMMONER_OF_ILLUSIONS"), [])
 
@@ -58,8 +57,7 @@ class LegacyRemovedOrKept(unittest.TestCase):
             self.assertFalse((ROOT / rel).exists(), rel)
 
     def test_deferred_legacy_is_kept(self):
-        for rel in ("src_custom/activated_effects/elemental_hero_brave_neos.c", "include/elemental_hero_brave_neos.h",
-                    "src_custom/spell_effects/instant_fusion.c", "include/instant_fusion.h"):
+        for rel in ("src_custom/spell_effects/instant_fusion.c", "include/instant_fusion.h"):
             self.assertTrue((ROOT / rel).is_file(), rel)
 
     def test_guardian_dreadscythe_has_no_static_stages(self):
@@ -86,7 +84,7 @@ class LayoutsAndRam(unittest.TestCase):
 
     def test_table_entry_count(self):
         table = _read(TABLE_INC)
-        self.assertEqual(len(re.findall(r"MECHANICS_TUTORIAL_ENTRY\(", table)), 476)
+        self.assertEqual(len(re.findall(r"MECHANICS_TUTORIAL_ENTRY\(", table)), 489)
 
     def test_ai_backup_unchanged(self):
         self.assertIn("#define AI_SIM_EFFECT_BACKUP_BYTES 0x652", _read(AI_BACKUP_H))

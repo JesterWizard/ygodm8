@@ -564,3 +564,18 @@ extern const struct TimedDuelLayout sScreenshotLayout_INF7VictoriaGrantYes;
 extern const struct TimedDuelLayout sScreenshotLayout_INF7VictoriaGrantVictoria;
 extern const struct TimedDuelLayout sScreenshotLayout_INF7VictoriaGrantCtl;
 /* INF7 END */
+/* INF8 BEGIN (layouts 477+) */
+extern const struct TimedDuelLayout sScreenshotLayout_INF8BraveNeosScanYes;
+extern const struct TimedDuelLayout sScreenshotLayout_INF8BraveNeosScanCtl;
+extern const struct TimedDuelLayout sScreenshotLayout_INF8AirNeosReturnCtl;
+extern const struct TimedDuelLayout sScreenshotLayout_INF8BraveNeosSearchYes;
+extern const struct TimedDuelLayout sScreenshotLayout_INF8BraveNeosSearchCtl;
+extern const struct TimedDuelLayout sScreenshotLayout_INF8AHeroLivesYes;
+extern const struct TimedDuelLayout sScreenshotLayout_INF8AHeroLivesFaceUpCtl;
+extern const struct TimedDuelLayout sScreenshotLayout_INF8AHeroLivesSetCtl;
+extern const struct TimedDuelLayout sScreenshotLayout_INF8MarinerDirectYes;
+extern const struct TimedDuelLayout sScreenshotLayout_INF8MarinerDirectCtl;
+extern const struct TimedDuelLayout sScreenshotLayout_INF8BootUpGadgetYes;
+extern const struct TimedDuelLayout sScreenshotLayout_INF8BootUpGadgetCtl;
+extern const struct TimedDuelLayout sScreenshotLayout_INF8BootUpAloneCtl;
+/* INF8 END */

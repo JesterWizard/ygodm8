@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `719` effects
+- `716` effects
 
 ## Tally
 
@@ -114,7 +114,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `permanent_effects` | `Cyber Barrier Dragon` | `src_custom/permanent_effects/cyber_barrier_dragon.c` |
 | `activated_effects` | `Dark Armed Dragon` | `src_custom/activated_effects/dark_armed_dragon.c` |
 | `trap_effects` | `A Hero Emerges` | `src_custom/trap_effects/a_hero_emerges.c` |
-| `spell_effects` | `A Hero Lives` | `src_custom/spell_effects/a_hero_lives.c` |
 | `spell_effects` | `Allure Of Darkness` | `src_custom/spell_effects/allure_of_darkness.c` |
 | `trap_effects` | `Anti Spell Fragrance` | `src_custom/trap_effects/anti_spell_fragrance.c` |
 | `activated_effects` | `Apprentice Illusion Magician` | `src_custom/activated_effects/apprentice_illusion_magician.c` |
@@ -420,7 +419,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `trap_effects` | `Damage Equals Reptile` | `src_custom/trap_effects/damage_equals_reptile.c` |
 | `permanent_effects` | `Elemental Hero Air Neos` | `src_custom/permanent_effects/elemental_hero_air_neos.c` |
 | `activated_effects` | `Elemental Hero Aqua Neos` | `src_custom/activated_effects/elemental_hero_aqua_neos.c` |
-| `activated_effects` | `Elemental Hero Brave Neos` | `src_custom/activated_effects/elemental_hero_brave_neos.c` |
 | `activated_effects` | `Elemental Hero Chaos Neos` | `src_custom/activated_effects/elemental_hero_chaos_neos.c` |
 | `activated_effects` | `Elemental Hero Cosmo Neos` | `src_custom/activated_effects/elemental_hero_cosmo_neos.c` |
 | `activated_effects` | `Elemental Hero Dark Neos` | `src_custom/activated_effects/elemental_hero_dark_neos.c` |
@@ -539,7 +537,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Cyber Dragon Infinity` | `src_custom/activated_effects/cyber_dragon_infinity.c` |
 | `activated_effects` | `Cyber Slash Harpy Lady` | `src_custom/activated_effects/cyber_slash_harpy_lady.c` |
 | `activated_effects` | `Dark Magician Girl The Magicians Apprentice` | `src_custom/activated_effects/dark_magician_girl_the_magicians_apprentice.c` |
-| `activated_effects` | `Boot Up Soldier Dread Dynamo` | `src_custom/activated_effects/boot_up_soldier_dread_dynamo.c` |
 | `activated_effects` | `Castel The Sky Blaster Musketeer` | `src_custom/activated_effects/castel_the_sky_blaster_musketeer.c` |
 | `trap_effects` | `Damage Equals Reptile` | `src_custom/trap_effects/damage_equals_reptile.c` |
 | `spell_effects` | `Dark Magician Circle` | `src_custom/spell_effects/dark_magician_circle.c` |

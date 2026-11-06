@@ -187,10 +187,12 @@
     },
     {
       "cardId": "ELEMENTAL_HERO_MARINER",
-      "status": "BLOCKED",
+      "status": "CONVERTED",
       "verdict": "KEEP",
       "missing": "WHILE_OWN_FACE_DOWN_BACKROW: while conditions have no test for a face-down Spell or Trap on your side.",
-      "suggested_text": "While you have any face-down card(s) in your Spell & Trap Card Zones, this card can attack your opponent directly."
+      "suggested_text": "While you have any face-down card(s) in your Spell & Trap Card Zones, this card can attack your opponent directly.",
+      "batch": "INF8",
+      "inf8_note": "INF8: RULE DIRECT_ATTACK while self_backrow_face_down; proven in layouts 485/486."
     },
     {
       "cardId": "ELEMENTAL_HERO_NECROSHADE",

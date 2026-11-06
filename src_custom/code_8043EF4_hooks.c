@@ -112,7 +112,6 @@
 #include "harpies_feather_storm.h"
 #include "gravity_bind.h"
 #include "thunder_nyan_nyan.h"
-#include "elemental_hero_mariner.h"
 #include "elemental_hero_knospe.h"
 #include "elemental_hero_ice_edge.h"
 #include "great_maju_garzett.h"
@@ -1476,8 +1475,6 @@ void sub_8044570__Replacement(void)
           gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX], EFFECT_RULE_DIRECT_ATTACK)
       || CanThunderNyanNyanAttackDirectly(
           gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]->id)
-      || CanElementalHeroMarinerAttackDirectly(
-          gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]->id)
       || CanElementalHeroKnospeAttackDirectly(
           gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]->id)
       || CanElementalHeroIceEdgeAttackDirectly(
@@ -1543,8 +1540,6 @@ void sub_8044570__Replacement(void)
           gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX], NULL);
       Flavian_OnAttackDeclare();
       TryShowThunderNyanNyanDirectAttackText(
-          gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]->id);
-      TryShowElementalHeroMarinerDirectAttackText(
           gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]->id);
       TryShowElementalHeroKnospeDirectAttackText(
           gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]->id);

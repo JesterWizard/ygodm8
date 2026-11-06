@@ -335,6 +335,9 @@ REQUIRE_CONDITIONS = {
     "both_gy_min": ("EFFECT_REQ_BOTH_GY_MIN", "SELF", 1, 255),
     # PG35 (Call of the Mummy): the controller controls no monster, face-up or face-down (value true only; s0 0).
     "no_own_monster": ("EFFECT_REQ_NO_OWN_MONSTER", "SELF", 0, 0),
+    # INF8 (A Hero Lives): the controller controls no face-up monster (EffectZone_IsFaceUpForEffects; a face-down Set does not
+    # count, the legacy MonsterIsFaceUp). Value true only; s0 0.
+    "no_own_faceup_monster": ("EFFECT_REQ_NO_OWN_FACEUP_MONSTER", "SELF", 0, 0),
     # INF3 (Viper's Rebirth): every monster of the controller's Graveyard matches the filter object (a filter index, as own_monster).
     "gy_all": ("EFFECT_REQ_GY_ALL", "SELF", None, None),
 }
@@ -1066,6 +1069,12 @@ WHILE_KIND_OF = {
     # Effect_WhileHolds). Bool forms, true only.
     "lp_higher": "LP_HIGHER",
     "lp_lower": "LP_LOWER",
+    # INF8 (Elemental HERO Mariner): the owner controls at least one face-down card in its Spell & Trap zones (a backrow zone
+    # with a card that is not face-up). Bool form, true only.
+    "self_backrow_face_down": "SELF_BACKROW_FACE_DOWN",
+    # INF8 (Boot Up Soldier Dread Dynamo): the owner controls a monster matching a filter object (the owner's own monster row,
+    # the owner excluded; face-down monsters count, as the approved text and the legacy). The param is the filter index.
+    "self_controls_monster": "SELF_CONTROLS_MONSTER",
 }
 WHILE_ALWAYS_KIND = "ALWAYS"
 WHILE_ALWAYS = (WHILE_ALWAYS_KIND, "0")
@@ -1352,6 +1361,19 @@ def _id_set_ids(key: str, value, where: str, card_ids: dict[str, int]) -> tuple[
         raise SystemExit(f"{where}: {key} matches no card (the id set is empty)")
     ordered = sorted(set(chosen), key=lambda c: (card_ids[c], c))
     return ordered, label
+
+
+_SHARED_FILTERS = None
+_SHARED_STEPS_RENDERED = False
+
+
+def _shared_filters(card_table=None):
+    """The one FilterTable of a generator run. The while conditions with a filter (self_controls_monster) index into it, so the
+    registry and the scripts table share the sEffectFilters numbering (render_scripts_table renders the filters)."""
+    global _SHARED_FILTERS
+    if _SHARED_FILTERS is None:
+        _SHARED_FILTERS = FilterTable(card_table if card_table is not None else load_card_ids())
+    return _SHARED_FILTERS
 
 
 class FilterTable:
@@ -2056,9 +2078,9 @@ def _require_entries(step: dict, card_id: str, filters: FilterTable,
                 raise SystemExit(f"{where}: hand_no_opp_owned must be true, got {step[key]!r}")
             entries.append((WHO_ENUM[who], req, "0", "0"))
             continue
-        if key == "no_own_monster":
+        if key in ("no_own_monster", "no_own_faceup_monster"):
             if step[key] is not True:
-                raise SystemExit(f"{where}: no_own_monster must be true, got {step[key]!r}")
+                raise SystemExit(f"{where}: {key} must be true, got {step[key]!r}")
             entries.append((WHO_ENUM[who], req, "0", "0"))
             continue
         if key == "card_on_field":
@@ -4960,6 +4982,12 @@ def _while_value(w, where: str) -> tuple[str, str]:
             raise SystemExit(f"{where}: no_other_own_type must be a TYPE_ name from include/constants/card_enums.h, "
                              f"got {val!r}")
         return kind, f"TYPE_{val}"
+    if key == "self_controls_monster":
+        if not isinstance(val, dict):
+            raise SystemExit(f"{where}: self_controls_monster takes a filter object, got {val!r}")
+        # Placeholder until render time (resolve_while_param): the filter is registered after the step filters, so the
+        # indices of the other filters do not move.
+        return kind, "@" + json.dumps(val, sort_keys=True)
     if key == "umi_on_field":
         if val is not True and val is not False:
             raise SystemExit(f"{where}: umi_on_field takes true or false, got {val!r}")
@@ -4998,9 +5026,18 @@ def _while_index(s: dict, index: dict[tuple[str, str], int]) -> int:
     return index[s.get("_while") or WHILE_ALWAYS]
 
 
+def resolve_while_param(param: str) -> str:
+    """The C param of a while entry: a "@<json filter>" placeholder becomes its index in the shared filter table (registered on
+    first use; render_scripts_table registers them before the filters render)."""
+    if not param.startswith("@"):
+        return param
+    return str(_shared_filters().index_for(json.loads(param[1:]), "while"))
+
+
 def render_while_table(scripts: list[dict]) -> list[str]:
     """Lines for sEffectWhileConds and EFFECT_WHILE_COND_COUNT: index 0 is EFFECT_WHILE_ALWAYS."""
     table, _ = while_table(scripts)
+    table = [(kind, resolve_while_param(param)) for kind, param in table]
     lines = [
         "/* while conditions (manifest \"while\"): index 0 is always true. Read by Effect_WhileHolds (effect.c). */",
         "static const struct EffectWhileCond sEffectWhileConds[] "
@@ -5525,6 +5562,10 @@ def render_rule_table(scripts: list[dict], card_ids: dict[str, int]) -> list[str
 def render_registry(manifest_path: Path = MANIFEST) -> str:
     """Text of src_custom/generated/effect_registry.inc for the given manifest."""
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    # The while filter placeholders index the shared filter table, which render_scripts_table builds. A registry render alone
+    # (the tests, or a tool) builds it first, so the indices are the same as the committed scripts table.
+    if not _SHARED_STEPS_RENDERED:
+        render_scripts_table(manifest.get("scripts", []), str(manifest_path.relative_to(ROOT)))
     rows, event_order = build_registry_rows(manifest)
     try:
         src = manifest_path.relative_to(ROOT)
@@ -5641,6 +5682,10 @@ def render_scripts_table(scripts: list[dict], source_label: str,
                          card_ids: Optional[dict[str, int]] = None) -> str:
     """Text of src_custom/generated/effect_scripts_table.inc for the given script rows."""
     raw_scripts = scripts  # RULE entries (grant rows) are not in the expanded list
+    # A fresh shared filter table for this render: the while conditions index it while the rows expand, and render_registry
+    # (run right after render_scripts_table in main) reuses it. Each in-memory check render starts from an empty table.
+    global _SHARED_FILTERS
+    _SHARED_FILTERS = FilterTable(card_ids if card_ids is not None else load_card_ids())
     scripts = expand_scripts(scripts)
     decls: list[str] = []
     seen_cb: set[str] = set()
@@ -5655,7 +5700,7 @@ def render_scripts_table(scripts: list[dict], source_label: str,
             seen_cb.add(af)
 
     card_table = card_ids if card_ids is not None else load_card_ids()
-    filters = FilterTable(card_table)
+    filters = _shared_filters(card_table)
     symbols = steps_symbols(scripts)
     # EffectScript.eventFilter: the filter index of "event_filter" (0 = none). Indexed before the filter table renders.
     event_filters = [filters.index_for(s["_event_filter"] or s["_tributed_filter"], s["cardId"])
@@ -5664,7 +5709,13 @@ def render_scripts_table(scripts: list[dict], source_label: str,
     step_blocks = [emit_steps(s["cardId"], sym, s["steps"], filters, s["_trigger"])
                    for s, sym in zip(scripts, symbols)]
     _, while_index = while_table(raw_scripts)
+    global _SHARED_STEPS_RENDERED
+    # Register the while filters (after the step filters, so no existing index moves) before the grants and the filter table render.
+    for kind_param in while_index:
+        if kind_param[1].startswith("@"):
+            resolve_while_param(kind_param[1])
     while_conds = [_while_index(s, while_index) for s in scripts]
+    _SHARED_STEPS_RENDERED = True
     # EffectScript.summonMode: the EFFECT_SUMMON_* bits of "summon_mode" (0 = any summon, every other row).
     summon_modes = [s.get("_summon_mode", 0) for s in scripts]
     # RULE grants index their filters too, so they are rendered before the filter table (a fixed order).
@@ -8156,6 +8207,11 @@ WHILE_SAMPLES = [
                 "filter": {"card_kind": "MONSTER", "face_up_only": True}}]},
     {"cardId": "AROMAGE_BERGAMOT", "trigger": "RULE", "rules": ["PIERCING"], "while": {"lp_lower": True},
      "grant": {"who": "SELF", "filter": {"card_kind": "MONSTER", "type": "PLANT"}}},
+    # INF8 (Elemental HERO Mariner): the owner has a face-down Spell or Trap (self_backrow_face_down, true only).
+    {"cardId": "ELEMENTAL_HERO_MARINER", "trigger": "RULE", "rules": ["DIRECT_ATTACK"], "while": {"self_backrow_face_down": True}},
+    # INF8 (Boot Up Soldier Dread Dynamo): a PERMANENT scan while the owner controls a Gadget monster (the filter index param).
+    {"cardId": "BOOT_UP_SOLDIER_DREAD_DYNAMO", "trigger": "PERMANENT", "while": {"self_controls_monster": {"card_kind": "MONSTER", "name_contains": "Gadget"}},
+     "steps": [{"op": "SK_STAT_DELTA", "stat": "ATK", "amount": 2000, "mode": "SCAN", "this_card": True}]},
 ]
 
 WHILE_REJECTS = [
@@ -8260,7 +8316,8 @@ def check_while_conditions() -> None:
                  "  { EFFECT_WHILE_SUMMONED_BY_GB_AND_BATTLED, 0, 0 },",
                  "  { EFFECT_WHILE_LP_HIGHER, 0, 0 },",
                  "  { EFFECT_WHILE_LP_LOWER, 0, 0 },",
-                 "#define EFFECT_WHILE_COND_COUNT 20"):
+                 "  { EFFECT_WHILE_SELF_BACKROW_FACE_DOWN, 0, 0 },",
+                 "#define EFFECT_WHILE_COND_COUNT 22"):
         if want not in table_text:
             raise SystemExit(f"while table did not render {want!r}")
     if {kind for kind, _ in while_table(WHILE_SAMPLES)[0]} != set(WHILE_KIND_NAMES):
