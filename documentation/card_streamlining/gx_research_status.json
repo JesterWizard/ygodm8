@@ -66,10 +66,12 @@
     },
     {
       "cardId": "ELEMENTAL_HERO_BUBBLEMAN",
-      "status": "BLOCKED",
-      "verdict": "CHANGE",
-      "missing": "REQUIRE_FIELD_EMPTY: SK_REQUIRE has no test for 'you control no other cards on the field' (only hand_max / hand_min / gy_min / card_on_field).",
-      "suggested_text": "When this card is Summoned: You can draw 2 cards. You must control no other cards and have no cards in your hand to activate and to resolve this effect."
+      "status": "CONVERTED",
+      "verdict": "TWO_EFFECTS",
+      "missing": null,
+      "suggested_text": "When this card is Summoned: You can draw 2 cards. You must control no other cards and have no cards in your hand to activate and to resolve this effect.",
+      "batch": "INF19",
+      "inf19_reason": "CONVERTED (INF19, block A): HAND_IGNITION (hand_max 1, SK_SPECIAL_SUMMON from HAND) and ON_SUMMON optional (hand_max 0, no_other_own_cards, SK_DRAW 2). The legacy field-menu draw is not in the text and is dropped. Proofs: layouts 617 to 619 (inf19_21 to inf19_23)."
     },
     {
       "cardId": "ELEMENTAL_HERO_WILDHEART",
@@ -276,17 +278,21 @@
     },
     {
       "cardId": "ELEMENTAL_HERO_KNOSPE",
-      "status": "BLOCKED",
-      "verdict": "KEEP",
-      "missing": "STAT_STEP_NOT_500: a per-hit +100 ATK / -100 DEF step is not a 500-ATK stage; no op for it (the cannot-be-attacked clause would also need a while on another HERO).",
-      "suggested_text": "Each time this card inflicts Battle Damage to your opponent: It gains 100 ATK and loses 100 DEF."
+      "status": "CONVERTED",
+      "verdict": "TWO_EFFECTS",
+      "missing": null,
+      "suggested_text": "Each time this card inflicts Battle Damage to your opponent: It gains 100 ATK and loses 100 DEF.",
+      "batch": "INF19",
+      "inf19_reason": "CONVERTED (INF19, block 1): ON_BATTLE_DAMAGE with two LASTING this_card stat deltas (ATK +100, DEF -100); RULE CANNOT_BE_ATTACKED and DIRECT_ATTACK while self_controls_monster (Elemental HERO, face_up_only). Proofs: layouts 597 to 603 (inf19_1 to inf19_7). Legacy removed (see the INF19 section)."
     },
     {
       "cardId": "ELEMENTAL_HERO_POISON_ROSE",
-      "status": "BLOCKED",
-      "verdict": "KEEP",
-      "missing": "STAT_STEP_NOT_500: a per-hit +200 ATK / -200 DEF step is not a 500-ATK stage; no op for it (the forced-attack clause is bind-only).",
-      "suggested_text": "Each time this card inflicts Battle Damage to your opponent: It gains 200 ATK and loses 200 DEF. Your opponent can only target Elemental HERO Poison Rose for attacks."
+      "status": "CONVERTED",
+      "verdict": "TWO_EFFECTS",
+      "missing": null,
+      "suggested_text": "Each time this card inflicts Battle Damage to your opponent: It gains 200 ATK and loses 200 DEF. Your opponent can only target Elemental HERO Poison Rose for attacks.",
+      "batch": "INF19",
+      "inf19_reason": "CONVERTED (INF19, block 2): ON_BATTLE_DAMAGE with two LASTING this_card stat deltas (ATK +200, DEF -200); RULE MUST_BE_ATTACKED (no while). Proofs: layouts 604 to 610 (inf19_8 to inf19_14)."
     },
     {
       "cardId": "ELEMENTAL_HERO_ABSOLUTE_ZERO",
@@ -555,10 +561,12 @@
     },
     {
       "cardId": "COURT_OF_JUSTICE",
-      "status": "BLOCKED",
-      "verdict": "KEEP",
-      "missing": "SPELL_IGNITION: IGNITION is monster-only, so a face-up Spell cannot run an effect from its backrow. The 'controls a face-up Level 1 Fairy' condition has no while key (a level and type check on the field is not in the table).",
-      "suggested_text": "Once per turn: You can Special Summon 1 Fairy-Type monster from your hand. You must control a face-up Level 1 Fairy-Type monster to activate and to resolve this effect. You can only activate the effect of one Court of Justice per turn."
+      "status": "CONVERTED",
+      "verdict": "TWO_EFFECTS",
+      "missing": null,
+      "suggested_text": "Once per turn: You can Special Summon 1 Fairy-Type monster from your hand. You must control a face-up Level 1 Fairy-Type monster to activate and to resolve this effect. You can only activate the effect of one Court of Justice per turn.",
+      "batch": "INF19",
+      "inf19_reason": "CONVERTED (INF19, block 3): ACTIVATE stays_on_field (no steps) and SPELL_IGNITION opt (SK_REQUIRE own_monster Fairy level_max 1 face_up_only, then SK_SPECIAL_SUMMON a Fairy from the hand, pick). The Valhalla shape (E2): the summon is the field ignition. Proofs: layouts 611 to 616 (inf19_15 to inf19_20)."
     },
     {
       "cardId": "HECATRICE",
@@ -925,10 +933,13 @@
     },
     {
       "cardId": "DESTINY_HERO_DISK_COMMANDER",
-      "status": "BLOCKED",
+      "status": "DEFERRED",
       "verdict": "KEEP",
       "missing": "ONCE_PER_DUEL_FROM_GY: ON_SUMMON has no once-per-duel mark and no check of the summon source (GY).",
-      "suggested_text": "If this card is Special Summoned from the GY: You can draw 2 cards. You can only use this effect of Destiny HERO - Disk Commander once per Duel."
+      "suggested_text": "If this card is Special Summoned from the GY: You can draw 2 cards. You can only use this effect of Destiny HERO - Disk Commander once per Duel.",
+      "batch": "INF19",
+      "inf19_reason": "DEFERRED (INF19, block B, legacy kept: activated_effects/destiny_hero_disk_commander.c and the placement hook). once_per_duel on trigger rows is not built: the runtime mark (effect_once_per_duel.c, gEffectOncePerDuelUsed) is one bit per FIXED DUELIST, shared by every once_per_duel row of that duelist. Exchange of the Spirit already uses it, so a Disk Commander row would block Exchange of the Spirit after one draw (and be blocked by it), which the legacy never did. The text needs a per-card mark (one entry per card, both duelists, AI-sim backed): a design and RAM-format decision, not a row change.",
+      "deferred_reason": "DEFERRED (INF19, block B, legacy kept: activated_effects/destiny_hero_disk_commander.c and the placement hook). once_per_duel on trigger rows is not built: the runtime mark (effect_once_per_duel.c, gEffectOncePerDuelUsed) is one bit per FIXED DUELIST, shared by every once_per_duel row of that duelist. Exchange of the Spirit already uses it, so a Disk Commander row would block Exchange of the Spirit after one draw (and be blocked by it), which the legacy never did. The text needs a per-card mark (one entry per card, both duelists, AI-sim backed): a design and RAM-format decision, not a row change."
     },
     {
       "cardId": "DESTINY_HERO_DOGMA",

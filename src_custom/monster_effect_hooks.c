@@ -26,7 +26,6 @@
 #include "spell_effects.h"
 #include "sasuke_samurai_2.h"
 #include "jowls_of_dark_demise.h"
-#include "elemental_hero_bubbleman.h"
 #include "harpies_pet_baby_dragon.h"
 #include "blowback_dragon.h"
 #include "elemental_hero_rampart_blaster.h"
@@ -794,9 +793,6 @@ unsigned char CanActivateMonsterEffect(void) {
       case MONSTER_EFFECT_CANNON_SOLDIER:
         canActivate = CanActivateCannonSoldier();
         break;
-      case MONSTER_EFFECT_BUBBLEMAN:
-        canActivate = CanActivateElementalHeroBubbleman();
-        break;
       case MONSTER_EFFECT_HARPIES_PET_BABY_DRAGON:
         canActivate = CanActivateHARPIES_PET_BABY_DRAGON();
         break;
@@ -967,11 +963,6 @@ static void ActivateMonsterEffectBody(struct DuelCard *zone)
 
   if (gCardInfo.monsterEffect == MONSTER_EFFECT_CANNON_SOLDIER) {
     ActivateCannonSoldierEffect();
-    return;
-  }
-
-  if (gCardInfo.monsterEffect == MONSTER_EFFECT_BUBBLEMAN) {
-    ActivateElementalHeroBubblemanEffect();
     return;
   }
 

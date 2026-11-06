@@ -175,13 +175,13 @@ class Block3CannotBeDestroyedBySpells(unittest.TestCase):
 class Bookkeeping(unittest.TestCase):
     def test_tally_total_and_rows(self):
         text = _read(TALLY)
-        self.assertIn("- `689` effects", text)
+        self.assertIn("- `683` effects", text)
         for row in ("Power Filter", "Amazoness Shamanism", "Evil Hero Infernal Sniper"):
             self.assertNotIn(f"`{row}`", text, row)
 
     def test_layouts_553_to_564_are_registered(self):
         table = _read(TABLE)
-        self.assertEqual(table.count("MECHANICS_TUTORIAL_ENTRY("), 596)  # INF18 appends 581 to 596 (Zeradias, Harpie Queen, King of the Swamp, Tyranno Infinity, Ancient Gear, Flare Scarab)
+        self.assertEqual(table.count("MECHANICS_TUTORIAL_ENTRY("), 619)  # INF18 appends 581 to 596 (Zeradias, Harpie Queen, King of the Swamp, Tyranno Infinity, Ancient Gear, Flare Scarab)
         for name in ("INF16PFLowBlocked", "INF16SCLowCtl", "INF16PFHighAllowed", "INF16PFMixedGY",
                      "INF16ShamanCount2", "INF16ShamanFewer", "INF16ShamanNoCandidate", "INF16ShamanNoTargetCtl",
                      "INF16SniperSoulTakerBlocked", "INF16SoulTakerKuribohCtl", "INF16SniperStandbyBurn",

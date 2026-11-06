@@ -63,8 +63,6 @@
 #include "clock_tower_prison.h"
 #include "arcana_force_xiv_temperance.h"
 #include "elemental_hero_plasma_vice.h"
-#include "elemental_hero_knospe.h"
-#include "elemental_hero_poison_rose.h"
 #include "elemental_hero_core.h"
 #include "the_supremacy_sun.h"
 #include "elemental_hero_ice_edge.h"
@@ -672,8 +670,6 @@ void CheckGraveyardAndLoserFlags__Replacement(void) {
 
   ApplyTheUnhappyMaidenBattleEffect();
   ApplyLightBarrierBattleEffect();
-  ApplyElementalHeroKnospeBattleEffect();
-  ApplyElementalHeroPoisonRoseBattleEffect();
   ApplyElementalHeroCoreBattleEffect();
   ApplyElementalHeroIceEdgeBattleEffect();
   ApplyArcanaForceViiChariotBattleEffect();

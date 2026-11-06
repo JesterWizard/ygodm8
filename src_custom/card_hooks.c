@@ -464,7 +464,6 @@ int GetSpellType__Replacement(u16 cardId) {
       || cardId == VENGEFUL_BOG_SPIRIT
       || cardId == DARK_SNAKE_SYNDROME || cardId == GRAVEKEEPERS_SERVANT
       || cardId == FUTURE_FUSION
-      || cardId == COURT_OF_JUSTICE
       || cardId == ARCANE_BARRIER || cardId == AROMA_GARDEN
       || cardId == CHICKEN_GAME
       || cardId == DRAGON_RAVINE

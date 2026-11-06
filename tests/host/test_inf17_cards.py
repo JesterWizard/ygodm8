@@ -131,9 +131,9 @@ class Block1AtkLtSource(unittest.TestCase):
             self.assertIn(f"sScreenshotLayout_{name}", table)
             self.assertIn(f"const struct TimedDuelLayout sScreenshotLayout_{name} APPEND_RODATA", layouts)
 
-    def test_tally_is_689_without_thunder_giant_cocoon_party_and_ace_of_sword(self):
+    def test_tally_is_683_without_thunder_giant_cocoon_party_and_ace_of_sword(self):
         text = _read(TALLY)
-        self.assertIn("- `689` effects", text)
+        self.assertIn("- `683` effects", text)
         self.assertNotIn("elemental_hero_thunder_giant.c", text)
         self.assertNotIn("cocoon_party.c", text)
         self.assertNotIn("ace_of_sword.c", text)

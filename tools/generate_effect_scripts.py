@@ -343,6 +343,9 @@ REQUIRE_CONDITIONS = {
     # INF8 (A Hero Lives): the controller controls no face-up monster (EffectZone_IsFaceUpForEffects; a face-down Set does not
     # count, the legacy MonsterIsFaceUp). Value true only; s0 0.
     "no_own_faceup_monster": ("EFFECT_REQ_NO_OWN_FACEUP_MONSTER", "SELF", 0, 0),
+    # INF19 (Elemental HERO Bubbleman): the controller controls no other card (no monster and no Spell/Trap zone card, the source
+    # excluded). Value true only; s0 0.
+    "no_other_own_cards": ("EFFECT_REQ_NO_OTHER_OWN_CARDS", "SELF", 0, 0),
     # INF3 (Viper's Rebirth): every monster of the controller's Graveyard matches the filter object (a filter index, as own_monster).
     "gy_all": ("EFFECT_REQ_GY_ALL", "SELF", None, None),
 }
@@ -2177,7 +2180,7 @@ def _require_entries(step: dict, card_id: str, filters: FilterTable,
                 raise SystemExit(f"{where}: hand_no_opp_owned must be true, got {step[key]!r}")
             entries.append((WHO_ENUM[who], req, "0", "0"))
             continue
-        if key in ("no_own_monster", "no_own_faceup_monster"):
+        if key in ("no_own_monster", "no_own_faceup_monster", "no_other_own_cards"):
             if step[key] is not True:
                 raise SystemExit(f"{where}: {key} must be true, got {step[key]!r}")
             entries.append((WHO_ENUM[who], req, "0", "0"))

@@ -729,3 +729,29 @@ extern const struct TimedDuelLayout sScreenshotLayout_INF18AGAiGearCtl;
 extern const struct TimedDuelLayout sScreenshotLayout_INF18FlareYes;
 extern const struct TimedDuelLayout sScreenshotLayout_INF18FlareCtl;
 /* INF18 END */
+
+/* INF19 BEGIN (layouts 597+) */
+extern const struct TimedDuelLayout sScreenshotLayout_INF19KnospeBattleYes;
+extern const struct TimedDuelLayout sScreenshotLayout_INF19KnospeBattleCtl;
+extern const struct TimedDuelLayout sScreenshotLayout_INF19KnospePersistYes;
+extern const struct TimedDuelLayout sScreenshotLayout_INF19KnospeDirectYes;
+extern const struct TimedDuelLayout sScreenshotLayout_INF19KnospeDirectCtl;
+extern const struct TimedDuelLayout sScreenshotLayout_INF19KnospeGuardYes;
+extern const struct TimedDuelLayout sScreenshotLayout_INF19KnospeGuardCtl;
+extern const struct TimedDuelLayout sScreenshotLayout_INF19RoseMustRoseYes;
+extern const struct TimedDuelLayout sScreenshotLayout_INF19RoseMustKurYes;
+extern const struct TimedDuelLayout sScreenshotLayout_INF19RoseMustCtl;
+extern const struct TimedDuelLayout sScreenshotLayout_INF19RoseDirectYes;
+extern const struct TimedDuelLayout sScreenshotLayout_INF19RoseDirectCtl;
+extern const struct TimedDuelLayout sScreenshotLayout_INF19RoseBattleYes;
+extern const struct TimedDuelLayout sScreenshotLayout_INF19RoseBattleCtl;
+extern const struct TimedDuelLayout sScreenshotLayout_INF19CourtYes;
+extern const struct TimedDuelLayout sScreenshotLayout_INF19CourtCtl;
+extern const struct TimedDuelLayout sScreenshotLayout_INF19CourtHandAct;
+extern const struct TimedDuelLayout sScreenshotLayout_INF19CourtOnce;
+extern const struct TimedDuelLayout sScreenshotLayout_INF19CourtAiYes;
+extern const struct TimedDuelLayout sScreenshotLayout_INF19CourtAiCtl;
+extern const struct TimedDuelLayout sScreenshotLayout_INF19BubbleHandYes;
+extern const struct TimedDuelLayout sScreenshotLayout_INF19BubbleHandCtl;
+extern const struct TimedDuelLayout sScreenshotLayout_INF19BubbleOtherCtl;
+/* INF19 END */

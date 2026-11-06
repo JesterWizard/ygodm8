@@ -193,6 +193,14 @@ class TestRealManifestUnchanged(unittest.TestCase):
                                  "ELEMENTAL_HERO_CAPTAIN_GOLD", "MORPHTRONIC_BIND",
                                  # INF18: Zeradias (HAND_IGNITION search plus the PERMANENT destroy)
                                  "ZERADIAS_HERALD_OF_HEAVEN",
+                                 # INF19: Elemental HERO Knospe (ON_BATTLE_DAMAGE stat step plus the RULE CANNOT_BE_ATTACKED / DIRECT_ATTACK)
+                                 "ELEMENTAL_HERO_KNOSPE",
+                                 # INF19: Elemental HERO Poison Rose (ON_BATTLE_DAMAGE stat step plus the RULE MUST_BE_ATTACKED)
+                                 "ELEMENTAL_HERO_POISON_ROSE",
+                                 # INF19: Court of Justice (ACTIVATE stays_on_field plus SPELL_IGNITION, the Valhalla shape)
+                                 "COURT_OF_JUSTICE",
+                                 # INF19: Elemental HERO Bubbleman (HAND_IGNITION Special Summon plus the ON_SUMMON draw)
+                                 "ELEMENTAL_HERO_BUBBLEMAN",
                                  # INF10: Evil HERO Adusted Gold (HAND_IGNITION search plus the RULE CANNOT_ATTACK while)
                                  "EVIL_HERO_ADUSTED_GOLD",
                                  # INF11: Backfire (TRAP_ON_OPP_TURN_START flip plus TRAP_ON_CARD_SENT_TO_GY)

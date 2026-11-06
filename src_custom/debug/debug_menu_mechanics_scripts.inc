@@ -762,3 +762,29 @@ static const u8 sShot_Title_INF18AGAiGearCtl[] APPEND_RODATA = "INF18 Ancient Ge
 static const u8 sShot_Title_INF18FlareYes[] APPEND_RODATA = "INF18 Flare Scarab, two opponent Spell/Traps (layout 595)";
 static const u8 sShot_Title_INF18FlareCtl[] APPEND_RODATA = "INF18 Flare Scarab control (layout 596)";
 /* INF18 END */
+
+/* INF19 BEGIN (layouts 597+) */
+static const u8 sShot_Title_INF19KnospeBattleYes[] APPEND_RODATA = "INF19 Knospe direct battle damage (layout 597)";
+static const u8 sShot_Title_INF19KnospeBattleCtl[] APPEND_RODATA = "INF19 Knospe battle damage control (layout 598)";
+static const u8 sShot_Title_INF19KnospePersistYes[] APPEND_RODATA = "INF19 Knospe stats after the turn (layout 599)";
+static const u8 sShot_Title_INF19KnospeDirectYes[] APPEND_RODATA = "INF19 Knospe direct attack with another HERO (layout 600)";
+static const u8 sShot_Title_INF19KnospeDirectCtl[] APPEND_RODATA = "INF19 Knospe direct attack control (layout 601)";
+static const u8 sShot_Title_INF19KnospeGuardYes[] APPEND_RODATA = "INF19 Knospe cannot be attacked (layout 602)";
+static const u8 sShot_Title_INF19KnospeGuardCtl[] APPEND_RODATA = "INF19 Knospe attackable control (layout 603)";
+static const u8 sShot_Title_INF19RoseMustRoseYes[] APPEND_RODATA = "INF19 Poison Rose can be attacked (layout 604)";
+static const u8 sShot_Title_INF19RoseMustKurYes[] APPEND_RODATA = "INF19 Poison Rose refuses the Kuriboh (layout 605)";
+static const u8 sShot_Title_INF19RoseMustCtl[] APPEND_RODATA = "INF19 Poison Rose control, no Rose (layout 606)";
+static const u8 sShot_Title_INF19RoseDirectYes[] APPEND_RODATA = "INF19 Poison Rose blocks the direct attack (layout 607)";
+static const u8 sShot_Title_INF19RoseDirectCtl[] APPEND_RODATA = "INF19 Poison Rose direct attack control (layout 608)";
+static const u8 sShot_Title_INF19RoseBattleYes[] APPEND_RODATA = "INF19 Poison Rose direct battle damage (layout 609)";
+static const u8 sShot_Title_INF19RoseBattleCtl[] APPEND_RODATA = "INF19 Poison Rose battle damage control (layout 610)";
+static const u8 sShot_Title_INF19CourtYes[] APPEND_RODATA = "INF19 Court of Justice ignition (layout 611)";
+static const u8 sShot_Title_INF19CourtCtl[] APPEND_RODATA = "INF19 Court of Justice control, no Level 1 Fairy (layout 612)";
+static const u8 sShot_Title_INF19CourtHandAct[] APPEND_RODATA = "INF19 Court of Justice hand activation (layout 613)";
+static const u8 sShot_Title_INF19CourtOnce[] APPEND_RODATA = "INF19 Court of Justice once per turn (layout 614)";
+static const u8 sShot_Title_INF19CourtAiYes[] APPEND_RODATA = "INF19 Court of Justice, AI turn (layout 615)";
+static const u8 sShot_Title_INF19CourtAiCtl[] APPEND_RODATA = "INF19 Court of Justice AI control (layout 616)";
+static const u8 sShot_Title_INF19BubbleHandYes[] APPEND_RODATA = "INF19 Bubbleman hand summon and draw (layout 617)";
+static const u8 sShot_Title_INF19BubbleHandCtl[] APPEND_RODATA = "INF19 Bubbleman hand control, two cards in hand (layout 618)";
+static const u8 sShot_Title_INF19BubbleOtherCtl[] APPEND_RODATA = "INF19 Bubbleman, another card on your field (layout 619)";
+/* INF19 END */

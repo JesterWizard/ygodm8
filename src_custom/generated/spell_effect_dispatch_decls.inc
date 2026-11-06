@@ -36,7 +36,6 @@ extern void EffectCOLOSSEUM_CAGE_OF_THE_GLADIATOR_BEASTS(void);
 extern void EffectCONTACT(void);
 extern void EffectCONTACT_GATE(void);
 extern void EffectCONTINUOUS_DESTRUCTION_PUNCH(void);
-extern void EffectCourtOfJustice(void);
 extern void EffectCreatureSwap(void);
 extern void EffectCyberneticFusionSupport(void);
 extern void EffectCYBERNETIC_ZONE(void);

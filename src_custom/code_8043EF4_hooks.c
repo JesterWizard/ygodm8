@@ -101,7 +101,6 @@
 #include "effect_skeleton.h"
 #include "creature_swap.h"
 #include "r_righteous_justice.h"
-#include "court_of_justice.h"
 #include "diffusion_wave_motion.h"
 #include "effect_cost_rules.h"
 #include "call_of_the_haunted.h"
@@ -111,7 +110,6 @@
 #include "harpies_feather_storm.h"
 #include "gravity_bind.h"
 #include "thunder_nyan_nyan.h"
-#include "elemental_hero_knospe.h"
 #include "elemental_hero_ice_edge.h"
 #include "great_maju_garzett.h"
 #include "the_tyrant_neptune.h"
@@ -128,11 +126,6 @@
 u8 IsActivatedTheDarkDoorZone(const struct DuelCard *zone);
 u8 TryConsumeUltimateOfferingExtraSummonPayment(void);
 void TryEnableUltimateOfferingExtraSummonAfterPlacement(void);
-void TryEnableCourtOfJusticeIgnitionAfterPlacement(void);
-u8 TryConsumeCourtOfJusticeIgnitionPlacement(void);
-void CourtOfJustice_FinishHandPlacement(struct DuelCard *zone);
-u8 CourtOfJustice_HandSlotMayIgnition(u8 handSlot);
-u8 CanUseCourtOfJusticeHandIgnition(void);
 u8 IsActivatedUltimateOfferingZone(const struct DuelCard *zone);
 void MarkUltimateOfferingJustSet(struct DuelCard *zone);
 unsigned IsTrapTriggered(void);
@@ -358,10 +351,6 @@ static void TryPlaceSelectedCardOnField_Local(void)
         /* PG32 (Ground Collapse): the zone is locked for both players. */
         PlayMusic(SFX_FORBIDDEN);
         WaitForVBlank();
-      } else if (CourtOfJustice_HandSlotMayIgnition(gDuelCursor.destX)) {
-        PlayMusic(SFX_PLACE_CARD);
-        PlaceCursorCardOnField(TRUE);
-        TryActivatingPermanentEffects();
       } else {
         PlayMusic(SFX_PLACE_CARD);
         BlockTurnSummoning(ACTIVE_DUELIST);
@@ -449,7 +438,6 @@ void sub_80441D0__Replacement(void)
     case PLAYER_HAND: {
       struct DuelCard *handZone = SixCardHand_GetPlayerHandZone(gDuelCursor.currentX);
       u16 handCardId;
-      u8 courtIgnitionSlot;
 
       if (handZone == NULL) {
         PlayMusic(SFX_FORBIDDEN);
@@ -458,13 +446,11 @@ void sub_80441D0__Replacement(void)
       }
 
       handCardId = handZone->id;
-      courtIgnitionSlot = CourtOfJustice_HandSlotMayIgnition(gDuelCursor.currentX);
 
       if (handCardId == CARD_NONE) {
         PlayMusic(SFX_FORBIDDEN);
         WaitForVBlank();
-      } else if (handZone->isLocked
-          && !courtIgnitionSlot) {
+      } else if (handZone->isLocked) {
         PlayMusic(SFX_FORBIDDEN);
         WaitForVBlank();
       } else if (handCardId == BLUE_EYES_ALTERNATIVE_WHITE_DRAGON
@@ -954,7 +940,7 @@ void sub_80441D0__Replacement(void)
         unsigned char numTributes = GetMonsterNumRequiredTributesForHandSlot(
             gDuelCursor.currentX,
             handCardId);
-        if (numTributes && !courtIgnitionSlot) {
+        if (numTributes) {
           if (Effect_GlobalRuleActive(EFFECT_RULE_NO_TRIBUTES)) {
             PlayMusic(SFX_FORBIDDEN);
             WaitForVBlank();
@@ -1098,15 +1084,6 @@ void HandlePlayerBackrowAction__Replacement(void) {
   }
 
   if (AntiSpellFragrance_BlocksSpellActivation(zone)) {
-    PlayMusic(SFX_FORBIDDEN);
-    gDuelCursor.state = 0;
-    DisplayCardInfoBar();
-    sub_8041E70(gDuelCursor.destY, gDuelCursor.currentY);
-    return;
-  }
-
-  if (id == COURT_OF_JUSTICE && zone->isLocked
-      && !CanActivateCourtOfJusticeIgnition(zone)) {
     PlayMusic(SFX_FORBIDDEN);
     gDuelCursor.state = 0;
     DisplayCardInfoBar();
@@ -1274,12 +1251,6 @@ static void PlaceCursorCardOnField(u8 courtOfJusticeHand)
     return;
   }
 
-  if (!TryConsumeCourtOfJusticeIgnitionPlacement()) {
-    PlayMusic(SFX_FORBIDDEN);
-    WaitForVBlank();
-    return;
-  }
-
   if (ShouldBlockGodCardSummon(gSelectedCard.id)) {
     PlayMusic(SFX_FORBIDDEN);
     WaitForVBlank();
@@ -1377,11 +1348,8 @@ static void PlaceCursorCardOnField(u8 courtOfJusticeHand)
         gFixedZones[placedRow][placedCol], placedRow, placedCol);
     FinishTheTyrantNeptuneTributeSummon(
         gFixedZones[placedRow][placedCol], placedRow, placedCol);
-    if (placedRow == PLAYER_MONSTER_ROW || placedRow == OPPONENT_MONSTER_ROW)
-      CourtOfJustice_FinishHandPlacement(gFixedZones[placedRow][placedCol]);
     MarkUltimateOfferingJustSet(gFixedZones[placedRow][placedCol]);
     TryEnableUltimateOfferingExtraSummonAfterPlacement();
-    TryEnableCourtOfJusticeIgnitionAfterPlacement();
     UpdateDuelGfxExceptField();
     if (_summonAnim == TRUE)
       FinishSummonAnimation();
@@ -1443,8 +1411,6 @@ void sub_8044570__Replacement(void)
       || Effect_ZoneHasRule(
           gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX], EFFECT_RULE_DIRECT_ATTACK)
       || CanThunderNyanNyanAttackDirectly(
-          gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]->id)
-      || CanElementalHeroKnospeAttackDirectly(
           gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]->id)
       || CanElementalHeroIceEdgeAttackDirectly(
           gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX])
@@ -1509,8 +1475,6 @@ void sub_8044570__Replacement(void)
           gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX], NULL);
       Flavian_OnAttackDeclare();
       TryShowThunderNyanNyanDirectAttackText(
-          gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]->id);
-      TryShowElementalHeroKnospeDirectAttackText(
           gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]->id);
       PerformDirectAttackOrRedirectToEmbodimentOfApophis(gDuelCursor.currentX);
       TrapWindow_RunAttackPassThrough();

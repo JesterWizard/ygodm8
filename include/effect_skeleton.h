@@ -391,7 +391,10 @@ enum EffectRequireKind {
    * step's filter index, no monster in the Graveyard passes vacuously). Appended after NO_OWN_MONSTER. */
   EFFECT_REQ_GY_ALL,
   /* INF8 (A Hero Lives): the controller controls no face-up monster (SK_REQUIRE no_own_faceup_monster: true). Appended after GY_ALL. */
-  EFFECT_REQ_NO_OWN_FACEUP_MONSTER
+  EFFECT_REQ_NO_OWN_FACEUP_MONSTER,
+  /* INF19 (Elemental HERO Bubbleman): the controller controls no other card, monster or Spell/Trap zone, excluding the source
+   * (SK_REQUIRE no_other_own_cards: true). Appended after NO_OWN_FACEUP_MONSTER. */
+  EFFECT_REQ_NO_OTHER_OWN_CARDS
 };
 
 enum EffectFilterKind {

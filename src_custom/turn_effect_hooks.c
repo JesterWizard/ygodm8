@@ -77,7 +77,6 @@ void ActivateSinisterSerpentEffect(void);
 unsigned char ShouldActivateMysteriousPuppeteerTurnEffect(void);
 void ActivateMysteriousPuppeteerTurnEffect(void);
 void ResetUltimateOfferingTurnState(void);
-void CourtOfJustice_ResetTurnState(void);
 void ResetExecutorMakyuraTurnState(void);
 void AgeUltimateOfferingSetFlags(void);
 unsigned char ShouldActivateUltimateOfferingTurnEffect(void);
@@ -368,7 +367,6 @@ void TryActivatingTurnEffects__Replacement(void) {
   MorphtronicLantron_ClearTurnState();
   HandLevelDelta_ClearTurn();
   ResetUltimateOfferingTurnState();
-  CourtOfJustice_ResetTurnState();
   ResetExecutorMakyuraTurnState();
   AgeUltimateOfferingSetFlags();
   ClearCyberBarrierDragonTurnState();

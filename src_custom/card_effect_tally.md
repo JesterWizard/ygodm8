@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `689` effects
+- `683` effects
 
 ## Tally
 
@@ -108,7 +108,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `The Tricky` | `src_custom/activated_effects/the_tricky.c` |
 | `permanent_effects` | `The Despair Uranus` | `src_custom/permanent_effects/the_despair_uranus.c` |
 | `turn_effects` | `The Supremacy Sun` | `src_custom/turn_effects/the_supremacy_sun.c` |
-| `spell_effects` | `Court Of Justice` | `src_custom/spell_effects/court_of_justice.c` |
 | `permanent_effects` | `The Wicked Avatar` | `src_custom/permanent_effects/the_wicked_avatar.c` |
 | `permanent_effects` | `Cyber Barrier Dragon` | `src_custom/permanent_effects/cyber_barrier_dragon.c` |
 | `activated_effects` | `Dark Armed Dragon` | `src_custom/activated_effects/dark_armed_dragon.c` |
@@ -680,7 +679,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `The Agent Of Mysteru Earth` | `src_custom/activated_effects/the_agent_of_mysteru_earth.c` |
 | `card_passives` | `Thunder Nyan Nyan` | `src_custom/card_passives/thunder_nyan_nyan.c` |
 | `spell_effects` | `The Flute of Summoning Dragon` | `src_custom/spell_effects/the_flute_of_summoning_dragon.c` |
-|| `activated_effects` | `Elemental HERO Bubbleman` | `src_custom/activated_effects/elemental_hero_bubbleman.c` |
 || `card_passives` | `Elemental HERO Wildheart` | `src_custom/card_passives/tyrant_dragon.c` |
 || `battle_effects` | `Harpie Lady 2` | `src_custom/battle_effects/harpie_lady_2.c` |
 || `battle_effects` | `The Unstoppable Exodia Incarnate` | `src_custom/battle_effects/the_unstoppable_exodia_incarnate.c` |
@@ -690,11 +688,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 || `permanent_effects` | `The Agent of Force - Mars` | `src_custom/permanent_effects/the_agent_of_force_mars.c` |
 | `activated_effects` | `Elemental HERO Gaia` | `src_custom/activated_effects/elemental_hero_gaia.c` |
 | `permanent_effects` | `Elemental HERO Flash` | `src_custom/permanent_effects/elemental_hero_flash.c` |
-| `permanent_effects` | `Elemental HERO Knospe` | `src_custom/permanent_effects/elemental_hero_knospe.c` |
-| `card_passives` | `Elemental HERO Knospe` | `src_custom/card_passives/elemental_hero_knospe.c` |
-| `battle_effects` | `Elemental HERO Knospe` | `src_custom/battle_effects/elemental_hero_knospe.c` |
-| `permanent_effects` | `Elemental HERO Poison Rose` | `src_custom/permanent_effects/elemental_hero_poison_rose.c` |
-| `battle_effects` | `Elemental HERO Poison Rose` | `src_custom/battle_effects/elemental_hero_poison_rose.c` |
 | `permanent_effects` | `Elemental HERO Absolute Zero` | `src_custom/permanent_effects/elemental_hero_absolute_zero.c` |
 | `battle_effects` | `Elemental HERO Core` | `src_custom/battle_effects/elemental_hero_core.c` |
 | `permanent_effects` | `Elemental HERO Core` | `src_custom/permanent_effects/elemental_hero_core.c` |

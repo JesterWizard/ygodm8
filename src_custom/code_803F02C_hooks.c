@@ -27,7 +27,6 @@
 #include "duel_opponent_hand_scroll.h"
 #include "six_card_hand.h"
 #include "removed_from_play.h"
-#include "court_of_justice.h"
 #include "duel_attack_restrictions.h"
 #include "effect.h"
 #include "effect_skeleton.h"
@@ -195,8 +194,6 @@ void ResolvePendingSliferSummonPenalty(void);
 void ResetUltimateOfferingTurnState(void);
 void ResetExecutorMakyuraTurnState(void);
 void TryUnlockHandForUltimateOfferingExtraSummon(void);
-void TryUnlockHandForCourtOfJusticeIgnition(void);
-void CourtOfJustice_ResetTurnState(void);
 void UnlockCardsInRow(unsigned char turnRow);
 void UnblockTurnSummoning(unsigned char currPlayer);
 void BeginDuelBoardTurn(void);
@@ -503,7 +500,6 @@ void InitBoard__Replacement(void) {
   EffectAtkScale_ResetAll();
   EffectStatDelta_ResetAll();
   ResetUltimateOfferingTurnState();
-  CourtOfJustice_ResetTurnState();
   ResetExecutorMakyuraTurnState();
   TributeMark_ClearAll();
   NoAttackOnSummonTurn_ClearAllMarks();
@@ -781,8 +777,6 @@ void LockMonsterCardsInRow__Replacement(unsigned char turnRow) {
     TryUnlockHandForUltimateOfferingExtraSummon();
   if (turnRow == ACTIVE_DUELIST_HAND)
     TryUnlockHandForDoubleSummon();
-  if (turnRow == ACTIVE_DUELIST_HAND)
-    TryUnlockHandForCourtOfJusticeIgnition();
 }
 
 void EnableDoubleSummonForTurn(void) {

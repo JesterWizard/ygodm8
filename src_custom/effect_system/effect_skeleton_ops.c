@@ -5399,6 +5399,23 @@ static u8 RequireHolds(const struct EffectScriptStep *step, const struct EffectR
       }
       return TRUE;
     }
+  case EFFECT_REQ_NO_OTHER_OWN_CARDS:
+    /* INF19 (Elemental HERO Bubbleman): no card of the controller in its monster row or Spell/Trap row other than the source
+     * (run->source). Read straight from the rows, as NO_OWN_MONSTER (a Spell's zone skip must not hide a card). */
+    {
+      u8 col;
+      for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
+        struct DuelCard *zone = gTurnZones[MonsterRowOf(duelist)][col];
+        if (zone != NULL && zone->id != CARD_NONE && zone != run->source)
+          return FALSE;
+      }
+      for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
+        struct DuelCard *zone = gTurnZones[BackrowOf(duelist)][col];
+        if (zone != NULL && zone->id != CARD_NONE && zone != run->source)
+          return FALSE;
+      }
+      return TRUE;
+    }
   case EFFECT_REQ_NO_OWN_FACEUP_MONSTER:
     /* INF8 (A Hero Lives): no monster of the controller is face-up for effects (a face-down Set does not count; an Attack Position
      * summon counts as face-up, as the legacy MonsterIsFaceUp). Read from the row, not the Spell zone skip. */

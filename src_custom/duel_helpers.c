@@ -108,7 +108,6 @@
 
 extern void UpdateDuelGfxExceptField(void);
 extern void UnlockCardsInRow(unsigned char turnRow);
-extern void CourtOfJustice_RefreshHandUnlocks(void);
 extern void ActivateTrapEffect(u16 lp);
 extern struct DuelCard *gSetFinalStatZone;
 
@@ -139,14 +138,9 @@ u8 UnstoppableExodiaIncarnate_ApplyStat(struct DuelCard *zone);
 u8 HarpiesPetBabyDragon_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 HarpiesPetBabyDragon_CanAttackMonsterZone(struct DuelCard *zone);
 u8 MorphtronicCameran_CanAttackMonsterZone(struct DuelCard *zone);
-u8 ElementalHeroKnospe_ApplyDynamicZoneStats(struct DuelCard *zone);
-u8 ElementalHeroKnospe_CanAttackMonsterZone(struct DuelCard *zone);
-u8 ElementalHeroPoisonRose_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 ElementalHeroAbsoluteZero_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 LyriluscIndependentNightingale_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 TheWickedAvatar_ApplyDynamicZoneStats(struct DuelCard *zone);
-u8 ElementalHeroPoisonRose_CanAttackMonsterZone(struct DuelCard *zone);
-struct DuelCard *ElementalHeroPoisonRose_GetForcedAttackTarget(u8 defenderDuelist);
 u8 SphereMode_CanAttackMonsterZone(struct DuelCard *zone);
 struct DuelCard *EvilHeroMaliciousFiend_GetForcedAttackTarget(u8 defenderDuelist);
 u8 EvilHeroMaliciousFiend_CanAttackMonsterZone(struct DuelCard *zone);
@@ -511,8 +505,6 @@ static enum DuelActionResult PlaceMonsterFromId(u8 turnDuelist, u16 monsterId, s
   /* Permanent Arcana Force coins — SS helper never runs TryActivatingPermanentEffects. */
   TryArcanaForceOnSummonCoinHooks(summonZone);
   Duel_NotifyFixedMonsterRowChanged(Duel_FixedMonsterRowForDuelist(TurnDuelistToFixed(turnDuelist)));
-  if (turnDuelist == ACTIVE_DUELIST)
-    CourtOfJustice_RefreshHandUnlocks();
   EffectEvent_EmitSummon(monsterId, summonZone, SummonModeBitsFor(&opts));
   if (SummonModeIsSpecial(opts.mode))
     ElShaddollWinda_OnSpecialSummon(turnDuelist);
@@ -1842,8 +1834,6 @@ static const struct DuelDynamicZoneStat sDynamicZoneStats[] __attribute__((secti
   { THE_AGENT_OF_FORCE_MARS, TheAgentOfForceMars_ApplyDynamicZoneStats },
   { THE_UNSTOPPABLE_EXODIA_INCARNATE, UnstoppableExodiaIncarnate_ApplyStat },
   { HARPIES_PET_BABY_DRAGON, HarpiesPetBabyDragon_ApplyDynamicZoneStats },
-  { ELEMENTAL_HERO_KNOSPE, ElementalHeroKnospe_ApplyDynamicZoneStats },
-  { ELEMENTAL_HERO_POISON_ROSE, ElementalHeroPoisonRose_ApplyDynamicZoneStats },
   { ELEMENTAL_HERO_ABSOLUTE_ZERO, ElementalHeroAbsoluteZero_ApplyDynamicZoneStats },
   { CHIMERATECH_OVERDRAGON, ChimeratechOverdragon_ApplyDynamicZoneStats },
   { CHIMERATECH_FORTRESS_DRAGON, ChimeratechFortressDragon_ApplyDynamicZoneStats },
@@ -1874,7 +1864,6 @@ struct DuelForcedAttackRedirect {
 static const struct DuelForcedAttackRedirect sForcedAttackRedirects[] __attribute__((section(".text"))) = {
   { Duel_GetMustBeAttackedTarget },
   { DoubleTool_GetForcedAttackTarget },
-  { ElementalHeroPoisonRose_GetForcedAttackTarget },
   { EvilHeroMaliciousFiend_GetForcedAttackTarget },
 };
 
@@ -1883,8 +1872,6 @@ typedef u8 (*DuelAttackZoneCheckFn)(struct DuelCard *zone);
 static const DuelAttackZoneCheckFn sAttackZoneChecks[] __attribute__((section(".text"))) = {
   GladiatorBeastsValor_CanAttackMonsterZone,
   HarpiesPetBabyDragon_CanAttackMonsterZone,
-  ElementalHeroKnospe_CanAttackMonsterZone,
-  ElementalHeroPoisonRose_CanAttackMonsterZone,
   SphereMode_CanAttackMonsterZone,
   KnightOfPentacles_CanAttackMonsterZone,
   HarpiesPetPhantasmalDragon_CanAttackMonsterZone,

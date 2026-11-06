@@ -1187,6 +1187,44 @@
       "deviation": "None in value. The legacy counted the opponent backrow slots (face-up or face-down, not monsters); the per counts the same zone.",
       "proof": "Layouts 595 (800) and 596 (control, 0).",
       "batch": "INF18"
+    },
+    {
+      "cardId": "ELEMENTAL_HERO_KNOSPE",
+      "approved_text": "Each time this card inflicts Battle Damage to your opponent: It gains 100 ATK and loses 100 DEF. While you control another face-up Elemental HERO monster, your opponent cannot target this card for an attack, and this card can attack your opponent directly.",
+      "kept": "ON_BATTLE_DAMAGE (no optional, no opt): SK_STAT_DELTA ATK +100 LASTING this_card, then SK_STAT_DELTA DEF -100 LASTING this_card. RULE CANNOT_BE_ATTACKED and DIRECT_ATTACK, while self_controls_monster (MONSTER, name_contains Elemental HERO, face_up_only; the owner is excluded, so 'another').",
+      "dropped": [],
+      "deviation": "(1) The legacy HERO test read zone->isFaceUp, which is 0 for an Attack Position monster until the End Phase flip; the row reads the face-up rule of the effects (EffectZone_IsFaceUpForEffects), so a HERO Summoned this turn now gives Knospe its protection, as the text says. (2) The legacy applied the stage in the AI simulation too; the ON_BATTLE_DAMAGE event is not emitted in the simulation (gHideEffectText), as for every battle-damage row, so the AI's predicted Knospe stat does not include the gain. (3) The legacy direct-attack popup (ActivatePermanentEffectCardText from TryShowElementalHeroKnospeDirectAttackText) is dropped, as for every RULE row. The battle popup is the trigger's SHOW_TEXT (popup_1). (4) The legacy capped the stage at 127 hits; the row has no cap (ATK is clamped to s16, DEF floors at 0 as before). (5) The name test is the same substring as Duel_IsElementalHeroCard (\"Elemental HERO\"), so Evil HERO is not matched, as the legacy.",
+      "proof": "Layouts 597 to 603 (inf19_1 to inf19_7): 597 battle (LP 7400, ATK cell +100, DEF cell -100), 598 control (Kuriboh: LP 7700, both cells 0), 599 persistence after the turn change (+100 / -100 at the AI turn and the next turn), 600 direct attack with Bubbleman (LP 7400, Knospe attacks an empty AI column), 601 control without Bubbleman (no attack, LP 8000), 602 Knospe refused as a target with Bubbleman (no battle, both LP 8000), 603 control without Bubbleman (the Kuriboh attack goes through).",
+      "batch": "INF19"
+    },
+    {
+      "cardId": "ELEMENTAL_HERO_POISON_ROSE",
+      "approved_text": "Each time this card inflicts Battle Damage to your opponent: It gains 200 ATK and loses 200 DEF. Your opponent can only target Elemental HERO Poison Rose for attacks.",
+      "kept": "ON_BATTLE_DAMAGE (no optional, no opt): SK_STAT_DELTA ATK +200 LASTING this_card, then SK_STAT_DELTA DEF -200 LASTING this_card. RULE MUST_BE_ATTACKED (no while: the rule holds while the card is face-up, as the zone rule reader requires).",
+      "dropped": [],
+      "deviation": "(1) The legacy forced-attack test read zone->isFaceUp, which is 0 for an Attack Position monster until the End Phase flip; the rule reads face-up for effects (EffectZone_IsFaceUpForEffects), so a Rose Special Summoned this turn now forces the attacks, as the text says. (2) The legacy stage is not applied in the AI simulation (ON_BATTLE_DAMAGE is not emitted there, gHideEffectText), as for every battle-damage row. (3) The legacy stage cap (127 hits) is not kept; DEF floors at 0 as before. (4) The forced-attack rule is read by the same helpers as the legacy (Duel_GetForcedAttackTarget, Duel_MonsterMayBeAttacked, Duel_ForcedAttackBlocksDirect), so the human and AI attack paths refuse the same targets. The Rose's own summon restriction (Rose Bud only) is not touched.",
+      "proof": "Layouts 604 to 610 (inf19_8 to inf19_14): 604 the Rose can be attacked (battle: player LP 6400, the Kuriboh is destroyed); 605 the Kuriboh behind it is refused (no battle); 606 control with no Rose (battle goes ahead); 607 direct attack refused while the Rose stands (AI LP 8000); 608 control with no Rose (direct attack, AI LP 7700); 609 battle damage (AI LP 6100, ATK cell +200, DEF cell -200); 610 control with Kuriboh (LP 7700, both cells 0).",
+      "batch": "INF19"
+    },
+    {
+      "cardId": "COURT_OF_JUSTICE",
+      "approved_text": "Once per turn: You can Special Summon 1 Fairy-Type monster from your hand. You must control a face-up Level 1 Fairy-Type monster to activate and to resolve this effect. You can only activate the effect of one Court of Justice per turn.",
+      "kept": "ACTIVATE (stays_on_field, no steps). SPELL_IGNITION (stays_on_field, opt true): SK_REQUIRE own_monster {MONSTER, FAIRY, level_max 1, face_up_only}, then SK_SPECIAL_SUMMON from HAND count 1, pick, filter MONSTER FAIRY (the Valhalla shape, E2).",
+      "dropped": [],
+      "deviation": "(1) Timing (the Valhalla shape, E2): the legacy resolved the summon during the Spell's activation from the hand (when the conditions held) and during the hand placement of a Fairy; the printed effect is activated from the field, so the summon is a second activation of the placed Spell. The hand activation no longer summons (layout 613). (2) The legacy AI used the activation-time summon; the AI now uses the field ignition (layout 615: the AI Special Summons Guardian Angel Joan from its hand; the control 616 does not). (3) 'Only one Court per turn' is the per-entry OPT shared by copies (the same card name). (4) The legacy's hand-placement lock (the Fairy hand cards locked until the ignition was available) is removed with the legacy; a hand Fairy is placed normally.",
+      "proof": "Layouts 611 to 616 (inf19_15 to inf19_20): 611 ignition (Dancing Elf, a face-up Level 1 Fairy, on the field; Dark Witch summoned from the hand); 612 control with Kuriboh (no summon, Dark Witch stays in hand); 613 hand activation (Court placed, Dark Witch stays in hand); 614 once per turn (one summon; the second ignition is refused, Dancing Elf stays in hand); 615 AI turn (the AI Special Summons Guardian Angel Joan from its hand, Court face-up on the AI backrow); 616 AI control without the Court (no Joan).",
+      "batch": "INF19"
+    },
+    {
+      "cardId": "ELEMENTAL_HERO_BUBBLEMAN",
+      "approved_text": "If this is the only card in your hand, you can Special Summon it (from your hand). When this card is Summoned: You can draw 2 cards. You must control no other cards and have no cards in your hand to activate and to resolve this effect.",
+      "kept": "HAND_IGNITION (opt false, no canActivate): SK_REQUIRE hand_max 1 (the card is the only one in hand), then SK_SPECIAL_SUMMON from HAND count 1 (card_id ELEMENTAL_HERO_BUBBLEMAN). ON_SUMMON (optional, all summon modes): SK_REQUIRE hand_max 0, SK_REQUIRE no_other_own_cards (the new INF19 key: no other monster and no Spell/Trap zone card of the controller, the source excluded), then SK_DRAW 2.",
+      "dropped": [
+        "The legacy field-menu effect (activated_effects/elemental_hero_bubbleman.c, MONSTER_EFFECT_BUBBLEMAN): a draw 2 usable at any time in the Main Phase while Bubbleman is alone on the field with an empty hand. The approved text has no such effect (it is a Summon trigger plus the hand Special Summon), so the legacy menu effect is not kept. The designer note in the research (inf9_research.md, item 4) named this loss; the text is followed."
+      ],
+      "deviation": "(1) The draw is a Summon trigger, so it fires after any Summon of Bubbleman (Normal, Tribute, Special) when the conditions hold, as the text says. (2) The hand Special Summon is HAND_IGNITION: with Bubbleman alone in hand, A on it Special Summons it (the Normal Summon choice is not offered), as for the other HAND_IGNITION cards (Ancient Gear, INF18). (3) Neither the hand Special Summon nor the Summon draw is player-only: the legacy had neither, and the text does not restrict them, so the AI may now use both. (4) The 'to activate and to resolve' clause: the SK_REQUIRE steps are script steps (RequireHolds runs when the script resolves), so the requirement is checked again at resolve; not separately tested (the layouts test the activation). (5) The field Spell is not one of 'the cards you control' (it is not in a monster or Spell/Trap zone of the row).",
+      "proof": "Layouts 617 to 619 (inf19_21 to inf19_23): 617 Bubbleman alone in hand is Special Summoned to row 2 col 0 and the optional draw adds 2 cards to the hand (hand: 2 cards); 618 control with Kuriboh also in hand: no Special Summon (Bubbleman and Kuriboh stay in hand); 619 control with Kuriboh face-up on the field: Bubbleman is Special Summoned (the hand is alone) but no draw (the hand stays empty; no other own card is allowed).",
+      "batch": "INF19"
     }
   ]
 }

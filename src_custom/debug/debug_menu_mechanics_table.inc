@@ -1308,3 +1308,52 @@
   MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF18FlareCtl, DUELIST_TRISTAN_092,
                            sShot_Title_INF18FlareCtl, NULL, NULL, CARD_NONE)
 /* INF18 END */
+
+/* INF19 BEGIN (layouts 597+) */
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF19KnospeBattleYes, DUELIST_TRISTAN_092,
+                           sShot_Title_INF19KnospeBattleYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF19KnospeBattleCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_INF19KnospeBattleCtl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF19KnospePersistYes, DUELIST_TRISTAN_092,
+                           sShot_Title_INF19KnospePersistYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF19KnospeDirectYes, DUELIST_TRISTAN_092,
+                           sShot_Title_INF19KnospeDirectYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF19KnospeDirectCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_INF19KnospeDirectCtl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF19KnospeGuardYes, DUELIST_TRISTAN_092,
+                           sShot_Title_INF19KnospeGuardYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF19KnospeGuardCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_INF19KnospeGuardCtl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF19RoseMustRoseYes, DUELIST_TRISTAN_092,
+                           sShot_Title_INF19RoseMustRoseYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF19RoseMustKurYes, DUELIST_TRISTAN_092,
+                           sShot_Title_INF19RoseMustKurYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF19RoseMustCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_INF19RoseMustCtl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF19RoseDirectYes, DUELIST_TRISTAN_092,
+                           sShot_Title_INF19RoseDirectYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF19RoseDirectCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_INF19RoseDirectCtl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF19RoseBattleYes, DUELIST_TRISTAN_092,
+                           sShot_Title_INF19RoseBattleYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF19RoseBattleCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_INF19RoseBattleCtl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF19CourtYes, DUELIST_TRISTAN_092,
+                           sShot_Title_INF19CourtYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF19CourtCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_INF19CourtCtl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF19CourtHandAct, DUELIST_TRISTAN_092,
+                           sShot_Title_INF19CourtHandAct, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF19CourtOnce, DUELIST_TRISTAN_092,
+                           sShot_Title_INF19CourtOnce, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF19CourtAiYes, DUELIST_TRISTAN_092,
+                           sShot_Title_INF19CourtAiYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF19CourtAiCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_INF19CourtAiCtl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF19BubbleHandYes, DUELIST_TRISTAN_092,
+                           sShot_Title_INF19BubbleHandYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF19BubbleHandCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_INF19BubbleHandCtl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF19BubbleOtherCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_INF19BubbleOtherCtl, NULL, NULL, CARD_NONE)
+/* INF19 END */

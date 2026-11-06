@@ -110,9 +110,6 @@
     case CONTINUOUS_DESTRUCTION_PUNCH:
       EffectCONTINUOUS_DESTRUCTION_PUNCH();
       return;
-    case COURT_OF_JUSTICE:
-      EffectCourtOfJustice();
-      return;
     case CREATURE_SWAP:
       EffectCreatureSwap();
       return;

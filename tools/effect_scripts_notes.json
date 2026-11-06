@@ -3508,6 +3508,46 @@
         "entry": "PERMANENT",
         "note": "INF18 (block 6): +400 ATK per opponent Spell/Trap (SCAN, per who OPP). Needed the StatDeltaOp PRIOR-bit guard (!perCount) because the OPP per bit is the PRIOR bit (0x01)."
       }
+    ],
+    "ELEMENTAL_HERO_KNOSPE": [
+      {
+        "entry": "ON_BATTLE_DAMAGE",
+        "note": "INF19: each time this card inflicts battle damage to the opponent (the dealer event, LP actually lost), it gains 100 ATK and loses 100 DEF (two LASTING this_card deltas; DEF floors at 0). Shows popup_1 (SHOW_TEXT). Not in the AI simulation (gHideEffectText), unlike the legacy stage."
+      },
+      {
+        "entry": "RULE",
+        "note": "INF19: CANNOT_BE_ATTACKED and DIRECT_ATTACK while self_controls_monster (Elemental HERO, face_up_only; the owner is excluded). The legacy direct-attack popup is dropped (as every RULE row)."
+      }
+    ],
+    "ELEMENTAL_HERO_POISON_ROSE": [
+      {
+        "entry": "ON_BATTLE_DAMAGE",
+        "note": "INF19: each time this card inflicts battle damage to the opponent, it gains 200 ATK and loses 200 DEF (two LASTING this_card deltas; DEF floors at 0). Shows popup_1 (SHOW_TEXT). Not in the AI simulation (gHideEffectText)."
+      },
+      {
+        "entry": "RULE",
+        "note": "INF19: MUST_BE_ATTACKED (no while; face-up only through the zone rule reader). The opponent's attacks must target it (Duel_GetMustBeAttackedTarget, the first entry of sForcedAttackRedirects), and direct attacks are refused (Duel_ForcedAttackBlocksDirect). The legacy forced-target table row and the attack-check row are removed."
+      }
+    ],
+    "COURT_OF_JUSTICE": [
+      {
+        "entry": "ACTIVATE",
+        "note": "INF19: stays_on_field with no steps (the placement). The summon is the SPELL_IGNITION (the Valhalla shape, E2). The legacy resolved it during the activation or the hand placement; that timing change is the Valhalla one."
+      },
+      {
+        "entry": "SPELL_IGNITION",
+        "note": "INF19: opt (once per turn; per entry, shared by copies). SK_REQUIRE own_monster (MONSTER, FAIRY, level_max 1, face_up_only) is checked at activation and resolve; then SK_SPECIAL_SUMMON 1 FAIRY from HAND (pick). The AI uses it (layout 615). The legacy's hand-placement lock and turn-state RAM (gCourtOfJusticeIgnitionPending, gCourtOfJusticeHandPlacementActive) are removed."
+      }
+    ],
+    "ELEMENTAL_HERO_BUBBLEMAN": [
+      {
+        "entry": "ON_SUMMON",
+        "note": "INF19: optional. When summoned (every mode): SK_REQUIRE hand_max 0 and SK_REQUIRE no_other_own_cards (no other monster or Spell/Trap card of the controller; the source excluded), then SK_DRAW 2. The legacy field-menu draw (MONSTER_EFFECT_BUBBLEMAN) is not in the text and is dropped."
+      },
+      {
+        "entry": "HAND_IGNITION",
+        "note": "INF19: hand_max 1 (the card is the only card in hand), then SK_SPECIAL_SUMMON 1 from HAND (card_id Bubbleman). No canActivate gate: the text has no player-only clause, and the legacy had no hand path. The AI may use it."
+      }
     ]
   }
 }
