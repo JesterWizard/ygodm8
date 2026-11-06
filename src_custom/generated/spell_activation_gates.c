@@ -16,7 +16,6 @@ struct SpellActivationGateEntry {
   u8 playForbiddenSfx;
 };
 
-extern u8 CanActivateACE_OF_SWORD(void);
 extern u8 CanActivateAMAZONESS_HEIRLOOM(void);
 extern u8 CanActivateANCIENT_GEAR_DRILL(void);
 extern u8 CanActivateANCIENT_GEAR_FIST(void);
@@ -74,7 +73,6 @@ extern u8 CanActivateUNSTABLE_EVOLUTION(void);
 extern u8 CanActivateVENOM_SHOT(void);
 
 static const struct SpellActivationGateEntry sSpellActivationGates[] __attribute__((section(".text"))) = {
-  { ACE_OF_SWORD, CanActivateACE_OF_SWORD, TRUE },
   { AMAZONESS_HEIRLOOM, CanActivateAMAZONESS_HEIRLOOM, TRUE },
   { ANCIENT_GEAR_DRILL, CanActivateANCIENT_GEAR_DRILL, TRUE },
   { ANCIENT_GEAR_FIST, CanActivateANCIENT_GEAR_FIST, TRUE },

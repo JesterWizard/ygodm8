@@ -715,10 +715,12 @@
     },
     {
       "cardId": "ILLUSION_MAGIC",
-      "status": "BLOCKED",
+      "status": "DEFERRED",
       "verdict": "KEEP",
       "missing": "DECK_OR_GY_SEARCH: no SK_ op adds up to N cards from the Deck and GY as one pool (SK_SEARCH is Deck only; SK_ADD_FROM_GY is GY only).",
-      "suggested_text": "Tribute 1 Spellcaster monster; add up to 2 copies of Dark Magician from your Deck and/or GY to your hand. You can only activate 1 Illusion Magic per turn."
+      "suggested_text": "Tribute 1 Spellcaster monster; add up to 2 copies of Dark Magician from your Deck and/or GY to your hand. You can only activate 1 Illusion Magic per turn.",
+      "batch": "INF17",
+      "inf17_reason": "DEFERRED (INF17, block 3): the SK_SEARCH from DECK and GRAVEYARD block (EFFECT_SEARCH_FROM_GY) works and is proven (layouts 572, 573, 575), but the converted row refuses Gravekeeper's Heratic as the Tribute under Necrovalley: the skeleton's Tribute pick excludes a monster that is immune to harmful targeted effects while Necrovalley is face-up (card_passives, IsImmuneToHarmfulTargetedEffectsOnField), and the legacy (IsValidSpellcasterTribute, Duel_SetupPickZone) does not. Layout 574 shows the refusal. The IMPORTANT RULE applies: the legacy spell_effects/illusion_magic.c is restored and no row is kept. Needs a decision on whether a Tribute cost honours that immunity (an engine change to SK_TRIBUTE pick candidates, outside INF17)."
     },
     {
       "cardId": "ILLUSION_OF_CHAOS",

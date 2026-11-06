@@ -145,7 +145,7 @@ enum {
   MONSTER_EFFECT_ELEMENTAL_HERO_RAMPART_BLASTER,
   MONSTER_EFFECT_ELEMENTAL_HERO_TEMPEST,
   MONSTER_EFFECT_ELEMENTAL_HERO_WILDEDGE,
-  MONSTER_EFFECT_ELEMENTAL_HERO_THUNDER_GIANT,
+  MONSTER_EFFECT_UNUSED_ELEMENTAL_HERO_THUNDER_GIANT, /* INF17: now the registry IGNITION row (slot kept) */
   MONSTER_EFFECT_UNUSED_CHAOS_EMPEROR_DRAGON_ENVOY_OF_THE_END, /* PG38: now the registry IGNITION row (slot kept) */
   MONSTER_EFFECT_BLACK_LUSTER_SOLDIER_ENVOY_OF_THE_BEGINNING,
   MONSTER_EFFECT_ELEMENTAL_HERO_WOODSMAN,
@@ -222,8 +222,6 @@ extern unsigned char CanActivateElementalHeroRampartBlaster(void);
 extern void ActivateElementalHeroRampartBlasterEffect(void);
 extern unsigned char CanActivateElementalHeroWildedge(void);
 extern void ActivateElementalHeroWildedgeEffect(void);
-extern unsigned char CanActivateElementalHeroThunderGiant(void);
-extern void ActivateElementalHeroThunderGiantEffect(void);
 extern unsigned char CanActivateElementalHeroPlasmaVice(void);
 extern void ActivateElementalHeroPlasmaViceEffect(void);
 extern unsigned char CanActivateTheWingedDragonOfRaSphereMode(void);

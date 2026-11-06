@@ -256,6 +256,14 @@ class TestLayouts(unittest.TestCase):
             "INF13NobleDefYes", "INF13NobleDefNo", "INF13NobleAttackerCtl", "INF13NobleNonGkCtl",
             # INF14: the Destiny Draw layouts (535, 536) set the player Deck top (Dark Magician, Kuriboh, Flame Swordsman).
             "INF14DestinyDrawYes", "INF14DestinyDrawCtl",
+            # INF17: the Thunder Giant layouts (565 to 568) copy the INF14 layout 552 tail (Blaze Man on the player Deck top; no draw is made).
+            "INF17TGBelowYes", "INF17TGAboveCtl", "INF17TGEqualCtl", "INF17TGSoloCtl",
+            # INF17: the Cocoon Party layouts (569 to 571) set the player Deck top (Chrysalis Pinny, Mole, Dolphin).
+            "INF17CPTwoNamesYes", "INF17CPOneNameCtl", "INF17CPNoNeoCtl",
+            # INF17: the Illusion Magic layouts (572 to 575) set the player Deck top (Dark Magician); the card is DEFERRED (legacy row restored).
+            "INF17IMDeckGyYes", "INF17IMNoSpellcasterCtl", "INF17IMNecroCtl", "INF17IMNecroSquamataCtl",
+            # INF17: the Ace of Sword layouts (576 to 580) copy the INF14 layout 552 tail (Blaze Man on the player Deck top; no draw is made).
+            "INF17AceBEWDYes", "INF17AceNoMonsterCtl", "INF17AceOwnFSYes", "INF17AceHandOneYes", "INF17AceTwoMonYes",
         }
         text = _read(LAYOUTS_C)
         names = []

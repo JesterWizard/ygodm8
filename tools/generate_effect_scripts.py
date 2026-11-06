@@ -106,6 +106,7 @@ OP_ENUM = {
     "SK_NEGATE": "EFFECT_SCRIPT_SK_NEGATE",
     "SK_COIN": "EFFECT_SCRIPT_SK_COIN",
     "SK_CHOICE": "EFFECT_SCRIPT_SK_CHOICE",
+    "SK_SELECT": "EFFECT_SCRIPT_SK_SELECT",
     "SK_RETURN_TO_DECK": "EFFECT_SCRIPT_SK_RETURN_TO_DECK",
     "SK_CHANGE_LP_PER_COUNT": "EFFECT_SCRIPT_SK_CHANGE_LP_PER_COUNT",
     "SK_FUSION_SUMMON": "EFFECT_SCRIPT_SK_FUSION_SUMMON",
@@ -257,7 +258,7 @@ COUNTER_OPS = frozenset({"SK_ADD_COUNTER", "SK_REMOVE_COUNTER"})
 # SK_DISCARD (who SELF, or who OPP with picker) picks from the hand row; SK_TRIBUTE picks one of the controller's monsters.
 # SK_RETURN_TO_DECK (who OPP with picker, PG8) picks from the opponent's hand.
 PICK_OPS = frozenset({"SK_DESTROY", "SK_RETURN_TO_HAND", "SK_BANISH", "SK_STAGE", "SK_DISCARD", "SK_RETURN_TO_DECK", "SK_TRIBUTE", "SK_SPECIAL_SUMMON",
-                      "SK_CHANGE_POSITION", "SK_ATK_SCALE", "SK_ADD_FROM_GY", "SK_SEARCH"})
+                      "SK_CHANGE_POSITION", "SK_ATK_SCALE", "SK_ADD_FROM_GY", "SK_SEARCH", "SK_SELECT"})
 # SK_DRAW "to_hand_size" (s0): the hand size the draw stops at (1..TO_HAND_SIZE_MAX).
 TO_HAND_SIZE_MAX = 20
 
@@ -299,7 +300,7 @@ LP_HALF_C = "EFFECT_LP_HALF"
 # step destroyed / discarded / banished / returned (EffectLastCard, effect_skeleton.h). a1 = EFFECT_LP_LAST_CARD, a2 =
 # the stat (EFFECT_LAST_ATK / DEF / LEVEL) | EFFECT_LAST_DIV_2, s0 = sign * mul. Any mul is encoded in s0 (mul 100 too), so
 # EFFECT_LAST_MUL_100 is never set for new output.
-LP_LAST_CARD_AMOUNT_KEYS = frozenset({"from", "stat", "sign", "div", "mul"})
+LP_LAST_CARD_AMOUNT_KEYS = frozenset({"from", "stat", "sign", "div", "mul", "final"})
 LP_LAST_CARD_C = "EFFECT_LP_LAST_CARD"
 LAST_CARD_STAT = {"ATK": "EFFECT_LAST_ATK", "DEF": "EFFECT_LAST_DEF", "LEVEL": "EFFECT_LAST_LEVEL",
                   "CHOOSE_ATK_DEF": "EFFECT_LAST_CHOOSE_ATK_DEF"}
@@ -361,13 +362,18 @@ DRAW_PRIOR_COUNT = "PRIOR"
 DRAW_PRIOR_C = "EFFECT_COUNT_PRIOR"
 # INF16 (Amazoness Shamanism): SK_SPECIAL_SUMMON "count": "PRIOR" summons up to the number the latest card-acting step moved.
 PRIOR_COUNT_OPS = ("SK_DRAW", "SK_SPECIAL_SUMMON")
+# INF17 (Cocoon Party): SK_SPECIAL_SUMMON "count": "DISTINCT_NAMES_IN_GY" summons one per distinct name of the "count_filter" cards in
+# your Graveyard (the count filter is the step's perFilter; the summon filter is the step's filter). EFFECT_COUNT_DISTINCT_GY is 0xFB.
+DISTINCT_COUNT = "DISTINCT_NAMES_IN_GY"
+DISTINCT_COUNT_C = "EFFECT_COUNT_DISTINCT_GY"
+DISTINCT_COUNT_VALUE = 0xFB
 FILTER_KEYS = frozenset({
     "card_kind", "type", "types", "attribute", "level_min", "level_max", "atk_min", "atk_max", "atk_final_max",
     "def_min", "def_max", "card_id", "name_contains", "face_up_only", "exclude_self", "atk_max_lp",
     "face_down_only", "defense_only", "color", "special_summoned", "highest_atk", "except_self_name",
     "attack_only", "mentions", "mentions_or_named", "coin_toss", "any_of", "exclude_token",
     "normal_summonable", "level_rel_last", "deck_level_rel", "extra_level_rel", "owned_by_self", "spell_kind", "atk_le_last",
-    "level_lt_last", "tuner",
+    "level_lt_last", "tuner", "atk_lt_source",
 })
 # Id-set keys: a filter carries at most one. The generator compiles each into a sorted list of card ids (see FilterTable).
 ID_SET_KEYS = ("mentions", "mentions_or_named", "coin_toss", "any_of")
@@ -436,7 +442,7 @@ SKELETON_SPECS = {
     # INF10 (Evil HERO Adusted Gold): pick true = the controller chooses the card from a Deck menu (a cancel takes the first match,
     # as SK_SEND_FROM_DECK); count must be 1. prefer (card id, only with pick): the card the AI takes when it is in the Deck, and the
     # menu's first entry (the cursor starts on it). Encoded as EFFECT_STEP_PICK in a1 and the card id in s0 (see _search_pick_args).
-    "SK_SEARCH": {"keys": {"count", "filter", "lock_name", "pick", "prefer"}, "required": {"count"}, "filter": True},
+    "SK_SEARCH": {"keys": {"count", "filter", "lock_name", "pick", "prefer", "from"}, "required": {"count"}, "filter": True},
     # pick (PG18, Salvage): the player picks count cards from the Graveyard menu, one after another (the AI takes the first
     # matches, newest first). exact (PG18): all-or-nothing: the gate needs count matches and count empty hand slots.
     # INF14: ignore_necrovalley (true): the add is not stopped by Necrovalley (Gravekeeper's Stele). distinct_names (true, with pick):
@@ -461,7 +467,7 @@ SKELETON_SPECS = {
     # event_card (PG7): ON_BATTLE_DESTROYS only; summons the battle-destroyed monster (the event's card, from the loser's GY,
     # from_who OPP) and takes no count or filter. See _event_card_check and effect_skeleton_ops.c SpecialSummonEventCard.
     "SK_SPECIAL_SUMMON": {"keys": {"from", "count", "filter", "from_who", "to_who", "position", "event_card", "remembered", "pick", "who",
-                                   "return_to_extra_at_end", "summon_tag"},
+                                   "return_to_extra_at_end", "summon_tag", "count_filter"},
                           "required": {"from", "count"},
                           "from": {"HAND", "DECK", "GRAVEYARD", "BANISHED", "EXTRA_DECK"}, "filter": True},
     # Self modes (2, 3) target the owning card only: who/count are not allowed there.
@@ -495,6 +501,8 @@ SKELETON_SPECS = {
     # with a two-option prompt (EffectChoice_PickBranch). Only in an ACTIVATE SPELL entry. Encoded by _choice_args; checked by
     # _check_coin_branches with the SK_COIN branches.
     "SK_CHOICE": {"keys": {"first", "second", "ai_branch"}, "required": set(), "filter": False},
+    # INF17 (Ace of Sword): pick one face-up monster (either side, Spell-targetable, the filter), recorded as LAST CARD with its final ATK.
+    "SK_SELECT": {"keys": {"who", "pick", "filter"}, "required": {"who", "pick", "filter"}, "filter": True},
     # No arguments. Only in a TRAP_ON_ATTACK trigger entry: it marks the trap as the one that negates the
     # declared attack (see emit_steps and effect_skeleton_ops.c).
     "SK_NEGATE_ATTACK": {"keys": set(), "required": set(), "filter": False},
@@ -1591,6 +1599,14 @@ class FilterTable:
             if spec.get("card_kind") != "MONSTER":
                 raise SystemExit(f"{where}: tuner needs card_kind MONSTER")
             flags2.append("EFFECT_FILTER2_TUNER" if spec["tuner"] else "EFFECT_FILTER2_NON_TUNER")
+        # INF17 atk_lt_source (Elemental HERO Thunder Giant): a monster whose printed ATK is below the source card's final ATK
+        # (SK_DESTROY only, see _inf17_filter_context). The source is the card whose effect runs (run->source).
+        if "atk_lt_source" in spec:
+            if spec["atk_lt_source"] is not True:
+                raise SystemExit(f"{where}: atk_lt_source must be true, got {spec['atk_lt_source']!r}")
+            if spec.get("card_kind") != "MONSTER":
+                raise SystemExit(f"{where}: atk_lt_source needs card_kind MONSTER")
+            flags2.append("EFFECT_FILTER2_ATK_LT_SOURCE")
         f2_c = " | ".join(flags2) if flags2 else "0"
         flag_c = " | ".join(flags) if flags else "0"
 
@@ -1758,6 +1774,12 @@ def _pick_a1(op: str, step: dict, a1: str, where: str) -> str:
     Picks take exactly one target, so count must be 1; the zone must be a field zone (no
     GRAVEYARD); SK_STAGE takes the monster modes only (PERM, TEMP, TURN; self modes target the owning card).
     """
+    # INF17 (Ace of Sword): SK_SELECT is one monster pick (the zone is always the monsters; no count).
+    if op == "SK_SELECT":
+        return f"({a1} | EFFECT_STEP_PICK)"
+    # INF17 (Illusion Magic): SK_SEARCH "from" DECK and GRAVEYARD is a pick over both zones (count 1 or 2, _search_from_gy_args).
+    if op == "SK_SEARCH" and "from" in step:
+        return f"({a1} | EFFECT_STEP_PICK)"
     # INF5 (Pot of Avarice, Rinyan): a Graveyard return pick is count matches, one after another (_return_graveyard_check).
     if op == "SK_RETURN_TO_DECK" and step.get("zone") == "GRAVEYARD":
         _return_graveyard_check(step, f"scripts SK_RETURN_TO_DECK")
@@ -2381,6 +2403,11 @@ def _last_card_amount(amount: dict, where: str) -> tuple[str, str]:
     a2 = [LAST_CARD_STAT[stat]]
     if div == 2:
         a2.append(LAST_CARD_DIV_2)
+    # INF17 (Ace of Sword): "final": true reads the LAST CARD's final ATK (ATK only).
+    if "final" in amount:
+        if amount["final"] is not True or stat != "ATK":
+            raise SystemExit(f"{where}: amount final must be true and needs stat ATK")
+        a2.append("EFFECT_LAST_FINAL_ATK")
     # s0 = sign * mul: the C multiplies by s0 (ChangeLpLastCard), so the magnitude carries mul. -1000..1000 fits s16.
     s0 = _int_in(sign * mul, -LAST_CARD_MUL_MAX, LAST_CARD_MUL_MAX, "amount sign * mul", where)
     return " | ".join(a2), str(s0)
@@ -3218,6 +3245,26 @@ def _pg37_filter_context(step: dict, op: str, card_id: str, where: str) -> None:
         raise SystemExit(f"{where}: atk_le_last is only for SK_DESTROY (it reads the LAST CARD sent before it)")
 
 
+def _distinct_count_check(step: dict, card_id: str, where: str) -> None:
+    """INF17 (Cocoon Party): SK_SPECIAL_SUMMON "count": "DISTINCT_NAMES_IN_GY" is an automatic summon from your Deck of the cards
+    the count filter does not limit: one per distinct name of the count_filter monsters in your Graveyard (the summon filter is
+    the step's filter). No pick, no who BOTH, no event or remembered source; the count filter must be a monster filter."""
+    cf = step.get("count_filter")
+    if not isinstance(cf, dict) or not cf or cf.get("card_kind") != "MONSTER":
+        raise SystemExit(f"{where}: count {DISTINCT_COUNT} needs count_filter, a dict with card_kind MONSTER")
+    if step.get("from") != "DECK" or step.get("who", "SELF") != "SELF":
+        raise SystemExit(f"{where}: count {DISTINCT_COUNT} needs from DECK and who SELF")
+    if step.get("pick") or step.get("event_card") or step.get("remembered") or "filter" not in step:
+        raise SystemExit(f"{where}: count {DISTINCT_COUNT} takes no pick, event_card or remembered, and needs a summon filter")
+
+
+def _inf17_filter_context(step: dict, op: str, card_id: str, where: str) -> None:
+    """INF17: atk_lt_source compares with the source card's final ATK, so it is an SK_DESTROY filter only."""
+    filt = step.get("filter")
+    if isinstance(filt, dict) and "atk_lt_source" in filt and op != "SK_DESTROY":
+        raise SystemExit(f"{where}: atk_lt_source is only for SK_DESTROY (it reads the source card's final ATK)")
+
+
 def _pg25_entry_order(steps: list, where: str) -> None:
     """PG25: the step order a LAST CARD step needs. A level_rel_last summon follows the SK_TRIBUTE that sets its LAST CARD; a
     bind with target LAST_CARD follows a Special Summon that sets it."""
@@ -3811,6 +3858,25 @@ def _return_graveyard_check(step: dict, where: str) -> None:
             raise SystemExit(f"{where}: a Graveyard return takes no {key}")
 
 
+SEARCH_FROM_GY_FROM = ["DECK", "GRAVEYARD"]
+SEARCH_FROM_GY_C = "EFFECT_SEARCH_FROM_GY"
+
+
+def _search_from_gy_args(step: dict, a1: str, where: str) -> str:
+    """INF17 (Illusion Magic): SK_SEARCH "from": ["DECK", "GRAVEYARD"] with pick and one count (1 or 2) over both zones. The a1 flag is
+    EFFECT_SEARCH_FROM_GY; the generic pick path ORs EFFECT_STEP_PICK in. No lock_name, no prefer."""
+    if step["from"] != SEARCH_FROM_GY_FROM:
+        raise SystemExit(f"{where}: SK_SEARCH from must be {SEARCH_FROM_GY_FROM}, got {step['from']!r}")
+    if step.get("pick") is not True:
+        raise SystemExit(f"{where}: SK_SEARCH from DECK and GRAVEYARD needs pick true")
+    count = step.get("count")
+    if type(count) is not int or count not in (1, 2):
+        raise SystemExit(f"{where}: SK_SEARCH from DECK and GRAVEYARD needs count 1 or 2 (the total over both zones), got {count!r}")
+    if "lock_name" in step or "prefer" in step:
+        raise SystemExit(f"{where}: SK_SEARCH from DECK and GRAVEYARD takes no lock_name or prefer")
+    return SEARCH_FROM_GY_C
+
+
 def _search_pick_args(step: dict, a1: str, where: str) -> tuple[str, str]:
     """INF10: (a1, s0) for an SK_SEARCH with pick and/or prefer. pick is one card from a Deck menu (count 1); prefer is a card id
     the AI takes first and the menu lists first. prefer needs pick, since the AI-only choice is the search's own first match."""
@@ -3945,7 +4011,9 @@ def _skeleton_args(step: dict, card_id: str, filters: FilterTable,
         if not (isinstance(step.get("count"), int) and not isinstance(step.get("count"), bool) and step["count"] == 1):
             raise SystemExit(f"{where}: lock_name needs count 1, got {step.get('count')!r}")
         a1 = "EFFECT_STEP_LOCK_NAME"
-    if op == "SK_SEARCH" and ("pick" in step or "prefer" in step):
+    if op == "SK_SEARCH" and "from" in step:
+        a1 = _search_from_gy_args(step, a1, where)
+    elif op == "SK_SEARCH" and ("pick" in step or "prefer" in step):
         a1, s0 = _search_pick_args(step, a1, where)
     if op == "SK_ATK_SCALE":
         a1 = _atk_factor(step, where)
@@ -3975,7 +4043,7 @@ def _skeleton_args(step: dict, card_id: str, filters: FilterTable,
     if op == "SK_RETURN_TO_DECK" and "zone" not in step:
         # PG26: a1 always names the zone (the hand, when no zone key is written): the MONSTERS return branches on it.
         a1 = ZONE_ENUM["HAND"]
-    if "from" in step:
+    if "from" in step and op != "SK_SEARCH":
         if op == "SK_SPECIAL_SUMMON":
             a1 = _summon_from_a1(step["from"], where)
         else:
@@ -4000,8 +4068,16 @@ def _skeleton_args(step: dict, card_id: str, filters: FilterTable,
         elif op == "SK_DISCARD" and step["count"] == DISCARD_EVENT_COUNT:
             _discard_event_check(step, trigger, where)
             a2 = DISCARD_EVENT_C
+        elif op == "SK_SPECIAL_SUMMON" and step["count"] == DISTINCT_COUNT:
+            _distinct_count_check(step, card_id, where)
+            a2 = DISTINCT_COUNT_C
         else:
+            if "count_filter" in step:
+                raise SystemExit(f"{where}: count_filter is only for count {DISTINCT_COUNT} on SK_SPECIAL_SUMMON")
             a2 = _count_value(step["count"], where)
+            # INF17: the SK_SPECIAL_SUMMON count marker EFFECT_COUNT_DISTINCT_GY is 0xFB; a numeric count from it up would read as it.
+            if op == "SK_SPECIAL_SUMMON" and isinstance(step["count"], int) and step["count"] >= DISTINCT_COUNT_VALUE:
+                raise SystemExit(f"{where}: an SK_SPECIAL_SUMMON count must be below {DISTINCT_COUNT_VALUE}, got {step['count']}")
             # PG42: the SK_DISCARD count marker EFFECT_COUNT_EVENT is 0xFC; a numeric count from it up would be read as the marker.
             if op == "SK_DISCARD" and int(a2) >= DISCARD_EVENT_C_VALUE:
                 raise SystemExit(f"{where}: an SK_DISCARD count must be below {DISCARD_EVENT_C_VALUE}, got {step['count']}")
@@ -4124,6 +4200,7 @@ def _skeleton_args(step: dict, card_id: str, filters: FilterTable,
             a2 = REMEMBERED_KILL_A2
     _pg25_filter_context(step, op, card_id, where)
     _pg37_filter_context(step, op, card_id, where)
+    _inf17_filter_context(step, op, card_id, where)
     if isinstance(step.get("filter"), dict) and "level_lt_last" in step["filter"]:
         # PG44: LAST CARD is the sent card of an ON_ANY_SENT_TO_GY run (effect.c SetRunLastCard), so only that row's SK_SEARCH reads it.
         if op != "SK_SEARCH" or trigger != "ON_ANY_SENT_TO_GY":
@@ -4336,6 +4413,8 @@ def emit_steps(card_id: str, symbol: str, steps: list[dict], filters: FilterTabl
             a0, a1, a2, s0 = _legacy_step_args(step)
             filt = "0"
         per_filt = _stat_delta_per_filter_index(step, card_id, filters) if op == "SK_STAT_DELTA" else None
+        if op == "SK_SPECIAL_SUMMON" and "count_filter" in step:
+            per_filt = str(filters.index_for(step["count_filter"], card_id))
         if per_filt is not None:
             lines.append(f"  {{ {OP_ENUM[op]}, {a0}, {a1}, {a2}, {s0}, {filt}, {per_filt} }},")
             continue
@@ -7887,6 +7966,8 @@ def check_skeleton_sample() -> int:
         text += render_scripts_table([inf5_entry], "in-memory INF5 render sample")
     for choice_entry, _ in CHOICE_SAMPLES:
         text += render_scripts_table([choice_entry], "in-memory SK_CHOICE render sample")
+    for select_entry, _ in SELECT_SAMPLES:
+        text += render_scripts_table([select_entry], "in-memory SK_SELECT render sample")
     missing = [c for c in OP_ENUM.values() if c.startswith("EFFECT_SCRIPT_SK_")
                and c not in text]
     if missing:
@@ -8204,6 +8285,7 @@ CHOICE_SAMPLES = [
                 {"op": "SK_DRAW", "who": "SELF", "count": 1}, {"op": "SK_DRAW", "who": "OPP", "count": 1}]},
      "{ EFFECT_SCRIPT_SK_CHOICE, 1, 1, 1, 0, 0 }"),
 ]
+
 CHOICE_REJECTS = [
     ({"cardId": "POISON_OF_THE_OLD_MAN", "kind": "SPELL", "trigger": "ACTIVATE",
       "steps": [{"op": "SK_CHOICE", "ai_branch": 1}, {"op": "SK_CHANGE_LP", "who": "SELF", "amount": 1200}]},
@@ -9841,6 +9923,19 @@ def _pg25_entry(**over) -> dict:
         entry.pop("steps")
     return entry
 
+
+# INF17 (Ace of Sword): SK_SELECT (pick one face-up monster, recorded as LAST CARD, no action) then the coin and the final-ATK LP steps.
+# The sample only has to render the op (the self-check looks for every EFFECT_SCRIPT_SK_ enumerator in the rendered text).
+SELECT_SAMPLES = [
+    (_pg25_entry(cardId="ACE_OF_SWORD", kind="SPELL", trigger="ACTIVATE",
+                 steps=[{"op": "SK_SELECT", "who": "BOTH", "pick": True, "filter": {"card_kind": "MONSTER"}},
+                        {"op": "SK_COIN", "heads": 1, "tails": 1},
+                        {"op": "SK_CHANGE_LP", "who": "OPP",
+                         "amount": {"from": "LAST_CARD", "stat": "ATK", "sign": -1, "final": True}},
+                        {"op": "SK_CHANGE_LP", "who": "SELF",
+                         "amount": {"from": "LAST_CARD", "stat": "ATK", "sign": -1, "final": True}}]),
+     "EFFECT_SCRIPT_SK_SELECT"),
+]
 
 PG25_REJECTS = [
     (_pg25_entry(steps=[{"op": "SK_EXCAVATE_UNTIL", "who": "OPP", "filter": {"card_kind": "MONSTER"}, "dest": "HAND"}]),

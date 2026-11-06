@@ -3461,7 +3461,7 @@
     .level = 6,
     .type = TYPE_WARRIOR,
     .color = FUSION_CARD,
-    .monsterEffect = 136,
+    .monsterEffect = 0,
     .spellEffect = 2,
     .trapEffect = 0,
     .password = {6, 1, 2, 0, 4, 9, 7, 1},

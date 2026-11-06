@@ -1229,3 +1229,47 @@
   MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF16SniperAttackCtl, DUELIST_TRISTAN_092,
                            sShot_Title_INF16SniperAttackCtl, NULL, NULL, CARD_NONE)
 /* INF16 SNIPER (layouts 565+) END */
+/* INF17 THUNDER GIANT BEGIN */
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF17TGBelowYes, DUELIST_TRISTAN_092,
+                           sShot_Title_INF17TGBelowYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF17TGAboveCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_INF17TGAboveCtl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF17TGEqualCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_INF17TGEqualCtl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF17TGSoloCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_INF17TGSoloCtl, NULL, NULL, CARD_NONE)
+/* INF17 THUNDER GIANT END */
+/* INF17 COCOON PARTY BEGIN */
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF17CPTwoNamesYes, DUELIST_TRISTAN_092,
+                           sShot_Title_INF17CPTwoNamesYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF17CPOneNameCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_INF17CPOneNameCtl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF17CPNoNeoCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_INF17CPNoNeoCtl, NULL, NULL, CARD_NONE)
+/* INF17 COCOON PARTY END */
+/* INF17 ILLUSION MAGIC BEGIN */
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF17IMDeckGyYes, DUELIST_TRISTAN_092,
+                           sShot_Title_INF17IMDeckGyYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF17IMNoSpellcasterCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_INF17IMNoSpellcasterCtl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF17IMNecroCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_INF17IMNecroCtl, NULL, NULL, CARD_NONE)
+/* INF17 ILLUSION MAGIC END */
+/* INF17 ILLUSION MAGIC CTL2 BEGIN */
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF17IMNecroSquamataCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_INF17IMNecroSquamataCtl, NULL, NULL, CARD_NONE)
+/* INF17 ILLUSION MAGIC CTL2 END */
+/* INF17 ACE OF SWORD BEGIN */
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF17AceBEWDYes, DUELIST_TRISTAN_092,
+                           sShot_Title_INF17AceBEWDYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF17AceNoMonsterCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_INF17AceNoMonsterCtl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF17AceOwnFSYes, DUELIST_TRISTAN_092,
+                           sShot_Title_INF17AceOwnFSYes, NULL, NULL, CARD_NONE)
+/* INF17 ACE OF SWORD END */
+/* INF17 ACE OF SWORD CTL2 BEGIN */
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF17AceHandOneYes, DUELIST_TRISTAN_092,
+                           sShot_Title_INF17AceHandOneYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF17AceTwoMonYes, DUELIST_TRISTAN_092,
+                           sShot_Title_INF17AceTwoMonYes, NULL, NULL, CARD_NONE)
+/* INF17 ACE OF SWORD CTL2 END */

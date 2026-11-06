@@ -43,7 +43,7 @@ class B3Encodings(unittest.TestCase):
     def test_new_ops_are_appended_after_return_self_to_deck(self):
         enum = _read(SCRIPTS_H)
         self.assertRegex(enum, r"EFFECT_SCRIPT_SK_RETURN_SELF_TO_DECK,[\s\S]*?EFFECT_SCRIPT_SK_DETACH_MATERIAL,[\s\S]*?"
-                               r"EFFECT_SCRIPT_SK_SEND_FROM_DECK,\s*/\*[\s\S]*?\*/\s*EFFECT_SCRIPT_SK_SET_FROM_DECK,[\s\S]*?EFFECT_SCRIPT_SK_CHOICE\s*\n\};")
+                               r"EFFECT_SCRIPT_SK_SEND_FROM_DECK,\s*/\*[\s\S]*?\*/\s*EFFECT_SCRIPT_SK_SET_FROM_DECK,[\s\S]*?EFFECT_SCRIPT_SK_CHOICE,[\s\S]*?EFFECT_SCRIPT_SK_SELECT\s*\n\};")
 
     def test_lp_difference_flag_is_bit_four_of_a2(self):
         self.assertIn("#define EFFECT_STAT_DELTA_AMOUNT_LP_DIFF 0x10", _read(SKELETON_H))
@@ -73,7 +73,7 @@ class B3Layouts(unittest.TestCase):
             self.assertIn("sScreenshotLayout_" + name + " APPEND_RODATA", layouts)
             self.assertIn("extern const struct TimedDuelLayout sScreenshotLayout_" + name + ";", header)
             self.assertIn("sScreenshotLayout_" + name + ",", table)
-        self.assertEqual(len(re.findall(r"MECHANICS_TUTORIAL_ENTRY\(", table)), 564)  # INF16 appends 553 to 564 (12 layouts: Power Filter, Shamanism, Sniper)  # INF14b appends 551 and 552 (2 layouts); INF14 appends 535 to 550 (16 layouts)  # INF13 appends 525 to 534 (10 layouts)  # INF12 appends 518 to 524 (7 layouts)  # INF11 appends 515 to 517 (3 layouts)  # INF10 appends 503 to 514 (12 layouts)  # INF9 appends 490 to 502 (13 layouts)  # INF5 appends 447, 448 and 449 (Pot yes / control / Necrovalley). INF4 appends 430 to 446 (layout 446 added in the INF4 revision) (INF3 ends at 429). INF3 appends 416 to 429 (415 before INF3; INF2 appends 414 and 415, Heated Heart)
+        self.assertEqual(len(re.findall(r"MECHANICS_TUTORIAL_ENTRY\(", table)), 580)  # INF16 appends 553 to 564 (12 layouts: Power Filter, Shamanism, Sniper)  # INF14b appends 551 and 552 (2 layouts); INF14 appends 535 to 550 (16 layouts)  # INF13 appends 525 to 534 (10 layouts)  # INF12 appends 518 to 524 (7 layouts)  # INF11 appends 515 to 517 (3 layouts)  # INF10 appends 503 to 514 (12 layouts)  # INF9 appends 490 to 502 (13 layouts)  # INF5 appends 447, 448 and 449 (Pot yes / control / Necrovalley). INF4 appends 430 to 446 (layout 446 added in the INF4 revision) (INF3 ends at 429). INF3 appends 416 to 429 (415 before INF3; INF2 appends 414 and 415, Heated Heart)
 
 
 if __name__ == "__main__":

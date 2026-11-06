@@ -56,7 +56,7 @@ def _record(path, card):
 class EnumAndGenerator(unittest.TestCase):
     def test_sk_choice_is_appended_after_set_from_deck(self):
         enum = _read(ENUM_H)
-        self.assertRegex(enum, re.compile(r"EFFECT_SCRIPT_SK_SET_FROM_DECK,\s*/\*.*?\*/\s*EFFECT_SCRIPT_SK_CHOICE\s*\n\};", re.S))
+        self.assertRegex(enum, re.compile(r"EFFECT_SCRIPT_SK_SET_FROM_DECK,\s*/\*.*?\*/\s*EFFECT_SCRIPT_SK_CHOICE,[\s\S]*?EFFECT_SCRIPT_SK_SELECT\s*\n\};", re.S))
 
     def test_generator_maps_the_op_and_its_keys(self):
         gen = _load_generator()
@@ -107,7 +107,7 @@ class PoisonRow(unittest.TestCase):
 
     def test_tally_is_704_without_poison(self):  # INF13: 706 -> 704 (Overflowing Treasure, Nobleman)
         text = _read(TALLY)
-        self.assertIn("- `697` effects", text)  # INF16: Power Filter, Amazoness Shamanism and Evil HERO Infernal Sniper rows dropped (700 -> 697)  # INF14: Destiny Draw, Dunker, Stele and Oil rows dropped (704 -> 700)  # INF13: Overflowing Treasure and Gravekeepers Nobleman rows dropped (706 -> 704)
+        self.assertIn("- `694` effects", text)  # INF16: Power Filter, Amazoness Shamanism and Evil HERO Infernal Sniper rows dropped (700 -> 697)  # INF14: Destiny Draw, Dunker, Stele and Oil rows dropped (704 -> 700)  # INF13: Overflowing Treasure and Gravekeepers Nobleman rows dropped (706 -> 704)
         self.assertNotIn("poison_of_the_old_man.c", text)
 
     def test_popup_text_unchanged(self):
@@ -181,7 +181,7 @@ class Layouts(unittest.TestCase):
             self.assertIn(f"static const u8 sShot_Title_{name}[] APPEND_RODATA", titles)
 
     def test_table_entry_count(self):
-        self.assertEqual(len(re.findall(r"MECHANICS_TUTORIAL_ENTRY\(", _read(TABLE))), 564)  # INF16 appends 553 to 564 (12 layouts: Power Filter, Shamanism, Sniper)  # INF14b appends 551 and 552 (2 layouts); INF14 appends 535 to 550 (16 layouts)  # INF13 appends 525 to 534 (10 layouts)
+        self.assertEqual(len(re.findall(r"MECHANICS_TUTORIAL_ENTRY\(", _read(TABLE))), 580)  # INF16 appends 553 to 564 (12 layouts: Power Filter, Shamanism, Sniper)  # INF14b appends 551 and 552 (2 layouts); INF14 appends 535 to 550 (16 layouts)  # INF13 appends 525 to 534 (10 layouts)
 
 
 class Docs(unittest.TestCase):

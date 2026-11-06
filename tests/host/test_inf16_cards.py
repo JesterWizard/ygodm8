@@ -175,13 +175,13 @@ class Block3CannotBeDestroyedBySpells(unittest.TestCase):
 class Bookkeeping(unittest.TestCase):
     def test_tally_total_and_rows(self):
         text = _read(TALLY)
-        self.assertIn("- `697` effects", text)
+        self.assertIn("- `694` effects", text)
         for row in ("Power Filter", "Amazoness Shamanism", "Evil Hero Infernal Sniper"):
             self.assertNotIn(f"`{row}`", text, row)
 
     def test_layouts_553_to_564_are_registered(self):
         table = _read(TABLE)
-        self.assertEqual(table.count("MECHANICS_TUTORIAL_ENTRY("), 564)
+        self.assertEqual(table.count("MECHANICS_TUTORIAL_ENTRY("), 580)
         for name in ("INF16PFLowBlocked", "INF16SCLowCtl", "INF16PFHighAllowed", "INF16PFMixedGY",
                      "INF16ShamanCount2", "INF16ShamanFewer", "INF16ShamanNoCandidate", "INF16ShamanNoTargetCtl",
                      "INF16SniperSoulTakerBlocked", "INF16SoulTakerKuribohCtl", "INF16SniperStandbyBurn",
@@ -190,7 +190,7 @@ class Bookkeeping(unittest.TestCase):
             self.assertIn(f"const struct TimedDuelLayout sScreenshotLayout_{name} APPEND_RODATA", _read(LAYOUTS_C), name)
 
     def test_inf16_layouts_set_no_player_deck_top(self):
-        text = _read(LAYOUTS_C).split("INF16 BEGIN", 1)[1]
+        text = _read(LAYOUTS_C).split("INF16 BEGIN", 1)[1].split("INF17 THUNDER GIANT BEGIN", 1)[0]
         self.assertNotIn("ELEMENTAL_HERO_BLAZEMAN, CARD_NONE, CARD_NONE", text)
 
     def test_doc_has_the_inf16_section(self):

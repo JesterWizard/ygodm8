@@ -32,7 +32,6 @@
 #include "elemental_hero_rampart_blaster.h"
 #include "elemental_hero_tempest.h"
 #include "elemental_hero_wildedge.h"
-#include "elemental_hero_thunder_giant.h"
 #include "elemental_hero_neos_alius.h"
 #include "elemental_hero_great_tornado.h"
 #include "the_wicked_dreadroot.h"
@@ -826,9 +825,6 @@ unsigned char CanActivateMonsterEffect(void) {
       case MONSTER_EFFECT_ELEMENTAL_HERO_WILDEDGE:
         canActivate = CanActivateElementalHeroWildedge();
         break;
-      case MONSTER_EFFECT_ELEMENTAL_HERO_THUNDER_GIANT:
-        canActivate = CanActivateElementalHeroThunderGiant();
-        break;
       case MONSTER_EFFECT_ELEMENTAL_HERO_TERRA_FIRMA:
         canActivate = CanActivateElementalHeroTerraFirma();
         break;
@@ -1016,11 +1012,6 @@ static void ActivateMonsterEffectBody(struct DuelCard *zone)
 
   if (gCardInfo.monsterEffect == MONSTER_EFFECT_ELEMENTAL_HERO_WILDEDGE) {
     ActivateElementalHeroWildedgeEffect();
-    return;
-  }
-
-  if (gCardInfo.monsterEffect == MONSTER_EFFECT_ELEMENTAL_HERO_THUNDER_GIANT) {
-    ActivateElementalHeroThunderGiantEffect();
     return;
   }
 
@@ -1329,7 +1320,6 @@ void MonsterActionMenu__Replacement(void) {
           || zone->id == ELEMENTAL_HERO_RAMPART_BLASTER
           || zone->id == ELEMENTAL_HERO_TEMPEST
           || zone->id == ELEMENTAL_HERO_WILDEDGE
-          || zone->id == ELEMENTAL_HERO_THUNDER_GIANT
           || zone->id == ELEMENTAL_HERO_TERRA_FIRMA
           || zone->id == ELEMENTAL_HERO_PLASMA_VICE
           || zone->id == ELEMENTAL_HERO_NEOS_ALIUS

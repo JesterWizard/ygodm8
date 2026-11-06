@@ -291,7 +291,10 @@ enum EffectScriptStepOp {
    * second branch a0 steps after the first (the steps of the branch not picked are skipped, as SK_COIN). a2 = the branch the
    * AI takes (1 or 2). The human is asked with the two-option prompt (effect_optional.c, EffectChoice_PickBranch). Only in an
    * ACTIVATE SPELL entry. Runs in effect_scripts.c; the gate is in effect_skeleton_triggers.c. Appended after SK_SET_FROM_DECK. */
-  EFFECT_SCRIPT_SK_CHOICE
+  EFFECT_SCRIPT_SK_CHOICE,
+  /* INF17 (Ace of Sword): pick a face-up monster that Spells may target and record it as LAST CARD (its final ATK), no action. Appended
+   * after SK_CHOICE. */
+  EFFECT_SCRIPT_SK_SELECT
 };
 
 /* card.h enum ordinals remapped by card_enums.h for FISH/REPTILE — use for wipes. */

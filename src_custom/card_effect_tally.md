@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `697` effects
+- `694` effects
 
 ## Tally
 
@@ -93,7 +93,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Elemental Hero Rampart Blaster` | `src_custom/activated_effects/elemental_hero_rampart_blaster.c` |
 | `activated_effects` | `Elemental HERO Tempest` | `src_custom/activated_effects/elemental_hero_tempest.c` |
 | `activated_effects` | `Elemental Hero Wildedge` | `src_custom/activated_effects/elemental_hero_wildedge.c` |
-| `activated_effects` | `Elemental Hero Thunder Giant` | `src_custom/activated_effects/elemental_hero_thunder_giant.c` |
 | `permanent_effects` | `Elemental Hero The Shining` | `src_custom/permanent_effects/elemental_hero_the_shining.c` |
 | `battle_effects` | `Elemental Hero Inferno` | `src_custom/battle_effects/elemental_hero_inferno.c` |
 | `battle_effects` | `Elemental Hero Plasma Vice` | `src_custom/battle_effects/elemental_hero_plasma_vice.c` |
@@ -380,7 +379,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `spell_effects` | `Venom Swamp` | `src_custom/spell_effects/venom_swamp.c` |
 | `activated_effects` | `Yamorimori` | `src_custom/activated_effects/yamorimori.c` |
 | `permanent_effects` | `Yowie` | `src_custom/permanent_effects/yowie.c` |
-| `spell_effects` | `Ace Of Sword` | `src_custom/spell_effects/ace_of_sword.c` |
 | `trap_effects` | `Ace Of Wand` | `src_custom/trap_effects/ace_of_wand.c` |
 | `trap_effects` | `Arcana Call` | `src_custom/trap_effects/arcana_call.c` |
 | `permanent_effects` | `Arcana Force 0 The Fool` | `src_custom/permanent_effects/arcana_force_0_the_fool.c` |
@@ -400,7 +398,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `spell_effects` | `Arcana Spread` | `src_custom/spell_effects/arcana_spread.c` |
 | `activated_effects` | `Armed Neos` | `src_custom/activated_effects/armed_neos.c` |
 | `spell_effects` | `Charge Of The Light Brigade` | `src_custom/spell_effects/charge_of_the_light_brigade.c` |
-| `spell_effects` | `Cocoon Party` | `src_custom/spell_effects/cocoon_party.c` |
 | `spell_effects` | `Cocoon Rebirth` | `src_custom/spell_effects/cocoon_rebirth.c` |
 | `spell_effects` | `Colosseum Cage Of The Gladiator Beasts` | `src_custom/spell_effects/colosseum_cage_of_the_gladiator_beasts.c` |
 | `spell_effects` | `Contact` | `src_custom/spell_effects/contact.c` |

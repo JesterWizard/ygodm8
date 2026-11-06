@@ -72,9 +72,9 @@ class AdustedRows(unittest.TestCase):
 class SearchPickEngine(unittest.TestCase):
     def test_generator_encodes_pick_and_prefer_in_s0(self):
         text = GEN.read_text(encoding="utf-8")
-        self.assertIn('"SK_SEARCH": {"keys": {"count", "filter", "lock_name", "pick", "prefer"}', text)
+        self.assertIn('"SK_SEARCH": {"keys": {"count", "filter", "lock_name", "pick", "prefer", "from"}', text)  # INF17: "from" key
         self.assertIn("def _search_pick_args", text)
-        self.assertIn('"SK_SEARCH"})', text)
+        self.assertIn('"SK_SELECT"})', text)  # INF17: SK_SELECT is the last PICK_OPS entry
 
     def test_runtime_pick_branch_uses_wants_pick(self):
         text = OPS_C.read_text(encoding="utf-8")
@@ -133,7 +133,7 @@ class Layouts(unittest.TestCase):
     def test_table_has_502_plus_entries(self):
         table = TABLE.read_text(encoding="utf-8")
         entries = len(re.findall(r"MECHANICS_TUTORIAL_ENTRY\(", table))
-        self.assertEqual(entries, 502 + len(INF10_LAYOUTS) + 10 + 10 + 30)  # INF16 appends 12 more (553 to 564)  # INF14b adds 551 and 552  # INF14 appends 535 to 550 (16 layouts)  # INF13 appends 525 to 534 (10 layouts)  # INF11 appends 515 to 517 (3 layouts); INF12 appends 518 to 524 (7 layouts)
+        self.assertEqual(entries, 502 + len(INF10_LAYOUTS) + 10 + 10 + 46)  # INF16 appends 12 more (553 to 564)  # INF14b adds 551 and 552  # INF14 appends 535 to 550 (16 layouts)  # INF13 appends 525 to 534 (10 layouts)  # INF11 appends 515 to 517 (3 layouts); INF12 appends 518 to 524 (7 layouts)
 
 
 class Tally(unittest.TestCase):

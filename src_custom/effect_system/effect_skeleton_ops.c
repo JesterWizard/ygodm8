@@ -103,6 +103,7 @@ typedef enum DuelActionResult (*SkDuelistFn)(u8 duelist, const struct EffectScri
                                              const struct EffectRunCtx *run);
 
 static u16 CountZonesFor(u8 turnDuelist, u8 zoneKind, u8 filter, const struct EffectRunCtx *run, u8 flags);
+static u16 CountDistinctNamesInGraveyard(u8 turnDuelist, u8 filter, const struct EffectRunCtx *run); /* INF17, after CountZonesFor */
 static enum DuelActionResult ForEachWho(const struct EffectScriptStep *step, const struct EffectRunCtx *run,
                                         SkDuelistFn fn);
 static struct DuelCard *AttackerZone(const struct EffectRunCtx *run);
@@ -304,6 +305,7 @@ static u8 TakeUntil(const struct EffectScriptStep *step)
 /* One card slot (zone may be NULL for deck / graveyard entries) against a filter. */
 static u8 AtkLeLastHolds(u16 cardId, const struct EffectRunCtx *run); /* PG37, defined with the LAST CARD filters */
 static u8 AtkLeLastGateHolds(const struct EffectScriptStep *step, const struct EffectRunCtx *run);
+static u8 AtkBelowSourceHolds(u16 cardId, const struct EffectRunCtx *run); /* INF17, defined with the LAST CARD filters */
 static u8 SlotMatches(u16 cardId, const struct DuelCard *zone, u8 filter,
                       const struct EffectRunCtx *run, u8 flags)
 {
@@ -1366,6 +1368,12 @@ static enum DuelActionResult SpecialSummonFrom(const struct EffectScriptStep *st
     limit = (run->prior != NULL) ? run->prior->count : 0;
     if (limit == 0)
       return DUEL_ACTION_NO_TARGET;
+  } else if (step->a2 == EFFECT_COUNT_DISTINCT_GY) {
+    /* INF17 (Cocoon Party): one summon per distinct name of the matching cards (perFilter) in the controller's Graveyard. None is
+     * NO_TARGET. The count is read now, before any summon moves a card. */
+    limit = CountDistinctNamesInGraveyard(controller, step->perFilter, run);
+    if (limit == 0)
+      return DUEL_ACTION_NO_TARGET;
   } else if (!CountLimit(step->a2, &limit)) {
     return DUEL_ACTION_INVALID;
   }
@@ -1536,7 +1544,8 @@ static enum DuelActionResult ChangeLpLastCard(u8 duelist, const struct EffectScr
 
   switch (step->a2 & EFFECT_LAST_STAT_MASK) {
   case EFFECT_LAST_ATK:
-    value = last->atk;
+    /* INF17 (Ace of Sword): "final": the LAST CARD's final ATK, noted when it was selected (SK_SELECT) or tributed. */
+    value = (step->a2 & EFFECT_LAST_FINAL_ATK) != 0 ? last->finalAtk : last->atk;
     break;
   case EFFECT_LAST_DEF:
     value = last->def;
@@ -3509,6 +3518,49 @@ static enum DuelActionResult SwapAtkDefOp(const struct EffectScriptStep *step, c
   return result;
 }
 
+/* INF17 (Ace of Sword): SK_SELECT (pick, who, filter). The controller selects one face-up monster that Spells may target (the
+ * legacy's Duel_SpellMayTargetMonsterZone, SK_FLAG_SPELL_TARGETABLE), and it is recorded as LAST CARD with its FINAL ATK (finalAtk),
+ * with no action on it. The human uses the field cursor (a cancel is CANCELLED: the row stops, the Spell is still spent); the AI
+ * takes the first candidate. */
+#define SK_SELECT_FLAGS (SK_FLAG_FACE_UP | SK_FLAG_SPELL_TARGETABLE)
+
+static u8 SelectLastHasTarget(const struct EffectScriptStep *step, const struct EffectRunCtx *run)
+{
+  struct DuelCard *candidates[EFFECT_SKEL_PICK_MAX];
+
+  if (!WhoInRange(step->a0))
+    return FALSE;
+  return CollectPickCandidates(step->a0, EFFECT_ZONE_MONSTERS, step->filter, SK_SELECT_FLAGS, run, candidates) > 0;
+}
+
+static enum DuelActionResult SelectLastOp(const struct EffectScriptStep *step, const struct EffectRunCtx *run, u8 askPlayer)
+{
+  struct DuelCard *candidates[EFFECT_SKEL_PICK_MAX];
+  struct DuelCard *zone;
+  struct EffectLastCard snap;
+  u8 n;
+
+  if (!WhoInRange(step->a0))
+    return DUEL_ACTION_INVALID;
+  n = CollectPickCandidates(step->a0, EFFECT_ZONE_MONSTERS, step->filter, SK_SELECT_FLAGS, run, candidates);
+  if (n == 0)
+    return DUEL_ACTION_NO_TARGET;
+
+  if (askPlayer) {
+    zone = EffectSkeleton_PlayerPickZone(candidates, n, run->source);
+    if (zone == NULL)
+      return IsDuelOver() == TRUE ? DUEL_ACTION_DUEL_OVER : DUEL_ACTION_CANCELLED;
+  } else {
+    zone = candidates[0];
+  }
+
+  EffectLastCard_Set(&snap, zone->id, FixedOf(OwnerOfZone(zone, step->a0, run->controller)));
+  snap.finalAtk = Duel_GetZoneFinalAtk(zone);
+  snap.finalDef = Duel_GetZoneFinalDef(zone);
+  NoteLastCard(run, &snap);
+  return DUEL_ACTION_OK;
+}
+
 /* Turns one face-up monster of who, picked by the player, into the stage target. */
 static enum DuelActionResult PickStageOne(const struct EffectScriptStep *step,
                                           const struct EffectRunCtx *run)
@@ -3534,6 +3586,34 @@ static enum DuelActionResult PickStageOne(const struct EffectScriptStep *step,
 }
 
 /* Matching cards a duelist has in zoneKind (no ATK sort needed for counting). flags as SlotMatches. */
+/* INF17 (Cocoon Party): the number of distinct names among the controller's Graveyard cards that match the filter. A card counts
+ * when it matches and no earlier matching card in the Graveyard has the same name (Duel_CardsShareName, as Oil's distinct_names). */
+static u16 CountDistinctNamesInGraveyard(u8 turnDuelist, u8 filter, const struct EffectRunCtx *run)
+{
+  u8 fixedDuelist = FixedOf(turnDuelist);
+  u8 n = GraveyardExpand_GetCount(fixedDuelist);
+  u16 count = 0;
+  u8 i;
+  u8 j;
+
+  for (i = 0; i < n; i++) {
+    u16 cardId = GraveyardExpand_GetCardAt(fixedDuelist, i);
+    u8 seen = FALSE;
+
+    if (!SlotMatches(cardId, NULL, filter, run, 0))
+      continue;
+    for (j = 0; j < i && !seen; j++) {
+      u16 earlier = GraveyardExpand_GetCardAt(fixedDuelist, j);
+
+      if (SlotMatches(earlier, NULL, filter, run, 0) && Duel_CardsShareName(cardId, earlier))
+        seen = TRUE;
+    }
+    if (!seen)
+      count++;
+  }
+  return count;
+}
+
 static u16 CountZonesFor(u8 turnDuelist, u8 zoneKind, u8 filter, const struct EffectRunCtx *run,
                          u8 flags)
 {
@@ -5465,6 +5545,68 @@ static u8 SwapControlStepHasTarget(const struct EffectScriptStep *step, const st
 /* PG44 SK_SEARCH gate: a level_lt_last search needs LAST CARD, which a gate context does not store (run->last is NULL). The sent card
  * of an ON_ANY_SENT_TO_GY run (the event's card) stands in for it, so the gate counts the same matches the search takes. Other filters
  * count as before. */
+/* INF17 (Illusion Magic): SK_SEARCH "from": ["DECK", "GRAVEYARD"] with pick and one count over both zones (EFFECT_SEARCH_FROM_GY).
+ * The Deck matches come first: the player's Deck menu (a cancel ends the Deck part), the AI's first match. Then the Graveyard matches
+ * take the rest of the count through AddChosenFromGraveyard (the same menu and cancel, the AI's first matches). Necrovalley stops the
+ * Graveyard part only; the count is capped by the empty hand slots. Nothing added is NO_TARGET. */
+static enum DuelActionResult SearchDeckThenGraveyard(const struct EffectScriptStep *step, const struct EffectRunCtx *run,
+                                                     u8 askPlayer)
+{
+  u8 controller = run->controller;
+  u8 fixedDuelist = FixedOf(controller);
+  u8 cands[EXPANDED_GRAVEYARD_CAPACITY];
+  struct EffectScriptStep gy;
+  enum DuelActionResult result;
+  u16 limit;
+  u16 done = 0;
+  u8 n;
+  s16 pick;
+  u16 cardId;
+
+  if (!CountLimit(step->a2, &limit))
+    return DUEL_ACTION_INVALID;
+  if (limit > CountEmptyHandZones(controller))
+    limit = CountEmptyHandZones(controller);
+  if (limit == 0)
+    return DUEL_ACTION_NO_TARGET;
+
+  while (done < limit) {
+    n = SendFromDeckMatches(fixedDuelist, step, run, NULL, 0, cands, EXPANDED_GRAVEYARD_CAPACITY);
+    if (n == 0)
+      break;
+    pick = askPlayer ? EffectSkeleton_PlayerPickDeckIndex(fixedDuelist, cands, n) : cands[0];
+    if (pick < 0) {
+      if (askPlayer && IsDuelOver() == TRUE)
+        return DUEL_ACTION_DUEL_OVER;
+      break;
+    }
+    cardId = gDuelDecks[fixedDuelist].cards[(u8)pick];
+    result = Duel_AddDeckCardToHand(controller, cardId, TRUE);
+    if (result == DUEL_ACTION_DUEL_OVER)
+      return result;
+    if (result != DUEL_ACTION_OK)
+      break;
+    done++;
+  }
+
+  if (done < limit && !Necrovalley_BlocksGraveyardMove()) {
+    gy = *step;
+    gy.op = EFFECT_SCRIPT_SK_ADD_FROM_GY;
+    gy.a1 = 0;
+    gy.s0 = 0;
+    gy.a2 = (u8)(limit - done);
+    result = AddChosenFromGraveyard(&gy, run, askPlayer);
+    if (result == DUEL_ACTION_DUEL_OVER)
+      return result;
+    if (result == DUEL_ACTION_OK)
+      done++;
+  }
+
+  if (IsDuelOver() == TRUE)
+    return DUEL_ACTION_DUEL_OVER;
+  return done > 0 ? DUEL_ACTION_OK : DUEL_ACTION_NO_TARGET;
+}
+
 static u8 SearchGateHolds(u8 controller, const struct EffectScriptStep *step, const struct EffectRunCtx *run, u8 handFreed)
 {
   struct EffectLastCard fake;
@@ -5475,6 +5617,12 @@ static u8 SearchGateHolds(u8 controller, const struct EffectScriptStep *step, co
    * A full hand moves nothing, so the activation is refused (the Spell stays Set). */
   if (!handFreed && CountEmptyHandZones(controller) < 1)
     return FALSE;
+  /* INF17 (Illusion Magic): a Deck match, or a Graveyard match when Necrovalley does not stop the Graveyard part. */
+  if ((step->a1 & EFFECT_SEARCH_FROM_GY) != 0) {
+    if (CountDeckFor(controller, step->filter, run, 0) > 0)
+      return TRUE;
+    return !Necrovalley_BlocksGraveyardMove() && CountZonesFor(controller, EFFECT_ZONE_GRAVEYARD, step->filter, run, 0) > 0;
+  }
   if (filter == NULL || (filter->flags2 & EFFECT_FILTER2_LEVEL_LT_LAST) == 0)
     return CountDeckFor(controller, step->filter, run, 0) > 0;
   if (run->eventCardId == CARD_NONE)
@@ -5607,6 +5755,8 @@ u8 EffectSkeleton_StepHasTargetAfterHand(const struct EffectScriptStep *step, co
     return EffectSkeleton_DeckToTopHasTarget(&plain, run);
   case EFFECT_SCRIPT_SK_SWAP_ATK_DEF:
     return SwapAtkDefHasTarget(&plain, run);
+  case EFFECT_SCRIPT_SK_SELECT:
+    return SelectLastHasTarget(&plain, run);
   case EFFECT_SCRIPT_SK_RETURN_TO_EXTRA_DECK:
     /* PG40 (De-Fusion): either side's Fusion Monster (the filter), one pick. */
     if (plain.a0 != EFFECT_WHO_BOTH)
@@ -5651,6 +5801,9 @@ u8 EffectSkeleton_StepHasTargetAfterHand(const struct EffectScriptStep *step, co
        * (NO_TARGET when none). A gate that waited for a candidate would refuse the Trap that destroys with an empty Graveyard. */
       return TRUE;
     }
+    /* INF17 (Cocoon Party): the count is the distinct names in the Graveyard, read now (no card has moved yet). None: no summon. */
+    if (plain.a2 == EFFECT_COUNT_DISTINCT_GY && CountDistinctNamesInGraveyard(controller, plain.perFilter, run) == 0)
+      return FALSE;
     if (!SummonWhoOk(&plain))
       return FALSE;
     summonTurn = WhoDuelistAt(plain.a0, 0, controller);
@@ -6303,6 +6456,9 @@ u8 EffectSkeleton_IsSkeletonOp(u8 op)
   /* PG31 (appended after SK_TIMED_GRANT). */
   if (op == EFFECT_SCRIPT_SK_SWAP_DECK_GRAVEYARD)
     return TRUE;
+  /* INF17 (Ace of Sword, appended after SK_CHOICE). */
+  if (op == EFFECT_SCRIPT_SK_SELECT)
+    return TRUE;
   /* PG32 (Mask of Dispel). */
   if (op == EFFECT_SCRIPT_SK_MARK_TARGET)
     return TRUE;
@@ -6457,6 +6613,9 @@ static enum DuelActionResult RunStepBody(const struct EffectScriptStep *step, co
   case EFFECT_SCRIPT_SK_TIMED_WATCH:
     return TimedWatchOp(step, run);
   case EFFECT_SCRIPT_SK_SEARCH:
+    /* INF17: "from" DECK and GRAVEYARD (Illusion Magic), one count over both zones. */
+    if ((plain.a1 & EFFECT_SEARCH_FROM_GY) != 0)
+      return SearchDeckThenGraveyard(step, run, askPlayer);
     /* wantsPick: RunStepBody strips EFFECT_STEP_PICK from plain.a1 before the switch. */
     if (wantsPick)
       return SearchPickedFromDeck(step, run, askPlayer);
@@ -6533,6 +6692,8 @@ static enum DuelActionResult RunStepBody(const struct EffectScriptStep *step, co
     return EffectSkeleton_DeckToTop(step, run);
   case EFFECT_SCRIPT_SK_SWAP_ATK_DEF:
     return SwapAtkDefOp(step, run, askPlayer);
+  case EFFECT_SCRIPT_SK_SELECT:
+    return SelectLastOp(step, run, askPlayer);
   case EFFECT_SCRIPT_SK_RETURN_TO_EXTRA_DECK:
     /* PG40 (De-Fusion): the pick is always made (the cursor for the human, the automatic first candidate for the AI). */
     if (step->a0 != EFFECT_WHO_BOTH)
@@ -6724,6 +6885,17 @@ static u8 AtkLeLastGateHolds(const struct EffectScriptStep *step, const struct E
   return FALSE;
 }
 
+/* INF17 "atk_lt_source" (Elemental HERO Thunder Giant): the card is a monster whose ORIGINAL ATK (card data) is below the source's
+ * CURRENT final ATK. No source zone: FALSE. Duel_GetZoneFinalAtk fills gCardInfo, so the caller reads nothing from it afterwards. */
+static u8 AtkBelowSourceHolds(u16 cardId, const struct EffectRunCtx *run)
+{
+  if (run == NULL || run->source == NULL || run->source->id == CARD_NONE)
+    return FALSE;
+  if (GetTypeGroup(cardId) != TYPE_GROUP_MONSTER)
+    return FALSE;
+  return gCardData_NEW[cardId].atk < Duel_GetZoneFinalAtk(run->source);
+}
+
 /* PG25 "level_rel_last": the card is a monster whose base Level is LAST CARD's base Level + levelRel. No monster LAST CARD: FALSE. */
 static u8 LevelRelLastHolds(const struct EffectFilter *filter, u16 cardId, const struct EffectRunCtx *run)
 {
@@ -6898,6 +7070,9 @@ u8 EffectFilter_MatchCard(u8 filterIndex, u16 cardId, const struct DuelCard *zon
   if ((filter->flags2 & EFFECT_FILTER2_TUNER) && !Card_IsTuner(cardId))
     return FALSE;
   if ((filter->flags2 & EFFECT_FILTER2_NON_TUNER) && Card_IsTuner(cardId))
+    return FALSE;
+  /* INF17 atk_lt_source (Thunder Giant): last, because Duel_GetZoneFinalAtk overwrites gCardInfo. */
+  if ((filter->flags2 & EFFECT_FILTER2_ATK_LT_SOURCE) && !AtkBelowSourceHolds(cardId, run))
     return FALSE;
 
   return TRUE;

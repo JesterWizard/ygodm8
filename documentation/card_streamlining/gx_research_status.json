@@ -180,10 +180,12 @@
     },
     {
       "cardId": "ELEMENTAL_HERO_THUNDER_GIANT",
-      "status": "BLOCKED",
+      "status": "CONVERTED",
       "verdict": "KEEP",
       "missing": "ATK_BELOW_SOURCE: destroy filter cannot compare a target's base ATK with this card's current final ATK.",
-      "suggested_text": "Once per turn: You can discard 1 card to target 1 face-up monster on the field with original ATK less than the ATK of this card; destroy that target."
+      "suggested_text": "Once per turn: You can discard 1 card to target 1 face-up monster on the field with original ATK less than the ATK of this card; destroy that target.",
+      "batch": "INF17",
+      "inf17_reason": "CONVERTED (INF17, block 1): IGNITION (OPT by default), SK_DISCARD exact pick (any hand card), then SK_DESTROY BOTH MONSTERS pick, face_up_only, atk_lt_source (the candidate's printed ATK is below the Giant's current final ATK; the Giant itself may be a target when boosted, as the legacy). Gods are skipped. Proofs (layouts 565 to 568): 565 Flame Swordsman (ATK 1800) destroyed, Kuriboh discarded; 566 control (Blue-Eyes White Dragon, ATK 3000): refused, nothing changes; 567 control (Amphibian Beast, ATK 2400, equal): refused; 568 control (the Giant alone): refused. Legacy activated_effects/elemental_hero_thunder_giant.c and include/elemental_hero_thunder_giant.h removed; monsterEffect 136 to 0 (MONSTER_EFFECT_UNUSED_ELEMENTAL_HERO_THUNDER_GIANT slot kept)."
     },
     {
       "cardId": "ELEMENTAL_HERO_MARINER",
@@ -1548,10 +1550,12 @@
     },
     {
       "cardId": "ACE_OF_SWORD",
-      "status": "BLOCKED",
+      "status": "CONVERTED",
       "verdict": "KEEP",
       "missing": "EVENT_CARD_ATK: an LP change equal to a selected (not destroyed) monster's ATK has no amount source; LAST CARD tracks only cards acted on, and the ATTACKER amount is for traps.",
-      "suggested_text": "Toss a coin and select 1 face-up monster; if heads, your opponent takes damage equal to its ATK; if tails, you take that damage."
+      "suggested_text": "Toss a coin and select 1 face-up monster; if heads, your opponent takes damage equal to its ATK; if tails, you take that damage.",
+      "batch": "INF17",
+      "inf17_reason": "CONVERTED (INF17, block 4): ACTIVATE SPELL, SK_SELECT (new op: pick one face-up monster of either side that Spells may target, the filter, recorded as LAST CARD with its FINAL ATK, no action; a cancel stops the row, the Spell is spent), then SK_COIN heads 1 tails 1, then SK_CHANGE_LP OPP and SELF (LAST_CARD ATK, final: true, sign -1). Proofs (layouts 576 to 580): 576 Blue-Eyes White Dragon selected (AI), tails: we lose 3000 (8000 to 5000), the AI keeps 8000, Ace to our Graveyard (9 runs with different frame waits: all tails); 577 control, no monster: refused, Spell stays Set, LP 8000 / 8000; 578 our own Flame Swordsman selected, tails: we lose 1800; 579 and 580 (other AI monsters): tails again (Kuriboh selected in 580: we lose 300). HEADS NOT OBSERVED: the coin is the game's LFSR, and every probe gave tails (frame waits and layout changes did not change it); the heads step is the other branch of the same SK_COIN and is not proven in the emulator. Legacy spell_effects/ace_of_sword.c removed."
     },
     {
       "cardId": "ACE_OF_WAND",
@@ -1681,10 +1685,12 @@
     },
     {
       "cardId": "COCOON_PARTY",
-      "status": "BLOCKED",
+      "status": "CONVERTED",
       "verdict": "KEEP",
       "missing": "GY_COUNT_UNIQUE: SK_SPECIAL_SUMMON count is a fixed number; no op counts different-named Neo-Spacians in the GY.",
-      "suggested_text": "Special Summon 1 Chrysalis monster from your Deck for each Neo-Spacian monster with a different name in your Graveyard."
+      "suggested_text": "Special Summon 1 Chrysalis monster from your Deck for each Neo-Spacian monster with a different name in your Graveyard.",
+      "batch": "INF17",
+      "inf17_reason": "CONVERTED (INF17, block 2): ACTIVATE SPELL, SK_SPECIAL_SUMMON from DECK, count DISTINCT_NAMES_IN_GY (EFFECT_COUNT_DISTINCT_GY, a2 0xFB): one summon per distinct name among the Neo-Spacian monsters (count_filter, the step's perFilter) in your Graveyard; the summon filter is Chrysalis (name_contains). Duel_CardsShareName decides the names. Proofs (layouts 569 to 571): 569 two distinct names plus a duplicate: Chrysalis Pinny and Chrysalis Mole summoned (Deck cardsDrawn 5 to 7), Chrysalis Dolphin stays on top; 570 control, one name twice: one summon (cardsDrawn 5 to 6); 571 control, no Neo-Spacian: not activatable, nothing summoned. Legacy spell_effects/cocoon_party.c removed. Deviation: no Deck shuffle after the summon (the legacy shuffled; the card text does not ask for one). Archlord Kristya's lock is not proven in the emulator."
     },
     {
       "cardId": "COCOON_REBIRTH",

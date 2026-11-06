@@ -103,6 +103,9 @@ enum EffectZone {
  * Vampire Baby remembered (EffectBattlePhase_RememberedKill) from the other duelist's Graveyard, the last entry with that card id.
  * A real count is 1..254, so the marker cannot be one. */
 #define EFFECT_COUNT_REMEMBERED_KILL 0xFD
+/* INF17 a2 of SK_SPECIAL_SUMMON "count": "DISTINCT_NAMES_IN_GY" (Cocoon Party): one summon per distinct name among the cards of the
+ * controller's Graveyard that match the step's perFilter ("count_filter"). The generator refuses a numeric count from 0xFB up on this op. */
+#define EFFECT_COUNT_DISTINCT_GY 0xFB
 
 /* a2 of SK_DISCARD "all" (PG20, Card Destruction and Royal Tribute): every matching card of the hand (filter), not a count. The
  * same value as a count ALL; SK_DISCARD takes no count ALL from the manifest, only "all": true. */
@@ -175,6 +178,10 @@ enum EffectPosition {
 /* a1 of SK_SEARCH: "lock_name" (generator: _skeleton_args). The card the search adds to the hand cannot be activated, nor its
  * effects, by the controller for the rest of the turn (effect_name_lock.c). The runtime reads it in SearchFromDeck. */
 #define EFFECT_STEP_LOCK_NAME 0x01
+/* INF17 a1 of SK_SEARCH "from": ["DECK", "GRAVEYARD"] (Illusion Magic, with pick): one count over both zones. The Deck matches are taken
+ * first (the controller's Deck menu, a cancel ends the Deck part), then the Graveyard matches for the rest of the count (the Graveyard
+ * menu, the same cancel). Necrovalley stops the Graveyard part only. SearchDeckThenGraveyard (effect_skeleton_ops.c). */
+#define EFFECT_SEARCH_FROM_GY 0x02
 /* a1 bits of SK_ADD_FROM_GY (INF14). IGNORE_NECROVALLEY ("ignore_necrovalley": true): the add is not refused by
  * Necrovalley_BlocksGraveyardMove (Gravekeeper's Stele: "cannot be negated by the effect of Necrovalley"). DISTINCT_NAMES
  * ("distinct_names": true, with pick): the second and later picks exclude the cards that share a name with a card already
@@ -313,6 +320,9 @@ enum EffectLastStat {
 #define EFFECT_LAST_STAT_MASK 0x03
 #define EFFECT_LAST_MUL_100   0x10
 #define EFFECT_LAST_DIV_2     0x20
+/* INF17 a2 of SK_CHANGE_LP LAST_CARD with stat ATK ("final": true, Ace of Sword): the LAST CARD's FINAL ATK (finalAtk, noted by SK_SELECT or a
+ * tribute) instead of its base ATK. 0x08 is free in the LAST_CARD a2 (0x40 and 0x80 are the cost and prior flags). */
+#define EFFECT_LAST_FINAL_ATK 0x08
 
 /* a1 of SK_CHANGE_LP ("amount": {"from": "ATTACKER", "stat": "ATK", "sign": -1 | 1}, TRAP_ON_ATTACK only): amount = s0 (sign) *
  * the attacker's current final ATK (Duel_GetZoneFinalAtk), read when the step runs (AttackerZone). No attacker, or a zero
@@ -451,6 +461,9 @@ enum EffectFilterKind {
 /* INF3 "tuner": true / false (Viper's Rebirth: "non-Tuner"). A monster with the Tuner flag (Card_IsTuner) matches TUNER; without it, NON_TUNER. */
 #define EFFECT_FILTER2_TUNER     0x100
 #define EFFECT_FILTER2_NON_TUNER 0x200
+/* INF17 "atk_lt_source": a monster whose ORIGINAL (printed) ATK is below the source card's CURRENT final ATK (Elemental HERO Thunder
+ * Giant). Reads run->source through Duel_GetZoneFinalAtk, so it is checked last in EffectFilter_MatchCard (that call clobbers gCardInfo). */
+#define EFFECT_FILTER2_ATK_LT_SOURCE 0x400
 /* PG29 SK_DECK_TO_TOP a1 (or_hand_if): the hand option holds while the card named by s0 is face-up in a backrow (either side). */
 #define EFFECT_DECK_TO_TOP_HAND_IF_CARD_ON_FIELD 0x01
 /* PG29 SK_DECK_TO_TOP: the controller's pick of a card for the top of its Deck (or its hand, with or_hand_if). effect_skeleton_deck_top.c. */

@@ -3413,6 +3413,24 @@
         "note": "INF14 (SK_DESTROY OPP MONSTERS pick, face_up_only, any_of printed ATK or DEF >= 2400): destroy 1 face-up monster the opponent controls with ATK or DEF equal to or higher than 2400 (the Laser's printed ATK). Monsters only. The text compares the current ATK of this card; the filter reads printed values (as the legacy did). The AI takes the automatic choice (the highest final ATK), not the first by column."
       }
     ],
+    "ELEMENTAL_HERO_THUNDER_GIANT": [
+      {
+        "entry": "IGNITION",
+        "note": "INF17 (SK_DISCARD exact pick, then SK_DESTROY BOTH MONSTERS pick, face_up_only, atk_lt_source): discard 1 card, then destroy 1 face-up monster whose printed ATK is strictly below the Giant's current final ATK (a boosted Giant can take a 2400-plus target). The player picks the discard (the legacy discarded at random); the AI's automatic discard choice is not proven in the emulator (the AI did not reach it in the probes). The popup_1 text says 'less or equal ATK' while the card text says 'less than': the row follows the card text (strictly below, as the legacy compare)."
+      }
+    ],
+    "COCOON_PARTY": [
+      {
+        "entry": "ACTIVATE",
+        "note": "INF17 (SK_SPECIAL_SUMMON from DECK, count DISTINCT_NAMES_IN_GY, count_filter Neo-Spacian monsters in your Graveyard, filter Chrysalis): one Chrysalis per distinct name (names via Duel_CardsShareName, as the text says 'different name'; the legacy compared card ids). The summon is automatic (the first Chrysalis in Deck order, no menu). The legacy shuffled the Deck after each summon; the skeleton does not (the text does not ask for it). The Archlord Kristya lock is not proven: the summon goes through the shared Special Summon blockers, not tested here."
+      }
+    ],
+    "ACE_OF_SWORD": [
+      {
+        "entry": "ACTIVATE",
+        "note": "INF17 (SK_SELECT pick, who BOTH, filter MONSTER: one face-up Spell-targetable monster, recorded as LAST CARD with its final ATK, no action; SK_COIN heads 1 tails 1; SK_CHANGE_LP OPP and SELF, LAST_CARD ATK final, sign -1). Heads: the opponent loses the monster's final ATK; tails: you lose it. The legacy's coin and damage are the same; the legacy's Spell-cancel rule (the Spell is still spent) holds. No OPT (as the legacy). Heads is not observed in the emulator (every probe tossed tails); the heads branch is the other half of the same SK_COIN."
+      }
+    ],
     "GRAVEKEEPERS_STELE": [
       {
         "entry": "ACTIVATE",

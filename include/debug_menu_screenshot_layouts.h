@@ -676,3 +676,37 @@ extern const struct TimedDuelLayout sScreenshotLayout_INF16SoulTakerKuribohCtl;
 extern const struct TimedDuelLayout sScreenshotLayout_INF16SniperStandbyBurn;
 extern const struct TimedDuelLayout sScreenshotLayout_INF16SniperAttackCtl;
 /* INF16 SNIPER (layouts 565+) END */
+
+/* INF17 THUNDER GIANT BEGIN */
+extern const struct TimedDuelLayout sScreenshotLayout_INF17TGBelowYes;
+extern const struct TimedDuelLayout sScreenshotLayout_INF17TGAboveCtl;
+extern const struct TimedDuelLayout sScreenshotLayout_INF17TGEqualCtl;
+extern const struct TimedDuelLayout sScreenshotLayout_INF17TGSoloCtl;
+/* INF17 THUNDER GIANT END */
+
+/* INF17 COCOON PARTY BEGIN */
+extern const struct TimedDuelLayout sScreenshotLayout_INF17CPTwoNamesYes;
+extern const struct TimedDuelLayout sScreenshotLayout_INF17CPOneNameCtl;
+extern const struct TimedDuelLayout sScreenshotLayout_INF17CPNoNeoCtl;
+/* INF17 COCOON PARTY END */
+
+/* INF17 ILLUSION MAGIC BEGIN */
+extern const struct TimedDuelLayout sScreenshotLayout_INF17IMDeckGyYes;
+extern const struct TimedDuelLayout sScreenshotLayout_INF17IMNoSpellcasterCtl;
+extern const struct TimedDuelLayout sScreenshotLayout_INF17IMNecroCtl;
+/* INF17 ILLUSION MAGIC END */
+
+/* INF17 ILLUSION MAGIC CTL2 BEGIN */
+extern const struct TimedDuelLayout sScreenshotLayout_INF17IMNecroSquamataCtl;
+/* INF17 ILLUSION MAGIC CTL2 END */
+
+/* INF17 ACE OF SWORD BEGIN */
+extern const struct TimedDuelLayout sScreenshotLayout_INF17AceBEWDYes;
+extern const struct TimedDuelLayout sScreenshotLayout_INF17AceNoMonsterCtl;
+extern const struct TimedDuelLayout sScreenshotLayout_INF17AceOwnFSYes;
+/* INF17 ACE OF SWORD END */
+
+/* INF17 ACE OF SWORD CTL2 BEGIN */
+extern const struct TimedDuelLayout sScreenshotLayout_INF17AceHandOneYes;
+extern const struct TimedDuelLayout sScreenshotLayout_INF17AceTwoMonYes;
+/* INF17 ACE OF SWORD CTL2 END */
