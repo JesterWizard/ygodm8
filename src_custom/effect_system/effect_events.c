@@ -619,7 +619,7 @@ u8 EffectEvent_ShouldSuppressSentToGyOnCopy(const struct DuelCard *dst, const st
 
 void EffectEvent_SetSentToGyCause(u8 causeFlags)
 {
-  gSentToGyPendingCause = causeFlags & EFFECT_EVENT_SENT_BY_MASK;
+  gSentToGyPendingCause = causeFlags & EFFECT_EVENT_SENT_BY_OPP_MASK;
 }
 
 void EffectEvent_ClearZoneNoSend(struct DuelCard *zone)
@@ -654,7 +654,7 @@ void EffectEvent_EmitSentToGraveyard(struct DuelCard *zone)
   ev.fixedRow = 0xFF;
   ev.col = 0xFF;
   ev.controller = fixedDuelist;
-  ev.flags = cause & EFFECT_EVENT_SENT_BY_MASK;
+  ev.flags = cause & EFFECT_EVENT_SENT_BY_OPP_MASK;
   ev.param = 0;
   ev.zone = zone;
 
@@ -683,7 +683,7 @@ void EffectEvent_EmitSentToGraveyardId(u16 cardId, u8 fixedDuelist, u8 flags)
   ev.fixedRow = 0xFF;
   ev.col = 0xFF;
   ev.controller = fixedDuelist;
-  ev.flags = flags & (EFFECT_EVENT_SENT_FROM_MASK | EFFECT_EVENT_SENT_BY_MASK);
+  ev.flags = flags & (EFFECT_EVENT_SENT_FROM_MASK | EFFECT_EVENT_SENT_BY_OPP_MASK);
   ev.param = 0;
   ev.zone = NULL;
   EffectEvent_Emit(&ev);

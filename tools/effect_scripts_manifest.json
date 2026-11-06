@@ -2050,7 +2050,9 @@
     {"cardId": "COURT_OF_JUSTICE", "kind": "SPELL", "trigger": "ACTIVATE", "stays_on_field": true, "steps": []},
     {"cardId": "COURT_OF_JUSTICE", "kind": "SPELL", "trigger": "SPELL_IGNITION", "stays_on_field": true, "opt": true, "steps": [{"op": "SK_REQUIRE", "own_monster": {"card_kind": "MONSTER", "type": "FAIRY", "level_max": 1, "face_up_only": true}}, {"op": "SK_SPECIAL_SUMMON", "from": "HAND", "count": 1, "pick": true, "filter": {"card_kind": "MONSTER", "type": "FAIRY"}}]},
     {"cardId": "ELEMENTAL_HERO_BUBBLEMAN", "trigger": "ON_SUMMON", "optional": true, "steps": [{"op": "SK_REQUIRE", "who": "SELF", "hand_max": 0}, {"op": "SK_REQUIRE", "no_other_own_cards": true}, {"op": "SK_DRAW", "who": "SELF", "count": 2}]},
-    {"cardId": "ELEMENTAL_HERO_BUBBLEMAN", "trigger": "HAND_IGNITION", "opt": false, "steps": [{"op": "SK_REQUIRE", "who": "SELF", "hand_max": 1}, {"op": "SK_SPECIAL_SUMMON", "from": "HAND", "count": 1, "filter": {"card_kind": "MONSTER", "card_id": "ELEMENTAL_HERO_BUBBLEMAN"}}]}
+    {"cardId": "ELEMENTAL_HERO_BUBBLEMAN", "trigger": "HAND_IGNITION", "opt": false, "steps": [{"op": "SK_REQUIRE", "who": "SELF", "hand_max": 1}, {"op": "SK_SPECIAL_SUMMON", "from": "HAND", "count": 1, "filter": {"card_kind": "MONSTER", "card_id": "ELEMENTAL_HERO_BUBBLEMAN"}}]},
+    {"cardId": "DESPAIR_FROM_THE_DARK", "trigger": "ON_SENT_TO_GY", "from": ["HAND", "DECK"], "cause": "OPP_EFFECT", "steps": [{"op": "SK_SPECIAL_SUMMON", "from": "GRAVEYARD", "count": 1, "filter": {"card_id": "DESPAIR_FROM_THE_DARK"}}]},
+    {"cardId": "TRISHULA_DRAGON_OF_THE_ICE_BARRIER", "trigger": "ON_SUMMON", "summon_mode": "SYNCHRO", "optional": true, "steps": [{"op": "SK_BANISH", "who": "OPP", "zone": "HAND", "count": 1, "random": true, "may_be_empty": true}, {"op": "SK_BANISH", "who": "OPP", "zone": "FIELD", "count": 1, "pick": true, "may_be_empty": true}, {"op": "SK_BANISH", "who": "OPP", "zone": "GRAVEYARD", "count": 1, "pick": true, "may_be_empty": true}]}
   ],
   "effects": [
     {"cardId": "CARD_NONE", "kind": "SPELL", "type": "CONTINUOUS", "code": "ON_DAMAGE_CALC",

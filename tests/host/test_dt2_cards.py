@@ -35,8 +35,6 @@ TORNADO_HEADER = ROOT / "include" / "elemental_hero_great_tornado.h"
 DEFERRED_LEGACY = (
     "src_custom/spell_effects/r_righteous_justice.c",
     "src_custom/activated_effects/blowback_dragon.c",
-    "src_custom/activated_effects/trishula_dragon_of_the_ice_barrier.c",
-    "src_custom/permanent_effects/despair_from_the_dark.c",
 )
 DT2_LAYOUTS = ("DT2BondYes", "DT2BondNo", "DT2BondCtl", "DT2BondFull", "DT2TerraYes", "DT2TerraCtl",
                "DT2TornadoFusion", "DT2TornadoPlaced")
@@ -195,16 +193,14 @@ class DeferredCards(unittest.TestCase):
             self.assertTrue((ROOT / rel).is_file(), rel)
 
     def test_no_rows_for_deferred(self):
-        for cid in ("R_RIGHTEOUS_JUSTICE", "BLOWBACK_DRAGON", "TRISHULA_DRAGON_OF_THE_ICE_BARRIER", "DESPAIR_FROM_THE_DARK"):
+        for cid in ("R_RIGHTEOUS_JUSTICE", "BLOWBACK_DRAGON"):
             self.assertEqual(_rows(cid), [], cid)
 
     def test_records_say_deferred_with_reason(self):
-        for cid in ("R_RIGHTEOUS_JUSTICE", "BLOWBACK_DRAGON", "DESPAIR_FROM_THE_DARK"):
+        for cid in ("R_RIGHTEOUS_JUSTICE", "BLOWBACK_DRAGON"):
             record = _records(GX, cid)
             self.assertEqual((record["status"], record["batch"]), ("DEFERRED", "DT2"), cid)
             self.assertTrue(record["dt2_reason"].startswith("DEFERRED (DT2"), cid)
-        trishula = _records(FIVEDS, "TRISHULA_DRAGON_OF_THE_ICE_BARRIER")
-        self.assertEqual((trishula["status"], trishula["batch"]), ("DEFERRED", "DT2"))
 
 
 class Layouts(unittest.TestCase):
@@ -218,13 +214,13 @@ class Layouts(unittest.TestCase):
             self.assertIn(f"const struct TimedDuelLayout sScreenshotLayout_{name} APPEND_RODATA", layouts)
 
     def test_table_count_is_670(self):
-        self.assertEqual(len(re.findall(r"MECHANICS_TUTORIAL_ENTRY\(", _read(TABLE))), 670)
+        self.assertEqual(len(re.findall(r"MECHANICS_TUTORIAL_ENTRY\(", _read(TABLE))), 676)
 
 
 class Tally(unittest.TestCase):
     def test_total_and_bond_row(self):
         text = _read(TALLY)
-        self.assertIn("- `677` effects", text)
+        self.assertIn("- `675` effects", text)
         self.assertNotIn("Bond Between Teacher And Student", text)
 
 

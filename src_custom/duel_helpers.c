@@ -707,6 +707,12 @@ enum DuelActionResult Duel_DrawCardsUntilHandSize(u8 turnDuelist, u8 targetHandS
 
 enum DuelActionResult Duel_MillTopDeckCards(u8 duelist, u8 count, u8 updateGfx)
 {
+  return Duel_MillTopDeckCardsCaused(duelist, count, updateGfx, 0);
+}
+
+/* causeFlags: extra EFFECT_EVENT_SENT_BY_* bits for each milled card (a mill is always BY_EFFECT). */
+enum DuelActionResult Duel_MillTopDeckCardsCaused(u8 duelist, u8 count, u8 updateGfx, u8 causeFlags)
+{
   u8 i;
   u8 fixedDuelist = TurnDuelistToFixed(duelist);
 
@@ -728,7 +734,7 @@ enum DuelActionResult Duel_MillTopDeckCards(u8 duelist, u8 count, u8 updateGfx)
 
     /* ON_SENT_TO_GY from the Deck (a mill is an effect's send). A card's own Deck-mill effect is its ON_SENT_TO_GY row. */
     EffectEvent_EmitSentToGraveyardId(cardId, fixedDuelist,
-                                      EFFECT_EVENT_SENT_FROM_DECK | EFFECT_EVENT_SENT_BY_EFFECT);
+                                      EFFECT_EVENT_SENT_FROM_DECK | EFFECT_EVENT_SENT_BY_EFFECT | causeFlags);
     TryApplyWeissAfterDeckMill(duelist, cardId);
     JenisLightswornMender_NoteDeckMill(fixedDuelist);
 

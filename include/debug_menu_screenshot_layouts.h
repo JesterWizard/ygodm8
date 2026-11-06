@@ -824,3 +824,12 @@ extern const struct TimedDuelLayout sScreenshotLayout_DT2TerraCtl;
 extern const struct TimedDuelLayout sScreenshotLayout_DT2TornadoFusion;
 extern const struct TimedDuelLayout sScreenshotLayout_DT2TornadoPlaced;
 /* DT2 END */
+
+/* DT3 BEGIN (layouts 671+) */
+extern const struct TimedDuelLayout sScreenshotLayout_DT3DespairWW;
+extern const struct TimedDuelLayout sScreenshotLayout_DT3DespairWWCtl;
+extern const struct TimedDuelLayout sScreenshotLayout_DT3DespairOwn;
+extern const struct TimedDuelLayout sScreenshotLayout_DT3TriFull;
+extern const struct TimedDuelLayout sScreenshotLayout_DT3TriCtl;
+extern const struct TimedDuelLayout sScreenshotLayout_DT3TriDecline;
+/* DT3 END */

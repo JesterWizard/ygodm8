@@ -171,6 +171,9 @@ u8 EffectCond_SkelSelfSentToGy(struct EffectCtx *ctx)
       return FALSE;
     if ((mode & EFFECT_EVENT_SENT_BY_MASK) && !(ev->flags & (mode & EFFECT_EVENT_SENT_BY_MASK)))
       return FALSE;
+    /* DT3 (Despair from the Dark, "cause": "OPP_EFFECT"): the send was made by the opposing duelist's effect. */
+    if ((mode & EFFECT_EVENT_SENT_BY_OPPONENT) && !(ev->flags & EFFECT_EVENT_SENT_BY_OPPONENT))
+      return FALSE;
   }
   ctx->zone = NULL;
   return SkelTargetGate(ctx);
@@ -488,6 +491,8 @@ u8 EffectCond_SkelAnySentToGy(struct EffectCtx *ctx)
     if ((mode & EFFECT_EVENT_SENT_FROM_MASK) && !(ev->flags & (mode & EFFECT_EVENT_SENT_FROM_MASK)))
       return FALSE;
     if ((mode & EFFECT_EVENT_SENT_BY_MASK) && !(ev->flags & (mode & EFFECT_EVENT_SENT_BY_MASK)))
+      return FALSE;
+    if ((mode & EFFECT_EVENT_SENT_BY_OPPONENT) && !(ev->flags & EFFECT_EVENT_SENT_BY_OPPONENT))
       return FALSE;
   }
   if (!EventFilterMatchesRow(ctx))

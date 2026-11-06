@@ -268,6 +268,9 @@ class TestLayouts(unittest.TestCase):
             # player and AI Deck tops.
             "DT2BondYes", "DT2BondNo", "DT2BondCtl", "DT2BondFull", "DT2TerraYes", "DT2TerraCtl",
             "DT2TornadoFusion", "DT2TornadoPlaced",
+            # DT3: the Despair layouts (671 to 673) and the Trishula layouts (674 to 676) set the player Deck top (Despair, Kuriboh,
+            # Blue-Eyes Ultimate Dragon).
+            "DT3DespairWW", "DT3DespairWWCtl", "DT3DespairOwn", "DT3TriFull", "DT3TriCtl", "DT3TriDecline",
             # INF17: the Illusion Magic layouts (572 to 575) set the player Deck top (Dark Magician); the card is DEFERRED (legacy row restored).
             "INF17IMDeckGyYes", "INF17IMNoSpellcasterCtl", "INF17IMNecroCtl", "INF17IMNecroSquamataCtl",
             # INF17: the Ace of Sword layouts (576 to 580) copy the INF14 layout 552 tail (Blaze Man on the player Deck top; no draw is made).

@@ -1476,3 +1476,18 @@
   MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_DT2TornadoPlaced, DUELIST_TRISTAN_092,
                            sShot_Title_DT2TornadoPlaced, NULL, NULL, CARD_NONE)
 /* DT2 END */
+
+/* DT3 BEGIN (layouts 671+) */
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_DT3DespairWW, DUELIST_TRISTAN_092,
+                           sShot_Title_DT3DespairWW, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_DT3DespairWWCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_DT3DespairWWCtl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_DT3DespairOwn, DUELIST_TRISTAN_092,
+                           sShot_Title_DT3DespairOwn, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_DT3TriFull, DUELIST_TRISTAN_092,
+                           sShot_Title_DT3TriFull, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_DT3TriCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_DT3TriCtl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_DT3TriDecline, DUELIST_TRISTAN_092,
+                           sShot_Title_DT3TriDecline, NULL, NULL, CARD_NONE)
+/* DT3 END */

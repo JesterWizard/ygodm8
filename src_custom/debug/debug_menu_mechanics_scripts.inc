@@ -856,3 +856,12 @@ static const u8 sShot_Title_DT2TerraCtl[] APPEND_RODATA = "DT2 Terra Firma contr
 static const u8 sShot_Title_DT2TornadoFusion[] APPEND_RODATA = "DT2 Great Tornado Fusion Summon halves the AI monsters (layout 669)";
 static const u8 sShot_Title_DT2TornadoPlaced[] APPEND_RODATA = "DT2 Great Tornado placed, no Fusion Summon (layout 670)";
 /* DT2 END */
+
+/* DT3 BEGIN (layouts 671+) */
+static const u8 sShot_Title_DT3DespairWW[] APPEND_RODATA = "DT3 Despair from the Dark, milled by the opponent Warm Worm (layout 671)";
+static const u8 sShot_Title_DT3DespairWWCtl[] APPEND_RODATA = "DT3 Despair from the Dark control, Kuriboh on the Deck top (layout 672)";
+static const u8 sShot_Title_DT3DespairOwn[] APPEND_RODATA = "DT3 Despair from the Dark, discarded by your own effect (layout 673)";
+static const u8 sShot_Title_DT3TriFull[] APPEND_RODATA = "DT3 Trishula Synchro Summon, banish up to 1 each (layout 674)";
+static const u8 sShot_Title_DT3TriCtl[] APPEND_RODATA = "DT3 Trishula placed, no Synchro Summon (layout 675)";
+static const u8 sShot_Title_DT3TriDecline[] APPEND_RODATA = "DT3 Trishula Synchro Summon, the optional effect declined (layout 676)";
+/* DT3 END */

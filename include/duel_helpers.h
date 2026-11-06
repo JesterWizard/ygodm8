@@ -60,6 +60,8 @@ u8 Duel_CountCardsInHand(struct DuelCard **handRow);
 enum DuelActionResult Duel_DrawCards(u8 duelist, u8 count, u8 updateGfx);
 enum DuelActionResult Duel_DrawCardsUntilHandSize(u8 turnDuelist, u8 targetHandSize, u8 updateGfx);
 enum DuelActionResult Duel_MillTopDeckCards(u8 duelist, u8 count, u8 updateGfx);
+/* DT3: a mill whose cards carry extra cause bits (EFFECT_EVENT_SENT_BY_OPPONENT for an opponent's effect). */
+enum DuelActionResult Duel_MillTopDeckCardsCaused(u8 duelist, u8 count, u8 updateGfx, u8 causeFlags);
 
 enum DuelActionResult Duel_DestroyZone(struct DuelCard *zone, u8 graveyardDuelist, u8 updateGfx);
 

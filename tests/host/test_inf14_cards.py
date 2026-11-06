@@ -231,7 +231,7 @@ class Legacy(unittest.TestCase):
         total = re.search(r"^- `(\d+)` effects$", tally, re.M)
         rows = [line for line in tally.splitlines() if line.startswith("| `")]
         self.assertEqual(int(total.group(1)), len(rows))
-        self.assertEqual(len(rows), 677)  # INF20: Disk Commander row dropped  # INF18: Zeradias row dropped  # INF13 704 - four rows (Cyber Laser had no tally row); INF16: Power Filter, Shamanism and Sniper rows dropped (700 -> 697)
+        self.assertEqual(len(rows), 675)  # INF20: Disk Commander row dropped  # INF18: Zeradias row dropped  # INF13 704 - four rows (Cyber Laser had no tally row); INF16: Power Filter, Shamanism and Sniper rows dropped (700 -> 697)
 
 
 class Records(unittest.TestCase):
@@ -262,7 +262,7 @@ class Layouts(unittest.TestCase):
             self.assertIn(f"sShot_Title_{name}", titles, name)
             self.assertIn(f"extern const struct TimedDuelLayout sScreenshotLayout_{name};", header, name)
             self.assertIn(f"const struct TimedDuelLayout sScreenshotLayout_{name} APPEND_RODATA", c_file, name)
-        self.assertEqual(table.count("MECHANICS_TUTORIAL_ENTRY("), 670)  # INF24 appends 5 (651 to 655)  # INF21b appends 13 (636 to 648)  # INF18 appends 581 to 596 (Zeradias, Harpie Queen, King of the Swamp, Tyranno Infinity, Ancient Gear, Flare Scarab)  # INF16 appends 553 to 564
+        self.assertEqual(table.count("MECHANICS_TUTORIAL_ENTRY("), 676)  # INF24 appends 5 (651 to 655)  # INF21b appends 13 (636 to 648)  # INF18 appends 581 to 596 (Zeradias, Harpie Queen, King of the Swamp, Tyranno Infinity, Ancient Gear, Flare Scarab)  # INF16 appends 553 to 564
 
 
 class Docs(unittest.TestCase):

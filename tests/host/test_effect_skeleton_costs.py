@@ -173,7 +173,7 @@ class TestRuntimeWiring(unittest.TestCase):
 
     def test_send_helper_does_not_emit_destroy_events(self):
         text = _read(SKELETON_OPS_C)
-        body = text[text.index("static enum DuelActionResult SendZoneToGraveyard("):]
+        body = text[text.index("static enum DuelActionResult SendZoneToGraveyardCaused("):]
         body = body[:body.index("\n}\n") + 3]
         self.assertIn("ClearZoneAndSendMonToGraveyard(zone, turnDuelist);", body)
         self.assertNotIn("EFFECT_EVENT_ON_DESTROY", body)

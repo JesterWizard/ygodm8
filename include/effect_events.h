@@ -106,6 +106,11 @@ enum EffectEventId {
 #define EFFECT_EVENT_SENT_TRAP_OWN_GY_ROW      0x80
 #define EFFECT_EVENT_SENT_TRAP_DESTROYED_ROW   0x08
 #define EFFECT_EVENT_SENT_BY_MASK    0x38
+/* DT3: the cause "OPP_EFFECT" (a row's "cause", summonMode bit 0x40 of an ON_SENT_TO_GY row; the same bit in ev.flags). The send
+ * was made by an effect of the duelist opposite the card's owner (Despair from the Dark). Set by the skeleton senders only (a
+ * discard, a Deck mill, a pick) when the run's controller is not the owner; a cost or an own send never sets it. */
+#define EFFECT_EVENT_SENT_BY_OPPONENT 0x40
+#define EFFECT_EVENT_SENT_BY_OPP_MASK (EFFECT_EVENT_SENT_BY_MASK | EFFECT_EVENT_SENT_BY_OPPONENT)
 /* INF10: EFFECT_EVENT_ON_BATTLE_DESTROY flag: the destroyed monster was the defender (the other side's monster attacked it). Set by
  * battle_damage_hooks.c. A row's "as_defender" (ON_BATTLE_DESTROYED) is summonMode bit EFFECT_EVENT_ROW_AS_DEFENDER. */
 #define EFFECT_EVENT_BATTLE_DESTROYED_AS_DEFENDER 0x04

@@ -162,6 +162,9 @@ enum EffectPosition {
  * step before it runs, when it has a target (the human is asked Yes / No; the AI accepts, as the legacy card). The gate does not
  * need a target for this step. Read by EffectStep_IsOptional (effect_optional.c). */
 #define EFFECT_STEP_OPTIONAL 1
+/* DT3: s0 of SK_BANISH zone HAND with "random": true (Trishula, "The card in the hand is chosen at random"): one card of the
+ * opponent's hand is banished, picked by Duel_PickRandomHandZone. Read by BanishRandomHandFor (effect_skeleton_ops.c). */
+#define EFFECT_STEP_RANDOM 0x02
 /* s0 of SK_DESTROY with "may_be_empty": true (PG37, Levia-Dragon - Daedalus "destroy all other cards"): the step does not need a
  * target for the row to fire (the gate passes); with no target the run goes on with NO_TARGET, as the legacy card did. */
 #define EFFECT_STEP_MAY_BE_EMPTY 0x10

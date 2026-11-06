@@ -3627,5 +3627,17 @@
         "note": "DT2: summon_mode FUSION (the Fusion Summon of this card). SK_STAT_DELTA who OPP, stat BOTH, mode LASTING, filter face-up monsters, amount {\"from\": \"HALF_CURRENT\"}: each monster loses half its own final ATK (the ATK store, as SK_ATK_SCALE HALF) and half its own final DEF (the LASTING DEF store), rounded down. A one-shot change: a monster summoned later is not changed (the legacy continuous halving is dropped)."
       }
     ]
-  }
+  },
+  "DESPAIR_FROM_THE_DARK": [
+    {
+      "entry": "ON_SENT_TO_GY",
+      "note": "DT3: from HAND or DECK, cause OPP_EFFECT (the opponent's card effect; the sender's controller is not the owner). Mandatory. SK_SPECIAL_SUMMON this card from the GRAVEYARD (Light Serpent pattern). Legacy GY trigger and the unwritten remainder dropped (the text is the spec). Proofs: layouts 671 to 673."
+    }
+  ],
+  "TRISHULA_DRAGON_OF_THE_ICE_BARRIER": [
+    {
+      "entry": "ON_SUMMON",
+      "note": "DT3: Synchro only (summon_mode SYNCHRO), optional (\"You can banish up to 1 card each\"). Three SK_BANISH steps, each up to 1 and may_be_empty: the opponent's hand card at random (\"random\": true), a field pick, a Graveyard pick. Legacy dropped: none beyond the text. Proofs: layouts 674 to 676."
+    }
+  ]
 }

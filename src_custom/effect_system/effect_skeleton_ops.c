@@ -400,7 +400,7 @@ static u8 BuildPicks(u8 turnDuelist, u8 zoneKind, struct SkPick *picks)
  * Duel_DestroyZone does (a hand card does not change the field). The helper can refuse a send (ShouldBlockEffectOnZone):
  * the zone then still holds its card, and the step is BLOCKED, which stops the script. Used by SK_TRIBUTE,
  * SK_SEND_SELF_TO_GY and the SK_DISCARD pick. */
-static enum DuelActionResult SendZoneToGraveyard(struct DuelCard *zone, u8 turnDuelist, u8 updateGfx)
+static enum DuelActionResult SendZoneToGraveyardCaused(struct DuelCard *zone, u8 turnDuelist, u8 updateGfx, u8 causeFlags)
 {
   u16 cardId;
   u8 leavesField;
@@ -410,7 +410,7 @@ static enum DuelActionResult SendZoneToGraveyard(struct DuelCard *zone, u8 turnD
 
   cardId = zone->id;
   leavesField = GetTypeGroup(cardId) == TYPE_GROUP_MONSTER && !ExpandedHand_IsHandZone(zone);
-  EffectEvent_SetSentToGyCause(EFFECT_EVENT_SENT_BY_EFFECT);
+  EffectEvent_SetSentToGyCause(causeFlags);
   ClearZoneAndSendMonToGraveyard(zone, turnDuelist);
   EffectEvent_SetSentToGyCause(0);
   if (zone->id == cardId)
@@ -426,6 +426,18 @@ static enum DuelActionResult SendZoneToGraveyard(struct DuelCard *zone, u8 turnD
   if (IsDuelOver() == TRUE)
     return DUEL_ACTION_DUEL_OVER;
   return DUEL_ACTION_OK;
+}
+
+static enum DuelActionResult SendZoneToGraveyard(struct DuelCard *zone, u8 turnDuelist, u8 updateGfx)
+{
+  return SendZoneToGraveyardCaused(zone, turnDuelist, updateGfx, EFFECT_EVENT_SENT_BY_EFFECT);
+}
+
+/* DT3: the cause of a send an effect makes from a duelist's zone. BY_OPPONENT is set when the run's controller is not the
+ * duelist whose zone is sent (Despair from the Dark). Its own sends keep the cause they always had. */
+static u8 OpponentSendCause(u8 zoneDuelist, const struct EffectRunCtx *run)
+{
+  return FixedOf(run->controller) != FixedOf(zoneDuelist) ? EFFECT_EVENT_SENT_BY_OPPONENT : 0;
 }
 
 static enum DuelActionResult ReturnFieldZoneToDeck(struct DuelCard *zone, u8 turnDuelist);
@@ -1690,10 +1702,10 @@ static enum DuelActionResult ChangeLpFor(u8 duelist, const struct EffectScriptSt
 static enum DuelActionResult MillFor(u8 duelist, const struct EffectScriptStep *step,
                                      const struct EffectRunCtx *run)
 {
-  (void)run;
   if (step->a2 == EFFECT_COUNT_ALL || step->a2 == 0)
     return DUEL_ACTION_INVALID;
-  return Duel_MillTopDeckCards(duelist, step->a2, TRUE);
+  /* DT3: the milled cards carry the opponent cause when the run's controller is not the milled duelist. */
+  return Duel_MillTopDeckCardsCaused(duelist, step->a2, TRUE, OpponentSendCause(duelist, run));
 }
 
 /* Duel_DiscardRandomFromHand (same random picks, same graphics update), but each card sent notes LAST CARD first. */
@@ -1716,7 +1728,9 @@ static enum DuelActionResult DiscardRandomNoting(u8 duelist, u8 count, const str
 
     slot = ExpandedHand_ZoneAtHandRow(handRow, (u8)zone);
     EffectLastCard_Set(&snap, slot->id, FixedOf(duelist));
+    EffectEvent_SetSentToGyCause(OpponentSendCause(duelist, run));
     ClearZoneAndSendMonToGraveyard(slot, duelist);
+    EffectEvent_SetSentToGyCause(0);
     NoteLastCard(run, &snap);
     NotePriorMoved(run, duelist);
 
@@ -1747,7 +1761,9 @@ static enum DuelActionResult DiscardAllFor(u8 duelist, const struct EffectScript
       continue;
 
     EffectLastCard_Set(&snap, slot->id, FixedOf(duelist));
+    EffectEvent_SetSentToGyCause(OpponentSendCause(duelist, run));
     ClearZoneAndSendMonToGraveyard(slot, duelist);
+    EffectEvent_SetSentToGyCause(0);
     NoteLastCard(run, &snap);
     NotePriorMoved(run, duelist);
     any = TRUE;
@@ -1857,7 +1873,8 @@ static enum DuelActionResult SendZoneToGraveyardNoting(struct DuelCard *zone, u8
   enum DuelActionResult result;
 
   EffectLastCard_Set(&snap, zone != NULL ? zone->id : CARD_NONE, FixedOf(turnDuelist));
-  result = SendZoneToGraveyard(zone, turnDuelist, updateGfx);
+  result = SendZoneToGraveyardCaused(zone, turnDuelist, updateGfx,
+                                     EFFECT_EVENT_SENT_BY_EFFECT | OpponentSendCause(turnDuelist, run));
   if (result == DUEL_ACTION_OK) {
     NoteLastCard(run, &snap);
     NotePriorMoved(run, turnDuelist);
@@ -2614,9 +2631,31 @@ static enum DuelActionResult BanishHandFor(u8 duelist, const struct EffectScript
   return FinishPicks(done, DUEL_ACTION_NO_TARGET);
 }
 
+/* DT3 (Trishula): SK_BANISH zone HAND with "random": one card of duelist's hand, chosen at random (Duel_PickRandomHandZone),
+ * is banished. No card is picked, so the controller never sees the choice. An empty hand is NO_TARGET. */
+static enum DuelActionResult BanishRandomHandFor(u8 duelist)
+{
+  struct DuelCard *zone;
+  s8 col;
+
+  col = Duel_PickRandomHandZone(duelist);
+  if (col < 0)
+    return DUEL_ACTION_NO_TARGET;
+  zone = ExpandedHand_ZoneAtHandRow(gTurnHands[duelist], (u8)col);
+  if (zone == NULL || zone->id == CARD_NONE)
+    return DUEL_ACTION_NO_TARGET;
+  RemovedFromPlay_PushFixed(FixedOf(duelist), zone->id);
+  EffectEvent_ClearZoneNoSend(zone);
+  if (!gAiSimInBatch)
+    UpdateDuelGfxExceptField();
+  return DUEL_ACTION_OK;
+}
+
 static enum DuelActionResult BanishFor(u8 duelist, const struct EffectScriptStep *step,
                                        const struct EffectRunCtx *run)
 {
+  if (step->a1 == EFFECT_ZONE_HAND && (step->s0 & EFFECT_STEP_RANDOM))
+    return BanishRandomHandFor(duelist);
   if (step->a1 == EFFECT_ZONE_HAND)
     return BanishHandFor(duelist, step, run);
   if (step->a1 != EFFECT_ZONE_GRAVEYARD && step->a1 > EFFECT_ZONE_FIELD)
@@ -5934,6 +5973,9 @@ u8 EffectSkeleton_StepHasTargetAfterHands(const struct EffectScriptStep *step, c
   case EFFECT_SCRIPT_SK_BANISH:
     if (plain.a0 > EFFECT_WHO_BOTH)
       return FALSE;
+    /* DT3 (Trishula): an "up to" banish step (may_be_empty) needs no target; the row goes on past it. */
+    if (plain.s0 & EFFECT_STEP_MAY_BE_EMPTY)
+      return TRUE;
     zone = plain.a1;
     if (zone != EFFECT_ZONE_MONSTERS && zone != EFFECT_ZONE_SPELL_TRAP
         && zone != EFFECT_ZONE_FIELD && zone != EFFECT_ZONE_GRAVEYARD && zone != EFFECT_ZONE_HAND)

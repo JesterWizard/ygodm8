@@ -117,7 +117,8 @@
       "missing": "COIN3_MAJORITY: SK_COIN is one silent 50% toss (no three-toss form, no heads_min). The target is chosen before the tosses, but SK_DESTROY has no LAST_CARD target (SK_SELECT records the card; only SK_DESTROY_AT_END_PHASE reads LAST_CARD). A single 50% toss has the same odds but not the text.",
       "suggested_text": "Once per turn: You can target 1 card your opponent controls; toss a coin 3 times and destroy that target if at least 2 of the results are heads.",
       "batch": "DT2",
-      "dt2_reason": "DEFERRED (DT2, IMPORTANT RULE): \"toss a coin 3 times and destroy that target if at least 2 of the results are heads\" needs three tosses with heads_min 2 (the coin is one silent toss today) and a destroy of the picked target (LAST CARD). A one-toss approximation is not the text. The legacy (activated_effects/blowback_dragon.c) stays."
+      "dt2_reason": "DEFERRED (DT2, IMPORTANT RULE): \"toss a coin 3 times and destroy that target if at least 2 of the results are heads\" needs three tosses with heads_min 2 (the coin is one silent toss today) and a destroy of the picked target (LAST CARD). A one-toss approximation is not the text. The legacy (activated_effects/blowback_dragon.c) stays.",
+      "dt3_reason": "DEFERRED (DT3, the IMPORTANT RULE): still missing. (1) SK_SELECT takes face-up monsters only (SK_SELECT_FLAGS); a Spell/Trap pick on the opponent's field is not built. (2) SK_COIN is one toss with heads and tails branches; \"tosses\": 3 and \"heads_min\": 2 do not exist. (3) SK_DESTROY has no LAST CARD (or PICKED) target for the picked card. A one-toss approximation has different odds and is not the text. The legacy (activated_effects/blowback_dragon.c) stays."
     },
     {
       "cardId": "ELEMENTAL_HERO_RAMPART_BLASTER",
@@ -367,7 +368,8 @@
       "missing": "COUNT_FROM_FIELD: SK_DESTROY count is a number or ALL (no count read from the controller's Elemental HERO monsters). The legacy also refuses the activation when the field has fewer Spell/Traps than HEROs (exact count), and a human pick of several field cards is not built (PickOneField takes count 1).",
       "suggested_text": "Destroy Spell/Trap Cards equal to the number of Elemental HERO cards you control.",
       "batch": "DT2",
-      "dt2_reason": "DEFERRED (DT2, IMPORTANT RULE): \"equal to the number of Elemental HERO cards you control\" needs a dynamic SK_DESTROY count with an exact-count gate, and a multi-card human pick for SK_DESTROY field zones. Neither exists. The legacy (spell_effects/r_righteous_justice.c) stays."
+      "dt2_reason": "DEFERRED (DT2, IMPORTANT RULE): \"equal to the number of Elemental HERO cards you control\" needs a dynamic SK_DESTROY count with an exact-count gate, and a multi-card human pick for SK_DESTROY field zones. Neither exists. The legacy (spell_effects/r_righteous_justice.c) stays.",
+      "dt3_reason": "DEFERRED (DT3, the IMPORTANT RULE): still missing. An SK_DESTROY count equal to the number of face-up Elemental HERO monsters you control (a dynamic zone count; the count types have no such source), with the legacy's exact-count gate (refused when the field holds fewer Spell/Traps than HEROs), and a multi-card human pick on the Spell/Trap rows (PickOneField takes count 1; a loop of count picks is not built). The legacy (spell_effects/r_righteous_justice.c) stays."
     },
     {
       "cardId": "O_OVERSOUL",
@@ -891,12 +893,11 @@
     },
     {
       "cardId": "DESPAIR_FROM_THE_DARK",
-      "status": "DEFERRED",
+      "status": "CONVERTED",
       "verdict": "KEEP",
-      "missing": "GY_TRIGGER: the skeleton has no trigger for a card in the Graveyard, and no condition on how the card was sent there (the cause flag by an opponent's effect is not built; EffectEvent_SetSentToGyCause is not read for it).",
       "suggested_text": "If this card is sent from your hand or Deck to your GY by an opponent's card effect: Special Summon this card.",
-      "batch": "DT2",
-      "dt2_reason": "DEFERRED (DT2): not started. Needs the sent-to-GY cause flag \"by an opponent's card effect\" (a new ON_SENT_TO_GY cause, the sending effect's controller compared with this card's owner) and a proof layout in which an opponent's card effect sends this card from the hand or Deck. The legacy (permanent_effects/despair_from_the_dark.c) stays."
+      "batch": "DT3",
+      "dt3_reason": "DT3 (the decision \"make the cards match their text\"; IMPORTANT RULE satisfied): converted. The send cause \"by an opponent's card effect\" is EFFECT_EVENT_SENT_BY_OPPONENT (0x40, row cause \"OPP_EFFECT\"): set by the skeleton senders only when the run's controller is not the owner (SK_DISCARD random, all and pick; SK_MILL; effect_skeleton_ops.c OpponentSendCause). A cost or an own send does not set it. Row: ON_SENT_TO_GY from HAND or DECK, SK_SPECIAL_SUMMON this card from the GRAVEYARD (mandatory). Proofs: layouts 671 (opponent Warm Worm mills Despair, summoned), 672 (control, Kuriboh on top, no summon), 673 (own IGNITION discard, no summon). Not proven on the emulator: an opponent's HAND discard (the code path is DiscardRandomNoting / SendZoneToGraveyardNoting, not run). Legacy permanent_effects/despair_from_the_dark.c removed; its GY trigger on any send and its unwritten remainder are dropped (the text is the spec)."
     },
     {
       "cardId": "DESTINY_DRAW",

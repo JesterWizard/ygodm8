@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `677` effects
+- `675` effects
 
 ## Tally
 
@@ -143,7 +143,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Darkness Neosphere` | `src_custom/activated_effects/darkness_neosphere.c` |
 | `activated_effects` | `Dark Magician The Dragon Knight` | `src_custom/activated_effects/dark_magician_the_dragon_knight.c` |
 | `activated_effects` | `Decoy Dragon` | `src_custom/activated_effects/decoy_dragon.c` |
-| `permanent_effects` | `Despair From The Dark` | `src_custom/permanent_effects/despair_from_the_dark.c` |
 | `activated_effects` | `Destiny End Dragoon` | `src_custom/activated_effects/destiny_end_dragoon.c` |
 | `activated_effects` | `Destiny Hero Blade Master` | `src_custom/activated_effects/destiny_hero_blade_master.c` |
 | `activated_effects` | `Destiny Hero Captain Tenacious` | `src_custom/activated_effects/destiny_hero_captain_tenacious.c` |
@@ -580,7 +579,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `T G Hyper Librarian` | `src_custom/activated_effects/t_g_hyper_librarian.c` |
 | `activated_effects` | `Tatsunoko` | `src_custom/activated_effects/tatsunoko.c` |
 | `activated_effects` | `Time Thief Redoer` | `src_custom/activated_effects/time_thief_redoer.c` |
-| `activated_effects` | `Trishula Dragon Of The Ice Barrier` | `src_custom/activated_effects/trishula_dragon_of_the_ice_barrier.c` |
 | `activated_effects` | `Tuningware` | `src_custom/activated_effects/tuningware.c` |
 | `activated_effects` | `Turbo Booster` | `src_custom/activated_effects/turbo_booster.c` |
 | `activated_effects` | `Turbo Cannon` | `src_custom/activated_effects/turbo_cannon.c` |

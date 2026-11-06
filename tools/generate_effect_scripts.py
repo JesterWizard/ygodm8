@@ -438,7 +438,7 @@ SKELETON_SPECS = {
     # Rinyan). See _pick_a1 and _return_graveyard_check.
     "SK_RETURN_TO_DECK": {"keys": {"who", "zone", "count", "filter", "pick", "picker", "all", "exact"}, "required": {"who"},
                           "zones": {"HAND", "MONSTERS", "GRAVEYARD"}, "filter": True},
-    "SK_BANISH": {"keys": {"who", "zone", "count", "filter", "pick", "exact"},
+    "SK_BANISH": {"keys": {"who", "zone", "count", "filter", "pick", "exact", "random", "may_be_empty"},
                   "required": {"who", "zone", "count"},
                   "zones": {"MONSTERS", "SPELL_TRAP", "FIELD", "GRAVEYARD", "HAND"}, "filter": True},
     # lock_name (true only; SK_SEARCH only): the card added to the hand cannot be activated, nor its effects, by the controller
@@ -1077,7 +1077,8 @@ SENT_TO_GY_TRIGGER = "ON_SENT_TO_GY"
 # PG44: the Field Spell row that reads any card's send (ON_ANY_SENT_TO_GY) takes from / cause like ON_SENT_TO_GY.
 SENT_TO_GY_TRIGGERS = frozenset({"ON_SENT_TO_GY", "ON_ANY_SENT_TO_GY"})
 SENT_TO_GY_FROM_BITS = {"FIELD": 0x01, "HAND": 0x02, "DECK": 0x04}
-SENT_TO_GY_CAUSE_BITS = {"BATTLE": 0x10, "EFFECT": 0x20}
+# DT3: "OPP_EFFECT" is EFFECT_EVENT_SENT_BY_OPPONENT (0x40): the send was made by the opposing duelist's effect (Despair from the Dark).
+SENT_TO_GY_CAUSE_BITS = {"BATTLE": 0x10, "EFFECT": 0x20, "OPP_EFFECT": 0x40}
 SENT_TO_GY_KEYS = frozenset({"from", "cause"})
 # PG30: summonMode bit of a TRAP_ON_CARD_SENT_TO_GY row with "to_opp_gy": true (the sent card's owner is the copy's opponent).
 TO_OPP_GY_ROW_BIT = 0x40
@@ -4363,15 +4364,25 @@ def _skeleton_args(step: dict, card_id: str, filters: FilterTable,
         if trigger not in ("ACTIVATE", "IGNITION"):
             raise SystemExit(f"{where}: optional_step is for an ACTIVATE or IGNITION entry, got {trigger!r}")
         s0 = "EFFECT_STEP_OPTIONAL"
+    if "random" in step:
+        # DT3 (Trishula): one card of the opponent's hand, chosen at random (EFFECT_STEP_RANDOM in s0). Banish only, zone HAND.
+        if op != "SK_BANISH" or step.get("zone") != "HAND" or step.get("who") != "OPP" or step.get("count") != 1:
+            raise SystemExit(f"{where}: random is for SK_BANISH zone HAND, who OPP, count 1")
+        if step["random"] is not True or "pick" in step or "filter" in step or "exact" in step:
+            raise SystemExit(f"{where}: random must be true, with no pick, filter or exact")
+        s0 = "EFFECT_STEP_RANDOM"
     if "may_be_empty" in step:
         # PG37 (Levia-Dragon - Daedalus): the destroy of the whole field needs no target for the row to fire (the cost is the gate).
-        if op != "SK_DESTROY" or "optional_step" in step:
-            raise SystemExit(f"{where}: may_be_empty is only for SK_DESTROY (and not with optional_step)")
+        # DT3 (Trishula): an SK_BANISH "up to" step needs no target either; its row may be a Synchro summon (ON_SUMMON).
+        if op not in ("SK_DESTROY", "SK_BANISH") or "optional_step" in step:
+            raise SystemExit(f"{where}: may_be_empty is only for SK_DESTROY or SK_BANISH (and not with optional_step)")
+        if op == "SK_BANISH" and "exact" in step:
+            raise SystemExit(f"{where}: may_be_empty and exact are not used together on SK_BANISH")
         if step["may_be_empty"] is not True:
             raise SystemExit(f"{where}: may_be_empty must be true, got {step['may_be_empty']!r}")
-        if trigger not in ("ACTIVATE", "IGNITION"):
-            raise SystemExit(f"{where}: may_be_empty is for an ACTIVATE or IGNITION entry, got {trigger!r}")
-        s0 = "EFFECT_STEP_MAY_BE_EMPTY"
+        if trigger not in ("ACTIVATE", "IGNITION") and not (op == "SK_BANISH" and trigger == "ON_SUMMON"):
+            raise SystemExit(f"{where}: may_be_empty is for an ACTIVATE or IGNITION entry (or SK_BANISH on ON_SUMMON), got {trigger!r}")
+        s0 = "EFFECT_STEP_MAY_BE_EMPTY" if s0 == "0" else f"({s0} | EFFECT_STEP_MAY_BE_EMPTY)"
     filter_index = "0"
     if "filter" in step:
         if not spec["filter"]:

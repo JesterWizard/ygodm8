@@ -469,8 +469,6 @@ unsigned char CanActivateTATSUNOKO(void);
 void ActivateTATSUNOKOEffect(void);
 unsigned char CanActivateTIME_THIEF_REDOER(void);
 void ActivateTIME_THIEF_REDOEREffect(void);
-unsigned char CanActivateTRISHULA_DRAGON_OF_THE_ICE_BARRIER(void);
-void ActivateTRISHULA_DRAGON_OF_THE_ICE_BARRIEREffect(void);
 unsigned char CanActivateTUNINGWARE(void);
 void ActivateTUNINGWAREEffect(void);
 unsigned char CanActivateTURBO_BOOSTER(void);
@@ -2106,10 +2104,6 @@ FAILED:
   }
   if (gMonEffect.id == TIME_THIEF_REDOER) {
     ActivateTIME_THIEF_REDOEREffect();
-    return;
-  }
-  if (gMonEffect.id == TRISHULA_DRAGON_OF_THE_ICE_BARRIER) {
-    ActivateTRISHULA_DRAGON_OF_THE_ICE_BARRIEREffect();
     return;
   }
   if (gMonEffect.id == TUNINGWARE) {

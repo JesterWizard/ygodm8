@@ -147,7 +147,7 @@ class Part2CSide(unittest.TestCase):
         body = c.split("void EffectEvent_EmitSentToGraveyard(struct DuelCard *zone)", 1)[1].split("void EffectEvent_EmitSentToGraveyardId", 1)[0]
         self.assertIn("u8 cause = gSentToGyPendingCause;", body)
         self.assertIn("gSentToGyPendingCause = 0;", body)
-        self.assertIn("ev.flags = cause & EFFECT_EVENT_SENT_BY_MASK;", body)
+        self.assertIn("ev.flags = cause & EFFECT_EVENT_SENT_BY_OPP_MASK;", body)
         self.assertIn("if (fixedRow == PLAYER_HAND)", body)
         self.assertIn("ev.flags |= EFFECT_EVENT_SENT_FROM_HAND;", body)
         self.assertIn("ev.flags |= EFFECT_EVENT_SENT_FROM_FIELD;", body)
@@ -179,7 +179,7 @@ class Part2CSide(unittest.TestCase):
                       "  ClearZoneAndSendMonToGraveyard(zone, graveyardDuelist);\n"
                       "  EffectEvent_SetSentToGyCause(0);", destroy)
         skel = _read(SKELETON_OPS_C)
-        self.assertIn("EffectEvent_SetSentToGyCause(EFFECT_EVENT_SENT_BY_EFFECT);\n  ClearZoneAndSendMonToGraveyard(zone, turnDuelist);",
+        self.assertIn("EffectEvent_SetSentToGyCause(causeFlags);\n  ClearZoneAndSendMonToGraveyard(zone, turnDuelist);",
                       skel)
         battle = _read(BATTLE_C)
         self.assertIn("EffectEvent_SetSentToGyCause(EFFECT_EVENT_SENT_BY_BATTLE | EFFECT_EVENT_SENT_BY_DESTROY);\n"
