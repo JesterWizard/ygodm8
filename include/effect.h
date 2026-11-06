@@ -154,6 +154,8 @@ enum {
   EFFECT_WHILE_LP_LOWER, /* B2 (lp_lower): the owner's controller's LP is below the opponent's */
   EFFECT_WHILE_SELF_BACKROW_FACE_DOWN, /* INF8 (self_backrow_face_down): the owner's side has a face-down card in its Spell & Trap zones */
   EFFECT_WHILE_SELF_CONTROLS_MONSTER, /* INF8 (self_controls_monster): param = filter index; the owner's side controls another monster matching it */
+  EFFECT_WHILE_FIELD_NOT, /* INF9 (field_not): param = field index; true while gDuel.field is not that field (a FIELD_CUSTOM_* index too) */
+  EFFECT_WHILE_SELF_CONTROLS_NO_MONSTER, /* INF9 (self_controls_no_monster): param = filter index; the owner's side controls no other monster matching it */
 };
 
 struct EffectWhileCond {

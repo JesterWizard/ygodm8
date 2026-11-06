@@ -639,3 +639,19 @@ static const u8 sShot_Title_INF8BootUpGadgetYes[] APPEND_RODATA = "INF8 Boot Up 
 static const u8 sShot_Title_INF8BootUpGadgetCtl[] APPEND_RODATA = "INF8 Boot Up Soldier control";
 static const u8 sShot_Title_INF8BootUpAloneCtl[] APPEND_RODATA = "INF8 Boot Up Soldier alone";
 /* INF8 END */
+
+/* INF9 BEGIN (layouts 490+) */
+static const u8 sShot_Title_INF9AtlanteanYes[] APPEND_RODATA = "INF9 Atlantean Attack Squad (layout 490)";
+static const u8 sShot_Title_INF9AtlanteanCtl[] APPEND_RODATA = "INF9 Atlantean Attack Squad control (layout 491)";
+static const u8 sShot_Title_INF9BindYes[] APPEND_RODATA = "INF9 Morphtronic Bind (layout 492)";
+static const u8 sShot_Title_INF9BindCtl[] APPEND_RODATA = "INF9 Morphtronic Bind control (layout 493)";
+static const u8 sShot_Title_INF9CaptainHandYes[] APPEND_RODATA = "INF9 Captain Gold hand (layout 494)";
+static const u8 sShot_Title_INF9CaptainHandCtl[] APPEND_RODATA = "INF9 Captain Gold hand control (layout 495)";
+static const u8 sShot_Title_INF9CaptainFieldYes[] APPEND_RODATA = "INF9 Captain Gold field destroy (layout 496)";
+static const u8 sShot_Title_INF9CaptainFieldCtl[] APPEND_RODATA = "INF9 Captain Gold field control (layout 497)";
+static const u8 sShot_Title_INF9CaptainSetCtl[] APPEND_RODATA = "INF9 Captain Gold Set control (layout 498)";
+static const u8 sShot_Title_INF9CyberneticYes[] APPEND_RODATA = "INF9 Cybernetic Magician (layout 499)";
+static const u8 sShot_Title_INF9CyberneticCtl[] APPEND_RODATA = "INF9 Cybernetic Magician control (layout 500)";
+static const u8 sShot_Title_INF9MorayYes[] APPEND_RODATA = "INF9 Moray of Greed (layout 501)";
+static const u8 sShot_Title_INF9MorayCtl[] APPEND_RODATA = "INF9 Moray of Greed control (layout 502)";
+/* INF9 END */

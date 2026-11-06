@@ -579,3 +579,19 @@ extern const struct TimedDuelLayout sScreenshotLayout_INF8BootUpGadgetYes;
 extern const struct TimedDuelLayout sScreenshotLayout_INF8BootUpGadgetCtl;
 extern const struct TimedDuelLayout sScreenshotLayout_INF8BootUpAloneCtl;
 /* INF8 END */
+
+/* INF9 BEGIN (layouts 490+) */
+extern const struct TimedDuelLayout sScreenshotLayout_INF9AtlanteanYes;
+extern const struct TimedDuelLayout sScreenshotLayout_INF9AtlanteanCtl;
+extern const struct TimedDuelLayout sScreenshotLayout_INF9BindYes;
+extern const struct TimedDuelLayout sScreenshotLayout_INF9BindCtl;
+extern const struct TimedDuelLayout sScreenshotLayout_INF9CaptainHandYes;
+extern const struct TimedDuelLayout sScreenshotLayout_INF9CaptainHandCtl;
+extern const struct TimedDuelLayout sScreenshotLayout_INF9CaptainFieldYes;
+extern const struct TimedDuelLayout sScreenshotLayout_INF9CaptainFieldCtl;
+extern const struct TimedDuelLayout sScreenshotLayout_INF9CaptainSetCtl;
+extern const struct TimedDuelLayout sScreenshotLayout_INF9CyberneticYes;
+extern const struct TimedDuelLayout sScreenshotLayout_INF9CyberneticCtl;
+extern const struct TimedDuelLayout sScreenshotLayout_INF9MorayYes;
+extern const struct TimedDuelLayout sScreenshotLayout_INF9MorayCtl;
+/* INF9 END */

@@ -356,9 +356,6 @@
     case MONSTER_REBORN:
       EffectMonsterReborn();
       return;
-    case MORAY_OF_GREED:
-      EffectMORAY_OF_GREED();
-      return;
     case MORPHTRONIC_CONVERTER:
       EffectMORPHTRONIC_CONVERTER();
       return;

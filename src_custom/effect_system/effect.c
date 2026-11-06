@@ -579,6 +579,9 @@ u8 Effect_WhileHolds(u8 condIndex, const struct DuelCard *ownerZone, u8 ownerCon
   switch (cond->kind) {
   case EFFECT_WHILE_FIELD:
     return gDuel.field == cond->param;
+  case EFFECT_WHILE_FIELD_NOT:
+    /* INF9 (Captain Gold): the field is not the named one (vanilla or FIELD_CUSTOM_*; a custom Field Spell sets gDuel.field). */
+    return gDuel.field != cond->param;
   case EFFECT_WHILE_OPP_TURN:
     return ownerController != ACTIVE_DUELIST;
   case EFFECT_WHILE_SELF_POSITION:
@@ -614,6 +617,7 @@ u8 Effect_WhileHolds(u8 condIndex, const struct DuelCard *ownerZone, u8 ownerCon
   case EFFECT_WHILE_LP_LOWER:
   case EFFECT_WHILE_SELF_BACKROW_FACE_DOWN:
   case EFFECT_WHILE_SELF_CONTROLS_MONSTER:
+  case EFFECT_WHILE_SELF_CONTROLS_NO_MONSTER:
     if (!WhileOwnerFixedDuelist(ownerZone, ownerController, &ownFixed))
       return FALSE;
     break;
@@ -638,6 +642,9 @@ u8 Effect_WhileHolds(u8 condIndex, const struct DuelCard *ownerZone, u8 ownerCon
     return WhileSelfBackrowFaceDown(ownFixed);
   case EFFECT_WHILE_SELF_CONTROLS_MONSTER:
     return WhileSelfControlsMonster(ownFixed, ownerZone, cond->param);
+  case EFFECT_WHILE_SELF_CONTROLS_NO_MONSTER:
+    /* INF9 (Adusted Gold): the owner's side controls no other monster matching the filter (the negation of the kind above). */
+    return !WhileSelfControlsMonster(ownFixed, ownerZone, cond->param);
   default:
     return FALSE;
   }

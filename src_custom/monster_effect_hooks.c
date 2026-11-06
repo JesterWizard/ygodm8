@@ -522,8 +522,6 @@ unsigned char CanActivateAMAZONESS_TRAINEE(void);
 void ActivateAMAZONESS_TRAINEEEffect(void);
 unsigned char CanActivateAMAZONESS_WAR_CHIEF(void);
 void ActivateAMAZONESS_WAR_CHIEFEffect(void);
-unsigned char CanActivateATLANTEAN_ATTACK_SQUAD(void);
-void ActivateATLANTEAN_ATTACK_SQUADEffect(void);
 unsigned char CanActivateATLANTEAN_DRAGOONS(void);
 void ActivateATLANTEAN_DRAGOONSEffect(void);
 unsigned char CanActivateATLANTEAN_HEAVY_INFANTRY(void);
@@ -534,8 +532,6 @@ unsigned char CanActivateASH_BLOSSOM_AND_JOYOUS_SPRING(void);
 void ActivateASH_BLOSSOM_AND_JOYOUS_SPRINGEffect(void);
 unsigned char CanActivateCLEAR_VICE_DRAGON(void);
 void ActivateCLEAR_VICE_DRAGONEffect(void);
-unsigned char CanActivateCYBERNETIC_MAGICIAN(void);
-void ActivateCYBERNETIC_MAGICIANEffect(void);
 unsigned char CanActivateDIVINER_OF_THE_HERALD(void);
 void ActivateDIVINER_OF_THE_HERALDEffect(void);
 unsigned char CanActivateELDER_ENTITY_NORDEN(void);
@@ -2276,10 +2272,6 @@ FAILED:
     ActivateAMAZONESS_WAR_CHIEFEffect();
     return;
   }
-  if (gMonEffect.id == ATLANTEAN_ATTACK_SQUAD) {
-    ActivateATLANTEAN_ATTACK_SQUADEffect();
-    return;
-  }
   if (gMonEffect.id == ATLANTEAN_DRAGOONS) {
     ActivateATLANTEAN_DRAGOONSEffect();
     return;
@@ -2298,10 +2290,6 @@ FAILED:
   }
   if (gMonEffect.id == CLEAR_VICE_DRAGON) {
     ActivateCLEAR_VICE_DRAGONEffect();
-    return;
-  }
-  if (gMonEffect.id == CYBERNETIC_MAGICIAN) {
-    ActivateCYBERNETIC_MAGICIANEffect();
     return;
   }
   if (gMonEffect.id == DIVINER_OF_THE_HERALD) {

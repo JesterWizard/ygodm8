@@ -58,8 +58,6 @@ unsigned char ShouldActivateGrenMajuDaEiza(void);
 void ActivateGrenMajuDaEiza(void);
 unsigned char ShouldActivateDesFeralImp(void);
 void ActivateDesFeralImp(void);
-unsigned char ShouldActivateElementalHeroCaptainGold(void);
-void ActivateElementalHeroCaptainGold(void);
 unsigned char ShouldActivateTheWickedAvatar(void);
 void ActivateTheWickedAvatar(void);
 u8 TryAutoSummonBlueEyesShiningDragon(void);
@@ -173,11 +171,6 @@ static const PermanentEffectOverride sPermanentEffectOverrides[] __attribute__((
     .cardId = DES_FERAL_IMP,
     .shouldActivate = ShouldActivateDesFeralImp,
     .activate = ActivateDesFeralImp,
-  },
-  {
-    .cardId = ELEMENTAL_HERO_CAPTAIN_GOLD,
-    .shouldActivate = ShouldActivateElementalHeroCaptainGold,
-    .activate = ActivateElementalHeroCaptainGold,
   },
   {
     .cardId = THE_TRIPPER_MERCURY,

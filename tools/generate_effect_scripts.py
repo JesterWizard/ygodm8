@@ -275,7 +275,10 @@ TOKEN_COUNT_MAX = 5
 # "exact": true (cost steps, numeric count, who SELF): the step needs at least count matches, else it does nothing
 # (s0 = EFFECT_STEP_EXACT). Only these ops take it.
 # SK_ADD_FROM_GY (PG18, Salvage) is exact too: it has no who, so its gate is the controller's Graveyard and hand room.
-EXACT_OPS = frozenset({"SK_BANISH", "SK_DISCARD", "SK_ADD_FROM_GY"})
+# INF9 (Moray of Greed): SK_RETURN_TO_DECK is exact for the controller's own hand only (zone HAND, who SELF, numeric count).
+EXACT_OPS = frozenset({"SK_BANISH", "SK_DISCARD", "SK_ADD_FROM_GY", "SK_RETURN_TO_DECK"})
+# INF9: the most hand cards one SELF hand pick of SK_RETURN_TO_DECK takes (exact count 1..N, effect_skeleton_ops.c).
+RETURN_HAND_PICK_MAX = 2
 # SK_ADD_FROM_GY pick: the most cards one pick step chooses (effect_skeleton_ops.c SK_ADD_FROM_GY_CHOICE_MAX).
 ADD_FROM_GY_PICK_MAX = 5
 # PG9 "cost": true on SK_CHANGE_LP (who SELF, a negative amount or "HALF") and on SK_REQUIRE lp_min (the LP minimum of the cost
@@ -419,7 +422,7 @@ SKELETON_SPECS = {
     # pick (who OPP, count 1, no filter, PG8) with picker SELF / OPP as SK_DISCARD.
     # INF5: zone GRAVEYARD (the controller's own Graveyard, pick only, exact count 1..RETURN_GY_PICK_MAX, a filter; Pot of Avarice,
     # Rinyan). See _pick_a1 and _return_graveyard_check.
-    "SK_RETURN_TO_DECK": {"keys": {"who", "zone", "count", "filter", "pick", "picker", "all"}, "required": {"who"},
+    "SK_RETURN_TO_DECK": {"keys": {"who", "zone", "count", "filter", "pick", "picker", "all", "exact"}, "required": {"who"},
                           "zones": {"HAND", "MONSTERS", "GRAVEYARD"}, "filter": True},
     "SK_BANISH": {"keys": {"who", "zone", "count", "filter", "pick", "exact"},
                   "required": {"who", "zone", "count"},
@@ -1075,6 +1078,12 @@ WHILE_KIND_OF = {
     # INF8 (Boot Up Soldier Dread Dynamo): the owner controls a monster matching a filter object (the owner's own monster row,
     # the owner excluded; face-down monsters count, as the approved text and the legacy). The param is the filter index.
     "self_controls_monster": "SELF_CONTROLS_MONSTER",
+    # INF9 (Captain Gold's destroy clause): the field is NOT the named field (a vanilla or a FIELD_CUSTOM_* name; the
+    # param is the field index, compared with gDuel.field). Bool forms take a field name only.
+    "field_not": "FIELD_NOT",
+    # INF9 (Evil HERO Adusted Gold's attack clause): the owner controls no monster matching a filter object (the owner
+    # excluded, face-down monsters count; the negation of self_controls_monster). The param is the filter index.
+    "self_controls_no_monster": "SELF_CONTROLS_NO_MONSTER",
 }
 WHILE_ALWAYS_KIND = "ALWAYS"
 WHILE_ALWAYS = (WHILE_ALWAYS_KIND, "0")
@@ -1714,6 +1723,13 @@ def _pick_a1(op: str, step: dict, a1: str, where: str) -> str:
         count = step.get("count")
         if type(count) is not int or not 1 <= count <= ADD_FROM_GY_PICK_MAX:
             raise SystemExit(f"{where}: pick needs count 1..{ADD_FROM_GY_PICK_MAX} (the Graveyard cards chosen)")
+        return f"({a1} | EFFECT_STEP_PICK)"
+    # INF9 (Moray of Greed): a SELF hand return pick takes an exact count of matching hand cards (1..RETURN_HAND_PICK_MAX), one
+    # after another, all chosen before anything moves (ReturnHandToDeckPickSelf).
+    if op == "SK_RETURN_TO_DECK" and step.get("who") == "SELF" and step.get("zone", "HAND") == "HAND":
+        count = step.get("count")
+        if step.get("exact") is not True or type(count) is not int or not 1 <= count <= RETURN_HAND_PICK_MAX:
+            raise SystemExit(f"{where}: a SELF hand pick needs exact true and count 1..{RETURN_HAND_PICK_MAX}")
         return f"({a1} | EFFECT_STEP_PICK)"
     count = step.get("count")
     if type(count) is not int or count != 1:
@@ -3218,6 +3234,20 @@ def _stat_delta_args(step: dict, card_id: str, filters: FilterTable,
         raise SystemExit(f"{where}: pick takes a number amount (no DIE or PRIOR amount)")
     if pick and stat != "ATK" and "set_to" in step:
         raise SystemExit(f"{where}: set_to 0 with pick is for stat ATK")
+    if pick and "set_to" in step and type(step["set_to"]) is int and step["set_to"] != 0:
+        # INF9 (Cybernetic Magician): the chosen face-up monster's ATK becomes set_to N until the End Phase (mode UNTIL_EOT,
+        # one-shot, ATK only). The runtime applies N minus its final ATK (StatDeltaOp, the pick branch); the AI takes the highest
+        # final ATK of both sides (StatDeltaSetToAiPick, the legacy AiPickTarget).
+        if not 1 <= step["set_to"] <= STAT_DELTA_AMOUNT_MAX or stat != "ATK" or step.get("mode") != "UNTIL_EOT":
+            raise SystemExit(f"{where}: set_to with pick needs stat ATK, mode UNTIL_EOT, and set_to 1..{STAT_DELTA_AMOUNT_MAX}")
+        if {"per", "per_level", "equipped", "this_card"} & set(step):
+            raise SystemExit(f"{where}: set_to with pick takes no per, per_level, equipped or this_card")
+        who = step.get("who", "SELF")
+        if who not in STAT_DELTA_WHO:
+            raise SystemExit(f"{where}: who must be one of {list(STAT_DELTA_WHO)}, got {who!r}")
+        filter_index = str(filters.index_for(step["filter"], card_id)) if "filter" in step else "0"
+        return (WHO_ENUM[who], f"{STAT_DELTA_STAT[stat]} | EFFECT_STAT_DELTA_UNTIL_EOT",
+                "EFFECT_STAT_DELTA_SET_TO | EFFECT_STAT_DELTA_PICK", str(step["set_to"]), filter_index)
     if "set_to" in step and type(step["set_to"]) is int and step["set_to"] == 0:
         # B1 (Reptilianne Medusa): the chosen monster's ATK becomes 0 (a one-shot change of minus its current final ATK).
         if not pick or stat != "ATK" or step.get("mode") not in ("LASTING", "UNTIL_EOT"):
@@ -3948,6 +3978,8 @@ def _skeleton_args(step: dict, card_id: str, filters: FilterTable,
                 raise SystemExit(f"{where}: exact needs a numeric count (not ALL)")
             if op != "SK_ADD_FROM_GY" and step.get("who") != "SELF":
                 raise SystemExit(f"{where}: exact needs who SELF (a cost paid by the controller)")
+            if op == "SK_RETURN_TO_DECK" and step.get("zone", "HAND") != "HAND":
+                raise SystemExit(f"{where}: exact on SK_RETURN_TO_DECK is for zone HAND only")
             s0 = "EFFECT_STEP_EXACT"
 
     if "include_face_down" in step:
@@ -3972,9 +4004,13 @@ def _skeleton_args(step: dict, card_id: str, filters: FilterTable,
             graveyard_pick = op == "SK_RETURN_TO_DECK" and step.get("zone") == "GRAVEYARD"
             if monster_pick and step.get("who") != "SELF":
                 raise SystemExit(f"{where}: a MONSTERS pick needs who SELF (the controller's monster)")
-            if op == "SK_RETURN_TO_DECK" and not monster_pick and not graveyard_pick and step.get("who") != "OPP":
+            # INF9: a SELF hand pick (exact, _pick_a1) is the controller's own hand, with a filter.
+            self_hand_pick = op == "SK_RETURN_TO_DECK" and step.get("who") == "SELF" and step.get("zone", "HAND") == "HAND" \
+                and step.get("exact") is True
+            if op == "SK_RETURN_TO_DECK" and not monster_pick and not graveyard_pick and not self_hand_pick \
+                    and step.get("who") != "OPP":
                 raise SystemExit(f"{where}: pick needs who OPP (the hand the card comes from)")
-            if op == "SK_RETURN_TO_DECK" and not monster_pick and not graveyard_pick and "filter" in step:
+            if op == "SK_RETURN_TO_DECK" and not monster_pick and not graveyard_pick and not self_hand_pick and "filter" in step:
                 raise SystemExit(f"{where}: pick takes no filter (the chooser sees the whole hand)")
             if op in ("SK_DISCARD", "SK_RETURN_TO_DECK") and step.get("who") == "OPP" and "picker" not in step and not graveyard_pick:
                 raise SystemExit(f"{where}: pick with who OPP needs picker SELF or OPP")
@@ -4950,6 +4986,20 @@ def _field_names() -> frozenset[str]:
     return frozenset(names)
 
 
+CUSTOM_FIELDS_H = ROOT / "include" / "constants" / "custom_fields_generated.h"
+
+
+def _custom_field_names() -> frozenset[str]:
+    """INF9: names (without FIELD_) of the FIELD_CUSTOM_* defines in include/constants/custom_fields_generated.h."""
+    text = _strip_c_comments(CUSTOM_FIELDS_H.read_text(encoding="utf-8"))
+    return frozenset(re.findall(r"#define\s+FIELD_(CUSTOM_[A-Z_]+)\s", text))
+
+
+def _field_names_with_custom() -> frozenset[str]:
+    """INF9 (field_not): the vanilla names of _field_names plus the FIELD_CUSTOM_* names (the same mapping, both enums)."""
+    return _field_names() | _custom_field_names()
+
+
 def _while_value(w, where: str) -> tuple[str, str]:
     """(EFFECT_WHILE_ kind name, C param) of a "while" object: exactly one known key, with a valid value."""
     where = f"{where} while"
@@ -4965,6 +5015,12 @@ def _while_value(w, where: str) -> tuple[str, str]:
         names = _field_names()
         if not isinstance(val, str) or val not in names:
             raise SystemExit(f"{where}: field {val!r} is not a field name; use one of {sorted(names)} "
+                             f"(the FIELD_ prefix is not written)")
+        return kind, f"FIELD_{val}"
+    if key == "field_not":
+        names = _field_names_with_custom()
+        if not isinstance(val, str) or val not in names:
+            raise SystemExit(f"{where}: field_not {val!r} is not a field name; use one of {sorted(names)} "
                              f"(the FIELD_ prefix is not written)")
         return kind, f"FIELD_{val}"
     if key == "self_position":
@@ -4987,6 +5043,10 @@ def _while_value(w, where: str) -> tuple[str, str]:
             raise SystemExit(f"{where}: self_controls_monster takes a filter object, got {val!r}")
         # Placeholder until render time (resolve_while_param): the filter is registered after the step filters, so the
         # indices of the other filters do not move.
+        return kind, "@" + json.dumps(val, sort_keys=True)
+    if key == "self_controls_no_monster":
+        if not isinstance(val, dict):
+            raise SystemExit(f"{where}: self_controls_no_monster takes a filter object, got {val!r}")
         return kind, "@" + json.dumps(val, sort_keys=True)
     if key == "umi_on_field":
         if val is not True and val is not False:
@@ -8212,6 +8272,12 @@ WHILE_SAMPLES = [
     # INF8 (Boot Up Soldier Dread Dynamo): a PERMANENT scan while the owner controls a Gadget monster (the filter index param).
     {"cardId": "BOOT_UP_SOLDIER_DREAD_DYNAMO", "trigger": "PERMANENT", "while": {"self_controls_monster": {"card_kind": "MONSTER", "name_contains": "Gadget"}},
      "steps": [{"op": "SK_STAT_DELTA", "stat": "ATK", "amount": 2000, "mode": "SCAN", "this_card": True}]},
+    # INF9 (Captain Gold): the PERMANENT destroy while the field is not Skyscraper (field_not, a FIELD_CUSTOM_* name).
+    {"cardId": "ELEMENTAL_HERO_CAPTAIN_GOLD", "trigger": "PERMANENT", "while": {"field_not": "CUSTOM_SKYSCRAPER"},
+     "steps": [{"op": "SK_DESTROY", "this_card": True}]},
+    # INF9 (Adusted Gold's attack clause, the negation of self_controls_monster): no owner Fusion means no attack.
+    {"cardId": "EVIL_HERO_ADUSTED_GOLD", "trigger": "RULE", "rules": ["CANNOT_ATTACK"],
+     "while": {"self_controls_no_monster": {"card_kind": "MONSTER", "color": "FUSION"}}},
 ]
 
 WHILE_REJECTS = [
@@ -8317,7 +8383,10 @@ def check_while_conditions() -> None:
                  "  { EFFECT_WHILE_LP_HIGHER, 0, 0 },",
                  "  { EFFECT_WHILE_LP_LOWER, 0, 0 },",
                  "  { EFFECT_WHILE_SELF_BACKROW_FACE_DOWN, 0, 0 },",
-                 "#define EFFECT_WHILE_COND_COUNT 22"):
+                 "  { EFFECT_WHILE_SELF_CONTROLS_MONSTER, 0, 1 },",
+                 "  { EFFECT_WHILE_FIELD_NOT, 0, FIELD_CUSTOM_SKYSCRAPER },",
+                 "  { EFFECT_WHILE_SELF_CONTROLS_NO_MONSTER, 0, 2 },",
+                 "#define EFFECT_WHILE_COND_COUNT 24"):
         if want not in table_text:
             raise SystemExit(f"while table did not render {want!r}")
     if {kind for kind, _ in while_table(WHILE_SAMPLES)[0]} != set(WHILE_KIND_NAMES):

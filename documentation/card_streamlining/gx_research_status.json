@@ -368,10 +368,11 @@
     },
     {
       "cardId": "ELEMENTAL_HERO_CAPTAIN_GOLD",
-      "status": "BLOCKED",
+      "status": "CONVERTED",
       "verdict": "SPLIT",
-      "missing": "HAND_ACTIVATED_EFFECT: skeleton monster effects are IGNITION from the field (Effect menu); no trigger activates from hand, and SK_SEND_SELF_TO_GY works only on the field.",
-      "suggested_text": "You can discard this card to the Graveyard; add 1 Skyscraper from your Deck to your hand."
+      "missing": null,
+      "suggested_text": "You can discard this card to the Graveyard; add 1 Skyscraper from your Deck to your hand.",
+      "batch": "INF9"
     },
     {
       "cardId": "ELEMENTAL_HERO_ICE_EDGE",
@@ -2563,10 +2564,11 @@
     },
     {
       "cardId": "CYBERNETIC_MAGICIAN",
-      "status": "BLOCKED",
+      "status": "CONVERTED",
       "verdict": "KEEP",
-      "missing": "SET_ATK_VALUE: no skeleton op sets a monster's ATK to a fixed value (stages are 500 ATK each; SK_ATK_SCALE only doubles or halves).",
-      "suggested_text": "You can discard 1 card to target 1 face-up monster on the field; that target's ATK becomes 2000 until the End Phase."
+      "missing": null,
+      "suggested_text": "You can discard 1 card to target 1 face-up monster on the field; that target's ATK becomes 2000 until the End Phase.",
+      "batch": "INF9"
     },
     {
       "cardId": "ENRAGED_BATTLE_OX",
@@ -2695,10 +2697,11 @@
     },
     {
       "cardId": "MORAY_OF_GREED",
-      "status": "BLOCKED",
+      "status": "CONVERTED",
       "verdict": "KEEP",
-      "missing": "EXACT_RETURN_TO_DECK: SK_RETURN_TO_DECK has no exact flag (only SK_BANISH and SK_DISCARD do) and the gate needs one match, so the 2-WATER cost cannot be enforced. (Draft: SK_RETURN_TO_DECK count 2, filter card_kind MONSTER + attribute AQUA; then SK_DRAW count 3; compiles.)",
-      "suggested_text": "Shuffle 2 WATER monsters from your hand into the Deck, then draw 3 cards."
+      "missing": null,
+      "suggested_text": "Shuffle 2 WATER monsters from your hand into the Deck, then draw 3 cards.",
+      "batch": "INF9"
     },
     {
       "cardId": "OCEAN_DRAGON_LORD_NEO_DAEDALUS",

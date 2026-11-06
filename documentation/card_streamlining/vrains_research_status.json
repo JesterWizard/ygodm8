@@ -563,10 +563,12 @@
     },
     {
       "cardId": "EVIL_HERO_ADUSTED_GOLD",
-      "status": "BLOCKED",
+      "status": "DEFERRED",
       "verdict": "KEEP",
       "missing": "TRIG_HAND_ACTIVATE: no skeleton trigger activates a monster from the hand (monster IGNITION is field-only, and the discard-self cost is not a skeleton cost).",
-      "suggested_text": "You can discard this card; add 1 Dark Fusion, or 1 card that specifically lists Dark Fusion in its text, from your Deck to your hand, except Evil HERO Adusted Gold. You can only use this effect of Evil HERO Adusted Gold once per turn."
+      "suggested_text": "You can discard this card; add 1 Dark Fusion, or 1 card that specifically lists Dark Fusion in its text, from your Deck to your hand, except Evil HERO Adusted Gold. You can only use this effect of Evil HERO Adusted Gold once per turn.",
+      "batch": "INF9",
+      "inf9_reason": "Whole card DEFERRED (INF9): the search half (HAND_IGNITION SK_SEARCH with the 21-card mentions_or_named Dark Fusion filter) takes the FIRST match in Deck order, while the legacy prefers Dark Fusion, then Supreme King's Castle, then a name match, so the search is worse than the legacy. Halves are not split: the attack clause (self_controls_no_monster while kind, added in INF9) is not used by a row. Legacy kept: src_custom/activated_effects/evil_hero_adusted_gold.c."
     },
     {
       "cardId": "EVIL_HERO_DARKEST_KNIGHT",

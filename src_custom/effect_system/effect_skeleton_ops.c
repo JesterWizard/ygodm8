@@ -2493,6 +2493,9 @@ static enum DuelActionResult ReturnHandToDeckFor(u8 duelist, const struct Effect
 
   if (!CountLimit(step->a2, &limit))
     return DUEL_ACTION_INVALID;
+  /* INF9 (Moray of Greed, exact): a cost-like return needs count matches in the hand, else nothing moves (as BanishFor). */
+  if (step->s0 == EFFECT_STEP_EXACT && CountZonesFor(duelist, EFFECT_ZONE_HAND, step->filter, run, SK_FLAG_SKIP_GODS) < limit)
+    return DUEL_ACTION_NO_TARGET;
 
   for (col = 0; col < ExpandedHand_MaxSlots() && done < limit; col++) {
     zone = ExpandedHand_ZoneAtHandRow(gTurnHands[duelist], col);
@@ -2723,6 +2726,69 @@ static enum DuelActionResult StageSelf(const struct EffectScriptStep *step,
 /* SK_RETURN_TO_DECK "pick" (who OPP only, count 1, PG8): one matching card of the opponent's hand is chosen as in
  * ChooseOppHandCard (picker SELF or OPP) and goes to the top of its owner's Deck, which is then shuffled (PutCardOnTopOfDeck).
  * The generator refuses a filter with pick, so every card in the hand is a candidate (gods are skipped). */
+/* INF9 (Moray of Greed): "pick" who SELF, zone HAND, exact count N (1..RETURN_HAND_PICK_MAX). The controller chooses N matching
+ * cards of its own hand (the hand menu for the human; the AI takes the first matches by column, as the legacy). All N are chosen
+ * before anything moves, so a cancel moves nothing. The chosen cards go to the top of the Deck in turn (PutCardOnTopOfDeck). */
+#define RETURN_HAND_PICK_MAX 2
+
+static enum DuelActionResult ReturnHandToDeckPickSelf(const struct EffectScriptStep *step, const struct EffectRunCtx *run,
+                                                      u8 askPlayer)
+{
+  struct DuelCard *hand[EFFECT_SKEL_PICK_MAX];
+  struct DuelCard *candidates[EFFECT_SKEL_PICK_MAX];
+  struct DuelCard *chosen[RETURN_HAND_PICK_MAX];
+  struct DuelCard *zone;
+  u16 want = step->a2;
+  u8 target = WhoDuelistAt(EFFECT_WHO_SELF, 0, run->controller);
+  u8 done = 0;
+  u8 handCount;
+  u8 n;
+  u8 i;
+  u8 k;
+
+  if (want == 0 || want > RETURN_HAND_PICK_MAX || step->s0 != EFFECT_STEP_EXACT)
+    return DUEL_ACTION_INVALID;
+  if (CountZonesFor(target, EFFECT_ZONE_HAND, step->filter, run, SK_FLAG_SKIP_GODS) < want)
+    return DUEL_ACTION_NO_TARGET;
+
+  while (done < want) {
+    handCount = HandCandidates(target, hand);
+    n = 0;
+    for (i = 0; i < handCount; i++) {
+      zone = hand[i];
+      if (!SlotMatches(zone->id, zone, step->filter, run, SK_FLAG_SKIP_GODS))
+        continue;
+      for (k = 0; k < done; k++) {
+        if (chosen[k] == zone)
+          break;
+      }
+      if (k == done)
+        candidates[n++] = zone;
+    }
+    if (n == 0)
+      return DUEL_ACTION_NO_TARGET;
+    if (askPlayer) {
+      zone = EffectSkeleton_PlayerPickHandCard(candidates, n);
+      if (zone == NULL)
+        return IsDuelOver() == TRUE ? DUEL_ACTION_DUEL_OVER : DUEL_ACTION_CANCELLED;
+    } else {
+      zone = candidates[0];
+    }
+    chosen[done++] = zone;
+  }
+
+  for (i = 0; i < done; i++) {
+    u16 cardId = chosen[i]->id;
+
+    EffectEvent_ClearZoneNoSend(chosen[i]);
+    PutCardOnTopOfDeck(target, cardId);
+    NotePriorMoved(run, target);
+  }
+  if (!gAiSimInBatch)
+    UpdateDuelGfxExceptField();
+  return DUEL_ACTION_OK;
+}
+
 static enum DuelActionResult ReturnHandToDeckPick(const struct EffectScriptStep *step, const struct EffectRunCtx *run,
                                                   u8 askPlayer)
 {
@@ -2733,6 +2799,8 @@ static enum DuelActionResult ReturnHandToDeckPick(const struct EffectScriptStep 
   u8 n = 0;
   u8 col;
 
+  if (step->a0 == EFFECT_WHO_SELF && step->a1 == EFFECT_ZONE_HAND)
+    return ReturnHandToDeckPickSelf(step, run, askPlayer);
   if (step->a0 != EFFECT_WHO_OPP)
     return DUEL_ACTION_INVALID;
 
@@ -4180,6 +4248,38 @@ static u8 StatDeltaPickFlags(const struct EffectRunCtx *run)
   return flags;
 }
 
+/* INF9 (Cybernetic Magician, SET_TO pick): the AI's choice is the highest final ATK over BOTH sides, the opponent's row first on a
+ * tie, as the legacy AiPickTarget (the AutoPickZone order would take the opponent's highest even when the AI's own monster is higher).
+ * The candidates are the same as the player's pick (StatDeltaPickFlags, the filter). */
+static struct DuelCard *StatDeltaSetToAiPick(const struct EffectScriptStep *step, const struct EffectRunCtx *run)
+{
+  struct SkPick picks[SK_MAX_PICKS];
+  struct DuelCard *best = NULL;
+  u16 bestAtk = 0;
+  u8 pass;
+  u8 duelist;
+  u8 m;
+  u8 j;
+
+  /* The opponent's row first (pass 0), so a tie keeps the opponent's monster, as the legacy row loop did. */
+  for (pass = 0; pass < 2; pass++) {
+    duelist = pass == 0 ? OtherDuelist(run->controller) : run->controller;
+    if (!WhoIncludesDuelist(step->a0, duelist, run->controller))
+      continue;
+    m = BuildPicks(duelist, EFFECT_ZONE_MONSTERS, picks);
+    for (j = 0; j < m; j++) {
+      if (!SlotMatches(picks[j].zone->id, picks[j].zone, step->filter, run, StatDeltaPickFlags(run)))
+        continue;
+      if (best == NULL || picks[j].atk > bestAtk) {
+        best = picks[j].zone;
+        bestAtk = picks[j].atk;
+      }
+      break;
+    }
+  }
+  return best;
+}
+
 /* B1 SK_STAT_DELTA "pick": one face-up monster of who that matches the filter. The human picks with the cursor (a cancel or no
  * candidate as PickFieldAndActOne); the AI takes the automatic choice (AutoPickZone). The zone goes out through outZone. */
 static enum DuelActionResult StatDeltaPickOne(const struct EffectScriptStep *step, const struct EffectRunCtx *run,
@@ -4198,6 +4298,10 @@ static enum DuelActionResult StatDeltaPickOne(const struct EffectScriptStep *ste
     zone = EffectSkeleton_PlayerPickZone(candidates, n, run->source);
     if (zone == NULL)
       return IsDuelOver() == TRUE ? DUEL_ACTION_DUEL_OVER : DUEL_ACTION_CANCELLED;
+  } else if (step->a2 & EFFECT_STAT_DELTA_SET_TO) {
+    zone = StatDeltaSetToAiPick(step, run);
+    if (zone == NULL)
+      return DUEL_ACTION_NO_TARGET;
   } else {
     zone = AutoPickZone(step->a0, EFFECT_ZONE_MONSTERS, step->filter, StatDeltaPickFlags(run), FALSE, run);
     if (zone == NULL)
@@ -4272,6 +4376,9 @@ static enum DuelActionResult StatDeltaOp(const struct EffectScriptStep *step, co
     return DUEL_ACTION_INVALID;
   if (toZero && (!pick || stat != EFFECT_STAT_DELTA_ATK))
     return DUEL_ACTION_INVALID;
+  /* INF9: set_to with pick is a one-shot UNTIL_EOT change of ATK on the chosen monster (the change is N minus its final ATK). */
+  if (pick && (step->a2 & EFFECT_STAT_DELTA_SET_TO) && (!untilEot || lasting || stat != EFFECT_STAT_DELTA_ATK || thisCard))
+    return DUEL_ACTION_INVALID;
 
   total = StatDeltaTotal(step, run);
   if ((step->a2 & EFFECT_STAT_DELTA_AMOUNT_DIE) && total == 0)
@@ -4288,6 +4395,8 @@ static enum DuelActionResult StatDeltaOp(const struct EffectScriptStep *step, co
       return pickResult;
     if (toZero)
       total = -(s32)Duel_GetZoneFinalAtk(picked);
+    else if (pick && (step->a2 & EFFECT_STAT_DELTA_SET_TO))
+      total = (s32)step->s0 - (s32)Duel_GetZoneFinalAtk(picked);
     StatDeltaApplyTo(picked, step, total);
     if (run->picked != NULL)
       *run->picked = picked;
@@ -5340,6 +5449,9 @@ u8 EffectSkeleton_StepHasTargetAfter(const struct EffectScriptStep *step, const 
      * text). Nothing returned is NO_TARGET at resolve, and the rest of the run still goes on. */
     if (plain.a2 == EFFECT_COUNT_ALL)
       return TRUE;
+    /* INF9 (Moray of Greed, exact): the gate needs count matches in the hand (the cost is all or nothing). */
+    if (plain.s0 == EFFECT_STEP_EXACT)
+      return CountHandGateTargets(plain.a0, plain.filter, run, SK_FLAG_SKIP_GODS) >= plain.a2;
     return CountHandGateTargets(plain.a0, plain.filter, run, SK_FLAG_SKIP_GODS) > 0;
   case EFFECT_SCRIPT_SK_BANISH:
     if (plain.a0 > EFFECT_WHO_BOTH)

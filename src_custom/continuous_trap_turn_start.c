@@ -20,7 +20,6 @@ void TryActivateLIGHTSWORN_BARRIEROnOpponentTurnStart(void);
 void TryActivateLIGHT_OF_DESTRUCTIONOnOpponentTurnStart(void);
 void TryActivateLIGHT_SPIRALOnOpponentTurnStart(void);
 void TryActivateMAGICIANS_COMBINATIONOnOpponentTurnStart(void);
-void TryActivateMORPHTRONIC_BINDOnOpponentTurnStart(void);
 void TryActivateMORPHTRONIC_MONITRONOnOpponentTurnStart(void);
 void TryActivateNECROVALLEY_TEMPLEOnOpponentTurnStart(void);
 void TryActivateSERPENT_SUPPRESSIONOnOpponentTurnStart(void);
@@ -54,7 +53,6 @@ void ContinuousTraps_TryActivateOnOpponentTurnStart(void)
   TryActivateLIGHT_OF_DESTRUCTIONOnOpponentTurnStart();
   TryActivateLIGHT_SPIRALOnOpponentTurnStart();
   TryActivateMAGICIANS_COMBINATIONOnOpponentTurnStart();
-  TryActivateMORPHTRONIC_BINDOnOpponentTurnStart();
   TryActivateMORPHTRONIC_MONITRONOnOpponentTurnStart();
   TryActivateNECROVALLEY_TEMPLEOnOpponentTurnStart();
   TryActivateSERPENT_SUPPRESSIONOnOpponentTurnStart();

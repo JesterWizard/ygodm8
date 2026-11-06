@@ -101,6 +101,14 @@
       "kept": "Detach 1 Xyz Material as the cost (SK_DETACH_MATERIAL), then destroy all other monsters on both sides.",
       "dropped": [],
       "deviation": "Recorded late: converted in B3 (commit c52bc6c), recorded in INF2. Gods are skipped by SK_DESTROY."
+    },
+    {
+      "batch": "INF9",
+      "cardId": "ATLANTEAN_ATTACK_SQUAD",
+      "approved_text": "This card gains 800 ATK while you control a face-up Fish, Sea Serpent, or Aqua-Type monster other than this card.",
+      "kept": "PERMANENT row: SK_STAT_DELTA ATK 800, SCAN, this_card, with the while self_controls_monster (types FISH, SEA_SERPENT, AQUA; face_up_only).",
+      "dropped": [],
+      "deviation": "The legacy tested zone.isFaceUp, so a freshly Summoned Attack Position monster did not count until the end-of-turn flip; the skeleton face-up test (EffectZone_IsFaceUpForEffects) counts it. The stat is a SCAN, so it can read stale until the next action point (as INF6-8). The legacy file activated_effects/atlantean_attack_squad.c, its header, the sDynamicZoneStats row and the monster-effect branch are removed."
     }
   ]
 }

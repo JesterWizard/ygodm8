@@ -403,6 +403,14 @@
       "kept": "ON_SUMMON (SYNCHRO): destroy all face-up opponent monsters with final ATK 0; draw 1 per monster destroyed (SK_DRAW PRIOR).",
       "dropped": [],
       "deviation": "None against the legacy. The Synchro material rules are the C procedure, unchanged (the legacy did not check the Reptilianne Tuner name either)."
+    },
+    {
+      "batch": "INF9",
+      "cardId": "MORPHTRONIC_BIND",
+      "approved_text": "While you control a face-up Morphtronic monster, all Level 4 or higher monsters your opponent controls cannot attack or change their battle positions.",
+      "kept": "TRAP_ON_OPP_TURN_START flip row (copy SET, stays_on_field) plus a RULE row CANNOT_ATTACK and CANNOT_CHANGE_POSITION, while self_controls_monster (name Morphtronic, face_up_only), grant to OPP with level_min 4.",
+      "dropped": [],
+      "deviation": "The legacy counted face-down Morphtronic monsters (the row needs a face-up one, as the text). The legacy never blocked battle position changes; the row does, but only the player's monster menu reads CANNOT_CHANGE_POSITION (no AI code path calls it), so an AI Level 4+ monster under the Bind can still change position. The AI attack is refused (layouts 492/493). Legacy removed: trap_effects/morphtronic_bind.c, include/morphtronic_bind.h, the call in duel_attack_restrictions.c and the turn-start call in continuous_trap_turn_start.c."
     }
   ]
 }

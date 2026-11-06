@@ -188,7 +188,6 @@ u8 TrySpecialSummonChaosEmperorDragonEnvoyOfTheEndFromHand(u8);
 u8 TrySpecialSummonDarkArmedDragonFromHand(u8);
 u8 TrySpecialSummonBlackLusterSoldierEnvoyOfTheBeginningFromHand(u8);
 u8 TrySpecialSummonArchlordKristyaFromHand(u8);
-u8 TryActivateElementalHeroCaptainGoldFromHand(u8);
 u8 TryActivateZERADIAS_HERALD_OF_HEAVENFromHand(u8);
 u8 TrySpecialSummonSpellStrikerFromHand(u8);
 u8 TrySpecialSummonDarkGrepherFromHand(u8);
@@ -505,11 +504,6 @@ void sub_80441D0__Replacement(void)
         TryActivatingPermanentEffects();
       } else if (handCardId == ARCHLORD_KRISTYA
           && TrySpecialSummonArchlordKristyaFromHand(gDuelCursor.currentX)) {
-        PlayMusic(SFX_PLACE_CARD);
-        UpdateDuelGfxExceptField();
-        TryActivatingPermanentEffects();
-      } else if (handCardId == ELEMENTAL_HERO_CAPTAIN_GOLD
-          && TryActivateElementalHeroCaptainGoldFromHand(gDuelCursor.currentX)) {
         PlayMusic(SFX_PLACE_CARD);
         UpdateDuelGfxExceptField();
         TryActivatingPermanentEffects();

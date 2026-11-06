@@ -57,7 +57,6 @@ extern u8 CanActivateMARCH_OF_THE_DARK_BRIGADE(void);
 extern u8 CanActivateMeteorOfDestruction(void);
 extern u8 CanActivateMOLTING_ESCAPE(void);
 extern u8 CanActivateMonsterReborn(void);
-extern u8 CanActivateMORAY_OF_GREED(void);
 extern u8 CanActivateMORPHTRONIC_CONVERTER(void);
 extern u8 CanActivateMORPHTRONIC_CORD(void);
 extern u8 CanActivateMORPHTRONIC_ENGINE(void);
@@ -118,7 +117,6 @@ static const struct SpellActivationGateEntry sSpellActivationGates[] __attribute
   { METEOR_OF_DESTRUCTION, CanActivateMeteorOfDestruction, TRUE },
   { MOLTING_ESCAPE, CanActivateMOLTING_ESCAPE, TRUE },
   { MONSTER_REBORN, CanActivateMonsterReborn, TRUE },
-  { MORAY_OF_GREED, CanActivateMORAY_OF_GREED, TRUE },
   { MORPHTRONIC_CONVERTER, CanActivateMORPHTRONIC_CONVERTER, TRUE },
   { MORPHTRONIC_CORD, CanActivateMORPHTRONIC_CORD, TRUE },
   { MORPHTRONIC_ENGINE, CanActivateMORPHTRONIC_ENGINE, TRUE },

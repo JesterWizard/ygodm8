@@ -1123,6 +1123,32 @@
         "the legacy DEF stages (1 stage per monster)"
       ],
       "deviation": "ATK only, as printed. The live count replaces the count taken at equip time; guardian_dreadscythe.c no longer applies the static stages. Proven in layouts 466-468."
+    },
+    {
+      "batch": "INF9",
+      "cardId": "ELEMENTAL_HERO_CAPTAIN_GOLD",
+      "approved_text": "You can discard this card to the Graveyard; add 1 Skyscraper from your Deck to your hand. If Skyscraper is not face-up on the field, destroy this card.",
+      "kept": "HAND_IGNITION (opt false): SK_DISCARD_SELF then SK_SEARCH count 1 for SKYSCRAPER; PERMANENT: while field_not CUSTOM_SKYSCRAPER, SK_DESTROY this_card (face-up only, as the legacy).",
+      "dropped": [
+        "popup_2 text 'Destroy this card.' (the PERMANENT row shows no text)"
+      ],
+      "deviation": "canActivate CanActivateELEMENTAL_HERO_CAPTAIN_GOLD (activated_effects/elemental_hero_captain_gold_gate.c): player's turn only (the legacy hand path was player-only, the AI never used it) and a Skyscraper in the Deck (the legacy gate). The legacy also refused the hand discard while Skyscraper was active; the approved text allows it, so the row does. The gate runs before the discard (EffectCond_SkeletonGate), so the cost is not paid without a Deck Skyscraper (layout 495). Legacy removed: permanent_effects/elemental_hero_captain_gold.c, its sPermanentEffects row, the code_8043EF4_hooks.c hand branch."
+    },
+    {
+      "batch": "INF9",
+      "cardId": "CYBERNETIC_MAGICIAN",
+      "approved_text": "You can discard 1 card to target 1 face-up monster on the field; that target's ATK becomes 2000 until the End Phase.",
+      "kept": "IGNITION: SK_DISCARD SELF count 1 pick (the hand menu), then SK_STAT_DELTA ATK set_to 2000, UNTIL_EOT, who BOTH, pick, face-up monsters.",
+      "dropped": [],
+      "deviation": "New block: set_to N with pick (effect_skeleton_ops.c StatDeltaOp, the pick branch: N minus the picked monster's final ATK). The legacy's 500-point temp stages gave 2200 from a 1700 base; the exact change gives 2000. The AI pick is the legacy AiPickTarget (highest final ATK of both sides, the opponent's row first on a tie; StatDeltaSetToAiPick). Once per turn as the skeleton IGNITION (OPT). Legacy removed: activated_effects/cybernetic_magician.c and the monster-effect branch."
+    },
+    {
+      "batch": "INF9",
+      "cardId": "MORAY_OF_GREED",
+      "approved_text": "Shuffle 2 WATER monsters from your hand into the Deck, then draw 3 cards.",
+      "kept": "ACTIVATE SPELL: SK_RETURN_TO_DECK zone HAND, who SELF, count 2, exact, pick, filter MONSTER AQUA (the hand menu, one card after another, the Deck shuffled), then SK_DRAW 3.",
+      "dropped": [],
+      "deviation": "New block: exact and SELF pick for SK_RETURN_TO_DECK HAND (effect_skeleton_ops.c ReturnHandToDeckPickSelf, ReturnHandToDeckFor exact, and the gate counts count matches). The AI takes the first two matches by column (the legacy). Each card goes to the top of the Deck in turn, and PutCardOnTopOfDeck shuffles the undrawn part after each (the legacy shuffled once, after both): the same distribution, a different random sequence. Legacy removed: spell_effects/moray_of_greed.c and its gate and dispatch rows."
     }
   ]
 }

@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `716` effects
+- `711` effects
 
 ## Tally
 
@@ -565,7 +565,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `trap_effects` | `Macro Cosmos` | `src_custom/trap_effects/macro_cosmos.c` |
 | `trap_effects` | `Magical Arm Shield` | `src_custom/trap_effects/magical_arm_shield.c` |
 | `activated_effects` | `Montage Dragon` | `src_custom/activated_effects/montage_dragon.c` |
-| `trap_effects` | `Morphtronic Bind` | `src_custom/trap_effects/morphtronic_bind.c` |
 | `activated_effects` | `Morphtronic Boarden` | `src_custom/activated_effects/morphtronic_boarden.c` |
 | `activated_effects` | `Morphtronic Cameran` | `src_custom/activated_effects/morphtronic_cameran.c` |
 | `activated_effects` | `Morphtronic Celfon` | `src_custom/activated_effects/morphtronic_celfon.c` |
@@ -633,7 +632,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Amazoness Spy` | `src_custom/activated_effects/amazoness_spy.c` |
 | `activated_effects` | `Amazoness Trainee` | `src_custom/activated_effects/amazoness_trainee.c` |
 | `activated_effects` | `Amazoness War Chief` | `src_custom/activated_effects/amazoness_war_chief.c` |
-| `activated_effects` | `Atlantean Attack Squad` | `src_custom/activated_effects/atlantean_attack_squad.c` |
 | `activated_effects` | `Atlantean Dragoons` | `src_custom/activated_effects/atlantean_dragoons.c` |
 | `activated_effects` | `Atlantean Heavy Infantry` | `src_custom/activated_effects/atlantean_heavy_infantry.c` |
 | `activated_effects` | `Beast King Barbaros` | `src_custom/activated_effects/beast_king_barbaros.c` |
@@ -641,7 +639,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `spell_effects` | `Forbidden Chalice` | `src_custom/spell_effects/forbidden_chalice.c` |
 | `spell_effects` | `Forbidden Dress` | `src_custom/spell_effects/forbidden_dress.c` |
 | `activated_effects` | `Clear Vice Dragon` | `src_custom/activated_effects/clear_vice_dragon.c` |
-| `activated_effects` | `Cybernetic Magician` | `src_custom/activated_effects/cybernetic_magician.c` |
 | `activated_effects` | `Diviner Of The Herald` | `src_custom/activated_effects/diviner_of_the_herald.c` |
 | `activated_effects` | `Elder Entity Norden` | `src_custom/activated_effects/elder_entity_norden.c` |
 | `activated_effects` | `Fog King` | `src_custom/activated_effects/fog_king.c` |
@@ -677,7 +674,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Majesty Hyperion` | `src_custom/activated_effects/majesty_hyperion.c` |
 | `activated_effects` | `Master Hyperion` | `src_custom/activated_effects/master_hyperion.c` |
 | `activated_effects` | `Necroface` | `src_custom/activated_effects/necroface.c` |
-| `spell_effects` | `Moray Of Greed` | `src_custom/spell_effects/moray_of_greed.c` |
 | `spell_effects` | `Oil` | `src_custom/spell_effects/oil.c` |
 | `spell_effects` | `One Day Of Peace` | `src_custom/spell_effects/one_day_of_peace.c` |
 | `spell_effects` | `Pot Of Extravagance` | `src_custom/spell_effects/pot_of_extravagance.c` |
@@ -724,7 +720,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `permanent_effects` | `Elemental HERO Absolute Zero` | `src_custom/permanent_effects/elemental_hero_absolute_zero.c` |
 | `battle_effects` | `Elemental HERO Core` | `src_custom/battle_effects/elemental_hero_core.c` |
 | `permanent_effects` | `Elemental HERO Core` | `src_custom/permanent_effects/elemental_hero_core.c` |
-| `permanent_effects` | `Elemental HERO Captain Gold` | `src_custom/permanent_effects/elemental_hero_captain_gold.c` |
 | `permanent_effects` | `Chimeratech Overdragon` | `src_custom/permanent_effects/chimeratech_overdragon.c` |
 | `activated_effects` | `Archlord Kristya` | `src_custom/activated_effects/archlord_kristya.c` |
 | `spell_effects` | `Monster Reborn` | `src_custom/spell_effects/monster_reborn.c` |

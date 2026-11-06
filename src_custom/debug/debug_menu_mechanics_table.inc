@@ -1059,3 +1059,33 @@
   MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF8BootUpAloneCtl, DUELIST_TRISTAN_092,
                            sShot_Title_INF8BootUpAloneCtl, NULL, NULL, CARD_NONE)
 /* INF8 END */
+
+
+/* INF9 BEGIN (layouts 490+) */
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF9AtlanteanYes, DUELIST_TRISTAN_092,
+                           sShot_Title_INF9AtlanteanYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF9AtlanteanCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_INF9AtlanteanCtl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF9BindYes, DUELIST_TRISTAN_092,
+                           sShot_Title_INF9BindYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF9BindCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_INF9BindCtl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF9CaptainHandYes, DUELIST_TRISTAN_092,
+                           sShot_Title_INF9CaptainHandYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF9CaptainHandCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_INF9CaptainHandCtl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF9CaptainFieldYes, DUELIST_TRISTAN_092,
+                           sShot_Title_INF9CaptainFieldYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF9CaptainFieldCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_INF9CaptainFieldCtl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF9CaptainSetCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_INF9CaptainSetCtl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF9CyberneticYes, DUELIST_TRISTAN_092,
+                           sShot_Title_INF9CyberneticYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF9CyberneticCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_INF9CyberneticCtl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF9MorayYes, DUELIST_TRISTAN_092,
+                           sShot_Title_INF9MorayYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF9MorayCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_INF9MorayCtl, NULL, NULL, CARD_NONE)
+/* INF9 END */

@@ -189,6 +189,8 @@ class TestRealManifestUnchanged(unittest.TestCase):
         self.assertEqual(dupes, {"BREAKER_THE_MAGICAL_WARRIOR", "NIGHTMARE_WHEEL", "NEEDLE_WALL", "BOTTOMLESS_SHIFTING_SAND",
                                  # INF7: Victoria (IGNITION plus the RULE grant) and Substitoad (IGNITION plus the RULE grant)
                                  "VICTORIA", "SUBSTITOAD",
+                                 # INF9: Captain Gold (HAND_IGNITION search plus the PERMANENT destroy) and Morphtronic Bind (flip plus RULE)
+                                 "ELEMENTAL_HERO_CAPTAIN_GOLD", "MORPHTRONIC_BIND",
                                  # INF8: Brave Neos (PERMANENT scan plus the ON_BATTLE_DESTROYS search)
                                  "ELEMENTAL_HERO_BRAVE_NEOS",
                                  # INF4: The A. Forces (ACTIVATE stays_on_field and the PERMANENT ATK scan)

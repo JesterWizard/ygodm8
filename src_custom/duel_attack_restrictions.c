@@ -9,7 +9,6 @@
 #include "level_limit_area_b.h"
 #include "effect_global_rules.h"
 #include "wall_of_revealing_light.h"
-#include "morphtronic_bind.h"
 #include "cannot_attack_this_turn.h"
 #include "destiny_hero_doom_lord.h"
 #include "morphtronic_magnen_bar.h"
@@ -142,9 +141,6 @@ u8 Duel_CanMonsterDeclareAttackWithCachedRestrictions(const struct DuelCard *zon
 
   if ((gDuelAttackRestrictionsActive & DUEL_ATTACK_RESTRICT_WALL_OF_REVEALING_LIGHT)
       && !WallOfRevealingLight_CanMonsterAttack(zone))
-    return FALSE;
-
-  if (MorphtronicBind_BlocksAttack(zone))
     return FALSE;
 
   return TRUE;

@@ -239,6 +239,9 @@ class TestLayouts(unittest.TestCase):
             # proofs, and the AI's Blue-Eyes Ultimate Dragon trio so the AI draw is quiet).
             "B1LanceYes", "B1LanceCtl", "B1MedYes", "B1MedCtl", "B1VipYes", "B1VipCtl", "B1AgsYes", "B1AgsCtl",
             "B1HydYes", "B1HydCtl",
+            # INF9 (layouts 494, 495, 501, 502): the Captain Gold Deck top (Skyscraper, or Dark Magician for the control) and the
+            # Moray Deck tops (Dark Magician, Kuriboh, Typhoon; Dark Magician, Typhoon, Blue-Eyes).
+            "INF9CaptainHandYes", "INF9CaptainHandCtl", "INF9MorayYes", "INF9MorayCtl",
         }
         text = _read(LAYOUTS_C)
         names = []

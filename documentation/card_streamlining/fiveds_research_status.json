@@ -604,10 +604,11 @@
     },
     {
       "cardId": "MORPHTRONIC_BIND",
-      "status": "BLOCKED",
+      "status": "CONVERTED",
       "verdict": "KEEP",
-      "missing": "GRANT_WHILE: a Trap's 'grant' rules take no 'while', so 'while you control a face-up Morphtronic' cannot gate the lock (grant covers face-up Level 4+ opponent monsters only).",
-      "suggested_text": "While you control a face-up Morphtronic monster, all Level 4 or higher monsters your opponent controls cannot attack or change their battle positions."
+      "missing": null,
+      "suggested_text": "While you control a face-up Morphtronic monster, all Level 4 or higher monsters your opponent controls cannot attack or change their battle positions.",
+      "batch": "INF9"
     },
     {
       "cardId": "MORPHTRONIC_BOARDEN",

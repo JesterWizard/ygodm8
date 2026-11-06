@@ -319,10 +319,11 @@
     },
     {
       "cardId": "ATLANTEAN_ATTACK_SQUAD",
-      "status": "BLOCKED",
+      "status": "CONVERTED",
       "verdict": "KEEP",
-      "missing": "CONTINUOUS_ATK_CONDITION: no 'while you control a face-up monster of type X' condition (while keys: field, position, opponent side). Also +800 is not a 500 stage (STAT_STEP_NOT_500).",
-      "suggested_text": "This card gains 800 ATK while you control a face-up Fish, Sea Serpent, or Aqua-Type monster other than this card."
+      "missing": null,
+      "suggested_text": "This card gains 800 ATK while you control a face-up Fish, Sea Serpent, or Aqua-Type monster other than this card.",
+      "batch": "INF9"
     },
     {
       "cardId": "ATLANTEAN_DRAGOONS",

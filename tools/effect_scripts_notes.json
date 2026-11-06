@@ -3312,6 +3312,44 @@
         "entry": "ACTIVATE",
         "note": "INF7: Equip only to Guardian Dreadscythe (SK_EQUIP stat_row). The ATK is the live count of monsters in both Graveyards, 500 each (the PERMANENT SCAN entry). The legacy also gave 1 stage of DEF per monster; the printed text says ATK only, so the DEF is dropped. guardian_dreadscythe.c no longer applies the static stage count."
       }
+    ],
+    "ATLANTEAN_ATTACK_SQUAD": [
+      {
+        "entry": "PERMANENT",
+        "note": "INF9: approved text (popup_1). SCAN +800 ATK on this card while the owner controls another face-up Fish, Sea Serpent or Aqua monster (while self_controls_monster, types). Legacy activated_effects/atlantean_attack_squad.c and its sDynamicZoneStats row removed. Proof: layouts 490 (800) and 491 (control 0)."
+      }
+    ],
+    "MORPHTRONIC_BIND": [
+      {
+        "entry": "TRAP_ON_OPP_TURN_START",
+        "note": "INF9: flip row (copy SET, stays_on_field) for the continuous Trap. The RULE row below holds the lock. Legacy trap_effects/morphtronic_bind.c removed."
+      },
+      {
+        "entry": "RULE",
+        "note": "INF9: approved text (popup_1). CANNOT_ATTACK and CANNOT_CHANGE_POSITION granted to the opponent's Level 4+ monsters while the owner controls a face-up Morphtronic (while self_controls_monster). Differences: a face-down Morphtronic no longer counts (text: face-up); the position lock is read by the player's menu only. Proof: layouts 492 (AI attack refused) and 493 (control, the Celfon is destroyed)."
+      }
+    ],
+    "ELEMENTAL_HERO_CAPTAIN_GOLD": [
+      {
+        "entry": "HAND_IGNITION",
+        "note": "INF9: approved text (popup_1). HAND_IGNITION opt false: SK_DISCARD_SELF, then SK_SEARCH SKYSCRAPER from the Deck. canActivate CanActivateELEMENTAL_HERO_CAPTAIN_GOLD: the player's turn and a Skyscraper in the Deck (both as the legacy hand path). Skyscraper active no longer blocks the discard (text). Proof: layouts 494 (search) and 495 (control, refused)."
+      },
+      {
+        "entry": "PERMANENT",
+        "note": "INF9: approved text (popup_2 'Destroy this card.' is not shown by the row). While field_not CUSTOM_SKYSCRAPER (gDuel.field), SK_DESTROY this card (face-up only). Proof: layouts 496 (destroyed), 497 (Skyscraper field, kept), 498 (face-down Defense, kept)."
+      }
+    ],
+    "CYBERNETIC_MAGICIAN": [
+      {
+        "entry": "IGNITION",
+        "note": "INF9: approved text (popup_1). Discard 1 (the hand menu) then set_to 2000 with pick, UNTIL_EOT, on a face-up monster of either side. The AI picks the highest final ATK of both sides (legacy AiPickTarget). Exact 2000 (the legacy 500-point stages gave 2200 from a 1700 base). Proof: layouts 499 (Dragon EOT delta -1000) and 500 (control)."
+      }
+    ],
+    "MORAY_OF_GREED": [
+      {
+        "entry": "ACTIVATE",
+        "note": "INF9: approved text (popup_1). SK_RETURN_TO_DECK zone HAND, who SELF, count 2, exact, pick, filter AQUA monsters (WATER), then SK_DRAW 3. The gate needs two WATER monsters in hand. The legacy spell_effects/moray_of_greed.c removed. Proof: layouts 501 (two returned, three drawn, Moray in the Graveyard) and 502 (control, refused)."
+      }
     ]
   }
 }
