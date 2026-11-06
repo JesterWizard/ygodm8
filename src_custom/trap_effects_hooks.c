@@ -131,8 +131,8 @@ static void ActivateTrapEffectVanillaBody(u16 lp)
   }
 }
 
-LYN_REPLACE_CHECK(ActivateTrapEffect);
-void ActivateTrapEffect__Replacement(u16 lp)
+/* INF23: the legacy Trap body with Duel_IsTrapEffectResolving set (Elemental HERO Wildheart). */
+static void ActivateTrapEffectResolveBody(u16 lp)
 {
   struct DuelCard *respondingZone;
 
@@ -263,4 +263,12 @@ void ActivateTrapEffect__Replacement(u16 lp)
 
   ActivateTrapEffectVanillaBody(lp);
   TryResolvePendingCyberSlashBounce();
+}
+
+LYN_REPLACE_CHECK(ActivateTrapEffect);
+void ActivateTrapEffect__Replacement(u16 lp)
+{
+  Duel_BeginTrapEffectResolve();
+  ActivateTrapEffectResolveBody(lp);
+  Duel_EndTrapEffectResolve();
 }

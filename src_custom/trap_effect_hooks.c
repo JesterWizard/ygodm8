@@ -24,6 +24,9 @@ static u8 OriginMonsterCanBeHarmfullyTargeted(void) {
     return FALSE;
   if (IsImmuneToTrapEffectsOnField(gTrapEffectData.originCardId, gTrapEffectData.originRow))
     return FALSE;
+  /* INF23 (Elemental HERO Wildheart): the zone flag IMMUNE_TO_TRAPS (no Trap resolution needed; the Trap window reads it). */
+  if (Duel_ZoneIsImmuneToTrapEffects(gTurnZones[gTrapEffectData.originRow][gTrapEffectData.originCol]))
+    return FALSE;
   return TRUE;
 }
 

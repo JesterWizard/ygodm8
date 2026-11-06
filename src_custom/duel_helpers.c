@@ -775,6 +775,10 @@ enum DuelActionResult Duel_DestroyZone(struct DuelCard *zone, u8 graveyardDuelis
   if (Duel_IsSpellEffectResolving() && Effect_ZoneHasRule(zone, EFFECT_RULE_CANNOT_BE_DESTROYED_BY_SPELLS))
     return DUEL_ACTION_NO_TARGET;
 
+  /* INF23 (Elemental HERO Wildheart): a Trap's destruction does not destroy the monster (the zone flag, read while a Trap resolves). */
+  if (Duel_TrapEffectBlockedOnZone(zone))
+    return DUEL_ACTION_NO_TARGET;
+
   if (ColosseumCage_TryPreventDestroyByCardEffect(zone)
       || GladiatorBeastsMedusaShield_PreventsDestroy(zone)
       || FieldBarrier_PreventsFieldSpellDestroy(zone)
@@ -3483,6 +3487,38 @@ void Duel_EndSpellEffectResolve(void)
 u8 Duel_IsSpellEffectResolving(void)
 {
   return gSpellEffectResolveDepth > 0;
+}
+
+/* INF23 (Elemental HERO Wildheart): depth of Trap resolution (ActivateTrapEffect, EffectRunPipeline for a TRAP kind).
+ * The byte lives in the RAM map (asm/ram_map_ewram.s), like the Spell and monster depths. */
+extern u8 gTrapEffectResolveDepth;
+
+void Duel_BeginTrapEffectResolve(void)
+{
+  gTrapEffectResolveDepth++;
+}
+
+void Duel_EndTrapEffectResolve(void)
+{
+  if (gTrapEffectResolveDepth > 0)
+    gTrapEffectResolveDepth--;
+}
+
+u8 Duel_IsTrapEffectResolving(void)
+{
+  return gTrapEffectResolveDepth > 0;
+}
+
+u8 Duel_ZoneIsImmuneToTrapEffects(const struct DuelCard *zone)
+{
+  if (zone == NULL || zone->id == CARD_NONE)
+    return FALSE;
+  return Effect_ZoneHasRule(zone, EFFECT_RULE_IMMUNE_TO_TRAPS);
+}
+
+u8 Duel_TrapEffectBlockedOnZone(const struct DuelCard *zone)
+{
+  return Duel_IsTrapEffectResolving() && Duel_ZoneIsImmuneToTrapEffects(zone);
 }
 
 void Duel_BeginMonsterEffectResolve(void)

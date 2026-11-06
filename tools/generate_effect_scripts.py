@@ -1150,7 +1150,9 @@ ZONE_RULE_NAMES = ("PIERCING", "CANNOT_ATTACK", "EXTRA_ATTACK", "DIRECT_ATTACK",
                    "ATTACK_ONLY_IF_ALONE", "EXTRA_ATTACK_MONSTERS_ONLY",
                    "CANNOT_BE_ATTACKED", "MUST_BE_ATTACKED", "IMMUNE_TO_SPELLS", "IMMUNE_TO_OPP_SPELLS",
                    # INF16 (Evil HERO Infernal Sniper): a zone flag, read by Duel_DestroyZone while a Spell resolves (effect.h bit 41).
-                   "CANNOT_BE_DESTROYED_BY_SPELLS")
+                   "CANNOT_BE_DESTROYED_BY_SPELLS",
+                   # INF23 (Elemental HERO Wildheart): a zone flag, read while a Trap resolves (effect.h bit 42).
+                   "IMMUNE_TO_TRAPS")
 # PG12 self-only zone flags: read by battle code on the monster's own zone. They take no grant or bind (the value is per card).
 # PG33 Cat's Ear Tribe: self only too (no grant, no bind); the battle reads it in effect_opp_battler_atk.c.
 SELF_ONLY_RULE_NAMES = ("BATTLE_IMMUNE_VS_ATK_MIN", "DOUBLE_DIRECT_BATTLE_DAMAGE", "BATTLE_DAMAGE_AS_EFFECT",

@@ -1421,3 +1421,10 @@
   MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF21bSumAiCtl, DUELIST_TRISTAN_092,
                            sShot_Title_INF21bSumAiCtl, NULL, NULL, CARD_NONE)
 /* INF21B END */
+
+/* INF23 BEGIN (layouts 649+) */
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF23WhMfYes, DUELIST_TRISTAN_092,
+                           sShot_Title_INF23WhMfYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF23WhMfCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_INF23WhMfCtl, NULL, NULL, CARD_NONE)
+/* INF23 END */

@@ -189,6 +189,9 @@ class TestGeneratedTables(unittest.TestCase):
             if name == "CANNOT_BE_DESTROYED_BY_SPELLS":  # INF16: bit 41, a #define as well
                 self.assertIn("#define EFFECT_RULE_CANNOT_BE_DESTROYED_BY_SPELLS ((u64)1 << 41)", header)
                 continue
+            if name == "IMMUNE_TO_TRAPS":  # INF23: bit 42, a #define as well
+                self.assertIn("#define EFFECT_RULE_IMMUNE_TO_TRAPS ((u64)1 << 42)", header)
+                continue
             self.assertIn(f"EFFECT_RULE_{name} = 1 << ", header)
         assert_in_order(GEN.RULE_FLAG_NAMES, ["NO_TRAPS", "NO_SPELLS"])
 

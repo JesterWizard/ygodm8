@@ -134,6 +134,10 @@ enum EffectRule {
 /* INF16 Evil HERO Infernal Sniper: zone flag (self, bind or grant), read while face-up (Effect_ZoneHasRule). While a Spell card is
  * resolving, Duel_DestroyZone refuses to destroy the monster. Only the destruction: targeting and other sends are not affected. */
 #define EFFECT_RULE_CANNOT_BE_DESTROYED_BY_SPELLS ((u64)1 << 41)
+/* INF23 Elemental HERO Wildheart: zone flag (self, bind or grant), read while face-up (Effect_ZoneHasRule). While a Trap card is
+ * resolving (Duel_IsTrapEffectResolving), the monster is not a legal Trap target, Duel_DestroyZone and the skeleton destroy, return
+ * and banish refuse it, and the Trap window does not target it (trap_effect_hooks.c). The approved text: unaffected by Trap effects. */
+#define EFFECT_RULE_IMMUNE_TO_TRAPS ((u64)1 << 42)
 
 /* "while" conditions (manifest "while" key, any scripts entry). sEffectWhileConds (generated, effect_registry.inc) holds
  * one struct EffectWhileCond per distinct condition; index 0 is EFFECT_WHILE_ALWAYS. Evaluated by Effect_WhileHolds.

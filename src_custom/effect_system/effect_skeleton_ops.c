@@ -324,6 +324,9 @@ static u8 SlotMatches(u16 cardId, const struct DuelCard *zone, u8 filter,
   if ((flags & SK_FLAG_SPELL_TARGETABLE) && zone != NULL
       && !Duel_SpellMayTargetMonsterZone((struct DuelCard *)zone))
     return FALSE;
+  /* INF23 (Elemental HERO Wildheart): a Trap run does not pick or count a monster unaffected by Trap effects. */
+  if (Duel_TrapEffectBlockedOnZone(zone))
+    return FALSE;
   if (flags & SK_FLAG_SUMMONABLE) {
     if (GetTypeGroup(cardId) != TYPE_GROUP_MONSTER)
       return FALSE;
@@ -459,6 +462,10 @@ static enum DuelActionResult ActOnFieldZoneNoting(u8 act, u8 turnDuelist, struct
       NotePriorMoved(run, turnDuelist);
     return result;
   }
+
+  /* INF23 (Elemental HERO Wildheart): a Trap cannot destroy, return or banish (or send) the monster unaffected by Trap effects. */
+  if (Duel_TrapEffectBlockedOnZone(zone))
+    return DUEL_ACTION_NO_TARGET;
 
   EffectLastCard_Set(&snap, zone->id, FixedOf(turnDuelist));
   result = ActOnFieldZone(act, turnDuelist, zone);

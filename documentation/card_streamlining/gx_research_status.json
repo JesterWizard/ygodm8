@@ -75,10 +75,12 @@
     },
     {
       "cardId": "ELEMENTAL_HERO_WILDHEART",
-      "status": "BLOCKED",
+      "status": "CONVERTED",
       "verdict": "KEEP",
-      "missing": "TRAP_IMMUNITY: no RULE flag makes a monster unaffected by Trap cards; the working immunity is a hard-coded card list in card_passives/tyrant_dragon.c.",
-      "suggested_text": "This card is unaffected by Trap Card effects."
+      "missing": null,
+      "suggested_text": "This card is unaffected by Trap Card effects.",
+      "batch": "INF23",
+      "inf23_reason": "CONVERTED (INF23, item 1): zone RULE IMMUNE_TO_TRAPS (bit 42). Readers: Duel_DestroyZone, the skeleton candidate gate and the skeleton act, while a Trap resolves (Duel_IsTrapEffectResolving); the Trap window origin check (zone flag). The legacy entry in card_passives/tyrant_dragon.c is removed. Proofs: layouts 649 and 650 (inf23_649, inf23_650). Not proven: the AI Trap decision on a Wildheart target (see documentation/effect-data-system.md INF23)."
     },
     {
       "cardId": "ELEMENTAL_HERO_BLADEDGE",

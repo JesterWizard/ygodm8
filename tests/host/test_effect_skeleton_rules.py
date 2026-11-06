@@ -49,7 +49,8 @@ DEFINE_FLAGS = ("MUST_ATTACK", "NO_BATTLE_DAMAGE_TO_CONTROLLER", "OPP_MONSTER_CA
                 "NO_ARCHFIEND_UPKEEP",  # PG44: bit 38, a #define
                 "ATTACK_LOCKS_OPP_SPELL_TRAP",  # B1: bit 39, a #define (Ancient Gear Soldier)
                 "SS_BLOCK_ATK_MAX",  # INF16: bit 40, a #define (Power Filter, global with an ATK param)
-                "CANNOT_BE_DESTROYED_BY_SPELLS")  # INF16: bit 41, a #define (Evil HERO Infernal Sniper, a zone flag)
+                "CANNOT_BE_DESTROYED_BY_SPELLS",  # INF16: bit 41, a #define (Evil HERO Infernal Sniper, a zone flag)
+                "IMMUNE_TO_TRAPS")  # INF23: bit 42, a #define (Elemental HERO Wildheart, a zone flag)
 
 
 def _load_generator():

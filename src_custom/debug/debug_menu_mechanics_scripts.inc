@@ -823,3 +823,8 @@ static const u8 sShot_Title_INF21bShadPlAiHandYes[] APPEND_RODATA = "INF21b Shad
 static const u8 sShot_Title_INF21bSumAiYes[] APPEND_RODATA = "INF21b Summoner of Illusions flipped by the AI attack (layout 647)";
 static const u8 sShot_Title_INF21bSumAiCtl[] APPEND_RODATA = "INF21b Summoner of Illusions control, no tribute (layout 648)";
 /* INF21B END */
+
+/* INF23 BEGIN (layouts 649+) */
+static const u8 sShot_Title_INF23WhMfYes[] APPEND_RODATA = "INF23 Wildheart vs Mirror Force (layout 649)";
+static const u8 sShot_Title_INF23WhMfCtl[] APPEND_RODATA = "INF23 Mirror Force, Kuriboh in the Wildheart cell (layout 650)";
+/* INF23 END */

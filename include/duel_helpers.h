@@ -262,6 +262,14 @@ u16 Duel_BanishGraveyardTopTurn(u8 turnDuelist);
 void Duel_BeginSpellEffectResolve(void);
 void Duel_EndSpellEffectResolve(void);
 u8 Duel_IsSpellEffectResolving(void);
+/* INF23 (Elemental HERO Wildheart): a Trap card is resolving (ActivateTrapEffect and the Trap skeleton run). */
+void Duel_BeginTrapEffectResolve(void);
+void Duel_EndTrapEffectResolve(void);
+u8 Duel_IsTrapEffectResolving(void);
+/* INF23: TRUE when zone is a face-up monster with EFFECT_RULE_IMMUNE_TO_TRAPS (the zone flag only; no Trap resolution needed). */
+u8 Duel_ZoneIsImmuneToTrapEffects(const struct DuelCard *zone);
+/* INF23: TRUE when a Trap that is resolving may not destroy, return or banish zone (the flag with a Trap resolving). */
+u8 Duel_TrapEffectBlockedOnZone(const struct DuelCard *zone);
 void Duel_BeginMonsterEffectResolve(void);
 void Duel_EndMonsterEffectResolve(void);
 u8 Duel_IsMonsterEffectResolving(void);

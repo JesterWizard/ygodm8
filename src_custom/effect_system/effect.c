@@ -799,7 +799,7 @@ static u8 EffectOptionalAccepts(const struct Effect *e, struct EffectCtx *ctx)
   return EffectOptional_AiAccepts(ScriptForCtx(ctx), controllerFixed);
 }
 
-static enum DuelActionResult EffectRunPipeline(const struct Effect *e, struct EffectCtx *ctx)
+static enum DuelActionResult EffectRunPipelineBody(const struct Effect *e, struct EffectCtx *ctx)
 {
   enum DuelActionResult result;
   u8 onceFixed = DUEL_PLAYER;
@@ -836,6 +836,19 @@ static enum DuelActionResult EffectRunPipeline(const struct Effect *e, struct Ef
   if ((e->flags & EFFECT_FLAG_ONCE_PER_DUEL) && result == DUEL_ACTION_OK)
     EffectOncePerDuel_MarkUsed(EffectOptKey(e), onceFixed);
 
+  return result;
+}
+
+/* INF23 (Elemental HERO Wildheart): a Trap row runs (gate, cost, target, operation) with Duel_IsTrapEffectResolving set. */
+static enum DuelActionResult EffectRunPipeline(const struct Effect *e, struct EffectCtx *ctx)
+{
+  enum DuelActionResult result;
+
+  if (ctx->kind != EFFECT_KIND_TRAP)
+    return EffectRunPipelineBody(e, ctx);
+  Duel_BeginTrapEffectResolve();
+  result = EffectRunPipelineBody(e, ctx);
+  Duel_EndTrapEffectResolve();
   return result;
 }
 

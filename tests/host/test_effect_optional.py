@@ -135,7 +135,8 @@ class OptionalFlagAndPipelineTests(unittest.TestCase):
 
     def test_pipeline_checks_the_flag_before_the_cost(self):
         text = _read(EFFECT_C)
-        body = _function_body(text, "static enum DuelActionResult EffectRunPipeline(")
+        # INF23: EffectRunPipeline is the TRAP-resolve wrapper; the gate, cost and target order is in EffectRunPipelineBody.
+        body = _function_body(text, "static enum DuelActionResult EffectRunPipelineBody(")
         self.assertIn("EffectOptionalAccepts(e, ctx)", body)
         self.assertLess(body.index("EffectOptionalAccepts(e, ctx)"), body.index("e->cost(ctx)"))
         self.assertIn("return DUEL_ACTION_NO_TARGET", body)

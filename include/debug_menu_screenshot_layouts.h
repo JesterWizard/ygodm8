@@ -790,3 +790,8 @@ extern const struct TimedDuelLayout sScreenshotLayout_INF21bShadPlAiHandYes;
 extern const struct TimedDuelLayout sScreenshotLayout_INF21bSumAiYes;
 extern const struct TimedDuelLayout sScreenshotLayout_INF21bSumAiCtl;
 /* INF21B END */
+
+/* INF23 BEGIN (layouts 649+) */
+extern const struct TimedDuelLayout sScreenshotLayout_INF23WhMfYes;
+extern const struct TimedDuelLayout sScreenshotLayout_INF23WhMfCtl;
+/* INF23 END */

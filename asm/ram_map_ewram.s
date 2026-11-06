@@ -646,6 +646,8 @@ _kernel_malloc_ewram gFaceUpBackrowCacheDepth, 1
 @ duel_helpers.c: spell and monster effect resolve depth counters (1 byte each).
 _kernel_malloc_ewram gSpellEffectResolveDepth, 1
 _kernel_malloc_ewram gMonsterEffectResolveDepth, 1
+@ INF23 (Elemental HERO Wildheart): Trap effect resolve depth (duel_helpers.c, 1 byte). Transient like the Spell and monster depths; not backed up.
+_kernel_malloc_ewram gTrapEffectResolveDepth, 1
 @ ai_spell_hooks.c: spell effect id of the card the AI is scoring (1 byte, scratch).
 _kernel_malloc_ewram gAiScoringSpellEffect, 1
 @ battle_effects/gladiator_beast_battled.c: TRUE while the battle phase is active (1 byte). AI backup.

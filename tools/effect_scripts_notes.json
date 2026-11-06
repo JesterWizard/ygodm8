@@ -3459,6 +3459,12 @@
         "note": "INF16: manual Trap (TRAP_MANUAL_ACTIVATE, own turn only). SK_DESTROY the face-up Amazoness monsters you control (count ALL), then SK_SPECIAL_SUMMON from the Graveyard up to the destroyed count (count PRIOR), Defense, level 4 or lower. The PRIOR summon passes the gate; the run summons what it can. Automatic (no menu), as the legacy."
       }
     ],
+    "ELEMENTAL_HERO_WILDHEART": [
+      {
+        "entry": "RULE",
+        "note": "INF23: zone flag IMMUNE_TO_TRAPS (bit 42). The approved text: unaffected by Trap effects. While a Trap resolves (Duel_IsTrapEffectResolving) Duel_DestroyZone, the skeleton destroy / return / banish and the Trap candidate gate refuse the monster; the Trap window does not target it (IsImmuneToTrapEffectsOnField replaced by the zone flag in trap_effect_hooks.c). Face-up only (Effect_ZoneHasRule)."
+      }
+    ],
     "EVIL_HERO_INFERNAL_SNIPER": [
       {
         "entry": "RULE",
