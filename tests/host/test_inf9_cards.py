@@ -168,7 +168,7 @@ class BlockC(unittest.TestCase):
         text = OPS_C.read_text(encoding="utf-8")
         self.assertIn("static enum DuelActionResult ReturnHandToDeckPickSelf(", text)
         self.assertIn("if (step->a0 == EFFECT_WHO_SELF && step->a1 == EFFECT_ZONE_HAND)", text)
-        self.assertIn("if (plain.s0 == EFFECT_STEP_EXACT)\n      return CountHandGateTargets(plain.a0, plain.filter, run, SK_FLAG_SKIP_GODS) >= plain.a2;",
+        self.assertIn("if (plain.s0 == EFFECT_STEP_EXACT)\n      return CountHandGateTargets(plain.a0, plain.filter, run, SK_FLAG_SKIP_GODS) + HandAddCredit(&plain, handAdded) >= plain.a2;",
                       text)
 
     def test_generator_exact_return_and_self_pick(self):

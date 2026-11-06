@@ -850,6 +850,12 @@ u8 EffectSkeleton_StepHasTargetAfter(const struct EffectScriptStep *step, const 
  * Graveyard add into a full hand still has a slot. Only SK_ADD_FROM_GY (non-exact) reads it. */
 u8 EffectSkeleton_StepHasTargetAfterHand(const struct EffectScriptStep *step, const struct EffectRunCtx *run,
                                          u8 monsterZoneFreed, u8 handFreed);
+/* INF22 (Shaddoll Beast): as above, with handAdded: the cards an earlier SK_DRAW / SK_SEARCH / SK_ADD_FROM_GY of the entry put in
+ * the controller's hand (EffectSkeleton_StepHandAddCount), credited to a later unfiltered SELF hand gate (SK_DISCARD, SK_RETURN_TO_DECK). */
+u8 EffectSkeleton_StepHasTargetAfterHands(const struct EffectScriptStep *step, const struct EffectRunCtx *run,
+                                          u8 monsterZoneFreed, u8 handFreed, u8 handAdded);
+/* INF22: the controller's hand cards an entry step adds (SK_DRAW who SELF, SK_SEARCH, SK_ADD_FROM_GY); 0 for every other step. Counts only. */
+u8 EffectSkeleton_StepHandAddCount(const struct EffectScriptStep *step);
 /* INF14: TRUE if the step sends a card from the controller's hand to the GY (SK_DISCARD, SK_DISCARD_SELF). Counts only. */
 u8 EffectSkeleton_StepFreesHand(const struct EffectScriptStep *step);
 /* TRUE if the step would free a monster zone of the controller: SK_SEND_SELF_TO_GY of the owning card on the field in that

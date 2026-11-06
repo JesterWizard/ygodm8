@@ -5683,8 +5683,45 @@ u8 EffectSkeleton_StepHasTargetAfter(const struct EffectScriptStep *step, const 
   return EffectSkeleton_StepHasTargetAfterHand(step, run, monsterZoneFreed, FALSE);
 }
 
+u8 EffectSkeleton_StepHandAddCount(const struct EffectScriptStep *step)
+{
+  if (step == NULL)
+    return 0;
+  switch (step->op) {
+  case EFFECT_SCRIPT_SK_DRAW:
+    /* only the controller's own draw adds to the controller's hand; an ALL or PRIOR count is not known at gate time */
+    if (step->a0 != EFFECT_WHO_SELF || step->a2 == EFFECT_COUNT_ALL || step->a2 == EFFECT_COUNT_PRIOR)
+      return 0;
+    return step->a2;
+  case EFFECT_SCRIPT_SK_SEARCH:
+  case EFFECT_SCRIPT_SK_ADD_FROM_GY:
+    /* both add to the controller's hand; a count of 1..4 is the cards added (ALL and PRIOR are not known at gate time) */
+    if (step->a2 == 0 || step->a2 > 4)
+      return 0;
+    return step->a2;
+  default:
+    return 0;
+  }
+}
+
+/* INF22 (Shaddoll Beast): the cards an earlier SK_DRAW / SK_SEARCH / SK_ADD_FROM_GY of the entry put in the controller's hand
+ * count as hand cards for a later SELF hand gate. Only a gate with no filter is credited: the added cards are not known at
+ * gate time, so a filtered gate cannot tell whether they match. */
+static u16 HandAddCredit(const struct EffectScriptStep *plain, u8 handAdded)
+{
+  if (handAdded == 0 || plain->a0 != EFFECT_WHO_SELF || plain->filter != 0)
+    return 0;
+  return handAdded;
+}
+
 u8 EffectSkeleton_StepHasTargetAfterHand(const struct EffectScriptStep *step, const struct EffectRunCtx *run,
                                          u8 monsterZoneFreed, u8 handFreed)
+{
+  return EffectSkeleton_StepHasTargetAfterHands(step, run, monsterZoneFreed, handFreed, 0);
+}
+
+u8 EffectSkeleton_StepHasTargetAfterHands(const struct EffectScriptStep *step, const struct EffectRunCtx *run,
+                                          u8 monsterZoneFreed, u8 handFreed, u8 handAdded)
 {
   struct EffectScriptStep plain;
   u8 controller;
@@ -5752,8 +5789,8 @@ u8 EffectSkeleton_StepHasTargetAfterHand(const struct EffectScriptStep *step, co
       return TRUE;
     /* INF9 (Moray of Greed, exact): the gate needs count matches in the hand (the cost is all or nothing). */
     if (plain.s0 == EFFECT_STEP_EXACT)
-      return CountHandGateTargets(plain.a0, plain.filter, run, SK_FLAG_SKIP_GODS) >= plain.a2;
-    return CountHandGateTargets(plain.a0, plain.filter, run, SK_FLAG_SKIP_GODS) > 0;
+      return CountHandGateTargets(plain.a0, plain.filter, run, SK_FLAG_SKIP_GODS) + HandAddCredit(&plain, handAdded) >= plain.a2;
+    return CountHandGateTargets(plain.a0, plain.filter, run, SK_FLAG_SKIP_GODS) + HandAddCredit(&plain, handAdded) > 0;
   case EFFECT_SCRIPT_SK_BANISH:
     if (plain.a0 > EFFECT_WHO_BOTH)
       return FALSE;
@@ -5863,13 +5900,14 @@ u8 EffectSkeleton_StepHasTargetAfterHand(const struct EffectScriptStep *step, co
       if (plain.a2 == EFFECT_COUNT_EVENT)
         return CountHandGateTargets(plain.a0, 0, run, 0) > 0;
       /* PG37: a picked SELF discard counts the hand cards its filter matches (the candidates of DiscardPick). */
-      return CountHandGateTargets(plain.a0, plain.a0 == EFFECT_WHO_SELF ? plain.filter : 0, run, 0) >= plain.a2;
+      return CountHandGateTargets(plain.a0, plain.a0 == EFFECT_WHO_SELF ? plain.filter : 0, run, 0)
+          + HandAddCredit(&plain, handAdded) >= plain.a2;
     }
     if (plain.a0 > EFFECT_WHO_BOTH)
       return FALSE;
     if (plain.s0 == EFFECT_STEP_EXACT)
-      return CountHandGateTargets(plain.a0, plain.filter, run, 0) >= plain.a2;
-    return CountHandGateTargets(plain.a0, plain.filter, run, 0) > 0;
+      return CountHandGateTargets(plain.a0, plain.filter, run, 0) + HandAddCredit(&plain, handAdded) >= plain.a2;
+    return CountHandGateTargets(plain.a0, plain.filter, run, 0) + HandAddCredit(&plain, handAdded) > 0;
   case EFFECT_SCRIPT_SK_TRIBUTE:
     /* NO_TRIBUTES (Mask of Restrict): no tribute cost can be paid, so the gate refuses before anything is sent. */
     if (Effect_GlobalRuleActive(EFFECT_RULE_NO_TRIBUTES))

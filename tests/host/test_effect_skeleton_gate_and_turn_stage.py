@@ -129,12 +129,12 @@ class TestTargetGateWiring(unittest.TestCase):
 
     def test_gate_tracks_the_zone_freed_by_a_send_to_gy(self):
         body = _function_body(_read(TRIGGERS_C), "u8 EffectCond_SkeletonGate(struct EffectCtx *ctx)")
-        self.assertIn("EffectSkeleton_StepHasTargetAfterHand(&script->steps[i], &run, monsterZoneFreed, handFreed)", body)  # INF14 revision
+        self.assertIn("EffectSkeleton_StepHasTargetAfterHands(&script->steps[i], &run, monsterZoneFreed, handFreed, handAdded)", body)  # INF14 revision
         self.assertIn("EffectSkeleton_StepFreesMonsterZone(&script->steps[i], &run)", body)
 
     def test_special_summon_gate_accepts_a_freed_zone(self):
         ops = _read(OPS_C)
-        body = _function_body(ops, "u8 EffectSkeleton_StepHasTargetAfterHand(")
+        body = _function_body(ops, "u8 EffectSkeleton_StepHasTargetAfterHands(")
         self.assertIn("if (!(monsterZoneFreed && summonTurn == controller)", body)  # S5a: the freed row is the controller's own
         self.assertIn("EffectSkeleton_StepHasTarget(const struct EffectScriptStep *step, const struct EffectRunCtx *run)",
                       ops)
@@ -151,7 +151,7 @@ class TestTargetGateWiring(unittest.TestCase):
                       helper)
         self.assertIn("u16 want = step->a2 == 0 ? 1 : step->a2;", helper)
         self.assertIn("if (!(monsterZoneFreed && summonTurn == controller)", _function_body(
-            ops, "u8 EffectSkeleton_StepHasTargetAfterHand("))
+            ops, "u8 EffectSkeleton_StepHasTargetAfterHands("))
 
     def test_flag_is_declared_in_the_header(self):
         self.assertIn("EFFECT_FLAG_FIRES_WITHOUT_TARGET = 1 << 4", _read(EFFECT_H))

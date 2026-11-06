@@ -344,6 +344,7 @@ u8 EffectScript_RunAsCancellable(const struct EffectScript *script, const struct
   u8 skipFrom = 0; /* the steps in [skipFrom, skipTo) are the branch the coin did not land on */
   u8 skipTo = 0;
   u8 priorOk = FALSE; /* PG36: the previous step ran and returned DUEL_ACTION_OK (SK_CHANGE_LP "if_prior") */
+  u8 handAdded = 0; /* INF22: the hand cards the steps run so far added (SK_DRAW / SK_SEARCH / SK_ADD_FROM_GY) */
 
   if (outCancelled != NULL)
     *outCancelled = FALSE;
@@ -405,7 +406,8 @@ u8 EffectScript_RunAsCancellable(const struct EffectScript *script, const struct
     }
     /* PG29: an optional step ("optional_step") runs only when it has a target and the controller says yes. */
     if (EffectStep_IsOptional(&script->steps[i])
-        && (!EffectSkeleton_StepHasTarget(&script->steps[i], run) || !EffectOptionalStep_AcceptsStep(&script->steps[i], run)))
+        && (!EffectSkeleton_StepHasTargetAfterHands(&script->steps[i], run, FALSE, FALSE, handAdded)
+            || !EffectOptionalStep_AcceptsStep(&script->steps[i], run)))
       continue;
 
     /* PG36 "if_prior": an LP step that runs only when the step before it affected a card. */
@@ -417,6 +419,8 @@ u8 EffectScript_RunAsCancellable(const struct EffectScript *script, const struct
 
     result = RunStep(script, &script->steps[i], run);
     priorOk = (u8)(result == DUEL_ACTION_OK);
+    if (result == DUEL_ACTION_OK)
+      handAdded = (u8)(handAdded + EffectSkeleton_StepHandAddCount(&script->steps[i]));
     if (result == DUEL_ACTION_CANCELLED) {
       /* A cancelled pick on an activated (IGNITION) effect stops it: the rest does not run, nothing is
        * marked and afterSteps is skipped. Every other kind keeps the old path (the step counts as no target). */

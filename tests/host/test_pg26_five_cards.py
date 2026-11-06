@@ -158,7 +158,7 @@ class HandGateSourceTests(unittest.TestCase):
         self.assertIn("CountHandGateTargets(plain.a0, plain.filter, run, SK_FLAG_SKIP_GODS)", banish)
         discard = ops[ops.index("  case EFFECT_SCRIPT_SK_DISCARD:\n    /* \"all\" (PG20)"):]
         discard = discard[:discard.index("case EFFECT_SCRIPT_SK_TRIBUTE:")]
-        self.assertIn("CountHandGateTargets(plain.a0, plain.filter, run, 0) > 0", discard)
+        self.assertIn("CountHandGateTargets(plain.a0, plain.filter, run, 0) + HandAddCredit(&plain, handAdded) > 0", discard)
         self.assertNotIn("CountTargetsForWho(&plain, run, EFFECT_ZONE_HAND, 0)", discard)
 
     def test_the_source_is_not_counted_in_the_hand_so_a_lone_card_of_sanctity_is_refused(self):

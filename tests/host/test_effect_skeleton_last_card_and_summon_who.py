@@ -319,7 +319,7 @@ class CSourceTests(unittest.TestCase):
     def test_gate_passes_last_card_amounts(self):
         ops = _read(OPS_C)
         # SK_CHANGE_LP falls through to the default: TRUE (its value is known only at resolve time).
-        gate = ops[ops.index("u8 EffectSkeleton_StepHasTargetAfterHand("):]
+        gate = ops[ops.index("u8 EffectSkeleton_StepHasTargetAfterHands("):]
         gate = gate[:gate.index("\n}\n")]
         self.assertIn("  default:\n    return TRUE;", gate)
         self.assertNotIn("case EFFECT_SCRIPT_SK_CHANGE_LP:", gate)

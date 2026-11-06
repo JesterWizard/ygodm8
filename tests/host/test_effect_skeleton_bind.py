@@ -441,7 +441,7 @@ class TestWiringAtCallSites(unittest.TestCase):
 
 class TestSkeletonOpSource(unittest.TestCase):
     def test_bind_step_target_check_exists(self):
-        body = _function_body(_read(OPS_C), "u8 EffectSkeleton_StepHasTargetAfterHand(")
+        body = _function_body(_read(OPS_C), "u8 EffectSkeleton_StepHasTargetAfterHands(")
         self.assertIn("case EFFECT_SCRIPT_SK_BIND:", body)
 
     def test_bind_routes_through_the_pick_and_auto_pick_machinery(self):
