@@ -774,3 +774,19 @@ extern const struct TimedDuelLayout sScreenshotLayout_INF20WingPierceCtl;
 extern const struct TimedDuelLayout sScreenshotLayout_INF20WingBurnYes;
 extern const struct TimedDuelLayout sScreenshotLayout_INF20WingBurnCtl;
 /* INF20 END */
+
+/* INF21B BEGIN (layouts 636+) */
+extern const struct TimedDuelLayout sScreenshotLayout_INF21bKoalaAiYes;
+extern const struct TimedDuelLayout sScreenshotLayout_INF21bKoalaAiCtl;
+extern const struct TimedDuelLayout sScreenshotLayout_INF21bKoalaPlYes;
+extern const struct TimedDuelLayout sScreenshotLayout_INF21bKoalaPlCtl;
+extern const struct TimedDuelLayout sScreenshotLayout_INF21bKoalaAiNoHand;
+extern const struct TimedDuelLayout sScreenshotLayout_INF21bShadAiYes;
+extern const struct TimedDuelLayout sScreenshotLayout_INF21bShadAiCtl;
+extern const struct TimedDuelLayout sScreenshotLayout_INF21bShadPlYes;
+extern const struct TimedDuelLayout sScreenshotLayout_INF21bShadAiHandYes;
+extern const struct TimedDuelLayout sScreenshotLayout_INF21bShadPlHandYes;
+extern const struct TimedDuelLayout sScreenshotLayout_INF21bShadPlAiHandYes;
+extern const struct TimedDuelLayout sScreenshotLayout_INF21bSumAiYes;
+extern const struct TimedDuelLayout sScreenshotLayout_INF21bSumAiCtl;
+/* INF21B END */

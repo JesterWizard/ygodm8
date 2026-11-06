@@ -1289,10 +1289,11 @@
       "cardId": "SUMMONER_OF_ILLUSIONS",
       "status": "DEFERRED",
       "verdict": "ADD_EFFECT",
-      "missing": "EXTRA_DECK_SUMMON: SK_SPECIAL_SUMMON has no Extra Deck source (it takes HAND, DECK or GRAVEYARD). The End Phase destroy of that Fusion needs a target to record.",
+      "missing": "Tribute 1 OTHER monster (exclude_self is supported) and the Extra Deck Fusion (SK_SPECIAL_SUMMON EXTRA_DECK and SK_DESTROY_AT_END_PHASE LAST_CARD exist since INF20). Blocker (INF21b): a Set Summoner (TD_SET_DEF) attacked by the AI Kuriboh on the AI turn left the field with no LP change and no ON_FLIP result (layouts 647 and 648; with no row the card has no effect, so the removal is not from a row). Not proven; see documentation/effect-data-system.md INF21b.",
       "suggested_text": "FLIP: Tribute 1 other monster, and if you do, Special Summon 1 Fusion Monster from your Extra Deck, but destroy it during the End Phase of this turn.",
-      "batch": "INF7",
-      "deferred_reason": "INF7: ON_FLIP row not added. Layout 471 (FLIP by the AI attack) tributed Dark Magician, but no Fusion was seen and the AI Skull left the field; the End Phase destroy is unverified. No legacy exists; no row written. Retry."
+      "batch": "INF21b",
+      "deferred_reason": "INF7: ON_FLIP row not added. Layout 471 (FLIP by the AI attack) tributed Dark Magician, but no Fusion was seen and the AI Skull left the field; the End Phase destroy is unverified. No legacy exists; no row written. Retry. INF21b: still deferred (see inf21b_reason).",
+      "inf21b_reason": "DEFERRED (INF21b, no row, no legacy): the FLIP path was not proven. Layout 647 (AI Kuriboh attacks your Set Summoner, Dark Magician as the tribute): the Summoner leaves the field without LP change and no Fusion appears; control 648 (no Dark Magician) gives the same removal. Owner-controller checks pass for other ON_FLIP rows (Des Koala, Shaddoll Beast), so the controller is not the cause. Retry after the removal is explained."
     },
     {
       "cardId": "THE_A_FORCES",

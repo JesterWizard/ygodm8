@@ -262,7 +262,7 @@ class Layouts(unittest.TestCase):
             self.assertIn(f"sShot_Title_{name}", titles, name)
             self.assertIn(f"extern const struct TimedDuelLayout sScreenshotLayout_{name};", header, name)
             self.assertIn(f"const struct TimedDuelLayout sScreenshotLayout_{name} APPEND_RODATA", c_file, name)
-        self.assertEqual(table.count("MECHANICS_TUTORIAL_ENTRY("), 635)  # INF18 appends 581 to 596 (Zeradias, Harpie Queen, King of the Swamp, Tyranno Infinity, Ancient Gear, Flare Scarab)  # INF16 appends 553 to 564
+        self.assertEqual(table.count("MECHANICS_TUTORIAL_ENTRY("), 648)  # INF21b appends 13 (636 to 648)  # INF18 appends 581 to 596 (Zeradias, Harpie Queen, King of the Swamp, Tyranno Infinity, Ancient Gear, Flare Scarab)  # INF16 appends 553 to 564
 
 
 class Docs(unittest.TestCase):

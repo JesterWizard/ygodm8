@@ -2416,3 +2416,37 @@ Status: **four conversions**, each proven in the emulator with a control. Layout
 - Inferno Wing: the Dark Fusion summon restriction is not built (neither the legacy nor the row). The burn is not conditional on the monster reaching the Graveyard (a battle-destroyed monster does).
 - The attribute rule seen in layout 631 (a FIEND/SHADOW attacker destroyed with no damage by a LIGHT defender) is the vanilla rule; the proofs avoid LIGHT and SHADOW pairs where it would confuse the result.
 - The Instant Fusion lock is a turn-counted monster lock for the AI attack priority (`EffectBind_HasMonsterTurnLock` counts it).
+
+## INF21b (the ON_FLIP controller check: no bug found; Summoner of Illusions DEFERRED; no conversions)
+
+Status: **no conversion and no engine change.** The INF21 hypothesis (an ON_FLIP run from a battle flip takes the turn player as its controller) is **not real** for the cases tested: the flip owner is the controller on both turns. SUMMONER_OF_ILLUSIONS stays **DEFERRED** (no row, no legacy; the flip path is not proven). ELEMENTAL_HERO_WILDHEART (INF21 item 2), COLOSSAL_FIGHTER (item 3) and ARCHLORD_KRISTYA / ANGELS_TEAR (item 4) were **not started** in this batch (the controller check and the Summoner probes used the batch). Layouts 636 to 648 (`src_custom/debug/debug_menu_screenshot_layouts.c`, the INF21B block; writer `scratchpad/inf21b/gen21b.py`). Outputs `/home/user/shots/inf21b_N`. Host test `tests/host/test_inf21b.py`.
+
+**Layout facts found while probing (use these for future proofs):**
+- `TD_SET_DEF` (isDefending 1, face-down) gives the flip its `wasSet`. `TD_SET` is isDefending 0, so `EffectEvent_FlipFaceUp` / `EmitFlippedWithFlags` (`src_custom/effect_system/effect_events.c`) emit no ON_FLIP. INF7 layout 471 used `TD_SET`, so its "no Fusion" result is explained by the layout, not by the controller. Layout 471 is not a valid board state; do not use `TD_SET` for a Set monster (I did not confirm that a Normal Set can produce isDefending 0 in a real Duel).
+- The battle damage to the attacker is `DEF - ATK` when the attacker's ATK is lower (vanilla): Kuriboh (300) into a Set Des Koala (DEF 1800) costs its controller 1500; into a Set Shaddoll Beast (DEF 1700) 1400. This is vanilla, so every LP probe must read it separately from the card's own damage.
+- The optional ON_FLIP prompt (`EffectOptional_PlayerAccepts`) defaults to **No**. Accept with UP then A (layout 644).
+- The owner's hand peeks: `gFixedZones` row 4 is the player's hand; during the AI turn `gTurnHands` row 0 is the AI hand; during the player's turn `gTurnHands` row 1 (offset 20) is the AI hand.
+
+**Controller probes (owner-relative; every LP line is attributed; each has its control):**
+
+| Layout | Set on | Attacker | Hands before | Result | Reads |
+|---|---|---|---|---|---|
+| 636 | your Des Koala (DEF 1800) | AI Kuriboh, AI turn | you 2 Kuriboh, AI 1 (its draw) | AI 8000 to 6500 (battle 1500), then 6000 (ON_FLIP 500 x 1 = AI hand); you 8000 | owner-correct: the damage goes to the AI, counted from the AI hand |
+| 637 | your Set Kuriboh | AI Kuriboh | same | 8000 / 8000 | control: no Koala damage |
+| 640 | your Des Koala | AI Kuriboh | you empty, AI 1 | identical LP drops (1500 then 500) | the count does not read your hand |
+| 638 | AI Set Des Koala (DEF 1800) | your Kuriboh, your turn | you 2 Kuriboh, AI empty | you 8000 to 6500 (battle 1500), then 5500 (ON_FLIP 500 x 2 = your hand); AI 8000 | owner-correct: the damage goes to you, counted from your hand |
+| 639 | AI Set Kuriboh | your Kuriboh | same | 8000 / 8000 | control |
+| 641 | your Set Shaddoll Beast (DEF 1700) | AI Kuriboh, AI turn | you empty | you 8000 / AI 6600 (battle 1400); no draw for anyone | gate refusal (see below) |
+| 644 | your Set Shaddoll | AI Kuriboh | you 1 Kuriboh, AI 1 | you draw 2 (Dark Magician, Kuriboh) and discard 1 (pick): your hand 2; AI hand stays 1 | owner-correct (the optional Yes) |
+| 642 | your Set Kuriboh | AI Kuriboh | you empty | your Set Kuriboh destroyed; no draw | control |
+| 643 | AI Set Shaddoll | your Kuriboh, your turn | you empty, AI empty | you 6600 (battle 1400); no draws | gate refusal (see below) |
+| 645 | AI Set Shaddoll | your Kuriboh | you 1 Kuriboh, AI empty | your hand stays 1; AI hand stays empty | gate refusal (AI side) |
+| 646 | AI Set Shaddoll | your Kuriboh | you empty, AI 1 Kuriboh | AI draws 2 Blue-Eyes Ultimate Dragon and discards its Kuriboh: AI hand 2; your hand stays empty | owner-correct (the AI decides the optional flip) |
+
+**Verdict.** In every probe the ON_FLIP run pays and draws for the flipped card's owner, on either turn, through the battle flip (`EffectEvent_FlipFaceUp` at `src_custom/code_8043EF4_hooks.c` and `src_custom/ai_attack_hooks.c:294`). `ResolveController` (`src_custom/effect_system/effect.c:175`) takes the controller from the flipped zone's row (`ActiveEffectRowController(FieldRowOfZone(zone))`) and `EffectCond_SkelSelfFlipped` (`effect_skeleton_triggers.c:636`) sets that zone. **No engine fix made** (nothing wrong was found). The other trigger kinds were not changed.
+
+**Gate finding (not fixed; an existing converted row).** The Shaddoll Beast row (`SK_DRAW` 2 then `SK_DISCARD` 1 pick, optional) refuses its ON_FLIP when the owner's hand is empty (layouts 641, 643, 645). The target gate checks the discard step before the draw adds cards, so with an empty hand the row never starts. The legacy card drew 2 and discarded 1 with an empty hand. This is a clause dropped for an empty hand, in an already-converted card. It is a gate-ordering issue in the skeleton (`SkelTargetGate` of the discard after the draw). Not fixed here (out of this batch's scope); report it as the next task.
+
+**SUMMONER_OF_ILLUSIONS: DEFERRED (no row, no legacy).** The card text is "FLIP: Tribute 1 OTHER monster, and if you do, Special Summon 1 Fusion Monster from your Extra Deck, but destroy it during the End Phase of this turn." Probes: layout 647 (Set Summoner on your row 2 col 0, Dark Magician on col 1, Flame Swordsman in your Extra Deck; AI Kuriboh attacks) and control 648 (no Dark Magician). In both, the Set Summoner turns face-up (`A 800` on the card display, attack position), leaves your field with no LP change and no Fusion summoned, and the card lands in your Graveyard. The removal happens with no ON_FLIP row (the card has no row), so it is not the skeleton. A row must enforce "other" with `exclude_self` on the tribute filter (the card text says other monsters, and the pick list would otherwise offer the Summoner itself). The flip cannot be proven, so no row is written (IMPORTANT RULE). Record: `documentation/card_streamlining/gx_research_status.json` (batch INF21b, `inf21b_reason`). Open question: why a Set Summoner flips to attack position and is removed when attacked (vanilla); see the unsure items.
+
+**Bookkeeping.** Layouts 636 to 648 (the table grows from 635 to 648 entries). Pins updated (`tests/host/`): the table count 635 to 648 in `test_b3_cards.py`, `test_inf7_cards.py`, `test_inf8_cards.py`, `test_inf11_cards.py`, `test_inf12_cards.py`, `test_inf13_cards.py`, `test_inf14_cards.py`, `test_inf16_cards.py`, `test_inf20_cards.py`, `test_pg39_four_cards.py`, and `test_inf10_cards.py` (the formula gains `+ 13`); the deck-top allowlist in `test_timed_duel_deck_top.py` gains the six Shaddoll layouts (641 to 646) that set a player Deck top. RAM: unchanged (`AI_SIM_EFFECT_BACKUP_BYTES` 0x646). RULE bits: unchanged (42 next). `card_data_generated.inc`: no change (no conversion).

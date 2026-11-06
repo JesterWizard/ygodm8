@@ -1392,3 +1392,32 @@
   MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF20WingBurnCtl, DUELIST_TRISTAN_092,
                            sShot_Title_INF20WingBurnCtl, NULL, NULL, CARD_NONE)
 /* INF20 END */
+
+/* INF21B BEGIN (layouts 636+) */
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF21bKoalaAiYes, DUELIST_TRISTAN_092,
+                           sShot_Title_INF21bKoalaAiYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF21bKoalaAiCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_INF21bKoalaAiCtl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF21bKoalaPlYes, DUELIST_TRISTAN_092,
+                           sShot_Title_INF21bKoalaPlYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF21bKoalaPlCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_INF21bKoalaPlCtl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF21bKoalaAiNoHand, DUELIST_TRISTAN_092,
+                           sShot_Title_INF21bKoalaAiNoHand, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF21bShadAiYes, DUELIST_TRISTAN_092,
+                           sShot_Title_INF21bShadAiYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF21bShadAiCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_INF21bShadAiCtl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF21bShadPlYes, DUELIST_TRISTAN_092,
+                           sShot_Title_INF21bShadPlYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF21bShadAiHandYes, DUELIST_TRISTAN_092,
+                           sShot_Title_INF21bShadAiHandYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF21bShadPlHandYes, DUELIST_TRISTAN_092,
+                           sShot_Title_INF21bShadPlHandYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF21bShadPlAiHandYes, DUELIST_TRISTAN_092,
+                           sShot_Title_INF21bShadPlAiHandYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF21bSumAiYes, DUELIST_TRISTAN_092,
+                           sShot_Title_INF21bSumAiYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF21bSumAiCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_INF21bSumAiCtl, NULL, NULL, CARD_NONE)
+/* INF21B END */

@@ -224,7 +224,7 @@ class InfernoWingRows(unittest.TestCase):
 class LayoutsAndRecords(unittest.TestCase):
     def test_layouts_620_to_635_are_registered(self):
         table = _read(TABLE)
-        self.assertEqual(len(re.findall(r"MECHANICS_TUTORIAL_ENTRY\(", table)), 635)
+        self.assertEqual(len(re.findall(r"MECHANICS_TUTORIAL_ENTRY\(", table)), 648)  # INF21b appends 13 (636 to 648)
         layouts = _read(LAYOUTS_C)
         for name in ("INF20DiskYes", "INF20DiskCtl", "INF20DiskTwiceA", "INF20DiskExYes", "INF20DiskExCtl",
                      "INF20IFYes", "INF20IFLp999", "INF20IFLp500", "INF20IFAtkCtl",

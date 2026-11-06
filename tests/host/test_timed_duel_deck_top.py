@@ -271,6 +271,8 @@ class TestLayouts(unittest.TestCase):
             # INF18: the Harpie Queen and King of the Swamp hand layouts (585 to 588) set the player Deck top (Harpies Hunting Ground,
             # Polymerization, Dark Magician).
             "INF18HarpieQueenHandYes", "INF18HarpieQueenHandCtl", "INF18KingSwampHandYes", "INF18KingSwampHandCtl",
+            # INF21b: the Shaddoll Beast owner checks (layouts 641 to 646) set the player Deck top (Dark Magician, Kuriboh, Blue-Eyes).
+            "INF21bShadAiYes", "INF21bShadAiCtl", "INF21bShadPlYes", "INF21bShadAiHandYes", "INF21bShadPlHandYes", "INF21bShadPlAiHandYes",
         }
         text = _read(LAYOUTS_C)
         names = []

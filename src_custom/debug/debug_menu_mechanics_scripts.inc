@@ -807,3 +807,19 @@ static const u8 sShot_Title_INF20WingPierceCtl[] APPEND_RODATA = "INF20 Flame Sw
 static const u8 sShot_Title_INF20WingBurnYes[] APPEND_RODATA = "INF20 Inferno Wing burn, destroyed monster (layout 634)";
 static const u8 sShot_Title_INF20WingBurnCtl[] APPEND_RODATA = "INF20 Flame Swordsman burn control (layout 635)";
 /* INF20 END */
+
+/* INF21B BEGIN (layouts 636+) */
+static const u8 sShot_Title_INF21bKoalaAiYes[] APPEND_RODATA = "INF21b Koala flipped by the AI attack (layout 636)";
+static const u8 sShot_Title_INF21bKoalaAiCtl[] APPEND_RODATA = "INF21b Koala control, Kuriboh in place (layout 637)";
+static const u8 sShot_Title_INF21bKoalaPlYes[] APPEND_RODATA = "INF21b Koala flipped by your attack (layout 638)";
+static const u8 sShot_Title_INF21bKoalaPlCtl[] APPEND_RODATA = "INF21b Koala control, Kuriboh Set (layout 639)";
+static const u8 sShot_Title_INF21bKoalaAiNoHand[] APPEND_RODATA = "INF21b Koala flipped by the AI attack, empty hand (layout 640)";
+static const u8 sShot_Title_INF21bShadAiYes[] APPEND_RODATA = "INF21b Shaddoll Beast flipped by the AI attack (layout 641)";
+static const u8 sShot_Title_INF21bShadAiCtl[] APPEND_RODATA = "INF21b Shaddoll Beast control, Kuriboh Set (layout 643)";
+static const u8 sShot_Title_INF21bShadPlYes[] APPEND_RODATA = "INF21b Shaddoll Beast flipped by your attack (layout 642)";
+static const u8 sShot_Title_INF21bShadAiHandYes[] APPEND_RODATA = "INF21b Shaddoll Beast flipped by the AI attack, one card in your hand (layout 644)";
+static const u8 sShot_Title_INF21bShadPlHandYes[] APPEND_RODATA = "INF21b Shaddoll Beast flipped by your attack, one card in your hand (layout 645)";
+static const u8 sShot_Title_INF21bShadPlAiHandYes[] APPEND_RODATA = "INF21b Shaddoll Beast flipped by your attack, AI one card in hand (layout 646)";
+static const u8 sShot_Title_INF21bSumAiYes[] APPEND_RODATA = "INF21b Summoner of Illusions flipped by the AI attack (layout 647)";
+static const u8 sShot_Title_INF21bSumAiCtl[] APPEND_RODATA = "INF21b Summoner of Illusions control, no tribute (layout 648)";
+/* INF21B END */
