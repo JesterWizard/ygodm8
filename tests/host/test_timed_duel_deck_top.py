@@ -66,11 +66,13 @@ class TestStructField(unittest.TestCase):
         # PG15 appends opponentDeckTop after playerDeckTop, so existing positional initializers stay valid.
         members = _struct_members(_read(TIMED_H))
         # PG39 appends removedFromPlay and playerExtraDeck after opponentDeckTop (the same rule: each new member is last).
-        self.assertEqual(members[-1], "u16 playerExtraDeck[TIMED_DUEL_EXTRA_SLOTS];")
-        self.assertEqual(members[-2], "u16 removedFromPlay[2][TIMED_DUEL_REMOVED_SLOTS];")
-        self.assertEqual(members[-3], "u16 opponentDeckTop[TIMED_DUEL_DECK_TOP_SLOTS];")
-        self.assertEqual(members[-4], "u16 playerDeckTop[TIMED_DUEL_DECK_TOP_SLOTS];")
-        self.assertEqual(members[-5], "u16 rewardCardId;")
+        # B3 appends xyzMaterials after playerExtraDeck (the same rule), so the PG39 members are one place earlier.
+        self.assertEqual(members[-1], "u16 xyzMaterials[2][MAX_ZONES_IN_ROW][TIMED_DUEL_XYZ_SLOTS];")
+        self.assertEqual(members[-2], "u16 playerExtraDeck[TIMED_DUEL_EXTRA_SLOTS];")
+        self.assertEqual(members[-3], "u16 removedFromPlay[2][TIMED_DUEL_REMOVED_SLOTS];")
+        self.assertEqual(members[-4], "u16 opponentDeckTop[TIMED_DUEL_DECK_TOP_SLOTS];")
+        self.assertEqual(members[-5], "u16 playerDeckTop[TIMED_DUEL_DECK_TOP_SLOTS];")
+        self.assertEqual(members[-6], "u16 rewardCardId;")
 
     def test_card_none_is_zero_so_a_positional_initializer_writes_nothing(self):
         self.assertIn("#define CARD_NONE                                0x0000", _read(CARD_IDS_H))

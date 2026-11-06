@@ -12,6 +12,7 @@
 #define TIMED_DUEL_DECK_TOP_SLOTS 3
 #define TIMED_DUEL_REMOVED_SLOTS 4
 #define TIMED_DUEL_EXTRA_SLOTS 4
+#define TIMED_DUEL_XYZ_SLOTS 5
 
 struct TimedDuelCardSlot {
   u16 cardId;
@@ -44,6 +45,9 @@ struct TimedDuelLayout {
   /* PG39: the player's active Extra Deck, written into the first slots that name a card (CARD_NONE writes nothing). The
    * layout does not set the Extra Deck otherwise. Last member. */
   u16 playerExtraDeck[TIMED_DUEL_EXTRA_SLOTS];
+  /* B3: the Xyz Materials of each monster cell: [fixed duelist (0 player, 1 opponent)][column][overlay slot, bottom first]. CARD_NONE
+   * writes nothing. Set with XyzOverlays_Attach when the layout is applied (after XyzOverlays_InitBoard). Last member. */
+  u16 xyzMaterials[2][MAX_ZONES_IN_ROW][TIMED_DUEL_XYZ_SLOTS];
 };
 
 struct TimedDuelEntry {
@@ -73,6 +77,7 @@ void TimedDuel_ApplySetupIfActive(void);
 void TimedDuel_ApplyPlayerDeckTop(const struct TimedDuelLayout *layout);
 void TimedDuel_ApplyRemovedFromPlay(const struct TimedDuelLayout *layout);
 void TimedDuel_ApplyPlayerExtraDeck(const struct TimedDuelLayout *layout);
+void TimedDuel_ApplyXyzMaterials(const struct TimedDuelLayout *layout);
 void TimedDuel_ApplyLifePointsIfActive(void);
 u8 TimedDuel_ShouldSkipDrawPhase(u8 turnDuelist);
 void TimedDuel_OnPlayerTurnEnded(void);

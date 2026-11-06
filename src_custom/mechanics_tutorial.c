@@ -169,6 +169,7 @@ void MechanicsTutorial_ApplySetupIfActive(void) {
   TimedDuel_ApplyPlayerDeckTop(layout);
   TimedDuel_ApplyRemovedFromPlay(layout);
   TimedDuel_ApplyPlayerExtraDeck(layout);
+  TimedDuel_ApplyXyzMaterials(layout);
   MechanicsTutorial_ApplyLifePointsIfActive();
 }
 

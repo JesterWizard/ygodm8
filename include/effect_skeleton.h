@@ -202,6 +202,11 @@ enum EffectPosition {
 /* a2 of SK_STAT_DELTA with "amount": {"from": "DIE", "mul": N} (PG21, Graceful Dice; one-shot modes only): the change is s0 (mul,
  * signed) times the die result the run's SK_ROLL_DIE rolled (EffectRunCtx.die). No roll gives NO_TARGET. */
 #define EFFECT_STAT_DELTA_AMOUNT_DIE     0x40
+/* a2 bit 0x10 without PER (B3, Air Neos): "amount": {"from": "LP_DIFF"}. The change is the LP the source's controller is short of its
+ * opponent (opponent LP minus its own, 0 when it is not lower). SCAN and this_card only; StatDeltaTotal reads it. */
+#define EFFECT_STAT_DELTA_AMOUNT_LP_DIFF 0x10
+/* B3 (Thunder End Dragon): the Xyz Materials SK_DETACH_MATERIAL detaches (the generator writes count 1 only). */
+#define DETACH_MATERIAL_STEP_COUNT 1
 /* a2 of SK_STAT_DELTA with "set_to" (PG24, Arsenal Bug; SCAN, this_card only): s0 is the value the stat becomes. The change is
  * s0 minus the card's printed ATK / DEF (effect_skeleton_ops.c StatDeltaSetTo), so the other SCAN changes still apply on top. */
 #define EFFECT_STAT_DELTA_SET_TO         0x80
@@ -878,6 +883,9 @@ struct DuelCard *EffectSkeleton_PlayerPickHandCard(struct DuelCard **candidates,
  * Graveyard menu. Returns the chosen index, or -1 when the player cancels. A single candidate is taken without the menu.
  * effect_skeleton_pick.c. */
 s16 EffectSkeleton_PlayerPickGraveyardIndex(u8 fixedDuelist, const u8 *indices, u8 count);
+/* B3 (Snake Rain): the human picks one of the Deck cards indices[] (the Deck menu, by card id); -1 on cancel. A single index is taken
+ * without the menu. The AI never calls it (the first match is taken). */
+s16 EffectSkeleton_PlayerPickDeckIndex(u8 fixedDuelist, const u8 *indices, u8 count);
 /* picker SELF on who OPP (PG8): the human looks at the opponent's hand (the revealed hand, SelectExchangeHandCard) and picks one
  * card of handRow (gTurnHands[the opponent]). Returns the chosen zone; never NULL for a non-empty hand (no cancel). */
 struct DuelCard *EffectSkeleton_PlayerPickOppHand(struct DuelCard **handRow);

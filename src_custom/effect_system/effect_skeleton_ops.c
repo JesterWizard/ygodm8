@@ -30,6 +30,8 @@ void SetDuelFieldGfx(u8 field);
 #include "field_barrier.h"
 #include "expanded_card_hand.h"
 #include "aroma_jar.h"
+#include "instant_neo_space.h"
+#include "xyz_duel.h"
 #include "archlord_kristya.h"
 #include "ai_sim.h"
 #include "el_shaddoll_anoyatyllis.h"
@@ -656,6 +658,99 @@ static s8 FindHandZone(u8 turnDuelist, u8 filter, const struct EffectRunCtx *run
       return (s8)col;
   }
   return -1;
+}
+
+/* B3 (Snake Rain, SK_SEND_FROM_DECK): the undrawn Deck cards of fixedDuelist that match the filter and are not already chosen
+ * (deck indices into cards[]). Returns the count written to out (at most maxOut). */
+static u8 SendFromDeckMatches(u8 fixedDuelist, const struct EffectScriptStep *step, const struct EffectRunCtx *run,
+                              const u8 *taken, u8 takenCount, u8 *out, u8 maxOut)
+{
+  u8 size = NumCardsInDeck(fixedDuelist);
+  u8 n = 0;
+  u8 i;
+  u8 t;
+
+  for (i = gDuelDecks[fixedDuelist].cardsDrawn; i < size && n < maxOut; i++) {
+    u8 used = FALSE;
+
+    for (t = 0; t < takenCount; t++) {
+      if (taken[t] == i)
+        used = TRUE;
+    }
+    if (!used && SlotMatches(gDuelDecks[fixedDuelist].cards[i], NULL, step->filter, run, 0))
+      out[n++] = i;
+  }
+  return n;
+}
+
+static u8 SendFromDeckGateHolds(u8 controller, const struct EffectScriptStep *step, const struct EffectRunCtx *run)
+{
+  u8 cands[EXPANDED_GRAVEYARD_CAPACITY];
+  u8 fixedDuelist = FixedOf(controller);
+  u16 want = step->a2;
+
+  if (want == 0)
+    return FALSE;
+  return SendFromDeckMatches(fixedDuelist, step, run, NULL, 0, cands, EXPANDED_GRAVEYARD_CAPACITY) >= want;
+}
+
+/* SK_SEND_FROM_DECK (B3, Snake Rain): the controller chooses count matching undrawn Deck cards (the Deck menu for the human, the
+ * first matches for the AI; a cancel takes the first matches for the rest, as the legacy card did). All choices are made before
+ * anything moves, so a short Deck moves nothing (exact). Each chosen card is taken out of the Deck by its card id, the undrawn part
+ * is shuffled, and the card goes to the controller's Graveyard. */
+static enum DuelActionResult SendFromDeck(const struct EffectScriptStep *step, const struct EffectRunCtx *run, u8 askPlayer)
+{
+  u8 controller = run->controller;
+  u8 fixedDuelist = FixedOf(controller);
+  u16 want = step->a2;
+  u16 chosenIds[5];
+  u8 taken[EXPANDED_GRAVEYARD_CAPACITY];
+  u8 takenCount = 0;
+  u8 cands[EXPANDED_GRAVEYARD_CAPACITY];
+  u8 n;
+  u8 i;
+  u16 done = 0;
+
+  if (want == 0 || want > 5)
+    return DUEL_ACTION_INVALID;
+  for (i = 0; i < want; i++) {
+    s16 pick;
+
+    n = SendFromDeckMatches(fixedDuelist, step, run, taken, takenCount, cands, EXPANDED_GRAVEYARD_CAPACITY);
+    if (n == 0)
+      return DUEL_ACTION_NO_TARGET;
+    pick = askPlayer ? EffectSkeleton_PlayerPickDeckIndex(fixedDuelist, cands, n) : -1;
+    if (pick < 0) {
+      askPlayer = FALSE;
+      pick = cands[0];
+    }
+    taken[takenCount++] = (u8)pick;
+    chosenIds[i] = gDuelDecks[fixedDuelist].cards[(u8)pick];
+  }
+
+  for (i = 0; i < want; i++) {
+    u8 size = NumCardsInDeck(fixedDuelist);
+    u8 idx;
+    u8 found = FALSE;
+
+    for (idx = gDuelDecks[fixedDuelist].cardsDrawn; idx < size; idx++) {
+      if (gDuelDecks[fixedDuelist].cards[idx] == chosenIds[i]) {
+        found = TRUE;
+        break;
+      }
+    }
+    if (!found || Duel_RemoveDeckCardAt(controller, idx, FALSE) != DUEL_ACTION_OK)
+      break;
+    Duel_ShuffleDeckFromDrawn(controller);
+    GraveyardExpand_PushTurn(controller, chosenIds[i]);
+    NotePriorMoved(run, controller);
+    done++;
+  }
+
+  UpdateDuelGfxExceptField();
+  if (IsDuelOver() == TRUE)
+    return DUEL_ACTION_DUEL_OVER;
+  return done == want ? DUEL_ACTION_OK : DUEL_ACTION_NO_TARGET;
 }
 
 static enum DuelActionResult SearchFromDeck(const struct EffectScriptStep *step,
@@ -3582,6 +3677,20 @@ static s32 TributeSummonOriginalAtkSum(void)
   return sum;
 }
 
+/* B3: the source's controller's LP gap below its opponent (opponent LP minus its own), 0 when the controller is not lower. */
+static s32 LpGapBelowOpponent(const struct EffectRunCtx *run)
+{
+  u8 controller = run->source != NULL ? GetDuelistForZone(run->source) : 0xFF;
+  u8 opponent;
+
+  if (controller > DUEL_OPPONENT)
+    return 0;
+  opponent = controller == DUEL_PLAYER ? DUEL_OPPONENT : DUEL_PLAYER;
+  if (gDuelLifePoints[controller] >= gDuelLifePoints[opponent])
+    return 0;
+  return (s32)gDuelLifePoints[opponent] - (s32)gDuelLifePoints[controller];
+}
+
 static s32 StatDeltaTotal(const struct EffectScriptStep *step, const struct EffectRunCtx *run)
 {
   s32 total = step->s0;
@@ -3606,6 +3715,9 @@ static s32 StatDeltaTotal(const struct EffectScriptStep *step, const struct Effe
    * the cards the run's latest card-acting step moved. */
   if ((step->a2 & EFFECT_STAT_DELTA_AMOUNT_PRIOR) && !(step->a2 & EFFECT_STAT_DELTA_SET_TO))
     return (run->prior == NULL) ? 0 : total * (s32)run->prior->count;
+  /* B3 (Air Neos, "amount": {"from": "LP_DIFF"}): the LP the source's controller is short of its opponent (0 when not lower). */
+  if (step->a2 & EFFECT_STAT_DELTA_AMOUNT_LP_DIFF)
+    return total * (s32)LpGapBelowOpponent(run);
   if (!(step->a1 & EFFECT_STAT_DELTA_PER))
     return total;
   n = WhoCount(who);
@@ -3794,6 +3906,10 @@ static enum DuelActionResult StatDeltaOp(const struct EffectScriptStep *step, co
                    || (step->a2 & EFFECT_STAT_DELTA_AMOUNT_PRIOR)))
     return DUEL_ACTION_INVALID;
   if (perCount && oneShot)
+    return DUEL_ACTION_INVALID;
+  /* B3 LP_DIFF: SCAN on the source only, with no other amount form, zone or pick. */
+  if ((step->a2 & EFFECT_STAT_DELTA_AMOUNT_LP_DIFF) && (!thisCard || oneShot || perCount || perLevel || equipped
+      || (step->a2 & (EFFECT_STAT_DELTA_PICK | EFFECT_STAT_DELTA_SET_TO | EFFECT_STAT_DELTA_AMOUNT_DIE | EFFECT_STAT_DELTA_AMOUNT_PRIOR))))
     return DUEL_ACTION_INVALID;
   if (perCount && (perWho > EFFECT_WHO_BOTH || perZone > EFFECT_ZONE_GRAVEYARD || perZone == EFFECT_ZONE_DECK))
     return DUEL_ACTION_INVALID;
@@ -4242,13 +4358,49 @@ static u8 EventStepHasTarget(const struct EffectScriptStep *step, const struct E
  * (run->source, face-up for effects). SK_BANISH (PG23, D.D. Warrior, ON_BATTLED), SK_DESTROY (PG24, Berserk Gorilla, PERMANENT),
  * SK_RETURN_TO_HAND (PG24, Yata-Garasu, ON_END_PHASE) and SK_CHANGE_POSITION (PG24, Stealth Bird, IGNITION; a1 = the position).
  * Acts as the card's own zone for LAST CARD and PRIOR COUNT (the banish). The generator fixes each op's trigger. */
+/* B3 (Flare / Air Neos, SK_RETURN_TO_EXTRA_DECK this_card, ON_END_PHASE): Instant Neo Space on the monster keeps it on the field (the
+ * legacy End Phase return's ShouldKeepOnField, InstantNeoSpace_PreventsEndPhaseExtraDeckReturn). */
+static u8 ReturnSelfToExtraBlocked(const struct DuelCard *zone)
+{
+  return InstantNeoSpace_PreventsEndPhaseExtraDeckReturn(zone);
+}
+
+/* B3 (Thunder End Dragon, SK_DETACH_MATERIAL): the Xyz Materials on the owning monster's cell, and that cell (fixed duelist, column).
+ * 0 when the owner is not a face-up monster on the field. */
+static u8 ThisCardOverlayCount(const struct EffectRunCtx *run, u8 *fixedOut, u8 *colOut)
+{
+  u8 row;
+  u8 col;
+  struct DuelCard *zone = run->source;
+
+  if (zone == NULL || zone->id == CARD_NONE || zone->id != run->cardId || !EffectZone_IsFaceUpForEffects(zone))
+    return 0;
+  if (!Duel_FindFixedMonsterZone(zone, &row, &col))
+    return 0;
+  *fixedOut = Duel_FixedDuelistForMonsterRow(row);
+  *colOut = col;
+  return XyzOverlays_GetCount(*fixedOut, col);
+}
+
 static enum DuelActionResult ThisCardStep(const struct EffectScriptStep *step, const struct EffectRunCtx *run)
 {
   struct DuelCard *zone = run->source;
+  u8 fixed;
+  u8 col;
 
   if (zone == NULL || zone->id == CARD_NONE || zone->id != run->cardId || !EffectZone_IsFaceUpForEffects(zone))
     return DUEL_ACTION_NO_TARGET;
   switch (step->op) {
+  case EFFECT_SCRIPT_SK_RETURN_TO_EXTRA_DECK:
+    if (ReturnSelfToExtraBlocked(zone))
+      return DUEL_ACTION_NO_TARGET;
+    return EffectSkeleton_ReturnMonsterToExtraDeck(zone);
+  case EFFECT_SCRIPT_SK_DETACH_MATERIAL:
+    /* B3 (Thunder End Dragon): one Xyz Material to the Graveyard (the gate checked there is one). */
+    if (ThisCardOverlayCount(run, &fixed, &col) < DETACH_MATERIAL_STEP_COUNT)
+      return DUEL_ACTION_NO_TARGET;
+    XyzOverlays_DetachToGraveyard(fixed, col, ACTIVE_DUELIST);
+    return DUEL_ACTION_OK;
   case EFFECT_SCRIPT_SK_BANISH:
     return ActOnFieldZoneNoting(SK_ACT_BANISH, run->controller, zone, run);
   case EFFECT_SCRIPT_SK_DESTROY:
@@ -4269,6 +4421,22 @@ static u8 ThisCardStepHasTarget(const struct EffectRunCtx *run)
   struct DuelCard *zone = run->source;
 
   return zone != NULL && zone->id != CARD_NONE && zone->id == run->cardId && EffectZone_IsFaceUpForEffects(zone);
+}
+
+/* The gate of a this_card step: the owner is on the field, and the op's own condition (B3: no Instant Neo Space for the return,
+ * one Xyz Material for the detach). */
+static u8 ThisCardStepHasTargetFor(const struct EffectScriptStep *step, const struct EffectRunCtx *run)
+{
+  u8 fixed;
+  u8 col;
+
+  if (!ThisCardStepHasTarget(run))
+    return FALSE;
+  if (step->op == EFFECT_SCRIPT_SK_RETURN_TO_EXTRA_DECK)
+    return !ReturnSelfToExtraBlocked(run->source);
+  if (step->op == EFFECT_SCRIPT_SK_DETACH_MATERIAL)
+    return ThisCardOverlayCount(run, &fixed, &col) >= DETACH_MATERIAL_STEP_COUNT;
+  return TRUE;
 }
 
 /* Runs an EVENT step (a0 has EFFECT_STEP_EVENT). The acting duelist is the event's (the summoner, for ON_OPP_SUMMON), so
@@ -4759,7 +4927,7 @@ u8 EffectSkeleton_StepHasTargetAfter(const struct EffectScriptStep *step, const 
   if (plain.a0 & EFFECT_STEP_ATTACKER)
     return AttackerStepHasTarget(&plain, run);
   if (plain.a0 & EFFECT_STEP_THIS_CARD)
-    return ThisCardStepHasTarget(run);
+    return ThisCardStepHasTargetFor(&plain, run);
   if (plain.a0 & EFFECT_STEP_EVENT)
     return EventStepHasTarget(&plain, run);
 
@@ -4845,6 +5013,8 @@ u8 EffectSkeleton_StepHasTargetAfter(const struct EffectScriptStep *step, const 
     return EffectSkeleton_SummonMaterialsHasTarget(&plain, run);
   case EFFECT_SCRIPT_SK_SEARCH:
     return SearchGateHolds(controller, &plain, run);
+  case EFFECT_SCRIPT_SK_SEND_FROM_DECK:
+    return SendFromDeckGateHolds(controller, &plain, run);
   case EFFECT_SCRIPT_SK_REVERT_FIELD:
     return TRUE;
   case EFFECT_SCRIPT_SK_COPY_SPELL_FROM_OPP_GY:
@@ -5504,6 +5674,9 @@ u8 EffectSkeleton_IsSkeletonOp(u8 op)
   /* GB1 (appended after SK_COPY_SPELL_FROM_OPP_GY). */
   if (op == EFFECT_SCRIPT_SK_RETURN_SELF_TO_DECK)
     return TRUE;
+  /* B3 (appended after SK_RETURN_SELF_TO_DECK). */
+  if (op == EFFECT_SCRIPT_SK_DETACH_MATERIAL || op == EFFECT_SCRIPT_SK_SEND_FROM_DECK)
+    return TRUE;
   /* PG30 (appended after SK_SWAP_ATK_DEF). */
   if (op == EFFECT_SCRIPT_SK_TIMED_GRANT)
     return TRUE;
@@ -5663,6 +5836,8 @@ static enum DuelActionResult RunStepBody(const struct EffectScriptStep *step, co
     return TimedWatchOp(step, run);
   case EFFECT_SCRIPT_SK_SEARCH:
     return SearchFromDeck(step, run);
+  case EFFECT_SCRIPT_SK_SEND_FROM_DECK:
+    return SendFromDeck(step, run, askPlayer);
   case EFFECT_SCRIPT_SK_ADD_FROM_GY:
     if (wantsPick || step->s0 == EFFECT_STEP_EXACT)
       return AddChosenFromGraveyard(step, run, askPlayer && wantsPick);

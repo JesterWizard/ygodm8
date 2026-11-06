@@ -85,7 +85,7 @@ enum DuelActionResult Op_AmazonessVillageDestroySs(struct EffectCtx *ctx);
 enum DuelActionResult Op_SoulLevyOnSummon(struct EffectCtx *ctx);
 enum DuelActionResult Op_ShiningSarcophagusOnSummon(struct EffectCtx *ctx);
 
-#define EFFECT_REGISTRY_COUNT 659
+#define EFFECT_REGISTRY_COUNT 660
 
 static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__((section(".text"))) = {
   {
@@ -8604,6 +8604,19 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     466,
   }, /* row 654 */
   {
+    THUNDER_END_DRAGON,
+    EFFECT_KIND_ACTIVATED,
+    EFFECT_TYPE_ACTIVATE,
+    EFFECT_CODE_ACTIVATE,
+    EFFECT_META_NONE,
+    EFFECT_FLAG_OPT,
+    EffectCond_SkeletonGate,
+    NULL,
+    NULL,
+    EffectOp_RunScript,
+    620,
+  }, /* row 655 */
+  {
     TROOP_DRAGON,
     EFFECT_KIND_PERMANENT,
     EFFECT_TYPE_TRIGGER,
@@ -8615,7 +8628,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     264,
-  }, /* row 655 */
+  }, /* row 656 */
   {
     WARM_WORM,
     EFFECT_KIND_PERMANENT,
@@ -8628,7 +8641,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     276,
-  }, /* row 656 */
+  }, /* row 657 */
   {
     WARM_WORM,
     EFFECT_KIND_PERMANENT,
@@ -8641,7 +8654,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     276,
-  }, /* row 657 */
+  }, /* row 658 */
   {
     WHITE_HORNED_DRAGON,
     EFFECT_KIND_PERMANENT,
@@ -8654,7 +8667,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     167,
-  }, /* row 658 */
+  }, /* row 659 */
 };
 
 static const u16 sEffectEventRows[] __attribute__((section(".text"))) = {
@@ -8665,10 +8678,10 @@ static const u16 sEffectEventRows[] __attribute__((section(".text"))) = {
   439, 446, 449, 463, 464, 465, 466, 468, 475, 487, 490, 493,
   498, 500, 502, 506, 508, 526, 532, 537, 543, 551, 553, 555,
   558, 575, 595, 596, 605, 619, 621, 623, 626, 627, 641, 644,
-  658, 91, 146, 179, 247, 255, 269, 282, 401, 402, 444, 513,
-  527, 540, 547, 561, 573, 584, 603, 628, 656, 3, 64, 92,
+  659, 91, 146, 179, 247, 255, 269, 282, 401, 402, 444, 513,
+  527, 540, 547, 561, 573, 584, 603, 628, 657, 3, 64, 92,
   147, 180, 248, 256, 270, 273, 285, 299, 397, 400, 403, 442,
-  445, 514, 528, 541, 546, 574, 585, 602, 606, 629, 655, 657,
+  445, 514, 528, 541, 546, 574, 585, 602, 606, 629, 656, 658,
   0, 55, 67, 69, 72, 73, 81, 83, 88, 94, 95, 97,
   108, 110, 111, 124, 132, 140, 141, 142, 143, 154, 160, 184,
   185, 194, 199, 208, 223, 224, 225, 245, 263, 265, 281, 296,

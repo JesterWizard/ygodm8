@@ -614,8 +614,6 @@ unsigned char CanActivateTHE_AGENT_OF_MIRACLES_JUPITER(void);
 void ActivateTHE_AGENT_OF_MIRACLES_JUPITEREffect(void);
 unsigned char CanActivateTHE_CALCULATOR(void);
 void ActivateTHE_CALCULATOREffect(void);
-unsigned char CanActivateTHUNDER_END_DRAGON(void);
-void ActivateTHUNDER_END_DRAGONEffect(void);
 unsigned char CanActivateTOADALLY_AWESOME(void);
 void ActivateTOADALLY_AWESOMEEffect(void);
 unsigned char CanActivateTREEBORN_FROG(void);
@@ -2479,10 +2477,6 @@ FAILED:
   }
   if (gMonEffect.id == THE_CALCULATOR) {
     ActivateTHE_CALCULATOREffect();
-    return;
-  }
-  if (gMonEffect.id == THUNDER_END_DRAGON) {
-    ActivateTHUNDER_END_DRAGONEffect();
     return;
   }
   if (gMonEffect.id == TOADALLY_AWESOME) {

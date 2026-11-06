@@ -299,3 +299,58 @@ s16 EffectSkeleton_PlayerPickGraveyardIndex(u8 fixedDuelist, const u8 *indices, 
   DeckMenu_EndDuelTrunkView();
   return chosen;
 }
+
+/* B3 (Snake Rain): the human's pick of one undrawn Deck card of fixedDuelist from indices[] (the Deck menu). The chosen entry is read
+ * by its card id (the menu is shown sorted, so currentPos is not an index into indices), and mapped to the first index with that
+ * id, as PickDeckIndexExcluding does (effect_skeleton_deck_pick.c). -1 on cancel. */
+s16 EffectSkeleton_PlayerPickDeckIndex(u8 fixedDuelist, const u8 *indices, u8 count)
+{
+  static const u8 labels[] APPEND_RODATA = {
+    DECK_MENU_PICK_LABEL_DETAILS,
+    DECK_MENU_PICK_LABEL_SELECT_CARD,
+  };
+  u8 savedDeckMenu[sizeof(gDeckMenu)];
+  u16 chosenId;
+  u8 i;
+  s16 chosen = -1;
+
+  if (count == 0 || count > EXPANDED_GRAVEYARD_CAPACITY)
+    return -1;
+
+  DECKMENU_SAVE();
+
+  for (i = 0; i < EXPANDED_GRAVEYARD_CAPACITY; i++)
+    gDeckMenu.cards[i] = CARD_NONE;
+  for (i = 0; i < count; i++)
+    gDeckMenu.cards[i] = gDuelDecks[fixedDuelist].cards[indices[i]];
+
+  gDeckMenu.cost = 0;
+  gDeckMenu.currentPos = 0;
+  gDeckMenu.sortMode = 0;
+  gDeckMenu.displayMode = 1;
+  gDeckMenu.cardCount = count;
+
+  if (count == 1) {
+    chosen = (s16)indices[0];
+    DECKMENU_RESTORE();
+    return chosen;
+  }
+
+  DeckMenu_BeginDuelTrunkView();
+  if (!DeckMenuMainPickConfirmWithLabels(labels, ARRAY_COUNT(labels))) {
+    DECKMENU_RESTORE();
+    DeckMenu_EndDuelTrunkView();
+    return -1;
+  }
+
+  chosenId = gDeckMenu.cards[gDeckMenu.currentPos];
+  DECKMENU_RESTORE();
+  DeckMenu_EndDuelTrunkView();
+  for (i = 0; i < count; i++) {
+    if (gDuelDecks[fixedDuelist].cards[indices[i]] == chosenId) {
+      chosen = (s16)indices[i];
+      break;
+    }
+  }
+  return chosen;
+}

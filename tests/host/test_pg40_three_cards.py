@@ -104,7 +104,7 @@ class Pg40EnumsAndConstants(unittest.TestCase):
         enum = _read(SCRIPTS_H)
         self.assertRegex(enum, re.compile(
             r"EFFECT_SCRIPT_SK_SEND_ALL_TO_GY,\s*/\*.*?\*/\s*EFFECT_SCRIPT_SK_RETURN_TO_EXTRA_DECK,\s*/\*.*?\*/\s*"
-            r"EFFECT_SCRIPT_SK_SPECIAL_SUMMON_MATERIALS,[\s\S]*?EFFECT_SCRIPT_SK_TIMED_WATCH,[\s\S]*?EFFECT_SCRIPT_SK_PAY_OR_DESTROY_SELF,[\s\S]*?EFFECT_SCRIPT_SK_COPY_SPELL_FROM_OPP_GY,\s*/\*[\s\S]*?\*/\s*EFFECT_SCRIPT_SK_RETURN_SELF_TO_DECK\s*\n\};", re.S))
+            r"EFFECT_SCRIPT_SK_SPECIAL_SUMMON_MATERIALS,[\s\S]*?EFFECT_SCRIPT_SK_TIMED_WATCH,[\s\S]*?EFFECT_SCRIPT_SK_PAY_OR_DESTROY_SELF,[\s\S]*?EFFECT_SCRIPT_SK_COPY_SPELL_FROM_OPP_GY,\s*/\*[\s\S]*?\*/\s*EFFECT_SCRIPT_SK_RETURN_SELF_TO_DECK,[\s\S]*?EFFECT_SCRIPT_SK_SEND_FROM_DECK\s*\n\};", re.S))
 
     def test_summon_constants(self):
         header = _read(SKELETON_H)
@@ -153,8 +153,8 @@ class Pg40RamAndBackup(unittest.TestCase):
     def test_ram_map_and_ai_backup_size(self):
         ram = _read(RAM_MAP)
         self.assertIn("_kernel_malloc_ewram_array gEffectEndPhaseReturnIds, 0x14", ram)
-        self.assertIn(".set AI_SIM_EFFECT_BACKUP_BYTES, 0x5E8", ram)
-        self.assertIn("#define AI_SIM_EFFECT_BACKUP_BYTES 0x5E8", _read(AI_BACKUP_H))
+        self.assertIn(".set AI_SIM_EFFECT_BACKUP_BYTES, 0x656", ram)
+        self.assertIn("#define AI_SIM_EFFECT_BACKUP_BYTES 0x656", _read(AI_BACKUP_H))
         backup = _read(AI_BACKUP_C)
         self.assertIn("AiSimEffectBackupOut(b, gEffectEndPhaseReturnIds, AI_SIM_SIZE_END_PHASE_RETURN_IDS)", backup)
         self.assertIn("AiSimEffectBackupIn(b, gEffectEndPhaseReturnIds, AI_SIM_SIZE_END_PHASE_RETURN_IDS)", backup)

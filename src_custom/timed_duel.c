@@ -9,6 +9,7 @@
 #include "duel.h"
 #include "duel_main.h"
 #include "duel_status.h"
+#include "xyz_duel.h"
 #include "expanded_graveyard.h"
 #include "overworld.h"
 
@@ -198,6 +199,30 @@ void TimedDuel_ApplyPlayerExtraDeck(const struct TimedDuelLayout *layout) {
   }
 }
 
+/* B3: the layout's Xyz Materials (layout->xyzMaterials) go on their monster cells (xyz_duel.c XyzOverlays_Attach). Called after the
+ * board is set up, which is after XyzOverlays_InitBoard (the duel start). */
+void TimedDuel_ApplyXyzMaterials(const struct TimedDuelLayout *layout) {
+  u8 fixed;
+  u8 col;
+
+  if (layout == NULL)
+    return;
+  for (fixed = 0; fixed < 2; fixed++) {
+    for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
+      u16 ids[TIMED_DUEL_XYZ_SLOTS];
+      u8 count = 0;
+      u8 i;
+
+      for (i = 0; i < TIMED_DUEL_XYZ_SLOTS; i++) {
+        if (layout->xyzMaterials[fixed][col][i] != CARD_NONE)
+          ids[count++] = layout->xyzMaterials[fixed][col][i];
+      }
+      if (count > 0)
+        XyzOverlays_Attach(fixed, col, ids, count);
+    }
+  }
+}
+
 void TimedDuel_ApplyPlayerDeckTop(const struct TimedDuelLayout *layout) {
   if (layout == NULL)
     return;
@@ -226,6 +251,7 @@ void TimedDuel_ApplySetupIfActive(void) {
 
   TimedDuel_ApplyRemovedFromPlay(layout);
   TimedDuel_ApplyPlayerExtraDeck(layout);
+  TimedDuel_ApplyXyzMaterials(layout);
 
   for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
     TimedDuel_ApplyCardSlot(&gDuel.hands[DUEL_PLAYER][col], &layout->hands[DUEL_PLAYER][col]);

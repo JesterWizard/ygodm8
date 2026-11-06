@@ -239,10 +239,11 @@ class B1RuntimeWiringTests(unittest.TestCase):
         # the attack lock, so the attack lock is the second-to-last table on both.
         out = re.findall(r"AiSimEffectBackupOut\(b, (\w+)", backup)
         back = re.findall(r"AiSimEffectBackupIn\(b, (&?\w+)", backup)
-        self.assertEqual(out[-3], "gEffectAttackLock")
-        self.assertEqual(back[-3], "gEffectAttackLock")
-        self.assertEqual(out[-1], "gEffectOppEndDefDelta")
-        self.assertEqual(back[-1], "gEffectOppEndDefDelta")
+        # B3 appends the two Xyz Material tables after the B2 stores (the attack lock is then the fourth-to-last table).
+        self.assertEqual(out[-5], "gEffectAttackLock")
+        self.assertEqual(back[-5], "gEffectAttackLock")
+        self.assertEqual(out[-3], "gEffectOppEndDefDelta")
+        self.assertEqual(back[-3], "gEffectOppEndDefDelta")
 
     def test_backup_size_is_the_ram_map_and_header_value(self):
         header = _read(AI_BACKUP_H)

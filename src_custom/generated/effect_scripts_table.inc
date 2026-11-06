@@ -4484,6 +4484,13 @@ static const struct EffectScriptStep sAROMAGE_BERGAMOTSteps[] __attribute__((sec
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
+static const struct EffectScriptStep sTHUNDER_END_DRAGONSteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_DETACH_MATERIAL, EFFECT_STEP_THIS_CARD, 0, 1, 0, 0 },
+  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_BOTH, EFFECT_ZONE_MONSTERS, EFFECT_COUNT_ALL, EFFECT_STEP_MAY_BE_EMPTY, 66 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
 static const struct EffectScript sEffectScripts[] __attribute__((section(".text"))) = {
   {
     ONE_DAY_OF_PEACE,
@@ -11918,6 +11925,18 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     EFFECT_KIND_PERMANENT,
     ARRAY_COUNT(sAROMAGE_BERGAMOTSteps),
     sAROMAGE_BERGAMOTSteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+    0,
+    0,
+    0,
+  },
+  {
+    THUNDER_END_DRAGON,
+    EFFECT_KIND_ACTIVATED,
+    ARRAY_COUNT(sTHUNDER_END_DRAGONSteps),
+    sTHUNDER_END_DRAGONSteps,
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,

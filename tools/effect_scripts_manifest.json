@@ -1952,7 +1952,8 @@
     {"cardId": "AROMAGE_CANANGA", "trigger": "PERMANENT", "while": {"lp_higher": true}, "steps": [{"op": "SK_STAT_DELTA", "stat": "BOTH", "amount": -500, "mode": "SCAN", "who": "OPP", "filter": {"card_kind": "MONSTER", "face_up_only": true}}]},
     {"cardId": "AROMAGE_CANANGA", "trigger": "ON_LP_GAIN", "who": "SELF", "opt": true, "steps": [{"op": "SK_RETURN_TO_HAND", "who": "OPP", "zone": "SPELL_TRAP", "count": 1, "pick": true}]},
     {"cardId": "AROMAGE_BERGAMOT", "trigger": "RULE", "rules": ["PIERCING"], "while": {"lp_higher": true}, "grant": {"who": "SELF", "filter": {"card_kind": "MONSTER", "type": "PLANT"}}},
-    {"cardId": "AROMAGE_BERGAMOT", "trigger": "ON_LP_GAIN", "who": "SELF", "opt": true, "steps": [{"op": "SK_STAT_DELTA", "this_card": true, "stat": "BOTH", "amount": 1000, "mode": "UNTIL_OPP_TURN_END"}]}
+    {"cardId": "AROMAGE_BERGAMOT", "trigger": "ON_LP_GAIN", "who": "SELF", "opt": true, "steps": [{"op": "SK_STAT_DELTA", "this_card": true, "stat": "BOTH", "amount": 1000, "mode": "UNTIL_OPP_TURN_END"}]},
+    {"cardId": "THUNDER_END_DRAGON", "trigger": "IGNITION", "steps": [{"op": "SK_DETACH_MATERIAL", "count": 1}, {"op": "SK_DESTROY", "who": "BOTH", "zone": "MONSTERS", "count": "ALL", "filter": {"card_kind": "MONSTER", "exclude_self": true}, "may_be_empty": true}]}
   ],
   "effects": [
     {"cardId": "CARD_NONE", "kind": "SPELL", "type": "CONTINUOUS", "code": "ON_DAMAGE_CALC",

@@ -111,7 +111,7 @@ class Gb1CardText(unittest.TestCase):
 class Gb1Engine(unittest.TestCase):
     def test_op_is_appended_after_copy_spell_and_named(self):
         header = _read(SCRIPTS_H)
-        self.assertRegex(header, r"EFFECT_SCRIPT_SK_COPY_SPELL_FROM_OPP_GY,[\s\S]*?EFFECT_SCRIPT_SK_RETURN_SELF_TO_DECK\s*\n\};")
+        self.assertRegex(header, r"EFFECT_SCRIPT_SK_COPY_SPELL_FROM_OPP_GY,[\s\S]*?EFFECT_SCRIPT_SK_RETURN_SELF_TO_DECK,[\s\S]*?EFFECT_SCRIPT_SK_SEND_FROM_DECK\s*\n\};")
         self.assertIn('"SK_RETURN_SELF_TO_DECK": "EFFECT_SCRIPT_SK_RETURN_SELF_TO_DECK"', _read(GENERATOR))
         self.assertIn("case EFFECT_SCRIPT_SK_RETURN_SELF_TO_DECK:\n    return ReturnSelfToDeckOp(run);", _read(SKELETON_OPS_C))
         self.assertIn("if (op == EFFECT_SCRIPT_SK_RETURN_SELF_TO_DECK)", _read(SKELETON_OPS_C))

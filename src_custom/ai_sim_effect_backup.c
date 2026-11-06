@@ -7,6 +7,7 @@
 #include "removed_from_play.h"
 #include "effect_mark_target.h"
 #include "effect_zone_lock.h"
+#include "xyz_duel.h"
 
 /* Tables of the effect system that the AI simulation can change. Each one is declared here with the size its ram map
  * entry gives (asm/ram_map_ewram.s); gEffectBindings and gRemovedFromPlay have no header declaration this file can use,
@@ -15,6 +16,10 @@ extern u8 gEffectBindings[];               /* struct EffectBinding[2][MAX_ZONES_
 extern u16 gEffectOptUsedIds[EFFECT_OPT_MAX_CARDS];
 extern u8 gEffectOptUsedCount;
 extern u16 gRemovedFromPlay[2][REMOVED_FROM_PLAY_CAPACITY];
+/* B3: the Xyz Material tables (xyz_duel.c). SK_DETACH_MATERIAL (Thunder End Dragon's IGNITION cost) changes them, so a simulated
+ * run restores them as the other effect tables are restored. */
+extern u8 gXyzOverlayCount[2][MAX_ZONES_IN_ROW];
+extern u16 gXyzOverlayIds[2][MAX_ZONES_IN_ROW][XYZ_MAX_OVERLAYS];
 /* APPEND_DATA state moved to EWRAM (asm/ram_map_ewram.s); each is declared here with its ram map size. */
 extern u8 gEffectOncePerDuelUsed;
 extern u8 gTourOfDoomPendingBlockFixed;
@@ -284,6 +289,9 @@ extern u8 gHandLevelDeltaTurn[2];          /* PG33: Cost Down hand Level reducti
 #define AI_SIM_SIZE_ATTACK_LOCK 0x04
 #define AI_SIM_SIZE_EFFECT_OPP_END_ATK_DELTA 0x14
 #define AI_SIM_SIZE_EFFECT_OPP_END_DEF_DELTA 0x14
+/* B3: gXyzOverlayCount[2][MAX_ZONES_IN_ROW] (u8) and gXyzOverlayIds[2][MAX_ZONES_IN_ROW][XYZ_MAX_OVERLAYS] (u16). */
+#define AI_SIM_SIZE_XYZ_OVERLAY_COUNT 0x0A
+#define AI_SIM_SIZE_XYZ_OVERLAY_IDS 0x64
 #define AI_SIM_SIZE_FUSION_DEPLOYMENT_FUSION_ONLY_LOCK 0x1
 #define AI_SIM_SIZE_FUSION_DESTINY_DESTROY_STAMPS 0x14
 #define AI_SIM_SIZE_FUSION_DESTINY_STAMPED_CARD_IDS 0x28
@@ -558,6 +566,8 @@ void AiSimEffectBackup_Save(void)
   b = AiSimEffectBackupOut(b, gEffectAttackLock, AI_SIM_SIZE_ATTACK_LOCK);
   b = AiSimEffectBackupOut(b, gEffectOppEndAtkDelta, AI_SIM_SIZE_EFFECT_OPP_END_ATK_DELTA);
   b = AiSimEffectBackupOut(b, gEffectOppEndDefDelta, AI_SIM_SIZE_EFFECT_OPP_END_DEF_DELTA);
+  b = AiSimEffectBackupOut(b, gXyzOverlayCount, AI_SIM_SIZE_XYZ_OVERLAY_COUNT);
+  b = AiSimEffectBackupOut(b, gXyzOverlayIds, AI_SIM_SIZE_XYZ_OVERLAY_IDS);
 }
 
 void AiSimEffectBackup_Restore(void)
@@ -736,4 +746,6 @@ void AiSimEffectBackup_Restore(void)
   b = AiSimEffectBackupIn(b, gEffectAttackLock, AI_SIM_SIZE_ATTACK_LOCK);
   b = AiSimEffectBackupIn(b, gEffectOppEndAtkDelta, AI_SIM_SIZE_EFFECT_OPP_END_ATK_DELTA);
   b = AiSimEffectBackupIn(b, gEffectOppEndDefDelta, AI_SIM_SIZE_EFFECT_OPP_END_DEF_DELTA);
+  b = AiSimEffectBackupIn(b, gXyzOverlayCount, AI_SIM_SIZE_XYZ_OVERLAY_COUNT);
+  b = AiSimEffectBackupIn(b, gXyzOverlayIds, AI_SIM_SIZE_XYZ_OVERLAY_IDS);
 }

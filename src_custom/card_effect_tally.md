@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `733` effects
+- `732` effects
 
 ## Tally
 
@@ -710,7 +710,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `The Agent Of Miracles Jupiter` | `src_custom/activated_effects/the_agent_of_miracles_jupiter.c` |
 | `spell_effects` | `The Sacred Waters In The Sky` | `src_custom/spell_effects/the_sacred_waters_in_the_sky.c` |
 | `activated_effects` | `The Calculator` | `src_custom/activated_effects/the_calculator.c` |
-| `activated_effects` | `Thunder End Dragon` | `src_custom/activated_effects/thunder_end_dragon.c` |
 | `activated_effects` | `Toadally Awesome` | `src_custom/activated_effects/toadally_awesome.c` |
 | `activated_effects` | `Treeborn Frog` | `src_custom/activated_effects/treeborn_frog.c` |
 | `activated_effects` | `Tualatin` | `src_custom/activated_effects/tualatin.c` |

@@ -149,6 +149,9 @@ OP_ENUM = {
     "SK_COPY_SPELL_FROM_OPP_GY": "EFFECT_SCRIPT_SK_COPY_SPELL_FROM_OPP_GY",
     # GB1 (appended after SK_COPY_SPELL_FROM_OPP_GY).
     "SK_RETURN_SELF_TO_DECK": "EFFECT_SCRIPT_SK_RETURN_SELF_TO_DECK",
+    # B3 (Thunder End Dragon's cost; Snake Rain's send): appended after SK_RETURN_SELF_TO_DECK.
+    "SK_DETACH_MATERIAL": "EFFECT_SCRIPT_SK_DETACH_MATERIAL",
+    "SK_SEND_FROM_DECK": "EFFECT_SCRIPT_SK_SEND_FROM_DECK",
 }
 
 # Legacy ops take only these step keys; skeleton ops take the keys in SKELETON_SPECS.
@@ -545,7 +548,13 @@ SKELETON_SPECS = {
     "SK_SEND_ALL_TO_GY": {"keys": {"who", "zone"}, "required": {"who", "zone"}, "filter": False},
     # PG40 (De-Fusion, ACTIVATE SPELL): pick 1 Fusion Monster on either side (who BOTH only, the filter; the pick is always the
     # human's cursor or the AI's automatic choice). Returns it to its owner's Extra Deck (_return_extra_deck_args).
-    "SK_RETURN_TO_EXTRA_DECK": {"keys": {"who", "filter"}, "required": {"who", "filter"}, "filter": True},
+    "SK_RETURN_TO_EXTRA_DECK": {"keys": {"who", "filter", "this_card"}, "required": {"who", "filter"}, "filter": True},
+    # B3 (Thunder End Dragon): the cost of an IGNITION entry, detach count (only 1) Xyz Materials from the owning monster (overlays
+    # to the Graveyard, xyz_duel.c XyzOverlays_DetachToGraveyard). The gate needs a material. No filter.
+    "SK_DETACH_MATERIAL": {"keys": {"count"}, "required": {"count"}, "filter": False},
+    # B3 (Snake Rain): the controller picks count matching cards of its Deck (who SELF only) and sends them to its Graveyard.
+    # pick true and count exact (1..5). The AI takes the first matches. Gate: count matches in the undrawn Deck.
+    "SK_SEND_FROM_DECK": {"keys": {"who", "count", "pick", "filter"}, "required": {"count", "pick", "filter"}, "filter": True},
     # PG42 (Guardian Eatos, IGNITION only): the cost sends one Equip Spell the controller controls that is equipped to this monster
     # to the Graveyard (effect_skeleton_ops.c SendLinkedEquipToGraveyard). No keys.
     "SK_SEND_LINKED_EQUIP_TO_GY": {"keys": set(), "required": set(), "filter": False},
@@ -1719,8 +1728,9 @@ def _bind_event_args(step: dict, card_id: str, filters: FilterTable, trigger: Op
 # "this_card": true (the owning monster acts on itself, a0 = EFFECT_STEP_THIS_CARD; effect_skeleton_ops.c ThisCardStep). Each op
 # has one trigger: SK_BANISH (PG23, D.D. Warrior) ON_BATTLED; SK_DESTROY (PG24, Berserk Gorilla) PERMANENT; SK_RETURN_TO_HAND
 # (PG24, Yata-Garasu) ON_END_PHASE; SK_CHANGE_POSITION (PG24, Stealth Bird) IGNITION, with a position in a1.
+# B3 (Flare / Air Neos): SK_RETURN_TO_EXTRA_DECK "this_card" (the owning monster goes to its owner's Extra Deck), ON_END_PHASE.
 THIS_CARD_OPS = {"SK_BANISH": "ON_BATTLED", "SK_DESTROY": "PERMANENT", "SK_RETURN_TO_HAND": "ON_END_PHASE",
-                 "SK_CHANGE_POSITION": "IGNITION"}
+                 "SK_CHANGE_POSITION": "IGNITION", "SK_RETURN_TO_EXTRA_DECK": "ON_END_PHASE"}
 
 
 def _this_card_banish_args(step: dict, card_id: str, trigger: Optional[str]) -> tuple[str, str, str, str, str]:
@@ -3140,6 +3150,8 @@ def _stat_delta_args(step: dict, card_id: str, filters: FilterTable,
             raise SystemExit(f"{where}: the tribute ATK sum takes no who, filter, per, per_level or equipped")
         return (WHO_ENUM["SELF"], f"{STAT_DELTA_STAT[stat]} | EFFECT_STAT_DELTA_LASTING | EFFECT_STAT_DELTA_THIS_CARD",
                 "EFFECT_STAT_DELTA_SET_TO | EFFECT_STAT_DELTA_TRIBUTE_SUM", "1", "0")
+    if isinstance(step.get("amount"), dict) and step["amount"].get("from") == LP_DIFF_FROM:
+        return _stat_delta_lp_diff_args(step, card_id, filters, trigger)
     die_amount = False
     prior_amount = False
     pick = step.get("pick", False)
@@ -3288,6 +3300,23 @@ def _stat_delta_args(step: dict, card_id: str, filters: FilterTable,
     if "filter" in step and not this_card:
         filter_index = str(filters.index_for(step["filter"], card_id))
     return a0, " | ".join(a1_parts), a2, str(amount), filter_index
+
+
+# B3 (Air Neos): "amount": {"from": "LP_DIFF"} is the Life Point gap while the source's controller is lower (the scan row's
+# "while": {"lp_lower": true}): the opponent's LP minus its own, read by StatDeltaTotal (a2 EFFECT_STAT_DELTA_AMOUNT_LP_DIFF).
+# A SCAN on the source only, in a PERMANENT entry, ATK only, with no other key but the amount, stat, mode and this_card.
+LP_DIFF_FROM = "LP_DIFF"
+
+
+def _stat_delta_lp_diff_args(step: dict, card_id: str, filters: FilterTable, trigger: Optional[str]) -> tuple[str, str, str, str, str]:
+    where = f"scripts ({card_id}) SK_STAT_DELTA"
+    if step["amount"] != {"from": LP_DIFF_FROM}:
+        raise SystemExit(f"{where}: the LP_DIFF amount takes only {{\"from\": \"LP_DIFF\"}}, got {step['amount']!r}")
+    if step.get("stat") != "ATK" or step.get("mode") != "SCAN" or trigger != "PERMANENT" or step.get("this_card") is not True:
+        raise SystemExit(f"{where}: LP_DIFF needs stat ATK, mode SCAN, this_card true, in a PERMANENT entry")
+    if {"who", "filter", "per", "per_level", "equipped", "pick", "set_to"} & set(step):
+        raise SystemExit(f"{where}: LP_DIFF takes no who, filter, per, per_level, equipped, pick or set_to")
+    return WHO_ENUM["SELF"], "EFFECT_STAT_DELTA_ATK | EFFECT_STAT_DELTA_THIS_CARD", "EFFECT_STAT_DELTA_AMOUNT_LP_DIFF", "1", "0"
 
 
 # SK_STAT_COPY (layout in effect_skeleton.h): mode names and their C values.
@@ -3472,10 +3501,56 @@ def _summon_materials_args(step: dict, card_id: str) -> tuple[str, str, str, str
     return WHO_ENUM["SELF"], "0", "0", "EFFECT_STEP_OPTIONAL" if optional else "0", "0"
 
 
+# B3 (Thunder End Dragon): SK_DETACH_MATERIAL is the cost of an IGNITION entry: one Xyz Material detached from the owning monster
+# (a0 = EFFECT_STEP_THIS_CARD, the owner acts on itself; a2 = the count, 1). The gate needs a material (ThisCardStepHasTarget).
+DETACH_MATERIAL_COUNT = 1
+
+
+def _detach_material_args(step: dict, card_id: str, trigger: Optional[str]) -> tuple[str, str, str, str, str]:
+    where = f"scripts ({card_id}) SK_DETACH_MATERIAL"
+    unknown = set(step) - {"op"} - SKELETON_SPECS["SK_DETACH_MATERIAL"]["keys"]
+    if unknown:
+        raise SystemExit(f"{where}: unknown keys {sorted(unknown)}")
+    if step.get("count") != DETACH_MATERIAL_COUNT:
+        raise SystemExit(f"{where}: count must be {DETACH_MATERIAL_COUNT}, got {step.get('count')!r}")
+    if trigger != "IGNITION":
+        raise SystemExit(f"{where}: SK_DETACH_MATERIAL is an IGNITION cost (trigger IGNITION), got {trigger!r}")
+    return "EFFECT_STEP_THIS_CARD", "0", str(DETACH_MATERIAL_COUNT), "0", "0"
+
+
+# B3 (Snake Rain): SK_SEND_FROM_DECK, the controller's Deck cards matching filter go to its Graveyard, count of them chosen by the
+# controller (pick true; the AI takes the first matches). a0 = SELF, a1 = EFFECT_ZONE_DECK | EFFECT_STEP_PICK, a2 = count, s0 = EXACT
+# (all or nothing: the gate needs count matches). Runs in effect_skeleton_ops.c SendFromDeck.
+SEND_FROM_DECK_MAX = 5
+
+
+def _send_from_deck_args(step: dict, card_id: str, filters: FilterTable) -> tuple[str, str, str, str, str]:
+    where = f"scripts ({card_id}) SK_SEND_FROM_DECK"
+    unknown = set(step) - {"op"} - SKELETON_SPECS["SK_SEND_FROM_DECK"]["keys"]
+    if unknown:
+        raise SystemExit(f"{where}: unknown keys {sorted(unknown)}")
+    if step.get("who", "SELF") != "SELF":
+        raise SystemExit(f"{where}: who must be SELF, got {step.get('who')!r}")
+    if step.get("pick") is not True:
+        raise SystemExit(f"{where}: pick must be true")
+    count = step["count"]
+    if isinstance(count, bool) or not isinstance(count, int) or not 1 <= count <= SEND_FROM_DECK_MAX:
+        raise SystemExit(f"{where}: count must be an integer 1..{SEND_FROM_DECK_MAX}, got {count!r}")
+    filt = step["filter"]
+    if not isinstance(filt, dict) or not filt:
+        raise SystemExit(f"{where}: filter must be a non-empty object")
+    filter_index = str(filters.index_for(filt, card_id))
+    return WHO_ENUM["SELF"], "(EFFECT_ZONE_DECK | EFFECT_STEP_PICK)", str(count), "EFFECT_STEP_EXACT", filter_index
+
+
 def _skeleton_args(step: dict, card_id: str, filters: FilterTable,
                    trigger: Optional[str] = None) -> tuple[str, str, str, str, str]:
     """(a0, a1, a2, s0, filter index) for an SK_ step; enforces the per-op key table."""
     op = step["op"]
+    if op == "SK_DETACH_MATERIAL":
+        return _detach_material_args(step, card_id, trigger)
+    if op == "SK_SEND_FROM_DECK":
+        return _send_from_deck_args(step, card_id, filters)
     if "this_card" in step and op in THIS_CARD_OPS:
         return _this_card_banish_args(step, card_id, trigger)
     if op == "SK_WIN_COUNTDOWN":
@@ -4085,6 +4160,11 @@ CARD_ACTING_STEP_OPS = frozenset({"SK_DESTROY", "SK_RETURN_TO_HAND", "SK_BANISH"
                                   "SK_SEND_FIELD_CARD_TO_GY", "SK_SEND_ALL_TO_GY", "SK_SEND_LINKED_EQUIP_TO_GY"})
 
 
+def _is_this_card_step(steps: list, op: str) -> bool:
+    """True when the entry's step for op has "this_card": true (B3)."""
+    return any(st.get("op") == op and st.get("this_card") is True for st in steps)
+
+
 def _check_defusion_entry(s: dict, op: str, trigger: str, steps: list, card_id: str) -> None:
     """PG40 (De-Fusion): both ops are for an ACTIVATE SPELL entry that is used up (no stays_on_field). SK_SPECIAL_SUMMON_MATERIALS
     needs an SK_RETURN_TO_EXTRA_DECK before it in the same entry (its LAST CARD is the returned Fusion Monster)."""
@@ -4498,7 +4578,8 @@ def _expand_trigger_entry(s: dict, where: str) -> dict:
     if "SK_DISCARD_SELF" in ops or trigger == HAND_IGNITION_TRIGGER:
         _check_hand_ignition(s, trigger, steps, where)
     for defusion_op in ("SK_RETURN_TO_EXTRA_DECK", "SK_SPECIAL_SUMMON_MATERIALS"):
-        if defusion_op in ops:
+        # B3: SK_RETURN_TO_EXTRA_DECK "this_card" is the monster's own End Phase return (THIS_CARD_OPS), not the De-Fusion.
+        if defusion_op in ops and not (defusion_op == "SK_RETURN_TO_EXTRA_DECK" and _is_this_card_step(steps, defusion_op)):
             _check_defusion_entry(s, defusion_op, trigger, steps, s["cardId"])
     if "SK_FUSION_SUMMON" in ops:
         if trigger != "ACTIVATE" or kind != "SPELL":
@@ -7354,6 +7435,8 @@ def check_skeleton_sample() -> int:
         text += render_scripts_table([pg44_entry], "in-memory PG44 render sample")
     for gb1_entry, _ in GB1_RENDER_SAMPLES:
         text += render_scripts_table([gb1_entry], "in-memory GB1 render sample")
+    for b3_entry, _ in B3_RENDER_SAMPLES:
+        text += render_scripts_table([b3_entry], "in-memory B3 render sample")
     missing = [c for c in OP_ENUM.values() if c.startswith("EFFECT_SCRIPT_SK_")
                and c not in text]
     if missing:
@@ -7443,6 +7526,7 @@ def check_skeleton_sample() -> int:
     check_pg43_shapes()
     check_pg44_shapes()
     check_gb1_shapes()
+    check_b3_shapes()
     check_gb2_shapes()
     check_pg35_call_of_the_mummy()
     check_pg36_attack_window()
@@ -10338,6 +10422,60 @@ def check_gb2_shapes() -> None:
             continue
         raise SystemExit(f"GB2 {entry['cardId']} was accepted; it must be rejected: {entry['steps']}")
     print(f"GB2 Gladiator Beast skeleton rows ok ({len(GB2_RENDER_SAMPLES)} renders, {len(GB2_REJECTS)} rejections)")
+
+# B3 (Flare / Air Neos, Thunder End Dragon, Snake Rain): SK_RETURN_TO_EXTRA_DECK "this_card" on an ON_END_PHASE "turn": "BOTH" monster row,
+# SK_DETACH_MATERIAL (the IGNITION cost), SK_SEND_FROM_DECK (pick, exact count from the Deck), and SK_STAT_DELTA "amount": {"from": "LP_DIFF"}
+# (a SCAN on the source, while lp_lower). Each rejected shape raises with its fragment.
+B3_RENDER_SAMPLES = [
+    (_pg25_entry(cardId="ELEMENTAL_HERO_FLARE_NEOS", kind=None, trigger="ON_END_PHASE",
+                 steps=[{"op": "SK_RETURN_TO_EXTRA_DECK", "this_card": True}]),
+     "EFFECT_SCRIPT_SK_RETURN_TO_EXTRA_DECK"),
+    (_pg25_entry(cardId="ELEMENTAL_HERO_AIR_NEOS", kind=None, trigger="PERMANENT", **{"while": {"lp_lower": True}},
+                 steps=[{"op": "SK_STAT_DELTA", "stat": "ATK", "amount": {"from": "LP_DIFF"}, "mode": "SCAN", "this_card": True}]),
+     "EFFECT_STAT_DELTA_AMOUNT_LP_DIFF"),
+    (_pg25_entry(cardId="THUNDER_END_DRAGON", kind=None, trigger="IGNITION",
+                 steps=[{"op": "SK_DETACH_MATERIAL", "count": 1},
+                        {"op": "SK_DESTROY", "who": "BOTH", "zone": "MONSTERS", "count": "ALL",
+                         "filter": {"card_kind": "MONSTER", "exclude_self": True}, "may_be_empty": True}]),
+     "EFFECT_SCRIPT_SK_DETACH_MATERIAL"),
+    (_pg25_entry(cardId="SNAKE_RAIN", trigger="ACTIVATE",
+                 steps=[{"op": "SK_SEND_FROM_DECK", "who": "SELF", "count": 4, "pick": True,
+                         "filter": {"card_kind": "MONSTER", "type": "REPTILE"}}]),
+     "EFFECT_SCRIPT_SK_SEND_FROM_DECK"),
+]
+B3_REJECTS = [
+    (_pg25_entry(cardId="THUNDER_END_DRAGON", kind=None, trigger="IGNITION", steps=[{"op": "SK_DETACH_MATERIAL", "count": 2}]),
+     "SK_DETACH_MATERIAL"),
+    (_pg25_entry(cardId="THUNDER_END_DRAGON", kind=None, trigger="ACTIVATE", steps=[{"op": "SK_DETACH_MATERIAL", "count": 1}]),
+     "needs kind SPELL or TRAP"),
+    (_pg25_entry(cardId="SNAKE_RAIN", trigger="ACTIVATE",
+                 steps=[{"op": "SK_SEND_FROM_DECK", "who": "SELF", "count": 4, "filter": {"card_kind": "MONSTER"}}]),
+     "pick"),
+    (_pg25_entry(cardId="ELEMENTAL_HERO_AIR_NEOS", kind=None, trigger="PERMANENT",
+                 steps=[{"op": "SK_STAT_DELTA", "stat": "ATK", "amount": {"from": "LP_DIFF"}, "mode": "LASTING", "this_card": True}]),
+     "LP_DIFF needs stat ATK, mode SCAN"),
+    (_pg25_entry(cardId="ELEMENTAL_HERO_FLARE_NEOS", kind=None, trigger="ON_END_PHASE", turn="BOTH",
+                 steps=[{"op": "SK_RETURN_TO_EXTRA_DECK", "this_card": True}]),
+     "turn BOTH needs kind SPELL or TRAP"),
+]
+
+
+def check_b3_shapes() -> None:
+    """B3: the this_card Extra Deck return, the detach cost, the send from Deck and the LP_DIFF amount render; each rejected shape raises."""
+    for entry, text in B3_RENDER_SAMPLES:
+        rendered = render_scripts_table([entry], "in-memory B3 render")
+        if text not in rendered:
+            raise SystemExit(f"B3 {entry['cardId']} should render {text!r}")
+    for entry, fragment in B3_REJECTS:
+        try:
+            render_scripts_table([entry], "in-memory B3 rejection")
+        except SystemExit as exc:
+            if fragment not in str(exc):
+                raise SystemExit(f"B3 {entry['cardId']}: message {exc} lacks {fragment!r}")
+            continue
+        raise SystemExit(f"B3 {entry['cardId']} was accepted; it must be rejected: {entry['steps']}")
+    print(f"B3 Extra Deck return, detach, send from Deck and LP_DIFF ok ({len(B3_RENDER_SAMPLES)} renders, {len(B3_REJECTS)} rejections)")
+
 
 def check_gb1_shapes() -> None:
     """GB1: the tag-out op, the summon tag and the two new while keys render; each rejected shape raises with its fragment."""

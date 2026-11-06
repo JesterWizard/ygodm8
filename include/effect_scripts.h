@@ -277,7 +277,13 @@ enum EffectScriptStepOp {
   EFFECT_SCRIPT_SK_COPY_SPELL_FROM_OPP_GY,
   /* GB1 (Gladiator Beast tag-out): shuffles the owning monster into its owner's Deck (PutCardOnTopOfDeck, the legacy ReturnCardToDeckTop
    * and shuffle). Appended after SK_COPY_SPELL_FROM_OPP_GY. */
-  EFFECT_SCRIPT_SK_RETURN_SELF_TO_DECK
+  EFFECT_SCRIPT_SK_RETURN_SELF_TO_DECK,
+  /* B3 (Thunder End Dragon, IGNITION cost): detach one Xyz Material from the owning monster to its Graveyard (xyz_duel.c).
+   * Appended after SK_RETURN_SELF_TO_DECK: never insert it before. */
+  EFFECT_SCRIPT_SK_DETACH_MATERIAL,
+  /* B3 (Snake Rain): the controller picks count (exact) matching cards of its Deck and sends them to its Graveyard
+   * (effect_skeleton_ops.c SendFromDeck). Appended after SK_DETACH_MATERIAL. */
+  EFFECT_SCRIPT_SK_SEND_FROM_DECK
 };
 
 /* card.h enum ordinals remapped by card_enums.h for FISH/REPTILE — use for wipes. */
