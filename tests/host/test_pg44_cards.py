@@ -109,7 +109,7 @@ class Pg44Ops(unittest.TestCase):
         self.assertIn("#define EFFECT_FILTER2_LEVEL_LT_LAST 0x40", _read(SKELETON_H))
         ops = _read(OPS_C)
         self.assertIn("(filter->flags2 & EFFECT_FILTER2_LEVEL_LT_LAST) && !LevelBelowLastHolds(cardId, run)", ops)
-        self.assertIn("SearchGateHolds(controller, &plain, run)", ops)
+        self.assertIn("SearchGateHolds(controller, &plain, run, handFreed)", ops)  # INF15 F1: the gate takes handFreed
         self.assertIn('"level_lt_last"', _read(GENERATOR))
 
 

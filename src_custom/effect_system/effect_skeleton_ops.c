@@ -5458,12 +5458,16 @@ static u8 SwapControlStepHasTarget(const struct EffectScriptStep *step, const st
 /* PG44 SK_SEARCH gate: a level_lt_last search needs LAST CARD, which a gate context does not store (run->last is NULL). The sent card
  * of an ON_ANY_SENT_TO_GY run (the event's card) stands in for it, so the gate counts the same matches the search takes. Other filters
  * count as before. */
-static u8 SearchGateHolds(u8 controller, const struct EffectScriptStep *step, const struct EffectRunCtx *run)
+static u8 SearchGateHolds(u8 controller, const struct EffectScriptStep *step, const struct EffectRunCtx *run, u8 handFreed)
 {
   struct EffectLastCard fake;
   struct EffectRunCtx probe;
   const struct EffectFilter *filter = EffectFilter_Get(step->filter);
 
+  /* INF15 (F1): a search adds to the hand, so it needs one empty hand slot unless an earlier step of the entry freed one (handFreed).
+   * A full hand moves nothing, so the activation is refused (the Spell stays Set). */
+  if (!handFreed && CountEmptyHandZones(controller) < 1)
+    return FALSE;
   if (filter == NULL || (filter->flags2 & EFFECT_FILTER2_LEVEL_LT_LAST) == 0)
     return CountDeckFor(controller, step->filter, run, 0) > 0;
   if (run->eventCardId == CARD_NONE)
@@ -5604,7 +5608,7 @@ u8 EffectSkeleton_StepHasTargetAfterHand(const struct EffectScriptStep *step, co
   case EFFECT_SCRIPT_SK_SPECIAL_SUMMON_MATERIALS:
     return EffectSkeleton_SummonMaterialsHasTarget(&plain, run);
   case EFFECT_SCRIPT_SK_SEARCH:
-    return SearchGateHolds(controller, &plain, run);
+    return SearchGateHolds(controller, &plain, run, handFreed);
   case EFFECT_SCRIPT_SK_SEND_FROM_DECK:
     return SendFromDeckGateHolds(controller, &plain, run);
   case EFFECT_SCRIPT_SK_SET_FROM_DECK:
