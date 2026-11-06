@@ -2801,6 +2801,50 @@
       "verdict": "SPLIT",
       "missing": "SUMMON_MODE_NORMAL: ON_SUMMON fires on every summon mode and has no Normal-Summon-only guard. SANCTUARY_FIELD_CHECK: no while key for 'Sanctuary face-up', so the Master Hyperion alternative cannot be built. (The base search compiles: SK_SEARCH with name_contains The Agent, exclude_self.)",
       "suggested_text": "When this card is Normal Summoned, you can add 1 The Agent monster from your Deck to your hand, except The Agent of Mystery - Earth. While The Sanctuary in the Sky is face-up on the field, you can add 1 Master Hyperion from your Deck to your hand instead."
+    },
+    {
+      "cardId": "POT_OF_AVARICE",
+      "status": "CONVERTED",
+      "verdict": "CHANGE",
+      "missing": null,
+      "suggested_text": "Target 5 monsters in your GY; shuffle all 5 into the Deck, then draw 2 cards.",
+      "batch": "INF5"
+    },
+    {
+      "cardId": "ARCANA_FORCE_XIX_THE_SUN",
+      "status": "DEFERRED",
+      "verdict": "CHANGE",
+      "missing": null,
+      "suggested_text": "If this card is Summoned: Toss a coin. Heads: Set 1 Spell from your Deck that has a coin tossing effect. Tails: Destroy all cards in the Spell & Trap Zones.",
+      "batch": "INF5",
+      "deferred_reason": "Designer decision needed: the legacy behaviour differs from the approved text. The legacy implements other clauses: a once-per-turn coin ignition (flip the opponent's monsters to Defense, or destroy half of yours) and a summon coin that does the same. Neither is in the approved text, so a row would drop them. The hand Special Summon is a C summon procedure that skips the coin-on-field condition. Splitting one OPT between C and rows is not clean."
+    },
+    {
+      "cardId": "BOND_BETWEEN_TEACHER_AND_STUDENT",
+      "status": "DEFERRED",
+      "verdict": "CHANGE",
+      "missing": null,
+      "suggested_text": "If you control Dark Magician: Special Summon 1 Dark Magician Girl from your hand, Deck, or GY, then, you can Set 1 Dark Magic Attack, Dark Burning Attack, Dark Burning Magic, or Dark Magic Twin Burst directly from your Deck. You can only activate 1 Bond Between Teacher and Student per turn.",
+      "batch": "INF5",
+      "deferred_reason": "Designer decision needed: the legacy behaviour differs from the approved text. Two clauses differ. (1) The legacy Set list has three spells: Dark Magic Twin Burst is missing. (2) The legacy has a second branch: if you control Dark Magician Girl, it Special Summons Dark Magician (the approved text has only: if you control Dark Magician, Special Summon Dark Magician Girl). The approved text needs one branch only, and dropping the legacy branch is a design call. The Set-from-Deck clause itself maps to SK_SET_FROM_DECK."
+    },
+    {
+      "cardId": "DARK_MAGICIAN_THE_MAGICIAN_OF_BLACK_CHAOS",
+      "status": "DEFERRED",
+      "verdict": "CHANGE",
+      "missing": null,
+      "suggested_text": "This card's name becomes Dark Magician while on the field. You can only use each of the following effects of Dark Magician the Magician of Black Magic once per turn. If Shining Sarcophagus is on the field: You can Special Summon this card from your hand. If this card is destroyed by card effect and a Level 5 or higher monster is on the field: You can Special Summon this card, then you can Set 1 Spell/Trap from your Deck that mentions Dark Magician.",
+      "batch": "INF5",
+      "deferred_reason": "Designer decision needed: the legacy behaviour differs from the approved text. Research only. The hand Special Summon (Shining Sarcophagus) and the name alias are C (card_name_overrides.c). The destroy revive is split across ON_DESTROY and ON_FIELD_CHANGE events with a pending record (dark_magician_the_magician_of_black_magic.c, shared by both cards), and the Set is run by that pending record. A row for the Set alone would need the revive to stay in C with the once-per-turn mark shared between them. Not a clean split."
+    },
+    {
+      "cardId": "DARK_MAGICIAN_THE_MAGICIAN_OF_BLACK_MAGIC",
+      "status": "DEFERRED",
+      "verdict": "CHANGE",
+      "missing": null,
+      "suggested_text": "This card's name becomes Dark Magician while on the field. You can only use each of the following effects of Dark Magician the Magician of Black Magic once per turn. If Shining Sarcophagus is on the field: You can Special Summon this card from your hand. If this card is destroyed by card effect and a Level 5 or higher monster is on the field: You can Special Summon this card, then you can Set 1 Spell/Trap from your Deck that mentions Dark Magician.",
+      "batch": "INF5",
+      "deferred_reason": "Designer decision needed: the legacy behaviour differs from the approved text. Research only, the same shape as Black Chaos (the card id differs). The hand Special Summon and the name alias stay in C; the destroy revive and its Set run from a pending record in dark_magician_the_magician_of_black_magic.c. Not a clean split."
     }
   ]
 }

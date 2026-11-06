@@ -587,3 +587,8 @@ static const u8 sShot_Title_INF4AForcesYes[] APPEND_RODATA = "INF4 The A. Forces
 static const u8 sShot_Title_INF4AForcesCtl[] APPEND_RODATA = "INF4 The A. Forces control (layout 444)";
 static const u8 sShot_Title_INF4SeraphimBoth[] APPEND_RODATA = "INF4 Seraphim Blaster both sides (layout 445)";
 static const u8 sShot_Title_INF4IofielNoFairy[] APPEND_RODATA = "INF4 Iofiel, no Level 1 Fairy (layout 446)";
+
+/* INF5 BEGIN (layouts 447+) */
+static const u8 sShot_Title_INF5PotYes[] APPEND_RODATA = "INF5 Pot of Avarice (layout 447)";
+static const u8 sShot_Title_INF5PotCtl[] APPEND_RODATA = "INF5 Pot of Avarice control (layout 448)";
+static const u8 sShot_Title_INF5PotNecro[] APPEND_RODATA = "INF5 Pot of Avarice under Necrovalley (layout 449)";

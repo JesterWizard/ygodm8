@@ -227,10 +227,12 @@
     },
     {
       "cardId": "RINYAN_LIGHTSWORN_ROGUE",
-      "status": "BLOCKED",
+      "status": "DEFERRED",
       "verdict": "CHANGE",
-      "missing": "GY_TO_DECK_SHUFFLE: no op moves a Graveyard card to the Deck (SK_RETURN_TO_DECK takes from hand only; SK_ADD_FROM_GY goes to hand).",
-      "suggested_text": "FLIP: Target 1 Lightsworn monster in your Graveyard; shuffle that target into your Deck, then draw 1 card."
+      "missing": null,
+      "suggested_text": "FLIP: Target 1 Lightsworn monster in your Graveyard; shuffle that target into your Deck, then draw 1 card.",
+      "batch": "INF5",
+      "deferred_reason": "Designer decision needed: the legacy behaviour differs from the approved text. INF5: the legacy is a menu/AI-usable OPT activation (monster_effect_hooks.c dispatch, CanUseMonsterEffect), not a FLIP trigger. The approved FLIP text is an ON_FLIP row, which would fire only on a flip, so the menu use and the AI's use in its Main Phase would be lost. SK_RETURN_TO_DECK zone GRAVEYARD (INF5) now provides the shuffle, so the missing block is no longer the blocker."
     },
     {
       "cardId": "BLACK_WINGED_DRAGON",

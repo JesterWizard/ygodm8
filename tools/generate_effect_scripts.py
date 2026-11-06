@@ -152,6 +152,8 @@ OP_ENUM = {
     # B3 (Thunder End Dragon's cost; Snake Rain's send): appended after SK_RETURN_SELF_TO_DECK.
     "SK_DETACH_MATERIAL": "EFFECT_SCRIPT_SK_DETACH_MATERIAL",
     "SK_SEND_FROM_DECK": "EFFECT_SCRIPT_SK_SEND_FROM_DECK",
+    # INF5 (appended after SK_SEND_FROM_DECK).
+    "SK_SET_FROM_DECK": "EFFECT_SCRIPT_SK_SET_FROM_DECK",
 }
 
 # Legacy ops take only these step keys; skeleton ops take the keys in SKELETON_SPECS.
@@ -412,8 +414,10 @@ SKELETON_SPECS = {
                           "zones": {"MONSTERS", "SPELL_TRAP"}, "filter": True},
     # Hand to Deck (zone HAND only): the cards go to the top of the Deck, which is then shuffled. Automatic choice, or
     # pick (who OPP, count 1, no filter, PG8) with picker SELF / OPP as SK_DISCARD.
+    # INF5: zone GRAVEYARD (the controller's own Graveyard, pick only, exact count 1..RETURN_GY_PICK_MAX, a filter; Pot of Avarice,
+    # Rinyan). See _pick_a1 and _return_graveyard_check.
     "SK_RETURN_TO_DECK": {"keys": {"who", "zone", "count", "filter", "pick", "picker", "all"}, "required": {"who"},
-                          "zones": {"HAND", "MONSTERS"}, "filter": True},
+                          "zones": {"HAND", "MONSTERS", "GRAVEYARD"}, "filter": True},
     "SK_BANISH": {"keys": {"who", "zone", "count", "filter", "pick", "exact"},
                   "required": {"who", "zone", "count"},
                   "zones": {"MONSTERS", "SPELL_TRAP", "FIELD", "GRAVEYARD", "HAND"}, "filter": True},
@@ -558,6 +562,9 @@ SKELETON_SPECS = {
     # B3 (Snake Rain): the controller picks count matching cards of its Deck (who SELF only) and sends them to its Graveyard.
     # pick true and count exact (1..5). The AI takes the first matches. Gate: count matches in the undrawn Deck.
     "SK_SEND_FROM_DECK": {"keys": {"who", "count", "pick", "filter"}, "required": {"count", "pick", "filter"}, "filter": True},
+    # INF5 (Set from the Deck): the controller picks one Spell or Trap of its undrawn Deck matching filter and Sets it face-down in
+    # an empty backrow zone (effect_skeleton_ops.c SetFromDeck). No who (always the controller). The row's "optional" is row-level.
+    "SK_SET_FROM_DECK": {"keys": {"filter"}, "required": {"filter"}, "filter": True},
     # PG42 (Guardian Eatos, IGNITION only): the cost sends one Equip Spell the controller controls that is equipped to this monster
     # to the Graveyard (effect_skeleton_ops.c SendLinkedEquipToGraveyard). No keys.
     "SK_SEND_LINKED_EQUIP_TO_GY": {"keys": set(), "required": set(), "filter": False},
@@ -1660,6 +1667,10 @@ def _pick_a1(op: str, step: dict, a1: str, where: str) -> str:
     Picks take exactly one target, so count must be 1; the zone must be a field zone (no
     GRAVEYARD); SK_STAGE takes the monster modes only (PERM, TEMP, TURN; self modes target the owning card).
     """
+    # INF5 (Pot of Avarice, Rinyan): a Graveyard return pick is count matches, one after another (_return_graveyard_check).
+    if op == "SK_RETURN_TO_DECK" and step.get("zone") == "GRAVEYARD":
+        _return_graveyard_check(step, f"scripts SK_RETURN_TO_DECK")
+        return f"({a1} | EFFECT_STEP_PICK)"
     # PG42 (Forced Requisition): count EVENT is a pick of the event's count (one pick after another), checked by _discard_event_check.
     if op == "SK_DISCARD" and step.get("count") == DISCARD_EVENT_COUNT:
         return f"({a1} | EFFECT_STEP_PICK)"
@@ -3576,6 +3587,40 @@ def _send_from_deck_args(step: dict, card_id: str, filters: FilterTable) -> tupl
     return WHO_ENUM["SELF"], "(EFFECT_ZONE_DECK | EFFECT_STEP_PICK)", str(count), "EFFECT_STEP_EXACT", filter_index
 
 
+# INF5 (Set from the Deck): SK_SET_FROM_DECK, a filter (Spell or Trap, checked at run time) and the controller's Deck. a0 = SELF.
+def _set_from_deck_args(step: dict, card_id: str, filters: FilterTable) -> tuple[str, str, str, str, str]:
+    where = f"scripts ({card_id}) SK_SET_FROM_DECK"
+    unknown = set(step) - {"op"} - SKELETON_SPECS["SK_SET_FROM_DECK"]["keys"]
+    if unknown:
+        raise SystemExit(f"{where}: unknown keys {sorted(unknown)}")
+    if "filter" not in step:
+        raise SystemExit(f"{where}: missing keys ['filter']")
+    filt = step["filter"]
+    if not isinstance(filt, dict) or not filt:
+        raise SystemExit(f"{where}: filter must be a non-empty object")
+    return "EFFECT_WHO_SELF", "0", "0", "0", str(filters.index_for(filt, card_id))
+
+
+# INF5 (Pot of Avarice, Rinyan): SK_RETURN_TO_DECK zone GRAVEYARD, a pick of count matches (1..RETURN_GY_PICK_MAX) from the controller's
+# own Graveyard (who SELF), each one chosen; the chosen cards go to the top of the Deck and the Deck is shuffled (effect_skeleton_ops.c).
+RETURN_GY_PICK_MAX = 5
+
+
+def _return_graveyard_check(step: dict, where: str) -> None:
+    if step.get("who") != "SELF":
+        raise SystemExit(f"{where}: a Graveyard return needs who SELF (the controller's Graveyard)")
+    if step.get("pick") is not True:
+        raise SystemExit(f"{where}: a Graveyard return needs pick true")
+    count = step.get("count")
+    if isinstance(count, bool) or type(count) is not int or not 1 <= count <= RETURN_GY_PICK_MAX:
+        raise SystemExit(f"{where}: a Graveyard return needs an exact count 1..{RETURN_GY_PICK_MAX}, got {count!r}")
+    if "filter" not in step or not isinstance(step["filter"], dict) or not step["filter"]:
+        raise SystemExit(f"{where}: a Graveyard return needs a non-empty filter")
+    for key in ("picker", "all", "exact"):
+        if key in step:
+            raise SystemExit(f"{where}: a Graveyard return takes no {key}")
+
+
 def _skeleton_args(step: dict, card_id: str, filters: FilterTable,
                    trigger: Optional[str] = None) -> tuple[str, str, str, str, str]:
     """(a0, a1, a2, s0, filter index) for an SK_ step; enforces the per-op key table."""
@@ -3584,6 +3629,8 @@ def _skeleton_args(step: dict, card_id: str, filters: FilterTable,
         return _detach_material_args(step, card_id, trigger)
     if op == "SK_SEND_FROM_DECK":
         return _send_from_deck_args(step, card_id, filters)
+    if op == "SK_SET_FROM_DECK":
+        return _set_from_deck_args(step, card_id, filters)
     if "this_card" in step and op in THIS_CARD_OPS:
         return _this_card_banish_args(step, card_id, trigger)
     if op == "SK_WIN_COUNTDOWN":
@@ -3709,6 +3756,9 @@ def _skeleton_args(step: dict, card_id: str, filters: FilterTable,
         if op == "SK_DESTROY" and zone == "HAND" and (step.get("count") != "ALL" or "pick" in step or "this_card" in step):
             raise SystemExit(f"{where}: zone HAND needs count ALL and takes no pick or this_card")
         a1 = ZONE_ENUM[zone]
+        # INF5: a Graveyard return is a pick only (the controller chooses the cards; no automatic Graveyard return).
+        if op == "SK_RETURN_TO_DECK" and zone == "GRAVEYARD" and step.get("pick") is not True:
+            raise SystemExit(f"{where}: zone GRAVEYARD needs pick true")
     if op == "SK_RETURN_TO_DECK" and "zone" not in step:
         # PG26: a1 always names the zone (the hand, when no zone key is written): the MONSTERS return branches on it.
         a1 = ZONE_ENUM["HAND"]
@@ -3896,13 +3946,14 @@ def _skeleton_args(step: dict, card_id: str, filters: FilterTable,
         if step["pick"]:
             # PG26: a field monster pick (zone MONSTERS, Monster Recovery) is the controller's own monster, with a filter.
             monster_pick = op == "SK_RETURN_TO_DECK" and step.get("zone") == "MONSTERS"
+            graveyard_pick = op == "SK_RETURN_TO_DECK" and step.get("zone") == "GRAVEYARD"
             if monster_pick and step.get("who") != "SELF":
                 raise SystemExit(f"{where}: a MONSTERS pick needs who SELF (the controller's monster)")
-            if op == "SK_RETURN_TO_DECK" and not monster_pick and step.get("who") != "OPP":
+            if op == "SK_RETURN_TO_DECK" and not monster_pick and not graveyard_pick and step.get("who") != "OPP":
                 raise SystemExit(f"{where}: pick needs who OPP (the hand the card comes from)")
-            if op == "SK_RETURN_TO_DECK" and not monster_pick and "filter" in step:
+            if op == "SK_RETURN_TO_DECK" and not monster_pick and not graveyard_pick and "filter" in step:
                 raise SystemExit(f"{where}: pick takes no filter (the chooser sees the whole hand)")
-            if op in ("SK_DISCARD", "SK_RETURN_TO_DECK") and step.get("who") == "OPP" and "picker" not in step:
+            if op in ("SK_DISCARD", "SK_RETURN_TO_DECK") and step.get("who") == "OPP" and "picker" not in step and not graveyard_pick:
                 raise SystemExit(f"{where}: pick with who OPP needs picker SELF or OPP")
             if op == "SK_DISCARD" and step.get("who") not in ("SELF", "OPP"):
                 raise SystemExit(f"{where}: pick needs who SELF or OPP")
@@ -7485,6 +7536,8 @@ def check_skeleton_sample() -> int:
         text += render_scripts_table([gb1_entry], "in-memory GB1 render sample")
     for b3_entry, _ in B3_RENDER_SAMPLES:
         text += render_scripts_table([b3_entry], "in-memory B3 render sample")
+    for inf5_entry, _ in INF5_RENDER_SAMPLES:
+        text += render_scripts_table([inf5_entry], "in-memory INF5 render sample")
     missing = [c for c in OP_ENUM.values() if c.startswith("EFFECT_SCRIPT_SK_")
                and c not in text]
     if missing:
@@ -7575,6 +7628,7 @@ def check_skeleton_sample() -> int:
     check_pg44_shapes()
     check_gb1_shapes()
     check_b3_shapes()
+    check_inf5_shapes()
     check_gb2_shapes()
     check_pg35_call_of_the_mummy()
     check_pg36_attack_window()
@@ -10509,6 +10563,54 @@ B3_REJECTS = [
      "turn BOTH needs kind SPELL or TRAP"),
 ]
 
+
+# INF5 (Set from the Deck, Pot of Avarice / Rinyan Graveyard return): SK_SET_FROM_DECK (a filter, the controller's Deck) and SK_RETURN_TO_DECK
+# zone GRAVEYARD (a pick of an exact count, who SELF, a filter). Each rejected shape raises with its fragment.
+INF5_RENDER_SAMPLES = [
+    (_pg25_entry(cardId="SKELETON_SAMPLE", trigger="ACTIVATE",
+                 steps=[{"op": "SK_SET_FROM_DECK", "filter": {"card_kind": "SPELL", "name_contains": "Dark Magic"}}]),
+     "EFFECT_SCRIPT_SK_SET_FROM_DECK"),
+    (_pg25_entry(cardId="SKELETON_SAMPLE", trigger="ACTIVATE",
+                 steps=[{"op": "SK_RETURN_TO_DECK", "who": "SELF", "zone": "GRAVEYARD", "count": 5, "pick": True,
+                         "filter": {"card_kind": "MONSTER"}}]),
+     "EFFECT_SCRIPT_SK_RETURN_TO_DECK"),
+]
+INF5_REJECTS = [
+    (_pg25_entry(cardId="SKELETON_SAMPLE", trigger="ACTIVATE",
+                 steps=[{"op": "SK_SET_FROM_DECK", "who": "OPP", "filter": {"card_kind": "SPELL"}}]),
+     "unknown keys"),
+    (_pg25_entry(cardId="SKELETON_SAMPLE", trigger="ACTIVATE", steps=[{"op": "SK_SET_FROM_DECK"}]),
+     "missing keys ['filter']"),
+    (_pg25_entry(cardId="SKELETON_SAMPLE", trigger="ACTIVATE",
+                 steps=[{"op": "SK_RETURN_TO_DECK", "who": "SELF", "zone": "GRAVEYARD", "count": 6, "pick": True,
+                         "filter": {"card_kind": "MONSTER"}}]),
+     "exact count 1..5"),
+    (_pg25_entry(cardId="SKELETON_SAMPLE", trigger="ACTIVATE",
+                 steps=[{"op": "SK_RETURN_TO_DECK", "who": "SELF", "zone": "GRAVEYARD", "count": 1,
+                         "filter": {"card_kind": "MONSTER"}}]),
+     "zone GRAVEYARD needs pick true"),
+    (_pg25_entry(cardId="SKELETON_SAMPLE", trigger="ACTIVATE",
+                 steps=[{"op": "SK_RETURN_TO_DECK", "who": "OPP", "zone": "GRAVEYARD", "count": 1, "pick": True,
+                         "filter": {"card_kind": "MONSTER"}}]),
+     "needs who SELF"),
+]
+
+
+def check_inf5_shapes() -> None:
+    """INF5: SK_SET_FROM_DECK and the Graveyard return render; each rejected shape raises with its fragment."""
+    for entry, text in INF5_RENDER_SAMPLES:
+        rendered = render_scripts_table([entry], "in-memory INF5 render")
+        if text not in rendered:
+            raise SystemExit(f"INF5 should render {text!r}")
+    for entry, fragment in INF5_REJECTS:
+        try:
+            render_scripts_table([entry], "in-memory INF5 rejection")
+        except SystemExit as exc:
+            if fragment not in str(exc):
+                raise SystemExit(f"INF5 {entry['steps']}: message {exc} lacks {fragment!r}")
+            continue
+        raise SystemExit(f"INF5 was accepted; it must be rejected: {entry['steps']}")
+    print(f"INF5 Set from Deck and Graveyard return ok ({len(INF5_RENDER_SAMPLES)} renders, {len(INF5_REJECTS)} rejections)")
 
 def check_b3_shapes() -> None:
     """B3: the this_card Extra Deck return, the detach cost, the send from Deck and the LP_DIFF amount render; each rejected shape raises."""

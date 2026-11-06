@@ -1964,7 +1964,8 @@
     {"cardId": "SERAPHIM_BLASTER", "trigger": "PERMANENT", "steps": [{"op": "SK_STAT_DELTA", "stat": "ATK", "amount": 300, "mode": "SCAN", "this_card": true, "per": {"who": "BOTH", "zone": "MONSTERS", "filter": {"card_kind": "MONSTER", "type": "FAIRY"}, "exclude_self": true}}]},
     {"cardId": "SHATIEL", "trigger": "PERMANENT", "steps": [{"op": "SK_STAT_DELTA", "stat": "BOTH", "amount": 400, "mode": "SCAN", "who": "SELF", "filter": {"card_kind": "MONSTER", "type": "FAIRY"}, "per": {"who": "SELF", "zone": "MONSTERS", "filter": {"card_kind": "MONSTER", "type": "FAIRY"}, "exclude_self": true}}]},
     {"cardId": "THE_A_FORCES", "kind": "SPELL", "trigger": "ACTIVATE", "stays_on_field": true, "steps": []},
-    {"cardId": "THE_A_FORCES", "kind": "SPELL", "trigger": "PERMANENT", "steps": [{"op": "SK_STAT_DELTA", "stat": "ATK", "amount": 200, "mode": "SCAN", "who": "SELF", "filter": {"card_kind": "MONSTER", "type": "WARRIOR", "face_up_only": true}, "per": {"who": "SELF", "zone": "MONSTERS", "face_up_only": true, "filter": {"card_kind": "MONSTER", "types": ["WARRIOR", "SPELLCASTER"]}}}]}
+    {"cardId": "THE_A_FORCES", "kind": "SPELL", "trigger": "PERMANENT", "steps": [{"op": "SK_STAT_DELTA", "stat": "ATK", "amount": 200, "mode": "SCAN", "who": "SELF", "filter": {"card_kind": "MONSTER", "type": "WARRIOR", "face_up_only": true}, "per": {"who": "SELF", "zone": "MONSTERS", "face_up_only": true, "filter": {"card_kind": "MONSTER", "types": ["WARRIOR", "SPELLCASTER"]}}}]},
+    {"cardId": "POT_OF_AVARICE", "kind": "SPELL", "trigger": "ACTIVATE", "steps": [{"op": "SK_RETURN_TO_DECK", "who": "SELF", "zone": "GRAVEYARD", "count": 5, "pick": true, "filter": {"card_kind": "MONSTER"}}, {"op": "SK_DRAW", "who": "SELF", "count": 2}]}
   ],
   "effects": [
     {"cardId": "CARD_NONE", "kind": "SPELL", "type": "CONTINUOUS", "code": "ON_DAMAGE_CALC",

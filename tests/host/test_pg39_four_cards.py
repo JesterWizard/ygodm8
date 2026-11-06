@@ -143,8 +143,8 @@ class Pg39LegacyRemoved(unittest.TestCase):
         self.assertNotIn("`src_custom/spell_effects/dimension_fusion.c`", text)
         self.assertNotIn("`src_custom/spell_effects/metamorphosis.c`", text)
         rows = [line for line in text.split("\n") if line.startswith("| `")]
-        self.assertEqual(len(rows), 725)  # INF4 (five rows dropped: Armageddon Knight, Iofiel, Shatiel, Seraphim Blaster, The A. Forces; 730 -> 725). INF3 (two tally rows dropped: 732 -> 730). B3 (Thunder End Dragon row dropped: 733 -> 732). GB2 (seven rows dropped: Retiari, Sagittarii, Dimacari, Tygerius, Secutor, Alexander, Torax): 747 -> 740. GB1 (five rows dropped): 752 -> 747. E2 (five rows dropped): 757 -> 752. E1 (five rows dropped): 761 -> 756. PG44 (Double Spell and Pandemonium: two rows dropped): 763 -> 761. PG43 (Imperial Order: two rows dropped): 765 -> 763
-        self.assertIn("- `725` effects", text)  # INF4: 730 -> 725 (five rows dropped). B1: 740 -> 735 (five rows dropped). GB2: 747 -> 740. GB1: 752 -> 747. E2: 757 -> 752. E1: 761 -> 756
+        self.assertEqual(len(rows), 724)  # INF5 (Pot of Avarice row dropped, 725 -> 724). INF4 (five rows dropped: Armageddon Knight, Iofiel, Shatiel, Seraphim Blaster, The A. Forces; 730 -> 725). INF3 (two tally rows dropped: 732 -> 730). B3 (Thunder End Dragon row dropped: 733 -> 732). GB2 (seven rows dropped: Retiari, Sagittarii, Dimacari, Tygerius, Secutor, Alexander, Torax): 747 -> 740. GB1 (five rows dropped): 752 -> 747. E2 (five rows dropped): 757 -> 752. E1 (five rows dropped): 761 -> 756. PG44 (Double Spell and Pandemonium: two rows dropped): 763 -> 761. PG43 (Imperial Order: two rows dropped): 765 -> 763
+        self.assertIn("- `724` effects", text)  # INF5: 725 -> 724 (Pot of Avarice dropped). INF4: 730 -> 725 (five rows dropped). B1: 740 -> 735 (five rows dropped). GB2: 747 -> 740. GB1: 752 -> 747. E2: 757 -> 752. E1: 761 -> 756
 
 
 class Pg39CardTextAndRecords(unittest.TestCase):
@@ -196,7 +196,7 @@ class Pg39Layouts(unittest.TestCase):
             self.assertIn("sScreenshotLayout_" + name + " APPEND_RODATA", layouts)
             self.assertIn("extern const struct TimedDuelLayout sScreenshotLayout_" + name + ";", header)
             self.assertIn("sScreenshotLayout_" + name + ",", table)
-        self.assertEqual(len(re.findall(r"MECHANICS_TUTORIAL_ENTRY\(", table)), 446)  # INF4 appends 430 to 446 (layout 446 added in the INF4 revision). INF3 appends 416 to 429 (415 before INF3); INF2 appends layouts 414 and 415 (Heated Heart yes / control). B3 appends layouts 407 to 413 (Flare, Air, Thunder). B2 appends layouts 399 to 406 (Cananga, Bergamot). B1 appends layouts 389 to 398 (BUG1 appends layouts 387 and 388). GB2 appends layouts 375 to 386 (374 before GB2). GB1 appends layouts 367 to 374 (366 before GB1)  # E2 appends layouts 346 to 366. PG40 appends layouts 294 to 300, PG41 301 to 304, PG42 305 to 310, PG43 311 to 322, PG44 323 to 333, E1 334 to 345
+        self.assertEqual(len(re.findall(r"MECHANICS_TUTORIAL_ENTRY\(", table)), 449)  # INF5 appends 447, 448 and 449 (Pot yes / control / Necrovalley) (Pot yes / control). INF4 appends 430 to 446 (layout 446 added in the INF4 revision). INF3 appends 416 to 429 (415 before INF3); INF2 appends layouts 414 and 415 (Heated Heart yes / control). B3 appends layouts 407 to 413 (Flare, Air, Thunder). B2 appends layouts 399 to 406 (Cananga, Bergamot). B1 appends layouts 389 to 398 (BUG1 appends layouts 387 and 388). GB2 appends layouts 375 to 386 (374 before GB2). GB1 appends layouts 367 to 374 (366 before GB1)  # E2 appends layouts 346 to 366. PG40 appends layouts 294 to 300, PG41 301 to 304, PG42 305 to 310, PG43 311 to 322, PG44 323 to 333, E1 334 to 345
 
 
 if __name__ == "__main__":

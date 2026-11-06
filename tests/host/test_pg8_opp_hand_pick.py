@@ -195,7 +195,7 @@ class RuntimeEntryPointsTest(unittest.TestCase):
         ops = _read(SKELETON_OPS)
         for name in ("AiPickFromCandidates", "ChooseOppHandCard", "DiscardPick", "ReturnHandToDeckPick"):
             self.assertIn(name, ops, name)
-        self.assertIn("case EFFECT_SCRIPT_SK_RETURN_TO_DECK:\n    if (wantsPick)", ops)
+        self.assertIn("case EFFECT_SCRIPT_SK_RETURN_TO_DECK:\n    if (step->a1 == EFFECT_ZONE_GRAVEYARD)", ops)  # INF5: the Graveyard return is checked first
 
     def test_random_discard_is_unchanged(self):
         ops = _read(SKELETON_OPS)

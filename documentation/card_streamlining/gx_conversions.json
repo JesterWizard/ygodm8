@@ -1065,6 +1065,14 @@
       "kept": "ACTIVATE (stays_on_field, no steps) for the placement, and PERMANENT SCAN: SK_STAT_DELTA ATK 200 on your face-up Warriors, per your face-up Warrior or Spellcaster monsters.",
       "dropped": [],
       "deviation": "Legacy spell_effects/the_a_forces.c was an activation with an on-the-fly stat overlay. The count includes the Warrior itself, as the legacy did. Two rows (ACTIVATE and PERMANENT) for the one card, as Mage Power and United We Stand have."
+    },
+    {
+      "batch": "INF5",
+      "cardId": "POT_OF_AVARICE",
+      "approved_text": "Target 5 monsters in your GY; shuffle all 5 into the Deck, then draw 2 cards.",
+      "kept": "SPELL ACTIVATE row: SK_RETURN_TO_DECK zone GRAVEYARD pick count 5 (MONSTER filter, the human's Graveyard menu; the AI takes the five lowest-ATK monsters), then SK_DRAW 2.",
+      "dropped": [],
+      "deviation": "Legacy took the five most recent monsters with no choice; the approved text says Target, so the player chooses. The AI choice is the lowest-ATK five, not the most recent. The legacy file is unreachable now but still in place (its removal needs approval)."
     }
   ]
 }

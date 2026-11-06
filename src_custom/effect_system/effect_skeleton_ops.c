@@ -756,6 +756,95 @@ static enum DuelActionResult SendFromDeck(const struct EffectScriptStep *step, c
   return done == want ? DUEL_ACTION_OK : DUEL_ACTION_NO_TARGET;
 }
 
+/* INF5 (SK_SET_FROM_DECK): the undrawn Deck cards of fixedDuelist that are a Spell or a Trap and match the filter (the candidates
+ * of SetFromDeck). Returns the count written to out (at most maxOut). */
+static u8 SetFromDeckMatches(u8 fixedDuelist, const struct EffectScriptStep *step, const struct EffectRunCtx *run,
+                             u8 *out, u8 maxOut)
+{
+  u8 size = NumCardsInDeck(fixedDuelist);
+  u8 n = 0;
+  u8 i;
+
+  for (i = gDuelDecks[fixedDuelist].cardsDrawn; i < size && n < maxOut; i++) {
+    u16 cardId = gDuelDecks[fixedDuelist].cards[i];
+
+    if (GetTypeGroup(cardId) != TYPE_GROUP_SPELL && GetTypeGroup(cardId) != TYPE_GROUP_TRAP)
+      continue;
+    if (SlotMatches(cardId, NULL, step->filter, run, 0))
+      out[n++] = i;
+  }
+  return n;
+}
+
+static u8 SetFromDeckBackrowRow(u8 turnDuelist)
+{
+  return turnDuelist == ACTIVE_DUELIST ? ACTIVE_DUELIST_BACKROW : INACTIVE_DUELIST_BACKROW;
+}
+
+static u8 SetFromDeckGateHolds(u8 controller, const struct EffectScriptStep *step, const struct EffectRunCtx *run)
+{
+  u8 cands[EXPANDED_GRAVEYARD_CAPACITY];
+
+  if (FirstEmptyZoneInRow(gTurnZones[SetFromDeckBackrowRow(controller)]) < 0)
+    return FALSE;
+  return SetFromDeckMatches(FixedOf(controller), step, run, cands, EXPANDED_GRAVEYARD_CAPACITY) >= 1;
+}
+
+/* SK_SET_FROM_DECK (INF5, Arcana Force XIX / Bond Between Teacher and Student shape): the controller chooses one Spell or Trap of
+ * its undrawn Deck that matches the filter and Sets it face-down in its first empty backrow zone. The human gets the Deck menu and
+ * a cancel sets nothing (as SK_SET_FROM_HAND); the AI takes the first match. The card leaves the Deck by its index, the undrawn part
+ * is shuffled (as SK_SEND_FROM_DECK), and the zone gets the same fields a hand card placed by Set starts with (Duel_AddCardIdToHand). */
+static enum DuelActionResult SetFromDeck(const struct EffectScriptStep *step, const struct EffectRunCtx *run)
+{
+  u8 controller = run->controller;
+  u8 fixedDuelist = FixedOf(controller);
+  u8 cands[EXPANDED_GRAVEYARD_CAPACITY];
+  struct DuelCard *zone;
+  s8 backCol;
+  u8 n;
+  s16 pick;
+  u16 cardId;
+
+  backCol = FirstEmptyZoneInRow(gTurnZones[SetFromDeckBackrowRow(controller)]);
+  if (backCol < 0)
+    return DUEL_ACTION_NO_TARGET;
+  n = SetFromDeckMatches(fixedDuelist, step, run, cands, EXPANDED_GRAVEYARD_CAPACITY);
+  if (n == 0)
+    return DUEL_ACTION_NO_TARGET;
+
+  if (fixedDuelist == DUEL_PLAYER && !gHideEffectText) {
+    pick = EffectSkeleton_PlayerPickDeckIndex(fixedDuelist, cands, n);
+    if (pick < 0)
+      return IsDuelOver() == TRUE ? DUEL_ACTION_DUEL_OVER : DUEL_ACTION_NO_TARGET;
+  } else {
+    pick = cands[0];
+  }
+
+  cardId = gDuelDecks[fixedDuelist].cards[(u8)pick];
+  if (Duel_RemoveDeckCardAt(controller, (u8)pick, FALSE) != DUEL_ACTION_OK)
+    return DUEL_ACTION_NO_TARGET;
+  Duel_ShuffleDeckFromDrawn(controller);
+
+  zone = gTurnZones[SetFromDeckBackrowRow(controller)][(u8)backCol];
+  zone->id = cardId;
+  zone->isFaceUp = FALSE;
+  zone->isLocked = FALSE;
+  zone->isDefending = FALSE;
+  zone->unkTwo = 0;
+  zone->unkThree = 0;
+  zone->unk4 = 0;
+  zone->willChangeSides = FALSE;
+  ResetPermStage(zone);
+  ResetTempStage(zone);
+  NotePriorMoved(run, controller);
+
+  if (!gHideEffectText)
+    UpdateDuelGfxExceptField();
+  if (IsDuelOver() == TRUE)
+    return DUEL_ACTION_DUEL_OVER;
+  return DUEL_ACTION_OK;
+}
+
 static enum DuelActionResult SearchFromDeck(const struct EffectScriptStep *step,
                                             const struct EffectRunCtx *run)
 {
@@ -2669,6 +2758,102 @@ static enum DuelActionResult ReturnHandToDeckPick(const struct EffectScriptStep 
   if (!gAiSimInBatch)
     UpdateDuelGfxExceptField();
   return DUEL_ACTION_OK;
+}
+
+/* INF5 (SK_RETURN_TO_DECK zone GRAVEYARD, Pot of Avarice and Rinyan): the controller's own Graveyard. The pick takes exactly
+ * count matches (1..RETURN_GY_PICK_MAX), each one a choice from the Graveyard menu for the human. The AI takes the least valuable
+ * matches: the lowest ATK monster first, non-monsters after every monster (newest first on a tie). All choices are made before
+ * anything moves, so a short pick (a cancel, or fewer matches) moves nothing. The chosen cards then go to the top of the Deck,
+ * which is shuffled, from the top of the Graveyard down so the indices stay valid. */
+#define RETURN_GY_PICK_MAX 5
+
+static s16 AiLeastValuableGraveyardIndex(u8 fixedDuelist, u8 filter, const struct EffectRunCtx *run, const s16 *taken,
+                                         u8 takenCount)
+{
+  u8 count = GraveyardExpand_GetCount(fixedDuelist);
+  s16 best = -1;
+  u16 bestKey = 0;
+  u8 i;
+
+  for (i = count; i > 0; i--) {
+    u8 gyIndex = i - 1;
+    u16 cardId = GraveyardExpand_GetCardAt(fixedDuelist, gyIndex);
+    u16 key = 0xFFFF;
+    u8 used = FALSE;
+    u8 t;
+
+    for (t = 0; t < takenCount; t++) {
+      if (taken[t] == gyIndex)
+        used = TRUE;
+    }
+    if (used || !SlotMatches(cardId, NULL, filter, run, 0))
+      continue;
+    if (GetTypeGroup(cardId) == TYPE_GROUP_MONSTER) {
+      SetCardInfo(cardId);
+      key = gCardInfo.atk;
+    }
+    if (best < 0 || key < bestKey) {
+      best = gyIndex;
+      bestKey = key;
+    }
+  }
+  return best;
+}
+
+static enum DuelActionResult ReturnGraveyardToDeckPicked(const struct EffectScriptStep *step,
+                                                         const struct EffectRunCtx *run, u8 askPlayer)
+{
+  u8 controller = run->controller;
+  u8 fixedDuelist = FixedOf(controller);
+  u16 want = step->a2;
+  s16 chosen[RETURN_GY_PICK_MAX];
+  u16 done = 0;
+  u8 n = 0;
+  u8 i;
+  u8 j;
+
+  if (want == 0 || want > RETURN_GY_PICK_MAX)
+    return DUEL_ACTION_INVALID;
+  if (Necrovalley_BlocksGraveyardMove())
+    return DUEL_ACTION_BLOCKED;
+  if (CountZonesFor(controller, EFFECT_ZONE_GRAVEYARD, step->filter, run, 0) < want)
+    return DUEL_ACTION_NO_TARGET;
+
+  while (n < want) {
+    s16 index = askPlayer ? PickGraveyardIndex(fixedDuelist, step->filter, run, TRUE, chosen, n)
+                          : AiLeastValuableGraveyardIndex(fixedDuelist, step->filter, run, chosen, n);
+
+    if (index < 0)
+      break;
+    chosen[n++] = index;
+  }
+  if (n < want)
+    return DUEL_ACTION_NO_TARGET;
+
+  /* Sort the chosen indices from the top down (insertion sort; at most RETURN_GY_PICK_MAX). */
+  for (i = 1; i < n; i++) {
+    s16 v = chosen[i];
+
+    for (j = i; j > 0 && chosen[j - 1] < v; j--)
+      chosen[j] = chosen[j - 1];
+    chosen[j] = v;
+  }
+
+  for (i = 0; i < n; i++) {
+    u16 cardId = GraveyardExpand_RemoveAtTurn(controller, (u8)chosen[i]);
+
+    if (cardId == CARD_NONE)
+      continue;
+    PutCardOnTopOfDeck(controller, cardId);
+    NotePriorMoved(run, controller);
+    done++;
+  }
+
+  if (!gAiSimInBatch)
+    UpdateDuelGfxExceptField();
+  if (IsDuelOver() == TRUE)
+    return DUEL_ACTION_DUEL_OVER;
+  return done == want ? DUEL_ACTION_OK : DUEL_ACTION_NO_TARGET;
 }
 
 /* ---- opt-in player pick ("pick": true) --------------------------------------------- */
@@ -5116,6 +5301,13 @@ u8 EffectSkeleton_StepHasTargetAfter(const struct EffectScriptStep *step, const 
   case EFFECT_SCRIPT_SK_RETURN_TO_DECK:
     if (plain.a0 > EFFECT_WHO_BOTH)
       return FALSE;
+    /* INF5 (Pot of Avarice): the Graveyard pick needs count matches in the controller's own Graveyard. Necrovalley blocks every
+     * Graveyard move, so the activation is refused outright (a GY-targeting effect is negated): nothing is paid or drawn. */
+    if (plain.a1 == EFFECT_ZONE_GRAVEYARD) {
+      if (Necrovalley_BlocksGraveyardMove())
+        return FALSE;
+      return plain.a0 == EFFECT_WHO_SELF && CountZonesFor(controller, EFFECT_ZONE_GRAVEYARD, plain.filter, run, 0) >= plain.a2;
+    }
     if (plain.a1 == EFFECT_ZONE_MONSTERS)
       return CountTargetsForWho(&plain, run, EFFECT_ZONE_MONSTERS, SK_FLAG_SKIP_GODS) > 0;
     /* "all" (count ALL, PG13 Reload): the activation needs no card in hand, as the legacy card (an empty hand only shows its
@@ -5174,6 +5366,8 @@ u8 EffectSkeleton_StepHasTargetAfter(const struct EffectScriptStep *step, const 
     return SearchGateHolds(controller, &plain, run);
   case EFFECT_SCRIPT_SK_SEND_FROM_DECK:
     return SendFromDeckGateHolds(controller, &plain, run);
+  case EFFECT_SCRIPT_SK_SET_FROM_DECK:
+    return SetFromDeckGateHolds(controller, &plain, run);
   case EFFECT_SCRIPT_SK_REVERT_FIELD:
     return TRUE;
   case EFFECT_SCRIPT_SK_COPY_SPELL_FROM_OPP_GY:
@@ -5836,6 +6030,9 @@ u8 EffectSkeleton_IsSkeletonOp(u8 op)
   /* B3 (appended after SK_RETURN_SELF_TO_DECK). */
   if (op == EFFECT_SCRIPT_SK_DETACH_MATERIAL || op == EFFECT_SCRIPT_SK_SEND_FROM_DECK)
     return TRUE;
+  /* INF5 (appended after SK_SEND_FROM_DECK). */
+  if (op == EFFECT_SCRIPT_SK_SET_FROM_DECK)
+    return TRUE;
   /* PG30 (appended after SK_SWAP_ATK_DEF). */
   if (op == EFFECT_SCRIPT_SK_TIMED_GRANT)
     return TRUE;
@@ -5976,6 +6173,8 @@ static enum DuelActionResult RunStepBody(const struct EffectScriptStep *step, co
       return PickOneField(SK_ACT_RETURN_TO_HAND, step->a1, askPlayer, step, run);
     return ForEachWho(step, run, ReturnFor);
   case EFFECT_SCRIPT_SK_RETURN_TO_DECK:
+    if (step->a1 == EFFECT_ZONE_GRAVEYARD)
+      return wantsPick ? ReturnGraveyardToDeckPicked(step, run, askPlayer) : DUEL_ACTION_INVALID;
     if (wantsPick)
       return step->a1 == EFFECT_ZONE_MONSTERS
           ? PickOneField(SK_ACT_RETURN_TO_DECK, EFFECT_ZONE_MONSTERS, askPlayer, step, run)
@@ -5997,6 +6196,8 @@ static enum DuelActionResult RunStepBody(const struct EffectScriptStep *step, co
     return SearchFromDeck(step, run);
   case EFFECT_SCRIPT_SK_SEND_FROM_DECK:
     return SendFromDeck(step, run, askPlayer);
+  case EFFECT_SCRIPT_SK_SET_FROM_DECK:
+    return SetFromDeck(step, run);
   case EFFECT_SCRIPT_SK_ADD_FROM_GY:
     if (wantsPick || step->s0 == EFFECT_STEP_EXACT)
       return AddChosenFromGraveyard(step, run, askPlayer && wantsPick);

@@ -962,3 +962,11 @@
                            sShot_Title_INF4SeraphimBoth, NULL, NULL, CARD_NONE)
   MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF4IofielNoFairy, DUELIST_TRISTAN_092,
                            sShot_Title_INF4IofielNoFairy, NULL, NULL, CARD_NONE)
+
+/* INF5 BEGIN (layouts 447+) */
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF5PotYes, DUELIST_TRISTAN_092,
+                           sShot_Title_INF5PotYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF5PotCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_INF5PotCtl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF5PotNecro, DUELIST_TRISTAN_092,
+                           sShot_Title_INF5PotNecro, NULL, NULL, CARD_NONE)

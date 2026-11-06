@@ -3266,6 +3266,12 @@
         "entry": "PERMANENT",
         "note": "INF4: SCAN ATK 200 on your face-up Warriors, per your face-up Warrior or Spellcaster monsters (the count includes the Warrior itself, as the legacy did). Reruns after each battle."
       }
+    ],
+    "POT_OF_AVARICE": [
+      {
+        "entry": "ACTIVATE",
+        "note": "INF5: approved text (popup_1): \"Target 5 monsters in your GY; shuffle all 5 into the Deck, then draw 2 cards.\" SK_RETURN_TO_DECK zone GRAVEYARD, who SELF, pick, count 5 (exact; the gate needs 5 monster matches), then SK_DRAW 2. The human picks the five on the Graveyard menu; the AI takes the five lowest-ATK monsters (effect_skeleton_ops.c ReturnGraveyardToDeckPicked). The chosen cards go to the top of the Deck and the Deck is shuffled. Legacy: the five most recent monsters were taken with no choice, and the legacy's own Spell destroy is replaced by the normal Spell send. The legacy file src_custom/spell_effects/pot_of_avarice.c was deleted (INF5b); EffectDispatch_TryActivate handles the card from the skeleton row."
+      }
     ]
   }
 }

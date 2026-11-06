@@ -527,3 +527,8 @@ extern const struct TimedDuelLayout sScreenshotLayout_INF4AForcesYes;
 extern const struct TimedDuelLayout sScreenshotLayout_INF4AForcesCtl;
 extern const struct TimedDuelLayout sScreenshotLayout_INF4SeraphimBoth;
 extern const struct TimedDuelLayout sScreenshotLayout_INF4IofielNoFairy;
+
+/* INF5 BEGIN (layouts 447+) */
+extern const struct TimedDuelLayout sScreenshotLayout_INF5PotYes;
+extern const struct TimedDuelLayout sScreenshotLayout_INF5PotCtl;
+extern const struct TimedDuelLayout sScreenshotLayout_INF5PotNecro;

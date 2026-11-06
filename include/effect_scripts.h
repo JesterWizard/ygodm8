@@ -283,7 +283,10 @@ enum EffectScriptStepOp {
   EFFECT_SCRIPT_SK_DETACH_MATERIAL,
   /* B3 (Snake Rain): the controller picks count (exact) matching cards of its Deck and sends them to its Graveyard
    * (effect_skeleton_ops.c SendFromDeck). Appended after SK_DETACH_MATERIAL. */
-  EFFECT_SCRIPT_SK_SEND_FROM_DECK
+  EFFECT_SCRIPT_SK_SEND_FROM_DECK,
+  /* INF5 (Set from the Deck): the controller picks one Spell or Trap of its undrawn Deck that matches the filter and Sets it
+   * face-down in an empty backrow zone (effect_skeleton_ops.c SetFromDeck). Appended after SK_SEND_FROM_DECK: never insert it before. */
+  EFFECT_SCRIPT_SK_SET_FROM_DECK
 };
 
 /* card.h enum ordinals remapped by card_enums.h for FISH/REPTILE — use for wipes. */

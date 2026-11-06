@@ -422,9 +422,6 @@
     case POLYMERIZATION:
       EffectPolymerization();
       return;
-    case POT_OF_AVARICE:
-      EffectPOT_OF_AVARICE();
-      return;
     case POT_OF_EXTRAVAGANCE:
       EffectPOT_OF_EXTRAVAGANCE();
       return;

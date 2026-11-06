@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `725` effects
+- `724` effects
 
 ## Tally
 
@@ -685,7 +685,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `spell_effects` | `Moray Of Greed` | `src_custom/spell_effects/moray_of_greed.c` |
 | `spell_effects` | `Oil` | `src_custom/spell_effects/oil.c` |
 | `spell_effects` | `One Day Of Peace` | `src_custom/spell_effects/one_day_of_peace.c` |
-| `spell_effects` | `Pot Of Avarice` | `src_custom/spell_effects/pot_of_avarice.c` |
 | `spell_effects` | `Pot Of Extravagance` | `src_custom/spell_effects/pot_of_extravagance.c` |
 | `trap_effects` | `Necrovalley Temple` | `src_custom/trap_effects/necrovalley_temple.c` |
 | `activated_effects` | `Number 39 Utopia` | `src_custom/activated_effects/number_39_utopia.c` |
