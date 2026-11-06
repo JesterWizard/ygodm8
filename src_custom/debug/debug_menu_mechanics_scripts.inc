@@ -835,3 +835,13 @@ static const u8 sShot_Title_INF24Atk[] APPEND_RODATA = "INF24 Colossal Fighter A
 static const u8 sShot_Title_INF24AtkCtl[] APPEND_RODATA = "INF24 Colossal Fighter ATK, no Warrior (layout 654)";
 static const u8 sShot_Title_INF24SelfRevive[] APPEND_RODATA = "INF24 Colossal Fighter only Warrior, returns itself (layout 655)";
 /* INF24 END */
+
+/* DT1 BEGIN (layouts 656+) */
+static const u8 sShot_Title_DT1RinyanFlipYes[] APPEND_RODATA = "DT1 Rinyan flipped by an attack, Lightsworn in GY (layout 656)";
+static const u8 sShot_Title_DT1RinyanFlipCtl[] APPEND_RODATA = "DT1 Rinyan flipped, no Lightsworn in GY (layout 657)";
+static const u8 sShot_Title_DT1NeoSumDeckYes[] APPEND_RODATA = "DT1 Neo Space Connector Normal Summon, Neo-Spacian on Deck top (layout 658)";
+static const u8 sShot_Title_DT1NeoSumDeckCtl[] APPEND_RODATA = "DT1 Neo Space Connector Normal Summon, no Neo on top (layout 659)";
+static const u8 sShot_Title_DT1NeoSumHandYes[] APPEND_RODATA = "DT1 Neo Space Connector Normal Summon, Neo-Spacian in hand (layout 660)";
+static const u8 sShot_Title_DT1NeoIgYes[] APPEND_RODATA = "DT1 Neo Space Connector IGNITION, Neo-Spacian in GY (layout 661)";
+static const u8 sShot_Title_DT1NeoIgCtl[] APPEND_RODATA = "DT1 Neo Space Connector IGNITION control, no Neo in GY (layout 662)";
+/* DT1 END */

@@ -3592,6 +3592,22 @@
         "entry": "ON_BATTLE_DESTROYS",
         "note": "INF20: the OPP loses the higher printed ATK or DEF of the destroyed monster (SK_CHANGE_LP LAST_CARD MAX_ATK_DEF sign -1). The Dark Fusion summon restriction is not built."
       }
+    ],
+    "RINYAN_LIGHTSWORN_ROGUE": [
+      {
+        "entry": "ON_FLIP",
+        "note": "DT1 (the approved text, popup_1 \"FLIP: recycle Lightsworn; draw 1.\"): FLIP: SK_RETURN_TO_DECK zone GRAVEYARD, who SELF, count 1, pick, filter MONSTER name_contains Lightsworn (the controller picks; one candidate is taken without a menu), then SK_DRAW 1. The Deck shuffle is the text's (the returned card is shuffled into the undrawn part, so the draw may take it). Not optional (the text has no 'you can'), no once-per-turn mark. The legacy menu-activated OPT effect is dropped by the designer decision."
+      }
+    ],
+    "NEO_SPACE_CONNECTOR": [
+      {
+        "entry": "ON_SUMMON",
+        "note": "DT1: when Normal Summoned, optional (the Yes/No prompt, default cursor on Yes), once per turn (opt): SK_SPECIAL_SUMMON from [HAND, DECK] (multi-zone, hand first), count 1, DEFENSE, filter any_of (Neo-Spacian name, or ELEMENTAL_HERO_NEOS)."
+      },
+      {
+        "entry": "IGNITION",
+        "note": "DT1: once per turn (IGNITION default): SK_TRIBUTE this card (filter card_id NEO_SPACE_CONNECTOR, the cost), then SK_SPECIAL_SUMMON from GRAVEYARD, pick, DEFENSE, the same filter. The legacy Deck-summon IGNITION is dropped by the designer decision."
+      }
     ]
   }
 }

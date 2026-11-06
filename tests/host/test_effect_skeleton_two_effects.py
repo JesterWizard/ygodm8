@@ -195,6 +195,8 @@ class TestRealManifestUnchanged(unittest.TestCase):
                                  "ZERADIAS_HERALD_OF_HEAVEN",
                                  # INF24: Colossal Fighter (PERMANENT ATK row plus ON_BATTLE_DESTROYED GY pick)
                                  "COLOSSAL_FIGHTER",
+                                 # DT1: Neo Space Connector (ON_SUMMON optional row plus IGNITION)
+                                 "NEO_SPACE_CONNECTOR",
                                  # INF19: Elemental HERO Knospe (ON_BATTLE_DAMAGE stat step plus the RULE CANNOT_BE_ATTACKED / DIRECT_ATTACK)
                                  "ELEMENTAL_HERO_KNOSPE",
                                  # INF19: Elemental HERO Poison Rose (ON_BATTLE_DAMAGE stat step plus the RULE MUST_BE_ATTACKED)

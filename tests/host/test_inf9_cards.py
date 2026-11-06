@@ -121,7 +121,7 @@ class LegacyRemoved(unittest.TestCase):
         for name in ("`Atlantean Attack Squad`", "`Morphtronic Bind`", "`Elemental HERO Captain Gold`",
                      "`Cybernetic Magician`", "`Moray Of Greed`"):
             self.assertNotIn(name, text)
-        self.assertIn("- `680` effects", text)  # INF16: Power Filter, Amazoness Shamanism and Evil HERO Infernal Sniper rows dropped (700 -> 697)  # INF14: Destiny Draw, Dunker, Stele and Oil rows dropped (704 -> 700)  # INF12: Poison of the Old Man row dropped (707 -> 706)  # INF13: Overflowing Treasure and Gravekeepers Nobleman rows dropped (706 -> 704)
+        self.assertIn("- `678` effects", text)  # INF16: Power Filter, Amazoness Shamanism and Evil HERO Infernal Sniper rows dropped (700 -> 697)  # INF14: Destiny Draw, Dunker, Stele and Oil rows dropped (704 -> 700)  # INF12: Poison of the Old Man row dropped (707 -> 706)  # INF13: Overflowing Treasure and Gravekeepers Nobleman rows dropped (706 -> 704)
 
 
 class BlockA(unittest.TestCase):

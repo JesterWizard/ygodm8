@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `680` effects
+- `678` effects
 
 ## Tally
 
@@ -463,7 +463,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Minerva The Exhalted Lightsworn` | `src_custom/activated_effects/minerva_the_exhalted_lightsworn.c` |
 | `spell_effects` | `Miracle Contact` | `src_custom/spell_effects/miracle_contact.c` |
 | `spell_effects` | `Neo Space` | `src_custom/spell_effects/neo_space.c` |
-| `activated_effects` | `Neo Space Connector` | `src_custom/activated_effects/neo_space_connector.c` |
 | `activated_effects` | `Neo Spacian Aqua Dolphin` | `src_custom/activated_effects/neo_spacian_aqua_dolphin.c` |
 | `activated_effects` | `Neo Spacian Dark Panther` | `src_custom/activated_effects/neo_spacian_dark_panther.c` |
 | `battle_effects` | `Neo Spacian Glow Moss` | `src_custom/battle_effects/neo_spacian_glow_moss.c` |
@@ -478,7 +477,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Rescue Cat` | `src_custom/activated_effects/rescue_cat.c` |
 | `activated_effects` | `Rescue Rabbit` | `src_custom/activated_effects/rescue_rabbit.c` |
 | `trap_effects` | `Reversal Of Fate` | `src_custom/trap_effects/reversal_of_fate.c` |
-| `activated_effects` | `Rinyan Lightsworn Rogue` | `src_custom/activated_effects/rinyan_lightsworn_rogue.c` |
 | `activated_effects` | `Ryko Twilightsworn Fighter` | `src_custom/activated_effects/ryko_twilightsworn_fighter.c` |
 | `activated_effects` | `Test Bear` | `src_custom/activated_effects/test_bear.c` |
 | `activated_effects` | `Test Tiger` | `src_custom/activated_effects/test_tiger.c` |

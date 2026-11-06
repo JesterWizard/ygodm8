@@ -189,7 +189,8 @@
       "missing": "ATK_BELOW_SOURCE: destroy filter cannot compare a target's base ATK with this card's current final ATK.",
       "suggested_text": "Once per turn: You can discard 1 card to target 1 face-up monster on the field with original ATK less than the ATK of this card; destroy that target.",
       "batch": "INF17",
-      "inf17_reason": "CONVERTED (INF17, block 1): IGNITION (OPT by default), SK_DISCARD exact pick (any hand card), then SK_DESTROY BOTH MONSTERS pick, face_up_only, atk_lt_source (the candidate's printed ATK is below the Giant's current final ATK; the Giant itself may be a target when boosted, as the legacy). Gods are skipped. Proofs (layouts 565 to 568): 565 Flame Swordsman (ATK 1800) destroyed, Kuriboh discarded; 566 control (Blue-Eyes White Dragon, ATK 3000): refused, nothing changes; 567 control (Amphibian Beast, ATK 2400, equal): refused; 568 control (the Giant alone): refused. Legacy activated_effects/elemental_hero_thunder_giant.c and include/elemental_hero_thunder_giant.h removed; monsterEffect 136 to 0 (MONSTER_EFFECT_UNUSED_ELEMENTAL_HERO_THUNDER_GIANT slot kept)."
+      "inf17_reason": "CONVERTED (INF17, block 1): IGNITION (OPT by default), SK_DISCARD exact pick (any hand card), then SK_DESTROY BOTH MONSTERS pick, face_up_only, atk_lt_source (the candidate's printed ATK is below the Giant's current final ATK; the Giant itself may be a target when boosted, as the legacy). Gods are skipped. Proofs (layouts 565 to 568): 565 Flame Swordsman (ATK 1800) destroyed, Kuriboh discarded; 566 control (Blue-Eyes White Dragon, ATK 3000): refused, nothing changes; 567 control (Amphibian Beast, ATK 2400, equal): refused; 568 control (the Giant alone): refused. Legacy activated_effects/elemental_hero_thunder_giant.c and include/elemental_hero_thunder_giant.h removed; monsterEffect 136 to 0 (MONSTER_EFFECT_UNUSED_ELEMENTAL_HERO_THUNDER_GIANT slot kept).",
+      "dt1_reason": "DT1 text fix: popup_1 now reads 'destroy 1 monster with original ATK less than the ATK of Thunder Giant' (the full text). The row and the legacy compare were already strictly below; batch stays INF17. Proof: layout 565 popup shot (tg565_s1, dt1_565)."
     },
     {
       "cardId": "ELEMENTAL_HERO_MARINER",
@@ -2097,12 +2098,12 @@
     },
     {
       "cardId": "NEO_SPACE_CONNECTOR",
-      "status": "DEFERRED",
+      "status": "CONVERTED",
       "verdict": "SPLIT",
-      "missing": "SS_POSITION_OR_FILTER: SK_SPECIAL_SUMMON has no battle-position key and no OR across two name families (Neo-Spacian or Elemental HERO Neos).",
+      "missing": null,
       "suggested_text": "When this card is Normal Summoned: You can Special Summon 1 Neo-Spacian monster or 1 Elemental HERO Neos from your hand or Deck in Defense Position.",
-      "batch": "INF6",
-      "deferred_reason": "INF6: designer decision needed; the legacy Deck-summon IGNITION differs from the approved text"
+      "batch": "DT1",
+      "dt1_reason": "CONVERTED (DT1, the approved text): row 1 ON_SUMMON NORMAL, optional, once per turn (opt): SK_SPECIAL_SUMMON from [HAND, DECK], DEFENSE, filter any_of (Neo-Spacian name, or ELEMENTAL_HERO_NEOS). Row 2 IGNITION (once per turn): SK_TRIBUTE this card (card_id), then SK_SPECIAL_SUMMON from GRAVEYARD, pick, DEFENSE, same filter. The legacy Deck-summon IGNITION is DROPPED by the decision; legacy file activated_effects/neo_space_connector.c deleted. Proofs: layouts 658 (Normal Summon, Deck top Air Hummingbird summoned after the Yes), 659 (control: Dark Magician and Kuriboh on top, no prompt), 660 (hand source), 661 (IGNITION: Connector tributed, Air Hummingbird summoned from the Graveyard), 662 (control: no Neo in the Graveyard; the Effect is refused)."
     },
     {
       "cardId": "NEO_SPACIAN_AIR_HUMMINGBIRD",
@@ -2881,10 +2882,10 @@
       "cardId": "BOND_BETWEEN_TEACHER_AND_STUDENT",
       "status": "DEFERRED",
       "verdict": "CHANGE",
-      "missing": null,
+      "missing": "CARD_DATA: 'Dark Magic Twin Burst' has no card id (no card_ids.h constant and no row in tools/card_data_manifest.json), so the approved Set list cannot name all four spells exactly; SK_SET_FROM_DECK also has no per-step optional key (EffectStep_IsOptional covers SK_DESTROY and SK_SPECIAL_SUMMON_MATERIALS only).",
       "suggested_text": "If you control Dark Magician: Special Summon 1 Dark Magician Girl from your hand, Deck, or GY, then, you can Set 1 Dark Magic Attack, Dark Burning Attack, Dark Burning Magic, or Dark Magic Twin Burst directly from your Deck. You can only activate 1 Bond Between Teacher and Student per turn.",
-      "batch": "INF5",
-      "deferred_reason": "Designer decision needed: the legacy behaviour differs from the approved text. Two clauses differ. (1) The legacy Set list has three spells: Dark Magic Twin Burst is missing. (2) The legacy has a second branch: if you control Dark Magician Girl, it Special Summons Dark Magician (the approved text has only: if you control Dark Magician, Special Summon Dark Magician Girl). The approved text needs one branch only, and dropping the legacy branch is a design call. The Set-from-Deck clause itself maps to SK_SET_FROM_DECK."
+      "batch": "DT1",
+      "dt1_reason": "DEFERRED (DT1, the approved text; IMPORTANT RULE): the Set clause cannot be expressed exactly. Dark Magic Twin Burst is not in the card data, so the Set list would drop a clause. The legacy (three Set spells, the Dark Magician Girl branch) stays. The second branch is dropped by the decision and needs no change here. Missing before it can convert: a card id for Dark Magic Twin Burst, and a per-step optional key for SK_SET_FROM_DECK."
     },
     {
       "cardId": "DARK_MAGICIAN_THE_MAGICIAN_OF_BLACK_CHAOS",

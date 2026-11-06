@@ -1440,3 +1440,20 @@
   MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF24SelfRevive, DUELIST_TRISTAN_092,
                            sShot_Title_INF24SelfRevive, NULL, NULL, CARD_NONE)
 /* INF24 END */
+
+/* DT1 BEGIN (layouts 656+) */
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_DT1RinyanFlipYes, DUELIST_TRISTAN_092,
+                           sShot_Title_DT1RinyanFlipYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_DT1RinyanFlipCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_DT1RinyanFlipCtl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_DT1NeoSumDeckYes, DUELIST_TRISTAN_092,
+                           sShot_Title_DT1NeoSumDeckYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_DT1NeoSumDeckCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_DT1NeoSumDeckCtl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_DT1NeoSumHandYes, DUELIST_TRISTAN_092,
+                           sShot_Title_DT1NeoSumHandYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_DT1NeoIgYes, DUELIST_TRISTAN_092,
+                           sShot_Title_DT1NeoIgYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_DT1NeoIgCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_DT1NeoIgCtl, NULL, NULL, CARD_NONE)
+/* DT1 END */

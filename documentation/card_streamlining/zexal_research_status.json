@@ -229,12 +229,12 @@
     },
     {
       "cardId": "RINYAN_LIGHTSWORN_ROGUE",
-      "status": "DEFERRED",
+      "status": "CONVERTED",
       "verdict": "CHANGE",
       "missing": null,
       "suggested_text": "FLIP: Target 1 Lightsworn monster in your Graveyard; shuffle that target into your Deck, then draw 1 card.",
-      "batch": "INF5",
-      "deferred_reason": "Designer decision needed: the legacy behaviour differs from the approved text. INF5: the legacy is a menu/AI-usable OPT activation (monster_effect_hooks.c dispatch, CanUseMonsterEffect), not a FLIP trigger. The approved FLIP text is an ON_FLIP row, which would fire only on a flip, so the menu use and the AI's use in its Main Phase would be lost. SK_RETURN_TO_DECK zone GRAVEYARD (INF5) now provides the shuffle, so the missing block is no longer the blocker."
+      "batch": "DT1",
+      "dt1_reason": "CONVERTED (DT1, the user's 'make the cards match their text' decision): ON_FLIP row, SK_RETURN_TO_DECK zone GRAVEYARD (count 1, pick, filter MONSTER name_contains Lightsworn), then SK_DRAW 1. The legacy field-menu/AI activation (activated_effects/rinyan_lightsworn_rogue.c) is DROPPED by the decision and the file is deleted. The shuffle is the text's (the target is shuffled into the Deck). Proof: layouts 656 (flip by the AI attack: Raiden shuffled into the Deck, one card drawn, Rinyan in the Graveyard) and 657 (control: no Lightsworn in the Graveyard, nothing moves)."
     },
     {
       "cardId": "BLACK_WINGED_DRAGON",

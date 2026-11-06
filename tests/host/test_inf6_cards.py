@@ -65,10 +65,9 @@ class LegacyKept(unittest.TestCase):
 
     def test_deferred_or_reverted_cards_have_no_row_and_keep_legacy(self):
         # INF7: REAPER_SCYTHE_DREADSCYTHE, VICTORIA and SUBSTITOAD have rows now (see tests/host/test_inf7_cards.py).
-        for card in ("SUMMONER_OF_ILLUSIONS", "NEO_SPACE_CONNECTOR"):
+        # DT1: NEO_SPACE_CONNECTOR is converted (rows now; its legacy file is deleted), so it is no longer in this list.
+        for card in ("SUMMONER_OF_ILLUSIONS",):
             self.assertEqual(_rows(card), [], card)
-        for rel in ("src_custom/activated_effects/neo_space_connector.c",):
-            self.assertTrue((ROOT / rel).is_file(), rel)
 
 
 class LayoutsRegistered(unittest.TestCase):

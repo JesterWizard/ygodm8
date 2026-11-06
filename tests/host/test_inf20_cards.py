@@ -224,7 +224,7 @@ class InfernoWingRows(unittest.TestCase):
 class LayoutsAndRecords(unittest.TestCase):
     def test_layouts_620_to_635_are_registered(self):
         table = _read(TABLE)
-        self.assertEqual(len(re.findall(r"MECHANICS_TUTORIAL_ENTRY\(", table)), 655)  # INF24 appends 5 (651 to 655)  # INF21b appends 13 (636 to 648)
+        self.assertEqual(len(re.findall(r"MECHANICS_TUTORIAL_ENTRY\(", table)), 662)  # INF24 appends 5 (651 to 655)  # INF21b appends 13 (636 to 648)
         layouts = _read(LAYOUTS_C)
         for name in ("INF20DiskYes", "INF20DiskCtl", "INF20DiskTwiceA", "INF20DiskExYes", "INF20DiskExCtl",
                      "INF20IFYes", "INF20IFLp999", "INF20IFLp500", "INF20IFAtkCtl",
@@ -254,7 +254,7 @@ class LayoutsAndRecords(unittest.TestCase):
         tally = _read(TALLY)
         for name in ("Destiny Hero Disk Commander", "Instant Fusion", "Evil Hero Inferno Wing"):
             self.assertNotIn(f"`{name}`", tally, name)
-        self.assertIn("- `680` effects", tally)
+        self.assertIn("- `678` effects", tally)
 
 
 if __name__ == "__main__":

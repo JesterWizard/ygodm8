@@ -803,3 +803,13 @@ extern const struct TimedDuelLayout sScreenshotLayout_INF24ColAtk;
 extern const struct TimedDuelLayout sScreenshotLayout_INF24AtkCtl;
 extern const struct TimedDuelLayout sScreenshotLayout_INF24SelfRevive;
 /* INF24 END */
+
+/* DT1 BEGIN (layouts 656+) */
+extern const struct TimedDuelLayout sScreenshotLayout_DT1RinyanFlipYes;
+extern const struct TimedDuelLayout sScreenshotLayout_DT1RinyanFlipCtl;
+extern const struct TimedDuelLayout sScreenshotLayout_DT1NeoSumDeckYes;
+extern const struct TimedDuelLayout sScreenshotLayout_DT1NeoSumDeckCtl;
+extern const struct TimedDuelLayout sScreenshotLayout_DT1NeoSumHandYes;
+extern const struct TimedDuelLayout sScreenshotLayout_DT1NeoIgYes;
+extern const struct TimedDuelLayout sScreenshotLayout_DT1NeoIgCtl;
+/* DT1 END */

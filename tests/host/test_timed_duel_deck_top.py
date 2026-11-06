@@ -262,6 +262,8 @@ class TestLayouts(unittest.TestCase):
             "INF17TGBelowYes", "INF17TGAboveCtl", "INF17TGEqualCtl", "INF17TGSoloCtl",
             # INF17: the Cocoon Party layouts (569 to 571) set the player Deck top (Chrysalis Pinny, Mole, Dolphin).
             "INF17CPTwoNamesYes", "INF17CPOneNameCtl", "INF17CPNoNeoCtl",
+            # DT1: the Rinyan layouts (656, 657) and the Neo Space Connector ON_SUMMON layouts (658 to 660) set the player Deck top.
+            "DT1RinyanFlipYes", "DT1RinyanFlipCtl", "DT1NeoSumDeckYes", "DT1NeoSumDeckCtl", "DT1NeoSumHandYes",
             # INF17: the Illusion Magic layouts (572 to 575) set the player Deck top (Dark Magician); the card is DEFERRED (legacy row restored).
             "INF17IMDeckGyYes", "INF17IMNoSpellcasterCtl", "INF17IMNecroCtl", "INF17IMNecroSquamataCtl",
             # INF17: the Ace of Sword layouts (576 to 580) copy the INF14 layout 552 tail (Blaze Man on the player Deck top; no draw is made).
