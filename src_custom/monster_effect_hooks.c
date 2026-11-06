@@ -29,7 +29,6 @@
 #include "elemental_hero_bubbleman.h"
 #include "harpies_pet_baby_dragon.h"
 #include "blowback_dragon.h"
-#include "cyber_laser_dragon.h"
 #include "elemental_hero_rampart_blaster.h"
 #include "elemental_hero_tempest.h"
 #include "elemental_hero_wildedge.h"
@@ -87,8 +86,6 @@ unsigned char CanActivateHARPIES_PET_BABY_DRAGON(void);
 void ActivateHARPIES_PET_BABY_DRAGONEffect(void);
 unsigned char CanActivateBLOWBACK_DRAGON(void);
 void ActivateBLOWBACK_DRAGONEffect(void);
-unsigned char CanActivateCYBER_LASER_DRAGON(void);
-void ActivateCYBER_LASER_DRAGONEffect(void);
 unsigned char CanActivateRAVIEL_LORD_OF_PHANTASMS(void);
 void ActivateRAVIEL_LORD_OF_PHANTASMSEffect(void);
 unsigned char CanActivateCHIMERATECH_FORTRESS_DRAGON(void);
@@ -126,8 +123,6 @@ unsigned char CanActivateDESTINY_HERO_DREADNOUGHT_SERVANT(void);
 void ActivateDESTINY_HERO_DREADNOUGHT_SERVANTEffect(void);
 unsigned char CanActivateDESTINY_HERO_DREAMER(void);
 void ActivateDESTINY_HERO_DREAMEREffect(void);
-unsigned char CanActivateDESTINY_HERO_DUNKER(void);
-void ActivateDESTINY_HERO_DUNKEREffect(void);
 unsigned char CanActivateDESTINY_HERO_DUSKTOPIA(void);
 void ActivateDESTINY_HERO_DUSKTOPIAEffect(void);
 unsigned char CanActivateDESTINY_HERO_DYNATAG(void);
@@ -819,9 +814,6 @@ unsigned char CanActivateMonsterEffect(void) {
       case MONSTER_EFFECT_BLOWBACK_DRAGON:
         canActivate = CanActivateBLOWBACK_DRAGON();
         break;
-      case MONSTER_EFFECT_CYBER_LASER_DRAGON:
-        canActivate = CanActivateCYBER_LASER_DRAGON();
-        break;
       case MONSTER_EFFECT_RAVIEL_LORD_OF_PHANTASMS:
         canActivate = CanActivateRAVIEL_LORD_OF_PHANTASMS();
         break;
@@ -1007,11 +999,6 @@ static void ActivateMonsterEffectBody(struct DuelCard *zone)
     return;
   }
 
-  if (gCardInfo.monsterEffect == MONSTER_EFFECT_CYBER_LASER_DRAGON) {
-    ActivateCYBER_LASER_DRAGONEffect();
-    return;
-  }
-
   if (gCardInfo.monsterEffect == MONSTER_EFFECT_RAVIEL_LORD_OF_PHANTASMS) {
     ActivateRAVIEL_LORD_OF_PHANTASMSEffect();
     return;
@@ -1171,10 +1158,6 @@ static void ActivateMonsterEffectBody(struct DuelCard *zone)
   }
   if (gMonEffect.id == DESTINY_HERO_DREAMER) {
     ActivateDESTINY_HERO_DREAMEREffect();
-    return;
-  }
-  if (gMonEffect.id == DESTINY_HERO_DUNKER) {
-    ActivateDESTINY_HERO_DUNKEREffect();
     return;
   }
   if (gMonEffect.id == DESTINY_HERO_DUSKTOPIA) {
@@ -1343,7 +1326,6 @@ void MonsterActionMenu__Replacement(void) {
       if (!isFaceUp || zone->id == CANNON_SOLDIER || zone->id == MAN_THRO_TRO
           || zone->id == HARPIES_PET_BABY_DRAGON
           || zone->id == BLOWBACK_DRAGON
-          || zone->id == CYBER_LASER_DRAGON
           || zone->id == ELEMENTAL_HERO_RAMPART_BLASTER
           || zone->id == ELEMENTAL_HERO_TEMPEST
           || zone->id == ELEMENTAL_HERO_WILDEDGE
@@ -1469,7 +1451,6 @@ FAILED:
               || gDuelCursor.state == DUEL_CURSOR_JOWLS_OF_DARK_DEMISE_TARGET
               || gDuelCursor.state == DUEL_CURSOR_HARPIES_PET_BABY_DRAGON_TARGET
               || gDuelCursor.state == DUEL_CURSOR_BLOWBACK_DRAGON_TARGET
-              || gDuelCursor.state == DUEL_CURSOR_CYBER_LASER_DRAGON_TARGET
               || gDuelCursor.state == DUEL_CURSOR_TERRA_FIRMA_TARGET
               || gDuelCursor.state == DUEL_CURSOR_ELEMENTAL_HERO_GAIA_TARGET
               || gDuelCursor.state == DUEL_CURSOR_ELEMENTAL_HERO_PLASMA_VICE_TARGET

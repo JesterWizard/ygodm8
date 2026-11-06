@@ -1161,3 +1161,37 @@
   MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF13OverflowAi, DUELIST_TRISTAN_092,
                            sShot_Title_INF13OverflowAi, NULL, NULL, CARD_NONE)
 /* INF13 END */
+/* INF14 BEGIN (layouts 535+) */
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF14DestinyDrawYes, DUELIST_TRISTAN_092,
+                           sShot_Title_INF14DestinyDrawYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF14DestinyDrawCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_INF14DestinyDrawCtl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF14DunkerYes, DUELIST_TRISTAN_092,
+                           sShot_Title_INF14DunkerYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF14DunkerOnce, DUELIST_TRISTAN_092,
+                           sShot_Title_INF14DunkerOnce, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF14LaserYes, DUELIST_TRISTAN_092,
+                           sShot_Title_INF14LaserYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF14LaserCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_INF14LaserCtl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF14SteleNecro, DUELIST_TRISTAN_092,
+                           sShot_Title_INF14SteleNecro, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF14SalvageNecroCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_INF14SalvageNecroCtl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF14OilSameName, DUELIST_TRISTAN_092,
+                           sShot_Title_INF14OilSameName, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF14OilDistinct, DUELIST_TRISTAN_092,
+                           sShot_Title_INF14OilDistinct, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF14OilMenu, DUELIST_TRISTAN_092,
+                           sShot_Title_INF14OilMenu, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF14SalvageNoNecro, DUELIST_TRISTAN_092,
+                           sShot_Title_INF14SalvageNoNecro, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF14LaserOnce, DUELIST_TRISTAN_092,
+                           sShot_Title_INF14LaserOnce, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF14OilNecroRefused, DUELIST_TRISTAN_092,
+                           sShot_Title_INF14OilNecroRefused, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF14OilFullHand, DUELIST_TRISTAN_092,
+                           sShot_Title_INF14OilFullHand, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF14OilFourHandCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_INF14OilFourHandCtl, NULL, NULL, CARD_NONE)
+/* INF14 END */

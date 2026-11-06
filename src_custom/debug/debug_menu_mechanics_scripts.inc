@@ -695,3 +695,21 @@ static const u8 sShot_Title_INF13OverflowFaceDown[] APPEND_RODATA = "INF13 Overf
 static const u8 sShot_Title_INF13OverflowNoTarget[] APPEND_RODATA = "INF13 Overflowing Treasure, no monster control (layout 533)";
 static const u8 sShot_Title_INF13OverflowAi[] APPEND_RODATA = "INF13 Overflowing Treasure, AI activates (layout 534)";
 /* INF13 END */
+/* INF14 BEGIN (layouts 535+) */
+static const u8 sShot_Title_INF14DestinyDrawYes[] APPEND_RODATA = "INF14 Destiny Draw, two Destiny HERO in hand (layout 535)";
+static const u8 sShot_Title_INF14DestinyDrawCtl[] APPEND_RODATA = "INF14 Destiny Draw, no Destiny HERO control (layout 536)";
+static const u8 sShot_Title_INF14DunkerYes[] APPEND_RODATA = "INF14 Destiny HERO - Dunker, one Destiny HERO in hand (layout 537)";
+static const u8 sShot_Title_INF14DunkerOnce[] APPEND_RODATA = "INF14 Destiny HERO - Dunker, once per turn (layout 538)";
+static const u8 sShot_Title_INF14LaserYes[] APPEND_RODATA = "INF14 Cyber Laser Dragon, Blue-Eyes White Dragon target (layout 539)";
+static const u8 sShot_Title_INF14LaserCtl[] APPEND_RODATA = "INF14 Cyber Laser Dragon, no monster target control (layout 540)";
+static const u8 sShot_Title_INF14SteleNecro[] APPEND_RODATA = "INF14 Gravekeeper's Stele under Necrovalley (layout 541)";
+static const u8 sShot_Title_INF14SalvageNecroCtl[] APPEND_RODATA = "INF14 Salvage under Necrovalley control (layout 542)";
+static const u8 sShot_Title_INF14OilSameName[] APPEND_RODATA = "INF14 Oil, two copies of one name (layout 543)";
+static const u8 sShot_Title_INF14OilDistinct[] APPEND_RODATA = "INF14 Oil, two different names control (layout 544)";
+static const u8 sShot_Title_INF14OilMenu[] APPEND_RODATA = "INF14 Oil, second menu excludes the picked name (layout 545)";
+static const u8 sShot_Title_INF14SalvageNoNecro[] APPEND_RODATA = "INF14 Salvage without Necrovalley control (layout 546)";
+static const u8 sShot_Title_INF14LaserOnce[] APPEND_RODATA = "INF14 Cyber Laser Dragon once per turn (layout 547)";
+static const u8 sShot_Title_INF14OilNecroRefused[] APPEND_RODATA = "INF14 Oil under Necrovalley, refused (layout 548)";
+static const u8 sShot_Title_INF14OilFullHand[] APPEND_RODATA = "INF14 Oil with a full hand, refused (layout 549)";
+static const u8 sShot_Title_INF14OilFourHandCtl[] APPEND_RODATA = "INF14 Oil with one empty hand slot control (layout 550)";
+/* INF14 END */

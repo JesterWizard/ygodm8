@@ -306,7 +306,7 @@ class TestAttackSourceChecks(unittest.TestCase):
     def test_coin_gate_reads_the_heads_and_tails_branches(self):
         text = _squash(_read(ROOT / "src_custom" / "effect_system" / "effect_skeleton_triggers.c"))
         self.assertIn("if (!headsOk && !tailsOk)", text)  # at least one branch has its targets
-        self.assertIn("CoinBranchHasTargets(script, &run, (u8)(i + 1 + heads), tails, monsterZoneFreed, &tailsFreed)", text)
+        self.assertIn("CoinBranchHasTargets(script, &run, (u8)(i + 1 + heads), tails, monsterZoneFreed, handFreed, &tailsFreed, &tailsHandFreed)", text)  # INF14 revision
         self.assertIn("i = (u8)(i + heads + tails);", text)  # the branch steps are not checked as plain steps
 
     def test_coin_op_is_run_by_the_script_runner_before_each_step(self):

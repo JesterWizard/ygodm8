@@ -627,10 +627,12 @@
     },
     {
       "cardId": "CYBER_LASER_DRAGON",
-      "status": "BLOCKED",
+      "status": "CONVERTED",
       "verdict": "KEEP",
-      "missing": "FILTER_OR_STAT: filter keys AND together, so 'ATK or DEF at least 2400' cannot be written in one filter (atk_min and def_min would both be required).",
-      "suggested_text": "Once per turn, you can destroy 1 monster with ATK or DEF equal to or higher than the ATK of this card."
+      "missing": null,
+      "suggested_text": "Once per turn, you can destroy 1 monster with ATK or DEF equal to or higher than the ATK of this card.",
+      "batch": "INF14",
+      "inf14_reason": "CONVERTED (INF14): IGNITION (OPT by default), SK_DESTROY OPP MONSTERS pick, face_up_only, any_of printed ATK >= 2400 / DEF >= 2400. Monsters only (the legacy also took face-up Spells/Traps through their 0xFFFF printed ATK; that is a legacy bug). Printed stats, as the legacy and the filter support; the text says the current ATK of this card (2400 unboosted). Proofs (layouts 539, 540): 539 Blue-Eyes White Dragon (ATK 3000) destroyed (AI Graveyard); 540 control: the AI Flame Swordsman (ATK 1800) and face-up Pot of Greed are not targets, Effect refused, nothing changes. monsterEffect 154 to 0 (MONSTER_EFFECT_UNUSED_CYBER_LASER_DRAGON slot kept). Legacy activated_effects/cyber_laser_dragon.c, include/cyber_laser_dragon.h and the hooks removed (the cursor define is gone with it)."
     },
     {
       "cardId": "DARK_END_DRAGON",
@@ -877,10 +879,12 @@
     },
     {
       "cardId": "DESTINY_DRAW",
-      "status": "BLOCKED",
+      "status": "CONVERTED",
       "verdict": "KEEP",
-      "missing": "DISCARD_FILTER: SK_DISCARD has no filter key, so the discard cannot be limited to Destiny HERO cards.",
-      "suggested_text": "Discard 1 Destiny HERO card; draw 2 cards."
+      "missing": null,
+      "suggested_text": "Discard 1 Destiny HERO card; draw 2 cards.",
+      "batch": "INF14",
+      "inf14_reason": "CONVERTED (INF14): ACTIVATE SPELL, SK_DISCARD exact pick (filter Destiny HERO monster; \"ai\": \"FIRST_COLUMN\", so the AI discards the first match by column as the legacy did), then SK_DRAW 2. Proofs (layouts 535, 536): 535 the human picks the second of two Destiny HERO (Disk Commander to the Graveyard, Defender stays, Dark Magician and Kuriboh drawn, Deck cardsDrawn 5 to 7); 536 no Destiny HERO in hand: not activatable (no discard, no draw). Legacy spell_effects/destiny_draw.c removed."
     },
     {
       "cardId": "DESTINY_END_DRAGOON",
@@ -2633,10 +2637,12 @@
     },
     {
       "cardId": "GRAVEKEEPERS_STELE",
-      "status": "BLOCKED",
+      "status": "CONVERTED",
       "verdict": "KEEP",
-      "missing": "EXACT_ADD_FROM_GY: SK_ADD_FROM_GY takes 'up to count' with no exact flag, so 'target 2' cannot require two Gravekeepers. (Draft: SK_ADD_FROM_GY count 2, filter card_kind MONSTER + name_contains Gravekeeper, compiles.)",
-      "suggested_text": "Target 2 Gravekeeper's monsters in your GY; add those targets to your hand. This effect cannot be negated by the effect of Necrovalley."
+      "missing": null,
+      "suggested_text": "Target 2 Gravekeeper's monsters in your GY; add those targets to your hand. This effect cannot be negated by the effect of Necrovalley.",
+      "batch": "INF14",
+      "inf14_reason": "CONVERTED (INF14, Block A): ACTIVATE SPELL, SK_ADD_FROM_GY count 2 pick exact (Gravekeeper's monsters), ignore_necrovalley (a1 EFFECT_ADD_FROM_GY_IGNORE_NECROVALLEY, the Necrovalley refusal skipped in AddChosenFromGraveyard). Proof (layout 541): Necrovalley face-up on our backrow, Stele adds Gravekeeper's Spy and Gravekeeper's Nobleman to the hand and goes to the Graveyard. Control (layouts 542 and 546, Salvage with the same keys and a Graveyard of two AQUA monsters): under Necrovalley nothing is added (542); without Necrovalley both are added (546). Legacy spell_effects/gravekeepers_stele.c removed."
     },
     {
       "cardId": "GRAVEKEEPERS_TRAP",

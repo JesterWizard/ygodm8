@@ -196,7 +196,7 @@ class EquipCWiringTests(unittest.TestCase):
     def test_op_is_dispatched_gated_and_in_the_skeleton_range(self):
         ops = _read(OPS_C)
         self.assertIn("case EFFECT_SCRIPT_SK_EQUIP:\n    return EquipOneTarget(step, run, askPlayer);", ops)
-        gate = _function_body(ops, "u8 EffectSkeleton_StepHasTargetAfter(")
+        gate = _function_body(ops, "u8 EffectSkeleton_StepHasTargetAfterHand(")
         self.assertIn("case EFFECT_SCRIPT_SK_EQUIP:", gate)
         self.assertIn("CountTargetsForWho(&plain, run, EFFECT_ZONE_MONSTERS, SK_EQUIP_FLAGS) > 0", gate)
         self.assertIn("op == EFFECT_SCRIPT_SK_EQUIP", _function_body(ops, "u8 EffectSkeleton_IsSkeletonOp("))

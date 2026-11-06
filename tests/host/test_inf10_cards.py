@@ -133,7 +133,7 @@ class Layouts(unittest.TestCase):
     def test_table_has_502_plus_entries(self):
         table = TABLE.read_text(encoding="utf-8")
         entries = len(re.findall(r"MECHANICS_TUTORIAL_ENTRY\(", table))
-        self.assertEqual(entries, 502 + len(INF10_LAYOUTS) + 10 + 10)  # INF13 appends 525 to 534 (10 layouts)  # INF11 appends 515 to 517 (3 layouts); INF12 appends 518 to 524 (7 layouts)
+        self.assertEqual(entries, 502 + len(INF10_LAYOUTS) + 10 + 10 + 16)  # INF14 appends 535 to 550 (16 layouts)  # INF13 appends 525 to 534 (10 layouts)  # INF11 appends 515 to 517 (3 layouts); INF12 appends 518 to 524 (7 layouts)
 
 
 class Tally(unittest.TestCase):

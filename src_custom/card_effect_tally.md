@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `704` effects
+- `700` effects
 
 ## Tally
 
@@ -146,7 +146,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Dark Magician The Dragon Knight` | `src_custom/activated_effects/dark_magician_the_dragon_knight.c` |
 | `activated_effects` | `Decoy Dragon` | `src_custom/activated_effects/decoy_dragon.c` |
 | `permanent_effects` | `Despair From The Dark` | `src_custom/permanent_effects/despair_from_the_dark.c` |
-| `spell_effects` | `Destiny Draw` | `src_custom/spell_effects/destiny_draw.c` |
 | `activated_effects` | `Destiny End Dragoon` | `src_custom/activated_effects/destiny_end_dragoon.c` |
 | `activated_effects` | `Destiny Hero Blade Master` | `src_custom/activated_effects/destiny_hero_blade_master.c` |
 | `activated_effects` | `Destiny Hero Captain Tenacious` | `src_custom/activated_effects/destiny_hero_captain_tenacious.c` |
@@ -158,7 +157,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Destiny Hero Disk Commander` | `src_custom/activated_effects/destiny_hero_disk_commander.c` |
 | `permanent_effects` | `Destiny Hero Dogma` | `src_custom/permanent_effects/destiny_hero_dogma.c` |
 | `activated_effects` | `Destiny Hero Dreamer` | `src_custom/activated_effects/destiny_hero_dreamer.c` |
-| `activated_effects` | `Destiny Hero Dunker` | `src_custom/activated_effects/destiny_hero_dunker.c` |
 | `activated_effects` | `Destiny Hero Dusktopia` | `src_custom/activated_effects/destiny_hero_dusktopia.c` |
 | `activated_effects` | `Destiny Hero Dynatag` | `src_custom/activated_effects/destiny_hero_dynatag.c` |
 | `activated_effects` | `Destiny Hero Dystopia` | `src_custom/activated_effects/destiny_hero_dystopia.c` |
@@ -645,7 +643,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Gravekeepers Priestess` | `src_custom/activated_effects/gravekeepers_priestess.c` |
 | `activated_effects` | `Gravekeepers Shaman` | `src_custom/activated_effects/gravekeepers_shaman.c` |
 | `activated_effects` | `Gravekeepers Spiritualist` | `src_custom/activated_effects/gravekeepers_spiritualist.c` |
-| `spell_effects` | `Gravekeepers Stele` | `src_custom/spell_effects/gravekeepers_stele.c` |
 | `trap_effects` | `Gravekeepers Trap` | `src_custom/trap_effects/gravekeepers_trap.c` |
 | `trap_effects` | `Half Counter` | `src_custom/trap_effects/half_counter.c` |
 | `trap_effects` | `Imperial Tombs Of Necrovalley` | `src_custom/trap_effects/imperial_tombs_of_necrovalley.c` |
@@ -667,7 +664,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Majesty Hyperion` | `src_custom/activated_effects/majesty_hyperion.c` |
 | `activated_effects` | `Master Hyperion` | `src_custom/activated_effects/master_hyperion.c` |
 | `activated_effects` | `Necroface` | `src_custom/activated_effects/necroface.c` |
-| `spell_effects` | `Oil` | `src_custom/spell_effects/oil.c` |
 | `spell_effects` | `One Day Of Peace` | `src_custom/spell_effects/one_day_of_peace.c` |
 | `spell_effects` | `Pot Of Extravagance` | `src_custom/spell_effects/pot_of_extravagance.c` |
 | `trap_effects` | `Necrovalley Temple` | `src_custom/trap_effects/necrovalley_temple.c` |

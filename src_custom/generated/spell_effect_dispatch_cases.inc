@@ -146,9 +146,6 @@
     case DARK_SNAKE_SYNDROME:
       EffectDarkSnakeSyndrome();
       return;
-    case DESTINY_DRAW:
-      EffectDESTINY_DRAW();
-      return;
     case DE_SYNCHRO:
       EffectDE_SYNCHRO();
       return;
@@ -250,9 +247,6 @@
       return;
     case GRAVEKEEPERS_SERVANT:
       EffectGravekeepersServant();
-      return;
-    case GRAVEKEEPERS_STELE:
-      EffectGRAVEKEEPERS_STELE();
       return;
     case HARPIES_FEATHER_REST:
       EffectHARPIES_FEATHER_REST();
@@ -394,9 +388,6 @@
       return;
     case OBLITERATE_BLAZE:
       EffectOBLITERATE_BLAZE();
-      return;
-    case OIL:
-      EffectOIL();
       return;
     case ONE_DAY_OF_PEACE:
       EffectONE_DAY_OF_PEACE();

@@ -47,7 +47,6 @@
 #include "jowls_of_dark_demise.h"
 #include "harpies_pet_baby_dragon.h"
 #include "blowback_dragon.h"
-#include "cyber_laser_dragon.h"
 #include "effect_opp_battler_atk.h"
 #include "spirit_ryu.h"
 #include "graveyard_effects.h"
@@ -1765,9 +1764,6 @@ void HandleAButtonAction__Replacement(void)
     case DUEL_CURSOR_BLOWBACK_DRAGON_TARGET:
       TrySelectBlowbackDragonTarget();
       break;
-    case DUEL_CURSOR_CYBER_LASER_DRAGON_TARGET:
-      TrySelectCyberLaserDragonTarget();
-      break;
     case DUEL_CURSOR_TERRA_FIRMA_TARGET:
       TrySelectElementalHeroTerraFirmaTarget();
       break;
@@ -1821,9 +1817,6 @@ void HandleBButtonAction__Replacement(void)
       break;
     case DUEL_CURSOR_BLOWBACK_DRAGON_TARGET:
       CancelBlowbackDragonTargeting();
-      break;
-    case DUEL_CURSOR_CYBER_LASER_DRAGON_TARGET:
-      CancelCyberLaserDragonTargeting();
       break;
     case DUEL_CURSOR_TERRA_FIRMA_TARGET:
       CancelElementalHeroTerraFirmaTargeting();

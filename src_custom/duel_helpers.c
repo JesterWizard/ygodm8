@@ -1478,6 +1478,45 @@ u8 Duel_CardNameContains(u16 cardId, const char *needle)
   return match;
 }
 
+/* INF14 (Oil, distinct_names): TRUE when both card ids print the same name (the name the card info shows). The card info is saved
+ * and restored as Duel_CardNameContains does. */
+u8 Duel_CardsShareName(u16 a, u16 b)
+{
+  const u8 *nameA;
+  const u8 *nameB;
+  u16 savedAtk;
+  u16 savedDef;
+  u16 savedId;
+  u8 i;
+
+  if (a == CARD_NONE || b == CARD_NONE)
+    return FALSE;
+  if (a == b)
+    return TRUE;
+
+  savedAtk = gCardInfo.atk;
+  savedDef = gCardInfo.def;
+  savedId = gCardInfo.id;
+
+  SetCardInfo(a);
+  nameA = gCardInfo.name;
+  SetCardInfo(b);
+  nameB = gCardInfo.name;
+
+  if (savedId != CARD_NONE) {
+    if (gCardInfo.id != savedId)
+      SetCardInfo(savedId);
+    gCardInfo.atk = savedAtk;
+    gCardInfo.def = savedDef;
+  }
+
+  if (nameA == NULL || nameB == NULL)
+    return FALSE;
+  for (i = 0; nameA[i] != 0 && nameA[i] == nameB[i]; i++)
+    ;
+  return nameA[i] == nameB[i];
+}
+
 u8 Duel_IsAmazonessCard(u16 cardId)
 {
   return Duel_CardNameContains(cardId, sAmazonessArchetypeName);
@@ -3026,6 +3065,10 @@ enum DuelActionResult Duel_AddCardIdToHand(u8 duelist, u16 cardId, u8 updateGfx)
     return DUEL_ACTION_NO_ZONE;
 
   handSlot = SixCardHand_ZoneAtHandRow(gTurnHands[duelist], (u8)handZone);
+  /* INF14: the vanilla FirstEmptyZoneInRow returns 0 (not -1) when the five base slots are full, and the expanded-hand
+   * replacement only finds extra slots when the expanded hand is on. A full hand must refuse the add, not overwrite slot 0. */
+  if (handSlot == NULL || handSlot->id != CARD_NONE)
+    return DUEL_ACTION_NO_ZONE;
   handSlot->id = cardId;
   handSlot->isFaceUp = FALSE;
   handSlot->isLocked = FALSE;

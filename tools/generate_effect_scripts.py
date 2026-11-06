@@ -411,7 +411,7 @@ SKELETON_SPECS = {
     # instead of a count (see _discard_all_args). count is required unless all is set.
     # event_card (PG28, Drop Off): the card the trigger's event names (the drawn card, TRAP_ON_OPP_DRAW with normal_draw), discarded
     # from the drawing duelist's hand (who OPP). Count is implied 1 and no filter, pick, picker, exact or all.
-    "SK_DISCARD": {"keys": {"who", "count", "pick", "picker", "exact", "all", "filter", "event_card"}, "required": {"who"}, "filter": True},
+    "SK_DISCARD": {"keys": {"who", "count", "pick", "picker", "exact", "all", "filter", "event_card", "ai"}, "required": {"who"}, "filter": True},
     # PG42 (Deck Destruction Virus): zone HAND sends the matching hand cards to the Graveyard (count ALL only, no pick).
     "SK_DESTROY": {"keys": {"who", "zone", "count", "filter", "pick", "this_card", "optional_step", "may_be_empty"},
                    "required": {"who", "zone", "count"},
@@ -437,7 +437,10 @@ SKELETON_SPECS = {
     "SK_SEARCH": {"keys": {"count", "filter", "lock_name", "pick", "prefer"}, "required": {"count"}, "filter": True},
     # pick (PG18, Salvage): the player picks count cards from the Graveyard menu, one after another (the AI takes the first
     # matches, newest first). exact (PG18): all-or-nothing: the gate needs count matches and count empty hand slots.
-    "SK_ADD_FROM_GY": {"keys": {"count", "filter", "pick", "exact"}, "required": {"count"}, "filter": True},
+    # INF14: ignore_necrovalley (true): the add is not stopped by Necrovalley (Gravekeeper's Stele). distinct_names (true, with pick):
+    # a later pick skips a card that shares a name with a card already picked (Oil). Both are a1 bits (_add_from_gy_flags).
+    "SK_ADD_FROM_GY": {"keys": {"count", "filter", "pick", "exact", "ignore_necrovalley", "distinct_names"}, "required": {"count"},
+                       "filter": True},
     # No arguments (PG18, Negate Attack): ends the Battle Phase of the turn duelist. Its gate always passes.
     "SK_END_BATTLE_PHASE": {"keys": set(), "required": set(), "filter": False},
     # turns (PG18, Final Countdown): 1..255. Records a countdown for the controller that wins the Duel when it ends. Only in an
@@ -1712,6 +1715,34 @@ def _picker_a1(step: dict, a1: str, op: str, where: str) -> str:
         raise SystemExit(f"{where}: picker needs pick true")
     if step.get("who") != "OPP":
         raise SystemExit(f"{where}: picker is only for who OPP (the controller's own hand is picked with no picker)")
+    return a1
+
+
+def _discard_ai_a1(step: dict, a1: str, where: str) -> str:
+    """INF14 (Destiny Draw, Destiny HERO - Dunker): "ai": "FIRST_COLUMN" on a picked SELF discard of one card. The AI's automatic
+    choice is the first matching hand card by column (the legacy AI), not the highest-ATK monster (EFFECT_DISCARD_AI_FIRST_COLUMN)."""
+    if step["ai"] != "FIRST_COLUMN":
+        raise SystemExit(f"{where}: ai must be \"FIRST_COLUMN\", got {step['ai']!r}")
+    if step.get("pick") is not True or step.get("who") != "SELF" or step.get("count") != 1:
+        raise SystemExit(f"{where}: ai needs pick true, who SELF and count 1 (a picked SELF discard)")
+    if "all" in step or "event_card" in step or "picker" in step:
+        raise SystemExit(f"{where}: ai cannot be used with all, event_card or picker")
+    return f"({a1} | EFFECT_DISCARD_AI_FIRST_COLUMN)"
+
+
+def _add_from_gy_flags(step: dict, a1: str, where: str) -> str:
+    """INF14: a1 bits of SK_ADD_FROM_GY. ignore_necrovalley (true) skips the Necrovalley refusal (Gravekeeper's Stele).
+    distinct_names (true, needs pick) makes a later pick skip the cards that share a name with a picked card (Oil)."""
+    if "ignore_necrovalley" in step:
+        if step["ignore_necrovalley"] is not True:
+            raise SystemExit(f"{where}: ignore_necrovalley must be true, got {step['ignore_necrovalley']!r}")
+        a1 = f"({a1} | EFFECT_ADD_FROM_GY_IGNORE_NECROVALLEY)"
+    if "distinct_names" in step:
+        if step["distinct_names"] is not True:
+            raise SystemExit(f"{where}: distinct_names must be true, got {step['distinct_names']!r}")
+        if step.get("pick") is not True:
+            raise SystemExit(f"{where}: distinct_names needs pick true (the later picks are the ones it changes)")
+        a1 = f"({a1} | EFFECT_ADD_FROM_GY_DISTINCT_NAMES)"
     return a1
 
 
@@ -4142,6 +4173,11 @@ def _skeleton_args(step: dict, card_id: str, filters: FilterTable,
             a1 = _pick_a1(op, step, a1, where)
             if step.get("picker") == "OPP":
                 a1 = f"({a1} | EFFECT_STEP_PICKER_OPP)"
+
+    if op == "SK_DISCARD" and "ai" in step:
+        a1 = _discard_ai_a1(step, a1, where)
+    if op == "SK_ADD_FROM_GY" and ("ignore_necrovalley" in step or "distinct_names" in step):
+        a1 = _add_from_gy_flags(step, a1, where)
 
     if "optional_step" in step:
         # PG29 (Magical Dimension): the controller may decline this destroy (EFFECT_STEP_OPTIONAL in s0, effect_optional.c). Only a

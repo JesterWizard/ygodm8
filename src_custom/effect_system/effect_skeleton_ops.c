@@ -909,8 +909,21 @@ static u8 CountEmptyHandZones(u8 turnDuelist)
 /* The Graveyard index (0 = bottom) that a "pick" / "exact" Graveyard step takes next: the player's choice among the matches that
  * are not already chosen (the menu lists them, newest first), or the first such match for the AI. -1 when nothing matches or the
  * player cancels. The chosen indices are only read here: nothing moves until every pick is made (AddChosenFromGraveyard). */
-static s16 PickGraveyardIndex(u8 fixedDuelist, u8 filter, const struct EffectRunCtx *run, u8 askPlayer,
-                              const s16 *taken, u8 takenCount)
+/* INF14: TRUE when the Graveyard card at gyIndex shares a name with a card already taken (distinct_names, Oil). */
+static u8 SharesNameWithTaken(u8 fixedDuelist, u8 gyIndex, const s16 *taken, u8 takenCount)
+{
+  u16 cardId = GraveyardExpand_GetCardAt(fixedDuelist, gyIndex);
+  u8 t;
+
+  for (t = 0; t < takenCount; t++) {
+    if (Duel_CardsShareName(cardId, GraveyardExpand_GetCardAt(fixedDuelist, taken[t])))
+      return TRUE;
+  }
+  return FALSE;
+}
+
+static s16 PickGraveyardIndexEx(u8 fixedDuelist, u8 filter, const struct EffectRunCtx *run, u8 askPlayer,
+                                const s16 *taken, u8 takenCount, u8 distinctNames)
 {
   u8 count = GraveyardExpand_GetCount(fixedDuelist);
   u8 indices[EXPANDED_GRAVEYARD_CAPACITY];
@@ -928,6 +941,9 @@ static s16 PickGraveyardIndex(u8 fixedDuelist, u8 filter, const struct EffectRun
     }
     if (used)
       continue;
+    /* INF14 (distinct_names, Oil): a later pick skips a card whose name an earlier pick already has (the menu lists neither). */
+    if (distinctNames && SharesNameWithTaken(fixedDuelist, gyIndex, taken, takenCount))
+      continue;
     if (SlotMatches(GraveyardExpand_GetCardAt(fixedDuelist, gyIndex), NULL, filter, run, 0))
       indices[n++] = gyIndex;
   }
@@ -937,6 +953,12 @@ static s16 PickGraveyardIndex(u8 fixedDuelist, u8 filter, const struct EffectRun
   if (!askPlayer)
     return (s16)indices[0];
   return EffectSkeleton_PlayerPickGraveyardIndex(fixedDuelist, indices, n);
+}
+
+static s16 PickGraveyardIndex(u8 fixedDuelist, u8 filter, const struct EffectRunCtx *run, u8 askPlayer,
+                              const s16 *taken, u8 takenCount)
+{
+  return PickGraveyardIndexEx(fixedDuelist, filter, run, askPlayer, taken, takenCount, 0);
 }
 
 /* SK_ADD_FROM_GY with "pick" and/or "exact" (PG18, Salvage). Every card is chosen first (the player's Graveyard menu, or the
@@ -964,7 +986,14 @@ static enum DuelActionResult AddChosenFromGraveyard(const struct EffectScriptSte
     return DUEL_ACTION_INVALID;
   if (limit > SK_ADD_FROM_GY_CHOICE_MAX)
     return DUEL_ACTION_INVALID;
-  if (Necrovalley_BlocksGraveyardMove())
+  /* INF14 (Oil, legacy AddGraveyardCardToHand): a non-exact add takes no more cards than there are empty hand slots (the legacy
+   * Oil asked for a second card only with two slots free). The picks stop at the room, so no card is chosen that cannot move. */
+  if (!exact && limit > CountEmptyHandZones(controller))
+    limit = CountEmptyHandZones(controller);
+  if (limit == 0)
+    return DUEL_ACTION_NO_TARGET;
+  /* INF14 (ignore_necrovalley, Gravekeeper's Stele): the add is not stopped by Necrovalley. */
+  if (!(step->a1 & EFFECT_ADD_FROM_GY_IGNORE_NECROVALLEY) && Necrovalley_BlocksGraveyardMove())
     return DUEL_ACTION_BLOCKED;
 
   want = exact ? limit : 1;
@@ -973,7 +1002,8 @@ static enum DuelActionResult AddChosenFromGraveyard(const struct EffectScriptSte
     return DUEL_ACTION_NO_TARGET;
 
   while (n < limit) {
-    s16 index = PickGraveyardIndex(fixedDuelist, step->filter, run, askPlayer, chosen, n);
+    s16 index = PickGraveyardIndexEx(fixedDuelist, step->filter, run, askPlayer, chosen, n,
+                                     (step->a1 & EFFECT_ADD_FROM_GY_DISTINCT_NAMES) != 0);
 
     if (index < 0)
       break;
@@ -1896,6 +1926,9 @@ static enum DuelActionResult DiscardPick(const struct EffectScriptStep *step,
     zone = EffectSkeleton_PlayerPickHandCard(candidates, n);
     if (zone == NULL)
       return IsDuelOver() == TRUE ? DUEL_ACTION_DUEL_OVER : DUEL_ACTION_CANCELLED;
+  } else if ((step->a1 & EFFECT_DISCARD_AI_FIRST_COLUMN) != 0) {
+    /* INF14 (Destiny Draw, Destiny HERO - Dunker): the AI discards the first match by column, as the legacy card. */
+    zone = candidates[0];
   } else if (step->filter != 0 && step->a0 == EFFECT_WHO_SELF) {
     zone = HighestAtkMonsterCandidate(candidates, n);
   } else {
@@ -5441,8 +5474,19 @@ static u8 SearchGateHolds(u8 controller, const struct EffectScriptStep *step, co
   return CountDeckFor(controller, step->filter, &probe, 0) > 0;
 }
 
+u8 EffectSkeleton_StepFreesHand(const struct EffectScriptStep *step)
+{
+  return step->op == EFFECT_SCRIPT_SK_DISCARD || step->op == EFFECT_SCRIPT_SK_DISCARD_SELF;
+}
+
 u8 EffectSkeleton_StepHasTargetAfter(const struct EffectScriptStep *step, const struct EffectRunCtx *run,
                                      u8 monsterZoneFreed)
+{
+  return EffectSkeleton_StepHasTargetAfterHand(step, run, monsterZoneFreed, FALSE);
+}
+
+u8 EffectSkeleton_StepHasTargetAfterHand(const struct EffectScriptStep *step, const struct EffectRunCtx *run,
+                                         u8 monsterZoneFreed, u8 handFreed)
 {
   struct EffectScriptStep plain;
   u8 controller;
@@ -5570,11 +5614,17 @@ u8 EffectSkeleton_StepHasTargetAfter(const struct EffectScriptStep *step, const 
   case EFFECT_SCRIPT_SK_COPY_SPELL_FROM_OPP_GY:
     return EffectSkeleton_CopySpellFromOppGyHolds(run);
   case EFFECT_SCRIPT_SK_ADD_FROM_GY:
+    /* INF14 (Oil, Stele): Necrovalley refuses the add (the activation does nothing), unless the step has ignore_necrovalley. */
+    if (!(plain.a1 & EFFECT_ADD_FROM_GY_IGNORE_NECROVALLEY) && Necrovalley_BlocksGraveyardMove())
+      return FALSE;
     /* exact (PG18, Salvage): the activation needs count matches in the Graveyard and count empty hand slots, else nothing. */
     if (plain.s0 == EFFECT_STEP_EXACT)
       return CountZonesFor(controller, EFFECT_ZONE_GRAVEYARD, plain.filter, run, 0) >= plain.a2
           && CountEmptyHandZones(controller) >= plain.a2;
-    return CountZonesFor(controller, EFFECT_ZONE_GRAVEYARD, plain.filter, run, 0) > 0;
+    /* INF14 (Oil): a non-exact add needs a match and one empty hand slot (a hand card sent by an earlier step of the entry
+     * frees one: handFreed). Otherwise the add moves nothing, as the legacy refused the activation. */
+    return CountZonesFor(controller, EFFECT_ZONE_GRAVEYARD, plain.filter, run, 0) > 0
+        && (handFreed || CountEmptyHandZones(controller) >= 1);
   case EFFECT_SCRIPT_SK_SPECIAL_SUMMON:
     /* PG39: the BANISHED and EXTRA_DECK sources (effect_skeleton_extra.c). PG40: an Extra Deck summon needs a free monster zone
      * (the legacy Magical Scientist refused before it paid), unless an earlier step freed one (Metamorphosis' Tribute). */

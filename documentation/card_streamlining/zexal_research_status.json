@@ -380,10 +380,12 @@
     },
     {
       "cardId": "OIL",
-      "status": "BLOCKED",
+      "status": "CONVERTED",
       "verdict": "KEEP",
-      "missing": "DISTINCT_NAME_PICK: SK_ADD_FROM_GY takes up to count matches with no 'different names' rule, so two copies of one name could be added; the C enforces this by card ID (oil.c:110).",
-      "suggested_text": "Target up to 2 Level 4 or lower FIRE monsters with different names in your GY; add them to your hand. You can only activate 1 Oil per turn."
+      "missing": null,
+      "suggested_text": "Target up to 2 Level 4 or lower FIRE monsters with different names in your GY; add them to your hand. You can only activate 1 Oil per turn.",
+      "batch": "INF14",
+      "inf14_reason": "CONVERTED (INF14, Block B): ACTIVATE SPELL, opt (1 per turn), SK_ADD_FROM_GY count 2 pick distinct_names (a later pick skips a card whose name a picked card has), filter PYRO (FIRE) level 4 or lower. Proofs (layouts 543, 544, 545): 543 two Fire Eyes in the Graveyard: one added, the other stays; 544 Fire Eye and Hinotama Soul: both added; 545 Hinotama Soul, Fire Eye, Fire Eye: the first pick is a Fire Eye, the second pick offers only Hinotama Soul (no second menu), so Fire Eye and Hinotama Soul are added. Necrovalley now blocks the add (the card text has no Necrovalley clause; the legacy ignored Necrovalley: a behaviour change to report). Legacy spell_effects/oil.c removed."
     },
     {
       "cardId": "NUMBER_39_UTOPIA",

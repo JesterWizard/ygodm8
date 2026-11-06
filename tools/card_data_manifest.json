@@ -20473,7 +20473,7 @@
       "attribute": "ATTRIBUTE_LIGHT",
       "type": "TYPE_MACHINE",
       "color": "EFFECT_CARD",
-      "monsterEffect": "MONSTER_EFFECT_CYBER_LASER_DRAGON",
+      "monsterEffect": 0,
       "spellEffect": 2,
       "trapEffect": 0,
       "cost": 150,

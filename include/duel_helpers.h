@@ -113,6 +113,7 @@ u16 Duel_StageModifiedStat(u16 stat, s8 stage);
 u16 Duel_StatFromCount(u32 count, u16 perUnit, u32 base);
 u8 Duel_CardHasMonsterType(u16 cardId, u8 monsterType);
 u8 Duel_CardNameContains(u16 cardId, const char *needle);
+u8 Duel_CardsShareName(u16 a, u16 b);
 u16 Duel_GetEffectiveCardId(struct DuelCard *zone);
 /* Card whose printed Level/stats "this card" refers to (host when effects are copied). */
 u16 Duel_EffectHostCardId(struct DuelCard *zone);

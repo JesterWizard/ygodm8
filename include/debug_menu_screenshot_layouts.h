@@ -635,3 +635,21 @@ extern const struct TimedDuelLayout sScreenshotLayout_INF13OverflowFaceDown;
 extern const struct TimedDuelLayout sScreenshotLayout_INF13OverflowNoTarget;
 extern const struct TimedDuelLayout sScreenshotLayout_INF13OverflowAi;
 /* INF13 END */
+/* INF14 BEGIN (layouts 535+) */
+extern const struct TimedDuelLayout sScreenshotLayout_INF14DestinyDrawYes;
+extern const struct TimedDuelLayout sScreenshotLayout_INF14DestinyDrawCtl;
+extern const struct TimedDuelLayout sScreenshotLayout_INF14DunkerYes;
+extern const struct TimedDuelLayout sScreenshotLayout_INF14DunkerOnce;
+extern const struct TimedDuelLayout sScreenshotLayout_INF14LaserYes;
+extern const struct TimedDuelLayout sScreenshotLayout_INF14LaserCtl;
+extern const struct TimedDuelLayout sScreenshotLayout_INF14SteleNecro;
+extern const struct TimedDuelLayout sScreenshotLayout_INF14SalvageNecroCtl;
+extern const struct TimedDuelLayout sScreenshotLayout_INF14OilSameName;
+extern const struct TimedDuelLayout sScreenshotLayout_INF14OilDistinct;
+extern const struct TimedDuelLayout sScreenshotLayout_INF14OilMenu;
+extern const struct TimedDuelLayout sScreenshotLayout_INF14SalvageNoNecro;
+extern const struct TimedDuelLayout sScreenshotLayout_INF14LaserOnce;
+extern const struct TimedDuelLayout sScreenshotLayout_INF14OilNecroRefused;
+extern const struct TimedDuelLayout sScreenshotLayout_INF14OilFullHand;
+extern const struct TimedDuelLayout sScreenshotLayout_INF14OilFourHandCtl;
+/* INF14 END */

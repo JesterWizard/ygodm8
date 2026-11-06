@@ -252,6 +252,8 @@ class TestLayouts(unittest.TestCase):
             "INF12NobleFaceUpDef", "INF12KuribohSetDef", "INF12NobleAtkPos",
             # INF13: the Gravekeeper's Nobleman layouts (525 to 528) set the player Deck top (Gravekeeper's Spy, or the Spy as the non-Gravekeeper control's top).
             "INF13NobleDefYes", "INF13NobleDefNo", "INF13NobleAttackerCtl", "INF13NobleNonGkCtl",
+            # INF14: the Destiny Draw layouts (535, 536) set the player Deck top (Dark Magician, Kuriboh, Flame Swordsman).
+            "INF14DestinyDrawYes", "INF14DestinyDrawCtl",
         }
         text = _read(LAYOUTS_C)
         names = []

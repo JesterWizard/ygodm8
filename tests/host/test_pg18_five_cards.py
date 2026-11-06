@@ -160,7 +160,7 @@ class Pg18GeneratorAndEnumTests(unittest.TestCase):
         gen = _read(GENERATOR)
         self.assertIn('"SK_END_BATTLE_PHASE": "EFFECT_SCRIPT_SK_END_BATTLE_PHASE"', gen)
         self.assertIn('"SK_WIN_COUNTDOWN": "EFFECT_SCRIPT_SK_WIN_COUNTDOWN"', gen)
-        self.assertIn('"SK_ADD_FROM_GY": {"keys": {"count", "filter", "pick", "exact"}', gen)
+        self.assertIn('"SK_ADD_FROM_GY": {"keys": {"count", "filter", "pick", "exact", "ignore_necrovalley", "distinct_names"}', gen)
         self.assertIn('"ON_ADDED_TO_HAND_FROM_DECK": TriggerSpec(', gen)
 
     def test_event_enum_has_the_added_from_deck_event_before_count(self):

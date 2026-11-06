@@ -110,6 +110,10 @@ enum EffectZone {
 /* a1 bit of SK_DISCARD with "event_card": true (PG28, Drop Off): the discarded card is the card the trigger's event names (the
  * drawn card of the opponent's Draw Phase normal draw, EFFECT_EVENT_ON_DRAW), taken from the event's hand zone. who OPP only. */
 #define EFFECT_DISCARD_EVENT_CARD 0x20
+/* a1 bit of SK_DISCARD with "pick" (who SELF, count 1) and "ai": "FIRST_COLUMN" (INF14, Destiny Draw and Destiny HERO - Dunker):
+ * the AI's automatic discard is the first matching hand card by column (the legacy AI). Clear, the AI takes the highest-ATK
+ * matching monster (PG37, Armed Dragon LV5). The human's choice is unchanged. */
+#define EFFECT_DISCARD_AI_FIRST_COLUMN 0x04
 
 /* Opt-in human target picking ("pick": true in the manifest). OR-ed into a1 of SK_DESTROY,
  * SK_RETURN_TO_HAND, SK_BANISH (field zones) and SK_STAGE (perm / temp). Every read of a1 as
@@ -171,6 +175,12 @@ enum EffectPosition {
 /* a1 of SK_SEARCH: "lock_name" (generator: _skeleton_args). The card the search adds to the hand cannot be activated, nor its
  * effects, by the controller for the rest of the turn (effect_name_lock.c). The runtime reads it in SearchFromDeck. */
 #define EFFECT_STEP_LOCK_NAME 0x01
+/* a1 bits of SK_ADD_FROM_GY (INF14). IGNORE_NECROVALLEY ("ignore_necrovalley": true): the add is not refused by
+ * Necrovalley_BlocksGraveyardMove (Gravekeeper's Stele: "cannot be negated by the effect of Necrovalley"). DISTINCT_NAMES
+ * ("distinct_names": true, with pick): the second and later picks exclude the cards that share a name with a card already
+ * picked (Oil: "with different names"). Both are read in AddChosenFromGraveyard / PickGraveyardIndex. */
+#define EFFECT_ADD_FROM_GY_IGNORE_NECROVALLEY 0x04
+#define EFFECT_ADD_FROM_GY_DISTINCT_NAMES     0x08
 /* SK_SEND_FIELD_CARD_TO_GY a1 (PG37): "or_field" (a Umi field that the cost may revert, s0 = FIELD_*; see SendFieldCardToGraveyard). */
 #define EFFECT_STEP_OR_FIELD  0x02
 
@@ -811,6 +821,12 @@ u8 EffectSkeleton_StepHasTarget(const struct EffectScriptStep *step,
  * SK_SPECIAL_SUMMON into a full monster row still has a zone. */
 u8 EffectSkeleton_StepHasTargetAfter(const struct EffectScriptStep *step, const struct EffectRunCtx *run,
                                      u8 monsterZoneFreed);
+/* INF14 (Oil): as above, with handFreed: an earlier step of the entry sent a hand card to the GY (EffectSkeleton_StepFreesHand), so a
+ * Graveyard add into a full hand still has a slot. Only SK_ADD_FROM_GY (non-exact) reads it. */
+u8 EffectSkeleton_StepHasTargetAfterHand(const struct EffectScriptStep *step, const struct EffectRunCtx *run,
+                                         u8 monsterZoneFreed, u8 handFreed);
+/* INF14: TRUE if the step sends a card from the controller's hand to the GY (SK_DISCARD, SK_DISCARD_SELF). Counts only. */
+u8 EffectSkeleton_StepFreesHand(const struct EffectScriptStep *step);
 /* TRUE if the step would free a monster zone of the controller: SK_SEND_SELF_TO_GY of the owning card on the field in that
  * row, or SK_TRIBUTE with at least its count of tributable monsters in that row. FALSE for every other step. Counts only. */
 u8 EffectSkeleton_StepFreesMonsterZone(const struct EffectScriptStep *step, const struct EffectRunCtx *run);

@@ -136,10 +136,12 @@
     },
     {
       "cardId": "DESTINY_HERO_DUNKER",
-      "status": "BLOCKED",
+      "status": "CONVERTED",
       "verdict": "KEEP",
-      "missing": "TRIG_HAND_ACTIVATE: the effect runs from the hand; also DISCARD_FILTER: SK_DISCARD cannot be limited to Destiny HERO cards.",
-      "suggested_text": "You can send 1 Destiny HERO card from your hand to the Graveyard; inflict 500 damage to your opponent."
+      "missing": null,
+      "suggested_text": "You can send 1 Destiny HERO card from your hand to the Graveyard; inflict 500 damage to your opponent.",
+      "batch": "INF14",
+      "inf14_reason": "CONVERTED (INF14): IGNITION (OPT by default), SK_DISCARD exact pick (Destiny HERO monster, \"ai\": \"FIRST_COLUMN\"), SK_CHANGE_LP OPP -500. Proofs (layouts 537, 538): 537 Defender sent to the Graveyard, AI LP 8000 to 7500, our LP 8000; 538 the second use in the same turn is refused (no discard, LP stays 7500). Legacy activated_effects/destiny_hero_dunker.c and its two hooks removed."
     },
     {
       "cardId": "DESTINY_HERO_DYSTOPIA",

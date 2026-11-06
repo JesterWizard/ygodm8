@@ -107,7 +107,6 @@ REMOVED_BRANCH_IDS = [
 
 # Other cards read these IDs (Gravekeeper name checks in the Necrovalley / Stele family). Kept on purpose.
 KEPT_REFERENCES = {
-    "src_custom/spell_effects/gravekeepers_stele.c": "GRAVEKEEPERS_SPY",
     "src_custom/spell_effects/hidden_temples_of_necrovalley.c": "GRAVEKEEPERS_SPY",
 }
 

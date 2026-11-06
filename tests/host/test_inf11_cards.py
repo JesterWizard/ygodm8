@@ -128,7 +128,7 @@ class LegacyRemoved(unittest.TestCase):
         text = TALLY.read_text(encoding="utf-8")
         self.assertNotIn("`Backfire`", text)
         self.assertNotIn("`Snake Whistle`", text)
-        self.assertIn("- `704` effects", text)  # INF12: Poison of the Old Man row dropped (707 -> 706)  # INF13: Overflowing Treasure and Gravekeepers Nobleman rows dropped (706 -> 704)
+        self.assertIn("- `700` effects", text)  # INF14: Destiny Draw, Dunker, Stele and Oil rows dropped (704 -> 700)  # INF12: Poison of the Old Man row dropped (707 -> 706)  # INF13: Overflowing Treasure and Gravekeepers Nobleman rows dropped (706 -> 704)
 
 
 class Engine(unittest.TestCase):
@@ -170,7 +170,7 @@ class Layouts(unittest.TestCase):
 
     def test_table_entry_count(self):
         table = TABLE.read_text(encoding="utf-8")
-        self.assertEqual(len(re.findall(r"MECHANICS_TUTORIAL_ENTRY\(", table)), 534)  # INF13 appends 525 to 534 (10 layouts)  # INF12 appends 518 to 524 (7 layouts)
+        self.assertEqual(len(re.findall(r"MECHANICS_TUTORIAL_ENTRY\(", table)), 550)  # INF14 appends 535 to 550 (16 layouts)  # INF13 appends 525 to 534 (10 layouts)  # INF12 appends 518 to 524 (7 layouts)
 
 
 class Records(unittest.TestCase):

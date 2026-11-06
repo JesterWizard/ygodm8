@@ -1273,21 +1273,26 @@ u8 EffectCond_SkelTrapDamageTaken(struct EffectCtx *ctx)
  * as the earlier branch steps leave the board. *outFreed is set when a step of the branch frees a monster zone. A branch
  * with no steps (tails 0) has no target. */
 static u8 CoinBranchHasTargets(const struct EffectScript *script, const struct EffectRunCtx *run, u8 from, u8 count,
-                               u8 monsterZoneFreed, u8 *outFreed)
+                               u8 monsterZoneFreed, u8 handFreedIn, u8 *outFreed, u8 *outHandFreed)
 {
   u8 k;
   u8 freed = monsterZoneFreed;
+  u8 handFreed = handFreedIn;
 
   *outFreed = FALSE;
+  *outHandFreed = FALSE;
   if (count == 0 || (u16)from + count > script->stepCount)
     return FALSE;
   for (k = from; k < (u8)(from + count); k++) {
-    if (!EffectSkeleton_StepHasTargetAfter(&script->steps[k], run, freed))
+    if (!EffectSkeleton_StepHasTargetAfterHand(&script->steps[k], run, freed, handFreed))
       return FALSE;
     if (EffectSkeleton_StepFreesMonsterZone(&script->steps[k], run))
       freed = TRUE;
+    if (EffectSkeleton_StepFreesHand(&script->steps[k]))
+      handFreed = TRUE;
   }
   *outFreed = freed && !monsterZoneFreed;
+  *outHandFreed = handFreed && !handFreedIn;
   return TRUE;
 }
 
@@ -1299,6 +1304,7 @@ u8 EffectCond_SkeletonGate(struct EffectCtx *ctx)
   const struct EffectScript *script;
   struct EffectRunCtx run;
   u8 monsterZoneFreed = FALSE;
+  u8 handFreed = FALSE;
   u8 i;
 
   if (!EffectCond_ScriptGate(ctx))
@@ -1311,6 +1317,8 @@ u8 EffectCond_SkeletonGate(struct EffectCtx *ctx)
   for (i = 0; i < script->stepCount; i++) {
     u8 headsFreed = FALSE;
     u8 tailsFreed = FALSE;
+    u8 headsHandFreed = FALSE;
+    u8 tailsHandFreed = FALSE;
     u8 headsOk;
     u8 tailsOk;
     u8 heads;
@@ -1323,23 +1331,29 @@ u8 EffectCond_SkeletonGate(struct EffectCtx *ctx)
        * (INF12) has the same two branches: its first branch is the heads one. The gate passes when either can. */
       heads = (u8)(script->steps[i].a1 + 1);
       tails = script->steps[i].a0;
-      headsOk = CoinBranchHasTargets(script, &run, (u8)(i + 1), heads, monsterZoneFreed, &headsFreed);
-      tailsOk = CoinBranchHasTargets(script, &run, (u8)(i + 1 + heads), tails, monsterZoneFreed, &tailsFreed);
+      headsOk = CoinBranchHasTargets(script, &run, (u8)(i + 1), heads, monsterZoneFreed, handFreed, &headsFreed,
+                                     &headsHandFreed);
+      tailsOk = CoinBranchHasTargets(script, &run, (u8)(i + 1 + heads), tails, monsterZoneFreed, handFreed, &tailsFreed,
+                                     &tailsHandFreed);
       if (!headsOk && !tailsOk)
         return FALSE;
       /* A branch that can pass frees its zone for the steps after both branches (a tails-0 entry keeps the heads freeing). */
       if ((headsOk && headsFreed) || (tailsOk && tailsFreed))
         monsterZoneFreed = TRUE;
+      if ((headsOk && headsHandFreed) || (tailsOk && tailsHandFreed))
+        handFreed = TRUE;
       i = (u8)(i + heads + tails);
       continue;
     }
     /* PG29: an optional step (SK_DESTROY "optional_step") does not need a target for the row to fire. */
     if (EffectStep_IsOptional(&script->steps[i]))
       continue;
-    if (!EffectSkeleton_StepHasTargetAfter(&script->steps[i], &run, monsterZoneFreed))
+    if (!EffectSkeleton_StepHasTargetAfterHand(&script->steps[i], &run, monsterZoneFreed, handFreed))
       return FALSE;
     if (EffectSkeleton_StepFreesMonsterZone(&script->steps[i], &run))
       monsterZoneFreed = TRUE;
+    if (EffectSkeleton_StepFreesHand(&script->steps[i]))
+      handFreed = TRUE;
   }
   return TRUE;
 }

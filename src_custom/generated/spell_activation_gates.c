@@ -34,7 +34,6 @@ extern u8 CanActivateCONTACT(void);
 extern u8 CanActivateCONTACT_GATE(void);
 extern u8 CanActivateCYBERNETIC_ZONE(void);
 extern u8 CanActivateDARK_MAGIC_ATTACK(void);
-extern u8 CanActivateDESTINY_DRAW(void);
 extern u8 CanActivateDE_SYNCHRO(void);
 extern u8 CanActivateDOUBLE_TOOL_C_AND_D(void);
 extern u8 CanActivateDRAGON_SHRINE(void);
@@ -63,7 +62,6 @@ extern u8 CanActivateMORPHTRONIC_ENGINE(void);
 extern u8 CanActivateMORPHTRONIC_RUSTY_ENGINE(void);
 extern u8 CanActivateNEUTRON_BLAST(void);
 extern u8 CanActivateNEX(void);
-extern u8 CanActivateOIL(void);
 extern u8 CanActivateOVER_DESTINY(void);
 extern u8 CanActivateREPTILANNE_RAGE(void);
 extern u8 CanActivateREPTILIANNE_POISON(void);
@@ -94,7 +92,6 @@ static const struct SpellActivationGateEntry sSpellActivationGates[] __attribute
   { CONTACT_GATE, CanActivateCONTACT_GATE, TRUE },
   { CYBERNETIC_ZONE, CanActivateCYBERNETIC_ZONE, TRUE },
   { DARK_MAGIC_ATTACK, CanActivateDARK_MAGIC_ATTACK, TRUE },
-  { DESTINY_DRAW, CanActivateDESTINY_DRAW, TRUE },
   { DE_SYNCHRO, CanActivateDE_SYNCHRO, TRUE },
   { DOUBLE_TOOL_C_AND_D, CanActivateDOUBLE_TOOL_C_AND_D, TRUE },
   { DRAGON_SHRINE, CanActivateDRAGON_SHRINE, TRUE },
@@ -123,7 +120,6 @@ static const struct SpellActivationGateEntry sSpellActivationGates[] __attribute
   { MORPHTRONIC_RUSTY_ENGINE, CanActivateMORPHTRONIC_RUSTY_ENGINE, TRUE },
   { NEUTRON_BLAST, CanActivateNEUTRON_BLAST, TRUE },
   { NEX, CanActivateNEX, TRUE },
-  { OIL, CanActivateOIL, TRUE },
   { OVER_DESTINY, CanActivateOVER_DESTINY, TRUE },
   { REPTILANNE_RAGE, CanActivateREPTILANNE_RAGE, TRUE },
   { REPTILIANNE_POISON, CanActivateREPTILIANNE_POISON, TRUE },

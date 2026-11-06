@@ -3394,6 +3394,36 @@
         "entry": "ACTIVATE",
         "note": "INF13 (SK_STAT_DELTA pick, any_face, HAND_COUNT): for one turn (until the End Phase), one monster you control gets +500 ATK for every card in each player's hand, counted at resolution (the Spell has left the hand). ATK only (the legacy boosted DEF too; the text does not). A face-down monster may be the target, as in the legacy. Needs a monster you control; the Spell is not activatable without one."
       }
+    ],
+    "DESTINY_DRAW": [
+      {
+        "entry": "ACTIVATE",
+        "note": "INF14 (SK_DISCARD exact pick, Destiny HERO monster filter, ai FIRST_COLUMN): discard 1 Destiny HERO monster from your hand, then draw 2. The Spell needs a Destiny HERO in hand (the cost is exact). The human picks the card from the hand row; the AI discards the first match by column (the legacy AI), not the highest-ATK one."
+      }
+    ],
+    "DESTINY_HERO_DUNKER": [
+      {
+        "entry": "IGNITION",
+        "note": "INF14 (SK_DISCARD exact pick, Destiny HERO monster, ai FIRST_COLUMN; SK_CHANGE_LP OPP -500): you can send 1 Destiny HERO monster from your hand to the Graveyard; inflict 500 damage to your opponent. Once per turn (the IGNITION default). The discard is a send to the Graveyard (no ON_DESTROY)."
+      }
+    ],
+    "CYBER_LASER_DRAGON": [
+      {
+        "entry": "IGNITION",
+        "note": "INF14 (SK_DESTROY OPP MONSTERS pick, face_up_only, any_of printed ATK or DEF >= 2400): destroy 1 face-up monster the opponent controls with ATK or DEF equal to or higher than 2400 (the Laser's printed ATK). Monsters only. The text compares the current ATK of this card; the filter reads printed values (as the legacy did). The AI takes the automatic choice (the highest final ATK), not the first by column."
+      }
+    ],
+    "GRAVEKEEPERS_STELE": [
+      {
+        "entry": "ACTIVATE",
+        "note": "INF14 (SK_ADD_FROM_GY count 2 pick exact, ignore_necrovalley): target 2 Gravekeeper's monsters in your Graveyard and add them to your hand. Not stopped by Necrovalley (the text says it cannot be negated by Necrovalley). A normal Graveyard add (Salvage) is still blocked by Necrovalley."
+      }
+    ],
+    "OIL": [
+      {
+        "entry": "ACTIVATE",
+        "note": "INF14 (SK_ADD_FROM_GY count 2 pick distinct_names, opt): target up to 2 Level 4 or lower FIRE monsters with different names in your Graveyard and add them to your hand; 1 Oil per turn. The second and later picks skip a card whose name a picked card already has (the menu does not offer it, the AI takes the next name). Under Necrovalley the add is refused (the card text has no Necrovalley clause; the legacy ignored Necrovalley)."
+      }
     ]
   }
 }

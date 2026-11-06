@@ -163,7 +163,7 @@ enum {
   MONSTER_EFFECT_THE_BLAZING_MARS,
   MONSTER_EFFECT_ATHENA,
   MONSTER_EFFECT_THE_WICKED_ERASER,
-  MONSTER_EFFECT_CYBER_LASER_DRAGON,
+  MONSTER_EFFECT_UNUSED_CYBER_LASER_DRAGON, /* INF14: now the registry IGNITION row (slot kept) */
   MONSTER_EFFECT_DARK_ARMED_DRAGON,
   MONSTER_EFFECT_DARK_END_DRAGON,
   MONSTER_EFFECT_LIGHT_END_DRAGON,
@@ -234,8 +234,6 @@ extern unsigned char CanActivateTheGrandJupiter(void);
 extern void ActivateTheGrandJupiterEffect(void);
 extern unsigned char CanActivateATHENA(void);
 extern void ActivateATHENAEffect(void);
-extern unsigned char CanActivateCYBER_LASER_DRAGON(void);
-extern void ActivateCYBER_LASER_DRAGONEffect(void);
 extern unsigned char CanActivateRAVIEL_LORD_OF_PHANTASMS(void);
 extern void ActivateRAVIEL_LORD_OF_PHANTASMSEffect(void);
 extern unsigned char CanActivateCHIMERATECH_FORTRESS_DRAGON(void);
