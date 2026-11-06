@@ -16,7 +16,6 @@
 #include "elemental_hero_neos_alius.h"
 #include "riryoku.h"
 #include "power_bond.h"
-#include "h_heated_heart.h"
 #include "lemuria_the_forgotten_city.h"
 #include "effect_atk_scale.h"
 #include "effect_stat_delta.h"
@@ -483,7 +482,6 @@ int GetSpellType__Replacement(u16 cardId) {
 
   /* Dynamic equip spells (RegisterDynamicEquip + IsActiveDynamicEquipSpellZone). */
   if (cardId == MAGE_POWER || cardId == UNITED_WE_STAND
-      || cardId == H_HEATED_HEART
       || cardId == AMAZONESS_HEIRLOOM
       || cardId == ANCIENT_GEAR_FIST
       || cardId == BUBBLE_BLASTER || cardId == CELESTIAL_SWORD_EATOS
@@ -618,7 +616,6 @@ void ApplyFieldZoneStatsToCardInfo(struct DuelCard *zone)
   ApplyEffectAtkScaleToCardInfo(zone);
   ApplyEffectStatDeltasToCardInfo(zone);
   ApplyPowerBondAtkBonusToCardInfo(zone);
-  ApplyHeatedHeartAtkBonusToCardInfo(zone);
   ApplyGreatTornadoStatHalving(zone);
   ApplyTheWickedDreadrootStatHalving(zone);
   ApplyJunkWarriorContinuousAtkToCardInfo(zone);
@@ -769,7 +766,6 @@ void SetFinalStat__Replacement(struct StatMod *ptr) {
     ApplyEffectAtkScaleToCardInfo(gSetFinalStatZone);
     ApplyEffectStatDeltasToCardInfo(gSetFinalStatZone);
     ApplyPowerBondAtkBonusToCardInfo(gSetFinalStatZone);
-    ApplyHeatedHeartAtkBonusToCardInfo(gSetFinalStatZone);
     ApplyGreatTornadoStatHalving(gSetFinalStatZone);
     ApplyTheWickedDreadrootStatHalving(gSetFinalStatZone);
     ApplyJunkWarriorContinuousAtkToCardInfo(gSetFinalStatZone);

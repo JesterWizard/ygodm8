@@ -63,7 +63,6 @@
 #include "chicken_game.h"
 #include "clock_tower_prison.h"
 #include "arcana_force_xiv_temperance.h"
-#include "h_heated_heart.h"
 #include "elemental_hero_plasma_vice.h"
 #include "elemental_hero_knospe.h"
 #include "elemental_hero_poison_rose.h"
@@ -536,7 +535,6 @@ void CheckGraveyardAndLoserFlags__Replacement(void) {
   ApplyAncientGearGolemPiercingBattleEffect();
   ApplySimplePiercersBattleEffect();
   ApplyElementalHeroPlasmaVicePiercingBattleEffect();
-  ApplyHHeatedHeartPiercingBattleEffect();
   ApplyMeteorainPiercingBattleEffect();
   ApplyContinuousDestructionPunchBattleEffect();
   ApplyAmazonessHeirloomBattleEffect();

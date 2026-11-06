@@ -93,6 +93,14 @@
       "kept": "-800 ATK until the End Phase on the picked face-up monster (either side); the target cannot be affected by Spells until the End Phase (SK_BIND IMMUNE_TO_SPELLS, END_OF_TURN on the picked target); the Lance goes to the Graveyard.",
       "dropped": [],
       "deviation": "Spell immunity only, as the legacy (the legacy mark was read only by the Spell checks). The AI's pick is the automatic order (the opponent's side first, then monsters by final ATK), not the legacy's highest-ATK rule. The pick takes face-up monsters only (the legacy also took a face-down attack-position monster that was not yet flipped). Gods are skipped."
+    },
+    {
+      "batch": "B3",
+      "cardId": "THUNDER_END_DRAGON",
+      "approved_text": "Once per turn: You can detach 1 Xyz Material from this card; destroy all other monsters on the field.",
+      "kept": "Detach 1 Xyz Material as the cost (SK_DETACH_MATERIAL), then destroy all other monsters on both sides.",
+      "dropped": [],
+      "deviation": "Recorded late: converted in B3 (commit c52bc6c), recorded in INF2. Gods are skipped by SK_DESTROY."
     }
   ]
 }

@@ -551,3 +551,6 @@ static const u8 sShot_Title_B3AirCtl[] APPEND_RODATA = "B3 Air Neos control, LP 
 static const u8 sShot_Title_B3AirHigherCtl[] APPEND_RODATA = "B3 Air Neos control, LP higher (layout 411)";
 static const u8 sShot_Title_B3ThunderYes[] APPEND_RODATA = "B3 Thunder End Dragon (layout 412)";
 static const u8 sShot_Title_B3ThunderCtl[] APPEND_RODATA = "B3 Thunder End Dragon control, no Xyz Material (layout 413)";
+/* INF2 BEGIN (layouts 414+) */
+static const u8 sShot_Title_INF2HeatYes[] APPEND_RODATA = "INF2 Heated Heart (layout 414)";
+static const u8 sShot_Title_INF2HeatCtl[] APPEND_RODATA = "INF2 Heated Heart control, no card in hand (layout 415)";

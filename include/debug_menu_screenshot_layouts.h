@@ -471,6 +471,9 @@ extern const struct TimedDuelLayout sScreenshotLayout_B3AirHigherCtl;
 extern const struct TimedDuelLayout sScreenshotLayout_B3ThunderYes;
 extern const struct TimedDuelLayout sScreenshotLayout_B3ThunderCtl;
 
+/* INF2 BEGIN (layouts 414+) */
+extern const struct TimedDuelLayout sScreenshotLayout_INF2HeatYes;
+extern const struct TimedDuelLayout sScreenshotLayout_INF2HeatCtl;
 #endif // GUARD_DEBUG_MENU_SCREENSHOT_LAYOUTS_H
 extern const struct TimedDuelLayout sScreenshotLayout_B1LanceYes;
 extern const struct TimedDuelLayout sScreenshotLayout_B1LanceCtl;

@@ -291,8 +291,7 @@ static u8 RecalculateDynamicEquip(struct DynamicEquipLink *link)
   if (!link->active)
     return FALSE;
 
-  if (link->spellId == H_HEATED_HEART
-      || link->spellId == UNSTABLE_EVOLUTION)
+  if (link->spellId == UNSTABLE_EVOLUTION)
     return FALSE;
 
   spellZone = GetZoneFromFixedCoords(link->spellFixedRow, link->spellFixedCol);
@@ -364,7 +363,7 @@ s8 GetDynamicEquipStageDelta(const struct DuelCard *zone)
     if (!link->active)
       continue;
 
-    if (link->spellId == H_HEATED_HEART || link->spellId == UNSTABLE_EVOLUTION)
+    if (link->spellId == UNSTABLE_EVOLUTION)
       continue;
 
     if (link->targetFixedRow != row || link->targetFixedCol != col)
@@ -407,7 +406,6 @@ u8 IsActiveDynamicEquipSpellZone(const struct DuelCard *zone)
     return zone->isFaceUp == TRUE && zone->isLocked == TRUE && !(GetTypeGroup(zone->id) == TYPE_GROUP_SPELL && Effect_GlobalRuleActive(EFFECT_RULE_NEGATE_SPELL_EFFECTS));
 
   switch (zone->id) {
-    case H_HEATED_HEART:
     case AMAZONESS_HEIRLOOM:
     case ANCIENT_GEAR_FIST:
     case CELESTIAL_SWORD_EATOS:

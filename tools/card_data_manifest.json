@@ -19334,7 +19334,7 @@
         "pages": "Target 1 face-up monster you control; until the end of this turn, it gains 500 ATK, and if it attacks a Defense Position monster, inflict piercing battle damage to your opponent."
       },
       "effect_texts": {
-        "popup_1": "Target 1 face-up monster you control."
+        "popup_1": "Target 1 face-up monster you control. Until the end of this turn, it gains 500 ATK and piercing battle damage."
       }
     },
     {

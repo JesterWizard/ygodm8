@@ -287,9 +287,6 @@
     case HYSTERIC_SIGN:
       EffectHYSTERIC_SIGN();
       return;
-    case H_HEATED_HEART:
-      EffectHHeatedHeart();
-      return;
     case ILLUSION_MAGIC:
       EffectILLUSION_MAGIC();
       return;

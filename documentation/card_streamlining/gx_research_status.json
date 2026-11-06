@@ -329,10 +329,11 @@
     },
     {
       "cardId": "H_HEATED_HEART",
-      "status": "BLOCKED",
-      "verdict": "KEEP",
-      "missing": "PIERCING_UNTIL_END_OF_TURN: SK_BIND takes PIERCING, but an until END_OF_TURN bind exists only on TRAP_ON_ATTACK. On a Spell the bind lasts while the Spell is face-up (the code's equip). The +500 ATK alone could use SK_STAGE mode TURN, but it would also add 500 DEF.",
-      "suggested_text": "Target 1 face-up monster you control; until the end of this turn, it gains 500 ATK, and if it attacks a Defense Position monster, inflict piercing battle damage to your opponent."
+      "status": "CONVERTED",
+      "verdict": "CHANGE",
+      "missing": null,
+      "suggested_text": "Target 1 face-up monster you control; until the end of this turn, it gains 500 ATK, and if it attacks a Defense Position monster, inflict piercing battle damage to your opponent.",
+      "batch": "INF2"
     },
     {
       "cardId": "E_EMERGENCY_CALL",
@@ -1435,10 +1436,11 @@
     },
     {
       "cardId": "SNAKE_RAIN",
-      "status": "BLOCKED",
+      "status": "DEFERRED",
       "verdict": "KEEP",
-      "missing": "DECK_TO_GY: no skeleton op sends filtered cards from the Deck to the GY (SK_MILL takes only the top card); SK_DISCARD also has no filter.",
-      "suggested_text": "Discard 1 card; send up to 4 Reptile-Type monsters from your Deck to your Graveyard."
+      "missing": "INF2 DEFERRED: the skeleton form (SK_DISCARD pick, then SK_SEND_FROM_DECK count 4 with the Reptile filter) is built and generator-checked (B3), but its Deck picker was not proven in the emulator in this batch; legacy spell_effects/snake_rain.c stays.",
+      "suggested_text": "Discard 1 card; send up to 4 Reptile-Type monsters from your Deck to your Graveyard.",
+      "batch": "INF2"
     },
     {
       "cardId": "VENNOMINAGA_THE_DEITY_OF_POISONOUS_SNAKES",
@@ -1694,10 +1696,11 @@
     },
     {
       "cardId": "ELEMENTAL_HERO_AIR_NEOS",
-      "status": "BLOCKED",
+      "status": "DEFERRED",
       "verdict": "KEEP",
-      "missing": "LP_GAP_ATK: no stat amount reads the LP difference between the two duelists (stages come only from counts or fixed amounts).",
-      "suggested_text": "This card's ATK is equal to the difference between your opponent's LP and your LP (if your LP is lower). Return this card to the Extra Deck during the End Phase."
+      "missing": "INF2 DEFERRED: the LP_DIFF amount (B3) and SK_RETURN_TO_EXTRA_DECK this_card are built, but the PERMANENT SCAN never ran in a live Main Phase of the emulator layout (see effect-data-system.md INF2). Legacy permanent_effects/elemental_hero_air_neos.c stays.",
+      "suggested_text": "This card's ATK is equal to the difference between your opponent's LP and your LP (if your LP is lower). Return this card to the Extra Deck during the End Phase.",
+      "batch": "INF2"
     },
     {
       "cardId": "ELEMENTAL_HERO_AQUA_NEOS",
@@ -1722,10 +1725,11 @@
     },
     {
       "cardId": "ELEMENTAL_HERO_FLARE_NEOS",
-      "status": "BLOCKED",
+      "status": "DEFERRED",
       "verdict": "KEEP",
-      "missing": "ATK_400_PER_COUNT: a stage is 500 ATK (effect-data-system.md, Stage size); SK_STAGE_PER_COUNT gives 500 per card, so 400 per card is not expressible. Same block as Magma Neos.",
-      "suggested_text": "This card gains 400 ATK for each Spell/Trap Card on the field."
+      "missing": "INF2 DEFERRED: the PERMANENT SCAN (400 per Spell/Trap, SK_STAT_DELTA this_card per BOTH SPELL_TRAP) did not run in a live Main Phase of the emulator layout; the Flare returns at the first End Phase before any action triggers the scan. Root cause not established. Legacy permanent_effects/elemental_hero_flare_neos.c and the duel_helpers.c row stay.",
+      "suggested_text": "This card gains 400 ATK for each Spell/Trap Card on the field.",
+      "batch": "INF2"
     },
     {
       "cardId": "ELEMENTAL_HERO_GLOW_NEOS",

@@ -893,3 +893,8 @@
                            sShot_Title_B3ThunderYes, NULL, NULL, CARD_NONE)
   MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_B3ThunderCtl, DUELIST_TRISTAN_092,
                            sShot_Title_B3ThunderCtl, NULL, NULL, CARD_NONE)
+/* INF2 BEGIN (layouts 414+) */
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF2HeatYes, DUELIST_TRISTAN_092,
+                           sShot_Title_INF2HeatYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF2HeatCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_INF2HeatCtl, NULL, NULL, CARD_NONE)

@@ -35,7 +35,7 @@ class B3ManifestRows(unittest.TestCase):
 
     def test_legacy_cards_keep_no_skeleton_row_yet(self):
         ids = {s["cardId"] for s in json.loads(_read(MANIFEST))["scripts"]}
-        for card in ("ELEMENTAL_HERO_FLARE_NEOS", "ELEMENTAL_HERO_AIR_NEOS", "H_HEATED_HEART", "SNAKE_RAIN", "LEVEL_TUNING"):
+        for card in ("ELEMENTAL_HERO_FLARE_NEOS", "ELEMENTAL_HERO_AIR_NEOS", "SNAKE_RAIN", "LEVEL_TUNING"):  # H_HEATED_HEART converted in INF2
             self.assertNotIn(card, ids)
 
 
@@ -73,7 +73,7 @@ class B3Layouts(unittest.TestCase):
             self.assertIn("sScreenshotLayout_" + name + " APPEND_RODATA", layouts)
             self.assertIn("extern const struct TimedDuelLayout sScreenshotLayout_" + name + ";", header)
             self.assertIn("sScreenshotLayout_" + name + ",", table)
-        self.assertEqual(len(re.findall(r"MECHANICS_TUTORIAL_ENTRY\(", table)), 413)
+        self.assertEqual(len(re.findall(r"MECHANICS_TUTORIAL_ENTRY\(", table)), 415)  # INF2 appends 414 and 415 (Heated Heart)
 
 
 if __name__ == "__main__":

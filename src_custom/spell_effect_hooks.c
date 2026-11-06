@@ -52,7 +52,6 @@ static u8 SpellHandlesOwnTrapResponse(u16 spellId, u8 spellEffect)
   switch (spellId) {
     case GOBLIN_THIEF:
     case METEOR_OF_DESTRUCTION:
-    case H_HEATED_HEART:
     case ELEGANT_EGOTIST:
     case DIFFUSION_WAVE_MOTION:
     case CREATURE_SWAP:

@@ -993,6 +993,14 @@
       "kept": "While this monster is the attacker (from the declaration to the end of the Damage Step), the opponent cannot activate Spells or Traps (RULE ATTACK_LOCKS_OPP_SPELL_TRAP, bit 39).",
       "dropped": [],
       "deviation": "The legacy lock skipped the attack-window Trap check only (Traps, declaration only). The converted lock also refuses Spells until the Damage Step ends, as the text says. The other Ancient Gear cards (Beast, Knight, Engineer, Gadjiltron Dragon, Golem) keep the shared AncientGear_AttackerBlocksOppSpellTrap check."
+    },
+    {
+      "batch": "INF2",
+      "cardId": "H_HEATED_HEART",
+      "approved_text": "Target 1 face-up monster you control; until the end of this turn, it gains 500 ATK, and if it attacks a Defense Position monster, inflict piercing battle damage to your opponent.",
+      "kept": "Picked face-up monster you control gets +500 ATK until the End Phase (SK_STAT_DELTA pick UNTIL_EOT, who SELF); PIERCING bind on the same monster until the End Phase (SK_BIND target PICKED).",
+      "dropped": [],
+      "deviation": "Legacy was an equip that stayed on the field. The approved text (until end of turn) wins. The piercing battle damage is not yet proven in the emulator (see INF2 notes)."
     }
   ]
 }

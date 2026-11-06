@@ -95,7 +95,6 @@ extern void EffectHERO_FLASH(void);
 extern void EffectHIDDEN_TEMPLES_OF_NECROVALLEY(void);
 extern void EffectHYSTERIC_PARTY(void);
 extern void EffectHYSTERIC_SIGN(void);
-extern void EffectHHeatedHeart(void);
 extern void EffectILLUSION_MAGIC(void);
 extern void EffectINFECTED_MAIL(void);
 extern void EffectINFERNO_TEMPEST(void);

@@ -103,7 +103,6 @@
 #include "creature_swap.h"
 #include "r_righteous_justice.h"
 #include "court_of_justice.h"
-#include "h_heated_heart.h"
 #include "diffusion_wave_motion.h"
 #include "effect_cost_rules.h"
 #include "call_of_the_haunted.h"
@@ -1082,21 +1081,6 @@ void HandlePlayerBackrowAction__Replacement(void) {
     return;
   }
 
-  if (IsHHeatedHeartCard(id)) {
-    if (!FieldHasHHeatedHeartTarget(gDuelCursor.currentY, gDuelCursor.currentX)) {
-      PlayMusic(SFX_FORBIDDEN);
-      gDuelCursor.state = 0;
-      DisplayCardInfoBar();
-      sub_8041E70(gDuelCursor.destY, gDuelCursor.currentY);
-      return;
-    }
-
-    BeginHHeatedHeartTargeting(gDuelCursor.currentY, gDuelCursor.currentX);
-    DisplayCardInfoBar();
-    sub_8041E70(gDuelCursor.destY, gDuelCursor.currentY);
-    return;
-  }
-
   if (IsDiffusionWaveMotionCard(id)) {
     if (!FieldHasDiffusionWaveMotionTarget(gDuelCursor.currentY, gDuelCursor.currentX)) {
       PlayMusic(SFX_FORBIDDEN);
@@ -1791,9 +1775,6 @@ void HandleAButtonAction__Replacement(void)
     case DUEL_CURSOR_CREATURE_SWAP_OWN:
       TrySelectCreatureSwapOwnTarget();
       break;
-    case DUEL_CURSOR_H_HEATED_HEART_TARGET:
-      TrySelectHHeatedHeartTarget();
-      break;
     case DUEL_CURSOR_DIFFUSION_WAVE_MOTION_TARGET:
       TrySelectDiffusionWaveMotionTarget();
       break;
@@ -1850,9 +1831,6 @@ void HandleBButtonAction__Replacement(void)
       break;
     case DUEL_CURSOR_CREATURE_SWAP_OWN:
       CancelCreatureSwapTargeting();
-      break;
-    case DUEL_CURSOR_H_HEATED_HEART_TARGET:
-      CancelHHeatedHeartTargeting();
       break;
     case DUEL_CURSOR_DIFFUSION_WAVE_MOTION_TARGET:
       CancelDiffusionWaveMotionTargeting();

@@ -63,7 +63,7 @@ static const struct EffectIdSet sEffectIdSets[5] APPEND_RODATA = {
   { sEffectIdSet4, 35 }, /* 4 */
 };
 
-static const u64 sEffectStepRuleMasks[10] __attribute__((section(".text"))) = {
+static const u64 sEffectStepRuleMasks[11] __attribute__((section(".text"))) = {
   0, /* 0 */
   (EFFECT_RULE_CANNOT_ATTACK | EFFECT_RULE_CANNOT_CHANGE_POSITION), /* 1 */
   (EFFECT_RULE_CANNOT_ATTACK), /* 2 */
@@ -74,6 +74,7 @@ static const u64 sEffectStepRuleMasks[10] __attribute__((section(".text"))) = {
   (EFFECT_RULE_NO_ACTIVATIONS), /* 7 */
   (EFFECT_RULE_IMMUNE_TO_SPELLS), /* 8 */
   (EFFECT_RULE_CANNOT_CHANGE_POSITION), /* 9 */
+  (EFFECT_RULE_PIERCING), /* 10 */
 };
 
 static const char sEffectFilterName3[] __attribute__((section(".text"))) = "Lightsworn";
@@ -4488,6 +4489,14 @@ static const struct EffectScriptStep sTHUNDER_END_DRAGONSteps[] __attribute__((s
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_SK_DETACH_MATERIAL, EFFECT_STEP_THIS_CARD, 0, 1, 0, 0 },
   { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_BOTH, EFFECT_ZONE_MONSTERS, EFFECT_COUNT_ALL, EFFECT_STEP_MAY_BE_EMPTY, 66 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sH_HEATED_HEARTSteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_STAT_DELTA, EFFECT_WHO_SELF, EFFECT_STAT_DELTA_ATK | EFFECT_STAT_DELTA_UNTIL_EOT, EFFECT_STAT_DELTA_PICK, 500, 23 },
+  { EFFECT_SCRIPT_SK_BIND, EFFECT_WHO_SELF, 0, EFFECT_BIND_PICKED | EFFECT_BIND_UNTIL_END_OF_TURN, 10, 0 },
+  { EFFECT_SCRIPT_SK_DESTROY_SELF, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
@@ -11937,6 +11946,18 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     EFFECT_KIND_ACTIVATED,
     ARRAY_COUNT(sTHUNDER_END_DRAGONSteps),
     sTHUNDER_END_DRAGONSteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+    0,
+    0,
+    0,
+  },
+  {
+    H_HEATED_HEART,
+    EFFECT_KIND_SPELL,
+    ARRAY_COUNT(sH_HEATED_HEARTSteps),
+    sH_HEATED_HEARTSteps,
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,

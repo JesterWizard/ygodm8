@@ -1622,3 +1622,27 @@ Status: **partial**. Only Thunder End Dragon is converted. Flare Neos, Air Neos,
 - Tally: `Thunder End Dragon` row removed (733 -> 732). Layouts 407-413. Host test: `tests/host/test_b3_cards.py`.
 - Known unresolved: the monster `turn BOTH` End Phase row and the PERMANENT scan on the same card (see Flare/Air).
 
+
+## INF2 (Heated Heart converted; Flare, Air and Snake Rain DEFERRED; B3 root-cause pass)
+
+Status: **partial**. Heated Heart is converted (+500 until the End Phase and a PIERCING bind on the picked monster). Flare Neos, Air Neos and Snake Rain stay legacy (DEFERRED, see the reasons below). Level Tuning stays DEFERRED.
+
+Root-cause findings (emulator, layouts 414-416 probes, removed afterwards):
+
+- **The PERMANENT scan is event-driven.** `TryActivatingPermanentEffects` (the LynJump replacement in `permanent_effect_hooks.c`) runs only from the duel's action points (`code_8043EF4.c`: defend, tribute, flip, summon, Spell or Trap placement and activation, and the turn boundary). A layout that starts with nothing else does not scan until an action. A monster with a registry SCAN row (Spined Gillman, layout 360) runs the whole path at the first key press: `EffectCond_SkelPermanent` (`effect_skeleton_triggers.c`), `StatDeltaOp` (`effect_skeleton_ops.c`), `EffectStatDelta_AddScan`. Verified with counters in a scratch build (since removed): the condition and the op both run for Gillman.
+- **Flare Neos on the layout never reaches the scan.** On the same board with Flare in place of Gillman, no scan runs during the first turn: the layout shows the Flare's activation popup ("You do not use Polymerization. This card gains 400 ATK...") and the Flare is returned to the Extra Deck at the first End Phase (`TryReturnContactFusionsAtEndPhase`) before any action runs a scan. Flare alone, with a Blue-Eyes deck top, also never scans. So the B3 zero reads were taken after the return. The root cause of the popup is not established; the counter probes show the registry row is never evaluated in that flow. The `this_card` SCAN form itself is untested on a live Flare.
+- **Heated Heart's pick path works in the current build.** In a turn-1 layout (Flame Swordsman on row 2 col 0, hand Heated Heart), place, activate and the target choice gave `gEffectEotAtkDelta[0][0] = 500` on the picked monster (B3's probe read 0; not reproduced as a code bug).
+- **Piercing battle damage is not proven.** A layout-placed monster cannot attack on turn 1 and the layout's Heated Heart activation from the backrow on a later turn did not register in the harness (activation keys not found). The bind record is proven: `gEffectBindings` slot for binder 0x0433 holds target 0x000F, rules 1 (PIERCING), flags 0x22 (includes the END_OF_TURN bit 0x02).
+- **Level Tuning**: DEFERRED (no single Level reader; see the B3 section).
+- **Snake Rain**: DEFERRED. The SK_DISCARD pick and the SK_SEND_FROM_DECK Deck picker were built in B3 but not run in the emulator in this batch.
+- **B3's monster ON_END_PHASE `"turn": "BOTH"` branch**: not re-tested; the scan root cause above is the open question, so the reverted B3 branch was not re-examined.
+
+Converted row (`tools/effect_scripts_manifest.json`, the only Heated Heart entry):
+
+- `H_HEATED_HEART` (ACTIVATE SPELL, not `stays_on_field`): `SK_STAT_DELTA` ATK 500, `UNTIL_EOT`, `who` SELF, `pick`, filter face-up monster; then `SK_BIND` `target` PICKED, `rules` `[PIERCING]`, `until` END_OF_TURN.
+
+Legacy removed: `src_custom/spell_effects/h_heated_heart.c`, `src_custom/battle_effects/h_heated_heart.c` (piercing battle hook), `include/h_heated_heart.h`; the `ApplyHeatedHeartAtkBonusToCardInfo` calls (`card_hooks.c`, two places); the `ApplyHHeatedHeartPiercingBattleEffect` call (`battle_damage_hooks.c`); the `IsHHeatedHeartCard` block and the two `DUEL_CURSOR_H_HEATED_HEART_TARGET` cases (`code_8043EF4_hooks.c`); the `H_HEATED_HEART` cases in `spell_effect_hooks.c` and `dynamic_equip.c` (the card is no longer an equip); the `H_HEATED_HEART` line of the dynamic-equip id list in `card_hooks.c`. `hero_flash.c` keeps the card id in its list (it is a card id, not legacy code). The popup text (`popup_1`) now carries the approved text.
+
+Layouts: 414 (Heated Heart in hand, turn 1, activation and target) and 415 (control: no card). Proof output: `/home/user/shots/inf2_1` (`eot_after_activation.txt`: `[[500, 0, 0, 0, 0], [0, 0, 0, 0, 0]]`, `binds_after_activation.txt`, `lp_after_activation.txt`) and `/home/user/shots/inf2_2` (`eot` all 0, no bind, LP 8000/8000).
+
+Host test: `tests/host/test_inf2_cards.py`. Pin-only updates: `tests/host/test_b3_cards.py` (table count 413 -> 415; the legacy list drops `H_HEATED_HEART`), `tests/host/test_pg39_four_cards.py` (table count 413 -> 415).

@@ -582,10 +582,11 @@
     },
     {
       "cardId": "LEVEL_TUNING",
-      "status": "BLOCKED",
+      "status": "DEFERRED",
       "verdict": "CHANGE",
-      "missing": "LEVEL_CHANGE: no skeleton op lowers a monster's Level until End Phase (only ATK/DEF stages exist).",
-      "suggested_text": "Reduce the Level of all face-up monsters you control by 1, until the End Phase."
+      "missing": "INF2 DEFERRED (no single Level reader): a field Level change is read from card data in many places (tribute_hooks.c, the hand Level delta in card_hooks.c / mini_card_hooks.c / card_passives/elemental_hero_necroshade.c, Synchro and Xyz filters, SetCardInfo), so a skeleton Level step would need a per-site patch. Legacy spell_effects/level_tuning.c stays.",
+      "suggested_text": "Reduce the Level of all face-up monsters you control by 1, until the End Phase.",
+      "batch": "INF2"
     },
     {
       "cardId": "LIFE_STREAM_DRAGON",
