@@ -65,10 +65,11 @@ class PartBRows(unittest.TestCase):
         self.assertEqual(summon["filter"], {"card_kind": "MONSTER", "tuner": False})
         self.assertEqual(destroy, {"op": "SK_DESTROY_AT_END_PHASE", "target": "LAST_CARD"})
 
-    def test_stat_cards_have_no_row_yet_the_scan_block_is_built(self):
-        # Seraphim Blaster, Shatiel and The A. Forces stay legacy (SCAN timing, see the INF3 section); their rows are not in the manifest.
-        for card in ("SERAPHIM_BLASTER", "SHATIEL", "THE_A_FORCES"):
-            self.assertEqual(_rows(card), [], card)
+    def test_stat_cards_now_have_rows_and_the_scan_block_is_built(self):
+        # INF4 converts Seraphim Blaster, Shatiel and The A. Forces (SCAN rows; the battle rescan makes the timing hold).
+        for card in ("SERAPHIM_BLASTER", "SHATIEL"):
+            self.assertEqual(len(_rows(card)), 1, card)
+        self.assertEqual(len(_rows("THE_A_FORCES")), 2, "THE_A_FORCES")
         block = _read(ROOT / "tools" / "generate_effect_scripts.py")
         self.assertIn("def _stat_delta_per_filter_index", block)
 
@@ -122,12 +123,10 @@ class LegacyRemoved(unittest.TestCase):
 
 class StayingLegacy(unittest.TestCase):
     def test_deferred_cards_keep_their_legacy_and_have_no_row(self):
-        for card in ("ARMAGEDDON_KNIGHT", "IOFIEL", "INSTANT_FUSION", "SUMMONER_OF_ILLUSIONS"):
+        # INF4 converts Armageddon Knight and Iofiel (ON_SUMMON rows); they are no longer deferred.
+        for card in ("INSTANT_FUSION", "SUMMONER_OF_ILLUSIONS"):
             self.assertEqual(_rows(card), [], card)
-        for rel in ("src_custom/permanent_effects/armageddon_knight.c", "src_custom/activated_effects/iofiel.c",
-                    "src_custom/spell_effects/instant_fusion.c", "src_custom/permanent_effects/seraphim_blaster.c",
-                    "src_custom/permanent_effects/shatiel.c", "src_custom/spell_effects/the_a_forces.c"):
-            self.assertTrue((ROOT / rel).exists(), rel)
+        self.assertTrue((ROOT / "src_custom" / "spell_effects" / "instant_fusion.c").exists())
 
 
 class Layouts(unittest.TestCase):
@@ -148,8 +147,9 @@ class Tally(unittest.TestCase):
         text = _read(TALLY)
         for f in ("convert_contact.c", "vipers_rebirth.c"):
             self.assertNotIn(f, text, f)
-        for f in ("shatiel.c", "seraphim_blaster.c", "the_a_forces.c"):
-            self.assertIn(f, text, f)
+        # INF4: the five converted cards are off the tally; INF4 removed their legacy files.
+        for f in ("shatiel.c", "seraphim_blaster.c", "the_a_forces.c", "armageddon_knight.c", "iofiel.c"):
+            self.assertNotIn(f, text, f)
 
 
 if __name__ == "__main__":

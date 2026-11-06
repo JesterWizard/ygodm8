@@ -477,26 +477,27 @@
     },
     {
       "cardId": "SHATIEL",
-      "status": "DEFERRED",
+      "status": "CONVERTED",
       "verdict": "KEEP",
-      "missing": "INF3 DEFERRED (SCAN timing): the stat row is a PERMANENT SCAN, which re-runs only on duel actions (not after a battle destroys a monster, and the battle path has no TryActivatingPermanentEffects call). A destroyed Fairy would leave the boost stale until the next action, where the legacy recounted on every redraw. The block itself (SK_STAT_DELTA per with a filter and exclude_self, SCAN) is built and proven (layouts 422 to 427). Legacy kept.",
+      "missing": null,
       "suggested_text": "For every other Fairy on your side of the field, your Fairy monsters gain 400 ATK and DEF.",
-      "batch": "INF3"
+      "batch": "INF4"
     },
     {
       "cardId": "SERAPHIM_BLASTER",
-      "status": "DEFERRED",
+      "status": "CONVERTED",
       "verdict": "KEEP",
-      "missing": "INF3 DEFERRED (SCAN timing) — see SHATIEL. Legacy permanent_effects/seraphim_blaster.c kept.",
-      "suggested_text": "Gains 300 ATK for each other Fairy monster on the field.",
-      "batch": "INF3"
+      "missing": null,
+      "suggested_text": "Gains 300 ATK for each other Fairy-Type monster on the field.",
+      "batch": "INF4"
     },
     {
       "cardId": "IOFIEL",
-      "status": "BLOCKED",
+      "status": "CONVERTED",
       "verdict": "KEEP",
-      "missing": "DECK_TO_GY_FILTERED: SK_MILL takes the top card(s) with no filter or pick, and no op sends a filtered Deck card to the GY.",
-      "suggested_text": "When Summoned, send 1 Level 1 Fairy-Type monster from your Deck to the Graveyard to gain 1000 ATK."
+      "missing": null,
+      "suggested_text": "When Summoned, send 1 Level 1 Fairy-Type monster from your Deck to the Graveyard to gain 1000 ATK.",
+      "batch": "INF4"
     },
     {
       "cardId": "ARCHLORD_KRISTYA",
@@ -692,10 +693,11 @@
     },
     {
       "cardId": "ARMAGEDDON_KNIGHT",
-      "status": "BLOCKED",
+      "status": "CONVERTED",
       "verdict": "KEEP",
-      "missing": "DECK_TO_GY_FILTER: SK_MILL takes only the top card with no filter, and no step sends a filtered Deck card to the GY.",
-      "suggested_text": "When this card is Summoned: You can send 1 DARK monster from your Deck to the Graveyard."
+      "missing": null,
+      "suggested_text": "When this card is Summoned: You can send 1 DARK monster from your Deck to the Graveyard.",
+      "batch": "INF4"
     },
     {
       "cardId": "ARMED_DRAGON_LV10",
@@ -1262,11 +1264,11 @@
     },
     {
       "cardId": "THE_A_FORCES",
-      "status": "DEFERRED",
+      "status": "CONVERTED",
       "verdict": "KEEP",
-      "missing": "INF3 DEFERRED (SCAN timing): the aura is a PERMANENT SCAN; it is not re-run after a battle destroys a Warrior or Spellcaster, so the ATK would be stale until the next action (legacy: recounted on every redraw). Legacy kept (spell_effects/the_a_forces.c).",
+      "missing": null,
       "suggested_text": "All Warrior-Type monsters you control gain 200 ATK for each Warrior or Spellcaster-Type monster you control.",
-      "batch": "INF3"
+      "batch": "INF4"
     },
     {
       "cardId": "THE_AGENT_OF_JUDGMENT_SATURN",

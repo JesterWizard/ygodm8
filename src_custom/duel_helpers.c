@@ -53,7 +53,6 @@
 #include "the_wicked_avatar.h"
 #include "cold_wave.h"
 #include "elemental_hero_absolute_zero.h"
-#include "iofiel.h"
 #include "athena.h"
 #include "archlord_kristya.h"
 #include "crimson_blader.h"
@@ -126,7 +125,6 @@ extern void TryActivatingPermanentEffects(void);
 
 u8 ElementalHeroElectrum_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 ElementalHeroHeat_ApplyDynamicZoneStats(struct DuelCard *zone);
-u8 SeraphimBlaster_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 GreatMajuGarzett_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 TheTyrantNeptune_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 AmazonessBabyTiger_ApplyDynamicZoneStats(struct DuelCard *zone);
@@ -513,7 +511,6 @@ static enum DuelActionResult PlaceMonsterFromId(u8 turnDuelist, u16 monsterId, s
       FinishSummonAnimation();
   }
   TryTheWickedDreadrootEffectTextOnMonsterPlacement(summonZone);
-  TryIofielOnMonsterPlacement(summonZone);
   TryAthenaOnMonsterPlacement(summonZone);
   TryTheSuppressionPlutoOnMonsterPlacement(summonZone);
   TryBeastKingBarbarosOnMonsterPlacement(summonZone);
@@ -1798,7 +1795,6 @@ static const struct DuelDynamicZoneStat sDynamicZoneStats[] __attribute__((secti
   { ELEMENTAL_HERO_HEAT, ElementalHeroHeat_ApplyDynamicZoneStats },
   { GREAT_MAJU_GARZETT, GreatMajuGarzett_ApplyDynamicZoneStats },
   { THE_TYRANT_NEPTUNE, TheTyrantNeptune_ApplyDynamicZoneStats },
-  { SERAPHIM_BLASTER, SeraphimBlaster_ApplyDynamicZoneStats },
   { AMAZONESS_BABY_TIGER, AmazonessBabyTiger_ApplyDynamicZoneStats },
   { ATLANTEAN_ATTACK_SQUAD, AtlanteanAttackSquad_ApplyDynamicZoneStats },
   { BOOT_UP_SOLDIER_DREAD_DYNAMO, BootUpSoldierDreadDynamo_ApplyDynamicZoneStats },

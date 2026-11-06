@@ -1025,6 +1025,46 @@
       "kept": "The whole Spell: SK_REQUIRE gy_all (Reptile-Type), a Graveyard pick of a non-Tuner monster (SK_SPECIAL_SUMMON pick from GRAVEYARD), and SK_DESTROY_AT_END_PHASE target LAST_CARD.",
       "dropped": [],
       "deviation": "The legacy StampedZone state (gVipersStampRow/Col/Id) is removed; the cell record is gEffectDelayedDestroyIds, cleared when the cell is cleared."
+    },
+    {
+      "batch": "INF4",
+      "cardId": "ARMAGEDDON_KNIGHT",
+      "approved_text": "When this card is Summoned: You can send 1 DARK monster from your Deck to the GY.",
+      "kept": "ON_SUMMON optional row: SK_SEND_FROM_DECK pick (MONSTER, SHADOW), the player picks on the Deck menu; the AI takes the first match in Deck order.",
+      "dropped": [],
+      "deviation": "Legacy sent the first DARK monster from the Deck automatically at the next permanent scan (zone flag unk4). The row now fires on the Summon itself, asks \"You can\" (Yes/No; the AI accepts) and lets the player pick. The AI choice (first match in Deck order) is the legacy choice."
+    },
+    {
+      "batch": "INF4",
+      "cardId": "IOFIEL",
+      "approved_text": "When Summoned, send 1 Level 1 Fairy-Type monster from your Deck to the Graveyard to gain 1000 ATK.",
+      "kept": "ON_SUMMON: SK_SEND_FROM_DECK pick (MONSTER, FAIRY, level 1), then SK_STAT_DELTA ATK +1000 LASTING on this card (the +1000 stays while Iofiel is on the field).",
+      "dropped": [],
+      "deviation": "Legacy gained two Stages (500 each) through TEMP stages, which ResetTempStagesForAllCards clears at the next permanent scan. The row is a LASTING ATK delta, so the +1000 holds while Iofiel stays on the field. The AI pick is the first Level 1 Fairy in Deck order; the legacy AI took the lowest ATK. Legacy Skill Drain negation is now the central skeleton check (INF4 engine fix 2)."
+    },
+    {
+      "batch": "INF4",
+      "cardId": "SERAPHIM_BLASTER",
+      "approved_text": "Gains 300 ATK for each other Fairy monster on the field.",
+      "kept": "PERMANENT SCAN: SK_STAT_DELTA ATK 300 on this card, per BOTH Fairy monsters, exclude_self.",
+      "dropped": [],
+      "deviation": "Legacy recounted on every stat read (dynamic zone stat). The scan recounts at every action and at every battle resolution (INF4 engine fix 1), so the drop after a battle is immediate. A Fairy removed by an effect in the middle of an action is counted again at the end of that action."
+    },
+    {
+      "batch": "INF4",
+      "cardId": "SHATIEL",
+      "approved_text": "For every other Fairy on your side of the field, your Fairy monsters gain 400 ATK and DEF.",
+      "kept": "PERMANENT SCAN: SK_STAT_DELTA BOTH 400 on your Fairy monsters (who SELF, Fairy), per SELF monsters Fairy exclude_self.",
+      "dropped": [],
+      "deviation": "Legacy counted Fairies in Shatiel's row and recounted on every stat read. The scan counts the same way and reruns after a battle. Legacy counted face-down Fairies too, and so does the row (no face-up filter on the count)."
+    },
+    {
+      "batch": "INF4",
+      "cardId": "THE_A_FORCES",
+      "approved_text": "All Warrior-Type monsters you control gain 200 ATK for each Warrior or Spellcaster-Type monster you control.",
+      "kept": "ACTIVATE (stays_on_field, no steps) for the placement, and PERMANENT SCAN: SK_STAT_DELTA ATK 200 on your face-up Warriors, per your face-up Warrior or Spellcaster monsters.",
+      "dropped": [],
+      "deviation": "Legacy spell_effects/the_a_forces.c was an activation with an on-the-fly stat overlay. The count includes the Warrior itself, as the legacy did. Two rows (ACTIVATE and PERMANENT) for the one card, as Mage Power and United We Stand have."
     }
   ]
 }

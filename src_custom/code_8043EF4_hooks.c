@@ -158,7 +158,6 @@ unsigned char GetFirstNonEmptyMonZoneId(struct DuelCard *zone[]);
 void ClearZone(struct DuelCard *zone);
 void CopySelectedCardToZone(struct DuelCard *zone);
 void sub_80449D8(void);
-void TryIofielOnMonsterPlacement(struct DuelCard *zone);
 void TryAthenaOnMonsterPlacement(struct DuelCard *zone);
 signed char FirstEmptyZoneInRow(struct DuelCard **zonePtr);
 void sub_80441D0(void);
@@ -1425,7 +1424,6 @@ static void PlaceCursorCardOnField(u8 courtOfJusticeHand)
     FinishTheWickedAvatarTributeSummon(
         gFixedZones[placedRow][placedCol], placedRow, placedCol);
     TryTheWickedDreadrootEffectTextOnMonsterPlacement(gFixedZones[placedRow][placedCol]);
-    TryIofielOnMonsterPlacement(gFixedZones[placedRow][placedCol]);
     TryAthenaOnMonsterPlacement(gFixedZones[placedRow][placedCol]);
     TryTheSuppressionPlutoOnMonsterPlacement(gFixedZones[placedRow][placedCol]);
     TryOnSummonPlacementHooks(

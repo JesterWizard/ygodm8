@@ -650,6 +650,46 @@ static u8 EffectPassesWhile(const struct Effect *e, struct EffectCtx *ctx)
   return Effect_WhileHolds(script->whileCond, zone, controller);
 }
 
+/* INF4: Skill Drain (face-up, on a backrow) negates the effects of the face-up monsters on the field. The legacy scope is the
+ * monster rows (turn rows 1 and 2, permanent_effect_hooks.c and monster_effect_hooks.c): a monster in the hand or the Graveyard keeps
+ * its effects, and so does a Spell or Trap. The owner must be the zone's own card, so an event zone that names a monster does not
+ * negate a Spell or Trap row. Skill Drain itself is a Trap, so this never reads its own rows. */
+unsigned char IsSkillDrainActiveOnField(void);
+
+/* A monster card: the card data type is below TYPE_SPELL (GetTypeGroup would call SetCardInfo and overwrite gCardInfo mid-stat). */
+static u8 IsMonsterCardId(u16 cardId)
+{
+  return cardId != CARD_NONE && cardId < NUM_TOTAL_CARDS && gCardData_NEW[cardId].type < TYPE_SPELL;
+}
+
+static u8 SkillDrainNegatesMonsterZone(const struct DuelCard *zone)
+{
+  u8 row;
+
+  if (zone == NULL || zone->id == CARD_NONE || !IsMonsterCardId(zone->id))
+    return FALSE;
+  if (!FieldRowOfZone(zone, &row) || (row != 1 && row != 2))
+    return FALSE;
+  if (!EffectZone_IsFaceUpForEffects(zone))
+    return FALSE;
+  return IsSkillDrainActiveOnField();
+}
+
+static u8 SkillDrainNegatesRow(const struct Effect *e, struct EffectCtx *ctx)
+{
+  struct DuelCard *zone = NULL;
+
+  if (e->kind == EFFECT_KIND_SPELL || e->kind == EFFECT_KIND_TRAP)
+    return FALSE;
+  if (!IsMonsterCardId(e->cardId))
+    return FALSE;
+
+  ResolveController(ctx, &zone);
+  if (zone == NULL || zone->id != e->cardId)
+    return FALSE;
+  return SkillDrainNegatesMonsterZone(zone);
+}
+
 static u8 EffectPassesCondition(const struct Effect *e, struct EffectCtx *ctx)
 {
   if (e->flags & EFFECT_FLAG_OPT) {
@@ -674,6 +714,10 @@ static u8 EffectPassesCondition(const struct Effect *e, struct EffectCtx *ctx)
     if (EffectOncePerDuel_IsUsed(FixedDuelistOfTurn(ResolveController(ctx, &onceZone))))
       return FALSE;
   }
+
+  /* INF4: Skill Drain negates a face-up monster's effects (every skeleton trigger, not only the permanent scan). */
+  if (SkillDrainNegatesRow(e, ctx))
+    return FALSE;
 
   if (e->condition != NULL && !e->condition(ctx))
     return FALSE;
@@ -1349,9 +1393,11 @@ u8 Effect_ZoneHasRule(const struct DuelCard *zone, u64 rule)
     return FALSE;
 
   /* The card's own RULE bits, while its "while" holds for this zone (the owner side is read from the zone). */
+  /* INF4: a face-up monster's own RULE bits are negated by Skill Drain (SkillDrainNegatesMonsterZone). */
   row = RuleRowOfCard(zone->id);
   if (row != NULL && (row->rules & rule) != 0
-      && Effect_WhileHolds(row->whileCond, zone, ZoneTurnController(zone)))
+      && Effect_WhileHolds(row->whileCond, zone, ZoneTurnController(zone))
+      && !SkillDrainNegatesMonsterZone(zone))
     return TRUE;
 
   /* PG30: a timed grant (SK_TIMED_GRANT, until the turn boundary) gives the controller's monsters its rule. */
@@ -1381,7 +1427,8 @@ u8 Effect_GlobalRuleLocks(u64 rule, u16 exceptCardId)
         continue;
       row = RuleRowOfCard(zone->id);
       if (row != NULL && (row->rules & rule) != 0
-          && Effect_WhileHolds(row->whileCond, zone, ZoneTurnController(zone)))
+          && Effect_WhileHolds(row->whileCond, zone, ZoneTurnController(zone))
+          && !SkillDrainNegatesMonsterZone(zone))
         return TRUE;
     }
   }

@@ -164,7 +164,7 @@ class LegacyRemovedTests(unittest.TestCase):
 
     def test_tally_total_drops_by_two(self):
         text = _read(TALLY_MD)
-        self.assertIn("- `730` effects", text)
+        self.assertIn("- `725` effects", text)  # INF4 (five rows dropped, 730 -> 725)
         self.assertNotIn("aromage_bergamot.c", text)
         self.assertNotIn("aromage_cananga.c", text)
 

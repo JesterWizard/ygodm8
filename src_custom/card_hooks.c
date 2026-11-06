@@ -20,7 +20,6 @@
 #include "effect_atk_scale.h"
 #include "effect_stat_delta.h"
 #include "necrovalley_temple.h"
-#include "the_a_forces.h"
 #include "unstable_evolution.h"
 #include "effect_atk_def_swap.h"
 #include "morphtronic_radion.h"
@@ -42,7 +41,6 @@
 #include "the_wicked_dreadroot.h"
 #include "the_grand_jupiter.h"
 #include "the_despair_uranus.h"
-#include "shatiel.h"
 #include "duel.h"
 #include "dynamic_equip.h"
 #include "world_suppression.h"
@@ -587,7 +585,6 @@ void ApplyFieldZoneStatsToCardInfo(struct DuelCard *zone)
     ApplyGreatTornadoStatHalving(zone);
     ApplyTheWickedDreadrootStatHalving(zone);
     ApplyJunkWarriorContinuousAtkToCardInfo(zone);
-      ApplyShatielFairyStatBoost(zone);
     ApplyElementalHeroGaiaStatMod(zone);
     ApplyTheTripperMercuryOpponentAtkDrain(zone);
     ApplyEvilHeroDarkestKnightOppAtkPenalty(zone);
@@ -620,7 +617,6 @@ void ApplyFieldZoneStatsToCardInfo(struct DuelCard *zone)
   ApplyTheWickedDreadrootStatHalving(zone);
   ApplyJunkWarriorContinuousAtkToCardInfo(zone);
   ApplyBlackWingedDragonContinuousAtkToCardInfo(zone);
-  ApplyShatielFairyStatBoost(zone);
   ApplyElementalHeroGaiaStatMod(zone);
   ApplyLegendaryOceanFieldStatBoostForZone(zone);
   ApplyLemuriaFieldStatBoostForZone(zone);
@@ -639,7 +635,6 @@ void ApplyFieldZoneStatsToCardInfo(struct DuelCard *zone)
   ApplyMorphtronicEngineAtkBonusToCardInfo(zone);
   ApplyMoltingEscapeAtkBonusToCardInfo(zone);
   ApplyNecrovalleyTempleOppStatPenaltyToCardInfo(zone);
-  ApplyTheAForcesAtkBoostToCardInfo(zone);
   ApplyMorphtronicRadionStatBoostToCardInfo(zone);
   ApplyGravekeepersPriestessStatBoostToCardInfo(zone);
   ApplyAromaseraphyRosemaryStatBoostToCardInfo(zone);
@@ -770,7 +765,6 @@ void SetFinalStat__Replacement(struct StatMod *ptr) {
     ApplyTheWickedDreadrootStatHalving(gSetFinalStatZone);
     ApplyJunkWarriorContinuousAtkToCardInfo(gSetFinalStatZone);
     ApplyBlackWingedDragonContinuousAtkToCardInfo(gSetFinalStatZone);
-    ApplyShatielFairyStatBoost(gSetFinalStatZone);
     ApplyElementalHeroGaiaStatMod(gSetFinalStatZone);
     ApplyLegendaryOceanFieldStatBoostForZone(gSetFinalStatZone);
     ApplyLemuriaFieldStatBoostForZone(gSetFinalStatZone);

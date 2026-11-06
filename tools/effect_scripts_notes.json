@@ -3232,6 +3232,40 @@
         "entry": "ACTIVATE",
         "note": "INF3: SK_REQUIRE gy_all (every monster in your Graveyard is Reptile-Type; no monster passes vacuously), a Graveyard pick of a non-Tuner monster (tuner false), then SK_DESTROY_AT_END_PHASE target LAST_CARD (the summoned monster, recorded in its cell). The record is dropped when the cell is cleared (code_803F02C_hooks.c, OnZoneCleared)."
       }
+    ],
+    "ARMAGEDDON_KNIGHT": [
+      {
+        "entry": "ON_SUMMON",
+        "note": "INF4: \"When this card is Summoned: You can send 1 DARK monster from your Deck to the GY.\" Optional (You can), SK_SEND_FROM_DECK pick (MONSTER, SHADOW). Legacy permanent_effects/armageddon_knight.c sent the first DARK monster at the next scan; removed."
+      }
+    ],
+    "IOFIEL": [
+      {
+        "entry": "ON_SUMMON",
+        "note": "INF4: \"When Summoned, send 1 Level 1 Fairy from your Deck to the GY to gain 1000 ATK.\" SK_SEND_FROM_DECK pick (FAIRY, level 1) then SK_STAT_DELTA ATK +1000 LASTING on this card. Legacy activated_effects/iofiel.c removed; the placement call is gone."
+      }
+    ],
+    "SERAPHIM_BLASTER": [
+      {
+        "entry": "PERMANENT",
+        "note": "INF4: 300 ATK per other Fairy on the field (both sides): SCAN, this_card, per BOTH Fairy monsters exclude_self. The scan reruns after each battle (EffectEvent_RescanPermanentsAfterBattle). Legacy permanent_effects/seraphim_blaster.c and its dynamic zone stat row removed."
+      }
+    ],
+    "SHATIEL": [
+      {
+        "entry": "PERMANENT",
+        "note": "INF4: for each other Fairy on your side, your Fairy monsters gain 400 ATK and DEF: SCAN BOTH, who SELF Fairy, per SELF Fairy monsters exclude_self. Legacy permanent_effects/shatiel.c and its card_hooks overlay calls removed."
+      }
+    ],
+    "THE_A_FORCES": [
+      {
+        "entry": "ACTIVATE",
+        "note": "INF4: ACTIVATE (stays_on_field, no steps) places the Spell face-up. Legacy spell_effects/the_a_forces.c and its card_hooks overlay call removed."
+      },
+      {
+        "entry": "PERMANENT",
+        "note": "INF4: SCAN ATK 200 on your face-up Warriors, per your face-up Warrior or Spellcaster monsters (the count includes the Warrior itself, as the legacy did). Reruns after each battle."
+      }
     ]
   }
 }

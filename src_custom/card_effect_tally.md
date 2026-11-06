@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `730` effects
+- `725` effects
 
 ## Tally
 
@@ -120,7 +120,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Apprentice Illusion Magician` | `src_custom/activated_effects/apprentice_illusion_magician.c` |
 | `trap_effects` | `Backfire` | `src_custom/trap_effects/backfire.c` |
 | `spell_effects` | `Backup Squad` | `src_custom/spell_effects/backup_squad.c` |
-| `permanent_effects` | `Armageddon Knight` | `src_custom/permanent_effects/armageddon_knight.c` |
 | `turn_effects` | `Armed Dragon Lv3` | `src_custom/turn_effects/armed_dragon_lv3.c` |
 | `activated_effects` | `Armed Dragon Lv7` | `src_custom/activated_effects/armed_dragon_lv7.c` |
 | `activated_effects` | `Armed Dragon Lv10` | `src_custom/activated_effects/armed_dragon_lv10.c` |
@@ -222,7 +221,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `spell_effects` | `Secret Village Of The Spellcasters` | `src_custom/spell_effects/secret_village_of_the_spellcasters.c` |
 | `trap_effects` | `Spark Blaster` | `src_custom/trap_effects/spark_blaster.c` |
 | `spell_effects` | `Skyscraper 2 Hero City` | `src_custom/spell_effects/skyscraper_2_hero_city.c` |
-| `spell_effects` | `The A Forces` | `src_custom/spell_effects/the_a_forces.c` |
 | `activated_effects` | `The Agent Of Judgment Saturn` | `src_custom/activated_effects/the_agent_of_judgment_saturn.c` |
 | `spell_effects` | `The Claw Of Hermos` | `src_custom/spell_effects/the_claw_of_hermos.c` |
 | `spell_effects` | `The Eye Of Timaeus` | `src_custom/spell_effects/the_eye_of_timaeus.c` |
@@ -737,9 +735,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `permanent_effects` | `Elemental HERO Core` | `src_custom/permanent_effects/elemental_hero_core.c` |
 | `permanent_effects` | `Elemental HERO Captain Gold` | `src_custom/permanent_effects/elemental_hero_captain_gold.c` |
 | `permanent_effects` | `Chimeratech Overdragon` | `src_custom/permanent_effects/chimeratech_overdragon.c` |
-| `permanent_effects` | `Shatiel` | `src_custom/permanent_effects/shatiel.c` |
-| `permanent_effects` | `Seraphim Blaster` | `src_custom/permanent_effects/seraphim_blaster.c` |
-| `activated_effects` | `Iofiel` | `src_custom/activated_effects/iofiel.c` |
 | `activated_effects` | `Archlord Kristya` | `src_custom/activated_effects/archlord_kristya.c` |
 | `spell_effects` | `Monster Reborn` | `src_custom/spell_effects/monster_reborn.c` |
 | `battle_effects` | `Yubel` | `src_custom/battle_effects/yubel.c` |

@@ -187,6 +187,8 @@ class TestRealManifestUnchanged(unittest.TestCase):
         # Batch B4 adds Silent Magician LV4 (ON_ANY_SPELL counter plus ON_STANDBY evolve).
         # PG6 adds Solemn Wishes (ACTIVATE plus TRAP_ON_MY_DRAW) and Appropriate (two TRAP_ON_OPP_DRAW copies).
         self.assertEqual(dupes, {"BREAKER_THE_MAGICAL_WARRIOR", "NIGHTMARE_WHEEL", "NEEDLE_WALL", "BOTTOMLESS_SHIFTING_SAND",
+                                 # INF4: The A. Forces (ACTIVATE stays_on_field and the PERMANENT ATK scan)
+                                 "THE_A_FORCES",
                                  # B2: Aromage Cananga (PERMANENT stat clause plus ON_LP_GAIN) and Aromage Bergamot (RULE grant plus ON_LP_GAIN)
                                  "AROMAGE_CANANGA", "AROMAGE_BERGAMOT",
                                  # PG43: Imperial Order (RULE, the activation row and the Standby upkeep)

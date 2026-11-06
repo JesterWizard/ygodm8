@@ -85,7 +85,7 @@ enum DuelActionResult Op_AmazonessVillageDestroySs(struct EffectCtx *ctx);
 enum DuelActionResult Op_SoulLevyOnSummon(struct EffectCtx *ctx);
 enum DuelActionResult Op_ShiningSarcophagusOnSummon(struct EffectCtx *ctx);
 
-#define EFFECT_REGISTRY_COUNT 665
+#define EFFECT_REGISTRY_COUNT 671
 
 static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__((section(".text"))) = {
   {
@@ -3235,6 +3235,45 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     297,
   }, /* row 241 */
   {
+    SHATIEL,
+    EFFECT_KIND_PERMANENT,
+    EFFECT_TYPE_ACTIVATE,
+    EFFECT_CODE_ACTIVATE,
+    EFFECT_META_NONE,
+    EFFECT_FLAG_NONE,
+    EffectCond_SkelPermanent,
+    NULL,
+    NULL,
+    EffectOp_RunScript,
+    629,
+  }, /* row 242 */
+  {
+    SERAPHIM_BLASTER,
+    EFFECT_KIND_PERMANENT,
+    EFFECT_TYPE_ACTIVATE,
+    EFFECT_CODE_ACTIVATE,
+    EFFECT_META_NONE,
+    EFFECT_FLAG_NONE,
+    EffectCond_SkelPermanent,
+    NULL,
+    NULL,
+    EffectOp_RunScript,
+    628,
+  }, /* row 243 */
+  {
+    IOFIEL,
+    EFFECT_KIND_PERMANENT,
+    EFFECT_TYPE_TRIGGER,
+    EFFECT_EVENT_ON_SUMMON,
+    EFFECT_META_NONE,
+    EFFECT_FLAG_NONE,
+    EffectCond_SkelSelfSummoned,
+    NULL,
+    NULL,
+    EffectOp_RunScript,
+    627,
+  }, /* row 244 */
+  {
     VALHALLA_HALL_OF_THE_FALLEN,
     EFFECT_KIND_SPELL,
     EFFECT_TYPE_ACTIVATE,
@@ -3246,7 +3285,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     590,
-  }, /* row 242 */
+  }, /* row 245 */
   {
     VALHALLA_HALL_OF_THE_FALLEN,
     EFFECT_KIND_SPELL,
@@ -3259,7 +3298,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     591,
-  }, /* row 243 */
+  }, /* row 246 */
   {
     HECATRICE,
     EFFECT_KIND_ACTIVATED,
@@ -3272,7 +3311,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     582,
-  }, /* row 244 */
+  }, /* row 247 */
   {
     PREMATURE_BURIAL,
     EFFECT_KIND_SPELL,
@@ -3285,7 +3324,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     112,
-  }, /* row 245 */
+  }, /* row 248 */
   {
     YUBEL_TERROR_INCARNATE,
     EFFECT_KIND_PERMANENT,
@@ -3298,7 +3337,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     281,
-  }, /* row 246 */
+  }, /* row 249 */
   {
     YUBEL_THE_ULTIMATE_NIGHTMARE,
     EFFECT_KIND_PERMANENT,
@@ -3311,7 +3350,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     259,
-  }, /* row 247 */
+  }, /* row 250 */
   {
     THE_WICKED_ERASER,
     EFFECT_KIND_PERMANENT,
@@ -3324,7 +3363,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     274,
-  }, /* row 248 */
+  }, /* row 251 */
   {
     THE_WICKED_ERASER,
     EFFECT_KIND_PERMANENT,
@@ -3337,7 +3376,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     274,
-  }, /* row 249 */
+  }, /* row 252 */
   {
     TRIBUTE_DOLL,
     EFFECT_KIND_SPELL,
@@ -3350,7 +3389,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     546,
-  }, /* row 250 */
+  }, /* row 253 */
   {
     TRADE_IN,
     EFFECT_KIND_SPELL,
@@ -3363,7 +3402,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     587,
-  }, /* row 251 */
+  }, /* row 254 */
   {
     DARK_END_DRAGON,
     EFFECT_KIND_ACTIVATED,
@@ -3376,7 +3415,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     232,
-  }, /* row 252 */
+  }, /* row 255 */
   {
     LIGHT_END_DRAGON,
     EFFECT_KIND_PERMANENT,
@@ -3389,7 +3428,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     258,
-  }, /* row 253 */
+  }, /* row 256 */
   {
     DARK_ARMED_DRAGON,
     EFFECT_KIND_ACTIVATED,
@@ -3402,7 +3441,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     231,
-  }, /* row 254 */
+  }, /* row 257 */
   {
     A_WINGBEAT_OF_GIANT_DRAGON,
     EFFECT_KIND_SPELL,
@@ -3415,7 +3454,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     301,
-  }, /* row 255 */
+  }, /* row 258 */
   {
     AMULET_DRAGON,
     EFFECT_KIND_PERMANENT,
@@ -3428,7 +3467,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     352,
-  }, /* row 256 */
+  }, /* row 259 */
   {
     AMULET_DRAGON,
     EFFECT_KIND_PERMANENT,
@@ -3441,7 +3480,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     352,
-  }, /* row 257 */
+  }, /* row 260 */
   {
     ANDRO_SPHINX,
     EFFECT_KIND_PERMANENT,
@@ -3454,7 +3493,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     475,
-  }, /* row 258 */
+  }, /* row 261 */
   {
     APPROPRIATE,
     EFFECT_KIND_TRAP,
@@ -3467,7 +3506,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     152,
-  }, /* row 259 */
+  }, /* row 262 */
   {
     APPROPRIATE,
     EFFECT_KIND_TRAP,
@@ -3480,7 +3519,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     153,
-  }, /* row 260 */
+  }, /* row 263 */
   {
     APPRENTICE_ILLUSION_MAGICIAN,
     EFFECT_KIND_PERMANENT,
@@ -3493,7 +3532,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     353,
-  }, /* row 261 */
+  }, /* row 264 */
   {
     ATTACK_GUIDANCE_ARMOR,
     EFFECT_KIND_TRAP,
@@ -3506,7 +3545,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     85,
-  }, /* row 262 */
+  }, /* row 265 */
   {
     ATTACK_REFLECTOR_UNIT,
     EFFECT_KIND_TRAP,
@@ -3519,7 +3558,20 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     424,
-  }, /* row 263 */
+  }, /* row 266 */
+  {
+    ARMAGEDDON_KNIGHT,
+    EFFECT_KIND_PERMANENT,
+    EFFECT_TYPE_TRIGGER,
+    EFFECT_EVENT_ON_SUMMON,
+    EFFECT_META_NONE,
+    EFFECT_FLAG_OPTIONAL,
+    EffectCond_SkelSelfSummoned,
+    NULL,
+    NULL,
+    EffectOp_RunScript,
+    626,
+  }, /* row 267 */
   {
     ARMED_DRAGON_LV3,
     EFFECT_KIND_PERMANENT,
@@ -3532,7 +3584,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     435,
-  }, /* row 264 */
+  }, /* row 268 */
   {
     ARMED_DRAGON_LV5,
     EFFECT_KIND_ACTIVATED,
@@ -3545,7 +3597,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     436,
-  }, /* row 265 */
+  }, /* row 269 */
   {
     ARMED_DRAGON_LV5,
     EFFECT_KIND_PERMANENT,
@@ -3558,7 +3610,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     437,
-  }, /* row 266 */
+  }, /* row 270 */
   {
     ARMED_DRAGON_LV10,
     EFFECT_KIND_ACTIVATED,
@@ -3571,7 +3623,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     228,
-  }, /* row 267 */
+  }, /* row 271 */
   {
     ATTACK_AND_RECEIVE,
     EFFECT_KIND_TRAP,
@@ -3584,7 +3636,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     90,
-  }, /* row 268 */
+  }, /* row 272 */
   {
     ATTACK_AND_RECEIVE,
     EFFECT_KIND_TRAP,
@@ -3597,7 +3649,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     90,
-  }, /* row 269 */
+  }, /* row 273 */
   {
     BACKFIRE,
     EFFECT_KIND_TRAP,
@@ -3610,7 +3662,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     Op_BackfireOnDestroy,
     EFFECT_SCRIPT_INDEX_NONE,
-  }, /* row 270 */
+  }, /* row 274 */
   {
     BACKFIRE,
     EFFECT_KIND_TRAP,
@@ -3623,7 +3675,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     Op_BackfireOnDestroy,
     EFFECT_SCRIPT_INDEX_NONE,
-  }, /* row 271 */
+  }, /* row 275 */
   {
     HAMON_LORD_OF_STRIKING_THUNDER,
     EFFECT_KIND_PERMANENT,
@@ -3636,7 +3688,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     272,
-  }, /* row 272 */
+  }, /* row 276 */
   {
     URIA_LORD_OF_SEARING_FLAMES,
     EFFECT_KIND_ACTIVATED,
@@ -3649,7 +3701,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     249,
-  }, /* row 273 */
+  }, /* row 277 */
   {
     BIRDFACE,
     EFFECT_KIND_PERMANENT,
@@ -3662,7 +3714,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     179,
-  }, /* row 274 */
+  }, /* row 278 */
   {
     BLUE_EYES_ALTERNATIVE_ULTIMATE_DRAGON,
     EFFECT_KIND_ACTIVATED,
@@ -3675,7 +3727,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     388,
-  }, /* row 275 */
+  }, /* row 279 */
   {
     BUBBLE_BLASTER,
     EFFECT_KIND_SPELL,
@@ -3688,7 +3740,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     374,
-  }, /* row 276 */
+  }, /* row 280 */
   {
     BURDEN_OF_THE_MIGHTY,
     EFFECT_KIND_PERMANENT,
@@ -3701,7 +3753,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     502,
-  }, /* row 277 */
+  }, /* row 281 */
   {
     CALL_OF_THE_MUMMY,
     EFFECT_KIND_SPELL,
@@ -3714,7 +3766,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     563,
-  }, /* row 278 */
+  }, /* row 282 */
   {
     CALL_OF_THE_MUMMY,
     EFFECT_KIND_SPELL,
@@ -3727,7 +3779,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     564,
-  }, /* row 279 */
+  }, /* row 283 */
   {
     CELESTIAL_SWORD_EATOS,
     EFFECT_KIND_SPELL,
@@ -3740,7 +3792,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     Op_CelestialSwordEatosOnLeave,
     EFFECT_SCRIPT_INDEX_NONE,
-  }, /* row 280 */
+  }, /* row 284 */
   {
     CLOCK_TOWER_PRISON,
     EFFECT_KIND_SPELL,
@@ -3753,7 +3805,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     47,
-  }, /* row 281 */
+  }, /* row 285 */
   {
     CLOCK_TOWER_PRISON,
     EFFECT_KIND_SPELL,
@@ -3766,7 +3818,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     Op_ClockTowerPrisonOnOppStandby,
     EFFECT_SCRIPT_INDEX_NONE,
-  }, /* row 282 */
+  }, /* row 286 */
   {
     CLOCK_TOWER_PRISON,
     EFFECT_KIND_SPELL,
@@ -3779,7 +3831,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     Op_ClockTowerPrisonOnDestroy,
     EFFECT_SCRIPT_INDEX_NONE,
-  }, /* row 283 */
+  }, /* row 287 */
   {
     CONTINUOUS_DESTRUCTION_PUNCH,
     EFFECT_KIND_SPELL,
@@ -3792,7 +3844,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     42,
-  }, /* row 284 */
+  }, /* row 288 */
   {
     CYBER_ELTANIN,
     EFFECT_KIND_PERMANENT,
@@ -3805,7 +3857,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     360,
-  }, /* row 285 */
+  }, /* row 289 */
   {
     CYBER_PHOENIX,
     EFFECT_KIND_PERMANENT,
@@ -3818,7 +3870,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     262,
-  }, /* row 286 */
+  }, /* row 290 */
   {
     DAMAGE_POLARIZER,
     EFFECT_KIND_TRAP,
@@ -3831,7 +3883,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     89,
-  }, /* row 287 */
+  }, /* row 291 */
   {
     D_BURST,
     EFFECT_KIND_SPELL,
@@ -3844,7 +3896,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     305,
-  }, /* row 288 */
+  }, /* row 292 */
   {
     D_FORCE,
     EFFECT_KIND_SPELL,
@@ -3857,7 +3909,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     306,
-  }, /* row 289 */
+  }, /* row 293 */
   {
     DARK_BLADE_THE_DRAGON_KNIGHT,
     EFFECT_KIND_PERMANENT,
@@ -3870,7 +3922,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     182,
-  }, /* row 290 */
+  }, /* row 294 */
   {
     DARK_GREPHER,
     EFFECT_KIND_ACTIVATED,
@@ -3883,7 +3935,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     623,
-  }, /* row 291 */
+  }, /* row 295 */
   {
     DARK_MAGICIAN_GIRL_THE_DRAGON_KNIGHT,
     EFFECT_KIND_ACTIVATED,
@@ -3896,7 +3948,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     354,
-  }, /* row 292 */
+  }, /* row 296 */
   {
     DARKNESS_NEOSPHERE,
     EFFECT_KIND_ACTIVATED,
@@ -3909,7 +3961,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     230,
-  }, /* row 293 */
+  }, /* row 297 */
   {
     DARK_CITY_AT_MIDNIGHT,
     EFFECT_KIND_SPELL,
@@ -3922,7 +3974,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     303,
-  }, /* row 294 */
+  }, /* row 298 */
   {
     DES_COUNTERBLOW,
     EFFECT_KIND_TRAP,
@@ -3935,7 +3987,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     88,
-  }, /* row 295 */
+  }, /* row 299 */
   {
     DESTINY_HERO_CELESTIAL,
     EFFECT_KIND_PERMANENT,
@@ -3948,7 +4000,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     378,
-  }, /* row 296 */
+  }, /* row 300 */
   {
     DESTINY_HERO_DASHER,
     EFFECT_KIND_ACTIVATED,
@@ -3961,7 +4013,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     234,
-  }, /* row 297 */
+  }, /* row 301 */
   {
     DESTINY_HERO_DEFENDER,
     EFFECT_KIND_PERMANENT,
@@ -3974,7 +4026,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     277,
-  }, /* row 298 */
+  }, /* row 302 */
   {
     DESTINY_HERO_DESTROYER_PHOENIX_ENFORCER,
     EFFECT_KIND_ACTIVATED,
@@ -3987,7 +4039,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     379,
-  }, /* row 299 */
+  }, /* row 303 */
   {
     DESTINY_HERO_DOMINANCE,
     EFFECT_KIND_PERMANENT,
@@ -4000,7 +4052,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     380,
-  }, /* row 300 */
+  }, /* row 304 */
   {
     DESTINY_HERO_DREAD_SERVANT,
     EFFECT_KIND_PERMANENT,
@@ -4013,7 +4065,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     263,
-  }, /* row 301 */
+  }, /* row 305 */
   {
     DESTINY_HERO_DREADNOUGHT_MASTER,
     EFFECT_KIND_PERMANENT,
@@ -4026,7 +4078,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     381,
-  }, /* row 302 */
+  }, /* row 306 */
   {
     DESTINY_HERO_DRILLDARK,
     EFFECT_KIND_PERMANENT,
@@ -4039,7 +4091,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     382,
-  }, /* row 303 */
+  }, /* row 307 */
   {
     DESTINY_HERO_MALICIOUS,
     EFFECT_KIND_ACTIVATED,
@@ -4052,7 +4104,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     484,
-  }, /* row 304 */
+  }, /* row 308 */
   {
     DESTINY_HERO_PLASMA,
     EFFECT_KIND_ACTIVATED,
@@ -4065,7 +4117,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     235,
-  }, /* row 305 */
+  }, /* row 309 */
   {
     DIMENSION_FUSION,
     EFFECT_KIND_SPELL,
@@ -4078,7 +4130,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     567,
-  }, /* row 306 */
+  }, /* row 310 */
   {
     DON_ZALOOG,
     EFFECT_KIND_PERMANENT,
@@ -4091,7 +4143,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     183,
-  }, /* row 307 */
+  }, /* row 311 */
   {
     DOUBLE_SPELL,
     EFFECT_KIND_SPELL,
@@ -4104,7 +4156,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     578,
-  }, /* row 308 */
+  }, /* row 312 */
   {
     DOOM_VIRUS_DRAGON,
     EFFECT_KIND_PERMANENT,
@@ -4117,7 +4169,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     56,
-  }, /* row 309 */
+  }, /* row 313 */
   {
     EMERGENCY_PROVISIONS,
     EFFECT_KIND_SPELL,
@@ -4130,7 +4182,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     68,
-  }, /* row 310 */
+  }, /* row 314 */
   {
     FATAL_ABACUS,
     EFFECT_KIND_TRAP,
@@ -4143,7 +4195,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     142,
-  }, /* row 311 */
+  }, /* row 315 */
   {
     FORCED_REQUISITION,
     EFFECT_KIND_TRAP,
@@ -4156,7 +4208,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     571,
-  }, /* row 312 */
+  }, /* row 316 */
   {
     GIFT_CARD,
     EFFECT_KIND_TRAP,
@@ -4169,7 +4221,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     313,
-  }, /* row 313 */
+  }, /* row 317 */
   {
     GRANMARG_THE_ROCK_MONARCH,
     EFFECT_KIND_PERMANENT,
@@ -4182,7 +4234,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     189,
-  }, /* row 314 */
+  }, /* row 318 */
   {
     GREEN_GADGET,
     EFFECT_KIND_PERMANENT,
@@ -4195,7 +4247,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     191,
-  }, /* row 315 */
+  }, /* row 319 */
   {
     GROUND_COLLAPSE,
     EFFECT_KIND_SPELL,
@@ -4208,7 +4260,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     147,
-  }, /* row 316 */
+  }, /* row 320 */
   {
     INSECT_IMITATION,
     EFFECT_KIND_SPELL,
@@ -4221,7 +4273,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     544,
-  }, /* row 317 */
+  }, /* row 321 */
   {
     GUARDIAN_EATOS,
     EFFECT_KIND_ACTIVATED,
@@ -4234,7 +4286,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     572,
-  }, /* row 318 */
+  }, /* row 322 */
   {
     HERALD_OF_CREATION,
     EFFECT_KIND_ACTIVATED,
@@ -4247,7 +4299,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     583,
-  }, /* row 319 */
+  }, /* row 323 */
   {
     HORUS_THE_BLACK_FLAME_DRAGON_LV8,
     EFFECT_KIND_PERMANENT,
@@ -4260,7 +4312,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     107,
-  }, /* row 320 */
+  }, /* row 324 */
   {
     HORUS_THE_BLACK_FLAME_DRAGON_LV4,
     EFFECT_KIND_PERMANENT,
@@ -4273,7 +4325,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     438,
-  }, /* row 321 */
+  }, /* row 325 */
   {
     HORUS_THE_BLACK_FLAME_DRAGON_LV6,
     EFFECT_KIND_PERMANENT,
@@ -4286,7 +4338,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     132,
-  }, /* row 322 */
+  }, /* row 326 */
   {
     JOWGEN_THE_SPIRITUALIST,
     EFFECT_KIND_ACTIVATED,
@@ -4299,7 +4351,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     168,
-  }, /* row 323 */
+  }, /* row 327 */
   {
     JUDGMENT_DRAGON,
     EFFECT_KIND_ACTIVATED,
@@ -4312,7 +4364,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     242,
-  }, /* row 324 */
+  }, /* row 328 */
   {
     KING_DRAGUN,
     EFFECT_KIND_ACTIVATED,
@@ -4325,7 +4377,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     69,
-  }, /* row 325 */
+  }, /* row 329 */
   {
     LEGENDARY_FLAME_LORD,
     EFFECT_KIND_PERMANENT,
@@ -4338,7 +4390,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     250,
-  }, /* row 326 */
+  }, /* row 330 */
   {
     LEGENDARY_FLAME_LORD,
     EFFECT_KIND_ACTIVATED,
@@ -4351,7 +4403,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     251,
-  }, /* row 327 */
+  }, /* row 331 */
   {
     KING_TIGER_WANGHU,
     EFFECT_KIND_PERMANENT,
@@ -4364,7 +4416,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     98,
-  }, /* row 328 */
+  }, /* row 332 */
   {
     LEGENDARY_KNIGHT_CRITIAS,
     EFFECT_KIND_PERMANENT,
@@ -4377,7 +4429,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     389,
-  }, /* row 329 */
+  }, /* row 333 */
   {
     LEGENDARY_KNIGHT_HERMOS,
     EFFECT_KIND_PERMANENT,
@@ -4390,7 +4442,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     390,
-  }, /* row 330 */
+  }, /* row 334 */
   {
     LEGENDARY_KNIGHT_TIMAEUS,
     EFFECT_KIND_PERMANENT,
@@ -4403,7 +4455,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     391,
-  }, /* row 331 */
+  }, /* row 335 */
   {
     LEKUNGA,
     EFFECT_KIND_ACTIVATED,
@@ -4416,7 +4468,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     130,
-  }, /* row 332 */
+  }, /* row 336 */
   {
     MAGICAL_DIMENSION,
     EFFECT_KIND_SPELL,
@@ -4429,7 +4481,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     545,
-  }, /* row 333 */
+  }, /* row 337 */
   {
     MAGICAL_SCIENTIST,
     EFFECT_KIND_ACTIVATED,
@@ -4442,7 +4494,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     570,
-  }, /* row 334 */
+  }, /* row 338 */
   {
     MAGICAL_STONE_EXCAVATION,
     EFFECT_KIND_SPELL,
@@ -4455,7 +4507,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     209,
-  }, /* row 335 */
+  }, /* row 339 */
   {
     MANJU_OF_THE_TEN_THOUSAND_HANDS,
     EFFECT_KIND_PERMANENT,
@@ -4468,7 +4520,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     169,
-  }, /* row 336 */
+  }, /* row 340 */
   {
     MARSHMALLON,
     EFFECT_KIND_PERMANENT,
@@ -4481,7 +4533,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     164,
-  }, /* row 337 */
+  }, /* row 341 */
   {
     MASK_OF_DISPEL,
     EFFECT_KIND_SPELL,
@@ -4494,7 +4546,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     144,
-  }, /* row 338 */
+  }, /* row 342 */
   {
     MASK_OF_DISPEL,
     EFFECT_KIND_SPELL,
@@ -4507,7 +4559,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     148,
-  }, /* row 339 */
+  }, /* row 343 */
   {
     MASK_OF_DISPEL,
     EFFECT_KIND_PERMANENT,
@@ -4520,7 +4572,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     149,
-  }, /* row 340 */
+  }, /* row 344 */
   {
     MASK_OF_THE_ACCURSED,
     EFFECT_KIND_SPELL,
@@ -4533,7 +4585,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     113,
-  }, /* row 341 */
+  }, /* row 345 */
   {
     MASK_OF_THE_ACCURSED,
     EFFECT_KIND_SPELL,
@@ -4546,7 +4598,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     114,
-  }, /* row 342 */
+  }, /* row 346 */
   {
     MAZERA_DEVILLE,
     EFFECT_KIND_PERMANENT,
@@ -4559,7 +4611,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     131,
-  }, /* row 343 */
+  }, /* row 347 */
   {
     METAMORPHOSIS,
     EFFECT_KIND_SPELL,
@@ -4572,7 +4624,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     568,
-  }, /* row 344 */
+  }, /* row 348 */
   {
     MIRAGE_OF_NIGHTMARE,
     EFFECT_KIND_SPELL,
@@ -4585,7 +4637,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     173,
-  }, /* row 345 */
+  }, /* row 349 */
   {
     MOLTEN_ZOMBIE,
     EFFECT_KIND_PERMANENT,
@@ -4598,7 +4650,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     511,
-  }, /* row 346 */
+  }, /* row 350 */
   {
     MONSTER_GATE,
     EFFECT_KIND_SPELL,
@@ -4611,7 +4663,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     543,
-  }, /* row 347 */
+  }, /* row 351 */
   {
     MONSTER_RECOVERY,
     EFFECT_KIND_SPELL,
@@ -4624,7 +4676,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     549,
-  }, /* row 348 */
+  }, /* row 352 */
   {
     MORALE_BOOST,
     EFFECT_KIND_SPELL,
@@ -4637,7 +4689,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     553,
-  }, /* row 349 */
+  }, /* row 353 */
   {
     MORALE_BOOST,
     EFFECT_KIND_SPELL,
@@ -4650,7 +4702,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     554,
-  }, /* row 350 */
+  }, /* row 354 */
   {
     MORALE_BOOST,
     EFFECT_KIND_SPELL,
@@ -4663,7 +4715,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     555,
-  }, /* row 351 */
+  }, /* row 355 */
   {
     MYSTIK_WOK,
     EFFECT_KIND_SPELL,
@@ -4676,7 +4728,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     550,
-  }, /* row 352 */
+  }, /* row 356 */
   {
     NECROVALLEY,
     EFFECT_KIND_PERMANENT,
@@ -4689,7 +4741,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     106,
-  }, /* row 353 */
+  }, /* row 357 */
   {
     NEEDLE_WALL,
     EFFECT_KIND_TRAP,
@@ -4702,7 +4754,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     91,
-  }, /* row 354 */
+  }, /* row 358 */
   {
     NEEDLE_WALL,
     EFFECT_KIND_TRAP,
@@ -4715,7 +4767,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     92,
-  }, /* row 355 */
+  }, /* row 359 */
   {
     ORICHALCOS_SHUNOROS,
     EFFECT_KIND_PERMANENT,
@@ -4728,7 +4780,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     392,
-  }, /* row 356 */
+  }, /* row 360 */
   {
     PAINFUL_CHOICE,
     EFFECT_KIND_SPELL,
@@ -4741,7 +4793,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     528,
-  }, /* row 357 */
+  }, /* row 361 */
   {
     PANDEMONIUM,
     EFFECT_KIND_SPELL,
@@ -4754,7 +4806,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     576,
-  }, /* row 358 */
+  }, /* row 362 */
   {
     PANDEMONIUM,
     EFFECT_KIND_SPELL,
@@ -4767,7 +4819,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     577,
-  }, /* row 359 */
+  }, /* row 363 */
   {
     PHOTON_GENERATOR_UNIT,
     EFFECT_KIND_SPELL,
@@ -4780,7 +4832,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     432,
-  }, /* row 360 */
+  }, /* row 364 */
   {
     RAIGEKI_BREAK,
     EFFECT_KIND_TRAP,
@@ -4793,7 +4845,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     99,
-  }, /* row 361 */
+  }, /* row 365 */
   {
     RED_EYES_DARKNESS_METAL_DRAGON,
     EFFECT_KIND_ACTIVATED,
@@ -4806,7 +4858,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     247,
-  }, /* row 362 */
+  }, /* row 366 */
   {
     RED_GADGET,
     EFFECT_KIND_PERMANENT,
@@ -4819,7 +4871,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     70,
-  }, /* row 363 */
+  }, /* row 367 */
   {
     ROPE_OF_LIFE,
     EFFECT_KIND_TRAP,
@@ -4832,7 +4884,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     93,
-  }, /* row 364 */
+  }, /* row 368 */
   {
     ROYAL_MAGICAL_LIBRARY,
     EFFECT_KIND_PERMANENT,
@@ -4845,7 +4897,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     115,
-  }, /* row 365 */
+  }, /* row 369 */
   {
     ROYAL_MAGICAL_LIBRARY,
     EFFECT_KIND_ACTIVATED,
@@ -4858,7 +4910,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     116,
-  }, /* row 366 */
+  }, /* row 370 */
   {
     SECOND_COIN_TOSS,
     EFFECT_KIND_SPELL,
@@ -4871,7 +4923,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     46,
-  }, /* row 367 */
+  }, /* row 371 */
   {
     SHARE_THE_PAIN,
     EFFECT_KIND_SPELL,
@@ -4884,7 +4936,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     203,
-  }, /* row 368 */
+  }, /* row 372 */
   {
     SIXTH_SENSE,
     EFFECT_KIND_TRAP,
@@ -4897,7 +4949,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     84,
-  }, /* row 369 */
+  }, /* row 373 */
   {
     SKILLED_DARK_MAGICIAN,
     EFFECT_KIND_PERMANENT,
@@ -4910,7 +4962,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     117,
-  }, /* row 370 */
+  }, /* row 374 */
   {
     SKILLED_DARK_MAGICIAN,
     EFFECT_KIND_ACTIVATED,
@@ -4923,7 +4975,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     118,
-  }, /* row 371 */
+  }, /* row 375 */
   {
     SKILLED_WHITE_MAGICIAN,
     EFFECT_KIND_PERMANENT,
@@ -4936,7 +4988,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     119,
-  }, /* row 372 */
+  }, /* row 376 */
   {
     SKILLED_WHITE_MAGICIAN,
     EFFECT_KIND_ACTIVATED,
@@ -4949,7 +5001,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     120,
-  }, /* row 373 */
+  }, /* row 377 */
   {
     SOLEMN_JUDGMENT,
     EFFECT_KIND_TRAP,
@@ -4962,7 +5014,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     100,
-  }, /* row 374 */
+  }, /* row 378 */
   {
     SPELL_ABSORPTION,
     EFFECT_KIND_SPELL,
@@ -4975,7 +5027,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     71,
-  }, /* row 375 */
+  }, /* row 379 */
   {
     SPHINX_TELEIA,
     EFFECT_KIND_PERMANENT,
@@ -4988,7 +5040,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     137,
-  }, /* row 376 */
+  }, /* row 380 */
   {
     STAUNCH_DEFENDER,
     EFFECT_KIND_TRAP,
@@ -5001,7 +5053,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     162,
-  }, /* row 377 */
+  }, /* row 381 */
   {
     STRAY_LAMBS,
     EFFECT_KIND_SPELL,
@@ -5014,7 +5066,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     129,
-  }, /* row 378 */
+  }, /* row 382 */
   {
     TERRAFORMING,
     EFFECT_KIND_SPELL,
@@ -5027,7 +5079,33 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     586,
-  }, /* row 379 */
+  }, /* row 383 */
+  {
+    THE_A_FORCES,
+    EFFECT_KIND_SPELL,
+    EFFECT_TYPE_ACTIVATE,
+    EFFECT_CODE_ACTIVATE,
+    EFFECT_META_NONE,
+    EFFECT_FLAG_STAYS_ON_FIELD,
+    EffectCond_SkeletonGate,
+    NULL,
+    NULL,
+    EffectOp_RunScript,
+    630,
+  }, /* row 384 */
+  {
+    THE_A_FORCES,
+    EFFECT_KIND_PERMANENT,
+    EFFECT_TYPE_ACTIVATE,
+    EFFECT_CODE_ACTIVATE,
+    EFFECT_META_NONE,
+    EFFECT_FLAG_NONE,
+    EffectCond_SkelPermanent,
+    NULL,
+    NULL,
+    EffectOp_RunScript,
+    631,
+  }, /* row 385 */
   {
     THE_AGENT_OF_WISDOM_MERCURY,
     EFFECT_KIND_PERMANENT,
@@ -5040,7 +5118,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     286,
-  }, /* row 380 */
+  }, /* row 386 */
   {
     THE_CREATOR,
     EFFECT_KIND_ACTIVATED,
@@ -5053,7 +5131,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     65,
-  }, /* row 381 */
+  }, /* row 387 */
   {
     THE_CREATOR_INCARNATE,
     EFFECT_KIND_ACTIVATED,
@@ -5066,7 +5144,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     66,
-  }, /* row 382 */
+  }, /* row 388 */
   {
     THE_LEGENDARY_EXODIA_INCARNATE,
     EFFECT_KIND_PERMANENT,
@@ -5079,7 +5157,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     330,
-  }, /* row 383 */
+  }, /* row 389 */
   {
     THE_SHALLOW_GRAVE,
     EFFECT_KIND_SPELL,
@@ -5092,7 +5170,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     431,
-  }, /* row 384 */
+  }, /* row 390 */
   {
     THEINEN_THE_GREAT_SPHINX,
     EFFECT_KIND_PERMANENT,
@@ -5105,7 +5183,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     123,
-  }, /* row 385 */
+  }, /* row 391 */
   {
     THESTALOS_THE_FIRESTORM_MONARCH,
     EFFECT_KIND_PERMANENT,
@@ -5118,7 +5196,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     138,
-  }, /* row 386 */
+  }, /* row 392 */
   {
     THUNDER_DRAGON_TITAN,
     EFFECT_KIND_ACTIVATED,
@@ -5131,7 +5209,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     393,
-  }, /* row 387 */
+  }, /* row 393 */
   {
     TORNADO_WALL,
     EFFECT_KIND_TRAP,
@@ -5144,7 +5222,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     551,
-  }, /* row 388 */
+  }, /* row 394 */
   {
     TORNADO_WALL,
     EFFECT_KIND_PERMANENT,
@@ -5157,7 +5235,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     552,
-  }, /* row 389 */
+  }, /* row 395 */
   {
     TOON_WORLD,
     EFFECT_KIND_SPELL,
@@ -5170,7 +5248,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     206,
-  }, /* row 390 */
+  }, /* row 396 */
   {
     TORNADO_BIRD,
     EFFECT_KIND_PERMANENT,
@@ -5183,7 +5261,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     175,
-  }, /* row 391 */
+  }, /* row 397 */
   {
     TRAP_DUSTSHOOT,
     EFFECT_KIND_TRAP,
@@ -5196,7 +5274,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     172,
-  }, /* row 392 */
+  }, /* row 398 */
   {
     VISION_FUSION,
     EFFECT_KIND_SPELL,
@@ -5209,7 +5287,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     385,
-  }, /* row 393 */
+  }, /* row 399 */
   {
     VISION_HERO_FARIS,
     EFFECT_KIND_ACTIVATED,
@@ -5222,7 +5300,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     386,
-  }, /* row 394 */
+  }, /* row 400 */
   {
     VISION_HERO_INCREASE,
     EFFECT_KIND_ACTIVATED,
@@ -5235,7 +5313,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     57,
-  }, /* row 395 */
+  }, /* row 401 */
   {
     VISION_HERO_VYON,
     EFFECT_KIND_ACTIVATED,
@@ -5248,7 +5326,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     361,
-  }, /* row 396 */
+  }, /* row 402 */
   {
     WATAPON,
     EFFECT_KIND_PERMANENT,
@@ -5261,7 +5339,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     521,
-  }, /* row 397 */
+  }, /* row 403 */
   {
     WILD_NATURES_RELEASE,
     EFFECT_KIND_SPELL,
@@ -5274,7 +5352,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     174,
-  }, /* row 398 */
+  }, /* row 404 */
   {
     WOUGHTWEILER,
     EFFECT_KIND_PERMANENT,
@@ -5287,7 +5365,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     265,
-  }, /* row 399 */
+  }, /* row 405 */
   {
     YELLOW_GADGET,
     EFFECT_KIND_PERMANENT,
@@ -5300,7 +5378,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     61,
-  }, /* row 400 */
+  }, /* row 406 */
   {
     ALLURING_MIRROR_SPLIT,
     EFFECT_KIND_SPELL,
@@ -5313,7 +5391,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     45,
-  }, /* row 401 */
+  }, /* row 407 */
   {
     ALLURING_MIRROR_SPLIT,
     EFFECT_KIND_SPELL,
@@ -5326,7 +5404,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     Op_AlluringMirrorSplitBattleDestroy,
     EFFECT_SCRIPT_INDEX_NONE,
-  }, /* row 402 */
+  }, /* row 408 */
   {
     ALLURING_MIRROR_SPLIT,
     EFFECT_KIND_SPELL,
@@ -5339,7 +5417,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     Op_AlluringMirrorSplitFloat,
     EFFECT_SCRIPT_INDEX_NONE,
-  }, /* row 403 */
+  }, /* row 409 */
   {
     AROMA_GARDEN,
     EFFECT_KIND_SPELL,
@@ -5352,7 +5430,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     Op_AromaGardenOnDestroy,
     EFFECT_SCRIPT_INDEX_NONE,
-  }, /* row 404 */
+  }, /* row 410 */
   {
     AROMA_GARDEN,
     EFFECT_KIND_SPELL,
@@ -5365,7 +5443,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     Op_AromaGardenOnDestroy,
     EFFECT_SCRIPT_INDEX_NONE,
-  }, /* row 405 */
+  }, /* row 411 */
   {
     AROMAGE_BERGAMOT,
     EFFECT_KIND_PERMANENT,
@@ -5378,7 +5456,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     619,
-  }, /* row 406 */
+  }, /* row 412 */
   {
     AROMAGE_CANANGA,
     EFFECT_KIND_PERMANENT,
@@ -5391,7 +5469,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     617,
-  }, /* row 407 */
+  }, /* row 413 */
   {
     AROMAGE_CANANGA,
     EFFECT_KIND_PERMANENT,
@@ -5404,7 +5482,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     618,
-  }, /* row 408 */
+  }, /* row 414 */
   {
     AROMALILITH_ROSEMARY,
     EFFECT_KIND_PERMANENT,
@@ -5417,7 +5495,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     410,
-  }, /* row 409 */
+  }, /* row 415 */
   {
     AZURE_EYES_SILVER_DRAGON,
     EFFECT_KIND_PERMANENT,
@@ -5430,7 +5508,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     358,
-  }, /* row 410 */
+  }, /* row 416 */
   {
     BLACK_ROSE_DRAGON,
     EFFECT_KIND_PERMANENT,
@@ -5443,7 +5521,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     454,
-  }, /* row 411 */
+  }, /* row 417 */
   {
     CUP_OF_ACE,
     EFFECT_KIND_SPELL,
@@ -5456,7 +5534,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     447,
-  }, /* row 412 */
+  }, /* row 418 */
   {
     DARK_BURNING_ATTACK,
     EFFECT_KIND_SPELL,
@@ -5469,7 +5547,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     396,
-  }, /* row 413 */
+  }, /* row 419 */
   {
     DARK_BURNING_MAGIC,
     EFFECT_KIND_SPELL,
@@ -5482,7 +5560,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     397,
-  }, /* row 414 */
+  }, /* row 420 */
   {
     DARK_CONTACT,
     EFFECT_KIND_SPELL,
@@ -5495,7 +5573,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     304,
-  }, /* row 415 */
+  }, /* row 421 */
   {
     DARK_MAGIC_ATTACK,
     EFFECT_KIND_SPELL,
@@ -5508,7 +5586,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     52,
-  }, /* row 416 */
+  }, /* row 422 */
   {
     DARK_MAGIC_INHERITANCE,
     EFFECT_KIND_SPELL,
@@ -5521,7 +5599,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     450,
-  }, /* row 417 */
+  }, /* row 423 */
   {
     DARK_MAGIC_VEIL,
     EFFECT_KIND_SPELL,
@@ -5534,7 +5612,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     355,
-  }, /* row 418 */
+  }, /* row 424 */
   {
     DARK_MAGICAL_CIRCLE,
     EFFECT_KIND_SPELL,
@@ -5547,7 +5625,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     Op_DarkMagicalCircleOnDarkMagicianSummon,
     EFFECT_SCRIPT_INDEX_NONE,
-  }, /* row 419 */
+  }, /* row 425 */
   {
     DARK_MAGICIAN_GIRL_THE_MAGICIAN_S_APPRENTICE,
     EFFECT_KIND_PERMANENT,
@@ -5560,7 +5638,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     356,
-  }, /* row 420 */
+  }, /* row 426 */
   {
     DARK_MAGICIAN_OF_DESTRUCTION,
     EFFECT_KIND_PERMANENT,
@@ -5573,7 +5651,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     458,
-  }, /* row 421 */
+  }, /* row 427 */
   {
     DARK_STRIKE_FIGHTER,
     EFFECT_KIND_ACTIVATED,
@@ -5586,7 +5664,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     331,
-  }, /* row 422 */
+  }, /* row 428 */
   {
     DRAGON_SPIRIT_OF_WHITE,
     EFFECT_KIND_PERMANENT,
@@ -5599,7 +5677,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     359,
-  }, /* row 423 */
+  }, /* row 429 */
   {
     EL_SHADDOLL_FUSION,
     EFFECT_KIND_SPELL,
@@ -5612,7 +5690,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     373,
-  }, /* row 424 */
+  }, /* row 430 */
   {
     ETERNAL_SOUL,
     EFFECT_KIND_TRAP,
@@ -5625,7 +5703,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     357,
-  }, /* row 425 */
+  }, /* row 431 */
   {
     EVIL_DRAGON_ANANTA,
     EFFECT_KIND_PERMANENT,
@@ -5638,7 +5716,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     279,
-  }, /* row 426 */
+  }, /* row 432 */
   {
     EVIL_HERO_DARK_GAIA,
     EFFECT_KIND_PERMANENT,
@@ -5651,7 +5729,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     257,
-  }, /* row 427 */
+  }, /* row 433 */
   {
     EVIL_HERO_LIGHTNING_GOLEM,
     EFFECT_KIND_ACTIVATED,
@@ -5664,7 +5742,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     240,
-  }, /* row 428 */
+  }, /* row 434 */
   {
     EVIL_HERO_NEOS_LORD,
     EFFECT_KIND_PERMANENT,
@@ -5677,7 +5755,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     482,
-  }, /* row 429 */
+  }, /* row 435 */
   {
     EVIL_HERO_SINISTER_NECROM,
     EFFECT_KIND_ACTIVATED,
@@ -5690,7 +5768,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     486,
-  }, /* row 430 */
+  }, /* row 436 */
   {
     EVIL_HERO_WILD_CYCLONE,
     EFFECT_KIND_PERMANENT,
@@ -5703,7 +5781,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     260,
-  }, /* row 431 */
+  }, /* row 437 */
   {
     GOYO_GUARDIAN,
     EFFECT_KIND_PERMANENT,
@@ -5716,7 +5794,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     498,
-  }, /* row 432 */
+  }, /* row 438 */
   {
     HARPIE_HARPIST,
     EFFECT_KIND_PERMANENT,
@@ -5729,7 +5807,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     456,
-  }, /* row 433 */
+  }, /* row 439 */
   {
     HARPIES_HUNTING_GROUND,
     EFFECT_KIND_SPELL,
@@ -5742,7 +5820,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     Op_HarpiesHuntingGroundOnHarpieSummon,
     EFFECT_SCRIPT_INDEX_NONE,
-  }, /* row 434 */
+  }, /* row 440 */
   {
     HERO_KID,
     EFFECT_KIND_PERMANENT,
@@ -5755,7 +5833,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     293,
-  }, /* row 435 */
+  }, /* row 441 */
   {
     HUMID_WINDS,
     EFFECT_KIND_TRAP,
@@ -5768,7 +5846,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     298,
-  }, /* row 436 */
+  }, /* row 442 */
   {
     IPIRIA,
     EFFECT_KIND_PERMANENT,
@@ -5781,7 +5859,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     332,
-  }, /* row 437 */
+  }, /* row 443 */
   {
     LIGHT_SERPENT,
     EFFECT_KIND_PERMANENT,
@@ -5794,7 +5872,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     478,
-  }, /* row 438 */
+  }, /* row 444 */
   {
     LIGHTNING_WARRIOR,
     EFFECT_KIND_PERMANENT,
@@ -5807,7 +5885,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     333,
-  }, /* row 439 */
+  }, /* row 445 */
   {
     LONEFIRE_BLOSSOM,
     EFFECT_KIND_ACTIVATED,
@@ -5820,7 +5898,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     334,
-  }, /* row 440 */
+  }, /* row 446 */
   {
     MAGICIANS_ROD,
     EFFECT_KIND_PERMANENT,
@@ -5833,7 +5911,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     457,
-  }, /* row 441 */
+  }, /* row 447 */
   {
     MASTER_OF_CHAOS,
     EFFECT_KIND_ACTIVATED,
@@ -5846,7 +5924,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     398,
-  }, /* row 442 */
+  }, /* row 448 */
   {
     OFFERING_TO_THE_SNAKE_DEITY,
     EFFECT_KIND_TRAP,
@@ -5859,7 +5937,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     427,
-  }, /* row 443 */
+  }, /* row 449 */
   {
     OSHALEON,
     EFFECT_KIND_PERMANENT,
@@ -5872,7 +5950,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     335,
-  }, /* row 444 */
+  }, /* row 450 */
   {
     QADSHADDOLL_KEIOS,
     EFFECT_KIND_PERMANENT,
@@ -5885,7 +5963,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     430,
-  }, /* row 445 */
+  }, /* row 451 */
   {
     REPTILIANNE_GARDNA,
     EFFECT_KIND_PERMANENT,
@@ -5898,7 +5976,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     58,
-  }, /* row 446 */
+  }, /* row 452 */
   {
     REPTILIANNE_GARDNA,
     EFFECT_KIND_PERMANENT,
@@ -5911,7 +5989,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     58,
-  }, /* row 447 */
+  }, /* row 453 */
   {
     REPTILIANNE_HYDRA,
     EFFECT_KIND_PERMANENT,
@@ -5924,7 +6002,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     616,
-  }, /* row 448 */
+  }, /* row 454 */
   {
     REPTILIANNE_MEDUSA,
     EFFECT_KIND_ACTIVATED,
@@ -5937,7 +6015,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     614,
-  }, /* row 449 */
+  }, /* row 455 */
   {
     REPTILIANNE_VASKII,
     EFFECT_KIND_ACTIVATED,
@@ -5950,7 +6028,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     336,
-  }, /* row 450 */
+  }, /* row 456 */
   {
     REPTILIANNE_VIPER,
     EFFECT_KIND_PERMANENT,
@@ -5963,7 +6041,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     615,
-  }, /* row 451 */
+  }, /* row 457 */
   {
     RETURN_OF_THE_DRAGON_LORDS,
     EFFECT_KIND_SPELL,
@@ -5976,7 +6054,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     346,
-  }, /* row 452 */
+  }, /* row 458 */
   {
     SHADDOLL_BEAST,
     EFFECT_KIND_PERMANENT,
@@ -5989,7 +6067,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     362,
-  }, /* row 453 */
+  }, /* row 459 */
   {
     SHADDOLL_FUSION,
     EFFECT_KIND_SPELL,
@@ -6002,7 +6080,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     372,
-  }, /* row 454 */
+  }, /* row 460 */
   {
     SHADDOLL_HEDGEHOG,
     EFFECT_KIND_PERMANENT,
@@ -6015,7 +6093,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     363,
-  }, /* row 455 */
+  }, /* row 461 */
   {
     SHADDOLL_HOUND,
     EFFECT_KIND_PERMANENT,
@@ -6028,7 +6106,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     364,
-  }, /* row 456 */
+  }, /* row 462 */
   {
     SHADDOLL_SQUAMATA,
     EFFECT_KIND_PERMANENT,
@@ -6041,7 +6119,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     365,
-  }, /* row 457 */
+  }, /* row 463 */
   {
     SILVERS_CRY,
     EFFECT_KIND_SPELL,
@@ -6054,7 +6132,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     337,
-  }, /* row 458 */
+  }, /* row 464 */
   {
     STARDUST_DRAGON,
     EFFECT_KIND_PERMANENT,
@@ -6067,7 +6145,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     59,
-  }, /* row 459 */
+  }, /* row 465 */
   {
     THAT_GRASS_LOOKS_GREENER,
     EFFECT_KIND_SPELL,
@@ -6080,7 +6158,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     53,
-  }, /* row 460 */
+  }, /* row 466 */
   {
     THE_MELODY_OF_AWAKENING_DRAGON,
     EFFECT_KIND_SPELL,
@@ -6093,7 +6171,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     347,
-  }, /* row 461 */
+  }, /* row 467 */
   {
     THE_WHITE_STONE_OF_LEGEND,
     EFFECT_KIND_PERMANENT,
@@ -6106,7 +6184,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     476,
-  }, /* row 462 */
+  }, /* row 468 */
   {
     TRIANGLE_ECSTASY_SPARK,
     EFFECT_KIND_SPELL,
@@ -6119,7 +6197,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     135,
-  }, /* row 463 */
+  }, /* row 469 */
   {
     VENNOMINAGA_THE_DEITY_OF_POISONOUS_SNAKES,
     EFFECT_KIND_PERMANENT,
@@ -6132,7 +6210,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     296,
-  }, /* row 464 */
+  }, /* row 470 */
   {
     VIPERS_REBIRTH,
     EFFECT_KIND_SPELL,
@@ -6145,7 +6223,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     625,
-  }, /* row 465 */
+  }, /* row 471 */
   {
     ARCANA_FORCE_EX_THE_DARK_RULER,
     EFFECT_KIND_PERMANENT,
@@ -6158,7 +6236,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     287,
-  }, /* row 466 */
+  }, /* row 472 */
   {
     ARCANA_FORCE_EX_THE_LIGHT_RULER,
     EFFECT_KIND_PERMANENT,
@@ -6171,7 +6249,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     288,
-  }, /* row 467 */
+  }, /* row 473 */
   {
     ARCANA_FORCE_IV_THE_EMPEROR,
     EFFECT_KIND_PERMANENT,
@@ -6184,7 +6262,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     459,
-  }, /* row 468 */
+  }, /* row 474 */
   {
     ARCANA_FORCE_THE_CHAOS_RULER,
     EFFECT_KIND_PERMANENT,
@@ -6197,7 +6275,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     460,
-  }, /* row 469 */
+  }, /* row 475 */
   {
     AURKUS_LIGHTSWORN_DRUID,
     EFFECT_KIND_PERMANENT,
@@ -6210,7 +6288,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     322,
-  }, /* row 470 */
+  }, /* row 476 */
   {
     CELESTIA_LIGHTSWORN_ANGEL,
     EFFECT_KIND_PERMANENT,
@@ -6223,7 +6301,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     496,
-  }, /* row 471 */
+  }, /* row 477 */
   {
     CHARGE_OF_THE_LIGHT_BRIGADE,
     EFFECT_KIND_SPELL,
@@ -6236,7 +6314,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     323,
-  }, /* row 472 */
+  }, /* row 478 */
   {
     CHRYSALIS_CHICKY,
     EFFECT_KIND_ACTIVATED,
@@ -6249,7 +6327,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     442,
-  }, /* row 473 */
+  }, /* row 479 */
   {
     CHRYSALIS_DOLPHIN,
     EFFECT_KIND_ACTIVATED,
@@ -6262,7 +6340,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     443,
-  }, /* row 474 */
+  }, /* row 480 */
   {
     CHRYSALIS_MOLE,
     EFFECT_KIND_ACTIVATED,
@@ -6275,7 +6353,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     444,
-  }, /* row 475 */
+  }, /* row 481 */
   {
     CHRYSALIS_PANTAIL,
     EFFECT_KIND_ACTIVATED,
@@ -6288,7 +6366,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     445,
-  }, /* row 476 */
+  }, /* row 482 */
   {
     CHRYSALIS_PINNY,
     EFFECT_KIND_ACTIVATED,
@@ -6301,7 +6379,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     446,
-  }, /* row 477 */
+  }, /* row 483 */
   {
     COLOSSEUM_CAGE_OF_THE_GLADIATOR_BEASTS,
     EFFECT_KIND_SPELL,
@@ -6314,7 +6392,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     Op_ColosseumCageOnDeckSpecialSummon,
     EFFECT_SCRIPT_INDEX_NONE,
-  }, /* row 478 */
+  }, /* row 484 */
   {
     CONVERT_CONTACT,
     EFFECT_KIND_SPELL,
@@ -6327,7 +6405,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     624,
-  }, /* row 479 */
+  }, /* row 485 */
   {
     EHREN_LIGHTSWORN_MONK,
     EFFECT_KIND_PERMANENT,
@@ -6340,7 +6418,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     324,
-  }, /* row 480 */
+  }, /* row 486 */
   {
     ELEMENTAL_HERO_GLOW_NEOS,
     EFFECT_KIND_ACTIVATED,
@@ -6353,7 +6431,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     236,
-  }, /* row 481 */
+  }, /* row 487 */
   {
     ELEMENTAL_HERO_GRAND_NEOS,
     EFFECT_KIND_ACTIVATED,
@@ -6366,7 +6444,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     237,
-  }, /* row 482 */
+  }, /* row 488 */
   {
     ELEMENTAL_HERO_MARINE_NEOS,
     EFFECT_KIND_ACTIVATED,
@@ -6379,7 +6457,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     383,
-  }, /* row 483 */
+  }, /* row 489 */
   {
     ELEMENTAL_HERO_SHINING_NEOS_WINGMAN,
     EFFECT_KIND_PERMANENT,
@@ -6392,7 +6470,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     384,
-  }, /* row 484 */
+  }, /* row 490 */
   {
     ELEMENTAL_HERO_STORM_NEOS,
     EFFECT_KIND_ACTIVATED,
@@ -6405,7 +6483,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     238,
-  }, /* row 485 */
+  }, /* row 491 */
   {
     EN_WAVE,
     EFFECT_KIND_SPELL,
@@ -6418,7 +6496,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     44,
-  }, /* row 486 */
+  }, /* row 492 */
   {
     ENLIGHTENMENT_DRAGON,
     EFFECT_KIND_ACTIVATED,
@@ -6431,7 +6509,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     394,
-  }, /* row 487 */
+  }, /* row 493 */
   {
     FELIS_LIGHTSWORN_ARCHER,
     EFFECT_KIND_ACTIVATED,
@@ -6444,7 +6522,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     366,
-  }, /* row 488 */
+  }, /* row 494 */
   {
     GLADIATOR_BEAST_ALEXANDER,
     EFFECT_KIND_PERMANENT,
@@ -6457,7 +6535,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     611,
-  }, /* row 489 */
+  }, /* row 495 */
   {
     GLADIATOR_BEAST_AUGUSTUS,
     EFFECT_KIND_ACTIVATED,
@@ -6470,7 +6548,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     429,
-  }, /* row 490 */
+  }, /* row 496 */
   {
     GLADIATOR_BEAST_BESTIARI,
     EFFECT_KIND_PERMANENT,
@@ -6483,7 +6561,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     600,
-  }, /* row 491 */
+  }, /* row 497 */
   {
     GLADIATOR_BEAST_BESTIARI,
     EFFECT_KIND_PERMANENT,
@@ -6496,7 +6574,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     601,
-  }, /* row 492 */
+  }, /* row 498 */
   {
     GLADIATOR_BEAST_DIMACARI,
     EFFECT_KIND_PERMANENT,
@@ -6509,7 +6587,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     608,
-  }, /* row 493 */
+  }, /* row 499 */
   {
     GLADIATOR_BEAST_EQUESTE,
     EFFECT_KIND_PERMANENT,
@@ -6522,7 +6600,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     602,
-  }, /* row 494 */
+  }, /* row 500 */
   {
     GLADIATOR_BEAST_EQUESTE,
     EFFECT_KIND_PERMANENT,
@@ -6535,7 +6613,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     603,
-  }, /* row 495 */
+  }, /* row 501 */
   {
     GLADIATOR_BEAST_GAIODIAZ,
     EFFECT_KIND_PERMANENT,
@@ -6548,7 +6626,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     270,
-  }, /* row 496 */
+  }, /* row 502 */
   {
     GLADIATOR_BEAST_GYZARUS,
     EFFECT_KIND_PERMANENT,
@@ -6561,7 +6639,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     291,
-  }, /* row 497 */
+  }, /* row 503 */
   {
     GLADIATOR_BEAST_HOPLOMUS,
     EFFECT_KIND_PERMANENT,
@@ -6574,7 +6652,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     596,
-  }, /* row 498 */
+  }, /* row 504 */
   {
     GLADIATOR_BEAST_HOPLOMUS,
     EFFECT_KIND_PERMANENT,
@@ -6587,7 +6665,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     597,
-  }, /* row 499 */
+  }, /* row 505 */
   {
     GLADIATOR_BEAST_LAQUARI,
     EFFECT_KIND_PERMANENT,
@@ -6600,7 +6678,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     594,
-  }, /* row 500 */
+  }, /* row 506 */
   {
     GLADIATOR_BEAST_LAQUARI,
     EFFECT_KIND_PERMANENT,
@@ -6613,7 +6691,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     595,
-  }, /* row 501 */
+  }, /* row 507 */
   {
     GLADIATOR_BEAST_MURMILLO,
     EFFECT_KIND_PERMANENT,
@@ -6626,7 +6704,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     598,
-  }, /* row 502 */
+  }, /* row 508 */
   {
     GLADIATOR_BEAST_MURMILLO,
     EFFECT_KIND_PERMANENT,
@@ -6639,7 +6717,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     599,
-  }, /* row 503 */
+  }, /* row 509 */
   {
     GLADIATOR_BEAST_RETIARI,
     EFFECT_KIND_PERMANENT,
@@ -6652,7 +6730,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     604,
-  }, /* row 504 */
+  }, /* row 510 */
   {
     GLADIATOR_BEAST_RETIARI,
     EFFECT_KIND_PERMANENT,
@@ -6665,7 +6743,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     605,
-  }, /* row 505 */
+  }, /* row 511 */
   {
     GLADIATOR_BEAST_SAGITTARII,
     EFFECT_KIND_PERMANENT,
@@ -6678,7 +6756,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     606,
-  }, /* row 506 */
+  }, /* row 512 */
   {
     GLADIATOR_BEAST_SAGITTARII,
     EFFECT_KIND_PERMANENT,
@@ -6691,7 +6769,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     607,
-  }, /* row 507 */
+  }, /* row 513 */
   {
     GLADIATOR_BEAST_SAMNITE,
     EFFECT_KIND_PERMANENT,
@@ -6704,7 +6782,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     271,
-  }, /* row 508 */
+  }, /* row 514 */
   {
     GLADIATOR_BEAST_SECUTOR,
     EFFECT_KIND_PERMANENT,
@@ -6717,7 +6795,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     610,
-  }, /* row 509 */
+  }, /* row 515 */
   {
     GLADIATOR_BEAST_SPARTACUS,
     EFFECT_KIND_PERMANENT,
@@ -6730,7 +6808,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     292,
-  }, /* row 510 */
+  }, /* row 516 */
   {
     GLADIATOR_BEAST_TORAX,
     EFFECT_KIND_PERMANENT,
@@ -6743,7 +6821,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     612,
-  }, /* row 511 */
+  }, /* row 517 */
   {
     GLADIATOR_BEAST_TYGERIUS,
     EFFECT_KIND_PERMANENT,
@@ -6756,7 +6834,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     609,
-  }, /* row 512 */
+  }, /* row 518 */
   {
     GLADIATOR_BEASTS_BATTLE_GLADIUS,
     EFFECT_KIND_SPELL,
@@ -6769,7 +6847,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     369,
-  }, /* row 513 */
+  }, /* row 519 */
   {
     GLADIATOR_BEASTS_BATTLE_MANICA,
     EFFECT_KIND_SPELL,
@@ -6782,7 +6860,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     375,
-  }, /* row 514 */
+  }, /* row 520 */
   {
     JAIN_LIGHTSWORN_PALADIN,
     EFFECT_KIND_PERMANENT,
@@ -6795,7 +6873,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     280,
-  }, /* row 515 */
+  }, /* row 521 */
   {
     LIGHT_BARRIER,
     EFFECT_KIND_SPELL,
@@ -6808,7 +6886,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     43,
-  }, /* row 516 */
+  }, /* row 522 */
   {
     LIGHTSWORN_DRAGONLING,
     EFFECT_KIND_PERMANENT,
@@ -6821,7 +6899,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     400,
-  }, /* row 517 */
+  }, /* row 523 */
   {
     LIGHTSWORN_DRAGONLING,
     EFFECT_KIND_PERMANENT,
@@ -6834,7 +6912,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     400,
-  }, /* row 518 */
+  }, /* row 524 */
   {
     LIGHTSWORN_SABRE,
     EFFECT_KIND_SPELL,
@@ -6847,7 +6925,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     376,
-  }, /* row 519 */
+  }, /* row 525 */
   {
     LUMINA_LIGHTSWORN_SUMMONER,
     EFFECT_KIND_ACTIVATED,
@@ -6860,7 +6938,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     243,
-  }, /* row 520 */
+  }, /* row 526 */
   {
     LYLA_LIGHTSWORN_SORCERESS,
     EFFECT_KIND_ACTIVATED,
@@ -6873,7 +6951,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     244,
-  }, /* row 521 */
+  }, /* row 527 */
   {
     MICHAEL_THE_ARCH_LIGHTSWORN,
     EFFECT_KIND_ACTIVATED,
@@ -6886,7 +6964,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     348,
-  }, /* row 522 */
+  }, /* row 528 */
   {
     NEO_SPACE,
     EFFECT_KIND_PERMANENT,
@@ -6899,7 +6977,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     314,
-  }, /* row 523 */
+  }, /* row 529 */
   {
     NEO_SPACIAN_AIR_HUMMINGBIRD,
     EFFECT_KIND_ACTIVATED,
@@ -6912,7 +6990,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     246,
-  }, /* row 524 */
+  }, /* row 530 */
   {
     PENTACLE_OF_ACE,
     EFFECT_KIND_SPELL,
@@ -6925,7 +7003,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     448,
-  }, /* row 525 */
+  }, /* row 531 */
   {
     RYKO_LIGHTSWORN_HUNTER,
     EFFECT_KIND_PERMANENT,
@@ -6938,7 +7016,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     282,
-  }, /* row 526 */
+  }, /* row 532 */
   {
     SHIRE_LIGHTSWORN_SPIRIT,
     EFFECT_KIND_PERMANENT,
@@ -6951,7 +7029,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     325,
-  }, /* row 527 */
+  }, /* row 533 */
   {
     SOLAR_RECHARGE,
     EFFECT_KIND_SPELL,
@@ -6964,7 +7042,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     584,
-  }, /* row 528 */
+  }, /* row 534 */
   {
     SUIT_OF_SWORD_X,
     EFFECT_KIND_SPELL,
@@ -6977,7 +7055,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     449,
-  }, /* row 529 */
+  }, /* row 535 */
   {
     TEST_PANTHER,
     EFFECT_KIND_PERMANENT,
@@ -6990,7 +7068,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     404,
-  }, /* row 530 */
+  }, /* row 536 */
   {
     TEST_TIGER,
     EFFECT_KIND_ACTIVATED,
@@ -7003,7 +7081,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     622,
-  }, /* row 531 */
+  }, /* row 537 */
   {
     THUMBS_DOWN,
     EFFECT_KIND_TRAP,
@@ -7016,7 +7094,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     Op_ThumbsDownOnDestroy,
     EFFECT_SCRIPT_INDEX_NONE,
-  }, /* row 532 */
+  }, /* row 538 */
   {
     THUMBS_DOWN,
     EFFECT_KIND_TRAP,
@@ -7029,7 +7107,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     Op_ThumbsDownOnDestroy,
     EFFECT_SCRIPT_INDEX_NONE,
-  }, /* row 533 */
+  }, /* row 539 */
   {
     TROJAN_GLADIATOR_BEAST,
     EFFECT_KIND_TRAP,
@@ -7042,7 +7120,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     425,
-  }, /* row 534 */
+  }, /* row 540 */
   {
     TWLIGHT_TWIN_DRAGONS,
     EFFECT_KIND_SPELL,
@@ -7055,7 +7133,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     310,
-  }, /* row 535 */
+  }, /* row 541 */
   {
     WULF_LIGHTSWORN_BEAST,
     EFFECT_KIND_PERMANENT,
@@ -7068,7 +7146,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     479,
-  }, /* row 536 */
+  }, /* row 542 */
   {
     ALL_OUT_ATTACKS,
     EFFECT_KIND_TRAP,
@@ -7081,7 +7159,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     Op_AllOutAttacksOnSummon,
     EFFECT_SCRIPT_INDEX_NONE,
-  }, /* row 537 */
+  }, /* row 543 */
   {
     ANCIENT_FAIRY_DRAGON,
     EFFECT_KIND_ACTIVATED,
@@ -7094,7 +7172,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     326,
-  }, /* row 538 */
+  }, /* row 544 */
   {
     ANCIENT_GEAR_ADVANCE,
     EFFECT_KIND_SPELL,
@@ -7107,7 +7185,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     401,
-  }, /* row 539 */
+  }, /* row 545 */
   {
     ANCIENT_GEAR_CANNON,
     EFFECT_KIND_ACTIVATED,
@@ -7120,7 +7198,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     227,
-  }, /* row 540 */
+  }, /* row 546 */
   {
     ANCIENT_GEAR_CASTLE,
     EFFECT_KIND_SPELL,
@@ -7133,7 +7211,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     48,
-  }, /* row 541 */
+  }, /* row 547 */
   {
     ANCIENT_GEAR_CASTLE,
     EFFECT_KIND_SPELL,
@@ -7146,7 +7224,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     Op_AncientGearCastleOnSummon,
     EFFECT_SCRIPT_INDEX_NONE,
-  }, /* row 542 */
+  }, /* row 548 */
   {
     ANCIENT_GEAR_EXPLOSIVE,
     EFFECT_KIND_SPELL,
@@ -7159,7 +7237,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     327,
-  }, /* row 543 */
+  }, /* row 549 */
   {
     ANCIENT_GEAR_FRAME,
     EFFECT_KIND_ACTIVATED,
@@ -7172,7 +7250,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     367,
-  }, /* row 544 */
+  }, /* row 550 */
   {
     ANCIENT_GEAR_TANK,
     EFFECT_KIND_SPELL,
@@ -7185,7 +7263,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     311,
-  }, /* row 545 */
+  }, /* row 551 */
   {
     ANCIENT_GEAR_TANK,
     EFFECT_KIND_SPELL,
@@ -7198,7 +7276,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     311,
-  }, /* row 546 */
+  }, /* row 552 */
   {
     ANCIENT_GEAR_TANK,
     EFFECT_KIND_SPELL,
@@ -7211,7 +7289,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     312,
-  }, /* row 547 */
+  }, /* row 553 */
   {
     ANCIENT_GEAR_TANKER,
     EFFECT_KIND_PERMANENT,
@@ -7224,7 +7302,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     402,
-  }, /* row 548 */
+  }, /* row 554 */
   {
     ANCIENT_GEAR_WORKSHOP,
     EFFECT_KIND_SPELL,
@@ -7237,7 +7315,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     299,
-  }, /* row 549 */
+  }, /* row 555 */
   {
     ANCIENT_LEAF,
     EFFECT_KIND_SPELL,
@@ -7250,7 +7328,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     3,
-  }, /* row 550 */
+  }, /* row 556 */
   {
     ANCIENT_SACRED_WYVERN,
     EFFECT_KIND_PERMANENT,
@@ -7263,7 +7341,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     328,
-  }, /* row 551 */
+  }, /* row 557 */
   {
     ARCANE_BARRIER,
     EFFECT_KIND_SPELL,
@@ -7276,7 +7354,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     Op_ArcaneBarrierOnDestroy,
     EFFECT_SCRIPT_INDEX_NONE,
-  }, /* row 552 */
+  }, /* row 558 */
   {
     BATTLE_MANIA,
     EFFECT_KIND_TRAP,
@@ -7289,7 +7367,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     126,
-  }, /* row 553 */
+  }, /* row 559 */
   {
     CHAIN_STRIKE,
     EFFECT_KIND_SPELL,
@@ -7302,7 +7380,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     302,
-  }, /* row 554 */
+  }, /* row 560 */
   {
     CORAL_DRAGON,
     EFFECT_KIND_ACTIVATED,
@@ -7315,7 +7393,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     349,
-  }, /* row 555 */
+  }, /* row 561 */
   {
     CRIMSON_DRAGON,
     EFFECT_KIND_PERMANENT,
@@ -7328,7 +7406,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     395,
-  }, /* row 556 */
+  }, /* row 562 */
   {
     DARK_HORUS,
     EFFECT_KIND_PERMANENT,
@@ -7341,7 +7419,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     283,
-  }, /* row 557 */
+  }, /* row 563 */
   {
     DARK_MAGICIAN_GIRL_THE_MAGICIANS_APPRENTICE,
     EFFECT_KIND_PERMANENT,
@@ -7354,7 +7432,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     399,
-  }, /* row 558 */
+  }, /* row 564 */
   {
     DARKBLAZE_DRAGON,
     EFFECT_KIND_PERMANENT,
@@ -7367,7 +7445,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     266,
-  }, /* row 559 */
+  }, /* row 565 */
   {
     DARK_MAGICIAN_CIRCLE,
     EFFECT_KIND_SPELL,
@@ -7380,7 +7458,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     Op_DarkMagicianCircleOnDarkMagicianSummon,
     EFFECT_SCRIPT_INDEX_NONE,
-  }, /* row 560 */
+  }, /* row 566 */
   {
     DEMISE_KING_OF_ARMAGEDDON,
     EFFECT_KIND_ACTIVATED,
@@ -7393,7 +7471,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     233,
-  }, /* row 561 */
+  }, /* row 567 */
   {
     EXCHANGE_OF_THE_SPIRIT,
     EFFECT_KIND_TRAP,
@@ -7406,7 +7484,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     559,
-  }, /* row 562 */
+  }, /* row 568 */
   {
     FORMULA_SYNCHRON,
     EFFECT_KIND_PERMANENT,
@@ -7419,7 +7497,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     455,
-  }, /* row 563 */
+  }, /* row 569 */
   {
     FOSSIL_EXCAVATION,
     EFFECT_KIND_TRAP,
@@ -7432,7 +7510,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     426,
-  }, /* row 564 */
+  }, /* row 570 */
   {
     GADGET_BOX,
     EFFECT_KIND_SPELL,
@@ -7445,7 +7523,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     49,
-  }, /* row 565 */
+  }, /* row 571 */
   {
     GEARTOWN,
     EFFECT_KIND_SPELL,
@@ -7458,7 +7536,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     Op_GeartownOnDestroy,
     EFFECT_SCRIPT_INDEX_NONE,
-  }, /* row 566 */
+  }, /* row 572 */
   {
     GLADIATOR_PROVING_GROUND,
     EFFECT_KIND_SPELL,
@@ -7471,7 +7549,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     308,
-  }, /* row 567 */
+  }, /* row 573 */
   {
     GRAND_CONVERGENCE,
     EFFECT_KIND_SPELL,
@@ -7484,7 +7562,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     2,
-  }, /* row 568 */
+  }, /* row 574 */
   {
     HONEST,
     EFFECT_KIND_ACTIVATED,
@@ -7497,7 +7575,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     241,
-  }, /* row 569 */
+  }, /* row 575 */
   {
     DRAGONS_MIRROR,
     EFFECT_KIND_SPELL,
@@ -7510,7 +7588,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     368,
-  }, /* row 570 */
+  }, /* row 576 */
   {
     ICARUS_ATTACK,
     EFFECT_KIND_TRAP,
@@ -7523,7 +7601,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     421,
-  }, /* row 571 */
+  }, /* row 577 */
   {
     MAGICAL_MARIONETTE,
     EFFECT_KIND_PERMANENT,
@@ -7536,7 +7614,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     252,
-  }, /* row 572 */
+  }, /* row 578 */
   {
     MAGICAL_MARIONETTE,
     EFFECT_KIND_ACTIVATED,
@@ -7549,7 +7627,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     253,
-  }, /* row 573 */
+  }, /* row 579 */
   {
     MAGICIANS_CIRCLE,
     EFFECT_KIND_TRAP,
@@ -7562,7 +7640,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     140,
-  }, /* row 574 */
+  }, /* row 580 */
   {
     MAGNA_DRAGO,
     EFFECT_KIND_PERMANENT,
@@ -7575,7 +7653,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     350,
-  }, /* row 575 */
+  }, /* row 581 */
   {
     MORPHTRONIC_ACCELERATOR,
     EFFECT_KIND_SPELL,
@@ -7588,7 +7666,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     316,
-  }, /* row 576 */
+  }, /* row 582 */
   {
     MORPHTRONIC_DATATRON,
     EFFECT_KIND_ACTIVATED,
@@ -7601,7 +7679,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     317,
-  }, /* row 577 */
+  }, /* row 583 */
   {
     MORPHTRONIC_MAP,
     EFFECT_KIND_SPELL,
@@ -7614,7 +7692,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     318,
-  }, /* row 578 */
+  }, /* row 584 */
   {
     MORPHTRONIC_MAP,
     EFFECT_KIND_SPELL,
@@ -7627,7 +7705,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     318,
-  }, /* row 579 */
+  }, /* row 585 */
   {
     MORPHTRONIC_MONITRON,
     EFFECT_KIND_TRAP,
@@ -7640,7 +7718,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     Op_MorphtronicMonitronOnSummon,
     EFFECT_SCRIPT_INDEX_NONE,
-  }, /* row 580 */
+  }, /* row 586 */
   {
     MORPHTRONIC_SCANNEN,
     EFFECT_KIND_ACTIVATED,
@@ -7653,7 +7731,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     319,
-  }, /* row 581 */
+  }, /* row 587 */
   {
     MORPHTRONIC_SLINGEN,
     EFFECT_KIND_ACTIVATED,
@@ -7666,7 +7744,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     320,
-  }, /* row 582 */
+  }, /* row 588 */
   {
     NITRO_WARRIOR,
     EFFECT_KIND_PERMANENT,
@@ -7679,7 +7757,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     321,
-  }, /* row 583 */
+  }, /* row 589 */
   {
     POWER_TOOL_BRAVER_DRAGON,
     EFFECT_KIND_ACTIVATED,
@@ -7692,7 +7770,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     403,
-  }, /* row 584 */
+  }, /* row 590 */
   {
     ROAD_WARRIOR,
     EFFECT_KIND_ACTIVATED,
@@ -7705,7 +7783,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     338,
-  }, /* row 585 */
+  }, /* row 591 */
   {
     SILENT_MAGICIAN_LV4,
     EFFECT_KIND_PERMANENT,
@@ -7718,7 +7796,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     133,
-  }, /* row 586 */
+  }, /* row 592 */
   {
     SILENT_MAGICIAN_LV4,
     EFFECT_KIND_PERMANENT,
@@ -7731,7 +7809,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     134,
-  }, /* row 587 */
+  }, /* row 593 */
   {
     SPELL_GEAR,
     EFFECT_KIND_SPELL,
@@ -7744,7 +7822,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     315,
-  }, /* row 588 */
+  }, /* row 594 */
   {
     ULTIMATE_ANCIENT_GEAR_GOLEM,
     EFFECT_KIND_PERMANENT,
@@ -7757,7 +7835,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     275,
-  }, /* row 589 */
+  }, /* row 595 */
   {
     ULTIMATE_ANCIENT_GEAR_GOLEM,
     EFFECT_KIND_PERMANENT,
@@ -7770,7 +7848,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     275,
-  }, /* row 590 */
+  }, /* row 596 */
   {
     WARRIOR_OF_ATLANTIS,
     EFFECT_KIND_ACTIVATED,
@@ -7783,7 +7861,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     517,
-  }, /* row 591 */
+  }, /* row 597 */
   {
     WATERHAZARD,
     EFFECT_KIND_SPELL,
@@ -7796,7 +7874,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     592,
-  }, /* row 592 */
+  }, /* row 598 */
   {
     WATERHAZARD,
     EFFECT_KIND_SPELL,
@@ -7809,7 +7887,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     593,
-  }, /* row 593 */
+  }, /* row 599 */
   {
     WEAPON_CHANGE,
     EFFECT_KIND_SPELL,
@@ -7822,7 +7900,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     76,
-  }, /* row 594 */
+  }, /* row 600 */
   {
     WEAPON_CHANGE,
     EFFECT_KIND_SPELL,
@@ -7835,7 +7913,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     77,
-  }, /* row 595 */
+  }, /* row 601 */
   {
     WETLANDS,
     EFFECT_KIND_SPELL,
@@ -7848,7 +7926,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     588,
-  }, /* row 596 */
+  }, /* row 602 */
   {
     WETLANDS,
     EFFECT_KIND_PERMANENT,
@@ -7861,7 +7939,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     589,
-  }, /* row 597 */
+  }, /* row 603 */
   {
     X_SABER_AIRBELLUM,
     EFFECT_KIND_PERMANENT,
@@ -7874,7 +7952,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     261,
-  }, /* row 598 */
+  }, /* row 604 */
   {
     A_CAT_OF_ILL_OMEN,
     EFFECT_KIND_PERMANENT,
@@ -7887,7 +7965,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     541,
-  }, /* row 599 */
+  }, /* row 605 */
   {
     AMAZONESS_AUGUSTA,
     EFFECT_KIND_PERMANENT,
@@ -7900,7 +7978,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     405,
-  }, /* row 600 */
+  }, /* row 606 */
   {
     AMAZONESS_PRINCESS,
     EFFECT_KIND_PERMANENT,
@@ -7913,7 +7991,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     406,
-  }, /* row 601 */
+  }, /* row 607 */
   {
     AMAZONESS_SAGE,
     EFFECT_KIND_PERMANENT,
@@ -7926,7 +8004,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     254,
-  }, /* row 602 */
+  }, /* row 608 */
   {
     AMAZONESS_CALL,
     EFFECT_KIND_SPELL,
@@ -7939,7 +8017,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     407,
-  }, /* row 603 */
+  }, /* row 609 */
   {
     AMAZONESS_FIGHTING_SPIRIT,
     EFFECT_KIND_SPELL,
@@ -7952,7 +8030,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     41,
-  }, /* row 604 */
+  }, /* row 610 */
   {
     AMAZONESS_SECRET_ARTS,
     EFFECT_KIND_SPELL,
@@ -7965,7 +8043,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     408,
-  }, /* row 605 */
+  }, /* row 611 */
   {
     AMAZONESS_SPELLCASTER,
     EFFECT_KIND_SPELL,
@@ -7978,7 +8056,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     508,
-  }, /* row 606 */
+  }, /* row 612 */
   {
     AMAZONESS_VILLAGE,
     EFFECT_KIND_SPELL,
@@ -7991,7 +8069,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     Op_AmazonessVillageDestroySs,
     EFFECT_SCRIPT_INDEX_NONE,
-  }, /* row 607 */
+  }, /* row 613 */
   {
     AMAZONESS_VILLAGE,
     EFFECT_KIND_SPELL,
@@ -8004,7 +8082,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     Op_AmazonessVillageDestroySs,
     EFFECT_SCRIPT_INDEX_NONE,
-  }, /* row 608 */
+  }, /* row 614 */
   {
     AQUA_JET,
     EFFECT_KIND_SPELL,
@@ -8017,7 +8095,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     300,
-  }, /* row 609 */
+  }, /* row 615 */
   {
     AMAZONESS_SPIRITUALIST,
     EFFECT_KIND_PERMANENT,
@@ -8030,7 +8108,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     409,
-  }, /* row 610 */
+  }, /* row 616 */
   {
     AMAZONESS_SPY,
     EFFECT_KIND_PERMANENT,
@@ -8043,7 +8121,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     434,
-  }, /* row 611 */
+  }, /* row 617 */
   {
     AN_OWL_OF_LUCK,
     EFFECT_KIND_PERMANENT,
@@ -8056,7 +8134,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     540,
-  }, /* row 612 */
+  }, /* row 618 */
   {
     ATLANTEAN_MARKSMAN,
     EFFECT_KIND_PERMANENT,
@@ -8069,7 +8147,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     441,
-  }, /* row 613 */
+  }, /* row 619 */
   {
     CELESTIAL_KNIGHTLORD_PARSHATH,
     EFFECT_KIND_ACTIVATED,
@@ -8082,7 +8160,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     411,
-  }, /* row 614 */
+  }, /* row 620 */
   {
     CHAINSAW_INSECT,
     EFFECT_KIND_PERMANENT,
@@ -8095,7 +8173,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     255,
-  }, /* row 615 */
+  }, /* row 621 */
   {
     CHAINSAW_INSECT,
     EFFECT_KIND_PERMANENT,
@@ -8108,7 +8186,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     256,
-  }, /* row 616 */
+  }, /* row 622 */
   {
     CHARM_OF_SHABTI,
     EFFECT_KIND_ACTIVATED,
@@ -8121,7 +8199,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     556,
-  }, /* row 617 */
+  }, /* row 623 */
   {
     BAZOO_THE_SOUL_EATER,
     EFFECT_KIND_ACTIVATED,
@@ -8134,7 +8212,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     166,
-  }, /* row 618 */
+  }, /* row 624 */
   {
     DOUBLE_CYCLONE,
     EFFECT_KIND_SPELL,
@@ -8147,7 +8225,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     339,
-  }, /* row 619 */
+  }, /* row 625 */
   {
     FORBIDDEN_LANCE,
     EFFECT_KIND_SPELL,
@@ -8160,7 +8238,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     613,
-  }, /* row 620 */
+  }, /* row 626 */
   {
     DRAMATIC_RESCUE,
     EFFECT_KIND_TRAP,
@@ -8173,7 +8251,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     95,
-  }, /* row 621 */
+  }, /* row 627 */
   {
     FORGOTTEN_TEMPLE_OF_THE_DEEP,
     EFFECT_KIND_TRAP,
@@ -8186,7 +8264,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     96,
-  }, /* row 622 */
+  }, /* row 628 */
   {
     DARKLORD_DESIRE,
     EFFECT_KIND_ACTIVATED,
@@ -8199,7 +8277,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     340,
-  }, /* row 623 */
+  }, /* row 629 */
   {
     DEEP_SEA_DIVA,
     EFFECT_KIND_PERMANENT,
@@ -8212,7 +8290,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     341,
-  }, /* row 624 */
+  }, /* row 630 */
   {
     GRAVEKEEPERS_CANNONHOLDER,
     EFFECT_KIND_ACTIVATED,
@@ -8225,7 +8303,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     64,
-  }, /* row 625 */
+  }, /* row 631 */
   {
     GRAVEKEEPERS_CHIEF,
     EFFECT_KIND_PERMANENT,
@@ -8238,7 +8316,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     60,
-  }, /* row 626 */
+  }, /* row 632 */
   {
     GRAVEKEEPERS_COMMANDANT,
     EFFECT_KIND_ACTIVATED,
@@ -8251,7 +8329,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     581,
-  }, /* row 627 */
+  }, /* row 633 */
   {
     GRAVEKEEPERS_CURSE,
     EFFECT_KIND_PERMANENT,
@@ -8264,7 +8342,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     190,
-  }, /* row 628 */
+  }, /* row 634 */
   {
     GRAVEKEEPERS_DESCENDANT,
     EFFECT_KIND_ACTIVATED,
@@ -8277,7 +8355,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     342,
-  }, /* row 629 */
+  }, /* row 635 */
   {
     GRAVEKEEPERS_GUARD,
     EFFECT_KIND_ACTIVATED,
@@ -8290,7 +8368,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     62,
-  }, /* row 630 */
+  }, /* row 636 */
   {
     GRAVEKEEPERS_HEADMAN,
     EFFECT_KIND_PERMANENT,
@@ -8303,7 +8381,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     412,
-  }, /* row 631 */
+  }, /* row 637 */
   {
     GRAVEKEEPERS_ORACLE,
     EFFECT_KIND_PERMANENT,
@@ -8316,7 +8394,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     413,
-  }, /* row 632 */
+  }, /* row 638 */
   {
     GRAVEKEEPERS_RECRUITER,
     EFFECT_KIND_PERMANENT,
@@ -8329,7 +8407,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     273,
-  }, /* row 633 */
+  }, /* row 639 */
   {
     GRAVEKEEPERS_RECRUITER,
     EFFECT_KIND_PERMANENT,
@@ -8342,7 +8420,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     273,
-  }, /* row 634 */
+  }, /* row 640 */
   {
     GRAVEKEEPERS_SPY,
     EFFECT_KIND_ACTIVATED,
@@ -8355,7 +8433,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     63,
-  }, /* row 635 */
+  }, /* row 641 */
   {
     GRAVEKEEPERS_SUPERNATURALIST,
     EFFECT_KIND_ACTIVATED,
@@ -8368,7 +8446,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     414,
-  }, /* row 636 */
+  }, /* row 642 */
   {
     INFERNO_FIRE_BLAST,
     EFFECT_KIND_SPELL,
@@ -8381,7 +8459,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     523,
-  }, /* row 637 */
+  }, /* row 643 */
   {
     MASTER_HYPERION,
     EFFECT_KIND_ACTIVATED,
@@ -8394,7 +8472,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     245,
-  }, /* row 638 */
+  }, /* row 644 */
   {
     MASTERFLARE_HYPERION,
     EFFECT_KIND_PERMANENT,
@@ -8407,7 +8485,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     416,
-  }, /* row 639 */
+  }, /* row 645 */
   {
     MEZUKI,
     EFFECT_KIND_ACTIVATED,
@@ -8420,7 +8498,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     485,
-  }, /* row 640 */
+  }, /* row 646 */
   {
     NECROVALLEY_THRONE,
     EFFECT_KIND_SPELL,
@@ -8433,7 +8511,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     415,
-  }, /* row 641 */
+  }, /* row 647 */
   {
     ONE_DAY_OF_PEACE,
     EFFECT_KIND_SPELL,
@@ -8446,7 +8524,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     0,
-  }, /* row 642 */
+  }, /* row 648 */
   {
     REASONING,
     EFFECT_KIND_SPELL,
@@ -8459,7 +8537,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     155,
-  }, /* row 643 */
+  }, /* row 649 */
   {
     PROTECTOR_OF_THE_AGENTS_MOON,
     EFFECT_KIND_ACTIVATED,
@@ -8472,7 +8550,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     417,
-  }, /* row 644 */
+  }, /* row 650 */
   {
     RITE_OF_SPIRIT,
     EFFECT_KIND_TRAP,
@@ -8485,7 +8563,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     94,
-  }, /* row 645 */
+  }, /* row 651 */
   {
     SOUL_LEVY,
     EFFECT_KIND_TRAP,
@@ -8498,7 +8576,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     Op_SoulLevyOnSummon,
     EFFECT_SCRIPT_INDEX_NONE,
-  }, /* row 646 */
+  }, /* row 652 */
   {
     ROYAL_TRIBUTE,
     EFFECT_KIND_SPELL,
@@ -8511,7 +8589,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     525,
-  }, /* row 647 */
+  }, /* row 653 */
   {
     SALVAGE,
     EFFECT_KIND_SPELL,
@@ -8524,7 +8602,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     518,
-  }, /* row 648 */
+  }, /* row 654 */
   {
     SHINING_SARCOPHAGUS,
     EFFECT_KIND_SPELL,
@@ -8537,7 +8615,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     Op_ShiningSarcophagusOnSummon,
     EFFECT_SCRIPT_INDEX_NONE,
-  }, /* row 649 */
+  }, /* row 655 */
   {
     SURFACE,
     EFFECT_KIND_SPELL,
@@ -8550,7 +8628,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     428,
-  }, /* row 650 */
+  }, /* row 656 */
   {
     SILENT_SWORDSMAN,
     EFFECT_KIND_PERMANENT,
@@ -8563,7 +8641,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     418,
-  }, /* row 651 */
+  }, /* row 657 */
   {
     SILENT_SWORDSMAN_LV3,
     EFFECT_KIND_PERMANENT,
@@ -8576,7 +8654,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     121,
-  }, /* row 652 */
+  }, /* row 658 */
   {
     SILENT_SWORDSMAN_LV5,
     EFFECT_KIND_PERMANENT,
@@ -8589,7 +8667,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     122,
-  }, /* row 653 */
+  }, /* row 659 */
   {
     SILENT_SWORDSMAN_LV7,
     EFFECT_KIND_PERMANENT,
@@ -8602,7 +8680,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     72,
-  }, /* row 654 */
+  }, /* row 660 */
   {
     SILENT_SWORDSMAN_ZERO,
     EFFECT_KIND_PERMANENT,
@@ -8615,7 +8693,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     419,
-  }, /* row 655 */
+  }, /* row 661 */
   {
     SPINED_GILLMAN,
     EFFECT_KIND_PERMANENT,
@@ -8628,7 +8706,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     585,
-  }, /* row 656 */
+  }, /* row 662 */
   {
     SUMMONERS_ART,
     EFFECT_KIND_SPELL,
@@ -8641,7 +8719,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     420,
-  }, /* row 657 */
+  }, /* row 663 */
   {
     TWISTER,
     EFFECT_KIND_SPELL,
@@ -8654,7 +8732,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     207,
-  }, /* row 658 */
+  }, /* row 664 */
   {
     THE_EXECUTOR_OF_THE_UNDERWORLD_PLUTO,
     EFFECT_KIND_ACTIVATED,
@@ -8667,7 +8745,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     466,
-  }, /* row 659 */
+  }, /* row 665 */
   {
     THUNDER_END_DRAGON,
     EFFECT_KIND_ACTIVATED,
@@ -8680,7 +8758,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     620,
-  }, /* row 660 */
+  }, /* row 666 */
   {
     TROOP_DRAGON,
     EFFECT_KIND_PERMANENT,
@@ -8693,7 +8771,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     264,
-  }, /* row 661 */
+  }, /* row 667 */
   {
     WARM_WORM,
     EFFECT_KIND_PERMANENT,
@@ -8706,7 +8784,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     276,
-  }, /* row 662 */
+  }, /* row 668 */
   {
     WARM_WORM,
     EFFECT_KIND_PERMANENT,
@@ -8719,7 +8797,7 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     276,
-  }, /* row 663 */
+  }, /* row 669 */
   {
     WHITE_HORNED_DRAGON,
     EFFECT_KIND_PERMANENT,
@@ -8732,43 +8810,43 @@ static const struct Effect sEffectRegistry[EFFECT_REGISTRY_COUNT] __attribute__(
     NULL,
     EffectOp_RunScript,
     167,
-  }, /* row 664 */
+  }, /* row 670 */
 };
 
 static const u16 sEffectEventRows[] __attribute__((section(".text"))) = {
   24, 48, 87, 93, 109, 112, 136, 169, 183, 189, 190, 196,
-  203, 204, 215, 229, 233, 234, 235, 261, 285, 302, 303, 309,
-  314, 315, 328, 329, 330, 331, 336, 343, 346, 363, 385, 386,
-  400, 409, 411, 419, 420, 421, 423, 429, 433, 434, 435, 437,
-  441, 448, 451, 466, 467, 468, 469, 471, 478, 491, 494, 497,
-  502, 504, 506, 510, 512, 530, 537, 542, 548, 556, 558, 560,
-  563, 580, 600, 601, 610, 624, 626, 628, 631, 632, 646, 649,
-  664, 91, 146, 179, 248, 256, 270, 283, 403, 404, 446, 517,
-  532, 545, 552, 566, 578, 589, 608, 633, 662, 3, 64, 92,
-  147, 180, 249, 257, 271, 274, 286, 301, 399, 402, 405, 444,
-  447, 518, 533, 546, 551, 579, 590, 607, 611, 634, 661, 663,
-  0, 55, 67, 69, 72, 73, 81, 83, 88, 94, 95, 97,
-  108, 110, 111, 124, 132, 140, 141, 142, 143, 154, 160, 184,
-  185, 194, 199, 208, 223, 224, 225, 246, 264, 266, 282, 298,
-  313, 321, 339, 342, 345, 354, 355, 361, 364, 369, 380, 383,
-  388, 392, 410, 425, 426, 436, 470, 480, 515, 527, 553, 587,
-  595, 621, 622, 645, 651, 652, 653, 655, 1, 280, 186, 406,
-  408, 118, 268, 63, 104, 114, 131, 159, 173, 182, 287, 320,
-  326, 365, 370, 372, 374, 459, 557, 572, 586, 639, 654, 82,
-  89, 90, 133, 162, 227, 269, 290, 295, 307, 431, 575, 598,
-  613, 100, 105, 129, 130, 138, 155, 178, 181, 191, 217, 218,
-  219, 258, 272, 300, 322, 376, 432, 439, 484, 496, 508, 559,
-  583, 2, 23, 99, 106, 115, 153, 311, 359, 438, 462, 536,
-  43, 103, 247, 253, 296, 427, 602, 615, 337, 616, 70, 128,
-  156, 174, 176, 187, 391, 445, 453, 455, 456, 457, 526, 599,
-  612, 126, 144, 259, 260, 397, 148, 167, 171, 207, 101, 489,
-  492, 493, 495, 499, 501, 503, 505, 507, 509, 511, 350, 351,
-  312,
+  203, 204, 215, 229, 233, 234, 235, 244, 264, 267, 289, 306,
+  307, 313, 318, 319, 332, 333, 334, 335, 340, 347, 350, 367,
+  391, 392, 406, 415, 417, 425, 426, 427, 429, 435, 439, 440,
+  441, 443, 447, 454, 457, 472, 473, 474, 475, 477, 484, 497,
+  500, 503, 508, 510, 512, 516, 518, 536, 543, 548, 554, 562,
+  564, 566, 569, 586, 606, 607, 616, 630, 632, 634, 637, 638,
+  652, 655, 670, 91, 146, 179, 251, 259, 274, 287, 409, 410,
+  452, 523, 538, 551, 558, 572, 584, 595, 614, 639, 668, 3,
+  64, 92, 147, 180, 252, 260, 275, 278, 290, 305, 405, 408,
+  411, 450, 453, 524, 539, 552, 557, 585, 596, 613, 617, 640,
+  667, 669, 0, 55, 67, 69, 72, 73, 81, 83, 88, 94,
+  95, 97, 108, 110, 111, 124, 132, 140, 141, 142, 143, 154,
+  160, 184, 185, 194, 199, 208, 223, 224, 225, 249, 268, 270,
+  286, 302, 317, 325, 343, 346, 349, 358, 359, 365, 368, 373,
+  386, 389, 394, 398, 416, 431, 432, 442, 476, 486, 521, 533,
+  559, 593, 601, 627, 628, 651, 657, 658, 659, 661, 1, 284,
+  186, 412, 414, 118, 272, 63, 104, 114, 131, 159, 173, 182,
+  291, 324, 330, 369, 374, 376, 378, 465, 563, 578, 592, 645,
+  660, 82, 89, 90, 133, 162, 227, 273, 294, 299, 311, 437,
+  581, 604, 619, 100, 105, 129, 130, 138, 155, 178, 181, 191,
+  217, 218, 219, 261, 276, 304, 326, 380, 438, 445, 490, 502,
+  514, 565, 589, 2, 23, 99, 106, 115, 153, 315, 363, 444,
+  468, 542, 43, 103, 250, 256, 300, 433, 608, 621, 341, 622,
+  70, 128, 156, 174, 176, 187, 397, 451, 459, 461, 462, 463,
+  532, 605, 618, 126, 144, 262, 263, 403, 148, 167, 171, 207,
+  101, 495, 498, 499, 501, 505, 507, 509, 511, 513, 515, 517,
+  354, 355, 316,
 };
 
 static const u16 sEffectEventStart[EFFECT_EVENT_COUNT + 1] __attribute__((section(".text"))) = {
-  0, 85, 105, 132, 133, 200, 202, 202, 205, 207, 227, 241,
-  265, 276, 284, 286, 301, 305, 306, 310, 322, 323, 324, 325,
+  0, 87, 107, 134, 135, 202, 204, 204, 207, 209, 229, 243,
+  267, 278, 286, 288, 303, 307, 308, 312, 324, 325, 326, 327,
 };
 
 #define EFFECT_REGISTRY_KIND_MASK 0x0Fu

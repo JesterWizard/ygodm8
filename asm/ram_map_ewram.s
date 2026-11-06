@@ -280,6 +280,8 @@ _kernel_malloc_ewram gDrawPhaseNormalDrawActive, 1
 _kernel_malloc_ewram gEffectDrawNoteFixed, 1
 @ PG28: the hand slot of that card (the duelist's hand, ExpandedHand_GetFixed). Transient: no AI-sim backup (no Draw Phase in the AI sim).
 _kernel_malloc_ewram gEffectDrawNoteHandSlot, 1
+@ INF4: nonzero while the permanent scan that follows a battle runs (EffectEvent_RescanPermanentsAfterBattle, effect_events.c). Transient: no AI-sim backup.
+_kernel_malloc_ewram gPermanentScanAfterBattleActive, 1
 @ DUEL_PLAYER/DUEL_OPPONENT whose next draw phase is skipped by Yowie, else 0xFF.
 _kernel_malloc_ewram gYowieSkipDrawDuelist, 1
 

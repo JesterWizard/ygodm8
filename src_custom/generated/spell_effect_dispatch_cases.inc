@@ -503,9 +503,6 @@
     case THAT_GRASS_LOOKS_GREENER:
       EffectTHAT_GRASS_LOOKS_GREENER();
       return;
-    case THE_A_FORCES:
-      EffectTHE_A_FORCES();
-      return;
     case THE_CLAW_OF_HERMOS:
       EffectTHE_CLAW_OF_HERMOS();
       return;

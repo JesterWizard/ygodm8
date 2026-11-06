@@ -167,7 +167,6 @@ extern void EffectSpellEconomics(void);
 extern void EffectSUPREME_KINGS_CASTLE(void);
 extern void EffectSwordsOfRevealingLight(void);
 extern void EffectTHAT_GRASS_LOOKS_GREENER(void);
-extern void EffectTHE_A_FORCES(void);
 extern void EffectTHE_CLAW_OF_HERMOS(void);
 extern void EffectTheDarkDoor(void);
 extern void EffectTHE_EYE_OF_TIMAEUS(void);

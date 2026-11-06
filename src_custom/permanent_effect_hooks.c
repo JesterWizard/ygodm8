@@ -66,8 +66,6 @@ u8 TryAutoSummonBlueEyesShiningDragon(void);
 u8 TryAutoSummonTheWingedDragonOfRaSphereMode(void);
 unsigned char IsSkillDrainActiveOnField(void);
 unsigned char TryActivateSkillDrainAndNegateCardId(u16 negatedCardId);
-unsigned char ShouldActivateARMAGEDDON_KNIGHT(void);
-void ActivateARMAGEDDON_KNIGHT(void);
 unsigned char ShouldActivateDESPAIR_FROM_THE_DARK(void);
 void ActivateDESPAIR_FROM_THE_DARK(void);
 unsigned char ShouldActivateDESTINY_HERO_DOGMA(void);
@@ -190,11 +188,6 @@ static const PermanentEffectOverride sPermanentEffectOverrides[] __attribute__((
     .cardId = THE_WICKED_AVATAR,
     .shouldActivate = ShouldActivateTheWickedAvatar,
     .activate = ActivateTheWickedAvatar,
-  },
-  {
-    .cardId = ARMAGEDDON_KNIGHT,
-    .shouldActivate = ShouldActivateARMAGEDDON_KNIGHT,
-    .activate = ActivateARMAGEDDON_KNIGHT,
   },
   {
     .cardId = DESPAIR_FROM_THE_DARK,

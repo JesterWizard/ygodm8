@@ -145,6 +145,8 @@ class TestLayouts(unittest.TestCase):
             "BUG1PlainSummonYes", "BUG1PlainSummonCtl",
             # INF3: the Tiger, Grepher and Contact layouts (416 to 421) set the player Deck top; the Gladiator Beast and Neo-Spacian sends.
             "INF3TigerYes", "INF3TigerCtl", "INF3GrepherYes", "INF3GrepherCtl", "INF3ContactYes", "INF3ContactCtl",
+            # INF4: the Green Gadget (433, 434), Armageddon Knight (435, 436) and Iofiel (437) layouts set the player Deck top.
+            "INF4SkillDrainGadgetYes", "INF4GadgetCtl", "INF4ArmaYes", "INF4ArmaCtl", "INF4IofielYes",
             "HorusTheBlackFlameDragonLv6",
             # PG37: the End Phase layouts (Armed Dragon LV5 and Horus LV4) set the Deck top for the summon (LV7 / LV6).
             "PG37ArmedEndPhaseYes",

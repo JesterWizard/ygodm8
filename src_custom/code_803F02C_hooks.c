@@ -84,8 +84,6 @@
 #include "elemental_hero_great_tornado.h"
 #include "the_wicked_dreadroot.h"
 #include "the_wicked_avatar.h"
-#include "shatiel.h"
-#include "seraphim_blaster.h"
 #include "elemental_hero_gaia.h"
 #include "elemental_hero_absolute_zero.h"
 #include "elemental_hero_the_shining.h"
@@ -883,8 +881,6 @@ void ClearZone__Replacement(struct DuelCard *zone) {
   ElementalHeroGreatTornado_OnZoneCleared(zone);
   TheWickedDreadroot_OnZoneCleared(zone);
   TheWickedAvatar_OnZoneCleared(zone);
-  Shatiel_OnZoneCleared(zone);
-  SeraphimBlaster_OnZoneCleared(zone);
   ElementalHeroGaia_OnZoneCleared(zone);
   ElementalHeroAbsoluteZero_OnZoneCleared(zone);
   ElementalHeroTheShining_OnZoneCleared(zone);

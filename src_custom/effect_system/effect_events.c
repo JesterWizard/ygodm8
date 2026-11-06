@@ -382,6 +382,33 @@ void EffectEvent_EmitAttackDeclared(struct DuelCard *defender)
   EmitAttackedEvent(defender, 0);
 }
 
+/* INF4: the permanent scan runs from the duel action points only. A battle can destroy the monster a SCAN row depends on (Spined
+ * Gillman's boost to a Fish stays until the next action), so the scan runs again after each battle resolution. The guard refuses a
+ * scan started inside a scan (an activated effect that resolves a battle, for example). gPermanentScanAfterBattleActive is a
+ * transient call guard: it is set and cleared inside this one call, so it is in the RAM map but not in the AI-sim backup. */
+void TryActivatingPermanentEffects(void);
+unsigned char IsDuelOver(void);
+
+extern u8 gPermanentScanAfterBattleActive;
+
+static void EffectEvent_RescanPermanentsAfterBattle(void)
+{
+  u8 savedHide;
+
+  if (gPermanentScanAfterBattleActive || IsDuelOver() == TRUE)
+    return;
+
+  /* Vanilla runs its own visible TryActivatingPermanentEffects right after each battle, so this scan is silent (gHideEffectText
+   * TRUE: no scanner sweep, no effect text) and only refreshes the SCAN stats. It must be idempotent: running it again must
+   * change nothing. */
+  gPermanentScanAfterBattleActive = TRUE;
+  savedHide = gHideEffectText;
+  gHideEffectText = TRUE;
+  TryActivatingPermanentEffects();
+  gHideEffectText = savedHide;
+  gPermanentScanAfterBattleActive = FALSE;
+}
+
 void EffectEvent_AttackResolved(struct DuelCard *defender)
 {
   if (!gHideEffectText && defender != NULL)
@@ -389,6 +416,8 @@ void EffectEvent_AttackResolved(struct DuelCard *defender)
   EffectAtkScale_EndBattle();
   /* B1: the end of the Damage Step ends an attack lock (Ancient Gear Soldier). */
   EffectAttackLock_End();
+  /* INF4: one permanent scan per battle resolution, after the monsters it destroyed have left the field. */
+  EffectEvent_RescanPermanentsAfterBattle();
 }
 
 static void EmitEquipEvent(u8 eventId, u16 cardId, struct DuelCard *zone, u8 fixedDuelist)

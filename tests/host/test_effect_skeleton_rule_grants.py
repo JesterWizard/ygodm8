@@ -260,7 +260,7 @@ class TestGeneratorRules(unittest.TestCase):
 class TestReaders(unittest.TestCase):
     def test_zone_query_falls_through_to_the_grant_reader(self):
         text = _squash(_read(EFFECT_C))
-        self.assertRegex(text, r"row = RuleRowOfCard\(zone->id\); if \(row != NULL && \(row->rules & rule\) != 0 && Effect_WhileHolds\(row->whileCond, zone, ZoneTurnController\(zone\)\)\) return TRUE;.*?return EffectGrant_ZoneHasRule\(zone, rule\); \}")
+        self.assertRegex(text, r"row = RuleRowOfCard\(zone->id\); if \(row != NULL && \(row->rules & rule\) != 0 && Effect_WhileHolds\(row->whileCond, zone, ZoneTurnController\(zone\)\) && !SkillDrainNegatesMonsterZone\(zone\)\) return TRUE;.*?return EffectGrant_ZoneHasRule\(zone, rule\); \}")  # INF4: Skill Drain negates a monster's own RULE bits
 
     def test_global_lock_query_is_declared_and_defined(self):
         self.assertIn("u8 Effect_GlobalRuleLocks(u64 rule, u16 exceptCardId);", _read(EFFECT_H))
