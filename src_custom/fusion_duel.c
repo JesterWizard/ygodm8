@@ -6,7 +6,6 @@
 #include "duel.h"
 #include "duel_helpers.h"
 #include "elemental_hero_electrum.h"
-#include "elemental_hero_great_tornado.h"
 #include "elemental_hero_gaia.h"
 #include "elemental_hero_absolute_zero.h"
 #include "chimeratech_overdragon.h"
@@ -921,8 +920,7 @@ void FusionDuel_SpecialSummonResultWithMaterials(u16 resultId, u8 materialCount,
     struct DuelCard *zone = gTurnZones[ACTIVE_DUELIST_MONSTER_ROW][i];
     if (zone->id == resultId && zone->isFaceUp) {
       summoned = zone;
-      /* Great Tornado's halving is continuous while face-up on the field. */
-      if (resultId != ELEMENTAL_HERO_GREAT_TORNADO
+      if (resultId != ELEMENTAL_HERO_GREAT_TORNADO /* DT2: its halving is the registry ON_SUMMON row now */
           && resultId != ELEMENTAL_HERO_ABSOLUTE_ZERO
           && resultId != ELEMENTAL_HERO_GAIA
           && resultId != ELEMENTAL_HERO_NECROID_SHAMAN
@@ -945,9 +943,6 @@ void FusionDuel_SpecialSummonResultWithMaterials(u16 resultId, u8 materialCount,
 
   if (resultId == ELEMENTAL_HERO_ELECTRUM)
     ElementalHeroElectrum_OnFusionSummoned();
-
-  if (resultId == ELEMENTAL_HERO_GREAT_TORNADO)
-    ElementalHeroGreatTornado_OnFusionSummoned();
 
   if (resultId == ELEMENTAL_HERO_GAIA)
     ElementalHeroGaia_OnFusionSummoned();

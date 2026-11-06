@@ -4,7 +4,6 @@
 #include "card.h"
 #include "constants/card_ids.h"
 #include "duel.h"
-#include "elemental_hero_terra_firma.h"
 #include "riryoku.h"
 #include "duel_opponent_hand_scroll.h"
 #include "six_card_hand.h"
@@ -337,7 +336,7 @@ static void RefreshAllFieldCardTiles(void)
     StampFieldCardStage(tilePtr, ComputeFinalStage(zone));
     StampFieldCardAtkDefForZone(tilePtr, zone);
 
-    if (!zone->isFaceUp && !ElementalHeroTerraFirma_RevealsAllyZone(PLAYER_MONSTER_ROW, i)) {
+    if (!zone->isFaceUp) {
       tilePtr += 0xC80;
       CpuCopy16(g89A7BDE, tilePtr, 64);
     }

@@ -845,3 +845,14 @@ static const u8 sShot_Title_DT1NeoSumHandYes[] APPEND_RODATA = "DT1 Neo Space Co
 static const u8 sShot_Title_DT1NeoIgYes[] APPEND_RODATA = "DT1 Neo Space Connector IGNITION, Neo-Spacian in GY (layout 661)";
 static const u8 sShot_Title_DT1NeoIgCtl[] APPEND_RODATA = "DT1 Neo Space Connector IGNITION control, no Neo in GY (layout 662)";
 /* DT1 END */
+
+/* DT2 BEGIN (layouts 663+) */
+static const u8 sShot_Title_DT2BondYes[] APPEND_RODATA = "DT2 Bond Between Teacher and Student, Yes (layout 663)";
+static const u8 sShot_Title_DT2BondNo[] APPEND_RODATA = "DT2 Bond Between Teacher and Student, Set declined (layout 664)";
+static const u8 sShot_Title_DT2BondCtl[] APPEND_RODATA = "DT2 Bond Between Teacher and Student, no Dark Magician (layout 665)";
+static const u8 sShot_Title_DT2BondFull[] APPEND_RODATA = "DT2 Bond Between Teacher and Student, backrow full (layout 666)";
+static const u8 sShot_Title_DT2TerraYes[] APPEND_RODATA = "DT2 Terra Firma Tribute Wildheart (layout 667)";
+static const u8 sShot_Title_DT2TerraCtl[] APPEND_RODATA = "DT2 Terra Firma control, no Elemental HERO (layout 668)";
+static const u8 sShot_Title_DT2TornadoFusion[] APPEND_RODATA = "DT2 Great Tornado Fusion Summon halves the AI monsters (layout 669)";
+static const u8 sShot_Title_DT2TornadoPlaced[] APPEND_RODATA = "DT2 Great Tornado placed, no Fusion Summon (layout 670)";
+/* DT2 END */

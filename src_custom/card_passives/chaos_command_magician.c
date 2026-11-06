@@ -9,7 +9,6 @@
 #include "jowls_of_dark_demise.h"
 #include "elemental_hero_gaia.h"
 #include "elemental_hero_plasma_vice.h"
-#include "elemental_hero_terra_firma.h"
 #include "the_grand_jupiter.h"
 #include "athena.h"
 
@@ -44,7 +43,6 @@ static u8 IsMonsterEffectTargetingCursorState(u8 state)
     case DUEL_CURSOR_JOWLS_OF_DARK_DEMISE_TARGET:
     case DUEL_CURSOR_HARPIES_PET_BABY_DRAGON_TARGET:
     case DUEL_CURSOR_BLOWBACK_DRAGON_TARGET:
-    case DUEL_CURSOR_TERRA_FIRMA_TARGET:
     case DUEL_CURSOR_ELEMENTAL_HERO_GAIA_TARGET:
     case DUEL_CURSOR_ELEMENTAL_HERO_PLASMA_VICE_TARGET:
     case DUEL_CURSOR_THE_GRAND_JUPITER_ABSORB_TARGET:

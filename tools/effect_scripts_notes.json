@@ -3608,6 +3608,24 @@
         "entry": "IGNITION",
         "note": "DT1: once per turn (IGNITION default): SK_TRIBUTE this card (filter card_id NEO_SPACE_CONNECTOR, the cost), then SK_SPECIAL_SUMMON from GRAVEYARD, pick, DEFENSE, the same filter. The legacy Deck-summon IGNITION is dropped by the designer decision."
       }
+    ],
+    "BOND_BETWEEN_TEACHER_AND_STUDENT": [
+      {
+        "entry": "ACTIVATE",
+        "note": "DT2: once per turn (opt). Step order as the legacy: the Spell goes to the Graveyard first (SK_SEND_SELF_TO_GY, so its zone is free for the Set), then SK_SPECIAL_SUMMON Dark Magician Girl from HAND, DECK or GRAVEYARD (Attack), then SK_SET_FROM_DECK with optional_step true (the Yes/No prompt \"Set 1 card from your Deck?\", the AI always Sets) of the three Spells Dark Magic Attack, Dark Burning Attack and Dark Burning Magic. \"Dark Magic Twin Burst\" has no card id in this game, so it cannot be in a Deck and the three-card list is the text in practice. The control is SK_REQUIRE own_monster Dark Magician (face_up_only true, as decided for DT2: a face-down Dark Magician does not count). The legacy second branch (SS Dark Magician if Dark Magician Girl is controlled) is dropped by the designer decision. The legacy also matched \"Dark Magician Girl the Dragon Knight\" by name; the card_id match is the text, so that variant is dropped."
+      }
+    ],
+    "ELEMENTAL_HERO_TERRA_FIRMA": [
+      {
+        "entry": "IGNITION",
+        "note": "DT2: \"You can Tribute 1 face-up Elemental HERO monster\" (SK_TRIBUTE pick, note_last, filter name HERO, face-up, exclude_self), then SK_STAT_DELTA this_card, UNTIL_EOT, amount {\"from\": \"LAST_CARD\", \"stat\": \"ATK\"}: the ATK is the tributed monster's final ATK at the Tribute (EffectLastCard.finalAtk). opt false: the text has no once-per-turn clause (the legacy once per turn is dropped). The legacy Set-HERO reveal (mini_card_hooks.c, ElementalHeroTerraFirma_RevealsAllyZone) is dropped: the text has no such effect."
+      }
+    ],
+    "ELEMENTAL_HERO_GREAT_TORNADO": [
+      {
+        "entry": "ON_SUMMON",
+        "note": "DT2: summon_mode FUSION (the Fusion Summon of this card). SK_STAT_DELTA who OPP, stat BOTH, mode LASTING, filter face-up monsters, amount {\"from\": \"HALF_CURRENT\"}: each monster loses half its own final ATK (the ATK store, as SK_ATK_SCALE HALF) and half its own final DEF (the LASTING DEF store), rounded down. A one-shot change: a monster summoned later is not changed (the legacy continuous halving is dropped)."
+      }
     ]
   }
 }

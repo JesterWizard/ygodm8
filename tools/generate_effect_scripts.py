@@ -597,7 +597,9 @@ SKELETON_SPECS = {
     "SK_SEND_FROM_DECK": {"keys": {"who", "count", "pick", "filter"}, "required": {"count", "pick", "filter"}, "filter": True},
     # INF5 (Set from the Deck): the controller picks one Spell or Trap of its undrawn Deck matching filter and Sets it face-down in
     # an empty backrow zone (effect_skeleton_ops.c SetFromDeck). No who (always the controller). The row's "optional" is row-level.
-    "SK_SET_FROM_DECK": {"keys": {"filter"}, "required": {"filter"}, "filter": True},
+    # DT2 (Bond Between Teacher and Student): optional_step true lets the controller decline the Set (s0 EFFECT_STEP_OPTIONAL, the
+    # Yes/No prompt of effect_optional.c). ACTIVATE or IGNITION entries only.
+    "SK_SET_FROM_DECK": {"keys": {"filter", "optional_step"}, "required": {"filter"}, "filter": True},
     # PG42 (Guardian Eatos, IGNITION only): the cost sends one Equip Spell the controller controls that is equipped to this monster
     # to the Graveyard (effect_skeleton_ops.c SendLinkedEquipToGraveyard). No keys.
     "SK_SEND_LINKED_EQUIP_TO_GY": {"keys": set(), "required": set(), "filter": False},
@@ -3411,6 +3413,10 @@ def _stat_delta_args(step: dict, card_id: str, filters: FilterTable,
                 "EFFECT_STAT_DELTA_SET_TO | EFFECT_STAT_DELTA_TRIBUTE_SUM", "1", "0")
     if isinstance(step.get("amount"), dict) and step["amount"].get("from") == LP_DIFF_FROM:
         return _stat_delta_lp_diff_args(step, card_id, filters, trigger)
+    if isinstance(step.get("amount"), dict) and step["amount"].get("from") == STAT_DELTA_LAST_CARD_FROM:
+        return _stat_delta_last_card_args(step, card_id, filters, trigger)
+    if isinstance(step.get("amount"), dict) and step["amount"].get("from") == STAT_DELTA_HALF_CURRENT_FROM:
+        return _stat_delta_half_current_args(step, card_id, filters, trigger)
     die_amount = False
     prior_amount = False
     pick = step.get("pick", False)
@@ -3612,6 +3618,47 @@ def _stat_delta_lp_diff_args(step: dict, card_id: str, filters: FilterTable, tri
     if {"who", "filter", "per", "per_level", "equipped", "pick", "set_to"} & set(step):
         raise SystemExit(f"{where}: LP_DIFF takes no who, filter, per, per_level, equipped, pick or set_to")
     return WHO_ENUM["SELF"], "EFFECT_STAT_DELTA_ATK | EFFECT_STAT_DELTA_THIS_CARD", "EFFECT_STAT_DELTA_AMOUNT_LP_DIFF", "1", "0"
+
+
+# DT2 (Terra Firma): "amount": {"from": "LAST_CARD", "stat": "ATK"} is the LAST CARD's final ATK (the Tributed monster, noted by an SK_TRIBUTE
+# with note_last). A one-shot change of this card only (mode UNTIL_EOT or LASTING, this_card true). Runtime: StatDeltaTotal, a2 0x01|0x02.
+STAT_DELTA_LAST_CARD_FROM = "LAST_CARD"
+
+
+def _stat_delta_last_card_args(step: dict, card_id: str, filters: FilterTable, trigger: Optional[str]) -> tuple[str, str, str, str, str]:
+    where = f"scripts ({card_id}) SK_STAT_DELTA"
+    amount = step["amount"]
+    if set(amount) != {"from", "stat"} or amount["stat"] != "ATK":
+        raise SystemExit(f"{where}: the LAST_CARD amount takes only {{\"from\": \"LAST_CARD\", \"stat\": \"ATK\"}}, got {amount!r}")
+    if step.get("stat") != "ATK" or step.get("this_card") is not True or trigger == "PERMANENT":
+        raise SystemExit(f"{where}: LAST_CARD needs stat ATK, this_card true, in a non-PERMANENT entry")
+    if step.get("mode") not in ("UNTIL_EOT", "LASTING"):
+        raise SystemExit(f"{where}: LAST_CARD needs mode UNTIL_EOT or LASTING, got {step.get('mode')!r}")
+    if {"who", "filter", "per", "per_level", "equipped", "pick", "set_to", "any_face"} & set(step):
+        raise SystemExit(f"{where}: LAST_CARD takes no who, filter, per, per_level, equipped, pick, set_to or any_face")
+    mode_c = "EFFECT_STAT_DELTA_UNTIL_EOT" if step["mode"] == "UNTIL_EOT" else "EFFECT_STAT_DELTA_LASTING"
+    return (WHO_ENUM["SELF"], f"EFFECT_STAT_DELTA_ATK | {mode_c} | EFFECT_STAT_DELTA_THIS_CARD",
+            "EFFECT_STAT_DELTA_AMOUNT_LAST_CARD", "1", "0")
+
+
+# DT2 (Great Tornado): "amount": {"from": "HALF_CURRENT"}: each matched monster loses half its own current ATK (stat ATK) and/or DEF
+# (stat BOTH or DEF) on the LASTING store (a monster summoned later is not changed). who and filter, no pick, PER or this_card.
+STAT_DELTA_HALF_CURRENT_FROM = "HALF_CURRENT"
+
+
+def _stat_delta_half_current_args(step: dict, card_id: str, filters: FilterTable, trigger: Optional[str]) -> tuple[str, str, str, str, str]:
+    where = f"scripts ({card_id}) SK_STAT_DELTA"
+    if step["amount"] != {"from": STAT_DELTA_HALF_CURRENT_FROM}:
+        raise SystemExit(f"{where}: the HALF_CURRENT amount takes only {{\"from\": \"HALF_CURRENT\"}}, got {step['amount']!r}")
+    if step.get("mode") != "LASTING" or trigger == "PERMANENT" or step.get("stat") not in ("ATK", "DEF", "BOTH"):
+        raise SystemExit(f"{where}: HALF_CURRENT needs mode LASTING, a non-PERMANENT entry and stat ATK, DEF or BOTH")
+    if {"pick", "per", "per_level", "equipped", "set_to", "this_card", "any_face"} & set(step):
+        raise SystemExit(f"{where}: HALF_CURRENT takes no pick, per, per_level, equipped, set_to, this_card or any_face")
+    if "filter" not in step or "who" not in step or step["who"] not in STAT_DELTA_WHO:
+        raise SystemExit(f"{where}: HALF_CURRENT needs who (one of {list(STAT_DELTA_WHO)}) and a filter")
+    filter_index = str(filters.index_for(step["filter"], card_id))
+    return (WHO_ENUM[step["who"]], f"{STAT_DELTA_STAT[step['stat']]} | EFFECT_STAT_DELTA_LASTING",
+            "EFFECT_STAT_DELTA_AMOUNT_HALF_CURRENT", "1", filter_index)
 
 
 # INF3: SK_STAT_DELTA "per" with a filter (or exclude_self): the filter of the counted cards, in the step's perFilter (0 = any).
@@ -3855,7 +3902,8 @@ def _send_from_deck_args(step: dict, card_id: str, filters: FilterTable) -> tupl
 
 
 # INF5 (Set from the Deck): SK_SET_FROM_DECK, a filter (Spell or Trap, checked at run time) and the controller's Deck. a0 = SELF.
-def _set_from_deck_args(step: dict, card_id: str, filters: FilterTable) -> tuple[str, str, str, str, str]:
+def _set_from_deck_args(step: dict, card_id: str, filters: FilterTable,
+                        trigger: Optional[str] = None) -> tuple[str, str, str, str, str]:
     where = f"scripts ({card_id}) SK_SET_FROM_DECK"
     unknown = set(step) - {"op"} - SKELETON_SPECS["SK_SET_FROM_DECK"]["keys"]
     if unknown:
@@ -3865,7 +3913,15 @@ def _set_from_deck_args(step: dict, card_id: str, filters: FilterTable) -> tuple
     filt = step["filter"]
     if not isinstance(filt, dict) or not filt:
         raise SystemExit(f"{where}: filter must be a non-empty object")
-    return "EFFECT_WHO_SELF", "0", "0", "0", str(filters.index_for(filt, card_id))
+    s0 = "0"
+    if "optional_step" in step:
+        # DT2: the controller may decline the Set (EFFECT_STEP_OPTIONAL in s0, effect_optional.c EffectStep_IsOptional).
+        if step["optional_step"] is not True:
+            raise SystemExit(f"{where}: optional_step must be true, got {step['optional_step']!r}")
+        if trigger not in ("ACTIVATE", "IGNITION"):
+            raise SystemExit(f"{where}: optional_step is for an ACTIVATE or IGNITION entry, got {trigger!r}")
+        s0 = "EFFECT_STEP_OPTIONAL"
+    return "EFFECT_WHO_SELF", "0", "0", s0, str(filters.index_for(filt, card_id))
 
 
 # INF5 (Pot of Avarice, Rinyan): SK_RETURN_TO_DECK zone GRAVEYARD, a pick of count matches (1..RETURN_GY_PICK_MAX) from the controller's
@@ -3935,7 +3991,7 @@ def _skeleton_args(step: dict, card_id: str, filters: FilterTable,
     if op == "SK_SEND_FROM_DECK":
         return _send_from_deck_args(step, card_id, filters)
     if op == "SK_SET_FROM_DECK":
-        return _set_from_deck_args(step, card_id, filters)
+        return _set_from_deck_args(step, card_id, filters, trigger)
     if "this_card" in step and op in THIS_CARD_OPS:
         return _this_card_banish_args(step, card_id, trigger)
     if op == "SK_WIN_COUNTDOWN":

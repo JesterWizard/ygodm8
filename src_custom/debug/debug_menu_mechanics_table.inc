@@ -1457,3 +1457,22 @@
   MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_DT1NeoIgCtl, DUELIST_TRISTAN_092,
                            sShot_Title_DT1NeoIgCtl, NULL, NULL, CARD_NONE)
 /* DT1 END */
+
+/* DT2 BEGIN (layouts 663+) */
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_DT2BondYes, DUELIST_TRISTAN_092,
+                           sShot_Title_DT2BondYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_DT2BondNo, DUELIST_TRISTAN_092,
+                           sShot_Title_DT2BondNo, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_DT2BondCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_DT2BondCtl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_DT2BondFull, DUELIST_TRISTAN_092,
+                           sShot_Title_DT2BondFull, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_DT2TerraYes, DUELIST_TRISTAN_092,
+                           sShot_Title_DT2TerraYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_DT2TerraCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_DT2TerraCtl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_DT2TornadoFusion, DUELIST_TRISTAN_092,
+                           sShot_Title_DT2TornadoFusion, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_DT2TornadoPlaced, DUELIST_TRISTAN_092,
+                           sShot_Title_DT2TornadoPlaced, NULL, NULL, CARD_NONE)
+/* DT2 END */

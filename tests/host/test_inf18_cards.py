@@ -93,7 +93,7 @@ class ZeradiasBookkeeping(unittest.TestCase):
     def test_tally_row_removed(self):
         text = _read(TALLY)
         self.assertNotIn("Zeradias Herald Of Heaven", text)
-        self.assertIn("- `678` effects", text)
+        self.assertIn("- `677` effects", text)
 
     def test_records_and_notes(self):
         status = json.loads(_read(GX_STATUS))["cards"]
@@ -173,7 +173,7 @@ class HarpieQueenAndKingOfTheSwamp(unittest.TestCase):
         self.assertEqual([n["entry"] for n in notes["KING_OF_THE_SWAMP"]], ["HAND_IGNITION"])
         tally = _read(TALLY)
         self.assertNotIn("Harpie Queen", tally)
-        self.assertIn("- `678` effects", tally)
+        self.assertIn("- `677` effects", tally)
 
 
 class TyrannoInfinityRow(unittest.TestCase):
@@ -259,8 +259,8 @@ class FlareScarabAndStatDeltaPriorBit(unittest.TestCase):
         start = ops.index("static enum DuelActionResult StatDeltaOp(")
         body = ops[start:start + 9000]
         self.assertIn("if (!perCount && (step->a2 & EFFECT_STAT_DELTA_AMOUNT_PRIOR) && ((step->a2 & EFFECT_STAT_DELTA_SET_TO)", body)
-        self.assertIn("if (!perCount && (step->a2 & EFFECT_STAT_DELTA_AMOUNT_PRIOR) && !(step->a2 & EFFECT_STAT_DELTA_SET_TO) && total == 0)",
-                      body)
+        self.assertIn("if (!perCount && (step->a2 & EFFECT_STAT_DELTA_AMOUNT_PRIOR) && !(step->a2 & EFFECT_STAT_DELTA_SET_TO) && total == 0\n"
+                      "      && !StatDeltaIsLastCardAmount(step))", body)  # DT2: LAST_CARD shares the PRIOR bit and is excluded here
         self.assertIn("(!perCount && (step->a2 & EFFECT_STAT_DELTA_AMOUNT_PRIOR))))", body)
 
     def test_layouts_595_596_registered(self):

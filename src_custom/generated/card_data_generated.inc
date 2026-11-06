@@ -3671,7 +3671,7 @@
     .level = 8,
     .type = TYPE_WARRIOR,
     .color = FUSION_CARD,
-    .monsterEffect = 142,
+    .monsterEffect = 0,
     .spellEffect = 2,
     .trapEffect = 0,
     .password = {7, 4, 7, 1, 1, 0, 5, 7},

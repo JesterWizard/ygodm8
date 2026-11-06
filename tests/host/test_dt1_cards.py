@@ -132,17 +132,17 @@ class NeoSpaceConnector(unittest.TestCase):
         self.assertEqual(len(_rows("NEO_SPACE_CONNECTOR")), 2)
 
 
-class BondDeferred(unittest.TestCase):
-    def test_no_row_and_legacy_kept(self):
-        self.assertEqual(_rows("BOND_BETWEEN_TEACHER_AND_STUDENT"), [])
-        self.assertTrue(BOND_LEGACY.is_file())
+class BondConvertedInDt2(unittest.TestCase):
+    """DT2 pin (was the DT1 deferred test): Bond has its row now and its legacy file is deleted."""
 
-    def test_record_names_the_missing_card(self):
+    def test_row_and_legacy_removed(self):
+        self.assertEqual(len(_rows("BOND_BETWEEN_TEACHER_AND_STUDENT")), 1)
+        self.assertFalse(BOND_LEGACY.is_file())
+
+    def test_record_is_converted_in_dt2(self):
         record = _records(GX, "BOND_BETWEEN_TEACHER_AND_STUDENT")
-        self.assertEqual(record["status"], "DEFERRED")
-        self.assertEqual(record["batch"], "DT1")
-        self.assertIn("Dark Magic Twin Burst", record["missing"])
-        self.assertNotIn("designer decision", record.get("dt1_reason", "").lower())
+        self.assertEqual(record["status"], "CONVERTED")
+        self.assertEqual(record["batch"], "DT2")
 
 
 class Records(unittest.TestCase):
@@ -174,7 +174,7 @@ class Tally(unittest.TestCase):
         total = re.search(r"^- `(\d+)` effects$", tally, re.M)
         rows = [line for line in tally.splitlines() if line.startswith("| `")]
         self.assertEqual(int(total.group(1)), len(rows))
-        self.assertEqual(len(rows), 678)
+        self.assertEqual(len(rows), 677)
 
 
 class Layouts(unittest.TestCase):
@@ -189,8 +189,8 @@ class Layouts(unittest.TestCase):
             self.assertIn(f"MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_{name}, ", table, name)
             self.assertIn(f"sShot_Title_{name}[]", titles, name)
 
-    def test_table_count_is_662(self):
-        self.assertEqual(len(re.findall(r"MECHANICS_TUTORIAL_ENTRY\(", _read(TABLE))), 662)
+    def test_table_count_is_670(self):
+        self.assertEqual(len(re.findall(r"MECHANICS_TUTORIAL_ENTRY\(", _read(TABLE))), 670)
 
     def test_rinyan_and_neo_layouts_are_the_expected_cards(self):
         layouts = _read(LAYOUTS_C)

@@ -898,10 +898,12 @@
     },
     {
       "cardId": "TRISHULA_DRAGON_OF_THE_ICE_BARRIER",
-      "status": "BLOCKED",
+      "status": "DEFERRED",
       "verdict": "CHANGE",
-      "missing": "BANISH_FROM_HAND: SK_BANISH has no HAND zone (only MONSTERS, SPELL_TRAP, FIELD, GRAVEYARD), so the random opponent hand banish cannot be written. A Synchro-only summon filter is also missing (ON_SUMMON fires for every summon mode).",
-      "suggested_text": "When this card is Synchro Summoned: You can banish up to 1 card each from your opponent's hand, field, and GY. (The card in the hand is chosen at random.)"
+      "missing": "BANISH_FROM_HAND: SK_BANISH has no HAND zone and no random choice, so the random opponent hand banish cannot be written. The Synchro-only trigger (ON_SUMMON summon_mode SYNCHRO) exists, and the field and GY steps are expressible.",
+      "suggested_text": "When this card is Synchro Summoned: You can banish up to 1 card each from your opponent's hand, field, and GY. (The card in the hand is chosen at random.)",
+      "batch": "DT2",
+      "dt2_reason": "DEFERRED (DT2, IMPORTANT RULE): the random hand banish (SK_BANISH HAND with a random choice) is not built, so the Synchro Summon trigger would drop a clause. The Synchro Summon proof layout is also not built. The legacy (activated_effects/trishula_dragon_of_the_ice_barrier.c) stays."
     },
     {
       "cardId": "TUNINGWARE",

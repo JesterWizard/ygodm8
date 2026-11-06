@@ -65,9 +65,6 @@
     case BIG_EVOLUTION_PILL:
       EffectBIG_EVOLUTION_PILL();
       return;
-    case BOND_BETWEEN_TEACHER_AND_STUDENT:
-      EffectBOND_BETWEEN_TEACHER_AND_STUDENT();
-      return;
     case BURNING_LAND:
       EffectBurningLand();
       return;

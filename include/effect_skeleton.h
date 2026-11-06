@@ -236,6 +236,15 @@ enum EffectPosition {
 #define EFFECT_STAT_DELTA_AMOUNT_PRIOR   0x01
 /* The largest |amount| the manifest may give (the generator); a PER total is clamped to s16 when it is stored (effect_stat_delta.c). */
 #define EFFECT_STAT_DELTA_AMOUNT_MAX 5000
+/* DT2 (Terra Firma): a2 = 0x01 | 0x02 (EFFECT_STAT_DELTA_AMOUNT_LAST_CARD) with "amount": {"from": "LAST_CARD", "stat": "ATK"}, one-shot
+ * UNTIL_EOT or LASTING, this_card, no PER, PICK or SET_TO. The change is s0 (1) times the LAST CARD's final ATK, the ATK the monster had
+ * on the field when its Tribute noted it (EffectLastCard.finalAtk). It reuses the PRIOR and TO_ZERO bits, which StatDeltaTotal and
+ * StatDeltaOp test only after this combination is ruled out. */
+#define EFFECT_STAT_DELTA_AMOUNT_LAST_CARD 0x03
+/* DT2 (Great Tornado): a2 0x02 without PICK and without PER: "amount": {"from": "HALF_CURRENT"}. Each matched monster's ATK (stat ATK)
+ * and/or DEF (stat DEF) changes by minus half of its own current final value (rounded down, as SK_ATK_SCALE HALF). LASTING only,
+ * with who and filter (no pick, PER, this_card, equipped, set_to or other amount). With PICK the same bit is TO_ZERO. */
+#define EFFECT_STAT_DELTA_AMOUNT_HALF_CURRENT 0x02
 /* B1 a2 bits of SK_STAT_DELTA with "pick": true (Forbidden Lance, Reptilianne Medusa). PICK: one face-up monster of who that matches
  * filter is chosen (the cursor, else the automatic choice); it is kept in run->picked for the steps after it. One-shot modes only, no
  * PER, THIS_CARD or EQUIPPED. TO_ZERO: the change makes the chosen monster's ATK 0 (minus its current final ATK; ATK only, s0 is a

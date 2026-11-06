@@ -44,7 +44,6 @@
 #include "six_card_hand.h"
 #include "elemental_hero_tempest.h"
 #include "elemental_hero_neos_alius.h"
-#include "elemental_hero_great_tornado.h"
 #include "the_wicked_dreadroot.h"
 #include "evil_hero_dark_gaia.h"
 #include "harpie_perfumer.h"
@@ -485,7 +484,6 @@ static enum DuelActionResult PlaceMonsterFromId(u8 turnDuelist, u16 monsterId, s
         (u8)monsterZone);
     TributeMark_OnMonsterPlacement(summonZone);
     NoAttackOnSummonTurn_OnMonsterPlacement(summonZone);
-    TryElementalHeroGreatTornadoOnMonsterPlacement(summonZone);
     TryTheWickedDreadrootOnMonsterPlacement(summonZone);
     TryTheWickedAvatarOnMonsterPlacement(summonZone);
     TryElementalHeroAbsoluteZeroOnMonsterPlacement(summonZone);

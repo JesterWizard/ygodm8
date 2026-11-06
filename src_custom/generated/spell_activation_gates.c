@@ -23,7 +23,6 @@ extern u8 CanActivateAncientLeaf(void);
 extern u8 CanActivateANTE(void);
 extern u8 CanActivateBERSERKER_SOUL(void);
 extern u8 CanActivateBIG_EVOLUTION_PILL(void);
-extern u8 CanActivateBOND_BETWEEN_TEACHER_AND_STUDENT(void);
 extern u8 CanActivateCELESTIAL_SWORD_EATOS(void);
 extern u8 CanActivateCHAIN_SUMMONING(void);
 extern u8 CanActivateChaosGreed(void);
@@ -80,7 +79,6 @@ static const struct SpellActivationGateEntry sSpellActivationGates[] __attribute
   { ANTE, CanActivateANTE, TRUE },
   { BERSERKER_SOUL, CanActivateBERSERKER_SOUL, TRUE },
   { BIG_EVOLUTION_PILL, CanActivateBIG_EVOLUTION_PILL, TRUE },
-  { BOND_BETWEEN_TEACHER_AND_STUDENT, CanActivateBOND_BETWEEN_TEACHER_AND_STUDENT, TRUE },
   { CELESTIAL_SWORD_EATOS, CanActivateCELESTIAL_SWORD_EATOS, TRUE },
   { CHAIN_SUMMONING, CanActivateCHAIN_SUMMONING, TRUE },
   { CHAOS_GREED, CanActivateChaosGreed, TRUE },

@@ -27,7 +27,6 @@
 #include "aromaseraphy_rosemary.h"
 #include "aromaseraphy_sweet_marjoram.h"
 #include "clear_vice_dragon.h"
-#include "elemental_hero_great_tornado.h"
 #include "junk_warrior.h"
 #include "black_winged_dragon.h"
 #include "elemental_hero_gaia.h"
@@ -581,7 +580,6 @@ void ApplyFieldZoneStatsToCardInfo(struct DuelCard *zone)
     gCardInfo.atk = GetStageModifiedStat_Hook(gCardInfo.atk, stage);
     gCardInfo.def = GetStageModifiedStat_Hook(gCardInfo.def, stage);
     ApplyHarpiesHuntingGroundStatBonusToCardInfo(zone);
-    ApplyGreatTornadoStatHalving(zone);
     ApplyTheWickedDreadrootStatHalving(zone);
     ApplyJunkWarriorContinuousAtkToCardInfo(zone);
     ApplyElementalHeroGaiaStatMod(zone);
@@ -612,7 +610,6 @@ void ApplyFieldZoneStatsToCardInfo(struct DuelCard *zone)
   ApplyEffectAtkScaleToCardInfo(zone);
   ApplyEffectStatDeltasToCardInfo(zone);
   ApplyPowerBondAtkBonusToCardInfo(zone);
-  ApplyGreatTornadoStatHalving(zone);
   ApplyTheWickedDreadrootStatHalving(zone);
   ApplyJunkWarriorContinuousAtkToCardInfo(zone);
   ApplyBlackWingedDragonContinuousAtkToCardInfo(zone);
@@ -760,7 +757,6 @@ void SetFinalStat__Replacement(struct StatMod *ptr) {
     ApplyEffectAtkScaleToCardInfo(gSetFinalStatZone);
     ApplyEffectStatDeltasToCardInfo(gSetFinalStatZone);
     ApplyPowerBondAtkBonusToCardInfo(gSetFinalStatZone);
-    ApplyGreatTornadoStatHalving(gSetFinalStatZone);
     ApplyTheWickedDreadrootStatHalving(gSetFinalStatZone);
     ApplyJunkWarriorContinuousAtkToCardInfo(gSetFinalStatZone);
     ApplyBlackWingedDragonContinuousAtkToCardInfo(gSetFinalStatZone);

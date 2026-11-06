@@ -32,12 +32,10 @@
 #include "elemental_hero_tempest.h"
 #include "elemental_hero_wildedge.h"
 #include "elemental_hero_neos_alius.h"
-#include "elemental_hero_great_tornado.h"
 #include "the_wicked_dreadroot.h"
 #include "elemental_hero_absolute_zero.h"
 #include "elemental_hero_gaia.h"
 #include "elemental_hero_plasma_vice.h"
-#include "elemental_hero_terra_firma.h"
 #include "elemental_hero_ice_edge.h"
 #include "chiron_the_mage.h"
 #include "lyrilusc_independent_nightingale.h"
@@ -803,9 +801,6 @@ unsigned char CanActivateMonsterEffect(void) {
       case MONSTER_EFFECT_ELEMENTAL_HERO_WILDEDGE:
         canActivate = CanActivateElementalHeroWildedge();
         break;
-      case MONSTER_EFFECT_ELEMENTAL_HERO_TERRA_FIRMA:
-        canActivate = CanActivateElementalHeroTerraFirma();
-        break;
       case MONSTER_EFFECT_ELEMENTAL_HERO_PLASMA_VICE:
         canActivate = CanActivateElementalHeroPlasmaVice();
         break;
@@ -982,11 +977,6 @@ static void ActivateMonsterEffectBody(struct DuelCard *zone)
 
   if (gCardInfo.monsterEffect == MONSTER_EFFECT_ELEMENTAL_HERO_WILDEDGE) {
     ActivateElementalHeroWildedgeEffect();
-    return;
-  }
-
-  if (gCardInfo.monsterEffect == MONSTER_EFFECT_ELEMENTAL_HERO_TERRA_FIRMA) {
-    ActivateElementalHeroTerraFirmaEffect();
     return;
   }
 
@@ -1286,7 +1276,6 @@ void MonsterActionMenu__Replacement(void) {
           || zone->id == ELEMENTAL_HERO_RAMPART_BLASTER
           || zone->id == ELEMENTAL_HERO_TEMPEST
           || zone->id == ELEMENTAL_HERO_WILDEDGE
-          || zone->id == ELEMENTAL_HERO_TERRA_FIRMA
           || zone->id == ELEMENTAL_HERO_PLASMA_VICE
           || zone->id == ELEMENTAL_HERO_NEOS_ALIUS
           || zone->id == JUNK_SYNCHRON
@@ -1391,7 +1380,6 @@ FAILED:
             zone->isFaceUp = 1;
             TryAromaJarOnFaceUp(zone);
             NoAttackOnSummonTurn_OnFlipSummon(zone);
-            TryElementalHeroGreatTornadoOnMonsterPlacement(zone);
             TryTheWickedDreadrootOnMonsterPlacement(zone);
             TryElementalHeroAbsoluteZeroOnMonsterPlacement(zone);
             UpdateDuelGfxExceptField();
@@ -1407,7 +1395,6 @@ FAILED:
               || gDuelCursor.state == DUEL_CURSOR_JOWLS_OF_DARK_DEMISE_TARGET
               || gDuelCursor.state == DUEL_CURSOR_HARPIES_PET_BABY_DRAGON_TARGET
               || gDuelCursor.state == DUEL_CURSOR_BLOWBACK_DRAGON_TARGET
-              || gDuelCursor.state == DUEL_CURSOR_TERRA_FIRMA_TARGET
               || gDuelCursor.state == DUEL_CURSOR_ELEMENTAL_HERO_GAIA_TARGET
               || gDuelCursor.state == DUEL_CURSOR_ELEMENTAL_HERO_PLASMA_VICE_TARGET
               || gDuelCursor.state == DUEL_CURSOR_THE_GRAND_JUPITER_ABSORB_TARGET

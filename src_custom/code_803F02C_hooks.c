@@ -79,7 +79,6 @@
 #include "effect_atk_scale.h"
 #include "effect_stat_delta.h"
 #include "cyber_barrier_dragon.h"
-#include "elemental_hero_great_tornado.h"
 #include "the_wicked_dreadroot.h"
 #include "the_wicked_avatar.h"
 #include "elemental_hero_gaia.h"
@@ -869,7 +868,6 @@ void ClearZone__Replacement(struct DuelCard *zone) {
   EffectStatDelta_OnZoneCleared(zone);
   EffectSkeleton_ClearDelayedDestroyZone(zone);
   EffectAtkDefSwap_OnZoneCleared(zone);
-  ElementalHeroGreatTornado_OnZoneCleared(zone);
   TheWickedDreadroot_OnZoneCleared(zone);
   TheWickedAvatar_OnZoneCleared(zone);
   ElementalHeroGaia_OnZoneCleared(zone);
@@ -968,7 +966,6 @@ void CopyCard__Replacement(struct DuelCard *dst, struct DuelCard *src)
     if (markNoAttackOnSummonOnHandSummon)
       NoAttackOnSummonTurn_OnMonsterPlacement(dst);
     TryAmazonessBabyTigerOnAmazonessPlacement(dst);
-    TryElementalHeroGreatTornadoOnMonsterPlacement(dst);
     TryTheWickedDreadrootOnMonsterPlacement(dst);
     TryElementalHeroAbsoluteZeroOnMonsterPlacement(dst);
   }

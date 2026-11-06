@@ -40,7 +40,6 @@
 #include "level_limit_area_b.h"
 #include "yubel.h"
 #include "amazoness_baby_tiger.h"
-#include "elemental_hero_great_tornado.h"
 #include "summon_animations.h"
 #include "elemental_hero_absolute_zero.h"
 #include "tribute_summon_marks.h"
@@ -80,7 +79,6 @@
 #include "mucus_yolk.h"
 #include "harpies_pet_phantasmal_dragon.h"
 #include "spell_effects.h"
-#include "elemental_hero_terra_firma.h"
 #include "elemental_hero_wildedge.h"
 #include "neutron_blast.h"
 #include "extra_attack_unk4.h"
@@ -1339,7 +1337,6 @@ static void PlaceCursorCardOnField(u8 courtOfJusticeHand)
       TryMarkBuiltInExtraAttackOnPlacement(gFixedZones[placedRow][placedCol]);
       TributeMark_OnMonsterPlacement(gFixedZones[placedRow][placedCol]);
       NoAttackOnSummonTurn_OnMonsterPlacement(gFixedZones[placedRow][placedCol]);
-      TryElementalHeroGreatTornadoOnMonsterPlacement(gFixedZones[placedRow][placedCol]);
       TryTheWickedDreadrootOnMonsterPlacement(gFixedZones[placedRow][placedCol]);
       TryTheWickedAvatarOnMonsterPlacement(gFixedZones[placedRow][placedCol]);
       TryElementalHeroAbsoluteZeroOnMonsterPlacement(gFixedZones[placedRow][placedCol]);
@@ -1707,9 +1704,6 @@ void HandleAButtonAction__Replacement(void)
     case DUEL_CURSOR_BLOWBACK_DRAGON_TARGET:
       TrySelectBlowbackDragonTarget();
       break;
-    case DUEL_CURSOR_TERRA_FIRMA_TARGET:
-      TrySelectElementalHeroTerraFirmaTarget();
-      break;
     case DUEL_CURSOR_ELEMENTAL_HERO_GAIA_TARGET:
       TrySelectElementalHeroGaiaTarget();
       break;
@@ -1760,9 +1754,6 @@ void HandleBButtonAction__Replacement(void)
       break;
     case DUEL_CURSOR_BLOWBACK_DRAGON_TARGET:
       CancelBlowbackDragonTargeting();
-      break;
-    case DUEL_CURSOR_TERRA_FIRMA_TARGET:
-      CancelElementalHeroTerraFirmaTargeting();
       break;
     case DUEL_CURSOR_ELEMENTAL_HERO_GAIA_TARGET:
       CancelElementalHeroGaiaTargeting();

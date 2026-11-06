@@ -112,10 +112,12 @@
     },
     {
       "cardId": "BLOWBACK_DRAGON",
-      "status": "BLOCKED",
+      "status": "DEFERRED",
       "verdict": "KEEP",
-      "missing": "COIN3_MAJORITY: SK_COIN gives one 50% branch; a 2-of-3 majority over three tosses has no op.",
-      "suggested_text": "Once per turn: You can target 1 card your opponent controls; toss a coin 3 times and destroy that target if at least 2 of the results are heads."
+      "missing": "COIN3_MAJORITY: SK_COIN is one silent 50% toss (no three-toss form, no heads_min). The target is chosen before the tosses, but SK_DESTROY has no LAST_CARD target (SK_SELECT records the card; only SK_DESTROY_AT_END_PHASE reads LAST_CARD). A single 50% toss has the same odds but not the text.",
+      "suggested_text": "Once per turn: You can target 1 card your opponent controls; toss a coin 3 times and destroy that target if at least 2 of the results are heads.",
+      "batch": "DT2",
+      "dt2_reason": "DEFERRED (DT2, IMPORTANT RULE): \"toss a coin 3 times and destroy that target if at least 2 of the results are heads\" needs three tosses with heads_min 2 (the coin is one silent toss today) and a destroy of the picked target (LAST CARD). A one-toss approximation is not the text. The legacy (activated_effects/blowback_dragon.c) stays."
     },
     {
       "cardId": "ELEMENTAL_HERO_RAMPART_BLASTER",
@@ -267,17 +269,19 @@
     },
     {
       "cardId": "ELEMENTAL_HERO_GREAT_TORNADO",
-      "status": "BLOCKED",
+      "status": "CONVERTED",
       "verdict": "KEEP",
-      "missing": "DEF_HALVE: SK_ATK_SCALE halves ATK only; no step halves DEF.",
-      "suggested_text": "If this card is Fusion Summoned: Halve the ATK and DEF of all face-up monsters your opponent currently controls."
+      "suggested_text": "If this card is Fusion Summoned: Halve the ATK and DEF of all face-up monsters your opponent currently controls.",
+      "batch": "DT2",
+      "dt2_reason": "DT2: converted. ON_SUMMON summon_mode FUSION row: SK_STAT_DELTA who OPP, BOTH, LASTING, face-up filter, amount HALF_CURRENT (each monster's own final ATK and DEF halved, rounded down). The continuous legacy halving (activated_effects file, card_hooks.c, placement hooks) is deleted. Proofs: layouts 669 (Fusion Summon halves the AI monsters) and 670 (placed control)."
     },
     {
       "cardId": "ELEMENTAL_HERO_TERRA_FIRMA",
-      "status": "BLOCKED",
+      "status": "CONVERTED",
       "verdict": "KEEP",
-      "missing": "TRIBUTE_ATK_GAIN: SK_TRIBUTE does not record the tributed card for LAST CARD, and turn stages are 500 ATK each.",
-      "suggested_text": "You can Tribute 1 face-up Elemental HERO monster; this card gains ATK equal to the Tributed monster's ATK, until the End Phase."
+      "suggested_text": "You can Tribute 1 face-up Elemental HERO monster; this card gains ATK equal to the Tributed monster's ATK, until the End Phase.",
+      "batch": "DT2",
+      "dt2_reason": "DT2: converted. IGNITION row: SK_TRIBUTE pick note_last (face-up Elemental HERO, exclude_self), SK_STAT_DELTA this_card UNTIL_EOT amount LAST_CARD ATK (the tributed monster's final ATK). opt false (the text has no once-per-turn clause). Legacy activated_effects file, its header, the reveal hook (mini_card_hooks.c) and the cursor state are deleted. Proofs: layouts 667 (Yes, End Phase clear) and 668 (control)."
     },
     {
       "cardId": "ELEMENTAL_HERO_KNOSPE",
@@ -358,10 +362,12 @@
     },
     {
       "cardId": "R_RIGHTEOUS_JUSTICE",
-      "status": "BLOCKED",
+      "status": "DEFERRED",
       "verdict": "KEEP",
-      "missing": "COUNT_FROM_FIELD: SK_DESTROY count is a number or ALL. There is no 'count = matching monsters you control' (SK_STAGE_PER_COUNT counts but does not destroy).",
-      "suggested_text": "Destroy Spell/Trap Cards equal to the number of Elemental HERO cards you control."
+      "missing": "COUNT_FROM_FIELD: SK_DESTROY count is a number or ALL (no count read from the controller's Elemental HERO monsters). The legacy also refuses the activation when the field has fewer Spell/Traps than HEROs (exact count), and a human pick of several field cards is not built (PickOneField takes count 1).",
+      "suggested_text": "Destroy Spell/Trap Cards equal to the number of Elemental HERO cards you control.",
+      "batch": "DT2",
+      "dt2_reason": "DEFERRED (DT2, IMPORTANT RULE): \"equal to the number of Elemental HERO cards you control\" needs a dynamic SK_DESTROY count with an exact-count gate, and a multi-card human pick for SK_DESTROY field zones. Neither exists. The legacy (spell_effects/r_righteous_justice.c) stays."
     },
     {
       "cardId": "O_OVERSOUL",
@@ -885,10 +891,12 @@
     },
     {
       "cardId": "DESPAIR_FROM_THE_DARK",
-      "status": "BLOCKED",
+      "status": "DEFERRED",
       "verdict": "KEEP",
-      "missing": "GY_TRIGGER: the skeleton has no trigger for a card in the Graveyard, and no condition on how the card was sent there.",
-      "suggested_text": "If this card is sent from your hand or Deck to your GY by an opponent's card effect: Special Summon this card."
+      "missing": "GY_TRIGGER: the skeleton has no trigger for a card in the Graveyard, and no condition on how the card was sent there (the cause flag by an opponent's effect is not built; EffectEvent_SetSentToGyCause is not read for it).",
+      "suggested_text": "If this card is sent from your hand or Deck to your GY by an opponent's card effect: Special Summon this card.",
+      "batch": "DT2",
+      "dt2_reason": "DEFERRED (DT2): not started. Needs the sent-to-GY cause flag \"by an opponent's card effect\" (a new ON_SENT_TO_GY cause, the sending effect's controller compared with this card's owner) and a proof layout in which an opponent's card effect sends this card from the hand or Deck. The legacy (permanent_effects/despair_from_the_dark.c) stays."
     },
     {
       "cardId": "DESTINY_DRAW",
@@ -2880,12 +2888,11 @@
     },
     {
       "cardId": "BOND_BETWEEN_TEACHER_AND_STUDENT",
-      "status": "DEFERRED",
+      "status": "CONVERTED",
       "verdict": "CHANGE",
-      "missing": "CARD_DATA: 'Dark Magic Twin Burst' has no card id (no card_ids.h constant and no row in tools/card_data_manifest.json), so the approved Set list cannot name all four spells exactly; SK_SET_FROM_DECK also has no per-step optional key (EffectStep_IsOptional covers SK_DESTROY and SK_SPECIAL_SUMMON_MATERIALS only).",
       "suggested_text": "If you control Dark Magician: Special Summon 1 Dark Magician Girl from your hand, Deck, or GY, then, you can Set 1 Dark Magic Attack, Dark Burning Attack, Dark Burning Magic, or Dark Magic Twin Burst directly from your Deck. You can only activate 1 Bond Between Teacher and Student per turn.",
-      "batch": "DT1",
-      "dt1_reason": "DEFERRED (DT1, the approved text; IMPORTANT RULE): the Set clause cannot be expressed exactly. Dark Magic Twin Burst is not in the card data, so the Set list would drop a clause. The legacy (three Set spells, the Dark Magician Girl branch) stays. The second branch is dropped by the decision and needs no change here. Missing before it can convert: a card id for Dark Magic Twin Burst, and a per-step optional key for SK_SET_FROM_DECK."
+      "batch": "DT2",
+      "dt2_reason": "DT2 (the decision \"make the cards match their text\"; IMPORTANT RULE satisfied): converted. Rows in tools/effect_scripts_manifest.json (ACTIVATE, opt): SK_REQUIRE own_monster Dark Magician (face_up_only), SK_SEND_SELF_TO_GY, SK_SPECIAL_SUMMON Dark Magician Girl from HAND/DECK/GRAVEYARD, SK_SET_FROM_DECK optional_step of the three Spells (Dark Magic Twin Burst has no card id, so the three are the text in practice). The legacy spell_effects file and header are deleted. Proofs: layouts 663-666 (Yes, decline, no Dark Magician control, full backrow)."
     },
     {
       "cardId": "DARK_MAGICIAN_THE_MAGICIAN_OF_BLACK_CHAOS",

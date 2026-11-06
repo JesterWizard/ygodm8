@@ -813,3 +813,14 @@ extern const struct TimedDuelLayout sScreenshotLayout_DT1NeoSumHandYes;
 extern const struct TimedDuelLayout sScreenshotLayout_DT1NeoIgYes;
 extern const struct TimedDuelLayout sScreenshotLayout_DT1NeoIgCtl;
 /* DT1 END */
+
+/* DT2 BEGIN (layouts 663+) */
+extern const struct TimedDuelLayout sScreenshotLayout_DT2BondYes;
+extern const struct TimedDuelLayout sScreenshotLayout_DT2BondNo;
+extern const struct TimedDuelLayout sScreenshotLayout_DT2BondCtl;
+extern const struct TimedDuelLayout sScreenshotLayout_DT2BondFull;
+extern const struct TimedDuelLayout sScreenshotLayout_DT2TerraYes;
+extern const struct TimedDuelLayout sScreenshotLayout_DT2TerraCtl;
+extern const struct TimedDuelLayout sScreenshotLayout_DT2TornadoFusion;
+extern const struct TimedDuelLayout sScreenshotLayout_DT2TornadoPlaced;
+/* DT2 END */

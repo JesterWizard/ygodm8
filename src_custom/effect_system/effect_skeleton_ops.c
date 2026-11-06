@@ -4367,6 +4367,19 @@ static s32 LpGapBelowOpponent(const struct EffectRunCtx *run)
   return (s32)gDuelLifePoints[opponent] - (s32)gDuelLifePoints[controller];
 }
 
+/* DT2 (Terra Firma): the amount is the LAST CARD's final ATK (a2 EFFECT_STAT_DELTA_AMOUNT_LAST_CARD, both bits together). */
+static u8 StatDeltaIsLastCardAmount(const struct EffectScriptStep *step)
+{
+  return (step->a2 & EFFECT_STAT_DELTA_AMOUNT_LAST_CARD) == EFFECT_STAT_DELTA_AMOUNT_LAST_CARD;
+}
+
+/* DT2 (Great Tornado): a2 0x02 without PER and PICK is the HALF_CURRENT amount (each monster loses half its own final stat). */
+static u8 StatDeltaIsHalfCurrent(const struct EffectScriptStep *step)
+{
+  return (step->a1 & EFFECT_STAT_DELTA_PER) == 0 && (step->a2 & EFFECT_STAT_DELTA_PICK) == 0
+      && (step->a2 & EFFECT_STAT_DELTA_AMOUNT_HALF_CURRENT) != 0 && !StatDeltaIsLastCardAmount(step);
+}
+
 static s32 StatDeltaTotal(const struct EffectScriptStep *step, const struct EffectRunCtx *run)
 {
   s32 total = step->s0;
@@ -4393,6 +4406,12 @@ static s32 StatDeltaTotal(const struct EffectScriptStep *step, const struct Effe
     return total * (s32)count;
   }
 
+  /* DT2 (Terra Firma): "amount": {"from": "LAST_CARD", "stat": "ATK"}: s0 times the tributed monster's final ATK (0 with no LAST CARD). */
+  if (StatDeltaIsLastCardAmount(step)) {
+    if (run->last == NULL || !run->last->isMonster)
+      return 0;
+    return total * (s32)run->last->finalAtk;
+  }
   /* PG21: "amount": {"from": "DIE"} (a2 EFFECT_STAT_DELTA_AMOUNT_DIE): s0 (sign * mul) times the run's die result. */
   if (step->a2 & EFFECT_STAT_DELTA_AMOUNT_DIE)
     return (run->die == NULL) ? 0 : total * (s32)*run->die;
@@ -4442,6 +4461,14 @@ static void StatDeltaApplyTo(struct DuelCard *zone, const struct EffectScriptSte
     total *= StatDeltaLevelOf(zone);
   atk = (stat & EFFECT_STAT_DELTA_ATK) ? total : 0;
   def = (stat & EFFECT_STAT_DELTA_DEF) ? total : 0;
+  /* DT2 (Great Tornado): each monster's own final ATK / DEF is halved (rounded down), a LASTING change (validated in StatDeltaOp). */
+  if (StatDeltaIsHalfCurrent(step)) {
+    atk = (stat & EFFECT_STAT_DELTA_ATK) ? -(s32)(Duel_GetZoneFinalAtk(zone) / 2) : 0;
+    def = (stat & EFFECT_STAT_DELTA_DEF) ? -(s32)(Duel_GetZoneFinalDef(zone) / 2) : 0;
+    EffectAtkScale_AddDelta(zone, atk);
+    EffectStatDelta_AddLastingDef(zone, def);
+    return;
+  }
 
   if (StatDeltaUntilOppEnd(step)) {
     EffectStatDelta_AddOppEnd(zone, atk, def);
@@ -4614,7 +4641,7 @@ static enum DuelActionResult StatDeltaOp(const struct EffectScriptStep *step, co
   /* INF3: PICK and TO_ZERO share a2 bits 0x04 and 0x02 with the PER zone and who (2-4 and 0-1). Read them only without PER,
    * or a per BOTH (who 2 = TO_ZERO bit) or a SPELL_TRAP per (zone 1 << 2 = PICK bit) is refused as a pick. */
   u8 pick = !perCount && (step->a2 & EFFECT_STAT_DELTA_PICK) != 0;
-  u8 toZero = !perCount && (step->a2 & EFFECT_STAT_DELTA_TO_ZERO) != 0;
+  u8 toZero = !perCount && pick && (step->a2 & EFFECT_STAT_DELTA_TO_ZERO) != 0 && !StatDeltaIsLastCardAmount(step);
   u8 perWho = step->a2 & EFFECT_STAT_DELTA_PER_WHO_MASK;
   u8 perZone = (step->a2 >> EFFECT_STAT_DELTA_PER_ZONE_SHIFT) & 0x07;
   s32 total;
@@ -4630,6 +4657,19 @@ static enum DuelActionResult StatDeltaOp(const struct EffectScriptStep *step, co
       || (step->a2 & EFFECT_STAT_DELTA_AMOUNT_DIE)))
     return DUEL_ACTION_INVALID;
   if (lasting && untilEot)
+    return DUEL_ACTION_INVALID;
+  /* DT2: the LAST CARD amount is a one-shot change of the source only, with no other amount form, pick, SET_TO or PER. */
+  /* DT2 HALF_CURRENT: LASTING only, on the matched monsters (who and filter), no other amount form. */
+  if (StatDeltaIsHalfCurrent(step)
+      && (!lasting || untilEot || untilOpp || thisCard || equipped || perLevel || perCount
+          || (step->a2 & (EFFECT_STAT_DELTA_SET_TO | EFFECT_STAT_DELTA_AMOUNT_DIE | EFFECT_STAT_DELTA_AMOUNT_PRIOR
+                          | EFFECT_STAT_DELTA_AMOUNT_LP_DIFF | EFFECT_STAT_DELTA_AMOUNT_HAND_COUNT
+                          | EFFECT_STAT_DELTA_UNTIL_OPP_END))))
+    return DUEL_ACTION_INVALID;
+  if (StatDeltaIsLastCardAmount(step)
+      && (perCount || !oneShot || !thisCard || pick || equipped || perLevel || stat != EFFECT_STAT_DELTA_ATK
+          || (step->a2 & (EFFECT_STAT_DELTA_SET_TO | EFFECT_STAT_DELTA_AMOUNT_DIE | EFFECT_STAT_DELTA_AMOUNT_LP_DIFF
+                          | EFFECT_STAT_DELTA_AMOUNT_HAND_COUNT | EFFECT_STAT_DELTA_UNTIL_OPP_END))))
     return DUEL_ACTION_INVALID;
   /* UNTIL_OPP_TURN_END (B2): this_card only, a plain amount, not with the other one-shot or pick forms. */
   if (untilOpp && (!thisCard || lasting || untilEot || equipped || perLevel || (step->a2 & EFFECT_STAT_DELTA_SET_TO)
@@ -4675,7 +4715,10 @@ static enum DuelActionResult StatDeltaOp(const struct EffectScriptStep *step, co
   total = StatDeltaTotal(step, run);
   if ((step->a2 & EFFECT_STAT_DELTA_AMOUNT_DIE) && total == 0)
     return DUEL_ACTION_NO_TARGET;
-  if (!perCount && (step->a2 & EFFECT_STAT_DELTA_AMOUNT_PRIOR) && !(step->a2 & EFFECT_STAT_DELTA_SET_TO) && total == 0)
+  if (!perCount && (step->a2 & EFFECT_STAT_DELTA_AMOUNT_PRIOR) && !(step->a2 & EFFECT_STAT_DELTA_SET_TO) && total == 0
+      && !StatDeltaIsLastCardAmount(step))
+    return DUEL_ACTION_NO_TARGET;
+  if (StatDeltaIsLastCardAmount(step) && total == 0)
     return DUEL_ACTION_NO_TARGET;
   if (pick) {
     /* B1: one chosen monster. TO_ZERO makes its ATK 0: the change is minus its current final ATK. The choice is kept for a later

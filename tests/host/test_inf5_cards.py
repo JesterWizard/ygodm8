@@ -33,7 +33,7 @@ class EnumAndDispatch(unittest.TestCase):
     def test_generator_maps_the_op_and_checks_it(self):
         gen = _read(GENERATOR)
         self.assertIn('"SK_SET_FROM_DECK": "EFFECT_SCRIPT_SK_SET_FROM_DECK"', gen)
-        self.assertIn('"SK_SET_FROM_DECK": {"keys": {"filter"}, "required": {"filter"}, "filter": True}', gen)
+        self.assertIn('"SK_SET_FROM_DECK": {"keys": {"filter", "optional_step"}, "required": {"filter"}, "filter": True}', gen)
         self.assertIn("def _set_from_deck_args(", gen)
         self.assertIn('"zones": {"HAND", "MONSTERS", "GRAVEYARD"}', gen)
         self.assertIn("RETURN_GY_PICK_MAX = 5", gen)
@@ -103,13 +103,13 @@ class DeferredCardsUnchanged(unittest.TestCase):
 
     def test_deferred_cards_have_no_rows(self):
         # DT1: RINYAN_LIGHTSWORN_ROGUE is converted (removed from this list; its legacy file is deleted).
-        for card in ("ARCANA_FORCE_XIX_THE_SUN", "BOND_BETWEEN_TEACHER_AND_STUDENT",
+        # DT2: BOND_BETWEEN_TEACHER_AND_STUDENT is converted (removed from this list; its legacy file is deleted).
+        for card in ("ARCANA_FORCE_XIX_THE_SUN",
                      "DARK_MAGICIAN_THE_MAGICIAN_OF_BLACK_CHAOS", "DARK_MAGICIAN_THE_MAGICIAN_OF_BLACK_MAGIC"):
             self.assertEqual(_rows(card), [], card)
 
     def test_deferred_legacy_files_still_present(self):
         for rel in ("src_custom/activated_effects/arcana_force_xix_the_sun.c",
-                    "src_custom/spell_effects/bond_between_teacher_and_student.c",
                     "src_custom/activated_effects/dark_magician_the_magician_of_black_chaos.c",
                     "src_custom/activated_effects/dark_magician_the_magician_of_black_magic.c"):
             self.assertTrue((ROOT / rel).is_file(), rel)

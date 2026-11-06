@@ -264,6 +264,10 @@ class TestLayouts(unittest.TestCase):
             "INF17CPTwoNamesYes", "INF17CPOneNameCtl", "INF17CPNoNeoCtl",
             # DT1: the Rinyan layouts (656, 657) and the Neo Space Connector ON_SUMMON layouts (658 to 660) set the player Deck top.
             "DT1RinyanFlipYes", "DT1RinyanFlipCtl", "DT1NeoSumDeckYes", "DT1NeoSumDeckCtl", "DT1NeoSumHandYes",
+            # DT2: the Bond layouts (663 to 666), the Terra Firma layouts (667, 668) and the Great Tornado layouts (669, 670) set the
+            # player and AI Deck tops.
+            "DT2BondYes", "DT2BondNo", "DT2BondCtl", "DT2BondFull", "DT2TerraYes", "DT2TerraCtl",
+            "DT2TornadoFusion", "DT2TornadoPlaced",
             # INF17: the Illusion Magic layouts (572 to 575) set the player Deck top (Dark Magician); the card is DEFERRED (legacy row restored).
             "INF17IMDeckGyYes", "INF17IMNoSpellcasterCtl", "INF17IMNecroCtl", "INF17IMNecroSquamataCtl",
             # INF17: the Ace of Sword layouts (576 to 580) copy the INF14 layout 552 tail (Blaze Man on the player Deck top; no draw is made).

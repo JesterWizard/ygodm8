@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `678` effects
+- `677` effects
 
 ## Tally
 
@@ -249,7 +249,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Blue Eyes Solid Dragon` | `src_custom/activated_effects/blue_eyes_solid_dragon.c` |
 | `activated_effects` | `Blue Eyes Tyrant Dragon` | `src_custom/activated_effects/blue_eyes_tyrant_dragon.c` |
 | `activated_effects` | `Blue Eyes Ultimate Spirit Dragon` | `src_custom/activated_effects/blue_eyes_ultimate_spirit_dragon.c` |
-| `spell_effects` | `Bond Between Teacher And Student` | `src_custom/spell_effects/bond_between_teacher_and_student.c` |
 | `activated_effects` | `Blue Eyes Spirit Dragon` | `src_custom/activated_effects/blue_eyes_spirit_dragon.c` |
 | `activated_effects` | `Brionac Dragon Of The Ice Barrier` | `src_custom/activated_effects/brionac_dragon_of_the_ice_barrier.c` |
 | `trap_effects` | `Chain Material` | `src_custom/trap_effects/chain_material.c` |

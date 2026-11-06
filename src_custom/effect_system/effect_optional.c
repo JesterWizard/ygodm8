@@ -76,7 +76,10 @@ u8 EffectOptional_AiAccepts(const struct EffectScript *script, u8 controllerFixe
 u8 EffectStep_IsOptional(const struct EffectScriptStep *step)
 {
   /* PG40: SK_SPECIAL_SUMMON_MATERIALS (De-Fusion, "you can Special Summon all of them") is optional too. */
-  return step != NULL && (step->op == EFFECT_SCRIPT_SK_DESTROY || step->op == EFFECT_SCRIPT_SK_SPECIAL_SUMMON_MATERIALS)
+  /* DT2: SK_SET_FROM_DECK ("optional_step", Bond Between Teacher and Student) is optional the same way. */
+  return step != NULL
+      && (step->op == EFFECT_SCRIPT_SK_DESTROY || step->op == EFFECT_SCRIPT_SK_SPECIAL_SUMMON_MATERIALS
+          || step->op == EFFECT_SCRIPT_SK_SET_FROM_DECK)
       && (step->s0 & EFFECT_STEP_OPTIONAL) != 0;
 }
 
@@ -94,6 +97,9 @@ static u8 FixedOfRunController(u8 turnDuelist)
 
 /* PG40: the optional Special Summon of De-Fusion's Materials (SK_SPECIAL_SUMMON_MATERIALS). */
 static const u8 sText_OptionalMaterialsPrompt[] APPEND_RODATA = "Special Summon the Materials?#0  Yes#0  No";
+
+/* DT2: the optional Set of Bond Between Teacher and Student (SK_SET_FROM_DECK). */
+static const u8 sText_OptionalSetFromDeckPrompt[] APPEND_RODATA = "Set 1 card from your Deck?#0  Yes#0  No";
 
 static u8 AskOptionalPrompt(const u8 *text, const struct EffectRunCtx *run)
 {
@@ -118,6 +124,8 @@ u8 EffectOptionalStep_AcceptsStep(const struct EffectScriptStep *step, const str
 {
   if (step != NULL && step->op == EFFECT_SCRIPT_SK_SPECIAL_SUMMON_MATERIALS)
     return AskOptionalPrompt(sText_OptionalMaterialsPrompt, run);
+  if (step != NULL && step->op == EFFECT_SCRIPT_SK_SET_FROM_DECK)
+    return AskOptionalPrompt(sText_OptionalSetFromDeckPrompt, run);
   return AskOptionalPrompt(sText_OptionalStepPrompt, run);
 }
 
