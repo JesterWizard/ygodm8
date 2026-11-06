@@ -2646,9 +2646,22 @@ def _summon_zone_rules(step: dict, where: str) -> None:
         raise SystemExit(f"{where}: return_to_extra_at_end is only for SK_SPECIAL_SUMMON from EXTRA_DECK")
 
 
+def _summon_both_gy_pick(step: dict, where: str) -> None:
+    """INF24 (Colossal Fighter): from_who BOTH is only the Graveyard pick of one card (from GRAVEYARD, pick true, count 1): the
+    controller picks from either duelist's Graveyard (the AI the highest ATK). Every other shape keeps the SELF / OPP refusal."""
+    if step.get("from") != "GRAVEYARD" or step.get("pick") is not True or step.get("count") != 1:
+        raise SystemExit(f"{where}: from_who must be SELF or OPP, got 'BOTH' (BOTH is only for from GRAVEYARD with pick and count 1)")
+    for key in ("event_card", "remembered"):
+        if key in step:
+            raise SystemExit(f"{where}: from_who BOTH takes no {key}")
+
+
 def _summon_s0(step: dict, where: str, from_who: Optional[str] = None) -> str:
     """SK_SPECIAL_SUMMON s0 = from_who | (position << EFFECT_SUMMON_POS_SHIFT). ATTACK (the default) is the bare from_who.
     from_who (PG39) overrides the key: the who BOTH encoding is EFFECT_WHO_BOTH."""
+    if from_who is None and step.get("from_who") == "BOTH":
+        _summon_both_gy_pick(step, where)
+        from_who = WHO_ENUM["BOTH"]
     who = from_who if from_who is not None else _summon_duelist(step.get("from_who", "SELF"), "from_who", where)
     position = _enum_value(SUMMON_POSITION_ENUM, step.get("position", "ATTACK"), "position", where)
     if position == SUMMON_POSITION_ENUM["ATTACK"]:

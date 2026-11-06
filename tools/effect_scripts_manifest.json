@@ -1853,6 +1853,8 @@
     {"cardId": "AMAZONESS_SHAMANISM", "kind": "TRAP", "trigger": "ACTIVATE", "steps": [{"op": "SK_DESTROY", "who": "SELF", "zone": "MONSTERS", "count": "ALL", "filter": {"card_kind": "MONSTER", "name_contains": "Amazoness", "face_up_only": true}}, {"op": "SK_SPECIAL_SUMMON", "from": "GRAVEYARD", "count": "PRIOR", "position": "DEFENSE", "filter": {"card_kind": "MONSTER", "name_contains": "Amazoness", "level_max": 4}}]},
     {"cardId": "EVIL_HERO_INFERNAL_SNIPER", "trigger": "RULE", "rules": ["CANNOT_BE_DESTROYED_BY_SPELLS"]},
     {"cardId": "ELEMENTAL_HERO_WILDHEART", "trigger": "RULE", "rules": ["IMMUNE_TO_TRAPS"]},
+    {"cardId": "COLOSSAL_FIGHTER", "trigger": "PERMANENT", "steps": [{"op": "SK_STAT_DELTA", "stat": "ATK", "amount": 100, "mode": "SCAN", "this_card": true, "per": {"who": "BOTH", "zone": "GRAVEYARD", "filter": {"card_kind": "MONSTER", "type": "WARRIOR"}}}]},
+    {"cardId": "COLOSSAL_FIGHTER", "trigger": "ON_SENT_TO_GY", "from": "FIELD", "cause": "BATTLE", "optional": true, "steps": [{"op": "SK_SPECIAL_SUMMON", "from": "GRAVEYARD", "from_who": "BOTH", "count": 1, "pick": true, "filter": {"card_kind": "MONSTER", "type": "WARRIOR"}}]},
     {"cardId": "EVIL_HERO_INFERNAL_SNIPER", "trigger": "ON_STANDBY", "while": {"self_position": "DEFENSE"}, "steps": [{"op": "SK_CHANGE_LP", "who": "OPP", "amount": -1000}]},
     {"cardId": "MOLTEN_ZOMBIE", "trigger": "ON_SUMMON", "summon_mode": "SPECIAL", "summon_from": "GRAVEYARD", "steps": [{"op": "SK_DRAW", "who": "SELF", "count": 1}]},
     {"cardId": "DESTINY_HERO_DISK_COMMANDER", "trigger": "ON_SUMMON", "summon_mode": "SPECIAL", "summon_from": "GRAVEYARD", "optional": true, "once_per_duel": true, "steps": [{"op": "SK_DRAW", "who": "SELF", "count": 2}]},

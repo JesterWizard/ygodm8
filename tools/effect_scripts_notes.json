@@ -3459,6 +3459,16 @@
         "note": "INF16: manual Trap (TRAP_MANUAL_ACTIVATE, own turn only). SK_DESTROY the face-up Amazoness monsters you control (count ALL), then SK_SPECIAL_SUMMON from the Graveyard up to the destroyed count (count PRIOR), Defense, level 4 or lower. The PRIOR summon passes the gate; the run summons what it can. Automatic (no menu), as the legacy."
       }
     ],
+    "COLOSSAL_FIGHTER": [
+      {
+        "entry": "PERMANENT",
+        "note": "INF24: SK_STAT_DELTA ATK 100, SCAN, this_card, per BOTH Graveyard with the Warrior monster filter (the legacy ColossalFighter_ApplyDynamicZoneStats table row is gone). Counts both Graveyards; the card itself is not in one while it is on the field."
+      },
+      {
+        "entry": "ON_SENT_TO_GY",
+        "note": "INF24: optional (You can). Sent from the field to the Graveyard by battle (ON_SENT_TO_GY, from FIELD, cause BATTLE; it fires after the send, so the card itself can be the target and the monster zone is free). Not ON_BATTLE_DESTROYED: that event runs before the send, so Colossal Fighter could not return itself. SK_SPECIAL_SUMMON from GRAVEYARD, from_who BOTH (engine SpecialSummonPickBothGraveyards), pick, count 1, Warrior monster (no except clause: the approved popup_2 has none, so Colossal Fighter can return itself). The human gets the controller's Graveyard menu first, then the opponent's (a cancel moves on); the AI takes the highest ATK over both (controller first on a tie). Attack Position, as the legacy Duel_SpecialSummonFromGrave default. The gate needs a free monster zone and a Warrior in either Graveyard (the card itself counts once it is in the Graveyard)."
+      }
+    ],
     "ELEMENTAL_HERO_WILDHEART": [
       {
         "entry": "RULE",

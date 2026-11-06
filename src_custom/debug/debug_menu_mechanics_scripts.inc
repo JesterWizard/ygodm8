@@ -828,3 +828,10 @@ static const u8 sShot_Title_INF21bSumAiCtl[] APPEND_RODATA = "INF21b Summoner of
 static const u8 sShot_Title_INF23WhMfYes[] APPEND_RODATA = "INF23 Wildheart vs Mirror Force (layout 649)";
 static const u8 sShot_Title_INF23WhMfCtl[] APPEND_RODATA = "INF23 Mirror Force, Kuriboh in the Wildheart cell (layout 650)";
 /* INF23 END */
+/* INF24 BEGIN (layouts 651+) */
+static const u8 sShot_Title_INF24ColYes[] APPEND_RODATA = "INF24 Colossal Fighter, Warrior in the AI Graveyard (layout 651)";
+static const u8 sShot_Title_INF24ColCtl[] APPEND_RODATA = "INF24 Colossal Fighter, no Warrior in a Graveyard (layout 652)";
+static const u8 sShot_Title_INF24Atk[] APPEND_RODATA = "INF24 Colossal Fighter ATK, a Warrior in each Graveyard (layout 653)";
+static const u8 sShot_Title_INF24AtkCtl[] APPEND_RODATA = "INF24 Colossal Fighter ATK, no Warrior (layout 654)";
+static const u8 sShot_Title_INF24SelfRevive[] APPEND_RODATA = "INF24 Colossal Fighter only Warrior, returns itself (layout 655)";
+/* INF24 END */

@@ -193,6 +193,8 @@ class TestRealManifestUnchanged(unittest.TestCase):
                                  "ELEMENTAL_HERO_CAPTAIN_GOLD", "MORPHTRONIC_BIND",
                                  # INF18: Zeradias (HAND_IGNITION search plus the PERMANENT destroy)
                                  "ZERADIAS_HERALD_OF_HEAVEN",
+                                 # INF24: Colossal Fighter (PERMANENT ATK row plus ON_BATTLE_DESTROYED GY pick)
+                                 "COLOSSAL_FIGHTER",
                                  # INF19: Elemental HERO Knospe (ON_BATTLE_DAMAGE stat step plus the RULE CANNOT_BE_ATTACKED / DIRECT_ATTACK)
                                  "ELEMENTAL_HERO_KNOSPE",
                                  # INF19: Elemental HERO Poison Rose (ON_BATTLE_DAMAGE stat step plus the RULE MUST_BE_ATTACKED)

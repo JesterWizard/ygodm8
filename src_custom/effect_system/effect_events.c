@@ -42,7 +42,6 @@
 #include "amazoness_scouts.h"
 #include "el_shaddoll_wendigo.h"
 #include "babycerasaurus.h"
-#include "colossal_fighter.h"
 #include "morphtronic_cameran.h"
 #include "mucus_yolk.h"
 #include "spell_effects.h"
@@ -107,7 +106,6 @@ void EffectEvent_EnsureInit(void)
   TheWhiteStoneOfAncients_EnsureInit();
   AmazonessEmpress_EnsureInit();
   EvilHeroDarkestKnight_EnsureInit();
-  ColossalFighter_EnsureInit();
   MorphtronicCameran_EnsureInit();
   MucusYolk_EnsureInit();
   Babycerasaurus_EnsureInit();

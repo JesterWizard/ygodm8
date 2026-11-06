@@ -189,8 +189,6 @@ unsigned char CanActivateBLUE_EYES_SPIRIT_DRAGON(void);
 void ActivateBLUE_EYES_SPIRIT_DRAGONEffect(void);
 unsigned char CanActivateBRIONAC_DRAGON_OF_THE_ICE_BARRIER(void);
 void ActivateBRIONAC_DRAGON_OF_THE_ICE_BARRIEREffect(void);
-unsigned char CanActivateCOLOSSAL_FIGHTER(void);
-void ActivateCOLOSSAL_FIGHTEREffect(void);
 unsigned char CanActivateCYBER_SLASH_HARPIE_LADY(void);
 void ActivateCYBER_SLASH_HARPIE_LADYEffect(void);
 unsigned char CanActivateDARK_MAGICIAN_THE_MAGICIAN_OF_BLACK_MAGIC(void);
@@ -1559,10 +1557,6 @@ FAILED:
   }
   if (gMonEffect.id == BRIONAC_DRAGON_OF_THE_ICE_BARRIER) {
     ActivateBRIONAC_DRAGON_OF_THE_ICE_BARRIEREffect();
-    return;
-  }
-  if (gMonEffect.id == COLOSSAL_FIGHTER) {
-    ActivateCOLOSSAL_FIGHTEREffect();
     return;
   }
   if (gMonEffect.id == CYBER_SLASH_HARPIE_LADY) {

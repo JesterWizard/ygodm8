@@ -1428,3 +1428,15 @@
   MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF23WhMfCtl, DUELIST_TRISTAN_092,
                            sShot_Title_INF23WhMfCtl, NULL, NULL, CARD_NONE)
 /* INF23 END */
+/* INF24 BEGIN (layouts 651+) */
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF24ColYes, DUELIST_TRISTAN_092,
+                           sShot_Title_INF24ColYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF24ColCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_INF24ColCtl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF24ColAtk, DUELIST_TRISTAN_092,
+                           sShot_Title_INF24Atk, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF24AtkCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_INF24AtkCtl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF24SelfRevive, DUELIST_TRISTAN_092,
+                           sShot_Title_INF24SelfRevive, NULL, NULL, CARD_NONE)
+/* INF24 END */

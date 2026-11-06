@@ -181,7 +181,7 @@ class Bookkeeping(unittest.TestCase):
 
     def test_layouts_553_to_564_are_registered(self):
         table = _read(TABLE)
-        self.assertEqual(table.count("MECHANICS_TUTORIAL_ENTRY("), 650)  # INF21b appends 13 (636 to 648)  # INF18 appends 581 to 596 (Zeradias, Harpie Queen, King of the Swamp, Tyranno Infinity, Ancient Gear, Flare Scarab)
+        self.assertEqual(table.count("MECHANICS_TUTORIAL_ENTRY("), 655)  # INF24 appends 5 (651 to 655)  # INF21b appends 13 (636 to 648)  # INF18 appends 581 to 596 (Zeradias, Harpie Queen, King of the Swamp, Tyranno Infinity, Ancient Gear, Flare Scarab)
         for name in ("INF16PFLowBlocked", "INF16SCLowCtl", "INF16PFHighAllowed", "INF16PFMixedGY",
                      "INF16ShamanCount2", "INF16ShamanFewer", "INF16ShamanNoCandidate", "INF16ShamanNoTargetCtl",
                      "INF16SniperSoulTakerBlocked", "INF16SoulTakerKuribohCtl", "INF16SniperStandbyBurn",

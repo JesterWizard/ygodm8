@@ -110,10 +110,12 @@
     },
     {
       "cardId": "COLOSSAL_FIGHTER",
-      "status": "BLOCKED",
+      "status": "CONVERTED",
       "verdict": "SPLIT",
-      "missing": "EITHER_GRAVEYARD_SS: SK_SPECIAL_SUMMON reads one graveyard (from_who), and no step picks a Warrior from either Graveyard.",
-      "suggested_text": "When this card is destroyed by battle and sent to the Graveyard: You can target 1 Warrior-Type monster in either Graveyard; Special Summon that target."
+      "missing": null,
+      "suggested_text": "When this card is destroyed by battle and sent to the Graveyard: You can target 1 Warrior-Type monster in either Graveyard; Special Summon that target.",
+      "batch": "INF24",
+      "inf24_reason": "CONVERTED (INF24): PERMANENT SCAN ATK row (100 per Warrior monster in either Graveyard, this_card) and an optional ON_SENT_TO_GY row (from FIELD, cause BATTLE; SK_SPECIAL_SUMMON from GRAVEYARD, from_who BOTH, pick, count 1, the Warrior filter, no except clause). Engine: SpecialSummonPickBothGraveyards (human: own Graveyard menu, then the opponent's; AI: highest ATK). Legacy removed. Proofs: layouts 651 and 652 (summon / control), 655 (self-revive, and its decline control), 653 and 654 (ATK). Not proven: the AI pick over both Graveyards (highest ATK); the second Graveyard pass of the human menu."
     },
     {
       "cardId": "DAMAGE_REPTILE",

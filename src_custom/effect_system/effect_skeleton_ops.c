@@ -1117,10 +1117,22 @@ static enum DuelSummonMode SummonModeOf(const struct EffectScriptStep *step)
   }
 }
 
+/* INF24 (Colossal Fighter): from_who BOTH is one pick of one card from either duelist's Graveyard (from GRAVEYARD, count 1). The
+ * PICK bit is not read here: the target gate copies the step with the PICK bit cleared (SkelTargetGate). SpecialSummonFrom refuses
+ * a BOTH step without the pick, and the generator only emits BOTH with a pick. */
+static u8 SummonBothGyPickOf(const struct EffectScriptStep *step)
+{
+  return SummonFromWhoOf(step) == EFFECT_WHO_BOTH && (step->a1 & EFFECT_STEP_A1_MASK) == EFFECT_ZONE_GRAVEYARD
+      && step->a2 == 1;
+}
+
 static u8 SummonWhoOk(const struct EffectScriptStep *step)
 {
   u8 fromWho = SummonFromWhoOf(step);
 
+  if (fromWho == EFFECT_WHO_BOTH)
+    return SummonBothGyPickOf(step) && step->a0 <= EFFECT_WHO_OPP
+        && SummonPositionOf(step) <= EFFECT_SUMMON_POS_FACE_DOWN_DEFENSE;
   return step->a0 <= EFFECT_WHO_OPP && (fromWho == EFFECT_WHO_SELF || fromWho == EFFECT_WHO_OPP)
       && SummonPositionOf(step) <= EFFECT_SUMMON_POS_FACE_DOWN_DEFENSE;
 }
@@ -1351,6 +1363,8 @@ static enum DuelActionResult SpecialSummonFrom(const struct EffectScriptStep *st
   if (mask == 0)
     return DUEL_ACTION_INVALID;
   if (!SummonWhoOk(step))
+    return DUEL_ACTION_INVALID;
+  if (SummonFromWhoOf(step) == EFFECT_WHO_BOTH && (step->a1 & EFFECT_STEP_PICK) == 0)
     return DUEL_ACTION_INVALID;
   if (step->a2 == EFFECT_COUNT_EVENT_CARD) {
     summonTurn = WhoDuelistAt(step->a0, 0, controller);
@@ -3130,17 +3144,87 @@ static s16 PickBestGraveyardMatch(u8 fixedDuelist, u8 filter, const struct Effec
   return best;
 }
 
-static enum DuelActionResult SpecialSummonPickGraveyard(const struct EffectScriptStep *step, const struct EffectRunCtx *run)
+/* INF24 (Colossal Fighter, SK_SPECIAL_SUMMON from GRAVEYARD, pick, count 1, from_who BOTH): one card from EITHER duelist's
+ * Graveyard. The human gets the controller's Graveyard menu first and the opponent's second (a cancel moves on; cancelling both
+ * summons nothing). The AI takes the highest-ATK match over both (the controller's own Graveyard wins a tie). */
+static enum DuelActionResult SpecialSummonPickBothGraveyards(const struct EffectScriptStep *step, const struct EffectRunCtx *run)
 {
   u8 askPlayer = ShouldAskPlayer(step, run);
   u8 summonTurn = WhoDuelistAt(step->a0, 0, run->controller);
-  u8 fromTurn = WhoDuelistAt(SummonFromWhoOf(step), 0, run->controller);
-  u8 fixedDuelist = FixedOf(fromTurn);
+  u8 turnDuelist[2];
+  u8 fromTurn = run->controller;
+  u8 pass;
+  s16 cell;
+  s16 index = -1;
+  u16 cardId;
+  u16 bestAtk = 0;
+  struct DuelSummonOpts opts;
+  enum DuelActionResult result;
+
+  if (!SummonBothGyPickOf(step))
+    return DUEL_ACTION_INVALID;
+  turnDuelist[0] = run->controller;
+  turnDuelist[1] = OtherDuelist(run->controller);
+  cell = FirstEmptyZoneInRow(gTurnZones[MonsterRowOf(summonTurn)]);
+  if (cell < 0)
+    return DUEL_ACTION_NO_ZONE;
+  if (askPlayer) {
+    for (pass = 0; pass < 2 && index < 0; pass++) {
+      index = PickGraveyardIndex(FixedOf(turnDuelist[pass]), step->filter, run, TRUE, NULL, 0);
+      if (index >= 0)
+        fromTurn = turnDuelist[pass];
+    }
+  } else {
+    for (pass = 0; pass < 2; pass++) {
+      u8 fixedDuelist = FixedOf(turnDuelist[pass]);
+      s16 best = PickBestGraveyardMatch(fixedDuelist, step->filter, run);
+      u16 atk;
+
+      if (best < 0)
+        continue;
+      atk = gCardData_NEW[GraveyardExpand_GetCardAt(fixedDuelist, (u8)best)].atk;
+      if (index < 0 || atk > bestAtk) {
+        index = best;
+        bestAtk = atk;
+        fromTurn = turnDuelist[pass];
+      }
+    }
+  }
+  if (index < 0)
+    return DUEL_ACTION_NO_TARGET;
+  cardId = GraveyardExpand_RemoveAtTurn(fromTurn, (u8)index);
+  if (cardId == CARD_NONE)
+    return DUEL_ACTION_NO_TARGET;
+  opts = Duel_DefaultSpecialSummonOpts(TRUE);
+  opts.mode = SummonModeOf(step);
+  opts.summonFrom = EFFECT_SUMMON_FROM_GRAVEYARD;
+  result = Duel_SpecialSummonMonsterId(summonTurn, cardId, opts);
+  if (result != DUEL_ACTION_OK) {
+    GraveyardExpand_PushTurn(fromTurn, cardId);
+    return result;
+  }
+  EffectSkeleton_NoteSummonedLast(run, summonTurn, cell);
+  return DUEL_ACTION_OK;
+}
+
+static enum DuelActionResult SpecialSummonPickGraveyard(const struct EffectScriptStep *step, const struct EffectRunCtx *run)
+{
+  u8 askPlayer;
+  u8 summonTurn;
+  u8 fromTurn;
+  u8 fixedDuelist;
   s16 cell;
   s16 index;
   u16 cardId;
   struct DuelSummonOpts opts;
   enum DuelActionResult result;
+
+  if (SummonFromWhoOf(step) == EFFECT_WHO_BOTH)
+    return SpecialSummonPickBothGraveyards(step, run);
+  askPlayer = ShouldAskPlayer(step, run);
+  summonTurn = WhoDuelistAt(step->a0, 0, run->controller);
+  fromTurn = WhoDuelistAt(SummonFromWhoOf(step), 0, run->controller);
+  fixedDuelist = FixedOf(fromTurn);
 
   if (step->a2 != 1)
     return DUEL_ACTION_INVALID;
@@ -5501,6 +5585,12 @@ static u8 SummonStepHasTarget(const struct EffectScriptStep *step, u8 fromTurn, 
   }
   if (mask == 0)
     return FALSE;
+  if (SummonFromWhoOf(step) == EFFECT_WHO_BOTH) {
+    /* INF24 (Colossal Fighter): the pick from either Graveyard (SummonBothGyPickOf): a match in either one passes the gate. As the
+     * single-Graveyard pick (no SummonBlockedMask here, which only a MULTI zone list reads). */
+    return CountZonesFor(run->controller, EFFECT_ZONE_GRAVEYARD, step->filter, run, SK_FLAG_SUMMONABLE) > 0
+        || CountZonesFor(OtherDuelist(run->controller), EFFECT_ZONE_GRAVEYARD, step->filter, run, SK_FLAG_SUMMONABLE) > 0;
+  }
   if ((step->a1 & EFFECT_ZONE_MULTI_FLAG) != 0)
     open &= (u8)~SummonBlockedMask();
   if ((open & EFFECT_ZONE_MULTI_HAND) != 0
@@ -6716,6 +6806,13 @@ static enum DuelActionResult RunStepBody(const struct EffectScriptStep *step, co
       return AddChosenFromGraveyard(step, run, askPlayer && wantsPick);
     return AddFromGraveyard(step, run);
   case EFFECT_SCRIPT_SK_SPECIAL_SUMMON:
+    /* INF24: the copy above drops EFFECT_STEP_PICK, so a pick from both Graveyards (from_who BOTH) gets it back here. */
+    if (wantsPick && SummonFromWhoOf(&plain) == EFFECT_WHO_BOTH) {
+      struct EffectScriptStep pickStep = plain;
+
+      pickStep.a1 |= EFFECT_STEP_PICK;
+      return SpecialSummonFrom(&pickStep, run);
+    }
     return SpecialSummonFrom(step, run);
   case EFFECT_SCRIPT_SK_STAGE:
     return StageOp(&plain, run, askPlayer, wantsPick);
