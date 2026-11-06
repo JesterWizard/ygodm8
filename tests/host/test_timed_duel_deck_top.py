@@ -242,6 +242,10 @@ class TestLayouts(unittest.TestCase):
             # INF9 (layouts 494, 495, 501, 502): the Captain Gold Deck top (Skyscraper, or Dark Magician for the control) and the
             # Moray Deck tops (Dark Magician, Kuriboh, Typhoon; Dark Magician, Typhoon, Blue-Eyes).
             "INF9CaptainHandYes", "INF9CaptainHandCtl", "INF9MorayYes", "INF9MorayCtl",
+            # INF10 (layouts 503, 504, 510, 511, 512, 513): the Adusted Gold search Deck tops (Dark Calling and Dark Fusion; Dark
+            # Magician and Kuriboh), the Reptilianne Viper top for Snake Whistle (510 to 512) and the Gravekeeper's Spy top (513).
+            "INF10AdustedSearchYes", "INF10AdustedSearchCtl", "INF10SnakeWhistleYes", "INF10SnakeWhistleAiCtl",
+            "INF10SnakeWhistleTributeCtl", "INF10NobleDefenderYes", "INF10NobleAttackerCtl",
         }
         text = _read(LAYOUTS_C)
         names = []

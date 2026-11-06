@@ -121,7 +121,7 @@ class LegacyRemoved(unittest.TestCase):
         for name in ("`Atlantean Attack Squad`", "`Morphtronic Bind`", "`Elemental HERO Captain Gold`",
                      "`Cybernetic Magician`", "`Moray Of Greed`"):
             self.assertNotIn(name, text)
-        self.assertIn("- `711` effects", text)
+        self.assertIn("- `710` effects", text)
 
 
 class BlockA(unittest.TestCase):
@@ -144,9 +144,10 @@ class BlockA(unittest.TestCase):
         self.assertIn('"field_not": "FIELD_NOT"', text)
         self.assertIn('"self_controls_no_monster": "SELF_CONTROLS_NO_MONSTER"', text)
 
-    def test_adusted_gold_is_not_converted(self):
-        self.assertEqual(_rows("EVIL_HERO_ADUSTED_GOLD"), [])
-        self.assertTrue((ROOT / "src_custom" / "activated_effects" / "evil_hero_adusted_gold.c").exists())
+    def test_adusted_gold_is_converted_in_inf10(self):
+        # INF10 converted Evil HERO Adusted Gold (two rows); the INF9 deferral is superseded. Legacy file removed in INF10.
+        self.assertEqual(len(_rows("EVIL_HERO_ADUSTED_GOLD")), 2)
+        self.assertFalse((ROOT / "src_custom" / "activated_effects" / "evil_hero_adusted_gold.c").exists())
 
 
 class BlockB(unittest.TestCase):

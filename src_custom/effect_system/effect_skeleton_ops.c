@@ -2944,6 +2944,48 @@ static u8 ShouldAskPlayer(const struct EffectScriptStep *step, const struct Effe
   return !gHideEffectText;
 }
 
+/* INF10 (SK_SEARCH with "pick"; Evil HERO Adusted Gold): the controller chooses one matching card of its undrawn Deck. The human gets
+ * the Deck menu (EffectSkeleton_PlayerPickDeckIndex); a cancel takes the first candidate, as SK_SEND_FROM_DECK. The AI takes the
+ * first candidate. The prefer card (step->s0, a card id) is moved to the front of the candidates first, so the AI takes it when it
+ * is in the Deck and the menu's cursor starts on it. The card then goes to the controller's hand (Duel_AddDeckCardToHand). */
+static enum DuelActionResult SearchPickedFromDeck(const struct EffectScriptStep *step, const struct EffectRunCtx *run,
+                                                  u8 askPlayer)
+{
+  u8 controller = run->controller;
+  u8 fixedDuelist = FixedOf(controller);
+  u8 cands[EXPANDED_GRAVEYARD_CAPACITY];
+  u8 n;
+  u8 i;
+  s16 pick;
+  u16 cardId;
+
+  n = SendFromDeckMatches(fixedDuelist, step, run, NULL, 0, cands, EXPANDED_GRAVEYARD_CAPACITY);
+  if (n == 0)
+    return DUEL_ACTION_NO_TARGET;
+  if (step->s0 != CARD_NONE) {
+    for (i = 0; i < n; i++) {
+      if (gDuelDecks[fixedDuelist].cards[cands[i]] == (u16)step->s0) {
+        u8 first = cands[i];
+
+        for (; i > 0; i--)
+          cands[i] = cands[i - 1];
+        cands[0] = first;
+        break;
+      }
+    }
+  }
+
+  pick = askPlayer ? EffectSkeleton_PlayerPickDeckIndex(fixedDuelist, cands, n) : -1;
+  if (pick < 0) {
+    if (askPlayer && IsDuelOver() == TRUE)
+      return DUEL_ACTION_DUEL_OVER;
+    pick = cands[0];
+  }
+
+  cardId = gDuelDecks[fixedDuelist].cards[(u8)pick];
+  return Duel_AddDeckCardToHand(controller, cardId, TRUE);
+}
+
 
 /* PG25 (Tribute Doll): SK_SPECIAL_SUMMON "pick" from the controller's hand, count 1. The candidates are the hand cards that match
  * (SK_FLAG_SUMMONABLE). The human picks on the hand row (the summon is mandatory, so a cancel asks again); the AI takes the first
@@ -6331,6 +6373,9 @@ static enum DuelActionResult RunStepBody(const struct EffectScriptStep *step, co
   case EFFECT_SCRIPT_SK_TIMED_WATCH:
     return TimedWatchOp(step, run);
   case EFFECT_SCRIPT_SK_SEARCH:
+    /* wantsPick: RunStepBody strips EFFECT_STEP_PICK from plain.a1 before the switch. */
+    if (wantsPick)
+      return SearchPickedFromDeck(step, run, askPlayer);
     return SearchFromDeck(step, run);
   case EFFECT_SCRIPT_SK_SEND_FROM_DECK:
     return SendFromDeck(step, run, askPlayer);

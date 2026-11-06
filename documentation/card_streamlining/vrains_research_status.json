@@ -563,12 +563,13 @@
     },
     {
       "cardId": "EVIL_HERO_ADUSTED_GOLD",
-      "status": "DEFERRED",
+      "status": "CONVERTED",
       "verdict": "KEEP",
       "missing": "TRIG_HAND_ACTIVATE: no skeleton trigger activates a monster from the hand (monster IGNITION is field-only, and the discard-self cost is not a skeleton cost).",
       "suggested_text": "You can discard this card; add 1 Dark Fusion, or 1 card that specifically lists Dark Fusion in its text, from your Deck to your hand, except Evil HERO Adusted Gold. You can only use this effect of Evil HERO Adusted Gold once per turn.",
-      "batch": "INF9",
-      "inf9_reason": "Whole card DEFERRED (INF9): the search half (HAND_IGNITION SK_SEARCH with the 21-card mentions_or_named Dark Fusion filter) takes the FIRST match in Deck order, while the legacy prefers Dark Fusion, then Supreme King's Castle, then a name match, so the search is worse than the legacy. Halves are not split: the attack clause (self_controls_no_monster while kind, added in INF9) is not used by a row. Legacy kept: src_custom/activated_effects/evil_hero_adusted_gold.c."
+      "batch": "INF10",
+      "inf9_reason": "Whole card DEFERRED (INF9): the search half (HAND_IGNITION SK_SEARCH with the 21-card mentions_or_named Dark Fusion filter) takes the FIRST match in Deck order, while the legacy prefers Dark Fusion, then Supreme King's Castle, then a name match, so the search is worse than the legacy. Halves are not split: the attack clause (self_controls_no_monster while kind, added in INF9) is not used by a row. Legacy kept: src_custom/activated_effects/evil_hero_adusted_gold.c.",
+      "inf10_note": "Converted (INF10): HAND_IGNITION SK_SEARCH pick (human Deck menu; AI takes Dark Fusion first via prefer; canActivate gates the hand ignition to the player's turn, as the legacy hand path), RULE CANNOT_ATTACK while self_controls_no_monster (FUSION). Legacy src_custom/activated_effects/evil_hero_adusted_gold.c removed. Layouts 503 to 506."
     },
     {
       "cardId": "EVIL_HERO_DARKEST_KNIGHT",
@@ -1562,10 +1563,12 @@
     },
     {
       "cardId": "GRAVEKEEPERS_NOBLEMAN",
-      "status": "BLOCKED",
+      "status": "DEFERRED",
       "verdict": "KEEP",
       "missing": "SS_FACE_DOWN_DEFENSE: SK_SPECIAL_SUMMON has no position key; its only mode is face-up Attack, so the printed face-down Defense Position cannot be expressed.",
-      "suggested_text": "When this card you control is destroyed by battle with an opponent's attacking monster and sent to your Graveyard: You can Special Summon 1 Gravekeeper's monster from your Deck in face-down Defense Position, except Gravekeeper's Nobleman."
+      "suggested_text": "When this card you control is destroyed by battle with an opponent's attacking monster and sent to your Graveyard: You can Special Summon 1 Gravekeeper's monster from your Deck in face-down Defense Position, except Gravekeeper's Nobleman.",
+      "batch": "INF10",
+      "inf10_reason": "DEFERRED (INF10): the as_defender engine flag is built (ON_BATTLE_DESTROY event flag set in battle_damage_hooks.c, row bit 0x01). The defender-yes case was not reached in the emulator: the AI did not attack the Nobleman (face-up ATK 1000 and face-down Defense, turns 2 and 3; layouts 513 variants). The attacker-no-fire correction (layout 514) was not run. Legacy kept: src_custom/activated_effects/gravekeepers_nobleman.c."
     },
     {
       "cardId": "GRAVEKEEPERS_ORACLE",

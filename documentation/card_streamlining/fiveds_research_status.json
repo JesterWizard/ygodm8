@@ -335,10 +335,12 @@
     },
     {
       "cardId": "SNAKE_WHISTLE",
-      "status": "BLOCKED",
+      "status": "DEFERRED",
       "verdict": "ADD_EFFECT",
       "missing": "OWN_MONSTER_SENT_FILTER: TRAP_ON_CARD_SENT_TO_GY's event_filter has no 'you control' or 'destroyed' key, so it would also fire on the opponent's Reptiles and on tributes.",
-      "suggested_text": "Activate only when a Reptile-Type monster you control is destroyed. Special Summon 1 Level 4 or lower Reptile-Type monster from your Deck."
+      "suggested_text": "Activate only when a Reptile-Type monster you control is destroyed. Special Summon 1 Level 4 or lower Reptile-Type monster from your Deck.",
+      "batch": "INF10",
+      "inf10_reason": "DEFERRED (INF10): the approved text is an optional activation. The trap row cannot prompt here: the generator refuses optional on TRAP_ON_CARD_SENT_TO_GY, and a row built with it (layout 510) summoned Reptilianne Viper with no Activate prompt visible and with B pressed (the prompt was not observed). A mandatory row would drop the optional clause, so the card stays on the legacy (dead code: no trap dispatch, src_custom/trap_effects/snake_whistle.c)."
     },
     {
       "cardId": "STARDUST_DRAGON",

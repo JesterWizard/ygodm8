@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `711` effects
+- `710` effects
 
 ## Tally
 
@@ -289,7 +289,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `El Shaddoll Wendigo` | `src_custom/activated_effects/el_shaddoll_wendigo.c` |
 | `permanent_effects` | `El Shaddoll Winda` | `src_custom/permanent_effects/el_shaddoll_winda.c` |
 | `spell_effects` | `Evil Assault` | `src_custom/spell_effects/evil_assault.c` |
-| `activated_effects` | `Evil Hero Adusted Gold` | `src_custom/activated_effects/evil_hero_adusted_gold.c` |
 | `permanent_effects` | `Evil Hero Dark Gaia` | `src_custom/permanent_effects/evil_hero_dark_gaia.c` |
 | `activated_effects` | `Evil Hero Darkest Knight` | `src_custom/activated_effects/evil_hero_darkest_knight.c` |
 | `activated_effects` | `Evil Hero Dead End Prison` | `src_custom/activated_effects/evil_hero_dead_end_prison.c` |

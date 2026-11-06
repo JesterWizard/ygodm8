@@ -256,7 +256,7 @@ COUNTER_OPS = frozenset({"SK_ADD_COUNTER", "SK_REMOVE_COUNTER"})
 # SK_DISCARD (who SELF, or who OPP with picker) picks from the hand row; SK_TRIBUTE picks one of the controller's monsters.
 # SK_RETURN_TO_DECK (who OPP with picker, PG8) picks from the opponent's hand.
 PICK_OPS = frozenset({"SK_DESTROY", "SK_RETURN_TO_HAND", "SK_BANISH", "SK_STAGE", "SK_DISCARD", "SK_RETURN_TO_DECK", "SK_TRIBUTE", "SK_SPECIAL_SUMMON",
-                      "SK_CHANGE_POSITION", "SK_ATK_SCALE", "SK_ADD_FROM_GY"})
+                      "SK_CHANGE_POSITION", "SK_ATK_SCALE", "SK_ADD_FROM_GY", "SK_SEARCH"})
 # SK_DRAW "to_hand_size" (s0): the hand size the draw stops at (1..TO_HAND_SIZE_MAX).
 TO_HAND_SIZE_MAX = 20
 
@@ -430,7 +430,10 @@ SKELETON_SPECS = {
     # lock_name (true only; SK_SEARCH only): the card added to the hand cannot be activated, nor its effects, by the controller
     # for the rest of the turn (Sangan, Witch of the Black Forest). Encoded in a1 as EFFECT_STEP_LOCK_NAME (_skeleton_args);
     # read by SearchFromDeck (effect_skeleton_ops.c), which calls NameLock_Set (effect_name_lock.c).
-    "SK_SEARCH": {"keys": {"count", "filter", "lock_name"}, "required": {"count"}, "filter": True},
+    # INF10 (Evil HERO Adusted Gold): pick true = the controller chooses the card from a Deck menu (a cancel takes the first match,
+    # as SK_SEND_FROM_DECK); count must be 1. prefer (card id, only with pick): the card the AI takes when it is in the Deck, and the
+    # menu's first entry (the cursor starts on it). Encoded as EFFECT_STEP_PICK in a1 and the card id in s0 (see _search_pick_args).
+    "SK_SEARCH": {"keys": {"count", "filter", "lock_name", "pick", "prefer"}, "required": {"count"}, "filter": True},
     # pick (PG18, Salvage): the player picks count cards from the Graveyard menu, one after another (the AI takes the first
     # matches, newest first). exact (PG18): all-or-nothing: the gate needs count matches and count empty hand slots.
     "SK_ADD_FROM_GY": {"keys": {"count", "filter", "pick", "exact"}, "required": {"count"}, "filter": True},
@@ -1007,7 +1010,7 @@ TRIGGER_ONLY_KEYS = frozenset({"trigger", "opt", "optional", "show_text", "stays
                                "tributes", "tributed_filter", "copy", "tributes_min", "summon_from",
                                "turn", "battle_position", "self_attacked", "self_defense", "opp_not_destroyed",
                                "opp_atk_lt_self_def", "flip_summon", "decider", "normal_draw", "to_opp_gy",
-                               "steps_per_copy_unused_marker"})
+                               "own_gy", "as_defender", "steps_per_copy_unused_marker"})
 
 # "summon_mode" (ON_SUMMON and ON_OPP_SUMMON only): the row fires only for a summon of that mode. Each value is an
 # EFFECT_SUMMON_* bit (include/effect_events.h); ev.flags holds the bits of the summon. A row with no key fires for any summon.
@@ -3674,6 +3677,25 @@ def _return_graveyard_check(step: dict, where: str) -> None:
             raise SystemExit(f"{where}: a Graveyard return takes no {key}")
 
 
+def _search_pick_args(step: dict, a1: str, where: str) -> tuple[str, str]:
+    """INF10: (a1, s0) for an SK_SEARCH with pick and/or prefer. pick is one card from a Deck menu (count 1); prefer is a card id
+    the AI takes first and the menu lists first. prefer needs pick, since the AI-only choice is the search's own first match."""
+    if "pick" in step and step["pick"] is not True:
+        raise SystemExit(f"{where}: pick must be true, got {step['pick']!r}")
+    if step.get("count") != 1:
+        raise SystemExit(f"{where}: SK_SEARCH pick needs count 1, got {step.get('count')!r}")
+    s0 = "0"
+    if "prefer" in step:
+        if step.get("pick") is not True:
+            raise SystemExit(f"{where}: prefer needs pick true")
+        prefer = step["prefer"]
+        if prefer not in load_card_ids():
+            raise SystemExit(f"{where}: unknown prefer card id {prefer!r}")
+        s0 = prefer
+    # The EFFECT_STEP_PICK bit itself is OR-ed in by the generic pick path (_pick_a1, PICK_OPS).
+    return a1, s0
+
+
 def _skeleton_args(step: dict, card_id: str, filters: FilterTable,
                    trigger: Optional[str] = None) -> tuple[str, str, str, str, str]:
     """(a0, a1, a2, s0, filter index) for an SK_ step; enforces the per-op key table."""
@@ -3787,6 +3809,8 @@ def _skeleton_args(step: dict, card_id: str, filters: FilterTable,
         if not (isinstance(step.get("count"), int) and not isinstance(step.get("count"), bool) and step["count"] == 1):
             raise SystemExit(f"{where}: lock_name needs count 1, got {step.get('count')!r}")
         a1 = "EFFECT_STEP_LOCK_NAME"
+    if op == "SK_SEARCH" and ("pick" in step or "prefer" in step):
+        a1, s0 = _search_pick_args(step, a1, where)
     if op == "SK_ATK_SCALE":
         a1 = _atk_factor(step, where)
     if op == "SK_CHANGE_POSITION":
@@ -4449,6 +4473,44 @@ def _summon_from_bits(s: dict) -> int:
     return SUMMON_FROM_BITS[s["summon_from"]] if "summon_from" in s else 0
 
 
+# INF10 (TRAP_ON_CARD_SENT_TO_GY): "own_gy": true reads the copies of the sent card's own controller (not the opponent's, not either
+# side); "cause": "DESTROYED" takes only a destruction (EFFECT_EVENT_SENT_BY_DESTROY: Duel_DestroyZone or a battle destroy), not a
+# tribute, a discard or a cost. Both are summonMode bits (EFFECT_EVENT_SENT_TRAP_OWN_GY_ROW 0x80, _TRAP_DESTROYED_ROW 0x08).
+TRAP_CAUSE_DESTROYED = "DESTROYED"
+TRAP_OWN_GY_ROW_BIT = 0x80
+TRAP_DESTROYED_ROW_BIT = 0x08
+
+
+def _trap_sent_to_gy_check(s: dict, trigger: str, where: str) -> None:
+    if trigger != "TRAP_ON_CARD_SENT_TO_GY":
+        raise SystemExit(f"{where}: own_gy and cause (DESTROYED) are for TRAP_ON_CARD_SENT_TO_GY only, not {trigger}")
+    if "from" in s:
+        raise SystemExit(f"{where}: from is refused on TRAP_ON_CARD_SENT_TO_GY (the card's zone is the field for every send)")
+    if "own_gy" in s and (s["own_gy"] is not True or "to_opp_gy" in s):
+        raise SystemExit(f"{where}: own_gy takes true, and is exclusive with to_opp_gy")
+    if "cause" in s and s["cause"] != TRAP_CAUSE_DESTROYED:
+        raise SystemExit(f"{where}: cause on TRAP_ON_CARD_SENT_TO_GY takes {TRAP_CAUSE_DESTROYED!r} only, got {s['cause']!r}")
+
+
+# INF10 (ON_BATTLE_DESTROYED): "as_defender": true runs the row only when the destroyed monster was the defender (summonMode bit
+# EFFECT_EVENT_ROW_AS_DEFENDER 0x01; the event flag is set by battle_damage_hooks.c). Gravekeeper's Nobleman.
+AS_DEFENDER_ROW_BIT = 0x01
+
+
+def _as_defender_check(s: dict, trigger: str, where: str) -> None:
+    if trigger != "ON_BATTLE_DESTROYED" or s["as_defender"] is not True:
+        raise SystemExit(f"{where}: as_defender takes true, on ON_BATTLE_DESTROYED only, got {s['as_defender']!r} on {trigger}")
+
+
+def _trap_sent_to_gy_mode(s: dict) -> int:
+    mode = 0
+    if s.get("own_gy") is True:
+        mode |= TRAP_OWN_GY_ROW_BIT
+    if s.get("cause") == TRAP_CAUSE_DESTROYED:
+        mode |= TRAP_DESTROYED_ROW_BIT
+    return mode
+
+
 def _sent_to_gy_mode(s: dict, where: str) -> int:
     """The summonMode byte of an ON_SENT_TO_GY row: from bits | cause bits (0 for a row with neither key)."""
     mode = 0
@@ -4573,7 +4635,11 @@ def _expand_trigger_entry(s: dict, where: str) -> dict:
         # PG30 (Coffin Seller): the send went to the Graveyard of the duelist the copy's controller opposes (the monster's owner).
         if trigger != "TRAP_ON_CARD_SENT_TO_GY" or s["to_opp_gy"] is not True:
             raise SystemExit(f"{where}: to_opp_gy takes true, on TRAP_ON_CARD_SENT_TO_GY only, got {s['to_opp_gy']!r} on {trigger}")
-    if SENT_TO_GY_KEYS & set(s):
+    if "as_defender" in s:
+        _as_defender_check(s, trigger, where)
+    if "own_gy" in s or ("cause" in s and trigger == "TRAP_ON_CARD_SENT_TO_GY"):
+        _trap_sent_to_gy_check(s, trigger, where)
+    elif SENT_TO_GY_KEYS & set(s):
         if trigger not in SENT_TO_GY_TRIGGERS:
             raise SystemExit(f"{where}: from / cause are only for {SENT_TO_GY_TRIGGER} (and ON_ANY_SENT_TO_GY), not {trigger}")
         _sent_to_gy_mode(s, where)
@@ -4775,6 +4841,8 @@ def _expand_trigger_entry(s: dict, where: str) -> dict:
                          if "summon_mode" in s
                          else _sent_to_gy_mode(s, where) if trigger in SENT_TO_GY_TRIGGERS
                          else _battled_row_bits(s, trigger) if trigger == "ON_BATTLED"
+                         else _trap_sent_to_gy_mode(s) if trigger == "TRAP_ON_CARD_SENT_TO_GY" and ("own_gy" in s or "cause" in s)
+                         else AS_DEFENDER_ROW_BIT if s.get("as_defender") is True
                          else TO_OPP_GY_ROW_BIT if s.get("to_opp_gy") else
                          FLIP_SUMMON_ROW_BIT if s.get("flip_summon") else
                          BATTLE_POSITION_ROW_BIT if BATTLE_POSITION_KEY in s else 0),

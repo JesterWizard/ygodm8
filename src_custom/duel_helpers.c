@@ -811,7 +811,7 @@ enum DuelActionResult Duel_DestroyZone(struct DuelCard *zone, u8 graveyardDuelis
 
   MarkElementalHeroCoreDestroyedFromField(zone);
   MarkTheSupremacySunDestroyedFromField(zone);
-  EffectEvent_SetSentToGyCause(EFFECT_EVENT_SENT_BY_EFFECT);
+  EffectEvent_SetSentToGyCause(EFFECT_EVENT_SENT_BY_EFFECT | EFFECT_EVENT_SENT_BY_DESTROY);
   ClearZoneAndSendMonToGraveyard(zone, graveyardDuelist);
   EffectEvent_SetSentToGyCause(0);
   MaybeUpdateGfx(updateGfx);

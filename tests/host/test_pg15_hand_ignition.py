@@ -127,7 +127,8 @@ class GeneratedTableTests(unittest.TestCase):
         # PG30: Charm of Shabti is a HAND_IGNITION entry too (its hand discard and timed grant).
         # E1 adds Hecatrice and Gravekeeper's Commandant (HAND_IGNITION rows).
         self.assertEqual(re.findall(r"\{ (\w+) \}", match.group(1)),
-                         ["ELEMENTAL_HERO_CAPTAIN_GOLD", "HECATRICE", CARD, "CHARM_OF_SHABTI", "GRAVEKEEPERS_COMMANDANT"])  # INF9 adds Captain Gold (HAND_IGNITION search)
+                         ["ELEMENTAL_HERO_CAPTAIN_GOLD", "HECATRICE", "EVIL_HERO_ADUSTED_GOLD", CARD, "CHARM_OF_SHABTI",
+                          "GRAVEKEEPERS_COMMANDANT"])  # INF9 adds Captain Gold (HAND_IGNITION search); INF10 adds Adusted Gold
         self.assertRegex(registry, r"#define EFFECT_HAND_IGNITION_ROW_COUNT \d+")
 
     def test_registry_row_uses_the_hand_ignition_code_and_the_gate(self):

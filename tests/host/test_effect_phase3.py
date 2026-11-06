@@ -56,7 +56,8 @@ class TestEffectPhase3(unittest.TestCase):
         self.assertIn("EffectEvent_EmitLpChange(fixedDuelist", read("src_custom/code_803F02C_hooks.c"))
 
         battle = read("src_custom/battle_damage_hooks.c")
-        self.assertIn("EFFECT_EVENT_ON_BATTLE_DESTROY", battle)
+        # INF10: the battle destroy emit goes through EffectEvent_EmitBattleDestroyed (flag: destroyed as the defender).
+        self.assertIn("EffectEvent_EmitBattleDestroyed(zone->id, zone,", battle)
 
         turn = read("src_custom/turn_effect_hooks.c")
         self.assertIn("EffectEvent_OnTurnBoundary", turn)

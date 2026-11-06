@@ -95,10 +95,21 @@ enum EffectEventId {
 #define EFFECT_EVENT_SENT_FROM_DECK  0x04
 #define EFFECT_EVENT_SENT_BY_BATTLE  0x10
 #define EFFECT_EVENT_SENT_BY_EFFECT  0x20
+/* INF10: a destruction (Duel_DestroyZone, or a battle destroy as well as EFFECT_EVENT_SENT_BY_BATTLE). Set with the cause bits by the
+ * destroying sender only: a tribute, a discard or a cost is BY_EFFECT alone, so it does not carry this bit. */
+#define EFFECT_EVENT_SENT_BY_DESTROY 0x08
 #define EFFECT_EVENT_SENT_FROM_MASK  0x07
 /* PG30: summonMode bit of a TRAP_ON_CARD_SENT_TO_GY row with "to_opp_gy": true (the send went to the GY of the copy's opponent). */
 #define EFFECT_EVENT_SENT_TO_OPP_GY_ROW 0x40
-#define EFFECT_EVENT_SENT_BY_MASK    0x30
+/* INF10: summonMode bits of a TRAP_ON_CARD_SENT_TO_GY row. OWN_GY (own_gy true): the sent card was the copy's controller's own card
+ * (the copies are read on that duelist's backrow). DESTROYED (cause "DESTROYED"): the send carries EFFECT_EVENT_SENT_BY_DESTROY. */
+#define EFFECT_EVENT_SENT_TRAP_OWN_GY_ROW      0x80
+#define EFFECT_EVENT_SENT_TRAP_DESTROYED_ROW   0x08
+#define EFFECT_EVENT_SENT_BY_MASK    0x38
+/* INF10: EFFECT_EVENT_ON_BATTLE_DESTROY flag: the destroyed monster was the defender (the other side's monster attacked it). Set by
+ * battle_damage_hooks.c. A row's "as_defender" (ON_BATTLE_DESTROYED) is summonMode bit EFFECT_EVENT_ROW_AS_DEFENDER. */
+#define EFFECT_EVENT_BATTLE_DESTROYED_AS_DEFENDER 0x04
+#define EFFECT_EVENT_ROW_AS_DEFENDER              0x01
 /* EFFECT_EVENT_ON_LP_LOSS / ON_LP_GAIN flags: the change was an effect's (a card effect's damage or gain, or a cost paid
  * through Duel_ChangeLp), not battle damage. Set for the loss of an effect damage action (ids 8 and 9). */
 #define EFFECT_EVENT_LP_EFFECT 0x01
@@ -128,6 +139,8 @@ typedef void (*EffectEventHandler)(const struct EffectEvent *ev);
 void EffectEvent_Subscribe(u8 eventId, EffectEventHandler handler);
 void EffectEvent_Emit(const struct EffectEvent *ev);
 void EffectEvent_EmitSimple(u8 eventId, u16 cardId, struct DuelCard *zone);
+/* INF10: EFFECT_EVENT_ON_BATTLE_DESTROY with EFFECT_EVENT_BATTLE_DESTROYED_AS_DEFENDER when asDefender is TRUE (battle_damage_hooks.c). */
+void EffectEvent_EmitBattleDestroyed(u16 cardId, struct DuelCard *zone, u8 asDefender);
 /* ON_SUMMON with the summon mode in ev.flags: EFFECT_SUMMON_* bits, OR'd. The mode is read by
  * EffectCond_SkelSelfSummoned and EffectCond_SkelOppSummon (summon_mode in the manifest). */
 #define EFFECT_SUMMON_NORMAL  0x01 /* a Normal Summon, Tribute Summons included */

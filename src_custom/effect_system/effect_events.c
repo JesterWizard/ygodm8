@@ -211,6 +211,12 @@ void EffectEvent_EmitSimple(u8 eventId, u16 cardId, struct DuelCard *zone)
   EmitWithFlags(eventId, cardId, zone, 0);
 }
 
+void EffectEvent_EmitBattleDestroyed(u16 cardId, struct DuelCard *zone, u8 asDefender)
+{
+  EmitWithFlags(EFFECT_EVENT_ON_BATTLE_DESTROY, cardId, zone,
+                asDefender ? EFFECT_EVENT_BATTLE_DESTROYED_AS_DEFENDER : 0);
+}
+
 void EffectEvent_EmitSummon(u16 cardId, struct DuelCard *zone, u8 modeBits)
 {
   /* PG24: a face-up summon marks the monster (Yata-Garasu's SUMMONED_OR_FLIPPED_THIS_TURN). A Set is not marked. */

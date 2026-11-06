@@ -134,7 +134,7 @@ class Part2CSide(unittest.TestCase):
         for name in ("EFFECT_EVENT_SENT_FROM_FIELD 0x01", "EFFECT_EVENT_SENT_FROM_HAND  0x02",
                      "EFFECT_EVENT_SENT_FROM_DECK  0x04", "EFFECT_EVENT_SENT_BY_BATTLE  0x10",
                      "EFFECT_EVENT_SENT_BY_EFFECT  0x20", "EFFECT_EVENT_SENT_FROM_MASK  0x07",
-                     "EFFECT_EVENT_SENT_BY_MASK    0x30"):
+                     "EFFECT_EVENT_SENT_BY_MASK    0x38"):
             self.assertIn(name, h)
         for proto in ("void EffectEvent_EmitSentToGraveyardId(u16 cardId, u8 fixedDuelist, u8 flags);",
                       "void EffectEvent_SetSentToGyCause(u8 causeFlags);",
@@ -174,16 +174,18 @@ class Part2CSide(unittest.TestCase):
     def test_senders_set_the_cause_around_their_clear(self):
         d = _read(DUEL_HELPERS_C)
         destroy = d.split("enum DuelActionResult Duel_DestroyZone", 1)[1].split("void Duel_DestroyMaskedMonstersInFixedRow", 1)[0]
-        self.assertIn("EffectEvent_SetSentToGyCause(EFFECT_EVENT_SENT_BY_EFFECT);\n  ClearZoneAndSendMonToGraveyard(zone, graveyardDuelist);\n"
+        # INF10: a destroy also carries EFFECT_EVENT_SENT_BY_DESTROY (the trap "cause": "DESTROYED" bit).
+        self.assertIn("EffectEvent_SetSentToGyCause(EFFECT_EVENT_SENT_BY_EFFECT | EFFECT_EVENT_SENT_BY_DESTROY);\n"
+                      "  ClearZoneAndSendMonToGraveyard(zone, graveyardDuelist);\n"
                       "  EffectEvent_SetSentToGyCause(0);", destroy)
         skel = _read(SKELETON_OPS_C)
         self.assertIn("EffectEvent_SetSentToGyCause(EFFECT_EVENT_SENT_BY_EFFECT);\n  ClearZoneAndSendMonToGraveyard(zone, turnDuelist);",
                       skel)
         battle = _read(BATTLE_C)
-        self.assertIn("EffectEvent_SetSentToGyCause(EFFECT_EVENT_SENT_BY_BATTLE);\n      ClearZoneAndSendMonToGraveyard2(zone, 0);",
-                      battle)
-        self.assertIn("EffectEvent_SetSentToGyCause(EFFECT_EVENT_SENT_BY_BATTLE);\n      ClearZoneAndSendMonToGraveyard2(zone, 1);",
-                      battle)
+        self.assertIn("EffectEvent_SetSentToGyCause(EFFECT_EVENT_SENT_BY_BATTLE | EFFECT_EVENT_SENT_BY_DESTROY);\n"
+                      "      ClearZoneAndSendMonToGraveyard2(zone, 0);", battle)
+        self.assertIn("EffectEvent_SetSentToGyCause(EFFECT_EVENT_SENT_BY_BATTLE | EFFECT_EVENT_SENT_BY_DESTROY);\n"
+                      "      ClearZoneAndSendMonToGraveyard2(zone, 1);", battle)
         discards = d.count("EffectEvent_SetSentToGyCause(EFFECT_EVENT_SENT_BY_EFFECT);")
         self.assertGreaterEqual(discards, 6)  # the destroy-all and discard helpers, besides Duel_DestroyZone
 

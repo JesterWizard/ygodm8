@@ -205,7 +205,6 @@ u8 TrySpecialSummonRavielLordOfPhantasmsFromHand(u8);
 u8 TrySpecialSummonTurboBoosterFromHand(u8);
 u8 TrySpecialSummonGreenBaboonFromHand(u8);
 u8 TrySpecialSummonBeastMachineKingBarbarosUrFromHand(u8);
-u8 TryActivateEvilHeroAdustedGoldFromHand(u8);
 u8 TryActivateMagiciansRobeFromHand(u8);
 u8 TryActivateGravekeepersWatcherFromHand(u8);
 u8 TrySpecialSummonReptilianneVaskiiFromHand(u8);
@@ -519,11 +518,6 @@ void sub_80441D0__Replacement(void)
         TryActivatingPermanentEffects();
       } else if (handCardId == DESTINY_HERO_BLADE_MASTER
           && TryActivateDESTINY_HERO_BLADE_MASTERFromHand(gDuelCursor.currentX)) {
-        PlayMusic(SFX_PLACE_CARD);
-        UpdateDuelGfxExceptField();
-        TryActivatingPermanentEffects();
-      } else if (handCardId == EVIL_HERO_ADUSTED_GOLD
-          && TryActivateEvilHeroAdustedGoldFromHand(gDuelCursor.currentX)) {
         PlayMusic(SFX_PLACE_CARD);
         UpdateDuelGfxExceptField();
         TryActivatingPermanentEffects();

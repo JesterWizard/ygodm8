@@ -320,6 +320,13 @@ static void EmitBattleDamageFor(u8 damagedDuelist)
     EffectEvent_EmitBattleDamage(damagedDuelist, loss, dealer->id, dealer, flags);
 }
 
+/* INF10: TRUE when the player made the attack of the battle in progress (the battle action ids 1, 2 and 4, as in the battle code
+ * above). The other ids (5, 6) are the opponent's attacks. */
+static u8 BattleActionIsPlayerAttack(void)
+{
+  return sActionData.id == 1 || sActionData.id == 2 || sActionData.id == 4;
+}
+
 /* ON_BATTLE_DESTROYS for the monster that survived a battle which destroyed the other one. The loser's card id and
  * fixed duelist go in the event (the loser is cleared from the field before the event, so the id is read first). */
 static void EmitBattleDestroysFor(u8 winnerDuelist, struct DuelCard *winner, u16 loserCardId, u8 loserDuelist,
@@ -605,9 +612,10 @@ void CheckGraveyardAndLoserFlags__Replacement(void) {
       MarkElementalHeroFlashBattleDestruction(zone->id);
       MarkElementalHeroCoreDestroyedFromField(zone);
       MarkTheSupremacySunDestroyedFromField(zone);
-      EffectEvent_EmitSimple(EFFECT_EVENT_ON_BATTLE_DESTROY, zone->id, zone);
+      /* INF10: the player's monster is the defender when the opponent attacked (battle action ids 5, 6). */
+      EffectEvent_EmitBattleDestroyed(zone->id, zone, !BattleActionIsPlayerAttack());
       EffectEvent_EmitSimple(EFFECT_EVENT_ON_LEAVE_FIELD, zone->id, zone);
-      EffectEvent_SetSentToGyCause(EFFECT_EVENT_SENT_BY_BATTLE);
+      EffectEvent_SetSentToGyCause(EFFECT_EVENT_SENT_BY_BATTLE | EFFECT_EVENT_SENT_BY_DESTROY);
       ClearZoneAndSendMonToGraveyard2(zone, 0);
       EffectEvent_SetSentToGyCause(0);
       if ((sActionData.flags & 2) == 0)
@@ -631,9 +639,10 @@ void CheckGraveyardAndLoserFlags__Replacement(void) {
       MarkElementalHeroFlashBattleDestruction(zone->id);
       MarkElementalHeroCoreDestroyedFromField(zone);
       MarkTheSupremacySunDestroyedFromField(zone);
-      EffectEvent_EmitSimple(EFFECT_EVENT_ON_BATTLE_DESTROY, zone->id, zone);
+      /* INF10: the opponent's monster is the defender when the player attacked (battle action ids 1, 2, 4). */
+      EffectEvent_EmitBattleDestroyed(zone->id, zone, BattleActionIsPlayerAttack());
       EffectEvent_EmitSimple(EFFECT_EVENT_ON_LEAVE_FIELD, zone->id, zone);
-      EffectEvent_SetSentToGyCause(EFFECT_EVENT_SENT_BY_BATTLE);
+      EffectEvent_SetSentToGyCause(EFFECT_EVENT_SENT_BY_BATTLE | EFFECT_EVENT_SENT_BY_DESTROY);
       ClearZoneAndSendMonToGraveyard2(zone, 1);
       EffectEvent_SetSentToGyCause(0);
       if ((sActionData.flags & 1) == 0)

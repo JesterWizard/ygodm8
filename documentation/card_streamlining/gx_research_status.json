@@ -712,10 +712,12 @@
     },
     {
       "cardId": "BACKFIRE",
-      "status": "BLOCKED",
+      "status": "DEFERRED",
       "verdict": "KEEP",
       "missing": "TRAP_OWN_SENT_TO_GY: TRAP_ON_CARD_SENT_TO_GY has no key tying the sent card to the trap controller's own side (event_filter has card_kind only), so a copy would also react to the opponent's FIRE monsters.",
-      "suggested_text": "If a face-up FIRE monster(s) you control is destroyed and sent to the GY: Inflict 500 damage to your opponent."
+      "suggested_text": "If a face-up FIRE monster(s) you control is destroyed and sent to the GY: Inflict 500 damage to your opponent.",
+      "batch": "INF10",
+      "inf10_reason": "DEFERRED (INF10): the engine block (own_gy, cause DESTROYED: summonMode bits 0x80 / 0x08; EFFECT_EVENT_SENT_BY_DESTROY set by Duel_DestroyZone and battle destroys) works in the emulator for a battle destroy (layout 507: AI LP 8000 to 7500) and for the AI's FIRE monster (layout 509: no burn). The tribute control (layout 508) could not be driven: the tribute selection did not open with the keys tried. Legacy kept: src_custom/trap_effects/backfire.c. Also: Dark Hole / mass destroy does not set the cause (no event), same as the legacy (no ON_DESTROY)."
     },
     {
       "cardId": "HAMON_LORD_OF_STRIKING_THUNDER",

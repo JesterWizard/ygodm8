@@ -101,6 +101,14 @@ u8 EffectCond_SkelSelfEvent(struct EffectCtx *ctx)
     return FALSE;
   if (ctx->event->zone == NULL || ctx->event->zone->id != owner)
     return FALSE;
+  /* INF10 ("as_defender", Gravekeeper's Nobleman): the battle destroyed the owner as the defender (the opponent attacked it). */
+  if (ctx->event->type == EFFECT_EVENT_ON_BATTLE_DESTROY) {
+    const struct EffectScript *script = EffectScript_GetByIndex(ctx->effect->scriptIndex);
+
+    if (script != NULL && (script->summonMode & EFFECT_EVENT_ROW_AS_DEFENDER)
+        && (ctx->event->flags & EFFECT_EVENT_BATTLE_DESTROYED_AS_DEFENDER) == 0)
+      return FALSE;
+  }
   return SkelTargetGate(ctx);
 }
 
@@ -914,7 +922,15 @@ u8 EffectCond_SkelTrapCardSentToGy(struct EffectCtx *ctx)
   script = EffectScript_GetByIndex(ctx->effect->scriptIndex);
   if (script == NULL || !EffectFilter_MatchCardOwnedBy(script->eventFilter, ev->cardId, ev->zone, ctx->effect->cardId))
     return FALSE;
-  if (script->summonMode & EFFECT_EVENT_SENT_TO_OPP_GY_ROW) {
+  /* INF10 (Snake Whistle, Backfire): "cause": "DESTROYED" takes a destruction only (Duel_DestroyZone, a battle destroy), not a
+   * tribute, a discard or a cost. */
+  if ((script->summonMode & EFFECT_EVENT_SENT_TRAP_DESTROYED_ROW) && (ev->flags & EFFECT_EVENT_SENT_BY_DESTROY) == 0)
+    return FALSE;
+  if (script->summonMode & EFFECT_EVENT_SENT_TRAP_OWN_GY_ROW) {
+    /* INF10 ("own_gy"): the copies of the sent card's own controller. A FACE_UP row (Backfire) reads only a face-up copy. */
+    zone = TrapEventCopy(ctx->effect->cardId, ev->controller, ctx->copyIndex,
+                         (ctx->effect->flags & EFFECT_FLAG_FACE_UP_COPY_ONLY) != 0);
+  } else if (script->summonMode & EFFECT_EVENT_SENT_TO_OPP_GY_ROW) {
     /* PG30 (Coffin Seller, "to_opp_gy"): the send went to the Graveyard of the duelist the copy opposes. Only that backrow holds
      * the copies that count, so the copy index is taken on it alone. */
     zone = TrapEventCopy(ctx->effect->cardId, OtherFixedDuelist(ev->controller), ctx->copyIndex, FALSE);

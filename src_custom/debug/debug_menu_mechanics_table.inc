@@ -1089,3 +1089,29 @@
   MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF9MorayCtl, DUELIST_TRISTAN_092,
                            sShot_Title_INF9MorayCtl, NULL, NULL, CARD_NONE)
 /* INF9 END */
+/* INF10 BEGIN (layouts 503+) */
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF10AdustedSearchYes, DUELIST_TRISTAN_092,
+                           sShot_Title_INF10AdustedSearchYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF10AdustedSearchCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_INF10AdustedSearchCtl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF10AdustedAtkNoFusion, DUELIST_TRISTAN_092,
+                           sShot_Title_INF10AdustedAtkNoFusion, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF10AdustedAtkFusion, DUELIST_TRISTAN_092,
+                           sShot_Title_INF10AdustedAtkFusion, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF10BackfireBattleYes, DUELIST_TRISTAN_092,
+                           sShot_Title_INF10BackfireBattleYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF10BackfireTributeCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_INF10BackfireTributeCtl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF10BackfireAiFireCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_INF10BackfireAiFireCtl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF10SnakeWhistleYes, DUELIST_TRISTAN_092,
+                           sShot_Title_INF10SnakeWhistleYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF10SnakeWhistleAiCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_INF10SnakeWhistleAiCtl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF10SnakeWhistleTributeCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_INF10SnakeWhistleTributeCtl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF10NobleDefenderYes, DUELIST_TRISTAN_092,
+                           sShot_Title_INF10NobleDefenderYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF10NobleAttackerCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_INF10NobleAttackerCtl, NULL, NULL, CARD_NONE)
+/* INF10 END */

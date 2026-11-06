@@ -210,8 +210,6 @@ unsigned char CanActivateEL_SHADDOLL_MESHAHRAIL(void);
 void ActivateEL_SHADDOLL_MESHAHRAILEffect(void);
 unsigned char CanActivateEL_SHADDOLL_WENDIGO(void);
 void ActivateEL_SHADDOLL_WENDIGOEffect(void);
-unsigned char CanActivateEVIL_HERO_ADUSTED_GOLD(void);
-void ActivateEVIL_HERO_ADUSTED_GOLDEffect(void);
 unsigned char CanActivateEVIL_HERO_DARKEST_KNIGHT(void);
 void ActivateEVIL_HERO_DARKEST_KNIGHTEffect(void);
 unsigned char CanActivateEVIL_HERO_DEAD_END_PRISON(void);
@@ -1644,10 +1642,6 @@ FAILED:
   }
   if (gMonEffect.id == EL_SHADDOLL_WENDIGO) {
     ActivateEL_SHADDOLL_WENDIGOEffect();
-    return;
-  }
-  if (gMonEffect.id == EVIL_HERO_ADUSTED_GOLD) {
-    ActivateEVIL_HERO_ADUSTED_GOLDEffect();
     return;
   }
   if (gMonEffect.id == EVIL_HERO_DARKEST_KNIGHT) {

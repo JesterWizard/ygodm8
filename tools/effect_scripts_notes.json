@@ -3350,6 +3350,16 @@
         "entry": "ACTIVATE",
         "note": "INF9: approved text (popup_1). SK_RETURN_TO_DECK zone HAND, who SELF, count 2, exact, pick, filter AQUA monsters (WATER), then SK_DRAW 3. The gate needs two WATER monsters in hand. The legacy spell_effects/moray_of_greed.c removed. Proof: layouts 501 (two returned, three drawn, Moray in the Graveyard) and 502 (control, refused)."
       }
+    ],
+    "EVIL_HERO_ADUSTED_GOLD": [
+      {
+        "entry": "HAND_IGNITION",
+        "note": "INF10: approved text (popup_1). Discard, then SK_SEARCH pick (count 1): the human chooses from a Deck menu (a cancel takes the first match, as SK_SEND_FROM_DECK); the AI takes Dark Fusion first (\"prefer\"), else the first match in Deck order. canActivate CanActivateEVIL_HERO_ADUSTED_GOLD: the player's turn only (the legacy hand path was player-only; the AI never used it). Differences: once per turn (text; the legacy had none); the menu's cursor starts on the first sorted card (DeckMenuSort), not on Dark Fusion. Legacy activated_effects/evil_hero_adusted_gold.c removed. Proof: layouts 503 (Dark Fusion to hand, Adusted Gold to the Graveyard) and 504 (control: no Dark Fusion, nothing happens)."
+      },
+      {
+        "entry": "RULE",
+        "note": "INF10: approved clause \"cannot attack unless you control a Fusion Monster\": CANNOT_ATTACK while self_controls_no_monster (FUSION; face-down Fusions count). Proof: layouts 505 (no Fusion: the attack does not hit; AI LP 8000) and 506 (Flame Swordsman on the field: AI LP 5900)."
+      }
     ]
   }
 }

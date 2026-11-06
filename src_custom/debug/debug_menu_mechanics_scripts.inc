@@ -655,3 +655,17 @@ static const u8 sShot_Title_INF9CyberneticCtl[] APPEND_RODATA = "INF9 Cybernetic
 static const u8 sShot_Title_INF9MorayYes[] APPEND_RODATA = "INF9 Moray of Greed (layout 501)";
 static const u8 sShot_Title_INF9MorayCtl[] APPEND_RODATA = "INF9 Moray of Greed control (layout 502)";
 /* INF9 END */
+/* INF10 BEGIN (layouts 503+) */
+static const u8 sShot_Title_INF10AdustedSearchYes[] APPEND_RODATA = "INF10 Adusted Gold search (layout 503)";
+static const u8 sShot_Title_INF10AdustedSearchCtl[] APPEND_RODATA = "INF10 Adusted Gold search control (layout 504)";
+static const u8 sShot_Title_INF10AdustedAtkNoFusion[] APPEND_RODATA = "INF10 Adusted Gold attack, no Fusion (layout 505)";
+static const u8 sShot_Title_INF10AdustedAtkFusion[] APPEND_RODATA = "INF10 Adusted Gold attack, with Fusion (layout 506)";
+static const u8 sShot_Title_INF10BackfireBattleYes[] APPEND_RODATA = "INF10 Backfire, battle destroy (layout 507)";
+static const u8 sShot_Title_INF10BackfireTributeCtl[] APPEND_RODATA = "INF10 Backfire tribute control (layout 508)";
+static const u8 sShot_Title_INF10BackfireAiFireCtl[] APPEND_RODATA = "INF10 Backfire AI FIRE control (layout 509)";
+static const u8 sShot_Title_INF10SnakeWhistleYes[] APPEND_RODATA = "INF10 Snake Whistle (layout 510)";
+static const u8 sShot_Title_INF10SnakeWhistleAiCtl[] APPEND_RODATA = "INF10 Snake Whistle AI Reptile control (layout 511)";
+static const u8 sShot_Title_INF10SnakeWhistleTributeCtl[] APPEND_RODATA = "INF10 Snake Whistle tribute control (layout 512)";
+static const u8 sShot_Title_INF10NobleDefenderYes[] APPEND_RODATA = "INF10 Gravekeeper's Nobleman defender (layout 513)";
+static const u8 sShot_Title_INF10NobleAttackerCtl[] APPEND_RODATA = "INF10 Gravekeeper's Nobleman attacker (layout 514)";
+/* INF10 END */

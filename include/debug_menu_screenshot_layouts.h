@@ -595,3 +595,17 @@ extern const struct TimedDuelLayout sScreenshotLayout_INF9CyberneticCtl;
 extern const struct TimedDuelLayout sScreenshotLayout_INF9MorayYes;
 extern const struct TimedDuelLayout sScreenshotLayout_INF9MorayCtl;
 /* INF9 END */
+/* INF10 BEGIN (layouts 503+) */
+extern const struct TimedDuelLayout sScreenshotLayout_INF10AdustedSearchYes;
+extern const struct TimedDuelLayout sScreenshotLayout_INF10AdustedSearchCtl;
+extern const struct TimedDuelLayout sScreenshotLayout_INF10AdustedAtkNoFusion;
+extern const struct TimedDuelLayout sScreenshotLayout_INF10AdustedAtkFusion;
+extern const struct TimedDuelLayout sScreenshotLayout_INF10BackfireBattleYes;
+extern const struct TimedDuelLayout sScreenshotLayout_INF10BackfireTributeCtl;
+extern const struct TimedDuelLayout sScreenshotLayout_INF10BackfireAiFireCtl;
+extern const struct TimedDuelLayout sScreenshotLayout_INF10SnakeWhistleYes;
+extern const struct TimedDuelLayout sScreenshotLayout_INF10SnakeWhistleAiCtl;
+extern const struct TimedDuelLayout sScreenshotLayout_INF10SnakeWhistleTributeCtl;
+extern const struct TimedDuelLayout sScreenshotLayout_INF10NobleDefenderYes;
+extern const struct TimedDuelLayout sScreenshotLayout_INF10NobleAttackerCtl;
+/* INF10 END */

@@ -163,7 +163,6 @@ class TestEffectSkeletonOps(unittest.TestCase):
     def test_generator_rejects_bad_pick_steps(self):
         bad = [
             {"op": "SK_DRAW", "who": "SELF", "count": 1, "pick": True},
-            {"op": "SK_SEARCH", "count": 1, "pick": True},
             # PG25: a hand pick is allowed (Tribute Doll); a Deck pick is allowed too from INF3 (a Graveyard pick as well); BANISHED is refused.
             {"op": "SK_SPECIAL_SUMMON", "from": "BANISHED", "count": 1, "pick": True},
             {"op": "SK_STAGE_PER_COUNT", "who": "SELF", "zone": "GRAVEYARD", "amount": 1,
