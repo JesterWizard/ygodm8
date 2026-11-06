@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `757` effects
+- `752` effects
 
 ## Tally
 
@@ -111,7 +111,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `turn_effects` | `The Supremacy Sun` | `src_custom/turn_effects/the_supremacy_sun.c` |
 | `spell_effects` | `Court Of Justice` | `src_custom/spell_effects/court_of_justice.c` |
 | `permanent_effects` | `The Wicked Avatar` | `src_custom/permanent_effects/the_wicked_avatar.c` |
-| `spell_effects` | `Trade In` | `src_custom/spell_effects/trade_in.c` |
 | `permanent_effects` | `Cyber Barrier Dragon` | `src_custom/permanent_effects/cyber_barrier_dragon.c` |
 | `activated_effects` | `Dark Armed Dragon` | `src_custom/activated_effects/dark_armed_dragon.c` |
 | `trap_effects` | `A Hero Emerges` | `src_custom/trap_effects/a_hero_emerges.c` |
@@ -521,7 +520,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `trap_effects` | `Reversal Of Fate` | `src_custom/trap_effects/reversal_of_fate.c` |
 | `activated_effects` | `Rinyan Lightsworn Rogue` | `src_custom/activated_effects/rinyan_lightsworn_rogue.c` |
 | `activated_effects` | `Ryko Twilightsworn Fighter` | `src_custom/activated_effects/ryko_twilightsworn_fighter.c` |
-| `spell_effects` | `Solar Recharge` | `src_custom/spell_effects/solar_recharge.c` |
 | `activated_effects` | `Test Bear` | `src_custom/activated_effects/test_bear.c` |
 | `activated_effects` | `Test Tiger` | `src_custom/activated_effects/test_tiger.c` |
 | `trap_effects` | `Thumbs Down` | `src_custom/trap_effects/thumbs_down.c` |
@@ -641,8 +639,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Ultimate Tyranno` | `src_custom/activated_effects/ultimate_tyranno.c` |
 | `spell_effects` | `Unstable Evolution` | `src_custom/spell_effects/unstable_evolution.c` |
 | `trap_effects` | `Urgent Tuning` | `src_custom/trap_effects/urgent_tuning.c` |
-| `spell_effects` | `Waterhazard` | `src_custom/spell_effects/waterhazard.c` |
-| `spell_effects` | `Wetlands` | `src_custom/spell_effects/wetlands.c` |
 | `activated_effects` | `Amazoness Baby Tiger` | `src_custom/activated_effects/amazoness_baby_tiger.c` |
 | `activated_effects` | `Amazoness Empress` | `src_custom/activated_effects/amazoness_empress.c` |
 | `activated_effects` | `Amazoness Pet Liger King` | `src_custom/activated_effects/amazoness_pet_liger_king.c` |
@@ -726,7 +722,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `spell_effects` | `Shining Sarcophagus` | `src_custom/spell_effects/shining_sarcophagus.c` |
 | `activated_effects` | `Silent Swordsman` | `src_custom/activated_effects/silent_swordsman.c` |
 | `activated_effects` | `Soul Absorbing Bone Tower` | `src_custom/activated_effects/soul_absorbing_bone_tower.c` |
-| `activated_effects` | `Spined Gillman` | `src_custom/activated_effects/spined_gillman.c` |
 | `activated_effects` | `Substitoad` | `src_custom/activated_effects/substitoad.c` |
 | `activated_effects` | `The Agent Of Destruction Venus` | `src_custom/activated_effects/the_agent_of_destruction_venus.c` |
 | `activated_effects` | `The Agent Of Entropy Uranus` | `src_custom/activated_effects/the_agent_of_entropy_uranus.c` |

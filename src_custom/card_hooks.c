@@ -24,8 +24,6 @@
 #include "the_a_forces.h"
 #include "unstable_evolution.h"
 #include "effect_atk_def_swap.h"
-#include "wetlands.h"
-#include "spined_gillman.h"
 #include "morphtronic_radion.h"
 #include "gravekeepers_priestess.h"
 #include "aromage_cananga.h"
@@ -470,7 +468,7 @@ int GetSpellType__Replacement(u16 cardId) {
       || cardId == VENGEFUL_BOG_SPIRIT
       || cardId == DARK_SNAKE_SYNDROME || cardId == GRAVEKEEPERS_SERVANT
       || cardId == FUTURE_FUSION
-      || cardId == VALHALLA_HALL_OF_THE_FALLEN || cardId == COURT_OF_JUSTICE
+      || cardId == COURT_OF_JUSTICE
       || cardId == ARCANE_BARRIER || cardId == AROMA_GARDEN
       || cardId == CHICKEN_GAME
       || cardId == DRAGON_RAVINE
@@ -480,7 +478,7 @@ int GetSpellType__Replacement(u16 cardId) {
       || cardId == LIGHTSWORN_SANCTUARY || cardId == MAUSOLEUM_OF_THE_EMPEROR
       || cardId == PSEUDO_SPACE
       || cardId == SHARD_OF_GREED || cardId == SKYSCRAPER_2_HERO_CITY
-      || cardId == WATERHAZARD || cardId == WEAPON_CHANGE
+      || cardId == WEAPON_CHANGE
       || cardId == ELEGANT_EGOTIST)
     return SPELL_TYPE_NORMAL;
 
@@ -647,8 +645,6 @@ void ApplyFieldZoneStatsToCardInfo(struct DuelCard *zone)
   ApplyMoltingEscapeAtkBonusToCardInfo(zone);
   ApplyNecrovalleyTempleOppStatPenaltyToCardInfo(zone);
   ApplyTheAForcesAtkBoostToCardInfo(zone);
-  ApplyWetlandsAtkBoostToCardInfo(zone);
-  ApplySpinedGillmanAtkBoostToCardInfo(zone);
   ApplyMorphtronicRadionStatBoostToCardInfo(zone);
   ApplyGravekeepersPriestessStatBoostToCardInfo(zone);
   ApplyAromageCanangaStatPenaltyToCardInfo(zone);
@@ -802,7 +798,6 @@ void SetFinalStat__Replacement(struct StatMod *ptr) {
     ApplyMorphtronicEngineAtkBonusToCardInfo(gSetFinalStatZone);
     ApplyMoltingEscapeAtkBonusToCardInfo(gSetFinalStatZone);
     ApplyNecrovalleyTempleOppStatPenaltyToCardInfo(gSetFinalStatZone);
-    ApplySpinedGillmanAtkBoostToCardInfo(gSetFinalStatZone);
     ApplyMorphtronicRadionStatBoostToCardInfo(gSetFinalStatZone);
     ApplyGravekeepersPriestessStatBoostToCardInfo(gSetFinalStatZone);
     ApplyAromageCanangaStatPenaltyToCardInfo(gSetFinalStatZone);

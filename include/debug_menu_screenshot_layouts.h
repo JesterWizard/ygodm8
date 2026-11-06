@@ -415,4 +415,26 @@ extern const struct TimedDuelLayout sScreenshotLayout_E1HecCtl;
 extern const struct TimedDuelLayout sScreenshotLayout_E1HeraldYes;
 extern const struct TimedDuelLayout sScreenshotLayout_E1HeraldCtl;
 
+
+extern const struct TimedDuelLayout sScreenshotLayout_E2ScarYes;
+extern const struct TimedDuelLayout sScreenshotLayout_E2ScarCtl;
+extern const struct TimedDuelLayout sScreenshotLayout_E2SolYes;
+extern const struct TimedDuelLayout sScreenshotLayout_E2SolCtl;
+extern const struct TimedDuelLayout sScreenshotLayout_E2TerYes;
+extern const struct TimedDuelLayout sScreenshotLayout_E2TerCtl;
+extern const struct TimedDuelLayout sScreenshotLayout_E2TraYes;
+extern const struct TimedDuelLayout sScreenshotLayout_E2TraCtl;
+extern const struct TimedDuelLayout sScreenshotLayout_E2ValYes;
+extern const struct TimedDuelLayout sScreenshotLayout_E2ValCtl;
+extern const struct TimedDuelLayout sScreenshotLayout_E2WatYes;
+extern const struct TimedDuelLayout sScreenshotLayout_E2WatCtl;
+extern const struct TimedDuelLayout sScreenshotLayout_E2WetYes;
+extern const struct TimedDuelLayout sScreenshotLayout_E2WetNeg;
+extern const struct TimedDuelLayout sScreenshotLayout_E2ValAi;
+extern const struct TimedDuelLayout sScreenshotLayout_E2ValAiCtl;
+extern const struct TimedDuelLayout sScreenshotLayout_E2WetAct;
+extern const struct TimedDuelLayout sScreenshotLayout_E2WetActCtl;
+extern const struct TimedDuelLayout sScreenshotLayout_E2WetCtl;
+extern const struct TimedDuelLayout sScreenshotLayout_E2GilYes;
+extern const struct TimedDuelLayout sScreenshotLayout_E2GilCtl;
 #endif // GUARD_DEBUG_MENU_SCREENSHOT_LAYOUTS_H

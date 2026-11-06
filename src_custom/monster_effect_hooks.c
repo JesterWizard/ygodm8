@@ -634,8 +634,6 @@ unsigned char CanActivateMAXX_C(void);
 void ActivateMAXX_CEffect(void);
 unsigned char CanActivateSOUL_ABSORBING_BONE_TOWER(void);
 void ActivateSOUL_ABSORBING_BONE_TOWEREffect(void);
-unsigned char CanActivateSPINED_GILLMAN(void);
-void ActivateSPINED_GILLMANEffect(void);
 unsigned char CanActivateSUBSTITOAD(void);
 void ActivateSUBSTITOADEffect(void);
 unsigned char CanActivateTHE_AGENT_OF_DESTRUCTION_VENUS(void);
@@ -2565,10 +2563,6 @@ FAILED:
   }
   if (gMonEffect.id == SOUL_ABSORBING_BONE_TOWER) {
     ActivateSOUL_ABSORBING_BONE_TOWEREffect();
-    return;
-  }
-  if (gMonEffect.id == SPINED_GILLMAN) {
-    ActivateSPINED_GILLMANEffect();
     return;
   }
   if (gMonEffect.id == SUBSTITOAD) {

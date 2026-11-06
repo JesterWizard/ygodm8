@@ -20121,7 +20121,7 @@
         "pages": "Once per turn: You can Special Summon 1 Fairy monster from your hand. You must control no monsters to activate and to resolve this effect."
       },
       "effect_texts": {
-        "popup_1": "Once per turn: You can Special Summon 1 Fairy monster from your hand."
+        "popup_1": "Once per turn: You can Special Summon 1 Fairy monster from your hand. You must control no monsters to activate and to resolve this effect."
       },
       "lock_after_activation": false,
       "effect_usage": "once_per_turn",
@@ -34772,7 +34772,7 @@
         "pages": "Discard 1 Lightsworn monster; draw 2 cards, then send the top 2 cards of your Deck to the GY."
       },
       "effect_texts": {
-        "popup_1": "Discard LS; draw 2; mill 2."
+        "popup_1": "Discard 1 Lightsworn monster; draw 2 cards, then send the top 2 cards of your Deck to the GY."
       }
     },
     {

@@ -100,7 +100,6 @@
 #include "effect_skeleton.h"
 #include "creature_swap.h"
 #include "r_righteous_justice.h"
-#include "valhalla_hall_of_the_fallen.h"
 #include "court_of_justice.h"
 #include "h_heated_heart.h"
 #include "diffusion_wave_motion.h"
@@ -135,7 +134,6 @@ u8 TryConsumeCourtOfJusticeIgnitionPlacement(void);
 void CourtOfJustice_FinishHandPlacement(struct DuelCard *zone);
 u8 CourtOfJustice_HandSlotMayIgnition(u8 handSlot);
 u8 CanUseCourtOfJusticeHandIgnition(void);
-void TryEnableValhallaHallOfTheFallenIgnitionAfterPlacement(void);
 u8 IsActivatedUltimateOfferingZone(const struct DuelCard *zone);
 void MarkUltimateOfferingJustSet(struct DuelCard *zone);
 unsigned IsTrapTriggered(void);
@@ -1154,15 +1152,6 @@ void HandlePlayerBackrowAction__Replacement(void) {
     return;
   }
 
-  if (id == VALHALLA_HALL_OF_THE_FALLEN && zone->isLocked
-      && !CanActivateValhallaHallOfTheFallenIgnition(zone)) {
-    PlayMusic(SFX_FORBIDDEN);
-    gDuelCursor.state = 0;
-    DisplayCardInfoBar();
-    sub_8041E70(gDuelCursor.destY, gDuelCursor.currentY);
-    return;
-  }
-
   if (id == COURT_OF_JUSTICE && zone->isLocked
       && !CanActivateCourtOfJusticeIgnition(zone)) {
     PlayMusic(SFX_FORBIDDEN);
@@ -1437,7 +1426,6 @@ static void PlaceCursorCardOnField(u8 courtOfJusticeHand)
     MarkUltimateOfferingJustSet(gFixedZones[placedRow][placedCol]);
     TryEnableUltimateOfferingExtraSummonAfterPlacement();
     TryEnableCourtOfJusticeIgnitionAfterPlacement();
-    TryEnableValhallaHallOfTheFallenIgnitionAfterPlacement();
     UpdateDuelGfxExceptField();
     if (_summonAnim == TRUE)
       FinishSummonAnimation();

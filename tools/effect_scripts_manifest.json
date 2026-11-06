@@ -1912,7 +1912,17 @@
     {"cardId": "ELEMENTAL_HERO_VOLTIC", "optional": true, "trigger": "ON_BATTLE_DAMAGE", "steps": [{"op": "SK_SPECIAL_SUMMON", "from": "BANISHED", "count": 1, "filter": {"card_kind": "MONSTER", "name_contains": "Elemental HERO"}}]},
     {"cardId": "GRAVEKEEPERS_COMMANDANT", "trigger": "HAND_IGNITION", "opt": false, "steps": [{"op": "SK_DISCARD_SELF"}, {"op": "SK_SEARCH", "count": 1, "filter": {"card_id": "NECROVALLEY"}}]},
     {"cardId": "HECATRICE", "trigger": "HAND_IGNITION", "opt": false, "steps": [{"op": "SK_DISCARD_SELF"}, {"op": "SK_SEARCH", "count": 1, "filter": {"card_id": "VALHALLA_HALL_OF_THE_FALLEN"}}]},
-    {"cardId": "HERALD_OF_CREATION", "trigger": "IGNITION", "steps": [{"op": "SK_DISCARD", "who": "SELF", "count": 1, "pick": true}, {"op": "SK_ADD_FROM_GY", "count": 1, "pick": true, "filter": {"card_kind": "MONSTER", "level_min": 7}}]}
+    {"cardId": "HERALD_OF_CREATION", "trigger": "IGNITION", "steps": [{"op": "SK_DISCARD", "who": "SELF", "count": 1, "pick": true}, {"op": "SK_ADD_FROM_GY", "count": 1, "pick": true, "filter": {"card_kind": "MONSTER", "level_min": 7}}]},
+    {"cardId": "SOLAR_RECHARGE", "kind": "SPELL", "trigger": "ACTIVATE", "steps": [{"op": "SK_DISCARD", "who": "SELF", "count": 1, "exact": true, "pick": true, "filter": {"card_kind": "MONSTER", "name_contains": "Lightsworn"}}, {"op": "SK_DRAW", "who": "SELF", "count": 2}, {"op": "SK_MILL", "who": "SELF", "count": 2}]},
+    {"cardId": "SPINED_GILLMAN", "trigger": "PERMANENT", "steps": [{"op": "SK_STAT_DELTA", "stat": "ATK", "amount": 400, "mode": "SCAN", "who": "SELF", "filter": {"card_kind": "MONSTER", "types": ["FISH", "SEA_SERPENT", "AQUA"], "face_up_only": true}}]},
+    {"cardId": "TERRAFORMING", "kind": "SPELL", "trigger": "ACTIVATE", "steps": [{"op": "SK_SEARCH", "count": 1, "filter": {"card_kind": "SPELL", "spell_kind": "FIELD"}}]},
+    {"cardId": "TRADE_IN", "kind": "SPELL", "trigger": "ACTIVATE", "steps": [{"op": "SK_DISCARD", "who": "SELF", "count": 1, "exact": true, "pick": true, "filter": {"card_kind": "MONSTER", "level_min": 8, "level_max": 8}}, {"op": "SK_DRAW", "who": "SELF", "count": 2}]},
+    {"cardId": "WETLANDS", "kind": "SPELL", "trigger": "ACTIVATE", "stays_on_field": true, "steps": [{"op": "SK_DESTROY", "who": "BOTH", "zone": "SPELL_TRAP", "count": "ALL", "may_be_empty": true, "filter": {"card_kind": "SPELL", "spell_kind": "FIELD", "exclude_self": true}}, {"op": "SK_REVERT_FIELD"}]},
+    {"cardId": "WETLANDS", "kind": "SPELL", "trigger": "PERMANENT", "steps": [{"op": "SK_STAT_DELTA", "stat": "ATK", "amount": 1200, "mode": "SCAN", "who": "BOTH", "filter": {"card_kind": "MONSTER", "type": "AQUA", "attribute": "AQUA", "level_max": 2}}]},
+    {"cardId": "VALHALLA_HALL_OF_THE_FALLEN", "kind": "SPELL", "trigger": "ACTIVATE", "stays_on_field": true, "steps": []},
+    {"cardId": "VALHALLA_HALL_OF_THE_FALLEN", "kind": "SPELL", "trigger": "SPELL_IGNITION", "stays_on_field": true, "opt": true, "steps": [{"op": "SK_REQUIRE", "no_own_monster": true}, {"op": "SK_SPECIAL_SUMMON", "from": "HAND", "count": 1, "pick": true, "filter": {"card_kind": "MONSTER", "type": "FAIRY"}}]},
+    {"cardId": "WATERHAZARD", "kind": "SPELL", "trigger": "ACTIVATE", "stays_on_field": true, "steps": []},
+    {"cardId": "WATERHAZARD", "kind": "SPELL", "trigger": "SPELL_IGNITION", "stays_on_field": true, "opt": true, "steps": [{"op": "SK_REQUIRE", "no_own_monster": true}, {"op": "SK_SPECIAL_SUMMON", "from": "HAND", "count": 1, "pick": true, "filter": {"card_kind": "MONSTER", "attribute": "AQUA", "level_max": 4}}]}
   ],
   "effects": [
     {"cardId": "CARD_NONE", "kind": "SPELL", "type": "CONTINUOUS", "code": "ON_DAMAGE_CALC",

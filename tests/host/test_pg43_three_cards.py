@@ -206,7 +206,7 @@ class Pg43Deferred(unittest.TestCase):
     def test_tally_has_no_imperial_order_row(self):
         text = _read(TALLY)
         self.assertNotIn("imperial_order.c", text)
-        self.assertIn("- `757` effects", text)  # E1 (five rows dropped, 761 -> 756). PG44 (two rows dropped, 763 -> 761)
+        self.assertIn("- `752` effects", text)  # E2 (five rows dropped, 757 -> 752). E1 (five rows dropped, 761 -> 756). PG44 (two rows dropped, 763 -> 761)
 
 
 class Pg43Layouts(unittest.TestCase):

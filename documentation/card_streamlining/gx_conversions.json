@@ -953,6 +953,38 @@
       "kept": "Once per turn: discard 1 card (pick), then add a Level 7+ monster from the Graveyard (pick).",
       "dropped": [],
       "deviation": "The legacy herald_of_creation.c was never wired (no caller), so the card had no effect before. AI pick: first match, newest first (SK_ADD_FROM_GY); legacy was the highest-ATK match."
+    },
+    {
+      "batch": "E2",
+      "cardId": "SOLAR_RECHARGE",
+      "approved_text": "Discard 1 Lightsworn monster; draw 2 cards, then send the top 2 cards of your Deck to the GY.",
+      "kept": "Discard a Lightsworn monster (exact, pick; filter MONSTER name_contains 'Lightsworn'), draw 2, mill 2.",
+      "dropped": [],
+      "deviation": "The discard gate and the name test are the legacy ones (a Lightsworn monster in hand; substring 'Lightsworn'). Replaces spell_effects/solar_recharge.c."
+    },
+    {
+      "batch": "E2",
+      "cardId": "TRADE_IN",
+      "approved_text": "Discard 1 Level 8 monster; draw 2 cards.",
+      "kept": "Discard a Level 8 monster (exact, pick; filter MONSTER level_min 8 and level_max 8), draw 2.",
+      "dropped": [],
+      "deviation": "Exactly Level 8, as the legacy TRADE_IN_DISCARD_LEVEL test. Replaces spell_effects/trade_in.c."
+    },
+    {
+      "batch": "E2",
+      "cardId": "VALHALLA_HALL_OF_THE_FALLEN",
+      "approved_text": "Once per turn: You can Special Summon 1 Fairy monster from your hand. You must control no monsters to activate and to resolve this effect.",
+      "kept": "ACTIVATE (stays on the field, no steps); SPELL_IGNITION once per turn: SK_REQUIRE no_own_monster, then SK_SPECIAL_SUMMON 1 FAIRY from HAND (pick).",
+      "dropped": [],
+      "deviation": "The ignition is a second activation of the placed Spell (the E2 Spell model, as Call of the Mummy). The legacy resolved it during the placement. Replaces spell_effects/valhalla_hall_of_the_fallen.c and its code_8043EF4 / code_803F02C hook sites."
+    },
+    {
+      "batch": "E2",
+      "cardId": "WATERHAZARD",
+      "approved_text": "Once per turn: You can Special Summon 1 Level 4 or lower WATER monster from your hand. You must control no monsters to activate and to resolve this effect.",
+      "kept": "ACTIVATE (stays on the field, no steps); SPELL_IGNITION once per turn: SK_REQUIRE no_own_monster, then SK_SPECIAL_SUMMON 1 WATER Level 4 or lower from HAND (pick).",
+      "dropped": [],
+      "deviation": "As Valhalla: the ignition is a second activation of the placed Spell, not resolved during the placement. Replaces spell_effects/waterhazard.c (its card_hooks.c stays-on-field entry removed)."
     }
   ]
 }

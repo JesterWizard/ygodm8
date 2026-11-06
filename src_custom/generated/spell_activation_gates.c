@@ -73,11 +73,9 @@ extern u8 CanActivateREPTILANNE_RAGE(void);
 extern u8 CanActivateREPTILIANNE_POISON(void);
 extern u8 CanActivateREPTILIANNE_SPAWN(void);
 extern u8 CanActivateSNAKE_RAIN(void);
-extern u8 CanActivateSOLAR_RECHARGE(void);
 extern u8 CanActivateTHAT_GRASS_LOOKS_GREENER(void);
 extern u8 CanActivateTheFluteOfSummoningDragon(void);
 extern u8 CanActivateTHE_LAW_OF_THE_NORMAL(void);
-extern u8 CanActivateTradeIn(void);
 extern u8 CanActivateUNSTABLE_EVOLUTION(void);
 extern u8 CanActivateVENOM_SHOT(void);
 extern u8 CanActivateVIPERS_REBIRTH(void);
@@ -140,11 +138,9 @@ static const struct SpellActivationGateEntry sSpellActivationGates[] __attribute
   { REPTILIANNE_POISON, CanActivateREPTILIANNE_POISON, TRUE },
   { REPTILIANNE_SPAWN, CanActivateREPTILIANNE_SPAWN, TRUE },
   { SNAKE_RAIN, CanActivateSNAKE_RAIN, TRUE },
-  { SOLAR_RECHARGE, CanActivateSOLAR_RECHARGE, TRUE },
   { THAT_GRASS_LOOKS_GREENER, CanActivateTHAT_GRASS_LOOKS_GREENER, TRUE },
   { THE_FLUTE_OF_SUMMONING_DRAGON, CanActivateTheFluteOfSummoningDragon, TRUE },
   { THE_LAW_OF_THE_NORMAL, CanActivateTHE_LAW_OF_THE_NORMAL, TRUE },
-  { TRADE_IN, CanActivateTradeIn, TRUE },
   { UNSTABLE_EVOLUTION, CanActivateUNSTABLE_EVOLUTION, TRUE },
   { VENOM_SHOT, CanActivateVENOM_SHOT, TRUE },
   { VIPERS_REBIRTH, CanActivateVIPERS_REBIRTH, TRUE },

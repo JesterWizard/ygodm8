@@ -491,9 +491,6 @@
     case SNAKE_RAIN:
       EffectSNAKE_RAIN();
       return;
-    case SOLAR_RECHARGE:
-      EffectSOLAR_RECHARGE();
-      return;
     case SOUL_EXCHANGE:
       EffectSoulExchange();
       return;
@@ -548,9 +545,6 @@
     case TOLL:
       EffectToll();
       return;
-    case TRADE_IN:
-      EffectTRADE_IN();
-      return;
     case ULTRA_POLYMERIZATION:
       EffectULTRA_POLYMERIZATION();
       return;
@@ -559,9 +553,6 @@
       return;
     case UPSTART_GOBLIN:
       EffectUpstartGoblin();
-      return;
-    case VALHALLA_HALL_OF_THE_FALLEN:
-      EffectValhallaHallOfTheFallen();
       return;
     case VENGEFUL_BOG_SPIRIT:
       EffectVengefulBogSpirit();
@@ -574,10 +565,4 @@
       return;
     case VIPERS_REBIRTH:
       EffectVIPERS_REBIRTH();
-      return;
-    case WATERHAZARD:
-      EffectWATERHAZARD();
-      return;
-    case WETLANDS:
-      EffectWETLANDS();
       return;

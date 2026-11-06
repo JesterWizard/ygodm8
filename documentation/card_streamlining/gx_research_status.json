@@ -518,10 +518,12 @@
     },
     {
       "cardId": "VALHALLA_HALL_OF_THE_FALLEN",
-      "status": "BLOCKED",
+      "status": "CONVERTED",
       "verdict": "KEEP",
       "missing": "SPELL_IGNITION: IGNITION is for monsters (forced ACTIVATED). A face-up Spell cannot run an effect from its backrow, and no while key checks 'control no monsters'.",
-      "suggested_text": "Once per turn: You can Special Summon 1 Fairy monster from your hand. You must control no monsters to activate and to resolve this effect."
+      "suggested_text": "Once per turn: You can Special Summon 1 Fairy monster from your hand. You must control no monsters to activate and to resolve this effect.",
+      "batch": "E2",
+      "commit": "E2"
     },
     {
       "cardId": "ANGELS_TEAR",
@@ -601,10 +603,12 @@
     },
     {
       "cardId": "TRADE_IN",
-      "status": "BLOCKED",
+      "status": "CONVERTED",
       "verdict": "KEEP",
       "missing": "DISCARD_FILTER: SK_DISCARD has only who / count / pick keys, with no filter, so 'a Level 8 monster' cannot be chosen (it discards any card).",
-      "suggested_text": "Discard 1 Level 8 monster; draw 2 cards."
+      "suggested_text": "Discard 1 Level 8 monster; draw 2 cards.",
+      "batch": "E2",
+      "commit": "E2"
     },
     {
       "cardId": "CYBER_BARRIER_DRAGON",
@@ -2061,10 +2065,12 @@
     },
     {
       "cardId": "NEO_SPACIAN_FLARE_SCARAB",
-      "status": "BLOCKED",
+      "status": "DEFERRED",
       "verdict": "KEEP",
       "missing": "ATK_STEP_400: SK_STAGE_PER_COUNT adds stages of 500 ATK, so 400 ATK per card cannot be expressed.",
-      "suggested_text": "Gains 400 ATK for each Spell/Trap your opponent controls."
+      "suggested_text": "Gains 400 ATK for each Spell/Trap your opponent controls.",
+      "batch": "E2",
+      "deferred_reason": "ENGINE_ENCODING: the PERMANENT SCAN row (ATK +400 per Spell/Trap the opponent controls) needs 'per' {who OPP, zone SPELL_TRAP}. The per-who value OPP = 1 is written into the low bits of a2, which is EFFECT_STAT_DELTA_AMOUNT_PRIOR (0x01, include/effect_skeleton.h). StatDeltaOp refuses a PRIOR amount with a PER count (effect_skeleton_ops.c, the PER and PRIOR check), so the converted row gave no change: the converted-row run (shots e2_346b, earlier in this batch) gave LP 6000 where the approved text gives 6800; the legacy gives 6800 (shots e2_346, rerun in E2 pass 2). The fix is in the skeleton encoding (a2 bits and the generator), outside E2. Legacy permanent_effects/neo_spacian_flare_scarab.c kept."
     },
     {
       "cardId": "NEO_SPACIAN_GLOW_MOSS",
@@ -2124,10 +2130,12 @@
     },
     {
       "cardId": "SOLAR_RECHARGE",
-      "status": "BLOCKED",
+      "status": "CONVERTED",
       "verdict": "KEEP",
       "missing": "DISCARD_FILTER: SK_DISCARD has no filter key, so the discarded card cannot be limited to Lightsworn monsters.",
-      "suggested_text": "Discard 1 Lightsworn monster; draw 2 cards, then send the top 2 cards of your Deck to the GY."
+      "suggested_text": "Discard 1 Lightsworn monster; draw 2 cards, then send the top 2 cards of your Deck to the GY.",
+      "batch": "E2",
+      "commit": "E2"
     },
     {
       "cardId": "SUIT_OF_SWORD_X",
@@ -2467,10 +2475,12 @@
     },
     {
       "cardId": "WATERHAZARD",
-      "status": "BLOCKED",
+      "status": "CONVERTED",
       "verdict": "KEEP",
       "missing": "CONTROL_NO_MONSTERS_GATE: SK_REQUIRE has no 'you control no monsters' key (and a face-up continuous Spell re-activation as an ignition is not checked here).",
-      "suggested_text": "Once per turn: You can Special Summon 1 Level 4 or lower WATER monster from your hand. You must control no monsters to activate and to resolve this effect."
+      "suggested_text": "Once per turn: You can Special Summon 1 Level 4 or lower WATER monster from your hand. You must control no monsters to activate and to resolve this effect.",
+      "batch": "E2",
+      "commit": "E2"
     },
     {
       "cardId": "X_SABER_AIRBELLUM",
@@ -2660,10 +2670,12 @@
     },
     {
       "cardId": "OCEAN_DRAGON_LORD_NEO_DAEDALUS",
-      "status": "BLOCKED",
+      "status": "DEFERRED",
       "verdict": "KEEP",
       "missing": "SK_SEND_ALL_HANDS_TO_GY: no op sends every card in both hands to the GY (SK_DISCARD takes a count and is random, not ALL). The field part compiles: SK_DESTROY who BOTH zone FIELD count ALL with exclude_self, and the Umi cost (SK_DESTROY SELF SPELL_TRAP card_id UMI).",
-      "suggested_text": "You can send Umi you control to the Graveyard to send all cards in both players' hands and on the field to the Graveyard, except this card."
+      "suggested_text": "You can send Umi you control to the Graveyard to send all cards in both players' hands and on the field to the Graveyard, except this card.",
+      "batch": "E2",
+      "deferred_reason": "LEGACY_CLAUSE: the legacy also pays the cost with A Legendary Ocean on the field (CanPayNeoDaedalusCost / PayNeoDaedalusCost destroy it and revert the field). The approved text names only Umi you control, and or_field UMI takes only a Umi card or the Umi field, so a conversion would remove that use of the card (worse than legacy). The legacy is also once per turn (MarkMonsterEffectUsed) while the approved text has no once-per-turn clause; that needs a decision. Legacy kept."
     },
     {
       "cardId": "OBLITERATE_BLAZE",

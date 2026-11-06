@@ -52,10 +52,12 @@
     },
     {
       "cardId": "TERRAFORMING",
-      "status": "BLOCKED",
+      "status": "CONVERTED",
       "verdict": "ADD_EFFECT",
       "missing": "FIELD_SPELL_FILTER: the skeleton filter has no Spell subtype key, so a search for Field Spells cannot be written (SK_SEARCH would take any Spell).",
-      "suggested_text": "Add 1 Field Spell from your Deck to your hand."
+      "suggested_text": "Add 1 Field Spell from your Deck to your hand.",
+      "batch": "E2",
+      "commit": "E2"
     },
     {
       "cardId": "THE_LEGENDARY_EXODIA_INCARNATE",
@@ -866,10 +868,12 @@
     },
     {
       "cardId": "T_G_HYPER_LIBRARIAN",
-      "status": "BLOCKED",
+      "status": "DEFERRED",
       "verdict": "ADD_EFFECT",
       "missing": "ON_ANY_SUMMON_FILTERED: no trigger fires on another monster's Synchro Summon by either player; ON_SUMMON covers only this card's own summon, and ON_OPP_SUMMON only the opponent's Normal or Special Summons.",
-      "suggested_text": "If a monster is Synchro Summoned: Draw 1 card. This card must be face-up on the field to activate and to resolve this effect."
+      "suggested_text": "If a monster is Synchro Summoned: Draw 1 card. This card must be face-up on the field to activate and to resolve this effect.",
+      "batch": "E2",
+      "deferred_reason": "TRIGGER_MISSING: the approved text is 'If a monster is Synchro Summoned: Draw 1 card', for any monster. ON_SUMMON covers only this card's own summon, ON_OPP_SUMMON only the opponent's summons, and no trigger covers another monster you control (ON_MY_SUMMON is for Spells and Traps only). Two rows would draw for the opponent's Synchro Summons only, a partial clause. The legacy card has no draw at all (activated_effects/t_g_hyper_librarian.c returns FALSE). Legacy kept."
     },
     {
       "cardId": "TRISHULA_DRAGON_OF_THE_ICE_BARRIER",
@@ -929,10 +933,12 @@
     },
     {
       "cardId": "WETLANDS",
-      "status": "BLOCKED",
+      "status": "CONVERTED",
       "verdict": "KEEP",
       "missing": "FIELD_ATK_AURA: no continuous +1200 ATK to a filtered set of monsters (stages are 500 each, and only apply to the owning card); STAT_STEP_NOT_500 for the 1200 step.",
-      "suggested_text": "All Aqua-Type/WATER/Level 2 or lower monsters gain 1200 ATK."
+      "suggested_text": "All Aqua-Type/WATER/Level 2 or lower monsters gain 1200 ATK.",
+      "batch": "E2",
+      "commit": "E2"
     },
     {
       "cardId": "AMAZONESS_BABY_TIGER",
@@ -1083,10 +1089,12 @@
     },
     {
       "cardId": "SPINED_GILLMAN",
-      "status": "BLOCKED",
+      "status": "CONVERTED",
       "verdict": "KEEP",
       "missing": "FIELD_ATK_AURA: no continuous ATK aura for a monster type set (stages are 500 each, owner only); STAT_STEP_400 for the 400 step.",
-      "suggested_text": "All Fish, Sea Serpent, and Aqua-Type monsters you control gain 400 ATK."
+      "suggested_text": "All Fish, Sea Serpent, and Aqua-Type monsters you control gain 400 ATK.",
+      "batch": "E2",
+      "commit": "E2"
     },
     {
       "cardId": "THE_CALCULATOR",

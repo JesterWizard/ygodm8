@@ -196,6 +196,8 @@ class TestRealManifestUnchanged(unittest.TestCase):
                                  "SOLEMN_WISHES", "APPROPRIATE",
                                  # PG35: Call of the Mummy (ACTIVATE stays_on_field, SPELL_IGNITION)
                                  "CALL_OF_THE_MUMMY",
+                                 # E2: Wetlands (ACTIVATE stays_on_field, PERMANENT), Valhalla and Waterhazard (ACTIVATE, SPELL_IGNITION)
+                                 "WETLANDS", "VALHALLA_HALL_OF_THE_FALLEN", "WATERHAZARD",
                                  # PG32: Mask of Dispel (ACTIVATE, ON_STANDBY, PERMANENT) and Kaiser Colosseum (ACTIVATE, RULE)
                                  "MASK_OF_DISPEL", "KAISER_COLOSSEUM",
                                  # PG28: Vampire Baby (ON_BATTLE_DESTROYS note plus ON_END_OF_BATTLE_PHASE summon)

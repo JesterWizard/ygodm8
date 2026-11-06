@@ -27,7 +27,6 @@
 #include "six_card_hand.h"
 #include "removed_from_play.h"
 #include "court_of_justice.h"
-#include "valhalla_hall_of_the_fallen.h"
 #include "duel_attack_restrictions.h"
 #include "effect.h"
 #include "effect_skeleton.h"
@@ -198,7 +197,6 @@ void ResetExecutorMakyuraTurnState(void);
 void TryUnlockHandForUltimateOfferingExtraSummon(void);
 void TryUnlockHandForCourtOfJusticeIgnition(void);
 void CourtOfJustice_ResetTurnState(void);
-void TryUnlockHandForValhallaHallOfTheFallenIgnition(void);
 void UnlockCardsInRow(unsigned char turnRow);
 void UnblockTurnSummoning(unsigned char currPlayer);
 void BeginDuelBoardTurn(void);
@@ -787,8 +785,6 @@ void LockMonsterCardsInRow__Replacement(unsigned char turnRow) {
     TryUnlockHandForDoubleSummon();
   if (turnRow == ACTIVE_DUELIST_HAND)
     TryUnlockHandForCourtOfJusticeIgnition();
-  if (turnRow == ACTIVE_DUELIST_HAND)
-    TryUnlockHandForValhallaHallOfTheFallenIgnition();
 }
 
 void EnableDoubleSummonForTurn(void) {

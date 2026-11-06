@@ -3016,6 +3016,60 @@
         "entry": "IGNITION",
         "note": "Approved: once per turn, you can discard 1 card, then target 1 Level 7 or higher monster in your Graveyard; add that target to your hand. SK_DISCARD (pick) then SK_ADD_FROM_GY (pick, level_min 7). The legacy activated_effects/herald_of_creation.c was never wired (no monster_effect_hooks case or caller), so the card had no effect before this row. The AI pick is the first match, newest first (SK_ADD_FROM_GY), not the legacy highest-ATK match."
       }
+    ],
+    "SOLAR_RECHARGE": [
+      {
+        "entry": "ACTIVATE",
+        "note": "Approved: discard 1 Lightsworn monster; draw 2 cards, then send the top 2 cards of your Deck to the GY. SK_DISCARD (exact, pick, filter MONSTER name_contains 'Lightsworn', as the legacy substring test), then SK_DRAW 2, then SK_MILL 2. The hand gate is the filter, as the legacy HandHasLightsworn gate. Replaces spell_effects/solar_recharge.c."
+      }
+    ],
+    "SPINED_GILLMAN": [
+      {
+        "entry": "PERMANENT",
+        "note": "Approved: all Fish, Sea Serpent, and Aqua-Type monsters you control gain 400 ATK. PERMANENT SCAN SK_STAT_DELTA ATK +400, who SELF, filter types [FISH, SEA_SERPENT, AQUA] with face_up_only. Gillman is a Sea Serpent, so it counts itself, as the legacy did. Replaces activated_effects/spined_gillman.c and its card_hooks.c stat calls."
+      }
+    ],
+    "TERRAFORMING": [
+      {
+        "entry": "ACTIVATE",
+        "note": "Approved: add 1 Field Spell from your Deck to your hand. SK_SEARCH count 1, filter SPELL with spell_kind FIELD (the Field Spell test, as An Owl of Luck). Legacy: none. The card had no dispatch case and no src_custom file, so it had no effect before this row."
+      }
+    ],
+    "TRADE_IN": [
+      {
+        "entry": "ACTIVATE",
+        "note": "Approved: discard 1 Level 8 monster; draw 2 cards. SK_DISCARD exact, pick, filter MONSTER level_min 8 and level_max 8 (exactly Level 8, as the legacy TRADE_IN_DISCARD_LEVEL == 8 test), then SK_DRAW 2. The hand gate is the filter. Replaces spell_effects/trade_in.c."
+      }
+    ],
+    "WETLANDS": [
+      {
+        "entry": "ACTIVATE",
+        "note": "Approved: All Aqua-Type/WATER/Level 2 or lower monsters gain 1200 ATK. Wetlands is a Field Spell (FieldBarrier_IsFieldSpellCard). As the legacy, activating it destroys the other Field Spells on both sides (SK_DESTROY BOTH SPELL_TRAP ALL, filter FIELD, exclude_self, may_be_empty) and then reverts the field to the Arena (SK_REVERT_FIELD), as Pandemonium. Replaces spell_effects/wetlands.c. Proofs: layouts 365 (Forest destroyed, Wetlands on the backrow) and 366 (control: Forest stays). The field revert is not peeked."
+      },
+      {
+        "entry": "PERMANENT",
+        "note": "Approved: All Aqua-Type/WATER/Level 2 or lower monsters gain 1200 ATK, both sides. The slash in the approved text lists the properties one monster has (as the Jam Breeding Machine token line, Aqua-Type/WATER/LEVEL 1), so all three must hold: one filter with type AQUA, attribute WATER and level_max 2 (SCAN +1200, who BOTH). The legacy wetlands.c also required all three. Read as an OR, the row would also boost Kuriboh (FIEND, Level 1), which the legacy did not (E2 layout 358 with the OR row gave LP 7000). Layout 362 (Kuriboh, LP 5800) proves the AND."
+      }
+    ],
+    "VALHALLA_HALL_OF_THE_FALLEN": [
+      {
+        "entry": "ACTIVATE",
+        "note": "E2. Approved: once per turn, Special Summon 1 Fairy from your hand; no monsters to activate and resolve it. The placement has no steps (stays_on_field), so the Spell is placed face-up with no gate, as the legacy. Replaces spell_effects/valhalla_hall_of_the_fallen.c."
+      },
+      {
+        "entry": "SPELL_IGNITION",
+        "note": "E2. Once per turn (opt), a second activation of the charged face-up Spell: SK_REQUIRE no_own_monster (the gate and the resolution), then SK_SPECIAL_SUMMON 1 FAIRY from HAND (pick). The legacy resolved it during the placement; the card's printed effect is activated from the field, so the second activation is the converted timing. Proofs: layouts 354 (Happy Lover summoned) and 355 (control: Kuriboh on the field, Happy Lover stays in hand); the AI uses it (363: Dark Witch, Level 5, summoned from the AI hand; 364 control)."
+      }
+    ],
+    "WATERHAZARD": [
+      {
+        "entry": "ACTIVATE",
+        "note": "E2. The placement has no steps (stays_on_field), as Valhalla. Replaces spell_effects/waterhazard.c."
+      },
+      {
+        "entry": "SPELL_IGNITION",
+        "note": "E2. Approved: once per turn, Special Summon 1 Level 4 or lower WATER monster from your hand; no monsters to activate and resolve it. SK_REQUIRE no_own_monster, then SK_SPECIAL_SUMMON from HAND (pick), filter MONSTER attribute AQUA (the WATER enum value, 10) and level_max 4. Proofs: layouts 356 (Jellyfish summoned) and 357 (control: Kuriboh on the field, Jellyfish stays in hand)."
+      }
     ]
   }
 }

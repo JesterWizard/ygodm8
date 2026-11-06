@@ -211,6 +211,10 @@ class TestLayouts(unittest.TestCase):
             # Hecatrice's Valhalla (the Deck top that SK_SEARCH reads).
             "E1DedYes", "E1DedCtl", "E1DivYes", "E1DivCtl", "E1VoltYes", "E1VoltCtl",
             "E1GkYes", "E1GkCtl", "E1HecYes", "E1HecCtl", "E1HeraldYes", "E1HeraldCtl",
+            # E2 (layouts 346 to 366): the player's Deck top (the cards the draw, mill and search read) in the Solar Recharge,
+            # Terraforming and Trade-In layouts. The others set only the AI's Deck top (Blue-Eyes Ultimate Dragon; Dark Witch in the
+            # Valhalla AI probes).
+            "E2SolYes", "E2SolCtl", "E2TerYes", "E2TerCtl", "E2TraYes", "E2TraCtl",
         }
         text = _read(LAYOUTS_C)
         names = []

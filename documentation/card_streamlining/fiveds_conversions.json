@@ -355,6 +355,30 @@
         "The IGNITION discard stand-in (not printed)."
       ],
       "deviation": "Dropped: the destroy replacement (not coded) and the IGNITION discard stand-in (not printed). The grant reads face-up Dragons only, the same as the C's face-up test."
+    },
+    {
+      "batch": "E2",
+      "cardId": "TERRAFORMING",
+      "approved_text": "Add 1 Field Spell from your Deck to your hand.",
+      "kept": "SK_SEARCH count 1, filter SPELL with spell_kind FIELD (the Field Spell test).",
+      "dropped": [],
+      "deviation": "No legacy file and no dispatch case: the card had no effect before, and the vanilla spell path does not handle it. Nothing is bypassed."
+    },
+    {
+      "batch": "E2",
+      "cardId": "SPINED_GILLMAN",
+      "approved_text": "All Fish, Sea Serpent, and Aqua-Type monsters you control gain 400 ATK.",
+      "kept": "PERMANENT SCAN SK_STAT_DELTA ATK +400, who SELF, filter types FISH / SEA_SERPENT / AQUA, face_up_only.",
+      "dropped": [],
+      "deviation": "Gillman is itself a Sea Serpent and gets its own +400, as the legacy did. Replaces activated_effects/spined_gillman.c and its two card_hooks.c stat calls."
+    },
+    {
+      "batch": "E2",
+      "cardId": "WETLANDS",
+      "approved_text": "All Aqua-Type/WATER/Level 2 or lower monsters gain 1200 ATK.",
+      "kept": "ACTIVATE (stays on the field) destroys the other Field Spells on both sides and reverts the field (SK_DESTROY, SK_REVERT_FIELD, as Pandemonium). PERMANENT SCAN ATK +1200 for BOTH, one filter: MONSTER, type AQUA, attribute AQUA (WATER), level_max 2.",
+      "dropped": [],
+      "deviation": "Reads the approved '/' list as one monster's properties (all three), as the legacy wetlands.c did. Read as an OR the row also boosts Kuriboh (FIEND, Level 1), which the legacy never did; the OR row was tried in E2 pass 1 (LP 7000 with Kuriboh) and dropped. Replaces spell_effects/wetlands.c."
     }
   ]
 }
