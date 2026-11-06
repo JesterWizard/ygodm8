@@ -335,12 +335,13 @@
     },
     {
       "cardId": "SNAKE_WHISTLE",
-      "status": "DEFERRED",
+      "status": "CONVERTED",
       "verdict": "ADD_EFFECT",
       "missing": "OWN_MONSTER_SENT_FILTER: TRAP_ON_CARD_SENT_TO_GY's event_filter has no 'you control' or 'destroyed' key, so it would also fire on the opponent's Reptiles and on tributes.",
       "suggested_text": "Activate only when a Reptile-Type monster you control is destroyed. Special Summon 1 Level 4 or lower Reptile-Type monster from your Deck.",
-      "batch": "INF10",
-      "inf10_reason": "DEFERRED (INF10): the approved text is an optional activation. The trap row cannot prompt here: the generator refuses optional on TRAP_ON_CARD_SENT_TO_GY, and a row built with it (layout 510) summoned Reptilianne Viper with no Activate prompt visible and with B pressed (the prompt was not observed). A mandatory row would drop the optional clause, so the card stays on the legacy (dead code: no trap dispatch, src_custom/trap_effects/snake_whistle.c)."
+      "batch": "INF11",
+      "inf10_reason": "DEFERRED (INF10): the approved text is an optional activation. The trap row cannot prompt here: the generator refuses optional on TRAP_ON_CARD_SENT_TO_GY, and a row built with it (layout 510) summoned Reptilianne Viper with no Activate prompt visible and with B pressed (the prompt was not observed). A mandatory row would drop the optional clause, so the card stays on the legacy (dead code: no trap dispatch, src_custom/trap_effects/snake_whistle.c).",
+      "inf11_reason": "CONVERTED (INF11): optional TRAP_ON_CARD_SENT_TO_GY SET copy (own_gy, cause DESTROYED, event_filter REPTILE); SK_SPECIAL_SUMMON from the Deck, Level 4 or lower REPTILE, pick. The generator now accepts optional on the SET copy of a sent-to-GY trap; the runtime prompt (Activate effect? Yes/No) is the trap-window prompt. Proofs: layout 510 (Yes: Reptilianne Viper summoned, Snake Whistle to the Graveyard), 510 with DOWN, A at the prompt (No: no summon, Viper stays in the Deck, Snake Whistle stays Set), 511 (AI Reptile destroyed: no prompt), 512 (Venom Cobra tributed: no prompt), 516 (non-Reptile Flame Swordsman destroyed: no prompt). The legacy trap_effects/snake_whistle.c was dead code (no dispatch) and is removed."
     },
     {
       "cardId": "STARDUST_DRAGON",

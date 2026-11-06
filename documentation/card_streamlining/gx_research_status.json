@@ -712,12 +712,13 @@
     },
     {
       "cardId": "BACKFIRE",
-      "status": "DEFERRED",
+      "status": "CONVERTED",
       "verdict": "KEEP",
       "missing": "TRAP_OWN_SENT_TO_GY: TRAP_ON_CARD_SENT_TO_GY has no key tying the sent card to the trap controller's own side (event_filter has card_kind only), so a copy would also react to the opponent's FIRE monsters.",
       "suggested_text": "If a face-up FIRE monster(s) you control is destroyed and sent to the GY: Inflict 500 damage to your opponent.",
-      "batch": "INF10",
-      "inf10_reason": "DEFERRED (INF10): the engine block (own_gy, cause DESTROYED: summonMode bits 0x80 / 0x08; EFFECT_EVENT_SENT_BY_DESTROY set by Duel_DestroyZone and battle destroys) works in the emulator for a battle destroy (layout 507: AI LP 8000 to 7500) and for the AI's FIRE monster (layout 509: no burn). The tribute control (layout 508) could not be driven: the tribute selection did not open with the keys tried. Legacy kept: src_custom/trap_effects/backfire.c. Also: Dark Hole / mass destroy does not set the cause (no event), same as the legacy (no ON_DESTROY)."
+      "batch": "INF11",
+      "inf10_reason": "DEFERRED (INF10): the engine block (own_gy, cause DESTROYED: summonMode bits 0x80 / 0x08; EFFECT_EVENT_SENT_BY_DESTROY set by Duel_DestroyZone and battle destroys) works in the emulator for a battle destroy (layout 507: AI LP 8000 to 7500) and for the AI's FIRE monster (layout 509: no burn). The tribute control (layout 508) could not be driven: the tribute selection did not open with the keys tried. Legacy kept: src_custom/trap_effects/backfire.c. Also: Dark Hole / mass destroy does not set the cause (no event), same as the legacy (no ON_DESTROY).",
+      "inf11_reason": "CONVERTED (INF11): TRAP_ON_CARD_SENT_TO_GY with own_gy, cause DESTROYED and copy FACE_UP (a face-up Backfire only; generator copy key on the sent-to-GY trap, EFFECT_FLAG_FACE_UP_COPY_ONLY) and event_filter attribute PYRO face_up_only; 500 damage to the opponent. The turn-start flip is the TRAP_ON_OPP_TURN_START SET row (stays_on_field). Proofs: layout 507 (battle destroy: AI LP 8000 to 7500), 509 (AI FIRE control: no burn), 508 (tribute control: Flame Swordsman tributed, no burn), 515 (face-down Backfire control: no burn), 517 (flip at the AI turn start: Backfire was activated). Legacy trap_effects/backfire.c, include/backfire.h, the turn-start call and the two C-callback rows removed. Difference from legacy: a face-down Backfire no longer counts (the text says face-up; the legacy also read face-down FIRE monsters as triggers)."
     },
     {
       "cardId": "HAMON_LORD_OF_STRIKING_THUNDER",

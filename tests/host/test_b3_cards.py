@@ -73,7 +73,7 @@ class B3Layouts(unittest.TestCase):
             self.assertIn("sScreenshotLayout_" + name + " APPEND_RODATA", layouts)
             self.assertIn("extern const struct TimedDuelLayout sScreenshotLayout_" + name + ";", header)
             self.assertIn("sScreenshotLayout_" + name + ",", table)
-        self.assertEqual(len(re.findall(r"MECHANICS_TUTORIAL_ENTRY\(", table)), 514)  # INF10 appends 503 to 514 (12 layouts)  # INF9 appends 490 to 502 (13 layouts)  # INF5 appends 447, 448 and 449 (Pot yes / control / Necrovalley). INF4 appends 430 to 446 (layout 446 added in the INF4 revision) (INF3 ends at 429). INF3 appends 416 to 429 (415 before INF3; INF2 appends 414 and 415, Heated Heart)
+        self.assertEqual(len(re.findall(r"MECHANICS_TUTORIAL_ENTRY\(", table)), 517)  # INF11 appends 515 to 517 (3 layouts)  # INF10 appends 503 to 514 (12 layouts)  # INF9 appends 490 to 502 (13 layouts)  # INF5 appends 447, 448 and 449 (Pot yes / control / Necrovalley). INF4 appends 430 to 446 (layout 446 added in the INF4 revision) (INF3 ends at 429). INF3 appends 416 to 429 (415 before INF3; INF2 appends 414 and 415, Heated Heart)
 
 
 if __name__ == "__main__":

@@ -116,7 +116,7 @@ class LayoutsDeclared(unittest.TestCase):
         for name in self.NAMES:
             self.assertIn(f"const struct TimedDuelLayout sScreenshotLayout_{name} APPEND_RODATA", text, name)
         table = TABLE.read_text(encoding="utf-8")
-        self.assertEqual(len(re.findall(r"MECHANICS_TUTORIAL_ENTRY\(", table)), 514)  # INF10 appends 503 to 514 (12 layouts)  # INF9 appends 490 to 502 (13 layouts)
+        self.assertEqual(len(re.findall(r"MECHANICS_TUTORIAL_ENTRY\(", table)), 517)  # INF11 appends 515 to 517 (3 layouts)  # INF10 appends 503 to 514 (12 layouts)  # INF9 appends 490 to 502 (13 layouts)
 
 
 if __name__ == "__main__":

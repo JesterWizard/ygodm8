@@ -193,6 +193,8 @@ class TestRealManifestUnchanged(unittest.TestCase):
                                  "ELEMENTAL_HERO_CAPTAIN_GOLD", "MORPHTRONIC_BIND",
                                  # INF10: Evil HERO Adusted Gold (HAND_IGNITION search plus the RULE CANNOT_ATTACK while)
                                  "EVIL_HERO_ADUSTED_GOLD",
+                                 # INF11: Backfire (TRAP_ON_OPP_TURN_START flip plus TRAP_ON_CARD_SENT_TO_GY)
+                                 "BACKFIRE",
                                  # INF8: Brave Neos (PERMANENT scan plus the ON_BATTLE_DESTROYS search)
                                  "ELEMENTAL_HERO_BRAVE_NEOS",
                                  # INF4: The A. Forces (ACTIVATE stays_on_field and the PERMANENT ATK scan)

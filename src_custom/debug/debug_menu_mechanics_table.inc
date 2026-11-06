@@ -1115,3 +1115,11 @@
   MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF10NobleAttackerCtl, DUELIST_TRISTAN_092,
                            sShot_Title_INF10NobleAttackerCtl, NULL, NULL, CARD_NONE)
 /* INF10 END */
+/* INF11 BEGIN (layouts 515+) */
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF11BackfireSetCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_INF11BackfireSetCtl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF11SnakeWhistleFsCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_INF11SnakeWhistleFsCtl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF11BackfireFlip, DUELIST_TRISTAN_092,
+                           sShot_Title_INF11BackfireFlip, NULL, NULL, CARD_NONE)
+/* INF11 END */

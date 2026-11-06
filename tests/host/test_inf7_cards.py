@@ -84,7 +84,7 @@ class LayoutsAndRam(unittest.TestCase):
 
     def test_table_entry_count(self):
         table = _read(TABLE_INC)
-        self.assertEqual(len(re.findall(r"MECHANICS_TUTORIAL_ENTRY\(", table)), 514)  # INF10 appends 503 to 514 (12 layouts)  # INF9 appends 490 to 502 (13 layouts)
+        self.assertEqual(len(re.findall(r"MECHANICS_TUTORIAL_ENTRY\(", table)), 517)  # INF11 appends 515 to 517 (3 layouts)  # INF10 appends 503 to 514 (12 layouts)  # INF9 appends 490 to 502 (13 layouts)
 
     def test_ai_backup_unchanged(self):
         self.assertIn("#define AI_SIM_EFFECT_BACKUP_BYTES 0x652", _read(AI_BACKUP_H))

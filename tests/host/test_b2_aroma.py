@@ -62,7 +62,7 @@ class CananRowTests(unittest.TestCase):
 
     def test_cananga_generated_rows_use_the_lp_higher_while(self):
         text = _read(SCRIPTS_INC)
-        self.assertIn("EFFECT_SCRIPT_SK_STAT_DELTA, EFFECT_WHO_OPP, EFFECT_STAT_DELTA_BOTH, 0, -500, 23", text)
+        self.assertIn("EFFECT_SCRIPT_SK_STAT_DELTA, EFFECT_WHO_OPP, EFFECT_STAT_DELTA_BOTH, 0, -500, 25", text)  # INF11: step-array offset moved 23 -> 25 (Backfire and Snake Whistle rows added before it)
         scripts = _read(REGISTRY_INC)
         lp_higher = re.search(r"\{ EFFECT_WHILE_LP_HIGHER, 0, 0 \}", scripts)
         self.assertIsNotNone(lp_higher)
@@ -164,7 +164,7 @@ class LegacyRemovedTests(unittest.TestCase):
 
     def test_tally_total_drops_by_two(self):
         text = _read(TALLY_MD)
-        self.assertIn("- `710` effects", text)  # INF6 (Golden, Helios and Heat rows dropped, 724 -> 721). INF5 (Pot of Avarice row dropped, 725 -> 724). INF4 (five rows dropped, 730 -> 725)
+        self.assertIn("- `707` effects", text)  # INF6 (Golden, Helios and Heat rows dropped, 724 -> 721). INF5 (Pot of Avarice row dropped, 725 -> 724). INF4 (five rows dropped, 730 -> 725)
         self.assertNotIn("aromage_bergamot.c", text)
         self.assertNotIn("aromage_cananga.c", text)
 

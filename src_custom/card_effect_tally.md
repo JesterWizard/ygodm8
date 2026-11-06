@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `710` effects
+- `707` effects
 
 ## Tally
 
@@ -117,12 +117,10 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `spell_effects` | `Allure Of Darkness` | `src_custom/spell_effects/allure_of_darkness.c` |
 | `trap_effects` | `Anti Spell Fragrance` | `src_custom/trap_effects/anti_spell_fragrance.c` |
 | `activated_effects` | `Apprentice Illusion Magician` | `src_custom/activated_effects/apprentice_illusion_magician.c` |
-| `trap_effects` | `Backfire` | `src_custom/trap_effects/backfire.c` |
 | `spell_effects` | `Backup Squad` | `src_custom/spell_effects/backup_squad.c` |
 | `turn_effects` | `Armed Dragon Lv3` | `src_custom/turn_effects/armed_dragon_lv3.c` |
 | `activated_effects` | `Armed Dragon Lv7` | `src_custom/activated_effects/armed_dragon_lv7.c` |
 | `activated_effects` | `Armed Dragon Lv10` | `src_custom/activated_effects/armed_dragon_lv10.c` |
-| `trap_effects` | `Backfire` | `src_custom/trap_effects/backfire.c` |
 | `spell_effects` | `Berserker Soul` | `src_custom/spell_effects/berserker_soul.c` |
 | `spell_effects` | `Celestial Sword Eatos` | `src_custom/spell_effects/celestial_sword_eatos.c` |
 | `spell_effects` | `Chaos Form` | `src_custom/spell_effects/chaos_form.c` |
@@ -366,7 +364,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `trap_effects` | `Shaddoll Schism` | `src_custom/trap_effects/shaddoll_schism.c` |
 | `trap_effects` | `Snake Deitys Command` | `src_custom/trap_effects/snake_deitys_command.c` |
 | `spell_effects` | `Snake Rain` | `src_custom/spell_effects/snake_rain.c` |
-| `trap_effects` | `Snake Whistle` | `src_custom/trap_effects/snake_whistle.c` |
 | `spell_effects` | `Soul Servant` | `src_custom/spell_effects/soul_servant.c` |
 | `spell_effects` | `Supreme Kings Castle` | `src_custom/spell_effects/supreme_kings_castle.c` |
 | `spell_effects` | `That Grass Looks Greener` | `src_custom/spell_effects/that_grass_looks_greener.c` |

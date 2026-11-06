@@ -669,3 +669,8 @@ static const u8 sShot_Title_INF10SnakeWhistleTributeCtl[] APPEND_RODATA = "INF10
 static const u8 sShot_Title_INF10NobleDefenderYes[] APPEND_RODATA = "INF10 Gravekeeper's Nobleman defender (layout 513)";
 static const u8 sShot_Title_INF10NobleAttackerCtl[] APPEND_RODATA = "INF10 Gravekeeper's Nobleman attacker (layout 514)";
 /* INF10 END */
+/* INF11 BEGIN (layouts 515+) */
+static const u8 sShot_Title_INF11BackfireSetCtl[] APPEND_RODATA = "INF11 Backfire Set control (layout 515)";
+static const u8 sShot_Title_INF11SnakeWhistleFsCtl[] APPEND_RODATA = "INF11 Snake Whistle non-Reptile control (layout 516)";
+static const u8 sShot_Title_INF11BackfireFlip[] APPEND_RODATA = "INF11 Backfire Set flip (layout 517)";
+/* INF11 END */

@@ -33,8 +33,7 @@ INF10_LAYOUTS = (
     "INF10NobleDefenderYes", "INF10NobleAttackerCtl",
 )
 DEFERRED_LEGACY = (
-    "src_custom/trap_effects/backfire.c", "include/backfire.h", "src_custom/trap_effects/snake_whistle.c",
-    "src_custom/activated_effects/gravekeepers_nobleman.c", "include/gravekeepers_nobleman.h",
+    "src_custom/activated_effects/gravekeepers_nobleman.c", "include/gravekeepers_nobleman.h",  # INF11: backfire.c, backfire.h, snake_whistle.c removed
 )
 
 
@@ -89,7 +88,8 @@ class SearchPickEngine(unittest.TestCase):
 
 class DeferredBlocks(unittest.TestCase):
     def test_backfire_snake_whistle_nobleman_have_no_rows(self):
-        for card in ("BACKFIRE", "SNAKE_WHISTLE", "GRAVEKEEPERS_NOBLEMAN", "POISON_OF_THE_OLD_MAN"):
+        # INF11: BACKFIRE and SNAKE_WHISTLE are converted (rows exist; see test_inf11_cards.py). Pin-only update.
+        for card in ("GRAVEKEEPERS_NOBLEMAN", "POISON_OF_THE_OLD_MAN"):
             self.assertEqual(_rows(card), [], card)
 
     def test_deferred_legacy_present(self):
@@ -131,7 +131,7 @@ class Layouts(unittest.TestCase):
     def test_table_has_502_plus_entries(self):
         table = TABLE.read_text(encoding="utf-8")
         entries = len(re.findall(r"MECHANICS_TUTORIAL_ENTRY\(", table))
-        self.assertEqual(entries, 502 + len(INF10_LAYOUTS))
+        self.assertEqual(entries, 502 + len(INF10_LAYOUTS) + 3)  # INF11 appends 515 to 517 (3 layouts)
 
 
 class Tally(unittest.TestCase):

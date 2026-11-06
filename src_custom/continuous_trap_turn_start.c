@@ -7,7 +7,6 @@ void TryActivateAMAZONESS_HOT_SPRINGOnOpponentTurnStart(void);
 void TryActivateAMAZONESS_ONSLAUGHTOnOpponentTurnStart(void);
 void TryActivateANCIENT_GEAR_DUELOnOpponentTurnStart(void);
 void TryActivateANTI_SPELL_FRAGRANCEOnOpponentTurnStart(void);
-void TryActivateBACKFIREOnOpponentTurnStart(void);
 void TryActivateBLESSED_WINDSOnOpponentTurnStart(void);
 void TryActivateDOPPELGANGEROnOpponentTurnStart(void);
 void TryActivateDRAGON_S_RAGEOnOpponentTurnStart(void);
@@ -40,7 +39,6 @@ void ContinuousTraps_TryActivateOnOpponentTurnStart(void)
   TryActivateAMAZONESS_ONSLAUGHTOnOpponentTurnStart();
   TryActivateANCIENT_GEAR_DUELOnOpponentTurnStart();
   TryActivateANTI_SPELL_FRAGRANCEOnOpponentTurnStart();
-  TryActivateBACKFIREOnOpponentTurnStart();
   TryActivateBLESSED_WINDSOnOpponentTurnStart();
   TryActivateDOPPELGANGEROnOpponentTurnStart();
   TryActivateDRAGON_S_RAGEOnOpponentTurnStart();

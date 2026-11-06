@@ -106,6 +106,7 @@ APPROVED_OPTIONAL_ROWS = (
     ("SHADDOLL_HEDGEHOG", "ON_FLIP"),
     ("SHADDOLL_HOUND", "ON_FLIP"),
     ("SHADDOLL_SQUAMATA", "ON_FLIP"),
+    ("SNAKE_WHISTLE", "TRAP_ON_CARD_SENT_TO_GY"),  # INF11: the Set copy of a sent-to-GY Normal Trap (the player is asked)
     ("SPIRIT_OF_THE_POT_OF_GREED", "ON_ANY_SPELL"),
     ("TEST_PANTHER", "ON_SUMMON"),
     ("THE_AGENT_OF_CREATION_VENUS", "ON_SUMMON"),
@@ -137,7 +138,7 @@ class OptionalTriggerRowTests(unittest.TestCase):
 
     def test_frozen_list_is_sorted_and_unique(self):
         self.assertEqual(list(APPROVED_OPTIONAL_ROWS), sorted(set(APPROVED_OPTIONAL_ROWS)))
-        self.assertEqual(len(APPROVED_OPTIONAL_ROWS), 95)  # INF8: + Brave Neos (ON_BATTLE_DESTROYS, optional search). INF4: + Armageddon Knight (ON_SUMMON, optional). GB2: + nine Gladiator Beast rows (Retiari, Sagittarii and Tygerius ON_SUMMON; the tag-outs of Retiari, Sagittarii, Dimacari, Alexander, Secutor, Torax). GB1: + the five Gladiator Beast tag-out rows (79 before GB1). E1: + Elemental HERO Voltic (ON_BATTLE_DAMAGE, optional). PG44: + Pandemonium (ON_ANY_SENT_TO_GY). PG38: + Gilasaurus (ON_SUMMON, decider OPP). PG37: + Armed Dragon LV5 and Horus LV4 (End Phase). 68 + Ghost Knight of Jackal and Goyo Guardian (PG7); + Watapon (PG18); + Spirit of the Pot of Greed (PG24); + Vampire Baby (PG28); + Weapon Change (PG29)
+        self.assertEqual(len(APPROVED_OPTIONAL_ROWS), 96)  # INF11: + Snake Whistle (TRAP_ON_CARD_SENT_TO_GY, Set copy, optional)  # INF8: + Brave Neos (ON_BATTLE_DESTROYS, optional search). INF4: + Armageddon Knight (ON_SUMMON, optional). GB2: + nine Gladiator Beast rows (Retiari, Sagittarii and Tygerius ON_SUMMON; the tag-outs of Retiari, Sagittarii, Dimacari, Alexander, Secutor, Torax). GB1: + the five Gladiator Beast tag-out rows (79 before GB1). E1: + Elemental HERO Voltic (ON_BATTLE_DAMAGE, optional). PG44: + Pandemonium (ON_ANY_SENT_TO_GY). PG38: + Gilasaurus (ON_SUMMON, decider OPP). PG37: + Armed Dragon LV5 and Horus LV4 (End Phase). 68 + Ghost Knight of Jackal and Goyo Guardian (PG7); + Watapon (PG18); + Spirit of the Pot of Greed (PG24); + Vampire Baby (PG28); + Weapon Change (PG29)
 
     def test_optional_rows_equal_the_approved_list(self):
         self.assertEqual(_optional_pairs(self.scripts), list(APPROVED_OPTIONAL_ROWS))
@@ -147,6 +148,8 @@ class OptionalTriggerRowTests(unittest.TestCase):
             if s.get("optional") is True:
                 # PG6: the Set copy of a draw trap (TRAP_ON_OPP_DRAW, "copy": "SET") is the player's activation, asked as a prompt.
                 draw_set = s["trigger"] in ("TRAP_ON_OPP_DRAW", "TRAP_ON_MY_DRAW") and s.get("copy") == "SET"
+                # INF11: the Set copy of TRAP_ON_CARD_SENT_TO_GY (Snake Whistle) is the same kind of prompt.
+                draw_set = draw_set or (s["trigger"] == "TRAP_ON_CARD_SENT_TO_GY" and s.get("copy") == "SET")
                 self.assertTrue(s["trigger"].startswith("ON_") or s["trigger"] in ("GY_STANDBY", "GY_END_PHASE")
                                 or draw_set, msg=s["cardId"])
 

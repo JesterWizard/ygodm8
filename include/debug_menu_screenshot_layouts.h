@@ -609,3 +609,8 @@ extern const struct TimedDuelLayout sScreenshotLayout_INF10SnakeWhistleTributeCt
 extern const struct TimedDuelLayout sScreenshotLayout_INF10NobleDefenderYes;
 extern const struct TimedDuelLayout sScreenshotLayout_INF10NobleAttackerCtl;
 /* INF10 END */
+/* INF11 BEGIN (layouts 515+) */
+extern const struct TimedDuelLayout sScreenshotLayout_INF11BackfireSetCtl;
+extern const struct TimedDuelLayout sScreenshotLayout_INF11SnakeWhistleFsCtl;
+extern const struct TimedDuelLayout sScreenshotLayout_INF11BackfireFlip;
+/* INF11 END */

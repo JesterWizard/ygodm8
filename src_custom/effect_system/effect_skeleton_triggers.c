@@ -939,6 +939,9 @@ u8 EffectCond_SkelTrapCardSentToGy(struct EffectCtx *ctx)
   }
   if (zone == NULL)
     return FALSE;
+  /* INF11 ("copy": "SET", Snake Whistle): a Set copy only. A non-stays Trap's copy is already a Set copy; this keeps the flag honest. */
+  if ((ctx->effect->flags & EFFECT_FLAG_SET_COPY_ONLY) && EffectZone_IsFaceUpForEffects(zone))
+    return FALSE;
   ctx->zone = zone;
   return EffectCond_SkeletonGate(ctx);
 }

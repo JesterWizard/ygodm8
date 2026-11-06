@@ -1568,7 +1568,8 @@
       "missing": "SS_FACE_DOWN_DEFENSE: SK_SPECIAL_SUMMON has no position key; its only mode is face-up Attack, so the printed face-down Defense Position cannot be expressed.",
       "suggested_text": "When this card you control is destroyed by battle with an opponent's attacking monster and sent to your Graveyard: You can Special Summon 1 Gravekeeper's monster from your Deck in face-down Defense Position, except Gravekeeper's Nobleman.",
       "batch": "INF10",
-      "inf10_reason": "DEFERRED (INF10): the as_defender engine flag is built (ON_BATTLE_DESTROY event flag set in battle_damage_hooks.c, row bit 0x01). The defender-yes case was not reached in the emulator: the AI did not attack the Nobleman (face-up ATK 1000 and face-down Defense, turns 2 and 3; layouts 513 variants). The attacker-no-fire correction (layout 514) was not run. Legacy kept: src_custom/activated_effects/gravekeepers_nobleman.c."
+      "inf10_reason": "DEFERRED (INF10): the as_defender engine flag is built (ON_BATTLE_DESTROY event flag set in battle_damage_hooks.c, row bit 0x01). The defender-yes case was not reached in the emulator: the AI did not attack the Nobleman (face-up ATK 1000 and face-down Defense, turns 2 and 3; layouts 513 variants). The attacker-no-fire correction (layout 514) was not run. Legacy kept: src_custom/activated_effects/gravekeepers_nobleman.c.",
+      "inf11_reason": "DEFERRED (INF11): the defender-yes case (layout 513) is still not proven. The AI Blue-Eyes White Dragon leaves the AI row at the first AI-turn A press with no battle (AI LP 8000, the Nobleman still face-down, our Graveyard empty, the Dragon in the AI Graveyard); the removal is not explained, so no AI attack on the face-down Nobleman was reached. Legacy activated_effects/gravekeepers_nobleman.c kept; no row. Layouts 513 (defender) and 514 (attacker control) are not proven."
     },
     {
       "cardId": "GRAVEKEEPERS_ORACLE",

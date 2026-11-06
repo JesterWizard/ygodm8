@@ -3360,6 +3360,22 @@
         "entry": "RULE",
         "note": "INF10: approved clause \"cannot attack unless you control a Fusion Monster\": CANNOT_ATTACK while self_controls_no_monster (FUSION; face-down Fusions count). Proof: layouts 505 (no Fusion: the attack does not hit; AI LP 8000) and 506 (Flame Swordsman on the field: AI LP 5900)."
       }
+    ],
+    "BACKFIRE": [
+      {
+        "entry": "TRAP_ON_OPP_TURN_START",
+        "note": "INF11: approved text (popup_1). The continuous Trap's flip at the opponent's turn start (SET copy, stays_on_field), replacing TryActivateBACKFIREOnOpponentTurnStart. Proof: layout 517 (Backfire Set on our backrow; the AI turn start turns it face-up: \"Backfire was activated.\")."
+      },
+      {
+        "entry": "TRAP_ON_CARD_SENT_TO_GY",
+        "note": "INF11: approved text (popup_1): a face-up FIRE monster you control destroyed (cause DESTROYED, own_gy: the copies of the destroyed monster's own controller; copy FACE_UP: a face-up Backfire only; event_filter attribute PYRO, face_up_only). SK_CHANGE_LP OPP -500 (the opponent of the copy's controller). Tribute and cost sends do not fire. Not proven in INF11: Dark Hole (INF10 research: no ON_DESTROY is emitted, so no burn, as the legacy); two Backfires (PER_COPY: each copy runs once). Legacy trap_effects/backfire.c removed. Proofs: layouts 507 (burn), 509 (AI FIRE control), 508 (tribute control), 515 (Set control)."
+      }
+    ],
+    "SNAKE_WHISTLE": [
+      {
+        "entry": "TRAP_ON_CARD_SENT_TO_GY",
+        "note": "INF11: approved text (popup_1, popup_2). A Normal Trap: the SET copy with \"optional\" (the player is asked: Activate effect? Yes/No; the generator allows optional on the SET copy of a sent-to-GY trap). own_gy and cause DESTROYED, event_filter REPTILE (a Reptile you control, face-up or Set, that is destroyed). SK_SPECIAL_SUMMON from the Deck, Level 4 or lower REPTILE, pick (the human chooses from a Deck menu; the AI takes the first match). The trap leaves the field after its run. Differences: the legacy was dead code (never dispatched, so the card did nothing). Proofs: layouts 510 (Yes, No via DOWN, A at the prompt), 511 (AI Reptile control), 512 (tribute control), 516 (non-Reptile control). Legacy trap_effects/snake_whistle.c removed."
+      }
     ]
   }
 }

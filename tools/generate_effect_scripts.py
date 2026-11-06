@@ -908,6 +908,9 @@ TRAP_EVENT_TRIGGERS = frozenset({"TRAP_ON_OPP_TURN_START", "TRAP_ON_MY_STANDBY",
 # face-up and keeps it, stays_on_field), "FACE_UP" for a face-up copy only (the reaction). A trigger may appear twice on one card
 # only with the two copies, and the FACE_UP entry must come first (check_draw_copies).
 DRAW_TRAP_TRIGGERS = frozenset({"TRAP_ON_OPP_DRAW", "TRAP_ON_MY_DRAW"})
+# INF11: the sent-to-GY trap row takes "copy" too (SET: EFFECT_FLAG_SET_COPY_ONLY; FACE_UP: EFFECT_FLAG_FACE_UP_COPY_ONLY).
+SENT_TO_GY_COPY_TRIGGER = "TRAP_ON_CARD_SENT_TO_GY"
+SENT_TO_GY_COPY_FLAGS = {"SET": "EFFECT_FLAG_SET_COPY_ONLY", "FACE_UP": "EFFECT_FLAG_FACE_UP_COPY_ONLY"}
 # PG28 (Drop Off): TRAP_ON_OPP_DRAW with "normal_draw": true runs only for the opponent's Draw Phase normal draw.
 DROP_OFF_NORMAL_DRAW_CONDITION = "EffectCond_SkelTrapOppNormalDraw"
 COPY_VALUES = {"SET": "EFFECT_FLAG_SET_COPY_ONLY", "FACE_UP": "EFFECT_FLAG_FACE_UP_COPY_ONLY"}
@@ -995,6 +998,9 @@ def _check_optional_row(s: dict, trigger: str, where: str) -> None:
         raise SystemExit(f"{where}: optional must be true (leave the key out for a row that always runs), "
                          f"got {s['optional']!r}")
     if trigger in DRAW_TRAP_TRIGGERS and s.get("copy") == "SET":
+        return
+    # INF11 (Snake Whistle): the SET copy of a sent-to-GY trap row (a Normal Trap, its Set copy) asks the player too.
+    if trigger == SENT_TO_GY_COPY_TRIGGER and s.get("copy") == "SET":
         return
     if trigger not in OPTIONAL_TRIGGERS:
         raise SystemExit(f"{where}: optional is only for the rows that fire on their own {sorted(OPTIONAL_TRIGGERS)}; "
@@ -4502,6 +4508,21 @@ def _as_defender_check(s: dict, trigger: str, where: str) -> None:
         raise SystemExit(f"{where}: as_defender takes true, on ON_BATTLE_DESTROYED only, got {s['as_defender']!r} on {trigger}")
 
 
+# INF11 (TRAP_ON_CARD_SENT_TO_GY "copy"): "SET" is a Normal Trap's Set copy (no stays_on_field: the Set copy is the one run,
+# Snake Whistle); "FACE_UP" is a continuous Trap's face-up copy only (stays_on_field, own_gy: Backfire). A FACE_UP copy is read by
+# TrapEventCopy with EFFECT_FLAG_FACE_UP_COPY_ONLY, and only the own_gy path reads it.
+SENT_TO_GY_COPY_VALUES = ("SET", "FACE_UP")
+
+
+def _trap_sent_to_gy_copy_check(s: dict, where: str) -> None:
+    if s.get("copy") not in SENT_TO_GY_COPY_VALUES:
+        raise SystemExit(f"{where}: copy on {SENT_TO_GY_COPY_TRIGGER} takes SET or FACE_UP, got {s.get('copy')!r}")
+    if s["copy"] == "SET" and s.get("stays_on_field"):
+        raise SystemExit(f"{where}: copy SET on {SENT_TO_GY_COPY_TRIGGER} is a Normal Trap's Set copy (no stays_on_field)")
+    if s["copy"] == "FACE_UP" and not (s.get("stays_on_field") and s.get("own_gy") is True):
+        raise SystemExit(f"{where}: copy FACE_UP on {SENT_TO_GY_COPY_TRIGGER} needs stays_on_field and own_gy true")
+
+
 def _trap_sent_to_gy_mode(s: dict) -> int:
     mode = 0
     if s.get("own_gy") is True:
@@ -4584,7 +4605,10 @@ def _expand_trigger_entry(s: dict, where: str) -> dict:
     if trigger == SPELL_IGNITION_TRIGGER and not s.get("stays_on_field", False):
         raise SystemExit(f"{where}: SPELL_IGNITION needs stays_on_field true (a face-up Continuous Spell)")
     if "copy" in s and trigger not in DRAW_TRAP_TRIGGERS and not (trigger == "TRAP_ON_OPP_TURN_START" and s.get("copy") == "SET"):
-        raise SystemExit(f"{where}: copy is only for {sorted(DRAW_TRAP_TRIGGERS)}, and TRAP_ON_OPP_TURN_START with SET, not {trigger}")
+        if trigger == SENT_TO_GY_COPY_TRIGGER:
+            _trap_sent_to_gy_copy_check(s, where)
+        else:
+            raise SystemExit(f"{where}: copy is only for {sorted(DRAW_TRAP_TRIGGERS)}, and TRAP_ON_OPP_TURN_START with SET, not {trigger}")
     if trigger in DRAW_TRAP_TRIGGERS:
         if s.get("copy") not in COPY_VALUES:
             raise SystemExit(f"{where}: trigger {trigger} needs copy SET or FACE_UP (which copy of the trap runs the row), "
@@ -5451,6 +5475,8 @@ def _script_rows(
                 flag_list.append(WINDOW_FLAG_TRIGGERS[trigger])
             if trigger in DRAW_TRAP_TRIGGERS:
                 flag_list.append(COPY_VALUES[s["_copy"]])
+            if trigger == SENT_TO_GY_COPY_TRIGGER and s.get("_copy"):
+                flag_list.append(SENT_TO_GY_COPY_FLAGS[s["_copy"]])
             if trigger == "ON_ATTACKED" and s.get("_after"):
                 flag_list.append("EFFECT_FLAG_ATTACK_AFTER_DAMAGE")
             if trigger == "TRAP_ON_ATTACK" and (s.get("_negates")
@@ -9947,7 +9973,7 @@ PG30_REJECTS = [
      "is for a face-up Continuous Spell"),
     (_pg25_entry(cardId="COFFIN_SELLER", kind="TRAP", trigger="TRAP_ON_CARD_SENT_TO_GY", copy="SET", stays_on_field=True,
                  steps=[{"op": "SK_CHANGE_LP", "who": "OPP", "amount": -300}]),
-     "copy is only for"),
+     "is a Normal Trap's Set copy (no stays_on_field)"),  # INF11: copy SET on a sent-to-GY trap is accepted only without stays_on_field
 ]
 
 

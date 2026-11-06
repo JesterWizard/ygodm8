@@ -377,8 +377,6 @@ unsigned IsTrapTriggered__Replacement(void) {
 
 /* ANTI_SPELL_FRAGRANCE trap effect */
   /* TODO: wire ANTI_SPELL_FRAGRANCE in trap dispatcher */
-/* BACKFIRE trap effect */
-  /* TODO: wire BACKFIRE in trap dispatcher */
 /* BREAK_THE_DESTINY trap effect */
   /* TODO: wire BREAK_THE_DESTINY in trap dispatcher */
 /* D_TACTICS trap effect */
@@ -441,8 +439,6 @@ unsigned IsTrapTriggered__Replacement(void) {
   /* TODO: wire SHADDOLL_SCHISM in trap dispatcher */
 /* SNAKE_DEITYS_COMMAND trap effect */
   /* TODO: wire SNAKE_DEITYS_COMMAND in trap dispatcher */
-/* SNAKE_WHISTLE trap effect */
-  /* TODO: wire SNAKE_WHISTLE in trap dispatcher */
 /* TRAP_TRICK trap effect */
   /* TODO: wire TRAP_TRICK in trap dispatcher */
 /* VENOM_BURN trap effect */

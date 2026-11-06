@@ -1899,3 +1899,45 @@ Status: **one conversion** (Evil HERO Adusted Gold), proven in the emulator. Thr
 **Pin-only host test updates (each one):** `test_inf9_cards.py` (Adusted Gold no longer deferred; the legacy file is gone), `test_b3_cards.py`, `test_pg39_four_cards.py`, `test_inf7_cards.py`, `test_inf8_cards.py` (table entry count 502 to 514), `test_effect_phase3.py` (the battle emit is `EffectEvent_EmitBattleDestroyed`), `test_effect_skeleton_ops.py` (SK_SEARCH pick is legal, removed from the bad list), `test_effect_skeleton_sent_to_gy_self.py` (the mask 0x30 to 0x38; the destroy and battle send lines carry BY_DESTROY), `test_effect_skeleton_two_effects.py` (Adusted Gold in the two-entry set), `test_pg15_hand_ignition.py` (Adusted Gold in the HAND_IGNITION table, after Hecatrice), `test_timed_duel_deck_top.py` (the INF10 Deck-top layouts in the allowlist: 503, 504, 510 to 513, 514). Tally pins (total 711 to 710, and the Adusted row gone): `test_b2_aroma.py`, `test_inf9_cards.py`, `test_pg30_four_cards.py`, `test_pg32_four_cards.py`, `test_pg39_four_cards.py` (also the row count 711 to 710), `test_pg43_three_cards.py`. `test_effect_scripts_notes.py` needed no pin: the three deferred cards have no notes (the notes must match a manifest entry).
 
 **Regressions (PNG byte compare):** 15, 30, 35, 36, 40 and 43 are identical to INF9's outputs (`inf9_reg_N`). Against the stored baselines, the differences are the INF9 ones: 15 `b0.png` (pg23_15), 40 `t03.png` (pg43_reg_40), 43 `t04` to `t09` (pg43_reg_43). Outputs in `/home/user/shots/inf10_reg_N`.
+
+## INF11 (Backfire and Snake Whistle converted; Gravekeeper's Nobleman DEFERRED; Poison of the Old Man not built)
+
+Status: **two conversions** (Backfire, Snake Whistle), each proven in the emulator with controls. Gravekeeper's Nobleman stays DEFERRED (no row, legacy kept): the defender case never reached an AI attack. Poison of the Old Man (Block C, SK_CHOICE) was not built in this batch, so it has no row and no legacy change. Layouts 515 to 517 (`src_custom/debug/debug_menu_screenshot_layouts.c`, the INF11 block; output `/home/user/shots/inf11_N`). Layouts 503 to 514 from INF10 are re-used as the proofs below.
+
+**Engine (generator and runtime, no new RAM, AI_SIM_EFFECT_BACKUP_BYTES stays 0x652):**
+- `tools/generate_effect_scripts.py`: `copy` is accepted on `TRAP_ON_CARD_SENT_TO_GY` (`SENT_TO_GY_COPY_TRIGGER`, `_trap_sent_to_gy_copy_check`): `"SET"` (a Normal Trap's Set copy, no `stays_on_field`) sets `EFFECT_FLAG_SET_COPY_ONLY`; `"FACE_UP"` (a continuous Trap's face-up copy, `stays_on_field` and `own_gy` true) sets `EFFECT_FLAG_FACE_UP_COPY_ONLY`. `optional` is accepted on the SET copy of that trigger (`_check_optional_row`). The skeleton-sample rejection for `copy` on that trigger now expects the new message (pin in the same file).
+- `src_custom/effect_system/effect_skeleton_triggers.c` (`EffectCond_SkelTrapCardSentToGy`): a SET-copy row refuses a face-up copy. The face-up copy itself was already read by `TrapEventCopy` (own_gy path, the flag).
+
+**Rows (`tools/effect_scripts_manifest.json`, after the INF10 Adusted Gold RULE row):**
+```json
+{"cardId": "BACKFIRE", "kind": "TRAP", "trigger": "TRAP_ON_OPP_TURN_START", "copy": "SET", "stays_on_field": true, "steps": []},
+{"cardId": "BACKFIRE", "kind": "TRAP", "trigger": "TRAP_ON_CARD_SENT_TO_GY", "own_gy": true, "cause": "DESTROYED", "copy": "FACE_UP", "stays_on_field": true,
+ "event_filter": {"card_kind": "MONSTER", "attribute": "PYRO", "face_up_only": true},
+ "steps": [{"op": "SK_CHANGE_LP", "who": "OPP", "amount": -500}]},
+{"cardId": "SNAKE_WHISTLE", "kind": "TRAP", "trigger": "TRAP_ON_CARD_SENT_TO_GY", "own_gy": true, "cause": "DESTROYED", "copy": "SET", "optional": true,
+ "event_filter": {"card_kind": "MONSTER", "type": "REPTILE"},
+ "steps": [{"op": "SK_SPECIAL_SUMMON", "from": "DECK", "count": 1, "pick": true, "filter": {"card_kind": "MONSTER", "type": "REPTILE", "level_max": 4}}]}
+```
+The two C-callback rows of Backfire (`ON_DESTROY`, `ON_BATTLE_DESTROY`, `Cond_BackfireOnDestroy`) are deleted from the manifest.
+
+**Legacy removed:** `src_custom/trap_effects/backfire.c`, `include/backfire.h` (the turn-start flip is now the row), the `TryActivateBACKFIREOnOpponentTurnStart` call and prototype in `continuous_trap_turn_start.c`, the `backfire.h` include in `effect.c`, the TODO comments in `trap_effect_hooks.c` (BACKFIRE, SNAKE_WHISTLE), `src_custom/trap_effects/snake_whistle.c` (dead code: nothing dispatched it). Enum slots are unchanged.
+
+**Proofs** (`/home/user/shots/inf11_*`; the attack input is `scratchpad/inf11/bf_yes.txt`, the tribute input `scratchpad/inf11/bf_tribute.txt`):
+- Backfire: 507 (our Flame Swordsman destroyed by battle, Backfire face-up: AI LP 8000 to 7500, our LP 6800). Control 509 (the AI's Flame Swordsman destroyed by our Dragon: AI LP 6800, no burn). Control 508 (Summoned Skull tributes our Flame Swordsman: Skull on the field, Flame Swordsman in the Graveyard, both LP 8000, Backfire stays). Control 515 (the same battle as 507, Backfire face-down: AI LP 8000). Flip 517 (Backfire Set; the AI turn start turns it face-up: "Backfire was activated.").
+- Snake Whistle: 510 with the attack and A at the prompt (Yes: "Activate effect? Yes/No", Reptilianne Viper summoned to our row 2, Snake Whistle to the Graveyard). 510 with DOWN, A at the prompt (No: no summon, Viper still in the Deck, Snake Whistle still Set, our LP 5100 from the battle). Control 511 (the AI's Venom Cobra destroyed: AI LP 5100, no prompt, Viper still in the Deck). Control 512 (Venom Cobra tributed by Summoned Skull: no prompt, Viper still in the Deck). Control 516 (a non-Reptile Flame Swordsman destroyed: no prompt, Viper still in the Deck, Snake Whistle Set).
+
+**The tribute key path** (proven on 508, used by 512): A, A, A (messages), UP, UP, A (the Flame Swordsman's menu), RIGHT, A (Tribute), A, A, DOWN, DOWN, A (the Summoned Skull in the hand, summoned into the freed zone). The earlier INF10 script stopped before the last DOWN, DOWN, A.
+
+**Gravekeeper's Nobleman (DEFERRED, no row):** layout 513 (the defender) ends the turn; the AI's Blue-Eyes White Dragon leaves the AI row at the first AI-turn A press with no battle (AI LP 8000, our Nobleman still face-down, our Graveyard empty, the Dragon in the AI Graveyard). The removal is not explained, so no defender-case AI attack was reached. Layout 514 (the attacker control) was not run. Legacy `activated_effects/gravekeepers_nobleman.c` kept (it fires on the attacker case too; the text does not allow that).
+
+**Poison of the Old Man (not built):** SK_CHOICE (Block C) needs a generator op and a runtime branch prompt; no row, no legacy change.
+
+**Tally:** `src_custom/card_effect_tally.md` 710 to 707 (Backfire's two rows and Snake Whistle's row removed).
+
+**Records:** `documentation/card_streamlining/gx_research_status.json` (Backfire CONVERTED, batch INF11, `inf11_reason`), `fiveds_research_status.json` (Snake Whistle CONVERTED, batch INF11, `inf11_reason`), `vrains_research_status.json` (Nobleman DEFERRED, `inf11_reason`). Notes: `tools/effect_scripts_notes.json` (BACKFIRE, SNAKE_WHISTLE). Host test: `tests/host/test_inf11_cards.py` (19 tests).
+
+**Pin-only host test updates** (each one, all for the tally, the layout count or the rows changed here): `test_pg30_four_cards.py` (tally 710 to 707), `test_pg32_four_cards.py` (tally), `test_pg43_three_cards.py` (tally), `test_inf9_cards.py` (tally), `test_pg39_four_cards.py` (row count 710 to 707, tally, layout count 514 to 517), `test_b2_aroma.py` (tally; Cananga step offset 23 to 25), `test_inf7_cards.py`, `test_inf8_cards.py`, `test_b3_cards.py` (layout count 514 to 517), `test_inf10_cards.py` (DEFERRED_LEGACY loses the two removed files; the no-rows tuple keeps Nobleman and Poison; table count 502 + 12 + 3), `test_effect_skeleton_two_effects.py` (BACKFIRE in the two-entry set), `test_timed_duel_deck_top.py` (INF11SnakeWhistleFsCtl in the allowlist), `test_optional_trigger_rows.py` (SNAKE_WHISTLE in the approved list, count 95 to 96, the Set copy of the sent-to-GY trap allowed by the prompt test).
+
+**Regressions (PNG byte compare, `scratchpad/inf11/reg.sh`, outputs `/home/user/shots/inf11_reg_N`):** 15, 35, 36, 43 are identical to INF10's outputs. 30 and 40 are identical in every peek dump; three screenshot frames differ in a transient text state: 30 `m5.png` (a trailing text-wait glyph), 40 `t03.png` (the Icarus text starts one frame earlier), 40 `t07.png`. Re-running gives the same bytes, so it is not random. Not explained beyond frame timing.
+
+**Checks:** generator and `--check-skeleton-sample` exit 0; clean build exit 0; `validate_ram_map` ok; host failure diff against `baseline-fails.txt` empty (12 baseline failures, none new).

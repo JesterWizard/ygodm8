@@ -246,6 +246,8 @@ class TestLayouts(unittest.TestCase):
             # Magician and Kuriboh), the Reptilianne Viper top for Snake Whistle (510 to 512) and the Gravekeeper's Spy top (513).
             "INF10AdustedSearchYes", "INF10AdustedSearchCtl", "INF10SnakeWhistleYes", "INF10SnakeWhistleAiCtl",
             "INF10SnakeWhistleTributeCtl", "INF10NobleDefenderYes", "INF10NobleAttackerCtl",
+            # INF11 (layout 516): the Reptilianne Viper top for the Snake Whistle non-Reptile control.
+            "INF11SnakeWhistleFsCtl",
         }
         text = _read(LAYOUTS_C)
         names = []
