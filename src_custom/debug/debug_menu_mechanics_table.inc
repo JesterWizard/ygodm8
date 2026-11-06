@@ -970,3 +970,18 @@
                            sShot_Title_INF5PotCtl, NULL, NULL, CARD_NONE)
   MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF5PotNecro, DUELIST_TRISTAN_092,
                            sShot_Title_INF5PotNecro, NULL, NULL, CARD_NONE)
+
+/* INF6 BEGIN (layouts 450+) */
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF6HeatYes, DUELIST_TRISTAN_092,
+                           sShot_Title_INF6HeatYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF6HeatCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_INF6HeatCtl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF6GoldenYes, DUELIST_TRISTAN_092,
+                           sShot_Title_INF6GoldenYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF6GoldenCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_INF6GoldenCtl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF6HeliosYes, DUELIST_TRISTAN_092,
+                           sShot_Title_INF6HeliosYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF6HeliosCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_INF6HeliosCtl, NULL, NULL, CARD_NONE)
+/* INF6 END */

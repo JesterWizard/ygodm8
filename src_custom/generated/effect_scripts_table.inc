@@ -4584,6 +4584,21 @@ static const struct EffectScriptStep sPOT_OF_AVARICESteps[] __attribute__((secti
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
+static const struct EffectScriptStep sELEMENTAL_HERO_HEATSteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SK_STAT_DELTA, EFFECT_WHO_SELF, EFFECT_STAT_DELTA_ATK | EFFECT_STAT_DELTA_THIS_CARD | EFFECT_STAT_DELTA_PER, (EFFECT_WHO_SELF | (EFFECT_ZONE_MONSTERS << EFFECT_STAT_DELTA_PER_ZONE_SHIFT)) | EFFECT_STAT_DELTA_PER_FACE_UP, 200, 0, 81 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sGOLDEN_HOMUNCULUSSteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SK_STAT_DELTA, EFFECT_WHO_SELF, EFFECT_STAT_DELTA_BOTH | EFFECT_STAT_DELTA_THIS_CARD | EFFECT_STAT_DELTA_PER, (EFFECT_WHO_SELF | (EFFECT_ZONE_BANISHED << EFFECT_STAT_DELTA_PER_ZONE_SHIFT)), 300, 0 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sHELIOS_THE_PRIMORDIAL_SUNSteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SK_STAT_DELTA, EFFECT_WHO_SELF, EFFECT_STAT_DELTA_BOTH | EFFECT_STAT_DELTA_THIS_CARD | EFFECT_STAT_DELTA_PER, (EFFECT_WHO_BOTH | (EFFECT_ZONE_BANISHED << EFFECT_STAT_DELTA_PER_ZONE_SHIFT)), 100, 0, 1 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
 static const struct EffectScript sEffectScripts[] __attribute__((section(".text"))) = {
   {
     ONE_DAY_OF_PEACE,
@@ -12174,6 +12189,42 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     EFFECT_KIND_SPELL,
     ARRAY_COUNT(sPOT_OF_AVARICESteps),
     sPOT_OF_AVARICESteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+    0,
+    0,
+    0,
+  },
+  {
+    ELEMENTAL_HERO_HEAT,
+    EFFECT_KIND_PERMANENT,
+    ARRAY_COUNT(sELEMENTAL_HERO_HEATSteps),
+    sELEMENTAL_HERO_HEATSteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+    0,
+    0,
+    0,
+  },
+  {
+    GOLDEN_HOMUNCULUS,
+    EFFECT_KIND_PERMANENT,
+    ARRAY_COUNT(sGOLDEN_HOMUNCULUSSteps),
+    sGOLDEN_HOMUNCULUSSteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+    0,
+    0,
+    0,
+  },
+  {
+    HELIOS_THE_PRIMORDIAL_SUN,
+    EFFECT_KIND_PERMANENT,
+    ARRAY_COUNT(sHELIOS_THE_PRIMORDIAL_SUNSteps),
+    sHELIOS_THE_PRIMORDIAL_SUNSteps,
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,

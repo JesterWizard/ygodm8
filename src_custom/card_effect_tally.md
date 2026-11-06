@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `724` effects
+- `721` effects
 
 ## Tally
 
@@ -649,7 +649,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Elder Entity Norden` | `src_custom/activated_effects/elder_entity_norden.c` |
 | `activated_effects` | `Fog King` | `src_custom/activated_effects/fog_king.c` |
 | `activated_effects` | `Gagagigo The Risen` | `src_custom/activated_effects/gagagigo_the_risen.c` |
-| `activated_effects` | `Golden Homunculus` | `src_custom/activated_effects/golden_homunculus.c` |
 | `activated_effects` | `Fusilier Dragon The Dual Mode Beast` | `src_custom/activated_effects/fusilier_dragon_the_dual_mode_beast.c` |
 | `activated_effects` | `Gamecial The Sea Turtle Kaiju` | `src_custom/activated_effects/gamecial_the_sea_turtle_kaiju.c` |
 | `activated_effects` | `Gravekeepers Ambusher` | `src_custom/activated_effects/gravekeepers_ambusher.c` |
@@ -670,7 +669,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `spell_effects` | `Lemuria The Forgotten City` | `src_custom/spell_effects/lemuria_the_forgotten_city.c` |
 | `spell_effects` | `Lightning Storm` | `src_custom/spell_effects/lightning_storm.c` |
 | `activated_effects` | `Helios Duo Megistus` | `src_custom/activated_effects/helios_duo_megistus.c` |
-| `activated_effects` | `Helios The Primordial Sun` | `src_custom/activated_effects/helios_the_primordial_sun.c` |
 | `activated_effects` | `Helios Trice Megistus` | `src_custom/activated_effects/helios_trice_megistus.c` |
 | `activated_effects` | `Level Eater` | `src_custom/activated_effects/level_eater.c` |
 | `activated_effects` | `Lightray Daedalus` | `src_custom/activated_effects/lightray_daedalus.c` |
@@ -723,7 +721,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 || `permanent_effects` | `The Agent of Force - Mars` | `src_custom/permanent_effects/the_agent_of_force_mars.c` |
 | `activated_effects` | `Elemental HERO Gaia` | `src_custom/activated_effects/elemental_hero_gaia.c` |
 | `permanent_effects` | `Elemental HERO Flash` | `src_custom/permanent_effects/elemental_hero_flash.c` |
-| `permanent_effects` | `Elemental HERO Heat` | `src_custom/permanent_effects/elemental_hero_heat.c` |
 | `permanent_effects` | `Elemental HERO Knospe` | `src_custom/permanent_effects/elemental_hero_knospe.c` |
 | `card_passives` | `Elemental HERO Knospe` | `src_custom/card_passives/elemental_hero_knospe.c` |
 | `battle_effects` | `Elemental HERO Knospe` | `src_custom/battle_effects/elemental_hero_knospe.c` |

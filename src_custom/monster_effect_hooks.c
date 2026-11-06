@@ -302,8 +302,6 @@ unsigned char CanActivateCURIOUS_THE_LIGHTSWORN_DOMINION(void);
 void ActivateCURIOUS_THE_LIGHTSWORN_DOMINIONEffect(void);
 unsigned char CanActivateELEMENTAL_HERO_AQUA_NEOS(void);
 void ActivateELEMENTAL_HERO_AQUA_NEOSEffect(void);
-unsigned char CanActivateELEMENTAL_HERO_BRAVE_NEOS(void);
-void ActivateELEMENTAL_HERO_BRAVE_NEOSEffect(void);
 unsigned char CanActivateELEMENTAL_HERO_CHAOS_NEOS(void);
 void ActivateELEMENTAL_HERO_CHAOS_NEOSEffect(void);
 unsigned char CanActivateELEMENTAL_HERO_COSMO_NEOS(void);
@@ -548,8 +546,6 @@ unsigned char CanActivateFOG_KING(void);
 void ActivateFOG_KINGEffect(void);
 unsigned char CanActivateGAGAGIGO_THE_RISEN(void);
 void ActivateGAGAGIGO_THE_RISENEffect(void);
-unsigned char CanActivateGOLDEN_HOMUNCULUS(void);
-void ActivateGOLDEN_HOMUNCULUSEffect(void);
 unsigned char CanActivateFUSILIER_DRAGON_THE_DUAL_MODE_BEAST(void);
 void ActivateFUSILIER_DRAGON_THE_DUAL_MODE_BEASTEffect(void);
 unsigned char CanActivateGAMECIAL_THE_SEA_TURTLE_KAIJU(void);
@@ -572,10 +568,14 @@ unsigned char CanActivateGRAVEKEEPERS_SHAMAN(void);
 void ActivateGRAVEKEEPERS_SHAMANEffect(void);
 unsigned char CanActivateGRAVEKEEPERS_SPIRITUALIST(void);
 void ActivateGRAVEKEEPERS_SPIRITUALISTEffect(void);
+unsigned char CanActivateELEMENTAL_HERO_BRAVE_NEOS(void);
+void ActivateELEMENTAL_HERO_BRAVE_NEOSEffect(void);
+unsigned char CanActivateSUBSTITOAD(void);
+void ActivateSUBSTITOADEffect(void);
+unsigned char CanActivateVICTORIA(void);
+void ActivateVICTORIAEffect(void);
 unsigned char CanActivateHELIOS_DUO_MEGISTUS(void);
 void ActivateHELIOS_DUO_MEGISTUSEffect(void);
-unsigned char CanActivateHELIOS_THE_PRIMORDIAL_SUN(void);
-void ActivateHELIOS_THE_PRIMORDIAL_SUNEffect(void);
 unsigned char CanActivateLEVEL_EATER(void);
 void ActivateLEVEL_EATEREffect(void);
 unsigned char CanActivateLIGHTRAY_DAEDALUS(void);
@@ -600,8 +600,6 @@ unsigned char CanActivateMAXX_C(void);
 void ActivateMAXX_CEffect(void);
 unsigned char CanActivateSOUL_ABSORBING_BONE_TOWER(void);
 void ActivateSOUL_ABSORBING_BONE_TOWEREffect(void);
-unsigned char CanActivateSUBSTITOAD(void);
-void ActivateSUBSTITOADEffect(void);
 unsigned char CanActivateTHE_AGENT_OF_DESTRUCTION_VENUS(void);
 void ActivateTHE_AGENT_OF_DESTRUCTION_VENUSEffect(void);
 unsigned char CanActivateTHE_AGENT_OF_ENTROPY_URANUS(void);
@@ -618,8 +616,6 @@ unsigned char CanActivateTREEBORN_FROG(void);
 void ActivateTREEBORN_FROGEffect(void);
 unsigned char CanActivateTUALATIN(void);
 void ActivateTUALATINEffect(void);
-unsigned char CanActivateVICTORIA(void);
-void ActivateVICTORIAEffect(void);
 unsigned char CanActivateZERADIAS_HERALD_OF_HEAVEN(void);
 void ActivateZERADIAS_HERALD_OF_HEAVENEffect(void);
 unsigned char CanActivateTHE_AGENT_OF_MYSTERU_EARTH(void);
@@ -2340,10 +2336,6 @@ FAILED:
     ActivateGAGAGIGO_THE_RISENEffect();
     return;
   }
-  if (gMonEffect.id == GOLDEN_HOMUNCULUS) {
-    ActivateGOLDEN_HOMUNCULUSEffect();
-    return;
-  }
   if (gMonEffect.id == FUSILIER_DRAGON_THE_DUAL_MODE_BEAST) {
     ActivateFUSILIER_DRAGON_THE_DUAL_MODE_BEASTEffect();
     return;
@@ -2391,10 +2383,6 @@ FAILED:
   }
   if (gMonEffect.id == HELIOS_DUO_MEGISTUS) {
     ActivateHELIOS_DUO_MEGISTUSEffect();
-    return;
-  }
-  if (gMonEffect.id == HELIOS_THE_PRIMORDIAL_SUN) {
-    ActivateHELIOS_THE_PRIMORDIAL_SUNEffect();
     return;
   }
   if (gMonEffect.id == LEVEL_EATER) {

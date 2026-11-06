@@ -592,3 +592,12 @@ static const u8 sShot_Title_INF4IofielNoFairy[] APPEND_RODATA = "INF4 Iofiel, no
 static const u8 sShot_Title_INF5PotYes[] APPEND_RODATA = "INF5 Pot of Avarice (layout 447)";
 static const u8 sShot_Title_INF5PotCtl[] APPEND_RODATA = "INF5 Pot of Avarice control (layout 448)";
 static const u8 sShot_Title_INF5PotNecro[] APPEND_RODATA = "INF5 Pot of Avarice under Necrovalley (layout 449)";
+
+/* INF6 BEGIN (layouts 450+) */
+static const u8 sShot_Title_INF6HeatYes[] APPEND_RODATA = "INF6 Heat stat (layout 450)";
+static const u8 sShot_Title_INF6HeatCtl[] APPEND_RODATA = "INF6 Heat control (layout 451)";
+static const u8 sShot_Title_INF6GoldenYes[] APPEND_RODATA = "INF6 Golden Homunculus (layout 452)";
+static const u8 sShot_Title_INF6GoldenCtl[] APPEND_RODATA = "INF6 Golden Homunculus control (layout 453)";
+static const u8 sShot_Title_INF6HeliosYes[] APPEND_RODATA = "INF6 Helios (layout 454)";
+static const u8 sShot_Title_INF6HeliosCtl[] APPEND_RODATA = "INF6 Helios control (layout 455)";
+/* INF6 END */

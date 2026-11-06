@@ -1073,6 +1073,30 @@
       "kept": "SPELL ACTIVATE row: SK_RETURN_TO_DECK zone GRAVEYARD pick count 5 (MONSTER filter, the human's Graveyard menu; the AI takes the five lowest-ATK monsters), then SK_DRAW 2.",
       "dropped": [],
       "deviation": "Legacy took the five most recent monsters with no choice; the approved text says Target, so the player chooses. The AI choice is the lowest-ATK five, not the most recent. The legacy file is unreachable now but still in place (its removal needs approval)."
+    },
+    {
+      "batch": "INF6",
+      "cardId": "ELEMENTAL_HERO_HEAT",
+      "approved_text": "This card gains 200 ATK for each Elemental HERO monster you control.",
+      "kept": "PERMANENT SCAN row: SK_STAT_DELTA ATK 200 this_card, per SELF MONSTERS (face-up), filter MONSTER name_contains Elemental HERO (counts itself).",
+      "dropped": [],
+      "deviation": "Face-down HERO monsters no longer count (the text says face-up monsters you control). Legacy permanent_effects/elemental_hero_heat.c deleted."
+    },
+    {
+      "batch": "INF6",
+      "cardId": "GOLDEN_HOMUNCULUS",
+      "approved_text": "This card gains 300 ATK and DEF for each card you have banished.",
+      "kept": "PERMANENT SCAN row: SK_STAT_DELTA BOTH 300 this_card, per SELF BANISHED (all banished cards).",
+      "dropped": [],
+      "deviation": "Base is the printed 1500/1500 (legacy showed base 0). Visible change. Legacy activated_effects/golden_homunculus.c and header deleted. Proven in layouts 452/453."
+    },
+    {
+      "batch": "INF6",
+      "cardId": "HELIOS_THE_PRIMORDIAL_SUN",
+      "approved_text": "This card's ATK and DEF are each equal to the number of removed from play monsters x 100.",
+      "kept": "PERMANENT SCAN row: SK_STAT_DELTA BOTH 100 this_card, per BOTH BANISHED, filter MONSTER.",
+      "dropped": [],
+      "deviation": "Counts both duelists' banished monsters (the legacy did too). Legacy activated_effects/helios_the_primordial_sun.c and header deleted. Proven in layouts 454/455."
     }
   ]
 }

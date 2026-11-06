@@ -164,7 +164,7 @@ class LegacyRemovedTests(unittest.TestCase):
 
     def test_tally_total_drops_by_two(self):
         text = _read(TALLY_MD)
-        self.assertIn("- `724` effects", text)  # INF5 (Pot of Avarice row dropped, 725 -> 724). INF4 (five rows dropped, 730 -> 725)
+        self.assertIn("- `721` effects", text)  # INF6 (Golden, Helios and Heat rows dropped, 724 -> 721). INF5 (Pot of Avarice row dropped, 725 -> 724). INF4 (five rows dropped, 730 -> 725)
         self.assertNotIn("aromage_bergamot.c", text)
         self.assertNotIn("aromage_cananga.c", text)
 

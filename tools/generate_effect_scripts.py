@@ -3145,7 +3145,8 @@ STAT_DELTA_STAT = {"ATK": "EFFECT_STAT_DELTA_ATK", "DEF": "EFFECT_STAT_DELTA_DEF
 # (the first one at or after the change). Only this_card, only an ON_LP_GAIN entry (see _stat_delta_args).
 STAT_DELTA_MODES = ("SCAN", "LASTING", "UNTIL_EOT", "UNTIL_OPP_TURN_END")
 STAT_DELTA_WHO = ("SELF", "OPP", "BOTH")
-STAT_DELTA_PER_ZONES = ("MONSTERS", "SPELL_TRAP", "FIELD", "HAND", "GRAVEYARD")
+# INF6: BANISHED = the removed-from-play lists (Golden Homunculus, Helios).
+STAT_DELTA_PER_ZONES = ("MONSTERS", "SPELL_TRAP", "FIELD", "HAND", "GRAVEYARD", "BANISHED")
 STAT_DELTA_AMOUNT_MAX = 5000
 
 
@@ -4076,8 +4077,9 @@ def emit_steps(card_id: str, symbol: str, steps: list[dict], filters: FilterTabl
             # INF3: the summoned monster (LAST CARD) is recorded for the End Phase; it has no who and no filter.
             if set(step) - {"op", "target"}:
                 raise SystemExit(f"scripts ({card_id}) SK_DESTROY_AT_END_PHASE: target LAST_CARD takes no keys but target, got {sorted(set(step) - {'op', 'target'})}")
-            if trigger not in ("ACTIVATE", "IGNITION", "ON_SUMMON"):
-                raise SystemExit(f"scripts ({card_id}) SK_DESTROY_AT_END_PHASE LAST_CARD: needs an ACTIVATE, IGNITION or ON_SUMMON entry")
+            # INF6: ON_FLIP too (Summoner of Illusions: the Fusion summoned by its flip effect).
+            if trigger not in ("ACTIVATE", "IGNITION", "ON_SUMMON", "ON_FLIP"):
+                raise SystemExit(f"scripts ({card_id}) SK_DESTROY_AT_END_PHASE LAST_CARD: needs an ACTIVATE, IGNITION, ON_SUMMON or ON_FLIP entry")
             lines.append(f"  {{ {OP_ENUM[op]}, EFFECT_WHO_SELF, EFFECT_DESTROY_END_LAST, 0, 0, 0 }},")
             continue
         if op == "SK_DESTROY_AT_END_PHASE" and "who" not in step:

@@ -236,10 +236,11 @@
     },
     {
       "cardId": "ELEMENTAL_HERO_HEAT",
-      "status": "BLOCKED",
+      "status": "CONVERTED",
       "verdict": "KEEP",
-      "missing": "STAT_STEP_NOT_500: stage steps are 500 ATK each; a 200-per-card ATK gain has no op.",
-      "suggested_text": "This card gains 200 ATK for each Elemental HERO monster you control."
+      "suggested_text": "This card gains 200 ATK for each Elemental HERO monster you control.",
+      "batch": "INF6",
+      "commit": "INF6"
     },
     {
       "cardId": "ELEMENTAL_HERO_LADY_HEAT",
@@ -1066,10 +1067,12 @@
     },
     {
       "cardId": "INSTANT_FUSION",
-      "status": "BLOCKED",
+      "status": "DEFERRED",
       "verdict": "KEEP",
       "missing": "EXTRA_DECK_SUMMON: SK_SPECIAL_SUMMON has no EXTRA source (only HAND, DECK, GRAVEYARD).",
-      "suggested_text": "Pay 1000 LP; Special Summon 1 Level 5 or lower Fusion Monster from your Extra Deck, but it cannot attack, also it is destroyed during the End Phase. (This is treated as a Fusion Summon.) You can only activate 1 Instant Fusion per turn."
+      "suggested_text": "Pay 1000 LP; Special Summon 1 Level 5 or lower Fusion Monster from your Extra Deck, but it cannot attack, also it is destroyed during the End Phase. (This is treated as a Fusion Summon.) You can only activate 1 Instant Fusion per turn.",
+      "batch": "INF6",
+      "deferred_reason": "INF6: rows drafted in scratchpad/inf6_research.md, emulator proof not reached; retry"
     },
     {
       "cardId": "GUARDIAN_EATOS",
@@ -1201,10 +1204,12 @@
     },
     {
       "cardId": "REAPER_SCYTHE_DREADSCYTHE",
-      "status": "BLOCKED",
+      "status": "DEFERRED",
       "verdict": "KEEP",
       "missing": "EQUIP_LINK: an Equip Spell that gives stages to the equipped monster. SK_STAGE_PER_COUNT changes only the owning card.",
-      "suggested_text": "Equip only to Guardian Dreadscythe. It gains 500 ATK for each monster in the Graveyards."
+      "suggested_text": "Equip only to Guardian Dreadscythe. It gains 500 ATK for each monster in the Graveyards.",
+      "batch": "INF6",
+      "deferred_reason": "INF6: rows drafted in scratchpad/inf6_research.md, emulator proof not reached; retry"
     },
     {
       "cardId": "RED_EYES_DARKNESS_METAL_DRAGON",
@@ -1257,10 +1262,12 @@
     },
     {
       "cardId": "SUMMONER_OF_ILLUSIONS",
-      "status": "BLOCKED",
+      "status": "DEFERRED",
       "verdict": "ADD_EFFECT",
       "missing": "EXTRA_DECK_SUMMON: SK_SPECIAL_SUMMON has no Extra Deck source (it takes HAND, DECK or GRAVEYARD). The End Phase destroy of that Fusion needs a target to record.",
-      "suggested_text": "FLIP: Tribute 1 other monster, and if you do, Special Summon 1 Fusion Monster from your Extra Deck, but destroy it during the End Phase of this turn."
+      "suggested_text": "FLIP: Tribute 1 other monster, and if you do, Special Summon 1 Fusion Monster from your Extra Deck, but destroy it during the End Phase of this turn.",
+      "batch": "INF6",
+      "deferred_reason": "INF6: generator allows ON_FLIP LAST_CARD since INF6; row not written yet"
     },
     {
       "cardId": "THE_A_FORCES",
@@ -2055,10 +2062,12 @@
     },
     {
       "cardId": "NEO_SPACE_CONNECTOR",
-      "status": "BLOCKED",
+      "status": "DEFERRED",
       "verdict": "SPLIT",
       "missing": "SS_POSITION_OR_FILTER: SK_SPECIAL_SUMMON has no battle-position key and no OR across two name families (Neo-Spacian or Elemental HERO Neos).",
-      "suggested_text": "When this card is Normal Summoned: You can Special Summon 1 Neo-Spacian monster or 1 Elemental HERO Neos from your hand or Deck in Defense Position."
+      "suggested_text": "When this card is Normal Summoned: You can Special Summon 1 Neo-Spacian monster or 1 Elemental HERO Neos from your hand or Deck in Defense Position.",
+      "batch": "INF6",
+      "deferred_reason": "INF6: designer decision needed; the legacy Deck-summon IGNITION differs from the approved text"
     },
     {
       "cardId": "NEO_SPACIAN_AIR_HUMMINGBIRD",
@@ -2576,10 +2585,11 @@
     },
     {
       "cardId": "GOLDEN_HOMUNCULUS",
-      "status": "BLOCKED",
+      "status": "CONVERTED",
       "verdict": "KEEP",
-      "missing": "CONTINUOUS_STAT_PER_BANISHED: no continuous fixed ATK/DEF per counted card; SK_STAGE_PER_COUNT gives 500-ATK stages and counts MONSTERS/SPELL_TRAP/FIELD/HAND/GRAVEYARD only, not banished cards.",
-      "suggested_text": "This card gains 300 ATK and DEF for each card you have banished."
+      "suggested_text": "This card gains 300 ATK and DEF for each card you have banished.",
+      "batch": "INF6",
+      "commit": "INF6"
     },
     {
       "cardId": "FUSILIER_DRAGON_THE_DUAL_MODE_BEAST",
@@ -2655,10 +2665,11 @@
     },
     {
       "cardId": "HELIOS_THE_PRIMORDIAL_SUN",
-      "status": "BLOCKED",
+      "status": "CONVERTED",
       "verdict": "KEEP",
-      "missing": "CONTINUOUS_STAT_PER_BANISHED: no continuous fixed ATK/DEF per banished count (SK_STAGE_PER_COUNT has no banished zone, and gives 500-ATK stages).",
-      "suggested_text": "This card's ATK and DEF are each equal to the number of removed from play monsters x 100."
+      "suggested_text": "This card's ATK and DEF are each equal to the number of removed from play monsters x 100.",
+      "batch": "INF6",
+      "commit": "INF6"
     },
     {
       "cardId": "HELIOS_TRICE_MEGISTUS",
@@ -2727,10 +2738,12 @@
     },
     {
       "cardId": "SUBSTITOAD",
-      "status": "BLOCKED",
+      "status": "DEFERRED",
       "verdict": "TWO_EFFECTS",
       "missing": "FROG_BATTLE_PROTECT_FIELD: no RULE flag gives a field-wide 'cannot be destroyed by battle' to matching monsters (RULE flags are per zone or grant to S/T-matched monsters). EXCEPT_NAMED_CARD: filters cannot exclude Frog the Jam. (The IGNITION compiles without the except: SK_TRIBUTE + SK_SPECIAL_SUMMON from DECK name_contains Frog.)",
-      "suggested_text": "You can Tribute 1 monster to Special Summon 1 Frog monster from your Deck, except Frog the Jam. Frog monsters, except Frog the Jam, cannot be destroyed by battle."
+      "suggested_text": "You can Tribute 1 monster to Special Summon 1 Frog monster from your Deck, except Frog the Jam. Frog monsters, except Frog the Jam, cannot be destroyed by battle.",
+      "batch": "INF6",
+      "deferred_reason": "INF6: rows drafted in scratchpad/inf6_research.md, emulator proof not reached; retry"
     },
     {
       "cardId": "THE_AGENT_OF_DESTRUCTION_VENUS",
@@ -2776,10 +2789,12 @@
     },
     {
       "cardId": "VICTORIA",
-      "status": "BLOCKED",
+      "status": "DEFERRED",
       "verdict": "TWO_EFFECTS",
       "missing": "FAIRY_ATTACK_LOCK: no RULE or grant form for 'opponent cannot target my other face-up Fairy monsters' (RULE CANNOT_BE_ATTACKED is per zone; grants come only from Spell/Trap cards). (The Special Summon part compiles: SK_SPECIAL_SUMMON from GRAVEYARD, from_who OPP, to_who SELF, filter DRAGON.)",
-      "suggested_text": "Once per turn: You can target 1 Dragon-Type monster in your opponent's Graveyard; Special Summon that target to your side of the field. Your opponent cannot target face-up Fairy-Type monsters for attacks, except this one."
+      "suggested_text": "Once per turn: You can target 1 Dragon-Type monster in your opponent's Graveyard; Special Summon that target to your side of the field. Your opponent cannot target face-up Fairy-Type monsters for attacks, except this one.",
+      "batch": "INF6",
+      "deferred_reason": "INF6: rows drafted in scratchpad/inf6_research.md, emulator proof not reached; retry"
     },
     {
       "cardId": "WARM_WORM",

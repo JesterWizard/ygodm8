@@ -983,10 +983,12 @@
     },
     {
       "cardId": "ELEMENTAL_HERO_BRAVE_NEOS",
-      "status": "BLOCKED",
+      "status": "DEFERRED",
       "verdict": "SPLIT",
       "missing": "DESIGNER_DECISION: rounding +100 ATK per card to one 500 stage per card is a 5x buff (the per-count total grows with the GY); kept out of the conversion until the designer decides.",
-      "suggested_text": "This card gains 500 ATK for each Neo-Spacian and HERO monster in your GY."
+      "suggested_text": "This card gains 500 ATK for each Neo-Spacian and HERO monster in your GY.",
+      "batch": "INF6",
+      "deferred_reason": "INF6: rows drafted in scratchpad/inf6_research.md, emulator proof not reached; retry"
     },
     {
       "cardId": "ELEMENTAL_HERO_COSMO_NEOS",

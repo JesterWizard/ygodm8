@@ -3413,6 +3413,17 @@ static u16 CountZonesFor(u8 turnDuelist, u8 zoneKind, u8 filter, const struct Ef
     return count;
   }
 
+  /* INF6: the controller's removed-from-play list (RemovedFromPlay_GetCount is 0 while the zone is off). */
+  if (zoneKind == EFFECT_ZONE_BANISHED) {
+    fixedDuelist = FixedOf(turnDuelist);
+    n = RemovedFromPlay_GetCount(fixedDuelist);
+    for (i = 0; i < n; i++) {
+      if (SlotMatches(RemovedFromPlay_GetCardAt(fixedDuelist, i), NULL, filter, run, flags))
+        count++;
+    }
+    return count;
+  }
+
   if (zoneKind == EFFECT_ZONE_MONSTERS || zoneKind == EFFECT_ZONE_FIELD) {
     for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
       zone = gTurnZones[MonsterRowOf(turnDuelist)][col];
@@ -4237,10 +4248,13 @@ static enum DuelActionResult StatDeltaOp(const struct EffectScriptStep *step, co
   if (perCount && oneShot)
     return DUEL_ACTION_INVALID;
   /* B3 LP_DIFF: SCAN on the source only, with no other amount form, zone or pick. */
-  if ((step->a2 & EFFECT_STAT_DELTA_AMOUNT_LP_DIFF) && (!thisCard || oneShot || perCount || perLevel || equipped
+  /* INF6: a2 bit 0x10 is also the PER zone bits of GRAVEYARD (5 << 2) and BANISHED (6 << 2); only a non-PER step is an LP_DIFF amount. */
+  if (!perCount && (step->a2 & EFFECT_STAT_DELTA_AMOUNT_LP_DIFF) && (!thisCard || oneShot || perLevel || equipped
       || (step->a2 & (EFFECT_STAT_DELTA_PICK | EFFECT_STAT_DELTA_SET_TO | EFFECT_STAT_DELTA_AMOUNT_DIE | EFFECT_STAT_DELTA_AMOUNT_PRIOR))))
     return DUEL_ACTION_INVALID;
-  if (perCount && (perWho > EFFECT_WHO_BOTH || perZone > EFFECT_ZONE_GRAVEYARD || perZone == EFFECT_ZONE_DECK))
+  /* INF6: BANISHED is a per zone too (the removed-from-play lists, read by CountZonesFor). */
+  if (perCount && (perWho > EFFECT_WHO_BOTH || (perZone > EFFECT_ZONE_GRAVEYARD && perZone != EFFECT_ZONE_BANISHED)
+                   || perZone == EFFECT_ZONE_DECK))
     return DUEL_ACTION_INVALID;
   if (thisCard && step->a0 != EFFECT_WHO_SELF)
     return DUEL_ACTION_INVALID;

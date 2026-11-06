@@ -124,7 +124,6 @@ extern void CheckWinConditionExodia(unsigned char);
 extern void TryActivatingPermanentEffects(void);
 
 u8 ElementalHeroElectrum_ApplyDynamicZoneStats(struct DuelCard *zone);
-u8 ElementalHeroHeat_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 GreatMajuGarzett_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 TheTyrantNeptune_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 AmazonessBabyTiger_ApplyDynamicZoneStats(struct DuelCard *zone);
@@ -132,11 +131,9 @@ u8 AtlanteanAttackSquad_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 BootUpSoldierDreadDynamo_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 ColossalFighter_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 CyberEltanin_ApplyDynamicZoneStats(struct DuelCard *zone);
-u8 GoldenHomunculus_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 GravekeepersShaman_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 GravekeepersVisionary_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 HeliosDuoMegistus_ApplyDynamicZoneStats(struct DuelCard *zone);
-u8 HeliosThePrimordialSun_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 MontageDragon_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 MorphtronicClocken_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 MorphtronicVideon_ApplyDynamicZoneStats(struct DuelCard *zone);
@@ -1792,7 +1789,6 @@ struct DuelAttackGate {
 
 static const struct DuelDynamicZoneStat sDynamicZoneStats[] __attribute__((section(".text"))) = {
   { ELEMENTAL_HERO_ELECTRUM, ElementalHeroElectrum_ApplyDynamicZoneStats },
-  { ELEMENTAL_HERO_HEAT, ElementalHeroHeat_ApplyDynamicZoneStats },
   { GREAT_MAJU_GARZETT, GreatMajuGarzett_ApplyDynamicZoneStats },
   { THE_TYRANT_NEPTUNE, TheTyrantNeptune_ApplyDynamicZoneStats },
   { AMAZONESS_BABY_TIGER, AmazonessBabyTiger_ApplyDynamicZoneStats },
@@ -1800,11 +1796,9 @@ static const struct DuelDynamicZoneStat sDynamicZoneStats[] __attribute__((secti
   { BOOT_UP_SOLDIER_DREAD_DYNAMO, BootUpSoldierDreadDynamo_ApplyDynamicZoneStats },
   { COLOSSAL_FIGHTER, ColossalFighter_ApplyDynamicZoneStats },
   { CYBER_ELTANIN, CyberEltanin_ApplyDynamicZoneStats },
-  { GOLDEN_HOMUNCULUS, GoldenHomunculus_ApplyDynamicZoneStats },
   { GRAVEKEEPERS_SHAMAN, GravekeepersShaman_ApplyDynamicZoneStats },
   { GRAVEKEEPERS_VISIONARY, GravekeepersVisionary_ApplyDynamicZoneStats },
   { HELIOS_DUO_MEGISTUS, HeliosDuoMegistus_ApplyDynamicZoneStats },
-  { HELIOS_THE_PRIMORDIAL_SUN, HeliosThePrimordialSun_ApplyDynamicZoneStats },
   { MONTAGE_DRAGON, MontageDragon_ApplyDynamicZoneStats },
   { MORPHTRONIC_CLOCKEN, MorphtronicClocken_ApplyDynamicZoneStats },
   { MORPHTRONIC_VIDEON, MorphtronicVideon_ApplyDynamicZoneStats },
