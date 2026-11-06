@@ -134,7 +134,6 @@ u8 MorphtronicClocken_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 MorphtronicVideon_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 MucusYolk_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 TheCalculator_ApplyDynamicZoneStats(struct DuelCard *zone);
-u8 TyrannoInfinity_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 TheAgentOfForceMars_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 UnstoppableExodiaIncarnate_ApplyStat(struct DuelCard *zone);
 u8 HarpiesPetBabyDragon_ApplyDynamicZoneStats(struct DuelCard *zone);
@@ -153,7 +152,6 @@ struct DuelCard *EvilHeroMaliciousFiend_GetForcedAttackTarget(u8 defenderDuelist
 u8 EvilHeroMaliciousFiend_CanAttackMonsterZone(struct DuelCard *zone);
 u8 BeastKingBarbaros_ApplyDynamicZoneStats(struct DuelCard *zone);
 void TryBeastKingBarbarosOnMonsterPlacement(struct DuelCard *zone);
-u8 NeoSpacianFlareScarab_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 ElementalHeroTheShining_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 ElementalHeroFlareNeos_ApplyDynamicZoneStats(struct DuelCard *zone);
 u8 VennominonTheKingOfPoisonousSnakes_ApplyDynamicZoneStats(struct DuelCard *zone);
@@ -1841,7 +1839,6 @@ static const struct DuelDynamicZoneStat sDynamicZoneStats[] __attribute__((secti
   { MORPHTRONIC_VIDEON, MorphtronicVideon_ApplyDynamicZoneStats },
   { MUCUS_YOLK, MucusYolk_ApplyDynamicZoneStats },
   { THE_CALCULATOR, TheCalculator_ApplyDynamicZoneStats },
-  { TYRANNO_INFINITY, TyrannoInfinity_ApplyDynamicZoneStats },
   { THE_AGENT_OF_FORCE_MARS, TheAgentOfForceMars_ApplyDynamicZoneStats },
   { THE_UNSTOPPABLE_EXODIA_INCARNATE, UnstoppableExodiaIncarnate_ApplyStat },
   { HARPIES_PET_BABY_DRAGON, HarpiesPetBabyDragon_ApplyDynamicZoneStats },
@@ -1854,7 +1851,6 @@ static const struct DuelDynamicZoneStat sDynamicZoneStats[] __attribute__((secti
   { LYRILUSC_INDEPENDENT_NIGHTINGALE, LyriluscIndependentNightingale_ApplyDynamicZoneStats },
   { THE_WICKED_AVATAR, TheWickedAvatar_ApplyDynamicZoneStats },
   { BEAST_KING_BARBAROS, BeastKingBarbaros_ApplyDynamicZoneStats },
-  { NEO_SPACIAN_FLARE_SCARAB, NeoSpacianFlareScarab_ApplyDynamicZoneStats },
   { EVIL_HERO_DARK_GAIA, EvilHeroDarkGaia_ApplyDynamicZoneStats },
   { ELEMENTAL_HERO_THE_SHINING, ElementalHeroTheShining_ApplyDynamicZoneStats },
   { ELEMENTAL_HERO_FLARE_NEOS, ElementalHeroFlareNeos_ApplyDynamicZoneStats },

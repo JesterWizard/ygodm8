@@ -411,6 +411,24 @@
       "kept": "TRAP_ON_OPP_TURN_START flip row (copy SET, stays_on_field) plus a RULE row CANNOT_ATTACK and CANNOT_CHANGE_POSITION, while self_controls_monster (name Morphtronic, face_up_only), grant to OPP with level_min 4.",
       "dropped": [],
       "deviation": "The legacy counted face-down Morphtronic monsters (the row needs a face-up one, as the text). The legacy never blocked battle position changes; the row does, but only the player's monster menu reads CANNOT_CHANGE_POSITION (no AI code path calls it), so an AI Level 4+ monster under the Bind can still change position. The AI attack is refused (layouts 492/493). Legacy removed: trap_effects/morphtronic_bind.c, include/morphtronic_bind.h, the call in duel_attack_restrictions.c and the turn-start call in continuous_trap_turn_start.c."
+    },
+    {
+      "batch": "INF18",
+      "cardId": "HARPIE_QUEEN",
+      "approved_text": "This card's name becomes Harpie Lady while on the field or in the GY. You can discard this card to the GY; add 1 Harpies' Hunting Ground from your Deck to your hand.",
+      "kept": "HAND_IGNITION (opt false, canActivate player-turn gate): SK_DISCARD_SELF then SK_SEARCH count 1 for HARPIES_HUNTING_GROUND. The name clause stays in permanent_effects/harpie_perfumer.c.",
+      "dropped": [],
+      "deviation": "The discard is SK_DISCARD_SELF, not the legacy Duel_DestroyZone (Sangan-style triggers see a discard). Player-only gate as the legacy hand branch.",
+      "proof": "Layouts 585 (hand yes), 586 (Dark Magician on top control)."
+    },
+    {
+      "cardId": "TYRANNO_INFINITY",
+      "approved_text": "The original ATK of this card is the number of your banished Dinosaur-Type monsters x 1000.",
+      "kept": "PERMANENT SK_STAT_DELTA ATK 1000 SCAN this_card, per SELF BANISHED MONSTER DINOSAUR.",
+      "dropped": [],
+      "deviation": "None in value: the legacy count (own banished Dinosaur-Type monsters) and the base 0 are the same. The row adds 1000 to the printed 0.",
+      "proof": "Layouts 589 (two banished Dinosaurs, 2000), 590 (Dark Magician and Kuriboh banished, 0), 591 (AI banished Dinosaurs, 0).",
+      "batch": "INF18"
     }
   ]
 }

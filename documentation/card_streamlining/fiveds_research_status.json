@@ -152,10 +152,12 @@
     },
     {
       "cardId": "HARPIE_QUEEN",
-      "status": "BLOCKED",
+      "status": "CONVERTED",
       "verdict": "KEEP",
-      "missing": "TRIG_HAND_ACTIVATE: the skeleton has no trigger for activating a monster from the hand (IGNITION is for the field menu).",
-      "suggested_text": "This card's name becomes Harpie Lady while on the field or in the GY. You can discard this card to the GY; add 1 Harpies' Hunting Ground from your Deck to your hand."
+      "missing": null,
+      "suggested_text": "This card's name becomes Harpie Lady while on the field or in the GY. You can discard this card to the GY; add 1 Harpies' Hunting Ground from your Deck to your hand.",
+      "batch": "INF18",
+      "inf18_reason": "CONVERTED (INF18, block 2): HAND_IGNITION (opt false, canActivate CanActivateHARPIE_QUEEN = player turn and Harpies Hunting Ground in the Deck): SK_DISCARD_SELF, then SK_SEARCH count 1 for HARPIES_HUNTING_GROUND. The name clause stays in permanent_effects/harpie_perfumer.c. Proofs: layouts 585 and 586 (inf18_5, inf18_6)."
     },
     {
       "cardId": "IPIRIA",
@@ -934,10 +936,12 @@
     },
     {
       "cardId": "TYRANNO_INFINITY",
-      "status": "BLOCKED",
+      "status": "CONVERTED",
       "verdict": "KEEP",
-      "missing": "BANISHED_COUNT_ZONE: SK_STAGE_PER_COUNT counts MONSTERS, SPELL_TRAP, FIELD, HAND or GRAVEYARD only, not the banished (Removed from Play) cards the printed count needs.",
-      "suggested_text": "The original ATK of this card is the number of your banished Dinosaur-Type monsters x 1000."
+      "missing": null,
+      "suggested_text": "The original ATK of this card is the number of your banished Dinosaur-Type monsters x 1000.",
+      "batch": "INF18",
+      "inf18_reason": "CONVERTED (INF18, block 4): PERMANENT SK_STAT_DELTA ATK 1000 SCAN this_card, per SELF BANISHED filter MONSTER DINOSAUR (printed ATK 0, so 0 + 1000 per own banished Dinosaur-Type monster, as the legacy Duel_StatFromCount). Legacy activated_effects/tyranno_infinity.c and its sDynamicZoneStats row removed. Proofs: layouts 589 (2000), 590 (non-Dinosaur control, 0), 591 (AI Dinosaur control, 0); inf18_9, inf18_10, inf18_11."
     },
     {
       "cardId": "URGENT_TUNING",

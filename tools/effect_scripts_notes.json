@@ -3468,6 +3468,46 @@
         "entry": "ON_STANDBY",
         "note": "INF16: while face-up in Defense Position, 1000 damage to the opponent in your Standby Phase (the legacy turn effect, MatchActiveDuelistMonsterRow). Fusion-only summon is not here."
       }
+    ],
+    "ZERADIAS_HERALD_OF_HEAVEN": [
+      {
+        "entry": "HAND_IGNITION",
+        "note": "INF18: discard self then search The Sanctuary in the Sky. Gate: player turn and The Sanctuary in the Sky in the Deck (legacy hand path; the AI never used it). Player-only UI in the legacy."
+      },
+      {
+        "entry": "PERMANENT",
+        "note": "INF18: while CUSTOM_SANCTUARY_IN_THE_SKY is not the active field, destroy this card (both sides, not gated, as the legacy TryMaintainZeradiasHeraldOfHeaven)."
+      }
+    ],
+    "HARPIE_QUEEN": [
+      {
+        "entry": "HAND_IGNITION",
+        "note": "INF18: discard self then search Harpies Hunting Ground. Gate: player turn and Harpies Hunting Ground in the Deck (legacy hand branch, player-only). The name clause is in permanent_effects/harpie_perfumer.c. The field-menu exclusion list in monster_effect_hooks.c still names it (no field effect)."
+      }
+    ],
+    "KING_OF_THE_SWAMP": [
+      {
+        "entry": "HAND_IGNITION",
+        "note": "INF18: discard self then search Polymerization. No legacy. Gate: player turn and Polymerization in the Deck (Captain Gold shape; designer decision for the AI). The substitute clause is not implemented."
+      }
+    ],
+    "TYRANNO_INFINITY": [
+      {
+        "entry": "PERMANENT",
+        "note": "INF18: per SELF BANISHED DINOSAUR monster (SCAN, 1000 each on the printed 0 ATK). Counts only your own removed-from-play list (the AI list does not count, layout 591). Needs an action point to refresh (as Golden Homunculus)."
+      }
+    ],
+    "ANCIENT_GEAR": [
+      {
+        "entry": "HAND_IGNITION",
+        "note": "INF18 (block 5): SK_REQUIRE own Ancient Gear monster (face-up or face-down), then Special Summon this card from hand (face-up Attack). Gate: player turn (the legacy hand path was player-only). No once-per-turn (none in the text or the legacy)."
+      }
+    ],
+    "NEO_SPACIAN_FLARE_SCARAB": [
+      {
+        "entry": "PERMANENT",
+        "note": "INF18 (block 6): +400 ATK per opponent Spell/Trap (SCAN, per who OPP). Needed the StatDeltaOp PRIOR-bit guard (!perCount) because the OPP per bit is the PRIOR bit (0x01)."
+      }
     ]
   }
 }

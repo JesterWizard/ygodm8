@@ -46,7 +46,6 @@
 #include "morphtronic_cameran.h"
 #include "mucus_yolk.h"
 #include "spell_effects.h"
-#include "zeradias_herald_of_heaven.h"
 #include "green_baboon_defender_of_the_forest.h"
 #include "crimson_blader.h"
 #include "destiny_hero_captain_tenacious.h"
@@ -88,7 +87,6 @@ static void EffectEvent_OnFieldChangeHandler(const struct EffectEvent *ev)
   (void)ev;
 
   HiddenTemplesOfNecrovalley_CheckAfterFieldChange();
-  TryMaintainZeradiasHeraldOfHeaven();
 
   /* Rivalry / Ring text flips skip AI-sim (gHideEffectText). */
   if (gHideEffectText)

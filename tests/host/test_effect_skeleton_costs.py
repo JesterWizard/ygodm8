@@ -119,7 +119,8 @@ class TestEncoding(unittest.TestCase):
 
     def test_gate_triggers_are_the_ones_that_run_skeleton_gate(self):
         self.assertEqual(GEN.REQUIRE_TRIGGERS,
-                         frozenset({"ACTIVATE", "IGNITION", "SPELL_IGNITION", "TRAP_ON_ATTACK"}) | GEN.TRAP_EVENT_TRIGGERS  # PG35: SPELL_IGNITION
+                         frozenset({"ACTIVATE", "IGNITION", "SPELL_IGNITION", "TRAP_ON_ATTACK", "HAND_IGNITION", "GY_IGNITION"})  # INF18 block 1
+                         | GEN.TRAP_EVENT_TRIGGERS  # PG35: SPELL_IGNITION
                          | GEN.GATED_TRIGGERS)
 
 

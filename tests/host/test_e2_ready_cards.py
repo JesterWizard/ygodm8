@@ -29,7 +29,7 @@ RESEARCH = ROOT / "documentation" / "card_streamlining"
 
 CONVERTED = ("SOLAR_RECHARGE", "TRADE_IN", "TERRAFORMING", "WETLANDS", "SPINED_GILLMAN",
              "VALHALLA_HALL_OF_THE_FALLEN", "WATERHAZARD")
-DEFERRED = ("NEO_SPACIAN_FLARE_SCARAB", "OCEAN_DRAGON_LORD_NEO_DAEDALUS", "T_G_HYPER_LIBRARIAN")
+DEFERRED = ("OCEAN_DRAGON_LORD_NEO_DAEDALUS", "T_G_HYPER_LIBRARIAN")  # INF18: NEO_SPACIAN_FLARE_SCARAB converted (block 6)
 
 # The legacy files the conversions removed.
 REMOVED_FILES = (
@@ -45,7 +45,6 @@ REMOVED_FILES = (
 )
 # The legacy files of the deferred cards stay.
 KEPT_FILES = (
-    "src_custom/permanent_effects/neo_spacian_flare_scarab.c",
     "src_custom/activated_effects/ocean_dragon_lord_neo_daedalus.c",
     "src_custom/activated_effects/t_g_hyper_librarian.c",
 )
@@ -156,8 +155,9 @@ class E2LegacyRemovedTests(unittest.TestCase):
             with self.subTest(symbol=symbol):
                 self.assertNotIn(symbol, text)
 
-    def test_neo_spacian_legacy_row_is_still_wired(self):
-        self.assertIn("NEO_SPACIAN_FLARE_SCARAB", DUEL_HELPERS_C.read_text(encoding="utf-8"))
+    def test_neo_spacian_legacy_row_is_removed(self):
+        # INF18 (block 6): the Flare Scarab legacy row and file are removed (the converted row replaces them).
+        self.assertNotIn("NEO_SPACIAN_FLARE_SCARAB", DUEL_HELPERS_C.read_text(encoding="utf-8"))
 
     def test_stays_on_field_lists_no_longer_name_valhalla_or_waterhazard(self):
         text = CARD_HOOKS_C.read_text(encoding="utf-8")
@@ -186,7 +186,7 @@ class E2TallyAndRecordTests(unittest.TestCase):
 
     def test_deferred_cards_are_kept_in_tally(self):
         text = TALLY.read_text(encoding="utf-8")
-        for name in ("Neo Spacian Flare Scarab", "Ocean Dragon Lord Neo Daedalus"):
+        for name in ("Ocean Dragon Lord Neo Daedalus",):  # INF18: Neo Spacian Flare Scarab row removed
             with self.subTest(name=name):
                 self.assertIsNotNone(re.search(r"\| `\w+` \| `%s` \|" % re.escape(name), text), name)
 

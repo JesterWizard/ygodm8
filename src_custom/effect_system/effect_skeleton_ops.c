@@ -4512,16 +4512,17 @@ static enum DuelActionResult StatDeltaOp(const struct EffectScriptStep *step, co
 
   if (stat == 0 || step->s0 == 0 || step->s0 < -EFFECT_STAT_DELTA_AMOUNT_MAX || step->s0 > EFFECT_STAT_DELTA_AMOUNT_MAX)
     return DUEL_ACTION_INVALID;
-  /* a2 bit 0x01 is TRIBUTE_SUM with SET_TO and AMOUNT_PRIOR without it: PRIOR never takes SET_TO, DIE or PER. */
-  if ((step->a2 & EFFECT_STAT_DELTA_AMOUNT_PRIOR) && ((step->a2 & EFFECT_STAT_DELTA_SET_TO)
-      || (step->a2 & EFFECT_STAT_DELTA_AMOUNT_DIE) || perCount))
+  /* a2 bit 0x01 is TRIBUTE_SUM with SET_TO and AMOUNT_PRIOR without it: PRIOR never takes SET_TO or DIE. INF18: with PER the bit is
+   * the per who OPP (PER_WHO_MASK bit 0), so the PRIOR tests are read only without PER (as INF6 did for LP_DIFF). */
+  if (!perCount && (step->a2 & EFFECT_STAT_DELTA_AMOUNT_PRIOR) && ((step->a2 & EFFECT_STAT_DELTA_SET_TO)
+      || (step->a2 & EFFECT_STAT_DELTA_AMOUNT_DIE)))
     return DUEL_ACTION_INVALID;
   if (lasting && untilEot)
     return DUEL_ACTION_INVALID;
   /* UNTIL_OPP_TURN_END (B2): this_card only, a plain amount, not with the other one-shot or pick forms. */
   if (untilOpp && (!thisCard || lasting || untilEot || equipped || perLevel || (step->a2 & EFFECT_STAT_DELTA_SET_TO)
                    || (step->a2 & EFFECT_STAT_DELTA_PICK) || (step->a2 & EFFECT_STAT_DELTA_AMOUNT_DIE)
-                   || (step->a2 & EFFECT_STAT_DELTA_AMOUNT_PRIOR)))
+                   || (!perCount && (step->a2 & EFFECT_STAT_DELTA_AMOUNT_PRIOR))))
     return DUEL_ACTION_INVALID;
   if (perCount && oneShot)
     return DUEL_ACTION_INVALID;
@@ -4562,7 +4563,7 @@ static enum DuelActionResult StatDeltaOp(const struct EffectScriptStep *step, co
   total = StatDeltaTotal(step, run);
   if ((step->a2 & EFFECT_STAT_DELTA_AMOUNT_DIE) && total == 0)
     return DUEL_ACTION_NO_TARGET;
-  if ((step->a2 & EFFECT_STAT_DELTA_AMOUNT_PRIOR) && !(step->a2 & EFFECT_STAT_DELTA_SET_TO) && total == 0)
+  if (!perCount && (step->a2 & EFFECT_STAT_DELTA_AMOUNT_PRIOR) && !(step->a2 & EFFECT_STAT_DELTA_SET_TO) && total == 0)
     return DUEL_ACTION_NO_TARGET;
   if (pick) {
     /* B1: one chosen monster. TO_ZERO makes its ATK 0: the change is minus its current final ATK. The choice is kept for a later

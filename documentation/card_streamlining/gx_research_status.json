@@ -1118,10 +1118,12 @@
     },
     {
       "cardId": "KING_OF_THE_SWAMP",
-      "status": "BLOCKED",
+      "status": "CONVERTED",
       "verdict": "ADD_EFFECT",
-      "missing": "TRIG_HAND_ACTIVATE: the skeleton has no trigger that activates a card from the hand.",
-      "suggested_text": "You can discard this card to the Graveyard; add 1 Polymerization from your Deck to your hand."
+      "missing": null,
+      "suggested_text": "You can discard this card to the Graveyard; add 1 Polymerization from your Deck to your hand.",
+      "batch": "INF18",
+      "inf18_reason": "CONVERTED (INF18, block 3): HAND_IGNITION (opt false, canActivate CanActivateKING_OF_THE_SWAMP = player turn and Polymerization in the Deck): SK_DISCARD_SELF, then SK_SEARCH count 1 for POLYMERIZATION. The substitute clause (first sentence) is not implemented (no record of it). Designer decision: AI gating as Captain Gold (player turn only). Proofs: layouts 587 and 588 (inf18_7, inf18_8)."
     },
     {
       "cardId": "LEGENDARY_FLAME_LORD",
@@ -2111,12 +2113,12 @@
     },
     {
       "cardId": "NEO_SPACIAN_FLARE_SCARAB",
-      "status": "DEFERRED",
+      "status": "CONVERTED",
       "verdict": "KEEP",
-      "missing": "ATK_STEP_400: SK_STAGE_PER_COUNT adds stages of 500 ATK, so 400 ATK per card cannot be expressed.",
+      "missing": null,
       "suggested_text": "Gains 400 ATK for each Spell/Trap your opponent controls.",
-      "batch": "E2",
-      "deferred_reason": "ENGINE_ENCODING: the PERMANENT SCAN row (ATK +400 per Spell/Trap the opponent controls) needs 'per' {who OPP, zone SPELL_TRAP}. The per-who value OPP = 1 is written into the low bits of a2, which is EFFECT_STAT_DELTA_AMOUNT_PRIOR (0x01, include/effect_skeleton.h). StatDeltaOp refuses a PRIOR amount with a PER count (effect_skeleton_ops.c, the PER and PRIOR check), so the converted row gave no change: the converted-row run (shots e2_346b, earlier in this batch) gave LP 6000 where the approved text gives 6800; the legacy gives 6800 (shots e2_346, rerun in E2 pass 2). The fix is in the skeleton encoding (a2 bits and the generator), outside E2. Legacy permanent_effects/neo_spacian_flare_scarab.c kept."
+      "batch": "INF18",
+      "inf18_reason": "CONVERTED (INF18, block 6, E2 record DEFERRED for the per-OPP refusal): PERMANENT SK_STAT_DELTA ATK 400 SCAN this_card, per who OPP zone SPELL_TRAP (no face-up filter, as the legacy: face-down Spells and Traps count). The PRIOR bit tests in StatDeltaOp are read only without PER (effect_skeleton_ops.c). Legacy permanent_effects/neo_spacian_flare_scarab.c and its sDynamicZoneStats row removed. Proofs: layouts 595 (two AI Spell/Traps: 800, scan delta 0x320) and 596 (empty AI backrow: 0); inf18_15, inf18_16."
     },
     {
       "cardId": "NEO_SPACIAN_GLOW_MOSS",
@@ -2241,10 +2243,12 @@
     },
     {
       "cardId": "ANCIENT_GEAR",
-      "status": "BLOCKED",
+      "status": "CONVERTED",
       "verdict": "KEEP",
-      "missing": "HAND_TRIGGER: no skeleton trigger fires from the hand, so a Special Summon from hand cannot be a skeleton entry.",
-      "suggested_text": "If you control an Ancient Gear, you can Special Summon this card (from your hand) in face-up Attack Position."
+      "missing": null,
+      "suggested_text": "If you control an Ancient Gear, you can Special Summon this card (from your hand) in face-up Attack Position.",
+      "batch": "INF18",
+      "inf18_reason": "CONVERTED (INF18, block 5, Block 1 SK_REQUIRE on HAND_IGNITION): HAND_IGNITION (opt false, canActivate CanActivateANCIENT_GEAR = player turn): SK_REQUIRE own_monster name_contains \"Ancient Gear\" (face-up or face-down, as the legacy ControlsAncientGearMonster), then SK_SPECIAL_SUMMON from HAND count 1 filter card_id ANCIENT_GEAR (default position: face-up Attack). Legacy activated_effects/ancient_gear.c and its hand branch removed. Proofs: layouts 592 (summoned, activation text), 593 (Kuriboh control, no text, no summon), 594 (AI Gear control, no summon)."
     },
     {
       "cardId": "ANCIENT_GEAR_BEAST",
@@ -2828,10 +2832,12 @@
     },
     {
       "cardId": "ZERADIAS_HERALD_OF_HEAVEN",
-      "status": "BLOCKED",
+      "status": "CONVERTED",
       "verdict": "TWO_EFFECTS",
-      "missing": "TRIG_HAND_ACTIVATE: the skeleton has no trigger for activating from the hand. SANCTUARY_FIELD_CHECK: no while key or PERMANENT condition for 'Sanctuary is not face-up' (SK_REQUIRE is refused in PERMANENT entries).",
-      "suggested_text": "You can discard this card to the GY; add 1 The Sanctuary in the Sky from your Deck to your hand. If The Sanctuary in the Sky is not on the field, destroy this card."
+      "missing": null,
+      "suggested_text": "You can discard this card to the GY; add 1 The Sanctuary in the Sky from your Deck to your hand. If The Sanctuary in the Sky is not on the field, destroy this card.",
+      "batch": "INF18",
+      "inf18_reason": "CONVERTED (INF18, block 1): HAND_IGNITION (opt false, canActivate CanActivateZERADIAS_HERALD_OF_HEAVEN = player turn and The Sanctuary in the Sky in the Deck): SK_DISCARD_SELF, then SK_SEARCH count 1 for THE_SANCTUARY_IN_THE_SKY. PERMANENT while field_not CUSTOM_SANCTUARY_IN_THE_SKY: SK_DESTROY this_card. Proofs: layouts 581 to 584 (inf18_1 to inf18_4)."
     },
     {
       "cardId": "THE_AGENT_OF_MYSTERU_EARTH",

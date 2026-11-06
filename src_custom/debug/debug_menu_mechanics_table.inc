@@ -1273,3 +1273,38 @@
   MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF17AceTwoMonYes, DUELIST_TRISTAN_092,
                            sShot_Title_INF17AceTwoMonYes, NULL, NULL, CARD_NONE)
 /* INF17 ACE OF SWORD CTL2 END */
+
+/* INF18 BEGIN (layouts 581+) */
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF18ZeraHandYes, DUELIST_TRISTAN_092,
+                           sShot_Title_INF18ZeraHandYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF18ZeraHandCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_INF18ZeraHandCtl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF18ZeraFieldYes, DUELIST_TRISTAN_092,
+                           sShot_Title_INF18ZeraFieldYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF18ZeraFieldCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_INF18ZeraFieldCtl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF18HarpieQueenHandYes, DUELIST_TRISTAN_092,
+                           sShot_Title_INF18HarpieQueenHandYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF18HarpieQueenHandCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_INF18HarpieQueenHandCtl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF18KingSwampHandYes, DUELIST_TRISTAN_092,
+                           sShot_Title_INF18KingSwampHandYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF18KingSwampHandCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_INF18KingSwampHandCtl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF18TyrannoDinoYes, DUELIST_TRISTAN_092,
+                           sShot_Title_INF18TyrannoDinoYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF18TyrannoNonDinoCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_INF18TyrannoNonDinoCtl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF18TyrannoAiDinoCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_INF18TyrannoAiDinoCtl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF18AGYes, DUELIST_TRISTAN_092,
+                           sShot_Title_INF18AGYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF18AGNoGearCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_INF18AGNoGearCtl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF18AGAiGearCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_INF18AGAiGearCtl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF18FlareYes, DUELIST_TRISTAN_092,
+                           sShot_Title_INF18FlareYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF18FlareCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_INF18FlareCtl, NULL, NULL, CARD_NONE)
+/* INF18 END */

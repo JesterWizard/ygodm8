@@ -228,8 +228,6 @@ unsigned char CanActivateHARPIE_DANCER(void);
 void ActivateHARPIE_DANCEREffect(void);
 unsigned char CanActivateHARPIE_ORACLE(void);
 void ActivateHARPIE_ORACLEEffect(void);
-unsigned char CanActivateHARPIE_QUEEN(void);
-void ActivateHARPIE_QUEENEffect(void);
 unsigned char CanActivateHELSHADDOLL_HOLLOW(void);
 void ActivateHELSHADDOLL_HOLLOWEffect(void);
 unsigned char CanActivateHERALD_OF_PERFECTION(void);
@@ -374,8 +372,6 @@ unsigned char CanActivateTEST_BEAR(void);
 void ActivateTEST_BEAREffect(void);
 unsigned char CanActivateWEISS_LIGHTSWORN_ARCHFIEND(void);
 void ActivateWEISS_LIGHTSWORN_ARCHFIENDEffect(void);
-unsigned char CanActivateANCIENT_GEAR(void);
-void ActivateANCIENT_GEAREffect(void);
 unsigned char CanActivateANCIENT_GEAR_BEAST(void);
 void ActivateANCIENT_GEAR_BEASTEffect(void);
 unsigned char CanActivateANCIENT_GEAR_COMMANDER(void);
@@ -496,8 +492,6 @@ unsigned char CanActivateTURBO_ROCKET(void);
 void ActivateTURBO_ROCKETEffect(void);
 unsigned char CanActivateTURBO_SYNCHRON(void);
 void ActivateTURBO_SYNCHRONEffect(void);
-unsigned char CanActivateTYRANNO_INFINITY(void);
-void ActivateTYRANNO_INFINITYEffect(void);
 unsigned char CanActivateULTIMATE_TYRANNO(void);
 void ActivateULTIMATE_TYRANNOEffect(void);
 unsigned char CanActivateAMAZONESS_BABY_TIGER(void);
@@ -594,8 +588,6 @@ unsigned char CanActivateTREEBORN_FROG(void);
 void ActivateTREEBORN_FROGEffect(void);
 unsigned char CanActivateTUALATIN(void);
 void ActivateTUALATINEffect(void);
-unsigned char CanActivateZERADIAS_HERALD_OF_HEAVEN(void);
-void ActivateZERADIAS_HERALD_OF_HEAVENEffect(void);
 unsigned char CanActivateTHE_AGENT_OF_MYSTERU_EARTH(void);
 void ActivateTHE_AGENT_OF_MYSTERU_EARTHEffect(void);
 unsigned char CanActivateMonsterEffect(void) {
@@ -706,8 +698,6 @@ unsigned char CanActivateMonsterEffect(void) {
     canActivate = CanActivateHARPIE_DANCER();
   else if (gMonEffect.id == HARPIE_ORACLE)
     canActivate = CanActivateHARPIE_ORACLE();
-  else if (gMonEffect.id == HARPIE_QUEEN)
-    canActivate = CanActivateHARPIE_QUEEN();
   else if (gMonEffect.id == TUALATIN)
     canActivate = CanActivateTUALATIN();
   else if (gMonEffect.id == NEO_BLUE_EYES_ULTIMATE_DRAGON)
@@ -1661,10 +1651,6 @@ FAILED:
     ActivateHARPIE_ORACLEEffect();
     return;
   }
-  if (gMonEffect.id == HARPIE_QUEEN) {
-    ActivateHARPIE_QUEENEffect();
-    return;
-  }
   if (gMonEffect.id == HELSHADDOLL_HOLLOW) {
     ActivateHELSHADDOLL_HOLLOWEffect();
     return;
@@ -1953,10 +1939,6 @@ FAILED:
     ActivateWEISS_LIGHTSWORN_ARCHFIENDEffect();
     return;
   }
-  if (gMonEffect.id == ANCIENT_GEAR) {
-    ActivateANCIENT_GEAREffect();
-    return;
-  }
   if (gMonEffect.id == ANCIENT_GEAR_BEAST) {
     ActivateANCIENT_GEAR_BEASTEffect();
     return;
@@ -2199,10 +2181,6 @@ FAILED:
     ActivateTURBO_SYNCHRONEffect();
     return;
   }
-  if (gMonEffect.id == TYRANNO_INFINITY) {
-    ActivateTYRANNO_INFINITYEffect();
-    return;
-  }
   if (gMonEffect.id == ULTIMATE_TYRANNO) {
     ActivateULTIMATE_TYRANNOEffect();
     return;
@@ -2394,10 +2372,6 @@ FAILED:
   }
   if (gMonEffect.id == TUALATIN) {
     ActivateTUALATINEffect();
-    return;
-  }
-  if (gMonEffect.id == ZERADIAS_HERALD_OF_HEAVEN) {
-    ActivateZERADIAS_HERALD_OF_HEAVENEffect();
     return;
   }
   if (gMonEffect.id == THE_AGENT_OF_MYSTERU_EARTH) {

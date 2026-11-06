@@ -264,6 +264,11 @@ class TestLayouts(unittest.TestCase):
             "INF17IMDeckGyYes", "INF17IMNoSpellcasterCtl", "INF17IMNecroCtl", "INF17IMNecroSquamataCtl",
             # INF17: the Ace of Sword layouts (576 to 580) copy the INF14 layout 552 tail (Blaze Man on the player Deck top; no draw is made).
             "INF17AceBEWDYes", "INF17AceNoMonsterCtl", "INF17AceOwnFSYes", "INF17AceHandOneYes", "INF17AceTwoMonYes",
+            # INF18: the Zeradias hand layouts (581, 582) set the player Deck top (The Sanctuary in the Sky, Dark Magician).
+            "INF18ZeraHandYes", "INF18ZeraHandCtl",
+            # INF18: the Harpie Queen and King of the Swamp hand layouts (585 to 588) set the player Deck top (Harpies Hunting Ground,
+            # Polymerization, Dark Magician).
+            "INF18HarpieQueenHandYes", "INF18HarpieQueenHandCtl", "INF18KingSwampHandYes", "INF18KingSwampHandCtl",
         }
         text = _read(LAYOUTS_C)
         names = []

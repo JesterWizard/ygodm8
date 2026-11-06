@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `694` effects
+- `689` effects
 
 ## Tally
 
@@ -306,7 +306,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `trap_effects` | `Harpie Lady Elegance` | `src_custom/trap_effects/harpie_lady_elegance.c` |
 | `activated_effects` | `Harpie Oracle` | `src_custom/activated_effects/harpie_oracle.c` |
 | `permanent_effects` | `Harpie Perfumer` | `src_custom/permanent_effects/harpie_perfumer.c` |
-| `activated_effects` | `Harpie Queen` | `src_custom/activated_effects/harpie_queen.c` |
 | `spell_effects` | `Harpies Feather Rest` | `src_custom/spell_effects/harpies_feather_rest.c` |
 | `trap_effects` | `Harpies Feather Storm` | `src_custom/trap_effects/harpies_feather_storm.c` |
 | `spell_effects` | `Harpies Hunting Ground` | `src_custom/spell_effects/harpies_hunting_ground.c` |
@@ -471,7 +470,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Neo Space Connector` | `src_custom/activated_effects/neo_space_connector.c` |
 | `activated_effects` | `Neo Spacian Aqua Dolphin` | `src_custom/activated_effects/neo_spacian_aqua_dolphin.c` |
 | `activated_effects` | `Neo Spacian Dark Panther` | `src_custom/activated_effects/neo_spacian_dark_panther.c` |
-| `permanent_effects` | `Neo Spacian Flare Scarab` | `src_custom/permanent_effects/neo_spacian_flare_scarab.c` |
 | `battle_effects` | `Neo Spacian Glow Moss` | `src_custom/battle_effects/neo_spacian_glow_moss.c` |
 | `battle_effects` | `Neo Spacian Grand Mole` | `src_custom/battle_effects/neo_spacian_grand_mole.c` |
 | `activated_effects` | `Neo Spacian Marine Dolphin` | `src_custom/activated_effects/neo_spacian_marine_dolphin.c` |
@@ -495,7 +493,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `trap_effects` | `Vanquishing Light` | `src_custom/trap_effects/vanquishing_light.c` |
 | `activated_effects` | `Weiss Lightsworn Archfiend` | `src_custom/activated_effects/weiss_lightsworn_archfiend.c` |
 | `trap_effects` | `All Out Attacks` | `src_custom/trap_effects/all_out_attacks.c` |
-| `activated_effects` | `Ancient Gear` | `src_custom/activated_effects/ancient_gear.c` |
 | `activated_effects` | `Ancient Gear Beast` | `src_custom/activated_effects/ancient_gear_beast.c` |
 | `spell_effects` | `Ancient Gear Castle` | `src_custom/spell_effects/ancient_gear_castle.c` |
 | `activated_effects` | `Ancient Gear Commander` | `src_custom/activated_effects/ancient_gear_commander.c` |
@@ -596,7 +593,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Turbo Cannon` | `src_custom/activated_effects/turbo_cannon.c` |
 | `activated_effects` | `Turbo Rocket` | `src_custom/activated_effects/turbo_rocket.c` |
 | `activated_effects` | `Turbo Synchron` | `src_custom/activated_effects/turbo_synchron.c` |
-| `activated_effects` | `Tyranno Infinity` | `src_custom/activated_effects/tyranno_infinity.c` |
 | `activated_effects` | `Ultimate Tyranno` | `src_custom/activated_effects/ultimate_tyranno.c` |
 | `spell_effects` | `Unstable Evolution` | `src_custom/spell_effects/unstable_evolution.c` |
 | `trap_effects` | `Urgent Tuning` | `src_custom/trap_effects/urgent_tuning.c` |
@@ -681,7 +677,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Toadally Awesome` | `src_custom/activated_effects/toadally_awesome.c` |
 | `activated_effects` | `Treeborn Frog` | `src_custom/activated_effects/treeborn_frog.c` |
 | `activated_effects` | `Tualatin` | `src_custom/activated_effects/tualatin.c` |
-| `activated_effects` | `Zeradias Herald Of Heaven` | `src_custom/activated_effects/zeradias_herald_of_heaven.c` |
 | `activated_effects` | `The Agent Of Mysteru Earth` | `src_custom/activated_effects/the_agent_of_mysteru_earth.c` |
 | `card_passives` | `Thunder Nyan Nyan` | `src_custom/card_passives/thunder_nyan_nyan.c` |
 | `spell_effects` | `The Flute of Summoning Dragon` | `src_custom/spell_effects/the_flute_of_summoning_dragon.c` |

@@ -1149,6 +1149,44 @@
       "kept": "ACTIVATE SPELL: SK_RETURN_TO_DECK zone HAND, who SELF, count 2, exact, pick, filter MONSTER AQUA (the hand menu, one card after another, the Deck shuffled), then SK_DRAW 3.",
       "dropped": [],
       "deviation": "New block: exact and SELF pick for SK_RETURN_TO_DECK HAND (effect_skeleton_ops.c ReturnHandToDeckPickSelf, ReturnHandToDeckFor exact, and the gate counts count matches). The AI takes the first two matches by column (the legacy). Each card goes to the top of the Deck in turn, and PutCardOnTopOfDeck shuffles the undrawn part after each (the legacy shuffled once, after both): the same distribution, a different random sequence. Legacy removed: spell_effects/moray_of_greed.c and its gate and dispatch rows."
+    },
+    {
+      "batch": "INF18",
+      "cardId": "ZERADIAS_HERALD_OF_HEAVEN",
+      "approved_text": "You can discard this card to the GY; add 1 The Sanctuary in the Sky from your Deck to your hand. If The Sanctuary in the Sky is not on the field, destroy this card.",
+      "kept": "HAND_IGNITION (opt false, canActivate player-turn gate): SK_DISCARD_SELF then SK_SEARCH count 1 for THE_SANCTUARY_IN_THE_SKY; PERMANENT while field_not CUSTOM_SANCTUARY_IN_THE_SKY: SK_DESTROY this_card.",
+      "dropped": [],
+      "deviation": "The discard is a discard (SK_DISCARD_SELF), not the legacy Duel_DestroyZone (Sangan-style triggers see a discard). The Sanctuary test is the active custom field, not a face-up backrow (the Captain Gold shape). The AI never used the legacy hand path (the monster gate returned FALSE), so the player-turn gate keeps it.",
+      "proof": "Layouts 581 (hand yes), 582 (Dark Magician on top control), 583 (field destroy), 584 (Sanctuary field control)."
+    },
+    {
+      "batch": "INF18",
+      "cardId": "KING_OF_THE_SWAMP",
+      "approved_text": "You can discard this card to the Graveyard; add 1 Polymerization from your Deck to your hand.",
+      "kept": "HAND_IGNITION (opt false, canActivate player-turn gate): SK_DISCARD_SELF then SK_SEARCH count 1 for POLYMERIZATION.",
+      "dropped": [
+        "substitute clause (first sentence of the text) not implemented, as before"
+      ],
+      "deviation": "No legacy row (the card had no effect). The AI cannot use it (player-turn gate, Captain Gold shape; designer decision).",
+      "proof": "Layouts 587 (hand yes), 588 (Dark Magician on top control)."
+    },
+    {
+      "cardId": "ANCIENT_GEAR",
+      "approved_text": "If you control an Ancient Gear, you can Special Summon this card (from your hand) in face-up Attack Position.",
+      "kept": "HAND_IGNITION (opt false, canActivate player-turn gate): SK_REQUIRE own_monster name_contains \"Ancient Gear\"; SK_SPECIAL_SUMMON from HAND count 1 (card_id ANCIENT_GEAR), default face-up Attack.",
+      "dropped": [],
+      "deviation": "The row does not require the Ancient Gear to be face-up (the legacy ControlsAncientGearMonster did not check it; the text does not either). The Archlord Kristya lock and the empty zone are checked by the summon step (as the legacy). The AI never used the legacy hand summon; the player-turn gate keeps that.",
+      "proof": "Layouts 592 (yes), 593 (Kuriboh control), 594 (AI Ancient Gear control).",
+      "batch": "INF18"
+    },
+    {
+      "cardId": "NEO_SPACIAN_FLARE_SCARAB",
+      "approved_text": "Gains 400 ATK for each Spell/Trap your opponent controls.",
+      "kept": "PERMANENT SK_STAT_DELTA ATK 400 SCAN this_card, per who OPP zone SPELL_TRAP.",
+      "dropped": [],
+      "deviation": "None in value. The legacy counted the opponent backrow slots (face-up or face-down, not monsters); the per counts the same zone.",
+      "proof": "Layouts 595 (800) and 596 (control, 0).",
+      "batch": "INF18"
     }
   ]
 }

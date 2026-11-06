@@ -743,3 +743,22 @@ static const u8 sShot_Title_INF17AceNoMonsterCtl[] APPEND_RODATA = "INF17 Ace of
 static const u8 sShot_Title_INF17AceOwnFSYes[] APPEND_RODATA = "INF17 Ace of Sword: select our own Flame Swordsman (1800) (layout 578)";
 static const u8 sShot_Title_INF17AceHandOneYes[] APPEND_RODATA = "INF17 Ace of Sword, one-card hand (layout 579)";
 static const u8 sShot_Title_INF17AceTwoMonYes[] APPEND_RODATA = "INF17 Ace of Sword, two AI monsters (layout 580)";
+
+/* INF18 BEGIN (layouts 581+) */
+static const u8 sShot_Title_INF18ZeraHandYes[] APPEND_RODATA = "INF18 Zeradias hand (layout 581)";
+static const u8 sShot_Title_INF18ZeraHandCtl[] APPEND_RODATA = "INF18 Zeradias hand control (layout 582)";
+static const u8 sShot_Title_INF18ZeraFieldYes[] APPEND_RODATA = "INF18 Zeradias field destroy (layout 583)";
+static const u8 sShot_Title_INF18ZeraFieldCtl[] APPEND_RODATA = "INF18 Zeradias field control (layout 584)";
+static const u8 sShot_Title_INF18HarpieQueenHandYes[] APPEND_RODATA = "INF18 Harpie Queen hand (layout 585)";
+static const u8 sShot_Title_INF18HarpieQueenHandCtl[] APPEND_RODATA = "INF18 Harpie Queen hand control (layout 586)";
+static const u8 sShot_Title_INF18KingSwampHandYes[] APPEND_RODATA = "INF18 King of the Swamp hand (layout 587)";
+static const u8 sShot_Title_INF18KingSwampHandCtl[] APPEND_RODATA = "INF18 King of the Swamp hand control (layout 588)";
+static const u8 sShot_Title_INF18TyrannoDinoYes[] APPEND_RODATA = "INF18 Tyranno Infinity, two banished Dinosaurs (layout 589)";
+static const u8 sShot_Title_INF18TyrannoNonDinoCtl[] APPEND_RODATA = "INF18 Tyranno Infinity, non-Dinosaur banished control (layout 590)";
+static const u8 sShot_Title_INF18TyrannoAiDinoCtl[] APPEND_RODATA = "INF18 Tyranno Infinity, AI banished Dinosaur control (layout 591)";
+static const u8 sShot_Title_INF18AGYes[] APPEND_RODATA = "INF18 Ancient Gear hand summon (layout 592)";
+static const u8 sShot_Title_INF18AGNoGearCtl[] APPEND_RODATA = "INF18 Ancient Gear, no Ancient Gear control (layout 593)";
+static const u8 sShot_Title_INF18AGAiGearCtl[] APPEND_RODATA = "INF18 Ancient Gear, AI Ancient Gear control (layout 594)";
+static const u8 sShot_Title_INF18FlareYes[] APPEND_RODATA = "INF18 Flare Scarab, two opponent Spell/Traps (layout 595)";
+static const u8 sShot_Title_INF18FlareCtl[] APPEND_RODATA = "INF18 Flare Scarab control (layout 596)";
+/* INF18 END */

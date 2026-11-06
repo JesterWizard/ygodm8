@@ -710,3 +710,22 @@ extern const struct TimedDuelLayout sScreenshotLayout_INF17AceOwnFSYes;
 extern const struct TimedDuelLayout sScreenshotLayout_INF17AceHandOneYes;
 extern const struct TimedDuelLayout sScreenshotLayout_INF17AceTwoMonYes;
 /* INF17 ACE OF SWORD CTL2 END */
+
+/* INF18 BEGIN (layouts 581+) */
+extern const struct TimedDuelLayout sScreenshotLayout_INF18ZeraHandYes;
+extern const struct TimedDuelLayout sScreenshotLayout_INF18ZeraHandCtl;
+extern const struct TimedDuelLayout sScreenshotLayout_INF18ZeraFieldYes;
+extern const struct TimedDuelLayout sScreenshotLayout_INF18ZeraFieldCtl;
+extern const struct TimedDuelLayout sScreenshotLayout_INF18HarpieQueenHandYes;
+extern const struct TimedDuelLayout sScreenshotLayout_INF18HarpieQueenHandCtl;
+extern const struct TimedDuelLayout sScreenshotLayout_INF18KingSwampHandYes;
+extern const struct TimedDuelLayout sScreenshotLayout_INF18KingSwampHandCtl;
+extern const struct TimedDuelLayout sScreenshotLayout_INF18TyrannoDinoYes;
+extern const struct TimedDuelLayout sScreenshotLayout_INF18TyrannoNonDinoCtl;
+extern const struct TimedDuelLayout sScreenshotLayout_INF18TyrannoAiDinoCtl;
+extern const struct TimedDuelLayout sScreenshotLayout_INF18AGYes;
+extern const struct TimedDuelLayout sScreenshotLayout_INF18AGNoGearCtl;
+extern const struct TimedDuelLayout sScreenshotLayout_INF18AGAiGearCtl;
+extern const struct TimedDuelLayout sScreenshotLayout_INF18FlareYes;
+extern const struct TimedDuelLayout sScreenshotLayout_INF18FlareCtl;
+/* INF18 END */

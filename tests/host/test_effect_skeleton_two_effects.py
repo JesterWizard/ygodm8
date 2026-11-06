@@ -191,6 +191,8 @@ class TestRealManifestUnchanged(unittest.TestCase):
                                  "VICTORIA", "SUBSTITOAD",
                                  # INF9: Captain Gold (HAND_IGNITION search plus the PERMANENT destroy) and Morphtronic Bind (flip plus RULE)
                                  "ELEMENTAL_HERO_CAPTAIN_GOLD", "MORPHTRONIC_BIND",
+                                 # INF18: Zeradias (HAND_IGNITION search plus the PERMANENT destroy)
+                                 "ZERADIAS_HERALD_OF_HEAVEN",
                                  # INF10: Evil HERO Adusted Gold (HAND_IGNITION search plus the RULE CANNOT_ATTACK while)
                                  "EVIL_HERO_ADUSTED_GOLD",
                                  # INF11: Backfire (TRAP_ON_OPP_TURN_START flip plus TRAP_ON_CARD_SENT_TO_GY)

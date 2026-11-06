@@ -951,7 +951,8 @@ SK_NEGATE_TRIGGERS = frozenset({"ON_OPP_ACTIVATE", "TRAP_ON_OPP_SPELL", "TRAP_ON
 # Triggers whose guard runs EffectCond_SkeletonGate (the activation gate). SK_REQUIRE is a gate, so only these may use it:
 # anywhere else it would never be checked.
 # PG35: SPELL_IGNITION runs the same activation gate (EffectCond_SkeletonGate), so it takes SK_REQUIRE too.
-REQUIRE_TRIGGERS = frozenset({"ACTIVATE", "IGNITION", "SPELL_IGNITION", "TRAP_ON_ATTACK"}) | TRAP_EVENT_TRIGGERS
+# INF18 (block 1): HAND_IGNITION and GY_IGNITION take SK_REQUIRE too (their guard is EffectCond_SkeletonGate, as the others).
+REQUIRE_TRIGGERS = frozenset({"ACTIVATE", "IGNITION", "SPELL_IGNITION", "TRAP_ON_ATTACK", "HAND_IGNITION", "GY_IGNITION"}) | TRAP_EVENT_TRIGGERS
 
 # Graveyard turn triggers (GY_STANDBY, GY_END_PHASE): a card in a Graveyard, per copy, on the turn boundary. A step may not move a
 # Graveyard card (the copies' Graveyard positions would shift); see _check_graveyard_trigger_steps.
