@@ -52,7 +52,7 @@ static u8 AddLightBarrierFromDeckOrGy(void)
   s8 handZone;
   u8 i;
 
-  handZone = FirstEmptyZoneInRow(gTurnHands[ACTIVE_DUELIST]);
+  handZone = Duel_FirstEmptyHandSlot(ACTIVE_DUELIST);
   if (handZone < 0)
     return FALSE;
 
@@ -330,7 +330,7 @@ u8 CanActivateArcanaForceXvTheFiendFromHand(u8 handZone)
   if (SixCardHand_ZoneAtHandRow(handRow, handZone)->id != ARCANA_FORCE_XV_THE_FIEND)
     return FALSE;
 
-  if (FirstEmptyZoneInRow(gTurnHands[ACTIVE_DUELIST]) < 0)
+  if (Duel_FirstEmptyHandSlot(ACTIVE_DUELIST) < 0)
     return FALSE;
 
   return FindLightBarrierInDeckOrGy() != CARD_NONE;

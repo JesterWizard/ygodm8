@@ -166,7 +166,7 @@ u8 EffectSkeleton_DeckToTopHasTarget(const struct EffectScriptStep *step, const 
 
   if (DeckTopMatchingCount(step, run) == 0)
     return FALSE;
-  if (HandOptionHolds(step) && FirstEmptyZoneInRow(gTurnHands[run->controller]) < 0)
+  if (HandOptionHolds(step) && Duel_FirstEmptyHandSlot(run->controller) < 0)
     return FALSE;
   return UndrawnDeckCount(fixedDuelist) > 0;
 }

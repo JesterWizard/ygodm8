@@ -136,7 +136,7 @@ static u8 CanMillAndSearch(u8 turnDuelist)
 {
   u8 fixedDuelist = FixedDuelistForTurnDuelist(turnDuelist);
 
-  if (FirstEmptyZoneInRow(gTurnHands[turnDuelist]) < 0)
+  if (Duel_FirstEmptyHandSlot(turnDuelist) < 0)
     return FALSE;
 
   if (FindDestinyHeroInDeck(turnDuelist) == CARD_NONE)
@@ -173,7 +173,7 @@ static u8 AddSupportSpellToHand(u8 turnDuelist)
   u16 cardId;
   struct DuelCard *handSlot;
 
-  handZone = FirstEmptyZoneInRow(gTurnHands[turnDuelist]);
+  handZone = Duel_FirstEmptyHandSlot(turnDuelist);
   if (handZone < 0)
     return FALSE;
 

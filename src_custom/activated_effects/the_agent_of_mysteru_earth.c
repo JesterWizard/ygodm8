@@ -77,7 +77,7 @@ static u8 AddDeckSearchTargetToHand(u16 cardId)
   if (cardId == CARD_NONE)
     return FALSE;
 
-  handZone = FirstEmptyZoneInRow(gTurnHands[ACTIVE_DUELIST]);
+  handZone = Duel_FirstEmptyHandSlot(ACTIVE_DUELIST);
   if (handZone < 0)
     return FALSE;
 
@@ -111,7 +111,7 @@ unsigned char CanActivateTHE_AGENT_OF_MYSTERU_EARTH(void)
   if (!CanUseMonsterEffect(zone))
     return FALSE;
 
-  if (FirstEmptyZoneInRow(gTurnHands[ACTIVE_DUELIST]) < 0)
+  if (Duel_FirstEmptyHandSlot(ACTIVE_DUELIST) < 0)
     return FALSE;
 
   return FindDeckSearchTarget() != CARD_NONE;
@@ -166,7 +166,7 @@ void TryTheAgentOfMysteruEarthOnNormalSummon(struct DuelCard *zone, enum DuelSum
       ? ACTIVE_DUELIST
       : INACTIVE_DUELIST;
 
-  if (FirstEmptyZoneInRow(gTurnHands[turnDuelist]) < 0)
+  if (Duel_FirstEmptyHandSlot(turnDuelist) < 0)
     return;
 
   cardId = FindDeckSearchTarget();

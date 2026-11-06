@@ -97,7 +97,7 @@ static void ExcavateTop3AddAnyMillRest(void)
     if (deckIndex < 0)
       continue;
 
-    handZone = FirstEmptyZoneInRow(gTurnHands[ACTIVE_DUELIST]);
+    handZone = Duel_FirstEmptyHandSlot(ACTIVE_DUELIST);
     if (handZone >= 0) {
       /* name-3 declare UI missing; add any excavated as stand-in. */
       if (Duel_RemoveDeckCardAt(ACTIVE_DUELIST, (u8)deckIndex, FALSE) != DUEL_ACTION_OK)

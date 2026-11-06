@@ -261,7 +261,7 @@ static void ResolveDarkMagicalCircleLook(u16 effectCardId)
   if (peekCount == 0)
     return;
 
-  empty = FirstEmptyZoneInRow(gTurnHands[ACTIVE_DUELIST]);
+  empty = Duel_FirstEmptyHandSlot(ACTIVE_DUELIST);
   for (i = 0; i < peekCount; i++) {
     if (empty < 0)
       break;
@@ -294,7 +294,7 @@ static void ResolveDarkMagicalCircleLook(u16 effectCardId)
   }
 
   if (addIdx >= 0) {
-    empty = FirstEmptyZoneInRow(gTurnHands[ACTIVE_DUELIST]);
+    empty = Duel_FirstEmptyHandSlot(ACTIVE_DUELIST);
     if (empty >= 0) {
       InitHandSlotFromCard(gTurnHands[ACTIVE_DUELIST][empty], peeked[addIdx]);
       peeked[addIdx] = CARD_NONE;

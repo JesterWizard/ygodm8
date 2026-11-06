@@ -712,4 +712,6 @@ static const u8 sShot_Title_INF14LaserOnce[] APPEND_RODATA = "INF14 Cyber Laser 
 static const u8 sShot_Title_INF14OilNecroRefused[] APPEND_RODATA = "INF14 Oil under Necrovalley, refused (layout 548)";
 static const u8 sShot_Title_INF14OilFullHand[] APPEND_RODATA = "INF14 Oil with a full hand, refused (layout 549)";
 static const u8 sShot_Title_INF14OilFourHandCtl[] APPEND_RODATA = "INF14 Oil with one empty hand slot control (layout 550)";
+static const u8 sShot_Title_INF14EmergencyCallRoom[] APPEND_RODATA = "INF14 E - Emergency Call with room, Blaze Man added (layout 551)";
+static const u8 sShot_Title_INF14EmergencyCallFullHand[] APPEND_RODATA = "INF14 E - Emergency Call with a full hand, nothing lost (layout 552)";
 /* INF14 END */

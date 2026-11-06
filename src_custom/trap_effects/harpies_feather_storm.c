@@ -61,7 +61,7 @@ static void TryAddFeatherDuster(u8 turnDuelist)
   u16 cardId = CARD_NONE;
   u8 deckIndex = 0;
 
-  empty = FirstEmptyZoneInRow(gTurnHands[turnDuelist]);
+  empty = Duel_FirstEmptyHandSlot(turnDuelist);
   if (empty < 0)
     return;
 
@@ -126,7 +126,7 @@ static void OnFeatherStormDestroyed(const struct EffectEvent *ev)
                          ? ACTIVE_DUELIST
                          : INACTIVE_DUELIST;
 
-    if (FirstEmptyZoneInRow(gTurnHands[turnDuelist]) < 0)
+    if (Duel_FirstEmptyHandSlot(turnDuelist) < 0)
       return;
 
     Duel_ShowEffectTextTyped(HARPIES_FEATHER_STORM, 3);

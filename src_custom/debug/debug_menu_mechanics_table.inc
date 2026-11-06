@@ -1194,4 +1194,8 @@
                            sShot_Title_INF14OilFullHand, NULL, NULL, CARD_NONE)
   MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF14OilFourHandCtl, DUELIST_TRISTAN_092,
                            sShot_Title_INF14OilFourHandCtl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF14EmergencyCallRoom, DUELIST_TRISTAN_092,
+                           sShot_Title_INF14EmergencyCallRoom, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF14EmergencyCallFullHand, DUELIST_TRISTAN_092,
+                           sShot_Title_INF14EmergencyCallFullHand, NULL, NULL, CARD_NONE)
 /* INF14 END */

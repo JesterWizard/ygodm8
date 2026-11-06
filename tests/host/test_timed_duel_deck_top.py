@@ -197,6 +197,8 @@ class TestLayouts(unittest.TestCase):
             "KnightsTitleDarkMagicianKnight",
             "SolemnWishesPotOfGreed",
             "AppropriatePlayerSetAiPot",
+            # INF14b: E - Emergency Call layouts 551 and 552 put Elemental HERO Blaze Man on top of the player's Deck (the search, with room or full hand).
+            "INF14EmergencyCallRoom", "INF14EmergencyCallFullHand",
             "PG15WarriorOcean",  # PG15: A Legendary Ocean on top of the player's Deck
             "PG18Watapon",  # PG18: Watapon on top of the player's Deck (Sangan's search, layout 132)
             # PG24: the opponent's Deck top is Blue-Eyes White Dragon (the AI cannot summon it), so its Draw Phase and

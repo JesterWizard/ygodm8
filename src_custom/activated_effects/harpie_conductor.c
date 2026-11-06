@@ -72,8 +72,8 @@ static u8 IsValidBounceTargetFor(u8 controller, u8 fixedRow, u8 fixedCol)
   if (fixedRow != oppMonsterRow)
     return FALSE;
 
-  if (FirstEmptyZoneInRow(gTurnHands[turnDuelist == ACTIVE_DUELIST ? INACTIVE_DUELIST
-                                                                   : ACTIVE_DUELIST])
+  if (Duel_FirstEmptyHandSlot(turnDuelist == ACTIVE_DUELIST ? INACTIVE_DUELIST
+                                                                   : ACTIVE_DUELIST)
       < 0)
     return FALSE;
 

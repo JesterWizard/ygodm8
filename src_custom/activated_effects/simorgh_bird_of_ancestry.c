@@ -44,7 +44,7 @@ static u8 BounceOppZoneToHand(struct DuelCard *zone)
     s8 empty;
     u16 cardId;
 
-    empty = FirstEmptyZoneInRow(gTurnHands[INACTIVE_DUELIST]);
+    empty = Duel_FirstEmptyHandSlot(INACTIVE_DUELIST);
     if (empty < 0)
       return FALSE;
 

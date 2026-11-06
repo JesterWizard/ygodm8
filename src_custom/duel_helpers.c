@@ -3051,6 +3051,22 @@ void Duel_ShuffleDeckFromDrawn(u8 duelist)
   }
 }
 
+/* INF14b: the first empty hand slot of duelist over the expanded hand (the base five, then the extra slots when the
+ * expanded hand is on), or -1 when no slot is empty. Same slot order as the FirstEmptyZoneInRow replacement, but the
+ * vanilla FirstEmptyZoneInRow returns 0 (not -1) when a full hand has no free slot, so every hand "has room" test uses this. */
+s8 Duel_FirstEmptyHandSlot(u8 duelist)
+{
+  u8 col;
+  struct DuelCard *zone;
+
+  for (col = 0; col < ExpandedHand_MaxSlots(); col++) {
+    zone = ExpandedHand_ZoneAtHandRow(gTurnHands[duelist], col);
+    if (zone != NULL && zone->id == CARD_NONE)
+      return (s8)col;
+  }
+  return -1;
+}
+
 /* Places cardId face-down in the first empty hand slot of duelist (no deck/GY side effects). */
 enum DuelActionResult Duel_AddCardIdToHand(u8 duelist, u16 cardId, u8 updateGfx)
 {
@@ -3060,7 +3076,7 @@ enum DuelActionResult Duel_AddCardIdToHand(u8 duelist, u16 cardId, u8 updateGfx)
   if (cardId == CARD_NONE)
     return DUEL_ACTION_INVALID;
 
-  handZone = FirstEmptyZoneInRow(gTurnHands[duelist]);
+  handZone = Duel_FirstEmptyHandSlot(duelist);
   if (handZone < 0)
     return DUEL_ACTION_NO_ZONE;
 
@@ -3095,7 +3111,8 @@ enum DuelActionResult Duel_AddDeckCardToHand(u8 duelist, u16 cardId, u8 updateGf
   if (cardId == CARD_NONE)
     return DUEL_ACTION_INVALID;
 
-  handZone = FirstEmptyZoneInRow(gTurnHands[duelist]);
+  /* INF14b: checked before the Deck is touched. A full hand must refuse with the card still in the Deck. */
+  handZone = Duel_FirstEmptyHandSlot(duelist);
   if (handZone < 0)
     return DUEL_ACTION_NO_ZONE;
 
@@ -3387,7 +3404,7 @@ enum DuelActionResult Duel_ReturnMonsterZoneToOwnerHand(struct DuelCard *zone, u
   notifyConductor = GetTypeGroup(cardId) == TYPE_GROUP_MONSTER && IsCardFaceUp(zone);
 
   turnDuelist = FixedDuelistToTurnDuelist(fixedDuelist);
-  handZone = FirstEmptyZoneInRow(gTurnHands[turnDuelist]);
+  handZone = Duel_FirstEmptyHandSlot(turnDuelist);
   if (handZone < 0)
     return DUEL_ACTION_NO_ZONE;
 

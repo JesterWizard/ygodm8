@@ -155,7 +155,7 @@ static u8 AddMorphtronicFromDeckToHand(u16 cardId)
   s16 deckIndex;
   s8 handZone;
 
-  handZone = FirstEmptyZoneInRow(gTurnHands[ACTIVE_DUELIST]);
+  handZone = Duel_FirstEmptyHandSlot(ACTIVE_DUELIST);
   if (handZone < 0 || cardId == CARD_NONE)
     return FALSE;
 
@@ -177,7 +177,7 @@ static u8 CanAtkPath(void)
   u8 gyIndex;
   u8 level;
 
-  if (FirstEmptyZoneInRow(gTurnHands[ACTIVE_DUELIST]) < 0)
+  if (Duel_FirstEmptyHandSlot(ACTIVE_DUELIST) < 0)
     return FALSE;
 
   if (!GyHasMorphtronic(&gyIndex, &level))
@@ -190,7 +190,7 @@ static u8 CanDefPath(void)
 {
   u8 level;
 
-  if (FirstEmptyZoneInRow(gTurnHands[ACTIVE_DUELIST]) < 0)
+  if (Duel_FirstEmptyHandSlot(ACTIVE_DUELIST) < 0)
     return FALSE;
 
   if (!HandHasMorphtronic(&level))

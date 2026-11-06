@@ -55,7 +55,7 @@ APPEND_TEXT void EffectPROPHECY(void)
     correct = FALSE;
 
   if (correct) {
-    empty = FirstEmptyZoneInRow(gTurnHands[INACTIVE_DUELIST]);
+    empty = Duel_FirstEmptyHandSlot(INACTIVE_DUELIST);
     if (empty >= 0) {
       InitHandSlotFromCard(gTurnHands[INACTIVE_DUELIST][empty], cardId);
       EffectEvent_ClearZoneNoSend(slot);

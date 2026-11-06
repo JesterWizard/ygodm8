@@ -146,7 +146,7 @@ unsigned char CanActivateTIME_THIEF_REDOER(void)
   if (OppHasFaceUpMonster())
     return TRUE;
 
-  return FirstEmptyZoneInRow(gTurnHands[ACTIVE_DUELIST]) >= 0;
+  return Duel_FirstEmptyHandSlot(ACTIVE_DUELIST) >= 0;
 }
 
 void ActivateTIME_THIEF_REDOEREffect(void)

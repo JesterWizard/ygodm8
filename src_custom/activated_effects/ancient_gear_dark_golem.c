@@ -61,7 +61,7 @@ unsigned char CanActivateANCIENT_GEAR_DARK_GOLEM(void)
   if (!CanUseMonsterEffect(zone))
     return FALSE;
 
-  if (FirstEmptyZoneInRow(gTurnHands[ACTIVE_DUELIST]) < 0)
+  if (Duel_FirstEmptyHandSlot(ACTIVE_DUELIST) < 0)
     return FALSE;
 
   return FindAncientGearOrGeartownInDeck() != CARD_NONE;
@@ -78,7 +78,7 @@ void ActivateANCIENT_GEAR_DARK_GOLEMEffect(void)
   if (self == NULL || IsDuelOver() == TRUE)
     return;
 
-  while (added < 2 && FirstEmptyZoneInRow(gTurnHands[ACTIVE_DUELIST]) >= 0) {
+  while (added < 2 && Duel_FirstEmptyHandSlot(ACTIVE_DUELIST) >= 0) {
     cardId = FindAncientGearOrGeartownInDeck();
     if (cardId == CARD_NONE)
       break;

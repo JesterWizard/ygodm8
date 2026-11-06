@@ -52,7 +52,7 @@ static u8 AddDarkFusionFromGyFor(u8 turnDuelist, s8 gyIndex)
   u16 cardId;
   struct DuelCard *slot;
 
-  empty = FirstEmptyZoneInRow(gTurnHands[turnDuelist]);
+  empty = Duel_FirstEmptyHandSlot(turnDuelist);
   if (empty < 0)
     return FALSE;
 
@@ -87,7 +87,7 @@ static u8 CanAddDarkFusionFor(u8 turnDuelist)
 {
   u8 fixedDuelist = FixedDuelistForTurn(turnDuelist);
 
-  if (FirstEmptyZoneInRow(gTurnHands[turnDuelist]) < 0)
+  if (Duel_FirstEmptyHandSlot(turnDuelist) < 0)
     return FALSE;
 
   if (Duel_FindDeckCardIndex(turnDuelist, DARK_FUSION) >= 0)

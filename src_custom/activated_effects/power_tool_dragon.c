@@ -56,7 +56,7 @@ unsigned char CanActivatePOWER_TOOL_DRAGON(void)
   if (!CanUseMonsterEffect(zone))
     return FALSE;
 
-  if (FirstEmptyZoneInRow(gTurnHands[ACTIVE_DUELIST]) < 0)
+  if (Duel_FirstEmptyHandSlot(ACTIVE_DUELIST) < 0)
     return FALSE;
 
   return FindDeckEquipSpell() != CARD_NONE;

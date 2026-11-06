@@ -103,7 +103,7 @@ static u8 AddDeckSeaSerpentToHand(u16 cardId)
   if (cardId == CARD_NONE)
     return FALSE;
 
-  handZone = FirstEmptyZoneInRow(gTurnHands[ACTIVE_DUELIST]);
+  handZone = Duel_FirstEmptyHandSlot(ACTIVE_DUELIST);
   if (handZone < 0)
     return FALSE;
 
@@ -137,7 +137,7 @@ unsigned char CanActivateATLANTEAN_DRAGOONS(void)
   if (!CanUseMonsterEffect(zone))
     return FALSE;
 
-  if (FirstEmptyZoneInRow(gTurnHands[ACTIVE_DUELIST]) < 0)
+  if (Duel_FirstEmptyHandSlot(ACTIVE_DUELIST) < 0)
     return FALSE;
 
   return FindDeckSeaSerpentTarget() != CARD_NONE;

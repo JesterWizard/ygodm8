@@ -73,7 +73,7 @@ static u8 AddHeroFromGyToHand(u8 turnDuelist, s16 gyIndex)
   s8 handZone;
   u16 cardId;
 
-  handZone = FirstEmptyZoneInRow(gTurnHands[turnDuelist]);
+  handZone = Duel_FirstEmptyHandSlot(turnDuelist);
   if (handZone < 0)
     return FALSE;
 
@@ -138,7 +138,7 @@ void TryApplyDestinyHeroDeciderEndPhase(void)
       if (gyIndex < 0)
         return;
 
-      if (FirstEmptyZoneInRow(gTurnHands[turnDuelist]) < 0)
+      if (Duel_FirstEmptyHandSlot(turnDuelist) < 0)
         return;
 
       gDeciderEpPending &= (u8)~bit;

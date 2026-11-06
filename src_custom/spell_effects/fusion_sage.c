@@ -8,7 +8,7 @@
 
 u8 CanActivateFusionSage(void)
 {
-  if (FirstEmptyZoneInRow(gTurnHands[ACTIVE_DUELIST]) < 0)
+  if (Duel_FirstEmptyHandSlot(ACTIVE_DUELIST) < 0)
     return FALSE;
 
   return Duel_FindDeckCardIndex(ACTIVE_DUELIST, POLYMERIZATION) >= 0;

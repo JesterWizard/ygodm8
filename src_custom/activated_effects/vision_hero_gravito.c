@@ -83,7 +83,7 @@ static u8 AddBanishedHeroToHand(u8 fixedDuelist, u8 index)
   s8 handZone;
   u16 cardId;
 
-  handZone = FirstEmptyZoneInRow(gTurnHands[ACTIVE_DUELIST]);
+  handZone = Duel_FirstEmptyHandSlot(ACTIVE_DUELIST);
   if (handZone < 0)
     return FALSE;
 
@@ -118,7 +118,7 @@ unsigned char CanActivateVISION_HERO_GRAVITO(void)
   if (!CanUseMonsterEffect(zone))
     return FALSE;
 
-  if (FirstEmptyZoneInRow(gTurnHands[ACTIVE_DUELIST]) < 0)
+  if (Duel_FirstEmptyHandSlot(ACTIVE_DUELIST) < 0)
     return FALSE;
 
   return FindBanishedHero(&fixedDuelist, &index);

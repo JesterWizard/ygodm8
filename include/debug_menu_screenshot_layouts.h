@@ -652,4 +652,6 @@ extern const struct TimedDuelLayout sScreenshotLayout_INF14LaserOnce;
 extern const struct TimedDuelLayout sScreenshotLayout_INF14OilNecroRefused;
 extern const struct TimedDuelLayout sScreenshotLayout_INF14OilFullHand;
 extern const struct TimedDuelLayout sScreenshotLayout_INF14OilFourHandCtl;
+extern const struct TimedDuelLayout sScreenshotLayout_INF14EmergencyCallRoom;
+extern const struct TimedDuelLayout sScreenshotLayout_INF14EmergencyCallFullHand;
 /* INF14 END */

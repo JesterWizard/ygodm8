@@ -177,7 +177,7 @@ static u8 AddSearchTargetFromDeckFor(u8 turnDuelist)
   if (searchId == CARD_NONE)
     return FALSE;
 
-  if (FirstEmptyZoneInRow(gTurnHands[turnDuelist]) < 0)
+  if (Duel_FirstEmptyHandSlot(turnDuelist) < 0)
     return FALSE;
 
   return Duel_AddDeckCardToHand(turnDuelist, searchId, TRUE) == DUEL_ACTION_OK;
@@ -200,7 +200,7 @@ void TryElementalHeroSpiritOfNeosOnMonsterPlacement(struct DuelCard *zone,
     return;
 
   turnDuelist = Duel_TurnDuelistForFixedDuelist(fixedDuelist);
-  if (FirstEmptyZoneInRow(gTurnHands[turnDuelist]) < 0)
+  if (Duel_FirstEmptyHandSlot(turnDuelist) < 0)
     return;
 
   Duel_ShowEffectTextTyped(ELEMENTAL_HERO_SPIRIT_OF_NEOS, 8);
@@ -230,7 +230,7 @@ unsigned char CanActivateELEMENTAL_HERO_SPIRIT_OF_NEOS(void)
     return FALSE;
 
   if (!EffectOpt_IsUsed(ELEMENTAL_HERO_SPIRIT_OF_NEOS)
-      && FirstEmptyZoneInRow(gTurnHands[ACTIVE_DUELIST]) >= 0
+      && Duel_FirstEmptyHandSlot(ACTIVE_DUELIST) >= 0
       && FindSearchTargetInDeck() != CARD_NONE)
     return TRUE;
 
@@ -249,7 +249,7 @@ void ActivateELEMENTAL_HERO_SPIRIT_OF_NEOSEffect(void)
 
   searchId = FindSearchTargetInDeck();
   if (!EffectOpt_IsUsed(ELEMENTAL_HERO_SPIRIT_OF_NEOS)
-      && FirstEmptyZoneInRow(gTurnHands[ACTIVE_DUELIST]) >= 0
+      && Duel_FirstEmptyHandSlot(ACTIVE_DUELIST) >= 0
       && searchId != CARD_NONE) {
     if (Duel_AddDeckCardToHand(ACTIVE_DUELIST, searchId, TRUE) != DUEL_ACTION_OK)
       return;

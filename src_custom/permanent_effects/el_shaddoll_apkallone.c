@@ -166,7 +166,7 @@ static u8 AddShaddollToHandFromDeckOrGy(u8 turnDuelist)
   struct DuelCard *handSlot;
   s16 gyIndex;
 
-  handZone = FirstEmptyZoneInRow(gTurnHands[turnDuelist]);
+  handZone = Duel_FirstEmptyHandSlot(turnDuelist);
   if (handZone < 0)
     return FALSE;
 
@@ -205,7 +205,7 @@ static u8 CanAddShaddollThenDiscard(u8 turnDuelist)
 {
   u8 fixedDuelist = FixedDuelistForTurnDuelist(turnDuelist);
 
-  if (FirstEmptyZoneInRow(gTurnHands[turnDuelist]) < 0)
+  if (Duel_FirstEmptyHandSlot(turnDuelist) < 0)
     return FALSE;
 
   if (FindShaddollInDeck(turnDuelist) != CARD_NONE)

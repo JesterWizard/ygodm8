@@ -93,7 +93,7 @@ static u8 BounceOpponentCardToHand(u8 fixedRow, u8 fixedCol)
   if (zone == NULL || zone->id == CARD_NONE)
     return FALSE;
 
-  empty = FirstEmptyZoneInRow(gTurnHands[INACTIVE_DUELIST]);
+  empty = Duel_FirstEmptyHandSlot(INACTIVE_DUELIST);
   if (empty < 0)
     return FALSE;
 
@@ -235,7 +235,7 @@ static u8 BounceFirstOppCardFor(u8 turnDuelist)
         continue;
       }
       if (typeGroup == TYPE_GROUP_SPELL || typeGroup == TYPE_GROUP_TRAP) {
-        s8 empty = FirstEmptyZoneInRow(gTurnHands[oppTurn]);
+        s8 empty = Duel_FirstEmptyHandSlot(oppTurn);
         u16 cardId;
 
         if (empty < 0)

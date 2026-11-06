@@ -45,7 +45,7 @@ static void InitHandSlotFromCard(struct DuelCard *handSlot, u16 cardId)
 
 static u8 HandHasRoomForSearch(u8 turnDuelist)
 {
-  return FirstEmptyZoneInRow(gTurnHands[turnDuelist]) >= 0;
+  return Duel_FirstEmptyHandSlot(turnDuelist) >= 0;
 }
 
 static u8 IsHarpieCard(u16 cardId)
@@ -196,7 +196,7 @@ static u8 AddElegantEgotistFromGy(void)
   s8 handZone;
   u16 cardId;
 
-  handZone = FirstEmptyZoneInRow(gTurnHands[ACTIVE_DUELIST]);
+  handZone = Duel_FirstEmptyHandSlot(ACTIVE_DUELIST);
   if (handZone < 0)
     return FALSE;
 

@@ -91,7 +91,7 @@ static u8 HandHasRoomForSearch(void)
 {
   u8 i;
 
-  if (FirstEmptyZoneInRow(gTurnHands[ACTIVE_DUELIST]) >= 0)
+  if (Duel_FirstEmptyHandSlot(ACTIVE_DUELIST) >= 0)
     return TRUE;
 
   for (i = 0; i < MAX_ZONES_IN_ROW; i++) {
@@ -241,7 +241,7 @@ static u8 AddDeckCardAtIndexToHand(u8 deckIndex)
       || deckIndex >= NumCardsInDeck(fixedDuelist))
     return FALSE;
 
-  handZone = FirstEmptyZoneInRow(gTurnHands[ACTIVE_DUELIST]);
+  handZone = Duel_FirstEmptyHandSlot(ACTIVE_DUELIST);
   if (handZone < 0)
     return FALSE;
 
@@ -321,7 +321,7 @@ u8 CanActivateEvilAssaultGy(u8 fixedDuelist, u8 gyIndex)
     return FALSE;
 
   turnDuelist = Duel_TurnDuelistForFixedDuelist(fixedDuelist);
-  if (FirstEmptyZoneInRow(gTurnHands[turnDuelist]) < 0)
+  if (Duel_FirstEmptyHandSlot(turnDuelist) < 0)
     return FALSE;
 
   return FindDarkFusionGyIndex(fixedDuelist) >= 0;
@@ -349,7 +349,7 @@ void ActivateEvilAssaultGy(u8 fixedDuelist, u8 gyIndex)
     return;
 
   turnDuelist = Duel_TurnDuelistForFixedDuelist(fixedDuelist);
-  handZone = FirstEmptyZoneInRow(gTurnHands[turnDuelist]);
+  handZone = Duel_FirstEmptyHandSlot(turnDuelist);
   if (handZone < 0)
     return;
 

@@ -256,7 +256,7 @@ static struct DuelCard *FindOwnDestroyTarget(struct DuelCard *self)
 
 static u8 AddPolymerizationFromDeck(void)
 {
-  if (FirstEmptyZoneInRow(gTurnHands[ACTIVE_DUELIST]) < 0)
+  if (Duel_FirstEmptyHandSlot(ACTIVE_DUELIST) < 0)
     return FALSE;
 
   if (Duel_FindDeckCardIndex(ACTIVE_DUELIST, POLYMERIZATION) < 0)

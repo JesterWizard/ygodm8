@@ -82,7 +82,7 @@ unsigned char CanActivateEL_SHADDOLL_MESHAHRAIL(void)
   if (!CanPayMeshahrailCost())
     return FALSE;
 
-  if (FirstEmptyZoneInRow(gTurnHands[ACTIVE_DUELIST]) < 0)
+  if (Duel_FirstEmptyHandSlot(ACTIVE_DUELIST) < 0)
     return FALSE;
 
   return FindDeckShaddollOrVoid() != CARD_NONE;

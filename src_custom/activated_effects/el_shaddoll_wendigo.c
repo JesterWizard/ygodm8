@@ -86,7 +86,7 @@ static void OnWendigoSentToGy(const struct EffectEvent *ev)
     return;
 
   turnDuelist = TurnDuelistForFixed(ev->controller);
-  if (FirstEmptyZoneInRow(gTurnHands[turnDuelist]) < 0)
+  if (Duel_FirstEmptyHandSlot(turnDuelist) < 0)
     return;
 
   cardId = FindDeckShaddollSpellTrap(ev->controller);

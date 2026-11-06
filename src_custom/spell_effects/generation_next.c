@@ -110,7 +110,7 @@ static u8 IsGenerationNextTarget(u16 cardId, u16 maxAtk)
 
 static u8 HasEmptyHandSlot(void)
 {
-  return FirstEmptyZoneInRow(gTurnHands[ACTIVE_DUELIST]) >= 0;
+  return Duel_FirstEmptyHandSlot(ACTIVE_DUELIST) >= 0;
 }
 
 static u8 CanSpecialSummonTarget(void)
@@ -359,7 +359,7 @@ static u8 AddCardIdToHand(u16 cardId)
 {
   s8 handZone;
 
-  handZone = FirstEmptyZoneInRow(gTurnHands[ACTIVE_DUELIST]);
+  handZone = Duel_FirstEmptyHandSlot(ACTIVE_DUELIST);
   if (handZone < 0)
     return FALSE;
 

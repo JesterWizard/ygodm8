@@ -57,7 +57,7 @@ u8 EffectSkeleton_DeckSelectOppPickHasTarget(const struct EffectScriptStep *step
   if (CountUndrawnDeckCards(run->controller) < count)
     return FALSE;
 
-  return FirstEmptyZoneInRow(gTurnHands[run->controller]) >= 0;
+  return Duel_FirstEmptyHandSlot(run->controller) >= 0;
 }
 
 /* Loads the Deck menu with the undrawn cards, skipping the indices in exclude. deckIndexOut gets the Deck index of each entry. */
@@ -302,7 +302,7 @@ static void AddCardIdToHand(u8 turnDuelist, u16 cardId)
   s8 handZone;
   struct DuelCard *handSlot;
 
-  handZone = FirstEmptyZoneInRow(gTurnHands[turnDuelist]);
+  handZone = Duel_FirstEmptyHandSlot(turnDuelist);
   if (handZone < 0)
     return;
 

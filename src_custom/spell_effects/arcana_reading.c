@@ -243,7 +243,7 @@ static u8 AddDeckCardAtIndexToHand(u8 turnDuelist, u8 deckIndex, u8 (*pred)(u16)
       || deckIndex >= NumCardsInDeck(fixedDuelist))
     return FALSE;
 
-  handZone = FirstEmptyZoneInRow(gTurnHands[turnDuelist]);
+  handZone = Duel_FirstEmptyHandSlot(turnDuelist);
   if (handZone < 0)
     return FALSE;
 
@@ -264,7 +264,7 @@ static void ResolveDeckAdd(u8 turnDuelist, u8 (*pred)(u16))
 {
   u8 deckIndex;
 
-  if (FirstEmptyZoneInRow(gTurnHands[turnDuelist]) < 0)
+  if (Duel_FirstEmptyHandSlot(turnDuelist) < 0)
     return;
 
   deckIndex = PickMatchingDeckIndex(turnDuelist, pred);

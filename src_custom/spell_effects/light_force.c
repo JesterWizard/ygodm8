@@ -198,7 +198,7 @@ static u8 CanActivateLightForceIgnition(struct DuelCard *zone)
     return FALSE;
 
   /* After discard need 2 empty slots to add 2 → need ≥1 empty before discard. */
-  if (FirstEmptyZoneInRow(gTurnHands[ACTIVE_DUELIST]) < 0)
+  if (Duel_FirstEmptyHandSlot(ACTIVE_DUELIST) < 0)
     return FALSE;
 
   return CountDistinctArcanaForceInDeck(ACTIVE_DUELIST) >= LIGHT_FORCE_SEARCH_COUNT;
@@ -283,7 +283,7 @@ static u8 AddDeckCardAtIndexToHand(u8 turnDuelist, u8 deckIndex, u16 excludeId)
       || deckIndex >= NumCardsInDeck(fixedDuelist))
     return FALSE;
 
-  handZone = FirstEmptyZoneInRow(gTurnHands[turnDuelist]);
+  handZone = Duel_FirstEmptyHandSlot(turnDuelist);
   if (handZone < 0)
     return FALSE;
 
@@ -312,7 +312,7 @@ static void SearchTwoArcanaForce(void)
     u8 fixedDuelist;
     u16 addedId;
 
-    if (FirstEmptyZoneInRow(gTurnHands[ACTIVE_DUELIST]) < 0)
+    if (Duel_FirstEmptyHandSlot(ACTIVE_DUELIST) < 0)
       break;
 
     if (FindFirstArcanaDeckIndex(ACTIVE_DUELIST, firstId) < 0)

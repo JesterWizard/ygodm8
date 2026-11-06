@@ -112,7 +112,7 @@ static u8 BounceOpponentCardToHand(u8 fixedRow, u8 fixedCol)
   if (zone == NULL || zone->id == CARD_NONE)
     return FALSE;
 
-  empty = FirstEmptyZoneInRow(gTurnHands[INACTIVE_DUELIST]);
+  empty = Duel_FirstEmptyHandSlot(INACTIVE_DUELIST);
   if (empty < 0)
     return FALSE;
 

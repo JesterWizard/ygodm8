@@ -106,7 +106,7 @@ static void AddDeckCardToHand(u8 deckIndex)
       || deckIndex >= NumCardsInDeck(fixedDuelist))
     return;
 
-  empty = FirstEmptyZoneInRow(gTurnHands[ACTIVE_DUELIST]);
+  empty = Duel_FirstEmptyHandSlot(ACTIVE_DUELIST);
   if (empty < 0)
     return;
 
@@ -127,7 +127,7 @@ static void TrySearchMentionOnActivate(void)
 
   if (gShiningSarcophagusSearchUsed)
     return;
-  if (FirstEmptyZoneInRow(gTurnHands[ACTIVE_DUELIST]) < 0)
+  if (Duel_FirstEmptyHandSlot(ACTIVE_DUELIST) < 0)
     return;
 
   menuCount = LoadMentionDeckMenu(deckIndexMap);

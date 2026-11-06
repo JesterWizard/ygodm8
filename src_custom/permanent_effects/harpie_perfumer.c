@@ -154,7 +154,7 @@ static u8 ControlsLevel5OrHigherHarpie(u8 turnDuelist)
 
 static u8 CanSearchSistersSpellTraps(u8 turnDuelist)
 {
-  if (FirstEmptyZoneInRow(gTurnHands[turnDuelist]) < 0)
+  if (Duel_FirstEmptyHandSlot(turnDuelist) < 0)
     return FALSE;
 
   return FindSistersMentionSpellTrapInDeck(turnDuelist, CARD_NONE) != CARD_NONE;
@@ -199,7 +199,7 @@ void ActivateHARPIE_PERFUMER(void)
     Duel_AddDeckCardToHand(duelist, firstId, TRUE);
 
   if (ControlsLevel5OrHigherHarpie(duelist)
-      && FirstEmptyZoneInRow(gTurnHands[duelist]) >= 0) {
+      && Duel_FirstEmptyHandSlot(duelist) >= 0) {
     secondId = FindSistersMentionSpellTrapInDeck(duelist, firstId);
     if (secondId != CARD_NONE)
       Duel_AddDeckCardToHand(duelist, secondId, TRUE);
@@ -214,7 +214,7 @@ u8 HarpiePerfumer_TryAddSistersSpellTrapFromDeck(u8 turnDuelist)
 {
   u16 cardId;
 
-  if (FirstEmptyZoneInRow(gTurnHands[turnDuelist]) < 0)
+  if (Duel_FirstEmptyHandSlot(turnDuelist) < 0)
     return FALSE;
 
   cardId = FindSistersMentionSpellTrapInDeck(turnDuelist, CARD_NONE);
@@ -247,7 +247,7 @@ static u8 AddSistersMentionSpellTrapFromGyToHand(u8 turnDuelist)
   u16 cardId;
   struct DuelCard *handSlot;
 
-  if (FirstEmptyZoneInRow(gTurnHands[turnDuelist]) < 0)
+  if (Duel_FirstEmptyHandSlot(turnDuelist) < 0)
     return FALSE;
 
   gyIndex = FindSistersMentionSpellTrapGyIndex(fixedDuelist);
@@ -261,7 +261,7 @@ static u8 AddSistersMentionSpellTrapFromGyToHand(u8 turnDuelist)
   cardId = GraveyardExpand_RemoveAtFixed(fixedDuelist, (u8)gyIndex);
   GraveyardExpand_SyncLegacyTop(fixedDuelist);
 
-  handZone = FirstEmptyZoneInRow(gTurnHands[turnDuelist]);
+  handZone = Duel_FirstEmptyHandSlot(turnDuelist);
   handSlot = SixCardHand_ZoneAtHandRow(gTurnHands[turnDuelist], (u8)handZone);
   handSlot->id = cardId;
   handSlot->isFaceUp = FALSE;

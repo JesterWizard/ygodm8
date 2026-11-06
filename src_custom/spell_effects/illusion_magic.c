@@ -107,7 +107,7 @@ static u8 GraveHasDarkMagician(void)
 
 static u8 HandHasEmptySlot(void)
 {
-  return FirstEmptyZoneInRow(gTurnHands[ACTIVE_DUELIST]) >= 0;
+  return Duel_FirstEmptyHandSlot(ACTIVE_DUELIST) >= 0;
 }
 
 u8 CanActivateILLUSION_MAGIC(void)
@@ -163,7 +163,7 @@ static u8 AddDarkMagicianFromGy(void)
   u8 i;
   u8 count;
 
-  handZone = FirstEmptyZoneInRow(gTurnHands[ACTIVE_DUELIST]);
+  handZone = Duel_FirstEmptyHandSlot(ACTIVE_DUELIST);
   if (handZone < 0)
     return FALSE;
 

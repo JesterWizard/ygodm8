@@ -230,6 +230,8 @@ s16 Duel_FindDeckCardIndex(u8 duelist, u16 cardId);
 enum DuelActionResult Duel_RemoveDeckCardAt(u8 duelist, u8 index, u8 updateGfx);
 void Duel_ShuffleDeckFromDrawn(u8 duelist);
 enum DuelActionResult Duel_AddDeckCardToHand(u8 duelist, u16 cardId, u8 updateGfx);
+/* INF14b: first empty hand slot of duelist over the expanded hand, or -1 when the hand is full. */
+s8 Duel_FirstEmptyHandSlot(u8 duelist);
 /* Face-down card into the first empty hand slot (no deck or graveyard change). */
 enum DuelActionResult Duel_AddCardIdToHand(u8 duelist, u16 cardId, u8 updateGfx);
 

@@ -122,7 +122,7 @@ static u8 BounceBackrowToOwnerHand(struct DuelCard *zone, u8 turnDuelist)
   if (typeGroup != TYPE_GROUP_SPELL && typeGroup != TYPE_GROUP_TRAP)
     return FALSE;
 
-  empty = FirstEmptyZoneInRow(gTurnHands[turnDuelist]);
+  empty = Duel_FirstEmptyHandSlot(turnDuelist);
   if (empty < 0)
     return FALSE;
 

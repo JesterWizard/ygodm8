@@ -262,7 +262,7 @@ class Layouts(unittest.TestCase):
             self.assertIn(f"sShot_Title_{name}", titles, name)
             self.assertIn(f"extern const struct TimedDuelLayout sScreenshotLayout_{name};", header, name)
             self.assertIn(f"const struct TimedDuelLayout sScreenshotLayout_{name} APPEND_RODATA", c_file, name)
-        self.assertEqual(table.count("MECHANICS_TUTORIAL_ENTRY("), 550)
+        self.assertEqual(table.count("MECHANICS_TUTORIAL_ENTRY("), 552)
 
 
 class Docs(unittest.TestCase):

@@ -126,7 +126,7 @@ static void ShuffleSelfTagOut(struct DuelCard *self)
 
 static u8 CanSearch(void)
 {
-  if (FirstEmptyZoneInRow(gTurnHands[ACTIVE_DUELIST]) < 0)
+  if (Duel_FirstEmptyHandSlot(ACTIVE_DUELIST) < 0)
     return FALSE;
 
   return FindGladiatorSpellTrapInDeck() != CARD_NONE;

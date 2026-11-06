@@ -328,7 +328,7 @@ static void OnHarpieEleganceDestroyed(const struct EffectEvent *ev)
 
   fixedDuelist = ev->controller;
   turnDuelist = TurnDuelistForFixed(fixedDuelist);
-  if (FirstEmptyZoneInRow(gTurnHands[turnDuelist]) < 0)
+  if (Duel_FirstEmptyHandSlot(turnDuelist) < 0)
     return;
 
   deckSize = NumCardsInDeck(fixedDuelist);

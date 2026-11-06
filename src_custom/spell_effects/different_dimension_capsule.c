@@ -180,7 +180,7 @@ static u8 AddBanishedCardToHand(u8 turnDuelist, u16 cardId)
   u8 fixedDuelist = FixedDuelistForTurnDuelist(turnDuelist);
   s8 handZone;
 
-  handZone = FirstEmptyZoneInRow(gTurnHands[turnDuelist]);
+  handZone = Duel_FirstEmptyHandSlot(turnDuelist);
   if (handZone < 0)
     return FALSE;
 

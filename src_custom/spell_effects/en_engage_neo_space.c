@@ -193,7 +193,7 @@ static void AddPolymerization(void)
   u8 i;
   u16 cardId = CARD_NONE;
 
-  empty = FirstEmptyZoneInRow(gTurnHands[ACTIVE_DUELIST]);
+  empty = Duel_FirstEmptyHandSlot(ACTIVE_DUELIST);
   if (empty < 0)
     return;
 

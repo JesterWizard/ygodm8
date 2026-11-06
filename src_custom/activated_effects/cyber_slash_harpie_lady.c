@@ -62,7 +62,7 @@ static u8 BounceOppZoneToHand(u8 controller, struct DuelCard *zone)
   if (zone == NULL || zone->id == CARD_NONE)
     return FALSE;
 
-  if (FirstEmptyZoneInRow(gTurnHands[oppTurn]) < 0)
+  if (Duel_FirstEmptyHandSlot(oppTurn) < 0)
     return FALSE;
 
   typeGroup = GetTypeGroup(zone->id);
@@ -70,7 +70,7 @@ static u8 BounceOppZoneToHand(u8 controller, struct DuelCard *zone)
     return Duel_ReturnMonsterZoneToOwnerHand(zone, FALSE) == DUEL_ACTION_OK;
 
   if (typeGroup == TYPE_GROUP_SPELL || typeGroup == TYPE_GROUP_TRAP) {
-    s8 empty = FirstEmptyZoneInRow(gTurnHands[oppTurn]);
+    s8 empty = Duel_FirstEmptyHandSlot(oppTurn);
     u16 cardId;
 
     if (empty < 0)
@@ -112,13 +112,13 @@ static u8 IsValidTargetFor(u8 controller, u8 fixedRow, u8 fixedCol)
 
   if (fixedRow == OppMonsterFixedRowFor(controller)
       || fixedRow == OppBackrowFixedRowFor(controller)) {
-    if (FirstEmptyZoneInRow(gTurnHands[oppTurn]) < 0)
+    if (Duel_FirstEmptyHandSlot(oppTurn) < 0)
       return FALSE;
     return TRUE;
   }
 
   if (fixedRow == OwnMonsterFixedRowFor(controller))
-    return IsHarpieMonster(zone->id) && FirstEmptyZoneInRow(gTurnHands[turn]) >= 0;
+    return IsHarpieMonster(zone->id) && Duel_FirstEmptyHandSlot(turn) >= 0;
 
   return FALSE;
 }

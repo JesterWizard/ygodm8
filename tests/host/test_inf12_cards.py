@@ -181,7 +181,7 @@ class Layouts(unittest.TestCase):
             self.assertIn(f"static const u8 sShot_Title_{name}[] APPEND_RODATA", titles)
 
     def test_table_entry_count(self):
-        self.assertEqual(len(re.findall(r"MECHANICS_TUTORIAL_ENTRY\(", _read(TABLE))), 550)  # INF14 appends 535 to 550 (16 layouts)  # INF13 appends 525 to 534 (10 layouts)
+        self.assertEqual(len(re.findall(r"MECHANICS_TUTORIAL_ENTRY\(", _read(TABLE))), 552)  # INF14b appends 551 and 552 (2 layouts); INF14 appends 535 to 550 (16 layouts)  # INF13 appends 525 to 534 (10 layouts)
 
 
 class Docs(unittest.TestCase):

@@ -1061,7 +1061,7 @@ static enum DuelActionResult AddFromGraveyard(const struct EffectScriptStep *ste
       break;
 
     /* Check for a hand slot before removing, so a full hand never pushes the card back. */
-    if (FirstEmptyZoneInRow(gTurnHands[controller]) < 0) {
+    if (Duel_FirstEmptyHandSlot(controller) < 0) {
       lastErr = DUEL_ACTION_NO_ZONE;
       break;
     }

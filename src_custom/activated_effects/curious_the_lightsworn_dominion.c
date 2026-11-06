@@ -53,7 +53,7 @@ static u8 AddAnyFromGyToHand(u8 fixedDuelist, u8 turnDuelist)
   u16 cardId = CARD_NONE;
   u8 i;
 
-  handZone = FirstEmptyZoneInRow(gTurnHands[turnDuelist]);
+  handZone = Duel_FirstEmptyHandSlot(turnDuelist);
   if (handZone < 0)
     return FALSE;
 
