@@ -144,6 +144,8 @@ enum {
   EFFECT_WHILE_BATTLE_KILLED_THIS_TURN, /* PG37 (Armed Dragon LV5, Horus LV4): the owner destroyed a monster by battle this turn (effect_cell_battle_kill.c) */
   EFFECT_WHILE_SUMMONED_BY_GB, /* GB1 (self_summoned_by_gb): the owner was Special Summoned by the effect of a Gladiator Beast (the legacy TAG_SS zone mark) */
   EFFECT_WHILE_BATTLED_THIS_TURN, /* GB1 (self_battled_this_turn): the owner attacked or was attacked this turn (the legacy battled zone mark, cleared at the turn start) */
+  EFFECT_WHILE_SELF_SPECIAL_SUMMONED, /* GB2 (self_special_summoned): the owner's cell holds a Special Summoned monster (gEffectSpecialSummoned, effect_special_summon.c) */
+  EFFECT_WHILE_SUMMONED_BY_GB_AND_BATTLED, /* GB2 (self_summoned_by_gb_and_battled): both marks: summoned by a Gladiator Beast effect and battled this turn (Torax, Secutor) */
 };
 
 struct EffectWhileCond {

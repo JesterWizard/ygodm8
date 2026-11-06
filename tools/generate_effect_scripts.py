@@ -1035,6 +1035,10 @@ WHILE_KIND_OF = {
     # this turn (the legacy battled mark, cleared at the turn start). Bool forms, true only.
     "self_summoned_by_gb": "SUMMONED_BY_GB",
     "self_battled_this_turn": "BATTLED_THIS_TURN",
+    # GB2: the owner's monster was Special Summoned (any special mode; gEffectSpecialSummoned), and both GB marks at once
+    # (summoned by a Gladiator Beast effect and battled this turn: Torax, Secutor). Bool forms, true only.
+    "self_special_summoned": "SELF_SPECIAL_SUMMONED",
+    "self_summoned_by_gb_and_battled": "SUMMONED_BY_GB_AND_BATTLED",
 }
 WHILE_ALWAYS_KIND = "ALWAYS"
 WHILE_ALWAYS = (WHILE_ALWAYS_KIND, "0")
@@ -3645,8 +3649,9 @@ def _skeleton_args(step: dict, card_id: str, filters: FilterTable,
             # (EFFECT_SUMMON_TAG_GB, SpecialSummonFrom -> opts.summonByGb). From the Deck only: the tag-out is the only user.
             if step["summon_tag"] != "GB":
                 raise SystemExit(f"{where}: summon_tag must be \"GB\", got {step['summon_tag']!r}")
-            if step.get("from") != "DECK" or step.get("count") != 1:
-                raise SystemExit(f"{where}: summon_tag GB needs from DECK and count 1")
+            # GB2: count 2 too (Secutor's tag-out summons 2); the op summons each one with the same tagged opts.
+            if step.get("from") != "DECK" or step.get("count") not in (1, 2):
+                raise SystemExit(f"{where}: summon_tag GB needs from DECK and count 1 or 2")
             s0 = f"({s0} | EFFECT_SUMMON_TAG_GB)"
         if "pick" in step:
             # PG25 (Tribute Doll): the controller picks the hand card (from HAND, count 1). The generic pick bit (PICK_OPS) is in a1;
@@ -7248,6 +7253,7 @@ def check_skeleton_sample() -> int:
     check_pg43_shapes()
     check_pg44_shapes()
     check_gb1_shapes()
+    check_gb2_shapes()
     check_pg35_call_of_the_mummy()
     check_pg36_attack_window()
     return 0
@@ -7761,6 +7767,11 @@ WHILE_SAMPLES = [
     # PG37 (Armed Dragon LV5 End Phase, Horus LV4 End Phase): the owner destroyed a monster by battle this turn (true only).
     {"cardId": "ARMED_DRAGON_LV5", "optional": True, "trigger": "ON_END_PHASE", "while": {"self_battle_killed_this_turn": True},
      "steps": [{"op": "SK_SEND_SELF_TO_GY"}]},
+    # GB2: the two new while kinds (Alexander: IMMUNE_TO_SPELLS while Special Summoned; Torax: a GB summon and a battle).
+    {"cardId": "GLADIATOR_BEAST_ALEXANDER", "trigger": "RULE", "rules": ["IMMUNE_TO_SPELLS"],
+     "while": {"self_special_summoned": True}},
+    {"cardId": "GLADIATOR_BEAST_TORAX", "optional": True, "trigger": "ON_END_OF_BATTLE_PHASE",
+     "while": {"self_summoned_by_gb_and_battled": True}, "steps": [{"op": "SK_RETURN_SELF_TO_DECK"}]},
 ]
 
 WHILE_REJECTS = [
@@ -7845,7 +7856,9 @@ def check_while_conditions() -> None:
                  "  { EFFECT_WHILE_BATTLE_KILLED_THIS_TURN, 0, 0 },",
                  "  { EFFECT_WHILE_SUMMONED_BY_GB, 0, 0 },",
                  "  { EFFECT_WHILE_BATTLED_THIS_TURN, 0, 0 },",
-                 "#define EFFECT_WHILE_COND_COUNT 16"):
+                 "  { EFFECT_WHILE_SELF_SPECIAL_SUMMONED, 0, 0 },",
+                 "  { EFFECT_WHILE_SUMMONED_BY_GB_AND_BATTLED, 0, 0 },",
+                 "#define EFFECT_WHILE_COND_COUNT 18"):
         if want not in table_text:
             raise SystemExit(f"while table did not render {want!r}")
     if {kind for kind, _ in while_table(WHILE_SAMPLES)[0]} != set(WHILE_KIND_NAMES):
@@ -9008,6 +9021,8 @@ def _pg25_entry(**over) -> dict:
     entry.update(over)
     if entry.get("kind") is None:
         entry.pop("kind", None)
+    if entry.get("steps", 0) is None:  # GB2: steps=None drops the key (a RULE entry carries none)
+        entry.pop("steps")
     return entry
 
 
@@ -10058,6 +10073,57 @@ GB1_REJECTS = [
      "unknown keys"),
 ]
 
+
+# GB2 (Gladiator Beast skeleton rows, second batch): the composite while key, the summon tag at count 2, and the new
+# while key self_special_summoned. Renders and rejections as GB1.
+GB2_RENDER_SAMPLES = [
+    (_pg25_entry(cardId="GLADIATOR_BEAST_SECUTOR", kind=None, trigger="ON_END_OF_BATTLE_PHASE", optional=True,
+                 **{"while": {"self_summoned_by_gb_and_battled": True}},
+                 steps=[{"op": "SK_RETURN_SELF_TO_DECK"},
+                        {"op": "SK_SPECIAL_SUMMON", "from": "DECK", "count": 2, "summon_tag": "GB",
+                         "filter": {"card_kind": "MONSTER", "name_contains": "Gladiator Beast", "except_self_name": True}}]),
+     "EFFECT_SUMMON_TAG_GB"),
+    (_pg25_entry(cardId="GLADIATOR_BEAST_SECUTOR", kind=None, trigger="ON_END_OF_BATTLE_PHASE", optional=True,
+                 **{"while": {"self_summoned_by_gb_and_battled": True}},
+                 steps=[{"op": "SK_RETURN_SELF_TO_DECK"},
+                        {"op": "SK_SPECIAL_SUMMON", "from": "DECK", "count": 2, "summon_tag": "GB",
+                         "filter": {"card_kind": "MONSTER", "name_contains": "Gladiator Beast", "except_self_name": True}}]),
+     "SUMMONED_BY_GB_AND_BATTLED"),
+    (_pg25_entry(cardId="GLADIATOR_BEAST_ALEXANDER", kind=None, trigger="RULE", rules=["IMMUNE_TO_SPELLS"],
+                 steps=None, **{"while": {"self_special_summoned": True}}),
+     "SELF_SPECIAL_SUMMONED"),
+]
+GB2_REJECTS = [
+    (_pg25_entry(cardId="GLADIATOR_BEAST_SECUTOR", kind=None, trigger="ON_END_OF_BATTLE_PHASE", optional=True,
+                 steps=[{"op": "SK_RETURN_SELF_TO_DECK"},
+                        {"op": "SK_SPECIAL_SUMMON", "from": "DECK", "count": 3, "summon_tag": "GB"}]),
+     "summon_tag GB needs from DECK and count 1 or 2"),
+    (_pg25_entry(cardId="GLADIATOR_BEAST_TORAX", kind=None, trigger="ON_END_OF_BATTLE_PHASE", optional=True,
+                 **{"while": {"self_summoned_by_gb_and_battled": False}},
+                 steps=[{"op": "SK_RETURN_SELF_TO_DECK"}]),
+     "takes true only"),
+    (_pg25_entry(cardId="GLADIATOR_BEAST_TORAX", kind=None, trigger="ON_END_OF_BATTLE_PHASE", optional=True,
+                 **{"while": {"self_summoned_by_gb_and_battled": True, "self_battled_this_turn": True}},
+                 steps=[{"op": "SK_RETURN_SELF_TO_DECK"}]),
+     "takes exactly one key"),
+]
+
+
+def check_gb2_shapes() -> None:
+    """GB2: the composite and self_special_summoned while keys and summon_tag count 2 render; the rejected shapes raise."""
+    for entry, text in GB2_RENDER_SAMPLES:
+        rendered = render_scripts_table([entry], "in-memory GB2 render")
+        if text not in rendered and text not in str(while_table([entry])[0]):
+            raise SystemExit(f"GB2 {entry['cardId']} should render {text!r}")
+    for entry, fragment in GB2_REJECTS:
+        try:
+            render_scripts_table([entry], "in-memory GB2 rejection")
+        except SystemExit as exc:
+            if fragment not in str(exc):
+                raise SystemExit(f"GB2 {entry['cardId']}: message {exc} lacks {fragment!r}")
+            continue
+        raise SystemExit(f"GB2 {entry['cardId']} was accepted; it must be rejected: {entry['steps']}")
+    print(f"GB2 Gladiator Beast skeleton rows ok ({len(GB2_RENDER_SAMPLES)} renders, {len(GB2_REJECTS)} rejections)")
 
 def check_gb1_shapes() -> None:
     """GB1: the tag-out op, the summon tag and the two new while keys render; each rejected shape raises with its fragment."""

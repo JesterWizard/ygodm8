@@ -511,3 +511,16 @@ static const u8 sShot_Title_GB1BesYes[] APPEND_RODATA = "GB1 Bestiari: on-summon
 static const u8 sShot_Title_GB1EqYes[] APPEND_RODATA = "GB1 Equeste: add a GB from the Graveyard after the tag-out";
 static const u8 sShot_Title_GB1AiLaq[] APPEND_RODATA = "GB1 AI Laquari: tag-out on its own turn";
 static const u8 sShot_Title_GB1HopCtl[] APPEND_RODATA = "GB1 Hoplomus: stat control, no summon";
+
+static const u8 sShot_Title_GB2RetYes[] APPEND_RODATA = "GB2 Retiari: on-summon banish after the tag-out";
+static const u8 sShot_Title_GB2RetCtl[] APPEND_RODATA = "GB2 Retiari control: no GB summon, no banish";
+static const u8 sShot_Title_GB2SagYes[] APPEND_RODATA = "GB2 Sagittarii: discard a GB, draw 2 after the tag-out";
+static const u8 sShot_Title_GB2SagCtl[] APPEND_RODATA = "GB2 Sagittarii control: no GB summon, no discard";
+static const u8 sShot_Title_GB2DimYes[] APPEND_RODATA = "GB2 Dimacari: two attacks after a GB summon";
+static const u8 sShot_Title_GB2DimCtl[] APPEND_RODATA = "GB2 Dimacari control: one attack when placed by the layout";
+static const u8 sShot_Title_GB2TygYes[] APPEND_RODATA = "GB2 Tygerius: discard a GB, search a GB monster after the tag-out";
+static const u8 sShot_Title_GB2SecYes[] APPEND_RODATA = "GB2 Secutor: tag-out into 2 after the GB summon";
+static const u8 sShot_Title_GB2AlxCtl[] APPEND_RODATA = "GB2 Alexander control: Dark Hole destroys it when not Special Summoned";
+static const u8 sShot_Title_GB2AlxYes[] APPEND_RODATA = "GB2 Alexander: spell immune after a GB summon";
+static const u8 sShot_Title_GB2TorYes[] APPEND_RODATA = "GB2 Torax: return and draw 1 after a GB summon";
+static const u8 sShot_Title_GB2TorCtl[] APPEND_RODATA = "GB2 Torax control: no GB summon, no draw";

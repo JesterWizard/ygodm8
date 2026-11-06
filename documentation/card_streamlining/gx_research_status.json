@@ -1771,10 +1771,10 @@
     },
     {
       "cardId": "GLADIATOR_BEAST_ALEXANDER",
-      "status": "BLOCKED",
+      "status": "CONVERTED",
       "verdict": "SPLIT",
-      "missing": "UNAFFECTED_BY_SPELLS_FLAG: no RULE flag for unaffected by Spell effects (UNTARGETABLE_BY_SPELLS is targeting only), plus no condition for \"if this card was Special Summoned\".",
-      "suggested_text": "If this card was Special Summoned, it is unaffected by the effects of Spell Cards."
+      "batch": "GB2",
+      "note": "GB2: CONVERTED (not emulator-proven). RULE IMMUNE_TO_SPELLS while self_special_summoned (new while kind over gEffectSpecialSummoned). Tag-out row (GB shape). Layout 383 (control): Dark Hole destroys the layout-placed Alexander. Layout 384 (tag-out immunity) is NOT proven in the emulator. The summon procedure (Dimacari only) is not implemented, as before."
     },
     {
       "cardId": "GLADIATOR_BEAST_ANDAL",
@@ -1807,10 +1807,10 @@
     },
     {
       "cardId": "GLADIATOR_BEAST_DIMACARI",
-      "status": "BLOCKED",
+      "status": "CONVERTED",
       "verdict": "SPLIT",
-      "missing": "WHILE_SPECIAL_SUMMONED_BY_GB: no while key for \"Special Summoned by a GB effect\". An unconditional RULE EXTRA_ATTACK would be wrong.",
-      "suggested_text": "If this card was Special Summoned by the effect of a Gladiator Beast monster, it can attack twice during each Battle Phase."
+      "batch": "GB2",
+      "note": "GB2: CONVERTED. RULE EXTRA_ATTACK while self_summoned_by_gb. Tag-out row (GB shape). Proof: layout 379 (two attacks in one Battle Phase after the GB summon), control 380. NOTE: the second attack also comes from the shared unk4 mark every special summon sets (pre-existing; see effect-data-system GB2)."
     },
     {
       "cardId": "GLADIATOR_BEAST_EQUESTE",
@@ -1881,24 +1881,25 @@
     },
     {
       "cardId": "GLADIATOR_BEAST_OCTAVIUS",
-      "status": "BLOCKED",
+      "status": "DEFERRED",
       "verdict": "SPLIT",
-      "missing": "FACE_DOWN_FILTER: the filter keys have face_up_only only (face_down_only exists only in ON_ATTACK_DECLARED event filters); and SUMMONED_BY_GB_EFFECT.",
-      "suggested_text": "When this card is Special Summoned by the effect of a Gladiator Beast monster: Target 1 face-down Spell or Trap Card in the Spell & Trap Card Zone; destroy that target."
+      "suggested_text": "When this card is Special Summoned by the effect of a Gladiator Beast monster: Target 1 face-down Spell or Trap Card in the Spell & Trap Card Zone; destroy that target.",
+      "batch": "GB2",
+      "note": "GB2: DEFERRED (legacy kept). The approved end-of-Battle-Phase clause is 'Shuffle this card into the Deck or discard 1 card' (no Special Summon, a choice). The skeleton has no either/or choice, and a shuffle row would drop the discard alternative and the legacy Special Summon. The on-summon destroy needs a face-down Spell/Trap filter, and SK_DESTROY has only face_up_only. Splitting the card would leave the legacy tag-out beside a skeleton row."
     },
     {
       "cardId": "GLADIATOR_BEAST_RETIARI",
-      "status": "BLOCKED",
+      "status": "CONVERTED",
       "verdict": "SPLIT",
-      "missing": "SUMMONED_BY_GB_EFFECT: no summon-by-GB-effect condition; the code runs on any placement, which is a deviation.",
-      "suggested_text": "When this card is Special Summoned by the effect of a Gladiator Beast monster, you can remove from play 1 card from your opponent's Graveyard."
+      "batch": "GB2",
+      "note": "GB2: CONVERTED. ON_SUMMON SPECIAL while self_summoned_by_gb (optional): SK_BANISH OPP GRAVEYARD count 1 (automatic, the legacy pick). Tag-out row (GB shape). Proof: layout 375 (banish of the Kuriboh, AI Graveyard left with Dark Hole), control 376 (layout-placed: no prompt, no banish)."
     },
     {
       "cardId": "GLADIATOR_BEAST_SAGITTARII",
-      "status": "BLOCKED",
+      "status": "CONVERTED",
       "verdict": "SPLIT",
-      "missing": "DISCARD_FILTER: SK_DISCARD has no filter key (cannot discard only Gladiator Beast cards); and SUMMONED_BY_GB_EFFECT.",
-      "suggested_text": "If this card is Special Summoned by the effect of a Gladiator Beast monster: You can discard 1 Gladiator Beast card; draw 2 cards."
+      "batch": "GB2",
+      "note": "GB2: CONVERTED. ON_SUMMON SPECIAL while self_summoned_by_gb (optional): SK_DISCARD SELF 1 pick (a Gladiator Beast card of any kind), then SK_DRAW 2. Tag-out row (GB shape, while self_battled_this_turn). Proof: layout 377 (Hoplomus discarded, 2 cards drawn), control 378 (layout-placed: hand unchanged)."
     },
     {
       "cardId": "GLADIATOR_BEAST_SAMNITE",
@@ -1909,10 +1910,10 @@
     },
     {
       "cardId": "GLADIATOR_BEAST_SECUTOR",
-      "status": "BLOCKED",
+      "status": "CONVERTED",
       "verdict": "KEEP",
-      "missing": "BATTLE_PHASE_END_TRIGGER: no skeleton trigger at the end of the Battle Phase; and SUMMONED_BY_GB_EFFECT.",
-      "suggested_text": "If this card was Special Summoned by the effect of a Gladiator Beast monster, then at the end of any Battle Phase in which this card attacked or was attacked: Special Summon 2 Gladiator Beast monsters from your Deck."
+      "batch": "GB2",
+      "note": "GB2: CONVERTED (partial proof). Tag-out row, optional, while self_summoned_by_gb_and_battled (new composite while kind): SK_RETURN_SELF_TO_DECK, SK_SPECIAL_SUMMON 2 from DECK (summon_tag GB, count 2, except_self_name). DECISION FOR REVIEW: the approved description has no return clause; the popup and the legacy return it. Proof: layout 382: the end-of-turn prompt (Turn end) gives yes: Secutor returns to the Deck and Laquari is summoned (one candidate); the Special Summon of 2 is NOT shown."
     },
     {
       "cardId": "GLADIATOR_BEAST_SPARTACUS",

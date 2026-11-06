@@ -16,8 +16,5 @@ u8 IsImmuneToSpellEffectsOnField(u16 cardId, u8 turnRow)
   if (cardId == THE_AGENT_OF_FORCE_MARS || cardId == LYRILUSC_INDEPENDENT_NIGHTINGALE)
     return TRUE;
 
-  if (cardId == GLADIATOR_BEAST_ALEXANDER)
-    return TRUE;
-
   return FALSE;
 }

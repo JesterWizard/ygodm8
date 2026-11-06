@@ -3120,6 +3120,64 @@
         "entry": "ON_END_OF_BATTLE_PHASE",
         "note": "GB1 (approved text). Optional. While self_battled_this_turn (the legacy battled mark, set for both monsters of a battle, cleared at the turn start). SK_RETURN_SELF_TO_DECK (the owner to the top of its Deck, shuffled; no send event), then SK_SPECIAL_SUMMON from DECK, the first other Gladiator Beast monster (except_self_name; the Deck's top-most match, as the legacy), summon_tag GB (the TAG_SS mark before ON_SUMMON). Deviation: the Deck summon is automatic, not a Deck-menu pick (SK_SPECIAL_SUMMON pick is HAND only), the legacy choice. The tag-out runs in the turn duelist's own Battle Phase end only, as the legacy menu did."
       }
+    ],
+    "GLADIATOR_BEAST_RETIARI": [
+      {
+        "entry": "ON_SUMMON",
+        "note": "GB2 (approved text, popup_1). Optional ('you can'). Special Summoned by a Gladiator Beast effect (summon_mode SPECIAL, while self_summoned_by_gb): SK_BANISH from the OPPONENT's Graveyard, count 1. Automatic pick (the newest entry), as the legacy BanishOneFromOpponentGy; the printed text lets the player choose, so a cursor pick is a possible follow-up."
+      },
+      {
+        "entry": "ON_END_OF_BATTLE_PHASE",
+        "note": "GB2 (approved text). Optional. While self_battled_this_turn (the GB1 mark). SK_RETURN_SELF_TO_DECK (shuffled, no send event), then SK_SPECIAL_SUMMON from DECK, the first other Gladiator Beast monster (except_self_name, summon_tag GB). The Deck summon is automatic, as GB1 and the legacy. The tag-out runs in the turn duelist's own Battle Phase end only, as GB1."
+      }
+    ],
+    "GLADIATOR_BEAST_SAGITTARII": [
+      {
+        "entry": "ON_SUMMON",
+        "note": "GB2 (approved text, popup_1). Optional ('you can'). Special Summoned by a Gladiator Beast effect (summon_mode SPECIAL, while self_summoned_by_gb): SK_DISCARD (SELF, count 1, the player picks a Gladiator Beast card of any kind; a cost) then SK_DRAW 2. The legacy fired on any Special Summon of a Gladiator Beast while another face-up Sagittarii stood (its only trigger, TryGladiatorBeastSagittariiOnMonsterPlacement); that condition is not in the text and is gone."
+      },
+      {
+        "entry": "ON_END_OF_BATTLE_PHASE",
+        "note": "GB2 (approved text). Optional. While self_battled_this_turn (the GB1 mark). SK_RETURN_SELF_TO_DECK (shuffled, no send event), then SK_SPECIAL_SUMMON from DECK, the first other Gladiator Beast monster (except_self_name, summon_tag GB). The Deck summon is automatic, as GB1 and the legacy. The tag-out runs in the turn duelist's own Battle Phase end only, as GB1. The printed 'if this card battled' is the while self_battled_this_turn (attacked or was attacked)."
+      }
+    ],
+    "GLADIATOR_BEAST_DIMACARI": [
+      {
+        "entry": "RULE",
+        "note": "GB2 (approved text). EXTRA_ATTACK while self_summoned_by_gb: the second attack in a Battle Phase only when Special Summoned by a Gladiator Beast effect. The legacy gave every placement a second attack (unk4 = 2 in TryMarkBuiltInExtraAttackOnPlacement); that is gone, so a Dimacari placed by a layout or a normal summon attacks once, as printed. Also: InitMonsterZone sets unk4 = 2 on every special summon and TryUnlockUnk4MarkedExtraAttack gives that monster a second attack (pre-existing, shared code): a non-GB Special Summon of Dimacari attacks twice too. See effect-data-system.md, GB2."
+      },
+      {
+        "entry": "ON_END_OF_BATTLE_PHASE",
+        "note": "GB2 (approved text). Optional. While self_battled_this_turn (the GB1 mark). SK_RETURN_SELF_TO_DECK (shuffled, no send event), then SK_SPECIAL_SUMMON from DECK, the first other Gladiator Beast monster (except_self_name, summon_tag GB). The Deck summon is automatic, as GB1 and the legacy. The tag-out runs in the turn duelist's own Battle Phase end only, as GB1."
+      }
+    ],
+    "GLADIATOR_BEAST_TYGERIUS": [
+      {
+        "entry": "ON_SUMMON",
+        "note": "GB2 (approved text, popup_1). Optional ('you can'). Special Summoned by a Gladiator Beast effect: SK_DISCARD (SELF, count 1, pick, any Gladiator Beast card; a cost), then SK_SEARCH 1 Gladiator Beast monster from the Deck. The legacy searched without a discard when the hand had no Gladiator Beast; the printed discard is a cost, so the row needs one. Gap: 'cannot be used as a Fusion Material Monster' has no RULE flag and no code in the legacy or the skeleton; it is not implemented (as before)."
+      }
+    ],
+    "GLADIATOR_BEAST_SECUTOR": [
+      {
+        "entry": "ON_END_OF_BATTLE_PHASE",
+        "note": "GB2 (approved description). Optional (the legacy player menu kept). while self_summoned_by_gb_and_battled (both GB marks: Special Summoned by a Gladiator Beast effect, and battled this turn). SK_RETURN_SELF_TO_DECK, then SK_SPECIAL_SUMMON 2 from DECK (summon_tag GB, count 2 accepted now, except_self_name). DECISION FOR REVIEW: the approved description has no return-to-Deck clause ('Special Summon 2 ... from your Deck, except Secutor'), but the popup ('Tag out into 2 Gladiator Beasts'), the legacy and the brief's tag-out shape return it. Kept as the legacy. The legacy also required two DIFFERENT names; the text does not, so the first two matches are taken. Emulator: the end-of-turn prompt comes after Turn end (the Battle Phase loop returns only then; see effect-data-system.md GB2)."
+      }
+    ],
+    "GLADIATOR_BEAST_ALEXANDER": [
+      {
+        "entry": "RULE",
+        "note": "GB2 (approved text). IMMUNE_TO_SPELLS while self_special_summoned (gEffectSpecialSummoned of its cell, the new while kind EFFECT_WHILE_SELF_SPECIAL_SUMMONED). The legacy (torpedo_fish.c) was always immune; the printed 'if this card was Special Summoned'. The summon procedure ('cannot be Special Summoned except by the effect of Gladiator Beast Dimacari') has no code in the legacy or the skeleton; it is not implemented (as before)."
+      },
+      {
+        "entry": "ON_END_OF_BATTLE_PHASE",
+        "note": "GB2 (approved text). Optional. While self_battled_this_turn (the GB1 mark). SK_RETURN_SELF_TO_DECK (shuffled, no send event), then SK_SPECIAL_SUMMON from DECK, the first other Gladiator Beast monster (except_self_name, summon_tag GB). The Deck summon is automatic, as GB1 and the legacy. The tag-out runs in the turn duelist's own Battle Phase end only, as GB1."
+      }
+    ],
+    "GLADIATOR_BEAST_TORAX": [
+      {
+        "entry": "ON_END_OF_BATTLE_PHASE",
+        "note": "GB2 (approved text). Optional ('you can return it'). while self_summoned_by_gb_and_battled (Special Summoned by a Gladiator Beast effect and battled this turn). SK_RETURN_SELF_TO_DECK (shuffled; the draw can return it, as the rules' order), then SK_DRAW 1. The legacy (ActivateDeckTagOutDraw) did not check the summon. The turn duelist's Battle Phase end only, as the legacy."
+      }
     ]
   }
 }

@@ -537,7 +537,7 @@ u8 EffectCond_SkelBattleDestroys(struct EffectCtx *ctx)
   return SkelTargetGate(ctx);
 }
 
-/* GB1: the row's while is self_battled_this_turn (the Gladiator Beast tag-out). Such a row needs no remembered kill: its
+/* GB1: the row's while is self_battled_this_turn, or GB2 self_summoned_by_gb_and_battled (the Gladiator Beast tag-out). Such a row needs no remembered kill: its
  * own while carries the battle condition. */
 static u8 EndOfBattleRowIsBattled(const struct EffectCtx *ctx)
 {
@@ -546,7 +546,8 @@ static u8 EndOfBattleRowIsBattled(const struct EffectCtx *ctx)
   if (ctx->effect == NULL || ctx->effect->scriptIndex == EFFECT_SCRIPT_INDEX_NONE)
     return FALSE;
   script = EffectScript_GetByIndex(ctx->effect->scriptIndex);
-  return script != NULL && Effect_WhileCondIsKind(script->whileCond, EFFECT_WHILE_BATTLED_THIS_TURN);
+  return script != NULL && (Effect_WhileCondIsKind(script->whileCond, EFFECT_WHILE_BATTLED_THIS_TURN)
+                            || Effect_WhileCondIsKind(script->whileCond, EFFECT_WHILE_SUMMONED_BY_GB_AND_BATTLED));
 }
 
 /* PG28 (Vampire Baby): ON_END_OF_BATTLE_PHASE. The turn duelist (the event's controller) has a remembered battle kill, and this card

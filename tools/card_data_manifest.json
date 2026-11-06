@@ -32675,7 +32675,7 @@
         "pages": "This card cannot be Special Summoned except by the effect of Gladiator Beast Dimacari. If this card was Special Summoned, it is unaffected by the effects of Spell Cards. At the end of the Battle Phase, if this card attacked or was attacked, you can return it to the Deck to Special Summon 1 Gladiator Beast monster from your Deck, except Gladiator Beast Alexander."
       },
       "effect_texts": {
-        "popup_1": "Spell immune; tag out after battle."
+        "popup_1": "This card cannot be Special Summoned except by the effect of Gladiator Beast Dimacari. If this card was Special Summoned, it is unaffected by the effects of Spell Cards. At the end of the Battle Phase, if this card attacked or was attacked, you can return it to the Deck to Special Summon 1 Gladiator Beast monster from your Deck, except Gladiator Beast Alexander."
       }
     },
     {
@@ -32899,7 +32899,7 @@
         "pages": "If this card was Special Summoned by the effect of a Gladiator Beast monster, it can attack twice during each Battle Phase. At the end of the Battle Phase, if this card attacked or was attacked, you can return it to the Deck to Special Summon 1 Gladiator Beast monster from your Deck, except Gladiator Beast Dimacari."
       },
       "effect_texts": {
-        "popup_1": "Double attack; tag out after battle."
+        "popup_1": "If this card was Special Summoned by the effect of a Gladiator Beast monster, it can attack twice during each Battle Phase. At the end of the Battle Phase, if this card attacked or was attacked, you can return it to the Deck to Special Summon 1 Gladiator Beast monster from your Deck, except Gladiator Beast Dimacari."
       }
     },
     {
@@ -33261,8 +33261,7 @@
         "pages": "When this card is Special Summoned by the effect of a Gladiator Beast monster, you can remove from play 1 card from your opponent's Graveyard. At the end of the Battle Phase, if this card attacked or was attacked, you can return it to the Deck to Special Summon 1 Gladiator Beast monster from your Deck, except Gladiator Beast Retiari."
       },
       "effect_texts": {
-        "popup_1": "When this card is Special Summoned by the effect of a Gladiator Beast monster, you can remove from play 1 card from your opponent's Graveyard.",
-        "popup_2": "At the end of the Battle Phase, if this card attacked or was attacked, you can return it to the Deck to Special Summon 1 Gladiator Beast monster from your Deck, except Gladiator Beast Retiari."
+        "popup_1": "When this card is Special Summoned by the effect of a Gladiator Beast monster, you can remove from play 1 card from your opponent's Graveyard. At the end of the Battle Phase, if this card attacked or was attacked, you can return it to the Deck to Special Summon 1 Gladiator Beast monster from your Deck, except Gladiator Beast Retiari."
       }
     },
     {
@@ -33284,8 +33283,7 @@
         "pages": "If this card is Special Summoned by the effect of a Gladiator Beast monster: You can discard 1 Gladiator Beast card; draw 2 cards. At the end of the Battle Phase, if this card battled: You can shuffle this card into the Deck; Special Summon 1 Gladiator Beast monster from your Deck, except Gladiator Beast Sagittarii."
       },
       "effect_texts": {
-        "popup_1": "If this card is Special Summoned by the effect of a Gladiator Beast monster: You can discard 1 Gladiator Beast card; draw 2 cards.",
-        "popup_2": "At the end of the Battle Phase, if this card battled: You can shuffle this card into the Deck; Special Summon 1 Gladiator Beast monster from your Deck, except Gladiator Beast Sagittarii."
+        "popup_1": "If this card is Special Summoned by the effect of a Gladiator Beast monster: You can discard 1 Gladiator Beast card; draw 2 cards. At the end of the Battle Phase, if this card battled: You can shuffle this card into the Deck; Special Summon 1 Gladiator Beast monster from your Deck, except Gladiator Beast Sagittarii."
       }
     },
     {
@@ -33329,7 +33327,7 @@
         "pages": "If this card was Special Summoned by the effect of a Gladiator Beast monster, then at the end of any Battle Phase in which this card attacked or was attacked: Special Summon 2 Gladiator Beast monsters from your Deck, except Gladiator Beast Secutor."
       },
       "effect_texts": {
-        "popup_1": "Tag out into 2 Gladiator Beasts."
+        "popup_1": "If this card was Special Summoned by the effect of a Gladiator Beast monster, then at the end of any Battle Phase in which this card attacked or was attacked: Special Summon 2 Gladiator Beast monsters from your Deck, except Gladiator Beast Secutor."
       }
     },
     {
@@ -33397,7 +33395,7 @@
         "pages": "If this card was Special Summoned by the effect of a Gladiator Beast monster, at the end of any Battle Phase that this card attacked or was attacked, you can return it to the Deck to draw 1 card."
       },
       "effect_texts": {
-        "popup_1": "Draw 2 discard 1; tag out after."
+        "popup_1": "If this card was Special Summoned by the effect of a Gladiator Beast monster, at the end of any Battle Phase that this card attacked or was attacked, you can return it to the Deck to draw 1 card."
       }
     },
     {
@@ -33419,7 +33417,7 @@
         "pages": "This card cannot be used as a Fusion Material Monster. When this card is Special Summoned by the effect of a Gladiator Beast monster, you can discard 1 Gladiator Beast card to add 1 Gladiator Beast monster from your Deck to your hand."
       },
       "effect_texts": {
-        "popup_1": "Discard; search GB; tag out."
+        "popup_1": "This card cannot be used as a Fusion Material Monster. When this card is Special Summoned by the effect of a Gladiator Beast monster, you can discard 1 Gladiator Beast card to add 1 Gladiator Beast monster from your Deck to your hand."
       }
     },
     {

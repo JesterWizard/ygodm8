@@ -179,8 +179,10 @@ class Gb1LegacyRemoved(unittest.TestCase):
             self.assertIn(fn, battled)
         self.assertIn("case GLADIATOR_BEAST_DARIUS:", _read(TAG_TRIGGERS_C))
         deck_tag_out = _read(ACTIVATED_DIR / "gladiator_beast_deck_tag_out.c")
-        for card in ("RETIARI", "OCTAVIUS", "TYGERIUS", "DIMACARI", "ALEXANDER"):
-            self.assertIn(f"DEFINE_GB_DECK_TAG_OUT(GLADIATOR_BEAST_{card})", deck_tag_out)
+        # GB2: only Octavius (deferred) keeps its DEFINE here; Retiari, Tygerius, Dimacari and Alexander moved to skeleton rows.
+        self.assertIn("DEFINE_GB_DECK_TAG_OUT(GLADIATOR_BEAST_OCTAVIUS)", deck_tag_out)
+        for card in ("RETIARI", "TYGERIUS", "DIMACARI", "ALEXANDER"):
+            self.assertNotIn(f"DEFINE_GB_DECK_TAG_OUT(GLADIATOR_BEAST_{card})", deck_tag_out)
 
     def test_the_legacy_tag_summons_mark_the_summoned_monster(self):
         battled = _read(BATTLED_C)

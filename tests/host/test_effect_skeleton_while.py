@@ -163,7 +163,7 @@ class WhileGeneratorChecksTests(unittest.TestCase):
         result = subprocess.run([sys.executable, str(GENERATOR), "--check-skeleton-sample"],
                                 capture_output=True, text=True, cwd=ROOT)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertIn("while conditions ok (15 entries, 13 rejections)", result.stdout)  # GB1: + the two Gladiator Beast rows (13 before GB1); PG37: + the Armed Dragon LV5 battle-kill row (12 before PG37)
+        self.assertIn("while conditions ok (17 entries, 13 rejections)", result.stdout)  # GB2: + Alexander (self_special_summoned) and Torax (self_summoned_by_gb_and_battled) samples; 15 before GB2. GB1: + the two Gladiator Beast rows (13 before GB1); PG37: + the Armed Dragon LV5 battle-kill row (12 before PG37)
 
     def test_every_while_kind_has_a_sample(self):
         kinds = {kind for kind, _ in GEN.while_table(GEN.WHILE_SAMPLES)[0]}

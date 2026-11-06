@@ -1361,6 +1361,14 @@ def iter_effect_text_entries(manifest: dict):
             yield item["card_const"], effect_id, symbol, enum_name
 
 
+# GB2: effect_texts ids a card no longer has in the manifest, kept as *_UNUSED_* enum slots so the ids after them do not move
+# (the enum is never reordered or shortened). The text itself is gone.
+RETIRED_EFFECT_TEXT_IDS = {
+    "GLADIATOR_BEAST_RETIARI": ["POPUP_2"],
+    "GLADIATOR_BEAST_SAGITTARII": ["POPUP_2"],
+}
+
+
 def render_effect_text_ids_header(manifest: dict) -> str:
     lines = [
         "#ifndef GUARD_CARD_EFFECT_TEXTS_H",
@@ -1371,8 +1379,12 @@ def render_effect_text_ids_header(manifest: dict) -> str:
         "enum CardEffectTextId {",
         "  CARD_EFFECT_TEXT_NONE = 0,",
     ]
-    for _card, _effect_id, _symbol, enum_name in iter_effect_text_entries(manifest):
-        lines.append(f"  {enum_name},")
+    for item in manifest["cards"]:
+        for effect_id, _effect in (item.get("effect_texts") or {}).items():
+            enum_name = f"CARD_EFFECT_TEXT_{item['card_const']}_{effect_id.upper()}"
+            lines.append(f"  {enum_name},")
+        for retired in RETIRED_EFFECT_TEXT_IDS.get(item["card_const"], []):
+            lines.append(f"  CARD_EFFECT_TEXT_{item['card_const']}_{retired}_UNUSED,")
     lines.extend(
         [
             "  NUM_CARD_EFFECT_TEXTS",

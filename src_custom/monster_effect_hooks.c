@@ -322,20 +322,8 @@ unsigned char CanActivateELEMENTAL_HERO_NEBULA_NEOS(void);
 void ActivateELEMENTAL_HERO_NEBULA_NEOSEffect(void);
 unsigned char CanActivateELEMENTAL_HERO_SPIRIT_OF_NEOS(void);
 void ActivateELEMENTAL_HERO_SPIRIT_OF_NEOSEffect(void);
-unsigned char CanActivateGLADIATOR_BEAST_ALEXANDER(void);
-void ActivateGLADIATOR_BEAST_ALEXANDEREffect(void);
-unsigned char CanActivateGLADIATOR_BEAST_DIMACARI(void);
-void ActivateGLADIATOR_BEAST_DIMACARIEffect(void);
 unsigned char CanActivateGLADIATOR_BEAST_OCTAVIUS(void);
 void ActivateGLADIATOR_BEAST_OCTAVIUSEffect(void);
-unsigned char CanActivateGLADIATOR_BEAST_RETIARI(void);
-void ActivateGLADIATOR_BEAST_RETIARIEffect(void);
-unsigned char CanActivateGLADIATOR_BEAST_SECUTOR(void);
-void ActivateGLADIATOR_BEAST_SECUTOREffect(void);
-unsigned char CanActivateGLADIATOR_BEAST_TORAX(void);
-void ActivateGLADIATOR_BEAST_TORAXEffect(void);
-unsigned char CanActivateGLADIATOR_BEAST_TYGERIUS(void);
-void ActivateGLADIATOR_BEAST_TYGERIUSEffect(void);
 unsigned char CanActivateGLADIATOR_BEAST_ANDABATA(void);
 void ActivateGLADIATOR_BEAST_ANDABATAEffect(void);
 unsigned char CanActivateGLADIATOR_BEAST_ATTORIX(void);
@@ -360,8 +348,6 @@ unsigned char CanActivateGLADIATOR_BEAST_NEROKIUS(void);
 void ActivateGLADIATOR_BEAST_NEROKIUSEffect(void);
 unsigned char CanActivateGLADIATOR_BEAST_NOXIOUS(void);
 void ActivateGLADIATOR_BEAST_NOXIOUSEffect(void);
-unsigned char CanActivateGLADIATOR_BEAST_SAGITTARII(void);
-void ActivateGLADIATOR_BEAST_SAGITTARIIEffect(void);
 unsigned char CanActivateGLADIATOR_BEAST_TAMER_EDITOR(void);
 void ActivateGLADIATOR_BEAST_TAMER_EDITOREffect(void);
 unsigned char CanActivateGLADIATOR_BEAST_VESPASIUS(void);
@@ -744,20 +730,8 @@ unsigned char CanActivateMonsterEffect(void) {
     canActivate = CanActivateLIGHTRAY_GEARFRIED();
   else if (gMonEffect.id == GLADIATOR_BEAST_NOXIOUS)
     canActivate = CanActivateGLADIATOR_BEAST_NOXIOUS();
-  else if (gMonEffect.id == GLADIATOR_BEAST_RETIARI)
-    canActivate = CanActivateGLADIATOR_BEAST_RETIARI();
-  else if (gMonEffect.id == GLADIATOR_BEAST_TORAX)
-    canActivate = CanActivateGLADIATOR_BEAST_TORAX();
   else if (gMonEffect.id == GLADIATOR_BEAST_OCTAVIUS)
     canActivate = CanActivateGLADIATOR_BEAST_OCTAVIUS();
-  else if (gMonEffect.id == GLADIATOR_BEAST_TYGERIUS)
-    canActivate = CanActivateGLADIATOR_BEAST_TYGERIUS();
-  else if (gMonEffect.id == GLADIATOR_BEAST_DIMACARI)
-    canActivate = CanActivateGLADIATOR_BEAST_DIMACARI();
-  else if (gMonEffect.id == GLADIATOR_BEAST_ALEXANDER)
-    canActivate = CanActivateGLADIATOR_BEAST_ALEXANDER();
-  else if (gMonEffect.id == GLADIATOR_BEAST_SECUTOR)
-    canActivate = CanActivateGLADIATOR_BEAST_SECUTOR();
   else if (gMonEffect.id == GLADIATOR_BEAST_DAREIOS)
     canActivate = CanActivateGLADIATOR_BEAST_DAREIOS();
   else if (gMonEffect.id == MINERVA_THE_EXHALTED_LIGHTSWORN)
@@ -1932,32 +1906,8 @@ FAILED:
     ActivateGLADIATOR_BEAST_ANDABATAEffect();
     return;
   }
-  if (gMonEffect.id == GLADIATOR_BEAST_ALEXANDER) {
-    ActivateGLADIATOR_BEAST_ALEXANDEREffect();
-    return;
-  }
-  if (gMonEffect.id == GLADIATOR_BEAST_DIMACARI) {
-    ActivateGLADIATOR_BEAST_DIMACARIEffect();
-    return;
-  }
   if (gMonEffect.id == GLADIATOR_BEAST_OCTAVIUS) {
     ActivateGLADIATOR_BEAST_OCTAVIUSEffect();
-    return;
-  }
-  if (gMonEffect.id == GLADIATOR_BEAST_RETIARI) {
-    ActivateGLADIATOR_BEAST_RETIARIEffect();
-    return;
-  }
-  if (gMonEffect.id == GLADIATOR_BEAST_SECUTOR) {
-    ActivateGLADIATOR_BEAST_SECUTOREffect();
-    return;
-  }
-  if (gMonEffect.id == GLADIATOR_BEAST_TORAX) {
-    ActivateGLADIATOR_BEAST_TORAXEffect();
-    return;
-  }
-  if (gMonEffect.id == GLADIATOR_BEAST_TYGERIUS) {
-    ActivateGLADIATOR_BEAST_TYGERIUSEffect();
     return;
   }
   if (gMonEffect.id == GLADIATOR_BEAST_ATTORIX) {
@@ -2002,10 +1952,6 @@ FAILED:
   }
   if (gMonEffect.id == GLADIATOR_BEAST_NOXIOUS) {
     ActivateGLADIATOR_BEAST_NOXIOUSEffect();
-    return;
-  }
-  if (gMonEffect.id == GLADIATOR_BEAST_SAGITTARII) {
-    ActivateGLADIATOR_BEAST_SAGITTARIIEffect();
     return;
   }
   if (gMonEffect.id == GLADIATOR_BEAST_TAMER_EDITOR) {

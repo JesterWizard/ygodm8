@@ -137,10 +137,6 @@ unsigned char ShouldActivateGAROTH_LIGHTSWORN_WARRIOR(void);
 void ActivateGAROTH_LIGHTSWORN_WARRIOR(void);
 unsigned char ShouldActivateGLADIATOR_BEAST_OCTAVIUS(void);
 void ActivateGLADIATOR_BEAST_OCTAVIUS(void);
-unsigned char ShouldActivateGLADIATOR_BEAST_RETIARI(void);
-void ActivateGLADIATOR_BEAST_RETIARI(void);
-unsigned char ShouldActivateGLADIATOR_BEAST_TYGERIUS(void);
-void ActivateGLADIATOR_BEAST_TYGERIUS(void);
 unsigned char ShouldActivateKNIGHT_OF_PENTACLES(void);
 void ActivateKNIGHT_OF_PENTACLES(void);
 static const PermanentEffectOverride sPermanentEffectOverrides[] __attribute__((section(".text"))) = {
@@ -373,16 +369,6 @@ static const PermanentEffectOverride sPermanentEffectOverrides[] __attribute__((
     .cardId = GLADIATOR_BEAST_OCTAVIUS,
     .shouldActivate = ShouldActivateGLADIATOR_BEAST_OCTAVIUS,
     .activate = ActivateGLADIATOR_BEAST_OCTAVIUS,
-  },
-  {
-    .cardId = GLADIATOR_BEAST_RETIARI,
-    .shouldActivate = ShouldActivateGLADIATOR_BEAST_RETIARI,
-    .activate = ActivateGLADIATOR_BEAST_RETIARI,
-  },
-  {
-    .cardId = GLADIATOR_BEAST_TYGERIUS,
-    .shouldActivate = ShouldActivateGLADIATOR_BEAST_TYGERIUS,
-    .activate = ActivateGLADIATOR_BEAST_TYGERIUS,
   },
   {
     .cardId = KNIGHT_OF_PENTACLES,

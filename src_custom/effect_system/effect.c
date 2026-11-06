@@ -550,6 +550,12 @@ u8 Effect_WhileHolds(u8 condIndex, const struct DuelCard *ownerZone, u8 ownerCon
   case EFFECT_WHILE_BATTLED_THIS_TURN:
     /* GB1: the owner attacked or was attacked this turn (the legacy battled mark, ClearGladiatorBeastBattledMarks at the turn start). */
     return EffectCellGb_Battled(ownerZone);
+  case EFFECT_WHILE_SELF_SPECIAL_SUMMONED:
+    /* GB2: the owner's monster was Special Summoned (gEffectSpecialSummoned, set by InitMonsterZone for every special mode). */
+    return EffectSpecialSummon_Get(ownerZone);
+  case EFFECT_WHILE_SUMMONED_BY_GB_AND_BATTLED:
+    /* GB2: both GB marks of the owner's cell (Torax, Secutor): summoned by a Gladiator Beast effect, and battled this turn. */
+    return EffectCellGb_SummonedByGb(ownerZone) && EffectCellGb_Battled(ownerZone);
   case EFFECT_WHILE_UMI_ON_FIELD:
     /* PG30: param 0 = Umi is on the field; param 1 = it is not (the Tornado Wall destroy row). */
     return EffectUmi_OnField() == (cond->param == 0);

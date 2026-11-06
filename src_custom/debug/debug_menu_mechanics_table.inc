@@ -811,3 +811,28 @@
                            sShot_Title_GB1AiLaq, NULL, NULL, CARD_NONE)
   MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_GB1HopCtl, DUELIST_TRISTAN_092,
                            sShot_Title_GB1HopCtl, NULL, NULL, CARD_NONE)
+
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_GB2RetYes, DUELIST_TRISTAN_092,
+                           sShot_Title_GB2RetYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_GB2RetCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_GB2RetCtl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_GB2SagYes, DUELIST_TRISTAN_092,
+                           sShot_Title_GB2SagYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_GB2SagCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_GB2SagCtl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_GB2DimYes, DUELIST_TRISTAN_092,
+                           sShot_Title_GB2DimYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_GB2DimCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_GB2DimCtl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_GB2TygYes, DUELIST_TRISTAN_092,
+                           sShot_Title_GB2TygYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_GB2SecYes, DUELIST_TRISTAN_092,
+                           sShot_Title_GB2SecYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_GB2AlxCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_GB2AlxCtl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_GB2AlxYes, DUELIST_TRISTAN_092,
+                           sShot_Title_GB2AlxYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_GB2TorYes, DUELIST_TRISTAN_092,
+                           sShot_Title_GB2TorYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_GB2TorCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_GB2TorCtl, NULL, NULL, CARD_NONE)

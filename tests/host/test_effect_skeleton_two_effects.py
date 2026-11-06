@@ -190,6 +190,8 @@ class TestRealManifestUnchanged(unittest.TestCase):
                                  # PG43: Imperial Order (RULE, the activation row and the Standby upkeep)
                                  "IMPERIAL_ORDER",
                                  # PG44: Pandemonium (RULE, the activation row and the ON_ANY_SENT_TO_GY search: three entries)
+                                 # GB2: Retiari, Sagittarii (ON_SUMMON plus the tag-out), Dimacari (RULE plus the tag-out), Alexander (RULE plus the tag-out)
+                                 "GLADIATOR_BEAST_RETIARI", "GLADIATOR_BEAST_SAGITTARII", "GLADIATOR_BEAST_DIMACARI", "GLADIATOR_BEAST_ALEXANDER",
                                  "PANDEMONIUM",
                                  # PG37: Armed Dragon LV5 (IGNITION plus ON_END_PHASE) and Horus LV4 (RULE plus ON_END_PHASE)
                                  "ARMED_DRAGON_LV5", "HORUS_THE_BLACK_FLAME_DRAGON_LV4",

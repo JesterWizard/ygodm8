@@ -136,6 +136,9 @@ class TestLayouts(unittest.TestCase):
             "SilentSwordsmanLv5",
             # GB1: the Gladiator Beast tag-out layouts (367 to 374) set the Deck top (Blue-Eyes, then the GB to summon).
             "GB1LaqYes", "GB1LaqCtl", "GB1LaqNo", "GB1MurYes", "GB1BesYes", "GB1EqYes", "GB1AiLaq", "GB1HopCtl",
+            # GB2: the Gladiator Beast layouts 375 to 386 set a Deck top (Blue-Eyes, then the card under test or the next GB).
+            "GB2RetYes", "GB2RetCtl", "GB2SagYes", "GB2SagCtl", "GB2DimYes", "GB2DimCtl", "GB2TygYes", "GB2SecYes",
+            "GB2AlxCtl", "GB2AlxYes", "GB2TorYes", "GB2TorCtl",
             "HorusTheBlackFlameDragonLv6",
             # PG37: the End Phase layouts (Armed Dragon LV5 and Horus LV4) set the Deck top for the summon (LV7 / LV6).
             "PG37ArmedEndPhaseYes",

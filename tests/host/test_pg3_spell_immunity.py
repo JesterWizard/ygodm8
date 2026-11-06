@@ -129,7 +129,7 @@ class Pg3LegacyRemovedTests(unittest.TestCase):
                 self.assertNotIn(const, text)
         self.assertIn("THE_AGENT_OF_FORCE_MARS", text)
         self.assertIn("LYRILUSC_INDEPENDENT_NIGHTINGALE", text)
-        self.assertIn("GLADIATOR_BEAST_ALEXANDER", text)
+        self.assertNotIn("GLADIATOR_BEAST_ALEXANDER", text)  # GB2: Alexander's spell immunity is the IMMUNE_TO_SPELLS RULE row now
 
     def test_spell_destroy_check_for_lv8_is_gone(self):
         for root in (ROOT / "src_custom", ROOT / "include"):

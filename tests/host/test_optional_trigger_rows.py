@@ -61,13 +61,22 @@ APPROVED_OPTIONAL_ROWS = (
     ("GHOST_KNIGHT_OF_JACKAL", "ON_BATTLE_DESTROYS"),
     ("GIANT_RAT", "ON_BATTLE_DESTROYED"),
     ("GILASAURUS", "ON_SUMMON"),  # PG38: "your opponent can" (decider OPP, EFFECT_FLAG_OPTIONAL_OPP_DECIDER)
+    ("GLADIATOR_BEAST_ALEXANDER", "ON_END_OF_BATTLE_PHASE"),
     ("GLADIATOR_BEAST_BESTIARI", "ON_END_OF_BATTLE_PHASE"),
+    ("GLADIATOR_BEAST_DIMACARI", "ON_END_OF_BATTLE_PHASE"),
     ("GLADIATOR_BEAST_EQUESTE", "ON_END_OF_BATTLE_PHASE"),
     ("GLADIATOR_BEAST_GYZARUS", "ON_SUMMON"),
     ("GLADIATOR_BEAST_HOPLOMUS", "ON_END_OF_BATTLE_PHASE"),
     ("GLADIATOR_BEAST_LAQUARI", "ON_END_OF_BATTLE_PHASE"),
     ("GLADIATOR_BEAST_MURMILLO", "ON_END_OF_BATTLE_PHASE"),
+    ("GLADIATOR_BEAST_RETIARI", "ON_END_OF_BATTLE_PHASE"),
+    ("GLADIATOR_BEAST_RETIARI", "ON_SUMMON"),
+    ("GLADIATOR_BEAST_SAGITTARII", "ON_END_OF_BATTLE_PHASE"),
+    ("GLADIATOR_BEAST_SAGITTARII", "ON_SUMMON"),
     ("GLADIATOR_BEAST_SAMNITE", "ON_BATTLE_DESTROYS"),
+    ("GLADIATOR_BEAST_SECUTOR", "ON_END_OF_BATTLE_PHASE"),
+    ("GLADIATOR_BEAST_TORAX", "ON_END_OF_BATTLE_PHASE"),
+    ("GLADIATOR_BEAST_TYGERIUS", "ON_SUMMON"),
     ("GOYO_GUARDIAN", "ON_BATTLE_DESTROYS"),
     ("GRAVEKEEPERS_HEADMAN", "ON_SUMMON"),
     ("GREEN_GADGET", "ON_SUMMON"),
@@ -126,7 +135,7 @@ class OptionalTriggerRowTests(unittest.TestCase):
 
     def test_frozen_list_is_sorted_and_unique(self):
         self.assertEqual(list(APPROVED_OPTIONAL_ROWS), sorted(set(APPROVED_OPTIONAL_ROWS)))
-        self.assertEqual(len(APPROVED_OPTIONAL_ROWS), 84)  # GB1: + the five Gladiator Beast tag-out rows (79 before GB1). E1: + Elemental HERO Voltic (ON_BATTLE_DAMAGE, optional). PG44: + Pandemonium (ON_ANY_SENT_TO_GY). PG38: + Gilasaurus (ON_SUMMON, decider OPP). PG37: + Armed Dragon LV5 and Horus LV4 (End Phase). 68 + Ghost Knight of Jackal and Goyo Guardian (PG7); + Watapon (PG18); + Spirit of the Pot of Greed (PG24); + Vampire Baby (PG28); + Weapon Change (PG29)
+        self.assertEqual(len(APPROVED_OPTIONAL_ROWS), 93)  # GB2: + nine Gladiator Beast rows (Retiari, Sagittarii and Tygerius ON_SUMMON; the tag-outs of Retiari, Sagittarii, Dimacari, Alexander, Secutor, Torax). GB1: + the five Gladiator Beast tag-out rows (79 before GB1). E1: + Elemental HERO Voltic (ON_BATTLE_DAMAGE, optional). PG44: + Pandemonium (ON_ANY_SENT_TO_GY). PG38: + Gilasaurus (ON_SUMMON, decider OPP). PG37: + Armed Dragon LV5 and Horus LV4 (End Phase). 68 + Ghost Knight of Jackal and Goyo Guardian (PG7); + Watapon (PG18); + Spirit of the Pot of Greed (PG24); + Vampire Baby (PG28); + Weapon Change (PG29)
 
     def test_optional_rows_equal_the_approved_list(self):
         self.assertEqual(_optional_pairs(self.scripts), list(APPROVED_OPTIONAL_ROWS))

@@ -41,7 +41,8 @@ void TryMarkBuiltInExtraAttackOnPlacement(struct DuelCard *zone)
   if (zone == NULL || zone->id == CARD_NONE)
     return;
 
-  if (zone->id == GLADIATOR_BEAST_DIMACARI || zone->id == ANCIENT_GEAR_GOLEM_ULTIMATE_POUND)
+  /* GB2: Dimacari's double attack is the EXTRA_ATTACK RULE (while self_summoned_by_gb), not a placement mark. */
+  if (zone->id == ANCIENT_GEAR_GOLEM_ULTIMATE_POUND)
     zone->unk4 = 2;
 
   /* Augusta second attack is stamped from Fusion materials in OnFusionSummoned. */

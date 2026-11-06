@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `747` effects
+- `740` effects
 
 ## Tally
 
@@ -444,14 +444,12 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `spell_effects` | `Flavian Colosseum Of The Gladiator Beasts` | `src_custom/spell_effects/flavian_colosseum_of_the_gladiator_beasts.c` |
 | `permanent_effects` | `Garoth Lightsworn Warrior` | `src_custom/permanent_effects/garoth_lightsworn_warrior.c` |
 | `spell_effects` | `Generation Next` | `src_custom/spell_effects/generation_next.c` |
-| `permanent_effects` | `Gladiator Beast Alexander` | `src_custom/permanent_effects/gladiator_beast_alexander.c` |
 | `activated_effects` | `Gladiator Beast Andabata` | `src_custom/activated_effects/gladiator_beast_andabata.c` |
 | `activated_effects` | `Gladiator Beast Attorix` | `src_custom/activated_effects/gladiator_beast_attorix.c` |
 | `spell_effects` | `Gladiator Beast Battle Halberd` | `src_custom/spell_effects/gladiator_beast_battle_halberd.c` |
 | `activated_effects` | `Gladiator Beast Claudius` | `src_custom/activated_effects/gladiator_beast_claudius.c` |
 | `activated_effects` | `Gladiator Beast Dareios` | `src_custom/activated_effects/gladiator_beast_dareios.c` |
 | `activated_effects` | `Gladiator Beast Darius` | `src_custom/activated_effects/gladiator_beast_darius.c` |
-| `permanent_effects` | `Gladiator Beast Dimacari` | `src_custom/permanent_effects/gladiator_beast_dimacari.c` |
 | `activated_effects` | `Gladiator Beast Domitianus` | `src_custom/activated_effects/gladiator_beast_domitianus.c` |
 | `activated_effects` | `Gladiator Beast Dragases` | `src_custom/activated_effects/gladiator_beast_dragases.c` |
 | `permanent_effects` | `Gladiator Beast Essedarii` | `src_custom/permanent_effects/gladiator_beast_essedarii.c` |
@@ -461,12 +459,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Gladiator Beast Nerokius` | `src_custom/activated_effects/gladiator_beast_nerokius.c` |
 | `activated_effects` | `Gladiator Beast Noxious` | `src_custom/activated_effects/gladiator_beast_noxious.c` |
 | `permanent_effects` | `Gladiator Beast Octavius` | `src_custom/permanent_effects/gladiator_beast_octavius.c` |
-| `permanent_effects` | `Gladiator Beast Retiari` | `src_custom/permanent_effects/gladiator_beast_retiari.c` |
-| `activated_effects` | `Gladiator Beast Sagittarii` | `src_custom/activated_effects/gladiator_beast_sagittarii.c` |
-| `permanent_effects` | `Gladiator Beast Secutor` | `src_custom/permanent_effects/gladiator_beast_secutor.c` |
 | `activated_effects` | `Gladiator Beast Tamer Editor` | `src_custom/activated_effects/gladiator_beast_tamer_editor.c` |
-| `permanent_effects` | `Gladiator Beast Torax` | `src_custom/permanent_effects/gladiator_beast_torax.c` |
-| `permanent_effects` | `Gladiator Beast Tygerius` | `src_custom/permanent_effects/gladiator_beast_tygerius.c` |
 | `activated_effects` | `Gladiator Beast Vespasius` | `src_custom/activated_effects/gladiator_beast_vespasius.c` |
 | `trap_effects` | `Gladiator Beast War Chariot` | `src_custom/trap_effects/gladiator_beast_war_chariot.c` |
 | `spell_effects` | `Gladiator Beasts Battle Archfiend Shield` | `src_custom/spell_effects/gladiator_beasts_battle_archfiend_shield.c` |
