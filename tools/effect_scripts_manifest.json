@@ -1985,6 +1985,8 @@
     {"cardId": "SNAKE_WHISTLE", "kind": "TRAP", "trigger": "TRAP_ON_CARD_SENT_TO_GY", "own_gy": true, "cause": "DESTROYED", "copy": "SET", "optional": true,
      "event_filter": {"card_kind": "MONSTER", "type": "REPTILE"},
      "steps": [{"op": "SK_SPECIAL_SUMMON", "from": "DECK", "count": 1, "pick": true, "filter": {"card_kind": "MONSTER", "type": "REPTILE", "level_max": 4}}]},
+    {"cardId": "GRAVEKEEPERS_NOBLEMAN", "trigger": "ON_BATTLE_DESTROYED", "optional": true, "as_defender": true,
+     "steps": [{"op": "SK_SPECIAL_SUMMON", "from": "DECK", "count": 1, "pick": true, "position": "FACE_DOWN_DEFENSE", "filter": {"card_kind": "MONSTER", "name_contains": "Gravekeeper's", "except_self_name": true}}]},
     {"cardId": "CYBERNETIC_MAGICIAN", "trigger": "IGNITION", "steps": [{"op": "SK_DISCARD", "who": "SELF", "count": 1, "pick": true}, {"op": "SK_STAT_DELTA", "stat": "ATK", "set_to": 2000, "mode": "UNTIL_EOT", "who": "BOTH", "pick": true, "filter": {"card_kind": "MONSTER", "face_up_only": true}}]},
     {"cardId": "MORAY_OF_GREED", "kind": "SPELL", "trigger": "ACTIVATE", "steps": [{"op": "SK_RETURN_TO_DECK", "who": "SELF", "zone": "HAND", "count": 2, "exact": true, "pick": true, "filter": {"card_kind": "MONSTER", "attribute": "AQUA"}}, {"op": "SK_DRAW", "who": "SELF", "count": 3}]},
     {"cardId": "HELIOS_THE_PRIMORDIAL_SUN", "trigger": "PERMANENT", "steps": [{"op": "SK_STAT_DELTA", "stat": "BOTH", "amount": 100, "mode": "SCAN", "this_card": true, "per": {"who": "BOTH", "zone": "BANISHED", "filter": {"card_kind": "MONSTER"}}}]},
@@ -1996,7 +1998,8 @@
     {"cardId": "SUBSTITOAD", "trigger": "RULE", "rules": ["CANNOT_BE_DESTROYED_BY_BATTLE"], "grant": {"who": "SELF", "filter": {"card_kind": "MONSTER", "card_id": "TREEBORN_FROG"}}},
     {"cardId": "REAPER_SCYTHE_DREADSCYTHE", "kind": "SPELL", "trigger": "ACTIVATE", "stays_on_field": true, "steps": [{"op": "SK_EQUIP", "filter": {"card_kind": "MONSTER", "card_id": "GUARDIAN_DREADSCYTHE"}, "stat_row": true}]},
     {"cardId": "REAPER_SCYTHE_DREADSCYTHE", "kind": "SPELL", "trigger": "PERMANENT", "steps": [{"op": "SK_STAT_DELTA", "stat": "ATK", "amount": 500, "mode": "SCAN", "equipped": true, "per": {"who": "BOTH", "zone": "GRAVEYARD", "filter": {"card_kind": "MONSTER"}}}]},
-    {"cardId": "POISON_OF_THE_OLD_MAN", "kind": "SPELL", "trigger": "ACTIVATE", "steps": [{"op": "SK_CHOICE", "first": 1, "second": 1, "ai_branch": 2}, {"op": "SK_CHANGE_LP", "who": "SELF", "amount": 1200}, {"op": "SK_CHANGE_LP", "who": "OPP", "amount": -800}]}
+    {"cardId": "POISON_OF_THE_OLD_MAN", "kind": "SPELL", "trigger": "ACTIVATE", "steps": [{"op": "SK_CHOICE", "first": 1, "second": 1, "ai_branch": 2}, {"op": "SK_CHANGE_LP", "who": "SELF", "amount": 1200}, {"op": "SK_CHANGE_LP", "who": "OPP", "amount": -800}]},
+    {"cardId": "OVERFLOWING_TREASURE", "kind": "SPELL", "trigger": "ACTIVATE", "steps": [{"op": "SK_STAT_DELTA", "stat": "ATK", "amount": {"from": "HAND_COUNT", "mul": 500}, "mode": "UNTIL_EOT", "who": "SELF", "pick": true, "any_face": true, "filter": {"card_kind": "MONSTER"}}]}
   ],
   "effects": [
     {"cardId": "CARD_NONE", "kind": "SPELL", "type": "CONTINUOUS", "code": "ON_DAMAGE_CALC",

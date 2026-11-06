@@ -4171,6 +4171,13 @@ static s32 StatDeltaTotal(const struct EffectScriptStep *step, const struct Effe
   /* B3 (Air Neos, "amount": {"from": "LP_DIFF"}): the LP the source's controller is short of its opponent (0 when not lower). */
   if (step->a2 & EFFECT_STAT_DELTA_AMOUNT_LP_DIFF)
     return total * (s32)LpGapBelowOpponent(run);
+  /* INF13 (Overflowing Treasure, "amount": {"from": "HAND_COUNT"}): s0 (sign * mul) times the cards in the hand of both duelists. */
+  if (step->a2 & EFFECT_STAT_DELTA_AMOUNT_HAND_COUNT) {
+    n = WhoCount(EFFECT_WHO_BOTH);
+    for (i = 0; i < n; i++)
+      count += CountZonesFor(WhoDuelistAt(EFFECT_WHO_BOTH, i, run->controller), EFFECT_ZONE_HAND, 0, run, 0);
+    return total * (s32)count;
+  }
   return total;
 }
 
@@ -4188,7 +4195,9 @@ static s32 StatDeltaLevelOf(const struct DuelCard *zone)
 /* B2: a2 bit 0x08 is UNTIL_OPP_TURN_END unless the step counts with PER (its bits 2-4 are then the zone). */
 static u8 StatDeltaUntilOppEnd(const struct EffectScriptStep *step)
 {
-  return (step->a1 & EFFECT_STAT_DELTA_PER) == 0 && (step->a2 & EFFECT_STAT_DELTA_UNTIL_OPP_END) != 0;
+  /* INF13: a2 bit 0x08 is PICK_ANY_FACE with PICK, so it is UNTIL_OPP_END only without PICK. */
+  return (step->a1 & EFFECT_STAT_DELTA_PER) == 0 && (step->a2 & EFFECT_STAT_DELTA_PICK) == 0
+      && (step->a2 & EFFECT_STAT_DELTA_UNTIL_OPP_END) != 0;
 }
 
 static void StatDeltaApplyTo(struct DuelCard *zone, const struct EffectScriptStep *step, s32 total)
@@ -4281,10 +4290,13 @@ static u8 StatDeltaAskPlayer(const struct EffectScriptStep *step, const struct E
 }
 
 /* B1 pick candidates: face-up monsters, not gods; a Spell's pick also skips the monsters UNTARGETABLE_BY_SPELLS (the legacy Spell check). */
-static u8 StatDeltaPickFlags(const struct EffectRunCtx *run)
+static u8 StatDeltaPickFlags(const struct EffectScriptStep *step, const struct EffectRunCtx *run)
 {
   u8 flags = SK_FLAG_FACE_UP | SK_FLAG_SKIP_GODS;
 
+  /* INF13 (Overflowing Treasure): PICK_ANY_FACE drops the face-up test (a face-down monster may be the pick). */
+  if (step != NULL && (step->a2 & EFFECT_STAT_DELTA_PICK) && (step->a2 & EFFECT_STAT_DELTA_PICK_ANY_FACE))
+    flags &= (u8)~SK_FLAG_FACE_UP;
   if (run->cardId != CARD_NONE && GetTypeGroup(run->cardId) == TYPE_GROUP_SPELL)
     flags |= SK_FLAG_SPELL_TARGETABLE;
   return flags;
@@ -4310,7 +4322,7 @@ static struct DuelCard *StatDeltaSetToAiPick(const struct EffectScriptStep *step
       continue;
     m = BuildPicks(duelist, EFFECT_ZONE_MONSTERS, picks);
     for (j = 0; j < m; j++) {
-      if (!SlotMatches(picks[j].zone->id, picks[j].zone, step->filter, run, StatDeltaPickFlags(run)))
+      if (!SlotMatches(picks[j].zone->id, picks[j].zone, step->filter, run, StatDeltaPickFlags(step, run)))
         continue;
       if (best == NULL || picks[j].atk > bestAtk) {
         best = picks[j].zone;
@@ -4334,7 +4346,7 @@ static enum DuelActionResult StatDeltaPickOne(const struct EffectScriptStep *ste
   if (step->a0 > EFFECT_WHO_BOTH)
     return DUEL_ACTION_INVALID;
   if (askPlayer) {
-    n = CollectPickCandidates(step->a0, EFFECT_ZONE_MONSTERS, step->filter, StatDeltaPickFlags(run), run, candidates);
+    n = CollectPickCandidates(step->a0, EFFECT_ZONE_MONSTERS, step->filter, StatDeltaPickFlags(step, run), run, candidates);
     if (n == 0)
       return DUEL_ACTION_NO_TARGET;
     zone = EffectSkeleton_PlayerPickZone(candidates, n, run->source);
@@ -4345,7 +4357,7 @@ static enum DuelActionResult StatDeltaPickOne(const struct EffectScriptStep *ste
     if (zone == NULL)
       return DUEL_ACTION_NO_TARGET;
   } else {
-    zone = AutoPickZone(step->a0, EFFECT_ZONE_MONSTERS, step->filter, StatDeltaPickFlags(run), FALSE, run);
+    zone = AutoPickZone(step->a0, EFFECT_ZONE_MONSTERS, step->filter, StatDeltaPickFlags(step, run), FALSE, run);
     if (zone == NULL)
       return DUEL_ACTION_NO_TARGET;
   }
@@ -4411,7 +4423,12 @@ static enum DuelActionResult StatDeltaOp(const struct EffectScriptStep *step, co
     return DUEL_ACTION_INVALID;
   if (equipped && (oneShot || thisCard))
     return DUEL_ACTION_INVALID;
-  if ((step->a2 & EFFECT_STAT_DELTA_PER_FACE_UP) && !perCount)
+  /* INF13: a2 bit 0x20 without PER is AMOUNT_HAND_COUNT (PER_FACE_UP is read only with PER): PICK, one-shot UNTIL_EOT, ATK or DEF,
+   * a plain mul amount (no other amount form, no SET_TO, TO_ZERO, PER, THIS_CARD or EQUIPPED). */
+  if (!perCount && (step->a2 & EFFECT_STAT_DELTA_AMOUNT_HAND_COUNT)
+      && (!pick || !untilEot || lasting || thisCard || equipped || perLevel
+          || (step->a2 & (EFFECT_STAT_DELTA_SET_TO | EFFECT_STAT_DELTA_AMOUNT_DIE | EFFECT_STAT_DELTA_AMOUNT_PRIOR
+                          | EFFECT_STAT_DELTA_AMOUNT_LP_DIFF | EFFECT_STAT_DELTA_TO_ZERO))))
     return DUEL_ACTION_INVALID;
   /* B1 pick: one-shot modes on a chosen monster; TO_ZERO is ATK only and needs the pick. */
   if (pick && (!oneShot || thisCard || equipped || perCount || perLevel))
@@ -4483,7 +4500,7 @@ static u8 StatDeltaStepHasTarget(const struct EffectScriptStep *step, const stru
   if ((step->a2 & EFFECT_STAT_DELTA_PICK) != 0) {
     if (step->a0 > EFFECT_WHO_BOTH)
       return FALSE;
-    return CollectPickCandidates(step->a0, EFFECT_ZONE_MONSTERS, step->filter, StatDeltaPickFlags(run), run, candidates) > 0;
+    return CollectPickCandidates(step->a0, EFFECT_ZONE_MONSTERS, step->filter, StatDeltaPickFlags(step, run), run, candidates) > 0;
   }
   if (step->a1 & EFFECT_STAT_DELTA_THIS_CARD)
     return StatDeltaSourceMonster(run) != NULL;

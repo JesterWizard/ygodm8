@@ -105,9 +105,9 @@ class PoisonRow(unittest.TestCase):
         self.assertNotIn("EffectPOISON_OF_THE_OLD_MAN", _read(DISPATCH_DECLS))
         self.assertNotIn("EffectPOISON_OF_THE_OLD_MAN", _read(DISPATCH_CASES))
 
-    def test_tally_is_706_without_poison(self):
+    def test_tally_is_704_without_poison(self):  # INF13: 706 -> 704 (Overflowing Treasure, Nobleman)
         text = _read(TALLY)
-        self.assertIn("- `706` effects", text)
+        self.assertIn("- `704` effects", text)  # INF13: Overflowing Treasure and Gravekeepers Nobleman rows dropped (706 -> 704)
         self.assertNotIn("poison_of_the_old_man.c", text)
 
     def test_popup_text_unchanged(self):
@@ -145,14 +145,16 @@ class Runtime(unittest.TestCase):
 
 class Nobleman(unittest.TestCase):
     def test_no_row_and_legacy_kept(self):
-        self.assertEqual(_rows("GRAVEKEEPERS_NOBLEMAN"), [])
-        self.assertTrue(LEGACY_NOBLEMAN.exists())
-        self.assertTrue((ROOT / "include" / "gravekeepers_nobleman.h").exists())
+        # INF13: the Nobleman row exists and its legacy is removed (pin-only update; the INF12 expectation is superseded).
+        self.assertEqual(len(_rows("GRAVEKEEPERS_NOBLEMAN")), 1)
+        self.assertFalse(LEGACY_NOBLEMAN.exists())
+        self.assertFalse((ROOT / "include" / "gravekeepers_nobleman.h").exists())
 
     def test_research_record_deferred(self):
+        # INF13: the Nobleman is converted (pin-only: was DEFERRED with an inf12_reason in INF12).
         rec = _record(VRAINS, "GRAVEKEEPERS_NOBLEMAN")
-        self.assertEqual(rec["status"], "DEFERRED")
-        self.assertIn("INF12", rec.get("inf12_reason", ""))
+        self.assertEqual(rec["status"], "CONVERTED")
+        self.assertIn("INF13", rec.get("inf13_reason", ""))
 
 
 class Records(unittest.TestCase):
@@ -179,7 +181,7 @@ class Layouts(unittest.TestCase):
             self.assertIn(f"static const u8 sShot_Title_{name}[] APPEND_RODATA", titles)
 
     def test_table_entry_count(self):
-        self.assertEqual(len(re.findall(r"MECHANICS_TUTORIAL_ENTRY\(", _read(TABLE))), 524)
+        self.assertEqual(len(re.findall(r"MECHANICS_TUTORIAL_ENTRY\(", _read(TABLE))), 534)  # INF13 appends 525 to 534 (10 layouts)
 
 
 class Docs(unittest.TestCase):

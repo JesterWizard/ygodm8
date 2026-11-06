@@ -104,12 +104,14 @@ class SnakeWhistleRows(unittest.TestCase):
 
 class NotConverted(unittest.TestCase):
     def test_nobleman_and_poison_have_no_rows(self):
-        self.assertEqual(_rows("GRAVEKEEPERS_NOBLEMAN"), [])
+        # INF13: GRAVEKEEPERS_NOBLEMAN is converted (pin-only: its row check and its legacy-kept check are removed).
         # INF12: POISON_OF_THE_OLD_MAN is converted (pin-only: its row check moved out of this test).
+        pass
 
-    def test_nobleman_legacy_kept(self):
-        self.assertTrue((ROOT / "src_custom" / "activated_effects" / "gravekeepers_nobleman.c").exists())
-        self.assertTrue((ROOT / "include" / "gravekeepers_nobleman.h").exists())
+    def test_nobleman_legacy_removed(self):
+        # INF13: the legacy file and header are removed with the conversion.
+        self.assertFalse((ROOT / "src_custom" / "activated_effects" / "gravekeepers_nobleman.c").exists())
+        self.assertFalse((ROOT / "include" / "gravekeepers_nobleman.h").exists())
 
 
 class LegacyRemoved(unittest.TestCase):
@@ -126,7 +128,7 @@ class LegacyRemoved(unittest.TestCase):
         text = TALLY.read_text(encoding="utf-8")
         self.assertNotIn("`Backfire`", text)
         self.assertNotIn("`Snake Whistle`", text)
-        self.assertIn("- `706` effects", text)  # INF12: Poison of the Old Man row dropped (707 -> 706)
+        self.assertIn("- `704` effects", text)  # INF12: Poison of the Old Man row dropped (707 -> 706)  # INF13: Overflowing Treasure and Gravekeepers Nobleman rows dropped (706 -> 704)
 
 
 class Engine(unittest.TestCase):
@@ -168,7 +170,7 @@ class Layouts(unittest.TestCase):
 
     def test_table_entry_count(self):
         table = TABLE.read_text(encoding="utf-8")
-        self.assertEqual(len(re.findall(r"MECHANICS_TUTORIAL_ENTRY\(", table)), 524)  # INF12 appends 518 to 524 (7 layouts)
+        self.assertEqual(len(re.findall(r"MECHANICS_TUTORIAL_ENTRY\(", table)), 534)  # INF13 appends 525 to 534 (10 layouts)  # INF12 appends 518 to 524 (7 layouts)
 
 
 class Records(unittest.TestCase):
@@ -181,7 +183,7 @@ class Records(unittest.TestCase):
         nob = [r for r in vrains if r.get("cardId") == "GRAVEKEEPERS_NOBLEMAN"][0]
         self.assertEqual((bf["status"], bf["batch"]), ("CONVERTED", "INF11"))
         self.assertEqual((sw["status"], sw["batch"]), ("CONVERTED", "INF11"))
-        self.assertEqual(nob["status"], "DEFERRED")
+        self.assertEqual(nob["status"], "CONVERTED")  # INF13: converted (pin-only: was DEFERRED in INF11)
         self.assertIn("inf11_reason", nob)
 
     def test_notes_cover_both_converted_cards(self):

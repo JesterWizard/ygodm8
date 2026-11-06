@@ -252,10 +252,12 @@
     },
     {
       "cardId": "CRIMSON_BLADER",
-      "status": "BLOCKED",
+      "status": "DEFERRED",
       "verdict": "KEEP",
       "missing": "SUMMON_LOCK_NEXT_TURN: no restriction op or RULE flag stops a duelist's Normal or Special Summons of Level 5+ monsters for their next turn.",
-      "suggested_text": "If this card destroys an opponent's monster by battle and sends it to the Graveyard: Your opponent cannot Normal or Special Summon Level 5 or higher monsters during their next turn."
+      "suggested_text": "If this card destroys an opponent's monster by battle and sends it to the Graveyard: Your opponent cannot Normal or Special Summon Level 5 or higher monsters during their next turn.",
+      "batch": "INF13",
+      "inf13_reason": "DEFERRED (INF13): not converted. The summon lock itself is buildable, but the trigger drops a legacy case. In a MUTUAL destruction (both monsters destroyed by battle) battle_damage_hooks.c emits no ON_BATTLE_DESTROYS: each side emits only when the other survives (the flags & 2 test on the player branch, flags & 1 on the opponent branch). The legacy ApplyCrimsonBladerBattleEffect (battle_damage_hooks.c, called at the end of the battle) locks whenever the opponent's card went to the Graveyard, mutual or not. Converting would drop that clause (IMPORTANT RULE). Legacy kept: src_custom/activated_effects/crimson_blader.c. Precise design for a later batch: (1) generator: SK_TIMED_LOCK allowed on ON_BATTLE_DESTROYS (rule NO_SUMMON_LEVEL5_PLUS, a new u64 bit 40 in include/effect.h, until OPP_NEXT_TURN, who OPP); (2) runtime: a per-duelist state (0 none, 1 set, 2 armed) that EffectTimedLocks_OnTurnBoundary advances (arm at the boundary that ends the other duelist's turn, clear at the boundary that ends the locked duelist's turn; the current table clears every boundary, so it cannot hold the lock); RAM map entry and AI-sim backup for the state; (3) reader: replace CrimsonBlader_BlocksLevel5PlusSummon in PlaceMonsterFromId (duel_helpers.c, all summon modes, as the legacy gate); (4) the mutual case: a new event flag emitted on the mutual branch of battle_damage_hooks.c (or a row on ON_BATTLED_DESTROYED with both destroyed), decided by the designer; (5) delete the call at battle_damage_hooks.c (ApplyCrimsonBladerBattleEffect), crimson_blader.c, CrimsonBlader_ResetDuelState (code_803F02C_hooks.c), and the gCrimsonLockFixed / gCrimsonLockArmed backup lines (ai_sim_effect_backup.c)."
     },
     {
       "cardId": "BOOT_UP_SOLDIER_DREAD_DYNAMO",

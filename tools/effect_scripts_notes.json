@@ -3382,6 +3382,18 @@
         "entry": "ACTIVATE",
         "note": "INF12 (SK_CHOICE): Activate 1 of these effects: gain 1200 LP, or inflict 800 damage to your opponent. The human picks with the two-option prompt (1st effect / 2nd effect). The AI takes branch 2 (ai_branch 2), as the legacy card did (it always burned 800). The gate passes when either branch can run (both are LP steps, so it always can)."
       }
+    ],
+    "GRAVEKEEPERS_NOBLEMAN": [
+      {
+        "entry": "ON_BATTLE_DESTROYED",
+        "note": "INF13 (as_defender): the Nobleman you control is destroyed by battle with an opponent's attacking monster (the row runs only when the opponent attacked it, so an attacker that loses does not fire it). Optional: you can Special Summon 1 Gravekeeper's monster from your Deck in face-down Defense Position (except the Nobleman); the pick is the Deck menu for you (the AI takes the first candidate). Archlord Kristya and a full monster row block it, as in the legacy."
+      }
+    ],
+    "OVERFLOWING_TREASURE": [
+      {
+        "entry": "ACTIVATE",
+        "note": "INF13 (SK_STAT_DELTA pick, any_face, HAND_COUNT): for one turn (until the End Phase), one monster you control gets +500 ATK for every card in each player's hand, counted at resolution (the Spell has left the hand). ATK only (the legacy boosted DEF too; the text does not). A face-down monster may be the target, as in the legacy. Needs a monster you control; the Spell is not activatable without one."
+      }
     ]
   }
 }

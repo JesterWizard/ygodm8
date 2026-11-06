@@ -616,8 +616,10 @@ SKELETON_SPECS = {
     # B1 "pick": true (LASTING or UNTIL_EOT only): one face-up monster of who that matches filter is chosen (the cursor, else the
     # automatic choice) and kept in the run for a later "target": "PICKED" step (SK_BIND). "set_to": 0 (ATK, with pick) makes
     # the chosen monster's ATK 0: the change is minus its current final ATK (effect_skeleton_ops.c StatDeltaOp).
+    # INF13 (Overflowing Treasure): "amount": {"from": "HAND_COUNT", "mul": N} with pick and UNTIL_EOT (the cards in both hands);
+    # "any_face": true with pick (the candidates need not be face-up). See _stat_delta_args.
     "SK_STAT_DELTA": {"keys": {"stat", "amount", "set_to", "mode", "who", "filter", "this_card", "per", "per_level", "equipped",
-                               "pick"},
+                               "pick", "any_face"},
                       "required": {"stat", "mode"}, "filter": True},
     # Copies or swaps the original (card data) ATK / DEF of monsters (encoded by _stat_copy_args; layout in effect_skeleton.h).
     # mode SWAP_ORIGINAL_ATK_DEF (who, default BOTH; every face-up match of filter), SWAP_ORIGINAL_ATK_PICKED (one of yours
@@ -652,6 +654,12 @@ DIE_AMOUNT_KEYS = frozenset({"from", "mul", "sign"})
 DIE_MUL_MAX = 100
 LP_DIE_C = "EFFECT_LP_DIE"
 STAT_DELTA_DIE_C = "EFFECT_STAT_DELTA_AMOUNT_DIE"
+# INF13 (Overflowing Treasure): "amount": {"from": "HAND_COUNT", "mul": N}, s0 = mul times the cards in both hands (a2 bit 0x20
+# without PER, with pick and UNTIL_EOT). "any_face": true with pick sets a2 bit 0x08 (EFFECT_STAT_DELTA_PICK_ANY_FACE).
+HAND_COUNT_FROM = "HAND_COUNT"
+HAND_COUNT_C = "EFFECT_STAT_DELTA_AMOUNT_HAND_COUNT"
+PICK_ANY_FACE_C = "EFFECT_STAT_DELTA_PICK_ANY_FACE"
+HAND_COUNT_MUL_MAX = 500
 # SK_TIMED_LOCK: "rules" (NO_SPELLS, NO_TRAPS; a non-empty list, no repeats) and "until" END_PHASE, in an ACTIVATE or IGNITION entry.
 # s0 = the rule mask index (filters.step_mask_index). The lock is EWRAM gEffectTimedRuleLocks (effect_timed_locks.c).
 TIMED_LOCK_RULE_NAMES = ("NO_SPELLS", "NO_TRAPS", "NO_ACTIVATIONS")
@@ -2201,6 +2209,19 @@ def _timed_watch_args(step: dict, card_id: str, trigger: str):
     return (WHO_ENUM["OPP"], "0", str(turns), str(atk_max), "0")
 
 
+def _hand_count_amount(amount: dict, where: str) -> str:
+    """INF13: the "amount" object from HAND_COUNT: s0 = mul, times the cards in the hand of both duelists (read when the step runs)."""
+    unknown = set(amount) - {"from", "mul"}
+    if unknown:
+        raise SystemExit(f"{where}: amount keys {sorted(unknown)} are not allowed; use ['from', 'mul']")
+    if "mul" not in amount:
+        raise SystemExit(f"{where}: amount HAND_COUNT needs mul (1..{HAND_COUNT_MUL_MAX})")
+    mul = amount["mul"]
+    if type(mul) is not int or not 1 <= mul <= HAND_COUNT_MUL_MAX:
+        raise SystemExit(f"{where}: amount mul must be an integer in 1..{HAND_COUNT_MUL_MAX}, got {mul!r}")
+    return str(mul)
+
+
 def _die_amount(amount: dict, where: str) -> str:
     """The "amount" object from DIE (PG21): s0 = sign * mul, the die result multiplies it when the step runs."""
     unknown = set(amount) - DIE_AMOUNT_KEYS
@@ -3262,6 +3283,7 @@ def _stat_delta_args(step: dict, card_id: str, filters: FilterTable,
     stat = step["stat"]
     if stat not in STAT_DELTA_STAT:
         raise SystemExit(f"{where}: stat must be one of {sorted(STAT_DELTA_STAT)}, got {stat!r}")
+    hand_count = False
     if isinstance(step.get("set_to"), dict):
         # PG37 (Maju Garzett): ATK becomes the printed ATK sum of the monsters the Tribute Summon paid (the tribute record). A LASTING
         # change of this card on its ON_SUMMON row (summon_mode TRIBUTE), so it holds while the monster is face-up.
@@ -3286,8 +3308,13 @@ def _stat_delta_args(step: dict, card_id: str, filters: FilterTable,
         raise SystemExit(f"{where}: pick and this_card are exclusive")
     if pick and {"per", "per_level", "equipped"} & set(step):
         raise SystemExit(f"{where}: pick takes no per, per_level or equipped")
-    if pick and "amount" in step and isinstance(step["amount"], dict):
+    if pick and "amount" in step and isinstance(step["amount"], dict) and step["amount"].get("from") != HAND_COUNT_FROM:
         raise SystemExit(f"{where}: pick takes a number amount (no DIE or PRIOR amount)")
+    any_face = step.get("any_face", False)
+    if not isinstance(any_face, bool):
+        raise SystemExit(f"{where}: any_face must be true or false")
+    if any_face and not pick:
+        raise SystemExit(f"{where}: any_face is only for a pick (the candidates of pick need not be face-up)")
     if pick and stat != "ATK" and "set_to" in step:
         raise SystemExit(f"{where}: set_to 0 with pick is for stat ATK")
     if pick and "set_to" in step and type(step["set_to"]) is int and step["set_to"] != 0:
@@ -3332,11 +3359,14 @@ def _stat_delta_args(step: dict, card_id: str, filters: FilterTable,
         amount = step["amount"]
         # PG42 (Guardian Eatos): "amount": {"from": "PRIOR", "mul": N} is the cards the run's latest card-acting step moved, times N.
         prior_amount = isinstance(amount, dict) and amount.get("from") == PRIOR_STAT_FROM
-        die_amount = isinstance(amount, dict) and not prior_amount
+        hand_count = isinstance(amount, dict) and amount.get("from") == HAND_COUNT_FROM
+        die_amount = isinstance(amount, dict) and not prior_amount and not hand_count
         if die_amount:
             amount = _die_amount(amount, where)
         elif prior_amount:
             amount = _prior_stat_amount(amount, where)
+        elif hand_count:
+            amount = _hand_count_amount(amount, where)
         elif amount == 0:
             raise SystemExit(f"{where}: amount must be non-zero")
         else:
@@ -3355,6 +3385,14 @@ def _stat_delta_args(step: dict, card_id: str, filters: FilterTable,
             raise SystemExit(f"{where}: amount DIE is not for mode SCAN (a scan re-applies every turn, with no roll)")
         if "per" in step or step.get("per_level") or step.get("equipped"):
             raise SystemExit(f"{where}: amount DIE takes no per, per_level or equipped")
+    if hand_count:
+        # INF13: only a pick, one-shot UNTIL_EOT change, with no PER, THIS_CARD, EQUIPPED, PER_LEVEL or set_to.
+        if not pick or mode != "UNTIL_EOT":
+            raise SystemExit(f"{where}: amount HAND_COUNT needs pick true and mode UNTIL_EOT")
+        if {"per", "per_level", "equipped", "this_card", "set_to"} & set(step):
+            raise SystemExit(f"{where}: amount HAND_COUNT takes no per, per_level, equipped, this_card or set_to")
+    if any_face and not pick:
+        raise SystemExit(f"{where}: any_face is only for a pick")
     if mode == "SCAN" and trigger != "PERMANENT":
         raise SystemExit(f"{where}: mode SCAN is only valid in a PERMANENT entry (it is re-applied by every scan); "
                          f"use LASTING or UNTIL_EOT here")
@@ -3404,7 +3442,7 @@ def _stat_delta_args(step: dict, card_id: str, filters: FilterTable,
         a1_parts.append("EFFECT_STAT_DELTA_PER_LEVEL")
     if equipped:
         a1_parts.append("EFFECT_STAT_DELTA_EQUIPPED")
-    a2 = STAT_DELTA_DIE_C if die_amount else (STAT_DELTA_PRIOR_C if prior_amount else "0")
+    a2 = STAT_DELTA_DIE_C if die_amount else (STAT_DELTA_PRIOR_C if prior_amount else (HAND_COUNT_C if hand_count else "0"))
     if "set_to" in step:
         a2 = "EFFECT_STAT_DELTA_SET_TO"
     if mode == "UNTIL_OPP_TURN_END":
@@ -3431,7 +3469,13 @@ def _stat_delta_args(step: dict, card_id: str, filters: FilterTable,
             raise SystemExit(f"{where}: pick is for one-shot modes on a chosen monster (not SCAN, this_card or equipped)")
         if "set_to" in step or "per" in step:
             raise SystemExit(f"{where}: pick with set_to or per is not supported")
-        a2 = "EFFECT_STAT_DELTA_PICK"
+        # INF13: PICK | PICK_ANY_FACE (0x08) | AMOUNT_HAND_COUNT (0x20) are the pick's own bits (no PER).
+        pick_bits = ["EFFECT_STAT_DELTA_PICK"]
+        if any_face:
+            pick_bits.append(PICK_ANY_FACE_C)
+        if hand_count:
+            pick_bits.append(HAND_COUNT_C)
+        a2 = " | ".join(pick_bits)
     a0 = WHO_ENUM[who] if not this_card and not equipped else WHO_ENUM["SELF"]
     filter_index = "0"
     if "filter" in step and not this_card:

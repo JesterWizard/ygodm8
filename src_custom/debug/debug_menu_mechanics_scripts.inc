@@ -683,3 +683,15 @@ static const u8 sShot_Title_INF12NobleFaceUpDef[] APPEND_RODATA = "INF12 Noblema
 static const u8 sShot_Title_INF12KuribohSetDef[] APPEND_RODATA = "INF12 Kuriboh face-down Defense vs Dragon (layout 523)";
 static const u8 sShot_Title_INF12NobleAtkPos[] APPEND_RODATA = "INF12 Nobleman Attack Position vs Dragon (layout 524)";
 /* INF12 END */
+/* INF13 BEGIN (layouts 525+) */
+static const u8 sShot_Title_INF13NobleDefYes[] APPEND_RODATA = "INF13 Gravekeeper's Nobleman defender, Yes (layout 525)";
+static const u8 sShot_Title_INF13NobleDefNo[] APPEND_RODATA = "INF13 Gravekeeper's Nobleman defender, No (layout 526)";
+static const u8 sShot_Title_INF13NobleAttackerCtl[] APPEND_RODATA = "INF13 Gravekeeper's Nobleman attacker control (layout 527)";
+static const u8 sShot_Title_INF13NobleNonGkCtl[] APPEND_RODATA = "INF13 Gravekeeper's Nobleman non-Gravekeeper defender control (layout 528)";
+static const u8 sShot_Title_INF13OverflowYes[] APPEND_RODATA = "INF13 Overflowing Treasure, both hands (layout 529)";
+static const u8 sShot_Title_INF13OverflowOurOnly[] APPEND_RODATA = "INF13 Overflowing Treasure, our hand only (layout 530)";
+static const u8 sShot_Title_INF13OverflowAiOnly[] APPEND_RODATA = "INF13 Overflowing Treasure, AI hand only (layout 531)";
+static const u8 sShot_Title_INF13OverflowFaceDown[] APPEND_RODATA = "INF13 Overflowing Treasure, face-down monster (layout 532)";
+static const u8 sShot_Title_INF13OverflowNoTarget[] APPEND_RODATA = "INF13 Overflowing Treasure, no monster control (layout 533)";
+static const u8 sShot_Title_INF13OverflowAi[] APPEND_RODATA = "INF13 Overflowing Treasure, AI activates (layout 534)";
+/* INF13 END */

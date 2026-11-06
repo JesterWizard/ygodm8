@@ -33,7 +33,6 @@ ALLOWLIST = {
     "src_custom/activated_effects/mucus_yolk.c:sMucusInit": LATCH,
     "src_custom/activated_effects/blue_eyes_jet_dragon.c:sJetInit": LATCH,
     "src_custom/activated_effects/curious_the_lightsworn_dominion.c:sCuriousInit": LATCH,
-    "src_custom/activated_effects/gravekeepers_nobleman.c:sNoblemanInit": LATCH,
     "src_custom/activated_effects/elder_entity_norden.c:sNordenInit": LATCH,
     "src_custom/activated_effects/amazoness_empress.c:sEmpressInit": LATCH,
     "src_custom/activated_effects/evil_hero_vicious_claws.c:sClawsInit": LATCH,

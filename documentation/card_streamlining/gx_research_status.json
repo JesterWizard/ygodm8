@@ -2483,10 +2483,12 @@
     },
     {
       "cardId": "OVERFLOWING_TREASURE",
-      "status": "BLOCKED",
+      "status": "CONVERTED",
       "verdict": "KEEP",
-      "missing": "STAGE_PER_HAND_COUNT_TARGET: SK_STAGE amount is fixed, and SK_STAGE_PER_COUNT stages only the owning card, so a chosen monster cannot gain stages per card in both hands.",
-      "suggested_text": "For one turn, boost the ATK of one monster on your field by 500 points for every card in each player's hand."
+      "missing": null,
+      "suggested_text": "For one turn, boost the ATK of one monster on your field by 500 points for every card in each player's hand.",
+      "batch": "INF13",
+      "inf13_reason": "CONVERTED (INF13): ACTIVATE SPELL, SK_STAT_DELTA ATK UNTIL_EOT with pick, amount {\"from\": \"HAND_COUNT\", \"mul\": 500} (effect_skeleton.h a2 0x20 AMOUNT_HAND_COUNT: the cards in both hands at resolution) and any_face (a2 0x08 PICK_ANY_FACE: a face-down monster may be picked). Proofs (layouts 529 to 533, gEffectEotAtkDelta / gEffectEotDefDelta): 529 both hands (2 + 2) gives +2000; 530 our hand only +500; 531 AI hand only +1000 (the Spell is not counted); 532 a face-down monster +500, DEF store 0; 533 no monster on either side: the Spell is not activatable (stays in hand). Differences from the legacy (spell_effects/overflowing_treasure.c): DEF is no longer boosted (the text says ATK only); face-down monsters stay targetable (the legacy and the text allow it). Legacy file removed; dispatch regenerated."
     },
     {
       "cardId": "ULTIMATE_ANCIENT_GEAR_GOLEM",

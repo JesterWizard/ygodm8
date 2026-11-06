@@ -1139,3 +1139,25 @@
   MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF12NobleAtkPos, DUELIST_TRISTAN_092,
                            sShot_Title_INF12NobleAtkPos, NULL, NULL, CARD_NONE)
 /* INF12 END */
+/* INF13 BEGIN (layouts 525+) */
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF13NobleDefYes, DUELIST_TRISTAN_092,
+                           sShot_Title_INF13NobleDefYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF13NobleDefNo, DUELIST_TRISTAN_092,
+                           sShot_Title_INF13NobleDefNo, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF13NobleAttackerCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_INF13NobleAttackerCtl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF13NobleNonGkCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_INF13NobleNonGkCtl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF13OverflowYes, DUELIST_TRISTAN_092,
+                           sShot_Title_INF13OverflowYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF13OverflowOurOnly, DUELIST_TRISTAN_092,
+                           sShot_Title_INF13OverflowOurOnly, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF13OverflowAiOnly, DUELIST_TRISTAN_092,
+                           sShot_Title_INF13OverflowAiOnly, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF13OverflowFaceDown, DUELIST_TRISTAN_092,
+                           sShot_Title_INF13OverflowFaceDown, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF13OverflowNoTarget, DUELIST_TRISTAN_092,
+                           sShot_Title_INF13OverflowNoTarget, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF13OverflowAi, DUELIST_TRISTAN_092,
+                           sShot_Title_INF13OverflowAi, NULL, NULL, CARD_NONE)
+/* INF13 END */

@@ -623,3 +623,15 @@ extern const struct TimedDuelLayout sScreenshotLayout_INF12NobleFaceUpDef;
 extern const struct TimedDuelLayout sScreenshotLayout_INF12KuribohSetDef;
 extern const struct TimedDuelLayout sScreenshotLayout_INF12NobleAtkPos;
 /* INF12 END */
+/* INF13 BEGIN (layouts 525+) */
+extern const struct TimedDuelLayout sScreenshotLayout_INF13NobleDefYes;
+extern const struct TimedDuelLayout sScreenshotLayout_INF13NobleDefNo;
+extern const struct TimedDuelLayout sScreenshotLayout_INF13NobleAttackerCtl;
+extern const struct TimedDuelLayout sScreenshotLayout_INF13NobleNonGkCtl;
+extern const struct TimedDuelLayout sScreenshotLayout_INF13OverflowYes;
+extern const struct TimedDuelLayout sScreenshotLayout_INF13OverflowOurOnly;
+extern const struct TimedDuelLayout sScreenshotLayout_INF13OverflowAiOnly;
+extern const struct TimedDuelLayout sScreenshotLayout_INF13OverflowFaceDown;
+extern const struct TimedDuelLayout sScreenshotLayout_INF13OverflowNoTarget;
+extern const struct TimedDuelLayout sScreenshotLayout_INF13OverflowAi;
+/* INF13 END */

@@ -43,7 +43,6 @@
 #include "el_shaddoll_wendigo.h"
 #include "babycerasaurus.h"
 #include "colossal_fighter.h"
-#include "gravekeepers_nobleman.h"
 #include "morphtronic_cameran.h"
 #include "mucus_yolk.h"
 #include "spell_effects.h"
@@ -112,7 +111,6 @@ void EffectEvent_EnsureInit(void)
   EvilHeroDarkestKnight_EnsureInit();
   ColossalFighter_EnsureInit();
   MorphtronicCameran_EnsureInit();
-  GravekeepersNobleman_EnsureInit();
   MucusYolk_EnsureInit();
   Babycerasaurus_EnsureInit();
   GreenBaboon_EnsureInit();

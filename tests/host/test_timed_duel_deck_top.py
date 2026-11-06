@@ -250,6 +250,8 @@ class TestLayouts(unittest.TestCase):
             "INF11SnakeWhistleFsCtl",
             # INF12: the Nobleman and Kuriboh probes (layouts 522 to 524) set a Deck top (Gravekeeper's Spy; the AI's Blue-Eyes Ultimate Dragon).
             "INF12NobleFaceUpDef", "INF12KuribohSetDef", "INF12NobleAtkPos",
+            # INF13: the Gravekeeper's Nobleman layouts (525 to 528) set the player Deck top (Gravekeeper's Spy, or the Spy as the non-Gravekeeper control's top).
+            "INF13NobleDefYes", "INF13NobleDefNo", "INF13NobleAttackerCtl", "INF13NobleNonGkCtl",
         }
         text = _read(LAYOUTS_C)
         names = []

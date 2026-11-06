@@ -552,8 +552,6 @@ unsigned char CanActivateGRAVEKEEPERS_AMBUSHER(void);
 void ActivateGRAVEKEEPERS_AMBUSHEREffect(void);
 unsigned char CanActivateGRAVEKEEPERS_HERATIC(void);
 void ActivateGRAVEKEEPERS_HERATICEffect(void);
-unsigned char CanActivateGRAVEKEEPERS_NOBLEMAN(void);
-void ActivateGRAVEKEEPERS_NOBLEMANEffect(void);
 unsigned char CanActivateGRAVEKEEPERS_PRIESTESS(void);
 void ActivateGRAVEKEEPERS_PRIESTESSEffect(void);
 unsigned char CanActivateGRAVEKEEPERS_SHAMAN(void);
@@ -2329,10 +2327,6 @@ FAILED:
   }
   if (gMonEffect.id == GRAVEKEEPERS_HERATIC) {
     ActivateGRAVEKEEPERS_HERATICEffect();
-    return;
-  }
-  if (gMonEffect.id == GRAVEKEEPERS_NOBLEMAN) {
-    ActivateGRAVEKEEPERS_NOBLEMANEffect();
     return;
   }
   if (gMonEffect.id == GRAVEKEEPERS_PRIESTESS) {

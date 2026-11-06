@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `706` effects
+- `704` effects
 
 ## Tally
 
@@ -594,7 +594,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Silent Magician Lv8` | `src_custom/activated_effects/silent_magician_lv8.c` |
 | `activated_effects` | `Simorgh Bird Of Ancestry` | `src_custom/activated_effects/simorgh_bird_of_ancestry.c` |
 | `spell_effects` | `Spell Chronicle` | `src_custom/spell_effects/spell_chronicle.c` |
-| `spell_effects` | `Overflowing Treasure` | `src_custom/spell_effects/overflowing_treasure.c` |
 | `activated_effects` | `T G Hyper Librarian` | `src_custom/activated_effects/t_g_hyper_librarian.c` |
 | `activated_effects` | `Tatsunoko` | `src_custom/activated_effects/tatsunoko.c` |
 | `activated_effects` | `Time Thief Redoer` | `src_custom/activated_effects/time_thief_redoer.c` |
@@ -643,7 +642,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Gravekeepers Ambusher` | `src_custom/activated_effects/gravekeepers_ambusher.c` |
 | `activated_effects` | `Gravekeepers Heratic` | `src_custom/activated_effects/gravekeepers_heratic.c` |
 | `spell_effects` | `Gravekeepers Inscription` | `src_custom/spell_effects/gravekeepers_inscription.c` |
-| `activated_effects` | `Gravekeepers Nobleman` | `src_custom/activated_effects/gravekeepers_nobleman.c` |
 | `activated_effects` | `Gravekeepers Priestess` | `src_custom/activated_effects/gravekeepers_priestess.c` |
 | `activated_effects` | `Gravekeepers Shaman` | `src_custom/activated_effects/gravekeepers_shaman.c` |
 | `activated_effects` | `Gravekeepers Spiritualist` | `src_custom/activated_effects/gravekeepers_spiritualist.c` |

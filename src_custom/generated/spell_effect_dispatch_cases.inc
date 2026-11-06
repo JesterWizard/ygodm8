@@ -401,9 +401,6 @@
     case ONE_DAY_OF_PEACE:
       EffectONE_DAY_OF_PEACE();
       return;
-    case OVERFLOWING_TREASURE:
-      EffectOVERFLOWING_TREASURE();
-      return;
     case OVER_DESTINY:
       EffectOVER_DESTINY();
       return;

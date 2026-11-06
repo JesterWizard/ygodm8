@@ -230,6 +230,13 @@ enum EffectPosition {
  * gEffectOppEndAtkDelta / gEffectOppEndDefDelta). It sits in the PER_ZONE bits (2-4), which are read only with PER, so the generator
  * refuses PER with it. */
 #define EFFECT_STAT_DELTA_UNTIL_OPP_END 0x08
+/* INF13 (Overflowing Treasure): a2 bit 0x20 without PER is "amount": {"from": "HAND_COUNT", "mul": N} (the PER_FACE_UP bit is read
+ * only with PER). The change is s0 (mul, signed) times the cards in the hand of both duelists (the StatDeltaTotal PER count of the
+ * HAND zone of BOTH). Only with PICK, one-shot (UNTIL_EOT): the generator writes it that way and StatDeltaOp refuses any other form. */
+#define EFFECT_STAT_DELTA_AMOUNT_HAND_COUNT 0x20
+/* INF13 (Overflowing Treasure): a2 bit 0x08 with PICK (not UNTIL_OPP_END, which is read only without PICK): the pick candidates need
+ * not be face-up (the legacy Spell also took a face-down monster of its controller). The generator writes it for "any_face": true. */
+#define EFFECT_STAT_DELTA_PICK_ANY_FACE 0x08
 
 /* SK_STAT_COPY layout (generator: _stat_copy_args; runtime: effect_skeleton_ops.c StatCopyOp): a1 = the mode below, a0 = the
  * duelist side the modes read (SWAP_ORIGINAL_ATK_DEF: who; SWAP_ORIGINAL_ATK_PICKED: SELF then OPP; HALVE_AND_GIVE: BOTH;

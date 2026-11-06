@@ -133,7 +133,6 @@ extern void EffectNEX(void);
 extern void EffectOBLITERATE_BLAZE(void);
 extern void EffectOIL(void);
 extern void EffectONE_DAY_OF_PEACE(void);
-extern void EffectOVERFLOWING_TREASURE(void);
 extern void EffectOVER_DESTINY(void);
 extern void EffectPARALLEL_WORLD_FUSION(void);
 extern void EffectPolymerization(void);
