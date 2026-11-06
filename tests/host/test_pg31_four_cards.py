@@ -144,7 +144,7 @@ class GeneratorEncodings(unittest.TestCase):
 
     def test_generator_refuses_the_new_shapes(self):
         gen = (ROOT / "tools" / "generate_effect_scripts.py").read_text(encoding="utf-8")
-        for fragment in ("once_per_duel must be true, and only on an ACTIVATE entry",
+        for fragment in ("once_per_duel must be true",
                          "who must be BOTH", "only for an ACTIVATE entry",
                          "SPELL_IGNITION needs stays_on_field true",
                          "a THIS_COUNTER amount is only valid in a SPELL_IGNITION entry",
@@ -215,17 +215,19 @@ class Legacy(unittest.TestCase):
 class RamAndAiBackup(unittest.TestCase):
     def test_once_per_duel_byte_replaces_the_legacy_byte(self):
         ram = read_text(RAM_MAP)
-        self.assertIn("_kernel_malloc_ewram gEffectOncePerDuelUsed, 1", ram)
+        self.assertIn("_kernel_malloc_ewram_array gEffectOncePerDuelKeys, 0x10", ram)  # INF20: keyed table
+        self.assertIn("_kernel_malloc_ewram_array gEffectOncePerDuelMask, 0x8", ram)
+        self.assertIn("_kernel_malloc_ewram gEffectOncePerDuelCount, 1", ram)
         self.assertNotIn("gExchangeOfTheSpiritUsed", ram)
         backup = read_text(AI_BACKUP_C)
-        self.assertIn("AiSimEffectBackupOut(b, &gEffectOncePerDuelUsed, AI_SIM_SIZE_ONCE_PER_DUEL)", backup)
-        self.assertIn("AiSimEffectBackupIn(b, &gEffectOncePerDuelUsed, AI_SIM_SIZE_ONCE_PER_DUEL)", backup)
-        self.assertIn("#define AI_SIM_SIZE_ONCE_PER_DUEL          0x1", backup)
-        self.assertIn("#define AI_SIM_EFFECT_BACKUP_BYTES 0x652", read_text(AI_BACKUP_H))
-        self.assertIn(".set AI_SIM_EFFECT_BACKUP_BYTES, 0x652", ram)
+        self.assertIn("AiSimEffectBackupOut(b, gEffectOncePerDuelKeys, AI_SIM_SIZE_ONCE_PER_DUEL_KEYS)", backup)
+        self.assertIn("AiSimEffectBackupIn(b, gEffectOncePerDuelMask, AI_SIM_SIZE_ONCE_PER_DUEL_MASK)", backup)
+        self.assertIn("#define AI_SIM_SIZE_ONCE_PER_DUEL_COUNT    0x1", backup)
+        self.assertIn("#define AI_SIM_EFFECT_BACKUP_BYTES 0x646", read_text(AI_BACKUP_H))
+        self.assertIn(".set AI_SIM_EFFECT_BACKUP_BYTES, 0x646", ram)
 
     def test_once_per_duel_store_and_reset(self):
-        self.assertIn("gEffectOncePerDuelUsed", read_text(ONCE_H))
+        self.assertIn("gEffectOncePerDuelKeys", read_text(ONCE_H))
         self.assertIn("EffectOncePerDuel_ResetDuelState", read_text(INIT_HOOKS_C))
         self.assertIn("EffectOncePerDuel_ResetDuelState(void)", read_text(ONCE_C))
         self.assertIn("EffectOncePerDuel_ResetDuelState();", read_text(INIT_HOOKS_C))

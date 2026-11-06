@@ -466,8 +466,6 @@ unsigned IsTrapTriggered__Replacement(void) {
   /* TODO: wire LIGHT_SPIRAL in trap dispatcher */
 /* LIGHTSWORN_AEGIS trap effect */
   /* TODO: wire LIGHTSWORN_AEGIS in trap dispatcher */
-/* LIGHTSWORN_BARRIER trap effect */
-  /* TODO: wire LIGHTSWORN_BARRIER in trap dispatcher */
 /* LIGHTSWORN_JUDGEMENT trap effect */
   /* TODO: wire LIGHTSWORN_JUDGEMENT in trap dispatcher */
 /* NEXT trap effect */

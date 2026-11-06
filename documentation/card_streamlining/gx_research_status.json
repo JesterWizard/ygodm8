@@ -933,13 +933,13 @@
     },
     {
       "cardId": "DESTINY_HERO_DISK_COMMANDER",
-      "status": "DEFERRED",
+      "status": "CONVERTED",
       "verdict": "KEEP",
-      "missing": "ONCE_PER_DUEL_FROM_GY: ON_SUMMON has no once-per-duel mark and no check of the summon source (GY).",
+      "missing": null,
       "suggested_text": "If this card is Special Summoned from the GY: You can draw 2 cards. You can only use this effect of Destiny HERO - Disk Commander once per Duel.",
-      "batch": "INF19",
+      "batch": "INF20",
       "inf19_reason": "DEFERRED (INF19, block B, legacy kept: activated_effects/destiny_hero_disk_commander.c and the placement hook). once_per_duel on trigger rows is not built: the runtime mark (effect_once_per_duel.c, gEffectOncePerDuelUsed) is one bit per FIXED DUELIST, shared by every once_per_duel row of that duelist. Exchange of the Spirit already uses it, so a Disk Commander row would block Exchange of the Spirit after one draw (and be blocked by it), which the legacy never did. The text needs a per-card mark (one entry per card, both duelists, AI-sim backed): a design and RAM-format decision, not a row change.",
-      "deferred_reason": "DEFERRED (INF19, block B, legacy kept: activated_effects/destiny_hero_disk_commander.c and the placement hook). once_per_duel on trigger rows is not built: the runtime mark (effect_once_per_duel.c, gEffectOncePerDuelUsed) is one bit per FIXED DUELIST, shared by every once_per_duel row of that duelist. Exchange of the Spirit already uses it, so a Disk Commander row would block Exchange of the Spirit after one draw (and be blocked by it), which the legacy never did. The text needs a per-card mark (one entry per card, both duelists, AI-sim backed): a design and RAM-format decision, not a row change."
+      "inf20_reason": "CONVERTED (INF20, block 1): ON_SUMMON SPECIAL from GRAVEYARD, optional, once_per_duel, SK_DRAW SELF 2 (Molten Zombie shape). The once-per-Duel mark is now per script entry and per fixed duelist (effect_once_per_duel.c, EffectOptKey keys, 8 entries), so Exchange of the Spirit and Disk Commander no longer share a bit. Legacy activated_effects/destiny_hero_disk_commander.c and its placement hook removed. Proofs: layouts 620 to 624 (inf20_1 to inf20_5)."
     },
     {
       "cardId": "DESTINY_HERO_DOGMA",
@@ -1090,12 +1090,11 @@
     },
     {
       "cardId": "INSTANT_FUSION",
-      "status": "DEFERRED",
+      "status": "CONVERTED",
       "verdict": "KEEP",
-      "missing": "EXTRA_DECK_SUMMON: SK_SPECIAL_SUMMON has no EXTRA source (only HAND, DECK, GRAVEYARD).",
       "suggested_text": "Pay 1000 LP; Special Summon 1 Level 5 or lower Fusion Monster from your Extra Deck, but it cannot attack, also it is destroyed during the End Phase. (This is treated as a Fusion Summon.) You can only activate 1 Instant Fusion per turn.",
-      "batch": "INF7",
-      "deferred_reason": "INF7: the Extra Deck gate is fixed (ExtraSummonHasTarget), but the row cannot bind: SK_BIND target LAST_CARD from the non-continuous Spell fails (EffectBind_Record needs the binder in a backrow zone), so the run stops and the CANNOT_ATTACK lock and End Phase record are lost. Legacy kept (spell_effects/instant_fusion.c). Layouts 469/470 record the legacy result (legacy pays 1000 LP from 500 LP: player LP 0). Retry."
+      "batch": "INF20",
+      "inf20_reason": "CONVERTED (INF20, block 2): ACTIVATE SPELL (opt) with SK_REQUIRE lp_min 1000 and SK_CHANGE_LP -1000 (both cost), SK_SPECIAL_SUMMON from EXTRA_DECK (Level 5 or lower FUSION, face-up ATK, the player's pick through the Extra Deck list), SK_BIND LAST_CARD with binder false (CANNOT_ATTACK, a monster lock until the turn boundary: EFFECT_BIND_NO_BINDER), SK_DESTROY_AT_END_PHASE LAST_CARD. Legacy spell_effects/instant_fusion.c, include/instant_fusion.h, the stamp RAM gInstantFusionStampedCardIds, the End Phase hook and the zone-leave hook removed. Proofs: layouts 625 to 628 (inf20_6 to inf20_9)."
     },
     {
       "cardId": "GUARDIAN_EATOS",
@@ -1412,10 +1411,11 @@
     },
     {
       "cardId": "EVIL_HERO_INFERNO_WING",
-      "status": "BLOCKED",
+      "status": "CONVERTED",
       "verdict": "TWO_EFFECTS",
-      "missing": "LAST_CARD_MAX_ATK_DEF: burn for the higher of the destroyed monster's ATK or DEF. LAST CARD amounts read a single stat. The piercing RULE (PIERCING) alone is expressible.",
-      "suggested_text": "Elemental HERO Avian + Elemental HERO Burstinatrix Must be Special Summoned with Dark Fusion and cannot be Special Summoned by other ways. If this card attacks a Defense Position monster, inflict piercing Battle Damage to your opponent. When this card destroys a monster by battle and sends it to the Graveyard: Inflict damage to your opponent equal to either the ATK or DEF (whichever is higher) of the destroyed monster in the Graveyard."
+      "suggested_text": "Elemental HERO Avian + Elemental HERO Burstinatrix Must be Special Summoned with Dark Fusion and cannot be Special Summoned by other ways. If this card attacks a Defense Position monster, inflict piercing Battle Damage to your opponent. When this card destroys a monster by battle and sends it to the Graveyard: Inflict damage to your opponent equal to either the ATK or DEF (whichever is higher) of the destroyed monster in the Graveyard.",
+      "batch": "INF20",
+      "inf20_reason": "CONVERTED (INF20, block 4): RULE PIERCING (no while) and ON_BATTLE_DESTROYS SK_CHANGE_LP who OPP, amount LAST_CARD stat MAX_ATK_DEF sign -1 (the higher printed ATK or DEF of the destroyed monster; EFFECT_LAST_MAX_ATK_DEF). Legacy permanent_effects/evil_hero_inferno_wing.c and include/evil_hero_inferno_wing.h removed, the battle-damage call and the simple piercer list entry removed. Proofs: layouts 632 to 635 (inf20_13 to inf20_16)."
     },
     {
       "cardId": "EVIL_HERO_LIGHTNING_GOLEM",

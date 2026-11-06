@@ -1,6 +1,6 @@
 """INF7 host checks: Victoria, Substitoad and Reaper Scythe converted (rows, legacy removed); Brave Neos, Instant Fusion and
 Summoner of Illusions DEFERRED (legacy kept, no row for Summoner); the Extra Deck gate fix (LAST-dependent filters only); layouts
-456 to 473 declared and counted. The AI-sim backup stays at 0x652 (no RAM change in INF7)."""
+456 to 473 declared and counted. The AI-sim backup stays at 0x646 (no RAM change in INF7)."""
 import json
 import re
 import unittest
@@ -46,7 +46,7 @@ class ConvertedRows(unittest.TestCase):
         self.assertEqual(rows[1]["steps"][0]["amount"], 500)
 
     def test_deferred_cards_have_no_inf7_row(self):
-        self.assertEqual(_rows("INSTANT_FUSION"), [])
+        self.assertTrue(_rows("INSTANT_FUSION"))  # INF20 converted Instant Fusion (INF7 kept it deferred)
         self.assertEqual(_rows("SUMMONER_OF_ILLUSIONS"), [])
 
 
@@ -57,8 +57,9 @@ class LegacyRemovedOrKept(unittest.TestCase):
             self.assertFalse((ROOT / rel).exists(), rel)
 
     def test_deferred_legacy_is_kept(self):
+        # INF20 converted Instant Fusion: its legacy file and header are removed (the INF7 deferral is superseded).
         for rel in ("src_custom/spell_effects/instant_fusion.c", "include/instant_fusion.h"):
-            self.assertTrue((ROOT / rel).is_file(), rel)
+            self.assertFalse((ROOT / rel).exists(), rel)
 
     def test_guardian_dreadscythe_has_no_static_stages(self):
         text = _read(ROOT / "src_custom" / "activated_effects" / "guardian_dreadscythe.c")
@@ -84,10 +85,10 @@ class LayoutsAndRam(unittest.TestCase):
 
     def test_table_entry_count(self):
         table = _read(TABLE_INC)
-        self.assertEqual(len(re.findall(r"MECHANICS_TUTORIAL_ENTRY\(", table)), 619)  # INF18 appends 581 to 596 (Zeradias, Harpie Queen, King of the Swamp, Tyranno Infinity, Ancient Gear, Flare Scarab)  #  # INF16 appends 553 to 564 (12 layouts: Power Filter, Shamanism, Sniper)  # INF14b appends 551 and 552 (2 layouts); INF14 appends 535 to 550 (16 layouts)  # INF13 appends 525 to 534 (10 layouts)  # INF12 appends 518 to 524 (7 layouts)  # INF11 appends 515 to 517 (3 layouts)  # INF10 appends 503 to 514 (12 layouts)  # INF9 appends 490 to 502 (13 layouts)
+        self.assertEqual(len(re.findall(r"MECHANICS_TUTORIAL_ENTRY\(", table)), 635)  # INF18 appends 581 to 596 (Zeradias, Harpie Queen, King of the Swamp, Tyranno Infinity, Ancient Gear, Flare Scarab)  #  # INF16 appends 553 to 564 (12 layouts: Power Filter, Shamanism, Sniper)  # INF14b appends 551 and 552 (2 layouts); INF14 appends 535 to 550 (16 layouts)  # INF13 appends 525 to 534 (10 layouts)  # INF12 appends 518 to 524 (7 layouts)  # INF11 appends 515 to 517 (3 layouts)  # INF10 appends 503 to 514 (12 layouts)  # INF9 appends 490 to 502 (13 layouts)
 
     def test_ai_backup_unchanged(self):
-        self.assertIn("#define AI_SIM_EFFECT_BACKUP_BYTES 0x652", _read(AI_BACKUP_H))
+        self.assertIn("#define AI_SIM_EFFECT_BACKUP_BYTES 0x646", _read(AI_BACKUP_H))
 
 
 if __name__ == "__main__":

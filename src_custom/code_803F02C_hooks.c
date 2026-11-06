@@ -47,7 +47,6 @@
 #include "cybernetic_fusion_support.h"
 #include "power_bond.h"
 #include "instant_contact.h"
-#include "instant_fusion.h"
 #include "dynamic_equip.h"
 #include "embodiment_of_apophis.h"
 #include "ai_sim.h"
@@ -461,7 +460,6 @@ void HarpiesHuntingGround_ResetDuelState(void);
 void HystericSign_ResetDuelState(void);
 void InfectedMail_ResetDuelState(void);
 void InstantContact_ResetDuelState(void);
-void InstantFusion_ResetDuelState(void);
 void LevelTuning_ResetDuelState(void);
 void LightBarrier_ResetDuelState(void);
 void LightForce_ResetDuelState(void);
@@ -628,7 +626,6 @@ void InitBoard__Replacement(void) {
   HystericSign_ResetDuelState();
   InfectedMail_ResetDuelState();
   InstantContact_ResetDuelState();
-  InstantFusion_ResetDuelState();
   LevelTuning_ResetDuelState();
   LightBarrier_ResetDuelState();
   LightForce_ResetDuelState();
@@ -899,7 +896,6 @@ void ClearZone__Replacement(struct DuelCard *zone) {
   }
 
   InstantContact_ClearRestrictedSummon(zone);
-  InstantFusion_ClearStampedZone(zone);
   zone->id = CARD_NONE;
   zone->isFaceUp = 0;
   zone->isLocked = 0;

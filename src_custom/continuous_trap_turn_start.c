@@ -15,7 +15,6 @@ void TryActivateD_TACTICSOnOpponentTurnStart(void);
 void TryActivateGLADIATOR_BEASTS_VALOROnOpponentTurnStart(void);
 void TryActivateGLADIATOR_NAUMACHIAOnOpponentTurnStart(void);
 void TryActivateGRAVEKEEPERS_TRAPOnOpponentTurnStart(void);
-void TryActivateLIGHTSWORN_BARRIEROnOpponentTurnStart(void);
 void TryActivateLIGHT_OF_DESTRUCTIONOnOpponentTurnStart(void);
 void TryActivateLIGHT_SPIRALOnOpponentTurnStart(void);
 void TryActivateMAGICIANS_COMBINATIONOnOpponentTurnStart(void);
@@ -47,7 +46,6 @@ void ContinuousTraps_TryActivateOnOpponentTurnStart(void)
   TryActivateGLADIATOR_BEASTS_VALOROnOpponentTurnStart();
   TryActivateGLADIATOR_NAUMACHIAOnOpponentTurnStart();
   TryActivateGRAVEKEEPERS_TRAPOnOpponentTurnStart();
-  TryActivateLIGHTSWORN_BARRIEROnOpponentTurnStart();
   TryActivateLIGHT_OF_DESTRUCTIONOnOpponentTurnStart();
   TryActivateLIGHT_SPIRALOnOpponentTurnStart();
   TryActivateMAGICIANS_COMBINATIONOnOpponentTurnStart();

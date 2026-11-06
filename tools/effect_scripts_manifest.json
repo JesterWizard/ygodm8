@@ -927,6 +927,16 @@
      "steps": [
        {"op": "SK_STAGE", "who": "SELF", "mode": "PERM", "count": 1, "amount": 1, "pick": true}
      ]},
+    {"cardId": "EVIL_HERO_INFERNO_WING", "trigger": "RULE", "rules": ["PIERCING"]},
+    {"cardId": "EVIL_HERO_INFERNO_WING", "trigger": "ON_BATTLE_DESTROYS", "steps": [{"op": "SK_CHANGE_LP", "who": "OPP", "amount": {"from": "LAST_CARD", "stat": "MAX_ATK_DEF", "sign": -1}}]},
+    {"cardId": "INSTANT_FUSION", "kind": "SPELL", "trigger": "ACTIVATE", "opt": true,
+     "steps": [
+       {"op": "SK_REQUIRE", "lp_min": 1000, "cost": true},
+       {"op": "SK_CHANGE_LP", "who": "SELF", "amount": -1000, "cost": true},
+       {"op": "SK_SPECIAL_SUMMON", "from": "EXTRA_DECK", "count": 1, "filter": {"card_kind": "MONSTER", "color": "FUSION", "level_max": 5}},
+       {"op": "SK_BIND", "target": "LAST_CARD", "binder": false, "rules": ["CANNOT_ATTACK"], "until": "END_OF_TURN"},
+       {"op": "SK_DESTROY_AT_END_PHASE", "target": "LAST_CARD"}
+     ]},
     {"cardId": "PREMATURE_BURIAL", "kind": "SPELL", "trigger": "ACTIVATE",
      "steps": [
        {"op": "SK_REQUIRE", "lp_min": 800, "cost": true},
@@ -1071,6 +1081,9 @@
     {"cardId": "REASONING", "kind": "SPELL", "trigger": "ACTIVATE", "steps": [{"op": "SK_DECLARE_LEVEL", "who": "OPP"}, {"op": "SK_EXCAVATE_UNTIL", "filter": {"card_kind": "MONSTER", "normal_summonable": true}, "dest": "SUMMON_UNLESS_DECLARED"}]},
     {"cardId": "VAMPIRE_BABY", "trigger": "ON_BATTLE_DESTROYS", "show_text": false, "steps": [{"op": "SK_NOTE_BATTLE_KILL"}]},
     {"cardId": "VAMPIRE_BABY", "trigger": "ON_END_OF_BATTLE_PHASE", "optional": true, "steps": [{"op": "SK_SPECIAL_SUMMON", "from": "GRAVEYARD", "from_who": "OPP", "remembered": true}]},
+    {"cardId": "LIGHTSWORN_BARRIER", "kind": "TRAP", "trigger": "TRAP_ON_ATTACK", "stays_on_field": true,
+     "event_filter": {"card_kind": "MONSTER", "name_contains": "Lightsworn"},
+     "steps": [{"op": "SK_MILL", "who": "SELF", "count": 2}, {"op": "SK_NEGATE_ATTACK"}]},
     {"cardId": "MIRROR_WALL", "kind": "TRAP", "trigger": "TRAP_ON_ATTACK", "stays_on_field": true, "steps": [{"op": "SK_ATK_SCALE", "target": "ATTACKER", "factor": "HALF"}]},
     {"cardId": "LIMITER_REMOVAL", "kind": "SPELL", "trigger": "ACTIVATE", "steps": [{"op": "SK_ATK_SCALE", "who": "SELF", "count": "ALL", "factor": "DOUBLE", "filter": {"card_kind": "MONSTER", "type": "MACHINE", "face_up_only": true}}, {"op": "SK_DESTROY_AT_END_PHASE", "who": "SELF", "filter": {"card_kind": "MONSTER", "type": "MACHINE", "face_up_only": true}}]},
     {"cardId": "GRAVITY_BIND", "trigger": "RULE", "rules": ["CANNOT_ATTACK"], "grant": {"who": "BOTH", "filter": {"card_kind": "MONSTER", "level_min": 4}}},
@@ -1841,6 +1854,7 @@
     {"cardId": "EVIL_HERO_INFERNAL_SNIPER", "trigger": "RULE", "rules": ["CANNOT_BE_DESTROYED_BY_SPELLS"]},
     {"cardId": "EVIL_HERO_INFERNAL_SNIPER", "trigger": "ON_STANDBY", "while": {"self_position": "DEFENSE"}, "steps": [{"op": "SK_CHANGE_LP", "who": "OPP", "amount": -1000}]},
     {"cardId": "MOLTEN_ZOMBIE", "trigger": "ON_SUMMON", "summon_mode": "SPECIAL", "summon_from": "GRAVEYARD", "steps": [{"op": "SK_DRAW", "who": "SELF", "count": 1}]},
+    {"cardId": "DESTINY_HERO_DISK_COMMANDER", "trigger": "ON_SUMMON", "summon_mode": "SPECIAL", "summon_from": "GRAVEYARD", "optional": true, "once_per_duel": true, "steps": [{"op": "SK_DRAW", "who": "SELF", "count": 2}]},
     {"cardId": "PRECIOUS_CARDS_FROM_BEYOND", "kind": "SPELL", "trigger": "ACTIVATE", "stays_on_field": true, "steps": []},
     {"cardId": "PRECIOUS_CARDS_FROM_BEYOND", "kind": "SPELL", "trigger": "ON_MY_SUMMON", "summon_mode": "TRIBUTE", "tributes_min": 2, "stays_on_field": true, "steps": [{"op": "SK_DRAW", "who": "SELF", "count": 2}]},
     {"cardId": "MAN_THRO_TRO", "trigger": "IGNITION", "opt": false, "steps": [{"op": "SK_TRIBUTE", "count": 1, "pick": true, "filter": {"card_kind": "MONSTER", "color": "NORMAL", "exclude_token": true}}, {"op": "SK_CHANGE_LP", "who": "OPP", "amount": -800}]},

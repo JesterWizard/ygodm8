@@ -175,7 +175,7 @@ class GeneratedTableTests(unittest.TestCase):
             "RING_OF_DESTRUCTION": "EffectCond_SkelTrapOppTurnStart",
             "SPHINX_TELEIA": "EffectCond_SkelBattleDestroys",
             "THESTALOS_THE_FIRESTORM_MONARCH": "EffectCond_SkelSelfSummoned",
-            "MAGICIANS_CIRCLE": "EffectCond_SkeletonGate",
+            "MAGICIANS_CIRCLE": "EffectCond_SkelTrapAttack",  # INF20: every TRAP_ON_ATTACK row takes the attack guard
         }
         for card, condition in expected.items():
             block = self.registry[self.registry.index(f"    {card},"):]

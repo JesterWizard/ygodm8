@@ -323,6 +323,9 @@ enum EffectLastStat {
 /* INF17 a2 of SK_CHANGE_LP LAST_CARD with stat ATK ("final": true, Ace of Sword): the LAST CARD's FINAL ATK (finalAtk, noted by SK_SELECT or a
  * tribute) instead of its base ATK. 0x08 is free in the LAST_CARD a2 (0x40 and 0x80 are the cost and prior flags). */
 #define EFFECT_LAST_FINAL_ATK 0x08
+/* INF20 a2 of SK_CHANGE_LP LAST_CARD ("stat": "MAX_ATK_DEF", Evil HERO Inferno Wing): the higher of the LAST CARD's printed ATK and DEF
+ * (card data: the Graveyard holds no field stats). 0x04 is free in the LAST_CARD a2 (the stat is ATK when this is set). */
+#define EFFECT_LAST_MAX_ATK_DEF 0x04
 
 /* a1 of SK_CHANGE_LP ("amount": {"from": "ATTACKER", "stat": "ATK", "sign": -1 | 1}, TRAP_ON_ATTACK only): amount = s0 (sign) *
  * the attacker's current final ATK (Duel_GetZoneFinalAtk), read when the step runs (AttackerZone). No attacker, or a zero
@@ -741,8 +744,14 @@ u8 EffectSkeleton_RecordDelayedDestroyZone(const struct DuelCard *zone);
 #define EFFECT_BIND_UNTIL_TARGET_LEAVES 0x10
 /* B1 SK_BIND a2 ("target": "PICKED"): the target is the zone the run's earlier SK_STAT_DELTA pick chose (run->picked). */
 #define EFFECT_BIND_PICKED 0x20
+/* INF20 SK_BIND a2 ("target": "LAST_CARD", "binder": false): the LAST CARD monster gets the rules as a monster lock with no binder card
+ * (Instant Fusion: it cannot attack this turn). The lock is in gEffectMonsterLocks and ends at the turn boundary. A Spell that
+ * leaves the field can bind this way, which a backrow binder cannot (EffectBind_Record). */
+#define EFFECT_BIND_NO_BINDER 0x40
 /* turnsLeft of a monster lock that ends only when its target leaves (EFFECT_BIND_UNTIL_TARGET_LEAVES); End Phases do not count it. */
 #define EFFECT_MONSTER_LOCK_UNTIL_LEFT 0xFF
+/* turnsLeft of a monster lock that ends at the next turn boundary (EFFECT_BIND_NO_BINDER, INF20): cleared by EffectBind_OnTurnBoundary. */
+#define EFFECT_MONSTER_LOCK_UNTIL_TURN_END 0xFE
 /* PG25 a1 bit of SK_TRIBUTE ("deck_level_rel" on its filter, Insect Imitation): the tributed monster is LAST CARD, so the Special
  * Summon after it can read its Level. Set by the generator only; 0x40 is clear of EFFECT_STEP_PICK (0x80) for a1. */
 #define EFFECT_TRIBUTE_NOTE_LAST 0x40
@@ -897,6 +906,8 @@ u8 EffectCond_SkelMySummon(struct EffectCtx *ctx);
  * event_filter (none for a direct attack, which then never matches), then the target gate. ON_ATTACKED: this card is the
  * event's defender, and the event's timing (before the battle or after damage) is the row's. */
 u8 EffectCond_SkelAttackDeclared(struct EffectCtx *ctx);
+/* INF20: TRAP_ON_ATTACK guard (the attacked monster matches an event_filter, when the entry has one). */
+u8 EffectCond_SkelTrapAttack(struct EffectCtx *ctx);
 u8 EffectCond_SkelAttacked(struct EffectCtx *ctx);
 /* ON_FLIP (monsters): the event names this card (a Set turned face-up), then the target gate. */
 u8 EffectCond_SkelSelfFlipped(struct EffectCtx *ctx);

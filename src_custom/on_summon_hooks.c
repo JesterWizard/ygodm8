@@ -13,7 +13,6 @@ void TryQuintetMagicianOnMonsterPlacement(struct DuelCard *zone);
 void TryEvilHeroToxicBubbleOnMonsterPlacement(struct DuelCard *zone);
 void TryDivinerOfTheHeraldOnMonsterPlacement(struct DuelCard *zone);
 void TryDestinyHeroDystopiaOnMonsterPlacement(struct DuelCard *zone);
-void TryDestinyHeroDiskCommanderOnMonsterPlacement(struct DuelCard *zone);
 
 /* BATCH8 — Round 17 on-summon wires (append-only; unique Try* names). */
 void TryElderEntityNordenOnMonsterPlacement(struct DuelCard *zone, enum DuelSummonMode mode);
@@ -52,7 +51,6 @@ void TryOnSummonPlacementHooks(struct DuelCard *zone, enum DuelSummonMode mode)
   TryEvilHeroToxicBubbleOnMonsterPlacement(zone);
   TryDivinerOfTheHeraldOnMonsterPlacement(zone);
   TryDestinyHeroDystopiaOnMonsterPlacement(zone);
-  TryDestinyHeroDiskCommanderOnMonsterPlacement(zone);
 
   /* BATCH8 */
   TryElderEntityNordenOnMonsterPlacement(zone, mode);

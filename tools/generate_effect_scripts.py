@@ -303,7 +303,9 @@ LP_HALF_C = "EFFECT_LP_HALF"
 LP_LAST_CARD_AMOUNT_KEYS = frozenset({"from", "stat", "sign", "div", "mul", "final"})
 LP_LAST_CARD_C = "EFFECT_LP_LAST_CARD"
 LAST_CARD_STAT = {"ATK": "EFFECT_LAST_ATK", "DEF": "EFFECT_LAST_DEF", "LEVEL": "EFFECT_LAST_LEVEL",
-                  "CHOOSE_ATK_DEF": "EFFECT_LAST_CHOOSE_ATK_DEF"}
+                  "CHOOSE_ATK_DEF": "EFFECT_LAST_CHOOSE_ATK_DEF",
+                  # INF20 (Evil HERO Inferno Wing): the higher of printed ATK and DEF (a flag, see EFFECT_LAST_MAX_ATK_DEF).
+                  "MAX_ATK_DEF": "EFFECT_LAST_MAX_ATK_DEF"}
 LAST_CARD_DIV_2 = "EFFECT_LAST_DIV_2"
 LAST_CARD_MUL_MAX = 1000
 
@@ -858,7 +860,7 @@ TRIGGER_SPECS = {
     # A Trap that an opponent's monster's attack declaration opens (the attack window in
     # IsTrapTriggered, trap_effect_hooks.c). One ACTIVATE row of kind TRAP, flagged EFFECT_FLAG_WINDOW_ATTACK.
     "TRAP_ON_ATTACK": TriggerSpec("TRAP", None, (("ACTIVATE", "ACTIVATE"),),
-                                  "EffectCond_SkeletonGate", False),
+                                  "EffectCond_SkelTrapAttack", False),
     # Trap events (TRAP_EVENT_TRIGGERS): a trap copy of the owner in the backrow of the duelist the event names. The
     # guards (effect_skeleton_triggers.c) count only. A Set copy resolves and leaves the field, unless stays_on_field.
     "TRAP_ON_OPP_TURN_START": TriggerSpec("TRAP", None, (("TRIGGER", "ON_TURN_STANDBY"),),
@@ -946,7 +948,7 @@ DROP_OFF_NORMAL_DRAW_CONDITION = "EffectCond_SkelTrapOppNormalDraw"
 COPY_VALUES = {"SET": "EFFECT_FLAG_SET_COPY_ONLY", "FACE_UP": "EFFECT_FLAG_FACE_UP_COPY_ONLY"}
 # Trigger rows that take "event_filter": the card the event names must match it (the script's eventFilter).
 EVENT_FILTER_TRIGGERS = frozenset({"TRAP_ON_CARD_SENT_TO_GY", "ON_ATTACK_DECLARED", "ON_ANY_SPELL", "TRAP_ON_OPP_SPELL",
-                                   "ON_ANY_SENT_TO_GY"})
+                                   "ON_ANY_SENT_TO_GY", "TRAP_ON_ATTACK"})
 # "target": "ATTACKER" is read from the attack window (TRAP_ON_ATTACK) or from the battle-damage event that names the
 # monster (TRAP_ON_DIRECT_DAMAGE_TAKEN). SK_NEGATE is for an activation: an opponent's Spell (ON_OPP_ACTIVATE, TRAP_ON_OPP_SPELL).
 ATTACKER_TRIGGERS = frozenset({"TRAP_ON_ATTACK", "TRAP_ON_DIRECT_DAMAGE_TAKEN"})
@@ -1907,13 +1909,20 @@ LAST_CARD_TARGET = "LAST_CARD"
 
 
 def _bind_last_card_args(step: dict, card_id: str, filters: FilterTable) -> tuple[str, str, str, str, str]:
+    """binder true (the default): a backrow binder (a continuous Spell, or a Spell that resolves) binds the monster until the End of
+    the turn. binder false (INF20, Instant Fusion): no binder card; a monster lock until the turn boundary (EFFECT_BIND_NO_BINDER)."""
     where = f"scripts ({card_id}) SK_BIND"
-    unknown = set(step) - {"op", "target", "rules", "until"}
+    unknown = set(step) - {"op", "target", "rules", "until", "binder"}
     if unknown:
-        raise SystemExit(f"{where}: unknown keys {sorted(unknown)} (with target {LAST_CARD_TARGET} only rules and until)")
+        raise SystemExit(f"{where}: unknown keys {sorted(unknown)} (with target {LAST_CARD_TARGET} only rules, until and binder)")
     if step.get("until") != "END_OF_TURN":
         raise SystemExit(f"{where}: with target {LAST_CARD_TARGET} until must be END_OF_TURN, got {step.get('until')!r}")
+    binder = step.get("binder", True)
+    if not isinstance(binder, bool):
+        raise SystemExit(f"{where}: binder must be true or false")
     s0 = _bind_rules_s0(step, card_id, filters, where)
+    if not binder:
+        return "EFFECT_WHO_SELF", "0", "EFFECT_BIND_LAST_CARD | EFFECT_BIND_UNTIL_END_OF_TURN | EFFECT_BIND_NO_BINDER", s0, "0"
     return "EFFECT_WHO_SELF", "0", "EFFECT_BIND_LAST_CARD | EFFECT_BIND_UNTIL_END_OF_TURN", s0, "0"
 
 
@@ -2404,6 +2413,8 @@ def _last_card_amount(amount: dict, where: str) -> tuple[str, str]:
     # PG26 (Mystik Wok): CHOOSE_ATK_DEF is the tributed monster's final ATK or DEF, the player's choice. It takes no sign, div or mul.
     if stat == "CHOOSE_ATK_DEF" and (sign != 1 or "div" in amount or "mul" in amount):
         raise SystemExit(f"{where}: CHOOSE_ATK_DEF takes sign 1 with no div or mul")
+    if stat == "MAX_ATK_DEF" and "final" in amount:
+        raise SystemExit(f"{where}: MAX_ATK_DEF takes no final")
     a2 = [LAST_CARD_STAT[stat]]
     if div == 2:
         a2.append(LAST_CARD_DIV_2)
@@ -4803,12 +4814,12 @@ def _expand_trigger_entry(s: dict, where: str) -> dict:
     if "optional" in s:
         _check_optional_row(s, trigger, where)
     _check_attack_window_keys(s, trigger, where)
-    # PG31 (Exchange of the Spirit): "once_per_duel" true on an ACTIVATE row: the controller runs it once per Duel
-    # (EFFECT_FLAG_ONCE_PER_DUEL, effect_once_per_duel.c). Only the ACTIVATE row (one activation, not a trigger).
+    # PG31 (Exchange of the Spirit), INF20 (Destiny HERO - Disk Commander): "once_per_duel" true on any entry: the
+    # controller runs it once per Duel (EFFECT_FLAG_ONCE_PER_DUEL, effect_once_per_duel.c). The mark is per script entry
+    # and per fixed duelist (EffectOptKey), so two entries never block each other.
     if "once_per_duel" in s:
-        if s["once_per_duel"] is not True or trigger != "ACTIVATE":
-            raise SystemExit(f"{where}: once_per_duel must be true, and only on an ACTIVATE entry (got "
-                             f"{s['once_per_duel']!r} on {trigger})")
+        if s["once_per_duel"] is not True:
+            raise SystemExit(f"{where}: once_per_duel must be true (got {s['once_per_duel']!r} on {trigger})")
     if TURN_KEY in s:
         # PG21: "turn": "BOTH" (Ectoplasmer) fires the End Phase row on either side: the owner is a face-up Spell or Trap on
         # either backrow (the row's own card stays on the field, from its ACTIVATE entry).
@@ -5003,6 +5014,13 @@ def _expand_trigger_entry(s: dict, where: str) -> dict:
         binds = [st for st in steps if st.get("op") == "SK_BIND"]
         event_binds = [st for st in binds if EVENT_TARGET in st.values()]
         picked_binds = [st for st in binds if st.get("target") == PICKED_TARGET]
+        # INF20 (Instant Fusion): "binder": false is a monster lock on the LAST CARD; it needs an ACTIVATE SPELL that leaves the field.
+        for st in binds:
+            if st.get("binder") is False:
+                if st.get("target") != LAST_CARD_TARGET or len(binds) != 1:
+                    raise SystemExit(f"{where}: binder false is only for one SK_BIND with target {LAST_CARD_TARGET}")
+                if trigger != "ACTIVATE" or kind != "SPELL" or s.get("stays_on_field", False):
+                    raise SystemExit(f"{where}: binder false needs an ACTIVATE SPELL without stays_on_field (no binder card)")
         if event_binds and len(event_binds) != len(binds):
             raise SystemExit(f"{where}: an SK_BIND with target {EVENT_TARGET} cannot share an entry with a binder bind")
         if picked_binds:
@@ -9981,7 +9999,7 @@ PG25_REJECTS = [
     (_pg25_entry(steps=[{"op": "SK_SPECIAL_SUMMON", "from": "HAND", "count": 1, "filter": {"card_kind": "MONSTER"}},
                         {"op": "SK_BIND", "target": "LAST_CARD", "rules": ["CANNOT_ATTACK"], "until": "END_OF_TURN",
                          "who": "SELF"}]),
-     "with target LAST_CARD only rules and until"),
+     "with target LAST_CARD only rules, until and binder"),
 ]
 
 
@@ -10285,8 +10303,8 @@ PG31_RENDER_SAMPLES = [
      "{ EFFECT_SCRIPT_SK_DRAW, EFFECT_WHO_SELF, 0, 1, 0, 0 },"),
 ]
 PG31_REJECTS = [
-    (_pg25_entry(cardId="SOLEMN_JUDGMENT", kind="TRAP", trigger="TRAP_ON_OPP_SPELL", once_per_duel=True,
-                 steps=[{"op": "SK_NEGATE"}]), "once_per_duel must be true, and only on an ACTIVATE entry"),
+    (_pg25_entry(cardId="SOLEMN_JUDGMENT", kind="TRAP", trigger="TRAP_ON_OPP_SPELL", once_per_duel="yes",
+                 steps=[{"op": "SK_NEGATE"}]), "once_per_duel must be true"),
     (_pg25_entry(cardId="EXCHANGE_OF_THE_SPIRIT", kind="TRAP", trigger="ACTIVATE", once_per_duel=True,
                  steps=[{"op": "SK_SWAP_DECK_GRAVEYARD", "who": "OPP"}]), "who must be BOTH"),
     (_pg25_entry(cardId="SOLEMN_JUDGMENT", kind="TRAP", trigger="TRAP_ON_OPP_SPELL",

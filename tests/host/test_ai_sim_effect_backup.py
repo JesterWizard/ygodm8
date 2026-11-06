@@ -30,7 +30,9 @@ EXPECTED_TABLES = [
     ("gEffectOptUsedCount", "AI_SIM_SIZE_OPT_USED_COUNT", "gEffectOptUsedCount"),
     ("gDynamicEquipLinks", "AI_SIM_SIZE_DYNAMIC_EQUIP_LINKS", "gDynamicEquipLinks"),
     ("gRemovedFromPlay", "AI_SIM_SIZE_REMOVED_FROM_PLAY", "gRemovedFromPlay"),
-    ("gEffectOncePerDuelUsed", "AI_SIM_SIZE_ONCE_PER_DUEL", "gEffectOncePerDuelUsed"),
+    ("gEffectOncePerDuelKeys", "AI_SIM_SIZE_ONCE_PER_DUEL_KEYS", "gEffectOncePerDuelKeys"),
+    ("gEffectOncePerDuelMask", "AI_SIM_SIZE_ONCE_PER_DUEL_MASK", "gEffectOncePerDuelMask"),
+    ("gEffectOncePerDuelCount", "AI_SIM_SIZE_ONCE_PER_DUEL_COUNT", "gEffectOncePerDuelCount"),
     ("gTourOfDoomPendingBlockFixed", "AI_SIM_SIZE_TOUR_OF_DOOM_PENDING", "gTourOfDoomPendingBlockFixed"),
     ("gGladiatorBeastBattlePhaseActive", "AI_SIM_SIZE_GLADIATOR_BATTLE", "gGladiatorBeastBattlePhaseActive"),
     ("gDrawhandStandbyPending", "AI_SIM_SIZE_DRAWHAND_PENDING", "gDrawhandStandbyPending"),
@@ -131,7 +133,6 @@ EXPECTED_TABLES = [
     ("gInfectedMailDirectAttackTarget", "AI_SIM_SIZE_INFECTED_MAIL_DIRECT_ATTACK_TARGET", "gInfectedMailDirectAttackTarget"),
     ("gInfectedMailDirectAttackTargetId", "AI_SIM_SIZE_INFECTED_MAIL_DIRECT_ATTACK_TARGET_ID", "gInfectedMailDirectAttackTargetId"),
     ("gInstantContactStampedCardIds", "AI_SIM_SIZE_INSTANT_CONTACT_STAMPED_CARD_IDS", "gInstantContactStampedCardIds"),
-    ("gInstantFusionStampedCardIds", "AI_SIM_SIZE_INSTANT_FUSION_STAMPED_CARD_IDS", "gInstantFusionStampedCardIds"),
     ("gLevelTuningTarget", "AI_SIM_SIZE_LEVEL_TUNING_TARGET", "gLevelTuningTarget"),
     ("gLevelTuningTargetId", "AI_SIM_SIZE_LEVEL_TUNING_TARGET_ID", "gLevelTuningTargetId"),
     ("gLightBarrierNegated", "AI_SIM_SIZE_LIGHT_BARRIER_NEGATED", "gLightBarrierNegated"),
@@ -193,6 +194,9 @@ EXPECTED_TABLES = [
     # B3: the Xyz Material tables (SK_DETACH_MATERIAL, Thunder End Dragon's cost), u8[2][5] then u16[2][5][5].
     ("gXyzOverlayCount", "AI_SIM_SIZE_XYZ_OVERLAY_COUNT", "gXyzOverlayCount"),
     ("gXyzOverlayIds", "AI_SIM_SIZE_XYZ_OVERLAY_IDS", "gXyzOverlayIds"),
+    ("gEffectAttackTargetId", "AI_SIM_SIZE_ATTACK_TARGET_ID", "gEffectAttackTargetId"),  # INF20 (Lightsworn Barrier)
+    ("gEffectAttackTargetRow", "AI_SIM_SIZE_ATTACK_TARGET_ROW", "gEffectAttackTargetRow"),
+    ("gEffectAttackTargetCol", "AI_SIM_SIZE_ATTACK_TARGET_COL", "gEffectAttackTargetCol"),
 ]
 
 CALL_RE = re.compile(r"b = AiSimEffectBackup(Out|In)\(b, (&?\w+), (\w+)\);")
@@ -278,7 +282,7 @@ class AiSimEffectBackupTests(unittest.TestCase):
 
     def test_buffer_size_is_sum_of_table_sizes(self):
         total = sum(self.ram_sizes[ram_name] for _, _, ram_name in EXPECTED_TABLES)
-        self.assertEqual(total, 1618)  # INF3: 1618 (gVipersStamp* removed, 4 bytes). B3: 0x652 (gXyzOverlayCount, 0x0A bytes, and gXyzOverlayIds, 0x64 bytes, are added). B2: 0x5E8 (gEffectOppEndAtkDelta and gEffectOppEndDefDelta, 0x14 bytes each, are added). B1: 0x5C0 (gForbiddenLanceSpellTrapImmunity, 0x14 bytes, is removed; gEffectAttackLock, 0x4 bytes, is added). PG44: 0x5D0 (PG42 was 0x5D0 = 1480: gPandemoniumSearchMaxLevel, 2 bytes, is removed). PG42: 0x5C8 (PG40 was 0x5B6 = 1462; PG42 adds gEffectDrawWatch, 0x12 bytes)
+        self.assertEqual(total, 1606)  # INF20: 1606 (gEffectOncePerDuelUsed, 1 byte, replaced by the 0x19-byte keyed table). INF3: 1618 (gVipersStamp* removed, 4 bytes). B3: 0x646 (gXyzOverlayCount, 0x0A bytes, and gXyzOverlayIds, 0x64 bytes, are added). B2: 0x5E8 (gEffectOppEndAtkDelta and gEffectOppEndDefDelta, 0x14 bytes each, are added). B1: 0x5C0 (gForbiddenLanceSpellTrapImmunity, 0x14 bytes, is removed; gEffectAttackLock, 0x4 bytes, is added). PG44: 0x5D0 (PG42 was 0x5D0 = 1480: gPandemoniumSearchMaxLevel, 2 bytes, is removed). PG42: 0x5C8 (PG40 was 0x5B6 = 1462; PG42 adds gEffectDrawWatch, 0x12 bytes)
         self.assertEqual(self.header_sizes["AI_SIM_EFFECT_BACKUP_BYTES"], total)
         self.assertEqual(self.ram_consts["AI_SIM_EFFECT_BACKUP_BYTES"], total)
         self.assertEqual(self.ram_sizes["gAiSimEffectBackup"], total)

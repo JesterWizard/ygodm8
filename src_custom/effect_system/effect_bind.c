@@ -151,7 +151,7 @@ u8 EffectBind_RecordMonsterLock(struct DuelCard *target, u64 rules, u8 flags)
   u8 duelist;
   struct EffectMonsterLock *slot;
 
-  if (!(flags & (EFFECT_BIND_UNTIL_OPP_NEXT_2_TURNS | EFFECT_BIND_UNTIL_TARGET_LEAVES)))
+  if (!(flags & (EFFECT_BIND_UNTIL_OPP_NEXT_2_TURNS | EFFECT_BIND_UNTIL_TARGET_LEAVES | EFFECT_BIND_UNTIL_END_OF_TURN)))
     return FALSE;
   if (target == NULL || target->id == CARD_NONE || rules == 0)
     return FALSE;
@@ -165,6 +165,8 @@ u8 EffectBind_RecordMonsterLock(struct DuelCard *target, u64 rules, u8 flags)
   /* B1 TARGET_LEAVES: no turn count; the End Phase skips the sentinel and the lock ends when the target leaves (ClearZone). */
   if (flags & EFFECT_BIND_UNTIL_TARGET_LEAVES)
     slot->turnsLeft = EFFECT_MONSTER_LOCK_UNTIL_LEFT;
+  else if (flags & EFFECT_BIND_UNTIL_END_OF_TURN)
+    slot->turnsLeft = EFFECT_MONSTER_LOCK_UNTIL_TURN_END;
   else
     slot->turnsLeft = WhoseTurn() == duelist ? 3 : 2;
   return TRUE;
@@ -279,6 +281,14 @@ void EffectBind_OnTurnBoundary(void)
     for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
       if (gEffectBindings[slotRow][col].flags & EFFECT_BIND_UNTIL_END_OF_TURN)
         ClearSlot(slotRow, col);
+    }
+  }
+
+  /* INF20: the no-binder locks (EFFECT_MONSTER_LOCK_UNTIL_TURN_END) end at any turn boundary. */
+  for (slotRow = 0; slotRow < 2; slotRow++) {
+    for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
+      if (gEffectMonsterLocks[slotRow][col].turnsLeft == EFFECT_MONSTER_LOCK_UNTIL_TURN_END)
+        ClearMonsterLock(slotRow, col);
     }
   }
 

@@ -755,3 +755,22 @@ extern const struct TimedDuelLayout sScreenshotLayout_INF19BubbleHandYes;
 extern const struct TimedDuelLayout sScreenshotLayout_INF19BubbleHandCtl;
 extern const struct TimedDuelLayout sScreenshotLayout_INF19BubbleOtherCtl;
 /* INF19 END */
+
+/* INF20 BEGIN (layouts 620+) */
+extern const struct TimedDuelLayout sScreenshotLayout_INF20DiskYes;
+extern const struct TimedDuelLayout sScreenshotLayout_INF20DiskCtl;
+extern const struct TimedDuelLayout sScreenshotLayout_INF20DiskTwiceA;
+extern const struct TimedDuelLayout sScreenshotLayout_INF20DiskExYes;
+extern const struct TimedDuelLayout sScreenshotLayout_INF20DiskExCtl;
+extern const struct TimedDuelLayout sScreenshotLayout_INF20IFYes;
+extern const struct TimedDuelLayout sScreenshotLayout_INF20IFLp999;
+extern const struct TimedDuelLayout sScreenshotLayout_INF20IFLp500;
+extern const struct TimedDuelLayout sScreenshotLayout_INF20IFAtkCtl;
+extern const struct TimedDuelLayout sScreenshotLayout_INF20LbYes;
+extern const struct TimedDuelLayout sScreenshotLayout_INF20LbNonLs;
+extern const struct TimedDuelLayout sScreenshotLayout_INF20LbCtl;
+extern const struct TimedDuelLayout sScreenshotLayout_INF20WingPierceYes;
+extern const struct TimedDuelLayout sScreenshotLayout_INF20WingPierceCtl;
+extern const struct TimedDuelLayout sScreenshotLayout_INF20WingBurnYes;
+extern const struct TimedDuelLayout sScreenshotLayout_INF20WingBurnCtl;
+/* INF20 END */

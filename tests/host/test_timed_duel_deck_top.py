@@ -158,6 +158,8 @@ class TestLayouts(unittest.TestCase):
             "PG37ArmedEndPhaseControl",
             "PG37HorusEndPhaseYes",
             "PG37HorusEndPhaseControl",
+            # INF20: Disk Commander (620 to 623) set the player Deck top (Dark Magician, Kuriboh, Blue-Eyes for the draw or the Exchange).
+            "INF20DiskYes", "INF20DiskCtl", "INF20DiskTwiceA", "INF20DiskExYes",
             # PG38: the Chaos Emperor lock layouts set a Graveyard card and a Deck top (Destiny HERO - Malicious); the Gilasaurus
             # layouts set the opponent's Graveyard or the AI's hand. Only the Deck tops are listed here.
             "PG38CedWipeYes",

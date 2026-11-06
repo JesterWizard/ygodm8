@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `683` effects
+- `680` effects
 
 ## Tally
 
@@ -152,7 +152,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Destiny Hero Decider` | `src_custom/activated_effects/destiny_hero_decider.c` |
 | `activated_effects` | `Destiny Hero Denier` | `src_custom/activated_effects/destiny_hero_denier.c` |
 | `activated_effects` | `Destiny Hero Diamond Dude` | `src_custom/activated_effects/destiny_hero_diamond_dude.c` |
-| `activated_effects` | `Destiny Hero Disk Commander` | `src_custom/activated_effects/destiny_hero_disk_commander.c` |
 | `permanent_effects` | `Destiny Hero Dogma` | `src_custom/permanent_effects/destiny_hero_dogma.c` |
 | `activated_effects` | `Destiny Hero Dreamer` | `src_custom/activated_effects/destiny_hero_dreamer.c` |
 | `activated_effects` | `Destiny Hero Dusktopia` | `src_custom/activated_effects/destiny_hero_dusktopia.c` |
@@ -178,7 +177,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Guardian Dreadscythe` | `src_custom/activated_effects/guardian_dreadscythe.c` |
 | `spell_effects` | `Harpie Lady Phoenix Formation` | `src_custom/spell_effects/harpie_lady_phoenix_formation.c` |
 | `spell_effects` | `Hero Flash` | `src_custom/spell_effects/hero_flash.c` |
-| `spell_effects` | `Instant Fusion` | `src_custom/spell_effects/instant_fusion.c` |
 | `activated_effects` | `Holactie The Creator Of Light` | `src_custom/activated_effects/holactie_the_creator_of_light.c` |
 | `permanent_effects` | `Light And Darkness Dragon` | `src_custom/permanent_effects/light_and_darkness_dragon.c` |
 | `activated_effects` | `Lord Of The Red` | `src_custom/activated_effects/lord_of_the_red.c` |
@@ -288,7 +286,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Evil Hero Infernal Gainer` | `src_custom/activated_effects/evil_hero_infernal_gainer.c` |
 | `permanent_effects` | `Evil Hero Infernal Prodigy` | `src_custom/permanent_effects/evil_hero_infernal_prodigy.c` |
 | `activated_effects` | `Evil Hero Infernal Rider` | `src_custom/activated_effects/evil_hero_infernal_rider.c` |
-| `permanent_effects` | `Evil Hero Inferno Wing` | `src_custom/permanent_effects/evil_hero_inferno_wing.c` |
 | `permanent_effects` | `Evil Hero Inferno Wing Backfire` | `src_custom/permanent_effects/evil_hero_inferno_wing_backfire.c` |
 | `activated_effects` | `Evil Hero Malicious Bane` | `src_custom/activated_effects/evil_hero_malicious_bane.c` |
 | `permanent_effects` | `Evil Hero Malicious Fiend` | `src_custom/permanent_effects/evil_hero_malicious_fiend.c` |

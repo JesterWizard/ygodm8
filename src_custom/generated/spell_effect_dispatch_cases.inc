@@ -278,9 +278,6 @@
     case INSTANT_CONTACT:
       EffectINSTANT_CONTACT();
       return;
-    case INSTANT_FUSION:
-      EffectINSTANT_FUSION();
-      return;
     case INSTANT_NEO_SPACE:
       EffectINSTANT_NEO_SPACE();
       return;

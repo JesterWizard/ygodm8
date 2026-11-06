@@ -1225,6 +1225,50 @@
       "deviation": "(1) The draw is a Summon trigger, so it fires after any Summon of Bubbleman (Normal, Tribute, Special) when the conditions hold, as the text says. (2) The hand Special Summon is HAND_IGNITION: with Bubbleman alone in hand, A on it Special Summons it (the Normal Summon choice is not offered), as for the other HAND_IGNITION cards (Ancient Gear, INF18). (3) Neither the hand Special Summon nor the Summon draw is player-only: the legacy had neither, and the text does not restrict them, so the AI may now use both. (4) The 'to activate and to resolve' clause: the SK_REQUIRE steps are script steps (RequireHolds runs when the script resolves), so the requirement is checked again at resolve; not separately tested (the layouts test the activation). (5) The field Spell is not one of 'the cards you control' (it is not in a monster or Spell/Trap zone of the row).",
       "proof": "Layouts 617 to 619 (inf19_21 to inf19_23): 617 Bubbleman alone in hand is Special Summoned to row 2 col 0 and the optional draw adds 2 cards to the hand (hand: 2 cards); 618 control with Kuriboh also in hand: no Special Summon (Bubbleman and Kuriboh stay in hand); 619 control with Kuriboh face-up on the field: Bubbleman is Special Summoned (the hand is alone) but no draw (the hand stays empty; no other own card is allowed).",
       "batch": "INF19"
+    },
+    {
+      "cardId": "DESTINY_HERO_DISK_COMMANDER",
+      "approved_text": "If this card is Special Summoned from the GY: You can draw 2 cards. You can only use this effect of Destiny HERO - Disk Commander once per Duel.",
+      "kept": "ON_SUMMON, summon_mode SPECIAL, summon_from GRAVEYARD, optional (the controller decides), once_per_duel (per entry and per fixed duelist), SK_DRAW SELF 2.",
+      "dropped": [
+        "The legacy stand-in: the once-per-turn EffectOpt mark and the any-placement trigger (activated_effects/destiny_hero_disk_commander.c, TryDestinyHeroDiskCommanderOnMonsterPlacement). The per-turn mark is replaced by the once-per-Duel mark, as the text says."
+      ],
+      "deviation": "(1) The once per Duel is a per-entry mark (EffectOncePerDuel, keyed like OPT), not a shared bit: Exchange of the Spirit has its own mark. (2) The text clause 'Cannot be Special Summoned from the GY the turn this card was sent to the GY' is not built (neither the legacy nor the row checks it); see the INF20 section, unsure items.",
+      "proof": "Layouts 620 to 624 (inf20_1 to inf20_5): 620 Premature Burial (800 LP) Special Summons Disk Commander from the GY and draws 2 (mark count 1, key 0x8203); 621 control with Kuriboh in the GY: Kuriboh summoned, no draw; 622 turn 2 draw 2, Disk Commander destroyed by attacking Kuriboh, turn 4 Premature Burial again: summoned with no draw (count and mask unchanged); 623 Exchange of the Spirit after the Disk Commander use: LP 6200, both Graveyards swapped (the Exchange key 0x8233 has its own mark); 624 control Exchange without the Disk Commander: LP 7000, both Graveyards swapped.",
+      "batch": "INF20"
+    },
+    {
+      "cardId": "INSTANT_FUSION",
+      "approved_text": "Pay 1000 LP; Special Summon 1 Level 5 or lower Fusion Monster from your Extra Deck, but it cannot attack, also it is destroyed during the End Phase. (This is treated as a Fusion Summon.) You can only activate 1 Instant Fusion per turn.",
+      "kept": "ACTIVATE SPELL, opt. Cost: SK_REQUIRE lp_min 1000 and SK_CHANGE_LP -1000 (both cost: a player with 999 LP cannot activate it). SK_SPECIAL_SUMMON from EXTRA_DECK (count 1, filter FUSION, level_max 5, face-up Attack). SK_BIND LAST_CARD (binder false, CANNOT_ATTACK, until the turn boundary). SK_DESTROY_AT_END_PHASE LAST_CARD.",
+      "dropped": [
+        "The 'treated as a Fusion Summon' clause is not built (the legacy did not treat the summon as a Fusion Summon either)."
+      ],
+      "deviation": "(1) The Extra Deck pick is mandatory when more than one Level 5 or lower Fusion qualifies (the skeleton's PlayerPickExtraCard; the legacy's deck menu could be cancelled, which paid the LP and summoned nothing). (2) The lock is a monster lock (EFFECT_BIND_NO_BINDER) rather than a binder bind: a Spell that leaves the field cannot bind (INF7). (3) The Extra Deck is read as the player's active Extra Deck even with enable_extra_deck off (the legacy used the recipe list then).",
+      "proof": "Layouts 625 to 628 (inf20_6 to inf20_9): 625 LP 8000 to 7000, Flame Swordsman Special Summoned to row 2 col 0, the Extra Deck entry removed, the attack refused (AI LP stays 8000) and Flame Swordsman destroyed in the End Phase (Graveyard with Instant Fusion); 626 999 LP refused (Instant Fusion face-up on the backrow, LP 999, Extra Deck unchanged); 627 500 LP refused; 628 control: Flame Swordsman (placed by the layout) attacks the empty AI column: AI LP 8000 to 6200.",
+      "batch": "INF20"
+    },
+    {
+      "cardId": "EVIL_HERO_INFERNO_WING",
+      "approved_text": "Elemental HERO Avian + Elemental HERO Burstinatrix Must be Special Summoned with Dark Fusion and cannot be Special Summoned by other ways. If this card attacks a Defense Position monster, inflict piercing Battle Damage to your opponent. When this card destroys a monster by battle and sends it to the Graveyard: Inflict damage to your opponent equal to either the ATK or DEF (whichever is higher) of the destroyed monster in the Graveyard.",
+      "kept": "RULE PIERCING. ON_BATTLE_DESTROYS: SK_CHANGE_LP OPP, LAST_CARD MAX_ATK_DEF sign -1 (printed ATK and DEF of the destroyed monster, the higher one).",
+      "dropped": [
+        "The Dark Fusion summon restriction is not built (neither the legacy nor the row checks it)."
+      ],
+      "deviation": "The burn reads the printed ATK or DEF (card data), which is what the Graveyard holds. The legacy did the same (MaxAtkOrDef). The GY check is not a separate key: a battle-destroyed monster goes to the Graveyard.",
+      "proof": "Layouts 632 to 635 (inf20_13 to inf20_16): 632 piercing: Inferno Wing (2100) on Giant Soldier of Stone in DEF (2000): AI LP 8000 to 5900 (100 piercing + 2000 burn); 633 control with Flame Swordsman: AI LP 8000 (no piercing, the attacker takes 200); 634 Inferno Wing on Giant Soldier in ATK (1300): AI LP 5200 (800 battle + 2000 burn = the DEF, not the ATK); 635 control with Flame Swordsman: AI LP 7500 (500, no burn).",
+      "batch": "INF20"
+    },
+    {
+      "cardId": "LIGHTSWORN_BARRIER",
+      "approved_text": "When a Lightsworn monster you control is targeted for an attack: You can send the top 2 cards of your Deck to the Graveyard, then target the attacking monster; negate the attack.",
+      "kept": "TRAP_ON_ATTACK, stays_on_field (a continuous Trap), event_filter MONSTER name_contains Lightsworn (the attacked monster), SK_MILL SELF 2, SK_NEGATE_ATTACK.",
+      "dropped": [
+        "The legacy lock of the attacking monsters (LockMonsterCardsInRow) is replaced by the negation the text asks for."
+      ],
+      "deviation": "(1) The Trap is activated through the attack window (the player's choice, the 'You can' of the text), where the legacy mill and lock ran automatically on every attack and for the AI too. (2) The legacy turn-start activation of the Set Trap is not kept (the window activates it). (3) 'Your Deck' is the controller's Deck (the Trap's owner, the defender).",
+      "proof": "Layouts 629 to 631 (inf20_10 to inf20_12): 629 the AI Barrier (Set on its row 0) and Wulf, Lightsworn Beast (AI row 1) attacked by your Summoned Skull: the Barrier window fires, the AI Deck's top 2 (Blue-Eyes White Dragon, Dark Magician) go to its Graveyard, the attack is negated (LP 8000 both, Wulf and Skull stay); 630 the same board with Kuriboh attacked: no window, Kuriboh destroyed, AI LP 5800 (2200 battle damage), no mill; 631 no Barrier: the attack resolves (Summoned Skull, SHADOW-rule loss to Wulf LIGHT: destroyed with no damage, Wulf stays).",
+      "batch": "INF20"
     }
   ]
 }

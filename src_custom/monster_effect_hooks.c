@@ -113,8 +113,6 @@ unsigned char CanActivateDESTINY_HERO_DENIER(void);
 void ActivateDESTINY_HERO_DENIEREffect(void);
 unsigned char CanActivateDESTINY_HERO_DIAMOND_DUDE(void);
 void ActivateDESTINY_HERO_DIAMOND_DUDEEffect(void);
-unsigned char CanActivateDESTINY_HERO_DISK_COMMANDER(void);
-void ActivateDESTINY_HERO_DISK_COMMANDEREffect(void);
 unsigned char CanActivateDESTINY_HERO_DOOM_LORD(void);
 void ActivateDESTINY_HERO_DOOM_LORDEffect(void);
 unsigned char CanActivateDESTINY_HERO_DREADNOUGHT_SERVANT(void);
@@ -841,9 +839,6 @@ unsigned char CanActivateMonsterEffect(void) {
       case MONSTER_EFFECT_DESTINY_HERO_DIAMOND_DUDE:
         canActivate = CanActivateDESTINY_HERO_DIAMOND_DUDE();
         break;
-      case MONSTER_EFFECT_DESTINY_HERO_DISK_COMMANDER:
-        canActivate = CanActivateDESTINY_HERO_DISK_COMMANDER();
-        break;
       case MONSTER_EFFECT_CYBER_VALLEY:
         canActivate = CanActivateCYBER_VALLEY();
         break;
@@ -1114,10 +1109,6 @@ static void ActivateMonsterEffectBody(struct DuelCard *zone)
   }
   if (gMonEffect.id == DESTINY_HERO_DIAMOND_DUDE) {
     ActivateDESTINY_HERO_DIAMOND_DUDEEffect();
-    return;
-  }
-  if (gMonEffect.id == DESTINY_HERO_DISK_COMMANDER) {
-    ActivateDESTINY_HERO_DISK_COMMANDEREffect();
     return;
   }
   if (gMonEffect.id == DESTINY_HERO_DOOM_LORD) {

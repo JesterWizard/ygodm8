@@ -25,7 +25,7 @@
 #include "tyrant_wing.h"
 #include "aroma_gardening.h"
 #include "flavian_colosseum_of_the_gladiator_beasts.h"
-#include "lightsworn_barrier.h"
+#include "effect_attack_target.h"
 #include "effect_cost_rules.h"
 #include "the_dark_door.h"
 #include "harpie_lady_phoenix_formation.h"
@@ -127,6 +127,8 @@ static u8 AiTryActivateTrapOnAttack(struct DuelCard *attacker, struct DuelCard *
     return FALSE;
 
   AiSetAttackOriginFromZone(attacker);
+  /* INF20: the defender of this attack (NULL: a direct attack) for the attack window's event_filter rows. */
+  EffectAttackTarget_SetZone(defender);
   TryActivateEmbodimentOfApophisOnAttack();
   if (TryNegateDeclaredAttackWithCyberBarrierDragon()) {
     PlayMusic(SFX_ATTACK_REBUFFED);
@@ -221,7 +223,6 @@ static void AiAttackDirect(struct DuelCard *attacker) {
   MarkMonsterDeclaredAttackThisTurn(attacker);
   GladiatorBeast_MarkBattlePhaseActive();
   ApplyAromaGardeningAttackDeclare();
-  LightswornBarrier_OnAttackDeclare(attacker, NULL);
   Flavian_OnAttackDeclare();
   TryShowThunderNyanNyanDirectAttackText(attacker->id);
   PerformDirectAttackOrRedirectToEmbodimentOfApophis(AiFixedColForZone(attacker, fixedRow));
@@ -272,7 +273,6 @@ static void AiAttackMonster(struct DuelCard *attacker, struct DuelCard *defender
   MarkMonsterDeclaredAttackThisTurn(attacker);
   GladiatorBeast_MarkBattlePhaseActive();
   ApplyAromaGardeningAttackDeclare();
-  LightswornBarrier_OnAttackDeclare(attacker, defender);
   Flavian_OnAttackDeclare();
 
   if (WhoseTurn() == DUEL_PLAYER) {

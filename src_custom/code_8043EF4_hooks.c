@@ -94,7 +94,7 @@
 #include "aroma_gardening.h"
 #include "field_barrier.h"
 #include "flavian_colosseum_of_the_gladiator_beasts.h"
-#include "lightsworn_barrier.h"
+#include "effect_attack_target.h"
 #include "big_evolution_pill.h"
 #include "chain_summoning.h"
 #include "effect_events.h"
@@ -1442,6 +1442,7 @@ void sub_8044570__Replacement(void)
     gTrapEffectData.originRow = gDuelCursor.currentY;
     gTrapEffectData.originCol = gDuelCursor.currentX;
     gTrapEffectData.originCardId = gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]->id;
+    EffectAttackTarget_SetNone();
     TryActivateEmbodimentOfApophisOnAttack();
     if (TryNegateDeclaredAttackWithCyberBarrierDragon()) {
       PlayMusic(SFX_ATTACK_REBUFFED);
@@ -1471,8 +1472,6 @@ void sub_8044570__Replacement(void)
           gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]);
       GladiatorBeast_MarkBattlePhaseActive();
       ApplyAromaGardeningAttackDeclare();
-      LightswornBarrier_OnAttackDeclare(
-          gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX], NULL);
       Flavian_OnAttackDeclare();
       TryShowThunderNyanNyanDirectAttackText(
           gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]->id);
@@ -1574,6 +1573,7 @@ void TryAttackWithMonster__Replacement(void)
     gTrapEffectData.originRow = gDuelCursor.destY;
     gTrapEffectData.originCol = gDuelCursor.destX;
     gTrapEffectData.originCardId = gFixedZones[gDuelCursor.destY][gDuelCursor.destX]->id;
+    EffectAttackTarget_SetZone(gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]);
     TryActivateEmbodimentOfApophisOnAttack();
     if (TryNegateDeclaredAttackWithCyberBarrierDragon()) {
       PlayMusic(SFX_ATTACK_REBUFFED);
@@ -1603,9 +1603,6 @@ void TryAttackWithMonster__Replacement(void)
           gFixedZones[gDuelCursor.destY][gDuelCursor.destX]);
       GladiatorBeast_MarkBattlePhaseActive();
       ApplyAromaGardeningAttackDeclare();
-      LightswornBarrier_OnAttackDeclare(
-          gFixedZones[gDuelCursor.destY][gDuelCursor.destX],
-          gFixedZones[gDuelCursor.currentY][gDuelCursor.currentX]);
       Flavian_OnAttackDeclare();
       SetAttackAction(gDuelCursor.destX, gDuelCursor.currentX);
       TrapWindow_RunAttackPassThrough();

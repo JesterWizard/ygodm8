@@ -92,7 +92,6 @@ extern void EffectILLUSION_MAGIC(void);
 extern void EffectINFECTED_MAIL(void);
 extern void EffectINFERNO_TEMPEST(void);
 extern void EffectINSTANT_CONTACT(void);
-extern void EffectINSTANT_FUSION(void);
 extern void EffectINSTANT_NEO_SPACE(void);
 extern void EffectJamBreedingMachine(void);
 extern void EffectKishidoSpirit(void);

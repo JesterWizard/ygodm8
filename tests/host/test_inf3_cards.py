@@ -112,7 +112,7 @@ class LegacyRemoved(unittest.TestCase):
     def test_viper_ram_is_gone_and_backup_size_moved(self):
         self.assertNotIn("_kernel_malloc_ewram gVipersStamp", _read(ROOT / "asm" / "ram_map_ewram.s"))
         self.assertNotIn("gVipersStamp", _read(ROOT / "src_custom" / "ai_sim_effect_backup.c"))
-        self.assertIn("#define AI_SIM_EFFECT_BACKUP_BYTES 0x652", _read(ROOT / "include" / "ai_sim_effect_backup.h"))
+        self.assertIn("#define AI_SIM_EFFECT_BACKUP_BYTES 0x646", _read(ROOT / "include" / "ai_sim_effect_backup.h"))
 
     def test_dark_grepher_enum_slot_is_kept_as_unused(self):
         text = _read(ROOT / "include" / "constants" / "monster_effects.h")
@@ -124,9 +124,10 @@ class LegacyRemoved(unittest.TestCase):
 class StayingLegacy(unittest.TestCase):
     def test_deferred_cards_keep_their_legacy_and_have_no_row(self):
         # INF4 converts Armageddon Knight and Iofiel (ON_SUMMON rows); they are no longer deferred.
-        for card in ("INSTANT_FUSION", "SUMMONER_OF_ILLUSIONS"):
+        for card in ("SUMMONER_OF_ILLUSIONS",):
             self.assertEqual(_rows(card), [], card)
-        self.assertTrue((ROOT / "src_custom" / "spell_effects" / "instant_fusion.c").exists())
+        # INF20: Instant Fusion has a row now and its legacy file is removed.
+        self.assertFalse((ROOT / "src_custom" / "spell_effects" / "instant_fusion.c").exists())
 
 
 class Layouts(unittest.TestCase):

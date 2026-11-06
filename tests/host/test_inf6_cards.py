@@ -65,10 +65,9 @@ class LegacyKept(unittest.TestCase):
 
     def test_deferred_or_reverted_cards_have_no_row_and_keep_legacy(self):
         # INF7: REAPER_SCYTHE_DREADSCYTHE, VICTORIA and SUBSTITOAD have rows now (see tests/host/test_inf7_cards.py).
-        for card in ("SUMMONER_OF_ILLUSIONS", "INSTANT_FUSION", "NEO_SPACE_CONNECTOR"):
+        for card in ("SUMMONER_OF_ILLUSIONS", "NEO_SPACE_CONNECTOR"):
             self.assertEqual(_rows(card), [], card)
-        for rel in ("src_custom/spell_effects/instant_fusion.c",
-                    "src_custom/activated_effects/neo_space_connector.c"):
+        for rel in ("src_custom/activated_effects/neo_space_connector.c",):
             self.assertTrue((ROOT / rel).is_file(), rel)
 
 

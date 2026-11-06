@@ -248,20 +248,25 @@ class BubblemanRows(unittest.TestCase):
 
 
 class DestinyHeroDiskCommanderDeferred(unittest.TestCase):
-    def test_legacy_is_kept_and_no_trigger_once_per_duel_row_exists(self):
-        self.assertTrue((ROOT / "src_custom" / "activated_effects" / "destiny_hero_disk_commander.c").exists())
-        self.assertFalse([r for r in _rows("DESTINY_HERO_DISK_COMMANDER") if r.get("trigger") != "ACTIVATE"
-                          or r.get("steps")])
+    """INF19 deferred Disk Commander (block B). INF20 builds the per-entry once-per-duel mark and converts it: these pins
+    now check the converted state (the INF19 record is superseded by INF20)."""
 
-    def test_trigger_once_per_duel_is_still_refused_by_the_generator(self):
+    def test_legacy_is_removed_and_one_trigger_once_per_duel_row_exists(self):
+        self.assertFalse((ROOT / "src_custom" / "activated_effects" / "destiny_hero_disk_commander.c").exists())
+        rows = _rows("DESTINY_HERO_DISK_COMMANDER")
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0].get("trigger"), "ON_SUMMON")
+        self.assertTrue(rows[0].get("once_per_duel"))
+
+    def test_trigger_once_per_duel_is_allowed_by_the_generator(self):
         generator = (ROOT / "tools" / "generate_effect_scripts.py").read_text(encoding="utf-8")
-        self.assertIn('if s["once_per_duel"] is not True or trigger != "ACTIVATE":', generator)
+        self.assertIn('if s["once_per_duel"] is not True:', generator)
 
-    def test_deferred_record_names_the_shared_mark(self):
+    def test_converted_record_names_the_per_entry_mark(self):
         status = [e for e in json.loads(_read(GX_STATUS))["cards"] if e["cardId"] == "DESTINY_HERO_DISK_COMMANDER"][0]
-        self.assertEqual(status["status"], "DEFERRED")
-        self.assertEqual(status["batch"], "INF19")
-        self.assertIn("shared", status["inf19_reason"])
+        self.assertEqual(status["status"], "CONVERTED")
+        self.assertEqual(status["batch"], "INF20")
+        self.assertIn("per script entry", status["inf20_reason"])
 
 
 if __name__ == "__main__":

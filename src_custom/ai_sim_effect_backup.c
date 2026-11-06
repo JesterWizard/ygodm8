@@ -3,6 +3,8 @@
 #include "effect_skeleton.h"
 #include "effect_atk_scale.h"
 #include "effect_events.h"
+#include "effect_once_per_duel.h"
+#include "effect_attack_target.h"
 #include "dynamic_equip.h"
 #include "removed_from_play.h"
 #include "effect_mark_target.h"
@@ -21,7 +23,9 @@ extern u16 gRemovedFromPlay[2][REMOVED_FROM_PLAY_CAPACITY];
 extern u8 gXyzOverlayCount[2][MAX_ZONES_IN_ROW];
 extern u16 gXyzOverlayIds[2][MAX_ZONES_IN_ROW][XYZ_MAX_OVERLAYS];
 /* APPEND_DATA state moved to EWRAM (asm/ram_map_ewram.s); each is declared here with its ram map size. */
-extern u8 gEffectOncePerDuelUsed;
+extern u16 gEffectOncePerDuelKeys[EFFECT_ONCE_PER_DUEL_MAX];
+extern u8 gEffectOncePerDuelMask[EFFECT_ONCE_PER_DUEL_MAX];
+extern u8 gEffectOncePerDuelCount;
 extern u8 gTourOfDoomPendingBlockFixed;
 extern u8 gGladiatorBeastBattlePhaseActive;
 extern u8 gDrawhandStandbyPending;
@@ -128,7 +132,6 @@ extern u8 gHystericSignPendingDuelistMask;
 extern struct DuelCard *gInfectedMailDirectAttackTarget;
 extern u16 gInfectedMailDirectAttackTargetId;
 extern u16 gInstantContactStampedCardIds[20];
-extern u16 gInstantFusionStampedCardIds[20];
 extern struct DuelCard *gLevelTuningTarget;
 extern u16 gLevelTuningTargetId;
 extern u8 gLightBarrierNegated[2];
@@ -199,7 +202,12 @@ extern u8 gHandLevelDeltaTurn[2];          /* PG33: Cost Down hand Level reducti
 #define AI_SIM_SIZE_OPT_USED_COUNT         0x1
 #define AI_SIM_SIZE_DYNAMIC_EQUIP_LINKS    0x50
 #define AI_SIM_SIZE_REMOVED_FROM_PLAY      0xA0
-#define AI_SIM_SIZE_ONCE_PER_DUEL          0x1
+#define AI_SIM_SIZE_ONCE_PER_DUEL_KEYS     0x10
+#define AI_SIM_SIZE_ONCE_PER_DUEL_MASK     0x8
+#define AI_SIM_SIZE_ONCE_PER_DUEL_COUNT    0x1
+#define AI_SIM_SIZE_ATTACK_TARGET_ID       0x2
+#define AI_SIM_SIZE_ATTACK_TARGET_ROW      0x1
+#define AI_SIM_SIZE_ATTACK_TARGET_COL      0x1
 #define AI_SIM_SIZE_TOUR_OF_DOOM_PENDING   0x1
 #define AI_SIM_SIZE_GLADIATOR_BATTLE       0x1
 #define AI_SIM_SIZE_DRAWHAND_PENDING       0x1
@@ -306,7 +314,6 @@ extern u8 gHandLevelDeltaTurn[2];          /* PG33: Cost Down hand Level reducti
 #define AI_SIM_SIZE_INFECTED_MAIL_DIRECT_ATTACK_TARGET 0x4
 #define AI_SIM_SIZE_INFECTED_MAIL_DIRECT_ATTACK_TARGET_ID 0x2
 #define AI_SIM_SIZE_INSTANT_CONTACT_STAMPED_CARD_IDS 0x28
-#define AI_SIM_SIZE_INSTANT_FUSION_STAMPED_CARD_IDS 0x28
 #define AI_SIM_SIZE_LEVEL_TUNING_TARGET 0x4
 #define AI_SIM_SIZE_LEVEL_TUNING_TARGET_ID 0x2
 #define AI_SIM_SIZE_LIGHT_BARRIER_NEGATED 0x2
@@ -400,7 +407,9 @@ void AiSimEffectBackup_Save(void)
   b = AiSimEffectBackupOut(b, &gEffectOptUsedCount, AI_SIM_SIZE_OPT_USED_COUNT);
   b = AiSimEffectBackupOut(b, gDynamicEquipLinks, AI_SIM_SIZE_DYNAMIC_EQUIP_LINKS);
   b = AiSimEffectBackupOut(b, gRemovedFromPlay, AI_SIM_SIZE_REMOVED_FROM_PLAY);
-  b = AiSimEffectBackupOut(b, &gEffectOncePerDuelUsed, AI_SIM_SIZE_ONCE_PER_DUEL);
+  b = AiSimEffectBackupOut(b, gEffectOncePerDuelKeys, AI_SIM_SIZE_ONCE_PER_DUEL_KEYS);
+  b = AiSimEffectBackupOut(b, gEffectOncePerDuelMask, AI_SIM_SIZE_ONCE_PER_DUEL_MASK);
+  b = AiSimEffectBackupOut(b, &gEffectOncePerDuelCount, AI_SIM_SIZE_ONCE_PER_DUEL_COUNT);
   b = AiSimEffectBackupOut(b, &gTourOfDoomPendingBlockFixed, AI_SIM_SIZE_TOUR_OF_DOOM_PENDING);
   b = AiSimEffectBackupOut(b, &gGladiatorBeastBattlePhaseActive, AI_SIM_SIZE_GLADIATOR_BATTLE);
   b = AiSimEffectBackupOut(b, &gDrawhandStandbyPending, AI_SIM_SIZE_DRAWHAND_PENDING);
@@ -501,7 +510,6 @@ void AiSimEffectBackup_Save(void)
   b = AiSimEffectBackupOut(b, &gInfectedMailDirectAttackTarget, AI_SIM_SIZE_INFECTED_MAIL_DIRECT_ATTACK_TARGET);
   b = AiSimEffectBackupOut(b, &gInfectedMailDirectAttackTargetId, AI_SIM_SIZE_INFECTED_MAIL_DIRECT_ATTACK_TARGET_ID);
   b = AiSimEffectBackupOut(b, gInstantContactStampedCardIds, AI_SIM_SIZE_INSTANT_CONTACT_STAMPED_CARD_IDS);
-  b = AiSimEffectBackupOut(b, gInstantFusionStampedCardIds, AI_SIM_SIZE_INSTANT_FUSION_STAMPED_CARD_IDS);
   b = AiSimEffectBackupOut(b, &gLevelTuningTarget, AI_SIM_SIZE_LEVEL_TUNING_TARGET);
   b = AiSimEffectBackupOut(b, &gLevelTuningTargetId, AI_SIM_SIZE_LEVEL_TUNING_TARGET_ID);
   b = AiSimEffectBackupOut(b, gLightBarrierNegated, AI_SIM_SIZE_LIGHT_BARRIER_NEGATED);
@@ -559,6 +567,9 @@ void AiSimEffectBackup_Save(void)
   b = AiSimEffectBackupOut(b, gEffectOppEndDefDelta, AI_SIM_SIZE_EFFECT_OPP_END_DEF_DELTA);
   b = AiSimEffectBackupOut(b, gXyzOverlayCount, AI_SIM_SIZE_XYZ_OVERLAY_COUNT);
   b = AiSimEffectBackupOut(b, gXyzOverlayIds, AI_SIM_SIZE_XYZ_OVERLAY_IDS);
+  b = AiSimEffectBackupOut(b, &gEffectAttackTargetId, AI_SIM_SIZE_ATTACK_TARGET_ID);
+  b = AiSimEffectBackupOut(b, &gEffectAttackTargetRow, AI_SIM_SIZE_ATTACK_TARGET_ROW);
+  b = AiSimEffectBackupOut(b, &gEffectAttackTargetCol, AI_SIM_SIZE_ATTACK_TARGET_COL);
 }
 
 void AiSimEffectBackup_Restore(void)
@@ -577,7 +588,9 @@ void AiSimEffectBackup_Restore(void)
   b = AiSimEffectBackupIn(b, &gEffectOptUsedCount, AI_SIM_SIZE_OPT_USED_COUNT);
   b = AiSimEffectBackupIn(b, gDynamicEquipLinks, AI_SIM_SIZE_DYNAMIC_EQUIP_LINKS);
   b = AiSimEffectBackupIn(b, gRemovedFromPlay, AI_SIM_SIZE_REMOVED_FROM_PLAY);
-  b = AiSimEffectBackupIn(b, &gEffectOncePerDuelUsed, AI_SIM_SIZE_ONCE_PER_DUEL);
+  b = AiSimEffectBackupIn(b, gEffectOncePerDuelKeys, AI_SIM_SIZE_ONCE_PER_DUEL_KEYS);
+  b = AiSimEffectBackupIn(b, gEffectOncePerDuelMask, AI_SIM_SIZE_ONCE_PER_DUEL_MASK);
+  b = AiSimEffectBackupIn(b, &gEffectOncePerDuelCount, AI_SIM_SIZE_ONCE_PER_DUEL_COUNT);
   b = AiSimEffectBackupIn(b, &gTourOfDoomPendingBlockFixed, AI_SIM_SIZE_TOUR_OF_DOOM_PENDING);
   b = AiSimEffectBackupIn(b, &gGladiatorBeastBattlePhaseActive, AI_SIM_SIZE_GLADIATOR_BATTLE);
   b = AiSimEffectBackupIn(b, &gDrawhandStandbyPending, AI_SIM_SIZE_DRAWHAND_PENDING);
@@ -678,7 +691,6 @@ void AiSimEffectBackup_Restore(void)
   b = AiSimEffectBackupIn(b, &gInfectedMailDirectAttackTarget, AI_SIM_SIZE_INFECTED_MAIL_DIRECT_ATTACK_TARGET);
   b = AiSimEffectBackupIn(b, &gInfectedMailDirectAttackTargetId, AI_SIM_SIZE_INFECTED_MAIL_DIRECT_ATTACK_TARGET_ID);
   b = AiSimEffectBackupIn(b, gInstantContactStampedCardIds, AI_SIM_SIZE_INSTANT_CONTACT_STAMPED_CARD_IDS);
-  b = AiSimEffectBackupIn(b, gInstantFusionStampedCardIds, AI_SIM_SIZE_INSTANT_FUSION_STAMPED_CARD_IDS);
   b = AiSimEffectBackupIn(b, &gLevelTuningTarget, AI_SIM_SIZE_LEVEL_TUNING_TARGET);
   b = AiSimEffectBackupIn(b, &gLevelTuningTargetId, AI_SIM_SIZE_LEVEL_TUNING_TARGET_ID);
   b = AiSimEffectBackupIn(b, gLightBarrierNegated, AI_SIM_SIZE_LIGHT_BARRIER_NEGATED);
@@ -736,4 +748,7 @@ void AiSimEffectBackup_Restore(void)
   b = AiSimEffectBackupIn(b, gEffectOppEndDefDelta, AI_SIM_SIZE_EFFECT_OPP_END_DEF_DELTA);
   b = AiSimEffectBackupIn(b, gXyzOverlayCount, AI_SIM_SIZE_XYZ_OVERLAY_COUNT);
   b = AiSimEffectBackupIn(b, gXyzOverlayIds, AI_SIM_SIZE_XYZ_OVERLAY_IDS);
+  b = AiSimEffectBackupIn(b, &gEffectAttackTargetId, AI_SIM_SIZE_ATTACK_TARGET_ID);
+  b = AiSimEffectBackupIn(b, &gEffectAttackTargetRow, AI_SIM_SIZE_ATTACK_TARGET_ROW);
+  b = AiSimEffectBackupIn(b, &gEffectAttackTargetCol, AI_SIM_SIZE_ATTACK_TARGET_COL);
 }

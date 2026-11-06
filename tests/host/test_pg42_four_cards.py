@@ -161,8 +161,8 @@ class TimedWatchTests(unittest.TestCase):
     def test_the_watch_ram_is_declared_and_backed_up(self):
         ram = _read(RAM_MAP)
         self.assertIn("_kernel_malloc_ewram_array gEffectDrawWatch, 0x12", ram)
-        self.assertIn(".set AI_SIM_EFFECT_BACKUP_BYTES, 0x652", ram)
-        self.assertIn("#define AI_SIM_EFFECT_BACKUP_BYTES 0x652", _read(AI_BACKUP_H))
+        self.assertIn(".set AI_SIM_EFFECT_BACKUP_BYTES, 0x646", ram)
+        self.assertIn("#define AI_SIM_EFFECT_BACKUP_BYTES 0x646", _read(AI_BACKUP_H))
         self.assertIn("gEffectDrawWatch, AI_SIM_SIZE_DRAW_WATCH", _read(AI_BACKUP_C))
 
     def test_the_watch_hooks_are_in_place(self):

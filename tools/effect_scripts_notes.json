@@ -3548,6 +3548,34 @@
         "entry": "HAND_IGNITION",
         "note": "INF19: hand_max 1 (the card is the only card in hand), then SK_SPECIAL_SUMMON 1 from HAND (card_id Bubbleman). No canActivate gate: the text has no player-only clause, and the legacy had no hand path. The AI may use it."
       }
+    ],
+    "DESTINY_HERO_DISK_COMMANDER": [
+      {
+        "entry": "ON_SUMMON",
+        "note": "INF20: optional, once_per_duel. When Special Summoned from the GY (summon_mode SPECIAL, summon_from GRAVEYARD): SK_DRAW 2 for the controller. The once-per-Duel mark is per script entry and per fixed duelist (EffectOncePerDuel, keyed by EffectOptKey). Approved text popup_1 and popup_2 (not merged, not retired). The clause 'Cannot be Special Summoned from the GY the turn this card was sent to the GY' is not built (neither the legacy nor this row checks it)."
+      }
+    ],
+    "INSTANT_FUSION": [
+      {
+        "entry": "ACTIVATE",
+        "note": "INF20: opt. Pay 1000 LP (SK_REQUIRE lp_min 1000 cost, SK_CHANGE_LP cost). SK_SPECIAL_SUMMON from EXTRA_DECK (FUSION, level_max 5, Attack position; the player picks when more than one qualifies). SK_BIND LAST_CARD binder false: CANNOT_ATTACK as a monster lock until the turn boundary (EFFECT_BIND_NO_BINDER). SK_DESTROY_AT_END_PHASE LAST_CARD. Approved text popup_1 (not merged, not retired). The Fusion-summon treatment is not built."
+      }
+    ],
+    "LIGHTSWORN_BARRIER": [
+      {
+        "entry": "TRAP_ON_ATTACK",
+        "note": "INF20: stays_on_field (continuous). event_filter MONSTER name_contains Lightsworn is matched against the attacked monster (EffectAttackTarget, set by each attack path before the window). SK_MILL SELF 2, SK_NEGATE_ATTACK. Approved text popup_1 (not merged, not retired)."
+      }
+    ],
+    "EVIL_HERO_INFERNO_WING": [
+      {
+        "entry": "RULE",
+        "note": "INF20: PIERCING."
+      },
+      {
+        "entry": "ON_BATTLE_DESTROYS",
+        "note": "INF20: the OPP loses the higher printed ATK or DEF of the destroyed monster (SK_CHANGE_LP LAST_CARD MAX_ATK_DEF sign -1). The Dark Fusion summon restriction is not built."
+      }
     ]
   }
 }

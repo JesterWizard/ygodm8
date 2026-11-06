@@ -1357,3 +1357,38 @@
   MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF19BubbleOtherCtl, DUELIST_TRISTAN_092,
                            sShot_Title_INF19BubbleOtherCtl, NULL, NULL, CARD_NONE)
 /* INF19 END */
+
+/* INF20 BEGIN (layouts 620+) */
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF20DiskYes, DUELIST_TRISTAN_092,
+                           sShot_Title_INF20DiskYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF20DiskCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_INF20DiskCtl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF20DiskTwiceA, DUELIST_TRISTAN_092,
+                           sShot_Title_INF20DiskTwiceA, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF20DiskExYes, DUELIST_TRISTAN_092,
+                           sShot_Title_INF20DiskExYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF20DiskExCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_INF20DiskExCtl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF20IFYes, DUELIST_TRISTAN_092,
+                           sShot_Title_INF20IFYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF20IFLp999, DUELIST_TRISTAN_092,
+                           sShot_Title_INF20IFLp999, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF20IFLp500, DUELIST_TRISTAN_092,
+                           sShot_Title_INF20IFLp500, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF20IFAtkCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_INF20IFAtkCtl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF20LbYes, DUELIST_TRISTAN_092,
+                           sShot_Title_INF20LbYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF20LbNonLs, DUELIST_TRISTAN_092,
+                           sShot_Title_INF20LbNonLs, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF20LbCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_INF20LbCtl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF20WingPierceYes, DUELIST_TRISTAN_092,
+                           sShot_Title_INF20WingPierceYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF20WingPierceCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_INF20WingPierceCtl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF20WingBurnYes, DUELIST_TRISTAN_092,
+                           sShot_Title_INF20WingBurnYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF20WingBurnCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_INF20WingBurnCtl, NULL, NULL, CARD_NONE)
+/* INF20 END */

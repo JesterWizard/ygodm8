@@ -41,7 +41,6 @@
 #include "fusion_destiny.h"
 #include "harpies_pet_phantasmal_dragon.h"
 #include "hysteric_sign.h"
-#include "instant_fusion.h"
 #include "over_destiny.h"
 #include "the_gaze_of_timaeus.h"
 #include "red_dragon_archfiend.h"
@@ -100,21 +99,6 @@ void sub_80408BC(void);
 void sub_802ADA4(void);
 void ResetTempStagesForAllCards(void);
 void DestroyKarateManAtEndOfTurn(void);
-
-static void DestroyInstantFusionMonstersAtEndPhase(void)
-{
-  u8 fixedRow;
-  u8 col;
-
-  for (fixedRow = OPPONENT_MONSTER_ROW; fixedRow <= PLAYER_MONSTER_ROW; fixedRow++) {
-    for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
-      struct DuelCard *zone = gFixedZones[fixedRow][col];
-
-      if (InstantFusion_ShouldDestroyAtEndPhase(zone))
-        Duel_DestroyZone(zone, Duel_FixedDuelistForMonsterRow(fixedRow), FALSE);
-    }
-  }
-}
 
 typedef unsigned char (*TurnEffectRowMatch)(void);
 typedef unsigned char (*TurnEffectCondition)(void);
@@ -480,9 +464,6 @@ void TryActivatingTurnEffects__Replacement(void) {
     return;
   HystericSign_TryResolveEndPhase();
   TryApplyMysticMineEndPhase();
-  if (IsDuelOver() == 1)
-    return;
-  DestroyInstantFusionMonstersAtEndPhase();
   if (IsDuelOver() == 1)
     return;
   TryApplyRescueEndPhaseDestroy();

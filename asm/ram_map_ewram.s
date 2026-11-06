@@ -618,9 +618,17 @@ _kernel_malloc_ewram gViewerFixedDuelist, 1
 
 @ trap_effects/light_spiral.c: re-entry guard for the Light Spiral mill (1 byte).
 _kernel_malloc_ewram gLightSpiralReentry, 1
-@ effect_system/effect_once_per_duel.c (PG31): once-per-Duel mark, one bit per fixed duelist (bit 0 player, bit 1 opponent). Reset at
-@ duel start. AI backup.
-_kernel_malloc_ewram gEffectOncePerDuelUsed, 1
+@ effect_system/effect_attack_target.c (INF20, Lightsworn Barrier): the defending monster of the attack window (card id, fixed row, fixed
+@ column; CARD_NONE for a direct attack). Set by the attack paths before IsTrapTriggered. AI backup.
+_kernel_malloc_ewram gEffectAttackTargetId, 2
+_kernel_malloc_ewram gEffectAttackTargetRow, 1
+_kernel_malloc_ewram gEffectAttackTargetCol, 1
+@ effect_system/effect_once_per_duel.c (PG31, INF20): once-per-Duel marks, keyed per script entry like the OPT marks. Keys are
+@ EffectOptKey values (0x8000 | scriptIndex); the mask holds one bit per fixed duelist (bit 0 player, bit 1 opponent).
+@ EFFECT_ONCE_PER_DUEL_MAX(8) entries; reset at duel start. AI backup.
+_kernel_malloc_ewram_array gEffectOncePerDuelKeys, 0x10
+_kernel_malloc_ewram_array gEffectOncePerDuelMask, 0x8
+_kernel_malloc_ewram gEffectOncePerDuelCount, 1
 @ trap_effects/tour_of_doom.c: pending NS/Flip block for a fixed duelist, 0xFF = none (1 byte). AI backup.
 _kernel_malloc_ewram gTourOfDoomPendingBlockFixed, 1
 @ trap_effects/light_of_destruction.c: re-entry guard for the Light of Destruction mill (1 byte).
@@ -897,8 +905,6 @@ _kernel_malloc_ewram gInfectedMailDirectAttackTarget, 4
 _kernel_malloc_ewram gInfectedMailDirectAttackTargetId, 2
 @ spell_effects/instant_contact.c: sInstantContactStampedCardIds[20] (40 bytes). AI backup.
 _kernel_malloc_ewram_array gInstantContactStampedCardIds, 40
-@ spell_effects/instant_fusion.c: sInstantFusionStampedCardIds[20] (40 bytes). AI backup.
-_kernel_malloc_ewram_array gInstantFusionStampedCardIds, 40
 @ spell_effects/level_tuning.c: sLevelTuningTarget (4 bytes). AI backup.
 _kernel_malloc_ewram gLevelTuningTarget, 4
 @ spell_effects/level_tuning.c: sLevelTuningTargetId (2 bytes). AI backup.
@@ -1054,7 +1060,7 @@ _kernel_malloc_ewram_array gEffectCellGbMarks, 0xA
 @   gEffectAtkScaleDelta 0x14, gEffectAtkTrapIds 0x14, gEffectAtkTrapAmounts 0x14, gEffectAtkBattleOnly 0xA,
 @   gEffectOptUsedIds 0x60, gEffectOptUsedCount 1, gDynamicEquipLinks 0x50, gRemovedFromPlay 0xA0,
 @   then the APPEND_DATA state moved to EWRAM (game state a simulated activation changes; see the entries above):
-@   gEffectOncePerDuelUsed 1, gTourOfDoomPendingBlockFixed 1,
+@   gEffectOncePerDuelKeys 0x10, gEffectOncePerDuelMask 0x8, gEffectOncePerDuelCount 1, gTourOfDoomPendingBlockFixed 1,
 @   gGladiatorBeastBattlePhaseActive 1, gDrawhandStandbyPending 1, gJenisDeckMilledThisTurn 2, 
 @   gWindaSsUsed 1, gHarpieOracleGyPending 1, gHarpieOracleGyOptUsed 1, gChaosCommandMagicianBlockedOriginMonsterEffectId 2,
 @   gWindOnlyLockTurnDuelist 1, gWindOnlyLockActive 1, gDrainingShieldAttackResume 6, gCallOfTheHauntedAttackResume 6,
@@ -1069,7 +1075,7 @@ _kernel_malloc_ewram_array gEffectCellGbMarks, 0xA
 @   gCyberSlashPendingController 1, gCyberSlashPendingCardId 2, gCyberSlashPendingFixedRow 1, gCyberSlashPendingCol 1,
 @   gArmedDragonLv7Pending 1, gConductorProtectOptUsed 1.
 @   then batch C state (spell_effects, see the batch C block above): gDrillLockActive 1, gDrillLockedCardId 2, gDrillLockedFixedRow 1, gDrillLockedFixedCol 1, gAncientGearFactoryRevealId 2, gAromaGardenBoostMaskPlayer 1, gAromaGardenBoostMaskOpponent 1, gAromaGardenBoostTurnsLeft 1, gAromaGardenBoostController 1, gBerserkerSoulDirectDamageFlag 1, gCelestialSwordLeaveBanishCount 1, gCelestialSwordLeaveController 1, gChainSummoningExtraPending 1, gChickenGameIgnitionNoResponse 1, gColdWaveLockController 1, gColdWaveLockActive 1, gColosseumPendingDeckSummonController 1, gContactGateFusionOnlyLock 1, gContactGateFusionReturnController 1, gCyberneticZoneCardId 2, gCyberneticZoneFixedDuelist 1, gCyberneticZonePhase 1, gCyberneticZoneBoardCell 2, gDarkFusionProtectedMaskOpponentRow 1, gDarkFusionProtectedMaskPlayerRow 1, gDarkMagicalCircleTriggerOwner 1, gDarkMagicianCircleTriggerOwner 1, gCapsuleBanishedCard 20, gEnEngageNeoSpaceFusionOnlyLock 1, gEvilAssaultExtraDeckHeroOnlyLock 1, gEvilAssaultSentToGyThisTurn 1, gEvilAssaultGyUsedThisTurn 1, gFlavianDeckSummonMask 1, gFlavianBattleProtectedZone 4, gFlavianBattleProtectedId 2, gForbiddenChaliceNegated 20, gForbiddenDressProtection 20, gForbiddenLanceSpellTrapImmunity 20, gFusionDeploymentFusionOnlyLock 1, gFusionDestinyDestroyStamps 20, gFusionDestinyStampedCardIds 40, gFusionDestinyDarkHeroSpecialSummonLock 1, gGadgetBoxTokenControllers 20.
-@   then batch D state (remaining spell_effects, see the batch D block above): gGenerationNextLockedCardId 2, gInscriptionMode 1, gInscriptionTurnsLeft 1, gPhoenixMaxTargets 1, gPhoenixDestroyed 1, gPhoenixHighestAtk 2, gPhoenixPicking 1, gHarpiesHuntingGroundSummonController 1, gHystericSignPendingDuelistMask 1, gInfectedMailDirectAttackTarget 4, gInfectedMailDirectAttackTargetId 2, gInstantContactStampedCardIds 40, gInstantFusionStampedCardIds 40, gLevelTuningTarget 4, gLevelTuningTargetId 2, gLightBarrierNegated 2, gLightForceNegated 2, gLightForceSpecialSummonLocked 2, gMoltingEscapeBoostCells 20, gNepheReqRow 1, gNepheReqCol 1, gNepheReqSet 1, gNeutronBlastAttacksUsed 1, gNeutronBlastBlockOppEffects 1, gOverDestinyStampRow 1, gOverDestinyStampCol 1, gOverDestinyStampId 2, gParallelWorldFusionSpecialSummonLock 1, gSecondCoinTossUsedPlayer 1, gSecondCoinTossUsedOpponent 1, gShiningSarcophagusSearchUsed 1, gSupremeKingsCastleBattleUsed 1, gHermosChosenFusion 2, gHermosRequiredType 1, gGazeStampRow 1, gGazeStampCol 1, gGazeStampId 2, gGazeStampTurnsLeft 1, gVipersStampRow 1, gVipersStampCol 1, gVipersStampId 2, gEffectAtkDefSwapUntil 20 (PG29: the Weapon Change pair was replaced by this array).
+@   then batch D state (remaining spell_effects, see the batch D block above): gGenerationNextLockedCardId 2, gInscriptionMode 1, gInscriptionTurnsLeft 1, gPhoenixMaxTargets 1, gPhoenixDestroyed 1, gPhoenixHighestAtk 2, gPhoenixPicking 1, gHarpiesHuntingGroundSummonController 1, gHystericSignPendingDuelistMask 1, gInfectedMailDirectAttackTarget 4, gInfectedMailDirectAttackTargetId 2, gInstantContactStampedCardIds 40, gLevelTuningTarget 4, gLevelTuningTargetId 2, gLightBarrierNegated 2, gLightForceNegated 2, gLightForceSpecialSummonLocked 2, gMoltingEscapeBoostCells 20, gNepheReqRow 1, gNepheReqCol 1, gNepheReqSet 1, gNeutronBlastAttacksUsed 1, gNeutronBlastBlockOppEffects 1, gOverDestinyStampRow 1, gOverDestinyStampCol 1, gOverDestinyStampId 2, gParallelWorldFusionSpecialSummonLock 1, gSecondCoinTossUsedPlayer 1, gSecondCoinTossUsedOpponent 1, gShiningSarcophagusSearchUsed 1, gSupremeKingsCastleBattleUsed 1, gHermosChosenFusion 2, gHermosRequiredType 1, gGazeStampRow 1, gGazeStampCol 1, gGazeStampId 2, gGazeStampTurnsLeft 1, gVipersStampRow 1, gVipersStampCol 1, gVipersStampId 2, gEffectAtkDefSwapUntil 20 (PG29: the Weapon Change pair was replaced by this array).
 @   then batch E state (see the batch E block above): gHangmanSelf 4.
 @   then the name lock (see the name lock block above): gNameLockCardId 4.
 @   then the stat deltas (see the stat delta block above): gEffectScanAtkDelta 0x14, gEffectScanDefDelta 0x14, gEffectLastingDefDelta 0x14,
@@ -1090,7 +1096,9 @@ _kernel_malloc_ewram_array gEffectCellGbMarks, 0xA
 @   then the GB1 per-cell Gladiator Beast marks (effect_cell_gb.c): gEffectCellGbMarks 0xA,
 @   then the B1 attack lock (effect_attack_lock.c): gEffectAttackLock 0x4,
 @   then the B2 UNTIL_OPP_TURN_END deltas (effect_stat_delta.c): gEffectOppEndAtkDelta 0x14, gEffectOppEndDefDelta 0x14.
-@ Total 0x652 = 1618 bytes (INF3: gVipersStampRow, gVipersStampCol and gVipersStampId (4 bytes) are removed with the Viper's Rebirth legacy). Before INF3, 0x656 = 1622 bytes (B3: gXyzOverlayCount (0x0A bytes) and gXyzOverlayIds (0x64 bytes), the Xyz Material tables SK_DETACH_MATERIAL changes, are added at the end). Before B3, 0x5E8 = 1512 bytes (B2: the two UNTIL_OPP_TURN_END stores (0x28 bytes) are added at the end). Before B2, 0x5C0 = 1472 bytes (B1: gEffectAttackLock (0x4 bytes) is added at the end; gForbiddenLanceSpellTrapImmunity (0x14 bytes) is
+@ Total 0x646 = 1606 bytes (INF20: gEffectAttackTargetId (2 bytes), gEffectAttackTargetRow and gEffectAttackTargetCol (1 byte each), the attack
+@ window's defender, are added at the end of the list). Before that, 0x642 = 1602 bytes (INF20: gEffectOncePerDuelUsed (1 byte) is replaced by the keyed table gEffectOncePerDuelKeys (0x10),
+@ gEffectOncePerDuelMask (0x8) and gEffectOncePerDuelCount (1): 0x19 bytes, +0x18 over the old byte; gInstantFusionStampedCardIds (0x28 bytes) is removed with the Instant Fusion legacy, -0x28). Before INF20, 0x652 = 1618 bytes (INF3: gVipersStampRow, gVipersStampCol and gVipersStampId (4 bytes) are removed with the Viper's Rebirth legacy). Before INF3, 0x656 = 1622 bytes (B3: gXyzOverlayCount (0x0A bytes) and gXyzOverlayIds (0x64 bytes), the Xyz Material tables SK_DETACH_MATERIAL changes, are added at the end). Before B3, 0x5E8 = 1512 bytes (B2: the two UNTIL_OPP_TURN_END stores (0x28 bytes) are added at the end). Before B2, 0x5C0 = 1472 bytes (B1: gEffectAttackLock (0x4 bytes) is added at the end; gForbiddenLanceSpellTrapImmunity (0x14 bytes) is
 @ removed with the Forbidden Lance legacy, which the B1 Forbidden Lance row replaces). Before B1, 0x5D0 = 1488 bytes (GB1: gEffectCellGbMarks (0xA bytes) is added at the end). Before GB1, 0x5C6 = 1478 bytes (PG44: the Pandemonium search level (0x2 bytes) is removed with the Pandemonium legacy; the Field Spell search reads LAST CARD). Before PG44, 0x5C8 = 1480 bytes (PG42: gEffectDrawWatch (0x12 bytes) is added at the end). Before PG42, 0x5B6 = 1462 bytes (PG40: gEffectEndPhaseReturnIds (0x14 bytes) is added at the end). Before PG40, 0x5A2 = 1442 bytes (PG38: gEffectTimedSelfLocks (0x10 bytes) is added at the end). Before PG38, 0x592 = 1426 bytes (PG37: the battle-kill cells (0xA bytes) are added; the Horus LV4 and Armed Dragon LV5 pending bytes (2) are removed). Before PG37, 0x58A = 1418 bytes (PG32: the Coffin Seller leave mask (2 bytes) is removed with its legacy trap; the Mask of Dispel marks (0x1E bytes) and the Ground Collapse locks (0x14 bytes) are added; PG33: the Cost Down reductions (2 bytes) replace the two legacy Cost Down bytes, which were not backed up, and add 2 backed bytes); the module asserts each size against these constants (tests/host).
-.set AI_SIM_EFFECT_BACKUP_BYTES, 0x652
+.set AI_SIM_EFFECT_BACKUP_BYTES, 0x646
 _kernel_malloc_ewram_array gAiSimEffectBackup, AI_SIM_EFFECT_BACKUP_BYTES

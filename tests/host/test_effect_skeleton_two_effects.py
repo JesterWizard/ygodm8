@@ -199,6 +199,8 @@ class TestRealManifestUnchanged(unittest.TestCase):
                                  "ELEMENTAL_HERO_POISON_ROSE",
                                  # INF19: Court of Justice (ACTIVATE stays_on_field plus SPELL_IGNITION, the Valhalla shape)
                                  "COURT_OF_JUSTICE",
+                                 # INF20: Evil HERO Inferno Wing (RULE PIERCING plus the ON_BATTLE_DESTROYS burn)
+                                 "EVIL_HERO_INFERNO_WING",
                                  # INF19: Elemental HERO Bubbleman (HAND_IGNITION Special Summon plus the ON_SUMMON draw)
                                  "ELEMENTAL_HERO_BUBBLEMAN",
                                  # INF10: Evil HERO Adusted Gold (HAND_IGNITION search plus the RULE CANNOT_ATTACK while)

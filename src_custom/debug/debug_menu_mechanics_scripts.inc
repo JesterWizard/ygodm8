@@ -788,3 +788,22 @@ static const u8 sShot_Title_INF19BubbleHandYes[] APPEND_RODATA = "INF19 Bubblema
 static const u8 sShot_Title_INF19BubbleHandCtl[] APPEND_RODATA = "INF19 Bubbleman hand control, two cards in hand (layout 618)";
 static const u8 sShot_Title_INF19BubbleOtherCtl[] APPEND_RODATA = "INF19 Bubbleman, another card on your field (layout 619)";
 /* INF19 END */
+
+/* INF20 BEGIN (layouts 620+) */
+static const u8 sShot_Title_INF20DiskYes[] APPEND_RODATA = "INF20 Disk Commander draw (layout 620)";
+static const u8 sShot_Title_INF20DiskCtl[] APPEND_RODATA = "INF20 Disk Commander control, Kuriboh (layout 621)";
+static const u8 sShot_Title_INF20DiskTwiceA[] APPEND_RODATA = "INF20 Disk Commander twice (layout 622)";
+static const u8 sShot_Title_INF20DiskExYes[] APPEND_RODATA = "INF20 Exchange after Disk Commander (layout 623)";
+static const u8 sShot_Title_INF20DiskExCtl[] APPEND_RODATA = "INF20 Exchange control, no Disk Commander (layout 624)";
+static const u8 sShot_Title_INF20IFYes[] APPEND_RODATA = "INF20 Instant Fusion summon (layout 625)";
+static const u8 sShot_Title_INF20IFLp999[] APPEND_RODATA = "INF20 Instant Fusion refused at 999 LP (layout 626)";
+static const u8 sShot_Title_INF20IFLp500[] APPEND_RODATA = "INF20 Instant Fusion refused at 500 LP (layout 627)";
+static const u8 sShot_Title_INF20IFAtkCtl[] APPEND_RODATA = "INF20 Flame Swordsman attacks, control (layout 628)";
+static const u8 sShot_Title_INF20LbYes[] APPEND_RODATA = "INF20 Lightsworn Barrier on an attacked Lightsworn (layout 629)";
+static const u8 sShot_Title_INF20LbNonLs[] APPEND_RODATA = "INF20 Lightsworn Barrier, attack on a non-Lightsworn (layout 630)";
+static const u8 sShot_Title_INF20LbCtl[] APPEND_RODATA = "INF20 Lightsworn Barrier absent, attack on Wulf (layout 631)";
+static const u8 sShot_Title_INF20WingPierceYes[] APPEND_RODATA = "INF20 Inferno Wing piercing (layout 632)";
+static const u8 sShot_Title_INF20WingPierceCtl[] APPEND_RODATA = "INF20 Flame Swordsman on Defense control (layout 633)";
+static const u8 sShot_Title_INF20WingBurnYes[] APPEND_RODATA = "INF20 Inferno Wing burn, destroyed monster (layout 634)";
+static const u8 sShot_Title_INF20WingBurnCtl[] APPEND_RODATA = "INF20 Flame Swordsman burn control (layout 635)";
+/* INF20 END */

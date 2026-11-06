@@ -757,7 +757,7 @@ static u8 EffectPassesCondition(const struct Effect *e, struct EffectCtx *ctx)
   if (e->flags & EFFECT_FLAG_ONCE_PER_DUEL) {
     struct DuelCard *onceZone = NULL;
 
-    if (EffectOncePerDuel_IsUsed(FixedDuelistOfTurn(ResolveController(ctx, &onceZone))))
+    if (EffectOncePerDuel_IsUsed(EffectOptKey(e), FixedDuelistOfTurn(ResolveController(ctx, &onceZone))))
       return FALSE;
   }
 
@@ -834,7 +834,7 @@ static enum DuelActionResult EffectRunPipeline(const struct Effect *e, struct Ef
   if ((e->flags & EFFECT_FLAG_OPT) && result == DUEL_ACTION_OK)
     EffectOpt_MarkUsed(EffectOptKey(e));
   if ((e->flags & EFFECT_FLAG_ONCE_PER_DUEL) && result == DUEL_ACTION_OK)
-    EffectOncePerDuel_MarkUsed(onceFixed);
+    EffectOncePerDuel_MarkUsed(EffectOptKey(e), onceFixed);
 
   return result;
 }

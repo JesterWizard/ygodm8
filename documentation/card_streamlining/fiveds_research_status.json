@@ -417,10 +417,12 @@
     },
     {
       "cardId": "LIGHTSWORN_BARRIER",
-      "status": "BLOCKED",
+      "status": "CONVERTED",
       "verdict": "CHANGE",
-      "missing": "ATTACK_TARGET_FILTER: TRAP_ON_ATTACK has no key for 'the attacked monster is a Lightsworn monster'; the event filter exists only on ON_ATTACK_DECLARED and TRAP_ON_CARD_SENT_TO_GY.",
-      "suggested_text": "When a Lightsworn monster you control is targeted for an attack: You can send the top 2 cards of your Deck to the Graveyard, then target the attacking monster; negate the attack."
+      "missing": null,
+      "suggested_text": "When a Lightsworn monster you control is targeted for an attack: You can send the top 2 cards of your Deck to the Graveyard, then target the attacking monster; negate the attack.",
+      "batch": "INF20",
+      "inf20_reason": "CONVERTED (INF20, block 3): TRAP_ON_ATTACK stays_on_field (a continuous Trap) with event_filter MONSTER name_contains Lightsworn (the attacked monster, the attack window's target: EffectAttackTarget, EffectCond_SkelTrapAttack), SK_MILL SELF 2, SK_NEGATE_ATTACK. Legacy trap_effects/lightsworn_barrier.c and include/lightsworn_barrier.h removed, the attack-declare calls (code_8043EF4_hooks.c, ai_attack_hooks.c), the continuous turn-start entry and the trap dispatch TODO removed. Proofs: layouts 629 to 631 (inf20_10 to inf20_12)."
     },
     {
       "cardId": "LIGHTSWORN_SABRE",

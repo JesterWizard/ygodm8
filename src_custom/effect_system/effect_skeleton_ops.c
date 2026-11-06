@@ -1542,19 +1542,24 @@ static enum DuelActionResult ChangeLpLastCard(u8 duelist, const struct EffectScr
   if ((step->a2 & EFFECT_LAST_STAT_MASK) == EFFECT_LAST_CHOOSE_ATK_DEF)
     return ChangeLpChosenAtkDef(duelist, last);
 
-  switch (step->a2 & EFFECT_LAST_STAT_MASK) {
-  case EFFECT_LAST_ATK:
-    /* INF17 (Ace of Sword): "final": the LAST CARD's final ATK, noted when it was selected (SK_SELECT) or tributed. */
-    value = (step->a2 & EFFECT_LAST_FINAL_ATK) != 0 ? last->finalAtk : last->atk;
-    break;
-  case EFFECT_LAST_DEF:
-    value = last->def;
-    break;
-  case EFFECT_LAST_LEVEL:
-    value = last->level;
-    break;
-  default:
-    return DUEL_ACTION_INVALID;
+  if ((step->a2 & EFFECT_LAST_MAX_ATK_DEF) != 0) {
+    /* INF20 (Evil HERO Inferno Wing): the higher of the LAST CARD's printed ATK and DEF. */
+    value = last->atk > last->def ? last->atk : last->def;
+  } else {
+    switch (step->a2 & EFFECT_LAST_STAT_MASK) {
+    case EFFECT_LAST_ATK:
+      /* INF17 (Ace of Sword): "final": the LAST CARD's final ATK, noted when it was selected (SK_SELECT) or tributed. */
+      value = (step->a2 & EFFECT_LAST_FINAL_ATK) != 0 ? last->finalAtk : last->atk;
+      break;
+    case EFFECT_LAST_DEF:
+      value = last->def;
+      break;
+    case EFFECT_LAST_LEVEL:
+      value = last->level;
+      break;
+    default:
+      return DUEL_ACTION_INVALID;
+    }
   }
   if (step->a2 & EFFECT_LAST_MUL_100)
     value *= 100;
@@ -3262,6 +3267,22 @@ static enum DuelActionResult BindChosenZone(const struct EffectScriptStep *step,
     return DUEL_ACTION_NO_TARGET;
   if (!EffectZone_IsFaceUpForEffects(run->source))
     Duel_ActivateContinuousZone(run->source);
+  return DUEL_ACTION_OK;
+}
+
+/* INF20 (EFFECT_BIND_NO_BINDER): the LAST CARD monster gets the rules as a monster lock until the turn boundary. No binder card is
+ * needed, so a Spell that leaves the field (Instant Fusion) can bind. Noted as LAST CARD on success, as BindNotingLastCard. */
+static enum DuelActionResult BindLastCardNoBinder(const struct EffectScriptStep *step, const struct EffectRunCtx *run,
+                                                  struct DuelCard *zone)
+{
+  struct EffectLastCard snap;
+
+  EffectLastCard_Set(&snap, zone->id, FixedOf(OwnerOfZone(zone, step->a0, run->controller)));
+  /* The zone is kept: NoteLastCard replaces the run's LAST CARD, and a later "target": "LAST_CARD" End Phase record reads its zone. */
+  snap.zone = zone;
+  if (!EffectBind_RecordMonsterLock(zone, EffectStep_RuleMask(step), EFFECT_BIND_UNTIL_END_OF_TURN))
+    return DUEL_ACTION_NO_TARGET;
+  NoteLastCard(run, &snap);
   return DUEL_ACTION_OK;
 }
 
@@ -6076,6 +6097,9 @@ static enum DuelActionResult BindOneTarget(const struct EffectScriptStep *step,
 
   if ((step->a2 & EFFECT_BIND_LAST_CARD) != 0) {
     lastZone = LastCardMonsterZone(run);
+    /* INF20: a binder-less bind has no binder to destroy on a miss (the Spell is not on the field), so it returns at once. */
+    if ((step->a2 & EFFECT_BIND_NO_BINDER) != 0)
+      return lastZone == NULL ? DUEL_ACTION_NO_TARGET : BindLastCardNoBinder(step, run, lastZone);
     result = lastZone == NULL ? DUEL_ACTION_NO_TARGET : BindNotingLastCard(step, run, lastZone);
   } else {
     result = PickOneField(SK_ACT_BIND, EFFECT_ZONE_MONSTERS, askPlayer, step, run);

@@ -44,7 +44,7 @@ EFFECT_DOC = ROOT / "documentation" / "effect-data-system.md"
 COST_CARDS = ("PREMATURE_BURIAL", "AUTONOMOUS_ACTION_UNIT", "DARK_MAGIC_CURTAIN", "TOON_WORLD", "TWISTER",
               "DARK_MAGIC_VEIL", "CONFISCATION", "DELINQUENT_DUO", "FINAL_COUNTDOWN",
               "DIMENSION_FUSION",
-              "A_HERO_LIVES")  # PG18: Final Countdown's LP cost; PG39: Dimension Fusion's 2000 LP cost (SK_CHANGE_LP cost); INF8: A Hero Lives (half LP)
+              "A_HERO_LIVES", "INSTANT_FUSION")  # INF20: Instant Fusion (the 1000 LP cost, SK_REQUIRE cost and SK_CHANGE_LP cost)  # PG18: Final Countdown's LP cost; PG39: Dimension Fusion's 2000 LP cost (SK_CHANGE_LP cost); INF8: A Hero Lives (half LP)
 
 EXPECTED_RULE_ROW = {"cardId": "SPELL_ECONOMICS", "trigger": "RULE", "rules": ["NO_SPELL_LP_COST"]}
 

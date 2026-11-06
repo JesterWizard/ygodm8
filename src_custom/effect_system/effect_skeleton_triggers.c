@@ -8,6 +8,7 @@
 #include "effect_name_lock.h"
 #include "effect_scripts.h"
 #include "effect_skeleton.h"
+#include "effect_attack_target.h"
 #include "effect_optional.h"
 #include "summon_tribute.h"
 #include "expanded_graveyard.h"
@@ -683,6 +684,24 @@ u8 EffectCond_SkelAttackDeclared(struct EffectCtx *ctx)
     return FALSE;
   ctx->zone = zone;
   return SkelTargetGate(ctx);
+}
+
+/* INF20 (Lightsworn Barrier): a TRAP_ON_ATTACK row with an event_filter runs only when the attacked monster (the attack window's target,
+ * EffectAttackTarget_Zone) matches the filter, as the trap's controller's monster. A direct attack has no target, so the row does not
+ * fire. The row without a filter is the plain attack-window gate (EffectCond_SkeletonGate). */
+u8 EffectCond_SkelTrapAttack(struct EffectCtx *ctx)
+{
+  const struct EffectScript *script = ctx->effect != NULL ? EffectScript_GetByIndex(ctx->effect->scriptIndex) : NULL;
+  struct DuelCard *target = NULL;
+  u16 owner = ctx->effect != NULL ? ctx->effect->cardId : CARD_NONE;
+
+  if (script != NULL && script->eventFilter != 0) {
+    if (!EffectAttackTarget_Zone(&target))
+      return FALSE;
+    if (!EffectFilter_MatchCardOwnedBy(script->eventFilter, target->id, target, owner))
+      return FALSE;
+  }
+  return EffectCond_SkeletonGate(ctx);
 }
 
 /* ON_ATTACKED: the event's defender is this card, face-up for effects. The event's timing flag (EFFECT_EVENT_ATTACK_AFTER_DAMAGE)
