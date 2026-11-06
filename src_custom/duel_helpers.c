@@ -106,7 +106,6 @@
 #include "effect_cell_gb.h"
 #include "harpie_conductor.h"
 #include "harpie_lady_elegance_lock.h"
-#include "victoria.h"
 
 
 extern void UpdateDuelGfxExceptField(void);
@@ -1859,7 +1858,6 @@ static const DuelAttackZoneCheckFn sAttackZoneChecks[] __attribute__((section(".
   AromaseraphySweetMarjoram_CanAttackMonsterZone,
   EvilHeroMaliciousFiend_CanAttackMonsterZone,
   MorphtronicCameran_CanAttackMonsterZone,
-  Victoria_CanAttackMonsterZone,
 };
 
 u8 Duel_TryApplyDynamicZoneStats(struct DuelCard *zone)

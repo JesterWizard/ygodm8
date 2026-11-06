@@ -987,8 +987,8 @@
       "verdict": "SPLIT",
       "missing": "DESIGNER_DECISION: rounding +100 ATK per card to one 500 stage per card is a 5x buff (the per-count total grows with the GY); kept out of the conversion until the designer decides.",
       "suggested_text": "This card gains 500 ATK for each Neo-Spacian and HERO monster in your GY.",
-      "batch": "INF6",
-      "deferred_reason": "INF6: rows drafted in scratchpad/inf6_research.md, emulator proof not reached; retry"
+      "batch": "INF7",
+      "deferred_reason": "INF7: the converted PERMANENT scan (per GRAVEYARD, this_card) read 0 in the emulator (layouts 462/463) with the approved filter, a plain MONSTER filter, a MONSTERS zone and a plain SCAN amount; cause not found. Legacy kept (activated_effects/elemental_hero_brave_neos.c). Retry."
     },
     {
       "cardId": "ELEMENTAL_HERO_COSMO_NEOS",

@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `721` effects
+- `719` effects
 
 ## Tally
 
@@ -696,7 +696,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `spell_effects` | `Shining Sarcophagus` | `src_custom/spell_effects/shining_sarcophagus.c` |
 | `activated_effects` | `Silent Swordsman` | `src_custom/activated_effects/silent_swordsman.c` |
 | `activated_effects` | `Soul Absorbing Bone Tower` | `src_custom/activated_effects/soul_absorbing_bone_tower.c` |
-| `activated_effects` | `Substitoad` | `src_custom/activated_effects/substitoad.c` |
 | `activated_effects` | `The Agent Of Destruction Venus` | `src_custom/activated_effects/the_agent_of_destruction_venus.c` |
 | `activated_effects` | `The Agent Of Entropy Uranus` | `src_custom/activated_effects/the_agent_of_entropy_uranus.c` |
 | `activated_effects` | `The Agent Of Life Neptune` | `src_custom/activated_effects/the_agent_of_life_neptune.c` |
@@ -706,7 +705,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Toadally Awesome` | `src_custom/activated_effects/toadally_awesome.c` |
 | `activated_effects` | `Treeborn Frog` | `src_custom/activated_effects/treeborn_frog.c` |
 | `activated_effects` | `Tualatin` | `src_custom/activated_effects/tualatin.c` |
-| `activated_effects` | `Victoria` | `src_custom/activated_effects/victoria.c` |
 | `activated_effects` | `Zeradias Herald Of Heaven` | `src_custom/activated_effects/zeradias_herald_of_heaven.c` |
 | `activated_effects` | `The Agent Of Mysteru Earth` | `src_custom/activated_effects/the_agent_of_mysteru_earth.c` |
 | `card_passives` | `Thunder Nyan Nyan` | `src_custom/card_passives/thunder_nyan_nyan.c` |

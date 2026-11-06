@@ -1968,7 +1968,13 @@
     {"cardId": "POT_OF_AVARICE", "kind": "SPELL", "trigger": "ACTIVATE", "steps": [{"op": "SK_RETURN_TO_DECK", "who": "SELF", "zone": "GRAVEYARD", "count": 5, "pick": true, "filter": {"card_kind": "MONSTER"}}, {"op": "SK_DRAW", "who": "SELF", "count": 2}]},
     {"cardId": "ELEMENTAL_HERO_HEAT", "trigger": "PERMANENT", "steps": [{"op": "SK_STAT_DELTA", "stat": "ATK", "amount": 200, "mode": "SCAN", "this_card": true, "per": {"who": "SELF", "zone": "MONSTERS", "face_up_only": true, "filter": {"card_kind": "MONSTER", "name_contains": "Elemental HERO"}}}]},
     {"cardId": "GOLDEN_HOMUNCULUS", "trigger": "PERMANENT", "steps": [{"op": "SK_STAT_DELTA", "stat": "BOTH", "amount": 300, "mode": "SCAN", "this_card": true, "per": {"who": "SELF", "zone": "BANISHED"}}]},
-    {"cardId": "HELIOS_THE_PRIMORDIAL_SUN", "trigger": "PERMANENT", "steps": [{"op": "SK_STAT_DELTA", "stat": "BOTH", "amount": 100, "mode": "SCAN", "this_card": true, "per": {"who": "BOTH", "zone": "BANISHED", "filter": {"card_kind": "MONSTER"}}}]}
+    {"cardId": "HELIOS_THE_PRIMORDIAL_SUN", "trigger": "PERMANENT", "steps": [{"op": "SK_STAT_DELTA", "stat": "BOTH", "amount": 100, "mode": "SCAN", "this_card": true, "per": {"who": "BOTH", "zone": "BANISHED", "filter": {"card_kind": "MONSTER"}}}]},
+    {"cardId": "VICTORIA", "trigger": "IGNITION", "steps": [{"op": "SK_SPECIAL_SUMMON", "from": "GRAVEYARD", "from_who": "OPP", "count": 1, "pick": true, "filter": {"card_kind": "MONSTER", "type": "DRAGON"}}]},
+    {"cardId": "VICTORIA", "trigger": "RULE", "rules": ["CANNOT_BE_ATTACKED"], "grant": {"who": "SELF", "filter": {"card_kind": "MONSTER", "type": "FAIRY", "face_up_only": true, "exclude_self": true}}},
+    {"cardId": "SUBSTITOAD", "trigger": "IGNITION", "steps": [{"op": "SK_TRIBUTE", "count": 1, "pick": true, "filter": {"card_kind": "MONSTER"}}, {"op": "SK_SPECIAL_SUMMON", "from": "DECK", "count": 1, "filter": {"card_kind": "MONSTER", "card_id": "TREEBORN_FROG"}}]},
+    {"cardId": "SUBSTITOAD", "trigger": "RULE", "rules": ["CANNOT_BE_DESTROYED_BY_BATTLE"], "grant": {"who": "SELF", "filter": {"card_kind": "MONSTER", "card_id": "TREEBORN_FROG"}}},
+    {"cardId": "REAPER_SCYTHE_DREADSCYTHE", "kind": "SPELL", "trigger": "ACTIVATE", "stays_on_field": true, "steps": [{"op": "SK_EQUIP", "filter": {"card_kind": "MONSTER", "card_id": "GUARDIAN_DREADSCYTHE"}, "stat_row": true}]},
+    {"cardId": "REAPER_SCYTHE_DREADSCYTHE", "kind": "SPELL", "trigger": "PERMANENT", "steps": [{"op": "SK_STAT_DELTA", "stat": "ATK", "amount": 500, "mode": "SCAN", "equipped": true, "per": {"who": "BOTH", "zone": "GRAVEYARD", "filter": {"card_kind": "MONSTER"}}}]}
   ],
   "effects": [
     {"cardId": "CARD_NONE", "kind": "SPELL", "type": "CONTINUOUS", "code": "ON_DAMAGE_CALC",

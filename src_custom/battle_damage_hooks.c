@@ -77,7 +77,6 @@
 #include "simple_piercers.h"
 #include "ancient_gear_engineer_battle.h"
 #include "gladiator_beast_battled.h"
-#include "substitoad.h"
 #include "turbo_rocket.h"
 #include "yubel.h"
 #include "armed_neos.h"
@@ -464,8 +463,6 @@ void CheckGraveyardAndLoserFlags__Replacement(void) {
       sActionData.flags &= (u8)~FLAG_GRAVEYARD_PLAYER;
     } else if (ElShaddollWendigo_PreventsBattleDestroy(zone)) {
       sActionData.flags &= (u8)~FLAG_GRAVEYARD_PLAYER;
-    } else if (Substitoad_PreventsBattleDestroy(zone)) {
-      sActionData.flags &= (u8)~FLAG_GRAVEYARD_PLAYER;
     } else if (MorphtronicBoarden_PreventsBattleDestroy(zone)) {
       sActionData.flags &= (u8)~FLAG_GRAVEYARD_PLAYER;
     } else if (AromageJasmine_PreventsBattleDestroy(zone)) {
@@ -504,8 +501,6 @@ void CheckGraveyardAndLoserFlags__Replacement(void) {
     } else if (AromaJar_PreventsBattleDestroy(zone)) {
       sActionData.flags &= (u8)~FLAG_GRAVEYARD_OPPONENT;
     } else if (ElShaddollWendigo_PreventsBattleDestroy(zone)) {
-      sActionData.flags &= (u8)~FLAG_GRAVEYARD_OPPONENT;
-    } else if (Substitoad_PreventsBattleDestroy(zone)) {
       sActionData.flags &= (u8)~FLAG_GRAVEYARD_OPPONENT;
     } else if (MorphtronicBoarden_PreventsBattleDestroy(zone)) {
       sActionData.flags &= (u8)~FLAG_GRAVEYARD_OPPONENT;

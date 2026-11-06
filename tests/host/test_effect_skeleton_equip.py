@@ -170,7 +170,7 @@ class EquipGeneratedTableTests(unittest.TestCase):
         # PG10 appends United We Stand and Mage Power (0 stages, no rule: their stats come from the PERMANENT stat row).
         self.assertIn("  { UNITED_WE_STAND, 0, 0 },", text)
         self.assertIn("  { MAGE_POWER, 0, 0 },", text)
-        self.assertIn("#define EFFECT_EQUIP_ROW_COUNT 6", text)
+        self.assertIn("#define EFFECT_EQUIP_ROW_COUNT 7", text)
 
     def test_enum_value_is_appended_last(self):
         text = _read(SCRIPTS_H)

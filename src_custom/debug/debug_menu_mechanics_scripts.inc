@@ -601,3 +601,26 @@ static const u8 sShot_Title_INF6GoldenCtl[] APPEND_RODATA = "INF6 Golden Homuncu
 static const u8 sShot_Title_INF6HeliosYes[] APPEND_RODATA = "INF6 Helios (layout 454)";
 static const u8 sShot_Title_INF6HeliosCtl[] APPEND_RODATA = "INF6 Helios control (layout 455)";
 /* INF6 END */
+/* INF7 BEGIN (layouts 456+) */
+static const u8 sShot_Title_INF7VictoriaYes[] APPEND_RODATA = "INF7 Victoria IGNITION";
+static const u8 sShot_Title_INF7VictoriaCtl[] APPEND_RODATA = "INF7 Victoria control";
+static const u8 sShot_Title_INF7SubstitoadYes[] APPEND_RODATA = "INF7 Substitoad IGNITION";
+static const u8 sShot_Title_INF7SubstitoadCtl[] APPEND_RODATA = "INF7 Substitoad control";
+static const u8 sShot_Title_INF7SubstitoadBattleYes[] APPEND_RODATA = "INF7 Substitoad battle";
+static const u8 sShot_Title_INF7SubstitoadBattleCtl[] APPEND_RODATA = "INF7 Substitoad battle control";
+static const u8 sShot_Title_INF7BraveNeosScanYes[] APPEND_RODATA = "INF7 DEFERRED (legacy) Brave Neos scan";
+static const u8 sShot_Title_INF7BraveNeosScanCtl[] APPEND_RODATA = "INF7 DEFERRED (legacy) Brave Neos scan control";
+static const u8 sShot_Title_INF7BraveNeosSearchYes[] APPEND_RODATA = "INF7 DEFERRED (legacy) Brave Neos search";
+static const u8 sShot_Title_INF7BraveNeosSearchCtl[] APPEND_RODATA = "INF7 DEFERRED (legacy) Brave Neos search control";
+static const u8 sShot_Title_INF7ScytheYes[] APPEND_RODATA = "INF7 Reaper Scythe equip";
+static const u8 sShot_Title_INF7ScytheCtl[] APPEND_RODATA = "INF7 Reaper Scythe control";
+static const u8 sShot_Title_INF7ScytheIgnitionYes[] APPEND_RODATA = "INF7 Guardian Dreadscythe IGNITION";
+static const u8 sShot_Title_INF7InstantFusionYes[] APPEND_RODATA = "INF7 DEFERRED (legacy) Instant Fusion";
+static const u8 sShot_Title_INF7InstantFusionCtl[] APPEND_RODATA = "INF7 DEFERRED (legacy) Instant Fusion control";
+static const u8 sShot_Title_INF7SummonerYes[] APPEND_RODATA = "INF7 DEFERRED (no row) Summoner of Illusions FLIP";
+static const u8 sShot_Title_INF7SummonerCtl[] APPEND_RODATA = "INF7 DEFERRED (no row) Summoner of Illusions control";
+static const u8 sShot_Title_INF7VictoriaAi[] APPEND_RODATA = "INF7 Victoria AI path";
+static const u8 sShot_Title_INF7VictoriaGrantYes[] APPEND_RODATA = "INF7 Victoria grant";
+static const u8 sShot_Title_INF7VictoriaGrantVictoria[] APPEND_RODATA = "INF7 Victoria grant, Victoria as target";
+static const u8 sShot_Title_INF7VictoriaGrantCtl[] APPEND_RODATA = "INF7 Victoria grant control";
+/* INF7 END */

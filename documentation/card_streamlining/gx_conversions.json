@@ -1097,6 +1097,32 @@
       "kept": "PERMANENT SCAN row: SK_STAT_DELTA BOTH 100 this_card, per BOTH BANISHED, filter MONSTER.",
       "dropped": [],
       "deviation": "Counts both duelists' banished monsters (the legacy did too). Legacy activated_effects/helios_the_primordial_sun.c and header deleted. Proven in layouts 454/455."
+    },
+    {
+      "batch": "INF7",
+      "cardId": "VICTORIA",
+      "approved_text": "Once per turn: You can target 1 Dragon-Type monster in your opponent's Graveyard; Special Summon that target to your side of the field. Your opponent cannot target face-up Fairy-Type monsters for attacks, except this one.",
+      "kept": "IGNITION row: SK_SPECIAL_SUMMON from GRAVEYARD, from_who OPP, pick, filter DRAGON. RULE grant CANNOT_BE_ATTACKED to your other face-up Fairy monsters.",
+      "dropped": [],
+      "deviation": "The Fairy lock is field-wide (the legacy checked only Victoria's own row). IGNITION proven in layouts 456/457; the grant proven in layouts 474-476; the AI IGNITION not seen in layout 473. Legacy activated_effects/victoria.c, include/victoria.h and the attack-zone check deleted."
+    },
+    {
+      "batch": "INF7",
+      "cardId": "SUBSTITOAD",
+      "approved_text": "You can Tribute 1 monster to Special Summon 1 Frog monster from your Deck, except Frog the Jam. Frog monsters, except Frog the Jam, cannot be destroyed by battle.",
+      "kept": "IGNITION row: SK_TRIBUTE pick (any monster), then SK_SPECIAL_SUMMON from DECK, card_id TREEBORN_FROG. RULE grant CANNOT_BE_DESTROYED_BY_BATTLE to face-up TREEBORN_FROG.",
+      "dropped": [],
+      "deviation": "The legacy tribute was a destroy, not a real Tribute. The Frog filter is card_id (the pool's only Frog besides Frog the Jam). Legacy activated_effects/substitoad.c, include/substitoad.h and the battle-destroy hook deleted. Proven in layouts 458-461."
+    },
+    {
+      "batch": "INF7",
+      "cardId": "REAPER_SCYTHE_DREADSCYTHE",
+      "approved_text": "Equip only to Guardian Dreadscythe. It gains 500 ATK for each monster in the Graveyards.",
+      "kept": "SK_EQUIP stat_row (filter card_id GUARDIAN_DREADSCYTHE), ACTIVATE; PERMANENT SCAN SK_STAT_DELTA ATK 500 equipped, per BOTH GRAVEYARD MONSTER.",
+      "dropped": [
+        "the legacy DEF stages (1 stage per monster)"
+      ],
+      "deviation": "ATK only, as printed. The live count replaces the count taken at equip time; guardian_dreadscythe.c no longer applies the static stages. Proven in layouts 466-468."
     }
   ]
 }

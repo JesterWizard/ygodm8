@@ -135,7 +135,7 @@ class TestGeneratedTables(unittest.TestCase):
         self.assertIn("  { GRAVITY_BIND, EFFECT_WHO_BOTH, ", self.scripts)
         self.assertIn("  { DRAGON_S_RAGE, EFFECT_WHO_SELF, ", self.scripts)
         self.assertIn("EFFECT_RULE_CANNOT_ATTACK, 0 },", self.scripts)
-        self.assertIn("#define EFFECT_GRANT_ROW_COUNT 9", self.scripts)  # B2 adds Bergamot (monster grant); V4 adds AMAZONESS_QUEEN (RULE grant); V2 adds EGYPTIAN_GOD_SLIME; G8 adds ENRAGED_BATTLE_OX; S6b adds MAGICIANS_VALKYRIA
+        self.assertIn("#define EFFECT_GRANT_ROW_COUNT 11", self.scripts)  # B2 adds Bergamot (monster grant); V4 adds AMAZONESS_QUEEN (RULE grant); V2 adds EGYPTIAN_GOD_SLIME; G8 adds ENRAGED_BATTLE_OX; S6b adds MAGICIANS_VALKYRIA
 
     def test_grant_cards_have_no_self_rule_row(self):
         rules = re.search(r"sEffectRuleRows\[\] .*?= \{(.*?)\};", self.registry, re.S)
@@ -254,7 +254,7 @@ class TestGeneratorRules(unittest.TestCase):
         # S6b adds MAGICIANS_VALKYRIA, a monster grant (CANNOT_BE_ATTACKED to its other Spellcasters).
         self.assertEqual(grant_cards, {"GRAVITY_BIND", "DRAGON_S_RAGE", "MAGICIANS_VALKYRIA", "ENRAGED_BATTLE_OX",
                                        "LADY_OF_D", "AMAZONESS_PET_LIGER", "EGYPTIAN_GOD_SLIME", "AMAZONESS_QUEEN",
-                                       "AROMAGE_BERGAMOT"})  # B2 adds Bergamot (monster grant of PIERCING, while lp_higher)  # V4 adds the Queen (RULE grant); V2 adds the Slime (RULE grant); G8 adds the Ox (monster grant)
+                                       "AROMAGE_BERGAMOT", "VICTORIA", "SUBSTITOAD"})  # INF7: Victoria and Substitoad (RULE grants)  # B2 adds Bergamot (monster grant of PIERCING, while lp_higher)  # V4 adds the Queen (RULE grant); V2 adds the Slime (RULE grant); G8 adds the Ox (monster grant)
 
 
 class TestReaders(unittest.TestCase):

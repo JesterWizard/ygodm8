@@ -541,3 +541,26 @@ extern const struct TimedDuelLayout sScreenshotLayout_INF6GoldenCtl;
 extern const struct TimedDuelLayout sScreenshotLayout_INF6HeliosYes;
 extern const struct TimedDuelLayout sScreenshotLayout_INF6HeliosCtl;
 /* INF6 END */
+/* INF7 BEGIN (layouts 456+) */
+extern const struct TimedDuelLayout sScreenshotLayout_INF7VictoriaYes;
+extern const struct TimedDuelLayout sScreenshotLayout_INF7VictoriaCtl;
+extern const struct TimedDuelLayout sScreenshotLayout_INF7SubstitoadYes;
+extern const struct TimedDuelLayout sScreenshotLayout_INF7SubstitoadCtl;
+extern const struct TimedDuelLayout sScreenshotLayout_INF7SubstitoadBattleYes;
+extern const struct TimedDuelLayout sScreenshotLayout_INF7SubstitoadBattleCtl;
+extern const struct TimedDuelLayout sScreenshotLayout_INF7BraveNeosScanYes;
+extern const struct TimedDuelLayout sScreenshotLayout_INF7BraveNeosScanCtl;
+extern const struct TimedDuelLayout sScreenshotLayout_INF7BraveNeosSearchYes;
+extern const struct TimedDuelLayout sScreenshotLayout_INF7BraveNeosSearchCtl;
+extern const struct TimedDuelLayout sScreenshotLayout_INF7ScytheYes;
+extern const struct TimedDuelLayout sScreenshotLayout_INF7ScytheCtl;
+extern const struct TimedDuelLayout sScreenshotLayout_INF7ScytheIgnitionYes;
+extern const struct TimedDuelLayout sScreenshotLayout_INF7InstantFusionYes;
+extern const struct TimedDuelLayout sScreenshotLayout_INF7InstantFusionCtl;
+extern const struct TimedDuelLayout sScreenshotLayout_INF7SummonerYes;
+extern const struct TimedDuelLayout sScreenshotLayout_INF7SummonerCtl;
+extern const struct TimedDuelLayout sScreenshotLayout_INF7VictoriaAi;
+extern const struct TimedDuelLayout sScreenshotLayout_INF7VictoriaGrantYes;
+extern const struct TimedDuelLayout sScreenshotLayout_INF7VictoriaGrantVictoria;
+extern const struct TimedDuelLayout sScreenshotLayout_INF7VictoriaGrantCtl;
+/* INF7 END */

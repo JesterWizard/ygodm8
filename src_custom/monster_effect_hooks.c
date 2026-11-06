@@ -570,10 +570,6 @@ unsigned char CanActivateGRAVEKEEPERS_SPIRITUALIST(void);
 void ActivateGRAVEKEEPERS_SPIRITUALISTEffect(void);
 unsigned char CanActivateELEMENTAL_HERO_BRAVE_NEOS(void);
 void ActivateELEMENTAL_HERO_BRAVE_NEOSEffect(void);
-unsigned char CanActivateSUBSTITOAD(void);
-void ActivateSUBSTITOADEffect(void);
-unsigned char CanActivateVICTORIA(void);
-void ActivateVICTORIAEffect(void);
 unsigned char CanActivateHELIOS_DUO_MEGISTUS(void);
 void ActivateHELIOS_DUO_MEGISTUSEffect(void);
 unsigned char CanActivateLEVEL_EATER(void);
@@ -1842,10 +1838,6 @@ FAILED:
     ActivateELEMENTAL_HERO_AQUA_NEOSEffect();
     return;
   }
-  if (gMonEffect.id == ELEMENTAL_HERO_BRAVE_NEOS) {
-    ActivateELEMENTAL_HERO_BRAVE_NEOSEffect();
-    return;
-  }
   if (gMonEffect.id == ELEMENTAL_HERO_CHAOS_NEOS) {
     ActivateELEMENTAL_HERO_CHAOS_NEOSEffect();
     return;
@@ -2429,12 +2421,12 @@ FAILED:
     ActivateMAXX_CEffect();
     return;
   }
-  if (gMonEffect.id == SOUL_ABSORBING_BONE_TOWER) {
-    ActivateSOUL_ABSORBING_BONE_TOWEREffect();
+  if (gMonEffect.id == ELEMENTAL_HERO_BRAVE_NEOS) {
+    ActivateELEMENTAL_HERO_BRAVE_NEOSEffect();
     return;
   }
-  if (gMonEffect.id == SUBSTITOAD) {
-    ActivateSUBSTITOADEffect();
+  if (gMonEffect.id == SOUL_ABSORBING_BONE_TOWER) {
+    ActivateSOUL_ABSORBING_BONE_TOWEREffect();
     return;
   }
   if (gMonEffect.id == THE_AGENT_OF_DESTRUCTION_VENUS) {
@@ -2467,10 +2459,6 @@ FAILED:
   }
   if (gMonEffect.id == TUALATIN) {
     ActivateTUALATINEffect();
-    return;
-  }
-  if (gMonEffect.id == VICTORIA) {
-    ActivateVICTORIAEffect();
     return;
   }
   if (gMonEffect.id == ZERADIAS_HERALD_OF_HEAVEN) {

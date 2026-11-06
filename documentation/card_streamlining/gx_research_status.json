@@ -1071,8 +1071,8 @@
       "verdict": "KEEP",
       "missing": "EXTRA_DECK_SUMMON: SK_SPECIAL_SUMMON has no EXTRA source (only HAND, DECK, GRAVEYARD).",
       "suggested_text": "Pay 1000 LP; Special Summon 1 Level 5 or lower Fusion Monster from your Extra Deck, but it cannot attack, also it is destroyed during the End Phase. (This is treated as a Fusion Summon.) You can only activate 1 Instant Fusion per turn.",
-      "batch": "INF6",
-      "deferred_reason": "INF6: rows drafted in scratchpad/inf6_research.md, emulator proof not reached; retry"
+      "batch": "INF7",
+      "deferred_reason": "INF7: the Extra Deck gate is fixed (ExtraSummonHasTarget), but the row cannot bind: SK_BIND target LAST_CARD from the non-continuous Spell fails (EffectBind_Record needs the binder in a backrow zone), so the run stops and the CANNOT_ATTACK lock and End Phase record are lost. Legacy kept (spell_effects/instant_fusion.c). Layouts 469/470 record the legacy result (legacy pays 1000 LP from 500 LP: player LP 0). Retry."
     },
     {
       "cardId": "GUARDIAN_EATOS",
@@ -1204,12 +1204,11 @@
     },
     {
       "cardId": "REAPER_SCYTHE_DREADSCYTHE",
-      "status": "DEFERRED",
+      "status": "CONVERTED",
       "verdict": "KEEP",
-      "missing": "EQUIP_LINK: an Equip Spell that gives stages to the equipped monster. SK_STAGE_PER_COUNT changes only the owning card.",
       "suggested_text": "Equip only to Guardian Dreadscythe. It gains 500 ATK for each monster in the Graveyards.",
-      "batch": "INF6",
-      "deferred_reason": "INF6: rows drafted in scratchpad/inf6_research.md, emulator proof not reached; retry"
+      "batch": "INF7",
+      "commit": "INF7"
     },
     {
       "cardId": "RED_EYES_DARKNESS_METAL_DRAGON",
@@ -1266,8 +1265,8 @@
       "verdict": "ADD_EFFECT",
       "missing": "EXTRA_DECK_SUMMON: SK_SPECIAL_SUMMON has no Extra Deck source (it takes HAND, DECK or GRAVEYARD). The End Phase destroy of that Fusion needs a target to record.",
       "suggested_text": "FLIP: Tribute 1 other monster, and if you do, Special Summon 1 Fusion Monster from your Extra Deck, but destroy it during the End Phase of this turn.",
-      "batch": "INF6",
-      "deferred_reason": "INF6: generator allows ON_FLIP LAST_CARD since INF6; row not written yet"
+      "batch": "INF7",
+      "deferred_reason": "INF7: ON_FLIP row not added. Layout 471 (FLIP by the AI attack) tributed Dark Magician, but no Fusion was seen and the AI Skull left the field; the End Phase destroy is unverified. No legacy exists; no row written. Retry."
     },
     {
       "cardId": "THE_A_FORCES",
@@ -2738,12 +2737,11 @@
     },
     {
       "cardId": "SUBSTITOAD",
-      "status": "DEFERRED",
-      "verdict": "TWO_EFFECTS",
-      "missing": "FROG_BATTLE_PROTECT_FIELD: no RULE flag gives a field-wide 'cannot be destroyed by battle' to matching monsters (RULE flags are per zone or grant to S/T-matched monsters). EXCEPT_NAMED_CARD: filters cannot exclude Frog the Jam. (The IGNITION compiles without the except: SK_TRIBUTE + SK_SPECIAL_SUMMON from DECK name_contains Frog.)",
+      "status": "CONVERTED",
+      "verdict": "KEEP",
       "suggested_text": "You can Tribute 1 monster to Special Summon 1 Frog monster from your Deck, except Frog the Jam. Frog monsters, except Frog the Jam, cannot be destroyed by battle.",
-      "batch": "INF6",
-      "deferred_reason": "INF6: rows drafted in scratchpad/inf6_research.md, emulator proof not reached; retry"
+      "batch": "INF7",
+      "commit": "INF7"
     },
     {
       "cardId": "THE_AGENT_OF_DESTRUCTION_VENUS",
@@ -2789,12 +2787,11 @@
     },
     {
       "cardId": "VICTORIA",
-      "status": "DEFERRED",
-      "verdict": "TWO_EFFECTS",
-      "missing": "FAIRY_ATTACK_LOCK: no RULE or grant form for 'opponent cannot target my other face-up Fairy monsters' (RULE CANNOT_BE_ATTACKED is per zone; grants come only from Spell/Trap cards). (The Special Summon part compiles: SK_SPECIAL_SUMMON from GRAVEYARD, from_who OPP, to_who SELF, filter DRAGON.)",
+      "status": "CONVERTED",
+      "verdict": "KEEP",
       "suggested_text": "Once per turn: You can target 1 Dragon-Type monster in your opponent's Graveyard; Special Summon that target to your side of the field. Your opponent cannot target face-up Fairy-Type monsters for attacks, except this one.",
-      "batch": "INF6",
-      "deferred_reason": "INF6: rows drafted in scratchpad/inf6_research.md, emulator proof not reached; retry"
+      "batch": "INF7",
+      "commit": "INF7"
     },
     {
       "cardId": "WARM_WORM",

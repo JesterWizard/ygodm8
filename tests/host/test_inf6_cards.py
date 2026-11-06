@@ -64,11 +64,11 @@ class LegacyKept(unittest.TestCase):
             self.assertFalse((ROOT / rel).exists(), rel)
 
     def test_deferred_or_reverted_cards_have_no_row_and_keep_legacy(self):
-        for card in ("ELEMENTAL_HERO_BRAVE_NEOS", "REAPER_SCYTHE_DREADSCYTHE", "VICTORIA", "SUBSTITOAD",
-                     "SUMMONER_OF_ILLUSIONS", "INSTANT_FUSION", "NEO_SPACE_CONNECTOR"):
+        # INF7: REAPER_SCYTHE_DREADSCYTHE, VICTORIA and SUBSTITOAD have rows now (see tests/host/test_inf7_cards.py).
+        for card in ("ELEMENTAL_HERO_BRAVE_NEOS", "SUMMONER_OF_ILLUSIONS", "INSTANT_FUSION", "NEO_SPACE_CONNECTOR"):
             self.assertEqual(_rows(card), [], card)
-        for rel in ("src_custom/activated_effects/elemental_hero_brave_neos.c", "src_custom/activated_effects/victoria.c",
-                    "src_custom/activated_effects/substitoad.c", "src_custom/spell_effects/instant_fusion.c",
+        for rel in ("src_custom/activated_effects/elemental_hero_brave_neos.c",
+                    "src_custom/spell_effects/instant_fusion.c",
                     "src_custom/activated_effects/neo_space_connector.c"):
             self.assertTrue((ROOT / rel).is_file(), rel)
 

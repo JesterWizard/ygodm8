@@ -187,6 +187,8 @@ class TestRealManifestUnchanged(unittest.TestCase):
         # Batch B4 adds Silent Magician LV4 (ON_ANY_SPELL counter plus ON_STANDBY evolve).
         # PG6 adds Solemn Wishes (ACTIVATE plus TRAP_ON_MY_DRAW) and Appropriate (two TRAP_ON_OPP_DRAW copies).
         self.assertEqual(dupes, {"BREAKER_THE_MAGICAL_WARRIOR", "NIGHTMARE_WHEEL", "NEEDLE_WALL", "BOTTOMLESS_SHIFTING_SAND",
+                                 # INF7: Victoria (IGNITION plus the RULE grant) and Substitoad (IGNITION plus the RULE grant)
+                                 "VICTORIA", "SUBSTITOAD",
                                  # INF4: The A. Forces (ACTIVATE stays_on_field and the PERMANENT ATK scan)
                                  "THE_A_FORCES",
                                  # B2: Aromage Cananga (PERMANENT stat clause plus ON_LP_GAIN) and Aromage Bergamot (RULE grant plus ON_LP_GAIN)
@@ -236,7 +238,9 @@ class TestRealManifestUnchanged(unittest.TestCase):
                                  # Chainsaw Insect (ON_ATTACK_DECLARED + ON_ATTACKED)
                                  "LEGENDARY_FLAME_LORD", "MAGICAL_MARIONETTE", "CHAINSAW_INSECT",
                                  # PG10: United We Stand and Mage Power (stays-on-field ACTIVATE equip plus PERMANENT stat row)
-                                 "UNITED_WE_STAND", "MAGE_POWER"})  # S6b: ON_ATTACKED plus its battle-indestructible RULE
+                                 "UNITED_WE_STAND", "MAGE_POWER",
+                                 # INF7: Reaper Scythe - Dreadscythe (stays-on-field ACTIVATE equip plus PERMANENT stat row)
+                                 "REAPER_SCYTHE_DREADSCYTHE"})  # S6b: ON_ATTACKED plus its battle-indestructible RULE
 
 
 if __name__ == "__main__":

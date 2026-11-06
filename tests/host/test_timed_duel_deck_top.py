@@ -148,6 +148,8 @@ class TestLayouts(unittest.TestCase):
             # INF4: the Green Gadget (433, 434), Armageddon Knight (435, 436) and Iofiel (437) layouts set the player Deck top.
             "INF4SkillDrainGadgetYes", "INF4GadgetCtl", "INF4ArmaYes", "INF4ArmaCtl", "INF4IofielYes",
             "HorusTheBlackFlameDragonLv6",
+            # INF7: Substitoad (Frog on top of the Deck), Brave Neos search (Neo Space on top, deferred legacy) and Scythe IGNITION (Scythe on top).
+            "INF7SubstitoadYes", "INF7SubstitoadCtl", "INF7BraveNeosSearchYes", "INF7BraveNeosSearchCtl", "INF7ScytheIgnitionYes",
             # PG37: the End Phase layouts (Armed Dragon LV5 and Horus LV4) set the Deck top for the summon (LV7 / LV6).
             "PG37ArmedEndPhaseYes",
             "PG37ArmedEndPhaseControl",

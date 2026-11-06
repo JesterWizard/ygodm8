@@ -3290,6 +3290,28 @@
         "entry": "PERMANENT",
         "note": "INF6: ATK and DEF each 100 per monster removed from play by either duelist."
       }
+    ],
+    "VICTORIA": [
+      {
+        "entry": "IGNITION",
+        "note": "INF7: popups unchanged from HEAD (popup_1 and popup_2 kept). Once per turn (IGNITION default): pick 1 Dragon in the opponent's Graveyard and Special Summon it to your field (the AI takes the highest-ATK Dragon). The Fairy lock is a RULE grant, CANNOT_BE_ATTACKED on your other face-up Fairies, field-wide (the legacy lock applied only on Victoria's own row)."
+      }
+    ],
+    "SUBSTITOAD": [
+      {
+        "entry": "IGNITION",
+        "note": "INF7: a real Tribute of 1 monster (pick on your row; Substitoad may tribute itself) to Special Summon TREEBORN_FROG from the Deck. The Frog filter is card_id TREEBORN_FROG, the only Frog besides Frog the Jam in the pool: brittle if another Frog is added."
+      },
+      {
+        "entry": "RULE",
+        "note": "INF7: CANNOT_BE_DESTROYED_BY_BATTLE granted to face-up TREEBORN_FROG (the battle half of the printed text). A Substitoad that tributes itself loses the grant."
+      }
+    ],
+    "REAPER_SCYTHE_DREADSCYTHE": [
+      {
+        "entry": "ACTIVATE",
+        "note": "INF7: Equip only to Guardian Dreadscythe (SK_EQUIP stat_row). The ATK is the live count of monsters in both Graveyards, 500 each (the PERMANENT SCAN entry). The legacy also gave 1 stage of DEF per monster; the printed text says ATK only, so the DEF is dropped. guardian_dreadscythe.c no longer applies the static stage count."
+      }
     ]
   }
 }

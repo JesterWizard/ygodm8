@@ -109,6 +109,12 @@ static u8 ExtraGateHoldsBeforeTribute(u8 filterIndex, const struct EffectRunCtx 
   return FALSE;
 }
 
+/* INF7: the filter flags that read LAST CARD (Level, ATK or the Extra/Deck Level relations). Only a step with one of them needs a
+ * monster to stand in for the tributed card before the Tribute; any other step (e.g. Instant Fusion's Level 5 or lower Fusion) scans
+ * the Extra Deck directly, so an empty monster row does not block it. */
+#define EXTRA_SUMMON_LAST_DEPENDENT_FLAGS2 (EFFECT_FILTER2_LEVEL_REL_LAST | EFFECT_FILTER2_ATK_LE_LAST | EFFECT_FILTER2_LEVEL_LT_LAST \
+                                            | EFFECT_FILTER2_DECK_LEVEL_REL | EFFECT_FILTER2_EXTRA_LEVEL_REL)
+
 static u8 ExtraSummonHasTarget(const struct EffectScriptStep *step, const struct EffectRunCtx *run)
 {
   u16 *extra;
@@ -116,7 +122,8 @@ static u8 ExtraSummonHasTarget(const struct EffectScriptStep *step, const struct
 
   if (!gRuntimeConfig.enable_extra_deck)
     return FALSE;
-  if (run->last == NULL || run->last->cardId == CARD_NONE)
+  if ((run->last == NULL || run->last->cardId == CARD_NONE)
+      && (EffectFilter_Get(step->filter)->flags2 & EXTRA_SUMMON_LAST_DEPENDENT_FLAGS2) != 0)
     return ExtraGateHoldsBeforeTribute(step->filter, run);
 
   extra = ActiveExtraDeck();

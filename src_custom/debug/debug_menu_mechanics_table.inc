@@ -985,3 +985,48 @@
   MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF6HeliosCtl, DUELIST_TRISTAN_092,
                            sShot_Title_INF6HeliosCtl, NULL, NULL, CARD_NONE)
 /* INF6 END */
+
+/* INF7 BEGIN (layouts 456+) */
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF7VictoriaYes, DUELIST_TRISTAN_092,
+                           sShot_Title_INF7VictoriaYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF7VictoriaCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_INF7VictoriaCtl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF7SubstitoadYes, DUELIST_TRISTAN_092,
+                           sShot_Title_INF7SubstitoadYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF7SubstitoadCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_INF7SubstitoadCtl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF7SubstitoadBattleYes, DUELIST_TRISTAN_092,
+                           sShot_Title_INF7SubstitoadBattleYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF7SubstitoadBattleCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_INF7SubstitoadBattleCtl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF7BraveNeosScanYes, DUELIST_TRISTAN_092,
+                           sShot_Title_INF7BraveNeosScanYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF7BraveNeosScanCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_INF7BraveNeosScanCtl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF7BraveNeosSearchYes, DUELIST_TRISTAN_092,
+                           sShot_Title_INF7BraveNeosSearchYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF7BraveNeosSearchCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_INF7BraveNeosSearchCtl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF7ScytheYes, DUELIST_TRISTAN_092,
+                           sShot_Title_INF7ScytheYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF7ScytheCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_INF7ScytheCtl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF7ScytheIgnitionYes, DUELIST_TRISTAN_092,
+                           sShot_Title_INF7ScytheIgnitionYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF7InstantFusionYes, DUELIST_TRISTAN_092,
+                           sShot_Title_INF7InstantFusionYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF7InstantFusionCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_INF7InstantFusionCtl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF7SummonerYes, DUELIST_TRISTAN_092,
+                           sShot_Title_INF7SummonerYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF7SummonerCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_INF7SummonerCtl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF7VictoriaAi, DUELIST_TRISTAN_092,
+                           sShot_Title_INF7VictoriaAi, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF7VictoriaGrantYes, DUELIST_TRISTAN_092,
+                           sShot_Title_INF7VictoriaGrantYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF7VictoriaGrantVictoria, DUELIST_TRISTAN_092,
+                           sShot_Title_INF7VictoriaGrantVictoria, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF7VictoriaGrantCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_INF7VictoriaGrantCtl, NULL, NULL, CARD_NONE)
+/* INF7 END */
