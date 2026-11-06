@@ -13,6 +13,7 @@
 #include "expanded_graveyard.h"
 #include "world_suppression.h"
 #include "tribute.h"
+#include "gladiator_beast_battled.h"
 
 extern u8 IsSkillDrainActiveOnField(void);
 
@@ -536,8 +537,21 @@ u8 EffectCond_SkelBattleDestroys(struct EffectCtx *ctx)
   return SkelTargetGate(ctx);
 }
 
+/* GB1: the row's while is self_battled_this_turn (the Gladiator Beast tag-out). Such a row needs no remembered kill: its
+ * own while carries the battle condition. */
+static u8 EndOfBattleRowIsBattled(const struct EffectCtx *ctx)
+{
+  const struct EffectScript *script;
+
+  if (ctx->effect == NULL || ctx->effect->scriptIndex == EFFECT_SCRIPT_INDEX_NONE)
+    return FALSE;
+  script = EffectScript_GetByIndex(ctx->effect->scriptIndex);
+  return script != NULL && Effect_WhileCondIsKind(script->whileCond, EFFECT_WHILE_BATTLED_THIS_TURN);
+}
+
 /* PG28 (Vampire Baby): ON_END_OF_BATTLE_PHASE. The turn duelist (the event's controller) has a remembered battle kill, and this card
- * is a face-up monster of that side. The kill is the one a Vampire Baby of that duelist set (EffectBattlePhase_RememberKill). */
+ * is a face-up monster of that side. The kill is the one a Vampire Baby of that duelist set (EffectBattlePhase_RememberKill).
+ * GB1: a row with while self_battled_this_turn (no remembered kill) is the Gladiator Beast tag-out; see EndOfBattleRowIsBattled. */
 u8 EffectCond_SkelEndOfBattlePhase(struct EffectCtx *ctx)
 {
   const struct EffectEvent *ev = ctx->event;
@@ -546,7 +560,7 @@ u8 EffectCond_SkelEndOfBattlePhase(struct EffectCtx *ctx)
 
   if (ev == NULL || ev->type != EFFECT_EVENT_ON_END_OF_BATTLE_PHASE || owner == CARD_NONE || ev->controller > DUEL_OPPONENT)
     return FALSE;
-  if (EffectBattlePhase_RememberedKill(ev->controller) == CARD_NONE)
+  if (!EndOfBattleRowIsBattled(ctx) && EffectBattlePhase_RememberedKill(ev->controller) == CARD_NONE)
     return FALSE;
   zone = FaceUpOwnerOnSide(owner, ACTIVE_DUELIST_MONSTER_ROW, ACTIVE_DUELIST_BACKROW, ctx->copyIndex);
   if (zone == NULL || !EffectZone_IsFaceUpForEffects(zone))

@@ -39,6 +39,7 @@
 #include "supreme_kings_castle.h"
 #include "thumbs_down.h"
 #include "linked_revive_trap.h"
+#include "effect_cell_gb.h"
 #include "shining_sarcophagus.h"
 
 /* Build-time Effect registry (tools/generate_effect_scripts.py):
@@ -509,6 +510,14 @@ static u8 WhileNoOtherOwnType(u8 ownFixed, const struct DuelCard *ownerZone, u16
   return TRUE;
 }
 
+/* GB1: the kind of a while-table entry (sEffectWhileConds[condIndex].kind), so a guard can test a row's condition kind. */
+u8 Effect_WhileCondIsKind(u8 condIndex, u8 kind)
+{
+  if (condIndex >= EFFECT_WHILE_COND_COUNT)
+    return FALSE;
+  return sEffectWhileConds[condIndex].kind == kind;
+}
+
 u8 Effect_WhileHolds(u8 condIndex, const struct DuelCard *ownerZone, u8 ownerController)
 {
   const struct EffectWhileCond *cond;
@@ -535,6 +544,12 @@ u8 Effect_WhileHolds(u8 condIndex, const struct DuelCard *ownerZone, u8 ownerCon
   case EFFECT_WHILE_BATTLE_KILLED_THIS_TURN:
     /* PG37: the owner's cell destroyed a monster by battle this turn (the mark is cleared after the turn-standby event). */
     return EffectCellBattleKill_Get(ownerZone);
+  case EFFECT_WHILE_SUMMONED_BY_GB:
+    /* GB1: the owner was Special Summoned by the effect of a Gladiator Beast (the legacy TAG_SS mark, PlaceMonsterFromId). */
+    return EffectCellGb_SummonedByGb(ownerZone);
+  case EFFECT_WHILE_BATTLED_THIS_TURN:
+    /* GB1: the owner attacked or was attacked this turn (the legacy battled mark, ClearGladiatorBeastBattledMarks at the turn start). */
+    return EffectCellGb_Battled(ownerZone);
   case EFFECT_WHILE_UMI_ON_FIELD:
     /* PG30: param 0 = Umi is on the field; param 1 = it is not (the Tornado Wall destroy row). */
     return EffectUmi_OnField() == (cond->param == 0);

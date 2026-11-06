@@ -274,7 +274,10 @@ enum EffectScriptStepOp {
   EFFECT_SCRIPT_SK_REVERT_FIELD,
   /* PG44 (Double Spell, ACTIVATE): the controller picks a Spell in the opponent's Graveyard, it is placed in this Spell zone and its
    * effect is run as if the controller used it (effect_copy_spell.c, EffectSkeleton_CopySpellFromOppGy). Appended after SK_REVERT_FIELD. */
-  EFFECT_SCRIPT_SK_COPY_SPELL_FROM_OPP_GY
+  EFFECT_SCRIPT_SK_COPY_SPELL_FROM_OPP_GY,
+  /* GB1 (Gladiator Beast tag-out): shuffles the owning monster into its owner's Deck (PutCardOnTopOfDeck, the legacy ReturnCardToDeckTop
+   * and shuffle). Appended after SK_COPY_SPELL_FROM_OPP_GY. */
+  EFFECT_SCRIPT_SK_RETURN_SELF_TO_DECK
 };
 
 /* card.h enum ordinals remapped by card_enums.h for FISH/REPTILE — use for wipes. */

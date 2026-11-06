@@ -502,3 +502,12 @@ static const u8 sShot_Title_E2GilYes[] APPEND_RODATA = "E2 Spined Gillman: Gillm
 static const u8 sShot_Title_E2GilCtl[] APPEND_RODATA = "E2 Gillman control: Grappler 1300 ATK";
 static const u8 sShot_Title_E2WetAct[] APPEND_RODATA = "E2 Wetlands: activation destroys Forest";
 static const u8 sShot_Title_E2WetActCtl[] APPEND_RODATA = "E2 Wetlands control: Forest stays";
+
+static const u8 sShot_Title_GB1LaqYes[] APPEND_RODATA = "GB1 Laquari: tag-out prompt, Yes";
+static const u8 sShot_Title_GB1LaqCtl[] APPEND_RODATA = "GB1 Laquari control: no attack, no prompt";
+static const u8 sShot_Title_GB1LaqNo[] APPEND_RODATA = "GB1 Laquari: tag-out prompt, No";
+static const u8 sShot_Title_GB1MurYes[] APPEND_RODATA = "GB1 Murmillo: on-summon destroy after the tag-out";
+static const u8 sShot_Title_GB1BesYes[] APPEND_RODATA = "GB1 Bestiari: on-summon destroy after the tag-out";
+static const u8 sShot_Title_GB1EqYes[] APPEND_RODATA = "GB1 Equeste: add a GB from the Graveyard after the tag-out";
+static const u8 sShot_Title_GB1AiLaq[] APPEND_RODATA = "GB1 AI Laquari: tag-out on its own turn";
+static const u8 sShot_Title_GB1HopCtl[] APPEND_RODATA = "GB1 Hoplomus: stat control, no summon";

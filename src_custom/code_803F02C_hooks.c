@@ -31,6 +31,7 @@
 #include "effect.h"
 #include "effect_skeleton.h"
 #include "effect_cell_battle_kill.h"
+#include "effect_cell_gb.h"
 #include "yowie.h"
 #include "effect_skip_draw.h"
 #include "effect_name_lock.h"
@@ -496,6 +497,7 @@ void InitBoard__Replacement(void) {
   EffectSkeleton_ResetControlReturns();
   EffectCounters_ResetAll();
   EffectSpecialSummon_ResetAll();
+  EffectCellGb_ResetAll();
   EffectCellBattleKill_ResetAll();
   EffectTurnStages_ResetAll();
   EffectBind_ResetAll();
@@ -865,6 +867,7 @@ void ClearZone__Replacement(struct DuelCard *zone) {
   Effect_OnZoneLeave(zone);
   EffectTurnStages_OnZoneLeave(zone);
   EffectSpecialSummon_Set(zone, FALSE);
+  EffectCellGb_OnZoneCleared(zone);
   EffectSkeleton_ForgetEndPhaseReturn(zone);
   EffectMarkTarget_OnZoneLeave(zone);
   EffectZoneLock_OnZoneLeave(zone);

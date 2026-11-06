@@ -104,6 +104,7 @@
 #include "dark_magician_the_dragon_knight.h"
 #include "divine_serpent_geh.h"
 #include "gladiator_beast_battled.h"
+#include "effect_cell_gb.h"
 #include "harpie_conductor.h"
 #include "harpie_lady_elegance_lock.h"
 #include "victoria.h"
@@ -190,6 +191,7 @@ struct DuelSummonOpts Duel_DefaultSpecialSummonOpts(u8 updateGfx)
   opts.lockMonster = FALSE;
   opts.summonKind = DUEL_SUMMON_KIND_NONE;
   opts.summonFrom = 0;
+  opts.summonByGb = FALSE;
   return opts;
 }
 
@@ -203,6 +205,7 @@ struct DuelSummonOpts Duel_DefaultNormalSummonOpts(u8 updateGfx)
   opts.lockMonster = FALSE;
   opts.summonKind = DUEL_SUMMON_KIND_NONE;
   opts.summonFrom = 0;
+  opts.summonByGb = FALSE;
   return opts;
 }
 
@@ -493,6 +496,8 @@ static enum DuelActionResult PlaceMonsterFromId(u8 turnDuelist, u16 monsterId, s
     bool32 _summonAnim = TryPlaySummonAnimation(monsterId);
     summonZone->id = monsterId;
     InitMonsterZone(summonZone, opts);
+    /* GB1: the per-cell Gladiator Beast marks (effect_cell_gb.c), set before ON_SUMMON: summoned by a GB effect, not battled. */
+    EffectCellGb_OnPlace(summonZone, opts.summonByGb);
     FinishTheWickedAvatarTributeSummon(
         summonZone,
         Duel_FixedMonsterRowForDuelist(TurnDuelistToFixed(turnDuelist)),
@@ -2425,6 +2430,7 @@ struct DuelCard *Duel_TakeControlZone(struct DuelCard *src, u8 newTurnDuelist)
   dst->unk4 = 2;
   dst->effectExhausted = src->effectExhausted;
   dst->effectUsedThisTurn = src->effectUsedThisTurn;
+  EffectCellGb_SetMarks(dst, EffectCellGb_MarksOf(src));
   EffectEvent_ClearZoneNoSend(src);
   Duel_NotifyMonsterZoneChanged(dst);
   if (srcFixedRow != 0xFF)

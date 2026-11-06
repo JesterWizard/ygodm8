@@ -636,7 +636,6 @@ void ApplyFieldZoneStatsToCardInfo(struct DuelCard *zone)
   ApplyEvilHeroDarkestKnightOppAtkPenalty(zone);
   ApplyTheGrandJupiterEquipAtkBonus(zone);
   ApplyTheDespairUranusAtkBoost(zone);
-  ApplyGladiatorBeastTagOutStatBoostToCardInfo(zone);
   ApplyHarpiesHuntingGroundStatBonusToCardInfo(zone);
   ApplyCyberneticZoneAtkBonusToCardInfo(zone);
   ApplyUnstableEvolutionAtkToCardInfo(zone);
@@ -790,7 +789,6 @@ void SetFinalStat__Replacement(struct StatMod *ptr) {
     ApplyEvilHeroDarkestKnightOppAtkPenalty(gSetFinalStatZone);
     ApplyTheGrandJupiterEquipAtkBonus(gSetFinalStatZone);
     ApplyTheDespairUranusAtkBoost(gSetFinalStatZone);
-    ApplyGladiatorBeastTagOutStatBoostToCardInfo(gSetFinalStatZone);
     ApplyHarpiesHuntingGroundStatBonusToCardInfo(gSetFinalStatZone);
     ApplyCyberneticZoneAtkBonusToCardInfo(gSetFinalStatZone);
     ApplyUnstableEvolutionAtkToCardInfo(gSetFinalStatZone);

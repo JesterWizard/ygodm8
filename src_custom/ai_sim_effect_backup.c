@@ -180,6 +180,7 @@ extern u8 gEffectCellBattleKill[2][MAX_ZONES_IN_ROW]; /* PG37: battle kill this 
 extern u64 gEffectTimedSelfLocks[2];       /* PG38: SK_TIMED_LOCK "who" SELF masks per fixed duelist, effect_timed_locks.c */
 extern u16 gEffectEndPhaseReturnIds[2][MAX_ZONES_IN_ROW]; /* PG40: End Phase Extra Deck return records, effect_skeleton_delayed.c */
 extern u8 gEffectDrawWatch[0x12];      /* PG42: the draw watches (struct EffectDrawWatch x3), effect_timed_watch.c */
+extern u8 gEffectCellGbMarks[2][MAX_ZONES_IN_ROW]; /* GB1: the per-cell Gladiator Beast summon and battled marks, effect_cell_gb.c */
 extern u8 gHandLevelDeltaTurn[2];          /* PG33: Cost Down hand Level reduction per fixed duelist, effect_hand_level_delta.c */
 
 #define AI_SIM_SIZE_ZONE_COUNTERS          0xA
@@ -353,6 +354,8 @@ extern u8 gHandLevelDeltaTurn[2];          /* PG33: Cost Down hand Level reducti
 /* PG40: gEffectEndPhaseReturnIds u16[2][5]. */
 /* PG42: gEffectDrawWatch, 3 structs of 6 bytes. */
 #define AI_SIM_SIZE_DRAW_WATCH 0x12
+/* GB1: gEffectCellGbMarks, u8[2][5]. */
+#define AI_SIM_SIZE_CELL_GB_MARKS 0xA
 #define AI_SIM_SIZE_END_PHASE_RETURN_IDS 0x14
 
 static u8 *AiSimEffectBackupOut(u8 *cursor, const void *table, u32 size)
@@ -548,6 +551,7 @@ void AiSimEffectBackup_Save(void)
   b = AiSimEffectBackupOut(b, gEffectTimedSelfLocks, AI_SIM_SIZE_TIMED_SELF_LOCKS);
   b = AiSimEffectBackupOut(b, gEffectEndPhaseReturnIds, AI_SIM_SIZE_END_PHASE_RETURN_IDS);
   b = AiSimEffectBackupOut(b, gEffectDrawWatch, AI_SIM_SIZE_DRAW_WATCH);
+  b = AiSimEffectBackupOut(b, gEffectCellGbMarks, AI_SIM_SIZE_CELL_GB_MARKS);
 }
 
 void AiSimEffectBackup_Restore(void)
@@ -723,4 +727,5 @@ void AiSimEffectBackup_Restore(void)
   b = AiSimEffectBackupIn(b, gEffectTimedSelfLocks, AI_SIM_SIZE_TIMED_SELF_LOCKS);
   b = AiSimEffectBackupIn(b, gEffectEndPhaseReturnIds, AI_SIM_SIZE_END_PHASE_RETURN_IDS);
   b = AiSimEffectBackupIn(b, gEffectDrawWatch, AI_SIM_SIZE_DRAW_WATCH);
+  b = AiSimEffectBackupIn(b, gEffectCellGbMarks, AI_SIM_SIZE_CELL_GB_MARKS);
 }

@@ -147,6 +147,8 @@ OP_ENUM = {
     "SK_PAY_OR_DESTROY_SELF": "EFFECT_SCRIPT_SK_PAY_OR_DESTROY_SELF",
     "SK_REVERT_FIELD": "EFFECT_SCRIPT_SK_REVERT_FIELD",
     "SK_COPY_SPELL_FROM_OPP_GY": "EFFECT_SCRIPT_SK_COPY_SPELL_FROM_OPP_GY",
+    # GB1 (appended after SK_COPY_SPELL_FROM_OPP_GY).
+    "SK_RETURN_SELF_TO_DECK": "EFFECT_SCRIPT_SK_RETURN_SELF_TO_DECK",
 }
 
 # Legacy ops take only these step keys; skeleton ops take the keys in SKELETON_SPECS.
@@ -435,7 +437,7 @@ SKELETON_SPECS = {
     # event_card (PG7): ON_BATTLE_DESTROYS only; summons the battle-destroyed monster (the event's card, from the loser's GY,
     # from_who OPP) and takes no count or filter. See _event_card_check and effect_skeleton_ops.c SpecialSummonEventCard.
     "SK_SPECIAL_SUMMON": {"keys": {"from", "count", "filter", "from_who", "to_who", "position", "event_card", "remembered", "pick", "who",
-                                   "return_to_extra_at_end"},
+                                   "return_to_extra_at_end", "summon_tag"},
                           "required": {"from", "count"},
                           "from": {"HAND", "DECK", "GRAVEYARD", "BANISHED", "EXTRA_DECK"}, "filter": True},
     # Self modes (2, 3) target the owning card only: who/count are not allowed there.
@@ -555,6 +557,9 @@ SKELETON_SPECS = {
     # PG44 (Pandemonium, ACTIVATE SPELL): the field goes back to the Arena (no keys). PG44 (Double Spell, ACTIVATE SPELL): the
     # controller takes a Spell from the opponent's Graveyard and runs its effect (no keys; the discard before it is the cost).
     "SK_REVERT_FIELD": {"keys": set(), "required": set(), "filter": False},
+    # GB1 (Gladiator Beast tag-out): the owning monster goes to the top of its controller's Deck, the undrawn part is shuffled.
+    # No keys. Gate: the owning card is on the field (as SK_SEND_SELF_TO_GY).
+    "SK_RETURN_SELF_TO_DECK": {"keys": set(), "required": set(), "filter": False},
     "SK_COPY_SPELL_FROM_OPP_GY": {"keys": set(), "required": set(), "filter": False},
     # PG40 (De-Fusion, ACTIVATE SPELL, after SK_RETURN_TO_EXTRA_DECK): Special Summons the recorded Fusion Materials from the
     # controller's Graveyard, only when all of them are there. optional_step: the controller may decline (s0 EFFECT_STEP_OPTIONAL).
@@ -1025,6 +1030,11 @@ WHILE_KIND_OF = {
     "marked_gone": "MARKED_GONE",
     # PG37 (Armed Dragon LV5, Horus LV4): the owner destroyed a monster by battle this turn (true only).
     "self_battle_killed_this_turn": "BATTLE_KILLED_THIS_TURN",
+    # GB1 (Gladiator Beast tag-out, stat clauses, on-summon clauses): the owner was Special Summoned by the effect of a Gladiator
+    # Beast (the legacy TAG_SS zone mark, set by PlaceMonsterFromId for "summon_tag": "GB"), and the owner attacked or was attacked
+    # this turn (the legacy battled mark, cleared at the turn start). Bool forms, true only.
+    "self_summoned_by_gb": "SUMMONED_BY_GB",
+    "self_battled_this_turn": "BATTLED_THIS_TURN",
 }
 WHILE_ALWAYS_KIND = "ALWAYS"
 WHILE_ALWAYS = (WHILE_ALWAYS_KIND, "0")
@@ -3630,6 +3640,14 @@ def _skeleton_args(step: dict, card_id: str, filters: FilterTable,
         if step.get("return_to_extra_at_end") is True:
             # PG40 (Magical Scientist): the monster returns to the Extra Deck at the End Phase (EFFECT_SUMMON_RETURN_EXTRA_AT_END).
             s0 = f"({s0} | EFFECT_SUMMON_RETURN_EXTRA_AT_END)"
+        if "summon_tag" in step:
+            # GB1 (Gladiator Beast tag-out): "summon_tag": "GB" marks the monster as summoned by the effect of a Gladiator Beast
+            # (EFFECT_SUMMON_TAG_GB, SpecialSummonFrom -> opts.summonByGb). From the Deck only: the tag-out is the only user.
+            if step["summon_tag"] != "GB":
+                raise SystemExit(f"{where}: summon_tag must be \"GB\", got {step['summon_tag']!r}")
+            if step.get("from") != "DECK" or step.get("count") != 1:
+                raise SystemExit(f"{where}: summon_tag GB needs from DECK and count 1")
+            s0 = f"({s0} | EFFECT_SUMMON_TAG_GB)"
         if "pick" in step:
             # PG25 (Tribute Doll): the controller picks the hand card (from HAND, count 1). The generic pick bit (PICK_OPS) is in a1;
             # the zone mask ignores it (SummonZoneMaskOf).
@@ -7140,6 +7158,8 @@ def check_skeleton_sample() -> int:
         text += render_scripts_table([pg43_entry], "in-memory PG43 render sample")
     for pg44_entry, _ in PG44_RENDER_SAMPLES:
         text += render_scripts_table([pg44_entry], "in-memory PG44 render sample")
+    for gb1_entry, _ in GB1_RENDER_SAMPLES:
+        text += render_scripts_table([gb1_entry], "in-memory GB1 render sample")
     missing = [c for c in OP_ENUM.values() if c.startswith("EFFECT_SCRIPT_SK_")
                and c not in text]
     if missing:
@@ -7227,6 +7247,7 @@ def check_skeleton_sample() -> int:
     check_pg42_four_cards()
     check_pg43_shapes()
     check_pg44_shapes()
+    check_gb1_shapes()
     check_pg35_call_of_the_mummy()
     check_pg36_attack_window()
     return 0
@@ -7725,6 +7746,11 @@ WHILE_SAMPLES = [
      "steps": [{"op": "SK_STAT_DELTA", "stat": "BOTH", "set_to": 1000, "mode": "SCAN", "this_card": True}]},
     {"cardId": "YATA_GARASU", "trigger": "ON_END_PHASE", "while": {"self_summoned_or_flipped_this_turn": True},
      "steps": [{"op": "SK_RETURN_TO_HAND", "this_card": True}]},
+    # GB1: the two Gladiator Beast while kinds (the stat clause and the tag-out row).
+    {"cardId": "GLADIATOR_BEAST_LAQUARI", "trigger": "PERMANENT", "while": {"self_summoned_by_gb": True},
+     "steps": [{"op": "SK_STAT_DELTA", "stat": "ATK", "set_to": 2100, "mode": "SCAN", "this_card": True}]},
+    {"cardId": "GLADIATOR_BEAST_LAQUARI", "trigger": "ON_END_OF_BATTLE_PHASE", "optional": True,
+     "while": {"self_battled_this_turn": True}, "steps": [{"op": "SK_RETURN_SELF_TO_DECK"}]},
     # PG30 (Tornado Wall): umi_on_field true (the RULE, param 0) and false (the destroy row, param 1, the negation).
     {"cardId": "TORNADO_WALL", "trigger": "RULE", "rules": ["NO_BATTLE_DAMAGE_TO_CONTROLLER"], "while": {"umi_on_field": True}},
     # PG32 (Mask of Dispel): marked_gone true (the destroy row, param 0) and false (the negation, param 1).
@@ -7817,7 +7843,9 @@ def check_while_conditions() -> None:
                  "  { EFFECT_WHILE_MARKED_GONE, 0, 0 },",
                  "  { EFFECT_WHILE_MARKED_GONE, 0, 1 },",
                  "  { EFFECT_WHILE_BATTLE_KILLED_THIS_TURN, 0, 0 },",
-                 "#define EFFECT_WHILE_COND_COUNT 14"):
+                 "  { EFFECT_WHILE_SUMMONED_BY_GB, 0, 0 },",
+                 "  { EFFECT_WHILE_BATTLED_THIS_TURN, 0, 0 },",
+                 "#define EFFECT_WHILE_COND_COUNT 16"):
         if want not in table_text:
             raise SystemExit(f"while table did not render {want!r}")
     if {kind for kind, _ in while_table(WHILE_SAMPLES)[0]} != set(WHILE_KIND_NAMES):
@@ -9983,6 +10011,69 @@ def check_pg21_dice_locks() -> None:
             continue
         raise SystemExit(f"PG21 {entry['steps']} was accepted; it must be rejected")
     print(f"PG21 dice and locks ok ({len(PG21_RENDER_SAMPLES)} renders, {len(PG21_REJECTS)} rejections)")
+
+
+# GB1 (Gladiator Beast tag-out): the new op SK_RETURN_SELF_TO_DECK, the summon tag "summon_tag": "GB" (SK_SPECIAL_SUMMON from DECK),
+# and the while keys self_summoned_by_gb and self_battled_this_turn. Each sample renders the text that must appear; each rejection
+# raises with its fragment. The rows are the five cards' manifest rows (tools/effect_scripts_manifest.json).
+_GB1_TAG_STEPS = [{"op": "SK_RETURN_SELF_TO_DECK"},
+                  {"op": "SK_SPECIAL_SUMMON", "from": "DECK", "count": 1,
+                   "filter": {"card_kind": "MONSTER", "name_contains": "Gladiator Beast", "except_self_name": True},
+                   "summon_tag": "GB"}]
+GB1_RENDER_SAMPLES = [
+    (_pg25_entry(cardId="GLADIATOR_BEAST_LAQUARI", kind=None, trigger="ON_END_OF_BATTLE_PHASE", optional=True,
+                 **{"while": {"self_battled_this_turn": True}}, steps=_GB1_TAG_STEPS),
+     "EFFECT_SCRIPT_SK_RETURN_SELF_TO_DECK"),
+    (_pg25_entry(cardId="GLADIATOR_BEAST_LAQUARI", kind=None, trigger="ON_END_OF_BATTLE_PHASE", optional=True,
+                 **{"while": {"self_battled_this_turn": True}}, steps=_GB1_TAG_STEPS),
+     "EFFECT_SUMMON_TAG_GB"),
+    (_pg25_entry(cardId="GLADIATOR_BEAST_LAQUARI", kind=None, trigger="PERMANENT",
+                 **{"while": {"self_summoned_by_gb": True}},
+                 steps=[{"op": "SK_STAT_DELTA", "stat": "ATK", "set_to": 2100, "mode": "SCAN", "this_card": True}]),
+     "SUMMONED_BY_GB"),
+    (_pg25_entry(cardId="GLADIATOR_BEAST_MURMILLO", kind=None, trigger="ON_SUMMON", summon_mode="SPECIAL",
+                 **{"while": {"self_summoned_by_gb": True}},
+                 steps=[{"op": "SK_DESTROY", "who": "OPP", "zone": "MONSTERS", "count": 1, "pick": True,
+                         "filter": {"face_up_only": True}}]),
+     "SUMMONED_BY_GB"),
+]
+GB1_REJECTS = [
+    (_pg25_entry(cardId="GLADIATOR_BEAST_LAQUARI", kind=None, trigger="ON_END_OF_BATTLE_PHASE", optional=True,
+                 steps=[{"op": "SK_RETURN_SELF_TO_DECK"},
+                        {"op": "SK_SPECIAL_SUMMON", "from": "DECK", "count": 1, "summon_tag": "XX"}]),
+     "summon_tag must be"),
+    (_pg25_entry(cardId="GLADIATOR_BEAST_LAQUARI", kind=None, trigger="ON_END_OF_BATTLE_PHASE", optional=True,
+                 steps=[{"op": "SK_RETURN_SELF_TO_DECK"},
+                        {"op": "SK_SPECIAL_SUMMON", "from": "HAND", "count": 1, "summon_tag": "GB"}]),
+     "summon_tag GB needs from DECK and count 1"),
+    (_pg25_entry(cardId="GLADIATOR_BEAST_LAQUARI", kind=None, trigger="PERMANENT",
+                 **{"while": {"self_summoned_by_gb": False}},
+                 steps=[{"op": "SK_STAT_DELTA", "stat": "ATK", "set_to": 2100, "mode": "SCAN", "this_card": True}]),
+     "takes true only"),
+    (_pg25_entry(cardId="GLADIATOR_BEAST_LAQUARI", kind=None, trigger="ON_END_OF_BATTLE_PHASE", optional=True,
+                 **{"while": {"self_battled_this_turn": False}}, steps=[{"op": "SK_RETURN_SELF_TO_DECK"}]),
+     "takes true only"),
+    (_pg25_entry(cardId="GLADIATOR_BEAST_LAQUARI", kind=None, trigger="ON_END_OF_BATTLE_PHASE", optional=True,
+                 steps=[{"op": "SK_RETURN_SELF_TO_DECK", "who": "SELF"}]),
+     "unknown keys"),
+]
+
+
+def check_gb1_shapes() -> None:
+    """GB1: the tag-out op, the summon tag and the two new while keys render; each rejected shape raises with its fragment."""
+    for entry, text in GB1_RENDER_SAMPLES:
+        rendered = render_scripts_table([entry], "in-memory GB1 render")
+        if text not in rendered and text not in str(while_table([entry])[0]):
+            raise SystemExit(f"GB1 {entry['cardId']} should render {text!r}")
+    for entry, fragment in GB1_REJECTS:
+        try:
+            render_scripts_table([entry], "in-memory GB1 rejection")
+        except SystemExit as exc:
+            if fragment not in str(exc):
+                raise SystemExit(f"GB1 {entry['cardId']}: message {exc} lacks {fragment!r}")
+            continue
+        raise SystemExit(f"GB1 {entry['cardId']} was accepted; it must be rejected: {entry['steps']}")
+    print(f"GB1 Gladiator Beast tag-out ok ({len(GB1_RENDER_SAMPLES)} renders, {len(GB1_REJECTS)} rejections)")
 
 
 def main() -> int:

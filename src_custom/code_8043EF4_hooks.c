@@ -1,4 +1,5 @@
 #include "global.h"
+#include "effect_cell_gb.h"
 #include "effect_skeleton.h"
 #include "effect_global_rules.h"
 #include "effect_zone_lock.h"
@@ -1392,6 +1393,7 @@ static void PlaceCursorCardOnField(u8 courtOfJusticeHand)
     struct DuelCard *sourceZone;
     bool32 _summonAnim = TryPlaySummonAnimation(gSelectedCard.id);
     u8 carriedSpecialSummon;
+    u8 carriedGbMarks;
 
     if (gDuelCursor.destY == PLAYER_HAND)
       sourceZone = SixCardHand_GetPlayerHandZone(gDuelCursor.destX);
@@ -1400,10 +1402,12 @@ static void PlaceCursorCardOnField(u8 courtOfJusticeHand)
 
     /* A monster moved between fixed cells keeps its Special Summon mark (read before the source cell is cleared). */
     carriedSpecialSummon = EffectSpecialSummon_Get(sourceZone);
+    carriedGbMarks = EffectCellGb_MarksOf(sourceZone);
     if (sourceZone != NULL)
       EffectEvent_ClearZoneNoSend(sourceZone);
     CopySelectedCardToZone(gFixedZones[placedRow][placedCol]);
     EffectSpecialSummon_Set(gFixedZones[placedRow][placedCol], carriedSpecialSummon);
+    EffectCellGb_SetMarks(gFixedZones[placedRow][placedCol], carriedGbMarks);
     /* Hand placement copies the card without InitMonsterZone: a new monster starts with no Spell Counters. */
     EffectCounters_ResetZone(gFixedZones[placedRow][placedCol]);
     if (placedRow == PLAYER_MONSTER_ROW || placedRow == OPPONENT_MONSTER_ROW) {

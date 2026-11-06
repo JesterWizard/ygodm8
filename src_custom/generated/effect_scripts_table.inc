@@ -126,9 +126,10 @@ static const char sEffectFilterName171[] __attribute__((section(".text"))) = "Ar
 static const char sEffectFilterName179[] __attribute__((section(".text"))) = "Evil HERO";
 static const char sEffectFilterName197[] __attribute__((section(".text"))) = "Gravekeeper's";
 static const char sEffectFilterName204[] __attribute__((section(".text"))) = "Archfiend";
-static const char sEffectFilterName214[] __attribute__((section(".text"))) = "Amazoness";
+static const char sEffectFilterName212[] __attribute__((section(".text"))) = "Gladiator Beast";
+static const char sEffectFilterName215[] __attribute__((section(".text"))) = "Amazoness";
 
-static const struct EffectFilter sEffectFilters[215] __attribute__((section(".text"))) = {
+static const struct EffectFilter sEffectFilters[216] __attribute__((section(".text"))) = {
   { EFFECT_FILTER_KIND_ANY, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 0 */
   { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 1 */
   { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_DEFENSE_ONLY | EFFECT_FILTER_FACE_DOWN_ONLY, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 2 */
@@ -341,18 +342,19 @@ static const struct EffectFilter sEffectFilters[215] __attribute__((section(".te
   { EFFECT_FILTER_KIND_MONSTER, 0, 0, 0, 0, 8, 8, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 209 */
   { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_HAS_TYPE | EFFECT_FILTER_HAS_ATTRIBUTE, TYPE_AQUA, ATTRIBUTE_AQUA, 0, 0, 2, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 210 */
   { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_HAS_ATTRIBUTE, 0, ATTRIBUTE_AQUA, 0, 0, 4, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 211 */
-  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_EXCLUDE_SELF | EFFECT_FILTER_HAS_TYPE, TYPE_SPELLCASTER, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 212 */
-  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_FACE_UP_ONLY | EFFECT_FILTER_HAS_TYPES, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, ((1u << TYPE_BEAST) | (1u << TYPE_BEAST_WARRIOR) | (1u << TYPE_WINGED_BEAST)), 0, NULL }, /* 213 */
-  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_EXCLUDE_SELF, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, sEffectFilterName214 }, /* 214 */
+  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_EXCEPT_SELF_NAME, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, sEffectFilterName212 }, /* 212 */
+  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_EXCLUDE_SELF | EFFECT_FILTER_HAS_TYPE, TYPE_SPELLCASTER, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, NULL }, /* 213 */
+  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_FACE_UP_ONLY | EFFECT_FILTER_HAS_TYPES, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, ((1u << TYPE_BEAST) | (1u << TYPE_BEAST_WARRIOR) | (1u << TYPE_WINGED_BEAST)), 0, NULL }, /* 214 */
+  { EFFECT_FILTER_KIND_MONSTER, EFFECT_FILTER_EXCLUDE_SELF, 0, 0, 0, 0, 0xFF, 0, 0xFFFF, 0, 0xFFFF, CARD_NONE, 0, 0, sEffectFilterName215 }, /* 215 */
 };
 
 /* RULE grants: one row per grant, in manifest order. Read by EffectGrant_ZoneHasRule (effect_scripts.c). */
 static const struct EffectGrantRow sEffectGrantRows[] __attribute__((section(".text"))) = {
   { GRAVITY_BIND, EFFECT_WHO_BOTH, 36, EFFECT_RULE_CANNOT_ATTACK },
   { DRAGON_S_RAGE, EFFECT_WHO_SELF, 18, EFFECT_RULE_PIERCING },
-  { MAGICIANS_VALKYRIA, EFFECT_WHO_SELF, 212, EFFECT_RULE_CANNOT_BE_ATTACKED },
-  { ENRAGED_BATTLE_OX, EFFECT_WHO_SELF, 213, EFFECT_RULE_PIERCING },
-  { AMAZONESS_PET_LIGER, EFFECT_WHO_SELF, 214, EFFECT_RULE_CANNOT_BE_ATTACKED },
+  { MAGICIANS_VALKYRIA, EFFECT_WHO_SELF, 213, EFFECT_RULE_CANNOT_BE_ATTACKED },
+  { ENRAGED_BATTLE_OX, EFFECT_WHO_SELF, 214, EFFECT_RULE_PIERCING },
+  { AMAZONESS_PET_LIGER, EFFECT_WHO_SELF, 215, EFFECT_RULE_CANNOT_BE_ATTACKED },
   { LADY_OF_D, EFFECT_WHO_SELF, 18, EFFECT_RULE_CANNOT_BE_ATTACKED },
   { EGYPTIAN_GOD_SLIME, EFFECT_WHO_SELF, 66, EFFECT_RULE_UNTARGETABLE_BY_SPELLS | EFFECT_RULE_CANNOT_BE_ATTACKED },
   { AMAZONESS_QUEEN, EFFECT_WHO_SELF, 27, EFFECT_RULE_CANNOT_BE_DESTROYED_BY_BATTLE },
@@ -4304,6 +4306,69 @@ static const struct EffectScriptStep sWATERHAZARD_2Steps[] __attribute__((sectio
   { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
   { EFFECT_SCRIPT_SK_REQUIRE, EFFECT_WHO_SELF, EFFECT_REQ_NO_OWN_MONSTER, 0, 0, 0 },
   { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, (EFFECT_ZONE_HAND | EFFECT_STEP_PICK), 1, EFFECT_WHO_SELF, 211 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sGLADIATOR_BEAST_LAQUARISteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SK_STAT_DELTA, EFFECT_WHO_SELF, EFFECT_STAT_DELTA_ATK | EFFECT_STAT_DELTA_THIS_CARD, EFFECT_STAT_DELTA_SET_TO, 2100, 0 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sGLADIATOR_BEAST_LAQUARI_2Steps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_RETURN_SELF_TO_DECK, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_DECK, 1, (EFFECT_WHO_SELF | EFFECT_SUMMON_TAG_GB), 212 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sGLADIATOR_BEAST_HOPLOMUSSteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SK_STAT_DELTA, EFFECT_WHO_SELF, EFFECT_STAT_DELTA_DEF | EFFECT_STAT_DELTA_THIS_CARD, EFFECT_STAT_DELTA_SET_TO, 2400, 0 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sGLADIATOR_BEAST_HOPLOMUS_2Steps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_RETURN_SELF_TO_DECK, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_DECK, 1, (EFFECT_WHO_SELF | EFFECT_SUMMON_TAG_GB), 212 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sGLADIATOR_BEAST_MURMILLOSteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_OPP, (EFFECT_ZONE_MONSTERS | EFFECT_STEP_PICK), 1, 0, 6 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sGLADIATOR_BEAST_MURMILLO_2Steps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_RETURN_SELF_TO_DECK, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_DECK, 1, (EFFECT_WHO_SELF | EFFECT_SUMMON_TAG_GB), 212 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sGLADIATOR_BEAST_BESTIARISteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_DESTROY, EFFECT_WHO_OPP, (EFFECT_ZONE_SPELL_TRAP | EFFECT_STEP_PICK), 1, 0, 0 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sGLADIATOR_BEAST_BESTIARI_2Steps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_RETURN_SELF_TO_DECK, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_DECK, 1, (EFFECT_WHO_SELF | EFFECT_SUMMON_TAG_GB), 212 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sGLADIATOR_BEAST_EQUESTESteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_ADD_FROM_GY, 0, (0 | EFFECT_STEP_PICK), 1, 0, 135 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
+static const struct EffectScriptStep sGLADIATOR_BEAST_EQUESTE_2Steps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_RETURN_SELF_TO_DECK, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_SPECIAL_SUMMON, EFFECT_WHO_SELF, EFFECT_ZONE_DECK, 1, (EFFECT_WHO_SELF | EFFECT_SUMMON_TAG_GB), 212 },
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
@@ -11434,6 +11499,126 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     NULL,
     0,
     0,
+    0,
+  },
+  {
+    GLADIATOR_BEAST_LAQUARI,
+    EFFECT_KIND_PERMANENT,
+    ARRAY_COUNT(sGLADIATOR_BEAST_LAQUARISteps),
+    sGLADIATOR_BEAST_LAQUARISteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+    0,
+    14,
+    0,
+  },
+  {
+    GLADIATOR_BEAST_LAQUARI,
+    EFFECT_KIND_PERMANENT,
+    ARRAY_COUNT(sGLADIATOR_BEAST_LAQUARI_2Steps),
+    sGLADIATOR_BEAST_LAQUARI_2Steps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+    0,
+    15,
+    0,
+  },
+  {
+    GLADIATOR_BEAST_HOPLOMUS,
+    EFFECT_KIND_PERMANENT,
+    ARRAY_COUNT(sGLADIATOR_BEAST_HOPLOMUSSteps),
+    sGLADIATOR_BEAST_HOPLOMUSSteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+    0,
+    14,
+    0,
+  },
+  {
+    GLADIATOR_BEAST_HOPLOMUS,
+    EFFECT_KIND_PERMANENT,
+    ARRAY_COUNT(sGLADIATOR_BEAST_HOPLOMUS_2Steps),
+    sGLADIATOR_BEAST_HOPLOMUS_2Steps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+    0,
+    15,
+    0,
+  },
+  {
+    GLADIATOR_BEAST_MURMILLO,
+    EFFECT_KIND_PERMANENT,
+    ARRAY_COUNT(sGLADIATOR_BEAST_MURMILLOSteps),
+    sGLADIATOR_BEAST_MURMILLOSteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+    0,
+    14,
+    4,
+  },
+  {
+    GLADIATOR_BEAST_MURMILLO,
+    EFFECT_KIND_PERMANENT,
+    ARRAY_COUNT(sGLADIATOR_BEAST_MURMILLO_2Steps),
+    sGLADIATOR_BEAST_MURMILLO_2Steps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+    0,
+    15,
+    0,
+  },
+  {
+    GLADIATOR_BEAST_BESTIARI,
+    EFFECT_KIND_PERMANENT,
+    ARRAY_COUNT(sGLADIATOR_BEAST_BESTIARISteps),
+    sGLADIATOR_BEAST_BESTIARISteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+    0,
+    14,
+    4,
+  },
+  {
+    GLADIATOR_BEAST_BESTIARI,
+    EFFECT_KIND_PERMANENT,
+    ARRAY_COUNT(sGLADIATOR_BEAST_BESTIARI_2Steps),
+    sGLADIATOR_BEAST_BESTIARI_2Steps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+    0,
+    15,
+    0,
+  },
+  {
+    GLADIATOR_BEAST_EQUESTE,
+    EFFECT_KIND_PERMANENT,
+    ARRAY_COUNT(sGLADIATOR_BEAST_EQUESTESteps),
+    sGLADIATOR_BEAST_EQUESTESteps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+    0,
+    14,
+    4,
+  },
+  {
+    GLADIATOR_BEAST_EQUESTE,
+    EFFECT_KIND_PERMANENT,
+    ARRAY_COUNT(sGLADIATOR_BEAST_EQUESTE_2Steps),
+    sGLADIATOR_BEAST_EQUESTE_2Steps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+    0,
+    15,
     0,
   },
 };

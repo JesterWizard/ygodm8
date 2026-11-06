@@ -32807,8 +32807,7 @@
         "pages": "If this card is Special Summoned by the effect of a Gladiator Beast monster: Target 1 Spell/Trap Card on the field; destroy that target. At the end of the Battle Phase, if this card attacked or was attacked: You can shuffle it into the Deck; Special Summon 1 Gladiator Beast monster from your Deck, except Gladiator Beast Bestiari."
       },
       "effect_texts": {
-        "popup_1": "If this card is Special Summoned by the effect of a Gladiator Beast monster: Target 1 Spell/Trap Card on the field; destroy that target.",
-        "popup_2": "At the end of the Battle Phase, if this card attacked or was attacked: You can shuffle it into the Deck; Special Summon 1 Gladiator Beast monster from your Deck, except Gladiator Beast Bestiari."
+        "popup_1": "If this card is Special Summoned by the effect of a Gladiator Beast monster: Target 1 Spell/Trap Card on the field; destroy that target. At the end of the Battle Phase, if this card attacked or was attacked: You can shuffle it into the Deck; Special Summon 1 Gladiator Beast monster from your Deck, except Gladiator Beast Bestiari."
       }
     },
     {
@@ -32968,7 +32967,7 @@
         "pages": "When this card is Special Summoned by the effect of a Gladiator Beast monster: Target 1 Gladiator Beast card in your Graveyard; add that target to your hand. At the end of the Battle Phase, if this card attacked or was attacked: You can shuffle it into the Deck; Special Summon 1 Gladiator Beast monster from your Deck, except Gladiator Beast Equeste."
       },
       "effect_texts": {
-        "popup_1": "Add GB from GY; tag out after."
+        "popup_1": "When this card is Special Summoned by the effect of a Gladiator Beast monster: Target 1 Gladiator Beast card in your Graveyard; add that target to your hand. At the end of the Battle Phase, if this card attacked or was attacked: You can shuffle it into the Deck; Special Summon 1 Gladiator Beast monster from your Deck, except Gladiator Beast Equeste."
       }
     },
     {
@@ -33104,8 +33103,7 @@
         "pages": "If this card was Special Summoned by the effect of a Gladiator Beast monster, its original DEF becomes 2400. At the end of the Battle Phase, if this card attacked or was attacked: You can shuffle it into the Deck; Special Summon 1 Gladiator Beast monster from your Deck, except Gladiator Beast Hoplomus."
       },
       "effect_texts": {
-        "popup_1": "If this card was Special Summoned by the effect of a Gladiator Beast monster, its original DEF becomes 2400.",
-        "popup_2": "At the end of the Battle Phase, if this card attacked or was attacked: You can shuffle it into the Deck; Special Summon 1 Gladiator Beast monster from your Deck, except Gladiator Beast Hoplomus."
+        "popup_1": "If this card was Special Summoned by the effect of a Gladiator Beast monster, its original DEF becomes 2400. At the end of the Battle Phase, if this card attacked or was attacked: You can shuffle it into the Deck; Special Summon 1 Gladiator Beast monster from your Deck, except Gladiator Beast Hoplomus."
       }
     },
     {
@@ -33149,8 +33147,7 @@
         "pages": "If this card was Special Summoned by the effect of a Gladiator Beast monster, its original ATK becomes 2100. At the end of the Battle Phase, if this card attacked or was attacked: You can shuffle it into the Deck; Special Summon 1 Gladiator Beast monster from your Deck, except Gladiator Beast Laquari."
       },
       "effect_texts": {
-        "popup_1": "If this card was Special Summoned by the effect of a Gladiator Beast monster, its original ATK becomes 2100.",
-        "popup_2": "At the end of the Battle Phase, if this card attacked or was attacked: You can shuffle it into the Deck; Special Summon 1 Gladiator Beast monster from your Deck, except Gladiator Beast Laquari."
+        "popup_1": "If this card was Special Summoned by the effect of a Gladiator Beast monster, its original ATK becomes 2100. At the end of the Battle Phase, if this card attacked or was attacked: You can shuffle it into the Deck; Special Summon 1 Gladiator Beast monster from your Deck, except Gladiator Beast Laquari."
       }
     },
     {
@@ -33172,7 +33169,7 @@
         "pages": "When this card is Special Summoned by the effect of a Gladiator Beast monster: Target 1 face-up monster; destroy that target. At the end of the Battle Phase, if this card attacked or was attacked: You can shuffle it into the Deck; Special Summon 1 Gladiator Beast monster from your Deck, except Gladiator Beast Murmillo."
       },
       "effect_texts": {
-        "popup_1": "Destroy monster; tag out after."
+        "popup_1": "When this card is Special Summoned by the effect of a Gladiator Beast monster: Target 1 face-up monster; destroy that target. At the end of the Battle Phase, if this card attacked or was attacked: You can shuffle it into the Deck; Special Summon 1 Gladiator Beast monster from your Deck, except Gladiator Beast Murmillo."
       }
     },
     {

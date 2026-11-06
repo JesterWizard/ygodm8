@@ -143,8 +143,8 @@ class Pg39LegacyRemoved(unittest.TestCase):
         self.assertNotIn("`src_custom/spell_effects/dimension_fusion.c`", text)
         self.assertNotIn("`src_custom/spell_effects/metamorphosis.c`", text)
         rows = [line for line in text.split("\n") if line.startswith("| `")]
-        self.assertEqual(len(rows), 752)  # E2 (five rows dropped): 757 -> 752. E1 (five rows dropped): 761 -> 756. PG44 (Double Spell and Pandemonium: two rows dropped): 763 -> 761. PG43 (Imperial Order: two rows dropped): 765 -> 763
-        self.assertIn("- `752` effects", text)  # E2: 757 -> 752. E1: 761 -> 756
+        self.assertEqual(len(rows), 747)  # GB1 (five rows dropped): 752 -> 747. E2 (five rows dropped): 757 -> 752. E1 (five rows dropped): 761 -> 756. PG44 (Double Spell and Pandemonium: two rows dropped): 763 -> 761. PG43 (Imperial Order: two rows dropped): 765 -> 763
+        self.assertIn("- `747` effects", text)  # GB1: 752 -> 747. E2: 757 -> 752. E1: 761 -> 756
 
 
 class Pg39CardTextAndRecords(unittest.TestCase):
@@ -196,7 +196,7 @@ class Pg39Layouts(unittest.TestCase):
             self.assertIn("sScreenshotLayout_" + name + " APPEND_RODATA", layouts)
             self.assertIn("extern const struct TimedDuelLayout sScreenshotLayout_" + name + ";", header)
             self.assertIn("sScreenshotLayout_" + name + ",", table)
-        self.assertEqual(len(re.findall(r"MECHANICS_TUTORIAL_ENTRY\(", table)), 366)  # E2 appends layouts 346 to 366. PG40 appends layouts 294 to 300, PG41 301 to 304, PG42 305 to 310, PG43 311 to 322, PG44 323 to 333, E1 334 to 345
+        self.assertEqual(len(re.findall(r"MECHANICS_TUTORIAL_ENTRY\(", table)), 374)  # GB1 appends layouts 367 to 374 (366 before GB1)  # E2 appends layouts 346 to 366. PG40 appends layouts 294 to 300, PG41 301 to 304, PG42 305 to 310, PG43 311 to 322, PG44 323 to 333, E1 334 to 345
 
 
 if __name__ == "__main__":

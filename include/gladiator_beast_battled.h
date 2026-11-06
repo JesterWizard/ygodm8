@@ -3,8 +3,6 @@
 
 #include "global.h"
 
-#define GLADIATOR_BEAST_BATTLED_MARK 0x20
-#define GLADIATOR_BEAST_TAG_SS_MARK 0x40
 
 struct DuelCard;
 
@@ -21,7 +19,6 @@ void GladiatorBeast_ActivateDeckTagOutDraw(struct DuelCard *self, u16 selfCardId
 void GladiatorBeast_ActivateDeckTagOutTwo(struct DuelCard *self, u16 selfCardId);
 void GladiatorBeast_MarkTagSummonedZone(u16 cardId);
 void GladiatorBeast_TryTagSummonTriggers(struct DuelCard *zone);
-void ApplyGladiatorBeastTagOutStatBoostToCardInfo(const struct DuelCard *zone);
 u8 GladiatorBeast_ZoneBattledThisBattlePhase(const struct DuelCard *zone);
 void ApplyGladiatorBeastBattledMarks(void);
 u8 GladiatorBeast_DeckHasTwoDifferentGladiatorBeasts(u16 excludeId);

@@ -1162,6 +1162,8 @@ static enum DuelActionResult SpecialSummonFrom(const struct EffectScriptStep *st
 
   opts = Duel_DefaultSpecialSummonOpts(TRUE);
   opts.mode = SummonModeOf(step);
+  /* GB1: "summon_tag": "GB" (EFFECT_SUMMON_TAG_GB in s0, from DECK only): a Gladiator Beast effect summon. */
+  opts.summonByGb = (step->s0 & EFFECT_SUMMON_TAG_GB) != 0;
   while (done < limit) {
     s16 cell;
 
@@ -2266,6 +2268,21 @@ static enum DuelActionResult ReturnMonsterToDeckFor(u8 duelist, const struct Eff
                                                     const struct EffectRunCtx *run)
 {
   return PickFieldAndAct(duelist, EFFECT_ZONE_MONSTERS, SK_ACT_RETURN_TO_DECK, step, run);
+}
+
+/* GB1 SK_RETURN_SELF_TO_DECK (the Gladiator Beast tag-out, a cost-free shuffle of the owning monster): the owning card goes to the top
+ * of its controller's Deck and the undrawn part is shuffled (ReturnFieldZoneToDeck, the same path as the PG26 monster return). Not a send:
+ * no Graveyard event. The same shuffle the legacy ShuffleSelfToDeck made, without its overwrite of the top card when no card is drawn. */
+static enum DuelActionResult ReturnSelfToDeckOp(const struct EffectRunCtx *run)
+{
+  enum DuelActionResult result;
+
+  if (!SourceOnField(run))
+    return DUEL_ACTION_NO_TARGET;
+  result = ReturnFieldZoneToDeck(run->source, run->controller);
+  if (result == DUEL_ACTION_OK)
+    NotePriorMoved(run, run->controller);
+  return result;
 }
 
 /* SK_RETURN_TO_DECK (hand only): up to count matching cards of who's hand go to that duelist's Deck. Automatic choice: the
@@ -4788,6 +4805,8 @@ u8 EffectSkeleton_StepHasTargetAfter(const struct EffectScriptStep *step, const 
         >= (plain.a2 == 0 ? 1 : plain.a2);
   case EFFECT_SCRIPT_SK_SEND_SELF_TO_GY:
     return SourceOnField(run);
+  case EFFECT_SCRIPT_SK_RETURN_SELF_TO_DECK:
+    return SourceOnField(run);
   case EFFECT_SCRIPT_SK_SEND_FIELD_CARD_TO_GY:
     return SendFieldCardGateHolds(&plain, run);
   case EFFECT_SCRIPT_SK_SEND_LINKED_EQUIP_TO_GY:
@@ -5361,6 +5380,9 @@ u8 EffectSkeleton_IsSkeletonOp(u8 op)
   /* PG44 (appended after SK_PAY_OR_DESTROY_SELF). */
   if (op == EFFECT_SCRIPT_SK_REVERT_FIELD || op == EFFECT_SCRIPT_SK_COPY_SPELL_FROM_OPP_GY)
     return TRUE;
+  /* GB1 (appended after SK_COPY_SPELL_FROM_OPP_GY). */
+  if (op == EFFECT_SCRIPT_SK_RETURN_SELF_TO_DECK)
+    return TRUE;
   /* PG30 (appended after SK_SWAP_ATK_DEF). */
   if (op == EFFECT_SCRIPT_SK_TIMED_GRANT)
     return TRUE;
@@ -5623,6 +5645,8 @@ static enum DuelActionResult RunStepBody(const struct EffectScriptStep *step, co
     return TributeCount(step, run, askPlayer);
   case EFFECT_SCRIPT_SK_SEND_SELF_TO_GY:
     return SendSelfToGraveyard(run);
+  case EFFECT_SCRIPT_SK_RETURN_SELF_TO_DECK:
+    return ReturnSelfToDeckOp(run);
   case EFFECT_SCRIPT_SK_SEND_FIELD_CARD_TO_GY:
     return SendFieldCardToGraveyard(step, run);
   case EFFECT_SCRIPT_SK_SEND_ALL_TO_GY:

@@ -84,7 +84,7 @@ class Pg43RuleFlag(unittest.TestCase):
 class Pg43Op(unittest.TestCase):
     def test_op_is_appended_last_and_named_in_the_generator(self):
         header = _read(SCRIPTS_H)
-        self.assertRegex(header, r"EFFECT_SCRIPT_SK_TIMED_WATCH,[\s\S]*?EFFECT_SCRIPT_SK_PAY_OR_DESTROY_SELF,[\s\S]*?EFFECT_SCRIPT_SK_COPY_SPELL_FROM_OPP_GY\s*\n\};")  # PG44: REVERT_FIELD and COPY are appended after it
+        self.assertRegex(header, r"EFFECT_SCRIPT_SK_TIMED_WATCH,[\s\S]*?EFFECT_SCRIPT_SK_PAY_OR_DESTROY_SELF,[\s\S]*?EFFECT_SCRIPT_SK_COPY_SPELL_FROM_OPP_GY,\s*/\*[\s\S]*?\*/\s*EFFECT_SCRIPT_SK_RETURN_SELF_TO_DECK\s*\n\};")  # PG44: REVERT_FIELD and COPY are appended after it
         self.assertIn('"SK_PAY_OR_DESTROY_SELF": "EFFECT_SCRIPT_SK_PAY_OR_DESTROY_SELF"', _read(GENERATOR))
 
     def test_op_is_dispatched_and_listed(self):
@@ -206,7 +206,7 @@ class Pg43Deferred(unittest.TestCase):
     def test_tally_has_no_imperial_order_row(self):
         text = _read(TALLY)
         self.assertNotIn("imperial_order.c", text)
-        self.assertIn("- `752` effects", text)  # E2 (five rows dropped, 757 -> 752). E1 (five rows dropped, 761 -> 756). PG44 (two rows dropped, 763 -> 761)
+        self.assertIn("- `747` effects", text)  # GB1 (five rows dropped, 752 -> 747). E2 (five rows dropped, 757 -> 752). E1 (five rows dropped, 761 -> 756). PG44 (two rows dropped, 763 -> 761)
 
 
 class Pg43Layouts(unittest.TestCase):

@@ -59,6 +59,9 @@ enum EffectSummonPosition {
  * Deck at the End Phase, and while recorded it cannot attack the opponent directly (effect_skeleton_delayed.c). The bit is above the
  * u16 that SummonFromWhoOf and SummonPositionOf read, so they do not see it. */
 #define EFFECT_SUMMON_RETURN_EXTRA_AT_END 0x10000
+/* s0 bit 17 of SK_SPECIAL_SUMMON from DECK (GB1, the Gladiator Beast tag-out): the monster is summoned "by the effect of a
+ * Gladiator Beast" ("summon_tag": "GB"), so its zone is marked before its ON_SUMMON runs (duel_helpers.c, PlaceMonsterFromId). */
+#define EFFECT_SUMMON_TAG_GB 0x20000
 enum EffectZone {
   EFFECT_ZONE_MONSTERS = 0,
   EFFECT_ZONE_SPELL_TRAP,

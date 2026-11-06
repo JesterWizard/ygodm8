@@ -794,3 +794,20 @@
                            sShot_Title_E2WetAct, NULL, NULL, CARD_NONE)
   MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_E2WetActCtl, DUELIST_TRISTAN_092,
                            sShot_Title_E2WetActCtl, NULL, NULL, CARD_NONE)
+
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_GB1LaqYes, DUELIST_TRISTAN_092,
+                           sShot_Title_GB1LaqYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_GB1LaqCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_GB1LaqCtl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_GB1LaqNo, DUELIST_TRISTAN_092,
+                           sShot_Title_GB1LaqNo, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_GB1MurYes, DUELIST_TRISTAN_092,
+                           sShot_Title_GB1MurYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_GB1BesYes, DUELIST_TRISTAN_092,
+                           sShot_Title_GB1BesYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_GB1EqYes, DUELIST_TRISTAN_092,
+                           sShot_Title_GB1EqYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_GB1AiLaq, DUELIST_TRISTAN_092,
+                           sShot_Title_GB1AiLaq, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_GB1HopCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_GB1HopCtl, NULL, NULL, CARD_NONE)

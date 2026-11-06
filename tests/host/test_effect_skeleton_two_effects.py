@@ -202,6 +202,9 @@ class TestRealManifestUnchanged(unittest.TestCase):
                                  "MASK_OF_DISPEL", "KAISER_COLOSSEUM",
                                  # PG28: Vampire Baby (ON_BATTLE_DESTROYS note plus ON_END_OF_BATTLE_PHASE summon)
                                  "VAMPIRE_BABY",
+                                 # GB1: Laquari and Hoplomus (PERMANENT stat plus the tag-out), Murmillo, Bestiari and Equeste (ON_SUMMON plus the tag-out)
+                                 "GLADIATOR_BEAST_LAQUARI", "GLADIATOR_BEAST_HOPLOMUS", "GLADIATOR_BEAST_MURMILLO",
+                                 "GLADIATOR_BEAST_BESTIARI", "GLADIATOR_BEAST_EQUESTE",
                                  # PG29: Weapon Change (ACTIVATE placement plus the optional ON_STANDBY swap)
                                  "WEAPON_CHANGE",
                                  # PG31: Wave-Motion Cannon (ACTIVATE placement, ON_STANDBY counter, SPELL_IGNITION fire): three entries

@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `752` effects
+- `747` effects
 
 ## Tally
 
@@ -448,21 +448,16 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Gladiator Beast Andabata` | `src_custom/activated_effects/gladiator_beast_andabata.c` |
 | `activated_effects` | `Gladiator Beast Attorix` | `src_custom/activated_effects/gladiator_beast_attorix.c` |
 | `spell_effects` | `Gladiator Beast Battle Halberd` | `src_custom/spell_effects/gladiator_beast_battle_halberd.c` |
-| `activated_effects` | `Gladiator Beast Bestiari` | `src_custom/activated_effects/gladiator_beast_bestiari.c` |
 | `activated_effects` | `Gladiator Beast Claudius` | `src_custom/activated_effects/gladiator_beast_claudius.c` |
 | `activated_effects` | `Gladiator Beast Dareios` | `src_custom/activated_effects/gladiator_beast_dareios.c` |
 | `activated_effects` | `Gladiator Beast Darius` | `src_custom/activated_effects/gladiator_beast_darius.c` |
 | `permanent_effects` | `Gladiator Beast Dimacari` | `src_custom/permanent_effects/gladiator_beast_dimacari.c` |
 | `activated_effects` | `Gladiator Beast Domitianus` | `src_custom/activated_effects/gladiator_beast_domitianus.c` |
 | `activated_effects` | `Gladiator Beast Dragases` | `src_custom/activated_effects/gladiator_beast_dragases.c` |
-| `activated_effects` | `Gladiator Beast Equeste` | `src_custom/activated_effects/gladiator_beast_equeste.c` |
 | `permanent_effects` | `Gladiator Beast Essedarii` | `src_custom/permanent_effects/gladiator_beast_essedarii.c` |
 | `activated_effects` | `Gladiator Beast Gistel` | `src_custom/activated_effects/gladiator_beast_gistel.c` |
 | `activated_effects` | `Gladiator Beast Heraklinos` | `src_custom/activated_effects/gladiator_beast_heraklinos.c` |
-| `activated_effects` | `Gladiator Beast Hoplomus` | `src_custom/activated_effects/gladiator_beast_hoplomus.c` |
 | `activated_effects` | `Gladiator Beast Lanista` | `src_custom/activated_effects/gladiator_beast_lanista.c` |
-| `activated_effects` | `Gladiator Beast Laquari` | `src_custom/activated_effects/gladiator_beast_laquari.c` |
-| `activated_effects` | `Gladiator Beast Murmillo` | `src_custom/activated_effects/gladiator_beast_murmillo.c` |
 | `activated_effects` | `Gladiator Beast Nerokius` | `src_custom/activated_effects/gladiator_beast_nerokius.c` |
 | `activated_effects` | `Gladiator Beast Noxious` | `src_custom/activated_effects/gladiator_beast_noxious.c` |
 | `permanent_effects` | `Gladiator Beast Octavius` | `src_custom/permanent_effects/gladiator_beast_octavius.c` |

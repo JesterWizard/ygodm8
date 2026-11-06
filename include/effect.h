@@ -142,6 +142,8 @@ enum {
   EFFECT_WHILE_UMI_ON_FIELD, /* PG30 (Tornado Wall): Umi is on the field (the legacy FieldHasUmi test). param 1 = negated (not on the field) */
   EFFECT_WHILE_MARKED_GONE, /* PG32 (Mask of Dispel): the card the Mask marked is no longer in its cell (effect_mark_target.c); param 0 = gone */
   EFFECT_WHILE_BATTLE_KILLED_THIS_TURN, /* PG37 (Armed Dragon LV5, Horus LV4): the owner destroyed a monster by battle this turn (effect_cell_battle_kill.c) */
+  EFFECT_WHILE_SUMMONED_BY_GB, /* GB1 (self_summoned_by_gb): the owner was Special Summoned by the effect of a Gladiator Beast (the legacy TAG_SS zone mark) */
+  EFFECT_WHILE_BATTLED_THIS_TURN, /* GB1 (self_battled_this_turn): the owner attacked or was attacked this turn (the legacy battled zone mark, cleared at the turn start) */
 };
 
 struct EffectWhileCond {
@@ -303,6 +305,8 @@ u8 Effect_CardHasRule(u16 cardId, u64 rule);
 /* Shared "while" check (effect.c): TRUE if condIndex (a whileCond index) holds for a row whose owner zone is ownerZone
  * (NULL when none) and whose owner is ownerController (turn-relative, ACTIVE_DUELIST / INACTIVE_DUELIST). */
 u8 Effect_WhileHolds(u8 condIndex, const struct DuelCard *ownerZone, u8 ownerController);
+/* GB1: TRUE when the while-table entry condIndex has the kind (EFFECT_WHILE_*). */
+u8 Effect_WhileCondIsKind(u8 condIndex, u8 kind);
 
 /* True if zone holds a face-up card with the rule, or an active target binding (SK_BIND, effect_bind.c) gives
  * the zone the rule, or a face-up grant (a Spell or Trap row with "grant", effect_scripts.c) covers the zone. NULL,

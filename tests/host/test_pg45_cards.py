@@ -93,8 +93,8 @@ class Pg45Legacy(unittest.TestCase):
 
 class Pg45RamAndRules(unittest.TestCase):
     def test_ai_backup_size_is_unchanged(self):
-        self.assertIn("#define AI_SIM_EFFECT_BACKUP_BYTES 0x5C6", _read(AI_BACKUP_H))
-        self.assertIn(".set AI_SIM_EFFECT_BACKUP_BYTES, 0x5C6", _read(RAM_MAP))
+        self.assertIn("#define AI_SIM_EFFECT_BACKUP_BYTES 0x5D0", _read(AI_BACKUP_H))
+        self.assertIn(".set AI_SIM_EFFECT_BACKUP_BYTES, 0x5D0", _read(RAM_MAP))
 
     def test_rule_bit_39_is_still_free(self):
         self.assertNotIn("((u64)1 << 39)", _read(EFFECT_H))

@@ -340,8 +340,6 @@ unsigned char CanActivateGLADIATOR_BEAST_ANDABATA(void);
 void ActivateGLADIATOR_BEAST_ANDABATAEffect(void);
 unsigned char CanActivateGLADIATOR_BEAST_ATTORIX(void);
 void ActivateGLADIATOR_BEAST_ATTORIXEffect(void);
-unsigned char CanActivateGLADIATOR_BEAST_BESTIARI(void);
-void ActivateGLADIATOR_BEAST_BESTIARIEffect(void);
 unsigned char CanActivateGLADIATOR_BEAST_CLAUDIUS(void);
 void ActivateGLADIATOR_BEAST_CLAUDIUSEffect(void);
 unsigned char CanActivateGLADIATOR_BEAST_DAREIOS(void);
@@ -352,20 +350,12 @@ unsigned char CanActivateGLADIATOR_BEAST_DOMITIANUS(void);
 void ActivateGLADIATOR_BEAST_DOMITIANUSEffect(void);
 unsigned char CanActivateGLADIATOR_BEAST_DRAGASES(void);
 void ActivateGLADIATOR_BEAST_DRAGASESEffect(void);
-unsigned char CanActivateGLADIATOR_BEAST_EQUESTE(void);
-void ActivateGLADIATOR_BEAST_EQUESTEEffect(void);
 unsigned char CanActivateGLADIATOR_BEAST_GISTEL(void);
 void ActivateGLADIATOR_BEAST_GISTELEffect(void);
 unsigned char CanActivateGLADIATOR_BEAST_HERAKLINOS(void);
 void ActivateGLADIATOR_BEAST_HERAKLINOSEffect(void);
-unsigned char CanActivateGLADIATOR_BEAST_HOPLOMUS(void);
-void ActivateGLADIATOR_BEAST_HOPLOMUSEffect(void);
 unsigned char CanActivateGLADIATOR_BEAST_LANISTA(void);
 void ActivateGLADIATOR_BEAST_LANISTAEffect(void);
-unsigned char CanActivateGLADIATOR_BEAST_LAQUARI(void);
-void ActivateGLADIATOR_BEAST_LAQUARIEffect(void);
-unsigned char CanActivateGLADIATOR_BEAST_MURMILLO(void);
-void ActivateGLADIATOR_BEAST_MURMILLOEffect(void);
 unsigned char CanActivateGLADIATOR_BEAST_NEROKIUS(void);
 void ActivateGLADIATOR_BEAST_NEROKIUSEffect(void);
 unsigned char CanActivateGLADIATOR_BEAST_NOXIOUS(void);
@@ -1974,10 +1964,6 @@ FAILED:
     ActivateGLADIATOR_BEAST_ATTORIXEffect();
     return;
   }
-  if (gMonEffect.id == GLADIATOR_BEAST_BESTIARI) {
-    ActivateGLADIATOR_BEAST_BESTIARIEffect();
-    return;
-  }
   if (gMonEffect.id == GLADIATOR_BEAST_CLAUDIUS) {
     ActivateGLADIATOR_BEAST_CLAUDIUSEffect();
     return;
@@ -1998,10 +1984,6 @@ FAILED:
     ActivateGLADIATOR_BEAST_DRAGASESEffect();
     return;
   }
-  if (gMonEffect.id == GLADIATOR_BEAST_EQUESTE) {
-    ActivateGLADIATOR_BEAST_EQUESTEEffect();
-    return;
-  }
   if (gMonEffect.id == GLADIATOR_BEAST_GISTEL) {
     ActivateGLADIATOR_BEAST_GISTELEffect();
     return;
@@ -2010,20 +1992,8 @@ FAILED:
     ActivateGLADIATOR_BEAST_HERAKLINOSEffect();
     return;
   }
-  if (gMonEffect.id == GLADIATOR_BEAST_HOPLOMUS) {
-    ActivateGLADIATOR_BEAST_HOPLOMUSEffect();
-    return;
-  }
   if (gMonEffect.id == GLADIATOR_BEAST_LANISTA) {
     ActivateGLADIATOR_BEAST_LANISTAEffect();
-    return;
-  }
-  if (gMonEffect.id == GLADIATOR_BEAST_LAQUARI) {
-    ActivateGLADIATOR_BEAST_LAQUARIEffect();
-    return;
-  }
-  if (gMonEffect.id == GLADIATOR_BEAST_MURMILLO) {
-    ActivateGLADIATOR_BEAST_MURMILLOEffect();
     return;
   }
   if (gMonEffect.id == GLADIATOR_BEAST_NEROKIUS) {

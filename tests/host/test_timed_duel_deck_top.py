@@ -134,6 +134,8 @@ class TestLayouts(unittest.TestCase):
         # PG6: Solemn Wishes (Pot of Greed draws KURIBOH, DARK_MAGICIAN) and Appropriate (the same two cards).
         expected = {
             "SilentSwordsmanLv5",
+            # GB1: the Gladiator Beast tag-out layouts (367 to 374) set the Deck top (Blue-Eyes, then the GB to summon).
+            "GB1LaqYes", "GB1LaqCtl", "GB1LaqNo", "GB1MurYes", "GB1BesYes", "GB1EqYes", "GB1AiLaq", "GB1HopCtl",
             "HorusTheBlackFlameDragonLv6",
             # PG37: the End Phase layouts (Armed Dragon LV5 and Horus LV4) set the Deck top for the summon (LV7 / LV6).
             "PG37ArmedEndPhaseYes",

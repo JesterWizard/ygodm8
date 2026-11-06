@@ -3070,6 +3070,56 @@
         "entry": "SPELL_IGNITION",
         "note": "E2. Approved: once per turn, Special Summon 1 Level 4 or lower WATER monster from your hand; no monsters to activate and resolve it. SK_REQUIRE no_own_monster, then SK_SPECIAL_SUMMON from HAND (pick), filter MONSTER attribute AQUA (the WATER enum value, 10) and level_max 4. Proofs: layouts 356 (Jellyfish summoned) and 357 (control: Kuriboh on the field, Jellyfish stays in hand)."
       }
+    ],
+    "GLADIATOR_BEAST_LAQUARI": [
+      {
+        "entry": "PERMANENT",
+        "note": "GB1 (approved text). While self_summoned_by_gb (the TAG_SS mark). SCAN set_to 2100 ATK: the change from the printed ATK (1800), so the original ATK becomes 2100."
+      },
+      {
+        "entry": "ON_END_OF_BATTLE_PHASE",
+        "note": "GB1 (approved text). Optional. While self_battled_this_turn (the legacy battled mark, set for both monsters of a battle, cleared at the turn start). SK_RETURN_SELF_TO_DECK (the owner to the top of its Deck, shuffled; no send event), then SK_SPECIAL_SUMMON from DECK, the first other Gladiator Beast monster (except_self_name; the Deck's top-most match, as the legacy), summon_tag GB (the TAG_SS mark before ON_SUMMON). Deviation: the Deck summon is automatic, not a Deck-menu pick (SK_SPECIAL_SUMMON pick is HAND only), the legacy choice. The tag-out runs in the turn duelist's own Battle Phase end only, as the legacy menu did."
+      }
+    ],
+    "GLADIATOR_BEAST_HOPLOMUS": [
+      {
+        "entry": "PERMANENT",
+        "note": "GB1 (approved text). While self_summoned_by_gb (the TAG_SS mark). SCAN set_to 2400 DEF: the change from the printed DEF (2100), so the original DEF becomes 2400."
+      },
+      {
+        "entry": "ON_END_OF_BATTLE_PHASE",
+        "note": "GB1 (approved text). Optional. While self_battled_this_turn (the legacy battled mark, set for both monsters of a battle, cleared at the turn start). SK_RETURN_SELF_TO_DECK (the owner to the top of its Deck, shuffled; no send event), then SK_SPECIAL_SUMMON from DECK, the first other Gladiator Beast monster (except_self_name; the Deck's top-most match, as the legacy), summon_tag GB (the TAG_SS mark before ON_SUMMON). Deviation: the Deck summon is automatic, not a Deck-menu pick (SK_SPECIAL_SUMMON pick is HAND only), the legacy choice. The tag-out runs in the turn duelist's own Battle Phase end only, as the legacy menu did."
+      }
+    ],
+    "GLADIATOR_BEAST_MURMILLO": [
+      {
+        "entry": "ON_SUMMON",
+        "note": "GB1 (approved text, popup_1). When Special Summoned by a Gladiator Beast effect (summon_mode SPECIAL, while self_summoned_by_gb): SK_DESTROY OPP, MONSTERS, pick, face-up. Deviation: the approved text says 'face-up monster' (either side); the row takes the opponent's side only, as the legacy did. A BOTH row would let the AI's automatic pick destroy its own monsters (AutoPickZone takes the controller's side when the opponent has none). Needs a human decision to widen it."
+      },
+      {
+        "entry": "ON_END_OF_BATTLE_PHASE",
+        "note": "GB1 (approved text). Optional. While self_battled_this_turn (the legacy battled mark, set for both monsters of a battle, cleared at the turn start). SK_RETURN_SELF_TO_DECK (the owner to the top of its Deck, shuffled; no send event), then SK_SPECIAL_SUMMON from DECK, the first other Gladiator Beast monster (except_self_name; the Deck's top-most match, as the legacy), summon_tag GB (the TAG_SS mark before ON_SUMMON). Deviation: the Deck summon is automatic, not a Deck-menu pick (SK_SPECIAL_SUMMON pick is HAND only), the legacy choice. The tag-out runs in the turn duelist's own Battle Phase end only, as the legacy menu did."
+      }
+    ],
+    "GLADIATOR_BEAST_BESTIARI": [
+      {
+        "entry": "ON_SUMMON",
+        "note": "GB1 (approved text, popup_1). When Special Summoned by a Gladiator Beast effect (summon_mode SPECIAL, while self_summoned_by_gb): SK_DESTROY OPP, SPELL_TRAP, pick. Deviation: the approved text says 'Spell/Trap Card on the field' (either side); the opponent's side only, as the legacy did, for the same AI-pick reason as Murmillo."
+      },
+      {
+        "entry": "ON_END_OF_BATTLE_PHASE",
+        "note": "GB1 (approved text). Optional. While self_battled_this_turn (the legacy battled mark, set for both monsters of a battle, cleared at the turn start). SK_RETURN_SELF_TO_DECK (the owner to the top of its Deck, shuffled; no send event), then SK_SPECIAL_SUMMON from DECK, the first other Gladiator Beast monster (except_self_name; the Deck's top-most match, as the legacy), summon_tag GB (the TAG_SS mark before ON_SUMMON). Deviation: the Deck summon is automatic, not a Deck-menu pick (SK_SPECIAL_SUMMON pick is HAND only), the legacy choice. The tag-out runs in the turn duelist's own Battle Phase end only, as the legacy menu did."
+      }
+    ],
+    "GLADIATOR_BEAST_EQUESTE": [
+      {
+        "entry": "ON_SUMMON",
+        "note": "GB1 (approved text, popup_1). When Special Summoned by a Gladiator Beast effect (summon_mode SPECIAL, while self_summoned_by_gb): SK_ADD_FROM_GY count 1, pick, filter name 'Gladiator Beast' (any card kind, as the text says 'Gladiator Beast card'; the legacy took monsters only)."
+      },
+      {
+        "entry": "ON_END_OF_BATTLE_PHASE",
+        "note": "GB1 (approved text). Optional. While self_battled_this_turn (the legacy battled mark, set for both monsters of a battle, cleared at the turn start). SK_RETURN_SELF_TO_DECK (the owner to the top of its Deck, shuffled; no send event), then SK_SPECIAL_SUMMON from DECK, the first other Gladiator Beast monster (except_self_name; the Deck's top-most match, as the legacy), summon_tag GB (the TAG_SS mark before ON_SUMMON). Deviation: the Deck summon is automatic, not a Deck-menu pick (SK_SPECIAL_SUMMON pick is HAND only), the legacy choice. The tag-out runs in the turn duelist's own Battle Phase end only, as the legacy menu did."
+      }
     ]
   }
 }

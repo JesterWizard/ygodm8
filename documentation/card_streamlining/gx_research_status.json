@@ -1792,10 +1792,11 @@
     },
     {
       "cardId": "GLADIATOR_BEAST_BESTIARI",
-      "status": "BLOCKED",
+      "status": "CONVERTED",
       "verdict": "SPLIT",
-      "missing": "SUMMONED_BY_GB_EFFECT: no trigger or while condition for \"Special Summoned by the effect of a Gladiator Beast monster\" (the tag summon path only sets a mark, GladiatorBeast_MarkTagSummonedZone).",
-      "suggested_text": "If this card is Special Summoned by the effect of a Gladiator Beast monster: Target 1 Spell/Trap Card on the field; destroy that target."
+      "suggested_text": "If this card is Special Summoned by the effect of a Gladiator Beast monster: Target 1 Spell/Trap Card on the field; destroy that target.",
+      "batch": "GB1",
+      "note": "GB1: CONVERTED. ON_SUMMON SPECIAL while self_summoned_by_gb: SK_DESTROY OPP SPELL_TRAP pick (narrowed to the opponent, as the legacy). Same tag-out row. Proof: layout 371 (destroys the AI's Set Dark Hole)."
     },
     {
       "cardId": "GLADIATOR_BEAST_DARIUS",
@@ -1813,10 +1814,11 @@
     },
     {
       "cardId": "GLADIATOR_BEAST_EQUESTE",
-      "status": "BLOCKED",
+      "status": "CONVERTED",
       "verdict": "SPLIT",
-      "missing": "SUMMONED_BY_GB_EFFECT: no condition for \"Special Summoned by a GB effect\" (the tag path only sets a mark).",
-      "suggested_text": "If this card is Special Summoned by the effect of a Gladiator Beast monster: Target 1 Gladiator Beast card in your Graveyard; add that target to your hand."
+      "suggested_text": "If this card is Special Summoned by the effect of a Gladiator Beast monster: Target 1 Gladiator Beast card in your Graveyard; add that target to your hand.",
+      "batch": "GB1",
+      "note": "GB1: CONVERTED. ON_SUMMON SPECIAL while self_summoned_by_gb: SK_ADD_FROM_GY pick, name Gladiator Beast (any card kind, per the text). Same tag-out row. Proof: layout 372 (Retiari from the GY to hand)."
     },
     {
       "cardId": "GLADIATOR_BEAST_ESSEDARII",
@@ -1848,24 +1850,27 @@
     },
     {
       "cardId": "GLADIATOR_BEAST_HOPLOMUS",
-      "status": "BLOCKED",
+      "status": "CONVERTED",
       "verdict": "SPLIT",
-      "missing": "SET_BASE_STAT and SUMMONED_BY_GB_EFFECT: no op sets a base DEF or ATK (SK_STAGE only adds 500 stages), and no summon-by-GB condition.",
-      "suggested_text": "If this card was Special Summoned by the effect of a Gladiator Beast monster, its original DEF becomes 2400."
+      "suggested_text": "If this card was Special Summoned by the effect of a Gladiator Beast monster, its original DEF becomes 2400.",
+      "batch": "GB1",
+      "note": "GB1: CONVERTED. PERMANENT set_to DEF 2400 while self_summoned_by_gb; same tag-out row. Proof: layout 367 (summoned by the tag-out, DEF delta +300), layout 374 (control: layout-placed, delta 0)."
     },
     {
       "cardId": "GLADIATOR_BEAST_LAQUARI",
-      "status": "BLOCKED",
+      "status": "CONVERTED",
       "verdict": "SPLIT",
-      "missing": "SET_BASE_STAT and SUMMONED_BY_GB_EFFECT (as Hoplomus).",
-      "suggested_text": "If this card was Special Summoned by the effect of a Gladiator Beast monster, its original ATK becomes 2100."
+      "suggested_text": "If this card was Special Summoned by the effect of a Gladiator Beast monster, its original ATK becomes 2100.",
+      "batch": "GB1",
+      "note": "GB1: CONVERTED. PERMANENT set_to ATK 2100 while self_summoned_by_gb; ON_END_OF_BATTLE_PHASE optional tag-out (while self_battled_this_turn; SK_RETURN_SELF_TO_DECK, SK_SPECIAL_SUMMON DECK summon_tag GB). AI tag-out proof: layout 373 (AI Laquari tags out into the AI's Hoplomus)."
     },
     {
       "cardId": "GLADIATOR_BEAST_MURMILLO",
-      "status": "BLOCKED",
+      "status": "CONVERTED",
       "verdict": "SPLIT",
-      "missing": "SUMMONED_BY_GB_EFFECT: no condition for a GB-effect summon.",
-      "suggested_text": "When this card is Special Summoned by the effect of a Gladiator Beast monster: Target 1 face-up monster; destroy that target."
+      "suggested_text": "When this card is Special Summoned by the effect of a Gladiator Beast monster: Target 1 face-up monster; destroy that target.",
+      "batch": "GB1",
+      "note": "GB1: CONVERTED. ON_SUMMON SPECIAL while self_summoned_by_gb: SK_DESTROY OPP MONSTERS pick (narrowed to the opponent, as the legacy; see effect-data-system GB1). Same tag-out row. Proof: layout 370 (on-summon destroys a face-up AI Kuriboh)."
     },
     {
       "cardId": "GLADIATOR_BEAST_NEROKIUS",
