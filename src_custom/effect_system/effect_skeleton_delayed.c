@@ -61,6 +61,25 @@ u8 EffectSkeleton_RecordDelayedDestroyZone(const struct DuelCard *zone)
   return FALSE;
 }
 
+/* INF3: a monster cell that is cleared (the monster left the field) drops its End Phase record, so an identical card that enters the
+ * cell later is not destroyed by the old record. Matches the cell by pointer (any record in that cell is for the card that left). */
+void EffectSkeleton_ClearDelayedDestroyZone(const struct DuelCard *zone)
+{
+  u8 slot;
+  u8 row;
+  u8 col;
+
+  if (zone == NULL)
+    return;
+  for (slot = 0; slot < DELAYED_DESTROY_ROWS; slot++) {
+    row = slot == 0 ? PLAYER_MONSTER_ROW : OPPONENT_MONSTER_ROW;
+    for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
+      if (gFixedZones[row][col] == zone)
+        gEffectDelayedDestroyIds[slot][col] = CARD_NONE;
+    }
+  }
+}
+
 void EffectSkeleton_ResetDelayedDestroys(void)
 {
   u8 slot;

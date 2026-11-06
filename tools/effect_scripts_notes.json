@@ -3208,6 +3208,30 @@
         "entry": "RULE",
         "note": "B1 (Approved text, popup_1): If this card attacks, your opponent cannot activate any Spell/Trap Cards until the end of the Damage Step. RULE ATTACK_LOCKS_OPP_SPELL_TRAP (bit 39, self-only zone flag): EffectAttackLock_Begin at the attack declaration, EffectAttackLock_End in EffectEvent_AttackResolved (the Damage Step's end) and on a cost refusal; Duel_IsCardActivationBlockedById refuses the opponent's Spells and Traps while it holds. The other Ancient Gear cards keep AncientGear_AttackerBlocksOppSpellTrap. Replaces the Soldier case of card_passives/ancient_gear_attack_lock.c and activated_effects/ancient_gear_soldier.c."
       }
+    ],
+    "TEST_TIGER": [
+      {
+        "entry": "IGNITION",
+        "note": "INF3: Tribute (SK_SEND_SELF_TO_GY) after the target pick, so a cancelled pick costs nothing (the legacy order). The Tribute sends the card to the Graveyard; the legacy cleared the zone with no send. The Deck Gladiator Beast summon is tagged GB. The hand Special Summon stays in activated_effects/test_tiger.c. opt false (no once-per-turn limit in the text)."
+      }
+    ],
+    "DARK_GREPHER": [
+      {
+        "entry": "IGNITION",
+        "note": "INF3: once per turn (IGNITION default). The discard is a pick of a DARK monster from the hand (a cancel aborts the IGNITION), then the Deck send is a pick of a DARK monster. The hand Special Summon by discarding a Level 5+ DARK monster stays in activated_effects/dark_grepher.c; MONSTER_EFFECT_DARK_GREPHER became MONSTER_EFFECT_UNUSED_DARK_GREPHER."
+      }
+    ],
+    "CONVERT_CONTACT": [
+      {
+        "entry": "ACTIVATE",
+        "note": "INF3: the gate is no_own_monster plus the picks (a Neo-Spacian in hand and in the Deck, the activation is refused otherwise, as the legacy CanActivate). The hand send is an SK_DISCARD pick (a hand-to-Graveyard send that also counts as a discard), then the Deck send, then draw 2."
+      }
+    ],
+    "VIPERS_REBIRTH": [
+      {
+        "entry": "ACTIVATE",
+        "note": "INF3: SK_REQUIRE gy_all (every monster in your Graveyard is Reptile-Type; no monster passes vacuously), a Graveyard pick of a non-Tuner monster (tuner false), then SK_DESTROY_AT_END_PHASE target LAST_CARD (the summoned monster, recorded in its cell). The record is dropped when the cell is cleared (code_803F02C_hooks.c, OnZoneCleared)."
+      }
     ]
   }
 }

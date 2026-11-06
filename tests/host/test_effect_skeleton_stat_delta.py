@@ -239,8 +239,8 @@ class StatDeltaRamMapTests(unittest.TestCase):
             self.assertLess(pos, backup_block)
 
     def test_ai_backup_total_is_the_sum_with_the_stat_delta_stores(self):
-        self.assertIn(".set AI_SIM_EFFECT_BACKUP_BYTES, 0x656", self.ram)
-        self.assertIn("0x656", _read(ROOT / "include" / "ai_sim_effect_backup.h"))
+        self.assertIn(".set AI_SIM_EFFECT_BACKUP_BYTES, 0x652", self.ram)
+        self.assertIn("0x652", _read(ROOT / "include" / "ai_sim_effect_backup.h"))
 
 
 class StatDeltaAiBackupTests(unittest.TestCase):

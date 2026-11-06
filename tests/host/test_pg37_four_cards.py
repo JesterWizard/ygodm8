@@ -203,8 +203,8 @@ class Pg37LegacyRemoved(unittest.TestCase):
         self.assertIn("_kernel_malloc_ewram gGreatMajuGarzettPendingSummon, 1", ram)
 
     def test_backup_size_is_the_sum_of_the_tables(self):
-        self.assertIn("#define AI_SIM_EFFECT_BACKUP_BYTES 0x656", _read(AI_BACKUP_H))
-        self.assertIn(".set AI_SIM_EFFECT_BACKUP_BYTES, 0x656", _read(RAM_MAP))
+        self.assertIn("#define AI_SIM_EFFECT_BACKUP_BYTES 0x652", _read(AI_BACKUP_H))
+        self.assertIn(".set AI_SIM_EFFECT_BACKUP_BYTES, 0x652", _read(RAM_MAP))
 
     def test_enum_slot_is_kept_as_unused(self):
         consts = _read(ROOT / "include" / "constants" / "monster_effects.h")

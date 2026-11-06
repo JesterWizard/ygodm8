@@ -554,3 +554,18 @@ static const u8 sShot_Title_B3ThunderCtl[] APPEND_RODATA = "B3 Thunder End Drago
 /* INF2 BEGIN (layouts 414+) */
 static const u8 sShot_Title_INF2HeatYes[] APPEND_RODATA = "INF2 Heated Heart (layout 414)";
 static const u8 sShot_Title_INF2HeatCtl[] APPEND_RODATA = "INF2 Heated Heart control, no card in hand (layout 415)";
+/* INF3 BEGIN (layouts 416+) */
+static const u8 sShot_Title_INF3TigerYes[] APPEND_RODATA = "INF3 Test Tiger (layout 416)";
+static const u8 sShot_Title_INF3TigerCtl[] APPEND_RODATA = "INF3 Test Tiger control (layout 417)";
+static const u8 sShot_Title_INF3GrepherYes[] APPEND_RODATA = "INF3 Dark Grepher (layout 418)";
+static const u8 sShot_Title_INF3GrepherCtl[] APPEND_RODATA = "INF3 Dark Grepher control (layout 419)";
+static const u8 sShot_Title_INF3ContactYes[] APPEND_RODATA = "INF3 Convert Contact (layout 420)";
+static const u8 sShot_Title_INF3ContactCtl[] APPEND_RODATA = "INF3 Convert Contact control (layout 421)";
+static const u8 sShot_Title_INF3SeraphimYes[] APPEND_RODATA = "INF3 Seraphim Blaster (layout 422)";
+static const u8 sShot_Title_INF3SeraphimCtl[] APPEND_RODATA = "INF3 Seraphim Blaster control (layout 423)";
+static const u8 sShot_Title_INF3ShatielYes[] APPEND_RODATA = "INF3 Shatiel (layout 424)";
+static const u8 sShot_Title_INF3ShatielCtl[] APPEND_RODATA = "INF3 Shatiel control (layout 425)";
+static const u8 sShot_Title_INF3AForcesYes[] APPEND_RODATA = "INF3 The A. Forces (layout 426)";
+static const u8 sShot_Title_INF3AForcesCtl[] APPEND_RODATA = "INF3 The A. Forces control (layout 427)";
+static const u8 sShot_Title_INF3ViperYes[] APPEND_RODATA = "INF3 Viper's Rebirth (layout 428)";
+static const u8 sShot_Title_INF3ViperCtl[] APPEND_RODATA = "INF3 Viper's Rebirth control (layout 429)";

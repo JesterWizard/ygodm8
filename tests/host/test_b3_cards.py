@@ -57,7 +57,7 @@ class B3Encodings(unittest.TestCase):
 
 class B3AiBackup(unittest.TestCase):
     def test_xyz_tables_are_backed_up_and_sized(self):
-        self.assertIn("#define AI_SIM_EFFECT_BACKUP_BYTES 0x656", _read(AI_BACKUP_H))
+        self.assertIn("#define AI_SIM_EFFECT_BACKUP_BYTES 0x652", _read(AI_BACKUP_H))
         backup = _read(AI_BACKUP_C)
         self.assertIn("AiSimEffectBackupOut(b, gXyzOverlayCount, AI_SIM_SIZE_XYZ_OVERLAY_COUNT)", backup)
         self.assertIn("AiSimEffectBackupIn(b, gXyzOverlayIds, AI_SIM_SIZE_XYZ_OVERLAY_IDS)", backup)
@@ -73,7 +73,7 @@ class B3Layouts(unittest.TestCase):
             self.assertIn("sScreenshotLayout_" + name + " APPEND_RODATA", layouts)
             self.assertIn("extern const struct TimedDuelLayout sScreenshotLayout_" + name + ";", header)
             self.assertIn("sScreenshotLayout_" + name + ",", table)
-        self.assertEqual(len(re.findall(r"MECHANICS_TUTORIAL_ENTRY\(", table)), 415)  # INF2 appends 414 and 415 (Heated Heart)
+        self.assertEqual(len(re.findall(r"MECHANICS_TUTORIAL_ENTRY\(", table)), 429)  # INF3 appends 416 to 429 (415 before INF3; INF2 appends 414 and 415, Heated Heart)
 
 
 if __name__ == "__main__":

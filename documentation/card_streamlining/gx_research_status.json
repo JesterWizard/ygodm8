@@ -477,17 +477,19 @@
     },
     {
       "cardId": "SHATIEL",
-      "status": "BLOCKED",
+      "status": "DEFERRED",
       "verdict": "KEEP",
-      "missing": "STAT_STEP_400: a stage is 500 ATK and DEF, and SK_STAGE_PER_COUNT adds 500 per counted card. No 400 step.",
-      "suggested_text": "For every other Fairy on your side of the field, your Fairy monsters gain 400 ATK and DEF."
+      "missing": "INF3 DEFERRED (SCAN timing): the stat row is a PERMANENT SCAN, which re-runs only on duel actions (not after a battle destroys a monster, and the battle path has no TryActivatingPermanentEffects call). A destroyed Fairy would leave the boost stale until the next action, where the legacy recounted on every redraw. The block itself (SK_STAT_DELTA per with a filter and exclude_self, SCAN) is built and proven (layouts 422 to 427). Legacy kept.",
+      "suggested_text": "For every other Fairy on your side of the field, your Fairy monsters gain 400 ATK and DEF.",
+      "batch": "INF3"
     },
     {
       "cardId": "SERAPHIM_BLASTER",
-      "status": "BLOCKED",
+      "status": "DEFERRED",
       "verdict": "KEEP",
-      "missing": "STAT_STEP_300: a stage is 500 ATK and DEF; no 300 step (SK_STAGE_PER_COUNT adds 500 per card).",
-      "suggested_text": "Gains 300 ATK for each other Fairy monster on the field."
+      "missing": "INF3 DEFERRED (SCAN timing) — see SHATIEL. Legacy permanent_effects/seraphim_blaster.c kept.",
+      "suggested_text": "Gains 300 ATK for each other Fairy monster on the field.",
+      "batch": "INF3"
     },
     {
       "cardId": "IOFIEL",
@@ -823,10 +825,11 @@
     },
     {
       "cardId": "DARK_GREPHER",
-      "status": "BLOCKED",
-      "verdict": "KEEP",
-      "missing": "DISCARD_FILTER: SK_DISCARD has no filter key, so 'discard 1 DARK monster' cannot be chosen (the same block as TRADE_IN). The Deck-to-GY send also needs a filter (DECK_TO_GY_FILTER, see ARMAGEDDON_KNIGHT).",
-      "suggested_text": "Once per turn: You can discard 1 DARK monster; send 1 DARK monster from your Deck to the GY."
+      "status": "CONVERTED",
+      "verdict": "CHANGE",
+      "missing": null,
+      "suggested_text": "Once per turn: You can discard 1 DARK monster; send 1 DARK monster from your Deck to the GY.",
+      "batch": "INF3"
     },
     {
       "cardId": "DARKLORD_NURSE_REFICULE",
@@ -1259,10 +1262,11 @@
     },
     {
       "cardId": "THE_A_FORCES",
-      "status": "BLOCKED",
+      "status": "DEFERRED",
       "verdict": "KEEP",
-      "missing": "FIELD_ATK_AURA: a continuous +200 ATK per Warrior or Spellcaster to each Warrior. Stages are 500 ATK and apply only to the owning card.",
-      "suggested_text": "All Warrior-Type monsters you control gain 200 ATK for each Warrior or Spellcaster-Type monster you control."
+      "missing": "INF3 DEFERRED (SCAN timing): the aura is a PERMANENT SCAN; it is not re-run after a battle destroys a Warrior or Spellcaster, so the ATK would be stale until the next action (legacy: recounted on every redraw). Legacy kept (spell_effects/the_a_forces.c).",
+      "suggested_text": "All Warrior-Type monsters you control gain 200 ATK for each Warrior or Spellcaster-Type monster you control.",
+      "batch": "INF3"
     },
     {
       "cardId": "THE_AGENT_OF_JUDGMENT_SATURN",
@@ -1507,10 +1511,11 @@
     },
     {
       "cardId": "VIPERS_REBIRTH",
-      "status": "BLOCKED",
-      "verdict": "KEEP",
-      "missing": "GY_ALL_MATCH: no skeleton check that every monster in the GY matches a filter (SK_REQUIRE gy_min only counts).",
-      "suggested_text": "Activate only if all monsters in your Graveyard are Reptile-Type. Select 1 non-Tuner monster in your Graveyard; Special Summon it. Destroy it during the End Phase."
+      "status": "CONVERTED",
+      "verdict": "CHANGE",
+      "missing": null,
+      "suggested_text": "Activate only if all monsters in your Graveyard are Reptile-Type. Select 1 non-Tuner monster in your Graveyard; Special Summon it. Destroy it during the End Phase.",
+      "batch": "INF3"
     },
     {
       "cardId": "YOWIE",
@@ -1682,10 +1687,11 @@
     },
     {
       "cardId": "CONVERT_CONTACT",
-      "status": "BLOCKED",
-      "verdict": "KEEP",
-      "missing": "DECK_TO_GY: no skeleton op sends filtered cards from the Deck to the GY (also SK_DISCARD has no filter key for Neo-Spacian only).",
-      "suggested_text": "Send 2 Neo-Spacian monsters from your hand or Deck to your Graveyard; draw 2 cards."
+      "status": "CONVERTED",
+      "verdict": "CHANGE",
+      "missing": null,
+      "suggested_text": "Send 2 Neo-Spacian monsters from your hand or Deck to your Graveyard; draw 2 cards.",
+      "batch": "INF3"
     },
     {
       "cardId": "CROSS_KEEPER",

@@ -181,7 +181,7 @@ enum {
    * index the monster-effect tables, do not move. No card uses it. */
   MONSTER_EFFECT_UNUSED_D_D_WARRIOR,
   MONSTER_EFFECT_DARK_BLADE_THE_DRAGON_KNIGHT,
-  MONSTER_EFFECT_DARK_GREPHER,
+  MONSTER_EFFECT_UNUSED_DARK_GREPHER, /* INF3: converted to a skeleton row (slot kept) */
   MONSTER_EFFECT_DARK_MAGICIAN_GIRL_THE_DRAGON_KNIGHT,
   MONSTER_EFFECT_DARK_MAGICIAN_THE_DRAGON_KNIGHT,
   MONSTER_EFFECT_DARKLORD_NURSE_REFICULE,
@@ -246,8 +246,6 @@ extern unsigned char CanActivateCHIMERATECH_RAMPAGE_DRAGON(void);
 extern void ActivateCHIMERATECH_RAMPAGE_DRAGONEffect(void);
 extern unsigned char CanActivateCYBER_VALLEY(void);
 extern void ActivateCYBER_VALLEYEffect(void);
-extern unsigned char CanActivateDARK_GREPHER(void);
-extern void ActivateDARK_GREPHEREffect(void);
 extern unsigned char CanActivateDARK_MAGICIAN_THE_DRAGON_KNIGHT(void);
 extern void ActivateDARK_MAGICIAN_THE_DRAGON_KNIGHTEffect(void);
 extern unsigned char CanActivateDARK_MAGICIAN_THE_DRAGON_KNIGHT(void);

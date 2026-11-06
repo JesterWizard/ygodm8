@@ -21711,7 +21711,7 @@
       "attribute": "ATTRIBUTE_SHADOW",
       "type": "TYPE_WARRIOR",
       "color": "EFFECT_CARD",
-      "monsterEffect": "MONSTER_EFFECT_DARK_GREPHER",
+      "monsterEffect": 0,
       "spellEffect": 2,
       "trapEffect": 0,
       "cost": 233,
@@ -31148,9 +31148,7 @@
         "pages": "Activate only if all monsters in your Graveyard are Reptile-Type. Select 1 non-Tuner monster in your Graveyard. Special Summon it. Destroy it during the End Phase."
       },
       "effect_texts": {
-        "popup_1": "Activate only if all monsters in your Graveyard are Reptile-Type.",
-        "popup_2": "Select 1 non-Tuner monster in your Graveyard.",
-        "popup_3": "Special Summon it. Destroy it during the End Phase."
+        "popup_1": "Activate only if all monsters in your Graveyard are Reptile-Type. Select 1 non-Tuner monster in your Graveyard. Special Summon it. Destroy it during the End Phase."
       }
     },
     {
@@ -32024,7 +32022,7 @@
         "pages": "If you control no monsters: Send 2 Neo-Spacian monsters (1 from your hand and 1 from your Deck) to the GY, then draw 2 cards."
       },
       "effect_texts": {
-        "popup_1": "Send 2 Neo-Spacians; draw 2."
+        "popup_1": "If you control no monsters: Send 2 Neo-Spacian monsters (1 from your hand and 1 from your Deck) to the GY, then draw 2 cards."
       }
     },
     {

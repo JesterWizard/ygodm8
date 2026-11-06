@@ -898,3 +898,32 @@
                            sShot_Title_INF2HeatYes, NULL, NULL, CARD_NONE)
   MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF2HeatCtl, DUELIST_TRISTAN_092,
                            sShot_Title_INF2HeatCtl, NULL, NULL, CARD_NONE)
+/* INF3 BEGIN (layouts 416+) */
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF3TigerYes, DUELIST_TRISTAN_092,
+                           sShot_Title_INF3TigerYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF3TigerCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_INF3TigerCtl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF3GrepherYes, DUELIST_TRISTAN_092,
+                           sShot_Title_INF3GrepherYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF3GrepherCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_INF3GrepherCtl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF3ContactYes, DUELIST_TRISTAN_092,
+                           sShot_Title_INF3ContactYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF3ContactCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_INF3ContactCtl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF3SeraphimYes, DUELIST_TRISTAN_092,
+                           sShot_Title_INF3SeraphimYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF3SeraphimCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_INF3SeraphimCtl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF3ShatielYes, DUELIST_TRISTAN_092,
+                           sShot_Title_INF3ShatielYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF3ShatielCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_INF3ShatielCtl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF3AForcesYes, DUELIST_TRISTAN_092,
+                           sShot_Title_INF3AForcesYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF3AForcesCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_INF3AForcesCtl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF3ViperYes, DUELIST_TRISTAN_092,
+                           sShot_Title_INF3ViperYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF3ViperCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_INF3ViperCtl, NULL, NULL, CARD_NONE)

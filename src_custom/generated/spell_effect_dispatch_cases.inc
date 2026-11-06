@@ -119,9 +119,6 @@
     case CONTINUOUS_DESTRUCTION_PUNCH:
       EffectCONTINUOUS_DESTRUCTION_PUNCH();
       return;
-    case CONVERT_CONTACT:
-      EffectCONVERT_CONTACT();
-      return;
     case COURT_OF_JUSTICE:
       EffectCourtOfJustice();
       return;
@@ -556,7 +553,4 @@
       return;
     case VENOM_SWAMP:
       EffectVENOM_SWAMP();
-      return;
-    case VIPERS_REBIRTH:
-      EffectVIPERS_REBIRTH();
       return;

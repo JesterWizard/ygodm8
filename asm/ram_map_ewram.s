@@ -947,12 +947,6 @@ _kernel_malloc_ewram gGazeStampCol, 1
 _kernel_malloc_ewram gGazeStampId, 2
 @ spell_effects/the_gaze_of_timaeus.c: sGazeStampTurnsLeft (1 bytes). AI backup.
 _kernel_malloc_ewram gGazeStampTurnsLeft, 1
-@ spell_effects/vipers_rebirth.c: sVipersStampRow (1 bytes). AI backup.
-_kernel_malloc_ewram gVipersStampRow, 1
-@ spell_effects/vipers_rebirth.c: sVipersStampCol (1 bytes). AI backup.
-_kernel_malloc_ewram gVipersStampCol, 1
-@ spell_effects/vipers_rebirth.c: sVipersStampId (2 bytes). AI backup.
-_kernel_malloc_ewram gVipersStampId, 2
 @ PG29 (Weapon Change, SK_SWAP_ATK_DEF; effect_atk_def_swap.c): gEffectAtkDefSwapUntil[20], per board cell the fixed duelist whose
 @ End Phase ends the ATK/DEF swap there (0xFF = not swapped). Replaces the legacy Weapon Change pair (PG29). AI backup.
 _kernel_malloc_ewram_array gEffectAtkDefSwapUntil, 20
@@ -1094,7 +1088,7 @@ _kernel_malloc_ewram_array gEffectCellGbMarks, 0xA
 @   then the GB1 per-cell Gladiator Beast marks (effect_cell_gb.c): gEffectCellGbMarks 0xA,
 @   then the B1 attack lock (effect_attack_lock.c): gEffectAttackLock 0x4,
 @   then the B2 UNTIL_OPP_TURN_END deltas (effect_stat_delta.c): gEffectOppEndAtkDelta 0x14, gEffectOppEndDefDelta 0x14.
-@ Total 0x656 = 1622 bytes (B3: gXyzOverlayCount (0x0A bytes) and gXyzOverlayIds (0x64 bytes), the Xyz Material tables SK_DETACH_MATERIAL changes, are added at the end). Before B3, 0x5E8 = 1512 bytes (B2: the two UNTIL_OPP_TURN_END stores (0x28 bytes) are added at the end). Before B2, 0x5C0 = 1472 bytes (B1: gEffectAttackLock (0x4 bytes) is added at the end; gForbiddenLanceSpellTrapImmunity (0x14 bytes) is
+@ Total 0x652 = 1618 bytes (INF3: gVipersStampRow, gVipersStampCol and gVipersStampId (4 bytes) are removed with the Viper's Rebirth legacy). Before INF3, 0x656 = 1622 bytes (B3: gXyzOverlayCount (0x0A bytes) and gXyzOverlayIds (0x64 bytes), the Xyz Material tables SK_DETACH_MATERIAL changes, are added at the end). Before B3, 0x5E8 = 1512 bytes (B2: the two UNTIL_OPP_TURN_END stores (0x28 bytes) are added at the end). Before B2, 0x5C0 = 1472 bytes (B1: gEffectAttackLock (0x4 bytes) is added at the end; gForbiddenLanceSpellTrapImmunity (0x14 bytes) is
 @ removed with the Forbidden Lance legacy, which the B1 Forbidden Lance row replaces). Before B1, 0x5D0 = 1488 bytes (GB1: gEffectCellGbMarks (0xA bytes) is added at the end). Before GB1, 0x5C6 = 1478 bytes (PG44: the Pandemonium search level (0x2 bytes) is removed with the Pandemonium legacy; the Field Spell search reads LAST CARD). Before PG44, 0x5C8 = 1480 bytes (PG42: gEffectDrawWatch (0x12 bytes) is added at the end). Before PG42, 0x5B6 = 1462 bytes (PG40: gEffectEndPhaseReturnIds (0x14 bytes) is added at the end). Before PG40, 0x5A2 = 1442 bytes (PG38: gEffectTimedSelfLocks (0x10 bytes) is added at the end). Before PG38, 0x592 = 1426 bytes (PG37: the battle-kill cells (0xA bytes) are added; the Horus LV4 and Armed Dragon LV5 pending bytes (2) are removed). Before PG37, 0x58A = 1418 bytes (PG32: the Coffin Seller leave mask (2 bytes) is removed with its legacy trap; the Mask of Dispel marks (0x1E bytes) and the Ground Collapse locks (0x14 bytes) are added; PG33: the Cost Down reductions (2 bytes) replace the two legacy Cost Down bytes, which were not backed up, and add 2 backed bytes); the module asserts each size against these constants (tests/host).
-.set AI_SIM_EFFECT_BACKUP_BYTES, 0x656
+.set AI_SIM_EFFECT_BACKUP_BYTES, 0x652
 _kernel_malloc_ewram_array gAiSimEffectBackup, AI_SIM_EFFECT_BACKUP_BYTES

@@ -33,7 +33,6 @@ extern u8 CanActivateCOCOON_REBIRTH(void);
 extern u8 CanActivateCOLD_WAVE(void);
 extern u8 CanActivateCONTACT(void);
 extern u8 CanActivateCONTACT_GATE(void);
-extern u8 CanActivateCONVERT_CONTACT(void);
 extern u8 CanActivateCYBERNETIC_ZONE(void);
 extern u8 CanActivateDARK_MAGIC_ATTACK(void);
 extern u8 CanActivateDESTINY_DRAW(void);
@@ -77,7 +76,6 @@ extern u8 CanActivateTheFluteOfSummoningDragon(void);
 extern u8 CanActivateTHE_LAW_OF_THE_NORMAL(void);
 extern u8 CanActivateUNSTABLE_EVOLUTION(void);
 extern u8 CanActivateVENOM_SHOT(void);
-extern u8 CanActivateVIPERS_REBIRTH(void);
 
 static const struct SpellActivationGateEntry sSpellActivationGates[] __attribute__((section(".text"))) = {
   { ACE_OF_SWORD, CanActivateACE_OF_SWORD, TRUE },
@@ -97,7 +95,6 @@ static const struct SpellActivationGateEntry sSpellActivationGates[] __attribute
   { COLD_WAVE, CanActivateCOLD_WAVE, TRUE },
   { CONTACT, CanActivateCONTACT, TRUE },
   { CONTACT_GATE, CanActivateCONTACT_GATE, TRUE },
-  { CONVERT_CONTACT, CanActivateCONVERT_CONTACT, TRUE },
   { CYBERNETIC_ZONE, CanActivateCYBERNETIC_ZONE, TRUE },
   { DARK_MAGIC_ATTACK, CanActivateDARK_MAGIC_ATTACK, TRUE },
   { DESTINY_DRAW, CanActivateDESTINY_DRAW, TRUE },
@@ -141,7 +138,6 @@ static const struct SpellActivationGateEntry sSpellActivationGates[] __attribute
   { THE_LAW_OF_THE_NORMAL, CanActivateTHE_LAW_OF_THE_NORMAL, TRUE },
   { UNSTABLE_EVOLUTION, CanActivateUNSTABLE_EVOLUTION, TRUE },
   { VENOM_SHOT, CanActivateVENOM_SHOT, TRUE },
-  { VIPERS_REBIRTH, CanActivateVIPERS_REBIRTH, TRUE },
 };
 
 u8 TryRejectSpellActivationGate(u16 cardId)

@@ -1256,10 +1256,11 @@
     },
     {
       "cardId": "TEST_TIGER",
-      "status": "BLOCKED",
-      "verdict": "KEEP",
-      "missing": "FIELD_MONSTER_TO_DECK: SK_RETURN_TO_DECK covers the hand only, so shuffling a face-up field monster into the Deck has no op.",
-      "suggested_text": "You can Tribute this card to target 1 face-up Gladiator Beast monster you control; shuffle that target into the Deck, then Special Summon 1 Gladiator Beast from your Deck, and treat it as if it was Special Summoned by the effect of a Gladiator Beast monster."
+      "status": "CONVERTED",
+      "verdict": "CHANGE",
+      "missing": null,
+      "suggested_text": "You can Tribute this card to target 1 face-up Gladiator Beast monster you control; shuffle that target into the Deck, then Special Summon 1 Gladiator Beast from your Deck, and treat it as if it was Special Summoned by the effect of a Gladiator Beast monster.",
+      "batch": "INF3"
     },
     {
       "cardId": "TWILIGHT_CLOTH",

@@ -480,7 +480,6 @@ void ShiningSarcophagus_ResetDuelState(void);
 void SupremeKingsCastle_ResetDuelState(void);
 void TheClawOfHermos_ResetDuelState(void);
 void TheGazeOfTimaeus_ResetDuelState(void);
-void VipersRebirth_ResetDuelState(void);
 void EffectAtkDefSwap_ResetDuel(void);
 
 LYN_REPLACE_CHECK(InitBoard);
@@ -649,7 +648,6 @@ void InitBoard__Replacement(void) {
   SupremeKingsCastle_ResetDuelState();
   TheClawOfHermos_ResetDuelState();
   TheGazeOfTimaeus_ResetDuelState();
-  VipersRebirth_ResetDuelState();
   EffectAtkDefSwap_ResetDuel();
   Yubel_ClearBattlePending();
   ElementalHeroAbsoluteZero_ResetPendingState();
@@ -880,6 +878,7 @@ void ClearZone__Replacement(struct DuelCard *zone) {
   PowerBond_ClearAtkBonusForZone(zone);
   EffectAtkScale_OnZoneCleared(zone);
   EffectStatDelta_OnZoneCleared(zone);
+  EffectSkeleton_ClearDelayedDestroyZone(zone);
   EffectAtkDefSwap_OnZoneCleared(zone);
   ElementalHeroGreatTornado_OnZoneCleared(zone);
   TheWickedDreadroot_OnZoneCleared(zone);

@@ -359,7 +359,10 @@ enum EffectRequireKind {
   EFFECT_REQ_BOTH_GY_MIN,
   /* PG35 (Call of the Mummy): the controller controls no monster, face-up or face-down (SK_REQUIRE no_own_monster: true).
    * Appended after BOTH_GY_MIN. */
-  EFFECT_REQ_NO_OWN_MONSTER
+  EFFECT_REQ_NO_OWN_MONSTER,
+  /* INF3 (Viper's Rebirth): every monster in the controller's Graveyard matches the step's filter (SK_REQUIRE gy_all; the filter is the
+   * step's filter index, no monster in the Graveyard passes vacuously). Appended after NO_OWN_MONSTER. */
+  EFFECT_REQ_GY_ALL
 };
 
 enum EffectFilterKind {
@@ -426,6 +429,9 @@ enum EffectFilterKind {
 #define EFFECT_FILTER2_LEVEL_LT_LAST 0x40
 /* B1 "atk_final_max": 0 (Reptilianne Viper, Hydra): a monster whose current (final) ATK is zero. Needs a zone (the field). */
 #define EFFECT_FILTER2_FINAL_ATK_ZERO 0x80
+/* INF3 "tuner": true / false (Viper's Rebirth: "non-Tuner"). A monster with the Tuner flag (Card_IsTuner) matches TUNER; without it, NON_TUNER. */
+#define EFFECT_FILTER2_TUNER     0x100
+#define EFFECT_FILTER2_NON_TUNER 0x200
 /* PG29 SK_DECK_TO_TOP a1 (or_hand_if): the hand option holds while the card named by s0 is face-up in a backrow (either side). */
 #define EFFECT_DECK_TO_TOP_HAND_IF_CARD_ON_FIELD 0x01
 /* PG29 SK_DECK_TO_TOP: the controller's pick of a card for the top of its Deck (or its hand, with or_hand_if). effect_skeleton_deck_top.c. */
@@ -448,7 +454,7 @@ struct EffectFilter {
   u8 idSet;      /* HAS_ID_SET: 1-based index into sEffectIdSets; 0 = none */
   const char *nameContains; /* NULL = any; matched with Duel_CardNameContains */
   /* PG25 trailing fields: a row that does not use them is written with the fields above only (the rest are zero). */
-  u8 flags2;     /* EFFECT_FILTER2_* */
+  u16 flags2;    /* EFFECT_FILTER2_* (16 bits from INF3: the Tuner keys take 0x100 and 0x200) */
   s8 levelRel;   /* LEVEL_REL_LAST: the offset from LAST CARD's Level (signed) */
   u8 subFilter;  /* DECK_LEVEL_REL: the index of the Deck sub-filter (sEffectFilters) */
 };
@@ -632,6 +638,10 @@ enum DuelActionResult EffectSkeleton_RecordDelayedDestroy(u8 fixedDuelist, u8 fi
 /* Destroys each recorded zone that still holds the recorded card, then clears every slot. Called at
  * the end phase (turn_effect_hooks.c and code_803F02C_hooks.c, the end-phase destroy call sites). */
 void EffectSkeleton_RunDelayedDestroys(void);
+/* INF3: SK_DESTROY_AT_END_PHASE a1 EFFECT_DESTROY_END_LAST ("target": "LAST_CARD"): the monster LAST CARD (the summoned one) is recorded
+ * for the End Phase destroy, in its own cell. A cell that is cleared (the monster left the field) loses its record. */
+#define EFFECT_DESTROY_END_LAST 0x01
+void EffectSkeleton_ClearDelayedDestroyZone(const struct DuelCard *zone);
 /* Clears every slot (duel start). */
 void EffectSkeleton_ResetDelayedDestroys(void);
 /* PG40 (Magical Scientist), effect_skeleton_delayed.c: the monsters a SK_SPECIAL_SUMMON return_to_extra_at_end put out. Same layout as

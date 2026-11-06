@@ -129,8 +129,8 @@ class RuntimeTests(unittest.TestCase):
         ram = _read(RAM_EWRAM)
         self.assertIn("_kernel_malloc_ewram_array gEffectOppEndAtkDelta, 0x14", ram)
         self.assertIn("_kernel_malloc_ewram_array gEffectOppEndDefDelta, 0x14", ram)
-        self.assertIn(".set AI_SIM_EFFECT_BACKUP_BYTES, 0x656", ram)
-        self.assertIn("#define AI_SIM_EFFECT_BACKUP_BYTES 0x656", _read(AI_BACKUP_H))
+        self.assertIn(".set AI_SIM_EFFECT_BACKUP_BYTES, 0x652", ram)
+        self.assertIn("#define AI_SIM_EFFECT_BACKUP_BYTES 0x652", _read(AI_BACKUP_H))
         backup = _read(AI_BACKUP_C)
         self.assertIn("AiSimEffectBackupOut(b, gEffectOppEndAtkDelta, AI_SIM_SIZE_EFFECT_OPP_END_ATK_DELTA)", backup)
         self.assertIn("AiSimEffectBackupIn(b, gEffectOppEndDefDelta, AI_SIM_SIZE_EFFECT_OPP_END_DEF_DELTA)", backup)
@@ -164,7 +164,7 @@ class LegacyRemovedTests(unittest.TestCase):
 
     def test_tally_total_drops_by_two(self):
         text = _read(TALLY_MD)
-        self.assertIn("- `732` effects", text)
+        self.assertIn("- `730` effects", text)
         self.assertNotIn("aromage_bergamot.c", text)
         self.assertNotIn("aromage_cananga.c", text)
 

@@ -333,6 +333,8 @@ REQUIRE_CONDITIONS = {
     "both_gy_min": ("EFFECT_REQ_BOTH_GY_MIN", "SELF", 1, 255),
     # PG35 (Call of the Mummy): the controller controls no monster, face-up or face-down (value true only; s0 0).
     "no_own_monster": ("EFFECT_REQ_NO_OWN_MONSTER", "SELF", 0, 0),
+    # INF3 (Viper's Rebirth): every monster of the controller's Graveyard matches the filter object (a filter index, as own_monster).
+    "gy_all": ("EFFECT_REQ_GY_ALL", "SELF", None, None),
 }
 REQUIRE_WHO_KEYS = frozenset({"hand_min", "hand_max", "gy_min", "card_on_field"})
 
@@ -354,7 +356,7 @@ FILTER_KEYS = frozenset({
     "face_down_only", "defense_only", "color", "special_summoned", "highest_atk", "except_self_name",
     "attack_only", "mentions", "mentions_or_named", "coin_toss", "any_of", "exclude_token",
     "normal_summonable", "level_rel_last", "deck_level_rel", "extra_level_rel", "owned_by_self", "spell_kind", "atk_le_last",
-    "level_lt_last",
+    "level_lt_last", "tuner",
 })
 # Id-set keys: a filter carries at most one. The generator compiles each into a sorted list of card ids (see FilterTable).
 ID_SET_KEYS = ("mentions", "mentions_or_named", "coin_toss", "any_of")
@@ -452,7 +454,8 @@ SKELETON_SPECS = {
                            "filter": True},
     # Monster zones only (no zone key), no count, no pick: records matching zones of who for the end
     # phase (EffectSkeleton_RunDelayedDestroys). Never blocks an activation.
-    "SK_DESTROY_AT_END_PHASE": {"keys": {"who", "filter"}, "required": {"who"}, "filter": True},
+    # INF3: "target": "LAST_CARD" (the monster LAST CARD, the card the run summoned last; no who, no filter).
+    "SK_DESTROY_AT_END_PHASE": {"keys": {"who", "filter", "target"}, "required": set(), "filter": True},
     # Spell Counters on the owning card (monster zones only). count 1..254 (ALL is refused), max 0..127
     # (0 = no max), stages 0..127 (perm stages per counter). See effect_counters.c.
     "SK_ADD_COUNTER": {"keys": {"count", "max", "stages"}, "required": {"count"}, "filter": False},
@@ -1511,6 +1514,13 @@ class FilterTable:
             if spec.get("card_kind") != "MONSTER":
                 raise SystemExit(f"{where}: atk_final_max needs card_kind MONSTER")
             flags2.append("EFFECT_FILTER2_FINAL_ATK_ZERO")
+        # INF3 tuner (Viper's Rebirth "non-Tuner"): true = a Tuner, false = a non-Tuner monster (the card data Tuner flag).
+        if "tuner" in spec:
+            if spec["tuner"] is not True and spec["tuner"] is not False:
+                raise SystemExit(f"{where}: tuner must be true or false, got {spec['tuner']!r}")
+            if spec.get("card_kind") != "MONSTER":
+                raise SystemExit(f"{where}: tuner needs card_kind MONSTER")
+            flags2.append("EFFECT_FILTER2_TUNER" if spec["tuner"] else "EFFECT_FILTER2_NON_TUNER")
         f2_c = " | ".join(flags2) if flags2 else "0"
         flag_c = " | ".join(flags) if flags else "0"
 
@@ -2011,6 +2021,13 @@ def _require_entries(step: dict, card_id: str, filters: FilterTable,
     for key in conditions:
         req, fixed_who, lo, hi = REQUIRE_CONDITIONS[key]
         who = fixed_who if fixed_who is not None else step["who"]
+        if key == "gy_all":
+            if not isinstance(step[key], dict) or not step[key]:
+                raise SystemExit(f"{where}: gy_all must be a non-empty filter object, got {step[key]!r}")
+            if step[key].get("card_kind", "MONSTER") != "MONSTER":
+                raise SystemExit(f"{where}: gy_all needs card_kind MONSTER (it checks the monsters of the Graveyard)")
+            entries.append((WHO_ENUM[who], req, "0", str(filters.index_for({"card_kind": "MONSTER", **step[key]}, card_id))))
+            continue
         if key == "own_monster":
             # PG29: a monster filter (the step's filter index); no who key (always the controller's own monsters).
             if not isinstance(step[key], dict):
@@ -3276,8 +3293,8 @@ def _stat_delta_args(step: dict, card_id: str, filters: FilterTable,
         if mode != "SCAN":
             raise SystemExit(f"{where}: per is only for mode SCAN")
         per = step["per"]
-        if not isinstance(per, dict) or not {"who", "zone"} <= set(per) <= {"who", "zone", "face_up_only"}:
-            raise SystemExit(f"{where}: per must be an object with who and zone (face_up_only optional)")
+        if not isinstance(per, dict) or not {"who", "zone"} <= set(per) <= {"who", "zone", "face_up_only", "filter", "exclude_self"}:
+            raise SystemExit(f"{where}: per must be an object with who and zone (face_up_only, filter, exclude_self optional)")
         if per["who"] not in STAT_DELTA_WHO:
             raise SystemExit(f"{where}: per who must be one of {list(STAT_DELTA_WHO)}, got {per['who']!r}")
         if per["zone"] not in STAT_DELTA_PER_ZONES:
@@ -3317,6 +3334,22 @@ def _stat_delta_lp_diff_args(step: dict, card_id: str, filters: FilterTable, tri
     if {"who", "filter", "per", "per_level", "equipped", "pick", "set_to"} & set(step):
         raise SystemExit(f"{where}: LP_DIFF takes no who, filter, per, per_level, equipped, pick or set_to")
     return WHO_ENUM["SELF"], "EFFECT_STAT_DELTA_ATK | EFFECT_STAT_DELTA_THIS_CARD", "EFFECT_STAT_DELTA_AMOUNT_LP_DIFF", "1", "0"
+
+
+# INF3: SK_STAT_DELTA "per" with a filter (or exclude_self): the filter of the counted cards, in the step's perFilter (0 = any).
+# "exclude_self": true is the filter's own EXCLUDE_SELF (the source is not counted). Returns None when the per has neither.
+def _stat_delta_per_filter_index(step: dict, card_id: str, filters: "FilterTable") -> Optional[str]:
+    per = step.get("per")
+    if not isinstance(per, dict) or ("filter" not in per and "exclude_self" not in per):
+        return None
+    spec = dict(per.get("filter", {}))
+    if "exclude_self" in per:
+        if per["exclude_self"] is not True:
+            raise SystemExit(f"scripts ({card_id}) SK_STAT_DELTA: per exclude_self must be true")
+        spec["exclude_self"] = True
+    if not spec:
+        return None
+    return str(filters.index_for(spec, card_id))
 
 
 # SK_STAT_COPY (layout in effect_skeleton.h): mode names and their C values.
@@ -3814,8 +3847,9 @@ def _skeleton_args(step: dict, card_id: str, filters: FilterTable,
             # the zone mask ignores it (SummonZoneMaskOf).
             if not isinstance(step["pick"], bool):
                 raise SystemExit(f"{where}: pick must be true or false")
-            if step["pick"] and (step.get("from") != "HAND" or step.get("count") != 1):
-                raise SystemExit(f"{where}: pick needs from HAND and count 1")
+            # INF3: the pick also takes one card from the Graveyard (its menu) or the Deck (its menu); BANISHED has no picker.
+            if step["pick"] and (step.get("from") not in ("HAND", "GRAVEYARD", "DECK") or step.get("count") != 1):
+                raise SystemExit(f"{where}: pick needs from HAND, GRAVEYARD or DECK and count 1")
         if step.get("event_card") is True:
             # The count slot holds the event_card marker (EFFECT_COUNT_EVENT_CARD); a count is never 0.
             a2 = "EFFECT_COUNT_EVENT_CARD"
@@ -3987,6 +4021,16 @@ def emit_steps(card_id: str, symbol: str, steps: list[dict], filters: FilterTabl
             raise SystemExit(f"scripts ({card_id}): SK_NEGATE_ATTACK is only valid in a TRAP_ON_ATTACK entry")
         if op == "SK_FUSION_SUMMON" and trigger != "ACTIVATE":
             raise SystemExit(f"scripts ({card_id}): SK_FUSION_SUMMON is only valid in an ACTIVATE SPELL entry")
+        if op == "SK_DESTROY_AT_END_PHASE" and step.get("target") == "LAST_CARD":
+            # INF3: the summoned monster (LAST CARD) is recorded for the End Phase; it has no who and no filter.
+            if set(step) - {"op", "target"}:
+                raise SystemExit(f"scripts ({card_id}) SK_DESTROY_AT_END_PHASE: target LAST_CARD takes no keys but target, got {sorted(set(step) - {'op', 'target'})}")
+            if trigger not in ("ACTIVATE", "IGNITION", "ON_SUMMON"):
+                raise SystemExit(f"scripts ({card_id}) SK_DESTROY_AT_END_PHASE LAST_CARD: needs an ACTIVATE, IGNITION or ON_SUMMON entry")
+            lines.append(f"  {{ {OP_ENUM[op]}, EFFECT_WHO_SELF, EFFECT_DESTROY_END_LAST, 0, 0, 0 }},")
+            continue
+        if op == "SK_DESTROY_AT_END_PHASE" and "who" not in step:
+            raise SystemExit(f"scripts ({card_id}) SK_DESTROY_AT_END_PHASE: missing keys ['who'] (or target LAST_CARD)")
         _check_target_for_trigger(step, trigger, f"scripts ({card_id}) {op}")
         if isinstance(step.get("filter"), dict) and step["filter"].get("highest_atk") is True:
             _check_highest_atk_step(step, card_id)
@@ -4012,6 +4056,10 @@ def emit_steps(card_id: str, symbol: str, steps: list[dict], filters: FilterTabl
                 raise SystemExit(f"scripts ({card_id}) {op}: unknown keys {sorted(unknown)}")
             a0, a1, a2, s0 = _legacy_step_args(step)
             filt = "0"
+        per_filt = _stat_delta_per_filter_index(step, card_id, filters) if op == "SK_STAT_DELTA" else None
+        if per_filt is not None:
+            lines.append(f"  {{ {OP_ENUM[op]}, {a0}, {a1}, {a2}, {s0}, {filt}, {per_filt} }},")
+            continue
         lines.append(f"  {{ {OP_ENUM[op]}, {a0}, {a1}, {a2}, {s0}, {filt} }},")
     lines.append("};")
     lines.append("")
@@ -9335,8 +9383,10 @@ PG25_REJECTS = [
     (_pg25_entry(steps=[{"op": "SK_TAKE_CONTROL", "direct_attack": True}]), "direct_attack needs until END_OF_TURN"),
     (_pg25_entry(steps=[{"op": "SK_TAKE_CONTROL", "until": "END_OF_TURN", "direct_attack": "yes"}]),
      "direct_attack must be true"),
-    (_pg25_entry(steps=[{"op": "SK_SPECIAL_SUMMON", "from": "DECK", "count": 1, "pick": True,
-                         "filter": {"card_kind": "MONSTER"}}]), "pick needs from HAND and count 1"),
+    (_pg25_entry(steps=[{"op": "SK_SPECIAL_SUMMON", "from": "BANISHED", "count": 1, "pick": True,
+                         "filter": {"card_kind": "MONSTER"}}]), "BANISHED takes no pick"),
+    (_pg25_entry(steps=[{"op": "SK_SPECIAL_SUMMON", "from": "GRAVEYARD", "count": 2, "pick": True,
+                         "filter": {"card_kind": "MONSTER"}}]), "pick needs from HAND, GRAVEYARD or DECK and count 1"),
     (_pg25_entry(steps=[{"op": "SK_SEARCH", "count": 1, "filter": {"card_kind": "MONSTER", "level_rel_last": 1}}]),
      "level_rel_last is only for SK_SPECIAL_SUMMON from DECK"),
     (_pg25_entry(steps=[{"op": "SK_SPECIAL_SUMMON", "from": "DECK", "count": 1,

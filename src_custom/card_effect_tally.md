@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `732` effects
+- `730` effects
 
 ## Tally
 
@@ -389,7 +389,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `spell_effects` | `Venom Shot` | `src_custom/spell_effects/venom_shot.c` |
 | `activated_effects` | `Venom Snake` | `src_custom/activated_effects/venom_snake.c` |
 | `spell_effects` | `Venom Swamp` | `src_custom/spell_effects/venom_swamp.c` |
-| `spell_effects` | `Vipers Rebirth` | `src_custom/spell_effects/vipers_rebirth.c` |
 | `activated_effects` | `Yamorimori` | `src_custom/activated_effects/yamorimori.c` |
 | `permanent_effects` | `Yowie` | `src_custom/permanent_effects/yowie.c` |
 | `spell_effects` | `Ace Of Sword` | `src_custom/spell_effects/ace_of_sword.c` |
@@ -417,7 +416,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `spell_effects` | `Colosseum Cage Of The Gladiator Beasts` | `src_custom/spell_effects/colosseum_cage_of_the_gladiator_beasts.c` |
 | `spell_effects` | `Contact` | `src_custom/spell_effects/contact.c` |
 | `spell_effects` | `Contact Gate` | `src_custom/spell_effects/contact_gate.c` |
-| `spell_effects` | `Convert Contact` | `src_custom/spell_effects/convert_contact.c` |
 | `activated_effects` | `Cross Keeper` | `src_custom/activated_effects/cross_keeper.c` |
 | `activated_effects` | `Curious The Lightsworn Dominion` | `src_custom/activated_effects/curious_the_lightsworn_dominion.c` |
 | `activated_effects` | `Cyber Slash Harpy Lady` | `src_custom/activated_effects/cyber_slash_harpy_lady.c` |

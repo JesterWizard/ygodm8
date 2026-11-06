@@ -2978,8 +2978,6 @@ static const u8 *const sCardEffectTextById[NUM_CARD_EFFECT_TEXTS] APPEND_RODATA 
   [CARD_EFFECT_TEXT_VENOM_SNAKE_POPUP_2] = gActivationDescription_VenomSnake_Popup2,
   [CARD_EFFECT_TEXT_VENOM_SWAMP_POPUP_1] = gActivationDescription_VenomSwamp_Popup1,
   [CARD_EFFECT_TEXT_VIPERS_REBIRTH_POPUP_1] = gActivationDescription_VipersRebirth_Popup1,
-  [CARD_EFFECT_TEXT_VIPERS_REBIRTH_POPUP_2] = gActivationDescription_VipersRebirth_Popup2,
-  [CARD_EFFECT_TEXT_VIPERS_REBIRTH_POPUP_3] = gActivationDescription_VipersRebirth_Popup3,
   [CARD_EFFECT_TEXT_YAMORIMORI_POPUP_1] = gActivationDescription_Yamorimori_Popup1,
   [CARD_EFFECT_TEXT_YOWIE_POPUP_1] = gActivationDescription_Yowie_Popup1,
   [CARD_EFFECT_TEXT_YOWIE_POPUP_2] = gActivationDescription_Yowie_Popup2,

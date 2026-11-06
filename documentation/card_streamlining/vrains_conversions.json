@@ -515,6 +515,14 @@
       "kept": "The Deck search, as in code.",
       "dropped": [],
       "deviation": "none"
+    },
+    {
+      "batch": "INF3",
+      "cardId": "TEST_TIGER",
+      "approved_text": "If you control a face-up Gladiator Beast monster, you can Special Summon this card (from your hand). You can Tribute this card to target 1 face-up Gladiator Beast monster you control; shuffle that target into the Deck, then Special Summon 1 Gladiator Beast from your Deck, and treat it as if it was Special Summoned by the effect of a Gladiator Beast monster.",
+      "kept": "IGNITION: pick the face-up Gladiator Beast (SK_RETURN_TO_DECK pick), Tribute this card (SK_SEND_SELF_TO_GY), Special Summon a Gladiator Beast from the Deck with summon_tag GB. Hand Special Summon stays in C (activated_effects/test_tiger.c).",
+      "dropped": [],
+      "deviation": "The Tribute now sends the card to the Graveyard (the legacy cleared the zone with no send). The pick comes first, so a cancelled pick costs nothing, as the legacy order did."
     }
   ]
 }

@@ -1001,6 +1001,30 @@
       "kept": "Picked face-up monster you control gets +500 ATK until the End Phase (SK_STAT_DELTA pick UNTIL_EOT, who SELF); PIERCING bind on the same monster until the End Phase (SK_BIND target PICKED).",
       "dropped": [],
       "deviation": "Legacy was an equip that stayed on the field. The approved text (until end of turn) wins. The piercing battle damage is not yet proven in the emulator (see INF2 notes)."
+    },
+    {
+      "batch": "INF3",
+      "cardId": "CONVERT_CONTACT",
+      "approved_text": "If you control no monsters: Send 2 Neo-Spacian monsters (1 from your hand and 1 from your Deck) to the GY, then draw 2 cards.",
+      "kept": "The whole Spell: no_own_monster gate, a hand Neo-Spacian pick sent to the GY (SK_DISCARD pick), a Deck Neo-Spacian pick (SK_SEND_FROM_DECK), draw 2.",
+      "dropped": [],
+      "deviation": "The hand send is a discard path (it also counts as a discard, which no card here reads). The legacy Deck pick and the spell destroy are the generic resolve."
+    },
+    {
+      "batch": "INF3",
+      "cardId": "DARK_GREPHER",
+      "approved_text": "You can Special Summon this card (from your hand) by discarding 1 Level 5 or higher DARK monster. Once per turn: You can discard 1 DARK monster; send 1 DARK monster from your Deck to the GY.",
+      "kept": "Once per turn IGNITION: discard a DARK monster from the hand (pick), then send a DARK monster from the Deck (pick). Hand Special Summon stays in C (activated_effects/dark_grepher.c).",
+      "dropped": [],
+      "deviation": "The legacy Deck mill took the first DARK monster; the pick lets the player choose (and the AI takes the first match). The hand Special Summon is unchanged."
+    },
+    {
+      "batch": "INF3",
+      "cardId": "VIPERS_REBIRTH",
+      "approved_text": "Activate only if all monsters in your Graveyard are Reptile-Type. Select 1 non-Tuner monster in your Graveyard. Special Summon it. Destroy it during the End Phase.",
+      "kept": "The whole Spell: SK_REQUIRE gy_all (Reptile-Type), a Graveyard pick of a non-Tuner monster (SK_SPECIAL_SUMMON pick from GRAVEYARD), and SK_DESTROY_AT_END_PHASE target LAST_CARD.",
+      "dropped": [],
+      "deviation": "The legacy StampedZone state (gVipersStampRow/Col/Id) is removed; the cell record is gEffectDelayedDestroyIds, cleared when the cell is cleared."
     }
   ]
 }

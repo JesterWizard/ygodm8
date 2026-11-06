@@ -494,3 +494,18 @@ extern const struct TimedDuelLayout sScreenshotLayout_B2BergLpYes;
 extern const struct TimedDuelLayout sScreenshotLayout_B2BergLpCtl;
 extern const struct TimedDuelLayout sScreenshotLayout_B2PierceYes;
 extern const struct TimedDuelLayout sScreenshotLayout_B2PierceCtl;
+/* INF3 BEGIN (layouts 416+) */
+extern const struct TimedDuelLayout sScreenshotLayout_INF3TigerYes;
+extern const struct TimedDuelLayout sScreenshotLayout_INF3TigerCtl;
+extern const struct TimedDuelLayout sScreenshotLayout_INF3GrepherYes;
+extern const struct TimedDuelLayout sScreenshotLayout_INF3GrepherCtl;
+extern const struct TimedDuelLayout sScreenshotLayout_INF3ContactYes;
+extern const struct TimedDuelLayout sScreenshotLayout_INF3ContactCtl;
+extern const struct TimedDuelLayout sScreenshotLayout_INF3SeraphimYes;
+extern const struct TimedDuelLayout sScreenshotLayout_INF3SeraphimCtl;
+extern const struct TimedDuelLayout sScreenshotLayout_INF3ShatielYes;
+extern const struct TimedDuelLayout sScreenshotLayout_INF3ShatielCtl;
+extern const struct TimedDuelLayout sScreenshotLayout_INF3AForcesYes;
+extern const struct TimedDuelLayout sScreenshotLayout_INF3AForcesCtl;
+extern const struct TimedDuelLayout sScreenshotLayout_INF3ViperYes;
+extern const struct TimedDuelLayout sScreenshotLayout_INF3ViperCtl;

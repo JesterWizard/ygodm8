@@ -224,8 +224,8 @@ class RamMapTests(unittest.TestCase):
         self.assertIn("AiSimEffectBackupIn(b, gEffectEotDefDelta, AI_SIM_SIZE_EFFECT_EOT_DEF_DELTA);", backup)
 
     def test_backup_total_includes_the_two_stores(self):
-        self.assertIn(".set AI_SIM_EFFECT_BACKUP_BYTES, 0x656", _read(RAM_EWRAM))
-        self.assertIn("#define AI_SIM_EFFECT_BACKUP_BYTES 0x656", _read(AI_BACKUP_H))
+        self.assertIn(".set AI_SIM_EFFECT_BACKUP_BYTES, 0x652", _read(RAM_EWRAM))
+        self.assertIn("#define AI_SIM_EFFECT_BACKUP_BYTES 0x652", _read(AI_BACKUP_H))
 
     def test_legacy_copycat_guard_and_riryoku_cursor_ram_are_gone(self):
         self.assertIsNone(re.search(r"\bgComputingCopycatStats\b", _read(RAM_IWRAM)))

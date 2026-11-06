@@ -91,8 +91,8 @@ class TestGeneratorOp(unittest.TestCase):
     def test_op_is_mapped_and_its_spec_is_who_and_filter_only(self):
         self.assertEqual(GEN.OP_ENUM["SK_DESTROY_AT_END_PHASE"], "EFFECT_SCRIPT_SK_DESTROY_AT_END_PHASE")
         spec = GEN.SKELETON_SPECS["SK_DESTROY_AT_END_PHASE"]
-        self.assertEqual(spec["keys"], {"who", "filter"})
-        self.assertEqual(spec["required"], {"who"})
+        self.assertEqual(spec["keys"], {"who", "filter", "target"})  # INF3: target LAST_CARD
+        self.assertEqual(spec["required"], set())  # INF3: who is required unless target LAST_CARD (the generator checks it)
         self.assertTrue(spec["filter"])
 
     def test_enum_is_declared_before_destroy_self_and_inside_the_skeleton_range(self):

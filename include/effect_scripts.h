@@ -307,6 +307,9 @@ struct EffectScriptStep {
   u8 a2; /* updateGfx */
   s32 s0; /* LP delta; also the token id (u16 cast); SK_BIND / SK_EQUIP: index of the RULE mask in sEffectStepRuleMasks */
   u8 filter; /* index into sEffectFilters; 0 = match anything (skeleton ops only) */
+  /* INF3: SK_STAT_DELTA "per" (SCAN): the filter index the counted cards match ("per": {"filter"}); 0 = match anything.
+   * Trailing so the rows without it stay valid (zero). The generator writes it only for a per row with a filter or exclude_self. */
+  u8 perFilter;
 };
 
 struct EffectScriptMeta {

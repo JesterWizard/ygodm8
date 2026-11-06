@@ -382,8 +382,6 @@ unsigned char CanActivateRYKO_TWILIGHTSWORN_FIGHTER(void);
 void ActivateRYKO_TWILIGHTSWORN_FIGHTEREffect(void);
 unsigned char CanActivateTEST_BEAR(void);
 void ActivateTEST_BEAREffect(void);
-unsigned char CanActivateTEST_TIGER(void);
-void ActivateTEST_TIGEREffect(void);
 unsigned char CanActivateWEISS_LIGHTSWORN_ARCHFIEND(void);
 void ActivateWEISS_LIGHTSWORN_ARCHFIENDEffect(void);
 unsigned char CanActivateANCIENT_GEAR(void);
@@ -1136,10 +1134,6 @@ static void ActivateMonsterEffectBody(struct DuelCard *zone)
   }
   if (gMonEffect.id == CYBER_VALLEY) {
     ActivateCYBER_VALLEYEffect();
-    return;
-  }
-  if (gMonEffect.id == DARK_GREPHER) {
-    ActivateDARK_GREPHEREffect();
     return;
   }
   if (gMonEffect.id == DARK_MAGICIAN_THE_DRAGON_KNIGHT) {
@@ -2010,10 +2004,6 @@ FAILED:
   }
   if (gMonEffect.id == TEST_BEAR) {
     ActivateTEST_BEAREffect();
-    return;
-  }
-  if (gMonEffect.id == TEST_TIGER) {
-    ActivateTEST_TIGEREffect();
     return;
   }
   if (gMonEffect.id == WEISS_LIGHTSWORN_ARCHFIEND) {

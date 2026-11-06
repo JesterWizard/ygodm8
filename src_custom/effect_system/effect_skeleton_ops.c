@@ -45,6 +45,7 @@ void SetDuelFieldGfx(u8 field);
 /* code_803F02C_hooks.c: the Double Summon extra Normal Summon for this turn (SK_EXTRA_NORMAL_SUMMON). */
 void EnableDoubleSummonForTurn(void);
 #include "card_passives.h"
+#include "synchro_duel.h"
 
 void UpdateDuelGfxExceptField(void);
 
@@ -106,6 +107,8 @@ static enum DuelActionResult ForEachWho(const struct EffectScriptStep *step, con
                                         SkDuelistFn fn);
 static struct DuelCard *AttackerZone(const struct EffectRunCtx *run);
 static enum DuelActionResult SpecialSummonPickHand(const struct EffectScriptStep *step, const struct EffectRunCtx *run);
+static enum DuelActionResult SpecialSummonPickGraveyard(const struct EffectScriptStep *step, const struct EffectRunCtx *run);
+static enum DuelActionResult SpecialSummonPickDeck(const struct EffectScriptStep *step, const struct EffectRunCtx *run);
 static u8 LevelRelSummonGateHolds(const struct EffectScriptStep *step, const struct EffectRunCtx *run);
 static enum DuelActionResult ExcavateUntilOp(const struct EffectScriptStep *step, const struct EffectRunCtx *run);
 static u8 ExcavateStepHasTarget(const struct EffectScriptStep *step, const struct EffectRunCtx *run, u8 monsterZoneFreed);
@@ -1244,9 +1247,17 @@ static enum DuelActionResult SpecialSummonFrom(const struct EffectScriptStep *st
   fromTurn = WhoDuelistAt(SummonFromWhoOf(step), 0, controller);
   fixedDuelist = FixedOf(fromTurn);
   if ((step->a1 & EFFECT_STEP_PICK) != 0) {
-    if ((step->a1 & EFFECT_STEP_A1_MASK) != EFFECT_ZONE_HAND)
+    /* INF3: the pick takes one card from the hand, the Graveyard (its menu) or the Deck (its menu). BANISHED has no picker. */
+    switch (step->a1 & EFFECT_STEP_A1_MASK) {
+    case EFFECT_ZONE_HAND:
+      return SpecialSummonPickHand(step, run);
+    case EFFECT_ZONE_GRAVEYARD:
+      return SpecialSummonPickGraveyard(step, run);
+    case EFFECT_ZONE_DECK:
+      return SpecialSummonPickDeck(step, run);
+    default:
       return DUEL_ACTION_INVALID;
-    return SpecialSummonPickHand(step, run);
+    }
   }
 
   /* Same gates as Duel_SpecialSummonFromHand / FromDeck / FromGrave, checked before any removal. A listed zone whose gate
@@ -2741,6 +2752,119 @@ static enum DuelActionResult SpecialSummonPickHand(const struct EffectScriptStep
   return DUEL_ACTION_OK;
 }
 
+/* INF3 (SK_SPECIAL_SUMMON "pick" from GRAVEYARD, count 1): the controller picks one matching monster of its Graveyard on the
+ * Graveyard menu (PickGraveyardIndex); the AI takes the highest-ATK match. The card leaves the Graveyard and is summoned from it
+ * (the automatic path's Graveyard branch). A failed summon puts it back on top. */
+static s16 PickBestGraveyardMatch(u8 fixedDuelist, u8 filter, const struct EffectRunCtx *run)
+{
+  u8 count = GraveyardExpand_GetCount(fixedDuelist);
+  s16 best = -1;
+  u16 bestAtk = 0;
+  u8 i;
+
+  for (i = 0; i < count; i++) {
+    u16 cardId = GraveyardExpand_GetCardAt(fixedDuelist, i);
+
+    if (SlotMatches(cardId, NULL, filter, run, SK_FLAG_SUMMONABLE)
+        && (best < 0 || gCardData_NEW[cardId].atk > bestAtk)) {
+      best = (s16)i;
+      bestAtk = gCardData_NEW[cardId].atk;
+    }
+  }
+  return best;
+}
+
+static enum DuelActionResult SpecialSummonPickGraveyard(const struct EffectScriptStep *step, const struct EffectRunCtx *run)
+{
+  u8 askPlayer = ShouldAskPlayer(step, run);
+  u8 summonTurn = WhoDuelistAt(step->a0, 0, run->controller);
+  u8 fromTurn = WhoDuelistAt(SummonFromWhoOf(step), 0, run->controller);
+  u8 fixedDuelist = FixedOf(fromTurn);
+  s16 cell;
+  s16 index;
+  u16 cardId;
+  struct DuelSummonOpts opts;
+  enum DuelActionResult result;
+
+  if (step->a2 != 1)
+    return DUEL_ACTION_INVALID;
+  cell = FirstEmptyZoneInRow(gTurnZones[MonsterRowOf(summonTurn)]);
+  if (cell < 0)
+    return DUEL_ACTION_NO_ZONE;
+  if (askPlayer)
+    index = PickGraveyardIndex(fixedDuelist, step->filter, run, TRUE, NULL, 0);
+  else
+    index = PickBestGraveyardMatch(fixedDuelist, step->filter, run);
+  if (index < 0)
+    return DUEL_ACTION_NO_TARGET;
+  cardId = GraveyardExpand_RemoveAtTurn(fromTurn, (u8)index);
+  if (cardId == CARD_NONE)
+    return DUEL_ACTION_NO_TARGET;
+  opts = Duel_DefaultSpecialSummonOpts(TRUE);
+  opts.mode = SummonModeOf(step);
+  opts.summonFrom = EFFECT_SUMMON_FROM_GRAVEYARD;
+  result = Duel_SpecialSummonMonsterId(summonTurn, cardId, opts);
+  if (result != DUEL_ACTION_OK) {
+    GraveyardExpand_PushTurn(fromTurn, cardId);
+    return result;
+  }
+  EffectSkeleton_NoteSummonedLast(run, summonTurn, cell);
+  return DUEL_ACTION_OK;
+}
+
+/* INF3 (SK_SPECIAL_SUMMON "pick" from DECK, count 1): the controller picks one matching undrawn Deck card on the Deck menu
+ * (EffectSkeleton_PlayerPickDeckIndex; a cancel summons nothing); the AI takes the highest-ATK match. */
+static enum DuelActionResult SpecialSummonPickDeck(const struct EffectScriptStep *step, const struct EffectRunCtx *run)
+{
+  u8 askPlayer = ShouldAskPlayer(step, run);
+  u8 summonTurn = WhoDuelistAt(step->a0, 0, run->controller);
+  u8 fromTurn = WhoDuelistAt(SummonFromWhoOf(step), 0, run->controller);
+  u8 fixedDuelist = FixedOf(fromTurn);
+  u8 cands[EXPANDED_GRAVEYARD_CAPACITY];
+  u8 n;
+  u8 i;
+  s16 cell;
+  s16 pick = -1;
+  u16 cardId;
+  struct DuelSummonOpts opts;
+  enum DuelActionResult result;
+
+  if (step->a2 != 1)
+    return DUEL_ACTION_INVALID;
+  cell = FirstEmptyZoneInRow(gTurnZones[MonsterRowOf(summonTurn)]);
+  if (cell < 0)
+    return DUEL_ACTION_NO_ZONE;
+  n = SendFromDeckMatches(fixedDuelist, step, run, NULL, 0, cands, EXPANDED_GRAVEYARD_CAPACITY);
+  if (n == 0)
+    return DUEL_ACTION_NO_TARGET;
+  if (askPlayer) {
+    pick = EffectSkeleton_PlayerPickDeckIndex(fixedDuelist, cands, n);
+    if (pick < 0)
+      return DUEL_ACTION_NO_TARGET;
+  } else {
+    u16 bestAtk = 0;
+
+    for (i = 0; i < n; i++) {
+      u16 atk = gCardData_NEW[gDuelDecks[fixedDuelist].cards[cands[i]]].atk;
+
+      if (pick < 0 || atk > bestAtk) {
+        pick = (s16)cands[i];
+        bestAtk = atk;
+      }
+    }
+  }
+  cardId = gDuelDecks[fixedDuelist].cards[(u8)pick];
+  opts = Duel_DefaultSpecialSummonOpts(TRUE);
+  opts.mode = SummonModeOf(step);
+  result = Duel_SpecialSummonFromDeckFor(fromTurn, summonTurn, cardId, opts);
+  if (IsDuelOver() == TRUE)
+    return DUEL_ACTION_DUEL_OVER;
+  if (result != DUEL_ACTION_OK)
+    return result;
+  EffectSkeleton_NoteSummonedLast(run, summonTurn, cell);
+  return DUEL_ACTION_OK;
+}
+
 /* Matching zones for one pick, duelist by duelist in who order, in the automatic path's order. */
 static u8 CollectPickCandidates(u8 who, u8 zoneKind, u8 filter, u8 flags,
                                 const struct EffectRunCtx *run, struct DuelCard **out)
@@ -3506,6 +3630,20 @@ static enum DuelActionResult RecordDelayedDestroyFor(u8 duelist,
   return EffectSkeleton_RecordDelayedDestroy(FixedOf(duelist), step->filter, run);
 }
 
+/* INF3 (SK_DESTROY_AT_END_PHASE "target": "LAST_CARD"): the monster LAST CARD is recorded for the End Phase, if it still stands in
+ * the zone it was summoned to (the same card). No LAST CARD, or one that has left, is NO_TARGET. */
+static enum DuelActionResult RecordDelayedDestroyLast(const struct EffectRunCtx *run)
+{
+  struct DuelCard *zone;
+
+  if (run->last == NULL || run->last->cardId == CARD_NONE || run->last->zone == NULL)
+    return DUEL_ACTION_NO_TARGET;
+  zone = run->last->zone;
+  if (zone->id != run->last->cardId)
+    return DUEL_ACTION_NO_TARGET;
+  return EffectSkeleton_RecordDelayedDestroyZone(zone) ? DUEL_ACTION_OK : DUEL_ACTION_NO_TARGET;
+}
+
 /* ---- Spell Counters (SK_ADD_COUNTER / SK_REMOVE_COUNTER) ---------------------------- */
 
 /* Acts on the owning card only. Adding gives one perm stage per counter actually added (a max can
@@ -3708,6 +3846,15 @@ static s32 StatDeltaTotal(const struct EffectScriptStep *step, const struct Effe
     return TributeSummonOriginalAtkSum() - (s32)gCardData_NEW[run->source->id].atk;
   }
 
+  /* INF3: "per" (SCAN) counts with the step's perFilter (the per filter; 0 = any). Its a2 bits are the per who, zone and
+   * face-up flag, so the amount bits below (DIE, PRIOR, LP_DIFF) are not read with PER. */
+  if (step->a1 & EFFECT_STAT_DELTA_PER) {
+    n = WhoCount(who);
+    for (i = 0; i < n; i++)
+      count += CountZonesFor(WhoDuelistAt(who, i, run->controller), zone, step->perFilter, run, flags);
+    return total * (s32)count;
+  }
+
   /* PG21: "amount": {"from": "DIE"} (a2 EFFECT_STAT_DELTA_AMOUNT_DIE): s0 (sign * mul) times the run's die result. */
   if (step->a2 & EFFECT_STAT_DELTA_AMOUNT_DIE)
     return (run->die == NULL) ? 0 : total * (s32)*run->die;
@@ -3718,12 +3865,7 @@ static s32 StatDeltaTotal(const struct EffectScriptStep *step, const struct Effe
   /* B3 (Air Neos, "amount": {"from": "LP_DIFF"}): the LP the source's controller is short of its opponent (0 when not lower). */
   if (step->a2 & EFFECT_STAT_DELTA_AMOUNT_LP_DIFF)
     return total * (s32)LpGapBelowOpponent(run);
-  if (!(step->a1 & EFFECT_STAT_DELTA_PER))
-    return total;
-  n = WhoCount(who);
-  for (i = 0; i < n; i++)
-    count += CountZonesFor(WhoDuelistAt(who, i, run->controller), zone, step->filter, run, flags);
-  return total * (s32)count;
+  return total;
 }
 
 /* The printed Level of a monster card (card data); 0 for a card without one. */
@@ -3883,8 +4025,10 @@ static enum DuelActionResult StatDeltaOp(const struct EffectScriptStep *step, co
   u8 perCount = (step->a1 & EFFECT_STAT_DELTA_PER) != 0;
   u8 perLevel = (step->a1 & EFFECT_STAT_DELTA_PER_LEVEL) != 0;
   u8 equipped = (step->a1 & EFFECT_STAT_DELTA_EQUIPPED) != 0;
-  u8 pick = (step->a2 & EFFECT_STAT_DELTA_PICK) != 0;
-  u8 toZero = (step->a2 & EFFECT_STAT_DELTA_TO_ZERO) != 0;
+  /* INF3: PICK and TO_ZERO share a2 bits 0x04 and 0x02 with the PER zone and who (2-4 and 0-1). Read them only without PER,
+   * or a per BOTH (who 2 = TO_ZERO bit) or a SPELL_TRAP per (zone 1 << 2 = PICK bit) is refused as a pick. */
+  u8 pick = !perCount && (step->a2 & EFFECT_STAT_DELTA_PICK) != 0;
+  u8 toZero = !perCount && (step->a2 & EFFECT_STAT_DELTA_TO_ZERO) != 0;
   u8 perWho = step->a2 & EFFECT_STAT_DELTA_PER_WHO_MASK;
   u8 perZone = (step->a2 >> EFFECT_STAT_DELTA_PER_ZONE_SHIFT) & 0x07;
   s32 total;
@@ -4740,6 +4884,21 @@ static u8 RequireHolds(const struct EffectScriptStep *step, const struct EffectR
   case EFFECT_REQ_OWN_MONSTER:
     /* PG29 (Magical Dimension): a monster of the controller matching the step's filter, face-up or face-down. */
     return CountZonesFor(duelist, EFFECT_ZONE_MONSTERS, step->filter, run, 0) > 0;
+  case EFFECT_REQ_GY_ALL:
+    /* INF3 (Viper's Rebirth): each monster of the controller's Graveyard matches the step's filter (no monster passes vacuously). */
+    {
+      u8 fixedDuelist = FixedOf(duelist);
+      u16 n = GraveyardExpand_GetCount(fixedDuelist);
+      u16 i;
+
+      for (i = 0; i < n; i++) {
+        u16 cardId = GraveyardExpand_GetCardAt(fixedDuelist, (u8)i);
+
+        if (GetTypeGroup(cardId) == TYPE_GROUP_MONSTER && !SlotMatches(cardId, NULL, step->filter, run, 0))
+          return FALSE;
+      }
+      return TRUE;
+    }
   case EFFECT_REQ_NO_OWN_MONSTER:
     /* PG35 (Call of the Mummy): no monster of the controller, face-up or face-down. Read straight from the row: a Spell's
      * zone skip (IMMUNE_TO_SPELLS) must not hide a monster from "control no monsters". */
@@ -5857,6 +6016,8 @@ static enum DuelActionResult RunStepBody(const struct EffectScriptStep *step, co
   case EFFECT_SCRIPT_SK_SKIP_DRAW_PHASE:
     return SkipDrawPhaseOp(step, run);
   case EFFECT_SCRIPT_SK_DESTROY_AT_END_PHASE:
+    if (step->a1 & EFFECT_DESTROY_END_LAST)
+      return RecordDelayedDestroyLast(run);
     return ForEachWho(step, run, RecordDelayedDestroyFor);
   case EFFECT_SCRIPT_SK_BIND:
     return BindOneTarget(step, run, askPlayer);
@@ -6264,6 +6425,11 @@ u8 EffectFilter_MatchCard(u8 filterIndex, u16 cardId, const struct DuelCard *zon
   /* B1 atk_final_max 0 (Reptilianne Viper, Hydra): a field monster whose current final ATK is zero. */
   if ((filter->flags2 & EFFECT_FILTER2_FINAL_ATK_ZERO)
       && (zone == NULL || Duel_GetZoneFinalAtk((struct DuelCard *)zone) != 0))
+    return FALSE;
+  /* INF3 "tuner" (Viper's Rebirth: non-Tuner): the Tuner flag of the card data (Card_IsTuner). */
+  if ((filter->flags2 & EFFECT_FILTER2_TUNER) && !Card_IsTuner(cardId))
+    return FALSE;
+  if ((filter->flags2 & EFFECT_FILTER2_NON_TUNER) && Card_IsTuner(cardId))
     return FALSE;
 
   return TRUE;

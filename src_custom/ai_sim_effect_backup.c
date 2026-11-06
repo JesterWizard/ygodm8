@@ -154,9 +154,6 @@ extern u8 gGazeStampRow;
 extern u8 gGazeStampCol;
 extern u16 gGazeStampId;
 extern u8 gGazeStampTurnsLeft;
-extern u8 gVipersStampRow;
-extern u8 gVipersStampCol;
-extern u16 gVipersStampId;
 extern u8 gEffectAtkDefSwapUntil[20];
 /* Batch E: pending Hangman reference, per duel (struct DuelCard *, 4 bytes). */
 extern struct DuelCard *gHangmanSelf;
@@ -335,9 +332,6 @@ extern u8 gHandLevelDeltaTurn[2];          /* PG33: Cost Down hand Level reducti
 #define AI_SIM_SIZE_GAZE_STAMP_COL 0x1
 #define AI_SIM_SIZE_GAZE_STAMP_ID 0x2
 #define AI_SIM_SIZE_GAZE_STAMP_TURNS_LEFT 0x1
-#define AI_SIM_SIZE_VIPERS_STAMP_ROW 0x1
-#define AI_SIM_SIZE_VIPERS_STAMP_COL 0x1
-#define AI_SIM_SIZE_VIPERS_STAMP_ID 0x2
 #define AI_SIM_SIZE_EFFECT_ATK_DEF_SWAP_UNTIL 0x14
 #define AI_SIM_SIZE_HANGMAN_SELF 0x4
 #define AI_SIM_SIZE_NAME_LOCK_CARD_ID 0x4
@@ -533,9 +527,6 @@ void AiSimEffectBackup_Save(void)
   b = AiSimEffectBackupOut(b, &gGazeStampCol, AI_SIM_SIZE_GAZE_STAMP_COL);
   b = AiSimEffectBackupOut(b, &gGazeStampId, AI_SIM_SIZE_GAZE_STAMP_ID);
   b = AiSimEffectBackupOut(b, &gGazeStampTurnsLeft, AI_SIM_SIZE_GAZE_STAMP_TURNS_LEFT);
-  b = AiSimEffectBackupOut(b, &gVipersStampRow, AI_SIM_SIZE_VIPERS_STAMP_ROW);
-  b = AiSimEffectBackupOut(b, &gVipersStampCol, AI_SIM_SIZE_VIPERS_STAMP_COL);
-  b = AiSimEffectBackupOut(b, &gVipersStampId, AI_SIM_SIZE_VIPERS_STAMP_ID);
   b = AiSimEffectBackupOut(b, gEffectAtkDefSwapUntil, AI_SIM_SIZE_EFFECT_ATK_DEF_SWAP_UNTIL);
   b = AiSimEffectBackupOut(b, &gHangmanSelf, AI_SIM_SIZE_HANGMAN_SELF);
   b = AiSimEffectBackupOut(b, gNameLockCardId, AI_SIM_SIZE_NAME_LOCK_CARD_ID);
@@ -713,9 +704,6 @@ void AiSimEffectBackup_Restore(void)
   b = AiSimEffectBackupIn(b, &gGazeStampCol, AI_SIM_SIZE_GAZE_STAMP_COL);
   b = AiSimEffectBackupIn(b, &gGazeStampId, AI_SIM_SIZE_GAZE_STAMP_ID);
   b = AiSimEffectBackupIn(b, &gGazeStampTurnsLeft, AI_SIM_SIZE_GAZE_STAMP_TURNS_LEFT);
-  b = AiSimEffectBackupIn(b, &gVipersStampRow, AI_SIM_SIZE_VIPERS_STAMP_ROW);
-  b = AiSimEffectBackupIn(b, &gVipersStampCol, AI_SIM_SIZE_VIPERS_STAMP_COL);
-  b = AiSimEffectBackupIn(b, &gVipersStampId, AI_SIM_SIZE_VIPERS_STAMP_ID);
   b = AiSimEffectBackupIn(b, gEffectAtkDefSwapUntil, AI_SIM_SIZE_EFFECT_ATK_DEF_SWAP_UNTIL);
   b = AiSimEffectBackupIn(b, &gHangmanSelf, AI_SIM_SIZE_HANGMAN_SELF);
   b = AiSimEffectBackupIn(b, gNameLockCardId, AI_SIM_SIZE_NAME_LOCK_CARD_ID);
