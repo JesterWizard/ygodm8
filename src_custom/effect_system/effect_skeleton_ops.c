@@ -3625,6 +3625,12 @@ static s32 StatDeltaLevelOf(const struct DuelCard *zone)
 /* Stores one change on zone: SCAN into the scan arrays, LASTING ATK into the ATK scale store and LASTING DEF into its own,
  * UNTIL_EOT into the End Phase store (effect_stat_delta.c).
  * PER_LEVEL multiplies the amount by the zone's own Level first. */
+/* B2: a2 bit 0x08 is UNTIL_OPP_TURN_END unless the step counts with PER (its bits 2-4 are then the zone). */
+static u8 StatDeltaUntilOppEnd(const struct EffectScriptStep *step)
+{
+  return (step->a1 & EFFECT_STAT_DELTA_PER) == 0 && (step->a2 & EFFECT_STAT_DELTA_UNTIL_OPP_END) != 0;
+}
+
 static void StatDeltaApplyTo(struct DuelCard *zone, const struct EffectScriptStep *step, s32 total)
 {
   u8 stat = step->a1 & EFFECT_STAT_DELTA_STAT_MASK;
@@ -3636,7 +3642,9 @@ static void StatDeltaApplyTo(struct DuelCard *zone, const struct EffectScriptSte
   atk = (stat & EFFECT_STAT_DELTA_ATK) ? total : 0;
   def = (stat & EFFECT_STAT_DELTA_DEF) ? total : 0;
 
-  if (step->a1 & EFFECT_STAT_DELTA_UNTIL_EOT) {
+  if (StatDeltaUntilOppEnd(step)) {
+    EffectStatDelta_AddOppEnd(zone, atk, def);
+  } else if (step->a1 & EFFECT_STAT_DELTA_UNTIL_EOT) {
     EffectStatDelta_AddEot(zone, atk, def);
   } else if (step->a1 & EFFECT_STAT_DELTA_LASTING) {
     EffectAtkScale_AddDelta(zone, atk);
@@ -3757,7 +3765,8 @@ static enum DuelActionResult StatDeltaOp(const struct EffectScriptStep *step, co
   u8 stat = step->a1 & EFFECT_STAT_DELTA_STAT_MASK;
   u8 lasting = (step->a1 & EFFECT_STAT_DELTA_LASTING) != 0;
   u8 untilEot = (step->a1 & EFFECT_STAT_DELTA_UNTIL_EOT) != 0;
-  u8 oneShot = lasting || untilEot;
+  u8 untilOpp = StatDeltaUntilOppEnd(step);
+  u8 oneShot = lasting || untilEot || untilOpp;
   u8 thisCard = (step->a1 & EFFECT_STAT_DELTA_THIS_CARD) != 0;
   u8 perCount = (step->a1 & EFFECT_STAT_DELTA_PER) != 0;
   u8 perLevel = (step->a1 & EFFECT_STAT_DELTA_PER_LEVEL) != 0;
@@ -3778,6 +3787,11 @@ static enum DuelActionResult StatDeltaOp(const struct EffectScriptStep *step, co
       || (step->a2 & EFFECT_STAT_DELTA_AMOUNT_DIE) || perCount))
     return DUEL_ACTION_INVALID;
   if (lasting && untilEot)
+    return DUEL_ACTION_INVALID;
+  /* UNTIL_OPP_TURN_END (B2): this_card only, a plain amount, not with the other one-shot or pick forms. */
+  if (untilOpp && (!thisCard || lasting || untilEot || equipped || perLevel || (step->a2 & EFFECT_STAT_DELTA_SET_TO)
+                   || (step->a2 & EFFECT_STAT_DELTA_PICK) || (step->a2 & EFFECT_STAT_DELTA_AMOUNT_DIE)
+                   || (step->a2 & EFFECT_STAT_DELTA_AMOUNT_PRIOR)))
     return DUEL_ACTION_INVALID;
   if (perCount && oneShot)
     return DUEL_ACTION_INVALID;
@@ -3853,7 +3867,7 @@ static u8 StatDeltaStepHasTarget(const struct EffectScriptStep *step, const stru
 {
   struct DuelCard *candidates[EFFECT_SKEL_PICK_MAX];
 
-  if (!(step->a1 & (EFFECT_STAT_DELTA_LASTING | EFFECT_STAT_DELTA_UNTIL_EOT)))
+  if (!(step->a1 & (EFFECT_STAT_DELTA_LASTING | EFFECT_STAT_DELTA_UNTIL_EOT)) && !StatDeltaUntilOppEnd(step))
     return TRUE;
   /* B1 pick: the same candidates the pick offers (face-up, not gods), counted without opening the cursor. */
   if ((step->a2 & EFFECT_STAT_DELTA_PICK) != 0) {

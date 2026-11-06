@@ -359,6 +359,8 @@ void TryActivatingTurnEffects__Replacement(void) {
   /* PG42 (Deck Destruction Virus): the watched duelist's End Phase ends one of its draw watches' turns. */
   EffectTimedWatch_OnEndPhase(endedFixedDuelist);
   EffectAtkDefSwap_OnEndPhase(endedFixedDuelist);
+  /* B2 (Aromage Bergamot): the UNTIL_OPP_TURN_END ATK / DEF of the cells the other duelist controls ends here. */
+  EffectStatDelta_OnEndPhase(endedFixedDuelist);
   TryClearGravekeepersInscriptionEndPhase();
   EffectEvent_OnTurnBoundary();
   NameLock_OnTurnBoundary();

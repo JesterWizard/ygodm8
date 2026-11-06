@@ -521,6 +521,16 @@ u8 Effect_WhileCondIsKind(u8 condIndex, u8 kind)
   return sEffectWhileConds[condIndex].kind == kind;
 }
 
+/* B2 (lp_higher / lp_lower): the owner's side (ownFixed) has more (or less) LP than the other duelist. */
+static u8 WhileLpCompare(u8 ownFixed, u8 higher)
+{
+  u8 opp = ownFixed == DUEL_PLAYER ? DUEL_OPPONENT : DUEL_PLAYER;
+
+  if (higher)
+    return gDuelLifePoints[ownFixed] > gDuelLifePoints[opp];
+  return gDuelLifePoints[ownFixed] < gDuelLifePoints[opp];
+}
+
 u8 Effect_WhileHolds(u8 condIndex, const struct DuelCard *ownerZone, u8 ownerController)
 {
   const struct EffectWhileCond *cond;
@@ -566,6 +576,8 @@ u8 Effect_WhileHolds(u8 condIndex, const struct DuelCard *ownerZone, u8 ownerCon
   case EFFECT_WHILE_OPP_ONLY_FACEUP_ATK_MIN:
   case EFFECT_WHILE_SELF_HAND_AND_BACKROW_EMPTY:
   case EFFECT_WHILE_NO_OTHER_OWN_TYPE:
+  case EFFECT_WHILE_LP_HIGHER:
+  case EFFECT_WHILE_LP_LOWER:
     if (!WhileOwnerFixedDuelist(ownerZone, ownerController, &ownFixed))
       return FALSE;
     break;
@@ -582,6 +594,10 @@ u8 Effect_WhileHolds(u8 condIndex, const struct DuelCard *ownerZone, u8 ownerCon
     return WhileSelfHandAndBackrowEmpty(ownFixed);
   case EFFECT_WHILE_NO_OTHER_OWN_TYPE:
     return WhileNoOtherOwnType(ownFixed, ownerZone, cond->param);
+  case EFFECT_WHILE_LP_HIGHER:
+    return WhileLpCompare(ownFixed, TRUE);
+  case EFFECT_WHILE_LP_LOWER:
+    return WhileLpCompare(ownFixed, FALSE);
   default:
     return FALSE;
   }

@@ -472,3 +472,12 @@ extern const struct TimedDuelLayout sScreenshotLayout_B1AgsYes;
 extern const struct TimedDuelLayout sScreenshotLayout_B1AgsCtl;
 extern const struct TimedDuelLayout sScreenshotLayout_B1HydYes;
 extern const struct TimedDuelLayout sScreenshotLayout_B1HydCtl;
+
+extern const struct TimedDuelLayout sScreenshotLayout_B2CanYes;
+extern const struct TimedDuelLayout sScreenshotLayout_B2CanCtl;
+extern const struct TimedDuelLayout sScreenshotLayout_B2CanLpYes;
+extern const struct TimedDuelLayout sScreenshotLayout_B2CanLpCtl;
+extern const struct TimedDuelLayout sScreenshotLayout_B2BergLpYes;
+extern const struct TimedDuelLayout sScreenshotLayout_B2BergLpCtl;
+extern const struct TimedDuelLayout sScreenshotLayout_B2PierceYes;
+extern const struct TimedDuelLayout sScreenshotLayout_B2PierceCtl;

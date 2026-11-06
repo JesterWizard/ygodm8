@@ -153,9 +153,9 @@ class TestGeneratedTables(unittest.TestCase):
         self.assertIn(f"  (EFFECT_RULE_MUST_BE_ATTACKED), /* {m.group(1)} */", self.scripts)
 
     def test_valkyria_grant_row_carries_its_filter_and_flag(self):
-        match = re.search(r"\{ MAGICIANS_VALKYRIA, EFFECT_WHO_SELF, (\d+), EFFECT_RULE_CANNOT_BE_ATTACKED \},", self.scripts)
+        match = re.search(r"\{ MAGICIANS_VALKYRIA, EFFECT_WHO_SELF, (\d+), EFFECT_RULE_CANNOT_BE_ATTACKED, 0 \},", self.scripts)
         self.assertIsNotNone(match)
-        self.assertIn("#define EFFECT_GRANT_ROW_COUNT 8", self.scripts)  # V4 adds AMAZONESS_QUEEN; V2 adds EGYPTIAN_GOD_SLIME
+        self.assertIn("#define EFFECT_GRANT_ROW_COUNT 9", self.scripts)  # B2 adds Bergamot; V4 adds AMAZONESS_QUEEN; V2 adds EGYPTIAN_GOD_SLIME
 
     def test_rule_rows_for_the_new_flags(self):
         self.assertIn("  { MARSHMALLON, EFFECT_RULE_CANNOT_BE_DESTROYED_BY_BATTLE, 0, 0 },", self.registry)

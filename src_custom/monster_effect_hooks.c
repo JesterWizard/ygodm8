@@ -168,10 +168,6 @@ unsigned char CanActivateARMORY_ARM(void);
 void ActivateARMORY_ARMEffect(void);
 unsigned char CanActivateAROMA_JAR(void);
 void ActivateAROMA_JAREffect(void);
-unsigned char CanActivateAROMAGE_BERGAMOT(void);
-void ActivateAROMAGE_BERGAMOTEffect(void);
-unsigned char CanActivateAROMAGE_CANANGA(void);
-void ActivateAROMAGE_CANANGAEffect(void);
 unsigned char CanActivateAROMAGE_JASMINE(void);
 void ActivateAROMAGE_JASMINEEffect(void);
 unsigned char CanActivateAROMAGE_LAUREL(void);
@@ -1588,14 +1584,6 @@ FAILED:
   }
   if (gMonEffect.id == AROMA_JAR) {
     ActivateAROMA_JAREffect();
-    return;
-  }
-  if (gMonEffect.id == AROMAGE_BERGAMOT) {
-    ActivateAROMAGE_BERGAMOTEffect();
-    return;
-  }
-  if (gMonEffect.id == AROMAGE_CANANGA) {
-    ActivateAROMAGE_CANANGAEffect();
     return;
   }
   if (gMonEffect.id == AROMAGE_JASMINE) {

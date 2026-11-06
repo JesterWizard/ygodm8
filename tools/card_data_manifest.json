@@ -26686,8 +26686,7 @@
         "pages": "While your LP is higher than your opponent's, if a Plant-Type monster you control attacks a Defense Position monster, inflict piercing battle damage to your opponent. Once per turn, if you gain LP: This card gains 1000 ATK and DEF until the end of your opponent's turn."
       },
       "effect_texts": {
-        "popup_1": "While your LP is higher than your opponent's, if a Plant-Type monster you control attacks a Defense Position monster, inflict piercing battle damage to your opponent.",
-        "popup_2": "Once per turn, if you gain LP: This card gains 1000 ATK and DEF until the end of your opponent's turn."
+        "popup_1": "While your LP is higher than your opponent's, if a Plant-Type monster you control attacks a Defense Position monster, inflict piercing battle damage to your opponent. Once per turn, if you gain LP: This card gains 1000 ATK and DEF until the end of your opponent's turn."
       }
     },
     {
@@ -26709,8 +26708,7 @@
         "pages": "While your LP is higher than your opponent's, face-up monsters your opponent controls lose 500 ATK and DEF. Once per turn, if you gain LP: Target 1 Spell/Trap Card your opponent controls; return it to the hand."
       },
       "effect_texts": {
-        "popup_1": "While your LP is higher than your opponent's, face-up monsters your opponent controls lose 500 ATK and DEF.",
-        "popup_2": "Once per turn, if you gain LP: Target 1 Spell/Trap Card your opponent controls; return it to the hand."
+        "popup_1": "While your LP is higher than your opponent's, face-up monsters your opponent controls lose 500 ATK and DEF. Once per turn, if you gain LP: Target 1 Spell/Trap Card your opponent controls; return it to the hand."
       }
     },
     {

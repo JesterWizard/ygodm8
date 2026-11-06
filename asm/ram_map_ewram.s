@@ -982,6 +982,11 @@ _kernel_malloc_ewram_array gEffectLastingDefDelta, 0x14
 @ (TryActivatingTurnEffects__Replacement), with the cell (EffectStatDelta_OnZoneCleared) and at duel start. AI-backed (+0x28 bytes).
 _kernel_malloc_ewram_array gEffectEotAtkDelta, 0x14
 _kernel_malloc_ewram_array gEffectEotDefDelta, 0x14
+@ UNTIL_OPP_TURN_END deltas (B2, Aromage Bergamot): s16[2][MAX_ZONES_IN_ROW] per fixed monster cell, index 0 = PLAYER_MONSTER_ROW.
+@ Written by SK_STAT_DELTA mode UNTIL_OPP_TURN_END (EffectStatDelta_AddOppEnd); cleared by EffectStatDelta_OnEndPhase (the End Phase
+@ of the duelist that does not control the cell), with the cell (EffectStatDelta_OnZoneCleared) and at duel start. AI-backed (+0x28 bytes).
+_kernel_malloc_ewram_array gEffectOppEndAtkDelta, 0x14
+_kernel_malloc_ewram_array gEffectOppEndDefDelta, 0x14
 
 @ -- Tribute summon record (src_custom/summon_tribute.c) ---------------------------------------------------------------
 @ The cards paid as tributes for the current Tribute Summon, in payment order (CARD_NONE = unused slot), and the tribute
@@ -1087,8 +1092,9 @@ _kernel_malloc_ewram_array gEffectCellGbMarks, 0xA
 @   then the PG40 end-phase return records (effect_skeleton_delayed.c): gEffectEndPhaseReturnIds 0x14,
 @   then the PG42 draw watches (effect_timed_watch.c): gEffectDrawWatch 0x12,
 @   then the GB1 per-cell Gladiator Beast marks (effect_cell_gb.c): gEffectCellGbMarks 0xA,
-@   then the B1 attack lock (effect_attack_lock.c): gEffectAttackLock 0x4.
-@ Total 0x5C0 = 1472 bytes (B1: gEffectAttackLock (0x4 bytes) is added at the end; gForbiddenLanceSpellTrapImmunity (0x14 bytes) is
+@   then the B1 attack lock (effect_attack_lock.c): gEffectAttackLock 0x4,
+@   then the B2 UNTIL_OPP_TURN_END deltas (effect_stat_delta.c): gEffectOppEndAtkDelta 0x14, gEffectOppEndDefDelta 0x14.
+@ Total 0x5E8 = 1512 bytes (B2: the two UNTIL_OPP_TURN_END stores (0x28 bytes) are added at the end). Before B2, 0x5C0 = 1472 bytes (B1: gEffectAttackLock (0x4 bytes) is added at the end; gForbiddenLanceSpellTrapImmunity (0x14 bytes) is
 @ removed with the Forbidden Lance legacy, which the B1 Forbidden Lance row replaces). Before B1, 0x5D0 = 1488 bytes (GB1: gEffectCellGbMarks (0xA bytes) is added at the end). Before GB1, 0x5C6 = 1478 bytes (PG44: the Pandemonium search level (0x2 bytes) is removed with the Pandemonium legacy; the Field Spell search reads LAST CARD). Before PG44, 0x5C8 = 1480 bytes (PG42: gEffectDrawWatch (0x12 bytes) is added at the end). Before PG42, 0x5B6 = 1462 bytes (PG40: gEffectEndPhaseReturnIds (0x14 bytes) is added at the end). Before PG40, 0x5A2 = 1442 bytes (PG38: gEffectTimedSelfLocks (0x10 bytes) is added at the end). Before PG38, 0x592 = 1426 bytes (PG37: the battle-kill cells (0xA bytes) are added; the Horus LV4 and Armed Dragon LV5 pending bytes (2) are removed). Before PG37, 0x58A = 1418 bytes (PG32: the Coffin Seller leave mask (2 bytes) is removed with its legacy trap; the Mask of Dispel marks (0x1E bytes) and the Ground Collapse locks (0x14 bytes) are added; PG33: the Cost Down reductions (2 bytes) replace the two legacy Cost Down bytes, which were not backed up, and add 2 backed bytes); the module asserts each size against these constants (tests/host).
-.set AI_SIM_EFFECT_BACKUP_BYTES, 0x5C0
+.set AI_SIM_EFFECT_BACKUP_BYTES, 0x5E8
 _kernel_malloc_ewram_array gAiSimEffectBackup, AI_SIM_EFFECT_BACKUP_BYTES

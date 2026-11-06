@@ -286,7 +286,7 @@ SITES = {
     ],
     "PIERCING": [
         ("src_custom/battle_effects/simple_piercers.c",
-         r"static u8 IsPiercingAttacker\(const struct DuelCard \*zone, u16 cardId, u8 controller\) \{ if \(zone != NULL \? Effect_ZoneHasRule\(zone, EFFECT_RULE_PIERCING\) : Effect_CardHasRule\(cardId, EFFECT_RULE_PIERCING\)\) return TRUE;"),
+         r"static u8 IsPiercingAttacker\(const struct DuelCard \*zone, u16 cardId\) \{ if \(zone != NULL \? Effect_ZoneHasRule\(zone, EFFECT_RULE_PIERCING\) : Effect_CardHasRule\(cardId, EFFECT_RULE_PIERCING\)\) return TRUE;"),
     ],
     "CANNOT_ATTACK": [
         ("src_custom/duel_attack_restrictions.c",

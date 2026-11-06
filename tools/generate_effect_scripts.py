@@ -1043,6 +1043,10 @@ WHILE_KIND_OF = {
     # (summoned by a Gladiator Beast effect and battled this turn: Torax, Secutor). Bool forms, true only.
     "self_special_summoned": "SELF_SPECIAL_SUMMONED",
     "self_summoned_by_gb_and_battled": "SUMMONED_BY_GB_AND_BATTLED",
+    # B2 (Aromage Cananga, Bergamot): the owner's controller's LP is higher / lower than the opponent's (fixed LP slots,
+    # Effect_WhileHolds). Bool forms, true only.
+    "lp_higher": "LP_HIGHER",
+    "lp_lower": "LP_LOWER",
 }
 WHILE_ALWAYS_KIND = "ALWAYS"
 WHILE_ALWAYS = (WHILE_ALWAYS_KIND, "0")
@@ -3099,7 +3103,9 @@ def _skip_draw_args(step: dict, card_id: str, trigger: Optional[str]) -> tuple[s
 
 # SK_STAT_DELTA (layout in effect_skeleton.h): stat, mode and per are names here; the numbers are the C flags.
 STAT_DELTA_STAT = {"ATK": "EFFECT_STAT_DELTA_ATK", "DEF": "EFFECT_STAT_DELTA_DEF", "BOTH": "EFFECT_STAT_DELTA_BOTH"}
-STAT_DELTA_MODES = ("SCAN", "LASTING", "UNTIL_EOT")
+# B2 (Aromage Bergamot): UNTIL_OPP_TURN_END is a one-shot on this card, ended at the End Phase of the controller's opponent
+# (the first one at or after the change). Only this_card, only an ON_LP_GAIN entry (see _stat_delta_args).
+STAT_DELTA_MODES = ("SCAN", "LASTING", "UNTIL_EOT", "UNTIL_OPP_TURN_END")
 STAT_DELTA_WHO = ("SELF", "OPP", "BOTH")
 STAT_DELTA_PER_ZONES = ("MONSTERS", "SPELL_TRAP", "FIELD", "HAND", "GRAVEYARD")
 STAT_DELTA_AMOUNT_MAX = 5000
@@ -3188,7 +3194,7 @@ def _stat_delta_args(step: dict, card_id: str, filters: FilterTable,
             amount = _int_in(amount, -STAT_DELTA_AMOUNT_MAX, STAT_DELTA_AMOUNT_MAX, "amount", where)
     mode = step["mode"]
     if mode not in STAT_DELTA_MODES:
-        raise SystemExit(f"{where}: mode must be SCAN, LASTING or UNTIL_EOT, got {mode!r}")
+        raise SystemExit(f"{where}: mode must be one of {list(STAT_DELTA_MODES)}, got {mode!r}")
     if prior_amount:
         if mode == "SCAN":
             raise SystemExit(f"{where}: amount PRIOR is not for mode SCAN (a scan re-applies every turn, with no moves)")
@@ -3203,7 +3209,14 @@ def _stat_delta_args(step: dict, card_id: str, filters: FilterTable,
     if mode == "SCAN" and trigger != "PERMANENT":
         raise SystemExit(f"{where}: mode SCAN is only valid in a PERMANENT entry (it is re-applied by every scan); "
                          f"use LASTING or UNTIL_EOT here")
-    if mode in ("LASTING", "UNTIL_EOT") and trigger == "PERMANENT":
+    if mode == "UNTIL_OPP_TURN_END":
+        if trigger != "ON_LP_GAIN" or step.get("this_card") is not True:
+            raise SystemExit(f"{where}: mode UNTIL_OPP_TURN_END needs this_card true in an ON_LP_GAIN entry")
+        if {"who", "filter", "per", "per_level", "equipped", "set_to", "pick"} & set(step):
+            raise SystemExit(f"{where}: mode UNTIL_OPP_TURN_END takes no who, filter, per, per_level, equipped, set_to or pick")
+        if prior_amount or die_amount:
+            raise SystemExit(f"{where}: mode UNTIL_OPP_TURN_END takes a plain amount")
+    if mode in ("LASTING", "UNTIL_EOT", "UNTIL_OPP_TURN_END") and trigger == "PERMANENT":
         raise SystemExit(f"{where}: mode {mode} is not valid in a PERMANENT entry (it would apply on every scan); "
                          f"use SCAN here")
     this_card = step.get("this_card", False)
@@ -3245,6 +3258,8 @@ def _stat_delta_args(step: dict, card_id: str, filters: FilterTable,
     a2 = STAT_DELTA_DIE_C if die_amount else (STAT_DELTA_PRIOR_C if prior_amount else "0")
     if "set_to" in step:
         a2 = "EFFECT_STAT_DELTA_SET_TO"
+    if mode == "UNTIL_OPP_TURN_END":
+        a2 = "EFFECT_STAT_DELTA_UNTIL_OPP_END"
     if "per" in step:
         if mode != "SCAN":
             raise SystemExit(f"{where}: per is only for mode SCAN")
@@ -4838,9 +4853,9 @@ def _expand_rule_entry(s: dict, where: str) -> dict:
         raise SystemExit(f"{where}: rules repeats a flag: {rules}")
     color = _card_color(card, where)
     grant = _grant_shape(s.get("grant"), card, where) if "grant" in s else None
+    # B2: a grant may carry a while (its row counts only while it holds, EffectGrant_ZoneHasRule). The while is on the
+    # granting card's side (the grant's source), so an LP while reads the granter's controller.
     while_key = _while_value(s["while"], where) if "while" in s else None
-    if while_key is not None and grant is not None:
-        raise SystemExit(f"{where}: a grant takes no while; the grant rows are not conditional")
     param_expr = _param_value(s, rules, where)
     if param_expr != "0" and grant is not None:
         raise SystemExit(f"{where}: a grant takes no param; the param flags are self-only")
@@ -4864,7 +4879,7 @@ def _expand_rule_entry(s: dict, where: str) -> dict:
             raise SystemExit(f"{where}: a monster grant gives {list(GRANT_RULE_NAMES)}, not {bad}")
         return {
             "cardId": card, "kind": None, "meta": "NONE", "steps": [], "canActivate": None, "afterSteps": None,
-            "_trigger": RULE_TRIGGER, "_opt": False, "_rules": (), "_while": None,
+            "_trigger": RULE_TRIGGER, "_opt": False, "_rules": (), "_while": while_key,
             "_grant": {**grant, "rules": tuple(n for n in RULE_FLAG_NAMES if n in rules)},
         }
     if "NEGATE_SPELL_EFFECTS" in rules and color not in NON_MONSTER_COLORS:
@@ -5269,7 +5284,8 @@ def _rule_entries(scripts: list[dict], card_ids: dict[str, int]) -> list[tuple[i
     return sorted(entries, key=lambda e: e[0])
 
 
-def render_grant_table(scripts: list[dict], card_ids: dict[str, int], filters: "FilterTable") -> list[str]:
+def render_grant_table(scripts: list[dict], card_ids: dict[str, int], filters: "FilterTable",
+                       while_index: dict[tuple[str, str], int]) -> list[str]:
     """Lines for sEffectGrantRows and EFFECT_GRANT_ROW_COUNT: one row per grant (in manifest order).
 
     A grant row is { cardId, who, filter, rules }: while cardId is face-up (a backrow zone, not negated), every
@@ -5286,7 +5302,8 @@ def render_grant_table(scripts: list[dict], card_ids: dict[str, int], filters: "
         where = f"scripts ({card}) grant"
         value = filters.index_for(grant["filter"], card)
         mask = " | ".join(RULE_ENUM[n] for n in grant["rules"])
-        rows.append(f"  {{ {card}, {WHO_ENUM[grant['who']]}, {value}, {mask} }},")
+        widx = _while_index(s, while_index)
+        rows.append(f"  {{ {card}, {WHO_ENUM[grant['who']]}, {value}, {mask}, {widx} }},")
         _card_value(card, card_ids, where)  # the card must be a known constant
     lines = [
         "/* RULE grants: one row per grant, in manifest order. Read by EffectGrant_ZoneHasRule (effect_scripts.c). */",
@@ -5294,7 +5311,7 @@ def render_grant_table(scripts: list[dict], card_ids: dict[str, int], filters: "
         "__attribute__((section(\".text\"))) = {",
     ]
     if not rows:
-        lines.append("  { CARD_NONE, 0, 0, 0 }, /* placeholder: the manifest has no grants */")
+        lines.append("  { CARD_NONE, 0, 0, 0, 0 }, /* placeholder: the manifest has no grants */")
     lines.extend(rows)
     lines.append("};")
     lines.append(f"#define EFFECT_GRANT_ROW_COUNT {len(rows)}")
@@ -5469,7 +5486,7 @@ def render_scripts_table(scripts: list[dict], source_label: str,
     # EffectScript.summonMode: the EFFECT_SUMMON_* bits of "summon_mode" (0 = any summon, every other row).
     summon_modes = [s.get("_summon_mode", 0) for s in scripts]
     # RULE grants index their filters too, so they are rendered before the filter table (a fixed order).
-    grant_lines = render_grant_table(raw_scripts, card_table, filters)
+    grant_lines = render_grant_table(raw_scripts, card_table, filters, while_index)
 
     parts: list[str] = [
         "/* AUTO-GENERATED by tools/generate_effect_scripts.py — do not edit. */",
@@ -5997,7 +6014,7 @@ SEARCH_LOCK_REJECTS = [
 STAT_DELTA_REJECTS = [
     ({"cardId": "SKELETON_SAMPLE", "kind": "SPELL",
       "steps": [{"op": "SK_STAT_DELTA", "stat": "ATK", "amount": 500, "mode": "TURN"}]},
-     "mode must be SCAN, LASTING or UNTIL_EOT"),
+     "mode must be one of"),
     ({"cardId": "SKELETON_SAMPLE", "kind": "SPELL", "trigger": "PERMANENT",
       "steps": [{"op": "SK_STAT_DELTA", "stat": "ATK", "amount": 500, "mode": "UNTIL_EOT"}]},
      "mode UNTIL_EOT is not valid in a PERMANENT entry"),
@@ -7945,6 +7962,12 @@ WHILE_SAMPLES = [
      "while": {"self_special_summoned": True}},
     {"cardId": "GLADIATOR_BEAST_TORAX", "optional": True, "trigger": "ON_END_OF_BATTLE_PHASE",
      "while": {"self_summoned_by_gb_and_battled": True}, "steps": [{"op": "SK_RETURN_SELF_TO_DECK"}]},
+    # B2: the LP whiles (Aromage Cananga's PERMANENT stat clause, Aromage Bergamot's Plant grant), lp_higher and lp_lower.
+    {"cardId": "AROMAGE_CANANGA", "trigger": "PERMANENT", "while": {"lp_higher": True},
+     "steps": [{"op": "SK_STAT_DELTA", "stat": "BOTH", "amount": -500, "mode": "SCAN", "who": "OPP",
+                "filter": {"card_kind": "MONSTER", "face_up_only": True}}]},
+    {"cardId": "AROMAGE_BERGAMOT", "trigger": "RULE", "rules": ["PIERCING"], "while": {"lp_lower": True},
+     "grant": {"who": "SELF", "filter": {"card_kind": "MONSTER", "type": "PLANT"}}},
 ]
 
 WHILE_REJECTS = [
@@ -7987,10 +8010,26 @@ WHILE_REJECTS = [
     ("bool form given false",
      [{"cardId": "BLACK_TYRANNO", "trigger": "RULE", "rules": ["DIRECT_ATTACK"], "while": {"opp_only_defense": False}}],
      "takes true only"),
-    ("while on a grant",
+    ("grant while with two keys",
      [{"cardId": "MIRROR_WALL", "trigger": "RULE", "rules": ["PIERCING"],
-       "grant": {"who": "SELF", "filter": {"card_kind": "MONSTER"}}, "while": {"opp_turn": True}}],
-     "a grant takes no while"),
+       "grant": {"who": "SELF", "filter": {"card_kind": "MONSTER"}}, "while": {"opp_turn": True, "lp_higher": True}}],
+     "takes exactly one key"),
+    ("lp_lower given false",
+     [{"cardId": "AROMAGE_BERGAMOT", "trigger": "RULE", "rules": ["PIERCING"], "while": {"lp_lower": False},
+       "grant": {"who": "SELF", "filter": {"card_kind": "MONSTER"}}}],
+     "takes true only"),
+    ("UNTIL_OPP_TURN_END outside ON_LP_GAIN",
+     [{"cardId": "AROMAGE_BERGAMOT", "trigger": "ON_SUMMON", "steps": [{"op": "SK_STAT_DELTA", "this_card": True,
+       "stat": "BOTH", "amount": 1000, "mode": "UNTIL_OPP_TURN_END"}]}],
+     "UNTIL_OPP_TURN_END needs this_card true in an ON_LP_GAIN entry"),
+    ("UNTIL_OPP_TURN_END with who",
+     [{"cardId": "AROMAGE_BERGAMOT", "trigger": "ON_LP_GAIN", "who": "SELF", "steps": [{"op": "SK_STAT_DELTA",
+       "this_card": True, "who": "SELF", "stat": "BOTH", "amount": 1000, "mode": "UNTIL_OPP_TURN_END"}]}],
+     "takes no who"),
+    ("UNTIL_OPP_TURN_END with PER",
+     [{"cardId": "AROMAGE_BERGAMOT", "trigger": "ON_LP_GAIN", "who": "SELF", "steps": [{"op": "SK_STAT_DELTA",
+       "this_card": True, "stat": "BOTH", "amount": 1000, "mode": "UNTIL_OPP_TURN_END", "per": {"who": "SELF", "zone": "FIELD"}}]}],
+     "takes no who, filter, per"),
     ("while on a plain entry",
      [{"cardId": "SUMMONED_SKULL", "kind": "SPELL", "while": {"opp_turn": True},
        "steps": [{"op": "SK_DRAW", "who": "SELF", "count": 1}, {"op": "END"}]}],
@@ -8031,7 +8070,9 @@ def check_while_conditions() -> None:
                  "  { EFFECT_WHILE_BATTLED_THIS_TURN, 0, 0 },",
                  "  { EFFECT_WHILE_SELF_SPECIAL_SUMMONED, 0, 0 },",
                  "  { EFFECT_WHILE_SUMMONED_BY_GB_AND_BATTLED, 0, 0 },",
-                 "#define EFFECT_WHILE_COND_COUNT 18"):
+                 "  { EFFECT_WHILE_LP_HIGHER, 0, 0 },",
+                 "  { EFFECT_WHILE_LP_LOWER, 0, 0 },",
+                 "#define EFFECT_WHILE_COND_COUNT 20"):
         if want not in table_text:
             raise SystemExit(f"while table did not render {want!r}")
     if {kind for kind, _ in while_table(WHILE_SAMPLES)[0]} != set(WHILE_KIND_NAMES):
@@ -8086,9 +8127,9 @@ def check_grant_entries() -> None:
     card_ids = load_card_ids()
     scripts_text = render_scripts_table(GRANT_SAMPLES, "in-memory grant sample")
     grant_lines = [line for line in scripts_text.splitlines() if line.startswith("  { ") and "EFFECT_RULE_" in line]
-    if "  { GRAVITY_BIND, EFFECT_WHO_BOTH, 1, EFFECT_RULE_CANNOT_ATTACK }," not in grant_lines:
+    if "  { GRAVITY_BIND, EFFECT_WHO_BOTH, 1, EFFECT_RULE_CANNOT_ATTACK, 0 }," not in grant_lines:
         raise SystemExit(f"grant table did not render GRAVITY_BIND: {grant_lines}")
-    if "  { DRAGON_S_RAGE, EFFECT_WHO_SELF, 2, EFFECT_RULE_PIERCING }," not in grant_lines:
+    if "  { DRAGON_S_RAGE, EFFECT_WHO_SELF, 2, EFFECT_RULE_PIERCING, 0 }," not in grant_lines:
         raise SystemExit(f"grant table did not render DRAGON_S_RAGE: {grant_lines}")
     if "#define EFFECT_GRANT_ROW_COUNT 2" not in scripts_text:
         raise SystemExit("grant table row count is not 2")
@@ -8103,8 +8144,8 @@ def check_grant_entries() -> None:
     rows, _ = build_registry_rows({"scripts": GRANT_SAMPLES, "effects": []})
     if rows:
         raise SystemExit("RULE entries added registry rows")
-    empty = "\n".join(render_grant_table([], card_ids, FilterTable(card_ids)))
-    if "{ CARD_NONE, 0, 0, 0 }" not in empty or "#define EFFECT_GRANT_ROW_COUNT 0" not in empty:
+    empty = "\n".join(render_grant_table([], card_ids, FilterTable(card_ids), {(WHILE_ALWAYS): 0}))
+    if "{ CARD_NONE, 0, 0, 0, 0 }" not in empty or "#define EFFECT_GRANT_ROW_COUNT 0" not in empty:
         raise SystemExit("empty grant table has no valid placeholder form")
     print(f"grant entries ok ({len(GRANT_SAMPLES)} entries)")
 

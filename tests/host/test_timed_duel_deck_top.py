@@ -165,6 +165,8 @@ class TestLayouts(unittest.TestCase):
             "PG41CothTimingControl",
             # PG42: every layout sets a Deck top to Blue-Eyes Ultimate Dragon (a quiet AI turn), except the Deck Destruction Virus
             # layouts, whose AI top is Kuriboh (drawn on the AI turn, and destroyed by the draw watch in 309).
+            # B2: the Aromage layouts 399 to 406 set the AI and your Deck top to Blue-Eyes Ultimate Dragon (a quiet AI turn).
+            "B2CanYes", "B2CanCtl", "B2CanLpYes", "B2CanLpCtl", "B2BergLpYes", "B2BergLpCtl", "B2PierceYes", "B2PierceCtl",
             "PG42FrYes",
             "PG42FrControl",
             "PG42GeYes",

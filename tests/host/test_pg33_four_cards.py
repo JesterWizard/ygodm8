@@ -124,9 +124,9 @@ class HandLevelStateTests(unittest.TestCase):
     def test_state_is_declared_in_the_ram_map_and_backed_up(self):
         ram = read_text(RAM_MAP)
         self.assertIn("_kernel_malloc_ewram_array gHandLevelDeltaTurn, 2", ram)
-        self.assertRegex(ram, r"\.set AI_SIM_EFFECT_BACKUP_BYTES, 0x5C0")
-        self.assertIn("Total 0x5C0 = 1472 bytes", ram)
-        self.assertIn("#define AI_SIM_EFFECT_BACKUP_BYTES 0x5C0", read_text(AI_BACKUP_H))
+        self.assertRegex(ram, r"\.set AI_SIM_EFFECT_BACKUP_BYTES, 0x5E8")
+        self.assertIn("Total 0x5E8 = 1512 bytes", ram)
+        self.assertIn("#define AI_SIM_EFFECT_BACKUP_BYTES 0x5E8", read_text(AI_BACKUP_H))
         backup = read_text(AI_BACKUP_C)
         self.assertIn("AiSimEffectBackupOut(b, gHandLevelDeltaTurn, AI_SIM_SIZE_HAND_LEVEL_DELTA_TURN)", backup)
         self.assertIn("AiSimEffectBackupIn(b, gHandLevelDeltaTurn, AI_SIM_SIZE_HAND_LEVEL_DELTA_TURN)", backup)

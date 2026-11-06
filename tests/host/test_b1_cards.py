@@ -235,11 +235,14 @@ class B1RuntimeWiringTests(unittest.TestCase):
         self.assertIn("AiSimEffectBackupOut(b, gEffectAttackLock, AI_SIM_SIZE_ATTACK_LOCK)", backup)
         self.assertIn("AiSimEffectBackupIn(b, gEffectAttackLock, AI_SIM_SIZE_ATTACK_LOCK)", backup)
         self.assertIn("#define AI_SIM_SIZE_ATTACK_LOCK 0x04", backup)
-        # The backup order is the same on save and restore: the attack lock is the last table on both.
+        # The backup order is the same on save and restore: B2 (Aromage Bergamot) appends the two UNTIL_OPP_TURN_END stores after
+        # the attack lock, so the attack lock is the second-to-last table on both.
         out = re.findall(r"AiSimEffectBackupOut\(b, (\w+)", backup)
         back = re.findall(r"AiSimEffectBackupIn\(b, (&?\w+)", backup)
-        self.assertEqual(out[-1], "gEffectAttackLock")
-        self.assertEqual(back[-1], "gEffectAttackLock")
+        self.assertEqual(out[-3], "gEffectAttackLock")
+        self.assertEqual(back[-3], "gEffectAttackLock")
+        self.assertEqual(out[-1], "gEffectOppEndDefDelta")
+        self.assertEqual(back[-1], "gEffectOppEndDefDelta")
 
     def test_backup_size_is_the_ram_map_and_header_value(self):
         header = _read(AI_BACKUP_H)

@@ -503,6 +503,23 @@ static u8 GrantWhoCoversDuelist(u8 who, u8 sourceDuelist, u8 zoneDuelist)
 
 /* A monster source (a grant on a monster card): a face-up copy of grant->cardId on a monster row that the who covers. Each
  * copy is a source, so a copy with "exclude_self" in its filter does not grant to itself, and the other copies still do. */
+/* B2: the grant's while (EffectGrantRow.whileCond) on a face-up source of the grant: the first face-up copy of cardId on fixedRow.
+ * The LP whiles read the source's side, so the copies of one row agree. */
+static u8 GrantWhileHolds(const struct EffectGrantRow *grant, u8 fixedRow, u8 fixedDuelist)
+{
+  u8 col;
+
+  if (grant->whileCond == EFFECT_WHILE_ALWAYS)
+    return TRUE;
+  for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
+    const struct DuelCard *source = gFixedZones[fixedRow][col];
+
+    if (source != NULL && source->id == grant->cardId && EffectZone_IsFaceUpForEffects(source))
+      return Effect_WhileHolds(grant->whileCond, source, fixedDuelist);
+  }
+  return FALSE;
+}
+
 static u8 MonsterGrantCovers(const struct EffectGrantRow *grant, const struct DuelCard *zone, u8 zoneDuelist)
 {
   const struct EffectFilter *filter = EffectFilter_Get(grant->filter);
@@ -522,6 +539,8 @@ static u8 MonsterGrantCovers(const struct EffectGrantRow *grant, const struct Du
       if (source == NULL || source->id != grant->cardId || !EffectZone_IsFaceUpForEffects(source))
         continue;
       if (excludeSelf && source == zone)
+        continue;
+      if (!Effect_WhileHolds(grant->whileCond, source, sourceDuelist))
         continue;
       if (EffectFilter_MatchCardOwnedBy(grant->filter, zone->id, zone, grant->cardId))
         return TRUE;
@@ -564,6 +583,8 @@ u8 EffectGrant_ZoneHasRule(const struct DuelCard *zone, u64 rule)
       if (!GrantWhoCoversDuelist(grant->who, sourceDuelist, zoneDuelist))
         continue;
       if (!GrantSourceIsInPlay(grant->cardId, sourceRow))
+        continue;
+      if (!GrantWhileHolds(grant, sourceRow, sourceDuelist))
         continue;
       if (EffectFilter_MatchCardOwnedBy(grant->filter, zone->id, zone, grant->cardId))
         return TRUE;

@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `735` effects
+- `733` effects
 
 ## Tally
 
@@ -246,8 +246,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `spell_effects` | `Aroma Garden` | `src_custom/spell_effects/aroma_garden.c` |
 | `spell_effects` | `Aroma Gardening` | `src_custom/spell_effects/aroma_gardening.c` |
 | `activated_effects` | `Aroma Jar` | `src_custom/activated_effects/aroma_jar.c` |
-| `activated_effects` | `Aromage Bergamot` | `src_custom/activated_effects/aromage_bergamot.c` |
-| `activated_effects` | `Aromage Cananga` | `src_custom/activated_effects/aromage_cananga.c` |
 | `activated_effects` | `Aromage Jasmine` | `src_custom/activated_effects/aromage_jasmine.c` |
 | `activated_effects` | `Aromage Laurel` | `src_custom/activated_effects/aromage_laurel.c` |
 | `activated_effects` | `Aromage Marjoram` | `src_custom/activated_effects/aromage_marjoram.c` |

@@ -26,7 +26,6 @@
 #include "effect_atk_def_swap.h"
 #include "morphtronic_radion.h"
 #include "gravekeepers_priestess.h"
-#include "aromage_cananga.h"
 #include "aromaseraphy_rosemary.h"
 #include "aromaseraphy_sweet_marjoram.h"
 #include "clear_vice_dragon.h"
@@ -646,7 +645,6 @@ void ApplyFieldZoneStatsToCardInfo(struct DuelCard *zone)
   ApplyTheAForcesAtkBoostToCardInfo(zone);
   ApplyMorphtronicRadionStatBoostToCardInfo(zone);
   ApplyGravekeepersPriestessStatBoostToCardInfo(zone);
-  ApplyAromageCanangaStatPenaltyToCardInfo(zone);
   ApplyAromaseraphyRosemaryStatBoostToCardInfo(zone);
   ApplyClearViceDragonDamageStepAtk(zone);
   LevelTuning_ApplyLevelToCardInfo(zone);
@@ -798,7 +796,6 @@ void SetFinalStat__Replacement(struct StatMod *ptr) {
     ApplyNecrovalleyTempleOppStatPenaltyToCardInfo(gSetFinalStatZone);
     ApplyMorphtronicRadionStatBoostToCardInfo(gSetFinalStatZone);
     ApplyGravekeepersPriestessStatBoostToCardInfo(gSetFinalStatZone);
-    ApplyAromageCanangaStatPenaltyToCardInfo(gSetFinalStatZone);
     ApplyAromaseraphyRosemaryStatBoostToCardInfo(gSetFinalStatZone);
     ApplyClearViceDragonDamageStepAtk(gSetFinalStatZone);
     LevelTuning_ApplyLevelToCardInfo(gSetFinalStatZone);

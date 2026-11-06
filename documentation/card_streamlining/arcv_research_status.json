@@ -192,24 +192,27 @@
     },
     {
       "cardId": "AROMAGE_BERGAMOT",
-      "status": "BLOCKED",
+      "status": "CONVERTED",
       "verdict": "SPLIT",
-      "missing": "LP_GAIN_TRIGGER: no trigger for 'if you gain LP' (only LP-loss traps exist). TURN stages also end at the End Phase, not the opponent's turn end.",
-      "suggested_text": "Once per turn, if you gain LP: This card gains 1000 ATK and DEF until the end of your opponent's turn."
+      "missing": null,
+      "suggested_text": "Once per turn, if you gain LP: This card gains 1000 ATK and DEF until the end of your opponent's turn.",
+      "batch": "B2"
     },
     {
       "cardId": "AROMAGE_CANANGA",
-      "status": "BLOCKED",
+      "status": "CONVERTED",
       "verdict": "SPLIT",
-      "missing": "LP_GAIN_TRIGGER: no trigger for 'if you gain LP' (only LP-loss traps exist), so the once-per-turn LP-gain condition cannot be written.",
-      "suggested_text": "Once per turn, if you gain LP: Target 1 Spell/Trap Card your opponent controls; return it to the hand."
+      "missing": null,
+      "suggested_text": "Once per turn, if you gain LP: Target 1 Spell/Trap Card your opponent controls; return it to the hand.",
+      "batch": "B2"
     },
     {
       "cardId": "AROMAGE_JASMINE",
-      "status": "BLOCKED",
+      "status": "DEFERRED",
       "verdict": "SPLIT",
-      "missing": "LP_GAIN_TRIGGER: no trigger for 'if you gain LP' (only LP-loss traps exist).",
-      "suggested_text": "Once per turn, if you gain LP: Draw 1 card."
+      "missing": "B2 DEFERRED (legacy kept): the first clause (one extra Normal Summon of a Plant monster, except Aromage Jasmine, while LP is higher) needs SK_EXTRA_NORMAL_SUMMON with a filter. It has none: EnableDoubleSummonForTurn (code_803F02C_hooks.c) unlocks the whole hand (UnlockCardsInRow(ACTIVE_DUELIST_HAND)), so restricting it to Plant monsters needs per-card hand locks and a new pending state. The LP-gain draw clause alone is not converted (no partial conversion).",
+      "suggested_text": "Once per turn, if you gain LP: Draw 1 card.",
+      "batch": "B2"
     },
     {
       "cardId": "AROMAGE_MARJORAM",

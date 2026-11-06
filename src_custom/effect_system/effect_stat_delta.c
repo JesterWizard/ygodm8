@@ -91,6 +91,41 @@ void EffectStatDelta_AddEot(struct DuelCard *zone, s32 atkDelta, s32 defDelta)
     AddS16Clamped(&gEffectEotDefDelta[slot][col], defDelta);
 }
 
+void EffectStatDelta_AddOppEnd(struct DuelCard *zone, s32 atkDelta, s32 defDelta)
+{
+  u8 slot;
+  u8 col;
+
+  if (!StatDeltaCellOf(zone, &slot, &col))
+    return;
+  if (atkDelta != 0)
+    AddS16Clamped(&gEffectOppEndAtkDelta[slot][col], atkDelta);
+  if (defDelta != 0)
+    AddS16Clamped(&gEffectOppEndDefDelta[slot][col], defDelta);
+}
+
+/* Slot 0 is the player's row and slot 1 the AI's, the same index as the fixed duelist (DUEL_PLAYER 0, DUEL_OPPONENT 1). A cell
+ * controlled by the duelist that just ended its turn keeps its change: it ends at the other duelist's End Phase. */
+void EffectStatDelta_OnEndPhase(u8 endedFixed)
+{
+  u8 slot;
+  u8 col;
+  u8 cleared = FALSE;
+
+  for (slot = 0; slot < STAT_DELTA_ROW_COUNT; slot++) {
+    if (slot == endedFixed)
+      continue;
+    for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
+      if (gEffectOppEndAtkDelta[slot][col] != 0 || gEffectOppEndDefDelta[slot][col] != 0)
+        cleared = TRUE;
+      gEffectOppEndAtkDelta[slot][col] = 0;
+      gEffectOppEndDefDelta[slot][col] = 0;
+    }
+  }
+  if (cleared)
+    Duel_RefreshMonsterStatOverlays();
+}
+
 void EffectStatDelta_ClearEot(void)
 {
   u8 slot;
@@ -129,6 +164,8 @@ void EffectStatDelta_OnZoneCleared(const struct DuelCard *zone)
   gEffectLastingDefDelta[slot][col] = 0;
   gEffectEotAtkDelta[slot][col] = 0;
   gEffectEotDefDelta[slot][col] = 0;
+  gEffectOppEndAtkDelta[slot][col] = 0;
+  gEffectOppEndDefDelta[slot][col] = 0;
 }
 
 void EffectStatDelta_ResetAll(void)
@@ -140,8 +177,11 @@ void EffectStatDelta_ResetAll(void)
     u8 col;
 
     for (slot = 0; slot < STAT_DELTA_ROW_COUNT; slot++) {
-      for (col = 0; col < MAX_ZONES_IN_ROW; col++)
+      for (col = 0; col < MAX_ZONES_IN_ROW; col++) {
         gEffectLastingDefDelta[slot][col] = 0;
+        gEffectOppEndAtkDelta[slot][col] = 0;
+        gEffectOppEndDefDelta[slot][col] = 0;
+      }
     }
   }
 }
@@ -167,7 +207,8 @@ void ApplyEffectStatDeltasToCardInfo(const struct DuelCard *zone)
 
   if (!StatDeltaCellOf(zone, &slot, &col))
     return;
-  ApplyDeltaToStat(&gCardInfo.atk, (s32)gEffectScanAtkDelta[slot][col] + (s32)gEffectEotAtkDelta[slot][col]);
+  ApplyDeltaToStat(&gCardInfo.atk, (s32)gEffectScanAtkDelta[slot][col] + (s32)gEffectEotAtkDelta[slot][col]
+                                       + (s32)gEffectOppEndAtkDelta[slot][col]);
   ApplyDeltaToStat(&gCardInfo.def, (s32)gEffectScanDefDelta[slot][col] + (s32)gEffectLastingDefDelta[slot][col]
-                                       + (s32)gEffectEotDefDelta[slot][col]);
+                                       + (s32)gEffectEotDefDelta[slot][col] + (s32)gEffectOppEndDefDelta[slot][col]);
 }

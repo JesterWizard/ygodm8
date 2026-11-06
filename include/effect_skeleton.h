@@ -220,6 +220,11 @@ enum EffectPosition {
  * placeholder 1). Both bits sit in a2 bits the PER fields do not read without PER (PER zone is bits 2-4, read only with PER). */
 #define EFFECT_STAT_DELTA_TO_ZERO 0x02
 #define EFFECT_STAT_DELTA_PICK    0x04
+/* a2 bit 0x08 of SK_STAT_DELTA mode UNTIL_OPP_TURN_END (B2, Aromage Bergamot): a one-shot change of the source monster (this_card
+ * only, ON_LP_GAIN) that ends at the End Phase of the duelist that does not control its cell (EffectStatDelta_OnEndPhase; the store is
+ * gEffectOppEndAtkDelta / gEffectOppEndDefDelta). It sits in the PER_ZONE bits (2-4), which are read only with PER, so the generator
+ * refuses PER with it. */
+#define EFFECT_STAT_DELTA_UNTIL_OPP_END 0x08
 
 /* SK_STAT_COPY layout (generator: _stat_copy_args; runtime: effect_skeleton_ops.c StatCopyOp): a1 = the mode below, a0 = the
  * duelist side the modes read (SWAP_ORIGINAL_ATK_DEF: who; SWAP_ORIGINAL_ATK_PICKED: SELF then OPP; HALVE_AND_GIVE: BOTH;

@@ -76,8 +76,9 @@ class TestEffectPhase3(unittest.TestCase):
         aroma = read("src_custom/activated_effects/aroma_lp_gain.c")
         self.assertIn("EFFECT_EVENT_ON_LP_GAIN", aroma)
         self.assertIn("AromaLpGain_EnsureInit", aroma)
-        self.assertIn("AROMAGE_BERGAMOT", aroma)
-        self.assertIn("AROMAGE_CANANGA", aroma)
+        # B2: Bergamot and Cananga moved to the skeleton (no LP-gain branch here); Jasmine is still legacy (deferred).
+        self.assertNotIn("AROMAGE_BERGAMOT", aroma)
+        self.assertNotIn("AROMAGE_CANANGA", aroma)
         self.assertIn("AROMAGE_JASMINE", aroma)
 
         events = read("src_custom/effect_system/effect_events.c")

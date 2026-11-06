@@ -134,8 +134,8 @@ class TestGeneratedTables(unittest.TestCase):
     def test_grant_rows_render_with_who_filter_and_rules(self):
         self.assertIn("  { GRAVITY_BIND, EFFECT_WHO_BOTH, ", self.scripts)
         self.assertIn("  { DRAGON_S_RAGE, EFFECT_WHO_SELF, ", self.scripts)
-        self.assertIn("EFFECT_RULE_CANNOT_ATTACK },", self.scripts)
-        self.assertIn("#define EFFECT_GRANT_ROW_COUNT 8", self.scripts)  # V4 adds AMAZONESS_QUEEN (RULE grant); V2 adds EGYPTIAN_GOD_SLIME; G8 adds ENRAGED_BATTLE_OX; S6b adds MAGICIANS_VALKYRIA
+        self.assertIn("EFFECT_RULE_CANNOT_ATTACK, 0 },", self.scripts)
+        self.assertIn("#define EFFECT_GRANT_ROW_COUNT 9", self.scripts)  # B2 adds Bergamot (monster grant); V4 adds AMAZONESS_QUEEN (RULE grant); V2 adds EGYPTIAN_GOD_SLIME; G8 adds ENRAGED_BATTLE_OX; S6b adds MAGICIANS_VALKYRIA
 
     def test_grant_cards_have_no_self_rule_row(self):
         rules = re.search(r"sEffectRuleRows\[\] .*?= \{(.*?)\};", self.registry, re.S)
@@ -236,24 +236,25 @@ class TestGeneratorRules(unittest.TestCase):
                       "bind rule 'NO_SPELLS' is not wired to bindings")
 
     def test_grant_table_is_a_placeholder_when_empty(self):
-        text = "\n".join(GEN.render_grant_table([], IDS, GEN.FilterTable(IDS)))
-        self.assertIn("{ CARD_NONE, 0, 0, 0 }", text)
+        text = "\n".join(GEN.render_grant_table([], IDS, GEN.FilterTable(IDS), {("ALWAYS", "0"): 0}))
+        self.assertIn("{ CARD_NONE, 0, 0, 0, 0 }", text)
         self.assertIn("#define EFFECT_GRANT_ROW_COUNT 0", text)
 
     def test_grant_row_filter_index_is_the_shared_filter_table(self):
         entries = [{"cardId": "GRAVITY_BIND", "trigger": "RULE", "rules": ["CANNOT_ATTACK"],
                     "grant": {"who": "BOTH", "filter": {"card_kind": "MONSTER", "level_min": 4}}}]
         filters = GEN.FilterTable(IDS)
-        lines = GEN.render_grant_table(entries, IDS, filters)
+        lines = GEN.render_grant_table(entries, IDS, filters, {("ALWAYS", "0"): 0})
         index = filters.index_for({"card_kind": "MONSTER", "level_min": 4}, "GRAVITY_BIND")
-        self.assertIn(f"  {{ GRAVITY_BIND, EFFECT_WHO_BOTH, {index}, EFFECT_RULE_CANNOT_ATTACK }},", lines)
+        self.assertIn(f"  {{ GRAVITY_BIND, EFFECT_WHO_BOTH, {index}, EFFECT_RULE_CANNOT_ATTACK, 0 }},", lines)
 
     def test_only_the_grant_pilots_have_grant_entries(self):
         data = json.loads(_read(MANIFEST))
         grant_cards = {s["cardId"] for s in data["scripts"] if s.get("grant")}
         # S6b adds MAGICIANS_VALKYRIA, a monster grant (CANNOT_BE_ATTACKED to its other Spellcasters).
         self.assertEqual(grant_cards, {"GRAVITY_BIND", "DRAGON_S_RAGE", "MAGICIANS_VALKYRIA", "ENRAGED_BATTLE_OX",
-                                       "LADY_OF_D", "AMAZONESS_PET_LIGER", "EGYPTIAN_GOD_SLIME", "AMAZONESS_QUEEN"})  # V4 adds the Queen (RULE grant); V2 adds the Slime (RULE grant); G8 adds the Ox (monster grant)
+                                       "LADY_OF_D", "AMAZONESS_PET_LIGER", "EGYPTIAN_GOD_SLIME", "AMAZONESS_QUEEN",
+                                       "AROMAGE_BERGAMOT"})  # B2 adds Bergamot (monster grant of PIERCING, while lp_higher)  # V4 adds the Queen (RULE grant); V2 adds the Slime (RULE grant); G8 adds the Ox (monster grant)
 
 
 class TestReaders(unittest.TestCase):
@@ -297,7 +298,7 @@ class TestReaders(unittest.TestCase):
 
     def test_piercing_reads_the_attacker_zone(self):
         text = _squash(_read(SIMPLE_PIERCERS_C))
-        self.assertIn("static u8 IsPiercingAttacker(const struct DuelCard *zone, u16 cardId, u8 controller) {", text)
+        self.assertIn("static u8 IsPiercingAttacker(const struct DuelCard *zone, u16 cardId) {", text)
         self.assertIn("Effect_ZoneHasRule(zone, EFFECT_RULE_PIERCING)", text)
         self.assertIn("IsPiercingAttacker(AttackerZoneForCard(sActionData.playerMonsterRow, sActionData.unkA,", text)
         self.assertIn("IsPiercingAttacker(AttackerZoneForCard(sActionData.opponentMonsterRow, sActionData.unk16,", text)

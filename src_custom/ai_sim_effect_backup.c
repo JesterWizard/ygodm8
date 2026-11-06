@@ -103,6 +103,8 @@ extern u16 gFlavianBattleProtectedId;
 extern u8 gForbiddenChaliceNegated[];
 extern u8 gForbiddenDressProtection[];
 extern u8 gEffectAttackLock[];
+extern s16 gEffectOppEndAtkDelta[2][MAX_ZONES_IN_ROW];  /* B2: UNTIL_OPP_TURN_END deltas, effect_stat_delta.c */
+extern s16 gEffectOppEndDefDelta[2][MAX_ZONES_IN_ROW];
 extern u8 gFusionDeploymentFusionOnlyLock;
 extern u8 gFusionDestinyDestroyStamps[];
 extern u16 gFusionDestinyStampedCardIds[];
@@ -280,6 +282,8 @@ extern u8 gHandLevelDeltaTurn[2];          /* PG33: Cost Down hand Level reducti
 #define AI_SIM_SIZE_FORBIDDEN_CHALICE_NEGATED 0x14
 #define AI_SIM_SIZE_FORBIDDEN_DRESS_PROTECTION 0x14
 #define AI_SIM_SIZE_ATTACK_LOCK 0x04
+#define AI_SIM_SIZE_EFFECT_OPP_END_ATK_DELTA 0x14
+#define AI_SIM_SIZE_EFFECT_OPP_END_DEF_DELTA 0x14
 #define AI_SIM_SIZE_FUSION_DEPLOYMENT_FUSION_ONLY_LOCK 0x1
 #define AI_SIM_SIZE_FUSION_DESTINY_DESTROY_STAMPS 0x14
 #define AI_SIM_SIZE_FUSION_DESTINY_STAMPED_CARD_IDS 0x28
@@ -552,6 +556,8 @@ void AiSimEffectBackup_Save(void)
   b = AiSimEffectBackupOut(b, gEffectDrawWatch, AI_SIM_SIZE_DRAW_WATCH);
   b = AiSimEffectBackupOut(b, gEffectCellGbMarks, AI_SIM_SIZE_CELL_GB_MARKS);
   b = AiSimEffectBackupOut(b, gEffectAttackLock, AI_SIM_SIZE_ATTACK_LOCK);
+  b = AiSimEffectBackupOut(b, gEffectOppEndAtkDelta, AI_SIM_SIZE_EFFECT_OPP_END_ATK_DELTA);
+  b = AiSimEffectBackupOut(b, gEffectOppEndDefDelta, AI_SIM_SIZE_EFFECT_OPP_END_DEF_DELTA);
 }
 
 void AiSimEffectBackup_Restore(void)
@@ -728,4 +734,6 @@ void AiSimEffectBackup_Restore(void)
   b = AiSimEffectBackupIn(b, gEffectDrawWatch, AI_SIM_SIZE_DRAW_WATCH);
   b = AiSimEffectBackupIn(b, gEffectCellGbMarks, AI_SIM_SIZE_CELL_GB_MARKS);
   b = AiSimEffectBackupIn(b, gEffectAttackLock, AI_SIM_SIZE_ATTACK_LOCK);
+  b = AiSimEffectBackupIn(b, gEffectOppEndAtkDelta, AI_SIM_SIZE_EFFECT_OPP_END_ATK_DELTA);
+  b = AiSimEffectBackupIn(b, gEffectOppEndDefDelta, AI_SIM_SIZE_EFFECT_OPP_END_DEF_DELTA);
 }

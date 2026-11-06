@@ -1366,6 +1366,9 @@ def iter_effect_text_entries(manifest: dict):
 RETIRED_EFFECT_TEXT_IDS = {
     "GLADIATOR_BEAST_RETIARI": ["POPUP_2"],
     "GLADIATOR_BEAST_SAGITTARII": ["POPUP_2"],
+    # B2: Bergamot and Cananga are one approved popup now (popup_1); their second popup slots stay as *_UNUSED.
+    "AROMAGE_BERGAMOT": ["POPUP_2"],
+    "AROMAGE_CANANGA": ["POPUP_2"],
 }
 
 

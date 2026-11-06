@@ -150,6 +150,8 @@ enum {
   EFFECT_WHILE_BATTLED_THIS_TURN, /* GB1 (self_battled_this_turn): the owner attacked or was attacked this turn (the legacy battled zone mark, cleared at the turn start) */
   EFFECT_WHILE_SELF_SPECIAL_SUMMONED, /* GB2 (self_special_summoned): the owner's cell holds a Special Summoned monster (gEffectSpecialSummoned, effect_special_summon.c) */
   EFFECT_WHILE_SUMMONED_BY_GB_AND_BATTLED, /* GB2 (self_summoned_by_gb_and_battled): both marks: summoned by a Gladiator Beast effect and battled this turn (Torax, Secutor) */
+  EFFECT_WHILE_LP_HIGHER, /* B2 (lp_higher): the owner's controller's LP is above the opponent's (fixed LP slots, Effect_WhileHolds) */
+  EFFECT_WHILE_LP_LOWER, /* B2 (lp_lower): the owner's controller's LP is below the opponent's */
 };
 
 struct EffectWhileCond {
@@ -174,6 +176,7 @@ struct EffectGrantRow {
   u8 who;    /* EFFECT_WHO_SELF / OPP / BOTH */
   u8 filter; /* index into sEffectFilters */
   u64 rules; /* EFFECT_RULE_* bits granted */
+  u8 whileCond; /* index into sEffectWhileConds: the grant counts only while it holds (B2; 0 = always). Last member. */
 };
 
 /* One row of sEffectEquipRows (generated, SK_EQUIP): an Equip Spell cardId gives the equipped monster stages stat stages
