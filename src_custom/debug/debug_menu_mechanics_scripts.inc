@@ -524,3 +524,5 @@ static const u8 sShot_Title_GB2AlxCtl[] APPEND_RODATA = "GB2 Alexander control: 
 static const u8 sShot_Title_GB2AlxYes[] APPEND_RODATA = "GB2 Alexander: spell immune after a GB summon";
 static const u8 sShot_Title_GB2TorYes[] APPEND_RODATA = "GB2 Torax: return and draw 1 after a GB summon";
 static const u8 sShot_Title_GB2TorCtl[] APPEND_RODATA = "GB2 Torax control: no GB summon, no draw";
+static const u8 sShot_Title_BUG1PlainSummonYes[] APPEND_RODATA = "BUG1 plain Special Summon: Flame Swordsman attacks once";
+static const u8 sShot_Title_BUG1PlainSummonCtl[] APPEND_RODATA = "BUG1 control: layout-placed Flame Swordsman attacks once";

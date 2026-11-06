@@ -458,5 +458,7 @@ extern const struct TimedDuelLayout sScreenshotLayout_GB2AlxCtl;
 extern const struct TimedDuelLayout sScreenshotLayout_GB2AlxYes;
 extern const struct TimedDuelLayout sScreenshotLayout_GB2TorYes;
 extern const struct TimedDuelLayout sScreenshotLayout_GB2TorCtl;
+extern const struct TimedDuelLayout sScreenshotLayout_BUG1PlainSummonYes;
+extern const struct TimedDuelLayout sScreenshotLayout_BUG1PlainSummonCtl;
 
 #endif // GUARD_DEBUG_MENU_SCREENSHOT_LAYOUTS_H

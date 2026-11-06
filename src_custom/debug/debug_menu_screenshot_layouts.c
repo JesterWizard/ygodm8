@@ -10127,7 +10127,7 @@ const struct TimedDuelLayout sScreenshotLayout_GB2SagCtl APPEND_RODATA = {
   { CARD_NONE, CARD_NONE, CARD_NONE, CARD_NONE },
 };
 
-/* GB2 Dimacari two attacks after a GB summon (layout 379). Turn 3: Laquari attacks the Kuriboh on AI col 0 (AI LP 6500); yes at the prompt: Dimacari (the only other Gladiator Beast in your Deck) is summoned by the effect. Turn 5: Dimacari attacks the AI row (empty) directly, then attacks again in the same Battle Phase. Expect: after turn 5 AI LP 3300 (two 1600 attacks: 6500 - 1600 - 1600). The second attack also comes from the legacy unk4 mark that every special summon sets (see the GB2 notes); the layout-placed control (layout 380) shows one attack per Battle Phase. */
+/* GB2 Dimacari two attacks after a GB summon (layout 379). Turn 3: Laquari attacks the Kuriboh on AI col 0 (AI LP 6500); yes at the prompt: Dimacari (the only other Gladiator Beast in your Deck) is summoned by the effect. Turn 5: Dimacari attacks the AI row (empty) directly, then attacks again in the same Battle Phase. Expect: after turn 5 AI LP 3300 (two 1600 attacks: 6500 - 1600 - 1600). The second attack comes from the EXTRA_ATTACK RULE (while summoned by a Gladiator Beast); the layout-placed control (layout 380) shows one attack per Battle Phase. */
 const struct TimedDuelLayout sScreenshotLayout_GB2DimYes APPEND_RODATA = {
   {
       { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
@@ -10211,7 +10211,7 @@ const struct TimedDuelLayout sScreenshotLayout_GB2TygYes APPEND_RODATA = {
   { CARD_NONE, CARD_NONE, CARD_NONE, CARD_NONE },
 };
 
-/* GB2 Secutor end-of-Battle-Phase (layout 382). Turn 3: Laquari attacks the Kuriboh on AI col 0 (AI LP 6500); yes; Secutor is summoned by the effect to row 2 col 0 (Deck: Secutor only). Turn 5: Secutor attacks directly (AI LP 6100); the legacy unk4 gives a second attack: do NOT use it. Press B, DOWN, A (Turn end): the end-of-turn prompt comes; yes: Secutor returns to the Deck and Special Summons Laquari (the only other Gladiator Beast in the Deck; count 2, one candidate). Expect: Secutor in the Deck; Laquari on row 2 col 0; AI LP 6100. Two Special Summons are NOT shown (one candidate). */
+/* GB2 Secutor end-of-Battle-Phase (layout 382). Turn 3: Laquari attacks the Kuriboh on AI col 0 (AI LP 6500); yes; Secutor is summoned by the effect to row 2 col 0 (Deck: Secutor only). Turn 5: Secutor attacks directly (AI LP 6100); one attack only (BUG1: a Special Summon no longer gets a second attack from unk4). Press B, DOWN, A (Turn end): the end-of-turn prompt comes; yes: Secutor returns to the Deck and Special Summons Laquari (the only other Gladiator Beast in the Deck; count 2, one candidate). Expect: Secutor in the Deck; Laquari on row 2 col 0; AI LP 6100. Two Special Summons are NOT shown (one candidate). */
 const struct TimedDuelLayout sScreenshotLayout_GB2SecYes APPEND_RODATA = {
   {
       { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
@@ -10338,6 +10338,67 @@ const struct TimedDuelLayout sScreenshotLayout_GB2TorCtl APPEND_RODATA = {
   {
     { CARD_NONE, CARD_NONE, CARD_NONE, CARD_NONE, CARD_NONE, CARD_NONE, CARD_NONE, CARD_NONE, CARD_NONE, CARD_NONE, CARD_NONE, CARD_NONE, CARD_NONE, CARD_NONE, CARD_NONE, CARD_NONE, CARD_NONE, CARD_NONE, CARD_NONE, CARD_NONE, CARD_NONE, CARD_NONE, CARD_NONE, CARD_NONE, CARD_NONE, CARD_NONE, CARD_NONE, CARD_NONE, CARD_NONE, CARD_NONE, CARD_NONE, CARD_NONE, CARD_NONE, CARD_NONE, CARD_NONE, CARD_NONE, CARD_NONE, CARD_NONE, CARD_NONE, CARD_NONE },
     { CARD_NONE, CARD_NONE, CARD_NONE, CARD_NONE, CARD_NONE, CARD_NONE, CARD_NONE, CARD_NONE, CARD_NONE, CARD_NONE, CARD_NONE, CARD_NONE, CARD_NONE, CARD_NONE, CARD_NONE, CARD_NONE, CARD_NONE, CARD_NONE, CARD_NONE, CARD_NONE, CARD_NONE, CARD_NONE, CARD_NONE, CARD_NONE, CARD_NONE, CARD_NONE, CARD_NONE, CARD_NONE, CARD_NONE, CARD_NONE, CARD_NONE, CARD_NONE, CARD_NONE, CARD_NONE, CARD_NONE, CARD_NONE, CARD_NONE, CARD_NONE, CARD_NONE, CARD_NONE },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  999,
+  0,
+  CARD_NONE,
+  { BLUE_EYES_ULTIMATE_DRAGON, BLUE_EYES_ULTIMATE_DRAGON, CARD_NONE },
+  { BLUE_EYES_ULTIMATE_DRAGON, BLUE_EYES_ULTIMATE_DRAGON, BLUE_EYES_ULTIMATE_DRAGON },
+  { { CARD_NONE, CARD_NONE, CARD_NONE, CARD_NONE }, { CARD_NONE, CARD_NONE, CARD_NONE, CARD_NONE } },
+  { CARD_NONE, CARD_NONE, CARD_NONE, CARD_NONE },
+};
+
+/* BUG1 plain Special Summon (layout 387): Monster Reborn in your hand revives Flame Swordsman (1800 / 1600) from the AI Graveyard on
+ * turn 1 (a vanilla Special Summon: InitMonsterZone marks it unk4 = 2). The AI Deck top is Blue-Eyes x3 (cannot be summoned) and its
+ * hand is empty, so the AI turn is quiet. Turn 3: Flame Swordsman attacks the empty AI row directly. Expect: one attack per Battle
+ * Phase (AI LP 8000 -> 6200), and no second attack in that Battle Phase (AI LP stays 6200). */
+const struct TimedDuelLayout sScreenshotLayout_BUG1PlainSummonYes APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_FACEUP(MONSTER_REBORN), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { FLAME_SWORDSMAN },
+  },
+  8000,
+  8000,
+  FIELD_NONE,
+  999,
+  0,
+  CARD_NONE,
+  { BLUE_EYES_ULTIMATE_DRAGON, BLUE_EYES_ULTIMATE_DRAGON, CARD_NONE },
+  { BLUE_EYES_ULTIMATE_DRAGON, BLUE_EYES_ULTIMATE_DRAGON, BLUE_EYES_ULTIMATE_DRAGON },
+  { { CARD_NONE, CARD_NONE, CARD_NONE, CARD_NONE }, { CARD_NONE, CARD_NONE, CARD_NONE, CARD_NONE } },
+  { CARD_NONE, CARD_NONE, CARD_NONE, CARD_NONE },
+};
+
+/* BUG1 control (layout 388): Flame Swordsman placed by the layout on your row 2 col 0 (no Special Summon, unk4 = 0). Same AI
+ * Deck top and empty hand as layout 387. Turn 3: it attacks the empty AI row directly. Expect: one attack per Battle Phase (AI
+ * LP 8000 -> 6200), no second attack. */
+const struct TimedDuelLayout sScreenshotLayout_BUG1PlainSummonCtl APPEND_RODATA = {
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_ATK(FLAME_SWORDSMAN), TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+    { TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY, TD_EMPTY },
+  },
+  {
+    { CARD_NONE },
+    { CARD_NONE },
   },
   8000,
   8000,

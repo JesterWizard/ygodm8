@@ -4,6 +4,7 @@
 #include "constants/card_ids.h"
 #include "duel_helpers.h"
 #include "monster_effect_usage.h"
+#include "effect_cell_gb.h"
 
 void UpdateDuelGfxExceptField(void);
 void CheckWinConditionExodia(unsigned char);
@@ -54,9 +55,8 @@ static void ResolveFiendTarget(u8 fixedRow, u8 fixedCol)
   if (IsDuelOver() == TRUE)
     return;
 
-  /* Printed remainder omitted by this ruleset.
-   * via TryUnlockUnk4MarkedExtraAttack. */
-  target->unk4 = 2;
+  /* The target's second attack is a per-cell grant (TryUnlockUnk4MarkedExtraAttack reads it, effect_cell_gb.c). */
+  EffectCellGb_GrantExtraAttack(target);
   UpdateDuelGfxExceptField();
   CheckWinConditionExodia(WhoseTurn());
   if (IsDuelOver() != TRUE)

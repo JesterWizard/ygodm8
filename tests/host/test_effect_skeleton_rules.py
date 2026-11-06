@@ -293,7 +293,7 @@ SITES = {
     ],
     "EXTRA_ATTACK": [
         ("src_custom/card_passives/extra_attack_unk4.c",
-         r"attacker->unk4 < 2 && !Effect_ZoneHasRule\(attacker, EFFECT_RULE_EXTRA_ATTACK\)\)"),
+         r"!EffectCellGb_ExtraAttackGranted\(attacker\) && !Effect_ZoneHasRule\(attacker, EFFECT_RULE_EXTRA_ATTACK\)\)"),  # BUG1: the per-cell grant, not unk4
     ],
     "DIRECT_ATTACK": [
         ("src_custom/code_8043EF4_hooks.c",
@@ -439,9 +439,11 @@ class TestCheckSites(unittest.TestCase):
         body = text[text.index("static u8 IsPiercingAttacker"):]
         self.assertLess(body.index("EFFECT_RULE_PIERCING"), body.index("IsListedPiercer(cardId)"))
 
-    def test_extra_attack_guard_keeps_the_unk4_mark(self):
+    def test_extra_attack_guard_reads_the_per_cell_grant_not_unk4(self):
+        # BUG1: a Special Summon sets unk4 = 2, so the guard must not read unk4 (test_bug1_extra_attack.py).
         text = _squash(_read(ROOT / "src_custom" / "card_passives" / "extra_attack_unk4.c"))
-        self.assertIn("attacker->unk4 < 2 && !Effect_ZoneHasRule(attacker, EFFECT_RULE_EXTRA_ATTACK)", text)
+        self.assertIn("!EffectCellGb_ExtraAttackGranted(attacker) && !Effect_ZoneHasRule(attacker, EFFECT_RULE_EXTRA_ATTACK)", text)
+        self.assertNotIn("attacker->unk4 < 2", text)
 
 
 class TestPilots(unittest.TestCase):

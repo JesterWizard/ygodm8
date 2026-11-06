@@ -59,6 +59,26 @@ void EffectCellGb_SetBattled(const struct DuelCard *zone)
   gEffectCellGbMarks[row][col] |= EFFECT_CELL_GB_BATTLED;
 }
 
+void EffectCellGb_GrantExtraAttack(const struct DuelCard *zone)
+{
+  u8 row;
+  u8 col;
+
+  if (zone == NULL || zone->id == CARD_NONE || !GbCellOf(zone, &row, &col))
+    return;
+  gEffectCellGbMarks[row][col] |= EFFECT_CELL_EXTRA_ATTACK;
+}
+
+u8 EffectCellGb_ExtraAttackGranted(const struct DuelCard *zone)
+{
+  u8 row;
+  u8 col;
+
+  if (zone == NULL || zone->id == CARD_NONE || !GbCellOf(zone, &row, &col))
+    return FALSE;
+  return (gEffectCellGbMarks[row][col] & EFFECT_CELL_EXTRA_ATTACK) != 0;
+}
+
 void EffectCellGb_ClearBattled(void)
 {
   u8 row;
@@ -108,7 +128,7 @@ void EffectCellGb_SetMarks(const struct DuelCard *zone, u8 marks)
 
   if (zone == NULL || zone->id == CARD_NONE || !GbCellOf(zone, &row, &col))
     return;
-  gEffectCellGbMarks[row][col] = marks & (EFFECT_CELL_GB_SUMMONED_BY_GB | EFFECT_CELL_GB_BATTLED);
+  gEffectCellGbMarks[row][col] = marks & (EFFECT_CELL_GB_SUMMONED_BY_GB | EFFECT_CELL_GB_BATTLED | EFFECT_CELL_EXTRA_ATTACK);
 }
 
 u8 EffectCellGb_Battled(const struct DuelCard *zone)

@@ -836,3 +836,7 @@
                            sShot_Title_GB2TorYes, NULL, NULL, CARD_NONE)
   MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_GB2TorCtl, DUELIST_TRISTAN_092,
                            sShot_Title_GB2TorCtl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_BUG1PlainSummonYes, DUELIST_TRISTAN_092,
+                           sShot_Title_BUG1PlainSummonYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_BUG1PlainSummonCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_BUG1PlainSummonCtl, NULL, NULL, CARD_NONE)
