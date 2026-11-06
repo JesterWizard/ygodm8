@@ -410,9 +410,6 @@
     case PARALLEL_WORLD_FUSION:
       EffectPARALLEL_WORLD_FUSION();
       return;
-    case POISON_OF_THE_OLD_MAN:
-      EffectPOISON_OF_THE_OLD_MAN();
-      return;
     case POLYMERIZATION:
       EffectPolymerization();
       return;

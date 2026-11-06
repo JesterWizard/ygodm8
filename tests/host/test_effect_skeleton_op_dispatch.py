@@ -4,7 +4,7 @@ EffectScript_RunStep (effect_scripts.c) hands a step to EffectSkeleton_RunStep o
 its op; any other op falls to the legacy switch's default and returns DUEL_ACTION_INVALID. SK_SKIP_DRAW_PHASE was missing from
 that predicate (Fenrir, Time Seal, Reckless Greed never skipped). This test reads the enum in include/effect_scripts.h and the
 predicate's source in effect_skeleton_ops.c, works out which enumerators the predicate accepts (its range and its explicit
-list), and checks that every enumerator except SK_COIN is accepted. SK_COIN is run by the script runner itself.
+list), and checks that every enumerator except SK_COIN and SK_CHOICE is accepted. SK_COIN and SK_CHOICE (INF12) are run by the script runner itself.
 """
 
 from __future__ import annotations
@@ -59,8 +59,10 @@ class SkeletonOpDispatchTests(unittest.TestCase):
         self.ops = OPS_C.read_text(encoding="utf-8")
 
     def test_every_skeleton_op_except_coin_is_accepted(self):
+        # INF12: SK_CHOICE joins SK_COIN as a branch op the runner handles (pin-only: the exception list).
         accepted = accepted_ops(self.header, self.ops)
-        missing = [name for name in enumerators(self.header) if name != "EFFECT_SCRIPT_SK_COIN" and name not in accepted]
+        missing = [name for name in enumerators(self.header)
+                   if name not in ("EFFECT_SCRIPT_SK_COIN", "EFFECT_SCRIPT_SK_CHOICE") and name not in accepted]
         self.assertEqual(missing, [], "ops the runner would refuse (DUEL_ACTION_INVALID): " + ", ".join(missing))
 
     def test_coin_is_not_in_the_predicate_and_the_runner_handles_it(self):

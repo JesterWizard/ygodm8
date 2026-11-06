@@ -3376,6 +3376,12 @@
         "entry": "TRAP_ON_CARD_SENT_TO_GY",
         "note": "INF11: approved text (popup_1, popup_2). A Normal Trap: the SET copy with \"optional\" (the player is asked: Activate effect? Yes/No; the generator allows optional on the SET copy of a sent-to-GY trap). own_gy and cause DESTROYED, event_filter REPTILE (a Reptile you control, face-up or Set, that is destroyed). SK_SPECIAL_SUMMON from the Deck, Level 4 or lower REPTILE, pick (the human chooses from a Deck menu; the AI takes the first match). The trap leaves the field after its run. Differences: the legacy was dead code (never dispatched, so the card did nothing). Proofs: layouts 510 (Yes, No via DOWN, A at the prompt), 511 (AI Reptile control), 512 (tribute control), 516 (non-Reptile control). Legacy trap_effects/snake_whistle.c removed."
       }
+    ],
+    "POISON_OF_THE_OLD_MAN": [
+      {
+        "entry": "ACTIVATE",
+        "note": "INF12 (SK_CHOICE): Activate 1 of these effects: gain 1200 LP, or inflict 800 damage to your opponent. The human picks with the two-option prompt (1st effect / 2nd effect). The AI takes branch 2 (ai_branch 2), as the legacy card did (it always burned 800). The gate passes when either branch can run (both are LP steps, so it always can)."
+      }
     ]
   }
 }

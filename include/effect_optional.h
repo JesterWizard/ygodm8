@@ -27,4 +27,8 @@ u8 EffectOptionalStep_Accepts(const struct EffectRunCtx *run);
 /* PG40: the same answer for the step itself (its prompt text: the Destroy prompt, or the Materials prompt for SK_SPECIAL_SUMMON_MATERIALS). */
 u8 EffectOptionalStep_AcceptsStep(const struct EffectScriptStep *step, const struct EffectRunCtx *run);
 
+/* INF12 (SK_CHOICE): the branch (1 or 2) a choose-one row runs. The human controller picks with the two-option prompt; the
+ * AI, a controller in the AI simulation, or a hidden text takes aiBranch (the row's "ai_branch"). */
+u8 EffectChoice_PickBranch(const struct EffectRunCtx *run, u8 aiBranch);
+
 #endif /* GUARD_EFFECT_OPTIONAL_H */

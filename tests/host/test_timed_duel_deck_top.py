@@ -248,6 +248,8 @@ class TestLayouts(unittest.TestCase):
             "INF10SnakeWhistleTributeCtl", "INF10NobleDefenderYes", "INF10NobleAttackerCtl",
             # INF11 (layout 516): the Reptilianne Viper top for the Snake Whistle non-Reptile control.
             "INF11SnakeWhistleFsCtl",
+            # INF12: the Nobleman and Kuriboh probes (layouts 522 to 524) set a Deck top (Gravekeeper's Spy; the AI's Blue-Eyes Ultimate Dragon).
+            "INF12NobleFaceUpDef", "INF12KuribohSetDef", "INF12NobleAtkPos",
         }
         text = _read(LAYOUTS_C)
         names = []

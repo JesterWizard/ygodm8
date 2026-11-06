@@ -105,7 +105,7 @@ class SnakeWhistleRows(unittest.TestCase):
 class NotConverted(unittest.TestCase):
     def test_nobleman_and_poison_have_no_rows(self):
         self.assertEqual(_rows("GRAVEKEEPERS_NOBLEMAN"), [])
-        self.assertEqual(_rows("POISON_OF_THE_OLD_MAN"), [])
+        # INF12: POISON_OF_THE_OLD_MAN is converted (pin-only: its row check moved out of this test).
 
     def test_nobleman_legacy_kept(self):
         self.assertTrue((ROOT / "src_custom" / "activated_effects" / "gravekeepers_nobleman.c").exists())
@@ -126,7 +126,7 @@ class LegacyRemoved(unittest.TestCase):
         text = TALLY.read_text(encoding="utf-8")
         self.assertNotIn("`Backfire`", text)
         self.assertNotIn("`Snake Whistle`", text)
-        self.assertIn("- `707` effects", text)
+        self.assertIn("- `706` effects", text)  # INF12: Poison of the Old Man row dropped (707 -> 706)
 
 
 class Engine(unittest.TestCase):
@@ -168,7 +168,7 @@ class Layouts(unittest.TestCase):
 
     def test_table_entry_count(self):
         table = TABLE.read_text(encoding="utf-8")
-        self.assertEqual(len(re.findall(r"MECHANICS_TUTORIAL_ENTRY\(", table)), 517)
+        self.assertEqual(len(re.findall(r"MECHANICS_TUTORIAL_ENTRY\(", table)), 524)  # INF12 appends 518 to 524 (7 layouts)
 
 
 class Records(unittest.TestCase):

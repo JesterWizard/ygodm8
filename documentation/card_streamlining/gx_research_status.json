@@ -1196,10 +1196,12 @@
     },
     {
       "cardId": "POISON_OF_THE_OLD_MAN",
-      "status": "BLOCKED",
+      "status": "CONVERTED",
       "verdict": "KEEP",
-      "missing": "CHOOSE_ONE_MODE: 'Activate 1 of these effects' (gain 1200 or inflict 800) needs a choose-one step. Two ACTIVATE entries on one card are refused.",
-      "suggested_text": "Activate 1 of these effects; Gain 1200 LP. Inflict 800 damage to your opponent."
+      "missing": null,
+      "suggested_text": "Activate 1 of these effects; Gain 1200 LP. Inflict 800 damage to your opponent.",
+      "batch": "INF12",
+      "inf12_reason": "CONVERTED (INF12): ACTIVATE SPELL skeleton with SK_CHOICE (first branch: SK_CHANGE_LP SELF +1200; second branch: SK_CHANGE_LP OPP -800; ai_branch 2, as the legacy AI always burned 800). Human two-option prompt \"Choose 1 effect:\" with \"1st effect\" / \"2nd effect\" (generic labels, see the INF12 section of effect-data-system.md). Legacy spell_effects/poison_of_the_old_man.c deleted. Proofs: layouts 518 (1st effect, LP 9200 / 8000), 519 (2nd effect, LP 8000 / 7200), 520 (no activation, 8000 / 8000), 521 (AI turn, your LP 7200)."
     },
     {
       "cardId": "PROPHECY",

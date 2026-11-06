@@ -286,7 +286,12 @@ enum EffectScriptStepOp {
   EFFECT_SCRIPT_SK_SEND_FROM_DECK,
   /* INF5 (Set from the Deck): the controller picks one Spell or Trap of its undrawn Deck that matches the filter and Sets it
    * face-down in an empty backrow zone (effect_skeleton_ops.c SetFromDeck). Appended after SK_SEND_FROM_DECK: never insert it before. */
-  EFFECT_SCRIPT_SK_SET_FROM_DECK
+  EFFECT_SCRIPT_SK_SET_FROM_DECK,
+  /* INF12 (Poison of the Old Man): the controller picks one of two branches. The first branch is a1 + 1 steps after it, the
+   * second branch a0 steps after the first (the steps of the branch not picked are skipped, as SK_COIN). a2 = the branch the
+   * AI takes (1 or 2). The human is asked with the two-option prompt (effect_optional.c, EffectChoice_PickBranch). Only in an
+   * ACTIVATE SPELL entry. Runs in effect_scripts.c; the gate is in effect_skeleton_triggers.c. Appended after SK_SET_FROM_DECK. */
+  EFFECT_SCRIPT_SK_CHOICE
 };
 
 /* card.h enum ordinals remapped by card_enums.h for FISH/REPTILE — use for wipes. */

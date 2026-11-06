@@ -111,7 +111,7 @@ class CostDownRowTests(unittest.TestCase):
     def test_op_is_appended_after_lock_zones(self):
         enum = read_text(EFFECT_SCRIPTS_H)
         # PG37: the enum now ends with SK_SEND_FIELD_CARD_TO_GY (appended after SK_LEVEL_DELTA_HAND_TURN).
-        self.assertRegex(enum, re.compile(r"EFFECT_SCRIPT_SK_LEVEL_DELTA_HAND_TURN,\s*/\*.*?\*/\s*EFFECT_SCRIPT_SK_SEND_FIELD_CARD_TO_GY,\s*/\*.*?\*/\s*EFFECT_SCRIPT_SK_SEND_ALL_TO_GY,\s*/\*.*?\*/\s*EFFECT_SCRIPT_SK_RETURN_TO_EXTRA_DECK,\s*/\*.*?\*/\s*EFFECT_SCRIPT_SK_SPECIAL_SUMMON_MATERIALS,[\s\S]*?EFFECT_SCRIPT_SK_TIMED_WATCH,[\s\S]*?EFFECT_SCRIPT_SK_PAY_OR_DESTROY_SELF,[\s\S]*?EFFECT_SCRIPT_SK_COPY_SPELL_FROM_OPP_GY,\s*/\*[\s\S]*?\*/\s*EFFECT_SCRIPT_SK_RETURN_SELF_TO_DECK,[\s\S]*?EFFECT_SCRIPT_SK_SEND_FROM_DECK,\s*/\*[\s\S]*?\*/\s*EFFECT_SCRIPT_SK_SET_FROM_DECK\s*\n\};", re.S))
+        self.assertRegex(enum, re.compile(r"EFFECT_SCRIPT_SK_LEVEL_DELTA_HAND_TURN,\s*/\*.*?\*/\s*EFFECT_SCRIPT_SK_SEND_FIELD_CARD_TO_GY,\s*/\*.*?\*/\s*EFFECT_SCRIPT_SK_SEND_ALL_TO_GY,\s*/\*.*?\*/\s*EFFECT_SCRIPT_SK_RETURN_TO_EXTRA_DECK,\s*/\*.*?\*/\s*EFFECT_SCRIPT_SK_SPECIAL_SUMMON_MATERIALS,[\s\S]*?EFFECT_SCRIPT_SK_TIMED_WATCH,[\s\S]*?EFFECT_SCRIPT_SK_PAY_OR_DESTROY_SELF,[\s\S]*?EFFECT_SCRIPT_SK_COPY_SPELL_FROM_OPP_GY,\s*/\*[\s\S]*?\*/\s*EFFECT_SCRIPT_SK_RETURN_SELF_TO_DECK,[\s\S]*?EFFECT_SCRIPT_SK_SEND_FROM_DECK,\s*/\*[\s\S]*?\*/\s*EFFECT_SCRIPT_SK_SET_FROM_DECK,[\s\S]*?EFFECT_SCRIPT_SK_CHOICE\s*\n\};", re.S))
 
     def test_op_is_wired_in_the_runtime(self):
         ops = read_text(OPS_C)

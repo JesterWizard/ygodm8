@@ -80,7 +80,7 @@ class Pg44Ops(unittest.TestCase):
     def test_both_ops_are_appended_after_pay_or_destroy_self(self):
         header = _read(SCRIPTS_H)
         self.assertRegex(header, r"EFFECT_SCRIPT_SK_PAY_OR_DESTROY_SELF,[\s\S]*?EFFECT_SCRIPT_SK_REVERT_FIELD,[\s\S]*?"
-                                 r"EFFECT_SCRIPT_SK_COPY_SPELL_FROM_OPP_GY,\s*/\*[\s\S]*?\*/\s*EFFECT_SCRIPT_SK_RETURN_SELF_TO_DECK,[\s\S]*?EFFECT_SCRIPT_SK_SEND_FROM_DECK,\s*/\*[\s\S]*?\*/\s*EFFECT_SCRIPT_SK_SET_FROM_DECK\s*\n\};")
+                                 r"EFFECT_SCRIPT_SK_COPY_SPELL_FROM_OPP_GY,\s*/\*[\s\S]*?\*/\s*EFFECT_SCRIPT_SK_RETURN_SELF_TO_DECK,[\s\S]*?EFFECT_SCRIPT_SK_SEND_FROM_DECK,\s*/\*[\s\S]*?\*/\s*EFFECT_SCRIPT_SK_SET_FROM_DECK,[\s\S]*?EFFECT_SCRIPT_SK_CHOICE\s*\n\};")
 
     def test_both_ops_are_named_in_the_generator(self):
         text = _read(GENERATOR)

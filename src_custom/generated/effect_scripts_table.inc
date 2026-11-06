@@ -4766,6 +4766,15 @@ static const struct EffectScriptStep sREAPER_SCYTHE_DREADSCYTHE_2Steps[] __attri
   { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
 };
 
+static const struct EffectScriptStep sPOISON_OF_THE_OLD_MANSteps[] __attribute__((section(".text"))) = {
+  { EFFECT_SCRIPT_SHOW_TEXT, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_SK_CHOICE, 1, 0, 2, 0, 0 },
+  { EFFECT_SCRIPT_SK_CHANGE_LP, EFFECT_WHO_SELF, 0, 0, 1200, 0 },
+  { EFFECT_SCRIPT_SK_CHANGE_LP, EFFECT_WHO_OPP, 0, 0, -800, 0 },
+  { EFFECT_SCRIPT_SK_DESTROY_SELF, 0, 0, 0, 0, 0 },
+  { EFFECT_SCRIPT_END, 0, 0, 0, 0, 0 },
+};
+
 static const struct EffectScript sEffectScripts[] __attribute__((section(".text"))) = {
   {
     ONE_DAY_OF_PEACE,
@@ -12608,6 +12617,18 @@ static const struct EffectScript sEffectScripts[] __attribute__((section(".text"
     EFFECT_KIND_PERMANENT,
     ARRAY_COUNT(sREAPER_SCYTHE_DREADSCYTHE_2Steps),
     sREAPER_SCYTHE_DREADSCYTHE_2Steps,
+    { EFFECT_META_NONE, 0, 0 },
+    NULL,
+    NULL,
+    0,
+    0,
+    0,
+  },
+  {
+    POISON_OF_THE_OLD_MAN,
+    EFFECT_KIND_SPELL,
+    ARRAY_COUNT(sPOISON_OF_THE_OLD_MANSteps),
+    sPOISON_OF_THE_OLD_MANSteps,
     { EFFECT_META_NONE, 0, 0 },
     NULL,
     NULL,

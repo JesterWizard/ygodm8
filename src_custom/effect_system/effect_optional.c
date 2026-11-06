@@ -120,3 +120,19 @@ u8 EffectOptionalStep_AcceptsStep(const struct EffectScriptStep *step, const str
     return AskOptionalPrompt(sText_OptionalMaterialsPrompt, run);
   return AskOptionalPrompt(sText_OptionalStepPrompt, run);
 }
+
+/* INF12 (SK_CHOICE): the two-option prompt of a choose-one row. The question and the two options are the printed order of the
+ * card's effects (the first option is the first effect in its text). Shown only to the real player with the text on (a
+ * hidden text or the AI simulation takes the AI branch, as the legacy card did). */
+static const u8 sText_ChoicePrompt[] APPEND_RODATA = "Choose 1 effect:#0  1st effect#0  2nd effect";
+
+u8 EffectChoice_PickBranch(const struct EffectRunCtx *run, u8 aiBranch)
+{
+  u8 answer;
+
+  if (run == NULL || gHideEffectText || !Duel_IsRealPlayerDecision(FixedOfRunController(run->controller)))
+    return aiBranch;
+
+  answer = Duel_PromptTwoOption(sText_ChoicePrompt, CARD_NONE, FALSE);
+  return answer == 0 ? 1 : 2;
+}

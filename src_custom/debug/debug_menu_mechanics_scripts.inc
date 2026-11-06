@@ -674,3 +674,12 @@ static const u8 sShot_Title_INF11BackfireSetCtl[] APPEND_RODATA = "INF11 Backfir
 static const u8 sShot_Title_INF11SnakeWhistleFsCtl[] APPEND_RODATA = "INF11 Snake Whistle non-Reptile control (layout 516)";
 static const u8 sShot_Title_INF11BackfireFlip[] APPEND_RODATA = "INF11 Backfire Set flip (layout 517)";
 /* INF11 END */
+/* INF12 BEGIN (layouts 518+) */
+static const u8 sShot_Title_INF12PoisonYes[] APPEND_RODATA = "INF12 Poison of the Old Man, human 1st effect (layout 518)";
+static const u8 sShot_Title_INF12PoisonSecond[] APPEND_RODATA = "INF12 Poison of the Old Man, human 2nd effect (layout 519)";
+static const u8 sShot_Title_INF12PoisonCtl[] APPEND_RODATA = "INF12 Poison of the Old Man no-activation control (layout 520)";
+static const u8 sShot_Title_INF12PoisonAi[] APPEND_RODATA = "INF12 Poison of the Old Man, AI turn (layout 521)";
+static const u8 sShot_Title_INF12NobleFaceUpDef[] APPEND_RODATA = "INF12 Nobleman face-up Defense vs Dragon (layout 522)";
+static const u8 sShot_Title_INF12KuribohSetDef[] APPEND_RODATA = "INF12 Kuriboh face-down Defense vs Dragon (layout 523)";
+static const u8 sShot_Title_INF12NobleAtkPos[] APPEND_RODATA = "INF12 Nobleman Attack Position vs Dragon (layout 524)";
+/* INF12 END */

@@ -105,6 +105,7 @@ OP_ENUM = {
     "SK_ATK_SCALE": "EFFECT_SCRIPT_SK_ATK_SCALE",
     "SK_NEGATE": "EFFECT_SCRIPT_SK_NEGATE",
     "SK_COIN": "EFFECT_SCRIPT_SK_COIN",
+    "SK_CHOICE": "EFFECT_SCRIPT_SK_CHOICE",
     "SK_RETURN_TO_DECK": "EFFECT_SCRIPT_SK_RETURN_TO_DECK",
     "SK_CHANGE_LP_PER_COUNT": "EFFECT_SCRIPT_SK_CHANGE_LP_PER_COUNT",
     "SK_FUSION_SUMMON": "EFFECT_SCRIPT_SK_FUSION_SUMMON",
@@ -484,6 +485,11 @@ SKELETON_SPECS = {
     # tails does the reverse; steps after both run either way. Handled by the script runner (effect_scripts.c) and the target
     # gate (effect_skeleton_triggers.c), not by the skeleton ops. Encoded by _coin_args; checked by _check_coin_branches.
     "SK_COIN": {"keys": {"heads", "tails"}, "required": set(), "filter": False},
+    # INF12 (Poison of the Old Man): a choose-one with two branches. first (1..4, default 1) and second (1..4, default 1) are the
+    # steps of each branch, in order after the choice; ai_branch (1 or 2, required) is the branch the AI takes. The human picks
+    # with a two-option prompt (EffectChoice_PickBranch). Only in an ACTIVATE SPELL entry. Encoded by _choice_args; checked by
+    # _check_coin_branches with the SK_COIN branches.
+    "SK_CHOICE": {"keys": {"first", "second", "ai_branch"}, "required": set(), "filter": False},
     # No arguments. Only in a TRAP_ON_ATTACK trigger entry: it marks the trap as the one that negates the
     # declared attack (see emit_steps and effect_skeleton_ops.c).
     "SK_NEGATE_ATTACK": {"keys": set(), "required": set(), "filter": False},
@@ -2996,24 +3002,65 @@ def _coin_args(step: dict, where: str) -> tuple[str, str, str, str, str]:
     return str(tails), str(heads - 1), "0", "0", "0"
 
 
+CHOICE_FIRST_RANGE = (1, 4)  # SK_CHOICE "first": steps of branch 1
+CHOICE_SECOND_RANGE = (1, 4)  # SK_CHOICE "second": steps of branch 2
+CHOICE_AI_BRANCHES = (1, 2)  # SK_CHOICE "ai_branch": the branch the AI takes
+
+
+def _choice_branch_counts(step: dict, where: str) -> tuple[int, int, int]:
+    """(first, second, ai_branch) of an SK_CHOICE: first and second default to 1; ai_branch is required (1 or 2)."""
+    unknown = set(step) - {"op", "first", "second", "ai_branch"}
+    if unknown:
+        raise SystemExit(f"{where}: unknown keys {sorted(unknown)} (SK_CHOICE takes first, second and ai_branch only)")
+    counts = []
+    for name, default, (lo, hi) in (("first", 1, CHOICE_FIRST_RANGE), ("second", 1, CHOICE_SECOND_RANGE)):
+        val = step.get(name, default)
+        if isinstance(val, bool) or not isinstance(val, int) or not lo <= val <= hi:
+            raise SystemExit(f"{where}: {name} must be an integer {lo}..{hi}, got {val!r}")
+        counts.append(val)
+    ai = step.get("ai_branch")
+    if isinstance(ai, bool) or not isinstance(ai, int) or ai not in CHOICE_AI_BRANCHES:
+        raise SystemExit(f"{where}: SK_CHOICE needs ai_branch 1 or 2 (the branch the AI takes), got {ai!r}")
+    return counts[0], counts[1], ai
+
+
+def _choice_args(step: dict, where: str) -> tuple[str, str, str, str, str]:
+    """SK_CHOICE encoding: a0 = second branch count, a1 = first branch count - 1, a2 = the AI's branch (1 or 2)."""
+    first, second, ai = _choice_branch_counts(step, where)
+    return str(second), str(first - 1), str(ai), "0", "0"
+
+
+# The ops whose two branches follow them in the entry (heads / tails for SK_COIN, first / second for SK_CHOICE).
+BRANCH_OPS = ("SK_COIN", "SK_CHOICE")
+
+
 def _check_coin_branches(steps: list[dict], where: str) -> None:
-    """Each SK_COIN needs heads + tails steps after it, none of them a coin, a SK_DESTROY_SELF or END. The branches
-    are the steps after the coin in order: heads first, then tails. Steps after both branches are not checked here."""
+    """Each SK_COIN (or SK_CHOICE) needs its two branches' steps after it, none of them a coin, a choice, a SK_DESTROY_SELF
+    or END. The branches are the steps after the op in order: the first branch, then the second. Steps after both are not
+    checked here."""
     for idx, st in enumerate(steps):
-        if st.get("op") != "SK_COIN":
+        op = st.get("op")
+        if op not in BRANCH_OPS:
             continue
-        heads, tails = _coin_branch_counts(st, where)
+        if op == "SK_COIN":
+            heads, tails = _coin_branch_counts(st, where)
+            needs = f"needs {heads + tails} step(s) after it (heads {heads}, tails {tails})"
+            names = ("heads", "tails")
+        else:
+            heads, tails, _ = _choice_branch_counts(st, where)
+            needs = f"needs {heads + tails} step(s) after it (first {heads}, second {tails})"
+            names = ("first", "second")
         branch = steps[idx + 1: idx + 1 + heads + tails]
         if len(branch) < heads + tails:
-            raise SystemExit(f"{where}: SK_COIN needs {heads + tails} step(s) after it (heads {heads}, tails {tails}); "
-                             f"the entry has {len(steps) - idx - 1} after the coin")
+            raise SystemExit(f"{where}: {op} {needs}; the entry has {len(steps) - idx - 1} after it")
+        where_in = f"a {names[0]} or {names[1]} branch" if op == "SK_CHOICE" else "a heads or tails branch"
         for b in branch:
-            if b.get("op") == "SK_COIN":
-                raise SystemExit(f"{where}: SK_COIN cannot be inside a heads or tails branch")
+            if b.get("op") in BRANCH_OPS:
+                raise SystemExit(f"{where}: {b.get('op')} cannot be inside {where_in}")
             if b.get("op") == "SK_DESTROY_SELF":
-                raise SystemExit(f"{where}: SK_DESTROY_SELF cannot be inside a heads or tails branch (it ends the entry)")
+                raise SystemExit(f"{where}: SK_DESTROY_SELF cannot be inside {where_in} (it ends the entry)")
             if b.get("op") == "END":
-                raise SystemExit(f"{where}: END cannot be inside a heads or tails branch")
+                raise SystemExit(f"{where}: END cannot be inside {where_in}")
 
 
 SKIP_DRAW_COUNT_MAX = 3
@@ -3720,6 +3767,8 @@ def _skeleton_args(step: dict, card_id: str, filters: FilterTable,
         return _pg20_args(step, card_id, filters)
     if op == "SK_COIN":
         return _coin_args(step, f"scripts ({card_id}) {op}")
+    if op == "SK_CHOICE":
+        return _choice_args(step, f"scripts ({card_id}) {op}")
     if op == "SK_SKIP_DRAW_PHASE":
         return _skip_draw_args(step, card_id, trigger)
     if op == "SK_SET_LP":
@@ -4743,6 +4792,8 @@ def _expand_trigger_entry(s: dict, where: str) -> dict:
         raise SystemExit(f"{where}: END is appended by the generator; remove it")
     if "SK_NEGATE_ATTACK" in ops and trigger != "TRAP_ON_ATTACK":
         raise SystemExit(f"{where}: SK_NEGATE_ATTACK is only valid in a TRAP_ON_ATTACK entry")
+    if "SK_CHOICE" in ops and not (trigger == "ACTIVATE" and kind == "SPELL"):
+        raise SystemExit(f"{where}: SK_CHOICE is only valid in an ACTIVATE SPELL entry")
     if "SK_WIN_COUNTDOWN" in ops and not (trigger == "ACTIVATE" and kind == "SPELL"):
         raise SystemExit(f"{where}: SK_WIN_COUNTDOWN is only valid in an ACTIVATE SPELL entry")
     for pg20_op in sorted(PG20_ACTIVATE_OPS.intersection(ops)):
@@ -7745,6 +7796,8 @@ def check_skeleton_sample() -> int:
         text += render_scripts_table([b3_entry], "in-memory B3 render sample")
     for inf5_entry, _ in INF5_RENDER_SAMPLES:
         text += render_scripts_table([inf5_entry], "in-memory INF5 render sample")
+    for choice_entry, _ in CHOICE_SAMPLES:
+        text += render_scripts_table([choice_entry], "in-memory SK_CHOICE render sample")
     missing = [c for c in OP_ENUM.values() if c.startswith("EFFECT_SCRIPT_SK_")
                and c not in text]
     if missing:
@@ -8050,8 +8103,60 @@ COIN_TAILS_REJECTS = [
 ]
 
 
+# INF12 SK_CHOICE (Poison of the Old Man): valid shapes and their rows (a0 = second, a1 = first - 1, a2 = ai_branch), and the
+# rejected shapes with their message fragments.
+CHOICE_SAMPLES = [
+    ({"cardId": "POISON_OF_THE_OLD_MAN", "kind": "SPELL", "trigger": "ACTIVATE",
+      "steps": [{"op": "SK_CHOICE", "ai_branch": 2}, {"op": "SK_CHANGE_LP", "who": "SELF", "amount": 1200},
+                {"op": "SK_CHANGE_LP", "who": "OPP", "amount": -800}]},
+     "{ EFFECT_SCRIPT_SK_CHOICE, 1, 0, 2, 0, 0 }"),
+    ({"cardId": "POISON_OF_THE_OLD_MAN", "kind": "SPELL", "trigger": "ACTIVATE",
+      "steps": [{"op": "SK_CHOICE", "first": 2, "second": 1, "ai_branch": 1}, {"op": "SK_DRAW", "who": "SELF", "count": 1},
+                {"op": "SK_DRAW", "who": "SELF", "count": 1}, {"op": "SK_DRAW", "who": "OPP", "count": 1}]},
+     "{ EFFECT_SCRIPT_SK_CHOICE, 1, 1, 1, 0, 0 }"),
+]
+CHOICE_REJECTS = [
+    ({"cardId": "POISON_OF_THE_OLD_MAN", "kind": "SPELL", "trigger": "ACTIVATE",
+      "steps": [{"op": "SK_CHOICE", "ai_branch": 1}, {"op": "SK_CHANGE_LP", "who": "SELF", "amount": 1200}]},
+     "SK_CHOICE needs 2 step(s) after it"),
+    ({"cardId": "POISON_OF_THE_OLD_MAN", "kind": "SPELL", "trigger": "ACTIVATE",
+      "steps": [{"op": "SK_CHOICE", "ai_branch": 3}, {"op": "SK_CHANGE_LP", "who": "SELF", "amount": 1200},
+                {"op": "SK_CHANGE_LP", "who": "OPP", "amount": -800}]},
+     "SK_CHOICE needs ai_branch 1 or 2"),
+    ({"cardId": "POISON_OF_THE_OLD_MAN", "kind": "SPELL", "trigger": "ACTIVATE",
+      "steps": [{"op": "SK_CHOICE", "ai_branch": 1, "who": "SELF"}, {"op": "SK_CHANGE_LP", "who": "SELF", "amount": 1200},
+                {"op": "SK_CHANGE_LP", "who": "OPP", "amount": -800}]},
+     "SK_CHOICE takes first, second and ai_branch only"),
+    ({"cardId": "POISON_OF_THE_OLD_MAN", "kind": "SPELL", "trigger": "ACTIVATE",
+      "steps": [{"op": "SK_CHOICE", "ai_branch": 1}, {"op": "SK_CHOICE", "ai_branch": 1},
+                {"op": "SK_CHANGE_LP", "who": "OPP", "amount": -800}]},
+     "SK_CHOICE cannot be inside a first or second branch"),
+    ({"cardId": "POISON_OF_THE_OLD_MAN", "kind": "SPELL", "trigger": "ACTIVATE",
+      "steps": [{"op": "SK_CHOICE", "ai_branch": 1}, {"op": "SK_DESTROY_SELF"},
+                {"op": "SK_CHANGE_LP", "who": "OPP", "amount": -800}]},
+     "SK_DESTROY_SELF cannot be inside a first or second branch"),
+    ({"cardId": "POISON_OF_THE_OLD_MAN", "kind": "TRAP", "trigger": "ACTIVATE",
+      "steps": [{"op": "SK_CHOICE", "ai_branch": 1}, {"op": "SK_CHANGE_LP", "who": "SELF", "amount": 1200},
+                {"op": "SK_CHANGE_LP", "who": "OPP", "amount": -800}]},
+     "SK_CHOICE is only valid in an ACTIVATE SPELL entry"),
+]
+
+
 def check_coin_branches() -> None:
     """SK_COIN heads / tails: each valid shape renders its encoded row; each rejected shape raises with its fragment."""
+    for entry, row in CHOICE_SAMPLES:
+        text = render_scripts_table([entry], "in-memory choice sample")
+        if row not in text:
+            raise SystemExit(f"choice sample {entry['steps'][0]}: row {row} not rendered")
+    for entry, fragment in CHOICE_REJECTS:
+        try:
+            render_scripts_table([entry], "in-memory choice rejection")
+        except SystemExit as exc:
+            if fragment not in str(exc):
+                raise SystemExit(f"SK_CHOICE {entry['steps']}: message {exc} lacks {fragment!r}")
+            continue
+        raise SystemExit(f"SK_CHOICE {entry['steps']} was accepted; it must be rejected")
+    print(f"SK_CHOICE branches ok ({len(CHOICE_SAMPLES)} shapes, {len(CHOICE_REJECTS)} rejections)")
     for entry, row in COIN_TAILS_SAMPLES:
         text = render_scripts_table([entry], "in-memory coin sample")
         if row not in text:

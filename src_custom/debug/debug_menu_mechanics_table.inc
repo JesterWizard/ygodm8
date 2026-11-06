@@ -1123,3 +1123,19 @@
   MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF11BackfireFlip, DUELIST_TRISTAN_092,
                            sShot_Title_INF11BackfireFlip, NULL, NULL, CARD_NONE)
 /* INF11 END */
+/* INF12 BEGIN (layouts 518+) */
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF12PoisonYes, DUELIST_TRISTAN_092,
+                           sShot_Title_INF12PoisonYes, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF12PoisonSecond, DUELIST_TRISTAN_092,
+                           sShot_Title_INF12PoisonSecond, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF12PoisonCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_INF12PoisonCtl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF12PoisonAi, DUELIST_TRISTAN_092,
+                           sShot_Title_INF12PoisonAi, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF12NobleFaceUpDef, DUELIST_TRISTAN_092,
+                           sShot_Title_INF12NobleFaceUpDef, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF12KuribohSetDef, DUELIST_TRISTAN_092,
+                           sShot_Title_INF12KuribohSetDef, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF12NobleAtkPos, DUELIST_TRISTAN_092,
+                           sShot_Title_INF12NobleAtkPos, NULL, NULL, CARD_NONE)
+/* INF12 END */

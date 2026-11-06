@@ -1995,7 +1995,8 @@
     {"cardId": "SUBSTITOAD", "trigger": "IGNITION", "steps": [{"op": "SK_TRIBUTE", "count": 1, "pick": true, "filter": {"card_kind": "MONSTER"}}, {"op": "SK_SPECIAL_SUMMON", "from": "DECK", "count": 1, "filter": {"card_kind": "MONSTER", "card_id": "TREEBORN_FROG"}}]},
     {"cardId": "SUBSTITOAD", "trigger": "RULE", "rules": ["CANNOT_BE_DESTROYED_BY_BATTLE"], "grant": {"who": "SELF", "filter": {"card_kind": "MONSTER", "card_id": "TREEBORN_FROG"}}},
     {"cardId": "REAPER_SCYTHE_DREADSCYTHE", "kind": "SPELL", "trigger": "ACTIVATE", "stays_on_field": true, "steps": [{"op": "SK_EQUIP", "filter": {"card_kind": "MONSTER", "card_id": "GUARDIAN_DREADSCYTHE"}, "stat_row": true}]},
-    {"cardId": "REAPER_SCYTHE_DREADSCYTHE", "kind": "SPELL", "trigger": "PERMANENT", "steps": [{"op": "SK_STAT_DELTA", "stat": "ATK", "amount": 500, "mode": "SCAN", "equipped": true, "per": {"who": "BOTH", "zone": "GRAVEYARD", "filter": {"card_kind": "MONSTER"}}}]}
+    {"cardId": "REAPER_SCYTHE_DREADSCYTHE", "kind": "SPELL", "trigger": "PERMANENT", "steps": [{"op": "SK_STAT_DELTA", "stat": "ATK", "amount": 500, "mode": "SCAN", "equipped": true, "per": {"who": "BOTH", "zone": "GRAVEYARD", "filter": {"card_kind": "MONSTER"}}}]},
+    {"cardId": "POISON_OF_THE_OLD_MAN", "kind": "SPELL", "trigger": "ACTIVATE", "steps": [{"op": "SK_CHOICE", "first": 1, "second": 1, "ai_branch": 2}, {"op": "SK_CHANGE_LP", "who": "SELF", "amount": 1200}, {"op": "SK_CHANGE_LP", "who": "OPP", "amount": -800}]}
   ],
   "effects": [
     {"cardId": "CARD_NONE", "kind": "SPELL", "type": "CONTINUOUS", "code": "ON_DAMAGE_CALC",

@@ -1318,8 +1318,9 @@ u8 EffectCond_SkeletonGate(struct EffectCtx *ctx)
 
     if (script->steps[i].op == EFFECT_SCRIPT_END)
       break;
-    if (script->steps[i].op == EFFECT_SCRIPT_SK_COIN) {
-      /* a1 + 1 heads steps, then a0 tails steps (the runner's encoding). The generator checks they exist. */
+    if (script->steps[i].op == EFFECT_SCRIPT_SK_COIN || script->steps[i].op == EFFECT_SCRIPT_SK_CHOICE) {
+      /* a1 + 1 heads steps, then a0 tails steps (the runner's encoding). The generator checks they exist. An SK_CHOICE
+       * (INF12) has the same two branches: its first branch is the heads one. The gate passes when either can. */
       heads = (u8)(script->steps[i].a1 + 1);
       tails = script->steps[i].a0;
       headsOk = CoinBranchHasTargets(script, &run, (u8)(i + 1), heads, monsterZoneFreed, &headsFreed);

@@ -383,6 +383,22 @@ u8 EffectScript_RunAsCancellable(const struct EffectScript *script, const struct
       }
       continue;
     }
+    if (script->steps[i].op == EFFECT_SCRIPT_SK_CHOICE) {
+      /* INF12: the controller picks branch 1 (a1 + 1 steps after it) or branch 2 (a0 steps after branch 1). The branch not
+       * picked is skipped. a2 is the AI's branch. The generator checks the steps exist and hold no choice, coin or END. */
+      u8 first = (u8)(script->steps[i].a1 + 1);
+      u8 second = script->steps[i].a0;
+      u8 branch = EffectChoice_PickBranch(run, script->steps[i].a2);
+
+      if (branch == 1) {
+        skipFrom = (u8)(i + 1 + first);
+        skipTo = (u8)(skipFrom + second);
+      } else {
+        skipFrom = (u8)(i + 1);
+        skipTo = (u8)(i + 1 + first);
+      }
+      continue;
+    }
     if (i >= skipFrom && i < skipTo) {
       priorOk = FALSE;
       continue;

@@ -136,7 +136,6 @@ extern void EffectONE_DAY_OF_PEACE(void);
 extern void EffectOVERFLOWING_TREASURE(void);
 extern void EffectOVER_DESTINY(void);
 extern void EffectPARALLEL_WORLD_FUSION(void);
-extern void EffectPOISON_OF_THE_OLD_MAN(void);
 extern void EffectPolymerization(void);
 extern void EffectPOT_OF_EXTRAVAGANCE(void);
 extern void EffectPowerBond(void);

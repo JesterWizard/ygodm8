@@ -614,3 +614,12 @@ extern const struct TimedDuelLayout sScreenshotLayout_INF11BackfireSetCtl;
 extern const struct TimedDuelLayout sScreenshotLayout_INF11SnakeWhistleFsCtl;
 extern const struct TimedDuelLayout sScreenshotLayout_INF11BackfireFlip;
 /* INF11 END */
+/* INF12 BEGIN (layouts 518+) */
+extern const struct TimedDuelLayout sScreenshotLayout_INF12PoisonYes;
+extern const struct TimedDuelLayout sScreenshotLayout_INF12PoisonSecond;
+extern const struct TimedDuelLayout sScreenshotLayout_INF12PoisonCtl;
+extern const struct TimedDuelLayout sScreenshotLayout_INF12PoisonAi;
+extern const struct TimedDuelLayout sScreenshotLayout_INF12NobleFaceUpDef;
+extern const struct TimedDuelLayout sScreenshotLayout_INF12KuribohSetDef;
+extern const struct TimedDuelLayout sScreenshotLayout_INF12NobleAtkPos;
+/* INF12 END */

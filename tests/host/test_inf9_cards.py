@@ -121,7 +121,7 @@ class LegacyRemoved(unittest.TestCase):
         for name in ("`Atlantean Attack Squad`", "`Morphtronic Bind`", "`Elemental HERO Captain Gold`",
                      "`Cybernetic Magician`", "`Moray Of Greed`"):
             self.assertNotIn(name, text)
-        self.assertIn("- `707` effects", text)
+        self.assertIn("- `706` effects", text)  # INF12: Poison of the Old Man row dropped (707 -> 706)
 
 
 class BlockA(unittest.TestCase):

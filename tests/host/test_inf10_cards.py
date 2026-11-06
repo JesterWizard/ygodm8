@@ -89,7 +89,8 @@ class SearchPickEngine(unittest.TestCase):
 class DeferredBlocks(unittest.TestCase):
     def test_backfire_snake_whistle_nobleman_have_no_rows(self):
         # INF11: BACKFIRE and SNAKE_WHISTLE are converted (rows exist; see test_inf11_cards.py). Pin-only update.
-        for card in ("GRAVEKEEPERS_NOBLEMAN", "POISON_OF_THE_OLD_MAN"):
+        # INF12: POISON_OF_THE_OLD_MAN is converted now (pin-only: removed from this list).
+        for card in ("GRAVEKEEPERS_NOBLEMAN",):
             self.assertEqual(_rows(card), [], card)
 
     def test_deferred_legacy_present(self):
@@ -131,7 +132,7 @@ class Layouts(unittest.TestCase):
     def test_table_has_502_plus_entries(self):
         table = TABLE.read_text(encoding="utf-8")
         entries = len(re.findall(r"MECHANICS_TUTORIAL_ENTRY\(", table))
-        self.assertEqual(entries, 502 + len(INF10_LAYOUTS) + 3)  # INF11 appends 515 to 517 (3 layouts)
+        self.assertEqual(entries, 502 + len(INF10_LAYOUTS) + 10)  # INF11 appends 515 to 517 (3 layouts); INF12 appends 518 to 524 (7 layouts)
 
 
 class Tally(unittest.TestCase):
