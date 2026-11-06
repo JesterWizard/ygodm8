@@ -1199,3 +1199,33 @@
   MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF14EmergencyCallFullHand, DUELIST_TRISTAN_092,
                            sShot_Title_INF14EmergencyCallFullHand, NULL, NULL, CARD_NONE)
 /* INF14 END */
+/* INF16 BEGIN (layouts 553+) */
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF16PFLowBlocked, DUELIST_TRISTAN_092,
+                           sShot_Title_INF16PFLowBlocked, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF16SCLowCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_INF16SCLowCtl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF16PFHighAllowed, DUELIST_TRISTAN_092,
+                           sShot_Title_INF16PFHighAllowed, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF16PFMixedGY, DUELIST_TRISTAN_092,
+                           sShot_Title_INF16PFMixedGY, NULL, NULL, CARD_NONE)
+/* INF16 END */
+/* INF16 SHAMANISM (layouts 557+) BEGIN */
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF16ShamanCount2, DUELIST_TRISTAN_092,
+                           sShot_Title_INF16ShamanCount2, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF16ShamanFewer, DUELIST_TRISTAN_092,
+                           sShot_Title_INF16ShamanFewer, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF16ShamanNoCandidate, DUELIST_TRISTAN_092,
+                           sShot_Title_INF16ShamanNoCandidate, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF16ShamanNoTargetCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_INF16ShamanNoTargetCtl, NULL, NULL, CARD_NONE)
+/* INF16 SHAMANISM (layouts 557+) END */
+/* INF16 SNIPER (layouts 565+) BEGIN */
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF16SniperSoulTakerBlocked, DUELIST_TRISTAN_092,
+                           sShot_Title_INF16SniperSoulTakerBlocked, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF16SoulTakerKuribohCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_INF16SoulTakerKuribohCtl, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF16SniperStandbyBurn, DUELIST_TRISTAN_092,
+                           sShot_Title_INF16SniperStandbyBurn, NULL, NULL, CARD_NONE)
+  MECHANICS_TUTORIAL_ENTRY(sScreenshotLayout_INF16SniperAttackCtl, DUELIST_TRISTAN_092,
+                           sShot_Title_INF16SniperAttackCtl, NULL, NULL, CARD_NONE)
+/* INF16 SNIPER (layouts 565+) END */

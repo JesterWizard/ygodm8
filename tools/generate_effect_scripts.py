@@ -359,6 +359,8 @@ COUNT_ALL = "EFFECT_COUNT_ALL"
 # SK_DRAW "count": "PRIOR" (PG13 Reload): the cards the latest card-acting step moved (EffectPriorCount.count).
 DRAW_PRIOR_COUNT = "PRIOR"
 DRAW_PRIOR_C = "EFFECT_COUNT_PRIOR"
+# INF16 (Amazoness Shamanism): SK_SPECIAL_SUMMON "count": "PRIOR" summons up to the number the latest card-acting step moved.
+PRIOR_COUNT_OPS = ("SK_DRAW", "SK_SPECIAL_SUMMON")
 FILTER_KEYS = frozenset({
     "card_kind", "type", "types", "attribute", "level_min", "level_max", "atk_min", "atk_max", "atk_final_max",
     "def_min", "def_max", "card_id", "name_contains", "face_up_only", "exclude_self", "atk_max_lp",
@@ -1132,7 +1134,9 @@ ZONE_RULE_NAMES = ("PIERCING", "CANNOT_ATTACK", "EXTRA_ATTACK", "DIRECT_ATTACK",
                    "CANNOT_BE_DESTROYED_BY_BATTLE", "CANNOT_CHANGE_POSITION",
                    "UNTARGETABLE_BY_SPELLS", "NO_TRAPS_ON_YOUR_TURN",
                    "ATTACK_ONLY_IF_ALONE", "EXTRA_ATTACK_MONSTERS_ONLY",
-                   "CANNOT_BE_ATTACKED", "MUST_BE_ATTACKED", "IMMUNE_TO_SPELLS", "IMMUNE_TO_OPP_SPELLS")
+                   "CANNOT_BE_ATTACKED", "MUST_BE_ATTACKED", "IMMUNE_TO_SPELLS", "IMMUNE_TO_OPP_SPELLS",
+                   # INF16 (Evil HERO Infernal Sniper): a zone flag, read by Duel_DestroyZone while a Spell resolves (effect.h bit 41).
+                   "CANNOT_BE_DESTROYED_BY_SPELLS")
 # PG12 self-only zone flags: read by battle code on the monster's own zone. They take no grant or bind (the value is per card).
 # PG33 Cat's Ear Tribe: self only too (no grant, no bind); the battle reads it in effect_opp_battler_atk.c.
 SELF_ONLY_RULE_NAMES = ("BATTLE_IMMUNE_VS_ATK_MIN", "DOUBLE_DIRECT_BATTLE_DAMAGE", "BATTLE_DAMAGE_AS_EFFECT",
@@ -1160,7 +1164,9 @@ GLOBAL_RULE_NAMES = ("NO_TRAPS", "NO_SPELLS", "NO_ATTACK_ON_SUMMON_TURN", "OPP_N
                      # PG43 (Imperial Order): every Spell's effect is negated while a face-up card with this flag stands.
                      "NEGATE_SPELL_EFFECTS",
                      # PG44 (Pandemonium, a Field Spell): no LP is paid in a Standby Phase for an Archfiend monster (both sides).
-                     "NO_ARCHFIEND_UPKEEP")
+                     "NO_ARCHFIEND_UPKEEP",
+                     # INF16 (Power Filter): no monster at or below the param's ATK can be Special Summoned (both players).
+                     "SS_BLOCK_ATK_MAX")
 RULE_FLAG_NAMES = ZONE_RULE_NAMES + GLOBAL_RULE_NAMES
 RULE_ENUM = {name: f"EFFECT_RULE_{name}" for name in RULE_FLAG_NAMES}
 # The flags a "grant" row (a Spell or Trap that gives rules to matching monsters) may carry.
@@ -1173,7 +1179,7 @@ RULE_ENTRY_KEYS = frozenset({"cardId", "trigger", "rules", "grant", "while", "pa
 # "int" = a plain number 1..65535 (an ATK); "TYPE" / "ATTRIBUTE" = a short name (FAIRY, WIND) mapped to the TYPE_* /
 # ATTRIBUTE_* constant in include/constants/card_enums.h. The row emits the C constant (or the number) in its param column.
 PARAM_RULE_KINDS = {"BATTLE_IMMUNE_VS_ATK_MIN": "int", "BATTLE_DAMAGE_ZERO_FOR_TYPE": "TYPE",
-                    "SS_ONLY_ATTRIBUTE": "ATTRIBUTE", "ATTACK_COST_LP": "int", "ATTACK_COST_MILL_OPP": "int",
+                    "SS_ONLY_ATTRIBUTE": "ATTRIBUTE", "SS_BLOCK_ATK_MAX": "int", "ATTACK_COST_LP": "int", "ATTACK_COST_MILL_OPP": "int",
                     "HAND_PLAY_COST_LP": "int"}
 PARAM_NAMES = {"TYPE": {"FAIRY": "TYPE_FAIRY"}, "ATTRIBUTE": {"WIND": "ATTRIBUTE_WIND"}}
 GRANT_KEYS = frozenset({"who", "filter"})
@@ -3985,8 +3991,11 @@ def _skeleton_args(step: dict, card_id: str, filters: FilterTable,
         if op == "SK_RETURN_TO_DECK" and step["count"] == "ALL":
             raise SystemExit(f"{where}: count ALL is not valid for SK_RETURN_TO_DECK; use \"all\": true")
         if step["count"] == DRAW_PRIOR_COUNT:
-            if op != "SK_DRAW":
-                raise SystemExit(f"{where}: count {DRAW_PRIOR_COUNT} is only for SK_DRAW")
+            if op not in PRIOR_COUNT_OPS:
+                raise SystemExit(f"{where}: count {DRAW_PRIOR_COUNT} is only for SK_DRAW and SK_SPECIAL_SUMMON")
+            if op == "SK_SPECIAL_SUMMON" and (step.get("pick") or step.get("who") == "BOTH"):
+                # INF16: the PRIOR summon is automatic and for one side (the count is the latest card-acting step's moved count).
+                raise SystemExit(f"{where}: count {DRAW_PRIOR_COUNT} on SK_SPECIAL_SUMMON takes no pick and no who BOTH")
             a2 = DRAW_PRIOR_C
         elif op == "SK_DISCARD" and step["count"] == DISCARD_EVENT_COUNT:
             _discard_event_check(step, trigger, where)
@@ -4520,9 +4529,9 @@ def _check_prior_count_position(steps: list, where: str) -> None:
         raise SystemExit(f"{where}: amount PER_PRIOR_COUNT is not allowed on the first step; put a card-acting step "
                          f"(destroy, banish, discard, return or send) before it")
     for i, st in enumerate(steps):
-        if isinstance(st, dict) and st.get("op") == "SK_DRAW" and st.get("count") == DRAW_PRIOR_COUNT:
+        if isinstance(st, dict) and st.get("op") in PRIOR_COUNT_OPS and st.get("count") == DRAW_PRIOR_COUNT:
             if not any(isinstance(p, dict) and p.get("op") in CARD_ACTING_STEP_OPS for p in steps[:i]):
-                raise SystemExit(f"{where}: SK_DRAW count PRIOR needs a card-acting step before it (destroy, banish, "
+                raise SystemExit(f"{where}: {st['op']} count PRIOR needs a card-acting step before it (destroy, banish, "
                                  f"discard, return, tribute or send)")
 
 

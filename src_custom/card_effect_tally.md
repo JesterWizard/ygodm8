@@ -4,7 +4,7 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 
 ## Total
 
-- `700` effects
+- `697` effects
 
 ## Tally
 
@@ -290,7 +290,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Evil Hero Infernal Gainer` | `src_custom/activated_effects/evil_hero_infernal_gainer.c` |
 | `permanent_effects` | `Evil Hero Infernal Prodigy` | `src_custom/permanent_effects/evil_hero_infernal_prodigy.c` |
 | `activated_effects` | `Evil Hero Infernal Rider` | `src_custom/activated_effects/evil_hero_infernal_rider.c` |
-| `permanent_effects` | `Evil Hero Infernal Sniper` | `src_custom/permanent_effects/evil_hero_infernal_sniper.c` |
 | `permanent_effects` | `Evil Hero Inferno Wing` | `src_custom/permanent_effects/evil_hero_inferno_wing.c` |
 | `permanent_effects` | `Evil Hero Inferno Wing Backfire` | `src_custom/permanent_effects/evil_hero_inferno_wing_backfire.c` |
 | `activated_effects` | `Evil Hero Malicious Bane` | `src_custom/activated_effects/evil_hero_malicious_bane.c` |
@@ -584,7 +583,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `activated_effects` | `Morphtronic Vacuumen` | `src_custom/activated_effects/morphtronic_vacuumen.c` |
 | `activated_effects` | `Morphtronic Videon` | `src_custom/activated_effects/morphtronic_videon.c` |
 | `activated_effects` | `Naturia Beast` | `src_custom/activated_effects/naturia_beast.c` |
-| `spell_effects` | `Power Filter` | `src_custom/spell_effects/power_filter.c` |
 | `spell_effects` | `Pseudo Space` | `src_custom/spell_effects/pseudo_space.c` |
 | `activated_effects` | `Rainbow Dark Dragon` | `src_custom/activated_effects/rainbow_dark_dragon.c` |
 | `activated_effects` | `Road Synchron` | `src_custom/activated_effects/road_synchron.c` |
@@ -617,7 +615,6 @@ Running count of card-specific effects added in `src_custom` for existing cards.
 | `trap_effects` | `Amazoness Hall` | `src_custom/trap_effects/amazoness_hall.c` |
 | `trap_effects` | `Amazoness Hot Spring` | `src_custom/trap_effects/amazoness_hot_spring.c` |
 | `trap_effects` | `Amazoness Onslaught` | `src_custom/trap_effects/amazoness_onslaught.c` |
-| `trap_effects` | `Amazoness Shamanism` | `src_custom/trap_effects/amazoness_shamanism.c` |
 | `spell_effects` | `Amazoness Village` | `src_custom/spell_effects/amazoness_village.c` |
 | `spell_effects` | `Ante` | `src_custom/spell_effects/ante.c` |
 | `trap_effects` | `Amazoness Willpower` | `src_custom/trap_effects/amazoness_willpower.c` |

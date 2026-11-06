@@ -74,7 +74,9 @@ class SkillDrainOnSkeletonRows(unittest.TestCase):
 
     def test_no_new_rule_flags(self):
         text = _read(ROOT / "include" / "effect_skeleton.h") + _read(ROOT / "include" / "effect.h")
-        self.assertNotIn("(u64)1 << 40", text)
+        # INF16: bit 40 is SS_BLOCK_ATK_MAX (Power Filter). The INF4 claim is that no other flag takes it.
+        self.assertEqual(text.count("(u64)1 << 40"), 1)
+        self.assertIn("#define EFFECT_RULE_SS_BLOCK_ATK_MAX ((u64)1 << 40)", text)
 
 
 class FiveConversions(unittest.TestCase):

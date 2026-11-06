@@ -407,9 +407,6 @@
     case POWER_BOND:
       EffectPowerBond();
       return;
-    case POWER_FILTER:
-      EffectPOWER_FILTER();
-      return;
     case PSEUDO_SPACE:
       EffectPSEUDO_SPACE();
       return;

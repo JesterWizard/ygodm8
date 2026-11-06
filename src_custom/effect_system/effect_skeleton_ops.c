@@ -1360,8 +1360,15 @@ static enum DuelActionResult SpecialSummonFrom(const struct EffectScriptStep *st
       return DUEL_ACTION_DUEL_OVER;
     return result;
   }
-  if (!CountLimit(step->a2, &limit))
+  if (step->a2 == EFFECT_COUNT_PRIOR) {
+    /* INF16 (Amazoness Shamanism): "up to the number destroyed by this effect". The count is the cards the run's latest
+     * card-acting step moved (EffectPriorCount.count); none moved is NO_TARGET, as SK_DRAW PRIOR. */
+    limit = (run->prior != NULL) ? run->prior->count : 0;
+    if (limit == 0)
+      return DUEL_ACTION_NO_TARGET;
+  } else if (!CountLimit(step->a2, &limit)) {
     return DUEL_ACTION_INVALID;
+  }
   summonTurn = WhoDuelistAt(step->a0, 0, controller);
   fromTurn = WhoDuelistAt(SummonFromWhoOf(step), 0, controller);
   fixedDuelist = FixedOf(fromTurn);
@@ -5637,6 +5644,12 @@ u8 EffectSkeleton_StepHasTargetAfterHand(const struct EffectScriptStep *step, co
           && FirstEmptyZoneInRow(gTurnZones[MonsterRowOf(controller)]) < 0)
         return FALSE;
       return EffectSkeleton_SummonBanishedOrExtraHasTarget(&plain, run);
+    }
+    if (plain.a2 == EFFECT_COUNT_PRIOR) {
+      /* INF16 (Amazoness Shamanism): the count is the cards the earlier card-acting step moves, known only in the run. That step's
+       * own gate held (the generator requires it before this step), so the step passes here; the run then summons what it can
+       * (NO_TARGET when none). A gate that waited for a candidate would refuse the Trap that destroys with an empty Graveyard. */
+      return TRUE;
     }
     if (!SummonWhoOk(&plain))
       return FALSE;

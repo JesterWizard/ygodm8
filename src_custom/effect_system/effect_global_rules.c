@@ -233,6 +233,51 @@ u8 Effect_SpecialSummonBlockedByAttribute(u16 cardId)
   return blocked;
 }
 
+/* INF16: the largest param over the face-up sources (zones of both sides, then the active Field Spell). */
+u16 Effect_GlobalRuleMaxParam(u64 rule)
+{
+  u16 cardId = ActiveFieldSpellRuleCard();
+  u16 best = RowParamMax(OPPONENT_BACKROW, rule);
+  u16 param;
+
+  param = RowParamMax(OPPONENT_MONSTER_ROW, rule);
+  if (param > best)
+    best = param;
+  param = RowParamMax(PLAYER_MONSTER_ROW, rule);
+  if (param > best)
+    best = param;
+  param = RowParamMax(PLAYER_BACKROW, rule);
+  if (param > best)
+    best = param;
+  if (FieldSpellGivesGlobalRule(rule)) {
+    param = Effect_CardRuleParam(cardId);
+    if (param > best)
+      best = param;
+  }
+  return best;
+}
+
+/* INF16 (Power Filter): a monster whose printed ATK is at or below the largest source param cannot be Special Summoned,
+ * by either player. An ATK of 0xFFFF (no printed value) is never blocked, as the legacy Power Filter. */
+u8 Effect_SpecialSummonBlockedByAtkMax(u16 cardId)
+{
+  struct CardInfo saved;
+  u16 limit;
+  u8 blocked;
+
+  if (cardId == CARD_NONE || GetTypeGroup(cardId) != TYPE_GROUP_MONSTER)
+    return FALSE;
+  if (!Effect_GlobalRuleActive(EFFECT_RULE_SS_BLOCK_ATK_MAX))
+    return FALSE;
+
+  limit = Effect_GlobalRuleMaxParam(EFFECT_RULE_SS_BLOCK_ATK_MAX);
+  saved = gCardInfo;
+  SetCardInfo(cardId);
+  blocked = gCardInfo.atk != 0xFFFF && gCardInfo.atk <= limit;
+  gCardInfo = saved;
+  return blocked;
+}
+
 /* PG9: the rule belongs to the duelist whose side holds the card (Spell Economics helps only its controller). */
 u8 Effect_GlobalRuleOfDuelist(u64 rule, u8 fixedDuelist)
 {

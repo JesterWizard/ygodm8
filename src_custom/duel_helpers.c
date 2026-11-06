@@ -70,7 +70,6 @@
 #include "hamon_lord_of_striking_thunder.h"
 #include "hidden_temples_of_necrovalley.h"
 #include "parallel_world_fusion.h"
-#include "power_filter.h"
 #include "shining_sarcophagus.h"
 #include "el_shaddoll_winda.h"
 #include "el_shaddoll_anoyatyllis.h"
@@ -79,7 +78,6 @@
 #include "aromalilith_magnolia.h"
 #include "neos_wiseman.h"
 #include "blue_eyes_protect.h"
-#include "evil_hero_infernal_sniper.h"
 #include "jenis_lightsworn_mender.h"
 #include "weiss_lightsworn_archfiend.h"
 #include "garoth_lightsworn_warrior.h"
@@ -364,6 +362,7 @@ u8 Duel_CardCannotBeSpecialSummoned(u16 cardId)
     return FALSE;
 
   return Effect_SpecialSummonBlockedByAttribute(cardId)
+      || Effect_SpecialSummonBlockedByAtkMax(cardId)
       || cardId == DARK_DUST_SPIRIT || cardId == THE_TYRANT_NEPTUNE
       || cardId == BEAST_KING_BARBAROS
       || cardId == THE_BIG_SATURN || cardId == THE_SUPREMACY_SUN
@@ -376,13 +375,13 @@ u8 Duel_CardCannotBeSpecialSummoned(u16 cardId)
       || cardId == URIA_LORD_OF_SEARING_FLAMES
       || cardId == RAVIEL_LORD_OF_PHANTASMS
       || HiddenTemplesOfNecrovalley_BlocksSpecialSummon(cardId)
-      || ParallelWorldFusion_BlocksSpecialSummon(cardId)
-      || PowerFilter_BlocksSpecialSummon(cardId);
+      || ParallelWorldFusion_BlocksSpecialSummon(cardId);
 }
 
 u8 Duel_BlocksExtraDeckSpecialSummon(u16 cardId)
 {
   if (Effect_SpecialSummonBlockedByAttribute(cardId)
+      || Effect_SpecialSummonBlockedByAtkMax(cardId)
       || ContactGate_BlocksExtraDeckSpecialSummon(cardId)
       || EvilAssault_BlocksExtraDeckSpecialSummon(cardId)
       || FusionDestiny_BlocksSpecialSummon(cardId)
@@ -780,6 +779,12 @@ enum DuelActionResult Duel_DestroyZone(struct DuelCard *zone, u8 graveyardDuelis
   if (Duel_IsSpellEffectResolving() && Duel_ZoneIsImmuneToSpellFrom(zone, Duel_SpellEffectOwnerFixed()))
     return DUEL_ACTION_BLOCKED;
 
+  /* INF16 (Evil HERO Infernal Sniper): a Spell's destruction does not destroy the monster (the zone flag is read while face-up).
+   * Mirrors the IMMUNE_TO_SPELLS test above, but blocks the destruction only (targeting and the other sends are not blocked).
+   * NO_TARGET, not BLOCKED: BLOCKED stops the Spell's script (the Spell would stay on the field), the destroy just does nothing. */
+  if (Duel_IsSpellEffectResolving() && Effect_ZoneHasRule(zone, EFFECT_RULE_CANNOT_BE_DESTROYED_BY_SPELLS))
+    return DUEL_ACTION_NO_TARGET;
+
   if (ColosseumCage_TryPreventDestroyByCardEffect(zone)
       || GladiatorBeastsMedusaShield_PreventsDestroy(zone)
       || FieldBarrier_PreventsFieldSpellDestroy(zone)
@@ -790,7 +795,6 @@ enum DuelActionResult Duel_DestroyZone(struct DuelCard *zone, u8 graveyardDuelis
       || AmazonessScouts_PreventsDestroy(zone)
       || AromalilithMagnolia_PreventsDestroy(zone)
       || NeosWiseman_PreventsDestroy(zone)
-      || EvilHeroInfernalSniper_PreventsDestroy(zone)
       || BlueEyesJetDragon_PreventsDestroy(zone)
       || BlueEyesSolidDragon_PreventsDestroy(zone)
       || HarpieConductor_TryProtectHarpie(zone))

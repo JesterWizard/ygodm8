@@ -520,8 +520,6 @@ unsigned IsTrapTriggered__Replacement(void) {
   /* TODO: wire AMAZONESS_HOT_SPRING in trap dispatcher */
 /* AMAZONESS_ONSLAUGHT trap effect */
   /* TODO: wire AMAZONESS_ONSLAUGHT in trap dispatcher */
-/* AMAZONESS_SHAMANISM trap effect */
-  /* TODO: wire AMAZONESS_SHAMANISM in trap dispatcher */
 /* AMAZONESS_WILLPOWER trap effect */
   /* TODO: wire AMAZONESS_WILLPOWER in trap dispatcher */
 /* GRAVEKEEPERS_TRAP trap effect */

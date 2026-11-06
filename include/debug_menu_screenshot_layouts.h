@@ -655,3 +655,24 @@ extern const struct TimedDuelLayout sScreenshotLayout_INF14OilFourHandCtl;
 extern const struct TimedDuelLayout sScreenshotLayout_INF14EmergencyCallRoom;
 extern const struct TimedDuelLayout sScreenshotLayout_INF14EmergencyCallFullHand;
 /* INF14 END */
+
+/* INF16 BEGIN (layouts 553+) */
+extern const struct TimedDuelLayout sScreenshotLayout_INF16PFLowBlocked;
+extern const struct TimedDuelLayout sScreenshotLayout_INF16SCLowCtl;
+extern const struct TimedDuelLayout sScreenshotLayout_INF16PFHighAllowed;
+extern const struct TimedDuelLayout sScreenshotLayout_INF16PFMixedGY;
+/* INF16 END */
+
+/* INF16 SHAMANISM (layouts 557+) BEGIN */
+extern const struct TimedDuelLayout sScreenshotLayout_INF16ShamanCount2;
+extern const struct TimedDuelLayout sScreenshotLayout_INF16ShamanFewer;
+extern const struct TimedDuelLayout sScreenshotLayout_INF16ShamanNoCandidate;
+extern const struct TimedDuelLayout sScreenshotLayout_INF16ShamanNoTargetCtl;
+/* INF16 SHAMANISM (layouts 557+) END */
+
+/* INF16 SNIPER (layouts 565+) BEGIN */
+extern const struct TimedDuelLayout sScreenshotLayout_INF16SniperSoulTakerBlocked;
+extern const struct TimedDuelLayout sScreenshotLayout_INF16SoulTakerKuribohCtl;
+extern const struct TimedDuelLayout sScreenshotLayout_INF16SniperStandbyBurn;
+extern const struct TimedDuelLayout sScreenshotLayout_INF16SniperAttackCtl;
+/* INF16 SNIPER (layouts 565+) END */

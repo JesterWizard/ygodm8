@@ -128,6 +128,12 @@ enum EffectRule {
 /* B1 (Ancient Gear Soldier): while this monster is the attacker, the opponent of its controller cannot activate Spell or Trap
  * Cards until the end of the Damage Step. A self-only zone flag, read on the attacker's zone (effect_attack_lock.c). */
 #define EFFECT_RULE_ATTACK_LOCKS_OPP_SPELL_TRAP ((u64)1 << 39)
+/* INF16 Power Filter: global (both sides, any face-up card); param = ATK. No monster with a printed ATK at or below the
+ * largest param of the face-up sources may be Special Summoned (Effect_SpecialSummonBlockedByAtkMax, effect_global_rules.c). */
+#define EFFECT_RULE_SS_BLOCK_ATK_MAX ((u64)1 << 40)
+/* INF16 Evil HERO Infernal Sniper: zone flag (self, bind or grant), read while face-up (Effect_ZoneHasRule). While a Spell card is
+ * resolving, Duel_DestroyZone refuses to destroy the monster. Only the destruction: targeting and other sends are not affected. */
+#define EFFECT_RULE_CANNOT_BE_DESTROYED_BY_SPELLS ((u64)1 << 41)
 
 /* "while" conditions (manifest "while" key, any scripts entry). sEffectWhileConds (generated, effect_registry.inc) holds
  * one struct EffectWhileCond per distinct condition; index 0 is EFFECT_WHILE_ALWAYS. Evaluated by Effect_WhileHolds.
@@ -355,6 +361,13 @@ u8 Effect_GlobalRuleParamMismatch(u64 rule, u16 value);
 /* TRUE if a face-up global SS_ONLY_ATTRIBUTE source (both players) forbids cardId's Special Summon: a monster whose
  * attribute is not the source's param. Duel_CardCannotBeSpecialSummoned and Duel_BlocksExtraDeckSpecialSummon read it. */
 u8 Effect_SpecialSummonBlockedByAttribute(u16 cardId);
+
+/* INF16: the largest param of the face-up global sources of rule (0 if none). The sources are the same as the Match/Mismatch readers. */
+u16 Effect_GlobalRuleMaxParam(u64 rule);
+
+/* TRUE if a face-up global SS_BLOCK_ATK_MAX source (both players) forbids cardId's Special Summon: a monster whose printed ATK is at or
+ * below the largest source param (Power Filter, param 1000). Duel_CardCannotBeSpecialSummoned and Duel_BlocksExtraDeckSpecialSummon read it. */
+u8 Effect_SpecialSummonBlockedByAtkMax(u16 cardId);
 
 /* PG16 param sums over the active global sources (the face-up cards of both sides whose "while" holds, and the active Field
 * Spell): Effect_GlobalRuleParamSum adds the params (one per copy, so the LP costs stack); Effect_GlobalRuleMaxParamAgainst is the

@@ -52,7 +52,6 @@
 #include "twilightsworn_end_phase.h"
 #include "treeborn_frog.h"
 #include "evil_hero_infernal_prodigy.h"
-#include "evil_hero_infernal_sniper.h"
 #include "destiny_hero_captain_tenacious.h"
 #include "diviner_of_the_herald.h"
 #include "harpie_perfumer.h"
@@ -172,7 +171,6 @@ static const TurnEffectOverride sTurnEffectOverrides[] __attribute__((section(".
   { TREEBORN_FROG, MatchActiveDuelistGraveyard, ShouldActivateTreebornFrogTurnEffect, ActivateTreebornFrogTurnEffect },
   { THE_WHITE_STONE_OF_ANCIENTS, MatchActiveDuelistGraveyard, ShouldActivateTheWhiteStoneOfAncientsTurnEffect, ActivateTheWhiteStoneOfAncientsTurnEffect },
   { BLUE_EYES_CHAOS_DRAGON, MatchActiveDuelistMonsterRow, ShouldActivateBlueEyesChaosDragonTurnEffect, ActivateBlueEyesChaosDragonTurnEffect },
-  { EVIL_HERO_INFERNAL_SNIPER, MatchActiveDuelistMonsterRow, ShouldActivateEvilHeroInfernalSniperTurnEffect, ActivateEvilHeroInfernalSniperTurnEffect },
   { THE_GRAND_JUPITER, MatchAnyMonsterRow, ShouldActivateTheGrandJupiterTurnEffect, ActivateTheGrandJupiterTurnEffect },
 };
 

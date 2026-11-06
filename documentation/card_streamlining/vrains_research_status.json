@@ -1495,10 +1495,12 @@
     },
     {
       "cardId": "AMAZONESS_SHAMANISM",
-      "status": "BLOCKED",
+      "status": "CONVERTED",
       "verdict": "KEEP",
-      "missing": "TRAP_MANUAL_ACTIVATE: a Trap's ACTIVATE row is not reachable from the Set zone and no TRAP_ON_* trigger fits. Also, SK_SPECIAL_SUMMON cannot take its count from the number of monsters destroyed (PRIOR COUNT feeds SK_STAGE only).",
-      "suggested_text": "Destroy all face-up Amazoness monsters you control. Then, you can Special Summon any number of Level 4 or lower Amazoness monsters from your Graveyard in face-up Defense Position, up to the number of monsters destroyed by this effect."
+      "missing": null,
+      "suggested_text": "Destroy all face-up Amazoness monsters you control. Then, you can Special Summon any number of Level 4 or lower Amazoness monsters from your Graveyard in face-up Defense Position, up to the number of monsters destroyed by this effect.",
+      "batch": "INF16",
+      "inf16_reason": "CONVERTED (INF16): TRAP ACTIVATE (manual Trap, spellEffect 2): SK_DESTROY who SELF MONSTERS count ALL, face_up_only, name Amazoness; then SK_SPECIAL_SUMMON from the GRAVEYARD, count PRIOR (up to the number the destroy moved), position DEFENSE, Amazoness level 4 or lower. The legacy trap_effects/amazoness_shamanism.c is removed (its dispatch was never wired: trap_effect_hooks.c TODO). Gate: a PRIOR summon passes the gate (its count is known only in the run), so the Trap with an empty Graveyard still destroys. Own-turn timing only (a manual Trap, TRAP_MANUAL_ACTIVATE): vanilla is a Normal Trap usable in either turn; the summon is automatic (no menu), as the legacy. Proofs (layouts 557 to 560): 557 Archer and Queen destroyed, Archer and Tiger summoned (2 of 3 candidates); 558 Queen and Archer destroyed, only Archer summoned (1); 559 Queen and War Chief destroyed, none summoned (no level 4 or lower in the GY); 560 control (no face-up Amazoness): refused, Trap stays Set, Kuriboh stays."
     },
     {
       "cardId": "AMAZONESS_VILLAGE",

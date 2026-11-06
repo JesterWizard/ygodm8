@@ -3424,6 +3424,32 @@
         "entry": "ACTIVATE",
         "note": "INF14 (SK_ADD_FROM_GY count 2 pick distinct_names, opt): target up to 2 Level 4 or lower FIRE monsters with different names in your Graveyard and add them to your hand; 1 Oil per turn. The second and later picks skip a card whose name a picked card already has (the menu does not offer it, the AI takes the next name). Under Necrovalley the add is refused (the card text has no Necrovalley clause; the legacy ignored Necrovalley)."
       }
+    ],
+    "POWER_FILTER": [
+      {
+        "entry": "ACTIVATE",
+        "note": "INF16: Continuous Spell (stays_on_field, no steps). The effect is the RULE row below, while it is face-up."
+      },
+      {
+        "entry": "RULE",
+        "note": "INF16: global SS_BLOCK_ATK_MAX with param 1000 (both players). Read by Effect_SpecialSummonBlockedByAtkMax (effect_global_rules.c) from Duel_CardCannotBeSpecialSummoned and Duel_BlocksExtraDeckSpecialSummon (duel_helpers.c)."
+      }
+    ],
+    "AMAZONESS_SHAMANISM": [
+      {
+        "entry": "ACTIVATE",
+        "note": "INF16: manual Trap (TRAP_MANUAL_ACTIVATE, own turn only). SK_DESTROY the face-up Amazoness monsters you control (count ALL), then SK_SPECIAL_SUMMON from the Graveyard up to the destroyed count (count PRIOR), Defense, level 4 or lower. The PRIOR summon passes the gate; the run summons what it can. Automatic (no menu), as the legacy."
+      }
+    ],
+    "EVIL_HERO_INFERNAL_SNIPER": [
+      {
+        "entry": "RULE",
+        "note": "INF16: zone flag CANNOT_BE_DESTROYED_BY_SPELLS (bit 41). Duel_DestroyZone returns NO_TARGET for it while a Spell resolves (the destroy does nothing; the Spell goes on). Targeting is not blocked. Face-up only (Effect_ZoneHasRule)."
+      },
+      {
+        "entry": "ON_STANDBY",
+        "note": "INF16: while face-up in Defense Position, 1000 damage to the opponent in your Standby Phase (the legacy turn effect, MatchActiveDuelistMonsterRow). Fusion-only summon is not here."
+      }
     ]
   }
 }

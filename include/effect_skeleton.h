@@ -94,7 +94,7 @@ enum EffectZone {
  * the loser's Graveyard, its top entry only. 0 is no count (a count is 1..254 or ALL), so the marker cannot be a real count. */
 #define EFFECT_COUNT_EVENT_CARD 0
 /* a2 of SK_DRAW "count": "PRIOR" (PG13 Reload): the number of cards the run's latest card-acting step moved (EffectPriorCount.count).
- * 0 draws nothing. Only SK_DRAW takes it (the generator refuses it elsewhere). */
+ * 0 draws nothing. INF16: SK_SPECIAL_SUMMON takes it too (up to that many; no pick, one who). The generator refuses it elsewhere. */
 #define EFFECT_COUNT_PRIOR 0xFE
 /* a2 of SK_DISCARD "count": "EVENT" with pick and picker OPP (PG42, Forced Requisition): the number of cards the trigger's
  * ON_DISCARD event names (run->eventParam). The generator refuses a numeric SK_DISCARD count from this marker up. */

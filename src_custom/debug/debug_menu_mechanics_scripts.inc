@@ -715,3 +715,15 @@ static const u8 sShot_Title_INF14OilFourHandCtl[] APPEND_RODATA = "INF14 Oil wit
 static const u8 sShot_Title_INF14EmergencyCallRoom[] APPEND_RODATA = "INF14 E - Emergency Call with room, Blaze Man added (layout 551)";
 static const u8 sShot_Title_INF14EmergencyCallFullHand[] APPEND_RODATA = "INF14 E - Emergency Call with a full hand, nothing lost (layout 552)";
 /* INF14 END */
+static const u8 sShot_Title_INF16PFLowBlocked[] APPEND_RODATA = "INF16 Power Filter refuses a 900 ATK Silver's Cry target (layout 553)";
+static const u8 sShot_Title_INF16SCLowCtl[] APPEND_RODATA = "INF16 Silver's Cry, no Power Filter, 900 ATK summoned (layout 554)";
+static const u8 sShot_Title_INF16PFHighAllowed[] APPEND_RODATA = "INF16 Power Filter allows a 1200 ATK Silver's Cry target (layout 555)";
+static const u8 sShot_Title_INF16PFMixedGY[] APPEND_RODATA = "INF16 Power Filter, 900 and 1200 targets in the GY (layout 556)";
+static const u8 sShot_Title_INF16ShamanCount2[] APPEND_RODATA = "INF16 Amazoness Shamanism, 2 destroyed, 2 summoned (layout 557)";
+static const u8 sShot_Title_INF16ShamanFewer[] APPEND_RODATA = "INF16 Amazoness Shamanism, 2 destroyed, 1 summoned (layout 558)";
+static const u8 sShot_Title_INF16ShamanNoCandidate[] APPEND_RODATA = "INF16 Amazoness Shamanism, 2 destroyed, none summoned (layout 559)";
+static const u8 sShot_Title_INF16ShamanNoTargetCtl[] APPEND_RODATA = "INF16 Amazoness Shamanism, no face-up Amazoness, refused (layout 560)";
+static const u8 sShot_Title_INF16SniperSoulTakerBlocked[] APPEND_RODATA = "INF16 Soul Taker cannot destroy the Infernal Sniper (layout 561)";
+static const u8 sShot_Title_INF16SoulTakerKuribohCtl[] APPEND_RODATA = "INF16 Soul Taker destroys a Kuriboh, control (layout 562)";
+static const u8 sShot_Title_INF16SniperStandbyBurn[] APPEND_RODATA = "INF16 Infernal Sniper Standby burn, 1000 to the AI (layout 563)";
+static const u8 sShot_Title_INF16SniperAttackCtl[] APPEND_RODATA = "INF16 Infernal Sniper in Attack, no Standby burn, control (layout 564)";

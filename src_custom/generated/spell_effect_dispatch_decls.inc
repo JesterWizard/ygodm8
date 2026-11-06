@@ -135,7 +135,6 @@ extern void EffectPARALLEL_WORLD_FUSION(void);
 extern void EffectPolymerization(void);
 extern void EffectPOT_OF_EXTRAVAGANCE(void);
 extern void EffectPowerBond(void);
-extern void EffectPOWER_FILTER(void);
 extern void EffectPSEUDO_SPACE(void);
 extern void EffectPyramidOfLight(void);
 extern void EffectRainOfMercy(void);

@@ -216,6 +216,10 @@ class TestRealManifestUnchanged(unittest.TestCase):
                                  "WETLANDS", "VALHALLA_HALL_OF_THE_FALLEN", "WATERHAZARD",
                                  # PG32: Mask of Dispel (ACTIVATE, ON_STANDBY, PERMANENT) and Kaiser Colosseum (ACTIVATE, RULE)
                                  "MASK_OF_DISPEL", "KAISER_COLOSSEUM",
+                                 # INF16: Power Filter (ACTIVATE stays_on_field plus the RULE SS_BLOCK_ATK_MAX param 1000)
+                                 "POWER_FILTER",
+                                 # INF16: Evil HERO Infernal Sniper (RULE CANNOT_BE_DESTROYED_BY_SPELLS plus the ON_STANDBY burn)
+                                 "EVIL_HERO_INFERNAL_SNIPER",
                                  # PG28: Vampire Baby (ON_BATTLE_DESTROYS note plus ON_END_OF_BATTLE_PHASE summon)
                                  "VAMPIRE_BABY",
                                  # GB1: Laquari and Hoplomus (PERMANENT stat plus the tag-out), Murmillo, Bestiari and Equeste (ON_SUMMON plus the tag-out)

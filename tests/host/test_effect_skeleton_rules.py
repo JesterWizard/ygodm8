@@ -47,7 +47,9 @@ FLAGS = ("PIERCING", "CANNOT_ATTACK", "EXTRA_ATTACK", "DIRECT_ATTACK",
 DEFINE_FLAGS = ("MUST_ATTACK", "NO_BATTLE_DAMAGE_TO_CONTROLLER", "OPP_MONSTER_CAP_BY_MINE", "OPP_BATTLER_ORIGINAL_ATK_200",
                 "CANNOT_SWITCH_CONTROL", "NEGATE_SPELL_EFFECTS",  # PG43: bit 37, a #define
                 "NO_ARCHFIEND_UPKEEP",  # PG44: bit 38, a #define
-                "ATTACK_LOCKS_OPP_SPELL_TRAP")  # B1: bit 39, a #define (Ancient Gear Soldier)
+                "ATTACK_LOCKS_OPP_SPELL_TRAP",  # B1: bit 39, a #define (Ancient Gear Soldier)
+                "SS_BLOCK_ATK_MAX",  # INF16: bit 40, a #define (Power Filter, global with an ATK param)
+                "CANNOT_BE_DESTROYED_BY_SPELLS")  # INF16: bit 41, a #define (Evil HERO Infernal Sniper, a zone flag)
 
 
 def _load_generator():
@@ -397,6 +399,16 @@ SITES = {
         ("src_custom/effect_system/effect_global_rules.c",
          r"Effect_GlobalRuleParamMismatch\(EFFECT_RULE_SS_ONLY_ATTRIBUTE, gCardInfo.attribute\)"),
     ],
+    # INF16: the Spell destruction block (Evil HERO Infernal Sniper) is read by Duel_DestroyZone while a Spell resolves.
+    "CANNOT_BE_DESTROYED_BY_SPELLS": [
+        ("src_custom/duel_helpers.c",
+         r"Duel_IsSpellEffectResolving\(\) && Effect_ZoneHasRule\(zone, EFFECT_RULE_CANNOT_BE_DESTROYED_BY_SPELLS\)"),
+    ],
+    # INF16: the ATK-max summon block (Power Filter) reads the global source through Effect_GlobalRuleActive.
+    "SS_BLOCK_ATK_MAX": [
+        ("src_custom/effect_system/effect_global_rules.c",
+         r"Effect_GlobalRuleActive\(EFFECT_RULE_SS_BLOCK_ATK_MAX\)"),
+    ],
     # PG16: the cost routines (effect_cost_rules.c) read the three cost flags.
     "ATTACK_COST_LP": [
         ("src_custom/effect_system/effect_cost_rules.c", r"Effect_GlobalRuleParamSum\(EFFECT_RULE_ATTACK_COST_LP\)"),
@@ -423,7 +435,7 @@ class TestCheckSites(unittest.TestCase):
                 self.assertRegex(text, pattern, msg=f"{flag} in {rel}")
 
     def test_every_flag_is_checked_somewhere(self):
-        self.assertEqual(sorted(SITES), sorted(FLAGS + ("NO_BATTLE_DAMAGE_TO_CONTROLLER",)))  # PG30: a #define flag (bit 32)
+        self.assertEqual(sorted(SITES), sorted(FLAGS + ("NO_BATTLE_DAMAGE_TO_CONTROLLER", "SS_BLOCK_ATK_MAX", "CANNOT_BE_DESTROYED_BY_SPELLS")))  # PG30: a #define flag (bit 32); INF16: bits 40, 41
 
     def test_each_site_file_includes_effect_h(self):
         for rel in {rel for sites in SITES.values() for rel, _ in sites}:

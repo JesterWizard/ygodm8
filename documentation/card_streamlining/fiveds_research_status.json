@@ -839,10 +839,12 @@
     },
     {
       "cardId": "POWER_FILTER",
-      "status": "BLOCKED",
+      "status": "CONVERTED",
       "verdict": "KEEP",
-      "missing": "SS_ATK_LOCK: a Special Summon lock on monsters with 1000 or less ATK for both players is a restriction effect of this card, not its own summon procedure; no skeleton rule expresses it.",
-      "suggested_text": ""
+      "missing": null,
+      "suggested_text": "",
+      "batch": "INF16",
+      "inf16_reason": "CONVERTED (INF16): ACTIVATE SPELL stays_on_field with no steps, plus the RULE SS_BLOCK_ATK_MAX (global, param 1000). Duel_CardCannotBeSpecialSummoned and Duel_BlocksExtraDeckSpecialSummon read it (Effect_SpecialSummonBlockedByAtkMax, effect_global_rules.c): a monster whose printed ATK is at or below 1000 cannot be Special Summoned by either player. Legacy spell_effects/power_filter.c and include/power_filter.h removed. Proofs (layouts 553 to 556): 553 Power Filter face-up, Silver's Cry refused for Yamatano Dragon Scroll (ATK 900) in the Graveyard; 554 control without the Filter, Yamatano summoned; 555 with the Filter, Baby Dragon (ATK 1200) summoned; 556 with both in the Graveyard, only Baby Dragon summoned. Difference from the legacy: Extra Deck Special Summons are blocked too (Duel_BlocksExtraDeckSpecialSummon); the legacy blocked only Duel_CardCannotBeSpecialSummoned. The text says neither player can Special Summon, so this follows the text."
     },
     {
       "cardId": "PSEUDO_SPACE",
